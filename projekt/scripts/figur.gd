@@ -21,7 +21,7 @@ var _in_haltung := false
 
 func einrichten(daten: Dictionary) -> void:
 	daten = Werte.grafik_daten(daten)
-	texture = load(daten["blatt"])
+	texture = TruppenGrafik.textur(daten)   # 30.11.: wie load(blatt), Stufe 3 mit Kennfarbe am Helmkamm
 	_zelle = daten["zelle"]
 	_bilder = daten["bilder"]
 	_angriff_dauer = daten["angriff_dauer"]
@@ -37,7 +37,7 @@ func einrichten(daten: Dictionary) -> void:
 
 ## Neue Grafik: Blatt für die Stellungs-Haltung (Zeile 0/1 Warten, Zeile 2 Schuss mit 8 Bildern).
 func setze_haltung(h: Dictionary) -> void:
-	_haltung = {"tex": load(h["blatt"]), "zelle": 48, "bilder": [1, 1, 8], "y": float(h["y"])}
+	_haltung = {"tex": TruppenGrafik.textur(h), "zelle": 48, "bilder": h.get("bilder", [1, 1, 8]), "y": float(h["y"])}
 
 
 ## In der Stellung die Haltung zeigen, sonst das normale Blatt.

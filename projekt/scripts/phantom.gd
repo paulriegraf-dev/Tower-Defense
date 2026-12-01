@@ -12,6 +12,15 @@ const UNTERORDNER := {"verteidigung": "Verteidiger", "angriff": "Angreifer"}
 ## hochgezählt – ältere Dateien werden dann weder gezählt noch gezogen, egal ob im Pool oder im Benutzerordner.
 ## Dateien ohne Eintrag gelten als Version 1.
 const PHANTOM_VERSION: int = 2
+## 30.11. (Paul): Season. Season 0 = alte Regeln (bis Version 88), Season 1 = Standard B2 + Stufen v2. Pool, Rangliste
+## und Elo gelten nur innerhalb einer Season; Dateien ohne Eintrag sind Season 0 und werden nicht mehr gezogen (sie
+## bleiben liegen = Archiv). Online zählt die Season erst, wenn die Datenbank sie kennt (Werte.ONLINE_SEASON_BEREIT).
+const SEASON: int = 1
+
+
+## Season einer Phantom-Datei (fehlt der Eintrag: 0).
+static func season(daten: Dictionary) -> int:
+	return int(daten.get("season", 0))
 
 
 ## Die Ordner einer Art ("verteidigung" oder "angriff"): erst der Pool im Projekt, dann der Benutzerordner.
@@ -240,7 +249,8 @@ static func spieler_ergebnis(leben_genommen: int, geknackt: bool, runde: int = 0
 
 
 ## Alle Phantome einer Art ("verteidigung" oder "angriff"), neueste zuerst: [{"pfad", "titel"}].
-static func liste(art: String, alle_groessen: bool = false) -> Array:
+## 30.11.: nur die laufende Season; `aus_season` >= 0 wählt eine andere (Befehl 24 baut seine Karte weiter aus Season 0).
+static func liste(art: String, alle_groessen: bool = false, aus_season: int = -1) -> Array:
 	var funde: Array = []
 	var gesehen := {}
 	for o: String in ordner(art):
@@ -255,6 +265,8 @@ static func liste(art: String, alle_groessen: bool = false) -> Array:
 				continue
 			if int(daten.get("phantom_version", 1)) < PHANTOM_VERSION:
 				continue   # veraltet
+			if season(daten) != (SEASON if aus_season < 0 else aus_season):
+				continue   # 30.11.: andere Season (alte Regeln) – bleibt als Archiv liegen
 			# Verteidigungs-Phantome sind ein Bau auf einer bestimmten Kartengröße: nur passende ziehen
 			var spalten := int((daten.get("karte", {}) as Dictionary).get("spalten", 20))
 			if art == "verteidigung" and spalten != Werte.SPALTEN and not alle_groessen:
@@ -286,6 +298,8 @@ static func lade(pfad: String) -> Dictionary:
 ## Speichert ein Phantom und gibt den Pfad zurück ("" = hat nicht geklappt).
 static func speichere(art: String, daten: Dictionary) -> String:
 	daten["phantom_version"] = PHANTOM_VERSION
+	if not daten.has("season"):
+		daten["season"] = SEASON   # 30.11.: Angriffe entstehen immer in der laufenden Season
 	var name := "%s-%s.json" % [art, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")]
 	for o: String in ordner(art):
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(o))
@@ -300,6 +314,8 @@ static func speichere(art: String, daten: Dictionary) -> String:
 ## Macht aus einer aufgezeichneten Partie (Bauprotokoll) ein Verteidigungs-Phantom: je Runde der Bau zu Wellenbeginn.
 ## Dauerschaden steckt nicht drin – der Bau steht jede Runde so, wie er geplant war.
 static func aus_partie(partie: Dictionary, quelle: String = "") -> Dictionary:
+	if partie.has("experiment"):
+		return {}   # 29.11.: Partien mit Experiment-Regeln werden nie zum Phantom
 	var zellen := {}     # Vector2i -> {"typ", ...}
 	var schilde := {}    # Batterie -> [Erdwall, Erdwall]
 	var runden: Array = []
@@ -327,6 +343,8 @@ static func aus_partie(partie: Dictionary, quelle: String = "") -> Dictionary:
 		"format": 1, "phantom_version": PHANTOM_VERSION, "art": "verteidigung", "quelle": quelle, "begonnen": str(partie.get("begonnen", "")), "spieler": Profil.name(), "profil": Profil.id(),
 		"portrait": Profil.portrait(),   # 25.11.
 		"anfuehrer": str(partie.get("anfuehrer", "brakk")),   # 19.11.: das Phantom verteidigt mit den Regeln seines Anführers
+		# 30.11.: Regeln der Aufnahme (Stufen v2, Modell) – nachgespielt wird damit. Alte Partien ohne Regeln = Season 0.
+		"regeln": partie.get("regeln", {}), "season": SEASON if partie.get("regeln") is Dictionary else 0,
 		"karte": {"spalten": Werte.SPALTEN, "zeilen": Werte.ZEILEN, "checkpoints": partie.get("checkpoints", []), "basis": partie.get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y])},
 		"ergebnis": {"ausgang": letzte["original"]["ausgang"], "runde": letzte["runde"], "leben": letzte["original"]["leben"]},
 		"runden": runden,
@@ -378,6 +396,8 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				zellen[z]["stufe"] = int(a["stufe"])
 				if str(a.get("faehigkeit", "")) != "":
 					zellen[z]["faehigkeit"] = str(a["faehigkeit"])
+				if str(a.get("wahl2", "")) != "":
+					zellen[z]["wahl2"] = str(a["wahl2"])   # 30.11.: Stufe-2-Karte (Stufen v2)
 		"schild":
 			if a.has("x2"):   # 16.11.: Schild von Erdwall zu Erdwall
 				schilde[Vector2i(int(a["bx"]), int(a["by"]))] = [z, Vector2i(int(a["x2"]), int(a["y2"]))]
@@ -393,6 +413,15 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				else:
 					liste.append(s)
 				zellen[z]["stellungen"] = liste
+		"turmzuweisung":   # 30.11.: Pfeil einer Besatzungs-Fabrik auf einen Formturm (an/aus wie in StufenV2.schalte_turm)
+			if zellen.has(z):
+				var tl: Array = zellen[z].get("tuerme", [])
+				var t := [int(a["sx"]), int(a["sy"])]
+				if tl.has(t):
+					tl.erase(t)
+				else:
+					tl.append(t)
+				zellen[z]["tuerme"] = tl
 
 
 static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
@@ -417,6 +446,9 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 					f["ziel"] = c["ziel"]
 				if c.has("stellungen"):
 					f["stellungen"] = c["stellungen"]
+				for schluessel: String in ["wahl2", "tuerme"]:   # 29.11. Stufen v2 (30.11.: auch im Phantom)
+					if c.has(schluessel):
+						f[schluessel] = c[schluessel]
 				if c.has("partner"):
 					f["batterie"] = [c["partner"].x, c["partner"].y]
 				fabriken.append(f)

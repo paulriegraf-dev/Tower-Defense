@@ -1855,8 +1855,8 @@ func _zeichne_ausbau(z: Vector2i, typ: int, alpha: float) -> void:
 	if Werte.grafik_neu and typ == STELLUNG:
 		# Plattform mit Brüstung; die Truppe darin zeichnet die Brüstung noch einmal vor sich
 		var o := Vector2(z) * Werte.ZELLE
-		draw_texture_rect(neu_bild("wand/stellung.png"), Rect2(o + Vector2(2, -2), Vector2(60, 48)), false, a)
-		draw_texture(neu_bild("wand/bruestung.png"), o + Vector2(6, 26), a)
+		draw_texture_rect(neu_bild(WandGrafik.pfad("stellung")), Rect2(o + Vector2(2, -2), Vector2(60, 48)), false, a)
+		draw_texture(neu_bild(WandGrafik.pfad("bruestung")), o + Vector2(6, 26), a)
 		return
 	if Werte.grafik_neu and typ == TURM:
 		if Werte.grafik_hd:
@@ -2049,7 +2049,7 @@ func _zeichne_generator(z: Vector2i, alpha: float) -> void:
 		if Werte.grafik_hd and alpha >= 1.0:
 			return   # HD-2D: Sprite3D (hd_ansicht.gd)
 		var og := Vector2(z) * Werte.ZELLE
-		draw_texture_rect(neu_bild("tuerme/schild.png"), Rect2(og + Vector2(32 - 62, 58 - 122), Vector2(128, 128)), false, a)
+		draw_texture_rect_region(TurmBild.schild_bild(self), Rect2(og + Vector2(32 - 62, 58 - 122), Vector2(128, 128)), TurmBild.schild_quelle(z), a)   # 30.11.: Kern pulst
 		return
 	_r(z, 6, 20, 52, 38, TECH_DUNKEL * a)
 	_r(z, 10, 24, 44, 30, TECH * a)
@@ -2176,7 +2176,7 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	var hoehe := 64.0 if unten else 46.0
 	if _wand_oben.is_empty():
 		for i in 5:
-			_wand_oben.append(neu_bild("wand/top_%d.png" % i))   # 18.11.: Leistung – Pfad nicht je Mauer und Bild zusammensetzen
+			_wand_oben.append(neu_bild(WandGrafik.pfad("top_%d" % i)))   # 18.11.: Leistung – Pfad nicht je Mauer und Bild zusammensetzen
 	draw_texture_rect_region(_wand_oben[v], Rect2(o, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
 	if inhalt(z + Vector2i.UP) != WALL:
 		draw_rect(Rect2(o, Vector2(64, 3)), Color("b8c2cc") * a)
@@ -2185,7 +2185,10 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	if inhalt(z + Vector2i.RIGHT) != WALL:
 		draw_rect(Rect2(o + Vector2(61, 0), Vector2(3, hoehe)), Color("5b636c") * a)
 	if not unten:
-		draw_texture(neu_bild("wand/front.png"), o + Vector2(0, 46), a)
+		var front := neu_bild(WandGrafik.pfad("front"))
+		if ausbau.get(z, FREI) == STELLUNG:
+			front = WandGrafik.hell(front)   # 1.12. (E4): Stellung – Leuchtband heller
+		draw_texture(front, o + Vector2(0, 46), a)
 		draw_rect(Rect2(o + Vector2(0, 64), Vector2(64, 4)), Color(0, 0, 0, 0.28 * alpha))
 
 

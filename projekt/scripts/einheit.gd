@@ -4,7 +4,7 @@ extends Node2D
 ## Geht zur nächsten freien Stellung; findet sie keine, geht sie dem Gegner am Boden entgegen.
 ## Geschossen wird nur fest in der Stellung oder am Boden bei freier Sicht – nie auf dem Weg zur Stellung.
 
-enum Zustand { ZUM_POSTEN, AUF_POSTEN, BODEN, IN_BATTERIE }
+enum Zustand { ZUM_POSTEN, AUF_POSTEN, BODEN, IN_BATTERIE, IM_TURM }   # 29.11. Stufen v2: IM_TURM = Besatzung eines Formturms
 
 var spiel: Node
 var karte: Karte
@@ -55,6 +55,14 @@ var wach_ziel := Karte.KEINE        # … geht nur zu diesem Feld (bedrohter Che
 var wach_heim := false
 var kampfunfaehig := false          # 22.11. (Paul): Nemesis in Befehl 24 – Person bei 0 Leben: liegt bis zur Bergung (nemesis.gd)
 var halt := false                   # 22.11. (Nemesis Teil 3): eine Fähigkeit steuert die Figur (nemesis_faehigkeiten.gd)
+# 29.11. Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
+var wahl2 := ""                     # Stufe-2-Karte der Fabrik
+var angriff_nr := 0                 # Rhythmus, Späher: der wievielte Angriff
+var sf_ziel := 0                    # Sperrfeuer: an wem er dranbleibt …
+var sf_n := 0                       # … und wie viele Treffer schon
+var visier: Node2D = null           # worauf er in diesem Schritt zielt (Verbund: der Turm übernimmt es)
+var _laser_takt := 0.0              # Laser: Zeit seit dem letzten gezählten „Angriff“
+var _turm_bild := Vector2.ZERO      # Besatzung: so viel ist die Figur im Turm verschoben (0 = nicht drin)
 
 ## Farbe des Abzeichens je Stufe-3-Fähigkeit
 const ABZEICHEN := {
@@ -64,13 +72,14 @@ const ABZEICHEN := {
 }
 
 
-func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe: int = 0, p_faehigkeit: String = "") -> void:
+func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe: int = 0, p_faehigkeit: String = "", p_wahl2: String = "") -> void:
 	ausbaustufe = 0 if typ == "pilot" else stufe
 	ist_pilot = typ == "pilot"
 	spiel = p_spiel
 	karte = p_karte
-	daten = Werte.grafik_einheit(Werte.einheit_daten(typ, stufe, p_faehigkeit), typ, stufe)
+	daten = Werte.grafik_einheit(Werte.einheit_daten(typ, stufe, p_faehigkeit, p_wahl2), typ, stufe)
 	faehigkeit = daten["faehigkeit"]
+	wahl2 = str(daten.get("wahl2", ""))   # 29.11.
 	max_leben = daten["leben"]
 	leben = max_leben
 	fabrik_zelle = p_fabrik
@@ -84,9 +93,9 @@ func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe
 		add_child(Platzhalter.kronen_sprite(float(_sprite.get("_zelle")) * _sprite.scale.y * 0.8 + 2.0))   # 20.11. (Nachtrag): Krone
 	if Werte.grafik_neu and Werte.NEU_HALTUNG.has(typ):
 		# Neue Grafik: in der Stellung kniend bzw. liegend, die Brüstung verdeckt die Beine
-		_sprite.setze_haltung(Werte.NEU_HALTUNG[typ])
+		_sprite.setze_haltung(TruppenGrafik.haltung(typ, Werte.NEU_HALTUNG[typ], ausbaustufe, faehigkeit, wahl2))   # 30.11.: je Wahl
 		_bruestung = Sprite2D.new()   # (in HD-2D unsichtbar: dort ist die Brüstung ein 3D-Block)
-		_bruestung.texture = load(Werte.NEU + "wand/bruestung.png")
+		_bruestung.texture = load(Werte.NEU + WandGrafik.pfad("bruestung"))
 		_bruestung.position = Vector2(0, 14)
 		_bruestung.visible = false
 		add_child(_bruestung)
@@ -112,6 +121,12 @@ func _suche_posten() -> void:
 		fund = {}   # 21.11. (Paul): Werkschutz bleibt Bodentruppe
 	if spiel.im_endkampf() and not ist_pilot and not spiel.endkampf_stellung_frei(self):
 		fund = {}   # letzte Runde: nur die zusätzlichen Truppen greifen an, die normale Besatzung bleibt in den Stellungen (17.11.)
+	var zum_turm := false
+	if faehigkeit == "besatzung" and not ist_pilot and wach_turm == Karte.KEINE:
+		var platz: Dictionary = spiel.stufenwerk.turm_platz(self)   # 29.11.: ein zugewiesener freier Turm geht vor
+		if not platz.is_empty():
+			fund = platz
+			zum_turm = true
 	_punkte.clear()
 	if fund.is_empty():
 		zustand = Zustand.BODEN
@@ -133,6 +148,8 @@ func _suche_posten() -> void:
 			bisher = fund["statt"]
 			(karte.besatzung[posten_zelle] as Array).erase(bisher)
 		(karte.besatzung[posten_zelle] as Array).append(self)
+	elif zum_turm:
+		spiel.stufenwerk.belege_turm(posten_zelle, self)
 	else:
 		bisher = karte.posten.get(posten_zelle)
 		karte.posten[posten_zelle] = self
@@ -222,8 +239,40 @@ func im_nest() -> bool:
 
 
 ## Sitzt die Einheit in einer Batterie? Dann ist sie unsichtbar, schießt nicht selbst und kann nicht getroffen werden.
+## 29.11.: Als Besatzung im Formturm gilt dasselbe Unverwundbare (sie ist aber zu sehen und schießt).
 func in_batterie() -> bool:
-	return zustand == Zustand.IN_BATTERIE
+	return zustand == Zustand.IN_BATTERIE or zustand == Zustand.IM_TURM
+
+
+func im_turm() -> bool:
+	return zustand == Zustand.IM_TURM
+
+
+## Schießt von oben (Stellung oder Turm): über den eigenen Wall hinweg.
+func auf_wall() -> bool:
+	return zustand == Zustand.AUF_POSTEN or zustand == Zustand.IM_TURM
+
+
+func _in_den_turm() -> void:
+	zustand = Zustand.IM_TURM
+	_turm_bild = Vector2(13, -22)   # seitlich oben auf dem Turm
+	_sprite.position += _turm_bild
+	_sprite.scale *= 0.75
+	_sprite.z_index = 1             # vor dem Turmbild
+	_sprite.visible = false         # 30.11. (E3): im Turm unsichtbar, darüber ihr Hologramm (stufen_zeichen.gd)
+
+
+## Aus dem Turm (oder auf dem Weg dorthin umentschieden): Platz freigeben.
+func _turm_frei() -> void:
+	if faehigkeit != "besatzung":
+		return
+	spiel.stufenwerk.verlasse_turm(posten_zelle, self)
+	if _turm_bild != Vector2.ZERO:
+		_sprite.position -= _turm_bild
+		_sprite.scale /= 0.75
+		_sprite.z_index = 0
+		_sprite.visible = true
+		_turm_bild = Vector2.ZERO
 
 
 func _physics_process(_takt: float) -> void:
@@ -241,6 +290,7 @@ func _physics_process(_takt: float) -> void:
 		return
 	if kampfunfaehig or halt:
 		return   # 22.11.: Nemesis – kampfunfähig (wartet auf den Beam) bzw. eine Fähigkeit läuft
+	visier = null
 	_abkling -= delta
 	_treffer -= delta
 	if not _ausstehend.is_empty():
@@ -270,6 +320,7 @@ func _physics_process(_takt: float) -> void:
 		Zustand.ZUM_POSTEN:
 			if spiel.ist_einnehmer(self):
 				# Ein verlorener Checkpoint geht vor: die Stellung freigeben und ihn zurückholen
+				_turm_frei()
 				if karte.posten.get(posten_zelle) == self:
 					karte.posten.erase(posten_zelle)
 				posten_zelle = Karte.KEINE
@@ -279,12 +330,16 @@ func _physics_process(_takt: float) -> void:
 				return
 			if not ist_pilot and spiel.aufraeumen():
 				# Rundenende, nichts kommt mehr nach: nicht mehr in die Stellung, sondern den Übrigen hinterher
+				_turm_frei()
 				if karte.posten.get(posten_zelle) == self:
 					karte.posten.erase(posten_zelle)
 				posten_zelle = Karte.KEINE
 				_wartet = false
 				_punkte.clear()
 				zustand = Zustand.BODEN
+				return
+			if faehigkeit == "besatzung" and spiel.stufenwerk.tuerme.get(posten_zelle) == self and not spiel.stufenwerk.turm_besetzbar(posten_zelle):
+				posten_verloren()   # 29.11.: der Turm ist weg, bevor sie drin war
 				return
 			if _im_tor():
 				_gehe(delta)   # im Tor wird nicht angehalten: erst ganz hindurch
@@ -319,10 +374,24 @@ func _physics_process(_takt: float) -> void:
 				if karte.inhalt(posten_zelle) == Karte.BATTERIE:
 					zustand = Zustand.IN_BATTERIE
 					_sprite.visible = false
+				elif faehigkeit == "besatzung" and karte.ausbau.get(posten_zelle, Karte.FREI) == Karte.TURM:
+					_in_den_turm()
 				else:
 					zustand = Zustand.AUF_POSTEN
 		Zustand.IN_BATTERIE:
 			pass   # die Batterie feuert (siehe main.gd)
+		Zustand.IM_TURM:
+			if not spiel.stufenwerk.turm_besetzbar(posten_zelle):
+				posten_verloren()   # Turm abgerissen oder gesprengt: sie steigt aus
+				return
+			_sprite.bewegt(false)
+			if not karte.turm_aktiv(posten_zelle):
+				return   # lahmgelegt: abwarten
+			var turm_weite: float = spiel.stufenwerk.besatzung_weite(self)
+			var turm_ziel: Node2D = spiel.gegner_in_reichweite(position, turm_weite, false, posten_zelle, spiel.zielmodus(fabrik_zelle))
+			if turm_ziel == null:
+				turm_ziel = spiel.zonenbau_in_reichweite(position, turm_weite, false, posten_zelle)
+			_feuere_auf(turm_ziel)
 		Zustand.AUF_POSTEN:
 			# Von oben: mehr Reichweite und Schuss über das eigene Wallstück hinweg. Fremde Erdwälle versperren die Sicht.
 			var weite: float = (daten["reichweite"] + karte.posten_bonus(posten_zelle, daten) + float(get_meta("wall_reichweite", 0.0))) * Werte.ZELLE   # 22.11.: Nemesis – Mauerkletterer +1,5
@@ -331,6 +400,11 @@ func _physics_process(_takt: float) -> void:
 			_posten_check -= delta
 			if _posten_check <= 0.0:
 				_posten_check = 0.5
+				if faehigkeit == "besatzung" and not spiel.stufenwerk.turm_platz(self).is_empty():
+					if karte.posten.get(posten_zelle) == self:   # 29.11.: ein Turm-Platz ist frei – nachrücken
+						karte.posten.erase(posten_zelle)
+					_suche_posten()
+					return
 				if spiel.raeumen():
 					for i in karte.checkpoints.size():
 						if karte.cp_feind[i] and spiel.darf_checkpoint_holen(self, karte.checkpoints[i]):
@@ -378,7 +452,7 @@ func _physics_process(_takt: float) -> void:
 			_posten_check -= delta
 			if _posten_check <= 0.0 and not spiel.ist_einnehmer(self) and (ist_pilot or not spiel.aufraeumen()):   # Checkpoint zurückholen und Aufräumen gehen vor
 				_posten_check = 1.0
-				if (ist_pilot or not spiel.im_endkampf() or spiel.endkampf_stellung_frei(self)) and (spiel.order24 == null or spiel.order24.darf_in_stellung(self)) and not karte.finde_posten(karte.zelle_bei(position), self).is_empty():   # 20.11.: Befehl 24 – Jäger, Pilot und Begleiter bleiben unten
+				if (ist_pilot or not spiel.im_endkampf() or spiel.endkampf_stellung_frei(self)) and (spiel.order24 == null or spiel.order24.darf_in_stellung(self)) and (not karte.finde_posten(karte.zelle_bei(position), self).is_empty() or (faehigkeit == "besatzung" and not spiel.stufenwerk.turm_platz(self).is_empty())):   # 20.11.: Befehl 24 – Jäger, Pilot und Begleiter bleiben unten
 					_marschziel = Karte.KEINE
 					_suche_posten()
 					return
@@ -542,6 +616,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 	spiel.schadensquelle = "fabrik:%d,%d" % [fabrik_zelle.x, fabrik_zelle.y]   # Schadensliste: alles von hier zählt für die Fabrik
 	spiel.schuetze = self   # 18.11.: für den Erfolg „Einsamer Posten“
 	spiel.schuss_herkunft = position
+	visier = ziel
 	if zustand == Zustand.AUF_POSTEN and Werte.mg_stellung():
 		# 20.11. (Paul): MG-Stellung – das Nest schießt mit seinen eigenen Werten, die Truppe ist nur Besatzung
 		_laser_ziel = null
@@ -562,17 +637,18 @@ func _feuere_auf(ziel: Node2D) -> void:
 		# Minigun: Rauch stoppt den Anlauf sofort, ohne Ziel läuft sie langsam aus
 		_anlauf = 0.0 if ziel != null else maxf(0.0, _anlauf - 0.4 * Werte.sim_schritt())
 		_laser_ziel = null
+		visier = null
 		return   # im Rauch sieht die Einheit nichts
 	_sprite.flip_h = ziel.position.x < position.x
 	var farbe := Color(daten["schussfarbe"])
 	var muendung := position + Vector2(18 * (-1 if _sprite.flip_h else 1), -10)
-	var oben := zustand == Zustand.AUF_POSTEN
+	var oben := auf_wall()
 	if _spiegel_punkt != Vector2.INF and not oben:
 		# über den Spiegel: erst zum Spiegel, von dort weiter zum Ziel
 		if faehigkeit == "laser":
 			spiel.strahl(muendung, _spiegel_punkt, Color(1.0, 0.35, 0.3), 2.0)
 		elif _abkling <= 0.0:
-			spiel.schuss(muendung, _spiegel_punkt, farbe)
+			spiel.schuss(muendung, _spiegel_punkt, farbe, wahl2)
 		muendung = _spiegel_punkt
 
 	# Laserstrahl: kein Einzelschuss, sondern Dauerschaden, der am selben Ziel anwächst
@@ -586,7 +662,17 @@ func _feuere_auf(ziel: Node2D) -> void:
 		spiel.strahl(muendung, ziel.position + Vector2(0, 2), Color(1.0, 0.35, 0.3), 2.0 + faktor)
 		_sprite.angriff(0.3)
 		_schutz_rest = 0.0
+		if wahl2 == "":
+			(ziel as Gegner).nimm_schaden(float(daten["schaden"]) / float(daten["abklingzeit"]) * faktor * dt, true)
+			return
+		spiel.stufenwerk.beginne(self)
 		(ziel as Gegner).nimm_schaden(float(daten["schaden"]) / float(daten["abklingzeit"]) * faktor * dt, true)
+		spiel.stufenwerk.beende()
+		_laser_takt += dt
+		if _laser_takt >= float(daten["abklingzeit"]):   # 29.11.: Rhythmus, Kaliber, Späher zählen in Pausen-Takten
+			_laser_takt -= float(daten["abklingzeit"])
+			if not (ziel as Gegner)._tot:
+				spiel.stufenwerk.laser_angriff(self, ziel as Gegner, float(daten["schaden"]) * faktor)
 		return
 
 	if _abkling > 0.0:
@@ -609,33 +695,42 @@ func _feuere_auf(ziel: Node2D) -> void:
 		_anlauf = minf(1.0, _anlauf + Werte.MINIGUN_JE_SCHUSS)
 	elif faehigkeit == "markierung" and oben:
 		pause *= Werte.MARKIERUNG_ABKLING
-	if oben:
+	if zustand == Zustand.AUF_POSTEN:
 		pause *= spiel.funk_faktor(posten_zelle)   # Funkturm in der Nähe: schneller feuern
+	if wahl2 == "feuerleitung" and spiel.stufenwerk.verbund_turm(self) != Karte.KEINE:
+		pause /= Werte.FEUERLEITUNG_TAKT   # 29.11.
 	if sturm_bis > 0.0:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])   # Losschlagen: rascher feuern
 	_abkling = pause
+	if zustand == Zustand.IM_TURM:
+		spiel.stufenwerk._zaehle("besatzung_schuss")
 	letztes_ziel = ziel
 	letzter_schuss = spiel.spielzeit()
 	letzte_zielzelle = spiel.karte.zelle_bei(ziel.position)
 	Ton.am_ort(spiel, Ton.fuer_truppe(daten), position)
 	_sprite.angriff(pause)
+	# 29.11. Stufen v2: Angriffe zählen – jeder 5. betäubt (Späher), jeder 4. löst doppelt aus (Rhythmus)
+	var stun := false
+	var doppelt := false
+	if wahl2 != "":
+		angriff_nr += 1
+		stun = wahl2 == "spaeher" and angriff_nr % Werte.SPAEHER_JEDER == 0
+		doppelt = wahl2 == "rhythmus" and angriff_nr % Werte.RHYTHMUS_JEDER == 0
+		if doppelt:
+			spiel.stufenwerk.blitz("doppel", muendung, 0.35)
+			spiel.stufenwerk._zaehle("rhythmus")
 
 	if faehigkeit == "markierung" and oben and ziel is Gegner:
-		spiel.strahl(muendung, ziel.position, Color(1.0, 0.25, 0.3), 2.0)
-		(ziel as Gegner).markiert = Werte.MARKIERUNG_SEK
-		(ziel as Gegner).markier_faktor = Werte.MARKIERUNG_FAKTOR   # 19.11.: die Markierung der Scharfschützen geht vor
-		(ziel as Gegner).markiert_brakk = false
-		_schutz_rest = 0.0
-		(ziel as Gegner).nimm_schaden(float(daten["schaden"]) * Werte.MARKIERUNG_EIGENER_SCHADEN)
+		_markiere(ziel as Gegner, muendung, stun)
+		if doppelt:
+			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "marke", "ziel": ziel, "muendung": muendung})
 		return
 	if faehigkeit == "durchschuss" and ziel is Gegner:
-		# gerade Linie durch alle Gegner bis ans Ende der Reichweite
-		var start := muendung if _spiegel_punkt != Vector2.INF and not oben else position
-		var richtung := (ziel.position - start).normalized()
-		var ende := start + richtung * reichweite_jetzt() * Werte.ZELLE
-		spiel.strahl(muendung, ende, farbe, 3.0)
-		_schutz_rest = 0.0
-		spiel.linienschaden(self, start, ende, float(daten["schaden"]), posten_zelle if oben else Karte.KEINE)
+		var linie_start := muendung if _spiegel_punkt != Vector2.INF and not oben else position
+		var richtung := (ziel.position - linie_start).normalized()
+		_durchschuss(linie_start, richtung, muendung, farbe, stun)
+		if doppelt:
+			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "linie", "start": linie_start, "richtung": richtung, "muendung": muendung})
 		return
 	# 15.11.: Treffer im Takt der Animation – je Mündungsblitz (Werte: schuss_bilder) einer.
 	# Die Minigun zeigt vorerst nur den ersten Blitz und trifft einmal.
@@ -650,10 +745,56 @@ func _feuere_auf(ziel: Node2D) -> void:
 		var e := {"t": float(bilder[i]) / n_bilder * dauer, "ziel": ziel, "pos": ziel.position,
 			"muendung": muendung, "start": start, "erster": i == 0, "minigun": minigun,
 			"flaeche": daten.has("flaeche") and ziel is Gegner}
+		if stun:
+			e["stun"] = true
 		if e["t"] <= 0.0:
 			_treffe(e)
 		else:
 			_ausstehend.append(e)
+		if doppelt:
+			var zweit := e.duplicate()
+			zweit["t"] = float(e["t"]) + Werte.RHYTHMUS_NACHSCHUSS_SEK
+			zweit["erster"] = false
+			_ausstehend.append(zweit)
+
+
+func _markiere(ziel: Gegner, muendung: Vector2, stun: bool) -> void:
+	spiel.strahl(muendung, ziel.position, Color(1.0, 0.25, 0.3), 2.0)
+	ziel.markiert = Werte.MARKIERUNG_SEK
+	ziel.markier_faktor = Werte.MARKIERUNG_FAKTOR   # 19.11.: die Markierung der Scharfschützen geht vor
+	ziel.markiert_brakk = false
+	_schutz_rest = 0.0
+	if wahl2 != "":
+		spiel.stufenwerk.beginne(self, stun)
+	ziel.nimm_schaden(float(daten["schaden"]) * Werte.MARKIERUNG_EIGENER_SCHADEN)
+	if wahl2 != "":
+		spiel.stufenwerk.beende()
+
+
+## Gerade Linie durch alle Gegner bis ans Ende der Reichweite.
+func _durchschuss(start: Vector2, richtung: Vector2, muendung: Vector2, farbe: Color, stun: bool) -> void:
+	var ende := start + richtung * reichweite_jetzt() * Werte.ZELLE
+	spiel.strahl(muendung, ende, farbe, 3.0)
+	_schutz_rest = 0.0
+	if wahl2 != "":
+		spiel.stufenwerk.beginne(self, stun)
+	spiel.linienschaden(self, start, ende, float(daten["schaden"]), posten_zelle if auf_wall() else Karte.KEINE)
+	if wahl2 != "":
+		spiel.stufenwerk.beende()
+
+
+## 29.11.: Rhythmus – der zweite Schuss einer Zielmarkierung (zweitstärkstes Ziel) oder eines Durchschusses.
+func _nachschuss(e: Dictionary) -> void:
+	spiel.schadensquelle = "fabrik:%d,%d" % [fabrik_zelle.x, fabrik_zelle.y]
+	spiel.schuetze = self
+	spiel.schuss_herkunft = position
+	if str(e["art"]) == "linie":
+		_durchschuss(e["start"], e["richtung"], e["muendung"], Color(daten["schussfarbe"]), false)
+		return
+	var erstes: Variant = e["ziel"]
+	var ziel: Gegner = spiel.stufenwerk.zweitstaerkster(erstes if is_instance_valid(erstes) else null)
+	if ziel != null and not ziel._tot:
+		_markiere(ziel, e["muendung"], false)
 
 
 ## 15.11.: wartende Treffer herunterzählen und im Bild des Mündungsblitzes auslösen.
@@ -668,8 +809,23 @@ func _ausstehende_treffer(delta: float) -> void:
 		_treffe(e)
 
 
-## Ein Treffer: Fläche (Plasmawerfer) oder Einzelziel. Fähigkeiten der Fläche nur beim ersten Schuss eines Angriffs.
 func _treffe(e: Dictionary) -> void:
+	if wahl2 == "":
+		_schlag(e)
+		return
+	if e.has("art"):
+		_nachschuss(e)
+		return
+	spiel.stufenwerk.beginne(self, bool(e.get("stun", false)))
+	var wohin: Vector2 = (e["ziel"] as Node2D).position if is_instance_valid(e["ziel"]) else e["pos"]
+	_schlag(e)
+	spiel.stufenwerk.beende()
+	if wahl2 == "rueckstoss" and zustand == Zustand.BODEN:
+		spiel.stufenwerk.rueckstoss_selbst(self, wohin)   # 29.11.: Rückstoßdüse – jeder Schuss schiebt ihn weg
+
+
+## Ein Treffer: Fläche (Plasmawerfer) oder Einzelziel. Fähigkeiten der Fläche nur beim ersten Schuss eines Angriffs.
+func _schlag(e: Dictionary) -> void:
 	var ziel = e["ziel"]
 	var lebt: bool = is_instance_valid(ziel) and not ziel.is_queued_for_deletion() and not (ziel is Gegner and (ziel as Gegner)._tot)
 	spiel.schadensquelle = "fabrik:%d,%d" % [fabrik_zelle.x, fabrik_zelle.y]
@@ -685,7 +841,7 @@ func _treffe(e: Dictionary) -> void:
 		# Flächenschaden: trifft alle Gegner rund um das Ziel (ist es schon weg, dort, wo es zuletzt war)
 		var ort: Vector2 = (ziel as Node2D).position if lebt else e["pos"]
 		var radius: float = float(daten["flaeche"]) * Werte.ZELLE
-		spiel.schuss(e["start"], ort, farbe)
+		spiel.schuss(e["start"], ort, farbe, wahl2)
 		if e["erster"] and faehigkeit == "plasmagel" and zustand == Zustand.AUF_POSTEN:
 			spiel.gelschuss(ort, radius, schaden * Werte.PLASMAGEL_SCHADEN)
 			return
@@ -693,18 +849,18 @@ func _treffe(e: Dictionary) -> void:
 		if e["erster"] and lebt and faehigkeit == "abpraller":
 			spiel.abpraller(ziel as Gegner, radius, schaden, farbe)
 		elif e["erster"] and faehigkeit == "brandfeld":
-			spiel.lege_brand(ort, radius, schaden * Werte.BRANDFELD_SCHADEN)
+			spiel.lege_brand(ort, radius, schaden * (Werte.V2_BRANDFELD_SCHADEN if Werte.v2("plasmawerfer") else Werte.BRANDFELD_SCHADEN))
 		return
 	if not lebt:
 		# Ziel ist schon gefallen: wie bei Brakk aufs nächste Ziel in Reichweite umschwenken (sonst ginge der Schuss ins Leere)
-		var oben := zustand == Zustand.AUF_POSTEN
+		var oben := auf_wall()
 		ziel = spiel.gegner_in_reichweite(position, reichweite_jetzt() * Werte.ZELLE, not oben, posten_zelle if oben else Karte.KEINE, spiel.zielmodus(fabrik_zelle))
 		if ziel == null:
 			return
 		var m: Vector2 = e["muendung"]
 		_sprite.flip_h = ziel.position.x < position.x
 		e["muendung"] = position + Vector2(absf(m.x - position.x) * (-1 if _sprite.flip_h else 1), m.y - position.y)
-	spiel.schuss(e["muendung"], (ziel as Node2D).position + Vector2(0, 4), farbe)
+	spiel.schuss(e["muendung"], (ziel as Node2D).position + Vector2(0, 4), farbe, wahl2)   # 1.12. (E6): Kennfarbe
 	_schutz_rest = 0.0   # 25.11. (N3): der erste Treffer sitzt
 	ziel.call("nimm_schaden", schaden)
 
@@ -749,6 +905,7 @@ func _auf_brakk(e: Dictionary, schaden: float) -> void:
 
 ## Vom Kommandanten gesammelt: Stellung freigeben und ihm folgen.
 func folge_kommandant(k: Node2D) -> void:
+	_turm_frei()
 	if posten_zelle != Karte.KEINE and karte.posten.get(posten_zelle) == self:
 		karte.posten.erase(posten_zelle)
 	posten_zelle = Karte.KEINE
@@ -822,6 +979,7 @@ func _plane_zur_zelle(ziel: Vector2i) -> bool:
 
 ## Der Wall unter der Einheit wurde eingerissen: sie kämpft am Boden weiter.
 func posten_verloren() -> void:
+	_turm_frei()
 	posten_zelle = Karte.KEINE
 	zustand = Zustand.BODEN
 	_sprite.visible = true
@@ -839,6 +997,8 @@ func nimm_fernschaden(menge: float) -> void:
 
 
 func nimm_schaden(menge: float) -> void:
+	if zustand == Zustand.IM_TURM:
+		return   # 29.11.: die Besatzung ist im Turm unverwundbar
 	if _schutz_rest > 0.0:
 		return   # 25.11. (N3): Spawnschutz – der Schaden verfällt
 	_anlauf *= 1.0 - Werte.MINIGUN_TREFFER_VERLUST   # Minigun: ein Treffer kostet einen Teil des Anlaufs
@@ -863,6 +1023,8 @@ func nimm_schaden(menge: float) -> void:
 func reichweite_jetzt() -> float:
 	if zustand == Zustand.AUF_POSTEN and Werte.mg_stellung():
 		return spiel.mg_reichweite(posten_zelle)   # 20.11. (Paul): MG-Stellung – die Reichweite hängt am Nest
+	if zustand == Zustand.IM_TURM:
+		return spiel.stufenwerk.besatzung_weite(self) / Werte.ZELLE   # 29.11.
 	return daten["reichweite"] + (karte.posten_bonus(posten_zelle, daten) + float(get_meta("wall_reichweite", 0.0)) if zustand == Zustand.AUF_POSTEN else _hoehe())   # 22.11.: Nemesis – Mauerkletterer
 
 

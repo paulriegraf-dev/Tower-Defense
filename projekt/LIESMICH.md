@@ -159,6 +159,8 @@ Die Gegner werden je Runde um 0,20 zäher (Runde 19: ×4,6); in Runde 20 hat die
 Erdwall 10, Stellung 25, Turm 75 (jede Form), Tor 40, Panzerung 30, Batterie mit Pilotenfabrik 290 (jede weitere 20 % mehr). Die erste Fabrik kostet 50, jede weitere 25 % mehr als die vorige (Pilotenfabriken zählen nicht mit). Stufe 1 (festlegen) 125, Stufe 2 200, Stufe 3 450; Batterie 125 / 175 / 450; Turm Stufe 2 125, Stufe 3 300.
 
 **Übersicht [I]:** Karten für alle Gegner, eigenen Truppen und Bauten mit Werten, Verhalten und Gegenmitteln (Reiter unten, Karte anklicken). Die Texte stehen in `scripts/lexikon.gd`, die Zahlen kommen aus `werte.gd`.
+**Seit 30.11. gelten im Normalspiel andere Zahlen** (Economy B2, Stufen v2) – siehe „Standard im Normalmodus (30.11.)“.
+Die Zahlen hier sind das alte Spiel (Brakk-Mode Classic, Befehl 24, Tutorial).
 Truppen kosten nichts. Einkommen: Bonus nach jeder Runde (100 + 5 je Rundennummer) und Prämien je besiegtem Gegner.
 **Zinsen:** Für je 100 Budget, das am Rundenende noch übrig ist, gibt es 10 dazu, höchstens 50. Die fünf Felder
 unten neben den Bauknöpfen zeigen, wie viele Schritte du gerade erreicht hast.
@@ -658,10 +660,234 @@ Mit `frei` am Ende gilt unbegrenztes Budget. Ausgegeben wird je Runde der Durchs
 ## Zahlen ändern
 Alle Werte (Kosten, Leben, Tempo, Wellen) stehen in `scripts/werte.gd`.
 
+## Standard im Normalmodus (30.11.): Economy B2, Stufen v2, Season 1
+Seit 30.11. sind Economy B2 und Truppen-Stufen v2 kein Experiment mehr, sondern die Regeln des Normalmodus.
+- **Wo:** Normalspiel und Sandbox mit allen Anführern, Phantom-Verteidigung. `main._normales_spiel` bzw. die Sandbox rufen
+  `Werte.experimente_ein()`: lädt `labor/modelle/B2.json` (`Werte.STANDARD_MODELL`) und schaltet Stufen v2 für alle drei
+  Truppen ein. **Die Grundwerte in `werte.gd` bleiben das alte Spiel** – es gilt unverändert im Brakk-Mode Classic, in
+  Befehl 24 und im Tutorial (dort wird `experimente_ein()` nie gerufen; Startmenü und jede neue Szene beginnen mit
+  `experimente_aus()`).
+- **B2 kurz:** Start 150, Rundenwert R1–19 je 150, R20 200, kein Checkpoint-Gold. Prämien × 1,5 als Beute, gezahlt am
+  Rundenende: erst Beute (−10 % je verlorenem Leben, höchstens −50 %), dann Zinsen auf den Kontostand, dann Rundenwert.
+  Zinsstaffel 20 % bis 100, 10 % bis 200, 5 % bis 400, darüber 1 %; keine Zinsen in einer Runde mit Leben-Verlust, ab
+  den Checkpoints nur der Anteil der eigenen. Nachschub: jede Bauphase 5 Erdwälle (verfallen) und 1 Stellung (wird
+  angespart). Anführer mit eigenem Wert behalten ihn (Irrtürmer: Startpaket, Paul: Zinsdeckel).
+- **Stufen v2:** Stufe 2 = eine von vier Karten, Stufe 3 = drei bisherige + Besatzung (Abschnitt „Truppen-Stufen v2“
+  unten). Sonde 7 springt wie bisher direkt auf Stufe 2 – mit Kartenwahl.
+- **Zählt wieder:** Phantom-Aufnahme, Rangliste, Profil und Erfolge. `Werte.experiment_aktiv()` ist nur noch bei einer
+  echten Abweichung wahr (Labor: anderes Modell oder `stufen=`, Modell-Datei mit `STUFEN_V2`). Die Häkchen unter
+  Einstellungen → Experimente sind weg.
+- **Regeln reisen mit:** Bauprotokoll (`regeln`), Zwischenstand (`regeln`) und Verteidigungs-Phantom (`regeln`, `season`)
+  tragen `Werte.regeln_stand()` = `{"stufen": [...], "modell": "B2"}`. Fortgesetzt und nachgespielt wird damit
+  (`experimente_herstellen`). Zwischenstände von vor dem 30.11. ohne Eintrag laufen mit dem Standard weiter (Brakk-Mode:
+  alte Regeln). `werkzeuge/replay.gd` startet Partien mit Regeln wie im Spiel; alte Partien ohne Regeln mit den alten.
+- **Labor:** Ohne `modelle=`/`stufen=` gilt der Standard (B2, alle drei Truppen). **Das alte Spiel = `modelle=E0
+  stufen=keine`** (Umgebung `TD_MODELL=E0`, `TD_STUFEN=keine`); `modelltest` vergleicht so gegen
+  `modelltest_referenz.jsonl`.
+- **Erfolge:** „Deutscher Sparer“ (Runde mit ≥ 1000 Budget beginnen und gewinnen) bleibt erreichbar. **„Sparfuchs“ (volle
+  Zinsen) ist unter B2 im Normalmodus nicht erreichbar** – die Bedingung gilt nur ohne Zinsstaffel (offen, Paul entscheidet).
+- **Determinismus (30.11.):** Labor `spiele 4242 2 brakk einfach` – a750912 = ef5a577 (vor der Hänger-Korrektur);
+  fdaa3ae (mit Hänger-Korrektur, E0) = master mit `modelle=E0 stufen=keine`. Der Standard ist mit sich selbst gleich.
+- **Test:** `werkzeuge/standardtest.gd` (alle Anführer, Sandbox, Tutorial, Brakk-Mode, Labor-Abweichungen, Zwischenstand
+  mit/ohne Regeln, Phantom mit Season und Regeln, Angriff auf ein Season-1-Phantom, Befehl 24, Online-Schalter).
+
+## Balance-Labor: Economy-Modelle und Ampel (28.11.)
+Ein **Economy-Modell** ist eine Datei `labor/modelle/<Name>.json`. Sie überschreibt einzelne Werte aus der festen Liste
+`Werte.MODELL_SCHLUESSEL` (Preise, Rundenbonus, Zinsen, Startgeld, Nachschub); diese sind darum `static var`. Was fehlt,
+bleibt Standard, Schlüssel mit `_` davor sind Notizen, ein unbekannter Schlüssel oder falscher Typ ist ein Fehler.
+Ohne Modell gelten die Grundwerte (= altes Spiel); den Standard B2 lädt erst der Partiestart (30.11., siehe oben). Laden: `Werte.lade_modell(...)`, `Werte.modell_zuruecksetzen()` oder die
+Umgebungsvariable `TD_MODELL=<Name oder Pfad>`. Anführer mit eigenem Wert behalten ihn (Irrtürmer: Startpaket, Paul:
+Zinsdeckel).
+
+- Mitgeliefert: E0 heute · E1 Nachschub (jede Bauphase 5 Erdwälle, die verfallen, und 1 Stellung, die angespart wird) ·
+  E2 E1 + 150 Startgeld, Zinsen ab R6, höchstens 30 · E3 E1 + Breite billiger · E4 E1 + Bonus 90, ab R10 steiler.
+- **Nachschub** (`main._nachschub`): ab Runde `WAELLE_AB_WELLE`, auch schon in der ersten Bauphase; normales Spiel,
+  Sandbox und Phantom-Verteidigung. Nicht im Brakk-Mode (eigene Regel), Phantom-Angriff, Tutorial und in den
+  Herausforderungen „keine Fabriken“ und „Mauern fest“.
+- **Messen:** `werkzeuge/labor.gd` mit `modelle=E0,E1,…` (spiele, verteile, ucb) und `spielarten=W6:K7,…` (ucb). Ein
+  UCB-Arm heißt `<anfuehrer>|<Modell>|<Wallform>|<Kaufplan>`; `anfuehrer=brakk` heißt ohne gekauften Brakk
+  (`brakk+figur` eigens). Ein Arm ohne Sieg bekommt nach `n_min` in der UCB-Phase nichts mehr.
+- **Bericht:** `godot --headless --path . -s werkzeuge/labor_ampel.gd -- <Laufname>` schreibt
+  `labor/berichte/<Datum>-ampel-<Laufname>.md` (Raster Modell × Spielart, Ampeln K1–K8, Verlauf je Runde, Listen).
+- **Test:** `werkzeuge/modelltest.gd` (Modelle, Nachschub, und: E0 ergibt dieselbe Partie wie
+  `werkzeuge/modelltest_referenz.jsonl`; nach gewollten Änderungen an Balance oder Simulation neu erzeugen).
+
+### Bauweisen, die wachsen und reagieren (29.11.)
+- **Wegprüfung (`scripts/labor/wegbau.gd`):** Das Spiel verbietet nicht, den Gegnerweg zuzubauen – ein Erdwall „kostet“
+  die Gegner nur wie 1000 Felder Umweg. Alle Stufen-, Reaktions- und Umweg-Wälle prüft darum der Bot selbst: Kein
+  Gegnerweg darf durch mehr Wälle müssen als vorher, und zwar von **jedem** möglichen Startpunkt (Zone mit Eingängen
+  und jeder Checkpoint – er wechselt, wenn Checkpoints verloren gehen oder zurückkommen). Die Wallformen ohne Stufen
+  (W3, W5, W7) bauen wie bisher. K8 im Ampel-Bericht rechnet mit `bau.weg_voll` (Zone durch alle Checkpoints).
+- **Ausbaustufen (`stufen.gd`, `wallformen.json` → `stufen`):** W1, W2, W4, W6 wachsen in R2, R5, R8, R12. Gratis-Wälle
+  sofort, bezahlte Wälle, Panzer und Formtürme an der Stelle der Regel `waelle` (ohne `je_runde`). Stellungen an
+  Stufen-Feldern sind vorgemerkt, gebaut werden sie von der Regel `stellung`.
+- **Reaktionen (`reaktionen.gd`):** `leck`, `sprenger`, `konter`, `fabrik_bedraengt` stehen oben in K4, K7, K11 und
+  laufen je Bauphase einmal. Die Leckstelle ist das Wegstück **vor** der Basis bzw. vor dem verlorenen Checkpoint.
+  `reaktiv=0` schaltet sie ab (Kontrolle). Partie-Zeile: `reaktionen` (Zahl je Regel), je Runde der Text dazu.
+- **Beobachter (`beobachter.gd`):** merkt sich je Welle Treffer je Ort, getroffene Fabriken samt Sphärenstelle und
+  verlorene Leben und Checkpoints. Dafür gibt es in `main.gd`/`gegner.gd` den Anschluss `schaden_horcher` (im Spiel leer).
+- **Paul-Linie (`nachspiel.gd`):** `werkzeuge/protokoll_zu_bauweise.gd -- <partie.json> P3` macht aus einer Partie die
+  Spielart P3 (`labor/bauweisen/paul/P3.json`). Samen, Karte, Checkpoints und Basis kommen aus der Datei, darum ist je
+  Modell nur eine Partie sinnvoll (`ucb` spielt genau eine). Züge, die nicht gehen, zählen als `nicht_moeglich`.
+  Nach Änderungen an Spiel oder Wellen spielen alte Aufzeichnungen nicht mehr gleich.
+- **Test:** `werkzeuge/reaktionstest.gd` (Stufen, jede Regel, eine echte Partie, Determinismus, P1).
+
+### Rundenkurven und neue Zinsen (Lauf 3, 29.11.)
+- **Neue Modell-Werte** (Standard = wie bisher): `BONUS_LISTE` (20 Zahlen: Rundenbonus je Runde statt der Formel),
+  `ZINS_STAFFEL` (`[[Obergrenze, Satz], …]`: jeder Block des Kontostands bringt seinen Satz, Summe abgerundet),
+  `ZINS_LECK_SPERRE` (keine Zinsen in einer Runde mit verlorenem Leben), `ZINS_CP_FAKTOR` (ab
+  `CHECKPOINTS_AB_WELLE` nur der Anteil der eigenen Checkpoints, abgerundet). Gerechnet wird in `Werte.zins_ende()`;
+  das HUD zeigt über `main.zins_jetzt()` dasselbe (bei der Staffel ohne Zinspunkte). Mit neuen Zinsregeln sagt das
+  Spiel am Rundenende, woraus die Zinsen entstanden.
+- **Modelle:** `L/F/S-alt` und `L/F/S-neu` = E2 mit linearer, flacher oder gestufter Kurve (Summe R1–19 je ≈ 2850)
+  und alten bzw. gestaffelten Zinsen.
+- **Partie-Zeile:** `meilensteine` (Runde des ersten Erreichens oder null), je Runde `zins` und `zins_leck`.
+- **Ampel-Bericht:** a) Raster und Ampeln, b) Kauf-Zeitplan, c) Polster, d) Zinsen, e) Rangliste, f) Verlauf, g) Listen.
+- **Test:** `werkzeuge/zinstest.gd`.
+
+## Truppen-Stufen v2 und Economy B1 (29.11., Proof of Concept; seit 30.11. Standard)
+**Seit 30.11. Standard im Normalmodus** (Abschnitt „Standard im Normalmodus (30.11.)“). Die Werte stehen in `werte.gd`
+(Blöcke „29.11. Stufen v2, Platzhalter“). Inhalt: `Truppen-Stufen-Entwurf-29-11.md` (Projektdokument).
+
+- **Einschalten:** (bis 29.11. per Häkchen) jetzt immer im Normalspiel, in der Sandbox und im Phantom-Modus (Angriff:
+  mit den Stufen-Regeln, mit denen der Bau aufgenommen wurde). **Brakk-Mode, Befehl 24 und Tutorial immer aus.**
+  Gefragt wird im Code immer `Werte.v2(truppe)` bzw. `Werte.stufen_aktiv()`.
+- **Keine Spuren** nur noch bei Abweichung vom Standard (`Werte.experiment_aktiv()`; Protokoll bekommt `experiment`,
+  daraus macht `Phantom.aus_partie` nichts). Zwischenstand und Nachspielen behalten die Regeln der Partie.
+- **Economy neu = B2** (`labor/modelle/B2.json`, Häkchen „Economy neu“, gespeichert wie früher „Economy B1“): Werte von
+  F-neu ohne Checkpoint-Gold (Rundenwert R1–19 je 150, R20 200, Nachschub und gestaffelte Zinsen wie F-neu), dazu
+  **Prämien als Beute** (`PRAEMIE_AM_ENDE`): Sie werden in der Welle gesammelt und am Rundenende gezahlt, in dieser
+  Reihenfolge: **Beute, dann Zinsen auf den Kontostand (die Beute verzinst sich also schon in ihrer Runde), dann
+  Rundenwert**. Bei Lebensverlust keine Zinsen (Leck-Sperre). Jedes in der Runde verlorene Leben kostet 10 % der Beute,
+  höchstens 50 % (`BEUTE_ABZUG_JE_LEBEN`, `BEUTE_ABZUG_MAX`, abgerundet). In Runde 20 wird die Beute des Abwehrteils vor
+  dem Gegenangriff gezahlt, danach gibt es Prämien sofort. Anzeige: Beute-Zähler im HUD, „+n“ am Gegner
+  (`beute_zahlen.gd`), „Beute bis n“ in der Wellenvorschau (alle Gegner samt Würfen, ohne Drohnen), Zeile am Rundenende.
+  B2 zahlt die **Prämien × 1,5** (`PRAEMIE_FAKTOR`, je Abschuss gerundet).
+  `F-neu0.json` = F-neu ohne Checkpoint-Gold: unterscheidet sich von B2 nur bei den Prämien (Zeitpunkt, Abzug und Höhe). `F-neu.json` bleibt
+  wie in Lauf 3.
+- **Labor zu B2:** je Runde `beute` (ausgezahlt nach Abzug; bei sofortiger Prämie die Summe der Welle), `beute_abzug`,
+  `rundenwert`. Der Ampel-Bericht hat „d2) Einnahmen je Runde“ (Zinsen / Rundenwert / Beute, Summe R1–19 je Modell).
+- **Economy B1** (nur noch zum Vergleich, `labor/modelle/B1.json`): Start 150, Wälle ab R1, kein Startpaket, Nachschub 5 Wälle (verfallen) +
+  1 Stellung, Rundenbonus R1–19 = 150 + 13 · (Runde − 1) (Summe 5073), R20 = 400, keine Kill-Prämien
+  (`PRAEMIE_FAKTOR`), kein Checkpoint-Gold (`BONUS_JE_CHECKPOINT`), gestaffelte Zinsen mit Leck-Sperre und
+  Checkpoint-Anteil. Modell-Dateien dürfen auch `STUFEN_V2` setzen.
+- **Stufe 2 = eine von vier Karten** (Grundpaket +15 % Leben, +10 % Schaden), **Stufe 3 = drei bisherige +
+  Besatzung.** Texte, Zeichen und Partner: `Werte.STUFE_2_WAHL`, `STUFE_3_BESATZUNG`, `STUFEN_PARTNER`; auch in der
+  Übersicht [I]. Brandfeld brennt mit v2 30 % je Sekunde (3 s), der Abpraller bleibt.
+- **Fabrikmenü mit Stufen v2** (Größe und Stil wie sonst): vier Kacheln in einer Zeile (Name, Schlagwort, bei Stufe 3
+  Punkt grün/rot zur Stufe-2-Wahl; Bollwerk hat das Schlagwort „Boden“), Preis einmal darüber. Voller Text nur im
+  Tooltip daneben. Maus: Drüberfahren zeigt, Klick kauft. Finger: erster Tipp zeigt, zweiter kauft. Nach dem Kauf
+  eine Plakette (Name, Halbsatz) mit demselben Tooltip. Kurznamen und Halbsätze: Konstanten oben in `fabrikmenue.gd`.
+- **Regeln, die der Entwurf offenließ** (so gebaut):
+  - Verbund nur aus einer Stellung: nächster passender, aktiver Turm höchstens 2 Felder (auch schräg). Als Besatzung
+    gilt der besetzte Turm. „15 % schneller“ = Pause geteilt durch 1,15.
+  - Feuerleitung: Der Turm übernimmt das Ziel nur, wenn er es selbst erreicht. Späher für den Turm: Der Turm nimmt das
+    Ziel des Schützen auch außerhalb seiner Reichweite und Sicht; der Lanzenstrahl reicht dann bis dorthin.
+  - Plasmaleitung: Pfützen verschiedener Treffer addieren sich. Der Frostturm trifft ohne Schaden – seine Pfütze
+    rechnet mit dem Schuss des Plasmawerfers. Lanze: Pfützen alle 1,2 Felder.
+  - Rückstoßdüse: je Schuss (zwei je Angriff). Laser: Je Pause des Schützen zählt ein „Angriff“ (Rhythmus, Kaliber,
+    Späher). Rhythmus + Zielmarkierung: Der zweite Schuss markiert das zweitstärkste Ziel.
+  - Besatzung: Reichweite des Turms (Lafette +1, Lange Düse +0,8; Späher für den Turm behält seine, wenn sie weiter
+    ist). Bei lahmem Turm wartet sie darin. Der Funk-Bonus gilt für sie nicht. Je Turm ein Pfeil.
+- **Zeichen** (`stufen_zeichen.gd`): eine Ebene über der Welt, in allen drei Grafikmodi gleich. Klick auf Funk-,
+  Heil- oder Formturm hebt Betroffene hervor, Klick auf Fabrik oder Truppe ihren Turm. Klumpen-Warnung ab
+  `HAUFEN_MIN` Bodentruppen in `HAUFEN_RADIUS`.
+- **Labor:** Option `stufen=tg,sc,pw` (oder `alle`; Umgebung `TD_STUFEN`). Der Bot nimmt je Partie und Truppe eine
+  Karte je Stufe (aus dem Samen gewürfelt), „Besatzung“ nur bei freiem passendem Turm, und zieht die Pfeile selbst.
+  Fehlt einer Aufzeichnung (P1 …) die Karte, gilt die gewürfelte. Partie-Zeile: `stufen`, `stufen_wahl`. Der
+  Ampel-Bericht hat dann die Tabelle „je Truppe und Karte“ (Siegquote, Schaden je Gold; nur Ausreißer-Suche).
+- **Tests:** `werkzeuge/stufentest.gd` (Regeln, jede Karte 3 Runden, Besatzung mit/ohne; „SCRIPT ERROR“ darf im
+  Protokoll nicht vorkommen), Bilder mit `werkzeuge/stufenbilder.gd` (Fenster, `TD_OFFLINE=1`).
+- **Look je Wahl (30.11., Einheiten-Grafik; alle drei Truppen):** `scripts/truppen_grafik.gd` (`TruppenGrafik`).
+  Nur mit Stufen v2 und neuer Grafik (die Daten tragen `wahl2`); ohne Wahl oder wenn ein Bild fehlt, bleibt alles wie
+  bisher. Stufe 2 zeigt das Blatt der Wahl (`gun_s2_<wahl>.png`, Kennfarbe am Helmkamm + Anbau, STIL.md 8), Stufe 3
+  Minigun `gun_minigun_v2.png` (Drehlauf). Die Stufe-3-Figur trägt die Kennfarbe ihrer Stufe-2-Wahl: Maske
+  `truppen/masken/<blatt>_kenn.png` (weiß = Kamm), beim ersten Gebrauch je Blatt und Wahl umgefärbt und zwischengespeichert
+  (`TruppenGrafik.textur`; HD-2D übernimmt die Textur vom Sprite). Stellung: `technogunner_stellung_<wahl>.png` bzw.
+  `_feuerteam`/`_minigun` (Bollwerk nimmt keine Stellung); Wartezeile bleibt 1 Bild (der Animationsversuch zappelte).
+  Treffer-Bilder wie beim Vorbild (`NEU_SCHUSS_VARIANTE` von `gun_s2` bzw. `gun_minigun`). Anschluss: `Werte.grafik_einheit`,
+  `einheit.gd` (Stellungs-Haltung), `figur.gd` (`einrichten`, `setze_haltung`). Bild aller Fälle:
+  `werkzeuge/truppenbilder.gd` (Fenster, `TD_OFFLINE=1`; `typ=scharfschuetze` usw., Argument `alt` = ohne Stufen v2).
+  Scharfschütze (Paul 30.11.: kein Kamm, Helmform bleibt): `sni_s2_<wahl>.png` nur mit Anbau (Doppellauf, Bremse,
+  Spähvisier, Antenne + Peilsender); die Kennfarbe trägt das Visier-Leuchten, per Maske in Stufe 2 und 3 umgefärbt.
+  Stufe 3: Durchschuss und Laser wie bisher (nur Maske), Markierung als `sni_markierung_v2.png` mit Projektor und
+  gelbem Strahl im Treffer-Bild. Stellungen je Wahl und für Markierung.
+  Plasmawerfer: `pla_s2_<wahl>.png` nur mit Anbau (Überladung Kühlrippen + Glühspule, Ionisierung Ringe am Lauf,
+  Rückstoß Düsen am Rücken, Plasmaleitung Schlauch + Antenne); die Kennfarbe trägt das magenta Plasma-Leuchten (Tank,
+  Mündung, in der Stellung der Schussblitz; Maske mit vorgegebenem Ton, Stufe 2 und Abpraller). Brandfeld und Plasmagel
+  haben eigenes Plasma (orange bzw. violett) – dort trägt die Glaskuppel die Kennfarbe (Maske, Stufe 3,
+  auch Plasmagel-Stellung). Stellungen je Wahl und für Plasmagel (`plasmawerfer_stellung_plasmagel.png`).
+- **Türme animiert (30.11., Einheiten-Grafik E3, neue Grafik und HD-2D):** `TurmBild.BLAETTER` (turmbild.gd) – je Turmart
+  ein Blatt `tuerme/<art>_v2.png`: Zeilen Stufe 1, 2, 3a, 3b (Reihenfolge `s3`), Spalten 4 Ruhebilder + 4 Pulsbilder,
+  Zelle 64, Fußpunkt wie `BILDER`. Ruhe läuft über die Zeit (je Turm versetzt), Puls nach `TurmBild.puls()` (Frostpuls,
+  Schockfrost, Heilwelle, Lanzenstrahl in turmfeuer.gd). Fehlt das Blatt, gilt das Standbild mit Stufenpunkten. Bisher
+  Frost, Funk, Heil, Lanze (aus den alten Stufenbildern, Glut in Rot-Orange `#d0503a` – neuer Palettenton, STIL.md –
+  flackert, beim Schuss glühen Glut und Leuchtstreifen auf);
+  Schildgenerator `tuerme/schild_v2.png` (4 Ruhebilder, Kern pulst; `TurmBild.schild_bild/_quelle`, gezeichnet in
+  karte.gd und hd_ansicht.gd). Stufenbilder per PixelLab aus dem alten Bild, Dampf aus einer Animation auf das Standbild
+  montiert, Licht und Puls per Farbstufen der Palette.
+- **Besatzung als Hologramm (30.11., E3):** Die Figur ist im Formturm unsichtbar (einheit.gd `_in_den_turm/_turm_frei`);
+  über dem Turm schwebt ihr Truppen-Zeichen (13 × 12 Pixel, `TruppenGrafik.ZEICHEN`) in der Kennfarbe der Stufe-2-Wahl,
+  mit Schein, heller Oberkante, Lichtkegel, Zeilenflimmern und kurzem Bildstören (stufen_zeichen.gd
+  `_besatzung_zeichen`, ersetzt Turm-Zeichen und Ring). Solange sie drin ist, leuchten die Sockelstreifen des Turms in
+  ihrer Kennfarbe (`TruppenGrafik.turm_licht`, Maske `tuerme/masken/<bild>_licht.png`; bisher Geschütz, Funk, Lanze –
+  Frost bewusst nicht, dort ist das Leuchten das Eis; Heil hat grüne Streifen).
+- **Erdwall und Stellung feiner (1.12., E4):** `wand/<name>_v2.png` für `top_0`–`top_4`, `front`, `front3d`, `seite3d`,
+  `stellung`, `bruestung` – gleiches Design, ruhigere Körnung, Lichtkanten, Sockel abgesetzt; per PixelLab aus dem alten
+  Bild, auf dessen Farben plus Palette reduziert. Umschalter `WandGrafik.V2` (scripts/wand_grafik.gd, `pfad()`), ohne
+  v2-Bild gilt das alte. Stellung: Leuchtband der Front eine Stufe heller (`WandGrafik.hell`, in karte.gd `_zeichne_wand`
+  und hd_ansicht.gd Material `front_hell`), damit man sie ohne Truppe vom Wall unterscheidet. Sichtprüfung aus der Brakk-
+  Ego-Sicht: `werkzeuge/wandbilder.gd` (baut Mauer und Stellungen vor Brakk, vier Bilder). Pulsen des Bands: nicht gebaut.
+- **Scheiben-Stapel für den Brakk-Modus (1.12., E5 Teil A, noch nicht im Spiel):** `scripts/grafik/stapel.gd` (`Stapel`,
+  Node3D) zeichnet aus einem Blatt mit N Scheiben von oben ein um die Hochachse drehbares Objekt. `modus` "mesh": ein
+  geteiltes ArrayMesh je (Scheibenzahl, Zellgröße) mit allen Quads (Scheibenindex in UV2.x, `UNTER` Zwischenlagen je
+  Scheibe gegen Lücken), ein Shader hebt und wählt das Fenster; "multimesh": ein Quad mit Instanzen zum Vergleich. Je ein
+  Draw Call je Objekt, Drehung = Knotendrehung, `richte_auf(ziel)`, Mantel unten dunkler (`schatten`). Ab `billboard_ab`
+  Feldern ein Sprite3D (`billboard_tex`), überblendet mit Hysterese. Platzhalter per Code (`platzhalter_blatt/_billboard`).
+  Scheiben brauchen am Rand die Körperfarbe, die Outline nur auf der Decke (sonst schwarzer Mantel). Testszene mit
+  Messung: `werkzeuge/stapeltest.gd` (Fenster; `modus=`, schreibt `stapel_messung_<modus>.txt`; PC: mesh ≈ 6 % schneller),
+  Anzeige in der Brakk-Ego-Szene neben einem Geschützturm: `werkzeuge/stapel_im_spiel.gd` (mit `turm`: Probe Teil B).
+  Web-Messung steht aus (Export: Hauptchat).
+- **E5 Teil B, Probe Geschützturm (1.12., nicht im Spiel):** `scripts/grafik/turm_scheiben.gd` (`TurmScheiben.geschuetz`)
+  baut per Code zwei Scheibenblätter aus dem Normalmodus-Design (Farben von `gef_frames.png`, 1 Scheibenpixel = 1/32 Feld
+  wie das 2D-Bild mit Maßstab 2, Zelle 48, 32 Scheiben = 1 Feld hoch): fester Sockel (Trommel, Lichter, Ringkranz) und
+  drehbarer Kopf (Hals, Kasten mit Visier und Augen, Doppelrohr, Ohren, Kabelarm). Kein PixelLab. Paul (1.12.): Look zu
+  grob, E5 als Stapel nicht weiterverfolgt.
+- **Türme im Brakk-Modus (classic und Rogue): Urzustand (Paul 1.12., Entscheidung).** Der Geschützturm zeigt in der
+  Ego-Sicht wie in der Draufsicht sein Zielbild und steht mittig auf der Mauerkrone, mit Trommel. Ausprobiert und
+  verworfen: Scheiben-Stapel (zu grob), 8-Richtungs-Bild nach Kamerablick, Bild an der Kronenkante mit Kontaktschatten,
+  3D-Montageplatte, Trommel abgeschnitten mit Halssäule. Grund: Aus Augenhöhe 0,82 gegen die 1,6 hohe Krone passt ein von
+  schräg oben gemaltes Bild nie ganz; jede Variante tauschte ein Problem gegen ein anderes. Nicht wieder anfangen, ohne
+  dass Paul es ausdrücklich will. (Die Stapel-Dateien unter scripts/grafik/ bleiben als nicht angeschlossene Probe.)
+- **Kennfarbe in den Schüssen (1.12., E6 Paket A):** Truppen mit Stufe-2-Wahl schießen in ihrer Kennfarbe (STIL.md 8):
+  `Effekte.neu_schuss(…, kenn)` → `_kenn_schuss` färbt Geschoss, Mündung und Treffer per `_fx_blatt_kenn` um (Helligkeit
+  auf dunkel/mittel/hell der Kennfarbe, hellster Kern bleibt Hellgrau; einmal je Blatt und Wahl). Der Technogunner schießt
+  dann Leuchtspur (kleines Laser-Geschoss) statt einer Linie. Anschluss: `main.schuss(…, kenn)`, in einheit.gd drei
+  Aufrufe mit `wahl2`. Ohne Wahl (Stufe 0–1, Gegner, Türme, Brakk) alles wie bisher.
+- **Lanzenstrahl als Pixelstrahl (1.12., E6 Paket C):** `Effekte.lanzenstrahl` / `_zeichne_lanzen` – Saum, Glut und heller Kern
+  in der Waffenglut-Rampe, Funken entlang der Linie, Mündungs- und Trefferblitz im Ton-Set `FX_TOENE["glut"]`; erste Hälfte
+  voll deckend, dann schmaler und verglimmend (`LANZE_SEK` 0,3). Anschluss: turmfeuer.gd `_lanzenstrahl` (nur neue
+  Grafik). Testbilder ohne Spiel: `werkzeuge/effektbilder.gd`.
+- **Brandfeld und Plasmagel als Pixel-Flächen (1.12., E6 Paket B, Paul):** neue Grafik ohne Ring und Strichrand – die
+  Fläche selbst zeigt den Wirkungsbereich. Brandfeld: `_flammenteppich` sammelt je Weltraster-Zelle (4 px, `TEPPICH_ZELLE`)
+  die Hitze aller Felder, `_teppich_malen` färbt mit der Waffenglut-Rampe (`GLUT`), aufwärts ziehendes Rauschen als
+  Flammenzungen, ausfransender Rand am Radius, Zungen oben etwas darüber, Funken; überlappende Felder verschmelzen,
+  Stapel am selben Ort sättigen nicht. Plasmagel: `_gel_sammeln`/`_gel_malen`, zähe violette Lache (`GEL`) mit Saum,
+  Glanz und platzenden Blasen. Mauerfelder bleiben frei. Klassische Grafik unverändert. Testbild: `effektbilder.gd flaechen`.
+  Plasmapfützen (stufen_zeichen.gd `_pfuetzen`): Pixel-Lache ohne Kreislinie in der perspektivischen Pfützenform, pink bzw. eisblau.
+- **Zeichen als Pixel-Glyphen (1.12., E6 Paket D):** stufen_zeichen.gd `_glyphe` (Zeichenreihen, 1 px Kontur #150520,
+  Pixelgröße wie die Figuren `_px()`), `_pixelring` (Ring auf dem Pixelraster). `_text` ist jetzt eine 3×5-Pixelschrift
+  für Ziffern und + − % × (Panzer −n, Sperrfeuer +n %, ×2), `_stern` ein Pixelstern (Betäubung, Doppelblitz),
+  `_fadenkreuz` Pixelring + Kreuz; Ionen-Glimmen und Peilsender als Pixelring, Panzer-Splitter als Pixel-Splitter,
+  Klumpen-Warnung als Pixel-Warndreieck (Signalgelb, Ausrufezeichen, pulsiert), Stopp-Funke als Pixelstrahlen.
+  Ionen-Glimmen als doppelter Ring (pink, innen hell). Alle Zeichen in drei Maßstäben: `werkzeuge/zeichenbilder.gd`.
+
 ## Web-Version veröffentlichen und Web-App am iPhone (19.11.)
 
 Die Browserfassung liegt im Nachbarordner `td-web` (GitHub Pages, Repo `paulriegraf-dev/Tower-Defense`). Ablauf je Veröffentlichung:
 
+0. **Einmalig mit Season 1 (30.11.):** zuerst `werkzeuge/supabase_season_30-11.sql` in Supabase einspielen, dann in
+   `scripts/werte.gd` `ONLINE_SEASON_BEREIT = true` setzen. Vorher ist dieser Stand ganz offline (siehe „Season 1“ im Phantom-Modus).
 1. `Werte.VERSION` in `scripts/werte.gd` um 1 hochzählen (steht unten im Startmenü – daran sieht man am Handy, welcher Stand läuft) und committen.
 2. Stand in `master` bringen, `td-web` aktualisieren (`git pull`).
 3. Web-Export: `Godot --headless --path . --export-release "Web" ../td-web/index.html`.
@@ -693,6 +919,8 @@ Reiner Code-Umzug aus `main.gd`, `ego_modus.gd` und `order24.gd` in Teil-Dateien
 | `mg_stellung.gd` | `spiel.mg_stellung` | MG-Stellung mit Ausbau. `main.gd` leitet `mg_werte`, `mg_reichweite`, `mg_feuer`, `mg_huelsen_punkte` weiter. |
 | `energieschild.gd` | `spiel.energieschild` | Energieschild der Batterie. Die Schilde selbst (`schilde`, `_schild_fuer`, `_schild_start`) bleiben in `main.gd`; `waehle_schildfeld`, `setze_schild`, `schild_bei`, `schade_schild` leiten weiter. |
 | `wurf_schleuder.gd` | `spiel.wurf_schleuder` | Wurf-Schleuder: Werfen, Landung, Sturmziel, Auslöser, Wurfziel im Phantom-Angriff. Die Warteschlange (`_wurf_schlange`, `_wurf_aktiv`, `_im_flug`) bleibt in `main.gd`; `wurf_standorte`, `waehle_wurfziel` leiten weiter. |
+| `stufen_v2.gd` | `spiel.stufenwerk` | 29.11. Truppen-Stufen v2: Treffer-Wirkungen, Verbund, Plasmapfützen, Besatzung. Aktiv, wenn `Werte.stufen_aktiv()` (seit 30.11. Standard im Normalmodus). |
+| `stufen_zeichen.gd` | `spiel.stufenwerk.zeichen` | Zeichen der Stufen v2, Verbund-Linien, Hervorheben beim Klick, Klumpen-Warnung. |
 | `brakk_saeule.gd` | `ego.saeule` | Lichtsäule [X] und Zeitlupe [V]. Zahlen (`SAEULE_*`, `ZEITLUPE_*`) bleiben in `ego_modus.gd`. |
 | `brakk_ringe.gd` | `ego.ringwerk` | Ringe, Lichtterminal, Ringfelder [C], Zeitlupe je Ring, Ringklinge. In `ego_modus.gd` bleiben `_ring_farbe`, `_zaehle`, `_male_ring`, `_hud_aus`. |
 | `brakk_licht.gd` | `ego.lichtwerk` | Lichttreppe, Brücke, Anker, Schwingen, Doppelsprung, Absprung. Konstanten und Bewegungszustand (`_lauf`, `_flug`, `_luft_schritt`) bleiben in `ego_modus.gd`. |
@@ -757,6 +985,7 @@ Ausbauen geht nur zwischen den Wellen. Beim Abriss gibt es 75 % zurück, die Upg
 
 Nach jeder Runde gibt es 100 + 5 je Runde (Runde 8: 140, Runde 12: 160). Dazu 20 für jeden
 Checkpoint, der am Rundenende dir gehört, und Zinsen (10 je 100 übriges Budget, höchstens 50).
+(Altes Spiel. Normalmodus seit 30.11.: Economy B2, siehe „Standard im Normalmodus (30.11.)“.)
 
 ## Abreißen und Erstattung
 
@@ -785,6 +1014,25 @@ Dateien liegen im Ordner `Phantom Dateien/`: `Verteidiger/` (entsteht automatisc
 Von Testspielern: Im Schlussbild gibt es „Phantom-Protokoll hochladen“ – im Browser lädt das die Datei des Laufs herunter, der Tester schickt sie dir. Du legst sie in `Phantom Dateien/Verteidiger/` bzw. `Angreifer/` (am Dateinamen zu erkennen: `verteidigung-…` / `angriff-…`). Mit dem nächsten Hochladen des Spiels haben sie alle.
 
 Werkzeuge: `werkzeuge/angrifftest.gd` (greift ein Phantom ohne Bild mit den entworfenen Wellen an), `werkzeuge/phantom_aus_partie.gd` (macht aus einer alten Partie ein Phantom).
+
+### Season 1 (30.11.)
+- **Gleiche Regeln wie der Normalmodus:** Als Verteidiger spielst du mit B2 und Stufen v2. Beim Angriff verteidigt der
+  Bau mit den Stufen-Regeln seiner Aufnahme (`PhantomPartie.regeln_des_phantoms`, aus `regeln` der Datei; Stufe-2-Karte
+  `wahl2` und Turm-Pfeile `tuerme` stehen im Bau je Runde). Die Economy zählt beim Angriff nicht (festes Budget).
+- **Season:** `Phantom.SEASON = 1`. Neue Phantome tragen `season` (Verteidigung nur aus Partien mit `regeln`).
+  `Phantom.liste` zieht nur die laufende Season; ältere Dateien (Season 0, ohne Eintrag) bleiben liegen = Archiv. Die
+  mitgelieferten Dateien in `Phantom Dateien/` sind alle Season 0: Season 1 startet leer. Befehl 24 baut seine Karte
+  „Phantom…“ weiter aus Season 0 (`Phantom.liste(art, false, 0)`), ebenso nehmen die Phantom-Tests ihre Testdaten von dort.
+  Der Phantom-Angriff setzt nur die Stufen des Baus (`Werte.stufen_herstellen`) – kein Experiment, Erfolge zählen.
+- **Online-Schalter:** `Werte.ONLINE_SEASON_BEREIT = false` → `Online.aktiv()` ist falsch: kein Laden, kein Hochladen, keine
+  Duelle oder Läufe (die Test-Attrappe geht weiter). Phantom-Dateien entstehen lokal wie bisher. Beim Veröffentlichen
+  umlegen (siehe „Web-Version veröffentlichen“, Schritt 0).
+- **Datenbank:** `werkzeuge/supabase_season_30-11.sql` – Spalte `season` (Standard 0) in `phantome`, `duelle`,
+  `angriff_laeufe`, `spieler_elo` (Schlüssel jetzt profil, art, season); Season-0-Phantome werden archiviert (nicht
+  gelöscht); `phantom_hochladen`, `duell_melden`, `angriff_lauf_melden` nehmen `p_season` (Standard 0, ältere Stände
+  spielen so unter sich in Season 0 weiter); ein Duell mit Phantomen verschiedener Seasons wird abgelehnt. Das Spiel
+  filtert alle Listen mit `season=eq.1` und sendet `p_season`. **Noch nicht eingespielt** (am 30.11. nur in einer
+  zurückgerollten Transaktion gegen die Live-Datenbank geprüft).
 
 ### Paket 25.11.
 - **Online-Meldungen** (`scripts/online.gd`): Upload, Duelle und Lauf-Update laufen als Warteschlange nacheinander und unabhängig von der Spielszene. Kommt etwas nicht an, zeigt die Endtafel „Lauf nicht gemeldet“ mit Knopf; gesendet wird dann nur das Offene (der Lauf bleibt nur im Speicher). Im Browser-Log steht je Meldung `Online-Meldung <Funktion>: Antwort <Code> (Ergebnis <n>) nach <ms> ms`. Im Web ist `accept_gzip` aus (der Browser entpackt selbst, sonst kamen die Phantom-Listen nie an). Test: `werkzeuge/meldungtest.gd`.

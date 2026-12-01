@@ -297,15 +297,19 @@ func _abpraller() -> void:
 func klon_abpraller(x: Einheit) -> void:
 	for i in Werte.BOSS_PLASMA_KLON_PRALL:
 		if i == 0:
-			_klon_prall_schuss(x)
+			_klon_prall_schuss(x.get_instance_id())
 		else:
-			bg.spaeter(_bg(Werte.BOSS_PLASMA_PRALL_TAKT * i), _klon_prall_schuss.bind(x))
+			bg.spaeter(_bg(Werte.BOSS_PLASMA_PRALL_TAKT * i), _klon_prall_schuss.bind(x.get_instance_id()))
 
 
-func _klon_prall_schuss(x: Einheit) -> void:
+## 27.11. (Hauptchat-Befund): an die Instanz-ID gebunden – der verzögerte Schuss darf den Klon nicht mehr anfassen, wenn er
+## inzwischen weggebeamt ist (vorher „previously freed“ beim Aufruf).
+func _klon_prall_schuss(id: int) -> void:
 	var k := _brakk()
-	if not Nemesis.lebt(x) or x.kampfunfaehig or k == null:
+	var xv: Variant = instance_from_id(id)
+	if not Nemesis.lebt(xv) or (xv as Einheit).kampfunfaehig or k == null:
 		return
+	var x := xv as Einheit
 	var r := (k.position - x.position).normalized()
 	var von := x.position + r * 0.35 * Werte.ZELLE
 	bg.schiesse("hf_plasma", von, 0.6, h.schaden() * Werte.BOSS_PLASMA_PRALL_ANTEIL, "herausforderer", h.quelle(), 1.0, von + r * Werte.ZELLE)

@@ -381,6 +381,9 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	# südlich (für die Schrägsicht) und unten sind oft leere Zeilen. Hier stehen sie aufrecht auf ihrem echten Fußpunkt
 	# (dort liegt auch der Schatten), ohne leere Zeilen. Die Draufsicht bleibt wie sie ist.
 	var billboard := BaseMaterial3D.BILLBOARD_ENABLED
+	if ego == null and traeger is Einheit and (traeger as Einheit).im_turm():
+		# 29.11. Stufen v2: Besatzung – seitlich oben am Turm, etwas vor dessen Bild (sonst verdeckt er sie)
+		ort = _welt_3d(traeger.global_position + Vector2(14, 12), hoehe + Werte.BESATZUNG_HOEHE_HD)
 	if ego != null:
 		billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		if traeger is Gegner or traeger is Einheit:
@@ -641,8 +644,8 @@ func _bauten_bilder() -> void:
 			b.offset = Vector2(-24, -2)
 			b.position = _welt_3d(m + Vector2(0, 16), 0.002)
 		else:
-			b.texture = karte.neu_bild("tuerme/schild.png")
-			b.region_rect = Rect2(0, 0, 64, 64)
+			b.texture = TurmBild.schild_bild(karte)   # 30.11.: Kern pulst
+			b.region_rect = TurmBild.schild_quelle(z)
 			b.pixel_size = 2.0 / Werte.ZELLE
 			b.offset = Vector2(-31, -2)
 			b.position = _welt_3d(m + Vector2(0, 24), 0.002)
@@ -825,11 +828,14 @@ func _wand_materialien() -> void:
 	(_mats["oben"] as StandardMaterial3D).albedo_texture = _boden_vp.get_texture()
 	(_mats["oben"] as StandardMaterial3D).albedo_color = Color(0.66, 0.72, 0.84)   # Schieferblau wie in der Stilprobe
 	_mats["seite"] = licht.call(_farbmaterial(Color.WHITE))
-	(_mats["seite"] as StandardMaterial3D).albedo_texture = karte.neu_bild("wand/seite3d.png")
+	(_mats["seite"] as StandardMaterial3D).albedo_texture = karte.neu_bild(WandGrafik.pfad("seite3d"))
 	(_mats["seite"] as StandardMaterial3D).albedo_color = Color(0.78, 0.84, 0.96)
 	_mats["front"] = licht.call(_farbmaterial(Color.WHITE))
-	(_mats["front"] as StandardMaterial3D).albedo_texture = karte.neu_bild("wand/front3d.png")
+	(_mats["front"] as StandardMaterial3D).albedo_texture = karte.neu_bild(WandGrafik.pfad("front3d"))
 	(_mats["front"] as StandardMaterial3D).albedo_color = Color(0.78, 0.84, 0.96)
+	_mats["front_hell"] = licht.call(_farbmaterial(Color.WHITE))   # 1.12. (E4): Stellung – Leuchtband heller
+	(_mats["front_hell"] as StandardMaterial3D).albedo_texture = WandGrafik.hell(karte.neu_bild(WandGrafik.pfad("front3d")))
+	(_mats["front_hell"] as StandardMaterial3D).albedo_color = Color(0.78, 0.84, 0.96)
 	_mats["fase"] = licht.call(_farbmaterial(Color("8d9cb0")))
 	_mats["farbe"] = licht.call(_farbmaterial(Color.WHITE))
 	(_mats["farbe"] as StandardMaterial3D).vertex_color_use_as_albedo = true
@@ -1054,7 +1060,8 @@ func _mauer(z: Vector2i, schlicht: bool, allein := false) -> void:
 	var seite := _st("seite")
 	var uv4 := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	if not s:
-		_viereck(_st("front"), [Vector3(x0, hk, z1), Vector3(x1, hk, z1), Vector3(x1, 0, z1), Vector3(x0, 0, z1)], uv4)
+		var front := "front_hell" if karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG else "front"   # 1.12. (E4)
+		_viereck(_st(front), [Vector3(x0, hk, z1), Vector3(x1, hk, z1), Vector3(x1, 0, z1), Vector3(x0, 0, z1)], uv4)
 		if f > 0.0:
 			_viereck(_st("fase"), [Vector3(ix0, H, iz1), Vector3(ix1, H, iz1), Vector3(x1 if o else ix1, hk, z1), Vector3(x0 if w else ix0, hk, z1)])
 	if not n:

@@ -46,6 +46,11 @@ func _initialize() -> void:
 	_neuer_lauf()
 
 
+## 30.11.: Regeln, mit denen die Partie lief (neu: „regeln“, 29.11.: „experiment“); null = alte Partie, alte Regeln.
+func regeln_der_partie() -> Variant:
+	return partie.get("regeln", partie.get("experiment"))
+
+
 func _neuer_lauf() -> void:
 	if spiel != null:
 		spiel.queue_free()
@@ -54,6 +59,13 @@ func _neuer_lauf() -> void:
 	# 9a: die Karte der Partie, nicht die zuletzt im Spiel gewählte (einstellungen.cfg); alte Partien ohne Angabe: PaulLand
 	OS.set_environment("TD_KARTE_NAME", str(partie.get("karte", "paulland")))
 	Zufall.gewuenscht = int(partie.get("samen", -1))   # 9a: neue Partien tragen ihren Samen; alte laufen im groben Modus (neuer Samen)
+	var regeln: Variant = regeln_der_partie()   # 30.11.: neue Partien tragen ihre Regeln immer
+	if regeln is Dictionary:
+		# 30.11.: Partien mit Modell/Stufen starten wie im Spiel („normal“), mit Modell und Stufen von Anfang an – sonst fehlt der Nachschub
+		(load("res://scripts/main.gd") as GDScript).set("naechster_start", "normal")
+		OS.set_environment("TD_MODELL", str(regeln.get("modell", "")) if str(regeln.get("modell", "")) != "" else "E0")   # leer = alte Economy
+		var stufen := ",".join(PackedStringArray(regeln.get("stufen", [])))
+		OS.set_environment("TD_STUFEN", stufen if stufen != "" else "keine")
 	spiel = load("res://main.tscn").instantiate()
 	root.add_child(spiel)
 	spiel.protokoll_an = false
@@ -74,6 +86,12 @@ func _process(delta: float) -> bool:
 		eingerichtet = true
 		spiel._tempo_faktor = tempo
 		Engine.time_scale = Werte.SPIELTEMPO * tempo
+		if regeln_der_partie() is Dictionary:
+			# 29.11. Stufen v2: die Partie lief mit Modell/Stufen – dieselben gelten beim Nachspielen
+			var vorher := Werte.START_BUDGET
+			Werte.experimente_herstellen(regeln_der_partie())
+			if Werte.START_BUDGET != vorher:
+				spiel.budget = Werte.START_BUDGET
 		spiel.setze_checkpoints(partie["checkpoints"])
 		var b: Array = partie.get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y])   # alte Partien: Basis am festen Platz
 		spiel.setze_basis(Vector2i(int(b[0]), int(b[1])))
@@ -139,7 +157,7 @@ func _aktion(a: Dictionary) -> void:
 			if not a.has("x2") or spiel.setze_schild(Vector2i(int(a["bx"]), int(a["by"])), z, Vector2i(int(a["x2"]), int(a["y2"]))) != "":
 				gescheitert += 1
 		"upgrade":
-			if not spiel.werte_auf(z, str(a.get("faehigkeit", ""))):
+			if not spiel.werte_auf(z, str(a.get("faehigkeit", a.get("wahl2", "")))):   # 29.11.: auch die Karte der Stufe 2
 				gescheitert += 1
 		"ziel":
 			spiel.setze_zielmodus(z, str(a["modus"]))
@@ -147,6 +165,8 @@ func _aktion(a: Dictionary) -> void:
 			spiel.stelle_klonmaschine(z)
 		"zuweisung":
 			spiel.schalte_zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
+		"turmzuweisung":
+			spiel.schalte_turm_zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
 
 
 func _halte_fest(ausgang: String) -> void:

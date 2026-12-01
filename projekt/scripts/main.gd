@@ -20,6 +20,7 @@ var wurf_schleuder: WurfSchleuder            # 27.11.: Wurf-Schleuder der Myriad
 var energieschild: Energieschild    # 27.11.: Energieschild der Batterie (scripts/energieschild.gd)
 var mg_stellung: MgStellung        # 27.11.: MG-Stellung (scripts/mg_stellung.gd)
 var turmfeuer: Turmfeuer            # 27.11.: Feuer der Türme, Magnete, Batterien (scripts/turmfeuer.gd)
+var stufenwerk: StufenV2            # 29.11.: Stufen v2 – Wirkungen, Verbund, Besatzung (scripts/stufen_v2.gd); nur mit Experiment aktiv
 var partie_start: PartieStart       # 27.11.: Aufbau zu Spielbeginn (scripts/partie_start.gd)
 var phantom_partie: PhantomPartie   # 27.11.: Phantom-Modus – Zustand und Ablauf (scripts/phantom_partie.gd)
 var phantom_modus := ""             # "" = normales Spiel, "angriff" = du greifst den Bau eines Phantoms an, "verteidigung" = du spielst gegen die Wellen eines Phantoms
@@ -105,6 +106,11 @@ var _protokoll_datei := ""
 var _kampf_tick := 0                # 9a: Bilder (feste Schrittweite) seit Wellenstart; Eingaben mitten in der Welle tragen ihn im Protokoll
 var _runde_start_ms := 0
 var _leben_vor_runde := 0
+var zins_runde := {}   # 29.11.: Zinsen am Ende der laufenden Runde {"zins", "leck", "eigene", "alle"}; {} = noch keine Abrechnung
+var beute := 0         # 29.11. B2: in der laufenden Welle gesammelte Prämien, noch nicht ausgezahlt (PRAEMIE_AM_ENDE)
+## 29.11. B2: Einnahmen der laufenden bzw. letzten Welle (fürs Labor): „beute“ = ausgezahlt bzw. sofort gutgeschrieben.
+var runde_geld := {"beute": 0, "beute_abzug": 0, "rundenwert": 0}
+var beute_zahlen: BeuteZahlen = null   # 29.11. B2: die „+n“ über besiegten Gegnern (entsteht beim ersten Mal)
 var _cp_verloren := 0
 var _spielzeit := 0.0                # läuft nur im Kampf (für Feuerteam und Brandfelder)
 var _lexikon: Lexikon                # Übersicht über Gegner, Truppen und Bauten [I]
@@ -186,6 +192,9 @@ func _ready() -> void:
 	turmfeuer = Turmfeuer.new()   # 27.11.: Turmfeuer als eigener Knoten
 	turmfeuer.richte_ein(self)
 	add_child(turmfeuer)
+	stufenwerk = StufenV2.new()   # 29.11.
+	stufenwerk.richte_ein(self)
+	add_child(stufenwerk)
 	mg_stellung = MgStellung.new()   # 27.11.: MG-Stellung als eigener Knoten
 	mg_stellung.richte_ein(self)
 	add_child(mg_stellung)
@@ -256,10 +265,12 @@ func _menue_gewaehlt(mit_sandbox: bool) -> void:
 	sandbox = mit_sandbox
 	if sandbox:
 		_setze_anfuehrer("brakk")   # 19.11.: Sandbox mit Brakk
+		_experimente_ein()   # 29.11.
 		budget = 999999
 		_protokoll["sandbox"] = true
 		sandbox_cp_route(true)
 		melde("Sandbox: unendlich Budget, alle Bauwerke freigeschaltet.", 5.0)
+		_nachschub()   # 28.11.: nur mit Economy-Modell
 	else:
 		_spiel_nach_regeln()   # 16.11.: das Tutorial hat im Basislager ein eigenes Gebäude (Übungsplatz); 20.11.: Modus laut Karte
 	_menue_weg()
@@ -268,7 +279,7 @@ func _menue_gewaehlt(mit_sandbox: bool) -> void:
 ## Übungsplatz im Basislager: normales Spiel, Sonde 7 erklärt gleich Schritt für Schritt.
 func _tutorial_gewaehlt() -> void:
 	Werte.setze_anfuehrer("brakk")   # 19.11.: das Tutorial läuft immer mit Brakk
-	_normales_spiel()
+	_normales_spiel(false)   # 28.11.: im Tutorial kein Nachschub aus einem Economy-Modell
 	tutorial = Tutorial.new()
 	tutorial.spiel = self
 	add_child(tutorial)
@@ -277,8 +288,10 @@ func _tutorial_gewaehlt() -> void:
 
 
 ## Normales Spiel (auch gegen ein Angriffs-Phantom): Die Basis steht jede Partie woanders.
-func _normales_spiel() -> void:
+func _normales_spiel(mit_nachschub: bool = true) -> void:
 	_setze_anfuehrer(Werte.anfuehrer)   # 19.11.: vom Startmenü gewählt (oder vom Szenario vorgegeben)
+	if mit_nachschub and phantom_modus != "angriff" and not brakk_modus:
+		_experimente_ein()   # 29.11.: nur das Normalspiel – nie Brakk-Mode/Befehl 24 oder Tutorial; 30.11.: auch die Phantom-Verteidigung (Standardregeln)
 	partie_start.kartenbauten()      # 18.11.: vorgebaute Türme/Fabriken eines Szenarios
 	_herausforderung_einrichten()   # 18.11.: vor der Basis – die fertige Mauer steht zuerst
 	if herausforderung == "mauern_fest":
@@ -288,10 +301,24 @@ func _normales_spiel() -> void:
 	partie_start.alarmstart()   # 20.11. (Schritt 5b): Formation aus [H] mit Fabriken und Stellungen, angesprengt
 	partie_start.startlage()   # 20.11.
 	partie_start.zeige_einfuehrung()
+	if mit_nachschub:
+		_nachschub()   # 28.11.: Runde 1, falls ein Economy-Modell ihn ab dort gibt
 	_starte_bauzeit()   # 18.11.: auch schon in Runde 1
 	if bool(Werte.KARTE_REGELN.get("sofort", false)) and phantom_modus == "":
 		starte_welle.call_deferred(true)   # 20.11.: Alarmstart – die erste Welle läuft gleich
 		partie_start.trupp_unterwegs.call_deferred()   # 20.11. (Schritt 5b): ein Trupp ist schon mitten auf dem Weg
+
+
+## 29.11. Stufen v2 / 30.11.: die Regeln des Normalmodus (Standard B2 + Stufen v2, Abweichungen nur aus dem Labor) einschalten.
+func _experimente_ein() -> void:
+	var vorher := Werte.START_BUDGET
+	Werte.experimente_ein()
+	if Werte.START_BUDGET != vorher:
+		budget = Werte.START_BUDGET   # ein Modell, das erst jetzt geladen wurde, bringt sein eigenes Startgeld mit
+	_protokoll["regeln"] = Werte.regeln_stand()   # 30.11.: Nachspielen und Phantom kennen so die Regeln der Partie
+	if Werte.experiment_aktiv():
+		_protokoll["experiment"] = Werte.experimente_stand()
+		melde(tr("Experiment an – diese Partie zählt nicht: kein Phantom, keine Rangliste, kein Profil, keine Erfolge."), 7.0)
 
 
 ## 20.11. (Schritt 5): Normales Spiel oder – wenn das Regelpaket der Karte es sagt – der Brakk-Mode (Ego-Sicht).
@@ -340,6 +367,7 @@ func _setze_stand(stand: Dictionary) -> void:
 	fabriken.clear()
 	schilde.clear()
 	turmfeuer.abkling.clear()
+	stufenwerk.raeume_auf()   # 29.11.
 	var ausbauten := {"stellung": Karte.STELLUNG, "turm": Karte.TURM, "tor": Karte.TOR, "spiegel": Karte.SPIEGEL, "magnet": Karte.MAGNET}
 	for w: Array in stand["waelle"]:
 		karte.setze(Vector2i(int(w[0]), int(w[1])), Karte.WALL)
@@ -374,11 +402,14 @@ func _setze_stand(stand: Dictionary) -> void:
 			fabriken[z]["faehigkeit"] = str(f["faehigkeit"])
 		if f.has("ziel"):
 			fabriken[z]["ziel"] = str(f["ziel"])
-		if f.has("stellungen"):
-			var liste: Array = []
-			for s in f["stellungen"]:
-				liste.append(Vector2i(int(s[0]), int(s[1])))
-			fabriken[z]["stellungen"] = liste
+		if f.has("wahl2"):
+			fabriken[z]["wahl2"] = str(f["wahl2"])   # 29.11. Stufen v2
+		for schluessel: String in ["stellungen", "tuerme"]:
+			if f.has(schluessel):
+				var liste: Array = []
+				for s in f[schluessel]:
+					liste.append(Vector2i(int(s[0]), int(s[1])))
+				fabriken[z][schluessel] = liste
 	for g: Array in stand.get("generatoren", []):
 		var gz := Vector2i(int(g[0]), int(g[1]))
 		var gp := Vector2i(int(g[2]), int(g[3]))
@@ -541,7 +572,7 @@ func _gebuendelt(w: Dictionary, mal: float) -> Dictionary:
 
 ## 18.11.: Erfolg freischalten (erfolge.gd) – nicht in der Sandbox.
 func erfolg(id: String) -> void:
-	if sandbox or _protokoll.has("sandbox_sprung"):
+	if sandbox or _protokoll.has("sandbox_sprung") or Werte.experiment_aktiv():
 		return
 	Erfolge.melde(id)
 
@@ -604,7 +635,7 @@ var schuetze: Node = null   # 18.11.: die Truppe, deren Schuss gerade trifft (Er
 
 ## Ein besiegter Gegner fürs Profil: welche Einheit, welcher Turm, Brakk oder eine Batterie.
 func _profil_kill(quelle: String) -> void:
-	if sandbox or phantom_modus == "angriff" or quelle == "":
+	if sandbox or phantom_modus == "angriff" or quelle == "" or Werte.experiment_aktiv():
 		return
 	var schluessel := ""
 	if quelle == "fabrik:-1,-1":
@@ -626,7 +657,7 @@ func _profil_kill(quelle: String) -> void:
 
 ## Partie als Verteidiger zu Ende: Profil fortschreiben. Gegen ein Angriffs-Phantom gibt es eine Wertung (Text zurück).
 func _partie_ins_profil(sieg: bool) -> String:
-	if sandbox or phantom_modus == "angriff":
+	if sandbox or phantom_modus == "angriff" or Werte.experiment_aktiv():
 		return ""
 	var gehalten := welle if sieg else welle - 1
 	var vw := -1
@@ -1066,6 +1097,9 @@ func _speichere_zwischenstand() -> void:
 	}
 	if brakk_modus and kommandant != null and kommandant.fortschritt != null:
 		_brakk_zwischenstand(d)   # 19.11.
+	if _nachschub_an():
+		d["freie_stellungen"] = freie_stellungen   # 28.11.: angesparte Nachschub-Stellungen
+	d["regeln"] = Werte.regeln_stand()   # 29.11./30.11.: fortgesetzt wird mit denselben Regeln
 	# erst in eine Zwischendatei, dann umbenennen: ein Absturz beim Schreiben lässt den alten Stand heil
 	var tmp := ZWISCHENSTAND + ".tmp"
 	var datei := FileAccess.open(tmp, FileAccess.WRITE)
@@ -1162,11 +1196,14 @@ func _zellen_jetzt() -> Dictionary:
 				c["faehigkeit"] = str(f["faehigkeit"])
 			if f.has("ziel"):
 				c["ziel"] = str(f["ziel"])
-			if f.has("stellungen"):
-				var liste: Array = []
-				for s: Vector2i in f["stellungen"]:
-					liste.append([s.x, s.y])
-				c["stellungen"] = liste
+			if f.has("wahl2"):
+				c["wahl2"] = str(f["wahl2"])   # 29.11. Stufen v2
+			for schluessel: String in ["stellungen", "tuerme"]:
+				if f.has(schluessel):
+					var liste: Array = []
+					for s: Vector2i in f[schluessel]:
+						liste.append([s.x, s.y])
+					c[schluessel] = liste
 			if karte.paar.has(z):
 				c["partner"] = karte.paar[z]
 			zellen[z] = c
@@ -1199,6 +1236,13 @@ func _lade_zwischenstand() -> void:
 	herausforderung = str(d.get("herausforderung", ""))   # 18.11.
 	Werte.herausforderung = herausforderung
 	Werte.setze_anfuehrer(str(d.get("anfuehrer", "brakk")))   # 19.11.: alte Zwischenstände ohne Feld = Brakk
+	var gespeichert: Variant = d.get("regeln", d.get("experimente", null))   # 29.11.: die Regeln von damals
+	if gespeichert is Dictionary:
+		Werte.experimente_herstellen(gespeichert)
+	elif bool(d.get("brakk_modus", false)) or d.is_empty():
+		Werte.experimente_herstellen({})
+	else:
+		Werte.experimente_ein()   # 30.11.: Zwischenstand von vor dem Standard – weiter mit den Standardregeln
 	var passt: bool = not d.is_empty() and int(d.get("spalten", 0)) == Werte.SPALTEN and int(d.get("zeilen", 0)) == Werte.ZEILEN \
 			and str(d.get("karte", "paulland")) == Werte.karte_name
 	if passt and str(d.get("phantom_modus", "")) == "verteidigung":
@@ -1239,6 +1283,8 @@ func _lade_zwischenstand() -> void:
 	if not auftrag.has("liste"):
 		auftrag = {}   # Spielstand im alten Format (ein einzelner Auftrag)
 	freie_waelle = int(d.get("freie_waelle", 0))
+	if _nachschub_an():
+		freie_stellungen = int(d.get("freie_stellungen", 0))   # 28.11.: sonst gäbe die Bauphase oben sie neu
 	variante = int(d.get("variante", 0))
 	karte.cp_aktiv = Werte.plan_runde(welle) >= Werte.CHECKPOINTS_AB_WELLE   # _naechste_bauphase schaltet sie nur genau in dieser Runde an
 	var feind: Array = d.get("cp_feind", [])
@@ -1496,6 +1542,8 @@ func _aktualisiere_zuweisung() -> void:
 	elif _zieh_von != Karte.KEINE and fabriken.has(_zieh_von):
 		f = _zieh_von   # Tafel beim Pfeilziehen ausgeblendet: die Zuweisungen bleiben sichtbar
 	var ziele: Array = zugewiesen(f) if f != Karte.KEINE else []
+	if f != Karte.KEINE and _ist_besatzung(f):
+		ziele = ziele + stufenwerk.zugewiesene_tuerme(f)   # 29.11.
 	if f != karte.zuweis_fabrik or ziele != karte.zuweis_ziele:
 		karte.zuweis_fabrik = f
 		karte.zuweis_ziele = ziele
@@ -1713,6 +1761,8 @@ func _physics_process(_takt: float) -> void:
 
 	_kampf_sek += delta
 	_braende_wirken(delta)
+	if Werte.stufen_aktiv():
+		stufenwerk.tick(delta)   # 29.11.: Plasmapfützen
 	turmfeuer.tick(delta)
 	mg_stellung.huelsen_wirken(delta)   # 20.11. (Paul): MG-Stellung, Hülsenregen
 	_mg_besetzt_zeigen()
@@ -1824,7 +1874,7 @@ func _fabriken_tick(delta: float) -> void:
 			f["timer"] = 0.0
 			var e := Einheit.new()
 			figuren.add_child(e)
-			e.start(self, karte, f["typ"], z, int(f.get("stufe", 0)), str(f.get("faehigkeit", "")))
+			e.start(self, karte, f["typ"], z, int(f.get("stufe", 0)), str(f.get("faehigkeit", "")), str(f.get("wahl2", "")))
 			if brakk_modus and int(f.get("stufe", 0)) >= 1:
 				e.max_leben *= BRAKK_STUFE1_LEBEN   # 19.11. (Paul): statt der dritten Truppe
 				e.leben = e.max_leben
@@ -2222,6 +2272,8 @@ func funk_faktor(stellung: Vector2i) -> float:
 	for z: Vector2i in karte.turm_art:
 		if karte.turm_art[z] == "funk" and karte.turm_aktiv(z) and Vector2(stellung - z).length() <= float(karte.turm_wert(z, "reichweite")):
 			bester = minf(bester, float(karte.turm_wert(z, "feuer_faktor")))
+	if Werte.v2("scharfschuetze"):
+		bester = minf(bester, stufenwerk.funk_zusatz(stellung))   # 29.11.: Späher für den Turm am Funkturm
 	return bester
 
 
@@ -2330,7 +2382,10 @@ func abpraller(erstes: Gegner, radius: float, schaden: float, farbe: Color) -> v
 var _braende: Array = []   # [Mitte, Radius, Restzeit, Schaden je Sekunde]
 
 func lege_brand(mitte: Vector2, radius: float, schaden_je_sek: float) -> void:
-	_braende.append([mitte, radius, Werte.BRANDFELD_SEK, schaden_je_sek, schadensquelle, brakk_quelle])
+	var leger := 0
+	if not stufenwerk.angriff.is_empty():
+		leger = (stufenwerk.angriff["e"] as Object).get_instance_id()   # 29.11.: dessen Ionisierung zählt für seinen Brand nicht
+	_braende.append([mitte, radius, Werte.BRANDFELD_SEK, schaden_je_sek, schadensquelle, brakk_quelle, leger])
 	effekte.brand(mitte, radius, Werte.BRANDFELD_SEK)
 
 
@@ -2342,9 +2397,11 @@ func _braende_wirken(delta: float) -> void:
 		schadensquelle = str(b[4]) if b.size() > 4 else ""
 		brakk_quelle = str(b[5]) if b.size() > 5 else ""
 		schuetze = null   # 18.11.: Brandfeld – keine Truppe schießt gerade
+		stufenwerk.ion_ausnahme = int(b[6]) if b.size() > 6 else 0
 		for g in gegner.duplicate():
 			if not _geschuetzt(g) and (b[0] as Vector2).distance_to(g.position) <= float(b[1]):
 				g.nimm_schaden(float(b[3]) * delta, true)
+	stufenwerk.ion_ausnahme = 0
 	brakk_quelle = ""
 	_braende = _braende.filter(func(b): return b[2] > 0.0)
 
@@ -2451,10 +2508,14 @@ func starte_welle(erzwingen: bool = false) -> void:
 	werkzeug = Karte.FREI
 	_runde_start_ms = Time.get_ticks_msec()
 	_leben_vor_runde = leben
+	zins_runde = {}
+	beute = 0
+	runde_geld = {"beute": 0, "beute_abzug": 0, "rundenwert": 0}
 	_cp_verloren = 0
 	_nachspiel = 0.0
 	_kampf_sek = 0.0
 	_braende.clear()
+	stufenwerk.pfuetzen.clear()
 	karte.zeige_pfad_kraeftig = false
 	_welle = naechste_welle()
 	if endkampf:
@@ -2681,18 +2742,129 @@ func _welle_geschafft() -> void:
 			if not feind:
 				gehalten += 1
 	var cp_bonus := gehalten * Werte.BONUS_JE_CHECKPOINT if Werte.einkommen_an() else 0   # 20.11.: Szenario ohne Einkommen
+	var beute_teil := _zahle_beute()   # 29.11. B2: zuerst die Beute aufs Konto – sie bringt in ihrer Runde schon Zinsen
 	# Zinsen auf das, was am Rundenende noch übrig ist
-	var zins := Werte.zinsen(budget) if Werte.einkommen_an() else 0
-	if zins >= Werte.zins_stufen() * Werte.ZINS_JE_SCHRITT:   # 19.11.: Zinsdeckel je Anführer
+	var zins := _rechne_zinsen() if Werte.einkommen_an() else 0
+	if zins >= Werte.zins_stufen() * Werte.ZINS_JE_SCHRITT and Werte.ZINS_STAFFEL.is_empty():   # 19.11.: Zinsdeckel je Anführer
 		erfolg("sparfuchs")   # 18.11.
 	var erz := erz_ertrag()
 	budget += bonus + cp_bonus + zins + erz
+	_merke_abrechnung(beute_teil, bonus)
 	_auftrag_pruefen("ende")   # 20.11.: Pauls Aufträge
 	# 18.11.: Abrechnungskarte statt Meldezeile
-	_einblendung.abrechnung("RUNDE %d ÜBERSTANDEN" % welle, [["Rundenbonus", bonus], ["Zinsen", zins],
+	var posten: Array = [["Rundenbonus", bonus], ["Zinsen", zins]]
+	if Werte.PRAEMIE_AM_ENDE:
+		posten = [["Beute", int(beute_teil.get("zahlt", 0))], ["Zinsen", zins], ["Rundenbonus", bonus]]   # 29.11. B2: in der Reihenfolge der Buchung
+	_einblendung.abrechnung("RUNDE %d ÜBERSTANDEN" % welle, posten + [
 		["Checkpoints %d/%d" % [gehalten, karte.checkpoints.size()], cp_bonus], ["Erzadern", erz]])
 	_schliesse_runde("geschafft")
+	var zins_text := zins_meldung()
+	if zins_text != "":
+		_meldung = ""   # damit die nächste Bauphase ihre eigene Meldung dazusetzen kann
 	_naechste_bauphase()
+	if zins_text != "":
+		melde(zins_text if _meldung == "" else zins_text + "  |  " + _meldung, maxf(_meldung_zeit, 6.0), "geld")
+
+
+# ------------------------------------------------------------ Zinsen (29.11.: Economy-Modelle können sie ändern)
+
+func _eigene_checkpoints() -> int:
+	return karte.checkpoints.size() - karte.cp_feind.count(true)
+
+
+## Was gezahlt würde, endete die Runde jetzt mit diesem Budget (Anzeige im HUD). Eine Leck-Sperre zählt erst, wenn in
+## der laufenden Welle schon ein Leben weg ist.
+func zins_jetzt() -> int:
+	return Werte.zins_ende(budget, welle, phase == Phase.KAMPF and leben < _leben_vor_runde, _eigene_checkpoints(), karte.checkpoints.size())
+
+
+## Zinsen am Rundenende; zins_runde merkt, woraus sie entstanden.
+func _rechne_zinsen() -> int:
+	var leck := leben < _leben_vor_runde
+	var zins := Werte.zins_ende(budget, welle, leck, _eigene_checkpoints(), karte.checkpoints.size())
+	zins_runde = {"zins": zins, "leck": leck and Werte.ZINS_LECK_SPERRE, "eigene": _eigene_checkpoints(), "alle": karte.checkpoints.size()}
+	return zins
+
+
+## 29.11. B2: Die gesammelte Beute aufs Konto (mit Abzug für verlorene Leben dieser Runde) – die erste Buchung am
+## Rundenende, noch vor den Zinsen. {} = ohne PRAEMIE_AM_ENDE.
+func _zahle_beute() -> Dictionary:
+	if not Werte.PRAEMIE_AM_ENDE:
+		return {}
+	var verloren := maxi(0, _leben_vor_runde - leben)
+	var a := Werte.beute_abrechnung(beute, verloren)
+	beute = 0
+	budget += int(a["zahlt"])
+	runde_geld["beute"] = int(a["zahlt"])
+	runde_geld["beute_abzug"] = int(a["abzug"])
+	a["verloren"] = verloren
+	return a
+
+
+## 29.11. B2: nach Zinsen und Rundenwert festhalten, was gebucht wurde (Meldung und Labor).
+func _merke_abrechnung(beute_teil: Dictionary, rundenwert: int) -> void:
+	runde_geld["rundenwert"] = rundenwert
+	if not beute_teil.is_empty() and not zins_runde.is_empty():
+		zins_runde.merge({"rundenwert": rundenwert, "beute": beute_teil["zahlt"], "beute_abzug": beute_teil["abzug"],
+			"prozent": beute_teil["prozent"], "verloren": beute_teil["verloren"]}, true)
+
+
+## 29.11. B2: Prämie eines besiegten Gegners – sofort gutgeschrieben oder (PRAEMIE_AM_ENDE) als Beute gesammelt.
+## Im Gegenangriff immer sofort.
+func _praemie_gutschreiben(betrag: int, wo: Vector2) -> void:
+	if Werte.PRAEMIE_AM_ENDE and not endkampf:
+		beute += betrag
+		if betrag > 0:
+			if beute_zahlen == null:
+				beute_zahlen = BeuteZahlen.new()
+				beute_zahlen.richte_ein(self)
+			beute_zahlen.zeige(wo, betrag)
+		return
+	budget += betrag
+	runde_geld["beute"] = int(runde_geld["beute"]) + betrag
+
+
+## 29.11. B2: „Beute bis …“ – die Prämien aller Gegner einer Welle samt Würfen, ohne die Drohnen, die erst entstehen.
+func beute_hoechstens(w: Dictionary) -> int:
+	var summe := 0
+	for g: Dictionary in w.get("gruppen", []):
+		summe += int(g["anzahl"]) * einkommen(Werte.praemie(int(Werte.gegner_daten(str(g["typ"]))["praemie"])))
+	return summe
+
+
+## Meldung zum Rundenende – nur mit neuen Zinsregeln eines Modells, sonst "".
+func zins_meldung() -> String:
+	if zins_runde.is_empty():
+		return ""
+	if Werte.PRAEMIE_AM_ENDE and zins_runde.has("rundenwert"):
+		var text: String = tr("Beute %d") % zins_runde["beute"]   # in der Reihenfolge der Buchung
+		if int(zins_runde["prozent"]) > 0:
+			text += tr(" (−%d %%: %d Leben)") % [zins_runde["prozent"], zins_runde["verloren"]]
+		text += " · " + (tr("Zinsen 0 – Leck") if zins_runde["leck"] else tr("Zinsen %d (Checkpoints %d/%d)") % [zins_runde["zins"], zins_runde["eigene"], zins_runde["alle"]])
+		return text + tr(" · Rundenwert %d") % zins_runde["rundenwert"]
+	if not Werte.zins_regeln_neu():
+		return ""
+	if zins_runde["leck"]:
+		return tr("Zinsen 0 – Leck in dieser Runde")
+	return tr("Zinsen %d · Checkpoints %d/%d") % [zins_runde["zins"], zins_runde["eigene"], zins_runde["alle"]]
+
+
+## 28.11. (Balance-Labor, Economy-Modelle): Nachschub zu Beginn jeder Bauphase ab Runde WAELLE_AB_WELLE – nur, wenn ein
+## Modell ihn einschaltet (Standard: aus). Der Brakk-Mode behält seine eigene Regel (brakk_fortschritt.gd), Phantom-Angriff
+## und Tutorial bleiben, wie sie sind; Sandbox und Phantom-Verteidigung gelten wie das normale Spiel.
+func _nachschub_an() -> bool:
+	return (Werte.NACHSCHUB_WAELLE > 0 or Werte.NACHSCHUB_STELLUNGEN > 0) and not brakk_modus and phantom_modus != "angriff" \
+			and not (tutorial != null and is_instance_valid(tutorial)) and herausforderung in ["", "doppelt"]
+
+
+func _nachschub() -> void:
+	if not _nachschub_an() or welle < Werte.WAELLE_AB_WELLE:
+		return
+	if Werte.NACHSCHUB_WAELLE_VERFALLEN and welle > Werte.WAELLE_AB_WELLE:   # in der ersten Runde bleibt ein Startpaket stehen
+		freie_waelle = 0
+	freie_waelle += Werte.NACHSCHUB_WAELLE
+	freie_stellungen += Werte.NACHSCHUB_STELLUNGEN   # angespart, dürfen leer stehen
+	melde(tr("Nachschub: %d Erdwälle · %d Stellung") % [Werte.NACHSCHUB_WAELLE, Werte.NACHSCHUB_STELLUNGEN], 5.0)
 
 
 ## 18.11. (Stufe 2): Bauzeit-Limit eines Szenarios – nach Ablauf startet die Welle von selbst.
@@ -2742,8 +2914,11 @@ func erz_ertrag() -> int:
 func _starte_gegenangriff() -> void:
 	var angreifer := phantom_modus == "angriff"   # 25.11.: der Angreifer bekommt kein Geld, sein Budget steht je Runde fest
 	var bonus := 0 if angreifer else einkommen(Werte.wellen_bonus(welle))   # 18.11.: „Doppeltes Geld“, Werte-Mod
-	var zins := 0 if angreifer else Werte.zinsen(budget)
+	var beute_teil: Dictionary = {} if angreifer else _zahle_beute()   # 29.11. B2: die Beute des Abwehrteils wie an einem Rundenende
+	var zins := 0 if angreifer else _rechne_zinsen()
 	budget += bonus + zins
+	_merke_abrechnung(beute_teil, bonus)
+	var ausgezahlt := int(beute_teil.get("zahlt", 0))
 	endkampf = true
 	_push_ab = _kampf_sek
 	_patt_neu()
@@ -2771,7 +2946,9 @@ func _starte_gegenangriff() -> void:
 		melde(tr("Dein Schild ist gefallen. Dein Plan läuft jetzt in Schleife – halte dein HQ so lange wie möglich oder brich durch."), 12.0)
 	else:
 		_einblendung.banner("GEGENANGRIFF!", "Der Schild ist gefallen – zerstört das HQ der Myriaden.", _F_ROT)   # 18.11.
-		melde("Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie)." % (bonus + zins), 12.0)
+		melde("Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie)." % (bonus + zins + ausgezahlt), 12.0)
+	if zins_meldung() != "":
+		melde(zins_meldung() + "  |  " + _meldung, _meldung_zeit, _meldung_art)
 	Ton.spiele(self, "alert")
 
 
@@ -2824,9 +3001,10 @@ func _naechste_bauphase() -> void:
 	welle += 1
 	waehle_variante()
 	_auftrag_neu()   # 20.11.: Pauls Aufträge
-	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt"]:
+	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt"] and Werte.startpaket_waelle() > 0:
 		freie_waelle = Werte.startpaket_waelle()   # 19.11.: je Anführer
 		melde("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – unten rechts siehst du, wie lang er wird." % freie_waelle, 9.0)
+	_nachschub()   # 28.11.: nur mit Economy-Modell
 	if Werte.plan_runde(welle) >= Werte.CHECKPOINTS_AB_WELLE and not karte.cp_aktiv:   # 20.11.: Szenario-Wellen aus dem Pool zählen nach ihrem Plan
 		karte.cp_aktiv = true
 		karte.aktualisiere_pfad()
@@ -2853,6 +3031,7 @@ func _naechste_bauphase() -> void:
 		if e != kommandant:
 			e.queue_free()
 	einheiten.clear()
+	stufenwerk.raeume_auf()   # 29.11.
 	for tz: Vector2i in turmfeuer.werkschutz.keys():   # 21.11.: Rundenende – der Werkschutz ist wieder vollzählig im Truppenturm
 		if str(karte.turm_art.get(tz, "")) != "truppen":
 			turmfeuer.werkschutz.erase(tz)
@@ -3150,6 +3329,27 @@ func schalte_zuweisung(fabrik: Vector2i, stellung: Vector2i) -> void:
 	karte.queue_redraw()
 
 
+## 29.11. Stufen v2: Fabrik mit der Stufe-3-Karte „Besatzung“?
+func _ist_besatzung(f: Vector2i) -> bool:
+	return str(fabriken.get(f, {}).get("faehigkeit", "")) == "besatzung"
+
+
+## Gelber Pfeil auf einen Formturm (nur „Besatzung“): Platz zuweisen oder lösen.
+func schalte_turm_zuweisung(fabrik: Vector2i, turm: Vector2i) -> bool:
+	if not stufenwerk.schalte_turm(fabrik, turm):
+		return false
+	_notiere({"a": "turmzuweisung", "x": fabrik.x, "y": fabrik.y, "sx": turm.x, "sy": turm.y})
+	return true
+
+
+## Ein Ziel, auf das eine Besatzungs-Fabrik zeigt, aber keinen Platz hat (anderer Turm, Batterie, Generator).
+func _hinweis_unbesetzbar(z: Vector2i) -> void:
+	if karte.ausbau.get(z, Karte.FREI) == Karte.TURM and not stufenwerk.turm_besetzbar(z):
+		melde(tr("%s hat keinen Platz für eine Truppe – besetzbar sind Geschütz-, Frost- und Lanzenturm.") % tr(str(Werte.TURMARTEN.get(karte.turm_art.get(z, ""), {}).get("name", "Dieser Turm"))), 3.0)
+	elif karte.inhalt(z) == Karte.BATTERIE or karte.inhalt(z) == Karte.GENERATOR:
+		melde(tr("Hier ist kein Platz für eine Besatzung – besetzbar sind Geschütz-, Frost- und Lanzenturm."), 3.0)
+
+
 func naechste_bodeneinheit(von: Vector2, max_abstand: float) -> Einheit:
 	var bester: Einheit = null
 	var beste := max_abstand * max_abstand
@@ -3279,7 +3479,7 @@ func _gewonnen() -> void:
 		erfolg("ohne_fabrik")
 	_erfolge_zum_sieg()   # 19.11.
 	var als_phantom := false
-	if protokoll_an and not ohne_spuren and not sandbox and not _protokoll.has("sandbox_sprung") and Werte.ist_hauptkarte() and not brakk_modus and herausforderung == "" and Anfuehrer.ranglistenfaehig(Werte.anfuehrer) and not _protokoll.has("code"):   # 18.11.: Phantome nur auf der Hauptkarte, nicht im Brakk-Mode oder in Herausforderungen; 19.11.: nicht mit Paul; 20.11.: nicht per Code
+	if protokoll_an and not ohne_spuren and not sandbox and not _protokoll.has("sandbox_sprung") and Werte.ist_hauptkarte() and not brakk_modus and herausforderung == "" and Anfuehrer.ranglistenfaehig(Werte.anfuehrer) and not _protokoll.has("code") and not Werte.experiment_aktiv():   # 18.11.: Phantome nur auf der Hauptkarte, nicht im Brakk-Mode oder in Herausforderungen; 19.11.: nicht mit Paul; 20.11.: nicht per Code; 29.11.: nicht aus Experimenten
 		# Eine gewonnene Partie wird zum Verteidigungs-Phantom für den Phantom-Modus
 		var daten := Phantom.aus_partie(_protokoll, _protokoll_datei)
 		var vpfad := "" if daten.is_empty() else Phantom.speichere("verteidigung", daten)
@@ -3456,9 +3656,9 @@ func welt_zu_bild(p: Vector2) -> Vector2:
 	return get_global_transform_with_canvas() * p
 
 
-func schuss(von: Vector2, nach: Vector2, farbe: Color) -> void:
+func schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String = "") -> void:
 	if Werte.grafik_neu:
-		effekte.neu_schuss(von, nach, farbe)
+		effekte.neu_schuss(von, nach, farbe, kenn)   # 1.12. (E6): kenn = Stufe-2-Wahl des Schützen (Kennfarbe)
 	else:
 		effekte.linie(von, nach, farbe)
 
@@ -3558,6 +3758,7 @@ var brakk_mark_selbst := false   # 19.11.: Zeitlupe mit Zielring – Brakks Mark
 var runde_stats: Dictionary = {}    # Quelle -> {"schaden", "kills", "name", "blatt", "zelle", "farbe"}
 var gesamt_stats: Dictionary = {}   # dasselbe über die ganze Partie
 var runde_stats_welle := 0          # zu welcher Runde runde_stats gehört
+var schaden_horcher := Callable()   # 29.11.: nur im Balance-Labor belegt (Beobachter) – bekommt jeden Treffer an Gegnern
 
 ## Werte je Turm, Batterie und Generator: Zelle -> {"schaden", "kills", "heilung", "gerettet", "instand", "abgefangen", "abgewehrt", "gebremst"}
 var objekt_stats: Dictionary = {}
@@ -3565,13 +3766,14 @@ var schadensobjekt := Karte.KEINE   # welcher Turm gerade Schaden austeilt
 
 ## 20.11.: Takt-Faktor eines Turms (Überladen des Irrtürmers im Brakk-Mode); sonst 1.
 func turm_takt(z: Vector2i) -> float:
+	var verbund: float = stufenwerk.takt(z) if Werte.stufen_aktiv() else 1.0   # 29.11.: Feuerleitung
 	if turm_ueberladen.is_empty() or not turm_ueberladen.has(z):
-		return 1.0
+		return verbund
 	var e: Array = turm_ueberladen[z]
 	if Time.get_ticks_msec() >= int(e[0]):
 		turm_ueberladen.erase(z)
-		return 1.0
-	return float(e[1])
+		return verbund
+	return float(e[1]) * verbund
 
 func objekt_zaehle(z: Vector2i, art: String, menge: float) -> void:
 	if z == Karte.KEINE or menge <= 0.0:
@@ -3634,8 +3836,8 @@ func _quelle_info(quelle: String) -> Dictionary:
 			if stufe > 0:
 				name += " · Stufe %d" % stufe
 			var fae := str(f.get("faehigkeit", ""))
-			if fae != "" and Werte.STUFE_3.has(f["typ"]) and (Werte.STUFE_3[f["typ"]] as Dictionary).has(fae):
-				name += " · " + str(Werte.STUFE_3[f["typ"]][fae]["name"])
+			if fae != "" and not Werte.stufe_3_eintrag(str(f["typ"]), fae).is_empty():
+				name += " · " + str(Werte.stufe_3_eintrag(str(f["typ"]), fae)["name"])
 			return {"name": name, "blatt": d["blatt"], "zelle": d["zelle"]}
 		"turm":
 			var art: Dictionary = Werte.TURMARTEN.get(teile[1], Werte.TURMARTEN["geschuetz"])
@@ -3655,7 +3857,7 @@ func gegner_besiegt(g: Gegner) -> void:
 		budget += ganz
 		_brakk_praemie -= float(ganz)
 	elif not g.klon:
-		budget += einkommen(Werte.praemie(int(g.daten["praemie"])))   # 18.11.: „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer
+		_praemie_gutschreiben(einkommen(Werte.praemie(int(g.daten["praemie"]))), g.position)   # 18.11.: „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
 	gegner_entfernt(g)
 
 
@@ -3892,7 +4094,7 @@ func klone_einheit(e: Einheit) -> void:
 	var f: Dictionary = fabriken[e.fabrik_zelle]
 	var c := Einheit.new()
 	figuren.add_child(c)
-	c.start(self, karte, f["typ"], e.fabrik_zelle, int(f.get("stufe", 0)), str(f.get("faehigkeit", "")))
+	c.start(self, karte, f["typ"], e.fabrik_zelle, int(f.get("stufe", 0)), str(f.get("faehigkeit", "")), str(f.get("wahl2", "")))
 	c.position = e.position + Vector2(Zufall.von_bis(-8, 8), Zufall.von_bis(-6, 6))
 	c.leben = minf(e.leben, c.max_leben)
 	c.klon = true
@@ -4424,7 +4626,7 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		karte.baue_aus(z, typ)
 		if typ == Karte.TURM:
 			eintrag["art"] = str(karte.turm_art[z])   # 25.11. (N1): fürs Nachspielen und die Phantome
-		if typ == Karte.TURM and karte.turm_art.has(z) and not str(karte.turm_art[z]) in ["truppen", "pliplop"] and not sandbox and Profil.merke_form(str(karte.turm_art[z])) >= Werte.FORMTUERME_ZAHL:
+		if typ == Karte.TURM and karte.turm_art.has(z) and not str(karte.turm_art[z]) in ["truppen", "pliplop"] and not sandbox and not Werte.experiment_aktiv() and Profil.merke_form(str(karte.turm_art[z])) >= Werte.FORMTUERME_ZAHL:
 			erfolg("formenlehre")   # 18.11.
 		if typ == Karte.TURM and karte.turm_art.has(z):
 			_pruefe_baumeister(str(karte.turm_art[z]))   # 19.11.
@@ -4735,10 +4937,14 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		return false
 	if brakk_modus:
 		return false   # 18.11. (Paul): Brakk-Mode – keine Fabrik-Ausbauten, alles über Brakks Ringe
-	if stufe == 2 and not (Werte.STUFE_3[fabriken[z]["typ"]] as Dictionary).has(faehigkeit):
+	var fabrik_typ := str(fabriken[z]["typ"])
+	if stufe == 2 and not Werte.stufe_3(fabrik_typ).has(faehigkeit):
 		return false
 	# 20.11. (Paul): Sonde 7 – die Spezialisierung entfällt, der erste Ausbau führt gleich auf Stufe 2 (etwas teurer)
 	var direkt := stufe == 0 and Werte.fabrik_direkt_stufe_2()
+	var waehlt_2 := Werte.v2(fabrik_typ) and (stufe == 1 or direkt)   # 29.11. Stufen v2: Stufe 2 ist eine von vier Karten
+	if waehlt_2 and not (Werte.STUFE_2_WAHL[fabrik_typ] as Dictionary).has(faehigkeit):
+		return false
 	var preis: int = Werte.preis_direkt_stufe_2() if direkt else preise[stufe]
 	if budget < preis:
 		melde("Nicht genug Budget.")
@@ -4757,8 +4963,15 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		fabriken[z]["faehigkeit"] = faehigkeit
 		eintrag["faehigkeit"] = faehigkeit
 		_notiere(eintrag)
-		var f3: Dictionary = Werte.STUFE_3[fabriken[z]["typ"]][faehigkeit]
+		var f3: Dictionary = Werte.stufe_3_eintrag(fabrik_typ, faehigkeit)
 		melde("%s Stufe 3 – %s: %s" % [d["name"], f3["name"], f3["text"]], 6.0)
+		return true
+	if waehlt_2:
+		fabriken[z]["wahl2"] = faehigkeit
+		eintrag["wahl2"] = faehigkeit
+		_notiere(eintrag)
+		var f2: Dictionary = Werte.STUFE_2_WAHL[fabrik_typ][faehigkeit]
+		melde(tr("%s Stufe 2 – %s: %s") % [tr(str(d["name"])), tr(str(f2["name"])), tr(str(f2["text"]))], 7.0)
 		return true
 	_notiere(eintrag)
 	if stufe == 3:
@@ -5174,6 +5387,11 @@ func _zuweisung_loslassen(z: Vector2i) -> void:
 	karte.zuweis_einrast = Karte.KEINE
 	if z != von and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG:
 		schalte_zuweisung(von, z)
+	elif z != von and _ist_besatzung(von):
+		if karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
+			schalte_turm_zuweisung(von, z)   # 29.11.
+		else:
+			_hinweis_unbesetzbar(z)
 	if not _fabrikmenue.visible:
 		_oeffne_fabrikmenue(von)
 
@@ -5184,7 +5402,13 @@ func _maus_bewegt(event: InputEventMouseMotion, z: Vector2i) -> void:
 		karte.zuweis_zug = maus_welt() if z != _zieh_von else Vector2.INF
 		if karte.zuweis_zug != Vector2.INF and _fabrikmenue.visible:
 			_fabrikmenue.visible = false   # 16.11.: beim Pfeilziehen die Tafel ausblenden, beim Loslassen kommt sie wieder
+		var vorher := karte.zuweis_einrast
 		karte.zuweis_einrast = z if karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG else Karte.KEINE   # über einer Stellung rastet der Pfeil ein
+		if _ist_besatzung(_zieh_von):
+			if stufenwerk.turm_besetzbar(z) and stufenwerk.turm_reserviert(z) in [Karte.KEINE, _zieh_von]:
+				karte.zuweis_einrast = z   # 29.11.: auch über einem freien Formturm
+			elif z != vorher:
+				_hinweis_unbesetzbar(z)
 		karte.queue_redraw()
 	# Mit gedrückter Maustaste Wälle "malen" bzw. wieder wegwischen
 	if werkzeug == Karte.WALL and event.button_mask & MOUSE_BUTTON_MASK_LEFT:

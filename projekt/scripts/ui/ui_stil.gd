@@ -27,8 +27,39 @@ const RASTER := 25        # VT323 ist auf 25 Schriftpixel je Geviert gezeichnet:
 const UI_SKALA := 2.0     # die Wurzel der Oberfläche ist zweifach skaliert (hud.gd)
 static var _schrift: Font = null
 
+## 30.11.: Hologramm-Schrift des Startmenüs (eigene PixelLab-Schrift, 24 Schriftpixel je Geviert). Solange `holo` an ist,
+## schreiben schreibe()/breite() mit ihr; fehlende Zeichen kommen aus VT323.
+const HOLO_PFAD := "res://assets/fonts/brakk_holo_hoch.ttf"
+const HOLO_RASTER := 24
+static var holo := false
+static var _holo_schrift: Font = null
+
+
+static func _raster() -> int:
+	return HOLO_RASTER if holo and schrift() != ThemeDB.fallback_font else RASTER
+
 
 static func schrift() -> Font:
+	if holo:
+		if _holo_schrift == null:
+			var h: Variant = load(HOLO_PFAD) if ResourceLoader.exists(HOLO_PFAD) else null
+			if h is FontFile:
+				var hf := h as FontFile
+				hf.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+				hf.hinting = TextServer.HINTING_NONE
+				hf.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+				hf.oversampling = 1.0
+				holo = false
+				var basis := schrift()
+				holo = true
+				if basis is FontFile:
+					hf.fallbacks = [basis]
+				_holo_schrift = hf
+			else:
+				holo = false
+				_holo_schrift = schrift()
+				holo = true
+		return _holo_schrift
 	if _schrift == null:
 		var f: Variant = load(SCHRIFT_PFAD) if ResourceLoader.exists(SCHRIFT_PFAD) else null
 		if f is FontFile:
@@ -66,7 +97,8 @@ static func skala() -> float:
 ## sonst läuft Text über seinen Platz hinaus.
 static func _roh(groesse: int) -> int:
 	var ideal := groesse * skala()
-	var raster := RASTER * maxi(1, roundi(ideal / RASTER))
+	var r := _raster()
+	var raster := r * maxi(1, roundi(ideal / r))
 	if absf(raster - ideal) > ideal * 0.2:
 		return maxi(1, roundi(ideal))
 	return raster
@@ -75,7 +107,7 @@ static func _roh(groesse: int) -> int:
 ## 18.11.: Außerhalb des 25er-Rasters geglättet zeichnen – ungeglättet verlieren die Buchstaben Pixel („T“ wird zu „B“).
 static var _schrift_weich: Font = null
 static func schrift_fuer(roh: int) -> Font:
-	if roh % RASTER == 0 or not (schrift() is FontFile):
+	if holo or roh % RASTER == 0 or not (schrift() is FontFile):
 		return schrift()
 	if _schrift_weich == null:
 		var ff := (schrift() as FontFile).duplicate() as FontFile

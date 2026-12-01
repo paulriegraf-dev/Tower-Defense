@@ -1281,8 +1281,8 @@ func boden_anteil() -> int:
 func darf_beginnen(art: String, abstand: float) -> bool:
 	if typ != null and typ.boden_sek(art) >= 0.0 and not boden_frei(["boss"]):
 		return false
-	if _saeule_faellig_vorrang():
-		return false   # H-7: die Vergeltung wartet schon zu lange – sie geht vor
+	if _saeule_faellig_vorrang() and not _doppelsturm_offen():
+		return false   # H-7: die Vergeltung wartet schon zu lange – sie geht vor (nicht vor dem zweiten Sturm)
 	return typ == null or typ.bereit(art, abstand, _wartet_seit)
 
 
@@ -1504,8 +1504,14 @@ func _vergeltung_weiter(dt: float) -> void:
 		_saeule_verzug = 0.0
 		return
 	_saeule_verzug += dt
-	if not greift_an() and _aktion.is_empty() and boden_frei() and not typ.steht() and typ.vergeltung_ok():
+	if not greift_an() and _aktion.is_empty() and boden_frei() and not typ.steht() and typ.vergeltung_ok() and not _doppelsturm_offen():
 		lichtsaeule_an()
+
+
+## 27.11. (Paul): Zwischen den beiden Stürmen eines Doppelsturms (Sturm aus der Abfolge, nächster Schritt wieder Sturm)
+## beginnt keine Säule – sie folgt nach dem zweiten Sturm (vorher schob sie sich dazwischen, der zweite Sturm entfiel).
+func _doppelsturm_offen() -> bool:
+	return not _letzte.is_empty() and str(_letzte.back()) == "sturm" and str(schritt_jetzt.get("art", "")) == "sturm" and naechste_arten() == ["sturm"]
 
 
 ## H-7: Wartet die fällige Säule schon länger als BOSS_SAEULE_VERZUG s? Dann beginnt kein neuer Schritt mehr vor ihr.

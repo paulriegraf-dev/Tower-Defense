@@ -102,6 +102,8 @@ func _process(_delta: float) -> bool:
 			k.leben = k.max_leben
 			if h.zustand == "duell" and h.einzug.is_empty() and kp.zu() and kp._plan.is_empty():
 				pruefe(h.typ != null and str(h.person["art"]) == str(ARTEN[art]), "Typ %s für %s" % [h.typ.get_script().get_global_name() if h.typ != null else "–", str(h.person["art"])])
+				if h.klon != null:
+					h.klon.gezogen = false   # 27.11.: eine zufällige Klonmaschine (25 %) schösse sonst in die Messungen
 				match art:
 					"scharf":
 						_scharf()
@@ -194,14 +196,17 @@ func _scharf() -> void:
 	_folge(6.0, func(_letzte: Array, a: String) -> bool: return a != "kugel")   # F5: nach einem Sturm kein erzwungener Laser mehr
 	# Salve in vier Wellen: wer stehen bleibt, wird getroffen
 	_stelle(Vector2i(5, -1), Vector2i(-3, -1))
+	var faecher_vor := _eintraege("faecher").size()
 	h.beginne_angriff("salve")
-	var treffer := _lauf(3.0)
-	pruefe(_eintraege("faecher").size() == Werte.BOSS_SNIPER_SALVE_WELLEN and treffer > 0.2, "Salve: %d Fächer, stehen bleiben kostet %.2f Treffer" % [_eintraege("faecher").size(), treffer])
+	var treffer := _lauf(3.0, func(_i: int) -> void: h._bis_angriff = 999.0)   # 27.11.: kein freier Angriff danach in der Messung
+	var faecher := _eintraege("faecher").size() - faecher_vor
+	pruefe(faecher == Werte.BOSS_SNIPER_SALVE_WELLEN and treffer > 0.2, "Salve: %d Fächer, stehen bleiben kostet %.2f Treffer" % [faecher, treffer])
 	# Laservisier in Reichweite: zielen (ANVISIERT), dann Strahl
 	_stelle(Vector2i(5, -1), Vector2i(-3, -1))
 	var anvisiert := [0]
 	h.beginne_angriff("laser")
 	var laser := _lauf(6.0, func(_i: int) -> void:
+		h._bis_angriff = 999.0   # 27.11.: kein freier Angriff nach dem Strahl in der Messung
 		if h.anvisiert != Vector2.INF:
 			anvisiert[0] += 1)
 	var ziel := _eintraege("laser_ziel")

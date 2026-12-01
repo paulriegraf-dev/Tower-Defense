@@ -109,7 +109,7 @@ var _haupt_weg: Array = []          # Hauptmenü-Zeilen [Text, Rechteck, Farbe],
 const HAUPT_AUS := 0.2
 ## Große Unterseiten: eigener Aufbau über die ganze Breite (Anführerkacheln bzw. zweite Tafel rechts) – „Klippe 2“ zeigt
 ## Brakk dort klein am linken Rand.
-const BREITE_SEITEN := ["anfuehrer", "phantom", "herausforderung", "szenarien", "profil"]
+const BREITE_SEITEN := ["anfuehrer", "phantom", "herausforderung", "szenarien", "profil", "avatar"]
 
 
 class Flaeche extends Control:
@@ -139,9 +139,11 @@ func _init() -> void:
 	_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_buehne = BUEHNE.instantiate() as MenueBuehne
 	_buehne.einfach = Touch.ohne_maus()
-	var buehne := str(Profil.einstellung("buehne", "ausblick"))   # 26.11. (Paul): „Ausblick“, „Klippe“ oder „Klippe 2“
+	var buehne := "klippe2"   # 30.11. (Paul): feste Ansicht „Klippe 2“ (Entwickler: Profil-Einstellung „buehne_dev“ überschreibt)
+	if str(Profil.einstellung("buehne_dev", "")) != "":
+		buehne = str(Profil.einstellung("buehne_dev", ""))
 	_projektion = buehne == "klippe2"
-	_buehne.szene = "klippe" if _projektion else buehne
+	_buehne.szene = buehne   # 30.11.: „Klippe 2“ hat eine eigene, gefüllte Bühne
 	_buehne_vp.add_child(_buehne)
 	add_child(_buehne_vp)
 	_buehne_bild = TextureRect.new()
@@ -152,7 +154,7 @@ func _init() -> void:
 	_buehne_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buehne_bild.material = _buehne.post
 	add_child(_buehne_bild)
-	_alt = bool(Profil.einstellung("startmenue_alt", false))
+	_alt = false   # 30.11. (Paul): nur noch die Ansicht „Klippe 2“ – alte Ansichten bleiben im Code, sind aber abgeschaltet
 	_holo_stil = str(Profil.einstellung("tafelstil", "hologramm")) != "platte"
 	_holo = Flaeche.new()
 	_holo.size = Vector2(640, 360)
@@ -343,6 +345,14 @@ func _baue() -> void:
 					["Brakk-Modus · " + Anfuehrer.name(_profil_af) if _profil_brakk else "Brakk-Modus", _profil_brakk_umschalten, _profil_brakk_text(), Stil.TEXT],   # 19.11.; 20.11.: je Anführer getrennt, ein Klick blättert weiter
 					["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 				]
+		"avatar":   # 30.11.: Avatar-Baukasten – Klick blättert vor, Rechtsklick zurück
+			_eintraege = []
+			for slot: String in ["kopf", "gesicht", "koerper"]:
+				var titel: String = {"kopf": "Kopf", "gesicht": "Gesicht", "koerper": "Körper"}[slot]
+				_eintraege.append([titel + ": " + str(Profil.AVATAR_NAMEN[slot][Profil.avatar_teil(slot)]), _avatar_teil.bind(slot, 1),
+					"Klick: weiter · Rechtsklick: zurück", Stil.TEXT, _avatar_teil.bind(slot, -1)])
+			_eintraege.append(["Würfeln", _avatar_wuerfeln, "zufällige Kombination", KUPFER_HELL])
+			_eintraege.append(["Zurück", _zeige.bind("profil"), "", Stil.TEXT_BLASS])
 		"grafik":
 			_eintraege = [
 				["Vogelperspektive (empfohlen)", _grafik_antwort.bind("neu"), "läuft am Handy flüssig und braucht wenig Speicher", LICHT],
@@ -364,10 +374,7 @@ func _baue() -> void:
 			_eintraege.append([tr("Sprache") + ": " + tr("Deutsch"), _sprache, tr("Weitere Sprachen folgen."), Stil.TEXT])
 			_eintraege.append(["Code: " + _code_text(), _starte_code, tr("Enter oder „Einlösen“ löst ein.") if _tippt() else tr("Zum Eingeben klicken, dann „Einlösen“."), Stil.TEXT])   # 20.11.: Entwicklercodes
 			# 26.11. (Paul): „Meistgesuchte zurücksetzen“ steht jetzt im Hangar (hangar.gd)
-			_eintraege.append([tr("Startmenü") + ": " + (tr("Alt") if _alt else tr("Neu")), _stil_umschalten, tr("Zum Vergleich zwischen neuem und altem Startmenü wechseln · auch mit [F2]."), Stil.TEXT])
-			if not _alt:   # Entwicklerschalter (Vergleich)
-				_eintraege.append([tr("Tafelstil") + ": " + (tr("Hologramm") if _holo_stil else tr("Platte")), _tafelstil_umschalten, tr("Entwicklerschalter: Unterseiten als Hologramm aus Brakks Handschuh oder als schlichte Platte."), Stil.TEXT])
-				_eintraege.append([tr("Bühne") + ": " + tr({"ausblick": "Ausblick", "klippe": "Klippe", "klippe2": "Klippe 2"}[_buehne_name()]), _buehne_umschalten, tr("Entwicklerschalter: Hintergrund „Ausblick“ (Wall vorn, Tal), „Klippe“ (Fels unten links, Verteidigung oben rechts) oder „Klippe 2“ (Klippe, Tafeln rechts, Brakk bleibt scharf) · auch mit [F3]."), Stil.TEXT])
+			# 30.11. (Paul): Startmenü-/Tafelstil-/Bühnen-Umschalter entfernt – „Klippe 2“ mit Hologramm ist die Ansicht
 			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
 	_wahl = clampi(_wahl, 0, _eintraege.size() - 1)
 	if _seite == "brakk":   # 22.11. (Paul): Brakk-Tutorial jederzeit wiederholen (brakk_tutorial.gd)
@@ -406,7 +413,7 @@ func _buehne_umschalten(ziel: String = "") -> void:
 	var neu: String = ziel if ziel != "" else str({"ausblick": "klippe", "klippe": "klippe2"}.get(_buehne_name(), "ausblick"))
 	Profil.setze_einstellung("buehne", neu)
 	_projektion = neu == "klippe2"
-	var szene := "klippe" if _projektion else neu
+	var szene := neu
 	if _buehne.szene != szene:
 		_buehne.queue_free()
 		_buehne_vp.remove_child(_buehne)
@@ -1187,7 +1194,7 @@ func _ansicht() -> String:
 
 ## Gewählte Bühne: „ausblick“, „klippe“ oder „klippe2“.
 func _buehne_name() -> String:
-	return "klippe2" if _projektion and _buehne.szene == "klippe" else _buehne.szene
+	return _buehne.szene
 
 
 ## 27.11.: „Klippe 2“ mit Hologramm – schmale Unterseiten stehen rechts im weichen Bereich (links bleibt Brakk scharf).
@@ -1318,16 +1325,37 @@ func _male_profil_tafel(ci: Control) -> void:
 	_male_erfolge(ci)
 
 
+## 30.11.: Avatar-Baukasten – ein Teil weiter/zurück bzw. alles würfeln; danach die Seite neu aufbauen.
+func _avatar_teil(slot: String, d: int) -> void:
+	if Profil.portrait() < Profil.AVATAR_CODE:
+		Profil.setze_portrait(Profil.AVATAR_CODE)   # von den alten Bildern auf den Baukasten wechseln
+	Profil.setze_avatar_teil(slot, Profil.avatar_teil(slot) + d)
+	_baue()
+
+
+func _avatar_wuerfeln() -> void:
+	Profil.wuerfle_avatar()
+	_baue()
+
+
 ## 25.11.: Portrait-Auswahl rechts neben den Einträgen der Profilseite – ein Klick blättert weiter.
 const PORTRAIT_FELD := Rect2(306, 126, 48, 54)
 
 
+## 30.11.: auf der Avatar-Seite steht das Bild rechts neben der Tafel (sonst deckt es die Werte zu).
+func _portrait_feld() -> Rect2:
+	if _seite == "avatar":
+		var t := _tafel_rect()
+		return Rect2(t.end.x + 10.0, t.position.y + 4.0, 48.0, 54.0)
+	return PORTRAIT_FELD
+
+
 func _male_portrait_wahl(ci: Control) -> void:
-	var r := PORTRAIT_FELD
+	var r := _portrait_feld()
 	var drueber := r.has_point(_maus)
 	Stil.platte(ci, r, 3.0, Color(0.05, 0.06, 0.09, 0.96), LICHT if drueber else Stil.RAHMEN)
 	ci.draw_texture_rect(Profil.portrait_bild(Profil.portrait()), Rect2(r.position + Vector2(8.0, 5.0), Vector2(32.0, 32.0)), false)
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()], Stil.KLEIN, Color.WHITE if drueber else Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar"), Stil.KLEIN, Color.WHITE if drueber else Stil.TEXT_BLASS)
 
 
 ## 25.11.: Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
@@ -1916,12 +1944,12 @@ func _input(event: InputEvent) -> void:
 	if _laedt:
 		get_viewport().set_input_as_handled()
 		return
-	if k == KEY_F2 and not event.echo:
+	if false and k == KEY_F2 and not event.echo:   # 30.11.: Umschalter abgeschaltet (Klippe 2 ist die Ansicht)
 		_klick()
 		_stil_umschalten()   # 26.11.: neues ↔ altes Startmenü
 		get_viewport().set_input_as_handled()
 		return
-	if k == KEY_F3 and not event.echo and not _alt:
+	if false and k == KEY_F3 and not event.echo and not _alt:
 		_klick()
 		_buehne_umschalten()   # 26.11.: Bühne Ausblick → Klippe → Klippe 2
 		get_viewport().set_input_as_handled()
@@ -2009,11 +2037,13 @@ func _maus_eingabe(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and _rang_klick((event as InputEventMouseButton).position):
 			return   # 22.11.: Reiter der Rangliste
-		if event.button_index == MOUSE_BUTTON_LEFT and _seite == "profil" and not _erststart and PORTRAIT_FELD.has_point((event as InputEventMouseButton).position):
-			Profil.setze_portrait(Profil.portrait() + 1)   # 25.11.
+		if event.button_index == MOUSE_BUTTON_LEFT and (_seite == "profil" or _seite == "avatar") and not _erststart and _portrait_feld().has_point((event as InputEventMouseButton).position):
+			# 30.11. (Paul): wieder feste Bilder, ein Klick blättert weiter (Baukasten ruht, Code bleibt in profil.gd)
+			var p := Profil.portrait()
+			Profil.setze_portrait(0 if p >= Profil.AVATAR_CODE else p + 1)
 			Ton.spiele(_welt, "ui-klick", -6.0)
 			return
-		if event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and _tafel == "" and _karte_profil == "":
+		if false and event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and _tafel == "" and _karte_profil == "":   # 30.11.: Umschalter abgeschaltet
 			var rs := _ansicht_rects()
 			for i in rs.size():
 				if (rs[i] as Rect2).has_point((event as InputEventMouseButton).position):
@@ -2102,13 +2132,13 @@ func _male(ci: Control) -> void:
 		else:
 			_male_profil_tafel(ci)
 		_male_portrait_wahl(ci)   # 25.11.
+	elif _seite == "avatar":
+		_male_portrait_wahl(ci)   # 30.11.: Baukasten – Vorschau an derselben Stelle
 	if _seite != "profil" or _erststart:
 		_male_info(ci)   # 26.11.: Infofeld unten links statt Kleinzeilen (im Profil liegen dort die Erfolge)
 	elif _meldung != "":
 		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
-	if _seite == "haupt":
-		_male_ansicht(ci)
 	Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # 19.11.: welcher Stand läuft (Handy)
 	if _tafel != "":
 		_male_tafel(ci)   # 21.11.
@@ -2176,8 +2206,6 @@ func _male_alt(ci: Control) -> void:
 		Stil.symbol(ci, "brakk", Vector2(r.position.x + 11.0, r.get_center().y), 1.0, LICHT)
 		Stil.schreibe(ci, Vector2(r.position.x + 21.0, r.get_center().y), Profil.name(), Stil.NORMAL, Color.WHITE if an else Stil.TEXT)
 	_male_tc_emblem(ci)
-	if _seite == "haupt":
-		_male_ansicht(ci)
 	Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 	if _tafel != "":
 		_male_tafel(ci)
@@ -2218,27 +2246,42 @@ func _male_hauptzeile(ci: Control, i: int) -> void:
 	var x := r.position.x + 6.0 * t
 	var cy := r.get_center().y
 	var gesperrt: bool = e[3] == GESPERRT
+	# 30.11. Variante A: die Hauptliste ist selbst Hologramm – keine Balken, nur Leuchtschrift auf weichem Dunkel.
+	_holo_grund(ci, Rect2(x - 4.0, r.position.y, r.size.x, r.size.y), 0.24, Color(0, 0, 0))
 	if t > 0.01:
-		Stil.platte(ci, Rect2(Vector2(x - 4.0, r.position.y), r.size), 3.0, Color(Stil.METALL_TIEF, 0.82 * t), Color(LICHT, 0.75 * t))
-		ci.draw_rect(Rect2(x - 4.0, r.position.y + 3.0, 2.0, r.size.y - 6.0), Color(LICHT, t))
-	else:
-		ci.draw_rect(Rect2(x - 4.0, r.position.y + 2.0, r.size.x, r.size.y - 4.0), Color(0, 0, 0, 0.3))
+		var flackern := 0.92 + 0.08 * sin(_echt * 23.0 + float(i))
+		_holo_grund(ci, Rect2(x - 4.0, r.position.y, r.size.x, r.size.y), 0.22 * t * flackern, HOLO)
+		ci.draw_rect(Rect2(x - 4.0, r.end.y - 1.0, r.size.x * t, 1.0), Color(HOLO_TEXT, 0.85 * t))
+		ci.draw_rect(Rect2(x - 4.0, r.end.y, r.size.x * t, 1.0), Color(HOLO_HELL, 0.25 * t))
+		ci.draw_rect(Rect2(x - 4.0, r.position.y + 3.0, 2.0, r.size.y - 6.0), Color(HOLO_TEXT, t))
 	var farbe: Color = e[3]
 	if not gesperrt and farbe == Stil.TEXT:
-		farbe = Stil.TEXT.lerp(Color.WHITE, t)
+		farbe = Color(HOLO_TEXT, 0.82).lerp(Color.WHITE, t)
 	var teile := _teile(str(e[0]))
-	Stil.symbol(ci, "schloss" if gesperrt else _symbol_fuer(str(e[0])), Vector2(x + 9.0, cy), 1.0, GESPERRT if gesperrt else (LICHT if t > 0.5 else Stil.TEXT_BLASS))
-	Stil.schreibe(ci, Vector2(x + 22.0, cy), teile[0], Stil.GROSS, farbe)
+	# 30.11.: keine Symbole mehr vor den Hauptmenü-Zeilen (Paul); nur das Schloss bei gesperrten Einträgen bleibt.
+	if gesperrt:
+		Stil.symbol(ci, "schloss", Vector2(x + 9.0, cy), 1.0, GESPERRT)
+	Stil.holo = true   # 30.11.: Menüeinträge in der Hologramm-Schrift
+	Stil.schreibe(ci, Vector2(x + (22.0 if gesperrt else 8.0), cy), teile[0], Stil.GROSS, farbe)
+	Stil.holo = false
 	if teile[1] != "":
 		Stil.schreibe(ci, Vector2(r.end.x - 8.0 - Stil.breite(teile[1], Stil.KLEIN), cy + 1.0), teile[1], Stil.KLEIN, Stil.TEXT_BLASS)
 	if str(e[0]) == "Phantom-Modus" and not gesperrt and Online.bericht_text() != "":
 		ci.draw_circle(Vector2(x + 16.0, r.position.y + 5.0), 2.5, KUPFER_HELL)   # Phantom-Bericht: Kupferpunkt
 
 
+## 30.11.: weicher Hologramm-Grund einer Zeile – links kräftig, nach rechts auslaufend (statt Balken).
+func _holo_grund(ci: CanvasItem, r: Rect2, a: float, farbe: Color) -> void:
+	var c0 := Color(farbe, a)
+	var c1 := Color(farbe, 0.0)
+	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([c0, c1, c1, c0]))
+
+
 ## Unterseite: Tafel links mit Titel; Zeilen ohne Kleinzeile, Werte rechtsbündig.
 const SEITEN_TITEL := {"spielen": "Spielen", "phantom": "Phantom-Modus", "einstellungen": "Einstellungen", "profil": "Dein Profil",
 	"grafik": "Grafik für dein Gerät", "herausforderung": "Herausforderungen", "sandbox": "Sandbox", "szenarien": "Szenarien",
-	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Bossarena"}
+	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Bossarena", "avatar": "Dein Avatar"}
 
 ## Rechteck der Hologramm-Tafel einer Unterseite (nach der Zahl der Einträge).
 func _tafel_rect() -> Rect2:
@@ -2256,8 +2299,10 @@ func _male_unterseite(ci: Control) -> void:
 	else:
 		# Überschrift als Leuchtzeile
 		var lx := _liste_x()
+		Stil.holo = true
 		Stil.schreibe(ci, Vector2(lx, LISTE_Y - 15.0), titel, Stil.GROSS, Color.WHITE)
 		var tw := Stil.breite(titel, Stil.GROSS)
+		Stil.holo = false
 		ci.draw_rect(Rect2(lx, LISTE_Y - 6.0, tw + 20.0, 1.0), Color(HOLO_TEXT, 0.9))
 		ci.draw_rect(Rect2(lx, LISTE_Y - 5.0, tw + 20.0, 2.0), Color(HOLO_HELL, 0.25))
 	for i in n:
@@ -2266,9 +2311,10 @@ func _male_unterseite(ci: Control) -> void:
 		var an := i == _wahl
 		var t := UiBewegung.weich(float(_zeile_t.get(i, 0.0)))
 		var gesperrt: bool = e[3] == GESPERRT
-		if t > 0.01:
-			ci.draw_rect(r, Color(LICHT, 0.16 * t))
-			ci.draw_rect(Rect2(r.position, Vector2(2.0, r.size.y)), Color(LICHT, t))
+		if t > 0.01:   # 30.11.: wie die Hauptliste – lila Schein nach rechts auslaufend, Linie darunter
+			_holo_grund(ci, r, 0.3 * t, HOLO)
+			ci.draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x * t, 1.0), Color(HOLO_TEXT, 0.6 * t))
+			ci.draw_rect(Rect2(r.position, Vector2(2.0, r.size.y)), Color(HOLO_TEXT, t))
 		var farbe: Color = e[3]
 		if farbe == Stil.TEXT and _holo_stil:
 			farbe = HOLO_TEXT   # Hologramm: Cyan/Weiß
@@ -2286,7 +2332,9 @@ func _male_unterseite(ci: Control) -> void:
 			Stil.schreibe_mittig(ci, k.get_center(), tr("Einlösen"), Stil.KLEIN, Color.WHITE if ueber else LICHT)
 			rechts = k.position.x - 6.0
 		var teile := _teile(str(e[0]))
+		Stil.holo = _holo_stil
 		Stil.schreibe(ci, Vector2(x, cy), teile[0], Stil.NORMAL if str(e[0]) == "Zurück" else Stil.GROSS, farbe)
+		Stil.holo = false
 		if gesperrt:
 			Stil.symbol(ci, "schloss", Vector2(rechts - 4.0, cy), 1.0, GESPERRT.lightened(0.25 if an else 0.0))
 			rechts -= 14.0
@@ -2301,37 +2349,43 @@ func _male_holo_ebene(ci: Control) -> void:
 	if _titel or _auto > 0 or not _holo_stil:
 		_buehne.hand_leuchten = 0.0
 		return
-	var hand := _buehne.hand_bildpunkt() * Vector2(640.0, 360.0)
+	# 30.11.: Ursprung ist das Mini-Hologramm über Brakks Konsole; die große Tafel ist „was er sieht“, vergrößert.
+	var hand := _buehne.holo_bildpunkt() * Vector2(640.0, 360.0)
 	var t := _echt - _seite_seit
 	if _seite != "haupt":
-		# Handschuh leuchtet auf, sobald der Arm oben ist, und glimmt dann weiter
-		var auf := clampf((t - HOLO_ARM * 0.6) / 0.1, 0.0, 1.0)
-		glimmen = auf * (0.45 + 0.55 * maxf(0.0, 1.0 - absf(t - HOLO_ARM - 0.08) / 0.35))
+		# Konsole leuchtet lila auf, das Mini-Hologramm ploppt auf, dann wächst die Tafel aus ihm heraus
+		glimmen = clampf((t - HOLO_ARM * 0.6) / 0.1, 0.0, 1.0)
 		if _projektion and t < HAUPT_AUS:
 			_male_haupt_weg(ci, 1.0 - t / HAUPT_AUS)
 		if _seite != "anfuehrer":
 			var r := _tafel_rect()
-			var ts := t - HOLO_ARM
+			var ts := t - HOLO_ARM - 0.1   # kurz nach dem Aufploppen
 			var s := clampf(ts / HOLO_STRAHL, 0.0, 1.0)
-			_male_strahl(ci, hand, r, s, 1.0 if s < 1.0 else 0.45)
-			var bw := UiBewegung.weich((ts - HOLO_STRAHL) / HOLO_BREITE)
-			var bh := UiBewegung.weich((ts - HOLO_STRAHL - HOLO_BREITE) / HOLO_HOEHE)
-			if bw > 0.0:
-				_male_holo(ci, _entfaltet(r, bw, bh), 1.0)
+			var w := UiBewegung.weich((ts - HOLO_STRAHL * 0.5) / (HOLO_BREITE + HOLO_HOEHE))
+			var rr := _aus_hand(hand, r, w)
+			_male_strahl(ci, hand, rr, s, 0.9 if w < 1.0 else 0.35)
+			if w > 0.0:
+				_male_holo(ci, rr, w)
+				if w >= 1.0 and ts - HOLO_STRAHL * 0.5 - HOLO_BREITE - HOLO_HOEHE < 0.35:   # Abtastlinie läuft einmal von oben nach unten
+					var sy := r.position.y + r.size.y * (ts - HOLO_STRAHL * 0.5 - HOLO_BREITE - HOLO_HOEHE) / 0.35
+					ci.draw_rect(Rect2(r.position.x, sy - 1.0, r.size.x, 2.0), Color(HOLO_HELL, 0.35))
+					ci.draw_rect(Rect2(r.position.x, sy - 8.0, r.size.x, 7.0), Color(HOLO_HELL, 0.08))
 	else:
 		var tz := _echt - _zu_seit
 		if tz < HOLO_ZU:
-			# zurück: erst die Höhe, dann die Breite, der Strahl zieht sich zur Hand zurück
+			# zurück: die Tafel fällt ins Mini-Hologramm zurück, dann erlischt die Konsole
 			var k := 1.0 - tz / HOLO_ZU
-			glimmen = 0.6 * k
-			var bh := UiBewegung.weich((k - 0.5) / 0.5)
-			var bw := UiBewegung.weich(k / 0.5)
-			_male_holo(ci, _entfaltet(_zu_rect, bw, bh), k)
-			_male_strahl(ci, hand, _zu_rect, k, k)
+			glimmen = clampf(k * 1.5, 0.0, 1.0)
+			var rr := _aus_hand(hand, _zu_rect, UiBewegung.weich(k))
+			_male_holo(ci, rr, k)
+			_male_strahl(ci, hand, rr, k, 0.6 * k)
 	_buehne.hand_leuchten = glimmen
-	if glimmen > 0.01:
-		for i in 4:   # Leuchten um den Handschuh
-			ci.draw_circle(hand, 2.0 + i * 3.0, Color(HOLO_HELL, glimmen * (0.5 - i * 0.11)))
+
+
+## 30.11.: Rechteck zwischen dem Mini-Hologramm (w = 0: winzig an der Hand) und der fertigen Tafel (w = 1).
+static func _aus_hand(hand: Vector2, r: Rect2, w: float) -> Rect2:
+	var klein := Rect2(hand - Vector2(6.0, 4.0), Vector2(12.0, 8.0))
+	return Rect2(klein.position.lerp(r.position, w), klein.size.lerp(r.size, w))
 
 
 ## 27.11.: „Klippe 2“ – die Hauptliste blendet beim Öffnen einer Tafel aus und gleitet dabei leicht nach rechts.
@@ -2341,8 +2395,12 @@ func _male_haupt_weg(ci: Control, a: float) -> void:
 		var x := r.position.x + 12.0 * (1.0 - a)
 		var cy := r.get_center().y
 		var farbe: Color = z[2]
-		Stil.symbol(ci, "schloss" if farbe == GESPERRT else _symbol_fuer(str(z[0])), Vector2(x + 9.0, cy), 1.0, Color(Stil.TEXT_BLASS, a))
-		Stil.schreibe(ci, Vector2(x + 22.0, cy), _teile(str(z[0]))[0], Stil.GROSS, Color(farbe, a))
+		var gesp := farbe == GESPERRT
+		if gesp:
+			Stil.symbol(ci, "schloss", Vector2(x + 9.0, cy), 1.0, Color(Stil.TEXT_BLASS, a))
+		Stil.holo = true
+		Stil.schreibe(ci, Vector2(x + (22.0 if gesp else 8.0), cy), _teile(str(z[0]))[0], Stil.GROSS, Color(farbe, a))
+		Stil.holo = false
 
 
 ## Rechteck beim Entfalten: Breite (bw) von der Mitte aus, Höhe (bh) von einer Linie aus.
@@ -2352,37 +2410,96 @@ static func _entfaltet(r: Rect2, bw: float, bh: float) -> Rect2:
 	return Rect2(m - g / 2.0, g)
 
 
-## Lichtstrahl von der Hand zur Tafel: schmal an der Hand, breit an der Tafel; s = wie weit er gewachsen ist.
+## Strahl vom Mini-Hologramm zur Tafel. 30.11.: beim Aufbau ein schmaler lila Kegel; steht die Tafel, bleibt nur eine
+## feine Linie, auf der kleine Lichtpunkte zur Tafel wandern (die Übertragung) – kein breiter rosa Kegel wie ein Sonnenstrahl.
 func _male_strahl(ci: Control, hand: Vector2, r: Rect2, s: float, staerke: float) -> void:
 	if s <= 0.0:
 		return
-	var ziel := r.get_center()
+	var ziel := _holo_knoten(r)
 	var ende := hand.lerp(ziel, s)
 	var n := (ende - hand).orthogonal().normalized()
-	var w := 2.0 + r.size.y * 0.18 * s
-	ci.draw_colored_polygon(PackedVector2Array([hand + n, ende + n * w, ende - n * w, hand - n]), Color(HOLO, 0.16 * staerke))
-	ci.draw_line(hand, ende, Color(HOLO_HELL, 0.55 * staerke), 1.0)
+	var aufbau := clampf((staerke - 0.35) / 0.55, 0.0, 1.0)   # 1 = Tafel entfaltet sich gerade, 0 = steht
+	if aufbau > 0.0:
+		var w := 1.0 + r.size.y * 0.22 * s
+		ci.draw_colored_polygon(PackedVector2Array([hand + n * 0.5, ende + n * w, ende - n * w, hand - n * 0.5]), Color(HOLO, 0.10 * aufbau))
+	ci.draw_line(hand, ende, Color(HOLO, 0.35 * staerke), 1.0)
+	for k in 4:   # wandernde Lichtpunkte
+		var f := fposmod(_echt * 0.55 + k * 0.25, 1.0)
+		if f < s:
+			var p := hand.lerp(ziel, f).round()
+			ci.draw_rect(Rect2(p - Vector2(1, 0), Vector2(2, 1)), Color(HOLO_HELL, 0.7 * staerke * sin(f * PI)))
 
 
-## Hologramm-Tafel: halbtransparentes Lila, feine Abtastzeilen, flimmernder Rand mit Haltepunkten an den Ecken.
-## Rahmen und Grund sind austauschbare Bilder (assets/neu/menue/szene/holo_rahmen.png, holo_grund.png).
+## Hologramm-Tafel. 30.11. überarbeitet (Vorbild: Sci-Fi-HUD-Rahmen): abgeschrägte Ecken oben links und unten rechts,
+## durchscheinender Verlauf mit Abtastzeilen, Doppelkante oben mit hellem Reiter, Schraffur-Striche, ein Anschlussknoten
+## links (dort kommt der Strahl an) und ab und zu ein kurzer Bildfehler.
 func _male_holo(ci: Control, r: Rect2, alpha: float) -> void:
-	ci.draw_rect(r, Color(0.09, 0.04, 0.2, 0.62 * alpha))
-	var grund := _bild(SZENE + "holo_grund.png")
-	if grund != null:
-		ci.draw_texture_rect(grund, r, true, Color(HOLO, 0.14 * alpha))
-	var flimmern := 0.78 + 0.22 * sin(_echt * 23.0) * sin(_echt * 7.3)
-	if _holo_box == null and _bild(SZENE + "holo_rahmen.png") != null:
-		_holo_box = StyleBoxTexture.new()
-		_holo_box.texture = _bild(SZENE + "holo_rahmen.png")
-		for seite_: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			_holo_box.set_texture_margin(seite_, 6.0)
-		_holo_box.draw_center = false
-	if _holo_box != null and r.size.x >= 12.0 and r.size.y >= 12.0:
-		_holo_box.modulate_color = Color(HOLO_HELL, flimmern * alpha)
-		ci.draw_style_box(_holo_box, r)
-	else:
-		ci.draw_rect(r, Color(HOLO_HELL, flimmern * alpha), false, 1.0)
+	if r.size.x < 6.0 or r.size.y < 6.0:
+		return
+	var flimmern := 0.9 + 0.1 * sin(_echt * 23.0) * sin(_echt * 7.3)
+	var a := alpha * flimmern
+	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)   # Schräge
+	var p0 := r.position
+	var p1 := r.end
+	var umriss := PackedVector2Array([Vector2(p0.x + c, p0.y), Vector2(p1.x, p0.y), Vector2(p1.x, p1.y - c),
+		Vector2(p1.x - c, p1.y), Vector2(p0.x, p1.y), Vector2(p0.x, p0.y + c)])
+	# Schein nach außen
+	for i in 3:
+		var g := PackedVector2Array()
+		var m := r.get_center()
+		for q: Vector2 in umriss:
+			g.append(q + (q - m).sign() * (2.0 + i * 2.0))
+		g.append(g[0])
+		ci.draw_polyline(g, Color(HOLO, 0.05 * a * (3 - i)), 2.0)
+	# Grund: Verlauf von oben (heller) nach unten
+	var farben := PackedColorArray()
+	for q: Vector2 in umriss:
+		var f := (q.y - p0.y) / r.size.y
+		farben.append(Color(0.2, 0.11, 0.4, 0.42 * a).lerp(Color(0.07, 0.04, 0.18, 0.56 * a), f))
+	ci.draw_polygon(umriss, farben)
+	# Abtastzeilen und wandernder Streifen (innerhalb, Schrägen ausgespart)
+	var y := p0.y + 2.0
+	while y < p1.y - 2.0:
+		var links := p0.x + maxf(0.0, c - (y - p0.y)) + 1.0
+		var rechts := p1.x - maxf(0.0, c - (p1.y - y)) - 1.0
+		ci.draw_rect(Rect2(links, y, rechts - links, 1.0), Color(HOLO_HELL, 0.035 * a))
+		y += 3.0
+	var band := p0.y + fposmod(_echt * 22.0, r.size.y + 30.0) - 15.0
+	var bo := maxf(band, p0.y + c)
+	var bu := minf(band + 12.0, p1.y - c)
+	if bu > bo:
+		ci.draw_rect(Rect2(p0.x + 1.0, bo, r.size.x - 2.0, bu - bo), Color(HOLO_HELL, 0.04 * a))
+	if fposmod(_echt, 3.7) < 0.08:   # Bildfehler
+		var gy := p0.y + c + fposmod(floorf(_echt / 3.7) * 37.0, maxf(1.0, r.size.y - 2.0 * c))
+		ci.draw_rect(Rect2(p0.x + 6.0, gy, r.size.x - 12.0, 1.0), Color(HOLO_TEXT, 0.25 * a))
+	# Kontur
+	var kontur := umriss.duplicate()
+	kontur.append(umriss[0])
+	ci.draw_polyline(kontur, Color(HOLO_HELL, 0.5 * a), 1.0)
+	# Doppelkante oben: heller Reiter vom Schrägen-Ende bis 40 %, dann Stufe nach unten
+	var rw := r.size.x * 0.4
+	ci.draw_polyline(PackedVector2Array([Vector2(p0.x + c + 2.0, p0.y + 3.0), Vector2(p0.x + rw, p0.y + 3.0),
+		Vector2(p0.x + rw + 4.0, p0.y + 1.0)]), Color(HOLO_TEXT, 0.85 * a), 1.0)
+	ci.draw_rect(Rect2(p0.x + c, p0.y - 1.0, rw - c, 1.0), Color(HOLO_TEXT, 0.9 * a))
+	# Schraffur oben rechts und unten links
+	for k in 5:
+		var sx := p1.x - 10.0 - k * 4.0
+		ci.draw_line(Vector2(sx, p0.y - 3.0), Vector2(sx + 2.0, p0.y - 1.0), Color(HOLO_HELL, 0.7 * a), 1.0)
+		var ux := p0.x + 8.0 + k * 4.0
+		ci.draw_line(Vector2(ux, p1.y + 1.0), Vector2(ux + 2.0, p1.y + 3.0), Color(HOLO_HELL, 0.7 * a), 1.0)
+	# Eckpunkte hell auf den Schrägen
+	ci.draw_rect(Rect2(Vector2(p0.x + c - 1.0, p0.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
+	ci.draw_rect(Rect2(Vector2(p1.x - c - 1.0, p1.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
+	# Anschlussknoten links: Ring mit kurzer Leitung zur Tafel
+	var k_ort := _holo_knoten(r)
+	ci.draw_line(k_ort + Vector2(3.0, 0.0), Vector2(p0.x, k_ort.y), Color(HOLO_HELL, 0.7 * a), 1.0)
+	ci.draw_arc(k_ort, 2.5, 0.0, TAU, 12, Color(HOLO_TEXT, 0.9 * a), 1.0)
+	ci.draw_rect(Rect2(k_ort - Vector2(0.5, 0.5), Vector2.ONE), Color(Color.WHITE, a))
+
+
+## 30.11.: Anschlussknoten links an der Tafel – hier endet der Strahl.
+static func _holo_knoten(r: Rect2) -> Vector2:
+	return Vector2(r.position.x - 9.0, r.position.y + minf(r.size.y * 0.5, 40.0)).round()
 
 
 func _ist_code(i: int) -> bool:
@@ -2403,8 +2520,11 @@ func _male_knoepfe(ci: Control) -> void:
 	for i in KNOEPFE.size():
 		var r := _knopf_rect(i)
 		var an := i == _knopf_wahl
-		Stil.platte(ci, r, 3.0, Color(LICHT, 0.18) if an else Color(Stil.METALL_TIEF, 0.85), LICHT if an else Stil.RAHMEN)
-		Stil.symbol(ci, str(KNOEPFE[i][1]), r.get_center(), 1.0, LICHT if an else Color.WHITE)
+		# 30.11. Variante A: Hologramm-Glyphen ohne Platte – weicher Lila-Schein, gewählt weiß mit Linie darunter.
+		ci.draw_circle(r.get_center(), 11.0, Color(HOLO, 0.2 if an else 0.08))
+		_glyphe(ci, str(KNOEPFE[i][0]), r.get_center(), Color.WHITE if an else Color(HOLO_TEXT, 0.85))
+		if an:
+			ci.draw_rect(Rect2(r.position.x + 3.0, r.end.y + 1.0, r.size.x - 6.0, 1.0), Color(HOLO_TEXT, 0.9))
 	if _knopf_wahl >= 0:
 		var id := str(KNOEPFE[_knopf_wahl][0])
 		var name := tr(str(KNOEPFE[_knopf_wahl][2])) + (" · " + Profil.name() if id == "profil" else "")
@@ -2417,6 +2537,29 @@ func _male_knoepfe(ci: Control) -> void:
 			Vector2(k.get_center().x, tr_.position.y - 4.0)]), LICHT)
 		Stil.schreibe(ci, tr_.position + Vector2(7, 9), name, Stil.NORMAL, Color.WHITE)
 		Stil.schreibe(ci, tr_.position + Vector2(7, 20), tipp, Stil.KLEIN, Stil.TEXT_BLASS)
+
+
+## 30.11.: Hologramm-Glyphen oben rechts (13×12 Pixel, von Hand gesetzt; Farbe kommt vom Aufrufer).
+const GLYPHEN := {
+	"profil": ["....#####....", "...#######...", "...#######...", "...#######...", "...#######...", "....#####....",
+		".............", "..#########..", ".###########.", ".###########.", ".###########.", ".###########."],
+	"uebersicht": [".####...####.", "#....#.#....#", "#.##.#.#.##.#", "#....#.#....#", "#.##.#.#.##.#", "#....#.#....#",
+		"#.##.#.#.##.#", "#....#.#....#", "#....#.#....#", ".####.#.####.", "......#......", "............."],
+	"einstellungen": [".....###.....", "..#..###..#..", ".###########.", "..####.####..", "####.....####", "####.....####",
+		"####.....####", "..####.####..", ".###########.", "..#..###..#..", ".....###.....", "............."],
+	"beenden": ["......#......", "..#...#...#..", ".##...#...##.", "##....#....##", "#.....#.....#", "#...........#",
+		"#...........#", "##.........##", ".##.......##.", "..#########..", ".............", "............."],
+}
+
+
+func _glyphe(ci: CanvasItem, id: String, mitte: Vector2, farbe: Color) -> void:
+	var zeilen: Array = GLYPHEN.get(id, [])
+	var o := (mitte - Vector2(6.5, 6.0)).floor()
+	for y in zeilen.size():
+		var z: String = zeilen[y]
+		for x in z.length():
+			if z[x] == "#":
+				ci.draw_rect(Rect2(o + Vector2(x, y), Vector2.ONE), farbe)
 
 
 ## Erklärung zur ganzen Seite (lange Sätze stehen im Infofeld, nicht unter den Zeilen).

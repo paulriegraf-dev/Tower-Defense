@@ -28,10 +28,17 @@ func _initialize() -> void:
 		elif a.begins_with("ziel_zufall_vor="):
 			ziel_zufall_vor = int(a.get_slice("=", 1))
 	var datei := ProjectSettings.globalize_path("res://labor/laeufe/ucb-%s.jsonl" % name)
+	var modelle := {}
 	for zeile in FileAccess.get_file_as_string(datei).split("\n", false):
 		var p: Variant = JSON.parse_string(zeile)
 		if p is Dictionary:
+			var teile := str(p.get("arm", "?")).split("|")
+			if teile.size() == 4:   # 28.11.: Arm "<anfuehrer>|<modell>|<W>|<K>" – dieser Bericht kennt keine Modelle
+				modelle[teile[1]] = true
+				p["arm"] = "%s|%s|%s" % [teile[0], teile[2], teile[3]]
 			partien.append(p)
+	if modelle.size() > 1:
+		print("ACHTUNG: Der Lauf enthält mehrere Modelle (%s); dieser Bericht wirft sie zusammen. Je Modell: werkzeuge/labor_ampel.gd" % ", ".join(PackedStringArray(modelle.keys())))
 	ordner = ProjectSettings.globalize_path("res://labor/berichte")
 	DirAccess.make_dir_recursive_absolute(ordner)
 	datum = Time.get_date_string_from_system()

@@ -1,9 +1,25 @@
 {
-	"W1": {"name": "Schlange", "art": "schlange", "reihen": 4, "text": "Wallreihen quer zum Weg über die ganze Höhe, die Lücken wechseln die Seite – langer Weg vor Checkpoint 1.", "abwandlungen": ["Grundform", "gespiegelt", "2 Felder versetzt", "versetzt, gespiegelt, eine Reihe mehr"]},
-	"W2": {"name": "Stellungsriegel", "art": "riegel", "stellung_alle": 2, "text": "Wallzeile quer hinter einem Checkpoint, jedes zweite Feld eine Stellung.", "abwandlungen": ["hinter CP1", "vor CP1", "hinter CP2", "vor CP2"]},
+	"W1": {"name": "Schlange", "art": "schlange", "reihen": 4, "text": "Wächst: Querreihen mit versetzten Lücken vor Checkpoint 1, dann Stellungen an den Lücken, Panzer und eine kurze Schlange vor Checkpoint 2, zuletzt ein Formturm an der besten Lücke.", "abwandlungen": ["Grundform", "gespiegelt", "Grundform", "gespiegelt"], "stufen": [
+		{"ab": 2, "teile": [{"was": "schlange", "cp": 0, "reihen": [0, 1]}]},
+		{"ab": 5, "teile": [{"was": "schlange", "cp": 0, "reihen": [2]}, {"was": "luecken_stellungen"}]},
+		{"ab": 8, "teile": [{"was": "panzer_schwach", "zahl": 3}, {"was": "schlange", "cp": 1, "reihen": [0, 1], "halb": 3}]},
+		{"ab": 12, "teile": [{"was": "formturm", "ort": "beste_luecke", "form": "t", "art": "geschuetz"}]}]},
+	"W2": {"name": "Stellungsriegel", "art": "riegel", "stellung_alle": 2, "text": "Wächst: Wallzeile hinter Checkpoint 1 (jedes zweite Feld Stellung), dieselbe hinter Checkpoint 2, ein gepanzerter Vorriegel, zuletzt ein Funkturm dazwischen.", "abwandlungen": ["Grundform", "gespiegelt", "Grundform", "gespiegelt"], "stufen": [
+		{"ab": 2, "teile": [{"was": "riegel", "cp": 0, "dx": 2, "stellung_alle": 2}]},
+		{"ab": 5, "teile": [{"was": "riegel", "cp": 1, "dx": 2, "stellung_alle": 2, "gegen": true}]},
+		{"ab": 8, "teile": [{"was": "riegel", "cp": 0, "dx": -2, "gegen": true, "panzer": true}]},
+		{"ab": 12, "teile": [{"was": "formturm", "ort": "zwischen_zeilen", "form": "kreuz", "art": "funk"}]}]},
 	"W3": {"name": "Kanal", "art": "kanal", "laenge": 8, "text": "Wälle beidseits eines Wegabschnitts, Lücken für die Truppen; wenige Wälle, Geld in Fabriken.", "abwandlungen": ["ab 25 % des Wegs", "ab 35 %", "ab 45 %", "ab 55 %"]},
-	"W4": {"name": "Formturm-Nest", "art": "formturm", "formen": ["t", "kreuz", "lange_ecke", "klammer", "treppe"], "text": "T-Stück, Kreuzung, Lange Ecke, Klammer, Treppe als Bausteine neben dem Weg, Türme auf die Mitten.", "abwandlungen": ["Reihenfolge T zuerst", "Kreuzung zuerst, gespiegelt", "Lange Ecke zuerst", "Klammer zuerst, gespiegelt"]},
+	"W4": {"name": "Formturm-Nest", "art": "formturm", "formen": ["t", "kreuz", "lange_ecke", "klammer", "treppe"], "text": "Wächst: Geschützturm vor Checkpoint 1, Frostturm am nächsten Knick, Funkturm dazwischen, Lanzenturm am längsten geraden Gang vor Checkpoint 2.", "abwandlungen": ["–", "–", "–", "–"], "stufen": [
+		{"ab": 2, "teile": [{"was": "formturm", "ort": "vor_cp1", "form": "t", "art": "geschuetz"}]},
+		{"ab": 5, "teile": [{"was": "formturm", "ort": "naechster_knick", "form": "lange_ecke", "art": "frost"}]},
+		{"ab": 8, "teile": [{"was": "formturm", "ort": "dazwischen", "form": "kreuz", "art": "funk", "arme_stellung": true}]},
+		{"ab": 12, "teile": [{"was": "formturm", "ort": "langer_gang_vor_cp2", "form": "klammer", "art": "lanze"}]}]},
 	"W5": {"name": "Zitadelle", "art": "zitadelle", "text": "Wallring um einen kleinen Hof neben dem Weg, Schildgenerator innen, Stellungen auf dem Ring.", "abwandlungen": ["bei 30 % des Wegs, Hof 2×2", "bei 55 %, Hof 2×2", "bei 30 %, Hof 3×2", "bei 80 %, Hof 2×2"]},
-	"W6": {"name": "Wachposten", "art": "wachposten", "text": "Einzelne Wälle im Abstand 2 zum Weg, abwechselnd links und rechts, jeder mit Stellung.", "abwandlungen": ["alle 3 Felder", "alle 4 Felder, andere Seite zuerst", "alle 3, andere Seite", "alle 4"]},
+	"W6": {"name": "Wachposten", "art": "wachposten", "text": "Wächst: einzelne Wälle im Abstand 2 zum Weg, je mit Stellung; zweite Reihe hinter Checkpoint 1; ein Umweg dort, wo es brannte; ein Geschützturm, wo am meisten getroffen wird.", "abwandlungen": ["alle 3 Felder", "alle 4 Felder, andere Seite zuerst", "alle 3, andere Seite", "alle 4"], "stufen": [
+		{"ab": 2, "teile": [{"was": "wachposten"}]},
+		{"ab": 5, "teile": [{"was": "wachposten_reihe", "hinter_cp": 0}]},
+		{"ab": 8, "teile": [{"was": "umweg_reaktiv", "zahl": 3}]},
+		{"ab": 12, "teile": [{"was": "formturm", "ort": "meiste_treffer", "form": "t", "art": "geschuetz"}]}]},
 	"W7": {"name": "Fabrikmeer", "art": "keine", "text": "Keine geplanten Wälle; die geschenkten Erdwälle nutzen Stellungen, sonst Fabriken am Weg.", "abwandlungen": ["–", "–", "–", "–"]}
 }

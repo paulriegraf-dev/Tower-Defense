@@ -129,7 +129,44 @@ static func portrait() -> int:
 
 
 static func setze_portrait(i: int) -> void:
+	if i >= AVATAR_CODE:
+		setze_einstellung("portrait", portrait_gueltig(i))
+		return
 	setze_einstellung("portrait", posmod(i, Werte.PORTRAITS.size()))
+
+
+## 30.11.: Avatar-Baukasten. Ein Avatar ist eine Zahl ab 1000: 1000 + Kopf·100 + Gesicht·10 + Körper (0 = Grundform).
+## So bleibt „portrait“ eine Zahl wie bisher – alte Phantome (0–3) gelten weiter, ältere Spielstände sehen Portrait 0.
+const AVATAR_CODE := 1000
+const AVATAR_TEILE := {
+	"kopf": ["", "helm", "kapuze", "barett", "irokese"],
+	"gesicht": ["", "robot", "alien", "cyborg", "gasmaske"],
+	"koerper": ["", "soldat", "technoclan", "roboter", "alien"],
+}
+const AVATAR_NAMEN := {
+	"kopf": ["Kurzhaar", "Gefechtshelm", "Technoclan-Kapuze", "Barett", "Irokese"],
+	"gesicht": ["Mensch", "Roboter", "Alien", "Cyborg", "Gasmaske"],
+	"koerper": ["Uniform", "Soldatenpanzer", "Technoclan-Robe", "Roboter-Chassis", "Alien-Panzer"],
+}
+const AVATAR_STELLE := {"kopf": 100, "gesicht": 10, "koerper": 1}
+
+
+static func avatar_teil(slot: String) -> int:
+	var c := portrait()
+	if c < AVATAR_CODE:
+		return 0
+	return int((c - AVATAR_CODE) / int(AVATAR_STELLE[slot])) % 10
+
+
+static func setze_avatar_teil(slot: String, wert: int) -> void:
+	var t := {"kopf": avatar_teil("kopf"), "gesicht": avatar_teil("gesicht"), "koerper": avatar_teil("koerper")}
+	t[slot] = posmod(wert, (AVATAR_TEILE[slot] as Array).size())
+	setze_portrait(AVATAR_CODE + int(t["kopf"]) * 100 + int(t["gesicht"]) * 10 + int(t["koerper"]))
+
+
+static func wuerfle_avatar() -> void:
+	setze_portrait(AVATAR_CODE + randi() % (AVATAR_TEILE["kopf"] as Array).size() * 100
+		+ randi() % (AVATAR_TEILE["gesicht"] as Array).size() * 10 + randi() % (AVATAR_TEILE["koerper"] as Array).size())
 
 
 ## Index aus einer Datei: fehlt er (alte Phantome) oder passt er nicht, ist es Portrait 0.
@@ -137,6 +174,13 @@ static func portrait_gueltig(wert: Variant) -> int:
 	if not (wert is int or wert is float):
 		return 0
 	var i := int(wert)
+	if i >= AVATAR_CODE and i < AVATAR_CODE + 1000:
+		var k := int((i - AVATAR_CODE) / 100)
+		var g := int((i - AVATAR_CODE) / 10) % 10
+		var o := (i - AVATAR_CODE) % 10
+		if k < (AVATAR_TEILE["kopf"] as Array).size() and g < (AVATAR_TEILE["gesicht"] as Array).size() and o < (AVATAR_TEILE["koerper"] as Array).size():
+			return i
+		return 0
 	return i if i >= 0 and i < Werte.PORTRAITS.size() else 0
 
 
@@ -146,8 +190,34 @@ static var _portrait_bilder: Dictionary = {}   # gehalten, sonst gibt Godot die 
 static func portrait_bild(i: int) -> Texture2D:
 	var k := portrait_gueltig(i)
 	if not _portrait_bilder.has(k):
-		_portrait_bilder[k] = load(Werte.PORTRAITS[k])
+		_portrait_bilder[k] = _avatar_bild(k) if k >= AVATAR_CODE else load(Werte.PORTRAITS[k])
 	return _portrait_bilder[k]
+
+
+## 30.11.: Avatar zusammensetzen – Grundbüste, darüber Körper, Gesicht, Kopf (jedes Teil enthält nur seine geänderten Pixel).
+static func _avatar_bild(code: int) -> Texture2D:
+	const ORDNER := "res://assets/neu/menue/avatar/teile/"
+	var basis := load(ORDNER + "basis.png") as Texture2D
+	if basis == null:
+		return load(Werte.PORTRAITS[0])
+	var bild := basis.get_image()
+	if bild.is_compressed():
+		bild.decompress()
+	bild.convert(Image.FORMAT_RGBA8)
+	var r := (code - AVATAR_CODE)
+	for slot: String in ["koerper", "gesicht", "kopf"]:
+		var n := int(r / int(AVATAR_STELLE[slot])) % 10
+		if n <= 0:
+			continue
+		var teil := load(ORDNER + slot + "_" + str(AVATAR_TEILE[slot][n]) + ".png") as Texture2D
+		if teil == null:
+			continue
+		var ti := teil.get_image()
+		if ti.is_compressed():
+			ti.decompress()
+		ti.convert(Image.FORMAT_RGBA8)
+		bild.blend_rect(ti, Rect2i(Vector2i.ZERO, ti.get_size()), Vector2i.ZERO)
+	return ImageTexture.create_from_image(bild)
 
 
 ## Eine Partie als Verteidiger ist zu Ende (normales Spiel, Tutorial oder gegen einen Angriff).

@@ -135,7 +135,7 @@ static var AUSGAENGE := {"": Vector2i(0, 4), "oben": Vector2i(1, 1), "unten": Ve
 static var BASIS_ZELLE := Vector2i(18, 5)   # hier wollen sie hin (fester Platz: Tests, alte Partien, Sandbox „fest“)
 const BASIS_ZUFALL: bool = true        # normales Spiel: Die Basis steht jede Partie woanders (mindestens 8 Felder vom HQ, 3 von den Checkpoints)
 const CP_ROUTE_AB_START: bool = true   # der Gegnerweg führt schon ab Runde 1 durch die Checkpoints (eingenommen werden sie erst ab CHECKPOINTS_AB_WELLE)
-const STARTPAKET_WAELLE: int = 8       # so viele Erdwälle gibt es gratis, sobald sie freigeschaltet werden (Runde 2)
+static var STARTPAKET_WAELLE: int = 8       # so viele Erdwälle gibt es gratis, sobald sie freigeschaltet werden (Runde 2)
 
 # --- Checkpoints ---------------------------------------------------------
 # Der Gegnerweg führt der Reihe nach durch alle Checkpoints. Gegner bleiben auf einem Checkpoint stehen, bis sie ihn
@@ -167,18 +167,24 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 88      # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 89     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
+## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
+## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
+const ONLINE_SEASON_BEREIT := true   # 1.12.: Migration live (Version 89)
 const BRAKK_TEMPO: float = 2.0     # 18.11.: Brakk-Mode läuft fest auf ×2 (nicht umschaltbar)
 const TRUPP_PAUSE: float = 3.0     # Sekunden zwischen zwei Trupps einer Welle
 
 # --- Wirtschaft --------------------------------------------------------
 ## 18.11.: Startbudget und -leben kommen aus der Karte (Regelpaket); ohne Angabe gelten die Standardwerte.
-const STANDARD_BUDGET: int = 120
+## 28.11.: „static var“ statt „const“ in diesem Block und weiter unten = ein Economy-Modell darf den Wert für das Labor
+## überschreiben (MODELL_SCHLUESSEL, lade_modell). Die Zahlen hier bleiben der Standard; ohne Modell ändert sich nichts.
+static var STANDARD_BUDGET: int = 120
 const STANDARD_LEBEN: int = 15
 static var START_BUDGET: int = STANDARD_BUDGET
 static var START_LEBEN: int = STANDARD_LEBEN
-const KOSTEN_FABRIK: int = 50      # die erste Fabrik
-const KOSTEN_FABRIK_PROZENT: float = 25.0  # jede weitere Fabrik kostet so viel Prozent mehr als die vorige (auf 5 gerundet)
+static var KOSTEN_FABRIK: int = 50      # die erste Fabrik
+static var KOSTEN_FABRIK_PROZENT: float = 25.0  # jede weitere Fabrik kostet so viel Prozent mehr als die vorige (auf 5 gerundet)
 const ZONE_ABSTAND: int = 2        # so viele Felder halten eigene Truppen Abstand zur Zone (außer in der letzten Runde), damit die Gegner herauskommen
 const HAUFEN_MIN: int = 3          # ab so vielen Bodentruppen dicht beieinander gilt das als Haufen: Ziel für Schleuder, Rauch und Sprenger
 const HAUFEN_RADIUS: float = 1.3   # Felder
@@ -187,25 +193,40 @@ const SPRENGER_FABRIK_SEK: float = 25.0        # ... aber nur so lange (Beschuss
 const SPRENGER_TRUPP_SCHADEN: float = 45.0     # ... und trifft Bodentruppen im Umkreis
 const SPRENGER_TRUPP_RADIUS: float = 1.6
 const ERSTATTUNG: float = 0.75     # Anteil des Preises, den es beim Abreißen zurückgibt
-const KOSTEN_WALL: int = 10
-const KOSTEN_STELLUNG: int = 25    # Ausbau eines Erdwalls: Platz für eine Einheit
-const KOSTEN_TURM: int = 75        # Ausbau eines Erdwalls an einer Kreuzung
+static var KOSTEN_WALL: int = 10
+static var KOSTEN_STELLUNG: int = 25    # Ausbau eines Erdwalls: Platz für eine Einheit
+static var KOSTEN_TURM: int = 75        # Ausbau eines Erdwalls an einer Kreuzung
 const KOSTEN_TOR: int = 40         # Ausbau eines Erdwalls: Durchgang nur für eigene Truppen
-const KOSTEN_BATTERIE: int = 290   # Railgun-Batterie samt angehängter Pilotenfabrik (zwei Felder); feuert erst, wenn sie voll bemannt ist
+static var KOSTEN_BATTERIE: int = 290   # Railgun-Batterie samt angehängter Pilotenfabrik (zwei Felder); feuert erst, wenn sie voll bemannt ist
 const KOSTEN_BATTERIE_PROZENT: float = 20.0  # 17.11.: jede weitere Batterie kostet so viel Prozent mehr als die vorige (290, 350, 420, 500 …)
-const WAELLE_AB_WELLE: int = 2     # Runde 1: nur Fabriken, danach Erdwälle
+static var WAELLE_AB_WELLE: int = 2     # Runde 1: nur Fabriken, danach Erdwälle
 # Einkommen nach dem Muster von Bloons TD 6: Der feste Bonus am Rundenende ist der größere, planbare Teil,
 # Prämien für besiegte Gegner kommen obendrauf.
-const BONUS_JE_WELLE: int = 100    # Budget nach jeder überstandenen Welle
-const BONUS_JE_CHECKPOINT: int = 20    # zusätzlich je Checkpoint, der am Rundenende dir gehört (0 = aus)
+static var BONUS_JE_WELLE: int = 100    # Budget nach jeder überstandenen Welle
+static var BONUS_JE_CHECKPOINT: int = 20    # zusätzlich je Checkpoint, der am Rundenende dir gehört (0 = aus); 29.11.: Modell-Wert (B1: 0)
 # Zinsen wie in Teamfight Tactics: Für je ZINS_SCHRITT Budget, das am Rundenende noch da ist, gibt es ZINS_JE_SCHRITT dazu.
 const ZINS_SCHRITT: int = 100
-const ZINS_JE_SCHRITT: int = 10
-const ZINS_STUFEN: int = 5         # höchstens so viele Schritte zählen (also höchstens 50 Zinsen)
-const BONUS_ZUWACHS: int = 5       # ... plus so viel je Wellennummer
+static var ZINS_JE_SCHRITT: int = 10
+static var ZINS_STUFEN: int = 5         # höchstens so viele Schritte zählen (also höchstens 50 Zinsen)
+static var BONUS_ZUWACHS: int = 5       # ... plus so viel je Wellennummer
 const BONUS_MITTE_AB: int = 6      # ab dieser Runde wächst der Bonus schneller (Geld für Fabriken UND Upgrades)
 const BONUS_MITTE_ZUWACHS: int = 0 # ... um so viel je Runde zusätzlich (0 = aus; war 8, am 14.11. gestrichen: zu viel Geld zum Sparen)
-const BONUS_EXTRA := {3: 2}       # 18.11.: Feinschliff je Runde – nach Runde 3 zwei mehr, damit Sparen (2 Fabriken, Stufe 1) in Runde 4 genau für Stufe 2 reicht
+static var BONUS_EXTRA := {3: 2}       # 18.11.: Feinschliff je Runde – nach Runde 3 zwei mehr, damit Sparen (2 Fabriken, Stufe 1) in Runde 4 genau für Stufe 2 reicht
+# 28.11.: nur für Economy-Modelle – Standard „aus“.
+static var NACHSCHUB_WAELLE: int = 0                # so viele Erdwälle gratis zu Beginn jeder Bauphase ab WAELLE_AB_WELLE (Normalmodus)
+static var NACHSCHUB_STELLUNGEN: int = 0            # so viele Stellungen dazu (werden angespart)
+static var NACHSCHUB_WAELLE_VERFALLEN: bool = true  # ungenutzte Gratis-Wälle verfallen vor dem neuen Nachschub
+static var ZINS_AB_RUNDE: int = 1                   # davor keine Zinsen
+static var BONUS_SPAET_AB: int = 99                 # ab dieser Runde wächst der Rundenbonus ...
+static var BONUS_SPAET_ZUWACHS: int = 0             # ... um so viel je Runde zusätzlich
+static var BONUS_LISTE: Array[int] = []             # 29.11.: leer = Formel oben; sonst Rundenbonus je Runde 1–20 aus der Liste
+static var ZINS_STAFFEL: Array = []                 # 29.11.: leer = Zinsen oben; sonst [[Obergrenze, Satz], …] – jeder Block des Kontostands bringt seinen Satz
+static var ZINS_LECK_SPERRE: bool = false           # 29.11.: keine Zinsen in einer Runde, in der Leben verloren ging
+static var ZINS_CP_FAKTOR: bool = false             # 29.11.: ab CHECKPOINTS_AB_WELLE nur der Anteil der eigenen Checkpoints
+static var PRAEMIE_FAKTOR: float = 1.0              # 29.11. Stufen v2, Platzhalter: Faktor auf alle Kill-Prämien (0 = keine)
+static var PRAEMIE_AM_ENDE: bool = false            # 29.11. B2: Prämien werden in der Welle als Beute gesammelt und am Rundenende gezahlt
+static var BEUTE_ABZUG_JE_LEBEN: float = 0.0        # 29.11. B2: Anteil der Beute, den jedes in der Runde verlorene Leben kostet ...
+static var BEUTE_ABZUG_MAX: float = 0.0             # ... zusammen höchstens dieser Anteil
 
 # --- Gebäude -----------------------------------------------------------
 const LEBEN_WALL: float = 120.0
@@ -227,7 +248,7 @@ const FABRIK_EINHEITEN: Array[String] = ["technogunner", "scharfschuetze", "plas
 # Stufe 1: spezialisiert – bleibt bei ihrer Truppe und hält eine Truppe mehr.
 # Stufe 2: Wertepaket je Truppe (siehe STUFE_2).
 # Stufe 3: Sonderfähigkeit zur Wahl (siehe STUFE_3) – ändert, wie die Truppe kämpft.
-const KOSTEN_STUFE: Array[int] = [125, 200, 450]   # 19.11. (Paul, gegen Fabrik-Spam): vorher 75/175/450 (14.11.: 50/150/400)      # Preis für Stufe 1, 2 und 3
+static var KOSTEN_STUFE: Array[int] = [125, 200, 450]   # 19.11. (Paul, gegen Fabrik-Spam): vorher 75/175/450 (14.11.: 50/150/400)      # Preis für Stufe 1, 2 und 3
 const KOSTEN_BATTERIE_STUFE: Array[int] = [125, 175, 450]   # vorher 100/150/400 (14.11. erhöht)   # dasselbe für die Batterie
 const HAUPTLINIE_BIS: int = 2        # bis zu dieser Runde kommen alle Gegner über die Hauptlinie, nicht verteilt aus der ganzen Zone
 ## 25.11. (Paul, N5): Anzeige der Gegnerwege (karte.gd). Nebenwege mit diesem Anteil der Deckkraft des Hauptwegs (in der
@@ -245,6 +266,7 @@ const AUFRAEUM_JAEGER_JE_GEGNER: int = 2      # höchstens so viele Truppen stei
 const AUFRAEUM_DRAUSSEN_SEK: float = 15.0     # ... und nur für Gegner, die schon so lange außerhalb der Zone unterwegs sind
 const AUFRAEUM_HOECHSTENS_GEGNER: int = 3     # 16.11. (Paul): aufgeräumt wird erst, wenn nur noch so wenige Gegner übrig sind –
 											  # vorher verließen alle schlagartig die Stellungen, obwohl noch ein Trupp unterwegs war
+const PATT_SEK: float = 8.0                   # kämpft ein Gegner so lange ungetroffen, rückt er zur Feldmitte (gegen endlose Wellen)
 const ABFANG_JE_FELD: int = 2        # höchstens so viele Bodentruppen fangen auf demselben Feld ab
 const ABFANG_WEIT: int = 14          # so viele Felder voraus auf dem Gegnerweg wird ein Abfangfeld gesucht
 const STUFE_1_TRUPPEN: int = 1                  # so viele Truppen hält eine spezialisierte Fabrik zusätzlich
@@ -316,11 +338,126 @@ const PLASMAGEL_TEMPO: float = 0.45          # Gebremste laufen nur noch so schn
 const PLASMAGEL_SCHADEN: float = 0.25
 
 
+# --- 29.11. Stufen v2, Platzhalter: Wahl aus vier -------------------------------------------------------------------
+## Nur wenn Werte.v2(truppe): Stufe 2 ist statt des Wertepakets eine Wahl aus vier Karten, jede mit demselben
+## Grundpaket. Stufe 3 bekommt als vierte Karte „Besatzung“. Die Wirkungen stehen in scripts/stufen_v2.gd.
+## art: "ueberall" = am Boden und in der Stellung, "stellung" = nur in der Stellung, "verbund" = aus einer Stellung
+## zusammen mit dem nächsten passenden Formturm höchstens VERBUND_FELDER entfernt (auch schräg).
+const STUFE_2_GRUND := {"leben": 1.15, "schaden": 1.10}   # 29.11. Stufen v2, Platzhalter
+const STUFE_2_GRUND_TEXT := "Dazu immer: +15 % Leben, +10 % Schaden."
+const STUFE_ART_NAMEN := {"ueberall": "überall", "stellung": "nur Stellung", "verbund": "Verbund (Stellung am Turm)"}
+const STUFE_2_WAHL := {
+	"technogunner": {
+		"panzerknacker": {"name": "Panzerknacker", "art": "ueberall", "text": "Jeder Treffer senkt den Panzer des Ziels um 1, höchstens um 3, für 4 s. Das nützt allen Truppen und Türmen.",
+			"stark": "Belagerungsturm, Sphären, Schwarmgeist", "schwach": "Hunde und Drohnen (ohne Panzer)", "zeichen": "Panzer-Splitter am Gegner mit −1 bis −3"},
+		"sperrfeuer": {"name": "Sperrfeuer", "art": "ueberall", "text": "Bleibt er am selben Ziel: je Treffer +10 % Schaden, bis +50 %. Ein Zielwechsel setzt zurück.",
+			"stark": "zähe Einzelziele", "schwach": "viele kleine Gegner", "zeichen": "wachsender Zähler über dem Schützen"},
+		"lafette": {"name": "Lafette", "art": "stellung", "text": "Nur in der Stellung: +1 Reichweite, Treffer halten den Gegner 0,3 s an (denselben höchstens alle 1,5 s).",
+			"stark": "Stellungen an Engstellen", "schwach": "am Boden wirkungslos (Bollwerk)", "zeichen": "kurzer Stopp-Funke"},
+		"feuerleitung": {"name": "Feuerleitung", "art": "verbund", "text": "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: beide schießen auf dasselbe Ziel, beide 15 % schneller. Frostturm: Gebremste nehmen 20 % mehr von ihm.",
+			"stark": "neben Formtürmen", "schwach": "ohne Turm in der Nähe", "zeichen": "Linie zum Turm und gemeinsames Fadenkreuz"},
+	},
+	"scharfschuetze": {
+		"rhythmus": {"name": "Rhythmus", "art": "ueberall", "text": "Klarsicht. Jeder 4. Angriff löst doppelt aus: Der zweite Schuss folgt sofort.",
+			"stark": "alle Stufe-3-Fähigkeiten", "schwach": "nichts Neues gegen Panzer", "zeichen": "Doppelblitz"},
+		"kaliber": {"name": "Kaliber", "art": "ueberall", "text": "Klarsicht. +40 % Schaden, Treffer werfen den Gegner 0,5 Felder zurück (große Gegner halb so weit).",
+			"stark": "zähe Gegner, Linien", "schwach": "große Rudel", "zeichen": "Rückstoß-Ruck am Gegner"},
+		"spaeher": {"name": "Späher", "art": "ueberall", "text": "Klarsicht. +1 Reichweite, jeder 5. Schuss betäubt 0,6 s (denselben Gegner höchstens alle 3 s, große halb so lang).",
+			"stark": "Festnageln, Linien", "schwach": "kein Extra-Schaden", "zeichen": "Betäubungssterne"},
+		"spaeher_turm": {"name": "Späher für den Turm", "art": "verbund", "text": "Klarsicht. Aus der Stellung bis 2 Felder neben einem Turm: Der Turm darf sein Ziel mit seiner Reichweite beschießen. Funkturm: Sein Bonus gilt auch für alle Stellungen, die der Schütze sieht.",
+			"stark": "Lanzenturm, Funkturm", "schwach": "ohne Turm in der Nähe", "zeichen": "Visier-Linie vom Turm zum Ziel"},
+	},
+	"plasmawerfer": {
+		"rueckstoss": {"name": "Rückstoßdüse", "art": "ueberall", "text": "Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“).",
+			"stark": "Gegner ins Feuer locken, Stellungen", "schwach": "rutscht aus Heil- und Funkreichweite", "zeichen": "Rückstoß-Ruck oder längerer Strahl"},
+		"ueberladung": {"name": "Überladung", "art": "ueberall", "text": "Schaden ×2,5, Pause ×2: seltener, dafür mit Wucht.",
+			"stark": "Brandfeld, Abpraller, Besatzung", "schwach": "Plasmagel (macht kaum Schaden)", "zeichen": "aufglühender Lauf vor dem Schuss"},
+		"ionisierung": {"name": "Ionisierung", "art": "ueberall", "text": "Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht).",
+			"stark": "Team-Feuer auf einen Punkt", "schwach": "allein auf weiter Flur", "zeichen": "Ionen-Glimmen am Gegner"},
+		"plasmaleitung": {"name": "Plasmaleitung", "art": "verbund", "text": "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Frostturm: Sie bremsen auch. Lanzenturm: eine Linie aus Pfützen.",
+			"stark": "neben Formtürmen", "schwach": "ohne Turm in der Nähe", "zeichen": "Plasmapfützen"},
+	},
+}
+const STUFE_3_BESATZUNG := {"name": "Besatzung", "text": "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar, und der Turm feuert zusätzlich mit ihrer Waffe samt Stufe-2-Wirkung.",
+	"stark": "Formtürme, Verbund", "schwach": "ohne Turm wirkungslos", "zeichen": "Figur im Turm mit Turm-Symbol in Fabrikfarbe"}
+## Passt die Stufe-3-Karte zur Stufe-2-Wahl? 1 = gut, -1 = schlecht, fehlt = ohne Hinweis (Entwurf vom 29.11.).
+const STUFEN_PARTNER := {
+	"panzerknacker": {"bollwerk": 1, "feuerteam": 1, "minigun": 1, "besatzung": 1},
+	"sperrfeuer": {"bollwerk": 1, "feuerteam": 1, "minigun": 1, "besatzung": 1},
+	"lafette": {"bollwerk": -1, "feuerteam": 1, "minigun": 1, "besatzung": 1},
+	"feuerleitung": {"feuerteam": 1, "minigun": 1, "besatzung": 1},
+	"rhythmus": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
+	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},
+	"spaeher": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
+	"spaeher_turm": {"durchschuss": 1, "markierung": 1, "besatzung": 1},
+	"rueckstoss": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
+	"ueberladung": {"brandfeld": 1, "abpraller": 1, "plasmagel": -1, "besatzung": 1},
+	"ionisierung": {"brandfeld": 1, "abpraller": 1, "plasmagel": 1, "besatzung": 1},
+	"plasmaleitung": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
+}
+const VERBUND_FELDER: int = 2                 # 29.11. Stufen v2, Platzhalter (ab hier alle)
+const VERBUND_SCHIESSEND: Array[String] = ["geschuetz", "frost", "lanze"]   # Feuerleitung, Plasmaleitung
+const VERBUND_SPAEHER: Array[String] = ["geschuetz", "frost", "lanze", "funk"]
+const BESATZUNG_TUERME: Array[String] = ["geschuetz", "frost", "lanze"]
+const PANZERKNACKER_JE: float = 1.0
+const PANZERKNACKER_HOECHST: float = 3.0
+const PANZERKNACKER_SEK: float = 4.0
+const SPERRFEUER_JE: float = 0.10
+const SPERRFEUER_HOECHST: float = 0.50
+const LAFETTE_REICHWEITE: float = 1.0
+const LAFETTE_HALT_SEK: float = 0.3
+const LAFETTE_SPERRE_SEK: float = 1.5
+const FEUERLEITUNG_TAKT: float = 1.15         # beide 15 % schneller (Pause durch diesen Faktor)
+const FEUERLEITUNG_FROST: float = 1.2         # Frostturm: so viel mehr Schaden an Gebremsten
+const RHYTHMUS_JEDER: int = 4
+const RHYTHMUS_NACHSCHUSS_SEK: float = 0.18
+const KALIBER_SCHADEN: float = 1.4
+const KALIBER_RUECKSTOSS: float = 0.5         # Felder
+const KALIBER_GROSS: float = 0.5              # große Gegner: so viel davon
+const SPAEHER_REICHWEITE: float = 1.0
+const SPAEHER_JEDER: int = 5
+const SPAEHER_BETAEUBUNG_SEK: float = 0.6
+const SPAEHER_SPERRE_SEK: float = 3.0
+const SPAEHER_GROSS: float = 0.5              # große Gegner: halbe Dauer
+const RUECKSTOSS_BODEN: float = 0.4           # Felder je Schuss
+const RUECKSTOSS_STELLUNG: float = 0.8        # zusätzlich zum Stellungsbonus
+const UEBERLADUNG_SCHADEN: float = 2.5
+const UEBERLADUNG_PAUSE: float = 2.0
+const IONEN_SEK: float = 2.0
+const IONEN_FAKTOR: float = 1.2
+const PFUETZE_RADIUS: float = 0.6             # Felder
+const PFUETZE_SEK: float = 2.0
+const PFUETZE_ANTEIL: float = 0.2             # vom Turmtreffer, je Sekunde
+const PFUETZE_BREMS_SEK: float = 0.4          # Frost-Pfütze: bremst wie ein Frostpuls, so lange nach dem Verlassen
+const PFUETZE_ABSTAND: float = 1.2            # Lanze: Abstand der Pfützen auf der Linie (Felder), ohne Überlappung
+const BESATZUNG_HOEHE_HD: float = 0.55        # HD-2D: so hoch (Felder) steht die Figur im Turm über der Wallkrone
+const V2_BRANDFELD_SCHADEN: float = 0.30      # Plasmawerfer v2: je Sekunde vom Einschlag (3 s = 90 %; sonst BRANDFELD_SCHADEN)
+
+
+## Die Stufe-3-Karten einer Truppe in der laufenden Partie (mit v2 kommt „Besatzung“ dazu).
+static func stufe_3(typ: String) -> Dictionary:
+	var d: Dictionary = STUFE_3.get(typ, {})
+	if not v2(typ):
+		return d
+	var mit := d.duplicate()
+	mit["besatzung"] = STUFE_3_BESATZUNG
+	return mit
+
+
+## Eintrag einer Fähigkeit, auch „Besatzung“ ({} = unbekannt).
+static func stufe_3_eintrag(typ: String, faehigkeit: String) -> Dictionary:
+	if faehigkeit == "besatzung":
+		return STUFE_3_BESATZUNG
+	return (STUFE_3.get(typ, {}) as Dictionary).get(faehigkeit, {})
+
+
 ## Werte einer Truppe aus einer Fabrik der Stufe `stufe` (ab Stufe 2 mit dem Wertepaket, ab Stufe 3 mit Fähigkeit).
-static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "") -> Dictionary:
+static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "", wahl2: String = "") -> Dictionary:
 	var d: Dictionary = (EINHEITEN[typ] as Dictionary).duplicate()
 	d["faehigkeit"] = faehigkeit if stufe >= 3 else ""
-	if stufe >= 2 and STUFE_2.has(typ):
+	if stufe >= 2 and v2(typ):
+		_stufe_2_v2(d, typ, wahl2)   # 29.11. Stufen v2
+	elif stufe >= 2 and STUFE_2.has(typ):
 		var paket: Dictionary = STUFE_2[typ]
 		for k: String in paket["plus"]:
 			d[k] = float(d[k]) + float(paket["plus"][k])
@@ -342,6 +479,29 @@ static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "") -> D
 	if float(d["reichweite"]) > 0.0:
 		d["reichweite"] = maxf(0.5, float(d["reichweite"]) + mod("truppen_reichweite"))
 	return d
+
+
+## 29.11. Stufen v2: Grundpaket und die Werte der gewählten Karte (die übrigen Wirkungen: stufen_v2.gd).
+static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
+	d["leben"] = float(d["leben"]) * float(STUFE_2_GRUND["leben"])
+	d["schaden"] = float(d["schaden"]) * float(STUFE_2_GRUND["schaden"])
+	d["wahl2"] = wahl2
+	if wahl2 == "":
+		return
+	if typ == "scharfschuetze":
+		d["klarsicht"] = true   # jede seiner Karten
+	match wahl2:
+		"lafette":
+			d["stellung_bonus"] = stellung_bonus(d) + LAFETTE_REICHWEITE
+		"kaliber":
+			d["schaden"] = float(d["schaden"]) * KALIBER_SCHADEN
+		"spaeher":
+			d["reichweite"] = float(d["reichweite"]) + SPAEHER_REICHWEITE
+		"rueckstoss":
+			d["stellung_bonus"] = POSTEN_REICHWEITE_BONUS + RUECKSTOSS_STELLUNG
+		"ueberladung":
+			d["schaden"] = float(d["schaden"]) * UEBERLADUNG_SCHADEN
+			d["abklingzeit"] = float(d["abklingzeit"]) * UEBERLADUNG_PAUSE
 
 
 # Ausbaustufen der Batterie (gekauft über ihre Pilotenfabrik, Preise wie KOSTEN_STUFE).
@@ -434,7 +594,7 @@ const TURMARTEN := {
 }
 # Turmupgrades (Klick auf den Turm), wie bei den Fabriken: Stufe 2 fest, auf Stufe 3 eine von zwei Fähigkeiten.
 const FORMTUERME_ZAHL := 5   # 20.11. (Nachtrag): Baumeister und Formenlehre zählen die fünf Formtürme (ohne Truppenturm)
-const KOSTEN_TURM_STUFE: Array[int] = [125, 300]   # Patch 17.11.: vorher 175/450 (Upgrades lohnten sich für den Schaden kaum)
+static var KOSTEN_TURM_STUFE: Array[int] = [125, 300]   # Patch 17.11.: vorher 175/450 (Upgrades lohnten sich für den Schaden kaum)
 const TURM_STUFE_2 := {
 	"geschuetz": {"abklingzeit": 0.65, "reichweite": 4.0, "schaden": 22.0, "text": "Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder."},   # 19.11.: +6 Schaden (Paul: Stufe 2 zu schwach)
 	"frost": {"bremse_sek": 2.4, "bremse_tempo": 0.55, "text": "Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo."},   # 19.11.
@@ -508,7 +668,7 @@ static func zitadelle_stufe(felder: int) -> int:
 
 const KUPPEL_SCHUTZ: float = 0.4   # Truppen unter der Kuppel nehmen so viel weniger Schaden
 const KUPPEL_RAND: float = 1.0     # Felder: so weit reicht die Kuppel über den äußersten Wall des Rings hinaus
-const KOSTEN_PANZER: int = 30      # Panzerung eines Erdwalls: Die erste Sprengung nimmt nur die Panzerung
+static var KOSTEN_PANZER: int = 30     # Panzerung eines Erdwalls: Die erste Sprengung nimmt nur die Panzerung
 const TURM := {
 	"leben": 90.0,               # so viel Schaden durch Myr-Drohnen, dann ist er für den Rest der Runde lahmgelegt
 	"reichweite": 3.5,
@@ -532,11 +692,11 @@ const ANFUEHRER_STANDARD := {
 	"turm_max_stufe": 3,           # höchste Turmstufe (mehr als 3 gibt es nicht)
 	"truppen_je_fabrik": 0,        # so viele Truppen je Fabrik mehr (negativ = weniger, mindestens 1)
 	"stuetze_legt_still": true,    # fehlt einem Turm eine Stütze, schweigt er
-	"zins_stufen": ZINS_STUFEN,    # Zinsdeckel: so viele Schritte zählen (je ZINS_JE_SCHRITT)
+	"zins_stufen": null,           # Zinsdeckel: so viele Schritte zählen (je ZINS_JE_SCHRITT); Standard = ZINS_STUFEN, siehe af()
 	"praemie_faktor": 1.0,         # Faktor auf die Prämie je besiegtem Gegner
 	"erstattung": ERSTATTUNG,      # Anteil beim Abriss von Älterem
 	"start_leben": 0,              # so viele Leben mehr zu Beginn (auf das Startleben der Karte)
-	"startpaket_waelle": STARTPAKET_WAELLE,   # so viele Erdwälle gratis, sobald sie frei sind
+	"startpaket_waelle": null,     # so viele Erdwälle gratis, sobald sie frei sind; Standard = STARTPAKET_WAELLE, siehe af()
 	"gesperrt": [],                # Bauwerke, die dieser Anführer nicht hat (Schlüssel wie main.gd BAUTEN, z. B. "generator")
 	"figur": "brakk",              # Figur auf Slot [8] ("" = folgt in Schritt 2c, Slot gesperrt)
 	"truppen_fest": 0,             # 20.11.: jede Fabrik hält genau so viele Truppen, auch spezialisiert und im Gegenangriff (0 = wie gewohnt)
@@ -704,7 +864,14 @@ static func setze_anfuehrer(id: String) -> void:
 ## Wert des laufenden Anführers (sonst Standard).
 static func af(schluessel: String) -> Variant:
 	var eigen: Dictionary = ANFUEHRER_WERTE.get(anfuehrer, {})
-	return eigen.get(schluessel, ANFUEHRER_STANDARD[schluessel])
+	if eigen.has(schluessel):
+		return eigen[schluessel]
+	# 28.11.: diese beiden Standardwerte darf ein Economy-Modell ändern, darum nicht im konstanten Wörterbuch
+	if schluessel == "zins_stufen":
+		return ZINS_STUFEN
+	if schluessel == "startpaket_waelle":
+		return STARTPAKET_WAELLE
+	return ANFUEHRER_STANDARD[schluessel]
 
 
 static func _af_preis(preis: int, schluessel: String) -> int:
@@ -779,7 +946,7 @@ static func zins_stufen() -> int:
 
 
 static func praemie(betrag: int) -> int:
-	var f := float(af("praemie_faktor"))
+	var f := float(af("praemie_faktor")) * PRAEMIE_FAKTOR
 	return betrag if f == 1.0 else roundi(betrag * f)
 
 
@@ -1048,6 +1215,7 @@ const NEU := "res://assets/neu/"
 
 
 static func lade_einstellungen() -> void:
+	experimente_aus()   # 29.11.: Startmenü und neue Partie beginnen mit den alten Regeln (30.11.: der Standard kommt beim Partiestart)
 	var c := ConfigFile.new()
 	if c.load(EINSTELLUNGEN) == OK:
 		grafik = str(c.get_value("grafik", "modus", "hd"))
@@ -1063,6 +1231,11 @@ static func lade_einstellungen() -> void:
 		karte_gross = OS.get_environment("TD_KARTE") == "gross"   # für Testläufe: normal oder gross
 	if OS.get_environment("TD_KARTE_NAME") != "":
 		karte_name = OS.get_environment("TD_KARTE_NAME")   # für Testläufe: paulland, felsenpass …
+	if OS.get_environment("TD_MODELL") != "":
+		lade_modell(OS.get_environment("TD_MODELL"))   # 28.11.: Economy-Modell fürs Balance-Labor (vor der Karte: Startgeld)
+	if OS.get_environment("TD_STUFEN") != "":
+		stufen_vorgabe = stufen_liste(OS.get_environment("TD_STUFEN"))   # 29.11.: Balance-Labor, Option stufen=
+		stufen_vorgabe_gesetzt = true   # 30.11.: auch „keine“ = Stufen v2 aus
 	setze_karte(karte_gross)
 	# 18.11.: Die große Karte kommt aus karten/<name>.json (Hauptkarte PaulLand); fehlt die Datei, gilt PaulLand.
 	if karte_gross and not lade_karte(karte_name):
@@ -1598,6 +1771,7 @@ static func grafik_einheit(d: Dictionary, typ: String, stufe: int) -> Dictionary
 	n["zelle"] = 48
 	n["bilder"] = [1, 8, 9]
 	n["schuss_bilder"] = NEU_SCHUSS_VARIANTE.get(variante, NEU_SCHUSS_BILDER[kurz])
+	TruppenGrafik.einheit(n, stufe)   # 30.11.: Blatt je Stufe-2-Wahl, Kennfarbe der Stufe 3 (nur mit wahl2)
 	return n
 
 
@@ -1770,7 +1944,7 @@ const GEGNER := {
 	},
 }
 # Kommandant Brakk (einmal pro Partie, Taste [8]): WASD, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine
-const KOSTEN_KOMMANDANT: int = 500
+static var KOSTEN_KOMMANDANT: int = 500
 const KOMMANDANT := {
 	"name": "Kommandant Brakk", "blatt": "res://assets/sprites/brakk_klein.png", "zelle": 32, "bilder": [9, 13, 17],
 	"angriff_dauer": 1.2, "massstab": 2.0, "schussfarbe": "8ff0ff", "faehigkeit": "",   # halb so fein wie das Original, doppelt gezeigt: Pixelgröße wie die Technoclan-Truppen
@@ -2286,7 +2460,12 @@ const SCHILD_VORSPRUNG := 0.8          # Felder
 # 25.11. (Paul): Spieler-Portraits für den Phantom-Modus (32×32). Der Index steht im Profil und in jedem Phantom –
 # für neue Bilder nur die Dateien tauschen (oder hinten anhängen), die Reihenfolge bleibt.
 const PORTRAITS: Array[String] = ["res://portraits/portrait_0.png", "res://portraits/portrait_1.png",
-	"res://portraits/portrait_2.png", "res://portraits/portrait_3.png"]
+	"res://portraits/portrait_2.png", "res://portraits/portrait_3.png",
+	# 30.11.: 12 weitere im selben Stil (PixelLab, Stil der ersten vier) – Soldaten, Aliens, Roboter
+	"res://portraits/portrait_4.png", "res://portraits/portrait_5.png", "res://portraits/portrait_6.png",
+	"res://portraits/portrait_7.png", "res://portraits/portrait_8.png", "res://portraits/portrait_9.png",
+	"res://portraits/portrait_10.png", "res://portraits/portrait_11.png", "res://portraits/portrait_12.png",
+	"res://portraits/portrait_13.png", "res://portraits/portrait_14.png", "res://portraits/portrait_15.png"]
 # 25.11. (Paul): Mehrere Sanitäter auf demselben Ziel – Anteil des Heilwerts für den 1., 2., 3. … nach Abstand zum Ziel
 # (die nächsten zuerst). Der letzte Eintrag gilt für alle weiteren. Gilt in allen Modi.
 const SANITAETER_STAPEL: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.5, 0.25, 0.0]
@@ -2614,12 +2793,353 @@ static func stellung_bonus(daten: Dictionary) -> float:
 	return daten.get("stellung_bonus", POSTEN_REICHWEITE_BONUS)
 
 
-static func zinsen(budget: int) -> int:
+## `nr` = Runde, an deren Ende verzinst wird (28.11.: Economy-Modelle können Zinsen erst später freigeben).
+static func zinsen(budget: int, nr: int) -> int:
+	if nr < ZINS_AB_RUNDE:
+		return 0
+	if not ZINS_STAFFEL.is_empty():
+		return _staffel_zins(budget)
 	return mini(int(budget / float(ZINS_SCHRITT)), zins_stufen()) * ZINS_JE_SCHRITT   # 19.11.: Zinsdeckel je Anführer
 
 
+## 29.11.: Gestaffelte Zinsen – für jeden Block des Kontostands sein Satz, die Summe abgerundet.
+static func _staffel_zins(budget: int) -> int:
+	var summe := 0.0
+	var unten := 0
+	for block: Array in ZINS_STAFFEL:
+		var oben := int(block[0])
+		summe += maxi(0, mini(budget, oben) - unten) * float(block[1])
+		unten = oben
+	return floori(summe + 0.000001)   # 0,05 · 100 darf nicht als 4,999… enden
+
+
+## 29.11.: Was am Ende von Runde `nr` wirklich gezahlt wird – mit Leck-Sperre und Checkpoint-Anteil eines Modells.
+## `leck` = in dieser Runde ging ein Leben verloren; `eigene` / `alle` = Checkpoints am Rundenende. Ohne Modell = zinsen().
+static func zins_ende(budget: int, nr: int, leck: bool, eigene: int, alle: int) -> int:
+	if ZINS_LECK_SPERRE and leck:
+		return 0
+	var z := zinsen(budget, nr)
+	if ZINS_CP_FAKTOR and alle > 0 and plan_runde(nr) >= CHECKPOINTS_AB_WELLE:
+		z = z * clampi(eigene, 0, alle) / alle   # abgerundet
+	return z
+
+
+## Gelten neue Zinsregeln eines Modells? (dann sagt das Spiel am Rundenende, woraus die Zinsen entstanden)
+static func zins_regeln_neu() -> bool:
+	return not ZINS_STAFFEL.is_empty() or ZINS_LECK_SPERRE or ZINS_CP_FAKTOR
+
+
+## 29.11. B2: Abrechnung der gesammelten Beute am Rundenende. `verloren` = in dieser Runde verlorene Leben.
+## Ergebnis: {"zahlt": ausgezahlt (abgerundet), "abzug": nicht ausgezahlt, "prozent": Abzug in Prozent}.
+static func beute_abrechnung(gesammelt: int, verloren: int) -> Dictionary:
+	var anteil := clampf(minf(maxi(verloren, 0) * BEUTE_ABZUG_JE_LEBEN, BEUTE_ABZUG_MAX), 0.0, 1.0)
+	var zahlt := floori(gesammelt * (1.0 - anteil) + 0.000001)
+	return {"zahlt": zahlt, "abzug": gesammelt - zahlt, "prozent": roundi(anteil * 100.0)}
+
+
 static func wellen_bonus(nr: int) -> int:
-	return BONUS_JE_WELLE + BONUS_ZUWACHS * nr + BONUS_MITTE_ZUWACHS * maxi(0, nr - BONUS_MITTE_AB + 1) + int(BONUS_EXTRA.get(nr, 0))
+	if not BONUS_LISTE.is_empty():
+		return BONUS_LISTE[clampi(nr, 1, BONUS_LISTE.size()) - 1]
+	return BONUS_JE_WELLE + BONUS_ZUWACHS * nr + BONUS_MITTE_ZUWACHS * maxi(0, nr - BONUS_MITTE_AB + 1) + int(BONUS_EXTRA.get(nr, 0)) \
+			+ BONUS_SPAET_ZUWACHS * maxi(0, nr - BONUS_SPAET_AB + 1)
+
+
+# --- 29.11. Stufen v2 / 30.11. Standardregeln des Normalmodus -----------------------------------------------------
+## Seit 30.11. Standard in Normalspiel, Sandbox und Phantom-Modus (alle Anführer): Economy B2 (STANDARD_MODELL) und
+## Stufen v2 für alle drei Truppen. Die Grundwerte in dieser Datei bleiben das alte Spiel – es gilt weiter im
+## Brakk-Mode Classic, in Befehl 24 und im Tutorial (dort ruft main experimente_ein() nie auf).
+## Gefragt wird immer Werte.v2(truppe): das gilt nur für die laufende Partie. Abweichen können nur das Labor
+## (modelle=, stufen=tg,sc,pw oder stufen=keine; Umgebung TD_MODELL/TD_STUFEN) und Modell-Dateien mit STUFEN_V2 –
+## dann ist es ein Experiment (experiment_aktiv()): kein Phantom, keine Rangliste, kein Profil, keine Erfolge.
+const STUFEN_TRUPPEN: Array[String] = ["technogunner", "scharfschuetze", "plasmawerfer"]
+const STUFEN_KURZ := {"tg": "technogunner", "sc": "scharfschuetze", "pw": "plasmawerfer"}
+const STANDARD_MODELL := "B2"   # 30.11.: Economy des Normalmodus (labor/modelle/B2.json)
+static var STUFEN_V2 := {"technogunner": false, "scharfschuetze": false, "plasmawerfer": false}
+static var stufen_vorgabe: Array[String] = []
+static var stufen_vorgabe_gesetzt := false   # 30.11.: Labor/Test gibt stufen= vor (auch „keine“) – sonst gelten alle drei
+static var _v2 := {}                 # in der laufenden Partie eingeschaltete Truppen
+static var _modell_vom_standard := false   # das Standardmodell hat experimente_ein() geladen (wird wieder zurückgenommen)
+static var _modell_stufen_gesetzt := false # das geladene Modell gibt STUFEN_V2 selbst vor
+static var _standard_partie := false       # 30.11.: die Partie läuft mit den Regeln des Normalmodus (Standard oder Abweichung)
+static var _abweichung := false            # 30.11.: … und weicht vom Standard ab (= Experiment)
+
+
+## Gilt die neue Stufen-Regel für diese Truppe in der laufenden Partie?
+static func v2(typ: String) -> bool:
+	return _v2.has(typ)
+
+
+## Ist in der laufenden Partie für irgendeine Truppe Stufen v2 an?
+static func stufen_aktiv() -> bool:
+	return not _v2.is_empty()
+
+
+## Läuft die Partie mit Regeln, die vom Standard abweichen (30.11.: Standard = B2 + Stufen v2 im Normalspiel, alte Regeln
+## im Brakk-Mode/Befehl 24/Tutorial)? Dann hinterlässt sie keine Spuren (Phantom, Rangliste, Profil, Erfolge).
+static func experiment_aktiv() -> bool:
+	return _abweichung or (not _standard_partie and modell_name != "")
+
+
+## "tg,sc", "alle" oder "keine" → Truppen-Namen; Unbekanntes wird überlesen.
+static func stufen_liste(text: String) -> Array[String]:
+	var aus: Array[String] = []
+	for teil in text.split(",", false):
+		var t := teil.strip_edges()
+		if t == "alle":
+			aus.assign(STUFEN_TRUPPEN)
+			return aus
+		var typ := str(STUFEN_KURZ.get(t, t))
+		if STUFEN_TRUPPEN.has(typ) and not aus.has(typ):
+			aus.append(typ)
+	return aus
+
+
+## Zurück zu den alten Regeln (Brakk-Mode, Befehl 24, Tutorial, Startmenü); ein vom Standard geladenes Modell wird
+## wieder zurückgenommen, ein vom Labor geladenes (TD_MODELL) bleibt.
+static func experimente_aus() -> void:
+	_v2 = {}
+	_standard_partie = false
+	_abweichung = false
+	if _modell_vom_standard:
+		_modell_vom_standard = false
+		modell_zuruecksetzen()
+
+
+## Beginn einer Partie mit den Regeln des Normalmodus (Normalspiel, Sandbox, Phantom-Verteidigung): Standard, außer das
+## Labor gibt Modell (TD_MODELL) oder Stufen (TD_STUFEN, auch „keine“) vor oder das Modell setzt STUFEN_V2.
+static func experimente_ein() -> void:
+	experimente_aus()
+	if modell_name == "":
+		_modell_vom_standard = lade_modell(STANDARD_MODELL) == ""
+	for typ in STUFEN_TRUPPEN:
+		var an := true
+		if stufen_vorgabe_gesetzt:
+			an = stufen_vorgabe.has(typ)
+		elif _modell_stufen_gesetzt:
+			an = bool(STUFEN_V2.get(typ, false))
+		if an:
+			_v2[typ] = true
+	_standard_partie = true
+	_abweichung = _weicht_ab()
+
+
+static func _weicht_ab() -> bool:
+	return modell_name != STANDARD_MODELL or _v2.size() != STUFEN_TRUPPEN.size()
+
+
+## 30.11.: Regeln der laufenden Partie für Zwischenstand, Bauprotokoll und Phantom ({"stufen": [], "modell": ""} = alte Regeln).
+static func regeln_stand() -> Dictionary:
+	return {"stufen": _v2.keys(), "modell": modell_name}
+
+
+## Stand für das Bauprotokoll (Schlüssel „experiment“); {} = ohne Abweichung vom Standard.
+static func experimente_stand() -> Dictionary:
+	if not experiment_aktiv():
+		return {}
+	return regeln_stand()
+
+
+## Zwischenstand fortsetzen oder Phantom nachspielen: genau die Regeln von damals ({} oder leer = alte Regeln).
+static func experimente_herstellen(stand: Dictionary) -> void:
+	experimente_aus()
+	var m := str(stand.get("modell", ""))
+	if m != "" and modell_name == "":
+		_modell_vom_standard = lade_modell(m) == ""
+	for typ: Variant in stand.get("stufen", []):
+		if STUFEN_TRUPPEN.has(str(typ)):
+			_v2[str(typ)] = true
+	_standard_partie = m != "" or not _v2.is_empty()
+	_abweichung = _standard_partie and _weicht_ab()
+
+
+## 30.11.: Phantom-Angriff – nur die Stufen-Regeln des aufgenommenen Baus, alte Economy, kein Experiment (der Angreifer
+## hat sein festes Budget; Erfolge wie „Einbrecher“ zählen).
+static func stufen_herstellen(stufen: Array) -> void:
+	experimente_aus()
+	for typ: Variant in stufen:
+		if STUFEN_TRUPPEN.has(str(typ)):
+			_v2[str(typ)] = true
+
+
+# --- Economy-Modelle (28.11., Balance-Labor) ---------------------------------------------------------------------
+## Eine Modell-Datei (labor/modelle/<name>.json) überschreibt einzelne Werte aus dieser festen Liste; was fehlt, bleibt
+## Standard. Schlüssel mit „_“ davor sind Notizen. Geladen wird mit Werte.lade_modell(name oder Pfad) oder beim Start
+## über die Umgebungsvariable TD_MODELL (wie TD_KARTE_NAME). Anführer mit eigenem Wert (Irrtürmer: Startpaket, Paul:
+## Zinsdeckel) behalten ihren.
+const MODELL_ORDNER := "res://labor/modelle/"
+const MODELL_SCHLUESSEL: Array[String] = ["STANDARD_BUDGET", "WAELLE_AB_WELLE", "STARTPAKET_WAELLE", "BONUS_JE_WELLE", "BONUS_ZUWACHS", "BONUS_EXTRA", "ZINS_STUFEN", "ZINS_JE_SCHRITT", "KOSTEN_FABRIK", "KOSTEN_FABRIK_PROZENT", "KOSTEN_WALL", "KOSTEN_STELLUNG", "KOSTEN_STUFE", "KOSTEN_TURM", "KOSTEN_TURM_STUFE", "KOSTEN_BATTERIE", "KOSTEN_KOMMANDANT", "KOSTEN_PANZER", "NACHSCHUB_WAELLE", "NACHSCHUB_STELLUNGEN", "NACHSCHUB_WAELLE_VERFALLEN", "ZINS_AB_RUNDE", "BONUS_SPAET_AB", "BONUS_SPAET_ZUWACHS", "BONUS_LISTE", "ZINS_STAFFEL", "ZINS_LECK_SPERRE", "ZINS_CP_FAKTOR", "BONUS_JE_CHECKPOINT", "PRAEMIE_FAKTOR", "STUFEN_V2", "PRAEMIE_AM_ENDE", "BEUTE_ABZUG_JE_LEBEN", "BEUTE_ABZUG_MAX"]
+static var modell_name := ""        # "" = kein Modell geladen
+static var _modell_standard := {}
+
+
+static func modell_pfad(name_oder_pfad: String) -> String:
+	if name_oder_pfad.ends_with(".json"):
+		return name_oder_pfad
+	return MODELL_ORDNER + name_oder_pfad + ".json"
+
+
+## Die Werte ohne Modell (beim ersten Aufruf gemerkt – vor jeder Änderung).
+static func modell_standard() -> Dictionary:
+	if _modell_standard.is_empty():
+		var s: GDScript = Werte
+		for n: String in MODELL_SCHLUESSEL:
+			var v: Variant = s.get(n)
+			_modell_standard[n] = v.duplicate(true) if v is Array or v is Dictionary else v
+	return _modell_standard
+
+
+## Datei lesen und prüfen, ohne etwas zu ändern: {"werte": {...}} oder {"fehler": "Datei, Schlüssel, Grund"}.
+static func _lies_modell(name_oder_pfad: String) -> Dictionary:
+	var pfad := modell_pfad(name_oder_pfad)
+	if not FileAccess.file_exists(pfad):
+		return {"fehler": "Modell-Datei fehlt: %s" % pfad}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(pfad)) != OK or not (json.data is Dictionary):
+		return {"fehler": "%s: kein gültiges JSON-Objekt (Zeile %d: %s)" % [pfad, json.get_error_line(), json.get_error_message()]}
+	var standard := modell_standard()
+	var werte := {}
+	for schluessel: String in json.data:
+		if schluessel.begins_with("_"):
+			continue
+		if not MODELL_SCHLUESSEL.has(schluessel):
+			return {"fehler": "%s: unbekannter Schlüssel „%s“" % [pfad, schluessel]}
+		var wert: Variant
+		match schluessel:   # diese beiden Listen sind im Standard leer – ihre Form wird eigens geprüft
+			"BONUS_LISTE":
+				wert = _modell_bonus_liste(json.data[schluessel])
+			"ZINS_STAFFEL":
+				wert = _modell_staffel(json.data[schluessel])
+			"STUFEN_V2":
+				wert = _modell_stufen(json.data[schluessel])   # 29.11.
+			_:
+				wert = _modell_wert(json.data[schluessel], standard[schluessel])
+		if wert == null:
+			var erwartet := str(standard[schluessel])
+			if schluessel == "BONUS_LISTE":
+				erwartet = "leer oder %d ganze Zahlen ab 0" % STANDARD_RUNDEN
+			elif schluessel == "ZINS_STAFFEL":
+				erwartet = "leer oder [[Obergrenze, Satz], …] mit steigenden Obergrenzen und Sätzen ab 0"
+			elif schluessel == "STUFEN_V2":
+				erwartet = "{Truppe: true/false} mit technogunner, scharfschuetze, plasmawerfer"
+			return {"fehler": "%s: Schlüssel „%s“ hat den falschen Typ (Standard: %s)" % [pfad, schluessel, erwartet]}
+		werte[schluessel] = wert
+	return {"werte": werte}
+
+
+## JSON-Wert in den Typ des Standards bringen (JSON kennt nur Kommazahlen und Text-Schlüssel); null = passt nicht.
+static func _modell_wert(roh: Variant, vorbild: Variant) -> Variant:
+	var zahl := typeof(roh) == TYPE_FLOAT or typeof(roh) == TYPE_INT
+	match typeof(vorbild):
+		TYPE_BOOL:
+			return roh if typeof(roh) == TYPE_BOOL else null
+		TYPE_INT:
+			return int(roh) if zahl and float(roh) == roundf(float(roh)) else null
+		TYPE_FLOAT:
+			return float(roh) if zahl else null
+		TYPE_ARRAY:   # Preisliste: gleiche Länge wie der Standard, nur ganze Zahlen
+			if not (roh is Array) or (roh as Array).size() != (vorbild as Array).size():
+				return null
+			var liste: Array[int] = []
+			for x: Variant in roh:
+				var g: Variant = _modell_wert(x, 0)
+				if g == null:
+					return null
+				liste.append(g)
+			return liste
+		TYPE_DICTIONARY:   # BONUS_EXTRA: {Runde: Betrag}
+			if not (roh is Dictionary):
+				return null
+			var d := {}
+			for k: Variant in roh:
+				var g: Variant = _modell_wert(roh[k], 0)
+				if g == null or not str(k).is_valid_int():
+					return null
+				d[int(str(k))] = g
+			return d
+	return null
+
+
+static func _modell_bonus_liste(roh: Variant) -> Variant:
+	if not (roh is Array) or not ((roh as Array).size() in [0, STANDARD_RUNDEN]):
+		return null
+	var liste: Array[int] = []
+	for x: Variant in roh:
+		var g: Variant = _modell_wert(x, 0)
+		if g == null or g < 0:
+			return null
+		liste.append(g)
+	return liste
+
+
+static func _modell_staffel(roh: Variant) -> Variant:
+	if not (roh is Array):
+		return null
+	var aus: Array = []
+	var unten := 0
+	for block: Variant in roh:
+		if not (block is Array) or (block as Array).size() != 2:
+			return null
+		var oben: Variant = _modell_wert(block[0], 0)
+		var satz: Variant = _modell_wert(block[1], 0.0)
+		if oben == null or satz == null or oben <= unten or satz < 0.0:
+			return null
+		unten = oben
+		aus.append([oben, satz])
+	return aus
+
+
+## 29.11.: STUFEN_V2 einer Modell-Datei – nur bekannte Truppen mit true/false; was fehlt, bleibt aus.
+static func _modell_stufen(roh: Variant) -> Variant:
+	if not (roh is Dictionary):
+		return null
+	var d := {}
+	for k: String in STUFEN_TRUPPEN:
+		d[k] = false
+	for k: Variant in roh:
+		if not d.has(str(k)) or typeof(roh[k]) != TYPE_BOOL:
+			return null
+		d[str(k)] = bool(roh[k])
+	return d
+
+
+## "" = die Datei ist in Ordnung, sonst die Fehlermeldung.
+static func pruefe_modell(name_oder_pfad: String) -> String:
+	return str(_lies_modell(name_oder_pfad).get("fehler", ""))
+
+
+## Modell laden: erst alle Werte auf Standard, dann die der Datei. Bei einem Fehler bleibt alles, wie es war, und die
+## Meldung kommt zurück ("" = geklappt).
+static func lade_modell(name_oder_pfad: String) -> String:
+	var gelesen := _lies_modell(name_oder_pfad)
+	if gelesen.has("fehler"):
+		push_error(gelesen["fehler"])
+		return str(gelesen["fehler"])
+	modell_zuruecksetzen()
+	var s: GDScript = Werte
+	var werte: Dictionary = gelesen["werte"]
+	for n: String in werte:
+		var v: Variant = werte[n]
+		s.set(n, v.duplicate(true) if v is Array or v is Dictionary else v)
+	modell_name = modell_pfad(name_oder_pfad).get_file().get_basename()
+	_modell_stufen_gesetzt = werte.has("STUFEN_V2")   # 30.11.
+	_modell_startgeld()
+	return ""
+
+
+static func modell_zuruecksetzen() -> void:
+	var standard := modell_standard()
+	var s: GDScript = Werte
+	for n: String in standard:
+		var v: Variant = standard[n]
+		s.set(n, v.duplicate(true) if v is Array or v is Dictionary else v)
+	modell_name = ""
+	_modell_stufen_gesetzt = false
+	_modell_startgeld()
+
+
+## Das Startgeld hängt an STANDARD_BUDGET, außer die Karte (Szenario) gibt selbst eins vor.
+static func _modell_startgeld() -> void:
+	START_BUDGET = clampi(int(KARTE_REGELN.get("start_budget", STANDARD_BUDGET)), 0, 99999)
 
 
 # --- H-10 (27.11., Paul): Werte-Tafel der Bossarena ----------------------------------------------------------------

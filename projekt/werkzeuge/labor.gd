@@ -7,16 +7,32 @@ extends SceneTree
 ## N Partien auf K Prozesse verteilen, Ergebnis nach labor/laeufe/<datum>-<name>.jsonl:
 ##   godot --headless --path . -s werkzeuge/labor.gd -- verteile <name> <Anzahl> <Prozesse> <Anführer|alle> <Kaufplan> [erster Samen] [tempo=8]
 ## UCB-Messung über alle Bauweisen (Schritt 9b), abbrechbar und fortsetzbar (gleicher Name):
-##   godot --headless --path . -s werkzeuge/labor.gd -- ucb <name> <gesamt> [Prozesse=14] [n_start=5] [n_min=30] [c=0.5] [anfuehrer=alle]
+##   godot --headless --path . -s werkzeuge/labor.gd -- ucb <name> <gesamt> [Prozesse=14] [n_start=5] [n_min=30] [c=0.5] [anfuehrer=alle] [spielarten=W6:K7,W6:K4,…]
 ## Anführer: brakk, irrtuermer, sonde7, paul (oder "alle" beim Verteilen). Kaufplan: einfach, zufall.
+## ucb anfuehrer=brakk misst nur Brakk ohne Figur; die Arme mit gekauftem Brakk heißen anfuehrer=brakk+figur.
+## modelle=E0,E1,… (spiele, verteile, ucb; Standard: TD_MODELL, sonst B2 = Standard seit 30.11.): Economy-Modelle aus labor/modelle/ (Name oder
+## Pfad zu einer .json). spiele und verteile spielen die Anzahl je Modell mit denselben Samen; Kinder bekommen TD_MODELL.
+## spielarten=… (ucb): nur diese Paare Wallform:Kaufplan statt aller; den Zufalls-Käufer gibt es je Modell trotzdem.
+## Spielart P1, P2 … (auch als Kaufplan bei spiele und verteile): aufgezeichnete Partie aus labor/bauweisen/paul/. Samen,
+## Karte, Checkpoints und Basis kommen aus der Datei (der Samen des Aufrufs wird ignoriert); im ucb darum genau 1 Partie
+## je Modell – weitere wären dieselbe.
+## stufen=tg,sc,pw, alle oder keine: Stufen v2 nur für diese Truppen (29.11.; auch eine Modell-Datei darf STUFEN_V2 setzen).
+## 30.11.: Ohne stufen= gilt der Standard (alle drei). Das alte Spiel = modelle=E0 stufen=keine.
+## reaktiv=0 (Kontrolle): die Reaktionsregeln leck, sprenger, konter, fabrik_bedraengt der Kaufpläne bleiben aus.
 ## tempo = Simulationsschritte je Bild (Ergebnis unabhängig davon), grafik = neu (Standard, rechnet wie HD, ohne 3D) oder hd; klassisch rechnet anders (Trefferzeiten ab Stufe 2 hängen an den Bildern).
 ##
 ## Je Partie: Samen, Anführer, Kaufplan, je Runde Leben vorher/nachher, verlorene Checkpoints, Geld zu Beginn der
 ## Bauphase / beim Start / nach der Welle, Ausgaben nach Art, Schaden und Kills je Bauwerksart, Rundendauer (Spielzeit);
 ## am Ende Sieg/Niederlage und Runde. Online, Profil, Zwischenstand und partien/ sind dabei hart aus (Labor.sperren()).
+## "meilensteine": je Meilenstein (MEILENSTEINE) die Runde, in der er zum ersten Mal erreicht war, sonst null.
+## Je Runde "zins" (am Rundenende gezahlt, 0 ohne Abrechnung); "zins_leck" steht da, wenn abgerechnet wurde, und sagt,
+## ob die Leck-Sperre griff. Je Runde "beute" (Prämien: am Rundenende ausgezahlt nach Abzug, bei sofortiger Auszahlung
+## die Summe der Welle), "beute_abzug" und "rundenwert" (29.11.).
 
 const ANFUEHRER: Array[String] = ["brakk", "irrtuermer", "sonde7", "paul"]
 const WELLE_MAX_SEK := 900.0   # Spielzeit; länger = Abbruch (hängt fest)
+## Reihenfolge = Reihenfolge im Bericht. Fabriken und Stufen zählen ohne die Pilotenfabriken der Batterien.
+const MEILENSTEINE: Array[String] = ["fabrik_3", "fabrik_4", "stufe1_erste", "stufe2_erste", "stufe3_erste", "stufe3_zweite", "brakk", "batterie", "turm_erster", "turmstufe2_erste"]
 
 var modus := ""
 var args: PackedStringArray
@@ -30,9 +46,12 @@ var anfuehrer := "brakk"
 var kaufplan_name := "einfach"
 var tempo := 8.0
 var runden_max := 20
+var modelle: Array[String] = []   # Kurznamen (E0 …) in der Reihenfolge des Aufrufs
+var modell_quelle := {}           # Kurzname -> Name oder Pfad, wie ihn TD_MODELL bekommt
 var nr := 0
 var bot: BotApi
-var plan: Variant   # Kaufplan (einfach/zufall) oder Bauweise ("W1:K3")
+var plan: Variant   # Kaufplan (einfach/zufall), Bauweise ("W1:K3") oder Nachspiel ("P1")
+var reaktiv := true
 var schritt := "neu"
 var partie: Dictionary
 var runde: Dictionary
@@ -63,7 +82,15 @@ func _initialize() -> void:
 	modus = args[0]
 	tempo = float(optionen.get("tempo", "8"))
 	runden_max = int(optionen.get("runden", "20"))
+	reaktiv = str(optionen.get("reaktiv", "1")) != "0"
 	Labor.sperren()
+	if optionen.has("stufen"):
+		OS.set_environment("TD_STUFEN", str(optionen["stufen"]))   # 29.11.: Kinder erben die Umgebung, main liest sie beim Partiestart
+		print("LABOR: Stufen v2 für %s" % ", ".join(PackedStringArray(Werte.stufen_liste(str(optionen["stufen"])))))
+	if not _lies_modelle():
+		modus = ""
+		quit(1)
+		return
 	if modus == "spiele":
 		ausgabe = args[1]
 		samen = int(args[2])
@@ -82,7 +109,28 @@ func _initialize() -> void:
 		quit(1)
 
 
+## Option modelle= lesen und jede Datei prüfen, bevor irgendetwas startet (sonst liefe ein Kind still mit Standardwerten).
+func _lies_modelle() -> bool:
+	var roh := str(optionen.get("modelle", ""))
+	if roh == "":
+		roh = OS.get_environment("TD_MODELL") if OS.get_environment("TD_MODELL") != "" else Werte.STANDARD_MODELL   # 30.11.: Standard B2 statt E0
+	for m in roh.split(",", false):
+		var fehler: String = Werte.pruefe_modell(m)
+		if fehler != "":
+			print("LABOR: Modell-Fehler – ", fehler)
+			return false
+		var kurz: String = Werte.modell_pfad(m).get_file().get_basename()
+		if modell_quelle.has(kurz):
+			print("LABOR: Modell „%s“ steht doppelt in der Liste." % kurz)
+			return false
+		modelle.append(kurz)
+		modell_quelle[kurz] = m
+	return not modelle.is_empty()
+
+
 func _process(_delta: float) -> bool:
+	if modus == "":
+		return true
 	if optionen.has("messen"):
 		zeiten["physik"] += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 		zeiten["bild"] += Performance.get_monitor(Performance.TIME_PROCESS)
@@ -99,17 +147,37 @@ func _process(_delta: float) -> bool:
 func _spiele_schritt() -> bool:
 	match schritt:
 		"neu":
-			if nr >= anzahl:
-				print("LABOR: %d Partien in %.1f s (%.2f s je Partie)" % [anzahl, (Time.get_ticks_msec() - t_alle) / 1000.0, (Time.get_ticks_msec() - t_alle) / 1000.0 / maxf(anzahl, 1)])
+			var alle := anzahl * modelle.size()
+			if nr >= alle:
+				print("LABOR: %d Partien in %.1f s (%.2f s je Partie)" % [alle, (Time.get_ticks_msec() - t_alle) / 1000.0, (Time.get_ticks_msec() - t_alle) / 1000.0 / maxf(alle, 1)])
 				if optionen.has("messen"):
 					print("MESSUNG: Simulation (Physik) %.1f s, Bild-Verarbeitung (_process) %.1f s, Einkauf %.1f s, %d Bilder" % [zeiten["physik"], zeiten["bild"], zeiten["kauf"], zeiten["bilder"]])
 				return true
 			if bot != null:
 				bot.spiel.queue_free()
-			var s := samen + nr
-			bot = BotApi.neue_partie(root, anfuehrer, s)
-			partie = {"samen": s, "anfuehrer": anfuehrer, "kaufplan": kaufplan_name, "karte": Werte.karte_name if Werte.karte_name != "" else "paulland", "runden": []}
-			if ":" in kaufplan_name:
+			var s := samen + nr % anzahl
+			var modell: String = modelle[nr / anzahl]
+			OS.set_environment("TD_MODELL", str(modell_quelle[modell]))   # main.gd lädt es beim Start der Partie
+			Werte.lade_modell(str(modell_quelle[modell]))
+			var karte := "paulland"
+			var aufzeichnung := {}
+			if Nachspiel.ist_spielart(kaufplan_name):
+				aufzeichnung = Nachspiel.lade(kaufplan_name)
+				if aufzeichnung.is_empty() or str(aufzeichnung["anfuehrer"]) != anfuehrer:
+					print("LABOR: %s%s" % [kaufplan_name, " fehlt in " + Nachspiel.ORDNER if aufzeichnung.is_empty() else " wurde mit Anführer „%s“ gespielt, nicht „%s“." % [aufzeichnung["anfuehrer"], anfuehrer]])
+					quit(1)
+					return true
+				if nr == 0:
+					print("Hinweis: %s hat einen festen Samen (%d) – der Samen aus dem Aufruf wird ignoriert." % [kaufplan_name, int(aufzeichnung["samen"])])
+				s = int(aufzeichnung["samen"])
+				karte = str(aufzeichnung["karte"])
+			bot = BotApi.neue_partie(root, anfuehrer, s, karte)
+			partie = {"samen": s, "anfuehrer": anfuehrer, "kaufplan": kaufplan_name, "modell": modell, "karte": Werte.karte_name if Werte.karte_name != "" else "paulland", "runden": []}
+			if not aufzeichnung.is_empty():
+				plan = Nachspiel.new(aufzeichnung)
+				partie["wallform"] = "Paul"
+				partie["figur"] = false
+			elif ":" in kaufplan_name:
 				plan = _bauweise(kaufplan_name, s)
 				partie["wallform"] = kaufplan_name.get_slice(":", 0)
 				partie["kaufplan"] = kaufplan_name.get_slice(":", 1)
@@ -118,12 +186,17 @@ func _spiele_schritt() -> bool:
 				partie["figur"] = plan.mit_figur
 			else:
 				plan = Kaufplan.new(kaufplan_name, s)
+			partie["meilensteine"] = {}
+			for m: String in MEILENSTEINE:
+				partie["meilensteine"][m] = null
 			t_partie = Time.get_ticks_msec()
 			schritt = "warten"
 		"warten":
 			if bot.bereit():
 				bot.spiel._tempo_faktor = tempo
 				Engine.time_scale = Werte.SPIELTEMPO * tempo
+				if plan is Nachspiel:
+					plan.richte_ein(bot)
 				schritt = "bauen"
 		"bauen":
 			var s: Node = bot.spiel
@@ -131,12 +204,19 @@ func _spiele_schritt() -> bool:
 				return _partie_fertig()
 			runde = {"runde": s.welle, "leben_vorher": s.leben, "geld_bauphase": s.budget}
 			bot.ausgaben_abholen()
+			bot.zuege_abholen()
 			var t_kauf := Time.get_ticks_usec()
 			plan.kaufe(bot)
+			if not plan is Nachspiel:
+				bot.besatzung_zuweisen()   # 29.11. Stufen v2: Pfeile auf freie Tuerme
 			zeiten["kauf"] += (Time.get_ticks_usec() - t_kauf) / 1000000.0
 			runde["ausgaben"] = bot.ausgaben_abholen()
+			runde["zuege"] = bot.zuege_abholen()
+			if plan is Bauweise and not plan.reaktionen.phase.is_empty():
+				runde["reaktionen"] = plan.reaktionen.phase.duplicate()
 			runde["geld_start"] = s.budget
 			runde["bau"] = _bau_kurz()
+			_merke_meilensteine(int(runde["runde"]))
 			var r := bot.welle_starten()
 			if not r["ok"]:
 				runde["fehler"] = "Welle startet nicht: " + str(r["grund"])
@@ -146,6 +226,7 @@ func _spiele_schritt() -> bool:
 			schritt = "welle"
 		"welle":
 			var s: Node = bot.spiel
+			bot.beobachter.tick()
 			if s.phase == 1:
 				# Gegenangriff (Runde 20): keine Bauphase, aber alles außer Erdwällen darf gebaut werden – nachkaufen
 				if s.endkampf:
@@ -156,6 +237,7 @@ func _spiele_schritt() -> bool:
 					if s._kampf_tick >= _naechster_kauf and plan is Bauweise:
 						_naechster_kauf = s._kampf_tick + roundi(10.0 / Werte.SIM_SCHRITT)
 						plan.kaufe(bot)
+						bot.besatzung_zuweisen()
 				if s._kampf_tick * Werte.SIM_SCHRITT > WELLE_MAX_SEK * (3.0 if s.endkampf else 1.0):
 					runde["fehler"] = "Welle zu lang"
 					partie["ergebnis"] = "abbruch"
@@ -167,7 +249,15 @@ func _spiele_schritt() -> bool:
 	return false
 
 
+## Züge einer nachgespielten Partie mitten in der Welle: vor dem Simulationsschritt, nach dem sie im Spiel kamen.
+func _physics_process(_takt: float) -> bool:
+	if modus == "spiele" and schritt == "welle" and plan is Nachspiel:
+		plan.welle_tick(bot)
+	return false
+
+
 func _runde_schliessen() -> void:
+	bot.beobachter.welle_endet()
 	var s: Node = bot.spiel
 	var cps: Array = []
 	for f: bool in s.karte.cp_feind:
@@ -178,7 +268,38 @@ func _runde_schliessen() -> void:
 	runde["geld_ende"] = s.budget
 	runde["quellen"] = bot.quellen_der_welle()
 	runde["sek"] = snappedf(s._kampf_tick * Werte.SIM_SCHRITT, 0.1)
+	runde["zins"] = int(s.zins_runde.get("zins", 0))
+	runde["beute"] = int(s.runde_geld["beute"])               # 29.11. B2: ausgezahlt bzw. sofort gutgeschrieben
+	runde["beute_abzug"] = int(s.runde_geld["beute_abzug"])
+	runde["rundenwert"] = int(s.runde_geld["rundenwert"])
+	if not s.zins_runde.is_empty():
+		runde["zins_leck"] = bool(s.zins_runde["leck"])
+	_merke_meilensteine(int(runde["runde"]))   # auch, was mitten in der Welle gekauft wurde
 	partie["runden"].append(runde)
+
+
+## Was ist jetzt erreicht? Jeder Meilenstein behält die erste Runde.
+func _merke_meilensteine(nr_runde: int) -> void:
+	var s: Node = bot.spiel
+	var k: Karte = s.karte
+	var fabriken := 0
+	var ab_stufe := [0, 0, 0, 0]   # so viele Fabriken haben mindestens Stufe 1, 2, 3
+	var batterie := false
+	for z: Vector2i in s.fabriken:
+		if k.paar.has(z):
+			batterie = true   # Pilotenfabrik: gehört zur Batterie
+			continue
+		fabriken += 1
+		for stufe in range(1, 4):
+			if int(s.fabriken[z].get("stufe", 0)) >= stufe:
+				ab_stufe[stufe] += 1
+	var tuerme: Array = k.ausbau.keys().filter(func(z: Vector2i) -> bool: return k.ausbau[z] == Karte.TURM)
+	var erreicht := {"fabrik_3": fabriken >= 3, "fabrik_4": fabriken >= 4, "stufe1_erste": ab_stufe[1] >= 1, "stufe2_erste": ab_stufe[2] >= 1,
+		"stufe3_erste": ab_stufe[3] >= 1, "stufe3_zweite": ab_stufe[3] >= 2, "brakk": s.kommandant != null, "batterie": batterie,
+		"turm_erster": not tuerme.is_empty(), "turmstufe2_erste": tuerme.any(func(z: Vector2i) -> bool: return int(k.turm_stufe.get(z, 1)) >= 2)}
+	for m: String in MEILENSTEINE:
+		if partie["meilensteine"][m] == null and erreicht[m]:
+			partie["meilensteine"][m] = nr_runde
 
 
 func _bau_kurz() -> Dictionary:
@@ -187,7 +308,15 @@ func _bau_kurz() -> Dictionary:
 	for z: Vector2i in s.karte.feld:
 		var art := bot._bauwerksart(z)
 		zahl[art] = int(zahl.get(art, 0)) + 1
-	return {"anzahl": zahl, "weglaenge": s.karte.pfad.size()}
+	# "weglaenge": der Weg der nächsten Welle (kürzer, wenn er an einem verlorenen Checkpoint beginnt); "weg_voll": von der
+	# Zone durch alle Checkpoints (nur die Wälle ändern ihn); "waelle": alle Erdwälle samt Ausbauten;
+	# "durch_waelle": wie oft ein Gegnerweg von irgendeinem Start durch einen Wall muss (0 = offen)
+	var wege := Wegbau.wege(s.karte)
+	var durch := 0
+	for w: Array in wege:
+		durch += Wegbau.durch(s.karte, w)
+	var voll: int = (wege[1] as Array).size() if wege.size() > 1 else s.karte.pfad.size()
+	return {"anzahl": zahl, "weglaenge": s.karte.pfad.size(), "weg_voll": voll, "waelle": s.karte.feld.values().count(Karte.WALL), "durch_waelle": durch}
 
 
 func _partie_fertig() -> bool:
@@ -201,7 +330,24 @@ func _partie_fertig() -> bool:
 	partie["leben_start"] = Werte.start_leben()
 	if plan is Bauweise:
 		partie["plan"] = plan.zaehler
+		if plan.hat_reaktionen():
+			partie["reaktiv"] = reaktiv
+			if reaktiv:
+				partie["reaktionen"] = plan.reaktionen.zaehler
+	elif plan is Nachspiel:
+		plan.abschluss()
+		partie["aktionen"] = {"gesamt": plan.gesamt, "gelungen": plan.gelungen}
+		partie["nicht_moeglich"] = plan.gescheitert.size()
+		partie["gescheitert"] = plan.gescheitert
 	partie["leben"] = s.leben
+	if Werte.stufen_aktiv():
+		# 29.11. Stufen v2: welche Karten diese Partie je Truppe gekauft hat
+		var an: Array = []
+		for typ: String in Werte.STUFEN_TRUPPEN:
+			if Werte.v2(typ):
+				an.append(typ)
+		partie["stufen"] = an
+		partie["stufen_wahl"] = bot.stufen_wahl
 	partie["sek_echt"] = snappedf((Time.get_ticks_msec() - t_partie) / 1000.0, 0.1)
 	var f := FileAccess.open(ausgabe, FileAccess.READ_WRITE if FileAccess.file_exists(ausgabe) else FileAccess.WRITE)
 	f.seek_end()
@@ -225,7 +371,9 @@ func _bauweise(name: String, s: int) -> Bauweise:
 	plan_k["anfuehrer_reserve"] = kp.get("_anfuehrer_reserve", {})
 	var variante := int(optionen.get("variante", str(absi(hash([s, "variante"])) % 4)))
 	var wahl := int(optionen.get("wahl", str(absi(hash([s, "wahl"])) % 2)))
-	return Bauweise.new(wf.get(w, {"art": "keine"}), plan_k, variante, wahl, anfuehrer, str(optionen.get("figur", "0")) == "1", s)
+	var bw := Bauweise.new(wf.get(w, {"art": "keine"}), plan_k, variante, wahl, anfuehrer, str(optionen.get("figur", "0")) == "1", s)
+	bw.reaktiv = reaktiv
+	return bw
 
 
 # ------------------------------------------------------------------ verteile
@@ -241,29 +389,31 @@ func _verteile() -> void:
 	var datum := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")
 	ziel_datei = ordner.path_join("%s-%s.jsonl" % [datum, name])
 	var liste: Array[String] = ANFUEHRER if wer == "alle" else ([wer] as Array[String])
-	# Aufträge: je Anführer n Partien, in Blöcke für die Prozesse geschnitten
+	# Aufträge: je Modell und Anführer n Partien (gleiche Samen je Modell), in Blöcke für die Prozesse geschnitten
 	var auftraege: Array = []
-	for a: String in liste:
-		var je := ceili(float(n) / k)
-		var start := erster
-		var rest := n
-		while rest > 0:
-			var m := mini(je, rest)
-			auftraege.append([a, start, m])
-			start += m
-			rest -= m
+	for modell: String in modelle:
+		for a: String in liste:
+			var je := ceili(float(n) / k)
+			var start := erster
+			var rest := n
+			while rest > 0:
+				var m := mini(je, rest)
+				auftraege.append([a, start, m, modell])
+				start += m
+				rest -= m
 	var exe := OS.get_executable_path()
 	var projekt := ProjectSettings.globalize_path("res://")
 	var i := 0
 	for auf: Array in auftraege:
 		var datei := ordner.path_join(".teil-%s-%d.jsonl" % [datum, i])
 		var p := ["--headless", "--path", projekt, "--fixed-fps", "60", "--audio-driver", "Dummy", "-s", "werkzeuge/labor.gd", "--",
-				"spiele", datei, str(auf[1]), str(auf[2]), auf[0], kp, "tempo=" + str(optionen.get("tempo", "8")), "runden=" + str(runden_max)]
+				"spiele", datei, str(auf[1]), str(auf[2]), auf[0], kp, "tempo=" + str(optionen.get("tempo", "8")), "runden=" + str(runden_max), "reaktiv=" + ("1" if reaktiv else "0")]
+		OS.set_environment("TD_MODELL", str(modell_quelle[auf[3]]))   # das Kind erbt die Umgebung
 		var pid := OS.create_process(exe, p)
 		kinder.append({"pid": pid, "datei": datei, "auftrag": auf})
 		i += 1
 	t_verteilen = Time.get_ticks_msec()
-	print("LABOR: %d Prozesse für %d Partien gestartet (%s), Ziel %s" % [kinder.size(), n * liste.size(), ", ".join(PackedStringArray(liste)), ziel_datei])
+	print("LABOR: %d Prozesse für %d Partien gestartet (%s; Modelle %s), Ziel %s" % [kinder.size(), n * liste.size() * modelle.size(), ", ".join(PackedStringArray(liste)), ", ".join(PackedStringArray(modelle)), ziel_datei])
 	print("Hinweis: %d Kerne. Mehr Prozesse als Kerne bringen nichts." % OS.get_processor_count())
 
 
@@ -293,17 +443,19 @@ func _warte_auf_kinder() -> bool:
 
 
 # ------------------------------------------------------------------ ucb (Schritt 9b)
-## Arme = Anführer × Wallform × Kaufplan (Zuschnitt B: Abwandlung und Stufe-3-Wahl je Partie gewürfelt), dazu je
-## Anführer der Zufalls-Käufer. Erst n_start Partien je Arm, dann UCB (Mittelwert + c * sqrt(ln t / n)) bis gesamt
-## vergeben ist, zuletzt jeder Arm auf mindestens n_min. Wert einer Partie = erreichte Runde / 20, bei Sieg dazu
-## Restleben / Startleben. Jede fertige Partie wird sofort angehängt (labor/laeufe/ucb-<name>.jsonl); ein Neustart
+## Arme = Anführer × Modell × Wallform × Kaufplan, Name "<anfuehrer>|<modell>|<W>|<K>" (Zuschnitt B: Abwandlung und
+## Stufe-3-Wahl je Partie gewürfelt), dazu je Anführer und Modell der Zufalls-Käufer. Erst n_start Partien je Arm, dann
+## UCB (Mittelwert + c * sqrt(ln t / n)) bis gesamt vergeben ist, zuletzt jeder Arm auf mindestens n_min. Ein Arm ohne
+## einen einzigen Sieg bekommt in der UCB-Phase nach n_min nichts mehr (UCB allein tut das nicht: sein Wert zählt auch
+## die erreichte Runde, ein Arm, der immer in R18 scheitert, sieht gut aus). Wert einer Partie = erreichte Runde / 20,
+## bei Sieg dazu Restleben / Startleben. Jede fertige Partie wird sofort angehängt (labor/laeufe/ucb-<name>.jsonl); ein Neustart
 ## mit demselben Namen liest die Datei, sammelt liegengebliebene Teilergebnisse ein und macht weiter.
 
 const UCB_ANFUEHRER: Array[String] = ["brakk", "brakk+figur", "irrtuermer", "sonde7", "paul"]
 var ucb_datei := ""
 var ucb_tmp := ""
 var ucb_arme: Array[String] = []
-var ucb_stat := {}          # Arm -> {"n", "summe", "laufend"}
+var ucb_stat := {}          # Arm -> {"n", "summe", "siege", "laufend"}
 var ucb_kinder: Array = []  # [{"pid", "datei", "arm", "samen"}]
 var ucb_samen := 100000
 var ucb_gesamt := 0
@@ -333,17 +485,45 @@ func _ucb_start() -> void:
 	var kaufplaene: Array = (Bauweise.lade_json("kaufplaene.json") as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_") and k != "Z")
 	wallformen.sort()
 	kaufplaene.sort()
-	for a: String in UCB_ANFUEHRER:
-		if nur != "alle" and not a.begins_with(nur):
+	# Spielarten: alle Wallform × Kaufplan oder nur die genannten Paare
+	var paare: Array[String] = []
+	var pauls := {}   # "P1" -> Anführer der Aufzeichnung
+	for sa in str(optionen.get("spielarten", "")).split(",", false):
+		if Nachspiel.ist_spielart(sa) and not Nachspiel.lade(sa).is_empty():
+			var d := Nachspiel.lade(sa)
+			pauls[sa] = str(d["anfuehrer"])
+			print("Hinweis: %s hat einen festen Samen (%d) – 1 Partie je Modell (weitere wären dieselbe)." % [sa, int(d["samen"])])
 			continue
+		if sa.get_slice_count(":") != 2 or not wallformen.has(sa.get_slice(":", 0)) or not kaufplaene.has(sa.get_slice(":", 1)):
+			print("UCB: unbekannte Spielart „%s“ (Wallformen %s, Kaufpläne %s)" % [sa, ", ".join(PackedStringArray(wallformen)), ", ".join(PackedStringArray(kaufplaene))])
+			modus = ""
+			quit(1)
+			return
+		if not paare.has(sa):
+			paare.append(sa)
+	if paare.is_empty() and pauls.is_empty():
 		for w: String in wallformen:
 			for k: String in kaufplaene:
-				ucb_arme.append("%s|%s|%s" % [a, w, k])
-		ucb_arme.append("%s|-|Z" % a)
+				paare.append("%s:%s" % [w, k])
+	for a: String in UCB_ANFUEHRER:
+		if nur != "alle" and a != nur:
+			continue
+		for modell: String in modelle:
+			for sa: String in paare:
+				ucb_arme.append("%s|%s|%s|%s" % [a, modell, sa.get_slice(":", 0), sa.get_slice(":", 1)])
+			for pn: String in pauls:
+				if pauls[pn] == a:
+					ucb_arme.append("%s|%s|Paul|%s" % [a, modell, pn])
+			ucb_arme.append("%s|%s|-|Z" % [a, modell])
 	if optionen.has("filter"):
 		ucb_arme = ucb_arme.filter(func(arm: String) -> bool: return str(optionen["filter"]) in arm)   # zum Testen: nur Arme mit diesem Text
+	if ucb_arme.is_empty():
+		print("UCB: keine Arme (anfuehrer=%s; möglich: %s)" % [nur, ", ".join(PackedStringArray(UCB_ANFUEHRER))])
+		modus = ""
+		quit(1)
+		return
 	for arm in ucb_arme:
-		ucb_stat[arm] = {"n": 0, "summe": 0.0, "laufend": 0}
+		ucb_stat[arm] = {"n": 0, "summe": 0.0, "siege": 0, "laufend": 0}
 	# Fortsetzen: vorhandene Ergebnisse und liegengebliebene Teilergebnisse
 	if FileAccess.file_exists(ucb_datei):
 		for zeile in FileAccess.get_file_as_string(ucb_datei).split("\n", false):
@@ -363,7 +543,7 @@ func _ucb_start() -> void:
 
 static func _arm_von(p: Dictionary) -> String:
 	var a := str(p.get("anfuehrer", "brakk")) + ("+figur" if bool(p.get("figur", false)) else "")
-	return "%s|%s|%s" % [a, str(p.get("wallform", "-")), str(p.get("kaufplan", "?"))]
+	return "%s|%s|%s|%s" % [a, str(p.get("modell", "E0")), str(p.get("wallform", "-")), str(p.get("kaufplan", "?"))]   # alte Zeilen ohne Modell = E0
 
 
 static func wert(p: Dictionary) -> float:
@@ -377,15 +557,20 @@ func _ucb_zaehle(p: Variant, neu: bool) -> void:
 	if not (p is Dictionary):
 		return
 	var s := int(p.get("samen", 0))
-	ucb_samen = maxi(ucb_samen, s + 1)
-	if ucb_bekannt.has(s):
-		return
-	ucb_bekannt[s] = true
 	var arm := _arm_von(p)
+	var paul := _ist_paul(arm)
+	if not paul:
+		ucb_samen = maxi(ucb_samen, s + 1)
+	var schluessel: Variant = "%s#%d" % [arm, s] if paul else s   # P-Partien teilen sich den Samen über die Modelle
+	if ucb_bekannt.has(schluessel):
+		return
+	ucb_bekannt[schluessel] = true
 	if not ucb_stat.has(arm):
-		ucb_stat[arm] = {"n": 0, "summe": 0.0, "laufend": 0}
+		ucb_stat[arm] = {"n": 0, "summe": 0.0, "siege": 0, "laufend": 0}
 	ucb_stat[arm]["n"] = int(ucb_stat[arm]["n"]) + 1
 	ucb_stat[arm]["summe"] = float(ucb_stat[arm]["summe"]) + wert(p)
+	if str(p.get("ergebnis", "")) == "sieg":
+		ucb_stat[arm]["siege"] = int(ucb_stat[arm]["siege"]) + 1
 	if neu:
 		p["arm"] = arm
 		p["wert"] = snappedf(wert(p), 0.001)
@@ -395,13 +580,22 @@ func _ucb_zaehle(p: Variant, neu: bool) -> void:
 		f.close()
 
 
+static func _ist_paul(arm: String) -> bool:
+	return "|Paul|" in arm
+
+
+## So viele Partien braucht ein Arm: `n`, eine nachgespielte Partie aber nur eine.
+static func _soll(arm: String, n: int) -> int:
+	return mini(n, 1) if _ist_paul(arm) else n
+
+
 func _ucb_naechster_arm() -> String:
 	var bester := ""
 	var beste := -INF
 	# 1) jeder Arm n_start Partien
 	for arm in ucb_arme:
 		var n := int(ucb_stat[arm]["n"]) + int(ucb_stat[arm]["laufend"])
-		if n < ucb_n_start and -n > beste:
+		if n < _soll(arm, ucb_n_start) and -n > beste:
 			beste = -n
 			bester = arm
 	if bester != "":
@@ -415,16 +609,21 @@ func _ucb_naechster_arm() -> String:
 			var st: Dictionary = ucb_stat[arm]
 			var n := maxi(int(st["n"]), 1)
 			var n_eff := int(st["n"]) + int(st["laufend"])
+			if _ist_paul(arm) and n_eff >= 1:
+				continue
+			if n_eff >= ucb_n_min and int(st["siege"]) == 0:
+				continue   # dauerhaft 0 %: nach n_min keine weiteren Partien
 			var mittel := float(st["summe"]) / n
 			var u := mittel + ucb_c * sqrt(log(maxf(t, 2.0)) / maxf(n_eff, 1.0))
 			if u > beste:
 				beste = u
 				bester = arm
-		return bester
+		if bester != "":
+			return bester
 	# 3) jeder Arm mindestens n_min
 	for arm in ucb_arme:
 		var n := int(ucb_stat[arm]["n"]) + int(ucb_stat[arm]["laufend"])
-		if n < ucb_n_min and -n > beste:
+		if n < _soll(arm, ucb_n_min) and -n > beste:
 			beste = -n
 			bester = arm
 	return bester
@@ -459,7 +658,8 @@ func _ucb_schritt() -> bool:
 		ucb_samen += 1
 		var datei := ucb_tmp.path_join("%d.jsonl" % samen_jetzt)
 		var p := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--fixed-fps", "60", "--audio-driver", "Dummy", "-s", "werkzeuge/labor.gd", "--",
-				"spiele", datei, str(samen_jetzt), "1", a, "%s:%s" % [teile[1], teile[2]], "figur=" + figur, "tempo=8", "runden=20"]
+				"spiele", datei, str(samen_jetzt), "1", a, teile[3] if teile[2] == "Paul" else "%s:%s" % [teile[2], teile[3]], "figur=" + figur, "tempo=8", "runden=20", "reaktiv=" + ("1" if reaktiv else "0")]
+		OS.set_environment("TD_MODELL", str(modell_quelle[teile[1]]))   # das Kind erbt die Umgebung
 		var pid := OS.create_process(OS.get_executable_path(), p)
 		ucb_kinder.append({"pid": pid, "datei": datei, "arm": arm, "samen": samen_jetzt})
 		ucb_stat[arm]["laufend"] = int(ucb_stat[arm]["laufend"]) + 1
@@ -476,7 +676,7 @@ func _ucb_stand() -> void:
 	var fehlend := 0
 	for arm in ucb_arme:
 		n += int(ucb_stat[arm]["n"])
-		fehlend += maxi(0, ucb_n_min - int(ucb_stat[arm]["n"]))
+		fehlend += maxi(0, _soll(arm, ucb_n_min) - int(ucb_stat[arm]["n"]))
 	var sek := (Time.get_ticks_msec() - ucb_t0) / 1000.0
 	var je := sek / maxf(ucb_fertig_neu, 1)
 	var rest := maxi(ucb_gesamt - ucb_vergeben, 0) + fehlend

@@ -62,7 +62,7 @@ func _los() -> void:
 	pruefe(Profil.portrait_gueltig(99.0) == 0 and Profil.portrait_gueltig("x") == 0, "ungültige Werte ergeben 0")
 	# Angreifer: Portrait des Verteidigers
 	await _neues_spiel()
-	var bau: Dictionary = Phantom.liste("verteidigung")[0]
+	var bau: Dictionary = Phantom.liste("verteidigung", false, 0)[0]   # 30.11.: Testdaten aus dem eingebauten Pool (Season 0)
 	spiel.phantom_partie.starte_angriff(str(bau["pfad"]))
 	pruefe(str(spiel.phantom_partie.gegner_portrait().get("name", "")) == str(Phantom.lade(bau["pfad"]).get("spieler", "")), "Angreifer sieht den Verteidiger")
 	Profil.setze_einstellung("portrait", 0)

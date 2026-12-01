@@ -18,6 +18,7 @@ hier eintragen, nicht still erfinden.
 | Myriaden Kupfer | Gegner, Brutboden, Schwarmbauten; `#e8945a` = Glut | `#180610 #331c15 #573626 #7b5034 #a17045 #d2a866 #e8945a #eed7d1` |
 | Gelände Grün | Gras, Bewuchs | `#262520 #403d1c #566a31 #6b8441 #8fa858` |
 | Gelände Erde/Fels | Erde, Sand, Fels | `#464841 #7a4a2f #b4905c #5c636b #869cb4` |
+| Waffenglut (30.11.) | nur Lanzenturm: Glut und Strahl-Aufglühen (Rampe `#7a4a2f #d0503a #e8945a #eed7d1`) | `#d0503a` |
 | Signal | **nur für ihren Zweck**, nie als Material | Rot `#c8322e` Gefahr/Treffer · Grün `#257c4e` Heilung (immer mit Kreuz-Symbol) · Magenta `#c21dc1` eingenommene Fahne · Gelb `#f0c040` Ziel/Interaktion · Weiß `#ffffff` Glanz |
 | Outline | s. 2. | `#150520` eigene Seite · `#0c0103` Gegner · `#000000` UI und Ego |
 
@@ -70,3 +71,20 @@ warm highlight.“ Danach `reduce_colors` auf `palette.png`, dann Graustufen-Pr�
 ## 7. Was bewusst nicht gemacht wird
 - Kein Umfärben der 518 bestehenden Bilder. Höchstens die Outlines einer Kategorie angleichen, falls es im Spiel stört.
 - Keine getrennte Palette je Modus, kein Dithering, keine Verläufe im Sprite.
+
+## 8. Kennfarben der Stufe-2-Wahlen (30.11., Paul bestätigt)
+Gleiche Farbe = gleiche Art von Wahl bei allen drei Truppen. Zwei Kanäle je Wahl: Farbe am Helmkamm **und** eine Form an
+Waffe oder Helm (Regel 2.3). Der Kamm bleibt eine schmale Finne, der Helm dunkel.
+
+| Kennfarbe | Art | Technogunner | Scharfschütze | Plasmawerfer |
+|---|---|---|---|---|
+| Orange `#c87743` | Wucht | panzerknacker (Bohrspitze) | kaliber | ueberladung |
+| Cyan `#70d0da` | Takt | sperrfeuer (Trommelmagazin, Band cyan) | rhythmus | ionisierung |
+| Hellviolett `#b08fb0` (dunkler Rand) | Stellung | lafette (Zweibein) | spaeher | rueckstoss |
+| Stahlhell `#b8c0c6` + Antennenstummel | Verbund | feuerleitung (Zielsucher) | spaeher_turm | plasmaleitung |
+
+Träger der Farbe je Truppe: Technogunner der Helmkamm (gehört zu seinem Grundbild), Scharfschütze das Visier-Leuchten, Plasmawerfer das Plasma-Leuchten (bei Brandfeld und Plasmagel mit eigenem Plasma die Glaskuppel).
+Einen Kamm bekommt nicht jede Figur – er bleibt ein Unterscheidungsmerkmal (Paul 30.11.), die Helmform bleibt.
+Kein Beige (wirkt wie Haut), kein Hautton, kein Gelb (`#f0c040` ist Signal). Stufe 3 trägt die Kennfarbe der Stufe-2-Wahl
+per Code-Maske (Töne in `TruppenGrafik.KENNFARBE`). Hellviolett ist auf dem violetten Körper der schwächste Kanal – dort
+trägt die Form (Zweibein) die Unterscheidung.

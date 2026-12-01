@@ -61,6 +61,10 @@ var frost_tempo := 1.0              # 19.11.: wie stark der letzte Frostpuls bre
 var gefroren := 0.0                 # Sekunden: vom Frostturm verlangsamt (schwächer als Plasmagel)
 var eingefroren := 0.0              # Sekunden: Schockfrost – steht ganz still
 var sproede := 0.0                  # Sekunden: Sprödes Eis – nimmt mehr Schaden
+# 29.11. Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
+var betaeubt := 0.0                 # Sekunden: Späher – steht still und tut nichts
+var angehalten := 0.0               # Sekunden: Lafette – bleibt stehen, kämpft weiter
+var v2z := {}                       # Panzer-Splitter, Ionen und Sperrfristen
 var klon := false                   # aus der Klonmaschine: keine Prämie, wird nicht noch einmal geklont
 var _panzer_blitz := 0.0   # Panzerung: Aufblitzen nach einem Treffer
 var wartet := false                 # gebündelt: wartet in der Zone, bis sein Trupp vollständig ist
@@ -110,7 +114,7 @@ func start(p_spiel: Node, p_karte: Karte, p_typ: String, p_leben_faktor: float, 
 ## Führt ein Fahnenträger den Trupp an, stürmen alle in seinem Tempo.
 func tempo() -> float:
 	var t := _tempo_ungebremst()
-	if eingefroren > 0.0:
+	if eingefroren > 0.0 or betaeubt > 0.0 or angehalten > 0.0:
 		return 0.0
 	if _im_gefecht > 0.0 and daten["fernkampf"]:
 		t *= Werte.FERNKAMPF_GEFECHT_TEMPO
@@ -453,6 +457,11 @@ func _physics_process(_takt: float) -> void:
 		queue_redraw()
 	if _sp_phase != 0 and _sprung_weiter(delta):
 		return   # 22.11.: Hunde-Sprung läuft (Ducken, Flug, Erholung)
+	if not v2z.is_empty() or betaeubt > 0.0 or angehalten > 0.0:
+		StufenV2.gegner_tick(self, delta)   # 29.11.
+		if betaeubt > 0.0:
+			_sprite.bewegt(false)
+			return
 	var reichweite: float = daten["reichweite"] * Werte.ZELLE
 	if reichweite > 0.0:
 		reichweite += karte.anhoehe_bonus(karte.zelle_bei(position)) * Werte.ZELLE   # 18.11.: Anhöhe gilt auch für Gegner
@@ -520,6 +529,10 @@ func _physics_process(_takt: float) -> void:
 		if opfer != null:
 			_sprite.bewegt(false)
 			_sprite.flip_h = (opfer.position.x < position.x) != _blickt_links
+			if ohne_treffer >= Werte.PATT_SEK:
+				# An der Mauerkante sieht ihn keine Truppe (karte.sicht_frei), sein Nahkampf braucht aber keine Sicht:
+				# beim Kämpfen zur Feldmitte rücken, sonst endet die Welle nicht
+				position = position.move_toward(karte.mitte(karte.zelle_bei(position)), Werte.ZELLE * delta)
 			if _abkling <= 0.0:
 				_abkling = daten["abklingzeit"]
 				_sprite.angriff(daten["abklingzeit"])
@@ -591,7 +604,8 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 		_sprite.flip_h = (punkt.x < position.x) != _blickt_links
 	if position.distance_to(punkt) > 0.5:
 		blick = (punkt - position).normalized()
-	var neu := position.move_toward(punkt, tempo() * Werte.ZELLE * delta)
+	var schritt := tempo() * Werte.ZELLE * delta
+	var neu := position.move_toward(punkt, schritt)
 	# 17.11.: Am Boden nie quer durch eine Mauer schneiden (Innenecken): sonst an der Kante entlanggleiten.
 	if not _auf_wall:
 		var hier := karte.zelle_bei(position)
@@ -605,12 +619,16 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 				neu = ny
 			else:
 				neu = position
-				# 17.11.: ganz eingekeilt (vom Abstandhalten auf ein Nebenfeld geschoben, Ziel schräg hinter Mauern):
-				# kurz warten, dann den Weg vom eigenen Feld aus neu berechnen
+			# 17.11.: ganz eingekeilt (vom Abstandhalten auf ein Nebenfeld geschoben, Ziel schräg hinter Mauern):
+			# kurz warten, dann den Weg vom eigenen Feld aus neu berechnen. Auch Gleiten, das kaum vorankommt, zählt
+			# (Ziel gerade hinter der Mauer: der Schritt entlang der Kante ist 0).
+			if neu.distance_to(position) < schritt * 0.2:
 				_eingekeilt += delta
 				if _eingekeilt > 0.3:
 					_eingekeilt = 0.0
 					plane_neu()
+					if rolle == "sprenger":
+						_sonderziel = Karte.KEINE   # sonst behielte er seinen alten Weg zum Ziel
 	position = neu
 
 
@@ -859,9 +877,14 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		return
 	# Panzerung (17.11.): je Treffer weniger Schaden, höchstens die Hälfte – nicht bei Dauerschaden
 	var panzer := float(daten.get("panzerung", 0.0))
+	if v2z.has("panzer"):
+		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # 29.11.: Panzerknacker
 	if panzer > 0.0 and not dauer:
 		menge = maxf(menge - panzer, menge * Werte.PANZERUNG_MIN_ANTEIL)
 		_panzer_blitz = 0.12
+	var v2_an := Werte.stufen_aktiv()
+	if v2_an:
+		menge *= spiel.stufenwerk.faktor(self)   # 29.11.: Ionisierung, Sperrfeuer, Feuerleitung
 	if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):   # 19.11.: Zeitlupe mit Zielring – auch für Brakk
 		menge *= markier_faktor
 	if sproede > 0.0:
@@ -880,6 +903,10 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	leben -= menge
 	_treffer = 0.08
 	queue_redraw()
+	if v2_an:
+		spiel.stufenwerk.gebucht(wirksam)   # 29.11.
+	if spiel.schaden_horcher.is_valid():
+		spiel.schaden_horcher.call(self, wirksam)   # 29.11.: Balance-Labor hört mit; im Spiel leer
 	spiel.zaehle_schaden(wirksam, leben <= 0.0)   # für die Schadensliste [Tab]
 	if leben <= 0.0:
 		_tot = true
@@ -893,6 +920,8 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		if rolle == "schwarm":
 			spiel.zerfall(self)
 		spiel.gegner_besiegt(self)
+	elif v2_an and not dauer:
+		spiel.stufenwerk.nach_treffer(self)   # 29.11.: die Stufe-2-Wirkung des Schützen
 
 
 ## Der Erdwall, den dieser Sprenger gerade anpeilt (KEINE, wenn er keinen hat).

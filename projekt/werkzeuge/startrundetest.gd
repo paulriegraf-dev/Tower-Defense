@@ -41,7 +41,7 @@ func _los() -> void:
 	# Angreifer
 	await _neues_spiel()
 	var bau := ""
-	for f: Dictionary in Phantom.liste("verteidigung"):
+	for f: Dictionary in Phantom.liste("verteidigung", false, 0):   # 30.11.: Testdaten aus dem eingebauten Pool (Season 0)
 		if (Phantom.lade(f["pfad"])["runden"] as Array).size() >= 20:
 			bau = f["pfad"]
 			break

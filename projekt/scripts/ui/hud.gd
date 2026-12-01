@@ -121,6 +121,7 @@ var _war_kampf := false
 var _leben := 0
 var _budget_text := ""
 var _zins := 0
+var _beute_text := ""              # 29.11. B2: gesammelte Beute der laufenden Welle
 var _angreifer := false
 var _bauphase := true
 var _runde_text := ""
@@ -377,7 +378,8 @@ func aktualisiere(_delta: float) -> void:
 	_bauphase = phase == BAU
 	_leben = s.leben
 	_budget_text = "∞" if s.sandbox else str(s.budget)
-	_zins = Werte.zinsen(s.budget)
+	_zins = s.zins_jetzt()
+	_beute_text = tr("Beute %d") % s.beute if Werte.PRAEMIE_AM_ENDE and not _bauphase else ""   # 29.11. B2: Zähler in der Welle
 	_gegenueber_info = s.phantom_partie.gegner_portrait()   # 25.11.
 	_gegenueber.visible = not _gegenueber_info.is_empty()
 
@@ -415,6 +417,8 @@ func aktualisiere(_delta: float) -> void:
 			_welle_zusatz = "Leben ×%.1f" % float(w["leben_faktor"])
 		if not (w.get("wurf", []) as Array).is_empty():
 			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + "Wurf"
+		if Werte.PRAEMIE_AM_ENDE and _bauphase and not _angreifer:
+			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + tr("Beute bis %d") % s.beute_hoechstens(w)   # 29.11. B2
 
 	# Ansage: neue Gegner (normales Spiel) bzw. der Plan des Angreifers (Phantom-Verteidigung)
 	_neu_text = ""
@@ -431,7 +435,7 @@ func aktualisiere(_delta: float) -> void:
 	# 18.11.: Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
-	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase])
+	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text])
 	_bei_aenderung(_gegenueber, [_gegenueber_info])
 	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz])
 	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung])
@@ -597,6 +601,11 @@ func touch_tipp(bei: Vector2) -> bool:
 	return false
 
 
+## 29.11.: Ein Punkt je Zinsschritt – bei gestaffelten Zinsen (Economy-Modell) gibt es keine Schritte, nur die Zahl.
+func _zins_punkte() -> int:
+	return Werte.zins_stufen() if Werte.ZINS_STAFFEL.is_empty() else 0
+
+
 func _ordne_an() -> void:
 	# oben links: Leben · Budget · Zins
 	var w := RAND + 2.0
@@ -604,7 +613,9 @@ func _ordne_an() -> void:
 	if not _angreifer:
 		w += 14.0 + Stil.breite(_budget_text, Stil.GROSS) + 8.0
 		if _bauphase:
-			w += Werte.zins_stufen() * 6.0 + 4.0 + Stil.breite("+%d" % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer
+			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite("+%d" % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer
+		elif _beute_text != "":
+			w += Stil.breite(_beute_text, Stil.NORMAL) + 4.0
 	else:
 		w += Stil.breite("Verteidigung", Stil.NORMAL) + 6.0
 	_status.position = Vector2(RAND, RAND)
@@ -955,15 +966,17 @@ func _male_status(ci: Control) -> void:
 	x += 14.0
 	x += Stil.schreibe(ci, Vector2(x, y), _budget_text, Stil.GROSS, Stil.GOLD) + 8.0
 	if not _bauphase:
+		if _beute_text != "":
+			Stil.schreibe(ci, Vector2(x, y), _beute_text, Stil.NORMAL, Stil.KUPFER)   # 29.11. B2
 		return
-	for i in Werte.zins_stufen():
+	for i in _zins_punkte():
 		var r := Rect2(Vector2(x + i * 6.0, y - 2.5), Vector2(5, 5))
 		ci.draw_rect(r, Stil.RAHMEN)
 		if (i + 1) * Werte.ZINS_JE_SCHRITT <= _zins:
 			ci.draw_rect(r.grow(-1.0), Stil.GOLD)
 		else:
 			ci.draw_rect(r.grow(-1.0), Stil.METALL_TIEF)
-	x += Werte.zins_stufen() * 6.0 + 4.0
+	x += _zins_punkte() * 6.0 + 4.0
 	Stil.schreibe(ci, Vector2(x, y), "+%d" % _zins, Stil.NORMAL, Stil.GOLD)
 
 

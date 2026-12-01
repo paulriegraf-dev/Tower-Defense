@@ -7,6 +7,8 @@ var _wuerfe: Array = []   # [von, nach, vergangen, dauer, bei_einschlag, art, bi
 var _wolken: Array = []   # [mitte, radius, restzeit, dauer]
 var _spuren: Array = []   # [punkt, restzeit, dauer] – Spur eines Fahnenträgers
 var _strahlen: Array = []  # [von, nach, farbe, restzeit, breite]
+var _lanzen: Array = []    # 1.12. (E6 C): Lanzenstrahl [von, nach, restzeit, breite]
+const LANZE_SEK := 0.3
 var _braende: Array = []   # [mitte, radius, restzeit] – Brandfeld eines Plasmawerfers
 var _gele: Array = []      # [mitte, radius, restzeit] – Plasmagel
 var _warnungen: Array = []  # [mitte, restzeit] – hier landet gleich ein Wurf
@@ -281,6 +283,7 @@ func leeren() -> void:
 	_wolken.clear()
 	_spuren.clear()
 	_strahlen.clear()
+	_lanzen.clear()
 	_bolzen.clear()
 	leucht.clear()
 	_braende.clear()
@@ -318,6 +321,9 @@ func _physics_process(_takt: float) -> void:
 	for s in _strahlen:
 		s[3] -= delta
 	_strahlen = _strahlen.filter(func(s): return s[3] > 0.0)
+	for s in _lanzen:
+		s[2] -= delta
+	_lanzen = _lanzen.filter(func(s): return s[2] > 0.0)
 	for b in _braende:
 		b[2] -= delta
 	_braende = _braende.filter(func(b): return b[2] > 0.0)
@@ -409,6 +415,41 @@ func strahl(von: Vector2, nach: Vector2, farbe: Color, breite: float) -> void:
 	_strahlen.append([von, nach, farbe, 0.09, breite])
 
 
+## 1.12. (E6 C): Lanzenstrahl in der Waffenglut-Rampe (STIL.md: #7a4a2f #d0503a #e8945a #eed7d1) – breiter Glutsaum,
+## heller Kern, der in LANZE_SEK schmaler wird und verglimmt, Funken entlang der Linie, Mündungs- und Trefferblitz.
+func lanzenstrahl(von: Vector2, nach: Vector2, breite: float) -> void:
+	_lanzen.append([von, nach, LANZE_SEK, breite])
+	fx("muendung", von, 0.4, nach.x < von.x, "glut")
+	fx("treffer_c", nach, 0.6, nach.x < von.x, "glut")
+
+
+func _zeichne_lanzen() -> void:
+	for s in _lanzen:
+		var von: Vector2 = s[0]
+		var nach: Vector2 = s[1]
+		var rest: float = clampf(float(s[2]) / LANZE_SEK, 0.0, 1.0)   # 1 = gerade gefeuert, 0 = verglüht
+		var k := minf(1.0, rest * 2.0)   # erste Hälfte voll deckend, dann verglimmen
+		var b: float = float(s[3])
+		var w := roundf((b + 6.0) * (0.5 + 0.5 * rest) / 2.0) * 2.0   # in 2-px-Stufen (Pixelraster)
+		draw_line(von, nach, Color(Color("7a4a2f"), 0.45 * k), w + 10.0)
+		draw_line(von, nach, Color(Color("d0503a"), 0.85 * k), w + 4.0)
+		draw_line(von, nach, Color(Color("e8945a"), k), w)
+		draw_line(von, nach, Color(Color("eed7d1"), k), maxf(2.0, roundf(w * 0.4 / 2.0) * 2.0))
+		var lang := von.distance_to(nach)
+		if lang < 1.0:
+			continue
+		var r := (nach - von) / lang
+		var quer := Vector2(-r.y, r.x)
+		var n := int(lang / 14.0)
+		for i in n:
+			var z := fposmod(sin(float(i) * 12.9898 + von.x * 0.031 + von.y * 0.017) * 43758.5, 1.0)
+			if z > 0.55:
+				continue
+			var seite := -1.0 if z < 0.27 else 1.0
+			var p := (von + r * (i * 14.0 + 7.0) + quer * seite * (w * 0.5 + 3.0 + (1.0 - k) * 8.0 * z)).round()
+			draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color("e8945a") if z < 0.4 else Color("eed7d1"), k))
+
+
 # ------------------------------------------------------------ Bodeneffekte (17.11. abends)
 ## Brandfeld, Plasmagel und der Bodenrand der Rauchwolke liegen auf dem Boden: Sie werden in eine eigene Ebene gezeichnet,
 ## die in HD-2D zur Karte gehört (also unter Mauern und Figuren liegt, statt in der Luft über allem). Felder mit Erdwall
@@ -451,10 +492,14 @@ func _male_boden() -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	for w in _wolken:
 		_zeichne_rauch_boden(w[0], w[1], w[2], w[3], jetzt)
+	_teppich.clear()
 	for b in _braende:
 		_zeichne_brand(b[0], b[1], b[2], jetzt)
+	_teppich_malen(jetzt)
+	_gelteppich.clear()
 	for b in _gele:
 		_zeichne_gel(b[0], b[1], b[2], jetzt)
+	_gel_malen(jetzt)
 	var sp := get_parent()
 	if sp != null and sp.has_method("mg_huelsen_punkte"):
 		# 20.11. (Paul): MG-Stellung, Hülsenregen – liegende Hülsen als kleine goldene Stäbchen
@@ -523,10 +568,15 @@ func _kreis(m: Vector2, r: float, n: int = 28) -> PackedVector2Array:
 	return punkte
 
 
-## Brandfeld – klar umrissene Glutfläche mit gestricheltem Rand, darauf Flammenzungen an festen Plätzen.
+## Brandfeld – klar umrissene Glutfläche mit gestricheltem Rand, darauf Flammenzungen (klassische Grafik).
+## Neue Grafik (1.12., E6 Paket B, Paul): Pixel-Flammenteppich ohne Ring – die Flammen füllen den Wirkungsbereich selbst
+## (_flammenteppich), der Rand franst aus und endet am Radius; überlappende Felder werden eine Feuerfläche.
 func _zeichne_brand(m: Vector2, r: float, rest: float, t: float) -> void:
 	var alter := Werte.BRANDFELD_SEK - rest
 	var a := clampf(alter / 0.15, 0.0, 1.0) * clampf(rest / 0.6, 0.0, 1.0)
+	if Werte.grafik_neu:
+		_flammenteppich(m, r * lerpf(0.55, 1.0, clampf(alter / 0.2, 0.0, 1.0)), a, t, _teppich)
+		return
 	_flaeche_frei(_kreis(m, r), Color(0.9, 0.25, 0.04, 0.38 * a))
 	_flaeche_frei(_kreis(m, r * 0.55, 20), Color(1.0, 0.5, 0.1, 0.28 * a))
 	for i in 16:
@@ -549,11 +599,105 @@ func _zeichne_brand(m: Vector2, r: float, rest: float, t: float) -> void:
 		_boden.draw_rect(Rect2(p + Vector2(-2, -h), Vector2(4, roundf(h * 0.25))), Color(1.0, 0.92, 0.55, a))
 
 
-## Plasmagel – grüne Lache mit weich wabernder Kante und deutlichem Rand, darin platzende Blasen.
+var _teppich := {}   # Rasterpunkt -> [Stufe, Deckkraft], je Bild neu gesammelt
+const TEPPICH_ZELLE := 4.0   # Weltpixel je Teppich-Pixel (= 2 Sprite-Pixel, wie die Grafik)
+const GLUT := [Color("7a4a2f"), Color("d0503a"), Color("e8945a"), Color("eed7d1")]
+
+static func _rausch(x: float, y: float) -> float:
+	return fposmod(sin(x * 12.9898 + y * 78.233) * 43758.5453, 1.0)
+
+
+## Glatter Wertrausch (bilinear zwischen Gitterpunkten) – für zusammenhängende Flammenzungen statt Einzelpixel.
+static func _glatt(x: float, y: float) -> float:
+	var ix := floorf(x)
+	var iy := floorf(y)
+	var fx := x - ix
+	var fy := y - iy
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var a := lerpf(_rausch(ix, iy), _rausch(ix + 1.0, iy), fx)
+	var b := lerpf(_rausch(ix, iy + 1.0), _rausch(ix + 1.0, iy + 1.0), fx)
+	return lerpf(a, b, fy)
+
+
+## Pixel-Flammenteppich: Zellen auf dem Weltraster (überlappende Felder passen pixelgenau aufeinander). Jedes Feld
+## trägt in `sammel` (Rasterpunkt -> [Hitze, Deckkraft, Zunge]) seine Hitze 1 − Abstand/Radius ein; _teppich_malen
+## summiert sie wie verschmelzende Tropfen, so werden überlappende Brandfelder eine Feuerfläche ohne Naht. Oben lecken
+## Flammenzungen etwas über den Radius hinaus. Farben aus der Waffenglut-Rampe der Palette. Mauerfelder bleiben frei.
+func _flammenteppich(m: Vector2, r: float, a: float, t: float, sammel: Dictionary) -> void:
+	if a <= 0.0 or r < 4.0:
+		return
+	var z := TEPPICH_ZELLE
+	var takt := floorf(t * 12.0)
+	var x0 := floorf((m.x - r) / z) * z
+	var y0 := floorf((m.y - r * 1.35) / z) * z
+	var x := x0
+	while x <= m.x + r:
+		var y := y0
+		while y <= m.y + r:
+			var p := Vector2(x + z * 0.5, y + z * 0.5)
+			var d := p.distance_to(m) / r
+			var grenze := 1.0 + (0.32 * (m.y - p.y) / r if p.y < m.y else 0.0)
+			if d <= grenze and not _verdeckt(p):
+				var schl := Vector2i(int(x), int(y))
+				var e: Array = sammel.get(schl, [0.0, 0.0, -1, 0.0])
+				if d <= 1.0:
+					e[0] = float(e[0]) + (1.0 - d)
+					e[3] = maxf(float(e[3]), 1.0 - d)   # stärkstes Feld (mehrere Treffer am selben Ort sättigen sonst)
+					e[1] = maxf(float(e[1]), a)
+				else:
+					var auf := _glatt(p.x / 16.0, (p.y + takt * 6.0) / 12.0)
+					var fein := _rausch(floorf(p.x / z), floorf(p.y / z) + takt * 7.0)
+					if auf > 0.62 + (d - 1.0) * 1.6 and fein > 0.25:
+						e[2] = maxi(int(e[2]), 1 if auf > 0.8 else 0)
+						e[1] = maxf(float(e[1]), a)
+				sammel[schl] = e
+			y += z
+		x += z
+	# Funken über der Fläche: einzelne helle Pixel, die aufsteigen und verlöschen
+	for i in int(r / 7.0):
+		var s0 := _rausch(float(i), m.x * 0.01 + m.y * 0.003)
+		var phase := fposmod(t * (0.8 + s0) + s0, 1.0)
+		var w := TAU * _rausch(float(i) + 3.0, s0)
+		var basis := m + Vector2(cos(w), sin(w)) * r * 0.8 * _rausch(float(i) + 7.0, s0)
+		var p2 := (basis + Vector2(0, -phase * 30.0)).snapped(Vector2(z, z))
+		if not _verdeckt(p2):
+			_boden.draw_rect(Rect2(p2, Vector2(z, z)), Color(GLUT[3] if phase < 0.4 else GLUT[2], a * (1.0 - phase)))
+
+
+## Flammenteppich zeichnen: aus der summierten Hitze je Zelle die Stufe der Glut-Rampe, mit aufwärts ziehendem
+## Rauschen (Zungen) und Funkeln je Zelle; am Rand ausfransend.
+func _teppich_malen(t: float) -> void:
+	var z := TEPPICH_ZELLE
+	var takt := floorf(t * 12.0)   # Flackern in 12 Bildern je Sekunde (Pixel-Animation, kein Gleiten)
+	for schl: Vector2i in _teppich:
+		var e: Array = _teppich[schl]
+		var p := Vector2(schl) + Vector2(z, z) * 0.5
+		var stufe := int(e[2])
+		var staerkstes := float(e[3]) if e.size() > 3 else float(e[0])
+		var w := minf(1.0, staerkstes + minf(0.2, (float(e[0]) - staerkstes) * 0.5))   # Nachbarfelder verschmelzen, Stapel sättigen nicht
+		if w > 0.0:
+			var d := 1.0 - w
+			var auf := _glatt(p.x / 16.0, (p.y + takt * 6.0) / 12.0)
+			var fein := _rausch(floorf(p.x / z), floorf(p.y / z) + takt * 7.0)
+			var hitze := w * 0.6 + auf * 0.62 + fein * 0.12 - 0.08
+			var rand := smoothstep(0.78, 1.0, d)
+			if hitze > rand * 0.85 and not (rand > 0.0 and fein < rand * 0.55):
+				stufe = maxi(stufe, clampi(int(hitze * 3.4), 0, GLUT.size() - 1))
+		if stufe >= 0:
+			_boden.draw_rect(Rect2(Vector2(schl), Vector2(z, z)), Color(GLUT[stufe], float(e[1])))
+
+
+## Plasmagel – grüne Lache mit weich wabernder Kante und deutlichem Rand, darin platzende Blasen (klassische Grafik).
+## Neue Grafik (1.12., E6 Paket B, Paul): zähe Pixel-Lache ohne Ring in den Violett-Tönen des Plasmagel-Plasmas
+## (_gel_sammeln/_gel_malen, gleiches Verfahren wie der Flammenteppich: Felder verschmelzen, Rand franst aus).
 func _zeichne_gel(m: Vector2, r: float, rest: float, t: float) -> void:
 	var alter := Werte.PLASMAGEL_SEK - rest
 	var aus := clampf(rest / 0.6, 0.0, 1.0)
 	var r_jetzt := r * lerpf(0.6, 1.0, clampf(alter / 0.2, 0.0, 1.0)) * lerpf(0.85, 1.0, aus)
+	if Werte.grafik_neu:
+		_gel_sammeln(m, r_jetzt, aus)
+		return
 	var saat := m.x * 0.053 + m.y * 0.031
 	var punkte := PackedVector2Array()
 	for i in 24:
@@ -572,6 +716,56 @@ func _zeichne_gel(m: Vector2, r: float, rest: float, t: float) -> void:
 		var phase := fposmod(t * 0.9 + z, 1.0)
 		var g := 4.0 + 7.0 * phase
 		_boden.draw_arc(p, g, 0.0, TAU, 12, Color(0.75, 1.0, 0.8, (1.0 - phase) * 0.95 * aus), 3.0)
+
+
+var _gelteppich := {}   # Rasterpunkt -> [Hitze, Deckkraft]
+const GEL := [Color("150520"), Color("28153e"), Color("644170"), Color("856391"), Color("b08fb0"), Color("eed7d1")]
+
+func _gel_sammeln(m: Vector2, r: float, a: float) -> void:
+	if a <= 0.0 or r < 4.0:
+		return
+	var z := TEPPICH_ZELLE
+	var x := floorf((m.x - r) / z) * z
+	while x <= m.x + r:
+		var y := floorf((m.y - r) / z) * z
+		while y <= m.y + r:
+			var p := Vector2(x + z * 0.5, y + z * 0.5)
+			var d := p.distance_to(m) / r
+			if d <= 1.0 and not _verdeckt(p):
+				var schl := Vector2i(int(x), int(y))
+				var e: Array = _gelteppich.get(schl, [0.0, 0.0])
+				e[0] = float(e[0]) + (1.0 - d)
+				e[1] = maxf(float(e[1]), a)
+				_gelteppich[schl] = e
+			y += z
+		x += z
+
+
+## Zähe Lache: weiche Kante (langsam wabernd), dunkler Saum, darin Glanzflecken oben links und Blasen, die anschwellen
+## und platzen.
+func _gel_malen(t: float) -> void:
+	var z := TEPPICH_ZELLE
+	var takt := floorf(t * 8.0)
+	for schl: Vector2i in _gelteppich:
+		var e: Array = _gelteppich[schl]
+		var p := Vector2(schl) + Vector2(z, z) * 0.5
+		var w := minf(1.0, float(e[0]))
+		var wabern := _glatt(p.x / 20.0 + takt * 0.15, p.y / 20.0) * 0.18
+		var kante := w - 0.06 - wabern
+		if kante <= 0.0:
+			continue
+		var stufe := 1
+		if kante > 0.1:
+			var glanz := _glatt(p.x / 24.0 - takt * 0.12, p.y / 24.0 + takt * 0.06)
+			stufe = 2 if glanz < 0.55 else (3 if glanz < 0.78 else 4)
+			# Blasen: einzelne Zellen, die kurz aufhellen und platzen
+			var blase := _rausch(floorf(p.x / 12.0), floorf(p.y / 12.0))
+			var phase := fposmod(t * 0.7 + blase * 3.0, 1.0)
+			if blase > 0.86 and phase < 0.25:
+				stufe = 5 if phase < 0.12 else 4
+		elif kante < 0.05:
+			stufe = 0
+		_boden.draw_rect(Rect2(Vector2(schl), Vector2(z, z)), Color(GEL[clampi(stufe, 0, GEL.size() - 1)], float(e[1])))
 
 
 ## Rauchwolke am Boden (17.11. abends): Wirkungsbereich als grau-violette Fläche mit gestricheltem Rand, dazu ein
@@ -652,6 +846,7 @@ func _draw() -> void:
 	for s in _strahlen:
 		draw_line(s[0], s[1], Color(s[2], 0.35), s[4] + 4.0)
 		draw_line(s[0], s[1], s[2], s[4])
+	_zeichne_lanzen()
 	for s in _spuren:
 		var anteil := clampf(s[1] / s[2], 0.0, 1.0)
 		draw_rect(Rect2(s[0] + Vector2(-10, 6), Vector2(20, 8)), Color(1.0, 0.35, 0.82, 0.38 * anteil))
@@ -729,18 +924,21 @@ func _fx_blatt(n: String) -> Texture2D:
 
 
 ## Einmaliger Effekt an `pos` (Ankerpunkt laut Blatt, meist der Boden).
-func fx(n: String, pos: Vector2, groesse: float = 1.0, spiegeln: bool = false) -> void:
-	_fx.append({"n": n, "pos": pos, "t": 0.0, "gr": groesse, "flip": spiegeln, "rot": 0.0})
+func fx(n: String, pos: Vector2, groesse: float = 1.0, spiegeln: bool = false, kenn: String = "") -> void:
+	_fx.append({"n": n, "pos": pos, "t": 0.0, "gr": groesse, "flip": spiegeln, "rot": 0.0, "k": kenn})
 
 
 ## Fliegender Effekt von `von` nach `nach` (Tempo in Bildpunkten je Sekunde); `bei_einschlag` beim Ankommen.
-func geschoss(n: String, von: Vector2, nach: Vector2, tempo: float, groesse: float, bei_einschlag: Callable = Callable()) -> void:
-	_geschosse.append({"n": n, "von": von, "nach": nach, "t": 0.0, "dauer": maxf(0.02, von.distance_to(nach) / tempo), "gr": groesse, "bei": bei_einschlag})
+func geschoss(n: String, von: Vector2, nach: Vector2, tempo: float, groesse: float, bei_einschlag: Callable = Callable(), kenn: String = "") -> void:
+	_geschosse.append({"n": n, "von": von, "nach": nach, "t": 0.0, "dauer": maxf(0.02, von.distance_to(nach) / tempo), "gr": groesse, "bei": bei_einschlag, "k": kenn})
 
 
 ## Schuss in der neuen Grafik, je nach Schussfarbe: Laser (Scharfschütze), Plasma, Laser der Battlesphäre oder Feuerstoß.
-func neu_schuss(von: Vector2, nach: Vector2, farbe: Color) -> void:
+func neu_schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String = "") -> void:
 	var links := nach.x < von.x
+	if kenn != "" and TruppenGrafik.KENNFARBE.has(kenn):
+		_kenn_schuss(von, nach, farbe, kenn, links)
+		return
 	match farbe.to_html(false):
 		"9dff8a":
 			geschoss("laser", von, nach, 1100.0, 0.5, fx.bind("treffer_g", nach, 0.5, links))
@@ -753,6 +951,48 @@ func neu_schuss(von: Vector2, nach: Vector2, farbe: Color) -> void:
 			linie(von, nach, farbe)
 			fx("muendung", von, 0.4, links)
 			fx("treffer_c", nach, 0.45, links)
+
+
+## 1.12. (E6, Paul): Schuss einer Truppe mit Stufe-2-Wahl – Geschoss, Mündung und Treffer in ihrer Kennfarbe (Wucht orange,
+## Takt cyan, Stellung violett, Verbund stahl; STIL.md 8). Der Technogunner schießt dann Leuchtspur statt einer Linie.
+func _kenn_schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String, links: bool) -> void:
+	match farbe.to_html(false):
+		"9dff8a":
+			geschoss("laser", von, nach, 1100.0, 0.5, fx.bind("treffer_g", nach, 0.5, links, kenn), kenn)
+		"ff8ad8":
+			geschoss("plasma", von, nach, 520.0, 0.5, fx.bind("treffer_p", nach, 0.55, links, kenn), kenn)
+		_:
+			fx("muendung", von, 0.4, links, kenn)
+			geschoss("laser", von, nach, 1500.0, 0.32, fx.bind("treffer_c", nach, 0.45, links, kenn), kenn)
+
+
+## Blatt eines Effekts in den Tönen einer Kennfarbe: nach Helligkeit auf dunkel/mittel/hell der Kennfarbe, der helle
+## Kern bleibt Weiß/Hellgrau (Glanz). Einmal je Blatt und Wahl umgefärbt.
+var _fx_kenn := {}
+const FX_TOENE := {"glut": ["7a4a2f", "d0503a", "e8945a"]}   # eigene Töne für Turm-Effekte (Lanze: Waffenglut)
+
+func _fx_blatt_kenn(n: String, kenn: String) -> Texture2D:
+	if kenn == "" or not (TruppenGrafik.KENNFARBE.has(kenn) or FX_TOENE.has(kenn)):
+		return _fx_blatt(n)
+	var schluessel := n + "|" + kenn
+	if not _fx_kenn.has(schluessel):
+		var b := _fx_blatt(n).get_image()
+		if b.is_compressed():
+			b.decompress()
+		b.convert(Image.FORMAT_RGBA8)
+		var t: Array = FX_TOENE[kenn] if FX_TOENE.has(kenn) else TruppenGrafik.KENNFARBE[kenn]
+		var toene := [Color(str(t[0])), Color(str(t[1])), Color(str(t[2])), Color("e5e8e7")]
+		for y in b.get_height():
+			for x in b.get_width():
+				var c := b.get_pixel(x, y)
+				if c.a8 == 0:
+					continue
+				var l := 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+				var neu: Color = toene[0 if l < 0.3 else (1 if l < 0.55 else (2 if l < 0.93 else 3))]
+				neu.a = c.a
+				b.set_pixel(x, y, neu)
+		_fx_kenn[schluessel] = ImageTexture.create_from_image(b)
+	return _fx_kenn[schluessel]
 
 
 func _fx_weiter(delta: float) -> void:
@@ -775,7 +1015,7 @@ func _fx_ende(n: String) -> int:
 	return int(d[9]) if int(d[9]) > 0 else int(d[3])
 
 
-func _fx_bild(n: String, bild: int, pos: Vector2, gr: float, spiegeln: bool, winkel: float) -> void:
+func _fx_bild(n: String, bild: int, pos: Vector2, gr: float, spiegeln: bool, winkel: float, kenn: String = "") -> void:
 	var d: Array = FX[n]
 	var b := bild % int(d[3])
 	var w := float(d[1])
@@ -783,13 +1023,13 @@ func _fx_bild(n: String, bild: int, pos: Vector2, gr: float, spiegeln: bool, win
 	var quelle := Rect2((b % int(d[4])) * w, (b / int(d[4])) * h, w, h)
 	var s := 2.0 * gr * (float(d[10]) if d.size() > 10 else 1.0)
 	draw_set_transform(pos, winkel, Vector2(s * (-1.0 if spiegeln else 1.0), s))
-	draw_texture_rect_region(_fx_blatt(n), Rect2(-float(d[5]), -float(d[6]), w, h), quelle)
+	draw_texture_rect_region(_fx_blatt_kenn(n, kenn), Rect2(-float(d[5]), -float(d[6]), w, h), quelle)
 
 
 func _zeichne_fx() -> void:
 	for e: Dictionary in _fx:
-		_fx_bild(e["n"], int(float(e["t"]) * float(FX[e["n"]][7])), e["pos"], e["gr"], e["flip"], 0.0)
+		_fx_bild(e["n"], int(float(e["t"]) * float(FX[e["n"]][7])), e["pos"], e["gr"], e["flip"], 0.0, str(e.get("k", "")))
 	for g: Dictionary in _geschosse:
 		var p: Vector2 = (g["von"] as Vector2).lerp(g["nach"], clampf(float(g["t"]) / float(g["dauer"]), 0.0, 1.0))
-		_fx_bild(g["n"], int(float(g["t"]) * 30.0), p, g["gr"], false, ((g["nach"] as Vector2) - (g["von"] as Vector2)).angle())
+		_fx_bild(g["n"], int(float(g["t"]) * 30.0), p, g["gr"], false, ((g["nach"] as Vector2) - (g["von"] as Vector2)).angle(), str(g.get("k", "")))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -35,6 +35,26 @@ holo_grund.png          4×4        Hologramm-Grund (Abtastzeilen), wird gekache
 Die Wälle der Hintergrund-Verteidigung sind Silhouetten (dunkle Blöcke mit Leuchtkante, im Code), die Hügel nutzen
 boden.png. Bühne „Klippe“: der Fels nimmt wall_seite.png (zerklüftet, gefleckt), oben boden.png; die Anhöhe boden.png.
 
+Ansicht „Klippe 2“ (30.11., Runde 1+2 aus szene_kandidaten/): eigener Ordner klippe2/ mit denselben Namen – fehlt dort
+ein Bild, gilt das aus szene/. Ausblick und Klippe bleiben unverändert.
+Datei (klippe2/)        jetzt      Einsatz
+----------------------  ---------  ----------------------------------------------------------------------------
+himmel_abend.png        400×179    Himmelbild (Kandidat unten um ein Fünftel gekürzt, gespiegelt: Sonne rechts);
+                                   Unterkante knapp unter dem Horizont, darüber eine Wolkenschicht im Code
+himmel_nacht.png        400×224    dasselbe nachts
+berge.png               400×160    ferne Berge (berge_fern); davor eine dunklere Kopie, leicht versetzt
+boden.png               128×128    Talboden und Gras auf den Terrassen, nahtlos (1 Bild = 16 Felder)
+fels_wand.png           128×128    Felswände der Terrassen und der Klippe, nahtlos
+weg.png                 128×128    Myriaden-Weg: senkrechter Streifen, längs des Wegs gekachelt
+klippe.png              200×200    tragender Fels unter der Plattform (genutzt ab Zeile 84, ohne Geländer; Mond entfernt)
+wall_oben.png           128×128    Deckplatte der Plattform und der Wallstücke vorn
+wall_front.png          128×128    Front mit Leuchtstreifen; wall_leucht.png = Maske des Streifens (nachts hell)
+baeume.png              192×64     Bäume, an leeren Spalten getrennt; drei Tiefen (hinten 0,5×, Mitte 1×, vorn 1,5×)
+felsen.png              192×48     Felsen, ebenso
+hq.png                  160×128    Myriaden-HQ hinten rechts (hq_fern)
+Auf die Palette (assets/neu/palette.gpl, STIL.md) reduziert: alle außer Himmel und Berge (Pauls Wahl 30.11.: dort
+bleiben die Verläufe). Bei neuen Fassungen: gleiche Namen in klippe2/, Seitenverhältnis halten.
+
 „N×1 quadr.“ = ein waagerechter Streifen gleich großer, quadratischer Bilder (Breite = N × Höhe). Füße unten in der
 Mitte; der leere Rand unter den Füßen wird automatisch erkannt (Schatten sitzt unter den Füßen).
 * Logo: bei einem größeren Bild bleibt die Größe auf dem Schirm gleich (Breite 217 UI-Pixel).

@@ -72,15 +72,40 @@ func _start(mit_ausfall: String = "") -> void:
 func _initialize() -> void:
 	_los()
 
+
+## 30.11.: die Season-1-Kopien im Benutzerordner wieder entfernen (nur .json in diesem Testordner).
+func _leere(ordner: String) -> void:
+	var d := DirAccess.open(ordner)
+	if d == null:
+		return
+	for datei in d.get_files():
+		if datei.ends_with(".json"):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ordner + "/" + datei))
+
 func _los() -> void:
 	await process_frame
 	Online.attrappe = _netz
+	# 30.11.: Der eingebaute Pool ist Season 0 und wird nie mehr nachgeladen.
+	_tabelle()
+	await _start()
+	pruefe(hochgeladen.is_empty() and bestand_rufe == 0, "Season-0-Dateien im eingebauten Pool: kein Upload, keine Nachfrage (%s, %d)" % [str(hochgeladen), bestand_rufe])
+	# Für die übrigen Fälle: dieselben Dateien als Season-1-Kopien im Benutzerordner
+	var kopie := "user://pooltest_pool/"
 	for art: String in ["verteidigung", "angriff"]:
 		var o := "res://Phantom Dateien/" + str(Phantom.UNTERORDNER[art])
+		var ziel := kopie + str(Phantom.UNTERORDNER[art])
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ziel))
+		_leere(ziel)   # Reste eines früheren Laufs
 		eingebaut[art] = []
 		for datei: String in DirAccess.open(o).get_files():
-			if datei.ends_with(".json") and int(Phantom.lade(o + "/" + datei).get("phantom_version", 1)) >= Phantom.PHANTOM_VERSION:
+			var d := Phantom.lade(o + "/" + datei)
+			if datei.ends_with(".json") and int(d.get("phantom_version", 1)) >= Phantom.PHANTOM_VERSION:
+				d["season"] = Phantom.SEASON
+				var f := FileAccess.open(ziel + "/" + datei, FileAccess.WRITE)
+				f.store_string(JSON.stringify(d))
+				f.close()
 				eingebaut[art].append(datei)
+	Online.pool_wurzel = kopie
 	var v: Array = eingebaut["verteidigung"]
 	var a: Array = eingebaut["angriff"]
 	print("eingebaut: %d Verteidigungen, %d Angriffe" % [v.size(), a.size()])
@@ -140,5 +165,8 @@ func _los() -> void:
 	pruefe(hochgeladen.is_empty() and bestand_rufe == 0 and Online.zustand == "offline", "ohne Liste kein Abgleich")
 
 	Online.attrappe = Callable()
+	Online.pool_wurzel = "res://Phantom Dateien/"
+	for art: String in ["verteidigung", "angriff"]:
+		_leere(kopie + str(Phantom.UNTERORDNER[art]))
 	print("TEST POOL OK" if fehler.is_empty() else "TEST POOL FEHLER: %s" % ", ".join(fehler))
 	quit(0 if fehler.is_empty() else 1)

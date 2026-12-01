@@ -9,6 +9,11 @@ extends RefCounted
 ## Regel-Felder: "tu" (Aktion), "ab"/"bis" (Runden), "max" (Anzahl), "reserve" (so viel Geld bleibt übrig).
 ## Aktionen: fabrik, waelle, stellung, turm (arten), stufe (art, zu = Zielstufe), batterie, form (shape, arten), pliplop,
 ## truppenturm, mg_stufe, brakk.
+## 28.11.: "nur_gratis" (waelle: nur solange der Wall nichts kostet), "nach_brakk" (Regel erst, wenn Brakk gekauft ist);
+## Kaufplan-Feld "rest_nach_brakk": auch der Auffang unten wartet auf Brakk.
+## 29.11.: Reaktionsregeln "leck", "sprenger", "konter", "fabrik_bedraengt" (reaktionen.gd) laufen je Bauphase einmal vor
+## allen anderen. Eine Wallform mit "stufen" (stufen.gd) wächst: Gratis-Wälle aller fälligen Stufen sofort, bezahlte
+## Wälle, Panzer und Formtürme dort, wo "waelle" in der Regelliste steht (ohne "je_runde"; "reserve" der Regel gilt).
 ##
 ## Abwandlung (0–3) und Stufe-3-Wahl (A/B) würfelt der Labor-Lauf je Partie aus (Zuschnitt B) und speichert sie mit.
 
@@ -39,6 +44,15 @@ var _pliplop_zahl := 0
 var _waelle_diese_phase := 0   # je_runde gilt für die ganze Bauphase
 var zaehler := {"nicht_baubar": 0, "plan_felder": 0, "gekauft": 0}
 var _rng := RandomNumberGenerator.new()
+var reaktiv := true                # Labor-Option reaktiv=0: die vier Reaktionsregeln bleiben aus (Kontrolle)
+var reaktionen := Reaktionen.new()
+var _stufen_geplant := {}          # Nummer der Stufe -> true
+var _stufen_merker := {}           # was spätere Stufen von früheren brauchen
+
+
+## Hat der Kaufplan Reaktionsregeln?
+func hat_reaktionen() -> bool:
+	return (kaufplan.get("regeln", []) as Array).any(func(r: Dictionary) -> bool: return str(r["tu"]) in Reaktionen.NAMEN)
 
 
 static func lade_json(datei: String) -> Variant:
@@ -59,7 +73,10 @@ func _init(p_wallform: Dictionary, p_kaufplan: Dictionary, p_variante: int, p_wa
 
 func kaufe(bot: BotApi) -> void:
 	var s: Node = bot.spiel
-	if not _geplant and s.welle >= Werte.WAELLE_AB_WELLE:
+	reaktionen.phase.clear()
+	if wallform.has("stufen"):
+		_plane_stufen(bot)
+	elif not _geplant and s.welle >= Werte.WAELLE_AB_WELLE:
 		_plane_waelle(bot)
 		_geplant = true
 	if str(kaufplan.get("art", "")) == "zufall":
@@ -71,6 +88,8 @@ func kaufe(bot: BotApi) -> void:
 	# Auffang: was die Regeln übrig lassen, geht in Ausbau und Breite (sonst liegt Geld ungenutzt herum)
 	if bool(kaufplan.get("rest", true)):
 		for r: Dictionary in [{"tu": "stufe", "art": "fabrik", "zu": 3, "reserve": 150}, {"tu": "fabrik", "max": 14, "reserve": 150}, {"tu": "stellung", "max": 30, "reserve": 150}]:
+			if bool(kaufplan.get("rest_nach_brakk", false)):
+				r = r.merged({"nach_brakk": true})
 			regeln.append(r)
 	if anfuehrer == "brakk" and mit_figur:
 		regeln.push_front({"tu": "brakk", "ab": int(kaufplan.get("brakk_ab", 6))})
@@ -79,12 +98,22 @@ func kaufe(bot: BotApi) -> void:
 	_extra = int((kaufplan.get("anfuehrer_reserve", {}) as Dictionary).get(anfuehrer, 0))
 	if anfuehrer == "brakk" and mit_figur and s.kommandant == null and s.welle >= int(kaufplan.get("brakk_ab", 6)):
 		_extra += Werte.KOSTEN_KOMMANDANT
+	# Reaktionen zuerst, je Bauphase einmal (nicht beim Nachkaufen im Gegenangriff)
+	if reaktiv and s.phase == 0:
+		for r: Dictionary in regeln:
+			if str(r["tu"]) in Reaktionen.NAMEN:
+				reaktionen.fuehre_aus(bot, str(r["tu"]), _extra)
+	regeln = regeln.filter(func(r: Dictionary) -> bool: return not str(r["tu"]) in Reaktionen.NAMEN)
+	if wallform.has("stufen") and _baue_stufen(bot, {"tu": "waelle"}, true):
+		zaehler["gekauft"] += 1
 	for runde_durchlauf in 60:
 		var gekauft := false
 		for r: Dictionary in regeln:
 			if s.welle < int(r.get("ab", 1)) or s.welle > int(r.get("bis", 99)):
 				continue
 			if s.welle < sparen_bis and not bool(r.get("immer", false)):
+				continue
+			if bool(r.get("nach_brakk", false)) and s.kommandant == null:
 				continue
 			var _ok := _regel(bot, r)
 			if OS.get_environment("TD_BW_DEBUG") != "" and s.welle >= int(OS.get_environment("TD_BW_DEBUG")):
@@ -119,11 +148,15 @@ func _regel(bot: BotApi, r: Dictionary) -> bool:
 			if z == Karte.KEINE or not bot.baue(z, "fabrik")["ok"]:
 				return false
 			var gewichte: Array = kaufplan.get("einheiten", [1, 1, 1])
-			var e := _gewichtet(gewichte)
-			if EINHEITEN[e] != "technogunner":
-				bot.fabrik_einheit(z, EINHEITEN[e])
+			var truppe: String = EINHEITEN[_gewichtet(gewichte)]
+			if not reaktionen.wunsch_truppen.is_empty():
+				truppe = str(reaktionen.wunsch_truppen.pop_front())   # Konter oder bedrängte Fabrik
+			if truppe != "technogunner":
+				bot.fabrik_einheit(z, truppe)
 			return true
 		"waelle":
+			if wallform.has("stufen"):
+				return _baue_stufen(bot, r, bool(r.get("nur_gratis", false)))
 			# Der ganze Plan bleibt stehen: gesprengte Wälle werden in späteren Runden wieder aufgebaut.
 			# Felder, die einmal nicht baubar waren (Weg zu, Gelände), werden nicht wieder versucht.
 			var gebaut := 0
@@ -144,6 +177,8 @@ func _regel(bot: BotApi, r: Dictionary) -> bool:
 						_merke_ausbau(p)
 					continue
 				var preis: int = s.kosten_bei(z, Karte.WALL)
+				if bool(r.get("nur_gratis", false)) and preis > 0:
+					break
 				if _frei_geld(s, r) - preis < 0:
 					break
 				if bot.baue(z, "wall")["ok"]:
@@ -161,8 +196,13 @@ func _regel(bot: BotApi, r: Dictionary) -> bool:
 		"stellung":
 			if _zahl_ausbau(k, Karte.STELLUNG) >= int(r.get("max", 99)) or _frei_geld(s, r) < s.kosten(Karte.STELLUNG):
 				return false
-			var z := _stellung_feld(bot)
-			return z != Karte.KEINE and bot.baue(z, "stellung")["ok"]
+			var z := _flanken_feld(bot) if reaktionen.flanken_stellungen > 0 else Karte.KEINE
+			if z == Karte.KEINE:
+				z = _stellung_feld(bot)
+			if z == Karte.KEINE or not bot.baue(z, "stellung")["ok"]:
+				return false
+			reaktionen.flanken_stellungen = maxi(0, reaktionen.flanken_stellungen - 1)
+			return true
 		"turm":
 			if _zahl_ausbau(k, Karte.TURM) >= int(r.get("max", 99)) or _frei_geld(s, r) < Werte.KOSTEN_TURM:
 				return false
@@ -271,6 +311,78 @@ func _wahlen(bot: BotApi, z: Vector2i) -> Array:
 		liste.remove_at(i)
 		liste.push_front(erste)
 	return liste
+
+
+# ------------------------------------------------------------------ Ausbaustufen
+
+func _plane_stufen(bot: BotApi) -> void:
+	var s: Node = bot.spiel
+	if s.phase != 0 or s.welle < Werte.WAELLE_AB_WELLE:
+		return
+	var stufen: Array = wallform["stufen"]
+	for i in stufen.size():
+		if _stufen_geplant.has(i) or s.welle < int(stufen[i]["ab"]):
+			continue
+		_stufen_geplant[i] = true
+		var vorher := _plan_waelle.size()
+		zaehler["nicht_baubar"] += Stufen.plane(bot, stufen[i], _stufen_merker, _plan_waelle, variante)
+		zaehler["plan_felder"] += _plan_waelle.size() - vorher
+
+
+## Alles Fällige bauen: Wälle (auch gesprengte wieder), Panzer, zuletzt die Formtürme. nur_gratis = nur Gratis-Wälle.
+## Was einmal nicht ging, obwohl das Geld reichte (Feld belegt, Gegnerweg wäre zu), wird nicht wieder versucht.
+func _baue_stufen(bot: BotApi, r: Dictionary, nur_gratis: bool) -> bool:
+	var s: Node = bot.spiel
+	var k: Karte = s.karte
+	if s.phase != 0:
+		return false
+	var gebaut := false
+	for p: Dictionary in _plan_waelle:
+		var z: Vector2i = p["z"]
+		if bool(p.get("nie", false)):
+			continue
+		if k.inhalt(z) == Karte.FREI:
+			var preis: int = s.kosten_bei(z, Karte.WALL)
+			if preis > 0 and (nur_gratis or _frei_geld(s, r) - preis < 0):
+				continue
+			if Wegbau.offen_mit(k, [z]) and bot.baue(z, "wall")["ok"]:
+				gebaut = true
+		if k.inhalt(z) != Karte.WALL:
+			if not p.has("gebaut_einmal"):
+				p["nie"] = true
+				zaehler["nicht_baubar"] += 1
+			continue
+		p["gebaut_einmal"] = true
+		if str(p["aus"]) != "" and not p.has("gemerkt"):
+			p["gemerkt"] = true
+			_merke_ausbau(p)
+		if not nur_gratis and bool(p.get("panzer", false)) and not k.panzer.has(z) and _frei_geld(s, r) >= Werte.KOSTEN_PANZER:
+			if bot.baue(z, "panzer")["ok"]:
+				gebaut = true
+	if nur_gratis:
+		return gebaut
+	for p: Dictionary in _plan_waelle:
+		var z: Vector2i = p["z"]
+		if str(p.get("turm", "")) == "" or k.inhalt(z) != Karte.WALL or k.ausbau.has(z) or _frei_geld(s, r) < Werte.KOSTEN_TURM:
+			continue
+		k.turm_wunsch = str(p["turm"])
+		if bot.baue(z, "turm")["ok"]:
+			gebaut = true
+		k.turm_wunsch = ""
+	return gebaut
+
+
+## Freier Erdwall, von dem eine Stellung den Gegnerweg am meisten von der Seite oder von hinten bestreicht.
+func _flanken_feld(bot: BotApi) -> Vector2i:
+	var r := Wegbau.route(bot.spiel.karte)
+	var bestes := Karte.KEINE
+	var wert := 0
+	for z: Vector2i in _wall_felder_nach_weg(bot):
+		var w := Reaktionen.flanken_wert(r, z)
+		if w > wert and not _reserviert_fuer_turm(z) and bot.spiel.bau_hindernis(z, Karte.STELLUNG) == "":
+			wert = w
+			bestes = z
+	return bestes
 
 
 # ------------------------------------------------------------------ Wallformen

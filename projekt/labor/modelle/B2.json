@@ -1,0 +1,19 @@
+{
+	"_name": "Basismodell B2 (29.11.): F-neu ohne Checkpoint-Gold, Prämien als Beute – am Rundenende erst die Beute (Abzug je verlorenem Leben), dann Zinsen auf den Kontostand, dann der Rundenwert",
+	"WAELLE_AB_WELLE": 1,
+	"STARTPAKET_WAELLE": 0,
+	"NACHSCHUB_WAELLE": 5,
+	"NACHSCHUB_STELLUNGEN": 1,
+	"NACHSCHUB_WAELLE_VERFALLEN": true,
+	"STANDARD_BUDGET": 150,
+	"ZINS_STAFFEL": [[100, 0.2], [200, 0.1], [400, 0.05], [999999, 0.01]],
+	"ZINS_AB_RUNDE": 1,
+	"ZINS_LECK_SPERRE": true,
+	"ZINS_CP_FAKTOR": true,
+	"BONUS_LISTE": [150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 200],
+	"BONUS_JE_CHECKPOINT": 0,
+	"PRAEMIE_FAKTOR": 1.5,
+	"PRAEMIE_AM_ENDE": true,
+	"BEUTE_ABZUG_JE_LEBEN": 0.1,
+	"BEUTE_ABZUG_MAX": 0.5
+}

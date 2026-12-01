@@ -105,6 +105,7 @@ func starte_angriff(pfad: String) -> bool:
 				ersatz.append(f["pfad"])
 	spiel._gegner_name = str(phantom.get("spieler", ""))   # 25.11.: für „Revanche gegen …“
 	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # 19.11.: das Phantom verteidigt mit den Regeln seines Anführers
+	regeln_des_phantoms()   # 30.11.
 	spiel.leben = Werte.start_leben()
 	spiel.setze_checkpoints(phantom["karte"]["checkpoints"])
 	spiel._setze_runde(mini(Phantom.ANGRIFF_AB_RUNDE, maxi(runden(), 1)))   # 25.11. (Paul): ab Runde 8, mit dem Bau von dann
@@ -137,6 +138,13 @@ func _taktik_fuehrung() -> void:
 			"ziel": func() -> Rect2: return (hud.start.get_global_transform() * Rect2(Vector2.ZERO, hud.start.size)) if hud != null and hud.start != null else Rect2(),
 			"fertig": func() -> bool: return spiel.phase != BAU},
 	], "TAKTIKPLANER")
+
+
+## 30.11.: Angriff – der Bau verteidigt mit den Stufen-Regeln seiner Aufnahme (Stufe-2-Karte, Besatzung; alte Phantome
+## ohne „regeln“ mit den alten Stufen). Die Economy zählt hier nicht: der Angreifer hat sein festes Budget je Runde.
+func regeln_des_phantoms() -> void:
+	var r: Variant = phantom.get("regeln", {})
+	Werte.stufen_herstellen((r as Dictionary).get("stufen", []) if r is Dictionary else [])
 
 
 ## Angriff: so viele Runden hat das Verteidigungs-Phantom aufgezeichnet.
@@ -321,6 +329,7 @@ func _ersatz_uebernimmt(neu: Dictionary) -> void:
 	aktiv_pfad = str(neu.get("_pfad", ""))
 	phantom.erase("_pfad")
 	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # 19.11.: Ersatz-Phantom mit seinem Anführer
+	regeln_des_phantoms()   # 30.11.
 	spiel.leben = Werte.start_leben()
 	spiel.setze_checkpoints(phantom["karte"]["checkpoints"])
 	var b: Array = phantom["karte"].get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y])

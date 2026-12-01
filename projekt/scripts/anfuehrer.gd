@@ -8,7 +8,7 @@ extends RefCounted
 ## Felder: id, name, initiale (Porträt-Platzhalter), farbe, kurz, perks (drei Zeilen), nachteile, erfolg, rangliste.
 
 const LISTE: Array[Dictionary] = [
-	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/bau_brakk.png",   # 20.11. (Paul): echtes Porträt; die anderen folgen zum 30.11.
+	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 30.11.: neues Brakk-Porträt (brakk_portrait_final_v2, auf 48 px gerastert; vorher bau_brakk.png)
 		"kurz": "Kommandant des Technoclans. Alles wie gewohnt.",
 		"perks": ["Figur Brakk [8]: 500, einmal je Partie", "Alle Bauwerke ohne Grenzen", "Bewährte Regeln, ohne Überraschungen"],
 		"nachteile": ["Keine – Allrounder – balancierte Spielerfahrung"],
@@ -23,7 +23,7 @@ const LISTE: Array[Dictionary] = [
 		"perks": ["Fabriken halber Preis, gleich auf Stufe 2 (190), Stufen 25 % billiger", "MG-Stellung (50) mit eigenem Ausbau: 50 / 100 / 225 – die Truppe darin ist nur Besatzung", "Stufe 4 (800): Elite-Truppe (+50 % Leben, +40 % Schaden)"],
 		"nachteile": ["Je Fabrik nur 1 Truppe (auch spezialisiert)", "Türme nur bis Stufe 2", "Kein Schildgenerator"],
 		"erfolg": "ausbilder", "rangliste": true},
-	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"),
+	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond)
 		"kurz": "Zum Spaß: Wirtschaft und Aufträge.",
 		"perks": ["Je Runde 1–4 Aufträge, Leicht bis Wahnsinn: Lohn bis 2 Rundenboni, dazu Gratis-Fabriken und Leben", "Zinsen bis 100, Prämien ×1,5", "Abriss gibt immer 100 % zurück"],
 		"nachteile": ["10 statt 15 Leben, Erdwälle kosten 15", "Pflicht-Aufträge strafen (Leben oder Budget)", "Zählt nicht für Rangliste und Phantome"],

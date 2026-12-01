@@ -1,5 +1,5 @@
 {
-	"_hinweis": "Regeln von oben nach unten; die erste, die kauft, startet den Durchlauf neu. Felder: tu, ab, bis, max, reserve, je_runde, arten, art (stufe), zu (Zielstufe bei stufe und mg_stufe), zuerst_hoch. anfuehrer: Zusatzregeln je Anführer (hinten angehängt). anfuehrer_reserve: Rücklage für alle Regeln außer den ersten zwei Fabriken. einheiten: Gewichte technogunner/scharfschuetze/plasmawerfer für neue Fabriken. schwerpunkt: Anteil des Gegnerwegs, um den herum gebaut wird.",
+	"_hinweis": "Regeln von oben nach unten; die erste, die kauft, startet den Durchlauf neu. Felder: tu, ab, bis, max, reserve, je_runde, arten, art (stufe), zu (Zielstufe bei stufe und mg_stufe), zuerst_hoch, nur_gratis (waelle: nur solange der Wall nichts kostet), nach_brakk (Regel gilt erst, wenn Brakk gekauft ist). rest_nach_brakk: auch der Auffang (Rest ausgeben) wartet auf Brakk. Reaktionen leck, sprenger, konter, fabrik_bedraengt: je Bauphase einmal, vor allen anderen Regeln (scripts/labor/reaktionen.gd). anfuehrer: Zusatzregeln je Anführer (hinten angehängt). anfuehrer_reserve: Rücklage für alle Regeln außer den ersten zwei Fabriken. einheiten: Gewichte technogunner/scharfschuetze/plasmawerfer für neue Fabriken. schwerpunkt: Anteil des Gegnerwegs, um den herum gebaut wird.",
 	"_anfuehrer": {
 		"irrtuermer": [{"tu": "pliplop", "ab": 3, "max": 2}, {"tu": "truppenturm", "ab": 4, "max": 1}, {"tu": "stufe", "art": "pliplop", "zu": 4}, {"tu": "stufe", "art": "turm", "zu": 4, "ab": 10}],
 		"sonde7": [{"tu": "mg_stufe", "zu": 3}, {"tu": "stufe", "art": "fabrik", "zu": 4, "ab": 12}],
@@ -29,6 +29,10 @@
 		{"tu": "fabrik", "max": 6},
 		{"tu": "stufe", "art": "fabrik", "zu": 2}]},
 	"K4": {"name": "Gemischt", "einheiten": [1, 1, 1], "schwerpunkt": 0.45, "regeln": [
+		{"tu": "leck"},
+		{"tu": "sprenger"},
+		{"tu": "konter"},
+		{"tu": "fabrik_bedraengt"},
 		{"tu": "fabrik", "max": 4},
 		{"tu": "waelle", "je_runde": 6},
 		{"tu": "stellung", "max": 4},
@@ -56,9 +60,38 @@
 		{"tu": "stufe", "art": "turm", "zu": 3},
 		{"tu": "fabrik", "max": 6}]},
 	"K7": {"name": "Breit ohne Ausbau", "einheiten": [1, 1, 1], "schwerpunkt": 0.45, "regeln": [
+		{"tu": "leck"},
+		{"tu": "sprenger"},
+		{"tu": "konter"},
+		{"tu": "fabrik_bedraengt"},
 		{"tu": "fabrik", "max": 12},
 		{"tu": "waelle", "je_runde": 12},
 		{"tu": "stellung", "max": 20},
 		{"tu": "turm", "max": 10}]},
+	"K8": {"name": "Batterie-Schwerpunkt", "einheiten": [1, 1, 1], "schwerpunkt": 0.45, "regeln": [
+		{"tu": "fabrik", "max": 3},
+		{"tu": "waelle", "je_runde": 6},
+		{"tu": "batterie", "max": 2, "ab": 3},
+		{"tu": "stufe", "art": "fabrik", "zu": 2, "zuerst_hoch": false},
+		{"tu": "batterie", "max": 4, "ab": 6},
+		{"tu": "stufe", "art": "batterie", "zu": 2},
+		{"tu": "stellung", "max": 4},
+		{"tu": "batterie", "max": 6, "ab": 10},
+		{"tu": "stufe", "art": "batterie", "zu": 3},
+		{"tu": "fabrik", "max": 6},
+		{"tu": "stufe", "art": "fabrik", "zu": 3}]},
+	"K11": {"name": "Brakk-Rush", "einheiten": [1, 1, 1], "schwerpunkt": 0.45, "rest_nach_brakk": true, "regeln": [
+		{"tu": "leck"},
+		{"tu": "sprenger"},
+		{"tu": "konter"},
+		{"tu": "fabrik_bedraengt"},
+		{"tu": "brakk"},
+		{"tu": "fabrik", "max": 2, "bis": 5},
+		{"tu": "waelle", "je_runde": 5, "bis": 5, "nur_gratis": true},
+		{"tu": "stellung", "max": 2, "bis": 5},
+		{"tu": "fabrik", "max": 12, "nach_brakk": true},
+		{"tu": "waelle", "je_runde": 12, "nach_brakk": true},
+		{"tu": "stellung", "max": 20, "nach_brakk": true},
+		{"tu": "turm", "max": 10, "nach_brakk": true}]},
 	"Z": {"name": "Zufalls-Käufer", "art": "zufall"}
 }

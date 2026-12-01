@@ -186,6 +186,7 @@ func tick(delta: float) -> void:
 			if float(n[0]) <= 0.0:
 				nachschuss.erase(z)
 				_lanzenstrahl(von, n[1], farbe, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, schaden)
+				if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()
 		# Frost mit Schockfrost: eigener Takt, friert alle Gegner im Umkreis kurz ganz ein
 		var schock := float(karte.turm_wert(z, "schock_alle", 0.0))
 		if schock > 0.0:
@@ -198,6 +199,7 @@ func tick(delta: float) -> void:
 						getroffen = true
 				if getroffen:
 					effekte.welle(karte.mitte(z), weite, Color.WHITE, "frost", 0.5)
+					if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 					t = schock
 				else:
 					t = 0.25
@@ -206,15 +208,29 @@ func tick(delta: float) -> void:
 		if rest <= 0.0:
 			var durch: bool = karte.turm_wert(z, "durch_waelle", false)
 			var ziel: Gegner = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE if durch else z)   # Türme folgen derselben Sichtregel wie Stellungen
+			# 29.11. Stufen v2: Feuerleitung bzw. Späher für den Turm – der Turm übernimmt das Ziel seines Partners
+			var v2 := Werte.stufen_aktiv()
+			var fern: Gegner = null          # Ziel außerhalb der eigenen Reichweite oder Sicht (der Späher sieht es)
+			var strahl_weite := weite
+			if v2:
+				var geliehen: Dictionary = spiel.stufenwerk.turm_ziel(z, von, weite)
+				if not geliehen.is_empty():
+					ziel = geliehen["g"]
+					strahl_weite = maxf(float(geliehen["weite"]), von.distance_to(ziel.position) + Werte.ZELLE * 0.5)
+					if bool(geliehen["fern"]):
+						fern = ziel
+						spiel.stufenwerk._zaehle("spaeher_turm_fern")
 			if ziel != null:
+				var ziel_ort := ziel.position
 				rest = float(karte.turm_wert(z, "abklingzeit"))
 				match art_name:
 					"frost":
 						# Frostpuls: alle Gegner in Reichweite und Sicht werden verlangsamt
 						effekte.welle(karte.mitte(z), weite, farbe, "frost", 0.8)
+						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 						var sproede := float(karte.turm_wert(z, "sproede", 0.0))
 						for g in gegner.duplicate():
-							if is_instance_valid(g) and not spiel._geschuetzt(g) and von.distance_to(g.position) <= weite and karte.sicht_von_wall(z, von, g.position):
+							if is_instance_valid(g) and not spiel._geschuetzt(g) and ((von.distance_to(g.position) <= weite and karte.sicht_von_wall(z, von, g.position)) or (fern != null and g == fern)):
 								var sek := float(karte.turm_wert(z, "bremse_sek"))
 								var bt := float(karte.turm_wert(z, "bremse_tempo"))   # 19.11.: Stufe 2 bremst stärker
 								if g.gefroren <= 0.0:
@@ -227,14 +243,19 @@ func tick(delta: float) -> void:
 									g.sproede = maxf(g.sproede, sek)
 								if schaden > 0.0:
 									g.nimm_schaden(schaden)
+						if v2:
+							spiel.stufenwerk.turm_treffer(z, "frost", ziel_ort, schaden)
 					"lanze" when spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 						# 20.11.: Schritt 6c – erst Aufglühen, dann der Strahl auf Brakks Stelle von davor
 						spiel.brakk_geschosse.turm(z, von, "lanze", schaden, weite, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, int(karte.turm_wert(z, "strahlen", 1)), spiel.schadensquelle)
 					"lanze":
 						Ton.am_ort(spiel, "tc-arc", von)
 						# Strahl in gerader Linie bis zum Ende der Reichweite: trifft alles in der Linie (auch hinter Wällen)
-						var ende := von + (ziel.position - von).normalized() * weite
+						var ende := von + (ziel.position - von).normalized() * strahl_weite
 						_lanzenstrahl(von, ende, farbe, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, schaden)
+						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()
+						if v2:
+							spiel.stufenwerk.lanzen_linie(z, von, ende, schaden)
 						if int(karte.turm_wert(z, "strahlen", 1)) >= 2:
 							nachschuss[z] = [0.35, ende]
 					_ when spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
@@ -243,6 +264,8 @@ func tick(delta: float) -> void:
 						Ton.am_ort(spiel, "tc-heavy", von)
 						_turm_schuss(z, von, ziel.position, farbe)
 						ziel.nimm_schaden(schaden)
+						if v2:
+							spiel.stufenwerk.turm_treffer(z, art_name, ziel_ort, schaden)
 						if int(karte.turm_wert(z, "ziele", 1)) >= 2:
 							# Doppelschuss: der nächste andere Gegner in Reichweite und Sicht
 							var zweit: Gegner = null
@@ -252,8 +275,11 @@ func tick(delta: float) -> void:
 									zweit = g
 									nah = von.distance_to(g.position)
 							if zweit != null:
+								var zweit_ort := zweit.position
 								_turm_schuss(z, von, zweit.position, farbe, false)
 								zweit.nimm_schaden(schaden)
+								if v2:
+									spiel.stufenwerk.turm_treffer(z, art_name, zweit_ort, schaden)
 		abkling[z] = rest
 
 
@@ -273,7 +299,10 @@ func _turm_schuss(z: Vector2i, von: Vector2, nach: Vector2, farbe: Color, drehen
 
 
 func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, schaden: float) -> void:
-	spiel.strahl(von, ende, farbe, 6.0)
+	if Werte.grafik_neu:
+		effekte.lanzenstrahl(von, ende, 6.0)   # 1.12. (E6 C): Pixelstrahl in Waffenglut statt einer Linie
+	else:
+		spiel.strahl(von, ende, farbe, 6.0)
 	var betroffen: Array = []
 	for g in gegner:
 		if is_instance_valid(g) and not spiel._geschuetzt(g):
@@ -361,6 +390,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 				geheilt = true
 		if geheilt:
 			effekte.welle(m, weite, Color(art["farbe"]), "heil", 0.9)
+		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 	abkling[z] = rest
 
 

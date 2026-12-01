@@ -46,6 +46,8 @@ static func aktiv() -> bool:
 		return false
 	if attrappe.is_valid():
 		return true
+	if not Werte.ONLINE_SEASON_BEREIT:
+		return false   # 30.11.: bis die Datenbank die Season kennt, bleibt dieser Stand ganz offline
 	return OS.get_environment("TD_OFFLINE") == "" and DisplayServer.get_name() != "headless" or OS.get_environment("TD_ONLINE") != ""
 
 
@@ -134,20 +136,20 @@ static func lade_listen() -> void:
 	zustand = "laedt"
 	var ok := true
 	for art: String in ["angriff", "verteidigung"]:
-		var basis := "/rest/v1/phantome?select=%s&art=eq.%s&version=eq.%d&order=elo.desc&limit=300"
-		var l: Variant = await _anfrage(HTTPClient.METHOD_GET, (basis + "&archiviert=eq.false") % [FELDER, art, Phantom.PHANTOM_VERSION])   # 23.11.: ohne Archiv
+		var basis := "/rest/v1/phantome?select=%s&art=eq.%s&version=eq.%d&season=eq.%d&order=elo.desc&limit=300"   # 30.11.: nur die laufende Season
+		var l: Variant = await _anfrage(HTTPClient.METHOD_GET, (basis + "&archiviert=eq.false") % [FELDER, art, Phantom.PHANTOM_VERSION, Phantom.SEASON])   # 23.11.: ohne Archiv
 		if not (l is Array):   # 23.11.: Datenbank noch ohne Archiv-Spalte
-			l = await _anfrage(HTTPClient.METHOD_GET, basis % [FELDER, art, Phantom.PHANTOM_VERSION])
+			l = await _anfrage(HTTPClient.METHOD_GET, basis % [FELDER, art, Phantom.PHANTOM_VERSION, Phantom.SEASON])
 		if not (l is Array):   # 22.11.: Rückfall ohne das Anführer-Feld, falls die Abfrage damit scheitert
-			l = await _anfrage(HTTPClient.METHOD_GET, basis % [FELDER.split(",anfuehrer")[0], art, Phantom.PHANTOM_VERSION])
+			l = await _anfrage(HTTPClient.METHOD_GET, basis % [FELDER.split(",anfuehrer")[0], art, Phantom.PHANTOM_VERSION, Phantom.SEASON])
 		if l is Array:
 			listen[art] = l
 		else:
 			ok = false
 	# 23.11.: Spieler-Elo (fehlt die Tabelle noch, bleibt die Spieler-Ansicht leer – kein Grund für „offline“)
-	var sp: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=profil,art,spieler,elo,elo_max,spiele,siege,duelle&order=elo.desc&limit=500")   # 24.11.: beste Elo; 24.11. (72): duelle
+	var sp: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=profil,art,spieler,elo,elo_max,spiele,siege,duelle&season=eq.%d&order=elo.desc&limit=500" % Phantom.SEASON)   # 24.11.: beste Elo; 24.11. (72): duelle; 30.11.: Season
 	if not (sp is Array):
-		sp = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=profil,art,spieler,elo,spiele,siege&order=elo.desc&limit=500")   # Datenbank noch ohne elo_max
+		sp = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=profil,art,spieler,elo,spiele,siege&season=eq.%d&order=elo.desc&limit=500" % Phantom.SEASON)   # Datenbank noch ohne elo_max
 	spieler_listen = {"angriff": [], "verteidigung": []}
 	if sp is Array:
 		for e: Dictionary in (sp as Array):
@@ -166,13 +168,17 @@ static func lade_listen() -> void:
 			await lade_listen()
 
 
+## 30.11.: Ordner des eingebauten Pools (der Pooltest legt Season-1-Kopien in den Benutzerordner).
+static var pool_wurzel := "res://Phantom Dateien/"
+
+
 static func _pool_abgleich() -> bool:
 	var neu := false
 	for art: String in ["verteidigung", "angriff"]:
 		var da := {}
 		for e: Dictionary in listen[art]:
 			da[str(e["datei"])] = true
-		var o := "res://Phantom Dateien/" + str(Phantom.UNTERORDNER[art])
+		var o := pool_wurzel + str(Phantom.UNTERORDNER[art])
 		var dir := DirAccess.open(o)
 		if dir == null:
 			continue
@@ -180,7 +186,7 @@ static func _pool_abgleich() -> bool:
 			if not datei.ends_with(".json") or da.has(datei):
 				continue
 			var d := Phantom.lade(o + "/" + datei)
-			if d.is_empty() or int(d.get("phantom_version", 1)) < Phantom.PHANTOM_VERSION:
+			if d.is_empty() or int(d.get("phantom_version", 1)) < Phantom.PHANTOM_VERSION or Phantom.season(d) != Phantom.SEASON:   # 30.11.: nur die laufende Season
 				continue
 			# 25.11.: Die Liste ist ohne Archiv und endet nach 300 – ob die Datenbank die Datei kennt (egal von wem), eigens fragen
 			var bekannt: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/phantome?select=id&art=eq.%s&datei=eq.%s&limit=1" % [art, datei.uri_encode()])
@@ -199,7 +205,8 @@ static func hochladen(art: String, datei: String, daten: Dictionary, profil: Str
 	var antwort: Variant = await _anfrage(HTTPClient.METHOD_POST, "/rest/v1/rpc/phantom_hochladen", {
 		"p_art": art, "p_datei": datei, "p_spieler": str(daten.get("spieler", Profil.GAST)),
 		"p_profil": profil if profil != "" else Profil.id(), "p_version": int(daten.get("phantom_version", 1)),
-		"p_spalten": int((daten.get("karte", {}) as Dictionary).get("spalten", 28)), "p_wertung": wertung, "p_daten": daten})
+		"p_spalten": int((daten.get("karte", {}) as Dictionary).get("spalten", 28)), "p_wertung": wertung, "p_daten": daten,
+		"p_season": Phantom.season(daten)})   # 30.11.
 	if antwort is String and str(antwort) != "":
 		return str(antwort)
 	return ""
@@ -213,7 +220,8 @@ static func duell(angriff_id: String, verteidigung_id: String, ergebnis: float, 
 		return false
 	var koerper := {
 		"p_angriff": null if angriff_id == "" else angriff_id, "p_verteidigung": null if verteidigung_id == "" else verteidigung_id,
-		"p_ergebnis": clampf(ergebnis, 0.0, 1.0), "p_wertung": wertung, "p_spieler": Profil.name(), "p_profil": Profil.id()}
+		"p_ergebnis": clampf(ergebnis, 0.0, 1.0), "p_wertung": wertung, "p_spieler": Profil.name(), "p_profil": Profil.id(),
+		"p_season": Phantom.SEASON}   # 30.11.: Elo nur innerhalb der Season
 	if mensch != "":
 		koerper["p_mensch"] = mensch
 	await _anfrage(HTTPClient.METHOD_POST, "/rest/v1/rpc/duell_melden", koerper)
@@ -262,7 +270,7 @@ static func lauf(duelle: Array, nummer: String = "") -> bool:
 	for d: Dictionary in duelle:
 		liste.append({"id": d["id"], "s": clampf(float(d["s"]), 0.0, 1.0), "w": float(d["w"])})
 	var koerper := {"p_profil": Profil.id(), "p_spieler": Profil.name(),
-		"p_lauf": nummer if nummer != "" else lauf_nummer(), "p_duelle": liste}
+		"p_lauf": nummer if nummer != "" else lauf_nummer(), "p_duelle": liste, "p_season": Phantom.SEASON}   # 30.11.
 	await _anfrage(HTTPClient.METHOD_POST, "/rest/v1/rpc/angriff_lauf_melden", koerper)
 	return _letzte_ok   # 25.11.: auch „kam schon an“ (Antwort null) ist angekommen
 
@@ -485,7 +493,7 @@ static func eigene(art: String) -> Variant:
 	var id := Profil.id()
 	if id == "" or id == "pool":
 		return null
-	var l: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/phantome?select=id,elo,spiele,siege,wertung,erstellt,datei&art=eq.%s&profil=eq.%s&version=eq.%d&archiviert=eq.false&order=elo.asc" % [art, id.uri_encode(), Phantom.PHANTOM_VERSION])
+	var l: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/phantome?select=id,elo,spiele,siege,wertung,erstellt,datei&art=eq.%s&profil=eq.%s&version=eq.%d&season=eq.%d&archiviert=eq.false&order=elo.asc" % [art, id.uri_encode(), Phantom.PHANTOM_VERSION, Phantom.SEASON])
 	return l if l is Array else null
 
 
@@ -564,7 +572,7 @@ static func meine_elo(art: String) -> Dictionary:
 	var id := Profil.id()
 	if id == "" or id == "pool":
 		return {}
-	var l: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=elo,spiele&profil=eq.%s&art=eq.%s" % [id.uri_encode(), art])
+	var l: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/spieler_elo?select=elo,spiele&profil=eq.%s&art=eq.%s&season=eq.%d" % [id.uri_encode(), art, Phantom.SEASON])
 	if l is Array and not (l as Array).is_empty():
 		return (l[0] as Dictionary)
 	if l is Array:
@@ -588,7 +596,7 @@ static func lade_bericht(seit: String) -> void:
 	var id := Profil.id()
 	if id == "" or id == "pool" or not aktiv():
 		return
-	var meine: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/phantome?select=id,art,elo&profil=eq.%s&version=eq.%d" % [id.uri_encode(), Phantom.PHANTOM_VERSION])
+	var meine: Variant = await _anfrage(HTTPClient.METHOD_GET, "/rest/v1/phantome?select=id,art,elo&profil=eq.%s&version=eq.%d&season=eq.%d" % [id.uri_encode(), Phantom.PHANTOM_VERSION, Phantom.SEASON])
 	if not (meine is Array) or (meine as Array).is_empty():
 		return
 	var art_von := {}

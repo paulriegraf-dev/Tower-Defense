@@ -189,12 +189,14 @@ func _knoten_rechtecke(e: Dictionary) -> Array:
 	var x := TAFEL_R.position.x + 10.0
 	var y := TAFEL_R.position.y + 104.0
 	var war_zweig := false
+	var eng := pfad.size() > 6   # 29.11. Stufen v2: vier Zweige – enger, damit die Tafel reicht
 	for k: Dictionary in pfad:
 		if k.get("zweig", false) and not war_zweig:
 			x += 8.0   # Abstand vor der Gabelung
 			war_zweig = true
-		liste.append(Rect2(Vector2(x, y), Vector2(KNOTEN, KNOTEN)))
-		x += KNOTEN_SCHRITT
+		var kante := KNOTEN - 1.0 if eng else KNOTEN
+		liste.append(Rect2(Vector2(x, y), Vector2(kante, kante)))
+		x += KNOTEN_SCHRITT - 4.0 if eng else KNOTEN_SCHRITT
 	return liste
 
 
@@ -558,9 +560,9 @@ func _truppen_werte(d: Dictionary) -> Array:
 
 ## Werte einer Truppe mit Stufe-3-Fähigkeit (17.11.): echte Zahlen statt der Stufe-2-Werte.
 ## Höchstens 6 Felder – bei Bedarf ersetzt ein Fähigkeitswert das Tempo.
-func _faehigkeit_werte(id: String, f: String) -> Array:
+func _faehigkeit_werte(id: String, f: String, vorgabe: Dictionary = {}) -> Array:
 	var W := Werte
-	var d: Dictionary = W.einheit_daten(id, 3, f)
+	var d: Dictionary = vorgabe if not vorgabe.is_empty() else W.einheit_daten(id, 3, f)
 	var w := _truppen_werte(d)
 	var abk := float(d["abklingzeit"])
 	var dmg := float(d["schaden"])
@@ -626,7 +628,9 @@ func _truppe(id: String, unter: String, tut: Array, stellung: Array) -> Dictiona
 			"Die Fabrik legt sich auf diese Truppe fest und hält dafür eine mehr am Leben (%d statt %d)." % [W.MAX_JE_FABRIK + 1, W.MAX_JE_FABRIK],
 			"Danach lässt sich die Truppe dieser Fabrik nicht mehr wechseln."]]]},
 	]
-	if W.STUFE_2.has(id):
+	if _stufen_neu(id):
+		_pfad_stufen_v2(id, pfad)   # 29.11. Stufen v2
+	elif W.STUFE_2.has(id):
 		var s2: Dictionary = W.STUFE_2[id]
 		var w2 := _truppen_werte(Werte.einheit_daten(id, 2))
 		pfad.append({"kurz": "St. 2", "bild": _truppen_bild(id, 2), "werte": w2, "abschnitte": [["Stufe 2 · %d Budget" % W.KOSTEN_STUFE[1], Stil.GOLD, [str(s2["text"]) + "."]]]})
@@ -637,6 +641,84 @@ func _truppe(id: String, unter: String, tut: Array, stellung: Array) -> Dictiona
 				["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(s3["stark"]), "– " + str(s3["schwach"])]],
 				["Hinweis", Stil.TEXT_BLASS, ["Eine Fabrik wählt genau eine der drei Fähigkeiten."]]]})
 	return {"name": d["name"], "unter": unter, "marke": "aus der Fabrik", "marke_farbe": Stil.LEUCHT, "bild": grund, "werte": w, "pfad": pfad}
+
+
+## 29.11. Stufen v2: Zeigt die Übersicht die neuen Wahlen? In der Partie zählt der laufende Stand, im Startmenü der
+## Standard des Normalmodus (30.11.: Stufen v2 für alle drei Truppen).
+func _stufen_neu(id: String) -> bool:
+	if Werte.v2(id):
+		return true
+	var sp := get_tree().current_scene if is_inside_tree() else null
+	return sp != null and sp.get("_menue") != null
+
+
+## Werte nach dem Grundpaket der Stufe 2 (ohne Karte), mit den Aufschlägen einer Stufe-3-Fähigkeit.
+func _daten_v2(id: String, f: String = "") -> Dictionary:
+	var d: Dictionary = (Werte.EINHEITEN[id] as Dictionary).duplicate()
+	d["faehigkeit"] = f
+	Werte._stufe_2_v2(d, id, "")
+	if f == "bollwerk":
+		d["leben"] = float(d["leben"]) * Werte.BOLLWERK_LEBEN
+		d["schaden"] = float(d["schaden"]) * Werte.BOLLWERK_SCHADEN
+		d["reichweite"] = Werte.BOLLWERK_REICHWEITE
+	return d
+
+
+## Namen der Karten, die laut Partner-Tabelle gut (1) bzw. schlecht (-1) zusammenpassen.
+func _partner_namen(id: String, karte_id: String, wert: int, ist_stufe_2: bool) -> String:
+	var namen: Array = []
+	if ist_stufe_2:
+		var reihe: Dictionary = Werte.STUFEN_PARTNER.get(karte_id, {})
+		for f: String in reihe:
+			if int(reihe[f]) == wert:
+				var e: Dictionary = Werte.STUFE_3_BESATZUNG if f == "besatzung" else Werte.STUFE_3[id][f]
+				namen.append(tr(str(e["name"])))
+	else:
+		for w: String in Werte.STUFE_2_WAHL[id]:
+			if int((Werte.STUFEN_PARTNER.get(w, {}) as Dictionary).get(karte_id, 0)) == wert:
+				namen.append(tr(str(Werte.STUFE_2_WAHL[id][w]["name"])))
+	return ", ".join(PackedStringArray(namen))
+
+
+func _pfad_stufen_v2(id: String, pfad: Array) -> void:
+	var W := Werte
+	var abschnitte: Array = [["Stufe 2 · %d Budget · eine von vier Karten" % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(W.STUFE_2_GRUND_TEXT)]]]
+	for w: String in W.STUFE_2_WAHL[id]:
+		var e: Dictionary = W.STUFE_2_WAHL[id][w]
+		var zeilen: Array = [tr(str(e["text"])), tr("Daran zu sehen: %s") % tr(str(e["zeichen"])),
+			"+ " + tr(str(e["stark"])), "– " + tr(str(e["schwach"]))]
+		var gut := _partner_namen(id, w, 1, true)
+		var schlecht := _partner_namen(id, w, -1, true)
+		if gut != "":
+			zeilen.append(tr("Passt gut zu Stufe 3: %s") % gut)
+		if schlecht != "":
+			zeilen.append(tr("Falle: %s") % schlecht)
+		abschnitte.append(["%s · %s" % [tr(str(e["name"])), tr(str(W.STUFE_ART_NAMEN[e["art"]]))], Stil.LEUCHT, zeilen])
+	pfad.append({"kurz": "St. 2", "bild": _truppen_bild(id, 2), "werte": _truppen_werte(_daten_v2(id)), "abschnitte": abschnitte})
+	var drei: Dictionary = (W.STUFE_3[id] as Dictionary).duplicate()
+	drei["besatzung"] = W.STUFE_3_BESATZUNG
+	for f: String in drei:
+		var s3: Dictionary = drei[f]
+		var partner: Array = []
+		var gut := _partner_namen(id, f, 1, false)
+		var schlecht := _partner_namen(id, f, -1, false)
+		if gut != "":
+			partner.append(tr("Passt gut zu Stufe 2: %s") % gut)
+		if schlecht != "":
+			partner.append(tr("Passt schlecht zu: %s") % schlecht)
+		var text: Array = [tr(str(s3["text"]))]
+		if f == "brandfeld":
+			text.append(tr("Brennt mit %d %% des Einschlagschadens je Sekunde, %s s lang.") % [roundi(W.V2_BRANDFELD_SCHADEN * 100.0), _z(W.BRANDFELD_SEK)])
+		if s3.has("zeichen"):
+			text.append(tr("Daran zu sehen: %s") % tr(str(s3["zeichen"])))
+		var werte := _faehigkeit_werte(id, f, _daten_v2(id, f))
+		if f == "brandfeld":
+			werte[1] = ["Nachbrand", "%s s · %d %%/s" % [_z(W.BRANDFELD_SEK), roundi(W.V2_BRANDFELD_SCHADEN * 100.0)]]
+		pfad.append({"kurz": str(s3["name"]).split(" ")[0], "zweig": true, "bild": _truppen_bild(id, 3, f), "werte": werte, "abschnitte": [
+			["Stufe 3 · %s · %d Budget" % [tr(str(s3["name"])), W.KOSTEN_STUFE[2]], Stil.GOLD, text],
+			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]],
+			["Partner", Stil.LEUCHT, partner],
+			["Hinweis", Stil.TEXT_BLASS, ["Eine Fabrik wählt genau eine der vier Fähigkeiten."]]]})
 
 
 ## Formturm mit Ausbaupfad: Grund › Stufe 2 › eine von zwei Fähigkeiten.

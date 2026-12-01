@@ -386,7 +386,7 @@ func _karte_aufbauen() -> void:
 		return
 	var wahl := str(w("karte"))
 	var formationen: Array[String] = BrakkGebiete.formationen_b24() if bool(w("gebiete")) else Werte.ALARM_FORMATIONEN   # E3: die _b24-Fassungen
-	var phantome: Array = Phantom.liste("verteidigung") if Werte.SPALTEN == 28 else []
+	var phantome: Array = Phantom.liste("verteidigung", false, 0) if Werte.SPALTEN == 28 else []   # 30.11.: Season 0 (alte Regeln) – Befehl 24 bleibt, wie er war
 	if wahl == "":
 		wahl = formationen.pick_random()   # 20.11. (Paul): eine Formation aus [H] wie in Runde 20 (Phantom nur, wenn gewählt)
 	var stellungen: Array[Vector2i] = []

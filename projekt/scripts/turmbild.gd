@@ -25,6 +25,30 @@ const BILDER := {
 	"funk": ["tuerme/funk.png", Vector2(31, 61)],
 }
 
+## 30.11. (Einheiten-Grafik E3): animiertes Blatt je Turmart – Zeilen Stufe 1, 2, 3a, 3b (Reihenfolge `s3`),
+## Spalten 4 Ruhebilder + 4 Pulsbilder, Zelle 64. Fehlt das Blatt, gilt BILDER (Standbild, Stufen als Punkte).
+const BLAETTER := {
+	"frost": {"blatt": "tuerme/frost_v2.png", "anker": Vector2(30, 59), "s3": ["schockfrost", "sproede"]},
+	"funk": {"blatt": "tuerme/funk_v2.png", "anker": Vector2(31, 61), "s3": ["verstaerker", "peilsender"]},
+	"heil": {"blatt": "tuerme/heil_v2.png", "anker": Vector2(27, 61), "s3": ["lazarett", "instand"]},
+	"lanze": {"blatt": "tuerme/lanze_v2.png", "anker": Vector2(28, 61), "s3": ["durchschlag", "doppelstrahl"]},
+}
+const RUHE_SEK := 0.2    # je Ruhebild
+const PULS_SEK := 0.08   # je Pulsbild (nach `puls()` bzw. `feuert()`)
+## Schildgenerator (keine Stufen): 4 Ruhebilder nebeneinander, Kern pulst; sonst das Standbild
+const SCHILD_BLATT := "tuerme/schild_v2.png"
+
+
+## 30.11. (E3): Bild und Ausschnitt des Schildgenerators auf `z` (karte.gd und hd_ansicht.gd zeichnen ihn).
+static func schild_bild(k: Karte) -> Texture2D:
+	return k.neu_bild(SCHILD_BLATT if ResourceLoader.exists(Werte.NEU + SCHILD_BLATT) else "tuerme/schild.png")
+
+
+static func schild_quelle(z: Vector2i) -> Rect2:
+	if not ResourceLoader.exists(Werte.NEU + SCHILD_BLATT):
+		return Rect2(0, 0, 64, 64)
+	return Rect2(posmod(int(Time.get_ticks_msec() / 1000.0 / RUHE_SEK) + z.x * 3 + z.y * 5, 4) * 64, 0, 64, 64)
+
 ## 21.11. (Paul): Bildmaßstab je Turmart (Standard 2) – Truppenturm 70 %, PliPlop 75 %
 const MASSSTAB := {"truppen": 1.4, "pliplop": 1.5}
 
@@ -51,6 +75,11 @@ func feuert(ziel: Vector2) -> void:
 	schuss = 0.0
 
 
+## 30.11. (E3): Turm ohne Richtung (Frost, Heil …) pulst einmal – die Pulsbilder seines Blatts.
+func puls() -> void:
+	schuss = 0.0
+
+
 func _ready() -> void:
 	_bild = Sprite2D.new()
 	_bild.centered = false
@@ -67,7 +96,7 @@ func _process(delta: float) -> void:
 	var b := bild_info(karte, zelle, blick, schuss, 1.0)
 	var ms := massstab(str(karte.turm_art.get(zelle, "")))
 	_bild.scale = Vector2(ms, ms)
-	_bild.texture = b["bild"]
+	_bild.texture = TruppenGrafik.turm_licht(b["bild"], karte, zelle)   # 30.11.: Besatzung
 	_bild.region_rect = b["quelle"]
 	_bild.offset = -(b["anker"] as Vector2)
 	_bild.modulate = b["farbe"]
@@ -153,7 +182,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		b["anker"] = Platzhalter.PP_ANKER
 		b["quelle"] = Rect2(0, clampi(p_blick, 0, 7) * Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE)
 		return b
-	if art == "lanze":
+	if art == "lanze" and not _hat_blatt("lanze"):
 		var bildname := "lanze"
 		if stufe == 2:
 			bildname = "lan_s2"
@@ -161,6 +190,14 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 			bildname = "lan_doppel" if faehigkeit == "doppelstrahl" else "lan_durchschlag"
 		b["bild"] = k.neu_bild(BILDER[bildname][0])
 		b["anker"] = BILDER[bildname][1]
+	elif _hat_blatt(art):   # 30.11. (E3): Stufenbild + Ruhe-/Pulsanimation
+		var t: Dictionary = BLAETTER[art]
+		var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else 2 + maxi(0, (t["s3"] as Array).find(faehigkeit)))
+		var spalte := 4 + int(p_schuss / PULS_SEK) if p_schuss >= 0.0 and p_schuss < PULS_SEK * 4.0 \
+			else posmod(int(Time.get_ticks_msec() / 1000.0 / RUHE_SEK) + z.x * 3 + z.y * 5, 4)
+		b["bild"] = k.neu_bild(t["blatt"])
+		b["anker"] = t["anker"]
+		b["quelle"] = Rect2(spalte * 64, zeile * 64, 64, 64)
 	elif BILDER.has(art):
 		b["bild"] = k.neu_bild(BILDER[art][0])
 		b["anker"] = BILDER[art][1]
@@ -184,6 +221,10 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 	return b
 
 
+static func _hat_blatt(art: String) -> bool:
+	return BLAETTER.has(art) and ResourceLoader.exists(Werte.NEU + str(BLAETTER[art]["blatt"]))
+
+
 ## Zeichnet den Turm auf `z` mit Fußpunkt `fuss` (in Koordinaten von `ci`) – für die Bauvorschau der Karte.
 static func zeichne(ci: CanvasItem, k: Karte, z: Vector2i, fuss: Vector2, p_blick: int, p_schuss: float, alpha: float) -> void:
 	var b := bild_info(k, z, p_blick, p_schuss, alpha)
@@ -198,7 +239,7 @@ static func _beiwerk(ci: CanvasItem, k: Karte, z: Vector2i, fuss: Vector2, alpha
 	var art: String = k.turm_art.get(z, k.turm_form(z))
 	var stufe := int(k.turm_stufe.get(z, 1))
 	ci.draw_rect(Rect2(fuss + Vector2(-26, -6), Vector2(52, 10)), Color(0, 0, 0, 0.22 * alpha))
-	if art != "geschuetz" and art != "lanze" and art != "":
+	if art != "geschuetz" and art != "lanze" and art != "" and not _hat_blatt(art):   # 30.11.: Blätter zeigen die Stufe selbst
 		for i in stufe - 1:
 			ci.draw_rect(Rect2(fuss + Vector2(-11 + i * 12, -2), Vector2(8, 6)), Color("ffd34d") * Color(1, 1, 1, alpha))
 	if stufe >= 4:   # 20.11. (Nachtrag): Stufe 4 – goldener Rahmen am Boden

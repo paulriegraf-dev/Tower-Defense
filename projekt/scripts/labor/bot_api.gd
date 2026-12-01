@@ -20,9 +20,22 @@ const ZIELMODI: Array[String] = ["erste", "letzte", "staerkste", "dichteste"]
 const WUNSCHTUERME: Array[String] = ["pliplop", "truppen"]
 
 var spiel: Node   # main.gd
+var beobachter: Beobachter   # was in der letzten Welle geschah (für Reaktionen und Ausbaustufen)
 ## Ausgaben nach Art seit dem letzten Abholen (ausgaben_abholen): "fabrik", "wall", "turm:geschuetz", "stufe:fabrik" ...
 ## Erstattungen beim Abriss stehen negativ unter "abriss".
 var ausgaben := {}
+## Gelungene Käufe und Ausbauten seit dem letzten Abholen – auch die gratis (Nachschub), die in „ausgaben“ fehlen.
+var zuege := 0
+var samen := 0
+## 29.11. Stufen v2: je Truppe die Karten dieser Partie, {"technogunner": {"2": "lafette", "3": "minigun"}} – gewürfelt
+## aus dem Samen, festgelegt beim ersten Kauf.
+var stufen_wahl := {}
+
+
+func zuege_abholen() -> int:
+	var n := zuege
+	zuege = 0
+	return n
 
 
 func _buche(art: String, geld_vorher: int) -> void:
@@ -39,6 +52,7 @@ func ausgaben_abholen() -> Dictionary:
 
 func _init(p_spiel: Node) -> void:
 	spiel = p_spiel
+	beobachter = Beobachter.new(p_spiel)
 
 
 ## Neue Partie für den Bot anlegen (vor dem ersten Bild). Danach ein paar Bilder warten, bis bereit() true ist.
@@ -53,7 +67,9 @@ static func neue_partie(wurzel: Node, anfuehrer: String = "brakk", samen: int = 
 	Zufall.gewuenscht = samen
 	var s: Node = load("res://main.tscn").instantiate()
 	wurzel.add_child(s)
-	return BotApi.new(s)
+	var bot := BotApi.new(s)
+	bot.samen = samen
+	return bot
 
 
 func bereit() -> bool:
@@ -95,6 +111,7 @@ func baue(z: Vector2i, typ: String, richtung: String = "rechts") -> Dictionary:
 		mehr["form"] = "generator"
 		art = "generator"
 	_buche(art, geld_vorher)
+	zuege += 1
 	return _antwort(true, "", mehr)
 
 
@@ -115,6 +132,8 @@ func wunschturm(z: Vector2i, art: String) -> Dictionary:
 		var geld_vorher: int = spiel.budget
 		ok = spiel.baue(z, Karte.TURM, true)
 		_buche("turm:" + art, geld_vorher)
+		if ok:
+			zuege += 1
 		if not ok:
 			grund = spiel._meldung
 	spiel.turm_wunsch = vorher
@@ -152,9 +171,77 @@ func aufwerten(z: Vector2i, wahl: String = "") -> Dictionary:
 	var art := "stufe:" + _bauwerksart(z)
 	var geld_vorher: int = spiel.budget
 	spiel._meldung = ""
+	# 29.11. Stufen v2: welche Stufe wird gekauft? Fehlt die Karte (Kaufplan oder Aufzeichnung von früher) oder passt sie
+	# nicht, gilt die dieser Partie.
+	var karte_nr := _karten_stufe(z)
+	var typ := str(spiel.fabriken.get(z, {}).get("typ", ""))
+	if karte_nr != "" and not _karten(typ, karte_nr).has(wahl):
+		wahl = stufen_karte(z, typ, karte_nr)
 	var ok: bool = spiel.werte_auf(z, wahl)
+	if ok and karte_nr != "":
+		if not stufen_wahl.has(typ):
+			stufen_wahl[typ] = {}
+		if not stufen_wahl[typ].has(karte_nr):
+			stufen_wahl[typ][karte_nr] = wahl
 	_buche(art, geld_vorher)
+	if ok:
+		zuege += 1
 	return _antwort(ok, spiel._meldung if spiel._meldung != "" else "keine weitere Stufe oder Wahl ungültig", {"kosten": geld_vorher - spiel.budget} if ok else {})
+
+
+## 29.11.: Ist der nächste Ausbau der Fabrik auf `z` eine Wahl aus vier Karten? "2", "3" oder "" (nein).
+func _karten_stufe(z: Vector2i) -> String:
+	if not spiel.fabriken.has(z) or spiel.karte.paar.has(z) or not Werte.v2(str(spiel.fabriken[z]["typ"])):
+		return ""
+	var stufe := int(spiel.fabriken[z].get("stufe", 0))
+	if stufe == 1 or (stufe == 0 and Werte.fabrik_direkt_stufe_2()):
+		return "2"
+	return "3" if stufe == 2 else ""
+
+
+func _karten(typ: String, nr: String) -> Dictionary:
+	return Werte.STUFE_2_WAHL[typ] if nr == "2" else Werte.stufe_3(typ)
+
+
+## Die Karte, die der Bot hier nimmt: die der Partie, sonst die erste der aus dem Samen gewürfelten Reihenfolge.
+## „Besatzung“ nur, wenn gerade ein passender Formturm frei steht.
+func stufen_karte(z: Vector2i, typ: String, nr: String) -> String:
+	var reihe: Array = _karten(typ, nr).keys()
+	reihe.sort_custom(func(a: String, b: String) -> bool: return hash([samen, "stufen", nr, typ, a]) < hash([samen, "stufen", nr, typ, b]))
+	var fest := str((stufen_wahl.get(typ, {}) as Dictionary).get(nr, ""))
+	if fest != "":
+		reihe.erase(fest)
+		reihe.push_front(fest)
+	for k: String in reihe:
+		if k != "besatzung" or not _freie_tuerme(z).is_empty():
+			return k
+	return ""
+
+
+## Besetzbare Türme ohne Fabrik, die nächsten bei `z` zuerst.
+func _freie_tuerme(z: Vector2i) -> Array:
+	var aus: Array = []
+	for t: Vector2i in spiel.karte.ausbau:
+		if spiel.stufenwerk.turm_besetzbar(t) and spiel.stufenwerk.turm_reserviert(t) == Karte.KEINE:
+			aus.append(t)
+	aus.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := Vector2(a - z).length_squared()
+		var db := Vector2(b - z).length_squared()
+		return da < db if da != db else (a.x < b.x or (a.x == b.x and a.y < b.y)))
+	return aus
+
+
+## Jede Fabrik mit „Besatzung“ zieht ihre gelben Pfeile auf freie Türme (höchstens so viele, wie sie Truppen hält).
+func besatzung_zuweisen() -> void:
+	if not Werte.stufen_aktiv():
+		return
+	for f: Vector2i in spiel.fabriken:
+		if str(spiel.fabriken[f].get("faehigkeit", "")) != "besatzung":
+			continue
+		for t: Vector2i in _freie_tuerme(f):
+			if spiel.stufenwerk.zugewiesene_tuerme(f).size() >= spiel.truppen_limit(f):
+				break
+			spiel.schalte_turm_zuweisung(f, t)
 
 
 ## Bauwerksart eines Feldes für Statistiken: "fabrik:scharfschuetze", "turm:geschuetz", "mg", "batterie", "wall" ...
@@ -221,6 +308,7 @@ func welle_starten() -> Dictionary:
 	if spiel.phase != 0:
 		return _antwort(false, "Keine Bauphase.")
 	spiel._meldung = ""
+	beobachter.welle_beginnt()
 	spiel.starte_welle()
 	return _antwort(spiel.phase == 1, spiel._meldung)
 
@@ -308,6 +396,9 @@ func ausbau_wahlen() -> Array:
 		if geld < preis:
 			continue
 		var wahlen: Array = (Werte.STUFE_3[f["typ"]] as Dictionary).keys() if stufe == 2 else [""]
+		var karte_nr := _karten_stufe(z)
+		if karte_nr != "":
+			wahlen = [stufen_karte(z, str(f["typ"]), karte_nr)]   # 29.11.: je Partie eine der vier Karten
 		for w in wahlen:
 			aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 	for z: Vector2i in k.ausbau:
@@ -394,6 +485,7 @@ func laden(stand: Dictionary) -> void:
 	spiel.hq = null
 	spiel.kommandant = null
 	spiel.einheiten.clear()
+	spiel.stufenwerk.raeume_auf()   # 29.11.
 	# 2) Datenfelder
 	var vorher: Dictionary = k.feld.duplicate()
 	var ausbau_vorher: Dictionary = k.ausbau.duplicate()

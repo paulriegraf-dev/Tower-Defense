@@ -234,7 +234,8 @@ func _lang_pruefen() -> void:
 	for j in range(1, p1.size()):
 		if posmod(int(p1[j]) - int(p1[j - 1]), n) != 1:
 			spruenge += 1
-	pruefe(p1.size() >= 8 and spruenge <= maxi(1, p1.size() / 4), "Abfolge P1 in Tabellenreihenfolge: %s (%d Sprünge)" % [str(p1), spruenge])
+	# 27.11.: in 60 s Phase 1 schafft er mit Säulen, Klon und Bodenregel 7–12 Schritte – mindestens 6 reichen für die Reihenfolge
+	pruefe(p1.size() >= 6 and spruenge <= maxi(1, p1.size() / 4), "Abfolge P1 in Tabellenreihenfolge: %s (%d Sprünge)" % [str(p1), spruenge])
 	# nie zwei Bodeneffekte zugleich
 	var ueber: Array = []
 	var l: Array = h.boden_log
@@ -267,4 +268,6 @@ func _lang_pruefen() -> void:
 	var z := h.zaehlung
 	print("ZAEHLUNG lang: doppelstuerme %d, boden %d %%, abstand %.1f, fenster genutzt %d %%, treffer %s, angriffe %s" % [int(z.get("doppelstuerme", 0)), h.boden_anteil(),
 		BrakkBossarena.abstand_mittel(z), BrakkBossarena.fenster_zeit_prozent(z), str(z["treffer"]), str(h.angriffe_je_art)])
+	print("FOLGE lang: %s" % str(h._letzte))
+	# 27.11.: ein Doppelsturm je Tabellendurchlauf, die Säule wartet bis nach dem zweiten Sturm – in 120 s mindestens 2
 	pruefe((art != "scharf" or int(z.get("doppelstuerme", 0)) >= 2) and float(z.get("abstand_zeit", 0.0)) > 30.0, "Zählung: %d Doppelstürme, Bodenmarkierung %d %%, Abstand Ø %.1f Felder, Fenster genutzt %d %%" % [int(z.get("doppelstuerme", 0)), h.boden_anteil(), BrakkBossarena.abstand_mittel(z), BrakkBossarena.fenster_zeit_prozent(z)])

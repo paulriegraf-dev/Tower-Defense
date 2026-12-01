@@ -45,7 +45,7 @@ func _los() -> void:
 	await _bilder(10)
 
 	# --- Verteidigung gegen ein Angriffs-Phantom: verlieren -> Revanche
-	var angriffe := Phantom.liste("angriff")
+	var angriffe := Phantom.liste("angriff", false, 0)   # 30.11.: Testdaten aus dem eingebauten Pool (Season 0)
 	var gegner: String = angriffe[0]["pfad"]
 	var name := str(Phantom.lade(gegner).get("spieler", ""))
 	pruefe(spiel.phantom_partie.starte_verteidigung(gegner), "Verteidigung gestartet gegen %s" % gegner.get_file())
@@ -66,7 +66,7 @@ func _los() -> void:
 	await _druecke(0)
 
 	# --- Angriff: erste Verteidigung A fällt, B übernimmt, C wartet -> Revanche mit derselben Reihenfolge
-	var da: Array = Phantom.liste("verteidigung").filter(func(f: Dictionary) -> bool: return (Phantom.lade(f["pfad"])["runden"] as Array).size() >= 8)
+	var da: Array = Phantom.liste("verteidigung", false, 0).filter(func(f: Dictionary) -> bool: return (Phantom.lade(f["pfad"])["runden"] as Array).size() >= 8)   # 30.11.: Testdaten aus dem eingebauten Pool (Season 0)
 	pruefe(da.size() >= 3, "drei Verteidigungen im Pool (%d)" % da.size())
 	var a: String = da[0]["pfad"]
 	var b: String = da[1]["pfad"]
