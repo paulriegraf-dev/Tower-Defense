@@ -53,7 +53,8 @@ var _gefolgt := false
 var wach_turm := Karte.KEINE        # 21.11. (Paul): Werkschutz eines Truppenturms – nimmt keine Stellung …
 var wach_ziel := Karte.KEINE        # … geht nur zu diesem Feld (bedrohter Checkpoint oder zurück zum Turm)
 var wach_heim := false
-var kampfunfaehig := false          # 22.11. (Paul): Nemesis in Befehl 24 – Person bei 0 Leben: liegt bis zur Bergung (nemesis.gd)
+var elite_bild := false              # 1.12. (Block H2): Befehl 24 – eigenes Elite-Blatt statt Krone und Goldton (BrakkElitebild)
+var kampfunfaehig := false         # 22.11. (Paul): Nemesis in Befehl 24 – Person bei 0 Leben: liegt bis zur Bergung (nemesis.gd)
 var halt := false                   # 22.11. (Nemesis Teil 3): eine Fähigkeit steuert die Figur (nemesis_faehigkeiten.gd)
 # 29.11. Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
 var wahl2 := ""                     # Stufe-2-Karte der Fabrik
@@ -90,7 +91,9 @@ func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe
 	_sprite.einrichten(daten)
 	if bool(daten.get("elite", false)):
 		_sprite.scale *= float(Werte.ELITE["groesse"])   # 20.11.: Elite etwas größer
-		add_child(Platzhalter.kronen_sprite(float(_sprite.get("_zelle")) * _sprite.scale.y * 0.8 + 2.0))   # 20.11. (Nachtrag): Krone
+		elite_bild = p_spiel.get("order24") != null and BrakkElitebild.anziehen(_sprite)   # 1.12. (Block H2): Befehl 24 – Elite-Blatt
+		if not elite_bild:
+			add_child(Platzhalter.kronen_sprite(float(_sprite.get("_zelle")) * _sprite.scale.y * 0.8 + 2.0))   # 20.11. (Nachtrag): Krone
 	if Werte.grafik_neu and Werte.NEU_HALTUNG.has(typ):
 		# Neue Grafik: in der Stellung kniend bzw. liegend, die Brüstung verdeckt die Beine
 		_sprite.setze_haltung(TruppenGrafik.haltung(typ, Werte.NEU_HALTUNG[typ], ausbaustufe, faehigkeit, wahl2))   # 30.11.: je Wahl
@@ -295,7 +298,7 @@ func _physics_process(_takt: float) -> void:
 	_treffer -= delta
 	if not _ausstehend.is_empty():
 		_ausstehende_treffer(delta)
-	_sprite.modulate = (Color(1, 0.86, 0.84) if Werte.grafik_neu else Color(1, 0.55, 0.55)) if _treffer > 0.0 else (Color(0.85, 0.75, 1.0) if sturm_bis > 0.0 else (Werte.ELITE["farbe"] as Color if bool(daten.get("elite", false)) else Color.WHITE))   # 20.11.: Elite golden
+	_sprite.modulate = (Color(1, 0.86, 0.84) if Werte.grafik_neu else Color(1, 0.55, 0.55)) if _treffer > 0.0 else (Color(0.85, 0.75, 1.0) if sturm_bis > 0.0 else (Werte.ELITE["farbe"] as Color if bool(daten.get("elite", false)) and not elite_bild else Color.WHITE))   # 20.11.: Elite golden (1.12.: mit Elite-Blatt ohne Tönung)
 	if _schutz_rest > 0.0:
 		_schutz_rest -= delta
 		if _schutz_rest > 0.0:

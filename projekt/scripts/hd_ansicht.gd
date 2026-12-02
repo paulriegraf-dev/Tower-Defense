@@ -32,6 +32,9 @@ var _umriss_shader_immer: Shader   # 22.11.: Befehl 24 – Umriss der Benannten 
 var _umriss_mat := {}           # Farbe (html) -> ShaderMaterial je Textur
 var umriss_an := true
 var _balken := {}               # instance_id -> [Hintergrund, Füllung] (Lebensbalken über der Figur)
+var _punkte := {}               # H7a (1.12.): instance_id -> Sprite3D: Punkt statt Umriss für weiter entfernte Verdeckte (Ego-Sicht)
+var _verdeckt: Array = []       # H7a: verdeckte Figuren dieses Bilds als [Abstand zur Kamera, instance_id]
+var _umriss_nah := {}           # H7a: die nächsten davon (aus dem letzten Bild) – nur sie bekommen den Umriss
 var _weiss: ImageTexture
 var ego: Node = null           # 18.11.: Ego-Sicht (ego_modus.gd) aktiv – sie führt dann die Kamera
 var _decke_mat: StandardMaterial3D
@@ -290,6 +293,32 @@ func _leer_unten(tex: Texture2D, r: Rect2) -> int:
 	return leer
 
 
+## 1.12. (Block H): wie _leer_unten, aber die leeren Zeilen am oberen Rand (für den Lebensbalken in der Ego-Sicht).
+func _leer_oben(tex: Texture2D, r: Rect2) -> int:
+	var schluessel := "o%d|%s" % [tex.get_instance_id(), r]
+	if _leer_cache.has(schluessel):
+		return int(_leer_cache[schluessel])
+	var bild := tex.get_image()
+	var leer := 0
+	if bild != null:
+		if bild.is_compressed():
+			bild.decompress()
+		var ri := Rect2i(r)
+		for y in range(ri.position.y, ri.end.y):
+			var voll := false
+			for x in range(ri.position.x, ri.end.x):
+				if bild.get_pixel(x, y).a > 0.05:
+					voll = true
+					break
+			if voll:
+				break
+			leer += 1
+		if leer >= ri.size.y:
+			leer = 0
+	_leer_cache[schluessel] = leer
+	return leer
+
+
 func _welt_3d(p: Vector2, hoehe: float) -> Vector3:
 	return Vector3(p.x / Werte.ZELLE, hoehe, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
 
@@ -298,7 +327,13 @@ func _welt_3d(p: Vector2, hoehe: float) -> Vector3:
 
 func _spiegle_figuren() -> void:
 	var gesehen := {}
+	_umriss_nah = BrakkSicht.naechste(_verdeckt)   # H7a (1.12.)
+	_verdeckt = []
 	_sammle(spiel.figuren, gesehen)
+	for id in _punkte.keys():
+		if not gesehen.has(id):
+			(_punkte[id] as Node).queue_free()
+			_punkte.erase(id)
 	for id in _bilder.keys():
 		if not gesehen.has(id):
 			(_bilder[id] as Node).queue_free()
@@ -345,6 +380,8 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 			(_umrisse[id] as Sprite3D).visible = false
 		for n: Node in _balken.get(id, []):
 			n.visible = false
+		if _punkte.has(id):
+			(_punkte[id] as Sprite3D).visible = false
 		return
 	# 18.11.: Leistung – jede Eigenschaft nur setzen, wenn sie sich ändert: Sprite3D baut bei flip_h, modulate, pixel_size,
 	# offset oder billboard sonst in jedem Bild sein Netz neu (bei allen Figuren). Ergebnis wie vorher.
@@ -401,7 +438,12 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	if b.billboard != billboard:
 		b.billboard = billboard
 	b.set_meta("turm", traeger is TurmBild)
-	_lebensbalken(id, traeger, b, groesse)
+	if ego != null and traeger is Einheit and s != (traeger as Einheit)._sprite:
+		# 1.12. (Block H): Ego-Sicht – Nebenbilder einer Truppe (Rangwinkel der Benannten) tragen keinen eigenen zweiten Balken
+		for n: Node in _balken.get(id, []):
+			n.visible = false
+	else:
+		_lebensbalken(id, traeger, b, groesse)
 	# Umriss durch Wände: Gegner rot, eigene Bodentruppen violett (nicht für Türme und Truppen oben auf dem Wall)
 	var farbe := Color(0, 0, 0, 0)
 	var immer := false
@@ -410,10 +452,19 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		immer = true
 	elif umriss_an and hoehe == 0.0 and _hinter_wall(traeger.global_position):
 		# nur hinter einem Erdwall (16.11.: sonst lenkt das Rot ab – Bäume, Kulisse und Bauten lösen keinen Umriss aus)
-		if traeger is Gegner:
-			farbe = Color(1.0, 0.35, 0.4, 0.12)   # Alpha = Füllung innen; der Rand ist immer kräftig
+		if traeger is Gegner or (traeger is Einheit and not traeger is Kommandant and spiel.get("order24") != null):
+			farbe = Color(1.0, 0.35, 0.4, 0.12)   # Alpha = Füllung innen; der Rand ist immer kräftig (1.12., H4: in Befehl 24 sind die Technoclan-Truppen Gegner)
 		elif traeger is Einheit:
 			farbe = Color(0.75, 0.55, 1.0, 0.12)
+	var punkt := false
+	if ego != null and not immer and farbe.a > 0.0:   # H7a (1.12., Paul): nur die nächsten Verdeckten mit Umriss, der Rest als Punkt
+		_verdeckt.append([b.position.distance_to(kamera.global_position), id])
+		punkt = not _umriss_nah.has(id)
+		if punkt:
+			_punkt(id, b, Color(farbe, 0.9), groesse)
+			farbe = Color(0, 0, 0, 0)
+	if not punkt and _punkte.has(id):
+		(_punkte[id] as Sprite3D).visible = false
 	var u: Sprite3D = _umrisse.get(id)
 	if farbe.a <= 0.0:
 		if u != null:
@@ -453,9 +504,41 @@ func _hinter_wall(p: Vector2) -> bool:
 	return false
 
 
+## H7a (1.12., Paul): Punkt in der Umrissfarbe auf Brusthöhe – für verdeckte Figuren ohne Umriss (scheint durch Wände).
+func _punkt(id: int, b: Sprite3D, farbe: Color, groesse: Vector2) -> void:
+	var p: Sprite3D = _punkte.get(id)
+	if p == null:
+		if _weiss == null:
+			var img := Image.create(32, 4, false, Image.FORMAT_RGBA8)
+			img.fill(Color.WHITE)
+			_weiss = ImageTexture.create_from_image(img)
+		p = Sprite3D.new()
+		p.texture = _weiss
+		p.region_enabled = true
+		p.region_rect = Rect2(0, 0, 4, 4)
+		p.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		p.shaded = false
+		p.no_depth_test = true
+		p.centered = false
+		p.pixel_size = 1.0 / 40.0
+		p.render_priority = 19
+		add_child(p)
+		_punkte[id] = p
+	p.visible = true
+	var versatz := Vector2(-2.0, (groesse.y * b.pixel_size) * 40.0 * 0.6)
+	if p.offset != versatz:
+		p.offset = versatz
+	if p.position != b.position:
+		p.position = b.position
+	if p.modulate != farbe:
+		p.modulate = farbe
+
+
 ## Lebensbalken als kleines 3D-Bild über dem Kopf (nur wenn die Figur Schaden hat).
 func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> void:
 	var zeigen := (traeger is Gegner or traeger is Einheit) and float(traeger.get("leben")) < float(traeger.get("max_leben"))
+	if zeigen and ego != null:
+		zeigen = BrakkSicht.balken_zeigen(ego, traeger)   # H7a (1.12., Paul): Ego-Sicht – nur der Anvisierte und Benannte/Bosse
 	var paar: Array = _balken.get(id, [])
 	if not zeigen:
 		for n: Node3D in paar:
@@ -481,6 +564,11 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 		_balken[id] = paar
 	var anteil := clampf(float(traeger.get("leben")) / maxf(float(traeger.get("max_leben")), 0.001), 0.0, 1.0)
 	var hoehe_px := (groesse.y * b.pixel_size) * 40.0 + 2.0   # über dem Bild, in Balken-Pixeln
+	if ego != null:
+		# 1.12. (Paul, Block H): Ego-Sicht – knapp über dem Kopf (oberste gefüllte Zeile), nicht über der ganzen Blattzelle:
+		# in Befehl 24 stand der Balken sonst so hoch, dass er zu einer Figur weiter hinten zu gehören schien
+		var r := b.region_rect if b.region_enabled else Rect2(Vector2.ZERO, b.texture.get_size())
+		hoehe_px = (b.offset.y + groesse.y - _leer_oben(b.texture, r)) * b.pixel_size * b.scale.y * 40.0 + 2.0
 	var grund: Sprite3D = paar[0]
 	var fuell: Sprite3D = paar[1]
 	grund.visible = true
@@ -491,7 +579,9 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 	# 18.11.: Leistung – nur bei Änderung setzen (Sprite3D baut sonst in jedem Bild sein Netz neu)
 	var rahmen := Rect2(0, 0, breite + 2.0, 4)
 	var fuellung := Rect2(0, 0, maxf(1.0, breite * anteil), 2)
-	var fuell_farbe := Color("ff5a4d") if traeger is Gegner else Color("7fe0ff")
+	# 1.12. (Paul, Block H): in Befehl 24 sind die Technoclan-Truppen Brakks Gegner – roter Balken wie beim roten Umriss (H4)
+	var feind := traeger is Gegner or (ego != null and traeger is Einheit and not traeger is Kommandant and spiel.get("order24") != null)
+	var fuell_farbe := Color("ff5a4d") if feind else Color("7fe0ff")
 	var grund_versatz := Vector2(-(breite + 2.0) / 2.0, hoehe_px)
 	var fuell_versatz := Vector2(-breite / 2.0, hoehe_px + 1.0)
 	if grund.region_rect != rahmen:
@@ -2443,12 +2533,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _zieht:
 		_schwenke((event as InputEventMouseMotion).relative)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_M:
-		var folge := {"tech": "energie", "energie": "block", "block": "tech"}
-		Werte.wand_stil = str(folge.get(Werte.wand_stil, "tech"))
-		Werte.speichere_einstellungen()
-		spiel.melde("Mauern: " + {"tech": "Tech-Mauer", "energie": "Energiewand", "block": "Blöcke"}[Werte.wand_stil], 2.0)
-		get_viewport().set_input_as_handled()
+	# 01.12. (Block A1): Taste [M] (Mauerstil) abgeschaltet – fest Tech-Mauer (Werte.wand_stil)
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_U:
 		umriss_an = not umriss_an
 		spiel.melde("Umrisse hinter Wällen: " + ("an" if umriss_an else "aus"), 1.5)

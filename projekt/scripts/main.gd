@@ -150,6 +150,7 @@ var _durch_typen: Dictionary = {}   # 18.11.: welche Gegnertypen in dieser Parti
 func _ready() -> void:
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
 	Gegner._einschuss.clear()   # 9a: statisch – sonst zählen Treffer der vorigen Partie in dieser mit
+	Profil.uhr_neu()   # 01.12. (Block B2): Spielzeit dieser Partie
 	herausforderung = Werte.herausforderung   # 18.11.: vom Startmenü (überlebt den Neustart der Szene)
 	if Touch.noetig():
 		add_child(Touch.new())   # 17.11.: Handy/Tablet – lange drücken = Rechtsklick, zwei Finger = Zoom, Hinweis bei Hochkant
@@ -1551,101 +1552,22 @@ func _aktualisiere_zuweisung() -> void:
 
 
 var kamera_2d: Kamera2D = null
-var _zoomregler: VSlider
+var _zoomregler: Zoomregler
 var _zoom_grund: Control
-var _ansicht_knopf: Button
 var _sandbox_leiste: Control
 
 
 ## Zoom-Regler rechts am Rand (16.11.): oben = nah, unten = ganze Karte. Gilt für HD-2D und die 2D-Kamera; das Mausrad stellt ihn mit.
+## 01.12. (Block A5): selbst gezeichnet im UI-Raster (ui/zoomregler.gd) statt VSlider mit Theme-Standard.
 func _baue_zoomregler(ebene: CanvasLayer) -> void:
-	var grund := PanelContainer.new()
-	grund.position = Vector2(1236, 250)
-	grund.size = Vector2(36, 210)
-	_zoom_grund = grund
-	grund.mouse_filter = Control.MOUSE_FILTER_STOP
-	# 18.11.: im Stil des HUD (Metall, Leuchtblau) statt runder Standard-Box
-	var stil := StyleBoxFlat.new()
-	stil.bg_color = Color(0.11, 0.125, 0.15, 0.88)
-	stil.border_color = Color("4a515e")
-	stil.set_border_width_all(2)
-	stil.set_content_margin_all(3)
-	grund.add_theme_stylebox_override("panel", stil)
-	ebene.add_child(grund)
-	var spalte := VBoxContainer.new()
-	spalte.alignment = BoxContainer.ALIGNMENT_CENTER
-	grund.add_child(spalte)
-	# Ansicht kippen (Draufsicht [V], nur HD-2D) – oben am Regler, damit man sie findet (16.11.)
-	_ansicht_knopf = Button.new()
-	_ansicht_knopf.text = "V"
-	_ansicht_knopf.tooltip_text = "Draufsicht / schräge Ansicht [V]"
-	_ansicht_knopf.focus_mode = Control.FOCUS_NONE
-	_ansicht_knopf.add_theme_color_override("font_color", Color("7fe0ff"))
-	_ansicht_knopf.pressed.connect(func():
+	_zoomregler = Zoomregler.new()
+	_zoomregler.position = Vector2(1236, 250)
+	_zoom_grund = _zoomregler
+	ebene.add_child(_zoomregler)
+	_zoomregler.gestellt.connect(_zoom_gestellt)
+	_zoomregler.ansicht_gedrueckt.connect(func():
 		if hd != null:
 			hd.draufsicht_umschalten())
-	spalte.add_child(_ansicht_knopf)
-	var plus := Button.new()
-	plus.text = "+"
-	plus.focus_mode = Control.FOCUS_NONE
-	plus.flat = true
-	spalte.add_child(plus)
-	_zoomregler = VSlider.new()
-	_zoomregler.min_value = 0.0
-	_zoomregler.max_value = 1.0
-	_zoomregler.step = 0.01
-	_zoomregler.custom_minimum_size = Vector2(20, 130)
-	_zoomregler.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_zoomregler.focus_mode = Control.FOCUS_NONE
-	_zoomregler.tooltip_text = "Zoom (auch Mausrad)"
-	spalte.add_child(_zoomregler)
-	var minus := Button.new()
-	minus.text = "−"
-	minus.focus_mode = Control.FOCUS_NONE
-	minus.flat = true
-	spalte.add_child(minus)
-	for b: Button in [_ansicht_knopf, plus, minus]:
-		_hud_knopf_stil(b)
-	var spur := StyleBoxFlat.new()
-	spur.bg_color = Color("15171c")
-	spur.border_color = Color("4a515e")
-	spur.set_border_width_all(1)
-	spur.content_margin_left = 3
-	spur.content_margin_right = 3
-	var fuellung := StyleBoxFlat.new()
-	fuellung.bg_color = Color(_F_LEUCHT, 0.35)
-	_zoomregler.add_theme_stylebox_override("slider", spur)
-	_zoomregler.add_theme_stylebox_override("grabber_area", fuellung)
-	_zoomregler.add_theme_stylebox_override("grabber_area_highlight", fuellung)
-	var griff := Image.create(12, 6, false, Image.FORMAT_RGBA8)
-	griff.fill(_F_LEUCHT)
-	griff.fill_rect(Rect2i(1, 1, 10, 4), Color("2a2f38"))
-	griff.fill_rect(Rect2i(3, 2, 6, 2), _F_LEUCHT)
-	var griff_tex := ImageTexture.create_from_image(griff)
-	for name in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		_zoomregler.add_theme_icon_override(name, griff_tex)
-	_zoomregler.value_changed.connect(_zoom_gestellt)
-	plus.pressed.connect(func(): _zoomregler.value = minf(1.0, _zoomregler.value + 0.2))
-	minus.pressed.connect(func(): _zoomregler.value = maxf(0.0, _zoomregler.value - 0.2))
-
-
-## 18.11.: kleiner HUD-Knopf (Zoom-Leiste): Metallfläche, Leuchtrand beim Darüberfahren, Pixelschrift.
-func _hud_knopf_stil(b: Button) -> void:
-	b.flat = false
-	b.custom_minimum_size = Vector2(26, 22)
-	var flaechen := {"normal": [Color("2a2f38"), Color("4a515e")], "hover": [Color(_F_LEUCHT, 0.18), _F_LEUCHT], "pressed": [Color(_F_LEUCHT, 0.32), _F_LEUCHT]}
-	for zustand: String in flaechen:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = flaechen[zustand][0]
-		sb.border_color = flaechen[zustand][1]
-		sb.set_border_width_all(1)
-		b.add_theme_stylebox_override(zustand, sb)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_font_override("font", preload("res://scripts/ui/ui_stil.gd").schrift_fuer(25))
-	b.add_theme_font_size_override("font_size", 17)
-	b.add_theme_color_override("font_color", _F_LEUCHT)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-
 
 ## 0 = ganz heraus, 1 = ganz nah (für die Kampfgeräusche).
 func zoom_anteil() -> float:
@@ -1670,7 +1592,7 @@ func _zoomregler_nachziehen() -> void:
 	if _zoomregler == null:
 		return
 	# solange ein Fenster offen ist (Ankerfenster, Übersicht, Formationen, Pause), stört der Regler nur (16.11.)
-	_ansicht_knopf.visible = hd != null
+	_zoomregler.ansicht_an = hd != null
 	# 18.11. (Paul): Pause-Menü oder Startmenü offen – der Taktikplaner verschwindet und kommt danach wieder
 	if _laufband != null:
 		var verdeckt: bool = _hud.pausiert() or _menue != null
@@ -1686,14 +1608,15 @@ func _zoomregler_nachziehen() -> void:
 	var x := 1236.0
 	if is_instance_valid(_sandbox_leiste) and _sandbox_leiste.is_visible_in_tree() and _sandbox_leiste._offen:
 		x = minf(x, _sandbox_leiste.position.x - 42.0)   # 18.11.: eingeklappt liegt nur der Kopf oben – dann ganz an den Rand
+	x = roundf(x / 2.0) * 2.0   # 01.12. (A5): auf ganze UI-Pixel (scharf bei 720p und 1080p)
 	_zoom_grund.position.x = x if absf(_zoom_grund.position.x - x) < 1.0 else lerpf(_zoom_grund.position.x, x, 0.25)
 	var a := -1.0
 	if hd != null:
 		a = hd.zoom_anteil()
 	elif kamera_2d != null:
 		a = kamera_2d.zoom_anteil()
-	if a >= 0.0 and not _zoomregler.has_focus() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_zoomregler.set_value_no_signal(a)
+	if a >= 0.0:
+		_zoomregler.setze(a)   # 01.12.: setze() lässt den Wert in Ruhe, solange der Griff gezogen wird
 
 
 func _process(delta: float) -> void:
@@ -1731,6 +1654,8 @@ func _process(delta: float) -> void:
 	_bauzeit_tick(delta)
 	if _hud == null or not _hud.pausiert():
 		_patt_tick(minf(delta / maxf(Engine.time_scale, 0.01), 0.5))   # 25.11.: Echtzeit; ein Hänger zählt höchstens 0,5 s
+		if _menue == null and phase != Phase.ENDE:
+			Profil.uhr_tick(minf(delta / maxf(Engine.time_scale, 0.01), 0.5))   # 01.12. (Block B2): Spielzeit fürs Profil
 	_aktualisiere_hud(delta)
 	energieschild.pflege()
 	# 22.11.: Brakk-Mode – doppelt so lange Schritte, und ein langsames Bild holt höchstens BRAKK_MAX_SCHRITTE nach
@@ -2299,7 +2224,7 @@ func lazarett_rettet(e: Einheit) -> bool:
 			objekt_zaehle(z, "gerettet", 1.0)
 			e.leben = e.max_leben * 0.5
 			e.schutz_geben()   # 25.11. (N3): wiederaufgestanden
-			effekte.flaeche(e.position, Werte.ZELLE * 0.6, Color(Werte.TURMARTEN["heil"]["farbe"]))
+			effekte.aufstehen(e.position, Color(Werte.TURMARTEN["heil"]["farbe"]))   # 1.12. (Block E3): neue Grafik Aufsteh-Blitz mit Kreuz, klassisch die Fläche wie bisher
 			melde("Feldlazarett: %s steht wieder auf." % e.daten["name"], 3.0)
 			return true
 	return false
@@ -3564,7 +3489,10 @@ func _prallt_ab(punkt: Vector2) -> bool:
 			objekt_zaehle(k[2], "abgewehrt", 1.0)
 			erfolg("kuppelschlag")   # 18.11.
 			break
-	effekte.flaeche(punkt, 18.0, Color(0.6, 0.85, 1.0))
+	if Werte.grafik_neu:
+		karte.waben.treffer(karte.kuppeln, punkt, karte._zeit)   # 1.12. (Block E4): getroffene Wabe flackert, kleine Welle
+	else:
+		effekte.flaeche(punkt, 18.0, Color(0.6, 0.85, 1.0))
 	return true
 
 
@@ -3788,6 +3716,8 @@ func kuppel_abgefangen(punkt: Vector2, menge: float) -> void:
 	for k: Array in karte.kuppeln:
 		if punkt.distance_to(k[0]) <= float(k[1]):
 			objekt_zaehle(k[2], "abgefangen", menge)
+			if Werte.grafik_neu:
+				karte.waben.treffer(karte.kuppeln, punkt + Vector2(0, -20), karte._zeit)   # 1.12. (Block E4): Wabe über der Truppe flackert
 			return
 
 

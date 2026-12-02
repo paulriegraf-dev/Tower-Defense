@@ -54,6 +54,10 @@ nach Schwarz; Lichter nach oben (Beige bzw. Hell-Kupfer), nicht nach Weiß.
 ## 5. Brakk-Modus (Ego, von hinten unten)
 - Blickwinkel wie `ego/pistole.png`: Hände und Waffen 64×96, Flug-Pose 64×64, Aufsatz-Pose 96×96.
 - Mehr Fläche, daher mehr Binnenzeichnung erlaubt. Palette, Outline (`#000000`) und Lichtregel bleiben gleich.
+- Ringbilder (1.12., Block G): die neun Ringfarben aus `Einheit.ABZEICHEN` (je dunkel/Grund/hell) und eine Gold-Rampe
+  `#7a5418 #c9952e #ffd66b` kommen nur für die Ringe zur Palette dazu (Ringfarbe = Erkennung des Rings).
+- Erfolgs-Abzeichen (2.12., UI Block I): dieselbe Gold-Rampe als Hauptakzent (Gold = Erfolge), sonst `palette.png`;
+  Signal-Magenta nur bei „Zurückgeholt“ (eingenommene Fahne). Motive 48 px bzw. 24 px in `assets/neu/ui/abzeichen/`.
 - Portraits 56×56 (doppelt gezeichnet) bzw. 88 px im Dialog, von vorn, Mund in 3 Stellungen je Ausdruck
   (Cutscenes-Plan 27.11.).
 - **Stimmung über Shader, nicht über eine zweite Palette:** Brakk-Modus dunkler und gesättigter als Normal, Verrat 24

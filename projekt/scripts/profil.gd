@@ -220,11 +220,31 @@ static func _avatar_bild(code: int) -> Texture2D:
 	return ImageTexture.create_from_image(bild)
 
 
+## 01.12. (Block B2): echte Spielzeit der laufenden Partie in Sekunden (ohne Pause und Menü). main.gd setzt sie beim
+## Start auf 0 und zählt sie je Bild hoch; beim Partieende kommt sie zum Zähler „spielzeit“ – Normal- und Brakk-Modus
+## über partie_ende, der Phantom-Angriff über angriff_ende.
+static var _uhr := 0.0
+
+
+static func uhr_neu() -> void:
+	_uhr = 0.0
+
+
+static func uhr_tick(sek: float) -> void:
+	_uhr += sek
+
+
+static func _uhr_buchen() -> void:
+	_plus("spielzeit", roundi(_uhr))
+	_uhr = 0.0
+
+
 ## Eine Partie als Verteidiger ist zu Ende (normales Spiel, Tutorial oder gegen einen Angriff).
 ## `kills`: "einheit:<typ>" / "turm:<art>" / "batterie" / "brakk" -> Anzahl.
 static func partie_ende(sieg: bool, runde: int, kills: Dictionary, verteidigungswertung: int = -1) -> void:
 	_lade()
 	_plus("partien")
+	_uhr_buchen()
 	if sieg:
 		_plus("siege")
 	_max("beste_runde", runde)
@@ -242,6 +262,7 @@ static func partie_ende(sieg: bool, runde: int, kills: Dictionary, verteidigungs
 static func angriff_ende(wertung: int, geknackt: int) -> void:
 	_lade()
 	_plus("angriffe")
+	_uhr_buchen()
 	_plus("geknackt", geknackt)
 	_max("beste_angriffswertung", wertung)
 	_speichere()

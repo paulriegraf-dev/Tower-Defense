@@ -34,6 +34,29 @@ var gel_zeit := 0.0                   # J-7: so lange klebte Brakk im Gel (s) �
 var brakk_krone_zeit := 0.0          # … stand er auf Kronen (s) …
 var _gele_summe := 0.0               # … und im Mittel so viele Gele lagen (Summe Gele × Zeit / Zeit)
 var _gele_zeit := 0.0
+var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
+const BLATT := "res://assets/neu/truppen/pla_boss.png"
+const MOVE_ZEILEN := {"moerser": 3, "abpraller": 4, "sturm": 5, "brandfaecher": 6}
+## H3: Hauptangriffe mit Vorlauf (Klang, Ausholen; nach BOSS_ANSAGE_VORLAUF tippt der Name, die Markierung beginnt)
+const NAMEN := {"moerser": "Mörser", "abpraller": "Abpraller", "sturm": "Sturm", "brandfaecher": "Brandfächer"}
+
+
+## H3: eigenes Boss-Blatt (Doppeltank mit Glut), der Look der Person darauf.
+func einrichten_figur(e: Einheit) -> void:
+	bild.anziehen(e, BLATT, MOVE_ZEILEN, int(h.person.get("look", -1)))
+
+
+func vorlauf(art: String) -> float:
+	return Werte.BOSS_ANSAGE_VORLAUF if NAMEN.has(art) else 0.0
+
+
+func vorlauf_beginnt(art: String) -> void:
+	Ton.am_ort(spiel, {"moerser": "tc-grenade", "abpraller": "tc-plasma", "brandfaecher": "tc-plasma"}.get(art, "tc-arc"), h.einheit.position)
+	bild.ausholen(art)   # beim Sturm: das Vorbeugen hält bis zum Aufprall
+
+
+func angriff_name(art: String) -> String:
+	return tr(str(NAMEN.get(art, "")))
 
 
 func leben_mal() -> float:
@@ -112,8 +135,7 @@ func beginne(art: String) -> bool:
 			a["um"] = Werte.BOSS_PLASMA_MOERSER_ANSAGE
 			e._sprite.angriff(Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.3)
 			bg._balken(bg._zu3d(e.position, 0.9), bg._zu3d(e.position, 4.0), ROT, 0.05, _bg(Werte.BOSS_PLASMA_MOERSER_ANSAGE))   # das Rohr zeigt nach oben
-			Ton.am_ort(spiel, "tc-grenade", e.position)
-			return true
+			return true   # (H3: der Klang kam im Vorlauf)
 		"wallsprenger":   # J-1: hoher Bogenwurf auf die Krone – Kreis und Pfeil der Flugbahn
 			a["um"] = Werte.BOSS_PLASMA_WALL_ANSAGE
 			var ziel := _brakk().position
@@ -136,8 +158,7 @@ func beginne(art: String) -> bool:
 			var weit := bg.abprall_bahn(e.position, r)
 			bg._balken(bg._zu3d(e.position, 0.07), bg._zu3d(e.position + r * weit, 0.07), ROT, 0.05, _bg(Werte.BOSS_PLASMA_PRALL_ANSAGE))   # die erste Bahn
 			bg.aufblitzen(h._muendung(r), Color("ff8ad8"))
-			Ton.am_ort(spiel, "tc-plasma", e.position)
-			return true
+			return true   # (H3: der Klang kam im Vorlauf)
 		"brandfaecher":
 			a["um"] = Werte.BOSS_PLASMA_BRAND_ANSAGE
 			e._sprite.angriff(Werte.BOSS_PLASMA_BRAND_ANSAGE + 0.3)
@@ -145,12 +166,12 @@ func beginne(art: String) -> bool:
 			a["zahl"] = zahl
 			var halb := Werte.BOSS_PLASMA_BRAND_FAECHER * (zahl - 1) * 0.5
 			bg.kegel_bild(e.position, a["richtung"] as Vector2, halb, 6.0 * Werte.ZELLE, Color("ff8a3d"), _bg(Werte.BOSS_PLASMA_BRAND_ANSAGE))
-			Ton.am_ort(spiel, "tc-plasma", e.position)
-			return true
+			return true   # (H3: der Klang kam im Vorlauf)
 	return false
 
 
 func feuer(art: String, k: Kommandant) -> bool:
+	bild.abfeuern(art)   # H3
 	var e := h.einheit
 	match art:
 		"moerser":
@@ -524,6 +545,9 @@ func _schild_weg() -> void:
 
 ## Gelflächen altern; steht Brakk am Boden darin, klebt er, bis er zweimal gesprungen ist.
 func immer(dt: float, _k: Kommandant) -> void:
+	bild.weiter(dt)   # H3
+	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+		bild.ende()
 	_schild_pflegen(_k)   # G2-5
 	_glut_weiter(dt, _k)   # J-4
 	brakk_oben_t = (brakk_oben_t + dt) if _k.oben else 0.0   # J-1
@@ -586,6 +610,7 @@ func zaehlung_extra() -> Dictionary:
 
 
 func ende() -> void:
+	bild.ende()
 	_schild_weg()   # G2-5
 	for gl: Dictionary in gluten:   # J-4
 		if gl["bild"] != null and is_instance_valid(gl["bild"]):

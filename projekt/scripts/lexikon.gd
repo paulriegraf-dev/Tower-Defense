@@ -13,16 +13,21 @@ const REITER := ["Gegner", "Truppen", "Bauten", "Regeln", "Anführer", "Brakk", 
 const MODI := [[0, 1, 2, 3, 4], [5, 6, 7, 8]]
 const MODUS_NAME := ["Normalmodus", "Brakk-Modus"]
 const MODUS_FARBE := [Color("7fe0ff"), Color("ff9a3d")]
-const MODUS_R := [Rect2(108, 11, 92, 20), Rect2(204, 11, 92, 20)]
+const MODUS_R := [Rect2(122, 11, 92, 20), Rect2(218, 11, 92, 20)]   # 01.12.: Platz für den Titel in der Holo-Schrift
 const RAHMEN_R := Rect2(8, 8, 624, 344)
 const GITTER := Rect2(14, 36, 312, 282)
 const SPALTEN := 4
 const TAFEL_R := Rect2(332, 36, 294, 310)
 const SCHLIESSEN := Rect2(604, 13, 20, 17)
-const KNOTEN := 34.0          # Kantenlänge eines Knotens im Ausbaupfad
-const KNOTEN_SCHRITT := 44.0
 const GUT := Color("8dff8a")
 const SCHLECHT := Color("ff8a7a")
+## 01.12. (Block A2): Tafel im Holo-Stil – Sockel mit doppelt großer Figur, Ausbaupfad als Baum, Scroll-Regler rechts
+const SOCKEL := Vector2(92, 92)
+const BAUM_Y := 104.0          # der Baum beginnt unter Sockel und Werten
+const LIN := 26.0              # Knoten einer geraden Stufe (Grund, St. 1 …)
+const STAPEL := 20.0           # Knoten einer Wahl (untereinander, Name rechts)
+const STAPEL_SCHRITT := 24.0
+const GRIFF := ["..#####..", ".#+++++#.", "#+*****+#", ".#+++++#.", "..#####.."]   # Sechseck wie beim Zoomregler
 
 var _reiter := 0
 var _wahl: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]   # 20.11. (Nachtrag): neun Unterreiter
@@ -36,6 +41,8 @@ var _bilder := {}
 var _textfeld: Textfeld
 var _scroll := 0.0
 var _text_hoehe := 0.0
+var _wahl2 := {}               # 01.12.: Name des Eintrags -> zuletzt gewählte Stufe-2-Karte (färbt die Stufe 3)
+var _scroll_zieht := false     # 01.12.: Griff des Scroll-Reglers wird gezogen
 
 
 ## Textbereich der Tafel: schneidet ab, das Mausrad scrollt.
@@ -76,6 +83,8 @@ func _sichtbar_geaendert() -> void:
 		_baue_daten()
 		var sp := get_tree().current_scene
 		_waehle_modus(1 if sp != null and bool(sp.get("brakk_modus")) else 0)
+	if visible and get_tree().current_scene != null and get_tree().current_scene.get("_zoom_grund") != null:
+		get_tree().current_scene._zoom_grund.visible = false   # 01.12.: der Zoomregler liegt sonst über der Übersicht (main blendet ihn danach wieder ein)
 	if visible and not get_tree().paused:
 		get_tree().paused = true
 		_pausiert_von_mir = true
@@ -116,10 +125,18 @@ func _gui_input(event: InputEvent) -> void:
 		_maus = event.position
 		## 18.11.: Ziehen mit gedrückter Taste scrollt den Text – am Handy (Finger) und Touchpad ohne Mausrad.
 		var mm := event as InputEventMouseMotion
-		if mm.button_mask & MOUSE_BUTTON_MASK_LEFT and TAFEL_R.has_point(mm.position):
+		if _scroll_zieht and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_scroll_nach(mm.position.y)   # 01.12.: Griff des Scroll-Reglers
+		elif mm.button_mask & MOUSE_BUTTON_MASK_LEFT and TAFEL_R.has_point(mm.position):
 			_scroll -= mm.relative.y
+	elif event is InputEventMouseButton and not event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_scroll_zieht = false
 	elif event is InputEventMouseButton and event.pressed:
 		var p: Vector2 = event.position
+		if event.button_index == MOUSE_BUTTON_LEFT and _text_hoehe > _textfeld.size.y + 1.0 and _regler_recht().grow(3.0).has_point(p):
+			_scroll_zieht = true   # 01.12. (Block A2): Klick auf die Schiene springt hin, Ziehen folgt
+			_scroll_nach(p.y)
+			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN or event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			if TAFEL_R.has_point(p):
 				_scroll += 14.0 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -14.0
@@ -149,10 +166,16 @@ func _gui_input(event: InputEvent) -> void:
 				_scroll = 0.0
 				return
 		var e: Dictionary = liste[_wahl[_reiter]]
-		var rechtecke := _knoten_rechtecke(e)
+		if not e.has("pfad"):
+			return
+		var rechtecke: Array = _baum(e)["rechtecke"]
 		for i in rechtecke.size():
 			if (rechtecke[i] as Rect2).grow(2.0).has_point(p):
 				_knoten[e["name"]] = i
+				var k: Dictionary = e["pfad"][i]
+				if str(k.get("gruppe", "")) == "s2":
+					_wahl2[e["name"]] = str(k["id"])   # 01.12.: färbt die Stufe-3-Karten in ihrer Kennfarbe
+				Ton.spiele(self, "ui-klick", -6.0)
 				_scroll = 0.0
 				return
 
@@ -162,7 +185,7 @@ func _gui_input(event: InputEvent) -> void:
 func _karten_recht(i: int) -> Rect2:
 	var n := (_daten[_reiter] as Array).size()
 	var reihen := maxi(4, ceili(n / float(SPALTEN)))
-	var w := (GITTER.size.x - 4.0 * (SPALTEN - 1)) / SPALTEN
+	var w := floorf((GITTER.size.x - 4.0 * (SPALTEN - 1)) / SPALTEN)
 	var h := floorf((GITTER.size.y - 4.0 * (reihen - 1)) / reihen)
 	return Rect2(GITTER.position + Vector2((i % SPALTEN) * (w + 4.0), int(i / float(SPALTEN)) * (h + 4.0)), Vector2(w, h))
 
@@ -171,8 +194,8 @@ func _karten_recht(i: int) -> Rect2:
 func _reiter_recht(i: int) -> Rect2:
 	var liste: Array = MODI[_modus]
 	var n := liste.size()
-	var w := (GITTER.size.x - 4.0 * float(n - 1)) / float(n)
-	return Rect2(GITTER.position.x + float(liste.find(i)) * (w + 4.0), 324.0, w, 22.0)
+	var w := floorf((GITTER.size.x - 4.0 * float(n - 1)) / float(n))
+	return Rect2(GITTER.position.x + float(liste.find(i)) * (w + 4.0), 324.0, w, 20.0)
 
 
 ## 20.11. (Nachtrag): Modus wechseln – der zuletzt gewählte Unterreiter dieses Modus.
@@ -182,59 +205,119 @@ func _waehle_modus(m: int) -> void:
 	_scroll = 0.0
 
 
-## Knoten des Ausbaupfads: erst die Stufen in einer Reihe, dann die Wahl auf Stufe 3 nebeneinander.
-func _knoten_rechtecke(e: Dictionary) -> Array:
+## 01.12. (Block A2): Ausbaupfad als Baum. Gerade Stufen (Grund, St. 1 …) stehen je in einer eigenen Spalte, Wahlen
+## (Knoten mit „gruppe“ bzw. „zweig“) untereinander in einer Spalte mit dem Namen rechts daneben – bei Stufen v2 also
+## Grund → St. 1 → vier Stufe-2-Karten → vier Stufe-3-Karten. Ergebnis: Rechtecke je Knoten, Spalten, Namensbreite je
+## Spalte, Oberkante und Unterkante des Baums.
+func _baum(e: Dictionary) -> Dictionary:
 	var pfad: Array = e.get("pfad", [])
-	var liste: Array = []
+	var spalten: Array = []
+	var art_vorher := ""
+	for i in pfad.size():
+		var k: Dictionary = pfad[i]
+		var art := str(k.get("gruppe", "zweig" if k.get("zweig", false) else ""))
+		if art != "" and art == art_vorher:
+			(spalten[-1] as Array).append(i)
+		else:
+			spalten.append([i])
+		art_vorher = art
+	var zeilen := 1
+	for s: Array in spalten:
+		zeilen = maxi(zeilen, s.size())
+	var top := TAFEL_R.position.y + BAUM_Y + 12.0
+	var stapel := STAPEL if zeilen > 2 else LIN   # bis zu zwei Wahlen (Türme): so groß wie die geraden Stufen
+	var schritt := stapel + 4.0
+	var hoehe := LIN + 10.0 if zeilen == 1 else zeilen * schritt - 4.0
+	var mitte := roundf(top + (LIN / 2.0 if zeilen == 1 else hoehe / 2.0))
+	# Namensbreiten der gestapelten Spalten; passt es nicht, werden die Namen gekürzt
+	var breiten: Array = []
+	var fest := 0.0
+	var frei_spalten := 0
+	for s: Array in spalten:
+		if _gestapelt(pfad, s):
+			var lw := 0.0
+			for i: int in s:
+				lw = maxf(lw, Stil.breite(str(pfad[i]["kurz"]), Stil.KLEIN))
+			breiten.append(ceilf(lw))
+			fest += stapel + 4.0 + 12.0
+			frei_spalten += 1
+		else:
+			breiten.append(0.0)
+			fest += LIN + 12.0
+	var platz := TAFEL_R.size.x - 20.0 - 12.0 - fest + 12.0
+	var summe := 0.0
+	for b: float in breiten:
+		summe += b
+	if summe > platz and frei_spalten > 0:
+		for j in breiten.size():
+			breiten[j] = floorf(float(breiten[j]) * platz / summe)
+	var rechtecke: Array = []
+	rechtecke.resize(pfad.size())
 	var x := TAFEL_R.position.x + 10.0
-	var y := TAFEL_R.position.y + 104.0
-	var war_zweig := false
-	var eng := pfad.size() > 6   # 29.11. Stufen v2: vier Zweige – enger, damit die Tafel reicht
-	for k: Dictionary in pfad:
-		if k.get("zweig", false) and not war_zweig:
-			x += 8.0   # Abstand vor der Gabelung
-			war_zweig = true
-		var kante := KNOTEN - 1.0 if eng else KNOTEN
-		liste.append(Rect2(Vector2(x, y), Vector2(kante, kante)))
-		x += KNOTEN_SCHRITT - 4.0 if eng else KNOTEN_SCHRITT
-	return liste
+	for j in spalten.size():
+		var s: Array = spalten[j]
+		if _gestapelt(pfad, s):
+			var h := s.size() * schritt - 4.0
+			var y0 := roundf(mitte - h / 2.0)
+			for n in s.size():
+				rechtecke[s[n]] = Rect2(x, y0 + n * schritt, stapel, stapel)
+			x += stapel + 4.0 + float(breiten[j]) + 12.0
+		else:
+			rechtecke[s[0]] = Rect2(x, mitte - LIN / 2.0, LIN, LIN)
+			x += LIN + 12.0
+	return {"rechtecke": rechtecke, "spalten": spalten, "breiten": breiten, "top": top, "unten": top + hoehe}
+
+
+static func _gestapelt(pfad: Array, s: Array) -> bool:
+	var k: Dictionary = pfad[s[0]]
+	return s.size() > 1 or k.has("gruppe") or k.get("zweig", false)
 
 
 func _text_recht() -> Rect2:
 	if _daten.is_empty():
 		return Rect2()
 	var e: Dictionary = _daten[_reiter][_wahl[_reiter]]
-	var oben := TAFEL_R.position.y + (156.0 if e.has("pfad") else 96.0)
-	return Rect2(TAFEL_R.position.x + 8.0, oben, TAFEL_R.size.x - 14.0, TAFEL_R.end.y - oben - 6.0)
+	var oben := TAFEL_R.position.y + 104.0
+	if e.has("pfad"):
+		oben = float(_baum(e)["unten"]) + 6.0
+	return Rect2(TAFEL_R.position.x + 8.0, oben, TAFEL_R.size.x - 24.0, TAFEL_R.end.y - oben - 6.0)
+
+
+## 01.12. (Block A2): Scroll-Regler rechts neben dem Text (Stil wie der Zoomregler).
+func _regler_recht() -> Rect2:
+	var t := _text_recht()
+	return Rect2(TAFEL_R.end.x - 13.0, t.position.y, 9.0, t.size.y)
+
+
+func _scroll_nach(y: float) -> void:
+	var r := _regler_recht()
+	var luft := maxf(0.0, _text_hoehe - _textfeld.size.y)
+	_scroll = clampf((y - r.position.y - 3.0) / maxf(1.0, r.size.y - 6.0), 0.0, 1.0) * luft
 
 
 # ------------------------------------------------------------------ Zeichnen
 
+## 01.12. (Block A2): Hologramm-Sprache wie die Einstellungen-Tafel – Holo-Rahmen, Reiter mit Doppelkante, Holo-Kacheln.
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.03, 0.05, 0.72))
-	var mf: Color = MODUS_FARBE[_modus]
-	Stil.platte(self, RAHMEN_R, 4.0, Stil.METALL_TIEF, mf.darkened(0.35))   # 20.11. (Nachtrag): Rahmen in der Farbe des Modus
+	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.02, 0.05, 0.72))
+	draw_colored_polygon(Stil.holo_umriss(RAHMEN_R, 12.0), Color(0.04, 0.02, 0.1, 0.8))
+	Stil.holo_tafel(self, RAHMEN_R, 1.0, _zeit, false)
 	# Kopf
-	Stil.symbol(self, "buch", Vector2(23, 21), 1.5, mf)
-	Stil.schreibe(self, Vector2(34, 21), "Übersicht", Stil.GROSS, Stil.TEXT)
+	Stil.symbol(self, "buch", Vector2(25, 21), 1.0, Stil.HOLO_TEXT)
+	Stil.holo = true
+	Stil.schreibe(self, Vector2(34, 21), tr("Übersicht").to_upper(), Stil.GROSS, Color.WHITE)
+	Stil.holo = false
 	for m in 2:
-		# 20.11. (Nachtrag): zwei große Reiter oben, je mit eigener Leuchtfarbe
 		var r: Rect2 = MODUS_R[m]
-		var an := m == _modus
-		var farbe: Color = MODUS_FARBE[m]
-		var drueber := r.has_point(_maus)
-		Stil.platte(self, r, 3.0, Color(farbe, 0.22) if an else Stil.METALL_DUNKEL, farbe if an else (farbe.darkened(0.3) if drueber else Stil.RAHMEN))
-		if an:
-			draw_rect(Rect2(r.position + Vector2(3, r.size.y - 3.0), Vector2(r.size.x - 6.0, 2)), farbe)
-		Stil.schreibe_mittig(self, r.get_center(), MODUS_NAME[m], Stil.NORMAL, farbe if an or drueber else Stil.TEXT_BLASS)
+		_holo_reiter(r, m == _modus, r.has_point(_maus), MODUS_FARBE[m], MODUS_NAME[m])
 	var tipp := "Karte anklicken · Mausrad scrollt · [I] schließt"
-	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Stil.TEXT_BLASS)
+	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var zu_an := SCHLIESSEN.has_point(_maus)
-	Stil.platte(self, SCHLIESSEN, 2.0, Stil.METALL_DUNKEL, Stil.LEUCHT if zu_an else Stil.RAHMEN)
+	Stil.holo_feld(self, SCHLIESSEN, zu_an)
 	var m := SCHLIESSEN.get_center().floor()
 	for i in range(-3, 4):
 		for d: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
-			draw_rect(Rect2(m + d * float(i) - Vector2(1, 1), Vector2(2, 2)), Stil.LEUCHT if zu_an else Stil.TEXT)
+			draw_rect(Rect2(m + d * float(i) - Vector2(0.5, 0.5), Vector2(1, 1)), Color.WHITE if zu_an else Stil.HOLO_TEXT)
 	# Karten, Reiter, Tafel
 	var liste: Array = _daten[_reiter]
 	for i in liste.size():
@@ -244,97 +327,206 @@ func _draw() -> void:
 	_zeichne_tafel(liste[_wahl[_reiter]])
 
 
+## Reiter mit Doppelkante (wie die Einstellungen-Tafel): gewählt heller, oben zwei feine Linien, unten die Akzentfarbe.
+func _holo_reiter(r: Rect2, an: bool, drueber: bool, akzent: Color, text: String) -> void:
+	Stil.holo_feld(self, r, an or drueber)
+	if an:
+		draw_rect(Rect2(r.position.x + 5.0, r.position.y - 3.0, r.size.x - 10.0, 1.0), Color(Stil.HOLO_TEXT, 0.9))
+		draw_rect(Rect2(r.position.x + 8.0, r.position.y - 5.0, r.size.x * 0.4, 1.0), Color(Stil.HOLO_HELL, 0.6))
+		draw_rect(Rect2(r.position.x + 4.0, r.end.y - 2.0, r.size.x - 8.0, 1.0), akzent)
+	Stil.holo = true
+	Stil.schreibe_mittig(self, r.get_center(), tr(text), Stil.NORMAL, Color.WHITE if an else (Stil.HOLO_TEXT if drueber else Color(Stil.HOLO_TEXT, 0.6)))
+	Stil.holo = false
+
+
 func _zeichne_karte(r: Rect2, e: Dictionary, gewaehlt: bool) -> void:
 	var drueber := r.has_point(_maus)
-	Stil.platte(self, r, 3.0, Stil.METALL if gewaehlt else Stil.METALL_DUNKEL, Stil.LEUCHT if gewaehlt else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN))
+	Stil.holo_feld(self, r, gewaehlt or drueber)
+	if gewaehlt:   # helle Eckpunkte und Leuchtlinie unten
+		draw_rect(Rect2(r.end.x - 2.0, r.position.y, 2.0, 2.0), Color.WHITE)
+		draw_rect(Rect2(r.position.x, r.end.y - 2.0, 2.0, 2.0), Color.WHITE)
+		draw_rect(Rect2(r.position.x + 6.0, r.end.y - 2.0, r.size.x - 12.0, 1.0), Stil.HOLO_TEXT)
 	var bildbox := Vector2(r.size.x - 10.0, r.size.y - 18.0)
 	_male_bild(self, e["bild"], Vector2(r.get_center().x, r.position.y + 4.0 + bildbox.y), bildbox, drueber, true)
-	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y - 7.0), e["name"], Stil.KLEIN, Stil.TEXT if gewaehlt or drueber else Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y - 7.0), _gekuerzt(str(e["name"]), r.size.x - 6.0), Stil.KLEIN, Color.WHITE if gewaehlt else (Stil.HOLO_TEXT if drueber else Color(Stil.HOLO_TEXT, 0.6)))
 	if e.has("kachel_oben"):
-		Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.position.y + 8.0), str(e["kachel_oben"]), Stil.KLEIN, e.get("marke_farbe", Stil.TEXT_BLASS) if gewaehlt or drueber else Stil.TEXT_BLASS)
+		Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.position.y + 8.0), str(e["kachel_oben"]), Stil.KLEIN, e.get("marke_farbe", Stil.TEXT_BLASS) if gewaehlt or drueber else Color(Stil.HOLO_TEXT, 0.5))
 
 
 func _zeichne_reiter(i: int) -> void:
-	var r := _reiter_recht(i)
-	var an := i == _reiter
-	var drueber := r.has_point(_maus)
-	var mf: Color = MODUS_FARBE[_modus]
-	Stil.platte(self, r, 3.0, Stil.METALL if an else Stil.METALL_DUNKEL, mf if an else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN))
 	var name := str(REITER[i])
 	var af := {6: "irrtuermer", 7: "sonde7"}.get(i, "") as String
 	if af != "" and not Anfuehrer.frei(af):
 		name = "?"   # 20.11. (Nachtrag): gesperrter Held
-	Stil.schreibe_mittig(self, r.get_center(), name, Stil.NORMAL, mf if an else (Stil.TEXT if drueber else Stil.TEXT_BLASS))
+	var r := _reiter_recht(i)
+	_holo_reiter(r, i == _reiter, r.has_point(_maus), MODUS_FARBE[_modus], name)
 
 
 func _gewaehlter_knoten(e: Dictionary) -> int:
 	return clampi(int(_knoten.get(e["name"], 0)), 0, maxi(0, (e.get("pfad", []) as Array).size() - 1))
 
 
+## Bild eines Knotens – Stufe-3-Karten tragen die Kennfarbe der zuletzt gewählten Stufe-2-Karte (wie im Spiel).
+func _knoten_bild(e: Dictionary, k: Dictionary) -> Dictionary:
+	var je: Dictionary = k.get("bilder_wahl", {})
+	if je.is_empty():
+		return k["bild"]
+	return je.get(str(_wahl2.get(e["name"], "")), k["bild"])
+
+
 func _zeichne_tafel(e: Dictionary) -> void:
-	Stil.platte(self, TAFEL_R, 4.0, Stil.METALL_DUNKEL, Stil.RAHMEN)
 	var o := TAFEL_R.position
+	draw_colored_polygon(Stil.holo_umriss(TAFEL_R, 8.0), Color(0.06, 0.03, 0.14, 0.55))
+	var kontur := Stil.holo_umriss(TAFEL_R, 8.0)
+	kontur.append(kontur[0])
+	draw_polyline(kontur, Color(Stil.HOLO_HELL, 0.35), 1.0)
 	var pfad: Array = e.get("pfad", [])
 	var k := _gewaehlter_knoten(e)
-	var bild: Dictionary = (pfad[k] as Dictionary)["bild"] if not pfad.is_empty() else e["bild"]
-	# Sockel mit der laufenden Figur
-	var sockel := Rect2(o + Vector2(6, 6), Vector2(84, 84))
-	Stil.platte(self, sockel, 3.0, Stil.METALL_TIEF, Stil.RAHMEN)
-	var boden := Vector2(sockel.get_center().x, sockel.end.y - 12.0)
-	_ellipse(boden + Vector2(0, 1), Vector2(28, 6), Color(0, 0, 0, 0.45))
-	_ellipse(boden, Vector2(26, 5), Color(Stil.LEUCHT, 0.18))
-	_male_bild(self, bild, boden + Vector2(0, 2), Vector2(76, 74), true, false)
+	var bild: Dictionary = _knoten_bild(e, pfad[k]) if not pfad.is_empty() else e["bild"]
+	# Sockel mit der Figur – doppelt so groß, Laufen, Stehen und Angriff im Wechsel
+	var sockel := Rect2(o + Vector2(6, 6), SOCKEL)
+	Stil.holo_feld(self, sockel, false)
+	var boden := Vector2(sockel.get_center().x, sockel.end.y - 10.0)
+	_ellipse(boden + Vector2(0, 1), Vector2(30, 6), Color(0, 0, 0, 0.35))
+	_ellipse(boden, Vector2(28, 5), Color(Stil.HOLO, 0.28))
+	_male_bild(self, bild, boden + Vector2(0, 2), SOCKEL - Vector2(6, 8), true, false, true)
 	# Name, Untertitel, Marke
-	var x := o.x + 98.0
-	Stil.schreibe(self, Vector2(x, o.y + 13.0), e["name"], Stil.GROSS, Stil.TEXT)
+	var x := o.x + SOCKEL.x + 14.0
+	Stil.holo = true
+	Stil.schreibe(self, Vector2(x, o.y + 13.0), e["name"], Stil.GROSS, Color.WHITE)
+	Stil.holo = false
 	var marke: String = e.get("marke", "")
 	if marke != "":
 		Stil.schreibe(self, Vector2(TAFEL_R.end.x - 8.0 - Stil.breite(marke, Stil.KLEIN), o.y + 29.0), marke, Stil.KLEIN, e.get("marke_farbe", Stil.GOLD))
-	Stil.schreibe(self, Vector2(x, o.y + 29.0), e["unter"], Stil.KLEIN, Stil.TEXT_BLASS)
-	# Werte als kleine Felder (bei einer Stufe mit eigenen Werten diese; Geändertes leuchtet grün)
+	Stil.schreibe(self, Vector2(x, o.y + 29.0), e["unter"], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	# Werte als Holo-Felder (bei einer Stufe mit eigenen Werten diese; Geändertes leuchtet grün)
 	var werte: Array = e.get("werte", [])
 	var vorher: Array = werte
 	if not pfad.is_empty() and (pfad[k] as Dictionary).has("werte"):
 		werte = (pfad[k] as Dictionary)["werte"]
+	var fb := floorf((TAFEL_R.end.x - 8.0 - x - 6.0) / 3.0)
 	for i in mini(werte.size(), 6):
 		var anders := i < vorher.size() and str(vorher[i][1]) != str(werte[i][1])
-		var feld := Rect2(Vector2(x + (i % 3) * 64.0, o.y + 40.0 + int(i / 3.0) * 25.0), Vector2(61, 22))
-		Stil.platte(self, feld, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		Stil.schreibe(self, feld.position + Vector2(4, 6), str(werte[i][0]), Stil.KLEIN, Stil.TEXT_BLASS)
-		Stil.schreibe(self, feld.position + Vector2(4, 15), str(werte[i][1]), Stil.NORMAL, GUT if anders else Stil.TEXT)
+		var feld := Rect2(Vector2(x + (i % 3) * (fb + 3.0), o.y + 40.0 + int(i / 3.0) * 26.0), Vector2(fb, 23))
+		Stil.holo_feld(self, feld, false)
+		Stil.schreibe(self, feld.position + Vector2(5, 7), str(werte[i][0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(self, feld.position + Vector2(5, 16), str(werte[i][1]), Stil.NORMAL, GUT if anders else Color.WHITE)
 	if not pfad.is_empty():
 		_zeichne_pfad(e, pfad, k)
+	_zeichne_regler()
+
+
+## 01.12. (Block A2): Partnerwert zweier Knoten (Stufe-2-Karte ↔ Stufe-3-Karte): 1 passt, −1 Falle, 0 ohne Hinweis.
+static func _partner(a: Dictionary, b: Dictionary) -> int:
+	var ga := str(a.get("gruppe", ""))
+	var gb := str(b.get("gruppe", ""))
+	if ga == "s2" and gb == "s3":
+		return int((Werte.STUFEN_PARTNER.get(str(a["id"]), {}) as Dictionary).get(str(b["id"]), 0))
+	if ga == "s3" and gb == "s2":
+		return int((Werte.STUFEN_PARTNER.get(str(b["id"]), {}) as Dictionary).get(str(a["id"]), 0))
+	return 0
 
 
 func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
-	var rechtecke := _knoten_rechtecke(e)
-	Stil.schreibe(self, Vector2(TAFEL_R.position.x + 10.0, TAFEL_R.position.y + 96.0), "Ausbau – Stufe anklicken", Stil.KLEIN, Stil.TEXT_BLASS)
-	var letzter_gerader := 0
-	for i in pfad.size():
-		if not (pfad[i] as Dictionary).get("zweig", false):
-			letzter_gerader = i
-	var linie := Stil.RAHMEN_HELL
-	for i in range(1, pfad.size()):
-		var a: Rect2 = rechtecke[i - 1]
-		var b: Rect2 = rechtecke[i]
-		if (pfad[i] as Dictionary).get("zweig", false):
-			# Gabelung: von der letzten Stufe eine Leiste unter allen Fähigkeiten entlang
-			var q: Rect2 = rechtecke[letzter_gerader]
-			var gy := q.end.y + 3.0
-			draw_rect(Rect2(Vector2(q.end.x, q.get_center().y - 1.0), Vector2(5.0, 2.0)), linie)
-			draw_rect(Rect2(Vector2(q.end.x + 4.0, q.get_center().y - 1.0), Vector2(2.0, gy - q.get_center().y + 1.0)), linie)
-			draw_rect(Rect2(Vector2(q.end.x + 4.0, gy), Vector2(b.get_center().x - q.end.x - 4.0, 2.0)), linie)
-			draw_rect(Rect2(Vector2(b.get_center().x - 1.0, b.end.y), Vector2(2.0, gy - b.end.y)), linie)
-		else:
-			draw_rect(Rect2(Vector2(a.end.x, a.get_center().y - 1.0), Vector2(b.position.x - a.end.x, 2.0)), linie)
-	for i in pfad.size():
-		var k: Dictionary = pfad[i]
-		var r: Rect2 = rechtecke[i]
-		var an := i == gewaehlt
-		var drueber := r.grow(2.0).has_point(_maus)
-		Stil.platte(self, r, 3.0, Stil.METALL if an else Stil.METALL_TIEF, Stil.LEUCHT if an else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN))
-		_male_bild(self, k["bild"], Vector2(r.get_center().x, r.end.y - 2.0), r.size - Vector2(4, 4), false, true)
-		Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y + 10.0), k["kurz"], Stil.KLEIN, Stil.LEUCHT if an else Stil.TEXT_BLASS)
+	var baum := _baum(e)
+	var rechtecke: Array = baum["rechtecke"]
+	var spalten: Array = baum["spalten"]
+	var breiten: Array = baum["breiten"]
+	Stil.schreibe(self, Vector2(TAFEL_R.position.x + 10.0, TAFEL_R.position.y + BAUM_Y + 3.0), "Ausbau – Stufe anklicken", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
+	var sel: Dictionary = pfad[gewaehlt]
+	var linie := Color(Stil.HOLO_HELL, 0.45)
+	var hell := Color(Stil.HOLO_TEXT, 0.95)
+	# Verbindungen: Lila-Leitungen von Spalte zu Spalte, über eine Sammelleitung vor jeder gestapelten Spalte
+	for j in range(1, spalten.size()):
+		var vor: Array = spalten[j - 1]
+		var nach: Array = spalten[j]
+		var bus_x := (rechtecke[nach[0]] as Rect2).position.x - 7.0
+		var ys: Array = []
+		for i: int in vor:
+			var a: Rect2 = rechtecke[i]
+			var von := a.end.x
+			if _gestapelt(pfad, vor):
+				von = a.end.x + 4.0 + minf(float(breiten[j - 1]), Stil.breite(str(pfad[i]["kurz"]), Stil.KLEIN)) + 2.0
+			var an_sel := i == gewaehlt and _partner(sel, pfad[nach[0]]) != 0 or (_gestapelt(pfad, nach) and _partner(pfad[i], sel) == 1)
+			draw_rect(Rect2(von, roundf(a.get_center().y), bus_x - von + 1.0, 1.0), hell if an_sel else linie)
+			ys.append(roundf(a.get_center().y))
+		for i: int in nach:
+			var b: Rect2 = rechtecke[i]
+			var an_sel := _partner(sel, pfad[i]) == 1 or (i == gewaehlt and _gestapelt(pfad, vor) and str(sel.get("gruppe", "")) == "s3")
+			draw_rect(Rect2(bus_x, roundf(b.get_center().y), b.position.x - bus_x, 1.0), hell if an_sel else linie)
+			ys.append(roundf(b.get_center().y))
+		ys.sort()
+		draw_rect(Rect2(bus_x, ys[0], 1.0, ys[-1] - ys[0] + 1.0), linie)
+		# Hervorgehobene Strecke auf der Sammelleitung (gewählte Karte ↔ ihre Partner)
+		var hy: Array = []
+		for i: int in vor + nach:
+			if i == gewaehlt or _partner(sel, pfad[i]) == 1:
+				hy.append(roundf((rechtecke[i] as Rect2).get_center().y))
+		if hy.size() > 1 and (vor.has(gewaehlt) or nach.has(gewaehlt)):
+			hy.sort()
+			draw_rect(Rect2(bus_x, hy[0], 1.0, hy[-1] - hy[0] + 1.0), hell)
+	# Knoten
+	for j in spalten.size():
+		var s: Array = spalten[j]
+		var gest := _gestapelt(pfad, s)
+		for i: int in s:
+			var k: Dictionary = pfad[i]
+			var r: Rect2 = rechtecke[i]
+			var an := i == gewaehlt
+			var drueber := r.grow(2.0).has_point(_maus)
+			var p := _partner(sel, k)
+			var gedaempft := p == -1
+			Stil.holo_feld(self, r, an or drueber or p == 1)
+			if k.has("kenn"):   # Kennfarbe der Stufe-2-Karte: Streifen links
+				draw_rect(Rect2(r.position.x + 1.0, r.position.y + 4.0, 2.0, r.size.y - 8.0), k["kenn"])
+			if an:
+				var aussen := Stil.holo_umriss(r.grow(2.0), 5.0)
+				aussen.append(aussen[0])
+				draw_polyline(aussen, Color.WHITE, 1.0)
+			_male_bild(self, _knoten_bild(e, k), Vector2(r.get_center().x, r.end.y - 2.0), r.size - Vector2(4, 4), an, true)
+			if gedaempft:
+				draw_rect(r.grow(1.0), Color(0.04, 0.02, 0.1, 0.6))
+			var farbe := Color.WHITE if an else (Color(Stil.HOLO_TEXT, 0.35) if gedaempft else (Stil.HOLO_TEXT if p == 1 or drueber else Color(Stil.HOLO_TEXT, 0.7)))
+			if k.has("kenn") and not an and not gedaempft:
+				farbe = (k["kenn"] as Color).lightened(0.25)
+			if gest:
+				var name := _gekuerzt(str(k["kurz"]), float(breiten[j]))
+				Stil.schreibe(self, Vector2(r.end.x + 4.0, r.get_center().y), name, Stil.KLEIN, farbe)
+				if p == 1:
+					draw_rect(Rect2(r.position.x - 3.0, r.get_center().y - 0.5, 2.0, 1.0), GUT)   # kleiner Haken links: passt
+				elif p == -1:
+					draw_rect(Rect2(r.position.x - 3.0, r.get_center().y - 0.5, 2.0, 1.0), SCHLECHT)
+			else:
+				Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y + 7.0), k["kurz"], Stil.KLEIN, farbe)
+
+
+## Text auf eine Breite kürzen (mit „…“).
+static func _gekuerzt(text: String, weite: float) -> String:
+	if Stil.breite(text, Stil.KLEIN) <= weite:
+		return text
+	while text.length() > 2 and Stil.breite(text + "…", Stil.KLEIN) > weite:
+		text = text.substr(0, text.length() - 1)
+	return text.strip_edges() + "…"
+
+
+## 01.12. (Block A2): Scroll-Regler rechts im Stil des Zoomreglers – schmale Holo-Schiene, Sechseck-Griff; nur, wenn
+## der Text nicht ganz passt.
+func _zeichne_regler() -> void:
+	var luft := _text_hoehe - _textfeld.size.y
+	if luft <= 1.0:
+		return
+	var r := _regler_recht()
+	var mx := roundf(r.get_center().x)
+	draw_rect(Rect2(mx, r.position.y, 1.0, r.size.y), Color(Stil.HOLO, 0.45))
+	var gy := roundf(r.position.y + 3.0 + (r.size.y - 6.0) * clampf(_scroll / luft, 0.0, 1.0))
+	draw_rect(Rect2(mx, r.position.y, 1.0, gy - r.position.y), Color(Stil.HOLO_HELL, 0.7))
+	var an := _scroll_zieht or r.grow(3.0).has_point(_maus)
+	for y in GRIFF.size():
+		var z: String = GRIFF[y]
+		for xx in z.length():
+			if z[xx] != ".":
+				var c: Color = {"#": Color.WHITE if an else Stil.HOLO_TEXT, "+": Color(Stil.HOLO, 0.9), "*": Color.WHITE if an else Stil.HOLO_HELL}[z[xx]]
+				draw_rect(Rect2(mx - 4.0 + xx, gy - 2.0 + y, 1.0, 1.0), c)
 
 
 ## Text der Tafel: bei einem Ausbaupfad der Text der gewählten Stufe, sonst die Abschnitte des Eintrags.
@@ -346,7 +538,7 @@ func _male_text(ci: Control) -> void:
 	var pfad: Array = e.get("pfad", [])
 	if not pfad.is_empty():
 		abschnitte = (pfad[_gewaehlter_knoten(e)] as Dictionary)["abschnitte"]
-	var w := ci.size.x - 6.0
+	var w := ci.size.x - 2.0
 	# erst messen, dann mit Scroll zeichnen
 	var hoehe := 0.0
 	for a: Array in abschnitte:
@@ -356,12 +548,12 @@ func _male_text(ci: Control) -> void:
 		hoehe += 4.0
 	_text_hoehe = hoehe
 	_scroll = clampf(_scroll, 0.0, maxf(0.0, hoehe - ci.size.y))
-	var y := -_scroll
+	var y := -roundf(_scroll)
 	for a: Array in abschnitte:
 		Stil.schreibe(ci, Vector2(0, y + 5.0), a[0], Stil.NORMAL, a[1])
 		y += 12.0
 		for zeile: String in a[2]:
-			var farbe := Stil.TEXT
+			var farbe := Stil.HOLO_TEXT
 			var marke := "·"
 			if zeile.begins_with("+ "):
 				farbe = GUT
@@ -372,18 +564,12 @@ func _male_text(ci: Control) -> void:
 			var text := _ohne_marke(zeile)
 			var zh := Stil.absatz_groesse("A", 100.0, Stil.KLEIN).y
 			if marke == "·":
-				ci.draw_rect(Rect2(Vector2(2, y + zh * 0.5 - 1.0), Vector2(2, 2)), Stil.TEXT_BLASS)
+				ci.draw_rect(Rect2(Vector2(2, y + roundf(zh * 0.5) - 1.0), Vector2(2, 2)), Stil.HOLO_HELL)
 			else:
 				Stil.schreibe(ci, Vector2(1, y + zh * 0.5), marke, Stil.KLEIN, farbe)
 			Stil.absatz(ci, Vector2(9, y), text, w - 9.0, Stil.KLEIN, farbe)
 			y += Stil.absatz_groesse(text, w - 9.0, Stil.KLEIN).y + 1.0
 		y += 4.0
-	# Laufleiste, wenn der Text nicht ganz passt
-	if hoehe > ci.size.y:
-		var lang := maxf(10.0, ci.size.y * ci.size.y / hoehe)
-		var pos := (ci.size.y - lang) * (_scroll / (hoehe - ci.size.y))
-		ci.draw_rect(Rect2(Vector2(ci.size.x - 2.0, 0), Vector2(2, ci.size.y)), Stil.METALL)
-		ci.draw_rect(Rect2(Vector2(ci.size.x - 2.0, pos), Vector2(2, lang)), Stil.LEUCHT)
 
 
 static func _ohne_marke(zeile: String) -> String:
@@ -395,8 +581,25 @@ static func _ohne_marke(zeile: String) -> String:
 ## Bild mit den Füßen auf `fuss`, eingepasst in `box`, pixelgenau (ganze Bildschirmpixel je Bildpunkt).
 ## bild: {"tex", "zelle", "reihe", "n", "ursprung", "spiegeln", "farbe", "karte_reihe"} oder {"symbol", "farbe"}.
 ## Karten zeigen das Standbild (Zeile karte_reihe), unter der Maus und auf der Tafel läuft die Animation.
-func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewegt: bool, karte: bool) -> void:
+## 01.12. (Block A2): `zwei` = Figur auf der Tafel doppelt so groß (2 UI-Pixel je Bildpunkt, sonst so groß wie passt);
+## hat das Blatt Zeilen für Stehen/Laufen/Angriff, wechseln sie sich ab. {"zeichen": [...], "farbe"} = Pixelzeichen
+## (Besatzung, TruppenGrafik.ZEICHEN).
+func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewegt: bool, karte: bool, zwei: bool = false) -> void:
+	if b.has("zeichen"):
+		var zb: Array = b["zeichen"]
+		var zpx := clampf(floorf(minf(box.x, box.y) * 0.45 / 13.0), 1.0, 3.0)
+		var zo := (fuss - Vector2(0, box.y / 2.0) - Vector2((zb[0] as String).length(), zb.size()) * zpx / 2.0).round()
+		for zy in zb.size():
+			var zz: String = zb[zy]
+			for zx in zz.length():
+				if zz[zx] != ".":
+					ci.draw_rect(Rect2(zo + Vector2(zx, zy) * zpx, Vector2(zpx, zpx)), b.get("farbe", Stil.HOLO_HELL))
+		return
 	if b.has("glyphe"):
+		var sym := str(b.get("symbol_art", b["glyphe"]))
+		if BrakkSymbole.hat(sym):   # 1.12. (Block G6): Brakks Fähigkeitssymbole (gewählter Satz), sonst die Glyphe
+			BrakkSymbole.zeichne(ci, sym, (fuss - Vector2(0, box.y / 2.0)).round(), clampf(floorf(minf(box.x, box.y) * 0.7 / 32.0), 1.0, 4.0))
+			return
 		# 19.11.: Fähigkeitssymbol aus der Ego-Sicht (EgoModus.GLYPHEN)
 		var gb: Array = EgoModus.GLYPHEN[b["glyphe"]]
 		var gpx := clampf(floorf(minf(box.x, box.y) * 0.6 / 8.0), 1.0, 4.0)
@@ -419,6 +622,8 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 	var rand: float = b.get("rand", 1.0)   # Figurenblätter haben viel leeren Rand: so viel der Zelle ist Figur
 	var bp := maxf(1.0, floorf(minf(box.x / (zelle.x * rand), box.y / (zelle.y * rand)) * sk))
 	bp = minf(bp, float(b.get("max_bp", 3 if karte else 5)))   # nicht zu grob: Karten höchstens 3, Tafel 5 Bildschirmpixel je Bildpunkt
+	if zwei:
+		bp = floorf(2.0 * sk)   # 01.12.: doppelt so groß (2 UI-Pixel je Bildpunkt) …
 	while bp > 1.0 and (zelle.y * bp / sk > box.y * 1.1 or zelle.x * bp / sk > box.x * 1.25):
 		bp -= 1.0   # große Figuren (Brakk, Belagerungsturm) nicht über den Rand ragen lassen
 	var g := zelle * bp / sk
@@ -426,9 +631,27 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 	var n := int(b.get("n", 1)) if bewegt or not b.has("karte_reihe") else 1
 	if not bewegt:
 		n = 1
-	var bild := int(_zeit * 8.0) % n if n > 1 else 0
+	var t_bild := _zeit
+	var reihen: Array = b.get("reihen", [])
+	if zwei and reihe == 1 and reihen.size() >= 2:
+		# 01.12.: auf der Tafel im Wechsel laufen (2,4 s), stehen (1 s), angreifen (ein Durchlauf)
+		var phase := fmod(_zeit, 4.6)
+		if phase >= 2.4 and phase < 3.4:
+			reihe = 0
+			t_bild = phase - 2.4
+		elif phase >= 3.4 and reihen.size() >= 3:
+			reihe = 2
+			t_bild = phase - 3.4
+		n = maxi(1, int(reihen[reihe]))
+	var bild := int(t_bild * 8.0) % n if n > 1 else 0
 	var ursprung: Vector2 = b.get("ursprung", Vector2.ZERO)
 	var quelle := Rect2(ursprung + Vector2(bild * zelle.x, reihe * zelle.y), zelle)
+	if karte and (g.x > box.x + 1.0 or g.y > box.y + 1.0):
+		# 01.12. (Block A2): passt das Bild auch mit 1 Bildschirmpixel je Bildpunkt nicht in den Knoten, wird es pixelgenau
+		# beschnitten (Mitte bleibt, Füße bleiben unten) statt über den Rand zu ragen
+		var sicht := Vector2(minf(zelle.x, floorf(box.x * sk / bp)), minf(zelle.y, floorf(box.y * sk / bp)))
+		quelle = Rect2(quelle.position + Vector2(floorf((zelle.x - sicht.x) / 2.0), zelle.y - sicht.y), sicht)
+		g = sicht * bp / sk
 	var o := ((fuss - Vector2(g.x / 2.0, g.y)) * sk).round() / sk
 	var ziel := Rect2(o, g)
 	if b.get("spiegeln", false):
@@ -453,10 +676,12 @@ func _lade(pfad: String) -> Texture2D:
 
 
 ## Figur aus einem Animationsblatt (Zeilen Stehen / Laufen / Angriff), in der neuen Grafik deren Blatt.
+## 01.12. (Block A2): „reihen“ = Bilder je Zeile – die Tafel spielt damit Laufen, Stehen und Angriff im Wechsel.
 func _figur(d: Dictionary, reihe: int = 1, spiegeln: bool = false) -> Dictionary:
 	var g := Werte.grafik_daten(d)
 	var z := float(g["zelle"])
-	return {"tex": _lade(str(g["blatt"])), "zelle": Vector2(z, z), "reihe": reihe, "n": int((g["bilder"] as Array)[reihe]), "spiegeln": spiegeln, "rand": 0.75}
+	return {"tex": _lade(str(g["blatt"])), "zelle": Vector2(z, z), "reihe": reihe, "n": int((g["bilder"] as Array)[reihe]), "spiegeln": spiegeln, "rand": 0.75,
+		"reihen": g["bilder"]}
 
 
 ## Einzelbild (oder ein Feld aus einem Blatt ohne Animation).
@@ -464,20 +689,29 @@ func _einzel(pfad: String, zelle: Vector2, ursprung: Vector2 = Vector2.ZERO) -> 
 	return {"tex": _lade(pfad), "zelle": zelle, "reihe": 0, "n": 1, "ursprung": ursprung}
 
 
-## Truppe auf einer Stufe (ab Stufe 2 mit eigenem Blatt in der neuen Grafik).
-func _truppen_bild(id: String, stufe: int, faehigkeit: String = "") -> Dictionary:
+## Truppe auf einer Stufe (ab Stufe 2 mit eigenem Blatt in der neuen Grafik). 01.12. (Block A2): mit `wahl2` das Blatt
+## der Stufe-2-Wahl bzw. auf Stufe 3 die Kennfarbe der Wahl (TruppenGrafik), wie im Spiel.
+func _truppen_bild(id: String, stufe: int, faehigkeit: String = "", wahl2: String = "") -> Dictionary:
 	var d: Dictionary = (Werte.EINHEITEN[id] as Dictionary).duplicate()
 	if faehigkeit != "":
 		d["faehigkeit"] = faehigkeit
+	if wahl2 != "":
+		d["wahl2"] = wahl2
 	var g := Werte.grafik_einheit(d, id, stufe)
 	if str(g["blatt"]) == str(d["blatt"]):
 		return _figur(Werte.EINHEITEN[id])
 	var z := float(g["zelle"])
-	return {"tex": _lade(str(g["blatt"])), "zelle": Vector2(z, z), "reihe": 1, "n": int((g["bilder"] as Array)[1]), "rand": 0.75}
+	var tex: Texture2D = TruppenGrafik.textur(g) if g.has("kennfarbe") else _lade(str(g["blatt"]))
+	return {"tex": tex, "zelle": Vector2(z, z), "reihe": 1, "n": int((g["bilder"] as Array)[1]), "rand": 0.75, "reihen": g["bilder"]}
 
 
 func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
 	var n := Werte.NEU + "tuerme/"
+	if TurmBild.BLAETTER.has(art) and ResourceLoader.exists(n + str(TurmBild.BLAETTER[art]["blatt"]).get_file()):
+		# 01.12. (Block A2): animiertes Blatt v2 wie im Spiel – Zeilen Stufe 1, 2, 3a, 3b; 4 Ruhe- + 4 Pulsbilder
+		var bl: Dictionary = TurmBild.BLAETTER[art]
+		var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else 2 + maxi(0, (bl["s3"] as Array).find(faehigkeit)))
+		return {"tex": _lade(Werte.NEU + str(bl["blatt"])), "zelle": Vector2(64, 64), "reihe": zeile, "n": 8, "karte_reihe": zeile}
 	match art:
 		"geschuetz":
 			if stufe <= 1:
@@ -499,7 +733,6 @@ func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
 			var ring := str(Werte.PLIPLOP_TURM.get(faehigkeit, {}).get("ring", ""))
 			return {"tex": Platzhalter.pliplop(ring), "zelle": Vector2(Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE), "reihe": 0, "n": 1}
 	return _einzel(n + art + ".png", Vector2(64, 64))
-
 
 func _batterie_bild(stufe: int) -> Dictionary:
 	return {"tex": _lade(Werte.NEU + "batterie/bat_%d.png" % stufe), "zelle": Vector2(48, 48), "reihe": 1, "n": 9, "karte_reihe": 0, "rand": 0.8}
@@ -535,7 +768,7 @@ func _gegner(id: String, ab: String, tut: Array, hilft: Array) -> Dictionary:
 		w.append(["Wurf alle" if id == "rauch" else "Angriff alle", _z(d["abklingzeit"]) + " s"])
 	if float(d.get("panzerung", 0.0)) > 0.0:
 		w.append(["Panzerung", "−" + _z(d["panzerung"]) + "/Treffer"])
-	w.append(["Prämie", str(d["praemie"])])
+	w.append(["Beute" if Werte.PRAEMIE_AM_ENDE else "Prämie", str(Werte.praemie(int(d["praemie"])))])   # 01.12.: B2 – Prämie × 1,5 als Beute
 	if w.size() > 6:
 		# höchstens 6 Felder: Schaden und Takt zusammen
 		for i in w.size() - 1:
@@ -680,21 +913,55 @@ func _partner_namen(id: String, karte_id: String, wert: int, ist_stufe_2: bool) 
 	return ", ".join(PackedStringArray(namen))
 
 
+## 01.12. (Block A2): Kennfarbe einer Stufe-2-Wahl in Worten (STIL.md 8) – nach dem mittleren Ton.
+const KENN_NAME := {"c87743": "Orange · Wucht", "74b3bb": "Cyan · Takt", "b08fb0": "Hellviolett · Stellung", "8a949f": "Stahlhell · Verbund"}
+
+
+static func kennfarbe(wahl: String) -> Color:
+	var t: Array = TruppenGrafik.KENNFARBE.get(wahl, [])
+	return Color(str(t[2])) if t.size() > 2 else Stil.HOLO_HELL
+
+
+## Werte einer Stufe-2-Wahl (Grundpaket + die Werte der Karte, wie Werte._stufe_2_v2), höchstens 6 Felder.
+func _wahl_werte(id: String, wahl: String) -> Array:
+	var d: Dictionary = (Werte.EINHEITEN[id] as Dictionary).duplicate()
+	Werte._stufe_2_v2(d, id, wahl)
+	var w := _truppen_werte(d)
+	var extra: Array = []
+	if wahl in ["lafette", "rueckstoss"]:   # nur diese Karten ändern den Stellungsbonus
+		extra.append(["in Stellung", "+%s Reichw." % _z(float(d["stellung_bonus"]))])
+	if bool(d.get("klarsicht", false)):
+		extra.append(["Sicht", "Klarsicht"])
+	for x: Array in extra:
+		if w.size() < 6:
+			w.append(x)
+		else:
+			w[1] = x   # Tempo weicht (die Stufe-2-Karte ändert es nie)
+	return w
+
+
+## 29.11. Stufen v2 – 01.12. (Block A2): Stufe 2 fächert sich in die vier Karten (je ein Knoten mit Blatt, Kennfarbe und
+## eigenen Werten), Stufe 3 in vier Karten inkl. Besatzung. Knoten mit „gruppe“ stehen im Baum untereinander.
 func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 	var W := Werte
-	var abschnitte: Array = [["Stufe 2 · %d Budget · eine von vier Karten" % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(W.STUFE_2_GRUND_TEXT)]]]
-	for w: String in W.STUFE_2_WAHL[id]:
+	var wahlen: Array = (W.STUFE_2_WAHL[id] as Dictionary).keys()
+	for w: String in wahlen:
 		var e: Dictionary = W.STUFE_2_WAHL[id][w]
-		var zeilen: Array = [tr(str(e["text"])), tr("Daran zu sehen: %s") % tr(str(e["zeichen"])),
-			"+ " + tr(str(e["stark"])), "– " + tr(str(e["schwach"]))]
+		var kenn := str(KENN_NAME.get(str((TruppenGrafik.KENNFARBE.get(w, ["", ""]) as Array)[1]), ""))
+		var zeilen: Array = [tr(str(e["text"])), tr("Daran zu sehen: %s") % tr(str(e["zeichen"]))]
+		if kenn != "":
+			zeilen.append(tr("Kennfarbe: %s") % tr(kenn))
+		zeilen.append_array(["+ " + tr(str(e["stark"])), "– " + tr(str(e["schwach"]))])
 		var gut := _partner_namen(id, w, 1, true)
 		var schlecht := _partner_namen(id, w, -1, true)
 		if gut != "":
 			zeilen.append(tr("Passt gut zu Stufe 3: %s") % gut)
 		if schlecht != "":
 			zeilen.append(tr("Falle: %s") % schlecht)
-		abschnitte.append(["%s · %s" % [tr(str(e["name"])), tr(str(W.STUFE_ART_NAMEN[e["art"]]))], Stil.LEUCHT, zeilen])
-	pfad.append({"kurz": "St. 2", "bild": _truppen_bild(id, 2), "werte": _truppen_werte(_daten_v2(id)), "abschnitte": abschnitte})
+		pfad.append({"kurz": tr(str(e["name"])), "gruppe": "s2", "id": w, "kenn": kennfarbe(w), "bild": _truppen_bild(id, 2, "", w),
+			"werte": _wahl_werte(id, w), "abschnitte": [
+				["%s · %s" % [tr(str(e["name"])), tr(str(W.STUFE_ART_NAMEN[e["art"]]))], kennfarbe(w), zeilen],
+				["Stufe 2 · %d Budget · eine von vier Karten" % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(W.STUFE_2_GRUND_TEXT)]]]})
 	var drei: Dictionary = (W.STUFE_3[id] as Dictionary).duplicate()
 	drei["besatzung"] = W.STUFE_3_BESATZUNG
 	for f: String in drei:
@@ -711,15 +978,29 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 			text.append(tr("Brennt mit %d %% des Einschlagschadens je Sekunde, %s s lang.") % [roundi(W.V2_BRANDFELD_SCHADEN * 100.0), _z(W.BRANDFELD_SEK)])
 		if s3.has("zeichen"):
 			text.append(tr("Daran zu sehen: %s") % tr(str(s3["zeichen"])))
+		text.append(tr("Trägt die Kennfarbe ihrer Stufe-2-Karte."))
 		var werte := _faehigkeit_werte(id, f, _daten_v2(id, f))
 		if f == "brandfeld":
 			werte[1] = ["Nachbrand", "%s s · %d %%/s" % [_z(W.BRANDFELD_SEK), roundi(W.V2_BRANDFELD_SCHADEN * 100.0)]]
-		pfad.append({"kurz": str(s3["name"]).split(" ")[0], "zweig": true, "bild": _truppen_bild(id, 3, f), "werte": werte, "abschnitte": [
+		var bilder := {}
+		for w: String in wahlen:
+			bilder[w] = _truppen_bild(id, 3, f, w)
+		var bild: Dictionary = bilder[wahlen[0]]
+		if f == "besatzung":
+			# Besatzung: unverwundbar im Turm, schießt mit der Reichweite des Turms; im Spiel ihr Zeichen über dem Turm
+			werte[0] = ["Leben", "unverwundbar"]
+			werte[1] = ["Platz", "im Turm"]
+			werte[2] = ["Reichweite", "des Turms"]
+			bild = {"zeichen": TruppenGrafik.ZEICHEN.get(str(W.NEU_TRUPPEN[id]), TruppenGrafik.ZEICHEN["gun"]), "farbe": Stil.HOLO_HELL}
+			bilder = {}
+			for w: String in wahlen:
+				bilder[w] = {"zeichen": bild["zeichen"], "farbe": kennfarbe(w)}
+			text.append(tr("Schießt mit der Reichweite des Turms. Im Spiel schwebt ihr Zeichen in der Kennfarbe über dem Turm."))
+		pfad.append({"kurz": tr(str(s3["name"])).split(" ")[0], "gruppe": "s3", "zweig": true, "id": f, "bild": bild, "bilder_wahl": bilder, "werte": werte, "abschnitte": [
 			["Stufe 3 · %s · %d Budget" % [tr(str(s3["name"])), W.KOSTEN_STUFE[2]], Stil.GOLD, text],
 			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]],
 			["Partner", Stil.LEUCHT, partner],
 			["Hinweis", Stil.TEXT_BLASS, ["Eine Fabrik wählt genau eine der vier Fähigkeiten."]]]})
-
 
 ## Formturm mit Ausbaupfad: Grund › Stufe 2 › eine von zwei Fähigkeiten.
 ## 20.11. (Paul): MG-Stellung – Ausbau am Nest, die Truppe ist nur Besatzung.
@@ -791,12 +1072,28 @@ func _turmkarte(art: String, extra: Array) -> Dictionary:
 			"Myr-Drohnen können ihn bis zum Rundenende lahmlegen."]]]},
 		{"kurz": "St. 2", "bild": _turm_bild(art, 2), "abschnitte": [["Stufe 2 · %d Budget" % W.KOSTEN_TURM_STUFE[0], Stil.GOLD, [W.TURM_STUFE_2[art]["text"]]]]},
 	]
+	var verbund := _turm_verbund(art)   # 01.12. (Block A2): Stufen v2 – welche Truppen-Karten mit diesem Turm zusammenspielen
+	if not verbund.is_empty():
+		(pfad[0]["abschnitte"] as Array).append(["Mit Truppen (Stufe 2 und 3)", Stil.LEUCHT, verbund])
 	for f: String in (W.TURM_STUFE_3[art] as Dictionary):
 		var s3: Dictionary = W.TURM_STUFE_3[art][f]
 		pfad.append({"kurz": str(s3["name"]).split(" ")[0], "zweig": true, "bild": _turm_bild(art, 3, f), "abschnitte": [
 			["Stufe 3 · %s · %d Budget" % [s3["name"], W.KOSTEN_TURM_STUFE[1]], Stil.GOLD, [s3["text"]]],
 			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(s3["stark"]), "– " + str(s3["schwach"])]]]})
 	return {"name": d["name"], "unter": unter, "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild(art, 1), "werte": w, "pfad": pfad}
+
+
+## 01.12. (Block A2): Verbund und Besatzung (Stufen v2) für einen Formturm, aus den Listen in werte.gd.
+func _turm_verbund(art: String) -> Array:
+	var W := Werte
+	var z: Array = []
+	if W.VERBUND_SCHIESSEND.has(art):
+		z.append(tr("Feuerleitung (Technogunner) oder Plasmaleitung (Plasmawerfer) in einer Stellung bis %d Felder neben ihm: gemeinsames Ziel und schnellerer Takt bzw. Plasmapfützen bei seinen Treffern.") % W.VERBUND_FELDER)
+	if W.VERBUND_SPAEHER.has(art):
+		z.append(tr("Späher für den Turm (Scharfschütze) bis %d Felder neben ihm: Der Turm beschießt das Ziel des Schützen mit seiner Reichweite.") % W.VERBUND_FELDER)
+	if W.BESATZUNG_TUERME.has(art):
+		z.append(tr("Besatzung (Stufe 3): Eine Truppe steigt ein (ein Platz), ist dort unverwundbar, und der Turm feuert zusätzlich mit ihrer Waffe samt Stufe-2-Wirkung."))
+	return z
 
 
 func _batteriekarte() -> Dictionary:
@@ -822,6 +1119,9 @@ func _batteriekarte() -> Dictionary:
 
 func _baue_daten() -> void:
 	var W := Werte
+	# 01.12. (Block A2): Die Karten des Normalmodus zeigen dessen Standard (Economy B2), auch im Startmenü und im
+	# Brakk-Modus (dort gelten die Grundwerte). Das Modell wird nur zum Lesen geladen und gleich wieder zurückgenommen.
+	var b2_geliehen := W.modell_name == "" and W.lade_modell(W.STANDARD_MODELL) == ""
 	var schleuder: Dictionary = W.SCHLEUDER
 	var laser: Dictionary = W.LASER
 	var TITEL := Stil.KUPFER
@@ -935,7 +1235,8 @@ func _baue_daten() -> void:
 		_truppe("plasmawerfer", "Flächenschaden", [
 			"Trifft alle Gegner im Umkreis des Ziels.",
 			"Stark gegen Rudel, langsam gegen einzelne zähe Gegner."],
-			["Kein Reichweitenbonus – von oben nur der Schuss über die eigenen Erdwälle."]),
+			["Kein Reichweitenbonus – von oben nur der Schuss über die eigenen Erdwälle.",
+				"Mit der Stufe-2-Karte Rückstoßdüse aber +%s Reichweite in der Stellung." % _z(W.POSTEN_REICHWEITE_BONUS + W.RUECKSTOSS_STELLUNG)]),
 	]
 	var kd: Dictionary = W.KOMMANDANT
 	truppen.append({"name": "Kommandant Brakk", "unter": "Held, einmal pro Partie", "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(kd),
@@ -987,23 +1288,23 @@ func _baue_daten() -> void:
 				"Stufe 1 (%d): legt sich auf ihre Truppe fest, dafür eine Truppe mehr." % W.KOSTEN_STUFE[0],
 				"Stufe 2 (%d) und Stufe 3 (%d): siehe Reiter Truppen – dort mit Bild je Stufe." % [W.KOSTEN_STUFE[1], W.KOSTEN_STUFE[2]]]]]},
 		{"name": "Erdwall", "unter": "lenkt den Gegnerweg", "marke": "%d · [2]" % W.KOSTEN_WALL, "bild": _einzel(ui + "bau_wall.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_WALL)], ["Leben", _z(W.LEBEN_WALL)], ["ab Runde", str(W.WAELLE_AB_WELLE)]],
+			"werte": [["Preis", str(W.KOSTEN_WALL)], ["Leben", _z(W.LEBEN_WALL)], ["ab Runde", str(W.WAELLE_AB_WELLE)]] + ([["Nachschub", "%d je Runde" % W.NACHSCHUB_WAELLE]] if W.NACHSCHUB_WAELLE > 0 else []),
 			"abschnitte": [["Was er macht", Stil.LEUCHT, [
 				"Gegner nehmen den kürzesten freien Weg zur Basis – Erdwälle machen ihn länger.",
 				"Nur wenn gar kein Weg mehr frei ist, reißen sie Erdwälle ein.",
 				"Maustaste halten zieht eine ganze Reihe. Während der Welle kann kein Erdwall nachgebaut werden.",
-				"Grundlage für Stellung, Turm, Tor und Wallpanzer – und Halt für den Energieschild der Batterie."]]]},
+				"Grundlage für Stellung, Turm, Tor und Wallpanzer – und Halt für den Energieschild der Batterie."]]] + _nachschub_abschnitt()},
 		{"name": "Stellung", "unter": "Ausbau eines Erdwalls", "marke": "%d · [3]" % W.KOSTEN_STELLUNG, "bild": _einzel(ui + "bau_stellung.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_STELLUNG)], ["Platz", "1 Truppe"]],
+			"werte": [["Preis", str(W.KOSTEN_STELLUNG)], ["Platz", "1 Truppe"]] + ([["Nachschub", "%d je Runde" % W.NACHSCHUB_STELLUNGEN]] if W.NACHSCHUB_STELLUNGEN > 0 else []),
 			"abschnitte": [["Was sie macht", Stil.LEUCHT, [
 				"Eine Truppe steht oben und schießt über die Erdwälle ihres Wallstücks. Fremde Wallstücke versperren die Sicht.",
 				"Mehr Reichweite von oben: Technogunner +%s, Scharfschütze +%s, Plasmawerfer +%s." % [_z(W.stellung_bonus(W.EINHEITEN["technogunner"])), _z(W.stellung_bonus(W.EINHEITEN["scharfschuetze"])), _z(W.stellung_bonus(W.EINHEITEN["plasmawerfer"]))],
 				"Kein Schuss durch die Lücke zwischen Erdwällen, die sich nur an den Ecken berühren.",
 				"Wachposten: Auf einem einzelnen Erdwall ohne Nachbarwälle reicht jede Truppe +%s Felder weiter." % _z(W.WACHPOSTEN_BONUS),
 				"Nahkämpfer am Boden kommen nicht heran. Gefährlich sind Sphären, Schleudern, Rauch und Myr-Drohnen.",
-				"Darf auch in der Welle gebaut werden, solange kein Gegner in der Nähe ist."]]]},
+				"Darf auch in der Welle gebaut werden, solange kein Gegner in der Nähe ist."]]] + _nachschub_abschnitt()},
 		_mg_karte(),   # 20.11. (Paul): MG-Stellung (Sonde 7)
-		_turmkarte("geschuetz", ["Das ist der bisherige Turm."]),
+		_turmkarte("geschuetz", []),
 		_turmkarte("frost", ["Braucht eine lange Ecke: Der Turm steht im Knick, beide Arme sind mindestens 2 Erdwälle lang.",
 			"Bremst ganze Trupps – gut gegen Fahnensturm und schnelle Rudel."]),
 		_turmkarte("funk", ["Zählt alle Stellungen im Umkreis, nicht nur eine – je mehr Stellungen drumherum, desto mehr lohnt er."]),
@@ -1013,7 +1314,7 @@ func _baue_daten() -> void:
 		_turmkarte("truppen", ["Nur mit dem Anführer Irrtürmer: ein Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt. Die Besatzung schießt aus dem Turm und rückt nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt. Die Punkte am Turm zeigen, wie viele Werkschutz-Truppen gerade im Turm sind."]),   # 20.11. (Nachtrag)
 		_turmkarte("heil", ["Braucht eine Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Andere Erdwälle daneben stören nicht, solange keine andere Turmform passt.",
 			"Truppen sind knapp: Wer überlebt, muss nicht nachgebaut werden."]),
-		{"name": "Schildgenerator", "unter": "Großbau in einer Zitadelle", "marke": "%d · [4]" % W.KOSTEN_GENERATOR, "bild": _einzel(Werte.NEU + "tuerme/schild.png", Vector2(64, 64)),
+		{"name": "Schildgenerator", "unter": "Großbau in einer Zitadelle", "marke": "%d · [4]" % W.KOSTEN_GENERATOR, "bild": {"tex": _lade(Werte.NEU + TurmBild.SCHILD_BLATT), "zelle": Vector2(64, 64), "reihe": 0, "n": 4} if ResourceLoader.exists(Werte.NEU + TurmBild.SCHILD_BLATT) else _einzel(Werte.NEU + "tuerme/schild.png", Vector2(64, 64)),
 			"werte": [["Preis", str(W.KOSTEN_GENERATOR)], ["Felder", "1"], ["Zitadelle", "%d–%d Felder" % [W.HOF_MIN, W.HOF_MAX]], ["Schutz", "%d %%" % roundi(W.KUPPEL_SCHUTZ * 100)]],
 			"abschnitte": [["Was er macht", Stil.LEUCHT, [
 				"Eine Zitadelle sind freie Felder, die rundum von Erdwällen eingeschlossen sind (ein Tor zählt mit, Ecken sind egal). Mit [4] auf ein freies Feld darin gesetzt entsteht der Generator.",
@@ -1041,19 +1342,8 @@ func _baue_daten() -> void:
 
 	var regeln: Array = [
 		{"name": "Budget", "unter": "woher das Geld kommt", "marke": "Regeln", "marke_farbe": Stil.TEXT_BLASS, "bild": {"symbol": "muenze", "farbe": Stil.GOLD},
-			"werte": [["Start", str(W.START_BUDGET)], ["Leben", str(W.START_LEBEN)], ["Abriss", "%d %% zurück" % int(W.ERSTATTUNG * 100)], ["Zinsen max.", "+%d" % (W.ZINS_STUFEN * W.ZINS_JE_SCHRITT)]],
-			"abschnitte": [
-				["Nach jeder Runde", Stil.GOLD, [
-					"Rundenbonus: %d + %d × Rundennummer (nach Runde 5 also %d)." % [W.BONUS_JE_WELLE, W.BONUS_ZUWACHS, W.wellen_bonus(5)],
-					"Checkpoints: +%d je Checkpoint, der dir am Rundenende gehört." % W.BONUS_JE_CHECKPOINT,
-					"Zinsen: je volle %d übriges Budget +%d, höchstens +%d (ab %d Budget)." % [W.ZINS_SCHRITT, W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_SCHRITT]]],
-				["Während der Runde", Stil.GOLD, [
-					"Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts."]],
-				["Ausgaben", Stil.LEUCHT, [
-					"Jede weitere Fabrik kostet %s %% mehr als die vorige." % _z(W.KOSTEN_FABRIK_PROZENT),
-					"Abriss (Rechtsklick): Was du in dieser Bauphase gebaut hast, gibt es voll zurück, Älteres zu %d %%." % int(W.ERSTATTUNG * 100),
-					"Runde 1: nur Fabriken. Erdwälle gibt es ab Runde %d – die ersten %d davon gratis." % [W.WAELLE_AB_WELLE, W.STARTPAKET_WAELLE]]],
-				["Tipp", Stil.TEXT_BLASS, ["+ Bis %d Budget lohnt Sparen – darüber wachsen die Zinsen nicht mehr." % (W.ZINS_STUFEN * W.ZINS_SCHRITT)]]]},
+			"werte": [["Start", str(W.START_BUDGET)], ["Leben", str(W.START_LEBEN)], ["Abriss", "%d %% zurück" % int(W.ERSTATTUNG * 100)], _zins_feld()],
+			"abschnitte": _budget_abschnitte()},
 		{"name": "Verhalten", "unter": "so entscheiden deine Truppen selbst", "marke": "Regeln", "marke_farbe": Stil.TEXT_BLASS, "bild": _figur(W.EINHEITEN["technogunner"]),
 			"werte": [["je Fabrik", "%d (St. 1: %d)" % [W.MAX_JE_FABRIK, W.MAX_JE_FABRIK + 1]], ["Nachbau", _z(W.PRODUKTION_SEK) + " s"], ["Endkampf", "%d je Fabrik" % W.MAX_JE_FABRIK_ENDKAMPF]],
 			"abschnitte": [
@@ -1069,12 +1359,12 @@ func _baue_daten() -> void:
 				["Checkpoints", Stil.LEUCHT, ["Je verlorenem Checkpoint geht eine Bodentruppe hin und holt ihn zurück."]],
 				["Tipp", Stil.TEXT_BLASS, ["Klick auf eine Truppe zeigt ihre Reichweite und was sie darin nicht treffen kann."]]]},
 		{"name": "Checkpoints", "unter": "zwei Fahnen auf dem Gegnerweg", "marke": "ab Runde %d" % W.CHECKPOINTS_AB_WELLE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/checkpoint.png", Vector2(48, 48)),
-			"werte": [["Einnahme", _z(W.EINNAHME_SEK) + " s"], ["Zurück", _z(W.RUECKEROBERUNG_SEK) + " s"], ["Bonus", "+%d" % W.BONUS_JE_CHECKPOINT]],
+			"werte": [["Einnahme", _z(W.EINNAHME_SEK) + " s"], ["Zurück", _z(W.RUECKEROBERUNG_SEK) + " s"], ["Bonus", "+%d" % W.BONUS_JE_CHECKPOINT] if W.BONUS_JE_CHECKPOINT > 0 else ["Zinsen", "nur Anteil" if W.ZINS_CP_FAKTOR else "–"]],
 			"abschnitte": [["Regeln", Stil.LEUCHT, [
 				"Sie liegen in jeder Partie etwas anders – deine Basis auch. Der Gegnerweg führt schon ab Runde 1 der Reihe nach durch beide; einnehmen können die Gegner sie erst ab Runde %d." % W.CHECKPOINTS_AB_WELLE,
 				"Gegner bleiben darauf stehen, bis sie ihn eingenommen haben. Danach gehört er dem Gegner, und die nächste Welle startet dort.",
 				"Zurückholen: Je verlorenem Checkpoint geht eine Bodentruppe hin und hält ihn – nur solange die Welle läuft und kurz danach.",
-				"Jeder Checkpoint, der am Rundenende dir gehört, bringt +%d Budget." % W.BONUS_JE_CHECKPOINT]]]},
+				_checkpoint_geld_text()]]]},
 		{"name": "Zone und HQ", "unter": "die drei linken Spalten", "marke": "Runde %d" % W.LETZTE_RUNDE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/myr_hq_gross.png", Vector2(128, 128)),
 			"werte": [["HQ-Leben", _z(W.hq_leben())], ["Abstand", "%d Felder" % W.ZONE_ABSTAND]],
 			"abschnitte": [["Regeln", Stil.LEUCHT, [
@@ -1099,6 +1389,8 @@ func _baue_daten() -> void:
 				"Minenfeld: Der erste Gegner darauf nimmt einmal %d Schaden, zur nächsten Runde liegt die Mine wieder. Nicht bebaubar." % roundi(W.MINE_SCHADEN)]]]},
 	]
 
+	if b2_geliehen:
+		W.modell_zuruecksetzen()   # 01.12.: B2 nur zum Lesen – die laufenden Regeln bleiben unberührt
 	# 20.11. (Nachtrag): Normalmodus (Gegner, Truppen, Bauten, Regeln, Anführer) und Brakk-Mode (Brakk, Irrtürmer, Sonde 7, Ringe)
 	var brakk_karten := _held_karten("brakk")
 	if Profil.rogue_frei():
@@ -1107,6 +1399,94 @@ func _baue_daten() -> void:
 	_daten = [gegner, truppen, bauten, regeln, _anfuehrer_karten(), brakk_karten, _held_karten("irrtuermer"), _held_karten("sonde7"), _ring_karten()]
 	for i in _wahl.size():
 		_wahl[i] = clampi(_wahl[i], 0, maxi(0, (_daten[i] as Array).size() - 1))
+
+
+## 01.12. (Block A2): Nachschub der Bauphase (B2) als Abschnitt – leer ohne Nachschub.
+func _nachschub_abschnitt() -> Array:
+	var W := Werte
+	if W.NACHSCHUB_WAELLE <= 0 and W.NACHSCHUB_STELLUNGEN <= 0:
+		return []
+	var z: Array = []
+	if W.NACHSCHUB_WAELLE > 0:
+		z.append("Jede Bauphase ab Runde %d: %d Erdwälle gratis%s." % [W.WAELLE_AB_WELLE, W.NACHSCHUB_WAELLE, " – ungenutzte verfallen" if W.NACHSCHUB_WAELLE_VERFALLEN else ""])
+	if W.NACHSCHUB_STELLUNGEN > 0:
+		z.append("Dazu %d Stellung gratis – nicht genutzte werden angespart." % W.NACHSCHUB_STELLUNGEN)
+	return [["Nachschub", Stil.GOLD, z]]
+
+
+## 01.12. (Block A2): Zinsen als Feld – mit Staffel der höchste Satz, sonst der Deckel.
+func _zins_feld() -> Array:
+	var W := Werte
+	if not W.ZINS_STAFFEL.is_empty():
+		return ["Zinsen bis", "%d %%" % roundi(float(W.ZINS_STAFFEL[0][1]) * 100.0)]
+	return ["Zinsen max.", "+%d" % (W.ZINS_STUFEN * W.ZINS_JE_SCHRITT)]
+
+
+## 01.12. (Block A2): Staffel in Worten, z. B. „20 % auf die ersten 100, 10 % bis 200, 5 % bis 400, darüber 1 %“.
+func _staffel_text() -> String:
+	var teile: Array = []
+	var st: Array = Werte.ZINS_STAFFEL
+	for i in st.size():
+		var satz := "%s %%" % _z(float(st[i][1]) * 100.0)
+		if i == 0:
+			teile.append("%s auf die ersten %d" % [satz, int(st[i][0])])
+		elif i == st.size() - 1 and int(st[i][0]) >= 99999:
+			teile.append("darüber %s" % satz)
+		else:
+			teile.append("%s bis %d" % [satz, int(st[i][0])])
+	return ", ".join(PackedStringArray(teile))
+
+
+## 01.12. (Block A2): Was ein Checkpoint am Rundenende bringt (B2: kein Gold, aber Zinsen nur im eigenen Anteil).
+func _checkpoint_geld_text() -> String:
+	var W := Werte
+	if W.BONUS_JE_CHECKPOINT > 0:
+		return "Jeder Checkpoint, der am Rundenende dir gehört, bringt +%d Budget." % W.BONUS_JE_CHECKPOINT
+	if W.ZINS_CP_FAKTOR:
+		return "Gold bringen sie nicht – aber ab Runde %d bekommst du Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören." % W.CHECKPOINTS_AB_WELLE
+	return "Gold bringen sie nicht."
+
+
+## 01.12. (Block A2): Budget-Karte nach den Regeln, die gerade gelesen werden (B2: Beute, Zinsstaffel, Rundenwert).
+func _budget_abschnitte() -> Array:
+	var W := Werte
+	var ende: Array = []
+	if W.PRAEMIE_AM_ENDE:
+		ende.append("Beute: Jeder besiegte Gegner legt seine Prämie × %s in die Beute (Klone geben nichts). Ausgezahlt wird am Rundenende – jedes in der Runde verlorene Leben kostet %d %% davon, höchstens %d %%." % [
+			_z(W.PRAEMIE_FAKTOR), roundi(W.BEUTE_ABZUG_JE_LEBEN * 100.0), roundi(W.BEUTE_ABZUG_MAX * 100.0)])
+	if not W.ZINS_STAFFEL.is_empty():
+		var z := "Dann Zinsen auf den Kontostand: %s." % _staffel_text()
+		if W.ZINS_LECK_SPERRE:
+			z += " Keine Zinsen in einer Runde, in der du ein Leben verloren hast."
+		if W.ZINS_CP_FAKTOR:
+			z += " Ab Runde %d nur im Anteil der Checkpoints, die dir gehören." % W.CHECKPOINTS_AB_WELLE
+		ende.append(z)
+	else:
+		ende.append("Zinsen: je volle %d übriges Budget +%d, höchstens +%d (ab %d Budget)." % [W.ZINS_SCHRITT, W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_SCHRITT])
+	if not W.BONUS_LISTE.is_empty():
+		var erst := W.wellen_bonus(1)
+		var letzt := W.wellen_bonus(W.LETZTE_RUNDE)
+		ende.append(("Zuletzt der Rundenwert: %d je Runde" % erst) + (" (Runde %d: %d)." % [W.LETZTE_RUNDE, letzt] if letzt != erst else "."))
+	else:
+		ende.append("Rundenbonus: %d + %d × Rundennummer (nach Runde 5 also %d)." % [W.BONUS_JE_WELLE, W.BONUS_ZUWACHS, W.wellen_bonus(5)])
+	if W.BONUS_JE_CHECKPOINT > 0:
+		ende.append("Checkpoints: +%d je Checkpoint, der dir am Rundenende gehört." % W.BONUS_JE_CHECKPOINT)
+	var a: Array = [["Am Rundenende" if W.PRAEMIE_AM_ENDE else "Nach jeder Runde", Stil.GOLD, ende]]
+	if not W.PRAEMIE_AM_ENDE:
+		a.append(["Während der Runde", Stil.GOLD, ["Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts."]])
+	var aus: Array = [
+		"Jede weitere Fabrik kostet %s %% mehr als die vorige." % _z(W.KOSTEN_FABRIK_PROZENT),
+		"Abriss (Rechtsklick): Was du in dieser Bauphase gebaut hast, gibt es voll zurück, Älteres zu %d %%." % int(W.ERSTATTUNG * 100)]
+	if W.STARTPAKET_WAELLE > 0 or W.WAELLE_AB_WELLE > 1:
+		aus.append("Runde 1: nur Fabriken. Erdwälle gibt es ab Runde %d – die ersten %d davon gratis." % [W.WAELLE_AB_WELLE, W.STARTPAKET_WAELLE])
+	a.append(["Ausgaben", Stil.LEUCHT, aus])
+	a.append_array(_nachschub_abschnitt())
+	if not W.ZINS_STAFFEL.is_empty():
+		a.append(["Tipp", Stil.TEXT_BLASS, ["+ Ein Polster lohnt: Die ersten %d bringen die höchsten Zinsen." % int(W.ZINS_STAFFEL[0][0]),
+			"– Ein Leck kostet doppelt: Beute und Zinsen dieser Runde."]])
+	else:
+		a.append(["Tipp", Stil.TEXT_BLASS, ["+ Bis %d Budget lohnt Sparen – darüber wachsen die Zinsen nicht mehr." % (W.ZINS_STUFEN * W.ZINS_SCHRITT)]])
+	return a
 
 
 ## 19.11.: Reiter Regeln – je Anführer eine Karte mit Perks und Nachteilen (Texte aus anfuehrer.gd).
@@ -1159,7 +1539,7 @@ func _brakk_karten() -> Array:
 				"Bei Dauerfeuer heizt jede Pistole auf (Bögen am Fadenkreuz). Ist eine überhitzt, ist sie kurz gesperrt und die andere schießt weiter.",
 				"Am Handy: Liegt das Fadenkreuz auf einem Gegner, schießt Brakk von selbst – ohne Hitze. Zielen musst du.",
 				"Das Werte-Fenster neben der Lebensleiste zeigt Schaden je Schuss, Schüsse je Sekunde, Schaden je Sekunde und woher jeder Bonus kommt; [Tab] zeigt Brakks Schaden je Quelle."]]]),
-		_faehigkeit("Sprung", "Doppelsprung · Absprung", {"glyphe": "treppe", "farbe": Stil.LEUCHT}, 1, "Leertaste", "Sprung", [["Doppel ab", "St. %d" % int(ab["doppelsprung"])], ["Druckwelle", _z(E.DRUCK_SCHADEN)]], [
+		_faehigkeit("Sprung", "Doppelsprung · Absprung", {"glyphe": "treppe", "symbol_art": "sprung", "farbe": Stil.LEUCHT}, 1, "Leertaste", "Sprung", [["Doppel ab", "St. %d" % int(ab["doppelsprung"])], ["Druckwelle", _z(E.DRUCK_SCHADEN)]], [
 			["Springen", Stil.LEUCHT, [
 				"Leertaste springt. Ab Stufe %d: in der Luft nochmal = Doppelsprung von einer Lichtplattform in der Farbe des aktiven Rings, einmal je Sprung." % int(ab["doppelsprung"]),
 				"Wer in der Luft höher als die Mauerkrone ist, landet beim Hinüberfliegen oben auf dem Wall."]],
@@ -1203,7 +1583,7 @@ func _brakk_karten() -> Array:
 			["Langsam", Stil.LEUCHT, [
 				"%s s lang läuft alles außer Brakk mit %d %% Tempo – Brakk selbst bleibt schnell." % [_z(E.ZEITLUPE_SEK), roundi(E.ZEITLUPE_TEMPO * 100.0)]]],
 			["Ringe (aktiver Ring)", Stil.GOLD, _brakk_ring_zeilen("zeitlupe")]]),   # 20.11. (Nachtrag)
-		_faehigkeit("Ringe an der Hand", "Finger · Lichtterminal", {"tex": RingBilder.bild("laser", Einheit.ABZEICHEN.get("laser", Stil.GOLD)), "zelle": Vector2(16, 16), "reihe": 0, "n": 1}, 1, "F · C", "Ringe · Feld", [["Preise", _liste(B.RING_PREISE).replace(", ", "/")]], [
+		_faehigkeit("Ringe an der Hand", "Finger · Lichtterminal", _ring_bild("laser"), 1, "F · C", "Ringe · Feld", [["Preise", _liste(B.RING_PREISE).replace(", ", "/")]], [
 			["Kaufen", Stil.LEUCHT, [
 				"[F] an der Basis in der Bauphase öffnet das Lichtterminal. Ring kaufen und auf Stufe 2 und 3 ausbauen. Ein Finger je Ring, frei ab Stufe %s." % _liste(B.FINGER_AB),
 				"Alle getragenen Ringe wirken zusammen auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring: er bestimmt Lichtsäule, Ladestrahl, Zeitlupe, die Farben und das Feld."]],
@@ -1237,7 +1617,7 @@ func _ring_karten() -> Array:
 	var B := BrakkFortschritt
 	var karten: Array = [
 		{"name": "Ringe", "unter": "Lichtterminal · Ringfeld", "marke": "alle Helden", "marke_farbe": Stil.GOLD,
-			"bild": {"tex": RingBilder.bild("laser", Einheit.ABZEICHEN.get("laser", Stil.GOLD)), "zelle": Vector2(16, 16), "reihe": 0, "n": 1},
+			"bild": _ring_bild("laser"),
 			"werte": [["Kauf", str(B.RING_PREISE[0])], ["St. 2", "+%d" % B.RING_PREISE[1]], ["St. 3", "+%d" % B.RING_PREISE[2]], ["Feld", "%d×%d" % [B.FELD_GROESSE, B.FELD_GROESSE]]],
 			"abschnitte": [
 				["Kaufen und ausbauen", Stil.LEUCHT, [
@@ -1262,7 +1642,7 @@ func _ring_karten() -> Array:
 		var s3: Dictionary = (Werte.STUFE_3[truppe] as Dictionary).get(r, {})
 		karten.append({"name": str(d["name"]).trim_suffix("ring"), "unter": str(d["name"]), "marke": tname, "marke_farbe": farbe,
 			"kachel_oben": tname,
-			"bild": {"tex": RingBilder.bild(r, farbe), "zelle": Vector2(16, 16), "reihe": 0, "n": 1},
+			"bild": _ring_bild(r),   # 1.12. (Block G6): neue Ringbilder
 			"werte": [["Kauf", str(B.RING_PREISE[0])], ["St. 2", "+%d" % B.RING_PREISE[1]], ["St. 3", "+%d" % B.RING_PREISE[2]], ["Truppe", tname]],
 			"abschnitte": [
 				["Grundschuss", Stil.LEUCHT, schuss],
@@ -1270,6 +1650,12 @@ func _ring_karten() -> Array:
 				["Wann stark", Stil.LEUCHT, ["Stark: %s" % str(s3.get("stark", "–")), "Schwach: %s" % str(s3.get("schwach", "–"))]],
 			]})
 	return karten
+
+
+## G7: Kartenbild eines Rings – der ganze Ring wie in Ringleiste und Lichtterminal (`RingBilder.symbol`).
+static func _ring_bild(r: String) -> Dictionary:
+	var t := RingBilder.symbol(r, Einheit.ABZEICHEN.get(r, Stil.GOLD))
+	return {"tex": t, "zelle": Vector2(t.get_size()), "reihe": 0, "n": 1}
 
 
 ## 20.11. (Nachtrag): Abschnitt „Ringe“ einer Fähigkeit – aus Werte.RING_SPELLS erzeugt (aktiver Ring, Werte auf Stufe 1).

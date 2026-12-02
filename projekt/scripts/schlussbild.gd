@@ -57,6 +57,8 @@ func zeige_tafel(conf: Dictionary) -> void:
 	spiel.phase = ENDE
 	spiel._ende.visible = false
 	spiel._tafel.gesperrt = func() -> bool: return spiel._bestaetigung.visible
+	if spiel.phantom_modus == "angriff":
+		conf["rahmen"] = spiel._F_KUPFER_HELL   # 02.12. (Block I): Phantom-Angriff immer mit Kupfer-Rahmen (Sieg Cyan, Niederlage Rot)
 	spiel._tafel.zeige(conf)
 
 
@@ -82,7 +84,7 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 		k.append(["Neustart", spiel._neustart, spiel._F_LEUCHT])
 		k.append(["Startmenü", spiel._zum_menue, spiel._F_TEXT])
 	var conf := {
-		"kicker": ("RUNDE %d  ·  GEGENANGRIFF" % int(info["welle"])) if Werte.ziel() == "gegenangriff" else ("RUNDE %d  ·  %s" % [int(info["welle"]), Werte.ziel_name(Werte.ziel()).to_upper()]), "titel": "SIEG", "titel_farbe": spiel._F_GOLD, "rahmen": spiel._F_GOLD,
+		"kicker": ("RUNDE %d  ·  GEGENANGRIFF" % int(info["welle"])) if Werte.ziel() == "gegenangriff" else ("RUNDE %d  ·  %s" % [int(info["welle"]), Werte.ziel_name(Werte.ziel()).to_upper()]), "titel": "SIEG", "titel_farbe": spiel._F_GOLD, "rahmen": spiel._F_LEUCHT,
 		"untertitel": "Das HQ der Myriaden ist zerstört." if Werte.ziel() == "gegenangriff" else "Alle Runden überstanden – die Basis steht.", "effekt": "funken",   # 18.11.: Spielziel
 		"kacheln": [
 			{"name": "RUNDEN", "zahl": info["welle"], "max": info["welle"], "farbe": spiel._F_LEUCHT},

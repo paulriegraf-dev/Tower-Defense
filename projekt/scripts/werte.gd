@@ -167,7 +167,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 89     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 90     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -601,7 +601,7 @@ const TURM_STUFE_2 := {
 	"funk": {"reichweite": 3.5, "feuer_faktor": 0.7, "text": "Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller."},   # 19.11.
 	"lanze": {"schaden": 80.0, "text": "Stärkerer Strahl: 80 statt 45 Schaden."},   # 19.11.: vorher 65
 	"heil": {"heilung": 14.0, "text": "Heilt mehr: 14 statt 8 Leben."},   # 19.11.: vorher 12
-	"truppen": {"werkschutz": 3, "reichweite": 3.5, "text": "3 statt 2 Werkschutz-Truppen mit dem Wertepaket (Stufe 2): mehr Schaden, 3,5 Felder Reichweite."},   # 20.11. (Nachtrag)
+	"truppen": {"werkschutz": 3, "reichweite": 3.5, "text": "3 statt 2 Werkschutz-Truppen der Stufe 2: mehr Leben und Schaden, 3,5 Felder Reichweite."},   # 20.11. (Nachtrag)
 	"pliplop": {"text": "Pfad wählen: Flak, Schockwelle oder Nagler."},   # 20.11. (Paul): Werte stehen in PLIPLOP_TURM
 }
 const TURM_STUFE_3 := {
@@ -1208,6 +1208,7 @@ static var grafik_hd := false      # 3D-Ansicht
 static var vollbild := not OS.has_feature("web")   # Vollbild ([F11] oder Startmenü), gespeichert; 21.11.: im Web aus bis zur Nutzergeste
 static var toene := 80              # Kampfgeräusche in Prozent (0 = aus), gespeichert
 static var musik := 40              # Musik in Prozent (0 = aus); 16.11.: Grundlautstärke 60 % leiser, gespeichert
+static var brakk_hud := "konsole"   # 1.12. (Block C4): Brakk-HUD am PC – "konsole" (Layout A) oder "haende" (Layout C), gespeichert
 static var wand_stil := "tech"     # HD-2D-Mauern: "tech" (Stilprobe), "block" (schlicht) oder "energie" – Taste [M] im Spiel
 static var grafik_gefragt := false # 18.11.: Touchgerät – beim ersten Start einmal nach der Grafik gefragt (HD-2D braucht viel WebGL-Speicher)
 const EINSTELLUNGEN := "user://einstellungen.cfg"
@@ -1219,7 +1220,7 @@ static func lade_einstellungen() -> void:
 	var c := ConfigFile.new()
 	if c.load(EINSTELLUNGEN) == OK:
 		grafik = str(c.get_value("grafik", "modus", "hd"))
-		wand_stil = str(c.get_value("grafik", "wand", "tech"))
+		wand_stil = "tech"   # 01.12. (Block A1): Mauerstil fest Tech-Mauer, die gespeicherte Wahl gilt nicht mehr
 		grafik_gefragt = bool(c.get_value("grafik", "touch_gefragt", false))
 		karte_gross = bool(c.get_value("karte", "gross", true))
 		karte_name = str(c.get_value("karte", "name", "paulland"))
@@ -1227,6 +1228,7 @@ static func lade_einstellungen() -> void:
 			vollbild = bool(c.get_value("grafik", "vollbild", true))
 		musik = clampi(int(c.get_value("ton", "musik_prozent", 40)), 0, 100)
 		toene = clampi(int(c.get_value("ton", "effekte_prozent", 80)), 0, 100)
+		brakk_hud = "haende" if str(c.get_value("brakk", "hud", "konsole")) == "haende" else "konsole"   # 1.12. (Block C4)
 	if OS.get_environment("TD_KARTE") != "":
 		karte_gross = OS.get_environment("TD_KARTE") == "gross"   # für Testläufe: normal oder gross
 	if OS.get_environment("TD_KARTE_NAME") != "":
@@ -1275,6 +1277,7 @@ static func speichere_einstellungen() -> void:
 	c.set_value("grafik", "vollbild", vollbild)
 	c.set_value("ton", "musik_prozent", musik)
 	c.set_value("ton", "effekte_prozent", toene)
+	c.set_value("brakk", "hud", brakk_hud)   # 1.12. (Block C4)
 	c.save(EINSTELLUNGEN)
 
 
@@ -2222,6 +2225,14 @@ static var BOSS_DRUCK_BEWEGUNG := 0.0               # … keine Bewegung dazwisc
 static var BOSS_DRUCK_ABSTAND_MAL := 0.7            # … er hält Brakks Lieblingsabstand × so viel …
 static var BOSS_DRUCK_BELOHNUNG := 2.25             # … danach ein langes Fenster als Belohnung (s)
 static var BOSS_DRUCK_HUD_SEK := 1.0                # HUD-Zeile „DRUCK“ so lange beim Start
+## H3 (1.12., Paul): Ablauf eines Boss-Hauptangriffs – Klang (und Ausholen), nach so vielen Sekunden tippt der Angriffsname
+## ins HUD (so viele Zeichen je Sekunde) und die Bodenmarkierung beginnt; der Name verschwindet mit dem Treffer.
+static var BOSS_ANSAGE_VORLAUF := 0.3
+static var BOSS_ANSAGE_TIPPEN := 40.0
+## H7 (1.12., Paul): Ruhe am Chokepoint – in der Ego-Sicht nur so viele verdeckte Figuren mit Umriss (die nächsten), der Rest als Punkt;
+## schnelle Trupp-Mitglieder laufen im Brakk-Modus höchstens so viele Felder vor dem langsamsten (statt in seinem Tempo).
+const BRAKK_UMRISSE_MAX := 3
+const BRAKK_TRUPP_LEINE := 2.0
 ## H-1 (27.11., Paul): Reihenwelle (Anker-Zwang des Scharfschützen und von Sonde 7, ersetzt das Bodenfeuer BOSS_DRUCK_BODEN_*)
 static var BOSS_REIHE_ANSAGE := 1.0                 # er rammt den Gewehrkolben in den Boden (Ton, HUD „Boden bricht“) …
 static var BOSS_REIHE_TAKT := 0.35                  # … dann bricht vom Boss weg alle so viele Sekunden die nächste Bodenreihe auf …
@@ -2249,7 +2260,7 @@ static var BOSS_SNIPER_FENSTER := 1.0              # H-4 (27.11., Paul): sein ve
 static var BOSS_SNIPER_BEWEGUNG := 0.7             # … und die Bewegung danach (s; vorher BOSS_ABFOLGE_BEWEGUNG 1,2)
 static var BOSS_SNIPER_DOPPEL_FENSTER := 0.5       # H-3: Doppelsturm – Fenster zwischen den beiden Stürmen (er dreht und setzt nach; in der Druckphase gilt BOSS_DRUCK_FENSTER)
 static var BOSS_SNIPER_RUECKZUG_MAX := 2.5         # H-3: nach einem Sturm wartet der nächste Schritt höchstens so lange, bis er wieder auf Abstand ist
-static var BOSS_SNIPER_SALVE_ANSAGE := 0.35         # Salve in Wellen (H-2, 27.11., Paul: vorher 0,6): drei dünne rote Linien am Boden so lange vor der ersten Welle …
+static var BOSS_SNIPER_SALVE_ANSAGE := 0.5          # Salve in Wellen (H-2, 27.11., Paul: vorher 0,6; H3 1.12.: 0,35 → 0,5, Markierung 0,5–0,8 s vor dem Treffer): drei dünne rote Linien am Boden so lange vor der ersten Welle …
 static var BOSS_SNIPER_SALVE_WELLEN := 4            # … so viele Wellen zu je drei Schüssen exakt entlang ihrer Linien …
 static var BOSS_SNIPER_SALVE_TAKT := 0.4            # … in diesem Abstand; jede weitere Welle kündigt ihre Linien neu berechnet an …
 static var BOSS_SNIPER_SALVE_LINIEN_VOR := 0.3      # … so lange vor ihrem Schuss (kein Drehen, kein Kegel mehr) …
@@ -2260,7 +2271,7 @@ static var BOSS_SNIPER_SALVE_ANTEIL := 0.5          # … ein Fächer trifft hö
 static var BOSS_SNIPER_LASER_WEITE := 10.0          # Laservisier: Reichweite (Ring am Boden, H-6) …
 static var BOSS_SNIPER_LASER_MIN := 4.0             # … H-3: erst ab so vielen Feldern Abstand (nach einem Sturm läuft er erst weg – aus der Nähe wäre das Zielen nicht zu brechen) …
 static var BOSS_SNIPER_LASER_ANLAUF := 2.0          # … so lange läuft er höchstens in Reichweite (H-4: vorher 3,0) …
-static var BOSS_SNIPER_LASER_ZIELEN := 1.0          # … zielt so lange (rote Linie, „ANVISIERT“; H-4: vorher 1,5) …
+static var BOSS_SNIPER_LASER_ZIELEN := 0.8          # … zielt so lange (rote Linie, „ANVISIERT“; H-4: vorher 1,5; H3 1.12.: 1,0 → 0,8) …
 static var BOSS_SNIPER_LASER_SEK := 2.0             # … dann höchstens so lange der Strahl (H-4: vorher 2,5) …
 static var BOSS_SNIPER_LASER_JE_SEK := 0.5          # … so stark je Sekunde, nur in Reichweite und Sicht
 static var BOSS_SNIPER_MARKE_ANSAGE := 1.2          # Zielmarkierung (Phase 2, einmal): er greift ans Ohr, Funkton …
@@ -2321,7 +2332,7 @@ const BOSS_GUNNER_BUNKER: Array[Vector2i] = [  # Phase 2: drei Bunker 2×1 (län
 	Vector2i(-6, -1), Vector2i(-6, 0), Vector2i(-4, -1), Vector2i(-3, -1), Vector2i(-7, 3), Vector2i(-6, 3),
 ]
 const BOSS_GUNNER_DRITTEL := Vector2i(-7, -3)  # das westliche Drittel (Spalten relativ zur Mitte); das östliche gespiegelt
-static var BOSS_GUNNER_SALVE4_ANSAGE := 0.4         # 4er-Salve (I-3, 27.11., Paul; ersetzt Sprint-Salve und das Kiting): Ansage, eine Linie am Boden …
+static var BOSS_GUNNER_SALVE4_ANSAGE := 0.5         # 4er-Salve (I-3, 27.11., Paul; ersetzt Sprint-Salve und das Kiting; H3 1.12.: 0,4 → 0,5, Markierung 0,5–0,8 s): Ansage, eine Linie am Boden …
 static var BOSS_GUNNER_SALVE4_ZAHL := 4             # … so viele Schüsse entlang der Linie …
 static var BOSS_GUNNER_SALVE4_TAKT := 0.1           # … in diesem Abstand …
 static var BOSS_GUNNER_SALVE4_FLUG := 0.5           # … Flugzeit für 8 Felder …
@@ -2353,7 +2364,7 @@ static var BOSS_PLASMA_STOSS_HOCH := 4.5      # … er fliegt dabei im Bogen (St
 static var BOSS_PLASMA_MOERSER_SPALT := 0.6         # J-1/J-3: zwischen zwei Mörserkreisen bleibt mindestens so viel Platz (Felder)
 static var BOSS_PLASMA_MOERSER_RADIUS := 1.2        # … so groß …
 static var BOSS_PLASMA_MOERSER_STREU := 2.8         # … die übrigen so weit um Brakk …
-static var BOSS_PLASMA_MOERSER_FLUG := 1.1          # … Treffer so viel später (J-3: vorher 1,4; nicht im Sprung, nicht im Tumble) …
+static var BOSS_PLASMA_MOERSER_FLUG := 0.8          # … Treffer so viel später (H3 1.12.: 1,1 → 0,8, Markierung 0,5–0,8 s; J-3: vorher 1,4; nicht im Sprung, nicht im Tumble) …
 static var BOSS_PLASMA_MOERSER_ANTEIL := 0.6        # … je so stark
 static var BOSS_PLASMA_KLON_PRALL := 2             # J-6 (27.11., Paul): der Klon des Plasmawerfers schießt so viele Abpraller (Boss: BOSS_PLASMA_PRALL_ZAHL)
 static var BOSS_PLASMA_GLUT_SEK := 1.5              # J-4 (27.11., Paul): die Mörserkreise glühen nach dem Einschlag so lange sichtbar nach …
@@ -2367,7 +2378,7 @@ static var BOSS_PLASMA_GEL_SCHWACH := 3.0           # … in den letzten so viel
 static var BOSS_PLASMA_GEL_TEMPO := 0.5             # … darin so viel Lauftempo, bis Brakk …
 static var BOSS_PLASMA_GEL_SPRUENGE := 2            # … so oft gesprungen ist …
 static var BOSS_PLASMA_GEL_FENSTER := 0.56          # … und das Fenster danach ist kurz (× 1,0–1,5 s ≈ 0,7 s)
-static var BOSS_PLASMA_PRALL_ANSAGE := 0.4          # Abpraller: Ansage (die erste Bahn am Boden; J-3: vorher 0,6) …
+static var BOSS_PLASMA_PRALL_ANSAGE := 0.5          # Abpraller: Ansage (die erste Bahn am Boden; J-3: vorher 0,6; H3 1.12.: 0,4 → 0,5) …
 static var BOSS_PLASMA_PRALL_ZAHL := 4              # … so viele einzelne Schüsse …
 static var BOSS_PLASMA_PRALL_TAKT := 0.2            # … in diesem Abstand (J-3: vorher 0,3) …
 static var BOSS_PLASMA_PRALL_SEK := 6.0             # … jeder lebt höchstens so lange, dann verglüht er (J-3) …
@@ -2424,6 +2435,10 @@ const BOSS_SONDE_RUF_ANSAGE := 1.0             # Verstärkungsruf (Phase 2, einm
 const BOSS_SONDE_RUF_NACH := 4                 # … nach so vielen Angriffen in Phase 2 …
 const BOSS_SONDE_RUF_ZAHL := Vector2i(3, 4)    # … so viele Eliten beamen in den Platz …
 const BOSS_SONDE_RUF_MAX := 25.0               # … solange sie stehen (höchstens so lange), schwebt sie, schießt nicht und weicht nicht aus
+## 1.12. (Block C3, Paul): Brakks Pistolen teilen sich EINEN Hitzewert. Voll = beide gesperrt (EgoModus.HITZE_SPERRE).
+## Je Schuss die halbe Hitze, gekühlt wird je ruhender Pistole halb – wer im Wechsel feuert, kommt so weit wie vorher.
+## false = vorher (jede Pistole eigene Hitze). static var, damit Messläufe beides vergleichen können.
+static var BRAKK_HITZE_GETEILT := true
 ## 20.11.: Schritt 6c – Ausweichen (Classic und Rogue). Schüsse auf Brakk sind echte Geschosse (brakk_geschosse.gd); die
 ## 2D-Logik für alle anderen Figuren bleibt. Tempo in Feldern je Sekunde Echtzeit (Brakk läuft 3), Radien in Feldern.
 const BRAKK_AUSWEICH_SCHADEN := {   # Schaden je Treffer auf Brakk – die Trefferquote sinkt, darum mehr (Paul 20.11.)

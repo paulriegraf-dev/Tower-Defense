@@ -7,6 +7,7 @@ extends RefCounted
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
 var ego: EgoModus
+static var test_ohne_namen := false   # G7: Blickprüfung – Ringleiste ohne Namen (nur Bildwerkzeuge setzen es)
 
 
 func _init(e: EgoModus) -> void:
@@ -18,13 +19,19 @@ func _ringleiste(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
 	if f == null:
 		return
-	var zeile := 40.0
-	var breite := 220.0
+	var gross := ego.kit == null and ego.touch == null   # G7: Brakk am PC – ganzer Ring (32), breitere Leiste, höhere Zeilen
+	var zeile := 42.0 if gross else 40.0
+	var breite := 236.0 if gross else 220.0
 	var x := g.x - breite - 14.0
 	var y := roundf(g.y * 0.36)
 	var hinter := Rect2(x - 6.0, y - 30.0, breite + 12.0, zeile * 5.0 + 36.0)
-	ego._bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.6))
-	Stil.schreibe(ego._bild, Vector2(x, y - 14.0), "RINGE", 18, Stil.GOLD)
+	var neu := ego.anzeige.holo.aktiv()   # 1.12. (Block C2): Holo-Rahmen, Anordnung und Bilder wie bisher
+	if neu:
+		ego.anzeige.holo.tafel(hinter, "links")
+		ego.anzeige.holo.titel(Vector2(x, y - 14.0), "RINGE", 18)
+	else:
+		ego._bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.6))
+		Stil.schreibe(ego._bild, Vector2(x, y - 14.0), "RINGE", 18, Stil.GOLD)
 	for i in 5:
 		var r := Rect2(x, y + i * zeile, breite, zeile - 4.0)
 		var mi := Vector2(r.position.x + 20.0, r.get_center().y)
@@ -36,8 +43,13 @@ func _ringleiste(g: Vector2) -> void:
 				ego._bild.draw_rect(r, farbe, false, 2.0)   # aktiv: wirkt auf Brakks Pistolen, [C] setzt sein Feld
 			var zusatz := "St.%d" % f.ring_stufe(ring) + (" · Feld" if f.felder.has(ring) else "")
 			Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(zusatz, 14), r.get_center().y), zusatz, 14, farbe)
-			ego._male_ring(ego._bild, mi, 13.0, ring)
-			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), str(BrakkFortschritt.RINGE[ring]["name"]), 18, farbe)
+			var hell := 1.0 if i == f.gewaehlt or not ego.hand.da() else 0.7   # 1.12. (Block G2): aktiv leuchtet, die übrigen glimmen
+			if gross:
+				RingBilder.zeichne_liste(ego._bild, ring, mi, hell)   # G7: der ganze Ring, wie im Terminal und in der Übersicht
+			else:
+				ego._male_ring(ego._bild, mi, 13.0, ring, hell)
+			if not test_ohne_namen:
+				Stil.schreibe(ego._bild, Vector2(r.position.x + 42.0, r.get_center().y), str(BrakkFortschritt.RINGE[ring]["name"]), 16 if gross and neu else 18, farbe)
 		elif i < f.finger():
 			ego._bild.draw_arc(mi, 9.0, 0.0, TAU, 20, Stil.TEXT_BLASS, 1.5)
 			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), "frei – Terminal", 16, Stil.TEXT_BLASS)
@@ -45,7 +57,11 @@ func _ringleiste(g: Vector2) -> void:
 			ego._bild.draw_arc(mi, 9.0, 0.0, TAU, 20, Color(0.3, 0.32, 0.36), 1.5)
 			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), "ab Stufe %d" % int(BrakkFortschritt.FINGER_AB[i]), 16, Color(0.4, 0.42, 0.47))
 	if not f.ringe.is_empty():
-		Stil.schreibe(ego._bild, Vector2(x, hinter.end.y + 12.0), "Mausrad: aktiver Ring" if ego.spiel.order24 != null else "Mausrad: aktiver Ring · [C] Feld (Bauphase)", 14, Stil.TEXT_BLASS)
+		var fuss := "Mausrad: aktiver Ring" if ego.spiel.order24 != null else "Mausrad: aktiver Ring · [C] Feld (Bauphase)"
+		var fx := minf(x, hinter.end.x - Stil.breite(fuss, 14)) if neu else x   # 1.12.: bei 1080p nicht über den Rand
+		Stil.schreibe(ego._bild, Vector2(fx, hinter.end.y + 12.0), fuss, 14, Stil.TEXT_BLASS)
+	if neu and ego.spiel.order24 == null:
+		ego.anzeige.holo.truppen_zeile(hinter.end.x, hinter.end.y + 30.0)   # 1.12. (Block C5): Truppen, Fabriken, nächste Truppe
 
 
 ## Steht Brakk in der Bauphase an der Basis? Dann öffnet [F] das Lichtterminal.
@@ -166,7 +182,10 @@ func _male_terminal() -> void:
 			var ring := f.ringe[i]
 			var farbe := ego._ring_farbe(ring)
 			ci.draw_rect(r, Color(farbe, 0.6), false, 1.5)
-			ego._male_ring(ci, mi, 20.0, ring)
+			if ego.kit == null and ego.touch == null:
+				RingBilder.zeichne_liste(ci, ring, mi)   # G7: der ganze Ring wie in der Ringleiste
+			else:
+				ego._male_ring(ci, mi, 20.0, ring)
 			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.position.y + 16.0), str(BrakkFortschritt.RINGE[ring]["name"]), 18, farbe)
 			var vk := Rect2(r.position.x + 56.0, r.position.y + 30.0, 150.0, 22.0)
 			ci.draw_rect(vk, Stil.TEXT_BLASS, false, 1.0)
@@ -202,7 +221,10 @@ func _male_terminal() -> void:
 		var farbe := ego._ring_farbe(ring)
 		var r := Rect2(rx, ly + i2 * zh, rw, zh - 6.0)
 		ci.draw_rect(r, Color(farbe, 0.07))
-		ego._male_ring(ci, Vector2(r.position.x + 26.0, r.get_center().y), minf(20.0, zh * 0.34), ring)
+		if ego.kit == null and ego.touch == null:
+			RingBilder.zeichne_liste(ci, ring, Vector2(r.position.x + 24.0, r.get_center().y))   # G7: der ganze Ring wie in der Ringleiste
+		else:
+			ego._male_ring(ci, Vector2(r.position.x + 26.0, r.get_center().y), minf(20.0, zh * 0.34), ring)
 		Stil.schreibe(ci, Vector2(r.position.x + 52.0, r.position.y + zh * 0.22), str(d["name"]), 18, farbe)
 		var st := f.ring_stufe(ring)
 		# 19.11. (Paul): zeigt die Stufe, die man als Nächstes bekommt (gekauft: die nächste, auf Stufe 3 diese) – Brakk UND Feld
@@ -303,11 +325,12 @@ func _ring_waehlen(schritt: int) -> void:
 		if f != null:
 			ego.spiel.melde("Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase).", 2.5)
 		return
+	ego.hand.wechsel_alt = f.gewaehlt   # 1.12. (Block G2): der alte Ring verglimmt auf dem Handschuh
 	f.gewaehlt = posmod(f.gewaehlt + schritt, f.ringe.size())
 	f.wechsel_rest = BrakkFortschritt.WECHSEL_SEK   # 18.11. (Paul): kurz schütteln, erst dann wirkt der neue Ring
 	ego._hand_zeigen = 1.6
 	ego._ring_blitz = 0.3
-	Ton.spiele(ego.spiel, "ui-klick", -6.0)
+	BrakkHandbild.klang(ego.spiel, "ringwechsel", "ui-klick", -6.0)   # 1.12. (Block G2): eigener Klang, solange er fehlt wie bisher
 
 
 ## 19.11. (Paul): [C] in der Bauphase – das Ringfeld ist ein festes 2×2-Felder-Rechteck (höchstens 4 Fabriken).
@@ -765,7 +788,7 @@ func _klinge_schlag() -> void:
 	_klinge_schlag_t = 0.0
 	_klinge_seite = -_klinge_seite
 	var ziele := _klinge_ziele()
-	Ton.spiele(ego.spiel, "tc-arc", -4.0)
+	BrakkHandbild.klang(ego.spiel, "klinge", "tc-arc", -4.0)   # 1.12. (Block G3): eigener Klang, sonst wie bisher
 	ego._kick += 0.02
 	if ziele.is_empty():
 		return
@@ -804,6 +827,9 @@ func _klinge_bild(g: Vector2, wpx: float) -> void:
 	if _klinge_auf <= 0.01:
 		return
 	var farbe := ego._licht_farbe()
+	if ego.touch == null and ego.waffen.klinge_da():
+		ego.waffen.klinge_zeichnen(g, wpx, _klinge_auf, _klinge_schlag_t, _klinge_seite, farbe)   # 1.12. (Block G3): Bild-Sheet, Klinge in Ringfarbe
+		return
 	var hand := Vector2(g.x * 0.8, g.y * 1.02)
 	# Grundwinkel: die Klinge zeigt schräg nach oben links zum Fadenkreuz; beim Schlag schwingt sie durch
 	var w0 := -PI * 0.64

@@ -30,6 +30,13 @@ const AUFTRITT_SEK := 1.7                    # … dann je Figur so lange: vortr
 const AUFTRITT_LEUCHT := 0.35                # nach so viel Vortreten leuchtet der Winkel auf
 const AUFTRITT_ZURUECK := 1.3                # ab hier tritt sie zurück
 const AUFTRITT_GOLD := Color("ffd27a")
+## H5 (1.12.): die Figur tritt mit Lauf-Bildern vor (statt zu gleiten), im Stehen atmet sie in eigenen Bildern;
+## Boden, Wände und Requisiten aus Hangar-Teilen (PixelLab, Palette) – fehlt ein Bild, bleibt der alte Kasten.
+const GEHEN := 2.4                           # Schritttempo beim Vortreten (Einheiten je Sekunde)
+const LAUF_BPS := 12.0                       # Lauf-Bilder je Sekunde
+const STEHEN_BPS := 4.0                      # Atem-Bilder je Sekunde
+const TEILE := "res://assets/neu/hangar/"
+const BOSS_BLATT := {"scharfschuetze": NemesisBossScharf.BLATT, "technogunner": NemesisBossGunner.BLATT, "plasmawerfer": NemesisBossPlasma.BLATT}
 
 var figuren: Array = []        # je {"p", "was": "aktiv"|"versetzt", "datum", "reihe", "ort", "ziel", "knoten", "sprite", "hoehe", "phase", "dreh", "winkel"}
 var aufstiege: Dictionary = {} # vor dem Öffnen gesetzt (Bericht): Personen-ID -> „befördert“ / „Rang 2 → 3“
@@ -126,41 +133,89 @@ func _kasten(groesse: Vector3, farbe: Color, pos: Vector3) -> MeshInstance3D:
 	return m
 
 
+## H5: ein Hangar-Teil (Bild) oder null, wenn es fehlt.
+static func _teil(name: String) -> Texture2D:
+	var pfad := TEILE + name + ".png"
+	return load(pfad) as Texture2D if ResourceLoader.exists(pfad) else null
+
+
+## H5: Kasten mit Bild, in Weltkoordinaten gekachelt (`kachel` = Weltgröße eines Bildes, `ab` = Ecke, an der es beginnt).
+## Ohne Bild der alte einfarbige Kasten.
+func _kasten_bild(groesse: Vector3, farbe: Color, pos: Vector3, bild: Texture2D, kachel: Vector3, ton: Color, ab := Vector3.ZERO) -> MeshInstance3D:
+	var m := _kasten(groesse, farbe, pos)
+	if bild != null:
+		var stoff := _stoff(ton)
+		stoff.albedo_texture = bild
+		stoff.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		stoff.uv1_triplanar = true
+		stoff.uv1_world_triplanar = true
+		stoff.uv1_scale = Vector3(1.0 / kachel.x, 1.0 / kachel.y, 1.0 / kachel.z)
+		stoff.uv1_offset = Vector3(-ab.x / kachel.x, -ab.y / kachel.y, -ab.z / kachel.z)   # Godot dreht y danach um: Bildoberkante oben
+		m.material_override = stoff
+	return m
+
+
+## H5: Requisit als stehendes Bild (wie die Figuren), Fuß auf dem Boden.
+func _requisit(name: String, pos: Vector3, pixel: float, spiegeln: bool) -> void:
+	var bild := _teil(name)
+	if bild == null:
+		return
+	var s := Sprite3D.new()
+	s.texture = bild
+	s.pixel_size = pixel
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.offset = Vector2(0, bild.get_image().get_used_rect().end.y - bild.get_height() / 2.0)
+	s.flip_h = spiegeln
+	s.position = pos
+	_welt.add_child(s)
+	var schatten := _scheibe(0.7, Color(0, 0, 0, 0.45))
+	schatten.position += pos
+	_welt.add_child(schatten)
+
+
 func _raum() -> void:
-	_kasten(Vector3(30.0, 0.2, 24.0), Color("171221"), Vector3(0, -0.1, -3.0))   # Boden
-	for x in range(-12, 13, 3):   # Fugen
-		_kasten(Vector3(0.04, 0.02, 24.0), Color("241c33"), Vector3(x, 0.01, -3.0))
-	for z in range(-12, 7, 3):
-		_kasten(Vector3(30.0, 0.02, 0.04), Color("241c33"), Vector3(0, 0.011, z))
+	var boden := _teil("boden")
+	_kasten_bild(Vector3(30.0, 0.2, 24.0), Color("171221"), Vector3(0, -0.1, -3.0), boden, Vector3.ONE * 1.5, Color(0.6, 0.58, 0.68))   # Boden
+	if boden == null:
+		for x in range(-12, 13, 3):   # Fugen
+			_kasten(Vector3(0.04, 0.02, 24.0), Color("241c33"), Vector3(x, 0.01, -3.0))
+		for z in range(-12, 7, 3):
+			_kasten(Vector3(30.0, 0.02, 0.04), Color("241c33"), Vector3(0, 0.011, z))
 	# Markierungen: lila Leitlinien zum Podest und eine gestrichelte Haltelinie vorn
 	for seite: float in [-1.0, 1.0]:
 		_kasten(Vector3(0.12, 0.02, 12.0), Color(LILA, 1.0).darkened(0.35), Vector3(5.7 * seite, 0.025, -1.0))
 	for i in 17:
 		_kasten(Vector3(0.5, 0.02, 0.14), Color("c9a23a") if i % 2 == 0 else Color("2a2236"), Vector3(-4.0 + i * 0.5, 0.025, 4.0))
 	# Stufen für die hinteren Reihen
-	_kasten(Vector3(12.6, 0.3, 2.2), Color("1f182d"), Vector3(0, 0.15, -1.0))
+	var stufe := _teil("boden_b")
+	var wand := _teil("wand")
+	_kasten_bild(Vector3(12.6, 0.3, 2.2), Color("1f182d"), Vector3(0, 0.15, -1.0), stufe, Vector3.ONE * 1.1, Color(0.66, 0.62, 0.74))
 	_kasten(Vector3(12.6, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.3, 0.1))
-	_kasten(Vector3(12.0, 0.6, 2.2), Color("221a31"), Vector3(0, 0.3, -3.5))
+	_kasten_bild(Vector3(12.0, 0.6, 2.2), Color("221a31"), Vector3(0, 0.3, -3.5), stufe, Vector3.ONE * 1.1, Color(0.7, 0.66, 0.78))
 	_kasten(Vector3(12.0, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.6, -2.4))
 	# Podest
-	_kasten(Vector3(8.4, 2.35, 2.4), Color("2a2040"), Vector3(0, 1.175, -6.4))
+	_kasten_bild(Vector3(8.4, 2.35, 2.4), Color("2a2040"), Vector3(0, 1.175, -6.4), wand, Vector3(2.35, 2.35, 2.35), Color(0.78, 0.74, 0.86), Vector3(-4.2, 0.0, 0.0))
 	_kasten(Vector3(8.4, 0.08, 0.08), LILA, Vector3(0, 2.35, -5.2))
 	for seite: float in [-1.0, 1.0]:
 		_kasten(Vector3(0.08, 2.35, 0.08), LILA.darkened(0.2), Vector3(4.2 * seite, 1.175, -5.2))
 		_kasten(Vector3(0.5, 1.2, 0.04), LILA.darkened(0.55), Vector3(2.6 * seite, 1.3, -5.18))   # Banner am Podest
 	# Rückwand mit drei Toren
-	_kasten(Vector3(30.0, 9.0, 0.3), Color("120e1c"), Vector3(0, 4.5, -10.0))
+	_kasten_bild(Vector3(30.0, 9.0, 0.3), Color("120e1c"), Vector3(0, 4.5, -10.0), wand, Vector3.ONE * 3.0, Color(0.55, 0.52, 0.62))
+	var tor := _teil("tor")
 	for x: float in [-7.0, 0.0, 7.0]:
-		_kasten(Vector3(5.2, 5.2, 0.1), Color("1d1630"), Vector3(x, 2.6, -9.8))
-		for i in 6:
+		_kasten_bild(Vector3(5.2, 5.2, 0.1), Color("1d1630"), Vector3(x, 2.6, -9.8), tor, Vector3.ONE * 5.2, Color(0.72, 0.68, 0.8), Vector3(x - 2.6, 0.0, 0.0))
+		for i in (0 if tor != null else 6):   # das Torbild hat seine Lamellen selbst
 			_kasten(Vector3(5.0, 0.05, 0.05), Color("2c2247"), Vector3(x, 0.7 + i * 0.8, -9.72))
 		_kasten(Vector3(5.4, 0.12, 0.1), LILA.darkened(0.15), Vector3(x, 5.3, -9.72))
 		for seite: float in [-1.0, 1.0]:
 			_kasten(Vector3(0.12, 5.3, 0.1), LILA.darkened(0.45), Vector3(x + 2.65 * seite, 2.65, -9.72))
 	# Stützen an den Seiten
+	var saeule := _teil("saeule")
 	for z: float in [-7.5, -4.0, -0.5]:
 		for seite: float in [-1.0, 1.0]:
-			_kasten(Vector3(0.6, 8.0, 0.6), Color("241b36"), Vector3(8.6 * seite, 4.0, z))
+			_kasten_bild(Vector3(0.6, 8.0, 0.6), Color("241b36"), Vector3(8.6 * seite, 4.0, z), saeule, Vector3(0.6, 4.0, 0.6), Color(0.8, 0.76, 0.88), Vector3(8.6 * seite - 0.3, 0.0, z - 0.3))
 			_kasten(Vector3(0.08, 3.2, 0.08), LILA.darkened(0.3), Vector3(8.25 * seite, 2.6, z + 0.32))
 	# Scheinwerfer: Kegel aus Licht auf Podest und Reihen
 	for o: Array in [[-3.0, -6.4, 2.35], [3.0, -6.4, 2.35], [0.0, -3.4, 0.6], [-4.0, 1.7, 0.0], [4.0, 1.7, 0.0]]:
@@ -178,6 +233,12 @@ func _raum() -> void:
 		kegel.position = Vector3(float(o[0]), float(o[2]) + 3.5, float(o[1]))
 		_welt.add_child(kegel)
 		_kasten(Vector3(0.34, 0.16, 0.34), Color("e6dcff"), Vector3(float(o[0]), float(o[2]) + 7.05, float(o[1])))
+	# H5: Requisiten am Rand – zwischen den Stützen, neben dem Podest und vorn in den Ecken (außerhalb der Reihen und der Versetzten)
+	for seite: float in [-1.0, 1.0]:
+		_requisit("staender", Vector3(7.95 * seite, 0.0, -2.25), 0.034, seite > 0.0)
+		_requisit("staender", Vector3(7.95 * seite, 0.0, -5.75), 0.034, seite > 0.0)
+		_requisit("monitor", Vector3(5.3 * seite, 0.0, -6.7), 0.026, seite > 0.0)
+		_requisit("kisten", Vector3(7.2 * seite, 0.0, 3.0), 0.03, seite > 0.0)
 
 
 # ------------------------------------------------------------------ Besetzung
@@ -247,14 +308,25 @@ static func reihen_plaetze(je: Dictionary) -> Dictionary:
 	return aus
 
 
-## Das Truppenblatt einer Person im Look (Elite-Aussehen wie im Feld).
+## Das Truppenblatt einer Person im Look (Elite-Aussehen wie im Feld). H5: der Herausforderer im Boss-Blatt (wie in der
+## Arena), dazu – wenn es sie gibt – die Atem-Bilder (`<blatt>_stehen.png`) und die Zahl der Lauf-Bilder (Zeile 1).
 static func blatt_von(p: Dictionary) -> Dictionary:
 	if bool(p.get("sonde", false)):
 		return {"tex": load(NemesisBossSonde.BILD) as Texture2D, "zelle": 96}   # C3: Platzhalter bis zu den Generierungen
 	var art := str(p.get("art", "technogunner"))
 	var d: Dictionary = Werte.grafik_daten(Werte.grafik_einheit(Werte.einheit_daten(art, 4, ""), art, 4))
 	var zelle := int(d.get("zelle", 48))
-	return {"tex": NemesisLook.bild(load(str(d["blatt"])) as Texture2D, zelle, int(p.get("look", -1))), "zelle": zelle}
+	var pfad := str(d["blatt"])
+	if Nemesis.hat_titel(p, Nemesis.TITEL_HERAUSFORDERER) and BOSS_BLATT.has(art) and ResourceLoader.exists(str(BOSS_BLATT[art])):
+		pfad = str(BOSS_BLATT[art])
+		zelle = 48
+	var look := int(p.get("look", -1))
+	var bilder: Array = d.get("bilder", [1, 0, 0])
+	var aus := {"tex": NemesisLook.bild(load(pfad) as Texture2D, zelle, look), "zelle": zelle, "stand": int(bilder[0]), "lauf": int(bilder[1])}
+	var stehen := pfad.get_basename() + "_stehen.png"
+	if ResourceLoader.exists(stehen):
+		aus["stehen"] = NemesisLook.bild(load(stehen) as Texture2D, zelle, look)
+	return aus
 
 
 func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3) -> void:
@@ -267,8 +339,13 @@ func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3)
 	var zelle := int(bild["zelle"])
 	var tex: Texture2D = bild["tex"]
 	var benutzt := tex.get_image().get_region(Rect2i(0, 0, zelle, zelle)).get_used_rect()
+	f["blatt"] = tex
+	f["zelle"] = zelle
+	f["lauf"] = int(bild.get("lauf", 0)) if was == "aktiv" else 0
+	f["stand"] = int(bild.get("stand", 1))
+	f["stehen"] = bild.get("stehen") if was == "aktiv" else null
 	var s := Sprite3D.new()
-	s.texture = tex
+	s.texture = tex if f["stehen"] == null else f["stehen"]
 	s.region_enabled = true
 	s.region_rect = Rect2(0, 0, zelle, zelle)
 	s.pixel_size = PIXEL
@@ -395,16 +472,41 @@ func _process(delta: float) -> void:
 	for i in figuren.size():
 		var f: Dictionary = figuren[i]
 		var knoten: Node3D = f["knoten"]
-		knoten.position = knoten.position.lerp(f["ziel"] as Vector3, 1.0 if _sofort else w)
+		var ziel: Vector3 = f["ziel"]
+		var lauf := int(f.get("lauf", 0))
+		var geht := not _sofort and lauf > 0 and knoten.position.distance_to(ziel) > 0.01
+		if lauf > 0:   # H5: in gleichem Schritt vor und zurück, dazu die Lauf-Bilder
+			knoten.position = ziel if _sofort else knoten.position.move_toward(ziel, GEHEN * echt)
+		else:
+			knoten.position = knoten.position.lerp(ziel, 1.0 if _sofort else w)
 		var s: Sprite3D = f["sprite"]
 		if s == null or str(f["was"]) != "aktiv":
 			continue
-		s.scale = Vector3(1.0, 1.0 + 0.022 * sin(_t * 1.9 + float(f["phase"])), 1.0)   # atmen
+		var z := int(f.get("zelle", 48))
+		var stehen: Texture2D = f.get("stehen")
+		if geht:
+			s.texture = f["blatt"]
+			s.region_rect = Rect2((int(_t * LAUF_BPS) % lauf) * z, z, z, z)
+			s.scale = Vector3.ONE
+			s.flip_h = bool(f["blickt"])
+		elif stehen != null:
+			s.texture = stehen
+			var bilder := maxi(1, stehen.get_width() / z)
+			s.region_rect = Rect2((int(_t * STEHEN_BPS + float(f["phase"])) % bilder) * z, 0, z, z)
+			s.scale = Vector3.ONE
+		elif int(f.get("stand", 1)) > 1:   # klassische Blätter: die Stand-Zeile hat schon mehrere Bilder
+			s.texture = f["blatt"]
+			s.region_rect = Rect2((int(_t * STEHEN_BPS + float(f["phase"])) % int(f["stand"])) * z, 0, z, z)
+			s.scale = Vector3.ONE
+		else:
+			s.texture = f["blatt"]
+			s.region_rect = Rect2(0, 0, z, z)
+			s.scale = Vector3(1.0, 1.0 + 0.022 * sin(_t * 1.9 + float(f["phase"])), 1.0)   # atmen
 		f["dreh"] = float(f["dreh"]) - echt   # gelegentlich den Kopf zur anderen Seite drehen
 		if float(f["dreh"]) <= 0.0:
 			s.flip_h = not bool(f["blickt"]) if s.flip_h == bool(f["blickt"]) else bool(f["blickt"])
 			f["dreh"] = 1.3 if s.flip_h != bool(f["blickt"]) else 4.0 + randf() * 6.0
-		if i == gewaehlt:
+		if i == gewaehlt or geht:
 			s.flip_h = bool(f["blickt"])
 	_auftritt_weiter(echt)
 	_kamera_stellen(1.0 if _sofort else w)

@@ -86,22 +86,37 @@ func _draw() -> void:
 	_messen = true
 	var hoehe := _inhalt(0.0)
 	_messen = false
-	var ein := _aus(_anteil(0.1, 0.45))
+	# 02.12. (Block I): Holo-Tafel, geht mit „auf“ vom Bildmittelpunkt aus auf (breit und flach → voll)
+	var ein := UiBewegung.auf(_t - 0.1)
 	_a = ein
-	var x0 := MITTE_X - TAFEL_B / 2.0
-	if conf.get("wackeln", false):
-		var k := 1.0 - _anteil(0.1, 0.5)
-		x0 += roundf(sin(_t * 70.0) * 4.0 * k)
-	var r := Rect2(x0, roundf((360.0 - hoehe) / 2.0 + 8.0 * (1.0 - ein)), TAFEL_B, hoehe)
-	var rahmen: Color = conf.get("rahmen", Stil.GOLD)
-	Stil.platte(self, r.grow(2.0), 5.0, Color(rahmen, 0.0), Color(rahmen, 0.55 * ein))
-	Stil.platte(self, r, 4.0, Color(0.05, 0.06, 0.09, 0.94 * ein), Color(Stil.RAHMEN, ein))
-	if ein < 0.05:
+	if ein <= 0.0:
 		return
-	draw_set_transform(Vector2(r.position.x - (MITTE_X - TAFEL_B / 2.0), 0.0))   # Beben verschiebt den Inhalt mit
+	var dx := 0.0
+	if conf.get("wackeln", false):
+		dx = roundf(sin(_t * 70.0) * 4.0 * (1.0 - _anteil(0.1, 0.5)))
+	var r := Rect2(MITTE_X - TAFEL_B / 2.0, roundf((360.0 - hoehe) / 2.0), TAFEL_B, hoehe)
+	var mitte := Vector2(MITTE_X, 180.0)
+	Stil.ebene = Transform2D(0.0, Vector2(lerpf(0.86, 1.0, ein), maxf(ein, 0.02)), 0.0, mitte + Vector2(dx, 0.0)) * Transform2D(0.0, -mitte)
+	draw_set_transform_matrix(Stil.ebene)   # Beben und Aufgehen verschieben den Inhalt mit (Texte über Stil.ebene)
+	_male_tafel(r, conf.get("rahmen", Stil.GOLD), ein)
 	_inhalt(r.position.y)
-	draw_set_transform(Vector2.ZERO)
 	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y - 9.0), "[←] [→] wählen  ·  [Enter] bestätigen", Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.6 * ein))
+	Stil.ebene = Transform2D.IDENTITY
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## 02.12. (Block I): dunkler Grund (Text bleibt über der Szene lesbar), Holo-Tafel, Rahmen in der Ausgangsfarbe
+## (Sieg Cyan, Niederlage Rot, Phantom Kupfer – kommt aus conf „rahmen“).
+func _male_tafel(r: Rect2, rahmen: Color, a: float) -> void:
+	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)   # Schräge wie in Stil.holo_tafel
+	var u := Stil.holo_umriss(r, c)
+	draw_colored_polygon(u, Color(0.03, 0.02, 0.07, 0.62 * a))
+	Stil.holo_tafel(self, r, a, _t, false)
+	draw_colored_polygon(u, Color(rahmen, 0.05 * a))
+	for i in 3:
+		var g := Stil.holo_umriss(r.grow(i * 2.0), c + i * 0.8)
+		g.append(g[0])
+		draw_polyline(g, Color(rahmen, [0.9, 0.35, 0.12][i] * a), 1.0)
 
 
 ## Zeichnet den Inhalt ab `y` (oder misst ihn nur, wenn _messen) und gibt die Höhe der Tafel zurück.
@@ -110,8 +125,10 @@ func _inhalt(y0: float) -> float:
 	if not _messen:
 		_rechtecke = []
 		_kasten_knoepfe = []
-	# Kopf
-	_mittig(y, str(conf.get("kicker", "")), Stil.KLEIN, Color(Stil.TEXT_BLASS, _a))
+	# Kopf (Block I: Kicker und Titel in Brakk Holo)
+	Stil.holo = true
+	_mittig(y, str(conf.get("kicker", "")), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.75 * _a))
+	Stil.holo = false
 	y += 26.0
 	_titel(y)
 	y += 30.0
@@ -178,6 +195,7 @@ func _titel(y: float) -> void:
 	var a := _aus(_anteil(0.35, 0.4))
 	var dx := 0.0
 	var flackern := 0.0
+	Stil.holo = true
 	if conf.get("glitch", false):
 		# Störung: am Anfang kräftig, danach alle paar Sekunden kurz
 		var phase := fmod(_t, 3.4)
@@ -188,6 +206,7 @@ func _titel(y: float) -> void:
 			Stil.schreibe_mittig(self, Vector2(MITTE_X + 2.0 - dx, y + 1.0), text, 28, Color(1.0, 0.2, 0.3, 0.45 * a * minf(flackern, 1.0)))
 	Stil.schreibe_mittig(self, Vector2(MITTE_X + 1.0 + dx, y + 1.0), text, 28, Color(farbe.darkened(0.7), a))
 	Stil.schreibe_mittig(self, Vector2(MITTE_X + dx, y), text, 28, Color(farbe, a))
+	Stil.holo = false
 	if flackern > 0.0:
 		# zwei verrutschte Streifen quer durch den Titel
 		for i in 2:
@@ -210,8 +229,7 @@ func _kacheln(kacheln: Array, y: float) -> void:
 	for k: Dictionary in kacheln:
 		var farbe: Color = k.get("farbe", Stil.TEXT)
 		var kr := Rect2(roundf(x), y, roundf(kb), 40.0)
-		Stil.platte(self, kr, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		draw_rect(Rect2(kr.position.x + 3.0, kr.position.y + 2.0, kr.size.x - 6.0, 1.0), Color(farbe, 0.6))
+		Stil.holo_feld(self, kr, false, Stil.HOLO, Color(farbe, 0.8))   # Block I: Holo-Feld, Kante in der Farbe der Zahl
 		var wert := _kachel_wert(k, zaehl)
 		var gr := Stil.GROSS if Stil.breite(wert, Stil.GROSS) <= kr.size.x - 8.0 else Stil.NORMAL
 		var sym := str(k.get("symbol", ""))
@@ -247,7 +265,7 @@ func _kasten(k: Dictionary, y: float) -> float:
 	var farbe: Color = k.get("farbe", Stil.LEUCHT)
 	var pr := Rect2(MITTE_X - INNEN_B / 2.0, y, INNEN_B, h)
 	var puls := 0.5 + 0.5 * sin(_t * 2.2)
-	Stil.platte(self, pr, 2.0, Color(farbe, 0.07 + 0.03 * puls), Color(farbe, 0.55 + 0.3 * puls))
+	Stil.holo_feld(self, pr, false, farbe, Color(farbe, 0.55 + 0.3 * puls))
 	Stil.schreibe(self, Vector2(pr.position.x + 8.0, pr.position.y + 10.0), str(k.get("titel", "")), Stil.NORMAL, farbe)
 	if k.get("tippen", false):
 		var n := clampi(int((_t - 1.0) * 45.0), 0, text.length())
@@ -257,7 +275,7 @@ func _kasten(k: Dictionary, y: float) -> float:
 		var kr := Rect2(pr.end.x - 84.0, roundf(pr.get_center().y - 9.0), 76.0, 18.0)
 		_kasten_knoepfe.append([kr, k["knopf"][1]])
 		var drueber := kr.has_point(_maus)
-		Stil.platte(self, kr, 2.0, Color(farbe, 0.22 if drueber else 0.1), farbe)
+		Stil.holo_feld(self, kr, drueber, farbe, farbe)
 		Stil.schreibe_mittig(self, kr.get_center(), str(k["knopf"][0]), Stil.KLEIN, Color.WHITE if drueber else farbe)
 	return h
 
@@ -275,7 +293,8 @@ func _comic(kacheln: Array, y: float) -> void:
 		var farbe: Color = k[2] if k.size() > 2 else Stil.LEUCHT
 		var ein := _aus(_anteil(0.9 + 0.35 * i, 0.35))
 		var kr := Rect2(roundf(x), y + 4.0 * (1.0 - ein), roundf(kb), 44.0)
-		Stil.platte(self, kr, 2.0, Color(Stil.METALL_TIEF, ein), Color(farbe, 0.6 * ein))
+		if ein > 0.05:
+			Stil.holo_feld(self, kr, false, Stil.HOLO, Color(farbe, 0.6 * ein))
 		Stil.symbol(self, str(k[0]), Vector2(kr.get_center().x, kr.position.y + 15.0), 2.0, Color(farbe, ein))
 		Stil.schreibe_mittig(self, Vector2(kr.get_center().x, kr.position.y + 34.0), str(k[1]), Stil.KLEIN, Color(Stil.TEXT, ein))
 		x += kb
@@ -301,8 +320,8 @@ func _male_knoepfe(y: float) -> void:
 		var farbe: Color = knoepfe[i][2]
 		var an := i == _wahl
 		var puls := (0.5 + 0.5 * sin(_t * 3.0)) if i == 0 else 0.0
-		var rand := farbe if an else Stil.RAHMEN.lerp(farbe, 0.35 + 0.4 * puls)
-		Stil.platte(self, kr, 3.0, Color(farbe, 0.2 if an else 0.06), rand)
+		var rand := farbe if an else Stil.HOLO_HELL.lerp(farbe, 0.35 + 0.4 * puls)
+		Stil.holo_feld(self, kr, an, Stil.HOLO.lerp(farbe, 0.5), rand)
 		if an:
 			draw_rect(Rect2(kr.position.x + 4.0, kr.end.y - 3.0, kr.size.x - 8.0, 1.0), Color(farbe, 0.8))
 		Stil.schreibe_mittig(self, kr.get_center(), str(knoepfe[i][0]), Stil.NORMAL, Color.WHITE if an else farbe)

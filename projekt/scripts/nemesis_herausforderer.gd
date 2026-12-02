@@ -97,6 +97,11 @@ var _wartend := ""               # dieser Angriff der Abfolge wartet, bis der Bo
 var _wartet_seit := 0.0
 var anvisiert_balken := -1.0     # HUD unter „ANVISIERT“: Balken 0..1 (-1 = keiner) …
 var anvisiert_text := ""         # … und sein Text ("" = „ANVISIERT“)
+## H3 (1.12., Paul): Ablauf jedes Hauptangriffs – Klang, dann tippt der Angriffsname ein (HUD), dann die Bodenmarkierung,
+## dann der Treffer. Der Text verschwindet mit dem Treffer (nie gleichzeitig). Nur Bosstypen mit vorlauf() > 0.
+var ansage_voll := ""            # „Joss · Salve“
+var ansage_ab := -1.0            # ab dieser Echtzeit (ms) tippt er …
+var ansage_bis := -1.0           # … bis hierhin steht er (ms; -1 = bis zum Treffer)
 var brakk_v := Vector2.ZERO        # H-2: Brakks Geschwindigkeit (Bildpunkte je echter Sekunde, geglättet) …
 var _brakk_vorher := Vector2.INF  # … aus seiner Lage im letzten Schritt
 
@@ -1007,9 +1012,32 @@ func beginne_angriff(art: String) -> void:
 		_krone_angriffe += 1
 	angriff = {"art": art, "teil": "ansage", "t": 0.0, "um": 0.0, "angesagt": 0.0, "ziel": k.position, "richtung": (k.position - einheit.position).normalized(),
 		"nr": _letzte.size()}   # G2: Nummer im Duell (Zählung)
+	var vor := typ.vorlauf(art) if typ != null else 0.0
 	var boden_sek := typ.boden_sek(art) if typ != null else -1.0
 	if boden_sek >= 0.0:
-		boden_belegen("boss", boden_sek)   # H-6: seine Markierung am Boden (Linien, Kreis, Mörser …)
+		boden_belegen("boss", boden_sek + vor)   # H-6: seine Markierung am Boden (Linien, Kreis, Mörser …)
+	if vor > 0.0:
+		# H3 (1.12., Paul): erst der Klang (und das Ausholen), nach `vor` tippt der Name ein und die Markierung beginnt
+		angriff["teil"] = "vorlauf"
+		angriff["um"] = vor
+		typ.vorlauf_beginnt(art)
+		ansage_voll = "%s · %s" % [str(person.get("name", "?")), typ.angriff_name(art)] if typ.angriff_name(art) != "" else ""
+		ansage_ab = -1.0
+		ansage_bis = -1.0
+		angriff["mit_ansage"] = true
+		return
+	_angriff_los(art)
+
+
+## H3: der Angriff nach dem Vorlauf (ohne Vorlauf sofort): Ansage, Markierung, Bosstyp.
+func _angriff_los(art: String) -> void:
+	var k: Kommandant = spiel.kommandant
+	angriff["teil"] = "ansage"
+	angriff["t"] = 0.0
+	angriff["ziel"] = k.position
+	angriff["richtung"] = (k.position - einheit.position).normalized()
+	if bool(angriff.get("mit_ansage", false)):
+		ansage_ab = Time.get_ticks_msec()   # H3: jetzt tippt der Name ein
 	if typ != null and typ.beginne(art):
 		return   # C2: ein Angriff des Bosstyps
 	match art:
@@ -1033,6 +1061,10 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 	var t := float(a["t"])
 	var art := str(a["art"])
 	match str(a["teil"]):
+		"vorlauf":   # H3: Klang und Ausholen – er steht
+			einheit._sprite.bewegt(false)
+			if t >= float(a["um"]):
+				_angriff_los(art)
 		"anlauf":   # Sturm: er läuft auf Brakk zu
 			var d := einheit.position.distance_to(k.position) / Werte.ZELLE
 			if d <= Werte.HERAUSFORDERER_STURM_NAH or t >= Werte.HERAUSFORDERER_STURM_ANLAUF:
@@ -1049,6 +1081,7 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				_saeule_vorschau(clampf(t / float(a["um"]), 0.0, 1.0), dt)
 			if t >= float(a["um"]):
 				a["angesagt"] = t
+				ansage_treffer()   # H3: der Name verschwindet mit dem Treffer
 				einheit._sprite.modulate = Color.WHITE
 				if braucht_sicht(art) and not sieht(einheit.position, k.position):
 					_ohne_sicht(art)   # H-5: keine Sicht aus seiner Höhe – Schritt überspringen, Schussfeld suchen
@@ -1724,6 +1757,23 @@ func _druck_aus() -> void:
 
 ## G2-3: HUD-Zeile des Duells: „DRUCK“ zu Beginn einer Druckphase; H-1: „Boden bricht“ bei der Reihenwelle (auch schon
 ## während der Ansage); sonst die des Typs.
+## H3: Der Treffer fällt – der getippte Name verschwindet (nie gleichzeitig mit dem Treffer).
+func ansage_treffer() -> void:
+	if ansage_ab >= 0.0 and ansage_bis < 0.0:
+		ansage_bis = Time.get_ticks_msec()
+
+
+## H3: der Angriffsname, so weit er schon getippt ist ("" = keiner). Endet mit dem Treffer oder dem Angriff.
+func ansage_jetzt() -> String:
+	if ansage_voll == "" or ansage_ab < 0.0 or angriff.is_empty() or str(angriff.get("teil", "")) == "fenster":
+		return ""
+	var jetzt := float(Time.get_ticks_msec())
+	if ansage_bis >= 0.0 and jetzt >= ansage_bis:
+		return ""
+	var n := int((jetzt - ansage_ab) / 1000.0 * Werte.BOSS_ANSAGE_TIPPEN) + 1
+	return ansage_voll.substr(0, clampi(n, 0, ansage_voll.length()))
+
+
 func hud_zeile() -> String:
 	if druck and _druck_seit < Werte.BOSS_DRUCK_HUD_SEK:
 		return tr("DRUCK")

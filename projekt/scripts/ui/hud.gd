@@ -444,6 +444,11 @@ func aktualisiere(_delta: float) -> void:
 	if s.order24 != null:
 		_welle.visible = false   # 20.11. (Paul): Befehl 24 – Runde und Gegnerweg gibt es hier nicht
 		weg_grund.visible = false
+	if s.brakk_modus:
+		weg_grund.visible = false   # 1.12. (Block C1): keine Weganzeige im Brakk-Modus (main.gd rechnet weiter – weg_info fürs Protokoll)
+		if s.ego != null and s.ego.anzeige.holo.aktiv():
+			_welle.visible = false   # 1.12. (Block C5): Runde und Basis stehen in Holo-Feldern der Ego-Sicht (brakk_holo.gd)
+			_status.visible = false
 	for f: Control in [_konsole, _zuweis, _warnung, _formen]:
 		f.queue_redraw()
 	if not start.disabled and _start_bild != null:
@@ -503,7 +508,7 @@ func _aktualisiere_kacheln() -> void:
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])
 	start.disabled = phase != BAU or (s.tutorial != null and s.tutorial.sperrt_start())   # 25.11. (N4): Start nur im Schritt „Welle starten“
 	start.leuchtet = phase == BAU
-	start.visible = true
+	start.visible = not bool(s.get("brakk_modus"))   # 1.12. (Block C1): Brakk-Modus – Countdown und [Enter] starten die Welle
 	tempo.visible = not bool(s.get("brakk_modus"))   # 19.11. (Paul): der Brakk-Mode läuft fest auf ×2 – der Knopf bringt dort nichts
 	_konsole_tief = move_toward(_konsole_tief, 3.0 if phase == KAMPF and not s.endkampf else 0.0, 1.0)
 	_klapp_anteil = move_toward(_klapp_anteil, 1.0 if eingeklappt else 0.0, 0.12)
@@ -693,6 +698,8 @@ func _ordne_an() -> void:
 		var th := ceilf(g.y) + 8.0 + (11.0 if _tipp_titel != "" else 0.0)
 		_tipp.size = Vector2(ceilf(maxf(g.x, Stil.breite(_tipp_titel, Stil.NORMAL))) + 12.0, th)
 		var unten := _konsole.position.y - 3.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # 18.11.: Brakk-Mode – ganz unten, unter Brakks Leisten
+		if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv() and not spiel.ego.anzeige.holo.haende():
+			unten = HOEHE - 66.0   # 1.12. (Block C2): über der Holo-Konsole (Leben und Fähigkeiten unten Mitte)
 		_tipp.position = Vector2(roundf((BREITE - _tipp.size.x) / 2.0), unten - th)
 	_tipp.visible = _tipp_text != ""
 
@@ -1526,7 +1533,7 @@ func _nachfragen(was: String) -> void:
 func _einstellungsseite() -> void:
 	_einstellungen = true
 	_pause_titel = "Einstellungen"
-	_pause_zeige([
+	var zeilen: Array = [
 		["Vollbild: %s" % ("an" if Werte.vollbild else "aus"), func():
 			Werte.setze_vollbild(not Werte.vollbild)
 			Werte.speichere_einstellungen()
@@ -1539,7 +1546,12 @@ func _einstellungsseite() -> void:
 		["Code: " + (_code_feld.text + "_" if _code_feld.has_focus() else (_code_feld.text if _code_feld.text != "" else "–")), _code_tippen],   # 20.11.: Entwicklercodes
 		["Einlösen", _loese_code],
 		["Zurück", _hauptseite],
-	])
+	]
+	if spiel.brakk_modus and spiel.ego != null and spiel.ego.kit == null and spiel.ego.touch == null:
+		zeilen.insert(4, [BrakkHolo.hud_text(), func():   # 1.12. (Block C4): Brakk-HUD Konsole ↔ an den Händen
+			BrakkHolo.hud_wechseln()
+			_einstellungsseite()])
+	_pause_zeige(zeilen)
 
 
 ## 20.11.: Entwicklercode – Knopf „Code“ aktiviert das Eingabefeld (am Handy das Eingabefenster des Browsers).

@@ -123,7 +123,7 @@ func _baue_saeule_marke() -> void:
 			tor.outer_radius = EgoModus.SAEULE_RADIUS * (1.0 if i == 0 else 0.35)
 			tor.rings = 48
 			m.mesh = tor
-			m.material_override = ego._leucht(Color("fff3a0"), 0.9, 3.0)
+			m.material_override = ego.fx.licht(Color("fff3a0"), 0.9, 3.0, false)
 			_saeule_marke.add_child(m)
 	var gross := 0.6 if _saeule_ring == "laser" else 1.0
 	_saeule_marke.scale = Vector3(gross, 1.0, gross)
@@ -156,7 +156,7 @@ func _form_ring(radius: float, alpha: float, dick: float = 0.07) -> MeshInstance
 	tor.outer_radius = radius
 	tor.rings = 40
 	m.mesh = tor
-	m.material_override = ego._leucht(_saeule_farbe.lightened(0.3), alpha, 2.0)
+	m.material_override = ego.fx.licht(_saeule_farbe.lightened(0.3), alpha, 2.0, false)
 	return m
 
 
@@ -166,7 +166,7 @@ func _form_klotz(groesse: Vector3, pos: Vector3, alpha: float) -> MeshInstance3D
 	b.size = groesse
 	m.mesh = b
 	m.position = pos
-	m.material_override = ego._leucht(_saeule_farbe.lightened(0.3), alpha, 2.0)
+	m.material_override = ego.fx.licht(_saeule_farbe.lightened(0.3), alpha, 2.0)
 	return m
 
 
@@ -194,7 +194,7 @@ func _baue_saeule_form() -> void:
 			kegel.bottom_radius = 0.5
 			kegel.height = 0.9
 			pfeil.mesh = kegel
-			pfeil.material_override = ego._leucht(_saeule_farbe.lightened(0.3), 0.7, 2.5)
+			pfeil.material_override = ego.fx.licht(_saeule_farbe.lightened(0.3), 0.7, 2.5, false)
 			pfeil.rotation.z = -PI / 2.0   # Spitze nach +X
 			pfeil.position = Vector3(3.25, 0.05, 0.0)
 			_saeule_form.add_child(pfeil)
@@ -366,7 +366,7 @@ func _neue_saeule(p: Vector2, radius: float, dauer: float) -> void:
 	zyl.height = 14.0
 	zyl.radial_segments = 24
 	m.mesh = zyl
-	m.material_override = ego._leucht(_saeule_farbe.lightened(0.25), 0.85, 4.0)
+	m.material_override = ego.fx.licht(_saeule_farbe.lightened(0.25), 0.85, 4.0, false)
 	ego.hd.add_child(m)
 	m.position = ego._zu3d(p, 7.0)
 	_saeulen.append([m, 0.0, dauer])
@@ -435,6 +435,10 @@ func _zeitlupe_bild(g: Vector2) -> void:
 	if _zeitlupe <= 0.0:
 		return
 	var a := clampf(minf(_zeitlupe, EgoModus.ZEITLUPE_SEK - _zeitlupe) * 4.0, 0.0, 1.0)
+	if ego.fx.an():
+		ego.fx.lupe(a)   # 1.12. (Block G4): Shader – leichte Entsättigung und Lila-Rand statt blauer Fläche
+		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), "ZEITLUPE %.1f s" % maxf(0.0, _zeitlupe), 18, Color(0.85, 0.75, 1.0, a))
+		return
 	ego._bild.draw_rect(Rect2(Vector2.ZERO, g), Color(0.3, 0.5, 1.0, 0.08 * a))
 	for i in 6:
 		var d := float(i) * 10.0

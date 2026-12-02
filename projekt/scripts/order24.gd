@@ -1374,6 +1374,7 @@ func neue_einheit(e: Einheit) -> void:
 	e.daten = e.daten.duplicate()
 	e.daten["schaden"] = float(e.daten["schaden"]) * (1.0 + wf("staerke_je_min") / 100.0 * minuten)
 	e.daten["tempo"] = float(e.daten["tempo"]) * minf(1.4, 1.0 + wf("tempo_je_min") / 100.0 * minuten)
+	Befehl24Feindbild.anziehen(e)   # H4 (1.12., Paul): Feind-Kennung – das Visier glüht
 
 
 ## 20.11. (Paul): Läuft Brakk auf den Erdwällen, reichen die Türme weiter (und er ist ihr einziges Ziel).
@@ -3096,9 +3097,10 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	# Sprengladungen: Kästchen links unten über der Lebensanzeige
 	var lx := 24.0
 	var ly := g.y - 128.0
-	if not geheim:   # 20.11. (Paul): im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
+	var kaestchen := not geheim and not ego.anzeige.holo.aktiv()   # 1.12. (Block C5): im Holo-HUD als [C]-Feld (brakk_holo.gd)
+	if kaestchen:   # 20.11. (Paul): im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
 		Stil.schreibe(bild, Vector2(lx, ly - 10.0), "SPRENGLADUNGEN [C]", 13, Stil.TEXT_BLASS)
-	for i in (int(w("spreng_max")) if not geheim else 0):
+	for i in (int(w("spreng_max")) if kaestchen else 0):
 		var r := Rect2(lx + i * 26.0, ly, 20.0, 14.0)
 		bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
 		if i < ladungen:
@@ -3143,6 +3145,13 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	# 25.11. (Paul): Hologramm-Tafeln – Elite-Auftritt, Feldbeförderung, Vertreibung, Wiedersehen (das Spiel läuft weiter)
 	y += tafeln.male(bild, m.x, y)
 	_male_bergungen(bild, g, ego, Stil)
+	if herausforderer != null and herausforderer.ansage_jetzt() != "":
+		# H3 (1.12., Paul): der Boss-Angriff tippt ein (Name · Angriff), verschwindet mit dem Treffer
+		# unter dem Fadenkreuz, damit er nicht mit dem Namensschild über dem Boss zusammenfällt
+		var ansage := herausforderer.ansage_jetzt()
+		var ort := Vector2(m.x, g.y / 2.0 + 62.0)
+		Stil.schreibe_mittig(bild, ort + Vector2(2, 2), ansage, 24, Color(0, 0, 0, 0.85))
+		Stil.schreibe_mittig(bild, ort, ansage, 24, Color("ff8a6a"))
 	if herausforderer != null and herausforderer.anvisiert != Vector2.INF and ego != null:
 		# C2: er zielt auf Brakk – Warnung mit Pfeil, der in seine Richtung zeigt (oben = vor Brakk)
 		var zu := herausforderer.anvisiert - ego._fuss2d()
@@ -3228,30 +3237,34 @@ func _3d_pflegen() -> void:
 			# 20.11. (Paul, Nachtrag): Ringterminal – 2×2-Sockel in Magenta, darüber ein stehender goldener Ring, der sich dreht
 			# und heller leuchtet, je näher der Anführer kommt
 			var mitte := Vector3(float(terminal.x) + 1.0, 0.0, float(terminal.y) + 1.0)
-			_knoten3d.append(_kasten3d(hd, Vector3(1.9, 0.3, 1.9), Color("ff3df2"), mitte + Vector3(0, 0.15, 0)))
-			_knoten3d.append(_kasten3d(hd, Vector3(1.5, 0.12, 1.5), Color("2a1640"), mitte + Vector3(0, 0.36, 0)))
-			for ecke: Vector2 in [Vector2(-0.8, -0.8), Vector2(0.8, -0.8), Vector2(-0.8, 0.8), Vector2(0.8, 0.8)]:
-				_knoten3d.append(_kasten3d(hd, Vector3(0.18, 0.7, 0.18), Color("ff3df2"), mitte + Vector3(ecke.x, 0.35, ecke.y)))
-			_terminal_ring = MeshInstance3D.new()
-			var t := TorusMesh.new()
-			t.inner_radius = 0.42
-			t.outer_radius = 0.6
-			_terminal_ring.mesh = t
-			_terminal_mat = _leucht(Color("ffe14d"), 0.95)
-			_terminal_ring.material_override = _terminal_mat
-			_terminal_ring.position = mitte + Vector3(0, 1.25, 0)
-			_terminal_ring.rotation = Vector3(PI / 2.0, 0, 0)   # steht aufrecht
-			hd.add_child(_terminal_ring)
-			_knoten3d.append(_terminal_ring)
-			var stein := MeshInstance3D.new()
-			var kugel := SphereMesh.new()
-			kugel.radius = 0.16
-			kugel.height = 0.32
-			stein.mesh = kugel
-			stein.material_override = _leucht(Color("7fe0ff"), 0.95)
-			stein.position = mitte + Vector3(0, 1.25, 0)
-			hd.add_child(stein)
-			_knoten3d.append(stein)
+			var konsole := Befehl24Objekte.terminal(hd, mitte)   # H6 (1.12.): Konsole mit Ringleuchte als Bild; fehlt es, die Kästen
+			if konsole != null:
+				_knoten3d.append(konsole)
+			else:
+				_knoten3d.append(_kasten3d(hd, Vector3(1.9, 0.3, 1.9), Color("ff3df2"), mitte + Vector3(0, 0.15, 0)))
+				_knoten3d.append(_kasten3d(hd, Vector3(1.5, 0.12, 1.5), Color("2a1640"), mitte + Vector3(0, 0.36, 0)))
+				for ecke: Vector2 in [Vector2(-0.8, -0.8), Vector2(0.8, -0.8), Vector2(-0.8, 0.8), Vector2(0.8, 0.8)]:
+					_knoten3d.append(_kasten3d(hd, Vector3(0.18, 0.7, 0.18), Color("ff3df2"), mitte + Vector3(ecke.x, 0.35, ecke.y)))
+				_terminal_ring = MeshInstance3D.new()
+				var t := TorusMesh.new()
+				t.inner_radius = 0.42
+				t.outer_radius = 0.6
+				_terminal_ring.mesh = t
+				_terminal_mat = _leucht(Color("ffe14d"), 0.95)
+				_terminal_ring.material_override = _terminal_mat
+				_terminal_ring.position = mitte + Vector3(0, 1.25, 0)
+				_terminal_ring.rotation = Vector3(PI / 2.0, 0, 0)   # steht aufrecht
+				hd.add_child(_terminal_ring)
+				_knoten3d.append(_terminal_ring)
+				var stein := MeshInstance3D.new()
+				var kugel := SphereMesh.new()
+				kugel.radius = 0.16
+				kugel.height = 0.32
+				stein.mesh = kugel
+				stein.material_override = _leucht(Color("7fe0ff"), 0.95)
+				stein.position = mitte + Vector3(0, 1.25, 0)
+				hd.add_child(stein)
+				_knoten3d.append(stein)
 	for m: Dictionary in medkits:
 		if m["knoten"] == null:   # 20.11.: auch später verstreute Med-Kits; Med-Kit – weißes Paket mit rotem Kreuz, Schatten, pulsiert
 			var z: Vector2i = m["zelle"]
@@ -3274,11 +3287,12 @@ func _3d_pflegen() -> void:
 			var paket := Node3D.new()
 			paket.name = "Paket"
 			kn.add_child(paket)
-			_kasten3d(paket, Vector3(0.42, 0.28, 0.42), Color("f2f2f2"), Vector3(0, 0.14, 0))
-			_kasten3d(paket, Vector3(0.32, 0.03, 0.09), Color("ff3030"), Vector3(0, 0.295, 0))
-			_kasten3d(paket, Vector3(0.09, 0.03, 0.32), Color("ff3030"), Vector3(0, 0.295, 0))
-			_kasten3d(paket, Vector3(0.24, 0.07, 0.02), Color("ff3030"), Vector3(0, 0.14, 0.215))
-			_kasten3d(paket, Vector3(0.07, 0.2, 0.02), Color("ff3030"), Vector3(0, 0.14, 0.215))
+			if not Befehl24Objekte.medkit(paket):   # H6 (1.12.): Bild mit grünem Kreuz; fehlt es, die Kästen
+				_kasten3d(paket, Vector3(0.42, 0.28, 0.42), Color("f2f2f2"), Vector3(0, 0.14, 0))
+				_kasten3d(paket, Vector3(0.32, 0.03, 0.09), Color("ff3030"), Vector3(0, 0.295, 0))
+				_kasten3d(paket, Vector3(0.09, 0.03, 0.32), Color("ff3030"), Vector3(0, 0.295, 0))
+				_kasten3d(paket, Vector3(0.24, 0.07, 0.02), Color("ff3030"), Vector3(0, 0.14, 0.215))
+				_kasten3d(paket, Vector3(0.07, 0.2, 0.02), Color("ff3030"), Vector3(0, 0.14, 0.215))
 			m["knoten"] = kn
 			_knoten3d.append(kn)
 	var t_ms := Time.get_ticks_msec()
@@ -3351,8 +3365,9 @@ func _3d_pflegen() -> void:
 			hd.add_child(kn)
 			var p: Vector2 = l["pos"]
 			kn.position = Vector3(p.x / Werte.ZELLE, 0.0, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-			_kasten3d(kn, Vector3(0.3, 0.18, 0.22), Color("c8322a"), Vector3(0, 0.09, 0))
-			_kasten3d(kn, Vector3(0.32, 0.04, 0.06), Color("ffe14d"), Vector3(0, 0.19, 0))
+			if not Befehl24Objekte.ladung(kn):   # H6 (1.12.): Bild; fehlt es, die Kästen
+				_kasten3d(kn, Vector3(0.3, 0.18, 0.22), Color("c8322a"), Vector3(0, 0.09, 0))
+				_kasten3d(kn, Vector3(0.32, 0.04, 0.06), Color("ffe14d"), Vector3(0, 0.19, 0))
 			l["knoten"] = kn
 		(l["knoten"] as Node3D).rotation.y = float(t_ms % 4000) / 4000.0 * TAU
 		if l.has("bis"):   # 26.11. (Paul): in der letzten LADUNG_AUSBLENDEN-Sekunde ausblenden
@@ -3364,8 +3379,12 @@ func _3d_pflegen() -> void:
 	for zu: Dictionary in zuender:
 		if zu["knoten"] == null:
 			var z: Vector2i = zu["zelle"]
-			zu["knoten"] = _kasten3d(hd, Vector3(0.35, 0.2, 0.35), Color("ff3030"), Vector3(float(z.x) + 0.5, hoch + 0.1, float(z.y) + 0.5))
-		(zu["knoten"] as Node3D).visible = int(float(t_ms) / (120.0 if float(zu["rest"]) < 1.0 else 250.0)) % 2 == 0
+			zu["knoten"] = Befehl24Objekte.zuender(hd, Vector3(float(z.x) + 0.5, hoch, float(z.y) + 0.5))   # H6 (1.12.): Ladung mit Zündleuchte
+			if zu["knoten"] == null:
+				zu["knoten"] = _kasten3d(hd, Vector3(0.35, 0.2, 0.35), Color("ff3030"), Vector3(float(z.x) + 0.5, hoch + 0.1, float(z.y) + 0.5))
+		var an := int(float(t_ms) / (120.0 if float(zu["rest"]) < 1.0 else 250.0)) % 2 == 0
+		if not Befehl24Objekte.zuender_blinken(zu["knoten"] as Node3D, an):   # H6: nur die Leuchte blinkt, die Ladung bleibt sichtbar
+			(zu["knoten"] as Node3D).visible = an
 	while _truemmer3d.size() < truemmer.size():
 		var z: Vector2i = truemmer[_truemmer3d.size()]
 		_truemmer3d.append(_kasten3d(hd, Vector3(0.9, 0.25, 0.8), Color("3a3440"), Vector3(float(z.x) + 0.5, 0.12, float(z.y) + 0.5)))

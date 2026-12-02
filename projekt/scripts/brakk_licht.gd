@@ -173,9 +173,9 @@ func _baue_treppe() -> void:
 	ego._treppe = Node3D.new()
 	ego.hd.add_child(ego._treppe)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
-	var flaeche := ego._leucht(lf, 0.55, 1.8)
-	var kante := ego._leucht(lf.lightened(0.7), 0.95, 3.0)
-	var gelaender := ego._leucht(lf, 0.8, 2.4)
+	var flaeche := ego.fx.licht(lf, 0.55, 1.8)
+	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0)
+	var gelaender := ego.fx.licht(lf, 0.8, 2.4)
 	var von := ego._treppe_fuss
 	var nach := ego._zu3d(ego.karte.mitte(ego._kletter_zelle), 0.0)
 	var r := Vector3(nach.x - von.x, 0.0, nach.z - von.z)
@@ -224,7 +224,7 @@ func _baue_treppe() -> void:
 	tor.inner_radius = 0.32
 	tor.outer_radius = 0.4
 	ring.mesh = tor
-	ring.material_override = ego._leucht(lf, 0.9, 2.5)
+	ring.material_override = ego.fx.licht(lf, 0.9, 2.5, false)
 	ego._treppe.add_child(ring)
 	ring.position = Vector3(von.x, 0.04, von.z)
 	ring.set_meta("fussring", true)
@@ -345,14 +345,14 @@ func _anker_start() -> void:
 		var box := BoxMesh.new()
 		box.size = Vector3(0.05, 0.05, 1.0)
 		_anker_seil.mesh = box
-		_anker_seil.material_override = ego._leucht(EgoModus.LICHT, 0.9, 3.0)
+		_anker_seil.material_override = ego.fx.licht(EgoModus.LICHT, 0.9, 3.0)
 		ego.hd.add_child(_anker_seil)
 		_anker_haken = MeshInstance3D.new()
 		var tor := TorusMesh.new()
 		tor.inner_radius = 0.12
 		tor.outer_radius = 0.2
 		_anker_haken.mesh = tor
-		_anker_haken.material_override = ego._leucht(Color("e8fbff"), 1.0, 3.5)
+		_anker_haken.material_override = ego.fx.licht(Color("e8fbff"), 1.0, 3.5, false)
 		ego.hd.add_child(_anker_haken)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
 	for mi: MeshInstance3D in [_anker_seil, _anker_haken]:
@@ -449,8 +449,8 @@ func _versuche_bruecke() -> bool:
 	_bruecke = Node3D.new()
 	ego.hd.add_child(_bruecke)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
-	var flaeche := ego._leucht(lf, 0.5, 1.8)
-	var kante := ego._leucht(lf.lightened(0.7), 0.95, 3.0)
+	var flaeche := ego.fx.licht(lf, 0.5, 1.8)
+	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0)
 	var r := (b - a)
 	var lang := r.length()
 	r = r.normalized()
@@ -565,7 +565,7 @@ func _lichtplattform() -> void:
 	zyl.height = 0.06
 	zyl.radial_segments = 6   # sechseckig, wie eine Lichtkachel
 	platte.mesh = zyl
-	platte.material_override = ego._leucht(farbe, 0.6, 2.2)
+	platte.material_override = ego.fx.licht(farbe, 0.6, 2.2, false)
 	p.add_child(platte)
 	var rand := MeshInstance3D.new()
 	var tor := TorusMesh.new()
@@ -574,7 +574,7 @@ func _lichtplattform() -> void:
 	tor.ring_segments = 6
 	tor.rings = 6
 	rand.mesh = tor
-	rand.material_override = ego._leucht(farbe.lightened(0.6), 0.95, 3.0)
+	rand.material_override = ego.fx.licht(farbe.lightened(0.6), 0.95, 3.0, false)
 	rand.position.y = 0.03
 	p.add_child(rand)
 	p.scale = Vector3(0.2, 1.0, 0.2)

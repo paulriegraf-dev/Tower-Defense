@@ -30,6 +30,7 @@ var batterie_blick: Dictionary = {}    # Batterie-Zelle -> true = nach links
 var _neu_bilder: Dictionary = {}
 var generator_paar: Dictionary = {}   # Schildgenerator: Feld -> sein zweites Feld (beide Richtungen)
 var kuppeln: Array = []              # aktive Schildkuppeln: [Mitte, Radius in Pixeln, Generatorfeld]
+var waben := KuppelWaben.new()       # 1.12. (Block E4): Waben-Kuppel, Treffer und Bruch in der neuen Grafik
 var _hoefe: Array = []               # Höfe: je eine Liste der Felder (frei oder mit Gebäude), rundum von Erdwällen eingeschlossen
 var magnet_richtung: Dictionary = {}   # Magnet-Zelle -> Richtung seiner Zuglinie
 var vorschau_richtung := Vector2i.RIGHT   # Bauvorschau des Magneten
@@ -356,6 +357,16 @@ func besatzung_drin(z: Vector2i) -> int:
 		if e.in_batterie():
 			n += 1
 	return n
+
+
+## 01.12. (UI Block A3): Viele Felder auf einmal setzen (Vorschau der Formationen [H]): `weg_sammeln(true)`, alles bauen,
+## `weg_sammeln(false)` – dann wird der Weg einmal neu gerechnet statt nach jeder Mauer. Im Spiel selbst nicht benutzt.
+var _weg_gesammelt := false
+
+func weg_sammeln(an: bool) -> void:
+	_weg_gesammelt = an
+	if not an:
+		aktualisiere_pfad()
 
 
 func setze(z: Vector2i, typ: int) -> void:
@@ -906,6 +917,8 @@ func gegner_weg_mit(gegner_typ: String, z: Vector2i, typ: int) -> Array[Vector2i
 
 
 func aktualisiere_pfad() -> void:
+	if _weg_gesammelt:
+		return   # 01.12. (UI Block A3): beim Aufbau vieler Felder erst am Ende (weg_sammeln)
 	pfad = _route("hund")
 	_finde_hoefe()
 	aktualisiere_kuppeln()
@@ -2018,6 +2031,7 @@ func hof_von(z: Vector2i) -> Array:
 ## Kuppeln neu berechnen: Jeder Generator, dessen beide Felder noch in einem Hof liegen, spannt eine Kuppel
 ## über den ganzen Ring (alle Erdwälle am Hof) plus KUPPEL_RAND. Bricht der Ring auf, erlischt sie.
 func aktualisiere_kuppeln() -> void:
+	var vorher := kuppeln
 	kuppeln = []
 	for z: Vector2i in generator_paar:
 		var p: Vector2i = generator_paar[z]
@@ -2033,6 +2047,10 @@ func aktualisiere_kuppeln() -> void:
 				if inhalt(c + n) == WALL:
 					weite = maxf(weite, m.distance_to(mitte(c + n)))
 		kuppeln.append([m, weite + Werte.KUPPEL_RAND * Werte.ZELLE, z])
+	if Werte.grafik_neu:
+		for alt: Array in vorher:   # 1.12. (Block E4): erloschene Kuppel zerfällt
+			if kuppeln.filter(func(k): return k[2] == alt[2]).is_empty():
+				waben.bruch(alt, _zeit)
 
 
 func in_kuppel(punkt: Vector2) -> bool:
@@ -2099,6 +2117,9 @@ func _pfeil(von: Vector2, nach: Vector2, farbe: Color) -> void:
 
 
 func _zeichne_kuppeln() -> void:
+	if Werte.grafik_neu:
+		waben.zeichne(self, kuppeln, _zeit)   # 1.12. (Block E4): Waben-Kuppel (kuppel_waben.gd)
+		return
 	for k: Array in kuppeln:
 		var puls := 0.5 + 0.5 * sin(_zeit * 2.0)
 		draw_circle(k[0], float(k[1]), Color(0.42, 0.72, 1.0, 0.07 + 0.03 * puls))

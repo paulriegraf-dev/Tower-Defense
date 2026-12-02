@@ -83,6 +83,13 @@ const TAFEL := Rect2(372, 60, 252, 276)
 var _eingabe: LineEdit              # unsichtbares Eingabefeld für den Spitznamen (gezeichnet wird selbst)
 var _code_modus := false            # 20.11.: das Eingabefeld nimmt gerade einen Entwicklercode auf (Einstellungen)
 var _code := ""                     # 20.11.: getippter Code, solange das Feld nicht aktiv ist
+## 01.12. (Block A1): Der Code hat keine Zeile mehr in den Einstellungen. 5 Klicks auf „Version N“ unten innerhalb von
+## 3 s öffnen eine kleine Holo-Tafel mit Eingabefeld und „Einlösen“. Kein Hinweis darauf im Spiel.
+var _code_tafel := false
+var _code_tafel_ab := 0.0
+var _version_klicks: Array[float] = []
+const VERSION_RECT := Rect2(280, 346, 80, 14)
+const CODE_TAFEL := Rect2(210, 132, 220, 84)
 var _erststart := false             # erster Start: nach dem Namen fragen
 var _laedt := false                 # ein Online-Phantom wird gerade geladen
 var _online_stand := -1
@@ -172,6 +179,10 @@ func _init() -> void:
 	_welt.eingabe = _maus_eingabe
 	add_child(_welt)
 	_zeige("haupt")
+	# 01.12. (A1): am PC fest HD-2D – eine gespeicherte Vogelperspektive/Klassisch wird beim Start auf HD-2D gesetzt
+	if not Touch.ohne_maus() and Werte.grafik != "hd" and OS.get_environment("TD_GRAFIK") == "":
+		Werte.setze_grafik("hd")
+		Werte.speichere_einstellungen()
 	_titel = not _titel_gesehen
 	_titel_gesehen = true
 	var z := RandomNumberGenerator.new()
@@ -209,6 +220,8 @@ func _zeige(seite: String) -> void:
 		_eingabe.release_focus()
 	if seite == "phantom":
 		Online.lade_listen()   # Rangliste auffrischen
+	if seite == "profil" and _seite != "profil" and _seite != "avatar":
+		_profil_brakk = false   # 01.12. (Block B2): das Profil öffnet in der Gesamtübersicht
 	if seite == "haupt" and _seite != "haupt" and _seite != "anfuehrer":
 		_zu_rect = _tafel_rect()   # 26.11.: diese Tafel fällt gleich in den Strahl zurück
 		_zu_seit = _echt
@@ -341,10 +354,13 @@ func _baue() -> void:
 				]
 				if _tippt():
 					_eintraege.append(["Übernehmen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL])   # 21.11.
-				_eintraege += [
-					["Brakk-Modus · " + Anfuehrer.name(_profil_af) if _profil_brakk else "Brakk-Modus", _profil_brakk_umschalten, _profil_brakk_text(), Stil.TEXT],   # 19.11.; 20.11.: je Anführer getrennt, ein Klick blättert weiter
-					["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
-				]
+				# 01.12. (Block B2): Ansicht und Held getrennt – „Ansicht“ wechselt nur zwischen Gesamtübersicht und
+				# Brakk-Modus, „Held“ (nur in der Brakk-Modus-Ansicht) nur zwischen den freigeschalteten Helden.
+				_eintraege.append([tr("Ansicht") + ": " + (tr("Brakk-Modus") if _profil_brakk else tr("Gesamtübersicht")), _profil_ansicht_umschalten,
+					tr("Gesamtübersicht oder Brakk-Modus"), Stil.TEXT, _profil_ansicht_umschalten])
+				if _profil_brakk:
+					_eintraege.append([tr("Held") + ": " + Anfuehrer.name(_profil_af), _profil_held, tr("Klick: weiter · Rechtsklick: zurück"), Stil.TEXT, _profil_held])
+				_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
 		"avatar":   # 30.11.: Avatar-Baukasten – Klick blättert vor, Rechtsklick zurück
 			_eintraege = []
 			for slot: String in ["kopf", "gesicht", "koerper"]:
@@ -359,20 +375,20 @@ func _baue() -> void:
 				["HD-2D", _grafik_antwort.bind("hd"), "schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze", Stil.TEXT],
 			]
 		"einstellungen":
-			var namen :={"klassisch": "Klassisch", "neu": "Vogelperspektive", "hd": "HD-2D (empfohlen)"}
-			_eintraege = [
-				["Grafik: " + str(namen.get(Werte.grafik, "?")), _naechste_grafik, "gilt ab der nächsten Partie", Stil.TEXT],
-				["Vollbild: " + ("an" if Werte.vollbild else "aus"), _vollbild, "auch mit [F11]", Stil.TEXT],
-			]
-			if Werte.grafik_hd:
-				var wnamen := {"tech": "Tech-Mauer (empfohlen)", "block": "Blöcke", "energie": "Energiewand"}
-				_eintraege.append(["Mauern: " + str(wnamen.get(Werte.wand_stil, "Tech-Mauer")), _naechste_mauer, "auch im Spiel mit [M]", Stil.TEXT])
+			# 01.12. (Block A1): am PC fest HD-2D – „Grafik“ nur noch am Handy/Tablet (Vogelperspektive als Vorschlag);
+			# „Mauern“ ist fest Tech-Mauer; der Code hat keine Zeile mehr (5× auf „Version N“ öffnet die Code-Tafel).
+			_eintraege = []
+			if Touch.ohne_maus():
+				var namen := {"klassisch": "Klassisch", "neu": "Vogelperspektive (empfohlen)", "hd": "HD-2D"}
+				_eintraege.append([tr("Grafik") + ": " + tr(str(namen.get(Werte.grafik, "?"))), _naechste_grafik, tr("gilt ab der nächsten Partie"), Stil.TEXT])
+			_eintraege.append(["Vollbild: " + ("an" if Werte.vollbild else "aus"), _vollbild, "auch mit [F11]", Stil.TEXT])
 			_eintraege.append(["Musik: " + _prozent_text(Werte.musik), _naechste_musik.bind(10), "Klick lauter, Rechtsklick leiser · auch ← →", Stil.TEXT, _naechste_musik])
 			_eintraege.append(["Geräusche: " + _prozent_text(Werte.toene), _naechste_toene.bind(10), "Schüsse nur nah herangezoomt · ← →", Stil.TEXT, _naechste_toene])
 			# 26.11. (Paul): Übersicht ist ein Symbolknopf im Hauptmenü; Steuerung und Sprache als Platzhalter; Code in einer Zeile
 			_eintraege.append([tr("Steuerung"), _tafel_auf.bind("steuerung"), tr("Tasten und Maus im Überblick."), Stil.TEXT])
+			if Profil.brakk_modus_frei() and not Touch.ohne_maus():   # 1.12. (Block C4): Brakk-HUD am PC
+				_eintraege.append([BrakkHolo.hud_text(), _brakk_hud, tr("Brakk-Modus: Leben, Fähigkeiten und Schaden unten als Konsole oder an Brakks Händen."), Stil.TEXT])
 			_eintraege.append([tr("Sprache") + ": " + tr("Deutsch"), _sprache, tr("Weitere Sprachen folgen."), Stil.TEXT])
-			_eintraege.append(["Code: " + _code_text(), _starte_code, tr("Enter oder „Einlösen“ löst ein.") if _tippt() else tr("Zum Eingeben klicken, dann „Einlösen“."), Stil.TEXT])   # 20.11.: Entwicklercodes
 			# 26.11. (Paul): „Meistgesuchte zurücksetzen“ steht jetzt im Hangar (hangar.gd)
 			# 30.11. (Paul): Startmenü-/Tafelstil-/Bühnen-Umschalter entfernt – „Klippe 2“ mit Hologramm ist die Ansicht
 			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
@@ -1110,7 +1126,58 @@ func _loese_code() -> void:
 	_code_merken()
 	if Profil.code_einloesen(_code):
 		_code = ""
+		_code_tafel = false   # 01.12.: eingelöst – die Tafel geht zu (die Einblendung meldet die Wirkung)
 	_baue()
+
+
+## 01.12. (Block A1): Klick auf „Version N“ – der fünfte innerhalb von 3 s öffnet die Code-Tafel.
+func _version_klick() -> void:
+	_version_klicks.append(_echt)
+	while not _version_klicks.is_empty() and _echt - _version_klicks[0] > 3.0:
+		_version_klicks.pop_front()
+	if _version_klicks.size() >= 5:
+		_version_klicks.clear()
+		_code_tafel = true
+		_code_tafel_ab = _echt
+		_klick()
+		_starte_code()
+
+
+func _code_tafel_zu() -> void:
+	_code_merken()
+	_code_tafel = false
+	_klick()
+	_baue()
+
+
+func _code_feld() -> Rect2:
+	return Rect2(CODE_TAFEL.position + Vector2(14, 30), Vector2(CODE_TAFEL.size.x - 28.0, 18))
+
+
+func _code_knopf(rechts: bool) -> Rect2:
+	return Rect2(CODE_TAFEL.position + Vector2(CODE_TAFEL.size.x - 14.0 - 90.0 if rechts else 14.0, 58), Vector2(90, 16))
+
+
+func _male_code_tafel(ci: Control) -> void:
+	var w := UiBewegung.auf(_echt - _code_tafel_ab)
+	ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.01, 0.05, 0.7 * w))
+	var r := CODE_TAFEL
+	var rr := _entfaltet(r, 1.0, maxf(w, 0.05))
+	ci.draw_colored_polygon(Stil.holo_umriss(rr, 12.0), Color(0.04, 0.02, 0.1, 0.85 * w))   # dicht, damit die Tafel dahinter nicht durchscheint
+	Stil.holo_tafel(ci, rr, w, _echt, false)
+	if w < 1.0:
+		return
+	Stil.holo = true
+	Stil.schreibe(ci, r.position + Vector2(16, 14), tr("Code").to_upper(), Stil.GROSS, Color.WHITE)
+	Stil.holo = false
+	var f := _code_feld()
+	Stil.holo_feld(ci, f, _tippt())
+	Stil.schreibe(ci, Vector2(f.position.x + 6.0, f.get_center().y), _code_text(), Stil.NORMAL, Stil.HOLO_TEXT)
+	for rechts: bool in [false, true]:
+		var k := _code_knopf(rechts)
+		var an := k.has_point(_maus)
+		Stil.holo_feld(ci, k, an)
+		Stil.schreibe_mittig(ci, k.get_center(), tr("Schließen") if rechts else tr("Einlösen"), Stil.NORMAL, Color.WHITE if an else Stil.HOLO_TEXT)
 
 
 func _starte_eingabe() -> void:
@@ -1157,7 +1224,7 @@ func _spaeter() -> void:
 ## der wahrscheinlichste Grund für die Abstürze am Handy. Gefragt wird einmal (Werte.grafik_gefragt).
 func _grafik_frage_offen() -> bool:
 	Werte.lade_einstellungen()
-	return (Touch.noetig() or OS.get_environment("TD_TOUCH") != "") and not Werte.grafik_gefragt
+	return Touch.ohne_maus() and not Werte.grafik_gefragt   # 01.12. (A1): nur Handy/Tablet, nicht Laptop mit Touchscreen
 
 
 func _grafik_antwort(modus: String) -> void:
@@ -1243,11 +1310,13 @@ func _male_tc_emblem(ci: Control) -> void:
 		return
 	var r := _tc_rect()
 	var an := r.has_point(_maus)
-	Stil.platte(ci, r, 3.0, Color(KUPFER_HELL, 0.16) if an else Stil.METALL_DUNKEL, KUPFER_HELL if an else Stil.RAHMEN)
-	Stil.schreibe(ci, Vector2(r.position.x + 7.0, r.get_center().y), "Terrain Conquester", Stil.NORMAL, KUPFER_HELL if an else Stil.KUPFER)
+	# 01.12. (Paul): Holo-Feld wie die übrige Oberfläche (statt Pixel-Metall in Kupfer – Kupfer heißt „Gegner“)
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 4.0), Color(0.04, 0.02, 0.1, 0.7))
+	Stil.holo_feld(ci, r, an)
+	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.8)
+	Stil.schreibe(ci, Vector2(r.position.x + 7.0, r.get_center().y), "Terrain Conquester", Stil.NORMAL, farbe)
 	# kleiner Pfeil nach rechts oben: führt aus dem Spiel hinaus
 	var p := Vector2(r.end.x - 9.0, r.get_center().y)
-	var farbe := KUPFER_HELL if an else Stil.KUPFER
 	ci.draw_line(p + Vector2(-3, 3), p + Vector2(3, -3), farbe, 1.0)
 	ci.draw_line(p + Vector2(0, -3), p + Vector2(3, -3), farbe, 1.0)
 	ci.draw_line(p + Vector2(3, -3), p + Vector2(3, 0), farbe, 1.0)
@@ -1260,69 +1329,153 @@ func _oeffne_tc() -> void:
 		OS.shell_open(TC_ADRESSE)
 
 
-## 18.11.: Profil-Statistik neu gegliedert – Dienstgrad, drei Kacheln (Partien, Siege, beste Runde mit Balken),
-## darunter die Abschnitte Verteidigung (Leuchtblau) und Phantom-Modus (Kupfer).
+## 18.11.: Profil-Statistik neu gegliedert – Dienstgrad, Kacheln, Abschnitte Verteidigung (Leuchtblau) und
+## Phantom-Modus (Kupfer). 01.12. (Block B2): weniger, aber klarere Zahlen, alles im Holo-Stil – Kacheln Partien,
+## Siege, Spielzeit; Lieblinge ohne Kill-Zahl; Phantom-Modus mit Quoten statt Bestwerten.
 const DIENSTGRADE := [[0, "Rekrut"], [1, "Gefreiter"], [3, "Feldwebel"], [5, "Leutnant"], [10, "Hauptmann"], [20, "Oberst"], [40, "General"]]
+const SIGNAL_GELB := Color("f0c040")   # 01.12. (Block B2): STIL.md – Signalgelb nur für Ziel/Interaktion und die Rang-Pille
+const PROFIL_KACHEL_H := 34.0
 
 func _male_profil_tafel(ci: Control) -> void:
-	Stil.platte(ci, TAFEL, 4.0, Color(0.05, 0.06, 0.09, 0.88), Stil.RAHMEN)
+	_profil_rahmen(ci)
 	var x := TAFEL.position.x + 12.0
 	var rechts := TAFEL.end.x - 12.0
-	var y := TAFEL.position.y + 14.0
+	var y := TAFEL.position.y + 26.0
 	var siege := Profil.stat("siege")
-	var grad := "Rekrut"
-	for d: Array in DIENSTGRADE:
-		if siege >= int(d[0]):
-			grad = str(d[1])
-	Stil.schreibe(ci, Vector2(x, y), "STATISTIK", Stil.NORMAL, LICHT)
-	var gw := Stil.breite(grad.to_upper(), Stil.KLEIN)
-	Stil.platte(ci, Rect2(rechts - gw - 8.0, y - 6.0, gw + 8.0, 12.0), 2.0, Color(Stil.GOLD, 0.12), Stil.GOLD)
-	Stil.schreibe(ci, Vector2(rechts - gw - 4.0, y), grad.to_upper(), Stil.KLEIN, Stil.GOLD)
-	y += 14.0
 	# Kacheln
-	var partien := Profil.stat("partien")
-	var beste := Profil.stat("beste_runde")
-	var kacheln := [
-		["PARTIEN", str(partien), Stil.TEXT],
-		["SIEGE", "%d" % siege, Stil.GOLD],
-		["BESTE RUNDE", ("%d" % beste) if beste > 0 else "–", LICHT]]
-	var kb := (TAFEL.size.x - 24.0 - 8.0) / 3.0
-	for i in kacheln.size():
-		var kr := Rect2(roundf(x + i * (kb + 4.0)), y, roundf(kb), 34.0)
-		Stil.platte(ci, kr, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		ci.draw_rect(Rect2(kr.position.x + 3.0, kr.position.y + 2.0, kr.size.x - 6.0, 1.0), Color(kacheln[i][2], 0.6))
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 13.0), kacheln[i][1], Stil.GROSS, kacheln[i][2])
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 26.0), kacheln[i][0], Stil.KLEIN, Stil.TEXT_BLASS)
-	y += 40.0
-	# Siegquote und Fortschritt zur Runde 20 als schmale Balken
-	var quote := float(siege) / float(partien) if partien > 0 else 0.0
-	_balken(ci, Vector2(x, y), rechts - x, quote, Stil.GOLD, "Siegquote", "%d %%" % roundi(quote * 100.0))
-	y += 13.0
-	_balken(ci, Vector2(x, y), rechts - x, beste / float(Werte.STANDARD_RUNDEN), LICHT, "Weg bis Runde %d" % Werte.STANDARD_RUNDEN, "%d/%d" % [beste, Werte.STANDARD_RUNDEN])
-	y += 18.0
+	y = _profil_kacheln(ci, x, rechts, y, Stil.HOLO_HELL, [
+		["PARTIEN", str(Profil.stat("partien")), Color.WHITE],
+		["SIEGE", str(siege), Color.WHITE],
+		["SPIELZEIT", _spielzeit_text(Profil.stat("spielzeit")), Color.WHITE]])
 	# Abschnitt Verteidigung
 	var e := Profil.liebling("einheit:")
 	var t := Profil.liebling("turm:")
-	y = _abschnitt(ci, x, rechts, y, "VERTEIDIGUNG", LICHT, [
-		["Gegner besiegt", str(Profil.stat("kills"))],
-		["Lieblingseinheit", "%s · %d" % [str(Werte.EINHEITEN.get(e[0], {}).get("name", e[0])), e[1]] if not e.is_empty() else "–"],
-		["Lieblingsturm", "%s · %d" % [str(Werte.TURMARTEN.get(t[0], {}).get("name", t[0])), t[1]] if not t.is_empty() else "–"],
-		["Brakk", "%d Gegner" % Profil.kills("brakk")]])
-	y += 4.0
-	# Abschnitt Phantom-Modus
-	var ba := Profil.stat("beste_angriffswertung")
-	var bv := Profil.stat("beste_verteidigung")
-	var za := _zahlen(Profil.id(), "angriff")   # 24.11. (Paul): langfristige Bilanz neben der Elo
+	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Verteidigung"), LICHT)
+	y = _profil_kacheln(ci, x, rechts, y, LICHT, [
+		["GEGNER BESIEGT", str(Profil.stat("kills")), Color.WHITE],
+		["LIEBLINGSEINHEIT", str(Werte.EINHEITEN.get(e[0], {}).get("name", e[0])) if not e.is_empty() else "–", Color.WHITE],
+		["LIEBLINGSTURM", str(Werte.TURMARTEN.get(t[0], {}).get("name", t[0])) if not t.is_empty() else "–", Color.WHITE]])
+	# Abschnitt Phantom-Modus (Season 1 aus den geladenen Online-Listen; offline oder ohne Lauf „–“)
+	var za := _zahlen(Profil.id(), "angriff")
 	var zv := _zahlen(Profil.id(), "verteidigung")
-	_abschnitt(ci, x, rechts, y, "PHANTOM-MODUS", KUPFER_HELL, [
-		["Angriffe", ("%d · %d geknackt" % [za["spiele"], za["siege"]]) if za["da"] else "%d · %d geknackt" % [Profil.stat("angriffe"), Profil.stat("geknackt")]],
-		["Verteidigungen", ("%d · %d gehalten" % [zv["spiele"], zv["siege"]]) if zv["da"] else "–"],
-		["Angriffs-Elo", _elo_zeile(za)],
-		["Verteidigungs-Elo", _elo_zeile(zv)],
-		["Beste Angriffswertung", str(ba) if ba > 0 else "–"],
-		["Eigene Phantome", str(Profil.stat("phantome"))]])
-	Stil.schreibe(ci, Vector2(x, TAFEL.end.y - 10.0), "gespeichert in diesem Browser", Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.6))
+	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Phantom-Modus"), KUPFER_HELL)
+	_profil_kacheln(ci, x, rechts, y, KUPFER_HELL, [
+		["ANGRIFFE", str(za["spiele"]) if za["da"] else str(Profil.stat("angriffe")), Color.WHITE, tr("Duelle gewonnen") + " " + _quote_text(za)],
+		["VERTEIDIGUNGEN", str(zv["spiele"]) if zv["da"] else "–", Color.WHITE, tr("gehalten") + " " + _quote_text(zv)],
+		["ANGRIFFS-ELO", _elo_wert(za), KUPFER_HELL, _elo_zusatz(za)],
+		["VERTEIDIGUNGS-ELO", _elo_wert(zv), LICHT, _elo_zusatz(zv)]], 2)
+	Stil.schreibe(ci, Vector2(x, TAFEL.end.y - 10.0), tr("gespeichert in diesem Browser"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45))
+	_male_rang_pille(ci, siege)
 	_male_erfolge(ci)
+
+
+## 01.12. (Block B2): Holo-Rahmen der rechten Profiltafel (Gesamtübersicht und Brakk-Modus).
+func _profil_rahmen(ci: Control) -> void:
+	ci.draw_colored_polygon(Stil.holo_umriss(TAFEL, 12.0), Color(0.04, 0.02, 0.1, 0.7))
+	Stil.holo_tafel(ci, TAFEL, UiBewegung.auf(_echt - _seite_seit), _echt, false)
+
+
+## Abschnittstitel in der Holo-Schrift mit feiner Linie in der Abschnittsfarbe; gibt das y der Kacheln zurück.
+func _profil_abschnitt(ci: Control, x: float, rechts: float, y: float, titel: String, farbe: Color) -> float:
+	Stil.holo = true
+	var tw := Stil.schreibe(ci, Vector2(x, y), titel.to_upper(), Stil.NORMAL, farbe)
+	Stil.holo = false
+	ci.draw_rect(Rect2(x + tw + 6.0, y, rechts - x - tw - 6.0, 1.0), Color(farbe, 0.35))
+	return y + 13.0
+
+
+## Eine Reihe Holo-Kacheln mit Doppelkante in der Abschnittsfarbe: [Name, Wert, Wertfarbe(, Zusatz)]. `spalten` = 0:
+## so viele wie Kacheln. Gibt das y unter der Reihe zurück.
+func _profil_kacheln(ci: Control, x: float, rechts: float, y: float, kante: Color, kacheln: Array, spalten: int = 0) -> float:
+	var n := kacheln.size() if spalten <= 0 else spalten
+	var kb := floorf((rechts - x - 4.0 * (n - 1)) / n)
+	var h := PROFIL_KACHEL_H + (8.0 if kacheln.any(func(k: Array) -> bool: return k.size() > 3) else 0.0)
+	for i in kacheln.size():
+		var k: Array = kacheln[i]
+		var kr := Rect2(x + (i % n) * (kb + 4.0), y + int(i / n) * (h + 8.0), kb, h)
+		Stil.holo_feld(ci, kr, false)
+		Stil.holo_doppelkante(ci, kr, kante)
+		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 8.0), str(k[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		var wert := str(k[1])
+		var g := Stil.GROSS
+		for gr: int in [Stil.GROSS, Stil.NORMAL, Stil.KLEIN]:
+			g = gr
+			if Stil.breite(wert, gr) <= kb - 8.0:
+				break
+		while wert.length() > 3 and Stil.breite(wert, g) > kb - 8.0:
+			wert = wert.left(-2) + "…"
+		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 21.0), wert, g, k[2])
+		if k.size() > 3:
+			Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 33.0), str(k[3]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
+	return y + ceilf(kacheln.size() / float(n)) * (h + 8.0) - 8.0
+
+
+## 01.12. (Block B2): Spielzeit „12 h 34 min“ bzw. „34 min“.
+static func _spielzeit_text(sek: int) -> String:
+	var m := sek / 60
+	return "%d h %02d min" % [m / 60, m % 60] if m >= 60 else "%d min" % m
+
+
+## Quote einer Seite (Angriff: Duelle gewonnen, Verteidigung: gehalten) – ohne Lauf oder offline „–“.
+func _quote_text(z: Dictionary) -> String:
+	if not z["da"] or int(z["duelle"]) <= 0:
+		return "–"
+	return "%d %%" % roundi(100.0 * float(z["siege"]) / float(z["duelle"]))
+
+
+## 25.11.: Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
+func _elo_wert(z: Dictionary) -> String:
+	if not z["da"]:
+		return "–"
+	return str(z["elo"]) + ("?" if Online.vorlaeufig(int(z["spiele"])) else "")
+
+
+func _elo_zusatz(z: Dictionary) -> String:
+	if not z["da"]:
+		return tr("noch kein Lauf")
+	if Online.vorlaeufig(int(z["spiele"])):
+		return Online.vorlaeufig_text(int(z["spiele"]))
+	return tr("beste %d") % z["elo_max"]
+
+
+## 01.12. (Block B2): Rang-Pille oben rechts in Signalgelb (Dienstgrad nach Siegen); Tooltip mit dem nächsten Rang.
+## [Dienstgrad, nächster Eintrag aus DIENSTGRADE oder []].
+func _dienstgrad(siege: int) -> Array:
+	var grad := "Rekrut"
+	var naechster: Array = []
+	for d: Array in DIENSTGRADE:
+		if siege >= int(d[0]):
+			grad = str(d[1])
+		elif naechster.is_empty():
+			naechster = d
+	return [tr(grad).to_upper(), naechster]
+
+
+func _rang_pille_rect_fuer(siege: int) -> Rect2:
+	Stil.holo = true
+	var gw := Stil.breite(str(_dienstgrad(siege)[0]), Stil.NORMAL)
+	Stil.holo = false
+	return Rect2(roundf(TAFEL.end.x - 12.0 - gw - 14.0), TAFEL.position.y + 6.0, ceilf(gw + 14.0), 13.0)
+
+
+func _male_rang_pille(ci: Control, siege: int) -> void:
+	var dg := _dienstgrad(siege)
+	var grad := str(dg[0])
+	var naechster: Array = dg[1]
+	var r := _rang_pille_rect_fuer(siege)
+	var an := r.has_point(_maus) and _karte_profil == ""
+	Stil.holo_feld(ci, r, an, SIGNAL_GELB, SIGNAL_GELB)
+	Stil.holo = true
+	Stil.schreibe_mittig(ci, r.get_center(), grad, Stil.NORMAL, SIGNAL_GELB)
+	Stil.holo = false
+	if not an:
+		return
+	var tipp := tr("Höchster Rang") if naechster.is_empty() else tr("Nächster Rang: %s bei %d Siegen") % [tr(str(naechster[1])), int(naechster[0])]
+	var w := ceilf(Stil.breite(tipp, Stil.KLEIN) + 14.0)
+	var tr_ := Rect2(TAFEL.end.x - 6.0 - w, r.end.y + 5.0, w, 15.0)
+	ci.draw_colored_polygon(Stil.holo_umriss(tr_, 4.0), Color(0.04, 0.02, 0.1, 0.92))
+	Stil.holo_feld(ci, tr_, false, Stil.HOLO, SIGNAL_GELB)
+	Stil.schreibe(ci, tr_.position + Vector2(7.0, 7.5), tipp, Stil.KLEIN, Stil.HOLO_TEXT)
 
 
 ## 30.11.: Avatar-Baukasten – ein Teil weiter/zurück bzw. alles würfeln; danach die Seite neu aufbauen.
@@ -1339,7 +1492,8 @@ func _avatar_wuerfeln() -> void:
 
 
 ## 25.11.: Portrait-Auswahl rechts neben den Einträgen der Profilseite – ein Klick blättert weiter.
-const PORTRAIT_FELD := Rect2(306, 126, 48, 54)
+## 01.12. (Block B2): 14 Pixel tiefer – in der Brakk-Modus-Ansicht steht in der dritten Zeile der Held.
+const PORTRAIT_FELD := Rect2(306, 140, 48, 54)
 
 
 ## 30.11.: auf der Avatar-Seite steht das Bild rechts neben der Tafel (sonst deckt es die Werte zu).
@@ -1353,67 +1507,43 @@ func _portrait_feld() -> Rect2:
 func _male_portrait_wahl(ci: Control) -> void:
 	var r := _portrait_feld()
 	var drueber := r.has_point(_maus)
-	Stil.platte(ci, r, 3.0, Color(0.05, 0.06, 0.09, 0.96), LICHT if drueber else Stil.RAHMEN)
+	# 01.12. (Block B2): Holo-Rahmen wie die Profiltafel (statt Metallplatte)
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 8.0), Color(0.04, 0.02, 0.1, 0.75))
+	Stil.holo_tafel(ci, r, 1.0, _echt, false)
+	if drueber:
+		Stil.holo_feld(ci, r.grow(-2.0), true)
 	ci.draw_texture_rect(Profil.portrait_bild(Profil.portrait()), Rect2(r.position + Vector2(8.0, 5.0), Vector2(32.0, 32.0)), false)
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar"), Stil.KLEIN, Color.WHITE if drueber else Stil.TEXT_BLASS)
-
-
-## 25.11.: Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
-func _elo_zeile(z: Dictionary) -> String:
-	if not z["da"]:
-		return "–"
-	if Online.vorlaeufig(int(z["spiele"])):
-		return "%d? · %s" % [z["elo"], Online.vorlaeufig_text(int(z["spiele"]))]
-	return "%d (beste %d)" % [z["elo"], z["elo_max"]]
-
-
-func _balken(ci: Control, p: Vector2, breite: float, anteil: float, farbe: Color, name: String, wert: String) -> void:
-	Stil.schreibe(ci, Vector2(p.x, p.y), name, Stil.KLEIN, Stil.TEXT_BLASS)
-	Stil.schreibe(ci, Vector2(p.x + breite - Stil.breite(wert, Stil.KLEIN), p.y), wert, Stil.KLEIN, farbe)
-	var bx := p.x + 82.0
-	var bw := breite - 82.0 - 34.0
-	ci.draw_rect(Rect2(bx, p.y - 2.0, bw, 4.0), Stil.METALL_TIEF)
-	ci.draw_rect(Rect2(bx, p.y - 2.0, roundf(bw * clampf(anteil, 0.0, 1.0)), 4.0), Color(farbe, 0.8))
-
-
-## Abschnitt mit farbiger Überschrift und Zeilen [Bezeichnung, Wert]; gibt das y danach zurück.
-func _abschnitt(ci: Control, x: float, rechts: float, y: float, titel: String, farbe: Color, zeilen: Array) -> float:
-	Stil.schreibe(ci, Vector2(x, y), titel, Stil.KLEIN, farbe)
-	ci.draw_rect(Rect2(x + Stil.breite(titel, Stil.KLEIN) + 5.0, y, rechts - x - Stil.breite(titel, Stil.KLEIN) - 5.0, 1.0), Color(farbe, 0.35))
-	y += 12.0
-	for z: Array in zeilen:
-		Stil.schreibe(ci, Vector2(x + 4.0, y), str(z[0]), Stil.KLEIN, Stil.TEXT_BLASS)
-		var w := str(z[1])
-		Stil.schreibe(ci, Vector2(rechts - Stil.breite(w, Stil.NORMAL), y), w, Stil.NORMAL, Stil.TEXT)
-		y += 13.0
-	return y
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar"), Stil.KLEIN, Color.WHITE if drueber else Color(Stil.HOLO_TEXT, 0.6))
 
 
 ## 18.11.: Zweite Tafel im Profil – Erfolge als Raster aus Symbolen. Nicht freigeschaltet grau, versteckte als „???“.
 ## Maus über einem Symbol: Name und Bedingung unten in der Tafel.
-const ERFOLGE_TAFEL := Rect2(LISTE_X - 6.0, 200, 300, 136)
-const ERFOLGE_SPALTEN := 8   # 19.11.: 8 statt 7 Spalten – 22 Erfolge passen so in drei Reihen
+## 02.12. (Block I3): Felder 32×32 für die Abzeichen (Motiv 24 UI-Pixel); breiter geht bei 9 Spalten nicht – rechts beginnt
+## bei x = 372 die Profiltafel. Die Tafel wächst dafür nach unten (bis knapp über die Versionszeile).
+const ERFOLGE_TAFEL := Rect2(LISTE_X - 6.0, 200, 316, 146)
+const ERFOLGE_SPALTEN := 9   # 19.11.: 8 statt 7 Spalten; 01.12. (Block B2): 9 – inzwischen 25 Erfolge, die 25. ragte in den Text
 
 func _erfolg_feld(i: int) -> Rect2:
-	var p := ERFOLGE_TAFEL.position + Vector2(12.0 + (i % ERFOLGE_SPALTEN) * 35.0, 26.0 + (i / ERFOLGE_SPALTEN) * 28.0)
-	return Rect2(p, Vector2(32, 24))
+	var p := ERFOLGE_TAFEL.position + Vector2(6.0 + (i % ERFOLGE_SPALTEN) * 34.0, 22.0 + (i / ERFOLGE_SPALTEN) * 34.0)
+	return Rect2(p, Vector2(32, 32))
 
 
 func _male_erfolge(ci: Control) -> void:
 	var r := ERFOLGE_TAFEL
-	Stil.platte(ci, r, 4.0, Color(0.05, 0.06, 0.09, 0.88), Stil.RAHMEN)
-	Stil.schreibe(ci, Vector2(r.position.x + 12.0, r.position.y + 13.0), "ERFOLGE %d/%d" % [Erfolge.freigeschaltet(), Erfolge.anzahl()], Stil.NORMAL, LICHT)
+	# 01.12. (Block B2): Holo-Rahmen wie die Profiltafel; Symbole auf Holo-Feldern, verdiente mit Goldkante
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.7))
+	Stil.holo_tafel(ci, r, 1.0, _echt, false)
+	Stil.holo = true
+	Stil.schreibe(ci, Vector2(r.position.x + 12.0, r.position.y + 13.0), tr("Erfolge").to_upper() + " %d/%d" % [Erfolge.freigeschaltet(), Erfolge.anzahl()], Stil.NORMAL, Color.WHITE)
+	Stil.holo = false
 	var info := "Zeig auf ein Symbol."
 	for i in Erfolge.LISTE.size():
 		var e: Dictionary = Erfolge.LISTE[i]
 		var an := Profil.hat_erfolg(str(e["id"]))
 		var f := _erfolg_feld(i)
 		var drueber := f.has_point(_maus)
-		Stil.platte(ci, f, 2.0, Color(Stil.GOLD, 0.12) if an else Stil.METALL_TIEF, Stil.GOLD if an else (LICHT if drueber else Stil.RAHMEN))
-		if an or not bool(e["versteckt"]):
-			Stil.symbol(ci, str(e["symbol"]), f.get_center(), 2.0, Stil.GOLD if an else Color(Stil.TEXT_BLASS, 0.45))
-		else:
-			Stil.schreibe_mittig(ci, f.get_center(), "???", Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.6))
+		Stil.holo_feld(ci, f, drueber, Stil.GOLD if an else Stil.HOLO, Stil.GOLD if an else Color(0, 0, 0, 0))
+		Erfolge.male_abzeichen(ci, e, f.get_center(), 1.0, 30.0, an, 24.0)   # 02.12. (Block I3): Abzeichen; ohne Bild das Bausymbol wie bisher
 		if drueber:
 			if an or not bool(e["versteckt"]):
 				info = "%s – %s" % [e["name"], e["text"]]
@@ -1421,7 +1551,7 @@ func _male_erfolge(ci: Control) -> void:
 					info += " · Belohnung: %s" % e["belohnung"]
 			else:
 				info = "??? – " + str(e.get("tipp", "ein versteckter Erfolg."))   # 20.11. (Paul): manche verraten eine Anspielung
-	Stil.absatz(ci, Vector2(r.position.x + 12.0, r.end.y - 22.0), info, r.size.x - 24.0, Stil.KLEIN, Stil.TEXT_BLASS)
+	Stil.absatz(ci, Vector2(r.position.x + 12.0, r.end.y - 22.0), info, r.size.x - 24.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 
 
 ## Rangliste im Phantom-Menü: beste Angriffe und stärkste Verteidigungen (Elo). Ohne Verbindung der eingebaute Pool.
@@ -1440,15 +1570,18 @@ var _rang_ansicht := "spieler"      # 23.11. (Paul): spieler (Spieler-Elo) | pha
 func _rang_reiter_rects() -> Array:
 	var x := TAFEL.position.x + 12.0
 	var b := (TAFEL.size.x - 24.0 - 4.0) / 2.0
-	var y := TAFEL.position.y + 26.0
+	var y := TAFEL.position.y + 31.0   # 01.12. (Block B1): Platz für die Doppelkante
 	return [["angriff", Rect2(x, y, b, 14.0)], ["verteidigung", Rect2(x + b + 4.0, y, b, 14.0)]]
 
 
 ## 23.11.: Umschalter Spieler / Phantome oben neben dem Titel: [ansicht, Rechteck].
+## 01.12. (Block B1): Platz für die Doppelkante darüber; beginnt hinter dem Titel in der Holo-Schrift.
 func _rang_ansicht_rects() -> Array:
 	var b := 46.0
-	var x := TAFEL.position.x + 84.0
-	var y := TAFEL.position.y + 8.0
+	Stil.holo = true
+	var x := roundf(TAFEL.position.x + 12.0 + Stil.breite("RANGLISTE", Stil.GROSS) + 10.0)
+	Stil.holo = false
+	var y := TAFEL.position.y + 12.0
 	return [["spieler", Rect2(x, y, b, 12.0)], ["phantome", Rect2(x + b + 2.0, y, b, 12.0)]]
 
 
@@ -1483,46 +1616,46 @@ func _rang_klick(p: Vector2) -> bool:
 
 func _male_rangliste(ci: Control) -> void:
 	_rang_treffer = []
-	Stil.platte(ci, TAFEL, 6.0, Color(0.05, 0.06, 0.09, 0.9), Stil.RAHMEN)
+	# 01.12. (Block B1): Holo-Tafel statt Metallplatte; Reiter mit Doppelkante, Spaltenköpfe als Holo-Felder, Zeilen ohne
+	# Kästen mit feiner Trennlinie, eigene Zeile „DU“ als Holo-Feld. Spaltenfarben wie bisher (Gold Punkte, Kupfer Elo).
+	ci.draw_colored_polygon(Stil.holo_umriss(TAFEL, 12.0), Color(0.04, 0.02, 0.1, 0.7))
+	Stil.holo_tafel(ci, TAFEL, UiBewegung.auf(_echt - _seite_seit), _echt, false)
 	var x := TAFEL.position.x + 12.0
 	var rechts := TAFEL.end.x - 12.0
-	var y := TAFEL.position.y + 14.0
-	ci.draw_rect(Rect2(TAFEL.position.x + 12.0, TAFEL.position.y + 3.0, 60.0, 1.0), LICHT)   # Lichtkante oben
-	Stil.schreibe(ci, Vector2(x, y), "RANGLISTE", Stil.GROSS, LICHT)
-	# Stand als Pille: grüner Punkt pulsiert, solange online
+	var y := TAFEL.position.y + 16.0
+	Stil.holo = true
+	Stil.schreibe(ci, Vector2(x, y), "RANGLISTE", Stil.GROSS, Color.WHITE)
+	Stil.holo = false
+	# Stand als Holo-Pille: grüner Punkt pulsiert, solange online
 	var stand: String = {"laedt": "lädt …", "online": "online", "offline": "offline", "unbekannt": "…"}.get(Online.zustand, "")
 	if Online.zustand == "online" and not Online.bereit():
 		stand = "noch leer"
 	var gruen := Online.zustand == "online"
-	var sf: Color = Color("8fe39a") if gruen else Stil.TEXT_BLASS
-	var pw := Stil.breite(stand, Stil.KLEIN) + 18.0
+	var sf: Color = Color("8fe39a") if gruen else Color(Stil.HOLO_TEXT, 0.6)
+	var pw := ceilf(Stil.breite(stand, Stil.KLEIN) + 20.0)
 	var pille := Rect2(rechts - pw, y - 6.0, pw, 12.0)
-	Stil.platte(ci, pille, 3.0, Color(sf, 0.1), Color(sf, 0.6))
-	ci.draw_circle(pille.position + Vector2(7.0, 6.0), 2.0, Color(sf, 0.55 + 0.45 * absf(sin(_zeit * 3.0))) if gruen else Color(sf, 0.6))
-	Stil.schreibe(ci, pille.position + Vector2(12.0, 6.0), stand, Stil.KLEIN, sf)
+	Stil.holo_feld(ci, pille, false, sf if gruen else Stil.HOLO, Color(sf, 0.8))
+	ci.draw_circle(pille.position + Vector2(8.0, 6.0), 2.0, Color(sf, 0.55 + 0.45 * absf(sin(_zeit * 3.0))) if gruen else Color(sf, 0.7))
+	Stil.schreibe(ci, pille.position + Vector2(13.0, 6.0), stand, Stil.KLEIN, sf)
 	# 23.11.: Umschalter Spieler / Phantome
 	for r: Array in _rang_ansicht_rects():
 		var rr: Rect2 = r[1]
 		var an := str(r[0]) == _rang_ansicht
-		var drueber := rr.has_point(_maus)
-		Stil.platte(ci, rr, 3.0, Color(LICHT, 0.16) if an else (Color(LICHT, 0.06) if drueber else Stil.METALL_TIEF), LICHT if an else Color(LICHT, 0.4 if drueber else 0.22))
-		Stil.schreibe_mittig(ci, rr.get_center(), "SPIELER" if str(r[0]) == "spieler" else "PHANTOME", Stil.KLEIN, LICHT if an else Stil.TEXT_BLASS)
+		_rang_holo_reiter(ci, rr, an, rr.has_point(_maus), LICHT)
+		Stil.schreibe_mittig(ci, rr.get_center(), "SPIELER" if str(r[0]) == "spieler" else "PHANTOME", Stil.KLEIN, Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.6))
 	# Reiter
 	for r: Array in _rang_reiter_rects():
 		var art := str(r[0])
 		var rr: Rect2 = r[1]
 		var farbe: Color = KUPFER_HELL if art == "angriff" else LICHT
 		var an := art == _rang_reiter
-		var drueber := rr.has_point(_maus)
-		Stil.platte(ci, rr, 3.0, Color(farbe, 0.16) if an else (Color(farbe, 0.06) if drueber else Stil.METALL_TIEF), farbe if an else Color(farbe, 0.45 if drueber else 0.25))
-		if an:
-			ci.draw_rect(Rect2(rr.position.x + 3.0, rr.end.y - 3.0, rr.size.x - 6.0, 1.0), farbe)
+		_rang_holo_reiter(ci, rr, an, rr.has_point(_maus), farbe)
 		var titel := "BESTE ANGRIFFE" if art == "angriff" else "VERTEIDIGUNG"
-		Stil.symbol(ci, "panzer" if art == "angriff" else "wall", Vector2(rr.position.x + 9.0, rr.get_center().y), 1.0, farbe if an else Color(farbe, 0.6))
-		Stil.schreibe(ci, Vector2(rr.position.x + 17.0, rr.get_center().y), titel, Stil.KLEIN, farbe if an else Stil.TEXT_BLASS)
-	y = TAFEL.position.y + 50.0
+		Stil.symbol(ci, "panzer" if art == "angriff" else "wall", Vector2(rr.position.x + 10.0, rr.get_center().y), 1.0, farbe if an else Color(farbe, 0.6))
+		Stil.schreibe(ci, Vector2(rr.position.x + 18.0, rr.get_center().y), titel, Stil.KLEIN, farbe if an else Color(Stil.HOLO_TEXT, 0.6))
+	y = TAFEL.position.y + 56.0
 	var farbe_art: Color = KUPFER_HELL if _rang_reiter == "angriff" else LICHT
-	# Spaltenköpfe als kleine Pillen (wie die Star-Fox-Tafel)
+	# Spaltenköpfe als Holo-Felder
 	var sp := _rang_spalten(x, rechts)
 	var wert_kopf := "LÄUFE" if _rang_ansicht == "spieler" else ("BESTER" if _rang_reiter == "angriff" else "GEHALTEN")
 	var koepfe := [["#", sp["rang"]], ["NAME", sp["name"]], [wert_kopf, sp["wert"]], ["ELO", sp["elo"]]]
@@ -1530,8 +1663,8 @@ func _male_rangliste(ci: Control) -> void:
 		koepfe.insert(3, ["DUELLE", sp["duelle"]])
 	for k: Array in koepfe:
 		var kr := Rect2((k[1] as Vector2).x, y - 5.0, (k[1] as Vector2).y, 10.0)
-		Stil.platte(ci, kr, 2.0, Color(0.11, 0.12, 0.15), Stil.RAHMEN)
-		Stil.schreibe_mittig(ci, kr.get_center(), str(k[0]), Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.holo_feld(ci, kr, kr.has_point(_maus))
+		Stil.schreibe_mittig(ci, kr.get_center(), str(k[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 	var kopf_hinweis := ""
 	var kopf_rect := Rect2()
 	for k: Array in koepfe:
@@ -1548,8 +1681,8 @@ func _male_rangliste(ci: Control) -> void:
 			mein_platz = i
 			break
 	if alle.is_empty():
-		Stil.platte(ci, Rect2(x, y, rechts - x, RANG_ZEILE - 2.0), 3.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		Stil.schreibe(ci, Vector2(x + 8.0, y + 7.0), "noch niemand – sei der Erste", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(x + 8.0, y + 7.0), "noch niemand – sei der Erste", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		ci.draw_rect(Rect2(x, y + RANG_ZEILE - 2.0, rechts - x, 1.0), Color(Stil.HOLO_HELL, 0.14))
 	for i in mini(alle.size(), RANG_ZAHL):
 		_rang_zeile(ci, y + i * RANG_ZEILE, sp, i, alle[i], i == mein_platz, farbe_art)
 		var zr := Rect2(x, y + i * RANG_ZEILE, rechts - x, RANG_ZEILE - 2.0)
@@ -1559,22 +1692,31 @@ func _male_rangliste(ci: Control) -> void:
 			kopf_rect = zr
 	# eigener Platz, fest unten
 	var unten := TAFEL.end.y - 12.0 - (RANG_ZEILE - 2.0)
-	ci.draw_rect(Rect2(x, unten - 4.0, rechts - x, 1.0), Color(farbe_art, 0.3))
+	ci.draw_rect(Rect2(x, unten - 5.0, rechts - x, 1.0), Color(farbe_art, 0.3))
+	var du_r := Rect2(x, unten, rechts - x, RANG_ZEILE - 2.0)
 	if mein_platz >= 0:
-		_rang_zeile(ci, unten, sp, mein_platz, alle[mein_platz], true, farbe_art)
-		_rang_klickbar(ci, Rect2(x, unten, rechts - x, RANG_ZEILE - 2.0), mein)
+		_rang_zeile(ci, unten, sp, mein_platz, alle[mein_platz], true, farbe_art)   # eigene Zeile zeichnet ihr Holo-Feld selbst
+		_rang_klickbar(ci, du_r, mein)
 	else:
-		var r := Rect2(x, unten, rechts - x, RANG_ZEILE - 2.0)
-		_rang_klickbar(ci, r, mein)
-		Stil.platte(ci, r, 3.0, Stil.METALL_TIEF, Color(LICHT, 0.35))
-		Stil.schreibe(ci, Vector2(x + 7.0, r.get_center().y), "DU", Stil.NORMAL, LICHT)
-		Stil.schreibe(ci, Vector2(x + 26.0, r.get_center().y), _rang_du_text(), Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.holo_feld(ci, du_r, false, Stil.HOLO, Color(LICHT, 0.8))   # 01.12. (Block B1): eigene Zeile als Holo-Feld
+		_rang_klickbar(ci, du_r, mein)
+		Stil.schreibe(ci, Vector2(x + 7.0, du_r.get_center().y), "DU", Stil.NORMAL, LICHT)
+		Stil.schreibe(ci, Vector2(x + 26.0, du_r.get_center().y), _rang_du_text(), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	if kopf_hinweis != "":
-		# 23.11. (Einführung C): kleine Erklärung beim Darüberfahren
+		# 23.11. (Einführung C): kleine Erklärung beim Darüberfahren – 01.12. (Block B1): als Holo-Feld
 		var tb := minf(Stil.breite(kopf_hinweis, Stil.KLEIN) + 12.0, TAFEL.size.x - 24.0)
 		var tr := Rect2(clampf(kopf_rect.get_center().x - tb / 2.0, TAFEL.position.x + 8.0, TAFEL.end.x - tb - 8.0), kopf_rect.end.y + 3.0, tb, 14.0)
-		Stil.platte(ci, tr, 2.0, Color(0.02, 0.03, 0.05, 0.97), LICHT)
-		Stil.schreibe_mittig(ci, tr.get_center(), kopf_hinweis, Stil.KLEIN, Stil.TEXT)
+		ci.draw_colored_polygon(Stil.holo_umriss(tr, 4.0), Color(0.04, 0.02, 0.1, 0.95))
+		Stil.holo_feld(ci, tr, false, Stil.HOLO, Color(LICHT, 0.8))
+		Stil.schreibe_mittig(ci, tr.get_center(), kopf_hinweis, Stil.KLEIN, Stil.HOLO_TEXT)
+
+
+## 01.12. (Block B1): Reiter der Rangliste – Holo-Feld, gewählt mit Doppelkante in der Akzentfarbe und Linie unten.
+func _rang_holo_reiter(ci: Control, r: Rect2, an: bool, drueber: bool, farbe: Color) -> void:
+	Stil.holo_feld(ci, r, an or drueber, Stil.HOLO, Color(farbe, 0.8) if an else Color(0, 0, 0, 0))
+	if an:
+		Stil.holo_doppelkante(ci, r, farbe)
+		ci.draw_rect(Rect2(r.position.x + 4.0, r.end.y - 2.0, r.size.x - 8.0, 1.0), farbe)
 
 
 ## 24.11.: Zeile der Rangliste klickbar machen (Spielerkarte); Hover hebt sie hervor. Eingebaute Pool-Phantome haben keine Karte.
@@ -1583,7 +1725,9 @@ func _rang_klickbar(ci: Control, r: Rect2, profil: String) -> void:
 		return
 	_rang_treffer.append([r, profil])
 	if r.has_point(_maus) and _karte_profil == "":
-		ci.draw_rect(r, Color(LICHT, 0.7), false, 1.0)
+		var k := Stil.holo_umriss(r, 3.0)   # 01.12. (Block B1): Holo-Kontur statt Rechteck
+		k.append(k[0])
+		ci.draw_polyline(k, Color(Stil.HOLO_TEXT, 0.8), 1.0)
 
 
 const _KOPF_HINWEISE := {
@@ -1616,21 +1760,26 @@ func _rang_spalten(x: float, rechts: float) -> Dictionary:
 	return aus
 
 
-## Eine Zeile: Platzziffer, dann dunkle Felder für Name (+ Anführer), Wert (Gold) und Elo (Kupfer).
+## Eine Zeile: Platzziffer, Name (+ Anführer), Wert (Gold) und Elo (Kupfer).
+## 01.12. (Block B1): ohne dunkle Kästen – feine Trennlinie darunter, die eigene Zeile als Holo-Feld.
 func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen: bool, farbe: Color) -> void:
 	var h := RANG_ZEILE - 2.0
 	var m := y + h * 0.5
 	var vorl := _vorlaeufig_n(z)   # 25.11.: vorläufige Zeilen gedämpft, ohne Medaille
-	var medaille: Color = [Stil.GOLD, SILBER, Stil.KUPFER][i] if i < 3 and vorl < 0 else Stil.TEXT_BLASS
-	# Platz: große Ziffer ohne Kasten, die ersten drei in Medaillenfarbe
+	var medaille: Color = [Stil.GOLD, SILBER, Stil.KUPFER][i] if i < 3 and vorl < 0 else Color(Stil.HOLO_TEXT, 0.6)
 	var rs: Vector2 = sp["rang"]
+	var es0: Vector2 = sp["elo"]
+	if eigen:
+		Stil.holo_feld(ci, Rect2(rs.x, y, es0.x + es0.y - rs.x, h), false, Stil.HOLO, Color(LICHT, 0.8))
+	else:
+		ci.draw_rect(Rect2(rs.x, y + h + 0.5, es0.x + es0.y - rs.x, 1.0), Color(Stil.HOLO_HELL, 0.14))
+	# Platz: große Ziffer, die ersten drei in Medaillenfarbe
 	Stil.schreibe_mittig(ci, Vector2(rs.x + rs.y * 0.5, m), "%d" % (i + 1), Stil.GROSS if i < 9 else Stil.NORMAL, medaille)
-	# Namensfeld
+	# Name
 	var ns: Vector2 = sp["name"]
 	var nr := Rect2(ns.x, y, ns.y, h)
-	Stil.platte(ci, nr, 2.0, Color(LICHT, 0.12) if eigen else Color(0.03, 0.035, 0.05), LICHT if eigen else (Color(Stil.GOLD, 0.55) if i == 0 and vorl < 0 else Stil.RAHMEN))
 	var name := str(z[0])
-	var name_farbe: Color = Color.WHITE if eigen else (Stil.TEXT_BLASS if vorl >= 0 else LICHT)
+	var name_farbe: Color = Color.WHITE if eigen else (Color(Stil.HOLO_TEXT, 0.6) if vorl >= 0 else LICHT)
 	var nw := Stil.schreibe(ci, Vector2(nr.position.x + 5.0, m), name, Stil.NORMAL, name_farbe)
 	var zusatz := ""
 	if eigen:
@@ -1643,23 +1792,20 @@ func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen:
 	var platz := nr.end.x - (nr.position.x + 5.0 + nw + 4.0) - 4.0
 	for t: String in versuche:
 		if t != "" and Stil.breite(t, Stil.KLEIN) <= platz:
-			Stil.schreibe(ci, Vector2(nr.position.x + 5.0 + nw + 4.0, m), t, Stil.KLEIN, LICHT if eigen else Stil.TEXT_BLASS)
+			Stil.schreibe(ci, Vector2(nr.position.x + 5.0 + nw + 4.0, m), t, Stil.KLEIN, LICHT if eigen else Color(Stil.HOLO_TEXT, 0.6))
 			break
-	# Wertfeld (Gold) – führende Nullen gedimmt wie auf einer Anzeigetafel
+	# Wert (Gold) – führende Nullen gedimmt wie auf einer Anzeigetafel
 	var ws: Vector2 = sp["wert"]
 	var wr := Rect2(ws.x, y, ws.y, h)
-	Stil.platte(ci, wr, 2.0, Color(0.03, 0.035, 0.05), Stil.RAHMEN)
 	_rang_ziffern(ci, wr, str(z[1]), Color(Stil.GOLD, 0.5) if vorl >= 0 else Stil.GOLD, 5)
 	# 23.11.: Duelle (Silber)
 	if sp.has("duelle") and z.size() > 5:
 		var ds: Vector2 = sp["duelle"]
 		var dr := Rect2(ds.x, y, ds.y, h)
-		Stil.platte(ci, dr, 2.0, Color(0.03, 0.035, 0.05), Stil.RAHMEN)
 		_rang_ziffern(ci, dr, str(z[5]), SILBER, 3)
-	# Elofeld (Kupfer)
+	# Elo (Kupfer)
 	var es: Vector2 = sp["elo"]
 	var er := Rect2(es.x, y, es.y, h)
-	Stil.platte(ci, er, 2.0, Color(0.03, 0.035, 0.05), Stil.RAHMEN)
 	_rang_ziffern(ci, er, str(z[2]), Color(KUPFER_HELL, 0.55) if vorl >= 0 else KUPFER_HELL, 4)
 
 
@@ -1746,6 +1892,12 @@ func _vollbild() -> void:
 	_baue()
 
 
+## 1.12. (Block C4): Brakk-HUD Konsole ↔ an den Händen.
+func _brakk_hud() -> void:
+	BrakkHolo.hud_wechseln()
+	_baue()
+
+
 static func _prozent_text(p: int) -> String:
 	return "aus" if p <= 0 else "%d %%" % p
 
@@ -1773,29 +1925,20 @@ func _naechste_toene(d: int, umlauf: bool = true) -> void:
 	_baue()
 
 
-func _naechste_mauer() -> void:
-	var folge := {"tech": "energie", "energie": "block", "block": "tech"}
-	Werte.wand_stil = str(folge.get(Werte.wand_stil, "tech"))
-	Werte.speichere_einstellungen()
-	_baue()
-
-
 # ------------------------------------------------------------------ Eingabe
+
+var maus_test := Vector2.INF   # 01.12. (Block B): Bildskripte setzen hier eine Mausposition (UI-Raster), ohne den echten Zeiger zu bewegen
 
 func _process(delta: float) -> void:
 	_zeit += delta
 	_titel_zeit += delta
-	_maus = _welt.get_local_mouse_position()
+	_maus = _welt.get_local_mouse_position() if maus_test.x == INF else maus_test
 	if Online.geaendert != _online_stand:
 		_online_stand = Online.geaendert
 		if not _laedt:
 			_baue()
 	if _tippt() and _seite == "profil" and not _code_modus:
 		_eintraege[0][0] = "Name: " + _name_text()
-	if _tippt() and _code_modus and _seite == "einstellungen":   # 20.11.: blinkender Strich im Codefeld
-		for e: Array in _eintraege:
-			if str(e[0]).begins_with("Code: "):
-				e[0] = "Code: " + _code_text()
 	# Übersicht oder Hangar offen: das Menü wartet unsichtbar
 	_welt.visible = not is_instance_valid(_hangar) and not (spiel != null and spiel.get("_lexikon") != null and spiel._lexikon.visible)
 	SichererRand.einpassen(_welt, Stil.UI_SKALA)   # 19.11.: iPhone – sichere Ränder (am PC unverändert)
@@ -1903,6 +2046,16 @@ func _input(event: InputEvent) -> void:
 			_tafel_zu()   # 21.11.: Teaser-Tafel eines gesperrten Modus
 		get_viewport().set_input_as_handled()
 		return
+	if _code_tafel:   # 01.12. (A1): Code-Tafel – Tippen geht ins Eingabefeld, Enter löst ein, Esc schließt
+		var kc: int = (event as InputEventKey).keycode
+		if kc == KEY_ESCAPE and not event.echo:
+			_code_tafel_zu()
+		elif kc in [KEY_ENTER, KEY_KP_ENTER] and not event.echo:
+			_loese_code()
+		elif _tippt():
+			return   # alles andere geht ins Eingabefeld
+		get_viewport().set_input_as_handled()
+		return
 	if _auto > 0:
 		if not event.echo:
 			if (event as InputEventKey).keycode == KEY_ESCAPE:
@@ -2008,6 +2161,18 @@ func _maus_eingabe(event: InputEvent) -> void:
 			if TAFEL_KNOPF.has_point(p) or not TAFEL_RECHT.has_point(p) or event.button_index == MOUSE_BUTTON_RIGHT:
 				_tafel_zu()
 		return
+	if _code_tafel:   # 01.12. (A1): Code-Tafel – Feld, „Einlösen“, „Schließen“; Klick daneben oder Rechtsklick schließt
+		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			var pc := (event as InputEventMouseButton).position
+			if event.button_index == MOUSE_BUTTON_RIGHT or not CODE_TAFEL.has_point(pc) or _code_knopf(true).has_point(pc):
+				_code_tafel_zu()
+			elif _code_knopf(false).has_point(pc):
+				_klick()
+				_loese_code()
+			elif _code_feld().has_point(pc):
+				_klick()
+				_starte_code()
+		return
 	if _auto > 0:
 		if event is InputEventMouseButton and event.pressed:
 			_klick()
@@ -2035,6 +2200,9 @@ func _maus_eingabe(event: InputEvent) -> void:
 				if _knopf_rect(i).has_point(_maus):
 					_knopf_wahl = i
 	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT and VERSION_RECT.has_point((event as InputEventMouseButton).position):
+			_version_klick()   # 01.12. (A1): 5× in 3 s öffnet die Code-Tafel
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT and _rang_klick((event as InputEventMouseButton).position):
 			return   # 22.11.: Reiter der Rangliste
 		if event.button_index == MOUSE_BUTTON_LEFT and (_seite == "profil" or _seite == "avatar") and not _erststart and _portrait_feld().has_point((event as InputEventMouseButton).position):
@@ -2083,9 +2251,6 @@ func _maus_eingabe(event: InputEvent) -> void:
 			for i in _eintraege.size():
 				if _zeile(i).has_point((event as InputEventMouseButton).position):
 					_wahl = i
-					if _ist_code(i) and _einloesen_rect(i).has_point((event as InputEventMouseButton).position):
-						_loese_code()   # 26.11.: „Einlösen“ steht in derselben Zeile
-						return
 					(_eintraege[i][1] as Callable).call()
 					return
 
@@ -2106,6 +2271,8 @@ func _male(ci: Control) -> void:
 	if _seite == "anfuehrer":   # 19.11.: eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
 		Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		if _code_tafel:
+			_male_code_tafel(ci)   # 01.12. (A1)
 		return
 	if _seite == "haupt":
 		var logo := _bild(SZENE + "logo.png")
@@ -2144,6 +2311,8 @@ func _male(ci: Control) -> void:
 		_male_tafel(ci)   # 21.11.
 	if _karte_profil != "":
 		_male_spielerkarte(ci)   # 24.11.
+	if _code_tafel:
+		_male_code_tafel(ci)   # 01.12. (A1)
 
 
 ## 26.11. (Paul): das alte Startmenü zum Vergleich – Kaserne als Bild, Liste links mit Kleinzeilen, kleines Logo,
@@ -2325,12 +2494,6 @@ func _male_unterseite(ci: Control) -> void:
 		var x := r.position.x + 8.0 + 3.0 * t
 		var cy := r.get_center().y
 		var rechts := r.end.x - 8.0
-		if _ist_code(i):
-			var k := _einloesen_rect(i)   # 26.11.: Code und „Einlösen“ in einer Zeile
-			var ueber := k.has_point(_maus)
-			Stil.platte(ci, k, 2.0, Color(LICHT, 0.22 if ueber else 0.1), LICHT if ueber or _tippt() else Stil.RAHMEN)
-			Stil.schreibe_mittig(ci, k.get_center(), tr("Einlösen"), Stil.KLEIN, Color.WHITE if ueber else LICHT)
-			rechts = k.position.x - 6.0
 		var teile := _teile(str(e[0]))
 		Stil.holo = _holo_stil
 		Stil.schreibe(ci, Vector2(x, cy), teile[0], Stil.NORMAL if str(e[0]) == "Zurück" else Stil.GROSS, farbe)
@@ -2434,87 +2597,20 @@ func _male_strahl(ci: Control, hand: Vector2, r: Rect2, s: float, staerke: float
 ## durchscheinender Verlauf mit Abtastzeilen, Doppelkante oben mit hellem Reiter, Schraffur-Striche, ein Anschlussknoten
 ## links (dort kommt der Strahl an) und ab und zu ein kurzer Bildfehler.
 func _male_holo(ci: Control, r: Rect2, alpha: float) -> void:
-	if r.size.x < 6.0 or r.size.y < 6.0:
-		return
-	var flimmern := 0.9 + 0.1 * sin(_echt * 23.0) * sin(_echt * 7.3)
-	var a := alpha * flimmern
-	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)   # Schräge
-	var p0 := r.position
-	var p1 := r.end
-	var umriss := PackedVector2Array([Vector2(p0.x + c, p0.y), Vector2(p1.x, p0.y), Vector2(p1.x, p1.y - c),
-		Vector2(p1.x - c, p1.y), Vector2(p0.x, p1.y), Vector2(p0.x, p0.y + c)])
-	# Schein nach außen
-	for i in 3:
-		var g := PackedVector2Array()
-		var m := r.get_center()
-		for q: Vector2 in umriss:
-			g.append(q + (q - m).sign() * (2.0 + i * 2.0))
-		g.append(g[0])
-		ci.draw_polyline(g, Color(HOLO, 0.05 * a * (3 - i)), 2.0)
-	# Grund: Verlauf von oben (heller) nach unten
-	var farben := PackedColorArray()
-	for q: Vector2 in umriss:
-		var f := (q.y - p0.y) / r.size.y
-		farben.append(Color(0.2, 0.11, 0.4, 0.42 * a).lerp(Color(0.07, 0.04, 0.18, 0.56 * a), f))
-	ci.draw_polygon(umriss, farben)
-	# Abtastzeilen und wandernder Streifen (innerhalb, Schrägen ausgespart)
-	var y := p0.y + 2.0
-	while y < p1.y - 2.0:
-		var links := p0.x + maxf(0.0, c - (y - p0.y)) + 1.0
-		var rechts := p1.x - maxf(0.0, c - (p1.y - y)) - 1.0
-		ci.draw_rect(Rect2(links, y, rechts - links, 1.0), Color(HOLO_HELL, 0.035 * a))
-		y += 3.0
-	var band := p0.y + fposmod(_echt * 22.0, r.size.y + 30.0) - 15.0
-	var bo := maxf(band, p0.y + c)
-	var bu := minf(band + 12.0, p1.y - c)
-	if bu > bo:
-		ci.draw_rect(Rect2(p0.x + 1.0, bo, r.size.x - 2.0, bu - bo), Color(HOLO_HELL, 0.04 * a))
-	if fposmod(_echt, 3.7) < 0.08:   # Bildfehler
-		var gy := p0.y + c + fposmod(floorf(_echt / 3.7) * 37.0, maxf(1.0, r.size.y - 2.0 * c))
-		ci.draw_rect(Rect2(p0.x + 6.0, gy, r.size.x - 12.0, 1.0), Color(HOLO_TEXT, 0.25 * a))
-	# Kontur
-	var kontur := umriss.duplicate()
-	kontur.append(umriss[0])
-	ci.draw_polyline(kontur, Color(HOLO_HELL, 0.5 * a), 1.0)
-	# Doppelkante oben: heller Reiter vom Schrägen-Ende bis 40 %, dann Stufe nach unten
-	var rw := r.size.x * 0.4
-	ci.draw_polyline(PackedVector2Array([Vector2(p0.x + c + 2.0, p0.y + 3.0), Vector2(p0.x + rw, p0.y + 3.0),
-		Vector2(p0.x + rw + 4.0, p0.y + 1.0)]), Color(HOLO_TEXT, 0.85 * a), 1.0)
-	ci.draw_rect(Rect2(p0.x + c, p0.y - 1.0, rw - c, 1.0), Color(HOLO_TEXT, 0.9 * a))
-	# Schraffur oben rechts und unten links
-	for k in 5:
-		var sx := p1.x - 10.0 - k * 4.0
-		ci.draw_line(Vector2(sx, p0.y - 3.0), Vector2(sx + 2.0, p0.y - 1.0), Color(HOLO_HELL, 0.7 * a), 1.0)
-		var ux := p0.x + 8.0 + k * 4.0
-		ci.draw_line(Vector2(ux, p1.y + 1.0), Vector2(ux + 2.0, p1.y + 3.0), Color(HOLO_HELL, 0.7 * a), 1.0)
-	# Eckpunkte hell auf den Schrägen
-	ci.draw_rect(Rect2(Vector2(p0.x + c - 1.0, p0.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
-	ci.draw_rect(Rect2(Vector2(p1.x - c - 1.0, p1.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
-	# Anschlussknoten links: Ring mit kurzer Leitung zur Tafel
-	var k_ort := _holo_knoten(r)
-	ci.draw_line(k_ort + Vector2(3.0, 0.0), Vector2(p0.x, k_ort.y), Color(HOLO_HELL, 0.7 * a), 1.0)
-	ci.draw_arc(k_ort, 2.5, 0.0, TAU, 12, Color(HOLO_TEXT, 0.9 * a), 1.0)
-	ci.draw_rect(Rect2(k_ort - Vector2(0.5, 0.5), Vector2.ONE), Color(Color.WHITE, a))
+	Stil.holo_tafel(ci, r, alpha, _echt)   # 01.12. (Block A): Rahmen liegt jetzt in ui_stil.gd (auch für Tafeln im Spiel)
 
 
 ## 30.11.: Anschlussknoten links an der Tafel – hier endet der Strahl.
 static func _holo_knoten(r: Rect2) -> Vector2:
-	return Vector2(r.position.x - 9.0, r.position.y + minf(r.size.y * 0.5, 40.0)).round()
-
-
-func _ist_code(i: int) -> bool:
-	return _seite == "einstellungen" and i < _eintraege.size() and str(_eintraege[i][0]).begins_with("Code: ")
-
-
-func _einloesen_rect(i: int) -> Rect2:
-	var r := _zeile(i)
-	return Rect2(r.end.x - 58.0, r.position.y + 2.0, 54.0, r.size.y - 4.0)
+	return Stil.holo_knoten(r)
 
 
 ## Symbolknöpfe oben rechts (Profil = Kopf, Übersicht = Buch, Einstellungen = Zahnrad, Beenden = Tür); beim
 ## Darüberfahren ein Tipp darunter.
+var _tipp_knopf := -1               # 01.12.: Knopf, dessen Tooltip gerade aufblendet
+var _tipp_seit := 0.0
 const KNOPF_TIPP := {"profil": "Name, Statistik und Erfolge", "uebersicht": "Gegner, Truppen, Bauten, Regeln",
-	"einstellungen": "Grafik, Ton, Steuerung, Sprache", "beenden": "Spiel schließen"}
+	"einstellungen": "Vollbild, Ton, Steuerung, Sprache", "beenden": "Spiel schließen"}
 
 func _male_knoepfe(ci: Control) -> void:
 	for i in KNOEPFE.size():
@@ -2529,14 +2625,27 @@ func _male_knoepfe(ci: Control) -> void:
 		var id := str(KNOEPFE[_knopf_wahl][0])
 		var name := tr(str(KNOEPFE[_knopf_wahl][2])) + (" · " + Profil.name() if id == "profil" else "")
 		var tipp := tr(str(KNOPF_TIPP[id]))
-		var w := maxf(Stil.breite(name, Stil.NORMAL), Stil.breite(tipp, Stil.KLEIN)) + 14.0
+		# 01.12. (Paul): Tooltip als kleine Holo-Tafel (statt Pixel-Metall) – Name in Brakk Holo, Tipp in VT323, eine
+		# feine Leitung vom Knopf zur Tafel; blendet in UiBewegung.AUF auf.
+		if _knopf_wahl != _tipp_knopf:
+			_tipp_knopf = _knopf_wahl
+			_tipp_seit = _echt
+		var auf := UiBewegung.auf(_echt - _tipp_seit)
+		Stil.holo = true
+		var nb := Stil.breite(name, Stil.NORMAL)
+		Stil.holo = false
+		var w := ceilf(maxf(nb, Stil.breite(tipp, Stil.KLEIN)) + 18.0)
 		var k := _knopf_rect(_knopf_wahl)
-		var tr_ := Rect2(minf(k.get_center().x - w / 2.0, 640.0 - 8.0 - w), k.end.y + 5.0, w, 28.0)
-		Stil.platte(ci, tr_, 3.0, Color(Stil.METALL_TIEF, 0.94), LICHT)
-		ci.draw_colored_polygon(PackedVector2Array([Vector2(k.get_center().x - 3.0, tr_.position.y), Vector2(k.get_center().x + 3.0, tr_.position.y),
-			Vector2(k.get_center().x, tr_.position.y - 4.0)]), LICHT)
-		Stil.schreibe(ci, tr_.position + Vector2(7, 9), name, Stil.NORMAL, Color.WHITE)
-		Stil.schreibe(ci, tr_.position + Vector2(7, 20), tipp, Stil.KLEIN, Stil.TEXT_BLASS)
+		var tr_ := Rect2(roundf(minf(k.get_center().x - w / 2.0, 640.0 - 8.0 - w)), k.end.y + 7.0, w, 30.0)
+		var kx := roundf(k.get_center().x)
+		ci.draw_rect(Rect2(kx, k.end.y + 2.0, 1.0, tr_.position.y - k.end.y - 2.0), Color(Stil.HOLO_HELL, 0.8 * auf))   # Leitung
+		ci.draw_rect(Rect2(kx - 1.0, k.end.y + 2.0, 3.0, 1.0), Color(Stil.HOLO_TEXT, auf))
+		ci.draw_colored_polygon(Stil.holo_umriss(tr_, 6.0), Color(0.04, 0.02, 0.1, 0.85 * auf))
+		Stil.holo_tafel(ci, tr_, auf, _echt, false)
+		Stil.holo = true
+		Stil.schreibe(ci, tr_.position + Vector2(9, 10), name, Stil.NORMAL, Color(Color.WHITE, auf))
+		Stil.holo = false
+		Stil.schreibe(ci, tr_.position + Vector2(9, 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7 * auf))
 
 
 ## 30.11.: Hologramm-Glyphen oben rechts (13×12 Pixel, von Hand gesetzt; Farbe kommt vom Aufrufer).
@@ -2582,7 +2691,7 @@ func _male_info(ci: Control) -> void:
 	elif _seite == "haupt" and _knopf_wahl >= 0:
 		titel = tr(str(KNOEPFE[_knopf_wahl][2]))
 		text = tr({"profil": "Name, Statistik und Erfolge.", "uebersicht": "Gegner, Truppen, Bauten und Regeln.",
-			"einstellungen": "Grafik, Ton, Steuerung, Sprache und Code.", "beenden": "Das Spiel schließen."}[KNOEPFE[_knopf_wahl][0]])
+			"einstellungen": "Vollbild, Ton, Steuerung und Sprache.", "beenden": "Das Spiel schließen."}[KNOEPFE[_knopf_wahl][0]])
 	elif _wahl < _eintraege.size():
 		titel = _teile(str(_eintraege[_wahl][0]))[0]
 		text = str(_eintraege[_wahl][2])
@@ -2592,12 +2701,12 @@ func _male_info(ci: Control) -> void:
 	if text == "":
 		return
 	var weite := INFO_B - 16.0
-	var h := ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (22.0 if titel != "" else 12.0)
+	var h := ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
 	var r := Rect2(INFO_X, INFO_UNTEN - h, INFO_B, h)
 	var tafel := _tafel_rect()
 	if _rechts() and _seite != "haupt":
 		# 27.11.: „Klippe 2“ – Infofeld unter der Tafel rechts (links steht Brakk); lange Tafel: links oben neben ihr
-		var hoehe := func(b: float) -> float: return ceilf(Stil.absatz_groesse(text, b - 16.0, Stil.NORMAL).y) + (22.0 if titel != "" else 12.0)
+		var hoehe := func(b: float) -> float: return ceilf(Stil.absatz_groesse(text, b - 16.0, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
 		var unten := _tc_rect().position.y - 4.0 if TC_ADRESSE != "" else INFO_UNTEN   # rechts unten liegt das Emblem
 		r = Rect2(tafel.position.x, unten - hoehe.call(tafel.size.x), tafel.size.x, hoehe.call(tafel.size.x))
 		if tafel.end.y > r.position.y - 4.0:
@@ -2609,13 +2718,19 @@ func _male_info(ci: Control) -> void:
 		r.position = Vector2(tafel.end.x + 10.0, tafel.position.y)
 		r.size.x = 640.0 - INFO_X - r.position.x
 		weite = r.size.x - 16.0
-		r.size.y = ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (22.0 if titel != "" else 12.0)
-	Stil.platte(ci, r, 3.0, Color(Stil.METALL_TIEF, 0.9), Stil.RAHMEN)
+		r.size.y = ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
+	# 01.12. (Block A6): Holo-Rahmen wie die Tafeln (statt Pixel-Metall), Titel in Brakk Holo, Text in VT323
+	Stil.holo_tafel(ci, r, 1.0, _echt, false)
 	var y := r.position.y + 6.0
 	if titel != "":
-		Stil.schreibe(ci, Vector2(r.position.x + 8.0, r.position.y + 10.0), titel.to_upper(), Stil.KLEIN, LICHT)
-		y += 10.0
-	Stil.absatz(ci, Vector2(r.position.x + 8.0, y), text, weite, Stil.NORMAL, farbe)
+		Stil.holo = true
+		var tw := Stil.schreibe(ci, Vector2(r.position.x + 9.0, r.position.y + 11.0), titel.to_upper(), Stil.NORMAL, Color.WHITE)
+		Stil.holo = false
+		ci.draw_rect(Rect2(r.position.x + 9.0, r.position.y + 18.0, tw + 12.0, 1.0), Color(Stil.HOLO_TEXT, 0.8))
+		y += 13.0
+	if farbe == Stil.TEXT:
+		farbe = Stil.HOLO_TEXT
+	Stil.absatz(ci, Vector2(r.position.x + 9.0, y), text, weite, Stil.NORMAL, farbe)
 	if titel == "Phantom-Modus" and Online.bericht_text() != "" and Profil.phantom_frei():
 		ci.draw_circle(Vector2(r.end.x - 10.0, r.position.y + 10.0), 2.5, KUPFER_HELL)
 
@@ -2638,26 +2753,34 @@ func _male_bilanz(ci: Control) -> void:
 		r = Rect2(LISTE_X, 290.0, BREITE, 52.0)   # altes Startmenü
 	_bilanz_rect = r
 	var an := r.has_point(_maus) and _karte_profil == ""
-	Stil.platte(ci, r, 3.0, Color(0.05, 0.06, 0.09, 0.88), LICHT if an else Stil.RAHMEN)
-	Stil.schreibe(ci, Vector2(r.position.x + 8.0, r.position.y + 8.0), "DEINE BILANZ", Stil.KLEIN, LICHT)
-	var hint := "Karte öffnen ▸"
-	Stil.schreibe(ci, Vector2(r.end.x - 8.0 - Stil.breite(hint, Stil.KLEIN), r.position.y + 8.0), hint, Stil.KLEIN, Color(Stil.TEXT_BLASS, 1.0 if an else 0.6))
+	# 01.12. (Block B1): Holo-Rahmen; unter der Elo die Quote wie im Profil (Duelle gewonnen / gehalten)
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 10.0), Color(0.04, 0.02, 0.1, 0.7))
+	Stil.holo_tafel(ci, r, 1.0, _echt, false)
+	if an:
+		var k := Stil.holo_umriss(r, minf(12.0, r.size.y * 0.25))
+		k.append(k[0])
+		ci.draw_polyline(k, Color(Stil.HOLO_TEXT, 0.8), 1.0)
+	Stil.holo = true
+	Stil.schreibe(ci, Vector2(r.position.x + 10.0, r.position.y + 9.0), tr("Deine Bilanz").to_upper(), Stil.NORMAL, Color.WHITE)
+	Stil.holo = false
+	var hint := tr("Karte öffnen ▸")
+	Stil.schreibe(ci, Vector2(r.end.x - 10.0 - Stil.breite(hint, Stil.KLEIN), r.position.y + 9.0), hint, Stil.KLEIN, Color(Stil.HOLO_TEXT, 1.0 if an else 0.6))
 	var mein := Profil.id()
 	for i in 2:
 		var art: String = ["angriff", "verteidigung"][i]
 		var farbe: Color = KUPFER_HELL if i == 0 else LICHT
 		var z := _zahlen(mein, art)
-		var x := r.position.x + 8.0 + i * (BREITE / 2.0)
-		Stil.schreibe(ci, Vector2(x, r.position.y + 19.0), "ANGRIFFS-ELO" if i == 0 else "VERTEIDIGUNGS-ELO", Stil.KLEIN, Stil.TEXT_BLASS)
+		var x := r.position.x + 10.0 + i * (BREITE / 2.0)
+		Stil.schreibe(ci, Vector2(x, r.position.y + 20.0), "ANGRIFFS-ELO" if i == 0 else "VERTEIDIGUNGS-ELO", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		if z["da"]:
 			var vorl := Online.vorlaeufig(int(z["spiele"]))   # 25.11.
 			var elo_text := str(z["elo"]) + ("?" if vorl else "")
-			Stil.schreibe(ci, Vector2(x, r.position.y + 31.0), elo_text, Stil.GROSS, farbe)
-			Stil.schreibe(ci, Vector2(x + Stil.breite(elo_text, Stil.GROSS) + 6.0, r.position.y + 31.0), Online.vorlaeufig_text(int(z["spiele"])) if vorl else "beste %d" % z["elo_max"], Stil.KLEIN, Stil.TEXT_BLASS)
-			Stil.schreibe(ci, Vector2(x, r.position.y + 43.0), "%d %s · %d %s" % [z["spiele"], "Angriffe" if i == 0 else "Verteidigungen", z["siege"], "geknackt" if i == 0 else "gehalten"], Stil.KLEIN, Stil.TEXT)
+			Stil.schreibe(ci, Vector2(x, r.position.y + 32.0), elo_text, Stil.GROSS, farbe)
+			Stil.schreibe(ci, Vector2(x + Stil.breite(elo_text, Stil.GROSS) + 6.0, r.position.y + 32.0), Online.vorlaeufig_text(int(z["spiele"])) if vorl else tr("beste %d") % z["elo_max"], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+			Stil.schreibe(ci, Vector2(x, r.position.y + 44.0), (tr("Duelle gewonnen") if i == 0 else tr("gehalten")) + " " + _quote_text(z), Stil.KLEIN, Stil.HOLO_TEXT)
 		else:
-			Stil.schreibe(ci, Vector2(x, r.position.y + 31.0), "–", Stil.GROSS, Color(farbe, 0.6))
-			Stil.schreibe(ci, Vector2(x, r.position.y + 43.0), "noch kein Lauf", Stil.KLEIN, Stil.TEXT_BLASS)
+			Stil.schreibe(ci, Vector2(x, r.position.y + 32.0), "–", Stil.GROSS, Color(farbe, 0.6))
+			Stil.schreibe(ci, Vector2(x, r.position.y + 44.0), tr("noch kein Lauf"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 
 
 const KARTE_R := Rect2(106, 52, 428, 252)
@@ -2962,52 +3085,92 @@ var _profil_brakk := false
 var _profil_af := "brakk"        # 20.11.: welcher Anführer im Abschnitt Brakk-Mode gezeigt wird
 
 
-## 19.11.: Statistik ↔ Brakk-Mode; 20.11.: im Brakk-Mode blättert derselbe Eintrag durch die Anführer (Brakk → Irrtürmer →
-## Sonde 7) und danach zurück zur Statistik – so bleibt die Liste bei drei Einträgen.
-func _profil_brakk_umschalten() -> void:
-	var ids: Array = Werte.ANFUEHRER_EGO.keys()
-	if not _profil_brakk:
-		_profil_brakk = true
-		_profil_af = str(ids[0])
-	else:
-		var i := ids.find(_profil_af) + 1
-		if i >= ids.size():
-			_profil_brakk = false
-		else:
-			_profil_af = str(ids[i])
-	_zeige("profil")
+## 01.12. (Block B2): „Ansicht“ wechselt nur Gesamtübersicht ↔ Brakk-Modus (Pfeiltasten und Rechtsklick ebenso).
+func _profil_ansicht_umschalten(_d: int = 0, _maus: bool = false) -> void:
+	_profil_brakk = not _profil_brakk
+	if _profil_brakk and not _profil_helden().has(_profil_af):
+		_profil_af = str(_profil_helden()[0])
+	_baue()
 
 
-func _profil_brakk_text() -> String:
-	if not _profil_brakk:
-		return "Siege, Ringe, Titel und der letzte Sieg"
-	var ids: Array = Werte.ANFUEHRER_EGO.keys()
-	var i := ids.find(_profil_af) + 1
-	return "weiter: " + Anfuehrer.name(str(ids[i])) if i < ids.size() else "zurück zur Statistik"
+## 01.12. (Block B2): „Held“ blättert durch die freigeschalteten Helden des Brakk-Modus (Klick/→ weiter, Rechtsklick/← zurück).
+func _profil_held(d: int = 1, _maus: bool = false) -> void:
+	var ids := _profil_helden()
+	_profil_af = str(ids[posmod(ids.find(_profil_af) + (1 if d > 0 else -1), ids.size())])
+	_baue()
 
 
+func _profil_helden() -> Array:
+	var ids: Array = []
+	for id: String in Werte.ANFUEHRER_EGO:
+		if Anfuehrer.frei(id):
+			ids.append(id)
+	return ids if not ids.is_empty() else ["brakk"]
+
+
+## 01.12. (Block B2): Brakk-Modus-Ansicht in derselben Holo-Tafel – Kacheln Siege, Lieblingsring, häufigster Titel,
+## darunter der letzte Sieg (Stufe, Spielzeit, Spielstil, Ringe, Höhepunkte). Den Schaden zeigt der Siegbericht.
 func _male_profil_brakk(ci: Control) -> void:
-	var r := Rect2(LISTE_X - 6.0, 204, 624.0 - (LISTE_X - 6.0), 138)
-	Stil.platte(ci, Rect2(TAFEL.position, Vector2(TAFEL.size.x, 128)), 4.0, Color(0.05, 0.06, 0.09, 0.88), Stil.RAHMEN)
+	_profil_rahmen(ci)
 	var s := Profil.ego_s(_profil_af)   # 20.11.: je Anführer getrennt (Brakk: die alten Schlüssel)
 	var x := TAFEL.position.x + 12.0
-	var y := TAFEL.position.y + 14.0
-	Stil.schreibe(ci, Vector2(x, y), "BRAKK-MODE · " + Anfuehrer.name(_profil_af).to_upper(), Stil.NORMAL, Stil.GOLD)
+	var rechts := TAFEL.end.x - 12.0
+	var y := TAFEL.position.y + 12.0
+	Stil.holo = true
+	Stil.schreibe(ci, Vector2(x, y), tr("Brakk-Modus") + " · " + Anfuehrer.name(_profil_af), Stil.NORMAL, Color.WHITE)
+	Stil.holo = false
 	var ring := Profil.brakk_meist("brakk_ringe" + s)
 	var titel := Profil.brakk_meist("brakk_titel" + s)
-	var werte := [
-		["SIEGE", str(Profil.stat("brakk_siege" + s)), Stil.GOLD],
-		["HÖCHSTE STUFE", str(Profil.stat("brakk_stufe" + s)) if Profil.stat("brakk_stufe" + s) > 0 else "–", LICHT],
-		["LIEBLINGSRING", str(BrakkFortschritt.RINGE.get(ring[0], {}).get("name", "–")).trim_suffix("ring") if not ring.is_empty() else "–", Stil.TEXT],
-		["HÄUFIGSTER TITEL", str(titel[0]) if not titel.is_empty() else "–", Stil.TEXT]]
-	var kb := (TAFEL.size.x - 24.0 - 4.0) / 2.0
-	for i in werte.size():
-		var kr := Rect2(roundf(x + (i % 2) * (kb + 4.0)), y + 10.0 + (i / 2) * 38.0, roundf(kb), 34.0)
-		Stil.platte(ci, kr, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 13.0), werte[i][1], Stil.GROSS if str(werte[i][1]).length() < 7 else Stil.NORMAL, werte[i][2])
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 26.0), werte[i][0], Stil.KLEIN, Stil.TEXT_BLASS)
+	y = _profil_kacheln(ci, x, rechts, y + 14.0, Stil.GOLD, [
+		["SIEGE", str(Profil.stat("brakk_siege" + s)), Color.WHITE],
+		["LIEBLINGSRING", str(BrakkFortschritt.RINGE.get(ring[0], {}).get("name", "–")).trim_suffix("ring") if not ring.is_empty() else "–", Color.WHITE],
+		["HÄUFIGSTER TITEL", str(titel[0]) if not titel.is_empty() else "–", Color.WHITE]])
 	# letzter Sieg
-	Stil.platte(ci, r, 4.0, Color(0.05, 0.06, 0.09, 0.88), Stil.RAHMEN)
 	var b: Dictionary = Profil.einstellung("brakk_letzter_sieg" + s, {})
-	Stil.schreibe(ci, r.position + Vector2(12, 12), "LETZTER SIEG" + (" · " + str(b.get("datum", "")) if not b.is_empty() else ""), Stil.KLEIN, Stil.LEUCHT)
-	BrakkSieg.male_bericht(ci, Rect2(r.position + Vector2(12, 18), r.size - Vector2(24, 22)), b, true)
+	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Letzter Sieg") + (" · " + str(b.get("datum", "")) if not b.is_empty() else ""), Stil.GOLD)
+	if b.is_empty():
+		Stil.schreibe(ci, Vector2(x, y + 2.0), tr("Noch kein Sieg mit %s.") % Anfuehrer.name(_profil_af), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
+	else:
+		_profil_letzter_sieg(ci, x, rechts, y, b)
+	_male_erfolge(ci)
+
+
+## Letzter Sieg: Kacheln Stufe und Spielzeit, Spielstil mit Begründung, Ringe, Höhepunkte (Daten aus BrakkSieg-Bericht).
+func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dictionary) -> void:
+	y = _profil_kacheln(ci, x, rechts, y, Stil.GOLD, [
+		["STUFE", str(int(b.get("stufe", 1))), Color.WHITE],
+		["SPIELZEIT", "%d:%02d" % [roundi(float(b.get("sekunden", 0.0))) / 60, roundi(float(b.get("sekunden", 0.0))) % 60], Color.WHITE]])
+	y += 12.0
+	Stil.schreibe(ci, Vector2(x, y), tr("Spielstil"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	Stil.schreibe(ci, Vector2(x + 44.0, y), str(b.get("titel", "?")), Stil.GROSS, Color.WHITE)
+	y += 9.0
+	var grund := str(b.get("titel_grund", ""))
+	if grund != "":
+		Stil.absatz(ci, Vector2(x, y), grund, rechts - x, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		y += Stil.absatz_groesse(grund, rechts - x, Stil.KLEIN).y
+	y += 9.0
+	# Ringe: Name und Stufe in der Ringfarbe, umbrechend
+	Stil.schreibe(ci, Vector2(x, y), tr("Ringe"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	var rx := x + 44.0
+	var ringe: Array = b.get("ringe", [])
+	for e: Array in ringe:
+		var ring := str(e[0])
+		var text := "%s %d" % [str(BrakkFortschritt.RINGE.get(ring, {}).get("name", ring)).trim_suffix("ring"), int(e[1])]
+		var w := Stil.breite(text, Stil.NORMAL)
+		if rx + w > rechts and rx > x + 44.0:
+			rx = x + 44.0
+			y += 11.0
+		Stil.schreibe(ci, Vector2(rx, y), text, Stil.NORMAL, Einheit.ABZEICHEN.get(ring, Stil.GOLD))
+		rx += w + 8.0
+	if ringe.is_empty():
+		Stil.schreibe(ci, Vector2(rx, y), tr("keine"), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
+	y += 14.0
+	# Höhepunkte
+	Stil.schreibe(ci, Vector2(x, y), tr("Höhepunkte"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	y += 11.0
+	for h: Array in b.get("hoehepunkte", []):
+		if y > TAFEL.end.y - 8.0:
+			break
+		Stil.schreibe(ci, Vector2(x + 4.0, y), str(h[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
+		Stil.schreibe(ci, Vector2(rechts - Stil.breite(str(h[1]), Stil.NORMAL), y), str(h[1]), Stil.NORMAL, Color.WHITE)
+		y += 11.0

@@ -78,6 +78,7 @@ var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt
 var ohne_cp := -1                   # 20.11. (Zange): diesen Checkpoint läuft er nicht an (-1 = alle)
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
+var elite_bild := false             # 1.12. (Block H2): eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
 var _aufgehalten := 0.0             # so lange kämpft er schon gegen dieselbe Bodentruppe
 var _durchbruch := 0.0              # Sekunden: nach dem Durchbrechen stärker
 var _boden_frei := 0.0              # Sekunden: Bodentruppen halten ihn nicht auf (nach Sprung oder Durchbruch)
@@ -143,6 +144,7 @@ func mache_elite() -> void:
 	max_leben *= Werte.BRAKK_ELITE_LEBEN
 	leben = max_leben
 	scale = Vector2.ONE * 1.25
+	elite_bild = BrakkElitebild.anziehen(_sprite)
 	queue_redraw()
 
 
@@ -340,10 +342,35 @@ func _tempo_ungebremst() -> float:
 		return daten["tempo"]   # Fahnenträger ohne Trupp: eigenes Tempo
 	if rolle == "fahne":
 		return minf(float(daten["tempo"]), t)   # der Bonus gilt nur für die anderen: er selbst läuft ohne
+	if spiel.brakk_modus and float(daten["tempo"]) > t and not _an_der_leine(t):
+		t = float(daten["tempo"])   # H7b (1.12., Paul): Brakk-Modus – schnelle Mitglieder laufen in ihrem Tempo (Leine siehe unten)
 	# Ein Fahnenträger im Trupp oder seine Spur am Boden treibt an (den Belagerungsturm nicht).
 	if fahne_dabei or (rolle != "belagerung" and spiel.auf_fahnenspur(position)):
 		return t * Werte.FAHNE_BONUS
 	return t
+
+
+## H7b (1.12., Paul): nur im Brakk-Modus – liegt dieses Mitglied schon BRAKK_TRUPP_LEINE Felder vor dem langsamsten
+## (Tempo `langsam`), hält es dessen Tempo; sonst läuft es in seinem eigenen. Dahinter holt es immer auf.
+func _an_der_leine(langsam: float) -> bool:
+	for g: Gegner in trupp:
+		if not is_instance_valid(g) or g == self or g.rolle == "fahne" or float(g.daten["tempo"]) > langsam:
+			continue
+		var vorn := _index > g._index or (_index == g._index and _weg.size() > _index and \
+			position.distance_to(karte.mitte(_weg[_index])) < g.position.distance_to(karte.mitte(_weg[_index])))
+		return vorn and position.distance_to(g.position) >= Werte.BRAKK_TRUPP_LEINE * Werte.ZELLE
+	return false
+
+
+## 1.12. (Block E5): Bekommt dieser Gegner gerade den Fahnen-Bonus? Dieselbe Bedingung wie in _tempo_ungebremst,
+## nur für die Optik (Kupfer-Schweif in effekte.gd).
+func im_fahnenbonus() -> bool:
+	if rolle == "fahne":
+		return false
+	for g: Gegner in trupp:
+		if g.rolle == "fahne":
+			return true
+	return rolle != "belagerung" and spiel.auf_fahnenspur(position)
 
 
 var _stand := 0.0
@@ -448,7 +475,8 @@ func _physics_process(_takt: float) -> void:
 		queue_redraw()
 	_sprite.modulate = (Color(1, 0.86, 0.84) if Werte.grafik_neu else Color(1, 0.55, 0.55)) if _treffer > 0.0 else (Color(0.6, 1.0, 0.75) if gebremst > 0.0 else (Color(0.75, 0.92, 1.0) if gefroren > 0.0 or eingefroren > 0.0 else Color.WHITE))
 	if elite:
-		_sprite.modulate *= Color(1.25, 0.72, 0.45)   # Brakk-Mode: Elite – glühend rot-orange
+		if not elite_bild:
+			_sprite.modulate *= Color(1.25, 0.72, 0.45)   # Brakk-Mode: Elite – glühend rot-orange (Rückfall ohne Elite-Blatt)
 		queue_redraw()
 	if vorstoss:
 		# 25.11. (N6): Vorstoß – pulsierend rot getönt (Werte bis 1, damit es auch HD-2D zeigt), Lauflicht in _draw
@@ -936,7 +964,8 @@ func _draw() -> void:
 		draw_arc(Vector2(0, 8), 22.0, 0.0, TAU, 28, Color(1.0, 0.45, 0.15, 0.85 * p), 3.0)
 		draw_arc(Vector2(0, 8), 28.0, 0.0, TAU, 28, Color(1.0, 0.7, 0.2, 0.35 * p), 2.0)
 		var k := Vector2(0, -56)
-		draw_colored_polygon(PackedVector2Array([k + Vector2(-9, 4), k + Vector2(-9, -4), k + Vector2(-4, 0), k + Vector2(0, -7), k + Vector2(4, 0), k + Vector2(9, -4), k + Vector2(9, 4)]), Color("ffb347"))
+		if not elite_bild:   # 1.12. (Block H2): mit Elite-Blatt ohne Krönchen
+			draw_colored_polygon(PackedVector2Array([k + Vector2(-9, 4), k + Vector2(-9, -4), k + Vector2(-4, 0), k + Vector2(0, -7), k + Vector2(4, 0), k + Vector2(9, -4), k + Vector2(9, 4)]), Color("ffb347"))
 	if vorstoss:
 		# 25.11. (N6): Vorstoß – rotes Lauflicht am Fuß
 		var t := Time.get_ticks_msec() / 1000.0

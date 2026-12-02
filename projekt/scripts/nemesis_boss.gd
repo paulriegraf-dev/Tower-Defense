@@ -223,6 +223,22 @@ func ring_angriff(art: String) -> String:
 	return art
 
 
+## H3 (1.12., Paul): Vorlauf eines Hauptangriffs (s) – Klang und Ausholen, danach tippt der Name ein und die Markierung
+## beginnt (beginne()). 0 = wie bisher sofort (Bosstypen, die noch nicht umgestellt sind).
+func vorlauf(_art: String) -> float:
+	return 0.0
+
+
+## H3: Der Vorlauf beginnt – Klang, Ausholen.
+func vorlauf_beginnt(_art: String) -> void:
+	pass
+
+
+## H3: Name des Angriffs fürs HUD ("" = keiner).
+func angriff_name(_art: String) -> String:
+	return ""
+
+
 ## Beginnt einen eigenen Angriff (true = übernommen). Mit „teil“ = „ansage“ und „um“ folgt nach der Ansage feuer().
 func beginne(_art: String) -> bool:
 	return false

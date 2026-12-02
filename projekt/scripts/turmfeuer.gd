@@ -156,7 +156,15 @@ func tick(delta: float) -> void:
 			var fw: float = funk_welle.get(z, 0.0) - delta
 			if fw <= 0.0:
 				fw = 0.9
-				effekte.welle(karte.mitte(z), float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE, Color(Werte.TURMARTEN["funk"]["farbe"]), "funk", 1.5)
+				# 1.12. (Block E2): neue Grafik violetter Pixelring, der die Stellungen im Umkreis aufleuchten lässt
+				var reich := float(karte.turm_wert(z, "reichweite"))
+				var stellungen: Array = []
+				if Werte.grafik_neu:
+					for s: Vector2i in karte.ausbau:
+						if karte.ausbau[s] == Karte.STELLUNG and Vector2(s - z).length() <= reich:
+							stellungen.append(karte.mitte(s))
+				var wahl: String = karte.turm_faehigkeit.get(z, "")
+				effekte.funkpuls(karte.mitte(z), reich * Werte.ZELLE, Color(Werte.TURMARTEN["funk"]["farbe"]), stellungen, wahl == "peilsender", wahl == "verstaerker")
 			funk_welle[z] = fw
 			continue
 		if art_name == "heil":
@@ -192,13 +200,13 @@ func tick(delta: float) -> void:
 		if schock > 0.0:
 			var t: float = float(schock_takt.get(z, schock)) - delta
 			if t <= 0.0:
-				var getroffen := false
+				var getroffen: Array = []
 				for g in gegner:
 					if is_instance_valid(g) and not spiel._geschuetzt(g) and von.distance_to(g.position) <= weite and karte.sicht_von_wall(z, von, g.position):
 						g.eingefroren = maxf(g.eingefroren, float(karte.turm_wert(z, "schock_sek")))
-						getroffen = true
-				if getroffen:
-					effekte.welle(karte.mitte(z), weite, Color.WHITE, "frost", 0.5)
+						getroffen.append(g)
+				if not getroffen.is_empty():
+					effekte.schockfrost(karte.mitte(z), weite, getroffen, float(karte.turm_wert(z, "schock_sek")))   # 1.12. (Block E1): Blitz + Eisplatten
 					if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 					t = schock
 				else:
@@ -226,7 +234,7 @@ func tick(delta: float) -> void:
 				match art_name:
 					"frost":
 						# Frostpuls: alle Gegner in Reichweite und Sicht werden verlangsamt
-						effekte.welle(karte.mitte(z), weite, farbe, "frost", 0.8)
+						effekte.welle(karte.mitte(z), weite, farbe, "frostpuls", 0.8)   # 1.12. (Block E1): Ring aus Eispixeln (klassisch wie bisher)
 						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 						var sproede := float(karte.turm_wert(z, "sproede", 0.0))
 						for g in gegner.duplicate():
@@ -295,7 +303,10 @@ func _turm_schuss(z: Vector2i, von: Vector2, nach: Vector2, farbe: Color, drehen
 	var m: Array = tb.muendung()
 	var stufe := int(karte.turm_stufe.get(z, 1))
 	effekte.leuchtschuss(m[0], m[1], nach, 14.0, Color("7fe0ff"), 0.09 + (m[0] as Vector2).distance_to(nach) / 4200.0, 10.0 + 3.0 * stufe)
-	effekte.fx("treffer_c", nach, 0.45 + 0.08 * stufe, nach.x < von.x)
+	var art: String = karte.turm_art.get(z, "geschuetz")
+	effekte.fx("treffer_c", nach, 0.45 + 0.08 * stufe, nach.x < von.x, "turm:" + art)   # 1.12. (Block E6): Treffer in der Turmfarbe
+	if art == "geschuetz":
+		effekte.splitter(nach, art)   # 1.12. (Block E6): kleiner Splitterring
 
 
 func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, schaden: float) -> void:
@@ -366,8 +377,12 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 	if instand > 0.0:
 		for t: Vector2i in karte.turm_schaden.keys():
 			if karte.turm_lahm(t) and Vector2(t - z).length() <= float(karte.turm_wert(z, "reichweite")):
-				spiel._instand_zeit[t] = float(spiel._instand_zeit.get(t, 0.0)) + delta
+				var vorher := float(spiel._instand_zeit.get(t, 0.0))
+				spiel._instand_zeit[t] = vorher + delta
+				if floorf(vorher / 0.35) != floorf(float(spiel._instand_zeit[t]) / 0.35):
+					effekte.funken(karte.mitte(t))   # 1.12. (Block E3): Schweißfunken während der Instandsetzung (nur neue Grafik)
 				if float(spiel._instand_zeit[t]) >= instand:
+					effekte.funken(karte.mitte(t), 3.0)
 					spiel.objekt_zaehle(z, "instand", 1.0)
 					karte.turm_schaden.erase(t)
 					spiel._instand_zeit.erase(t)
@@ -385,11 +400,11 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 				var vorher_leben: float = e.leben
 				e.leben = minf(e.max_leben, e.leben + heilung)
 				spiel.objekt_zaehle(z, "heilung", e.leben - vorher_leben)
-				effekte.plus(e.position, Color(art["farbe"]))
+				effekte.heilplus(e.position, Color(art["farbe"]))   # 1.12. (Block E3): neue Grafik als 3×5-Glyphe
 				e.queue_redraw()
 				geheilt = true
 		if geheilt:
-			effekte.welle(m, weite, Color(art["farbe"]), "heil", 0.9)
+			effekte.welle(m, weite, Color(art["farbe"]), "heilaura", 0.9)   # 1.12. (Block E3): Pixelwolke mit Kreuz (klassisch wie bisher)
 		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 	abkling[z] = rest
 

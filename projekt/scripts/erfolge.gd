@@ -131,15 +131,70 @@ func _male() -> void:
 	if _seit < 0.0 or _schlange.is_empty():
 		return
 	var e: Dictionary = _schlange[0]
-	# hinein- und hinausgleiten
-	var rein := clampf(_seit / 0.3, 0.0, 1.0)
-	var raus := clampf((ANZEIGE_SEK - _seit) / 0.3, 0.0, 1.0)
-	var anteil := minf(rein, raus)
+	# 02.12. (Block I): schmale Holo-Tafel, fällt schwer von oben ein und federt nach; am Ende kurz hoch und weg
+	var fall := UiBewegung.schwer(_seit)
+	var weg := UiBewegung.zu(_seit - (ANZEIGE_SEK - UiBewegung.ZU))
+	var a := minf(clampf(_seit / 0.1, 0.0, 1.0), weg)
 	var titel := str(e["titel"]) if e.has("titel") else "Erfolg: " + str(e["name"])   # 20.11.: auch Codes
 	var text := str(e["text"])
-	var w := ceilf(maxf(Stil.breite(titel, Stil.NORMAL), Stil.breite(text, Stil.KLEIN)) + 44.0)
-	var r := Rect2(Vector2(roundf((640.0 - w) / 2.0), roundf(-40.0 + anteil * 86.0)), Vector2(w, 32.0))
-	Stil.platte(_flaeche, r, 4.0, Color(0.06, 0.07, 0.1, 0.95), Stil.GOLD)
-	Stil.symbol(_flaeche, str(e["symbol"]), Vector2(r.position.x + 17.0, r.get_center().y), 2.0, Stil.GOLD)
-	Stil.schreibe(_flaeche, Vector2(r.position.x + 34.0, r.position.y + (10.0 if text != "" else 16.0)), titel, Stil.NORMAL, Stil.GOLD)   # 20.11.: ohne zweite Zeile mittig
-	Stil.schreibe(_flaeche, Vector2(r.position.x + 34.0, r.position.y + 22.0), text, Stil.KLEIN, Stil.TEXT)
+	Stil.holo = true
+	var tw := Stil.breite(titel, Stil.NORMAL)
+	Stil.holo = false
+	var h := 40.0
+	var w := ceilf(maxf(tw, Stil.breite(text, Stil.KLEIN)) + 60.0)
+	var r := Rect2(Vector2(roundf((640.0 - w) / 2.0), roundf(lerpf(-h - 8.0, 44.0, fall) - 8.0 * (1.0 - weg))), Vector2(w, h))
+	var u := Stil.holo_umriss(r, 8.0)
+	_flaeche.draw_colored_polygon(u, Color(0.03, 0.02, 0.07, 0.7 * a))
+	Stil.holo_tafel(_flaeche, r, a, _seit, false)
+	u.append(u[0])
+	_flaeche.draw_polyline(u, Color(Stil.GOLD, 0.8 * a), 1.0)   # Gold = Erfolge
+	male_abzeichen(_flaeche, e, Vector2(r.position.x + 22.0, r.get_center().y), a, 32.0)
+	Stil.holo = true
+	Stil.schreibe(_flaeche, Vector2(r.position.x + 44.0, r.position.y + (13.0 if text != "" else 20.0)), titel, Stil.NORMAL, Color(Stil.GOLD, a))   # 20.11.: ohne zweite Zeile mittig
+	Stil.holo = false
+	Stil.schreibe(_flaeche, Vector2(r.position.x + 44.0, r.position.y + 28.0), text, Stil.KLEIN, Color(Stil.TEXT, a))
+
+
+## 02.12. (Block I3): Abzeichen je Erfolg – Motiv als Bild (PixelLab, Palette + Gold-Rampe) in zwei Fassungen:
+## <id>.png 48 px (für das 64er-Abzeichen) und <id>_24.png (für das 32er), „unbekannt“ für gesperrte versteckte Erfolge.
+const ABZEICHEN_PFAD := "res://assets/neu/ui/abzeichen/%s%s.png"
+static var _abzeichen := {}
+
+
+static func abzeichen_bild(id: String, klein: bool) -> Texture2D:
+	var pfad := ABZEICHEN_PFAD % [id, "_24" if klein else ""]
+	if not _abzeichen.has(pfad):
+		_abzeichen[pfad] = load(pfad) as Texture2D if id != "" and ResourceLoader.exists(pfad) else null
+	return _abzeichen[pfad]
+
+
+## 02.12. (Block I3): Abzeichen eines Erfolgs um `mitte` – Sechseck mit Holo-Rand (Code), darin das Motiv; `hoehe` in
+## UI-Pixeln (Einblendung 32, Profil 30 mit Motiv 24), `motiv` = Motivgröße in UI-Pixeln (0 = 3/4 der Höhe), `an` = freigeschaltet (sonst gedämpft, versteckte zeigen das „?“).
+## Das Motiv wird in ganzen Bildschirmpixeln je Bildpunkt gezeichnet (scharf). Fehlt das Bild: das alte Bausymbol.
+static func male_abzeichen(ci: CanvasItem, e: Dictionary, mitte: Vector2, a: float = 1.0, hoehe: float = 32.0, an: bool = true, motiv: float = 0.0) -> void:
+	var verborgen := not an and bool(e.get("versteckt", false))
+	var sk := Stil.skala()
+	var platz := (motiv if motiv > 0.0 else hoehe * 0.75) * sk   # Bildschirmpixel fürs Motiv; die Fassung, die in ganzen Pixeln am größten passt
+	var gross := 48.0 * floorf(platz / 48.0) >= 24.0 * floorf(platz / 24.0)
+	var tex := abzeichen_bild("unbekannt" if verborgen else str(e.get("id", "")), not gross)
+	if tex == null:   # Rückfall: Bausymbol wie bisher
+		if verborgen:
+			Stil.schreibe_mittig(ci, mitte, "???", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.5 * a))
+		else:
+			Stil.symbol(ci, str(e.get("symbol", "")), mitte, 2.0, Color(Stil.GOLD if an else Color(Stil.HOLO_TEXT, 0.35), a))
+		return
+	var m := (mitte * sk).round() / sk
+	var h := roundf(hoehe)
+	var sechs := Stil.sechseck(m, roundf(h * 0.87), h)
+	ci.draw_colored_polygon(sechs, Color(0.07, 0.04, 0.15, 0.85 * a))
+	var innen := Stil.sechseck(m, roundf(h * 0.87) - 4.0, h - 4.0)
+	ci.draw_colored_polygon(innen, Color(Stil.HOLO, (0.16 if an else 0.08) * a))
+	sechs.append(sechs[0])
+	innen.append(innen[0])
+	var rand := Stil.GOLD if an else Stil.HOLO_HELL
+	ci.draw_polyline(sechs, Color(rand, (0.95 if an else 0.45) * a), 1.0)
+	ci.draw_polyline(innen, Color(rand, (0.3 if an else 0.15) * a), 1.0)
+	ci.draw_rect(Rect2(sechs[0] - Vector2(1, 1), Vector2(2, 2)), Color(Color.WHITE, (0.9 if an else 0.4) * a))   # heller Eckpunkt oben
+	var bp := maxi(1, floori(platz / float(tex.get_width())))
+	var farbe := Color(1, 1, 1, a) if an or verborgen else Color(0.5, 0.48, 0.6, 0.55 * a)
+	Stil.bild(ci, tex, m, bp, farbe)

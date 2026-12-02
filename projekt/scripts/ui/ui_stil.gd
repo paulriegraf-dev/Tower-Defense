@@ -203,6 +203,130 @@ static func sechseck(m: Vector2, w: float, h: float) -> PackedVector2Array:
 		m + Vector2(0, h / 2.0), m + Vector2(-w / 2.0, h / 4.0), m + Vector2(-w / 2.0, -h / 4.0)])
 
 
+## 01.12. (Block A): Hologramm-Sprache für alles, was „aus Brakks Sicht“ eingeblendet wird (Startmenü, Tafeln, Fenster
+## im Spiel): durchscheinendes Lila mit Abtastzeilen, abgeschrägte Ecken, helle Eckpunkte, Reiter mit Doppelkante,
+## Anschlussknoten, ab und zu ein kurzer Bildfehler. Vorher nur im Startmenü (startmenue.gd _male_holo).
+const HOLO := Color("8a5cff")          # Technoclan-Lila
+const HOLO_HELL := Color("c9a8ff")
+const HOLO_TEXT := Color("c8f4ff")     # Text: Cyan/Weiß
+
+
+## Umriss einer Holo-Fläche: Schräge `c` oben links und unten rechts.
+static func holo_umriss(r: Rect2, c: float) -> PackedVector2Array:
+	var p0 := r.position
+	var p1 := r.end
+	return PackedVector2Array([Vector2(p0.x + c, p0.y), Vector2(p1.x, p0.y), Vector2(p1.x, p1.y - c),
+		Vector2(p1.x - c, p1.y), Vector2(p0.x, p1.y), Vector2(p0.x, p0.y + c)])
+
+
+## Hologramm-Tafel (30.11. im Startmenü entstanden, Vorbild Sci-Fi-HUD-Rahmen). `zeit` in Sekunden (Echtzeit) treibt
+## Flimmern, Streifen und Bildfehler; `knoten` zeichnet links den Anschlussknoten (dort kommt im Menü der Strahl an).
+## 02.12. (Block I): `farbe` färbt die ganze Tafel um (z. B. Rot für „Gefallen“; Lila bleibt wie bisher), `ruhig` lässt
+## Flimmern, wandernden Streifen und Bildfehler weg.
+static func holo_tafel(ci: CanvasItem, r: Rect2, alpha: float, zeit: float, knoten: bool = true, farbe: Color = HOLO, ruhig: bool = false) -> void:
+	if r.size.x < 6.0 or r.size.y < 6.0:
+		return
+	var schein := HOLO
+	var hell := HOLO_HELL
+	var text := HOLO_TEXT
+	var grund_o := Color(0.2, 0.11, 0.4)
+	var grund_u := Color(0.07, 0.04, 0.18)
+	if farbe != HOLO:
+		schein = farbe
+		hell = farbe.lightened(0.45)
+		text = farbe.lightened(0.75)
+		grund_o = farbe.darkened(0.62)
+		grund_u = farbe.darkened(0.86)
+	var flimmern := 1.0 if ruhig else 0.9 + 0.1 * sin(zeit * 23.0) * sin(zeit * 7.3)
+	var a := alpha * flimmern
+	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)   # Schräge
+	var p0 := r.position
+	var p1 := r.end
+	var umriss := holo_umriss(r, c)
+	# Schein nach außen
+	for i in 3:
+		var g := PackedVector2Array()
+		var m := r.get_center()
+		for q: Vector2 in umriss:
+			g.append(q + (q - m).sign() * (2.0 + i * 2.0))
+		g.append(g[0])
+		ci.draw_polyline(g, Color(schein, 0.05 * a * (3 - i)), 2.0)
+	# Grund: Verlauf von oben (heller) nach unten
+	var farben := PackedColorArray()
+	for q: Vector2 in umriss:
+		var f := (q.y - p0.y) / r.size.y
+		farben.append(Color(grund_o, 0.42 * a).lerp(Color(grund_u, 0.56 * a), f))
+	ci.draw_polygon(umriss, farben)
+	# Abtastzeilen und wandernder Streifen (innerhalb, Schrägen ausgespart)
+	var y := p0.y + 2.0
+	while y < p1.y - 2.0:
+		var links := p0.x + maxf(0.0, c - (y - p0.y)) + 1.0
+		var rechts := p1.x - maxf(0.0, c - (p1.y - y)) - 1.0
+		ci.draw_rect(Rect2(links, y, rechts - links, 1.0), Color(hell, 0.035 * a))
+		y += 3.0
+	var band := p0.y + fposmod(zeit * 22.0, r.size.y + 30.0) - 15.0
+	var bo := maxf(band, p0.y + c)
+	var bu := minf(band + 12.0, p1.y - c)
+	if bu > bo and not ruhig:
+		ci.draw_rect(Rect2(p0.x + 1.0, bo, r.size.x - 2.0, bu - bo), Color(hell, 0.04 * a))
+	if fposmod(zeit, 3.7) < 0.08 and not ruhig:   # Bildfehler
+		var gy := p0.y + c + fposmod(floorf(zeit / 3.7) * 37.0, maxf(1.0, r.size.y - 2.0 * c))
+		ci.draw_rect(Rect2(p0.x + 6.0, gy, r.size.x - 12.0, 1.0), Color(text, 0.25 * a))
+	# Kontur
+	var kontur := umriss.duplicate()
+	kontur.append(umriss[0])
+	ci.draw_polyline(kontur, Color(hell, 0.5 * a), 1.0)
+	# Doppelkante oben: heller Reiter vom Schrägen-Ende bis 40 %, dann Stufe nach unten
+	var rw := r.size.x * 0.4
+	ci.draw_polyline(PackedVector2Array([Vector2(p0.x + c + 2.0, p0.y + 3.0), Vector2(p0.x + rw, p0.y + 3.0),
+		Vector2(p0.x + rw + 4.0, p0.y + 1.0)]), Color(text, 0.85 * a), 1.0)
+	ci.draw_rect(Rect2(p0.x + c, p0.y - 1.0, rw - c, 1.0), Color(text, 0.9 * a))
+	# Schraffur oben rechts und unten links
+	for k in 5:
+		var sx := p1.x - 10.0 - k * 4.0
+		ci.draw_line(Vector2(sx, p0.y - 3.0), Vector2(sx + 2.0, p0.y - 1.0), Color(hell, 0.7 * a), 1.0)
+		var ux := p0.x + 8.0 + k * 4.0
+		ci.draw_line(Vector2(ux, p1.y + 1.0), Vector2(ux + 2.0, p1.y + 3.0), Color(hell, 0.7 * a), 1.0)
+	# Eckpunkte hell auf den Schrägen
+	ci.draw_rect(Rect2(Vector2(p0.x + c - 1.0, p0.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
+	ci.draw_rect(Rect2(Vector2(p1.x - c - 1.0, p1.y - 1.0), Vector2(2, 2)), Color(Color.WHITE, a))
+	if not knoten:
+		return
+	# Anschlussknoten links: Ring mit kurzer Leitung zur Tafel
+	var k_ort := holo_knoten(r)
+	ci.draw_line(k_ort + Vector2(3.0, 0.0), Vector2(p0.x, k_ort.y), Color(hell, 0.7 * a), 1.0)
+	ci.draw_arc(k_ort, 2.5, 0.0, TAU, 12, Color(text, 0.9 * a), 1.0)
+	ci.draw_rect(Rect2(k_ort - Vector2(0.5, 0.5), Vector2.ONE), Color(Color.WHITE, a))
+
+
+## Anschlussknoten links an einer Holo-Tafel.
+static func holo_knoten(r: Rect2) -> Vector2:
+	return Vector2(r.position.x - 9.0, r.position.y + minf(r.size.y * 0.5, 40.0)).round()
+
+
+## 01.12. (Block A): kleines Holo-Feld (Wert, Eingabe, Knopf) – lila Grund, feine Kante, Schräge oben links und unten
+## rechts, heller Eckpunkt. `an` = markiert/unter der Maus (heller). 01.12. (Block B): `kante` färbt die Kante
+## (z. B. Signalgelb für die Rang-Pille); ohne Angabe Lila/Cyan wie bisher.
+static func holo_feld(ci: CanvasItem, r: Rect2, an: bool = false, farbe: Color = HOLO, kante: Color = Color(0, 0, 0, 0)) -> void:
+	if r.size.x < 4.0 or r.size.y < 4.0:
+		return
+	var c := minf(4.0, minf(r.size.x, r.size.y) * 0.3)
+	var u := holo_umriss(r, c)
+	ci.draw_colored_polygon(u, Color(farbe, 0.30 if an else 0.14))
+	var k := u.duplicate()
+	k.append(u[0])
+	var kf: Color = (HOLO_TEXT if an else HOLO_HELL) if kante.a <= 0.0 else kante
+	ci.draw_polyline(k, Color(kf, 0.85 if an else (0.45 if kante.a <= 0.0 else 0.7)), 1.0)
+	ci.draw_rect(Rect2(r.position.x + c - 1.0, r.position.y - 1.0, 2.0, 2.0), Color(Color.WHITE, 0.9 if an else 0.5))
+
+
+## 01.12. (Block B): Doppelkante über einem Holo-Feld (Reiter, Kachel) in der Akzentfarbe – lange Linie dicht über der
+## Kante, kurze darüber. Braucht 5 UI-Pixel Platz über dem Feld.
+static func holo_doppelkante(ci: CanvasItem, r: Rect2, farbe: Color, alpha: float = 1.0) -> void:
+	ci.draw_rect(Rect2(r.position.x + 5.0, r.position.y - 3.0, r.size.x - 10.0, 1.0), Color(farbe, 0.9 * alpha))
+	ci.draw_rect(Rect2(r.position.x + 8.0, r.position.y - 5.0, roundf(r.size.x * 0.4), 1.0), Color(farbe, 0.5 * alpha))
+
+
 ## Pixelsymbole als kleine Bitmaps: '#' = Farbe, '+' = dunkler, '*' = heller, '.' = leer.
 const SYMBOLE := {
 	"herz": [

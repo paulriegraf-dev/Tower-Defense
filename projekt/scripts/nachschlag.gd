@@ -10,23 +10,26 @@ extends Control
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const RAHMEN_R := Rect2(8, 8, 624, 344)
-const GITTER := Rect2(14, 36, 312, 310)
-const TAFEL_R := Rect2(332, 36, 294, 310)
+## 01.12. (Block A3, Prototyp): links die Holo-Reiterleiste, rechts die Vorschau aus der echten Spielgrafik
+## (FormationVorschau, 2:1 wie die Karte), darunter Stark/Anfällig und die Kennzahlen als Holo-Felder.
+const LEISTE := Rect2(14, 38, 136, 306)
+const REITER_SCHRITT := 34.0
+const VORSCHAU_R := Rect2(158, 36, 468, 234)
 const SCHLIESSEN := Rect2(604, 13, 20, 17)
 const GUT := Color("8dff8a")
 const SCHLECHT := Color("ff8a7a")
 
 ## Plan -> [Name, wofür gut, wofür anfällig]
 const TEXTE := {
-	"1-schlauch": ["Langer Schlauch", "Längster Weg, wächst Wand für Wand.", "Sprenger, Checkpoints tief im Gang, keine Türme."],
-	"2-kamm": ["Kamm", "Langer Weg, weite Sicht, jeder Zahn stützt einen Turm.", "Teuer, halb gebaut wenig wert."],
+	"1-schlauch": ["Langer Schlauch", "Längster Weg, wächst mit dem Nachschub Wand für Wand – jede Runde kommen 5 Erdwälle und 1 Stellung gratis.", "Sprenger, Checkpoints tief im Gang, keine Türme."],
+	"2-kamm": ["Kamm", "Langer Weg, weite Sicht, jeder Zahn stützt einen Turm.", "Viele Erdwälle und Türme: Der Nachschub (5 Erdwälle je Runde) reicht lange nicht, halb gebaut wenig wert."],
 	"3-zitadelle": ["Zitadelle", "Ein Wallstück: alle sehen alles. Fabriken im Kern, Tor als Ausgang.", "Kurzer Weg, dünne Arme für Sprenger."],
 	"4-inseln": ["Inseln", "Viel Feuerkraft, kurze Fußwege.", "Keine Wegführung, erst mit Türmen stark."],
 	"5-doppelriegel": ["Doppelriegel", "Sprengsicher und billig, die dicke Mauer stützt Türme.", "Kürzester Weg, nah an der Schleuder."],
 	"6-gestaffelt": ["Gestaffelte Linien", "Billig und schnell gebaut.", "Die Linien verdecken sich die Sicht."],
 	"7-kamm-mit-kern": ["Kamm mit Kern", "Langer Weg und geschützte Fabriken mit Tor.", "Dünne Zähne für Sprenger."],
 	"8-riegel-und-schlauch": ["Riegel und Schlauch", "Türme vorn, langer Weg dahinter.", "Sprenger, Checkpoints tief im Gang."],
-	"9-dicker-schlauch": ["Dicker Schlauch", "Sprengsicher, Stützen für mehrere Türme.", "Teuer, erst fertig stark."],
+	"9-dicker-schlauch": ["Dicker Schlauch", "Sprengsicher, Stützen für mehrere Türme.", "Doppelt so viele Erdwälle – mit dem Nachschub allein erst spät fertig, und erst fertig stark."],
 }
 
 const PLAENE_GROSS := {
@@ -201,6 +204,8 @@ var _wege := {}                # Plan -> Weg der Gegner (einmal berechnet)
 var _angepasst := {}           # 17.11.: Plan -> an die laufende Partie angepasster Plan (Checkpoints und Basis von dort)
 var _basis := BASIS
 var _aktiv := false            # passen die Pläne gerade zur Karte der laufenden Partie?
+var _vorschau: FormationVorschau = null   # 01.12. (A3): entsteht beim ersten Öffnen
+var _wahl_seit := -10.0        # 01.12.: seit wann der Reiter gewählt ist (Einblenden der Vorschau)
 
 
 func _ready() -> void:
@@ -209,12 +214,16 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP   # solange die Karte offen ist, wird nicht versehentlich gebaut
 	visible = false
 	_namen = PLAENE_GROSS.keys()
+	visibility_changed.connect(_sichtbar_geaendert)
 
 
 func umschalten() -> void:
+	if not visible:
+		_passe_an()   # erst an die Karte anpassen, dann öffnen (die Vorschau baut beim Öffnen)
+		_wahl_seit = _zeit
 	visible = not visible
 	if visible:
-		_passe_an()
+		_zeige_vorschau()
 	queue_redraw()
 
 
@@ -293,6 +302,7 @@ func _plan(name: String) -> Array:
 func _process(delta: float) -> void:
 	if visible:
 		_zeit += delta
+		_vorschau_groesse()
 		queue_redraw()
 
 
@@ -307,85 +317,144 @@ func _gui_input(event: InputEvent) -> void:
 		if event.button_index != MOUSE_BUTTON_LEFT:
 			return
 		for i in _namen.size():
-			if _karten_recht(i).has_point(p):
+			if _reiter_recht(i).has_point(p) and i != _wahl:
 				_wahl = i
+				_wahl_seit = _zeit
+				Ton.spiele(self, "ui-klick", -6.0)
+				_zeige_vorschau()
 				return
 
 
-func _karten_recht(i: int) -> Rect2:
-	var w := (GITTER.size.x - 8.0) / 3.0
-	var h := (GITTER.size.y - 8.0) / 3.0
-	return Rect2(GITTER.position + Vector2((i % 3) * (w + 4.0), int(i / 3.0) * (h + 4.0)), Vector2(w, h)).abs()
+## 01.12. (Block A3): links eine Holo-Reiterleiste mit den neun Namen.
+func _reiter_recht(i: int) -> Rect2:
+	return Rect2(LEISTE.position + Vector2(0, i * REITER_SCHRITT), Vector2(LEISTE.size.x, REITER_SCHRITT - 3.0))
+
+
+# ------------------------------------------------------------------ Vorschau (echte Spielgrafik)
+
+## 01.12. (Block A3): Die Vorschau entsteht beim ersten Öffnen und läuft nur, solange [H] offen ist. Am Handy/Tablet
+## (ohne Maus) und ohne neue Grafik bleibt die Skizze – eine zweite HD-2D-Ansicht wäre dort zu schwer.
+func _sichtbar_geaendert() -> void:
+	if visible and _mit_vorschau() and _vorschau == null:
+		_vorschau = FormationVorschau.new()
+		_vorschau_groesse()   # vor dem Einhängen: die HD-Ansicht richtet ihre Kamera nach dieser Größe ein
+		add_child(_vorschau)
+	if _vorschau != null:
+		_vorschau.an = visible
+
+
+func _mit_vorschau() -> bool:
+	return Werte.grafik_hd and not Touch.ohne_maus() and Werte.SPALTEN == SP and Werte.ZEILEN == ZE
+
+
+var _vorschau_stand := ""
+
+## Baut die Anlage des gewählten Plans in der Vorschau – nur, wenn sie sich geändert hat.
+func _zeige_vorschau() -> void:
+	if _vorschau == null:
+		return
+	var plan := _plan(_namen[_wahl])
+	var stand := str([plan, _basis].hash())
+	if stand != _vorschau_stand:
+		_vorschau_stand = stand
+		_vorschau.zeige(plan, _basis)
+
+
+## Größe der Vorschau in echten Bildschirmpixeln (scharf bei 720p und 1080p).
+func _vorschau_groesse() -> void:
+	if _vorschau == null:
+		return
+	var soll := Vector2i((VORSCHAU_R.size * Stil.skala()).round())
+	if _vorschau.size != soll:
+		_vorschau.size = soll
 
 
 # ------------------------------------------------------------------ Zeichnen
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.03, 0.05, 0.72))
-	Stil.platte(self, RAHMEN_R, 4.0, Stil.METALL_TIEF, Stil.RAHMEN)
-	Stil.symbol(self, "raster", Vector2(23, 21), 1.5, Stil.LEUCHT)
-	Stil.schreibe(self, Vector2(34, 21), "Formationen", Stil.GROSS, Stil.TEXT)
-	var tipp := ("Auf deine Karte gelegt: deine Checkpoints und deine Basis · " if _aktiv else "") + "Ideen, keine Vorschrift · [H] schließt"
-	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Stil.TEXT_BLASS)
+	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.02, 0.05, 0.72))
+	draw_colored_polygon(Stil.holo_umriss(RAHMEN_R, 12.0), Color(0.04, 0.02, 0.1, 0.8))
+	Stil.holo_tafel(self, RAHMEN_R, 1.0, _zeit, false)
+	Stil.symbol(self, "raster", Vector2(25, 21), 1.0, Stil.HOLO_TEXT)
+	Stil.holo = true
+	Stil.schreibe(self, Vector2(34, 21), tr("Formationen").to_upper(), Stil.GROSS, Color.WHITE)
+	Stil.holo = false
+	var tipp := (tr("Auf deine Karte gelegt: deine Checkpoints und deine Basis") + " · " if _aktiv else "") + tr("Ideen, keine Vorschrift · [H] schließt")
+	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var zu_an := SCHLIESSEN.has_point(_maus)
-	Stil.platte(self, SCHLIESSEN, 2.0, Stil.METALL_DUNKEL, Stil.LEUCHT if zu_an else Stil.RAHMEN)
+	Stil.holo_feld(self, SCHLIESSEN, zu_an)
 	var m := SCHLIESSEN.get_center().floor()
 	for i in range(-3, 4):
 		for d: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
-			draw_rect(Rect2(m + d * float(i) - Vector2(1, 1), Vector2(2, 2)), Stil.LEUCHT if zu_an else Stil.TEXT)
+			draw_rect(Rect2(m + d * float(i) - Vector2(0.5, 0.5), Vector2(1, 1)), Color.WHITE if zu_an else Stil.HOLO_TEXT)
 	for i in _namen.size():
-		_zeichne_karte(i)
+		_zeichne_reiter(i)
 	_zeichne_tafel(_namen[_wahl])
 
 
-func _zeichne_karte(i: int) -> void:
-	var r := _karten_recht(i)
-	var gewaehlt := i == _wahl
+## Reiter: Name in der Holo-Schrift, darunter klein Weg und Türme; der gewählte mit Doppelkante und Anschluss zur Vorschau.
+func _zeichne_reiter(i: int) -> void:
+	var r := _reiter_recht(i)
+	var an := i == _wahl
 	var drueber := r.has_point(_maus)
-	Stil.platte(self, r, 3.0, Stil.METALL if gewaehlt else Stil.METALL_DUNKEL, Stil.LEUCHT if gewaehlt else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN))
-	var k := floorf((r.size.x - 10.0) / SP)
-	var skizze := Vector2(SP, ZE) * k
-	var oben := roundf(r.position.y + (r.size.y - skizze.y - 30.0) / 2.0)
-	_skizze(_namen[i], Vector2(r.get_center().x - skizze.x / 2.0, oben).round(), k, gewaehlt or drueber)
+	Stil.holo_feld(self, r, an or drueber)
+	if an:
+		draw_rect(Rect2(r.position.x + 4.0, r.position.y - 2.0, r.size.x - 8.0, 1.0), Color(Stil.HOLO_TEXT, 0.9))
+		draw_rect(Rect2(r.end.x, roundf(r.get_center().y), VORSCHAU_R.position.x - r.end.x, 1.0), Color(Stil.HOLO_HELL, 0.6))   # Leitung zur Vorschau
+		draw_rect(Rect2(r.position.x + 1.0, r.position.y + 4.0, 2.0, r.size.y - 8.0), Stil.HOLO_TEXT)
 	var texte: Array = TEXTE.get(_namen[i], [_namen[i], "", ""])
-	var unten := oben + skizze.y
-	Stil.schreibe_mittig(self, Vector2(r.get_center().x, unten + 11.0), texte[0], Stil.NORMAL, Stil.TEXT if gewaehlt or drueber else Stil.TEXT_BLASS)
+	Stil.holo = true
+	Stil.schreibe(self, r.position + Vector2(8, 10), tr(str(texte[0])), Stil.NORMAL, Color.WHITE if an else (Stil.HOLO_TEXT if drueber else Color(Stil.HOLO_TEXT, 0.75)))
+	Stil.holo = false
 	var z := _zaehle(_namen[i])
-	var weg := "Weg %d Felder" % z["weg"] if z["weg"] > 0 else "kein Durchgang"
-	Stil.schreibe_mittig(self, Vector2(r.get_center().x, unten + 22.0), "%s · %d Türme" % [weg, z["turm"]], Stil.KLEIN, Stil.TEXT_BLASS)
+	var weg := tr("Weg %d Felder") % z["weg"] if z["weg"] > 0 else tr("kein Durchgang")
+	Stil.schreibe(self, r.position + Vector2(8, 22), "%s · %d %s" % [weg, z["turm"], tr("Türme")], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 
 
 func _zeichne_tafel(plan_name: String) -> void:
-	Stil.platte(self, TAFEL_R, 4.0, Stil.METALL_DUNKEL, Stil.RAHMEN)
-	var o := TAFEL_R.position
 	var texte: Array = TEXTE.get(plan_name, [plan_name, "", ""])
-	Stil.schreibe(self, o + Vector2(10, 13), texte[0], Stil.GROSS, Stil.TEXT)
-	var nr := "%d / %d" % [_wahl + 1, _namen.size()]
-	Stil.schreibe(self, Vector2(TAFEL_R.end.x - 10.0 - Stil.breite(nr, Stil.KLEIN), o.y + 13.0), nr, Stil.KLEIN, Stil.TEXT_BLASS)
-	# große Skizze auf einem Sockel
-	var k := 10.0
-	var sockel := Rect2(o + Vector2(0, 25), Vector2(SP * k + 8.0, ZE * k + 8.0))
-	sockel.position.x = roundf(TAFEL_R.get_center().x - sockel.size.x / 2.0)
-	Stil.platte(self, sockel, 3.0, Stil.METALL_TIEF, Stil.RAHMEN)
-	_skizze(plan_name, sockel.position + Vector2(4, 4), k, true)
-	# Stärke und Schwäche
-	var y := sockel.end.y + 5.0
-	for teil: Array in [["Stark", texte[1], GUT], ["Anfällig", texte[2], SCHLECHT]]:
-		var feld := Rect2(Vector2(o.x + 8.0, y), Vector2(TAFEL_R.size.x - 16.0, 30))
-		Stil.platte(self, feld, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		Stil.schreibe(self, feld.position + Vector2(6, 6), teil[0], Stil.KLEIN, teil[2])
-		Stil.absatz(self, feld.position + Vector2(6, 11), teil[1], feld.size.x - 12.0, Stil.NORMAL, Stil.TEXT)
-		y += 33.0
-	# Zahlen wie in der Übersicht
+	# Vorschau: echte Spielgrafik (FormationVorschau) im Holo-Rahmen; sonst die Skizze
+	var v := VORSCHAU_R
+	draw_rect(v.grow(1.0), Color(0.03, 0.02, 0.07))
+	if _vorschau != null:
+		var w := UiBewegung.auf(_zeit - _wahl_seit)
+		draw_texture_rect(_vorschau.get_texture(), v, false, Color(1, 1, 1, w))
+	else:
+		var k := floorf(minf(v.size.x / SP, v.size.y / ZE))
+		_skizze(plan_name, (v.get_center() - Vector2(SP, ZE) * k / 2.0).round(), k, true)
+	var kontur := Stil.holo_umriss(v.grow(1.0), 8.0)
+	kontur.append(kontur[0])
+	draw_polyline(kontur, Color(Stil.HOLO_HELL, 0.7), 1.0)
+	draw_rect(Rect2(v.position.x + 9.0, v.position.y - 2.0, v.size.x * 0.35, 1.0), Color(Stil.HOLO_TEXT, 0.9))   # Reiter-Kante
+	Stil.holo = true
+	var titel := tr(str(texte[0])).to_upper()
+	var tb := Stil.breite(titel, Stil.GROSS)
+	Stil.holo = false
+	var schild := Rect2(v.position + Vector2(8, 7), Vector2(tb + 16.0, 18))
+	draw_colored_polygon(Stil.holo_umriss(schild, 4.0), Color(0.05, 0.02, 0.12, 0.7))
+	Stil.holo = true
+	Stil.schreibe(self, schild.position + Vector2(8, 9), titel, Stil.GROSS, Color.WHITE)
+	Stil.holo = false
+	# Stark / Anfällig als Holo-Felder nebeneinander
+	var y := v.end.y + 7.0
+	var hb := floorf((v.size.x - 6.0) / 2.0)
+	for j in 2:
+		var teil: Array = [["Stark", texte[1], GUT], ["Anfällig", texte[2], SCHLECHT]][j]
+		var feld := Rect2(Vector2(v.position.x + j * (hb + 6.0), y), Vector2(hb, 40))
+		Stil.holo_feld(self, feld, false)
+		draw_rect(Rect2(feld.position.x + 1.0, feld.position.y + 5.0, 2.0, feld.size.y - 10.0), teil[2])
+		Stil.schreibe(self, feld.position + Vector2(8, 7), tr(str(teil[0])), Stil.KLEIN, teil[2])
+		Stil.absatz(self, feld.position + Vector2(8, 13), tr(str(teil[1])), feld.size.x - 14.0, Stil.NORMAL, Color.WHITE)
+	# Kennzahlen als Holo-Felder
 	var z := _zaehle(plan_name)
 	var felder := [["Gegnerweg", "%d Felder" % z["weg"] if z["weg"] > 0 else "zu"], ["Wallfelder", z["wall"]], ["Stellungen", z["stellung"]], ["Türme", z["turm"]]]
-	var fw := (TAFEL_R.size.x - 16.0 - 3.0 * 4.0) / 4.0
+	var fw := floorf((v.size.x - 3.0 * 6.0) / 4.0)
+	y += 46.0
 	for i in felder.size():
-		var feld := Rect2(Vector2(o.x + 8.0 + i * (fw + 4.0), y), Vector2(fw, 22))
-		Stil.platte(self, feld, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		Stil.schreibe(self, feld.position + Vector2(4, 6), str(felder[i][0]), Stil.KLEIN, Stil.TEXT_BLASS)
-		Stil.schreibe(self, feld.position + Vector2(4, 15), str(felder[i][1]), Stil.NORMAL, Stil.TEXT)
-	_legende(Vector2(o.x + 10.0, TAFEL_R.end.y - 21.0))
+		var feld := Rect2(Vector2(v.position.x + i * (fw + 6.0), y), Vector2(fw, 24))
+		Stil.holo_feld(self, feld, false)
+		Stil.schreibe(self, feld.position + Vector2(6, 7), tr(str(felder[i][0])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(self, feld.position + Vector2(6, 17), str(felder[i][1]), Stil.NORMAL, Color.WHITE)
 
 
 ## Skizze eines Plans auf der großen Karte: k UI-Pixel je Feld. Mauern mit heller Krone und dunkler Flanke (wie die
@@ -531,37 +600,3 @@ func _zaehle(plan_name: String) -> Dictionary:
 			elif c == "F":
 				z["fabrik"] += 1
 	return z
-
-
-func _legende(links: Vector2) -> void:
-	var eintraege := [["#", "Erdwall"], ["S", "Stellung"], ["T", "Turm"], ["O", "Tor"], ["F", "Fabrik"], ["1", "Checkpoint"], ["Z", "Zone"], ["H", "Basis"], ["W", "Gegnerweg"]]
-	var x := links.x
-	var y := links.y
-	for e: Array in eintraege:
-		var w := 12.0 + Stil.breite(e[1], Stil.KLEIN) + 8.0
-		if x + w > TAFEL_R.end.x - 8.0:
-			x = links.x
-			y += 11.0
-		var f := Rect2(Vector2(x, y), Vector2(8, 8))
-		match e[0]:
-			"#": _mauer(f, 8.0)
-			"S":
-				_mauer(f, 8.0)
-				draw_rect(f.grow(-2.0), STELLUNG)
-			"T":
-				_mauer(f, 8.0)
-				draw_rect(f.grow(-2.0), TURM)
-			"O":
-				_mauer(f, 8.0)
-				draw_rect(f.grow(-2.0), TOR)
-			"F": draw_rect(f, FABRIK)
-			"1": draw_circle(f.get_center(), 3.5, CHECKPOINT)
-			"Z": draw_rect(f, ZONE)
-			"W":
-				for dx in [0, 4]:
-					draw_rect(Rect2(f.position + Vector2(dx, 3), Vector2(2, 2)), Color(Stil.KUPFER, 0.8))
-			"H":
-				draw_rect(f, Color(BASIS_FARBE, 0.25))
-				draw_rect(f, BASIS_FARBE, false, 1.0)
-		Stil.schreibe(self, Vector2(x + 11.0, y + 4.0), e[1], Stil.KLEIN, Stil.TEXT_BLASS)
-		x += w

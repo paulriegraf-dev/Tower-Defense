@@ -193,6 +193,11 @@ var _pluse: Array = []   # [punkt, vergangen, farbe]
 const PLUS_SEK := 0.9
 
 func welle(mitte: Vector2, radius: float, farbe: Color, art: String, dauer: float = 0.8) -> void:
+	if NEU_ART.has(art):
+		if not Werte.grafik_neu:
+			art = NEU_ART[art]   # klassische Grafik: die alte Welle
+		else:
+			_obergrenze(art)
 	_ringe.append([mitte, radius, farbe, 0.0, dauer, art])
 
 
@@ -233,6 +238,22 @@ func _zeichne_ringe() -> void:
 					draw_rect(Rect2(p - Vector2(2, g), Vector2(4, g * 2.0)), c)
 					draw_rect(Rect2(p - Vector2(g, 2), Vector2(g * 2.0, 4)), c)
 					draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(0.6, 0.9, 1.0, a))
+			"frostpuls":
+				_zeichne_frostpuls(m, weite, k, float(r[3]))
+			"schockfrost":
+				_zeichne_schockfrost(m, float(r[1]), k)
+			"funkpuls":
+				_zeichne_funkpuls(m, weite, k, r)
+			"heilaura":
+				_zeichne_heilaura(m, float(r[1]), k)
+			"lazarett":
+				_zeichne_lazarett(m, float(r[1]), k)
+			"funken":
+				_zeichne_funken(m, float(r[1]), float(r[3]), float(r[6]))
+			"splitter":
+				_zeichne_splitter(m, float(r[1]), k, r)
+			"druckring":
+				_zeichne_druckring(m, weite, k)
 			"staub":
 				draw_arc(m, weite, 0.0, TAU, 32, Color(f, 0.7 * (1.0 - k)), 6.0)
 				for i in 12:
@@ -254,11 +275,645 @@ func _zeichne_ringe() -> void:
 			_:
 				draw_arc(m, weite, 0.0, TAU, 48, Color(f, 1.0 - k), 3.0)
 	for p in _pluse:
+		if (p as Array).size() > 3:
+			_zeichne_heilplus(p)   # Block E3
+			continue
 		var k: float = p[1] / PLUS_SEK
 		var o: Vector2 = (p[0] as Vector2) + Vector2(0, -30 - 26.0 * k)
 		var c := Color(p[2], 1.0 - k * k)
 		draw_rect(Rect2(o + Vector2(-3, -10), Vector2(6, 20)), c)
 		draw_rect(Rect2(o + Vector2(-10, -3), Vector2(20, 6)), c)
+
+
+# ------------------------------------------------------------ Block E (1.12.): Turm-Effekte ohne PixelLab
+## Neue Grafik: Wellen der Supporttürme als Pixelringe in der Palette (STIL.md: Rampen, 1 px Kontur #150520), alles auf
+## dem Effektraster RASTER (4 Weltpixel = 2 Sprite-Pixel wie Flammenteppich und Figuren). Die neuen Arten gibt es nur in
+## der neuen Grafik, klassisch fallen sie auf die alte Welle zurück (NEU_ART). Jede neue Art hat eine Obergrenze
+## gleichzeitiger Wellen (WELLE_MAX); kommt eine dazu, fällt die älteste weg.
+const NEU_ART := {"frostpuls": "frost", "schockfrost": "frost", "funkpuls": "funk", "heilaura": "heil"}
+const WELLE_MAX := {"frostpuls": 6, "schockfrost": 3, "funkpuls": 12, "heilaura": 6, "lazarett": 4, "funken": 16, "splitter": 24, "druckring": 6}
+const RASTER := 4.0
+const KONTUR := Color("150520")
+const EIS := [Color("3f7c86"), Color("74b3bb"), Color("70d0da"), Color("e5e8e7")]   # Eisblau: dunkel → hell
+const EISREST_MAX := 40      # Eisreste unter gebremsten Gegnern, höchstens so viele je Bild
+const PLATTEN_MAX := 30      # Eisplatten des Schockfrosts gleichzeitig
+const FUSS := Vector2(0, 10) # Bodenpunkt unter einem Gegner (wie seine Bodenringe)
+
+var _platten: Array = []     # Schockfrost: [Gegner, Restzeit, Dauer]
+
+
+func _obergrenze(art: String) -> void:
+	var gleich: Array = _ringe.filter(func(r): return str(r[5]) == art)
+	if gleich.size() < int(WELLE_MAX.get(art, 999)):
+		return
+	var aeltester: Array = gleich[0]
+	for r: Array in gleich:
+		if float(r[3]) > float(aeltester[3]):
+			aeltester = r
+	_ringe.erase(aeltester)
+
+
+## Schockfrost (Frost Stufe 3): kurzer weißer Blitz über dem Umkreis, unter jedem eingefrorenen Gegner eine Eisplatte,
+## die nach `sek` Sekunden zerspringt. Klassisch wie bisher der weiße Frostring.
+func schockfrost(mitte: Vector2, weite: float, getroffen: Array, sek: float) -> void:
+	welle(mitte, weite, Color.WHITE, "schockfrost", 0.5)
+	if not Werte.grafik_neu:
+		return
+	for g in getroffen:
+		_platten = _platten.filter(func(p): return p[0] != g)
+		if _platten.size() >= PLATTEN_MAX:
+			_platten.pop_front()
+		_platten.append([g, sek, sek])
+
+
+## Fläche zwischen zwei Kreisen auf dem Raster `px`, zeilenweise als Streifen (wenige Rechtecke, pixelgenauer Rand).
+## r_innen 0 = volle Scheibe. jede > 1: nur jede so-vielte Zeile (Scanlines).
+func _ring_streifen(ci: CanvasItem, m: Vector2, r_innen: float, r_aussen: float, px: float, farbe: Color, jede: int = 1) -> void:
+	if r_aussen <= 0.0 or farbe.a <= 0.0:
+		return
+	var y := floorf((m.y - r_aussen) / px) * px
+	while y <= m.y + r_aussen:
+		var dy := absf(y + px * 0.5 - m.y)
+		if dy <= r_aussen and posmod(int(roundf(y / px)), jede) == 0:
+			var xa := sqrt(r_aussen * r_aussen - dy * dy)
+			var l0 := roundf((m.x - xa) / px) * px
+			var r1 := roundf((m.x + xa) / px) * px
+			if dy >= r_innen:
+				if r1 > l0:
+					ci.draw_rect(Rect2(l0, y, r1 - l0, px), farbe)
+			else:
+				var xi := sqrt(r_innen * r_innen - dy * dy)
+				var l1 := roundf((m.x - xi) / px) * px
+				var r0 := roundf((m.x + xi) / px) * px
+				if l1 > l0:
+					ci.draw_rect(Rect2(l0, y, l1 - l0, px), farbe)
+				if r1 > r0:
+					ci.draw_rect(Rect2(r0, y, r1 - r0, px), farbe)
+		y += px
+
+
+## Kleine Pixel-Glyphe (Zeichenreihen, Buchstabe -> Farbe) mit 1 Sprite-Pixel Kontur rundum, mittig auf `mitte`.
+func _glyphe_px(ci: CanvasItem, mitte: Vector2, reihen: Array, farben: Dictionary, px: float, a: float) -> void:
+	var h := reihen.size()
+	var w := str(reihen[0]).length()
+	var o := (mitte - Vector2(w, h) * px * 0.5).snapped(Vector2(2, 2))
+	var k := Color(KONTUR, a * a * 0.85)   # Kontur blendet schneller aus, sonst bleibt beim Verblassen ein dunkler Fleck
+	for y in h:
+		var r := str(reihen[y])
+		for x in w:
+			if r[x] != ".":
+				ci.draw_rect(Rect2(o + Vector2(x, y) * px - Vector2(2, 2), Vector2(px + 4.0, px + 4.0)), k)
+	for y in h:
+		var r := str(reihen[y])
+		for x in w:
+			if r[x] != ".":
+				ci.draw_rect(Rect2(o + Vector2(x, y) * px, Vector2(px, px)), Color(farben[r[x]], a))
+
+
+const KRISTALL := ["..b..", ".bba.", "bbaac", ".aac.", "..c.."]   # Eisraute, Licht oben links (kein Plus: das gehört dem Heilen)
+
+## Frostpuls (neue Grafik): ein Ring aus Eispixeln läuft bis an die Reichweite – dunkle Kontur außen, helle Eiskante,
+## dahinter ein Eisband, das zur Mitte in einzelne Reifpixel zerfällt; auf der Kante acht Kristalle. Gegen Ende wird
+## er dünner und verblasst.
+func _zeichne_frostpuls(m: Vector2, weite: float, k: float, alter: float) -> void:
+	var px := RASTER
+	m = m.snapped(Vector2(px, px))
+	var a := 1.0 if k < 0.55 else clampf(1.0 - (k - 0.55) / 0.45, 0.0, 1.0)
+	var band := roundf(lerpf(3.0, 1.0, k)) * px
+	_ring_streifen(self, m, weite, weite + px, px, Color(KONTUR, 0.6 * a))
+	_ring_streifen(self, m, weite - px, weite, px, Color(EIS[3], a))
+	_ring_streifen(self, m, weite - px - band, weite - px, px, Color(EIS[2], 0.9 * a))
+	_ring_streifen(self, m, weite - 2.0 * px - band, weite - px - band, px, Color(EIS[1], 0.55 * a))
+	# Reif hinter der Kante: einzelne Pixel, die zur Mitte seltener werden (12 Bilder je Sekunde, kein Gleiten)
+	var takt := floorf(alter * 12.0)
+	var n := int(TAU * weite / (px * 3.0))
+	for i in n:
+		var z := _rausch(float(i), takt * 0.37 + m.x * 0.01)
+		if z > 0.55:
+			continue
+		var tief := weite - px * (3.0 + floorf(z * 10.0))
+		if tief <= 0.0:
+			continue
+		var p := (m + Vector2.RIGHT.rotated(TAU * float(i) / float(n)) * tief).snapped(Vector2(px, px))
+		draw_rect(Rect2(p, Vector2(px, px)), Color(EIS[0] if z > 0.3 else EIS[1], 0.85 * a))
+	var farben := {"a": EIS[2], "b": EIS[3], "c": EIS[0]}
+	for i in 8:
+		var w := TAU * float(i) / 8.0 + k * 0.4
+		_glyphe_px(self, m + Vector2.RIGHT.rotated(w) * (weite - px * 0.5), KRISTALL, farben, 2.0, a)
+
+
+## Schockfrost (neue Grafik): weißer Blitz über den ganzen Umkreis (pixelige Scheibe, 0,12 s), dann ein heller Rand,
+## der schnell verglimmt. Die Eisplatten unter den Gegnern zeichnet _male_boden.
+func _zeichne_schockfrost(m: Vector2, weite: float, k: float) -> void:
+	var px := RASTER * 2.0
+	m = m.snapped(Vector2(px, px))
+	var t := k * 0.5
+	if t < 0.12:
+		var a := 1.0 - t / 0.12
+		_ring_streifen(self, m, 0.0, weite, px, Color(Color.WHITE, 0.55 * a))
+		_ring_streifen(self, m, weite - px * 0.5, weite + px * 0.5, px * 0.5, Color(EIS[3], a))
+	else:
+		var a := 1.0 - (t - 0.12) / 0.38
+		_ring_streifen(self, m, weite - RASTER, weite, RASTER, Color(EIS[3], 0.8 * a))
+		_ring_streifen(self, m, weite, weite + RASTER, RASTER, Color(KONTUR, 0.5 * a))
+
+
+const VIOLETT := [Color("28153e"), Color("4a3150"), Color("644170"), Color("856391"), Color("b08fb0")]   # Technoclan, dunkel → hell
+const LICHT := Color("e5e8e7")
+const LINSE := Color("70d0da")       # Cyan = Energie/Linsen (Peilsender-Visier)
+const FUNK_STELLUNGEN_MAX := 16      # Stellungen, die ein Funkpuls aufleuchten lässt
+
+## Funkturm (neue Grafik): der Puls als violetter Pixelring mit Scanlines dahinter und einer Abtastzeile, die einmal
+## über die Scheibe läuft. Erreicht die Kante eine Stellung im Umkreis (`stellungen`: ihre Mitten), leuchtet deren
+## Rahmen kurz auf; mit Peilsender (`peil`) in Cyan mit einem Visier-Aufblitzen. `hell` (Verstärker): alles eine
+## Rampenstufe heller. Klassisch wie bisher die dünne Funkwelle in der Turmfarbe.
+func funkpuls(mitte: Vector2, radius: float, farbe: Color, stellungen: Array, peil: bool, hell: bool) -> void:
+	welle(mitte, radius, farbe, "funkpuls", 1.5)
+	if Werte.grafik_neu:
+		(_ringe[-1] as Array).append_array([stellungen.slice(0, FUNK_STELLUNGEN_MAX), peil, hell])
+
+
+func _zeichne_funkpuls(m: Vector2, weite: float, k: float, r: Array) -> void:
+	var px := RASTER
+	m = m.snapped(Vector2(px, px))
+	var stellungen: Array = r[6] if r.size() > 8 else []
+	var peil: bool = r.size() > 8 and bool(r[7])
+	var hell: bool = r.size() > 8 and bool(r[8])
+	var a := minf(1.0, k * 8.0) * (1.0 if k < 0.6 else clampf(1.0 - (k - 0.6) / 0.4, 0.0, 1.0))
+	var kante: Color = LICHT if hell else VIOLETT[4]
+	var band: Color = VIOLETT[4] if hell else VIOLETT[3]
+	var scan: Color = VIOLETT[4] if hell else VIOLETT[3]
+	var stark := 1.0 if hell else 0.9
+	_ring_streifen(self, m, weite, weite + px, px, Color(KONTUR, 0.6 * a))
+	_ring_streifen(self, m, weite - px, weite, px, Color(kante, stark * a))
+	_ring_streifen(self, m, weite - 2.0 * px, weite - px, px, Color(band, 0.95 * stark * a))
+	_ring_streifen(self, m, weite - 6.0 * px, weite - 2.0 * px, px, Color(scan, 0.6 * stark * a), 2)
+	# Abtastzeile: läuft während des Pulses einmal von oben nach unten über die Scheibe
+	var s := clampf(k / 0.75, 0.0, 1.0)
+	var y0 := snappedf(m.y - weite + 2.0 * weite * s, px)
+	for i in 3:
+		var y := y0 - float(i) * px
+		var dy := absf(y + px * 0.5 - m.y)
+		if dy >= weite - px:
+			continue
+		var xa := snappedf(sqrt(weite * weite - dy * dy) - px, px)
+		var f: Color = [kante, band, scan][i]
+		draw_rect(Rect2(m.x - xa, y, xa * 2.0, px), Color(f, (0.55 - 0.15 * float(i)) * stark * a))
+	for st: Vector2 in stellungen:
+		var d := m.distance_to(st)
+		var z := float(Werte.ZELLE)
+		var i := clampf(1.0 - (d - weite) / (0.3 * z), 0.0, 1.0) if weite < d else clampf(1.0 - (weite - d) / (0.8 * z), 0.0, 1.0)
+		if i > 0.03:
+			_stellung_aufleuchten(st, i, peil, hell)
+
+
+## Rahmen einer Stellung: vier Eckwinkel (2 Sprite-Pixel stark, Kontur), Ecke hell. Peilsender: Cyan und quer ein
+## Visierschlitz mit wanderndem Glanz.
+func _stellung_aufleuchten(mitte: Vector2, i: float, peil: bool, hell: bool) -> void:
+	var c := mitte.snapped(Vector2(2, 2))
+	var h := Werte.ZELLE * 0.5 - 6.0
+	var arm := 12.0
+	var dick := 4.0
+	var farbe: Color = LINSE if peil else (LICHT if hell else VIOLETT[4])
+	var k := Color(KONTUR, i * i * 0.85)
+	var stuecke: Array = []   # Rect2 der Winkel
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var ecke := c + Vector2(sx * h, sy * h)
+			stuecke.append(Rect2(Vector2(minf(ecke.x, ecke.x - sx * arm), ecke.y - (dick if sy > 0 else 0.0)), Vector2(arm, dick)))
+			stuecke.append(Rect2(Vector2(ecke.x - (dick if sx > 0 else 0.0), minf(ecke.y, ecke.y - sy * arm)), Vector2(dick, arm)))
+	for q: Rect2 in stuecke:
+		draw_rect(q.grow(2.0), k)
+	for q: Rect2 in stuecke:
+		draw_rect(q, Color(farbe, i))
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var ecke := c + Vector2(sx * h, sy * h)
+			draw_rect(Rect2(ecke - Vector2(dick if sx > 0 else 0.0, dick if sy > 0 else 0.0), Vector2(dick, dick)), Color(LICHT, i))
+	if peil:
+		var breite := 28.0
+		var o := c + Vector2(-breite * 0.5, -10.0)
+		draw_rect(Rect2(o - Vector2(2, 2), Vector2(breite + 4.0, 8.0)), k)
+		draw_rect(Rect2(o, Vector2(breite, 4.0)), Color(LINSE, i))
+		var glanz := snappedf((1.0 - i) * (breite - 6.0), 2.0)
+		draw_rect(Rect2(o + Vector2(glanz, 0), Vector2(6.0, 4.0)), Color(LICHT, i))
+
+
+const HEIL := Color("257c4e")        # Signal-Grün: nur Heilung, immer mit Kreuz
+const FUNKE := [Color("e5e8e7"), Color("e3d4b6"), Color("c87743")]   # Schweißfunken: weiß → beige → orange
+const KREUZ := ["..ggg..", "..gwg..", "gggwggg", "gwwwwwg", "gggwggg", "..gwg..", "..ggg.."]
+const PLUS_MAX := 24                 # Plus-Zeichen gleichzeitig (neue Grafik)
+var _funken_nr := 0
+
+## Heilturm (neue Grafik): Plus über einer geheilten Truppe als 3×5-Glyphe wie die Stufenzeichen
+## (StufenZeichen.ZIFFERN["+"]), grün mit hellem Kern. Klassisch das bisherige Plus.
+func heilplus(punkt: Vector2, farbe: Color) -> void:
+	if not Werte.grafik_neu:
+		plus(punkt, farbe)
+		return
+	var neue := 0
+	for p: Array in _pluse:
+		if p.size() > 3:
+			neue += 1
+	if neue >= PLUS_MAX:
+		for i in _pluse.size():
+			if (_pluse[i] as Array).size() > 3:
+				_pluse.remove_at(i)
+				break
+	_pluse.append([punkt, 0.0, farbe, true])
+
+
+func _zeichne_heilplus(p: Array) -> void:
+	var k: float = p[1] / PLUS_SEK
+	var o: Vector2 = (p[0] as Vector2) + Vector2(0, -34 - 24.0 * k)
+	var a := minf(1.0, k * 10.0) * (1.0 - k * k)
+	var reihen: Array = []
+	for r: String in StufenZeichen.ZIFFERN["+"]:
+		reihen.append(r)
+	reihen[2] = "#w#"   # heller Kern
+	_glyphe_px(self, o, reihen, {"#": HEIL, "w": LICHT}, 4.0, a)
+
+
+## Feldlazarett (neue Grafik): Aufsteh-Blitz – Lichtsäule vom Boden, grüner Bodenkreis, darüber ein Kreuz.
+## Klassisch wie bisher die Fläche in der Turmfarbe.
+func aufstehen(punkt: Vector2, farbe: Color) -> void:
+	if not Werte.grafik_neu:
+		flaeche(punkt, Werte.ZELLE * 0.6, farbe)
+		return
+	_obergrenze("lazarett")
+	_ringe.append([punkt, Werte.ZELLE * 0.6, farbe, 0.0, 0.7, "lazarett"])
+
+
+## Instandsetzung (neue Grafik): Schweißfunken am Turm, solange er repariert wird; `menge` 1 = kleiner Stoß.
+## Klassisch nichts (die Fläche beim Abschluss bleibt in turmfeuer).
+func funken(punkt: Vector2, menge: float = 1.0) -> void:
+	if not Werte.grafik_neu:
+		return
+	_obergrenze("funken")
+	_funken_nr += 1
+	_ringe.append([punkt, menge, Color.WHITE, 0.0, 0.55, "funken", float(_funken_nr % 997)])
+
+
+## Heil-Aura (neue Grafik): weiche grüne Pixelwolke aus durchscheinenden Ballen, die sich bis an die Reichweite
+## ausbreitet, in der Mitte ein Kreuz mit hellem Kern.
+func _zeichne_heilaura(m: Vector2, radius: float, k: float) -> void:
+	var px := RASTER
+	m = m.snapped(Vector2(px, px))
+	var e := 1.0 - (1.0 - k) * (1.0 - k)
+	var a := minf(1.0, k * 6.0) * (1.0 - k)
+	var z := float(Werte.ZELLE)
+	for i in 10:
+		var w := TAU * float(i) / 10.0 + _rausch(float(i), m.x) * 0.6
+		var abstand := radius * e * (0.3 + 0.55 * _rausch(float(i) + 3.0, m.y))
+		var p := (m + Vector2.RIGHT.rotated(w) * abstand + Vector2(0, -10.0 * k)).snapped(Vector2(px, px))
+		var r := z * (0.35 + 0.2 * _rausch(float(i) + 7.0, m.x + m.y)) * (0.6 + 0.4 * e)
+		_ring_streifen(self, p, 0.0, r, px, Color(HEIL, 0.26 * a))
+		_ring_streifen(self, p + Vector2(-px, -px) * 2.0, 0.0, r * 0.5, px, Color(LICHT, 0.12 * a))
+	_ring_streifen(self, m, radius * e - 2.0 * px, radius * e - px, px, Color(HEIL, 0.7 * a))
+	_ring_streifen(self, m, radius * e - px, radius * e, px, Color(LICHT, 0.45 * a))
+	var ka := minf(1.0, k * 10.0) * (1.0 if k < 0.6 else (1.0 - k) / 0.4)
+	_glyphe_px(self, m + Vector2(0, -26.0 - 8.0 * k), KREUZ, {"g": HEIL, "w": LICHT}, 4.0, ka)
+
+
+func _zeichne_lazarett(m: Vector2, radius: float, k: float) -> void:
+	var px := RASTER
+	m = m.snapped(Vector2(px, px))
+	var a := 1.0 - k
+	var e := 1.0 - (1.0 - k) * (1.0 - k)
+	_ring_streifen(self, m + Vector2(0, 10), 0.0, radius * e, px, Color(HEIL, 0.35 * a))
+	_ring_streifen(self, m + Vector2(0, 10), radius * e - px, radius * e, px, Color(LICHT, 0.8 * a))
+	# Lichtsäule: breit und weiß, wird schmal und grün
+	var b := snappedf(lerpf(20.0, 4.0, e), 4.0)
+	var h := 84.0 * minf(1.0, k * 5.0)
+	draw_rect(Rect2(m.x - b * 0.5 - 4.0, m.y + 10.0 - h, b + 8.0, h), Color(HEIL, 0.6 * a))
+	draw_rect(Rect2(m.x - b * 0.5, m.y + 10.0 - h, b, h), Color(LICHT, 0.9 * a))
+	_glyphe_px(self, m + Vector2(0, -50.0 - 16.0 * e), KREUZ, {"g": HEIL, "w": LICHT}, 4.0, minf(1.0, k * 8.0) * a)
+
+
+func _zeichne_funken(m: Vector2, menge: float, alter: float, saat: float) -> void:
+	var n := int(10.0 * menge)
+	m += Vector2(0, -12)   # am Turmkörper, nicht am Fuß
+	for i in n:
+		var z1 := _rausch(float(i), saat)
+		var z2 := _rausch(float(i) + 11.0, saat)
+		var leben := 0.25 + 0.3 * z1
+		var t := alter - 0.04 * z2   # nicht alle auf einmal
+		if t < 0.0 or t > leben:
+			continue
+		var w := -PI * 0.5 + (z1 - 0.5) * 2.6
+		var v := (80.0 + 150.0 * z2) * sqrt(menge)
+		var p := m + Vector2(0, -16) + Vector2.RIGHT.rotated(w) * v * t + Vector2(0, 320.0 * t * t)
+		var q := m + Vector2(0, -16) + Vector2.RIGHT.rotated(w) * v * maxf(0.0, t - 0.03) + Vector2(0, 320.0 * maxf(0.0, t - 0.03) * maxf(0.0, t - 0.03))
+		var s := t / leben
+		var c: Color = FUNKE[0] if s < 0.3 else (FUNKE[1] if s < 0.65 else FUNKE[2])
+		draw_rect(Rect2(q.snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), Color(FUNKE[2], 0.85))
+		draw_rect(Rect2(p.snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), c)
+		if s < 0.25:   # weißglühend: ein Pixel Schein ringsum
+			draw_rect(Rect2(p.snapped(Vector2(2, 2)) - Vector2(4, 4), Vector2(8, 8)), Color(FUNKE[1], 0.35))
+
+
+## Geschützturm (neue Grafik, Block E6): kleiner Splitterring am Treffer – ein dünner Ring in der Turmfarbe läuft
+## auf ~22 Pixel auf, acht Splitter fliegen nach außen. Nur aus turmfeuer._turm_schuss (neue Grafik).
+func splitter(punkt: Vector2, art: String) -> void:
+	_obergrenze("splitter")
+	_funken_nr += 1
+	_ringe.append([punkt, 22.0, Color.WHITE, 0.0, 0.28, "splitter", float(_funken_nr % 997), art])
+
+
+func _zeichne_splitter(m: Vector2, radius: float, k: float, r: Array) -> void:
+	var t: Array = turm_toene(str(r[7]) if r.size() > 7 else "geschuetz")
+	var hell := Color(str(t[2]))
+	var mitte := Color(str(t[1]))
+	var e := 1.0 - (1.0 - k) * (1.0 - k)
+	var a := 1.0 - k
+	m = m.snapped(Vector2(2, 2))
+	if k < 0.6:
+		KuppelWaben._ring(self, m, maxf(4.0, radius * e), Color(hell, a))
+	var saat := float(r[6])
+	for i in 8:
+		var w := TAU * (float(i) + _rausch(float(i), saat) * 0.6) / 8.0
+		var p := (m + Vector2.from_angle(w) * radius * (0.4 + 1.1 * e) * (0.7 + 0.5 * _rausch(float(i) + 5.0, saat))).snapped(Vector2(2, 2))
+		var gr := 4.0 if k < 0.4 else 2.0
+		draw_rect(Rect2(p - Vector2(gr, gr) * 0.5 - Vector2(1, 1), Vector2(gr + 2.0, gr + 2.0)), Color(KONTUR, a * a * 0.8))
+		draw_rect(Rect2(p - Vector2(gr, gr) * 0.5, Vector2(gr, gr)), Color(hell if i % 2 == 0 else mitte, a))
+
+
+## Batterie (neue Grafik, Block E6): Druckring – heller Ring mit dunklem Saum läuft über den Wirkungsradius hinaus.
+func _zeichne_druckring(m: Vector2, weite: float, k: float) -> void:
+	var a := 1.0 - k
+	m = m.snapped(Vector2(RASTER, RASTER))
+	_ring_streifen(self, m, weite, weite + RASTER, RASTER, Color(KONTUR, 0.5 * a))
+	_ring_streifen(self, m, weite - RASTER, weite, RASTER, Color(LICHT, 0.85 * a))
+	_ring_streifen(self, m, weite - 3.0 * RASTER, weite - RASTER, RASTER, Color(Color("b4905c"), 0.45 * a))
+
+
+const KUPFER := [Color("573626"), Color("7b5034"), Color("a17045"), Color("d2a866")]   # Myriaden-Kupfer: dunkel → hell
+const SPUR_MAX := 60                 # Spurpunkte, die gezeichnet werden (die neuesten)
+const SCHWEIF_MAX := 40              # Gegner mit Kupfer-Schweif gleichzeitig
+const SCHWEIF_LAENGE := 5
+var _schweife := {}                  # Gegner-ID -> letzte Bodenpunkte (alt → neu)
+
+## Fahnenträger (neue Grafik, Bodenebene): Kupfer-Spur mit Glutpunkten. Der Bonus-Umkreis (FAHNE_SPUR_RADIUS) als
+## lockerer Kupferstaub, der mit der Spur ausdünnt (je Rasterpunkt zählt der frischeste Spurpunkt, nichts stapelt sich),
+## darin die Spur selbst: Kern hell → dunkel und schmaler über FAHNE_SPUR_SEK, darauf flackernde Glut.
+## Gegner im Fahnen-Bonus ziehen einen kleinen Kupfer-Schweif hinter sich her.
+func _male_fahnenspur() -> void:
+	var b := _boden
+	var punkte: Array = _spuren.slice(maxi(0, _spuren.size() - SPUR_MAX))
+	if not punkte.is_empty():
+		var staub := 16.0
+		var r := Werte.FAHNE_SPUR_RADIUS * Werte.ZELLE
+		var feld := {}   # Rasterpunkt -> frischester Anteil
+		for s: Array in punkte:
+			var p: Vector2 = s[0] + FUSS
+			var anteil := clampf(float(s[1]) / float(s[2]), 0.0, 1.0)
+			var y0 := floorf((p.y - r) / staub)
+			var y1 := floorf((p.y + r) / staub)
+			for gy in range(int(y0), int(y1) + 1):
+				var dy := gy * staub - p.y
+				var xa := sqrt(maxf(0.0, r * r - dy * dy))
+				for gx in range(int(floorf((p.x - xa) / staub)), int(floorf((p.x + xa) / staub)) + 1):
+					var key := Vector2i(gx, gy)
+					if anteil > float(feld.get(key, -1.0)):
+						feld[key] = anteil
+		for key: Vector2i in feld:
+			var z := _rausch(float(key.x), float(key.y))
+			var anteil: float = feld[key]
+			if z < 0.35 * anteil:   # dünnt mit der Zeit aus
+				var o := Vector2(key) * staub + Vector2(fposmod(z * 97.0, 2.0) * 4.0, fposmod(z * 53.0, 2.0) * 4.0)
+				b.draw_rect(Rect2(o, Vector2(4, 4)), KUPFER[1] if z > 0.15 * anteil else KUPFER[2])
+		# Spur: älteste zuerst, die frischen liegen oben; jeder Punkt wird mit seinem Vorgänger desselben Trägers
+		# (0,2 s älter, nah) zu einem Band verbunden. Erst alle Ränder, dann alle Kerne (sonst schneiden Ränder ins Band).
+		var takt := floorf(Time.get_ticks_msec() / 125.0)
+		for lage in 2:
+			for i in punkte.size():
+				var s: Array = punkte[i]
+				var p: Vector2 = (s[0] + FUSS).snapped(Vector2(RASTER, RASTER))
+				var anteil := clampf(float(s[1]) / float(s[2]), 0.0, 1.0)
+				var stufe := clampi(int(anteil * 3.0), 0, 2)   # a17045 frisch → 7b5034 → 573626
+				var breite := RASTER * (1.0 + roundf(anteil))
+				var vor := p
+				for j in range(i - 1, maxi(-1, i - 6), -1):
+					var v: Array = punkte[j]
+					if absf(float(v[1]) - float(s[1]) - 0.2) < 0.08 and (v[0] as Vector2).distance_to(s[0]) < 64.0:
+						vor = (v[0] + FUSS).snapped(Vector2(RASTER, RASTER))
+						break
+				var schritte := maxi(1, int(ceilf(p.distance_to(vor) / (RASTER * 2.0))))
+				for n in schritte:
+					var q := vor.lerp(p, float(n + 1) / float(schritte)).snapped(Vector2(RASTER, RASTER))
+					if lage == 0:
+						_ring_streifen(b, q, 0.0, breite + RASTER, RASTER, Color(KUPFER[0], minf(1.0, anteil * 3.0)))
+					else:
+						_ring_streifen(b, q, 0.0, breite, RASTER, KUPFER[stufe])
+		for s: Array in punkte:
+			var p: Vector2 = (s[0] + FUSS).snapped(Vector2(RASTER, RASTER))
+			var anteil := clampf(float(s[1]) / float(s[2]), 0.0, 1.0)
+			var z := _rausch(p.x * 0.1, p.y * 0.1)
+			if anteil > 0.15 and _rausch(z * 31.0, takt) < 0.4 + 0.5 * anteil:
+				var g := p + Vector2(roundf(z * 4.0 - 2.0), roundf(fposmod(z * 13.0, 3.0) - 1.0)) * RASTER * 0.5
+				b.draw_rect(Rect2(g.snapped(Vector2(2, 2)) - Vector2(2, 2), Vector2(4, 4)), GLUT[2])   # Glut e8945a
+				if anteil > 0.7:
+					b.draw_rect(Rect2(g.snapped(Vector2(2, 2)) - Vector2(1, 1), Vector2(2, 2)), GLUT[3])
+	_male_schweife(b)
+
+
+func _male_schweife(b: CanvasItem) -> void:
+	var sp := get_parent()
+	var liste: Variant = sp.get("gegner") if sp != null else null
+	if not (liste is Array):
+		_schweife.clear()
+		return
+	var gesehen := {}
+	for g in liste:
+		if gesehen.size() >= SCHWEIF_MAX:
+			break
+		if not is_instance_valid(g) or not g.has_method("im_fahnenbonus") or not g.im_fahnenbonus():
+			continue
+		var id: int = g.get_instance_id()
+		gesehen[id] = true
+		var pos: Vector2 = (g as Node2D).position + FUSS
+		var spur: Array = _schweife.get(id, [])
+		if spur.is_empty() or (spur[-1] as Vector2).distance_to(pos) > 6.0:
+			spur.append(pos)
+			if spur.size() > SCHWEIF_LAENGE:
+				spur.pop_front()
+		_schweife[id] = spur
+		# Schweif: vom Gegner nach hinten ein Band aus Pixeln, vorn Glut und breit, hinten dunkles Kupfer und schmal
+		var weg: Array = spur.duplicate()
+		weg[-1] = pos
+		var gesamt := 0.0
+		for i in range(weg.size() - 1, 0, -1):
+			var a: Vector2 = weg[i]
+			var c: Vector2 = weg[i - 1]
+			var stuecke := maxi(1, int(a.distance_to(c) / 4.0))
+			for n in stuecke:
+				var q := a.lerp(c, float(n) / float(stuecke)).snapped(Vector2(2, 2))
+				var t := clampf((gesamt + a.distance_to(q)) / 44.0, 0.0, 1.0)
+				if t >= 1.0:
+					break
+				var gr := 6.0 if t < 0.35 else (4.0 if t < 0.7 else 2.0)
+				var f: Color = GLUT[2] if t < 0.2 else (KUPFER[2] if t < 0.55 else KUPFER[1])
+				b.draw_rect(Rect2(q - Vector2(gr, gr) * 0.5 + Vector2(0, 2), Vector2(gr, gr)), Color("0c0103", 0.6))
+				b.draw_rect(Rect2(q - Vector2(gr, gr) * 0.5, Vector2(gr, gr)), f)
+			gesamt += a.distance_to(c)
+	for id in _schweife.keys():
+		if not gesehen.has(id):
+			_schweife.erase(id)
+
+
+## Eisrest und Eisplatten am Boden (neue Grafik, Bodenebene: liegt unter den Figuren, Mauerfelder bleiben frei).
+## Eisrest: kleine Eiskristalle unter jedem vom Frost gebremsten Gegner; sie werden weniger, je mehr die Bremse
+## abläuft. Eisplatte: Schockfrost, zerspringt am Ende.
+func _male_eis() -> void:
+	var sp := get_parent()
+	var liste: Variant = sp.get("gegner") if sp != null else null
+	var mit_platte := {}
+	for p: Array in _platten:
+		var g: Variant = p[0]
+		if not is_instance_valid(g):
+			continue
+		mit_platte[g] = true
+		var ort: Vector2 = ((g as Node2D).position + FUSS).snapped(Vector2(2, 2))
+		if _verdeckt(ort):
+			continue
+		var rest := float(p[1]) / maxf(0.01, float(p[2]))
+		var stufe := 0 if rest > 0.45 else (1 if rest > 0.18 else 2)
+		var tex := _eisbild("platte", stufe)
+		_boden.draw_texture(tex, ort - tex.get_size() * 0.5, Color(1, 1, 1, clampf(rest / 0.18, 0.4, 1.0) if stufe == 2 else 1.0))
+	if not (liste is Array):
+		return
+	var n := 0
+	for g: Variant in liste:
+		if n >= EISREST_MAX:
+			break
+		if not is_instance_valid(g) or mit_platte.has(g):
+			continue
+		var gf := float((g as Object).get("gefroren"))
+		if gf <= 0.0:
+			continue
+		var ort: Vector2 = ((g as Node2D).position + FUSS).snapped(Vector2(2, 2))
+		if _verdeckt(ort):
+			continue
+		n += 1
+		var a := clampf(gf / 1.2, 0.0, 1.0)   # verblasst in der letzten Zeit der Bremse
+		var stufe := 0 if a > 0.66 else (1 if a > 0.33 else 2)
+		var tex := _eisbild("rest%d" % (int((g as Object).get_instance_id()) % 4), stufe)
+		_boden.draw_texture(tex, ort - tex.get_size() * 0.5, Color(1, 1, 1, lerpf(0.45, 1.0, a * 3.0) if stufe == 2 else 1.0))
+
+
+## Eisbilder einmal im Code malen (Pixel = 1 Sprite-Pixel, gezeichnet in doppelter Größe über die halbe Bildgröße als
+## Versatz): "rest0"–"rest3" Eisreste in drei Stufen (voll, halb, wenig), "platte" Eisplatte (ganz, gesprungen, zerfallen).
+var _eisbilder := {}
+
+func _eisbild(name: String, stufe: int) -> Texture2D:
+	var schl := "%s|%d" % [name, stufe]
+	if not _eisbilder.has(schl):
+		var bild: Image = _male_eisplatte(stufe) if name == "platte" else _male_eisrest(int(name.substr(4)), stufe)
+		bild.resize(bild.get_width() * 2, bild.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		_eisbilder[schl] = ImageTexture.create_from_image(bild)
+	return _eisbilder[schl]
+
+
+## Eisrest: flacher Reif-Fleck mit ausgefranstem Rand (innen Eisblau, Rand dunkler, oben links Glanzpixel), darauf
+## kleine aufrechte Eiszacken mit Kontur. Stufe 1 kleiner, Stufe 2 nur noch Schollen.
+static func _male_eisrest(variante: int, stufe: int) -> Image:
+	var b := 14
+	var h := 8
+	var bild := Image.create(b * 2, h * 2, false, Image.FORMAT_RGBA8)   # Mitte = Fußpunkt
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7919 + variante * 104729
+	var phasen := [rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU]
+	var rx: float = [11.5, 8.5, 7.0][stufe]
+	var ry: float = [4.6, 3.6, 3.2][stufe]
+	for y in h * 2:
+		for x in b * 2:
+			var dx := (float(x) + 0.5 - b) / rx
+			var dy := (float(y) + 0.5 - h) / ry
+			var w := atan2(dy, dx)
+			var rand := 1.0 + 0.16 * sin(w * 3.0 + phasen[0]) + 0.1 * sin(w * 5.0 + phasen[1])
+			var d := sqrt(dx * dx + dy * dy) / rand
+			if d > 1.0:
+				continue
+			if stufe == 2 and _rausch(floorf(x / 3.0) + variante, floorf(y / 2.0)) < 0.5:
+				continue   # nur noch Schollen
+			var c: Color = EIS[1]
+			if d > 0.72:
+				c = EIS[0]
+			elif dy < -0.1 and dx < 0.2 and _rausch(float(x) + variante * 7.0, float(y)) > 0.72:
+				c = EIS[3]
+			elif _rausch(float(x) * 1.7 + variante, float(y) * 2.3) > 0.86:
+				c = EIS[2]
+			bild.set_pixel(x, y, c)
+	# Eiszacken: unten 2 Pixel breit, oben eine Spitze, mit Kontur
+	var punkte := {}
+	var zacken: int = [3, 2, 0][stufe]
+	for i in zacken:
+		var zx := int(b + (float(i) - (zacken - 1) * 0.5) * rx * 0.62 + rng.randi_range(-1, 1))
+		var zy := int(h + rng.randi_range(-1, 1))
+		var hoch := rng.randi_range(3, 4)
+		for k in hoch - 1:
+			punkte[Vector2i(zx, zy - k)] = EIS[3] if k > 0 else EIS[2]
+			punkte[Vector2i(zx + 1, zy - k)] = EIS[2] if k > 0 else EIS[0]
+		punkte[Vector2i(zx + (i % 2), zy - hoch + 1)] = EIS[3]
+	_mit_kontur(bild, punkte)
+	return bild
+
+
+static func _male_eisplatte(stufe: int) -> Image:
+	var b := 15
+	var h := 8
+	var bild := Image.create(b * 2, h * 2, false, Image.FORMAT_RGBA8)
+	var punkte := {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31337
+	for y in range(1, h * 2 - 1):
+		for x in range(1, b * 2 - 1):
+			var dx := (float(x) + 0.5 - b) / float(b - 1)
+			var dy := (float(y) + 0.5 - h) / float(h - 1)
+			var d := dx * dx + dy * dy
+			if d > 1.0:
+				continue
+			var c: Color = EIS[1]
+			if dy < -0.35 and d > 0.55:
+				c = EIS[3]          # helle Oberkante (Licht von oben)
+			elif dy > 0.3 and d > 0.5:
+				c = EIS[0]          # dunkle Unterkante
+			elif (x + y * 3) % 11 == 0 or (dx < -0.2 and dy < 0.0 and d < 0.3):
+				c = EIS[2]          # Glanz
+			punkte[Vector2i(x, y)] = c
+	if stufe >= 1:
+		# Sprünge: zwei helle Linien von der Mitte aus
+		for richtung: Vector2 in [Vector2(1.0, 0.35), Vector2(-0.8, 0.5), Vector2(0.3, -1.0)]:
+			var p := Vector2(b, h)
+			for i in 12:
+				p += richtung.normalized()
+				var q := Vector2i(p.round())
+				if punkte.has(q):
+					punkte[q] = EIS[3] if stufe == 1 else Color(0, 0, 0, 0)
+	if stufe >= 2:
+		# zerfallen: nur Schollen bleiben, die äußeren fliegen weg
+		for q: Vector2i in punkte.keys():
+			var dx := (float(q.x) - b) / float(b)
+			var dy := (float(q.y) - h) / float(h)
+			if dx * dx + dy * dy > 0.45 and ((q.x / 3 + q.y / 2) % 2 == 0):
+				punkte.erase(q)
+	_mit_kontur(bild, punkte)
+	return bild
+
+
+## Punkte (Vector2i -> Farbe) ins Bild, rundum 1 Pixel Kontur #150520 (Diagonalen ausgenommen); durchsichtige Punkte
+## bleiben Lücken.
+static func _mit_kontur(bild: Image, punkte: Dictionary) -> void:
+	for q: Vector2i in punkte:
+		if (punkte[q] as Color).a <= 0.0:
+			continue
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n := q + d
+			if n.x >= 0 and n.y >= 0 and n.x < bild.get_width() and n.y < bild.get_height() and not punkte.has(n):
+				bild.set_pixel(n.x, n.y, KONTUR)
+	for q: Vector2i in punkte:
+		if q.x >= 0 and q.y >= 0 and q.x < bild.get_width() and q.y < bild.get_height():
+			bild.set_pixel(q.x, q.y, punkte[q])
 
 
 ## Kurzer Kreis für einen Flächentreffer.
@@ -288,6 +943,7 @@ func leeren() -> void:
 	leucht.clear()
 	_braende.clear()
 	_gele.clear()
+	_platten.clear()
 	_fx.clear()
 	_geschosse.clear()
 
@@ -309,6 +965,10 @@ func _physics_process(_takt: float) -> void:
 	for p in _pluse:
 		p[1] += delta
 	_pluse = _pluse.filter(func(p): return p[1] < PLUS_SEK)
+	if not _platten.is_empty():
+		for p in _platten:
+			p[1] -= delta
+		_platten = _platten.filter(func(p): return p[1] > 0.0 and is_instance_valid(p[0]))
 	for w in _warnungen:
 		w[1] -= delta
 	_warnungen = _warnungen.filter(func(w): return w[1] > 0.0)
@@ -378,8 +1038,14 @@ static func leucht_lage(l: Array, t: float) -> Array:
 
 func _bolzen_einschlag(b: Array) -> void:
 	var m: Vector2 = b[1]
-	welle(m, b[3], BATTERIE_FARBE, "batterie", 0.55)
+	var r: float = b[3] * (1.2 if Werte.grafik_neu else 1.0)   # 1.12. (Block E6): neue Grafik größer
+	welle(m, r, BATTERIE_FARBE, "batterie", 0.55)
 	welle(m, b[3] * 0.55, Color.WHITE, "", 0.25)
+	if Werte.grafik_neu:
+		_obergrenze("druckring")
+		_ringe.append([m, r * 1.3, BATTERIE_FARBE, 0.0, 0.4, "druckring"])   # Druckring über den Wirkungsradius hinaus
+		if _fx.filter(func(f): return f["n"] == "staub").size() < 6:   # höchstens 6 Staubwolken gleichzeitig
+			fx("staub", m + Vector2(0, 30.0 * r / 70.0), r / 70.0)   # Staubring (pixelfx impacts/blunt-hit), um den Einschlag
 	wackeln = maxf(wackeln, 3.0)
 
 
@@ -490,6 +1156,9 @@ func _boden_pflegen() -> void:
 
 func _male_boden() -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
+	if Werte.grafik_neu:
+		_male_eis()   # Block E1: Eisrest und Eisplatten unter den Gegnern
+		_male_fahnenspur()   # Block E5: Kupfer-Spur des Fahnenträgers und Schweif der Gegner im Bonus
 	for w in _wolken:
 		_zeichne_rauch_boden(w[0], w[1], w[2], w[3], jetzt)
 	_teppich.clear()
@@ -847,7 +1516,7 @@ func _draw() -> void:
 		draw_line(s[0], s[1], Color(s[2], 0.35), s[4] + 4.0)
 		draw_line(s[0], s[1], s[2], s[4])
 	_zeichne_lanzen()
-	for s in _spuren:
+	for s in (_spuren if not Werte.grafik_neu else []):   # neue Grafik: _male_fahnenspur (Block E5)
 		var anteil := clampf(s[1] / s[2], 0.0, 1.0)
 		draw_rect(Rect2(s[0] + Vector2(-10, 6), Vector2(20, 8)), Color(1.0, 0.35, 0.82, 0.38 * anteil))
 		draw_rect(Rect2(s[0] + Vector2(-4, 8), Vector2(8, 4)), Color(1.0, 0.8, 0.95, 0.5 * anteil))
@@ -911,6 +1580,7 @@ const FX := {
 	"spreng": ["spreng", 130, 120, 55, 8, 65, 103, 15, false, 0, 2],
 	"heil": ["heil", 256, 136, 45, 5, 128, 104, 15, false, 0],
 	"rauch": ["rauch", 130, 88, 61, 7, 65, 78, 12, false, 0, 2],
+	"staub": ["staub", 128, 88, 28, 5, 64, 72, 30, false, 0],   # 1.12. (Block E6): pixelfx impacts/blunt-hit in Erdtönen, auf palette.png reduziert
 }
 var _fx_blaetter := {}
 var _fx: Array = []        # {"n", "pos", "t", "gr", "flip", "rot"} – einmalige Effekte
@@ -972,7 +1642,7 @@ var _fx_kenn := {}
 const FX_TOENE := {"glut": ["7a4a2f", "d0503a", "e8945a"]}   # eigene Töne für Turm-Effekte (Lanze: Waffenglut)
 
 func _fx_blatt_kenn(n: String, kenn: String) -> Texture2D:
-	if kenn == "" or not (TruppenGrafik.KENNFARBE.has(kenn) or FX_TOENE.has(kenn)):
+	if kenn == "" or not (TruppenGrafik.KENNFARBE.has(kenn) or FX_TOENE.has(kenn) or kenn.begins_with("turm:")):
 		return _fx_blatt(n)
 	var schluessel := n + "|" + kenn
 	if not _fx_kenn.has(schluessel):
@@ -980,8 +1650,10 @@ func _fx_blatt_kenn(n: String, kenn: String) -> Texture2D:
 		if b.is_compressed():
 			b.decompress()
 		b.convert(Image.FORMAT_RGBA8)
-		var t: Array = FX_TOENE[kenn] if FX_TOENE.has(kenn) else TruppenGrafik.KENNFARBE[kenn]
+		var t: Array = FX_TOENE[kenn] if FX_TOENE.has(kenn) else (turm_toene(kenn.substr(5)) if kenn.begins_with("turm:") else TruppenGrafik.KENNFARBE[kenn])
 		var toene := [Color(str(t[0])), Color(str(t[1])), Color(str(t[2])), Color("e5e8e7")]
+		if kenn.begins_with("turm:"):
+			toene[3] = Color(str(t[2]))   # Block E6: Turmtreffer ganz in der Turmfarbe, auch die hellen Striche
 		for y in b.get_height():
 			for x in b.get_width():
 				var c := b.get_pixel(x, y)
@@ -993,6 +1665,38 @@ func _fx_blatt_kenn(n: String, kenn: String) -> Texture2D:
 				b.set_pixel(x, y, neu)
 		_fx_kenn[schluessel] = ImageTexture.create_from_image(b)
 	return _fx_kenn[schluessel]
+
+
+## 1.12. (Block E6): dunkler, mittlerer und heller Ton einer Turmart aus ihrer Farbe (TURMARTEN.farbe), je auf die
+## nächste Farbe aus palette.png gesetzt (STIL.md). Einmal je Turmart berechnet.
+static var _turm_toene := {}
+static var _palette: Array[Color] = []
+
+static func turm_toene(art: String) -> Array:
+	if _turm_toene.has(art):
+		return _turm_toene[art]
+	if _palette.is_empty():
+		var pal: Image = (load(Werte.NEU + "palette.png") as Texture2D).get_image()
+		if pal.is_compressed():
+			pal.decompress()
+		for y in pal.get_height():
+			for x in pal.get_width():
+				var c := pal.get_pixel(x, y)
+				if c.a > 0.5 and not _palette.has(Color(c, 1.0)):
+					_palette.append(Color(c, 1.0))
+	var f := Color(str(Werte.TURMARTEN.get(art, {}).get("farbe", "7fe0ff")))
+	var toene: Array = []
+	for c: Color in [f.darkened(0.5), f.darkened(0.2), f.lightened(0.1)]:
+		var beste: Color = c
+		var abstand := INF
+		for p: Color in _palette:
+			var d := (c.r - p.r) * (c.r - p.r) * 0.3 + (c.g - p.g) * (c.g - p.g) * 0.59 + (c.b - p.b) * (c.b - p.b) * 0.11
+			if d < abstand:
+				abstand = d
+				beste = p
+		toene.append(beste.to_html(false))
+	_turm_toene[art] = toene
+	return toene
 
 
 func _fx_weiter(delta: float) -> void:

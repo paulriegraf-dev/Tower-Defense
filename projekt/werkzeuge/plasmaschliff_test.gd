@@ -158,7 +158,7 @@ func _teil_krone() -> bool:
 			_p["t"] = 0.0
 		"moerser":
 			_krone_setzen(krone)
-			if float(_p["t"]) >= Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.1:
+			if float(_p["t"]) >= Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.1:   # H3 (1.12.): mit Vorlauf
 				var m := h.protokoll.slice(int(_p["ab"])).filter(func(e: Dictionary) -> bool: return str(e.get("was", "")) == "moerser")
 				var ok := not m.is_empty()
 				var text := "kein Mörser"
@@ -207,7 +207,7 @@ func _teil_krone() -> bool:
 			_p["t"] = 0.0
 		"praller":
 			_krone_setzen(krone)
-			if float(_p["t"]) >= Werte.BOSS_PLASMA_PRALL_ANSAGE + 0.3:
+			if float(_p["t"]) >= Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_PLASMA_PRALL_ANSAGE + 0.3:   # H3: mit Vorlauf
 				var hp := h.protokoll.slice(int(_p["ab"])).filter(func(e: Dictionary) -> bool: return str(e.get("was", "")) == "hochpraller")
 				pruefe(hp.size() == 1 and absf(float(hp[0]["h1"]) - (spiel.hd.H + 0.5)) < 0.05, "Abpraller gegen die Krone: %d Hochpraller auf Höhe %.2f" % [hp.size(), float(hp[0]["h1"]) if not hp.is_empty() else -1.0])
 				return _fertig()

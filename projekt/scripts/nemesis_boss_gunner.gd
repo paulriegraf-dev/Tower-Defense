@@ -31,6 +31,30 @@ var krone_zeit := 0.0              # … und die Zeit oben (s)
 var _oben := false
 var _oben_t := 0.0
 var _ohne_sicht_t := 0.0
+var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
+const BLATT := "res://assets/neu/truppen/gun_boss.png"
+const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6}
+## H3: Hauptangriffe mit Vorlauf (Klang, Ausholen; nach BOSS_ANSAGE_VORLAUF tippt der Name, die Markierung beginnt)
+const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve"}
+
+
+## H3: eigenes Boss-Blatt (schwere Schulterkanone), der Look der Person darauf.
+func einrichten_figur(e: Einheit) -> void:
+	bild.anziehen(e, BLATT, MOVE_ZEILEN, int(h.person.get("look", -1)))
+
+
+func vorlauf(art: String) -> float:
+	return Werte.BOSS_ANSAGE_VORLAUF if NAMEN.has(art) else 0.0
+
+
+func vorlauf_beginnt(art: String) -> void:
+	Ton.am_ort(spiel, "tc-heavy" if art == "minigun" else "tc-arc", h.einheit.position)
+	if art in ["minigun", "salve4"]:
+		bild.ausholen(art)   # Jagdanker und Sturmring holen erst aus, wenn er steht (nach Anlauf)
+
+
+func angriff_name(art: String) -> String:
+	return tr(str(NAMEN.get(art, "")))
 
 
 func abstand(grund: float) -> float:
@@ -141,7 +165,7 @@ func beginne(art: String) -> bool:
 				a["phase"] = "anker_lauf"
 				_protokoll("anker_lauf")
 			else:
-				_anker_ansage()
+				_anker_ansage(false)   # H3: der Klang kam im Vorlauf
 			return true
 		"salve4":   # I-3: 4er-Salve – folgt sie auf eine 4er-Salve, erst ein Seitschritt (neue Linie aus neuem Winkel)
 			if h._letzte.size() >= 2 and str(h._letzte[-2]) == "salve4":
@@ -153,7 +177,7 @@ func beginne(art: String) -> bool:
 					a["nach"] = nach
 					_protokoll("salve4_seit")
 					return true
-			_salve4_ansage()
+			_salve4_ansage(false)   # H3: der Klang kam im Vorlauf
 			return true
 		"sturmring":   # I-2: Anlauf (Tempo × BOSS_GUNNER_STURM_TEMPO), dann Kreis und Schlag, danach die Ringsalve
 			a["teil"] = "typ"
@@ -161,14 +185,12 @@ func beginne(art: String) -> bool:
 			a["ring_nr"] = 0
 			if e.zustand == Einheit.Zustand.AUF_POSTEN:
 				_herab_springen(a)   # I-5: der Sturm beginnt mit dem Absprung von der Krone
-			Ton.am_ort(spiel, "tc-arc", e.position)
-			return true
+			return true   # (H3: der Klang kam im Vorlauf)
 		"minigun":
 			a["teil"] = "typ"
 			a["phase"] = "an"
 			e._sprite.angriff(Werte.BOSS_GUNNER_MINIGUN_ANLAUF + Werte.BOSS_GUNNER_MINIGUN_SEK)
-			Ton.am_ort(spiel, "tc-heavy", e.position)
-			return true
+			return true   # (H3: der Klang kam im Vorlauf)
 		"sprint":   # G2-4: Anlauf-Ducken, der Weg quer zu Brakk liegt rot am Boden
 			a["um"] = Werte.BOSS_GUNNER_SPRINT_ANSAGE
 			e._sprite.angriff(Werte.BOSS_GUNNER_SPRINT_ANSAGE + Werte.BOSS_GUNNER_SPRINT_SEK)
@@ -191,7 +213,7 @@ func beginne(art: String) -> bool:
 
 ## I-3 (27.11., Paul): 4er-Salve – Ansage BOSS_GUNNER_SALVE4_ANSAGE s (Waffe hoch, Aufleuchten, eine Linie am Boden auf Brakks
 ## vorausberechnete Position), dann vier Schüsse im Takt entlang der Linie (höchstens zwei Treffer). Ausweichen: Tumble quer.
-func _salve4_ansage() -> void:
+func _salve4_ansage(ton: bool = true) -> void:
 	var a := h.angriff
 	var e := h.einheit
 	a["teil"] = "ansage"
@@ -200,7 +222,9 @@ func _salve4_ansage() -> void:
 	a["linie"] = vierer_linie(e, Werte.BOSS_GUNNER_SALVE4_ANSAGE, ROT)
 	e._sprite.angriff(Werte.BOSS_GUNNER_SALVE4_ANSAGE + Werte.BOSS_GUNNER_SALVE4_TAKT * 4.0)
 	bg.aufblitzen((a["linie"] as Dictionary)["m"] as Vector2, ROT)
-	Ton.am_ort(spiel, "tc-arc", e.position)
+	if ton:
+		Ton.am_ort(spiel, "tc-arc", e.position)
+	bild.ausholen("salve4")   # H3
 	_protokoll("salve4_linie", {"dir": ((a["linie"] as Dictionary)["dirs"] as Array)[0], "von": e.position})
 
 
@@ -246,7 +270,7 @@ func _vierer_schuss(l: Dictionary, menge: float, zaehl: String, gruppe: int, far
 
 
 ## I-1 (27.11., Paul): Jagdanker – Ausholen (BOSS_GUNNER_ANKER_ANSAGE s), das Seil zeigt die Richtung, Ton.
-func _anker_ansage() -> void:
+func _anker_ansage(ton: bool = true) -> void:
 	var a := h.angriff
 	var e := h.einheit
 	var k := _brakk()
@@ -260,7 +284,9 @@ func _anker_ansage() -> void:
 	var ende := e.position + r * minf(anker_weite() * Werte.ZELLE, e.position.distance_to(k.position) + Werte.ZELLE)
 	bg._balken(bg._zu3d(e.position, h.markierung_h() + 0.02), bg._zu3d(ende, h.markierung_h() + 0.02), ROT, 0.09, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))   # wo das Seil hinfliegt
 	bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er() + 0.4), bg._zu3d(h._muendung(r) + r * 0.6 * Werte.ZELLE, h._hoehe_er() + 0.4), SEIL, 0.08, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))
-	Ton.am_ort(spiel, "tc-arc", e.position)
+	if ton:
+		Ton.am_ort(spiel, "tc-arc", e.position)
+	bild.ausholen("anker")   # H3
 	if not h.gesagt.has("jagdanker"):   # erstes Mal je Lauf
 		h.gesagt["jagdanker"] = true
 		spiel.melde(tr("Jagdanker – Brakks Anker, umgebaut: er holt dich zu ihm."), 4.0)
@@ -283,6 +309,7 @@ func hud_zeile() -> String:
 
 
 func feuer(art: String, k: Kommandant) -> bool:
+	bild.abfeuern(art)   # H3
 	var a := h.angriff
 	match art:
 		"ringsalve":
@@ -409,6 +436,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 					ziel = ziel.clamp(h.kampfplatz.rechteck.position + rand, h.kampfplatz.rechteck.end - rand)
 				a["phase"] = "sturm_ansage"
 				a["t"] = 0.0
+				bild.ausholen("sturmring")   # H3
 				a["von"] = e.position
 				a["nach"] = ziel
 				e._sprite.bewegt(false)
@@ -427,6 +455,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			if t >= Werte.BOSS_GUNNER_STURM_ANSAGE:
 				e._sprite.modulate = Color.WHITE
 				a["angesagt"] = Werte.BOSS_GUNNER_STURM_ANSAGE
+				h.ansage_treffer()   # H3
+				bild.abfeuern("sturmring")
 				_sturm_schlag(k)
 				a["phase"] = "sturm_ringe"
 				a["t"] = 0.0
@@ -506,6 +536,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 		"an":
 			e._sprite.bewegt(false)
 			if t >= Werte.BOSS_GUNNER_MINIGUN_ANLAUF:
+				h.ansage_treffer()   # H3
+				bild.abfeuern("minigun")
 				a["phase"] = "feuer"
 				a["t"] = 0.0
 				a["angesagt"] = Werte.BOSS_GUNNER_MINIGUN_ANLAUF
@@ -669,6 +701,9 @@ func _nachladen_zeigen() -> void:
 
 ## Ab der dritten Lichtsäule: mit 50 % aus dem Kreis tumbeln.
 func immer(_dt: float, _k: Kommandant) -> void:
+	bild.weiter(_dt)   # H3
+	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+		bild.ende()
 	_nachladen_zeigen()
 	_krone_pflegen(_dt, _k)   # I-5
 	var ego: EgoModus = spiel.ego
@@ -733,4 +768,5 @@ func zaehlung_extra() -> Dictionary:
 
 ## Duell vorbei: der Reichweitenring verschwindet.
 func ende() -> void:
+	bild.ende()
 	reichweite_weg()

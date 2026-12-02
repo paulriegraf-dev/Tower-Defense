@@ -18,6 +18,14 @@ var schuetzen: Array = []        # je {"e": Einheit, "z": Vector2i, "in": Sekund
 var laser_schaden := 0.0         # Prüfung: Schaden des Strahls (Anteile eines Treffers)
 var _salve_nr := 0                # H-2: Nummer der Salve …
 var _wellen := {}                # … je Salve: {Welle: Linien} (salve_linien)
+var bild := NemesisBossbild.new()  # H3: Boss-Blatt mit Move-Zeilen
+const BLATT := "res://assets/neu/truppen/sni_boss.png"
+const MOVE_ZEILEN := {"salve": 3, "laser": 4, "sturm": 5, "reihe": 6, "zielmarkierung": 7}
+
+
+## H3 (1.12., Paul): eigenes Boss-Blatt (Poncho, langes Visier-Gewehr), der Look der Person darauf.
+func einrichten_figur(e: Einheit) -> void:
+	bild.anziehen(e, BLATT, MOVE_ZEILEN, int(h.person.get("look", -1)))
 
 
 func abstand(grund: float) -> float:
@@ -97,6 +105,28 @@ func kann(art: String, _abstand: float) -> bool:
 	return art != "zielmarkierung" or not marke_gesetzt
 
 
+## H3 (1.12., Paul): Hauptangriffe mit Vorlauf – Klang und Ausholen, nach BOSS_ANSAGE_VORLAUF tippt der Name ein und die
+## Bodenmarkierung beginnt (Salve-Linien 0,5 s, Laser-Linie 0,8 s, Sturmkreis 0,8 s, Reihen 0,8 s vor dem Treffer).
+const NAMEN := {"salve": "Salve", "laser": "Laservisier", "sturm": "Sturm", "reihe": "Reihenwelle", "zielmarkierung": "Zielmarkierung"}
+
+
+func vorlauf(art: String) -> float:
+	return Werte.BOSS_ANSAGE_VORLAUF if NAMEN.has(art) else 0.0
+
+
+func vorlauf_beginnt(art: String) -> void:
+	if art == "zielmarkierung":
+		Ton.spiele(spiel, "tc-arc", 0.0)   # Funkton
+	else:
+		Ton.am_ort(spiel, "tc-arc", h.einheit.position)
+	if art != "laser":
+		bild.ausholen(art)   # beim Laservisier erst, wenn er steht und zielt
+
+
+func angriff_name(art: String) -> String:
+	return tr(str(NAMEN.get(art, "")))
+
+
 ## Ringe für Salve (Durchschlag, Wirbel) wirken auf seine Salve in Wellen; eine Kugel hat er nicht.
 func ring_angriff(art: String) -> String:
 	return art if art == "salve" else ""
@@ -112,8 +142,7 @@ func beginne(art: String) -> bool:
 			h.einheit._sprite.angriff(Werte.BOSS_SNIPER_SALVE_ANSAGE + Werte.BOSS_SNIPER_SALVE_TAKT * Werte.BOSS_SNIPER_SALVE_WELLEN)
 			_salve_nr += 1
 			_wellen[_salve_nr] = {0: _linien(Werte.BOSS_SNIPER_SALVE_ANSAGE)}
-			bg.aufblitzen(h._muendung(a["richtung"] as Vector2), ROT)
-			Ton.am_ort(spiel, "tc-arc", h.einheit.position)
+			bg.aufblitzen(h._muendung(a["richtung"] as Vector2), ROT)   # (H3: der Klang kam schon im Vorlauf)
 			return true
 		"laser":
 			a["teil"] = "typ"
@@ -123,19 +152,18 @@ func beginne(art: String) -> bool:
 			# H-1 (27.11., Paul): Ansage – er rammt den Gewehrkolben in den Boden (Ton, HUD „Boden bricht – hoch oder drüber!“)
 			a["um"] = Werte.BOSS_REIHE_ANSAGE
 			h.einheit._sprite.angriff(Werte.BOSS_REIHE_ANSAGE)
-			Ton.am_ort(spiel, "tc-arc", h.einheit.position)
-			_protokoll("reihe_ansage")
+			_protokoll("reihe_ansage")   # (H3: der Klang kam schon im Vorlauf)
 			return true
 		"zielmarkierung":
 			a["um"] = Werte.BOSS_SNIPER_MARKE_ANSAGE
-			h.einheit._sprite.angriff(Werte.BOSS_SNIPER_MARKE_ANSAGE)
-			Ton.spiele(spiel, "tc-arc", 0.0)   # Funkton
+			h.einheit._sprite.angriff(Werte.BOSS_SNIPER_MARKE_ANSAGE)   # (H3: der Funkton kam schon im Vorlauf)
 			spiel.melde(tr("%s funkt: „Zielmarkierung – Stellungen!“") % str(h.person["name"]), 3.0)
 			return true
 	return false
 
 
 func feuer(art: String, _k: Kommandant) -> bool:
+	bild.abfeuern(art)   # H3
 	match art:
 		"salve":
 			# H-2: jede weitere Welle kündigt ihre eigenen Linien BOSS_SNIPER_SALVE_LINIEN_VOR s vorher an (neu berechnet)
@@ -213,6 +241,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 					h.fenster()   # nicht hingekommen: kein Strahl
 					return
 				a["phase"] = "ziel"
+				bild.ausholen("laser")   # H3: Anlegen
 				a["t"] = 0.0
 				Ton.am_ort(spiel, "tc-rail", e.position)   # H-6: Aufladeton
 				_protokoll("laser_ziel")
@@ -237,6 +266,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				bg.aufblitzen(h._muendung((k.position - e.position).normalized()), ROT)   # das Visier blinkt an der Mündung
 			if t >= Werte.BOSS_SNIPER_LASER_ZIELEN:
 				e._sprite.modulate = Color.WHITE
+				h.ansage_treffer()   # H3: der Name verschwindet mit dem Strahl
+				bild.abfeuern("laser")
 				a["phase"] = "strahl"
 				a["t"] = 0.0
 				a["angesagt"] = Werte.BOSS_SNIPER_LASER_ZIELEN
@@ -326,6 +357,9 @@ func _stellung_da(z: Vector2i) -> void:
 ## Die Schützen der Zielmarkierung: Aufleuchten, dann ein sichtbarer Schuss auf Brakk. Gefallene kommen nicht wieder.
 func immer(dt: float, k: Kommandant) -> void:
 	_reichweite_pflegen(k)   # H-6
+	bild.weiter(dt)   # H3
+	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+		bild.ende()   # abgebrochen (Ziel verloren, ohne Sicht): kein gehaltenes Ausholen
 	for s: Dictionary in schuetzen:
 		var e: Variant = s["e"]
 		if not Nemesis.lebt(e) or (e as Einheit).kampfunfaehig:
@@ -360,6 +394,7 @@ func immer(dt: float, k: Kommandant) -> void:
 
 
 func ende() -> void:
+	bild.ende()
 	reichweite_weg()
 	for s: Dictionary in schuetzen:
 		if Nemesis.lebt(s["e"]):

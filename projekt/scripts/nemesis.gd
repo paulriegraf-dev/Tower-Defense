@@ -1089,9 +1089,10 @@ func _wegbeamen(e: Einheit, beam: bool = true) -> void:
 		var tw := saeule.create_tween()
 		tw.tween_property(saeule.material_override, "albedo_color:a", 0.0, 0.6)
 		tw.tween_callback(saeule.queue_free)
+		Befehl24Objekte.funken(hd, Vector3(mitte.x, 0.1, mitte.z), Order24.TECHNO_FARBE)   # H6 (1.12.): Pixelfunken steigen mit auf
 	if beam:
 		spiel.effekte.flaeche(pos, Werte.ZELLE * 0.6, Order24.TECHNO_FARBE)
-		Ton.am_ort(spiel, "tc-arc", pos)
+		Ton.am_ort(spiel, Befehl24Objekte.beam_klang(), pos)   # H6: Klang-Hook „beamen“ (bis die Datei da ist: tc-arc)
 		_rauchrest(pos)   # 25.11. (Paul)
 	_aus_trupp(e)
 	var id := e.get_instance_id()

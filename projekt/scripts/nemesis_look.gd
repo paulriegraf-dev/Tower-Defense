@@ -34,6 +34,7 @@ static func bild(blatt: Texture2D, zelle: int, look: int) -> Texture2D:
 static func anziehen(e: Einheit, look: int) -> void:
 	if e == null or not is_instance_valid(e) or e._sprite == null or look < 0 or e._sprite.has_meta("nemesis_look"):
 		return
+	Befehl24Feindbild.zuruecknehmen(e)   # H4 (1.12.): Benannte tragen ihren Look statt der Visier-Glut
 	var s: Figur = e._sprite
 	s.set_meta("nemesis_look", look)
 	var jetzt := s.texture

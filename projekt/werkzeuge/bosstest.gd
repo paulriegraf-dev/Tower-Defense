@@ -215,6 +215,8 @@ func _scharf() -> void:
 	# außerhalb der Reichweite: kein Schaden
 	_stelle(Vector2i(6, -1), Vector2i(-7, -1))
 	h.beginne_angriff("laser")
+	if str(h.angriff.get("teil", "")) == "vorlauf":
+		h._angriff_los("laser")   # H3 (1.12.): den Vorlauf (Klang, Name) überspringen
 	h.angriff["phase"] = "strahl"
 	h.angriff["angesagt"] = Werte.BOSS_SNIPER_LASER_ZIELEN   # (die Ansage ist hier übersprungen)
 	var weit := h.einheit.position.distance_to(k.position) / Werte.ZELLE
@@ -345,7 +347,7 @@ func _gunner() -> void:
 	var weit := h.einheit.position.distance_to(k.position) / Werte.ZELLE
 	h.beginne_angriff("anker")
 	var gebunden := [0]
-	_lauf(2.0, func(_i: int) -> void:
+	_lauf(2.0 + Werte.BOSS_ANSAGE_VORLAUF, func(_i: int) -> void:   # H3 (1.12.): Vorlauf (Klang, Name) vor dem Wurf
 		if h.gebunden_rest > 0.0:
 			gebunden[0] += 1)
 	var nah := h.einheit.position.distance_to(k.position) / Werte.ZELLE
@@ -353,7 +355,7 @@ func _gunner() -> void:
 		"Ankerwurf: aus %.1f Feldern auf %.1f herangezogen, %d Bilder gebunden" % [weit, nah, gebunden[0]])
 	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
 	h.beginne_angriff("anker")
-	_lauf(Werte.BOSS_GUNNER_ANKER_ANSAGE + 0.05)
+	_lauf(Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_GUNNER_ANKER_ANSAGE + 0.05)   # H3: mit Vorlauf
 	o.brakk_aktion("tumble")
 	_lauf(1.5)
 	pruefe(g.anker_treffer == 1 and not _eintraege("anker_gerissen").is_empty(), "Ankerwurf: Tumble im Flug reißt das Seil")
@@ -437,7 +439,7 @@ func _plasma() -> void:
 	# Mörser: einer liegt auf Brakk; stehen bleiben trifft, im Sprung nicht
 	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
 	h.beginne_angriff("moerser")
-	_lauf(Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.05)
+	_lauf(Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.05)   # H3 (1.12.): mit Vorlauf
 	var kreise := bg.wuerfe.size()
 	var steht := _lauf(2.0)
 	pruefe(kreise >= Werte.BOSS_PLASMA_MOERSER_ZAHL.x and kreise <= Werte.BOSS_PLASMA_MOERSER_ZAHL.y and steht >= Werte.BOSS_PLASMA_MOERSER_ANTEIL - 0.05 and steht <= Werte.BOSS_PLASMA_MOERSER_ANTEIL + Werte.BOSS_PLASMA_GLUT_JE_SEK * Werte.BOSS_PLASMA_GLUT_SEK + 0.05, "Mörser: %d Kreise %.1f s vorher, stehen bleiben kostet %.2f Treffer (J-4: mit Nachglühen)" % [kreise, Werte.BOSS_PLASMA_MOERSER_FLUG, steht])

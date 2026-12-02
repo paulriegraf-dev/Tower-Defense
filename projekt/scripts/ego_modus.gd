@@ -146,6 +146,8 @@ const HITZE_PAUSE := 0.45
 const HITZE_SPERRE := 1.5         # Sekunden gesperrt nach dem Überhitzen
 var _hitze := [0.0, 0.0]
 var _gesperrt := [0.0, 0.0]       # Restzeit der Sperre je Pistole
+const ABKUEHL_TICK := 0.3         # 1.12. (Block C3): leises Ticken in der Sperre
+var _abkuehl_tick := 0.0
 var _seit_schuss := [9.0, 9.0]
 var _feld_knoten := {}           # Ring -> Node3D seines Ringfelds
 var _vorschau: Node3D = null     # Vorschau des Ringfelds unter dem Fadenkreuz
@@ -155,6 +157,9 @@ var ringwerk: BrakkRinge   # 27.11. (Knoten-Umbau 7b): Ringe, Lichtterminal, Rin
 var lichtwerk: BrakkLicht   # 27.11. (Knoten-Umbau 7c): Lichttreppe, Lichtbrücke, Lichtanker, Schwingen, Doppelsprung, Absprung (scripts/brakk_licht.gd)
 var anzeige: BrakkAnzeige   # 27.11. (Knoten-Umbau 7d): Oberfläche, Fähigkeiten-Leiste, Einsatz-Tafel und Einflug, Werte-Fenster (scripts/brakk_anzeige.gd)
 var saeule: BrakkSaeule   # 27.11. (Knoten-Umbau 7a): Lichtsäule [X] und Zeitlupe [V] (scripts/brakk_saeule.gd)
+var hand: BrakkHandbild   # 1.12. (Block G2): Handschuh-Sheet mit Ankern, Ringe auf den Fingern (scripts/brakk_handbild.gd)
+var fx: BrakkFx   # 1.12. (Block G4): Pixel-Effekte für Schuss, Ladestrahl, Lichtbauten, Trefferblitz, Zeitlupe (scripts/brakk_fx.gd)
+var waffen: BrakkWaffenbild   # 1.12. (Block G3): Pistolen-Bilder mit Ankern, Bewegung der Hände, Lichtklinge (scripts/brakk_waffenbild.gd)
 var touch: EgoTouch = null
 var kit: EgoKit = null              # 20.11.: Schritt 6b – Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
@@ -168,6 +173,9 @@ func _init() -> void:
 	lichtwerk = BrakkLicht.new(self)
 	anzeige = BrakkAnzeige.new(self)
 	saeule = BrakkSaeule.new(self)   # 27.11.: vor allem anderen da, auch für Tests ohne starten()
+	hand = BrakkHandbild.new(self)   # 1.12. (Block G2)
+	waffen = BrakkWaffenbild.new(self)   # 1.12. (Block G3)
+	fx = BrakkFx.new(self)   # 1.12. (Block G4)
 
 
 func starten(p_spiel: Node) -> void:
@@ -770,6 +778,8 @@ func _process(delta: float) -> void:
 	_hand_zeigen -= echt
 	_ring_blitz = maxf(0.0, _ring_blitz - echt)
 	var ring_soll := 1.0 if (spiel.werkzeug != Karte.FREI or _klettern >= 0.0 or _hand_zeigen > 0.0 or lichtwerk._treppe_aufbau >= 0.0) else 0.0
+	if kit == null and touch == null and hand.da() and (saeule._saeule_zielt or saeule._saeule_ziel != Vector2.INF):
+		ring_soll = 1.0   # 1.12. (Block G2): Lichtsäule – die Hand zeigt (zielen) und ballt die Faust (Vorlauf), der Finger wirbelt
 	_ring = move_toward(_ring, ring_soll, echt * 6.0)
 	_tumble_rest -= echt
 	_schwung = maxf(0.0, _schwung - echt)
@@ -821,6 +831,7 @@ func _process(delta: float) -> void:
 	_brakk_verstecken()
 	_verstecke()
 	_strahlen_weiter(echt)
+	fx.weiter(echt)   # 1.12. (Block G4)
 	lichtwerk._treppe_weiter()
 	_bau_strahl_weiter()
 	ringwerk._felder_weiter(echt)   # 18.11.: Ringfelder in 3D
@@ -1193,6 +1204,7 @@ func _schiess() -> void:
 	_heize(seite)
 	_rueckstoss[seite] = 1.0
 	_blitz[seite] = 0.06
+	waffen.schuss(seite)   # 1.12. (Block G3): Rückstoßbilder
 	var von := hd.kamera.global_position
 	var r := _schuss_blick()
 	var bis := _strahl_bis(von, r, SCHUSS_WEITE)
@@ -1210,8 +1222,11 @@ func _schiess() -> void:
 	var durch := not weitere.is_empty()
 	var getroffen: Array = linie.slice(0, 1 + weitere.size())
 	var ende := von + r * (bis if durch or getroffen.is_empty() else float(getroffen[0][0]))
-	var muendung := von + _blick() * 0.5 + _rechts() * (0.16 if seite == 1 else -0.16) - Vector3(0, 0.14, 0)
-	_strahl(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS)
+	var muendung := _muendung_welt(seite, von + _blick() * 0.5 + _rechts() * (0.16 if seite == 1 else -0.16) - Vector3(0, 0.14, 0))   # 1.12. (Block G3): aus der Mündung im Bild
+	if fx.an():
+		fx.schuss(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS, (durch or getroffen.is_empty()) and bis < SCHUSS_WEITE - 0.01)   # 1.12. (Block G4): Leuchtgeschoss; G4b: Funken nur an der Wand (Gegner: Einschlag über _funke)
+	else:
+		_strahl(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS)
 	var tumble := Time.get_ticks_msec() < _tumble_schuss_bis   # 19.11.: erster Schuss nach der Rolle
 	if tumble:
 		_tumble_schuss_bis = 0
@@ -1283,6 +1298,9 @@ func _treffer_gefuehl(wo: Vector3, kill: bool) -> void:
 
 
 func _funke(wo: Vector3, radius: float) -> void:
+	if fx.an():
+		fx._einschlag(wo, SCHUSS, clampf(radius / 0.12, 0.8, 2.6))   # 1.12. (Block G4): Pixel-Blitz statt Kugel
+		return
 	var f := MeshInstance3D.new()
 	var kugel := SphereMesh.new()
 	kugel.radius = radius
@@ -1338,6 +1356,15 @@ func _einfrieren(dauer: float, faktor: float = 0.05) -> void:
 	if meins == _stop_id:
 		Engine.time_scale = _stop_vorher
 		_stop_vorher = -1.0
+
+
+## 1.12. (Block G3): Startpunkt eines Schusses in 3D aus der Mündung im Pistolenbild (Bildschirmpunkt aus dem letzten
+## Bild, 0,5 Felder vor der Kamera). Ohne neues Bild, am Handy oder bei anderen Anführern: `sonst`.
+func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
+	var p: Vector2 = waffen.muendung_bild[seite]
+	if kit != null or touch != null or not waffen.da() or p == Vector2.INF or hd == null or hd.kamera == null:
+		return sonst
+	return hd.kamera.project_position(p, 0.5)
 
 
 func _strahl(a: Vector3, b: Vector3, farbe: Color = SCHUSS) -> void:
@@ -1815,7 +1842,12 @@ func _brakk_leiste(g: Vector2) -> void:
 	var xb := Rect2(x, y + 24.0, breite, 6.0)
 	_bild.draw_rect(xb.grow(1.0), Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(Rect2(xb.position, Vector2(xb.size.x * f.anteil(), xb.size.y)), Stil.GOLD)
-	# Banner nach dem Aufstieg
+	_aufstieg_banner(g)
+
+
+## Banner nach dem Aufstieg (1.12., Block C: eigene Funktion – auch die Holo-Konsole zeigt es).
+func _aufstieg_banner(g: Vector2) -> void:
+	var f := brakk.fortschritt
 	if f.aufstieg_zeit >= 0.0:
 		var a := clampf(minf(f.aufstieg_zeit * 4.0, (3.5 - f.aufstieg_zeit) * 2.0), 0.0, 1.0)
 		var m := Vector2(g.x / 2.0, g.y * 0.26)
@@ -1903,7 +1935,7 @@ func _lanze_taste(gedrueckt: bool) -> void:
 			spiel.melde("Überhitzt – der Ladestrahl braucht beide Pistolen.", 1.5)
 			return
 		_lanze = 0.0
-		Ton.spiele(spiel, "tc-arc", -8.0)
+		BrakkHandbild.klang(spiel, "ladestrahl_laden", "tc-arc", -8.0)   # 1.12. (Block G3): eigener Klang, sonst wie bisher
 		return
 	if _lanze < 0.0:
 		return
@@ -1918,7 +1950,7 @@ func _lanze_feuer() -> void:
 	_lanze_rest = LANZE_ABKLING
 	_zaehle("lanzen")
 	# 18.11.: die Lanze lässt die angestaute Hitze ab – je heißer, desto stärker (bis doppelt), danach sind beide kalt
-	var lanze_hitze := 1.0 + (float(_hitze[0]) + float(_hitze[1])) / 2.0
+	var lanze_hitze := 1.0 + (float(_hitze[0]) if Werte.BRAKK_HITZE_GETEILT else (float(_hitze[0]) + float(_hitze[1])) / 2.0)   # 1.12. (Block C3): der eine gemeinsame Wert
 	if touch != null:
 		lanze_hitze = LANZE_TOUCH   # 18.11.: am Handy gibt es keine Hitze
 	_hitze = [0.0, 0.0]
@@ -1951,8 +1983,11 @@ func _lanze_feuer() -> void:
 	spiel.brakk_quelle = ""
 	spiel.schuss_herkunft = Vector2.INF
 	for seite: float in [-1.0, 1.0]:
-		var m := von + r * 0.5 + _rechts() * 0.16 * seite - Vector3(0, 0.14, 0)
+		var m := _muendung_welt(0 if seite < 0.0 else 1, von + r * 0.5 + _rechts() * 0.16 * seite - Vector3(0, 0.14, 0))   # 1.12. (Block G3)
 		var lf := LASER_LINKS if seite < 0.0 else SCHUSS
+		if fx.an():
+			fx.lanze(m, ende, lf, _licht_farbe())   # 1.12. (Block G4): Kern, Saum in Ringfarbe, Funken
+			continue
 		_strahl(m, ende, lf)
 		_strahl(m + Vector3(0, 0.02, 0), ende, lf)
 	_funke(ende, 0.3)
@@ -1960,10 +1995,12 @@ func _lanze_feuer() -> void:
 	_rueckstoss[1] = 1.0
 	_blitz[0] = 0.1
 	_blitz[1] = 0.1
+	waffen.schuss(0)   # 1.12. (Block G3): beide Pistolen stoßen zurück
+	waffen.schuss(1)
 	_kick += 0.08
 	_fov_puls = maxf(_fov_puls, 6.0)
 	_trauma = minf(1.0, _trauma + 0.5)
-	Ton.spiele(spiel, "tc-rail", -8.0)
+	BrakkHandbild.klang(spiel, "ladestrahl_loesen", "tc-rail", -8.0)   # 1.12. (Block G3): eigener Klang, sonst wie bisher
 	if treffer > 0:
 		_treffer_gefuehl(ende, kills > 0)
 
@@ -1977,8 +2014,10 @@ func _lanze_feuer() -> void:
 func _male_ring(ci: CanvasItem, m: Vector2, r: float, ring: String, hell: float = 1.0) -> void:
 	var farbe := _ring_farbe(ring)
 	ci.draw_circle(m, r * 1.5, Color(farbe, 0.2 * hell))
-	var gr := roundf(r * 2.4 / 16.0) * 16.0 if r * 2.4 >= 16.0 else r * 2.4
-	ci.draw_texture_rect(RingBilder.bild(ring, farbe), Rect2((m - Vector2(gr, gr) / 2.0).round(), Vector2(gr, gr)), false, Color(1, 1, 1, hell))
+	var tex := RingBilder.symbol(ring, farbe) if kit == null and touch == null else RingBilder.bild(ring, farbe)   # 1.12. (Block G2): neue Ringsymbole, nur Brakk am PC
+	var n := float(tex.get_width())
+	var gr := maxf(1.0, roundf(r * 2.4 / n)) * n if r * 2.4 >= n else r * 2.4   # ganzzahlig vergrößert (16er Raster bzw. 24er Bild)
+	ci.draw_texture_rect(tex, Rect2((m - Vector2(gr, gr) / 2.0).round(), Vector2(gr, gr)), false, Color(1, 1, 1, hell))
 
 
 func _ring_farbe(ring: String) -> Color:
@@ -2094,6 +2133,9 @@ func _countdown_anzeige(g: Vector2) -> void:
 	if spiel.order24 != null and spiel.phase == 1:
 		_order24_anzeige(g)
 		return
+	if anzeige.holo.aktiv() and spiel.order24 == null:
+		anzeige.holo.wellenfeld(g)   # 1.12. (Block C5): Runde, nächste Gegner und Countdown in einem Holo-Feld
+		return
 	if _countdown < 0.0:
 		return
 	var rest := ceili(_countdown)
@@ -2115,6 +2157,13 @@ func _order24_anzeige(g: Vector2) -> void:
 	var farbe := Stil.WARN if o.jagd else Stil.GOLD
 	var m := Vector2(g.x / 2.0, 116.0)
 	var r := Rect2(m.x - 170.0, m.y - 18.0, 340.0, 36.0)
+	if anzeige.holo.aktiv():
+		# 1.12. (Block C5): Uhr-Feld mit Phasen-Reiter, HQ-Einnahme und Kompassband (brakk_holo.gd)
+		var unten := anzeige.holo.uhrfeld(g)
+		if o.am_terminal(_fuss2d()) and (_terminal == null or not _terminal.visible):
+			Stil.schreibe_mittig(_bild, Vector2(m.x, unten + 8.0), "[F] Lichtterminal", 16, Stil.GOLD)
+		o.hud(_bild, g, self)
+		return
 	_bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(r, farbe, false, 2.0)
 	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), "Befehl 24 · %d:%02d" % [rest / 60, rest % 60], 20, farbe)
@@ -2134,6 +2183,9 @@ func _heize(seite: int) -> void:
 		return   # 19.11.: Zeitlupe mit Glutstrahlring – keine Überhitzung
 	var f := brakk.fortschritt
 	var mal := f.hitze_faktor() if f != null else 1.0
+	if Werte.BRAKK_HITZE_GETEILT:
+		_heize_geteilt(seite, mal)
+		return
 	_hitze[seite] = float(_hitze[seite]) + HITZE_JE_SCHUSS * mal
 	_seit_schuss[seite] = 0.0
 	if float(_hitze[seite]) >= 1.0:
@@ -2145,9 +2197,50 @@ func _heize(seite: int) -> void:
 		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
 
 
+## 1.12. (Block C3, Werte.BRAKK_HITZE_GETEILT): EIN Hitzewert für beide Pistolen (in _hitze[0] und _hitze[1] gleich,
+## damit Anzeige und Ladestrahl ihn wie vorher lesen). Je Schuss die halbe Hitze; voll = beide gesperrt.
+func _heize_geteilt(seite: int, mal: float) -> void:
+	var h := minf(1.0, float(_hitze[0]) + HITZE_JE_SCHUSS * 0.5 * mal)
+	_hitze = [h, h]
+	_seit_schuss[seite] = 0.0
+	if h >= 1.0:
+		_gesperrt = [HITZE_SPERRE, HITZE_SPERRE]
+		_abkuehl_tick = 0.0
+		_trauma = minf(1.0, _trauma + 0.12)
+		Ton.spiele(spiel, "tc-arc", -2.0)   # Zischen wie vorher
+		BrakkHolo.klang(spiel, "ueberhitzt")
+		spiel.melde("Überhitzt! Beide Pistolen kühlen ab.", 1.2)
+		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
+
+
+## Gemeinsame Hitze kühlt je ruhender Pistole (HITZE_PAUSE ohne Schuss) halb so schnell wie früher eine einzelne –
+## zwei ruhende zusammen also wie vorher. In der Sperre läuft sie leer; dabei tickt es leise.
+func _kuehlen_geteilt(dt: float, mal: float) -> void:
+	var ruhig := 0
+	for i in 2:
+		_seit_schuss[i] = float(_seit_schuss[i]) + dt
+		if float(_seit_schuss[i]) >= HITZE_PAUSE:
+			ruhig += 1
+	var h := float(_hitze[0])
+	if float(_gesperrt[0]) > 0.0:
+		var rest := maxf(0.0, float(_gesperrt[0]) - dt)
+		_gesperrt = [rest, rest]
+		h = rest / HITZE_SPERRE
+		_abkuehl_tick -= dt
+		if _abkuehl_tick <= 0.0 and rest > 0.0:
+			_abkuehl_tick = ABKUEHL_TICK
+			BrakkHolo.klang(spiel, "abkuehlen", -10.0)
+	else:
+		h = maxf(0.0, h - HITZE_KUEHLEN * mal * dt * ruhig * 0.5)
+	_hitze = [h, h]
+
+
 func _kuehlen(dt: float) -> void:
 	var f := brakk.fortschritt
 	var mal := f.kuehl_faktor() if f != null else 1.0
+	if Werte.BRAKK_HITZE_GETEILT:
+		_kuehlen_geteilt(dt, mal)
+		return
 	for i in 2:
 		_seit_schuss[i] = float(_seit_schuss[i]) + dt
 		if float(_gesperrt[i]) > 0.0:
@@ -2269,7 +2362,7 @@ func _finger_wirbel(rp: Vector2, wpx: float, auf: float) -> void:
 	if saeule._saeule_ziel == Vector2.INF and not saeule._saeule_zielt:
 		return
 	var f := 0.0 if saeule._saeule_zielt else clampf(saeule._saeule_t / SAEULE_VORLAUF, 0.0, 1.0)
-	var mitte := rp.round() + FINGERSPITZE * wpx
+	var mitte := rp.round() + (hand.spitze() if kit == null and touch == null and hand.da() else FINGERSPITZE) * wpx   # 1.12. (Block G2): Anker des Handschuh-Bilds
 	var w := Time.get_ticks_msec() / 1000.0 * (10.0 + 18.0 * f)
 	var r := (5.0 + 3.0 * f) * wpx
 	for i in 14:
@@ -2354,6 +2447,8 @@ func _gefahr_bild(g: Vector2) -> void:
 		var a := clampf(float(t[1]) / 1.2, 0.0, 1.0)
 		_bild.draw_arc(m, r, rel - 0.32, rel + 0.32, 18, Color(1.0, 0.2, 0.2, 0.85 * a), 10.0)
 		_bild.draw_arc(m, r - 10.0, rel - 0.18, rel + 0.18, 12, Color(1.0, 0.55, 0.5, 0.6 * a), 4.0)
+		if fx.an():
+			fx.randblitz(g, rel, a)   # 1.12. (Block G4): Pixel-Winkel am Bildrand
 
 
 ## 22.11. (Paul): Ein Gegner ist in die eigene Basis eingedrungen – deutlich anzeigen, nicht nur die Lebenszahl:
