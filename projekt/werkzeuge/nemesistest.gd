@@ -85,9 +85,6 @@ func _process(_delta: float) -> bool:
 		return false
 	if not o.laeuft:
 		o.verrat_ueberspringen = true
-		var tafel: Variant = spiel.ego.anzeige.get("_briefing") if spiel.ego != null else null
-		if tafel != null and (tafel as Control).visible:
-			(tafel as Control).visible = false
 		return false
 	n = o.nemesis
 	var k: Kommandant = spiel.kommandant

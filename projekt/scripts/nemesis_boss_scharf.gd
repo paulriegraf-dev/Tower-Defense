@@ -44,7 +44,7 @@ func krone_mit_angriff() -> bool:
 func weg_auf_krone(von: Vector2, nach: Vector2) -> Dictionary:
 	var hoch: float = spiel.hd.H if spiel.hd != null else 1.0
 	bg._balken(bg._zu3d(von, 0.9), bg._zu3d(nach, hoch + 0.1), SEIL, 0.03, _bg(Werte.BOSS_SNIPER_ANKER_ANSAGE + Werte.BOSS_SNIPER_ANKER_ZUG))
-	Ton.am_ort(spiel, "tc-arc", von)
+	Ton.am_ort(spiel, "anker", von, "tc-arc")
 	_protokoll("anker", {"nach": nach})
 	return {"art": "sprung", "t": 0.0, "sek": Werte.BOSS_SNIPER_ANKER_ANSAGE + Werte.BOSS_SNIPER_ANKER_ZUG, "vorlauf": Werte.BOSS_SNIPER_ANKER_ANSAGE,
 		"von": von, "nach": nach, "hoch": 0.6}
@@ -116,9 +116,9 @@ func vorlauf(art: String) -> float:
 
 func vorlauf_beginnt(art: String) -> void:
 	if art == "zielmarkierung":
-		Ton.spiele(spiel, "tc-arc", 0.0)   # Funkton
+		Ton.spiele(spiel, "funkspruch", 0.0, 0.0, "tc-arc")   # Funkton
 	else:
-		Ton.am_ort(spiel, "tc-arc", h.einheit.position)
+		Ton.am_ort(spiel, "boss_telegraph", h.einheit.position, "tc-arc")
 	if art != "laser":
 		bild.ausholen(art)   # beim Laservisier erst, wenn er steht und zielt
 
@@ -243,7 +243,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				a["phase"] = "ziel"
 				bild.ausholen("laser")   # H3: Anlegen
 				a["t"] = 0.0
-				Ton.am_ort(spiel, "tc-rail", e.position)   # H-6: Aufladeton
+				Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-rail")   # H-6: Aufladeton
 				_protokoll("laser_ziel")
 			else:
 				h._laufe(dt, k, Werte.BOSS_SNIPER_LASER_WEITE - 2.0, h.tempo())   # zu weit: heran; zu nah: weg (Lauf auf den Abstand)
@@ -263,7 +263,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			bg._balken(bg._zu3d(h._muendung((k.position - e.position).normalized()), h._hoehe_er()), bg._zu3d(k.position, h.ziel_h()),
 				Color(1.0, 0.8, 0.8).lerp(ROT, anteil), lerpf(0.07, 0.14, anteil), _bg(dt * 1.5))   # Paul (27.11.): dicker und erkennbarer
 			if int(t * 8.0) != int((t - dt) * 8.0):
-				bg.aufblitzen(h._muendung((k.position - e.position).normalized()), ROT)   # das Visier blinkt an der Mündung
+				bg.aufblitzen(h._muendung((k.position - e.position).normalized()), ROT, h._hoehe_er(), lerpf(0.8, 1.6, anteil))   # das Visier blinkt an der Mündung (BE2: wächst zum Schuss hin)
 			if t >= Werte.BOSS_SNIPER_LASER_ZIELEN:
 				e._sprite.modulate = Color.WHITE
 				h.ansage_treffer()   # H3: der Name verschwindet mit dem Strahl

@@ -51,8 +51,6 @@ func _process(_delta: float) -> bool:
 			print("WAND keine Ego-Sicht")
 			quit(1)
 		return false
-	if ego.anzeige._briefing_offen():
-		ego.anzeige._briefing_los()   # Einsatz-Tafel wegklicken
 		warte = 20
 		return false
 	if not _abgelehnt:

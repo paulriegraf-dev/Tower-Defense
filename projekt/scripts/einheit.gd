@@ -62,6 +62,7 @@ var angriff_nr := 0                 # Rhythmus, Späher: der wievielte Angriff
 var sf_ziel := 0                    # Sperrfeuer: an wem er dranbleibt …
 var sf_n := 0                       # … und wie viele Treffer schon
 var visier: Node2D = null           # worauf er in diesem Schritt zielt (Verbund: der Turm übernimmt es)
+const LASER_TON_SEK := 0.9          # 2.12. (Block D2): der Dauerstrahl klingt in diesem Takt (Klang ist 1,0 s lang)
 var _laser_takt := 0.0              # Laser: Zeit seit dem letzten gezählten „Angriff“
 var _turm_bild := Vector2.ZERO      # Besatzung: so viel ist die Figur im Turm verschoben (0 = nicht drin)
 
@@ -660,6 +661,8 @@ func _feuere_auf(ziel: Node2D) -> void:
 		if ziel != _laser_ziel:
 			_laser_ziel = ziel
 			_laser_zeit = 0.0
+		if fmod(_laser_zeit, LASER_TON_SEK) < dt:
+			Ton.am_ort(spiel, "laser", position)   # 2.12. (Block D2): Dauerstrahl – Klang beim Ansetzen und dann im Takt
 		_laser_zeit += dt
 		var faktor := minf(Werte.LASER_HOECHST, 1.0 + Werte.LASER_ANSTIEG * _laser_zeit)
 		spiel.strahl(muendung, ziel.position + Vector2(0, 2), Color(1.0, 0.35, 0.3), 2.0 + faktor)
@@ -710,7 +713,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 	letztes_ziel = ziel
 	letzter_schuss = spiel.spielzeit()
 	letzte_zielzelle = spiel.karte.zelle_bei(ziel.position)
-	Ton.am_ort(spiel, Ton.fuer_truppe(daten), position)
+	Ton.am_ort(spiel, "minigun" if faehigkeit == "minigun" and oben else Ton.fuer_truppe(daten), position, Ton.fuer_truppe(daten))
 	_sprite.angriff(pause)
 	# 29.11. Stufen v2: Angriffe zählen – jeder 5. betäubt (Späher), jeder 4. löst doppelt aus (Rhythmus)
 	var stun := false
@@ -888,6 +891,8 @@ func _auf_brakk(e: Dictionary, schaden: float) -> void:
 		var muendung: Vector2 = e["muendung"]
 		var farbe := Color(daten["schussfarbe"])
 		bg.aufblitzen(muendung, farbe)
+		if not e["flaeche"]:
+			verz += BrakkGeschosse.VORBLITZ_SEK   # Block BE: auch der normale Laser fällt erst nach dem Vorblitz – der Abstand zu ihm bleibt
 		bg.spaeter(verz * 0.5, bg.aufblitzen.bind(muendung, farbe))
 		if e["flaeche"]:
 			bg.spaeter(verz, bg.schiesse.bind("plasma", e["start"], h, schaden, "plasmawerfer", quelle, genau))
@@ -903,7 +908,7 @@ func _auf_brakk(e: Dictionary, schaden: float) -> void:
 		if not extra.is_empty():
 			spiel.order24.nemesis.faehigkeiten.nach_schuss(self)   # Markierung: nach jedem Schuss die Stellung wechseln
 	else:
-		bg.schiesse("laser", e["muendung"], h, schaden, typ if typ != "" else "technogunner", quelle, genau)
+		bg.schiesse_vorblitz(self, "laser", e["muendung"], h, schaden, typ if typ != "" else "technogunner", quelle, genau)   # 2.12. (BE2): mit Aufblitzen vorher
 
 
 ## Vom Kommandanten gesammelt: Stellung freigeben und ihm folgen.

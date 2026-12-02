@@ -75,6 +75,7 @@ func protokoll_kasten(titel: String, sonst: String) -> Dictionary:
 
 ## 18.11.: Siegbildschirm statt Text auf schwarzem Grund.
 func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
+	Ton.spiele(spiel, "sieg")
 	var k: Array = []
 	if mit_angriff:
 		k.append(["In die Offensive", spiel._frage_angriff, spiel._F_KUPFER_HELL])
@@ -97,6 +98,7 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 	}
 	if spiel._phantom_neu:
 		(conf["zeilen"] as Array).append("Phantom-Modus freigeschaltet")   # 21.11. (Paul)
+		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # 2.12. (Block D2): nach dem Siegklang
 	if spiel.patt:   # 25.11.
 		conf["titel"] = tr("RUNDE 20 GEHALTEN")
 		conf["untertitel"] = tr("%d Sekunden lang hat sich nichts mehr bewegt.") % int(Phantom.PATT_SEK)
@@ -143,6 +145,7 @@ const _TIPP_SONST := "Ein Blick in die Schadensliste [Tab] zeigt, welche Fabrik 
 
 ## 18.11.: Niederlage – mit Augenzwinkern: abgefangener Funkspruch der Myriaden und ein Tipp von Sonde 7.
 func zeige_niederlage(vw: String, rekord_vorher: int, besiegt: int) -> void:
+	Ton.spiele(spiel, "niederlage")
 	var meiste := ""
 	for typ: String in spiel._durch_typen:
 		if meiste == "" or int(spiel._durch_typen[typ]) > int(spiel._durch_typen[meiste]):

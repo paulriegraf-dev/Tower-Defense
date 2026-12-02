@@ -43,6 +43,7 @@ var _bis_angriff := 2.0
 var _salven := 0
 ## Vergeltung (Punkt 6)
 const VERGELTUNG_UMRISS := Color("b46bff")
+const SAEULE_FARBE := Color("ff3b3b")   # 2.12. (Paul): Lichtsäule der Bosse und ihr Ankündigungskreis rot = Gefahr; Umriss und Tafel bleiben lila
 var vergeltung := {}             # {"art", "ring", "name", "rest"} – leer: gerade keine
 var _vergeltung_in := 12.0
 var marke_rest := 0.0            # Zielring: Brakk ist markiert
@@ -265,6 +266,7 @@ func _auftritt() -> void:
 	p["duell"] = {"abstand": kennwerte["abstand"], "je_min": kennwerte["je_min"], "seite": kennwerte["seite"], "wall": kennwerte["wall"]}   # für die Karte
 	_gefecht_raeumen()
 	_beam_an(e.position)
+	Ton.spiele(spiel, "boss_auftritt")   # 2.12. (Block D2): die Namenstafel folgt 0,3 s später
 	if ist_sonde():   # C3: ihr eigenes Banner
 		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.name_mit_titel(p), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
 			"rechts": "", "farbe": NemesisBossSonde.CYAN, "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
@@ -508,6 +510,7 @@ func _gefecht_raeumen() -> void:
 func _trupps_zurueck() -> void:
 	protokoll.append({"was": "trupps_zurueck", "bei": o24.zeit})
 	spiel.melde("Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“", 4.0)
+	Ton.spiele(spiel, "funkspruch")
 	Musik.duell(spiel.get_tree(), false)
 
 
@@ -521,7 +524,7 @@ func _beam_an(pos: Vector2) -> void:
 		tw.tween_property(stoff, "albedo_color:a", 0.0, 1.2)
 		tw.tween_callback(saeule.queue_free)
 	spiel.effekte.flaeche(pos, Werte.ZELLE * 0.9, Order24.TECHNO_FARBE)
-	Ton.spiele(spiel, "tc-arc", 2.0)
+	Ton.spiele(spiel, "beamen", 2.0, 0.0, "tc-arc")
 
 
 
@@ -595,7 +598,7 @@ func _einzug_weiter(dt: float) -> void:
 					einheit._sprite.bewegt(false)
 					einheit._sprite.angriff(Werte.KAMPFPLATZ_SPRENG_ANSAGE)
 					spiel.effekte.warnung(karte.mitte(einzug["wall"] as Vector2i), Werte.KAMPFPLATZ_SPRENG_ANSAGE * Werte.BRAKK_TEMPO)
-					Ton.am_ort(spiel, "tc-arc", einheit.position)
+					Ton.am_ort(spiel, "sprengladung_an", einheit.position, "tc-arc")
 				protokoll.append({"was": "einzug_" + str(einzug["teil"]), "bei": o24.zeit})
 		"ladung":
 			if int(t * 6.0) != int((t - dt) * 6.0):   # die Ladung blinkt
@@ -1338,7 +1341,7 @@ func _salve_ansage() -> void:
 	bg.aufblitzen(_muendung(r), Color("ff3b3b"))
 	var weite := maxf(6.0 * Werte.ZELLE, einheit.position.distance_to(angriff["ziel"] as Vector2) + 2.0 * Werte.ZELLE)
 	bg.kegel_bild(einheit.position, r, Werte.HERAUSFORDERER_SALVE_FAECHER, weite, Color("ff3b3b"), _bg(Werte.HERAUSFORDERER_SALVE_ANSAGE))
-	Ton.am_ort(spiel, "tc-arc", einheit.position)
+	Ton.am_ort(spiel, "boss_telegraph", einheit.position, "tc-arc")
 
 
 func _salve_feuer() -> void:
@@ -1407,7 +1410,7 @@ func _sturm_ansage() -> void:
 	_treffbereich(einheit.position, Werte.HERAUSFORDERER_STURM_RADIUS, Werte.HERAUSFORDERER_STURM_ANSAGE)
 	boden_belegen("boss", Werte.HERAUSFORDERER_STURM_ANSAGE)   # H-6: der Kreis liegt jetzt (der Anlauf war geschätzt)
 	spiel.effekte.warnung(einheit.position, _bg(Werte.HERAUSFORDERER_STURM_ANSAGE) * Werte.BRAKK_TEMPO)
-	Ton.am_ort(spiel, "tc-arc", einheit.position)
+	Ton.am_ort(spiel, "boss_telegraph", einheit.position, "tc-arc")
 
 
 ## Der Treffbereich als rote Fläche am Boden – sie wird bis zum Schlag immer kräftiger (der dünne Ring allein ging im
@@ -1570,7 +1573,7 @@ func lichtsaeule_an() -> void:
 	person["vergeltung"] = tr("Lichtsäule")   # steht in seiner Karte
 	o24.tafeln.zeige({"art": "vergeltung", "titel": tr("Vergeltung: %s") % tr("Lichtsäule"), "zeilen": [tr("raus aus dem Kreis")],
 		"farbe": VERGELTUNG_UMRISS, "sek": Werte.HERAUSFORDERER_VERGELTUNG_TAFEL_SEK, "pause": 0.2})
-	Ton.spiele(spiel, "alert", -3.0)
+	Ton.spiele(spiel, "boss_telegraph", -3.0, 0.0, "alert")
 	protokoll.append({"was": "vergeltung", "bei": o24.zeit, "name": tr("Lichtsäule"), "art": "saeule", "ring": "", "ziel": ziel,
 		"abstand": einheit.position.distance_to(k.position) / Werte.ZELLE})
 	if not zaehlung.is_empty():
@@ -1589,6 +1592,8 @@ func _saeule_steht_weiter(dt: float) -> void:
 		saeule_schaden += Werte.BOSS_SAEULE_JE_SEK * dt
 		treffe_als("saeule", schaden() * Werte.BOSS_SAEULE_JE_SEK * dt, z, false)
 	var bild: Variant = stehende_saeule.get("bild")
+	if k.unverwundbar <= 0.0 and is_instance_valid(bild) and bild is BrakkSaeulenbild and k.position.distance_to(z) <= (EgoModus.SAEULE_RADIUS + Werte.BRAKK_RUMPF) * Werte.ZELLE:
+		(bild as BrakkSaeulenbild).puls()   # 2.12. (Block M2)
 	if is_instance_valid(bild) and bild is MeshInstance3D:
 		var stoff := (bild as MeshInstance3D).material_override as StandardMaterial3D
 		stoff.albedo_color.a = 0.35 + 0.15 * sin(float(stehende_saeule["rest"]) * 12.0)
@@ -1600,6 +1605,8 @@ func _saeule_weg() -> void:
 	if stehende_saeule.is_empty():
 		return
 	var bild: Variant = stehende_saeule.get("bild")
+	if is_instance_valid(bild) and bild is BrakkSaeulenbild:
+		(bild as BrakkSaeulenbild).ende()   # 2.12. (Block M2): zerfällt in Funken und räumt sich weg
 	if is_instance_valid(bild) and bild is MeshInstance3D:
 		var stoff := (bild as MeshInstance3D).material_override as StandardMaterial3D
 		var tw := (bild as Node).create_tween()
@@ -1620,7 +1627,7 @@ func vergeltung_an(was: Dictionary) -> void:
 	var schluessel := ring_kopie() if str(vergeltung["art"]) == "ring" else str(vergeltung["art"])
 	o24.tafeln.zeige({"art": "vergeltung", "titel": tr("Vergeltung: %s") % str(vergeltung["name"]), "zeilen": [str(VERGELTUNG_TEXT.get(schluessel, ""))],
 		"farbe": VERGELTUNG_UMRISS, "sek": Werte.HERAUSFORDERER_VERGELTUNG_TAFEL_SEK, "pause": 0.2})
-	Ton.spiele(spiel, "alert", -3.0)
+	Ton.spiele(spiel, "boss_telegraph", -3.0, 0.0, "alert")
 	protokoll.append({"was": "vergeltung", "bei": o24.zeit, "name": str(vergeltung["name"]), "art": str(vergeltung["art"]), "ring": ring_kopie()})
 	if not zaehlung.is_empty():
 		zaehlung["vergeltungen"] = int(zaehlung["vergeltungen"]) + 1   # G2
@@ -1741,7 +1748,7 @@ func _druck_an() -> void:
 	if not zaehlung.is_empty():
 		zaehlung["druckphasen"] = int(zaehlung["druckphasen"]) + 1
 	protokoll.append({"was": "druck", "bei": o24.zeit})
-	Ton.spiele(spiel, "alert", -4.0)
+	Ton.spiele(spiel, "boss_telegraph", -3.0, 0.0, "alert")
 	if typ != null and typ.anker_zwang():
 		reihenwelle_an(einheit.position)   # H-1: Sonde 7 – die Reihenwelle von ihr aus (statt des Bodenfeuers)
 
@@ -1801,6 +1808,7 @@ func reihenwelle_an(von: Vector2) -> void:
 	if not _hoch_gesagt:
 		_hoch_gesagt = true
 		spiel.melde(tr("Sonde 7: „Hoch mit dir, Kommandant.“"), 3.0)
+		Ton.spiele(spiel, "funkspruch")
 
 
 func _reihe_weiter(dt: float) -> void:
@@ -1901,7 +1909,7 @@ func _doppel_ansage() -> void:
 	var r: Vector2 = angriff["richtung"]
 	bg.aufblitzen(_muendung(r), VERGELTUNG_UMRISS)
 	bg._balken(bg._zu3d(einheit.position, 0.07), bg._zu3d(angriff["ziel"] as Vector2, 0.07), VERGELTUNG_UMRISS, 0.05, _bg(Werte.HERAUSFORDERER_DOPPEL_ANSAGE))
-	Ton.am_ort(spiel, "tc-arc", einheit.position)
+	Ton.am_ort(spiel, "boss_telegraph", einheit.position, "tc-arc")
 
 
 func _doppel_feuer() -> void:
@@ -1942,7 +1950,7 @@ func _strahl_ansage() -> void:
 	bg._balken(bg._zu3d(einheit.position, 0.07), bg._zu3d(angriff["ende"] as Vector2, 0.07), VERGELTUNG_UMRISS, 0.09, dauer)
 	bg._balken(bg._zu3d(_muendung(r), _hoehe_er()), bg._zu3d(angriff["ende"] as Vector2, 0.5), VERGELTUNG_UMRISS, 0.03, dauer)
 	bg.aufblitzen(_muendung(r), VERGELTUNG_UMRISS)
-	Ton.am_ort(spiel, "tc-rail", einheit.position)
+	Ton.am_ort(spiel, "boss_telegraph", einheit.position, "tc-rail")
 
 
 func _strahl_feuer() -> void:
@@ -1962,7 +1970,7 @@ func _saeule_ansage() -> void:
 	angriff["um"] = Werte.BOSS_SAEULE_ANSAGE
 	einheit._sprite.angriff(Werte.BOSS_SAEULE_ANSAGE + 0.2)
 	spiel.effekte.warnung(angriff["ziel"] as Vector2, _bg(Werte.BOSS_SAEULE_ANSAGE) * Werte.BRAKK_TEMPO)
-	Ton.am_ort(spiel, "tc-arc", einheit.position)
+	Ton.am_ort(spiel, "boss_telegraph", einheit.position, "tc-arc")
 	var hd: HdAnsicht = spiel.hd
 	if hd == null:
 		return
@@ -1974,14 +1982,14 @@ func _saeule_ansage() -> void:
 		form.inner_radius = radius - 0.09
 		form.outer_radius = radius
 		ring.mesh = form
-		ring.material_override = o24._leucht(VERGELTUNG_UMRISS, 0.9)
+		ring.material_override = o24._leucht(SAEULE_FARBE, 0.9)
 		_marke.add_child(ring)
 	for i in 4:
 		var strich := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = Vector3(0.6, 0.03, 0.12)
 		strich.mesh = box
-		strich.material_override = o24._leucht(VERGELTUNG_UMRISS, 0.8)
+		strich.material_override = o24._leucht(SAEULE_FARBE, 0.8)
 		strich.rotation.y = -TAU * i / 4.0
 		strich.position = Vector3(cos(TAU * i / 4.0), 0.0, sin(TAU * i / 4.0)) * (EgoModus.SAEULE_RADIUS - 0.35)
 		_marke.add_child(strich)
@@ -1994,7 +2002,7 @@ func _saeule_ansage() -> void:
 	rohr.cap_top = false
 	rohr.cap_bottom = false
 	wand.mesh = rohr
-	wand.material_override = o24._leucht(VERGELTUNG_UMRISS, 0.1)
+	wand.material_override = o24._leucht(SAEULE_FARBE, 0.1)
 	wand.position = Vector3(0, 0.8, 0)
 	_marke.add_child(wand)
 	hd.add_child(_marke)
@@ -2017,14 +2025,22 @@ func _saeule_feuer(_k: Kommandant) -> void:
 	var z: Vector2 = angriff["ziel"]
 	var radius := EgoModus.SAEULE_RADIUS * Werte.ZELLE
 	var hd: HdAnsicht = spiel.hd
-	if hd != null:
+	if hd != null and not Touch.ohne_maus():
+		# 2.12. (Block M2): dieselbe Säule wie Brakks [X], in Rot (am Handy wie bisher)
+		var sb := BrakkSaeulenbild.new()
+		sb.selbst = true
+		sb.bauen(SAEULE_FARBE, EgoModus.SAEULE_RADIUS, EgoModus.SAEULE_RADIUS * 0.75, INF)
+		hd.add_child(sb)
+		sb.position = Vector3(z.x / Werte.ZELLE, 0.0, (z.y - Werte.KARTE_OBEN) / Werte.ZELLE)
+		stehende_saeule["bild"] = sb
+	elif hd != null:
 		var saeule := MeshInstance3D.new()
 		var form := CylinderMesh.new()
 		form.top_radius = EgoModus.SAEULE_RADIUS * 0.55
 		form.bottom_radius = EgoModus.SAEULE_RADIUS * 0.75
 		form.height = 8.0
 		saeule.mesh = form
-		var stoff := o24._leucht(VERGELTUNG_UMRISS, 0.6)
+		var stoff := o24._leucht(SAEULE_FARBE, 0.6)
 		saeule.material_override = stoff
 		hd.add_child(saeule)
 		saeule.position = Vector3(z.x / Werte.ZELLE, 4.0, (z.y - Werte.KARTE_OBEN) / Werte.ZELLE)
@@ -2032,8 +2048,8 @@ func _saeule_feuer(_k: Kommandant) -> void:
 	# H-7: sie steht BOSS_SAEULE_SEK s (Schaden je Sekunde in _saeule_steht_weiter) statt eines einzelnen Einschlags
 	stehende_saeule["pos"] = z
 	stehende_saeule["rest"] = Werte.BOSS_SAEULE_SEK
-	spiel.effekte.flaeche(z, radius, VERGELTUNG_UMRISS)
-	Ton.am_ort(spiel, "hit-boom", z)
+	spiel.effekte.flaeche(z, radius, SAEULE_FARBE)
+	Ton.am_ort(spiel, "saeule", z, "hit-boom")
 	protokoll.append({"was": "saeule_steht", "bei": o24.zeit, "pos": z})
 
 

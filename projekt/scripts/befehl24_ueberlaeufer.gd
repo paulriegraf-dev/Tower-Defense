@@ -70,7 +70,7 @@ func _geheim_starten() -> void:
 	o24.tc_hq_leben = o24.wf("geheim_hq_leben")
 	_myr_uhr = 0.0
 	o24.spiel._einblendung.banner("ÜBERLÄUFER", "Brakk führt jetzt die Myriaden", Order24.MYR_FARBE)
-	Ton.spiele(o24.spiel, "alert")
+	Ton.spiele(o24.spiel, "wellenstart", 0.0, 0.0, "alert")
 	# 20.11. (Paul): Der Schwarm meldet sich – Brakk versteht, was möglich ist; danach das Lichtmenü mit dem Neuen
 	funken([
 		["MYRIADEN-SCHWARM", "1110000 100 010010 1000 1011101010110 01 001", ""],
@@ -121,7 +121,7 @@ func _geheim_pflegen(k: Kommandant, echt: float) -> void:
 		if cp_gehalten >= o24.wf("geheim_cp_sek") and not o24.hq_schild_aus:
 			o24.hq_schild_aus = true
 			o24.spiel._einblendung.banner("SCHILD GEFALLEN", "Das Technoclan-HQ ist verwundbar", Order24.MYR_FARBE)
-			Ton.spiele(o24.spiel, "alert")
+			Ton.spiele(o24.spiel, "schild_bruch", 0.0, 0.0, "alert")
 			print("ORDER24 Schild des Technoclan-HQ gefallen bei %.0f s" % o24.zeit)
 	else:
 		cp_gehalten = maxf(0.0, cp_gehalten - echt)

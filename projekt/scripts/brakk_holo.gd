@@ -22,6 +22,7 @@ const KONSOLE_H := 58.0
 const LEISTE_H := 60.0                 # Fähigkeiten-Feld darüber
 const SLOT := 46.0
 const SLOT_ABSTAND := 8.0
+const LADUNG_ZAHL := 41.0              # Befehl 24: Platz für „1/3“ rechts neben dem Sprengladungs-Kästchen
 const DPS_B := 140.0
 const DPS_H := 78.0
 const FELD_B := 165.0
@@ -41,17 +42,6 @@ func _init(e: EgoModus) -> void:
 ## Neues HUD nur für Brakk am PC (classic und Befehl 24).
 func aktiv() -> bool:
 	return ego.kit == null and ego.touch == null and ego.brakk != null and ego.brakk.fortschritt != null
-
-
-## Klang über Ton.spiele; fehlt die Datei (assets/ton/<art>.ogg/.wav), einmal warnen – dann still (Platzhalter).
-static var _ohne_klang := {}
-static func klang(spiel: Node, art: String, db := 0.0) -> void:
-	if not ResourceLoader.exists("res://assets/ton/%s.ogg" % art) and not ResourceLoader.exists("res://assets/ton/%s.wav" % art):
-		if not _ohne_klang.has(art):
-			_ohne_klang[art] = true
-			push_warning("Block C: Klang „%s“ fehlt (assets/ton/%s.ogg) – bleibt still." % [art, art])
-		return
-	Ton.spiele(spiel, art, db)
 
 
 ## 1.12. (Block C4): Einstellung „HUD: Konsole / an den Händen“ (Werte.brakk_hud, gespeichert).
@@ -614,23 +604,24 @@ func ladungen_feld(g: Vector2) -> void:
 	var o = ego.spiel.order24
 	if o == null or bool(o.geheim):
 		return
+	# 2.12. (Block M3): Kästchen wie in der Leiste, der Zähler steht rechts daneben im Feld (nicht mehr über dem Rahmen)
 	var l := leiste_rect(g, 7)
-	var r := Rect2(l.end.x + 10.0, slot_y(g), SLOT, SLOT)
-	tafel(Rect2(r.position - Vector2(6, 7), r.size + Vector2(12, 14)))
-	_ladung_kaestchen(r, int(o.ladungen), int(o.w("spreng_max")), 3.0, 14)
+	tafel(Rect2(l.end.x + 6.0, l.position.y, 7.0 + SLOT + LADUNG_ZAHL, l.size.y))
+	_ladung_kaestchen(Rect2(l.end.x + 13.0, slot_y(g), SLOT, SLOT), int(o.ladungen), int(o.w("spreng_max")))
 
 
-## Ein Feld mit Sprengladungs-Glyphe, „n/max“ darüber und [C] darunter.
-func _ladung_kaestchen(r: Rect2, n: int, n_max: int, px: float, schrift: int) -> void:
-	var farbe := Color("ff9a3d") if n > 0 else Stil.TEXT_BLASS
-	feld(r, false, HOLO, Color(farbe, 0.8))
-	var mitte := r.get_center() - Vector2(0, r.size.y * 0.08)
-	var k := Rect2(mitte - Vector2(3.5, 2.0) * px, Vector2(7.0, 5.0) * px)   # Kasten mit Zünder
-	ego._bild.draw_rect(k, farbe)
-	ego._bild.draw_rect(Rect2(k.position + Vector2(3.0 * px, -1.5 * px), Vector2(1.0, 1.5) * px), Color("ffe14d") if n > 0 else farbe)
-	ego._bild.draw_rect(Rect2(k.position + Vector2(0, 2.0 * px), Vector2(7.0, 1.0) * px), Color(0.1, 0.05, 0.05, 0.6))
-	Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - 7.0), "%d/%d" % [n, n_max], schrift, farbe)
-	Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - schrift * 0.5), "C", schrift, Color.WHITE)
+## Kästchen mit der Sprengladung, [C] wie bei den Fähigkeiten daneben, „n/max“ rechts neben dem Kästchen. Die kleine
+## Fassung an der Hand (30 statt 46 hoch) zeigt die Holo-Glyphe wie die Felder daneben.
+func _ladung_kaestchen(r: Rect2, n: int, n_max: int) -> void:
+	var da := n > 0
+	var gross := r.size.y >= SLOT
+	feld(r, false, HOLO, Color(HOLO_TEXT if da else Stil.TEXT_BLASS, 0.85))
+	if gross:
+		BrakkSymbole.zeichne_ladung(ego._bild, r.get_center() - Vector2(0, 4), 1.0, Color.WHITE if da else Color(0.5, 0.5, 0.56))
+	else:
+		BrakkSymbole.glyphe(ego._bild, "ladung", r.get_center(), 2.0, HOLO_TEXT if da else Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y + (-7.0 if gross else 7.0)), "C", 14 if gross else 10, Color.WHITE)
+	Stil.schreibe_mittig(ego._bild, Vector2(r.end.x + (LADUNG_ZAHL * 0.5 if gross else 16.0), r.get_center().y), "%d/%d" % [n, n_max], 22 if gross else 16, HOLO_TEXT if da else Stil.TEXT_BLASS)
 
 
 ## 8, 12, 14 (Befehl 24): Uhr-Feld mit Phasen-Reiter (Symbol, Name, Zeit bis zur nächsten Phase), HQ-Einnahme als
@@ -674,7 +665,7 @@ func _phasen_reiter(uhr: Rect2) -> void:
 		art = "jagd"
 	else:
 		var ph := str(o.phase())
-		name = str(o._phase_name())
+		name = str(o._phase_name()).get_slice(" · ", 0)   # 2.12. (Paul): nur der Kurzname – der ganze Satz steht unter der Uhr und lief hier in die Zeit rechts
 		art = ph
 		if ph == "flucht":
 			naechste = tr_("Sabotage")
@@ -906,7 +897,7 @@ func glyphen(liste: Array, flucht: bool) -> void:
 	var o24 = ego.spiel.order24
 	if o24 != null and not bool(o24.geheim):   # C5 (10): Sprengladungen als Glyphe mit Zahl
 		var rl := Rect2(o + Vector2(liste.size() * (gs + GLYPHE_ABSTAND), 0.0), Vector2(gs, gs))
-		_ladung_kaestchen(rl, int(o24.ladungen), int(o24.w("spreng_max")), 2.0, 10)
+		_ladung_kaestchen(rl, int(o24.ladungen), int(o24.w("spreng_max")))
 	if flucht:
 		Stil.schreibe(ci, o + Vector2(0.0, -16.0), "Weg hier!", 16, Color("ff8a6a"))
 

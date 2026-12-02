@@ -113,7 +113,7 @@ func _gui_input(event: InputEvent) -> void:
 				var knopf := _knopf_unter(_maus)
 				if knopf != "":
 					_druck[knopf] = _zeit
-					Ton.spiele(self, "ui-klick", -6.0)
+					Ton.klick(self)
 					match knopf:
 						"V":
 							ansicht_gedrueckt.emit()

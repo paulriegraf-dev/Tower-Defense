@@ -112,8 +112,9 @@ static func terminal(eltern: Node3D, mitte: Vector3) -> Node3D:
 	return s
 
 
-## Beam: Pixelfunken steigen mit der Lichtsäule auf und verlöschen (die Säule selbst baut nemesis.gd).
-static func funken(eltern: Node3D, fuss: Vector3, farbe: Color) -> void:
+## Beam: Pixelfunken steigen mit der Lichtsäule auf und verlöschen (die Säule selbst baut nemesis.gd bzw. brakk_landung.gd).
+## `mal` (2.12., Block L3): wie weit um den Fuß sie stehen – Brakks Landung braucht sie außerhalb seiner Augen.
+static func funken(eltern: Node3D, fuss: Vector3, farbe: Color, mal: float = 1.0) -> void:
 	for i in FUNKEN:
 		var m := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -125,7 +126,7 @@ static func funken(eltern: Node3D, fuss: Vector3, farbe: Color) -> void:
 		stoff.albedo_color = Color.WHITE if i % 4 == 0 else farbe
 		m.material_override = stoff
 		var winkel := TAU * float(i) / FUNKEN + randf() * 0.4
-		var weit := randf_range(0.12, 0.3)
+		var weit := randf_range(0.12, 0.3) * mal
 		m.position = fuss + Vector3(cos(winkel) * weit, randf_range(0.0, 0.6), sin(winkel) * weit)
 		eltern.add_child(m)
 		var tw := m.create_tween()

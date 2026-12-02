@@ -190,6 +190,8 @@ func markiere_kartenbauten() -> void:
 	for b: Dictionary in st.get("batterien", []):
 		felder.append(Vector2i(int(b["x"]), int(b["y"])))
 		felder.append(Vector2i(int(b["px"]), int(b["py"])))
+		if b.has("tx"):
+			felder.append(Vector2i(int(b["tx"]), int(b["ty"])))
 	for z: Vector2i in felder:
 		if spiel.karte.inhalt(z) != Karte.FREI:
 			spiel.karte.fest[z] = true

@@ -1,0 +1,322 @@
+class_name BrakkGeschossbild
+extends RefCounted
+## 2.12. (Block BE2): Bilder der Geschosse, die auf Brakk zufliegen – „man sieht es kommen“. Teil von
+## brakk_geschosse.gd (`bg.bild`), nur Ego-Sicht/HD-2D. Logik, Treffer und Zeiten bleiben in brakk_geschosse.gd.
+## - Kopf: Pixel-Billboard (Kontur, Saum, Hülle, heller Kern, Farben aus palette.png) und vier kleiner werdende
+##   Glutpunkte als kurzer Schweif; nie kleiner als KOPF_MIN_PX Bildpunkte. Farbe nach Besitzer (SCHEMA).
+## - Aufblitzen: kräftiger Pixel-Stern (weißer Kern, breite Arme in Besitzerfarbe, schwarze Kontur), 0,25 s – vorher
+##   eine kaum sichtbare Kugel. (Der G4b-Stern `muendung` ist für Brakks eigene Waffe aus der Nähe gezeichnet, mit
+##   1-px-Strahlen – auf 7–10 Felder Entfernung verschwindet er.)
+## - Einschlag an Wand (`funken`) und Boden (`einschlag`) aus den G4b-Sheets, getönt.
+## - Leuchtspur (Minigun): heller Kopf läuft die Spur entlang.
+## Obergrenzen je Art (KOEPFE_MAX …); darüber und ohne Sheet zeichnet brakk_geschosse.gd wie vorher (Rückfall).
+
+const KOEPFE_MAX := 48
+const BLITZE_MAX := 12
+const EINSCHLAEGE_MAX := 16
+const SPUREN_MAX := 12
+const KOPF_MIN_PX := 12.0            # ein Kopf ist auf dem Bildschirm (1080 Zeilen) mindestens so groß
+const BLITZ_MIN_PX := 44.0
+const BLITZ_SEK := 0.25
+const SCHWEIF := 4                   # Glutpunkte hinter dem Kopf
+const SCHWEIF_ABSTAND := 0.11        # Felder zwischen zwei Glutpunkten
+const SHEET_PIXEL := 0.0125          # wie BrakkFx
+
+## Farben je Art von außen nach innen: Kontur, Saum, Hülle, Kern (palette.png, STIL.md).
+## Technoclan Lila mit rotem Saum (Paul 2.12.: kein Cyan – das sind Brakks eigene Schüsse), Myriaden Kupfer,
+## Boss-Salven rot (Gefahr).
+const SCHEMA := {
+	"technoclan": [Color("000000"), Color("c8322e"), Color("b08fb0"), Color("ffffff")],
+	"myriaden": [Color("0c0103"), Color("a17045"), Color("e8945a"), Color("eed7d1")],
+	"gefahr": [Color("000000"), Color("c8322e"), Color("d0503a"), Color("ffffff")],
+	"plasma": [Color("000000"), Color("c8322e"), Color("b08fb0"), Color("eed7d1")],
+	"spur": [Color("000000"), Color("c87743"), Color("d2a866"), Color("ffffff")],
+}
+const ART_SCHEMA := {"laser": "technoclan", "sph": "myriaden", "hf_salve": "gefahr", "hf_doppel": "technoclan", "hf_plasma": "plasma"}
+const ART_GROESSE := {"laser": 0.15, "sph": 0.17, "hf_salve": 0.2, "hf_doppel": 0.18, "hf_plasma": 0.26}   # Felder
+
+static var _tex := {}
+var bg: Node                          # BrakkGeschosse
+var _koepfe: Array = []               # Node3D der neuen Köpfe (zum Zählen)
+var _teile: Array = []                # {"knoten", "art", "t", "dauer", …}
+
+
+func _init(besitzer: Node) -> void:
+	bg = besitzer
+
+
+func _hd() -> Node3D:
+	return bg.call("_hd") as Node3D
+
+
+## Schema-Name einer Geschossart ("" = keine neue Darstellung).
+static func schema_von(art: String) -> String:
+	return str(ART_SCHEMA.get(art, ""))
+
+
+## Farbe des Besitzers (Hülle) – für Aufblitzen, Einschlag und den Landekreis-Hinweis.
+static func farbe(schema: String) -> Color:
+	return (SCHEMA[schema] as Array)[2] if SCHEMA.has(schema) else Color.WHITE
+
+
+## Vorblitz in der Farbe des Besitzers: Technoclan rot (Gefahr), Myriaden Kupfer-Glut.
+static func blitzfarbe(schema: String) -> Color:
+	return Color("e8945a") if schema == "myriaden" else Color("c8322e")
+
+
+static func saum(schema: String) -> Color:
+	return (SCHEMA[schema] as Array)[1] if SCHEMA.has(schema) else Color.WHITE
+
+
+## Pixel-Kopf 9×9: Kern, Hülle, Saum, Kontur als Ringe um die Mitte.
+static func kopf_textur(schema: String) -> Texture2D:
+	var k := "kopf_" + schema
+	if _tex.has(k):
+		return _tex[k]
+	var f: Array = SCHEMA[schema]
+	var img := Image.create(9, 9, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in 9:
+		for x in 9:
+			var d := Vector2(x - 4, y - 4).length()
+			if d <= 1.2:
+				img.set_pixel(x, y, f[3])
+			elif d <= 2.3:
+				img.set_pixel(x, y, f[2])
+			elif d <= 3.3:
+				img.set_pixel(x, y, f[1])
+			elif d <= 4.4:
+				img.set_pixel(x, y, f[0])
+	_tex[k] = ImageTexture.create_from_image(img)
+	return _tex[k]
+
+
+func _sprite(tex: Texture2D, groesse: float) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.texture = tex
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.shaded = false
+	s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.pixel_size = groesse / float(tex.get_width())
+	s.render_priority = 5
+	return s
+
+
+## Bildschirm-Mindestgröße: Weltgröße, damit etwas in Abstand `d` mindestens `px` Bildpunkte (bei 1080 Zeilen) hat.
+func _mindestens(wo: Vector3, groesse: float, px: float) -> float:
+	var hd := _hd()
+	if hd == null or not ("kamera" in hd):
+		return groesse
+	var kam: Camera3D = hd.get("kamera")
+	if kam == null:
+		return groesse
+	var d := kam.global_position.distance_to(wo)
+	return maxf(groesse, px * 2.0 * d * tan(deg_to_rad(kam.fov) * 0.5) / 1080.0)
+
+
+# ------------------------------------------------------------------ Kopf mit Schweif
+
+func kann(art: String) -> bool:
+	if schema_von(art) == "" or _hd() == null:
+		return false
+	_koepfe = _koepfe.filter(func(n: Variant) -> bool: return is_instance_valid(n))
+	return _koepfe.size() < KOEPFE_MAX
+
+
+## Neuer Kopf (Kind 0) mit Schweif (Kinder 1..SCHWEIF); Markierung `neu` für brakk_geschosse.
+func kopf(art: String) -> Node3D:
+	var hd := _hd()
+	var schema := schema_von(art)
+	var tex := kopf_textur(schema)
+	var n := Node3D.new()
+	n.set_meta("neu", true)
+	n.set_meta("groesse", float(ART_GROESSE.get(art, 0.16)))
+	n.add_child(_sprite(tex, 1.0))
+	for i in SCHWEIF:
+		var s := _sprite(tex, 1.0)
+		s.modulate = Color(1, 1, 1, 0.85 - 0.15 * i)
+		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		s.render_priority = 4
+		n.add_child(s)
+	hd.add_child(n)
+	_koepfe.append(n)
+	return n
+
+
+## Lage setzen: `punkte[0]` = Kopf, danach die Schweifpunkte (älteste Lage zuletzt).
+func setzen(n: Node3D, punkte: Array) -> void:
+	var gr := float(n.get_meta("groesse", 0.16))
+	for i in n.get_child_count():
+		var s := n.get_child(i) as Sprite3D
+		if i >= punkte.size():
+			s.visible = false
+			continue
+		var p: Vector3 = punkte[i]
+		s.visible = true
+		s.position = p
+		var g := _mindestens(p, gr, KOPF_MIN_PX) * (1.0 if i == 0 else (0.8 - 0.13 * i))
+		s.pixel_size = g / 9.0
+
+
+## Klon: Kopf und Schweif umfärben (Kern bleibt hell).
+func faerben(n: Node3D, f: Color) -> void:
+	for i in n.get_child_count():
+		var s := n.get_child(i) as Sprite3D
+		s.modulate = Color(f.lightened(0.35), s.modulate.a)
+
+
+# ------------------------------------------------------------------ Aufblitzen und Einschlag (G4b-Sheets)
+
+func _zaehle(art: String) -> int:
+	var z := 0
+	for t: Dictionary in _teile:
+		if str(t["art"]) == art:
+			z += 1
+	return z
+
+
+func _sheet_quad(name: String, wo: Vector3, f: Color, groesse: float, additiv: bool) -> MeshInstance3D:
+	var tex := BrakkFx.sheet(name)
+	var d: Dictionary = BrakkFx.SHEETS[name]
+	var z: Vector2 = d["zelle"]
+	var an: Vector2 = d["anker"]
+	var n := int(d["bilder"])
+	var q := QuadMesh.new()
+	var k := groesse / maxf(z.x, z.y)   # Welt je Sheet-Punkt
+	q.size = z * k
+	var off := (z * 0.5 - an) * k
+	q.center_offset = Vector3(off.x, -off.y, 0.0)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if additiv:
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = tex
+	m.albedo_color = f
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.uv1_scale = Vector3(1.0 / float(n), 1, 1)
+	m.render_priority = 6
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_hd().add_child(mi)
+	mi.global_position = wo
+	return mi
+
+
+## Vorwarn-Stern 17×17: weißer Kern, Arme innen hell, außen in der Farbe `f`, kurze Diagonalen, Kontur schwarz.
+static func stern_textur(f: Color) -> Texture2D:
+	var k := "stern_" + f.to_html(false)
+	if _tex.has(k):
+		return _tex[k]
+	var n := 17
+	var c := 8
+	var form := {}
+	for y in n:
+		for x in n:
+			var dx := absi(x - c)
+			var dy := absi(y - c)
+			var arm := (dy <= 1 and dx <= 7 and (dx <= 4 or dy == 0)) or (dx <= 1 and dy <= 7 and (dy <= 4 or dx == 0))
+			var diag := dx == dy and dx <= 3
+			if maxi(dx, dy) <= 1:
+				form[Vector2i(x, y)] = Color("ffffff")
+			elif arm or diag:
+				form[Vector2i(x, y)] = Color("eed7d1") if maxi(dx, dy) <= 3 else f
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for p: Vector2i in form:
+		img.set_pixelv(p, form[p])
+	for y in n:
+		for x in n:
+			if form.has(Vector2i(x, y)):
+				continue
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if form.has(Vector2i(x, y) + d):
+					img.set_pixel(x, y, Color("000000"))
+					break
+	_tex[k] = ImageTexture.create_from_image(img)
+	return _tex[k]
+
+
+## Vorwarn-Stern an `wo` (3D): springt auf, hält und verglimmt in BLITZ_SEK; nie kleiner als BLITZ_MIN_PX. false = zu viele.
+func blitz(wo: Vector3, f: Color, gross: float = 1.0) -> bool:
+	if _hd() == null or _zaehle("blitz") >= BLITZE_MAX:
+		return false
+	var s := _sprite(stern_textur(f), 1.0)
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	s.render_priority = 7
+	_hd().add_child(s)
+	var kam: Camera3D = _hd().get("kamera") if "kamera" in _hd() else null
+	if kam != null:
+		wo += (kam.global_position - wo).normalized() * 0.25   # vor die Figur des Schützen, nicht halb in ihr
+	s.global_position = wo
+	s.pixel_size = _mindestens(wo, 0.6 * gross, BLITZ_MIN_PX * gross) * 0.55 / 17.0
+	_teile.append({"knoten": s, "art": "blitz", "t": 0.0, "dauer": BLITZ_SEK, "g": 0.6 * gross, "px": BLITZ_MIN_PX * gross})
+	return true
+
+
+## Einschlag verfehlter Geschosse: `wand` = Funken an Mauer/Gebäude, sonst Einschlag am Boden. false = Rückfall.
+func einschlag(wo: Vector3, f: Color, wand: bool) -> bool:
+	var name := "funken" if wand else "einschlag"
+	if _hd() == null or BrakkFx.sheet(name) == null or _zaehle("einschlag") >= EINSCHLAEGE_MAX:
+		return false
+	var hd := _hd()
+	var kam: Camera3D = hd.get("kamera") if "kamera" in hd else null
+	var vor := wo
+	if kam != null:
+		vor = wo + (kam.global_position - wo).normalized() * 0.18   # nicht halb in der Wand stecken
+	var mi := _sheet_quad(name, vor, Color(f.lightened(0.15), 1.0), _mindestens(vor, 0.9, 40.0), true)
+	_teile.append({"knoten": mi, "art": "einschlag", "t": 0.0, "dauer": BrakkFx.sheet_dauer(name), "name": name,
+		"n": int((BrakkFx.SHEETS[name] as Dictionary)["bilder"])})
+	return true
+
+
+## Leuchtspur: heller Kopf läuft in `dauer` von a nach b (die Linie selbst zeichnet der Aufrufer).
+func spur(a: Vector3, b: Vector3, dauer: float) -> void:
+	if _hd() == null or _zaehle("spur") >= SPUREN_MAX:
+		return
+	var s := _sprite(kopf_textur("spur"), 0.12)
+	_hd().add_child(s)
+	s.global_position = a
+	_teile.append({"knoten": s, "art": "spur", "t": 0.0, "dauer": maxf(0.03, dauer), "a": a, "b": b})
+
+
+func weiter(dt: float) -> void:
+	var noch: Array = []
+	for t: Dictionary in _teile:
+		t["t"] = float(t["t"]) + dt
+		var n: Node3D = t["knoten"]
+		if not is_instance_valid(n):
+			continue
+		var k := float(t["t"]) / float(t["dauer"])
+		if k >= 1.0:
+			n.queue_free()
+			continue
+		match str(t["art"]):
+			"blitz":
+				var st := n as Sprite3D
+				var auf := 0.55 + 0.6 * minf(1.0, k * 4.0) - 0.15 * maxf(0.0, k * 4.0 - 1.0) / 3.0   # springt auf, setzt sich
+				st.pixel_size = _mindestens(st.global_position, float(t["g"]), float(t["px"])) * auf / 17.0
+				st.modulate.a = clampf((1.0 - k) * 2.5, 0.0, 1.0)
+			"einschlag":
+				var m := (n as MeshInstance3D).material_override as StandardMaterial3D
+				m.uv1_offset.x = float(BrakkFx.sheet_bild(str(t["name"]), float(t["t"]))) / float(t["n"])
+			"spur":
+				var p := (t["a"] as Vector3).lerp(t["b"] as Vector3, k)
+				n.global_position = p
+				(n as Sprite3D).pixel_size = _mindestens(p, 0.12, 9.0) / 9.0
+		noch.append(t)
+	_teile = noch
+
+
+func leeren() -> void:
+	for t: Dictionary in _teile:
+		if is_instance_valid(t["knoten"]):
+			(t["knoten"] as Node).queue_free()
+	_teile.clear()

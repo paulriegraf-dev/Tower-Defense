@@ -327,6 +327,47 @@ static func holo_doppelkante(ci: CanvasItem, r: Rect2, farbe: Color, alpha: floa
 	ci.draw_rect(Rect2(r.position.x + 8.0, r.position.y - 5.0, roundf(r.size.x * 0.4), 1.0), Color(farbe, 0.5 * alpha))
 
 
+## 02.12. (Block J): Text in der Holo-Schrift („Brakk Holo Hoch“, für Titel, Namen und Menüeinträge); gibt die Breite zurück.
+static func titel(ci: CanvasItem, links_mitte: Vector2, text: String, groesse: int, farbe: Color) -> float:
+	holo = true
+	var w := schreibe(ci, links_mitte, text, groesse, farbe)
+	holo = false
+	return w
+
+
+static func titel_breite(text: String, groesse: int) -> float:
+	holo = true
+	var w := breite(text, groesse)
+	holo = false
+	return w
+
+
+## 02.12. (Block J): Holo-Tafel mit dunklem Grund – für alles, was über dem hellen Spielfeld steht.
+static func holo_insel(ci: CanvasItem, r: Rect2, zeit: float, alpha: float = 1.0, farbe: Color = HOLO, ruhig: bool = false) -> void:
+	if r.size.x < 6.0 or r.size.y < 6.0:
+		return
+	ci.draw_colored_polygon(holo_umriss(r, minf(12.0, minf(r.size.x, r.size.y) * 0.25)), Color(0.04, 0.02, 0.1, 0.72 * alpha))
+	holo_tafel(ci, r, alpha, zeit, false, farbe, ruhig)
+
+
+## 02.12. (Block J): kleine Holo-Pille mit dunklem Grund (Meldung, Hinweis am Feld) in der Farbe ihrer Aussage.
+static func holo_pille(ci: CanvasItem, r: Rect2, farbe: Color, alpha: float = 1.0) -> void:
+	if r.size.x < 6.0 or r.size.y < 6.0:
+		return
+	ci.draw_colored_polygon(holo_umriss(r, minf(4.0, minf(r.size.x, r.size.y) * 0.3)), Color(0.04, 0.02, 0.1, 0.8 * alpha))
+	holo_feld(ci, r, false, farbe, Color(farbe, 0.9 * alpha))
+
+
+## 02.12. (Block J): handgesetzte Glyphe ('#' = Farbe), ein UI-Pixel je Zeichen, um `mitte` auf ganze Pixel gelegt.
+static func glyphe(ci: CanvasItem, zeilen: Array, mitte: Vector2, farbe: Color) -> void:
+	var o := (mitte - Vector2((zeilen[0] as String).length(), zeilen.size()) / 2.0).floor()
+	for y in zeilen.size():
+		var z: String = zeilen[y]
+		for x in z.length():
+			if z[x] == "#":
+				ci.draw_rect(Rect2(o + Vector2(x, y), Vector2.ONE), farbe)
+
+
 ## Pixelsymbole als kleine Bitmaps: '#' = Farbe, '+' = dunkler, '*' = heller, '.' = leer.
 const SYMBOLE := {
 	"herz": [

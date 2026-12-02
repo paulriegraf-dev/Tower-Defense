@@ -771,7 +771,7 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 		if spiel.ego != null:
 			spiel.ego.befoerderungs_lupe(e)
 		_winkel_leuchten(e)
-	Ton.spiele(spiel, "alert", -6.0)
+	Ton.spiele(spiel, "boss_auftritt", -8.0, 0.0, "alert")
 	return true
 
 
@@ -1590,7 +1590,7 @@ func ausschalten_taste(gedrueckt: bool) -> bool:
 	if k.is_empty():
 		return false
 	_halten = {"eintrag": k, "t": 0.0}
-	Ton.spiele(spiel, "tc-arc", -4.0)
+	Ton.spiele(spiel, "ladestrahl_laden", -8.0, 0.0, "tc-arc")
 	return true
 
 
@@ -1712,6 +1712,7 @@ func _beute(art: String) -> String:
 
 func _sonde(text: String) -> void:
 	spiel.melde("Sonde 7: „%s“" % text, 5.0)
+	Ton.spiele(spiel, "funkspruch")
 
 
 # ------------------------------------------------------------------ Bildschirme (Teil 7, 22.11.)

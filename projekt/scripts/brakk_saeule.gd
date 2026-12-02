@@ -31,7 +31,9 @@ var _saeule_form: Node3D = null  # Form des Einschlags (Vorschau und Vorlauf)
 var _saeule_form_ring := "?"
 var _einschlaege: Array = []     # noch ausstehende Einschläge: [Restzeit, Punkt, Radius, Schaden]
 var _wirbel_saeule: Array = []   # Wirbelring: [Punkt, Restzeit, Takt]
-var _saeulen: Array = []         # sichtbare Lichtsäulen: [MeshInstance3D, Alter, Dauer]
+var _saeulen: Array = []         # sichtbare Lichtsäulen: [BrakkSaeulenbild, 0.0, 0.0]; am Handy wie bisher [MeshInstance3D, Alter, Dauer]
+var _vorlauf_bild: BrakkSaeulenbild = null   # 2.12. (Block M2): Bodenring und wachsender Strahl bis zum Einschlag
+var _wirbel_bild: BrakkSaeulenbild = null    # Wirbelring: die stehende Säule (pulst bei Treffern)
 var _zeitlupe := 0.0             # Restzeit (Echtzeit)
 var _zeitlupe_rest := 0.0
 var _zl_vorher := 1.0
@@ -52,7 +54,7 @@ func _saeule_x() -> void:
 	_saeule_ring = ego.brakk.fortschritt.aktiv() if ego.brakk.fortschritt != null else ""
 	_saeule_farbe = ego._ring_farbe(_saeule_ring) if _saeule_ring != "" else Color("fff3a0")
 	_baue_saeule_marke()
-	Ton.spiele(ego.spiel, "ui-klick", -4.0)
+	Ton.spiele(ego.spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 
 
 func _saeule_abbrechen() -> void:
@@ -109,7 +111,7 @@ func _saeule_bestaetigen(punkt: Vector2 = Vector2.INF, richtung: Vector2 = Vecto
 	_saeule_rest = EgoModus.SAEULE_ABKLING
 	_saeule_blick = richtung if richtung != Vector2.ZERO else _blick2d()
 	ego._hand_zeigen = maxf(ego._hand_zeigen, EgoModus.SAEULE_VORLAUF + 0.3)   # Brakk wirbelt mit dem Finger, bis die Säule einschlägt
-	Ton.spiele(ego.spiel, "alert", -6.0)
+	Ton.spiele(ego.spiel, "saeule", 0.0, 0.0, "alert")
 
 
 func _baue_saeule_marke() -> void:
@@ -123,7 +125,7 @@ func _baue_saeule_marke() -> void:
 			tor.outer_radius = EgoModus.SAEULE_RADIUS * (1.0 if i == 0 else 0.35)
 			tor.rings = 48
 			m.mesh = tor
-			m.material_override = ego.fx.licht(Color("fff3a0"), 0.9, 3.0, false)
+			m.material_override = ego.fx.licht(Color("fff3a0"), 0.9, 3.0, false, false)
 			_saeule_marke.add_child(m)
 	var gross := 0.6 if _saeule_ring == "laser" else 1.0
 	_saeule_marke.scale = Vector3(gross, 1.0, gross)
@@ -156,7 +158,7 @@ func _form_ring(radius: float, alpha: float, dick: float = 0.07) -> MeshInstance
 	tor.outer_radius = radius
 	tor.rings = 40
 	m.mesh = tor
-	m.material_override = ego.fx.licht(_saeule_farbe.lightened(0.3), alpha, 2.0, false)
+	m.material_override = ego.fx.licht(_saeule_farbe.lightened(0.3), alpha, 2.0, false, false)
 	return m
 
 
@@ -223,6 +225,8 @@ func _baue_saeule_form() -> void:
 			l.font_size = 48
 			l.modulate = _saeule_farbe.lightened(0.4)
 			l.no_depth_test = true
+			l.render_priority = 3   # 2.12. (Block M2): vor dem wachsenden Strahl
+			l.outline_render_priority = 2
 			l.position = Vector3(0.0, 1.0, 0.0)
 			_saeule_form.add_child(l)
 
@@ -264,12 +268,25 @@ func _saeule_weiter(dt: float) -> void:
 	_saeule_marke.rotation.y += dt * (2.0 + 8.0 * f)
 	var h := ego.hd.H if ego.hd.ist_hoch(ego.karte.zelle_bei(_saeule_ziel)) else 0.0
 	_saeule_marke.position = ego._zu3d(_saeule_ziel, h + 0.05)
-	_saeule_marke.visible = int(_saeule_t * (4.0 + 12.0 * f)) % 2 == 0 or f > 0.9
+	var neu := ego.fx.an()
+	_saeule_marke.visible = not neu and (int(_saeule_t * (4.0 + 12.0 * f)) % 2 == 0 or f > 0.9)
 	_saeule_form_setze(_saeule_ziel, _saeule_blick, lerpf(1.5, 1.0, f))   # zieht sich zusammen
 	if _saeule_form != null:
-		_saeule_form.visible = _saeule_marke.visible
+		_saeule_form.visible = neu or _saeule_marke.visible
+	if neu:
+		# 2.12. (Block M2): statt der blinkenden Marke baut sich der Bodenring auf, ein dünner Strahl wächst
+		if _vorlauf_bild == null:
+			var gross := _saeule_marke.scale.x
+			_vorlauf_bild = BrakkSaeulenbild.new()
+			_vorlauf_bild.bauen(_saeule_farbe, EgoModus.SAEULE_RADIUS * gross, EgoModus.SAEULE_RADIUS * gross * 0.55, 0.0)
+			ego.hd.add_child(_vorlauf_bild)
+			_vorlauf_bild.position = ego._zu3d(_saeule_ziel, h)
+		_vorlauf_bild.vorlauf(f, dt)
 	if _saeule_t < EgoModus.SAEULE_VORLAUF:
 		return
+	if _vorlauf_bild != null:
+		_vorlauf_bild.queue_free()
+		_vorlauf_bild = null
 	var p2 := _saeule_ziel
 	_saeule_ziel = Vector2.INF
 	_saeule_marke.visible = false
@@ -288,7 +305,7 @@ func _saeule_ausloesen(p: Vector2) -> void:
 			ego._einschlag(p, r * 0.6, EgoModus.SAEULE_SCHADEN * 2.0, 1.0)
 		"minigun":   # die Säule bleibt 3 s stehen, dreht und schadet laufend
 			_wirbel_saeule = [p, 3.0, 0.0]
-			_neue_saeule(p, r * 0.8, 3.0)
+			_wirbel_bild = _neue_saeule(p, r * 0.8, 3.0)
 		"abpraller":   # Einschlag, dann springt ein Blitz auf bis zu 3 Gegner in der Nähe
 			var getroffen := ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0)
 			_saeule_sprung(p, getroffen)
@@ -325,6 +342,8 @@ func _einschlaege_weiter(dt: float) -> void:
 		for g: Gegner in ego.spiel.ego_gegner().duplicate():
 			if is_instance_valid(g) and not g._tot and g.position.distance_to(p) <= EgoModus.SAEULE_RADIUS * Werte.ZELLE * 0.8 and not ego.spiel._geschuetzt(g):
 				g.nimm_schaden(EgoModus.SAEULE_SCHADEN * 0.12 * ego._faehigkeit_faktor() * ego._gel_bonus(g, true))
+				if is_instance_valid(_wirbel_bild):
+					_wirbel_bild.puls()   # 2.12. (Block M2)
 				if g._tot:
 					ego._kill(g)
 		ego.spiel.schadensquelle = ""
@@ -358,7 +377,16 @@ func _saeule_sprung(p: Vector2, schon: Array) -> void:
 		von = bester.position
 
 
-func _neue_saeule(p: Vector2, radius: float, dauer: float) -> void:
+## Sichtbare Säule mit Radius `radius`; `wirkung` = Radius des Bodenrings (0 = wie die Säule), beides in 2D-Punkten.
+## `nur_boden`: nur Ring und Druckwelle. Gibt das Bild zurück (Puls bei Treffern), am Handy null.
+func _neue_saeule(p: Vector2, radius: float, dauer: float, wirkung: float = 0.0, nur_boden: bool = false) -> BrakkSaeulenbild:
+	if ego.fx.an():   # 2.12. (Block M2): wächst, Bänder und Glyphen, Funken (brakk_saeulenbild.gd)
+		var b := BrakkSaeulenbild.new()
+		b.bauen(_saeule_farbe if not nur_boden else ego._licht_farbe(), maxf(radius, wirkung) / Werte.ZELLE, 0.0 if nur_boden else radius / Werte.ZELLE, dauer)
+		ego.hd.add_child(b)
+		b.position = ego._zu3d(p, ego.hd.H if ego.hd.ist_hoch(ego.karte.zelle_bei(p)) else 0.0)
+		_saeulen.append([b, 0.0, 0.0])
+		return b
 	var m := MeshInstance3D.new()
 	var zyl := CylinderMesh.new()
 	zyl.top_radius = radius / Werte.ZELLE * 0.7
@@ -370,10 +398,15 @@ func _neue_saeule(p: Vector2, radius: float, dauer: float) -> void:
 	ego.hd.add_child(m)
 	m.position = ego._zu3d(p, 7.0)
 	_saeulen.append([m, 0.0, dauer])
+	return null
 
 
 func _saeulen_weiter(dt: float) -> void:
 	for s: Array in _saeulen:
+		if s[0] is BrakkSaeulenbild:
+			(s[0] as BrakkSaeulenbild).weiter(dt)
+			s[2] = -1.0 if (s[0] as BrakkSaeulenbild).fertig() else 1.0   # -1 = unten aufräumen
+			continue
 		s[1] = float(s[1]) + dt
 		var m: MeshInstance3D = s[0]
 		var alter := float(s[1])
@@ -408,7 +441,7 @@ func _zeitlupe_start() -> void:
 		_zl_vorher = Engine.time_scale
 		Engine.time_scale = _zl_vorher * EgoModus.ZEITLUPE_TEMPO
 	ego._fov_puls = maxf(ego._fov_puls, 6.0)
-	Ton.spiele(ego.spiel, "alert", -2.0)
+	Ton.spiele(ego.spiel, "zeitlupe", -2.0, 0.0, "alert")
 
 
 func _zeitlupe_weiter(echt: float) -> void:

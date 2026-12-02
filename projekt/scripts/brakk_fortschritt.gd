@@ -555,13 +555,13 @@ static func zeitlupe_text(ring: String) -> String:
 		"abpraller":
 			return "Anker, Rolle und Treppe sind sofort bereit und währenddessen ohne Cooldown."
 		"minigun":
-			return "Am Ende zieht ein Sog Gegner im Umkreis von %s Feldern um den Punkt unter dem Fadenkreuz bis zu %s Felder zusammen (nicht durch Mauern, große Gegner nicht)." % [_zahl(z["radius"]), _zahl(z["zug"])]
+			return "Am Ende zieht ein Sog am Fadenkreuz Gegner im Umkreis von %s Feldern bis zu %s Felder zusammen (nicht durch Mauern, keine großen)." % [_zahl(z["radius"]), _zahl(z["zug"])]
 		"brandfeld":
 			return "Rauch im Umkreis von %s Feldern löst sich auf, Gegner darin können %s s nicht geheilt werden." % [_zahl(z["radius"]), _zahl(z["sperre"])]
 		"markierung":
 			return "Währenddessen und %s s danach gilt der Markierungs-Bonus auch für Brakks eigene Schüsse." % _zahl(z["nach"])
 		"durchschuss":
-			return "Nahkampf: Brakk steckt die rechte Pistole weg und führt eine Ringklinge – Schläge treffen alle Gegner im Bogen vor ihm bis %s Felder weit, alle %s s, mit %s-fachem Schussschaden; %d %% des Schadens heilen Brakk. Am Handy schlägt er von selbst zu." % [_zahl(z["weite"]), _zahl(z["takt"]), _zahl(z["mal"]), roundi(float(z["heilung"]) * 100.0)]
+			return "Ringklinge statt rechter Pistole: trifft alle Gegner bis %s Felder vor Brakk, alle %s s mit %s-fachem Schussschaden. %d %% davon heilen ihn." % [_zahl(z["weite"]), _zahl(z["takt"]), _zahl(z["mal"]), roundi(float(z["heilung"]) * 100.0)]
 	return "kein Zusatz"
 
 

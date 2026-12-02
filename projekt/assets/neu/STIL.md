@@ -63,6 +63,8 @@ nach Schwarz; Lichter nach oben (Beige bzw. Hell-Kupfer), nicht nach Weiß.
 - **Stimmung über Shader, nicht über eine zweite Palette:** Brakk-Modus dunkler und gesättigter als Normal, Verrat 24
   mit Rotstich, Bossarena mit Glut. Eine LUT/Farbkorrektur in `hd_ansicht.gd` bzw. dem Ego-Overlay, keine
   eigenen Asset-Varianten.
+- Brakks Gesicht (2.12., UI Block O, auch die kleine Figur im Normal-Modus): Hauttöne aus dem Porträt
+  `#f0beb1 #e49d7c #c27968 #a45758 #481824`, nur für ihn – mit den Kupfertönen der Palette wirkt die Haut platt.
 - **Offen:** ob Units, die im Brakk-Modus im Raum stehen (PliPlop, Irrtürmer-Figur, Nemesis), vom Normal-Look
   abweichen (größer, anderer Winkel, mehr Detail). Entscheidung nach dem ersten 16-bit-Animatic-Test
   (Cutscenes-Plan). Bis dahin Normal-Look, 8 Richtungen.

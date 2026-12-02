@@ -48,7 +48,7 @@ func vorlauf(art: String) -> float:
 
 
 func vorlauf_beginnt(art: String) -> void:
-	Ton.am_ort(spiel, "tc-heavy" if art == "minigun" else "tc-arc", h.einheit.position)
+	Ton.am_ort(spiel, "minigun" if art == "minigun" else "boss_telegraph", h.einheit.position, "tc-heavy" if art == "minigun" else "tc-arc")
 	if art in ["minigun", "salve4"]:
 		bild.ausholen(art)   # Jagdanker und Sturmring holen erst aus, wenn er steht (nach Anlauf)
 
@@ -157,7 +157,7 @@ func beginne(art: String) -> bool:
 			e._sprite.angriff(Werte.BOSS_GUNNER_RING_ANSAGE + Werte.BOSS_GUNNER_RING_TAKT * Werte.BOSS_GUNNER_RING_ZAHL)
 			_ring(e.position, 1.2, ROT, Werte.BOSS_GUNNER_RING_ANSAGE)
 			h._treffbereich(e.position, 1.2, Werte.BOSS_GUNNER_RING_ANSAGE)
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 		"anker":
 			if e.position.distance_to(_brakk().position) > anker_weite() * Werte.ZELLE:
@@ -199,14 +199,14 @@ func beginne(art: String) -> bool:
 			a["nach"] = nach if nach != Vector2.INF else e.position
 			e.set_meta("hebt_ab", -0.12)   # er duckt sich
 			bg._balken(bg._zu3d(e.position, 0.07), bg._zu3d(a["nach"] as Vector2, 0.07), ROT, 0.05, _bg(Werte.BOSS_GUNNER_SPRINT_ANSAGE))
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 		"salve5":
 			a["um"] = Werte.BOSS_GUNNER_SALVE5_ANSAGE
 			e._sprite.angriff(Werte.BOSS_GUNNER_SALVE5_ANSAGE + Werte.BOSS_GUNNER_SALVE5_TAKT * 5.0)
 			bg._balken(bg._zu3d(e.position, 0.07), bg._zu3d(a["ziel"] as Vector2, 0.07), ROT, 0.05, _bg(Werte.BOSS_GUNNER_SALVE5_ANSAGE))
 			bg.aufblitzen(h._muendung(a["richtung"] as Vector2), ROT)
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 	return false
 
@@ -223,7 +223,7 @@ func _salve4_ansage(ton: bool = true) -> void:
 	e._sprite.angriff(Werte.BOSS_GUNNER_SALVE4_ANSAGE + Werte.BOSS_GUNNER_SALVE4_TAKT * 4.0)
 	bg.aufblitzen((a["linie"] as Dictionary)["m"] as Vector2, ROT)
 	if ton:
-		Ton.am_ort(spiel, "tc-arc", e.position)
+		Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 	bild.ausholen("salve4")   # H3
 	_protokoll("salve4_linie", {"dir": ((a["linie"] as Dictionary)["dirs"] as Array)[0], "von": e.position})
 
@@ -285,7 +285,7 @@ func _anker_ansage(ton: bool = true) -> void:
 	bg._balken(bg._zu3d(e.position, h.markierung_h() + 0.02), bg._zu3d(ende, h.markierung_h() + 0.02), ROT, 0.09, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))   # wo das Seil hinfliegt
 	bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er() + 0.4), bg._zu3d(h._muendung(r) + r * 0.6 * Werte.ZELLE, h._hoehe_er() + 0.4), SEIL, 0.08, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))
 	if ton:
-		Ton.am_ort(spiel, "tc-arc", e.position)
+		Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 	bild.ausholen("anker")   # H3
 	if not h.gesagt.has("jagdanker"):   # erstes Mal je Lauf
 		h.gesagt["jagdanker"] = true
@@ -329,7 +329,7 @@ func feuer(art: String, k: Kommandant) -> bool:
 			a["t"] = 0.0
 			a["kopf"] = h.einheit.position
 			a["ziel"] = k.position
-			Ton.am_ort(spiel, "tc-rail", h.einheit.position)
+			Ton.am_ort(spiel, "anker", h.einheit.position, "tc-rail")
 			return true
 		"salve4":
 			vierer_feuern(a["linie"], "salve4")   # I-3; danach das Fenster (Nachladen sichtbar, immer())
@@ -444,7 +444,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				bg._ring(bg._zu3d(ziel, h.markierung_h()), Werte.HERAUSFORDERER_STURM_RADIUS, ROT, _bg(Werte.BOSS_GUNNER_STURM_ANSAGE))
 				h._treffbereich(ziel, Werte.HERAUSFORDERER_STURM_RADIUS, Werte.BOSS_GUNNER_STURM_ANSAGE)
 				spiel.effekte.warnung(ziel, _bg(Werte.BOSS_GUNNER_STURM_ANSAGE) * Werte.BRAKK_TEMPO)
-				Ton.am_ort(spiel, "tc-arc", e.position)
+				Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 				_protokoll("sturmring_ansage", {"ziel": ziel})
 			else:
 				h._laufe(dt, k, 0.8, h.tempo() * Werte.BOSS_GUNNER_STURM_TEMPO)
@@ -520,7 +520,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				a["phase"] = "zug"
 				a["t"] = 0.0
 				a["von"] = k.position
-				Ton.am_ort(spiel, "tc-rail", k.position)   # Seilton
+				Ton.am_ort(spiel, "anker", k.position, "tc-rail")   # Seilton
 		"zug":   # I-1: mit BOSS_GUNNER_ANKER_ZUGTEMPO bis BOSS_GUNNER_ANKER_NAH vor ihn – Brakk zielt und schießt weiter
 			var von: Vector2 = a["von"]
 			var nach := e.position + (von - e.position).normalized() * Werte.BOSS_GUNNER_ANKER_NAH * Werte.ZELLE
@@ -549,8 +549,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			var drin := d <= Werte.BOSS_GUNNER_MINIGUN_WEITE and o24.karte.sicht_frei(e.position, k.position)
 			if int(t * 10.0) != int((t - dt) * 10.0):   # Leuchtspur alle 0,1 s
 				var bis := k.position if drin else e.position + r * Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE
-				bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er()), bg._zu3d(bis, h.ziel_h() if drin else h._hoehe_er()), Color("ffd27a"), 0.025, _bg(0.06))
-				Ton.am_ort(spiel, "tc-pistol", e.position)
+				bg.leuchtspur(bg._zu3d(h._muendung(r), h._hoehe_er()), bg._zu3d(bis, h.ziel_h() if drin else h._hoehe_er()), Color("ffd27a"), 0.025, _bg(0.06))   # 2.12. (BE2): mit hellem Kopf
+				Ton.am_ort(spiel, "minigun", e.position, "tc-pistol")
 			if drin and k.unverwundbar <= 0.0:
 				var menge := Werte.BOSS_GUNNER_MINIGUN_JE_SEK * (1.0 + clampf(t / Werte.BOSS_GUNNER_MINIGUN_STEIGT, 0.0, 1.0)) * dt
 				_treffe(menge, e.position, false)
@@ -668,7 +668,7 @@ func _herab_springen(a: Dictionary) -> void:
 	a["phase"] = "herab"
 	a["von"] = e.position
 	a["nach"] = unten
-	Ton.am_ort(spiel, "tc-arc", e.position)
+	Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 
 
 ## I-4 (27.11., Paul): Reichweitenring der Minigun (BOSS_GUNNER_MINIGUN_WEITE): gestrichelt, sobald sie (oder der Jagdanker mit

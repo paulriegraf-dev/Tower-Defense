@@ -262,10 +262,10 @@ func ausloesen(e: Einheit, f: String) -> void:
 			s["richtung"] = (bp - e.position).normalized() if bp.distance_to(e.position) > 1.0 else Vector2.RIGHT
 			s["weite"] = (e.reichweite_jetzt() + w(f, "weite_plus")) * Werte.ZELLE
 			bg.kegel_bild(e.position, s["richtung"] as Vector2, w(f, "winkel"), float(s["weite"]), Color(FARBE_KEGEL, 0.6), w(f, "anlegen"))
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 		"sturmlauf":
 			s["skala"] = e._sprite.scale
-			Ton.am_ort(spiel, "alert", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "alert")
 			spiel.effekte.welle(e.position, Werte.ZELLE * 1.2, Color("ff5a6e"), "funk", 0.5)
 		"durchschuss":
 			bg.scharf(e, e.position, 0.45, (e.reichweite_jetzt() + 2.0) * Werte.ZELLE, schaden * w(f, "schaden"), _quelle(e), w(f, "laden"), w(f, "breite"), FARBE_DURCHSCHUSS)
@@ -274,10 +274,10 @@ func ausloesen(e: Einheit, f: String) -> void:
 			var v: Vector2 = z.get("v", Vector2.ZERO)
 			var punkt := bp + v.normalized() * w(f, "vorlauf") * Werte.ZELLE if v.length() > 0.8 * Werte.ZELLE else bp + (bp - e.position).normalized() * 1.5 * Werte.ZELLE
 			bg.wurf(e.position, punkt, w(f, "warnung"), w(f, "radius") * Werte.ZELLE, w(f, "brand"), schaden * w(f, "dps"), schaden, _quelle(e), false)
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 		"ausraeuchern":
 			bg.wurf(e.position, bp, w(f, "flug"), w(f, "radius") * Werte.ZELLE, w(f, "brand"), schaden * w(f, "dps"), schaden, _quelle(e), true)
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "rauchwerfer", e.position, "tc-arc")
 		"markierung":
 			bg.scharf(e, e.position, 0.45, (e.reichweite_jetzt() + 1.0) * Werte.ZELLE, schaden, _quelle(e), Werte.BRAKK_SCHARF_ZIEL_SEK, 1.0, FARBE_MARKIERUNG, _markieren.bind(e))
 

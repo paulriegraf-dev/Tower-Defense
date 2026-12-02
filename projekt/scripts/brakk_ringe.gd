@@ -73,6 +73,21 @@ func _am_terminal() -> bool:
 	return ego._fuss2d().distance_to(ego.karte.mitte(ego.karte.basis)) <= 2.5 * Werte.ZELLE
 
 
+## [F] am Terminal: die Ringe – im Übungsgelände zuerst die Hilfe (2.12., Block L4).
+func am_terminal_f() -> void:
+	if ego.spiel.tutorial is BrakkTutorial:
+		hilfe_auf()
+	else:
+		_terminal_auf()
+
+
+## 2.12. (Block L4): vom Terminal in das Hilfe-Fenster (dort führt der Reiter „Ringe“ zurück).
+func hilfe_auf() -> void:
+	if ego._terminal != null:
+		ego._terminal.visible = false
+	BrakkHilfe.oeffne(ego.spiel, true, 0 if ego.spiel.tutorial is BrakkTutorial else 3)
+
+
 func _terminal_auf() -> void:
 	if ego._terminal == null:
 		ego._terminal = Control.new()
@@ -86,7 +101,7 @@ func _terminal_auf() -> void:
 	ego._terminal.queue_redraw()
 	ego._feuer = false
 	ego._lanze = -1.0
-	Ton.spiele(ego.spiel, "ui-klick")
+	Ton.spiele(ego.spiel, "ui-fenster-auf", 0.0, 0.0, "ui-klick")
 
 
 func _terminal_klick(event: InputEvent) -> void:
@@ -98,7 +113,7 @@ func _terminal_klick(event: InputEvent) -> void:
 	for k: Array in ego._knoepfe:
 		if (k[0] as Rect2).has_point(b.position):
 			(k[1] as Callable).call()
-			Ton.spiele(ego.spiel, "ui-klick")
+			Ton.klick(ego.spiel)
 			ego._terminal.queue_redraw()
 			return
 
@@ -144,6 +159,7 @@ func _verkaufe(ring: String) -> void:
 
 func _terminal_zu() -> void:
 	ego._terminal.visible = false
+	Ton.spiele(ego.spiel, "ui-fenster-zu")
 
 
 ## Tafel in der Mitte: links Brakks Finger (Verkaufen), rechts alle Ringe (Kaufen).
@@ -161,6 +177,11 @@ func _male_terminal() -> void:
 	Stil.schreibe(ci, o + Vector2(18, 24), "LICHTTERMINAL", 26, EgoModus.LICHT)
 	var irr := f.anfuehrer == "irrtuermer"   # 20.11.
 	Stil.schreibe(ci, o + Vector2(230, 24), "Ringe für Hand und PliPlop" if irr else ("Ringe für die Hand von " + Anfuehrer.name(f.anfuehrer) if f.anfuehrer != "brakk" else "Ringe für Brakks linke Hand"), 18, Stil.TEXT_BLASS)
+	if ego.kit == null:   # 2.12. (Block L4): Reiter zum Hilfe-Fenster
+		var hb := Rect2(o + Vector2(w - 330.0, 9.0), Vector2(150, 30))
+		Stil.holo_feld(ci, hb, hb.has_point(ci.get_local_mouse_position()))
+		Stil.schreibe_mittig(ci, hb.get_center(), ego._t("Hilfe [H]"), 16, Stil.HOLO_TEXT)
+		ego._knoepfe.append([hb, hilfe_auf])
 	var bud := "Budget %d" % int(ego.spiel.budget)
 	Stil.schreibe(ci, o + Vector2(w - 18.0 - Stil.breite(bud, 22), 24), bud, 22, Stil.GOLD)
 	var zu := Rect2(o + Vector2(w - 150.0, h - 44.0), Vector2(132, 30))
@@ -357,7 +378,7 @@ func _wirf_feld() -> void:
 	f.gewaehlt = clampi(f.gewaehlt, 0, f.ringe.size() - 1)
 	_feld_zielt = true
 	ego._feuer = false
-	Ton.spiele(ego.spiel, "ui-klick", -4.0)
+	Ton.spiele(ego.spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 
 
 ## 20.11. (Paul): Befehl 24, Überläufer – das Ringfeld gilt den Myriaden-Fabriken und lässt sich jederzeit werfen.
@@ -417,7 +438,7 @@ func _feld_bestaetigen() -> void:
 	ego._hand_zeigen = 1.0
 	ego._trauma = minf(1.0, ego._trauma + 0.12)
 	ego.spiel.effekte.flaeche(_feld_mitte(ecke), Werte.ZELLE * 1.1, ego._ring_farbe(ring))
-	Ton.spiele(ego.spiel, "tc-arc", -4.0)
+	Ton.spiele(ego.spiel, "ringwechsel", -4.0, 0.0, "tc-arc")
 	if _myr_feld():
 		var o: Order24 = ego.spiel.order24
 		var typ := str(Order24.MYR_RING.get(ring, "hund"))
@@ -655,7 +676,7 @@ func _zl_beginn() -> void:
 			ego.spiel.melde("Zeitlupe · Glutstrahlring: keine Überhitzung." if ego.touch == null else "Zeitlupe · Glutstrahlring: schnellere Schüsse.", 2.5)
 		"durchschuss":
 			_klinge_schlag_t = -1.0
-			Ton.spiele(ego.spiel, "tc-arc", -2.0)
+			Ton.spiele(ego.spiel, "klinge", -4.0, 0.0, "tc-arc")
 			ego.spiel.melde("Zeitlupe · Durchschlagring: Ringklinge – Nahkampf!", 2.5)
 
 

@@ -70,7 +70,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	var schaden := float(w["schaden"]) * Werte.mod_faktor("truppen_schaden")
 	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten), e.position)
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
-		spiel.brakk_geschosse.schiesse("laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)
+		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # 2.12. (BE2): mit Aufblitzen vorher
 		return pause
 	if g_ziel == null:
 		spiel.schuss(von, ziel.position, farbe)

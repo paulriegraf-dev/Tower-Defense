@@ -219,6 +219,7 @@ func _knopf(eltern: Control, text: String, hell: bool) -> Button:
 
 func _zeige_frage() -> void:
 	_frage = true
+	Ton.spiele(self, "funkspruch")   # 2.12. (Block D2): Beginn des Funkspruchs, danach je Schritt ui-dialog-pop
 	_setze_text("Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter.")
 	_fortschritt.text = ""
 	_hinweis.text = ""
@@ -290,6 +291,7 @@ func _frage_ende() -> void:
 ## Schritt `i` zeigen. `vorweg`: kurzer Satz davor (Rücksprung).
 func _zeige(i: int, vorweg: String = "") -> void:
 	_index = i
+	Ton.spiele(self, "ui-dialog-pop")
 	_merk = {}
 	var s: Dictionary = _schritte[_index]
 	if s.has("start"):
@@ -411,7 +413,9 @@ func _process(delta: float) -> void:
 	_zeit += echt
 	if _gezeigt < INF:
 		_gezeigt += TIPP_TEMPO * echt
+	var vorher := _text.visible_characters
 	_text.visible_characters = -1 if _gezeigt >= _text.text.length() else int(_gezeigt)
+	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)   # 2.12. (Block D2)
 	if not _frage and _index >= 0:
 		if _pruefe_rueck():
 			return
@@ -709,7 +713,7 @@ func _baue_schritte() -> Array:
 			"hinweis": "Rechtsklick · Werkzeug ablegen",
 			"ziel": func(): return _formen_rect(),
 			"fertig": func(): return p.werkzeug == Karte.FREI},
-		{"id": "h_auf", "text": "Ganze Aufstellungen für die Karte – lange Schläuche, Kämme, Zitadellen – zeigt dir die Formationen-Karte oben rechts. Öffne sie.",
+		{"id": "h_auf", "text": "Ganze Aufstellungen für die Karte – Serpentinen, Zahnreihen, Kernwerke – zeigt dir die Formationen-Karte oben rechts. Öffne sie.",
 			"hinweis": "Taste H · Formationen",
 			"ziel": func(): return _oben(1),
 			"fertig": func(): return p._nachschlag.visible},

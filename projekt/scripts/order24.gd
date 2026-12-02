@@ -163,8 +163,8 @@ const OHNE_FAEHIGKEIT := "laser"          # 25.11. (Paul): kein Laserstrahl-Scha
 const FAEHIGKEIT_ERSATZ := "durchschuss"  # … geladene Laser-Fabriken und -Truppen bekommen stattdessen diese
 const BAU_SCHADEN := 0.6         # Brakks Schüsse auf Gebäude wirken mit diesem Anteil
 const LANZE_FABRIK := 0.10       # 20.11.: der Ladestrahl nimmt einer Fabrik mindestens 10 % ihres Lebens
-const ELITE_TON := "tc-grenade"  # 25.11. (Paul): Platzhalter, bis es eigene Elite-Klänge gibt
-const ELITE_TON_DB := 2.0
+const ELITE_TON := "boss_auftritt"   # 2.12. (Block D2): vorher tc-grenade als Platzhalter
+const ELITE_TON_DB := -3.0
 const LAGER_RADIUS := 3         # 25.11.: Felder – so weit liegen die Stellungen eines Lagers höchstens von seiner Fabrik
 const FABRIK_BALKEN_SEK := 4.0  # 25.11. (Paul): Lebensbalken über einer angeschossenen Fabrik – so lange nach dem letzten Treffer
 const BEUTE_NAH := 0.7           # 25.11.: Felder – so nah muss Brakk an der Beute einer Fabrik sein
@@ -572,8 +572,7 @@ func _schock() -> void:
 	spiel.budget = 300
 	if spiel.ego != null:
 		spiel.ego.set("_trauma", 1.0)
-	Ton.spiele(spiel, "tc-arc", 0.0)
-	Ton.spiele(spiel, "alert", -2.0)
+	Ton.spiele(spiel, "schild_bruch", 0.0, 0.0, "tc-arc")
 	spiel.melde("Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d." % [ringe, vorher, k.fortschritt.stufe], 6.0)
 	print("ORDER24 Schock: Stufe %d → %d, %d Ringe weg" % [vorher, k.fortschritt.stufe, ringe])
 
@@ -1091,15 +1090,14 @@ func _start_vor_myriaden() -> Vector2i:
 
 var _warte := 0.0
 
-## Los geht es, sobald Brakk steht und die Einsatz-Tafel der Ego-Sicht zu ist (ohne Ego-Sicht nach einer Sekunde).
+## Los geht es, sobald Brakk gelandet ist (2.12., Block L – vorher: die Einsatz-Tafel zu; ohne Ego-Sicht nach einer Sekunde).
 func _bereit(echt: float) -> bool:
 	if spiel.kommandant == null:
 		return false
 	_warte += echt
 	if spiel.ego == null:
 		return _warte >= 1.0
-	var tafel: Variant = spiel.ego.anzeige.get("_briefing")
-	return _warte >= 0.5 and (tafel == null or not (tafel as Control).visible)
+	return _warte >= 0.5 and not (spiel.ego as EgoModus).landet()
 
 
 func starten() -> void:
@@ -1166,11 +1164,11 @@ func _verrat_ereignis(was: String) -> void:
 				if weiter:
 					_schock()   # auch übersprungen: Erfahrung und Ringe sind weg
 			else:
-				Ton.spiele(spiel, "tc-arc", -6.0)
+				Ton.spiele(spiel, "boss_telegraph", -2.0, 0.0, "tc-arc")
 		"schock":
 			_schock()
 		"verrat":
-			Ton.spiele(spiel, "alert", -2.0)
+			Ton.spiele(spiel, "boss_auftritt", -3.0, 0.0, "alert")
 			var tw := create_tween()
 			tw.tween_property(self, "schild_auf", 1.0, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		"schuss":
@@ -1681,7 +1679,7 @@ func beute_arten() -> Array:
 func beute_legen(z: Vector2i) -> void:
 	var arten := beute_arten()
 	beute_boden.append({"pos": karte.mitte(z), "ring": str(arten.pick_random()) if not arten.is_empty() else "", "knoten": null, "hinweis": -99.0})
-	Ton.spiele(spiel, "alert", -4.0)
+	Ton.spiele(spiel, "ui-achievement", -4.0, 0.0, "alert")
 
 
 ## 26.11. (Paul): Der Herausforderer lässt sofort einen Ring fallen – eine neue Art. Trägt Brakk schon so viele Ringe,
@@ -1693,7 +1691,7 @@ func beute_legen_herausforderer(pos: Vector2) -> void:
 	var b := {"pos": ort, "ring": "", "knoten": null, "hinweis": -99.0, "herausforderer": true, "stufe": false}
 	beutewerk._beute_waehlen(b)
 	beute_boden.append(b)
-	Ton.spiele(spiel, "alert", -4.0)
+	Ton.spiele(spiel, "ui-achievement", -4.0, 0.0, "alert")
 
 
 const RING_BILD := 64   # Kantenlänge des Ringbilds in Pixeln
@@ -1788,8 +1786,10 @@ func _ladungen_pflegen(k: Kommandant, echt: float) -> void:
 			if l["knoten"] != null:
 				(l["knoten"] as Node3D).queue_free()
 			spiel.melde("Sprengladung aufgenommen (%d/%d) – [C] auf einen Erdwall." % [ladungen, int(w("spreng_max"))], 2.5)
-			Ton.spiele(spiel, "ui-klick")
+			Ton.spiele(spiel, "ui-klick-neu", 2.0, 0.0, "ui-klick")
 	for zu: Dictionary in zuender.duplicate():
+		if ceili(float(zu["rest"])) != ceili(float(zu["rest"]) - echt) and float(zu["rest"]) > echt:
+			Ton.am_ort(spiel, "sprengladung_ticken", karte.mitte(zu["zelle"] as Vector2i))
 		zu["rest"] = float(zu["rest"]) - echt
 		if float(zu["rest"]) <= 0.0:
 			zuender.erase(zu)
@@ -1815,7 +1815,7 @@ func ladung_setzen(z: Vector2i) -> String:
 	nemesis.ladung()   # 22.11.: Treffer gleich danach = „unterbrochen“
 	zuender.append({"zelle": z, "rest": wf("spreng_zuender"), "knoten": null})
 	spiel.melde("Sprengladung gesetzt – %d s!" % int(w("spreng_zuender")), 2.0)
-	Ton.spiele(spiel, "ui-klick")
+	Ton.spiele(spiel, "sprengladung_an", 0.0, 0.0, "ui-klick")
 	return ""
 
 
@@ -1866,7 +1866,7 @@ func sprengen(z: Vector2i) -> void:
 	spiel.effekte.flaeche(p, Werte.ZELLE * 1.3, Color("ff9a3d"))
 	if Werte.grafik_neu:
 		spiel.effekte.fx("g_tod", p + Vector2(0, 16), 1.0)
-	Ton.spiele(spiel, "hit-boom", 9.0)   # 20.11. (Paul): Sprengung mit Knall …
+	Ton.spiele(spiel, "sprengladung_zuenden", 9.0, 0.0, "hit-boom")   # 20.11. (Paul): Sprengung mit Knall …
 	Ton.spiele(spiel, "tf-stone", 4.0)   # … und Geröll
 	_explosion3d(z)
 	if spiel.ego != null:
@@ -1943,7 +1943,7 @@ func sabotieren(z: Vector2i) -> void:
 	beutewerk._praemie("sabotiert", int(w("praemie_sabotage")), ("Fabrik sabotiert (%d s lahm)" % int(w("sabotage_lahm")) if wf("sabotage_lahm") > 0.0 else "Fabrik sabotiert – lahm, bis ein Pilot sie repariert"), int(w("xp_sabotage")))
 	if spiel.get("_einblendung") != null:
 		spiel._einblendung.banner("FABRIK LAHMGELEGT", "%s: kein Nachschub" % lager_name(z), Color("ffb03a"))   # 25.11. (Paul)
-	Ton.spiele(spiel, "tc-arc", -4.0)
+	Ton.spiele(spiel, "schild_bruch", -4.0, 0.0, "tc-arc")
 	karte.queue_redraw()
 	print("ORDER24 Fabrik %s sabotiert bei %.0f s" % [str(z), zeit])
 
@@ -2311,7 +2311,7 @@ func _jagd_eroeffnen(k: Kommandant) -> void:
 	_naechste_welle = zeit + wf("welle_takt")
 	spiel._einblendung.banner("BEFEHL 24 · STUFE 2", "„Findet ihn.“", Color("ff5a6e"))
 	spiel.melde("Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“", 6.0)
-	Ton.spiele(spiel, "alert")
+	Ton.spiele(spiel, "wellenstart", 0.0, 0.0, "alert")
 	if bekannt == Karte.KEINE:
 		bekannt = karte.zelle_bei(k.position)   # Sonde 7 weiß, wo er zuletzt war
 		bekannt_zeit = zeit
@@ -2707,6 +2707,7 @@ func _vorstoss(echt: float) -> void:
 		if vorstoss_anteil >= 0.5 and not _sonde_hq_gemeldet:
 			_sonde_hq_gemeldet = true
 			spiel.melde(tr("Sonde 7: „Sie nehmen dein HQ. Beweg dich.“"), 4.0)
+			Ton.spiele(spiel, "alert")
 		if vorstoss_anteil >= 1.0:
 			if geheim:
 				ueberlaeufer.myr_hq_besetzt = true   # im Überläufer-Verlauf: kein zweiter Schild, Brakk kann es zurückholen
@@ -2828,7 +2829,7 @@ func _medkits_pflegen(k: Kommandant, echt: float) -> void:
 			nemesis.medkit()   # 22.11.: Treffer gleich danach = „am Med-Kit erwischt“
 			k.leben = minf(k.max_leben, k.leben + k.max_leben * wf("medkit_heilung") / 100.0)
 			spiel.melde("Med-Kit: +%d %% Leben" % int(w("medkit_heilung")), 2.0)
-			Ton.spiele(spiel, "ui-klick")
+			Ton.spiele(spiel, "medkit", 0.0, 0.0, "ui-klick")
 	if not _terminal_erklaert and k.position.distance_to(hq_mitte()) <= 3.5 * Werte.ZELLE:
 		_terminal_erklaert = true   # 20.11. (Paul): Ankunft an der Zuflucht
 		ueberlaeufer.funken([
@@ -2958,7 +2959,7 @@ func myr_bauen(typ: String, z: Vector2i, fuss: Vector2) -> String:
 	spiel.budget -= preis
 	typ = ueberlaeufer.myr_typ(z)
 	myr_fabriken[z] = {"typ": typ, "knoten": null, "guthaben": 0.0, "gezeigt": ""}
-	Ton.spiele(spiel, "ui-klick")
+	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 	spiel.melde("Myriaden-Fabrik gebaut (−%d): %s.%s" % [preis, myr_takt_text(typ, ueberlaeufer.myr_wert_von(z)), "" if ueberlaeufer.myr_ring(z) != "" else " Mit [C] ein Ringfeld darüber werfen, dann baut sie die Einheit des Rings."], 4.0)
 	print("ORDER24 Myriaden-Fabrik %s bei %s" % [typ, str(z)])
 	return ""
@@ -3535,7 +3536,7 @@ func _ende(sieg: bool) -> void:
 	tafel.bericht = bericht(sieg)
 	ebene.add_child(tafel)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Ton.spiele(spiel, "alert", -4.0)
+	Ton.spiele(spiel, "sieg" if sieg else "niederlage", 0.0, 0.0, "alert")
 
 
 ## Spielstil nach der Partie: viel Sabotage → Saboteur, viel in Deckung und wenig Kills → Geist, sonst Berserker.

@@ -76,8 +76,6 @@ func _process(_delta: float) -> bool:
 			print("STAPEL keine Ego-Sicht")
 			quit(1)
 		return false
-	if ego.anzeige._briefing_offen():
-		ego.anzeige._briefing_los()
 		warte = 20
 		return false
 	if not _abgelehnt:

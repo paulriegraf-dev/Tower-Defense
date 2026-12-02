@@ -143,7 +143,8 @@ func _aktion(a: Dictionary) -> void:
 			if a.has("rx"):
 				spiel._paar_richtung = maxi(0, spiel.PAAR_RICHTUNGEN.find(Vector2i(int(a["rx"]), int(a["ry"]))))
 			if a.has("px"):
-				# Batterie: die aufgezeichnete Lage der Pilotenfabrik einstellen
+				# Batterie: die aufgezeichnete Lage der Pilotenfabrik einstellen (vor dem 02.12. nur zwei Felder)
+				spiel.batterie_alt = not a.has("tx")
 				spiel._paar_richtung = maxi(0, spiel.PAAR_RICHTUNGEN.find(Vector2i(int(a["px"]), int(a["py"])) - z))
 			spiel.karte.turm_wunsch = str(a.get("art", ""))   # 25.11.: aufgezeichnete Turmart (ältere Partien: die Form entscheidet)
 			if not spiel.baue(z, TYPEN[a["typ"]], true):

@@ -51,7 +51,7 @@ func vorlauf(art: String) -> float:
 
 
 func vorlauf_beginnt(art: String) -> void:
-	Ton.am_ort(spiel, {"moerser": "tc-grenade", "abpraller": "tc-plasma", "brandfaecher": "tc-plasma"}.get(art, "tc-arc"), h.einheit.position)
+	Ton.am_ort(spiel, {"moerser": "tc-grenade", "abpraller": "tc-plasma", "brandfaecher": "tc-plasma"}.get(art, "boss_telegraph"), h.einheit.position, "tc-arc")
 	bild.ausholen(art)   # beim Sturm: das Vorbeugen hält bis zum Aufprall
 
 

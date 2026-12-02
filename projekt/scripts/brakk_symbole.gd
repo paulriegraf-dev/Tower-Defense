@@ -61,9 +61,33 @@ const GLYPHEN := {
 		".####.......#", ".#..........#", "##..........#", "#############", ".............", "............."],
 	"ringfeld": ["....#####....", "...#.....#...", "...#.....#...", "....#####....", "......+......", "......+......",
 		"..#########..", ".#....#....#.", "#############", "#.....#.....#", "#############", "............."],
+	"ladung": [".....###.....", "....#####....", ".....###.....", "..+.+++++.+..", "..++#####++..", "....#+++#....",
+		"....#####....", "....#+++#....", "....#####....", ".....###.....", ".....###.....", "......#......"],   # Block M3
 	"sprung": ["......#......", ".....###.....", "....#####....", "...##.#.##...", "......#......", "..#...#...#..",
 		"...#..#..#...", "....#.#.#....", ".....###.....", "......#......", ".............", "+++++++++++++"],
 }
+
+
+## 2.12. (Block M3): Sprengladung aus H6 (assets/neu/befehl24/ladung_wand.png) als kleines Abbild im leeren Rahmen des
+## Satzes: rote Zündleuchte, Metallkörper, Dorn.
+const LADUNG := ["....RRR....", "...RHRRR...", "...RRRRR...", ".K..RRR..K.", ".K.DDDDD.K.", ".KDLLLLLDK.", "..DGGGGGD..", "..DGGDGGDO.",
+	"..DGGGGGDO.", "..DDDDDDD..", "...DGLGD...", "...DGGGD...", "...DDDDD...", "....DDD....", ".....D....."]
+const LADUNG_FARBEN := {"R": Color("c8322e"), "H": Color("ffd9c8"), "K": Color("4e6571"), "D": Color("35424c"), "G": Color("6f8491"), "L": Color("c4ccd8"), "O": Color("e08a4f")}
+
+
+## Sprengladung mittig bei `mitte` (Feld 32×32 je Stufe `k`); `farbe` tönt wie bei zeichne().
+static func zeichne_ladung(ci: CanvasItem, mitte: Vector2, k: float, farbe: Color = Color.WHITE) -> void:
+	var t := textur()
+	var g := Vector2(ZELLE, ZELLE) * k
+	var o := (mitte - g / 2.0).round()
+	if t != null:
+		ci.draw_texture_rect_region(t, Rect2(o, g), Rect2(ARTEN.size() * ZELLE, 0, ZELLE, ZELLE), farbe)
+	o += Vector2(10, 8) * k
+	for y in LADUNG.size():
+		var z: String = LADUNG[y]
+		for x in z.length():
+			if z[x] != ".":
+				ci.draw_rect(Rect2(o + Vector2(x, y) * k, Vector2(k, k)), (LADUNG_FARBEN[z[x]] as Color) * farbe)
 
 
 static func glyphe(ci: CanvasItem, art: String, mitte: Vector2, px: float, farbe: Color) -> bool:

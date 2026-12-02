@@ -4,6 +4,8 @@ extends Control
 ## eine Haltelinie zeigt darauf, und es weicht der Reichweite aus. Inhalt wie zuvor: Truppe wählen (Stufe 0),
 ## Zielwahl, Werte über die Partie, Ausbaupfad als Kette, nächste Stufe als Karte, auf Stufe 3 die zwei
 ## Fähigkeiten nebeneinander. Gezeichnet im UI-Raster (zweifach skaliert) mit ui_stil.gd.
+## 02.12. (UI Block J11): Hologramm wie das HUD – nur die Darstellung, Lage und Größe aller Knöpfe sind unverändert
+## (Klickprüfung: werkzeuge/menuebilder.gd).
 ## Tasten: Q / W / E = Truppe (Stufe 0) oder Fähigkeit (Stufe 3), U = Upgrade, Esc schließt.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -13,6 +15,9 @@ const BREITE_DREI := 216.0     # breiter, wenn Stufe 3 drei Fähigkeiten zur Wah
 const KACHEL_LUECKE := 3.0
 const TIPP_BREITE := 156.0
 const PASST_GUT := Color("9be37b")
+const HELL := Color("e4faff")          # Fließtext auf der Holo-Tafel
+const BLASS := Color(0.78, 0.96, 1.0, 0.68)   # Stil.HOLO_TEXT, zurückgenommen: Nebentext
+const AUS := Color(0.78, 0.96, 1.0, 0.52)     # gesperrt oder zu teuer
 ## Lange Namen auf zwei Zeilen, damit vier Kacheln in die normale Breite passen.
 const KACHEL_NAMEN := {
 	"panzerknacker": "Panzer-\nknacker", "sperrfeuer": "Sperr-\nfeuer", "lafette": "Lafette", "feuerleitung": "Feuer-\nleitung",
@@ -36,7 +41,7 @@ const HALBSATZ := {
 	"besatzung": "steigt in Formtürme",
 }
 var _tipp: Tipp                 # Tooltip neben dem Fenster (nur Stufen v2)
-var _tipps := {}                # Schlüssel -> {"feld": Control, "inhalt": [[Zeile, Farbe], …]}
+var _tipps := {}                # Schlüssel -> {"feld": Control, "inhalt": [[Zeile, Farbe], …], "farbe": Kennfarbe}
 var _tipp_fest := ""            # angetippt (Finger) – bleibt, bis etwas anderes angetippt wird
 var _tipp_offen := ""           # was gerade gezeigt wird
 var _vom_finger := false
@@ -66,6 +71,7 @@ class Feld extends Button:
 
 ## 29.11. Stufen v2: Tooltip mit dem vollen Text einer Karte, im Stil der Tafel.
 class Tipp extends Control:
+	var farbe := Color.WHITE   # Kennfarbe der Karte (Überschrift)
 	var inhalt: Array = []
 
 	func zeige(neu: Array) -> void:
@@ -81,13 +87,40 @@ class Tipp extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		Stil.platte(self, Rect2(Vector2.ZERO, size), 5.0)
-		draw_rect(Rect2(Vector2(8, 2), Vector2(size.x - 16.0, 1)), Stil.LEUCHT)
+		Fabrikmenue._grund(self, Rect2(Vector2.ZERO, size))
 		var innen := TIPP_BREITE - 2.0 * PAD
 		var y := PAD
 		for z: Array in inhalt:
-			Stil.absatz(self, Vector2(PAD, y), z[0], innen, Stil.KLEIN, z[1])
+			if y == PAD:   # Überschrift: rechts neben der Schräge
+				Stil.titel(self, Vector2(PAD + 5.0, y + 5.0), z[0], Stil.KLEIN, farbe)
+			else:
+				Stil.absatz(self, Vector2(PAD, y), z[0], innen, Stil.KLEIN, z[1])
 			y += ceilf(Stil.absatz_groesse(z[0], innen, Stil.KLEIN).y) + 2.0
+
+
+## Dichter Holo-Grund: Das Menü trägt viel Text und steht mitten im Kampfbild.
+static func _grund(ci: CanvasItem, r: Rect2) -> void:
+	if r.size.x < 10.0 or r.size.y < 10.0:
+		return
+	ci.draw_colored_polygon(Stil.holo_umriss(r, minf(12.0, minf(r.size.x, r.size.y) * 0.25)), Color(0.04, 0.02, 0.1, 0.6))
+	Stil.holo_insel(ci, r, Time.get_ticks_msec() / 1000.0)
+
+
+## Preis als kleine Pille (gleiche Größe wie Stil.preisschild). Gold gefüllt = jetzt kaufbar, Goldrand = bezahlbar, aber
+## gerade gesperrt, rot = zu teuer.
+static func _preis(ci: CanvasItem, mitte: Vector2, text: String, zahlbar: bool, offen: bool) -> void:
+	var w := Stil.breite(text, Stil.KLEIN) + 6.0
+	var r := Rect2(Vector2(roundf(mitte.x - w / 2.0), roundf(mitte.y - 4.5)), Vector2(roundf(w), 9.0))
+	var farbe := Stil.GOLD if zahlbar else Stil.ROT
+	if zahlbar and offen:
+		ci.draw_colored_polygon(Stil.holo_umriss(r, 2.0), farbe)
+		Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, Color("20123a"))
+		return
+	Stil.holo_feld(ci, r, false, farbe, Color(farbe, 0.9))
+	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, farbe)
+
+
+var _auf_ms := 0                # seit wann das Menü offen ist (Aufblenden)
 
 
 func _ready() -> void:
@@ -106,6 +139,10 @@ func oeffne(z: Vector2i) -> void:
 		return
 	if z != zelle:
 		_tipp_fest = ""
+	if not visible or z != zelle:
+		_auf_ms = Time.get_ticks_msec()
+		modulate.a = 0.0
+		Ton.spiele(self, "ui-fenster-auf")
 	zelle = z
 	_stand = ""
 	visible = true
@@ -113,6 +150,8 @@ func oeffne(z: Vector2i) -> void:
 
 
 func schliesse() -> void:
+	if visible:
+		Ton.spiele(self, "ui-fenster-zu")
 	visible = false
 	zelle = Karte.KEINE
 	_tipp_fest = ""
@@ -147,6 +186,7 @@ func _process(_delta: float) -> void:
 	if not spiel.fabriken.has(zelle) and not _ist_turm(zelle) and not _ist_generator(zelle) and not _ist_mg(zelle):
 		schliesse()
 		return
+	modulate.a = UiBewegung.auf((Time.get_ticks_msec() - _auf_ms) / 1000.0)
 	_baue()
 	var neu := _stats_text()
 	if neu != _stats:
@@ -227,7 +267,7 @@ func _zeile(text: String, groesse: int, farbe: Color, weite: float = BREITE - 2.
 
 
 func _kopf(titel: String, stufe_text: String) -> void:
-	_texte.append([Vector2(PAD, _y), titel, Stil.NORMAL, Color("ffe9a8"), BREITE])
+	_texte.append(["kopf", Vector2(PAD + 5.0, _y + 5.0), titel, BREITE - 2.0 * PAD - 8.0 - Stil.breite(stufe_text, Stil.KLEIN)])
 	if stufe_text != "":
 		_texte.append([Vector2(BREITE - PAD - Stil.breite(stufe_text, Stil.KLEIN), _y), stufe_text, Stil.KLEIN, Stil.LEUCHT, BREITE])
 	_y += 12.0
@@ -260,8 +300,8 @@ func _abbau_knopf() -> void:
 		var plus: int = spiel.erstattung(z)
 		var text := grund if grund != "" else (("Nochmal drücken zum Bestätigen (+%d)" if wartet else "Abbauen (+%d)") % plus)
 		var dr := ci.is_hovered() and grund == ""
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0, Stil.METALL if dr else Stil.METALL_DUNKEL, Stil.WARN if wartet else (Stil.RAHMEN_HELL if dr else Stil.RAHMEN))
-		Stil.schreibe_mittig(ci, ci.size / 2.0, text, Stil.KLEIN, Stil.WARN if wartet else (Stil.TEXT if grund == "" else Stil.TEXT_BLASS))
+		Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), dr or wartet, Stil.ROT if wartet else Stil.HOLO, Color(Stil.ROT, 0.95) if wartet else Color(0, 0, 0, 0))
+		Stil.schreibe_mittig(ci, ci.size / 2.0, text, Stil.KLEIN, Color.WHITE if wartet or dr else (HELL if grund == "" else AUS))
 	add_child(b)
 	_y += 15.0
 
@@ -291,7 +331,7 @@ func _fertig() -> void:
 func _chips(titel: String, eintraege: Array, merken: bool = false) -> void:
 	var x := PAD
 	if titel != "":
-		_texte.append([Vector2(PAD, _y + 1.0), titel, Stil.KLEIN, Stil.TEXT_BLASS, BREITE])
+		_texte.append([Vector2(PAD, _y + 1.0), titel, Stil.KLEIN, BLASS, BREITE])
 		x += Stil.breite(titel, Stil.KLEIN) + 4.0
 	for e: Array in eintraege:
 		var text: String = e[0]
@@ -309,9 +349,8 @@ func _chips(titel: String, eintraege: Array, merken: bool = false) -> void:
 			b.pressed.connect(e[2])
 		b.malen = func(ci: Button):
 			var dr := ci.is_hovered() and not ci.disabled
-			var rand := Stil.LEUCHT if aktiv else (Stil.RAHMEN_HELL if dr else Stil.RAHMEN)
-			Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0, Stil.METALL if (aktiv or dr) else Stil.METALL_DUNKEL, rand)
-			var f := Stil.LEUCHT if aktiv else (Stil.TEXT if not ci.disabled else Stil.TEXT_BLASS.darkened(0.3))
+			Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), aktiv or dr, Stil.HOLO, Color(Stil.LEUCHT, 0.95) if aktiv else Color(0, 0, 0, 0))
+			var f := Color.WHITE if aktiv or dr else (BLASS if not ci.disabled else AUS)
 			Stil.schreibe_mittig(ci, ci.size / 2.0, text, Stil.KLEIN, f)
 		add_child(b)
 		if merken:
@@ -332,18 +371,18 @@ func _pfad(namen: Array, erreicht: int) -> void:
 			y += 13.0
 			_y += 13.0
 		var r := Rect2(Vector2(x, y), Vector2(w, 10))
-		var farbe := Stil.TEXT_BLASS.darkened(0.25)
-		var rand := Stil.RAHMEN.darkened(0.2)
+		var farbe := AUS
+		var rand := Color(Stil.HOLO_HELL, 0.25)
 		if i < erreicht:
 			farbe = Stil.LEUCHT
-			rand = Stil.LEUCHT.darkened(0.35)
+			rand = Color(Stil.LEUCHT, 0.7)
 		elif i == erreicht:
-			farbe = Stil.TEXT
-			rand = Stil.RAHMEN_HELL
+			farbe = Color.WHITE
+			rand = Color(Stil.HOLO_HELL, 0.8)
 		_texte.append(["pfad", r, text, farbe, rand])
 		x += w
 		if i < namen.size() - 1:
-			_texte.append([Vector2(x + 1.0, y + 0.5), "›", Stil.KLEIN, Stil.TEXT_BLASS, BREITE])
+			_texte.append([Vector2(x + 1.0, y + 0.5), "›", Stil.KLEIN, BLASS, BREITE])
 			x += 7.0
 	_y += 14.0
 
@@ -363,21 +402,28 @@ func _karte(rect: Rect2, titel: String, preis: int, text: String, stark: String,
 	var innen := rect.size.x - 8.0
 	b.malen = func(ci: Button):
 		var dr := ci.is_hovered() and not ci.disabled
-		var rand := Stil.RAHMEN
+		var offen: bool = not ci.disabled and zahlbar
+		var kante := Color(Stil.HOLO_HELL, 0.3)
 		if gewaehlt:
-			rand = Stil.LEUCHT
+			kante = Color(Stil.LEUCHT, 0.95)
+		elif not zahlbar:
+			kante = Color(Stil.ROT, 0.45)
 		elif dr:
-			rand = Stil.LEUCHT
-		elif not ci.disabled and zahlbar:
-			rand = Stil.GOLD.darkened(0.25)
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 3.0, Stil.METALL if dr else Stil.METALL_DUNKEL, rand)
+			kante = Color.WHITE
+		elif offen:   # kaufbar: Goldrand; ohne Preis (Schild ziehen): Cyan
+			kante = Color(Stil.GOLD if preis > 0 else Stil.LEUCHT, 0.9)
+		Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), dr or gewaehlt, Stil.HOLO, kante)
+		if offen and not dr:   # Kauf-Knopf: ruhig pulsierender Schein
+			ci.draw_rect(Rect2(2.0, ci.size.y - 3.0, ci.size.x - 8.0, 1.0), Color(Stil.GOLD if preis > 0 else Stil.LEUCHT, 0.25 + 0.35 * UiBewegung.puls(Time.get_ticks_msec() / 1000.0)))
 		var y := 3.0
-		Stil.schreibe(ci, Vector2(4, y + 4.0), titel, Stil.KLEIN, Stil.LEUCHT if (gewaehlt or dr) else Stil.TEXT)
-		if preis > 0 and not gewaehlt:
-			var p := str(preis)
-			Stil.preisschild(ci, Vector2(ci.size.x - 4.0 - (Stil.breite(p, Stil.KLEIN) + 6.0) / 2.0, y + 4.0), p, Stil.GOLD if zahlbar else Stil.WARN)
+		var p := str(preis) if preis > 0 and not gewaehlt else ""
+		var platz := ci.size.x - 10.0 - (Stil.breite(p, Stil.KLEIN) + 8.0 if p != "" else 0.0)
+		var eng := Stil.titel_breite(titel, Stil.KLEIN) > platz   # schmale Karte („Schwere Munition“): Name und Preis rücken an die Ränder
+		_name(ci, Vector2(3.0 if eng else 6.0, y + 4.0), titel, platz, Stil.LEUCHT if gewaehlt else (Color.WHITE if offen else AUS))
+		if p != "":
+			_preis(ci, Vector2(ci.size.x - (1.0 if eng else 4.0) - (Stil.breite(p, Stil.KLEIN) + 6.0) / 2.0, y + 4.0), p, zahlbar, offen)
 		y += 10.0
-		Stil.absatz(ci, Vector2(4, y), text, innen, Stil.KLEIN, Stil.TEXT if not ci.disabled or gewaehlt else Stil.TEXT_BLASS)
+		Stil.absatz(ci, Vector2(4, y), text, innen, Stil.KLEIN, HELL if offen or gewaehlt else AUS)
 		y += ceilf(Stil.absatz_groesse(text, innen, Stil.KLEIN).y) + 1.0
 		if stark != "":
 			Stil.absatz(ci, Vector2(4, y), "+ " + stark, innen, Stil.KLEIN, Color("9be37b"))
@@ -413,7 +459,7 @@ func _karte_breit(titel: String, preis: int, text: String, aktion: Variant, zahl
 ## 29.11. Stufen v2: die Wahl aus vier als kleine Kacheln in einer Zeile – Name, Schlagwort, bei Stufe 3 ein Punkt (passt
 ## gut / schlecht zur Stufe-2-Wahl `wahl2`). Der Preis steht einmal darüber, der volle Text nur im Tooltip.
 func _kacheln(typ: String, nr: int, wahl: Dictionary, preis: int, aktion: Callable, zahlbar: bool, gesperrt: bool, wahl2: String = "") -> void:
-	_preis_zeile(tr("Stufe %d – eine wählen") % nr, preis, zahlbar)
+	_preis_zeile(tr("Stufe %d – eine wählen") % nr, preis, zahlbar, not gesperrt)
 	var n := wahl.size()
 	var w := floorf((BREITE - 2.0 * PAD - KACHEL_LUECKE * (n - 1)) / float(n))
 	var h := 36.0 if nr == 3 else 30.0
@@ -423,6 +469,7 @@ func _kacheln(typ: String, nr: int, wahl: Dictionary, preis: int, aktion: Callab
 		var zeilen: PackedStringArray = tr(str(KACHEL_NAMEN.get(kennung, wahl[kennung]["name"]))).split("\n")
 		var wort := tr(str(SCHLAGWORT.get(str(wahl[kennung].get("art", "")), SCHLAGWORT_3.get(kennung, ""))))
 		var passt := int((Werte.STUFEN_PARTNER.get(wahl2, {}) as Dictionary).get(kennung, 0)) if nr == 3 else 0
+		var kenn := Lexikon.kennfarbe(kennung if nr == 2 else "")   # Kennfarbe der Stufe-2-Wahl (STIL.md §8)
 		var b := Feld.new()
 		Stil.leerer_knopf(b)
 		b.position = Vector2(x, _y)
@@ -432,26 +479,44 @@ func _kacheln(typ: String, nr: int, wahl: Dictionary, preis: int, aktion: Callab
 		b.malen = func(ci: Button):
 			var offen := _tipp_offen == kennung
 			var dr := ci.is_hovered() or offen
-			Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0, Stil.METALL if dr else Stil.METALL_DUNKEL, Stil.LEUCHT if offen else (Stil.RAHMEN_HELL if dr else Stil.RAHMEN))
-			var farbe := Stil.TEXT if darf else Stil.TEXT_BLASS
-			var oben := 7.0 if zeilen.size() > 1 else 11.0   # einzeilige Namen mittig im Namensfeld
+			Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), dr, Stil.HOLO, Color(kenn, 1.0 if dr else (0.75 if darf else 0.3)))
+			ci.draw_rect(Rect2(6.0, 2.0, ci.size.x - 9.0, 1.0), Color(kenn, 0.9 if darf else 0.3))   # Leiste in der Kennfarbe
+			var farbe := (Color.WHITE if dr else HELL) if darf else AUS
+			var oben := 8.0 if zeilen.size() > 1 else 12.0   # einzeilige Namen mittig im Namensfeld
 			for i in zeilen.size():
 				Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, oben + i * 8.0), zeilen[i], Stil.KLEIN, farbe)
-			Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 24.0), wort, Stil.KLEIN, Stil.TEXT_BLASS.darkened(0.15))
+			Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 24.0), wort, Stil.KLEIN, BLASS if darf else AUS)
 			if passt != 0:
-				var punkt := Vector2(ci.size.x / 2.0, 31.0)
-				ci.draw_circle(punkt, 2.5, Color(0, 0, 0, 0.8))
-				ci.draw_circle(punkt, 1.75, PASST_GUT if passt > 0 else Stil.ROT)
+				_marke(ci, Vector2(ci.size.x / 2.0, 31.0), passt > 0)
 		add_child(b)
 		_truppen_knoepfe.append(b)
-		_tipps[kennung] = {"feld": b, "inhalt": _tipp_inhalt(typ, kennung, nr, wahl2, preis, darf)}
+		_tipps[kennung] = {"feld": b, "inhalt": _tipp_inhalt(typ, kennung, nr, wahl2, preis, darf), "farbe": kenn}
 		x += w + KACHEL_LUECKE
 	_y += h + ABSTAND
 
 
+## Name in der Holo-Schrift; ist er dafür zu lang (sie läuft breiter als VT323), in VT323 – der Preis bleibt frei.
+static func _name(ci: CanvasItem, ort: Vector2, text: String, platz: float, farbe: Color, groesse: int = Stil.KLEIN) -> void:
+	if Stil.titel_breite(text, groesse) <= platz:
+		Stil.titel(ci, ort, text, groesse, farbe)
+	else:
+		Stil.schreibe(ci, ort, text, groesse, farbe)
+
+
+## Marke der Stufe 3: passt gut zur Stufe-2-Wahl = grüne Raute, passt schlecht = rotes Kreuz (Form und Farbe).
+static func _marke(ci: CanvasItem, mitte: Vector2, gut: bool) -> void:
+	var o := (mitte - Vector2(2.5, 2.5)).round()
+	var farbe := PASST_GUT if gut else Stil.ROT
+	ci.draw_rect(Rect2(o - Vector2.ONE, Vector2(7, 7)), Color(farbe, 0.22))
+	for y in 5:
+		for x in 5:
+			if (absi(x - 2) + absi(y - 2) <= 2) if gut else (x == y or x == 4 - y):
+				ci.draw_rect(Rect2(o + Vector2(x, y), Vector2.ONE), farbe)
+
+
 ## Eine Zeile mit Überschrift links und dem Preisschild rechts.
-func _preis_zeile(titel: String, preis: int, zahlbar: bool) -> void:
-	_texte.append(["preis", _y + 5.0, titel, str(preis), Stil.GOLD if zahlbar else Stil.WARN])
+func _preis_zeile(titel: String, preis: int, zahlbar: bool, offen: bool) -> void:
+	_texte.append(["preis", _y + 5.0, titel, str(preis), zahlbar, offen])
 	_y += 13.0
 
 
@@ -468,16 +533,18 @@ func _plakette(typ: String, kennung: String, nr: int, wahl2: String = "") -> voi
 	b.size = Vector2(BREITE - 2.0 * PAD, 20)
 	b.gui_input.connect(_merke_zeiger)
 	var schluessel := "plakette%d" % nr
+	var kenn := Lexikon.kennfarbe(kennung if nr == 2 else wahl2)   # Stufe 3 trägt die Kennfarbe der Stufe-2-Wahl
 	b.pressed.connect(func() -> void: _tipp_fest = "" if _tipp_fest == schluessel else schluessel)
 	b.malen = func(ci: Button):
 		var dr := ci.is_hovered() or _tipp_offen == schluessel
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0, Stil.METALL if dr else Stil.METALL_DUNKEL, Stil.LEUCHT.darkened(0.35))
-		Stil.schreibe(ci, Vector2(5.0, 6.0), titel, Stil.KLEIN, Stil.LEUCHT)
+		Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), dr, Stil.HOLO, Color(kenn, 1.0 if dr else 0.8))
+		ci.draw_rect(Rect2(2.0, 5.0, 2.0, ci.size.y - 8.0), kenn)
 		var marke := tr("Stufe %d") % nr
-		Stil.schreibe(ci, Vector2(ci.size.x - 5.0 - Stil.breite(marke, Stil.KLEIN), 6.0), marke, Stil.KLEIN, Stil.TEXT_BLASS.darkened(0.2))
-		Stil.schreibe(ci, Vector2(5.0, 14.0), halbsatz, Stil.KLEIN, Stil.TEXT_BLASS)
+		_name(ci, Vector2(7.0, 5.0), titel, ci.size.x - 14.0 - Stil.breite(marke, Stil.KLEIN), Color.WHITE)
+		Stil.schreibe(ci, Vector2(ci.size.x - 5.0 - Stil.breite(marke, Stil.KLEIN), 6.0), marke, Stil.KLEIN, BLASS)
+		Stil.schreibe(ci, Vector2(7.0, 14.0), halbsatz, Stil.KLEIN, BLASS)
 	add_child(b)
-	_tipps[schluessel] = {"feld": b, "inhalt": _tipp_inhalt(typ, kennung, nr, wahl2, 0, false)}
+	_tipps[schluessel] = {"feld": b, "inhalt": _tipp_inhalt(typ, kennung, nr, wahl2, 0, false), "farbe": kenn}
 	_y += 20.0 + ABSTAND - 1.0
 
 
@@ -502,18 +569,18 @@ func _tipp_inhalt(typ: String, kennung: String, nr: int, wahl2: String, preis: i
 	var kopf := tr(str(e["name"]))
 	if e.has("art"):
 		kopf += " · " + tr(str(SCHLAGWORT[e["art"]]))
-	var aus: Array = [[kopf, Stil.LEUCHT], [tr(str(e["text"])), Stil.TEXT],
+	var aus: Array = [[kopf, Stil.LEUCHT], [tr(str(e["text"])), HELL],
 		[tr("Stark mit: %s") % tr(str(e["stark"])), PASST_GUT], [tr("Schwach mit: %s") % tr(str(e["schwach"])), Stil.WARN]]
 	if nr == 3 and int((Werte.STUFEN_PARTNER.get(wahl2, {}) as Dictionary).get(kennung, 0)) > 0:
 		aus.append([tr("Passt gut zu deiner Stufe-2-Wahl"), PASST_GUT])
 	var gut := _partner(typ, kennung, nr, 1)
 	if gut != "":
-		aus.append([tr("Passt zu: %s") % gut, Stil.TEXT_BLASS])
+		aus.append([tr("Passt zu: %s") % gut, BLASS])
 	var schlecht := _partner(typ, kennung, nr, -1)
 	if schlecht != "":
 		aus.append([tr("Passt schlecht zu: %s") % schlecht, Stil.WARN])
 	if nr == 2:
-		aus.append([tr(Werte.STUFE_2_GRUND_TEXT), Stil.TEXT_BLASS])
+		aus.append([tr(Werte.STUFE_2_GRUND_TEXT), BLASS])
 	if preis > 0 and darf and Touch.noetig():
 		aus.append([tr("Noch einmal tippen: kaufen"), Stil.GOLD])
 	return aus
@@ -551,6 +618,7 @@ func _tipp_weiter() -> void:
 	if offen == "":
 		_tipp.visible = false
 		return
+	_tipp.farbe = _tipps[offen]["farbe"]
 	_tipp.zeige(_tipps[offen]["inhalt"])
 	# neben das Menü, auf der Seite mit Platz, auf Höhe der Kachel – nie aus dem Bild
 	var sk := scale.x
@@ -604,11 +672,11 @@ func _baue_generator() -> void:
 	_leeren()
 	_kopf("Schildgenerator", "Zitadelle " + ["", "I", "II", "III"][stufe] if stufe > 0 else "")
 	_stats_zeile()
-	_zeile("Kuppel über der Zitadelle: Truppen darunter nehmen %d %% weniger Schaden, Steine prallen ab." % roundi(Werte.KUPPEL_SCHUTZ * 100), Stil.KLEIN, Stil.TEXT)
+	_zeile("Kuppel über der Zitadelle: Truppen darunter nehmen %d %% weniger Schaden, Steine prallen ab." % roundi(Werte.KUPPEL_SCHUTZ * 100), Stil.KLEIN, HELL)
 	if offen:
 		_zeile("Kuppel aus: Der Ring ist offen.", Stil.KLEIN, Stil.WARN)
 	elif stufe < 3:
-		_zeile("Ausbauen: Ring eine Kachel weiter nach außen ziehen, alten Ring abreißen – die Kuppel wächst mit (Stufe III ab Welle %d)." % Werte.ZITADELLE_III_AB_WELLE, Stil.KLEIN, Stil.TEXT_BLASS)
+		_zeile("Ausbauen: Ring eine Kachel weiter nach außen ziehen, alten Ring abreißen – die Kuppel wächst mit (Stufe III ab Welle %d)." % Werte.ZITADELLE_III_AB_WELLE, Stil.KLEIN, BLASS)
 	_fertig()
 
 
@@ -642,17 +710,17 @@ func _baue_fabrik() -> void:
 		zw.append([m[1], ziel == m[0], spiel.setze_zielmodus.bind(zelle, m[0])])
 	_chips("Ziel", zw)
 	var n_zu: int = spiel.zugewiesen(zelle).size()
-	_zeile("Stellungen: frei (ziehen = zuweisen)" if n_zu == 0 else "Stellungen: %d zugewiesen" % n_zu, Stil.KLEIN, Stil.TEXT_BLASS)
+	_zeile("Stellungen: frei (ziehen = zuweisen)" if n_zu == 0 else "Stellungen: %d zugewiesen" % n_zu, Stil.KLEIN, BLASS)
 	if str(f.get("faehigkeit", "")) == "besatzung":
 		var n_tuerme: int = spiel.stufenwerk.zugewiesene_tuerme(zelle).size()
-		_zeile(tr("Türme: keiner (ziehen = zuweisen)") if n_tuerme == 0 else tr("Türme: %d besetzt") % n_tuerme, Stil.KLEIN, Stil.GOLD if n_tuerme == 0 else Stil.TEXT_BLASS)
+		_zeile(tr("Türme: keiner (ziehen = zuweisen)") if n_tuerme == 0 else tr("Türme: %d besetzt") % n_tuerme, Stil.KLEIN, Stil.GOLD if n_tuerme == 0 else BLASS)
 	if stufe == 0 and not spiel.brakk_modus:   # 22.11.: im Brakk-Mode bestimmen die Ringe die Truppe
 		var tw: Array = []
 		for typ: String in Werte.FABRIK_EINHEITEN:
 			tw.append([str(Werte.EINHEITEN[typ]["name"]), typ == f["typ"], spiel.stelle_um.bind(zelle, typ), typ == f["typ"]])
 		_chips("", tw, true)   # ohne Überschrift: passen so in eine Zeile
 		if not bauphase:
-			_zeile("In der Welle gilt das Umstellen für die nächste Truppe.", Stil.KLEIN, Stil.TEXT_BLASS)
+			_zeile("In der Welle gilt das Umstellen für die nächste Truppe.", Stil.KLEIN, BLASS)
 	if Werte.fabrik_direkt_stufe_2():   # 20.11. (Paul): Sonde 7 – ohne Spezialisierung
 		_pfad(["Grund", "Stufe 2", "Fähigkeit"] + (["Elite"] if Werte.fabrik_max_stufe() >= 4 else []), maxi(1, stufe))
 	else:
@@ -694,7 +762,7 @@ func _baue_fabrik() -> void:
 		elif stufe >= 4:
 			_zeile("Elite: " + Werte.elite_text() + ".", Stil.KLEIN, Stil.GOLD)
 	if naechste and not bauphase:
-		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, Stil.TEXT_BLASS)
+		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
 
 
@@ -716,7 +784,7 @@ func _baue_turm() -> void:
 		BREITE = BREITE_DREI
 	var d: Dictionary = Werte.TURMARTEN[art]
 	_kopf(str(d["name"]), "Stufe %d" % stufe)
-	_zeile(d["text"], Stil.KLEIN, Stil.TEXT_BLASS)
+	_zeile(d["text"], Stil.KLEIN, BLASS)
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile("Schweigt gerade: Stütze fehlt oder lahmgelegt.", Stil.KLEIN, Stil.WARN)
@@ -736,7 +804,7 @@ func _baue_turm() -> void:
 		elif stufe >= 4:
 			_zeile("Stufe 4: " + Werte.turm4_text() + ".", Stil.KLEIN, Stil.GOLD)
 	if naechste and not bauphase:
-		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, Stil.TEXT_BLASS)
+		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
 
 
@@ -760,7 +828,7 @@ func _baue_mg() -> void:
 	_kopf("MG-Stellung", "Stufe %d" % stufe)
 	_zeile("Schaden %s alle %s s · Reichweite %s. Die Werte hängen am Nest – jede Truppe darin schießt so." % [
 		str(snappedf(float(w["schaden"]), 0.1)).replace(".", ","), str(snappedf(float(w["abklingzeit"]), 0.01)).replace(".", ","),
-		str(snappedf(float(spiel.mg_reichweite(zelle)), 0.1)).replace(".", ",")], Stil.KLEIN, Stil.TEXT_BLASS)
+		str(snappedf(float(spiel.mg_reichweite(zelle)), 0.1)).replace(".", ",")], Stil.KLEIN, BLASS)
 	if not besetzt:
 		_zeile("Unbesetzt: Eine Truppe aus einer Fabrik muss hinauf.", Stil.KLEIN, Stil.WARN)
 	_stats_zeile()
@@ -781,7 +849,7 @@ func _baue_mg() -> void:
 		var auswahl: Dictionary = Werte.MG_AUSBAU[stufe] if stufe < 2 else Werte.mg_sonder_wahl(wahl)
 		_faehigkeiten(auswahl, preis, spiel.werte_auf, kann_zahlen, not bauphase or not kann_zahlen)
 		if not bauphase:
-			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, Stil.TEXT_BLASS)
+			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
 
 
@@ -806,7 +874,7 @@ func _baue_pliplop() -> void:
 	_zeile("Schaden %s alle %s s · Reichweite %s" % [str(snappedf(float(k.turm_wert(zelle, "schaden")), 0.1)).replace(".", ","),
 		str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01)).replace(".", ","), str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ",")] \
 		if pfad != "schockwelle" else "Kein Schaden · alle %s s · Reichweite %s" % [str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01)).replace(".", ","),
-		str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ",")], Stil.KLEIN, Stil.TEXT_BLASS)
+		str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ",")], Stil.KLEIN, BLASS)
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile("Schweigt gerade: lahmgelegt.", Stil.KLEIN, Stil.WARN)
@@ -825,14 +893,14 @@ func _baue_pliplop() -> void:
 			_upgrade_knopf = _karte_breit("Stufe %d" % (stufe + 1), preise[stufe - 1], str(p["stufen"][stufe - 1]["text"]),
 				spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 	if naechste and not bauphase:
-		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, Stil.TEXT_BLASS)
+		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
 
 
 ## Batterie mit Pilotenfabrik: feste Stufen statt Truppenwahl.
 func _baue_batterie(stufe: int, bauphase: bool, naechste: bool, kann_zahlen: bool) -> void:
 	_kopf("Batterie", "Stufe %d" % stufe)
-	_zeile("%d Piloten, %d bemannen sie" % [spiel.truppen_limit(zelle), int(Werte.BATTERIE["plaetze"])], Stil.KLEIN, Stil.TEXT_BLASS)
+	_zeile("%d Piloten, %d bemannen sie" % [spiel.truppen_limit(zelle), int(Werte.BATTERIE["plaetze"])], Stil.KLEIN, BLASS)
 	_stats_zeile()
 	var ziel := str(spiel.fabriken.get(zelle, {}).get("ziel", "dichteste"))
 	var zw: Array = []
@@ -848,7 +916,7 @@ func _baue_batterie(stufe: int, bauphase: bool, naechste: bool, kann_zahlen: boo
 		_upgrade_knopf = _karte_breit("Stufe %d: %s" % [stufe + 1, s["name"]], Werte.KOSTEN_BATTERIE_STUFE[stufe], s["text"],
 			spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 		if not bauphase:
-			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, Stil.TEXT_BLASS)
+			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	else:
 		var hat: bool = spiel.schilde.has(spiel.karte.paar[zelle])
 		var b := _karte_breit("Schild %s" % ("neu ziehen" if hat else "ziehen"), 0,
@@ -907,21 +975,21 @@ func _draw() -> void:
 	var kante := Vector2(clampf(_anker.x, 0.0, size.x), clampf(_anker.y, 6.0, size.y - 6.0))
 	if _anker.x < 0.0 or _anker.x > size.x:
 		var punkte := PackedVector2Array([kante, Vector2(lerpf(kante.x, _anker.x, 0.5), kante.y), _anker])
-		draw_polyline(punkte, Color(Stil.LEUCHT, 0.7), 1.0)
-		draw_rect(Rect2(_anker - Vector2(1.5, 1.5), Vector2(3, 3)), Stil.LEUCHT)
-	Stil.platte(self, Rect2(Vector2.ZERO, size), 5.0)
-	draw_rect(Rect2(Vector2(8, 2), Vector2(size.x - 16.0, 1)), Stil.LEUCHT)
+		draw_polyline(punkte, Color(Stil.HOLO_HELL, 0.8), 1.0)
+		draw_arc(_anker, 2.5, 0.0, TAU, 12, Color(Stil.HOLO_TEXT, 0.9), 1.0)   # Anschlussknoten am Gebäude
+		draw_rect(Rect2(_anker - Vector2(0.5, 0.5), Vector2.ONE), Color.WHITE)
+	_grund(self, Rect2(Vector2.ZERO, size))
 	for t: Array in _texte:
 		if t[0] is String and t[0] == "preis":
-			Stil.schreibe(self, Vector2(PAD, t[1]), t[2], Stil.KLEIN, Stil.TEXT_BLASS)
-			Stil.preisschild(self, Vector2(size.x - PAD - (Stil.breite(t[3], Stil.KLEIN) + 6.0) / 2.0, t[1]), t[3], t[4])
+			Stil.schreibe(self, Vector2(PAD, t[1]), t[2], Stil.KLEIN, BLASS)
+			_preis(self, Vector2(size.x - PAD - (Stil.breite(t[3], Stil.KLEIN) + 6.0) / 2.0, t[1]), t[3], t[4], t[5])
+		elif t[0] is String and t[0] == "kopf":
+			_name(self, t[1], t[2], t[3], Color.WHITE, Stil.NORMAL)
 		elif t[0] is String and t[0] == "pfad":
 			var r: Rect2 = t[1]
-			Stil.platte(self, r, 2.0, Stil.METALL_DUNKEL, t[4])
+			Stil.holo_feld(self, r, false, Stil.HOLO, t[4])
 			Stil.schreibe_mittig(self, r.get_center(), t[2], Stil.KLEIN, t[3])
-		elif t[2] == Stil.NORMAL and t[4] == BREITE:
-			Stil.schreibe(self, t[0] + Vector2(0, 5), t[1], t[2], t[3])
 		else:
 			Stil.absatz(self, t[0], t[1], t[4], t[2], t[3])
 	if _stats != "":
-		Stil.absatz(self, Vector2(PAD, _stats_y), _stats, BREITE - 2.0 * PAD, Stil.KLEIN, Stil.GOLD)
+		Stil.absatz(self, Vector2(PAD, _stats_y), _stats, BREITE - 2.0 * PAD, Stil.KLEIN, Stil.LEUCHT)

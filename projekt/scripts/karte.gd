@@ -6,7 +6,7 @@ signal zerstoert(zelle: Vector2i, typ: int)
 signal ausgefallen_ist(zelle: Vector2i, typ: int)
 
 ## FREI/WALL/FABRIK stehen im Raster; STELLUNG und TURM sind Ausbauten eines Erdwalls.
-enum { FREI, WALL, FABRIK, STELLUNG, TURM, BATTERIE, TOR, PANZER, SPIEGEL, MAGNET, GENERATOR, KOMMANDANT }   # PANZER ist nur Bauwerkzeug; SPIEGEL und MAGNET sind Ausbauten
+enum { FREI, WALL, FABRIK, STELLUNG, TURM, BATTERIE, TOR, PANZER, SPIEGEL, MAGNET, GENERATOR, KOMMANDANT, BATTERIE_TEIL }   # PANZER ist nur Bauwerkzeug; SPIEGEL und MAGNET sind Ausbauten
 
 const NACHBARN: Array[Vector2i] = [Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN, Vector2i.RIGHT]
 const KEINE := Vector2i(-1, -1)
@@ -31,6 +31,7 @@ var _neu_bilder: Dictionary = {}
 var generator_paar: Dictionary = {}   # Schildgenerator: Feld -> sein zweites Feld (beide Richtungen)
 var kuppeln: Array = []              # aktive Schildkuppeln: [Mitte, Radius in Pixeln, Generatorfeld]
 var waben := KuppelWaben.new()       # 1.12. (Block E4): Waben-Kuppel, Treffer und Bruch in der neuen Grafik
+var waben_raum := false              # 2.12. (BE3): HD-2D zeigt die Kuppel als 3D-Halbkugel (hd_kuppel.gd) – dann keine 2D-Kuppel
 var _hoefe: Array = []               # Höfe: je eine Liste der Felder (frei oder mit Gebäude), rundum von Erdwällen eingeschlossen
 var magnet_richtung: Dictionary = {}   # Magnet-Zelle -> Richtung seiner Zuglinie
 var vorschau_richtung := Vector2i.RIGHT   # Bauvorschau des Magneten
@@ -43,10 +44,15 @@ var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin ge
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
 var fabrik_stufe: Dictionary = {}  # Fabrik-Zelle -> Ausbaustufe (0 = Grundfabrik)
 var paar: Dictionary = {}          # Batterie <-> ihre Pilotenfabrik (beide Richtungen)
+## 02.12. (Paul): Die Batterie belegt zwei Felder (mit der Pilotenfabrik drei). Das Batteriefeld bleibt das Hauptfeld, an dem
+## alles hängt (Besatzung, Leben, paar); das zweite (BATTERIE_TEIL) sperrt nur. Ältere Stände und Phantome haben keins.
+var batterie_teil: Dictionary = {} # Hauptfeld -> zweites Feld
+var teil_von: Dictionary = {}      # zweites Feld -> Hauptfeld
 var ausgefallen: Dictionary = {}   # zerschossene Fabriken und Batterien: stehen noch, arbeiten aber erst nächste Runde wieder
 var sicht_eigenes_feld := false   # 20.11.: Befehl 24 – eine Stellung sieht nur über ihr eigenes Feld hinaus (order24.gd)
 var ziel_wall_sichtbar := false  # 20.11.: Befehl 24 – das Zielfeld selbst (Brakk auf einem Erdwall) versperrt die Sicht nicht
 var vorschau_partner := KEINE      # Bauvorschau der Batterie: das Feld ihrer Pilotenfabrik
+var vorschau_teil := KEINE         # ... und ihr zweites Feld
 var fortschritt: Dictionary = {}   # Fabrik-Zelle -> 0..1 (Produktionsbalken)
 
 var checkpoints: Array[Vector2i] = []
@@ -369,6 +375,22 @@ func weg_sammeln(an: bool) -> void:
 		aktualisiere_pfad()
 
 
+## Das Feld, an dem ein Bauwerk hängt: das zweite Feld einer Batterie zeigt auf ihr Hauptfeld, alle anderen auf sich selbst.
+func haupt(z: Vector2i) -> Vector2i:
+	return teil_von.get(z, z)
+
+
+func setze_batterie_teil(z: Vector2i, teil: Vector2i) -> void:
+	batterie_teil[z] = teil
+	teil_von[teil] = z
+	setze(teil, BATTERIE_TEIL)
+
+
+## So weit (Kartenpixel) steht das Bild der Batterie neben der Mitte ihres Hauptfelds: mitten auf ihren zwei Feldern.
+func batterie_versatz(z: Vector2i) -> Vector2:
+	return Vector2(batterie_teil[z] - z) * Werte.ZELLE * 0.5 if batterie_teil.has(z) else Vector2.ZERO
+
+
 func setze(z: Vector2i, typ: int) -> void:
 	feld[z] = typ
 	leben[z] = max_leben(typ)
@@ -402,6 +424,11 @@ func entferne(z: Vector2i) -> void:
 	if paar.has(z):
 		paar.erase(paar[z])
 		paar.erase(z)
+	if teil_von.has(z):
+		batterie_teil.erase(teil_von[z])
+		teil_von.erase(z)
+	if batterie_teil.has(z):
+		entferne(batterie_teil[z])
 	stuetze_von.erase(z)
 	pruefe_stuetzen()
 	_gewichte_fuer(z)
@@ -410,6 +437,7 @@ func entferne(z: Vector2i) -> void:
 
 ## Ein Gegner beschädigt ein Gebäude. Gibt true zurück, wenn es dabei fällt.
 func schade(z: Vector2i, menge: float) -> bool:
+	z = haupt(z)
 	if not feld.has(z):
 		return true
 	leben[z] -= menge
@@ -429,6 +457,7 @@ func schade(z: Vector2i, menge: float) -> bool:
 ## Beschuss durch Schleudern und Fernkämpfer: Fabriken und Batterien werden nicht zerstört, sondern fallen
 ## für den Rest der Runde aus (samt Partner bei Batterie und Pilotenfabrik). Gibt true zurück, wenn sie gerade ausfällt.
 func beschiesse(z: Vector2i, menge: float) -> bool:
+	z = haupt(z)
 	if not feld.has(z) or (feld[z] != FABRIK and feld[z] != BATTERIE) or ausgefallen.has(z):
 		return false
 	leben[z] = maxf(0.0, leben[z] - menge)
@@ -448,7 +477,7 @@ func gebaeude_in_reichweite(von: Vector2, weite: float) -> Vector2i:
 	var bestes := KEINE
 	var beste := weite * weite
 	for z: Vector2i in feld:
-		if (feld[z] != FABRIK and feld[z] != BATTERIE) or ausgefallen.has(z):
+		if (feld[z] != FABRIK and feld[z] != BATTERIE and feld[z] != BATTERIE_TEIL) or ausgefallen.has(haupt(z)):
 			continue
 		var m := mitte(z)
 		var d := von.distance_squared_to(m)
@@ -458,7 +487,7 @@ func gebaeude_in_reichweite(von: Vector2, weite: float) -> Vector2i:
 		var davor := m + (von - m).normalized() * (Werte.ZELLE * 0.62)
 		if zelle_bei(davor) == z or sicht_frei(von, davor):
 			beste = d
-			bestes = z
+			bestes = haupt(z)
 	return bestes
 
 
@@ -860,7 +889,7 @@ func _gewicht(gegner_typ: String, was: int) -> float:
 	match was:
 		WALL:
 			return Werte.GEGNER[gegner_typ]["wall_kosten"]
-		FABRIK, BATTERIE:
+		FABRIK, BATTERIE, BATTERIE_TEIL:
 			return Werte.GEGNER[gegner_typ]["fabrik_kosten"]
 	return 1.0
 
@@ -1706,7 +1735,13 @@ func _draw() -> void:
 	var zg := float(Werte.ZELLE)
 	var zeige_neu := not vorschau_pfad.is_empty()
 
-	for z: Vector2i in feld:
+	# 02.12. (Paul): Batterien zuletzt, damit keine Pilotenfabrik und keine Klammer sie verdeckt
+	var reihenfolge: Array = feld.keys()
+	if Werte.grafik_neu:
+		reihenfolge = reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] != BATTERIE) + reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] == BATTERIE)
+	for z: Vector2i in reihenfolge:
+		if feld[z] == BATTERIE_TEIL:
+			continue   # gezeichnet wird am Hauptfeld
 		if feld[z] == WALL:
 			_zeichne_wall(z, 1.0)
 			if panzer.has(z):
@@ -1725,8 +1760,9 @@ func _draw() -> void:
 			_zeichne_fabrik(z, 1.0)
 		if ausgefallen.has(z):
 			# ausgefallen bis zum Ende der Runde: abgedunkelt, rotes Kreuz
-			_r(z, 2, 2, 60, 60, Color(0, 0, 0, 0.55))
 			var oa := Vector2(z) * zg
+			var breit: Vector2 = Vector2(batterie_teil.get(z, z) - z) * zg
+			draw_rect(Rect2(oa + breit.min(Vector2.ZERO) + Vector2(2, 2), Vector2(60, 60) + breit.abs()), Color(0, 0, 0, 0.55))
 			draw_line(oa + Vector2(14, 14), oa + Vector2(50, 50), WARNUNG, 5.0)
 			draw_line(oa + Vector2(50, 14), oa + Vector2(14, 50), WARNUNG, 5.0)
 		_zeichne_leben(z)
@@ -1792,6 +1828,8 @@ func _draw() -> void:
 				_r(z, 26, 16, 12, 12, Color(Color("cfe8f5"), 0.5 + 0.3 * sin(_zeit * 5.0)))
 	if vorschau_typ != FREI and in_karte(vorschau_zelle):
 		var rahmen := Rect2(Vector2(vorschau_zelle) * zg + Vector2(2, 2), Vector2(zg - 4, zg - 4))
+		if vorschau_typ == BATTERIE and vorschau_teil != KEINE:
+			rahmen = rahmen.merge(Rect2(Vector2(vorschau_teil) * zg + Vector2(2, 2), Vector2(zg - 4, zg - 4)))
 		if not vorschau_ok:
 			draw_rect(rahmen, WARNUNG, false, 4.0)
 		elif vorschau_typ == TOR:
@@ -2047,6 +2085,12 @@ func aktualisiere_kuppeln() -> void:
 				if inhalt(c + n) == WALL:
 					weite = maxf(weite, m.distance_to(mitte(c + n)))
 		kuppeln.append([m, weite + Werte.KUPPEL_RAND * Werte.ZELLE, z])
+	if spiel != null and spiel.get("phase") == 1:   # 2.12. (Block D2): im Kampf erloschen oder wieder da (beim Bauen klingt das Bauen)
+		for k: Array in vorher + kuppeln:
+			var war := vorher.any(func(v: Array) -> bool: return v[2] == k[2])
+			var ist := kuppeln.any(func(v: Array) -> bool: return v[2] == k[2])
+			if war != ist:
+				Ton.am_ort(spiel, "schild_auf" if ist else "schild_bruch", k[0])
 	if Werte.grafik_neu:
 		for alt: Array in vorher:   # 1.12. (Block E4): erloschene Kuppel zerfällt
 			if kuppeln.filter(func(k): return k[2] == alt[2]).is_empty():
@@ -2117,6 +2161,8 @@ func _pfeil(von: Vector2, nach: Vector2, farbe: Color) -> void:
 
 
 func _zeichne_kuppeln() -> void:
+	if waben_raum:
+		return   # 2.12. (BE3): die Kuppel steht als 3D-Halbkugel im Raum (außer in der Draufsicht)
 	if Werte.grafik_neu:
 		waben.zeichne(self, kuppeln, _zeit)   # 1.12. (Block E4): Waben-Kuppel (kuppel_waben.gd)
 		return
@@ -2553,18 +2599,31 @@ func _zeichne_batterie(z: Vector2i, alpha: float) -> void:
 		var t: float = batterie_schuss.get(z, -1.0)
 		var quelle := Rect2(0, 0, 48, 48) if t < 0.0 else Rect2(mini(8, int(t / 0.7 * 9.0)) * 48, 48, 48, 48)
 		var links: bool = batterie_blick.get(z, false)
+		# 02.12. (Paul): mitten auf den zwei Feldern; ein Stand ohne zweites Feld rückt nur von der Pilotenfabrik weg
+		var partner: Vector2i = paar.get(z, vorschau_partner if alpha < 1.0 else KEINE)
+		var teil: Vector2i = batterie_teil.get(z, vorschau_teil if alpha < 1.0 else KEINE)
+		var ruck := 0.0
+		if teil != KEINE:
+			ruck = Werte.ZELLE * 0.5 * (teil.x - z.x)
+		elif partner != KEINE:
+			ruck = 10.0 * (z.x - partner.x)
+		var dx := int(ruck) if teil != KEINE else 0
 		var o := Vector2(z) * Werte.ZELLE
-		draw_rect(Rect2(o + Vector2(6, 44), Vector2(52, 14)), Color(0, 0, 0, 0.25 * alpha))
+		draw_rect(Rect2(o + Vector2((-10 if dx != 0 else 6) + dx, 44), Vector2(84 if dx != 0 else 52, 14)), Color(0, 0, 0, 0.25 * alpha))
 		if not Werte.grafik_hd:   # HD-2D: das Geschütz steht als Sprite3D (hd_ansicht.gd)
-			draw_set_transform(o + Vector2(32, 0), 0.0, Vector2(-1.0 if links else 1.0, 1.0))
+			draw_set_transform(o + Vector2(32 + ruck, 0), 0.0, Vector2(-1.0 if links else 1.0, 1.0))
 			draw_texture_rect_region(bild, Rect2(-48, -32, 96, 96), quelle, a)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var plaetze_n: int = Werte.BATTERIE["plaetze"]
 		var drin_n := besatzung_drin(z)
 		for i in plaetze_n:
-			_r(z, 8 + i * 18, 56, 14, 6, TECH_DUNKEL * a)
-			_r(z, 10 + i * 18, 58, 10, 2, (TECH_LICHT if i < drin_n else STEIN_DUNKEL) * a)
+			_r(z, dx + 8 + i * 18, 56, 14, 6, TECH_DUNKEL * a)
+			_r(z, dx + 10 + i * 18, 58, 10, 2, (TECH_LICHT if i < drin_n else STEIN_DUNKEL) * a)
 		return
+	if batterie_teil.has(z):   # klassische Grafik: der Sockel reicht über beide Felder
+		var tx: int = 64 * (batterie_teil[z].x - z.x)
+		_r(z, mini(0, tx) + 4, 34, 56 + absi(tx), 26, TECH_DUNKEL * a)
+		_r(z, mini(0, tx) + 6, 36, 52 + absi(tx), 22, TECH * a)
 	_r(z, 4, 34, 56, 26, TECH_DUNKEL * a)
 	_r(z, 6, 36, 52, 22, TECH * a)
 	if not _blaetter.has("batterie"):

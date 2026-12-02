@@ -155,11 +155,14 @@ const FELD_WEITE := 12.0         # so weit (Felder) wirft der Ring sein Feld
 # 18.11.: Handy – Touch-Steuerung (ego_touch.gd). Liegt das Fadenkreuz auf einem Gegner, drückt Brakk selbst ab (Paul: zielen musst du), ohne Hitze.
 var ringwerk: BrakkRinge   # 27.11. (Knoten-Umbau 7b): Ringe, Lichtterminal, Ringfelder, Zeitlupe je Ring, Ringklinge (scripts/brakk_ringe.gd)
 var lichtwerk: BrakkLicht   # 27.11. (Knoten-Umbau 7c): Lichttreppe, Lichtbrücke, Lichtanker, Schwingen, Doppelsprung, Absprung (scripts/brakk_licht.gd)
-var anzeige: BrakkAnzeige   # 27.11. (Knoten-Umbau 7d): Oberfläche, Fähigkeiten-Leiste, Einsatz-Tafel und Einflug, Werte-Fenster (scripts/brakk_anzeige.gd)
+var anzeige: BrakkAnzeige   # 27.11. (Knoten-Umbau 7d): Oberfläche, Fähigkeiten-Leiste, Werte-Fenster (scripts/brakk_anzeige.gd)
 var saeule: BrakkSaeule   # 27.11. (Knoten-Umbau 7a): Lichtsäule [X] und Zeitlupe [V] (scripts/brakk_saeule.gd)
 var hand: BrakkHandbild   # 1.12. (Block G2): Handschuh-Sheet mit Ankern, Ringe auf den Fingern (scripts/brakk_handbild.gd)
 var fx: BrakkFx   # 1.12. (Block G4): Pixel-Effekte für Schuss, Ladestrahl, Lichtbauten, Trefferblitz, Zeitlupe (scripts/brakk_fx.gd)
 var waffen: BrakkWaffenbild   # 1.12. (Block G3): Pistolen-Bilder mit Ankern, Bewegung der Hände, Lichtklinge (scripts/brakk_waffenbild.gd)
+var landung: BrakkLandung = null   # 2.12. (Block L3): Einstieg per Beam (scripts/brakk_landung.gd)
+var hilfe: BrakkHilfe = null       # 2.12. (Block L4): offenes Hilfe-Fenster (scripts/brakk_hilfe.gd)
+var kulisse: BrakkKulisse   # 2.12. (Block L1): Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
 var kit: EgoKit = null              # 20.11.: Schritt 6b – Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
@@ -218,7 +221,8 @@ func starten(p_spiel: Node) -> void:
 			"sonde7":
 				kit = EgoSonde.new(self)
 	anzeige._baue_oberflaeche()
-	_baue_berge_ringsum()   # 18.11.: Kulisse auch links, rechts und vorn
+	kulisse = BrakkKulisse.new(self)   # 2.12. (Block L1): Himmel und Panorama ringsum
+	hd.add_child(kulisse)
 	for n: String in ["_sandbox_leiste", "_zoom_grund"]:
 		var c: Variant = spiel.get(n)
 		if c is CanvasItem and is_instance_valid(c) and (c as CanvasItem).visible:
@@ -228,7 +232,9 @@ func starten(p_spiel: Node) -> void:
 	_hud_klapp = spiel._hud.eingeklappt
 	spiel._hud.eingeklappt = true
 	if spiel.brakk_modus:
-		anzeige._briefing_zeigen()   # 18.11. (Paul): erst die Einsatz-Tafel, nicht abrupt hinein
+		landung = BrakkLandung.new(self)   # 2.12. (Block L2/L3): Beam statt Einsatz-Tafel und Flug
+		add_child(landung)
+		landung.starten()
 	if Touch.ohne_maus():
 		touch = EgoTouch.new(self)   # 18.11.: Handy – Stick, Wischen, Knöpfe
 		add_child(touch)
@@ -237,7 +243,7 @@ func starten(p_spiel: Node) -> void:
 	if kit != null:
 		spiel.melde("Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle" % Anfuehrer.name(brakk.fortschritt.anfuehrer), 10.0)
 		return
-	spiel.melde("Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle" + ("" if spiel.brakk_modus else " · [G] zurück"), 10.0)
+	spiel.melde("Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle" + (" · Steuerung: Pausenmenü" if spiel.brakk_modus else " · [G] zurück"), 10.0)
 
 
 func beenden() -> void:
@@ -281,13 +287,14 @@ func beenden() -> void:
 		lichtwerk._bruecke.queue_free()
 	for s: Array in saeule._saeulen:
 		(s[0] as Node).queue_free()
-	for k: Node in [saeule._saeule_marke]:
+	for k: Node in [saeule._saeule_marke, saeule._vorlauf_bild]:
 		if k != null:
 			k.queue_free()
 	if lichtwerk._anker_seil != null:
 		lichtwerk._anker_seil.queue_free()
 		lichtwerk._anker_haken.queue_free()
-	_berge_zurueck()
+	if is_instance_valid(kulisse):
+		kulisse.beenden()
 	for k: Node3D in _feld_knoten.values():
 		k.queue_free()
 	if _vorschau != null:
@@ -353,7 +360,7 @@ func _frei() -> bool:
 		return false
 	if spiel._lexikon != null and spiel._lexikon.visible:
 		return false
-	if anzeige._briefing_offen():
+	if landet() or hilfe != null:
 		return false
 	if _terminal != null and _terminal.visible:
 		return false
@@ -364,18 +371,21 @@ func _frei() -> bool:
 	return not Input.is_key_pressed(KEY_ALT)
 
 
+## 2.12. (Block L2): Landet Brakk gerade? Steuerung, Countdown und Verrat-Sequenz warten so lange.
+func landet() -> bool:
+	return landung != null and landung.laeuft()
+
+
 func _input(event: InputEvent) -> void:
-	if anzeige._briefing_offen():
-		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			anzeige._briefing_los()
-			get_viewport().set_input_as_handled()
-		return
 	if _terminal != null and _terminal.visible:
 		# 21.11.: im Web nur mit [F] (dieselbe Taste wie zum Öffnen) – Esc zählt im Browser nicht als Nutzergeste,
 		# danach ließe sich die Maus nicht wieder fangen
 		var zu_tasten := [KEY_F] if OS.has_feature("web") else [KEY_ESCAPE, KEY_F]
 		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in zu_tasten:
-			_terminal.visible = false   # 18.11.: Lichtterminal schließen
+			ringwerk._terminal_zu()   # 18.11.: Lichtterminal schließen
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_H and kit == null:
+			ringwerk.hilfe_auf()   # 2.12. (Block L4)
 			get_viewport().set_input_as_handled()
 		elif OS.has_feature("web") and event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
 			spiel.melde("Lichtterminal schließen mit [F].", 2.5)   # 21.11.: das Pausenmenü läge unter dem Terminal
@@ -487,7 +497,7 @@ func _input(event: InputEvent) -> void:
 					spiel._oeffne_fabrikmenue(z)
 					get_viewport().set_input_as_handled()
 				elif (z == Karte.KEINE or spiel.order24 != null) and ringwerk._am_terminal():
-					ringwerk._terminal_auf()   # 18.11.: Lichtterminal an der Basis
+					ringwerk.am_terminal_f()   # 18.11.: Lichtterminal an der Basis
 					get_viewport().set_input_as_handled()
 
 
@@ -526,7 +536,7 @@ func gebaeude_im_blick() -> Vector2i:
 		var p := von + r * t
 		if p.y < -0.05:
 			break
-		var z := karte.zelle_bei(_zu2d(p))
+		var z := karte.haupt(karte.zelle_bei(_zu2d(p)))
 		if _ist_ausbaubar(z) and _in_reichweite(z):
 			return z
 		if hd.ist_hoch(z) and p.y <= hd.H and karte.ausbau.get(z, Karte.FREI) != Karte.TURM:
@@ -756,9 +766,8 @@ func _process(delta: float) -> void:
 	if Time.get_ticks_msec() < _lupe_zoom_bis_ms:
 		_fov_puls = maxf(_fov_puls, Werte.NEMESIS_LUPE_ZOOM)   # 25.11.: Beförderung – der Zoom steht, solange die Zeitlupe läuft
 	_kreuz = maxf(0.0, _kreuz - echt)
-	anzeige._einflug_weiter(echt)   # 18.11.
-	if anzeige._briefing != null and anzeige._briefing.visible:
-		anzeige._briefing.queue_redraw()
+	if landung != null:
+		landung.weiter(echt)   # 2.12. (Block L3)
 	_fliessende_runden(echt)   # 18.11.; 19.11.: in Echtzeit (das Spiel läuft fest auf ×2)
 	_kuehlen(echt)
 	_treppe_rest -= echt
@@ -802,7 +811,7 @@ func _process(delta: float) -> void:
 		_rueckstoss[1] = maxf(float(_rueckstoss[1]), 0.3 * ladung)
 		if not war_voll and _lanze >= LANZE_LADEN:
 			_lade_voll_ms = Time.get_ticks_msec()
-			Ton.spiele(spiel, "ui-klick", 3.0)
+			Ton.spiele(spiel, "ui-klick-neu", 3.0, 0.0, "ui-klick")
 		if not frei:
 			_lanze = -1.0   # Menü auf: Laden abbrechen
 	if _klettern >= 0.0:
@@ -965,7 +974,6 @@ func _kamera() -> void:
 	k.rotation = Vector3(nick + _kick - 0.35 * tw + WACKEL_WINKEL * w2 * sin(_wackel_t * 1.7), gier + WACKEL_WINKEL * w2 * sin(_wackel_t * 2.3),
 		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * _seit)
 	k.fov = SICHTWINKEL - _fov_puls + lichtwerk._fov_weit
-	anzeige._einflug_kamera(k)   # 18.11.: Einflug nach der Einsatz-Tafel
 	var w: float = spiel.effekte.wackeln
 	if w > 0.0:
 		k.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * w / Werte.ZELLE * 0.4
@@ -1265,7 +1273,7 @@ func _schiess() -> void:
 			if tumble_ziel and BrakkFortschritt.gross(g):
 				_tumble_rest = 0.0   # 19.11.: großer Gegner gefallen – Rolle sofort wieder bereit
 				spiel.melde("Großer Gegner gefallen – Rolle wieder bereit!", 2.0)
-				Ton.spiele(spiel, "alert", -4.0)
+				Ton.spiele(spiel, "ui-achievement", -6.0, 0.0, "alert")
 		if tumble_ziel:
 			_tumble_treffer_bild(g)
 	spiel.schadensquelle = ""
@@ -1368,6 +1376,9 @@ func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
 
 
 func _strahl(a: Vector3, b: Vector3, farbe: Color = SCHUSS) -> void:
+	if fx.an():
+		fx.strahl(a, b, farbe)   # 2.12. (Block M1)
+		return
 	var mat := _strahl_mat.duplicate() as StandardMaterial3D
 	mat.albedo_color = Color(farbe, 0.9)
 	mat.emission = farbe
@@ -1619,34 +1630,6 @@ const LEISTE_TASTEN: Array[String] = ["shift", "Q", "rechts", "R", "X", "V", "E"
 const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB"}
 
 
-## 18.11. (Paul): nicht abrupt in die Ego-Sicht – erst eine Einsatz-Tafel (Tasten, Ablauf), der Countdown wartet.
-## „Los“ (Klick, Enter, Leertaste): das Bild blendet aus dem Schwarzen auf, die Kamera senkt sich von oben in Brakks Augen.
-const EINFLUG_SEK := 1.8
-
-
-## 18.11. (Paul: „nicht so blockartig“): Einsatz-Tafel in drei Teilen – Kopf mit Warnstreifen, Tasten als
-## Tastenkappen (statt Fließtext), unten meldet sich Sonde 7 im Funkfenster und tippt den Ablauf.
-const BRIEFING_SONDE := "res://assets/sprites/tutorial/sonde7.png"
-
-
-const BRIEFING_HOLO := Color("6ee6ff")
-
-
-const BRIEFING_HOLO_TEXT := Color("c8f4ff")
-
-
-const BRIEFING_TIPPEN := 55.0   # Zeichen je Sekunde
-
-
-const BRIEFING_FUNK := "Kommandant, Sonde 7 hier. Heute gehst du selbst raus. Die Welle rollt nach dem Countdown an – [Enter] holt sie früher. Es werden viele, und Steine mit rotem Kreis fliegen auf dich: ausweichen! Fabriken bauen hier nicht aus, deine Ringe machen sie stark. Viel Glück. Sonde 7 Ende."
-
-
-const BRIEFING_FUNK_TOUCH := "Kommandant, Sonde 7 hier. Heute gehst du selbst raus. Die Welle rollt nach dem Countdown an. Es werden viele, und Steine mit rotem Kreis fliegen auf dich: ausweichen! Fabriken bauen hier nicht aus, deine Ringe machen sie stark. Viel Glück. Sonde 7 Ende."
-
-
-const BRIEFING_LICHTER := [[35, 40, 6, Color("6cecfe")], [49, 50, 6, Color("ff4a5e")], [18, 43, 4, Color("ff4a5e")]]
-
-
 ## 19.11. (Paul): Klein und immer sichtbar unten links, als Werteliste wie in anderen Spielen (Name links, Zahl rechts):
 ## Schaden, Schüsse/s, Schaden/s. Darunter klein in der Ringfarbe, was die Ringe dazugeben. Schmal genug, dass es links
 ## neben Brakks linker Waffe bleibt.
@@ -1811,8 +1794,7 @@ func _kill(g: Gegner) -> void:
 	var xp := floori(f.kill_xp)
 	f.kill_xp -= float(xp)
 	if xp > 0 and f.gib(xp, brakk) > 0:
-		Ton.spiele(spiel, "ui-klick", 4.0)
-		Ton.spiele(spiel, "alert", -6.0)
+		Ton.spiele(spiel, "ui-achievement", 0.0, 0.0, "ui-klick")
 
 
 ## Unten in der Mitte zwischen den Pistolen: Stufe, Leben, Erfahrung – und nach einem Aufstieg ein Banner.
@@ -2028,7 +2010,7 @@ func _ring_farbe(ring: String) -> Color:
 func _hud_aus() -> bool:
 	if spiel.phase == 2:
 		return true   # 18.11. (Paul): Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber
-	if anzeige._briefing_offen():
+	if hilfe != null or (landung != null and landung.verdeckt()):
 		return true
 	if spiel._lexikon != null and spiel._lexikon.visible:
 		return true
@@ -2044,64 +2026,6 @@ func _zaehle(was: String) -> void:
 		brakk.fortschritt.zaehler[was] = int(brakk.fortschritt.zaehler.get(was, 0)) + 1
 
 
-# ------------------------------------------------------------------ Brakk-Mode: Kulisse ringsum (18.11.)
-
-## 18.11. (Paul): In der Ego-Sicht ein durchgehendes Bergpanorama ringsum – ein offener Zylinder mit der Bergtextur
-## (wiederholt, auf einer Grundhöhe), statt einzelner Bergbilder auf verschiedenen Höhen (das sah blockartig aus).
-## Die Bergbilder der Übersicht werden solange ausgeblendet.
-const PANORAMA_RADIUS := 42.0
-const PANORAMA_HOCH := 24.0
-const PANORAMA_WIEDERHOLT := 7.0
-var _berge_ringsum: Array = []       # [Panorama] und die ausgeblendeten Bergbilder der Übersicht
-var _berge_versteckt: Array = []
-
-
-func _baue_berge_ringsum() -> void:
-	var berge: Texture2D = karte.neu_bild("kulisse/berge.png")
-	if berge == null:
-		return
-	# die Bergbilder der Übersicht ausblenden
-	for c: Node in hd.get_children():
-		if c is Sprite3D and (c as Sprite3D).texture == berge and (c as Sprite3D).visible:
-			(c as Sprite3D).visible = false
-			_berge_versteckt.append(c)
-	var zyl := CylinderMesh.new()
-	zyl.top_radius = PANORAMA_RADIUS
-	zyl.bottom_radius = PANORAMA_RADIUS
-	zyl.height = PANORAMA_HOCH
-	zyl.radial_segments = 96
-	zyl.rings = 1
-	zyl.cap_top = false
-	zyl.cap_bottom = false
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_texture = berge
-	mat.albedo_color = Color(0.82, 0.86, 0.92)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.texture_repeat = true
-	mat.uv1_scale = Vector3(PANORAMA_WIEDERHOLT, 1.0, 1.0)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	mat.alpha_scissor_threshold = 0.5
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.disable_fog = true
-	var m := MeshInstance3D.new()
-	m.mesh = zyl
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hd.add_child(m)
-	m.position = Vector3(float(Werte.SPALTEN) / 2.0, PANORAMA_HOCH / 2.0 + 0.5, float(Werte.ZEILEN) / 2.0)
-	_berge_ringsum.append(m)
-
-
-func _berge_zurueck() -> void:
-	for b: Node in _berge_ringsum:
-		if is_instance_valid(b):
-			b.queue_free()
-	for c: Node in _berge_versteckt:
-		if is_instance_valid(c):
-			(c as Sprite3D).visible = true
-
-
 # ------------------------------------------------------------------ Brakk-Mode: fließende Runden (18.11.)
 
 ## Bauphase mit Countdown: läuft er ab, startet die Welle von selbst ([Enter] startet früher). Die Zeit läuft auch,
@@ -2110,8 +2034,8 @@ func _fliessende_runden(dt: float) -> void:
 	if spiel.order24 != null:
 		_countdown = -1.0
 		return   # 20.11.: Befehl 24 – keine Wellen, die Uhr von Order24 zählt
-	if anzeige._briefing != null and anzeige._briefing.visible:
-		return   # 18.11.: die Einsatz-Tafel ist noch offen – der Countdown wartet
+	if landet():
+		return   # 2.12. (Block L2): der Countdown wartet auf die Landung
 	if spiel.tutorial is BrakkTutorial:
 		_countdown = -1.0
 		return   # 22.11.: Übungsgelände – die Welle startet erst die Probewelle des Tutorials
@@ -2123,7 +2047,7 @@ func _fliessende_runden(dt: float) -> void:
 	var vorher := ceili(_countdown)
 	_countdown -= dt
 	if ceili(_countdown) != vorher and ceili(_countdown) <= 5 and _countdown > 0.0:
-		Ton.spiele(spiel, "ui-klick")   # die letzten Sekunden ticken
+		Ton.spiele(spiel, "ui-klick-neu", 2.0, 0.0, "ui-klick")   # die letzten Sekunden ticken
 	if _countdown <= 0.0:
 		_countdown = -1.0
 		spiel.starte_welle()
@@ -2192,7 +2116,7 @@ func _heize(seite: int) -> void:
 		_hitze[seite] = 1.0
 		_gesperrt[seite] = HITZE_SPERRE
 		_trauma = minf(1.0, _trauma + 0.12)
-		Ton.spiele(spiel, "tc-arc", -2.0)   # Zischen
+		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
 		spiel.melde("Überhitzt! %s Pistole kühlt ab." % ("Linke" if seite == 0 else "Rechte"), 1.2)
 		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
 
@@ -2207,8 +2131,7 @@ func _heize_geteilt(seite: int, mal: float) -> void:
 		_gesperrt = [HITZE_SPERRE, HITZE_SPERRE]
 		_abkuehl_tick = 0.0
 		_trauma = minf(1.0, _trauma + 0.12)
-		Ton.spiele(spiel, "tc-arc", -2.0)   # Zischen wie vorher
-		BrakkHolo.klang(spiel, "ueberhitzt")
+		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
 		spiel.melde("Überhitzt! Beide Pistolen kühlen ab.", 1.2)
 		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
 
@@ -2229,7 +2152,7 @@ func _kuehlen_geteilt(dt: float, mal: float) -> void:
 		_abkuehl_tick -= dt
 		if _abkuehl_tick <= 0.0 and rest > 0.0:
 			_abkuehl_tick = ABKUEHL_TICK
-			BrakkHolo.klang(spiel, "abkuehlen", -10.0)
+			Ton.spiele(spiel, "abkuehlen", -10.0)
 	else:
 		h = maxf(0.0, h - HITZE_KUEHLEN * mal * dt * ruhig * 0.5)
 	_hitze = [h, h]
@@ -2317,7 +2240,9 @@ func _einschlag(p: Vector2, radius: float, schaden: float, wucht: float, quelle:
 	for g: Gegner in getroffen:
 		if is_instance_valid(g) and g._tot:
 			_kill(g)
-	saeule._neue_saeule(p, radius * 0.55, 0.45)
+	var bild := saeule._neue_saeule(p, radius * 0.55, 0.45, radius, quelle == "absprung")   # 2.12. (Block M2): Absprung nur Ring und Druckwelle am Boden
+	if bild != null and not getroffen.is_empty():
+		bild.puls()
 	_funke(_zu3d(p, 0.3), radius / Werte.ZELLE * 0.4)
 	var nah := clampf(1.0 - p.distance_to(_fuss2d()) / (SAEULE_WEITE * Werte.ZELLE), 0.2, 1.0)
 	_trauma = minf(1.0, _trauma + 0.45 * nah * wucht)
@@ -2541,6 +2466,39 @@ func _wurf_warnung() -> void:
 		_bild.draw_circle(s, 16.0, Color(1.0, 0.15, 0.1, 0.25 * puls))
 		_bild.draw_arc(s, 16.0, 0.0, TAU, 20, Color(1.0, 0.25, 0.2, 0.95), 2.5)
 		Stil.schreibe_mittig(_bild, s + Vector2(0, -28), "!", 26, Color(1.0, 0.3, 0.25, puls))
+	_landung_hinweis()
+
+
+## 2.12. (BE2): Landet gleich etwas auf Brakk (Plasma, Wurf, Stein, Falle) und liegt der Landekreis unter dem Bild
+## (an seinen Füßen), zeigt ein Bogen am unteren Bildrand mit „!“ die Gefahr – in der Farbe des Werfers, schneller
+## pulsierend, je näher der Einschlag. Nur einer (der nächste Einschlag).
+func _landung_hinweis() -> void:
+	var bg: BrakkGeschosse = spiel.brakk_geschosse
+	if bg == null or hd == null:
+		return
+	var k := hd.kamera
+	var g := _bild.size
+	var best: Array = []
+	for l: Array in bg.landepunkte():
+		var p: Vector2 = l[0]
+		if brakk.position.distance_to(p) > float(l[1]) + Werte.ZELLE * 0.6 or float(l[3]) < 0.0:
+			continue
+		var h := hd.H if hd.ist_hoch(karte.zelle_bei(p)) else 0.0
+		var p3 := _zu3d(p, h + 0.03)
+		if not k.is_position_behind(p3) and k.unproject_position(p3).y < g.y * 0.9:
+			continue   # der Kreis ist im Bild zu sehen
+		if best.is_empty() or float(l[3]) < float(best[3]):
+			best = l
+	if best.is_empty():
+		return
+	var rest := float(best[3])
+	var puls := 0.55 + 0.45 * sin(Time.get_ticks_msec() / lerpf(45.0, 110.0, clampf(rest, 0.0, 1.0)))
+	var f: Color = best[2]
+	var m := Vector2(g.x * 0.5, g.y * 1.02)
+	var r := g.y * 0.22
+	_bild.draw_arc(m, r, PI + 0.5, TAU - 0.5, 40, Color(0, 0, 0, 0.55 * puls), 9.0)
+	_bild.draw_arc(m, r, PI + 0.5, TAU - 0.5, 40, Color(f, 0.95 * puls), 5.0)
+	Stil.schreibe_mittig(_bild, Vector2(m.x, m.y - r - 22.0), "!", 30, Color(f.lightened(0.2), puls))
 
 
 ## 18.11.: Am Handy keine Tastennamen in Hinweisen – „[F] Lichtterminal“ wird „Lichtterminal“.
@@ -2550,7 +2508,6 @@ func _t(s: String) -> String:
 	return RegEx.create_from_string("\\s*\\[[^\\]]*\\]\\s*").sub(s, " ", true).strip_edges()
 
 
-# ------------------------------------------------------------------ Brakk-Mode: Einsatz-Tafel und Einflug (18.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Doppelsprung mit Lichtplattform (19.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Werte-Fenster (19.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Tumble-Schuss (19.11.)
@@ -2560,9 +2517,12 @@ func _t(s: String) -> String:
 const TUMBLE_FARBE := Color("ffd166")
 
 func _tumble_schuss_bild(muendung: Vector3, ende: Vector3) -> void:
-	_strahl(muendung + Vector3(0, 0.015, 0), ende, TUMBLE_FARBE)
-	_strahl(muendung - Vector3(0, 0.015, 0), ende, TUMBLE_FARBE.lightened(0.4))
-	_funke(muendung, 0.2)
+	if fx.an():
+		fx.strahl(muendung, ende, TUMBLE_FARBE, 0.1, 0.2)   # 2.12. (Block M1): goldener Strahl; den Mündungsblitz zeichnet die Waffe (der Funke hier lag groß vor der Kamera)
+	else:
+		_strahl(muendung + Vector3(0, 0.015, 0), ende, TUMBLE_FARBE)
+		_strahl(muendung - Vector3(0, 0.015, 0), ende, TUMBLE_FARBE.lightened(0.4))
+		_funke(muendung, 0.2)
 	_trauma = minf(1.0, _trauma + 0.25)
 	_kick += 0.05
 	_fov_puls = maxf(_fov_puls, 5.0)
@@ -2613,7 +2573,7 @@ func sieg(sekunden: float) -> void:
 		spiel.brakk_bericht_merken(_sieg_bericht)   # 23.11.: Run-Protokoll
 	Engine.time_scale = 0.15
 	_trauma = 0.6
-	Ton.spiele(spiel, "alert", 0.0)
+	Ton.spiele(spiel, "sieg", 0.0, 0.0, "alert")
 
 
 func _sieg_weiter() -> void:
@@ -2679,7 +2639,7 @@ func _wieder_da() -> void:
 	_doppelt_genutzt = false
 	lichtwerk._lichtplattform()
 	_trauma = minf(1.0, _trauma + 0.3)
-	Ton.spiele(spiel, "alert", -4.0)
+	Ton.spiele(spiel, "treppe", -4.0, 0.0, "alert")
 	spiel.melde("%s ist zurück – an der Basis." % Anfuehrer.name(anfuehrer()), 2.5)
 	if kit != null:
 		kit.wieder_da()   # 20.11.

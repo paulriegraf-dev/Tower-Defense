@@ -282,6 +282,7 @@ func aufgeben() -> void:
 func _zeige_geknackt(neu: Dictionary) -> void:
 	spiel.phase = ENDE
 	spiel._laufband.visible = false
+	Ton.spiele(spiel, "sieg")
 	var probe: Array = angriff_log.duplicate(true)
 	var wertung := Phantom.wertung(probe)
 	# 18.11.: Endtafel statt Textzeilen
@@ -419,4 +420,5 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		var elo: Dictionary = spiel._elo_platz("angriff")   # 23.11. (Einführung F): Elo-Änderung zählt auf der Tafel
 		if not elo.is_empty():
 			tafel_conf["elo"] = elo
+	Ton.spiele(spiel, "niederlage" if grund == "hq" else "sieg")
 	spiel.schlussbild.zeige_tafel(tafel_conf)

@@ -159,6 +159,7 @@ func _naechster() -> void:
 	var s: Dictionary = schritte[_index]
 	if s.has("start"):
 		(s["start"] as Callable).call()
+	Ton.spiele(self, "funkspruch" if _index == 0 else "ui-dialog-pop")   # 2.12. (Block D2): Beginn des Funkspruchs, dann je Schritt
 	_text.text = str(s["text"])
 	_text.visible_characters = 0
 	_gezeigt = 0.0
@@ -188,7 +189,9 @@ func _process(delta: float) -> void:
 	_zeit += echt
 	if _gezeigt < INF:
 		_gezeigt += TIPP_TEMPO * echt
+	var vorher := _text.visible_characters
 	_text.visible_characters = -1 if _gezeigt >= _text.text.length() else int(_gezeigt)
+	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)   # 2.12. (Block D2)
 	var s: Dictionary = schritte[_index]
 	if s.has("fertig") and (s["fertig"] as Callable).call():
 		_naechster()

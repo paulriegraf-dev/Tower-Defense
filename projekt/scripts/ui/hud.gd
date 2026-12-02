@@ -6,7 +6,8 @@ extends CanvasLayer
 ##   unten Mitte  Konsole mit Sechseck-Kacheln (Bauwerk, Preisschild, Taste in der Ecke)
 ##   unten rechts Start-Emblem und Tempo, darüber die Weganzeige (Bauphase)
 ## Tipps erscheinen nur noch über der Konsole: zur Kachel unter der Maus bzw. zum gewählten Werkzeug, dazu Meldungen
-## und Warnungen. Gezeichnet wird im Raster 640×360: Die Wurzel ist zweifach skaliert (Spielfenster 1280×720), bei
+## und Warnungen. 02.12. (UI Block J): alles Eingeblendete ist Hologramm (Stil.holo_insel/holo_pille/titel); Bauleiste,
+## Konsole, Monitor, Klappe, Start und Tempo bleiben Metall. Gezeichnet wird im Raster 640×360: Die Wurzel ist zweifach skaliert (Spielfenster 1280×720), bei
 ## 1920×1080 ist ein UI-Pixel also 3 Bildschirmpixel.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -103,6 +104,18 @@ static func _form_info(art: String) -> Array:
 	var form: String = {"pliplop": "Freies Feld", "truppen": "In der Mauer"}.get(art, str(d["form"]))
 	return [kurz, form, Color(str(d["farbe"])), str(d["name"])]
 var _tipp_oben: Malflaeche
+## 02.12. (Block J1): Glyphen der Knöpfe oben rechts (13×12, von Hand gesetzt; Übersicht = Buch wie im Startmenü).
+const GLYPHEN := {
+	"balken": ["#.###########", "#.###########", "#............", "#.########...", "#.########...", "#............",
+		"#.######.....", "#.######.....", "#............", "#.###........", "#.###........", "#............"],
+	"raster": [".###.###.###.", ".###.###.###.", ".###.###.###.", ".............", ".###.....###.", ".###..#..###.",
+		".###.....###.", ".............", ".###.....###.", ".###.....###.", ".###.....###.", "............."],
+	"menue": [".............", "#############", "#############", ".............", ".............", "#########.###",
+		"#########.###", ".............", ".............", "#############", "#############", "............."],
+	"band": [".............", "#####.###....", "#####.###....", ".............", "...#######.##", "...#######.##",
+		".............", "##.#####.....", "##.#####.....", ".............", "#############", "............."],
+}
+const KNOPF_G := 20.0
 var _neu: Emblem
 var _oben_rechts: Array[Emblem] = []
 var _planer: Emblem
@@ -132,8 +145,12 @@ var _neu_text := ""
 var _tipp_titel := ""
 var _tipp_text := ""
 var _tipp_warnung := false
+var _tipp_oben_titel := ""
 var _tipp_oben_text := ""
-var _tipp_oben_x := 0.0
+var _tipp_oben_x := 0.0            # Mitte des Knopfs, zu dem der Tipp gehört; < 0 = mittig unter der Welle
+var _fehler := false               # 02.12. (Block J): kurzer Holo-Bildfehler (alle 3,7 s) – nur dann zeichnen die Inseln neu
+var _auf_seit := {}                # Fläche -> seit wann sie offen ist (Aufblenden)
+var _form_unter := -1              # Kärtchen der Turmformen unter der Maus
 var _blaetter := {}
 var _zuweis: Control
 var _start_bild: Texture2D
@@ -256,6 +273,7 @@ func _ready() -> void:
 	_formen = _flaeche(_male_formen)
 	_formen.mouse_filter = Control.MOUSE_FILTER_STOP
 	_formen.gui_input.connect(_formen_klick)
+	_formen.mouse_exited.connect(func() -> void: _form_unter = -1)
 
 	for eintrag: Array in KACHELN:
 		var k := Kachel.new()
@@ -315,33 +333,29 @@ func _ready() -> void:
 	tempo.set_meta("tipp", "Tempo [F]")
 
 	# oben rechts: Übersicht, Formationen, Schadensliste – abgesetzt das Hauptmenü
-	var x := BREITE - RAND - 20.0
-	menue = _emblem(Vector2(20, 20), pause_an, _male_menue)
-	menue.position = Vector2(x, RAND)
-	x -= 10.0
-	for eintrag: Array in [["balken", "Schadensliste [Tab]: an/aus", _schadensliste_klick], ["raster", "Formationen [H]", _formationen_klick], ["buch", "Übersicht [I]", _lexikon_klick]]:
-		x -= 20.0
-		var art: String = eintrag[0]
-		var b := _emblem(Vector2(18, 18), eintrag[2], func(ci: Control): Stil.symbol(ci, art, ci.size / 2.0, 2.0, Stil.TEXT if not (ci as Emblem).leuchtet else Stil.LEUCHT))
-		b.position = Vector2(x, RAND + 1.0)
-		b.set_meta("tipp", eintrag[1])
-		_oben_rechts.append(b)
-		x -= 3.0
-	menue.set_meta("tipp", "Pause und Menü [P] / [Esc]" if OS.has_feature("web") else "Pause und Menü [Esc]")
+	# 02.12. (Block J1): Holo-Glyphen ohne Platte wie im Startmenü
+	var x := BREITE - RAND - KNOPF_G
+	menue = _glyphenknopf(x, pause_an, "menue", "Menü [P]" if OS.has_feature("web") else "Menü [Esc]", "Pause, Neustart, Einstellungen")
+	x -= 8.0
+	for eintrag: Array in [["balken", "Schadensliste [Tab]", "Wer wie viel Schaden macht", _schadensliste_klick],
+			["raster", "Formationen [H]", "Mauerformen zum Nachbauen", _formationen_klick],
+			["buch", "Übersicht [I]", "Gegner, Truppen, Bauten, Regeln", _lexikon_klick]]:
+		x -= KNOPF_G
+		_oben_rechts.append(_glyphenknopf(x, eintrag[3], eintrag[0], eintrag[1], eintrag[2]))
+		x -= 4.0
 	# nur im Phantom-Angriff: Taktikplaner ein/aus (16.11.)
-	x -= 20.0
-	_planer = _emblem(Vector2(18, 18), _planer_klick, func(ci: Control): Stil.symbol(ci, "band", ci.size / 2.0, 2.0, Stil.TEXT if not (ci as Emblem).leuchtet else Color("ffb070")))
-	_planer.position = Vector2(x, RAND + 1.0)
-	_planer.set_meta("tipp", "Taktikplaner [L]")
+	x -= KNOPF_G
+	_planer = _glyphenknopf(x, _planer_klick, "band", "Taktikplaner [L]", "Deine Welle planen")
 	_oben_rechts.append(_planer)
 
 	_neu = _emblem(Vector2(22, 12), _lexikon_klick, _male_neu)
+	_neu.nur_bild = true
 	_neu.visible = false
 
 	# Weganzeige über Start und Tempo (Text und Sichtbarkeit setzt main.gd)
 	weg_grund = _flaeche(func(ci: Control):
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0)
-		Stil.schreibe(ci, Vector2(5, ci.size.y / 2.0), weg_text.text, Stil.KLEIN, Stil.GOLD))
+		Stil.holo_pille(ci, Rect2(Vector2.ZERO, ci.size), Stil.HOLO_HELL)
+		Stil.schreibe(ci, Vector2(6, ci.size.y / 2.0), weg_text.text, Stil.KLEIN, Stil.HOLO_TEXT))
 	weg_text = Label.new()   # trägt nur den Text (main.gd schreibt hinein), gezeichnet wird oben
 	weg_text.visible = false
 	weg_grund.add_child(weg_text)
@@ -369,11 +383,23 @@ func _emblem(groesse: Vector2, aktion: Callable, malen: Callable) -> Emblem:
 	return b
 
 
+## 02.12. (Block J1): Glyphenknopf oben rechts – ohne Platte, zeichnet sich ganz über _male_glyphe.
+func _glyphenknopf(x: float, aktion: Callable, art: String, name_text: String, tipp: String) -> Emblem:
+	var zeilen: Array = GLYPHEN.get(art, Startmenue.GLYPHEN["uebersicht"])
+	var b := _emblem(Vector2(KNOPF_G, KNOPF_G), aktion, _male_glyphe.bind(zeilen, Stil.KUPFER if art == "band" else Stil.HOLO))
+	b.nur_bild = true
+	b.position = Vector2(x, RAND)
+	b.set_meta("titel", name_text)
+	b.set_meta("tipp", tipp)
+	return b
+
+
 # ------------------------------------------------------------------ jedes Bild
 
 func aktualisiere(_delta: float) -> void:
 	var s := spiel
 	var phase: int = s.phase
+	_fehler = fposmod(_jetzt(), 3.7) < 0.08
 	_angreifer = s.phantom_modus == "angriff"
 	_bauphase = phase == BAU
 	_leben = s.leben
@@ -390,7 +416,7 @@ func aktualisiere(_delta: float) -> void:
 	if s.herausforderung != "":
 		_runde_text += "  ·  " + Werte.herausforderung_name(s.herausforderung)   # 18.11.
 	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # 20.11.: Pauls Aufträge
-	_bei_aenderung(_auftraege, [_auftrag_zeilen])
+	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler])
 	_welle_zeile = ""
 	_welle_zusatz = ""
 	_gruppen = []
@@ -417,8 +443,6 @@ func aktualisiere(_delta: float) -> void:
 			_welle_zusatz = "Leben ×%.1f" % float(w["leben_faktor"])
 		if not (w.get("wurf", []) as Array).is_empty():
 			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + "Wurf"
-		if Werte.PRAEMIE_AM_ENDE and _bauphase and not _angreifer:
-			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + tr("Beute bis %d") % s.beute_hoechstens(w)   # 29.11. B2
 
 	# Ansage: neue Gegner (normales Spiel) bzw. der Plan des Angreifers (Phantom-Verteidigung)
 	_neu_text = ""
@@ -435,11 +459,14 @@ func aktualisiere(_delta: float) -> void:
 	# 18.11.: Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
-	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text])
-	_bei_aenderung(_gegenueber, [_gegenueber_info])
-	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz])
-	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung])
-	_bei_aenderung(_tipp_oben, [_tipp_oben_text, _tipp_oben_x])
+	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text, _fehler])
+	_bei_aenderung(_gegenueber, [_gegenueber_info, _fehler])
+	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler])
+	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung, _fehler])
+	for f: Control in [_tipp, _tipp_oben, _formen]:
+		_blende_auf(f)
+	if _tipp_oben.visible:
+		_tipp_oben.queue_redraw()
 	_bei_aenderung(weg_grund, [weg_text.text])
 	if s.order24 != null:
 		_welle.visible = false   # 20.11. (Paul): Befehl 24 – Runde und Gegnerweg gibt es hier nicht
@@ -458,6 +485,16 @@ func aktualisiere(_delta: float) -> void:
 	_bei_aenderung(tempo, [tempo.disabled, tempo.leuchtet, tempo.warnt, s._tempo_faktor])
 	for b: Emblem in [menue, _neu] + _oben_rechts:
 		_bei_aenderung(b, [b.disabled, b.leuchtet, b.warnt])
+
+
+## 02.12. (Block J): Tafel blendet beim Erscheinen auf (nur Deckkraft – die Lage steht sofort).
+func _blende_auf(f: Control) -> void:
+	if not f.visible:
+		_auf_seit.erase(f)
+		return
+	if not _auf_seit.has(f):
+		_auf_seit[f] = _jetzt()
+	f.modulate.a = UiBewegung.auf(_jetzt() - float(_auf_seit[f]))
 
 
 ## 18.11.: Leistung – Fläche nur neu zeichnen, wenn sich geändert hat, was sie zeigt (`stand`).
@@ -536,14 +573,17 @@ func _aktualisiere_oben_rechts() -> void:
 
 func _aktualisiere_tipps() -> void:
 	# Tafel oben: Name des Knopfs unter der Maus bzw. die Ansage hinter dem „Neu“-Abzeichen
+	_tipp_oben_titel = ""
 	_tipp_oben_text = ""
 	if _touch_tipp != null and _jetzt() > _touch_tipp_bis:
 		_touch_tipp = null
 	for b: Emblem in _oben_rechts + [menue]:
 		if _drueber(b):
-			_tipp_oben_text = str(b.get_meta("tipp", ""))
-			_tipp_oben_x = b.position.x + b.size.x
+			_tipp_oben_titel = tr(str(b.get_meta("titel", "")))
+			_tipp_oben_text = tr(str(b.get_meta("tipp", "")))
+			_tipp_oben_x = b.position.x + b.size.x / 2.0
 	if _neu.visible and _drueber(_neu):
+		_tipp_oben_titel = tr("Neu")
 		_tipp_oben_text = _neu_text
 		_tipp_oben_x = -1.0   # mittig unter der Welleninsel
 	# Tafel unten: Kachel unter der Maus, sonst gewähltes Werkzeug, Meldung oder Warnung
@@ -624,14 +664,14 @@ func _ordne_an() -> void:
 	else:
 		w += Stil.breite("Verteidigung", Stil.NORMAL) + 6.0
 	_status.position = Vector2(RAND, RAND)
-	_status.size = Vector2(ceilf(w), 22.0)
+	_status.size = Vector2(ceilf(w), 24.0)
 	# 20.11. (Paul): Pauls Aufträge darunter – je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
 	_auftraege.visible = not _auftrag_zeilen.is_empty()
 	if _auftraege.visible:
-		var ah := 4.0
+		var ah := 6.0
 		for z: Dictionary in _auftrag_zeilen:
 			ah += 11.0 + ceilf(Stil.absatz_groesse(_auftrag_text(z), AUFTRAG_BREITE - 10.0, Stil.KLEIN).y) + 4.0
-		_auftraege.position = Vector2(RAND, RAND + 22.0 + 3.0 + 12.0 + 3.0)   # unter der Zeile „Gegnerweg …“
+		_auftraege.position = Vector2(RAND, RAND + 24.0 + 5.0 + 12.0 + 5.0)   # unter der Zeile „Gegnerweg …“
 		_auftraege.size = Vector2(AUFTRAG_BREITE, ah)
 
 	# oben Mitte: Runde, darunter die Gegner
@@ -644,26 +684,27 @@ func _ordne_an() -> void:
 		if _welle_zusatz != "":
 			zeile2 += Stil.breite(_welle_zusatz, Stil.KLEIN) + 4.0
 	var ww := ceilf(maxf(Stil.breite(_runde_text, Stil.NORMAL), zeile2) + 16.0)
-	_welle.size = Vector2(ww, 34.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 18.0)
+	_welle.size = Vector2(ww, 36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0)
 	_welle.position = Vector2(roundf((BREITE - ww) / 2.0), RAND)
-	_neu.position = Vector2(_welle.position.x + ww + 3.0, RAND + 2.0)
+	_neu.position = Vector2(_welle.position.x + ww + 5.0, RAND + 2.0)
 	# 25.11.: Phantom-Gegner rechts neben Leben/Budget; wird es dort eng, unter die Zeile „Gegnerweg“
 	if _gegenueber.visible:
-		var gb := ceilf(maxf(38.0, Stil.breite(str(_gegenueber_info["name"]), Stil.KLEIN) + 8.0))
+		var gb := ceilf(maxf(38.0, Stil.breite(str(_gegenueber_info["name"]), Stil.KLEIN) + 14.0))
 		_gegenueber.size = Vector2(gb, 48.0)
-		_gegenueber.position = Vector2(_status.position.x + _status.size.x + 4.0, RAND)
+		_gegenueber.position = Vector2(_status.position.x + _status.size.x + 5.0, RAND)
 		if _gegenueber.position.x + gb > _welle.position.x - 3.0:
-			_gegenueber.position = Vector2(RAND, _status.position.y + _status.size.y + 18.0)
+			_gegenueber.position = Vector2(RAND, _status.position.y + _status.size.y + 22.0)
 
 	# Tafel oben (unter dem Knopf bzw. unter der Welle)
 	if _tipp_oben_text != "":
-		var weite := 200.0 if _tipp_oben_x < 0.0 else 110.0
-		var g := Stil.absatz_groesse(_tipp_oben_text, weite, Stil.KLEIN)
-		_tipp_oben.size = Vector2(ceilf(g.x) + 10.0, ceilf(g.y) + 6.0)
+		var g := Stil.absatz_groesse(_tipp_oben_text, 200.0, Stil.KLEIN)
+		_tipp_oben.size = Vector2(ceilf(maxf(g.x, Stil.titel_breite(_tipp_oben_titel, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
 		if _tipp_oben_x < 0.0:
-			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), _welle.position.y + _welle.size.y + 3.0)
+			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), _welle.position.y + _welle.size.y + 7.0)
 		else:
-			_tipp_oben.position = Vector2(minf(_tipp_oben_x - _tipp_oben.size.x, BREITE - RAND - _tipp_oben.size.x), RAND + 24.0)
+			_tipp_oben.position = Vector2(roundf(minf(_tipp_oben_x - _tipp_oben.size.x / 2.0, BREITE - RAND - _tipp_oben.size.x)), RAND + KNOPF_G + 8.0)
+			if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv():
+				_tipp_oben.position.x = minf(_tipp_oben.position.x, 518.0 - _tipp_oben.size.x)   # 02.12.: links neben der Minikarte der Ego-Sicht (die liegt darüber)
 	_tipp_oben.visible = _tipp_oben_text != ""
 
 	# unten Mitte: Konsole
@@ -693,11 +734,10 @@ func _ordne_an() -> void:
 
 	# Tafel über der Konsole
 	if _tipp_text != "":
-		var weite := 220.0
-		var g := Stil.absatz_groesse(_tipp_text, weite, Stil.KLEIN)
-		var th := ceilf(g.y) + 8.0 + (11.0 if _tipp_titel != "" else 0.0)
-		_tipp.size = Vector2(ceilf(maxf(g.x, Stil.breite(_tipp_titel, Stil.NORMAL))) + 12.0, th)
-		var unten := _konsole.position.y - 3.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # 18.11.: Brakk-Mode – ganz unten, unter Brakks Leisten
+		var g := Stil.absatz_groesse(_tipp_text, 220.0, Stil.KLEIN)
+		var th := ceilf(g.y) + (24.0 if _tipp_titel != "" else 10.0)
+		_tipp.size = Vector2(ceilf(maxf(g.x, Stil.titel_breite(_tipp_titel, Stil.NORMAL))) + 20.0, th)
+		var unten := _konsole.position.y - 10.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # 18.11.: Brakk-Mode – ganz unten, unter Brakks Leisten
 		if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv() and not spiel.ego.anzeige.holo.haende():
 			unten = HOEHE - 66.0   # 1.12. (Block C2): über der Holo-Konsole (Leben und Fähigkeiten unten Mitte)
 		_tipp.position = Vector2(roundf((BREITE - _tipp.size.x) / 2.0), unten - th)
@@ -709,21 +749,22 @@ func _ordne_an() -> void:
 	if spiel.werkzeug != Karte.TURM:
 		formvorlage = ""   # 17.11.: Vorlage nur, solange man gerade einen Turm ausgesucht hat
 	if _formen.visible:
-		_formen.size = Vector2(formen_liste().size() * 59.0 - 3.0 + 10.0, 74.0)
-		var oben := (_tipp.position.y if _tipp.visible else _konsole.position.y) - 3.0
+		_formen.size = Vector2(formen_liste().size() * FORM_SCHRITT - 3.0 + 10.0, 82.0)
+		var oben := (_tipp.position.y if _tipp.visible else _konsole.position.y - 4.0) - 6.0
 		_formen.position = Vector2(roundf((BREITE - _formen.size.x) / 2.0), oben - _formen.size.y)
 
 	# Weganzeige rechts über Start
-	weg_grund.size = Vector2(ceilf(Stil.breite(weg_text.text, Stil.KLEIN)) + 10.0, 12.0)
-	weg_grund.position = Vector2(RAND, _status.position.y + _status.size.y + 3.0)   # unter Leben und Budget
+	weg_grund.size = Vector2(ceilf(Stil.breite(weg_text.text, Stil.KLEIN)) + 12.0, 12.0)
+	weg_grund.position = Vector2(RAND, _status.position.y + _status.size.y + 5.0)   # unter Leben und Budget
 
 
 # ------------------------------------------------------------------ Zeichnen
 
 ## Turmformen (16.11., Paul: „wieder anzeigen, wie man die überhaupt baut“): fünf Kärtchen mit der Wallform als
 ## kleines Raster, Turmname und Formname. Passt die Form unter der Maus, leuchtet ihr Kärtchen auf.
-## Vorlage an der Maus: Turmfeld in der Turmfarbe, die nötigen Erdwälle als Rahmen – grün, wo schon einer steht,
-## in Turmfarbe gestrichelt, wo noch einer fehlt.
+## Vorlage an der Maus (02.12., Block J3: Holo-Geisterfelder): Turmfeld gefüllt in der Turmfarbe, die nötigen Erdwälle
+## hell gefüllt, wo schon einer steht, nur als Kontur, wo noch einer fehlt, und rot pulsierend, wo das Feld nicht geht
+## (bebaut, Weg, Kartenrand – oder der Erdwall gehört schon einem Turm, dann zusätzlich schraffiert).
 func _male_formvorlage() -> void:
 	if formvorlage == "" or spiel.werkzeug != Karte.TURM or not _bauphase or eingeklappt:
 		return
@@ -739,40 +780,119 @@ func _male_formvorlage() -> void:
 	var mitte: Vector2 = spiel.welt_zu_bild(k.mitte(z))
 	var nachbar: Vector2 = spiel.welt_zu_bild(k.mitte(z) + Vector2(Werte.ZELLE, 0))
 	var halb := maxf(8.0, absf(nachbar.x - mitte.x) * 0.42)
-	if formvorlage.begins_with("schild") and k.ist_frei(z) and not k.hof_von(z).is_empty():
+	var zitadelle := formvorlage.begins_with("schild")
+	if zitadelle and k.ist_frei(z) and not k.hof_von(z).is_empty():
 		# 19.11.: Die Maus steht schon in einer fertigen Zitadelle – deren Innenfeld zeigen statt einer Vorlage
 		var hof: Array = k.hof_von(z)
+		var hoch := mitte.y
 		for c: Vector2i in hof:
 			var pc: Vector2 = spiel.welt_zu_bild(k.mitte(c))
-			_warnung.draw_rect(Rect2(pc - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4)), Color(farbe, 0.22))
+			hoch = minf(hoch, pc.y)
+			_geist(pc, halb, farbe, 0.28)
 		var st := Werte.zitadelle_stufe(hof.size())
 		var txt := "Zitadelle %s (%d Felder): Generator passt" % [["", "I", "II", "III"][st], hof.size()]
-		if st >= 3 and spiel.welle < Werte.ZITADELLE_III_AB_WELLE and not spiel.sandbox:
+		var spaeter: bool = st >= 3 and spiel.welle < Werte.ZITADELLE_III_AB_WELLE and not spiel.sandbox
+		if spaeter:
 			txt = "Zitadelle III erst ab Welle %d" % Werte.ZITADELLE_III_AB_WELLE
-		Stil.schreibe_mittig(_warnung, mitte + Vector2(0, -halb - 14.0), txt, Stil.NORMAL, Color.WHITE)
+		_hinweis_pille(Vector2(mitte.x, hoch - halb), txt, Stil.ROT if spaeter else Stil.LEUCHT)
 		return
 	var fehlt := 0
+	var zu := 0
+	var oben := mitte.y
 	for e: Array in formvorlage_felder(formvorlage, z):
 		var p: Vector2 = spiel.welt_zu_bild(k.mitte(e[0]))
-		var r := Rect2(p - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4))
-		if e[1]:
-			_warnung.draw_rect(r, Color(0.55, 1.0, 0.55, 0.25))
-			_warnung.draw_rect(r, Color(0.55, 1.0, 0.55, 0.95), false, 3.0)
-		else:
-			fehlt += 1
-			_warnung.draw_rect(r, Color(farbe, 0.18))
-			_warnung.draw_rect(r, Color(0.05, 0.05, 0.08, 0.7), false, 5.0)
-			_warnung.draw_rect(r, farbe, false, 2.0)
-	if not formvorlage.begins_with("schild") and not (k.inhalt(z) == Karte.WALL):
-		fehlt += 1   # der Turm selbst steht auch auf einem Erdwall (der Generator dagegen auf einem freien Feld)
-	var rt := Rect2(mitte - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4))
-	_warnung.draw_rect(rt, Color(farbe, 0.45))
-	_warnung.draw_rect(rt, Color.WHITE, false, 2.0)
+		oben = minf(oben, p.y)
+		match _form_feld(e[0], z, zitadelle):
+			"steht":
+				_geist(p, halb, Stil.HOLO_TEXT, 0.5)
+			"fehlt":
+				fehlt += 1
+				_geist(p, halb, Stil.LEUCHT, 0.0)
+			"vergeben":
+				zu += 1
+				_geist_rot(p, halb)
+				_schraffur(_geist_rect(p, halb).grow(-3.0), Color(Stil.ROT, 0.85))
+			_:
+				zu += 1
+				_geist_rot(p, halb)
+	# Turmfeld: der Turm steht selbst auf einem Erdwall, der Generator dagegen auf einem freien Feld
+	var eigenes := _form_feld(z, z, false)
+	if zitadelle:
+		eigenes = "steht" if k.ist_bebaubar(z) else "falsch"
+	elif eigenes == "steht" and k.ausbau.has(z):
+		eigenes = "vergeben"
+	if eigenes == "steht" or eigenes == "fehlt":
+		fehlt += 1 if eigenes == "fehlt" else 0
+		_geist(mitte, halb, farbe, 0.5, Color.WHITE)
+	else:
+		zu += 1
+		_geist_rot(mitte, halb)
 	var name: String = info[3]
-	var text := "%s: Form passt" % name if fehlt == 0 else "%s: noch %d Erdwall%s" % [name, fehlt, "" if fehlt == 1 else "e"]
+	var text := "%s: Form passt" % name
+	var ton := Stil.LEUCHT
 	if wunsch_hier and fehlt == 0:
 		text = spiel.wunsch_hindernis(z)   # alle Wälle stehen, aber der Turm geht trotzdem nicht (z. B. Stützen vergeben)
-	Stil.schreibe_mittig(_warnung, mitte + Vector2(0, -halb - 14.0), text, Stil.NORMAL, Color.WHITE)
+		ton = Stil.ROT
+	elif zu > 0:
+		text = tr("%s: %d Feld belegt") % [name, zu] if zu == 1 else tr("%s: %d Felder belegt") % [name, zu]
+		ton = Stil.ROT
+	elif fehlt > 0:
+		text = "%s: noch %d %s" % [name, fehlt, "Erdwall" if fehlt == 1 else "Erdwälle"]
+		ton = Stil.HOLO_HELL
+	_hinweis_pille(Vector2(mitte.x, oben - halb), text, ton)
+
+
+## 02.12. (Block J3): Was ist mit einem Wallfeld der Vorlage? "steht" · "fehlt" · "vergeben" (stützt schon einen anderen
+## Turm oder trägt einen) · "falsch" (bebaut, nicht bebaubar, außerhalb). Für die Zitadelle zählt jeder Erdwall.
+func _form_feld(f: Vector2i, turm: Vector2i, zitadelle: bool) -> String:
+	var k: Karte = spiel.karte
+	if k.inhalt(f) == Karte.WALL and k.in_karte(f):
+		if not zitadelle and (k.ausbau.get(f, Karte.FREI) == Karte.TURM or (k.stuetze_von.has(f) and k.stuetze_von[f] != turm)):
+			return "vergeben"
+		return "steht"
+	return "fehlt" if k.ist_bebaubar(f) else "falsch"
+
+
+## Geisterfeld im Bild (Raster 1280×720, 2 = ein UI-Pixel): auf ganze UI-Pixel gelegt, flacher als breit wie das Feld.
+func _geist_rect(p: Vector2, halb: float) -> Rect2:
+	var g := (Vector2(halb, halb * 0.7)).snappedf(2.0)
+	return Rect2(p.snappedf(2.0) - g, g * 2.0)
+
+
+## 02.12. (Block J3): dünne Kontur mit abgeschrägten Ecken und hellen Eckpunkten, wandernde Abtastzeile; `voll` = Füllung.
+func _geist(p: Vector2, halb: float, farbe: Color, voll: float, kante: Color = Color(0, 0, 0, 0)) -> void:
+	var r := _geist_rect(p, halb)
+	var u := Stil.holo_umriss(r, 8.0)
+	_warnung.draw_colored_polygon(u, Color(0.04, 0.02, 0.1, 0.22))
+	if voll > 0.0:
+		_warnung.draw_colored_polygon(u, Color(farbe, voll))
+	var y := snappedf(r.position.y + 8.0 + fposmod(_jetzt() * 22.0, maxf(2.0, r.size.y - 18.0)), 2.0)
+	_warnung.draw_rect(Rect2(r.position.x + 2.0, y, r.size.x - 4.0, 2.0), Color(farbe.lightened(0.3), 0.55))
+	var rand := u.duplicate()
+	rand.append(u[0])
+	_warnung.draw_polyline(rand, Color(0.04, 0.02, 0.1, 0.4), 6.0)
+	_warnung.draw_polyline(rand, Color(farbe, 0.95) if kante.a <= 0.0 else kante, 2.0)
+	for e: Vector2 in [u[0], u[3]]:
+		_warnung.draw_rect(Rect2(e - Vector2(2, 2), Vector2(4, 4)), Color.WHITE)
+
+
+func _geist_rot(p: Vector2, halb: float) -> void:
+	_geist(p, halb, Stil.ROT, 0.18 + 0.3 * UiBewegung.puls(_jetzt() * 1.6))
+
+
+## 02.12. (Block J3): Hinweis am Feld als Holo-Pille; `spitze` (Raster 1280×720) ist die Oberkante dessen, worauf sie zeigt.
+func _hinweis_pille(spitze: Vector2, text: String, farbe: Color) -> void:
+	var w := ceilf(Stil.breite(text, Stil.KLEIN)) + 14.0
+	var m := (spitze / 2.0).round()
+	var r := Rect2(roundf(clampf(m.x - w / 2.0, 4.0, BREITE - 4.0 - w)), maxf(m.y - 19.0, 46.0), w, 13.0)
+	Stil.ebene = Transform2D(0.0, Vector2(Stil.UI_SKALA, Stil.UI_SKALA), 0.0, Vector2.ZERO)
+	_warnung.draw_set_transform_matrix(Stil.ebene)
+	if m.y - 2.0 > r.end.y:
+		_warnung.draw_rect(Rect2(m.x, r.end.y, 1.0, m.y - 2.0 - r.end.y), Color(farbe, 0.8))   # Leitung zum Feld
+	Stil.holo_pille(_warnung, r, farbe)
+	Stil.schreibe_mittig(_warnung, r.get_center(), text, Stil.KLEIN, Color.WHITE.lerp(farbe, 0.25))
+	Stil.ebene = Transform2D.IDENTITY
+	_warnung.draw_set_transform_matrix(Stil.ebene)
 
 
 ## 19.11. (Paul: „klarer machen, dass die Felder nach dem Bau nicht mehr für andere Türme gelten“): Mit dem
@@ -792,41 +912,37 @@ func _male_turm_stuetzen() -> void:
 		var farbe := Color(str(Werte.TURMARTEN[k.turm_art.get(t, "geschuetz")]["farbe"]))
 		var p: Vector2 = spiel.welt_zu_bild(k.mitte(n))
 		_warnung.draw_line(p, spiel.welt_zu_bild(k.mitte(t)), Color(farbe, 0.5), 2.0)
-		var r := Rect2(p - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4))
-		_warnung.draw_rect(r, Color(farbe, 0.16))
-		_schraffur(r, Color(farbe, 0.55))
-		_warnung.draw_rect(r, Color(farbe, 0.9), false, 2.0)
+		_geist(p, halb, farbe, 0.16)
+		_schraffur(_geist_rect(p, halb).grow(-3.0), Color(farbe, 0.85))
 	var z: Vector2i = k.zelle_bei(spiel.maus_welt())
 	# Mit Vorlage nur dort, wo die gewählte Turmart passt (25.11., N1) – sonst spricht die Vorlage (_male_formvorlage)
 	if formvorlage != "" and not (str(spiel.turm_wunsch) == formvorlage and k.in_karte(z) and k.ausbau_hindernis(z, Karte.TURM) == ""):
 		return
 	if not k.in_karte(z) or k.inhalt(z) != Karte.WALL or k.ausbau.get(z, Karte.FREI) == Karte.TURM:
 		return
-	var oben: Vector2 = spiel.welt_zu_bild(k.mitte(z)) + Vector2(0, -halb - 14.0)
+	var pz: Vector2 = spiel.welt_zu_bild(k.mitte(z))
 	if k.stuetze_von.has(z) and k.ausbau.get(k.stuetze_von[z], Karte.FREI) == Karte.TURM:
-		Stil.schreibe_mittig(_warnung, oben, "Gehört schon einem Turm", Stil.NORMAL, Stil.WARN)
+		_hinweis_pille(pz - Vector2(0, halb), "Gehört schon einem Turm", Stil.ROT)
 		return
 	var art := k.turm_form(z)
 	if art == "":
 		if str(spiel.turm_wunsch) != "":   # 25.11. (N1): sagen, was der gewählten Turmart fehlt
-			Stil.schreibe_mittig(_warnung, oben, spiel.wunsch_hindernis(z), Stil.NORMAL, Stil.WARN)
+			_hinweis_pille(pz - Vector2(0, halb), spiel.wunsch_hindernis(z), Stil.ROT)
 			return
-		Stil.schreibe_mittig(_warnung, oben, "Keine Turmform – [4]-Leiste zeigt die Formen", Stil.NORMAL, Stil.TEXT_BLASS)
+		_hinweis_pille(pz - Vector2(0, halb), "Keine Turmform – [4]-Leiste zeigt die Formen", Stil.HOLO_HELL)
 		return
 	var farbe := Color(str(Werte.TURMARTEN[art]["farbe"]))
+	var oben := pz.y
 	for w: Vector2i in k._waehle_stuetzen(z, art):
 		var p: Vector2 = spiel.welt_zu_bild(k.mitte(w))
-		var r := Rect2(p - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4))
-		_warnung.draw_rect(r, Color(farbe, 0.25))
-		_warnung.draw_rect(r, Color(0.05, 0.05, 0.08, 0.7), false, 5.0)
-		_warnung.draw_rect(r, farbe, false, 2.5)
-	var pz: Vector2 = spiel.welt_zu_bild(k.mitte(z))
-	_warnung.draw_rect(Rect2(pz - Vector2(halb, halb * 0.7), Vector2(halb * 2.0, halb * 1.4)), Color.WHITE, false, 2.0)
-	Stil.schreibe_mittig(_warnung, oben, "%s – belegt diese Erdwälle" % str(Werte.TURMARTEN[art]["name"]), Stil.NORMAL, farbe)
+		oben = minf(oben, p.y)
+		_geist(p, halb, Stil.HOLO_TEXT, 0.5, farbe)
+	_geist(pz, halb, farbe, 0.5, Color.WHITE)
+	_hinweis_pille(Vector2(pz.x, oben - halb), "%s – belegt diese Erdwälle" % str(Werte.TURMARTEN[art]["name"]), farbe)
 
 
 ## Schräge Striche in einem Rechteck (45°), auf das Rechteck beschnitten.
-func _schraffur(r: Rect2, farbe: Color, abstand: float = 6.0) -> void:
+func _schraffur(r: Rect2, farbe: Color, abstand: float = 8.0) -> void:
 	var w := r.size.x
 	var h := r.size.y
 	var c := -h
@@ -837,15 +953,22 @@ func _schraffur(r: Rect2, farbe: Color, abstand: float = 6.0) -> void:
 			s0 = Vector2(0.0, h + s0.x)
 		if s1.x > w:
 			s1 = Vector2(w, s1.x - w)
-		_warnung.draw_line(r.position + s0, r.position + s1, farbe, 1.0)
+		_warnung.draw_line(r.position + s0, r.position + s1, farbe, 2.0)
 		c += abstand
 
 
+const FORM_SCHRITT := 59.0        # Kärtchen 56 breit, 3 Abstand, 5 Rand
+
+
 func _formen_klick(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var u := int(floorf(((event as InputEventMouseMotion).position.x - 5.0) / FORM_SCHRITT))
+		_form_unter = u if u >= 0 and u < formen_liste().size() else -1
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var i := int(floorf(((event as InputEventMouseButton).position.x - 5.0) / 59.0))
+		var i := int(floorf(((event as InputEventMouseButton).position.x - 5.0) / FORM_SCHRITT))
 		var liste := formen_liste()
 		if i >= 0 and i < liste.size():
+			Ton.klick(self)
 			var art: String = liste[i][0]
 			if art in ["pliplop", "truppen"]:
 				# 21.11. (Paul): eigener Turm des Irrtürmers – ein Klick wählt ihn zum Bauen (nochmal = abwählen)
@@ -905,8 +1028,9 @@ func formvorlage_felder(art: String, z: Vector2i) -> Array:
 
 
 func _male_formen(ci: Control) -> void:
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0)
-	Stil.schreibe(ci, Vector2(6, 6), "Klick = Vorlage an der Maus · schraffierte Erdwälle gehören schon einem Turm und zählen für keinen anderen", Stil.KLEIN, Stil.TEXT_BLASS)
+	# 02.12. (Block J2): Holo-Tafel, die Vorlagen als Leuchtraster; der Satz zu den Schraffuren steht im Tooltip
+	Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt())
+	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 10.0), tr("Klick = Vorlage an der Maus"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.8))
 	var unter := ""
 	var k: Karte = spiel.karte
 	var mz: Vector2i = k.zelle_bei(spiel.maus_welt())
@@ -923,50 +1047,88 @@ func _male_formen(ci: Control) -> void:
 			raster = ZITADELLE[art]
 		var info := _form_info(art)
 		var farbe: Color = info[2]
-		var r := Rect2(Vector2(5.0 + i * 59.0, 13.0), Vector2(56, 57))
+		var r := Rect2(Vector2(5.0 + i * FORM_SCHRITT, 20.0), Vector2(56, 57))
 		var an := art == unter or art == formvorlage or (unter == "schild" and art.begins_with("schild"))
 		if art in ["pliplop", "truppen"] or spiel.turm_wunsch != "":
 			an = art == spiel.turm_wunsch   # 21.11.: gewählter Irrtürmer-Turm
-		Stil.platte(ci, r, 3.0, Stil.METALL if an else Stil.METALL_TIEF, farbe if an else Stil.RAHMEN)
+		var drueber := i == _form_unter
+		Stil.holo_feld(ci, r, an or drueber, Stil.HOLO, Color(farbe, 0.9) if an or drueber else Color(0, 0, 0, 0))
 		var spalten := (raster[0] as String).length()
-		var feld := 8.0 if raster.size() <= 3 else (6.0 if raster.size() <= 4 else 24.0 / raster.size())
-		var ecke := Vector2(r.get_center().x - feld * spalten / 2.0, r.position.y + 4.0 + (3.0 * 8.0 - raster.size() * feld) / 2.0).round()
+		var feld := floorf(30.0 / maxf(3.0, raster.size()))
+		var ecke := Vector2(r.get_center().x - feld * spalten / 2.0, r.position.y + 4.0 + (30.0 - raster.size() * feld) / 2.0).round()
 		for y in raster.size():
 			for x in spalten:
 				var c: String = (raster[y] as String)[x]
 				var f := Rect2(ecke + Vector2(x, y) * feld, Vector2(feld - 1.0, feld - 1.0))
 				if c == "#":
-					ci.draw_rect(f, Stil.RAHMEN_HELL)
-					ci.draw_rect(Rect2(f.position, Vector2(f.size.x, 1)), Stil.TEXT_BLASS)
+					ci.draw_rect(f, Color(Stil.HOLO_HELL, 0.9))
+					if feld >= 5.0:
+						ci.draw_rect(f.grow(-1.0), Color(0.36, 0.24, 0.66))
+						ci.draw_rect(Rect2(f.position, Vector2(f.size.x, 1)), Stil.HOLO_TEXT)
 				elif c == "T":
-					ci.draw_rect(f, Stil.RAHMEN_HELL)
-					ci.draw_rect(f.grow(-1.5), farbe)
+					ci.draw_rect(f.grow(1.0), Color(farbe, 0.35))
+					ci.draw_rect(f, farbe)
+					if feld >= 5.0:
+						ci.draw_rect(Rect2(f.position, Vector2(f.size.x, 1)), farbe.lightened(0.5))
 				else:
-					ci.draw_rect(f, Color(0, 0, 0, 0.25))
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 16.0), info[0], Stil.KLEIN, farbe if an else Stil.TEXT)
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 7.0), info[1], Stil.KLEIN, Stil.TEXT_BLASS)
+					ci.draw_rect(Rect2(f.get_center().floor(), Vector2.ONE), Color(Stil.HOLO_HELL, 0.35))
+		var nx := r.get_center().x - Stil.titel_breite(info[0], Stil.KLEIN) / 2.0
+		Stil.titel(ci, Vector2(nx, r.end.y - 16.0), info[0], Stil.KLEIN, farbe if an or drueber else Color.WHITE)
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 7.0), info[1], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
+	if _form_unter >= 0 and _form_unter < liste.size():
+		_male_form_tipp(ci, str(liste[_form_unter][0]))
+
+
+## 02.12. (Block J2): Tooltip über dem Kärtchen – Name, was die Form braucht, und was die Schraffur heißt.
+func _male_form_tipp(ci: Control, art: String) -> void:
+	var info := _form_info(art)
+	var text := ""
+	var schraffur := true
+	if art == "schild":
+		text = tr("Ring aus Erdwällen um freie Felder, Ecken egal. Der Generator steht innen. Klick wählt Stufe I, II, III.")
+		schraffur = false
+	elif art == "pliplop":
+		text = tr("Klick auf ein freies Feld: Einzelwall und PliPlop in einem.")
+		schraffur = false
+	elif art == "truppen":
+		text = tr("Auf einen Erdwall mit zwei freien Nachbarwällen.")
+	else:
+		text = tr("Auf einen Erdwall: %s.") % tr(str(spiel.TURMWUNSCH_BEDINGUNG[art]))
+	if schraffur:
+		text += "\n" + tr("Schraffierte Erdwälle gehören schon einem Turm und zählen für keinen anderen.")
+	var name := "Zitadelle" if art == "schild" else str(info[3])
+	var g := Stil.absatz_groesse(text, 200.0, Stil.KLEIN)
+	var gr := Vector2(ceilf(maxf(g.x, Stil.titel_breite(name, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
+	var mx := 5.0 + _form_unter * FORM_SCHRITT + 28.0
+	var r := Rect2(Vector2(roundf(clampf(mx - gr.x / 2.0, 4.0 - ci.position.x, BREITE - 4.0 - gr.x - ci.position.x)), -gr.y - 8.0), gr)
+	ci.draw_rect(Rect2(mx, r.end.y, 1.0, -r.end.y), Color(Stil.HOLO_HELL, 0.8))   # Leitung zur Leiste
+	_male_tafel_tipp(ci, r, name, text, info[2])
+
+
+## 02.12. (Block J): Grund einer festen Insel. Ruhig, bis auf den kurzen Bildfehler – so muss sie nicht in jedem Bild neu.
+func _insel(ci: Control, farbe: Color = Stil.HOLO) -> void:
+	Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt(), 1.0, farbe, not _fehler)
 
 
 ## 25.11.: Portrait 32×32 mit Spielername darunter.
 func _male_gegenueber(ci: Control) -> void:
 	if _gegenueber_info.is_empty():
 		return
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0)
+	_insel(ci, Stil.KUPFER)   # 02.12. (Block J8): Kupfer = Gegner
 	var x := roundf((ci.size.x - 32.0) / 2.0)
-	ci.draw_texture_rect(Profil.portrait_bild(int(_gegenueber_info["portrait"])), Rect2(x, 3.0, 32.0, 32.0), false)
-	ci.draw_rect(Rect2(x - 1.0, 2.0, 34.0, 34.0), Stil.KUPFER, false, 1.0)
-	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 42.0), str(_gegenueber_info["name"]), Stil.KLEIN, Stil.TEXT)
+	ci.draw_texture_rect(Profil.portrait_bild(int(_gegenueber_info["portrait"])), Rect2(x, 4.0, 32.0, 32.0), false)
+	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 41.0), str(_gegenueber_info["name"]), Stil.KLEIN, Color.WHITE)
 
 
 func _male_status(ci: Control) -> void:
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0)
+	_insel(ci)
 	var y := ci.size.y / 2.0
 	var x := RAND + 2.0
 	if _angreifer:
-		x += Stil.schreibe(ci, Vector2(x, y), "Verteidigung", Stil.NORMAL, Stil.TEXT_BLASS) + 6.0
+		x += Stil.schreibe(ci, Vector2(x, y), "Verteidigung", Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.65)) + 6.0
 	Stil.symbol(ci, "herz", Vector2(x + 5.0, y), 1.5, Stil.ROT)
 	x += 14.0
-	x += Stil.schreibe(ci, Vector2(x, y), str(_leben), Stil.GROSS, Stil.TEXT) + 8.0
+	x += Stil.schreibe(ci, Vector2(x, y), str(_leben), Stil.GROSS, Color.WHITE) + 8.0
 	if _angreifer:
 		return
 	Stil.symbol(ci, "muenze", Vector2(x + 5.0, y), 1.5, Stil.GOLD)
@@ -978,11 +1140,11 @@ func _male_status(ci: Control) -> void:
 		return
 	for i in _zins_punkte():
 		var r := Rect2(Vector2(x + i * 6.0, y - 2.5), Vector2(5, 5))
-		ci.draw_rect(r, Stil.RAHMEN)
+		ci.draw_rect(r, Color(Stil.HOLO_HELL, 0.6))
 		if (i + 1) * Werte.ZINS_JE_SCHRITT <= _zins:
 			ci.draw_rect(r.grow(-1.0), Stil.GOLD)
 		else:
-			ci.draw_rect(r.grow(-1.0), Stil.METALL_TIEF)
+			ci.draw_rect(r.grow(-1.0), Color(0.07, 0.04, 0.18))
 	x += _zins_punkte() * 6.0 + 4.0
 	Stil.schreibe(ci, Vector2(x, y), "+%d" % _zins, Stil.NORMAL, Stil.GOLD)
 
@@ -993,8 +1155,8 @@ func _auftrag_text(z: Dictionary) -> String:
 
 ## 20.11. (Paul): Pauls Aufträge. Farbe der Marke = Stufe, Haken/Kreuz = Ergebnis, „bereit“ = Bedingung zum Wellenstart steht.
 func _male_auftraege(ci: Control) -> void:
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0)
-	var y := 4.0
+	_insel(ci)
+	var y := 6.0
 	for z: Dictionary in _auftrag_zeilen:
 		var st: Dictionary = Auftraege.STUFEN[int(z["stufe"])]
 		var farbe := Color(str(st["farbe"]))
@@ -1002,11 +1164,12 @@ func _male_auftraege(ci: Control) -> void:
 		var blass := zustand == "nein"
 		var marke := str(st["name"]) + (" · Pflicht" if bool(z["pflicht"]) else "")
 		var mw := ceilf(Stil.breite(marke, Stil.KLEIN)) + 6.0
-		Stil.platte(ci, Rect2(Vector2(4, y), Vector2(mw, 10)), 2.0, Stil.METALL_DUNKEL, farbe.darkened(0.5 if blass else 0.15))
-		Stil.schreibe_mittig(ci, Vector2(4 + mw / 2.0, y + 5.0), marke, Stil.KLEIN, farbe.darkened(0.4) if blass else farbe)
-		Stil.schreibe(ci, Vector2(4 + mw + 4.0, y + 5.0), str(z["name"]), Stil.KLEIN, Stil.TEXT_BLASS if blass else Stil.TEXT)
+		var mx := 13.0 if y < 12.0 else 5.0   # oben links liegt die Schräge der Tafel
+		Stil.holo_feld(ci, Rect2(Vector2(mx, y), Vector2(mw, 10)), false, farbe, Color(farbe, 0.35 if blass else 0.85))
+		Stil.schreibe_mittig(ci, Vector2(mx + mw / 2.0, y + 5.0), marke, Stil.KLEIN, farbe.darkened(0.4) if blass else farbe)
+		Stil.titel(ci, Vector2(mx + mw + 4.0, y + 4.0), str(z["name"]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6) if blass else Color.WHITE)
 		var rechts := str(z["stand"])
-		var rf := Stil.TEXT_BLASS
+		var rf := Color(Stil.HOLO_TEXT, 0.65)
 		match zustand:
 			"ja":
 				rechts = "erfüllt"
@@ -1024,16 +1187,16 @@ func _male_auftraege(ci: Control) -> void:
 			Stil.schreibe(ci, Vector2(ci.size.x - 5.0 - Stil.breite(rechts, Stil.KLEIN), y + 5.0), rechts, Stil.KLEIN, rf)
 		y += 11.0
 		var t := _auftrag_text(z)
-		Stil.absatz(ci, Vector2(5, y), t, ci.size.x - 10.0, Stil.KLEIN, Stil.TEXT_BLASS.darkened(0.25) if blass else Stil.TEXT_BLASS)
+		Stil.absatz(ci, Vector2(5, y), t, ci.size.x - 10.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45 if blass else 0.75))
 		y += ceilf(Stil.absatz_groesse(t, ci.size.x - 10.0, Stil.KLEIN).y) + 4.0
 
 
 func _male_welle(ci: Control) -> void:
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0)
-	# kupferne Kante oben: hier geht es um die Gegner
-	ci.draw_rect(Rect2(Vector2(5, 2), Vector2(ci.size.x - 10.0, 1)), Stil.KUPFER.darkened(0.2))
-	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 9.0), _runde_text, Stil.NORMAL, Stil.TEXT)
-	var y := 24.0
+	_insel(ci)
+	if ci.size.y > 24.0:   # kupferne Linie: darunter geht es um die Gegner
+		ci.draw_rect(Rect2(Vector2(12, 17), Vector2(ci.size.x - 24.0, 1)), Color(Stil.KUPFER, 0.55))
+	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 10.0), _runde_text, Stil.NORMAL, Color.WHITE)
+	var y := 26.0
 	if _welle_zeile != "":
 		var zb := Stil.breite(_welle_zusatz, Stil.KLEIN) + 8.0 if _welle_zusatz != "" else 0.0   # 25.11.: Patt-Countdown
 		Stil.schreibe_mittig(ci, Vector2((ci.size.x - zb) / 2.0, y), _welle_zeile, Stil.NORMAL, Stil.KUPFER)
@@ -1049,7 +1212,7 @@ func _male_welle(ci: Control) -> void:
 	for g: Array in _gruppen:
 		_gegner_bild(ci, str(g[0]), Rect2(Vector2(x, y - 8.0), Vector2(16, 16)))
 		x += 16.0
-		x += Stil.schreibe(ci, Vector2(x, y + 2.0), "×%d" % g[1], Stil.NORMAL, Stil.TEXT) + 6.0
+		x += Stil.schreibe(ci, Vector2(x, y + 2.0), "×%d" % g[1], Stil.NORMAL, Color.WHITE) + 6.0
 	if _welle_zusatz != "":
 		Stil.schreibe(ci, Vector2(x, y + 2.0), _welle_zusatz, Stil.KLEIN, Stil.KUPFER)
 
@@ -1072,13 +1235,26 @@ func _gegner_bild(ci: Control, typ: String, r: Rect2) -> void:
 
 
 func _male_neu(ci: Control) -> void:
-	Stil.schreibe_mittig(ci, ci.size / 2.0, "NEU", Stil.KLEIN, Stil.LEUCHT)
+	var r := Rect2(Vector2.ZERO, ci.size)
+	Stil.holo_pille(ci, r, Stil.LEUCHT)
+	if (ci as Emblem).is_hovered():
+		Stil.holo_feld(ci, r, true)
+	Stil.schreibe_mittig(ci, ci.size / 2.0, "NEU", Stil.KLEIN, Color.WHITE if (ci as Emblem).is_hovered() else Stil.LEUCHT)
 
 
 func _male_tipp_oben(ci: Control) -> void:
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 2.0)
-	var weite := 200.0 if _tipp_oben_x < 0.0 else 110.0
-	Stil.absatz(ci, Vector2(5, 3), _tipp_oben_text, weite, Stil.KLEIN, Stil.TEXT)
+	if _tipp_oben_x >= 0.0 and _tipp_oben_x < ci.position.x + ci.size.x:   # feine Leitung vom Knopf zur Tafel (wie im Startmenü)
+		var kx := roundf(_tipp_oben_x - ci.position.x)
+		ci.draw_rect(Rect2(kx, -5.0, 1.0, 5.0), Color(Stil.HOLO_HELL, 0.8))
+		ci.draw_rect(Rect2(kx - 1.0, -5.0, 3.0, 1.0), Stil.HOLO_TEXT)
+	_male_tafel_tipp(ci, Rect2(Vector2.ZERO, ci.size), _tipp_oben_titel, _tipp_oben_text, Color.WHITE)
+
+
+## 02.12. (Block J): Tooltip-Tafel – Name in Brakk Holo, Text in VT323.
+func _male_tafel_tipp(ci: Control, r: Rect2, titel: String, text: String, farbe: Color) -> void:
+	Stil.holo_insel(ci, r, _jetzt())
+	Stil.titel(ci, r.position + Vector2(9, 10), titel, Stil.NORMAL, farbe)
+	Stil.absatz(ci, r.position + Vector2(9, 16), text, 200.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.85))
 
 
 func _jetzt() -> float:
@@ -1196,20 +1372,36 @@ func _male_kabel(ci: Control, w: float, h: float, t: float) -> void:
 
 
 func _male_tipp(ci: Control) -> void:
-	var rand := Stil.ROT if _tipp_warnung else Stil.RAHMEN
-	# 18.11.: Meldungen nach Art gefärbt – Geld gold, Ereignisse kupfern (Rand, leichter Schimmer, Leiste links)
-	var art := str(spiel._meldung_art) if spiel._meldung_zeit > 0.0 and _tipp_text == spiel._meldung and not _tipp_warnung else ""
-	var farbe := Stil.GOLD if art == "geld" else Stil.KUPFER
-	if art != "":
-		rand = farbe
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 3.0, Stil.METALL_DUNKEL.lerp(farbe, 0.1) if art != "" else Stil.METALL_DUNKEL, rand)
-	if art != "":
-		ci.draw_rect(Rect2(2, 3, 1, ci.size.y - 6.0), farbe)
-	var y := 4.0
-	if _tipp_titel != "":
-		Stil.schreibe(ci, Vector2(6, y + 4.0), _tipp_titel, Stil.NORMAL, Stil.LEUCHT)
-		y += 11.0
-	Stil.absatz(ci, Vector2(6, y), _tipp_text, 220.0, Stil.KLEIN, Stil.WARN if _tipp_warnung else (Stil.TEXT.lerp(farbe, 0.35) if art != "" else Stil.TEXT))
+	var r := Rect2(Vector2.ZERO, ci.size)
+	var meldung: bool = spiel._meldung_zeit > 0.0 and _tipp_text == spiel._meldung
+	if meldung or _tipp_warnung or _tipp_titel == "":
+		# 02.12. (Block J7): Meldezeile als Holo-Pille, Farbe nach der Art (18.11.: Geld, Ereignis)
+		var farbe: Color = {"geld": Stil.GOLD, "ereignis": Stil.LEUCHT, "warnung": Stil.ROT}.get(
+			"warnung" if _tipp_warnung else (_meldungs_art(_tipp_text, str(spiel._meldung_art)) if meldung else ""), Stil.HOLO_HELL)
+		Stil.holo_pille(ci, r, farbe)
+		ci.draw_rect(Rect2(3.0, 5.0, 2.0, ci.size.y - 8.0), farbe)
+		Stil.absatz(ci, Vector2(11, 4), _tipp_text, 220.0, Stil.KLEIN, Color.WHITE.lerp(farbe, 0.3))
+		return
+	_insel(ci)
+	Stil.titel(ci, Vector2(11, 11), _tipp_titel, Stil.NORMAL, Color.WHITE)
+	Stil.absatz(ci, Vector2(11, 18), _tipp_text, 220.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.9))
+
+
+## 02.12. (Block J7): main.melde kennt nur „geld“ und „ereignis“ – schlechte Nachrichten und Absagen erkennt die Anzeige am
+## Text und färbt sie rot.
+const ABSAGEN := ["Nicht genug", "Kein ", "Hier ist kein", "Dort ", "Zu weit"]
+const SCHLECHT := ["verloren!", "verloren und", "wurde zerstört", "gesprengt", "ausgefallen –", "lahmgelegt"]
+
+static func _meldungs_art(text: String, art: String) -> String:
+	for a: String in ABSAGEN:
+		if text.begins_with(a):
+			return "warnung"
+	if art == "geld":
+		return art
+	for a: String in SCHLECHT:
+		if text.contains(a):
+			return "warnung"
+	return art
 
 
 func _male_start(ci: Control) -> void:
@@ -1247,8 +1439,18 @@ func _male_tempo(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, m + Vector2(0, 6), "×%d" % stufe, Stil.KLEIN, Stil.LEUCHT if stufe > 1 else Stil.TEXT)
 
 
-func _male_menue(ci: Control) -> void:
-	Stil.symbol(ci, "menue", ci.size / 2.0, 2.0, Stil.ROT if (ci as Emblem).warnt else Stil.TEXT)
+func _male_glyphe(ci: Control, zeilen: Array, akzent: Color) -> void:
+	# 02.12. (Block J1): weicher Schein, Glyphe, unter der Maus weiß mit Linie darunter; eingeschaltet bleibt beides an
+	var b := ci as Emblem
+	var drueber := b.is_hovered() and not b.disabled
+	var an := b.leuchtet or drueber
+	var m := (ci.size / 2.0).floor()
+	ci.draw_circle(m, 11.0, Color(0.04, 0.02, 0.1, 0.5))   # dunkler Grund: das Spielfeld dahinter ist hell
+	ci.draw_circle(m, 11.0, Color(akzent, 0.4 if an else 0.2))
+	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.9)
+	Stil.glyphe(ci, zeilen, m, Color(farbe, 0.35) if b.disabled else farbe)
+	if an:
+		ci.draw_rect(Rect2(3.0, ci.size.y + 1.0, ci.size.x - 6.0, 1.0), Color(Stil.HOLO_TEXT if drueber else akzent.lightened(0.4), 0.95))
 
 
 # ------------------------------------------------------------------ Knöpfe oben rechts
@@ -1272,16 +1474,45 @@ func _schadensliste_klick() -> void:
 ## Knopf oben rechts oder [Esc]: Das Spiel hält an, in der Mitte erscheint das Menü – Weiter, Neustart, Einstellungen,
 ## Hauptmenü. Die Oberfläche läuft weiter (process_mode ALWAYS), das Spiel steht (get_tree().paused).
 
-## Schlichter Knopf auf einer Metallplatte (Pausenmenü).
+## 02.12. (Block J6): Eintrag des Pausenmenüs als Leuchtschrift ohne Kasten (wie Hauptliste und Einstellungen im
+## Startmenü): Name in Brakk Holo, Wert rechts in VT323; unter der Maus Lila-Schein, Linie darunter und Einzug.
 class Tafelknopf extends Button:
 	const Stil := preload("res://scripts/ui/ui_stil.gd")
 	var beschriftung := ""
+	var wert := ""
+	var art := "zeile"       # "zeile", "regler" (Name und Wert, nur Anzeige), "schritt" (kleines Feld − oder +)
+	var warnt := false
+	var t := 0.0             # 0..1: wie weit die Zeile markiert ist
+
+	func _process(dt: float) -> void:
+		var ziel := 1.0 if is_hovered() and not disabled else 0.0
+		if not is_equal_approx(t, ziel):
+			t = UiBewegung.naeher(t, ziel, dt / maxf(Engine.time_scale, 0.01), UiBewegung.ZEILE)
+			queue_redraw()
+
 	func _draw() -> void:
-		var drueber := is_hovered() and not disabled
-		var rand := Stil.LEUCHT if drueber else Stil.RAHMEN
-		Stil.platte(self, Rect2(Vector2.ZERO, size), 3.0, Stil.METALL if drueber else Stil.METALL_DUNKEL, rand)
-		var farbe := Stil.TEXT_BLASS.darkened(0.3) if disabled else (Stil.LEUCHT if drueber else Stil.TEXT)
-		Stil.schreibe_mittig(self, size / 2.0, beschriftung, Stil.NORMAL, farbe)
+		var r := Rect2(Vector2.ZERO, size)
+		var w := UiBewegung.weich(t)
+		var cy := size.y / 2.0
+		if art == "schritt":
+			Stil.holo_feld(self, r, is_hovered())
+			Stil.schreibe_mittig(self, r.get_center(), beschriftung, Stil.NORMAL, Color.WHITE if is_hovered() else Stil.HOLO_TEXT)
+			return
+		if w > 0.01:
+			var c0 := Color(Stil.HOLO, 0.4 * w)
+			var c1 := Color(Stil.HOLO, 0.0)
+			draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0.0), r.end, Vector2(0.0, r.end.y)]), PackedColorArray([c0, c1, c1, c0]))
+			draw_rect(Rect2(0.0, size.y - 1.0, roundf(size.x * w), 1.0), Color(Stil.HOLO_TEXT, 0.8 * w))
+			draw_rect(Rect2(0.0, 0.0, 2.0, size.y), Color(Stil.HOLO_TEXT, w))
+		var farbe := Stil.HOLO_TEXT.lerp(Color.WHITE, w)
+		if warnt:
+			farbe = Stil.WARN
+		elif disabled:
+			farbe = Color(Stil.HOLO_TEXT, 0.35)
+		Stil.titel(self, Vector2(8.0 + 3.0 * w, cy - 2.0), beschriftung, Stil.NORMAL if beschriftung == "Zurück" or warnt else Stil.GROSS, farbe)
+		if wert != "":
+			var rechts := size.x - (37.0 + Stil.breite(wert, Stil.NORMAL) / 2.0 if art == "regler" else 8.0 + Stil.breite(wert, Stil.NORMAL))
+			Stil.schreibe(self, Vector2(rechts, cy), wert, Stil.NORMAL, Stil.LEUCHT if is_hovered() else Color(Stil.HOLO_TEXT, 0.35 if disabled else 0.8))
 
 
 var _pause: Control
@@ -1293,6 +1524,9 @@ var _code_feld: LineEdit   # 20.11.: unsichtbares Eingabefeld für Entwicklercod
 # 19.11. (Paul, Handy: Run mitten in der Runde verloren): Das Pause-Menü geht im Kampf von selbst auf, wenn die Seite den
 # Fokus verliert – ein Tipp, der gerade unterwegs war, traf dann „Hauptmenü“ oder „Neustart“. Deshalb: kurze Sperre nach
 # dem Aufgehen, und beide Knöpfe fragen nach (zweiter Tipp innerhalb weniger Sekunden).
+const PAUSE_BREITE := 190.0        # Zeilen des Pausenmenüs
+const PAUSE_RAND := 14.0
+const PAUSE_ZEILE := 20.0
 const PAUSE_SPERRE_MS := 700
 const SICHER_FRIST_MS := 4000
 var _pause_seit_ms := 0
@@ -1302,7 +1536,7 @@ var _sicher_ms := 0
 
 func _baue_pause() -> void:
 	_pause = ColorRect.new()
-	(_pause as ColorRect).color = Color(0, 0, 0, 0.55)
+	(_pause as ColorRect).color = Color(0.02, 0.01, 0.06, 0.6)
 	_pause.size = Vector2(BREITE, HOEHE)
 	_pause.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter anklicken
 	_pause.visible = false
@@ -1310,9 +1544,11 @@ func _baue_pause() -> void:
 	_pause_tafel = Malflaeche.new()
 	_pause_tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pause_tafel.malen = func(ci: Control):
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 6.0)
-		ci.draw_rect(Rect2(Vector2(10, 3), Vector2(ci.size.x - 20.0, 1)), Stil.LEUCHT)
-		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 16.0), _pause_titel, Stil.GROSS, Stil.TEXT)
+		# 02.12. (Block J6): Holo-Tafel mit Überschrift als Leuchtzeile, wie die Einstellungen im Startmenü
+		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt())
+		var tw := Stil.titel(ci, Vector2(PAUSE_RAND, 18.0), tr(_pause_titel).to_upper(), Stil.GROSS, Color.WHITE)
+		ci.draw_rect(Rect2(PAUSE_RAND, 27.0, ceilf(tw) + 20.0, 1.0), Color(Stil.HOLO_TEXT, 0.9))
+		ci.draw_rect(Rect2(PAUSE_RAND, 28.0, ceilf(tw) + 20.0, 2.0), Color(Stil.HOLO_HELL, 0.25))
 	_pause.add_child(_pause_tafel)
 	_code_feld = LineEdit.new()   # 20.11.
 	_code_feld.max_length = 32
@@ -1328,45 +1564,46 @@ func _baue_pause() -> void:
 
 
 func _pause_zeige(eintraege: Array) -> void:
+	var vorher := {}   # beim Neuaufbau derselben Seite bleibt die markierte Zeile markiert (kein Aufblitzen)
 	for k in _pause_knoepfe:
+		vorher[k.position] = k.t
 		k.queue_free()
 	_pause_knoepfe.clear()
-	var bw := 130.0
-	var bh := 18.0
-	var y := 34.0
+	var y := 37.0
 	for e: Array in eintraege:
+		var teile := str(e[0]).split(": ", true, 1)
 		if e.size() >= 3:
-			# Regler (16.11.): [Text, lauter, leiser] – links −, in der Mitte der Wert, rechts +
-			var teile := [["−", e[2], Vector2(15.0, y), Vector2(bh, bh)], [e[0], null, Vector2(15.0 + bh + 3.0, y), Vector2(bw - 2.0 * (bh + 3.0), bh)], ["+", e[1], Vector2(15.0 + bw - bh, y), Vector2(bh, bh)]]
-			for t: Array in teile:
-				var r := Tafelknopf.new()
-				Stil.leerer_knopf(r)
-				r.beschriftung = t[0]
-				r.position = t[2]
-				r.size = t[3]
-				if t[1] == null:
-					r.mouse_filter = Control.MOUSE_FILTER_IGNORE   # nur Anzeige, nicht ausgegraut
-				else:
-					r.pressed.connect(t[1])
-				_pause_tafel.add_child(r)
-				_pause_knoepfe.append(r)
-			y += bh + 5.0
-			continue
-		var k := Tafelknopf.new()
-		Stil.leerer_knopf(k)
-		k.beschriftung = e[0]
-		k.size = Vector2(bw, bh)
-		k.position = Vector2(15.0, y)
-		if e[1] == null:
-			k.disabled = true
+			# Regler (16.11.): [Text, lauter, leiser] – Name links, rechts − Wert +
+			_pause_knopf(teile[0], teile[1], "regler", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, PAUSE_ZEILE), null)
+			_pause_knopf("−", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 73.0, y + 1.0), Vector2(18, 18), e[2])
+			_pause_knopf("+", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 18.0, y + 1.0), Vector2(18, 18), e[1])
 		else:
-			k.pressed.connect(e[1])
-		_pause_tafel.add_child(k)
-		_pause_knoepfe.append(k)
-		y += bh + 5.0
-	_pause_tafel.size = Vector2(bw + 30.0, y + 9.0)
+			var k := _pause_knopf(teile[0], teile[1] if teile.size() > 1 else "", "zeile", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, PAUSE_ZEILE), e[1])
+			k.warnt = str(e[0]).begins_with("Sicher?")
+			k.t = float(vorher.get(k.position, 0.0))
+		y += PAUSE_ZEILE + 3.0
+	_pause_tafel.size = Vector2(PAUSE_BREITE + 2.0 * PAUSE_RAND, y + 9.0)
 	_pause_tafel.position = ((Vector2(BREITE, HOEHE) - _pause_tafel.size) / 2.0).round()
 	_pause_tafel.queue_redraw()
+
+
+func _pause_knopf(text: String, wert: String, art: String, ort: Vector2, groesse: Vector2, aktion: Variant) -> Tafelknopf:
+	var k := Tafelknopf.new()
+	Stil.leerer_knopf(k)
+	k.beschriftung = text
+	k.wert = wert
+	k.art = art
+	k.position = ort
+	k.size = groesse
+	if art == "regler":
+		k.mouse_filter = Control.MOUSE_FILTER_IGNORE   # nur Anzeige, nicht ausgegraut
+	elif aktion == null:
+		k.disabled = true
+	else:
+		k.pressed.connect(aktion)
+	_pause_tafel.add_child(k)
+	_pause_knoepfe.append(k)
+	return k
 
 
 func pause_an() -> void:
@@ -1376,6 +1613,8 @@ func pause_an() -> void:
 		_wieder.visible = false   # 21.11.: das Pausenmenü übernimmt („Weiter“ per Klick fängt Maus und Vollbild)
 		get_tree().paused = _wieder_war_pausiert
 	_pause.visible = true
+	Ton.spiele(self, "ui-fenster-auf")
+	_pause.modulate.a = 0.0
 	_pause_seit_ms = Time.get_ticks_msec()
 	_sicher_was = ""
 	get_tree().paused = true
@@ -1396,6 +1635,8 @@ func _notification(what: int) -> void:
 
 func pause_aus() -> void:
 	_code_feld.release_focus()   # 20.11.
+	if _pause.visible:
+		Ton.spiele(self, "ui-fenster-zu")
 	_pause.visible = false
 	get_tree().paused = false
 	if _voll_zurueck:
@@ -1440,13 +1681,12 @@ func _baue_wiedereinstieg() -> void:
 	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var titel := "Klicken zum Fortsetzen"
 	var zeile := "Maus und Vollbild werden wieder eingefangen"
-	tafel.size = Vector2(maxf(Stil.breite(titel, Stil.GROSS), Stil.breite(zeile, Stil.KLEIN)) + 30.0, 52.0).round()
+	tafel.size = Vector2(maxf(Stil.titel_breite(titel, Stil.GROSS), Stil.breite(zeile, Stil.KLEIN)) + 30.0, 52.0).round()
 	tafel.position = ((Vector2(BREITE, HOEHE) - tafel.size) / 2.0).round()
 	tafel.malen = func(ci: Control):
-		Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 6.0)
-		ci.draw_rect(Rect2(Vector2(10, 3), Vector2(ci.size.x - 20.0, 1)), Stil.LEUCHT)
-		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 19.0), titel, Stil.GROSS, Stil.TEXT)
-		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 37.0), zeile, Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), 0.0, 1.0, Stil.HOLO, true)   # 02.12. (Block J)
+		Stil.titel(ci, Vector2((ci.size.x - Stil.titel_breite(titel, Stil.GROSS)) / 2.0, 19.0), titel, Stil.GROSS, Color.WHITE)
+		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 37.0), zeile, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 	_wieder.add_child(tafel)
 
 
@@ -1478,6 +1718,9 @@ func _wiedereinstieg_klick(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if pausiert():   # 02.12. (Block J6): Tafel blendet auf, Streifen und Bildfehler laufen weiter
+		_pause.modulate.a = UiBewegung.auf((Time.get_ticks_msec() - _pause_seit_ms) / 1000.0)
+		_pause_tafel.queue_redraw()
 	if not OS.has_feature("web") or _wieder == null:
 		return
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
@@ -1500,16 +1743,18 @@ func _process(_delta: float) -> void:
 func _hauptseite() -> void:
 	if _code_feld != null:
 		_code_feld.release_focus()   # 20.11.
+	if _einstellungen:
+		Ton.spiele(self, "ui-fenster-zu")
 	_einstellungen = false
 	_pause_titel = "Pause"
 	var neu := "Nochmal angreifen" if spiel.phantom_modus == "angriff" else "Neustart"
 	var fragt := Time.get_ticks_msec() - _sicher_ms <= SICHER_FRIST_MS
-	_pause_zeige([
+	_pause_zeige(BrakkHilfe.pause_eintraege(spiel, [   # 2.12. (Block L2): im Brakk-Modus mit „Steuerung“
 		["Weiter", _weiter],
 		["Sicher? Nochmal tippen" if fragt and _sicher_was == "neustart" else neu, _nachfragen.bind("neustart")],
 		["Einstellungen", _einstellungsseite],
 		["Sicher? Nochmal tippen" if fragt and _sicher_was == "menue" else ("Zurück in den Editor" if SzenarioEditor.testet else "Hauptmenü"), _nachfragen.bind("menue")],   # 20.11.: beim Szenario-Test ausdrücklich
-	])
+	]))
 
 
 ## Neustart und Hauptmenü beenden die laufende Partie: erster Tipp fragt nach, der zweite (innerhalb der Frist) führt aus.
@@ -1531,6 +1776,8 @@ func _nachfragen(was: String) -> void:
 
 
 func _einstellungsseite() -> void:
+	if not _einstellungen:
+		Ton.spiele(self, "ui-fenster-auf")
 	_einstellungen = true
 	_pause_titel = "Einstellungen"
 	var zeilen: Array = [
@@ -1627,7 +1874,7 @@ func _male_schleuder_warnung() -> void:
 		_warnung.draw_rect(Rect2(m + Vector2(-2, gr * 0.3), Vector2(4, 4)), Color(0.08, 0.05, 0.04))
 		if warn:
 			var txt := "Schleuder trifft hier!"
-			Stil.schreibe_mittig(_warnung, m + Vector2(0, -gr - 14.0), txt, Stil.NORMAL, Color.WHITE)
+			_hinweis_pille(m + Vector2(0, -gr), txt, Stil.ROT)
 
 
 func _male_zuweisung() -> void:

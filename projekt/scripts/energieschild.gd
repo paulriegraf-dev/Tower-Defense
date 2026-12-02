@@ -82,6 +82,7 @@ func setze(b: Vector2i, a: Vector2i, e: Vector2i) -> String:
 				if (spiel.schilde[anderer]["felder"] as Array).has(z):
 					return "Dort steht schon ein Schild."
 	lege_schild(b, a, e)
+	Ton.am_ort(spiel, "schild_auf", (karte.mitte(a) + karte.mitte(e)) / 2.0)
 	spiel._notiere({"a": "schild", "x": a.x, "y": a.y, "x2": e.x, "y2": e.y, "bx": b.x, "by": b.y})
 	return ""
 
@@ -125,6 +126,8 @@ func schade(b: Vector2i, menge: float) -> void:
 		return
 	spiel.objekt_zaehle(b, "abgefangen", minf(menge, maxf(float(spiel.schilde[b]["leben"]), 0.0)))
 	spiel.schilde[b]["leben"] = float(spiel.schilde[b]["leben"]) - menge
+	var schild_ort := (karte.mitte(spiel.schilde[b]["a"]) + karte.mitte(spiel.schilde[b]["e"])) / 2.0
+	Ton.am_ort(spiel, "schild_bruch" if spiel.schilde[b]["leben"] <= 0.0 else "schild_treffer", schild_ort)
 	if spiel.schilde[b]["leben"] <= 0.0:
 		spiel.melde("Ein Energieschild ist zusammengebrochen – er lädt sich bis zur nächsten Runde wieder auf.", 4.0)
 

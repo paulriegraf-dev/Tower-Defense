@@ -162,13 +162,13 @@ func beginne(art: String) -> bool:
 	match art:
 		"mg":
 			a["um"] = Werte.BOSS_SONDE_MG_ANSAGE
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 		"schub":
 			a["um"] = Werte.BOSS_SONDE_SCHUB_ANSAGE
 			a["ziel"] = k.position
 			_flaeche(k.position, Werte.BOSS_SONDE_SCHUB_FLAECHE * 0.5, Werte.BOSS_SONDE_SCHUB_ANSAGE)
-			Ton.am_ort(spiel, "tc-arc", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 		"sturz":
 			_danach_sturz = false
@@ -200,12 +200,12 @@ func beginne(art: String) -> bool:
 			return true
 		"scheuch":
 			a["um"] = 0.6
-			Ton.am_ort(spiel, "alert", e.position)
+			Ton.am_ort(spiel, "boss_telegraph", e.position, "alert")
 			return true
 		"ruf":
 			a["um"] = Werte.BOSS_SONDE_RUF_ANSAGE
 			spiel.melde(tr("Sonde 7: „Alle Einheiten – zu mir!“"), 3.0)
-			Ton.spiele(spiel, "alert", 0.0)
+			Ton.spiele(spiel, "funkspruch", 2.0, 0.0, "alert")
 			return true
 	return false
 

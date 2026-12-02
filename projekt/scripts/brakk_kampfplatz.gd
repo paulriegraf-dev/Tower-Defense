@@ -18,7 +18,7 @@ const SEITEN := ["oben", "unten", "links", "rechts"]
 ## Was die Karte je Feld weiß (gemerkt und zurückgeschrieben; Truppen auf Posten gehören nicht dazu)
 const KARTE_SPEICHER := ["feld", "fest", "leben", "ausbau", "turm_art", "werkschutz_zahl", "turm_stufe", "turm_faehigkeit",
 	"mg_stufe", "mg_wahl", "batterie_stufe_neu", "batterie_schuss", "batterie_blick", "generator_paar", "magnet_richtung",
-	"panzer", "stuetzen", "stuetze_von", "turm_schaden", "fabrik_typ", "fabrik_stufe", "paar", "ausgefallen", "fortschritt"]
+	"panzer", "stuetzen", "stuetze_von", "turm_schaden", "fabrik_typ", "fabrik_stufe", "paar", "batterie_teil", "teil_von", "ausgefallen", "fortschritt"]
 ## … und Befehl 24 je Feld (Fabriken draußen, Sabotage, Turmkerne, gesprengte Wälle, die nachgebaut werden)
 const O24_SPEICHER := ["gesprengt", "kern", "kern_aus", "fabrik_hp", "rueckseite", "routen", "lahm", "_lager_namen", "_alarm_zuletzt"]
 
@@ -339,7 +339,7 @@ func sprengen(z: Vector2i) -> void:
 	spiel.effekte.flaeche(p, Werte.ZELLE * 1.3, Color("ff9a3d"))
 	if Werte.grafik_neu:
 		spiel.effekte.fx("g_tod", p + Vector2(0, 16), 1.0)
-	Ton.am_ort(spiel, "hit-boom", p)
+	Ton.am_ort(spiel, "sprengladung_zuenden", p, "hit-boom")
 	Ton.am_ort(spiel, "tf-stone", p)
 	o24._explosion3d(z)
 	_ruetteln(p, 0.35)
@@ -354,7 +354,7 @@ func licht_an() -> void:
 	_licht_an = true
 	licht = 0.0
 	_licht3d_bauen()
-	Ton.spiele(spiel, "tc-arc", 2.0)
+	Ton.spiele(spiel, "schild_auf", 2.0, 0.0, "tc-arc")
 	protokoll.append({"was": "licht_an", "bei": o24.zeit})
 
 
@@ -579,7 +579,7 @@ func _brakk_versetzen(p: Vector2, beam: bool) -> void:
 		k.position = p
 	if beam:
 		spiel.effekte.flaeche(p, Werte.ZELLE * 0.8, Order24.TECHNO_FARBE)
-		Ton.spiele(spiel, "tc-arc", -2.0)
+		Ton.spiele(spiel, "beamen", -2.0, 0.0, "tc-arc")
 	_brakk_gut = {}
 
 
@@ -739,7 +739,7 @@ func _fallend_weg(z: Vector2i, stehen: bool) -> void:
 func _beam_bild(p: Vector2, fabrik: bool) -> void:
 	spiel.effekte.flaeche(p, Werte.ZELLE * 0.7, Order24.TECHNO_FARBE)
 	if int(o24.zeit * 10.0) % 3 == 0:
-		Ton.am_ort(spiel, "tc-arc", p)
+		Ton.am_ort(spiel, "beamen", p, "tc-arc")
 	var hd: HdAnsicht = spiel.hd
 	if hd == null:
 		return

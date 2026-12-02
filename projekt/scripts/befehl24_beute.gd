@@ -67,7 +67,7 @@ func _beute_pflegen(k: Kommandant) -> void:
 			if f.schenke(ring, o24.spiel) != "":
 				continue
 			o24.spiel.melde("Ring geborgen: %s" % str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring)), 4.0)
-		Ton.spiele(o24.spiel, "tc-arc", -2.0)
+		Ton.spiele(o24.spiel, "ui-achievement", -2.0, 0.0, "tc-arc")
 		_beute_bild_weg(b)
 		o24.beute_boden.erase(b)
 

@@ -79,6 +79,7 @@ var ohne_cp := -1                   # 20.11. (Zange): diesen Checkpoint läuft e
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
 var elite_bild := false             # 1.12. (Block H2): eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
+const SPRENGER_TICK := 0.5          # 2.12. (Block D2): Sekunden zwischen zwei Ticks des Sprengers am Ziel
 var _aufgehalten := 0.0             # so lange kämpft er schon gegen dieselbe Bodentruppe
 var _durchbruch := 0.0              # Sekunden: nach dem Durchbrechen stärker
 var _boden_frei := 0.0              # Sekunden: Bodentruppen halten ihn nicht auf (nach Sprung oder Durchbruch)
@@ -539,9 +540,11 @@ func _physics_process(_takt: float) -> void:
 				var zf: Vector2i = karte.zelle_bei(ziel.position) if ziel != null else bau
 				_abkling = float(daten["abklingzeit"]) / (1.0 + _einschuss_bonus(zf))
 			_sprite.angriff(_abkling)
+			if typ == "sphaere":
+				Ton.am_ort(spiel, "sphaere", position)
 			if ziel != null and spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 				# 20.11.: Schritt 6c – auf Brakk fliegt ein echtes Geschoss (ausweichbar)
-				spiel.brakk_geschosse.schiesse("sph", position + Vector2(0, -6), 0.5, schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"]))), typ, "")
+				spiel.brakk_geschosse.schiesse_vorblitz(self, "sph", position + Vector2(0, -6), 0.5, schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"]))), typ, "")   # 2.12. (BE2): mit Aufblitzen vorher
 			elif ziel != null:
 				spiel.schuss(position + Vector2(0, -6), ziel.position, Color("ff7ad9"))
 				var s := schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"])))
@@ -565,6 +568,8 @@ func _physics_process(_takt: float) -> void:
 				_abkling = daten["abklingzeit"]
 				_sprite.angriff(daten["abklingzeit"])
 				spiel.schuss(position, opfer.position, Color("ff7ad9"))
+				if typ == "hund":
+					Ton.am_ort(spiel, "hund_biss", position)
 				var s := schaden_gegen(opfer, float(daten["schaden"]))
 				opfer.nimm_schaden(s)
 				_elite_streif(opfer.position, s, opfer)
@@ -752,6 +757,8 @@ func _zum_wall(delta: float) -> bool:
 	_sprite.flip_h = (karte.mitte(_sonderziel).x < position.x) != _blickt_links
 	if rolle == "sprenger":
 		# Zündzeit: Er steht still am Ziel und ist leicht zu treffen. Fällt er vorher, gibt es keine Sprengung.
+		if fmod(maxf(_zuendung, 0.0), SPRENGER_TICK) < delta:
+			Ton.am_ort(spiel, "sprenger_ticken", position)
 		_zuendung = maxf(_zuendung, 0.0) + delta
 		if _zuendung < Werte.SPRENGER_ZUENDZEIT:
 			queue_redraw()
@@ -765,6 +772,7 @@ func _zum_wall(delta: float) -> bool:
 		_angedockt = 0.0
 		_war_angedockt = true
 		spiel.belagerung_dockt(self)
+		Ton.am_ort(spiel, "belagerung", position)
 		if OS.get_environment("TD_WURF_LOG") != "":
 			print("DOCK R%d an %s %s" % [spiel.welle, karte.zelle_bei(position), _dock_wall_text()])
 	return true
@@ -887,6 +895,7 @@ func _wirf_rauch(reichweite: float) -> void:
 	_abkling = daten["abklingzeit"]
 	_sprite.angriff(daten["angriff_dauer"])
 	spiel.lege_rauch(position, punkt)
+	Ton.am_ort(spiel, "rauchwerfer", position)
 
 
 ## Nach dem Wurf über die Mauer: geduckt landen und aufrichten (nur Optik, 16.11.).

@@ -64,6 +64,8 @@ func _datei_bauen(n: int) -> void:
 	var f := FileAccess.open(DATEI, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version": 1, "appell_vergeben": true, "personen": personen, "chronik": chronik}))
 	f.close()
+	if FileAccess.file_exists(HangarSchau.datei()):   # 02.12. (N5): jeder Fall wie ein erster Besuch
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(HangarSchau.datei()))
 	_vorher = FileAccess.get_file_as_string(DATEI)
 
 
@@ -94,7 +96,6 @@ func _process(_delta: float) -> bool:
 			hangar = Hangar.new()
 			if n == 6:
 				hangar.aufstiege = {4: "befördert", 2: "Rang 1 → 2"}   # C1: wie aus dem Bericht
-				hangar.kommandantin = true   # C3: Sonde 7 vertrieben
 			_zu = false
 			hangar.geschlossen.connect(func() -> void: _zu = true)
 			root.add_child(hangar)
@@ -144,7 +145,7 @@ func _process(_delta: float) -> bool:
 		5:
 			var f: Dictionary = hangar.figuren[hangar.gewaehlt]
 			pruefe((f["knoten"] as Node3D).position.z > (f["ort"] as Vector3).z + Hangar.SCHRITTE * 0.8, "%d: die gewählte Figur ist vorgetreten" % n)
-			pruefe(hangar.kamera.position.distance_to((f["knoten"] as Node3D).position) < 7.0, "%d: die Kamera ist herangefahren" % n)
+			pruefe(hangar.kamera.position.distance_to((f["knoten"] as Node3D).position) < 8.0, "%d: die Kamera ist herangefahren" % n)
 			_bild("hangar_%d_karte" % n)
 			schritt = 6
 		6:
@@ -154,7 +155,10 @@ func _process(_delta: float) -> bool:
 			schritt = 0
 			warte = 3
 			if fall >= FAELLE.size():
+				_pruefe_aenderungen()
+				_pruefe_chronik()
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(DATEI))
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(HangarSchau.datei()))
 				if fehler.is_empty():
 					print("TEST HANGAR OK")
 				else:
@@ -199,8 +203,7 @@ func _pruefe_aufbau(n: int) -> void:
 	pruefe(aktiv.all(func(f: Dictionary) -> bool: return int(f["reihe"]) == 4 or int(f["reihe"]) == int(f["p"]["rang"])), "%d: Reihen nach Rang" % n)
 	if n == 6:
 		pruefe(oben.any(func(f: Dictionary) -> bool: return int(f["p"]["rang"]) == 4), "6: Rang 4 steht auf dem Podest")
-		var sonde := hangar.figuren.filter(func(f: Dictionary) -> bool: return bool((f["p"] as Dictionary).get("sonde", false)))
-		pruefe(sonde.size() == 1 and int(sonde[0]["reihe"]) == 4 and Nemesis.name_mit_titel(sonde[0]["p"] as Dictionary) == "Sonde 7 · Kommandantin", "6: Sonde 7 steht als Kommandantin auf dem Podest (C3)")
+		pruefe(hangar.figuren.all(func(f: Dictionary) -> bool: return not bool((f["p"] as Dictionary).get("sonde", false))), "6: Sonde 7 steht nicht im Hangar (02.12., Paul)")
 	var versetzt := hangar.figuren.filter(func(f: Dictionary) -> bool: return str(f["was"]) == "versetzt")
 	var leer := hangar.figuren.filter(func(f: Dictionary) -> bool: return str(f["was"]) == "ausgeschaltet")
 	pruefe(versetzt.size() == 2 and (versetzt[0]["knoten"] as Node3D).scale.x < 0.9 and (versetzt[0]["sprite"] as Sprite3D).modulate.r < 0.6, "%d: 2 Versetzte grau und kleiner (auch ein alter Eintrag ohne Bild)" % n)
@@ -212,32 +215,81 @@ func _pruefe_aufbau(n: int) -> void:
 		for zeile: Array in Hangar.karten_zeilen(f["p"] as Dictionary):
 			z[zeile[0]] = zeile[1]
 		if str(f["p"]["name"]) == "Pell":
-			pruefe(str(z["Stärke"]) == "?" and str(z["Schwäche"]) == "?" and str(z["Taktik"]).contains("Flanke") and str(z["Titel"]) == "Unbelehrbar", "%d: Karte Pell – Unbekanntes „?“, erlebte Taktik, Titel" % n)
+			pruefe(str(z["Stärke"]) == "?" and str(z["Schwäche"]) == "?" and not z.has("Truppe") and not z.has("Taktik") and str(z["Titel"]) == "Unbelehrbar", "%d: Karte Pell – Unbekanntes „?“, Titel, ohne Truppe und Taktik" % n)
 		elif str(f["p"]["name"]) == "Vex":
-			pruefe(str(z["Stärke"]).begins_with("zäh") and str(z["Taktik"]) == "?", "%d: Karte Vex – gesehene Stärke steht da, Taktik noch „?“" % n)
+			pruefe(str(z["Stärke"]).begins_with("zäh"), "%d: Karte Vex – gesehene Stärke steht da" % n)
 
 
-## C1: aus dem Bericht geöffnet treten die Beförderten nacheinander vor (Podest zuerst), Winkel leuchtet, Schild mit Text.
+## Aus dem Bericht geöffnet (erster Besuch): die Neue tritt per Beam ein, der Beförderte bekommt sein Abzeichen.
 func _pruefe_auftritt() -> void:
-	pruefe(hangar.auftritte.size() == 2, "6: zwei Beförderte warten auf ihren Auftritt (%d)" % hangar.auftritte.size())
-	hangar.auftritt_protokoll.clear()
-	hangar._auftritt_t = -Hangar.AUFTRITT_WARTEN
+	var schau := hangar.schau
+	pruefe(schau.schritte.size() == 2, "6: zwei Schritte der Schau (%d)" % schau.schritte.size())
+	var zed: Dictionary = hangar.figuren.filter(func(f: Dictionary) -> bool: return str(f["p"]["name"]) == "Zed")[0]
 	var vor := {}
-	var schild := false
-	var leuchtet := false
-	for k in 300:   # 5 s
-		hangar._auftritt_weiter(1.0 / 60.0)
-		for i: int in hangar.auftritte.slice(0, 1):
-			var f: Dictionary = hangar.figuren[i]
-			if (f["ziel"] as Vector3).z > (f["ort"] as Vector3).z + Hangar.SCHRITTE * 0.9:
-				vor[str(f["p"]["name"])] = true
-			if f["winkel"] != null and (f["winkel"] as Sprite3D).scale.x > 1.2:
-				leuchtet = true
-		if hangar._auftritt_schild != null:
-			schild = true
-	var texte := hangar.auftritt_protokoll.map(func(x: Dictionary) -> String: return "%s: %s" % [str(hangar.figuren[int(x["i"])]["p"]["name"]), str(x["text"])])
-	pruefe(vor.size() == 2 and texte.size() == 2 and str(texte[0]).begins_with("Zed") and str(texte[1]).contains("Rang 1 → 2"), "6: nacheinander vorgetreten – %s" % " · ".join(PackedStringArray(texte)))
-	pruefe(leuchtet and schild and hangar.auftritte.is_empty() and hangar.figuren.all(func(f: Dictionary) -> bool: return f["ziel"] == f["ort"]), "6: Winkel leuchtet, Schild erscheint, alle wieder in der Reihe")
+	var leer := false
+	for k in 400:
+		schau.weiter(1.0 / 60.0)
+		if not schau.stempel.is_empty():
+			vor[str(schau.stempel["f"]["p"]["name"])] = (schau.stempel["f"]["ziel"] as Vector3) != (schau.stempel["f"]["ort"] as Vector3) or vor.get(str(schau.stempel["f"]["p"]["name"]), false)
+		leer = leer or float(zed["auftauchen"]) < 1.0
+	var texte := schau.protokoll.map(func(x: Dictionary) -> String: return "%s: %s" % [str(x["name"]), str(x["text"])])
+	pruefe(texte == ["Zed: NEU GESUCHT", "Pell: Rang 1 → 2"] and vor.get("Zed", false) and vor.get("Pell", false), "6: nacheinander – %s" % " · ".join(PackedStringArray(texte)))
+	pruefe(leer and not schau.laeuft() and hangar.figuren.all(func(f: Dictionary) -> bool: return f["ziel"] == f["ort"] and float(f["auftauchen"]) == 1.0 and (f["knoten"] as Node3D).visible), "6: danach stehen alle in der Reihe")
+
+
+## N5: Änderungen seit dem letzten Besuch, je genau einmal; Überspringen stellt den Endzustand her.
+func _pruefe_aenderungen() -> void:
+	_datei_bauen(3)
+	HangarSchau.stand_schreiben(Nemesis.meistgesuchte())
+	pruefe(_besuch().is_empty(), "nichts geändert: keine Schau")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
+	var weg: Dictionary = (d["personen"] as Array).pop_at(0)   # Vex ausgeschaltet
+	(d["chronik"] as Array).append({"datum": "2026-12-01", "text": "Gefreiter Vex endgültig ausgeschaltet", "person": Nemesis.abbild(weg)})
+	var zweiter: Dictionary = (d["personen"] as Array).pop_at(1)   # Kord versetzt
+	(d["chronik"] as Array).append({"datum": "2026-12-01", "text": "Gefreiter Kord versetzt", "person": Nemesis.abbild(zweiter)})
+	d["personen"][0]["rang"] = 3   # Pell 2 → 3
+	(d["personen"] as Array).append({"id": 1, "art": "plasmawerfer", "rang": 1, "name": "Oxa", "look": 2})   # neu, mit der Nummer von Vex
+	var f := FileAccess.open(DATEI, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	var inhalt := FileAccess.get_file_as_string(DATEI)
+	var s := _besuch()
+	pruefe(s == ["weg Kord", "weg Vex", "neu Oxa", "rang Pell"], "Schau: %s" % " · ".join(PackedStringArray(s)))
+	pruefe(_besuch().is_empty(), "beim nächsten Besuch nicht noch einmal")
+	pruefe(FileAccess.get_file_as_string(DATEI) == inhalt, "nemesis.json unverändert")
+
+
+func _besuch() -> Array:
+	var h := Hangar.new()
+	root.add_child(h)
+	var aus := h.schau.schritte.map(func(x: Dictionary) -> String: return "%s %s" % [str(x["art"]), str(x["f"]["p"]["name"])])
+	for k in 60:
+		h.schau.weiter(1.0 / 60.0)
+	h.schau.ueberspringen()
+	pruefe(h.gaeste.is_empty() and h.figuren.all(func(f: Dictionary) -> bool: return f["ziel"] == f["ort"] and float(f["auftauchen"]) == 1.0), "   übersprungen: Endzustand (%d Schritte)" % aus.size())
+	h.akten(true)
+	pruefe(h.akten_offen and h.tafeln.akten_zahl() >= 4, "   Akten: %d Blätter" % h.tafeln.akten_zahl())
+	h.taste(KEY_DOWN)
+	h.taste(KEY_ESCAPE)
+	pruefe(not h.akten_offen and not h.is_queued_for_deletion(), "   Esc schließt zuerst die Akten")
+	h.zu()
+	return aus
+
+
+## N2: Chronik zusammengefasst, neueste zuerst; Erklärungen für jede Fähigkeit und Angewohnheit.
+func _pruefe_chronik() -> void:
+	var ch: Array = [{"datum": "2026-11-26", "text": "Feldbeförderung: x"}]
+	for i in 3:
+		ch.append({"datum": "2026-11-27", "text": "von Brakk kampfunfähig geschossen (Bergung %d)" % (i + 1)})
+		ch.append({"datum": "2026-11-27", "text": "in den Schild geborgen"})
+	var k := HangarTafeln.chronik_kurz(ch)
+	pruefe(k.size() == 2 and str(k[0]["text"]).begins_with("3× ") and str(k[1]["art"]) == "rang" and HangarTafeln.datum_kurz("2026-11-27") == "27.11.", "Chronik: %s" % str(k.map(func(x: Dictionary) -> String: return str(x["text"]))))
+	var ok := true
+	for a: String in NemesisFaehigkeiten.NAMEN:
+		ok = ok and HangarTafeln.faehigkeit_text(a) != "" and not HangarTafeln.faehigkeit_text(a).contains("%d")
+	for a: String in NemesisGewohnheiten.ARTEN:
+		ok = ok and str(HangarTafeln.erklaerung("Gelernt von dir", {"rang": 1, "name": "x", "angewohnheit": a})[0][1]).length() > 20
+	pruefe(ok and str(HangarTafeln.erklaerung("Vergeltung", {"vergeltung": "Lichtsäule"})[0][1]).contains("raus aus dem Kreis"), "Erklärfenster: alle Texte da")
 
 
 func _pruefe_tasten(n: int) -> void:

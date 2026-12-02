@@ -45,6 +45,7 @@ func _gui_input(event: InputEvent) -> void:
 			if (k[0] as Rect2).has_point(event.position):
 				var aktion: Callable = k[1] if event.button_index == MOUSE_BUTTON_LEFT else k[2]
 				if aktion.is_valid():
+					Ton.klick(self)
 					if vor_klick.is_valid():
 						vor_klick.call()
 					aktion.call()
@@ -247,6 +248,7 @@ class Tafel extends CanvasLayer:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			for k: Array in _rechtecke:
 				if (k[0] as Rect2).has_point(event.position):
+					Ton.klick(self)
 					queue_free()
 					if (k[1] as Callable).is_valid():
 						(k[1] as Callable).call()

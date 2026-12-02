@@ -34,6 +34,17 @@ var verglueht := 0               # J-3: Prüfung – so viele Geschosse sind am 
 
 var _knoten: Array = []        # 3D-Bilder: [Node3D, Restzeit, Dauer, Art]
 var _mat: StandardMaterial3D = null
+var bild: BrakkGeschossbild     # 2.12. (BE2): Köpfe, Aufblitzen, Einschläge (Teil-Datei)
+var _stein_schatten: Array = [] # BE2: Bodenschatten der Schleudersteine, die auf Brakk fliegen (wiederverwendet)
+const VORBLITZ_SEK := 0.25      # BE2 (Paul 2.12.): Sphäre und Technogunner blitzen so lange vor dem Schuss auf
+const SCHATTEN_MAX := 8         # BE2: Bodenschatten unter Würfen und Plasmabällen gleichzeitig
+const STEIN_FARBE := Color("e8945a")        # BE2: Myriaden (Kupfer-Glut)
+const DURCHSCHUSS_HUELLE := Color("e8945a")  # BE2: Durchschuss (Nemesis) – Glut statt blassem Beige
+const MYR_LASER := Color("e8945a")           # BE2: Myr-Laserturm auf Brakk
+
+
+func _init() -> void:
+	bild = BrakkGeschossbild.new(self)
 
 
 func einrichten(p_spiel: Node) -> void:
@@ -118,8 +129,51 @@ func schiesse(art: String, von: Vector2, von_h: float, schaden: float, typ: Stri
 			spiel.effekte.warnung(ziel, flug * Werte.BRAKK_TEMPO)   # Vorwarnkreis am Landepunkt (Draufsicht, Minikarte)
 			_ring(_zu3d(ziel, 0.04), float(w["einschlag"]), _farbe(art), flug)   # … und in der Ego-Sicht
 		g["bild"] = _geschoss_bild(art, float(w["dicke"]))
+		if boden:
+			g["schatten"] = _schatten_bild()   # BE2: Bodenschatten unter dem Plasmaball
 		_geschoss_bild_setzen(g)
 	geschosse.append(g)
+
+
+## 2.12. (BE2, Paul): Schuss mit Ansage – der Mündungsstern blitzt VORBLITZ_SEK vorher in der Farbe des Besitzers auf,
+## dann fliegt das Geschoss (gezielt auf Brakks Stelle beim Abschuss). Battlesphäre (classic) und Technogunner/MG.
+## `wer` = der Schütze: fällt er in der Ansage, fällt auch der Schuss aus.
+func schiesse_vorblitz(wer: Node, art: String, von: Vector2, von_h: float, schaden: float, typ: String, quelle: String, genau: float = 1.0) -> void:
+	if _ziel().is_empty() or _zuflucht_sperrt(von, false):
+		return
+	var sch := BrakkGeschossbild.schema_von(art)
+	aufblitzen(von, BrakkGeschossbild.blitzfarbe(sch) if sch != "" else _farbe(art), von_h)
+	spaeter(VORBLITZ_SEK, _nach_vorblitz.bind(wer, art, von, von_h, schaden, typ, quelle, genau))
+
+
+func _nach_vorblitz(wer: Variant, art: String, von: Vector2, von_h: float, schaden: float, typ: String, quelle: String, genau: float) -> void:
+	if wer != null:   # der Schütze ist in der Ansage gefallen: kein Schuss (Variant: ein freigegebener Knoten kommt hier an)
+		if not is_instance_valid(wer):
+			return
+		if "leben" in wer and float(wer.get("leben")) <= 0.0:
+			return
+		if "_tot" in wer and bool(wer.get("_tot")):
+			return
+	schiesse(art, von, von_h, schaden, typ, quelle, genau)
+
+
+## 2.12. (BE2): Myr-Laserturm (Zonenbau „laser“) trifft Brakk ohne Flugzeit – bisher nur als 2D-Linie am Boden,
+## aus der Ego-Sicht unsichtbar. Jetzt Mündungsstern und ein Kupfer-Strahl mit hellem Kern in 3D (nur Bild).
+func strahl_myr(von: Vector2, nach: Vector2) -> void:
+	if _hd() == null:
+		return
+	var a := _zu3d(von, 0.75)
+	var b := _zu3d(nach, float(_ziel().get("fuss", 0.0)) + 0.5)
+	aufblitzen(von, MYR_LASER, 0.75)
+	_balken(a, b, MYR_LASER, 0.07, 0.16)
+	_kern(_balken(a, b, Color("eed7d1"), 0.025, 0.16))
+
+
+## 2.12. (BE2): Leuchtspur (Minigun des Gunner-Bosses) – Linie wie bisher, dazu läuft ein heller Kopf entlang.
+func leuchtspur(a: Vector3, b: Vector3, farbe: Color, dicke: float, dauer: float) -> void:
+	_balken(a, b, farbe, dicke, dauer)
+	if bild != null:
+		bild.spur(a, b, dauer)
 
 
 ## Scharfschütze: 0,6 s roter Zielstrahl in fester Richtung, dann Hitscan entlang der Linie.
@@ -157,8 +211,7 @@ func wurf(von: Vector2, punkt: Vector2, flug: float, radius: float, brand_sek: f
 		spiel.effekte.warnung(punkt, flug * Werte.BRAKK_TEMPO)
 		_ring(_zu3d(punkt, ring_h), radius / Werte.ZELLE, _farbe("plasma"), flug)   # J-1: auf der Krone in Kronenhöhe
 		w["bild"] = _geschoss_bild("plasma", float((Werte.BRAKK_GESCHOSS["plasma"] as Dictionary)["dicke"]) * (1.4 if hoch else 1.0))
-		if hoch:
-			w["schatten"] = _schatten_bild()
+		w["schatten"] = _schatten_bild()   # BE2: auch flache Würfe werfen einen Bodenschatten
 	wuerfe.append(w)
 
 
@@ -169,7 +222,7 @@ func falle(punkt: Vector2, zuender: float, radius: float, schaden: float, quelle
 	var w := {"von": punkt, "nach": punkt, "t": 0.0, "flug": zuender, "r": radius, "brand": 0.0, "dps": 0.0, "schaden": schaden,
 		"quelle": quelle, "hoch": false, "falle": true, "bild": null, "schatten": null}
 	if spiel != null:
-		Ton.am_ort(spiel, "tc-arc", punkt)   # Platzhalter, bis es eigene Klänge gibt
+		Ton.am_ort(spiel, "sprengladung_an", punkt, "tc-arc")
 		spiel.effekte.warnung(punkt, zuender * Werte.BRAKK_TEMPO)
 		_ring(_zu3d(punkt, 0.04), radius / Werte.ZELLE, Color("ff9a3d"), zuender)
 		var hd := _hd()
@@ -190,9 +243,11 @@ func spaeter(sek: float, was: Callable) -> void:
 	spaeter_liste.append({"t": sek, "was": was})
 
 
-## Mündungsblitz (Doppelblitz-Ankündigung).
-func aufblitzen(wo: Vector2, farbe: Color) -> void:
-	_blitz(_zu3d(wo, 0.5), farbe, 0.35)
+## Mündungsblitz (Doppelblitz-Ankündigung). BE2: als kräftiger Pixel-Stern (BrakkGeschossbild.blitz), sichtbar bis etwa
+## 10 Felder; `h` Mündungshöhe in Feldern, `gross` Größe (Laservisier wächst). Über der Obergrenze die Kugel wie vorher.
+func aufblitzen(wo: Vector2, farbe: Color, h: float = 0.5, gross: float = 1.0) -> void:
+	if bild == null or not bild.blitz(_zu3d(wo, h), farbe, gross):
+		_blitz(_zu3d(wo, h), farbe, 0.35)
 
 
 ## Kegel am Boden (Unterdrückungsfeuer): zwei Randlinien und die Mitte, verblassen über `dauer`.
@@ -254,7 +309,13 @@ func weiter(dt: float) -> void:
 			_bild_weg(s)
 			var bm := float(s.get("breite_mal", 1.0))
 			var tp := _hitscan(s["von"], s["ende"], Werte.BRAKK_SCHARF_BREITE * bm * Werte.ZELLE, float(s["schaden"]), "scharfschuetze", str(s["quelle"]), z)
-			_balken(_zu3d(s["von"], float(s["h"])), _zu3d(s["ende"], float(s["ziel_h"])), Color("9dff8a") if bm <= 1.0 else Color("fff4c2"), 0.05 * bm, 0.14 * bm)
+			var sa := _zu3d(s["von"], float(s["h"]))
+			var sb := _zu3d(s["ende"], float(s["ziel_h"]))
+			if bm <= 1.0:
+				_balken(sa, sb, Color("9dff8a"), 0.05 * bm, 0.14 * bm)
+			else:   # BE2: Durchschuss – Glut-Hülle mit weißem Kern statt blassem Beige (Kontrast auf Gras)
+				_balken(sa, sb, DURCHSCHUSS_HUELLE, 0.05 * bm, 0.14 * bm)
+				_kern(_balken(sa, sb, Color.WHITE, 0.018 * bm, 0.14 * bm))
 			var cb: Variant = s.get("bei_treffer", Callable())
 			if tp != Vector2.INF and cb is Callable and (cb as Callable).is_valid():
 				(cb as Callable).call(tp)   # 22.11.: Nemesis – Markierung nach einem Treffer
@@ -301,6 +362,9 @@ func weiter(dt: float) -> void:
 		if (s["was"] as Callable).is_valid():
 			(s["was"] as Callable).call()
 	_bilder_weiter(dt)
+	if bild != null:
+		bild.weiter(dt)
+	_stein_schatten_weiter()
 
 
 ## 22.11. (Nemesis Teil 3): Wurf schlägt auf – Schaden im Umkreis, dann Brandfeld.
@@ -333,7 +397,7 @@ func _wurf_bild(w: Dictionary) -> void:
 		return
 	var a := float(w["t"]) / float(w["flug"])
 	var p := (w["von"] as Vector2).lerp(w["nach"] as Vector2, a)
-	var h := lerpf(0.5, 0.05, a) + (3.5 if bool(w["hoch"]) else 1.0) * 4.0 * a * (1.0 - a)
+	var h := lerpf(0.5, 0.05, a) + (2.0 if bool(w["hoch"]) else 1.0) * 4.0 * a * (1.0 - a)   # BE2: hoch 2,0 statt 3,5 – der Ball bleibt im Bild
 	if w.get("bild") != null and is_instance_valid(w["bild"]):
 		var kopf := (w["bild"] as Node3D).get_child(0) as Node3D
 		kopf.position = _zu3d(p, h)
@@ -345,7 +409,7 @@ func _wurf_bild(w: Dictionary) -> void:
 
 func _schatten_bild() -> Node3D:
 	var hd := _hd()
-	if hd == null:
+	if hd == null or _schatten_zahl() >= SCHATTEN_MAX:
 		return null
 	var m := MeshInstance3D.new()
 	var c := CylinderMesh.new()
@@ -538,7 +602,7 @@ func _turm_feuer(t: Dictionary, z: Dictionary) -> void:
 	if spiel == null:
 		return
 	if lanze:
-		Ton.am_ort(spiel, "tc-arc", von)
+		Ton.am_ort(spiel, "lanze", von, "tc-arc")
 		spiel.effekte.strahl(von, ende, farbe, 6.0)
 		_balken(_zu3d(von, 0.9), _zu3d(ende, float(t["ziel_h"])), farbe, 0.09, 0.18)
 	else:
@@ -653,6 +717,8 @@ func _farbe(art: String) -> Color:
 
 
 func leeren() -> void:
+	for g: Dictionary in geschosse:
+		_bild_weg(g)   # BE2: vorher blieben Geschosse, die beim Phasenwechsel flogen, als stehendes Bild zurück
 	geschosse.clear()
 	for s: Dictionary in zielstrahlen:
 		_bild_weg(s)
@@ -667,10 +733,19 @@ func leeren() -> void:
 			(w["schatten"] as Node).queue_free()
 	wuerfe.clear()
 	spaeter_liste.clear()
+	if bild != null:
+		bild.leeren()
+	for m: Variant in _stein_schatten:
+		if is_instance_valid(m):
+			(m as Node3D).visible = false
 
 
 func _exit_tree() -> void:
 	leeren()
+	for m: Variant in _stein_schatten:   # BE2: die Steinschatten hängen unter der HD-Ansicht
+		if is_instance_valid(m):
+			(m as Node).queue_free()
+	_stein_schatten.clear()
 	for k: Array in _knoten:
 		if is_instance_valid(k[0]):
 			(k[0] as Node).queue_free()
@@ -763,6 +838,9 @@ func _bild_weg(e: Dictionary) -> void:
 	if e.get("bild") != null and is_instance_valid(e["bild"]):
 		(e["bild"] as Node).queue_free()
 	e["bild"] = null
+	if e.has("art") and e.get("schatten") != null and is_instance_valid(e["schatten"]):   # BE2: Schatten des Plasmaballs
+		(e["schatten"] as Node).queue_free()
+		e["schatten"] = null
 
 
 ## Fliegendes Geschoss in 3D: farbiger Leuchtkopf und ein Schweif, der hinter ihm herzieht.
@@ -770,6 +848,8 @@ func _geschoss_bild(art: String, dicke: float) -> Node3D:
 	var hd := _hd()
 	if hd == null:
 		return null
+	if bild != null and bild.kann(art):
+		return bild.kopf(art)   # BE2: Pixel-Kopf mit Glutschweif in der Farbe des Besitzers
 	var farbe := _farbe(art)
 	var n := Node3D.new()
 	var kopf := MeshInstance3D.new()
@@ -801,6 +881,9 @@ func faerben(g: Dictionary, farbe: Color) -> void:
 	var n: Variant = g.get("bild")
 	if n == null or not is_instance_valid(n) or (n as Node).get_child_count() < 2:
 		return
+	if (n as Node).has_meta("neu"):
+		bild.faerben(n as Node3D, farbe)
+		return
 	var kopf := (n as Node).get_child(0) as MeshInstance3D
 	kopf.material_override = _leucht_mat(farbe, 0.7)
 	if kopf.get_child_count() > 0:
@@ -815,6 +898,18 @@ func _geschoss_bild_setzen(g: Dictionary) -> void:
 	var von: Vector2 = g["von"]
 	var r: Vector2 = g["r"]
 	var s := float(g["s"])
+	if g.get("schatten") != null and is_instance_valid(g["schatten"]):   # BE2: Schatten unter dem Plasmaball
+		(g["schatten"] as Node3D).position = _zu3d(von + r * s, float(_ziel().get("fuss", 0.0)) + 0.03)
+		(g["schatten"] as Node3D).scale = Vector3.ONE * lerpf(0.6, 1.2, clampf(s / maxf(1.0, float(g["lang"])), 0.0, 1.0))
+	if (n as Node).has_meta("neu"):
+		var punkte: Array = []
+		for i in BrakkGeschossbild.SCHWEIF + 1:
+			var si := s - i * BrakkGeschossbild.SCHWEIF_ABSTAND * Werte.ZELLE
+			if si < 0.0:
+				break
+			punkte.append(_zu3d(von + r * si, _hoehe(g, si)))
+		bild.setzen(n as Node3D, punkte)
+		return
 	var lang := Werte.ZELLE * (0.6 if str(g["art"]) == "plasma" else 0.9)
 	var a := _zu3d(von + r * maxf(0.0, s - lang), _hoehe(g, maxf(0.0, s - lang)))
 	var b := _zu3d(von + r * s, _hoehe(g, s))
@@ -850,7 +945,14 @@ func _zielstrahl_bild(s: Dictionary) -> void:
 	if _hd() == null:
 		return
 	if s["bild"] == null:
-		s["bild"] = _balken(_zu3d(s["von"], float(s["h"])), _zu3d(s["ende"], float(s["ziel_h"])), s.get("farbe", Color(1.0, 0.12, 0.1)) as Color, 0.035 * float(s.get("breite_mal", 1.0)), 0.0)
+		var bm := float(s.get("breite_mal", 1.0))
+		var fz: Color = s.get("farbe", Color(1.0, 0.12, 0.1))
+		s["bild"] = _balken(_zu3d(s["von"], float(s["h"])), _zu3d(s["ende"], float(s["ziel_h"])), DURCHSCHUSS_HUELLE if bm > 1.0 else fz, 0.035 * bm, 0.0)
+		if bm > 1.0 and s["bild"] != null:   # BE2: Durchschuss – weißer Kern im Glut-Strahl
+			var kern := _balken(_zu3d(s["von"], float(s["h"])), _zu3d(s["ende"], float(s["ziel_h"])), Color.WHITE, 0.012 * bm, 0.0)
+			_kern(kern)
+			if kern != null:
+				kern.reparent(s["bild"] as Node3D, true)
 	var m: MeshInstance3D = s["bild"]
 	if m == null:
 		return
@@ -887,6 +989,83 @@ func _einschlag_bild(wo: Vector2, h: float, g: Dictionary, an_brakk: bool) -> vo
 		return
 	var art := str(g["art"])
 	var farbe := _farbe(art)
-	_blitz(_zu3d(wo, h), farbe, 0.5 if art == "plasma" else (0.22 if an_brakk else 0.3))
+	var sch := BrakkGeschossbild.schema_von(art)
+	var wand := karte != null and not karte.ist_frei(karte.zelle_bei(wo))
+	if an_brakk or bild == null or art == "plasma" or art == "hf_kugel" \
+			or not bild.einschlag(_zu3d(wo, h), BrakkGeschossbild.farbe(sch) if sch != "" else farbe, wand):   # BE2: G4b-Sheets
+		_blitz(_zu3d(wo, h), farbe, 0.5 if art == "plasma" else (0.22 if an_brakk else 0.3))
 	if not an_brakk:
 		spiel.effekte.fx("treffer_p" if art != "laser" else "treffer_g", wo, 0.55 if art == "plasma" else 0.4)
+
+
+# ------------------------------------------------------------------ BE2 (2.12.): Hilfen
+
+## Heller Kern in einem Strahl: wird nach der Hülle gezeichnet (sonst verdeckt sie ihn).
+func _kern(m: MeshInstance3D) -> void:
+	if m != null:
+		(m.material_override as StandardMaterial3D).render_priority = 1
+
+
+func _schatten_zahl() -> int:
+	var z := 0
+	for g: Dictionary in geschosse:
+		if g.get("schatten") != null and is_instance_valid(g["schatten"]):
+			z += 1
+	for w: Dictionary in wuerfe:
+		if not bool(w.get("falle", false)) and w.get("schatten") != null and is_instance_valid(w["schatten"]):
+			z += 1
+	return z
+
+
+## Schleudersteine, die auf Brakk fliegen (effekte.wurf): Bodenschatten in Kupfer-Dunkel, wächst bis zur Landung.
+func _stein_schatten_weiter() -> void:
+	if spiel == null or _hd() == null or spiel.get("effekte") == null:
+		return
+	var z := _ziel()
+	var i := 0
+	if not z.is_empty():
+		for w: Array in spiel.effekte.wuerfe():
+			if str(w[5]) != "stein" or (w[1] as Vector2).distance_to(z["pos"]) > Werte.ZELLE * 2.0:
+				continue
+			var lage: Array = spiel.effekte.wurf_lage(w)
+			if not bool(lage[3]) or i >= SCHATTEN_MAX:
+				continue
+			if i >= _stein_schatten.size():
+				var m := MeshInstance3D.new()
+				var c := CylinderMesh.new()
+				c.top_radius = 0.26
+				c.bottom_radius = 0.26
+				c.height = 0.01
+				m.mesh = c
+				m.material_override = _leucht_mat(Color("180610"), 0.5)
+				_hd().add_child(m)
+				_stein_schatten.append(m)
+			var sm: MeshInstance3D = _stein_schatten[i]
+			var t := clampf(float(w[2]) / maxf(0.01, float(w[3])), 0.0, 1.0)
+			var h := float(z.get("fuss", 0.0)) if (lage[0] as Vector2).distance_to(z["pos"]) < Werte.ZELLE else 0.0
+			sm.position = _zu3d(lage[0] as Vector2, h + 0.03)
+			sm.scale = Vector3.ONE * lerpf(0.5, 1.2, t)
+			sm.visible = true
+			i += 1
+	for k in range(i, _stein_schatten.size()):
+		if is_instance_valid(_stein_schatten[k]):
+			(_stein_schatten[k] as Node3D).visible = false
+
+
+## BE2: Wo landet gleich etwas? [Punkt, Radius (Bildpunkte), Farbe, Restzeit] – für den Landekreis-Hinweis am unteren
+## Bildrand (ego_modus._landung_hinweis), wenn der Kreis unter Brakk und damit unter dem Bild liegt.
+func landepunkte() -> Array:
+	var aus: Array = []
+	for g: Dictionary in geschosse:
+		if bool(g["boden"]) and not bool(g.get("harmlos", false)):
+			var w: Dictionary = Werte.BRAKK_GESCHOSS[str(g["art"])]
+			var ende: Vector2 = (g["von"] as Vector2) + (g["r"] as Vector2) * float(g["lang"])
+			aus.append([ende, float(w.get("einschlag", 0.6)) * Werte.ZELLE, _farbe(str(g["art"])), (float(g["lang"]) - float(g["s"])) / float(g["tempo"])])
+	for w: Dictionary in wuerfe:
+		if float(w["schaden"]) > 0.0 or float(w["brand"]) > 0.0:
+			aus.append([w["nach"], float(w["r"]), Color("ff9a3d") if bool(w.get("falle", false)) else _farbe("plasma"), float(w["flug"]) - float(w["t"])])
+	if spiel != null and spiel.get("effekte") != null:
+		for w: Array in spiel.effekte.wuerfe():
+			if str(w[5]) == "stein" and bool((spiel.effekte.wurf_lage(w) as Array)[3]):   # erst nach dem Abwurf
+				aus.append([w[1], Werte.ZELLE * 0.7, STEIN_FARBE, (float(w[3]) - float(w[2])) / Werte.BRAKK_TEMPO])
+	return aus

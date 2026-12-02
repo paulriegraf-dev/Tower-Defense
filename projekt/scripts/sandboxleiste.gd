@@ -1,14 +1,13 @@
 extends Control
 ## Sandbox-Leiste (nur im Sandbox-Modus, nur in der Bauphase): Runde wählen, Gegner der nächsten Welle und
 ## Truppen je Fabrik einstellen, Basis versetzen, Checkpoint-Route. 16.11.: im Stil der neuen Oberfläche
-## (Metall, VT323, kleine Gegnerbilder), gezeichnet im UI-Raster (zweifach skaliert). Umschalt + −/+ = 5er-Schritte.
+## (seit 02.12., UI Block J9: Holo-Tafel, VT323, kleine Gegnerbilder), gezeichnet im UI-Raster (zweifach skaliert). Umschalt + −/+ = 5er-Schritte.
 ## Alte Fassung: _vor_sandbox/sandboxleiste.gd.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const TYPEN := ["hund", "sphaere", "fahne", "sprenger", "rauch", "belagerung", "schild", "sani", "schwarm"]
 const W := 150.0
 const ZEILE := 12.0
-const GOLD_HELL := Color("ffe9a8")
 
 var spiel: Node
 var _offen := true
@@ -30,7 +29,7 @@ func _process(_delta: float) -> void:
 	_maus = get_local_mouse_position()
 	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 2) * ZEILE + 60.0
 	size = Vector2(W, h)
-	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA, 32.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
+	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA, 36.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
 	queue_redraw()
 
 
@@ -38,6 +37,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for k: Array in _knoepfe:
 			if (k[0] as Rect2).has_point(event.position):
+				Ton.klick(self)
 				(k[1] as Callable).call()
 				accept_event()
 				return
@@ -50,10 +50,10 @@ func _schritt(d: int) -> int:
 
 func _draw() -> void:
 	_knoepfe = []
-	Stil.platte(self, Rect2(Vector2.ZERO, size), 4.0, Stil.METALL_DUNKEL, GOLD_HELL.darkened(0.25))
+	Stil.holo_insel(self, Rect2(Vector2.ZERO, size), Time.get_ticks_msec() / 1000.0)
 	# Kopf: Titel, auf-/zuklappen
 	var kopf := Rect2(4, 3, W - 8.0, 11)
-	Stil.schreibe(self, Vector2(8, 8.5), "Sandbox", Stil.NORMAL, GOLD_HELL)
+	Stil.titel(self, Vector2(14, 9), "Sandbox", Stil.NORMAL, Color.WHITE if kopf.has_point(_maus) else Stil.HOLO_TEXT)
 	_dreieck(Vector2(W - 12.0, 8.5), _offen)
 	_knoepfe.append([kopf, func(): _offen = not _offen])
 	if not _offen:
@@ -65,21 +65,21 @@ func _draw() -> void:
 		anzahl[g["typ"]] = g["anzahl"]
 	_zeile(y, "", "Runde", str(spiel.welle), false, func(d: int): spiel.sandbox_springe(spiel.welle + _schritt(d)))
 	y += ZEILE
-	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Stil.RAHMEN)
+	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	y += 3.0
 	for typ: String in TYPEN:
 		_zeile(y, typ, Werte.GEGNER[typ]["name"], str(int(anzahl.get(typ, 0))), spiel.sandbox_gegner.has(typ), func(d: int): spiel.sandbox_aendere_gegner(typ, _schritt(d)))
 		y += ZEILE
-	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Stil.RAHMEN)
+	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	y += 3.0
 	_zeile(y, "", "Truppen je Fabrik", str(spiel.truppen_limit(Karte.KEINE)), false, func(d: int): spiel.sandbox_truppen = clampi(spiel.sandbox_truppen + _schritt(d), -2, 9))
 	y += ZEILE + 3.0
 	# Basis
-	Stil.schreibe(self, Vector2(8, y + 5.0), "Basis", Stil.KLEIN, Stil.TEXT_BLASS)
+	Stil.schreibe(self, Vector2(8, y + 5.0), "Basis", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 	y += 10.0
 	var x := 6.0
 	for wahl: Array in [["fest", "fest"], ["rechts", "rechts"], ["ueberall", "überall"], ["klick", "setzen"]]:
-		var bw := Stil.breite(wahl[1], Stil.KLEIN) + 6.0
+		var bw := ceilf(Stil.breite(wahl[1], Stil.KLEIN)) + 7.0
 		var r := Rect2(x, y, bw, 10)
 		var an: bool = spiel.basis_art == wahl[0]
 		_chip(r, wahl[1], an)
@@ -104,27 +104,27 @@ func _zeile(y: float, typ: String, text: String, wert: String, geaendert: bool, 
 	if typ != "":
 		_figur(typ, Vector2(x + 4.0, y + ZEILE - 1.0))
 		x += 11.0
-	Stil.schreibe(self, Vector2(x, y + ZEILE / 2.0), text, Stil.KLEIN, Stil.TEXT)
+	Stil.schreibe(self, Vector2(x, y + ZEILE / 2.0), text, Stil.KLEIN, Stil.HOLO_TEXT)
 	var minus := Rect2(W - 50.0, y + 1.0, 10, ZEILE - 2.0)
 	var plus := Rect2(W - 16.0, y + 1.0, 10, ZEILE - 2.0)
 	for k: Array in [[minus, "−", -1], [plus, "+", 1]]:
 		var r: Rect2 = k[0]
 		var drueber := r.has_point(_maus)
-		Stil.platte(self, r, 1.5, Stil.METALL_TIEF, Stil.LEUCHT if drueber else Stil.RAHMEN)
-		Stil.schreibe_mittig(self, r.get_center(), k[1], Stil.KLEIN, Stil.LEUCHT if drueber else Stil.TEXT)
+		Stil.holo_feld(self, r, drueber)
+		Stil.schreibe_mittig(self, r.get_center(), k[1], Stil.KLEIN, Color.WHITE if drueber else Stil.HOLO_TEXT)
 		_knoepfe.append([r, aendere.bind(k[2])])
-	Stil.schreibe_mittig(self, Vector2(W - 28.0, y + ZEILE / 2.0), wert, Stil.KLEIN, GOLD_HELL if geaendert else Stil.TEXT)
+	Stil.schreibe_mittig(self, Vector2(W - 28.0, y + ZEILE / 2.0), wert, Stil.KLEIN, Stil.LEUCHT if geaendert else Color.WHITE)
 
 
 func _chip(r: Rect2, text: String, an: bool) -> void:
 	var drueber := r.has_point(_maus)
-	Stil.platte(self, r, 1.5, Color(GOLD_HELL, 0.15) if an else Stil.METALL_TIEF, GOLD_HELL if an else (Stil.LEUCHT if drueber else Stil.RAHMEN))
-	Stil.schreibe(self, Vector2(r.position.x + 3.0, r.get_center().y), text, Stil.KLEIN, GOLD_HELL if an else Stil.TEXT)
+	Stil.holo_feld(self, r, an or drueber, Stil.HOLO, Color(Stil.LEUCHT, 0.95) if an else Color(0, 0, 0, 0))
+	Stil.schreibe(self, Vector2(r.position.x + 4.0, r.get_center().y), text, Stil.KLEIN, Color.WHITE if an or drueber else Color(Stil.HOLO_TEXT, 0.8))
 
 
 func _dreieck(m: Vector2, offen: bool) -> void:
 	var p := PackedVector2Array([m + Vector2(-3, -1.5), m + Vector2(3, -1.5), m + Vector2(0, 2)]) if offen else PackedVector2Array([m + Vector2(-1.5, -3), m + Vector2(2, 0), m + Vector2(-1.5, 3)])
-	draw_colored_polygon(p, GOLD_HELL)
+	draw_colored_polygon(p, Stil.HOLO_TEXT)
 
 
 ## Kleine Gegnerfigur (Standbild), Füße auf `fuss`, ca. 10 UI-Pixel hoch.

@@ -4,17 +4,18 @@ extends CanvasLayer
 ## Armee-Ansicht aus „Mordors Schatten“. Vorn Rang 1, dahinter Rang 2 und 3; Rang 4 und der Herausforderer (hat noch
 ## keiner den Titel: der mit der besten Bilanz) stehen auf dem Podest. Versetzte stehen grau am Rand, Ausgeschaltete sind ein leerer
 ## Platz mit Namensschild. Klick oder Pfeiltasten wählen: Die Figur tritt vor, die Kamera fährt heran, rechts die Karte.
-## Erreichbar aus dem Startmenü und aus dem Bericht. Liest nur – kein Spielzustand wird verändert; einzige Ausnahme
-## (26.11., Paul): „Meistgesuchte zurücksetzen“ unten neben „Zurück“ (vorher in den Einstellungen; zweiter Klick löscht).
+## Erreichbar aus dem Startmenü und aus dem Bericht. Liest nur – kein Spielzustand wird verändert. Sonde 7 steht hier nie.
+## 02.12. (Block N, Paul): Teile in eigenen Dateien – hangar_tafeln.gd (Steckbrief, Akten, Namen, Stempel), hangar_deko.gd
+## (Monitore, Bodenlichter, Funken, Drohne), hangar_schau.gd (was sich seit dem letzten Besuch geändert hat). Den Knopf
+## „Meistgesuchte zurücksetzen“ gibt es nicht mehr (vergessen() bleibt ohne Knopf).
 
 signal geschlossen
 signal zurueckgesetzt
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const LILA := Color("a86bff")
-const KARTE := Rect2(372, 34, 256, 300)     # UI-Raster 640×360
-const ZURUECK := Rect2(14, 330, 78, 18)
-const WEG := Rect2(98, 330, 176, 18)        # 26.11.: Meistgesuchte zurücksetzen
+const ZURUECK := Rect2(14, 330, 78, 18)     # UI-Raster 640×360
+const AKTEN := Rect2(98, 330, 78, 18)       # 02.12. (N6): Befehl-24-Karten aus [I]
 ## Reihen: Tiefe (z), Höhe (Stufe), seitlicher Versatz. 4 = Podest.
 const REIHEN := {1: [1.7, 0.0, 0.0], 2: [-0.9, 0.35, -1.15], 3: [-3.4, 0.7, 1.15], 4: [-6.3, 2.35, 0.0]}
 const PODEST_GROESSE := 1.25                 # wer oben steht, ist etwas größer und gut zu sehen
@@ -24,27 +25,31 @@ const SCHRITTE := 1.2                        # so weit tritt die gewählte Figur
 const KAMERA := Vector3(0.0, 6.3, 11.2)
 const BLICK := Vector3(0.0, 1.75, -2.0)
 const VERSETZT_MAX := 6
-## C1 (26.11., Paul): aus dem Bericht geöffnet treten die in diesem Lauf Beförderten nacheinander vor
-const AUFTRITT_WARTEN := 0.6                 # erst kommt die Kamera zur Ruhe …
-const AUFTRITT_SEK := 1.7                    # … dann je Figur so lange: vortreten, Winkel leuchtet, Schild, zurück
-const AUFTRITT_LEUCHT := 0.35                # nach so viel Vortreten leuchtet der Winkel auf
-const AUFTRITT_ZURUECK := 1.3                # ab hier tritt sie zurück
-const AUFTRITT_GOLD := Color("ffd27a")
+const VERSETZT_GROESSE := 0.74
+const GRAU := Color(0.42, 0.42, 0.48)        # Versetzte
+## 02.12. (N3): Ein Bildpunkt der Figur ist immer eine ganze Zahl Bildschirmpixel groß; in der Nahaufnahme NAH_MAL
+## UI-Pixel (bei 1080p 12 Bildschirmpixel). Der Raum wird in echter Bildschirmauflösung gerendert (bis RENDER_MAX × 720 Zeilen).
+const NAH_MAL := 4
+const NAH := Vector3(2.66, 1.23, 6.81)       # Kamera zur gewählten Figur (sie steht links, rechts ist Platz für die Karte)
+const NAH_BLICK := Vector3(2.66, 1.1, 0.0)
+const RENDER_MAX := 2.0
+const RAND_FARBE := Color("d9c8ff")          # Kontur und Randlicht
 ## H5 (1.12.): die Figur tritt mit Lauf-Bildern vor (statt zu gleiten), im Stehen atmet sie in eigenen Bildern;
 ## Boden, Wände und Requisiten aus Hangar-Teilen (PixelLab, Palette) – fehlt ein Bild, bleibt der alte Kasten.
 const GEHEN := 2.4                           # Schritttempo beim Vortreten (Einheiten je Sekunde)
 const LAUF_BPS := 12.0                       # Lauf-Bilder je Sekunde
 const STEHEN_BPS := 4.0                      # Atem-Bilder je Sekunde
 const TEILE := "res://assets/neu/hangar/"
+const FIGUR_SHADER := preload("res://scripts/hangar_figur.gdshader")
 const BOSS_BLATT := {"scharfschuetze": NemesisBossScharf.BLATT, "technogunner": NemesisBossGunner.BLATT, "plasmawerfer": NemesisBossPlasma.BLATT}
 
 var figuren: Array = []        # je {"p", "was": "aktiv"|"versetzt", "datum", "reihe", "ort", "ziel", "knoten", "sprite", "hoehe", "phase", "dreh", "winkel"}
+var gaeste: Array = []         # 02.12. (N5): Figuren der Schau, die nicht in der Liste stehen (Ausgeschaltete, gehen gleich ab)
 var aufstiege: Dictionary = {} # vor dem Öffnen gesetzt (Bericht): Personen-ID -> „befördert“ / „Rang 2 → 3“
-var kommandantin := false      # C3: vor dem Öffnen gesetzt (Bericht) – Sonde 7 wurde vertrieben, sie steht auf dem Podest
-var auftritte: Array = []      # Indizes in `figuren`, die noch vortreten
-var auftritt_protokoll: Array = []   # Prüfung: je {"i", "text"}
-var _auftritt_t := -AUFTRITT_WARTEN
-var _auftritt_schild: Label3D = null
+var schau := HangarSchau.new()
+var deko: HangarDeko = null
+var tafeln: HangarTafeln = null
+var akten_offen := false
 var gewaehlt := -1
 var kamera: Camera3D = null
 var _blick := BLICK
@@ -56,7 +61,7 @@ var _ui: Control = null
 var _maus := Vector2(-100, -100)
 var _t := 0.0
 var _sofort := false           # Prüfung: Fahrten ohne Übergang
-var _weg_frage := false        # 26.11.: erster Klick auf „Meistgesuchte zurücksetzen“ fragt, der zweite löscht
+var _st := 1.0                 # Bildschirmpixel je Spielpixel (1280×720), mit denen der Raum gerendert wird
 
 
 func _init() -> void:
@@ -67,6 +72,7 @@ func _init() -> void:
 func _ready() -> void:
 	_halter = SubViewportContainer.new()
 	_halter.stretch = true
+	_halter.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_halter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_halter)
 	_viewport = SubViewport.new()
@@ -92,20 +98,30 @@ func _ready() -> void:
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.draw.connect(_male)
 	add_child(_ui)
+	tafeln = HangarTafeln.new(self, _ui)
 	_groesse()
 	_raum()
-	_besetzen(Nemesis.meistgesuchte(), Nemesis.ehemalige())
-	for i in figuren.size():   # Podest zuerst, dann nach vorn (Reihenfolge von _besetzen)
-		var f: Dictionary = figuren[i]
-		if str(f["was"]) == "aktiv" and aufstiege.has(int((f["p"] as Dictionary).get("id", -1))):
-			auftritte.append(i)
+	deko = HangarDeko.new()
+	_welt.add_child(deko)
+	deko.einrichten(self)
+	var personen := Nemesis.meistgesuchte()
+	var ehemalige := Nemesis.ehemalige()
+	_besetzen(personen, ehemalige)
+	deko.besetzen(figuren)
+	schau.einrichten(self, HangarSchau.aenderungen(personen, ehemalige, HangarSchau.stand_lesen(), aufstiege))
+	HangarSchau.stand_schreiben(personen)   # gezeigt wird jede Änderung nur einmal
 	_kamera_stellen(1.0)
+	for f: Dictionary in figuren + gaeste:
+		_bild_stellen(f, 1.0)
 
 
 func _groesse() -> void:
 	var g := get_viewport().get_visible_rect().size
-	if _halter.size != g:
-		_halter.size = g
+	_st = clampf(Stil.skala() / Stil.UI_SKALA, 0.5, RENDER_MAX)
+	var echt := (g * _st).round()
+	if _halter.size != echt:   # 02.12. (N3): echte Bildschirmpixel, kein Hochskalieren des fertigen Bilds
+		_halter.size = echt
+		_halter.scale = g / echt
 		_fang.size = g
 	SichererRand.einpassen(_ui, Stil.UI_SKALA)
 
@@ -261,8 +277,6 @@ func _besetzen(personen: Array, ehemalige: Array) -> void:
 	for p: Dictionary in personen:
 		var r := 4 if int(p["rang"]) >= Werte.NEMESIS_RANG_MAX or p == oben else clampi(int(p["rang"]), 1, 3)
 		(reihen[r] as Array).append(p)
-	if kommandantin:
-		(reihen[4] as Array).push_front(Nemesis.sonde_person())
 	var orte := reihen_plaetze({1: (reihen[1] as Array).size(), 2: (reihen[2] as Array).size(), 3: (reihen[3] as Array).size(), 4: (reihen[4] as Array).size()})
 	for r: int in [4, 3, 2, 1]:   # Reihenfolge der Pfeiltasten: Podest zuerst, dann nach vorn
 		var liste: Array = reihen[r]
@@ -311,8 +325,6 @@ static func reihen_plaetze(je: Dictionary) -> Dictionary:
 ## Das Truppenblatt einer Person im Look (Elite-Aussehen wie im Feld). H5: der Herausforderer im Boss-Blatt (wie in der
 ## Arena), dazu – wenn es sie gibt – die Atem-Bilder (`<blatt>_stehen.png`) und die Zahl der Lauf-Bilder (Zeile 1).
 static func blatt_von(p: Dictionary) -> Dictionary:
-	if bool(p.get("sonde", false)):
-		return {"tex": load(NemesisBossSonde.BILD) as Texture2D, "zelle": 96}   # C3: Platzhalter bis zu den Generierungen
 	var art := str(p.get("art", "technogunner"))
 	var d: Dictionary = Werte.grafik_daten(Werte.grafik_einheit(Werte.einheit_daten(art, 4, ""), art, 4))
 	var zelle := int(d.get("zelle", 48))
@@ -329,61 +341,60 @@ static func blatt_von(p: Dictionary) -> Dictionary:
 	return aus
 
 
-func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3) -> void:
+func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3) -> Dictionary:
 	var knoten := Node3D.new()
 	knoten.position = ort
 	_welt.add_child(knoten)
 	var f := {"p": p, "was": was, "datum": datum, "reihe": reihe, "ort": ort, "ziel": ort, "knoten": knoten, "sprite": null,
-		"hoehe": 0.6, "ton": Color.WHITE, "phase": randf() * TAU, "dreh": 3.0 + randf() * 6.0, "winkel": null}
+		"hoehe": 0.6, "ton": Color.WHITE, "phase": randf() * TAU, "dreh": 3.0 + randf() * 6.0, "winkel": null,
+		"auftauchen": 1.0, "weiss": 0.0, "winkel_hub": 0.0, "neu": false, "schatten": null}
 	var bild := blatt_von(p)
 	var zelle := int(bild["zelle"])
 	var tex: Texture2D = bild["tex"]
 	var benutzt := tex.get_image().get_region(Rect2i(0, 0, zelle, zelle)).get_used_rect()
 	f["blatt"] = tex
 	f["zelle"] = zelle
-	f["lauf"] = int(bild.get("lauf", 0)) if was == "aktiv" else 0
+	f["lauf"] = int(bild.get("lauf", 0))
 	f["stand"] = int(bild.get("stand", 1))
 	f["stehen"] = bild.get("stehen") if was == "aktiv" else null
+	if f["stehen"] != null:   # im Stehen kann etwas (Antenne) höher ragen
+		var oben := (f["stehen"] as Texture2D).get_image().get_region(Rect2i(0, 0, zelle, zelle)).get_used_rect().position.y
+		benutzt = Rect2i(benutzt.position.x, mini(oben, benutzt.position.y), benutzt.size.x, benutzt.end.y - mini(oben, benutzt.position.y))
 	var s := Sprite3D.new()
 	s.texture = tex if f["stehen"] == null else f["stehen"]
 	s.region_enabled = true
 	s.region_rect = Rect2(0, 0, zelle, zelle)
 	s.pixel_size = PIXEL
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	var stoff := ShaderMaterial.new()   # 02.12. (N3): bildschirmparallel, Kontur und Randlicht
+	stoff.shader = FIGUR_SHADER
+	s.material_override = stoff
 	s.offset = Vector2(0, benutzt.end.y - zelle / 2.0)   # die Füße stehen auf dem Boden
 	s.flip_h = ort.x > 0.1   # die Blätter schauen nach rechts: rechts im Raum zur Mitte drehen
 	knoten.add_child(s)
 	f["sprite"] = s
 	f["blickt"] = s.flip_h
-	var hoch := float(benutzt.size.y) * PIXEL
-	f["hoehe"] = hoch
-	var farbe := Nemesis.umriss_farbe(p)
+	f["benutzt"] = benutzt
+	f["hoehe"] = float(benutzt.size.y) * PIXEL
 	if was == "versetzt":
-		s.modulate = Color(0.42, 0.42, 0.48)
-		f["ton"] = s.modulate
-		knoten.scale = Vector3.ONE * 0.74
-		_schild(knoten, "%s\n%s" % [str(p.get("name", "?")), tr("versetzt")], hoch + 0.45, Color("9aa0b0"), 22)
-		var schatten := _scheibe(0.6, Color(0, 0, 0, 0.45))
-		knoten.add_child(schatten)
+		f["ton"] = GRAU
+		s.modulate = GRAU
+		knoten.scale = Vector3.ONE * VERSETZT_GROESSE
+		f["schatten"] = _scheibe(0.6, Color(0, 0, 0, 0.45))
 	else:
-		knoten.add_child(_scheibe(0.75, Color(0, 0, 0, 0.5)))
+		f["schatten"] = _scheibe(0.75, Color(0, 0, 0, 0.5))
 		var winkel := Sprite3D.new()
 		winkel.texture = Nemesis.rangwinkel(int(p.get("rang", 1)))
 		winkel.pixel_size = 0.03
 		winkel.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		winkel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		winkel.position = Vector3(0, hoch + 0.12 + winkel.texture.get_height() * 0.015, 0)
 		knoten.add_child(winkel)
 		f["winkel"] = winkel
-		var text := Nemesis.name_mit_titel(p) if bool(p.get("sonde", false)) else "%s %s" % [Nemesis.dienstgrad(p), str(p["name"])]
-		if str(p.get("beiname", "")) != "":
-			text += "\n‚%s‘" % str(p["beiname"])
-		_schild(knoten, text, hoch + 0.35 + winkel.texture.get_height() * 0.03 + 0.18, farbe.lightened(0.3), 21)
+	knoten.add_child(f["schatten"] as Node)
 	if reihe == 4:
-		knoten.scale = Vector3.ONE * PODEST_GROESSE * (0.55 if bool(p.get("sonde", false)) else 1.0)   # C3: ihr Bild ist doppelt so groß
+		knoten.scale = Vector3.ONE * PODEST_GROESSE
 	figuren.append(f)
+	return f
 
 
 func _scheibe(radius: float, farbe: Color) -> MeshInstance3D:
@@ -399,69 +410,94 @@ func _scheibe(radius: float, farbe: Color) -> MeshInstance3D:
 	return m
 
 
-func _schild(an: Node3D, text: String, hoehe: float, farbe: Color, schrift: int) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = schrift
-	l.outline_size = 8
-	l.outline_modulate = Color(0.05, 0.03, 0.08, 0.95)
-	l.modulate = farbe
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.render_priority = 2
-	l.outline_render_priority = 1
-	l.pixel_size = 0.0078
-	l.position = Vector3(0, hoehe, 0)
-	an.add_child(l)
-
-
 # ------------------------------------------------------------------ Wahl und Bewegung
 
 func waehle(i: int) -> void:
 	if i < -1 or i >= figuren.size() or i == gewaehlt:
 		return
-	_auftritt_ende()   # wer selbst wählt, braucht die Vorstellung nicht mehr
+	schau.ueberspringen()   # wer selbst wählt, braucht die Vorstellung nicht mehr
 	if gewaehlt >= 0:
 		(figuren[gewaehlt] as Dictionary)["ziel"] = (figuren[gewaehlt] as Dictionary)["ort"]
 	gewaehlt = i
 	if i >= 0:
 		var f: Dictionary = figuren[i]
 		f["ziel"] = (f["ort"] as Vector3) + Vector3(0, 0, SCHRITTE)
-		Ton.spiele(self, "ui-klick", -6.0)
+		if str(f["was"]) == "versetzt":
+			f["ziel"] = Vector3((f["ort"] as Vector3).x, 0.0, 0.8)   # vor die Stufen, die sonst die Beine verdecken
+		Ton.spiele(self, "ui-fenster-auf", 0.0, 0.0, "ui-klick")
+		tafeln.karte_auf()
+	else:
+		Ton.spiele(self, "ui-fenster-zu")
 	_sicht()
 	if _sofort:
 		_kamera_stellen(1.0)
 	_ui.queue_redraw()
 
 
-## Nahaufnahme: Was vor der gewählten Figur steht, verschwindet, der Rest tritt zurück; die Schilder machen der Karte Platz.
+## Nahaufnahme: Was vor der gewählten Figur steht, verschwindet, der Rest tritt zurück (die Namen blendet _male aus).
 func _sicht() -> void:
 	for i in figuren.size():
 		var f: Dictionary = figuren[i]
 		var knoten: Node3D = f["knoten"]
 		var vorn := gewaehlt >= 0 and i != gewaehlt and (f["ort"] as Vector3).z > (figuren[gewaehlt]["ziel"] as Vector3).z - 1.0
 		knoten.visible = not vorn
-		for kind: Node in knoten.get_children():
-			if kind is Label3D:
-				(kind as Label3D).visible = gewaehlt < 0
 		var s: Sprite3D = f["sprite"]
 		if s != null:
 			var grund: Color = f["ton"]
 			s.modulate = grund if gewaehlt < 0 or i == gewaehlt else grund.darkened(0.55)
 
 
-## Kamera: Übersicht oder nah an der gewählten Figur (sie steht links, rechts ist Platz für die Karte).
+## Wohin die Kamera will: [Ort, Blickpunkt] – Übersicht oder nah an der gewählten Figur.
+func _kamera_ziel() -> Array:
+	if gewaehlt < 0:
+		return [KAMERA, BLICK]
+	var z: Vector3 = (figuren[gewaehlt] as Dictionary)["ziel"]
+	return [z + NAH, z + NAH_BLICK]
+
+
 func _kamera_stellen(anteil: float) -> void:
-	var ort := KAMERA
-	var blick := BLICK
-	if gewaehlt >= 0:
-		var f: Dictionary = figuren[gewaehlt]
-		var z: Vector3 = f["ziel"]
-		blick = z + Vector3(1.45, 1.1, 0.0)
-		ort = z + Vector3(1.45, 1.95, 4.7)
-	kamera.position = kamera.position.lerp(ort, anteil)
-	_blick = _blick.lerp(blick, anteil)
+	var ziel := _kamera_ziel()
+	kamera.position = kamera.position.lerp(ziel[0], anteil)
+	_blick = _blick.lerp(ziel[1], anteil)
+	if kamera.position.distance_to(ziel[0]) < 0.004:   # ganz ankommen: nur dann ist jeder Bildpunkt genau gleich groß
+		kamera.position = ziel[0]
+		_blick = ziel[1]
 	kamera.look_at(_blick, Vector3.UP)
+
+
+## 02.12. (N3): Bildpunktgröße so, dass ein Bildpunkt der Figur am Ende der Kamerafahrt eine ganze Zahl Bildschirmpixel
+## misst; dazu Kontur (1 UI-Pixel breit), Höhe, Abzeichen und die Farben für den Figuren-Shader.
+func _bild_stellen(f: Dictionary, anteil: float) -> void:
+	var s: Sprite3D = f["sprite"]
+	var knoten: Node3D = f["knoten"]
+	var ziel := _kamera_ziel()
+	var tiefe := ((f["ziel"] as Vector3) - (ziel[0] as Vector3)).dot(((ziel[1] as Vector3) - (ziel[0] as Vector3)).normalized())
+	var je_einheit := float(_halter.size.y) / (2.0 * tan(deg_to_rad(kamera.fov) / 2.0)) / maxf(tiefe, 0.5)
+	var natur := PIXEL * knoten.scale.x * je_einheit
+	var ui_pixel := Stil.UI_SKALA * _st
+	var mal := maxf(1.0, roundf(natur))
+	if gewaehlt >= 0 and f == figuren[gewaehlt]:
+		mal = maxf(1.0, floorf(NAH_MAL * ui_pixel + 0.01))
+	s.pixel_size = lerpf(s.pixel_size, PIXEL * mal / maxf(natur, 0.001), anteil)
+	if absf(s.pixel_size * natur / PIXEL - mal) < 0.01:
+		s.pixel_size = PIXEL * mal / natur
+	f["mal"] = mal
+	f["hoehe"] = float((f["benutzt"] as Rect2i).size.y) * s.pixel_size
+	var winkel: Sprite3D = f["winkel"]
+	if winkel != null:
+		winkel.pixel_size = s.pixel_size * ceilf(mal * 0.5) / mal
+		winkel.position.y = float(f["hoehe"]) + 0.12 + winkel.texture.get_height() * winkel.pixel_size * 0.5 + float(f["winkel_hub"])
+	(f["schatten"] as Node3D).visible = float(f["auftauchen"]) > 0.3
+	var m := s.material_override as ShaderMaterial
+	var g := s.texture.get_size()
+	m.set_shader_parameter("bild", s.texture)
+	m.set_shader_parameter("feld", Vector4(s.region_rect.position.x / g.x, s.region_rect.position.y / g.y, s.region_rect.end.x / g.x, s.region_rect.end.y / g.y))
+	m.set_shader_parameter("mitte", s.offset * s.pixel_size)
+	m.set_shader_parameter("ton", s.modulate)
+	m.set_shader_parameter("rand", Color(RAND_FARBE, 0.95 if gewaehlt >= 0 and f == figuren[gewaehlt] else (0.5 if gewaehlt < 0 and str(f["was"]) == "aktiv" else 0.12)))
+	m.set_shader_parameter("weit", maxf(1.0, roundf(ui_pixel if gewaehlt >= 0 else ui_pixel * 0.5)) / mal)
+	m.set_shader_parameter("auftauchen", float(f["auftauchen"]))
+	m.set_shader_parameter("weiss", float(f["weiss"]))
 
 
 func _process(delta: float) -> void:
@@ -469,8 +505,9 @@ func _process(delta: float) -> void:
 	_t += echt
 	_groesse()
 	var w := 1.0 - exp(-echt * 9.0)
-	for i in figuren.size():
-		var f: Dictionary = figuren[i]
+	var alle := figuren + gaeste
+	for i in alle.size():
+		var f: Dictionary = alle[i]
 		var knoten: Node3D = f["knoten"]
 		var ziel: Vector3 = f["ziel"]
 		var lauf := int(f.get("lauf", 0))
@@ -480,9 +517,11 @@ func _process(delta: float) -> void:
 		else:
 			knoten.position = knoten.position.lerp(ziel, 1.0 if _sofort else w)
 		var s: Sprite3D = f["sprite"]
-		if s == null or str(f["was"]) != "aktiv":
-			continue
 		var z := int(f.get("zelle", 48))
+		if str(f["was"]) != "aktiv" and not geht:   # Versetzte und Abgänge stehen still
+			s.texture = f["blatt"]
+			s.region_rect = Rect2(0, 0, z, z)
+			continue
 		var stehen: Texture2D = f.get("stehen")
 		if geht:
 			s.texture = f["blatt"]
@@ -501,83 +540,51 @@ func _process(delta: float) -> void:
 		else:
 			s.texture = f["blatt"]
 			s.region_rect = Rect2(0, 0, z, z)
-			s.scale = Vector3(1.0, 1.0 + 0.022 * sin(_t * 1.9 + float(f["phase"])), 1.0)   # atmen
+			s.scale = Vector3(1.0, 1.0 + (0.0 if i == gewaehlt else 0.022 * sin(_t * 1.9 + float(f["phase"]))), 1.0)   # atmen (nah: ganze Bildpunkte)
 		f["dreh"] = float(f["dreh"]) - echt   # gelegentlich den Kopf zur anderen Seite drehen
 		if float(f["dreh"]) <= 0.0:
 			s.flip_h = not bool(f["blickt"]) if s.flip_h == bool(f["blickt"]) else bool(f["blickt"])
 			f["dreh"] = 1.3 if s.flip_h != bool(f["blickt"]) else 4.0 + randf() * 6.0
 		if i == gewaehlt or geht:
 			s.flip_h = bool(f["blickt"])
-	_auftritt_weiter(echt)
+	schau.weiter(echt)
+	deko.weiter(echt)
 	_kamera_stellen(1.0 if _sofort else w)
+	var dran := schau.figur()
+	for f: Dictionary in figuren + gaeste:
+		if gewaehlt < 0:   # Schau: alle anderen treten zurück
+			var ton: Color = f["ton"]
+			(f["sprite"] as Sprite3D).modulate = ton if dran.is_empty() or f == dran or str(f["was"]) == "ausgeschaltet" else ton.darkened(0.45)
+		_bild_stellen(f, 1.0 if _sofort else w)
 	_ui.queue_redraw()
 
 
-# ------------------------------------------------------------------ Beförderte treten vor (C1)
+## Beam wie in Befehl 24: Lichtsäule, aufsteigende Pixelfunken und der Klang „beamen“ (befehl24_objekte.gd).
+func beam(fuss: Vector3) -> void:
+	for teil: Array in [[1.5, 0.12], [1.0, 0.16], [0.35, 0.5]]:   # weicher Rand, heller Kern
+		var saeule := _kasten(Vector3(float(teil[0]), 8.0, float(teil[0])), Order24.TECHNO_FARBE, fuss + Vector3(0, 4.0, 0))
+		var stoff := _stoff(Color(Order24.TECHNO_FARBE, float(teil[1])), true)
+		stoff.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		saeule.material_override = stoff
+		var tw := saeule.create_tween()
+		tw.set_ignore_time_scale(true)
+		tw.tween_property(saeule, "scale", Vector3(0.2, 1.0, 0.2), 0.8).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(stoff, "albedo_color:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
+		tw.tween_callback(saeule.queue_free)
+	Befehl24Objekte.funken(_welt, fuss + Vector3(0, 0.1, 0.2), Order24.TECHNO_FARBE)
+	Ton.spiele(self, Befehl24Objekte.beam_klang(), -6.0)
 
-## Je Beförderter: zwei Schritte vor, der Rangwinkel leuchtet golden auf (mit Ton), über dem Kopf „befördert“ bzw.
-## „Rang 2 → 3“, dann zurück in die Reihe und der Nächste.
-func _auftritt_weiter(echt: float) -> void:
-	if auftritte.is_empty():
-		return
-	var vorher := _auftritt_t
-	_auftritt_t += echt
-	if _auftritt_t < 0.0:
-		return
-	var i: int = auftritte[0]
-	var f: Dictionary = figuren[i]
+
+## Punkt einer Figur im UI-Raster: 0 = Füße, 1 = über Kopf und Abzeichen. Hinter der Kamera: (-999, -999).
+func ui_ort(f: Dictionary, anteil: float) -> Vector2:
 	var knoten: Node3D = f["knoten"]
-	if vorher <= 0.0:
-		f["ziel"] = (f["ort"] as Vector3) + Vector3(0, 0, SCHRITTE)
-	if vorher < AUFTRITT_LEUCHT and _auftritt_t >= AUFTRITT_LEUCHT:
-		var text := str(aufstiege.get(int((f["p"] as Dictionary).get("id", -1)), ""))
-		auftritt_protokoll.append({"i": i, "text": text})
-		Ton.spiele(self, "alert", -5.0)
-		var winkel: Sprite3D = f["winkel"]
-		if winkel != null:
-			var tw := winkel.create_tween()
-			tw.set_ignore_time_scale(true)
-			winkel.modulate = AUFTRITT_GOLD * 1.8
-			winkel.scale = Vector3.ONE * 1.9
-			tw.tween_property(winkel, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.parallel().tween_property(winkel, "modulate", Color.WHITE, 0.9)
-		_auftritt_schild = Label3D.new()
-		_auftritt_schild.text = text
-		_auftritt_schild.font_size = 26
-		_auftritt_schild.outline_size = 8
-		_auftritt_schild.outline_modulate = Color(0.05, 0.03, 0.08, 0.95)
-		_auftritt_schild.modulate = AUFTRITT_GOLD
-		_auftritt_schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_auftritt_schild.no_depth_test = true
-		_auftritt_schild.render_priority = 3
-		_auftritt_schild.pixel_size = 0.0078
-		_auftritt_schild.position = Vector3(0, float(f["hoehe"]) + 1.05, 0)
-		knoten.add_child(_auftritt_schild)
-	if vorher < AUFTRITT_ZURUECK and _auftritt_t >= AUFTRITT_ZURUECK:
-		f["ziel"] = f["ort"]
-	if _auftritt_t >= AUFTRITT_SEK:
-		_schild_weg()
-		auftritte.pop_front()
-		_auftritt_t = 0.0 if not auftritte.is_empty() else -AUFTRITT_WARTEN
-
-
-## Vorstellung abbrechen: wer gerade vorn steht, geht zurück.
-func _auftritt_ende() -> void:
-	if auftritte.is_empty():
-		return
-	var f: Dictionary = figuren[auftritte[0]]
-	f["ziel"] = f["ort"]
+	var hoch := float(f["hoehe"]) + 0.1
 	if f["winkel"] != null:
-		(f["winkel"] as Sprite3D).modulate = Color.WHITE
-		(f["winkel"] as Sprite3D).scale = Vector3.ONE
-	_schild_weg()
-	auftritte.clear()
-
-
-func _schild_weg() -> void:
-	if _auftritt_schild != null and is_instance_valid(_auftritt_schild):
-		_auftritt_schild.queue_free()
-	_auftritt_schild = null
+		hoch += (f["winkel"] as Sprite3D).texture.get_height() * (f["winkel"] as Sprite3D).pixel_size
+	var ort := knoten.position + Vector3(0, hoch * knoten.scale.x * anteil, 0)
+	if kamera.is_position_behind(ort):
+		return Vector2(-999, -999)
+	return _ui_punkt(kamera.unproject_position(ort) * _halter.scale)
 
 
 ## Rechteck einer Figur auf dem Bildschirm (Spielfläche 1280×720); leer, wenn sie hinter der Kamera steht.
@@ -589,8 +596,8 @@ func rechteck(i: int) -> Rect2:
 	var kopf := fuss + Vector3(0, float(f["hoehe"]) * groesse + (0.35 if str(f["was"]) == "aktiv" else 0.2), 0)
 	if kamera.is_position_behind(fuss) or kamera.is_position_behind(kopf):
 		return Rect2()
-	var a := kamera.unproject_position(kopf)
-	var b := kamera.unproject_position(fuss)
+	var a := kamera.unproject_position(kopf) * _halter.scale
+	var b := kamera.unproject_position(fuss) * _halter.scale
 	var h := maxf(24.0, b.y - a.y)
 	var breit := h * 0.8
 	return Rect2(b.x - breit / 2.0, b.y - h, breit, h + 8.0)
@@ -619,18 +626,39 @@ func klick(punkt: Vector2) -> void:
 	if ZURUECK.has_point(u):
 		zu()
 		return
-	if WEG.has_point(u) and not Nemesis.meistgesuchte().is_empty():
-		if not _weg_frage:
-			_weg_frage = true
-			return
-		Nemesis.zuruecksetzen()   # 26.11.: aus den Einstellungen hierher (Paul)
-		zurueckgesetzt.emit()
-		zu()
+	if AKTEN.has_point(u):
+		akten(not akten_offen)
 		return
-	_weg_frage = false
-	if gewaehlt >= 0 and KARTE.has_point(u):
+	if akten_offen:
+		if HangarTafeln.AKTEN.has_point(u):
+			tafeln.akten_klick(u)
+		else:
+			akten(false)
 		return
-	waehle(figur_bei(punkt))
+	if gewaehlt >= 0 and tafeln.karte_rect().has_point(u):
+		return
+	var i := figur_bei(punkt)
+	schau.ueberspringen()
+	waehle(i)
+
+
+## Akten auf oder zu (N6). Offen ist keine Figur gewählt.
+func akten(an: bool) -> void:
+	if an == akten_offen:
+		return
+	schau.ueberspringen()
+	Ton.spiele(self, "ui-fenster-auf" if an else "ui-fenster-zu", 0.0, 0.0, "ui-klick")
+	waehle(-1)
+	akten_offen = an
+	if an:
+		tafeln.akten_auf()
+
+
+## Die Meistgesuchten vergessen – seit 02.12. (Paul) ohne Knopf, für Entwicklung und später.
+func vergessen() -> void:
+	Nemesis.zuruecksetzen()
+	zurueckgesetzt.emit()
+	zu()
 
 
 func _eingabe(ereignis: InputEvent) -> void:
@@ -638,14 +666,28 @@ func _eingabe(ereignis: InputEvent) -> void:
 		_maus = _ui_punkt((ereignis as InputEventMouseMotion).position)
 	elif ereignis is InputEventMouseButton and ereignis.pressed:
 		var m := ereignis as InputEventMouseButton
+		_maus = _ui_punkt(m.position)   # Antippen zeigt am Handy die Erklärung
 		if m.button_index == MOUSE_BUTTON_LEFT:
 			klick(m.position)
 		elif m.button_index == MOUSE_BUTTON_RIGHT:
 			taste(KEY_ESCAPE)
 
 
-## Pfeile: links/rechts die nächste Figur, hoch/runter die Reihe dahinter bzw. davor. Esc: erst abwählen, dann zurück.
+## Pfeile: links/rechts die nächste Figur, hoch/runter die Reihe dahinter bzw. davor. Tab: Akten. Esc: erst abwählen bzw.
+## Akten zu, dann zurück.
 func taste(code: int) -> void:
+	if code == KEY_TAB:
+		akten(not akten_offen)
+		return
+	if akten_offen:
+		match code:
+			KEY_ESCAPE, KEY_BACKSPACE:
+				akten(false)
+			KEY_UP, KEY_DOWN:
+				if tafeln.akten_zahl() > 0:
+					tafeln.akten_wahl = posmod(tafeln.akten_wahl + (1 if code == KEY_DOWN else -1), tafeln.akten_zahl())
+					Ton.spiele(self, "reiter", 0.0, 0.0, "ui-klick")
+		return
 	match code:
 		KEY_ESCAPE, KEY_BACKSPACE:
 			if gewaehlt >= 0:
@@ -691,47 +733,55 @@ func _input(ereignis: InputEvent) -> void:
 
 
 func zu() -> void:
+	Ton.spiele(get_tree().root, "ui-fenster-zu")
 	geschlossen.emit()
 	queue_free()
 
 
-# ------------------------------------------------------------------ Karte und Beschriftung
+# ------------------------------------------------------------------ Beschriftung
 
 func _male() -> void:
 	var ci := _ui
-	Stil.schreibe(ci, Vector2(14, 16), tr("HANGAR DES TECHNOCLAN"), Stil.GROSS, LILA.lightened(0.35))
-	var aktiv := figuren.filter(func(f: Dictionary) -> bool: return str(f["was"]) == "aktiv").size()
-	Stil.schreibe(ci, Vector2(14, 28), tr("%d Benannte jagen dich") % aktiv if aktiv != 1 else tr("1 Benannter jagt dich"), Stil.KLEIN, Stil.TEXT_BLASS)
-	if figuren.is_empty():
-		Stil.platte(ci, Rect2(170, 150, 300, 40), 3.0, Color(0.05, 0.04, 0.09, 0.9), LILA)
-		Stil.schreibe_mittig(ci, Vector2(320, 163), tr("Noch niemand."), Stil.NORMAL, Stil.TEXT)
-		Stil.schreibe_mittig(ci, Vector2(320, 177), tr("Wer dich in Befehl 24 ärgert, verdient sich hier einen Namen."), Stil.KLEIN, Stil.TEXT_BLASS)
-	var an := ZURUECK.has_point(_maus)
-	Stil.platte(ci, ZURUECK, 2.0, Stil.METALL if an else Stil.METALL_DUNKEL, Stil.LEUCHT if an else Stil.RAHMEN)
-	Stil.schreibe_mittig(ci, ZURUECK.get_center(), tr("Zurück"), Stil.NORMAL, Stil.LEUCHT if an else Stil.TEXT)
-	if not Nemesis.meistgesuchte().is_empty():   # 26.11.: Meistgesuchte zurücksetzen (zweiter Klick löscht)
-		var wa := WEG.has_point(_maus)
-		Stil.platte(ci, WEG, 2.0, Stil.METALL if wa else Stil.METALL_DUNKEL, Stil.WARN if wa or _weg_frage else Stil.RAHMEN)
-		Stil.schreibe_mittig(ci, WEG.get_center(), tr("Wirklich alle vergessen? Noch einmal klicken") if _weg_frage else tr("Meistgesuchte zurücksetzen"), Stil.KLEIN if _weg_frage else Stil.NORMAL, Stil.WARN if _weg_frage else Stil.TEXT)
-	if not figuren.is_empty():
-		var hilfe := tr("Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück")
-		Stil.schreibe(ci, Vector2(626.0 - Stil.breite(hilfe, Stil.KLEIN), 16), hilfe, Stil.KLEIN, Stil.TEXT_BLASS)
+	Stil.holo = true
+	Stil.schreibe(ci, Vector2(14, 16), tr("HANGAR DES TECHNOCLAN"), Stil.GROSS, LILA.lightened(0.45))
+	Stil.holo = false
+	if figuren.is_empty() and not akten_offen:
+		var r := Rect2(160, 148, 320, 44)
+		ci.draw_colored_polygon(Stil.holo_umriss(r, 11.0), HangarTafeln.GRUND)
+		Stil.holo_tafel(ci, r, 1.0, _t, false)
+		Stil.holo = true
+		Stil.schreibe_mittig(ci, Vector2(320, 163), tr("Noch niemand."), Stil.GROSS, Color.WHITE)
+		Stil.holo = false
+		Stil.schreibe_mittig(ci, Vector2(320, 178), tr("Wer dich in Befehl 24 ärgert, verdient sich hier einen Namen."), Stil.KLEIN, Stil.HOLO_TEXT)
+	if gewaehlt < 0 and not akten_offen:
+		tafeln.namen()
+		tafeln.stempel()
+	if akten_offen:
+		tafeln.akten()
+	tafeln.knopf(ZURUECK, tr("Zurück"), ZURUECK.has_point(_maus))
+	tafeln.knopf(AKTEN, tr("Akten"), AKTEN.has_point(_maus) or akten_offen)
+	var hilfe := tr("Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück")
+	if akten_offen:
+		hilfe = tr("Blatt anklicken oder ↑ ↓ · Esc zurück")
+	elif schau.laeuft():
+		hilfe = tr("Klick: überspringen")
+	elif figuren.is_empty():
+		hilfe = ""
+	tafeln.schattenschrift(Vector2(626.0 - Stil.breite(hilfe, Stil.KLEIN) / 2.0, 16), hilfe, Stil.KLEIN, HangarTafeln.BLASS)
 	if gewaehlt >= 0:
-		_male_karte(figuren[gewaehlt] as Dictionary)
+		tafeln.karte(figuren[gewaehlt] as Dictionary)
 
 
-## Die Zeilen der Karte: [Überschrift, Wert]. Taktik, Stärke und Schwäche nur, wenn Brakk sie erlebt hat, sonst „?“.
+## Die Zeilen des Steckbriefs: [Beschriftung, Wert]. Stärke und Schwäche nur, wenn Brakk sie erlebt hat, sonst „?“.
+## 02.12. (N2, Paul): ohne „Truppe“ und „Taktik“; der Dienstgrad steht in der Titelzeile.
 static func karten_zeilen(p: Dictionary) -> Array:
 	var faehig := NemesisFaehigkeiten.von_person(p)
 	var gelernt := NemesisGewohnheiten.von_person(p)
-	var taktik := NemesisLernen.beste(p)   # eine Taktik hat erst Werte, wenn er mit ihr gegen Brakk gekämpft hat
 	return [
-		["Truppe", "%s · Rang %d" % [str(Nemesis.ART_TEXT.get(str(p.get("art", "")), "?")), int(p.get("rang", 1))]],
 		["Bilanz", Nemesis.bilanz_text(p)],
 		["Fähigkeit", " · ".join(PackedStringArray(faehig.map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))) if not faehig.is_empty() else "—"],
 		["Gelernt von dir", " · ".join(PackedStringArray(gelernt.map(func(a: Variant) -> String: return NemesisGewohnheiten.name_von(str(a))))) if not gelernt.is_empty() else "—"],
 		["Spielt wie du", NemesisLernen.duell_text(p) if NemesisLernen.duell_text(p) != "" else "—"],   # 26.11.: der Herausforderer
-		["Taktik", "bevorzugt " + NemesisLernen.name_von(taktik) if taktik != "" else "?"],
 		["Stärke", str(Nemesis.STAERKEN.get(str(p.get("staerke", "")), "?")) if bool(p.get("staerke_bekannt", false)) else "?"],
 		["Schwäche", str(Nemesis.SCHWAECHEN.get(str(p.get("schwaeche", "")), "?")) if bool(p.get("schwaeche_bekannt", false)) else "?"],
 		["Titel", Nemesis.titel_text(p) if Nemesis.titel_text(p) != "" else "—"],
@@ -744,48 +794,3 @@ static func karten_zeilen_alle(p: Dictionary) -> Array:
 	if str(p.get("vergeltung", "")) != "":
 		aus.append(["Vergeltung", "kopiert %s" % str(p["vergeltung"])])
 	return aus
-
-
-func _male_karte(f: Dictionary) -> void:
-	var ci := _ui
-	var p: Dictionary = f["p"]
-	var was := str(f["was"])
-	var rand := Nemesis.umriss_farbe(p) if was == "aktiv" else (Color("9aa0b0") if was == "versetzt" else Color("ff5a6e"))
-	Stil.platte(ci, KARTE, 4.0, Color(0.05, 0.04, 0.09, 0.95), rand)
-	var x := KARTE.position.x + 12.0
-	var weite := KARTE.size.x - 24.0
-	var y := KARTE.position.y + 12.0
-	Stil.schreibe(ci, Vector2(x, y), tr("GESUCHT") if was == "aktiv" else (tr("VERSETZT") if was == "versetzt" else tr("AUSGESCHALTET")), Stil.KLEIN, Color("ff8a97") if was != "versetzt" else Color("9aa0b0"))
-	if str(f["datum"]) != "":
-		Stil.schreibe(ci, Vector2(KARTE.end.x - 12.0 - Stil.breite(str(f["datum"]), Stil.KLEIN), y), str(f["datum"]), Stil.KLEIN, Stil.TEXT_BLASS)
-	y += 6.0
-	var name_text := Nemesis.voller_name(p) if Nemesis.voller_name(p) != "" else str(p.get("name", "?"))
-	Stil.absatz(ci, Vector2(x, y), name_text, weite, Stil.GROSS, Stil.GOLD)
-	y += Stil.absatz_groesse(name_text, weite, Stil.GROSS).y + 4.0
-	if was != "aktiv":
-		var kurz := tr("Ein Neuer hat seinen Platz in der Liste.") if was == "versetzt" else tr("Von Brakk endgültig ausgeschaltet.")
-		if bool(p.get("bekannt", false)):
-			kurz = "%s · Rang %d\n%s" % [str(Nemesis.ART_TEXT.get(str(p.get("art", "")), "")), int(p.get("rang", 1)), kurz]
-		if Nemesis.titel_text(p) != "":
-			kurz += "\n" + Nemesis.titel_text(p)
-		Stil.absatz(ci, Vector2(x, y), kurz, weite, Stil.NORMAL, Stil.TEXT)
-		return
-	for z: Array in karten_zeilen_alle(p):
-		Stil.schreibe(ci, Vector2(x, y + 4.0), str(z[0]), Stil.KLEIN, Stil.TEXT_BLASS)
-		var wert := str(z[1])
-		Stil.absatz(ci, Vector2(x + 66.0, y), wert, weite - 66.0, Stil.KLEIN, Stil.TEXT_BLASS if wert in ["?", "—"] else Stil.TEXT)
-		y += Stil.absatz_groesse(wert, weite - 66.0, Stil.KLEIN).y + 2.0
-	y += 4.0
-	Stil.schreibe(ci, Vector2(x, y + 4.0), tr("Chronik"), Stil.KLEIN, Stil.LEUCHT)
-	y += 10.0
-	var chronik: Array = p.get("chronik", [])
-	for i in range(chronik.size() - 1, maxi(-1, chronik.size() - 5), -1):
-		var c: Variant = chronik[i]
-		var text := str((c as Dictionary).get("text", "")) if c is Dictionary else str(c)
-		var datum := str((c as Dictionary).get("datum", "")) if c is Dictionary else ""
-		var zeile := ("%s · %s" % [datum, text]) if datum != "" else text
-		var hoch := Stil.absatz_groesse(zeile, weite, Stil.KLEIN).y
-		if y + hoch > KARTE.end.y - 6.0:
-			break
-		Stil.absatz(ci, Vector2(x, y), zeile, weite, Stil.KLEIN, Stil.TEXT)
-		y += hoch + 2.0

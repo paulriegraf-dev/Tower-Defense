@@ -148,6 +148,7 @@ var _durch_typen: Dictionary = {}   # 18.11.: welche Gegnertypen in dieser Parti
 
 
 func _ready() -> void:
+	Ton.knoepfe(get_tree())   # 2.12. (Block D2): Klick, Überfahren und „gesperrt“ für alle Knöpfe
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
 	Gegner._einschuss.clear()   # 9a: statisch – sonst zählen Treffer der vorigen Partie in dieser mit
 	Profil.uhr_neu()   # 01.12. (Block B2): Spielzeit dieser Partie
@@ -424,6 +425,8 @@ func _setze_stand(stand: Dictionary) -> void:
 		karte.setze(z, Karte.BATTERIE)
 		karte.paar[z] = pz
 		karte.paar[pz] = z
+		if b.has("tx"):   # 02.12.: zweites Batteriefeld (ältere Stände ohne)
+			karte.setze_batterie_teil(z, Vector2i(int(b["tx"]), int(b["ty"])))
 		if int(b.get("stufe", 0)) > 0:
 			karte.fabrik_stufe[z] = int(b["stufe"])
 		if b.has("schild") and (b["schild"] as Array).size() >= 4:   # alte Aufnahmen (ein Schildfeld) fallen weg
@@ -892,7 +895,7 @@ func _neustart() -> void:
 		naechster_start = schlussbild.revanche_start()   # 25.11.: dasselbe Phantom noch einmal ("" = verbraucht, dann ins Menü)
 	else:
 		naechster_start = "brakk" if brakk_modus and Werte.modus() != "rogue" else "normal"   # 18.11.: Neustart bleibt im Brakk-Mode; 20.11. (Paul): Rogue bleibt Rogue (über das Regelpaket der Karte)
-	Ladebild.lade(get_tree())   # 17.11.: Ladebild statt eingefrorenem Bild
+	Ladebild.lade(get_tree(), brakk_modus)   # 17.11.: Ladebild statt eingefrorenem Bild
 
 
 # ------------------------------------------------------------ Revanche (25.11.)
@@ -1210,6 +1213,8 @@ func _zellen_jetzt() -> Dictionary:
 			zellen[z] = c
 		elif typ == Karte.BATTERIE and karte.paar.has(z):
 			zellen[z] = {"typ": "batterie", "partner": karte.paar[z]}
+			if karte.batterie_teil.has(z):
+				zellen[z]["teil"] = karte.batterie_teil[z]
 		elif typ == Karte.GENERATOR and karte.generator_paar.has(z):
 			var gp: Vector2i = karte.generator_paar[z]
 			var vorne: bool = z.x < gp.x or (z.x == gp.x and z.y <= gp.y)
@@ -2109,6 +2114,7 @@ func checkpoint_erreicht(i: int) -> void:
 			g.plane_neu()   # dieser Checkpoint ist erledigt: direkt weiter zum nächsten
 	brakk_ereignis("cp_verloren", {"cp": i + 1})   # 23.11.
 	melde("Checkpoint %d verloren! Die nächste Welle startet dort." % (i + 1), 4.0)
+	Ton.spiele(self, "alert")
 
 
 ## 20.11. (Paul, Nachtrag) / 21.11. (Paul): Truppenturm (Irrtürmer) – hält bis zu „werkschutz“ Technogunner als Besatzung.
@@ -2180,7 +2186,7 @@ func _aktualisiere_weganzeige(delta: float) -> void:
 			if m.distance_to(q[0]) <= q[1]:
 				beschossen += 1
 				break
-	_lbl_weg.text = "Gegnerweg %d Felder · +%d durch deine Bauten · %d unter Beschuss" % [weg.size() - 1, umweg, beschossen]
+	_lbl_weg.text = tr("Gegnerweg %d Felder") % (weg.size() - 1)   # 02.12. (UI Block J5): nur noch die Länge
 	weg_info = [weg.size() - 1, umweg, beschossen]   # 23.11.: Brakk-Protokoll
 
 
@@ -2478,7 +2484,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 	turmfeuer.abkling.clear()
 	for z: Vector2i in fabriken:
 		fabriken[z]["timer"] = Werte.PRODUKTION_SEK - 0.5   # erste Einheit kommt sofort
-	Ton.spiele(self, "alert")
+	Ton.spiele(self, "wellenstart", 0.0, 0.0, "alert")
 
 
 ## 25.11. (Paul, N7): Faktor auf die Pausen im Gegenangriff – wächst je Durchgang um ENDKAMPF_PAUSE_ZUWACHS
@@ -2874,7 +2880,7 @@ func _starte_gegenangriff() -> void:
 		melde("Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie)." % (bonus + zins + ausgezahlt), 12.0)
 	if zins_meldung() != "":
 		melde(zins_meldung() + "  |  " + _meldung, _meldung_zeit, _meldung_art)
-	Ton.spiele(self, "alert")
+	Ton.spiele(self, "wellenstart", 0.0, 0.0, "alert")
 
 
 # ------------------------------------------------------------ Patt in Runde 20 (25.11.)
@@ -3488,6 +3494,7 @@ func _prallt_ab(punkt: Vector2) -> bool:
 		if punkt.distance_to(k[0]) <= float(k[1]):
 			objekt_zaehle(k[2], "abgewehrt", 1.0)
 			erfolg("kuppelschlag")   # 18.11.
+			Ton.am_ort(self, "schild_treffer", punkt)
 			break
 	if Werte.grafik_neu:
 		karte.waben.treffer(karte.kuppeln, punkt, karte._zeit)   # 1.12. (Block E4): getroffene Wabe flackert, kleine Welle
@@ -3716,6 +3723,7 @@ func kuppel_abgefangen(punkt: Vector2, menge: float) -> void:
 	for k: Array in karte.kuppeln:
 		if punkt.distance_to(k[0]) <= float(k[1]):
 			objekt_zaehle(k[2], "abgefangen", menge)
+			Ton.am_ort(self, "schild_treffer", punkt)
 			if Werte.grafik_neu:
 				karte.waben.treffer(karte.kuppeln, punkt + Vector2(0, -20), karte._zeit)   # 1.12. (Block E4): Wabe über der Truppe flackert
 			return
@@ -3753,7 +3761,8 @@ func _quelle_info(quelle: String) -> Dictionary:
 			var xy := teile[1].split(",")
 			var z := Vector2i(int(xy[0]), int(xy[1]))
 			if z == Karte.KEINE:
-				return {"name": Werte.KOMMANDANT["name"], "blatt": Werte.KOMMANDANT["blatt"], "zelle": Werte.KOMMANDANT["zelle"]}
+				var kd := Werte.grafik_daten(Werte.KOMMANDANT)
+				return {"name": kd["name"], "blatt": kd["blatt"], "zelle": kd["zelle"]}
 			if karte.turm_art.get(z, "") == "truppen":   # 20.11. (Nachtrag): Werkschutz eines Truppenturms
 				var tg: Dictionary = Werte.EINHEITEN["technogunner"]
 				return {"name": "Werkschutz (Truppenturm)", "blatt": tg["blatt"], "zelle": tg["zelle"]}
@@ -3773,7 +3782,8 @@ func _quelle_info(quelle: String) -> Dictionary:
 			var art: Dictionary = Werte.TURMARTEN.get(teile[1], Werte.TURMARTEN["geschuetz"])
 			return {"name": art["name"] + " (alle)", "farbe": art["farbe"]}
 		"batterie":
-			return {"name": "Batterie", "blatt": Werte.BATTERIE["blatt"], "zelle": Werte.BATTERIE["zelle"]}
+			var bd := Werte.grafik_daten(Werte.BATTERIE)
+			return {"name": "Batterie", "blatt": bd["blatt"], "zelle": bd["zelle"]}
 	return {"name": quelle}
 
 
@@ -3815,7 +3825,7 @@ func kommandant_steuerbar() -> bool:
 ## (die gespeicherte Grafikwahl bleibt), Brakk steht gratis ab Runde 1 vor der Basis, die Ego-Sicht startet gleich.
 ## Keine Phantome, keine Rangliste. Zwischenstand seit 19.11. (Brakks Fortschritt dabei).
 ## 20.11. (Schritt 5b): Order 24 – Brakk allein gegen die Technoclan-Verteidigung. Ego-Sicht wie im Brakk-Mode, aber
-## ohne Wellen: Order24 baut die Karte, startet nach der Einsatz-Tafel und entscheidet über Sieg und Niederlage.
+## ohne Wellen: Order24 baut die Karte, startet nach der Landung und entscheidet über Sieg und Niederlage.
 func _order24_gewaehlt() -> void:
 	brakk_modus = true
 	_tempo_faktor = Werte.BRAKK_TEMPO
@@ -4069,7 +4079,9 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 		if _trupp.is_empty():
 			# 19.11. (Paul): Elite-Trupp mit Ansage (20.11.: nur in Werte.BRAKK_ELITE_RUNDEN)
 			_einblendung.banner("ELITE-TRUPP", "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen.", Color("ff8a3a"))
-			Ton.spiele(self, "alert")
+			Ton.spiele(self, "boss_auftritt", -3.0, 0.0, "alert")
+	if typ == "fahne":
+		Ton.am_ort(self, "fahne_signal", g.position)
 	if typ == "sprenger":
 		melde("Sprenger unterwegs! Sein Ziel blinkt orange.", 4.0)
 	return g
@@ -4227,6 +4239,8 @@ func gegner_am_ziel(g: Gegner) -> void:
 	leben -= 1
 	if ego != null:
 		ego.einbruch(g.position)   # 22.11. (Paul): Einbruch in der Ego-Sicht deutlich anzeigen
+	else:
+		Ton.spiele(self, "alert")   # 2.12. (Block D2): Leben verloren
 	if leben <= 0 and phantom_modus == "angriff":
 		leben = 0
 		phantom_partie.gefallen()
@@ -4403,6 +4417,17 @@ func partner_feld(z: Vector2i) -> Vector2i:
 	return z + PAAR_RICHTUNGEN[_paar_richtung]
 
 
+## 02.12. (Paul): das zweite Feld der Batterie auf `z` – auf der Seite, die der Pilotenfabrik abgewandt ist; liegt die
+## Fabrik oben oder unten, links daneben (das Geschütz ist breit). KEINE, wenn eine alte Partie mit zwei Feldern nachgespielt wird.
+var batterie_alt := false
+
+func teil_feld(z: Vector2i) -> Vector2i:
+	if batterie_alt:
+		return Karte.KEINE
+	var r := PAAR_RICHTUNGEN[_paar_richtung]
+	return z - r if r.y == 0 else z + Vector2i.LEFT
+
+
 func _ist_ausbau(typ: int) -> bool:
 	return typ == Karte.STELLUNG or typ == Karte.TURM or typ == Karte.TOR or typ == Karte.SPIEGEL or typ == Karte.MAGNET
 
@@ -4478,6 +4503,8 @@ func bau_hindernis(z: Vector2i, typ: int) -> String:
 		return "Auf einer Ruine geht nur ein Erdwall (für %d)." % Werte.RUINE_KOSTEN_WALL
 	elif typ == Karte.BATTERIE and not karte.ist_bebaubar(partner_feld(z)):
 		return "Kein Platz für die Pilotenfabrik daneben – mit [T] drehen."
+	elif typ == Karte.BATTERIE and teil_feld(z) != Karte.KEINE and not karte.ist_bebaubar(teil_feld(z)):
+		return "Kein Platz – die Batterie braucht zwei Felder und eins für die Pilotenfabrik. Mit [T] drehen."
 	if budget < kosten_bei(z, typ):
 		return "Nicht genug Budget."
 	return ""
@@ -4571,7 +4598,7 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		fabriken[z] = {"timer": 0.0, "einheiten": [], "typ": Werte.FABRIK_EINHEITEN[0], "stufe": 0}
 		karte.fabrik_typ[z] = Werte.FABRIK_EINHEITEN[0]
 	elif typ == Karte.BATTERIE:
-		# Die Batterie bringt ihre Pilotenfabrik mit: zwei Felder, ein Bauwerk.
+		# Die Batterie bringt ihre Pilotenfabrik mit: drei Felder (zwei Batterie, eins Fabrik), ein Bauwerk.
 		var pz := partner_feld(z)
 		eintrag["px"] = pz.x
 		eintrag["py"] = pz.y
@@ -4580,6 +4607,11 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		karte.fabrik_typ[pz] = "pilot"
 		karte.paar[z] = pz
 		karte.paar[pz] = z
+		var tz := teil_feld(z)
+		if tz != Karte.KEINE:
+			eintrag["tx"] = tz.x
+			eintrag["ty"] = tz.y
+			karte.setze_batterie_teil(z, tz)
 	return true
 
 
@@ -4595,6 +4627,7 @@ func _merke_bezahlt(z: Vector2i, teil: String, betrag: int) -> void:
 ## So viel gibt es für das Abreißen von `z` zurück: Was in dieser Bauphase dort bezahlt wurde, kommt voll zurück –
 ## für alles Ältere (Bauwerk, Ausbau, Stufen aus früheren Runden) gibt es den Anteil ERSTATTUNG.
 func erstattung(z: Vector2i) -> int:
+	z = karte.haupt(z)
 	var war: int = karte.inhalt(z)
 	if war == Karte.FREI:
 		return 0
@@ -4643,6 +4676,7 @@ func erstattung(z: Vector2i) -> int:
 
 ## Abreißen in der Bauphase (Wall samt Ausbau). Erstattung siehe erstattung().
 func reisse_ab(z: Vector2i) -> bool:
+	z = karte.haupt(z)
 	if phantom_modus == "angriff" or phase != Phase.BAU or karte.inhalt(z) == Karte.FREI or karte.fest.has(z):
 		return false
 	var zurueck := erstattung(z)
@@ -4744,6 +4778,7 @@ func nimm_bau_zurueck() -> bool:
 ## Rechtsklick auf ein Bauwerk: Erdwälle (auch mit Stellung oder Tor) fallen sofort. Fabrik, Batterie und Turm
 ## brauchen einen zweiten Rechtsklick – der erste sagt nur, was es zurückgäbe.
 func _rechtsklick_abriss(z: Vector2i) -> bool:
+	z = karte.haupt(z)
 	if phantom_modus == "angriff" or phase != Phase.BAU or karte.inhalt(z) == Karte.FREI:
 		return false
 	if karte.fest.has(z):
@@ -5286,6 +5321,8 @@ func _taste_gedrueckt(code: Key) -> void:
 
 ## Linksklick ohne Basis-/Wurfziel-Modus: Schild ziehen, bauen, auswählen oder ein Bau-Menü öffnen.
 func _linksklick(z: Vector2i) -> void:
+	if _schild_fuer == Karte.KEINE and werkzeug == Karte.FREI:
+		z = karte.haupt(z)   # 02.12.: das zweite Batteriefeld zählt wie das Hauptfeld
 	if _schild_fuer != Karte.KEINE:
 		energieschild.klick(z)
 	elif werkzeug != Karte.FREI:
@@ -5389,9 +5426,11 @@ func _aktualisiere_vorschau() -> void:
 		# ein Sichtstrahl, ~0,2 ms). vorschau_partner wird nur zur Vorschau von Batterie und Generator gelesen.
 		var z := karte.zelle_bei(maus_welt())
 		karte.vorschau_partner = partner_feld(z) if werkzeug == Karte.BATTERIE else Karte.KEINE
+		karte.vorschau_teil = teil_feld(z) if werkzeug == Karte.BATTERIE else Karte.KEINE
 		karte.setze_vorschau(z, bautyp(z, werkzeug), bau_hindernis(z, werkzeug) == "")
 	else:
 		karte.vorschau_partner = Karte.KEINE
+		karte.vorschau_teil = Karte.KEINE
 		karte.setze_vorschau(Karte.KEINE, Karte.FREI, false)
 
 
@@ -5404,6 +5443,8 @@ func melde(text: String, dauer: float = 2.5, art: String = "?") -> void:
 	if art == "?":
 		art = "geld" if ("Budget" in text or "Zinsen" in text) and not text.begins_with("Nicht genug") else ("ereignis" if text.ends_with("!") or "!" in text.left(40) else "")
 	_meldung_art = art
+	if text.begins_with("Nicht genug"):
+		Ton.spiele(self, "ui-gesperrt")   # 2.12. (Block D2)
 
 
 func _noch_offen() -> int:
@@ -5499,9 +5540,9 @@ func _werkzeug_tipp(typ: int) -> String:
 				return "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)." % Werte.KOSTEN_TURM
 			if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):   # 25.11. (N1)
 				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf.") % Werte.TURMARTEN[turm_wunsch]["name"]
-			return "Auf einen Erdwall setzen – die Form der Nachbarwälle bestimmt den Turm. Klick auf eine Form oben legt sie als Vorlage an die Maus (grün = Erdwall steht schon)."
+			return "Auf einen Erdwall setzen – die Form der Nachbarwälle bestimmt den Turm. Klick auf eine Form oben legt sie als Vorlage an die Maus (hell gefüllt = Erdwall steht schon)."
 		Karte.BATTERIE:
-			return "Mit Pilotenfabrik (zwei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen." % int(Werte.BATTERIE["plaetze"])
+			return "Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen." % int(Werte.BATTERIE["plaetze"])
 		Karte.TOR:
 			return "Ausbau eines Erdwalls: Durchgang nur für eigene Truppen."
 		Karte.PANZER:

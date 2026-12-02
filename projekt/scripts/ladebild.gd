@@ -7,6 +7,8 @@ extends CanvasLayer
 ##
 ## Benutzung: Ladebild.lade(get_tree()) statt get_tree().reload_current_scene(); main.gd ruft am Ende von _ready
 ## Ladebild.fertig().
+## 2.12. (Block L3): In den Brakk-Modus geht es hinter Schwarz (`schwarz`) – kein Titelbild, kein harter Schnitt. Es steht,
+## bis Brakks Landung übernimmt (brakk_landung.gd ruft schwarz_weg).
 
 const HINTERGRUND := "res://assets/neu/menue/kaserne.png"
 const LOGO := "res://assets/neu/menue/logo.png"
@@ -16,6 +18,8 @@ const VOR_DEM_LADEN := 0.35          # Sekunden: so weit füllt es sich, bevor n
 const STAND_VOR_DEM_LADEN := 0.6     # ... bis zu diesem Anteil
 const NACH_DEM_LADEN := 0.45         # Sekunden: Rest auffüllen
 const AUSBLENDEN := 0.3
+const SCHWARZ_EIN := 0.15            # Einblendung ins Schwarz, bevor neu geladen wird
+const SCHWARZ_MAX := 8.0             # Sicherheit: so lange wartet das Schwarz höchstens auf die Landung
 
 static var _aktiv: Ladebild = null
 
@@ -27,21 +31,36 @@ var _phase := 0                      # 0 = vor dem Laden, 1 = lädt (Szene baut 
 var _alpha := 1.0
 var _hg: Texture2D
 var _logo: Texture2D
+var _schwarz := false
 
 
-## Zeigt das Ladebild und lädt die aktuelle Szene neu.
-static func lade(tree: SceneTree) -> void:
+## Zeigt das Ladebild (`schwarz`: nur Schwarz, für den Brakk-Modus) und lädt die aktuelle Szene neu.
+static func lade(tree: SceneTree, schwarz: bool = false) -> void:
 	if _aktiv != null and is_instance_valid(_aktiv):
 		return   # lädt schon
 	var l := Ladebild.new()
 	l._tree = tree
+	l._schwarz = schwarz
 	_aktiv = l
 	tree.root.add_child(l)
 
 
+## 2.12.: Schwarz ohne Neuladen (die Szene passt schon, der Brakk-Modus startet gleich darin).
+static func nur_schwarz(tree: SceneTree) -> void:
+	lade(tree, true)
+	_aktiv._phase = 1
+
+
+## 2.12.: Die Landung übernimmt (sie beginnt selbst im Schwarzen).
+static func schwarz_weg() -> void:
+	if _aktiv != null and is_instance_valid(_aktiv) and _aktiv._schwarz and _aktiv._phase == 1:
+		_aktiv.queue_free()
+		_aktiv = null
+
+
 ## Die neue Szene steht: Logo voll laufen lassen und ausblenden.
 static func fertig() -> void:
-	if _aktiv != null and is_instance_valid(_aktiv) and _aktiv._phase <= 1:
+	if _aktiv != null and is_instance_valid(_aktiv) and _aktiv._phase <= 1 and not _aktiv._schwarz:
 		_aktiv._phase = 2
 		_aktiv._zeit = 0.0
 
@@ -71,14 +90,21 @@ func _process(delta: float) -> void:
 	match _phase:
 		0:
 			_fuellung = STAND_VOR_DEM_LADEN * clampf(_zeit / VOR_DEM_LADEN, 0.0, 1.0)
-			if _zeit >= VOR_DEM_LADEN:
+			if _schwarz:
+				_alpha = clampf(_zeit / SCHWARZ_EIN, 0.0, 1.0)
+			if _zeit >= (SCHWARZ_EIN + 0.05 if _schwarz else VOR_DEM_LADEN):
 				_phase = 1
 				_zeit = 0.0
 				_tree.reload_current_scene.call_deferred()
 		1:
 			# Szene baut auf: langsam weiter, aber nie voll, bevor sie fertig ist
 			_fuellung = lerpf(_fuellung, 0.9, clampf(echt * 0.8, 0.0, 1.0))
-			if _zeit > 6.0:
+			_alpha = 1.0
+			if _schwarz:
+				if _zeit > SCHWARZ_MAX:
+					_phase = 3
+					_zeit = 0.0
+			elif _zeit > 6.0:
 				fertig()   # Sicherheit, falls „fertig“ nie kommt
 		2:
 			var start := _fuellung
@@ -101,6 +127,9 @@ func _process(delta: float) -> void:
 
 func _male() -> void:
 	var ci := _flaeche
+	if _schwarz:
+		ci.draw_rect(Rect2(Vector2.ZERO, WELT), Color.BLACK)
+		return
 	if _hg != null:
 		ci.draw_texture_rect(_hg, Rect2(Vector2.ZERO, WELT), false)
 	else:

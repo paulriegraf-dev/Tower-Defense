@@ -92,7 +92,7 @@ func _darf_kommen() -> bool:
 func _ansage() -> void:
 	zustand = "ansage"
 	t = 0.0
-	Ton.spiele(spiel, "tc-arc", 0.0)   # Funkton
+	Ton.spiele(spiel, "funkspruch", 0.0, 0.0, "tc-arc")   # Funkton
 	spiel.melde(tr("%s: „Klonmaschine!“") % str(h.person.get("name", "")), 2.5)
 	var beste := h.kampfplatz.mitte + STELLEN[0]
 	var weit := -1.0
@@ -173,7 +173,7 @@ func _kopie_tritt_heraus() -> void:
 	_bis = 1.0
 	spiel.effekte.flaeche(ort, Werte.ZELLE * 0.9, BLAU)
 	(spiel.brakk_geschosse as BrakkGeschosse)._blitz(Vector3(ort.x / Werte.ZELLE, 0.8, (ort.y - Werte.KARTE_OBEN) / Werte.ZELLE), BLAU, 0.9)
-	Ton.am_ort(spiel, "tc-arc", ort)
+	Ton.am_ort(spiel, "beamen", ort, "tc-arc")
 	protokoll.append({"was": "klon", "bei": h.uhr, "leben": e.max_leben, "art": art})
 
 
@@ -264,7 +264,7 @@ func _kaempfen(dt: float, k: Kommandant) -> void:
 			angriff["linien"] = h.salve_linien(e, Werte.BOSS_KLON_SALVE_ANSAGE, Werte.BOSS_SNIPER_SALVE_WINKEL, Werte.BOSS_SNIPER_SALVE_VORHALT_MAX, _salve_tempo(), BLAU)
 		h.boden_belegen("klon", Werte.BOSS_KLON_SALVE_ANSAGE + 0.1)
 		e._sprite.angriff(Werte.BOSS_KLON_SALVE_ANSAGE + 0.2)
-		Ton.am_ort(spiel, "tc-arc", e.position)
+		Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 	else:
 		h.boden_belegen("klon", Werte.HERAUSFORDERER_STURM_ANLAUF + Werte.HERAUSFORDERER_STURM_ANSAGE)
 	protokoll.append({"was": "angriff", "bei": h.uhr, "art": _letzter})
@@ -287,7 +287,7 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				bg._ring(bg._zu3d(e.position, h.markierung_h()), Werte.HERAUSFORDERER_STURM_RADIUS, BLAU, NemesisHerausforderer._bg(Werte.HERAUSFORDERER_STURM_ANSAGE))
 				h.boden_belegen("klon", Werte.HERAUSFORDERER_STURM_ANSAGE)
 				e._sprite.angriff(Werte.HERAUSFORDERER_STURM_ANSAGE + 0.2)
-				Ton.am_ort(spiel, "tc-arc", e.position)
+				Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			else:
 				e._sprite.bewegt(true)
 				e.position = e.position.move_toward(k.position, h.tempo() * Werte.HERAUSFORDERER_STURM_TEMPO * Werte.ZELLE * dt)

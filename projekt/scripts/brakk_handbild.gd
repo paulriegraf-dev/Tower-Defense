@@ -194,7 +194,4 @@ func _funken_zeichnen(o: Vector2, wpx: float, auf: float) -> void:
 ## Klang mit Ersatz: spielt `name`, wenn die Datei da ist, sonst `ersatz` (leer = still). So bleiben neue Klang-Haken
 ## („ladestrahl_laden“, „ladestrahl_loesen“, „klinge“, „ringwechsel“) stille Platzhalter, bis Paul die Dateien ablegt.
 static func klang(spiel: Node, name: String, ersatz: String = "", db: float = 0.0) -> void:
-	if Ton._strom(name) != null:
-		Ton.spiele(spiel, name, db)
-	elif ersatz != "":
-		Ton.spiele(spiel, ersatz, db)
+	Ton.spiele(spiel, name, db, 0.0, ersatz)

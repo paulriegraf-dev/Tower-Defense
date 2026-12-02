@@ -157,7 +157,7 @@ func _naechste() -> void:
 	_stil.border_color = ROT if str(z[2]) in ["verrat", "schock"] or wer == "" else HOLO
 	_text.add_theme_color_override("font_color", Color("ffe0e4") if wer == "" else HOLO_TEXT)
 	_text.text = ""
-	Ton.spiele(get_parent(), "ui-klick", -10.0)
+	Ton.spiele(get_parent(), "funkspruch" if _index == 0 else "ui-dialog-pop", 0.0, 0.0, "ui-klick")
 
 
 func _process(delta: float) -> void:
@@ -169,8 +169,11 @@ func _process(delta: float) -> void:
 		return
 	var voll := str(zeilen[_index][1])
 	if _zeichen < voll.length():
+		var vorher := int(_zeichen)
 		_zeichen = minf(float(voll.length()), _zeichen + echt * TIPP_TEMPO)
 		_text.text = voll.left(int(_zeichen))
+		var wer := str(zeilen[_index][0])
+		Ton.tippe(self, voll, vorher, int(_zeichen), "brakk" if wer == "BRAKK" else ("sonde" if wer.begins_with("SONDE") else ""))   # 2.12. (Block D2)
 		return
 	if not _gemeldet:
 		_gemeldet = true

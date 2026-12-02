@@ -76,7 +76,7 @@ func _versuche_klettern(melden: bool) -> bool:
 	ego._treppe_rest = EgoModus.TREPPE_HALTEN
 	ego.brakk.e_rest = float(ego.brakk.daten["kletter_abklingzeit"])
 	ego._trauma = minf(1.0, ego._trauma + 0.12)
-	Ton.spiele(ego.spiel, "tc-arc", -5.0)
+	Ton.spiele(ego.spiel, "treppe", -5.0, 0.0, "tc-arc")
 	if ego._fuss2d().distance_to(_treppe_fuss2d) <= Werte.ZELLE * 0.6:
 		_steige_hinauf()
 	return true
@@ -122,7 +122,7 @@ func _versuche_absteigen(melden: bool) -> bool:
 		ego.steig = 0.0
 		_baue_treppe()
 		ego._treppe_rest = 0.8 + EgoModus.KLETTER_EINSTECKEN + EgoModus.KLETTER_STEIGEN
-		Ton.spiele(ego.spiel, "tc-arc", -5.0)
+		Ton.spiele(ego.spiel, "treppe", -5.0, 0.0, "tc-arc")
 		return true
 	if melden:
 		ego.spiel.melde("Kein freies Feld zum Hinuntersteigen.", 2.0)
@@ -174,8 +174,8 @@ func _baue_treppe() -> void:
 	ego.hd.add_child(ego._treppe)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
 	var flaeche := ego.fx.licht(lf, 0.55, 1.8)
-	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0)
-	var gelaender := ego.fx.licht(lf, 0.8, 2.4)
+	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0, true, false)
+	var gelaender := ego.fx.licht(lf, 0.8, 2.4, true, false)
 	var von := ego._treppe_fuss
 	var nach := ego._zu3d(ego.karte.mitte(ego._kletter_zelle), 0.0)
 	var r := Vector3(nach.x - von.x, 0.0, nach.z - von.z)
@@ -224,7 +224,7 @@ func _baue_treppe() -> void:
 	tor.inner_radius = 0.32
 	tor.outer_radius = 0.4
 	ring.mesh = tor
-	ring.material_override = ego.fx.licht(lf, 0.9, 2.5, false)
+	ring.material_override = ego.fx.licht(lf, 0.9, 2.5, false, false)
 	ego._treppe.add_child(ring)
 	ring.position = Vector3(von.x, 0.04, von.z)
 	ring.set_meta("fussring", true)
@@ -256,7 +256,7 @@ func _treppe_weiter() -> void:
 			for c: Node in ego._treppe.get_children():
 				if c.has_meta("gelaender"):
 					(c as Node3D).visible = true
-			Ton.spiele(ego.spiel, "ui-klick", -4.0)
+			Ton.spiele(ego.spiel, "treppe", -12.0, 0.0, "ui-klick")
 	# Fußring pulsiert, solange man hinauf kann
 	for c: Node in ego._treppe.get_children():
 		if c.has_meta("fussring"):
@@ -336,27 +336,32 @@ func _anker_start() -> void:
 	ego._hand_zeigen = maxf(ego._hand_zeigen, 0.5)
 	ego._trauma = minf(1.0, ego._trauma + 0.1)
 	ego._kick += 0.02
-	Ton.spiele(ego.spiel, "tc-arc", -3.0)
+	Ton.spiele(ego.spiel, "anker", 0.0, 0.0, "tc-arc")
 	if not _anker_erklaert:
 		_anker_erklaert = true
 		ego.spiel.melde("Lichtanker hängt: nochmal Anker ([Q]) zieht dich hin · laufen und springen = schwingen · in der Luft nochmal springen = abschnellen.", 4.0)
 	if _anker_seil == null:
-		_anker_seil = MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.05, 0.05, 1.0)
-		_anker_seil.mesh = box
-		_anker_seil.material_override = ego.fx.licht(EgoModus.LICHT, 0.9, 3.0)
-		ego.hd.add_child(_anker_seil)
+		if ego.fx.an():
+			_anker_seil = ego.fx.seil()   # 2.12. (Block M1): Lichtseil statt Kasten
+		else:
+			_anker_seil = MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.05, 0.05, 1.0)
+			_anker_seil.mesh = box
+			_anker_seil.material_override = ego.fx.licht(EgoModus.LICHT, 0.9, 3.0)
+			ego.hd.add_child(_anker_seil)
 		_anker_haken = MeshInstance3D.new()
 		var tor := TorusMesh.new()
 		tor.inner_radius = 0.12
 		tor.outer_radius = 0.2
 		_anker_haken.mesh = tor
-		_anker_haken.material_override = ego.fx.licht(Color("e8fbff"), 1.0, 3.5, false)
+		_anker_haken.material_override = ego.fx.licht(Color("e8fbff"), 1.0, 3.5, false, false)
 		ego.hd.add_child(_anker_haken)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
 	for mi: MeshInstance3D in [_anker_seil, _anker_haken]:
 		var am := mi.material_override as StandardMaterial3D
+		if am == null:
+			continue   # Lichtseil: die Farbe setzt _seil_zeichnen
 		am.albedo_color = Color(lf if mi == _anker_seil else lf.lightened(0.7), am.albedo_color.a)
 		am.emission = lf
 	_anker_seil.visible = true
@@ -450,7 +455,7 @@ func _versuche_bruecke() -> bool:
 	ego.hd.add_child(_bruecke)
 	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
 	var flaeche := ego.fx.licht(lf, 0.5, 1.8)
-	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0)
+	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0, true, false)
 	var r := (b - a)
 	var lang := r.length()
 	r = r.normalized()
@@ -487,7 +492,7 @@ func _versuche_bruecke() -> bool:
 	_bruecke_cd = EgoModus.BRUECKE_ABKLING * _mobil()
 	ego._hand_zeigen = maxf(ego._hand_zeigen, EgoModus.BRUECKE_AUFBAU + 0.2)
 	ego._trauma = minf(1.0, ego._trauma + 0.12)
-	Ton.spiele(ego.spiel, "tc-arc", -5.0)
+	Ton.spiele(ego.spiel, "treppe", -5.0, 0.0, "tc-arc")
 	ego.spiel.melde("Lichtbrücke steht %d s – hinüber!" % int(EgoModus.BRUECKE_HALTEN), 2.0)
 	return true
 
@@ -514,7 +519,7 @@ func _bruecke_weiter(dt: float) -> void:
 			for c: Node in _bruecke.get_children():
 				if c.has_meta("gelaender"):
 					(c as Node3D).visible = true
-			Ton.spiele(ego.spiel, "ui-klick", -4.0)
+			Ton.spiele(ego.spiel, "treppe", -12.0, 0.0, "ui-klick")
 	var sicht := 1.0
 	if _bruecke_rest < 1.5:
 		sicht = (0.35 if int(_bruecke_rest * 8.0) % 2 == 0 else 1.0) * clampf(_bruecke_rest / 0.5, 0.0, 1.0)
@@ -574,7 +579,7 @@ func _lichtplattform() -> void:
 	tor.ring_segments = 6
 	tor.rings = 6
 	rand.mesh = tor
-	rand.material_override = ego.fx.licht(farbe.lightened(0.6), 0.95, 3.0, false)
+	rand.material_override = ego.fx.licht(farbe.lightened(0.6), 0.95, 3.0, false, false)
 	rand.position.y = 0.03
 	p.add_child(rand)
 	p.scale = Vector3(0.2, 1.0, 0.2)
@@ -582,7 +587,7 @@ func _lichtplattform() -> void:
 	ego._trauma = minf(1.0, ego._trauma + 0.08)
 	ego._rueckstoss[0] = 0.4
 	ego._rueckstoss[1] = 0.4
-	Ton.spiele(ego.spiel, "tc-arc", -8.0)
+	Ton.spiele(ego.spiel, "treppe", -8.0, 0.0, "tc-arc")
 
 
 func _plattformen_weiter(dt: float) -> void:
@@ -695,7 +700,7 @@ func _anker_ziehen() -> void:
 	ego._hand_zeigen = maxf(ego._hand_zeigen, _anker_dauer + 0.2)
 	ego._trauma = minf(1.0, ego._trauma + 0.15)
 	ego._kick += 0.03
-	Ton.spiele(ego.spiel, "tc-rail", -10.0)
+	Ton.spiele(ego.spiel, "anker", -6.0, 0.0, "tc-rail")
 
 
 func _haken_los() -> void:
@@ -761,11 +766,17 @@ func _flug_weiter(dt: float) -> void:
 func _seil_zeichnen(ziel: Vector3, t: float) -> void:
 	if _anker_seil == null:
 		return
-	var hand := ego.hd.kamera.global_position + ego._blick() * 0.35 - ego._rechts() * 0.22 - Vector3(0, 0.2, 0)
+	var ab := ego._blick() * 0.35 - ego._rechts() * 0.22 - Vector3(0, 0.2, 0)
+	if ego.fx.an():
+		ab *= 2.4   # dieselbe Stelle im Bild, aber weiter weg: nahe der Kamera würde das Seil zum breiten Keil
+	var hand := ego.hd.kamera.global_position + ab
 	var haken := hand.lerp(ziel + Vector3(0, 0.05, 0), clampf(t / 0.12, 0.0, 1.0))
-	var lang := maxf(0.05, hand.distance_to(haken))
-	_anker_seil.scale = Vector3(1.0 + 0.4 * sin(t * 40.0), 1.0, lang)
-	_anker_seil.position = (hand + haken) / 2.0
-	_anker_seil.look_at_from_position(_anker_seil.position, haken, Vector3.UP if absf((haken - hand).normalized().y) < 0.99 else Vector3.RIGHT)
+	if ego.fx.an():
+		ego.fx.seil_setze(_anker_seil, hand, haken, ego._licht_farbe(), t)
+	else:
+		var lang := maxf(0.05, hand.distance_to(haken))
+		_anker_seil.scale = Vector3(1.0 + 0.4 * sin(t * 40.0), 1.0, lang)
+		_anker_seil.position = (hand + haken) / 2.0
+		_anker_seil.look_at_from_position(_anker_seil.position, haken, Vector3.UP if absf((haken - hand).normalized().y) < 0.99 else Vector3.RIGHT)
 	_anker_haken.position = haken
 	_anker_haken.rotation = Vector3(PI / 2.0, t * 8.0, 0.0)

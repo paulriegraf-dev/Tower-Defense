@@ -151,6 +151,8 @@ func einrichten(p_spiel: Node) -> void:
 
 
 func _exit_tree() -> void:
+	if karte != null:
+		karte.waben_raum = false   # 2.12. (BE3): ohne HD-Ansicht wieder die 2D-Kuppel
 	if is_instance_valid(_vignette_ebene):
 		_vignette_ebene.queue_free()
 	# zurück auf die normale 2D-Ansicht (das Hauptfenster bleibt beim Szenenwechsel bestehen)
@@ -244,6 +246,9 @@ func _process(delta: float) -> void:
 	_bauten_bilder()
 	_klon_weiter()
 	_schilde_weiter()
+	if _kuppel == null:
+		_kuppel = HdKuppel.new(self)
+	_kuppel.weiter()   # 2.12. (BE3): Schildkuppel als Halbkugel im Raum
 	_wuerfe_weiter()
 	_leucht_weiter()
 	_bauvorschau()
@@ -699,6 +704,26 @@ func _tuerme_durchsichtig() -> void:
 
 ## Batterien und Schildgeneratoren stehen als Sprite3D auf ihrem Feld (die Karte zeichnet in HD-2D nur Sockel und Zähler).
 var _bauten := {}   # Zelle -> Sprite3D
+## 02.12. (Paul): die Batterie soll ganz zu sehen sein. Sie steht mitten auf ihren zwei Feldern. Liegt die Pilotenfabrik
+## südlich davor, rückt das Bild etwas nach hinten, und die Fabrik ist kleiner. Stände ohne zweites Feld (ältere Phantome):
+## Das Bild rückt nur von der Fabrik weg. In der Ego-Sicht zählt allein die Mitte der zwei Felder.
+const PILOT_MASSSTAB := 1.25
+const BATTERIE_RUCK := Vector2(18, 20)
+
+func _batterie_ruck(z: Vector2i, partner: Vector2i, teil: Vector2i) -> Vector2:
+	var mitte := Vector2(teil - z) * Werte.ZELLE * 0.5 if teil != Karte.KEINE else Vector2.ZERO
+	if partner == Karte.KEINE or ego != null:
+		return mitte
+	var weg := Vector2(z - partner)
+	var ruck := Vector2(weg.x * BATTERIE_RUCK.x if teil == Karte.KEINE else 0.0, minf(0.0, weg.y) * BATTERIE_RUCK.y)
+	return mitte + ruck   # südlich der Fabrik steht sie ohnehin davor
+
+
+## Maßstab der Pilotenfabrik auf `z`: voll, wenn die Batterie seitlich auf eigenen zwei Feldern steht.
+func _pilot_massstab(z: Vector2i, batterie: Vector2i, teil: Vector2i) -> float:
+	return FABRIK_MASSSTAB if ego != null or (teil != Karte.KEINE and batterie.y == z.y) else PILOT_MASSSTAB
+
+
 const FABRIK_MASSSTAB := 1.5   # Fabrikbild etwas größer als ein Mauerblock (16.11.: 1.4 → 1.5, wirkt massiver)
 
 func _bauten_bilder() -> void:
@@ -720,7 +745,7 @@ func _bauten_bilder() -> void:
 			b.texture = karte.neu_bild(karte.fabrik_bild(z))
 			b.region_rect = Rect2(0, 0, 64, 64)
 			b.flip_h = false
-			b.pixel_size = FABRIK_MASSSTAB / Werte.ZELLE
+			b.pixel_size = (_pilot_massstab(z, karte.paar[z], karte.batterie_teil.get(karte.paar[z], Karte.KEINE)) if karte.paar.has(z) else FABRIK_MASSSTAB) / Werte.ZELLE
 			b.offset = Vector2(-32, -(64 - 57))
 			# 18.11.: in der Ego-Sicht mittig und aufrecht auf dem Sockel (von schräg oben passt der Südrand besser)
 			b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null else BaseMaterial3D.BILLBOARD_ENABLED
@@ -732,7 +757,7 @@ func _bauten_bilder() -> void:
 			b.flip_h = karte.batterie_blick.get(z, false)
 			b.pixel_size = 2.0 / Werte.ZELLE
 			b.offset = Vector2(-24, -2)
-			b.position = _welt_3d(m + Vector2(0, 16), 0.002)
+			b.position = _welt_3d(m + Vector2(0, 16) + _batterie_ruck(z, karte.paar.get(z, Karte.KEINE), karte.batterie_teil.get(z, Karte.KEINE)), 0.002)
 		else:
 			b.texture = TurmBild.schild_bild(karte)   # 30.11.: Kern pulst
 			b.region_rect = TurmBild.schild_quelle(z)
@@ -854,10 +879,11 @@ func _bauvorschau() -> void:
 			g.region_rect = Rect2(0, 0, 48, 48)
 			g.pixel_size = 2.0 / Werte.ZELLE
 			g.offset = Vector2(-24, -2)
-			g.position = _welt_3d(m + Vector2(0, 16), 0.01)
+			g.position = _welt_3d(m + Vector2(0, 16) + _batterie_ruck(z, karte.vorschau_partner, karte.vorschau_teil), 0.01)
 			if karte.vorschau_partner != Karte.KEINE:
 				_geister[1].modulate = farbe
 				_geist_fabrik(_geister[1], karte.vorschau_partner, "gebaeude/fabrik_pilot.png")
+				_geister[1].pixel_size = _pilot_massstab(karte.vorschau_partner, z, karte.vorschau_teil) / Werte.ZELLE
 		Karte.GENERATOR:
 			g.visible = true
 			g.texture = karte.neu_bild("tuerme/schild.png")
@@ -1465,6 +1491,7 @@ func _wuerfe_weiter() -> void:
 ## Energieschild der Batterie (16.11.): senkrechte Energiewand zwischen den Innenseiten zweier Erdwälle,
 ## so hoch wie die Mauer. Waagrechte Lichtlinien wandern, oben blendet sie aus; je weniger Leben, desto schwächer und flackernder.
 var _schild_waende: Array = []   # MeshInstance3D je Schild
+var _kuppel: HdKuppel = null      # 2.12. (BE3): Schildkuppel als Halbkugel (hd_kuppel.gd)
 var _schild_shader: Shader
 
 func _schilde_weiter() -> void:

@@ -1,32 +1,38 @@
 class_name BrakkTutorial
 extends Tutorial
-## 22.11. (Paul): Tutorial für das erste Mal Brakk-Mode (Classic, mit Brakk). Sonde 7 meldet sich im selben
-## Hologramm-Funkfenster wie im normalen Tutorial (tutorial.gd, davon geerbt) und geht die Mechaniken Schritt für
-## Schritt durch: Parkour (Laufen, Springen, Doppelsprung, Tumble, Lichttreppe, Lichtbrücke, Lichtanker), Schießstand
-## (Pistolen, Ladestrahl, Lichtsäule, Zeitlupe, Klonmaschine), Bauen in der Ego-Sicht (Erdwälle, Stellung, Fabrik),
-## Ringe (Lichtterminal [F], Kauf/Aufwertung, Mausrad, Wirkung auf die Schüsse, Ringfeld [C]) und eine Probewelle.
-## Jeder Handgriff hat eine kleine Aufgabe; erfüllt = weiter. [Enter] weiter, [Rücktaste] Schritt überspringen,
-## [Entf] zweimal = Tutorial beenden (Alt hält die Maus frei für die Knöpfe).
-## Übungsgelände: dieselbe Partie, aber viel Budget, Basis und Brakk fallen nicht, kein Countdown, alle Fähigkeiten
-## frei, zwei Ringfinger, die Bauphase bleibt, bis die Probewelle gestartet wird. Am Ende (oder beim Abbrechen) startet
-## ein frischer, echter Brakk-Mode.
+## Übungsgelände des Brakk-Modus (22.11.; 2.12., Block L4, Paul: ohne Pflicht-Schritte): Brakk landet per Beam, Sonde 7
+## sagt einmal kurz, worum es geht, danach ist alles frei – Parkour, Schießstand, Bauen, Ringe, Probewellen mit [Enter].
+## Fragen beantwortet das Hilfe-Fenster am Lichtterminal (brakk_hilfe.gd), auch über das Pausenmenü.
+## Übungsgelände: eine Classic-Partie, aber viel Budget, Basis und Brakk fallen nicht, kein Countdown, keine Erfolge, nach
+## Runde RUNDEN geht es wieder bei 1 los (kein Endkampf, kein Sieg).
+## Spielplatz-Schalter im Hilfe-Fenster, nur hier wirksam: „Abklingzeiten −80 %“ und „Alle Stufen frei“ (an: sofort höchste
+## Stufe, alle Fähigkeiten, fünf Finger; aus: Stufe 1 mit Erfahrung wie im echten Einsatz).
+## „Einsatz starten“ lädt einen frischen, echten Brakk-Modus (Budget, Stufen, Ringe, Countdown echt).
 ## Abfrage: beim ersten Brakk-Mode je Profil (Merker MERKER in Profil.einstellung): „" = noch offen (Frage kommt
 ## wieder), „gespielt" = einmal gestartet, „abgelehnt" = ausdrücklich nein. Wiederholen: Brakk-Mode → Tutorial.
 
 const MERKER := "brakk_tutorial"
 const UEBUNG_BUDGET := 99999
-const ZIEL_HALB := 18.0                 # halbe Größe der Zielmarke auf dem Bildschirm
-const ENTF_FRIST := 3.0                 # Sekunden für das zweite [Entf]
+const RUNDEN := 10                      # danach beginnt das Übungsgelände wieder bei Runde 1
+const FUNK_STEHT := 7.0                 # Sekunden: so lange steht der fertige Funkspruch noch
+const SCHNELL := 5.0                    # „Abklingzeiten −80 %“: alles lädt fünfmal so schnell
+const STAND_NEU := 2.5                  # Sekunden, bis abgeräumte Zielscheiben wieder stehen
+const STAND: Array[String] = ["hund", "hund", "hund", "schild"]
 
 static var erzwingen := false           # Test: Abfrage auch ohne Bildschirm (headless)
 static var direkt := false              # Startmenü „Tutorial“: ohne Frage gleich los
-static var ohne_neustart := false       # Test: am Ende keinen neuen Brakk-Mode laden
-static var letzter_ausgang := ""        # Test: "fertig", "abgebrochen", "spaeter", "abgelehnt"
+static var ohne_neustart := false       # Test: „Einsatz starten“ lädt keinen neuen Brakk-Mode
+static var letzter_ausgang := ""        # Test: "einsatz", "spaeter", "abgelehnt"
 
+var schnell := false                    # Schalter „Abklingzeiten −80 %“
+var alle_stufen := true                 # Schalter „Alle Stufen frei“
+var funk := ""                          # "" = wartet auf die Landung, "spricht", "vorbei"
+var _funk_rest := FUNK_STEHT
+var _stand_rest := 0.0
+var _stand: Array[Vector2i] = []        # feste Plätze des Schießstands (nach der ersten Aufstellung)
 var _btn_ablehnen: Button
 var _abdunkeln: ColorRect
-var _entf_rest := 0.0
-var _platz := Karte.KEINE               # Start des Parkours (Laufmarke); Wall A liegt 3 Felder links, Wall B 6
+var _platz := Karte.KEINE               # Start des Parkours; Wall A liegt 3 Felder links, Wall B 6
 var _wall_a: Array[Vector2i] = []
 var _wall_b: Array[Vector2i] = []
 var _ziele: Array = []                  # aufgestellte Zielscheiben (Gegner, die in der Bauphase stillstehen)
@@ -63,6 +69,11 @@ static func aus_menue(menue: Node) -> void:
 func _ready() -> void:
 	super()
 	_name.text = "SONDE 7 · ÜBUNGSGELÄNDE"
+	# 2.12.: Holo-Tafel statt der glatten Cyan-Platte
+	var leer := StyleBoxEmpty.new()
+	leer.set_content_margin_all(14)
+	_box.add_theme_stylebox_override("panel", leer)
+	_box.draw.connect(_male_box)
 	_btn_nein.text = "Später"
 	_btn_ablehnen = _knopf(_btn_nein.get_parent(), "Nein, danke", false)
 	_btn_nein.get_parent().move_child(_btn_ablehnen, _btn_nein.get_index())
@@ -70,25 +81,52 @@ func _ready() -> void:
 	_abdunkeln = ColorRect.new()
 	_abdunkeln.color = Color(0.0, 0.02, 0.05, 0.55)
 	_abdunkeln.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_abdunkeln.mouse_filter = Control.MOUSE_FILTER_STOP   # Klicks gehen nicht an die Einsatz-Tafel darunter
+	_abdunkeln.mouse_filter = Control.MOUSE_FILTER_STOP   # solange gefragt wird, geht kein Klick ins Spiel
 	_wurzel.add_child(_abdunkeln)
 	_wurzel.move_child(_abdunkeln, 0)
 	_zeige_frage()
 
 
-## Braucht das Tutorial gerade die Maus? (ego_modus.gd gibt sie dann frei)
+func _male_box() -> void:
+	var r := Rect2(Vector2.ZERO, _box.size)
+	_box.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.8))
+	Stil.holo_tafel(_box, r, 1.0, _zeit)
+
+
+func _knopf(eltern: Control, text: String, hell: bool) -> Button:
+	var b := super(eltern, text, hell)
+	for zustand: String in ["normal", "hover", "pressed"]:
+		var st := (b.get_theme_stylebox(zustand) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		st.set_corner_radius_all(0)
+		st.corner_radius_top_left = 5
+		st.corner_radius_bottom_right = 5
+		st.corner_detail = 1
+		st.border_color = Stil.HOLO_HELL
+		st.bg_color = Color(Stil.HOLO, (0.75 if hell else 0.16) + (0.2 if zustand != "normal" else 0.0))
+		b.add_theme_stylebox_override(zustand, st)
+	b.add_theme_color_override("font_color", Color.WHITE if hell else Stil.HOLO_TEXT)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	return b
+
+
+## Braucht die Frage gerade die Maus? (ego_modus.gd gibt sie dann frei; brakk_landung.gd wartet so lange im Schwarzen)
 func braucht_maus() -> bool:
 	return not _aus and _frage
+
+
+func _baue_schritte() -> Array:
+	return []
 
 
 # ------------------------------------------------------------------ Ablauf
 
 func _zeige_frage() -> void:
 	_frage = true
-	_setze_text("Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, Schritt für Schritt. Willst du es durchgehen?")
+	Ton.spiele(self, "funkspruch")
+	_setze_text("Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, so lange du willst. Willst du dich erst dort umsehen?")
 	_fortschritt.text = ""
 	_hinweis.text = ""
-	_btn_weiter.text = "Tutorial starten ▸ [Enter]"
+	_btn_weiter.text = "Übungsgelände ▸ [Enter]"
 	_btn_weiter.visible = true
 	_btn_nein.visible = true
 	_btn_skip.visible = false
@@ -101,55 +139,25 @@ func _zeige_frage() -> void:
 
 func _starte() -> void:
 	_frage = false
-	_btn_weiter.text = "Weiter ▸ [Enter]"
-	_btn_skip.text = "Überspringen [Rücktaste]"
-	_btn_nein.visible = false
-	_btn_ablehnen.visible = false
-	_btn_ende.visible = true
+	for b: Button in [_btn_weiter, _btn_nein, _btn_ablehnen, _btn_ende, _btn_skip]:
+		b.visible = false
 	_abdunkeln.visible = false
+	_wurzel.visible = false   # erst landen, dann spricht Sonde 7
 	Profil.setze_einstellung(MERKER, "gespielt")
 	spiel._protokoll["brakk_tutorial"] = true
+	spiel._protokoll["sandbox_sprung"] = true   # 2.12.: hier zählen keine Erfolge
 	spiel.budget = UEBUNG_BUDGET
-	var ego: EgoModus = spiel.ego
-	if ego != null and ego.anzeige._briefing_offen():
-		ego.anzeige._briefing_los()   # Einsatz-Tafel weg, Einflug in Brakks Augen
-	var f := _f()
-	if f != null:
-		f.alle_frei = true      # alle Fähigkeiten, unabhängig von der Stufe
-		f.stufen_fest = true    # keine Erfahrung im Übungsgelände
-		f.stufe = maxi(f.stufe, BrakkFortschritt.FINGER_AB[1])   # zwei Ringfinger
+	_setze_stufen()
 	_baue_parkour()
-	_naechster()
 
 
-func _naechster() -> void:
-	_ziele_weg()
-	if _index >= _schritte.size() - 1:
-		letzter_ausgang = "fertig"
-		_schliessen(true)
-		return
-	_index += 1
-	_merk = {}
-	var s: Dictionary = _schritte[_index]
-	if s.has("start"):
-		(s["start"] as Callable).call()
-	_setze_text(str(s["text"]))
-	_btn_weiter.visible = not s.has("fertig")
-	_btn_skip.visible = s.has("fertig")
-	_fortschritt.text = "Schritt %d / %d" % [_index + 1, _schritte.size()]
-
-
-## „Später“ (in der Frage) oder „Tutorial beenden“ (im Ablauf).
+## „Später“ (in der Frage).
 func beenden() -> void:
-	if _aus:
+	if _aus or not _frage:
 		return
-	if _frage:
-		letzter_ausgang = "spaeter"
-		spiel.melde("Sonde 7 fragt beim nächsten Brakk-Modus wieder – oder jederzeit unter Brakk-Modus → Tutorial.", 5.0)
-		_schliessen(false)
-		return
-	letzter_ausgang = "abgebrochen"
-	_schliessen(true)
+	letzter_ausgang = "spaeter"
+	spiel.melde("Sonde 7 fragt beim nächsten Brakk-Modus wieder – oder jederzeit unter Brakk-Modus → Tutorial.", 5.0)
+	_schliessen(false)
 
 
 func _ablehnen() -> void:
@@ -161,7 +169,15 @@ func _ablehnen() -> void:
 	_schliessen(false)
 
 
-## Fenster zu. `neu`: Das Übungsgelände ist vorbei – ein frischer Brakk-Mode startet (Budget, Stufen, Countdown echt).
+## Hilfe-Fenster: „Einsatz starten“.
+func einsatz_starten() -> void:
+	if _aus or _frage:
+		return
+	letzter_ausgang = "einsatz"
+	_schliessen(true)
+
+
+## `neu`: Das Übungsgelände ist vorbei – ein frischer Brakk-Mode startet (Budget, Stufen, Countdown echt).
 func _schliessen(neu: bool) -> void:
 	_aus = true
 	_ziele_weg()
@@ -170,17 +186,19 @@ func _schliessen(neu: bool) -> void:
 		spiel.tutorial = null
 	queue_free()
 	if neu and spiel != null and not ohne_neustart:
-		spiel.melde("Übungsgelände beendet – der echte Brakk-Modus beginnt.", 4.0)
 		spiel._neustart()
 
 
+## Nur die Frage sperrt die Welle – im Übungsgelände startet [Enter] jederzeit eine Probewelle.
+func sperrt_welle() -> bool:
+	return not _aus and _frage
+
+
 func _input(event: InputEvent) -> void:
-	if _aus or not (event is InputEventKey):
+	if _aus or not _frage or not (event is InputEventKey):
 		return
 	var k := event as InputEventKey
-	if not k.pressed or k.echo:
-		return
-	if _frage:
+	if k.pressed and not k.echo:
 		match k.keycode:
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				_weiter()
@@ -189,40 +207,48 @@ func _input(event: InputEvent) -> void:
 			KEY_N:
 				_ablehnen()
 		get_viewport().set_input_as_handled()   # solange die Frage steht, gehören die Tasten ihr
-		return
-	if _index < 0:
-		return
-	var s: Dictionary = _schritte[_index]
-	if k.keycode in [KEY_ENTER, KEY_KP_ENTER] and not s.has("fertig"):
-		_weiter()
-		get_viewport().set_input_as_handled()
-	elif k.keycode == KEY_BACKSPACE and s.has("fertig"):
-		_weiter()
-		get_viewport().set_input_as_handled()
-	elif k.keycode == KEY_DELETE and not (spiel.ego != null and spiel.ego.gebaeude_im_blick() != Karte.KEINE):   # 22.11.: Gebäude im Blick = Abbauen, nicht Tutorial beenden
-		if _entf_rest > 0.0:
-			beenden()
-		else:
-			_entf_rest = ENTF_FRIST
-			spiel.melde("Noch einmal [Entf]: Tutorial beenden.", ENTF_FRIST)
-		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	if _aus:
 		return
 	var echt := delta / maxf(Engine.time_scale, 0.01)
-	_entf_rest = maxf(0.0, _entf_rest - echt)
 	_scheiben_weiter(echt)
 	if not _frage:
 		_uebungsgelaende()
-	super(delta)
-	if _aus or _frage or _index < 0:
-		return
-	var s: Dictionary = _schritte[_index]
-	_btn_skip.visible = s.has("fertig")
-	if s.has("ort") and _ziel_rect().size == Vector2.ZERO and _hinweis.text != "":
-		_hinweis.text += "  ·  die Marke liegt hinter dir"
+		_schiessstand(echt)
+		if schnell:
+			_schneller_laden(echt)
+		_funk_weiter(echt)
+	if _wurzel.visible:
+		super(delta)
+		_box.queue_redraw()
+
+
+## Nach der Landung spricht Sonde 7 einmal und meldet sich wieder ab.
+func _funk_weiter(echt: float) -> void:
+	var ego: EgoModus = spiel.ego
+	match funk:
+		"":
+			if ego == null or ego.landet():
+				return
+			funk = "spricht"
+			_wurzel.visible = true
+			_setze_text(("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F].") if ego.touch == null
+				else "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles.")
+		"spricht":
+			if _gezeigt >= _text.text.length():
+				_funk_rest -= echt
+			if _funk_rest <= 0.0:
+				funk = "vorbei"
+				_wurzel.visible = false
+
+
+## Die Frage steht in der Mitte, der Funkspruch oben unter den Inseln – Fadenkreuz und Leisten bleiben frei.
+func _lege_box() -> void:
+	_box.reset_size()
+	var g := _wurzel.get_viewport_rect().size
+	_box.position = Vector2((g.x - _box.size.x) / 2.0, (g.y - _box.size.y) / 2.0 if _frage else 84.0).round()
 
 
 ## Auch je Simulationsschritt auffüllen: in der Probewelle erreichen sonst mehrere Gegner zwischen zwei Bildern die Basis.
@@ -239,33 +265,66 @@ func _uebungsgelaende() -> void:
 	var b: Kommandant = spiel.kommandant
 	if b != null and not b.gefallen:
 		b.leben = b.max_leben
+	if spiel.phase == BAU:
+		if int(spiel.welle) > RUNDEN:
+			spiel.welle = 1
+			spiel.melde("Übungsgelände: wieder Runde 1.", 3.0)
+	elif not _ziele.is_empty():
+		_ziele_weg()   # in der Welle liefen die Scheiben los
 
 
-# ------------------------------------------------------------------ Zielmarke auf dem Bildschirm
+# ------------------------------------------------------------------ Spielplatz-Schalter (2.12., Hilfe-Fenster)
 
-## Schritte mit "ort" (Punkt in der 3D-Welt, in Feldern) bekommen Ring und Pfeil an dieser Stelle.
-func _ziel_rect() -> Rect2:
-	if _frage or _index < 0:
-		return Rect2()
-	var s: Dictionary = _schritte[_index]
-	if not s.has("ort") or spiel.hd == null:
-		return Rect2()
-	var o: Variant = (s["ort"] as Callable).call()
-	if not (o is Vector3):
-		return Rect2()
-	var k: Camera3D = spiel.hd.kamera
-	if k.is_position_behind(o as Vector3):
-		return Rect2()
-	var m := k.unproject_position(o as Vector3)
-	return Rect2(m - Vector2(ZIEL_HALB, ZIEL_HALB), Vector2(ZIEL_HALB, ZIEL_HALB) * 2.0)
+func schalte_schnell() -> void:
+	schnell = not schnell
+	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 
 
-## Mitte des Felds `z` in der 3D-Welt; `hoch` = auf der Mauerkrone.
-func _ort(z: Vector2i, hoch: bool = false) -> Variant:
-	if z == Karte.KEINE:
-		return null
-	var p: Vector2 = spiel.karte.mitte(z)
-	return Vector3(p.x / Werte.ZELLE, spiel.hd.H if hoch else 0.0, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
+func schalte_stufen() -> void:
+	alle_stufen = not alle_stufen
+	_setze_stufen()
+	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
+
+
+func _setze_stufen() -> void:
+	var f := _f()
+	var b: Kommandant = spiel.kommandant
+	if f == null or b == null:
+		return
+	f.alle_frei = alle_stufen
+	f.stufen_fest = alle_stufen
+	f.stufe = BrakkFortschritt.STUFE_HOECHST if alle_stufen else 1
+	f.erfahrung = int(BrakkFortschritt.ERFAHRUNG_BIS[f.stufe - 1])
+	if alle_stufen:
+		f.ulti_ladung = BrakkFortschritt.ULTI_KILLS   # die Klonmaschine ist gleich bereit
+	b.max_leben = f.basis_leben + BrakkFortschritt.LEBEN_JE_STUFE * float(f.stufe - 1)
+	b.leben = b.max_leben
+	while f.ringe.size() > f.finger():
+		f.verkaufe(f.ringe[f.ringe.size() - 1], spiel)   # mehr Ringe als freie Finger: zurückgeben
+
+
+## „Abklingzeiten −80 %“: alles, was lädt, läuft zusätzlich SCHNELL − 1 mal mit. Die Klonmaschine braucht nur ein Fünftel der
+## Kills und steht in jeder Runde wieder bereit.
+func _schneller_laden(echt: float) -> void:
+	var ego: EgoModus = spiel.ego
+	var b: Kommandant = spiel.kommandant
+	if ego == null or b == null:
+		return
+	var mehr := echt * (SCHNELL - 1.0)
+	ego._tumble_rest -= mehr
+	ego._lanze_rest -= mehr
+	ego.lichtwerk._anker_rest -= mehr
+	ego.lichtwerk._bruecke_cd = maxf(0.0, ego.lichtwerk._bruecke_cd - mehr)
+	ego.saeule._saeule_rest -= mehr
+	if ego.saeule._zeitlupe <= 0.0:
+		ego.saeule._zeitlupe_rest -= mehr
+	b.e_rest -= mehr
+	var f := _f()
+	if f != null:
+		f.ulti_ladung = maxi(f.ulti_ladung, roundi(BrakkFortschritt.ULTI_KILLS * (1.0 - 1.0 / SCHNELL)))
+		f.ulti_ab_welle = 0
+	if spiel.klonmaschine == null:
+		b.klon_genutzt = false
 
 
 # ------------------------------------------------------------------ Hilfen
@@ -275,29 +334,12 @@ func _f() -> BrakkFortschritt:
 	return b.fortschritt if b != null else null
 
 
-func _zaehler(was: String) -> int:
-	var f := _f()
-	return int(f.zaehler.get(was, 0)) if f != null else 0
-
-
 func _brakk_zelle() -> Vector2i:
 	return spiel.karte.zelle_bei(spiel.kommandant.position)
 
 
-func _brakk_oben() -> bool:
-	return spiel.kommandant.oben
-
-
-func _anzahl_ausbau(typ: int) -> int:
-	var n := 0
-	for t: int in spiel.karte.ausbau.values():
-		if t == typ:
-			n += 1
-	return n
-
-
 ## Platz für den Parkour suchen und bauen: zwei Mauerstücke (je 3 Felder quer), dazwischen 2 Felder Lücke.
-## Laufmarke = 3 Felder rechts von Wall A. Gesucht wird nah bei Brakk, wo das ganze Rechteck frei ist.
+## Anlauf = 3 Felder rechts von Wall A. Gesucht wird nah bei Brakk, wo das ganze Rechteck frei ist.
 func _baue_parkour() -> void:
 	var k: Karte = spiel.karte
 	var b := _brakk_zelle()
@@ -307,7 +349,7 @@ func _baue_parkour() -> void:
 			var a := b + Vector2i(dx, dy)
 			if not _parkour_passt(a):
 				continue
-			var d := Vector2(dx, dy).length()
+			var d := Vector2(dx, dy).length() + (100.0 if absi(dy) <= 2 else 0.0)   # 2.12.: nicht quer vor Brakks erstem Blick
 			if d < beste:
 				beste = d
 				_platz = a
@@ -332,17 +374,31 @@ func _parkour_passt(a: Vector2i) -> bool:
 	return true
 
 
-func _auf(liste: Array[Vector2i]) -> bool:
-	return _brakk_oben() and liste.has(_brakk_zelle())
+## Schießstand (2.12.): In der Bauphase stehen immer Scheiben bereit; abgeräumte kommen nach STAND_NEU Sekunden auf
+## denselben Feldern wieder. Aufgestellt wird er das erste Mal nach der Landung, vor Brakk.
+func _schiessstand(echt: float) -> void:
+	if spiel.phase != BAU or funk == "":
+		return
+	if _ziele_uebrig() > 0:
+		_stand_rest = STAND_NEU
+		return
+	_stand_rest -= echt
+	if _stand_rest > 0.0:
+		return
+	_ziele_weg()
+	if _stand.is_empty():
+		_stand = _stand_plaetze(STAND.size())
+	for i in _stand.size():
+		if _ziel_platz(_stand[i]):
+			_stelle_ziel(STAND[i], _stand[i])
+	_ziele_anfang = _ziele.size()
+	_stand_rest = STAND_NEU
 
 
-## Zielscheiben: `n` Gegner vom Typ `typ` vor Brakk – in Blickrichtung, etwa ZIEL_ABSTAND Felder weit, mit freier
-## Sicht (in der Bauphase stehen sie still). `gruppe`: dicht beieinander (für die Lichtsäule).
+## Plätze für `n` Zielscheiben vor Brakk – in Blickrichtung, etwa ZIEL_ABSTAND Felder weit, mit freier Sicht.
 const ZIEL_ABSTAND := 5.0
 
-func _stelle_ziele(typ: String, n: int, gruppe: bool = false) -> void:
-	_ziele_weg()
-	var k: Karte = spiel.karte
+func _stand_plaetze(n: int) -> Array[Vector2i]:
 	var b := _brakk_zelle()
 	var blick := Vector2(-1.0, 0.0)   # ohne Ego-Sicht: nach links, dorther kommen die Myriaden
 	var ego: EgoModus = spiel.ego
@@ -359,30 +415,29 @@ func _stelle_ziele(typ: String, n: int, gruppe: bool = false) -> void:
 			kandidaten.append(z)
 			wert[z] = absf(d - ZIEL_ABSTAND) + 3.0 * (1.0 - blick.dot(Vector2(dx, dy) / d))
 	kandidaten.sort_custom(func(a: Vector2i, c: Vector2i) -> bool: return float(wert[a]) < float(wert[c]))
-	if gruppe and not kandidaten.is_empty():
-		var mitte := kandidaten[0]   # die anderen dicht um die beste Stelle
-		kandidaten.sort_custom(func(a: Vector2i, c: Vector2i) -> bool: return Vector2(a - mitte).length() < Vector2(c - mitte).length())
-	var gesetzt := 0
+	var aus: Array[Vector2i] = []
 	var winkel: Array[float] = []
 	for z: Vector2i in kandidaten:
-		if gesetzt >= n:
+		if aus.size() >= n:
 			break
 		var w := Vector2(z - b).angle()
-		if not gruppe:
-			var verdeckt := false
-			for w2: float in winkel:
-				verdeckt = verdeckt or absf(angle_difference(w, w2)) < deg_to_rad(10.0)
-			if verdeckt:
-				continue   # nicht hintereinander: jede Scheibe ist aus Brakks Sicht ein eigenes Ziel
+		var verdeckt := false
+		for w2: float in winkel:
+			verdeckt = verdeckt or absf(angle_difference(w, w2)) < deg_to_rad(10.0)
+		if verdeckt:
+			continue   # nicht hintereinander: jede Scheibe ist aus Brakks Sicht ein eigenes Ziel
 		winkel.append(w)
-		var g := Gegner.new()
-		spiel.figuren.add_child(g)
-		g.start(spiel, k, typ, 1.0, z, 0)
-		spiel.gegner.append(g)
-		_ziele.append(g)
-		gesetzt += 1
-		_scheibe_an(g, typ == "schild")
-	_ziele_anfang = _ziele.size()
+		aus.append(z)
+	return aus
+
+
+func _stelle_ziel(typ: String, z: Vector2i) -> void:
+	var g := Gegner.new()
+	spiel.figuren.add_child(g)
+	g.start(spiel, spiel.karte, typ, 1.0, z, 0)
+	spiel.gegner.append(g)
+	_ziele.append(g)
+	_scheibe_an(g, typ == "schild")
 
 
 # ------------------------------------------------------------------ Zielscheiben (Bild wie ein Schießstand)
@@ -531,169 +586,3 @@ func _ziele_uebrig() -> int:
 		if is_instance_valid(g) and spiel.gegner.has(g):
 			n += 1
 	return n
-
-
-func _ziel_ort() -> Variant:
-	for g: Variant in _ziele:
-		if is_instance_valid(g) and spiel.gegner.has(g):
-			var p: Vector2 = (g as Gegner).position
-			return Vector3(p.x / Werte.ZELLE, 0.5, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-	return null
-
-
-func _terminal_offen() -> bool:
-	var ego: EgoModus = spiel.ego
-	return ego != null and ego._terminal != null and ego._terminal.visible
-
-
-func _fabrik_im_feld() -> bool:
-	var f := _f()
-	if f == null:
-		return false
-	for ring: String in f.felder:
-		for z: Vector2i in spiel.fabriken:
-			if not spiel.karte.paar.has(z) and BrakkFortschritt.im_feld(z, f.felder[ring] as Vector2i):
-				return true
-	return false
-
-
-func _neueste_fabrik() -> Vector2i:
-	var z := Karte.KEINE
-	for c: Vector2i in spiel.fabriken:
-		if not spiel.karte.paar.has(c):
-			z = c
-	return z
-
-
-# ------------------------------------------------------------------ Die Schritte
-
-func _baue_schritte() -> Array:
-	var p: Node = spiel
-	return [
-		# --- Einstieg
-		{"text": "Willkommen auf dem Übungsgelände. Hier kann nichts schiefgehen: Die Basis hält, du fällst nicht, Budget ist genug da. [Enter] bringt dich weiter, [Rücktaste] überspringt eine Aufgabe, zweimal [Entf] beendet das Tutorial."},
-		# --- Parkour
-		{"text": "Erst die Beine. W A S D läuft, mit der Maus schaust du dich um. Lauf zur Lichtmarke – dort beginnt der Parkour.",
-			"hinweis": "W A S D · Maus",
-			"ort": func(): return _ort(_platz),
-			"fertig": func(): return _brakk_zelle() == _platz or p.kommandant.position.distance_to(p.karte.mitte(_platz)) < Werte.ZELLE * 0.8},
-		{"text": "Leertaste springt. Spring einmal.",
-			"hinweis": "Leertaste",
-			"fertig": func(): return p.ego != null and p.ego.hoehe > p.ego._boden() + 0.3},
-		{"text": "In der Luft trägt dich ein zweites Mal Leertaste weiter – eine Lichtplattform erscheint unter deinen Füßen. Mach einen Doppelsprung.",
-			"hinweis": "Leertaste · in der Luft noch einmal",
-			"start": func(): _merk["n"] = _zaehler("spruenge"),
-			"fertig": func(): return _zaehler("spruenge") > int(_merk.get("n", 0))},
-		{"text": "Shift ist der Tumble: eine schnelle Rolle in Laufrichtung. Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt. Roll einmal.",
-			"hinweis": "Shift · am besten mit A oder D",
-			"start": func(): _merk["n"] = _zaehler("rollen"),
-			"fertig": func(): return _zaehler("rollen") > int(_merk.get("n", 0))},
-		{"text": "Vor dir steht eine Mauer. Schau sie an und drück E: Die Lichttreppe baut sich auf, Brakk steigt hinauf. Oben siehst du über die Wälle.",
-			"hinweis": "E · Blick auf die Mauer (bis 5 Felder)",
-			"ort": func(): return _ort(_wall_a[1] if _wall_a.size() > 1 else Karte.KEINE, true),
-			"fertig": func(): return _auf(_wall_a) or _auf(_wall_b)},
-		{"text": "Dahinter liegt eine zweite Mauer. Steh oben, schau zu ihr hinüber und drück wieder E: Eine Lichtbrücke spannt sich über die Lücke.",
-			"hinweis": "auf der Mauer: E · Blick zur nächsten Mauer",
-			"ort": func(): return _ort(_wall_b[1] if _wall_b.size() > 1 else Karte.KEINE, true),
-			"fertig": func(): return _auf(_wall_b)},
-		{"text": "Hinunter geht es genauso: auf der Mauer zum Rand schauen, E – die Treppe führt nach unten. (Doppelsprung von der Mauer springt dich hinunter, mit Druckwelle.)",
-			"hinweis": "E · oder Leertaste zweimal",
-			"fertig": func(): return not _brakk_oben()},
-		{"text": "Q wirft den Lichtanker – auf eine Mauerkrone oder den Boden, bis 10 Felder weit. Er bleibt hängen: Ein zweites Q zieht dich heran, Leertaste schwingt dich am Seil. Wirf den Anker.",
-			"hinweis": "Q · auf eine Mauerkrone zielen",
-			"ort": func(): return _ort(_wall_a[1] if _wall_a.size() > 1 else Karte.KEINE, true),
-			"start": func(): _merk["n"] = _zaehler("anker"),
-			"fertig": func(): return _zaehler("anker") > int(_merk.get("n", 0))},
-		# --- Schießstand
-		{"text": "Schießstand. Drei Zielscheiben stehen bereit. Linksklick schießt – zwei Pistolen im Wechsel. Jede wird heiß; überhitzt eine, schießt kurz nur die andere. Kurze Salven halten dich im Feuer.",
-			"hinweis": func(): return "Linksklick · Ziele: %d übrig" % _ziele_uebrig(),
-			"start": func(): _stelle_ziele("hund", 3),
-			"ort": func(): return _ziel_ort(),
-			"fertig": func(): return _ziele_uebrig() == 0},
-		{"text": "Rechtsklick halten lädt den Ladestrahl, loslassen feuert ihn: ein starker Strahl durch alles in einer Linie. Gut gegen dicke Brocken.",
-			"hinweis": "Rechtsklick halten, loslassen",
-			"start": func():
-				_merk["n"] = _zaehler("lanzen")
-				_stelle_ziele("schild", 1),
-			"ort": func(): return _ziel_ort(),
-			"fertig": func(): return _zaehler("lanzen") > int(_merk.get("n", 0))},
-		{"text": "X zielt mit der Lichtsäule – eine Marke folgt dem Fadenkreuz –, Linksklick lässt sie einschlagen. Ideal gegen Gruppen. Triff die Gruppe.",
-			"hinweis": "X · zielen · Linksklick",
-			"start": func():
-				_merk["n"] = _zaehler("saeulen")
-				_stelle_ziele("hund", 4, true),
-			"ort": func(): return _ziel_ort(),
-			"fertig": func(): return _zaehler("saeulen") > int(_merk.get("n", 0))},
-		{"text": "V ist die Zeitlupe: Alles um dich wird langsam, nur du nicht. Was sie zusätzlich tut, hängt an deinem aktiven Ring. Probier sie aus.",
-			"hinweis": "V",
-			"start": func(): _merk["n"] = _zaehler("zeitlupen"),
-			"fertig": func(): return _zaehler("zeitlupen") > int(_merk.get("n", 0))},
-		{"text": "R ist deine Ulti, die Klonmaschine. Wer hindurchgeht, wird einmal geklont – deine Truppen, aber auch Gegner. Sie lädt sich über eigene Kills auf; hier ist sie schon voll. Stell sie auf.",
-			"hinweis": "R · Blick auf ein freies Feld",
-			"start": func():
-				var f := _f()
-				if f != null:
-					f.ulti_ladung = BrakkFortschritt.ULTI_KILLS
-					f.ulti_ab_welle = 0
-				p.kommandant.klon_genutzt = false,
-			"fertig": func(): return p.klonmaschine != null},
-		# --- Bauen
-		{"text": "Bauen geht auch aus Brakks Augen. Links steht die Bauliste mit den Tasten 1 bis 7. Du baust, wohin du schaust – höchstens 5 Felder weit, also geh nah heran. Jede Runde gibt es 5 Erdwälle gratis.",
-			},
-		{"text": "Drück 2 für den Erdwall und setz 3 Wälle mit Linksklick. Wo es nicht geht – zu weit, in der Zone der Myriaden links, auf Basis oder Checkpoint –, sagt dir eine Meldung warum. Rechtsklick legt das Werkzeug weg.",
-			"hinweis": func(): return "2 · Linksklick – Erdwälle: %d / 3" % mini(_anzahl_waelle() - int(_merk.get("w0", 0)), 3),
-			"start": func(): _merk["w0"] = _anzahl_waelle(),
-			"fertig": func(): return _anzahl_waelle() >= int(_merk.get("w0", 0)) + 3},
-		{"text": "Erdwälle lenken den Weg der Myriaden – die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Auf einen Wall setzt du mit 3 eine Stellung; eine Stellung je Runde ist gratis. Bau eine.",
-			"hinweis": "3 · Linksklick auf einen Erdwall",
-			"start": func(): _merk["n"] = _anzahl_ausbau(Karte.STELLUNG),
-			"fertig": func(): return _anzahl_ausbau(Karte.STELLUNG) > int(_merk.get("n", 0))},
-		{"text": "Jetzt eine Fabrik: 1, dann auf ein freies Feld. Im Brakk-Modus ist sie anders: Jede weitere kostet nur 10 % mehr (sonst 25 %), und du stellst sie nicht im Menü ein – welche Truppe sie baut, bestimmen gleich deine Ringe.",
-			"hinweis": "1 · Linksklick auf ein freies Feld",
-			"start": func(): _merk["n"] = _anzahl_fabriken(),
-			"fertig": func(): return _anzahl_fabriken() > int(_merk.get("n", 0))},
-		{"text": "Falsch gebaut? Mit Z nimmst du das zuletzt gesetzte Bauwerk dieser Bauphase zurück, mit vollem Geld. Bau eine Fabrik (1) und nimm sie mit Z zurück. Älteres baust du ab: Gebäude anschauen, Entf halten (oder F, dann „Abbauen“) – nur in der Bauphase.",
-			"hinweis": "1 · Linksklick, dann Z",
-			"start": func():
-				_merk["n"] = _anzahl_fabriken()
-				_merk["hoch"] = false,
-			"fertig": func():
-				if _anzahl_fabriken() > int(_merk.get("n", 0)):
-					_merk["hoch"] = true
-				return bool(_merk.get("hoch", false)) and _anzahl_fabriken() <= int(_merk.get("n", 0))},
-		{"text": "Türme, Batterien und Schildgeneratoren baust du mit F aus: anschauen, F, das gewohnte Menü öffnet sich. Bei Fabriken zeigt F nur „Abbauen“ – keine Fabrik-Ausbauten im Brakk-Modus, Stufe 1 gibt dort +20 % Leben statt einer dritten Truppe.",
-			},
-		# --- Ringe
-		{"text": "Deine Ringe kaufst du am Lichtterminal der Basis. Geh zur Basis und drück dort F – das geht nur in der Bauphase.",
-			"hinweis": "zur Basis laufen · F",
-			"ort": func(): return _ort(p.karte.basis),
-			"fertig": func(): return _terminal_offen()},
-		{"text": "Links deine Finger, rechts alle Ringe. Ein Klick kauft einen Ring; ist er schon angesteckt, baut ein Klick ihn auf Stufe 2 und 3 aus. Kauf zwei Ringe – im echten Spiel kommt ein neuer Finger erst mit Brakks Stufe.",
-			"hinweis": func():
-				var f := _f()
-				return "Klick auf einen Ring · Ringe: %d / 2" % (f.ringe.size() if f != null else 0),
-			"fertig": func(): return _f() != null and _f().ringe.size() >= 2},
-		{"text": "Gut. Schließ das Terminal mit F.",
-			"hinweis": "F",
-			"fertig": func(): return not _terminal_offen()},
-		{"text": "Alle getragenen Ringe wirken zugleich auf deine Pistolen, jeder auf seiner Stufe. Mit dem Mausrad wählst du den aktiven Ring – er leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun. Dreh am Mausrad.",
-			"hinweis": "Mausrad",
-			"start": func(): _merk["n"] = _f().gewaehlt if _f() != null else 0,
-			"fertig": func(): return _f() != null and _f().gewaehlt != int(_merk.get("n", 0))},
-		{"text": "Schieß mit deinen Ringen auf die Zielscheiben – achte auf die Treffer: Durchschlag, Brand, Sprünge oder Markierung, je nachdem, was du trägst.",
-			"hinweis": func(): return "Linksklick · Ziele: %d übrig" % _ziele_uebrig(),
-			"start": func(): _stelle_ziele("hund", 3),
-			"ort": func(): return _ziel_ort(),
-			"fertig": func(): return _ziele_uebrig() == 0},
-		{"text": "Taste C wirft das Ringfeld des aktiven Rings: ein 2×2-Feld. Jede Fabrik darin baut die Truppe dieses Rings, auf seiner Stufe. Schau auf deine Fabrik, C zielt, Linksklick oder nochmal C setzt. Nur in der Bauphase.",
-			"hinweis": "C · auf die Fabrik zielen · Linksklick",
-			"ort": func(): return _ort(_neueste_fabrik()),
-			"fertig": func(): return _fabrik_im_feld()},
-		{"text": "Die Fabrik baut jetzt die Truppe deines Rings. Ringstufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest."},
-		# --- Probewelle und Abschluss
-		{"text": "Zeit für eine Probewelle. Im echten Brakk-Modus kommt die Welle nach 45 Sekunden von selbst; Enter holt sie früher. Starte sie jetzt mit Enter – hier kann nichts passieren.",
-			"hinweis": "Enter · Welle",
-			"start": func(): _ziele_weg(),
-			"fertig": func(): return p.phase == BAU and p.welle >= 2, "welle": true},
-		{"text": "Das war's. Im echten Einsatz wird Brakk mit Erfahrung stärker: Tumble und Doppelsprung ab Stufe 2, Anker ab 3, Ladestrahl ab 4, Lichtsäule ab 6, Klonmaschine ab 7, Zeitlupe ab 8. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf. Befehl 24 hat eigene Regeln – dort bist du allein. Viel Erfolg, Brakk. Sonde 7 Ende."},
-	]

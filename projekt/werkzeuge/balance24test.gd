@@ -65,9 +65,6 @@ func _process(_delta: float) -> bool:
 	var ego: EgoModus = spiel.ego
 	if not o.laeuft:
 		o.verrat_ueberspringen = true
-		var tafel: Variant = ego.anzeige.get("_briefing") if ego != null else null
-		if tafel != null and (tafel as Control).visible:
-			(tafel as Control).visible = false
 		return false
 	var k: Kommandant = spiel.kommandant
 	k.leben = k.max_leben
@@ -507,7 +504,7 @@ func _toene(k: Kommandant) -> void:
 			klaenge[art] = int(klaenge.get(art, 0)) + (Ton._laeuft[art] as Array).size()
 		Ton._laeuft.clear()
 		Ton._stimmen.clear()
-	pruefe(not klaenge.has("ui-klick") and int(klaenge.get("tc-arc", 0)) == 1, "9 Sprengfalle: kein Menü-Klick, ein Ton beim Legen (%s)" % str(klaenge))
+	pruefe(not klaenge.has("ui-klick") and int(klaenge.get("sprengladung_an", 0)) == 1, "9 Sprengfalle: kein Menü-Klick, ein Ton beim Legen (%s)" % str(klaenge))
 	# Elite-Ton auch bei voller Stimmengrenze
 	for i in Ton.STIMMEN:
 		Ton._stimmen.append(Time.get_ticks_msec() / 1000.0 + 5.0)

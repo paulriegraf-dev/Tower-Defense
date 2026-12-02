@@ -66,8 +66,6 @@ func _process(dt: float) -> bool:
 		ego = spiel.ego
 		if ego == null:
 			return false
-		if ego.anzeige._briefing != null:
-			ego.anzeige._briefing_los()
 		warte = 70   # Einflug abwarten
 		_vorbereiten()
 		return false

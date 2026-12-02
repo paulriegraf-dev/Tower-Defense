@@ -1,7 +1,7 @@
 class_name BrakkAnzeige
 extends RefCounted
 ## Anzeige der Ego-Sicht (18./19.11.; 27.11. Knoten-Umbau 7d – vorher in ego_modus.gd): Waffen, Fadenkreuz,
-## Minikarte, Fähigkeiten-Leiste, Einsatz-Tafel mit Einflug, Werte-Fenster. Regeln und Aussehen unverändert; Zahlen und
+## Minikarte, Fähigkeiten-Leiste, Werte-Fenster (2.12.: statt Einsatz-Tafel und Einflug brakk_landung.gd). Regeln und Aussehen unverändert; Zahlen und
 ## Mündung/Mündungsblitz (nutzen Kits und Bosse) bleiben in ego_modus.gd. Teil der Ego-Sicht wie EgoKit (`ego.anzeige`,
 ## angelegt in EgoModus._init).
 
@@ -367,7 +367,7 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 	elif ego.kit != null and ego.kit.hinweis() != "":
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego.kit.hinweis(), 18, EgoModus.LICHT)   # 20.11.
 	elif ego.ringwerk._am_terminal():
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[F] Lichtterminal – Ringe kaufen"), 18, EgoModus.LICHT)
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[F] Lichtterminal – " + ("Hilfe und Ringe" if ego.spiel.tutorial is BrakkTutorial else "Ringe kaufen")), 18, EgoModus.LICHT)
 	var l := 3.0 * px
 	var lucke := 2.0 * px
 	var d := px * 0.6
@@ -568,185 +568,7 @@ func _ulti() -> void:
 	if ego.spiel.klonmaschine != null and ego.brakk.klon_genutzt:
 		f.ulti_benutzt(ego.spiel.welle)
 		ego._trauma = minf(1.0, ego._trauma + 0.3)
-		Ton.spiele(ego.spiel, "alert")
-
-
-var _briefing: Control = null
-var _einflug := -1.0             # läuft: Sekunden seit „Los“ (-1 = nein)
-var _los_knopf := Rect2()
-
-
-func _briefing_zeigen() -> void:
-	_briefing = Control.new()
-	_briefing.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_briefing.mouse_filter = Control.MOUSE_FILTER_STOP
-	_briefing.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_briefing.draw.connect(_male_briefing)
-	_briefing.gui_input.connect(_briefing_klick)
-	ego._ebene.add_child(_briefing)
-
-
-func _briefing_offen() -> bool:
-	return _briefing != null and _briefing.visible and _einflug < 0.0
-
-
-func _briefing_klick(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if _los_knopf.has_point((event as InputEventMouseButton).position):
-			_briefing_los()
-
-
-func _briefing_los() -> void:
-	if not _briefing_offen():
-		return
-	_einflug = 0.0
-	_briefing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Ton.spiele(ego.spiel, "ui-klick")
-	Ton.spiele(ego.spiel, "tc-arc", -8.0)
-
-
-## Läuft jedes Bild (Echtzeit): Einflug weiterzählen, am Ende die Tafel weg.
-func _einflug_weiter(echt: float) -> void:
-	if _einflug < 0.0:
-		return
-	_einflug += echt
-	_briefing.queue_redraw()
-	if _einflug >= EgoModus.EINFLUG_SEK:
-		_einflug = -1.0
-		_briefing.visible = false
-		ego._trauma = minf(1.0, ego._trauma + 0.2)   # Brakk landet
-		ego._rueckstoss[0] = 0.8
-		ego._rueckstoss[1] = 0.8
-
-
-## Kamera während des Einflugs: von oben hinten herab, mit Blick nach unten, weich in Brakks Augen.
-func _einflug_kamera(k: Camera3D) -> void:
-	var t := 1.0 if _einflug < 0.0 else clampf(_einflug / EgoModus.EINFLUG_SEK, 0.0, 1.0)
-	if _briefing_offen():
-		t = 0.0
-	if t >= 1.0:
-		return
-	var e := 1.0 - pow(1.0 - t, 3.0)   # Ease-out
-	var rest := 1.0 - e
-	k.position += Vector3(0, 9.0 * rest, 0) - ego._vorne() * 7.0 * rest
-	k.rotation.x -= 0.75 * rest
-
-
-var _briefing_t0 := -1
-var _sonde_bild: Texture2D = null
-
-
-func _male_briefing() -> void:
-	var ci := _briefing
-	var g := ci.get_viewport_rect().size
-	if _einflug >= 0.0:
-		# Aufblenden aus dem Schwarzen
-		var a := clampf(1.0 - _einflug / (EgoModus.EINFLUG_SEK * 0.6), 0.0, 1.0)
-		ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, a))
-		return
-	if _briefing_t0 < 0:
-		_briefing_t0 = Time.get_ticks_msec()
-	var zeit := (Time.get_ticks_msec() - _briefing_t0) / 1000.0
-	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0.02, 0.03, 0.05, 0.97))
-	for sy in range(0, int(g.y), 4):   # feine Bildzeilen
-		ci.draw_rect(Rect2(0, sy, g.x, 1), Color(EgoModus.LICHT, 0.025))
-	var w := minf(1040.0, g.x - 40.0)
-	var h := minf(580.0, g.y - 40.0)
-	var o := ((g - Vector2(w, h)) / 2.0).round()
-	var ein := 1.0 - pow(1.0 - clampf(zeit / 0.35, 0.0, 1.0), 3.0)
-	o.y += roundf(14.0 * (1.0 - ein))
-	Stil.platte(ci, Rect2(o, Vector2(w, h)), 12.0, Color(0.04, 0.05, 0.08, 0.98), EgoModus.LICHT.darkened(0.35))
-	# Kopf: Titel, Unterzeile, Warnstreifen rechts, Trennlinie mit hellem Anfang
-	Stil.schreibe(ci, o + Vector2(32, 42), "BRAKK-MODE", 40, EgoModus.LICHT)
-	Stil.schreibe(ci, o + Vector2(32, 76), "Kommandant Brakk hält die Front – diesmal bist du Brakk.", 18, Stil.TEXT_BLASS)
-	for i in 7:
-		var sx := o.x + w - 60.0 - i * 18.0
-		ci.draw_colored_polygon(PackedVector2Array([Vector2(sx, o.y + 26), Vector2(sx + 9, o.y + 26), Vector2(sx + 1, o.y + 50), Vector2(sx - 8, o.y + 50)]),
-			Color(Stil.GOLD, 0.55 - i * 0.07))
-	Stil.schreibe(ci, Vector2(o.x + w - 186.0 - Stil.breite("EINSATZ", 16), o.y + 38), "EINSATZ", 16, Color(Stil.GOLD, 0.8))
-	ci.draw_rect(Rect2(o.x + 32, o.y + 100, w - 64, 1), Color(EgoModus.LICHT, 0.3))
-	ci.draw_rect(Rect2(o.x + 32, o.y + 99, 120, 3), EgoModus.LICHT)
-	# Steuerung als Tastenkappen in zwei Spalten
-	var touch_an := Touch.ohne_maus()
-	var tasten: Array = [
-		[["W", "A", "S", "D"], "laufen"],
-		[["Maus", "Klick"], "zielen, schießen – Pistolen im Wechsel"],
-		[["Shift", "Leer"], "Rolle · Sprung"],
-		[["E"], "Lichttreppe, oben Lichtbrücke"],
-		[["1–7"], "bauen (5 Felder Reichweite)"],
-		[["F"], "ausbauen · an der Basis: Lichtterminal"],
-		[["Rad"], "aktiver Ring"],
-		[["C"], "Ringfeld: Fabriken bauen seine Truppe"],
-	]
-	if touch_an:
-		tasten = [
-			[["links"], "laufen"],
-			[["rechts"], "wischen zum Zielen – Brakk schießt selbst"],
-			[["tippen"], "Fähigkeiten auslösen"],
-			[["halten"], "und ziehen: Fähigkeit zielen"],
-			[["Rand"], "bauen, ausbauen, Ringe"],
-		]
-	Stil.schreibe(ci, o + Vector2(32, 126), "STEUERUNG", 18, Stil.GOLD)
-	var spalte := (w - 64.0) / 2.0
-	for i in tasten.size():
-		var reihe: Array = tasten[i]
-		var p := o + Vector2(32.0 + (i % 2) * spalte, 162.0 + (i / 2) * 44.0)
-		var sichtbar := clampf((zeit - 0.15 - i * 0.05) / 0.25, 0.0, 1.0)
-		if sichtbar <= 0.0:
-			continue
-		var x := p.x
-		for t: String in reihe[0]:
-			x += _briefing_taste(ci, Vector2(x, p.y), t, true, sichtbar) + 4.0
-		Stil.schreibe(ci, Vector2(x + 8.0, p.y), str(reihe[1]), 18, Color(Stil.TEXT, sichtbar))
-	# Freischaltbar mit den Stufen: gedimmte Kappen mit Namen
-	if not touch_an:
-		var y := o.y + 162.0 + 4 * 44.0 + 4.0
-		Stil.schreibe(ci, Vector2(o.x + 32, y), "MIT DEN STUFEN", 16, Stil.TEXT_BLASS)
-		var x := o.x + 32.0 + Stil.breite("MIT DEN STUFEN", 16) + 16.0
-		for f: Array in [["Q", "Anker"], ["RK", "Ladestrahl"], ["X", "Lichtsäule"], ["R", "Klon"], ["V", "Zeitlupe"]]:
-			x += _briefing_taste(ci, Vector2(x, y), str(f[0]), false, 1.0) + 6.0
-			Stil.schreibe(ci, Vector2(x, y), str(f[1]), 16, Stil.TEXT_BLASS)
-			x += Stil.breite(str(f[1]), 16) + 18.0
-	# Funkfenster: Sonde 7 tippt den Ablauf
-	var funk := Rect2(o.x + 32, o.y + 386, w - 64, 112)
-	Stil.platte(ci, funk, 6.0, Color(0.03, 0.10, 0.16, 0.92), EgoModus.BRIEFING_HOLO.darkened(0.25))
-	if _sonde_bild == null:
-		_sonde_bild = load(EgoModus.BRIEFING_SONDE)
-	var bild := Rect2(funk.position + Vector2(8, 8), Vector2(96, 96))
-	ci.draw_rect(bild, Color(0.01, 0.04, 0.07))
-	if _sonde_bild != null:
-		ci.draw_texture_rect(_sonde_bild, bild, false)
-	var text := EgoModus.BRIEFING_FUNK_TOUCH if touch_an else EgoModus.BRIEFING_FUNK
-	var gezeigt := int(maxf(zeit - 0.5, 0.0) * EgoModus.BRIEFING_TIPPEN)
-	var spricht := gezeigt < text.length()
-	for l: Array in EgoModus.BRIEFING_LICHTER:
-		var staerke := (0.35 + 0.65 * absf(sin(zeit * 11.0 + float(l[0])))) if spricht else 0.25
-		var lp := bild.position + Vector2(float(l[0]), float(l[1]))
-		ci.draw_circle(lp, float(l[2]) * 1.6, Color(l[3], 0.22 * staerke))
-		ci.draw_circle(lp, float(l[2]) * 0.8, Color(l[3], 0.55 * staerke))
-	ci.draw_rect(bild, EgoModus.BRIEFING_HOLO.darkened(0.3), false, 1.0)
-	var tx := bild.end.x + 16.0
-	Stil.schreibe(ci, Vector2(tx, funk.position.y + 18.0), "SONDE 7 · LEITSTELLE", 16, EgoModus.BRIEFING_HOLO)
-	if spricht and fmod(zeit, 0.5) < 0.25:
-		ci.draw_circle(Vector2(tx + Stil.breite("SONDE 7 · LEITSTELLE", 16) + 10.0, funk.position.y + 18.0), 3.0, Stil.ROT)
-	Stil.absatz(ci, Vector2(tx, funk.position.y + 30.0), text.left(gezeigt), funk.end.x - tx - 14.0, 18, EgoModus.BRIEFING_HOLO_TEXT)
-	# Los-Knopf mit abgeschrägten Ecken
-	_los_knopf = Rect2(Vector2(o.x + w / 2.0 - 140.0, o.y + h - 66.0), Vector2(280, 44))
-	var puls := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 220.0)
-	Stil.platte(ci, _los_knopf, 8.0, Color(EgoModus.LICHT.darkened(0.6), 0.6 + 0.3 * puls), EgoModus.LICHT)
-	Stil.schreibe_mittig(ci, _los_knopf.get_center(), "Los geht's" + ("" if touch_an else "  [Enter]"), 22, Color.WHITE)
-
-
-## Eine Tastenkappe mit linker Mitte `p`; gibt ihre Breite zurück. `aktiv = false`: gedimmt (noch gesperrt).
-func _briefing_taste(ci: CanvasItem, p: Vector2, t: String, aktiv: bool, a: float) -> float:
-	var groesse := 18 if aktiv else 16
-	var bw := maxf(28.0 if aktiv else 24.0, Stil.breite(t, groesse) + 14.0)
-	var hh := 28.0 if aktiv else 22.0
-	var r := Rect2(p.x, p.y - hh / 2.0, bw, hh)
-	ci.draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.5 * a))   # Kappe steht etwas hoch
-	Stil.platte(ci, r, 3.0, Color(Stil.METALL_TIEF, a), Color(EgoModus.LICHT if aktiv else Stil.RAHMEN, a))
-	Stil.schreibe_mittig(ci, r.get_center(), t, groesse, Color(Color.WHITE if aktiv else Stil.TEXT_BLASS, a))
-	return bw
+		Ton.spiele(ego.spiel, "beamen", 0.0, 0.0, "alert")
 
 
 var _werte_alt := {}

@@ -826,7 +826,7 @@ func _hack_ziel_im_blick() -> Dictionary:
 	var t2 := 0.3
 	while t2 <= weite + 1.0:
 		var p := von + r * t2
-		var z := ego.karte.zelle_bei(ego._zu2d(p))
+		var z := ego.karte.haupt(ego.karte.zelle_bei(ego._zu2d(p)))
 		if ego.karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
 			return {"art": "turm", "zelle": z}
 		var inh: int = ego.karte.inhalt(z)

@@ -50,8 +50,8 @@ func start(p_spiel: Node, p_karte: Karte, p_art: String, p_zelle: Vector2i) -> v
 			max_leben = Werte.SCHLEUDER["leben"]
 			_abkling = Werte.SCHLEUDER["abklingzeit"] * 0.5
 			_umzug_in = Werte.SCHLEUDER_UMZUG_SEK
-			_figur(Werte.SCHLEUDER)
-			if art == "wurf":
+			_figur(Werte.wurf_figur() if art == "wurf" else Werte.SCHLEUDER)
+			if art == "wurf" and not Werte.grafik_neu:   # 02.12. (O4): neue Grafik hat ein eigenes Blatt
 				_sprite.modulate = Werte.WURF_FARBE
 	leben = max_leben
 
@@ -106,7 +106,10 @@ func _physics_process(_takt: float) -> void:
 				return
 			_abkling = Werte.LASER["abklingzeit"]
 			_sprite.angriff(Werte.LASER["abklingzeit"])
+			Ton.am_ort(spiel, "laser", position)
 			spiel.schuss(position + Vector2(20, -24), opfer.position, Color("ff3ad0"))
+			if spiel.brakk_modus and opfer is Kommandant and spiel.brakk_geschosse != null:
+				spiel.brakk_geschosse.strahl_myr(position + Vector2(20, -24), opfer.position)   # 2.12. (BE2): in der Ego-Sicht sichtbar
 			opfer.nimm_fernschaden(Werte.LASER["schaden"])   # 18.11.: Fernschuss (Ruine deckt)
 
 

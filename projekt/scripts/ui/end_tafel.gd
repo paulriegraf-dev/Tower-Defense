@@ -66,7 +66,12 @@ func elo_setze(vorher: int, nachher: int, hinweis: String = "") -> void:
 
 func _process(delta: float) -> void:
 	if visible:
+		var vorher := _t
 		_t += delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Spieltempo ×2
+		if _elo_t0 >= 0.0 and vorher < _elo_t0 and _t >= _elo_t0:   # 2.12. (Block D2): die Elo-Zahl beginnt zu zählen
+			var plus := int(conf["elo"]["nachher"]) - int(conf["elo"]["vorher"])
+			if plus != 0:
+				Ton.spiele(self, "elo_hoch" if plus > 0 else "elo_runter")
 		queue_redraw()
 
 
@@ -358,14 +363,18 @@ func _gui_input(event: InputEvent) -> void:
 		_maus = event.position
 		for i in _rechtecke.size():
 			if (_rechtecke[i] as Rect2).has_point(_maus):
+				if _wahl != i:
+					Ton.drueber(self)
 				_wahl = i
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _frei():
 		for kk: Array in _kasten_knoepfe:
 			if (kk[0] as Rect2).has_point(event.position):
+				Ton.klick(self)
 				(kk[1] as Callable).call()
 				return
 		for i in _rechtecke.size():
 			if (_rechtecke[i] as Rect2).has_point(event.position):
+				Ton.klick(self)
 				(conf["knoepfe"][i][1] as Callable).call()
 				return
 
@@ -380,6 +389,7 @@ func _input(event: InputEvent) -> void:
 		KEY_RIGHT, KEY_D, KEY_TAB:
 			_wahl = posmod(_wahl + 1, n)
 		KEY_ENTER, KEY_KP_ENTER:
+			Ton.klick(self)
 			(conf["knoepfe"][_wahl][1] as Callable).call()
 		KEY_ESCAPE:
 			if conf.has("esc"):

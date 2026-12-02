@@ -95,6 +95,7 @@ func weiter(dt: float, k: Kommandant) -> void:
 			if not _erstmals:
 				_erstmals = true
 				spiel.melde(tr("Sonde 7: „Hier sehen dich die Türme nicht. Die Trupps schon.“"), 4.0)
+				Ton.spiele(spiel, "funkspruch")
 				protokoll.append({"was": "betreten", "bei": o24.zeit, "ort": ort["name"]})
 		else:
 			ort["uhr"] = maxf(0.0, float(ort["uhr"]) - dt * Werte.ZUFLUCHT_RUECKLAUF)
@@ -158,6 +159,7 @@ func _verlieren(ort: Dictionary) -> void:
 	ort["verloren"] = true
 	ort["uhr"] = 0.0
 	spiel.melde(tr("Sonde 7: „Zu spät – sie bauen dort eine Basis.“"), 3.5)
+	Ton.spiele(spiel, "funkspruch")
 	# Depot und Kasten verschwinden
 	for m: Dictionary in o24.medkits.duplicate():
 		if str(m.get("zuflucht", "")) == str(ort["name"]):

@@ -21,15 +21,15 @@ const SCHLECHT := Color("ff8a7a")
 
 ## Plan -> [Name, wofür gut, wofür anfällig]
 const TEXTE := {
-	"1-schlauch": ["Langer Schlauch", "Längster Weg, wächst mit dem Nachschub Wand für Wand – jede Runde kommen 5 Erdwälle und 1 Stellung gratis.", "Sprenger, Checkpoints tief im Gang, keine Türme."],
-	"2-kamm": ["Kamm", "Langer Weg, weite Sicht, jeder Zahn stützt einen Turm.", "Viele Erdwälle und Türme: Der Nachschub (5 Erdwälle je Runde) reicht lange nicht, halb gebaut wenig wert."],
-	"3-zitadelle": ["Zitadelle", "Ein Wallstück: alle sehen alles. Fabriken im Kern, Tor als Ausgang.", "Kurzer Weg, dünne Arme für Sprenger."],
-	"4-inseln": ["Inseln", "Viel Feuerkraft, kurze Fußwege.", "Keine Wegführung, erst mit Türmen stark."],
+	"1-schlauch": ["Serpentine", "Längster Weg, wächst mit dem Nachschub Wand für Wand (jede Runde 5 Erdwälle und 1 Stellung gratis).", "Sprenger, Checkpoints tief im Gang, keine Türme."],
+	"2-kamm": ["Zahnreihe", "Langer Weg, weite Sicht, jeder Zahn stützt einen Turm.", "Braucht viele Erdwälle und Türme: Der Nachschub reicht lange nicht, halb gebaut ist sie wenig wert."],
+	"3-zitadelle": ["Kernwerk", "Ein Wallstück: alle sehen alles. Fabriken im Kern, Tor als Ausgang.", "Kurzer Weg, dünne Arme für Sprenger."],
+	"4-inseln": ["Geschützinseln", "Viel Feuerkraft, kurze Fußwege.", "Keine Wegführung, erst mit Türmen stark."],
 	"5-doppelriegel": ["Doppelriegel", "Sprengsicher und billig, die dicke Mauer stützt Türme.", "Kürzester Weg, nah an der Schleuder."],
 	"6-gestaffelt": ["Gestaffelte Linien", "Billig und schnell gebaut.", "Die Linien verdecken sich die Sicht."],
-	"7-kamm-mit-kern": ["Kamm mit Kern", "Langer Weg und geschützte Fabriken mit Tor.", "Dünne Zähne für Sprenger."],
-	"8-riegel-und-schlauch": ["Riegel und Schlauch", "Türme vorn, langer Weg dahinter.", "Sprenger, Checkpoints tief im Gang."],
-	"9-dicker-schlauch": ["Dicker Schlauch", "Sprengsicher, Stützen für mehrere Türme.", "Doppelt so viele Erdwälle – mit dem Nachschub allein erst spät fertig, und erst fertig stark."],
+	"7-kamm-mit-kern": ["Zahnreihe mit Kern", "Langer Weg und geschützte Fabriken mit Tor.", "Dünne Zähne für Sprenger."],
+	"8-riegel-und-schlauch": ["Sperre und Serpentine", "Türme vorn, langer Weg dahinter.", "Sprenger, Checkpoints tief im Gang."],
+	"9-dicker-schlauch": ["Doppelserpentine", "Sprengsicher, Stützen für mehrere Türme.", "Doppelt so viele Erdwälle: mit dem Nachschub allein erst spät fertig, und erst dann stark."],
 }
 
 const PLAENE_GROSS := {
@@ -320,7 +320,7 @@ func _gui_input(event: InputEvent) -> void:
 			if _reiter_recht(i).has_point(p) and i != _wahl:
 				_wahl = i
 				_wahl_seit = _zeit
-				Ton.spiele(self, "ui-klick", -6.0)
+				Ton.spiele(self, "reiter", 0.0, 0.0, "ui-klick")
 				_zeige_vorschau()
 				return
 
@@ -335,6 +335,7 @@ func _reiter_recht(i: int) -> Rect2:
 ## 01.12. (Block A3): Die Vorschau entsteht beim ersten Öffnen und läuft nur, solange [H] offen ist. Am Handy/Tablet
 ## (ohne Maus) und ohne neue Grafik bleibt die Skizze – eine zweite HD-2D-Ansicht wäre dort zu schwer.
 func _sichtbar_geaendert() -> void:
+	Ton.spiele(self, "ui-fenster-auf" if visible else "ui-fenster-zu")
 	if visible and _mit_vorschau() and _vorschau == null:
 		_vorschau = FormationVorschau.new()
 		_vorschau_groesse()   # vor dem Einhängen: die HD-Ansicht richtet ihre Kamera nach dieser Größe ein

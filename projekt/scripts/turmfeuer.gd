@@ -156,6 +156,7 @@ func tick(delta: float) -> void:
 			var fw: float = funk_welle.get(z, 0.0) - delta
 			if fw <= 0.0:
 				fw = 0.9
+				Ton.am_ort(spiel, "funk", karte.mitte(z))   # alle 0,9 s, deshalb sehr leise (PEGEL)
 				# 1.12. (Block E2): neue Grafik violetter Pixelring, der die Stellungen im Umkreis aufleuchten lässt
 				var reich := float(karte.turm_wert(z, "reichweite"))
 				var stellungen: Array = []
@@ -193,6 +194,7 @@ func tick(delta: float) -> void:
 			n[0] = float(n[0]) - delta
 			if float(n[0]) <= 0.0:
 				nachschuss.erase(z)
+				Ton.am_ort(spiel, "lanze", von)
 				_lanzenstrahl(von, n[1], farbe, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, schaden)
 				if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()
 		# Frost mit Schockfrost: eigener Takt, friert alle Gegner im Umkreis kurz ganz ein
@@ -206,6 +208,7 @@ func tick(delta: float) -> void:
 						g.eingefroren = maxf(g.eingefroren, float(karte.turm_wert(z, "schock_sek")))
 						getroffen.append(g)
 				if not getroffen.is_empty():
+					Ton.am_ort(spiel, "frost", von)
 					effekte.schockfrost(karte.mitte(z), weite, getroffen, float(karte.turm_wert(z, "schock_sek")))   # 1.12. (Block E1): Blitz + Eisplatten
 					if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 					t = schock
@@ -234,6 +237,7 @@ func tick(delta: float) -> void:
 				match art_name:
 					"frost":
 						# Frostpuls: alle Gegner in Reichweite und Sicht werden verlangsamt
+						Ton.am_ort(spiel, "frost", von)
 						effekte.welle(karte.mitte(z), weite, farbe, "frostpuls", 0.8)   # 1.12. (Block E1): Ring aus Eispixeln (klassisch wie bisher)
 						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 						var sproede := float(karte.turm_wert(z, "sproede", 0.0))
@@ -257,7 +261,7 @@ func tick(delta: float) -> void:
 						# 20.11.: Schritt 6c – erst Aufglühen, dann der Strahl auf Brakks Stelle von davor
 						spiel.brakk_geschosse.turm(z, von, "lanze", schaden, weite, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, int(karte.turm_wert(z, "strahlen", 1)), spiel.schadensquelle)
 					"lanze":
-						Ton.am_ort(spiel, "tc-arc", von)
+						Ton.am_ort(spiel, "lanze", von, "tc-arc")
 						# Strahl in gerader Linie bis zum Ende der Reichweite: trifft alles in der Linie (auch hinter Wällen)
 						var ende := von + (ziel.position - von).normalized() * strahl_weite
 						_lanzenstrahl(von, ende, farbe, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, schaden)
@@ -404,6 +408,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 				e.queue_redraw()
 				geheilt = true
 		if geheilt:
+			Ton.am_ort(spiel, "heil", m)
 			effekte.welle(m, weite, Color(art["farbe"]), "heilaura", 0.9)   # 1.12. (Block E3): Pixelwolke mit Kreuz (klassisch wie bisher)
 		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 	abkling[z] = rest
@@ -429,7 +434,7 @@ func batterien(delta: float) -> void:
 				var wolke: Variant = effekte.blase_rauch_weg(karte.mitte(z), weite)
 				if wolke != null:
 					spiel._rauch_abkling[z] = Werte.BATTERIE_RAUCH_SEK
-					spiel.schuss(karte.mitte(z) + Vector2(0, -20), wolke, Color("d8f6ff"))
+					spiel.schuss(karte.mitte(z) + karte.batterie_versatz(z) + Vector2(0, -20), wolke, Color("d8f6ff"))
 		var rest: float = abkling.get(z, Werte.BATTERIE["abklingzeit"] * 0.5) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
 		if rest <= 0.0 and karte.besatzung_drin(z) >= int(Werte.BATTERIE["plaetze"]):
 			var von := karte.mitte(z) + Vector2(0, -20)
@@ -456,8 +461,8 @@ func batterien(delta: float) -> void:
 				karte.batterie_schuss[z] = 0.0
 				karte.batterie_blick[z] = bestes.position.x < von.x
 				# 16.11.: sichtbarer Bolzen mit Zielkreuz; der Schaden kommt mit dem Einschlag (Effekte.BOLZEN_FLUG)
-				effekte.batterie_schuss(von, bestes.position, radius)
-				Ton.am_ort(spiel, "tc-arc", von)
+				effekte.batterie_schuss(von + karte.batterie_versatz(z), bestes.position, radius)   # 02.12.: vom Bild aus, gemessen wird am Hauptfeld
+				Ton.am_ort(spiel, "batterie", von, "tc-arc")
 				var ziel_punkt := bestes.position
 				var schaden := float(Werte.BATTERIE["schaden"]) * (Werte.BATTERIE_ST2_SCHADEN if stufe >= 2 else 1.0)
 				get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(_batterie_einschlag.bind(z, von, ziel_punkt, radius, schaden))

@@ -1920,12 +1920,8 @@ func _gegner_weiter(delta: float) -> void:
 		var f: Dictionary = gg["f"]
 		var b: Sprite3D = f["b"]
 		if float(gg["tot"]) >= 0.0:
-			# fällt: sackt zusammen und verblasst
 			gg["tot"] = float(gg["tot"]) + delta
-			var t := float(gg["tot"])
-			b.scale = Vector3(1.0, lerpf(1.0, 0.25, minf(1.0, t / 0.35)), 1.0)
-			b.modulate.a = clampf(1.4 - t, 0.0, 1.0)
-			if t > 1.4:
+			if _faellt_weiter(gg):
 				b.queue_free()
 				_gegner.erase(gg)
 			continue
@@ -2042,11 +2038,57 @@ func _pfad_laenge() -> float:
 	return l
 
 
+## 02.12. (Paul, O3): weich sterben – Treffer-Blitz, die Figur kippt um ihre Füße auf die Seite, Kupferfunken und ein
+## Rauchwölkchen, das Wrack bleibt rußig liegen und blendet aus.
+const TOD_BLITZ := 0.12
+const TOD_KIPP := 0.75       # bis hierhin liegt sie
+const TOD_LIEGT := 1.9       # ab hier blendet das Wrack aus
+const TOD_WEG := 2.9
+const TOD_WINKEL := 82.0
+
 func _faellt(gg: Dictionary) -> void:
 	gg["tot"] = 0.0
 	var b: Sprite3D = (gg["f"] as Dictionary)["b"]
 	b.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	b.transparent = true
+	b.modulate = Color(2.6, 2.2, 1.7)
+	b.billboard = BaseMaterial3D.BILLBOARD_DISABLED   # ab hier drehen wir selbst (Fuß = Drehpunkt)
+	gg["seite"] = -1.0 if b.flip_h else 1.0           # rückwärts umfallen
+	for i in 7:
+		_effekt("funke", b.position + Vector3(0, 0.45, 0.05) * _mass, randf_range(0.45, 0.8))
+	_effekt("rauch", b.position + Vector3(-0.1 * float(gg["seite"]), 0.2, 0.05) * _mass, 1.5)
+
+
+## Ein Schritt des Fallens; true = Wrack ist weg.
+func _faellt_weiter(gg: Dictionary) -> bool:
+	var b: Sprite3D = (gg["f"] as Dictionary)["b"]
+	var t := float(gg["tot"])
+	var k := clampf((t - TOD_BLITZ) / (TOD_KIPP - TOD_BLITZ), 0.0, 1.0)
+	var fall := k * k                                  # erst langsam, dann schwer
+	if t > TOD_KIPP:
+		fall -= 0.07 * sin(clampf((t - TOD_KIPP) / 0.22, 0.0, 1.0) * PI)   # kleiner Nachfederer
+	b.basis = Basis(Vector3.UP, kamera.rotation.y) * Basis(Vector3.BACK, deg_to_rad(TOD_WINKEL) * fall * float(gg["seite"]))
+	b.scale = Vector3(1.0, 1.0 - 0.12 * k, 1.0)
+	var farbe := Color(2.6, 2.2, 1.7).lerp(Color.WHITE, clampf(t / TOD_BLITZ, 0.0, 1.0)).lerp(Color(0.5, 0.45, 0.46), k)
+	farbe.a = 1.0 - smoothstep(TOD_LIEGT, TOD_WEG, t)
+	b.modulate = farbe
+	return t >= TOD_WEG
+
+
+## Rauchwölkchen, im Code gemalt (kein eigenes Bild nötig).
+static var _wolke_tex: ImageTexture
+
+static func _wolke_bild() -> ImageTexture:
+	if _wolke_tex == null:
+		var muster := ["...aaa....", ".aaaaaaa..", "aaaaabbaaa", "aabaaaabba", "abbbaaabba", ".bbbbbbbb.", "..bbb.bb.."]
+		var bild := Image.create(10, muster.size(), false, Image.FORMAT_RGBA8)
+		for y in muster.size():
+			for x in 10:
+				var z: String = muster[y][x]
+				if z != ".":
+					bild.set_pixel(x, y, Color("6f8491") if z == "a" else Color("4e6571"))
+		_wolke_tex = ImageTexture.create_from_image(bild)
+	return _wolke_tex
 
 
 ## [Ort, Richtung, am Ende] nach `weg` Feldern auf dem Pfad (HQ → Verteidigung; Durchbrecher weiter bis unter die
@@ -2089,6 +2131,30 @@ func _effekt(art: String, ort: Vector3, dauer: float, nach: Vector3 = Vector3.ZE
 		b.centered = true
 		b.offset = Vector2.ZERO
 		k = b
+	elif art == "rauch":
+		var wt := _wolke_bild()
+		var wb := _sprite(wt, Rect2(Vector2.ZERO, wt.get_size()), ort, 0.055 * _mass)
+		wb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		wb.centered = true
+		wb.offset = Vector2.ZERO
+		wb.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		wb.transparent = true
+		wb.modulate.a = 0.0
+		k = wb
+	elif art == "funke":
+		var fm := MeshInstance3D.new()
+		var fq := QuadMesh.new()
+		fq.size = Vector2(0.07, 0.07) * _mass
+		fm.mesh = fq
+		var fmat := StandardMaterial3D.new()
+		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		fmat.albedo_color = Color("e8945a") * 1.6
+		fm.material_override = fmat
+		fm.position = ort
+		add_child(fm)
+		k = fm
+		nach = Vector3(randf_range(-1.1, 1.1), randf_range(1.2, 2.4), randf_range(-0.3, 0.3)) * _mass   # Flugrichtung
 	else:
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
@@ -2102,7 +2168,7 @@ func _effekt(art: String, ort: Vector3, dauer: float, nach: Vector3 = Vector3.ZE
 		m.position = ort
 		add_child(m)
 		k = m
-	_effekte.append({"k": k, "t": 0.0, "dauer": dauer, "art": art})
+	_effekte.append({"k": k, "t": 0.0, "dauer": dauer, "art": art, "v": nach, "ort": ort})
 
 
 func _effekte_weiter(delta: float) -> void:
@@ -2115,6 +2181,15 @@ func _effekte_weiter(delta: float) -> void:
 		elif e["art"] == "strahl":
 			var s := 1.0 - float(e["t"]) / float(e["dauer"])
 			k.scale = Vector3(s, s, 1.0)
+		elif e["art"] == "funke":   # Wurfbogen, am Ende kleiner
+			var ft := float(e["t"])
+			k.position = (e["ort"] as Vector3) + (e["v"] as Vector3) * ft + Vector3(0, -2.6 * _mass * ft * ft, 0)
+			k.scale = Vector3.ONE * (1.0 if ft < float(e["dauer"]) * 0.6 else 0.6)
+		elif e["art"] == "rauch":   # steigt, wächst, verfliegt
+			var rt := float(e["t"]) / float(e["dauer"])
+			k.position = (e["ort"] as Vector3) + Vector3(0.12 * rt, 0.75 * rt, 0) * _mass
+			k.scale = Vector3.ONE * (0.5 + 0.8 * rt)
+			(k as Sprite3D).modulate.a = 0.75 * smoothstep(0.0, 0.2, rt) * (1.0 - smoothstep(0.4, 1.0, rt))
 		elif e["art"] == "treffer":
 			var b := k as Sprite3D
 			var z := b.texture.get_height()

@@ -229,6 +229,8 @@ func _zeige(seite: String) -> void:
 		_haupt_weg = []
 		for i in _eintraege.size():
 			_haupt_weg.append([str(_eintraege[i][0]), _zeile(i), _eintraege[i][3]])
+	if is_inside_tree() and seite != _seite and (seite == "haupt" or _seite == "haupt"):
+		Ton.spiele(self, "ui-fenster-zu" if seite == "haupt" else "ui-fenster-auf")   # 2.12. (Block D2)
 	_seite = seite
 	_seite_seit = _echt   # 26.11.: Tafel blendet ein, Banner fallen
 	_knopf_wahl = -1
@@ -278,7 +280,7 @@ func _baue() -> void:
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 			if Profil.rogue_frei():
-				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, "die Benannten des Technoclans, die dich jagen", Stil.TEXT])   # 25.11. (Paul): statt der Liste „Meistgesuchte“
+				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # 25.11. (Paul): statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
 			if BrakkBossarena.frei():
 				_eintraege.insert(_eintraege.size() - 1, ["Bossarena", _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
 		"bossarena":
@@ -394,7 +396,7 @@ func _baue() -> void:
 			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
 	_wahl = clampi(_wahl, 0, _eintraege.size() - 1)
 	if _seite == "brakk":   # 22.11. (Paul): Brakk-Tutorial jederzeit wiederholen (brakk_tutorial.gd)
-		_eintraege.insert(1, ["Tutorial", func() -> void: BrakkTutorial.aus_menue(self), "Sonde 7 zeigt Parkour, Schießstand, Bauen und Ringe – ohne Risiko", Stil.TEXT])
+		_eintraege.insert(1, ["Tutorial", func() -> void: BrakkTutorial.aus_menue(self), "Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal", Stil.TEXT])
 
 
 ## 26.11.: Hauptmenü → Tutorial (bis zum ersten Sieg): gleich los, mit Brakk.
@@ -617,12 +619,13 @@ func _af_schieben(d: int, _umlauf: bool) -> void:
 
 
 func _male_anfuehrer(ci: Control) -> void:
+	Stil.holo = not _alt   # 2.12. (Block K7): Titel und Namen in Brakk Holo
+	Stil.schreibe(ci, Vector2(20, 30), "ANFÜHRER FÜR DEN BRAKK-MODUS" if _af_ego else "ANFÜHRER WÄHLEN", Stil.GROSS, LICHT)
+	Stil.holo = false
 	if _af_ego:   # 20.11.: vor dem Brakk-Mode
-		Stil.schreibe(ci, Vector2(20, 30), "ANFÜHRER FÜR DEN BRAKK-MODE", Stil.GROSS, LICHT)
 		Stil.schreibe(ci, Vector2(20, 48), "Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System.", Stil.KLEIN, Stil.TEXT_BLASS)
 	else:
-		Stil.schreibe(ci, Vector2(20, 30), "ANFÜHRER WÄHLEN", Stil.GROSS, LICHT)
-		Stil.schreibe(ci, Vector2(20, 48), "Seine Perks gelten ab Runde 1. Seine Figur kaufst du wie Brakk mit [8].", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(20, 48), "Die Perks gelten ab Runde 1.", Stil.KLEIN, Stil.TEXT_BLASS)
 	# 26.11.: Lichtschächte von oben, in denen die Banner hängen
 	var licht := 0.0 if _alt else UiBewegung.weich((_echt - _seite_seit) / 0.5)
 	if _alt:
@@ -691,9 +694,11 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), str(a["initiale"]), 28, Color(Stil.TEXT_BLASS, 0.25))
 		ci.draw_rect(Rect2(p.position + Vector2(3, 3), p.size - Vector2(6, 6)), Color(0.02, 0.03, 0.05, 0.55))
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)
-	var y := p.end.y + 10.0
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper(), Stil.NORMAL, farbe if frei else Stil.TEXT_BLASS)
-	y += 10.0
+	var y := p.end.y + (10.0 if _alt else 13.0)
+	Stil.holo = not _alt   # 2.12. (Block K7)
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper(), Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
+	Stil.holo = false
+	y += 10.0 if _alt else 15.0
 	if _af_handy_gesperrt(id):
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), "Am Handy noch nicht spielbar", Stil.KLEIN, Stil.WARN)   # 20.11.
 		y += 10.0
@@ -718,7 +723,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 	for t: String in a["nachteile"]:
 		y = _af_absatz(ci, x, y, "– " + t, weite, Stil.TEXT_BLASS)
 	if not bool(a["rangliste"]):
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), "nicht ranglistenfähig", Stil.KLEIN, KUPFER_HELL)
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), "Ohne Rangliste und Phantome", Stil.KLEIN, KUPFER_HELL)
 
 
 ## Absatz in einer Kachel; gibt das y darunter zurück.
@@ -765,15 +770,15 @@ func _tafel_auf(art: String) -> void:
 	_tafel = art
 	_tafel_ab = _zeit
 	if bool(SPERR_TAFEL[art].get("info", false)):
-		_klick()   # 26.11.: Info-Tafel – kein Rütteln am Schloss
+		Ton.spiele(self, "ui-fenster-auf")   # 26.11.: Info-Tafel – kein Rütteln am Schloss
 		_tafel_ab = -10.0
 	else:
-		Ton.spiele(self, "hit-thud", -6.0)
+		Ton.spiele(self, "ui-gesperrt", 0.0, 0.0, "hit-thud")
 
 
 func _tafel_zu() -> void:
 	_tafel = ""
-	_klick()
+	Ton.spiele(self, "ui-fenster-zu")
 
 
 func _male_tafel(ci: Control) -> void:
@@ -854,8 +859,10 @@ func _starte(gross: bool, art: String, karte: String = "paulland", herausforderu
 		Werte.setze_karte(gross)
 		Werte.speichere_einstellungen()
 		spiel.naechster_start = art
-		Ladebild.lade(_welt.get_tree())   # 17.11.: Ladebild statt eingefrorenem Bild
+		Ladebild.lade(_welt.get_tree(), _in_ego(art))   # 17.11.: Ladebild statt eingefrorenem Bild; 2.12. (Block L3): Brakk-Modus hinter Schwarz
 		return
+	if _in_ego(art):
+		Ladebild.nur_schwarz(_welt.get_tree())   # 2.12. (Block L3): aus dem Schwarzen landet Brakk
 	if art == "normal":
 		gewaehlt.emit(false)
 	elif art == "sandbox":
@@ -863,12 +870,17 @@ func _starte(gross: bool, art: String, karte: String = "paulland", herausforderu
 	elif art == "tutorial":
 		tutorial_gewaehlt.emit()
 	elif art == "brakk":
-		UiBewegung.abblenden(_welt.get_tree())   # 26.11.: aus Schwarz in die Ego-Sicht
 		brakk_gewaehlt.emit()
 	elif art.begins_with("angriff:"):
 		phantom_gewaehlt.emit("verteidigung", art.trim_prefix("angriff:"))
 	elif art.begins_with("verteidigt:"):
 		phantom_gewaehlt.emit("angriff", art.trim_prefix("verteidigt:"))
+
+
+## 2.12. (Block L3): Startet `art` auf der eingestellten Karte in der Ego-Sicht (Classic, Befehl 24, Bossarena, Tutorial)?
+func _in_ego(art: String) -> bool:
+	var regeln: Variant = Werte.karten_daten(Werte.karte_name).get("regeln", {})   # nicht Werte.modus(): das gilt erst nach dem Neuladen
+	return art == "brakk" or (art == "normal" and regeln is Dictionary and str((regeln as Dictionary).get("modus", "normal")) in ["brakk", "rogue"])
 
 
 ## 18.11.: `spiel` steht erst jetzt fest – Liste neu aufbauen (für „Fortsetzen“) und einmal pro Programmstart melden,
@@ -1139,14 +1151,14 @@ func _version_klick() -> void:
 		_version_klicks.clear()
 		_code_tafel = true
 		_code_tafel_ab = _echt
-		_klick()
+		Ton.spiele(self, "ui-fenster-auf")
 		_starte_code()
 
 
 func _code_tafel_zu() -> void:
 	_code_merken()
 	_code_tafel = false
-	_klick()
+	Ton.spiele(self, "ui-fenster-zu")
 	_baue()
 
 
@@ -1364,7 +1376,6 @@ func _male_profil_tafel(ci: Control) -> void:
 		["VERTEIDIGUNGEN", str(zv["spiele"]) if zv["da"] else "–", Color.WHITE, tr("gehalten") + " " + _quote_text(zv)],
 		["ANGRIFFS-ELO", _elo_wert(za), KUPFER_HELL, _elo_zusatz(za)],
 		["VERTEIDIGUNGS-ELO", _elo_wert(zv), LICHT, _elo_zusatz(zv)]], 2)
-	Stil.schreibe(ci, Vector2(x, TAFEL.end.y - 10.0), tr("gespeichert in diesem Browser"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45))
 	_male_rang_pille(ci, siege)
 	_male_erfolge(ci)
 
@@ -1563,6 +1574,7 @@ const SILBER := Color("c9d4e0")
 const RANG_ZEILE := 16.0
 const RANG_ZAHL := 10
 var _rang_reiter := "angriff"       # 22.11.: angriff | verteidigung
+var _rang_zustand := ""            # letzter Stand von Online.zustand (Klang, wenn die Zeilen erscheinen)
 var _rang_ansicht := "spieler"      # 23.11. (Paul): spieler (Spieler-Elo) | phantome (Phantom-Elo)
 
 
@@ -1593,23 +1605,23 @@ func _rang_klick(p: Vector2) -> bool:
 		if (r[1] as Rect2).has_point(p):
 			if _rang_ansicht != str(r[0]):
 				_rang_ansicht = str(r[0])
-				Ton.spiele(_welt, "ui-klick", -6.0)
+				Ton.spiele(_welt, "reiter", 0.0, 0.0, "ui-klick")
 			return true
 	for r: Array in _rang_reiter_rects():
 		if (r[1] as Rect2).has_point(p):
 			if _rang_reiter != str(r[0]):
 				_rang_reiter = str(r[0])
-				Ton.spiele(_welt, "ui-klick", -6.0)
+				Ton.spiele(_welt, "reiter", 0.0, 0.0, "ui-klick")
 			return true
 	# 24.11. (Paul): Klick auf eine Zeile öffnet die Spielerkarte; Klick auf die eigene Bilanz die eigene
 	for t: Array in _rang_treffer:
 		if (t[0] as Rect2).has_point(p):
 			_karte_profil = str(t[1])
-			Ton.spiele(_welt, "ui-klick", -6.0)
+			Ton.spiele(_welt, "rangliste_zeile", 0.0, 0.0, "ui-klick")
 			return true
 	if _bilanz_rect.has_point(p) and Profil.id() != "":
 		_karte_profil = Profil.id()
-		Ton.spiele(_welt, "ui-klick", -6.0)
+		Ton.spiele(_welt, "rangliste_zeile", 0.0, 0.0, "ui-klick")
 		return true
 	return false
 
@@ -1935,6 +1947,9 @@ func _process(delta: float) -> void:
 	_maus = _welt.get_local_mouse_position() if maus_test.x == INF else maus_test
 	if Online.geaendert != _online_stand:
 		_online_stand = Online.geaendert
+		if _seite == "phantom" and Online.zustand == "online" and _rang_zustand == "laedt":
+			Ton.spiele(self, "rangliste_zeile", -6.0)   # 2.12. (Block D2): die Zeilen der Rangliste sind da
+		_rang_zustand = Online.zustand
 		if not _laedt:
 			_baue()
 	if _tippt() and _seite == "profil" and not _code_modus:
@@ -2038,7 +2053,7 @@ func _input(event: InputEvent) -> void:
 	if _karte_profil != "":
 		if not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_BACKSPACE]:
 			_karte_profil = ""   # 24.11.: Spielerkarte schließen
-			_klick()
+			Ton.spiele(self, "ui-fenster-zu")
 		get_viewport().set_input_as_handled()
 		return
 	if _tafel != "":
@@ -2142,7 +2157,7 @@ func _input(event: InputEvent) -> void:
 
 ## Klickgeräusch im Startmenü (17.11., Paul: mehr Rückmeldung beim Klicken).
 func _klick() -> void:
-	Ton.spiele(self, "ui-klick", 0.0)
+	Ton.klick(self)
 
 
 func _maus_eingabe(event: InputEvent) -> void:
@@ -2152,7 +2167,7 @@ func _maus_eingabe(event: InputEvent) -> void:
 			var pk := (event as InputEventMouseButton).position
 			if KARTE_KNOPF.has_point(pk) or not KARTE_R.has_point(pk) or event.button_index == MOUSE_BUTTON_RIGHT:
 				_karte_profil = ""
-				_klick()
+				Ton.spiele(self, "ui-fenster-zu")
 		return
 	if _tafel != "":
 		# 21.11.: „Verstanden“ oder ein Klick neben die Tafel schließt sie
@@ -2193,11 +2208,15 @@ func _maus_eingabe(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		for i in _eintraege.size():
 			if _zeile(i).has_point(_maus):
+				if _wahl != i or _knopf_wahl >= 0:
+					Ton.drueber(self)
 				_wahl = i
 				_knopf_wahl = -1
 		if _seite == "haupt" and not _alt:
 			for i in KNOEPFE.size():
 				if _knopf_rect(i).has_point(_maus):
+					if _knopf_wahl != i:
+						Ton.drueber(self)
 					_knopf_wahl = i
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and VERSION_RECT.has_point((event as InputEventMouseButton).position):
@@ -2209,7 +2228,7 @@ func _maus_eingabe(event: InputEvent) -> void:
 			# 30.11. (Paul): wieder feste Bilder, ein Klick blättert weiter (Baukasten ruht, Code bleibt in profil.gd)
 			var p := Profil.portrait()
 			Profil.setze_portrait(0 if p >= Profil.AVATAR_CODE else p + 1)
-			Ton.spiele(_welt, "ui-klick", -6.0)
+			Ton.klick(_welt)
 			return
 		if false and event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and _tafel == "" and _karte_profil == "":   # 30.11.: Umschalter abgeschaltet
 			var rs := _ansicht_rects()
@@ -2491,7 +2510,7 @@ func _male_unterseite(ci: Control) -> void:
 			farbe = Color(HOLO_TEXT, 0.6)
 		if an and not gesperrt and farbe != LICHT and farbe != KUPFER_HELL:
 			farbe = Color.WHITE
-		var x := r.position.x + 8.0 + 3.0 * t
+		var x := r.position.x + (22.0 if str(e[0]) == "Hangar" else 8.0) + 3.0 * t   # 02.12. (N7): unter „Befehl 24“ eingerückt
 		var cy := r.get_center().y
 		var rechts := r.end.x - 8.0
 		var teile := _teile(str(e[0]))
@@ -2868,7 +2887,7 @@ var _hangar: Hangar = null
 ## Tasten nur, solange es sichtbar ist.
 func _hangar_oeffnen() -> void:
 	_hangar = Hangar.new()
-	_hangar.geschlossen.connect(func() -> void: _klick())
+	Ton.spiele(self, "ui-fenster-auf")
 	_hangar.zurueckgesetzt.connect(func() -> void: _meldung = tr("Die Meistgesuchten sind vergessen."))   # 26.11.: jetzt im Hangar
 	_welt.visible = false
 	add_child(_hangar)
@@ -3087,6 +3106,7 @@ var _profil_af := "brakk"        # 20.11.: welcher Anführer im Abschnitt Brakk-
 
 ## 01.12. (Block B2): „Ansicht“ wechselt nur Gesamtübersicht ↔ Brakk-Modus (Pfeiltasten und Rechtsklick ebenso).
 func _profil_ansicht_umschalten(_d: int = 0, _maus: bool = false) -> void:
+	Ton.spiele(self, "reiter")
 	_profil_brakk = not _profil_brakk
 	if _profil_brakk and not _profil_helden().has(_profil_af):
 		_profil_af = str(_profil_helden()[0])

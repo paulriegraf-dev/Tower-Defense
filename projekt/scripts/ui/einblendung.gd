@@ -5,7 +5,7 @@ class_name Einblendung extends Control
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const KARTE_B := 168.0
-const KARTE_Y := 44.0
+const KARTE_Y := 48.0
 const KARTE_SEK := 5.0
 const BANNER_SEK := 3.2
 
@@ -41,6 +41,10 @@ func banner(titel: String, unter: String, farbe: Color) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Tempo ×2
 	if _karte_t >= 0.0:
+		for i in _posten.size():   # 2.12. (Block D2): je Posten ein Klang, wenn er zu zählen beginnt (0,18 s Abstand wie im Bild)
+			var ab := 0.25 + i * 0.18
+			if _karte_t < ab and _karte_t + echt >= ab:
+				Ton.spiele(self, "gold_zaehlen")
 		_karte_t += echt
 		if _karte_t > KARTE_SEK:
 			_karte_t = -1.0
@@ -71,8 +75,8 @@ func _male_karte() -> void:
 	var a := ein * aus
 	var h := 22.0 + _posten.size() * 11.0 + 16.0
 	var r := Rect2(roundf(320.0 - KARTE_B / 2.0), roundf(KARTE_Y - 10.0 * (1.0 - ein)), KARTE_B, h)
-	Stil.platte(self, r, 3.0, Color(0.05, 0.06, 0.09, 0.92 * a), Color(Stil.GOLD, 0.7 * a))
-	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.position.y + 10.0), _titel, Stil.NORMAL, Color(Stil.LEUCHT, a))
+	Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, a)   # 02.12. (UI Block J8): Holo statt Metall
+	Stil.titel(self, Vector2(r.get_center().x - Stil.titel_breite(_titel, Stil.NORMAL) / 2.0, r.position.y + 10.0), _titel, Stil.NORMAL, Color(Color.WHITE, a))
 	var y := r.position.y + 23.0
 	var summe := 0
 	for i in _posten.size():
@@ -80,17 +84,17 @@ func _male_karte() -> void:
 		var zaehl := _aus((t - 0.25 - i * 0.18) / 0.45)
 		var betrag := roundi(int(p[1]) * zaehl)
 		summe += betrag
-		Stil.schreibe(self, Vector2(r.position.x + 8.0, y), str(p[0]), Stil.KLEIN, Color(Stil.TEXT_BLASS, a * minf(zaehl * 3.0, 1.0)))
+		Stil.schreibe(self, Vector2(r.position.x + 8.0, y), str(p[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75 * a * minf(zaehl * 3.0, 1.0)))
 		var w := "+%d" % betrag
-		Stil.schreibe(self, Vector2(r.end.x - 8.0 - Stil.breite(w, Stil.KLEIN), y), w, Stil.KLEIN, Color(Stil.TEXT, a * minf(zaehl * 3.0, 1.0)))
+		Stil.schreibe(self, Vector2(r.end.x - 8.0 - Stil.breite(w, Stil.KLEIN), y), w, Stil.KLEIN, Color(Color.WHITE, a * minf(zaehl * 3.0, 1.0)))
 		y += 11.0
-	draw_rect(Rect2(r.position.x + 6.0, y - 4.0, r.size.x - 12.0, 1.0), Color(Stil.RAHMEN, a))
+	draw_rect(Rect2(r.position.x + 6.0, y - 4.0, r.size.x - 12.0, 1.0), Color(Stil.HOLO_HELL, 0.5 * a))
 	var fertig := t > 0.25 + _posten.size() * 0.18 + 0.45
 	var glanz := 1.0 + (0.5 * (1.0 - clampf((t - 0.25 - _posten.size() * 0.18 - 0.45) / 0.5, 0.0, 1.0)) if fertig else 0.0)
 	var text := "+%d" % summe
 	var tw := Stil.breite(text, Stil.NORMAL)
 	Stil.symbol(self, "muenze", Vector2(r.end.x - 14.0 - tw, y + 5.0), 1.0, Color(Stil.GOLD, a))
-	Stil.schreibe(self, Vector2(r.position.x + 8.0, y + 5.0), "Budget", Stil.NORMAL, Color(Stil.TEXT, a))
+	Stil.schreibe(self, Vector2(r.position.x + 8.0, y + 5.0), "Budget", Stil.NORMAL, Color(Color.WHITE, a))
 	Stil.schreibe(self, Vector2(r.end.x - 8.0 - tw, y + 5.0), text, Stil.NORMAL, Color(Stil.GOLD * glanz, a))
 
 
@@ -102,7 +106,12 @@ func _male_banner() -> void:
 	var hoehe := 30.0 + (12.0 if _banner_unter != "" else 0.0)
 	var y := 128.0
 	var breite := 640.0 * ein
-	draw_rect(Rect2(320.0 - breite / 2.0, y, breite, hoehe), Color(0.04, 0.03, 0.03, 0.82 * aus))
+	# 02.12. (UI Block J8): Holo-Band – dunkles Lila mit Abtastzeilen, Doppelkante in der Ereignisfarbe
+	draw_rect(Rect2(320.0 - breite / 2.0, y, breite, hoehe), Color(0.05, 0.025, 0.12, 0.84 * aus))
+	for i in int(hoehe / 3.0):
+		draw_rect(Rect2(320.0 - breite / 2.0, y + 2.0 + i * 3.0, breite, 1.0), Color(Stil.HOLO_HELL, 0.05 * aus))
+	for kante: float in [y - 3.0, y + hoehe + 2.0]:
+		draw_rect(Rect2(320.0 - breite * 0.2, kante, breite * 0.4, 1.0), Color(_banner_farbe, 0.6 * aus))
 	draw_rect(Rect2(320.0 - breite / 2.0, y, breite, 1.0), Color(_banner_farbe, 0.9 * aus))
 	draw_rect(Rect2(320.0 - breite / 2.0, y + hoehe - 1.0, breite, 1.0), Color(_banner_farbe, 0.9 * aus))
 	# Warnstreifen links und rechts, laufen nach außen
@@ -111,7 +120,8 @@ func _male_banner() -> void:
 			var x := 320.0 + seite * (150.0 + fmod(t * 30.0 + i * 14.0, 84.0))
 			draw_rect(Rect2(roundf(x), y + 4.0, 6.0, hoehe - 8.0), Color(_banner_farbe, 0.18 * a))
 	var dx := roundf(sin(t * 80.0) * 2.0 * (1.0 - clampf(t / 0.4, 0.0, 1.0)))
-	Stil.schreibe_mittig(self, Vector2(320.0 + dx + 1.0, y + 15.0 + 1.0), _banner, 22, Color(_banner_farbe.darkened(0.7), a))
-	Stil.schreibe_mittig(self, Vector2(320.0 + dx, y + 15.0), _banner, 22, Color(_banner_farbe, a))
+	var tx := 320.0 + dx - Stil.titel_breite(_banner, 22) / 2.0
+	Stil.titel(self, Vector2(tx + 1.0, y + 15.0 + 1.0), _banner, 22, Color(_banner_farbe.darkened(0.7), a))
+	Stil.titel(self, Vector2(tx, y + 15.0), _banner, 22, Color(_banner_farbe.lightened(0.25), a))
 	if _banner_unter != "":
-		Stil.schreibe_mittig(self, Vector2(320.0, y + 33.0), _banner_unter, Stil.KLEIN, Color(Stil.TEXT, a))
+		Stil.schreibe_mittig(self, Vector2(320.0, y + 33.0), _banner_unter, Stil.KLEIN, Color(Stil.HOLO_TEXT, a))

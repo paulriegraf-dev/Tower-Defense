@@ -35,11 +35,8 @@ func _process(_delta: float) -> bool:
 	warte += 1
 	match schritt:
 		0:
-			if warte < 30 or spiel.get("ego") == null or spiel.kommandant == null:
+			if warte < 30 or spiel.get("ego") == null or spiel.kommandant == null or spiel.ego.landet():   # 2.12. (Block L): erst die Landung abwarten, sie läuft in Echtzeit
 				return false
-			var tafel: Variant = spiel.ego.anzeige.get("_briefing")
-			if tafel != null:
-				(tafel as Control).visible = false
 			# kleine Verteidigung: zwei Fabriken mit Wällen davor
 			spiel.budget = 5000
 			var karte: Karte = spiel.karte

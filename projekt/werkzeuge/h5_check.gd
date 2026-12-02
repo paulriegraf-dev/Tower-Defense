@@ -63,7 +63,7 @@ func _initialize() -> void:
 	for n: Node in h._welt.get_children():
 		if n is Sprite3D:
 			requisiten += 1
-	pruefe(requisiten == 8, "8 Requisiten im Raum (%d)" % requisiten)
+	pruefe(requisiten == 11, "11 Requisiten im Raum (%d)" % requisiten)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DATEI))
 	print("H5 CHECK %s" % ("OK" if fehler == 0 else "FEHLER (%d)" % fehler))
 	quit()

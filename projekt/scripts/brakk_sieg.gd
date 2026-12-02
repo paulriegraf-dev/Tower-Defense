@@ -82,6 +82,7 @@ func _gui_input(event: InputEvent) -> void:
 				spiel._neustart()
 			return
 		if zeile_bei(p) >= 0:
+			Ton.klick(self)
 			_zeile = -1 if _zeile == zeile_bei(p) else zeile_bei(p)
 			return
 		if bool(bericht.get("weiter", false)) and _ort(KNOPF_WEITER).has_point(p):
@@ -109,6 +110,7 @@ func knoepfe() -> Array:
 
 ## 02.12. (Block I): Knopf merkt sich den Druck (die Aktion läuft sofort, der Einzug ist nur zu sehen).
 func _gedrueckt(r: Rect2) -> void:
+	Ton.klick(self)
 	_druck_r = r
 	_druck_t = _t
 
@@ -116,7 +118,6 @@ func _gedrueckt(r: Rect2) -> void:
 func hangar_oeffnen() -> Hangar:
 	var h := Hangar.new()   # nur lesend; liegt über dem Bericht und schließt sich selbst
 	h.aufstiege = bericht.get("aufstiege", {})   # C1 (26.11.): die in diesem Lauf Beförderten treten vor
-	h.kommandantin = bool(bericht.get("sonde", false))   # C3: Sonde 7 vertrieben – sie steht auf dem Podest
 	add_child(h)
 	return h
 

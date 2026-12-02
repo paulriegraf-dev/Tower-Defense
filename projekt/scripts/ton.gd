@@ -22,7 +22,21 @@ const PEGEL := {
 	"death-tc": -3.0, "tf-earth": -8.0, "tf-stone": -6.0, "alert": -4.0, "ui-klick": -6.0,
 	# 18.11.: Brakk-Mode (Ego-Sicht), mit PixelLab erzeugt (WAV)
 	"brakk-schuss-a": -17.0, "brakk-schuss-b": -17.0, "brakk-treffer": -12.0, "brakk-kill": -9.0,   # 18.11. (Paul): Waffen deutlich leiser, damit die übrigen Klänge hörbar bleiben
+	# 2.12. (Block D2): eigene Klänge (PixelLab). Die Dateien sind alle auf −3 dBFS gebracht und damit 10–25 dB lauter als
+	# die alten – die Pegel gleichen das aus (gemessen, siehe Bericht block-d2.md).
+	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
+	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -13.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
+	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
+	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
+	"frost": -25.0, "funk": -35.5, "heil": -28.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
+	"minigun": -27.0, "laser": -30.5,
+	"hund_biss": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -26.0, "sprenger_ticken": -25.0,
+	"zeitlupe": -11.5, "klinge": -12.5, "ladestrahl_laden": -9.0, "ladestrahl_loesen": -1.0, "saeule": -12.5, "anker": -11.5, "treppe": -11.0,
+	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
+	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
 }
+## Klingt auch, wenn alle Stimmen belegt sind. 2.12. (Block D2): dazu die Klänge, die an die Stelle von „alert“ traten.
+const IMMER := ["alert", "wellenstart", "sieg", "niederlage", "boss_auftritt", "saeule", "zeitlupe"]
 
 static var _laeuft := {}        # Klang -> Array der Endzeiten
 static var _stimmen: Array = []
@@ -34,7 +48,8 @@ static func _jetzt() -> float:
 
 
 ## Geräusch aus dem Gefecht an einem Weltpunkt: nur nah herangezoomt und im Bild.
-static func am_ort(spiel: Node, art: String, ort: Vector2) -> void:
+## `ersatz`: dieser Klang, solange es zu `art` keine Datei gibt (2.12., Block D2).
+static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void:
 	if spiel == null or not spiel.is_inside_tree():
 		return
 	# 20.11. (Paul): Ego-Sicht – nach Abstand zu Brakk statt nach dem Bild: auch Schüsse von hinten und der Seite sind zu
@@ -49,7 +64,7 @@ static func am_ort(spiel: Node, art: String, ort: Vector2) -> void:
 		var rechts: Vector3 = ego._rechts()
 		var seite_ego := 0.0 if felder < 0.3 else clampf(weg.normalized().dot(Vector2(rechts.x, rechts.z).normalized()), -1.0, 1.0)
 		var plus := EGO_ROGUE_DB if spiel.get("order24") != null else 0.0
-		spiele(spiel, art, lerpf(EGO_NAH_DB, EGO_FERN_DB, clampf(felder / EGO_HOERWEITE, 0.0, 1.0)) + plus, seite_ego * 0.8)
+		spiele(spiel, art, lerpf(EGO_NAH_DB, EGO_FERN_DB, clampf(felder / EGO_HOERWEITE, 0.0, 1.0)) + plus, seite_ego * 0.8, ersatz)
 		return
 	var z: float = spiel.zoom_anteil() if spiel.has_method("zoom_anteil") else 1.0
 	if z < ZOOM_AB:
@@ -59,17 +74,26 @@ static func am_ort(spiel: Node, art: String, ort: Vector2) -> void:
 	if bild.x < -40.0 or bild.y < -40.0 or bild.x > gr.x + 40.0 or bild.y > gr.y + 40.0:
 		return
 	var nah := (z - ZOOM_AB) / (1.0 - ZOOM_AB)
-	spiele(spiel, art, lerpf(-7.0, 0.0, nah), (bild.x / gr.x) * 2.0 - 1.0)
+	spiele(spiel, art, lerpf(-7.0, 0.0, nah), (bild.x / gr.x) * 2.0 - 1.0, ersatz)
 
 
-## Meldung (Wellenstart, Bauen …): klingt immer.
-static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0) -> void:
+## Meldung (Wellenstart, Bauen …): klingt immer. Fehlt die Datei zu `art`, klingt `ersatz`; fehlt auch die, bleibt es still.
+static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "") -> void:
 	if Werte.toene <= 0 or spiel == null or not spiel.is_inside_tree():
 		return
+	art = _vorhanden(art, ersatz)
+	if art == "":
+		return
+	if art in UI_KLANG:
+		var bild_nr := Engine.get_process_frames()
+		if art in UI_WEICH and bild_nr - _ui_bild <= 1:
+			return
+		_ui_bild = bild_nr
+		_ui_ms = Time.get_ticks_msec()
 	var t := _jetzt()
 	var liste: Array = (_laeuft.get(art, []) as Array).filter(func(e: float): return e > t)
 	_stimmen = _stimmen.filter(func(e: float): return e > t)
-	if _stimmen.size() >= STIMMEN and art != "alert":
+	if _stimmen.size() >= STIMMEN and not art in IMMER:
 		return
 	if liste.size() >= GLEICHE or (not liste.is_empty() and t - (float(liste[-1]) - _laenge(art)) < ABSTAND):
 		return
@@ -82,8 +106,8 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0) -> void:
 	s.pitch_scale = randf_range(0.94, 1.06)
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.finished.connect(s.queue_free)
-	spiel.get_tree().root.add_child(s)
-	s.play()
+	s.autoplay = true
+	spiel.get_tree().root.add_child.call_deferred(s)   # 2.12.: auch, während die Szene noch aufgebaut wird (z. B. Tutorial-Frage beim Start)
 	var ende := t + _laenge(art)
 	liste.append(ende)
 	_laeuft[art] = liste
@@ -97,6 +121,18 @@ static func _strom(art: String) -> AudioStream:
 			pfad = "res://assets/ton/%s.wav" % art   # 18.11.: auch WAV (PixelLab-Klänge)
 		_stroeme[art] = load(pfad) if ResourceLoader.exists(pfad) else null
 	return _stroeme[art]
+
+
+## 2.12. (Block D2): `art`, wenn es die Datei gibt, sonst `ersatz`, sonst "". Je fehlendem Namen eine Warnung (nur Editor/Debug).
+static var _fehlt := {}
+static func _vorhanden(art: String, ersatz := "") -> String:
+	if _strom(art) != null:
+		return art
+	if not _fehlt.has(art):
+		_fehlt[art] = true
+		if OS.is_debug_build():
+			push_warning("Klang „%s“ fehlt (assets/ton/%s.ogg) – %s." % [art, art, "Ersatz „%s“" % ersatz if ersatz != "" else "bleibt still"])
+	return _vorhanden(ersatz) if ersatz != "" else ""
 
 
 static func _laenge(art: String) -> float:
@@ -116,3 +152,111 @@ static func fuer_truppe(daten: Dictionary) -> String:
 	if "pilot" in b:
 		return "tc-grenade"
 	return "tc-blaster"
+
+
+# ------------------------------------------------------------------ Oberfläche (2.12., Block D2)
+## Höchstens ein Klang je Klick: Öffnet, schließt oder sperrt ein Klick etwas, klingt nur das – nicht noch der Klick.
+## Echte Knöpfe (Button) bekommen Klick, Überfahren und „gesperrt“ von selbst (`knoepfe`, einmal aus main.gd), gezeichnete
+## Menüs rufen `klick` und `drueber` selbst.
+
+const UI_KLANG := ["ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu", "ui-gesperrt", "ui-dialog-pop", "funkspruch", "reiter", "rangliste_zeile",
+	"modus_frei", "wellenstart", "sieg", "niederlage"]
+const UI_WEICH := ["ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu"]   # treten zurück, wenn im selben Bild schon ein UI-Klang kam
+const HOVER_MS := 80        # höchstens ein Überfahr-Klang je 0,08 s
+static var _ui_bild := -10
+static var _ui_ms := -1000
+static var _hover_ms := -1000
+static var _hover_maus := Vector2(-1, -1)
+
+
+## Knopf-Klick. Erst nach der Aktion: Was sie selbst an UI-Klang spielt, geht vor. `spiel` darf dabei verschwinden.
+static func klick(spiel: Node, db := 0.0) -> void:
+	if spiel != null and spiel.is_inside_tree():
+		spiele.call_deferred(spiel.get_tree().root, "ui-klick-neu", db, 0.0, "ui-klick")
+
+
+## Maus fährt auf einen Knopf: nur bei bewegter Maus (Menüs bauen ihre Knöpfe unter der Maus neu) und nicht am Touchgerät.
+static func drueber(spiel: Node) -> void:
+	var jetzt := Time.get_ticks_msec()
+	if spiel == null or not spiel.is_inside_tree() or jetzt - _hover_ms < HOVER_MS or jetzt - _ui_ms < HOVER_MS or Touch.ohne_maus():
+		return
+	var maus := spiel.get_tree().root.get_mouse_position()
+	if maus.distance_to(_hover_maus) < 1.0:
+		return
+	_hover_maus = maus
+	_hover_ms = jetzt
+	spiele(spiel, "ui-hover")
+
+
+## Alle echten Knöpfe, auch die, die später dazukommen.
+static func knoepfe(baum: SceneTree) -> void:
+	if baum.has_meta("ton_knoepfe"):
+		return
+	baum.set_meta("ton_knoepfe", true)
+	baum.node_added.connect(_neuer_knoten)
+	for b: Node in baum.root.find_children("*", "BaseButton", true, false):
+		_neuer_knoten(b)
+
+
+static func _neuer_knoten(n: Node) -> void:
+	if not (n is BaseButton) or n.has_meta("ton"):
+		return
+	n.set_meta("ton", true)
+	var b := n as BaseButton
+	b.pressed.connect(klick.bind(b))
+	b.mouse_entered.connect(_knopf_drueber.bind(b))
+	b.gui_input.connect(_knopf_eingabe.bind(b))
+
+
+static func _knopf_drueber(b: BaseButton) -> void:
+	if not b.disabled:
+		drueber(b)
+
+
+static func _knopf_eingabe(event: InputEvent, b: BaseButton) -> void:
+	if b.disabled and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		spiele(b, "ui-gesperrt")
+
+
+# ------------------------------------------------------------------ Tippen (2.12., Block D2)
+## Text, der Zeichen für Zeichen erscheint: je 2. Zeichen ein Tick (ui-tipp-a/-b im Wechsel), Leerzeichen still, Satzende
+## einen Halbton tiefer. Eigener Spieler: zählt nicht zu den Stimmen und ohne die Sperre für gleiche Klänge.
+
+const TIPP_SATZENDE := 0.944
+const TIPP_SPRUNG := 6      # mehr neue Zeichen in einem Bild: übersprungen – sofort still
+const TIPP_HOEHE := {"sonde": 1.15, "brakk": 0.9}
+static var _tipp: AudioStreamPlayer = null
+static var _tipp_nr := 0
+
+
+## `vorher`/`jetzt`: Zahl der sichtbaren Zeichen vor und nach diesem Bild (wie Label.visible_characters, -1 = alle).
+static func tippe(spiel: Node, text: String, vorher: int, jetzt: int, sprecher := "sonde") -> void:
+	if jetzt < 0:
+		jetzt = text.length()
+	if vorher < 0 or jetzt <= vorher or spiel == null or not spiel.is_inside_tree():
+		return
+	if jetzt - vorher > TIPP_SPRUNG:
+		if is_instance_valid(_tipp):
+			_tipp.stop()
+		return
+	if vorher == 0:
+		_tipp_nr = 0
+	var klang := ""
+	var satzende := false
+	for z in text.substr(vorher, jetzt - vorher):
+		if z.strip_edges() == "":
+			continue
+		_tipp_nr += 1
+		satzende = z in [".", "!", "?"]
+		if satzende or _tipp_nr % 2 == 1:
+			klang = "ui-tipp-a" if _tipp_nr % 4 < 2 else "ui-tipp-b"
+	if klang == "" or Werte.toene <= 0 or _vorhanden(klang) == "":
+		return
+	if not is_instance_valid(_tipp):
+		_tipp = AudioStreamPlayer.new()
+		_tipp.process_mode = Node.PROCESS_MODE_ALWAYS
+		spiel.get_tree().root.add_child(_tipp)
+	_tipp.stream = _strom(klang)
+	_tipp.volume_db = float(PEGEL[klang]) + Musik.prozent_db(Werte.toene)
+	_tipp.pitch_scale = float(TIPP_HOEHE.get(sprecher, 1.0)) * (TIPP_SATZENDE if satzende else 1.0)
+	_tipp.play()

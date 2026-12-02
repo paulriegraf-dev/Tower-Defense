@@ -167,7 +167,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 90     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 91     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -197,7 +197,7 @@ static var KOSTEN_WALL: int = 10
 static var KOSTEN_STELLUNG: int = 25    # Ausbau eines Erdwalls: Platz für eine Einheit
 static var KOSTEN_TURM: int = 75        # Ausbau eines Erdwalls an einer Kreuzung
 const KOSTEN_TOR: int = 40         # Ausbau eines Erdwalls: Durchgang nur für eigene Truppen
-static var KOSTEN_BATTERIE: int = 290   # Railgun-Batterie samt angehängter Pilotenfabrik (zwei Felder); feuert erst, wenn sie voll bemannt ist
+static var KOSTEN_BATTERIE: int = 290   # Railgun-Batterie samt angehängter Pilotenfabrik (drei Felder); feuert erst, wenn sie voll bemannt ist
 const KOSTEN_BATTERIE_PROZENT: float = 20.0  # 17.11.: jede weitere Batterie kostet so viel Prozent mehr als die vorige (290, 350, 420, 500 …)
 static var WAELLE_AB_WELLE: int = 2     # Runde 1: nur Fabriken, danach Erdwälle
 # Einkommen nach dem Muster von Bloons TD 6: Der feste Bonus am Rundenende ist der größere, planbare Teil,
@@ -288,13 +288,13 @@ const STUFE_3 := {
 			"stark": "Rudel in geraden Gängen", "schwach": "Einzelziele, verwinkelte Wege"},
 		"laser": {"name": "Laserstrahl", "text": "Dauerstrahl auf ein Ziel; der Schaden wächst, solange er dranbleibt.",
 			"stark": "zähe Einzelziele", "schwach": "viele kleine Gegner"},
-		"markierung": {"name": "Zielmarkierung", "text": "Nur aus der Stellung: trifft das stärkste Ziel der ganzen Karte und markiert es – alle anderen richten daran mehr Schaden an und treffen es auch aus dem Rauch heraus.",
+		"markierung": {"name": "Zielmarkierung", "text": "Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch.",
 			"stark": "Belagerungsturm, Fahnenträger, Sprenger – überall", "schwach": "Rudel; eigener Schaden gering"},
 	},
 	"technogunner": {
 		"bollwerk": {"name": "Bollwerk", "text": "Nahkämpfer mit sehr viel Leben, der Gegner im Gang festhält. Nimmt keine Stellung mehr.",
 			"stark": "Engstellen, Checkpoints", "schwach": "Fernkämpfer, Schleuder"},
-		"feuerteam": {"name": "Feuerteam", "text": "Feuert schneller, je mehr Feuerteam-Schützen Gegner auf derselben Kachel beschießen – bis dreimal so schnell. Der Bonus baut sich über einige Sekunden Dauerfeuer auf.",
+		"feuerteam": {"name": "Feuerteam", "text": "Je mehr Feuerteam-Schützen auf dieselbe Kachel schießen, desto schneller feuern sie, bis dreimal so schnell. Der Bonus braucht einige Sekunden Dauerfeuer.",
 			"stark": "dicht stehende Truppen, Pulks auf einer Kachel", "schwach": "Rauch, verteilte Stellungen, kurze Gefechte"},
 		"minigun": {"name": "Minigun", "text": "Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie.",
 			"stark": "durchlaufende Rudel", "schwach": "alles, was Stellungen stört"},
@@ -364,7 +364,7 @@ const STUFE_2_WAHL := {
 			"stark": "zähe Gegner, Linien", "schwach": "große Rudel", "zeichen": "Rückstoß-Ruck am Gegner"},
 		"spaeher": {"name": "Späher", "art": "ueberall", "text": "Klarsicht. +1 Reichweite, jeder 5. Schuss betäubt 0,6 s (denselben Gegner höchstens alle 3 s, große halb so lang).",
 			"stark": "Festnageln, Linien", "schwach": "kein Extra-Schaden", "zeichen": "Betäubungssterne"},
-		"spaeher_turm": {"name": "Späher für den Turm", "art": "verbund", "text": "Klarsicht. Aus der Stellung bis 2 Felder neben einem Turm: Der Turm darf sein Ziel mit seiner Reichweite beschießen. Funkturm: Sein Bonus gilt auch für alle Stellungen, die der Schütze sieht.",
+		"spaeher_turm": {"name": "Späher für den Turm", "art": "verbund", "text": "Klarsicht. Stellung bis 2 Felder neben einem Turm: Der Turm beschießt das Ziel des Schützen mit dessen Reichweite (Funkturm: sein Bonus gilt für alle Stellungen, die der Schütze sieht).",
 			"stark": "Lanzenturm, Funkturm", "schwach": "ohne Turm in der Nähe", "zeichen": "Visier-Linie vom Turm zum Ziel"},
 	},
 	"plasmawerfer": {
@@ -374,11 +374,11 @@ const STUFE_2_WAHL := {
 			"stark": "Brandfeld, Abpraller, Besatzung", "schwach": "Plasmagel (macht kaum Schaden)", "zeichen": "aufglühender Lauf vor dem Schuss"},
 		"ionisierung": {"name": "Ionisierung", "art": "ueberall", "text": "Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht).",
 			"stark": "Team-Feuer auf einen Punkt", "schwach": "allein auf weiter Flur", "zeichen": "Ionen-Glimmen am Gegner"},
-		"plasmaleitung": {"name": "Plasmaleitung", "art": "verbund", "text": "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Frostturm: Sie bremsen auch. Lanzenturm: eine Linie aus Pfützen.",
+		"plasmaleitung": {"name": "Plasmaleitung", "art": "verbund", "text": "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Beim Frostturm bremsen sie, beim Lanzenturm bilden sie eine Linie.",
 			"stark": "neben Formtürmen", "schwach": "ohne Turm in der Nähe", "zeichen": "Plasmapfützen"},
 	},
 }
-const STUFE_3_BESATZUNG := {"name": "Besatzung", "text": "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar, und der Turm feuert zusätzlich mit ihrer Waffe samt Stufe-2-Wirkung.",
+const STUFE_3_BESATZUNG := {"name": "Besatzung", "text": "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein und ist unverwundbar. Der Turm feuert zusätzlich mit ihrer Waffe samt Stufe-2-Wirkung.",
 	"stark": "Formtürme, Verbund", "schwach": "ohne Turm wirkungslos", "zeichen": "Figur im Turm mit Turm-Symbol in Fabrikfarbe"}
 ## Passt die Stufe-3-Karte zur Stufe-2-Wahl? 1 = gut, -1 = schlecht, fehlt = ohne Hinweis (Entwurf vom 29.11.).
 const STUFEN_PARTNER := {
@@ -506,9 +506,9 @@ static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
 
 # Ausbaustufen der Batterie (gekauft über ihre Pilotenfabrik, Preise wie KOSTEN_STUFE).
 const BATTERIE_STUFEN := [
-	{"name": "Reservepilot", "text": "Die Pilotenfabrik hält einen vierten Piloten in Reserve. Er rückt nach, wenn einer fehlt – und läuft sonst zu ausgefallenen Fabriken, Batterien und lahmgelegten Türmen und repariert sie (5 Sekunden)."},
+	{"name": "Reservepilot", "text": "Ein vierter Pilot rückt nach, wenn einer fehlt. Sonst repariert er ausgefallene Fabriken, Batterien und Türme (5 Sekunden)."},
 	{"name": "Schwere Ladung", "text": "Mehr Schaden und Reichweite. Die Druckwelle bläst außerdem Rauchwolken in Reichweite weg."},
-	{"name": "Energieschild", "text": "Die bemannte Batterie spannt einen Energiestrahl gerade von einem Erdwall zum nächsten. Gegner müssen ihn erst zerschlagen, eigene Truppen gehen hindurch. Je länger der Strahl, desto weniger hält er aus. Er lädt sich zwischen den Runden wieder auf."},
+	{"name": "Energieschild", "text": "Spannt einen Energiestrahl von einem Erdwall zum nächsten, den Gegner erst zerschlagen müssen. Je länger, desto schwächer; zwischen den Runden lädt er sich auf."},
 ]
 const BATTERIE_ST2_SCHADEN: float = 1.3      # Schaden mal ... ab Stufe 2
 const BATTERIE_RAND_FAKTOR: float = 0.5      # Batterie-Einschlag: in der Mitte voller Schaden, zum Rand hin abfallend bis auf diesen Anteil (15.11.)
@@ -568,7 +568,7 @@ const TURMARTEN := {
 		"text": "Schießt schnell auf ein Ziel. Der Allrounder."},
 	"frost": {"name": "Frostturm", "form": "Lange Ecke", "nachbarn": 4, "farbe": "bfefff",
 		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 1.5, "bremse_sek": 1.6, "bremse_tempo": 0.65,   # 15.11. gebufft (vorher 1,2 s auf 80 %)
-		"text": "Frostpuls auf alle Gegner in Reichweite und Sicht: kein Schaden, aber 1,6 Sekunden auf 65 % Tempo verlangsamt – wer im Umkreis bleibt, bleibt langsam."},
+		"text": "Kein Schaden, aber sein Frostpuls bremst alle Gegner in Reichweite und Sicht 1,6 Sekunden auf 65 % Tempo."},
 	"funk": {"name": "Funkturm", "form": "Kreuzung", "nachbarn": 4, "farbe": "ffd34d",
 		"reichweite": 2.5, "schaden": 0.0, "abklingzeit": 0.0, "feuer_faktor": 0.75,
 		"text": "Schießt nicht selbst. Truppen in Stellungen im Umkreis feuern 25 % schneller."},
@@ -577,7 +577,7 @@ const TURMARTEN := {
 		"text": "Schießt nicht. Heilt alle 2 Sekunden eigene Truppen im Umkreis um 8 Leben."},
 	"lanze": {"name": "Lanzenturm", "form": "Klammer", "nachbarn": 4, "farbe": "ff8a3d",
 		"reichweite": 6.0, "schaden": 45.0, "abklingzeit": 4.0, "breite": 0.35,
-		"text": "Langsamer, schwerer Strahl in gerader Linie: trifft alles, was in der Linie steht – ideal für lange Gänge."},
+		"text": "Langsamer, schwerer Strahl: trifft alles in gerader Linie."},
 	# 20.11. (Paul, Nachtrag): Truppenturm – nur der Irrtürmer (Werte.truppenturm()), auf einem Erdwall mit genau zwei
 	# Nachbarwällen, wenn keine andere Form passt (oder über die eigene Baukachel). 21.11. (Paul): Die Besatzung schießt
 	# aus dem Turm; heraus kommt sie nur zu einem bedrohten Checkpoint im Umkreis „ausfall_felder“. Hält bis zu „werkschutz“ Technogunner (Werkschutz), die
@@ -585,12 +585,12 @@ const TURMARTEN := {
 	"truppen": {"name": "Truppenturm", "form": "Zwei Nachbarwälle", "nachbarn": 2, "farbe": "c9a6ff",
 		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 0.0, "werkschutz": 2, "nachschub": 1.0, "leben_mal": 1.0,
 		"ausfall_felder": 4.0, "ausfall_ruhe": 3.0,
-		"text": "2 Werkschutz-Truppen (Technogunner) schießen aus dem Turm und sind dort nicht angreifbar. Betritt ein Gegner einen Checkpoint im Umkreis von 4 Feldern, rücken sie dorthin aus und kehren danach zurück. Gefallene kommen nach. Nur Irrtürmer."},
+		"text": "Nur Irrtürmer: 2 Technogunner (Werkschutz) schießen geschützt aus dem Turm. Sie rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach."},
 	# 20.11. (Paul): PliPlop 3cK – nur der Irrtürmer (Werte.pliplop()), ohne Formvorschrift auf einem einzelnen Erdwall ohne
 	# Nachbarn, mehrere erlaubt. Ab Stufe 2 ein Pfad (Werte.PLIPLOP_TURM).
 	"pliplop": {"name": "PliPlop 3cK", "form": "Einzelwall", "nachbarn": 0, "farbe": "7fe0ff",
 		"reichweite": 2.0, "schaden": 8.0, "abklingzeit": 0.8,
-		"text": "Kleiner Turm ohne Formvorschrift: ein einzelner Erdwall ohne Nachbarwälle reicht, mehrere sind erlaubt. Schwacher Einzelschuss; ab Stufe 2 ein Pfad: Flak, Schockwelle oder Nagler. Nur Irrtürmer."},
+		"text": "Nur Irrtürmer: kleiner Turm auf einem einzelnen Erdwall ohne Nachbarwälle, mehrere sind erlaubt. Schwacher Einzelschuss, ab Stufe 2 ein Pfad: Flak, Schockwelle oder Nagler."},
 }
 # Turmupgrades (Klick auf den Turm), wie bei den Fabriken: Stufe 2 fest, auf Stufe 3 eine von zwei Fähigkeiten.
 const FORMTUERME_ZAHL := 5   # 20.11. (Nachtrag): Baumeister und Formenlehre zählen die fünf Formtürme (ohne Truppenturm)
@@ -1734,7 +1734,11 @@ const NEU_BLAETTER := {
 	"res://assets/sprites/sanitaeter.png": {"blatt": "res://assets/neu/gegner/sani.png", "zelle": 36},
 	"res://assets/sprites/schwarmgeist.webp": {"blatt": "res://assets/neu/gegner/schwarm.png", "zelle": 40},
 	"res://assets/sprites/schleuder.webp": {"blatt": "res://assets/neu/gegner/schleuder.png", "zelle": 40},
+	"res://assets/sprites/laser.webp": {"blatt": "res://assets/neu/gegner/laser.png", "zelle": 40},   # 02.12. (UI Block O)
+	"res://assets/sprites/brakk_klein.png": {"blatt": "res://assets/neu/truppen/brakk.png", "zelle": 48, "bilder": [9, 8, 17]},
+	"res://assets/sprites/batterie.png": {"blatt": "res://assets/neu/batterie/bat_0.png", "zelle": 48},
 }
+const NEU_WURF := "res://assets/neu/gegner/wurf.png"   # 02.12. (O4): eigenes Blatt der Wurf-Schleuder, Raster wie die Stein-Schleuder
 const NEU_TRUPPEN := {"technogunner": "gun", "scharfschuetze": "sni", "plasmawerfer": "pla"}
 const NEU_STUFE_3 := {"bollwerk": "gun_bollwerk", "feuerteam": "gun_feuerteam", "minigun": "gun_minigun",
 	"durchschuss": "sni_durchschuss", "laser": "sni_laser", "markierung": "sni_markierung",
@@ -1759,6 +1763,15 @@ static func grafik_daten(d: Dictionary) -> Dictionary:
 	var n := d.duplicate()
 	n.merge(NEU_BLAETTER[str(d["blatt"])], true)
 	n["massstab"] = 2.0
+	return n
+
+
+## Wurf-Schleuder: Blattdaten der Schleuder mit eigenem Bild (klassische Grafik: dasselbe Blatt, kühl eingefärbt).
+static func wurf_figur() -> Dictionary:
+	if not grafik_neu:
+		return SCHLEUDER
+	var n := grafik_daten(SCHLEUDER).duplicate()
+	n["blatt"] = NEU_WURF
 	return n
 
 

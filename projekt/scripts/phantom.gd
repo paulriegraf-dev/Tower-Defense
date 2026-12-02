@@ -380,6 +380,8 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				var pz := Vector2i(int(a["px"]), int(a["py"]))
 				zellen[z] = {"typ": "batterie", "partner": pz}
 				zellen[pz] = {"typ": "fabrik", "einheit": "pilot", "stufe": 0, "partner": z}
+				if a.has("tx"):   # 02.12.: zweites Batteriefeld (ältere Protokolle ohne)
+					zellen[z]["teil"] = Vector2i(int(a["tx"]), int(a["ty"]))
 		"abriss":
 			if zellen.has(z):
 				if zellen[z].has("partner"):
@@ -460,6 +462,9 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 				var b := {"x": z.x, "y": z.y, "px": pz.x, "py": pz.y, "stufe": int(zellen[pz]["stufe"]) if zellen.has(pz) else 0}
 				if schilde.has(z):
 					b["schild"] = [schilde[z][0].x, schilde[z][0].y, schilde[z][1].x, schilde[z][1].y]
+				if c.has("teil"):
+					b["tx"] = c["teil"].x
+					b["ty"] = c["teil"].y
 				batterien.append(b)
 	return {"waelle": waelle, "fabriken": fabriken, "batterien": batterien, "generatoren": generatoren}
 

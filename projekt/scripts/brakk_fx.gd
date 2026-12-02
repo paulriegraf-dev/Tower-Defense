@@ -39,6 +39,7 @@ var _lupe_ebene: CanvasLayer = null
 static var _tex := {}
 static var sheets_an := true   # G4b: false = Code-Effekte erzwingen (Vorher/Nachher-Aufnahmen)
 static var _kanten_shader: Shader = null
+static var _flaechen_shader: Shader = null
 static var _lupe_shader: Shader = null
 
 
@@ -314,19 +315,75 @@ func lanze(a: Vector3, b: Vector3, farbe: Color, ring: Color) -> void:
 		_einschlag(b, ring, 2.2)
 
 
+## 2.12. (Block M1): dünner Strahl (Treppenwurf, Blitzsprung, Tumble-Schuss) – Kern und Saum statt Kasten mit Kugel.
+func strahl(a: Vector3, b: Vector3, farbe: Color, breite: float = 0.045, dauer: float = 0.12) -> void:
+	for teil: Array in [[Color(farbe, 0.8), breite], [Color(farbe.lightened(0.7), 1.0), breite * 0.4]]:
+		var q := _quad(_streifen(), teil[0], Vector2(1, 1), false)
+		_richte(q, a, b, teil[1])
+		_teile.append({"knoten": q, "art": "strahl", "t": 0.0, "dauer": dauer, "a": a, "b": b, "breite": teil[1], "alpha": (teil[0] as Color).a})
+
+
+# ------------------------------------------------------------------ Lichtanker: Seil
+
+## 2.12. (Block M1): Lichtseil aus zwei umeinander laufenden Strängen, Lichtpunkte ziehen zum Haken. Vorher ein Kasten,
+## der dicht vor der Kamera begann und als flacher Keil in Ringfarbe im Bild stand.
+func seil() -> MeshInstance3D:
+	var q := _quad(null, Color.WHITE, Vector2(1, 1), false)
+	var s := ShaderMaterial.new()
+	s.shader = Shader.new()
+	s.shader.code = SEIL_CODE
+	q.material_override = s
+	return q
+
+
+func seil_setze(q: MeshInstance3D, a: Vector3, b: Vector3, farbe: Color, t: float) -> void:
+	_richte(q, a, b, 0.085)
+	var s := q.material_override as ShaderMaterial
+	s.set_shader_parameter("farbe", farbe)
+	s.set_shader_parameter("lang", a.distance_to(b))
+	s.set_shader_parameter("lauf", t)
+
+
+const SEIL_CODE := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float lang = 1.0;
+uniform float lauf = 0.0;
+void fragment() {
+	float u = floor(UV.x * lang / 0.02) * 0.02;
+	float v = (floor(UV.y * 9.0) + 0.5) / 9.0 - 0.5;
+	float welle = sin(u * 16.0 - lauf * 7.0) * 0.32;
+	float s1 = step(abs(v - welle), 0.13);
+	float s2 = step(abs(v + welle), 0.13);
+	float kern = step(abs(v), 0.06);
+	float punkt = step(fract(u * 0.45 - lauf * 1.3), 0.07) * step(abs(v), 0.4);
+	vec3 c = farbe.rgb * 0.75;
+	c = mix(c, farbe.rgb, s2);
+	c = mix(c, mix(farbe.rgb, vec3(1.0), 0.35), s1);
+	c = mix(c, vec3(1.0), max(kern * 0.8, punkt));
+	ALBEDO = c;
+	ALPHA = max(max(s1, s2) * 0.95, max(kern * 0.9, max(punkt, 0.18 * step(abs(v), 0.4))));
+}
+"""
+
+
 # ------------------------------------------------------------------ Lichtbauten
 
 ## Leuchtmaterial wie EgoModus._leucht, für Brakk am PC mit Pixel-Lichtkante (zweiter Durchgang). `kasten` = BoxMesh
-## (Kanten je Fläche), sonst Kanten oben/unten im UV-Raum.
-func licht(farbe: Color, alpha: float, energie: float, kasten: bool = true) -> StandardMaterial3D:
+## (Kanten je Fläche), sonst Kanten oben/unten im UV-Raum. `flaeche` false = Stab oder Ring: leuchtet wie in G4.
+func licht(farbe: Color, alpha: float, energie: float, kasten: bool = true, flaeche: bool = true) -> StandardMaterial3D:
 	var m := ego._leucht(farbe, alpha, energie)
 	if not an():
 		return m
 	if _kanten_shader == null:
 		_kanten_shader = Shader.new()
 		_kanten_shader.code = KANTEN_CODE
+		_flaechen_shader = Shader.new()
+		_flaechen_shader.code = FLAECHEN_CODE
 	var s := ShaderMaterial.new()
-	s.shader = _kanten_shader
+	s.shader = _flaechen_shader if flaeche else _kanten_shader
+	s.render_priority = 1 if flaeche else 0   # immer über dem Grundmaterial, egal aus welcher Richtung
 	s.set_shader_parameter("farbe", farbe.lightened(0.55))
 	s.set_shader_parameter("alpha", alpha)
 	s.set_shader_parameter("atlas", Vector2(3, 2) if kasten else Vector2(1, 1))
@@ -362,6 +419,42 @@ void fragment() {
 	float a = clamp(rand * 0.85 + scan + streifen, 0.0, 1.0) * alpha;
 	ALBEDO = farbe.rgb * (1.0 + 0.6 * rand + streifen);
 	ALPHA = a;
+}
+"""
+
+
+## 2.12. (Block M1): Flächen der Lichtbauten (Stufen, Planken, Plattform).
+const FLAECHEN_CODE := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float alpha = 1.0;
+uniform vec2 atlas = vec2(3.0, 2.0);
+uniform float t0 = 0.0;
+uniform float jetzt = 0.0;
+varying vec3 welt;
+varying vec3 achse;
+void vertex() {
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	achse = normalize(mat3(MODEL_MATRIX) * NORMAL);
+}
+void fragment() {
+	vec2 f = fract(UV * atlas);
+	float px = 0.07;
+	float rand = max(max(step(f.x, px), step(1.0 - px, f.x)), max(step(f.y, px), step(1.0 - px, f.y)));
+	// 2.12. (Block M1): auf liegenden Flächen (Stufen, Brücke, Plattform) ist die Höhe überall gleich – dort laufen die
+	// Abtastzeilen über den Boden. Dunkle Zeilen dazwischen statt Addieren: lesbar auf hellem Grund und vor hellem Himmel.
+	float lage = abs(achse.y) > 0.7 ? welt.x + welt.z : welt.y;
+	float zeile = step(0.5, fract(lage * 12.0 - jetzt * 0.35));
+	float alter = jetzt - t0;
+	float streifen = 0.0;
+	if (alter < 0.2) {
+		float h = 1.0 - alter / 0.2;
+		streifen = step(abs(f.y - h), 0.08);
+	}
+	float kante = clamp(rand + streifen, 0.0, 1.0);
+	ALBEDO = mix(mix(farbe.rgb * farbe.rgb * 0.35, farbe.rgb, zeile), mix(farbe.rgb, vec3(1.0), 0.7), kante);
+	ALPHA = clamp(max(kante * 0.95, mix(0.4, 0.3, zeile)), 0.0, 1.0) * alpha;
 }
 """
 

@@ -334,6 +334,7 @@ func _ansage(text: String, immer: bool = false) -> void:
 	_ansage_ab = zeit() + Werte.NEMESIS_ANSAGE_ABSTAND
 	protokoll.append({"was": "ansage", "text": text})
 	nem.spiel.melde("Sonde 7: „%s“" % text, 5.0)
+	Ton.spiele(nem.spiel, "funkspruch")
 	print("NEMESIS Sonde 7: %s" % text)
 
 

@@ -238,6 +238,7 @@ func _baue_leiste(l: ModLeiste) -> void:
 
 
 func _zeige_reiter(r: String) -> void:
+	Ton.spiele(self, "reiter")
 	_reiter = r
 	letzter_reiter = r
 	if r == "wellen":

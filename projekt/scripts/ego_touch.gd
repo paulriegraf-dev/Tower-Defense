@@ -240,7 +240,7 @@ func _los(f: int, p: Vector2) -> bool:
 		if abbruch:
 			if id == "saeule":
 				ego.saeule._saeule_abbrechen()
-			Ton.spiele(spiel, "ui-klick", -8.0)
+			Ton.spiele(spiel, "ui-klick-neu", -4.0, 0.0, "ui-klick")
 		else:
 			_ausloesen(id)
 	elif _knopf_bei(p) == id:
@@ -384,7 +384,7 @@ func _aktion() -> void:
 	if g != Karte.KEINE:
 		spiel._oeffne_fabrikmenue(g)
 	elif ego.ringwerk._am_terminal():
-		ego.ringwerk._terminal_auf()
+		ego.ringwerk.am_terminal_f()
 
 
 ## [E] wie am PC: unten Treppe hinauf, oben Brücke (Blick auf einen anderen Wall) oder hinunter.

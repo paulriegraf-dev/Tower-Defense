@@ -132,10 +132,7 @@ func _process(delta: float) -> void:
 		return
 	_r_pruefen(echt)
 	if not o24.laeuft:
-		var tafel: Variant = spiel.ego.anzeige.get("_briefing") if spiel.ego != null else null
-		if tafel != null and (tafel as Control).visible:
-			(tafel as Control).visible = false   # keine Einsatz-Tafel – gleich los
-		return
+		return   # 2.12. (Block L3): erst landet Brakk per Beam
 	match schritt:
 		"warten":
 			_aufstellen()
@@ -314,7 +311,7 @@ func neu_starten() -> void:
 	get_tree().paused = false
 	laeuft = true
 	spiel.naechster_start = "normal"
-	Ladebild.lade(get_tree())
+	Ladebild.lade(get_tree(), true)
 
 
 func _anderer_boss() -> void:

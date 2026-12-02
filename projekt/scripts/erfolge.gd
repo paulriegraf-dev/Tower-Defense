@@ -9,7 +9,7 @@ extends CanvasLayer
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const ANZEIGE_SEK := 4.5
-const TON := "ui-klick"   # Platzhalter, bis es einen eigenen Erfolgston gibt
+const TON := "ui-achievement"
 
 const LISTE: Array[Dictionary] = [
 	{"id": "formenlehre", "name": "Formenlehre", "text": "Alle fünf Formtürme mindestens einmal gebaut.", "symbol": "turm", "versteckt": false, "belohnung": ""},
@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 		if _schlange.is_empty():
 			return
 		_seit = 0.0
-		Ton.spiele(self, TON)
+		Ton.spiele(self, "modus_frei" if "freigeschaltet" in str((_schlange[0] as Dictionary).get("titel", "")) else TON)
 	_seit += delta / maxf(Engine.time_scale, 0.01)
 	if _seit >= ANZEIGE_SEK:
 		_schlange.pop_front()
