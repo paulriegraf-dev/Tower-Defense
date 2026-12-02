@@ -28,9 +28,10 @@ const PEGEL := {
 	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
 	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
-	"frost": -25.0, "funk": -35.5, "heil": -28.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
+	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
 	"minigun": -27.0, "laser": -30.5,
-	"hund_biss": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -26.0, "sprenger_ticken": -25.0,
+	# 02.12. (Paul): Funkturm −5,5 dB (und nur noch alle 2,7 s), Fahnenträger −3 dB, Frostturm −3 dB, Heilturm −4 dB
+	"hund_biss": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -29.0, "sprenger_ticken": -25.0,
 	"zeitlupe": -11.5, "klinge": -12.5, "ladestrahl_laden": -9.0, "ladestrahl_loesen": -1.0, "saeule": -12.5, "anker": -11.5, "treppe": -11.0,
 	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,

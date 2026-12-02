@@ -155,8 +155,8 @@ func tick(delta: float) -> void:
 			# schießt nicht selbst (siehe funk_faktor in main.gd) – sendet nur sichtbar Funkwellen
 			var fw: float = funk_welle.get(z, 0.0) - delta
 			if fw <= 0.0:
-				fw = 0.9
-				Ton.am_ort(spiel, "funk", karte.mitte(z))   # alle 0,9 s, deshalb sehr leise (PEGEL)
+				fw = Werte.FUNK_PULS_SEK   # 02.12. (Paul): seltener und leiser als vorher (0,9 s)
+				Ton.am_ort(spiel, "funk", karte.mitte(z))
 				# 1.12. (Block E2): neue Grafik violetter Pixelring, der die Stellungen im Umkreis aufleuchten lässt
 				var reich := float(karte.turm_wert(z, "reichweite"))
 				var stellungen: Array = []
@@ -405,11 +405,11 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 				e.leben = minf(e.max_leben, e.leben + heilung)
 				spiel.objekt_zaehle(z, "heilung", e.leben - vorher_leben)
 				effekte.heilplus(e.position, Color(art["farbe"]))   # 1.12. (Block E3): neue Grafik als 3×5-Glyphe
+				effekte.welle(e.position, Werte.ZELLE * 0.45, Color(art["farbe"]), "heilfuss", 0.7)   # 02.12. (Paul): Aura direkt an der Truppe
 				e.queue_redraw()
 				geheilt = true
 		if geheilt:
-			Ton.am_ort(spiel, "heil", m)
-			effekte.welle(m, weite, Color(art["farbe"]), "heilaura", 0.9)   # 1.12. (Block E3): Pixelwolke mit Kreuz (klassisch wie bisher)
+			Ton.am_ort(spiel, "heil", m)   # 02.12. (Paul): die große Heilwolke um den Turm ist weg – geheilt wird sichtbar an den Truppen
 		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
 	abkling[z] = rest
 

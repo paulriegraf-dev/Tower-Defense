@@ -202,7 +202,7 @@ func _beute_in_der_partie() -> void:
 	s.gegner.append(g)
 	s.gegner_besiegt(g)
 	var praemie := Werte.praemie(int(Werte.GEGNER["hund"]["praemie"]))
-	_pruefe(s.budget == 300 and s.beute == praemie and s.beute_zahlen != null and s.beute_zahlen.zahlen.size() == 1, "Abschuss in der Welle: Gold bleibt 300, Beute %d, ein „+%d“" % [s.beute, praemie])
+	_pruefe(s.budget == 300 and s.beute == praemie and s.beute_zahlen != null and s.beute_zahlen.zahlen.size() == (1 if BeuteZahlen.ZEIGEN else 0), "Abschuss in der Welle: Gold bleibt 300, Beute %d (Zahl „+%d“ über dem Gegner: %s)" % [s.beute, praemie, "ja" if BeuteZahlen.ZEIGEN else "aus seit 2.12."])
 	var w: Dictionary = s.naechste_welle()
 	var summe := 0
 	for gruppe: Dictionary in w["gruppen"]:

@@ -2934,7 +2934,7 @@ func _naechste_bauphase() -> void:
 	_auftrag_neu()   # 20.11.: Pauls Aufträge
 	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt"] and Werte.startpaket_waelle() > 0:
 		freie_waelle = Werte.startpaket_waelle()   # 19.11.: je Anführer
-		melde("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – unten rechts siehst du, wie lang er wird." % freie_waelle, 9.0)
+		melde("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – oben links siehst du, wie lang er wird." % freie_waelle, 9.0)
 	_nachschub()   # 28.11.: nur mit Economy-Modell
 	if Werte.plan_runde(welle) >= Werte.CHECKPOINTS_AB_WELLE and not karte.cp_aktiv:   # 20.11.: Szenario-Wellen aus dem Pool zählen nach ihrem Plan
 		karte.cp_aktiv = true
@@ -4790,7 +4790,7 @@ func _rechtsklick_abriss(z: Vector2i) -> bool:
 		_abriss_merk = z
 		_abriss_ms = Time.get_ticks_msec()
 		var name := "Turm" if war == Karte.WALL else ("Schildgenerator" if war == Karte.GENERATOR else ("Batterie" if karte.paar.has(z) else "Fabrik"))
-		melde("%s abreißen? Nochmal rechts klicken (+%d Budget zurück)." % [name, erstattung(z)], ABRISS_FRIST_MS / 1000.0)
+		melde("%s abreißen? Nochmal rechts klicken (+%d Budget zurück)." % [name, erstattung(z)], ABRISS_FRIST_MS / 1000.0, "warnung")   # 02.12. (Paul): rot statt gold
 		return true
 	return reisse_ab(z)
 

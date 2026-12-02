@@ -19,7 +19,11 @@ func richte_ein(s: Node) -> void:
 	ebene.add_child(self)
 
 
+const ZEIGEN := false   # 02.12. (Paul): die Summe im HUD reicht – keine Zahlen mehr über besiegten Gegnern
+
 func zeige(ort: Vector2, betrag: int) -> void:
+	if not ZEIGEN:
+		return
 	zahlen.append({"ort": ort, "text": "+%d" % betrag, "t": 0.0})
 	if zahlen.size() > HOECHSTENS:
 		zahlen.pop_front()

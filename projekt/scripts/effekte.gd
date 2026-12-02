@@ -217,8 +217,10 @@ func _zeichne_ringe() -> void:
 				draw_circle(m, weite, Color(f, 0.16 * (1.0 - k)))
 				draw_arc(m, weite, 0.0, TAU, 48, Color(f, 0.95 * (1.0 - k)), 8.0)
 				draw_arc(m, weite * 0.8, 0.0, TAU, 40, Color(f, 0.45 * (1.0 - k)), 4.0)
-			"funk":
+			"funk", "funkturm":
 				var a := 0.85 * (1.0 - k) * minf(1.0, k * 6.0)
+				if str(r[5]) == "funkturm":
+					a *= FUNK_DECKKRAFT   # 02.12. (Paul): Funkturm-Welle gedämpft (die Ego-/Brakk-Funkwellen bleiben)
 				draw_arc(m, weite, 0.0, TAU, 48, Color(f, a), 4.0)
 				for i in 16:   # gestrichelt wie ein Funksignal
 					var w := TAU * i / 16.0 + k * 0.6
@@ -246,6 +248,8 @@ func _zeichne_ringe() -> void:
 				_zeichne_funkpuls(m, weite, k, r)
 			"heilaura":
 				_zeichne_heilaura(m, float(r[1]), k)
+			"heilfuss":
+				_zeichne_heilfuss(m, float(r[1]), k)
 			"lazarett":
 				_zeichne_lazarett(m, float(r[1]), k)
 			"funken":
@@ -290,8 +294,8 @@ func _zeichne_ringe() -> void:
 ## dem Effektraster RASTER (4 Weltpixel = 2 Sprite-Pixel wie Flammenteppich und Figuren). Die neuen Arten gibt es nur in
 ## der neuen Grafik, klassisch fallen sie auf die alte Welle zurück (NEU_ART). Jede neue Art hat eine Obergrenze
 ## gleichzeitiger Wellen (WELLE_MAX); kommt eine dazu, fällt die älteste weg.
-const NEU_ART := {"frostpuls": "frost", "schockfrost": "frost", "funkpuls": "funk", "heilaura": "heil"}
-const WELLE_MAX := {"frostpuls": 6, "schockfrost": 3, "funkpuls": 12, "heilaura": 6, "lazarett": 4, "funken": 16, "splitter": 24, "druckring": 6}
+const NEU_ART := {"frostpuls": "frost", "schockfrost": "frost", "funkpuls": "funkturm", "heilaura": "heil", "heilfuss": "heil"}
+const WELLE_MAX := {"frostpuls": 6, "schockfrost": 3, "funkpuls": 12, "heilaura": 6, "heilfuss": 24, "lazarett": 4, "funken": 16, "splitter": 24, "druckring": 6}
 const RASTER := 4.0
 const KONTUR := Color("150520")
 const EIS := [Color("3f7c86"), Color("74b3bb"), Color("70d0da"), Color("e5e8e7")]   # Eisblau: dunkel → hell
@@ -379,6 +383,7 @@ func _zeichne_frostpuls(m: Vector2, weite: float, k: float, alter: float) -> voi
 	var px := RASTER
 	m = m.snapped(Vector2(px, px))
 	var a := 1.0 if k < 0.55 else clampf(1.0 - (k - 0.55) / 0.45, 0.0, 1.0)
+	a *= 0.8   # 02.12. (Paul): Frostpuls ein wenig zurückgenommen
 	var band := roundf(lerpf(3.0, 1.0, k)) * px
 	_ring_streifen(self, m, weite, weite + px, px, Color(KONTUR, 0.6 * a))
 	_ring_streifen(self, m, weite - px, weite, px, Color(EIS[3], a))
@@ -427,6 +432,8 @@ const FUNK_STELLUNGEN_MAX := 16      # Stellungen, die ein Funkpuls aufleuchten 
 ## über die Scheibe läuft. Erreicht die Kante eine Stellung im Umkreis (`stellungen`: ihre Mitten), leuchtet deren
 ## Rahmen kurz auf; mit Peilsender (`peil`) in Cyan mit einem Visier-Aufblitzen. `hell` (Verstärker): alles eine
 ## Rampenstufe heller. Klassisch wie bisher die dünne Funkwelle in der Turmfarbe.
+const FUNK_DECKKRAFT := 0.55   # 02.12.: Funkwelle der neuen Grafik gedämpft
+
 func funkpuls(mitte: Vector2, radius: float, farbe: Color, stellungen: Array, peil: bool, hell: bool) -> void:
 	welle(mitte, radius, farbe, "funkpuls", 1.5)
 	if Werte.grafik_neu:
@@ -440,6 +447,7 @@ func _zeichne_funkpuls(m: Vector2, weite: float, k: float, r: Array) -> void:
 	var peil: bool = r.size() > 8 and bool(r[7])
 	var hell: bool = r.size() > 8 and bool(r[8])
 	var a := minf(1.0, k * 8.0) * (1.0 if k < 0.6 else clampf(1.0 - (k - 0.6) / 0.4, 0.0, 1.0))
+	a *= FUNK_DECKKRAFT   # 02.12. (Paul): die Welle war zu dominant
 	var kante: Color = LICHT if hell else VIOLETT[4]
 	var band: Color = VIOLETT[4] if hell else VIOLETT[3]
 	var scan: Color = VIOLETT[4] if hell else VIOLETT[3]
@@ -448,17 +456,7 @@ func _zeichne_funkpuls(m: Vector2, weite: float, k: float, r: Array) -> void:
 	_ring_streifen(self, m, weite - px, weite, px, Color(kante, stark * a))
 	_ring_streifen(self, m, weite - 2.0 * px, weite - px, px, Color(band, 0.95 * stark * a))
 	_ring_streifen(self, m, weite - 6.0 * px, weite - 2.0 * px, px, Color(scan, 0.6 * stark * a), 2)
-	# Abtastzeile: läuft während des Pulses einmal von oben nach unten über die Scheibe
-	var s := clampf(k / 0.75, 0.0, 1.0)
-	var y0 := snappedf(m.y - weite + 2.0 * weite * s, px)
-	for i in 3:
-		var y := y0 - float(i) * px
-		var dy := absf(y + px * 0.5 - m.y)
-		if dy >= weite - px:
-			continue
-		var xa := snappedf(sqrt(weite * weite - dy * dy) - px, px)
-		var f: Color = [kante, band, scan][i]
-		draw_rect(Rect2(m.x - xa, y, xa * 2.0, px), Color(f, (0.55 - 0.15 * float(i)) * stark * a))
+	# 02.12. (Paul): die Abtastzeile über die ganze Scheibe ist weg – nur noch der Ring läuft bis an die Reichweite
 	for st: Vector2 in stellungen:
 		var d := m.distance_to(st)
 		var z := float(Werte.ZELLE)
@@ -573,6 +571,17 @@ func _zeichne_heilaura(m: Vector2, radius: float, k: float) -> void:
 	_ring_streifen(self, m, radius * e - px, radius * e, px, Color(LICHT, 0.45 * a))
 	var ka := minf(1.0, k * 10.0) * (1.0 if k < 0.6 else (1.0 - k) / 0.4)
 	_glyphe_px(self, m + Vector2(0, -26.0 - 8.0 * k), KREUZ, {"g": HEIL, "w": LICHT}, 4.0, ka)
+
+
+## 02.12. (Paul): Heilung direkt an der Truppe – ein kleiner grüner Pixelring am Fuß, der sich kurz öffnet und verblasst.
+func _zeichne_heilfuss(m: Vector2, radius: float, k: float) -> void:
+	var px := RASTER
+	m = (m + Vector2(0, 10)).snapped(Vector2(px, px))
+	var e := 1.0 - (1.0 - k) * (1.0 - k)
+	var a := minf(1.0, k * 8.0) * (1.0 - k)
+	var r := maxf(2.0 * px, radius * (0.5 + 0.5 * e))
+	_ring_streifen(self, m, 0.0, r - px, px, Color(HEIL, 0.18 * a))
+	_ring_streifen(self, m, r - px, r, px, Color(LICHT, 0.7 * a))
 
 
 func _zeichne_lazarett(m: Vector2, radius: float, k: float) -> void:

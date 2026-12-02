@@ -24,6 +24,7 @@ var bau: Zonenbau   # die Schleuder, die gerade wirft
 var landung := Karte.KEINE
 var sturm_ziel := 0 # Checkpoint, den die Geworfenen stürmen
 var flug_rudel: Array = []   # der Trupp, der gerade geworfen wird
+var stau := 0.0     # 02.12.: Sekunden, die die Welle nur noch auf Würfe wartet, die nicht fliegen
 
 
 ## Phantom-Modus: Der Plan enthält einen Wurf, aber die Wurf-Schleuder steht noch nicht (vor Runde 10) – dann kommt sie jetzt.
@@ -106,7 +107,17 @@ func tick(delta: float) -> void:
 		return
 	if spiel._wurf_aktiv.is_empty():
 		if spiel._wurf_schlange.is_empty():
+			stau = 0.0
 			return
+		# 02.12. (Paul, Runde 18/19 „noch 12“): Sicherung gegen ein Patt – kommt sonst nichts mehr (kein Gegner auf dem Feld,
+		# kein Lauf-Trupp, nichts in der Luft) und ist jeder Wurf fällig, aber keiner fliegt, laufen sie nach WURF_STAU_SEK zu Fuß.
+		if gegner.is_empty() and spiel._schlange.is_empty() and spiel._im_flug == 0 and _alle_faellig():
+			stau += delta
+			if stau >= Werte.WURF_STAU_SEK:
+				_alle_zu_fuss()
+				return
+		else:
+			stau = 0.0
 		# Würfe, die auf einen Belagerungsturm warten, obwohl keiner mehr kommt: normal werfen
 		var turm_kommt := false
 		for typen: Array in spiel._schlange:
@@ -154,6 +165,11 @@ func tick(delta: float) -> void:
 		if ziel.is_empty():
 			ziel = karte.wurf_landefeld(bau.zelle)
 		if ziel.is_empty():
+			# 02.12.: kein Landefeld in Wurfweite (alles bebaut oder hinter Wällen ganz eingeschlossen, z. B. mit einem Tor
+			# zu). Vorher blieb der Trupp für immer in der Schlange und die Runde endete nie. Jetzt läuft er zu Fuß.
+			spiel._wurf_schlange.remove_at(dran)
+			spiel._schlange.append(eintrag["typen"])
+			spiel._pausen.append(0.0)
 			return
 		landung = ziel["z"]
 		# Geworfene stürmen den nächsten Checkpoint, den der Gegner noch nicht hält – nicht die Basis.
@@ -181,6 +197,23 @@ func tick(delta: float) -> void:
 	bau.ruck()
 	Ton.am_ort(spiel, "myr-launch", bau.position)
 	effekte.wurf(bau.position + Vector2(0, -30), karte.mitte(landung), Werte.WURF["flugzeit"], _landet.bind(landung, sturm_ziel, flug_rudel, typ), "einheit", typ)
+
+
+## Ist jeder wartende Wurf zeitlich dran (Phantom-Angriff: feste Sekunde schon erreicht)?
+func _alle_faellig() -> bool:
+	for e: Dictionary in spiel._wurf_schlange:
+		if spiel._kampf_sek - spiel._durchgang_sek < float(e.get("zeit", 0.0)):
+			return false
+	return true
+
+
+## Alle restlichen Würfe dieser Welle laufen zu Fuß (wie ohne Wurf-Schleuder).
+func _alle_zu_fuss() -> void:
+	for eintrag: Dictionary in spiel._wurf_schlange:
+		spiel._schlange.append(eintrag["typen"])
+		spiel._pausen.append(0.0)
+	spiel._wurf_schlange = []
+	stau = 0.0
 
 
 func loese_aus(wenn: String, zusatz: Dictionary) -> void:
