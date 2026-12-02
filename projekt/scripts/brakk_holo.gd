@@ -137,11 +137,8 @@ func titel_breite(text: String, groesse: int) -> float:
 	return w
 
 
-# ------------------------------------------------------------------ C3: Hitzebalken an den Läufen
+# ------------------------------------------------------------------ C3: Überhitzen
 
-## Balken entlang der Unterkante des Laufs in Bildpunkten des Waffenbilds: [Griff-Ende, Mündungs-Ende].
-const BALKEN_LINKS := [Vector2(23, 58), Vector2(5, 32)]     # pistole.png (links gespiegelt gezeichnet)
-const BALKEN_RECHTS := [Vector2(19, 58), Vector2(2, 28)]    # pistole_rechts.png
 const HITZE_FARBEN := [Color("4aa8ff"), Color("9b6bff"), Color("ff9a3d"), Color("e8322e")]   # blau → lila → orange → rot
 
 
@@ -149,38 +146,6 @@ static func hitze_farbe(h: float) -> Color:
 	var t := clampf(h, 0.0, 1.0) * 3.0
 	var i := mini(int(t), 2)
 	return (HITZE_FARBEN[i] as Color).lerp(HITZE_FARBEN[i + 1], t - i)
-
-
-## Im Zeichenraum der Waffe (BrakkAnzeige._waffe): `o` = linke obere Ecke des Bilds, `px` = Bildpunkt. Gesperrt
-## blinkt der Balken, der Lauf glüht und dampft.
-## 1.12. (Block G3): `kante` = Laufkante aus dem neuen Pistolenbild (BrakkWaffenbild.ANKER), leer = alte Werte.
-func hitzebalken(o: Vector2, px: float, rechts: bool, h: float, gesperrt: bool, kante: Array = []) -> void:
-	var ci := ego._bild
-	var ab: Array = kante if kante.size() == 2 else (BALKEN_RECHTS if rechts else BALKEN_LINKS)
-	var a: Vector2 = o + (ab[0] as Vector2) * px
-	var b: Vector2 = o + (ab[1] as Vector2) * px
-	var dicke := 2.0 * px
-	ci.draw_line(a, b, Color(0.02, 0.01, 0.06, 0.85), dicke + 2.0 * px)
-	ci.draw_line(a, b, Color(HOLO, 0.25), dicke)
-	var ms := Time.get_ticks_msec()
-	if gesperrt:
-		var f := Color.WHITE if ms % 240 < 120 else ROT_HELL
-		ci.draw_line(a, b, f, dicke)
-		# Glühen am Lauf und Dampf, der aufsteigt
-		var puls := 0.6 + 0.4 * sin(ms / 70.0)
-		for k in 5:
-			var gm := a.lerp(b, 0.15 + k * 0.2) + (b - a).orthogonal().normalized() * -3.0 * px
-			ci.draw_circle(gm, 6.0 * px, Color(1.0, 0.25, 0.1, 0.14 * puls))
-			ci.draw_circle(gm, 3.0 * px, Color(1.0, 0.45, 0.2, 0.22 * puls))
-		var t := ms / 1000.0
-		for k in 9:
-			var q := fmod(t * 0.9 + k / 9.0, 1.0)
-			var p := a.lerp(b, 0.35 + fmod(k * 0.37, 0.65)) + Vector2(sin(t * 3.0 + k) * 4.0 + q * 6.0, -q * 34.0) * px
-			var gr := (2.0 + 2.0 * q) * px
-			ci.draw_rect(Rect2(p - Vector2(gr, gr) * 0.5, Vector2(gr, gr)), Color(0.93, 0.93, 0.97, 0.75 * (1.0 - q)))
-		return
-	if h > 0.01:
-		ci.draw_line(a, a.lerp(b, clampf(h, 0.0, 1.0)), hitze_farbe(h), dicke)
 
 
 # ------------------------------------------------------------------ Layout A: Konsole
@@ -195,6 +160,37 @@ func leiste_rect(g: Vector2, n: int) -> Rect2:
 	return Rect2(roundf((g.x - w) / 2.0), g.y - KONSOLE_H - LEISTE_H + 2.0, w, LEISTE_H)
 
 
+## Schräger Balken aus `n` gleich breiten Stücken mit Lücken (Leben, EXP): Verlauf von hell (oben) nach dunkel, die
+## leeren Stücke bleiben als feiner Umriss stehen. `spur` = blasser Rest nach einem Treffer.
+const SCHRAEGE := 0.45                 # Versatz oben gegen unten je Höhe
+
+func _stueckbalken(r: Rect2, n: int, anteil: float, farbe: Color, spur: float = 0.0) -> void:
+	var ci := ego._bild
+	var s := r.size.y * SCHRAEGE
+	var luecke := 3.0
+	var b := (r.size.x - s - luecke * (n - 1)) / n
+	for i in n:
+		var x := r.position.x + i * (b + luecke)
+		ci.draw_colored_polygon(_schraeg(x, r, b, s), Color(farbe.darkened(0.72), 0.75))
+		var sp := clampf(spur * n - i, 0.0, 1.0)
+		if spur > anteil and sp * b >= 1.0:
+			ci.draw_colored_polygon(_schraeg(x, r, b * sp, s), Color(1.0, 0.92, 0.85, 0.75))
+		var voll := clampf(anteil * n - i, 0.0, 1.0)
+		if voll * b >= 1.0:
+			var v := _schraeg(x, r, b * voll, s)
+			ci.draw_polygon(v, PackedColorArray([farbe.lightened(0.38), farbe.lightened(0.38), farbe.darkened(0.28), farbe.darkened(0.28)]))
+			ci.draw_line(v[0] + Vector2(0, 1), v[1] + Vector2(0, 1), Color(1, 1, 1, 0.5), 1.0)   # Glanzkante
+			if voll < 1.0:
+				ci.draw_line(v[1], v[2], Color.WHITE, 2.0)   # Ende des Balkens leuchtet
+		var u := _schraeg(x, r, b, s)
+		u.append(u[0])
+		ci.draw_polyline(u, Color(farbe.lightened(0.45), 0.35), 1.0)
+
+
+func _schraeg(x: float, r: Rect2, b: float, s: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(x + s, r.position.y), Vector2(x + b + s, r.position.y), Vector2(x + b, r.end.y), Vector2(x, r.end.y)])
+
+
 ## Oberkante der Fähigkeiten-Kästchen (für BrakkAnzeige._faehigkeiten).
 func slot_y(g: Vector2) -> float:
 	return leiste_rect(g, 7).position.y + (LEISTE_H - SLOT) / 2.0
@@ -204,7 +200,7 @@ func slot_y(g: Vector2) -> float:
 func konsole(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
 	var k := konsole_rect(g)
-	var l := leiste_rect(g, 7)
+	var l := leiste_rect(g, ego.anzeige._leiste_eintraege().size())   # 2.12. (Block Q): so breit wie die Kästchen (mit [C] sind es acht)
 	tafel(l)
 	tafel(k)
 	# Verbindung: zwei Anschlussknoten mit Leitung zwischen den Feldern
@@ -221,27 +217,24 @@ func konsole(g: Vector2) -> void:
 	var anteil := clampf(ego.brakk.leben / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0)
 	var wenig := anteil <= WENIG_LEBEN
 	var x0 := st.end.x + 12.0
-	var lb := Rect2(x0, k.position.y + 10.0, k.end.x - 14.0 - x0, 20.0)
-	ego._bild.draw_rect(lb, Color(0.05, 0.02, 0.12, 0.75))
-	if ego._leben_spur > ego.brakk.leben:
-		ego._bild.draw_rect(Rect2(lb.position, Vector2(lb.size.x * clampf(ego._leben_spur / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0), lb.size.y)), Color(1.0, 0.92, 0.85, 0.8))
+	# 2.12. (Block Q, Paul): zehn schräge Stücke statt einer flachen Fläche; die Zahl steht daneben im freien Feld
+	var zahl := Rect2(k.end.x - 14.0 - 92.0, k.position.y + 8.0, 92.0, 24.0)
+	var lb := Rect2(x0, zahl.position.y, zahl.position.x - 8.0 - x0, zahl.size.y)
 	var lf := LEBEN
 	if wenig:
-		var puls := 0.5 + 0.5 * sin(_zeit() * 7.0)
-		lf = ROT.lerp(ROT_HELL, puls)
-	var voll := Rect2(lb.position, Vector2(roundf(lb.size.x * anteil), lb.size.y))
-	ego._bild.draw_rect(voll, lf)
-	ego._bild.draw_rect(Rect2(voll.position, Vector2(voll.size.x, 3.0)), Color(LEBEN_HELL if not wenig else ROT_HELL, 0.85))   # Glanzkante
-	for sx in range(int(lb.position.x) + 40, int(lb.end.x), 40):   # feine Teilstriche
-		ego._bild.draw_rect(Rect2(sx, lb.position.y, 1.0, lb.size.y), Color(0.05, 0.02, 0.12, 0.35))
-	var rand := Color(ROT_HELL, ego._treffer_rot) if ego._treffer_rot > 0.05 else Color(HOLO_HELL, 0.55)
-	ego._bild.draw_rect(lb.grow(1.0), rand, false, 1.0)
-	Stil.schreibe_mittig(ego._bild, lb.get_center(), "%d / %d" % [ceili(maxf(ego.brakk.leben, 0.0)), roundi(ego.brakk.max_leben)], 18, Color.WHITE)
+		lf = ROT.lerp(ROT_HELL, 0.5 + 0.5 * sin(_zeit() * 7.0))
+	if ego._treffer_rot > 0.05:
+		var aussen := lb.grow(3.0)
+		var s := aussen.size.y * SCHRAEGE
+		ego._bild.draw_colored_polygon(_schraeg(aussen.position.x, aussen, aussen.size.x - s, s), Color(ROT_HELL, 0.5 * ego._treffer_rot))
+	_stueckbalken(lb, 10, anteil, lf, clampf(ego._leben_spur / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0))
+	var jetzt := str(ceili(maxf(ego.brakk.leben, 0.0)))
+	var von := " / %d" % roundi(ego.brakk.max_leben)
+	var zx := zahl.end.x - Stil.breite(jetzt, 26) - Stil.breite(von, 16)
+	Stil.schreibe(ego._bild, Vector2(zx, zahl.get_center().y - 1.0), jetzt, 26, Color.WHITE if not wenig else ROT_HELL)
+	Stil.schreibe(ego._bild, Vector2(zx + Stil.breite(jetzt, 26), zahl.get_center().y + 2.0), von, 16, Color(HOLO_HELL, 0.9))
 	# EXP (schmal, Cyan)
-	var xb := Rect2(x0, lb.end.y + 6.0, lb.size.x, 5.0)
-	ego._bild.draw_rect(xb, Color(0.02, 0.08, 0.1, 0.75))
-	ego._bild.draw_rect(Rect2(xb.position, Vector2(roundf(xb.size.x * f.anteil()), xb.size.y)), EXP)
-	ego._bild.draw_rect(xb.grow(1.0), Color(EXP, 0.35), false, 1.0)
+	_stueckbalken(Rect2(x0, lb.end.y + 6.0, k.end.x - 14.0 - x0, 7.0), 20, f.anteil(), EXP)
 	ego._aufstieg_banner(g)
 
 

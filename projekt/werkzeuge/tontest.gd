@@ -18,6 +18,8 @@ class Welt extends Node:
 		return p
 
 
+const RUHT := ["gold_zaehlen"]   # liegt bereit, spielt auf Pauls Wunsch nicht (2.12.: Abrechnung am Rundenende ist still)
+
 var fehler: Array[String] = []
 var schritt := 0
 var knopf: Button
@@ -57,16 +59,17 @@ func _process(_delta: float) -> bool:
 			_ersatz()
 			_stimmen()
 			_tippen()
+			_tonhoehen()
 			leeren()
 			Ton.spiele(root, "ui-fenster-auf")
 			Ton.klick(root)
 		3:
-			pruefe(klang("ui-fenster-auf") == 1 and klang("ui-klick-neu") == 0, "Klick, der ein Fenster öffnet: nur „Fenster auf“ (%s)" % str(Ton._laeuft.keys()))
+			pruefe(klang("ui-fenster-auf") == 1 and klang("ui-klick") == 0, "Klick, der ein Fenster öffnet: nur „Fenster auf“ (%s)" % str(Ton._laeuft.keys()))
 		6:
 			leeren()
 			Ton.klick(root)
 		7:
-			pruefe(klang("ui-klick-neu") == 1, "Klick ohne eigene Wirkung: ui-klick-neu")
+			pruefe(klang("ui-klick") == 1, "Klick ohne eigene Wirkung: ui-klick")
 		10:
 			leeren()
 			Ton.knoepfe(self)
@@ -75,7 +78,7 @@ func _process(_delta: float) -> bool:
 			root.add_child(knopf)
 			knopf.pressed.emit()
 		11:
-			pruefe(klang("ui-klick-neu") == 1, "neuer Knopf klickt von selbst – genau einmal")
+			pruefe(klang("ui-klick") == 1, "neuer Knopf klickt von selbst – genau einmal")
 		14:
 			leeren()
 			knopf.disabled = true
@@ -148,14 +151,14 @@ func _alle_aufrufe() -> void:
 					benutzt[w.get_string(1)] = true
 					if not w.get_string(1) in namen:
 						offen.append("%s:%d „%s“" % [d, nr, w.get_string(1)])
-	for n: String in [Erfolge.TON, Order24.ELITE_TON, Befehl24Objekte.beam_klang(), "ui-klick-neu", "ui-hover", "ui-tipp-a", "ui-tipp-b"]:
+	for n: String in [Erfolge.TON, Order24.ELITE_TON, Befehl24Objekte.beam_klang(), "ui-klick", "ui-hover", "ui-tipp-a", "ui-tipp-b"]:
 		benutzt[n] = true
 		if not n in namen:
 			offen.append("Konstante „%s“" % n)
 	pruefe(aufrufe > 200 and offen.is_empty(), "%d Aufrufe, jeder Name hat eine Datei (ohne: %s)" % [aufrufe, str(offen)])
 	for n: String in ["scharfschuetze", "plasmawerfer", "technogunner", "pilot", ""]:
 		benutzt[Ton.fuer_truppe({"blatt": n})] = true
-	var unbenutzt := namen.filter(func(n: String) -> bool: return not benutzt.has(n))
+	var unbenutzt := namen.filter(func(n: String) -> bool: return not benutzt.has(n) and not n in RUHT)
 	pruefe(unbenutzt.is_empty(), "jede Datei wird benutzt (nicht: %s)" % str(unbenutzt))
 
 
@@ -215,3 +218,15 @@ func _tippen() -> void:
 	pruefe(Ton._laeuft.is_empty() and Ton._stimmen.is_empty(), "Tippen: belegt keine Stimme")
 	Ton.tippe(root, "x".repeat(60), 5, -1)
 	pruefe(not sp.playing, "Tippen: Überspringen ist sofort still")
+
+
+## 2.12. (Block Q2): „reiter“ tief und fast ohne Streuung, alles andere wie bisher.
+func _tonhoehen() -> void:
+	leeren()
+	var sp: Array[float] = []
+	var rest: Array[float] = []
+	for i in 200:
+		sp.append(Ton._tonhoehe("reiter"))
+		rest.append(Ton._tonhoehe("ui-klick"))
+	pruefe(sp.min() >= 0.73 and sp.max() <= 0.77, "Tonhöhe „reiter“ 0,75 ± 0,02 (%.3f–%.3f)" % [sp.min(), sp.max()])
+	pruefe(rest.min() >= 0.94 and rest.max() <= 1.06 and rest.max() - rest.min() > 0.08, "Tonhöhe sonst 0,94–1,06 (%.3f–%.3f)" % [rest.min(), rest.max()])

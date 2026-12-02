@@ -61,6 +61,9 @@ var _stats := ""
 var _anker := Vector2.ZERO        # Gebäude in lokalen Koordinaten (für die Haltelinie)
 
 
+const KLICK_DB := -4.0
+
+
 ## Knopf, der sich selbst zeichnet (Chips, Karten).
 class Feld extends Button:
 	var malen: Callable
@@ -142,7 +145,7 @@ func oeffne(z: Vector2i) -> void:
 	if not visible or z != zelle:
 		_auf_ms = Time.get_ticks_msec()
 		modulate.a = 0.0
-		Ton.spiele(self, "ui-fenster-auf")
+		Ton.klick(self, KLICK_DB)   # 2.12. (Block Q, Paul): nur ein kurzer Klick; Schließen und Überfahren sind still
 	zelle = z
 	_stand = ""
 	visible = true
@@ -150,8 +153,6 @@ func oeffne(z: Vector2i) -> void:
 
 
 func schliesse() -> void:
-	if visible:
-		Ton.spiele(self, "ui-fenster-zu")
 	visible = false
 	zelle = Karte.KEINE
 	_tipp_fest = ""

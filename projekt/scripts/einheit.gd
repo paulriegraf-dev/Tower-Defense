@@ -301,9 +301,7 @@ func _physics_process(_takt: float) -> void:
 		_ausstehende_treffer(delta)
 	_sprite.modulate = (Color(1, 0.86, 0.84) if Werte.grafik_neu else Color(1, 0.55, 0.55)) if _treffer > 0.0 else (Color(0.85, 0.75, 1.0) if sturm_bis > 0.0 else (Werte.ELITE["farbe"] as Color if bool(daten.get("elite", false)) and not elite_bild else Color.WHITE))   # 20.11.: Elite golden (1.12.: mit Elite-Blatt ohne Tönung)
 	if _schutz_rest > 0.0:
-		_schutz_rest -= delta
-		if _schutz_rest > 0.0:
-			_sprite.modulate = Werte.SPAWNSCHUTZ_FARBEN[int(_schutz_rest * Werte.SPAWNSCHUTZ_FLACKERN) % 2]   # 25.11. (N3): blaues Schimmern (HD-2D spiegelt es)
+		_schutz_rest -= delta   # 2.12. (Paul): zu sehen ist davon nichts
 	if ausgewaehlt:
 		queue_redraw()
 	if sturm_bis > 0.0:

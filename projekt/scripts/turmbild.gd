@@ -60,6 +60,7 @@ var karte: Karte
 var zelle := Vector2i.ZERO
 var blick := 0         # Zeile im Gefechtsturm-Blatt
 var schuss := -1.0     # Sekunden seit dem letzten Schuss (< 0 = Ruhe)
+var _beiwerk_stand := 0
 var _bild: Sprite2D    # das Turmbild selbst (Sprite, damit die HD-2D-Ansicht es übernehmen kann)
 var _krone: Sprite2D = null    # 20.11. (Nachtrag): Stufe 4 – goldene Krone …
 var _zusatz: Sprite2D = null   # … und eine Zusatzform je Turmart (Platzhalter.turm4_zusatz)
@@ -102,7 +103,10 @@ func _process(delta: float) -> void:
 	_bild.modulate = b["farbe"]
 	_stufe4(b)
 	_werkschutz_punkte()
-	queue_redraw()
+	var stand := [karte.turm_art.get(zelle), karte.turm_stufe.get(zelle), karte.turm_aktiv(zelle)].hash()   # 2.12. (Block R)
+	if stand != _beiwerk_stand:
+		_beiwerk_stand = stand
+		queue_redraw()
 
 
 ## 20.11. (Paul, Nachtrag): Stufe-4-Formturm (Irrtürmer) – Krone über dem Turm und eine goldene Zusatzform je Turmart.

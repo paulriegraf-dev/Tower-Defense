@@ -77,17 +77,32 @@ const LADUNG_FARBEN := {"R": Color("c8322e"), "H": Color("ffd9c8"), "K": Color("
 
 ## Sprengladung mittig bei `mitte` (Feld 32×32 je Stufe `k`); `farbe` tönt wie bei zeichne().
 static func zeichne_ladung(ci: CanvasItem, mitte: Vector2, k: float, farbe: Color = Color.WHITE) -> void:
+	_im_rahmen(ci, LADUNG, LADUNG_FARBEN, Vector2(10, 8), mitte, k, farbe)
+
+
+## 2.12. (Block Q3): „Steuerung“ (Übersicht [I]) – Tastenblock und Maus im leeren Rahmen, Farben wie die übrigen Symbole.
+const STEUERUNG := ["..............KKKK..", "....KKKKK....KWKKWK.", "....KWWWK...KCCKKCCK", "....KCCCK...KCCKKCCK", "....KTTTK...KTTTTTTK", "KKKKKKKKKKKKKCCCCCCK",
+	"KWWWKWWWKWWWKCCCCCCK", "KCCCKCCCKCCCKCCCCCCK", "KTTTKTTTKTTTKTCCCCTK", "KKKKKKKKKKKKKKTTTTK.", "..............KKKK.."]
+const STEUERUNG_FARBEN := {"K": Color.BLACK, "W": Color.WHITE, "C": Color("70d0da"), "T": Color("3f7c86")}
+
+
+static func zeichne_steuerung(ci: CanvasItem, mitte: Vector2, k: float) -> void:
+	_im_rahmen(ci, STEUERUNG, STEUERUNG_FARBEN, Vector2(6, 10), mitte, k, Color.WHITE)
+
+
+## Pixelbild `zeilen` (Zeichen → Farbe) ab `versatz` im leeren Rahmen des Satzes.
+static func _im_rahmen(ci: CanvasItem, zeilen: Array, farben: Dictionary, versatz: Vector2, mitte: Vector2, k: float, farbe: Color) -> void:
 	var t := textur()
 	var g := Vector2(ZELLE, ZELLE) * k
 	var o := (mitte - g / 2.0).round()
 	if t != null:
 		ci.draw_texture_rect_region(t, Rect2(o, g), Rect2(ARTEN.size() * ZELLE, 0, ZELLE, ZELLE), farbe)
-	o += Vector2(10, 8) * k
-	for y in LADUNG.size():
-		var z: String = LADUNG[y]
+	o += versatz * k
+	for y in zeilen.size():
+		var z: String = zeilen[y]
 		for x in z.length():
 			if z[x] != ".":
-				ci.draw_rect(Rect2(o + Vector2(x, y) * k, Vector2(k, k)), (LADUNG_FARBEN[z[x]] as Color) * farbe)
+				ci.draw_rect(Rect2(o + Vector2(x, y) * k, Vector2(k, k)), (farben[z[x]] as Color) * farbe)
 
 
 static func glyphe(ci: CanvasItem, art: String, mitte: Vector2, px: float, farbe: Color) -> bool:

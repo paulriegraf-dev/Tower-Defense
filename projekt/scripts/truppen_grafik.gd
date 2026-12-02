@@ -28,11 +28,13 @@ const STELLUNG := {
 		"rhythmus": "scharfschuetze_stellung_rhythmus", "kaliber": "scharfschuetze_stellung_kaliber",
 		"spaeher": "scharfschuetze_stellung_spaeher", "spaeher_turm": "scharfschuetze_stellung_spaeher_turm",
 		"markierung": "scharfschuetze_stellung_markierung",
+		"laser": "scharfschuetze_stellung_laser", "durchschuss": "scharfschuetze_stellung_durchschuss",   # 2.12. (Block Q)
 	},
 	"plasmawerfer": {
 		"ueberladung": "plasmawerfer_stellung_ueberladung", "ionisierung": "plasmawerfer_stellung_ionisierung",
 		"rueckstoss": "plasmawerfer_stellung_rueckstoss", "plasmaleitung": "plasmawerfer_stellung_plasmaleitung",
 		"plasmagel": "plasmawerfer_stellung_plasmagel",
+		"brandfeld": "plasmawerfer_stellung_brandfeld", "abpraller": "plasmawerfer_stellung_abpraller",   # 2.12. (Block Q)
 	},
 }
 
@@ -71,12 +73,17 @@ static func einheit(n: Dictionary, stufe: int) -> void:
 	n["kennfarbe"] = wahl
 
 
-## Stellungs-Haltung nach Stufe, Wahl und Fähigkeit; sonst die bisherige `h` (Werte.NEU_HALTUNG).
+## Stellungs-Haltung nach Stufe, Wahl und Fähigkeit; ohne Ausbau die bisherige `h` (Werte.NEU_HALTUNG).
+## 2.12. (Block Q, Paul): jede Stufe ist zu erkennen. Stufe 1 trägt eine Schulterplatte (`<typ>_stellung_1`), Stufe 3 ihr eigenes
+## Bild; hat sie keins (Besatzung), das der Stufe-2-Wahl. Ohne Wahl (Brakk-Modus) zeigt Stufe 2 die Schulterplatte.
 static func haltung(typ: String, h: Dictionary, stufe: int, faehigkeit: String, wahl: String) -> Dictionary:
-	if wahl == "" or stufe < 2:
+	if stufe < 1:
 		return h
-	var name := str((STELLUNG.get(typ, {}) as Dictionary).get(faehigkeit if stufe >= 3 else wahl, ""))
-	if name == "" or not ResourceLoader.exists(PFAD + name + ".png"):
+	var bilder: Dictionary = STELLUNG.get(typ, {})
+	var name := str(bilder.get(wahl, typ + "_stellung_1")) if stufe >= 2 else typ + "_stellung_1"
+	if stufe >= 3:
+		name = str(bilder.get(faehigkeit, name))
+	if not ResourceLoader.exists(PFAD + name + ".png"):
 		return h
 	var n := h.duplicate()
 	n["blatt"] = PFAD + name + ".png"

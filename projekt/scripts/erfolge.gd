@@ -177,6 +177,8 @@ static func male_abzeichen(ci: CanvasItem, e: Dictionary, mitte: Vector2, a: flo
 	var platz := (motiv if motiv > 0.0 else hoehe * 0.75) * sk   # Bildschirmpixel fürs Motiv; die Fassung, die in ganzen Pixeln am größten passt
 	var gross := 48.0 * floorf(platz / 48.0) >= 24.0 * floorf(platz / 24.0)
 	var tex := abzeichen_bild("unbekannt" if verborgen else str(e.get("id", "")), not gross)
+	if tex == null and not verborgen and str(e.get("symbol", "")) == "brakk":   # 2.12. (Block Q3): Einblendungen ohne Abzeichen – Brakks Porträt statt des Sterns
+		tex = load(Werte.NEU + "ui/brakk_frei.png")
 	if tex == null:   # Rückfall: Bausymbol wie bisher
 		if verborgen:
 			Stil.schreibe_mittig(ci, mitte, "???", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.5 * a))

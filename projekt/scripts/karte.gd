@@ -118,11 +118,22 @@ var _zeit := 0.0
 ## 18.11.: Ebenso der Gegnerweg (~0,45 ms): eigene Ebene, neu gezeichnet nur bei Änderung (_weg_stand) oder solange die
 ## Pfeile laufen. Zone, Basis und Checkpoints liegen dazwischen (_mitte, jedes Bild), damit die Reihenfolge bleibt:
 ## Boden – Zone/Basis/Checkpoints – Weg – Bauten und alles Weitere (die Karte selbst).
+## 2.12. (Block R): Auch Bauten und Zone nur noch bei Änderung (_haupt_stand, _mitte_stand), solange etwas pulst mit 30 Bildern/s
+## (PULS_TAKT). Die Balken der Fabriken laufen im Kampf ständig und liegen darum auf einer eigenen kleinen Ebene darüber
+## (_balken). Sicherheitsnetz: viermal je Sekunde wird trotzdem alles neu gezeichnet (NETZ_SEK).
 var _untergrund: Ebene
 var _mitte: Ebene
 var _weg_ebene: Ebene
 var _boden_stand := 0
 var _weg_stand := 0
+var _haupt_stand := 0
+var _mitte_stand := 0
+var _balken: Ebene
+var _balken_stand := 0
+var _puls_rest := 0.0
+var _netz_rest := 0.0
+const PULS_TAKT := 1.0 / 30.0
+const NETZ_SEK := 0.25
 var _ci: CanvasItem = self
 
 class Ebene extends Node2D:
@@ -139,6 +150,8 @@ func _ready() -> void:
 	_untergrund = _neue_ebene(_zeichne_untergrund)
 	_mitte = _neue_ebene(_zeichne_mitte)
 	_weg_ebene = _neue_ebene(_zeichne_wege)
+	_balken = _neue_ebene(_zeichne_balken)
+	_balken.show_behind_parent = false
 	gelaende = Werte.GELAENDE.duplicate()
 	boden = Werte.BODEN.duplicate()
 	_astar_einheiten = _neues_astar()
@@ -164,6 +177,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_zeit += delta
+	if is_inside_tree() and get_viewport().disable_3d:
+		return   # 2.12. (Block R): das Startmenü verdeckt das Spielfeld ganz
+	var echt := delta / maxf(Engine.time_scale, 0.01)
+	_puls_rest -= echt
+	var puls := _puls_rest <= 0.0
+	if puls:
+		_puls_rest = PULS_TAKT
+	_netz_rest -= echt
+	var netz := _netz_rest <= 0.0
+	if netz:
+		_netz_rest = NETZ_SEK
 	for b: Vector2i in batterie_schuss.keys():
 		batterie_schuss[b] = float(batterie_schuss[b]) + delta
 		if float(batterie_schuss[b]) > 0.8:
@@ -182,11 +206,39 @@ func _process(delta: float) -> void:
 	# 18.11.: Weg nur bei Änderung neu – oder in jedem Bild, solange seine Pfeile laufen (kräftige Anzeige ohne Bauvorschau)
 	_routen_pflegen(delta)   # 25.11. (N5)
 	var weg_stand := [pfad, neben_pfade, routen, alte_routen, angriffs_pfad, zeige_pfad_kraeftig, zeige_angriff, vorschau_pfad.is_empty(), Werte.grafik_neu].hash()
-	if weg_stand != _weg_stand or (zeige_pfad_kraeftig and vorschau_pfad.is_empty()):
+	if weg_stand != _weg_stand or (puls and zeige_pfad_kraeftig and vorschau_pfad.is_empty()):
 		_weg_stand = weg_stand
 		_weg_ebene.queue_redraw()
-	_mitte.queue_redraw()
-	queue_redraw()
+	var mitte_stand := [basis, checkpoints, cp_aktiv, cp_feind, cp_einnahme, cp_fortschritt, schild, Werte.grafik_neu, Werte.grafik_hd].hash()
+	if mitte_stand != _mitte_stand or netz or (puls and (schild or cp_feind.has(true))):
+		_mitte_stand = mitte_stand
+		_mitte.queue_redraw()
+	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu,
+		batterie_blick, magnet_richtung, ausgefallen, pfad, sprengziele_aktiv, _sicht_blind, auswahl, zuweis_fabrik, zuweis_ziele, zuweis_zug, zuweis_einrast,
+		vorschau_zelle, vorschau_typ, vorschau_ok, vorschau_pfad, vorschau_partner, vorschau_teil, vorschau_richtung, kuppeln, waben_raum, Werte.grafik_neu, Werte.grafik_hd].hash()
+	if haupt_stand != _haupt_stand or netz or not batterie_schuss.is_empty() or (puls and _haupt_pulst()):
+		_haupt_stand = haupt_stand
+		queue_redraw()
+	var balken_stand := fortschritt.hash()
+	if balken_stand != _balken_stand or netz:
+		_balken_stand = balken_stand
+		_balken.queue_redraw()
+
+
+## Bewegt sich auf der Hauptebene gerade etwas von selbst (Blinken, Puls, laufende Pfeile)?
+func _haupt_pulst() -> bool:
+	return not sprengziele_aktiv.is_empty() or vorschau_typ in [TURM, GENERATOR, SPIEGEL] or not vorschau_pfad.is_empty() \
+		or (not waben_raum and not kuppeln.is_empty()) or (not Werte.grafik_hd and not generator_paar.is_empty())
+
+
+## Baufortschritt der Fabriken (2.12., Block R: eigene Ebene, läuft im Kampf ständig).
+func _zeichne_balken(ci: CanvasItem) -> void:
+	_ci = ci
+	for z: Vector2i in fortschritt:
+		if feld.get(z, FREI) == FABRIK:
+			_r(z, 6, 58, 52, 4, TECH_DUNKEL)
+			_r(z, 6, 58, 52.0 * clampf(fortschritt[z], 0.0, 1.0), 4, TECH_LICHT)
+	_ci = self
 
 
 func _neue_ebene(malen: Callable) -> Ebene:
@@ -2702,9 +2754,6 @@ func _fabrik_beiwerk(z: Vector2i, alpha: float) -> void:
 		var r: Vector2i = paar[z] - z
 		var mitte := (Vector2(z) + Vector2(0.5, 0.5)) * Werte.ZELLE
 		draw_rect(Rect2(mitte + Vector2(r) * Werte.ZELLE * 0.5 - Vector2(8, 8), Vector2(16, 16)), TECH_LICHT * a)
-	if fortschritt.has(z):
-		_r(z, 6, 58, 52, 4, TECH_DUNKEL)
-		_r(z, 6, 58, 52.0 * clampf(fortschritt[z], 0.0, 1.0), 4, TECH_LICHT)
 
 
 ## Zone des Gegners: abgedunkelter Streifen links mit Grenzlinie. Das HQ selbst zeichnet sich als Zonenbau.

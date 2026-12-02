@@ -130,6 +130,10 @@ func einrichten(p_spiel: Node) -> void:
 	env.glow_hdr_threshold = 0.85
 	umwelt.environment = env
 	add_child(umwelt)
+	_umgebung = env
+	sparen = sparen or OS.get_environment("TD_SPAREN") != ""
+	if sparen:
+		env.glow_enabled = false
 	_vignette()
 
 	kamera = Camera3D.new()
@@ -199,9 +203,58 @@ func _flaeche(groesse: Vector2, mat: Material) -> MeshInstance3D:
 	return mi
 
 
+var _vp_netz := 0.0
+
+## 2.12. (Block R2): „Leistung sparen“ – nur im Browser. Braucht ein Bild 3 s lang im Schnitt über 25 ms, gehen Glühen und
+## Tilt-Shift (liest jedes Bild das ganze Bild zurück) aus und bleiben es bis zum Neuladen der Seite; die Ränder bleiben
+## dunkel wie am Handy. Am PC außerhalb des Browsers ändert sich nie etwas. Zum Ansehen: TD_SPAREN=1.
+const SPAREN_MS := 25.0
+const SPAREN_SEK := 3.0
+static var sparen := false
+var _umgebung: Environment
+var _spar_sek := 0.0
+var _spar_bilder := 0
+
+func _sparen_pruefen(echt: float) -> void:
+	if sparen or not OS.has_feature("web") or get_viewport().disable_3d or echt > 0.25:
+		return   # Menü davor oder ein einzelner Hänger (Tab im Hintergrund, Laden) zählt nicht
+	_spar_sek += echt
+	_spar_bilder += 1
+	if _spar_sek < SPAREN_SEK:
+		return
+	if _spar_sek * 1000.0 / _spar_bilder > SPAREN_MS:
+		sparen = true
+		_sparen_an()
+	_spar_sek = 0.0
+	_spar_bilder = 0
+
+
+func _sparen_an() -> void:
+	_umgebung.glow_enabled = false
+	if is_instance_valid(_vignette_ebene):
+		_vignette_ebene.queue_free()
+	_vignette()
+
+## 2.12. (Block R): Wird dieses Teil neu gezeichnet, muss auch das Bild seiner Schicht neu. Das Signal kommt vor dem Rendern
+## desselben Bilds.
+func _beobachte(n: CanvasItem) -> void:
+	if not n.draw.is_connected(_schicht_neu):
+		n.draw.connect(_schicht_neu.bind(n))
+
+
+func _schicht_neu(n: CanvasItem) -> void:
+	if _boden_vp == null or get_viewport() == null or get_viewport().disable_3d:
+		return
+	if n.visibility_layer & SCHICHT_KARTE:
+		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if n.visibility_layer & SCHICHT_DECKE:
+		_decke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _setze_schicht(n: Node, schicht: int) -> void:
 	if n is CanvasItem:
 		(n as CanvasItem).visibility_layer = schicht
+		_beobachte(n)
 	for k in n.get_children():
 		_setze_schicht(k, schicht)
 
@@ -222,6 +275,9 @@ func _bei_neuem_knoten(n: Node) -> void:
 		(n as CanvasItem).visibility_layer = SCHICHT_KARTE
 	elif n.get_parent() == spiel and n is Node2D:
 		(n as CanvasItem).visibility_layer = SCHICHT_DECKE
+	else:
+		return
+	_beobachte(n)
 
 
 # ------------------------------------------------------------------ jedes Bild
@@ -229,10 +285,20 @@ func _bei_neuem_knoten(n: Node) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Kamera unabhängig vom Spieltempo
 	# 27.11. (Web-Leistung): Boden und Decke nicht zeichnen, solange das Startmenü davor liegt (es schaltet dann das 3D ab)
-	var modus := SubViewport.UPDATE_DISABLED if get_viewport().disable_3d else SubViewport.UPDATE_ALWAYS
-	if _boden_vp != null and _boden_vp.render_target_update_mode != modus:
-		_boden_vp.render_target_update_mode = modus
-		_decke_vp.render_target_update_mode = modus
+	# 2.12. (Block R): nur zeichnen, wenn sich etwas geändert hat – jedes neu gezeichnete Teil der beiden Schichten meldet sich
+	# (_beobachte). Laufen Truppen oder Gegner herum, bewegt sich ständig etwas; sonst viermal je Sekunde als Netz.
+	_vp_netz -= echt
+	# Die Formations-Vorschau (VorschauSpiel) kennt keine Phase: Dort läuft immer etwas.
+	var laeuft: bool = not ("phase" in spiel) or spiel.phase == 1 or not spiel.einheiten.is_empty() or not spiel.gegner.is_empty() or spiel.phantom_modus != "" or ego != null
+	if _boden_vp != null:
+		if get_viewport().disable_3d:
+			_boden_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			_decke_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		elif laeuft or _vp_netz <= 0.0:
+			_vp_netz = 0.25
+			_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+			_decke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_sparen_pruefen(echt)
 	if ego == null:
 		_kamera_weiter(echt)
 	_wand_in -= echt
@@ -867,7 +933,13 @@ func _bauvorschau() -> void:
 			_brustwehr_geist.visible = true
 			_brustwehr_geist.position = Vector3(z.x + 0.5, H + 0.17, z.y + 0.9)
 	var m := karte.mitte(z)
+	if ego != null and not _geist_block.visible:   # 2.12. (Block Q): das Zielfeld leuchtet am Boden
+		_geist_block.visible = true
+		(_geist_block.mesh as BoxMesh).size = Vector3(0.94, 0.04, 0.94)
+		_geist_block.position = Vector3(z.x + 0.5, (H if _hoch(z) else 0.0) + 0.03, z.y + 0.5)
+		_geist_mat.albedo_color = Color(0.45, 0.85, 1.0, 0.45)
 	var g := _geister[0]
+	g.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	g.modulate = farbe
 	g.flip_h = false
 	match typ:
@@ -909,7 +981,10 @@ func _geist_fabrik(g: Sprite3D, z: Vector2i, bild: String) -> void:
 	g.region_rect = Rect2(0, 0, 64, 64)
 	g.pixel_size = FABRIK_MASSSTAB / Werte.ZELLE
 	g.offset = Vector2(-32, -(64 - 57))
-	g.position = _welt_3d(karte.mitte(z) + Vector2(0, 26), 0.05)
+	# 2.12. (Block Q, Paul): in der Ego-Sicht genau da, wo die Fabrik danach steht (_bauten_bilder) – sonst rutscht das Bild je
+	# nach Blickrichtung neben das Feld
+	g.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null else BaseMaterial3D.BILLBOARD_ENABLED
+	g.position = _welt_3d(karte.mitte(z) + (Vector2(0, 4) if ego != null else Vector2(0, 26)), FABRIK_SOCKEL + 0.01 if ego != null else 0.05)
 
 
 func _neues_bild() -> Sprite3D:
@@ -1028,6 +1103,9 @@ func _vorwaermen() -> void:
 		g.visible = true
 	# ein Leuchtgeschoss (eigenes Material mit additiver Mischung)
 	spiel.effekte.leuchtschuss(karte.mitte(z), 40.0, karte.mitte(z + Vector2i(2, 0)), 10.0, Color("7fe0ff"), 0.3, 12.0)
+	# 2.12. (Block R4): Shader für Flammenteppich und Plasmagel (bodenfeuer.gd), fast durchsichtig
+	spiel.effekte.brand(karte.mitte(z), 8.0, 0.05)
+	spiel.effekte.gel(karte.mitte(z), 8.0, 0.05)
 	_warm_bilder = 4
 	set_process_internal(true)
 
@@ -1706,7 +1784,7 @@ void fragment() {
 	COLOR = vec4(c, 1.0);
 }
 """
-	if Touch.ohne_maus():
+	if Touch.ohne_maus() or sparen:
 		# 18.11.: Leistung am Handy/Tablet – ohne Tilt-Shift und Farbstimmung. Die liest jedes Bild das ganze Bild zurück und
 		# zeichnet es weich (am PC ~0,3 ms GPU bei 1080p, am Handy bei voller Pixeldichte ein Vielfaches). Die Ränder werden
 		# weiter abgedunkelt – als einfache Überblendung, das ergibt dieselbe Mischung wie mix() oben.

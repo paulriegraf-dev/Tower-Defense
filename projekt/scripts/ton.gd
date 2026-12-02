@@ -25,7 +25,7 @@ const PEGEL := {
 	# 2.12. (Block D2): eigene Klänge (PixelLab). Die Dateien sind alle auf −3 dBFS gebracht und damit 10–25 dB lauter als
 	# die alten – die Pegel gleichen das aus (gemessen, siehe Bericht block-d2.md).
 	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
-	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -13.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
+	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
 	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
 	"frost": -25.0, "funk": -35.5, "heil": -28.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
@@ -35,6 +35,9 @@ const PEGEL := {
 	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
 }
+## 2.12. (Block Q2): eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
+const TONHOEHE := {"reiter": 0.75}
+const TONHOEHE_STREUUNG := 0.02
 ## Klingt auch, wenn alle Stimmen belegt sind. 2.12. (Block D2): dazu die Klänge, die an die Stelle von „alert“ traten.
 const IMMER := ["alert", "wellenstart", "sieg", "niederlage", "boss_auftritt", "saeule", "zeitlupe"]
 
@@ -103,7 +106,7 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	var s := AudioStreamPlayer.new()
 	s.stream = strom
 	s.volume_db = float(PEGEL.get(art, -6.0)) + db + Musik.prozent_db(Werte.toene) + randf_range(-1.0, 1.0)
-	s.pitch_scale = randf_range(0.94, 1.06)
+	s.pitch_scale = _tonhoehe(art)
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.finished.connect(s.queue_free)
 	s.autoplay = true
@@ -112,6 +115,11 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	liste.append(ende)
 	_laeuft[art] = liste
 	_stimmen.append(ende)
+
+
+static func _tonhoehe(art: String) -> float:
+	var streuung := TONHOEHE_STREUUNG if TONHOEHE.has(art) else 0.06
+	return float(TONHOEHE.get(art, 1.0)) + randf_range(-streuung, streuung)
 
 
 static func _strom(art: String) -> AudioStream:
@@ -159,9 +167,9 @@ static func fuer_truppe(daten: Dictionary) -> String:
 ## Echte Knöpfe (Button) bekommen Klick, Überfahren und „gesperrt“ von selbst (`knoepfe`, einmal aus main.gd), gezeichnete
 ## Menüs rufen `klick` und `drueber` selbst.
 
-const UI_KLANG := ["ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu", "ui-gesperrt", "ui-dialog-pop", "funkspruch", "reiter", "rangliste_zeile",
+const UI_KLANG := ["ui-klick", "ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu", "ui-gesperrt", "ui-dialog-pop", "funkspruch", "reiter", "rangliste_zeile",
 	"modus_frei", "wellenstart", "sieg", "niederlage"]
-const UI_WEICH := ["ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu"]   # treten zurück, wenn im selben Bild schon ein UI-Klang kam
+const UI_WEICH := ["ui-klick", "ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu"]   # treten zurück, wenn im selben Bild schon ein UI-Klang kam
 const HOVER_MS := 80        # höchstens ein Überfahr-Klang je 0,08 s
 static var _ui_bild := -10
 static var _ui_ms := -1000
@@ -170,9 +178,10 @@ static var _hover_maus := Vector2(-1, -1)
 
 
 ## Knopf-Klick. Erst nach der Aktion: Was sie selbst an UI-Klang spielt, geht vor. `spiel` darf dabei verschwinden.
+## 2.12. (Block Q2, Paul): wieder der alte Klang; „ui-klick-neu“ bleibt für die direkten Aufrufe (Countdown, Säule …).
 static func klick(spiel: Node, db := 0.0) -> void:
 	if spiel != null and spiel.is_inside_tree():
-		spiele.call_deferred(spiel.get_tree().root, "ui-klick-neu", db, 0.0, "ui-klick")
+		spiele.call_deferred(spiel.get_tree().root, "ui-klick", db)
 
 
 ## Maus fährt auf einen Knopf: nur bei bewegter Maus (Menüs bauen ihre Knöpfe unter der Maus neu) und nicht am Touchgerät.
@@ -209,7 +218,7 @@ static func _neuer_knoten(n: Node) -> void:
 
 
 static func _knopf_drueber(b: BaseButton) -> void:
-	if not b.disabled:
+	if not b.disabled and not b is Fabrikmenue.Feld:   # 2.12. (Block Q, Paul): im Fabrik- und Turmmenü kein Überfahr-Klang
 		drueber(b)
 
 

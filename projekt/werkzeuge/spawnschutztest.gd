@@ -114,7 +114,7 @@ func _frisch() -> void:
 
 func _abgelaufen() -> void:
 	if bilder == 0:
-		pruefe(Werte.SPAWNSCHUTZ_FARBEN.has(truppe._sprite.modulate), "geschützte Truppe schimmert blau")
+		pruefe(truppe._sprite.modulate == Color.WHITE, "geschützte Truppe sieht aus wie immer")
 	bilder += 1
 	if truppe._schutz_rest > 0.0 and bilder < 600:
 		schritt -= 1

@@ -1,7 +1,7 @@
 class_name StufenZeichen
 extends Node2D
 ## 29.11. Stufen v2, Teil Lesbarkeit: alle Zeichen der neuen Wahlen, die Verbund-Linien, das Hervorheben beim Klick
-## (wie das Affendorf in Bloons) und die Klumpen-Warnung. Gezeichnet in Bildschirmkoordinaten über der Welt
+## (wie das Affendorf in Bloons). Gezeichnet in Bildschirmkoordinaten über der Welt
 ## (main.welt_zu_bild) – dadurch sieht es in Klassisch, Vogelperspektive und HD-2D gleich aus. Nur mit Experimenten.
 
 const GELB := Color("ffd34d")
@@ -91,7 +91,6 @@ const ZIFFERN := {
 }
 const STERN := ["...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "##...##"]
 const KREUZ := ["...#...", "...#...", ".......", "##.#.##", ".......", "...#...", "...#..."]
-const WARNUNG := ["....#....", "...###...", "...#o#...", "..##o##..", "..##o##..", ".#######.", ".###o###.", "#########"]   # o = Ausrufezeichen
 
 
 func _px() -> float:
@@ -205,7 +204,6 @@ func _draw() -> void:
 	_verbund_linien()
 	_gegner_zeichen()
 	_truppen_zeichen()
-	_klumpen()
 	_blitze()
 
 
@@ -319,40 +317,6 @@ func _verbund_linien() -> void:
 			else:
 				draw_line(turm, ziel, Color(GELB, 0.35), 1.5)
 				_fadenkreuz(ziel, 11.0 * _s, GELB)
-
-
-## Klumpen-Warnung: ab HAUFEN_MIN eigenen Bodentruppen innerhalb HAUFEN_RADIUS (so sucht sich auch die Schleuder ihr Ziel).
-func haufen() -> Array:
-	var radius := Werte.HAUFEN_RADIUS * Werte.ZELLE
-	var kandidaten: Array = []
-	for e: Einheit in spiel.einheiten:
-		if not is_instance_valid(e) or not e.bodentruppe():
-			continue
-		var nah: Array = []
-		for f: Einheit in spiel.einheiten:
-			if is_instance_valid(f) and f.bodentruppe() and e.position.distance_to(f.position) <= radius:
-				nah.append(f)
-		if nah.size() >= Werte.HAUFEN_MIN:
-			kandidaten.append(nah)
-	kandidaten.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
-	var gesehen := {}
-	var orte: Array = []
-	for nah: Array in kandidaten:
-		if nah.any(func(f: Einheit) -> bool: return gesehen.has(f)):
-			continue
-		var mitte := Vector2.ZERO
-		for f: Einheit in nah:
-			gesehen[f] = true
-			mitte += f.position
-		orte.append(mitte / nah.size())
-	return orte
-
-
-func _klumpen() -> void:
-	for ort: Vector2 in haufen():
-		var p := _ueber(ort, 62.0)
-		var gross := _px() * (1.6 + 0.1 * sin(_t * 6.0))   # pulsiert leicht in der Größe
-		_glyphe(p, WARNUNG, Color("f0c040"), roundf(gross * 2.0) / 2.0, KONTUR)
 
 
 func _blitze() -> void:

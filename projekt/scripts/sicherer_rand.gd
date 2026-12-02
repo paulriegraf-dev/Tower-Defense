@@ -11,6 +11,7 @@ const HOEHE := 720.0
 static var _fenster := Vector2i(-1, -1)
 static var _raender := Vector4.ZERO   # links, oben, rechts, unten (Spielpixel)
 static var _bild := -1
+static var _wieder_ms := 0
 
 
 ## Ränder in Spielpixeln (je Bild höchstens einmal berechnet; im Browser nur neu, wenn sich die Fenstergröße ändert).
@@ -19,6 +20,10 @@ static func raender() -> Vector4:
 	if n == _bild:
 		return _raender
 	_bild = n
+	var ms := Time.get_ticks_msec()   # 2.12. (Block R): Umgebung und Fenstergröße höchstens fünfmal je Sekunde fragen (~0,07 ms je Aufruf)
+	if ms < _wieder_ms:
+		return _raender
+	_wieder_ms = ms + 200
 	var sim := OS.get_environment("TD_RAND")
 	if sim != "":
 		var w := sim.split(",")

@@ -319,6 +319,7 @@ const CODES := {
 	"erfolge": "alle Erfolge",
 	"befehl24": "Befehl 24 frei",   # 20.11.
 	"bossarena": "Bossarena im Brakk-Modus",   # G2 (27.11., Paul): Testmodus
+	"leistung": "Leistungs-Anzeige an",   # 2.12. (Block R0): scripts/leistung.gd; noch einmal eingeben = aus
 }
 const PER_CODE := "Code"
 
@@ -383,6 +384,10 @@ static func loese_code(text: String) -> String:
 		return ""
 	if not (_d.get("codes") is Array):
 		_d["codes"] = []
+	if code == Leistung.CODE and (_d["codes"] as Array).has(code):   # 2.12. (Block R0): dieser Code schaltet um
+		(_d["codes"] as Array).erase(code)
+		_speichere()
+		return "Leistungs-Anzeige aus"
 	if not (_d["codes"] as Array).has(code):
 		(_d["codes"] as Array).append(code)
 	_wende_codes_an()
@@ -396,6 +401,7 @@ static func code_einloesen(text: String) -> bool:
 	if wirkung == "":
 		Erfolge.einblendung("Unbekannter Code", "", "buch")
 		return false
+	Leistung.pruefe(Engine.get_main_loop() as SceneTree)
 	Erfolge.einblendung("Code eingelöst: " + wirkung, "", "brakk")
 	return true
 

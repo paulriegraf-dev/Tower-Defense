@@ -601,8 +601,13 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 		return
 	if b.has("glyphe"):
 		var sym := str(b.get("symbol_art", b["glyphe"]))
+		var sm := (fuss - Vector2(0, box.y / 2.0)).round()
+		var sk_stufe := clampf(floorf(minf(box.x, box.y) * 0.7 / 32.0), 1.0, 4.0)
+		if sym == "steuerung":   # 2.12. (Block Q3): Tasten und Maus im selben Rahmen
+			BrakkSymbole.zeichne_steuerung(ci, sm, sk_stufe)
+			return
 		if BrakkSymbole.hat(sym):   # 1.12. (Block G6): Brakks Fähigkeitssymbole (gewählter Satz), sonst die Glyphe
-			BrakkSymbole.zeichne(ci, sym, (fuss - Vector2(0, box.y / 2.0)).round(), clampf(floorf(minf(box.x, box.y) * 0.7 / 32.0), 1.0, 4.0))
+			BrakkSymbole.zeichne(ci, sym, sm, sk_stufe)
 			return
 		# 19.11.: Fähigkeitssymbol aus der Ego-Sicht (EgoModus.GLYPHEN)
 		var gb: Array = EgoModus.GLYPHEN[b["glyphe"]]

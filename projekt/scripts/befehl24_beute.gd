@@ -162,11 +162,11 @@ func _beute_3d(hd: HdAnsicht) -> void:
 				oben = o24._kasten3d(kn, Vector3(0.28, 0.28, 0.28), farbe, Vector3(0, 0.75, 0))
 			else:
 				var s := Sprite3D.new()
-				s.texture = RingBilder.bild(ring, farbe)
+				s.texture = RingBilder.symbol(ring, farbe)   # 2.12. (Block Q)
 				s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 				s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				s.shaded = false
-				s.pixel_size = 0.55 / 16.0
+				s.pixel_size = 0.55 / s.texture.get_width()
 				kn.add_child(s)
 				oben = s
 			oben.name = "Oben"

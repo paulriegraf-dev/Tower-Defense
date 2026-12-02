@@ -41,10 +41,6 @@ func banner(titel: String, unter: String, farbe: Color) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Tempo ×2
 	if _karte_t >= 0.0:
-		for i in _posten.size():   # 2.12. (Block D2): je Posten ein Klang, wenn er zu zählen beginnt (0,18 s Abstand wie im Bild)
-			var ab := 0.25 + i * 0.18
-			if _karte_t < ab and _karte_t + echt >= ab:
-				Ton.spiele(self, "gold_zaehlen")
 		_karte_t += echt
 		if _karte_t > KARTE_SEK:
 			_karte_t = -1.0

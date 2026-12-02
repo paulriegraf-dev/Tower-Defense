@@ -441,14 +441,15 @@ func _stelle_ziel(typ: String, z: Vector2i) -> void:
 
 
 # ------------------------------------------------------------------ Zielscheiben (Bild wie ein Schießstand)
-## 22.11. (Paul, Bildvorschlag Schießstand): Statt Myriaden stehen runde Zielscheiben auf einem Ständer da – rot-weiße
-## Ringe in Pixeloptik. Der Gegner bleibt als Trefferziel (unsichtbar; die HD-Ansicht spiegelt nur sichtbare Figuren),
+## 22.11. (Paul, Bildvorschlag Schießstand): Statt Myriaden stehen runde Zielscheiben auf einem Ständer da. 2.12. (Block Q,
+## Paul): im Stil des Technoclans – Metallrahmen mit violetten Klammern, darin Holo-Ringe und ein glühender Kern. Der Gegner bleibt als Trefferziel (unsichtbar; die HD-Ansicht spiegelt nur sichtbare Figuren),
 ## Trefferhöhe und -radius kommen über seine Metadaten (ego_modus.gd _ziel_mitte/_ziel_radius). Treffer lassen die
 ## Scheibe aufblitzen, eine gefallene klappt weg; die Meldung zählt mit („Treffer 2 / 3“).
-const SCHEIBE_PIXEL := 0.022            # Felder je Bildpunkt (Scheibe 32 Bildpunkte ≈ 0,7 Felder)
-const SCHEIBE_B := 32
-const SCHEIBE_H := 46
-const SCHEIBE_MITTE_Y := 15             # Scheibenmitte im Bild (von oben)
+const SCHEIBE_PIXEL := 0.022 * 2.0 / 3.0   # Felder je Bildpunkt (Scheibe 46 Bildpunkte ≈ 0,7 Felder)
+const SCHEIBE_B := 48
+const SCHEIBE_H := 69
+const SCHEIBE_MITTE_Y := 23             # Scheibenmitte im Bild (von oben)
+const SCHEIBE_R := 22.5
 static var _scheibe_tex: Texture2D = null
 var _scheiben: Dictionary = {}          # Gegner -> [Sprite3D, Leben vorher, Blitz-Rest, Größe]
 var _ziele_anfang := 0
@@ -459,26 +460,53 @@ static func _scheiben_bild() -> Texture2D:
 		return _scheibe_tex
 	var img := Image.create(SCHEIBE_B, SCHEIBE_H, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var rot := Color("e8443a")
-	var weiss := Color("f4efe6")
-	var rand := Color("3a2420")
-	var metall := Color("6b6f78")
-	var metall_hell := Color("9aa0aa")
-	# Ständer: Stange und Fuß
-	for y in range(SCHEIBE_MITTE_Y + 10, SCHEIBE_H):
-		img.set_pixel(15, y, metall)
-		img.set_pixel(16, y, metall_hell)
-	for x in range(9, 23):
-		img.set_pixel(x, SCHEIBE_H - 2, metall)
-		img.set_pixel(x, SCHEIBE_H - 1, rand)
-	# Scheibe: Ringe von außen nach innen rot, weiß, rot, weiß, rotes Zentrum
-	var m := Vector2(15.5, float(SCHEIBE_MITTE_Y) + 0.5)
+	# Farben aus palette.png (STIL.md): Neutral, Technoclan Violett und Akzent
+	var rand := Color("150520")
+	var metall := [Color("8a949f"), Color("6f8491"), Color("4e6571"), Color("333e48")]   # oben hell, unten dunkel
+	var m := Vector2(SCHEIBE_B / 2.0, SCHEIBE_MITTE_Y)
+	# Ständer: Rohr mit Gelenk, breiter Fuß mit Leuchtstreifen
+	for y in range(SCHEIBE_MITTE_Y + 20, SCHEIBE_H):
+		var halb := 3
+		if y < SCHEIBE_MITTE_Y + 27:
+			halb = 5      # Gelenk unter der Scheibe
+		elif y >= SCHEIBE_H - 7:
+			halb = 9 + (y - (SCHEIBE_H - 7))
+		for x in range(24 - halb, 24 + halb):
+			var kante := x == 24 - halb or x == 23 + halb or y == SCHEIBE_H - 1 or y == SCHEIBE_H - 7 and absi(x * 2 - 47) > 6
+			var c: Color = metall[clampi((x - (24 - halb)) * 4 / (2 * halb), 0, 3)]
+			if halb == 5:
+				c = Color("856391") if x < 24 else Color("644170")
+			elif y == SCHEIBE_H - 4:
+				c = Color("70d0da")
+			img.set_pixel(x, y, rand if kante else c)
 	for y in SCHEIBE_H:
 		for x in SCHEIBE_B:
-			var d := Vector2(x + 0.5, y + 0.5).distance_to(m)
-			if d > 15.0:
+			var p := Vector2(x + 0.5, y + 0.5) - m
+			var d := p.length()
+			if d > SCHEIBE_R:
 				continue
-			var c := rand if d > 14.0 else ([rot, weiss, rot, weiss, rot][clampi(4 - int(d / 2.8), 0, 4)] as Color)
+			var c := rand
+			if d <= SCHEIBE_R - 1.0 and d > 18.0:   # Rahmen, an den Schrägen violette Klammern
+				c = metall[clampi(int((p.y + 22.0) / 11.0), 0, 3)]
+				var schraeg := absf(absf(fposmod(p.angle(), PI / 2.0)) - PI / 4.0)
+				if schraeg < 0.24:
+					c = Color("b08fb0") if p.y < 0.0 else Color("644170")
+				elif schraeg < 0.3:
+					c = rand
+			elif d <= 17.0:   # Holo-Fläche mit Ringen
+				c = Color("28153e") if y % 3 != 0 else Color("170720")
+				if d > 14.0 and d <= 16.0:
+					c = Color("b08fb0")
+				elif d > 8.5 and d <= 10.5:
+					c = Color("70d0da")
+				elif minf(absf(p.x), absf(p.y)) < 1.0 and d > 10.5:
+					c = Color("74b3bb")   # Fadenkreuz-Striche
+				elif d <= 2.5:
+					c = Color("eed7d1")
+				elif d <= 5.0:
+					c = Color("e8945a")   # Kern: hierhin zielen
+				elif d <= 6.0:
+					c = Color("c87743")
 			img.set_pixel(x, y, c)
 	_scheibe_tex = ImageTexture.create_from_image(img)
 	return _scheibe_tex
@@ -488,7 +516,7 @@ func _scheibe_an(g: Gegner, gross: bool) -> void:
 	var groesse := 1.4 if gross else 1.0
 	g.visible = false   # nur noch Trefferziel – zu sehen ist die Scheibe
 	g.set_meta("treffer_hoehe", (SCHEIBE_H - SCHEIBE_MITTE_Y) * SCHEIBE_PIXEL * groesse)
-	g.set_meta("treffer_radius", 15.0 * SCHEIBE_PIXEL * groesse)
+	g.set_meta("treffer_radius", SCHEIBE_R * SCHEIBE_PIXEL * groesse)
 	if spiel.hd == null:
 		return
 	var s := Sprite3D.new()

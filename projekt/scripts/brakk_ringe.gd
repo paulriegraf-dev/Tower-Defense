@@ -497,13 +497,13 @@ func _baue_feld(ring: String, farbe: Color, vorschau: bool) -> Node3D:
 			if i % 4 == 3:
 				continue   # Lücken im Bogen
 			var w := PI * 1.25 * (float(i) + 0.5) / float(segmente) - PI * 0.125
-			var seg := _kasten(Vector3(0.16, 0.05, 0.07), _leucht_mat(farbe, 0.85), Vector3(cos(w) * bogen, 0.9 + sin(w) * bogen, 0.0), schwebe)
+			var seg := _kasten(Vector3(0.17, 0.022, 0.03), _leucht_mat(farbe, 0.7), Vector3(cos(w) * bogen, 0.9 + sin(w) * bogen, 0.0), schwebe)
 			seg.rotation.z = w + PI / 2.0
 		var bild := Sprite3D.new()
-		bild.texture = RingBilder.bild(ring, farbe)
+		bild.texture = RingBilder.symbol(ring, farbe)   # 2.12. (Block Q, Paul): dieselben Ringe wie in Leiste und Terminal
 		bild.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		bild.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		bild.pixel_size = 0.045
+		bild.pixel_size = 0.8 / bild.texture.get_width()
 		bild.shaded = false
 		bild.position.y = 0.95
 		schwebe.add_child(bild)

@@ -27,8 +27,7 @@ class Tafel extends StufenZeichen:
 			_pixelring(Vector2(x, y), 15.0 * _s, Color(PINK, 0.9))
 			_pixelring(Vector2(x, y), 15.0 * _s - _px(), Color(Color("eed7d1"), 0.7)); x += 110
 			_pixelring(Vector2(x, y), 9.0 * _s, ROT)
-			_glyphe(Vector2(x, y), ["#"], ROT, _px()); x += 110
-			_glyphe(Vector2(x, y), WARNUNG, Color("f0c040"), roundf(_px() * 1.6 * 2.0) / 2.0, KONTUR)
+			_glyphe(Vector2(x, y), ["#"], ROT, _px())
 			y += 150.0
 
 

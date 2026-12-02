@@ -109,7 +109,6 @@ var _zu_seit := -10.0
 var _alt := false
 ## 26.11. (Paul): Entwicklerschalter „Tafelstil: Platte / Hologramm“ – Standard Hologramm, die Platte bleibt zum Vergleich
 var _holo_stil := true
-var _letzte_wahl := -1              # Markieren im Hauptmenü: Brakk dreht kurz den Kopf zur Liste
 ## 27.11. (Paul): Ansicht „Klippe 2“ = Bühne Klippe, beim Öffnen bleibt Brakk links scharf, die Tafel steht rechts
 var _projektion := false
 var _haupt_weg: Array = []          # Hauptmenü-Zeilen [Text, Rechteck, Farbe], die beim Öffnen ausblenden („Klippe 2“)
@@ -1959,11 +1958,15 @@ func _process(delta: float) -> void:
 	SichererRand.einpassen(_welt, Stil.UI_SKALA)   # 19.11.: iPhone – sichere Ränder (am PC unverändert)
 	_grund.visible = _welt.visible and SichererRand.faktor() < 1.0
 	_buehne_weiter(delta)
-	_welt.queue_redraw()
 
 
 ## 26.11.: Bühne – so groß wie das Fenster (Handy/Tablet: halb), Abend oder Nacht, Hauptmenü oder Unterseite. Sie ruht,
 ## solange Titelbild, Fortsetzen-Bild, Hangar oder Übersicht davor liegen. Das Spiel dahinter zeichnet dann kein 3D.
+const BEWEGT_SEK := 1.6      # so lange nach einem Seitenwechsel läuft alles mit voller Bildrate (Tafel, Kamera, Brakks Arm)
+var _ruhe_takt := 0.0
+var _buehne_zeit := 0.0
+var _eingabe_seit := -10.0
+
 func _buehne_weiter(delta: float) -> void:
 	delta /= maxf(Engine.time_scale, 0.01)   # Echtzeit
 	_echt += delta
@@ -1971,9 +1974,22 @@ func _buehne_weiter(delta: float) -> void:
 	_buehne_bild.visible = _welt.visible and not _alt
 	_holo.visible = _buehne_bild.visible
 	SichererRand.einpassen(_holo, Stil.UI_SKALA)
-	_holo.queue_redraw()
-	_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if an else SubViewport.UPDATE_DISABLED
-	_buehne.set_process(an)
+	# 2.12. (Block R): In Ruhe genügen der langsamen Bühne und der Oberfläche 30 Bilder/s; beim Seitenwechsel, beim Überfahren
+	# und nach jeder Eingabe läuft alles mit voller Bildrate.
+	_ruhe_takt -= delta
+	_buehne_zeit += delta
+	var bewegt := _echt - _seite_seit < BEWEGT_SEK or _echt - _zu_seit < BEWEGT_SEK or _echt - _eingabe_seit < 0.4
+	if bewegt or _ruhe_takt <= 0.0 or not an:
+		_ruhe_takt = 1.0 / 30.0 if _ruhe_takt < -0.05 else _ruhe_takt + 1.0 / 30.0
+		if bewegt:
+			_ruhe_takt = 0.0
+		_holo.queue_redraw()
+		_welt.queue_redraw()
+		_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if an else SubViewport.UPDATE_DISABLED
+		if an:
+			_buehne._weiter(_buehne_zeit)
+		_buehne_zeit = 0.0
+	_buehne.set_process(false)
 	get_viewport().disable_3d = _welt.visible
 	var soll := Vector2i((Vector2(get_window().size) * (0.5 if _buehne.einfach else 1.0)).round())
 	if soll.x > 0 and soll.y > 0 and _buehne_vp.size != soll:
@@ -1996,11 +2012,8 @@ func _buehne_weiter(delta: float) -> void:
 		elif _echt - _zu_seit < HOLO_ZU + 0.1:
 			ab = HOLO_ZU * 0.5
 	_welt.modulate.a = 1.0 if _titel or _auto > 0 or _alt else UiBewegung.weich((t - ab) / dauer)
-	# Brakk: Arm hoch, solange eine Hologramm-Tafel offen ist (und während sie zurückfällt); Markieren = Blick zur Liste
+	# Brakk: Arm hoch, solange eine Hologramm-Tafel offen ist (und während sie zurückfällt)
 	_buehne.arm_ziel = 1.0 if _holo_stil and (_seite != "haupt" or _echt - _zu_seit < HOLO_ZU) else 0.0
-	if _seite == "haupt" and _wahl != _letzte_wahl and _letzte_wahl >= 0:
-		_buehne.blick()
-	_letzte_wahl = _wahl if _seite == "haupt" else -1
 	for i in _eintraege.size():
 		_zeile_t[i] = UiBewegung.naeher(float(_zeile_t.get(i, 0.0)), 1.0 if i == _wahl and _knopf_wahl < 0 else 0.0, delta, UiBewegung.ZEILE)
 
@@ -2048,6 +2061,7 @@ func _zurueck() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	_eingabe_seit = _echt   # 2.12. (Block R)
 	if not _welt.visible or not (event is InputEventKey and event.pressed):
 		return
 	if _karte_profil != "":
@@ -2595,7 +2609,7 @@ static func _entfaltet(r: Rect2, bw: float, bh: float) -> Rect2:
 ## Strahl vom Mini-Hologramm zur Tafel. 30.11.: beim Aufbau ein schmaler lila Kegel; steht die Tafel, bleibt nur eine
 ## feine Linie, auf der kleine Lichtpunkte zur Tafel wandern (die Übertragung) – kein breiter rosa Kegel wie ein Sonnenstrahl.
 func _male_strahl(ci: Control, hand: Vector2, r: Rect2, s: float, staerke: float) -> void:
-	if s <= 0.0:
+	if s <= 0.02:
 		return
 	var ziel := _holo_knoten(r)
 	var ende := hand.lerp(ziel, s)

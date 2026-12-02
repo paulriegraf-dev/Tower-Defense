@@ -3,6 +3,12 @@ class_name Musik
 ##   Musik.spiele(baum, "menue") / "ingame" – blendet weich über, ein schon laufendes Stück startet nicht neu.
 ## Die Stücke sind Schleifen aus PixelLab (MP3): das Intro läuft einmal, dann wiederholt sich der Teil zwischen
 ## "start" und "ende" nahtlos (bei "ende" springt der Spieler zurück auf "start"), der Schluss erklingt nie.
+## 2.12. (Block Q4): Die Schleife macht der Mischer selbst (`_schleife`: AudioStreamMP3 mit loop, loop_offset und einer
+## „Beat“-Länge bis "ende") – auf den Punkt genau, mit kurzer Überblendung und unabhängig von der Bildrate. Vorher sprang
+## _process mit seek(): Der Schlag klang kurz an, dann gut 20 ms Stille, dann noch einmal. Der Sprung in _process bleibt
+## als Netz für den Browser, der die Datei am Stück abspielt und diese Schleife nicht kennt.
+## Die Marken sitzen auf dem Schlag; hinter "ende" spielt die Datei noch dasselbe wie hinter "start" (Menü mindestens
+## 20 s, Spiel 5 s, gemessen), ein später Sprung trifft also denselben Klang.
 ## Lautstärke über Werte.musik in Prozent (Einstellungen, 10er-Schritte). Im Spiel spielt die Musik leiser als im Menü.
 
 const STUECKE := {
@@ -19,25 +25,42 @@ static func prozent_db(prozent: int) -> float:
 static var _aktuell := ""
 
 
-## Spieler, der an der Schleifenmarke zurückspringt.
+## Spieler; springt selbst an der Schleifenmarke zurück, falls der Mischer es nicht getan hat (Browser).
 class Spieler extends AudioStreamPlayer:
 	var start := 0.0
 	var ende := 0.0
+	const NETZ_SEK := 0.1
 	func _process(_delta: float) -> void:
 		if playing and ende > start:
-			var pos := get_playback_position() + AudioServer.get_time_since_last_mix()
-			if pos >= ende:
+			var pos := get_playback_position()   # so weit ist gemischt – genau dort muss es weitergehen (nicht die Hörzeit)
+			if pos >= ende + NETZ_SEK:
 				seek(start + (pos - ende))
 
 
+static var _s: Spieler = null
+static var _blende: Tween = null
+
+
+## Der eine Spieler. 2.12. (Block Q4): über die Referenz statt über den Namen gesucht – angehängt wird er erst am Ende des
+## Bilds, zwei Aufrufe im selben Bild legten sonst zwei Spieler an, und beide spielten.
 static func _spieler(baum: SceneTree) -> Spieler:
-	var s := baum.root.get_node_or_null("Musik") as Spieler
-	if s == null:
-		s = Spieler.new()
-		s.name = "Musik"
-		s.process_mode = Node.PROCESS_MODE_ALWAYS
-		baum.root.add_child.call_deferred(s)
-	return s
+	if not is_instance_valid(_s):
+		for n: Node in baum.root.get_children():
+			if n is Spieler or "Musik" in str(n.name):
+				n.queue_free()
+		_s = Spieler.new()
+		_s.name = "Musik"
+		_s.process_mode = Node.PROCESS_MODE_ALWAYS
+		baum.root.add_child.call_deferred(_s)
+	return _s
+
+
+## Schleife im Mischer: ein „Beat“ von der Länge bis "ende", danach weiter bei "start".
+static func _schleife(strom: AudioStreamMP3, e: Dictionary) -> void:
+	strom.loop = true
+	strom.loop_offset = float(e["start"])
+	strom.beat_count = 1
+	strom.bpm = 60.0 / float(e["ende"])
 
 
 static func spiele(baum: SceneTree, art: String) -> void:
@@ -48,12 +71,13 @@ static func spiele(baum: SceneTree, art: String) -> void:
 	if not ResourceLoader.exists(e["pfad"]):
 		return
 	var strom: AudioStream = load(e["pfad"])
-	if strom is AudioStreamMP3:
-		(strom as AudioStreamMP3).loop = true   # Rückfall, falls die Marke einmal verpasst wird
-		(strom as AudioStreamMP3).loop_offset = float(e.get("start", 0.0))
+	_schleife(strom as AudioStreamMP3, e)
 	var s := _spieler(baum)
 	var ziel: float = float(e["db"]) + prozent_db(Werte.musik) + _duell_db
+	if _blende != null:
+		_blende.kill()   # ein schneller Wechsel: nur die letzte Überblendung gilt
 	var tw := baum.create_tween()
+	_blende = tw
 	tw.set_process_mode(Tween.TWEEN_PROCESS_IDLE)
 	tw.set_ignore_time_scale(true)
 	if s.playing:
@@ -68,10 +92,9 @@ static func spiele(baum: SceneTree, art: String) -> void:
 
 
 ## Nach dem Umstellen der Lautstärke im Menü.
-static func lautstaerke(baum: SceneTree) -> void:
-	var s := baum.root.get_node_or_null("Musik") as AudioStreamPlayer
-	if s != null and STUECKE.has(_aktuell):
-		s.volume_db = float(STUECKE[_aktuell]["db"]) + prozent_db(Werte.musik) + _duell_db
+static func lautstaerke(_baum: SceneTree) -> void:
+	if is_instance_valid(_s) and STUECKE.has(_aktuell):
+		_s.volume_db = float(STUECKE[_aktuell]["db"]) + prozent_db(Werte.musik) + _duell_db
 
 
 ## 26.11. (Paul): Befehl 24 – Herausforderung: die Musik wird dünner.

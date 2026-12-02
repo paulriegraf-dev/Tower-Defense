@@ -408,4 +408,4 @@ static func lexikon_karte() -> Dictionary:
 		if not zeilen.is_empty():
 			abschnitte.append([k["name"], Stil.LEUCHT, zeilen])
 	return {"name": TranslationServer.translate("Steuerung"), "unter": TranslationServer.translate("alle Tasten"), "marke": TranslationServer.translate("Hilfe"),
-		"marke_farbe": Stil.LEUCHT, "bild": {"symbol": "brakk", "farbe": Stil.LEUCHT}, "werte": [], "abschnitte": abschnitte}
+		"marke_farbe": Stil.LEUCHT, "bild": {"glyphe": "steuerung"}, "werte": [], "abschnitte": abschnitte}

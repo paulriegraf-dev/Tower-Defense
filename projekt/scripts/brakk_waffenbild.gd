@@ -2,8 +2,8 @@ class_name BrakkWaffenbild
 extends RefCounted
 ## 1.12. (Block G3): Brakks Pistolen und die Lichtklinge nach dem neuen Brakk-Design (PixelLab, `assets/neu/ego/g/`).
 ## Je Pistole ein Streifen aus 9 Bildern zu 64×96: 0 Ruhe · 1–4 Rückstoß · 5–7 Laden (Ladestrahl) · 8 Überhitzt.
-## Die linke Pistole wird wie bisher gespiegelt gezeichnet. Jede Pistole bringt ihre Anker mit (Mündung, Laufkante für
-## den Hitzebalken aus Block C, Handkante für Leben/EXP bzw. Schaden/s im Layout „an den Händen“, Glyphen-Anker), die
+## Die linke Pistole wird wie bisher gespiegelt gezeichnet. Jede Pistole bringt ihre Anker mit (Mündung, Laufspitze
+## für das Ladelicht, Handkante für Leben/EXP bzw. Schaden/s im Layout „an den Händen“, Glyphen-Anker), die
 ## BrakkAnzeige, BrakkHolo und der 3D-Startpunkt des Schusses lesen. Fehlt ein Bild, gilt das alte (Rückfall).
 ## Bewegung per Code: Laufen wippt und rollt beide Hände versetzt, im Nachschwung stärker; in der Luft sinken die Hände,
 ## bei der Landung federn sie; Tumble schwingt die Hände mit; Schuss = Rückstoßbild, Hochreißen, kleiner Bildstoß und
@@ -22,14 +22,35 @@ const RUECK_SEK := 0.16   # so lange laufen die vier Rückstoßbilder
 
 ## Anker in Bildpunkten des 64×96-Bilds (links: im ungespiegelten Bild).
 const ANKER := {
-	"links": {"muendung": Vector2(16, 14), "balken": [Vector2(28, 52), Vector2(14, 33)], "hand": [Vector2(57, 84), Vector2(53, 52)],
+	"links": {"muendung": Vector2(16, 14), "spitze": Vector2(17, 13), "hand": [Vector2(57, 84), Vector2(53, 52)],
 		"glyphen": Vector2(17, 10), "griff": Vector2(38, 66)},
-	"rechts": {"muendung": Vector2(44, 44), "balken": [Vector2(16, 52), Vector2(9, 24)], "dps": Vector2(58, 66), "griff": Vector2(40, 68)},
+	"rechts": {"muendung": Vector2(44, 44), "spitze": Vector2(14, 18), "dps": Vector2(58, 66), "griff": Vector2(40, 68)},
 }
 ## Lichtklinge: 0–2 Ziehen, 3–4 Halten, 5–8 Schlag (Bild 3, gedreht). Griff = Drehpunkt beim Schlag.
 const KLINGE_GRIFF := Vector2(44, 62)
 
+## 2.12. (Block Q, Paul: „Arme abgeschnitten“): Die Bilder enden rechts bei x = 57 und unten bei y = 89 mitten im Unterarm.
+## Der Ärmel läuft deshalb als eigenes Bild schräg aus dem Bildschirm. Je Waffe: Oberkante an der Schnittkante, Dicke
+## (senkrecht), Farben quer über den Arm [bis Anteil, Farbe] – aus den Bildern abgelesen.
+const ARM_ECKE := Vector2(57, 89)
+const ARM_STEIGUNG := 1.7
+const ARM_URSPRUNG := Vector2(40, 64)
+const ARM_GROESSE := Vector2i(88, 112)
+const ARM_RAND := Color("0b0a10")
+const ARM := {
+	"links": [72.0, 34.0, [[0.12, Color("644170")], [0.24, Color("b08fb0")], [0.4, Color("644170")], [0.74, Color("4a3150")], [0.78, Color("170720")], [1.0, Color("28153e")]]],
+	"rechts": [78.0, 32.0, [[0.12, Color("333e48")], [0.26, Color("8a949f")], [0.58, Color("5c636b")], [0.74, Color("333e48")], [0.78, Color("0b0a10")], [1.0, Color("333e48")]]],
+	"klinge": [81.0, 31.0, [[0.7, Color("4a3150")], [0.96, Color("28153e")], [1.0, Color("1b1a28")]]],
+}
+
+## Leuchtteile (Hitzeanzeige): Mitte und Radius der Linse, oberste und unterste Zeile der Füllung.
+const LINSE := {"links": Vector2(46.5, 50.5), "rechts": Vector2(45, 44.5)}
+const LINSE_R := {"links": 5.5, "rechts": 10.0}
+const LICHT_Y := {"links": Vector2(17, 57), "rechts": Vector2(14, 56)}
+
 var ego: EgoModus
+var _licht := {}              # "links"/"rechts" -> ImageTexture (Schablone der Leuchtteile)
+var _arme := {}               # "links"/"rechts"/"klinge" -> ImageTexture
 var _tex := {}                # "links"/"rechts" -> Texture2D oder null
 var _klinge: Array = []       # [Hand, Klinge] (Klinge weiß, wird in Ringfarbe getönt)
 var _geladen := false
@@ -52,6 +73,13 @@ func _laden() -> void:
 	for s: String in ["links", "rechts"]:
 		var p: String = LINKS if s == "links" else RECHTS
 		_tex[s] = load(p) if ResourceLoader.exists(p) else null
+	for s: String in _tex:
+		if _tex[s] != null:
+			_tex[s] = _geputzt(s, (_tex[s] as Texture2D).get_image())
+	for s: String in (["links", "rechts"] if _tex["links"] != null and _tex["rechts"] != null else []):
+		_licht[s] = _licht_bild(s, (_tex[s] as Texture2D).get_image())
+	for s: String in ARM:
+		_arme[s] = _arm_bild(s)
 	if ResourceLoader.exists(KLINGE):
 		_klinge = _teile_klinge((load(KLINGE) as Texture2D).get_image())
 
@@ -60,6 +88,165 @@ func _laden() -> void:
 func da() -> bool:
 	_laden()
 	return _tex.get("links") != null and _tex.get("rechts") != null
+
+
+## Der weiße Fleck vor der rechten Waffe (Rückstoß, Laden, überhitzt) ist im Bild links und oben abgeschnitten und stand als
+## Viereck da. Weg damit: alles Helle, das von außen erreichbar ist (die Waffe selbst hat eine dunkle Kante). Dazu einzelne
+## grelle Magenta-Punkte (Reste des Freistellens) in die Waffenfarbe.
+func _geputzt(s: String, img: Image) -> ImageTexture:
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.r > 0.6 and c.b > 0.6 and c.g < 0.25:
+				img.set_pixel(x, y, Color("644170"))
+	for nr in (range(1, 9) if s == "rechts" else []):
+		for p: Vector2i in _von_aussen(img, Rect2i(nr * int(ZELLE.x), 0, 22, 22)):
+			img.set_pixelv(p, Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(img)
+
+
+func _arm_bild(s: String) -> ImageTexture:
+	var oben: float = ARM[s][0]
+	var dicke: float = ARM[s][1]
+	var img := Image.create(ARM_GROESSE.x, ARM_GROESSE.y, false, Image.FORMAT_RGBA8)
+	for y in ARM_GROESSE.y:
+		for x in ARM_GROESSE.x:
+			var p := ARM_URSPRUNG + Vector2(x, y)
+			if p.x <= ARM_ECKE.x and p.y <= ARM_ECKE.y:
+				continue
+			var v := p.y - oben - (p.x - ARM_ECKE.x) * ARM_STEIGUNG
+			if v < -2.0 or v > dicke + 2.0:
+				continue
+			var u := v / dicke
+			var farbe := ARM_RAND
+			if u > 0.0 and u < 1.0:
+				for f: Array in ARM[s][2]:
+					if u <= float(f[0]):
+						farbe = f[1]
+						break
+				# Falten bzw. Plattenkanten quer über den Arm, gewölbt
+				var laengs := (p.x - ARM_ECKE.x) * 0.5 + (p.y - oben) * 0.86 - 16.0 * u + 10.0 * (u - 0.5) * (u - 0.5)
+				var q := fposmod(laengs, 15.0)
+				if q < 1.2:
+					farbe = farbe.darkened(0.45)
+				elif q < 2.4:
+					farbe = farbe.lightened(0.12)
+			img.set_pixel(x, y, farbe)
+	return ImageTexture.create_from_image(img)
+
+
+## Ärmel unter der Waffe; `o` = linke obere Ecke des Waffenbilds im Zeichenraum.
+func arm_zeichnen(s: String, o: Vector2, px: float) -> void:
+	ego._bild.draw_texture_rect(_arme[s], Rect2(o + ARM_URSPRUNG * px, Vector2(ARM_GROESSE) * px), false)
+
+
+## 2.12. (Block Q): Ladestrahl lädt – Licht hinter der Laufspitze aus Waffen-Bildpunkten (vorher ein runder Fleck davor):
+## Funken strömen hinein, der Kern wächst, voll geladen strahlt ein Stern.
+func ladelicht(m: Vector2, px: float, glut: float, farbe: Color) -> void:
+	var ci := ego._bild
+	var t := Time.get_ticks_msec() / 1000.0
+	for i in 3:
+		ci.draw_circle(m, (4.0 + 5.0 * glut + i * 2.5) * px, Color(farbe, 0.07 * glut))
+	for k in 8:
+		var a := fmod(t * 1.8 + k / 8.0, 1.0)
+		var w := k * TAU / 8.0 + t * 0.9
+		var q := (Vector2(cos(w), sin(w)) * (1.0 - a) * (9.0 + 7.0 * glut)).round()
+		ci.draw_rect(Rect2(m + (q - Vector2(0.5, 0.5)) * px, Vector2(px, px)), Color(farbe.lightened(0.4), 0.9 * a))
+	var r := 1.5 + 3.5 * glut
+	for y in range(-5, 6):
+		for x in range(-5, 6):
+			var d := Vector2(x, y).length() / r
+			if d <= 1.0:
+				ci.draw_rect(Rect2(m + (Vector2(x, y) - Vector2(0.5, 0.5)) * px, Vector2(px, px)), Color.WHITE if d < 0.5 else (farbe.lightened(0.35) if d < 0.8 else Color(farbe, 0.7)))
+	if glut >= 1.0:
+		var lang := 9 if fmod(t, 0.2) < 0.1 else 7
+		for i in range(4, lang):
+			for s: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				ci.draw_rect(Rect2(m + (s * i - Vector2(0.5, 0.5)) * px, Vector2(px, px)), Color(farbe.lightened(0.5), 1.0 - (i - 3) / 7.0))
+
+
+## 2.12. (Block Q, Paul: „Teil der Waffe, nicht angeklebt“): Die Leuchtteile der Waffe SIND die Hitzeanzeige. Linse,
+## Lichtschlitze und Trommel färben sich von unten nach oben um (blau → lila → orange → rot), ab der Hälfte glüht dazu der
+## Lauf. Gesperrt pulst alles rot, sinkt mit der Sperre zurück, und an der Spitze steigt Dampf auf.
+func hitze_zeichnen(rechts: bool, ziel: Rect2, quelle: Rect2, px: float, h: float, gesperrt: bool) -> void:
+	if h <= 0.02 and not gesperrt:
+		return
+	var ci := ego._bild
+	var ms := Time.get_ticks_msec()
+	var puls := 0.5 + 0.5 * sin(ms / 70.0)
+	var glut := 0.35 + 0.3 * puls if gesperrt else 0.45 * smoothstep(0.45, 1.0, h)
+	if glut > 0.0:   # der Lauf glüht, von der Spitze zum Griff in Stufen schwächer
+		for i in 4:
+			var y0 := i * 14.0 + (6.0 if rechts else 4.0)
+			ci.draw_texture_rect_region(textur(rechts), Rect2(ziel.position + Vector2(0, y0) * px, Vector2(ziel.size.x, 14.0 * px)),
+				Rect2(quelle.position + Vector2(0, y0), Vector2(quelle.size.x, 14.0)), Color(2.4, 0.75, 0.4, glut * (1.0 - i * 0.24)))
+	var s := "rechts" if rechts else "links"
+	var spanne: Vector2 = LICHT_Y[s]
+	var oben := roundf(lerpf(spanne.y, spanne.x, clampf(h, 0.0, 1.0)))
+	var farbe := BrakkHolo.hitze_farbe(1.0 if gesperrt else h)
+	if gesperrt:
+		farbe = farbe.lerp(Color("ffb060"), puls * 0.6)
+	_licht_teil(s, ziel, quelle, px, oben, spanne.y, farbe)
+	_licht_teil(s, ziel, quelle, px, oben, oben + 1.0, farbe.lightened(0.6))   # Oberkante der Füllung
+	if gesperrt:
+		var m: Vector2 = ziel.position + (anker(rechts, "spitze") as Vector2) * px
+		for k in 7:
+			var q := fmod(ms / 1000.0 * 0.8 + k / 7.0, 1.0)
+			var p := (Vector2(sin(ms / 400.0 + k * 1.7) * (2.0 + 3.0 * q) + (k % 3) * 2.0, 2.0 - q * 24.0)).round()
+			var gr := 2.0 + floorf(2.0 * q)
+			ci.draw_rect(Rect2(m + p * px, Vector2(gr, gr) * px), Color(0.86, 0.86, 0.92, 0.55 * (1.0 - q)))
+
+
+## Leuchtteile der Waffe zwischen zwei Bildzeilen einfärben.
+func _licht_teil(s: String, ziel: Rect2, quelle: Rect2, px: float, von: float, bis: float, farbe: Color) -> void:
+	if bis > von:
+		ego._bild.draw_texture_rect_region(_licht[s], Rect2(ziel.position + Vector2(0, von) * px, Vector2(ziel.size.x, (bis - von) * px)),
+			Rect2(quelle.position + Vector2(0, von), Vector2(quelle.size.x, bis - von)), farbe)
+
+
+## Leuchtteile eines Streifens als weiße Schablone: cyanfarbene und orange Punkte der Waffe und die ganze Linse, ohne die
+## Lichtbögen vor dem Lauf (alles Helle, das von außen erreichbar ist).
+func _licht_bild(s: String, img: Image) -> ImageTexture:
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var aus := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+	for nr in 9:
+		var feld := Rect2i(nr * int(ZELLE.x), 0, int(ZELLE.x), int(ZELLE.y))
+		var aussen := _von_aussen(img, feld)
+		var linse: Vector2 = LINSE[s] + Vector2(feld.position)
+		for y in range(0, 62):
+			for x in range(feld.position.x, feld.end.x):
+				var p := Vector2i(x, y)
+				var c := img.get_pixelv(p)
+				if c.a < 0.5 or aussen.has(p):
+					continue
+				var in_linse: bool = Vector2(p).distance_to(linse) <= float(LINSE_R[s]) and c.get_luminance() > 0.12
+				var cyan := c.b > 0.55 and c.g > 0.55 and c.s > 0.3
+				var orange := c.r > 0.7 and c.b < 0.45
+				if in_linse or cyan or orange:
+					var v := clampf(0.55 + 0.45 * c.v, 0.0, 1.0)
+					aus.set_pixelv(p, Color(v, v, v, 1.0))
+	return ImageTexture.create_from_image(aus)
+
+
+## Helle oder leere Punkte, die vom Rand des Felds aus erreichbar sind.
+func _von_aussen(img: Image, feld: Rect2i) -> Dictionary:
+	var offen: Array[Vector2i] = [feld.position]
+	var war := {}
+	while not offen.is_empty():
+		var p: Vector2i = offen.pop_back()
+		if war.has(p) or not feld.has_point(p):
+			continue
+		var c := img.get_pixelv(p)
+		if c.a > 0.0 and c.get_luminance() < 0.5:
+			continue
+		war[p] = true
+		offen.append_array([p + Vector2i.LEFT, p + Vector2i.RIGHT, p + Vector2i.UP, p + Vector2i.DOWN])
+	return war
 
 
 func textur(rechts: bool) -> Texture2D:
@@ -74,7 +261,7 @@ func anker(rechts: bool, was: String) -> Variant:
 ## Welches Bild zeigt die Pistole gerade?
 func bild(seite: int, glut: float, heiss: bool) -> int:
 	if heiss:
-		return HEISS
+		return HEISS if seite == 1 else LADEN + 2   # 2.12. (Block Q): links ohne die aufgesetzten Flämmchen
 	if glut > 0.0:
 		return LADEN + mini(2, int(glut * 3.0))
 	var t := float(Time.get_ticks_msec() - int(schuss_ms[seite])) / 1000.0
@@ -191,6 +378,8 @@ func _klinge_bild(ci: CanvasItem, pos: Vector2, ts: Vector2, wpx: float, nr: int
 	ci.draw_set_transform(dreh, winkel, Vector2.ONE)
 	var quelle := Rect2(Vector2(nr * ZELLE.x, 0), ZELLE)
 	var ziel := Rect2(-KLINGE_GRIFF * wpx, ts)
+	if mit_hand:
+		arm_zeichnen("klinge", ziel.position, wpx)
 	ci.draw_texture_rect_region(_klinge[1], ziel, quelle, farbe.lightened(0.25))
 	if mit_hand:
 		ci.draw_texture_rect_region(_klinge[0], ziel, quelle)

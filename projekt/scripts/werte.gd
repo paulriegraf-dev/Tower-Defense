@@ -167,7 +167,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 91     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 92     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -234,11 +234,8 @@ const LEBEN_FABRIK: float = 300.0
 const PRODUKTION_SEK: float = 5.0  # Sekunden je Einheit
 ## 25.11. (Paul, N3): Kleine Gegner (Myr-Drohnen) töteten frische Truppen, bevor sie einen Schuss abgaben. Frisch
 ## produzierte und im Feldlazarett aufgestandene Truppen sind darum so lange unverwundbar – längstens, bis ihr erster
-## eigener Treffer sitzt. Nicht im Brakk-Mode, nicht für Klone und Brakk. Dabei schimmern sie in diesen zwei Blautönen.
+## eigener Treffer sitzt. Nicht im Brakk-Mode, nicht für Klone und Brakk. Zu sehen ist davon nichts (2.12., Paul).
 const SPAWNSCHUTZ_SEK: float = 1.5
-## Nur Werte bis 1: HD-2D schneidet höhere ab, das Schimmern wäre dort unsichtbar.
-const SPAWNSCHUTZ_FARBEN: Array[Color] = [Color(0.4, 0.75, 1.0), Color(0.65, 0.95, 1.0)]
-const SPAWNSCHUTZ_FLACKERN: float = 6.0   # so oft je Sekunde wechselt der Blauton
 const MAX_JE_FABRIK: int = 2       # so viele Einheiten hält eine Fabrik am Leben (Stufe 1 gibt die dritte)
 const MAX_JE_FABRIK_ENDKAMPF: int = 5  # ... und so viele in der letzten Runde
 const FABRIK_EINHEITEN: Array[String] = ["technogunner", "scharfschuetze", "plasmawerfer"]  # zur Wahl im Fabrikmenü (Piloten kommen aus der Pilotenfabrik der Batterie)

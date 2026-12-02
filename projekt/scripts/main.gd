@@ -149,6 +149,7 @@ var _durch_typen: Dictionary = {}   # 18.11.: welche Gegnertypen in dieser Parti
 
 func _ready() -> void:
 	Ton.knoepfe(get_tree())   # 2.12. (Block D2): Klick, Überfahren und „gesperrt“ für alle Knöpfe
+	Leistung.pruefe(get_tree())   # 2.12. (Block R0): nur mit dem Entwicklercode
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
 	Gegner._einschuss.clear()   # 9a: statisch – sonst zählen Treffer der vorigen Partie in dieser mit
 	Profil.uhr_neu()   # 01.12. (Block B2): Spielzeit dieser Partie
@@ -2484,7 +2485,6 @@ func starte_welle(erzwingen: bool = false) -> void:
 	turmfeuer.abkling.clear()
 	for z: Vector2i in fabriken:
 		fabriken[z]["timer"] = Werte.PRODUKTION_SEK - 0.5   # erste Einheit kommt sofort
-	Ton.spiele(self, "wellenstart", 0.0, 0.0, "alert")
 
 
 ## 25.11. (Paul, N7): Faktor auf die Pausen im Gegenangriff – wächst je Durchgang um ENDKAMPF_PAUSE_ZUWACHS
@@ -5476,11 +5476,16 @@ func _wellen_text(w: Dictionary, mit_wurf: bool = true) -> String:
 	return text
 
 
+var _hud_ruht_bilder := 0
+
 func _aktualisiere_hud(delta: float) -> void:
 	if sandbox:
 		budget = 999999   # Sandbox: unendlich Budget
 	# Meldungen laufen in Echtzeit ab, nicht schneller bei Tempo ×2.
 	_meldung_zeit -= delta / maxf(Engine.time_scale, 0.01)
+	if _menue != null and get_viewport().disable_3d and _hud_ruht_bilder > 5:
+		return   # 2.12. (Block R): das Startmenü verdeckt Spielfeld und HUD ganz
+	_hud_ruht_bilder = _hud_ruht_bilder + 1 if _menue != null and get_viewport().disable_3d else 0
 	_aktualisiere_weganzeige(delta)
 	_hud.aktualisiere(delta)
 

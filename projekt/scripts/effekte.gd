@@ -1010,7 +1010,28 @@ func _physics_process(_takt: float) -> void:
 		sp[0] += (sp[1] as Vector2) * delta
 	_splitter = _splitter.filter(func(sp): return sp[2] < SPLITTER_SEK)
 	wackeln = maxf(0.0, wackeln - delta * 14.0)
+
+
+var _ruhe_rest := 0.0
+
+## 2.12. (Block R): je Bild einmal zeichnen (vorher je Simulationsschritt, bei langsamen Bildern also mehrfach). Bauphase ohne
+## laufenden Effekt: nur noch viermal je Sekunde, falls sich doch etwas geändert hat.
+func _process(delta: float) -> void:
+	_ruhe_rest -= delta
+	if ruhe() and _ruhe_rest > 0.0:
+		return
+	_ruhe_rest = 0.25
 	queue_redraw()
+
+
+func ruhe() -> bool:
+	var sp := get_parent()
+	if sp == null or sp.get("phase") != 0:
+		return false
+	for liste: Array in [_splitter, _ringe, _pluse, _warnungen, _linien, _wuerfe, _wolken, _spuren, _strahlen, _lanzen, _bolzen, leucht, _braende, _gele, _platten, _fx, _geschosse]:
+		if not liste.is_empty():
+			return false
+	return true
 
 
 ## Ein Stück Spur hinter einem Fahnenträger (verblasst über `dauer` Sekunden).
@@ -1127,12 +1148,21 @@ class BodenEbene extends Node2D:
 			malen.call()
 
 var _boden: BodenEbene
+var _feuer: BodenFeuer      # 2.12. (Block R): Flammenteppich und Plasmagel als Shader (bodenfeuer.gd), über der Bodenebene
+var _gel: BodenFeuer
+var _huelsen: BodenEbene
 
 
 func _ready() -> void:
 	_boden = BodenEbene.new()
 	_boden.name = "Bodeneffekte"
 	_boden.malen = _male_boden
+	_feuer = BodenFeuer.new(true)
+	_gel = BodenFeuer.new(false)
+	_huelsen = BodenEbene.new()
+	_huelsen.malen = _male_huelsen
+	for n: Node2D in [_feuer, _gel, _huelsen]:
+		_boden.add_child(n)
 	_haenge_boden.call_deferred()
 
 
@@ -1151,7 +1181,10 @@ func _boden_pflegen() -> void:
 		return
 	var hd = get_parent().get("hd")
 	_boden.visibility_layer = HdAnsicht.SCHICHT_KARTE if hd != null else visibility_layer
+	for n: Node2D in [_feuer, _gel, _huelsen]:
+		n.visibility_layer = _boden.visibility_layer
 	_boden.queue_redraw()
+	_huelsen.queue_redraw()
 
 
 func _male_boden() -> void:
@@ -1164,18 +1197,21 @@ func _male_boden() -> void:
 	_teppich.clear()
 	for b in _braende:
 		_zeichne_brand(b[0], b[1], b[2], jetzt)
-	_teppich_malen(jetzt)
+	_feuer.setze(_teppich, _karte(), jetzt)
 	_gelteppich.clear()
 	for b in _gele:
 		_zeichne_gel(b[0], b[1], b[2], jetzt)
-	_gel_malen(jetzt)
+	_gel.setze(_gelteppich, _karte(), jetzt)
+
+
+func _male_huelsen() -> void:
 	var sp := get_parent()
 	if sp != null and sp.has_method("mg_huelsen_punkte"):
 		# 20.11. (Paul): MG-Stellung, Hülsenregen – liegende Hülsen als kleine goldene Stäbchen
 		for p: Vector2 in sp.mg_huelsen_punkte():
 			var q := p.round()
-			_boden.draw_rect(Rect2(q + Vector2(-3, -1), Vector2(6, 3)), Color("6b4a12"))
-			_boden.draw_rect(Rect2(q + Vector2(-2, -1), Vector2(4, 2)), Color("ffd34d"))
+			_huelsen.draw_rect(Rect2(q + Vector2(-3, -1), Vector2(6, 3)), Color("6b4a12"))
+			_huelsen.draw_rect(Rect2(q + Vector2(-2, -1), Vector2(4, 2)), Color("ffd34d"))
 
 
 func _karte() -> Karte:
@@ -1244,7 +1280,7 @@ func _zeichne_brand(m: Vector2, r: float, rest: float, t: float) -> void:
 	var alter := Werte.BRANDFELD_SEK - rest
 	var a := clampf(alter / 0.15, 0.0, 1.0) * clampf(rest / 0.6, 0.0, 1.0)
 	if Werte.grafik_neu:
-		_flammenteppich(m, r * lerpf(0.55, 1.0, clampf(alter / 0.2, 0.0, 1.0)), a, t, _teppich)
+		_flammenteppich(m, r * lerpf(0.55, 1.0, clampf(alter / 0.2, 0.0, 1.0)), a, t)
 		return
 	_flaeche_frei(_kreis(m, r), Color(0.9, 0.25, 0.04, 0.38 * a))
 	_flaeche_frei(_kreis(m, r * 0.55, 20), Color(1.0, 0.5, 0.1, 0.28 * a))
@@ -1268,7 +1304,7 @@ func _zeichne_brand(m: Vector2, r: float, rest: float, t: float) -> void:
 		_boden.draw_rect(Rect2(p + Vector2(-2, -h), Vector2(4, roundf(h * 0.25))), Color(1.0, 0.92, 0.55, a))
 
 
-var _teppich := {}   # Rasterpunkt -> [Stufe, Deckkraft], je Bild neu gesammelt
+var _teppich: Array = []     # [Mitte, Radius, Deckkraft], je Bild neu gesammelt (bodenfeuer.gd zeichnet)
 const TEPPICH_ZELLE := 4.0   # Weltpixel je Teppich-Pixel (= 2 Sprite-Pixel, wie die Grafik)
 const GLUT := [Color("7a4a2f"), Color("d0503a"), Color("e8945a"), Color("eed7d1")]
 
@@ -1276,53 +1312,12 @@ static func _rausch(x: float, y: float) -> float:
 	return fposmod(sin(x * 12.9898 + y * 78.233) * 43758.5453, 1.0)
 
 
-## Glatter Wertrausch (bilinear zwischen Gitterpunkten) – für zusammenhängende Flammenzungen statt Einzelpixel.
-static func _glatt(x: float, y: float) -> float:
-	var ix := floorf(x)
-	var iy := floorf(y)
-	var fx := x - ix
-	var fy := y - iy
-	fx = fx * fx * (3.0 - 2.0 * fx)
-	fy = fy * fy * (3.0 - 2.0 * fy)
-	var a := lerpf(_rausch(ix, iy), _rausch(ix + 1.0, iy), fx)
-	var b := lerpf(_rausch(ix, iy + 1.0), _rausch(ix + 1.0, iy + 1.0), fx)
-	return lerpf(a, b, fy)
-
-
-## Pixel-Flammenteppich: Zellen auf dem Weltraster (überlappende Felder passen pixelgenau aufeinander). Jedes Feld
-## trägt in `sammel` (Rasterpunkt -> [Hitze, Deckkraft, Zunge]) seine Hitze 1 − Abstand/Radius ein; _teppich_malen
-## summiert sie wie verschmelzende Tropfen, so werden überlappende Brandfelder eine Feuerfläche ohne Naht. Oben lecken
-## Flammenzungen etwas über den Radius hinaus. Farben aus der Waffenglut-Rampe der Palette. Mauerfelder bleiben frei.
-func _flammenteppich(m: Vector2, r: float, a: float, t: float, sammel: Dictionary) -> void:
+## Pixel-Flammenteppich: Die Fläche zeichnet bodenfeuer.gd (Shader), hier kommen nur die Funken dazu.
+func _flammenteppich(m: Vector2, r: float, a: float, t: float) -> void:
 	if a <= 0.0 or r < 4.0:
 		return
 	var z := TEPPICH_ZELLE
-	var takt := floorf(t * 12.0)
-	var x0 := floorf((m.x - r) / z) * z
-	var y0 := floorf((m.y - r * 1.35) / z) * z
-	var x := x0
-	while x <= m.x + r:
-		var y := y0
-		while y <= m.y + r:
-			var p := Vector2(x + z * 0.5, y + z * 0.5)
-			var d := p.distance_to(m) / r
-			var grenze := 1.0 + (0.32 * (m.y - p.y) / r if p.y < m.y else 0.0)
-			if d <= grenze and not _verdeckt(p):
-				var schl := Vector2i(int(x), int(y))
-				var e: Array = sammel.get(schl, [0.0, 0.0, -1, 0.0])
-				if d <= 1.0:
-					e[0] = float(e[0]) + (1.0 - d)
-					e[3] = maxf(float(e[3]), 1.0 - d)   # stärkstes Feld (mehrere Treffer am selben Ort sättigen sonst)
-					e[1] = maxf(float(e[1]), a)
-				else:
-					var auf := _glatt(p.x / 16.0, (p.y + takt * 6.0) / 12.0)
-					var fein := _rausch(floorf(p.x / z), floorf(p.y / z) + takt * 7.0)
-					if auf > 0.62 + (d - 1.0) * 1.6 and fein > 0.25:
-						e[2] = maxi(int(e[2]), 1 if auf > 0.8 else 0)
-						e[1] = maxf(float(e[1]), a)
-				sammel[schl] = e
-			y += z
-		x += z
+	_teppich.append([m, r, a])
 	# Funken über der Fläche: einzelne helle Pixel, die aufsteigen und verlöschen
 	for i in int(r / 7.0):
 		var s0 := _rausch(float(i), m.x * 0.01 + m.y * 0.003)
@@ -1334,32 +1329,9 @@ func _flammenteppich(m: Vector2, r: float, a: float, t: float, sammel: Dictionar
 			_boden.draw_rect(Rect2(p2, Vector2(z, z)), Color(GLUT[3] if phase < 0.4 else GLUT[2], a * (1.0 - phase)))
 
 
-## Flammenteppich zeichnen: aus der summierten Hitze je Zelle die Stufe der Glut-Rampe, mit aufwärts ziehendem
-## Rauschen (Zungen) und Funkeln je Zelle; am Rand ausfransend.
-func _teppich_malen(t: float) -> void:
-	var z := TEPPICH_ZELLE
-	var takt := floorf(t * 12.0)   # Flackern in 12 Bildern je Sekunde (Pixel-Animation, kein Gleiten)
-	for schl: Vector2i in _teppich:
-		var e: Array = _teppich[schl]
-		var p := Vector2(schl) + Vector2(z, z) * 0.5
-		var stufe := int(e[2])
-		var staerkstes := float(e[3]) if e.size() > 3 else float(e[0])
-		var w := minf(1.0, staerkstes + minf(0.2, (float(e[0]) - staerkstes) * 0.5))   # Nachbarfelder verschmelzen, Stapel sättigen nicht
-		if w > 0.0:
-			var d := 1.0 - w
-			var auf := _glatt(p.x / 16.0, (p.y + takt * 6.0) / 12.0)
-			var fein := _rausch(floorf(p.x / z), floorf(p.y / z) + takt * 7.0)
-			var hitze := w * 0.6 + auf * 0.62 + fein * 0.12 - 0.08
-			var rand := smoothstep(0.78, 1.0, d)
-			if hitze > rand * 0.85 and not (rand > 0.0 and fein < rand * 0.55):
-				stufe = maxi(stufe, clampi(int(hitze * 3.4), 0, GLUT.size() - 1))
-		if stufe >= 0:
-			_boden.draw_rect(Rect2(Vector2(schl), Vector2(z, z)), Color(GLUT[stufe], float(e[1])))
-
-
 ## Plasmagel – grüne Lache mit weich wabernder Kante und deutlichem Rand, darin platzende Blasen (klassische Grafik).
 ## Neue Grafik (1.12., E6 Paket B, Paul): zähe Pixel-Lache ohne Ring in den Violett-Tönen des Plasmagel-Plasmas
-## (_gel_sammeln/_gel_malen, gleiches Verfahren wie der Flammenteppich: Felder verschmelzen, Rand franst aus).
+## (bodenfeuer.gd, gleiches Verfahren wie der Flammenteppich: Felder verschmelzen, Rand franst aus).
 func _zeichne_gel(m: Vector2, r: float, rest: float, t: float) -> void:
 	var alter := Werte.PLASMAGEL_SEK - rest
 	var aus := clampf(rest / 0.6, 0.0, 1.0)
@@ -1387,54 +1359,11 @@ func _zeichne_gel(m: Vector2, r: float, rest: float, t: float) -> void:
 		_boden.draw_arc(p, g, 0.0, TAU, 12, Color(0.75, 1.0, 0.8, (1.0 - phase) * 0.95 * aus), 3.0)
 
 
-var _gelteppich := {}   # Rasterpunkt -> [Hitze, Deckkraft]
-const GEL := [Color("150520"), Color("28153e"), Color("644170"), Color("856391"), Color("b08fb0"), Color("eed7d1")]
+var _gelteppich: Array = []     # wie _teppich
 
 func _gel_sammeln(m: Vector2, r: float, a: float) -> void:
-	if a <= 0.0 or r < 4.0:
-		return
-	var z := TEPPICH_ZELLE
-	var x := floorf((m.x - r) / z) * z
-	while x <= m.x + r:
-		var y := floorf((m.y - r) / z) * z
-		while y <= m.y + r:
-			var p := Vector2(x + z * 0.5, y + z * 0.5)
-			var d := p.distance_to(m) / r
-			if d <= 1.0 and not _verdeckt(p):
-				var schl := Vector2i(int(x), int(y))
-				var e: Array = _gelteppich.get(schl, [0.0, 0.0])
-				e[0] = float(e[0]) + (1.0 - d)
-				e[1] = maxf(float(e[1]), a)
-				_gelteppich[schl] = e
-			y += z
-		x += z
-
-
-## Zähe Lache: weiche Kante (langsam wabernd), dunkler Saum, darin Glanzflecken oben links und Blasen, die anschwellen
-## und platzen.
-func _gel_malen(t: float) -> void:
-	var z := TEPPICH_ZELLE
-	var takt := floorf(t * 8.0)
-	for schl: Vector2i in _gelteppich:
-		var e: Array = _gelteppich[schl]
-		var p := Vector2(schl) + Vector2(z, z) * 0.5
-		var w := minf(1.0, float(e[0]))
-		var wabern := _glatt(p.x / 20.0 + takt * 0.15, p.y / 20.0) * 0.18
-		var kante := w - 0.06 - wabern
-		if kante <= 0.0:
-			continue
-		var stufe := 1
-		if kante > 0.1:
-			var glanz := _glatt(p.x / 24.0 - takt * 0.12, p.y / 24.0 + takt * 0.06)
-			stufe = 2 if glanz < 0.55 else (3 if glanz < 0.78 else 4)
-			# Blasen: einzelne Zellen, die kurz aufhellen und platzen
-			var blase := _rausch(floorf(p.x / 12.0), floorf(p.y / 12.0))
-			var phase := fposmod(t * 0.7 + blase * 3.0, 1.0)
-			if blase > 0.86 and phase < 0.25:
-				stufe = 5 if phase < 0.12 else 4
-		elif kante < 0.05:
-			stufe = 0
-		_boden.draw_rect(Rect2(Vector2(schl), Vector2(z, z)), Color(GEL[clampi(stufe, 0, GEL.size() - 1)], float(e[1])))
+	if a > 0.0 and r >= 4.0:
+		_gelteppich.append([m, r, a])
 
 
 ## Rauchwolke am Boden (17.11. abends): Wirkungsbereich als grau-violette Fläche mit gestricheltem Rand, dazu ein

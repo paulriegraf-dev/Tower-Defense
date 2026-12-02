@@ -12,10 +12,20 @@ const FARBE_TRUPPE := Color(0.0, 0.05, 0.22, 0.34)
 const VERSATZ := Vector2(4, 2)
 
 
-func _process(_delta: float) -> void:
+var _tuerme := -1
+var _netz := 0.0
+
+func _process(delta: float) -> void:
 	visible = Werte.grafik_neu
-	if visible:
-		queue_redraw()
+	if not visible or get_viewport().disable_3d:
+		return
+	# 2.12. (Block R): ohne Truppen und Gegner steht alles – dann nur bei neuem Turm und viermal je Sekunde
+	_netz -= delta / maxf(Engine.time_scale, 0.01)
+	if spiel.einheiten.is_empty() and spiel.gegner.is_empty() and spiel.turmbilder.size() == _tuerme and _netz > 0.0:
+		return
+	_netz = 0.25
+	_tuerme = spiel.turmbilder.size()
+	queue_redraw()
 
 
 func _draw() -> void:

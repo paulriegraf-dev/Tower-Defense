@@ -14,14 +14,13 @@ extends Node3D
 ## einzelne Durchbrecher laufen bis unter die Plattform und fallen dort unter dem Feuer der vier Figuren. Bäume und Felsen
 ## in drei Tiefen, Himmel und Berge als Bilder. Eigene Bilder in szene/klippe2/ (fehlt eins, gilt das aus szene/).
 ## Bild: Tiefenschärfe – die Klippe scharf, das Tal weich, die Verteidigung nur leicht weich.
-## Partikel: Blätter, Funken, Rauch. Alle 6–10 s eine kleine Bewegung auf der Plattform (Brakk blickt herüber, eine Truppe
-## wechselt den Stand).
+## Partikel: Blätter, Funken, Rauch. Alle 6–10 s eine kleine Bewegung auf der Plattform (eine Truppe wechselt den Stand).
 ## Zustände: `nacht_ziel` 0 = Abend, 1 = Nacht (Phantom-Menü: dunkelblau, Leuchtstreifen, Mündungsfeuer, Sterne);
 ## `unter_ziel` 1 = eine Unterseite ist offen (Tusche-Ton, Kamera rückt vor, weicher; mit `projektion` – Ansicht „Klippe 2“,
 ## 27.11. – bleibt das linke Drittel mit Brakk scharf und hell, die Kamera zoomt auf ihn, nur rechts wird es dunkler und
 ## weicher; `breit` = große Unterseite: Brakk steht klein am linken Rand); `arm_ziel` 1 = Brakk hebt den
 ## linken Arm (Hologramm-Tafeln, startmenue.gd), `hand_leuchten` 0..1 = sein Handschuh leuchtet, `hand_bildpunkt()` sagt,
-## wo die Handfläche im Bild ist; `blick()` = er dreht kurz den Kopf zur Liste (Markieren eines Punkts).
+## wo die Handfläche im Bild ist.
 ## Der Hintergrund ist eine gemalte Szene, kein Spielfeld: Boden ohne Kachelraster, frei gesetzte Hügel, Wälle als
 ## Silhouetten, Figuren als kleine Sprites.
 ## ALLE BILDER aus assets/neu/menue/szene/ (feste Namen, siehe LIESMICH.txt dort) – am 30.11. austauschbar. Größen in der
@@ -46,10 +45,12 @@ const GEGNER := [["gegner_hund", 1.3], ["gegner_schild", 1.45], ["gegner_fahne",
 const GEGNER_TEMPO := 1.1        # Felder je Sekunde (weit weg – auf dem Schirm langsam)
 const SCHUSS_WEITE := 9.0
 const VT_GROESSE := 1.8          # Maßstab der kleinen Verteidigung (sie steht weit hinten)
-## Brakk (brakk.png): Bilder 0–8 Ruhe, 9–10 Arm heben, 11 Arm oben (Handfläche, Handschuh), 12 Kopf zur Liste.
-const BRAKK_HEBEN := [9, 10, 10]   # 30.11.: Pose 4 (Arm halb oben an der Konsole) bleibt, solange er ins Menü schaut
-const BRAKK_BLICK := 10   # 30.11.: auch der Blick zur Liste = Pose 4
-const ARM_SEK := 0.15            # so lange hebt bzw. senkt Brakk den Arm
+## Brakk (brakk.png): Bilder 0–8 Ruhe, 9–10 Arm heben (10 = Pose 4, Arm an der Konsole; bleibt, solange eine Tafel offen
+## ist), 11–12 unbenutzt.
+const BRAKK_RUHE_FPS := 2.6      # 2.12. (Block Q1): eine Ruhe-Schleife ≈ 3,4 s
+const BRAKK_HEBEN := [9, 10]
+const BRAKK_HEBEN_STUFEN := 24   # so fein wird zwischen den Bildern überblendet
+const ARM_SEK := 0.6             # so lange hebt bzw. senkt Brakk den Arm (2.12.: vorher 0,15)
 const HUEGEL := [[0.04, 0.392, 9.0, 3.0], [0.22, 0.388, 12.0, 4.0], [0.4, 0.398, 7.0, 2.2], [0.55, 0.39, 11.0, 3.2],
 	[0.47, 0.42, 5.0, 1.4], [0.0, 0.452, 6.0, 1.8], [0.62, 0.405, 8.0, 2.4]]   # [Bild-x, Bild-y, Radius, Höhe]
 ## Szene „klippe“: Kamera höher und steiler, Talboden tief unten, die Verteidigung auf einer Anhöhe (Höhe KL_SPIEL_Y).
@@ -189,7 +190,10 @@ var _konsole_lila: Sprite3D       # 30.11.: die Konsole am Unterarm leuchtet lil
 var _mini_t := 0.0                # 0..1 aufgeploppt
 var _brakk: Dictionary = {}
 var _arm := 0.0
-var _blick_t := 0.0
+var _arm_bilder: Array = []    # 2.12.: Bilder des Arms (Image): Zwischenbild 9 (nur, wenn es von 10 abweicht), Pose 4
+var _arm_blatt: Image
+var _arm_tex: ImageTexture     # … und die Überblendung dazwischen
+var _arm_stand := -1
 var _boden_mat: ShaderMaterial
 # Hintergrundspiel
 var _pfad: Array = []       # Vector3-Punkte vom HQ zur Verteidigung
@@ -317,11 +321,6 @@ func _bildpunkt(p: Vector3) -> Vector2:
 	var d := p - _kam_pos
 	var z := maxf(d.dot(f), 0.01)
 	return Vector2(d.dot(r) / z / (th * 16.0 / 9.0) * 0.5 + 0.5, 0.5 - d.dot(u) / z / th * 0.5)
-
-
-## Markieren eines Menüpunkts: Brakk dreht kurz den Kopf zur Liste.
-func blick() -> void:
-	_blick_t = 2.4 if _neu_brakk else 0.6   # Menü-Brakk hält die Pose länger (kein Zucken)
 
 
 ## Wo Brakks Handfläche gerade im Bild ist (Anteile 0..1).
@@ -1622,7 +1621,11 @@ func _figur(name: String, fuss: Vector3, hoehe: float, flip: bool, art: String) 
 
 func _bild_setzen(f: Dictionary, i: int) -> void:
 	var z: int = f["zelle"]
-	(f["b"] as Sprite3D).region_rect = Rect2(posmod(i, int(f["bilder"])) * z, 0, z, z)
+	var b: Sprite3D = f["b"]
+	if f["art"] == "brakk" and b.texture == _arm_tex and _arm_tex != null:   # zurück aus der Überblendung (_arm_blende)
+		b.texture = _tex("brakk.png")
+		b.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	b.region_rect = Rect2(posmod(i, int(f["bilder"])) * z, 0, z, z)
 
 
 func _schatten(fuss: Vector3, r: float) -> void:
@@ -1819,13 +1822,14 @@ func _weiter(delta: float) -> void:
 	_hand_mat.emission_energy_multiplier = hand_leuchten * 6.0
 	_hand_mat.albedo_color.a = clampf(hand_leuchten * 3.0, 0.0, 1.0)   # aus = unsichtbar
 	if _mini_holo != null:
-		_mini_t = UiBewegung.naeher(_mini_t, 1.0 if hand_leuchten > 0.05 else 0.0, delta, 0.12)
+		var pose4 := _arm >= 1.0   # 2.12.: erst, wenn der Arm oben ist
+		_mini_t = UiBewegung.naeher(_mini_t, 1.0 if hand_leuchten > 0.05 and pose4 else 0.0, delta, 0.12)
 		var pop := UiBewegung.weich(_mini_t)
 		var flackern := 0.86 + 0.14 * sin(_zeit * 19.0) * sin(_zeit * 6.1)
 		_mini_holo.position = _hand
 		_mini_holo.scale = Vector3(maxf(0.01, pop), maxf(0.01, 0.2 + 0.8 * pop), 1.0)
 		_mini_holo.modulate = Color(1, 1, 1, pop * flackern)
-		_konsole_lila.visible = int((_brakk["b"] as Sprite3D).region_rect.position.x) == 10 * 96   # nur in Pose 4
+		_konsole_lila.visible = pose4
 		_konsole_lila.modulate = Color(1, 1, 1, clampf(hand_leuchten * 2.0, 0.0, 1.0))
 		_hand_licht.light_energy = hand_leuchten * 1.2   # Licht bleibt, nur zarter
 	for km: StandardMaterial3D in _kanten:
@@ -1870,12 +1874,9 @@ func _figuren_weiter(delta: float) -> void:
 	if _regung_in <= 0.0 and not _figuren.is_empty():
 		_regung_in = randf_range(10.0, 16.0) if _neu_brakk else randf_range(6.0, 10.0)
 		var wer: Dictionary = _figuren[randi() % _figuren.size()]
-		if wer["art"] == "brakk":
-			blick()   # Brakk blickt kurz herüber
-		else:
+		if wer["art"] != "brakk":   # 2.12. (Block Q1): Brakk bleibt ruhig stehen
 			wer["regung"] = 1.4
 	_arm = UiBewegung.naeher(_arm, arm_ziel, delta, ARM_SEK)
-	_blick_t = maxf(0.0, _blick_t - delta)
 	for f: Dictionary in _figuren:
 		var b: Sprite3D = f["b"]
 		var r: float = f["regung"]
@@ -1883,14 +1884,15 @@ func _figuren_weiter(delta: float) -> void:
 		var atem := 0.004 if (f["art"] == "brakk" and _neu_brakk) else 0.018   # Menü-Brakk: kaum sichtbares Atmen
 		b.scale = Vector3(1.0, 1.0 + atem * sin(_zeit * 1.6 + float(f["phase"])), 1.0)
 		if f["art"] == "brakk":
-			# Ruhe: halb zum Horizont, Arm unten. Tafel offen: Arm hoch (Handfläche oben). Markieren: Kopf zur Liste.
+			# Ruhe: halb zum Horizont, Arm unten. Tafel offen: Arm an der Konsole – sonst nie (2.12., Block Q1).
 			var n := int(f["bilder"])
-			if _arm > 0.01 and n > BRAKK_HEBEN[2]:
-				_bild_setzen(f, BRAKK_HEBEN[mini(2, int(_arm * 2.999))])
-			elif _blick_t > 0.0 and n > BRAKK_BLICK:
-				_bild_setzen(f, BRAKK_BLICK)
+			var ruhe := int(_zeit * BRAKK_RUHE_FPS) % mini(9, n)
+			if _arm <= 0.0 or n <= BRAKK_HEBEN[-1]:
+				_bild_setzen(f, ruhe)
+			elif _arm >= 1.0:
+				_bild_setzen(f, BRAKK_HEBEN[-1])
 			else:
-				_bild_setzen(f, int(_zeit * 6.0) % mini(9, n))
+				_arm_blende(f, ruhe)
 		else:
 			var hop := 0.0
 			if r > 0.0 and int(f["bilder"]) > 1:
@@ -1899,6 +1901,51 @@ func _figuren_weiter(delta: float) -> void:
 			else:
 				_bild_setzen(f, 0)
 			b.position = (f["fuss"] as Vector3) + Vector3(0.0, hop, 0.0)
+
+
+## 2.12. (Block Q1): Arm auf halbem Weg – Ruhebild → Zwischenbild → Pose 4 nach Anteil überblendet, weich an- und
+## auslaufend. Das Bild wird gemischt statt zweimal übereinander gezeichnet: Der Körper bleibt deckend, nur der Arm blendet.
+## Bild 9 gleicht derzeit Bild 10 (dann geht es direkt in Pose 4); ein eigenes Zwischenbild dort wird von selbst benutzt.
+func _arm_blende(f: Dictionary, ruhe: int) -> void:
+	var z: int = f["zelle"]
+	var b: Sprite3D = f["b"]
+	if _arm_tex == null:
+		_arm_blatt = _tex("brakk.png").get_image()
+		if _arm_blatt.is_compressed():
+			_arm_blatt.decompress()
+		_arm_blatt.convert(Image.FORMAT_RGBA8)
+		_arm_tex = ImageTexture.create_from_image(Image.create(z, z, false, Image.FORMAT_RGBA8))
+		for i: int in BRAKK_HEBEN:
+			_arm_bilder.append(_arm_blatt.get_region(Rect2i(i * z, 0, z, z)))
+		if (_arm_bilder[0] as Image).get_data() == (_arm_bilder[1] as Image).get_data():
+			_arm_bilder.remove_at(0)
+	var stufe := roundi(UiBewegung.weich(_arm) * BRAKK_HEBEN_STUFEN)
+	if stufe * 100 + ruhe != _arm_stand:
+		_arm_stand = stufe * 100 + ruhe
+		var s := float(stufe) / BRAKK_HEBEN_STUFEN * _arm_bilder.size()
+		var i := mini(int(s), _arm_bilder.size() - 1)
+		_arm_tex.update(_mische(_arm_blatt.get_region(Rect2i(ruhe * z, 0, z, z)) if i == 0 else _arm_bilder[i - 1], _arm_bilder[i], s - i))
+	b.texture = _arm_tex
+	b.region_rect = Rect2(0, 0, z, z)
+	b.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+
+
+## Zwei gleich große Bilder nach Anteil t gemischt (nur Punkte, die sich unterscheiden).
+static func _mische(a: Image, b: Image, t: float) -> Image:
+	var aus := a.duplicate() as Image
+	var feld := a.get_used_rect().merge(b.get_used_rect())
+	for y in range(feld.position.y, feld.end.y):
+		for x in range(feld.position.x, feld.end.x):
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			if ca == cb:
+				continue
+			if ca.a == 0.0:   # durchsichtige Punkte haben keine Farbe
+				ca = Color(cb, 0.0)
+			elif cb.a == 0.0:
+				cb = Color(ca, 0.0)
+			aus.set_pixel(x, y, ca.lerp(cb, t))
+	return aus
 
 
 ## Hintergrundspiel: Myriaden (Ausblick einzeln, Klippe in Trupps) laufen den Pfad entlang; an der Verteidigung schießen
