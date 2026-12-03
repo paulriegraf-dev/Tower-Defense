@@ -40,7 +40,7 @@ func _starte(nr: int) -> void:
 	geworfen = 0
 	var k: Karte = spiel.karte
 	for z in mauer:
-		k.setze(z, Karte.FREI)
+		k.entferne(z)
 	mauer.clear()
 	if nr == 1:
 		var x := Werte.ZONE_SPALTEN + 10

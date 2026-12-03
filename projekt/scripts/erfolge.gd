@@ -21,7 +21,7 @@ const LISTE: Array[Dictionary] = [
 	{"id": "feldlazarett", "name": "Feldlazarett", "text": "Ein Heilturm holt eine gefallene Truppe zurück.", "symbol": "herz", "versteckt": false, "belohnung": ""},
 	{"id": "kuppelschlag", "name": "Kuppelschlag", "text": "Eine Schildkuppel wehrt einen Stein ab.", "symbol": "batterie", "versteckt": false, "belohnung": ""},
 	{"id": "fester_platz", "name": "Fester Platz", "text": "Eine Stellung per Pfeil einer Fabrik zugewiesen.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
-	{"id": "sparfuchs", "name": "Sparfuchs", "text": "Am Rundenende die vollen Zinsen kassiert.", "symbol": "muenze", "versteckt": false, "belohnung": ""},
+	{"id": "sparfuchs", "name": "Sparfuchs", "text": "In einer Runde mindestens 40 Zinsen kassiert.", "symbol": "muenze", "versteckt": false, "belohnung": ""},
 	{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Einen Gegner durch die Klonmaschine geschickt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
 	## 21.11. (Paul): schaltet den Brakk-Mode im Startmenü frei (Profil.brakk_modus_frei); der Phantom-Modus hängt an „gegenangriff“
 	{"id": "aufgestellt", "name": "Zur Stelle", "text": "Brakk einmal in einer Partie aufgestellt – der Brakk-Modus ist frei.", "symbol": "brakk", "versteckt": false, "belohnung": ""},

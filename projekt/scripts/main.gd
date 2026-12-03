@@ -91,6 +91,10 @@ var _wurf_schlange: Array = []      # Würfe dieser Welle: {"typen", "nach", "we
 var _pausen: Array = []             # zu _schlange: Sekunden mehr/weniger Pause vor dem Trupp
 var _ausgaenge: Array = []          # zu _schlange: Ausgang je Trupp (nur Phantom-Modus)
 var _locker: Array = []             # zu _schlange: lockere Formation je Trupp (17.11.)
+var _dicht: Array = []              # zu _schlange: gemeinsam losgehen (3.12., Wellen v2)
+var _eliten: Array = []             # zu _schlange: Typ, der in dem Trupp als Myriaden-Elite kommt (3.12.)
+var _elite_gesetzt := false         # in diesem Trupp ist die Elite schon da
+var _zange_partner: Array = []      # 3.12.: der vorige Trupp wartet in der Zone auf diesen (Zange); beide gehen zusammen los
 var _trupp_nr := 0                  # so viele Lauf-Trupps dieses Durchgangs sind schon unterwegs
 var _durchgang := 0                 # letzte Runde: der wievielte Durchgang der Welle
 var _wurf_nahe := Vector2.INF       # der nächste Wurf landet hier in der Nähe (Zange am Belagerungsturm)
@@ -1447,6 +1451,8 @@ func _spawn_zelle() -> Vector2i:
 		return _start_zelle
 	if _start_zelle != Werte.START_ZELLE:
 		return _start_zelle
+	if not _ausgaenge.is_empty() and Werte.AUSGAENGE.has(str(_ausgaenge[0])) and str(_ausgaenge[0]) != "":
+		return Werte.AUSGAENGE[str(_ausgaenge[0])]   # 3.12. (Wellen v2, Zange): der Plan nennt den Ausgang auch im normalen Spiel
 	if not Werte.EINGAENGE.is_empty():
 		return _naechster_eingang()   # 20.11.: Karte mit Eingängen – nur dort, abwechselnd
 	if Werte.plan_runde(welle) <= Werte.HAUPTLINIE_BIS:
@@ -1490,6 +1496,8 @@ func _zange_teilen() -> void:
 	var p: Array = []
 	var a: Array = []
 	var l: Array = []
+	var d: Array = []
+	var e: Array = []
 	var einzeln := 0
 	for i in _schlange.size():
 		var typen: Array = _schlange[i]
@@ -1498,6 +1506,8 @@ func _zange_teilen() -> void:
 			p.append(_pausen[i])
 			a.append("zone2" if einzeln % 2 == 1 else str(_ausgaenge[i]))
 			l.append(_locker[i])
+			d.append(_dicht[i])
+			e.append(_eliten[i])
 			einzeln += 1
 			continue
 		var haelfte := ceili(typen.size() / 2.0)
@@ -1505,14 +1515,20 @@ func _zange_teilen() -> void:
 		p.append(_pausen[i])
 		a.append(str(_ausgaenge[i]))
 		l.append(_locker[i])
+		d.append(_dicht[i])
+		e.append(_eliten[i])
 		s.append(typen.slice(haelfte))
 		p.append(-Werte.TRUPP_PAUSE)   # gleich hinterher: beide Hälften sind zur selben Zeit unterwegs
 		a.append("zone2")
 		l.append(_locker[i])
+		d.append(_dicht[i])
+		e.append("")
 	_schlange = s
 	_pausen = p
 	_ausgaenge = a
 	_locker = l
+	_dicht = d
+	_eliten = e
 
 
 ## 20.11. (Zange): Aus der zweiten Zone geht es nur über Checkpoint 2, aus der linken nur über Checkpoint 1.
@@ -1706,6 +1722,28 @@ func _physics_process(_takt: float) -> void:
 	_welle_zu_ende(delta)
 
 
+## 3.12. (Wellen v2, Zange): Zwei Trupps aus verschiedenen Ausgängen sollen die Zone gleichzeitig verlassen. Wer den
+## kürzeren Weg bis zum Zonenrand hat, wartet entsprechend länger (Schritte bis x ≥ ZONE_SPALTEN, durch das Tempo).
+func _zange_gleichziehen(a: Array, b: Array) -> void:
+	var alle: Array = []
+	for m in a + b:
+		if is_instance_valid(m) and not m._tot:
+			alle.append(m)
+	var weit := 0
+	var schritte := {}
+	for m in alle:
+		var n := 0
+		for i in range(m._index, m._weg.size()):
+			if (m._weg[i] as Vector2i).x >= Werte.ZONE_SPALTEN:
+				break
+			n += 1
+		schritte[m] = n
+		weit = maxi(weit, n)
+	for m in alle:
+		var t: float = maxf(0.3, float(m.daten["tempo"]))
+		m.warte_noch += float(weit - int(schritte[m])) / t
+
+
 ## 27.11. (Knoten-Umbau Schritt 5): Teile von _physics_process – gleiche Reihenfolge wie vorher.
 ## Gegner aus der Wellenschlange: Trupp für Trupp an derselben Stelle, Staffel und Pausen nach Plan.
 func _spawn_tick(delta: float) -> void:
@@ -1736,7 +1774,13 @@ func _spawn_tick(delta: float) -> void:
 				# 16.11.: große Trupps gehen gestaffelt los (Kolonne statt Klumpen), Schildträger zuerst
 				# 17.11.: lockere Formation mit deutlich mehr Abstand (gegen Flächenschaden)
 				var ist_locker := not _locker.is_empty() and bool(_locker[0])
-				var staffel := Werte.LOCKER_STAFFEL_SEK if ist_locker else Werte.TRUPP_STAFFEL_SEK
+				var ist_dicht := not _dicht.is_empty() and bool(_dicht[0])
+				var staffel := Werte.LOCKER_STAFFEL_SEK if ist_locker else (Werte.DICHT_STAFFEL_SEK if ist_dicht else Werte.TRUPP_STAFFEL_SEK)
+				# 3.12. (Zange): Kommt der nächste Trupp sofort hinterher (pause ≤ −TRUPP_PAUSE), wartet dieser in der Zone,
+				# bis der andere vollständig ist – beide laufen dann gemeinsam los.
+				var zange_warte := 0.0
+				if _pausen.size() >= 2 and float(_pausen[1]) <= -Werte.TRUPP_PAUSE and _schlange.size() >= 2 and _trupp_zelle.x < Werte.ZONE_SPALTEN:
+					zange_warte = 0.6 + float((_schlange[1] as Array).size()) * float(_welle["abstand"])
 				if brakk_modus:
 					staffel *= BRAKK_ABSTAND_MAL   # 18.11. (Paul): Brakk-Mode – enger beisammen
 				for m in _trupp:
@@ -1750,7 +1794,13 @@ func _spawn_tick(delta: float) -> void:
 						if _trupp_zelle.x < Werte.ZONE_SPALTEN and m.rolle != "schild":
 							m.warte_noch += k * staffel
 							k += 1
+						m.warte_noch += zange_warte
 						m.wartet = false
+				if zange_warte > 0.0:
+					_zange_partner = _trupp.duplicate()
+				elif not _zange_partner.is_empty():
+					_zange_gleichziehen(_zange_partner, _trupp)
+					_zange_partner = []
 				# Trupp vollständig: nach einer Pause kommt der nächste (der Plan kann sie verlängern oder kürzen)
 				_schlange.pop_front()
 				_pausen.pop_front()
@@ -1758,6 +1808,11 @@ func _spawn_tick(delta: float) -> void:
 					_ausgaenge.pop_front()
 				if not _locker.is_empty():
 					_locker.pop_front()
+				if not _dicht.is_empty():
+					_dicht.pop_front()
+				if not _eliten.is_empty():
+					_eliten.pop_front()
+				_elite_gesetzt = false
 				_trupp = []
 				_trupp_nr += 1
 				_spawn_in += Werte.ENDKAMPF_TRUPP_PAUSE * endkampf_dehnung() if endkampf else Werte.TRUPP_PAUSE
@@ -2506,6 +2561,12 @@ func _lade_durchgang() -> void:
 	_trupp_nr = 0
 	_ausgaenge = []
 	_locker = []
+	_dicht = []
+	_eliten = []
+	_elite_gesetzt = false
+	_zange_partner = []
+	var dicht: Array = _welle.get("dicht", [])
+	var eliten: Array = _welle.get("eliten", [])
 	var locker: Array = _welle.get("locker", [])
 	var ausgaenge: Array = _welle.get("ausgaenge", [])
 	var trupps: Array = _welle["trupps"]
@@ -2518,6 +2579,9 @@ func _lade_durchgang() -> void:
 		_pausen.append(float(pausen[i]) if i < pausen.size() else 0.0)
 		_ausgaenge.append(str(ausgaenge[i]) if i < ausgaenge.size() else "")
 		_locker.append(bool(locker[i]) if i < locker.size() else false)
+		_dicht.append(bool(dicht[i]) if i < dicht.size() else false)
+		# 3.12.: Myriaden-Elite nur im normalen Spiel (nicht Brakk-Modus, Phantom-Angriff, Szenario), nur im ersten Durchgang
+		_eliten.append(str(eliten[i]) if i < eliten.size() and not brakk_modus and phantom_modus != "angriff" and herausforderung == "" and _durchgang <= 1 and Werte.plan_runde(welle) in Werte.ELITE_RUNDEN else "")
 	if Werte.ZONE2.size != Vector2i.ZERO and phantom_modus == "":
 		_zange_teilen()   # 20.11. (Zange): jeden Trupp halbieren
 	_elite_nr = -1
@@ -2676,8 +2740,9 @@ func _welle_geschafft() -> void:
 	var beute_teil := _zahle_beute()   # 29.11. B2: zuerst die Beute aufs Konto – sie bringt in ihrer Runde schon Zinsen
 	# Zinsen auf das, was am Rundenende noch übrig ist
 	var zins := _rechne_zinsen() if Werte.einkommen_an() else 0
-	if zins >= Werte.zins_stufen() * Werte.ZINS_JE_SCHRITT and Werte.ZINS_STAFFEL.is_empty():   # 19.11.: Zinsdeckel je Anführer
-		erfolg("sparfuchs")   # 18.11.
+	# 18.11.; 19.11.: Zinsdeckel je Anführer; 03.12. (Paul): mit Zinsstaffel zählt eine Runde mit SPARFUCHS_ZINSEN
+	if (Werte.ZINS_STAFFEL.is_empty() and zins >= Werte.zins_stufen() * Werte.ZINS_JE_SCHRITT) or (not Werte.ZINS_STAFFEL.is_empty() and zins >= Werte.SPARFUCHS_ZINSEN):
+		erfolg("sparfuchs")
 	var erz := erz_ertrag()
 	budget += bonus + cp_bonus + zins + erz
 	_merke_abrechnung(beute_teil, bonus)
@@ -3797,7 +3862,10 @@ func gegner_besiegt(g: Gegner) -> void:
 		budget += ganz
 		_brakk_praemie -= float(ganz)
 	elif not g.klon:
-		_praemie_gutschreiben(einkommen(Werte.praemie(int(g.daten["praemie"]))), g.position)   # 18.11.: „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
+		var praemie := einkommen(Werte.praemie(int(g.daten["praemie"])))
+		if g.elite:
+			praemie = roundi(float(praemie) * Werte.ELITE_PRAEMIE_MAL)   # 3.12.: Myriaden-Elite
+		_praemie_gutschreiben(praemie, g.position)   # 18.11.: „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
 	gegner_entfernt(g)
 
 
@@ -4080,6 +4148,14 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 			# 19.11. (Paul): Elite-Trupp mit Ansage (20.11.: nur in Werte.BRAKK_ELITE_RUNDEN)
 			_einblendung.banner("ELITE-TRUPP", "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen.", Color("ff8a3a"))
 			Ton.spiele(self, "boss_auftritt", -3.0, 0.0, "alert")
+	# 3.12. (Paul, Wellen v2): Myriaden-Elite im normalen Spiel – Aussehen wie im Brakk-Modus classic, dazu eine Fähigkeit
+	if not brakk_modus and not _eliten.is_empty() and str(_eliten[0]) == typ and not _elite_gesetzt:
+		_elite_gesetzt = true
+		g.mache_elite()
+		g.faehigkeit = str(Werte.ELITE_FAEHIGKEIT.get(typ, ""))
+		var name := str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite"))
+		_einblendung.banner("ELITE: %s" % name.to_upper(), str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), "")).trim_prefix("Elite voraus: %s. " % name), Color("ff8a3a"))
+		Ton.spiele(self, "boss_auftritt", -3.0, 0.0, "alert")
 	if typ == "fahne":
 		Ton.am_ort(self, "fahne_signal", g.position)
 	if typ == "sprenger":
@@ -4132,6 +4208,10 @@ func sprengung(g: Gegner, wall: Vector2i) -> void:
 	for i in 8:
 		effekte.linie(mitte, mitte + Vector2.RIGHT.rotated(TAU * i / 8.0) * 44.0, Color("ffb347"))
 	# Die Sprengung geht in die Tiefe: auch die Erdwälle direkt dahinter fallen (höchstens SPRENGER_TIEFE, ein Turm hält stand).
+	if karte.panzer.has(wall) and g.faehigkeit == "bohrer":
+		karte.panzer.erase(wall)   # 3.12.: Elite „Bohrer“ – der Panzer hält ihn nicht auf, die Sprengung geht weiter
+		effekte.flaeche(mitte, 30.0, Color("ffb347"))
+		melde("Der Bohrer hat die Panzerung durchschlagen!", 3.0)
 	if karte.panzer.has(wall):
 		# Gepanzert: Die Sprengung reißt nur die Panzerung weg, der Erdwall bleibt stehen.
 		gegner_entfernt(g)

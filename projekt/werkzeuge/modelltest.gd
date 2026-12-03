@@ -5,6 +5,7 @@ extends SceneTree
 ##   3) E1 über drei Runden mit Kaufplan „einfach“: Nachschub ab Runde 1, Wälle verfallen, Stellungen sparen an
 ##   4) Determinismus: Samen 4242, brakk, „einfach“, 8 Runden mit E0 = die vor dem Umbau erzeugte Referenzzeile
 ##      (werkzeuge/modelltest_referenz.jsonl). Nach gewollten Änderungen an Balance oder Simulation neu erzeugen.
+##      3.12.: neu erzeugt nach Wellen v2 (neue Pläne R3–6/8–18, Zange, Sanitäter-Bremse, Myriaden-Eliten) – R1–4 blieben identisch.
 ##
 ## Aufruf:
 ##   godot --headless --path . --fixed-fps 60 --audio-driver Dummy -s werkzeuge/modelltest.gd

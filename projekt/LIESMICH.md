@@ -148,7 +148,7 @@ Die Gegner werden je Runde um 0,20 zäher (Runde 19: ×4,6); in Runde 20 hat die
 |---|---|---|
 | 3 | Battlesphäre | Fernkämpfer, schießt im Laufen |
 | 5 | Checkpoints, Schleuder | siehe oben |
-| 6 | Fahnenträger | Die anderen in seinem Trupp werden 30 % schneller; er selbst läuft ohne Bonus und fällt dadurch zurück. Er kämpft nicht und nimmt Checkpoints doppelt so schnell ein. Er hinterlässt für 3 Sekunden eine Spur: Gegner, die ihr folgen, werden ebenfalls 30 % schneller. |
+| 5 (vorher 6) | Fahnenträger | Die anderen in seinem Trupp werden 30 % schneller; er selbst läuft ohne Bonus und fällt dadurch zurück. Er kämpft nicht und nimmt Checkpoints doppelt so schnell ein. Er hinterlässt für 3 Sekunden eine Spur: Gegner, die ihr folgen, werden ebenfalls 30 % schneller. |
 | 8 | Sprenger, zweite Schleuder | Sprenger kommen so, wie es der Plan der Runde vorsieht (siehe „Die 20 Wellen“). Läuft ein Rauchwerfer in Reichweite, nebelt er zuerst die Stellungen an der Sprengstelle ein. Sie sprengen Erdwälle mit großer Abkürzung, frühestens nach sechs Schritten Anmarsch. Die Sprengung geht in die Tiefe, aber nur durch dicke Riegel: Mitgerissen werden bis zu 3 weitere blanke Erdwälle in gerader Linie dahinter, und nur, wenn jeder davon quer zur Sprengrichtung einen Erdwall-Nachbarn hat (also zu einer Mauerlage gehört). Stellungen, Tore und Türme stoppen die Sprengung; eine Linie, die in Sprengrichtung verläuft, verliert nur das getroffene Feld. Am Ziel zündet er 1,7 Sekunden lang und steht dabei still (ein Ring über dem Warnzeichen füllt sich); fällt er vorher, gibt es keine Sprengung. Die Ziele werden nicht mehr vorab markiert: erst in der Welle blinkt das Ziel, und der Sprenger trägt ein Warnzeichen. |
 | 10 | Wurf-Schleuder | Wirft Trupps zu vier über die Wälle – nicht nur Hunde, je nach Runde auch Fahnenträger, Sprenger oder Rauchwerfer. Die Vorschau sagt nur, WAS geworfen wird („Wurf: Fahne, Sprenger“), nicht wohin; erst in der Welle markiert ein roter Kreis den Landepunkt. Ziel ist die Stelle hinter der Wallgruppe, die den Gegnern den größten Umweg abverlangt, gern nahe an einem Checkpoint. Gibt es keine echte Mauer, wirft sie weiter (blasser Kreis, 8 Felder) in Taschen zwischen Erdwällen. In einen rundum geschlossenen Kern wirft sie nicht; der normale Wurf reicht 6 Felder. Findet sie gar kein Landefeld (alles bebaut oder hinter Wällen bzw. einem geschlossenen Tor eingeschlossen), läuft der Trupp zu Fuß; hängt eine Welle `WURF_STAU_SEK` (15 s) lang nur noch an Würfen, die nicht fliegen, laufen alle restlichen Wurf-Trupps zu Fuß (2.12., Patt in Runde 19 mit „noch 12“; Test `werkzeuge/wurfstautest.gd`). Bei einer sehr dicken Mauer kommt ein Rudel Hunde zusätzlich. Dockt ein Belagerungsturm an, wirft sie sofort auf die andere Seite. Ab Runde 14 gibt es eine zweite. |
 | 11 | Rauchwerfer | Wirft Rauch auf die dichteste Gruppe von Stellungen. Truppen im Rauch schießen einige Sekunden nicht, Türme schon; in den Rauch hinein kann geschossen werden. Scharfschützen ab Stufe 2 (Klarsicht) schießen auch im Rauch, ein markiertes Ziel treffen alle. |
@@ -676,6 +676,37 @@ Mit `frei` am Ende gilt unbegrenztes Budget. Ausgegeben wird je Runde der Durchs
 ## Zahlen ändern
 Alle Werte (Kosten, Leben, Tempo, Wellen) stehen in `scripts/werte.gd`.
 
+## Wellen v2 (3.12., Paul): Konstellationen, Zange, Sanitäter, Myriaden-Eliten
+Die Runden 3–6 und 8–18 sind neu zusammengesetzt (R1, R2, R7, R19, R20 unverändert); das **Prämienbudget je Runde bleibt die
+alte Summe** (R3–6 bis 15 % darüber), der Druck kommt aus der Zusammensetzung. Jede Runde stellt eine Frage mit einer
+Positions- und einer Stufen-Antwort (`"konst"` im Plan, nur Doku/Labor – die Vorschau zeigt wie bisher Truppenanzeigen, keine Namen):
+K1 Rudel (ein dichter Trupp Hunde, ab R5 mit Fahne) · K2 Zange (zwei Trupps aus `oben`/`unten`, gemeinsamer Start) · K3 Schildwall
+(Schildträger vorn, Hunde dicht dahinter) · K4 Lazarett (Sanitäter mitten im Pulk) · K5 Rauchvorhang (Rauch vor Sphären) · K6
+Sprengkommando (Fahne + 3 Sprenger als Kolonne) · K7 Belagerung (Wurf `wenn: drohnen` auf die Turmseite) · K8 Schwarm (Schwarmgeist +
+Sanitäter). R3 K2 · R4 K1 · R5 K2 · R6 K3 · R8 K6 · R9 K3+K2 · R10 K1+Wurf · R11 K5 · R12 K8 · R13 K7 · R14 K4 · R15 K3+K4 · R16 K2+K6 ·
+R17 K5+K8 · R18 K7+K4. **Schildträger kommt jetzt in R6** (vorher R9), Fahnenträger in R5.
+- **Plan-Schlüssel neu:** `"ausgang": "oben"/"unten"` gilt seit 3.12. auch im normalen Spiel (`main._spawn_zelle`); `"pause": -3.0`
+  (= −TRUPP_PAUSE) macht eine **Zange**: der vorige Trupp wartet in der Zone, bis dieser vollständig ist, dann werden beide nach
+  ihren Schritten bis zum Zonenrand gleichgezogen (`_zange_gleichziehen`) und verlassen die Zone fast gleichzeitig; `"dicht": true`
+  = der Trupp geht praktisch gleichzeitig los (`DICHT_STAFFEL_SEK` 0,1 s statt 0,3 s), `"locker"` wie bisher 0,9 s; `"elite": "<typ>"`.
+- **Sanitäter:** Tempo 1,1 → 0,9; er hält sich mindestens ein Feld hinter dem vordersten Kämpfer seines Trupps (`_sani_bremse`:
+  gleichauf oder vorn = er steht, dicht dahinter 35 %), überholt also keinen Schildträger mehr und stirbt nicht als Erster.
+- **Myriaden-Eliten** in R6, R10, R14, R18 (`Werte.ELITE_RUNDEN`), nur Normalspiel/Sandbox/Phantom-Verteidigung, erster Durchgang:
+  der im Plan markierte Gegner kommt wie die Brakk-Classic-Elite (`mache_elite`: 2,5× Leben, größer, Elite-Blatt, Glutring) mit
+  Name über dem Kopf, Prämie ×4, Banner beim Auftritt, Ansage in der Bauphase (`ELITE_ANSAGE`, an die Neuheiten angehängt). Muster
+  wie die Benannten in Befehl 24: Ankündigung (Ducken/Aufleuchten, Ton), dann Wirkung, ein Konter. **Springer** (Hund, R6): springt
+  über genau einen blanken Erdwall, wenn dahinter frei ist und der Weg mindestens 2 Schritte kürzer wird; 1 s Ducken, 0,5 s Flug,
+  8 s Abklingzeit – Doppelwall, Stellung, Turm, Tor halten ihn. **Rammbock** (Schildträger, R10): stehen ≥ 2 Bodentruppen (nicht in
+  Stellung) innerhalb 2,2 Feldern vor ihm, stößt er sie einmal je Leben 2 Felder in seine Laufrichtung (nur über freie Felder).
+  **Feldlazarett** (Sanitäter, R14): ≥ 2 Verwundete (< 70 %) im Umkreis 2 → einmal alle Gegner im Umkreis um 40 % heilen.
+  **Bohrer** (Sprenger, R18): seine Sprengung reißt den Wallpanzer mit weg und sprengt den Wall. Code: `gegner.gd`
+  (`_faehigkeit_weiter`), `main.gd` (`_neuer_gegner`, `sprengung`). Vorschläge für weitere Eliten (Sphäre, Fahne, Rauch, Schwarm,
+  Belagerungsturm) sind noch nicht gebaut.
+- **Tests:** `werkzeuge/wellentest.gd` (jede Runde 1–19: Anzahl je Typ und Prämiensumme = Plan, Welle endet, Zange R3 aus zwei
+  Ausgängen innerhalb 3,5 s, genau eine Elite in den Elite-Runden), `werkzeuge/elitetest.gd` (alle vier Fähigkeiten samt Konter);
+  die Sanitäter-Bremse misst `wellentest` in R14 (Sanitäter höchstens 5 % der Bilder vor seinem Trupp). Brakk-Modus classic, Befehl 24 und Tutorial nutzen weiter ihre eigenen Wellen; Sanitäter-Tempo
+  und -Bremse gelten überall.
+
 ## Standard im Normalmodus (30.11.): Economy B2, Stufen v2, Season 1
 Seit 30.11. sind Economy B2 und Truppen-Stufen v2 kein Experiment mehr, sondern die Regeln des Normalmodus.
 - **Wo:** Normalspiel und Sandbox mit allen Anführern, Phantom-Verteidigung. `main._normales_spiel` bzw. die Sandbox rufen
@@ -700,8 +731,7 @@ Seit 30.11. sind Economy B2 und Truppen-Stufen v2 kein Experiment mehr, sondern 
 - **Labor:** Ohne `modelle=`/`stufen=` gilt der Standard (B2, alle drei Truppen). **Das alte Spiel = `modelle=E0
   stufen=keine`** (Umgebung `TD_MODELL=E0`, `TD_STUFEN=keine`); `modelltest` vergleicht so gegen
   `modelltest_referenz.jsonl`.
-- **Erfolge:** „Deutscher Sparer“ (Runde mit ≥ 1000 Budget beginnen und gewinnen) bleibt erreichbar. **„Sparfuchs“ (volle
-  Zinsen) ist unter B2 im Normalmodus nicht erreichbar** – die Bedingung gilt nur ohne Zinsstaffel (offen, Paul entscheidet).
+- **Erfolge:** „Deutscher Sparer“ (Runde mit ≥ 1000 Budget beginnen und gewinnen) bleibt erreichbar. „Sparfuchs“ heißt seit 3.12. (Paul): in einer Runde mindestens `SPARFUCHS_ZINSEN` (40) Zinsen; ohne Zinsstaffel wie bisher die vollen Zinsen.
 - **Determinismus (30.11.):** Labor `spiele 4242 2 brakk einfach` – a750912 = ef5a577 (vor der Hänger-Korrektur);
   fdaa3ae (mit Hänger-Korrektur, E0) = master mit `modelle=E0 stufen=keine`. Der Standard ist mit sich selbst gleich.
 - **Test:** `werkzeuge/standardtest.gd` (alle Anführer, Sandbox, Tutorial, Brakk-Mode, Labor-Abweichungen, Zwischenstand

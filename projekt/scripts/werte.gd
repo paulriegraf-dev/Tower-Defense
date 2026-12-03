@@ -67,6 +67,29 @@ const NEBEL_SICHT: float = 2.5          # Phantom-Modus: so weit (Felder) sieht 
 const WURF_TASCHE_MIN_ERSPART: float = 3.0   # ein Taschenwurf muss den Gegnern mindestens so viele Schritte Weg ersparen (sonst landet er vor der Mauer)
 const WURF_CP_BONUS: float = 5.0       # Landefelder nahe einem Checkpoint, den der Gegner noch nicht hält, zählen so viel mehr
 const FUNK_PULS_SEK: float = 2.7      # 02.12. (Paul): so oft sendet ein Funkturm seine sichtbare Welle samt Klang (vorher 0,9 s – zu dominant); nur Optik
+## 3.12. (Paul, Wellen v2): Myriaden-Eliten im Normalmodus – Aussehen wie im Brakk-Modus classic (mache_elite, Elite-Blatt),
+## dazu je Gegnerart eine Fähigkeit mit Ankündigung und Konter. In diesen Runden ist der im Plan markierte Gegner die Elite.
+const ELITE_RUNDEN: Array[int] = [6, 10, 14, 18]
+const ELITE_PRAEMIE_MAL := 4.0
+const ELITE_FAEHIGKEIT := {"hund": "springer", "schild": "rammbock", "sani": "feldlazarett", "sprenger": "bohrer"}
+const ELITE_NAMEN := {"springer": "Springer", "rammbock": "Rammbock", "feldlazarett": "Feldlazarett", "bohrer": "Bohrer"}
+const ELITE_ANSAGE := {
+	6: "Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.",
+	10: "Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.",
+	14: "Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!",
+	18: "Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.",
+}
+const SPRINGER_ABKLING := 8.0          # Sekunden zwischen zwei Sprüngen · Ducken davor: SPRINGER_DUCKEN, Flug: SPRINGER_FLUG
+const SPRINGER_DUCKEN := 1.0
+const SPRINGER_FLUG := 0.5
+const RAMMBOCK_TRUPPEN := 2            # ab so vielen Bodentruppen vor ihm (innerhalb RAMMBOCK_WEIT Felder) stößt er
+const RAMMBOCK_WEIT := 2.2
+const RAMMBOCK_STOSS := 2.0            # Felder
+const RAMMBOCK_ANSAGE := 1.0
+const FELDLAZARETT_WEIT := 2.0         # Felder
+const FELDLAZARETT_ANTEIL := 0.4       # vom höchsten Leben
+const FELDLAZARETT_ANSAGE := 1.0
+const SPARFUCHS_ZINSEN: int = 40      # 03.12. (Paul): Erfolg „Sparfuchs“ – so viele Zinsen in einer Runde (mit Staffel gibt es keine „vollen“ Zinsen mehr)
 const WURF_STAU_SEK: float = 15.0      # 02.12. (Normalmodus-Chat): steht die Welle so lange nur noch auf Würfen, die nicht fliegen, laufen diese Trupps zu Fuß
 const WURF_BELAGERUNG_ABSTAND: float = 5.0  # dockt ein Belagerungsturm an, landet der nächste Wurf mindestens so weit (Felder) von ihm weg
 const WELLEN_VARIANTEN_AB: int = 99    # Varianten sind abgeschaltet: jede Runde hat jetzt einen festen Plan (WELLEN)
@@ -109,12 +132,11 @@ const SPRENGER_MIN_WEG: int = 6           # Erdwälle, die der Sprenger in wenig
 # Ansage in der Bauphase vor der Runde, in der etwas zum ersten Mal auftritt.
 const NEUHEITEN := {
 	3: "Neu: Battlesphäre. Fernkämpfer, schießt im Laufen auf Truppen in Stellungen und sichtbare Bodentruppen.",
-	5: "Neu: Ab jetzt nehmen die Gegner die Checkpoints (Fahnen) ein, und in der Zone steht eine Schleuder. Die Schleuder wirft auf Stellungen und Fabriken im pinken Kreis.",
-	6: "Neu: Fahnenträger. Er macht die anderen in seinem Trupp 30 % schneller (selbst läuft er ohne Bonus), kämpft nicht und nimmt Checkpoints doppelt so schnell ein. Fällt er, wird der Trupp wieder langsam.",
+	5: "Neu: Ab jetzt nehmen die Gegner die Checkpoints (Fahnen) ein, und in der Zone steht eine Schleuder (wirft auf Stellungen und Fabriken im pinken Kreis). Neu: Fahnenträger – macht die anderen in seinem Trupp 30 % schneller (selbst ohne Bonus), kämpft nicht, nimmt Checkpoints doppelt so schnell ein; fällt er, wird der Trupp wieder langsam.",
 	8: "Neu: Sprenger. Sie kommen als Erste und sprengen nacheinander die Erdwälle, deren Wegfall eine große Abkürzung bringt. Dicke Riegel aus blanken Erdwällen fallen bis zu 4 Felder tief, sonst nur das getroffene Feld; Türme halten stand. Welche Wälle es trifft, siehst du erst in der Welle (Ziel blinkt). Dazu eine zweite Schleuder; beide wechseln ab jetzt ihren Platz.",
 	10: "Neu in der Zone: Wurf-Schleuder. Sie wirft ein ganzes Rudel Hunde über die ersten Wälle (oranger Kreis). Ab Runde 13 steht dort eine zweite.",
 	11: "Neu: Rauchwerfer. Sein Rauch nimmt Truppen für einige Sekunden die Sicht – am liebsten dort, wo viele Stellungen beieinander liegen. Türme schießen weiter.",
-	9: "Neu: Schildträger. Sein Schild hält alles von vorn ab (nur 25 % Schaden) – Fläche und Strahlen auch für die, die direkt hinter ihm gehen. Truppen und Türme nehmen ihn zuerst ins Visier. Von der Seite und von hinten trifft alles voll.",
+	6: "Neu: Schildträger. Sein Schild hält alles von vorn ab (nur 25 % Schaden) – Fläche und Strahlen auch für die, die direkt hinter ihm gehen. Truppen und Türme nehmen ihn zuerst ins Visier. Von der Seite und von hinten trifft alles voll.",
 	14: "Neu: Sanitäter. Er kämpft nicht, heilt aber alle 1,5 Sekunden die Gegner um sich herum. Zuerst ausschalten!",
 	12: "Neu: Schwarmgeist. Zäh und langsam – fällt er, zerfällt er in drei Myr-Drohnen.",
 	13: "Neu: Belagerungsturm. Er dockt am ersten erreichbaren Erdwall nach der Zone an, an dem Stellungen oder Türme in der Nähe sind. Seine Truppen laufen auf den Wällen und greifen Stellungen im Nahkampf an.",
@@ -169,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 93     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 94     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -1948,7 +1970,7 @@ const GEGNER := {
 	"sani": {
 		"name": "Sanitäter", "kurz": "Sani", "art": "heilt Gegner", "rolle": "sani", "fernkampf": false,
 		"blatt": "res://assets/sprites/sanitaeter.png", "zelle": 48, "bilder": [9, 13, 17], "angriff_dauer": 1.2, "massstab": 1.3,
-		"leben": 70.0, "tempo": 1.1, "reichweite": 2.5, "schaden": 0.0, "abklingzeit": 1.5, "heilung": 8.0,
+		"leben": 70.0, "tempo": 0.9, "reichweite": 2.5, "schaden": 0.0, "abklingzeit": 1.5, "heilung": 8.0,   # 3.12. (Paul): Tempo 1,1 → 0,9, er hält sich hinter der Spitze (gegner.gd _sani_bremse)
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 10,
 	},
 	"schwarm": {
@@ -2507,6 +2529,7 @@ const ABSTAND_HAERTE := 10.0             # wie schnell Überlappungen aufgelöst
 const ANKUNFT := 0.22                    # so nah (Felder) an einem Wegpunkt gilt ein Gegner als angekommen
 const VERSATZ := 0.33                    # Zielpunkte je Gegner bis zu so weit (Felder) neben der Feldmitte (vorher 0,24)
 const TRUPP_STAFFEL_SEK := 0.3        # ein Trupp aus der Zone geht als Kolonne los: alle so viele Sekunden einer (16.11.)
+const DICHT_STAFFEL_SEK := 0.1         # 3.12. (Paul, Wellen v2): "dicht": true – der Trupp läuft gemeinsam los
 const LOCKER_STAFFEL_SEK := 0.9       # 17.11.: lockere Formation ("locker": true im Trupp) – mit so viel Abstand gehen sie los (gegen Flächenschaden)
 # Panzerung (17.11.): "panzerung" bei einem Gegner = so viel weniger Schaden je Treffer, aber höchstens die Hälfte weg.
 # Gilt nicht für Dauerschaden (Laser, Brandfeld). Große Treffer (Scharfschütze, Lanze, Batterie) merken sie kaum.
@@ -2523,7 +2546,12 @@ const SCHILD_DECKUNG_TIEFE := 2.0    # ... und bis zu so vielen Feldern hinter i
 ## Ein Trupp läuft gemeinsam im Tempo seines langsamsten Mitglieds; ein Fahnenträger macht ihn um FAHNE_BONUS schneller.
 # Die 20 Wellen als Pläne: je Runde ein Name und die Trupps in der Reihenfolge, in der sie kommen.
 #   weg "l" = läuft, "w" = wird von der Wurf-Schleuder geworfen (immer 4)
-#   pause = Sekunden mehr (oder weniger) als TRUPP_PAUSE vor diesem Trupp
+#   pause = Sekunden mehr (oder weniger) als TRUPP_PAUSE vor diesem Trupp; −TRUPP_PAUSE = „Zange“: der Trupp kommt sofort
+#           hinterher und der vorige wartet in der Zone, bis beide vollständig sind, dann laufen sie gemeinsam los (3.12.)
+#   ausgang = "oben"/"unten": aus diesem Zonenausgang (seit 3.12. auch im normalen Spiel, nicht nur im Phantom-Modus)
+#   dicht = der Trupp geht praktisch gleichzeitig los (DICHT_STAFFEL_SEK statt TRUPP_STAFFEL_SEK) · locker = weit gestaffelt
+#   elite = dieser Typ kommt in dem Trupp einmal als Myriaden-Elite (Werte.ELITE_RUNDEN, Fähigkeit ELITE_FAEHIGKEIT)
+#   konst = Name der Konstellation (nur Doku, Labor-Bericht) – Wellen v2 vom 3.12. (Paul), R1, R2, R7, R19, R20 unverändert
 #   wenn  = "dock": Wurf, sobald ein Belagerungsturm andockt (weit weg von ihm) · "drohnen": sobald er 2 Myr-Drohnen abgesetzt hat (auf die Verteidiger am Turm)
 #   jeder = nur in jedem n-ten Durchgang der letzten Runde
 # Quelle: wellen-entwurf-20.xlsx (Blatt Trupps).
@@ -2536,26 +2564,26 @@ const WELLEN := {
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund"]},
 	]},
-	3: {"name": "Späher", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+	3: {"name": "Zange", "stufe": "Kombination", "konst": "K2", "trupps": [
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "unten", "pause": -3.0, "dicht": true},
 		{"weg": "l", "typen": ["sphaere"]},
 	]},
-	4: {"name": "Feuerschutz", "stufe": "Kombination", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "sphaere", "sphaere"]},
+	4: {"name": "Rudel unter Feuer", "stufe": "Kombination", "konst": "K1", "trupps": [
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "dicht": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere"], "pause": 2.0},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund"]},
 	]},
-	5: {"name": "Vorstoß", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+	5: {"name": "Zange mit Fahne", "stufe": "Kombination", "konst": "K2", "trupps": [
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "unten", "pause": -3.0, "dicht": true},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "sphaere", "sphaere"]},
 	]},
-	6: {"name": "Die Fahne", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
+	6: {"name": "Schildwall", "stufe": "Einführung", "konst": "K3", "trupps": [
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund"], "dicht": true},
 		{"weg": "l", "typen": ["sphaere", "sphaere"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "elite": "hund"},
 	]},
 	7: {"name": "Kleiner Fahnensturm", "stufe": "Kombination", "trupps": [
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
@@ -2564,103 +2592,104 @@ const WELLEN := {
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
 	]},
-	8: {"name": "Sprengmeister", "stufe": "Einführung", "trupps": [
+	8: {"name": "Sprengkommando", "stufe": "Einführung", "konst": "K6", "trupps": [
+		{"weg": "l", "typen": ["fahne", "sprenger", "sprenger", "sprenger"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere"]},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sprenger", "sprenger"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"]},   # 18.11.: vorher 3
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
 	]},
-	9: {"name": "Köder", "stufe": "Kombination", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sprenger", "sprenger"], "pause": 17.0},
-		{"weg": "l", "typen": ["schild", "hund", "hund", "hund"]},   # 18.11.: Einführung mit einem Schildträger (vorher 2; Runde 9 war der größte Sprung)
+	9: {"name": "Schildwall und Zange", "stufe": "Kombination", "konst": "K3+K2", "trupps": [
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"], "dicht": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "unten", "pause": -3.0, "dicht": true},
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "sphaere", "sphaere", "sphaere"]},   # 18.11.: vorher 4 Sphären, eine wandert nach Runde 10
 	]},
-	10: {"name": "Über die Mauer", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+	10: {"name": "Über die Mauer", "stufe": "Einführung", "konst": "K1", "trupps": [
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "dicht": true},
 		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
 		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"]},   # 18.11.: vorher 4
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"]},
 		{"weg": "l", "typen": ["sprenger", "sprenger", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund"], "elite": "schild"},
 	]},
-	11: {"name": "Dunst", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "locker": true},
-		{"weg": "l", "typen": ["rauch", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
-		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger"]},
-		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"]},
-	]},
-	12: {"name": "Nebelwand", "stufe": "Kombination", "trupps": [
-		{"weg": "l", "typen": ["rauch", "rauch", "rauch"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
-		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
-		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "schild", "schild", "hund", "hund"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"]},
-	]},
-	13: {"name": "Der Turm", "stufe": "Einführung", "trupps": [
-		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
-		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"]},
-	]},   # 18.11.: Trupp „Schild + 2 Sphären“ nach Runde 14 verschoben (Runde 13 Spitze, Runde 14 Atempause zu tief)
-	14: {"name": "Abrisskommando", "stufe": "Kombination", "trupps": [
+	11: {"name": "Rauchvorhang", "stufe": "Einführung", "konst": "K5", "trupps": [
 		{"weg": "l", "typen": ["rauch", "rauch"]},
-		{"weg": "l", "typen": ["sprenger", "sprenger", "sprenger"]},
-		{"weg": "w", "typen": ["rauch", "rauch", "sprenger", "sprenger"]},
-		{"weg": "l", "typen": ["sani", "sphaere", "sphaere", "sphaere", "sphaere"]},
-		{"weg": "l", "typen": ["schild", "sani", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["schwarm", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "sphaere", "sphaere"]},   # 18.11.: aus Runde 13
-	]},
-	15: {"name": "Fahnensturm", "stufe": "Prüfung", "trupps": [
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"], "pause": -2.0},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"], "pause": -2.0},
-		{"weg": "w", "typen": ["fahne", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "schild", "sani", "schwarm"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
-		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"]},
-	]},
-	16: {"name": "Zange", "stufe": "Kombination", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "locker": true},
-		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund", "hund"]},
-		{"weg": "w", "typen": ["fahne", "hund", "hund", "hund"], "wenn": "dock"},
-		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger"]},
-		{"weg": "l", "typen": ["schwarm", "schwarm"]},
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund"]},
 	]},
-	17: {"name": "Köder und Abriss", "stufe": "Prüfung", "trupps": [
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "locker": true},
-		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger", "sprenger"], "pause": 17.0},
-		{"weg": "w", "typen": ["sprenger", "sprenger", "hund", "hund"]},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
-		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "w", "typen": ["fahne", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["schild", "schild", "schild", "sani"]},
+	12: {"name": "Schwarm", "stufe": "Einführung", "konst": "K8", "trupps": [
+		{"weg": "l", "typen": ["schwarm", "sani", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "dicht": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "w", "typen": ["sprenger", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["rauch", "rauch", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"]},
 	]},
-	18: {"name": "Doppelbelagerung", "stufe": "Prüfung", "trupps": [
-		{"weg": "l", "typen": ["rauch", "rauch", "hund", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund"]},
+	13: {"name": "Belagerung", "stufe": "Einführung", "konst": "K7", "trupps": [
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund", "hund"]},
 		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
-		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund", "hund", "hund"]},
+	]},   # 18.11.: Trupp „Schild + 2 Sphären“ nach Runde 14 verschoben (Runde 13 Spitze, Runde 14 Atempause zu tief)
+	14: {"name": "Lazarett", "stufe": "Einführung", "konst": "K4", "trupps": [
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "sani", "sphaere", "sphaere"], "elite": "sani"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "sani"]},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger", "sprenger"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+	]},
+	15: {"name": "Schildwall mit Lazarett", "stufe": "Prüfung", "konst": "K3+K4", "trupps": [
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund", "sani"], "dicht": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere"], "locker": true},
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
-		{"weg": "w", "typen": ["fahne", "hund", "hund", "hund"]},
-		{"weg": "l", "typen": ["sprenger", "sprenger"]},
-		{"weg": "l", "typen": ["schwarm", "schwarm", "sani"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "sani", "hund", "hund", "hund"], "dicht": true},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["rauch"]},
+	]},
+	16: {"name": "Zange und Sprengung", "stufe": "Prüfung", "konst": "K2+K6", "trupps": [
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true},
+		{"weg": "l", "typen": ["fahne", "sprenger", "sprenger", "sprenger", "hund", "hund"], "ausgang": "unten", "pause": -3.0},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund"], "wenn": "drohnen"},
+	]},
+	17: {"name": "Rauch vor dem Schwarm", "stufe": "Prüfung", "konst": "K5+K8", "trupps": [
+		{"weg": "l", "typen": ["rauch", "rauch", "schwarm", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "sani", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["sprenger", "sprenger", "sprenger", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund", "hund"]},
+	]},
+	18: {"name": "Belagerung mit Lazarett", "stufe": "Prüfung", "konst": "K7+K4", "trupps": [
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung", "sani", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["schild", "schild", "sani", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung", "sprenger", "sprenger"], "elite": "sprenger"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "dock"},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
 	]},
 	19: {"name": "Generalprobe", "stufe": "Prüfung", "trupps": [
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "locker": true},
@@ -2716,7 +2745,10 @@ static func plan_runde(nr: int) -> int:
 static func ansage(nr: int) -> String:
 	if KARTE_PLAN_WELLEN.has(nr):
 		return str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", ""))
-	return str(NEUHEITEN.get(nr, ""))
+	var text := str(NEUHEITEN.get(nr, ""))
+	if ELITE_ANSAGE.has(nr):   # 3.12.: Myriaden-Elite mit Ansage
+		text = (text + " " if text != "" else "") + str(ELITE_ANSAGE[nr])
+	return text
 
 
 ## 18.11.: Entworfener Plan der Runde. Die letzte Runde der Karte ist immer der Gegenangriff (Plan 20), auch bei 10 oder 15 Runden.
@@ -2753,6 +2785,8 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 	var jeder: Array = []      # nur in jedem n-ten Durchgang (letzte Runde)
 	var wurf: Array = []       # geworfen: je Trupp die Typen
 	var locker: Array = []     # 17.11.: lockere Formation je Trupp
+	var dicht: Array = []      # 3.12.: gemeinsam losgehen
+	var eliten: Array = []     # 3.12.: Typ, der in diesem Trupp als Elite kommt ("" = keiner)
 	var wurf_info: Array = []  # dazu: nach wie vielen Lauf-Trupps frühestens, und der Auslöser
 	var ohne_wurf := OS.get_environment("TD_OHNE_WURF") != ""   # nur für Testläufe
 	for t: Dictionary in plan["trupps"]:
@@ -2777,6 +2811,8 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 			ausgaenge.append(str(t.get("ausgang", "")))
 			jeder.append(int(t.get("jeder", 1)))
 			locker.append(bool(t.get("locker", false)))
+			dicht.append(bool(t.get("dicht", false)))
+			eliten.append(str(t.get("elite", "")))
 	var gruppen: Array = []
 	for typ: String in ["hund", "sphaere", "fahne", "sprenger", "rauch", "belagerung", "schild", "sani", "schwarm"]:
 		if anzahl.has(typ):
@@ -2789,6 +2825,9 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 		"ausgaenge": ausgaenge,   # Phantom-Modus: Ausgang je Trupp ("" = Hauptlinie, "oben", "unten")
 		"jeder": jeder,
 		"locker": locker,
+		"dicht": dicht,           # 3.12.
+		"eliten": eliten,         # 3.12.
+		"konst": str(plan.get("konst", "")),
 		"wurf": wurf,
 		"wurf_info": wurf_info,
 		"wurf_frei": bool(plan.get("wurf_frei", false)),   # Phantom-Modus: die Wurf-Schleuder wartet am Rundenanfang nicht

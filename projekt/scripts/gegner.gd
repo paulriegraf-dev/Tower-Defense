@@ -78,6 +78,15 @@ var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt
 var ohne_cp := -1                   # 20.11. (Zange): diesen Checkpoint läuft er nicht an (-1 = alle)
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
+var faehigkeit := ""                 # 3.12. (Wellen v2): Myriaden-Elite im Normalmodus – "springer", "rammbock", "feldlazarett", "bohrer"
+var _f_phase := 0                    # 0 ruhig, 1 Ankündigung, 2 Ausführung
+var _f_t := 0.0
+var _f_abkling := 0.0
+var _f_genutzt := false              # Rammbock und Feldlazarett: einmal je Leben
+var _f_von := Vector2.ZERO
+var _f_ziel := Vector2.ZERO
+var _f_basis := Vector2.ONE
+var _f_y0 := 0.0
 var elite_bild := false             # 1.12. (Block H2): eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
 const SPRENGER_TICK := 0.5          # 2.12. (Block D2): Sekunden zwischen zwei Ticks des Sprengers am Ziel
 var _aufgehalten := 0.0             # so lange kämpft er schon gegen dieselbe Bodentruppe
@@ -122,6 +131,8 @@ func tempo() -> float:
 		t *= Werte.FERNKAMPF_GEFECHT_TEMPO
 	elif rolle == "schild":
 		t *= _schild_gleichschritt()
+	elif rolle == "sani":
+		t *= _sani_bremse()   # 3.12. (Paul): hält sich hinter der Spitze seines Trupps
 	var r := t
 	if gebremst > 0.0:
 		r = t * Werte.PLASMAGEL_TEMPO
@@ -316,6 +327,25 @@ func _schild_gleichschritt() -> float:
 	return faktor
 
 
+## 3.12. (Paul): Der Sanitäter sprintete vor und starb als Erster. Jetzt bleibt er mindestens ein Feld hinter dem
+## vordersten Kämpfer seines Trupps; ist er gleichauf oder vorn, wartet er fast ganz (0 = er steht). Ohne Trupp läuft er frei.
+func _sani_bremse() -> float:
+	if warte_noch > 0.0:
+		return 1.0
+	var vorn := 1 << 30
+	for g: Gegner in trupp:
+		if g != self and is_instance_valid(g) and not g._tot and g.rolle != "sani" and not g._auf_wall:
+			vorn = mini(vorn, g.rest_weg())
+	if vorn == 1 << 30:
+		return 1.0
+	var mein := rest_weg()
+	if mein <= vorn:
+		return 0.0        # gleichauf oder vorn: stehen bleiben, bis die anderen vorbei sind
+	if mein <= vorn + 1:
+		return 0.35       # dicht dahinter: langsam, damit der Abstand bleibt
+	return 1.0
+
+
 ## Einschießen der Battlesphären (19.11.): Feld -> [Treffer, Zeit des letzten Treffers] (Spielzeit).
 static var _einschuss := {}
 
@@ -455,6 +485,8 @@ func _physics_process(_takt: float) -> void:
 		warte_noch -= delta
 		_sprite.bewegt(false)
 		return
+	if faehigkeit != "" and _faehigkeit_weiter(delta):
+		return   # 3.12.: Elite-Fähigkeit läuft (Ankündigung oder Ausführung)
 	_im_gefecht -= delta
 	_durchbruch -= delta
 	_boden_frei -= delta
@@ -966,7 +998,197 @@ func sprengt() -> Vector2i:
 	return _sonderziel if rolle == "sprenger" else Karte.KEINE
 
 
+# ------------------------------------------------------------------ 3.12. (Paul, Wellen v2): Myriaden-Eliten im Normalmodus
+## Muster wie die Benannten in Befehl 24: Ankündigung (Bild, Ton), dann die Wirkung; jede hat einen Konter.
+## true = dieses Bild gehört der Fähigkeit (kein Laufen, kein Angriff).
+func _faehigkeit_weiter(delta: float) -> bool:
+	_f_abkling -= delta
+	if _f_phase == 0:
+		if _tot or _auf_wall or _f_abkling > 0.0 or betaeubt > 0.0 or eingefroren > 0.0:
+			return false
+		match faehigkeit:
+			"springer":
+				var ziel := _sprung_ziel()
+				if ziel == Karte.KEINE:
+					_f_abkling = 0.25   # nicht jedes Bild suchen
+					return false
+				_f_ziel = karte.mitte(ziel) + _versatz
+				_f_start(Werte.SPRINGER_DUCKEN)
+				return true
+			"rammbock":
+				if _f_genutzt or _rammbock_opfer().size() < Werte.RAMMBOCK_TRUPPEN:
+					_f_abkling = 0.3
+					return false
+				_f_start(Werte.RAMMBOCK_ANSAGE)
+				Ton.am_ort(spiel, "hit-thud", position)
+				spiel.effekte.welle(position, Werte.RAMMBOCK_WEIT * Werte.ZELLE, Color("ffb347"), "staub", Werte.RAMMBOCK_ANSAGE)
+				return true
+			"feldlazarett":
+				if _f_genutzt:
+					return false
+				var verwundet := 0
+				for g in spiel.gegner:
+					if g != self and is_instance_valid(g) and not g._tot and g.leben < g.max_leben * 0.7 and position.distance_to(g.position) <= Werte.FELDLAZARETT_WEIT * Werte.ZELLE:
+						verwundet += 1
+				if verwundet < 2:
+					_f_abkling = 0.3
+					return false
+				_f_start(Werte.FELDLAZARETT_ANSAGE)
+				spiel.effekte.welle(position, Werte.FELDLAZARETT_WEIT * Werte.ZELLE, Color("5dfc8a"), "staub", Werte.FELDLAZARETT_ANSAGE)
+				return true
+		return false
+	_f_t += delta
+	_sprite.bewegt(false)
+	if _f_phase == 1:
+		var dauer := Werte.SPRINGER_DUCKEN if faehigkeit == "springer" else (Werte.RAMMBOCK_ANSAGE if faehigkeit == "rammbock" else Werte.FELDLAZARETT_ANSAGE)
+		var f := clampf(_f_t / dauer, 0.0, 1.0)
+		_sprite.scale = _f_basis * Vector2(lerpf(1.0, 1.1, f), lerpf(1.0, 0.86, f))   # ducken / Anspannung
+		modulate = Color(1.0, 1.0 - 0.3 * f, 1.0 - 0.4 * f)
+		if _f_t >= dauer:
+			_f_phase = 2
+			_f_t = 0.0
+			_f_von = position
+			modulate = Color.WHITE
+			match faehigkeit:
+				"rammbock":
+					_rammbock_stoss()
+					_f_ende()
+					return false
+				"feldlazarett":
+					_feldlazarett()
+					_f_ende()
+					return false
+		return true
+	# Phase 2: Flug des Springers
+	var s := clampf(_f_t / Werte.SPRINGER_FLUG, 0.0, 1.0)
+	position = _f_von.lerp(_f_ziel, s)
+	_sprite.position.y = _f_y0 - 34.0 * 4.0 * s * (1.0 - s)
+	_sprite.scale = _f_basis * Vector2(0.92, 1.10)
+	if s >= 1.0:
+		position = _f_ziel
+		_f_ende()
+		_f_abkling = Werte.SPRINGER_ABKLING
+		plane_neu()
+		spiel.effekte.welle(position, Werte.ZELLE * 0.5, Color("c9b48a"), "staub", 0.3)
+		Ton.spiele(spiel, "tf-earth", -16.0)
+		return false
+	return true
+
+
+func _f_start(_dauer: float) -> void:
+	_f_phase = 1
+	_f_t = 0.0
+	_f_basis = _sprite.scale
+	_f_y0 = _sprite.position.y
+	queue_redraw()
+
+
+func _f_ende() -> void:
+	_f_phase = 0
+	_sprite.scale = _f_basis
+	_sprite.position.y = _f_y0
+	modulate = Color.WHITE
+	queue_redraw()
+
+
+## Springer: ein Nachbarfeld ist ein blanker Erdwall (kein Ausbau, kein Turm) und dahinter ist frei – und von dort ist der
+## Weg kürzer. Doppelwälle, Stellungen, Tore und Türme hält er nicht für überspringbar (das ist der Konter).
+func _sprung_ziel() -> Vector2i:
+	var hier := karte.zelle_bei(position)
+	if hier.x < Werte.ZONE_SPALTEN or _weg.is_empty():
+		return Karte.KEINE
+	var rest := _weg.size() - _index
+	var ziel_zelle: Vector2i = _weg[_weg.size() - 1]
+	var bestes := Karte.KEINE
+	var beste := rest - 2   # mindestens zwei Schritte sparen
+	for n: Vector2i in [Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT]:
+		var w := hier + n
+		var l := hier + n * 2
+		if not karte.in_karte(l) or karte.inhalt(w) != Karte.WALL or karte.ausbau.get(w, Karte.FREI) != Karte.FREI:
+			continue
+		if not karte.ist_frei(l) or karte.ist_basis(l) or l.x < Werte.ZONE_SPALTEN:
+			continue
+		var weg := karte.gegner_weg(typ, l, ziel_zelle)
+		if weg.is_empty():
+			continue
+		if weg.size() < beste:
+			beste = weg.size()
+			bestes = l
+	return bestes
+
+
+## Rammbock: Bodentruppen (nicht in Stellung) dicht vor ihm in Laufrichtung.
+func _rammbock_opfer() -> Array:
+	var aus: Array = []
+	var richtung := _laufrichtung()
+	if richtung == Vector2.ZERO:
+		return aus
+	for e in spiel.einheiten:
+		if not is_instance_valid(e) or not e.am_boden() or e.in_stellung():
+			continue
+		var d: Vector2 = e.position - position
+		if d.length() <= Werte.RAMMBOCK_WEIT * Werte.ZELLE and d.dot(richtung) > 0.0:
+			aus.append(e)
+	return aus
+
+
+func _laufrichtung() -> Vector2:
+	if _weg.is_empty() or _index >= _weg.size():
+		return Vector2.ZERO
+	var naechste: Vector2 = karte.mitte(_weg[_index])
+	if naechste.distance_to(position) < 2.0 and _index + 1 < _weg.size():
+		naechste = karte.mitte(_weg[_index + 1])
+	return (naechste - position).normalized()
+
+
+## Rammbock: schiebt die Truppen vor sich RAMMBOCK_STOSS Felder in Laufrichtung – nur über freie Felder, nie in die Zone.
+func _rammbock_stoss() -> void:
+	_f_genutzt = true
+	var richtung := _laufrichtung()
+	var n := 0
+	for e in _rammbock_opfer():
+		var ziel: Vector2 = e.position
+		for i in range(1, 5):
+			var p: Vector2 = e.position + richtung * Werte.RAMMBOCK_STOSS * Werte.ZELLE * (i / 4.0)
+			var z := karte.zelle_bei(p)
+			if not karte.in_karte(z) or not karte.ist_frei(z) or z.x < Werte.ZONE_SPALTEN:
+				break
+			ziel = p
+		if ziel != e.position:
+			spiel.effekte.linie(e.position, ziel, Color("ffb347"))
+			e.position = ziel
+			e._punkte.clear()
+			e._plan_in = 0.0
+			n += 1
+	spiel.effekte.welle(position, Werte.RAMMBOCK_WEIT * Werte.ZELLE, Color("ff8a3a"), "staub", 0.4)
+	Ton.spiele(spiel, "hit-boom")
+	if n > 0:
+		spiel.melde("Der Rammbock hat %d Truppen zurückgestoßen!" % n, 3.0)
+
+
+## Feldlazarett: einmal alle Gegner im Umkreis kräftig heilen.
+func _feldlazarett() -> void:
+	_f_genutzt = true
+	var n := 0
+	for g in spiel.gegner:
+		if g != self and is_instance_valid(g) and not g._tot and position.distance_to(g.position) <= Werte.FELDLAZARETT_WEIT * Werte.ZELLE:
+			g.leben = minf(g.max_leben, g.leben + g.max_leben * Werte.FELDLAZARETT_ANTEIL)
+			g.queue_redraw()
+			n += 1
+	spiel.effekte.flaeche(position, Werte.FELDLAZARETT_WEIT * Werte.ZELLE, Color("5dfc8a"))
+	_sprite.angriff(float(daten.get("angriff_dauer", 1.0)))
+	if n > 0:
+		spiel.melde("Feldlazarett: %d Gegner geheilt!" % n, 3.0)
+
+
 func _draw() -> void:
+	if elite and faehigkeit != "":
+		# 3.12.: Name der Myriaden-Elite über dem Kopf, während der Ankündigung heller
+		var f := ThemeDB.fallback_font
+		var nm := str(Werte.ELITE_NAMEN.get(faehigkeit, ""))
+		var farbe := Color("ffd27a") if _f_phase == 0 else Color("ffffff")
+		var breite := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
+		draw_string(f, Vector2(-breite * 0.5, -62), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, farbe)
 	if elite:
 		# Brakk-Mode: Elite – pulsierender Glutring am Fuß, Krönchen über dem Kopf
 		var p := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 160.0)
