@@ -211,6 +211,8 @@ func wurf(von: Vector2, punkt: Vector2, flug: float, radius: float, brand_sek: f
 		spiel.effekte.warnung(punkt, flug * Werte.BRAKK_TEMPO)
 		_ring(_zu3d(punkt, ring_h), radius / Werte.ZELLE, _farbe("plasma"), flug)   # J-1: auf der Krone in Kronenhöhe
 		w["bild"] = _geschoss_bild("plasma", float((Werte.BRAKK_GESCHOSS["plasma"] as Dictionary)["dicke"]) * (1.4 if hoch else 1.0))
+		if w["bild"] != null and (w["bild"] as Node).has_meta("neu") and hoch:   # 5.12.: hoher Wurf etwas größer (wie vorher × 1,4)
+			(w["bild"] as Node).set_meta("groesse", float((w["bild"] as Node).get_meta("groesse", 0.28)) * 1.4)
 		w["schatten"] = _schatten_bild()   # BE2: auch flache Würfe werfen einen Bodenschatten
 	wuerfe.append(w)
 
@@ -397,14 +399,29 @@ func _wurf_bild(w: Dictionary) -> void:
 		return
 	var a := float(w["t"]) / float(w["flug"])
 	var p := (w["von"] as Vector2).lerp(w["nach"] as Vector2, a)
-	var h := lerpf(0.5, 0.05, a) + (2.0 if bool(w["hoch"]) else 1.0) * 4.0 * a * (1.0 - a)   # BE2: hoch 2,0 statt 3,5 – der Ball bleibt im Bild
-	if w.get("bild") != null and is_instance_valid(w["bild"]):
+	var h := _wurf_h(w, a)
+	if w.get("bild") != null and is_instance_valid(w["bild"]) and (w["bild"] as Node).has_meta("neu"):
+		# 5.12. (Paul): neuer Pixel-Kopf; der Schweif folgt dem Bogen (frühere Lagen derselben Flugbahn)
+		var punkte: Array = []
+		var schritt := BrakkGeschossbild.SCHWEIF_ABSTAND * Werte.ZELLE / maxf(1.0, (w["von"] as Vector2).distance_to(w["nach"] as Vector2))
+		for i in BrakkGeschossbild.SCHWEIF + 1:
+			var ai := a - i * maxf(schritt, 0.02)
+			if ai < 0.0:
+				break
+			punkte.append(_zu3d((w["von"] as Vector2).lerp(w["nach"] as Vector2, ai), _wurf_h(w, ai)))
+		bild.setzen(w["bild"] as Node3D, punkte)
+	elif w.get("bild") != null and is_instance_valid(w["bild"]):
 		var kopf := (w["bild"] as Node3D).get_child(0) as Node3D
 		kopf.position = _zu3d(p, h)
 		((w["bild"] as Node3D).get_child(1) as Node3D).visible = false
 	if w.get("schatten") != null and is_instance_valid(w["schatten"]):
 		(w["schatten"] as Node3D).position = _zu3d(p, 0.03)
 		(w["schatten"] as Node3D).scale = Vector3.ONE * lerpf(0.6, 1.2, a)
+
+
+## Höhe eines Wurfs (Felder) beim Anteil `a` der Flugzeit.
+func _wurf_h(w: Dictionary, a: float) -> float:
+	return lerpf(0.5, 0.05, a) + (2.0 if bool(w["hoch"]) else 1.0) * 4.0 * a * (1.0 - a)   # BE2: hoch 2,0 statt 3,5 – der Ball bleibt im Bild
 
 
 func _schatten_bild() -> Node3D:
@@ -991,7 +1008,7 @@ func _einschlag_bild(wo: Vector2, h: float, g: Dictionary, an_brakk: bool) -> vo
 	var farbe := _farbe(art)
 	var sch := BrakkGeschossbild.schema_von(art)
 	var wand := karte != null and not karte.ist_frei(karte.zelle_bei(wo))
-	if an_brakk or bild == null or art == "plasma" or art == "hf_kugel" \
+	if an_brakk or bild == null \
 			or not bild.einschlag(_zu3d(wo, h), BrakkGeschossbild.farbe(sch) if sch != "" else farbe, wand):   # BE2: G4b-Sheets
 		_blitz(_zu3d(wo, h), farbe, 0.5 if art == "plasma" else (0.22 if an_brakk else 0.3))
 	if not an_brakk:

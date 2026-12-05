@@ -26,11 +26,18 @@ static func anvisiert(ego: Node) -> Node:
 	for g: Variant in e.spiel.ego_gegner():
 		if not is_instance_valid(g) or not g is Gegner or (g as Gegner).get("_tot") == true:
 			continue
+		# 5.12. (Paul, Absturz): Der Stellvertreter (TechnoZiel) kann eine schon freigegebene Einheit tragen –
+		# erst prüfen, dann zuweisen („Trying to assign invalid previously freed instance“).
+		var wer: Variant = g
+		if g is Order24.TechnoZiel:
+			wer = (g as Order24.TechnoZiel).get("einheit")
+			if not is_instance_valid(wer):
+				continue
 		var t: float = e._treffer_weite(g as Gegner, von, r, bis, EgoModus.SCHUSS_WEITE, 0.5)
 		if t > 0.0 and t < naechst:
 			naechst = t
-			_ziel = (g as Order24.TechnoZiel).einheit if g is Order24.TechnoZiel else g
-	return _ziel
+			_ziel = wer as Node
+	return _ziel if is_instance_valid(_ziel) else null
 
 
 ## Lebensbalken in der Ego-Sicht: nur der Anvisierte und Benannte bzw. Bosse (tragen den Nemesis-Umriss).

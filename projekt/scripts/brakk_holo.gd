@@ -531,8 +531,8 @@ func _gegner_im_blick() -> Node2D:
 ## Befehl 24: Brakk zielt auf Stellvertreter (Order24.TechnoZiel) – gemeint ist die Einheit dahinter.
 func _echt(e: Node) -> Node:
 	if e is Order24.TechnoZiel:
-		var ein: Einheit = (e as Order24.TechnoZiel).einheit
-		return ein if ein != null and is_instance_valid(ein) else null
+		var ein: Variant = (e as Order24.TechnoZiel).get("einheit")   # 5.12.: kann schon freigegeben sein – erst prüfen
+		return ein as Node if is_instance_valid(ein) else null
 	return e
 
 

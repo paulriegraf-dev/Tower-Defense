@@ -32,8 +32,11 @@ const SCHEMA := {
 	"plasma": [Color("000000"), Color("c8322e"), Color("b08fb0"), Color("eed7d1")],
 	"spur": [Color("000000"), Color("c87743"), Color("d2a866"), Color("ffffff")],
 }
-const ART_SCHEMA := {"laser": "technoclan", "sph": "myriaden", "hf_salve": "gefahr", "hf_doppel": "technoclan", "hf_plasma": "plasma"}
-const ART_GROESSE := {"laser": 0.15, "sph": 0.17, "hf_salve": 0.2, "hf_doppel": 0.18, "hf_plasma": 0.26}   # Felder
+## 5.12. (Paul): auch der Plasmaball der normalen Plasmawerfer, die Würfe (Mörser, Wallsprenger, Brandwurf; laufen über
+## "plasma") und die schwere Kugel des Herausforderers – vorher die alte Leuchtkugel aus Code.
+const ART_SCHEMA := {"laser": "technoclan", "sph": "myriaden", "hf_salve": "gefahr", "hf_doppel": "technoclan", "hf_plasma": "plasma",
+	"plasma": "plasma", "hf_kugel": "gefahr"}
+const ART_GROESSE := {"laser": 0.15, "sph": 0.17, "hf_salve": 0.2, "hf_doppel": 0.18, "hf_plasma": 0.26, "plasma": 0.28, "hf_kugel": 0.38}   # Felder
 
 static var _tex := {}
 var bg: Node                          # BrakkGeschosse
