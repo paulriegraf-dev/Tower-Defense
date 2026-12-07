@@ -628,6 +628,12 @@ func beginne_turm(z: Vector2i, m: Dictionary, stun: bool) -> void:
 	angriff = {"e": m["e"], "stun": stun, "turm": z, "art": str(m["art"])}
 
 
+## 7.12. (Paul 7.12., S1): Treffer eines MG-Nests (Sonde 7) beginnen – die Stufe-2-Karte der Besatzung wirkt auf die
+## Nest-Schüsse wie beim Geschützturm (Kaliber wirft vom Nest aus zurück, mit Sperre). Art "mg": keine Turm-Sonderfälle.
+func beginne_nest(z: Vector2i, e: Einheit, stun: bool) -> void:
+	angriff = {"e": e, "stun": stun, "turm": z, "art": "mg"}
+
+
 ## Lanzenturm mit Sperrfeuer: Bonus, wenn der Strahl dasselbe Hauptziel erneut trifft (1.0 = keiner).
 func lanze_sperrfeuer(z: Vector2i, ziel: Gegner) -> float:
 	var alt: Array = turm_sf.get(z, [0, 0])

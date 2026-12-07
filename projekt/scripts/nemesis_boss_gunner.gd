@@ -17,12 +17,14 @@ const SEIL := Color("7fe0ff")
 const NAH_ERSATZ := "sturmring"   # I-1: aus der Nähe statt des Jagdankers
 
 var phase2 := false
-var bunker_kiting := false          # I-6: Phase-2-Bunker mit Rückzug ins hintere Drittel (G2) – nicht mehr gewählt
-var _drittel := Vector2i.ZERO      # Phase 2: Spalten (relativ zur Mitte) des hinteren Drittels
+var bunker_kiting := true           # Boss-Präsenz 9 (7.12., Paul): Phase 2 wieder mit Bunker (zwei Wälle quer vor ihm)
+var bunker := {}                   # Boss-Präsenz 9: {"zellen", "achse", "c0", "deckung", "kanten"} – leer: kein Bunker
 var _saeule_ziel := Vector2.INF    # Brakks Lichtsäule, über die schon entschieden ist
 var _trick_gesagt := false
 var _gerissen := false             # Tumble, während der Anker fliegt
 var minigun_schaden := 0.0         # Prüfung (Anteile eines Treffers)
+var minigun_schuesse := 0          # Boss-Präsenz 5: abgefeuerte Geschosse der Minigun …
+var minigun_treffer := 0           # … und davon Treffer (Prüfung)
 var anker_treffer := 0
 var minigun_drin_zeit := 0.0       # I-8: so lange stand Brakk im Feuer der Minigun (s)
 var anker_gerissen := 0             # I-8: Jagdanker – Tumble riss das Seil
@@ -33,9 +35,9 @@ var _oben_t := 0.0
 var _ohne_sicht_t := 0.0
 var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
 const BLATT := "res://assets/neu/truppen/gun_boss.png"
-const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6}
+const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6, "bunker": 6}
 ## H3: Hauptangriffe mit Vorlauf (Klang, Ausholen; nach BOSS_ANSAGE_VORLAUF tippt der Name, die Markierung beginnt)
-const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve"}
+const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve", "bunker": "Bunkerfeuer"}
 
 
 ## H3: eigenes Boss-Blatt (schwere Schulterkanone), der Look der Person darauf.
@@ -57,6 +59,10 @@ func angriff_name(art: String) -> String:
 	return tr(str(NAMEN.get(art, "")))
 
 
+func geschoss_art() -> String:
+	return "hf_leucht"   # Boss-Präsenz 7: Leuchtspur-Kugel (Minigun, Salven, Ringe)
+
+
 func abstand(grund: float) -> float:
 	return grund * Werte.BOSS_GUNNER_ABSTAND_MAL   # I-6: auch in Phase 2 (kein Rückzug ins Drittel mehr)
 
@@ -71,14 +77,21 @@ func sprung_anteil(_grund: float) -> float:
 
 ## I-5 (27.11., Paul): auf Rand-Kronen höchstens alle BOSS_GUNNER_KRONE_AB s (vorher nie auf Wälle).
 func wall_abkling() -> float:
-	return Werte.BOSS_GUNNER_KRONE_AB
+	return 999.0 if not bunker.is_empty() else Werte.BOSS_GUNNER_KRONE_AB   # Boss-Präsenz 9: mit Bunker bleibt er unten dahinter
 
 
 func feld_ok(z: Vector2i) -> bool:
-	if not bunker_kiting or not phase2 or not h.kampfplatz.aktiv():   # I-6: das hintere Drittel gilt nur noch mit Bunker-Kiting (aus)
+	if bunker.is_empty() or not h.kampfplatz.aktiv():
 		return true
-	var x := z.x - h.kampfplatz.mitte.x
-	return x >= _drittel.x and x <= _drittel.y
+	var hier := o24.karte.zelle_bei(h.einheit.position)
+	return _hinter_bunker(z) or not _hinter_bunker(hier)   # Boss-Präsenz 9: steht er hinter dem Bunker, bleibt er dort
+
+
+## Boss-Präsenz 9: liegt das Feld auf seiner Seite der Bunkerlinie (mindestens ein Feld dahinter)?
+func _hinter_bunker(z: Vector2i) -> bool:
+	var achse: Vector2i = bunker["achse"]
+	var c0: Vector2i = bunker["c0"]
+	return (z.x - c0.x) * achse.x + (z.y - c0.y) * achse.y <= -1
 
 
 func gewichte(abstand_felder: float, _letzte: Array) -> Dictionary:
@@ -102,13 +115,15 @@ func abfolge(phase2: bool) -> Array:
 	if not phase2:
 		return [s("anker", f, b, anker), s("sturmring", f, b, {"druck": true}), s("salve4", f, b, {"druck": true}), s("salve4", f, b, {"druck": true}),
 			s("sturmring", f, b), s(["anker", "salve4"], f, b, anker)]
+	if bunker_kiting:   # Boss-Präsenz 9 (7.12., Paul): jeder zweite Schritt eine Salvensequenz aus dem Bunker
+		return [s("bunker", f, b), s("salve4", f, b), s("bunker", f, b), s("anker", f, b, anker), s("bunker", f, b), s("sturmring", f, b)]
 	return [s("sturmring", f, b, {"druck": true}), s("salve4", f, b, {"druck": true}), s("anker", f, b, anker), s("salve4", f, b), s("salve4", f, b),
 		s("sturmring", f, b), s(["kronesprung", "salve4"], f, b)]
 
 
 ## I-6: Phase 2 beginnt mit Sprung auf eine Rand-Krone → Jagdanker (22 Felder) → Minigun.
 func eroeffnung(phase2: bool) -> Array:
-	if not phase2:
+	if not phase2 or bunker_kiting:   # Boss-Präsenz 9: mit Bunker beginnt Phase 2 gleich mit der Abfolge
 		return []
 	var e := s("anker", Werte.BOSS_GUNNER_FENSTER * Werte.BOSS_ABFOLGE_P2_FENSTER, Werte.BOSS_GUNNER_BEWEGUNG,
 		{"krone": true, "dann": "minigun", "dann_sek": Werte.BOSS_GUNNER_DANN_MINIGUN_SEK, "dann_fuer": "anker"})
@@ -121,6 +136,8 @@ func kann(art: String, abstand_felder: float) -> bool:
 			return true   # I-1: nie überspringen – aus der Nähe wird er zum Sturmring (ersatz), aus der Ferne läuft er erst an
 		"salve5":
 			return phase2
+		"bunker":   # Boss-Präsenz 9: nur mit stehendem Bunker; aus der Nähe ersetzt (ersatz)
+			return phase2 and _bunker_steht()
 		"sprint":
 			return not phase2   # G2-4: Sprint-Salve nur in Phase 1 (in Phase 2 hält er das hintere Drittel)
 		"kronesprung":
@@ -183,6 +200,7 @@ func beginne(art: String) -> bool:
 			a["teil"] = "typ"
 			a["phase"] = "sturm_lauf"
 			a["ring_nr"] = 0
+			bild.ausholen("sturmring")   # Boss-Präsenz 1d: vorgebeugter Anlauf
 			if e.zustand == Einheit.Zustand.AUF_POSTEN:
 				_herab_springen(a)   # I-5: der Sturm beginnt mit dem Absprung von der Krone
 			return true   # (H3: der Klang kam im Vorlauf)
@@ -200,6 +218,12 @@ func beginne(art: String) -> bool:
 			e.set_meta("hebt_ab", -0.12)   # er duckt sich
 			bg._balken(bg._zu3d(e.position, 0.07), bg._zu3d(a["nach"] as Vector2, 0.07), ROT, 0.05, _bg(Werte.BOSS_GUNNER_SPRINT_ANSAGE))
 			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
+			return true
+		"bunker":   # Boss-Präsenz 9: hinter den Wall, dann Salven an wechselnden Kanten
+			a["teil"] = "typ"
+			a["phase"] = "bunker_hin"
+			a["nr"] = 0
+			_protokoll("bunker_hin")
 			return true
 		"salve5":
 			a["um"] = Werte.BOSS_GUNNER_SALVE5_ANSAGE
@@ -294,6 +318,8 @@ func _anker_ansage(ton: bool = true) -> void:
 
 ## I-1: Steht Brakk näher als BOSS_GUNNER_ANKER_MIN, wird der Jagdanker zum Sturmring.
 func ersatz(art: String, abstand: float) -> Array:
+	if art == "bunker" and abstand < Werte.BOSS_GUNNER_BUNKER_NAH:
+		return [_raus_art(abstand), ""]   # Boss-Präsenz 9: Brakk ist zu nah – er verlässt den Bunker
 	if art == "anker" and abstand < Werte.BOSS_GUNNER_ANKER_MIN:
 		return [NAH_ERSATZ, ""]
 	if art == "sturmring" and abstand > Werte.BOSS_GUNNER_STURM_FERN:
@@ -366,7 +392,7 @@ func _schussring(nr: int) -> void:
 	for i in n:
 		var r := Vector2.RIGHT.rotated(TAU * (float(i) + 0.5 * float(nr % 2)) / float(n))
 		var punkt := h.einheit.position + r * Werte.BOSS_GUNNER_RING_WEITE * Werte.ZELLE
-		bg.schiesse("hf_salve", h.einheit.position + r * 0.3 * Werte.ZELLE, 0.4, h.schaden() * Werte.BOSS_GUNNER_RING_ANTEIL, "herausforderer", h.quelle(), 1.0, punkt)
+		bg.schiesse(geschoss_art(), h.einheit.position + r * 0.3 * Werte.ZELLE, 0.4, h.schaden() * Werte.BOSS_GUNNER_RING_ANTEIL, "herausforderer", h.quelle(), 1.0, punkt)
 		var g: Dictionary = bg.geschosse.back()
 		g["gruppe"] = h._salven
 		g["flach"] = true
@@ -381,7 +407,7 @@ func _salve5_schuss() -> void:
 	if not Nemesis.lebt(h.einheit) or k == null:
 		return
 	var r := (k.position - h.einheit.position).normalized()
-	bg.schiesse("hf_salve", h._muendung(r), h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_SALVE5_ANTEIL, "herausforderer", h.quelle(), 1.0, k.position)
+	bg.schiesse(geschoss_art(), h._muendung(r), h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_SALVE5_ANTEIL, "herausforderer", h.quelle(), 1.0, k.position)
 	h._an_der_wand_enden(bg.geschosse.back() as Dictionary)
 	Ton.am_ort(spiel, "tc-blaster", h.einheit.position)
 	_protokoll("salve5_schuss")
@@ -400,7 +426,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			if nr < Werte.BOSS_GUNNER_SPRINT_SCHUESSE and t >= Werte.BOSS_GUNNER_SPRINT_SEK * (float(nr) + 0.5) / float(Werte.BOSS_GUNNER_SPRINT_SCHUESSE):
 				a["schuss"] = nr + 1
 				var r := (k.position - e.position).normalized()
-				bg.schiesse("hf_salve", h._muendung(r), h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_SPRINT_ANTEIL, "herausforderer", h.quelle(), 1.0, k.position)
+				bg.schiesse(geschoss_art(), h._muendung(r), h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_SPRINT_ANTEIL, "herausforderer", h.quelle(), 1.0, k.position)
 				h._an_der_wand_enden(bg.geschosse.back() as Dictionary)
 				Ton.am_ort(spiel, "tc-blaster", e.position)
 				_protokoll("sprint_schuss", {"nr": nr})
@@ -411,6 +437,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 		"ringe":
 			if t >= Werte.BOSS_GUNNER_RING_TAKT * Werte.BOSS_GUNNER_RING_ZAHL:
 				h.fenster()
+		"bunker_hin", "bunker_tritt", "bunker_salve", "bunker_zurueck":
+			_bunker_weiter(dt, k)
 		"salve4_seit":   # I-3: 2-Felder-Seitschritt vor der zweiten 4er-Salve
 			var f := clampf(t / Werte.BOSS_GUNNER_SALVE4_SEIT_SEK, 0.0, 1.0)
 			e.position = (a["von"] as Vector2).lerp(a["nach"] as Vector2, f)
@@ -449,11 +477,10 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			else:
 				h._laufe(dt, k, 0.8, h.tempo() * Werte.BOSS_GUNNER_STURM_TEMPO)
 		"sturm_ansage":
-			var rot := 0.55 + 0.45 * sin(t * 26.0)
-			e._sprite.modulate = Color(1.0, 1.0 - 0.75 * rot, 1.0 - 0.75 * rot)
+			h.telegraph(t)   # Boss-Präsenz 1a
 			e.position = (a["von"] as Vector2).lerp(a["nach"] as Vector2, clampf(t / Werte.BOSS_GUNNER_STURM_ANSAGE, 0.0, 1.0))
 			if t >= Werte.BOSS_GUNNER_STURM_ANSAGE:
-				e._sprite.modulate = Color.WHITE
+				h.telegraph_aus()
 				a["angesagt"] = Werte.BOSS_GUNNER_STURM_ANSAGE
 				h.ansage_treffer()   # H3
 				bild.abfeuern("sturmring")
@@ -533,32 +560,76 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			bg._balken(bg._zu3d(h._muendung((p - e.position).normalized()), h._hoehe_er() + 0.4), bg._zu3d(p, h.ziel_h()), SEIL.lightened(0.2), 0.12, _bg(dt * 1.5))
 			if f >= 1.0:
 				h.fenster(fenster_mal("anker"))
-		"an":
+		"an":   # Boss-Präsenz 5: Anlauf – der Lauf dreht, Funken an der Mündung, Kegel am Boden in Schussrichtung (blau)
 			e._sprite.bewegt(false)
+			var r0 := (k.position - e.position).normalized()
+			a["strom"] = r0
+			_minigun_kegel(r0, Werte.BOSS_TELEGRAPH_BLAU, dt)
+			if int(t * 14.0) != int((t - dt) * 14.0):
+				bg.aufblitzen(h._muendung(r0), Color("ffd27a"), h._hoehe_er(), lerpf(0.35, 0.7, t / Werte.BOSS_GUNNER_MINIGUN_ANLAUF))
 			if t >= Werte.BOSS_GUNNER_MINIGUN_ANLAUF:
 				h.ansage_treffer()   # H3
 				bild.abfeuern("minigun")
 				a["phase"] = "feuer"
 				a["t"] = 0.0
+				a["takt"] = 0.0
 				a["angesagt"] = Werte.BOSS_GUNNER_MINIGUN_ANLAUF
-		"feuer":
+		"feuer":   # Boss-Präsenz 5 (7.12., Paul): echter Geschossstrom statt tickendem Schaden
 			if e.zustand != Einheit.Zustand.AUF_POSTEN:   # I-5: auf der Krone steht er
 				h._laufe(dt, k, 2.0, h.tempo() * Werte.BOSS_GUNNER_MINIGUN_TEMPO)
-			var d := e.position.distance_to(k.position) / Werte.ZELLE
-			var r := (k.position - e.position).normalized()
-			var drin := d <= Werte.BOSS_GUNNER_MINIGUN_WEITE and o24.karte.sicht_frei(e.position, k.position)
-			if int(t * 10.0) != int((t - dt) * 10.0):   # Leuchtspur alle 0,1 s
-				var bis := k.position if drin else e.position + r * Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE
-				bg.leuchtspur(bg._zu3d(h._muendung(r), h._hoehe_er()), bg._zu3d(bis, h.ziel_h() if drin else h._hoehe_er()), Color("ffd27a"), 0.025, _bg(0.06))   # 2.12. (BE2): mit hellem Kopf
+			var zu := (k.position - e.position).normalized()
+			var strom: Vector2 = a.get("strom", zu)
+			var dreh := deg_to_rad(Werte.BOSS_GUNNER_MINIGUN_DREH) * dt   # er schwenkt höchstens so schnell nach: quer laufen schlägt ihn
+			strom = strom.rotated(clampf(strom.angle_to(zu), -dreh, dreh))
+			a["strom"] = strom
+			bild.blick = strom   # Boss-Präsenz 2: Front-Blatt folgt dem Strom
+			_minigun_kegel(strom, Werte.BOSS_TELEGRAPH_ROT, dt)
+			a["takt"] = float(a.get("takt", 0.0)) + dt
+			while float(a["takt"]) >= Werte.BOSS_GUNNER_MINIGUN_TAKT:
+				a["takt"] = float(a["takt"]) - Werte.BOSS_GUNNER_MINIGUN_TAKT
+				_minigun_schuss(strom, k)
+			if int(t * 10.0) != int((t - dt) * 10.0):
 				Ton.am_ort(spiel, "minigun", e.position, "tc-pistol")
-			if drin and k.unverwundbar <= 0.0:
-				var menge := Werte.BOSS_GUNNER_MINIGUN_JE_SEK * (1.0 + clampf(t / Werte.BOSS_GUNNER_MINIGUN_STEIGT, 0.0, 1.0)) * dt
-				_treffe(menge, e.position, false)
-				minigun_schaden += menge
 			var feuer_sek := (float(a["sek"]) - Werte.BOSS_GUNNER_MINIGUN_ANLAUF) if a.has("sek") else Werte.BOSS_GUNNER_MINIGUN_SEK   # I-1: gekoppelt inklusive Anlauf
 			if t >= feuer_sek:   # G2-2: gekoppelt nach dem Anker kürzer
 				_protokoll("minigun_ende", {"schaden": minigun_schaden})
 				h.fenster()
+
+
+## Boss-Präsenz 5: ein Geschoss des Stroms – Richtung `strom` mit kleiner Streuung, fliegt sichtbar (Leuchtspur-Kopf) bis
+## zur Reichweite der Minigun oder zur nächsten Wand; jedes dritte wirft eine Hülse aus.
+func _minigun_schuss(strom: Vector2, k: Kommandant) -> void:
+	var e := h.einheit
+	var r := strom.rotated(deg_to_rad(randf_range(-0.5, 0.5) * Werte.BOSS_GUNNER_MINIGUN_STREU))
+	var m := h._muendung(r)
+	var vor := bg.geschosse.size()
+	var d := maxf(1.0, m.distance_to(k.position))
+	bg.schiesse(geschoss_art(), m, h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_MINIGUN_ANTEIL, "herausforderer", h.quelle(), 1.0, m + r * d)
+	if bg.geschosse.size() == vor:
+		return
+	var g: Dictionary = bg.geschosse.back()
+	var lang := minf(bg._bahn_ende(m, r, d), Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE)   # bis zur Reichweite oder Mauer …
+	var wand := bg._lichtwand(m, m + r * lang)
+	if wand != Vector2.INF:
+		lang = minf(lang, maxf(1.0, m.distance_to(wand)))   # … oder bis zur Lichtwand
+	g["lang"] = lang
+	g["tempo"] = 8.0 / maxf(0.05, Werte.BOSS_GUNNER_MINIGUN_FLUG) * Werte.ZELLE / Werte.SPIELTEMPO   # brakk_geschosse rechnet in seinen Sekunden
+	g["zaehl"] = "minigun"
+	g["bei_treffer"] = _minigun_traf
+	h._an_der_wand_enden(g)
+	minigun_schuesse += 1
+	if minigun_schuesse % 3 == 0:
+		bg.bild.huelse(bg._zu3d(e.position, h._hoehe_er() - 0.1), Vector3(-r.y, 0.0, r.x) * (1.0 if randf() < 0.5 else -1.0))
+
+
+func _minigun_traf(menge: float) -> void:
+	minigun_schaden += menge / maxf(0.001, h.schaden())   # in Anteilen eines Treffers (Prüfung)
+	minigun_treffer += 1
+
+
+## Boss-Präsenz 5: Kegel am Boden in Schussrichtung (Anlauf blau, Feuer rot), Breite der Streuung, bis zur Reichweite.
+func _minigun_kegel(r: Vector2, farbe: Color, dt: float) -> void:
+	bg.kegel_bild(h.einheit.position, r, maxf(3.0, Werte.BOSS_GUNNER_MINIGUN_STREU), Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE, farbe, _bg(dt * 1.5))
 
 
 ## I-2: Der Schlag des Sturmrings (wie der Sturm: rückwärts tumbeln oder springen).
@@ -702,7 +773,7 @@ func _nachladen_zeigen() -> void:
 ## Ab der dritten Lichtsäule: mit 50 % aus dem Kreis tumbeln.
 func immer(_dt: float, _k: Kommandant) -> void:
 	bild.weiter(_dt)   # H3
-	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()
 	_nachladen_zeigen()
 	_krone_pflegen(_dt, _k)   # I-5
@@ -736,9 +807,8 @@ func immer(_dt: float, _k: Kommandant) -> void:
 		spiel.melde(tr("%s: „Den Trick kenne ich.“") % str(h.person["name"]), 3.0)
 
 
-## Phase 2: ins hintere Drittel (von Brakk aus gesehen), dort fallen drei Bunker.
-## I-6 (27.11., Paul): Phase 2 ohne Bunker-Kiting (die Eröffnung bringt ihn auf eine Krone); der alte Bunker-Abwurf
-## bleibt im Code (_bunker_abwerfen), wird aber nicht gewählt.
+## Phase 2. Boss-Präsenz 9 (7.12., Paul): zwei 2×1-Erdwälle fallen quer zur Linie Boss→Brakk, BOSS_GUNNER_BUNKER_ABSTAND
+## Felder vor ihm, mit BOSS_GUNNER_BUNKER_LUECKE Feldern Lücke (ersetzt die drei festen Bunker im hinteren Drittel).
 func wut() -> void:
 	phase2 = true
 	if bunker_kiting:
@@ -749,15 +819,135 @@ func _bunker_abwerfen() -> void:
 	var kp := h.kampfplatz
 	if not kp.aktiv():
 		return
-	var west := _brakk().position.x > o24.karte.mitte(kp.mitte).x
-	var d := Werte.BOSS_GUNNER_DRITTEL
-	_drittel = d if west else Vector2i(-1 - d.y, -1 - d.x)
-	for i in Werte.BOSS_GUNNER_BUNKER.size():
-		var r: Vector2i = Werte.BOSS_GUNNER_BUNKER[i]
-		if not west:
-			r = Vector2i(-1 - r.x, r.y)   # gespiegelt
-		kp.abwerfen(kp.mitte + r, Werte.KAMPFPLATZ_SCHATTEN_SEK + Werte.KAMPFPLATZ_FALL_TAKT * float(i / 2), Callable())
-	_protokoll("bunker", {"west": west})
+	var karte: Karte = o24.karte
+	var b := karte.zelle_bei(h.einheit.position)
+	var d := karte.zelle_bei(_brakk().position) - b
+	var achse := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	if achse == Vector2i.ZERO:
+		achse = Vector2i.RIGHT
+	var quer := Vector2i(-achse.y, achse.x)
+	if randf() < 0.5:
+		quer = -quer   # hinter welchem der beiden Wälle er steht
+	var l := Werte.BOSS_GUNNER_BUNKER_LUECKE
+	var weit := roundi(Werte.BOSS_GUNNER_BUNKER_ABSTAND)
+	for versuch: Vector2i in [Vector2i(weit, 0), Vector2i(weit, 1), Vector2i(weit, -1), Vector2i(weit - 1, 0), Vector2i(weit + 1, 0), Vector2i(weit, 2), Vector2i(weit, -2), Vector2i(weit - 1, 1), Vector2i(weit - 1, -1)]:
+		var c0 := b + achse * versuch.x + quer * versuch.y   # erstes Feld der Lücke
+		var zellen: Array[Vector2i] = [c0 - quer, c0 - quer * 2, c0 + quer * l, c0 + quer * (l + 1)]
+		var deckung := c0 - achse - quer   # hinter dem ersten Wall (zwischen seinen beiden Feldern)
+		var kanten: Array[Vector2i] = [c0 - achse, c0 - achse - quer * 3]   # Lücke und Außenkante, wechselnd
+		if not zellen.all(func(z: Vector2i) -> bool: return kp.im_innern(z) and karte.ist_frei(z) and karte.zelle_bei(_brakk().position) != z):
+			continue
+		if not h._begehbar(deckung) or not h._begehbar(deckung - quer) or not h._begehbar(kanten[0]):
+			continue
+		if not h._begehbar(kanten[1]) or not kp.im_innern(kanten[1]):
+			kanten = [kanten[0]]   # am Rand nur die Lücke
+		bunker = {"zellen": zellen, "achse": achse, "quer": quer, "c0": c0,
+			"deckung": (karte.mitte(deckung) + karte.mitte(deckung - quer)) * 0.5, "kanten": kanten.map(func(z: Vector2i) -> Vector2: return karte.mitte(z))}
+		for i in zellen.size():
+			kp.abwerfen(zellen[i], Werte.KAMPFPLATZ_SCHATTEN_SEK + Werte.KAMPFPLATZ_FALL_TAKT * float(i / 2), Callable())
+		_protokoll("bunker", {"zellen": zellen, "achse": achse})
+		return
+	_protokoll("bunker_kein")
+
+
+## Boss-Präsenz 9: steht wenigstens einer der beiden Wälle noch (Sprengladung)?
+func _bunker_steht() -> bool:
+	if bunker.is_empty() or not h.kampfplatz.aktiv():
+		return false
+	var zellen: Array = bunker["zellen"]
+	return zellen.any(func(z: Vector2i) -> bool: return o24.karte.inhalt(z) == Karte.WALL)
+
+
+## Boss-Präsenz 9: Brakk zu nah – aus der Nähe der Sturmring, sonst der Jagdanker (ab BOSS_GUNNER_ANKER_MIN).
+func _raus_art(abstand: float) -> String:
+	return "anker" if abstand >= Werte.BOSS_GUNNER_ANKER_MIN else NAH_ERSATZ
+
+
+## Boss-Präsenz 9: Salvensequenz aus dem Bunker – hin in die Deckung, BOSS_GUNNER_BUNKER_SALVEN-mal: in
+## BOSS_GUNNER_BUNKER_TRITT s an eine Wallkante (wechselnd Lücke/Außenkante), 5er-Salve, zurück, BOSS_GUNNER_BUNKER_PAUSE s;
+## danach das Fenster. Kommt Brakk näher als BOSS_GUNNER_BUNKER_NAH: Sturmring oder Jagdanker, er verlässt den Bunker.
+func _bunker_weiter(dt: float, k: Kommandant) -> void:
+	var a := h.angriff
+	var t := float(a["t"])
+	var e := h.einheit
+	var abstand := e.position.distance_to(k.position) / Werte.ZELLE
+	if abstand < Werte.BOSS_GUNNER_BUNKER_NAH and str(a["phase"]) != "bunker_salve":
+		var raus := _raus_art(abstand)
+		_protokoll("bunker_raus", {"abstand": abstand, "nr": int(a["nr"]), "art": raus})
+		if h.darf_beginnen(raus, abstand):
+			h.beginne_angriff(raus)
+		else:
+			h.fenster()   # H-6: der Boden ist markiert (Säule, Klon) – kein Sturmring, er bricht nur ab
+		return
+	if bunker.is_empty():
+		h.fenster()
+		return
+	var deckung: Vector2 = bunker["deckung"]
+	var kanten: Array = bunker["kanten"]
+	var kante: Vector2 = kanten[int(a["nr"]) % kanten.size()]
+	match str(a["phase"]):
+		"bunker_hin":   # in die Deckung (höchstens 4 s, dann von dort, wo er steht)
+			var weg := deckung - e.position
+			var schritt := h.tempo() * Werte.ZELLE * dt
+			if weg.length() <= schritt or t >= 4.0:
+				e.position = deckung if weg.length() <= schritt else e.position
+				e._sprite.bewegt(false)
+				_protokoll("bunker_deckung", {"dauer": t, "da": weg.length() <= schritt})
+				a["von"] = e.position
+				_bunker_tritt(a)
+			else:
+				var nach := e.position + weg.normalized() * schritt
+				if not h._begehbar(o24.karte.zelle_bei(nach)):   # Umweg um ein Hindernis: dem Weg der Karte nach
+					var karte: Karte = o24.karte
+					var hier := karte.zelle_bei(e.position)
+					var pfad := karte.einheiten_weg(hier, karte.zelle_bei(deckung))
+					var naechstes := hier
+					for z: Vector2i in pfad:
+						if z != hier:
+							naechstes = z
+							break
+					nach = e.position + (karte.mitte(naechstes) - e.position).limit_length(schritt)
+				e.position = nach
+				e._sprite.bewegt(true)
+		"bunker_tritt":   # an die Kante – die Telegraph-Ansage läuft
+			var f := clampf(t / Werte.BOSS_GUNNER_BUNKER_TRITT, 0.0, 1.0)
+			e.position = (a["von"] as Vector2).lerp(kante, f)
+			h.telegraph(t)
+			if f >= 1.0:
+				h.telegraph_aus()
+				e._sprite.bewegt(false)
+				if int(a["nr"]) == 0:
+					a["angesagt"] = Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_GUNNER_BUNKER_TRITT
+					h.ansage_treffer()   # H3
+				bild.abfeuern("bunker")
+				for i in 5:
+					bg.spaeter(_bg(Werte.BOSS_GUNNER_SALVE5_TAKT * i), _salve5_schuss)
+				_protokoll("bunker_salve", {"nr": int(a["nr"]), "kante": kante})
+				a["phase"] = "bunker_salve"
+				a["t"] = 0.0
+		"bunker_salve":
+			if t >= Werte.BOSS_GUNNER_SALVE5_TAKT * 5.0:
+				a["nr"] = int(a["nr"]) + 1
+				if int(a["nr"]) >= Werte.BOSS_GUNNER_BUNKER_SALVEN:
+					_protokoll("bunker_ende")
+					h.fenster()
+					return
+				a["phase"] = "bunker_zurueck"
+				a["t"] = 0.0
+				a["von"] = e.position
+		"bunker_zurueck":   # zurück in die Deckung, dort warten bis BOSS_GUNNER_BUNKER_PAUSE
+			e.position = (a["von"] as Vector2).lerp(deckung, clampf(t / Werte.BOSS_GUNNER_BUNKER_TRITT, 0.0, 1.0))
+			e._sprite.bewegt(t < Werte.BOSS_GUNNER_BUNKER_TRITT)
+			if t >= maxf(Werte.BOSS_GUNNER_BUNKER_PAUSE - Werte.BOSS_GUNNER_BUNKER_TRITT, Werte.BOSS_GUNNER_BUNKER_TRITT):
+				a["von"] = e.position
+				_bunker_tritt(a)
+
+
+func _bunker_tritt(a: Dictionary) -> void:
+	a["phase"] = "bunker_tritt"
+	a["t"] = 0.0
+	bild.ausholen("bunker")
+	Ton.am_ort(spiel, "boss_telegraph", h.einheit.position, "tc-arc")
 
 
 ## I-8 (27.11., Paul): Zählung des Technogunners für Tafel und Protokoll.
@@ -768,5 +958,6 @@ func zaehlung_extra() -> Dictionary:
 
 ## Duell vorbei: der Reichweitenring verschwindet.
 func ende() -> void:
+	bunker = {}
 	bild.ende()
 	reichweite_weg()

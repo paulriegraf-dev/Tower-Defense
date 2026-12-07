@@ -463,6 +463,8 @@ func _geschoss_weiter(g: Dictionary, dt: float, z: Dictionary) -> bool:
 		if p.distance_to(z["pos"]) <= float(g["radius"]) + Werte.BRAKK_RUMPF * Werte.ZELLE:
 			getroffen += 1
 			_treffe_gezaehlt(str(g.get("zaehl", "")), float(g["schaden"]), str(g["typ"]), str(g["quelle"]), von, true)   # H-11: Treffer zählen unter ihrer Art
+			if g.has("bei_treffer"):
+				(g["bei_treffer"] as Callable).call(float(g["schaden"]))   # Boss-Präsenz 5: der Schütze zählt mit (Minigun)
 			_einschlag_bild(p, _hoehe(g, von.distance_to(p)), g, true)
 			if g.has("gruppe"):   # 26.11.: die Salve des Herausforderers trifft nur einmal (I-3: höchstens „gruppe_max“-mal)
 				var schon := int(gruppen_treffer.get(g["gruppe"], 0)) + 1
@@ -722,8 +724,10 @@ func _farbe(art: String) -> Color:
 			return Color("ff8ad8")
 		"sph":
 			return Color("ff4fd8")
-		"hf_salve":
+		"hf_salve", "hf_bolzen":
 			return Color("ff2a2a")
+		"hf_leucht":
+			return Color("ffd27a")   # Boss-Präsenz 7: Leuchtspur des Technogunners
 		"hf_kugel":
 			return Color("ff6a2a")
 		"hf_plasma":
@@ -920,7 +924,7 @@ func _geschoss_bild_setzen(g: Dictionary) -> void:
 		(g["schatten"] as Node3D).scale = Vector3.ONE * lerpf(0.6, 1.2, clampf(s / maxf(1.0, float(g["lang"])), 0.0, 1.0))
 	if (n as Node).has_meta("neu"):
 		var punkte: Array = []
-		for i in BrakkGeschossbild.SCHWEIF + 1:
+		for i in int((n as Node).get_meta("schweif", BrakkGeschossbild.SCHWEIF)) + 1:   # Boss-Präsenz 7: Boss-Köpfe mit längerem Schweif
 			var si := s - i * BrakkGeschossbild.SCHWEIF_ABSTAND * Werte.ZELLE
 			if si < 0.0:
 				break

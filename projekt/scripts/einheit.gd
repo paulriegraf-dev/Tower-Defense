@@ -49,6 +49,8 @@ var klon := false                   # aus der Klonmaschine (wird nicht noch einm
 var _schutz_rest := 0.0             # 25.11. (N3): Spawnschutz – so lange (Spielsekunden) prallt jeder Schaden ab
 var ring_schild := 0.0             # 19.11.: Brakk-Mode, Zeitlupe mit Wallring – Schild (Lebenspunkte) …
 var ring_schild_bis := 0           # … bis zu diesem Zeitpunkt (ms, Echtzeit)
+var heil_schild := 0.0             # 7.12. (Paul 7.12., F1): Schild aus dem Heilpuls der Sonde 7 (Lebenspunkte; die Zeit führt FigurSonde)
+var entzug_schild := 0.0           # 7.12. (Paul 7.12., I1): Schild aus dem Entzugspuls – fängt Schaden zuerst ab, bis Rundenende
 var _gefolgt := false
 var wach_turm := Karte.KEINE        # 21.11. (Paul): Werkschutz eines Truppenturms – nimmt keine Stellung …
 var wach_ziel := Karte.KEINE        # … geht nur zu diesem Feld (bedrohter Checkpoint oder zurück zum Turm)
@@ -393,6 +395,8 @@ func _physics_process(_takt: float) -> void:
 		Zustand.AUF_POSTEN:
 			# Von oben: mehr Reichweite und Schuss über das eigene Wallstück hinweg. Fremde Erdwälle versperren die Sicht.
 			var weite: float = (daten["reichweite"] + karte.posten_bonus(posten_zelle, daten) + float(get_meta("wall_reichweite", 0.0))) * Werte.ZELLE   # 22.11.: Nemesis – Mauerkletterer +1,5
+			if im_nest() and spiel.mg_stellung.stoss_an():
+				weite = spiel.mg_reichweite(posten_zelle) * Werte.ZELLE   # 7.12. (Paul 7.12., S1): das MG-Nest zielt mit seiner eigenen Reichweite
 			_sprite.bewegt(false)
 			# Alle Gegner weg, aber ein Checkpoint ist noch verloren: Die nächste Truppe verlässt dafür ihre Stellung.
 			_posten_check -= delta
@@ -422,6 +426,8 @@ func _physics_process(_takt: float) -> void:
 				var leit: Gegner = spiel.stufenwerk.leitziel(posten_zelle, position, weite)   # 06.12.: Feuerleitung im Turm daneben
 				if leit != null:
 					oben_ziel = leit
+			if im_nest():
+				oben_ziel = spiel.mg_stellung.nest_ziel(self, posten_zelle, weite, oben_ziel)   # 7.12. (S1): Scharfschütze im Nest – zähestes Ziel
 			if oben_ziel == null:
 				oben_ziel = spiel.zonenbau_in_reichweite(position, weite, false, posten_zelle)
 			# Aufräumen: Nichts kommt mehr nach und von hier oben ist kein Ziel zu treffen – absteigen und hinterher.
@@ -707,6 +713,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 		pause /= Werte.FEUERLEITUNG_TAKT   # 29.11.
 	if sturm_bis > 0.0:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])   # Losschlagen: rascher feuern
+	pause *= spiel.namhaft.takt_faktor(self)   # 7.12. (Paul 7.12., S2): Namhafter in der Nähe, Elite-Bollwerk
 	_abkling = pause
 	if zustand == Zustand.IM_TURM:
 		spiel.stufenwerk._zaehle("besatzung_schuss")
@@ -731,7 +738,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 		if doppelt:
 			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "marke", "ziel": ziel, "muendung": muendung})
 		return
-	if faehigkeit == "durchschuss" and ziel is Gegner:
+	if (faehigkeit == "durchschuss" or spiel.namhaft.durchschlag(self)) and ziel is Gegner:   # 7.12. (S2): Elite-Phantomschütze
 		var linie_start := muendung if _spiegel_punkt != Vector2.INF and not oben else position
 		var richtung := (ziel.position - linie_start).normalized()
 		_durchschuss(linie_start, richtung, muendung, farbe, stun)
@@ -961,6 +968,8 @@ func _gehe(delta: float) -> bool:
 		return true
 	var schritt: float = daten["tempo"] * Werte.ZELLE * delta * (float(Werte.KOMMANDANT["sturm_tempo"]) if sturm_bis > 0.0 else 1.0)
 	schritt *= karte.boden_tempo(position)   # 18.11.: Sumpf bremst, Eis beschleunigt (auch Brakk)
+	if has_meta("brakk_gebremst"):
+		schritt *= Werte.PLASMAGEL_TEMPO   # 7.12. (Ringe): Befehl 24 – von Brakks Gel gebremst (Order24.TechnoZiel.ablauf)
 	var ziel := _punkte[0]
 	if absf(ziel.x - position.x) > 1.0:
 		_sprite.flip_h = ziel.x < position.x
@@ -1020,6 +1029,16 @@ func nimm_schaden(menge: float) -> void:
 	menge *= f
 	if zustand == Zustand.AUF_POSTEN:
 		menge *= 1.0 - Werte.STELLUNG_DECKUNG   # Patch 16.11.: Deckung in der Stellung
+	menge *= spiel.namhaft.schutz_faktor(self)   # 7.12. (Paul 7.12., S2): hinter einem Elite-Bollwerk
+	# 7.12. (Zusammenführung M1): erst die Faktoren (Kuppel, Deckung, Bollwerk), dann die Schilde aus F1 und I1
+	if heil_schild > 0.0:
+		var ab_h := minf(heil_schild, menge)   # 7.12. (F1): Heilpuls-Schild fängt zuerst ab
+		heil_schild -= ab_h
+		menge -= ab_h
+	if entzug_schild > 0.0:
+		var ab_e := minf(entzug_schild, menge)   # 7.12. (Paul 7.12., I1): Schild aus dem Entzugspuls (Heilturm Stufe 4)
+		entzug_schild -= ab_e
+		menge -= ab_e
 	leben -= menge
 	_treffer = 0.08
 	queue_redraw()

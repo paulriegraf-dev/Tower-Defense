@@ -9,10 +9,10 @@ extends CanvasLayer
 const HOLO := Color("6ee6ff")
 const HOLO_TEXT := Color("c8f4ff")
 const GRUND := Color(0.03, 0.10, 0.16, 0.92)
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const TIPP_TEMPO := 60.0
-const LICHTER := [[35, 40, 6, Color("6cecfe")], [49, 50, 6, Color("ff4a5e")], [18, 43, 4, Color("ff4a5e")]]
+const LICHTER := [[50, 38, 4, Color("6cecfe")], [64, 38, 4, Color("6cecfe")], [60, 50, 4, Color("6cecfe")]]   # 7.12. (Paul): auf dem T-Visier des neuen Porträts
 
 signal fertig_alle
 signal geschlossen
@@ -82,7 +82,7 @@ func _ready() -> void:
 	_box.add_child(reihe)
 	_bild = TextureRect.new()
 	_bild.texture = load(SONDE)
-	_bild.custom_minimum_size = Vector2(80, 80)
+	_bild.custom_minimum_size = Vector2(96, 96)   # 7.12. (Paul): neues Porträt ganzzahlig (vorher 80: Pixel ungleich breit)
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER

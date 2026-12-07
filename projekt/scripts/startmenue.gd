@@ -51,7 +51,6 @@ const HOLO_STRAHL := 0.2               # … der Strahl wächst von der Handflä
 const HOLO_BREITE := 0.1               # … die Tafel entfaltet sich: erst die Breite …
 const HOLO_HOEHE := 0.1                # … dann die Höhe
 const HOLO_ZU := 0.3                   # Zurück: Tafel fällt in den Strahl, die Hand verglimmt
-const LOGO_SKALA := 4.0 / 3.0     # 1 Logopixel = 4 Bildschirmpixel bei 1080p
 ## 18.11.: Adresse von Terrain Conquester für das Emblem unten rechts. Leer = Emblem ausgeblendet (TC noch nicht öffentlich).
 const TC_ADRESSE := "https://paulriegraf-dev.github.io/Terrain-Conquester/"
 
@@ -72,12 +71,20 @@ var _rang_treffer: Array = []        # [Rechteck, Profil-ID] der Ranglistenzeile
 var _bilanz_rect := Rect2()          # eigene Bilanz im Phantom-Menü (klickbar)
 var _funk: Funkfenster              # 23.11.: Sonde 7 im Phantom-Menü (Einführung)
 var _eintraege: Array = []         # [Text, Aktion, Untertitel, Farbe]
-# Titelbild (NES/Mega-Drive-Art): nur beim ersten Öffnen nach Programmstart, eine Taste/ein Klick führt zur Liste
+# Titelbild: nur beim ersten Öffnen nach Programmstart, eine Taste/ein Klick führt zur Liste.
+# 07.12. (UI Block P5): die echte Bühne stark weich, darüber die Marke hoch; nach „Start“ lässt Brakk die Unschärfe mit
+# einer Abtastwelle von seiner Konsole verschwinden, die Marke setzt sich als Marke quer oben links (siehe „Titelbild“ unten).
 static var _titel_gesehen := false
 var _grund: ColorRect
 var _titel := false
-var _titel_zeit := 0.0
-var _sterne: Array = []
+var _titel_klick := -1.0            # _echt beim Klick auf „Start“ (-1 = Titel wartet)
+var _titel_ende := -10.0            # _echt, als der Titel in die Hauptliste überging
+var _deck: ColorRect                # #140a22 über der Bühne: sie blendet daraus ein
+var _weich_a: SubViewport           # Bühne in 1/4 und 1/16 der Größe (Titel-Unschärfe, nur am PC)
+var _weich_b: SubViewport
+var _marke_vp: SubViewport          # Marke hoch und quer als ein Bild (Bildschirmpixel), zum Auflösen in Abtastzeilen
+var _titel_licht := 0.0             # Brakks Handschuh im Titel (an _male_holo_ebene)
+var _web_gemeldet := 0              # Web: Bilder bis zur Meldung an die Ladeseite (window.tdGestartet)
 # Profil und Rangliste (18.11.)
 const TAFEL := Rect2(372, 60, 252, 276)
 var _eingabe: LineEdit              # unsichtbares Eingabefeld für den Spitznamen (gezeichnet wird selbst)
@@ -184,10 +191,8 @@ func _init() -> void:
 		Werte.speichere_einstellungen()
 	_titel = not _titel_gesehen
 	_titel_gesehen = true
-	var z := RandomNumberGenerator.new()
-	z.seed = 7
-	for i in 70:
-		_sterne.append([Vector2(z.randf() * 640.0, z.randf() * 200.0), z.randf() * TAU, z.randf()])
+	if _titel:
+		_titel_an()
 	_eingabe = LineEdit.new()
 	_eingabe.max_length = Profil.NAME_MAX
 	_eingabe.modulate = Color(1, 1, 1, 0)
@@ -921,6 +926,7 @@ func _ready() -> void:
 				_auto = runde
 				_auto_modus = str(ab.get("modus", ""))
 				_titel = false
+				_titel_aus()   # 07.12. (P5): kein Titelbild vor dem Fortsetzen-Bild
 
 
 # ------------------------------------------------------------------ Automatisch fortsetzen (19.11.)
@@ -1942,8 +1948,13 @@ var maus_test := Vector2.INF   # 01.12. (Block B): Bildskripte setzen hier eine 
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	_titel_zeit += delta
-	_maus = _welt.get_local_mouse_position() if maus_test.x == INF else maus_test
+	if _web_gemeldet >= 0:   # 07.12. (P3): das zweite Bild steht – die Web-Ladeseite blendet aus (web/shell.html)
+		_web_gemeldet += 1
+		if _web_gemeldet >= 2:
+			_web_gemeldet = -1
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("window.tdGestartet && window.tdGestartet()", true)
+	_maus =_welt.get_local_mouse_position() if maus_test.x == INF else maus_test
 	if Online.geaendert != _online_stand:
 		_online_stand = Online.geaendert
 		if _seite == "phantom" and Online.zustand == "online" and _rang_zustand == "laedt":
@@ -1970,7 +1981,7 @@ var _eingabe_seit := -10.0
 func _buehne_weiter(delta: float) -> void:
 	delta /= maxf(Engine.time_scale, 0.01)   # Echtzeit
 	_echt += delta
-	var an := _welt.visible and not _titel and _auto == 0 and not _alt
+	var an := _welt.visible and _auto == 0 and not _alt   # 07.12. (P5): auch im Titelbild (dort weich)
 	_buehne_bild.visible = _welt.visible and not _alt
 	_holo.visible = _buehne_bild.visible
 	SichererRand.einpassen(_holo, Stil.UI_SKALA)
@@ -1979,6 +1990,7 @@ func _buehne_weiter(delta: float) -> void:
 	_ruhe_takt -= delta
 	_buehne_zeit += delta
 	var bewegt := _echt - _seite_seit < BEWEGT_SEK or _echt - _zu_seit < BEWEGT_SEK or _echt - _eingabe_seit < 0.4
+	bewegt = bewegt or (_titel and _titel_klick >= 0.0)   # 07.12. (P5): die Abtastwelle mit voller Bildrate
 	if bewegt or _ruhe_takt <= 0.0 or not an:
 		_ruhe_takt = 1.0 / 30.0 if _ruhe_takt < -0.05 else _ruhe_takt + 1.0 / 30.0
 		if bewegt:
@@ -1986,6 +1998,9 @@ func _buehne_weiter(delta: float) -> void:
 		_holo.queue_redraw()
 		_welt.queue_redraw()
 		_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if an else SubViewport.UPDATE_DISABLED
+		if _weich_a != null:
+			_weich_a.render_target_update_mode = _buehne_vp.render_target_update_mode
+			_weich_b.render_target_update_mode = _buehne_vp.render_target_update_mode
 		if an:
 			_buehne._weiter(_buehne_zeit)
 		_buehne_zeit = 0.0
@@ -1994,6 +2009,9 @@ func _buehne_weiter(delta: float) -> void:
 	var soll := Vector2i((Vector2(get_window().size) * (0.5 if _buehne.einfach else 1.0)).round())
 	if soll.x > 0 and soll.y > 0 and _buehne_vp.size != soll:
 		_buehne_vp.size = soll
+	if _weich_a != null and _weich_a.size != (soll / 4).maxi(1):
+		_weich_a.size = (soll / 4).maxi(1)
+		_weich_b.size = (soll / 16).maxi(1)
 	_buehne.nacht_ziel = 1.0 if _seite == "phantom" else 0.0
 	_buehne.unter_ziel = 0.0 if _seite == "haupt" else 1.0
 	_buehne.projektion = _projektion and _holo_stil   # 27.11.: „Klippe 2“ (mit Platte: Vollbild weich wie bisher)
@@ -2011,9 +2029,16 @@ func _buehne_weiter(delta: float) -> void:
 			dauer = 0.12
 		elif _echt - _zu_seit < HOLO_ZU + 0.1:
 			ab = HOLO_ZU * 0.5
+	if _seite == "haupt" and _echt - _titel_ende < TITEL_LISTE:
+		ab = 0.0   # 07.12. (P5): nach dem Titelbild, während Brakks Arm unten ankommt
+		dauer = TITEL_LISTE
 	_welt.modulate.a = 1.0 if _titel or _auto > 0 or _alt else UiBewegung.weich((t - ab) / dauer)
 	# Brakk: Arm hoch, solange eine Hologramm-Tafel offen ist (und während sie zurückfällt)
 	_buehne.arm_ziel = 1.0 if _holo_stil and (_seite != "haupt" or _echt - _zu_seit < HOLO_ZU) else 0.0
+	if _titel:
+		_titel_schritt()   # 07.12. (P5): Arm, Licht, Unschärfe und Welle des Titelbilds
+	elif _deck != null:
+		_titel_aus()   # Titel von außen beendet (Prüfskripte setzen _titel = false)
 	for i in _eintraege.size():
 		_zeile_t[i] = UiBewegung.naeher(float(_zeile_t.get(i, 0.0)), 1.0 if i == _wahl and _knopf_wahl < 0 else 0.0, delta, UiBewegung.ZEILE)
 
@@ -2308,12 +2333,7 @@ func _male(ci: Control) -> void:
 			_male_code_tafel(ci)   # 01.12. (A1)
 		return
 	if _seite == "haupt":
-		var logo := _bild(SZENE + "logo.png")
-		if logo != null:   # groß: 217 UI-Pixel breit (bei 1080p 3 Bildschirmpixel je Logopixel), auch bei größerem Bild
-			var lg := Vector2(217.0, 217.0 * logo.get_height() / logo.get_width())
-			ci.draw_texture_rect(logo, Rect2(Vector2(16, 12 + roundf(sin(_zeit * 1.2))), lg), false)
-		else:
-			Stil.schreibe(ci, Vector2(24, 60), "PAULS TD BATTLER", 22, Stil.TEXT)
+		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # 07.12. (UI P7): Marke quer statt szene/logo.png, schwebt sacht
 		for i in _eintraege.size():
 			_male_hauptzeile(ci, i)
 		_male_knoepfe(ci)
@@ -2542,7 +2562,12 @@ func _male_unterseite(ci: Control) -> void:
 ## entfaltet sich (erst Breite, dann Höhe). Zurück: die Tafel fällt in den Strahl zurück, die Hand verglimmt.
 func _male_holo_ebene(ci: Control) -> void:
 	var glimmen := 0.0
-	if _titel or _auto > 0 or not _holo_stil:
+	if _titel:
+		_buehne.hand_leuchten = _titel_licht   # 07.12. (P5): Titelbild
+		return
+	if _seite == "haupt" and _echt - _titel_ende < TITEL_LISTE + 0.1:
+		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # 07.12. (P5): die Marke quer steht schon, während die Hauptliste einblendet
+	if _auto > 0 or not _holo_stil:
 		_buehne.hand_leuchten = 0.0
 		return
 	# 30.11.: Ursprung ist das Mini-Hologramm über Brakks Konsole; die große Tafel ist „was er sieht“, vergrößert.
@@ -3016,98 +3041,251 @@ func _male_truppen(ci: Control) -> void:
 
 # ------------------------------------------------------------------ Titelbild
 
-const TITEL_EINLAUF := 2.2      # so lange läuft der Auftritt; ein Druck vorher spult ihn nur vor
+## 07.12. (UI Block P5): Titelbild. Die echte Bühne läuft dahinter, stark weich und etwas dunkel: POST_SHADER der Bühne
+## (`titel`) liest dafür `weich_bild` – die Bühne in zwei kleinen SubViewports auf 1/4 und 1/16 verkleinert (je ein exaktes
+## 4×4-Mittel aus 4 linearen Abgriffen), im Shader mit einem 3×3-Zelt gelesen. Ganz weich rechnet er das scharfe Bild gar
+## nicht (billiger als das Menü). Sie blendet aus #140a22 ein; darüber die Marke hoch an derselben Stelle wie Splash,
+## Ladeseite und Ladebild. Nach dem Klick (ein zweiter spult vor): Brakk wird scharf, hebt den Arm, der Handschuh leuchtet,
+## von der Hand läuft eine Abtastwelle (Leuchtkante, Abtastzeilen, kurzer Versatz) und nimmt die Unschärfe mit; die Marke
+## löst sich in Abtastzeilen auf und setzt sich oben links als Marke quer; Arm runter, die Hauptliste blendet ein.
+## Handy/Tablet (`einfach`): keine Unschärfe, nur dunkel und entsättigt. Web: die Musik startet erst mit dem Klick.
+const TITEL_EIN := 0.9                     # Bühne blendet aus dem Grund ein
+const TITEL_DAUER := 2.0                   # Ablauf nach dem Klick
+const TITEL_BRAKK := 0.45                  # bis hier ist Brakk scharf
+const TITEL_BRAKK_R := 0.16                # Radius um Brakk (Bildhöhen)
+const TITEL_WELLE_AB := 0.5
+const TITEL_WELLE := 1.1
+const TITEL_AUF := Vector2(0.45, 1.15)     # Marke hoch löst sich auf (von, bis)
+const TITEL_SETZT := Vector2(0.95, 1.65)   # Marke quer setzt sich zusammen
+const TITEL_LICHT_AUS := Vector2(1.0, 1.3)   # Handschuh verglimmt, das Mini-Hologramm fällt zusammen (von, bis) …
+const TITEL_ARM_AB := 1.35                 # … erst danach senkt Brakk den Arm (ARM_SEK 0,6: unten, wenn der Titel endet)
+const TITEL_LISTE := 0.45                  # danach blendet die Hauptliste ein (ohne Verzögerung)
+const WEICH_SHADER := """
+shader_type canvas_item;
+// 4 lineare Abgriffe je ±1 Quellpixel = genau das 4×4-Mittel (Bild auf 1/4 verkleinert)
+void fragment() {
+	vec2 p = TEXTURE_PIXEL_SIZE;
+	vec3 c = texture(TEXTURE, UV + vec2(-p.x, -p.y)).rgb + texture(TEXTURE, UV + vec2(p.x, -p.y)).rgb
+		+ texture(TEXTURE, UV + vec2(-p.x, p.y)).rgb + texture(TEXTURE, UV + vec2(p.x, p.y)).rgb;
+	COLOR = vec4(c * 0.25, 1.0);
+}
+"""
+static var _weich_sh: Shader
+var _titel_ton := false
 
+
+func _titel_an() -> void:
+	_deck = ColorRect.new()
+	_deck.color = Marke.GRUND
+	_deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_deck.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_deck)
+	move_child(_deck, _buehne_bild.get_index() + 1)
+	var post := _buehne.post
+	post.set_shader_parameter("titel", 1.0)
+	post.set_shader_parameter("welle_r", -1.0)
+	post.set_shader_parameter("brakk_r", 0.0)
+	if not _buehne.einfach:
+		_weich_a = _weich_stufe(_buehne_vp)
+		_weich_b = _weich_stufe(_weich_a)
+		post.set_shader_parameter("weich_bild", _weich_b.get_texture())
+	_marke_vp = SubViewport.new()
+	_marke_vp.transparent_bg = true
+	_marke_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	var f := Flaeche.new()
+	f.size = Marke.RASTER
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	f.malen = _male_marke_bild
+	_marke_vp.add_child(f)
+	add_child(_marke_vp)
+
+
+## Eine Stufe der Titel-Unschärfe: `quelle` auf 1/4 verkleinert.
+func _weich_stufe(quelle: SubViewport) -> SubViewport:
+	if _weich_sh == null:
+		_weich_sh = Shader.new()
+		_weich_sh.code = WEICH_SHADER
+	var vp := SubViewport.new()
+	vp.size = (quelle.size / 4).maxi(1)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var b := TextureRect.new()
+	b.texture = quelle.get_texture()
+	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	b.stretch_mode = TextureRect.STRETCH_SCALE
+	b.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var m := ShaderMaterial.new()
+	m.shader = _weich_sh
+	b.material = m
+	vp.add_child(b)
+	add_child(vp)
+	return vp
+
+
+func _titel_aus() -> void:
+	for n: Node in [_deck, _weich_a, _weich_b, _marke_vp]:
+		if n != null:
+			n.queue_free()
+	_deck = null
+	_weich_a = null
+	_weich_b = null
+	_marke_vp = null
+	var post := _buehne.post
+	post.set_shader_parameter("titel", 0.0)
+	post.set_shader_parameter("welle_r", -1.0)
+	post.set_shader_parameter("brakk_r", 0.0)
+	post.set_shader_parameter("weich_bild", null)
+
+
+## Klick oder Taste im Titel: der erste startet den Ablauf, ein weiterer spult ihn vor.
 func _titel_weiter() -> void:
-	if _titel_zeit < TITEL_EINLAUF:
-		_titel_zeit = TITEL_EINLAUF
+	if _titel_klick < 0.0:
+		_titel_klick = _echt
+		if OS.has_feature("web"):
+			Musik.spiele(get_tree(), "menue")   # Browser erlauben Ton erst nach einer Eingabe
 		return
-	_titel = false
+	_titel_klick = minf(_titel_klick, _echt - TITEL_DAUER)
 
 
-## Weich ab 0, mit kleinem Überschwingen am Ende (für Logo und Truppen).
-static func _feder(t: float) -> float:
-	t = clampf(t, 0.0, 1.0)
-	var c := 1.7
-	return 1.0 + (c + 1.0) * pow(t - 1.0, 3.0) + c * pow(t - 1.0, 2.0)
+## Main wartet im Web mit der Menümusik, bis der Titel angeklickt ist.
+func musik_wartet() -> bool:
+	return _titel and OS.has_feature("web")
+
+
+## Je Bild (aus _buehne_weiter): Grund, Brakk, Arm, Handschuh und Welle.
+func _titel_schritt() -> void:
+	if _deck != null:
+		_deck.color.a = 1.0 - UiBewegung.weich(_echt / TITEL_EIN)
+	_marke_bild_pruefen()
+	var post := _buehne.post
+	post.set_shader_parameter("seiten", float(_buehne_vp.size.x) / maxf(1.0, float(_buehne_vp.size.y)))
+	_buehne.arm_ziel = 0.0
+	_titel_licht = 0.0
+	if _titel_klick < 0.0:
+		return
+	var tk := _echt - _titel_klick
+	if tk >= TITEL_DAUER:
+		_titel = false
+		_titel_ende = _echt
+		_seite_seit = _echt
+		_titel_aus()
+		_welt.modulate.a = 0.0   # sonst steht die Hauptliste ein Bild lang voll da, bevor sie einblendet
+		_frage_namen_beim_ersten_mal()
+		return
+	post.set_shader_parameter("brakk_mitte", _buehne.brakk_bildpunkt())
+	post.set_shader_parameter("brakk_r", TITEL_BRAKK_R * UiBewegung.weich(tk / TITEL_BRAKK))
+	_buehne.arm_ziel = 1.0 if tk < TITEL_ARM_AB else 0.0
+	_titel_licht = clampf((tk - 0.3) / 0.2, 0.0, 1.0) * (1.0 - UiBewegung.weich((tk - TITEL_LICHT_AUS.x) / (TITEL_LICHT_AUS.y - TITEL_LICHT_AUS.x)))
+	var w := (tk - TITEL_WELLE_AB) / TITEL_WELLE
+	if w < 0.0:
+		return
+	if not _titel_ton:
+		_titel_ton = true
+		Ton.spiele(self, "ui-fenster-auf")
+	var mitte := _buehne.hand_bildpunkt()
+	var a := Vector2(float(_buehne_vp.size.x) / maxf(1.0, float(_buehne_vp.size.y)), 1.0)
+	var weit := 0.0
+	for e: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		weit = maxf(weit, ((e - mitte) * a).length())
+	var k := clampf(w, 0.0, 1.0)
+	post.set_shader_parameter("welle_mitte", mitte)
+	post.set_shader_parameter("welle_r", (weit + 0.1) * (1.0 - (1.0 - k) * (1.0 - k)))
+
+
+## Das Bild der Marke (hoch und quer, ohne Bewegung) in Bildschirmpixeln – neu bei anderer Fenstergröße.
+func _marke_bild_pruefen() -> void:
+	if _marke_vp == null:
+		return
+	var k := Stil.skala()
+	var g := Vector2i((Marke.RASTER * k).round())
+	if g.x > 0 and g.y > 0 and _marke_vp.size != g:
+		_marke_vp.size = g
+		(_marke_vp.get_child(0) as Control).scale = Vector2(k, k)
+		_marke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _male_marke_bild(ci: Control) -> void:
+	Marke.hoch(ci)
+	Marke.quer(ci, Marke.QUER_ORT)
+
+
+func _quer_ort() -> Vector2:
+	return Marke.QUER_ORT + Vector2(0.0, roundf(sin(_zeit * 1.2)))
+
+
+func _hoch_rect() -> Rect2:
+	var w := maxf(Marke.HOCH_SIEGEL.size.x, Stil.titel_breite(Marke.spielname().to_upper(), Marke.HOCH_NAME_GROSS)) + 12.0
+	var oben := Marke.HOCH_SIEGEL.position.y - 4.0
+	return Rect2(roundf(Marke.RASTER.x / 2.0 - w / 2.0), oben, roundf(w), Marke.HOCH_NAME_Y + 14.0 - oben)
+
+
+func _quer_rect() -> Rect2:
+	return Rect2(Marke.QUER_ORT - Vector2(2, 2), Marke.quer_groesse() + Vector2(16, 4))
+
+
+static func _rausch(i: int, s: int) -> float:
+	return fposmod(sin(float(i) * 12.9898 + float(s) * 78.233) * 43758.5453, 1.0)
 
 
 func _male_titel(ci: Control) -> void:
-	var t := _titel_zeit
-	_male_lageplan(ci, t)
-	# Logo fällt von oben und setzt mit einem Ruck auf
-	var lf := _feder((t - 0.2) / 0.6)
-	var wackel := Vector2.ZERO
-	if t > 0.8 and t < 1.05:
-		wackel = Vector2(0, 2.0 * sin(t * 80.0))
-	var schweben := Vector2(0, 2.0 * sin(t * 1.4)) if t > TITEL_EINLAUF else Vector2.ZERO
-	var logo := _bild("res://assets/neu/menue/logo.png")
-	var mitte := Vector2(320, 150) + Vector2(0, (1.0 - lf) * -260.0) + wackel + schweben
-	if logo != null:
-		var lg := Vector2(logo.get_size()) * LOGO_SKALA * 1.5
-		ci.draw_texture_rect(logo, Rect2((mitte - lg / 2.0).round(), lg), false)
+	var tk := _echt - _titel_klick if _titel_klick >= 0.0 else -1.0
+	var tex: Texture2D = _marke_vp.get_texture() if _marke_vp != null else null
+	var k := Vector2(_marke_vp.size) / Marke.RASTER if _marke_vp != null else Vector2.ONE
+	var glanz := UiBewegung.weich(_echt / TITEL_EIN)
+	if tk < TITEL_AUF.x or tex == null:
+		Marke.hoch(ci, 1.0, 1.0, _echt, glanz)
 	else:
-		Stil.schreibe_mittig(ci, mitte, "PAULS TD BATTLER", 30, Stil.TEXT)
-	if t > TITEL_EINLAUF and fmod(t, 1.0) < 0.65:
-		Stil.schreibe_mittig(ci, Vector2(320, 300), "DRÜCKE EINE TASTE", Stil.GROSS, Color.WHITE)
+		var a := clampf((tk - TITEL_AUF.x) / (TITEL_AUF.y - TITEL_AUF.x), 0.0, 1.0)
+		Marke.schein(ci, Marke.HOCH_SIEGEL.get_center(), glanz * (1.0 - a))
+		if a < 1.0:
+			_male_zeilen(ci, tex, k, _hoch_rect(), _quer_rect(), a, false)
+	if tk >= TITEL_SETZT.x:
+		var s := clampf((tk - TITEL_SETZT.x) / (TITEL_SETZT.y - TITEL_SETZT.x), 0.0, 1.0)
+		if s < 1.0 and tex != null:
+			_male_zeilen(ci, tex, k, _quer_rect(), _quer_rect(), s, true)
+		else:
+			Marke.quer(ci, _quer_ort(), 1.0, _echt)
+	# Aufforderung, pulsierend; verschwindet mit dem Klick
+	var auf := clampf((_echt - TITEL_EIN * 0.6) / 0.4, 0.0, 1.0) * (1.0 if tk < 0.0 else clampf(1.0 - tk / 0.2, 0.0, 1.0))
+	if auf > 0.0:
+		var text := tr("TIPPEN ZUM STARTEN") if Touch.ohne_maus() else tr("KLICKEN ZUM STARTEN")
+		var puls := 0.6 + 0.4 * (0.5 + 0.5 * sin(_echt * 3.2))
+		var w := Stil.titel_breite(text, Stil.NORMAL)
+		Stil.titel(ci, Vector2(roundf(Marke.RASTER.x / 2.0 - w / 2.0), Marke.AUFFORDERUNG_Y), text, Stil.NORMAL, Color(Stil.HOLO_TEXT, auf * puls))
 
 
-## Abstrakter Lageplan: Nachtblau, feines Gitter, treibende Höhenlinien, Mauerzüge und Checkpoints in Cyan,
-## eine kupferne Gegnerroute. Ganz aus dem Code.
-func _male_lageplan(ci: Control, t: float) -> void:
-	ci.draw_rect(Rect2(0, 0, 640, 360), Color("070b16"))
-	var gitter := Color(LICHT, 0.05)
-	var ver := fmod(t * 4.0, 20.0)
-	for x in range(-20, 660, 20):
-		ci.draw_rect(Rect2(x + ver, 0, 1, 360), gitter)
-	for y in range(-20, 380, 20):
-		ci.draw_rect(Rect2(0, y + ver * 0.5, 640, 1), gitter)
-	# Höhenlinien um drei treibende Hügel
-	var huegel := [Vector2(150, 110), Vector2(500, 250), Vector2(420, 70)]
-	for h in huegel.size():
-		var m: Vector2 = huegel[h] + Vector2(sin(t * 0.15 + h) * 20.0, cos(t * 0.12 + h * 2.0) * 12.0)
-		for ring in range(1, 7):
-			var pts := PackedVector2Array()
-			for i in 49:
-				var w := TAU * i / 48.0
-				var r := ring * 17.0 * (1.0 + 0.18 * sin(w * 3.0 + h + ring * 0.4) + 0.08 * sin(w * 5.0 - t * 0.3))
-				pts.append(m + Vector2(cos(w) * r * 1.5, sin(w) * r))
-			ci.draw_polyline(pts, Color(LICHT, 0.10 - ring * 0.01), 1.0)
-	# kupferne Route mit wanderndem Strich
-	var route := PackedVector2Array([Vector2(-10, 200), Vector2(90, 200), Vector2(90, 280), Vector2(260, 280), Vector2(260, 190), Vector2(400, 190), Vector2(400, 300), Vector2(560, 300), Vector2(560, 160), Vector2(650, 160)])
-	ci.draw_polyline(route, Color(KUPFER_HELL, 0.10), 3.0)
-	var laenge := 0.0
-	for i in route.size() - 1:
-		laenge += route[i].distance_to(route[i + 1])
-	var pos := 0.0
-	for i in route.size() - 1:
-		var a: Vector2 = route[i]
-		var b: Vector2 = route[i + 1]
-		var d := a.distance_to(b)
-		var s := 0.0
-		while s < d:
-			var phase := fmod(pos + s - t * 30.0, 14.0)
-			if phase < 0.0:
-				phase += 14.0
-			if phase < 6.0:
-				ci.draw_rect(Rect2((a + (b - a) * (s / d)).round() - Vector2.ONE, Vector2(2, 2)), Color(KUPFER_HELL, 0.35))
-			s += 2.0
-		pos += d
-	# Mauerzüge
-	for m: Rect2 in [Rect2(40, 150, 120, 6), Rect2(180, 230, 6, 90), Rect2(320, 140, 6, 110), Rect2(460, 250, 70, 6), Rect2(480, 110, 6, 90)]:
-		ci.draw_rect(m, Color(LICHT, 0.10))
-		ci.draw_rect(m, Color(LICHT, 0.35), false, 1.0)
-	# Checkpoints pulsieren
-	for k in 3:
-		var c: Vector2 = [Vector2(260, 280), Vector2(400, 190), Vector2(560, 300)][k]
-		var puls := fmod(t * 0.6 + k * 0.33, 1.0)
-		ci.draw_arc(c, 4.0 + puls * 14.0, 0, TAU, 24, Color(LICHT, 0.4 * (1.0 - puls)), 1.0)
-		ci.draw_rect(Rect2(c - Vector2(2, 2), Vector2(4, 4)), Color(LICHT, 0.7))
-	# Vignette
-	for k in 12:
-		var a2 := 0.06
-		ci.draw_rect(Rect2(0, k * 3.0, 640, 3), Color(0, 0, 0, a2 * (12 - k)))
-		ci.draw_rect(Rect2(0, 357.0 - k * 3.0, 640, 3), Color(0, 0, 0, a2 * (12 - k)))
+## Marke als Abtastzeilen (je 1 UI-Pixel hoch) aus dem Markenbild `tex` (Maßstab k). sammeln = false: die Zeilen von
+## `quelle` lösen sich auf und fliegen nach `ziel` (p 0 → 1); true: sie setzen sich an ihrem Ort mit abklingendem
+## Versatz zusammen.
+func _male_zeilen(ci: Control, tex: Texture2D, k: Vector2, quelle: Rect2, ziel: Rect2, p: float, sammeln: bool) -> void:
+	var n := int(quelle.size.y)
+	var takt := int(_echt * 30.0)   # der Versatz springt 30-mal je Sekunde
+	var weg := _quer_ort() - Marke.QUER_ORT
+	for i in n:
+		var h := _rausch(i, 0)
+		var src := Rect2(quelle.position.x * k.x, (quelle.position.y + i) * k.y, quelle.size.x * k.x, k.y)
+		var zuck := _rausch(i, takt) - 0.5
+		if sammeln:
+			var q := clampf(p * 1.5 - h * 0.5, 0.0, 1.0)
+			if q <= 0.0:
+				continue
+			var r := Rect2(quelle.position.x + weg.x + zuck * 24.0 * (1.0 - q) * (1.0 - q), quelle.position.y + i + weg.y, quelle.size.x, 1.0)
+			ci.draw_texture_rect_region(tex, r, src, Color(1, 1, 1, q))
+			if q < 1.0 and i % 3 == 0:
+				ci.draw_rect(Rect2(r.position.x, r.position.y, r.size.x * q, 1.0), Color(Stil.HOLO_HELL, 0.3 * (1.0 - q)))
+		else:
+			var q := clampf(p * 1.6 - h * 0.6, 0.0, 1.0)
+			if q >= 1.0:
+				continue
+			var e := q * q * (3.0 - 2.0 * q)
+			var y := lerpf(quelle.position.y + i, ziel.position.y + weg.y + ziel.size.y * float(i) / float(n), e)
+			var x := lerpf(quelle.position.x, ziel.position.x + weg.x, e) + zuck * 18.0 * sin(q * PI)
+			var a := (1.0 - q) * (1.0 if i % 3 == 0 else 1.0 - q)
+			var r := Rect2(x, y, lerpf(quelle.size.x, ziel.size.x, e), 1.0)
+			ci.draw_texture_rect_region(tex, r, src, Color(1, 1, 1, a))
+			if i % 3 == 0 and q > 0.0:
+				ci.draw_rect(r, Color(Stil.HOLO_HELL, 0.25 * a * sin(q * PI)))
 
 
 # ------------------------------------------------------------------ Profil: Brakk-Mode (19.11.)

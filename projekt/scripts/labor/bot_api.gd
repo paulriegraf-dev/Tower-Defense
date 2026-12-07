@@ -412,7 +412,10 @@ func ausbau_wahlen() -> Array:
 					for w in ((Werte.PLIPLOP_TURM as Dictionary).keys() if stufe == 1 else [""]):
 						aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 			elif stufe < Werte.turm_max_stufe() and geld >= Werte.kosten_turm_stufen()[stufe - 1]:
-				for w in ((Werte.TURM_STUFE_3[ta] as Dictionary).keys() if stufe == 2 else [""]):
+				var wahlen: Array = (Werte.TURM_STUFE_3[ta] as Dictionary).keys() if stufe == 2 else [""]
+				if stufe == 3 and spiel.stufe4_wahl_an(ta):
+					wahlen = (Werte.TURM_STUFE_4_WAHL[ta] as Dictionary).keys()   # 7.12. (Paul 7.12., I1): Stufe-4-Verwandlung
+				for w in wahlen:
 					aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 		elif art == Karte.STELLUNG and Werte.mg_stellung():
 			var stufe := int(k.mg_stufe.get(z, 0))
@@ -459,6 +462,24 @@ func sichern() -> Dictionary:
 	var brakk := {}
 	if spiel.kommandant != null:
 		brakk = {"aufstellung": spiel.kommandant.aufstellung, "index": spiel.kommandant.get_index(), "position": spiel.kommandant.position, "werte": _felder(spiel.kommandant)}
+	# 7.12. (Paul 7.12., S2): Sonde 7 – überlebende Truppen stehen in der Bauphase am HQ (scripts/namhaft.gd).
+	# Die Fabriken ohne ihre Truppenliste (die Liste zeigt auf lebende Knoten) und je Truppe ihre Daten.
+	var fabriken := {}
+	for z: Vector2i in spiel.fabriken:
+		var f: Dictionary = (spiel.fabriken[z] as Dictionary).duplicate()
+		f["einheiten"] = []
+		fabriken[z] = _kopie(_ohne_tote(f))
+	var truppen: Array = []
+	var reihe := 0
+	for e in spiel.einheiten:
+		if not is_instance_valid(e) or e is Kommandant:
+			continue
+		var metas := {}
+		for m: StringName in e.get_meta_list():
+			metas[m] = e.get_meta(m)
+		truppen.append({"fabrik": e.fabrik_zelle, "index": e.get_index(), "reihe": reihe, "position": e.position, "blick": e._sprite.flip_h,
+			"werte": _felder(e), "meta": metas, "marsch": spiel.namhaft._marsch.has(e)})
+		reihe += 1
 	return {
 		"main": _felder(spiel),
 		"karte": _felder(spiel.karte),
@@ -466,6 +487,9 @@ func sichern() -> Dictionary:
 		"brakk": brakk,
 		"zufall": Zufall.zustand(),
 		"einschuss": Gegner._einschuss.duplicate(true),
+		"fabriken": fabriken,
+		"truppen": truppen,
+		"gefallene": spiel.namhaft.gefallene.duplicate(true),
 	}
 
 
@@ -491,6 +515,10 @@ func laden(stand: Dictionary) -> void:
 	var ausbau_vorher: Dictionary = k.ausbau.duplicate()
 	_setze_felder(k, stand["karte"])
 	_setze_felder(spiel, stand["main"])
+	if stand.has("fabriken"):
+		spiel.fabriken = (stand["fabriken"] as Dictionary).duplicate(true)   # 7.12. (S2): mit überlebenden Truppen fehlt main.fabriken
+	spiel.namhaft._marsch.clear()
+	spiel.namhaft.gefallene = (stand.get("gefallene", []) as Array).duplicate(true)
 	# Wegsuche: Felder, deren Inhalt sich geändert haben kann (Fels und Wasser bleiben, wie sie sind)
 	var felder := {}
 	for z in vorher:
@@ -510,6 +538,9 @@ func laden(stand: Dictionary) -> void:
 		knoten.append({"index": int(zb["index"]), "zone": zb})
 	if not (stand["brakk"] as Dictionary).is_empty():
 		knoten.append({"index": int(stand["brakk"]["index"]), "brakk": stand["brakk"]})
+	for t: Dictionary in stand.get("truppen", []):
+		knoten.append({"index": int(t["index"]), "truppe": t})
+	var neu: Array = []
 	knoten.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
 	for kn: Dictionary in knoten:
 		if kn.has("zone"):
@@ -519,11 +550,33 @@ func laden(stand: Dictionary) -> void:
 			b.position = zb["position"]
 			if bool(zb["hq"]):
 				spiel.hq = b
+		elif kn.has("truppe"):
+			# 7.12. (S2): überlebende Truppe der Sonde 7 – neu anlegen, Daten, Merker und Lage wie gesichert
+			var t: Dictionary = kn["truppe"]
+			var fz: Vector2i = t["fabrik"]
+			var f: Dictionary = spiel.fabriken[fz]
+			var e := Einheit.new()
+			spiel.figuren.add_child(e)
+			e.start(spiel, k, f["typ"], fz, int(f.get("stufe", 0)), str(f.get("faehigkeit", "")), str(f.get("wahl2", "")))
+			spiel.namhaft._parken(e)
+			_setze_felder(e, t["werte"])
+			for m: StringName in t["meta"]:
+				e.set_meta(m, t["meta"][m])
+			e.position = t["position"]
+			e._sprite.flip_h = bool(t["blick"])
+			neu.append([int(t["reihe"]), e, bool(t["marsch"])])
 		else:
 			var bk: Dictionary = kn["brakk"]
 			spiel._setze_kommandant(bk["aufstellung"])
 			_setze_felder(spiel.kommandant, bk["werte"])
 			spiel.kommandant.position = bk["position"]
+	neu.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+	for x: Array in neu:
+		var e: Einheit = x[1]
+		spiel.einheiten.append(e)
+		(spiel.fabriken[e.fabrik_zelle]["einheiten"] as Array).append(e)
+		if bool(x[2]):
+			spiel.namhaft._marsch.append(e)
 	# 4) zuletzt Zufall und Einschuss (das Neuanlegen darf nichts davon verbrauchen)
 	Gegner._einschuss = (stand["einschuss"] as Dictionary).duplicate(true)
 	Zufall.setze_zustand(stand["zufall"])
@@ -565,6 +618,18 @@ static func unterschiede(a: Dictionary, b: Dictionary) -> Array:
 					aus.append("zonen[%d].%s" % [i, name])
 	if var_to_str(a["brakk"]) != var_to_str(b["brakk"]):
 		aus.append("brakk")
+	for teil: String in ["fabriken", "gefallene"]:   # 7.12. (S2)
+		if var_to_str(a.get(teil)) != var_to_str(b.get(teil)):
+			aus.append(teil)
+	var ta: Array = a.get("truppen", [])
+	var tb: Array = b.get("truppen", [])
+	if ta.size() != tb.size():
+		aus.append("truppen (Anzahl %d statt %d)" % [tb.size(), ta.size()])
+	else:
+		for i in ta.size():
+			for key in ["fabrik", "position", "blick", "werte", "meta", "marsch"]:   # die absolute Lage im Baum (index) nicht
+				if var_to_str(ta[i][key]) != var_to_str(tb[i][key]):
+					aus.append("truppen[%d].%s" % [i, key])
 	if var_to_str(a["zufall"]) != var_to_str(b["zufall"]):
 		aus.append("zufall")
 	if var_to_str(a["einschuss"]) != var_to_str(b["einschuss"]):

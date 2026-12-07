@@ -2,9 +2,14 @@ class_name EgoIrrtuermer
 extends EgoKit
 ## 20.11.: Schritt 6b – Kit des Irrtürmers im Brakk-Mode: Mauern und Gefährte. Alle Zahlen in Werte.IRRTUERMER und
 ## Werte.PLIPLOP_PFADE. Belegung in Werte.ANFUEHRER_EGO (Linksklick Prellbolzen, Rechtsklick halten Hack, Q Überladen,
-## X Hierher!, V Ringtausch, R Aufsatz; Shift Rolle, Leertaste Sprung, E Lichttreppe, C Ringfeld wie bei Brakk).
+## X Hierher!, V Ringtausch, R Cockpit; Shift Rolle, Leertaste Sprung, E Lichttreppe, C Ringfeld wie bei Brakk).
 ## Ring-Signatur: zwei Ringslots (Hand und PliPlop) und der Verbund – trifft denselben Gegner innerhalb des Fensters je ein
 ## Effekt beider getragenen Ringe (aus Hand, PliPlop oder Hack), nimmt er mehr Schaden. Eine Regel, keine Paar-Tabelle.
+## 7.12. (Block B1, Paul): Ego-Bilder aus `assets/neu/ego/irrtuermer/` über HeldWaffenbild (`hbild`): Fingerpistole
+## (0 Ruhe, 1 Schuss, 2–4 Rückstoß, 5–7 Hack, 5–8 Aufladen von [Q]), danach beide Finger einzeln für die Dauer der
+## Überladung, Schnipp bei [X]. Der Rückfall ohne Bild bleibt Platzhalter aus Code.
+## 7.12. (Block B3, Paul): [R] Cockpit statt Aufsatz – Irrtürmer steigt in einen Zufallsturm (EgoCockpit, ego_cockpit.gd);
+## der PliPlop bleibt draußen und kämpft weiter.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HACK_FARBE := Color("ffd34d")
@@ -17,8 +22,6 @@ var _hack_ziel := {}             # {"art": "turm"/"batterie"/"pliplop", "zelle":
 var _hack_takt := 0.0
 var _hack_strahl: MeshInstance3D = null
 var _ueberladen_rest := 0.0      # Cooldown von [Q]
-var _aufsatz_bis := 0            # ms; Aufsatz läuft bis dahin
-var _aufsatz_welle := -1         # in dieser Runde schon benutzt
 var _welle := -1
 var _blitz := 0.0
 var _rueck := 0.0
@@ -34,8 +37,13 @@ var _hier_ring := ""             # Ring beim Befehl „Hierher“ (wirkt am Halt
 var _hier_st := 1
 var _tausch_bis := 0             # ms: nach dem Ringtausch schneller
 var _tausch_mal := 1.0
-var _aufsatz_ring := ""          # Ring beim Auslösen des Aufsatzes
-var _aufsatz_st := 1
+var cockpit: EgoCockpit           # 7.12. (B3): [R] Cockpit mit Zufallsturm
+var hbild: HeldWaffenbild         # 7.12. (B1): Fingerbilder
+var _lade_ms := -100000           # ms: [Q] lädt auf (Bilder 5–8)
+var _doppel_bis := 0              # ms: so lange zeigt die Hand beide Finger (Überladung)
+var _finger_i := 0                # Überladung: welcher Finger zuletzt schoss
+var _schnipp_ms := -100000        # ms: Schnipp bei [X]
+const LADE_SEK := 0.4             # 7.12. (B1): Aufladen von [Q] im Bild
 
 
 ## 20.11. (Nachtrag): Spells färbt der aktive Ring des Helden.
@@ -47,7 +55,7 @@ func spell_ring_stufe() -> int:
 	return maxi(1, f().satz_aktiv_stufe("held"))
 
 
-## Wirkung eines beim Auslösen gemerkten Rings (Hierher, Aufsatz wirken länger als der Ring aktiv sein muss).
+## Wirkung eines beim Auslösen gemerkten Rings (Hierher, Cockpit wirken länger als der Ring aktiv sein muss).
 func _gemerkt_w(spell: String, art: String, ring: String, st: int) -> float:
 	var e := Werte.ring_spell("irrtuermer", spell, ring)
 	return Werte.ring_spell_wert(e, st) if str(e.get("art", "")) == art else 0.0
@@ -57,8 +65,10 @@ func schutz() -> float:
 	var s := super()
 	if _hack:
 		s = maxf(s, spell_w("hack", "schutz") / 100.0)
-	if aufsatz_an():
-		s = maxf(s, _gemerkt_w("aufsatz", "schutz", _aufsatz_ring, _aufsatz_st) / 100.0)
+	if cockpit.an():
+		# 7.12. (B3): im Cockpit 50 % weniger Schaden, dazu der Schutz-Ring (beides wirkt zusammen)
+		var ring_s := _gemerkt_w("cockpit", "schutz", cockpit.ring, cockpit.st) / 100.0
+		s = 1.0 - (1.0 - s) * (1.0 - float(Werte.IRRTUERMER["cockpit"]["schutz"]) / 100.0) * (1.0 - ring_s)
 	return s
 
 
@@ -69,6 +79,8 @@ func _tausch_faktor() -> float:
 
 func _init(p_ego: EgoModus) -> void:
 	super(p_ego)
+	hbild = HeldWaffenbild.new(p_ego, "irrtuermer")
+	cockpit = EgoCockpit.new(self)
 	_tex_werfer = ImageTexture.create_from_image(_male_werfer())
 	pp = PliPlop.new()
 	ego.spiel.figuren.add_child(pp)
@@ -110,13 +122,11 @@ func hand_farbe() -> Color:
 	return ego._ring_farbe(hand_ring()) if hand_ring() != "" else Color("ffb070")
 
 
-func aufsatz_an() -> bool:
-	return Time.get_ticks_msec() < _aufsatz_bis
-
-
 # ------------------------------------------------------------------ Aktionen
 
 func aktion(was: String, gedrueckt: bool) -> bool:
+	if cockpit.an():
+		return cockpit.aktion(was, gedrueckt)   # 7.12. (B3)
 	match was:
 		"prellbolzen":
 			ego._feuer = gedrueckt
@@ -136,17 +146,14 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 			_hierher()
 		"ringtausch":
 			_ringtausch()
-		"aufsatz":
-			_aufsatz()
+		"cockpit":
+			_cockpit()
 		_:
 			return false
 	return true
 
 
 func _hack_an() -> void:
-	if aufsatz_an():
-		ego.spiel.melde("Während des Aufsatzes kein Hack.", 1.5)
-		return
 	var ziel := _hack_ziel_im_blick()
 	if ziel.is_empty():
 		ego.spiel.melde("Kein Formturm, keine Batterie und kein PliPlop im Blick (höchstens %s Felder)." % BrakkFortschritt._zahl(Werte.IRRTUERMER["hack"]["weite"]), 2.0)
@@ -156,20 +163,19 @@ func _hack_an() -> void:
 	_hack_takt = 0.0
 	_hack_seit = 0.0
 	ego._feuer = false
-	Ton.spiele(ego.spiel, "tc-arc", -8.0)
+	if not Ton.da("irr_hack_schleife"):
+		Ton.spiele(ego.spiel, "tc-arc", -8.0)   # 7.12. (B2): Rückfall; sonst läuft die Hack-Schleife (weiter)
 
 
 func _hack_aus() -> void:
 	_hack = false
+	Ton.halte(ego.spiel, "irr_hack_schleife", false)   # 7.12. (B2)
 	_hack_ziel = {}
 	if _hack_strahl != null:
 		_hack_strahl.visible = false
 
 
 func _ueberladen() -> void:
-	if aufsatz_an():
-		ego.spiel.melde("Während des Aufsatzes kein Überladen.", 1.5)
-		return
 	if _ueberladen_rest > 0.0:
 		ego.spiel.melde("Überladen wieder in %d s." % ceili(_ueberladen_rest), 1.5)
 		return
@@ -194,9 +200,11 @@ func _ueberladen() -> void:
 		ego.spiel.melde("PliPlop ist nicht da.", 1.5)
 		return
 	_ueberladen_rest = float(d["abkling"]) * (1.0 - spell_w("ueberladen", "abkling") / 100.0)   # Takt-Ring
+	_lade_ms = Time.get_ticks_msec()   # 7.12. (B1): Aufladen, dann beide Finger bis zum Ende
+	_doppel_bis = bis
 	_ueberladen_spell(wo, turm, sek, bis)
 	_zaehle("ueberladen")
-	Ton.spiele(ego.spiel, "alert", -8.0)
+	klang("irr_ueberladung", "alert", -8.0)   # 7.12. (B2)
 
 
 ## 20.11. (Nachtrag): Ring-Wirkung an „Überladen“ (Werte.RING_SPELLS) – am überladenen Turm bzw. PliPlop.
@@ -281,6 +289,8 @@ func _hierher() -> void:
 		return
 	if pp.hier != Vector2.INF:
 		pp.hier = Vector2.INF
+		_schnipp_ms = Time.get_ticks_msec()   # 7.12. (B1)
+		klang("irr_schnipp_plop")   # 7.12. (B2)
 		ego.spiel.melde("PliPlop folgt wieder.", 1.5)
 		return
 	var p := ego.ziel_welt(true)
@@ -289,6 +299,8 @@ func _hierher() -> void:
 		ego.spiel.melde("Dort kann PliPlop nicht hin.", 1.5)
 		return
 	pp.hier = p
+	_schnipp_ms = Time.get_ticks_msec()   # 7.12. (B1): Schnipp
+	klang("irr_schnipp_plop")   # 7.12. (B2)
 	# 20.11. (Nachtrag): Ring-Wirkung am Haltepunkt – der Ring beim Befehl zählt, solange PliPlop dort bleibt
 	_hier_ring = spell_ring()
 	_hier_st = spell_ring_stufe()
@@ -326,43 +338,20 @@ func _ringtausch() -> void:
 	Ton.spiele(ego.spiel, "ui-klick", -4.0)
 
 
-func _aufsatz() -> void:
-	if _aufsatz_welle == int(ego.spiel.welle):
-		ego.spiel.melde("Der Aufsatz geht einmal je Runde.", 1.5)
-		return
-	if not pp.einsatzbereit():
-		ego.spiel.melde("PliPlop ist nicht da.", 1.5)
+## 7.12. (B3): [R] steigt in einen Zufallsturm (EgoCockpit); vorher endet ein laufender Hack.
+func _cockpit() -> void:
+	if cockpit.welle == int(ego.spiel.welle):
+		ego.spiel.melde(tr("Das Cockpit geht einmal je Runde."), 1.5)
 		return
 	_hack_aus()
-	_aufsatz_welle = int(ego.spiel.welle)
-	_aufsatz_ring = spell_ring()   # 20.11. (Nachtrag): Ring beim Auslösen
-	_aufsatz_st = spell_ring_stufe()
-	_aufsatz_bis = Time.get_ticks_msec() + int((float(Werte.IRRTUERMER["aufsatz"]["sek"]) + spell_w("aufsatz", "dauer")) * 1000.0)
-	pp.angedockt = true
-	pp.visible = false
-	pp.ueberladen_bis = 0
-	_zaehle("aufsatz")
-	ego._trauma = minf(1.0, ego._trauma + 0.2)
-	Ton.spiele(ego.spiel, "hit-thud", -4.0)
-	ego.spiel.melde("Aufsatz: %s s feuerst du den Pfad des PliPlop (%s)." % [BrakkFortschritt._zahl(Werte.IRRTUERMER["aufsatz"]["sek"]), str(pfad()["name"])], 2.5)
-
-
-func _aufsatz_ende() -> void:
-	_aufsatz_bis = 0
-	var w := _gemerkt_w("aufsatz", "hitzestoss", _aufsatz_ring, _aufsatz_st)   # 20.11. (Nachtrag): Glut-Ring
-	if w > 0.0:
-		hitzestoss(ego._fuss2d(), 2.0, float(Werte.IRRTUERMER["bolzen"]["schaden"]) * f().schaden_faktor() * w / 100.0)
-	pp.angedockt = false
-	pp.visible = not pp.gefallen
-	pp.leer_bis = Time.get_ticks_msec() + int(float(Werte.IRRTUERMER["aufsatz"]["leer"]) * 1000.0)
-	pp.position = pp._freier_platz(ego._fuss2d() - _vorne2d() * Werte.ZELLE)
+	cockpit.einsteigen()
 
 
 # ------------------------------------------------------------------ Ablauf
 
 func tempo_faktor() -> float:
-	if aufsatz_an():
-		return float(Werte.IRRTUERMER["aufsatz"]["tempo"])
+	if cockpit.an():
+		return 0.0   # 7.12. (B3): im Cockpit steht er still
 	if _hack:
 		return float(Werte.IRRTUERMER["hack"]["tempo"])
 	return 1.0
@@ -377,8 +366,7 @@ func weiter(echt: float, frei: bool) -> void:
 	_ueberladen_rest = maxf(0.0, _ueberladen_rest - echt)
 	_blitz = maxf(0.0, _blitz - echt)
 	_rueck = maxf(0.0, _rueck - echt * 6.0)
-	if _aufsatz_bis > 0 and not aufsatz_an():
-		_aufsatz_ende()
+	cockpit.weiter(echt, frei)   # 7.12. (B3)
 	var kam := ego._zu2d(ego.hd.kamera.global_position)
 	pp.weiter(echt, ego._fuss2d(), _vorne2d(), kam)
 	if pp.einsatzbereit() and not pp.leer() and pp.takt <= 0.0:
@@ -408,6 +396,7 @@ func weiter(echt: float, frei: bool) -> void:
 	_spells_weiter()
 	glut_weiter(echt)
 	_hack_strahl_zeigen()
+	Ton.halte(ego.spiel, "irr_hack_schleife", _hack)   # 7.12. (B2): läuft, solange der Hack hält
 
 
 func _vorne2d() -> Vector2:
@@ -417,8 +406,17 @@ func _vorne2d() -> Vector2:
 func gefallen() -> void:
 	pp.faellt(true)   # der PliPlop fällt mit
 	_hack_aus()
-	if aufsatz_an():
-		_aufsatz_bis = 0
+	cockpit.aussteigen()   # 7.12. (B3): der Turm zerfällt
+
+
+## 7.12. (B3): Cockpit-Sicht (Blickhöhe, Visier-Zoom) und Treffer auf die Scheibe.
+func kamera() -> Vector2:
+	return cockpit.kamera()
+
+
+func nach_treffer(_k: Kommandant, _verlust: float) -> void:
+	if cockpit.an():
+		cockpit.getroffen_bild()
 
 
 func wieder_da() -> void:
@@ -427,6 +425,8 @@ func wieder_da() -> void:
 
 
 func beenden() -> void:
+	Ton.halte(ego.spiel, "irr_hack_schleife", false)   # 7.12. (B2)
+	cockpit.beenden()   # 7.12. (B3)
 	for b: Dictionary in _bolzen:
 		(b["knoten"] as Node).queue_free()
 	_bolzen.clear()
@@ -447,21 +447,11 @@ static func _ring_name(ring: String) -> String:
 # ------------------------------------------------------------------ Prellbolzen
 
 ## Linksklick: ein Bolzen fliegt durchs Fadenkreuz, prallt bis zu „abpraller“ Mal von Mauern ab und platzt am Gegner.
-## Während des Aufsatzes feuert die Hand stattdessen den Pfad des PliPlop; beim Hack schießt nur der gehackte Turm
+## Beim Hack schießt nur der gehackte Turm
 ## (außer beim Funkturm: dann fliegen die Bolzen schneller).
 func schuss() -> void:
 	var d: Dictionary = Werte.IRRTUERMER["bolzen"]
 	var takt := float(d["takt"]) * float(ring_wert("@held", "takt", 1.0)) * _tausch_faktor()   # 20.11. (Nachtrag): Takt-Ring am Ringtausch
-	if aufsatz_an():
-		ego._takt = takt / (1.0 + _gemerkt_w("aufsatz", "aufsatz_takt", _aufsatz_ring, _aufsatz_st) / 100.0)   # 20.11. (Nachtrag): Takt-Ring
-		var ziel := _ziel_im_blick(float(d["weite"]))   # aus der Hand so weit wie der Bolzen
-		_rueck = 1.0
-		_blitz = 0.06
-		if ziel != null:
-			pfad_feuer(ego._fuss2d(), _hand3d(), ziel, pp_ring(), "aufsatz", "pp")
-		else:
-			ego._strahl(_hand3d(), ego.hd.kamera.global_position + ego._schuss_blick() * 6.0, pp_farbe())
-		return
 	if _hack:
 		if _hack_art() != "funk":
 			return
@@ -475,13 +465,14 @@ func schuss() -> void:
 	knoten.mesh = kugel
 	knoten.material_override = ego._leucht(hand_farbe(), 0.95, 3.0)
 	ego.hd.add_child(knoten)
-	var p := _hand3d()
+	var p := _finger3d()
 	knoten.position = p
 	_bolzen.append({"p": p, "v": r * float(d["tempo"]), "weg": 0.0, "prall": 0, "knoten": knoten})
+	hbild.schuss()
 	_rueck = 1.0
 	_blitz = 0.06
 	ego._kick += 0.015
-	Ton.spiele(ego.spiel, "brakk-schuss-b", -3.0)
+	klang("irr_fingerpistole", "brakk-schuss-b", -3.0)   # 7.12. (B2)
 
 
 func _bolzen_weiter(dt: float) -> void:
@@ -598,7 +589,7 @@ func _stoss_vom_pliplop() -> void:
 
 # ------------------------------------------------------------------ Treffer, Ring-Effekte, Verbund
 
-## Ein Treffer des Irrtürmers (Hand, PliPlop, Hack, Aufsatz): Schaden mit Quelle, Ring-Effekt des Slots, Verbund.
+## Ein Treffer des Irrtürmers (Hand, PliPlop, Hack, Cockpit): Schaden mit Quelle, Ring-Effekt des Slots, Verbund.
 ## slot: "hand" oder "pp" – dessen Ring färbt den Treffer.
 func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	if not is_instance_valid(g) or g._tot:
@@ -625,8 +616,8 @@ func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	sp.schuss_herkunft = Vector2.INF
 	if g._tot:
 		ego._kill(g)
-	# 20.11. (Nachtrag): Durchschlag-Ring an Hack und Aufsatz – der nächste Gegner dahinter
-	var durch := spell_w("hack", "durch") if quelle == "hack" else (_gemerkt_w("aufsatz", "durch", _aufsatz_ring, _aufsatz_st) if quelle == "aufsatz" else 0.0)
+	# 20.11. (Nachtrag): Durchschlag-Ring an Hack und Cockpit – der nächste Gegner dahinter
+	var durch := spell_w("hack", "durch") if quelle == "hack" else (_gemerkt_w("cockpit", "durch", cockpit.ring, cockpit.st) if quelle == "cockpit" else 0.0)
 	if durch > 0.0 and not _durch_an and schaden > 0.0:
 		var h := dahinter(g, ego._fuss2d()) if is_instance_valid(g) else null
 		if h != null:
@@ -674,7 +665,7 @@ func _verbund_bild(g: Gegner) -> void:
 	Ton.spiele(sp, "ui-klick", -2.0)
 
 
-# ------------------------------------------------------------------ PliPlop schießt (auch Aufsatz und Hack)
+# ------------------------------------------------------------------ PliPlop schießt (auch Hack)
 
 func _pp_schiesst() -> void:
 	var p := pfad()
@@ -688,7 +679,7 @@ func _pp_schiesst() -> void:
 	pfad_feuer(pp.position, ego._zu3d(pp.position, 0.55), ziel, pp_ring(), "pliplop", "pp")
 
 
-## Einen Pfad-Schuss abfeuern (PliPlop, Aufsatz, Hack auf den PliPlop) – von `von` auf `ziel`.
+## Einen Pfad-Schuss abfeuern (PliPlop, Hack auf den PliPlop) – von `von` auf `ziel`.
 func pfad_feuer(von: Vector2, von3: Vector3, ziel: Gegner, ring: String, quelle: String, slot: String, mal: float = 1.0) -> void:
 	var p: Dictionary = Werte.PLIPLOP_PFADE.get(ring, Werte.PLIPLOP_PFADE[""])
 	var st := maxi(1, f().satz_aktiv_stufe("pp")) if ring == pp_ring() else ring_stufe(ring)   # 20.11. (Nachtrag): Stufe des aktiven PliPlop-Rings
@@ -856,7 +847,7 @@ func _hack_punkt() -> Vector2:
 
 
 func _hack_gueltig() -> bool:
-	if _hack_ziel.is_empty() or aufsatz_an():
+	if _hack_ziel.is_empty():
 		return false
 	var art := str(_hack_ziel["art"])
 	if art == "pliplop":
@@ -946,6 +937,18 @@ func _hand3d(links: bool = false) -> Vector3:
 	return ego.hd.kamera.global_position + ego._blick() * 0.5 + ego._rechts() * (-0.16 if links else 0.16) - Vector3(0, 0.14, 0)
 
 
+## 7.12. (Block B1): Start des Prellbolzens an der Fingerspitze im Bild (Überladung: die Finger abwechselnd); ohne
+## Bild die alte Hand.
+func _finger3d() -> Vector3:
+	match hbild.gezeichnet():
+		"doppel":
+			_finger_i = 1 - _finger_i
+			return hbild.welt("muendung2" if _finger_i == 1 else "muendung", _hand3d())
+		"finger":
+			return hbild.welt("muendung", _hand3d())
+	return _hand3d()
+
+
 ## Hack-Strahl vom Handschuh zum gehackten Ziel (ein Kasten, jedes Bild neu ausgerichtet).
 func _hack_strahl_zeigen() -> void:
 	if not _hack:
@@ -957,7 +960,7 @@ func _hack_strahl_zeigen() -> void:
 		_hack_strahl.mesh = box
 		_hack_strahl.material_override = ego._leucht(HACK_FARBE, 0.8, 3.0)
 		ego.hd.add_child(_hack_strahl)
-	var a := _hand3d(true)
+	var a := hbild.welt("muendung", _hand3d(true)) if hbild.gezeichnet() == "finger" else _hand3d(true)   # 7.12. (B1): aus dem Finger
 	var hoehe := 0.45 if str(_hack_ziel.get("art", "")) == "pliplop" else 1.1
 	var b := ego._zu3d(_hack_punkt(), hoehe + 0.04 * sin(Time.get_ticks_msec() / 40.0))
 	var lang := maxf(0.05, a.distance_to(b))
@@ -973,7 +976,9 @@ func hinweis() -> String:
 	if _hack:
 		return "Hack: %s" % _hack_name()
 	var z := _hack_ziel_im_blick()
-	if not z.is_empty() and not aufsatz_an():
+	if cockpit.an():
+		return ""
+	if not z.is_empty():
 		return "Rechtsklick halten: %s hacken" % ("PliPlop" if str(z["art"]) == "pliplop" else ("Batterie" if str(z["art"]) == "batterie" else str(Werte.TURMARTEN.get(ego.karte.turm_art.get(z["zelle"], "geschuetz"), {}).get("name", "Turm"))))
 	return ""
 
@@ -990,28 +995,23 @@ func _hack_name() -> String:
 
 
 func male_waffen(g: Vector2, wpx: float) -> void:
+	if cockpit.an():
+		cockpit.male(g, wpx)   # 7.12. (B3): Sicht aus dem Cockpit
+		return
+	if HeldWaffenbild.da("finger"):
+		_male_finger(g, wpx)   # 7.12. (B1)
+		return
 	var bild := ego._bild
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
 	var schwank := (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx
-	if aufsatz_an():
-		# Aufsatz: der PliPlop sitzt auf dem rechten Arm (Platzhalter aus Code, von hinten)
-		var tex := Platzhalter.pliplop(pp_ring())   # 20.11. (Nachtrag)
-		var gr := Vector2(Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE) * wpx * 1.6   # 21.11.: 68er-Bild (vorher 2,7 beim 40er)
-		var pos := Vector2(g.x * 0.74 - gr.x * 0.5, g.y - gr.y * 0.92) + wipp + schwank + Vector2(_rueck * 2.0, _rueck * 8.0) * wpx
-		bild.draw_texture_rect_region(tex, Rect2(pos.round(), gr), Rect2(0, 2 * Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE), Color.WHITE.lerp(pp_farbe(), 0.25))
-		if _blitz > 0.0:
-			ego._muendungsblitz(pos + Vector2(gr.x * 0.5, gr.y * 0.2), wpx, pp_farbe())
-		var rest := float(_aufsatz_bis - Time.get_ticks_msec()) / 1000.0
-		Stil.schreibe_mittig(bild, Vector2(g.x / 2.0, g.y * 0.62), "Aufsatz %d s" % ceili(rest), 18, pp_farbe())
-	else:
-		# rechte Hand: Prellbolzenwerfer (Platzhalter aus Code), getönt in der Farbe des Handrings
-		var ts := Vector2(_tex_werfer.get_size()) * wpx * 1.3
-		var pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 10.0 * wpx) + wipp + schwank + Vector2(_rueck * 2.0, _rueck * 6.0) * wpx
-		bild.draw_texture_rect(_werferbild(), Rect2(pos.round(), ts), false)
-		var mund := pos + Vector2(ts.x * 0.5, 4.0 * wpx)
-		bild.draw_circle(mund, 3.0 * wpx, Color(hand_farbe(), 0.5 + 0.3 * sin(Time.get_ticks_msec() / 120.0)))
-		if _blitz > 0.0:
-			ego._muendungsblitz(mund, wpx, hand_farbe())
+	# rechte Hand: Prellbolzenwerfer (Platzhalter aus Code), getönt in der Farbe des Handrings
+	var ts := Vector2(_tex_werfer.get_size()) * wpx * 1.3
+	var pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 10.0 * wpx) + wipp + schwank + Vector2(_rueck * 2.0, _rueck * 6.0) * wpx
+	bild.draw_texture_rect(_werferbild(), Rect2(pos.round(), ts), false)
+	var mund := pos + Vector2(ts.x * 0.5, 4.0 * wpx)
+	bild.draw_circle(mund, 3.0 * wpx, Color(hand_farbe(), 0.5 + 0.3 * sin(Time.get_ticks_msec() / 120.0)))
+	if _blitz > 0.0:
+		ego._muendungsblitz(mund, wpx, hand_farbe())
 	# linke Hand: Hack-Handschuh (Brakks Ringhand), beim Hack leuchtet er gelb
 	var rs := Vector2(ego._tex_ring.get_size()) * wpx
 	var hoch := 0.0 if _hack else 0.55
@@ -1026,6 +1026,44 @@ func male_waffen(g: Vector2, wpx: float) -> void:
 		bild.draw_circle(licht, 2.5 * wpx, Color(hand_farbe(), 0.6))
 
 
+## 7.12. (Block B1): Fingerpistole beider Hände – Schnipp (0,4 s) · Aufladen 5–8 · Überladung: beide Finger · Hack 5–7
+## im Wechsel · Schuss 1, Rückstoß 2–4 · Ruhe 0. Licht an der Fingerspitze aus Code (Handring, Hack gelb).
+func _male_finger(g: Vector2, wpx: float) -> void:
+	var p := hbild.px(wpx)
+	var jetzt := Time.get_ticks_msec()
+	var takt := float(Werte.IRRTUERMER["bolzen"]["takt"])
+	if jetzt - _schnipp_ms < 400 and HeldWaffenbild.da("schnipp"):
+		hbild.zeichne("schnipp", 0, g, p, clampf(1.0 - float(jetzt - _schnipp_ms) / 400.0, 0.0, 1.0) * 0.3)
+		if jetzt - _schnipp_ms < 160:
+			hbild.licht(hbild.punkt("muendung"), p, 1.0, pp_farbe())
+		return
+	var lade := float(jetzt - _lade_ms) / 1000.0
+	if lade < LADE_SEK:
+		var k := lade / LADE_SEK
+		hbild.zeichne("finger", 5 + mini(3, int(k * 4.0)), g, p, 0.0, Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.3 * k)
+		hbild.licht(hbild.punkt("muendung"), p, 0.4 + 0.6 * k, HACK_FARBE)
+		return
+	if jetzt < _doppel_bis and HeldWaffenbild.da("doppel"):
+		hbild.zeichne("doppel", 0, g, p, hbild.rueck(takt) * 0.5)
+		if hbild.seit_schuss() < 0.06:
+			hbild.licht(hbild.punkt("muendung2" if _finger_i == 1 else "muendung"), p, 1.0, hand_farbe())
+		return
+	var nr := 0
+	var t := hbild.seit_schuss()
+	if _hack:
+		nr = 5 + int(jetzt / 120) % 3
+	elif t < takt:
+		nr = 1 if t < takt * 0.3 else 2 + mini(2, int((t / takt - 0.3) / 0.7 * 3.0))
+	hbild.zeichne("finger", nr, g, p, 0.0 if _hack else hbild.rueck(takt) * 0.6)
+	var m := hbild.punkt("muendung")
+	if _hack:
+		hbild.licht(m, p, 0.6 + 0.4 * sin(jetzt / 50.0), HACK_FARBE)
+	elif nr == 1:
+		hbild.licht(m, p, 1.0, hand_farbe())
+	elif hand_ring() != "":
+		hbild.licht(m, p, 0.25, hand_farbe())
+
+
 ## 20.11. (Nachtrag): Fähigkeiten-Leiste wie bei Brakk (ego_modus._faehigkeiten) – hier nur Rest, Text darüber, läuft.
 func leiste_info(was: String) -> Array:
 	var welle := int(ego.spiel.welle)
@@ -1036,8 +1074,9 @@ func leiste_info(was: String) -> Array:
 			return [_ueberladen_rest / float(Werte.IRRTUERMER["ueberladen"]["abkling"]), "", false]
 		"hierher":
 			return [0.0, "bleibt" if pp.hier != Vector2.INF else "", pp.hier != Vector2.INF]
-		"aufsatz":
-			return [1.0 if _aufsatz_welle == welle and not aufsatz_an() else 0.0, "ab R.%d" % (welle + 1) if _aufsatz_welle == welle and not aufsatz_an() else "", aufsatz_an()]
+		"cockpit":
+			var verbraucht := cockpit.welle == welle and not cockpit.an()
+			return [1.0 if verbraucht else 0.0, "ab R.%d" % (welle + 1) if verbraucht else "", cockpit.an()]
 	return [0.0, "", false]
 
 
@@ -1087,8 +1126,6 @@ func _slots(g: Vector2) -> void:
 	var zustand := ""
 	if pp.gefallen:
 		zustand = "gefallen" + (" – %d s" % ceili(pp.respawn) if pp.respawn != INF else "")
-	elif pp.angedockt:
-		zustand = "Aufsatz"
 	elif pp.leer():
 		zustand = "leer %d s" % ceili(float(pp.leer_bis - Time.get_ticks_msec()) / 1000.0)
 	elif pp.ueberladen():

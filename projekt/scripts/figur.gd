@@ -2,8 +2,10 @@ class_name Figur
 extends Sprite2D
 ## Animierte Figur aus einem Terrain-Conquester-Blatt:
 ## drei Zeilen (Stehen, Laufen, Angriff), quadratische Zellen, Blick nach rechts, Figur steht mittig unten.
+## 7.12. (Block F1): Figuren Sonde 7 / Irrtürmer haben dazu Zeilen für Q, E, R (einmal abspielen, dann zurück) und
+## eine gehaltene Schleife (Sonde 7: Düsen beim Schweben). Brakk und Truppen nutzen nur die ersten drei Zeilen.
 
-enum { STEHEN, LAUFEN, ANGRIFF }
+enum { STEHEN, LAUFEN, ANGRIFF, Q, E, R }
 
 const SCHLEIFE_SEK := [1.0, 0.8]   # Dauer eines Durchlaufs für Stehen / Laufen
 
@@ -17,6 +19,12 @@ var _angriff_basis := 1.0         # Dauer laut Blatt; jeder Angriff wird höchst
 var _normal := {}                  # neue Grafik: Blatt für Stand und Laufen ...
 var _haltung := {}                 # ... und die Stellungs-Haltung (kniend bzw. liegend)
 var _in_haltung := false
+var _halte := -1                   # 7.12. (F1): gehaltene Schleife (Zeile) statt Stehen/Laufen; -1 = keine
+var atmen := 0.0                   # 7.12. (F1): leichtes Atmen im Stehen (Anteil der Höhe), 0 = aus
+var hoehe := 0.0                   # 7.12. (F1): so viele Bildpunkte über dem Boden (Schweben)
+var _fuss_y := 22.0
+var _gehoben := false
+var _massstab := 1.0
 
 
 func einrichten(daten: Dictionary) -> void:
@@ -30,6 +38,7 @@ func einrichten(daten: Dictionary) -> void:
 	centered = false
 	offset = Vector2(-_zelle / 2.0, -_zelle)   # Fußpunkt = Position des Knotens
 	position = Vector2(0, 22)                  # Füße im unteren Teil des Felds
+	_massstab = scale.x
 	region_enabled = true
 	_zeige(0)
 	_normal = {"tex": texture, "zelle": _zelle, "bilder": _bilder, "y": position.y}
@@ -58,7 +67,7 @@ func haltung(an: bool) -> void:
 ## Laufen oder Stehen wählen (der Angriff hat Vorrang, bis er durchgelaufen ist).
 func bewegt(laeuft: bool) -> void:
 	var neu := LAUFEN if laeuft else STEHEN
-	if _angriff_sek <= 0.0 and neu != _reihe:
+	if _angriff_sek <= 0.0 and _halte < 0 and neu != _reihe:
 		_reihe = neu
 		_zeit = 0.0
 
@@ -71,18 +80,41 @@ func angriff(max_sek: float) -> void:
 	_zeit = 0.0
 
 
+## 7.12. (F1): Zeile `reihe` (Q, E oder R) einmal abspielen, `sek` lang; danach Stehen bzw. die gehaltene Schleife.
+func einmal(reihe: int, sek: float) -> void:
+	if reihe >= _bilder.size():
+		return
+	_angriff_dauer = maxf(0.05, sek)
+	_angriff_sek = _angriff_dauer
+	_reihe = reihe
+	_zeit = 0.0
+
+
+## 7.12. (F1): Zeile `reihe` als Schleife halten (statt Stehen/Laufen), -1 = aufheben.
+func halte(reihe: int) -> void:
+	_halte = reihe if reihe < _bilder.size() else -1
+	if _angriff_sek <= 0.0:
+		_reihe = _halte if _halte >= 0 else STEHEN
+		_zeit = 0.0
+
+
 func _process(delta: float) -> void:
 	_zeit += delta
-	if _reihe == ANGRIFF:
+	if hoehe != 0.0 or _gehoben:
+		position.y = _fuss_y - hoehe   # 7.12. (F1): Schweben
+		_gehoben = hoehe != 0.0
+	if atmen > 0.0:
+		scale.y = _massstab * (1.0 + atmen * sin(_zeit * TAU / 2.4)) if _reihe == STEHEN else _massstab   # 7.12. (F1)
+	if _reihe == ANGRIFF or (_reihe >= Q and _angriff_sek > 0.0):
 		_angriff_sek -= delta
 		if _angriff_sek <= 0.0:
-			_reihe = STEHEN
+			_reihe = _halte if _halte >= 0 else STEHEN
 			_zeit = 0.0
 		else:
-			_zeige(mini(int(_zeit / _angriff_dauer * _bilder[ANGRIFF]), _bilder[ANGRIFF] - 1))
+			_zeige(mini(int(_zeit / _angriff_dauer * _bilder[_reihe]), _bilder[_reihe] - 1))
 			return
 	var n: int = _bilder[_reihe]
-	_zeige(int(_zeit / SCHLEIFE_SEK[_reihe] * n) % n)
+	_zeige(int(_zeit / (SCHLEIFE_SEK[_reihe] if _reihe < SCHLEIFE_SEK.size() else 0.3) * n) % n)
 
 
 func _zeige(bild: int) -> void:

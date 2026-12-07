@@ -690,6 +690,7 @@ func _baue_fabrik() -> void:
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe]
 	var stand := "%s|%d|%s|%s|%s|%s|%d|%d|%s|%s|%d" % [f["typ"], stufe, bauphase, kann_zahlen, spiel.schilde.size(), f.get("ziel", "erste"), spiel.zugewiesen(zelle).size(), spiel.budget / 25,
 		f.get("wahl2", ""), f.get("faehigkeit", ""), spiel.stufenwerk.zugewiesene_tuerme(zelle).size()]
+	stand += spiel.namhaft.stand(zelle)   # 7.12. (Paul 7.12., S2): Marken und Name
 	if stand == _stand:
 		return
 	_stand = stand
@@ -705,6 +706,9 @@ func _baue_fabrik() -> void:
 	var d: Dictionary = Werte.EINHEITEN[f["typ"]]
 	_kopf("%s-Fabrik" % d["name"], "Stufe %d" % stufe)
 	_stats_zeile()
+	var nh_abzeichen: String = spiel.namhaft.abzeichen(zelle)
+	if nh_abzeichen != "":
+		_zeile(nh_abzeichen, Stil.KLEIN, Stil.GOLD if spiel.namhaft.elite_frei(zelle) else Stil.LEUCHT)   # 7.12. (Paul 7.12., S2): namhafte Truppe
 	var ziel := str(f.get("ziel", "erste"))
 	var zw: Array = []
 	for m: Array in [["erste", "Erste"], ["letzte", "Letzte"], ["staerkste", "Stärkste"]]:
@@ -759,9 +763,12 @@ func _baue_fabrik() -> void:
 			var w3: Dictionary = Werte.stufe_3_eintrag(str(f["typ"]), str(f.get("faehigkeit", "")))
 			_karte_breit(w3["name"], 0, w3["text"], null, true, true, true, w3["stark"], w3["schwach"])
 		if stufe == 3 and naechste:   # 20.11.: Stufe 4 – Elite (Sonde 7)
-			_upgrade_knopf = _karte_breit("Elite", preise[3], "Die Truppe wird zur Elite: " + Werte.elite_text() + ", größer, golden.", spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
+			var nh_frei: bool = spiel.namhaft.elite_frei(zelle)   # 7.12. (Paul 7.12., S2): Elite nur mit namhafter Truppe
+			_upgrade_knopf = _karte_breit("Elite", preise[3], "Die Truppe wird zur Elite: " + Werte.elite_text() + ", größer, golden." + spiel.namhaft.elite_zusatz(str(f["typ"])), spiel.werte_auf.bind(zelle), kann_zahlen and nh_frei, not bauphase or not kann_zahlen or not nh_frei)
+			if not nh_frei:
+				_zeile(tr("Braucht eine namhafte Truppe dieser Fabrik."), Stil.KLEIN, BLASS)
 		elif stufe >= 4:
-			_zeile("Elite: " + Werte.elite_text() + ".", Stil.KLEIN, Stil.GOLD)
+			_zeile("Elite: " + Werte.elite_text() + "." + spiel.namhaft.elite_zusatz(str(f["typ"])), Stil.KLEIN, Stil.GOLD)
 	if naechste and not bauphase:
 		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
@@ -777,7 +784,12 @@ func _baue_turm() -> void:
 	var naechste := stufe < Werte.turm_max_stufe()
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe - 1]
 	var besatzung: Array = spiel.stufenwerk.turm_text(zelle)   # 06.12. (Patch-Liste P2)
-	var stand := "turm|%s|%d|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung))]
+	var wahl4: bool = spiel.stufe4_wahl_an(art)   # 7.12. (Paul 7.12., I1): Stufe 4 = eine von zwei Verwandlungen
+	var grenze4: String = spiel.turm_stufe4.grenze_hindernis(zelle) if wahl4 and stufe == 3 else ""
+	var s4 := str(k.turm_stufe4.get(zelle, "")) if stufe >= 4 else ""
+	var werkstatt: bool = art == "truppen" and spiel.truppenturm.an()   # 7.12. (Paul 7.12., I2): Ausbau Werkstatt-Pilot
+	var stand := "turm|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung)), grenze4, s4,
+		werkstatt and k.turm_werkstatt.has(zelle), spiel.budget >= Werte.kosten_werkstatt()]
 	if stand == _stand:
 		return
 	_stand = stand
@@ -793,7 +805,8 @@ func _baue_turm() -> void:
 	_zeile("Hält %d Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende." % roundi(k.turm_leben(zelle)), Stil.KLEIN, BLASS)   # 06.12. (P1)
 	for i in besatzung.size():
 		_zeile(str(besatzung[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
-	_pfad(["Stufe 1", "Stufe 2", "Fähigkeit"] + (["Stufe 4"] if Werte.turm_max_stufe() >= 4 else []), stufe)   # 20.11.: Stufe 4
+	var name4 := str(Werte.stufe4_eintrag(art, s4).get("name", "Stufe 4")).split(" ")[0].split("-")[0] if s4 != "" else ("Wandel" if wahl4 else "Stufe 4")   # 7.12. (I1)
+	_pfad(["Stufe 1", "Stufe 2", "Fähigkeit"] + ([name4] if Werte.turm_max_stufe() >= 4 else []), stufe)   # 20.11.: Stufe 4
 	if stufe == 1 and naechste:
 		_upgrade_knopf = _karte_breit("Stufe 2", preise[0], Werte.TURM_STUFE_2[art]["text"], spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 	elif stufe == 2 and naechste:
@@ -804,10 +817,31 @@ func _baue_turm() -> void:
 		var w3: Dictionary = Werte.TURM_STUFE_3[art].get(str(k.turm_faehigkeit.get(zelle, "")), {})
 		if not w3.is_empty():
 			_karte_breit(w3["name"], 0, w3["text"], null, true, true, true, w3["stark"], w3["schwach"])
-		if stufe == 3 and naechste:   # 20.11.: Stufe 4 – großes Wertepaket (Irrtürmer)
+		if stufe == 3 and naechste and wahl4:   # 7.12. (Paul 7.12., I1): zwei Verwandlungen wie die Stufe-3-Wahl
+			_zeile(tr("Stufe 4 – Verwandlung wählen:"), Stil.KLEIN, Stil.GOLD)
+			var wahl_4: Dictionary = Werte.TURM_STUFE_4_WAHL[art]
+			if art == "truppen" and not Werte.WANDELTURM_AN:
+				wahl_4 = wahl_4.duplicate()
+				wahl_4.erase("wandel")   # 7.12. (I2): Wandelturm abgeschaltet
+			_faehigkeiten(wahl_4, preise[2], spiel.werte_auf, kann_zahlen and grenze4 == "", not bauphase or not kann_zahlen or grenze4 != "")
+			if grenze4 != "":
+				_zeile(grenze4, Stil.KLEIN, Stil.WARN)
+		elif stufe >= 4 and s4 != "":
+			var w4 := Werte.stufe4_eintrag(art, s4)
+			_karte_breit(w4["name"], 0, w4["text"], null, true, true, true, w4["stark"], w4["schwach"])
+		elif stufe == 3 and naechste:   # 20.11.: Stufe 4 – großes Wertepaket (Irrtürmer)
 			_upgrade_knopf = _karte_breit("Stufe 4", preise[2], Werte.turm4_text() + ", hält mehr gegen Drohnen aus.", spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 		elif stufe >= 4:
 			_zeile("Stufe 4: " + Werte.turm4_text() + ".", Stil.KLEIN, Stil.GOLD)
+	if werkstatt:   # 7.12. (Paul 7.12., I2): Zusatz, einmal je Turm, ab Stufe 1
+		var wt: Dictionary = Werte.TRUPPENTURM_WERKSTATT
+		var text_w := tr("Der Pilot läuft über zusammenhängende Erdwälle zu Türmen bis %d Felder: lahmgelegte laufen nach %d s wieder, sonst heilt er %d Drohnenschaden je Sekunde. Auf der Mauer kann er getroffen werden.") % [int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]
+		if k.turm_werkstatt.has(zelle):
+			_karte_breit(tr("Werkstatt-Pilot"), 0, text_w, null, true, true, true, tr("lahmgelegte Türme in der Mauer"), tr("nur über Erdwälle, nie über den Gegnerweg"))
+		else:
+			var pw := Werte.kosten_werkstatt()
+			_karte_breit(tr("Werkstatt-Pilot"), pw, text_w, spiel.truppenturm.kaufe_werkstatt.bind(zelle), spiel.budget >= pw, not bauphase or spiel.budget < pw,
+				false, tr("lahmgelegte Türme in der Mauer"), tr("nur über Erdwälle, nie über den Gegnerweg"))
 	if naechste and not bauphase:
 		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
@@ -824,34 +858,42 @@ func _baue_mg() -> void:
 	var preis: int = Werte.KOSTEN_MG_STUFE[stufe] if naechste else 0
 	var kann_zahlen: bool = naechste and spiel.budget >= preis
 	var besetzt: bool = k.posten.has(zelle)
-	var stand := "mg|%d|%s|%s|%s|%s" % [stufe, "|".join(PackedStringArray(wahl)), bauphase, kann_zahlen, besetzt]
+	var stoss: bool = spiel.mg_stellung.stoss_an()   # 7.12. (Paul 7.12., S1): Feuerstoß und Abkühlen (Normalmodus)
+	var nest: Array = spiel.mg_stellung.nest_text(zelle) if stoss else []
+	var stand := "mg|%d|%s|%s|%s|%s|%s" % [stufe, "|".join(PackedStringArray(wahl)), bauphase, kann_zahlen, besetzt, "/".join(PackedStringArray(nest))]
 	if stand == _stand:
 		return
 	_stand = stand
 	_leeren()
-	var w := Werte.mg_werte(stufe, wahl)
+	var w := Werte.mg_werte(stufe, wahl, stoss)
 	_kopf("MG-Stellung", "Stufe %d" % stufe)
-	_zeile("Schaden %s alle %s s · Reichweite %s. Die Werte hängen am Nest – jede Truppe darin schießt so." % [
-		str(snappedf(float(w["schaden"]), 0.1)).replace(".", ","), str(snappedf(float(w["abklingzeit"]), 0.01)).replace(".", ","),
-		str(snappedf(float(spiel.mg_reichweite(zelle)), 0.1)).replace(".", ",")], Stil.KLEIN, BLASS)
+	if stoss:
+		_zeile(tr("Feuert in Stößen und kühlt dann ab. Die Truppe darin bringt ihre Art und ihre Stufe-2-Karte mit."), Stil.KLEIN, BLASS)
+	else:
+		_zeile("Schaden %s alle %s s · Reichweite %s. Die Werte hängen am Nest – jede Truppe darin schießt so." % [
+			str(snappedf(float(w["schaden"]), 0.1)).replace(".", ","), str(snappedf(float(w["abklingzeit"]), 0.01)).replace(".", ","),
+			str(snappedf(float(spiel.mg_reichweite(zelle)), 0.1)).replace(".", ",")], Stil.KLEIN, BLASS)
 	if not besetzt:
 		_zeile("Unbesetzt: Eine Truppe aus einer Fabrik muss hinauf.", Stil.KLEIN, Stil.WARN)
 	_stats_zeile()
+	for i in nest.size():   # 7.12. (S1): Nest-Ausbau · Truppenart · Karte · Werte
+		_zeile(str(nest[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
 	var namen: Array = ["Nest"]
 	for i in 3:
 		var n := "Stufe %d" % (i + 1) if i < 2 else "Sonder"
 		if i < wahl.size():
-			var quelle: Dictionary = Werte.MG_AUSBAU[i] if i < 2 else Werte.mg_sonder_wahl(wahl)
-			n = str(quelle.get(str(wahl[i]), {}).get("name", n)).split(" ")[0]
+			var quelle: Dictionary = Werte.mg_ausbau(i, stoss) if i < 2 else Werte.mg_sonder_wahl(wahl, stoss)
+			n = str(quelle.get(str(wahl[i]), {}).get("name", n))
+			n = n if stoss and n.length() <= 11 else n.split(" ")[0]   # 7.12. (S1): „Langer Gurt“ ganz
 		namen.append(n)
 	_pfad(namen, stufe + 1)
 	for i in wahl.size():
-		var q: Dictionary = Werte.MG_AUSBAU[i] if i < 2 else Werte.mg_sonder_wahl(wahl)
+		var q: Dictionary = Werte.mg_ausbau(i, stoss) if i < 2 else Werte.mg_sonder_wahl(wahl, stoss)
 		var e: Dictionary = q.get(str(wahl[i]), {})
 		if not e.is_empty():
 			_zeile("%s: %s" % [e["name"], e["text"]], Stil.KLEIN, Stil.GOLD if i == 2 else Stil.LEUCHT)
 	if naechste:
-		var auswahl: Dictionary = Werte.MG_AUSBAU[stufe] if stufe < 2 else Werte.mg_sonder_wahl(wahl)
+		var auswahl: Dictionary = Werte.mg_ausbau(stufe, stoss) if stufe < 2 else Werte.mg_sonder_wahl(wahl, stoss)
 		_faehigkeiten(auswahl, preis, spiel.werte_auf, kann_zahlen, not bauphase or not kann_zahlen)
 		if not bauphase:
 			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)

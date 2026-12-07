@@ -405,7 +405,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 	by += 4.0
 	Stil.schreibe(ci, Vector2(bx, by), "Brakks Schaden je Quelle" if af == "brakk" else "Schaden je Quelle · " + Anfuehrer.name(af), Stil.KLEIN, Stil.LEUCHT)
 	by += 11.0
-	var q: Dictionary = b.get("quellen", {})
+	var q: Dictionary = BrakkFortschritt.umbenannt(b.get("quellen", {}))   # 7.12. (B1): alte Siegberichte der Sonde 7
 	var brakk := 0.0
 	var spitze := 1.0
 	for k: String in q:

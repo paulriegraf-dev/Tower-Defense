@@ -400,12 +400,28 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 					zellen[z]["faehigkeit"] = str(a["faehigkeit"])
 				if str(a.get("wahl2", "")) != "":
 					zellen[z]["wahl2"] = str(a["wahl2"])   # 30.11.: Stufe-2-Karte (Stufen v2)
+				if str(a.get("stufe4", "")) != "":
+					zellen[z]["stufe4"] = str(a["stufe4"])   # 7.12. (Paul 7.12., I1): Turm-Stufe-4-Verwandlung
+		"werkstatt":   # 7.12. (Paul 7.12., I2): Truppenturm-Ausbau „Werkstatt-Pilot“
+			if zellen.has(z):
+				zellen[z]["werkstatt"] = true
 		"schild":
 			if a.has("x2"):   # 16.11.: Schild von Erdwall zu Erdwall
 				schilde[Vector2i(int(a["bx"]), int(a["by"]))] = [z, Vector2i(int(a["x2"]), int(a["y2"]))]
 		"ziel":
 			if zellen.has(z):
 				zellen[z]["ziel"] = str(a["modus"])
+		"figur":   # 7.12. (F1): die Figur Irrtürmer stellt einen PliPlop um; die übrigen Fähigkeiten ändern den Bau nicht
+			var v := Vector2i(int(a.get("vx", -1)), int(a.get("vy", -1)))
+			if str(a.get("taste", "")) == "pp" and zellen.has(v):
+				if not zellen.has(z):
+					zellen[z] = zellen[v]   # freies Feld: der Erdwall zieht mit
+					zellen.erase(v)
+				else:
+					for s: String in ["ausbau", "art", "stufe", "faehigkeit", "ziel"]:   # einzelner Erdwall: der alte bleibt leer stehen
+						if (zellen[v] as Dictionary).has(s):
+							zellen[z][s] = zellen[v][s]
+							(zellen[v] as Dictionary).erase(s)
 		"zuweisung":
 			if zellen.has(z):
 				var liste: Array = zellen[z].get("stellungen", [])
@@ -440,6 +456,15 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 				waelle.append([z.x, z.y, str(c.get("ausbau", "")), bool(c.get("panzer", false)), c.get("richtung", []), int(c.get("stufe", 1)), str(c.get("faehigkeit", ""))])
 				if str(c.get("ausbau", "")) == "turm" and str(c.get("art", "")) != "":
 					(waelle[waelle.size() - 1] as Array).append(str(c["art"]))   # 25.11. (N1): Feld 8 = Turmart
+				if str(c.get("ausbau", "")) == "turm" and str(c.get("stufe4", "")) != "":
+					if (waelle[waelle.size() - 1] as Array).size() < 8:
+						(waelle[waelle.size() - 1] as Array).append("")   # Feld 8 frei lassen (Turmart unbekannt)
+					(waelle[waelle.size() - 1] as Array).append(str(c["stufe4"]))   # 7.12. (I1): Feld 9 = Stufe-4-Verwandlung
+				if str(c.get("ausbau", "")) == "turm" and bool(c.get("werkstatt", false)):
+					var wl: Array = waelle[waelle.size() - 1]
+					while wl.size() < 9:
+						wl.append("")   # Felder 8 und 9 frei lassen
+					wl.append(true)   # 7.12. (I2): Feld 10 = Werkstatt-Pilot
 			"fabrik":
 				var f := {"x": z.x, "y": z.y, "einheit": c["einheit"], "stufe": c["stufe"]}
 				if c.has("faehigkeit"):

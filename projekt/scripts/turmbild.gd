@@ -96,11 +96,14 @@ func _process(delta: float) -> void:
 			schuss = -1.0
 	var b := bild_info(karte, zelle, blick, schuss, 1.0)
 	var ms := massstab(str(karte.turm_art.get(zelle, "")))
+	var plop := karte.plop_rest > 0.0 and str(karte.turm_art.get(zelle, "")) == "pliplop"   # 7.12. (F1): Großer Plop
+	if plop:
+		ms *= float(Werte.FIGUR_IRRTUERMER["r"]["groesse"])
 	_bild.scale = Vector2(ms, ms)
 	_bild.texture = TruppenGrafik.turm_licht(b["bild"], karte, zelle)   # 30.11.: Besatzung
 	_bild.region_rect = b["quelle"]
 	_bild.offset = -(b["anker"] as Vector2)
-	_bild.modulate = b["farbe"]
+	_bild.modulate = b["farbe"] if not plop else (b["farbe"] as Color).lightened(0.25 + 0.15 * sin(Time.get_ticks_msec() / 90.0))   # 7.12. (F1): Freude-Leuchten
 	_stufe4(b)
 	_werkschutz_punkte()
 	var stand := [karte.turm_art.get(zelle), karte.turm_stufe.get(zelle), karte.turm_aktiv(zelle)].hash()   # 2.12. (Block R)
@@ -141,7 +144,7 @@ func _werkschutz_punkte() -> void:
 		_punkte.centered = false
 		_punkte.scale = Vector2(2, 2)
 		add_child(_punkte)
-	var max_n := int(karte.turm_wert(zelle, "werkschutz", 2))
+	var max_n := int(karte.werkschutz_max.get(zelle, karte.turm_wert(zelle, "werkschutz", 2)))   # 7.12. (I2): im Normalmodus Gunner-Plätze
 	var n := mini(max_n, int(karte.werkschutz_zahl.get(zelle, max_n)))   # 21.11.: Punkte = Besatzung im Turm (frisch gebaut: voll)
 	_punkte.visible = true
 	_punkte.texture = Platzhalter.punkte(n, max_n)

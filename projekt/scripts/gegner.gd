@@ -78,6 +78,10 @@ var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt
 var ohne_cp := -1                   # 20.11. (Zange): diesen Checkpoint läuft er nicht an (-1 = alle)
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
+var rueckwaerts := 0.0              # 7.12. (Paul 7.12., I1): Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
+var _rueck_weg: Array[Vector2i] = []   # 7.12. (Paul 7.12., I1): Weg zurück (zum vorigen Checkpoint bzw. Startfeld)
+var _rueck_i := 1
+var _start_zelle := Vector2i.ZERO
 var faehigkeit := ""                 # 3.12. (Wellen v2): Myriaden-Elite im Normalmodus – "springer", "rammbock", "feldlazarett", "bohrer"
 var _f_phase := 0                    # 0 ruhig, 1 Ankündigung, 2 Ausführung
 var _f_t := 0.0
@@ -109,6 +113,7 @@ func start(p_spiel: Node, p_karte: Karte, p_typ: String, p_leben_faktor: float, 
 	var v := Werte.VERSATZ * Werte.ZELLE
 	_versatz = Vector2(Zufall.von_bis(-v, v), Zufall.von_bis(-v, v))
 	_ziel = erstes_ziel
+	_start_zelle = start_zelle
 	position = karte.mitte(start_zelle) + _versatz
 	_sprite = Figur.new()
 	add_child(_sprite)
@@ -487,6 +492,12 @@ func _physics_process(_takt: float) -> void:
 		return
 	if faehigkeit != "" and _faehigkeit_weiter(delta):
 		return   # 3.12.: Elite-Fähigkeit läuft (Ankündigung oder Ausführung)
+	if rueckwaerts > 0.0 and not _auf_wall:
+		rueckwaerts -= delta   # 7.12. (Paul 7.12., I1): Störsender
+		_rueckwaerts_schritt(delta)
+		if rueckwaerts <= 0.0:
+			plane_neu()   # wieder vorwärts, ab dem Feld, auf dem er jetzt steht
+		return
 	_im_gefecht -= delta
 	_durchbruch -= delta
 	_boden_frei -= delta
@@ -647,6 +658,28 @@ func _physics_process(_takt: float) -> void:
 	_laufe_zu(karte.mitte(naechstes) + _versatz, delta)
 	if _angekommen(karte.mitte(naechstes) + _versatz):
 		_index += 1
+
+
+## 7.12. (Paul 7.12., I1): Störsender – ein Schritt zurück auf dem eigenen Weg (bis zum Feld, von dem er kam). Danach geht
+## es von dort normal weiter. Steht dort inzwischen ein Bauwerk, wartet er.
+## 7.12. (Paul 7.12., I1): Störsender – `sek` Sekunden zurück Richtung vorigen Checkpoint (bzw. Startfeld).
+## Eine Wegsuche je Treffer; danach plant er mit plane_neu() wieder vorwärts.
+func stoeren(sek: float) -> void:
+	if rueckwaerts <= 0.0:
+		var ziel := karte.ziel_zelle(_ziel - 1) if _ziel > 0 else _start_zelle
+		_rueck_weg = karte.gegner_weg(typ, karte.zelle_bei(position), ziel)
+		_rueck_i = 1
+	rueckwaerts = maxf(rueckwaerts, sek)
+
+
+func _rueckwaerts_schritt(delta: float) -> void:
+	if _rueck_i >= _rueck_weg.size() or not karte.ist_frei(_rueck_weg[_rueck_i]):
+		_sprite.bewegt(false)
+		return
+	var punkt := karte.mitte(_rueck_weg[_rueck_i]) + _versatz
+	_laufe_zu(punkt, delta)
+	if _angekommen(punkt):
+		_rueck_i += 1
 
 
 ## Platz auf dem Feld: Radius dieses Gegners in Pixeln (Abstand halten, siehe main.gd _abstand_halten).

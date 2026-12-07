@@ -218,6 +218,11 @@ static func s(art: Variant, fenster: float, bewegung: float, mehr: Dictionary = 
 	return d
 
 
+## Boss-Präsenz 7 (7.12., Paul): Geschossart seiner Schüsse (eigener Kopf in brakk_geschossbild.gd).
+func geschoss_art() -> String:
+	return "hf_salve"
+
+
 ## Vergeltung mit einem Ring, der an `art` hängt („salve“, „kugel“): welcher eigene Angriff trägt ihn ("" = keiner).
 func ring_angriff(art: String) -> String:
 	return art

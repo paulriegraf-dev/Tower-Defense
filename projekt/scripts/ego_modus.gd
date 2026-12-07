@@ -126,7 +126,7 @@ var _lanze := -1.0              # lädt: Sekunden seit Beginn (-1 = nein)
 var _lade_voll_ms := -100000       # 19.11.: wann der Ladestrahl voll geladen war (Aufblitzen am Fadenkreuz)
 var _lanze_rest := 0.0
 var _wirbel := 0.0               # 18.11.: Wirbelring – Anlauf des Dauerfeuers 0..1
-var _brand_ab := 0                # ab dieser Zeit (ms) darf das nächste Brandfeld
+var _brand_zaehler := 0           # 7.12. (Ringe): Pistolentreffer seit dem letzten Brandfeld (Brandring "brand_jeder")
 var _terminal: Control = null    # 18.11.: Lichtterminal (Ringe kaufen)
 var _knoepfe: Array = []         # [Rect2, Callable] – Schaltflächen im Terminal
 var _hand_zeigen := 0.0           # 18.11.: so lange (s) hebt Brakk die Ringhand (Mausrad, [C])
@@ -156,6 +156,7 @@ const FELD_WEITE := 12.0         # so weit (Felder) wirft der Ring sein Feld
 var ringwerk: BrakkRinge   # 27.11. (Knoten-Umbau 7b): Ringe, Lichtterminal, Ringfelder, Zeitlupe je Ring, Ringklinge (scripts/brakk_ringe.gd)
 var lichtwerk: BrakkLicht   # 27.11. (Knoten-Umbau 7c): Lichttreppe, Lichtbrücke, Lichtanker, Schwingen, Doppelsprung, Absprung (scripts/brakk_licht.gd)
 var anzeige: BrakkAnzeige   # 27.11. (Knoten-Umbau 7d): Oberfläche, Fähigkeiten-Leiste, Werte-Fenster (scripts/brakk_anzeige.gd)
+var wall: BrakkWall   # 7.12. (Ringe): Lichtkuppel der Säule und Notschild des Wallrings (scripts/brakk_wall.gd)
 var saeule: BrakkSaeule   # 27.11. (Knoten-Umbau 7a): Lichtsäule [X] und Zeitlupe [V] (scripts/brakk_saeule.gd)
 var hand: BrakkHandbild   # 1.12. (Block G2): Handschuh-Sheet mit Ankern, Ringe auf den Fingern (scripts/brakk_handbild.gd)
 var fx: BrakkFx   # 1.12. (Block G4): Pixel-Effekte für Schuss, Ladestrahl, Lichtbauten, Trefferblitz, Zeitlupe (scripts/brakk_fx.gd)
@@ -179,6 +180,7 @@ func _init() -> void:
 	hand = BrakkHandbild.new(self)   # 1.12. (Block G2)
 	waffen = BrakkWaffenbild.new(self)   # 1.12. (Block G3)
 	fx = BrakkFx.new(self)   # 1.12. (Block G4)
+	wall = BrakkWall.new(self)   # 7.12. (Ringe): Wallring – Lichtkuppel und Notschild
 
 
 func starten(p_spiel: Node) -> void:
@@ -287,6 +289,7 @@ func beenden() -> void:
 		lichtwerk._bruecke.queue_free()
 	for s: Array in saeule._saeulen:
 		(s[0] as Node).queue_free()
+	wall.aufraeumen()
 	for k: Node in [saeule._saeule_marke, saeule._vorlauf_bild]:
 		if k != null:
 			k.queue_free()
@@ -847,6 +850,7 @@ func _process(delta: float) -> void:
 	lichtwerk._bruecke_weiter(echt)
 	_treffer_merken(echt)   # 18.11.
 	saeule._saeule_weiter(echt)
+	wall.weiter(echt)
 	_abbau_weiter(echt)
 	saeule._zeitlupe_weiter(echt)
 	SichererRand.einpassen(_karte_klein)   # 19.11.: Minikarte nicht unter der Notch
@@ -974,6 +978,10 @@ func _kamera() -> void:
 	k.rotation = Vector3(nick + _kick - 0.35 * tw + WACKEL_WINKEL * w2 * sin(_wackel_t * 1.7), gier + WACKEL_WINKEL * w2 * sin(_wackel_t * 2.3),
 		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * _seit)
 	k.fov = SICHTWINKEL - _fov_puls + lichtwerk._fov_weit
+	if kit != null:
+		var kk := kit.kamera()   # 7.12. (B3): z. B. Cockpit – höher sehen, Visier-Zoom
+		k.position.y += kk.x
+		k.fov -= kk.y
 	var w: float = spiel.effekte.wackeln
 	if w > 0.0:
 		k.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * w / Werte.ZELLE * 0.4
@@ -1259,7 +1267,7 @@ func _schiess() -> void:
 		if _ist_fabrik_ziel(g):
 			_funke(von + r * (float(e[0]) - 0.08), 0.18)   # 25.11.: Trefferfunken knapp vor der Wand
 		spiel.brakk_quelle = "pistole" if nr == 1 else "ring"   # 19.11.: Schaden nach Quelle
-		var schaden := SCHUSS_SCHADEN * _schaden_faktor() * _gel_bonus(g) * durch_anteil
+		var schaden := SCHUSS_SCHADEN * _schaden_faktor() * _gel_bonus(g) * durch_anteil * _selbst_faktor(g)
 		var tumble_ziel := tumble and nr == 1
 		if tumble_ziel:
 			spiel.brakk_quelle = "tumble"
@@ -1612,11 +1620,11 @@ const GLYPHEN := {
 	"ueberladen": ["....##.", "...##..", "..##...", ".######", "...##..", "..##...", ".##...."],
 	"hierher": ["...#...", "...#...", "...#...", "#.###.#", ".#####.", "..###..", "+++#+++"],
 	"ringtausch": ["..#....", ".######", "..#....", ".......", "....#..", "######.", "....#.."],
-	"aufsatz": ["..###..", ".##+##.", "..###..", "...#...", "..###..", ".#####.", "#######"],
+	"cockpit": ["..###..", ".##+##.", "..###..", "...#...", "..###..", ".#####.", "#######"],
 	"hand_rechts": [".......", "..###..", ".#####.", ".##+##.", ".#####.", "..###..", "......."],
 	"schub": ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],
 	"teleport": [".#.#.#.", "#.....#", "...#...", "#.###.#", "...#...", "#.....#", ".#.#.#."],
-	"doppellaser": ["##.....", "#######", "##.....", ".......", "##.....", "#######", "##....."],
+	"schild": [".#####.", "#.....#", "#.###.#", "#.###.#", ".#.#.#.", "..#.#..", "...#..."],   # 7.12. (B1): statt „doppellaser“
 	"schrot": ["....#..", "...#..#", "##.#...", "####..#", "##.#...", "...#..#", "....#.."],
 	"sondengewehr": ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."],
 	"luftschlag": ["#..#..#", "#..#..#", ".......", ".#..#..", ".#..#..", ".......", "#######"],
@@ -1752,6 +1760,15 @@ func _takt_faktor() -> float:
 	return f.schuss_takt() * lerpf(1.0, 1.0 / float(f.brakk_wert("anlauf", 1.0)), _wirbel) * zl
 
 
+## 7.12. (Paul): Zielring – Brakks Pistolentreffer auf Ziele, die er selbst markiert hat (Markierung läuft noch),
+## machen RINGE "selbst" mehr Schaden. In der Zeitlupe gilt dort schon der volle mark_bonus (Gegner/TechnoZiel.nimm_schaden).
+func _selbst_faktor(g: Gegner) -> float:
+	var f := brakk.fortschritt
+	if f == null or g.markiert <= 0.0 or not g.markiert_brakk or spiel.brakk_mark_selbst:
+		return 1.0
+	return float(f.brakk_wert("selbst", 1.0))
+
+
 ## Wirkung der Ringe auf einen Treffer von Brakk (Abpraller, Brand, Gel).
 func _ring_treffer(g: Gegner, schaden: float) -> void:
 	var f := brakk.fortschritt
@@ -1768,11 +1785,13 @@ func _ring_treffer(g: Gegner, schaden: float) -> void:
 		g.gebremst = maxf(g.gebremst, bremse)
 	var vorher_q: String = spiel.brakk_quelle
 	spiel.brakk_quelle = "ring"   # 19.11.: Brand und Abpraller zählen als Ringeffekt
-	var brand_takt := float(f.brakk_wert("brand_takt", 0.0))
-	if brand_takt > 0.0 and Time.get_ticks_msec() >= _brand_ab:
-		# 18.11. (Paul, Schießstand): höchstens ein neues Brandfeld je brand_takt – sonst stapeln sie sich
-		_brand_ab = Time.get_ticks_msec() + int(brand_takt * 1000.0)
-		spiel.lege_brand(g.position, Werte.ZELLE * 0.5, schaden * 0.3)
+	var brand_jeder := int(f.brakk_wert("brand_jeder", 0))
+	if brand_jeder > 0:
+		# 7.12. (Paul): jeder N-te Pistolentreffer (auch Durchschlag) legt ein Brandfeld – Deckel in BrakkBrand
+		_brand_zaehler += 1
+		if _brand_zaehler >= brand_jeder:
+			_brand_zaehler = 0
+			BrakkBrand.lege(spiel, g.position, Werte.ZELLE * 0.5, schaden * float(f.brakk_wert("brand_anteil", 0.2)), bool(f.brakk_wert("brand_heilsperre", false)))
 	var spruenge := int(f.brakk_wert("spruenge", 0))
 	if spruenge > 0:
 		_brakk_sprung(g, spruenge, schaden * float(f.brakk_wert("sprung_anteil", 0.6)))

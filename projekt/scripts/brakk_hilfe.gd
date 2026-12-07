@@ -17,7 +17,7 @@ const FUSS := 44.0                       # Höhe des Streifens unten im Übungsg
 const TIPPEN := 55.0                     # Zeichen je Sekunde (wie tutorial.gd)
 const LESEN := 2.5                       # „Alles erklären“: so lange steht ein fertiger Text …
 const LESEN_JE_ZEICHEN := 0.012          # … und je Zeichen etwas länger
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (im 48er-Feld genau halb = das 48er-Porträt)
 
 var spiel: Node
 var ego: EgoModus

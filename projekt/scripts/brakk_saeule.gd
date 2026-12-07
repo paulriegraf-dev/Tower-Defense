@@ -6,6 +6,7 @@ extends RefCounted
 ## (EgoModus.SAEULE_*, ZEITLUPE_*). Teil der Ego-Sicht wie EgoKit (`ego.saeule`, angelegt in EgoModus._init); Zugriff auf Brakk über `ego`.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
+const SAEULE_MARK_SEK := 6.0   # 7.12. (Paul): Lichtsäule mit aktivem Zielring – so lange ist alles Getroffene markiert
 
 var ego: EgoModus
 
@@ -311,12 +312,24 @@ func _saeule_ausloesen(p: Vector2) -> void:
 			_saeule_sprung(p, getroffen)
 		"brandfeld":   # Einschlag und ein großes Brandfeld
 			ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN * 0.7, 1.0)
+			ego.spiel.brakk_quelle = "saeule"   # 7.12. (Ringe): als Brakks Brandfeld gemerkt – brennt so in Befehl 24 auch den Technoclan
 			ego.spiel.lege_brand(p, r * 1.3, EgoModus.SAEULE_SCHADEN * 0.25)
+			ego.spiel.brakk_quelle = ""
 		"plasmagel":   # wenig Schaden, aber alle im Feld 4 s stark gebremst (und mit dem Gelring verwundbar)
 			for g: Gegner in ego._einschlag(p, r * 1.2, EgoModus.SAEULE_SCHADEN * 0.4, 1.0):
 				if is_instance_valid(g) and not g._tot:
 					g.gebremst = maxf(g.gebremst, 4.0)
 			ego.spiel.effekte.gel(p, r * 1.2, 4.0)
+		"bollwerk":   # 7.12. (Paul): Einschlag und Lichtkuppel (BrakkWall)
+			ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0)
+			ego.wall.kuppel(p)
+		"markierung":   # 7.12. (Paul): alles Getroffene ist SAEULE_MARK_SEK markiert, mit dem Bonus der Stufe des aktiven Rings
+			var bonus := float(ego.brakk.fortschritt.brakk_wert_aktiv("mark_bonus", BrakkFortschritt.RINGE["markierung"]["brakk_stufen"][0]["mark_bonus"])) if ego.brakk.fortschritt != null else 1.0
+			for g: Gegner in ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0):
+				if is_instance_valid(g) and not g._tot and (g.markiert <= 0.0 or g.markiert_brakk):
+					g.markiert = maxf(g.markiert, SAEULE_MARK_SEK)
+					g.markier_faktor = bonus
+					g.markiert_brakk = true
 		_:
 			ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0)
 

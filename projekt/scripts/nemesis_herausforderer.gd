@@ -100,7 +100,7 @@ var anvisiert_balken := -1.0     # HUD unter „ANVISIERT“: Balken 0..1 (-1 = 
 var anvisiert_text := ""         # … und sein Text ("" = „ANVISIERT“)
 ## H3 (1.12., Paul): Ablauf jedes Hauptangriffs – Klang, dann tippt der Angriffsname ein (HUD), dann die Bodenmarkierung,
 ## dann der Treffer. Der Text verschwindet mit dem Treffer (nie gleichzeitig). Nur Bosstypen mit vorlauf() > 0.
-var ansage_voll := ""            # „Joss · Salve“
+var ansage_voll := ""            # „Salve“ (Boss-Präsenz 1e: ohne Namen)
 var ansage_ab := -1.0            # ab dieser Echtzeit (ms) tippt er …
 var ansage_bis := -1.0           # … bis hierhin steht er (ms; -1 = bis zum Treffer)
 var brakk_v := Vector2.ZERO        # H-2: Brakks Geschwindigkeit (Bildpunkte je echter Sekunde, geglättet) …
@@ -205,6 +205,7 @@ func _auftritt() -> void:
 	var k: Kommandant = spiel.kommandant
 	typ = NemesisBoss.fuer("sonde" if ist_sonde() else str(p["art"]), self)   # C2, C3
 	typ.einrichten_figur(e)
+	e.set_meta("figur_max_px", Werte.BOSS_FIGUR_MAX_PX)   # Boss-Präsenz 1c: aus der Nähe nicht größer (HD-Ansicht)
 	e.max_leben = Werte.HERAUSFORDERER_LEBEN_MAL * k.max_leben * typ.leben_mal()
 	e.leben = e.max_leben
 	# C1: Steht der Kampfplatz, beamt er vor einem Randwall herein und kommt von außen; sonst wie bisher vor Brakk.
@@ -328,6 +329,8 @@ func ende(wie: String) -> void:
 	_marke_weg()
 	if einheit != null and is_instance_valid(einheit):
 		einheit.set_meta("hebt_ab", 0.0)
+		einheit.set_meta("neigung", 0.0)   # Boss-Präsenz 1d
+		telegraph_aus()
 		einheit._sprite.modulate = Color(0.55, 0.55, 0.62) if einheit.kampfunfaehig else Color.WHITE
 	if wie == "vertrieben":
 		_besiegt()
@@ -1024,7 +1027,7 @@ func beginne_angriff(art: String) -> void:
 		angriff["teil"] = "vorlauf"
 		angriff["um"] = vor
 		typ.vorlauf_beginnt(art)
-		ansage_voll = "%s · %s" % [str(person.get("name", "?")), typ.angriff_name(art)] if typ.angriff_name(art) != "" else ""
+		ansage_voll = typ.angriff_name(art)   # Boss-Präsenz 1e: nur der Angriff (der Name steht über ihm), als Zeile im Banner oben
 		ansage_ab = -1.0
 		ansage_bis = -1.0
 		angriff["mit_ansage"] = true
@@ -1078,14 +1081,13 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				_laufe(dt, k, 0.8, tempo() * Werte.HERAUSFORDERER_STURM_TEMPO)
 		"ansage":
 			einheit._sprite.bewegt(false)
-			var rot := 0.55 + 0.45 * sin(t * 26.0)
-			einheit._sprite.modulate = Color(1.0, 1.0 - 0.75 * rot, 1.0 - 0.75 * rot)   # rotes Aufleuchten
+			telegraph(t)   # Boss-Präsenz 1a: pulsierender Umriss statt der roten Figur
 			if art == "saeule":
 				_saeule_vorschau(clampf(t / float(a["um"]), 0.0, 1.0), dt)
 			if t >= float(a["um"]):
 				a["angesagt"] = t
 				ansage_treffer()   # H3: der Name verschwindet mit dem Treffer
-				einheit._sprite.modulate = Color.WHITE
+				telegraph_aus()
 				if braucht_sicht(art) and not sieht(einheit.position, k.position):
 					_ohne_sicht(art)   # H-5: keine Sicht aus seiner Höhe – Schritt überspringen, Schussfeld suchen
 					return
@@ -1127,8 +1129,28 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				_bis_angriff = float(schritt_jetzt["bewegung"]) if schritt_jetzt.has("bewegung") else randf_range(Werte.HERAUSFORDERER_BEWEGEN.x, Werte.HERAUSFORDERER_BEWEGEN.y)   # G2-2
 
 
+## Boss-Präsenz 1a (7.12., Paul): Ansage – statt die ganze Figur rot zu färben ein pulsierender Umriss in der Telegraph-Farbe
+## (fest BOSS_TELEGRAPH_UMRISS_PX Bildschirmpunkte, HD-Ansicht) und beim Beginn ein kurzes Aufleuchten nur an der Mündung.
+## Der Körper behält seine Farben. `t` = Sekunden seit Beginn der Ansage.
+func telegraph(t: float, farbe: Color = Werte.BOSS_TELEGRAPH_ROT) -> void:
+	if einheit == null or not is_instance_valid(einheit):
+		return
+	if not einheit.has_meta("telegraph_umriss"):
+		var r := (spiel.kommandant.position - einheit.position).normalized() as Vector2
+		(spiel.brakk_geschosse as BrakkGeschosse).aufblitzen(_muendung(r), farbe, _hoehe_er(), 0.7)
+	var puls := snappedf(0.55 + 0.45 * sin(t * 26.0), 0.15)   # in Stufen: je Stufe ein Material (HD-Ansicht)
+	einheit.set_meta("telegraph_umriss", Color(farbe, puls))
+	einheit._sprite.modulate = Color.WHITE
+
+
+func telegraph_aus() -> void:
+	if einheit != null and is_instance_valid(einheit) and einheit.has_meta("telegraph_umriss"):
+		einheit.remove_meta("telegraph_umriss")
+
+
 ## Nach dem Angriff steht er verwundbar da. C2: `mal` – der Bosstyp kann es kürzen (z. B. nach dem Sturm mit Gel).
 func fenster(mal: float = 1.0) -> void:
+	telegraph_aus()
 	# G2-2: gekoppelter Angriff (Ankerwurf → Minigun, Markierung → Schubeinschlag) – gleich danach, ohne Fenster
 	if schritt_jetzt.has("dann") and not bool(schritt_jetzt.get("dann_lief", false)) and str(angriff.get("art", "")) != str(schritt_jetzt["dann"]):
 		schritt_jetzt["dann_lief"] = true
@@ -1202,7 +1224,9 @@ func vorhersage(sek: float, max_felder: float) -> Vector2:
 ## die mittlere durch Brakks vorausberechnete Position (Ansage + Flug, höchstens `vorhalt_max` Felder), die äußeren ±`winkel`°
 ## um seine aktuelle – Stehenbleiben und Weiterlaufen sind beide nicht sicher, der Tumble quer dazu schon. Gibt
 ## {"m": Mündung, "dirs": [3 Richtungen], "lang": [3 Längen]} zurück; salve_feuern() schießt genau darauf.
-func salve_linien(e: Einheit, vor: float, winkel: float, vorhalt_max: float, tempo_felder: float, farbe: Color) -> Dictionary:
+## Boss-Präsenz 8 (7.12., Paul): `zahl` = 4 – die äußeren um × `breiter` weiter außen, die vierte Linie auf der Gegenseite der
+## Vorausberechnung (halber Winkel um seine aktuelle Position): wer umkehrt, läuft hinein.
+func salve_linien(e: Einheit, vor: float, winkel: float, vorhalt_max: float, tempo_felder: float, farbe: Color, zahl: int = 3, breiter: float = 1.0) -> Dictionary:
 	var k: Kommandant = spiel.kommandant
 	var zu := (k.position - e.position).normalized() if k.position.distance_to(e.position) > 1.0 else Vector2.RIGHT
 	var m := e.position + zu * 0.35 * Werte.ZELLE
@@ -1210,7 +1234,11 @@ func salve_linien(e: Einheit, vor: float, winkel: float, vorhalt_max: float, tem
 	var ziel := vorhersage(vor + flug, vorhalt_max)
 	var mitte := (ziel - m).normalized() if ziel.distance_to(m) > 1.0 else zu
 	var jetzt := (k.position - m).normalized() if k.position.distance_to(m) > 1.0 else zu
-	var dirs: Array = [jetzt.rotated(deg_to_rad(-winkel)), mitte, jetzt.rotated(deg_to_rad(winkel))]
+	var dirs: Array = [jetzt.rotated(deg_to_rad(-winkel * breiter)), mitte, jetzt.rotated(deg_to_rad(winkel * breiter))]
+	if zahl >= 4:
+		var w := jetzt.angle_to(mitte)
+		var seite := (-signf(w)) if absf(w) > deg_to_rad(1.0) else (1.0 if randf() < 0.5 else -1.0)
+		dirs.append(jetzt.rotated(deg_to_rad(winkel * 0.5) * seite))
 	var laengen: Array = []
 	var bg: BrakkGeschosse = spiel.brakk_geschosse
 	var hoch := markierung_h()
@@ -1222,7 +1250,7 @@ func salve_linien(e: Einheit, vor: float, winkel: float, vorhalt_max: float, tem
 	return {"m": m, "dirs": dirs, "lang": laengen, "e": e}
 
 
-## H-2: Die drei Schüsse einer Welle exakt entlang ihrer Linien (Mündung → Linienrichtung, Höhe nach H-5), Flug mit
+## H-2: Die Schüsse einer Welle (drei, Boss-Präsenz 8: beim Scharfschützen vier) exakt entlang ihrer Linien (Mündung → Linienrichtung, Höhe nach H-5), Flug mit
 ## `tempo_felder` Feldern je echter Sekunde; die Welle trifft höchstens einmal.
 func salve_feuern(l: Dictionary, menge: float, tempo_felder: float, zaehl: String = "", gruppe: int = -1, gruppe_max: int = 1, farbe: Color = Color(0, 0, 0, 0)) -> void:
 	var bg: BrakkGeschosse = spiel.brakk_geschosse
@@ -1234,7 +1262,7 @@ func salve_feuern(l: Dictionary, menge: float, tempo_felder: float, zaehl: Strin
 	var h0 := 0.5 + boden_h(e.position) + float(e.get_meta("hebt_ab", 0.0))
 	for r: Vector2 in l["dirs"]:
 		var vor := bg.geschosse.size()
-		bg.schiesse("hf_salve", m, h0, menge, "herausforderer", quelle(), 1.0, m + r * 4.0 * Werte.ZELLE)
+		bg.schiesse(typ.geschoss_art() if typ != null else "hf_salve", m, h0, menge, "herausforderer", quelle(), 1.0, m + r * 4.0 * Werte.ZELLE)   # Boss-Präsenz 7: Kopf des Bosses
 		if bg.geschosse.size() == vor:
 			continue
 		var g: Dictionary = bg.geschosse.back()

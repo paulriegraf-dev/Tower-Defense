@@ -13,7 +13,7 @@ extends NemesisBoss
 ##    Sturzfeuer mit sechs Schüssen und wanderndem Kegel, Verstärkungsruf als letzter der Reihe (einmal: 3–4 Eliten; solange
 ##    sie stehen, schwebt sie, schießt nicht und weicht nicht aus).
 
-const BILD := "res://assets/sprites/tutorial/sonde7.png"
+const BILD := "res://assets/sprites/tutorial/sonde7_boss.png"   # 7.12. (Paul): das alte Sonde-Bild als Figur (sonde7.png ist jetzt das Porträt); später die neue Spielfigur aus Block F1
 const ROT := Color("ff3b3b")
 const CYAN := Color("6ee6ff")
 const GRUEN := Color("7dff6a")

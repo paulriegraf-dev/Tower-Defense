@@ -32,6 +32,11 @@ func schuss() -> void:
 	pass
 
 
+## 7.12. (Block B3): Kamera – x: Felder höher als die Augenhöhe, y: Grad weniger Sichtfeld (z. B. Cockpit-Visier).
+func kamera() -> Vector2:
+	return Vector2.ZERO
+
+
 ## Faktor aufs Lauftempo (z. B. langsamer beim Halten).
 func tempo_faktor() -> float:
 	return 1.0
@@ -84,11 +89,11 @@ func ring_wert(ring: String, schluessel: String, std: Variant) -> Variant:
 	return (BrakkFortschritt.RINGE[ring]["brakk_stufen"][ring_stufe(ring) - 1] as Dictionary).get(schluessel, std)
 
 
-var _brand_ab := {}               # Schlüssel -> ab dieser Zeit (ms) darf das nächste Brandfeld
+var _brand_zaehler := {}          # 7.12. (Ringe): Schlüssel -> Treffer seit dem letzten Brandfeld (Brandring "brand_jeder")
 
 
 ## Ring-Effekt bei einem Treffer: Markierung, Bremse, Brand, Sprung – je nach Ring auf seiner Stufe (wie Brakks Ringe).
-## `schluessel` trennt die Brand-Takte (z. B. je Slot).
+## `schluessel` trennt die Brand-Zähler (z. B. je Slot).
 func ring_effekt(g: Gegner, schaden: float, ring: String, schluessel: String = "") -> void:
 	if ring == "" or not is_instance_valid(g):
 		return
@@ -103,10 +108,12 @@ func ring_effekt(g: Gegner, schaden: float, ring: String, schluessel: String = "
 	var sp := ego.spiel
 	var vorher: String = sp.brakk_quelle
 	sp.brakk_quelle = "ring"
-	var brand_takt := float(ring_wert(ring, "brand_takt", 0.0))
-	if brand_takt > 0.0 and Time.get_ticks_msec() >= int(_brand_ab.get(schluessel, 0)):
-		_brand_ab[schluessel] = Time.get_ticks_msec() + int(brand_takt * 1000.0)
-		sp.lege_brand(g.position, Werte.ZELLE * 0.5, schaden * 0.3)
+	var brand_jeder := int(ring_wert(ring, "brand_jeder", 0))
+	if brand_jeder > 0:
+		var n := int(_brand_zaehler.get(schluessel, 0)) + 1   # 7.12. (Ringe): jeder N-te Treffer statt Zeittakt
+		_brand_zaehler[schluessel] = 0 if n >= brand_jeder else n
+		if n >= brand_jeder:
+			BrakkBrand.lege(sp, g.position, Werte.ZELLE * 0.5, schaden * float(ring_wert(ring, "brand_anteil", 0.2)), bool(ring_wert(ring, "brand_heilsperre", false)))
 	var spruenge := int(ring_wert(ring, "spruenge", 0))
 	if spruenge > 0:
 		ego._brakk_sprung(g, spruenge, schaden * float(ring_wert(ring, "sprung_anteil", 0.6)))
@@ -130,6 +137,21 @@ func trifft(g: Gegner, schaden: float, quelle: String, ring: String = "") -> voi
 	sp.schuss_herkunft = Vector2.INF
 	if g._tot:
 		ego._kill(g)
+
+
+## 7.12. (Block B1): Nach einem Treffer auf den Anführer, vor der Prüfung auf „gefallen“ (BrakkWall.nach_treffer):
+## `verlust` = abgezogenes Leben. Das Kit darf `k.leben` wieder anheben (z. B. Schild der Sonde 7).
+func nach_treffer(_k: Kommandant, _verlust: float) -> void:
+	pass
+
+
+## 7.12. (Block B2): eigener Klang `neu` (Pegel in Ton.PEGEL); fehlt die Datei, der bisherige `alt` mit seinem alten
+## Zusatz-dB `alt_db` – so klingt der Rückfall genau wie vorher.
+func klang(neu: String, alt: String = "", alt_db: float = 0.0, ab: float = 0.0) -> void:
+	if Ton.da(neu):
+		Ton.spiele(ego.spiel, neu, 0.0, 0.0, String(), ab)   # ohne Ersatz
+	elif alt != "":
+		Ton.spiele(ego.spiel, alt, alt_db)
 
 
 func gefallen() -> void:

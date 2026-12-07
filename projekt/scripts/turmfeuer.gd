@@ -150,6 +150,8 @@ func tick(delta: float) -> void:
 	for z: Vector2i in karte.ausbau:
 		if not karte.turm_aktiv(z):
 			continue   # kein Turm, lahmgelegt oder ohne Stützen
+		if spiel.turm_stufe4 != null and spiel.turm_stufe4.uebernimmt(z, delta):
+			continue   # 7.12. (Paul 7.12., I1): Stufe-4-Verwandlung, die ganz anders feuert (turm_stufe4.gd)
 		var art_name: String = karte.turm_art.get(z, "geschuetz")
 		if art_name == "funk":
 			# schießt nicht selbst (siehe funk_faktor in main.gd) – sendet nur sichtbar Funkwellen
@@ -172,6 +174,8 @@ func tick(delta: float) -> void:
 			_heilturm(z, delta)
 			continue
 		if art_name == "truppen":
+			if spiel.truppenturm != null and spiel.truppenturm.an():
+				continue   # 7.12. (Paul 7.12., I2): Normalmodus – truppenturm.gd (Läufe, Werkstatt-Pilot, Wandelturm)
 			_truppenturm(z, delta)   # 20.11. (Nachtrag) / 21.11.: Besatzung schießt aus dem Turm, Ausfall nur zum Checkpoint
 			continue
 		if art_name == "pliplop":
@@ -473,6 +477,8 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 		var geheilt := false
 		for e in einheiten:
 			if is_instance_valid(e) and not e.in_batterie() and e.leben < e.max_leben and m.distance_to(e.position) <= weite:
+				if Time.get_ticks_msec() < int(e.get_meta("heilsperre_bis", 0)):
+					continue   # 7.12. (Ringe): Befehl 24 – brennt in Brakks Brandfeld (Brandring St. 3) bzw. Zeitlupe mit Brandring
 				var vorher_leben: float = e.leben
 				e.leben = minf(e.max_leben, e.leben + heilung)
 				spiel.objekt_zaehle(z, "heilung", e.leben - vorher_leben)
@@ -588,7 +594,8 @@ func werte_pliplop_auf(z: Vector2i, pfad: String) -> bool:
 
 
 func _pliplop_turm(z: Vector2i, delta: float) -> void:
-	var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))
+	var plop := karte.plop_rest > 0.0   # 7.12. (F1): Großer Plop des Irrtürmers – schneller und weiter
+	var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z)) * (float(Werte.FIGUR_IRRTUERMER["r"]["takt"]) if plop else 1.0)
 	if rest > 0.0:
 		abkling[z] = rest
 		return
@@ -598,7 +605,7 @@ func _pliplop_turm(z: Vector2i, delta: float) -> void:
 	spiel.schadensquelle = "turm:pliplop"
 	spiel.schuetze = null
 	spiel.schadensobjekt = z
-	var weite := float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE
+	var weite := float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE * (float(Werte.FIGUR_IRRTUERMER["r"]["weite"]) if plop else 1.0)
 	var von := karte.mitte(z) + Vector2(0, -12)
 	spiel.schuss_herkunft = von
 	var schaden := float(karte.turm_wert(z, "schaden"))

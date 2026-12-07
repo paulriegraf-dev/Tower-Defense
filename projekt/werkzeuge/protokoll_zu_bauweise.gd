@@ -65,7 +65,9 @@ static func _zug(a: Dictionary) -> Dictionary:
 	if str(a["a"]) == "einheit":
 		aus["truppe"] = str(a["typ"])
 		aus.erase("typ")
-	if a.has("faehigkeit") and str(a["faehigkeit"]) != "":
+	if a.has("stufe4") and str(a["stufe4"]) != "":
+		aus["wahl"] = str(a["stufe4"])   # 7.12. (Paul 7.12., I1): Turm-Stufe-4-Verwandlung
+	elif a.has("faehigkeit") and str(a["faehigkeit"]) != "":
 		aus["wahl"] = str(a["faehigkeit"])
 	elif a.has("wahl2"):
 		aus["wahl"] = str(a["wahl2"])   # 29.11. Stufen v2: Karte der Stufe 2

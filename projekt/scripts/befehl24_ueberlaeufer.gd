@@ -210,6 +210,9 @@ func _myr_welle() -> void:
 			var g: Gegner = o24.spiel._neuer_gegner(typ, z, 0)
 			g.position += Vector2(randf_range(-8, 8), randf_range(-8, 8))
 		los += n
+		fab["tor_bis"] = o24.zeit + 0.8   # 7.12.: Brutschmiede – Tor kurz offen, Dampf
+		if o24.spiel.hd != null:
+			o24.spiel.effekte.fx("rauch", o24.karte.mitte(z) + Vector2(0, 10), 0.2)
 	if los > 0:
 		print("ORDER24 Myriaden-Welle bei %.0f s: %d Einheiten" % [o24.zeit, los])
 
@@ -230,8 +233,35 @@ func _tc_hq_treffer(menge: float) -> void:
 		o24._ende(true)
 
 
-## Kasten in Myriaden-Farbe mit dem Bild der Einheit darüber (Platzhalter).
+## 7.12. (Paul): Brutschmiede – ein Bild für alle Fabriken (Befehl24Objekte.myr_schmiede); Ringfarbe, Stufenringe und
+## Symbol folgen dem Ringfeld, der Kern füllt sich mit der Uhr des Überläufers, stillgelegt solange das HQ besetzt ist.
 func _myr_3d(hd: HdAnsicht) -> void:
+	if not Befehl24Objekte.schmiede_da():
+		_myr_kasten(hd)
+		return
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	var fuell := clampf(_myr_uhr / maxf(1.0, o24.wf("myr_takt")), 0.0, 1.0)
+	var k: Kommandant = o24.spiel.kommandant
+	for z: Vector2i in o24.myr_fabriken:
+		var f: Dictionary = o24.myr_fabriken[z]
+		if f["knoten"] == null or not is_instance_valid(f["knoten"]):
+			var pos := Vector3(float(z.x) + 0.5, 0.0, float(z.y) + 0.5)
+			var neu := Befehl24Objekte.myr_schmiede(hd, pos)
+			f["knoten"] = neu
+			f["seit"] = jetzt
+			o24._knoten3d.append(neu)
+			Befehl24Objekte.funken(hd, pos, Order24.MYR_FARBE)
+		var ring := myr_ring(z)
+		var farbe: Color = Einheit.ABZEICHEN.get(ring, Order24.MYR_FARBE) if ring != "" else Befehl24Objekte.SCHMIEDE_GLUT.darkened(0.45)
+		var stufe := 0
+		if ring != "" and k != null and k.fortschritt != null:
+			stufe = clampi(k.fortschritt.ring_stufe(ring), 0, 3)
+		Befehl24Objekte.myr_schmiede_zeigen(f["knoten"] as Node3D, farbe, stufe, myr_typ(z), fuell, myr_hq_besetzt,
+			o24.zeit < float(f.get("tor_bis", -1.0)), jetzt - float(f.get("seit", jetzt)))
+
+
+## Kasten in Myriaden-Farbe mit dem Bild der Einheit darüber (Platzhalter, falls die Brutschmiede-Bilder fehlen).
+func _myr_kasten(hd: HdAnsicht) -> void:
 	for z: Vector2i in o24.myr_fabriken:
 		var f: Dictionary = o24.myr_fabriken[z]
 		var typ_jetzt := myr_typ(z)

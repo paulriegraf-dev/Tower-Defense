@@ -1906,7 +1906,9 @@ func _process(_delta: float) -> void:
 				hd.add_child(schild)
 				_schilder[id] = schild
 			var text := ""
-			if d <= Werte.NEMESIS_SCHILD_NAH and (id == fokus or fokus < 0 and _person_von.size() == 1):
+			if o24.herausforderer != null and o24.herausforderer.ist_er(u):
+				text = str(p["name"])   # Boss-Präsenz 1e (7.12., Paul): über dem Boss nur der Eigenname (mit Rangwinkel), der Angriff steht im Banner oben
+			elif d <= Werte.NEMESIS_SCHILD_NAH and (id == fokus or fokus < 0 and _person_von.size() == 1):
 				text = "%s %s" % [dienstgrad(p), str(p["name"])]
 				if str(p["beiname"]) != "":
 					text += "\n‚%s‘" % str(p["beiname"])

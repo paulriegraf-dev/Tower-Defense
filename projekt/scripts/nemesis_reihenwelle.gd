@@ -7,8 +7,8 @@ extends RefCounted
 ## Wälle im Platz (Rand-Kronen, Stellungen) bleiben frei. Die Welle läuft bis zur Lichtwand.
 ## Antworten: über die gerade brechende Reihe springen (rot bei t, Explosion t + 0,9 – ein Sprung ab t + 0,5 ist dann in
 ## der Luft und landet in einer freien Reihe) oder per Anker/Lichttreppe auf eine Krone.
+## Boss-Präsenz 3 (7.12., Paul): das Bild ist die Bodenwelle (NemesisBodenwelle, orange statt rot); Takt und Schaden wie bisher.
 
-const ROT := Color("ff3b3b")
 const STAUB := Color(0.62, 0.52, 0.38)
 
 var h: NemesisHerausforderer
@@ -20,11 +20,12 @@ var lage_fn := Callable()        # Prüfung: () -> {"pos": Vector2, "boden": boo
 var treffer_fn := Callable()     # Prüfung: (anteil: float, wo: Vector2) statt des echten Treffers
 var getroffen := 0
 var protokoll: Array = []        # je {"i", "bei", "drin", "getroffen"}
-var _knoten: Array = []          # 3D-Bilder (bei abbrechen() weg)
+var bild: NemesisBodenwelle = null   # Boss-Präsenz 3 (7.12., Paul): Bodenwelle – Band, Risse, Säulen, Tick, Randmarker
 
 
 func _init(p_h: NemesisHerausforderer) -> void:
 	h = p_h
+	bild = NemesisBodenwelle.new(h.spiel)
 
 
 ## Die Reihen vom Boss (`von`) weg in Richtung Brakk (`zu`) bis zur Lichtwand.
@@ -78,13 +79,15 @@ func fertig() -> bool:
 ## Ein Schritt (`dt` in echten Sekunden).
 func weiter(dt: float) -> void:
 	t += dt
+	if not ohne_bild:
+		bild.weiter(dt)
 	for i in reihen.size():
 		var r: Dictionary = reihen[i]
 		match str(r["zustand"]):
 			"wartet":
 				if t >= float(r["ab"]):
 					r["zustand"] = "rot"
-					_band(r)
+					_band(r, i)
 			"rot":
 				if t >= float(r["ab"]) + Werte.BOSS_REIHE_WARNUNG:
 					r["zustand"] = "frei"
@@ -122,44 +125,17 @@ func _explodiert(i: int, r: Dictionary) -> void:
 			h.treffe_als("reihe", h.schaden() * Werte.BOSS_REIHE_SCHADEN, rect.get_center())
 	if ohne_bild:
 		return
-	var zellen: Array = r["zellen"]
-	for j in range(0, zellen.size(), 2):
-		h.spiel.effekte.flaeche(h.o24.karte.mitte(zellen[j]), Werte.ZELLE * 0.55, STAUB)
-	Ton.am_ort(h.spiel, "hit-boom", rect.get_center())
+	bild.explodieren(rect, r["zellen"])   # Boss-Präsenz 3: Säulen aus Staub und Glut, Kamerastoß in der Nähe
 
 
-## Ein rotes Band um die Reihe (am Boden), die Fläche darin wird bis zur Explosion kräftiger.
-func _band(r: Dictionary) -> void:
+## Boss-Präsenz 3: die Vorwarnung als Bodenwelle (orange = springen; vorher ein rotes Band).
+func _band(r: Dictionary, i: int) -> void:
 	if ohne_bild:
 		return
-	var hd: HdAnsicht = h.spiel.hd
-	if hd == null:
-		return
-	var bg: BrakkGeschosse = h.spiel.brakk_geschosse
-	var rect: Rect2 = r["rect"]
-	var sek := NemesisHerausforderer._bg(Werte.BOSS_REIHE_WARNUNG)
-	var ecken := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
-	for k in 4:
-		bg._balken(bg._zu3d(ecken[k], 0.07), bg._zu3d(ecken[(k + 1) % 4], 0.07), ROT, 0.07, sek)
-	var flaeche := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(rect.size.x / Werte.ZELLE, 0.02, rect.size.y / Werte.ZELLE)
-	flaeche.mesh = box
-	var stoff := h.o24._leucht(Color("ff2a2a"), 0.08)
-	flaeche.material_override = stoff
-	hd.add_child(flaeche)
-	flaeche.position = bg._zu3d(rect.get_center(), 0.04)
-	var tw := flaeche.create_tween()
-	tw.set_ignore_time_scale(true)   # echte Sekunden, wie die Warnung
-	tw.tween_property(stoff, "albedo_color:a", 0.45, Werte.BOSS_REIHE_WARNUNG)
-	tw.tween_callback(flaeche.queue_free)
-	_knoten.append(flaeche)
+	bild.vorwarnen(r["rect"], schritt, Werte.BOSS_REIHE_WARNUNG, i, reihen.size())
 
 
 ## Duell vorbei: alles weg.
 func abbrechen() -> void:
-	for n: Variant in _knoten:
-		if is_instance_valid(n) and n is Node:
-			(n as Node).queue_free()
-	_knoten.clear()
+	bild.leeren()
 	reihen.clear()

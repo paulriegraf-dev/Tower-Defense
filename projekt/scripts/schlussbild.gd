@@ -96,6 +96,7 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 		"zeilen": [str(info["wertung"])] if str(info["wertung"]) != "" else [],
 		"knoepfe": k,
 	}
+	(conf["zeilen"] as Array).append_array(spiel.namhaft.gedenkzeilen())   # 7.12. (Paul 7.12., S2): gefallene Namhafte
 	if spiel._phantom_neu:
 		(conf["zeilen"] as Array).append("Phantom-Modus freigeschaltet")   # 21.11. (Paul)
 		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # 2.12. (Block D2): nach dem Siegklang
@@ -168,6 +169,7 @@ func zeige_niederlage(vw: String, rekord_vorher: int, besiegt: int) -> void:
 	var untertitel := ["Die Myriaden sind durch.", "Das war knapp. Also, für die Myriaden nicht.", "Die Basis macht jetzt eine kurze Pause.", "Zurück auf Anfang – diesmal mit Plan."]
 	if not Profil.phantom_frei() and spiel.phantom_modus == "" and spiel.welle >= 10 and not spiel.brakk_modus and not spiel.sandbox and spiel.herausforderung == "" and Werte.ist_hauptkarte():
 		zeilen.append("Hältst du Runde 20, wird dein Bau zum Phantom für andere.")   # 23.11. (Einführung A)
+	zeilen.append_array(spiel.namhaft.gedenkzeilen())   # 7.12. (Paul 7.12., S2): gefallene Namhafte
 	var tafel_conf := {
 		"kicker": ("RUNDE %d · ENDLOS" % spiel.welle) if Werte.ziel() == "endlos" else ("RUNDE %d VON %d" % [spiel.welle, Werte.LETZTE_RUNDE]), "titel": "BASIS GEFALLEN" if spiel.leben <= 0 else "CHECKPOINTS VERLOREN", "titel_farbe": spiel._F_ROT, "rahmen": spiel._F_ROT,
 		"untertitel": untertitel[randi() % untertitel.size()], "effekt": "asche", "glitch": true, "wackeln": true,

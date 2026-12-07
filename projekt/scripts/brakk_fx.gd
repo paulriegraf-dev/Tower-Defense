@@ -257,10 +257,11 @@ func _richte(mi: MeshInstance3D, a: Vector3, b: Vector3, breite: float) -> void:
 # ------------------------------------------------------------------ Pistolenschuss
 
 ## Leuchtgeschoss von der Mündung zum Ziel, mit Schweif; Pixel-Blitz am Einschlag (wenn `trifft`).
-func schuss(a: Vector3, b: Vector3, farbe: Color, trifft: bool = true) -> void:
+## 7.12. (B1): `kern` = eigene Farbe des Kopfs (Sonde 7: Kern weiß, Schweif lila); ohne (Alpha 0) wie bisher.
+func schuss(a: Vector3, b: Vector3, farbe: Color, trifft: bool = true, kern: Color = Color(0, 0, 0, 0)) -> void:
 	var lang := a.distance_to(b)
 	var flug := clampf(lang / SCHUSS_TEMPO, 0.05, 0.2)
-	var kopf := _quad(_bolzen(), farbe.lightened(0.3), Vector2(1, 1), false)
+	var kopf := _quad(_bolzen(), farbe.lightened(0.3) if kern.a <= 0.0 else kern, Vector2(1, 1), false)
 	var schweif := _quad(_streifen(), Color(farbe, 0.55), Vector2(1, 1), false)
 	_teile.append({"knoten": kopf, "art": "kopf", "t": 0.0, "dauer": flug, "a": a, "b": b, "farbe": farbe})
 	_teile.append({"knoten": schweif, "art": "schweif", "t": 0.0, "dauer": flug + SCHWEIF_SEK, "a": a, "b": b, "flug": flug})

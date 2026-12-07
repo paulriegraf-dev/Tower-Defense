@@ -1,2 +1,4 @@
 # Interne Arbeitsregeln nicht in die öffentliche Projektkopie (git archive -> td-web/projekt)
 CLAUDE.md export-ignore
+# Berichte der Sitzungen gehören nicht in die öffentliche Projektkopie
+Claude?outputs/** export-ignore

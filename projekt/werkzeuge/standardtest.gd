@@ -2,7 +2,7 @@ extends SceneTree
 ## 30.11. Standardregeln des Normalmodus (B2 + Stufen v2) und Season 1 der Phantome:
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/standardtest.gd
 ## Prüft: Normalspiel und Sandbox mit allen Anführern laden B2 und Stufen v2 und zählen (kein Experiment); Sonde 7,
-## Irrtürmer und Paul können eine Stufe-2-Karte kaufen; Tutorial und Brakk-Mode bleiben beim alten Spiel; Labor-
+## Irrtürmer und Paul können eine Stufe-2-Karte kaufen; Tutorial mit den Regeln des Normalmodus (seit 7.12.), Brakk-Mode beim alten Spiel; Labor-
 ## Abweichungen (E0, stufen=keine) sind ein Experiment; Zwischenstände mit und ohne Regeln; Phantom mit Season und
 ## Regeln, Stufe-2-Karte und Turm-Pfeil im Phantom-Bau; Season-0-Dateien werden nicht gezogen; Online-Schalter aus.
 
@@ -202,7 +202,7 @@ func _process(_d: float) -> bool:
 		3:
 			if not bot.bereit():
 				return false
-			_pruefe_alt("Tutorial")
+			_pruefe_standard("Tutorial")   # 7.12. (Paul): das Tutorial läuft mit den Regeln des Normalmodus
 			_starte("brakk", "brakk")
 			schritt = 4
 		4:

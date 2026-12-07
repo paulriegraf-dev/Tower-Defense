@@ -23,6 +23,13 @@ var _schild: Node3D = null
 var schild_richtung := Vector2.ZERO   # seine Laufrichtung im Ansturm (vorn)
 var _schild_letzte := Vector2.INF
 var schild_zersprungen := 0           # Prüfung
+var schild_geblockt := 0              # Boss-Präsenz 6: geblockte Treffer (Prüfung)
+var _schild_t := 0.0                  # Boss-Präsenz 6: Zeit für das Schimmern …
+var _abprall_t := -1.0                # … und des letzten Abprall-Funkens
+var _splitter: Array = []             # … und die zerspringenden Schilde {"s": Sprite3D, "t"}
+const SCHILD_BLATT := "res://assets/neu/fx/brakk/plasmaschild.png"     # Boss-Präsenz 6: 4 Bilder Schimmern (PixelLab, Violett-Rampe)
+const SPLITTER_BLATT := "res://assets/neu/fx/brakk/schild_splitter.png" # 6 Bilder Splitter
+const SCHILD_LILA := Color("b08fb0")
 ## J-1 (27.11., Paul): Höhen – Brakk auf einer Krone
 var brakk_oben_t := 0.0                # so lange steht Brakk schon auf einer Krone (s)
 var _stoss := {}                      # Wallsprenger: Brakk fliegt herunter {"r", "rest", "tempo"}
@@ -378,7 +385,7 @@ func _hochpraller(r: Vector2, k: Kommandant) -> void:
 func _plasma_schuss(r: Vector2, prall: int, brand: Dictionary) -> void:
 	var e := h.einheit
 	var von := h._muendung(r)
-	var anteil := Werte.BOSS_PLASMA_PRALL_ANTEIL if brand.is_empty() else Werte.BOSS_PLASMA_MOERSER_ANTEIL * 0.5
+	var anteil := Werte.BOSS_PLASMA_PRALL_ANTEIL if brand.is_empty() else Werte.BOSS_PLASMA_BRAND_ANTEIL   # Boss-Präsenz 8
 	bg.schiesse("hf_plasma", von, h._hoehe_er() + 0.1, h.schaden() * anteil, "herausforderer", h.quelle(), 1.0, von + r * Werte.ZELLE)
 	var g: Dictionary = bg.geschosse.back()
 	g["r"] = r
@@ -500,11 +507,12 @@ func von_vorn() -> bool:
 ## G2-5: Im Ansturm fängt der Schild von vorn ab; von der Seite und von hinten kommt alles an.
 func vor_treffer(menge: float) -> float:
 	if schild_an() and von_vorn():
+		_schild_abprall()   # Boss-Präsenz 6
 		return menge * Werte.BOSS_PLASMA_SCHILD_ANTEIL
 	return menge
 
 
-func _schild_pflegen(k: Kommandant) -> void:
+func _schild_pflegen(k: Kommandant, dt: float) -> void:
 	var e := h.einheit
 	if not schild_an():
 		_schild_weg()
@@ -520,10 +528,51 @@ func _schild_pflegen(k: Kommandant) -> void:
 	if hd == null:
 		return
 	if _schild == null or not is_instance_valid(_schild):
-		_schild = o24._kasten3d(hd, Vector3(1.0, 1.1, 0.08), Color(0.5, 0.9, 1.0, 0.55), Vector3.ZERO)
+		_schild = _schild_sprite(hd, SCHILD_BLATT, 4)
+		if _schild == null:   # Blatt fehlt: die alte Platte
+			_schild = o24._kasten3d(hd, Vector3(1.0, 1.1, 0.08), Color(0.5, 0.9, 1.0, 0.55), Vector3.ZERO)
 	var p := e.position + schild_richtung * 0.45 * Werte.ZELLE
 	_schild.position = Vector3(p.x / Werte.ZELLE, 0.65, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
 	_schild.rotation.y = atan2(schild_richtung.x, schild_richtung.y)
+	if _schild is Sprite3D:
+		_schild_t += dt
+		(_schild as Sprite3D).frame = int(_schild_t * Werte.BOSS_PLASMA_SCHILD_BILDRATE) % 4
+
+
+## Boss-Präsenz 6 (7.12., Paul): gewölbter Schild als Blatt (`n` Bilder nebeneinander), steht senkrecht, 1 Feld breit.
+func _schild_sprite(hd: Node, pfad: String, n: int) -> Sprite3D:
+	if not ResourceLoader.exists(pfad):
+		return null
+	var tex: Texture2D = load(pfad)
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	sp.hframes = n
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sp.shaded = false
+	sp.double_sided = true
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.modulate = Color(1, 1, 1, 0.9)
+	sp.pixel_size = 1.1 / float(tex.get_width() / n)
+	sp.render_priority = 4
+	hd.add_child(sp)
+	return sp
+
+
+## Boss-Präsenz 6: geblockter Treffer von vorn – Abprall-Funken und ein heller Ring an der Trefferstelle, Klang.
+func _schild_abprall() -> void:
+	schild_geblockt += 1
+	if schild_richtung == Vector2.ZERO or _schild_t - _abprall_t < 0.08:
+		return   # Dauerfeuer: Funken höchstens etwa zwölfmal je Sekunde
+	_abprall_t = _schild_t
+	var p := h.einheit.position + schild_richtung * 0.5 * Werte.ZELLE
+	var wo := bg._zu3d(p, 0.65)
+	if bg.bild != null:
+		bg.bild.einschlag(wo, SCHILD_LILA.lightened(0.3), true)
+	bg.aufblitzen(p, SCHILD_LILA.lightened(0.4), 0.65, 0.8)
+	bg._ring(wo, 0.35, Color("e5e8e7"), _bg(0.25))
+	Ton.am_ort(spiel, "schild_treffer", p, "hit-thud")
 
 
 func _schild_zerspringt() -> void:
@@ -531,10 +580,35 @@ func _schild_zerspringt() -> void:
 		return
 	schild_zersprungen += 1
 	var p := h.einheit.position + schild_richtung * 0.45 * Werte.ZELLE
-	spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, Color("7fe0ff"))
-	Ton.am_ort(spiel, "hit-thud", p)
+	spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, SCHILD_LILA)
+	Ton.am_ort(spiel, "schild_bruch", p, "hit-thud")
 	_protokoll("schild_zerspringt")
-	_schild_weg()
+	var alt := _schild
+	_schild = null
+	if alt is Sprite3D and spiel.hd != null:   # Boss-Präsenz 6: sichtbar in 6 Bildern Splitter
+		var sp := _schild_sprite(spiel.hd, SPLITTER_BLATT, 6)
+		if sp != null:
+			sp.transform = alt.transform
+			_splitter.append({"s": sp, "t": 0.0})
+	if alt != null and is_instance_valid(alt):
+		alt.queue_free()
+
+
+## Boss-Präsenz 6: Splitter weiterzeigen, nach BOSS_PLASMA_SCHILD_SPLITTER_SEK weg.
+func _splitter_weiter(dt: float) -> void:
+	var noch: Array = []
+	for sp: Dictionary in _splitter:
+		var s: Sprite3D = sp["s"]
+		if not is_instance_valid(s):
+			continue
+		sp["t"] = float(sp["t"]) + dt
+		var f := int(float(sp["t"]) / Werte.BOSS_PLASMA_SCHILD_SPLITTER_SEK * 6.0)
+		if f >= 6:
+			s.queue_free()
+			continue
+		s.frame = f
+		noch.append(sp)
+	_splitter = noch
 
 
 func _schild_weg() -> void:
@@ -546,9 +620,10 @@ func _schild_weg() -> void:
 ## Gelflächen altern; steht Brakk am Boden darin, klebt er, bis er zweimal gesprungen ist.
 func immer(dt: float, _k: Kommandant) -> void:
 	bild.weiter(dt)   # H3
-	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()
-	_schild_pflegen(_k)   # G2-5
+	_schild_pflegen(_k, dt)   # G2-5
+	_splitter_weiter(dt)   # Boss-Präsenz 6
 	_glut_weiter(dt, _k)   # J-4
 	brakk_oben_t = (brakk_oben_t + dt) if _k.oben else 0.0   # J-1
 	if h.zustand == "duell":   # J-7: Zählung
@@ -612,6 +687,10 @@ func zaehlung_extra() -> Dictionary:
 func ende() -> void:
 	bild.ende()
 	_schild_weg()   # G2-5
+	for sp: Dictionary in _splitter:
+		if is_instance_valid(sp["s"]):
+			(sp["s"] as Node).queue_free()
+	_splitter.clear()
 	for gl: Dictionary in gluten:   # J-4
 		if gl["bild"] != null and is_instance_valid(gl["bild"]):
 			(gl["bild"] as Node).queue_free()

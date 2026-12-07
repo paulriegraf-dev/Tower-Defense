@@ -331,6 +331,18 @@ func hand_bildpunkt() -> Vector2:
 	return kamera.unproject_position(_hand) / g
 
 
+## 07.12. (UI Block P5): Mitte von Brakks Figur im Bild (Anteile 0..1) – dort wird es im Titelbild zuerst scharf.
+func brakk_bildpunkt() -> Vector2:
+	var g := Vector2(get_viewport().size)
+	if _brakk.is_empty() or g.x <= 0.0:
+		return K2_BRAKK - Vector2(0.0, 0.08)
+	var b := _brakk["b"] as Sprite3D
+	var p: Vector3 = _brakk["fuss"] + Vector3(0, b.pixel_size * float(_brakk["zelle"]) * 0.4, 0)
+	if kamera.is_position_behind(p):
+		return K2_BRAKK - Vector2(0.0, 0.08)
+	return kamera.unproject_position(p) / g
+
+
 # ------------------------------------------------------------------ Aufbau
 
 func _baue() -> void:
@@ -2268,26 +2280,38 @@ uniform float kante = 0.333;
 uniform float kante_b = 0.0625;
 uniform float dunkel_r = 0.0;
 uniform float tusche_r = 0.0;
-void fragment() {
+// 07.12. (UI Block P5): Titelbild – die Bühne stark weich (weich_bild: 1/16 der Größe, startmenue.gd), leicht dunkel.
+// Brakk wird zuerst scharf (brakk_r um brakk_mitte), dann läuft von der Konsole (welle_mitte) eine Abtastwelle; innerhalb
+// von welle_r ist das Bild wie sonst. Radien in Bildhöhen. Ohne Weichzeichnen (weich = 0, Handy): entsättigt und dunkel.
+uniform float titel = 0.0;
+uniform sampler2D weich_bild : filter_linear;
+uniform vec2 welle_mitte = vec2(0.4, 0.55);
+uniform float welle_r = -1.0;
+uniform float welle_kante = 0.06;
+uniform vec2 brakk_mitte = vec2(0.28, 0.55);
+uniform float brakk_r = 0.0;
+uniform float seiten = 1.7778;
+// Das Bild der Bühne wie bisher: Tilt-Shift bzw. Tiefenschärfe, Tusche, Abdunkeln (Vignette danach in fragment).
+vec3 bild(sampler2D tex, vec2 uv, vec2 tps) {
 	float u;
-	float m = smoothstep(kante - kante_b * 0.5, kante + kante_b * 0.5, UV.x);
+	float m = smoothstep(kante - kante_b * 0.5, kante + kante_b * 0.5, uv.x);
 	if (tiefe > 0.0) {
-		float t = smoothstep(0.75, 1.6, length((UV - fokus) / fokus_r)) * tiefe;
-		t *= mix(0.3, 1.0, smoothstep(0.6, 1.3, length((UV - klar) / klar_r)));
+		float t = smoothstep(0.75, 1.6, length((uv - fokus) / fokus_r)) * tiefe;
+		t *= mix(0.3, 1.0, smoothstep(0.6, 1.3, length((uv - klar) / klar_r)));
 		u = (t + alles + rechts * m) * weich;
 	} else {
-		u = (smoothstep(scharf_oben, scharf_oben - 0.2, UV.y) * oben + smoothstep(scharf_unten, 1.0, UV.y) * unten + alles + rechts * m) * weich;
+		u = (smoothstep(scharf_oben, scharf_oben - 0.2, uv.y) * oben + smoothstep(scharf_unten, 1.0, uv.y) * unten + alles + rechts * m) * weich;
 	}
-	vec3 c = texture(TEXTURE, UV).rgb;
+	vec3 c = texture(tex, uv).rgb;
 	if (u > 0.05) {
 		vec3 s = c;
 		float n = 17.0;
 		for (int i = 0; i < 8; i++) {
 			float w = float(i) * 0.785398 + 0.39;
-			vec2 o = vec2(cos(w), sin(w)) * TEXTURE_PIXEL_SIZE * u;
-			s += texture(TEXTURE, UV + o).rgb + texture(TEXTURE, UV + o * 2.0).rgb;
+			vec2 o = vec2(cos(w), sin(w)) * tps * u;
+			s += texture(tex, uv + o).rgb + texture(tex, uv + o * 2.0).rgb;
 			if (tiefe > 0.0) {
-				s += texture(TEXTURE, UV + o * 3.2 + o.yx * 0.6).rgb;
+				s += texture(tex, uv + o * 3.2 + o.yx * 0.6).rgb;
 			}
 		}
 		if (tiefe > 0.0) {
@@ -2302,6 +2326,53 @@ void fragment() {
 	c = mix(c, vec3(g) * vec3(1.08, 0.97, 0.80), tu * 0.85);
 	c = mix(c, c * c * 1.4, tu * 0.3);
 	c *= 1.0 - (dunkel + dunkel_r * m);
+	return c;
+}
+
+void fragment() {
+	float tw = 0.0;
+	float rand_w = 0.0;
+	if (titel > 0.0) {
+		vec2 a = vec2(seiten, 1.0);
+		float dw = length((UV - welle_mitte) * a);
+		float scharf = welle_r > 0.0 ? 1.0 - smoothstep(welle_r - welle_kante, welle_r, dw) : 0.0;
+		if (brakk_r > 0.0) {
+			scharf = max(scharf, 1.0 - smoothstep(brakk_r * 0.55, brakk_r, length((UV - brakk_mitte) * a)));
+		}
+		tw = titel * (1.0 - scharf);
+		rand_w = welle_r > 0.0 ? (1.0 - smoothstep(0.0, 0.012, abs(dw - welle_r))) * titel : 0.0;
+	}
+	vec3 tb = vec3(0.0);
+	if (tw > 0.0) {
+		if (weich > 0.0) {
+			// 3×3 über das kleine Bild (linear gefiltert): weich wie gemalte Farbflächen
+			vec2 o = 1.0 / vec2(textureSize(weich_bild, 0));
+			tb = texture(weich_bild, UV).rgb * 0.25;
+			tb += (texture(weich_bild, UV + vec2(o.x, 0.0)).rgb + texture(weich_bild, UV - vec2(o.x, 0.0)).rgb
+				+ texture(weich_bild, UV + vec2(0.0, o.y)).rgb + texture(weich_bild, UV - vec2(0.0, o.y)).rgb) * 0.125;
+			tb += (texture(weich_bild, UV + o).rgb + texture(weich_bild, UV - o).rgb
+				+ texture(weich_bild, UV + vec2(o.x, -o.y)).rgb + texture(weich_bild, UV + vec2(-o.x, o.y)).rgb) * 0.0625;
+			tb = mix(tb, vec3(dot(tb, vec3(0.3, 0.59, 0.11))), 0.2) * 0.62;
+		} else {
+			float g = dot(texture(TEXTURE, UV).rgb, vec3(0.3, 0.59, 0.11));
+			tb = vec3(g) * vec3(0.85, 0.78, 1.05) * 0.4;
+		}
+	}
+	vec3 c;
+	if (tw >= 0.999) {
+		c = tb;   // ganz weich: das teure Bild wird nicht gerechnet
+	} else {
+		c = mix(bild(TEXTURE, UV, TEXTURE_PIXEL_SIZE), tb, tw);
+	}
+	if (rand_w > 0.0) {
+		// Kante der Welle: feine lila Leuchtlinie mit Abtastzeilen, beim Durchlaufen ein kurzer Bildversatz
+		float zeile = mod(floor(FRAGCOORD.y), 3.0) < 1.0 ? 1.0 : 0.45;
+		float band = floor(UV.y * 70.0);
+		float stoer = step(0.82, fract(sin(band * 12.9898 + floor(TIME * 18.0) * 7.31) * 43758.5453));
+		vec3 versetzt = texture(TEXTURE, UV + vec2(stoer * 0.01, 0.0)).rgb;
+		c = mix(c, versetzt, rand_w * stoer * 0.7);
+		c += vec3(0.54, 0.36, 1.0) * rand_w * zeile * 0.55;
+	}
 	vec2 p = UV - vec2(0.5, 0.52);
 	p.x *= 1.35;
 	float r = smoothstep(0.32, 0.78, length(p));

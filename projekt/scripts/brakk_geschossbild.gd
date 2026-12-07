@@ -10,11 +10,21 @@ extends RefCounted
 ## - Einschlag an Wand (`funken`) und Boden (`einschlag`) aus den G4b-Sheets, getönt.
 ## - Leuchtspur (Minigun): heller Kopf läuft die Spur entlang.
 ## Obergrenzen je Art (KOEPFE_MAX …); darüber und ohne Sheet zeichnet brakk_geschosse.gd wie vorher (Rückfall).
+## Boss-Präsenz 7 (7.12., Paul): eigene, größere Köpfe der Bosse (13×13 statt 9×9, eigene Silhouette, BOSS_KOPF): Scharfschütze
+## ein länglicher Bolzen in Flugrichtung (Quad längs der Bahn statt Billboard), Technogunner eine gelb-weiße Leuchtspur-Kugel
+## (Minigun und Salven), Plasmawerfer eine Plasma-Kugel mit pulsierendem Rand. Boss-Arten × 1,3 groß, Schweif BOSS_SCHWEIF Punkte.
 
-const KOEPFE_MAX := 48
+const KOEPFE_MAX := 96
+const BOSS_SCHWEIF := 6              # Glutpunkte hinter einem Boss-Kopf
+const BOSS_KOPF := {"hf_bolzen": "bolzen", "hf_leucht": "leucht", "hf_plasma": "plasmakugel", "hf_salve": "rund"}   # Art -> Form 13×13
+const PULS_HZ := 3.0                 # Plasma-Kugel: so oft je Sekunde pulst der Rand
+const PULS := 0.14                   # … um so viel der Größe
+static var alt_zum_vergleich := false   # nur für die Bildraten-Messung (Bericht): alte Köpfe 9×9, Schweif 4, höchstens 48
 const BLITZE_MAX := 12
 const EINSCHLAEGE_MAX := 16
 const SPUREN_MAX := 12
+const HUELSEN_MAX := 24        # Boss-Präsenz 5: fallende Hülsen der Minigun
+const HUELSE_SEK := 1.6        # so lange fliegt und liegt eine Hülse
 const KOPF_MIN_PX := 12.0            # ein Kopf ist auf dem Bildschirm (1080 Zeilen) mindestens so groß
 const BLITZ_MIN_PX := 44.0
 const BLITZ_SEK := 0.25
@@ -31,12 +41,14 @@ const SCHEMA := {
 	"gefahr": [Color("000000"), Color("c8322e"), Color("d0503a"), Color("ffffff")],
 	"plasma": [Color("000000"), Color("c8322e"), Color("b08fb0"), Color("eed7d1")],
 	"spur": [Color("000000"), Color("c87743"), Color("d2a866"), Color("ffffff")],
+	"bolzen": [Color("000000"), Color("c8322e"), Color("d0503a"), Color("ffffff")],
 }
 ## 5.12. (Paul): auch der Plasmaball der normalen Plasmawerfer, die Würfe (Mörser, Wallsprenger, Brandwurf; laufen über
 ## "plasma") und die schwere Kugel des Herausforderers – vorher die alte Leuchtkugel aus Code.
 const ART_SCHEMA := {"laser": "technoclan", "sph": "myriaden", "hf_salve": "gefahr", "hf_doppel": "technoclan", "hf_plasma": "plasma",
-	"plasma": "plasma", "hf_kugel": "gefahr"}
-const ART_GROESSE := {"laser": 0.15, "sph": 0.17, "hf_salve": 0.2, "hf_doppel": 0.18, "hf_plasma": 0.26, "plasma": 0.28, "hf_kugel": 0.38}   # Felder
+	"plasma": "plasma", "hf_kugel": "gefahr", "hf_bolzen": "bolzen", "hf_leucht": "spur"}
+const ART_GROESSE := {"laser": 0.15, "sph": 0.17, "hf_salve": 0.26, "hf_doppel": 0.18, "hf_plasma": 0.34, "plasma": 0.28, "hf_kugel": 0.38,
+	"hf_bolzen": 0.34, "hf_leucht": 0.26}   # Felder (Boss-Präsenz 7: Boss-Arten × 1,3 – hf_salve 0,2, hf_plasma 0,26; Bolzen = Länge)
 
 static var _tex := {}
 var bg: Node                          # BrakkGeschosse
@@ -126,7 +138,7 @@ func kann(art: String) -> bool:
 	if schema_von(art) == "" or _hd() == null:
 		return false
 	_koepfe = _koepfe.filter(func(n: Variant) -> bool: return is_instance_valid(n))
-	return _koepfe.size() < KOEPFE_MAX
+	return _koepfe.size() < (48 if alt_zum_vergleich else KOEPFE_MAX)
 
 
 ## Neuer Kopf (Kind 0) mit Schweif (Kinder 1..SCHWEIF); Markierung `neu` für brakk_geschosse.
@@ -137,8 +149,18 @@ func kopf(art: String) -> Node3D:
 	var n := Node3D.new()
 	n.set_meta("neu", true)
 	n.set_meta("groesse", float(ART_GROESSE.get(art, 0.16)))
-	n.add_child(_sprite(tex, 1.0))
-	for i in SCHWEIF:
+	var schweif := SCHWEIF
+	var vorn := tex
+	if BOSS_KOPF.has(art) and not alt_zum_vergleich:   # Boss-Präsenz 7
+		schweif = BOSS_SCHWEIF
+		vorn = boss_textur(str(BOSS_KOPF[art]), schema)
+		n.set_meta("form", str(BOSS_KOPF[art]))
+	n.set_meta("schweif", schweif)
+	var k := _sprite(vorn, 1.0)
+	if n.get_meta("form", "") == "bolzen":
+		k.billboard = BaseMaterial3D.BILLBOARD_DISABLED   # längs der Bahn ausgerichtet (setzen)
+	n.add_child(k)
+	for i in schweif:
 		var s := _sprite(tex, 1.0)
 		s.modulate = Color(1, 1, 1, 0.85 - 0.15 * i)
 		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
@@ -160,8 +182,72 @@ func setzen(n: Node3D, punkte: Array) -> void:
 		var p: Vector3 = punkte[i]
 		s.visible = true
 		s.position = p
-		var g := _mindestens(p, gr, KOPF_MIN_PX) * (1.0 if i == 0 else (0.8 - 0.13 * i))
+		var n_schweif := int(n.get_meta("schweif", SCHWEIF))
+		var g := _mindestens(p, gr, KOPF_MIN_PX) * (1.0 if i == 0 else (0.8 - 0.52 / float(n_schweif) * i))
+		if i == 0 and n.has_meta("form"):
+			var form := str(n.get_meta("form"))
+			if form == "plasmakugel":
+				g *= 1.0 + PULS * sin(float(Time.get_ticks_msec()) / 1000.0 * TAU * PULS_HZ)   # pulsierender Rand
+			s.pixel_size = g / float(KOPF_BOSS)
+			if form == "bolzen" and punkte.size() > 1:
+				_laengs(s, p, p - (punkte[1] as Vector3))
+			continue
 		s.pixel_size = g / 9.0
+
+
+## Bolzen: Quad zur Kamera gedreht, seine Längsachse (Bild-x) entlang der Flugrichtung `r` (Bildschirmprojektion).
+func _laengs(s: Sprite3D, p: Vector3, r: Vector3) -> void:
+	var hd := _hd()
+	var kam: Camera3D = hd.get("kamera") if hd != null and "kamera" in hd else null
+	if kam == null or r.length() < 0.0001:
+		return
+	var z := (kam.global_position - p).normalized()
+	var x := (r - z * r.dot(z))
+	if x.length() < 0.0001:
+		x = kam.global_transform.basis.x   # fliegt genau auf die Kamera zu: quer liegen lassen
+	x = x.normalized()
+	s.basis = Basis(x, z.cross(x), z)
+
+
+## Boss-Präsenz 7: Kopf 13×13 mit eigener Silhouette – „bolzen“ (länglich, Spitze vorn = rechts), „leucht“ (Leuchtspur-Kugel
+## mit hellem Kern, nach hinten ausgezogen), „plasmakugel“ (runde Kugel, breiter heller Rand), „rund“ (große runde Kugel).
+const KOPF_BOSS := 13
+
+
+static func boss_textur(form: String, schema: String) -> Texture2D:
+	var k := "boss_%s_%s" % [form, schema]
+	if _tex.has(k):
+		return _tex[k]
+	var f: Array = SCHEMA[schema]
+	var n := KOPF_BOSS
+	var c := (n - 1) / 2.0
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	if form == "bolzen":   # von Hand: Spitze rechts (Flugrichtung), heller Kern längs
+		var farbe := {"K": f[0], "S": f[1], "H": f[2], "C": f[3]}
+		var muster := ["...KKKKKKK...", "..KSSHHHHHKK.", ".KSHHCCCCCCHK", "..KSSHHHHHKK.", "...KKKKKKK..."]
+		for y in muster.size():
+			for x in n:
+				var z := str(muster[y])[x]
+				if farbe.has(z):
+					img.set_pixel(x, y + 4, farbe[z])
+	else:
+		for y in n:
+			for x in n:
+				var dx := float(x) - c
+				var dy := float(y) - c
+				var r := Vector2(dx * (0.75 if form == "leucht" and dx < 0.0 else 1.0), dy).length()   # Leuchtspur nach hinten ausgezogen
+				var ringe: Array = [1.6, 3.1, 4.6, 6.1]   # Kern, Hülle, Saum, Kontur
+				var farben: Array = [f[3], f[2], f[1], f[0]]
+				if form == "plasmakugel":   # Kern, Hülle, heller Rand, Saum, Kontur
+					ringe = [1.5, 3.2, 4.3, 5.3, 6.2]
+					farben = [f[3], f[2], f[3].lerp(f[2], 0.25), f[1], f[0]]
+				for i in ringe.size():
+					if r < float(ringe[i]):
+						img.set_pixel(x, y, farben[i])
+						break
+	_tex[k] = ImageTexture.create_from_image(img)
+	return _tex[k]
 
 
 ## Klon: Kopf und Schweif umfärben (Kern bleibt hell).
@@ -290,6 +376,23 @@ func spur(a: Vector3, b: Vector3, dauer: float) -> void:
 	_teile.append({"knoten": s, "art": "spur", "t": 0.0, "dauer": maxf(0.03, dauer), "a": a, "b": b})
 
 
+## Boss-Präsenz 5: Hülse springt bei `von` (3D) seitlich (`seite`, waagrecht) heraus, fällt im Bogen und bleibt kurz liegen.
+func huelse(von: Vector3, seite: Vector3) -> void:
+	if _hd() == null or _zaehle("huelse") >= HUELSEN_MAX:
+		return
+	if not _tex.has("huelse"):
+		var img := Image.create(3, 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color("d2a866"))
+		img.set_pixel(2, 0, Color("6b4a12"))
+		img.set_pixel(2, 1, Color("6b4a12"))
+		_tex["huelse"] = ImageTexture.create_from_image(img)
+	var s := _sprite(_tex["huelse"], 0.07)
+	_hd().add_child(s)
+	s.global_position = von
+	var v := seite.normalized() * randf_range(1.2, 2.0) + Vector3(0.0, randf_range(1.4, 2.2), 0.0)
+	_teile.append({"knoten": s, "art": "huelse", "t": 0.0, "dauer": HUELSE_SEK, "v": v, "boden": von.y - 0.9})
+
+
 func weiter(dt: float) -> void:
 	var noch: Array = []
 	for t: Dictionary in _teile:
@@ -314,6 +417,14 @@ func weiter(dt: float) -> void:
 				var p := (t["a"] as Vector3).lerp(t["b"] as Vector3, k)
 				n.global_position = p
 				(n as Sprite3D).pixel_size = _mindestens(p, 0.12, 9.0) / 9.0
+			"huelse":
+				var v: Vector3 = t["v"]
+				if n.global_position.y > float(t["boden"]):
+					v.y -= 9.8 * dt
+					n.global_position += v * dt
+					n.global_position.y = maxf(n.global_position.y, float(t["boden"]))
+					t["v"] = v
+				(n as Sprite3D).modulate.a = clampf((1.0 - k) * 4.0, 0.0, 1.0)
 		noch.append(t)
 	_teile = noch
 

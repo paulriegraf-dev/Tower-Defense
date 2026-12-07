@@ -16,6 +16,7 @@ var _marke_offen := false        # Phase 2: die Zielmarkierung steht noch aus �
 var marke_gesetzt := false       # … und kommt nur einmal
 var schuetzen: Array = []        # je {"e": Einheit, "z": Vector2i, "in": Sekunden bis zum Schuss, "leuchtet": bool}
 var laser_schaden := 0.0         # Prüfung: Schaden des Strahls (Anteile eines Treffers)
+var laserbild: NemesisLaserbild = null   # Boss-Präsenz 4 (7.12., Paul): Ladekugel, Ziellinie in drei Stufen, Zielkreis, Strahlband
 var _salve_nr := 0                # H-2: Nummer der Salve …
 var _wellen := {}                # … je Salve: {Welle: Linien} (salve_linien)
 var bild := NemesisBossbild.new()  # H3: Boss-Blatt mit Move-Zeilen
@@ -26,6 +27,10 @@ const MOVE_ZEILEN := {"salve": 3, "laser": 4, "sturm": 5, "reihe": 6, "zielmarki
 ## H3 (1.12., Paul): eigenes Boss-Blatt (Poncho, langes Visier-Gewehr), der Look der Person darauf.
 func einrichten_figur(e: Einheit) -> void:
 	bild.anziehen(e, BLATT, MOVE_ZEILEN, int(h.person.get("look", -1)))
+
+
+func geschoss_art() -> String:
+	return "hf_bolzen"   # Boss-Präsenz 7: länglicher Bolzen
 
 
 func abstand(grund: float) -> float:
@@ -192,7 +197,7 @@ func feuer(art: String, _k: Kommandant) -> bool:
 
 ## H-2: Die Linien einer Welle (vom Scharfschützen aus, `vor` s vor dem Schuss) – sie zeigt die Flugbahnen.
 func _linien(vor: float) -> Dictionary:
-	return h.salve_linien(h.einheit, vor, Werte.BOSS_SNIPER_SALVE_WINKEL, Werte.BOSS_SNIPER_SALVE_VORHALT_MAX, _salve_tempo(), ROT)
+	return h.salve_linien(h.einheit, vor, Werte.BOSS_SNIPER_SALVE_WINKEL, Werte.BOSS_SNIPER_SALVE_VORHALT_MAX, _salve_tempo(), ROT, Werte.BOSS_SNIPER_SALVE_SCHUESSE, Werte.BOSS_SNIPER_SALVE_BREITER)
 
 
 ## H-2: Felder je echter Sekunde der Salve (8 Felder in BOSS_SNIPER_SALVE_FLUG s).
@@ -206,7 +211,7 @@ func _welle_ansagen(nr: int, welle: int) -> void:
 	(_wellen[nr] as Dictionary)[welle] = _linien(minf(Werte.BOSS_SNIPER_SALVE_LINIEN_VOR, Werte.BOSS_SNIPER_SALVE_TAKT * welle))
 
 
-## Eine Welle zu drei Schüssen exakt entlang ihrer Linien; trifft höchstens einmal. Ohne Sicht fällt sie aus (H-5).
+## Eine Welle (BOSS_SNIPER_SALVE_SCHUESSE Schüsse) exakt entlang ihrer Linien; trifft höchstens einmal. Ohne Sicht fällt sie aus (H-5).
 func _welle_feuern(nr: int, welle: int) -> void:
 	if h.einheit == null or not is_instance_valid(h.einheit) or h.einheit.kampfunfaehig or not _wellen.has(nr):
 		return
@@ -251,21 +256,18 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			# H-6 (27.11., Paul): dicke rote Linie Mündung → Brakks Oberkörper, von blass zu satt; HUD „ANVISIERT“ mit
 			# Balken, roter Bildrand. Wall oder außer Reichweite: sofort aus, „Ziel verloren“.
 			if d > Werte.BOSS_SNIPER_LASER_WEITE or not sicht:
-				e._sprite.modulate = Color.WHITE
+				h.telegraph_aus()
 				_ziel_verloren(t, "ziel")
 				return
 			e._sprite.bewegt(false)
 			h.anvisiert = e.position
 			var anteil := clampf(t / Werte.BOSS_SNIPER_LASER_ZIELEN, 0.0, 1.0)
 			h.anvisiert_balken = anteil
-			var rot := 0.55 + 0.45 * sin(t * 26.0)
-			e._sprite.modulate = Color(1.0, 1.0 - 0.75 * rot, 1.0 - 0.75 * rot)
-			bg._balken(bg._zu3d(h._muendung((k.position - e.position).normalized()), h._hoehe_er()), bg._zu3d(k.position, h.ziel_h()),
-				Color(1.0, 0.8, 0.8).lerp(ROT, anteil), lerpf(0.07, 0.14, anteil), _bg(dt * 1.5))   # Paul (27.11.): dicker und erkennbarer
-			if int(t * 8.0) != int((t - dt) * 8.0):
-				bg.aufblitzen(h._muendung((k.position - e.position).normalized()), ROT, h._hoehe_er(), lerpf(0.8, 1.6, anteil))   # das Visier blinkt an der Mündung (BE2: wächst zum Schuss hin)
+			h.telegraph(t)   # Boss-Präsenz 1a
+			_laserbild().zielen(bg._zu3d(h._muendung((k.position - e.position).normalized()), h._hoehe_er()), bg._zu3d(k.position, h.ziel_h()),
+				bg._zu3d(k.position, h.markierung_h()), anteil, dt)   # Boss-Präsenz 4: Ladekugel, Linie in drei Stufen, Zielkreis
 			if t >= Werte.BOSS_SNIPER_LASER_ZIELEN:
-				e._sprite.modulate = Color.WHITE
+				h.telegraph_aus()
 				h.ansage_treffer()   # H3: der Name verschwindet mit dem Strahl
 				bild.abfeuern("laser")
 				a["phase"] = "strahl"
@@ -277,6 +279,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				if t < Werte.BOSS_SNIPER_LASER_SEK:
 					_ziel_verloren(t, "strahl")
 				else:
+					_laserbild().aus()
 					h.boden_freigeben("boss")
 					h.fenster()   # vorbei
 				return
@@ -285,8 +288,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			h.anvisiert_text = tr("STRAHL")
 			var ende := k.position
 			var von3 := bg._zu3d(h._muendung((ende - e.position).normalized()), h._hoehe_er())
-			bg._balken(von3, bg._zu3d(ende, h.ziel_h()), ROT, 0.2, _bg(dt * 1.5))   # Paul (27.11.): breiter Strahl …
-			bg._balken(von3, bg._zu3d(ende, h.ziel_h()), Color(1.0, 0.85, 0.85), 0.07, _bg(dt * 1.5))   # … mit hellem Kern
+			_laserbild().strahlen(von3, bg._zu3d(ende, h.ziel_h()), dt)   # Boss-Präsenz 4: breites Band, heller Kern, Funken, Mündungsblitz
 			if k.unverwundbar <= 0.0:
 				_treffe(Werte.BOSS_SNIPER_LASER_JE_SEK * dt, e.position, false)
 				laser_schaden += Werte.BOSS_SNIPER_LASER_JE_SEK * dt
@@ -305,8 +307,15 @@ func nach_saeule(_k: Kommandant) -> bool:
 
 
 ## H-6: Brakk ist aus der Reichweite oder hinter einem Wall – das Visier geht sofort aus.
+func _laserbild() -> NemesisLaserbild:
+	if laserbild == null:
+		laserbild = NemesisLaserbild.new(spiel)
+	return laserbild
+
+
 func _ziel_verloren(t: float, phase: String) -> void:
 	_protokoll("ziel_verloren", {"phase": phase, "nach": t})
+	_laserbild().zerfallen()   # Boss-Präsenz 4: zerfällt sichtbar
 	spiel.melde(tr("Ziel verloren"), 1.2)
 	h.boden_freigeben("boss")
 	h.fenster()
@@ -357,8 +366,12 @@ func _stellung_da(z: Vector2i) -> void:
 ## Die Schützen der Zielmarkierung: Aufleuchten, dann ein sichtbarer Schuss auf Brakk. Gefallene kommen nicht wieder.
 func immer(dt: float, k: Kommandant) -> void:
 	_reichweite_pflegen(k)   # H-6
+	if laserbild != null:   # Boss-Präsenz 4
+		laserbild.weiter(dt)
+		if not laserbild.zerfaellt() and not (str(h.angriff.get("art", "")) == "laser" and str(h.angriff.get("teil", "")) == "typ" and str(h.angriff.get("phase", "")) in ["ziel", "strahl"]):
+			laserbild.aus()   # abgebrochen (Vergeltung, Duell-Ende)
 	bild.weiter(dt)   # H3
-	if bild._zeile >= 0 and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
+	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()   # abgebrochen (Ziel verloren, ohne Sicht): kein gehaltenes Ausholen
 	for s: Dictionary in schuetzen:
 		var e: Variant = s["e"]
@@ -395,6 +408,8 @@ func immer(dt: float, k: Kommandant) -> void:
 
 func ende() -> void:
 	bild.ende()
+	if laserbild != null:
+		laserbild.aus()
 	reichweite_weg()
 	for s: Dictionary in schuetzen:
 		if Nemesis.lebt(s["e"]):

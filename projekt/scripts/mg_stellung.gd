@@ -3,6 +3,7 @@ extends Node
 ## MG-Stellung (20.11. Paul, Sonde 7; 27.11. Knoten-Umbau Paket B – vorher in main.gd): Das Nest schießt mit seinen
 ## eigenen Werten (Werte.MG_NEST, MG_AUSBAU, MG_SONDER); die Truppe darin ist nur Besatzung. Leuchtspur, Ladeschuss,
 ## Hülsenregen, Railgun, Sperrfeuer, Splittergurt, Ausbau. Regeln unverändert. Kindknoten von main.gd
+## 7.12. (Paul 7.12., S1): im Normalmodus (stoss_an) Feuerstoß und Abkühlen, Besatzung bringt Truppenart und Karte mit.
 ## (`spiel.mg_stellung`); main leitet mg_werte, mg_reichweite, mg_feuer, mg_huelsen_punkte hierher weiter
 ## (die rufen Einheit, Fabrikmenü und Effekte auf).
 
@@ -24,14 +25,370 @@ var ladung: Dictionary = {}          # Nest -> Spielzeit des letzten Ladeschusse
 var huelsen: Array = []   # [Position, Restzeit, Nest] – Hülsenregen
 
 
+## 7.12. (Paul 7.12., Block S1): Feuerstoß und Abkühlen – nur Normalmodus, Sandbox und Phantom-Verteidigung.
+## Im Brakk-Mode (auch mit Sonde 7) und im Phantom-Angriff schießt das Nest wie bisher (alter Pfad unten unverändert).
+func stoss_an() -> bool:
+	return Werte.mg_stellung() and not bool(spiel.brakk_modus) and str(spiel.phantom_modus) != "angriff"
+
+
 func werte(z: Vector2i) -> Dictionary:
 	var wahl: Array = karte.mg_wahl.get(z, [])
-	return Werte.mg_werte(int(karte.mg_stufe.get(z, 0)), wahl)
+	return Werte.mg_werte(int(karte.mg_stufe.get(z, 0)), wahl, stoss_an())
 
 
 func reichweite(z: Vector2i) -> float:
 	var w := werte(z)
-	return maxf(0.5, float(w["reichweite"]) + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + Werte.mod("truppen_reichweite"))
+	var plus := 0.0
+	if stoss_an():
+		var e := besatzung(z)
+		if e != null:
+			plus = float(besatzung_mod(e)["reichweite"])   # 7.12. (S1): Scharfschütze, Lafette, Späher, Rückstoßdüse
+	return maxf(0.5, float(w["reichweite"]) + plus + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + Werte.mod("truppen_reichweite"))
+
+
+# ------------------------------------------------------------------ 7.12. (S1) Besatzung bringt ihre Truppe mit
+
+## Die Truppe, die gerade im Nest `z` sitzt (nicht nur unterwegs dorthin) – sonst null.
+func besatzung(z: Vector2i) -> Einheit:
+	var e: Variant = karte.posten.get(z)
+	if e == null or not is_instance_valid(e) or not (e as Einheit).im_nest():
+		return null
+	return e as Einheit
+
+
+## Truppenart einer Einheit ("technogunner", "scharfschuetze", "plasmawerfer"; sonst "").
+static func truppe(e: Einheit) -> String:
+	for t: String in ["technogunner", "scharfschuetze", "plasmawerfer"]:
+		if str(e.daten.get("name", "")) == str(Werte.EINHEITEN[t]["name"]):
+			return t
+	return ""
+
+
+## Was die Besatzung `e` dem Nest gibt. Schlüssel: truppe, wahl2 (nur wirksame Karte, Verbund = ""), schaden (×),
+## pause (×), reichweite (+Felder), stoss_plus (+s), farbe (Truppenfarbe für Akzent, Mündung und Geschoss).
+func besatzung_mod(e: Einheit) -> Dictionary:
+	var t := truppe(e)
+	var m := {"truppe": t, "wahl2": "", "schaden": 1.0, "pause": 1.0, "reichweite": 0.0, "stoss_plus": 0.0,
+		"farbe": Color(str(e.daten.get("schussfarbe", Werte.MG_NEST["farbe"])))}
+	if t != "" and e.ausbaustufe >= 2 and Werte.v2(t):
+		m["schaden"] = float(Werte.STUFE_2_GRUND["schaden"])   # Grundpaket Stufe 2
+	if bool(e.daten.get("elite", false)):
+		m["schaden"] = float(m["schaden"]) * float(Werte.ELITE["schaden"])   # Elite-Werte (die Elite-Fähigkeit gilt im Nest nicht)
+	match t:
+		"technogunner":
+			m["stoss_plus"] = float(Werte.MG_BESATZUNG["techno_stoss"])
+		"scharfschuetze":
+			m["reichweite"] = float(Werte.MG_BESATZUNG["scharf_reichweite"])
+	if Werte.stufen_aktiv() and e.wahl2 != "" and not StufenV2.ist_verbund(e.wahl2):
+		m["wahl2"] = e.wahl2   # Verbund-Karten wirken wie bisher als Stellung (einheit.gd, stufen_v2.gd)
+		match e.wahl2:
+			"lafette":
+				m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
+			"spaeher":
+				m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
+			"rueckstoss":
+				m["reichweite"] = float(m["reichweite"]) + Werte.RUECKSTOSS_STELLUNG
+			"kaliber":
+				m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
+			"ueberladung":
+				m["schaden"] = float(m["schaden"]) * Werte.UEBERLADUNG_SCHADEN
+				m["pause"] = Werte.UEBERLADUNG_PAUSE
+	return m
+
+
+## Scharfschütze im Nest: im Stoß zuerst das Ziel mit dem höchsten Maximalleben in Reichweite und Sicht.
+## Ein Schildträger (Provokation) geht weiter vor. `standard` = das Ziel nach den üblichen Regeln.
+func nest_ziel(e: Einheit, z: Vector2i, weite: float, standard: Node2D) -> Node2D:
+	if not stoss_an() or not (standard is Gegner) or (standard as Gegner).rolle == "schild" or truppe(e) != "scharfschuetze":
+		return standard
+	if int(_st(z)["phase"]) == KUEHL:
+		return standard
+	var bester: Gegner = standard as Gegner
+	for g: Gegner in gegner:
+		if not is_instance_valid(g) or g._tot or g.max_leben <= bester.max_leben or spiel._geschuetzt(g) \
+				or e.position.distance_to(g.position) > weite or not karte.sicht_von_wall(z, e.position, g.position):
+			continue
+		bester = g
+	return bester
+
+
+# ------------------------------------------------------------------ 7.12. (S1) Feuerstoß und Abkühlen
+
+const BEREIT := 0
+const STOSS := 1
+const KUEHL := 2
+## Nest -> {"phase", "zeit" (Stoß: verbraucht), "dauer", "kontakt" (Stoßzeit beim letzten Ziel), "ohne" (s ohne Ziel),
+##   "rest"/"kuehl" (Abkühlen), "hitze" 0..1, "hitze0", "blitz" (Mündungsfeuer), "dampf", "ort" (letztes Ziel),
+##   "plasma" (Entladungs-Schaden, 0 = keine), "farbe", "quelle" (Schadensliste)}
+var stoss: Dictionary = {}
+var _runde := -1
+var _bilder: Dictionary = {}   # Nest -> Node2D (Zeichenebene über dem Nestbild, aus main._mg_bilder_abgleichen)
+
+
+func _st(z: Vector2i) -> Dictionary:
+	if not stoss.has(z):
+		stoss[z] = {"phase": BEREIT, "zeit": 0.0, "dauer": 1.0, "kontakt": 0.0, "ohne": 0.0, "rest": 0.0, "kuehl": 1.0,
+			"hitze": 0.0, "hitze0": 0.0, "blitz": 0.0, "dampf": 0.0, "ort": Vector2.INF, "plasma": 0.0, "farbe": Color(Werte.MG_NEST["farbe"]), "quelle": ""}
+	return stoss[z]
+
+
+## Stoßdauer eines Nests mit Besatzung `e` (Grund × Langer Gurt + Technogunner).
+func stoss_dauer(z: Vector2i, e: Einheit) -> float:
+	return float(werte(z)["stoss_sek"]) + (float(besatzung_mod(e)["stoss_plus"]) if e != null else 0.0)
+
+
+## Wie schnell das Nest `z` abkühlt (Faktor ≥ 1): Kühlkreislauf in sich selbst oder bis 1,5 Felder daneben.
+func kuehl_tempo(z: Vector2i) -> float:
+	var f := 1.0
+	var s: Dictionary = Werte.MG_SONDER_STOSS["kuehlkreislauf"]
+	for n: Vector2i in karte.mg_stufe:
+		if int(karte.mg_stufe[n]) < 3 or karte.ausbau.get(n, Karte.FREI) != Karte.STELLUNG:
+			continue
+		var w: Array = karte.mg_wahl.get(n, [])
+		if w.size() < 3 or str(w[2]) != "kuehlkreislauf" or Vector2(n - z).length() > float(s["felder"]):
+			continue
+		var bonus := float(s["nachbar"]) * (float(s["funk"]) if spiel.funk_faktor(n) < 1.0 else 1.0)
+		f = maxf(f, 1.0 + bonus)
+	return f
+
+
+## Je Simulationsschritt im Kampf (aus main.gd): Stoß- und Abkühlzeiten, Ladeschuss, Zeichnen.
+func tick(delta: float) -> void:
+	if not stoss_an():
+		return
+	if int(spiel.welle) != _runde:
+		_runde = int(spiel.welle)
+		stoss.clear()   # Rundenstart: alle Nester bereit
+	for z: Vector2i in stoss.keys():
+		if karte.ausbau.get(z, Karte.FREI) != Karte.STELLUNG:
+			stoss.erase(z)
+			continue
+		var st: Dictionary = stoss[z]
+		st["blitz"] = maxf(0.0, float(st["blitz"]) - delta)
+		st["dampf"] = maxf(0.0, float(st["dampf"]) - delta)
+		match int(st["phase"]):
+			STOSS:
+				st["zeit"] = float(st["zeit"]) + delta
+				st["ohne"] = float(st["ohne"]) + delta
+				st["hitze"] = clampf(float(st["zeit"]) / float(st["dauer"]), 0.0, 1.0)
+				if float(st["zeit"]) >= float(st["dauer"]):
+					_stoss_ende(z, st, float(st["dauer"]))
+				elif float(st["ohne"]) >= float(Werte.MG_STOSS["ohne_ziel_sek"]):
+					_stoss_ende(z, st, float(st["kontakt"]))   # vorzeitig: anteilig abkühlen
+			KUEHL:
+				st["rest"] = float(st["rest"]) - delta * kuehl_tempo(z)
+				st["hitze"] = float(st["hitze0"]) * clampf(float(st["rest"]) / float(st["kuehl"]), 0.0, 1.0)
+				if float(st["rest"]) <= 0.0:
+					st["phase"] = BEREIT
+					st["hitze"] = 0.0
+	_ladeschuesse()
+	for z: Vector2i in _bilder:
+		var b: Variant = _bilder[z]
+		if b != null and is_instance_valid(b):
+			(b as Node2D).queue_redraw()
+
+
+func _stoss_beginn(z: Vector2i, st: Dictionary, e: Einheit) -> void:
+	st["phase"] = STOSS
+	st["zeit"] = 0.0
+	st["kontakt"] = 0.0
+	st["ohne"] = 0.0
+	st["dauer"] = maxf(0.1, stoss_dauer(z, e))
+	st["plasma"] = 0.0
+
+
+## Stoß endet nach `verbraucht` Sekunden Feuer: Abkühlen = verbraucht / Stoßdauer × Abkühlzeit (mindestens kuehl_min).
+func _stoss_ende(z: Vector2i, st: Dictionary, verbraucht: float) -> void:
+	var voll := float(werte(z)["kuehl_sek"])
+	var kuehl := voll if verbraucht >= float(st["dauer"]) else maxf(float(Werte.MG_STOSS["kuehl_min"]), verbraucht / float(st["dauer"]) * voll)
+	st["phase"] = KUEHL
+	st["kuehl"] = kuehl
+	st["rest"] = kuehl
+	st["hitze0"] = float(st["hitze"])
+	st["dampf"] = 0.9
+	Ton.am_ort(spiel, "abkuehlen", karte.mitte(z))   # vorhandener Klang (Block D2)
+	# Plasmawerfer: Entladung um das letzte Ziel
+	if float(st["plasma"]) > 0.0 and st["ort"] != Vector2.INF:
+		var r := float(Werte.MG_BESATZUNG["plasma_radius"]) * Werte.ZELLE
+		spiel.schadensquelle = str(st["quelle"])
+		spiel.flaechenschaden(st["ort"], r, float(st["plasma"]), st["farbe"])
+		effekte.flaeche(st["ort"], r, st["farbe"])
+
+
+## Ladeschuss im Stoß-Modus: eigener Mörser alle 6 s – auch beim Abkühlen, solange eine Besatzung drin ist.
+func _ladeschuesse() -> void:
+	for z: Vector2i in karte.mg_stufe:
+		if int(karte.mg_stufe[z]) < 3:
+			continue
+		var wahl: Array = karte.mg_wahl.get(z, [])
+		if wahl.size() < 3 or str(wahl[2]) != "ladeschuss":
+			continue
+		var e := besatzung(z)
+		if e == null or (spiel.im_rauch(e.position) and not spiel.peilung(z)):
+			continue
+		var w := werte(z)
+		var s: Dictionary = w["s"]
+		if spiel.spielzeit() - float(ladung.get(z, -100.0)) < float(s["sek"]):
+			continue
+		var dicht := _dichteste(e.position, reichweite(z) * Werte.ZELLE, float(s["radius"]) * Werte.ZELLE)
+		if dicht == null:
+			continue
+		ladung[z] = spiel.spielzeit()
+		var schaden := float(w["schaden"]) * float(besatzung_mod(e)["schaden"]) * Werte.mod_faktor("truppen_schaden")
+		var von := e.position + Vector2(0, -10)
+		var punkt := dicht.position
+		var quelle := "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y]
+		effekte.batterie_schuss(von, punkt, float(s["radius"]) * Werte.ZELLE)
+		get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(
+			_einschlag.bind(punkt, float(s["radius"]) * Werte.ZELLE, schaden * float(s["mal"]), quelle))
+
+
+func _einschlag(punkt: Vector2, radius: float, schaden: float, quelle: String) -> void:
+	spiel.schadensquelle = quelle
+	spiel.flaechenschaden(punkt, radius, schaden, Color("9be37b"))
+
+
+## Ein Schuss im Stoß-Modus. Rückgabe: Pause bis zum nächsten Schuss (0 = kein Schuss: kühlt ab oder sieht nichts).
+func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
+	var st := _st(z)
+	if int(st["phase"]) == KUEHL:
+		return 0.0
+	var w := werte(z)
+	var sonder := str(w["sonder"])
+	var g_ziel: Gegner = ziel as Gegner
+	if spiel.im_rauch(e.position) and sonder != "ausguck" and not spiel.peilung(z) and not (g_ziel != null and g_ziel.markiert > 0.0):
+		return 0.0   # im Rauch sieht das Nest nichts – zählt als „kein Ziel“
+	var m := besatzung_mod(e)
+	if int(st["phase"]) == BEREIT:
+		_stoss_beginn(z, st, e)
+	st["kontakt"] = float(st["zeit"])
+	st["ohne"] = 0.0
+	var pause := float(w["abklingzeit"]) * float(m["pause"]) * float(spiel.funk_faktor(z))
+	if e.sturm_bis > 0.0:
+		pause *= float(Werte.KOMMANDANT["sturm_feuer"])
+	var farbe: Color = m["farbe"]
+	var von := e.position + Vector2(14 * (-1 if ziel.position.x < e.position.x else 1), -10)
+	spiel.schadensquelle = "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y]
+	spiel.schuetze = e
+	spiel.schuss_herkunft = e.position
+	var schaden := float(w["schaden"]) * float(m["schaden"]) * Werte.mod_faktor("truppen_schaden")
+	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten), e.position)
+	st["blitz"] = 0.07
+	st["farbe"] = farbe
+	st["quelle"] = spiel.schadensquelle
+	st["ort"] = ziel.position
+	st["plasma"] = schaden * float(Werte.MG_BESATZUNG["plasma_mal"]) if str(m["truppe"]) == "plasmawerfer" else 0.0
+	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
+		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)
+		return pause
+	var karte_an := str(m["wahl2"]) != ""
+	var an := {"stun": false, "doppelt": false}
+	if karte_an:
+		an = spiel.stufenwerk.turm_angriff(z, {"wahl2": m["wahl2"]})   # zählt die Nest-Schüsse (Rhythmus, Späher)
+		spiel.stufenwerk.beginne_nest(z, e, bool(an["stun"]))
+	_treffe(e, ziel, z, w, schaden, farbe, von, false)
+	if bool(an["doppelt"]):
+		# Rhythmus: der zweite Schuss folgt sofort (aufs nächste Ziel, wenn das erste gefallen ist)
+		var noch: Node2D = ziel if is_instance_valid(ziel) and not (g_ziel != null and g_ziel._tot) \
+			else spiel.gegner_in_reichweite(e.position, reichweite(z) * Werte.ZELLE, false, z)
+		if noch != null:
+			_treffe(e, noch, z, w, schaden, farbe, von, false)
+	if karte_an:
+		spiel.stufenwerk.beende()
+	return pause
+
+
+## Nest-Menü im Stoß-Modus: vier Zeilen wie beim Turm (turm_text) – Nest-Ausbau · Truppenart · Karte · Werte.
+func nest_text(z: Vector2i) -> Array:
+	var wahl: Array = karte.mg_wahl.get(z, [])
+	var namen: Array = []
+	for i in wahl.size():
+		var q: Dictionary = Werte.mg_ausbau(i, true) if i < 2 else Werte.mg_sonder_wahl(wahl, true)
+		namen.append(tr(str(q.get(str(wahl[i]), {}).get("name", wahl[i]))))
+	var zeilen: Array = [tr("Nest-Ausbau: %s") % (" · ".join(PackedStringArray(namen)) if not namen.is_empty() else tr("Grund"))]
+	var e := besatzung(z)
+	var m := besatzung_mod(e) if e != null else {}
+	if e == null:
+		zeilen.append(tr("Truppe: – (unbesetzt)"))
+		zeilen.append(tr("Karte: –"))
+	else:
+		var t := str(m["truppe"])
+		zeilen.append(tr("%s bringt: %s") % [tr(str(Werte.EINHEITEN.get(t, {}).get("name", t))), tr(str(Werte.MG_BESATZUNG_TEXT.get(t, "–")))])
+		var kname := str(Werte.STUFE_2_WAHL.get(t, {}).get(e.wahl2, {}).get("name", ""))
+		if kname == "" or not Werte.stufen_aktiv():
+			zeilen.append(tr("Karte: keine"))
+		else:
+			var b: Array = Werte.MG_BESATZUNG_KARTE.get(e.wahl2, ["–", ""])
+			zeilen.append(tr("%s bringt (%s): %s") % [tr(kname), tr(str(b[0])), tr(str(b[1]))])
+	var w := werte(z)
+	var schaden := float(w["schaden"]) * (float(m["schaden"]) if e != null else 1.0)
+	var pause := float(w["abklingzeit"]) * (float(m["pause"]) if e != null else 1.0)
+	zeilen.append(tr("Werte: Stoß %s s · Abkühlen %s s · %s Schaden alle %s s · Reichweite %s") % [
+		_zahl(stoss_dauer(z, e)), _zahl(float(w["kuehl_sek"])), _zahl(schaden), _zahl(pause, 0.01), _zahl(reichweite(z))])
+	return zeilen
+
+
+static func _zahl(x: float, schritt: float = 0.1) -> String:
+	return str(snappedf(x, schritt)).replace(".", ",")
+
+
+## Zeichenebene über dem Nestbild (Hitzebalken, Kopf der Besatzung, Akzent, Mündungsfeuer, Dampf). Aus main.gd.
+func richte_bild(k: Node2D, z: Vector2i) -> void:
+	if not stoss_an():
+		return   # Brakk-Mode, Phantom-Angriff: Nest wie bisher
+	var ebene := Node2D.new()
+	ebene.name = "Stoss"
+	ebene.z_index = 1
+	k.add_child(ebene)
+	ebene.draw.connect(_zeichne.bind(ebene, z))
+	_bilder[z] = ebene
+
+
+const HITZE_KALT := Color("70d0da")   # STIL.md: Technoclan-Akzent Cyan
+const HITZE_HEISS := Color("c8322e")  # STIL.md: Signal Rot
+const RAND := Color("150520")         # STIL.md: Outline eigene Seite
+
+
+func _zeichne(c: Node2D, z: Vector2i) -> void:
+	if not stoss_an():
+		return
+	var e := besatzung(z)
+	var st := _st(z)
+	# Kopf der Besatzung (Helm in der Truppenfarbe) und Akzentstreifen am Nest
+	if e != null:
+		var farbe: Color = besatzung_mod(e)["farbe"]
+		var kopf := Vector2(-2, -40)
+		c.draw_circle(kopf, 6.0, RAND)
+		c.draw_circle(kopf, 4.6, Color("856391"))
+		c.draw_rect(Rect2(kopf + Vector2(-5, -6), Vector2(10, 4)), farbe)          # Helmkamm
+		c.draw_rect(Rect2(kopf + Vector2(-1, -1), Vector2(5, 2)), Color("e5e8e7"))  # Visier
+		if bool(e.daten.get("elite", false)):
+			c.draw_rect(Rect2(kopf + Vector2(-4, -9), Vector2(8, 2)), Werte.ELITE["farbe"])
+		c.draw_rect(Rect2(Vector2(-16, -4), Vector2(32, 3)), RAND)
+		c.draw_rect(Rect2(Vector2(-15, -3), Vector2(30, 1)), farbe)
+	# Hitzebalken (blau → rot im Stoß, beim Abkühlen zurück)
+	var hitze := float(st["hitze"])
+	var breite := 24.0
+	var oben := Vector2(-breite / 2.0, -54)
+	c.draw_rect(Rect2(oben - Vector2(1, 1), Vector2(breite + 2, 5)), RAND)
+	c.draw_rect(Rect2(oben, Vector2(breite, 3)), Color("333e48"))
+	if hitze > 0.0:
+		c.draw_rect(Rect2(oben, Vector2(breite * hitze, 3)), HITZE_KALT.lerp(HITZE_HEISS, hitze))
+	elif int(st["phase"]) == BEREIT:
+		c.draw_rect(Rect2(oben, Vector2(breite, 3)), Color(HITZE_KALT, 0.45))
+	# Mündungsfeuer in der Truppenfarbe
+	if float(st["blitz"]) > 0.0:
+		var f: Color = st["farbe"]
+		c.draw_circle(Vector2(14, -18), 5.0, Color(f, 0.55))
+		c.draw_circle(Vector2(14, -18), 2.5, Color("ffffff"))
+	# Laufwechsel: Dampf steigt auf, solange das Nest abkühlt (stärker direkt nach dem Stoß)
+	if int(st["phase"]) == KUEHL:
+		var t := float(spiel.spielzeit())
+		var stark := 0.35 + float(st["dampf"])
+		for i in 3:
+			var phase := fmod(t * 0.9 + i / 3.0, 1.0)
+			var p := Vector2(10 + 4 * sin(t * 3.0 + i * 2.1), -20 - phase * 22.0)
+			c.draw_circle(p, 2.5 + phase * 3.5, Color(Color("b8c0c6"), (1.0 - phase) * 0.5 * minf(1.0, stark)))
 
 
 ## Kühlkreislauf: MG-Nester in der Nähe eines Nests mit Kühlkreislauf feuern schneller (Faktor ≥ 1).
@@ -53,9 +410,10 @@ func _takt(z: Vector2i) -> float:
 func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	if not is_instance_valid(ziel):
 		return 0.0
+	if stoss_an():
+		return _feuer_stoss(e, ziel, z)   # 7.12. (S1)
 	var w := werte(z)
 	var sonder := str(w["sonder"])
-	var s: Dictionary = w["s"]
 	var g_ziel: Gegner = ziel as Gegner
 	if spiel.im_rauch(e.position) and sonder != "ausguck" and not spiel.peilung(z) and not (g_ziel != null and g_ziel.markiert > 0.0):
 		return 0.0   # im Rauch sieht das Nest nichts – außer mit Ausguck oder Peilsender
@@ -72,16 +430,26 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # 2.12. (BE2): mit Aufblitzen vorher
 		return pause
+	_treffe(e, ziel, z, w, schaden, farbe, von, true)
+	return pause
+
+
+## Treffer eines Nest-Schusses mit Sonderform (7.12., S1: aus `feuer` ausgelagert, Ablauf unverändert).
+## `mit_ladeschuss`: alter Pfad – der Ladeschuss hängt am Schuss; im Stoß-Modus feuert er aus `tick`.
+func _treffe(e: Einheit, ziel: Node2D, z: Vector2i, w: Dictionary, schaden: float, farbe: Color, von: Vector2, mit_ladeschuss: bool) -> void:
+	var sonder := str(w["sonder"])
+	var s: Dictionary = w["s"]
+	var g_ziel: Gegner = ziel as Gegner
 	if g_ziel == null:
 		spiel.schuss(von, ziel.position, farbe)
 		ziel.call("nimm_schaden", schaden)
-		return pause
+		return
 	if sonder == "ausguck" and BrakkFortschritt.gross(g_ziel):
 		schaden *= float(s["gross"])
 	# Railgun-Lauf: durch alle in einer Linie, einmal an einem Erdwall abgeprallt
 	if sonder == "railgun":
 		_railgun(z, von, g_ziel.position, reichweite(z) * Werte.ZELLE, schaden, farbe, float(s["breite"]) * Werte.ZELLE)
-		return pause
+		return
 	spiel.schuss(von, g_ziel.position + Vector2(0, 4), farbe)
 	var vorher := g_ziel.leben
 	g_ziel.nimm_schaden(schaden)
@@ -122,7 +490,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 			if getoetet:
 				spiel.flaechenschaden(ort, float(s["radius"]) * Werte.ZELLE, schaden * float(s["anteil"]), farbe)
 		"ladeschuss":
-			if spiel.spielzeit() - float(ladung.get(z, -100.0)) >= float(s["sek"]):
+			if mit_ladeschuss and spiel.spielzeit() - float(ladung.get(z, -100.0)) >= float(s["sek"]):
 				var dicht := _dichteste(e.position, reichweite(z) * Werte.ZELLE, float(s["radius"]) * Werte.ZELLE)
 				if dicht != null:
 					ladung[z] = spiel.spielzeit()
@@ -130,7 +498,6 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 					effekte.batterie_schuss(von, punkt, float(s["radius"]) * Werte.ZELLE)
 					get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(
 						func() -> void: spiel.flaechenschaden(punkt, float(s["radius"]) * Werte.ZELLE, schaden * float(s["mal"]), Color("9be37b")))
-	return pause
 
 
 ## Mitte der dichtesten Gegnergruppe in Reichweite (ohne Sichtprüfung: der Mörser geht über die Mauer).
@@ -233,7 +600,7 @@ func werte_auf(z: Vector2i, wahl: String) -> bool:
 	if stufe >= 3:
 		return false
 	var alt: Array = karte.mg_wahl.get(z, [])
-	var moeglich: Dictionary = Werte.MG_AUSBAU[stufe] if stufe < 2 else Werte.mg_sonder_wahl(alt)
+	var moeglich: Dictionary = Werte.mg_ausbau(stufe, stoss_an()) if stufe < 2 else Werte.mg_sonder_wahl(alt, stoss_an())   # 7.12. (S1): gleiche Schlüssel, Texte je Modus
 	if not moeglich.has(wahl):
 		return false
 	var preis: int = Werte.KOSTEN_MG_STUFE[stufe]

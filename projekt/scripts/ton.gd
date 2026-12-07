@@ -35,7 +35,19 @@ const PEGEL := {
 	"zeitlupe": -11.5, "klinge": -12.5, "ladestrahl_laden": -9.0, "ladestrahl_loesen": -1.0, "saeule": -12.5, "anker": -11.5, "treppe": -11.0,
 	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
+	# 7.12. (Block B2): Sonde 7, Irrtürmer, PliPlop, Cockpit (Paul, WAV, auf −3 dBFS gebracht). Pegel = Ziel „wirkt“ minus
+	# gemessene Lautheit (lautester 400-ms-Moment, wie D2); Ziele im Bericht Bericht-B2. Schleifen leise.
+	"sonde_mp_schuss": -7.5, "sonde_mp_salve": -15.5, "sonde_laser_schleife": -25.5, "sonde_schrot": -15.0, "sonde_sondengewehr": -15.0,
+	"sonde_granatwerfer": -13.0, "sonde_granate_einschlag": -15.5, "sonde_schild_auf": -19.5, "sonde_schweben_schleife": -24.0,
+	"sonde_teleport": -18.0, "sonde_schub": -18.5, "sonde_heilpuls": -18.5,
+	"irr_fingerpistole": -17.5, "irr_hack_schleife": -27.0, "irr_ueberladung": -14.0, "irr_schnipp_plop": -9.5, "irr_grosser_plop": -17.0,
+	"pliplop_rollen": -24.0, "pliplop_schuss": -17.0, "pliplop_stuetzen": -19.0,
+	"cockpit_einstieg": -11.0, "cockpit_frost_disk": -17.5, "cockpit_geschuetz_schuss": -17.0, "cockpit_lanze_strahl": -15.5,
+	"cockpit_moerser_abschuss": -17.0, "cockpit_moerser_einschlag": -15.5, "cockpit_turm_zerfall": -17.5,
 }
+## 7.12. (Block B2): eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
+const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07}   # 7.12. (B3): Cockpit-Dauerfeuer
+const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5}
 ## 2.12. (Block Q2): eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
 const TONHOEHE := {"reiter": 0.75}
 const TONHOEHE_STREUUNG := 0.02
@@ -82,12 +94,16 @@ static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void
 
 
 ## Meldung (Wellenstart, Bauen …): klingt immer. Fehlt die Datei zu `art`, klingt `ersatz`; fehlt auch die, bleibt es still.
-static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "") -> void:
+## 7.12. (B2): `ab` = Startstelle in Sekunden (nur für `art` selbst, der Ersatz beginnt vorn).
+static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "", ab := 0.0) -> void:
 	if Werte.toene <= 0 or spiel == null or not spiel.is_inside_tree():
 		return
+	var gewollt := art
 	art = _vorhanden(art, ersatz)
 	if art == "":
 		return
+	if art != gewollt:
+		ab = 0.0
 	if art in UI_KLANG:
 		var bild_nr := Engine.get_process_frames()
 		if art in UI_WEICH and bild_nr - _ui_bild <= 1:
@@ -99,7 +115,7 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	_stimmen = _stimmen.filter(func(e: float): return e > t)
 	if _stimmen.size() >= STIMMEN and not art in IMMER:
 		return
-	if liste.size() >= GLEICHE or (not liste.is_empty() and t - (float(liste[-1]) - _laenge(art)) < ABSTAND):
+	if liste.size() >= int(GLEICHE_JE.get(art, GLEICHE)) or (not liste.is_empty() and t - (float(liste[-1]) - _laenge(art)) < float(ABSTAND_JE.get(art, ABSTAND))):
 		return
 	var strom := _strom(art)
 	if strom == null:
@@ -110,12 +126,56 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	s.pitch_scale = _tonhoehe(art)
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.finished.connect(s.queue_free)
-	s.autoplay = true
+	if ab > 0.0:
+		s.tree_entered.connect(s.play.bind(ab))   # 7.12. (B2)
+	else:
+		s.autoplay = true
 	spiel.get_tree().root.add_child.call_deferred(s)   # 2.12.: auch, während die Szene noch aufgebaut wird (z. B. Tutorial-Frage beim Start)
-	var ende := t + _laenge(art)
+	var ende := t + _laenge(art) - ab
 	liste.append(ende)
 	_laeuft[art] = liste
 	_stimmen.append(ende)
+
+
+## 7.12. (Block B2): Gibt es die Datei zu `art`?
+static func da(art: String) -> bool:
+	return _strom(art) != null
+
+
+## 7.12. (Block B2): gehaltener Klang (Schleifen wie Laser, Schweben, Hack; auch ein Einzelklang, der abbrechen soll).
+## Jedes Bild (oder bei Beginn/Ende) mit `an` aufrufen: wird `an` wahr, startet er (ab `ab` Sekunden), wird es falsch,
+## endet er sofort. Schleifen laufen nahtlos (Import „Forward“), ein Einzelklang einmal. `kennung` trennt zwei Rollen
+## desselben Klangs. Ohne Datei bleibt es still (Rückfall regelt der Aufrufer). Pausiert mit dem Spiel.
+static var _gehalten := {}      # Kennung -> AudioStreamPlayer
+static func halte(spiel: Node, art: String, an: bool, db := 0.0, ab := 0.0, kennung := "") -> void:
+	var k := kennung if kennung != "" else art
+	var s: Variant = _gehalten.get(k)
+	if not an or Werte.toene <= 0 or spiel == null or not spiel.is_inside_tree():
+		if _gehalten.has(k):
+			if is_instance_valid(s):
+				(s as Node).queue_free()
+			_gehalten.erase(k)
+		return
+	var pegel := float(PEGEL.get(art, -6.0)) + db + Musik.prozent_db(Werte.toene)
+	if _gehalten.has(k):
+		if is_instance_valid(s):
+			(s as AudioStreamPlayer).volume_db = pegel
+		return   # läuft schon (oder ist als Einzelklang schon durch)
+	var strom := _strom(art)
+	if strom == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = strom
+	p.volume_db = pegel
+	p.finished.connect(p.queue_free)
+	p.tree_entered.connect(p.play.bind(ab))
+	spiel.get_tree().root.add_child.call_deferred(p)
+	_gehalten[k] = p
+
+
+## Läuft der gehaltene Klang gerade (für Tests)?
+static func haelt(kennung: String) -> bool:
+	return _gehalten.has(kennung) and is_instance_valid(_gehalten[kennung])
 
 
 static func _tonhoehe(art: String) -> float:

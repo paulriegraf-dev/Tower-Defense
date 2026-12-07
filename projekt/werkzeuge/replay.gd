@@ -158,12 +158,23 @@ func _aktion(a: Dictionary) -> void:
 			if not a.has("x2") or spiel.setze_schild(Vector2i(int(a["bx"]), int(a["by"])), z, Vector2i(int(a["x2"]), int(a["y2"]))) != "":
 				gescheitert += 1
 		"upgrade":
-			if not spiel.werte_auf(z, str(a.get("faehigkeit", a.get("wahl2", "")))):   # 29.11.: auch die Karte der Stufe 2
+			if not spiel.werte_auf(z, str(a.get("stufe4", a.get("faehigkeit", a.get("wahl2", "")))))):   # 29.11.: auch die Karte der Stufe 2; 7.12. (I1): Stufe-4-Verwandlung
+				gescheitert += 1
+		"werkstatt":   # 7.12. (Paul 7.12., I2): Truppenturm-Ausbau
+			if not spiel.truppenturm.kaufe_werkstatt(z):
 				gescheitert += 1
 		"ziel":
 			spiel.setze_zielmodus(z, str(a["modus"]))
 		"klon":
 			spiel.stelle_klonmaschine(z)
+		"figur":   # 7.12. (F1): Fähigkeiten der Figur Sonde 7 / Irrtürmer
+			if spiel.kommandant == null or spiel.kommandant.kit == null:
+				gescheitert += 1
+			elif str(a["taste"]) == "pp":
+				if not spiel.kommandant.kit.stelle_pliplop(Vector2i(int(a["vx"]), int(a["vy"])), z):
+					gescheitert += 1
+			else:
+				spiel.kommandant.kit.taste(str(a["taste"]), Vector2(float(a["px"]), float(a["py"])))
 		"zuweisung":
 			spiel.schalte_zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
 		"turmzuweisung":

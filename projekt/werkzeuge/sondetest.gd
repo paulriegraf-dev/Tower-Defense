@@ -3,10 +3,14 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/sondetest.gd -- schweben
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/sondetest.gd -- schrot
+##   godot --headless --path . --fixed-fps 60 -s werkzeuge/sondetest.gd -- b1
 ##
 ## schweben: Mauerreihe quer vor Sonde 7; Leertaste und W halten → muss auf der Krone landen, dann ohne Leertaste
 ## von der Krone auf der anderen Seite absteigen; zuletzt wie lange der volle Akku trägt.
 ## schrot: Gegner 0,3 Felder vor ihr – Einzelschüsse, dann Magazin-Dump (Rechtsklick) mit Rückstoß.
+## b1 (7.12., Block B1): kein Doppel-Lasergewehr mehr; MP feuert im Takt; Laser sitzt auf dem Ziel fest und überhitzt
+## nach 6 s (ab Stufe 5 nach 8 s); Schild (Dauer, Abklingzeit, fängt Schaden ab, bricht); Sondengewehr trifft mit
+## Fläche; alte Statistik-Schlüssel („doppellaser“, „erfassung“) werden beim Laden umbenannt.
 ## Am Ende „TEST SONDE OK“ oder die Fehler. Schreibt wie das Spiel in user:// – vorher sichern.
 
 var spiel: Node
@@ -22,6 +26,11 @@ var start_zelle := Vector2i.ZERO
 var wand := Vector2i.ZERO
 var g: Gegner = null
 var akku_t0 := 0
+var bilder := 0                 # b1: gezählte Bilder (60 je Sekunde Spielzeit)
+var schuesse := 0
+var letzt_schuss := 0
+var summe := 0.0                # b1: Schaden am Testgegner
+var drei: Array = []            # b1: Gegner für die Fläche des Sondengewehrs
 
 
 func _initialize() -> void:
@@ -86,6 +95,8 @@ func _process(_delta: float) -> bool:
 	ego.brakk.leben = ego.brakk.max_leben
 	if art == "schweben":
 		_schweben()
+	elif art == "b1":
+		_b1()
 	else:
 		_schrot()
 	return false
@@ -291,3 +302,168 @@ func _schrot() -> void:
 				maus(true, false)
 			else:
 				maus(false, true)
+
+
+# ------------------------------------------------------------------ 7.12. (Block B1)
+
+## Blick genau auf die Mitte des Gegners (wie ein Spieler, der ihn im Fadenkreuz hält).
+func _ziele(e: Gegner) -> void:
+	var von := ego.hd.kamera.global_position
+	var c := kit._mitte3d(e)
+	var d := c - von
+	ego.gier = atan2(-d.x, -d.z)
+	ego.nick = atan2(d.y, Vector2(d.x, d.z).length())
+
+
+func _b1() -> void:
+	match schritt:
+		0:
+			if ego.landet():
+				return   # erst nach der Landung hat die Ego-Sicht Tasten (EgoModus._frei)
+			if not _bahn():
+				pruefe(false, "keine freie Reihe")
+				ende()
+				return
+			var bel: Dictionary = Werte.ANFUEHRER_EGO["sonde7"]
+			pruefe(bel["tasten"]["E"] == "schild" and not bel["ab"].has("doppellaser") and int(bel["ab"]["schild"]) == 3, "E = Schild ab Stufe 3, kein Doppel-Lasergewehr in der Belegung")
+			pruefe(not Werte.SONDE7.has("doppellaser") and not Werte.SONDE7_WAFFEN.has("doppellaser"), "kein Doppel-Lasergewehr in den Werten")
+			kit._rufe("doppellaser")
+			pruefe(kit.waffe == "", "„doppellaser“ ruft keine Waffe")
+			# Rückfall der alten Statistik-Schlüssel
+			var alt := {"doppellaser": 100.0, "erfassung": 40.0, "schild": 5.0, "buendel": 7.0}
+			var neu := BrakkFortschritt.umbenannt(alt)
+			pruefe(is_equal_approx(float(neu.get("schild", 0.0)), 105.0) and is_equal_approx(float(neu.get("laser_hand", 0.0)), 40.0) and is_equal_approx(float(neu.get("mp", 0.0)), 7.0) and not neu.has("doppellaser"), "alte Schlüssel umbenannt: %s" % str(neu))
+			var z := BrakkFortschritt.umbenannt({"waffe_doppellaser": 3, "erfassungen": 2}, BrakkFortschritt.ZAEHLER_ALT)
+			pruefe(int(z.get("schild", 0)) == 3 and int(z.get("laser", 0)) == 2, "alte Zähler umbenannt: %s" % str(z))
+			spiel.starte_welle(true)
+			_stelle(start_zelle)
+			g = _gegner_vor(2.0, "hund")
+			g.set_physics_process(false)   # steht wirklich still (läuft sonst im Physik-Takt los)
+			g.max_leben = 1e9
+			g.leben = 1e9
+			bilder = 0
+			schuesse = 0
+			letzt_schuss = kit.hbild.schuss_ms
+			maus(false, true)
+			weiter()
+		1:
+			# MP: 2 s Spielzeit Dauerfeuer links
+			if not is_instance_valid(g) or g._tot:
+				pruefe(false, "Testgegner gefallen (Schritt %d)" % schritt)
+				ende()
+				return
+			summe += 1e9 - g.leben   # abgezogener Schaden seit dem letzten Bild
+			g.leben = 1e9
+			bilder += 1
+			_ziele(g)
+			if kit.hbild.schuss_ms != letzt_schuss:
+				schuesse += 1
+				letzt_schuss = kit.hbild.schuss_ms
+			if ms() >= 2000:
+				maus(false, false)
+				var soll := (ms() / 1000.0) / float(Werte.SONDE7["mp"]["takt"])
+				pruefe(absf(schuesse - soll) <= maxf(2.5, soll * 0.15), "MP feuert im Takt: %d Schüsse in %.2f s (soll ≈ %.0f)" % [schuesse, ms() / 1000.0, soll])
+				pruefe(summe > 0.0, "MP trifft (%.0f Schaden, Statistik „mp“ %.0f)" % [summe, float(kit.f().schaden_quellen.get("mp", 0.0))])
+				summe = 0.0
+				ego.brakk.fortschritt.stufe = 4   # Hitze ohne Stufe-5-Verlängerung
+				kit._hitze = 0.0
+				kit._sperre = 0.0
+				bilder = 0
+				maus(true, true)
+				weiter()
+		2:
+			# Laser: auf dem Ziel festgesetzt, überhitzt nach 6 s
+			if not is_instance_valid(g) or g._tot:
+				pruefe(false, "Testgegner gefallen (Schritt %d)" % schritt)
+				ende()
+				return
+			summe += 1e9 - g.leben   # abgezogener Schaden seit dem letzten Bild
+			g.leben = 1e9
+			bilder += 1
+			_ziele(g)
+			if ms() >= 500 and bilder > 0:
+				bilder = -100000   # einmal
+				pruefe(kit._laser_an and kit._laser_ziel == g, "Laser sitzt auf dem Ziel fest")
+				pruefe(summe > 0.0, "Laser trifft (%.0f Schaden, Statistik „laser_hand“ %.0f)" % [summe, float(kit.f().schaden_quellen.get("laser_hand", 0.0))])
+			if ms() >= 1000 and akku_t0 == 0:
+				akku_t0 = 1
+				g.position += Vector2(0.0, 0.3 * Werte.ZELLE)   # Ziel geht ein Stück zur Seite: Laser folgt
+			if ms() >= 1300 and akku_t0 == 1:
+				akku_t0 = 2
+				pruefe(kit._laser_ziel == g, "Laser folgt dem Ziel zur Seite")
+			if kit._sperre > 0.0:
+				var sek := ms() / 1000.0
+				pruefe(absf(sek - float(Werte.SONDE7["hitze"]["sek"])) < 0.3, "Laser überhitzt nach %.2f s (soll %.1f)" % [sek, float(Werte.SONDE7["hitze"]["sek"])])
+				pruefe(not kit._laser_an or kit._sperre > 0.0, "gesperrt nach dem Überhitzen")
+				maus(true, false)
+				ego.brakk.fortschritt.stufe = 10
+				pruefe(is_equal_approx(kit._hitze_sek(), float(Werte.SONDE7["hitze"]["sek_spaet"])), "ab Stufe %d trägt der Laser %.0f s" % [int(Werte.SONDE7["hitze"]["spaet_ab"]), kit._hitze_sek()])
+				weiter()
+			elif ms() > 10000:
+				pruefe(false, "Laser überhitzt nicht (Hitze %.2f)" % kit._hitze)
+				maus(true, false)
+				weiter()
+		3:
+			# Schild
+			var d: Dictionary = Werte.SONDE7["schild"]
+			kit._schild_rest = 0.0
+			kit._schild()
+			pruefe(kit.schild_an() and is_equal_approx(kit._schild_hp, float(d["selbst"])), "Schild an mit %.0f" % kit._schild_hp)
+			pruefe(is_equal_approx(kit._schild_t, float(d["sek"])) and is_equal_approx(kit._schild_rest, float(d["abkling"])), "Schild hält %.0f s, Abklingzeit %.0f s" % [kit._schild_t, kit._schild_rest])
+			var k: Kommandant = ego.brakk
+			k.leben = k.max_leben
+			var vorher := k.leben
+			k.nimm_schaden(50.0)
+			pruefe(is_equal_approx(k.leben, vorher) and kit._schild_hp < float(d["selbst"]), "Schild fängt den Treffer ab (Leben %.0f → %.0f, Schild %.0f)" % [vorher, k.leben, kit._schild_hp])
+			var rest := kit._schild_hp
+			k.nimm_schaden(rest + 30.0)
+			pruefe(not kit.schild_an() and k.leben < vorher and k.leben > vorher - rest - 30.0, "Schild bricht, nur der Überschuss trifft (Leben %.0f)" % k.leben)
+			var cd := kit._schild_rest
+			kit._schild()
+			pruefe(not kit.schild_an(), "Schild in der Abklingzeit nicht wieder auslösbar (%.1f s)" % cd)
+			kit._schild_rest = 0.0
+			kit._schild()
+			bilder = 0
+			weiter()
+		4:
+			bilder += 1
+			ego.brakk.unverwundbar = 1.0   # nur die Dauer messen, Gegner der Welle sollen ihn nicht brechen
+			if not kit.schild_an():
+				ego.brakk.unverwundbar = 0.0
+				var sek := ms() / 1000.0
+				pruefe(absf(sek - float(Werte.SONDE7["schild"]["sek"])) < 0.2, "Schild endet nach %.2f s" % sek)
+				weiter()
+			elif ms() > 8000:
+				pruefe(false, "Schild endet nicht")
+				weiter()
+		5:
+			# Sondengewehr: Treffer mit Fläche – ein Gegner direkt, einer daneben (nicht auf der Linie)
+			kit.cd.clear()
+			kit._nachladen = 0.0
+			kit._rufe("sondengewehr")
+			pruefe(kit.waffe == "sondengewehr", "Sondengewehr gerufen")
+			_stelle(start_zelle)   # Blick waagerecht nach rechts
+			var g1 := _gegner_vor(2.0, "hund")
+			var g2 := _gegner_vor(2.0, "hund")
+			g2.position += Vector2(0.0, 0.6 * Werte.ZELLE)
+			var g3 := _gegner_vor(2.0, "hund")
+			g3.position += Vector2(0.0, -1.5 * Werte.ZELLE)
+			for e: Gegner in [g1, g2, g3]:
+				e.set_physics_process(false)
+				e.max_leben = 1e6
+				e.leben = 1e6
+			drei = [g1, g2, g3]
+			weiter()
+		6:
+			if ms() < 150:
+				return   # die Kamera übernimmt den neuen Blick erst im nächsten Bild
+			var g1: Gegner = drei[0]
+			var g2: Gegner = drei[1]
+			var g3: Gegner = drei[2]
+			kit._durchschlag()
+			var s1 := 1e6 - g1.leben
+			var s2 := 1e6 - g2.leben
+			pruefe(s1 > 0.0, "Sondengewehr trifft direkt (%.0f)" % s1)
+			pruefe(s2 > 0.0 and s2 < s1 - 0.01, "Fläche trifft den Nachbarn schwächer (%.0f von %.0f)" % [s2, s1])
+			pruefe(is_equal_approx(g3.leben, 1e6), "außerhalb der Fläche kein Schaden")
+			ende()

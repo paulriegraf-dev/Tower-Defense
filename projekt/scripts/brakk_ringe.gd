@@ -42,6 +42,8 @@ func _ringleiste(g: Vector2) -> void:
 			if i == f.gewaehlt:
 				ego._bild.draw_rect(r, farbe, false, 2.0)   # aktiv: wirkt auf Brakks Pistolen, [C] setzt sein Feld
 			var zusatz := "St.%d" % f.ring_stufe(ring) + (" · Feld" if f.felder.has(ring) else "")
+			if ring == "bollwerk" and ego.wall.schild_rest() > 0.0:
+				zusatz = "Schild %d s · " % ceili(ego.wall.schild_rest()) + zusatz   # 7.12. (Ringe): Abklingzeit des Notschilds
 			Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(zusatz, 14), r.get_center().y), zusatz, 14, farbe)
 			var hell := 1.0 if i == f.gewaehlt or not ego.hand.da() else 0.7   # 1.12. (Block G2): aktiv leuchtet, die übrigen glimmen
 			if gross:

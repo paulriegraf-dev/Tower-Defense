@@ -1441,6 +1441,7 @@ func ego_ziele() -> Array:
 	var aus: Array = []
 	for t: TechnoZiel in _ziele.values():
 		if not t._tot:
+			t.ablauf()   # 7.12. (Ringe): Markierung und Bremse laufen ab
 			aus.append(t)
 	return aus
 
@@ -1513,8 +1514,12 @@ func _ziele_pflegen() -> void:
 		if not noch.has(schl):
 			var t: TechnoZiel = _ziele[schl]
 			t._tot = true
+			if is_instance_valid(t.einheit):
+				t.einheit.remove_meta("brakk_gebremst")   # 7.12. (Ringe)
 			_ziele.erase(schl)
 			t.free()
+	for t: TechnoZiel in _ziele.values():
+		t.ablauf()   # 7.12. (Ringe): auch wenn Brakk gerade nicht zielt
 
 
 func _neues_ziel(schl: String) -> TechnoZiel:
@@ -1728,11 +1733,11 @@ func gold(betrag: int) -> int:
 	return ganz
 
 
-## Flächenschaden von Brakk (Druckwelle, Lichtsäule …) trifft auch die Stellvertreter.
+## Flächenschaden von Brakk (Druckwelle, Lichtsäule, Sprung, 7.12.: auch seine Brandfelder) trifft auch die Stellvertreter.
 func flaeche(mitte: Vector2, radius: float, schaden: float) -> void:
 	for t: TechnoZiel in ego_ziele():
 		if mitte.distance_to(t.position) <= radius:
-			treffer(t, schaden)
+			t.nimm_schaden(schaden)   # 7.12. (Ringe): über das Ziel – die Markierung zählt wie bei Gegnern
 
 
 # ------------------------------------------------------------------ Türme: Kern und Stütze (20.11.)
@@ -3147,12 +3152,13 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	y += tafeln.male(bild, m.x, y)
 	_male_bergungen(bild, g, ego, Stil)
 	if herausforderer != null and herausforderer.ansage_jetzt() != "":
-		# H3 (1.12., Paul): der Boss-Angriff tippt ein (Name · Angriff), verschwindet mit dem Treffer
-		# unter dem Fadenkreuz, damit er nicht mit dem Namensschild über dem Boss zusammenfällt
+		# H3 (1.12., Paul): der Boss-Angriff tippt ein, verschwindet mit dem Treffer. Boss-Präsenz 1e (7.12., Paul): als kurze
+		# Zeile im Banner oben (gleiche Stelle in der Reihenfolge), nicht mehr unter dem Fadenkreuz quer über der Figur
 		var ansage := herausforderer.ansage_jetzt()
-		var ort := Vector2(m.x, g.y / 2.0 + 62.0)
+		var ort := Vector2(m.x, y + 6.0)
 		Stil.schreibe_mittig(bild, ort + Vector2(2, 2), ansage, 24, Color(0, 0, 0, 0.85))
 		Stil.schreibe_mittig(bild, ort, ansage, 24, Color("ff8a6a"))
+		y += 30.0
 	if herausforderer != null and herausforderer.anvisiert != Vector2.INF and ego != null:
 		# C2: er zielt auf Brakk – Warnung mit Pfeil, der in seine Richtung zeigt (oben = vor Brakk)
 		var zu := herausforderer.anvisiert - ego._fuss2d()
@@ -3650,10 +3656,31 @@ class TechnoZiel extends Gegner:
 	var einheit: Einheit = null
 	var zelle := Karte.KEINE
 	var art := ""
+	var _ablauf_ms := -1
 
 	func nimm_schaden(menge: float, _dauer: bool = false) -> void:
 		if not _tot:
+			# 7.12. (Ringe): Markierung des Zielrings wie in Gegner.nimm_schaden (Brakks eigene Treffer nur in der Zeitlupe)
+			if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):
+				menge *= markier_faktor
 			o24.treffer(self, menge)
+
+	## 7.12. (Ringe): Das Ziel steht nicht im Baum – Markierung und Bremse laufen hier ab, im selben Maß wie bei einem
+	## Gegner (je Physikschritt Werte.sim_schritt()). Die Bremse geht als Meta „brakk_gebremst“ an die Einheit (Einheit._gehe).
+	func ablauf() -> void:
+		var jetzt := Time.get_ticks_msec()
+		if _ablauf_ms >= 0 and (markiert > 0.0 or gebremst > 0.0):
+			var d := (jetzt - _ablauf_ms) / 1000.0 * Engine.time_scale * Engine.physics_ticks_per_second * Werte.sim_schritt()
+			markiert -= d
+			gebremst -= d
+		_ablauf_ms = jetzt
+		if is_instance_valid(einheit):
+			if heilsperre_bis > int(einheit.get_meta("heilsperre_bis", 0)):
+				einheit.set_meta("heilsperre_bis", heilsperre_bis)   # Zeitlupe mit Brandring: Heilturm (Turmfeuer) heilt nicht
+			if gebremst > 0.0:
+				einheit.set_meta("brakk_gebremst", true)
+			elif einheit.has_meta("brakk_gebremst"):
+				einheit.remove_meta("brakk_gebremst")
 
 	func kommender_weg(_hoechstens: int) -> Array[Vector2i]:
 		return []

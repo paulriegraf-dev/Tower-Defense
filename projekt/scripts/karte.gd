@@ -21,6 +21,12 @@ var turm_art: Dictionary = {}      # Turm-Zelle -> Schlüssel in Werte.TURMARTEN
 var werkschutz_zahl: Dictionary = {}   # 20.11. (Nachtrag): Truppenturm-Zelle -> lebende Werkschutz-Truppen (Punkte am Turm)
 var turm_stufe: Dictionary = {}    # Turm-Zelle -> Stufe 2 oder 3 (fehlt = Stufe 1)
 var turm_faehigkeit: Dictionary = {}   # Turm-Zelle -> gewählte Stufe-3-Fähigkeit (Schlüssel in Werte.TURM_STUFE_3)
+var turm_stufe4: Dictionary = {}   # 7.12. (Paul 7.12., I1): Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
+var turm_werkstatt: Dictionary = {}   # 7.12. (Paul 7.12., I2): Truppenturm-Zelle -> true: Ausbau „Werkstatt-Pilot“
+var werkschutz_max: Dictionary = {}   # 7.12. (I2): Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
+var kommando_bonus: Dictionary = {}   # 7.12. (I1): Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
+var hindernis: Dictionary = {}     # 7.12. (I1): Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
+var turm_schild: Dictionary = {}   # 7.12. (I1): Entzugspuls – Turm-Zelle -> Schild gegen Drohnenschaden (bis Rundenende)
 var mg_stufe: Dictionary = {}     # 20.11. (Paul): MG-Stellung (Sonde 7) – Stellungs-Zelle -> Ausbaustufe 1–3 (fehlt = 0)
 var mg_wahl: Dictionary = {}      # 20.11. (Paul): MG-Stellung – Stellungs-Zelle -> [Wahl Stufe 1, Stufe 2, Stufe 3]
 # Neue Grafik (16.11.): Stufe, letzter Schuss und Blickrichtung je Batterie (vom Spiel gesetzt)
@@ -39,6 +45,7 @@ var panzer: Dictionary = {}        # gepanzerte Erdwälle -> true (die erste Spr
 var stuetzen: Dictionary = {}      # Turm-Zelle -> die Erdwälle, die ihn stützen (Array[Vector2i])
 var stuetze_von: Dictionary = {}   # Erdwall -> Zelle des Turms, den er stützt (jeder Wall stützt höchstens einen)
 var turm_schaden: Dictionary = {}  # Turm-Zelle -> Schaden durch Myr-Drohnen in dieser Runde
+var plop_rest := 0.0               # 7.12. (Paul 7.12., F1): Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
 var posten: Dictionary = {}        # Stellungs-Zelle -> Einheit, die darauf steht
 var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin gehören (unterwegs oder schon drin)
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
@@ -213,7 +220,7 @@ func _process(delta: float) -> void:
 	if mitte_stand != _mitte_stand or netz or (puls and (schild or cp_feind.has(true))):
 		_mitte_stand = mitte_stand
 		_mitte.queue_redraw()
-	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu,
+	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_stufe4, turm_werkstatt, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu,
 		batterie_blick, magnet_richtung, ausgefallen, pfad, sprengziele_aktiv, _sicht_blind, auswahl, zuweis_fabrik, zuweis_ziele, zuweis_zug, zuweis_einrast,
 		vorschau_zelle, vorschau_typ, vorschau_ok, vorschau_pfad, vorschau_partner, vorschau_teil, vorschau_richtung, kuppeln, waben_raum, Werte.grafik_neu, Werte.grafik_hd].hash()
 	if haupt_stand != _haupt_stand or netz or not batterie_schuss.is_empty() or (puls and _haupt_pulst()):
@@ -459,6 +466,8 @@ func entferne(z: Vector2i) -> void:
 	turm_art.erase(z)
 	turm_stufe.erase(z)
 	turm_faehigkeit.erase(z)
+	turm_stufe4.erase(z)   # 7.12. (I1)
+	turm_werkstatt.erase(z)   # 7.12. (I2)
 	magnet_richtung.erase(z)
 	mg_stufe.erase(z)
 	mg_wahl.erase(z)
@@ -726,6 +735,7 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	var art: String = turm_art.get(z, "geschuetz")
 	var wert: Variant = Werte.TURMARTEN[art].get(schluessel, vorgabe)
 	var stufe := int(turm_stufe.get(z, 1))
+	var kommando := kommando_bonus.has(z)   # 7.12. (Paul 7.12., I1): Kommandozentrale in der Nähe – eine Stufe höher
 	if art == "pliplop":   # 20.11. (Paul): Werte je Pfad und Stufe aus Werte.PLIPLOP_TURM
 		var pfad: Dictionary = Werte.PLIPLOP_TURM.get(str(turm_faehigkeit.get(z, "")), {})
 		if stufe >= 2 and not pfad.is_empty():
@@ -733,11 +743,15 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		if schluessel == "reichweite" and wert != null:
 			wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite"))
 		elif schluessel == "schaden" and wert != null:
-			wert = float(wert) * Werte.mod_faktor("turm_schaden")
+			wert = float(wert) * Werte.mod_faktor("turm_schaden") * (_kommando_mal() if kommando else 1.0)
 		return wert
+	var echte_stufe := stufe
+	if kommando and stufe == 1:
+		stufe = 2   # 7.12. (I1): Stufe 1 bekommt die Werte von Stufe 2
+	var s4 := str(turm_stufe4.get(z, "")) if stufe >= 4 else ""   # 7.12. (I1): Stufe-4-Verwandlung statt Wertepaket
 	if stufe >= 2 and (Werte.TURM_STUFE_2[art] as Dictionary).has(schluessel):
 		wert = Werte.TURM_STUFE_2[art][schluessel]
-	if stufe >= 4:
+	if stufe >= 4 and s4 == "":
 		# 20.11. (Paul, Nachtrag): Stufe 4 hat beide Stufe-3-Fähigkeiten – erst die andere, dann die gewählte (sie gewinnt,
 		# wo beide denselben Wert setzen)
 		var alle: Dictionary = Werte.TURM_STUFE_3[art]
@@ -751,7 +765,11 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		var f: Dictionary = (Werte.TURM_STUFE_3[art] as Dictionary).get(str(turm_faehigkeit.get(z, "")), {})
 		if f.has(schluessel):
 			wert = f[schluessel]
-	if stufe >= 4 and wert != null:   # 20.11.: Stufe 4 (Irrtürmer) – großes Wertepaket
+	if s4 != "":
+		wert = _stufe4_wert(art, s4, str(turm_faehigkeit.get(z, "")), schluessel, wert)
+	if kommando and echte_stufe >= 2 and wert != null and schluessel in ["schaden", "heilung", "bremse_sek"]:
+		wert = float(wert) * _kommando_mal()   # 7.12. (I1): ab Stufe 2 +20 % Schaden bzw. Wirkung
+	if stufe >= 4 and s4 == "" and wert != null:   # 20.11.: Stufe 4 (Irrtürmer) – großes Wertepaket
 		if schluessel == "schaden":
 			wert = float(wert) * float(Werte.TURM_STUFE_4["schaden"])
 		elif schluessel == "reichweite":
@@ -761,6 +779,24 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	elif schluessel == "schaden" and wert != null:
 		wert = float(wert) * Werte.mod_faktor("turm_schaden")   # 18.11.: Werte-Mod
 	return wert
+
+
+## 7.12. (Paul 7.12., I1): Wert eines Turms mit Stufe-4-Verwandlung – der Eintrag überschreibt, "mit" passt ihn an die
+## gewählte Stufe-3-Fähigkeit an ("<Schlüssel>_mal" = Faktor).
+func _stufe4_wert(art: String, s4: String, faehigkeit: String, schluessel: String, wert: Variant) -> Variant:
+	var e := Werte.stufe4_eintrag(art, s4)
+	if e.has(schluessel):
+		wert = e[schluessel]
+	var mit: Dictionary = (e.get("mit", {}) as Dictionary).get(faehigkeit, {})
+	if mit.has(schluessel):
+		wert = mit[schluessel]
+	if mit.has(schluessel + "_mal") and wert != null:
+		wert = float(wert) * float(mit[schluessel + "_mal"])
+	return wert
+
+
+func _kommando_mal() -> float:
+	return float(Werte.TURM_STUFE_4_WAHL["funk"]["kommando"]["kommando_mal"])
 
 
 ## So viele Stützen braucht der Turm auf `z`.
@@ -816,6 +852,8 @@ func pruefe_stuetzen() -> void:
 			turm_art.erase(z)
 			turm_stufe.erase(z)
 			turm_faehigkeit.erase(z)
+			turm_stufe4.erase(z)   # 7.12. (I1)
+			turm_werkstatt.erase(z)   # 7.12. (I2)
 	for z: Vector2i in ausbau:
 		if ausbau[z] != TURM:
 			continue
@@ -851,6 +889,12 @@ func turm_leben(z: Vector2i) -> float:
 
 ## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er bis zum Ende der Runde.
 func schade_turm(z: Vector2i, menge: float) -> void:
+	if turm_schild.has(z):   # 7.12. (I1): Schild aus dem Entzugspuls fängt zuerst ab
+		var ab := minf(float(turm_schild[z]), menge)
+		turm_schild[z] = float(turm_schild[z]) - ab
+		menge -= ab
+		if float(turm_schild[z]) <= 0.0:
+			turm_schild.erase(z)
 	turm_schaden[z] = float(turm_schaden.get(z, 0.0)) + menge
 
 
@@ -963,8 +1007,9 @@ func _gewichte_fuer(z: Vector2i) -> void:
 	# Brakk steht dort wieder auf), kosten aber so viel, dass jeder Weg außen herum führt.
 	var hq := ist_basis(z) and was == FREI
 	_astar_einheiten.set_point_weight_scale(z, Werte.HQ_WEGKOSTEN if hq else 1.0)
+	var fuer_gegner := WALL if was == FREI and hindernis.has(z) else was   # 7.12. (I1): Krater/Eisblock lenken wie ein Erdwall
 	for typ: String in _astar_gegner:
-		(_astar_gegner[typ] as AStarGrid2D).set_point_weight_scale(z, Werte.HQ_WEGKOSTEN if hq else _gewicht(typ, was))
+		(_astar_gegner[typ] as AStarGrid2D).set_point_weight_scale(z, Werte.HQ_WEGKOSTEN if hq else _gewicht(typ, fuer_gegner))
 
 
 ## Weg eines Gegners: der billigste – Wälle sind teuer, aber nicht verboten.

@@ -4,7 +4,7 @@ extends RefCounted
 ## seine Perks gelten ab Runde 1. Hier stehen nur Liste und Texte – alle Zahlen liegen in werte.gd, Block „Anführer“
 ## (ANFUEHRER_STANDARD = Regeln wie bisher = Brakk, ANFUEHRER_WERTE je Anführer). Der laufende steht in Werte.anfuehrer.
 ## Freischalten: über den Erfolg in „erfolg“ (leer = immer frei). „rangliste“ false: keine Rangliste, keine Phantome.
-## Figuren (Slot [8]) kommen in Schritt 2c – bis dahin hat nur Brakk eine (Werte.af("figur")).
+## Figuren (Slot [8]): Brakk, seit 7.12. (Block F1) auch Sonde 7 und Irrtürmer (Werte.af("figur"), Werte.FIGUREN); Paul hat keine.
 ## Felder: id, name, initiale (Porträt-Platzhalter), farbe, kurz, perks, nachteile, genauer, erfolg, rangliste.
 ## 2.12. (Block K7): perks und nachteile je Punkt höchstens 34 Zeichen (eine Zeile in der Anführerwahl, vier Kacheln);
 ## „genauer“ (Zahlen dazu) steht nur in der Übersicht [I] → Anführer.
@@ -16,17 +16,24 @@ const LISTE: Array[Dictionary] = [
 		"nachteile": ["Keine: der Allrounder"],
 		"genauer": ["Die Figur Brakk gibt es einmal je Partie."],
 		"erfolg": "", "rangliste": true},
-	{"id": "irrtuermer", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # 21.11. (Paul): PixelLab
+	{"id": "irrtuermer", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_irrtuermer_alt.png)
 		"kurz": "Ingenieur, der auf Türme setzt.",
-		"perks": ["Türme bis Stufe 4 (600)", "Truppenturm und PliPlop 3cK (100)", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "12 Gratis-Erdwälle"],
+		"perks": ["Figur Irrtürmer [8] für 500", "Stufe 4: Turm verwandeln (600)", "Truppenturm und PliPlop 3cK (100)", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "7 Erdwälle je Runde"],   # 7.12. (Paul 7.12., I1)
 		"nachteile": ["Höchstens 3 Fabriken", "Fabrik-Stufen 20 % teurer"],
-		"genauer": ["Turm-Stufe 4: +20 % Schaden, +0,5 Reichweite und beide Stufe-3-Fähigkeiten.", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade."],
+		"genauer": ["Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop.",
+			"Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.", "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade."],   # 7.12. (Paul 7.12., I1)
 		"erfolg": "baumeister", "rangliste": true},
-	{"id": "sonde7", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # 21.11. (Paul): das Tutorial-Porträt, verkleinert auf 32
+	{"id": "sonde7", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_sonde7_alt.png)
 		"kurz": "Setzt auf Infanterie und MG-Nester.",
-		"perks": ["Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2 (190)", "Fabrik-Stufen 25 % billiger", "MG-Stellung (50) mit Ausbau", "Elite-Truppen auf Stufe 4 (800)"],
-		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme nur bis Stufe 2", "Kein Schildgenerator"],
-		"genauer": ["MG-Ausbau: 50 / 100 / 225. Die Truppe darin ist nur Besatzung.", "Elite: +50 % Leben, +40 % Schaden.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
+		"perks": ["Figur Sonde 7 [8] für 500", "Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2 (190)", "Fabrik-Stufen 25 % billiger", "MG-Stellung (50) mit Ausbau", "Elite-Truppen auf Stufe 4 (800)"],
+		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme nur bis Stufe 2", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # 7.12. (Paul 7.12., S1)
+		"genauer": ["Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben.",
+			"MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s).",
+			"Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit.",
+			"Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50.",
+			"Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller.",
+			"Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).",
+			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
 		"erfolg": "ausbilder", "rangliste": true},
 	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond)
 		"kurz": "Zum Spaß: Wirtschaft und Aufträge.",

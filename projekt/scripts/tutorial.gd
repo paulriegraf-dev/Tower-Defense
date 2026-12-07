@@ -61,10 +61,11 @@ const HOLO_TEXT := Color("c8f4ff")
 const ZIEL_EINRASTEN := 0.45           # so lange fliegen die Zielklammern auf das Ziel zu (Sekunden, Echtzeit)
 const ZIEL_DUNKEL_START := 0.42        # Abdunkeln außerhalb des Ziels beim Erscheinen ...
 const ZIEL_DUNKEL_RUHE := 0.16         # ... und danach
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (das 48er doppelt; altes als sonde7_alt.png)
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 # Lichter im 96er-Porträt (wie in Terrain-Conquester): leuchten, solange Sonde 7 spricht
-const LICHTER := [[35, 40, 6, Color("6cecfe")], [49, 50, 6, Color("ff4a5e")], [18, 43, 4, Color("ff4a5e")]]
+# 7.12. (Paul): neues Porträt – die Lichter sitzen auf dem T-Visier (Balken links/rechts, Steg), vorher auf den alten Linsen
+const LICHTER := [[50, 38, 4, Color("6cecfe")], [64, 38, 4, Color("6cecfe")], [60, 50, 4, Color("6cecfe")]]
 # Feste Karte fürs Tutorial, damit die gezeigten Felder immer passen
 const TUT_CHECKPOINTS := [[7, 3], [13, 6]]
 const TUT_BASIS := Vector2i(18, 5)
@@ -794,11 +795,11 @@ func _baue_schritte() -> Array:
 			"hinweis": "Leertaste · oder Klick auf „Start“",
 			"ziel": func(): return (p._btn_start as Control).get_global_rect(),
 			"fertig": func(): return p.phase == KAMPF, "welle": true},
-		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben siehst du Budget und Leben. Nach jeder Welle bekommst du einen festen Betrag und die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen. Dazu gibt es Zinsen auf dein übriges Gold, aber nur in Runden ohne Lebensverlust.",
+		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende wird abgerechnet: erst die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen –, dann Zinsen auf dein Gold, aber nur ohne Lebensverlust, dann 150 fest.",
 			"hinweis": "Taste F · Tempo",
 			"fertig": func(): return p.phase == BAU and p.welle >= 2},
 		# --- Erdwälle und Stellungen
-		{"id": "waelle", "thema": "Erdwälle und Stellungen", "text": "Ab Runde 2 formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Die ersten 8 Erdwälle sind gratis – setz 3 auf oder neben die Linie.",
+		{"id": "waelle", "thema": "Erdwälle und Stellungen", "text": "Jetzt formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Jede Runde bekommst du 5 Erdwälle gratis – was du nicht setzt, verfällt. Setz 3 auf oder neben die Linie.",
 			"hinweis": func(): return "Taste 2 · Erdwall – Erdwälle: %d / 3" % clampi(_anzahl_waelle() - _w0, 0, 3),
 			"ziel": func(): return _feld(_wegfeld(), 1.5) if p.werkzeug == Karte.WALL else _knopf_von(Karte.WALL),
 			"start": func():
@@ -810,7 +811,7 @@ func _baue_schritte() -> Array:
 			"fertig": func(): return _anzahl_waelle() >= _w0 + 3},
 		{"id": "linie", "text": "Sieh auf die Linie: Der Weg hat sich geändert. Sperrst du ihn ganz zu, reißen die Gegner den Wall ein, der ihnen im Weg steht – also lieber lange Umwege bauen als Mauern.",
 			},
-		{"id": "stellung", "text": "Auf einem Erdwall baust du eine Stellung. Eine Truppe steigt hinauf, sieht über Wälle hinweg und hat mehr Reichweite. Bau eine Stellung auf einen deiner Erdwälle.",
+		{"id": "stellung", "text": "Auf einem Erdwall baust du eine Stellung. Eine Truppe steigt hinauf, sieht über Wälle hinweg und hat mehr Reichweite. Eine Stellung je Runde ist gratis und lässt sich ansparen. Bau eine auf einen deiner Erdwälle.",
 			"hinweis": "Taste 3 · Stellung, dann Klick auf einen Erdwall",
 			"ziel": func(): return (_feld(_blanker_wall()) if _blanker_wall() != Karte.KEINE else Rect2()) if p.werkzeug == Karte.STELLUNG else _knopf_von(Karte.STELLUNG),
 			"werkzeuge": [Karte.STELLUNG], "budget": func(): return p.kosten(Karte.STELLUNG),
@@ -853,7 +854,7 @@ func _baue_schritte() -> Array:
 			"ziel": func(): return _feld(_erster_ausbau(Karte.TURM)) if _hat_ausbau(Karte.TURM) else Rect2(),
 			"fertig": func(): return _menue_offen(true)},
 		# --- Upgrades
-		{"id": "stufe1", "thema": "Upgrades", "text": "Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Stufe 2 bringt ein Wertepaket, Stufe 3 eine Fähigkeit zur Wahl, die verändert, wie die Truppe kämpft. Bau deine Fabrik auf Stufe 1 aus.",
+		{"id": "stufe1", "thema": "Upgrades", "text": "Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Auf Stufe 2 wählst du eine von vier Karten – etwa Lafette nur in Stellungen oder Feuerleitung zusammen mit einem Turm. Stufe 3 bringt eine Fähigkeit oder Besatzung in einem Turm. Bau deine Fabrik auf Stufe 1 aus.",
 			"hinweis": "Fabrik anklicken · Knopf „Stufe 1“",
 			"ziel": func(): return (p._fabrikmenue as Control).get_global_rect() if _menue_offen() else (_feld(_erste_fabrik()) if _erste_fabrik() != Karte.KEINE else Rect2()),
 			"aufwerten": true, "budget": func(): return Werte.kosten_stufen()[0],
@@ -868,12 +869,12 @@ func _baue_schritte() -> Array:
 		{"id": "brakk", "text": "Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf.",
 			"ziel": func(): return _knopf_von(Karte.KOMMANDANT)},
 		# --- Checkpoints und Gegner
-		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort! Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",
+		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",
 			"ziel": func(): return _feld(p.karte.checkpoints[1], 0.6)},
 		# 22.11. (Paul): Die Übersicht hält das Spiel an, solange sie offen ist (19.11.) – dann läuft auch die Abfrage hier
 		# nicht und sah die offene Übersicht nie: Der Schritt hing. Jetzt meldet das Signal visibility_changed (kommt auch
 		# in der Pause) das Öffnen und Schließen; erledigt ist der Schritt nach einmal auf und wieder zu.
-		{"id": "uebersicht", "text": "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder.",
+		{"id": "uebersicht", "text": "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder.",
 			"hinweis": func(): return "Übersicht schließen: Esc, I oder Rechtsklick" if bool(_merk.get("lexikon_auf", false)) else "Taste I · Übersicht öffnen",
 			"ziel": func(): return _oben(2),
 			"start": func(): _lexikon_beobachten(),

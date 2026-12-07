@@ -476,6 +476,8 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		b.scale = stauch
 	if eltern is Gegner and (eltern as Gegner).typ not in ["belagerung", "schwarm"]:
 		pixel *= 0.85   # Gegner etwas kleiner: in den engen Gängen stehen viele dicht beieinander
+	if ego != null and eltern is Einheit and eltern.has_meta("figur_max_px") and s == (eltern as Einheit)._sprite:
+		pixel = _hoechstens_px(eltern as Node2D, s, pixel * stauch.y, float(eltern.get_meta("figur_max_px"))) / stauch.y   # Boss-Präsenz 1c
 	if b.pixel_size != pixel:
 		b.pixel_size = pixel
 	var groesse: Vector2 = s.region_rect.size if s.region_enabled else s.texture.get_size()
@@ -501,13 +503,26 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 				ort.y += (traeger as Gegner).sprung_hoch * Werte.BRAKK_SPRUNG_HOEHE_FELD
 			elif traeger.has_meta("hebt_ab"):
 				ort.y += float(traeger.get_meta("hebt_ab"))   # 25.11. (Paul): Befehl 24 – beim Bergungs-Beam hebt die Figur ab
+			if traeger.has_meta("rueckstoss"):
+				ort += _welt_3d(traeger.global_position + Vector2(traeger.get_meta("rueckstoss")), 0.0) - _welt_3d(traeger.global_position, 0.0)   # Boss-Präsenz 2: Rückstoß (nur Bild)
 		versatz.y -= _leer_unten(s.texture, s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size()))
 	if b.offset != versatz:
 		b.offset = versatz
 	if b.position != ort:
 		b.position = ort
+	var neigung := float(traeger.get_meta("neigung", 0.0)) if ego != null and traeger is Einheit and s == (traeger as Einheit)._sprite else 0.0
+	if neigung != 0.0:
+		billboard = BaseMaterial3D.BILLBOARD_DISABLED   # Boss-Präsenz 1d: vorgebeugt (zur Kamera gedreht, um den Fußpunkt geneigt)
 	if b.billboard != billboard:
 		b.billboard = billboard
+	if neigung != 0.0:
+		var zu := kamera.global_position - b.global_position
+		var w := deg_to_rad(neigung) * (1.0 if b.flip_h else -1.0)
+		b.basis = Basis(Vector3.UP, atan2(zu.x, zu.z)) * Basis(Vector3.BACK, w) * Basis.from_scale(stauch)
+		b.set_meta("geneigt", true)
+	elif b.has_meta("geneigt"):
+		b.remove_meta("geneigt")
+		b.basis = Basis.from_scale(stauch)
 	b.set_meta("turm", traeger is TurmBild)
 	if ego != null and traeger is Einheit and s != (traeger as Einheit)._sprite:
 		# 1.12. (Block H): Ego-Sicht – Nebenbilder einer Truppe (Rangwinkel der Benannten) tragen keinen eigenen zweiten Balken
@@ -518,7 +533,12 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	# Umriss durch Wände: Gegner rot, eigene Bodentruppen violett (nicht für Türme und Truppen oben auf dem Wall)
 	var farbe := Color(0, 0, 0, 0)
 	var immer := false
-	if traeger is Einheit and traeger.has_meta("nemesis_umriss") and s == (traeger as Einheit)._sprite:
+	var breite_px := Werte.BOSS_UMRISS_PX
+	if traeger is Einheit and traeger.has_meta("telegraph_umriss") and s == (traeger as Einheit)._sprite:
+		farbe = traeger.get_meta("telegraph_umriss")   # Boss-Präsenz 1a: Ansage – pulsierender Umriss in der Telegraph-Farbe
+		breite_px = Werte.BOSS_TELEGRAPH_UMRISS_PX
+		immer = true
+	elif traeger is Einheit and traeger.has_meta("nemesis_umriss") and s == (traeger as Einheit)._sprite:
 		farbe = traeger.get_meta("nemesis_umriss")   # 22.11. (Paul): Befehl 24 – Benannte immer mit farbigem Umriss (Narben dunkler)
 		immer = true
 	elif umriss_an and hoehe == 0.0 and _hinter_wall(traeger.global_position):
@@ -559,9 +579,12 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		u.pixel_size = b.pixel_size
 	if u.offset != b.offset:
 		u.offset = b.offset
-	if u.position != b.position:
-		u.position = b.position
-	var mat := _umriss_material(b.texture, farbe, immer)
+	var frei := b.has_meta("geneigt") and immer
+	if frei:
+		u.transform = b.transform   # Boss-Präsenz 1d: der Umriss neigt sich mit (der Shader lässt die Lage dann stehen)
+	elif u.position != b.position or u.basis != Basis.IDENTITY:
+		u.transform = Transform3D(Basis.IDENTITY, b.position)
+	var mat := _umriss_material(b.texture, farbe, immer, breite_px, frei)
 	if u.material_override != mat:
 		u.material_override = mat
 
@@ -573,6 +596,21 @@ func _hinter_wall(p: Vector2) -> bool:
 		if _hoch(z + d):
 			return true
 	return false
+
+
+## Boss-Präsenz 1c (7.12., Paul): Bildgröße `pixel` (Welt je Blattpunkt) so begrenzen, dass die Blattzelle von `s` auf dem
+## Bildschirm höchstens `max_px` Punkte hoch ist (bei 1080 Zeilen) – auch direkt vor der Kamera.
+func _hoechstens_px(traeger: Node2D, s: Sprite2D, pixel: float, max_px: float) -> float:
+	if kamera == null:
+		return pixel
+	var zelle_h: float = s.region_rect.size.y if s.region_enabled else float(s.texture.get_height())
+	# Boss-Präsenz (7.12., Paul: „nicht plötzlich 2 cm groß“): gemessen wird die sichtbare Figur des Stehbilds, nicht die
+	# Zelle mit ihren leeren Zeilen – gleiches Maß für alle Bilder des Blatts, die Größe springt nicht.
+	var steh := Rect2(0.0, 0.0, zelle_h, zelle_h)
+	zelle_h = maxf(1.0, zelle_h - float(_leer_oben(s.texture, steh)) - float(_leer_unten(s.texture, steh)))
+	var d := maxf(0.05, kamera.global_position.distance_to(_welt_3d(traeger.global_position, 0.6)))
+	var px := zelle_h * pixel / (2.0 * d * tan(deg_to_rad(kamera.fov) * 0.5)) * 1080.0
+	return pixel * max_px / px if px > max_px else pixel
 
 
 ## H7a (1.12., Paul): Punkt in der Umrissfarbe auf Brusthöhe – für verdeckte Figuren ohne Umriss (scheint durch Wände).
@@ -674,41 +712,50 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 
 
 ## Material für den Umriss: zeichnet nur dort, wo etwas davor steht (umgekehrter Tiefentest), einfarbig und halb durchsichtig.
-func _umriss_material(tex: Texture2D, farbe: Color, immer: bool = false) -> ShaderMaterial:
-	var schluessel := str(tex.get_instance_id()) + farbe.to_html() + ("i" if immer else "")
+func _umriss_material(tex: Texture2D, farbe: Color, immer: bool = false, breite_px: float = 1.5, frei: bool = false) -> ShaderMaterial:
+	var schluessel := str(tex.get_instance_id()) + farbe.to_html() + ("i%.2f%s" % [breite_px, "f" if frei else ""] if immer else "")
 	if _umriss_mat.has(schluessel):
 		return _umriss_mat[schluessel]
 	if immer:
-		# 22.11. (Paul): Befehl 24 – Umriss der Benannten: ein Bildpunkt außen um die Figur, immer sichtbar (normaler Tiefentest)
+		# 22.11. (Paul): Befehl 24 – Umriss der Benannten, immer sichtbar (normaler Tiefentest). Boss-Präsenz 1b (7.12.):
+		# fest `breite` Bildschirmpunkte breit (bei 1080 Zeilen) statt eines Bildpunkts des Blatts – wächst nicht mit dem Billboard.
+		# `frei` = 1: die Lage des Sprite3D bleibt stehen (vorgebeugter Boss), sonst zur Kamera gedreht.
 		if _umriss_shader_immer == null:
 			_umriss_shader_immer = Shader.new()
 			_umriss_shader_immer.code = """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 uniform sampler2D bild : filter_nearest, source_color;
 uniform vec4 farbe : source_color;
+uniform float breite = 1.5;
+uniform float frei = 0.0;
 void vertex() {
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2].xyz), MODEL_MATRIX[3]);
+	if (frei < 0.5) {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2].xyz), MODEL_MATRIX[3]);
+	}
 	MODELVIEW_MATRIX[3].z += 0.02;
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 void fragment() {
 	vec4 c = texture(bild, UV);
 	if (c.a >= 0.5) { discard; }
-	vec2 px = 1.0 / vec2(textureSize(bild, 0));
+	vec2 px = fwidth(UV) * breite * VIEWPORT_SIZE.y / 1080.0;
 	float nah = 0.0;
-	nah = max(nah, texture(bild, UV + vec2(px.x, 0.0)).a);
-	nah = max(nah, texture(bild, UV - vec2(px.x, 0.0)).a);
-	nah = max(nah, texture(bild, UV + vec2(0.0, px.y)).a);
-	nah = max(nah, texture(bild, UV - vec2(0.0, px.y)).a);
+	for (int i = 0; i < 8; i++) {
+		vec2 r = vec2(cos(float(i) * 0.7854), sin(float(i) * 0.7854));
+		nah = max(nah, texture(bild, UV + r * px).a);
+		nah = max(nah, texture(bild, UV + r * px * 0.5).a);
+	}
 	if (nah < 0.5) { discard; }
 	ALBEDO = farbe.rgb;
-	ALPHA = 0.95;
+	ALPHA = 0.95 * farbe.a;
 }
 """
 		var mi := ShaderMaterial.new()
 		mi.shader = _umriss_shader_immer
 		mi.set_shader_parameter("bild", tex)
 		mi.set_shader_parameter("farbe", farbe)
+		mi.set_shader_parameter("breite", breite_px)
+		mi.set_shader_parameter("frei", 1.0 if frei else 0.0)
 		mi.render_priority = 5
 		_umriss_mat[schluessel] = mi
 		return mi

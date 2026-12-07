@@ -7,7 +7,7 @@ extends SceneTree
 ## Wie etwas klingt, prüft das nicht. Am Ende „TEST TON OK“ oder die Fehler.
 
 const ORDNER := "res://assets/ton/"
-const AUFRUF := "Ton\\.(?:spiele|am_ort)\\(|BrakkHandbild\\.klang\\("
+const AUFRUF := "Ton\\.(?:spiele|am_ort|halte)\\(|BrakkHandbild\\.klang\\(|(?<![\\w.])klang\\(|kit\\.klang\\("   # 7.12. (B2): + Ton.halte, EgoKit.klang; (B3) kit.klang im Cockpit
 
 
 ## Ersatz für main.gd: so viel, wie Ton.am_ort braucht.
@@ -19,6 +19,9 @@ class Welt extends Node:
 
 
 const RUHT := ["gold_zaehlen"]   # liegt bereit, spielt auf Pauls Wunsch nicht (2.12.: Abrechnung am Rundenende ist still)
+## 7.12. (B2): liegen schon da, werden erst in B3 (Cockpit) bzw. F2 (PliPlop, Normalmodus) eingebunden
+const SPAETER := ["irr_grosser_plop",
+	"pliplop_rollen", "pliplop_schuss", "pliplop_stuetzen", "sonde_mp_salve", "sonde_heilpuls"]
 
 var fehler: Array[String] = []
 var schritt := 0
@@ -158,7 +161,7 @@ func _alle_aufrufe() -> void:
 	pruefe(aufrufe > 200 and offen.is_empty(), "%d Aufrufe, jeder Name hat eine Datei (ohne: %s)" % [aufrufe, str(offen)])
 	for n: String in ["scharfschuetze", "plasmawerfer", "technogunner", "pilot", ""]:
 		benutzt[Ton.fuer_truppe({"blatt": n})] = true
-	var unbenutzt := namen.filter(func(n: String) -> bool: return not benutzt.has(n) and not n in RUHT)
+	var unbenutzt := namen.filter(func(n: String) -> bool: return not benutzt.has(n) and not n in RUHT and not n in SPAETER)
 	pruefe(unbenutzt.is_empty(), "jede Datei wird benutzt (nicht: %s)" % str(unbenutzt))
 
 

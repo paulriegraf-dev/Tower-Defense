@@ -9,11 +9,13 @@ extends CanvasLayer
 ## Ladebild.fertig().
 ## 2.12. (Block L3): In den Brakk-Modus geht es hinter Schwarz (`schwarz`) – kein Titelbild, kein harter Schnitt. Es steht,
 ## bis Brakks Landung übernimmt (brakk_landung.gd ruft schwarz_weg).
+## 07.12. (UI Block P6): Aufbau wie die Web-Ladeseite (scripts/marke.gd): Grund #140a22 mit feinen Abtastzeilen, die Marke
+## hoch an ihrer festen Stelle, das Siegel füllt sich von unten, darunter Holo-Linie, Prozent und ein Tipp (je Laden einer,
+## zufällig aus scripts/tipps.gd).
 
-const HINTERGRUND := "res://assets/neu/menue/kaserne.png"
-const LOGO := "res://assets/neu/menue/logo.png"
+const Stil := preload("res://scripts/ui/ui_stil.gd")
 const WELT := Vector2(640, 360)      # gezeichnet wird in der Menü-Auflösung, hochskaliert ohne Glättung
-const LOGO_FAKTOR := 2.0             # wie auf dem Titelbild
+const TIPP_FARBE := Color("8b95a3")  # wie auf der Web-Ladeseite
 const VOR_DEM_LADEN := 0.35          # Sekunden: so weit füllt es sich, bevor neu geladen wird ...
 const STAND_VOR_DEM_LADEN := 0.6     # ... bis zu diesem Anteil
 const NACH_DEM_LADEN := 0.45         # Sekunden: Rest auffüllen
@@ -29,9 +31,9 @@ var _fuellung := 0.0
 var _zeit := 0.0
 var _phase := 0                      # 0 = vor dem Laden, 1 = lädt (Szene baut auf), 2 = fertig, läuft voll, 3 = blendet aus
 var _alpha := 1.0
-var _hg: Texture2D
-var _logo: Texture2D
 var _schwarz := false
+var _gesamt := 0.0                   # Echtzeit seit dem Erscheinen (Abtastzeile im Schriftzug)
+var _tipp := ""
 
 
 ## Zeigt das Ladebild (`schwarz`: nur Schwarz, für den Brakk-Modus) und lädt die aktuelle Szene neu.
@@ -68,8 +70,7 @@ static func fertig() -> void:
 func _ready() -> void:
 	layer = 128
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_hg = load(HINTERGRUND) if ResourceLoader.exists(HINTERGRUND) else null
-	_logo = load(LOGO) if ResourceLoader.exists(LOGO) else null
+	_tipp = Tipps.zufall()
 	_flaeche = Control.new()
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_STOP   # solange es steht, geht kein Klick ins Spiel
 	_flaeche.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -87,6 +88,7 @@ func _passe_an() -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)
 	_zeit += echt
+	_gesamt += echt
 	match _phase:
 		0:
 			_fuellung = STAND_VOR_DEM_LADEN * clampf(_zeit / VOR_DEM_LADEN, 0.0, 1.0)
@@ -130,32 +132,10 @@ func _male() -> void:
 	if _schwarz:
 		ci.draw_rect(Rect2(Vector2.ZERO, WELT), Color.BLACK)
 		return
-	if _hg != null:
-		ci.draw_texture_rect(_hg, Rect2(Vector2.ZERO, WELT), false)
-	else:
-		ci.draw_rect(Rect2(Vector2.ZERO, WELT), Color("10141c"))
-	ci.draw_rect(Rect2(Vector2.ZERO, WELT), Color(0.03, 0.04, 0.06, 0.55))
-	if _logo == null:
-		# ohne Logo: schlichte Leiste
-		var r := Rect2(WELT.x / 2.0 - 120.0, WELT.y / 2.0, 240.0, 6.0)
-		ci.draw_rect(r, Color(0, 0, 0, 0.7))
-		ci.draw_rect(Rect2(r.position, Vector2(r.size.x * _fuellung, r.size.y)), Color("7fe0ff"))
-		return
-	var ts := Vector2(_logo.get_size())
-	var lg := (ts * LOGO_FAKTOR).round()
-	var pos := ((WELT - lg) / 2.0 + Vector2(0, -12)).round()
-	# leeres Logo: dunkel und entsättigt
-	ci.draw_texture_rect(_logo, Rect2(pos, lg), false, Color(0.22, 0.24, 0.3, 0.9))
-	# gefüllter Teil von unten nach oben, in ganzen Logopixeln
-	var zeilen := floorf(ts.y * _fuellung)
-	if zeilen > 0.0:
-		var quelle := Rect2(0, ts.y - zeilen, ts.x, zeilen)
-		var ziel := Rect2(pos.x, pos.y + lg.y - zeilen * LOGO_FAKTOR, lg.x, zeilen * LOGO_FAKTOR)
-		ci.draw_texture_rect_region(_logo, ziel, quelle)
-		# leuchtende Kante an der Füllhöhe
-		if _fuellung < 1.0:
-			ci.draw_rect(Rect2(pos.x, ziel.position.y - 1.0, lg.x, 1.0), Color(0.5, 0.9, 1.0, 0.55))
-	# kleine Prozentleiste darunter
-	var br := Rect2(WELT.x / 2.0 - 60.0, pos.y + lg.y + 14.0, 120.0, 3.0)
-	ci.draw_rect(br, Color(0, 0, 0, 0.6))
-	ci.draw_rect(Rect2(br.position, Vector2(br.size.x * _fuellung, br.size.y)), Color("7fe0ff"))
+	ci.draw_rect(Rect2(Vector2.ZERO, WELT), Marke.GRUND)
+	Marke.abtastzeilen(ci, Rect2(Vector2.ZERO, WELT), 1.0)
+	Marke.hoch(ci, _fuellung, 1.0, _gesamt)
+	Marke.linie(ci, _fuellung, 1.0, _gesamt)
+	var mx := WELT.x / 2.0
+	Stil.schreibe_mittig(ci, Vector2(mx, Marke.PROZENT_Y), "%d %%" % floori(_fuellung * 100.0), Stil.NORMAL, Stil.HOLO_TEXT)
+	Stil.schreibe_mittig(ci, Vector2(mx, Marke.TIPP_Y), _tipp, Stil.NORMAL, TIPP_FARBE)

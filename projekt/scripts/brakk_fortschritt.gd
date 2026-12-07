@@ -22,15 +22,20 @@ const ULTI_KILLS := 30               # so viele eigene Kills lädt die Ulti (Klo
 const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "Ladestrahl", "saeule": "Lichtsäule", "ring": "Ringeffekte",
 	"zeitlupe": "Zeitlupe", "klinge": "Ringklinge", "absprung": "Absprung", "sonst": "Sonstiges",
 	## 20.11.: Schritt 6b – Quellen der neuen Anführer (Irrtürmer, Sonde 7 je Waffe)
-	"prellbolzen": "Prellbolzen", "pliplop": "PliPlop", "hack": "Hack", "aufsatz": "Aufsatz", "verbund": "Verbund",
-	"laser_hand": "Farblaser", "buendel": "Energiebündel", "doppellaser": "Doppel-Lasergewehr", "erfassung": "Zielerfassung",
+	"prellbolzen": "Prellbolzen", "pliplop": "PliPlop", "hack": "Hack", "cockpit": "Cockpit", "verbund": "Verbund",
+	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # 7.12. (B1): statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
 	"schrot": "Schrotflinte", "sondengewehr": "Sondengewehr", "luftschlag": "Luftschlag"}
 ## 20.11.: welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
-	"irrtuermer": ["prellbolzen", "pliplop", "hack", "aufsatz", "verbund", "ring", "sonst"],
-	"sonde7": ["laser_hand", "buendel", "doppellaser", "erfassung", "schrot", "sondengewehr", "luftschlag", "ring", "sonst"],
+	"irrtuermer": ["prellbolzen", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
+	"sonde7": ["mp", "laser_hand", "schild", "schrot", "sondengewehr", "luftschlag", "ring", "sonst"],
 }
+## 7.12. (Block B1): umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
+## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur
+## neuen Hauptwaffe (MP), die Zielerfassung zum Laser, das Doppel-Lasergewehr zum Schild auf derselben Taste.
+const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit"}   # 7.12. (B3): Aufsatz → Cockpit
+const ZAEHLER_ALT := {"waffe_doppellaser": "schild", "erfassungen": "laser", "aufsatz": "cockpit"}
 const GEMESSEN_SEK := 5.0             # „Schaden der letzten 5 Sekunden“ im Werte-Fenster
 ## 19.11. (Paul): Der erste Schuss nach der Rolle (innerhalb „fenster“ Sekunden) ist verstärkt; tötet er einen großen
 ## Gegner (Werte.GEGNER "gross"), ist die Rolle sofort wieder bereit.
@@ -75,10 +80,11 @@ const RINGE := {
 		{"schaden": 1.2, "text": "+20 % Schaden"},
 		{"schaden": 1.3, "text": "+30 % Schaden"},
 		{"schaden": 1.4, "text": "+40 % Schaden"}]},
-	"markierung": {"saeule_kurz": "normal", "name": "Zielring", "truppe": "scharfschuetze", "saeule": "normaler Einschlag", "brakk_stufen": [   # 19.11. (Paul): neu
-		{"mark_bonus": 1.15, "mark_sek": 3.0, "text": "Treffer markieren 3 s: andere +15 % Schaden"},
-		{"mark_bonus": 1.25, "mark_sek": 3.0, "text": "Treffer markieren 3 s: andere +25 % Schaden"},
-		{"mark_bonus": 1.35, "mark_sek": 3.0, "text": "Treffer markieren 3 s: andere +35 % Schaden"}]},
+	"markierung": {"saeule_kurz": "markiert 6 s", "name": "Zielring", "truppe": "scharfschuetze", "saeule": "Einschlag – alles Getroffene ist 6 s markiert (Bonus der Ringstufe)", "brakk_stufen": [   # 19.11. (Paul): neu
+		# 7.12. (Paul): "selbst" – Brakks eigene Pistolentreffer auf von ihm Markierte (nicht Säule/Ladestrahl, nicht in der Zeitlupe)
+		{"mark_bonus": 1.15, "mark_sek": 3.0, "selbst": 1.10, "text": "markiert 3 s: andere +15 %, deine Treffer +10 %"},
+		{"mark_bonus": 1.25, "mark_sek": 3.0, "selbst": 1.15, "text": "markiert 3 s: andere +25 %, deine Treffer +15 %"},
+		{"mark_bonus": 1.35, "mark_sek": 3.0, "selbst": 1.20, "text": "markiert 3 s: andere +35 %, deine Treffer +20 %"}]},
 	"feuerteam": {"saeule_kurz": "3 Einschläge", "name": "Taktring", "truppe": "technogunner", "saeule": "3 Einschläge im Dreieck rund um die Marke (0°/120°/240° ab Blickrichtung)", "brakk_stufen": [
 		{"takt": 1.0 / 1.15, "text": "15 % schneller, heizt weniger"},
 		{"takt": 1.0 / 1.2, "text": "20 % schneller, heizt weniger"},
@@ -87,18 +93,21 @@ const RINGE := {
 		{"anlauf": 1.3, "text": "Dauerfeuer läuft an bis 1,3×"},
 		{"anlauf": 1.45, "text": "Dauerfeuer läuft an bis 1,45×"},
 		{"anlauf": 1.6, "text": "Dauerfeuer läuft an bis 1,6×"}]},
-	"bollwerk": {"saeule_kurz": "normal", "name": "Wallring", "truppe": "technogunner", "saeule": "normaler Einschlag", "brakk_stufen": [   # 19.11. (Paul): neu
-		{"schutz": 0.10, "text": "Brakk nimmt 10 % weniger Schaden"},
-		{"schutz": 0.15, "text": "Brakk nimmt 15 % weniger Schaden"},
-		{"schutz": 0.20, "text": "Brakk nimmt 20 % weniger Schaden"}]},
+	"bollwerk": {"saeule_kurz": "Lichtkuppel", "name": "Wallring", "truppe": "technogunner", "saeule": "Einschlag und eine Lichtkuppel (2 Felder, 3 / 4 / 5 s): darin nimmt Brakk 40 % weniger Schaden", "brakk_stufen": [   # 19.11. (Paul): neu
+		# 7.12. (Paul): kuppel_sek – Lichtkuppel der Säule (BrakkWall); Stufe 3 notschild – unter 30 % Leben 2 s kein Schaden, 45 s Abklingzeit
+		{"schutz": 0.10, "kuppel_sek": 3.0, "text": "10 % weniger Schaden · Säule: Lichtkuppel 3 s"},
+		{"schutz": 0.15, "kuppel_sek": 4.0, "text": "15 % weniger Schaden · Säule: Lichtkuppel 4 s"},
+		{"schutz": 0.20, "kuppel_sek": 5.0, "notschild": true, "text": "20 % weniger Schaden · Kuppel 5 s · unter 30 %: 2 s Notschild (45 s)"}]},
 	"abpraller": {"saeule_kurz": "springt auf 3", "name": "Sprungring", "truppe": "plasmawerfer", "saeule": "Einschlag, dann springt ein Blitz auf bis zu 3 Gegner im Umkreis von 4 Feldern", "brakk_stufen": [
 		{"spruenge": 1, "sprung_anteil": 0.4, "text": "1 Sprung mit 40 % Schaden"},
 		{"spruenge": 1, "sprung_anteil": 0.6, "text": "1 Sprung mit 60 % Schaden"},
 		{"spruenge": 2, "sprung_anteil": 0.6, "text": "2 Sprünge mit 60 % Schaden"}]},
 	"brandfeld": {"saeule_kurz": "+ Brandfeld", "name": "Brandring", "truppe": "plasmawerfer", "saeule": "Einschlag und ein Brandfeld (30 % größer als der Einschlag)", "brakk_stufen": [
-		{"brand_takt": 2.5, "text": "Treffer setzen alle 2,5 s den Boden in Brand"},
-		{"brand_takt": 2.0, "text": "Treffer setzen alle 2 s den Boden in Brand"},
-		{"brand_takt": 1.5, "text": "Treffer setzen alle 1,5 s den Boden in Brand"}]},
+		# 7.12. (Paul): jeder N-te Pistolentreffer (auch Durchschlag) legt am Ziel ein Brandfeld, brand_anteil des Treffers je Sekunde
+		# (BrakkBrand: höchstens 2 je Ziel, 12 insgesamt); Stufe 3: Brennende werden nicht geheilt
+		{"brand_jeder": 4, "brand_anteil": 0.20, "text": "jeder 4. Treffer setzt in Brand · 20 %/s"},
+		{"brand_jeder": 3, "brand_anteil": 0.20, "text": "jeder 3. Treffer setzt in Brand · 20 %/s"},
+		{"brand_jeder": 2, "brand_anteil": 0.20, "brand_heilsperre": true, "text": "jeder 2. Treffer setzt in Brand · 20 %/s · Brennende heilen nicht"}]},
 	"plasmagel": {"saeule_kurz": "bremst 4 s", "name": "Gelring", "truppe": "plasmawerfer", "saeule": "Gelfeld (20 % größer als der Einschlag): wenig Schaden, aber alle im Feld 4 s stark gebremst", "brakk_stufen": [
 		{"bremse": 1.0, "gel_bonus": 1.2, "text": "bremst 1 s, Gebremste nehmen +20 %"},
 		{"bremse": 1.5, "gel_bonus": 1.3, "text": "bremst 1,5 s, Gebremste nehmen +30 %"},
@@ -182,6 +191,19 @@ static func faehigkeit_name(af: String, was: String) -> String:
 ## 20.11.: Quellen, die für diesen Anführer gezeigt werden.
 static func quellen(af: String) -> Array:
 	return QUELLEN_JE.get(af, QUELLEN_JE["brakk"])
+
+
+## 7.12. (Block B1): Schlüssel nach `alt` umbenennen (Werte zusammengezählt); Brakks Schlüssel bleiben, wie sie sind.
+static func umbenannt(d: Dictionary, alt: Dictionary = QUELLE_ALT) -> Dictionary:
+	var aus := {}
+	for k: Variant in d:
+		var neu: Variant = alt.get(k, k)
+		var v: Variant = d[k]
+		if aus.has(neu) and (v is float or v is int):
+			aus[neu] = aus[neu] + v
+		else:
+			aus[neu] = v
+	return aus
 
 
 func schaden_faktor() -> float:
@@ -499,10 +521,13 @@ func lade(d: Dictionary, brakk: Kommandant) -> void:
 			felder[r] = Vector2i(int(e[0]), int(e[1]))
 	gewaehlt = clampi(int(d.get("gewaehlt", 0)), 0, maxi(0, ringe.size() - 1))
 	saetze_laden(d.get("saetze", {}))   # 20.11. (Nachtrag): Irrtürmer – Stufen je Kopie und PliPlop-Satz
-	schaden_quellen = d.get("schaden_quellen", {})   # 19.11.
+	schaden_quellen = umbenannt(d.get("schaden_quellen", {}))   # 19.11.; 7.12. (B1): alte Schlüssel der Sonde 7
 	schaden_runden = d.get("schaden_runden", {})
+	for r: Variant in schaden_runden:
+		if schaden_runden[r] is Dictionary:
+			schaden_runden[r] = umbenannt(schaden_runden[r])
 	kills_runden = d.get("kills_runden", {})
-	zaehler = d.get("zaehler", {})
+	zaehler = umbenannt(d.get("zaehler", {}), ZAEHLER_ALT)
 	brakk.max_leben = basis_leben + LEBEN_JE_STUFE * float(stufe - 1)
 	brakk.leben = brakk.max_leben
 
@@ -661,7 +686,7 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 	match anfuehrer:
 		"irrtuermer":
 			hoehepunkte.append(["Verbund-Treffer", str(int(zaehler.get("verbund", 0)))])
-			hoehepunkte.append(["Aufsätze", str(int(zaehler.get("aufsatz", 0)))])
+			hoehepunkte.append(["Cockpits", str(int(zaehler.get("cockpit", 0)))])   # 7.12. (B3)
 		"sonde7":
 			hoehepunkte.append(["Teleports", str(int(zaehler.get("teleport", 0)))])
 			hoehepunkte.append(["Zeit in der Luft", "%d s" % roundi(float(zaehler.get("luft_sek", 0.0)))])
@@ -697,7 +722,7 @@ const SATZ_MAX := 4
 ## Schutz höchstens SCHUTZ_MAX.
 const RING_STAPEL := {"schaden": "plus", "takt": "tempo", "mark_bonus": "plus", "mark_sek": "max", "bremse": "summe",
 	"gel_bonus": "plus", "brand_takt": "teilen", "spruenge": "summe", "sprung_anteil": "max", "weitere": "anhaengen",
-	"anlauf": "plus", "schutz": "summe"}
+	"anlauf": "plus", "schutz": "summe", "selbst": "max", "brand_jeder": "min", "brand_anteil": "max"}   # 7.12. (Ringe): neue Schlüssel
 const SCHUTZ_MAX := 0.6
 var held_st: Array[int] = []           # Stufe je Ring im Held-Satz (gleiche Reihenfolge wie `ringe`)
 var held_bez: Array[int] = []          # bezahlt je Ring
@@ -882,6 +907,12 @@ static func stapeln(schluessel: String, werte: Array, std: Variant) -> Variant:
 			for w: Variant in werte:
 				l.append_array(w as Array)
 			return l
+		"min":   # 7.12. (Ringe): brand_jeder – der häufigste Brand zählt
+			var mn: Variant = werte[0]
+			for w: Variant in werte:
+				if float(w) < float(mn):
+					mn = w
+			return mn
 	var mx: Variant = werte[0]
 	for w: Variant in werte:
 		if float(w) > float(mx):

@@ -594,6 +594,11 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 			if an:
 				ton = an_farbe.lightened(0.5)
 			BrakkSymbole.zeichne(ego._bild, art, r.get_center() - Vector2(0, 4), 1.0, ton)
+		elif ego.kit != null and ego.touch == null and HeldSymbole.zeichne(ego._bild, art, r.get_center() - Vector2(0, 4), 1.0,
+				(an_farbe.lightened(0.5) if an else (Color.WHITE if offen and rest <= 0.0 else (Color(0.72, 0.72, 0.8) if offen else Color(0.4, 0.4, 0.46, 0.85))))):
+			pass   # 7.12. (Block B1): Symbole von Sonde 7 und Irrtürmer (symbole_helden.png), getönt wie Brakks
+		elif ego.kit != null and HeldSymbole.glyphe(ego._bild, art, r.get_center() - Vector2(0, 4), 3.0, farbe):
+			pass   # 7.12. (B1): ohne Bild die 13×12-Glyphe
 		else:
 			_glyphe(art, r.get_center() - Vector2(0, 4), 4.0, farbe)
 		if offen and rest > 0.0:
@@ -669,8 +674,8 @@ func _werte_zeilen() -> Dictionary:
 			zusatz.append(["Ziel %s" % _prozent(float(d["mark_bonus"])), farbe, r])
 		if d.has("gel_bonus"):
 			zusatz.append(["Gebremste " + _prozent(float(d["gel_bonus"])), farbe, r])
-		if d.has("brand_takt"):
-			zusatz.append(["Brand je %s s" % str(d["brand_takt"]).replace(".", ","), farbe, r])
+		if d.has("brand_jeder"):
+			zusatz.append(["Brand jeder %d. Treffer" % int(d["brand_jeder"]), farbe, r])   # 7.12. (Ringe)
 		if d.has("spruenge"):
 			zusatz.append(["Sprung %d× %d %%" % [int(d["spruenge"]), roundi(float(d["sprung_anteil"]) * 100.0)], farbe, r])
 		if d.has("schutz"):

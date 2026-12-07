@@ -302,6 +302,7 @@ func lage(g: Vector2) -> void:
 		_cp_wache(g)
 	else:
 		jagdpfeile(g)
+		wellenpfeil(g)
 	if ego._frei():
 		gegner_balken(g)
 
@@ -590,6 +591,17 @@ func jagdpfeile(g: Vector2) -> void:
 	for e: Array in liste.slice(0, 3):
 		var felder := float(e[0]) / Werte.ZELLE
 		randpfeil(g, e[1], KUPFER, clampf(1.8 - felder / 20.0, 0.8, 1.8))
+
+
+## Boss-Präsenz 3 (7.12., Paul): Randmarker der Bodenwelle – warnt ein Band außerhalb des Bilds (hinter Brakk), ein
+## oranger Pfeil am Bildrand dorthin.
+func wellenpfeil(g: Vector2) -> void:
+	var hf = ego.spiel.order24.herausforderer
+	if hf == null or hf.reihe == null or hf.reihe.bild == null:
+		return
+	var p: Vector2 = hf.reihe.bild.randmarker(ego._fuss2d())
+	if p != Vector2.INF and not _im_bild(p):
+		randpfeil(g, p, Werte.BOSS_TELEGRAPH_ORANGE, 1.5)
 
 
 ## 10 (Befehl 24): Sprengladungen als [C]-Feld rechts an der Fähigkeiten-Leiste (Konsole).

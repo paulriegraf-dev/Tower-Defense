@@ -16,7 +16,7 @@ const GRUND := Color(0.03, 0.10, 0.16, 0.9)
 const TIPP_TEMPO := 30.0          # Zeichen je Sekunde
 const PAUSE := 2.6                # Sekunden nach dem letzten Zeichen (dazu je Zeichen PAUSE_JE), dann die nächste Zeile
 const PAUSE_JE := 0.03            # 20.11. (Paul): Zeit zum Lesen – lange Zeilen bleiben länger stehen
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (auch Rückfall beim Schwarm-Bild)
 const BRAKK := "res://assets/neu/ui/bau_brakk.png"
 ## Sprecher, Text, Ereignis (wenn die Zeile fertig getippt ist)
 ## 20.11. (Paul): Brakk ist kein Verräter – er wird nur als einer behandelt. Sein Ruf gilt zuerst der Repaulblik.
@@ -91,7 +91,7 @@ func _ready() -> void:
 	reihe.add_theme_constant_override("separation", 12)
 	_box.add_child(reihe)
 	_bild = TextureRect.new()
-	_bild.custom_minimum_size = Vector2(88, 88)
+	_bild.custom_minimum_size = Vector2(96, 96)   # 7.12. (Paul): Porträts ganzzahlig (Sonde 2×, Brakk 3×; vorher 88)
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
