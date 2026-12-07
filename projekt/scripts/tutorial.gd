@@ -52,9 +52,15 @@ extends CanvasLayer
 const BAU := 0                    # main.gd Phase.BAU
 const KAMPF := 1                  # main.gd Phase.KAMPF
 const TIPP_TEMPO := 55.0          # Zeichen je Sekunde
-const HOLO := Color("6ee6ff")
+## 07.12. (Paul): Funkfenster in der Hologramm-Sprache der Oberfläche (ui_stil.gd: Lila, Schrägen, Abtastzeilen)
+## statt der glatten Cyan-Platte. Das Ziel eines Schritts zeigen Zielklammern, eine Leitung vom Funkfenster und ein
+## kurz abgedunkelter Rest des Bildschirms (vorher: pulsierender Kasten mit Pfeil).
+const HOLO := Color("8a5cff")          # = Stil.HOLO
+const HOLO_HELL := Color("c9a8ff")     # = Stil.HOLO_HELL
 const HOLO_TEXT := Color("c8f4ff")
-const GRUND := Color(0.03, 0.10, 0.16, 0.9)
+const ZIEL_EINRASTEN := 0.45           # so lange fliegen die Zielklammern auf das Ziel zu (Sekunden, Echtzeit)
+const ZIEL_DUNKEL_START := 0.42        # Abdunkeln außerhalb des Ziels beim Erscheinen ...
+const ZIEL_DUNKEL_RUHE := 0.16         # ... und danach
 const SONDE := "res://assets/sprites/tutorial/sonde7.png"
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 # Lichter im 96er-Porträt (wie in Terrain-Conquester): leuchten, solange Sonde 7 spricht
@@ -75,6 +81,7 @@ var _zurueck := -1                # 25.11. (N4): nach einem Rücksprung geht es 
 var _w0 := -1                     # Erdwälle vor dem Erdwall-Schritt (für dessen Bedingung)
 var _gefuehrt := false            # Sperren gelten nur hier (BrakkTutorial erbt von dieser Klasse, hat aber eigene Regeln)
 var _end_frage := false           # 27.11.: Tafel „Weiter ins echte Spiel?“ ist offen
+var _ziel_seit := 0.0             # 07.12.: Echtzeit seit Beginn des Schritts (Zielklammern, Abdunkeln)
 const GESPERRT := "Später im Tutorial."
 
 var _wurzel: Control
@@ -104,23 +111,34 @@ func _ready() -> void:
 	_zeichner.draw.connect(_zeichne_ziel)
 	_wurzel.add_child(_zeichner)
 
+	# Handlungsanweisung als Holo-Pille am Ziel (07.12.; vorher gelber Text am Fenster)
 	_hinweis = Label.new()
 	_schrift(_hinweis, 18)
-	_hinweis.add_theme_color_override("font_color", Color("ffe9a8"))
-	_hinweis.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_hinweis.add_theme_constant_override("outline_size", 4)
+	_hinweis.add_theme_color_override("font_color", Color.WHITE)
+	var pille := StyleBoxFlat.new()
+	pille.bg_color = Color(0.04, 0.02, 0.1, 0.86)
+	pille.border_color = HOLO_TEXT
+	pille.set_border_width_all(1)
+	pille.corner_radius_top_left = 6
+	pille.corner_radius_bottom_right = 6
+	pille.corner_detail = 1
+	pille.content_margin_left = 10
+	pille.content_margin_right = 10
+	pille.content_margin_top = 2
+	pille.content_margin_bottom = 3
+	pille.shadow_color = Color(HOLO, 0.45)
+	pille.shadow_size = 6
+	_hinweis.add_theme_stylebox_override("normal", pille)
 	_wurzel.add_child(_hinweis)
 
 	_box = PanelContainer.new()
-	var stil := StyleBoxFlat.new()
-	stil.bg_color = GRUND
-	stil.border_color = HOLO
-	stil.set_border_width_all(2)
-	stil.set_corner_radius_all(6)
-	stil.set_content_margin_all(10)
-	stil.shadow_color = Color(0.43, 0.9, 1.0, 0.35)
-	stil.shadow_size = 8
-	_box.add_theme_stylebox_override("panel", stil)
+	var leer := StyleBoxEmpty.new()   # 07.12.: die Holo-Tafel malt _male_box
+	leer.content_margin_left = 18
+	leer.content_margin_right = 16
+	leer.content_margin_top = 14
+	leer.content_margin_bottom = 12
+	_box.add_theme_stylebox_override("panel", leer)
+	_box.draw.connect(_male_box)
 	_box.custom_minimum_size = Vector2(640, 0)
 	_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_box.gui_input.connect(_box_klick)
@@ -149,15 +167,15 @@ func _ready() -> void:
 	reihe.add_child(rechts)
 	_name = Label.new()
 	_name.text = "SONDE 7 · LEITSTELLE"
-	_schrift(_name, 17)
-	_name.add_theme_color_override("font_color", Color("9be9ff"))
+	_holo_schrift(_name, 24)
+	_name.add_theme_color_override("font_color", HOLO_HELL)
 	rechts.add_child(_name)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(500, 66)
 	_schrift(_text, 19)
 	_text.add_theme_color_override("font_color", HOLO_TEXT)
-	_text.add_theme_color_override("font_shadow_color", Color(0.43, 0.9, 1.0, 0.45))
+	_text.add_theme_color_override("font_shadow_color", Color(HOLO, 0.6))
 	_text.add_theme_constant_override("shadow_offset_x", 0)
 	_text.add_theme_constant_override("shadow_offset_y", 0)
 	_text.add_theme_constant_override("shadow_outline_size", 4)
@@ -167,7 +185,7 @@ func _ready() -> void:
 	rechts.add_child(knoepfe)
 	_fortschritt = Label.new()
 	_schrift(_fortschritt, 17)
-	_fortschritt.add_theme_color_override("font_color", Color("7f98a6"))
+	_fortschritt.add_theme_color_override("font_color", Color(HOLO_HELL, 0.75))
 	_fortschritt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	knoepfe.add_child(_fortschritt)
 	_btn_ende = _knopf(knoepfe, "Tutorial beenden", false)
@@ -196,23 +214,44 @@ func _knopf(eltern: Control, text: String, hell: bool) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	_schrift(b, 18)
-	var s := StyleBoxFlat.new()
-	s.bg_color = HOLO if hell else Color(0.43, 0.9, 1.0, 0.08)
-	s.border_color = HOLO
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(4)
-	s.set_content_margin_all(5)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	b.add_theme_stylebox_override("normal", s)
-	var h := s.duplicate() as StyleBoxFlat
-	h.bg_color = HOLO.lightened(0.2) if hell else Color(0.43, 0.9, 1.0, 0.22)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
-	b.add_theme_color_override("font_color", Color("08130f") if hell else HOLO_TEXT)
-	b.add_theme_color_override("font_hover_color", Color("08130f") if hell else Color.WHITE)
+	# 07.12.: Holo-Feld (Schräge oben links und unten rechts, lila Grund, helle Kante) – wie im Brakk-Tutorial
+	for zustand: String in ["normal", "hover", "pressed"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(HOLO, (0.75 if hell else 0.16) + (0.2 if zustand != "normal" else 0.0))
+		s.border_color = HOLO_TEXT if zustand != "normal" else HOLO_HELL
+		s.set_border_width_all(1)
+		s.corner_radius_top_left = 5
+		s.corner_radius_bottom_right = 5
+		s.corner_detail = 1
+		s.set_content_margin_all(5)
+		s.content_margin_left = 10
+		s.content_margin_right = 10
+		b.add_theme_stylebox_override(zustand, s)
+	b.add_theme_color_override("font_color", Color.WHITE if hell else HOLO_TEXT)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	eltern.add_child(b)
 	return b
+
+
+## 07.12.: Titelzeile in der Holo-Schrift des Startmenüs (Brakk Holo Hoch, geglättet wie VT323 bei Labels).
+func _holo_schrift(c: Control, groesse: int) -> void:
+	var f: Variant = load(Stil.HOLO_PFAD) if ResourceLoader.exists(Stil.HOLO_PFAD) else null
+	if f is FontFile:
+		var h := (f as FontFile).duplicate() as FontFile
+		h.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		h.fallbacks = [Stil.schrift_fuer(1)]
+		c.add_theme_font_override("font", h)
+		c.add_theme_font_size_override("font_size", groesse)
+	else:
+		_schrift(c, groesse - 6)
+
+
+## 07.12.: Funkfenster als Holo-Tafel mit dunklem Grund (vorher nur im Brakk-Tutorial).
+func _male_box() -> void:
+	var r := Rect2(Vector2.ZERO, _box.size)
+	_box.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.82))
+	Stil.holo_tafel(_box, r, 1.0, _zeit, false)
 
 
 # ------------------------------------------------------------------ Ablauf
@@ -291,6 +330,7 @@ func _frage_ende() -> void:
 ## Schritt `i` zeigen. `vorweg`: kurzer Satz davor (Rücksprung).
 func _zeige(i: int, vorweg: String = "") -> void:
 	_index = i
+	_ziel_seit = 0.0
 	Ton.spiele(self, "ui-dialog-pop")
 	_merk = {}
 	var s: Dictionary = _schritte[_index]
@@ -411,6 +451,7 @@ func _process(delta: float) -> void:
 		return
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Tippen und Blinken laufen unabhängig vom Spieltempo
 	_zeit += echt
+	_ziel_seit += echt
 	if _gezeigt < INF:
 		_gezeigt += TIPP_TEMPO * echt
 	var vorher := _text.visible_characters
@@ -428,8 +469,9 @@ func _process(delta: float) -> void:
 	_lege_box()
 	_zeichner.queue_redraw()
 	_lichter.queue_redraw()
-	# Hologramm-Flackern
-	_bild.modulate = Color(0.75, 0.95, 1.15, 0.82 if fmod(_zeit, 3.2) < 3.05 else 0.6)
+	_box.queue_redraw()
+	# Hologramm-Flackern (07.12.: leicht lila getönt wie die Tafel)
+	_bild.modulate = Color(0.92, 0.88, 1.18, 0.86 if fmod(_zeit, 3.2) < 3.05 else 0.62)
 
 
 ## Fenster unten mittig – liegt das Ziel unten, rutscht es nach oben.
@@ -441,8 +483,20 @@ func _lege_box() -> void:
 	if ziel.size != Vector2.ZERO and ziel.end.y > y - 30.0:
 		y = 92.0   # unter den Inseln oben
 	_box.position = Vector2((1280.0 - groesse.x) / 2.0, y)
-	_hinweis.position = _box.position + (Vector2(12, groesse.y + 4) if y < 100.0 else Vector2(12, -22))
 	_hinweis.visible = _hinweis.text != ""
+	_hinweis.reset_size()
+	var hs := _hinweis.size
+	if ziel.size == Vector2.ZERO:
+		_hinweis.position = _box.position + (Vector2(16, groesse.y + 8) if y < 100.0 else Vector2(16, -hs.y - 8))
+		return
+	# 07.12.: die Anweisung steht am Ziel – darunter, sonst darüber; nie auf dem Funkfenster
+	var kasten := Rect2(_box.position, groesse).grow(6.0)
+	var hp := Vector2(ziel.get_center().x - hs.x / 2.0, ziel.end.y + 16.0)
+	if hp.y + hs.y > 712.0 or kasten.intersects(Rect2(hp, hs)):
+		hp.y = ziel.position.y - 16.0 - hs.y
+	hp.x = clampf(hp.x, 8.0, 1272.0 - hs.x)
+	hp.y = clampf(hp.y, 8.0, 712.0 - hs.y)
+	_hinweis.position = hp.round()
 
 
 func _ziel_rect() -> Rect2:
@@ -459,17 +513,84 @@ func _zeichne_ziel() -> void:
 	var r := _ziel_rect()
 	if r.size == Vector2.ZERO:
 		return
-	var puls := 0.5 + 0.5 * sin(_zeit * 5.0)
-	var aussen := r.grow(4.0 + 4.0 * puls)
-	_zeichner.draw_rect(aussen, Color(HOLO, 0.25 + 0.35 * puls), false, 3.0)
-	_zeichner.draw_rect(r.grow(2.0), Color(HOLO, 0.9), false, 2.0)
-	# Pfeil: über dem Ziel, oder darunter, wenn oben kein Platz ist
-	var oben := r.position.y > 90.0
-	var spitze := Vector2(r.get_center().x, (r.position.y - 6.0 - 6.0 * puls) if oben else (r.end.y + 6.0 + 6.0 * puls))
-	var d := -1.0 if oben else 1.0
-	var pfeil := PackedVector2Array([spitze, spitze + Vector2(-11, 16 * d), spitze + Vector2(11, 16 * d)])
-	_zeichner.draw_colored_polygon(pfeil, HOLO)
-	_zeichner.draw_polyline(PackedVector2Array([pfeil[0], pfeil[1], pfeil[2], pfeil[0]]), Color(0, 0, 0, 0.6), 1.5)
+	var g := _zeichner.size
+	var t := clampf(_ziel_seit / ZIEL_EINRASTEN, 0.0, 1.0)
+	var ein := 1.0 - pow(1.0 - t, 3.0)
+	var loch := r.grow(8.0)
+	# 1) Rest abdunkeln: kräftig beim Erscheinen, danach zurückhaltend (das Spiel bleibt lesbar)
+	var dunkel := lerpf(ZIEL_DUNKEL_START, ZIEL_DUNKEL_RUHE, clampf((_ziel_seit - 0.6) / 1.2, 0.0, 1.0))
+	var dc := Color(0.03, 0.01, 0.09, dunkel)
+	_zeichner.draw_rect(Rect2(0.0, 0.0, g.x, maxf(0.0, loch.position.y)), dc)
+	_zeichner.draw_rect(Rect2(0.0, loch.end.y, g.x, maxf(0.0, g.y - loch.end.y)), dc)
+	_zeichner.draw_rect(Rect2(0.0, loch.position.y, maxf(0.0, loch.position.x), loch.size.y), dc)
+	_zeichner.draw_rect(Rect2(loch.end.x, loch.position.y, maxf(0.0, g.x - loch.end.x), loch.size.y), dc)
+	# 2) Leitung vom Funkfenster zum Ziel (läuft beim Erscheinen aus dem Fenster heraus)
+	_zeichne_leitung(loch, ein)
+	# 3) Zielklammern fliegen ein und rasten ein, danach atmen sie leicht
+	var atmen := 1.5 * sin(_zeit * 4.0) * t
+	var k := r.grow(6.0 + 42.0 * (1.0 - ein) + atmen)
+	var lang := clampf(minf(k.size.x, k.size.y) * 0.32, 8.0, 18.0)
+	var a := 0.35 + 0.65 * ein
+	for ecke: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p := k.get_center() + k.size * 0.5 * ecke
+		var winkel := PackedVector2Array([p + Vector2(0.0, -ecke.y * lang), p, p + Vector2(-ecke.x * lang, 0.0)])
+		_zeichner.draw_polyline(winkel, Color(HOLO, 0.4 * a), 7.0)
+		_zeichner.draw_polyline(winkel, Color(HOLO_TEXT, a), 2.0)
+		_zeichner.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color.WHITE, a))
+
+
+## 07.12.: Leiterbahn von der nächsten Kante des Funkfensters zum Ziel – waagerecht/senkrecht mit einem Knick, ein
+## Lichtpunkt läuft darauf zum Ziel. `anteil` (0..1) = wie weit sie schon gezeichnet ist.
+func _zeichne_leitung(loch: Rect2, anteil: float) -> void:
+	var kasten := Rect2(_box.position, _box.size)
+	if kasten.size == Vector2.ZERO or kasten.grow(4.0).intersects(loch):
+		return
+	var nach_oben := loch.get_center().y < kasten.get_center().y
+	var sx := clampf(loch.get_center().x, kasten.position.x + 28.0, kasten.end.x - 28.0)
+	var start := Vector2(sx, kasten.position.y - 2.0 if nach_oben else kasten.end.y + 2.0)
+	var ende := Vector2(loch.get_center().x, loch.end.y if nach_oben else loch.position.y)
+	var weg := PackedVector2Array([start])
+	if absf(ende.x - start.x) > 1.0:
+		var my := roundf(lerpf(start.y, ende.y, 0.5))
+		weg.append(Vector2(start.x, my))
+		weg.append(Vector2(ende.x, my))
+	weg.append(ende)
+	var laenge := 0.0
+	for i in range(1, weg.size()):
+		laenge += weg[i].distance_to(weg[i - 1])
+	if laenge < 4.0:
+		return
+	var sichtbar := _teilweg(weg, laenge * anteil)
+	if sichtbar.size() >= 2:
+		_zeichner.draw_polyline(sichtbar, Color(0.02, 0.0, 0.06, 0.55), 5.0)
+		_zeichner.draw_polyline(sichtbar, Color(HOLO_HELL, 0.75), 2.0)
+	# Anschlussknoten am Fenster
+	_zeichner.draw_arc(start, 4.0, 0.0, TAU, 14, Color(HOLO_TEXT, 0.95), 1.5)
+	_zeichner.draw_rect(Rect2(start - Vector2(1, 1), Vector2(2, 2)), Color.WHITE)
+	if anteil < 1.0:
+		return
+	# Lichtpunkt läuft zum Ziel
+	var s := fposmod(_zeit * 240.0, laenge + 80.0)
+	if s <= laenge:
+		var pkt := _teilweg(weg, s)
+		var q := pkt[pkt.size() - 1]
+		_zeichner.draw_circle(q, 6.0, Color(HOLO, 0.35))
+		_zeichner.draw_circle(q, 2.5, HOLO_TEXT)
+
+
+## Anfang eines Linienzugs bis zur Länge `bis`.
+func _teilweg(weg: PackedVector2Array, bis: float) -> PackedVector2Array:
+	var aus := PackedVector2Array([weg[0]])
+	var rest := bis
+	for i in range(1, weg.size()):
+		var d := weg[i].distance_to(weg[i - 1])
+		if rest >= d:
+			aus.append(weg[i])
+			rest -= d
+		else:
+			aus.append(weg[i - 1].lerp(weg[i], rest / maxf(d, 0.001)))
+			break
+	return aus
 
 
 func _zeichne_lichter() -> void:
@@ -673,7 +794,7 @@ func _baue_schritte() -> Array:
 			"hinweis": "Leertaste · oder Klick auf „Start“",
 			"ziel": func(): return (p._btn_start as Control).get_global_rect(),
 			"fertig": func(): return p.phase == KAMPF, "welle": true},
-		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben siehst du Budget und Leben. Nach jeder Welle gibt es Geld – dazu Zinsen: je 100 Budget, das du übrig lässt, 10 mehr (bis 50). Sparen lohnt sich also.",
+		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben siehst du Budget und Leben. Nach jeder Welle bekommst du einen festen Betrag und die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen. Dazu gibt es Zinsen auf dein übriges Gold, aber nur in Runden ohne Lebensverlust.",
 			"hinweis": "Taste F · Tempo",
 			"fertig": func(): return p.phase == BAU and p.welle >= 2},
 		# --- Erdwälle und Stellungen

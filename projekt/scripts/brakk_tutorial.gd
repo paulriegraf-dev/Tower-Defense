@@ -69,11 +69,7 @@ static func aus_menue(menue: Node) -> void:
 func _ready() -> void:
 	super()
 	_name.text = "SONDE 7 · ÜBUNGSGELÄNDE"
-	# 2.12.: Holo-Tafel statt der glatten Cyan-Platte
-	var leer := StyleBoxEmpty.new()
-	leer.set_content_margin_all(14)
-	_box.add_theme_stylebox_override("panel", leer)
-	_box.draw.connect(_male_box)
+	# 2.12.: Holo-Tafel – seit 07.12. in Tutorial selbst (_male_box, _knopf)
 	_btn_nein.text = "Später"
 	_btn_ablehnen = _knopf(_btn_nein.get_parent(), "Nein, danke", false)
 	_btn_nein.get_parent().move_child(_btn_ablehnen, _btn_nein.get_index())
@@ -85,28 +81,6 @@ func _ready() -> void:
 	_wurzel.add_child(_abdunkeln)
 	_wurzel.move_child(_abdunkeln, 0)
 	_zeige_frage()
-
-
-func _male_box() -> void:
-	var r := Rect2(Vector2.ZERO, _box.size)
-	_box.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.8))
-	Stil.holo_tafel(_box, r, 1.0, _zeit)
-
-
-func _knopf(eltern: Control, text: String, hell: bool) -> Button:
-	var b := super(eltern, text, hell)
-	for zustand: String in ["normal", "hover", "pressed"]:
-		var st := (b.get_theme_stylebox(zustand) as StyleBoxFlat).duplicate() as StyleBoxFlat
-		st.set_corner_radius_all(0)
-		st.corner_radius_top_left = 5
-		st.corner_radius_bottom_right = 5
-		st.corner_detail = 1
-		st.border_color = Stil.HOLO_HELL
-		st.bg_color = Color(Stil.HOLO, (0.75 if hell else 0.16) + (0.2 if zustand != "normal" else 0.0))
-		b.add_theme_stylebox_override(zustand, st)
-	b.add_theme_color_override("font_color", Color.WHITE if hell else Stil.HOLO_TEXT)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	return b
 
 
 ## Braucht die Frage gerade die Maus? (ego_modus.gd gibt sie dann frei; brakk_landung.gd wartet so lange im Schwarzen)

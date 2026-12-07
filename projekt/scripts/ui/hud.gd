@@ -134,6 +134,7 @@ var _war_kampf := false
 var _leben := 0
 var _budget_text := ""
 var _zins := 0
+var _zins_aus := false   # 07.12. (Paul): im Tutorial keine Zinsanzeige (dort gelten die alten Regeln mit festem Übungsbudget)
 var _beute_text := ""              # 29.11. B2: gesammelte Beute der laufenden Welle
 var _angreifer := false
 var _bauphase := true
@@ -405,6 +406,7 @@ func aktualisiere(_delta: float) -> void:
 	_leben = s.leben
 	_budget_text = "∞" if s.sandbox else str(s.budget)
 	_zins = s.zins_jetzt()
+	_zins_aus = s.get("tutorial") != null
 	_beute_text = tr("Beute %d") % s.beute if Werte.PRAEMIE_AM_ENDE and not _bauphase else ""   # 29.11. B2: Zähler in der Welle
 	_gegenueber_info = s.phantom_partie.gegner_portrait()   # 25.11.
 	_gegenueber.visible = not _gegenueber_info.is_empty()
@@ -459,7 +461,7 @@ func aktualisiere(_delta: float) -> void:
 	# 18.11.: Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
-	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text, _fehler])
+	_bei_aenderung(_status, [_leben, _budget_text, _zins, _zins_aus, _angreifer, _bauphase, _beute_text, _fehler])
 	_bei_aenderung(_gegenueber, [_gegenueber_info, _fehler])
 	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler])
 	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung, _fehler])
@@ -657,7 +659,7 @@ func _ordne_an() -> void:
 	w += 14.0 + Stil.breite(str(_leben), Stil.GROSS) + 8.0
 	if not _angreifer:
 		w += 14.0 + Stil.breite(_budget_text, Stil.GROSS) + 8.0
-		if _bauphase:
+		if _bauphase and not _zins_aus:
 			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite("+%d" % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer
 		elif _beute_text != "":
 			w += Stil.breite(_beute_text, Stil.NORMAL) + 4.0
@@ -1137,6 +1139,8 @@ func _male_status(ci: Control) -> void:
 	if not _bauphase:
 		if _beute_text != "":
 			Stil.schreibe(ci, Vector2(x, y), _beute_text, Stil.NORMAL, Stil.KUPFER)   # 29.11. B2
+		return
+	if _zins_aus:
 		return
 	for i in _zins_punkte():
 		var r := Rect2(Vector2(x + i * 6.0, y - 2.5), Vector2(5, 5))
