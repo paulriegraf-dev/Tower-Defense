@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 95     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 96     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -399,7 +399,7 @@ const STUFE_2_WAHL := {
 			"stark": "neben Formtürmen", "schwach": "ohne Turm in der Nähe", "zeichen": "Plasmapfützen"},
 	},
 }
-const STUFE_3_BESATZUNG := {"name": "Besatzung", "text": "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein und ist unverwundbar. Der Turm feuert zusätzlich mit ihrer Waffe samt Stufe-2-Wirkung.",
+const STUFE_3_BESATZUNG := {"name": "Besatzung", "text": "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen).",
 	"stark": "Formtürme, Verbund", "schwach": "ohne Turm wirkungslos", "zeichen": "Figur im Turm mit Turm-Symbol in Fabrikfarbe"}
 ## Passt die Stufe-3-Karte zur Stufe-2-Wahl? 1 = gut, -1 = schlecht, fehlt = ohne Hinweis (Entwurf vom 29.11.).
 const STUFEN_PARTNER := {
@@ -408,7 +408,7 @@ const STUFEN_PARTNER := {
 	"lafette": {"bollwerk": -1, "feuerteam": 1, "minigun": 1, "besatzung": 1},
 	"feuerleitung": {"feuerteam": 1, "minigun": 1, "besatzung": 1},
 	"rhythmus": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
-	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},
+	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},   # 06.12.: im Frostturm gilt Kaliber nicht (BESATZUNG_KARTE_TURM)
 	"spaeher": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
 	"spaeher_turm": {"durchschuss": 1, "markierung": 1, "besatzung": 1},
 	"rueckstoss": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
@@ -453,6 +453,54 @@ const PFUETZE_BREMS_SEK: float = 0.4          # Frost-Pfütze: bremst wie ein Fr
 const PFUETZE_ABSTAND: float = 1.2            # Lanze: Abstand der Pfützen auf der Linie (Felder), ohne Überlappung
 const BESATZUNG_HOEHE_HD: float = 0.55        # HD-2D: so hoch (Felder) steht die Figur im Turm über der Wallkrone
 const V2_BRANDFELD_SCHADEN: float = 0.30      # Plasmawerfer v2: je Sekunde vom Einschlag (3 s = 90 %; sonst BRANDFELD_SCHADEN)
+
+# --- 06.12. (Paul, Patch-Liste P2): Besatzung überträgt ihre Wirkungen auf den Turm ----------------------------------
+## Die Truppe im Turm schießt nicht mehr selbst. Ihr Turm bekommt drei Schichten (stufen_v2.gd `turm_mod`):
+##   A Grundprägung aus der Truppenart · B ihre Stufe-2-Karte, für den Turmtyp übersetzt · C Werte aus dem Grundpaket.
+## Alle Zahlen Platzhalter, Paul stimmt nach Partien. Übersicht der Zuordnung: BESATZUNG_KARTE_TURM.
+const BESATZUNG_SCHADEN: float = 1.10          # C: +10 % Turmschaden (Frostturm: +10 % Bremsdauer)
+const BESATZUNG_LEBEN: float = 1.15            # C: +15 % Turmleben gegen Myr-Drohnen
+const BESATZUNG_TECHNO_TAKT: float = 1.2       # A Technogunner: Turm feuert/pulst/lädt 20 % schneller
+const BESATZUNG_SCHARF_REICHWEITE: float = 1.0 # A Scharfschütze: +1 Reichweite (Frostturm: BESATZUNG_SCHARF_FROST)
+const BESATZUNG_SCHARF_FROST: float = 0.5
+const BESATZUNG_PLASMA_RADIUS: float = 0.8     # A Plasmawerfer am Geschützturm: Treffer streifen alle in diesem Umkreis (Felder) …
+const BESATZUNG_PLASMA_ANTEIL: float = 0.5     # … mit so viel vom Schaden
+const BESATZUNG_PLASMA_BREITE: float = 0.6     # A Plasmawerfer am Lanzenturm: Strahlbreite (Felder, sonst 0,35)
+const FROSTBRAND_SCHADEN: Array[float] = [8.0, 12.0, 18.0, 24.0]   # A Plasmawerfer am Frostturm: Schaden je Puls, je Turmstufe
+const BESATZUNG_SPERRFEUER_LANZE_JE: float = 0.20    # B Sperrfeuer am Lanzenturm: je Strahl auf dasselbe Hauptziel …
+const BESATZUNG_SPERRFEUER_LANZE_HOECHST: float = 0.60
+const BESATZUNG_SPERRFEUER_FROST_JE: float = 0.05    # B Sperrfeuer am Frostturm: je Puls auf denselben Gegner so viel weniger Tempo …
+const BESATZUNG_SPERRFEUER_FROST_HOECHST: float = 0.15
+const BESATZUNG_SPERRFEUER_FROST_SEK: float = 2.5    # … ohne Puls so lange, dann zählt er von vorn
+const BESATZUNG_KALIBER_SPERRE: float = 1.0          # B Kaliber vom Turm: derselbe Gegner höchstens alle so viele Sekunden zurückgeworfen
+const BESATZUNG_UEBERLADUNG_FROST_TEMPO: float = 0.30   # B Überladung am Frostturm: Puls halb so oft, bremst auf so viel …
+const BESATZUNG_UEBERLADUNG_FROST_SEK: float = 2.0      # … und so viel länger
+const BESATZUNG_RHYTHMUS_FROST_SEK: float = 2.0         # B Rhythmus am Frostturm: jeder 4. Puls bremst so viel länger
+const BESATZUNG_SPAEHER_TURM_FROST: float = 1.5         # B Späher für den Turm am Frostturm: + Reichweite
+const BESATZUNG_LEIT_FELDER: int = 2                     # B Feuerleitung/Späher für den Turm im Turm: Stellungen in diesem Umkreis
+const BESATZUNG_PFUETZE_RADIUS: float = 0.9              # B Plasmaleitung im Turm: größere, längere Pfützen
+const BESATZUNG_PFUETZE_SEK: float = 3.0
+## B: Wirkung je Stufe-2-Karte und Turmtyp – "gilt", "abgew." (sinngemäß übersetzt), "–" (gilt nicht). Steht so im Turmmenü.
+const BESATZUNG_KARTE_TURM := {
+	"panzerknacker": {"geschuetz": ["gilt", "Treffer senken den Panzer um 1, höchstens 3"], "frost": ["abgew.", "jeder Puls senkt den Panzer aller in Reichweite um 1, höchstens 3"], "lanze": ["gilt", "die ganze Linie verliert je Strahl 1 Panzer, höchstens 3"]},
+	"sperrfeuer": {"geschuetz": ["gilt", "am selben Ziel je Treffer +10 %, bis +50 %"], "frost": ["abgew.", "die Bremse wird je Puls auf denselben Gegnern stärker, bis 15 Punkte"], "lanze": ["abgew.", "trifft der Strahl dasselbe Hauptziel erneut: +20 %, bis +60 %"]},
+	"lafette": {"geschuetz": ["gilt", "+1 Reichweite, Treffer halten 0,3 s an"], "frost": ["abgew.", "+1 Reichweite"], "lanze": ["gilt", "+1 Reichweite, die ganze Linie hält 0,3 s an"]},
+	"feuerleitung": {"geschuetz": ["verstärkt", "15 % schneller, Stellungen bis 2 Felder schießen auf sein Ziel und 15 % schneller"], "frost": ["verstärkt", "15 % schneller, Gebremste nehmen 20 % mehr von Stellungen bis 2 Felder"], "lanze": ["verstärkt", "15 % schneller, Stellungen bis 2 Felder schießen auf sein Ziel und 15 % schneller"]},
+	"rhythmus": {"geschuetz": ["gilt", "jeder 4. Schuss doppelt"], "frost": ["abgew.", "jeder 4. Puls bremst doppelt so lange"], "lanze": ["gilt", "jeder 4. Strahl doppelt"]},
+	"kaliber": {"geschuetz": ["gilt", "+40 % Schaden, Treffer werfen 0,5 Felder zurück"], "frost": ["–", "Kaliber ist Wucht – der Frostturm macht keinen Schaden"], "lanze": ["gilt", "+40 % Schaden, die ganze Linie fliegt 0,5 Felder zurück"]},
+	"spaeher": {"geschuetz": ["gilt", "+1 Reichweite, jeder 5. Schuss betäubt"], "frost": ["abgew.", "+1 Reichweite, jeder 5. Puls betäubt alle in Reichweite"], "lanze": ["gilt", "+1 Reichweite, jeder 5. Strahl betäubt die ganze Linie"]},
+	"spaeher_turm": {"geschuetz": ["verstärkt", "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"], "frost": ["abgew.", "+1,5 Reichweite"], "lanze": ["verstärkt", "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"]},
+	"rueckstoss": {"geschuetz": ["gilt", "+0,8 Reichweite (Lange Düse)"], "frost": ["gilt", "+0,8 Reichweite (Lange Düse)"], "lanze": ["gilt", "+0,8 Reichweite (Lange Düse)"]},
+	"ueberladung": {"geschuetz": ["gilt", "Schaden ×2,5, Pause ×2"], "frost": ["abgew.", "Puls halb so oft, bremst auf 30 % und doppelt so lange"], "lanze": ["gilt", "Schaden ×2,5, Pause ×2"]},
+	"ionisierung": {"geschuetz": ["gilt", "Getroffene nehmen 2 s 20 % mehr von allen anderen"], "frost": ["abgew.", "alle im Puls nehmen 2 s 20 % mehr von allen anderen"], "lanze": ["gilt", "die ganze Linie nimmt 2 s 20 % mehr von allen anderen"]},
+	"plasmaleitung": {"geschuetz": ["verstärkt", "Treffer hinterlassen größere Plasmapfützen (3 s)"], "frost": ["verstärkt", "größere Frost-Pfützen, die bremsen (3 s)"], "lanze": ["verstärkt", "eine Linie aus größeren Pfützen (3 s)"]},
+}
+## A: Grundprägung je Truppenart und Turmtyp (Text fürs Turmmenü).
+const BESATZUNG_TRUPPE_TURM := {
+	"technogunner": {"geschuetz": "feuert 20 % schneller", "frost": "pulst 20 % häufiger", "lanze": "lädt 20 % schneller"},
+	"scharfschuetze": {"geschuetz": "+1 Reichweite", "frost": "+0,5 Reichweite", "lanze": "+1 Reichweite"},
+	"plasmawerfer": {"geschuetz": "Treffer streifen alles im Umkreis 0,8 mit 50 %", "frost": "Frostbrand: der Puls macht Schaden", "lanze": "breiterer Strahl"},
+}
 
 
 ## Die Stufe-3-Karten einer Truppe in der laufenden Partie (mit v2 kommt „Besatzung“ dazu).
@@ -741,7 +789,14 @@ const ANFUEHRER_WERTE := {
 const KOSTEN_STUFE_4: int = 1065         # Fabrik Stufe 4: Elite-Truppe (Sonde 7) – 20.11. (Paul, Nachtrag): × 0,75 = 800 (vorher 600)
 const KOSTEN_TURM_STUFE_4: int = 800     # Turm Stufe 4 (Irrtürmer) – 20.11. (Paul, Nachtrag): × 0,75 = 600 (vorher 450)
 const ELITE := {"leben": 1.5, "schaden": 1.4, "groesse": 1.3, "farbe": Color(1.0, 0.86, 0.45)}   # Elite-Truppe: größer, golden – 20.11. (Paul, Nachtrag): +50 % Leben, +40 % Schaden (vorher ×2 / ×2)
-const TURM_STUFE_4 := {"schaden": 1.2, "reichweite": 0.5, "leben": 2.0}   # ×Schaden, +Reichweite, ×Leben gegen Drohnen – 20.11. (Paul, Nachtrag): +20 %, +0,5 (vorher ×1,5, +1); dazu beide Stufe-3-Fähigkeiten
+const TURM_STUFE_4 := {"schaden": 1.2, "reichweite": 0.5, "leben": 2.0}   # ×Schaden, +Reichweite, ×Leben gegen Drohnen – 20.11. (Paul, Nachtrag): +20 %, +0,5 (vorher ×1,5, +1); dazu beide Stufe-3-Fähigkeiten. 06.12.: „leben“ ersetzt durch TURM_LEBEN_STUFE
+## 06.12. (Paul, Patch-Liste P1): Leben eines Turms gegen Myr-Drohnen je Ausbaustufe (× TURM["leben"]); vorher nur Stufe 4 ×2.
+## Mit Besatzung zusätzlich × BESATZUNG_LEBEN. Platzhalter.
+const TURM_LEBEN_STUFE: Array[float] = [1.0, 1.5, 2.5, 3.5]
+
+
+static func turm_leben_mal(stufe: int) -> float:
+	return TURM_LEBEN_STUFE[clampi(stufe, 1, TURM_LEBEN_STUFE.size()) - 1]
 
 
 ## 20.11. (Paul, Nachtrag): MG-Stellung (Sonde 7, Normalmodus) – jede Stellung ist ein MG-Nest. Sonst wie eine normale

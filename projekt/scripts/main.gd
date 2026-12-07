@@ -2268,6 +2268,8 @@ func funk_faktor(stellung: Vector2i) -> float:
 func peilung(stellung: Vector2i) -> bool:
 	if stellung == Karte.KEINE:
 		return false
+	if stufenwerk.peilt(stellung):
+		return true   # 06.12.: Späher für den Turm als Besatzung – Stellungen daneben sehen durch Rauch
 	for z: Vector2i in karte.turm_art:
 		if karte.turm_art[z] == "funk" and karte.turm_aktiv(z) and karte.turm_wert(z, "peilung", false) and Vector2(stellung - z).length() <= float(karte.turm_wert(z, "reichweite")):
 			return true

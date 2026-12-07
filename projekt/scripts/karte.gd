@@ -836,8 +836,17 @@ func turm_aktiv(z: Vector2i) -> bool:
 
 
 func turm_lahm(z: Vector2i) -> bool:
-	var leben_mal := float(Werte.TURM_STUFE_4["leben"]) if int(turm_stufe.get(z, 1)) >= 4 else 1.0   # 20.11.: Stufe 4 hält mehr aus
-	return float(turm_schaden.get(z, 0.0)) >= float(Werte.TURM["leben"]) * leben_mal
+	if not turm_schaden.has(z):
+		return false
+	return float(turm_schaden[z]) >= turm_leben(z)
+
+
+## 06.12. (Paul, Patch-Liste P1): so viel Drohnenschaden hält der Turm aus – wächst mit jeder Ausbaustufe, mit Besatzung mehr.
+func turm_leben(z: Vector2i) -> float:
+	var mal := Werte.turm_leben_mal(int(turm_stufe.get(z, 1)))
+	if spiel != null and Werte.stufen_aktiv() and spiel.get("stufenwerk") != null and spiel.stufenwerk.besatzung(z) != null:
+		mal *= Werte.BESATZUNG_LEBEN   # P2: Grundpaket der Besatzung
+	return float(Werte.TURM["leben"]) * mal
 
 
 ## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er bis zum Ende der Runde.

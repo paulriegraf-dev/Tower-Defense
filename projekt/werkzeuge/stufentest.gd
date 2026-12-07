@@ -15,7 +15,7 @@ const FAELLE: Array = [
 	["technogunner", "panzerknacker", "bollwerk", ["panzerknacker"], false],
 	["technogunner", "sperrfeuer", "minigun", ["sperrfeuer"], false],
 	["technogunner", "lafette", "feuerteam", ["niederhalten"], false],
-	["technogunner", "feuerleitung", "besatzung", ["turm_uebernimmt", "besatzung_schuss", "besatzung_schaden"], false],
+	["technogunner", "feuerleitung", "besatzung", ["turm_uebernimmt", "besatzung_turmangriff", "besatzung_schaden"], false],   # 06.12.: der Turm feuert, nicht die Truppe
 	["scharfschuetze", "rhythmus", "markierung", ["rhythmus"], false],
 	["scharfschuetze", "kaliber", "durchschuss", ["kaliber_stoss"], false],
 	["scharfschuetze", "spaeher", "laser", ["betaeubung"], false],
@@ -24,7 +24,7 @@ const FAELLE: Array = [
 	["plasmawerfer", "ueberladung", "abpraller", [], false],
 	["plasmawerfer", "ionisierung", "plasmagel", ["ionisierung", "ionen_bonus"], false],
 	["plasmawerfer", "plasmaleitung", "besatzung", ["pfuetze", "pfuetzen_schaden", "besatzung_schaden"], false],
-	# Die Stufe-2-Wirkung geht auf die Turmschüsse über
+	# Die Stufe-2-Wirkung geht auf die Turmschüsse über (06.12.: die Besatzung schießt nicht mehr selbst – besatzungtest.gd prüft alle 36 Fälle)
 	["technogunner", "panzerknacker", "besatzung", ["panzerknacker", "besatzung_schaden"], false],
 	["scharfschuetze", "spaeher", "besatzung", ["betaeubung", "besatzung_schaden"], false],
 	["scharfschuetze", "rhythmus", "durchschuss", ["rhythmus"], false],
@@ -201,8 +201,9 @@ func _process(_delta: float) -> bool:
 			if _ab_lauf < 2:
 				schritt = "vergleich_start"
 				return false
-			var ohne: float = _ab_ergebnis[0][0] + _ab_ergebnis[0][1]
-			var mit: float = _ab_ergebnis[1][0] + _ab_ergebnis[1][1]
+			# 06.12.: Die Besatzung schießt nicht mehr selbst – ihre Treffer SIND die des Turms (in „turm:geschuetz“ enthalten)
+			var ohne: float = _ab_ergebnis[0][0]
+			var mit: float = _ab_ergebnis[1][0]
 			_pruefe(_ab_ergebnis[0][1] == 0.0 and _ab_ergebnis[1][1] > 0.0 and mit > ohne, "Besatzung erhöht den Schaden aus dem Turm: %.0f -> %.0f" % [ohne, mit])
 			return _ende()
 	return false
@@ -305,6 +306,8 @@ func _werte_fall_aus(f: Array) -> void:
 	var text: Array = []
 	for k: String in z:
 		text.append("%s %d" % [k, roundi(float(z[k]))])
+	if str(f[2]) == "besatzung" and float(z.get("besatzung_schuss", 0.0)) > 0.0:
+		fehlt.append("besatzung_schuss = 0 (die Truppe im Turm darf nicht selbst schießen)")
 	_pruefe(fehlt.is_empty() and schaden > 0.0, "%s: %d Runden, Truppenschaden %d | %s%s" % [_name(fall), gespielt, roundi(schaden), ", ".join(PackedStringArray(text)), "" if fehlt.is_empty() else "  <-- fehlt: " + str(fehlt)])
 
 

@@ -216,7 +216,7 @@ func _pfuetzen() -> void:
 	for p: Dictionary in werk.pfuetzen:
 		var rampe: Array = PFUETZE_EIS if bool(p["bremse"]) else PFUETZE_PINK
 		var a := clampf(float(p["rest"]) / 0.6, 0.0, 1.0)
-		var rand := _kreis(p["ort"], Werte.PFUETZE_RADIUS * Werte.ZELLE, 20)
+		var rand := _kreis(p["ort"], float(p.get("radius", Werte.PFUETZE_RADIUS)) * Werte.ZELLE, 20)   # 06.12.: Besatzung – größere Pfützen
 		var form := rand.slice(0, rand.size() - 1)
 		var mitte: Vector2 = _bild_wie(p["ort"], p["ort"])
 		var box := Rect2(form[0], Vector2.ZERO)

@@ -47,6 +47,9 @@ func raeume_auf() -> void:
 	blitze.clear()
 	angriff = {}
 	ion_ausnahme = 0
+	turm_zaehler.clear()   # 06.12.
+	turm_sf.clear()
+	turm_ziele.clear()
 
 
 ## Je Simulationsschritt im Kampf, vor dem Turmfeuer.
@@ -90,12 +93,18 @@ func faktor(g: Gegner) -> float:
 			break
 	if e == null:
 		return f
+	var turm_art := str(angriff.get("art", ""))   # 06.12.: Treffer eines besetzten Turms ("" = die Truppe selbst)
+	# 06.12.: Feuerleitung im Frostturm – Gebremste nehmen mehr von Stellungen in der Nähe
+	if turm_art == "" and e.in_stellung() and (g.gefroren > 0.0 or g.gebremst > 0.0 or g.eingefroren > 0.0) \
+			and _leitturm(e.posten_zelle, "feuerleitung", "frost") != Karte.KEINE:
+		f *= Werte.FEUERLEITUNG_FROST
+		_zaehle("feuerleitung_frost")
 	match e.wahl2:
 		"sperrfeuer":
-			if e.sf_ziel == g.get_instance_id():
+			if turm_art != "lanze" and e.sf_ziel == g.get_instance_id():   # Lanze: eigener Zähler (lanze_sperrfeuer)
 				f *= 1.0 + minf(Werte.SPERRFEUER_HOECHST, Werte.SPERRFEUER_JE * e.sf_n)
 		"feuerleitung":
-			if (g.gefroren > 0.0 or g.gebremst > 0.0 or g.eingefroren > 0.0):
+			if turm_art == "" and (g.gefroren > 0.0 or g.gebremst > 0.0 or g.eingefroren > 0.0):
 				var t := verbund_turm(e)
 				if t != Karte.KEINE and str(karte.turm_art.get(t, "")) == "frost":
 					f *= Werte.FEUERLEITUNG_FROST
@@ -123,7 +132,9 @@ func nach_treffer(g: Gegner) -> void:
 				g.queue_redraw()
 				_zaehle("panzerknacker")
 		"sperrfeuer":
-			if e.sf_ziel == g.get_instance_id():
+			if str(angriff.get("art", "")) == "lanze":
+				pass   # 06.12.: Lanzenturm zählt Strahlen auf das Hauptziel (lanze_sperrfeuer)
+			elif e.sf_ziel == g.get_instance_id():
 				e.sf_n += 1
 				_zaehle("sperrfeuer")
 			else:
@@ -133,7 +144,12 @@ func nach_treffer(g: Gegner) -> void:
 			if e.auf_wall():
 				halte(g)
 		"kaliber":
-			stoss(g, e.position)
+			if angriff.has("turm"):
+				# 06.12.: vom Turm aus – derselbe Gegner höchstens alle BESATZUNG_KALIBER_SPERRE Sekunden
+				if float(g.v2z.get("kaliber_sperre", 0.0)) <= 0.0 and stoss(g, karte.mitte(angriff["turm"])):
+					g.v2z["kaliber_sperre"] = Werte.BESATZUNG_KALIBER_SPERRE
+			else:
+				stoss(g, e.position)
 		"spaeher":
 			if bool(angriff.get("stun", false)):
 				betaeube(g)
@@ -173,11 +189,13 @@ func halte(g: Gegner) -> bool:
 static func gegner_tick(g: Gegner, delta: float) -> void:
 	g.betaeubt = maxf(0.0, g.betaeubt - delta)
 	g.angehalten = maxf(0.0, g.angehalten - delta)
-	for k: String in ["stun_sperre", "halt_sperre"]:
+	for k: String in ["stun_sperre", "halt_sperre", "kaliber_sperre", "sf_puls_t"]:   # 06.12.: Kaliber vom Turm, Sperrfeuer am Frostturm
 		if g.v2z.has(k):
 			g.v2z[k] = float(g.v2z[k]) - delta
 			if float(g.v2z[k]) <= 0.0:
 				g.v2z.erase(k)
+				if k == "sf_puls_t":
+					g.v2z.erase("sf_puls")
 	if g.v2z.has("panzer_t"):
 		g.v2z["panzer_t"] = float(g.v2z["panzer_t"]) - delta
 		if float(g.v2z["panzer_t"]) <= 0.0:
@@ -387,16 +405,18 @@ func lanzen_linie(z: Vector2i, von: Vector2, ende: Vector2, schaden: float) -> v
 func _lege_pfuetze(z: Vector2i, art: String, ort: Vector2, schaden: float, e: Einheit) -> void:
 	# Der Frostturm trifft ohne Schaden: seine Pfütze rechnet mit dem Schuss des Plasmawerfers
 	var grund := schaden if schaden > 0.0 else float(e.daten["schaden"])
-	pfuetzen.append({"ort": ort, "rest": Werte.PFUETZE_SEK, "dps": grund * Werte.PFUETZE_ANTEIL, "bremse": art == "frost",
-		"quelle": "turm:" + art, "turm": z, "tempo": float(karte.turm_wert(z, "bremse_tempo", 1.0))})
+	var drin := e.im_turm() and Werte.stufen_aktiv()   # 06.12.: Plasmaleitung im Turm – größere, längere Pfützen
+	pfuetzen.append({"ort": ort, "rest": Werte.BESATZUNG_PFUETZE_SEK if drin else Werte.PFUETZE_SEK, "dps": grund * Werte.PFUETZE_ANTEIL, "bremse": art == "frost",
+		"quelle": "turm:" + art, "turm": z, "tempo": float(karte.turm_wert(z, "bremse_tempo", 1.0)),
+		"radius": Werte.BESATZUNG_PFUETZE_RADIUS if drin else Werte.PFUETZE_RADIUS})
 	_zaehle("pfuetze")
 
 
 func _pfuetzen_wirken(delta: float) -> void:
 	if pfuetzen.is_empty():
 		return
-	var radius := Werte.PFUETZE_RADIUS * Werte.ZELLE
 	for p: Dictionary in pfuetzen:
+		var radius := float(p.get("radius", Werte.PFUETZE_RADIUS)) * Werte.ZELLE
 		p["rest"] = float(p["rest"]) - delta
 		spiel.schadensquelle = str(p["quelle"])
 		spiel.schadensobjekt = p["turm"]
@@ -502,15 +522,204 @@ func verlasse_turm(z: Vector2i, e: Einheit) -> void:
 		tuerme.erase(z)
 
 
-## Reichweite (Pixel) der Besatzung: die des Turms, mit den Stellungs-Boni ihrer Karte (Lafette, Lange Düse).
-## Späher für den Turm behält seine eigene, wenn sie weiter ist.
+## Reichweite (Pixel) des besetzten Turms – seit 06.12. schießt nur noch der Turm (turm_mod).
 func besatzung_weite(e: Einheit) -> float:
+	var m := turm_mod(e.posten_zelle)
 	var felder := float(karte.turm_wert(e.posten_zelle, "reichweite"))
+	if not m.is_empty():
+		felder = maxf(felder + float(m["reichweite"]), float(m["weite_min"]))
+	return felder * Werte.ZELLE
+
+
+# ------------------------------------------------------------------ 06.12. Besatzung: Wirkungen gehen auf den Turm über
+# Paul (Patch-Liste P2): Die Truppe im Turm feuert nicht selbst. Ihr Turm bekommt A (Truppenart), B (Stufe-2-Karte, für
+# den Turmtyp übersetzt) und C (Grundpaket). Die Karten-Wirkungen laufen über denselben Treffer-Kontext wie bei der
+# Truppe (`beginne(e)` → faktor/nach_treffer); für den Frostturm, der keinen Schaden macht, wirkt `puls_wirkung`.
+
+var turm_zaehler := {}   # Turm-Zelle -> Angriffe seit Besatzung (Rhythmus, Späher)
+var turm_sf := {}        # Lanzenturm mit Sperrfeuer: Turm-Zelle -> [Gegner-ID, Strahlen in Folge]
+
+
+## Die Truppe, die gerade im Turm `z` sitzt (nicht nur unterwegs dorthin) – sonst null.
+func besatzung(z: Vector2i) -> Einheit:
+	var e := _inhaber(z)
+	return e if e != null and e.im_turm() else null
+
+
+## Truppenart einer Einheit aus ihrer Stufe-2-Karte ("" = keine Karte).
+static func truppe_von(e: Einheit) -> String:
+	for t: String in Werte.STUFE_2_WAHL:
+		if (Werte.STUFE_2_WAHL[t] as Dictionary).has(e.wahl2):
+			return t
+	return ""
+
+
+## Modifikatoren des Turms `z` durch seine Besatzung ({} = keine). Schlüssel:
+##   e, art, truppe, wahl2 · schaden (×) · pause (×) · reichweite (+Felder) · weite_min (Felder, Späher für den Turm)
+##   splash (Felder, Plasmawerfer am Geschütz) · breite (Felder, Plasmawerfer an der Lanze, 0 = Turmwert)
+##   frostbrand (Schaden je Puls) · bremse_sek (×) · bremse_tempo (<0 = Turmwert) · farbe (Schussfarbe der Truppe)
+func turm_mod(z: Vector2i) -> Dictionary:
+	if not Werte.stufen_aktiv():
+		return {}
+	var e := besatzung(z)
+	if e == null:
+		return {}
+	var art := str(karte.turm_art.get(z, ""))
+	var frost := art == "frost"
+	var m := {"e": e, "art": art, "truppe": truppe_von(e), "wahl2": e.wahl2, "schaden": Werte.BESATZUNG_SCHADEN, "pause": 1.0,
+		"reichweite": 0.0, "weite_min": 0.0, "splash": 0.0, "breite": 0.0, "frostbrand": 0.0,
+		"bremse_sek": Werte.BESATZUNG_SCHADEN if frost else 1.0, "bremse_tempo": -1.0, "farbe": Color(e.daten.get("schussfarbe", "7fe0ff"))}
+	# A – Grundprägung der Truppenart
+	match str(m["truppe"]):
+		"technogunner":
+			m["pause"] = 1.0 / Werte.BESATZUNG_TECHNO_TAKT
+		"scharfschuetze":
+			m["reichweite"] = Werte.BESATZUNG_SCHARF_FROST if frost else Werte.BESATZUNG_SCHARF_REICHWEITE
+		"plasmawerfer":
+			match art:
+				"geschuetz":
+					m["splash"] = Werte.BESATZUNG_PLASMA_RADIUS
+				"lanze":
+					m["breite"] = Werte.BESATZUNG_PLASMA_BREITE
+				"frost":
+					m["frostbrand"] = Werte.FROSTBRAND_SCHADEN[clampi(int(karte.turm_stufe.get(z, 1)), 1, Werte.FROSTBRAND_SCHADEN.size()) - 1] * Werte.BESATZUNG_SCHADEN
+	# B – Stufe-2-Karte (Wirkungen am Ziel kommen über nach_treffer bzw. puls_wirkung)
 	match e.wahl2:
 		"lafette":
-			felder += Werte.LAFETTE_REICHWEITE
+			m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
+		"spaeher":
+			m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
 		"rueckstoss":
-			felder += Werte.RUECKSTOSS_STELLUNG
+			m["reichweite"] = float(m["reichweite"]) + Werte.RUECKSTOSS_STELLUNG
 		"spaeher_turm":
-			felder = maxf(felder, float(e.daten["reichweite"]) + karte.posten_bonus(e.posten_zelle, e.daten))
-	return felder * Werte.ZELLE
+			if frost:
+				m["reichweite"] = float(m["reichweite"]) + Werte.BESATZUNG_SPAEHER_TURM_FROST
+			else:
+				m["weite_min"] = float(e.daten["reichweite"]) + karte.posten_bonus(z, e.daten)
+		"kaliber":
+			if not frost:
+				m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
+		"ueberladung":
+			m["pause"] = float(m["pause"]) * Werte.UEBERLADUNG_PAUSE
+			if frost:
+				m["bremse_tempo"] = Werte.BESATZUNG_UEBERLADUNG_FROST_TEMPO
+				m["bremse_sek"] = float(m["bremse_sek"]) * Werte.BESATZUNG_UEBERLADUNG_FROST_SEK
+			else:
+				m["schaden"] = float(m["schaden"]) * Werte.UEBERLADUNG_SCHADEN
+	return m
+
+
+## Ein Angriff des besetzten Turms `z`: zählt ihn und sagt, ob er betäubt (Späher, jeder 5.) bzw. doppelt auslöst
+## (Rhythmus, jeder 4.). {"stun": bool, "doppelt": bool}
+func turm_angriff(z: Vector2i, m: Dictionary) -> Dictionary:
+	var n := int(turm_zaehler.get(z, 0)) + 1
+	turm_zaehler[z] = n
+	var aus := {"stun": str(m["wahl2"]) == "spaeher" and n % Werte.SPAEHER_JEDER == 0,
+		"doppelt": str(m["wahl2"]) == "rhythmus" and n % Werte.RHYTHMUS_JEDER == 0}
+	_zaehle("besatzung_turmangriff")
+	if bool(aus["doppelt"]):
+		blitz("doppel", karte.mitte(z) + Vector2(0, -14), 0.35)
+		_zaehle("rhythmus")
+	return aus
+
+
+## Treffer des besetzten Turms beginnen: die Karte der Besatzung wirkt, als träfe sie selbst.
+func beginne_turm(z: Vector2i, m: Dictionary, stun: bool) -> void:
+	angriff = {"e": m["e"], "stun": stun, "turm": z, "art": str(m["art"])}
+
+
+## Lanzenturm mit Sperrfeuer: Bonus, wenn der Strahl dasselbe Hauptziel erneut trifft (1.0 = keiner).
+func lanze_sperrfeuer(z: Vector2i, ziel: Gegner) -> float:
+	var alt: Array = turm_sf.get(z, [0, 0])
+	var n := 1
+	if int(alt[0]) == ziel.get_instance_id():
+		n = int(alt[1]) + 1
+	turm_sf[z] = [ziel.get_instance_id(), n]
+	if n > 1:
+		_zaehle("sperrfeuer")
+	return 1.0 + minf(Werte.BESATZUNG_SPERRFEUER_LANZE_HOECHST, Werte.BESATZUNG_SPERRFEUER_LANZE_JE * float(n - 1))
+
+
+## Frostturm mit Besatzung: was ein Puls an `g` zusätzlich tut (er macht keinen Schaden, also kein nach_treffer).
+## Gibt das Bremstempo zurück, das für `g` gilt (`tempo` = Turmwert bzw. Überladung).
+func puls_wirkung(z: Vector2i, m: Dictionary, g: Gegner, tempo: float, stun: bool) -> float:
+	var e: Einheit = m["e"]
+	match str(m["wahl2"]):
+		"panzerknacker":
+			if float(g.daten.get("panzerung", 0.0)) > 0.0:
+				g.v2z["panzer"] = minf(Werte.PANZERKNACKER_HOECHST, float(g.v2z.get("panzer", 0.0)) + Werte.PANZERKNACKER_JE)
+				g.v2z["panzer_t"] = Werte.PANZERKNACKER_SEK
+				_zaehle("panzerknacker")
+		"sperrfeuer":
+			var n := int(g.v2z.get("sf_puls", 0)) + 1
+			g.v2z["sf_puls"] = n
+			g.v2z["sf_puls_t"] = Werte.BESATZUNG_SPERRFEUER_FROST_SEK
+			if n > 1:
+				_zaehle("sperrfeuer")
+			tempo = maxf(0.05, tempo - minf(Werte.BESATZUNG_SPERRFEUER_FROST_HOECHST, Werte.BESATZUNG_SPERRFEUER_FROST_JE * float(n - 1)))
+		"spaeher":
+			if stun:
+				betaeube(g)
+		"ionisierung":
+			if not g.v2z.has("ionen"):
+				g.v2z["ionen"] = {}
+			g.v2z["ionen"][e.get_instance_id()] = Werte.IONEN_SEK
+			_zaehle("ionisierung")
+	g.queue_redraw()
+	return tempo
+
+
+## Feuerleitung im Turm (verstärkt): das Ziel dieses Turms für eine Stellung bei `stellung` – die Stellung schießt
+## darauf, wenn sie es erreicht und sieht. null = keins.
+var turm_ziele := {}   # besetzter Turm -> Gegner, auf den er zuletzt geschossen hat
+
+func leitziel(stellung: Vector2i, von: Vector2, weite: float) -> Gegner:
+	var t := _leitturm(stellung, "feuerleitung")
+	if t != Karte.KEINE and str(karte.turm_art.get(t, "")) == "frost":
+		return null   # der Frostturm hat kein Ziel, er pulst
+	if t == Karte.KEINE:
+		return null
+	var g: Variant = turm_ziele.get(t)
+	if _gueltig(g) and von.distance_to((g as Gegner).position) <= weite and karte.sicht_von_wall(stellung, von, (g as Gegner).position):
+		_zaehle("leitziel")
+		return g
+	return null
+
+
+## Ein besetzter Turm mit dieser Karte höchstens BESATZUNG_LEIT_FELDER von der Stellung (KEINE = keiner).
+func _leitturm(stellung: Vector2i, karte_name: String, nur_art: String = "") -> Vector2i:
+	if stellung == Karte.KEINE or tuerme.is_empty():
+		return Karte.KEINE
+	for z: Vector2i in tuerme.keys():
+		var e := besatzung(z)
+		if e != null and e.wahl2 == karte_name and karte.turm_aktiv(z) and (nur_art == "" or str(karte.turm_art.get(z, "")) == nur_art) \
+				and maxi(absi(z.x - stellung.x), absi(z.y - stellung.y)) <= Werte.BESATZUNG_LEIT_FELDER:
+			return z
+	return Karte.KEINE
+
+
+## Feuerleitung im Turm: Stellungen in der Nähe feuern schneller (Faktor auf die Pause, 1.0 = nichts).
+func leit_takt(stellung: Vector2i) -> float:
+	return 1.0 / Werte.FEUERLEITUNG_TAKT if _leitturm(stellung, "feuerleitung") != Karte.KEINE else 1.0
+
+
+## Späher für den Turm im Turm: Stellungen in der Nähe sehen durch Rauch.
+func peilt(stellung: Vector2i) -> bool:
+	return Werte.stufen_aktiv() and _leitturm(stellung, "spaeher_turm") != Karte.KEINE
+
+
+## Text fürs Turmmenü: welche Besatzung sitzt drin und was sie dem Turm gibt ([] = keine).
+func turm_text(z: Vector2i) -> Array:
+	var m := turm_mod(z)
+	if m.is_empty():
+		return []
+	var art := str(m["art"])
+	var truppe := str(m["truppe"])
+	var name := str(Werte.STUFE_2_WAHL.get(truppe, {}).get(str(m["wahl2"]), {}).get("name", m["wahl2"]))
+	var zeilen: Array = []
+	zeilen.append(tr("Besatzung: %s · %s") % [tr(str(Werte.EINHEITEN.get(truppe, {}).get("name", truppe))), tr(name)])
+	zeilen.append(tr("Truppe: %s") % tr(str(Werte.BESATZUNG_TRUPPE_TURM.get(truppe, {}).get(art, "–"))))
+	var b: Array = Werte.BESATZUNG_KARTE_TURM.get(str(m["wahl2"]), {}).get(art, ["–", ""])
+	zeilen.append(tr("%s (%s): %s") % [tr(name), tr(str(b[0])), tr(str(b[1]))])
+	zeilen.append(tr("Grundpaket: +10 % Schaden, +15 % Leben gegen Drohnen") if art != "frost" else tr("Grundpaket: +10 % Bremsdauer, +15 % Leben gegen Drohnen"))
+	return zeilen

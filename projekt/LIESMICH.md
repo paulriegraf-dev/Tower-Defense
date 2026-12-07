@@ -833,8 +833,29 @@ Zinsdeckel).
     rechnet mit dem Schuss des Plasmawerfers. Lanze: Pfützen alle 1,2 Felder.
   - Rückstoßdüse: je Schuss (zwei je Angriff). Laser: Je Pause des Schützen zählt ein „Angriff“ (Rhythmus, Kaliber,
     Späher). Rhythmus + Zielmarkierung: Der zweite Schuss markiert das zweitstärkste Ziel.
-  - Besatzung: Reichweite des Turms (Lafette +1, Lange Düse +0,8; Späher für den Turm behält seine, wenn sie weiter
-    ist). Bei lahmem Turm wartet sie darin. Der Funk-Bonus gilt für sie nicht. Je Turm ein Pfeil.
+  - Besatzung: ~~Reichweite des Turms~~ – seit 06.12. siehe „Besatzung überträgt auf den Turm“ unten. Bei lahmem Turm
+    wartet sie darin. Je Turm ein Pfeil.
+- **Besatzung überträgt auf den Turm (06.12., Paul, Patch-Liste P2):** Die Truppe im Turm **schießt nicht mehr selbst**
+  (einheit.gd, Zustand `IM_TURM`). Ihr Turm bekommt drei Schichten (`StufenV2.turm_mod`, angewandt in `turmfeuer.gd`):
+  **A** Grundprägung der Truppenart (Technogunner: 20 % schneller · Scharfschütze: +1 Reichweite, Frost +0,5 ·
+  Plasmawerfer: Geschütz streift alles im Umkreis 0,8 mit 50 %, Lanze breiterer Strahl 0,6, Frost „Frostbrand“ =
+  Schaden je Puls nach Turmstufe), **B** ihre Stufe-2-Karte, je Turmtyp „gilt / abgewandelt / verstärkt / gilt nicht“
+  (Tabelle `Werte.BESATZUNG_KARTE_TURM`, steht so im Turmmenü), **C** Grundpaket (+10 % Schaden bzw. Frost +10 %
+  Bremsdauer, +15 % Leben gegen Drohnen). Technik: Turmtreffer laufen über denselben Treffer-Kontext wie die Truppe
+  (`stufenwerk.beginne_turm` → `faktor`/`nach_treffer`), dadurch greifen Panzerknacker, Sperrfeuer, Lafette, Kaliber,
+  Späher, Ionisierung direkt. Der Frostturm macht keinen Schaden – dort wirkt `puls_wirkung` (Panzerknacker,
+  Sperrfeuer = Bremse je Puls stärker bis 15 Punkte, Späher = jeder 5. Puls betäubt, Ionisierung). Angriffe zählt der
+  Turm selbst (`turm_angriff`: Rhythmus jeder 4. doppelt – Geschütz sofort, Lanze als Nachschuss, Frost doppelte
+  Bremsdauer; Späher jeder 5. betäubt). Lanze + Sperrfeuer zählt Strahlen auf dasselbe Hauptziel (+20 %, bis +60 %).
+  Kaliber vom Turm: derselbe Gegner höchstens alle 1 s. Verbund-Karten im Turm **verstärkt**: Feuerleitung –
+  Stellungen bis 2 Felder übernehmen das Turmziel und feuern 15 % schneller (`leitziel`, `leit_takt`), am Frostturm
+  nehmen Gebremste 20 % mehr von ihnen; Späher für den Turm – Reichweite des Scharfschützen, Stellungen bis 2 Felder
+  sehen durch Rauch (`peilt` in `main.peilung`); Plasmaleitung – Pfützen 0,9 statt 0,6, 3 s statt 2. Geschützschuss in
+  der Schussfarbe der Truppe. Turmmenü: Besatzung in vier Zeilen (`turm_text`). Werte: Block „06.12. … Besatzung“ in
+  werte.gd, alle Platzhalter. Deckel noch keine (Kandidaten in `claude/Patch-Liste-05-12.md` im Projekt).
+- **Turmleben je Ausbau (06.12., Paul, Patch-Liste P1):** Drohnenschaden, den ein Turm aushält = `TURM["leben"]` (90)
+  × `TURM_LEBEN_STUFE` [1 / 1,5 / 2,5 / 3,5] je Stufe, mit Besatzung × 1,15 (`karte.turm_leben`, auch im Turmmenü).
+  Vorher nur Stufe 4 ×2. Gilt in allen Modi (auch Phantom, Brakk Classic); Befehl 24 legt Türme weiter mit 1e9 lahm.
 - **Zeichen** (`stufen_zeichen.gd`): eine Ebene über der Welt, in allen drei Grafikmodi gleich. Klick auf Funk-,
   Heil- oder Formturm hebt Betroffene hervor, Klick auf Fabrik oder Truppe ihren Turm. Die Klumpen-Warnung
   (Ausrufezeichen über Truppenhaufen) ist seit 2.12. weg (Paul: verwirrt).
@@ -843,7 +864,8 @@ Zinsdeckel).
   Fehlt einer Aufzeichnung (P1 …) die Karte, gilt die gewürfelte. Partie-Zeile: `stufen`, `stufen_wahl`. Der
   Ampel-Bericht hat dann die Tabelle „je Truppe und Karte“ (Siegquote, Schaden je Gold; nur Ausreißer-Suche).
 - **Tests:** `werkzeuge/stufentest.gd` (Regeln, jede Karte 3 Runden, Besatzung mit/ohne; „SCRIPT ERROR“ darf im
-  Protokoll nicht vorkommen), Bilder mit `werkzeuge/stufenbilder.gd` (Fenster, `TD_OFFLINE=1`).
+  Protokoll nicht vorkommen), `werkzeuge/besatzungtest.gd` (06.12.: Turmleben je Stufe, alle 36 Fälle Truppe × Karte ×
+  Turm, Besatzung schießt nicht selbst, Verbund im Turm, Turmmenü), Bilder mit `werkzeuge/stufenbilder.gd` (Fenster, `TD_OFFLINE=1`).
 - **Look je Wahl (30.11., Einheiten-Grafik; alle drei Truppen):** `scripts/truppen_grafik.gd` (`TruppenGrafik`).
   Nur mit Stufen v2 und neuer Grafik (die Daten tragen `wahl2`); ohne Wahl oder wenn ein Bild fehlt, bleibt alles wie
   bisher. Stufe 2 zeigt das Blatt der Wahl (`gun_s2_<wahl>.png`, Kennfarbe am Helmkamm + Anbau, STIL.md 8), Stufe 3

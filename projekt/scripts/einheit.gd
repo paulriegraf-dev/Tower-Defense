@@ -387,13 +387,9 @@ func _physics_process(_takt: float) -> void:
 				posten_verloren()   # Turm abgerissen oder gesprengt: sie steigt aus
 				return
 			_sprite.bewegt(false)
-			if not karte.turm_aktiv(posten_zelle):
-				return   # lahmgelegt: abwarten
-			var turm_weite: float = spiel.stufenwerk.besatzung_weite(self)
-			var turm_ziel: Node2D = spiel.gegner_in_reichweite(position, turm_weite, false, posten_zelle, spiel.zielmodus(fabrik_zelle))
-			if turm_ziel == null:
-				turm_ziel = spiel.zonenbau_in_reichweite(position, turm_weite, false, posten_zelle)
-			_feuere_auf(turm_ziel)
+			# 06.12. (Paul, Patch-Liste P2): Die Besatzung schießt nicht mehr selbst – ihre Wirkungen gehen auf den Turm
+			# über (stufen_v2.gd turm_mod, turmfeuer.gd). Sie sitzt nur unverwundbar drin.
+			visier = null
 		Zustand.AUF_POSTEN:
 			# Von oben: mehr Reichweite und Schuss über das eigene Wallstück hinweg. Fremde Erdwälle versperren die Sicht.
 			var weite: float = (daten["reichweite"] + karte.posten_bonus(posten_zelle, daten) + float(get_meta("wall_reichweite", 0.0))) * Werte.ZELLE   # 22.11.: Nemesis – Mauerkletterer +1,5
@@ -422,6 +418,10 @@ func _physics_process(_takt: float) -> void:
 				var staerkster: Gegner = spiel.staerkster_gegner()
 				if staerkster != null:
 					oben_ziel = staerkster
+			if faehigkeit != "markierung" and Werte.stufen_aktiv():
+				var leit: Gegner = spiel.stufenwerk.leitziel(posten_zelle, position, weite)   # 06.12.: Feuerleitung im Turm daneben
+				if leit != null:
+					oben_ziel = leit
 			if oben_ziel == null:
 				oben_ziel = spiel.zonenbau_in_reichweite(position, weite, false, posten_zelle)
 			# Aufräumen: Nichts kommt mehr nach und von hier oben ist kein Ziel zu treffen – absteigen und hinterher.
@@ -701,6 +701,8 @@ func _feuere_auf(ziel: Node2D) -> void:
 		pause *= Werte.MARKIERUNG_ABKLING
 	if zustand == Zustand.AUF_POSTEN:
 		pause *= spiel.funk_faktor(posten_zelle)   # Funkturm in der Nähe: schneller feuern
+		if Werte.stufen_aktiv():
+			pause *= spiel.stufenwerk.leit_takt(posten_zelle)   # 06.12.: Feuerleitung im Turm daneben
 	if wahl2 == "feuerleitung" and spiel.stufenwerk.verbund_turm(self) != Karte.KEINE:
 		pause /= Werte.FEUERLEITUNG_TAKT   # 29.11.
 	if sturm_bis > 0.0:

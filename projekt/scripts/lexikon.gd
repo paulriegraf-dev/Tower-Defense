@@ -993,7 +993,7 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 			# Besatzung: unverwundbar im Turm, schießt mit der Reichweite des Turms; im Spiel ihr Zeichen über dem Turm
 			werte[0] = ["Leben", "unverwundbar"]
 			werte[1] = ["Platz", "im Turm"]
-			werte[2] = ["Reichweite", "des Turms"]
+			werte[2] = ["Wirkung", "geht auf den Turm über"]   # 06.12.
 			bild = {"zeichen": TruppenGrafik.ZEICHEN.get(str(W.NEU_TRUPPEN[id]), TruppenGrafik.ZEICHEN["gun"]), "farbe": Stil.HOLO_HELL}
 			bilder = {}
 			for w: String in wahlen:
@@ -1095,7 +1095,7 @@ func _turm_verbund(art: String) -> Array:
 	if W.VERBUND_SPAEHER.has(art):
 		z.append(tr("Späher für den Turm bis %d Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite.") % W.VERBUND_FELDER)
 	if W.BESATZUNG_TUERME.has(art):
-		z.append(tr("Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Der Turm feuert zusätzlich mit ihrer Waffe."))
+		z.append(tr("Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung."))
 	return z
 
 

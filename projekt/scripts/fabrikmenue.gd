@@ -776,7 +776,8 @@ func _baue_turm() -> void:
 	var preise: Array[int] = Werte.kosten_turm_stufen()   # 19.11.: Preise und höchste Stufe je Anführer
 	var naechste := stufe < Werte.turm_max_stufe()
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe - 1]
-	var stand := "turm|%s|%d|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle)]
+	var besatzung: Array = spiel.stufenwerk.turm_text(zelle)   # 06.12. (Patch-Liste P2)
+	var stand := "turm|%s|%d|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung))]
 	if stand == _stand:
 		return
 	_stand = stand
@@ -789,6 +790,9 @@ func _baue_turm() -> void:
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile("Schweigt gerade: Stütze fehlt oder lahmgelegt.", Stil.KLEIN, Stil.WARN)
+	_zeile("Hält %d Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende." % roundi(k.turm_leben(zelle)), Stil.KLEIN, BLASS)   # 06.12. (P1)
+	for i in besatzung.size():
+		_zeile(str(besatzung[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
 	_pfad(["Stufe 1", "Stufe 2", "Fähigkeit"] + (["Stufe 4"] if Werte.turm_max_stufe() >= 4 else []), stufe)   # 20.11.: Stufe 4
 	if stufe == 1 and naechste:
 		_upgrade_knopf = _karte_breit("Stufe 2", preise[0], Werte.TURM_STUFE_2[art]["text"], spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
@@ -801,7 +805,7 @@ func _baue_turm() -> void:
 		if not w3.is_empty():
 			_karte_breit(w3["name"], 0, w3["text"], null, true, true, true, w3["stark"], w3["schwach"])
 		if stufe == 3 and naechste:   # 20.11.: Stufe 4 – großes Wertepaket (Irrtürmer)
-			_upgrade_knopf = _karte_breit("Stufe 4", preise[2], Werte.turm4_text() + ", hält doppelt so viel gegen Drohnen aus.", spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
+			_upgrade_knopf = _karte_breit("Stufe 4", preise[2], Werte.turm4_text() + ", hält mehr gegen Drohnen aus.", spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 		elif stufe >= 4:
 			_zeile("Stufe 4: " + Werte.turm4_text() + ".", Stil.KLEIN, Stil.GOLD)
 	if naechste and not bauphase:
