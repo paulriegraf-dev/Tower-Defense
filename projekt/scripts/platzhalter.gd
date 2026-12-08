@@ -26,7 +26,26 @@ const PP_ART_BLATT := {"flaeche": "flak", "mehr": "flak", "welle": "schock", "ei
 const PP_RING_BLATT := {"laser": "flak", "plasmagel": "schock", "markierung": "nagler"}
 const PP_ZEILE := {"S": 0, "E": 1, "N": 2, "W": 3, "SE": 4, "NE": 5, "NW": 6, "SW": 7}   # wie beim Gefechtsturm
 
+## 8.12. (Paul): neuer PliPlop (PixelLab, wie Brakk-Mode) – je Blatt 8 Zeilen (S, SE, E, NE, N, NW, W, SW) × 7 Bilder zu
+## 64 px: rollen, schuss, stuetzen (Bild 6 = abgestellt). Fehlen sie, die alten Blätter je Pfad.
+const PP_NEU := "res://assets/neu/tuerme/pliplop/pliplop_%s.png"
+const PP_NEU_ZELLE := 64
+const PP_NEU_ANKER := Vector2(32, 58)
+const PP_NEU_ZEILE := {"S": 0, "SE": 1, "E": 2, "NE": 3, "N": 4, "NW": 5, "W": 6, "SW": 7}
+
 static var _cache := {}
+
+
+static func pp_neu() -> bool:
+	return ResourceLoader.exists(PP_NEU % "stuetzen")
+
+
+## Zeile im neuen Blatt für eine Zeile der alten Reihenfolge PP_ZEILE (Blickrichtung der Türme).
+static func pp_neu_zeile(alte_zeile: int) -> int:
+	for name: String in PP_ZEILE:
+		if int(PP_ZEILE[name]) == alte_zeile:
+			return int(PP_NEU_ZEILE[name])
+	return 0
 
 
 # ------------------------------------------------------------------ Malwerkzeug
@@ -84,6 +103,18 @@ static func pliplop(ring: String) -> Texture2D:
 		if ring != "":
 			blatt = str(PP_RING_BLATT.get(ring, PP_ART_BLATT.get(str((Werte.PLIPLOP_PFADE.get(ring, {}) as Dictionary).get("art", "")), "grund")))
 		var pfad := "res://assets/neu/tuerme/pliplop_%s.png" % blatt
+		if pp_neu():
+			# 8.12.: neues Aussehen für alle Pfade – abgestellt (stuetzen, Bild 6) in die alte Form (68er-Feld, Zeilen PP_ZEILE)
+			var quelle := (load(PP_NEU % "stuetzen") as Texture2D).get_image()
+			if quelle.is_compressed():
+				quelle.decompress()
+			quelle.convert(Image.FORMAT_RGBA8)
+			var neu := Image.create(PP_ZELLE, PP_ZELLE * 8, false, Image.FORMAT_RGBA8)
+			for name: String in PP_ZEILE:
+				neu.blit_rect(quelle, Rect2i(6 * PP_NEU_ZELLE, int(PP_NEU_ZEILE[name]) * PP_NEU_ZELLE, PP_NEU_ZELLE, PP_NEU_ZELLE),
+					Vector2i(roundi(PP_ANKER.x - PP_NEU_ANKER.x), int(PP_ZEILE[name]) * PP_ZELLE + roundi(PP_ANKER.y - PP_NEU_ANKER.y)))
+			_cache[schluessel] = ImageTexture.create_from_image(neu)
+			return _cache[schluessel]
 		if ResourceLoader.exists(pfad):
 			_cache[schluessel] = load(pfad)
 			return _cache[schluessel]

@@ -3058,7 +3058,8 @@ const TITEL_WELLE := 1.1
 const TITEL_AUF := Vector2(0.45, 1.15)     # Marke hoch löst sich auf (von, bis)
 const TITEL_SETZT := Vector2(0.95, 1.65)   # Marke quer setzt sich zusammen
 const TITEL_LICHT_AUS := Vector2(1.0, 1.3)   # Handschuh verglimmt, das Mini-Hologramm fällt zusammen (von, bis) …
-const TITEL_ARM_AB := 1.35                 # … erst danach senkt Brakk den Arm (ARM_SEK 0,6: unten, wenn der Titel endet)
+const TITEL_ARM_AB := 1.5                  # … kurz danach senkt Brakk den Arm (8.12., Paul: erst nach einem Atemzug, vorher 1,35;
+										   # ARM_SEK_AB 1,0 mit Zwischenbildern – läuft über das Ende des Titels weich aus)
 const TITEL_LISTE := 0.45                  # danach blendet die Hauptliste ein (ohne Verzögerung)
 const WEICH_SHADER := """
 shader_type canvas_item;

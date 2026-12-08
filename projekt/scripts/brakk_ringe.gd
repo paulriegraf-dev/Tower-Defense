@@ -179,11 +179,25 @@ func _male_terminal() -> void:
 	Stil.schreibe(ci, o + Vector2(18, 24), "LICHTTERMINAL", 26, EgoModus.LICHT)
 	var irr := f.anfuehrer == "irrtuermer"   # 20.11.
 	Stil.schreibe(ci, o + Vector2(230, 24), "Ringe für Hand und PliPlop" if irr else ("Ringe für die Hand von " + Anfuehrer.name(f.anfuehrer) if f.anfuehrer != "brakk" else "Ringe für Brakks linke Hand"), 18, Stil.TEXT_BLASS)
-	if ego.kit == null:   # 2.12. (Block L4): Reiter zum Hilfe-Fenster
+	var uebung := ego.spiel.tutorial is BrakkTutorial
+	if ego.kit == null or uebung:   # 2.12. (Block L4): Reiter zum Hilfe-Fenster (8.12.: im Übungsgelände für jeden Helden)
 		var hb := Rect2(o + Vector2(w - 330.0, 9.0), Vector2(150, 30))
 		Stil.holo_feld(ci, hb, hb.has_point(ci.get_local_mouse_position()))
 		Stil.schreibe_mittig(ci, hb.get_center(), ego._t("Hilfe [H]"), 16, Stil.HOLO_TEXT)
 		ego._knoepfe.append([hb, hilfe_auf])
+	if uebung:
+		# 8.12. (Paul): Held wählen auch hier – unten links neben „Schließen“ (Ringe und Stufe bleiben)
+		var hx := o.x + 18.0
+		var hy := o.y + h - 44.0
+		Stil.schreibe(ci, Vector2(hx, hy + 15.0), ego._t("Held üben:"), 16, Stil.GOLD)
+		hx += 110.0
+		for af: String in ["brakk", "sonde7", "irrtuermer"]:
+			var r := Rect2(hx, hy, 120, 30)
+			var an := ego.anfuehrer() == af
+			Stil.holo_feld(ci, r, an or r.has_point(ci.get_local_mouse_position()))
+			Stil.schreibe_mittig(ci, r.get_center(), Anfuehrer.name(af), 16, Color.WHITE if an else Stil.HOLO_TEXT)
+			ego._knoepfe.append([r, ego.wechsle_anfuehrer.bind(af)])
+			hx += 128.0
 	var bud := "Budget %d" % int(ego.spiel.budget)
 	Stil.schreibe(ci, o + Vector2(w - 18.0 - Stil.breite(bud, 22), 24), bud, 22, Stil.GOLD)
 	var zu := Rect2(o + Vector2(w - 150.0, h - 44.0), Vector2(132, 30))
@@ -196,7 +210,7 @@ func _male_terminal() -> void:
 	if irr:
 		_terminal_saetze(ci, lx, ly)   # 20.11. (Nachtrag): zwei Sätze zu je vier Ringen
 	else:
-		Stil.schreibe(ci, Vector2(lx, ly), "Brakks Finger (Stufe %d)" % f.stufe, 18, Stil.GOLD)
+		Stil.schreibe(ci, Vector2(lx, ly), ("Brakks Finger (Stufe %d)" % f.stufe) if f.anfuehrer == "brakk" else ("Ringe von %s (Stufe %d)" % [Anfuehrer.name(f.anfuehrer), f.stufe]), 18, Stil.GOLD)   # 8.12.: Name des Helden
 	for i in (0 if irr else 5):
 		var r := Rect2(lx, ly + 18.0 + i * 62.0, 270.0, 56.0)
 		ci.draw_rect(r, Color(1, 1, 1, 0.04))

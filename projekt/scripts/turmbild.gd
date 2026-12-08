@@ -185,6 +185,16 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		return b
 	if art == "pliplop":   # 20.11. (Paul): PliPlop 3cK als Turm, Platzhalter aus Code, Aufsatz je Pfad, 8 Richtungen
 		var ring := str(Werte.PLIPLOP_TURM.get(faehigkeit, {}).get("ring", ""))
+		if Platzhalter.pp_neu():
+			# 8.12. (Paul): neuer PliPlop – abgestellt (Stützen aus), beim Schuss das Schussbild; Pfad leicht in seiner Ringfarbe
+			var schuss := p_schuss >= 0.0 and p_schuss < 0.35
+			b["bild"] = k.neu_bild("tuerme/pliplop/pliplop_schuss.png" if schuss else "tuerme/pliplop/pliplop_stuetzen.png")
+			b["anker"] = Platzhalter.PP_NEU_ANKER
+			var nr := mini(6, int(p_schuss / 0.05)) if schuss else 6
+			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, Platzhalter.pp_neu_zeile(clampi(p_blick, 0, 7)) * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)
+			if ring != "":
+				b["farbe"] = (b["farbe"] as Color) * Color.WHITE.lerp(Einheit.ABZEICHEN.get(ring, Color.WHITE), 0.25)
+			return b
 		b["bild"] = Platzhalter.pliplop(ring)
 		b["anker"] = Platzhalter.PP_ANKER
 		b["quelle"] = Rect2(0, clampi(p_blick, 0, 7) * Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE)

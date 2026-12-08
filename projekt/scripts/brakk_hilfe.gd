@@ -6,7 +6,8 @@ extends CanvasLayer
 ##  - Am Lichtterminal: Reiter „Ringe | Hilfe“ ([H]); im Übungsgelände öffnet [F] gleich die Hilfe.
 ##  - Im Pausenmenü: Eintrag „Steuerung“ (`pause_eintraege`).
 ##  - In der Übersicht [I]: Karte „Steuerung“ (`lexikon_karte`).
-##  - Nur im Übungsgelände unten: die Spielplatz-Schalter und „Einsatz starten“ (brakk_tutorial.gd).
+##  - Nur im Übungsgelände unten: die Spielplatz-Schalter, „Held“ (8.12.: Brakk / Sonde 7 / Irrtürmer wechseln) und
+##    „Einsatz starten“ (brakk_tutorial.gd).
 ## Solange das Fenster offen ist, steht das Spiel – Lesen kostet keine Bauzeit und kein Leben.
 ## Gezeichnet im UI-Raster (640×360, zweifach wie hud.gd); nur der Text ist ein Label in echter Auflösung.
 
@@ -59,7 +60,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	ego._feuer = false
 	ego._lanze = -1.0
-	_liste = kapitel_liste(ego.kit == null, ego.touch != null)
+	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
 	_sonde = load(SONDE)
 	_flaeche = Control.new()
 	_flaeche.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
@@ -107,6 +108,13 @@ func _einsatz() -> void:
 ## Das laufende Übungsgelände – sonst null (dann fehlen Schalter und „Einsatz starten“).
 func _uebung() -> BrakkTutorial:
 	return spiel.tutorial as BrakkTutorial if spiel.tutorial is BrakkTutorial else null
+
+
+## 8.12. (Paul): Held wechseln – die Kapitel folgen (Brakks Fähigkeiten nur bei Brakk).
+func _held(af: String) -> void:
+	ego.wechsle_anfuehrer(af)
+	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
+	_waehle(mini(kapitel, _liste.size() - 1), false)
 
 
 # ------------------------------------------------------------------ Kapitel
@@ -322,6 +330,13 @@ func _male_spielplatz() -> void:
 	var y := _o.y + GROESSE.y - FUSS
 	_flaeche.draw_rect(Rect2(_o.x + 14.0, y, GROESSE.x - 28.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	_titel(Vector2(_o.x + 18.0, y + 10.0), tr("ÜBUNGSGELÄNDE"), Stil.KLEIN, Color(Stil.HOLO_HELL, 0.8))
+	# 8.12. (Paul): Held wählen – zum Üben mit Sonde 7 und Irrtürmer (Ringe und Stufe bleiben)
+	Stil.schreibe(_flaeche, Vector2(_o.x + 150.0, y + 10.0), tr("Held:"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
+	var hx := _o.x + 178.0
+	for af: String in ["brakk", "sonde7", "irrtuermer"]:
+		var an := ego.anfuehrer() == af
+		_knopf(Rect2(hx, y + 3.0, 62, 13), Anfuehrer.name(af), Stil.LEUCHT, _held.bind(af), an)
+		hx += 66.0
 	_schalter(Rect2(_o.x + 14.0, y + 18.0, 176, 18), tr("Abklingzeiten −80 %"), t.schnell, t.schalte_schnell)
 	_schalter(Rect2(_o.x + 196.0, y + 18.0, 176, 18), tr("Alle Stufen frei"), t.alle_stufen, t.schalte_stufen)
 	_knopf(Rect2(_o.x + GROESSE.x - 148.0, y + 18.0, 134, 18), tr("Einsatz starten"), Stil.GOLD, _einsatz, true)
@@ -340,7 +355,8 @@ const TEXT_TOUCH := {
 
 ## Die Kapitel: {"name" (Liste), "titel", "tasten": [[[Kappen], Text], …], "text"}. `brakk`: mit seinen Fähigkeiten
 ## (Irrtürmer und Sonde 7 haben eigene – die stehen in der Übersicht). `touch`: ohne Tastennamen.
-static func kapitel_liste(brakk: bool, touch: bool) -> Array:
+## 8.12.: `af` = Held (Sonde 7 / Irrtürmer bekommen ihr eigenes Kapitel „Steuerung“ statt Brakks Pistolen).
+static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Array:
 	var ab := BrakkFortschritt.AB
 	var t := func(s: String) -> String: return TranslationServer.translate(s)
 	var ab_stufe := func(was: String, s: String) -> String: return (t.call(s) as String) + " · " + (t.call("ab St. %d") as String) % int(ab[was])
@@ -353,6 +369,16 @@ static func kapitel_liste(brakk: bool, touch: bool) -> Array:
 				[["Enter"], t.call("Welle jetzt starten")], [["I"], t.call("Übersicht")], [["Tab"], t.call("Schaden je Quelle")], [["Alt"], t.call("Maus frei")]]),
 			"text": t.call("Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.")},
 	]
+	if af == "sonde7" and not touch:   # 8.12. (Paul): Steuerung von Sonde 7
+		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("MP (Magazin 40)")], [["RMB"], t.call("halten: Laser")],
+			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
+			[["V", "X", "R"], t.call("Schrot, Sondengewehr, Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
+		aus[0]["text"] = t.call("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
+	elif af == "irrtuermer" and not touch:   # 8.12. (Paul): Steuerung des Irrtürmers
+		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
+			[["Leer"], t.call("springen")], [["Shift"], t.call("Rolle")], [["Q"], t.call("Überladen")], [["E"], t.call("Lichttreppe")],
+			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Ringtausch")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]
+		aus[0]["text"] = t.call("Die Prellbolzen prallen zweimal von Mauern ab. Rechtsklick hält einen Turm, eine Batterie oder den PliPlop im Hack – er schießt dann für dich.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
 	if brakk:
 		aus.append({"name": t.call("Bewegung"), "titel": t.call("BEWEGUNG"),
 			"tasten": [[["Leer"], t.call("Sprung")], [["2× Leer"], ab_stufe.call("doppelsprung", "Doppelsprung")], [["Shift"], ab_stufe.call("tumble", "Rolle")],

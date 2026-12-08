@@ -1413,6 +1413,28 @@ func setze_basis(z: Vector2i) -> bool:
 	return true
 
 
+## 8.12. (Paul): Sandbox – Anführer jederzeit in der Bauphase wechseln (Perks gelten sofort). Steht die Figur auf dem
+## Feld, tritt an ihrer Stelle die Figur des neuen Anführers an (Paul hat keine: dann ist das Feld frei).
+func sandbox_anfuehrer(id: String) -> void:
+	if not sandbox or phase != Phase.BAU or id == Werte.anfuehrer or not Anfuehrer.gueltig(id) == id:
+		return
+	var z := Karte.KEINE
+	if kommandant != null and is_instance_valid(kommandant) and not kommandant.gefallen:
+		z = karte.zelle_bei(kommandant.position)
+	if kommandant != null and is_instance_valid(kommandant):
+		if _auswahl == kommandant:
+			_auswahl = null
+		einheiten.erase(kommandant)
+		kommandant.queue_free()
+	kommandant = null
+	_setze_anfuehrer(id)
+	if z != Karte.KEINE and Werte.figur() != "":
+		_setze_kommandant(z)
+	if _hud != null:
+		_hud.baue_kacheln()   # PliPlop, Truppenturm, MG-Nest und Figur [8] nach dem neuen Anführer
+	melde(tr("Sandbox: Anführer %s.") % Anfuehrer.name(id), 3.0)
+
+
 ## Sandbox: Gegnerweg schon ab Runde 1 durch die Checkpoints (eingenommen werden sie weiter erst ab CHECKPOINTS_AB_WELLE).
 func sandbox_cp_route(an: bool) -> void:
 	karte.cp_route = an

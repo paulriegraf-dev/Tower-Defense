@@ -275,49 +275,7 @@ func _ready() -> void:
 	_formen.gui_input.connect(_formen_klick)
 	_formen.mouse_exited.connect(func() -> void: _form_unter = -1)
 
-	for eintrag: Array in KACHELN:
-		var k := Kachel.new()
-		Stil.leerer_knopf(k)
-		k.typ = eintrag[0]
-		k.art = eintrag[1]
-		k.taste = eintrag[2]
-		k.name_text = eintrag[3]
-		var pfad := "res://assets/neu/ui/bau_%s.png" % k.art
-		if ResourceLoader.exists(pfad):
-			k.bild = load(pfad)
-		k.size = Vector2(KACHEL_B, KACHEL_H)
-		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
-		k.pressed.connect(spiel.waehle.bind(k.typ))
-		_konsole.add_child(k)
-		kacheln[k.typ] = k
-	# 21.11. (Paul): Sonde 7 – die Stellung ist ein MG-Nest (eigenes Symbol und Name)
-	if Werte.mg_stellung() and kacheln.has(Karte.STELLUNG):
-		var ks: Kachel = kacheln[Karte.STELLUNG]
-		ks.name_text = "MG-Nest"
-		if ResourceLoader.exists("res://assets/neu/ui/bau_mg_nest.png"):
-			ks.bild = load("res://assets/neu/ui/bau_mg_nest.png")
-	# 7.12. (Paul 7.12., F1): Slot [8] mit der Figur des Anführers – Name der Figur, Symbol vorerst wie Brakk
-	if Werte.FIGUREN.has(Werte.figur()) and kacheln.has(Karte.KOMMANDANT):
-		(kacheln[Karte.KOMMANDANT] as Kachel).name_text = str(Werte.FIGUREN[Werte.figur()]["name"])
-	# 21.11. (Paul): Irrtürmer – eigene Kacheln für PliPlop und Truppenturm
-	for eintrag: Array in WUNSCH_KACHELN:
-		if (eintrag[0] == "pliplop" and not Werte.pliplop()) or (eintrag[0] == "truppen" and not Werte.truppenturm()):
-			continue
-		var k := Kachel.new()
-		Stil.leerer_knopf(k)
-		k.typ = Karte.TURM
-		k.art = eintrag[0]
-		k.taste = eintrag[2]
-		k.name_text = eintrag[3]
-		k.set_meta("tipp", eintrag[4])
-		var pfad := "res://assets/neu/ui/bau_%s.png" % eintrag[1]
-		if ResourceLoader.exists(pfad):
-			k.bild = load(pfad)
-		k.size = Vector2(KACHEL_B, KACHEL_H)
-		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
-		k.pressed.connect(spiel.waehle_turm.bind(eintrag[0]))
-		_konsole.add_child(k)
-		wunsch_kacheln.append(k)
+	baue_kacheln()
 
 	# Klappe über der Konsole: Bauleiste ein- und ausklappen [B]
 	_klapp = _emblem(Vector2(18, 8), klappe, _male_klappe)
@@ -367,6 +325,62 @@ func _ready() -> void:
 	_baue_pause()
 	_baue_wiedereinstieg()   # 21.11.
 
+
+
+## Kacheln der Bauleiste (Slots, MG-Nest, Figur [8], PliPlop/Truppenturm) – nach dem Anführer. 8.12.: eigene Funktion,
+## damit die Sandbox sie beim Anführerwechsel neu baut (alte werden entfernt).
+func baue_kacheln() -> void:
+	for k: Variant in kacheln.values() + wunsch_kacheln:
+		if is_instance_valid(k):
+			(k as Node).queue_free()
+	kacheln.clear()
+	wunsch_kacheln.clear()
+	for eintrag: Array in KACHELN:
+		var k := Kachel.new()
+		Stil.leerer_knopf(k)
+		k.typ = eintrag[0]
+		k.art = eintrag[1]
+		k.taste = eintrag[2]
+		k.name_text = eintrag[3]
+		var pfad := "res://assets/neu/ui/bau_%s.png" % k.art
+		if ResourceLoader.exists(pfad):
+			k.bild = load(pfad)
+		k.size = Vector2(KACHEL_B, KACHEL_H)
+		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
+		k.pressed.connect(spiel.waehle.bind(k.typ))
+		_konsole.add_child(k)
+		kacheln[k.typ] = k
+	# 21.11. (Paul): Sonde 7 – die Stellung ist ein MG-Nest (eigenes Symbol und Name)
+	if Werte.mg_stellung() and kacheln.has(Karte.STELLUNG):
+		var ks: Kachel = kacheln[Karte.STELLUNG]
+		ks.name_text = "MG-Nest"
+		if ResourceLoader.exists("res://assets/neu/ui/bau_mg_nest.png"):
+			ks.bild = load("res://assets/neu/ui/bau_mg_nest.png")
+	# 7.12. (Paul 7.12., F1): Slot [8] mit der Figur des Anführers – Name der Figur, Symbol vorerst wie Brakk
+	if Werte.FIGUREN.has(Werte.figur()) and kacheln.has(Karte.KOMMANDANT):
+		(kacheln[Karte.KOMMANDANT] as Kachel).name_text = str(Werte.FIGUREN[Werte.figur()]["name"])
+		var fb := "res://assets/neu/ui/bau_%s.png" % Werte.figur()   # 8.12. (Paul): eigenes Kachelbild (aus dem Porträt)
+		if ResourceLoader.exists(fb):
+			(kacheln[Karte.KOMMANDANT] as Kachel).bild = load(fb)
+	# 21.11. (Paul): Irrtürmer – eigene Kacheln für PliPlop und Truppenturm
+	for eintrag: Array in WUNSCH_KACHELN:
+		if (eintrag[0] == "pliplop" and not Werte.pliplop()) or (eintrag[0] == "truppen" and not Werte.truppenturm()):
+			continue
+		var k := Kachel.new()
+		Stil.leerer_knopf(k)
+		k.typ = Karte.TURM
+		k.art = eintrag[0]
+		k.taste = eintrag[2]
+		k.name_text = eintrag[3]
+		k.set_meta("tipp", eintrag[4])
+		var pfad := "res://assets/neu/ui/bau_%s.png" % eintrag[1]
+		if ResourceLoader.exists(pfad):
+			k.bild = load(pfad)
+		k.size = Vector2(KACHEL_B, KACHEL_H)
+		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
+		k.pressed.connect(spiel.waehle_turm.bind(eintrag[0]))
+		_konsole.add_child(k)
+		wunsch_kacheln.append(k)
 
 func _flaeche(malen: Callable) -> Malflaeche:
 	var f := Malflaeche.new()

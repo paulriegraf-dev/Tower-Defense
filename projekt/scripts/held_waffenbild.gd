@@ -17,29 +17,41 @@ const PAD := 48
 ## (unterster Bildpunkt je Spalte ab Zeile `ab`), "links"/"rechts" (Bildpunkte am Zellrand); Richtung = Armrichtung;
 ## innen: so viele Schritte gegen die Armrichtung holt die Farbe, wenn der Randpunkt Kontur einer Schnittkante ist.
 const BILDER := {
-	# 0 Ruhe · 1 Schuss mit Mündungsblitz · 2–4 Rückstoß · 5–7 Nachladen · 8 Laser
-	"mp": {"pfad": "res://assets/neu/ego/sonde/mp.png", "zelle": 128, "n": 9, "mitte_x": 0.68, "unten": 125,
-		"anker": {"muendung": Vector2(11, 24), "griff": Vector2(84, 88), "hand": Vector2(26, 100), "dps": Vector2(108, 100)},
-		"aermel": [["links", 96, 127, Vector2(-0.35, 1.0), 0, 0], ["unten", 0, 63, Vector2(-0.35, 1.0), 0, 120],
-			["unten", 64, 127, Vector2(0.5, 1.0), 0, 120], ["rechts", 80, 127, Vector2(0.5, 1.0), 0, 0]]},
+	# 0 Ruhe · 1 Schuss mit Mündungsblitz · 2–4 Rückstoß · 5–7 Nachladen (Zelle leer, Schacht leer, neue Zelle) · 8 Laser
+	# 8.12. (Paul): neue Haltung im Boomer-Shooter-Stil – rechts unten, Mündung zur Bildmitte (vorher quer, mp_alt.png)
+	"mp": {"pfad": "res://assets/neu/ego/sonde/mp.png", "zelle": 128, "n": 9, "mitte_x": 0.66, "unten": 127,
+		"anker": {"muendung": Vector2(46, 32), "griff": Vector2(92, 100), "hand": Vector2(30, 80), "dps": Vector2(110, 104)},
+		"aermel": [["links", 108, 127, Vector2(-0.8, 1.0), 0, 0], ["unten", 0, 40, Vector2(-0.8, 1.0), 0, 120],
+			["unten", 104, 127, Vector2(0.5, 1.0), 0, 120], ["rechts", 100, 127, Vector2(0.5, 1.0), 0, 0]]},
+	# 8.12. (Paul): linker Handschuh von Sonde 7 – hebt sich beim Ringwechsel, aus dem Emitter steigt der Holo-Ring
+	"hand_holo": {"pfad": "res://assets/neu/ego/sonde/hand_holo.png", "zelle": 128, "n": 1, "mitte_x": 0.32, "unten": 119,
+		"anker": {"emitter": Vector2(33, 75), "holo": Vector2(42, 34), "griff": Vector2(30, 110)},
+		"aermel": [["unten", 4, 80, Vector2(-0.6, 1.0), 2, 100]]},
 	# 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Nachladen · 8 Rauch
-	"schrot": {"pfad": "res://assets/neu/ego/sonde/schrot.png", "zelle": 128, "n": 9, "mitte_x": 0.68, "unten": 125,
-		"anker": {"muendung": Vector2(14, 36), "griff": Vector2(90, 92), "hand": Vector2(24, 104), "dps": Vector2(112, 104)},
-		"aermel": [["links", 90, 127, Vector2(-0.6, 1.0), 0, 0], ["unten", 0, 63, Vector2(-0.6, 1.0), 0, 120],
-			["unten", 64, 127, Vector2(0.45, 1.0), 0, 120], ["rechts", 80, 127, Vector2(0.45, 1.0), 0, 0]]},
+	# 8.12. (Paul): Schrot, Sondengewehr und Luftschlag neu im Stil der MP (rechts unten, Mündung zur Mitte; alte als *_alt.png)
+	"schrot": {"pfad": "res://assets/neu/ego/sonde/schrot.png", "zelle": 128, "n": 9, "mitte_x": 0.66, "unten": 110,
+		"anker": {"muendung": Vector2(26, 28), "griff": Vector2(88, 96), "hand": Vector2(40, 80), "dps": Vector2(110, 104)},
+		"aermel": [["unten", 10, 58, Vector2(-0.8, 1.0), 2, 95], ["unten", 90, 125, Vector2(0.5, 1.0), 2, 95]]},
 	# 7.12. (B2): 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Kern lädt auf · 8 voll geladen
-	"sondengewehr": {"pfad": "res://assets/neu/ego/sonde/sondengewehr.png", "zelle": 128, "n": 9, "mitte_x": 0.68, "unten": 125,
-		"anker": {"muendung": Vector2(10, 10), "griff": Vector2(98, 98), "hand": Vector2(30, 104), "dps": Vector2(116, 108)},
-		"aermel": [["unten", 0, 63, Vector2(-0.5, 1.0), 0, 120], ["unten", 64, 127, Vector2(0.5, 1.0), 0, 120],
-			["rechts", 80, 127, Vector2(0.5, 1.0), 0, 0]]},
-	# 7.12. (B2): 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Trommel lädt · 8 bereit (Arme enden im Bild bei Zeile 116)
-	"luftschlag": {"pfad": "res://assets/neu/ego/sonde/luftschlag.png", "zelle": 128, "n": 9, "mitte_x": 0.68, "unten": 113,
-		"anker": {"muendung": Vector2(26, 20), "griff": Vector2(85, 85), "hand": Vector2(22, 100), "dps": Vector2(114, 96)},
-		"aermel": [["unten", 0, 40, Vector2(-0.6, 1.0), 2, 112], ["unten", 100, 127, Vector2(0.45, 1.0), 2, 112]]},
+	"sondengewehr": {"pfad": "res://assets/neu/ego/sonde/sondengewehr.png", "zelle": 128, "n": 9, "mitte_x": 0.66, "unten": 117,
+		"anker": {"muendung": Vector2(8, 19), "griff": Vector2(92, 100), "hand": Vector2(40, 85), "dps": Vector2(110, 108)},
+		"aermel": [["unten", 4, 58, Vector2(-0.8, 1.0), 2, 100], ["unten", 86, 127, Vector2(0.5, 1.0), 2, 100],
+			["rechts", 100, 127, Vector2(0.5, 1.0), 0, 0]]},
+	# 7.12. (B2): 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Trommel lädt · 8 bereit
+	"luftschlag": {"pfad": "res://assets/neu/ego/sonde/luftschlag.png", "zelle": 128, "n": 9, "mitte_x": 0.72, "unten": 127,
+		"anker": {"muendung": Vector2(17, 40), "griff": Vector2(100, 100), "hand": Vector2(30, 95), "dps": Vector2(112, 110)},
+		"aermel": [["links", 110, 127, Vector2(-0.8, 1.0), 0, 0], ["unten", 0, 30, Vector2(-0.8, 1.0), 0, 120],
+			["unten", 118, 127, Vector2(0.5, 1.0), 0, 120], ["rechts", 85, 127, Vector2(0.5, 1.0), 0, 0]]},
 	# 0 Ruhe · 1 Schuss-Stern · 2–4 Rückstoß · 5–8 Aufladen (Schaltkreise glühen bis weiß)
-	"finger": {"pfad": "res://assets/neu/ego/irrtuermer/finger.png", "zelle": 96, "n": 9, "mitte_x": 0.6, "unten": 88,
-		"anker": {"muendung": Vector2(40, 23), "griff": Vector2(46, 62), "hand": Vector2(14, 84), "dps": Vector2(84, 84)},
-		"aermel": [["unten", 4, 47, Vector2(-1.0, 1.0), 2, 80], ["unten", 48, 94, Vector2(1.0, 1.0), 2, 80]]},
+	# 8.12. (Paul): nur noch der rechte Arm (kommt von rechts unten, zeigt zur Mitte); die linke Hand ist eigenes Bild
+	"finger": {"pfad": "res://assets/neu/ego/irrtuermer/finger.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 119,
+		"anker": {"muendung": Vector2(52, 33), "griff": Vector2(92, 92), "hand": Vector2(62, 62), "dps": Vector2(110, 110)},
+		"aermel": [["unten", 70, 121, Vector2(0.75, 1.0), 2, 90]]},
+	# 8.12. (Paul): linke Hand mit Armband – vier Fassungen = Held-Satz (Ringe), hebt sich beim Ringwechsel und beim Hack
+	"hand_links": {"pfad": "res://assets/neu/ego/irrtuermer/hand_links.png", "zelle": 128, "n": 1, "mitte_x": 0.27, "unten": 121,
+		"anker": {"s0": Vector2(33.5, 72.5), "s1": Vector2(37.5, 73.5), "s2": Vector2(41.5, 75.5), "s3": Vector2(44.5, 77.0),
+			"holo": Vector2(50, 18), "handflaeche": Vector2(50, 48), "griff": Vector2(30, 110)},
+		"aermel": [["unten", 4, 50, Vector2(-0.5, 1.0), 2, 100]]},
 	# beide Fingerpistolen (Überladen): links der Hautfinger, rechts der Handschuh
 	"doppel": {"pfad": "res://assets/neu/ego/irrtuermer/doppel.png", "zelle": 96, "n": 1, "mitte_x": 0.6, "unten": 88,
 		"anker": {"muendung": Vector2(43, 33), "muendung2": Vector2(60, 23), "griff": Vector2(48, 60), "hand": Vector2(12, 84), "dps": Vector2(84, 84)},
@@ -149,9 +161,14 @@ static func _aermel(img: Image, src: Image, feld: Rect2i, a: Array) -> void:
 				img.set_pixelv(p, farbe)
 
 
-## Ganze Bildschirmpunkte je Bildpunkt (Werte.EGO_HELD_MASSSTAB je Anführer).
+## Ganze Bildschirmpunkte je Bildpunkt (Werte.EGO_HELD_MASSSTAB je Anführer). 8.12.: aus der Bildhöhe gerechnet (Höhe/200
+## × Maßstab, gerundet) statt aus dem schon abgerundeten `wpx` – sonst blieb ein größerer Maßstab bei 720p ohne Wirkung.
 func px(wpx: float) -> float:
-	return maxf(1.0, roundf(wpx * float(Werte.EGO_HELD_MASSSTAB.get(af, 1.0))))
+	var f := float(Werte.EGO_HELD_MASSSTAB.get(af, 1.0))
+	var h := ego._bild.size.y if ego != null and is_instance_valid(ego._bild) else 0.0
+	if h <= 0.0:
+		return maxf(1.0, roundf(wpx * f))
+	return maxf(1.0, roundf(h / 200.0 * f))
 
 
 func schuss() -> void:

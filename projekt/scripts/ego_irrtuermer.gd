@@ -10,6 +10,9 @@ extends EgoKit
 ## Überladung, Schnipp bei [X]. Der Rückfall ohne Bild bleibt Platzhalter aus Code.
 ## 7.12. (Block B3, Paul): [R] Cockpit statt Aufsatz – Irrtürmer steigt in einen Zufallsturm (EgoCockpit, ego_cockpit.gd);
 ## der PliPlop bleibt draußen und kämpft weiter.
+## 8.12. (Paul): Rechter Arm und linke Hand getrennt – die Fingerpistole kommt von rechts unten, die linke Hand (Armband
+## mit vier Fassungen = Held-Satz) hebt sich beim Ringwechsel (Mausrad, [V]) mit Holo-Ring und beim Hack (der Hack-Strahl
+## kommt dann aus ihrer Handfläche). Prellbolzen als Energie-Nadel mit Schweif, härterer Schuss, langsamerer Takt.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HACK_FARBE := Color("ffd34d")
@@ -44,6 +47,9 @@ var _doppel_bis := 0              # ms: so lange zeigt die Hand beide Finger (Ü
 var _finger_i := 0                # Überladung: welcher Finger zuletzt schoss
 var _schnipp_ms := -100000        # ms: Schnipp bei [X]
 const LADE_SEK := 0.4             # 7.12. (B1): Aufladen von [Q] im Bild
+var hlinks: HeldWaffenbild        # 8.12.: linke Hand
+var _links := 0.0                 # 0..1: linke Hand oben
+const HOLO_SEK := 1.6             # 8.12.: so lange steht der Holo-Ring nach einem Wechsel
 
 
 ## 20.11. (Nachtrag): Spells färbt der aktive Ring des Helden.
@@ -80,6 +86,7 @@ func _tausch_faktor() -> float:
 func _init(p_ego: EgoModus) -> void:
 	super(p_ego)
 	hbild = HeldWaffenbild.new(p_ego, "irrtuermer")
+	hlinks = HeldWaffenbild.new(p_ego, "irrtuermer")
 	cockpit = EgoCockpit.new(self)
 	_tex_werfer = ImageTexture.create_from_image(_male_werfer())
 	pp = PliPlop.new()
@@ -372,6 +379,8 @@ func weiter(echt: float, frei: bool) -> void:
 	if pp.einsatzbereit() and not pp.leer() and pp.takt <= 0.0:
 		_pp_schiesst()
 	_bolzen_weiter(echt)
+	var soll := 1.0 if (_hack or ego._hand_zeigen > 0.0 or _holo_an()) else 0.0
+	_links = move_toward(_links, soll, echt / (0.22 if soll > 0.0 else 0.4))
 	if _hack:
 		if not frei or not _hack_gueltig():
 			if frei:
@@ -458,21 +467,38 @@ func schuss() -> void:
 		takt *= float(Werte.TURMARTEN["funk"]["feuer_faktor"])
 	ego._takt = takt
 	var r := ego._schuss_blick()
-	var knoten := MeshInstance3D.new()
-	var kugel := SphereMesh.new()
-	kugel.radius = 0.07
-	kugel.height = 0.14
-	knoten.mesh = kugel
-	knoten.material_override = ego._leucht(hand_farbe(), 0.95, 3.0)
+	var knoten := _bolzen_knoten()   # 8.12. (Paul): Energie-Nadel statt Kugel
 	ego.hd.add_child(knoten)
 	var p := _finger3d()
 	knoten.position = p
+	knoten.look_at(p + r, Vector3.UP if absf(r.y) < 0.98 else Vector3.RIGHT)
 	_bolzen.append({"p": p, "v": r * float(d["tempo"]), "weg": 0.0, "prall": 0, "knoten": knoten})
 	hbild.schuss()
 	_rueck = 1.0
 	_blitz = 0.06
 	ego._kick += 0.015
 	klang("irr_fingerpistole", "brakk-schuss-b", -3.0)   # 7.12. (B2)
+
+
+## 8.12. (Paul): Prellbolzen als Energie-Nadel – weißer Kern, Hülle in der Farbe des Handrings, Schweif dahinter.
+## Zeigt mit -Z in Flugrichtung (look_at).
+func _bolzen_knoten() -> Node3D:
+	var k := Node3D.new()
+	var farbe := hand_farbe()
+	for teil: Array in [[0.022, 0.16, 0.0, Color.WHITE, 1.0, 5.0], [0.05, 0.3, 0.02, farbe, 0.6, 3.0], [0.03, 0.75, 0.38, farbe, 0.28, 2.0]]:
+		var m := MeshInstance3D.new()
+		var c := CapsuleMesh.new()
+		c.radius = float(teil[0])
+		c.height = maxf(float(teil[1]), 2.0 * float(teil[0]) + 0.01)
+		c.radial_segments = 8
+		c.rings = 2
+		m.mesh = c
+		m.material_override = ego._leucht(teil[3], float(teil[4]), float(teil[5]))
+		m.rotation.x = PI / 2.0   # Kapsel liegt längs Z
+		m.position.z = float(teil[2])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		k.add_child(m)
+	return k
 
 
 func _bolzen_weiter(dt: float) -> void:
@@ -515,7 +541,11 @@ func _bolzen_weiter(dt: float) -> void:
 			if _gegner_bei(neu) != null:
 				platzt = true
 				break
-		(b["knoten"] as Node3D).position = b["p"]
+		var kn := b["knoten"] as Node3D
+		kn.position = b["p"]
+		var v3: Vector3 = b["v"]
+		if v3.length() > 0.01:
+			kn.look_at(kn.position + v3, Vector3.UP if absf(v3.normalized().y) < 0.98 else Vector3.RIGHT)   # nach dem Abprallen neu ausrichten
 		if platzt:
 			_bolzen_platzt(b["p"])
 			(b["knoten"] as Node).queue_free()
@@ -674,6 +704,7 @@ func _pp_schiesst() -> void:
 	if ziel == null:
 		pp.takt = 0.15
 		return
+	pp.schuss_ms = Time.get_ticks_msec()   # 8.12.: Schussbild
 	pp.takt = float(p["takt"]) * _tausch_faktor() / (1.0 + pp_hier_w("pp_takt") / 100.0)   # 20.11. (Nachtrag): Takt-Ring
 	pp.blick = (ziel.position - pp.position).normalized()
 	pfad_feuer(pp.position, ego._zu3d(pp.position, 0.55), ziel, pp_ring(), "pliplop", "pp")
@@ -961,6 +992,8 @@ func _hack_strahl_zeigen() -> void:
 		_hack_strahl.material_override = ego._leucht(HACK_FARBE, 0.8, 3.0)
 		ego.hd.add_child(_hack_strahl)
 	var a := hbild.welt("muendung", _hand3d(true)) if hbild.gezeichnet() == "finger" else _hand3d(true)   # 7.12. (B1): aus dem Finger
+	if _links > 0.6 and hlinks.gezeichnet() == "hand_links":
+		a = hlinks.welt("handflaeche", a)   # 8.12.: aus der linken Handfläche
 	var hoehe := 0.45 if str(_hack_ziel.get("art", "")) == "pliplop" else 1.1
 	var b := ego._zu3d(_hack_punkt(), hoehe + 0.04 * sin(Time.get_ticks_msec() / 40.0))
 	var lang := maxf(0.05, a.distance_to(b))
@@ -1048,6 +1081,7 @@ func _male_finger(g: Vector2, wpx: float) -> void:
 		if hbild.seit_schuss() < 0.06:
 			hbild.licht(hbild.punkt("muendung2" if _finger_i == 1 else "muendung"), p, 1.0, hand_farbe())
 		return
+	_male_links(g, p)   # 8.12. (Paul): linke Hand eigenes Bild
 	var nr := 0
 	var t := hbild.seit_schuss()
 	if _hack:
@@ -1056,12 +1090,50 @@ func _male_finger(g: Vector2, wpx: float) -> void:
 		nr = 1 if t < takt * 0.3 else 2 + mini(2, int((t / takt - 0.3) / 0.7 * 3.0))
 	hbild.zeichne("finger", nr, g, p, 0.0 if _hack else hbild.rueck(takt) * 0.6)
 	var m := hbild.punkt("muendung")
-	if _hack:
+	if _hack and _links <= 0.6:
 		hbild.licht(m, p, 0.6 + 0.4 * sin(jetzt / 50.0), HACK_FARBE)
 	elif nr == 1:
 		hbild.licht(m, p, 1.0, hand_farbe())
 	elif hand_ring() != "":
 		hbild.licht(m, p, 0.25, hand_farbe())
+
+
+func _holo_an() -> bool:
+	return Time.get_ticks_msec() - ring_wechsel_ms() < int(HOLO_SEK * 1000.0)
+
+
+## 8.12. (Paul): linke Hand – unten aus dem Bild, hebt sich beim Ringwechsel (Holo-Ring über der Hand), beim Hack (die
+## Handfläche glüht gelb, der Strahl kommt von dort) und bei Brakks gemeinsamen Gesten (Lichttreppe, Ringfeld).
+## Im Armband vier Fassungen: die Ringe des Held-Satzes, der aktive pulsiert.
+func _male_links(g: Vector2, p: float) -> void:
+	if _links <= 0.0 or not HeldWaffenbild.da("hand_links"):
+		return
+	var w := UiBewegung.weich(_links)
+	hlinks.zeichne("hand_links", 0, g, p, 0.0, Vector2(-14.0, 92.0) * (1.0 - w))
+	var jetzt := Time.get_ticks_msec()
+	var liste := f().satz_ringe("held")
+	var gew := f().satz_gewaehlt("held")
+	for i in BrakkFortschritt.SATZ_MAX:
+		var q := hlinks.punkt("s%d" % i)
+		if q == Vector2.INF:
+			continue
+		if i < liste.size():
+			var farbe := ego._ring_farbe(liste[i])
+			var an := i == gew
+			var puls := (0.75 + 0.25 * sin(jetzt / 110.0)) if an else 0.55
+			ego._bild.draw_circle(q, (2.6 if an else 1.8) * p, Color(farbe, 0.35 * puls))
+			ego._bild.draw_rect(Rect2((q - Vector2(p, p)).round(), Vector2(2.0 * p, 2.0 * p)), Color(farbe.lightened(0.3 if an else 0.0), puls))
+		else:
+			ego._bild.draw_rect(Rect2((q - Vector2(p, p) * 0.5).round(), Vector2(p, p)), Color(0.12, 0.14, 0.18, 0.9))
+	if _hack:
+		var h := hlinks.punkt("handflaeche")
+		var puls2 := 0.6 + 0.4 * sin(jetzt / 50.0)
+		ego._bild.draw_circle(h, 7.0 * p, Color(HACK_FARBE, 0.22 * puls2 * w))
+		ego._bild.draw_circle(h, 2.5 * p, Color(HACK_FARBE, w))
+	elif _holo_an():
+		var seit := float(jetzt - ring_wechsel_ms()) / 1000.0
+		var k := clampf((seit - 0.12) / 0.35, 0.0, 1.0) * clampf((HOLO_SEK - seit) / 0.3, 0.0, 1.0)
+		male_holo_ring(hlinks.punkt("handflaeche"), hlinks.punkt("holo"), k, liste[clampi(gew, 0, liste.size() - 1)] if not liste.is_empty() else "", p)
 
 
 ## 20.11. (Nachtrag): Fähigkeiten-Leiste wie bei Brakk (ego_modus._faehigkeiten) – hier nur Rest, Text darüber, läuft.

@@ -3,10 +3,13 @@ extends EgoKit
 ## 20.11.: Schritt 6b – Kit von Sonde 7 im Brakk-Mode: Luft und Schützin. Alle Zahlen in Werte.SONDE7, Belegung in
 ## Werte.ANFUEHRER_EGO (Leertaste halten schweben, loslassen sinken, doppelt fallen lassen · Shift Schub · Q Teleport ·
 ## E Schild · V Schrotflinte · X Sondengewehr · R Luftschlag · C Ringfeld wie bei Brakk).
-## 7.12. (Block B1, Paul): Linksklick Maschinenpistole (weiß-lila Energiegeschosse, kein Magazin, trägt den aktiven Ring
+## 7.12. (Block B1, Paul): Linksklick Maschinenpistole (weiß-lila Energiegeschosse, 8.12.: Magazin, trägt den aktiven Ring
 ## = Ring-Signatur), Rechtsklick halten Laser auf ein Ziel (folgt ihm, Hitze), E Schild für Sonde 7 und Truppen um sie.
 ## Bilder: MP und Schrotflinte aus `assets/neu/ego/sonde/` über HeldWaffenbild (`bild`); Sondengewehr, Luftschlag und
 ## der Rückfall ohne Bild sind Platzhalter aus Code (unten im Bild).
+## 8.12. (Paul): MP im Boomer-Shooter-Stil (rechts unten, Mündung zur Mitte), Magazin (Werte.SONDE7.mp: magazin,
+## nachladen – leer lädt sie von selbst nach, Bilder 5–7, Waffe sackt kurz weg), härterer Schuss. Die Ringe sitzen in der
+## Rüstung: beim Ringwechsel (Mausrad) senkt sich die MP, der linke Handschuh hebt sich und projiziert den Holo-Ring.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const SONDE_FARBE := Color("6ee6ff")
@@ -62,6 +65,11 @@ var _schild_treffer := -100000    # ms: letzter Treffer auf den Schild (Funken)
 var _schild_ring := ""            # Ring beim Auslösen (wirkt, solange der Schild hält, und beim Bruch)
 var _schild_st := 1
 var _schwebt_bild := -10          # 7.12. (B2): in diesem Bild zuletzt gestiegen/geschwebt (Düsen-Klang)
+var mp_kugeln := 0                # 8.12. (Paul): Magazin der MP
+var _mp_laden := 0.0              # läuft: Rest-Sekunden des Nachladens
+var hlinks: HeldWaffenbild        # 8.12.: linker Handschuh (Holo-Ring beim Ringwechsel)
+var _holo := 0.0                  # 0..1: Handschuh oben, Holo-Ring steht
+const HOLO_SEK := 1.6             # so lange steht der Holo-Ring nach einem Wechsel
 
 
 func _init(p_ego: EgoModus) -> void:
@@ -69,6 +77,8 @@ func _init(p_ego: EgoModus) -> void:
 	var d: Dictionary = Werte.SONDE7["schweben"]
 	akku = float(d["akku"])
 	hbild = HeldWaffenbild.new(p_ego, "sonde7")
+	hlinks = HeldWaffenbild.new(p_ego, "sonde7")
+	mp_kugeln = int(_w("mp")["magazin"])
 
 
 ## 20.11. (Paul): Bild der Waffe `w` ("" = Handschuh) mit Leuchtteilen in der Farbe des aktiven Rings.
@@ -446,6 +456,13 @@ func weiter(echt: float, frei: bool) -> void:
 	glut_weiter(echt)   # 20.11. (Nachtrag)
 	_takt_l -= echt
 	_takt_r -= echt
+	if _mp_laden > 0.0:   # 8.12. (Paul): Magazin – Nachladen läuft
+		_mp_laden -= echt
+		if _mp_laden <= 0.0:
+			_mp_laden = 0.0
+			mp_kugeln = int(_w("mp")["magazin"])
+	var holo_soll := 1.0 if Time.get_ticks_msec() - ring_wechsel_ms() < int(HOLO_SEK * 1000.0) else 0.0
+	_holo = move_toward(_holo, holo_soll, echt / (0.28 if holo_soll > 0.0 else 0.4))
 	var feuert_laser := false
 	if frei and _nachladen <= 0.0:
 		match waffe:
@@ -454,7 +471,7 @@ func weiter(echt: float, frei: bool) -> void:
 				if _rechts and _sperre <= 0.0:
 					feuert_laser = true
 					_laser()
-				elif _links and _takt_l <= 0.0:
+				elif _links and _takt_l <= 0.0 and _mp_laden <= 0.0:
 					_mp()
 			"schrot":
 				if _links and _takt_l <= 0.0:
@@ -511,6 +528,8 @@ func gefallen() -> void:
 	_schild_t = 0.0   # 7.12. (B1)
 	_laser_an = false
 	_klaenge_aus()   # 7.12. (B2)
+	mp_kugeln = int(_w("mp")["magazin"])   # 8.12.: steht mit vollem Magazin wieder auf
+	_mp_laden = 0.0
 	if waffe == "luftschlag":
 		_wegstecken()
 
@@ -589,8 +608,19 @@ func _mp() -> void:
 			ego._treffer_gefuehl(ende, true)
 	hbild.schuss()
 	_blitz = 0.05
-	ego._kick += 0.006
+	ego._kick += 0.009   # 8.12.: etwas mehr Rückstoß (härterer Schuss)
 	klang("sonde_mp_schuss", "brakk-schuss-b", -6.0)   # 7.12. (B2): je Schuss, Abstand ≥ 0,06 s (Ton.ABSTAND_JE)
+	mp_kugeln -= 1
+	if mp_kugeln <= 0:
+		mp_nachladen()
+
+
+## 8.12. (Paul): Magazin leer – nachladen (Bilder 5–7, Klang „sonde_mp_nachladen“).
+func mp_nachladen() -> void:
+	if _mp_laden > 0.0 or mp_kugeln >= int(_w("mp")["magazin"]):
+		return
+	_mp_laden = float(_w("mp")["nachladen"])
+	klang("sonde_mp_nachladen")
 
 
 ## 7.12. (Block B1): Laser (Rechtsklick halten) – setzt sich auf den ersten Gegner unter dem Fadenkreuz und folgt ihm,
@@ -1010,6 +1040,8 @@ func tempo_faktor() -> float:
 func hinweis() -> String:
 	if _nachladen > 0.0:
 		return "Nachladen %.1f s" % _nachladen
+	if waffe == "" and _mp_laden > 0.0:
+		return "MP lädt nach"   # 8.12.
 	return ""
 
 
@@ -1020,12 +1052,15 @@ func male_waffen(g: Vector2, wpx: float) -> void:
 		return
 	if waffe == "schrot" and HeldWaffenbild.da("schrot"):
 		_male_schrot(g, wpx)
+		_male_holo(g, hbild.px(wpx))   # 8.12.
 		return
 	if waffe == "sondengewehr" and HeldWaffenbild.da("sondengewehr"):
 		_male_sondengewehr(g, wpx)   # 7.12. (B2)
+		_male_holo(g, hbild.px(wpx))   # 8.12.
 		return
 	if waffe == "luftschlag" and HeldWaffenbild.da("luftschlag"):
 		_male_luftschlag(g, wpx)   # 7.12. (B2)
+		_male_holo(g, hbild.px(wpx))   # 8.12.
 		return
 	var bild := ego._bild
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
@@ -1068,21 +1103,26 @@ func male_waffen(g: Vector2, wpx: float) -> void:
 		ego._muendungsblitz(mund2, wpx, ring_farbe())
 
 
-## 7.12. (Block B1): MP – 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Nachladen (hier: Abkühlen nach dem Überhitzen) ·
-## 8 Laser. Mündungslicht aus Code, Hitzebalken über der Mündung.
+## 7.12. (Block B1): MP – 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Nachladen · 8 Laser. Mündungslicht aus Code,
+## Hitzebalken über der Mündung. 8.12. (Paul): Nachladen mit Magazin (die MP sackt weg und kommt wieder), Zähler an der
+## Waffe; beim Ringwechsel senkt sie sich nach rechts, der linke Handschuh hebt sich mit dem Holo-Ring.
 func _male_mp(g: Vector2, wpx: float) -> void:
 	var p := hbild.px(wpx)
 	var takt := float(_w("mp")["takt"])
 	var t := hbild.seit_schuss()
 	var nr := 0
 	var extra := Vector2.ZERO
+	var hw := UiBewegung.weich(_holo)
 	if _laser_an:
 		nr = 8
 		extra = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.35   # der Laser zittert in der Hand
-	elif _sperre > 0.0:
-		nr = 5 + int(Time.get_ticks_msec() / 140) % 3
+	elif _mp_laden > 0.0:
+		var k := 1.0 - _mp_laden / float(_w("mp")["nachladen"])
+		nr = 5 if k < 0.3 else (6 if k < 0.65 else 7)
+		extra = Vector2(6.0, 22.0) * sin(clampf(k, 0.0, 1.0) * PI)
 	elif t < takt:
 		nr = 1 if t < takt * 0.3 else 2 + mini(2, int((t / takt - 0.3) / 0.7 * 3.0))
+	extra += Vector2(26.0, 46.0) * hw   # Ringwechsel: die MP senkt sich nach rechts unten
 	hbild.zeichne("mp", nr, g, p, hbild.rueck(takt) * 0.6, extra)
 	var m := hbild.punkt("muendung")
 	if nr == 1:
@@ -1090,6 +1130,35 @@ func _male_mp(g: Vector2, wpx: float) -> void:
 	if _laser_an:
 		hbild.licht(m, p, 0.75 + 0.25 * sin(Time.get_ticks_msec() / 40.0), ring_farbe())
 	_hitze_balken(m + Vector2(18.0 * p, -8.0 * p), 22.0 * p, wpx)
+	_magazin_anzeige(hbild.punkt("dps") + Vector2(-8.0 * p, -50.0 * p), p, 1.0 - hw)
+	_male_holo(g, p)
+
+
+## 8.12. (Paul): Ringe in der Rüstung – beim Ringwechsel hebt sich der linke Handschuh und projiziert den Holo-Ring
+## (bei jeder Waffe; die MP senkt sich dabei nach rechts, siehe _male_mp).
+func _male_holo(g: Vector2, p: float) -> void:
+	var hw := UiBewegung.weich(_holo)
+	if hw <= 0.0 or not HeldWaffenbild.da("hand_holo"):
+		return
+	hlinks.zeichne("hand_holo", 0, g, p, 0.0, Vector2(-10.0, 70.0) * (1.0 - hw) + Vector2(0.0, -12.0) * hw)
+	male_holo_ring(hlinks.punkt("emitter"), hlinks.punkt("holo"), clampf((_holo - 0.25) / 0.75, 0.0, 1.0), f().ringe[clampi(f().gewaehlt, 0, f().ringe.size() - 1)] if not f().ringe.is_empty() else "", p)
+
+
+## 8.12. (Paul): Magazin der MP – schmale Leiste (Kugeln) und Zahl an der Waffe; beim Nachladen läuft sie voll.
+func _magazin_anzeige(lo: Vector2, p: float, alpha: float) -> void:
+	if alpha <= 0.01 or ego._hud_aus():
+		return
+	var ci := ego._bild
+	var voll := int(_w("mp")["magazin"])
+	var anteil := float(mp_kugeln) / float(voll)
+	if _mp_laden > 0.0:
+		anteil = 1.0 - _mp_laden / float(_w("mp")["nachladen"])
+	var breite := 26.0 * p
+	var r := Rect2(lo, Vector2(breite, 2.0 * p))
+	ci.draw_rect(r.grow(p * 0.5), Color(0.04, 0.05, 0.08, 0.75 * alpha))
+	var farbe := Color(1.0, 0.45, 0.35) if (_mp_laden <= 0.0 and anteil < 0.25) else ring_farbe()
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x * anteil, r.size.y)), Color(farbe, (0.5 if _mp_laden > 0.0 else 0.95) * alpha))
+	Stil.schreibe(ci, lo + Vector2(breite + 4.0 * p, p), "…" if _mp_laden > 0.0 else str(mp_kugeln), 16, Color(Color.WHITE, 0.9 * alpha))
 
 
 ## 7.12. (Block B1): Schrotflinte – 1 Schuss · 2–4 Rückstoß · 8 Rauch · 5–7 Nachladen bis zum nächsten Schuss.
@@ -1267,6 +1336,8 @@ func leiste_info(was: String) -> Array:
 			return [_schub_rest / float(_w("schub")["abkling"]), "", false]
 		"teleport":
 			return [0.0 if not luftschlag_an() and _tele_rest <= 0.0 else (1.0 if luftschlag_an() else _tele_rest / float(_w("teleport")["abkling"])), "", false]
+		"hand_links":   # 8.12.: MP – Magazin, beim Nachladen läuft der Rest
+			return [_mp_laden / float(_w("mp")["nachladen"]) if _mp_laden > 0.0 else 0.0, "%d" % mp_kugeln if _mp_laden <= 0.0 else "", false]
 		"hand_rechts":   # 7.12. (B1): Laser – gesperrt nach dem Überhitzen, darüber die Hitze
 			return [_sperre / float(_w("hitze")["pause"]) if _sperre > 0.0 else 0.0, ("%d %%" % roundi(_hitze * 100.0)) if _hitze > 0.05 and _sperre <= 0.0 else "", _laser_an]
 		"schild":   # 7.12. (B1)
@@ -1319,7 +1390,7 @@ func werte_zeilen() -> Dictionary:
 			pro_sek = 1.0 / float(_w("luftschlag")["takt"])
 	var zusatz: Array = [
 		["Waffe: " + str(Werte.SONDE7_WAFFEN_NAME[waffe]) + ("" if waffe == "" else " · %d" % magazin), ring_farbe() if waffe != "" else Stil.TEXT],
-		["MP: " + (EgoModus.ring_kurz(ring()) if ring() != "" else "ohne Ring"), ring_farbe()],
+		["MP: " + (EgoModus.ring_kurz(ring()) if ring() != "" else "ohne Ring") + " · %d/%d" % [mp_kugeln, int(_w("mp")["magazin"])], ring_farbe()],
 		["Akku %d %%" % roundi(100.0 * akku / float(_w("schweben")["akku"])), SONDE_FARBE],
 	]
 	if schild_an():

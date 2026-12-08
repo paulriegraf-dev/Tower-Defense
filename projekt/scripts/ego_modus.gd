@@ -387,8 +387,8 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in zu_tasten:
 			ringwerk._terminal_zu()   # 18.11.: Lichtterminal schließen
 			get_viewport().set_input_as_handled()
-		elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_H and kit == null:
-			ringwerk.hilfe_auf()   # 2.12. (Block L4)
+		elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_H and (kit == null or spiel.tutorial is BrakkTutorial):
+			ringwerk.hilfe_auf()   # 2.12. (Block L4); 8.12.: im Übungsgelände für jeden Helden
 			get_viewport().set_input_as_handled()
 		elif OS.has_feature("web") and event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
 			spiel.melde("Lichtterminal schließen mit [F].", 2.5)   # 21.11.: das Pausenmenü läge unter dem Terminal
@@ -639,6 +639,32 @@ func _brakk_aktion(was: String, gedrueckt: bool) -> bool:
 ## 20.11.: Wer gerade spielt (ohne Brakk-Mode-Fortschritt immer Brakk).
 func anfuehrer() -> String:
 	return brakk.fortschritt.anfuehrer if brakk.fortschritt != null else "brakk"
+
+
+## 8.12. (Paul): Held wechseln, ohne neu zu starten (Übungsgelände: Lichtterminal → Hilfe, unten „Held“). Das alte Kit
+## räumt auf (PliPlop, Strahlen, Klänge), das neue hängt sich ein; Ringe, Stufe und Leben-Anteil bleiben.
+func wechsle_anfuehrer(af: String) -> void:
+	var f := brakk.fortschritt
+	if f == null or not Werte.ego_hat(af) or anfuehrer() == af or spiel.order24 != null:
+		return
+	if kit != null:
+		kit.beenden()
+		kit = null
+	if saeule._zeitlupe > 0.0:
+		saeule._zeitlupe_aus()
+	var faktor_alt := float(Werte.ego_af("leben"))
+	Werte.setze_anfuehrer(af)
+	spiel._protokoll["anfuehrer"] = af
+	f.wechsle_anfuehrer(af, brakk, faktor_alt)
+	match af:
+		"irrtuermer":
+			kit = EgoIrrtuermer.new(self)
+		"sonde7":
+			kit = EgoSonde.new(self)
+	_hand_zeigen = 0.0
+	_feuer = false
+	spiel.melde(tr("Held: %s") % Anfuehrer.name(af), 2.0)
+	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 
 
 ## 20.11.: Hat der Anführer diese Aktion auf irgendeiner Taste?

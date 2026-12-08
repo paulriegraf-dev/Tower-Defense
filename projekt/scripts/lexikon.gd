@@ -1528,10 +1528,8 @@ const ANFUEHRER_SYMBOL := {"irrtuermer": "turm", "sonde7": "stellung", "paul": "
 ## 2.12. (Block K5): Brakk mit seinem Porträt (vorher der Stern), die anderen mit ihrem Symbol, bis ihre Porträts neu sind.
 ## brakk_frei.png = portraet_brakk.png ohne den dunklen Hintergrund.
 func _anfuehrer_bild(a: Dictionary) -> Dictionary:
-	if str(a["id"]) == "brakk":
-		return _einzel(Werte.NEU + "ui/brakk_frei.png", Vector2(48, 48))
-	if str(a["id"]) in ["irrtuermer", "sonde7"]:
-		return _einzel(str(a["portraet"]), Vector2(48, 48))   # 7.12. (Paul): neues Porträt (48 px, wie Brakk)
+	if str(a["id"]) in ["brakk", "irrtuermer", "sonde7"]:
+		return _einzel(str(a["portraet"]), Vector2(48, 48))   # 7.12. (Paul): neue Porträts (48 px); 8.12.: Brakk neu im selben Stil (vorher brakk_frei.png)
 	return {"symbol": str(ANFUEHRER_SYMBOL[str(a["id"])]), "farbe": a["farbe"]}
 
 func _anfuehrer_karten() -> Array:

@@ -10,7 +10,7 @@ extends RefCounted
 ## „genauer“ (Zahlen dazu) steht nur in der Übersicht [I] → Anführer.
 
 const LISTE: Array[Dictionary] = [
-	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 30.11.: neues Brakk-Porträt (brakk_portrait_final_v2, auf 48 px gerastert; vorher bau_brakk.png)
+	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 8.12. (Paul): modernisiert im Stil von Irrtürmer und Sonde 7 (PixelLab, 48 px; vorheriges als portraet_brakk_alt.png)
 		"kurz": "Kommandant des Technoclans.",
 		"perks": ["Figur Brakk [8] für 500", "Alle Bauwerke ohne Grenzen", "Bewährte Regeln"],
 		"nachteile": ["Keine: der Allrounder"],
@@ -35,7 +35,7 @@ const LISTE: Array[Dictionary] = [
 			"Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).",
 			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
 		"erfolg": "ausbilder", "rangliste": true},
-	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond)
+	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
 		"kurz": "Zum Spaß: Wirtschaft und Aufträge.",
 		"perks": ["Je Runde 1–4 Aufträge mit Lohn", "Zinsen bis 100", "Prämien ×1,5", "Abriss gibt immer 100 % zurück"],
 		"nachteile": ["10 statt 15 Leben", "Erdwälle kosten 15", "Pflicht-Aufträge strafen"],

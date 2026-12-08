@@ -1,6 +1,6 @@
 extends Control
 ## Sandbox-Leiste (nur im Sandbox-Modus, nur in der Bauphase): Runde wählen, Gegner der nächsten Welle und
-## Truppen je Fabrik einstellen, Basis versetzen, Checkpoint-Route. 16.11.: im Stil der neuen Oberfläche
+## Truppen je Fabrik einstellen, Basis versetzen, Checkpoint-Route, Anführer wechseln (8.12.). 16.11.: im Stil der neuen Oberfläche
 ## (seit 02.12., UI Block J9: Holo-Tafel, VT323, kleine Gegnerbilder), gezeichnet im UI-Raster (zweifach skaliert). Umschalt + −/+ = 5er-Schritte.
 ## Alte Fassung: _vor_sandbox/sandboxleiste.gd.
 
@@ -27,7 +27,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	_maus = get_local_mouse_position()
-	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 2) * ZEILE + 60.0
+	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 2) * ZEILE + 60.0 + 26.0   # 8.12.: + Anführer
 	size = Vector2(W, h)
 	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA, 36.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
 	queue_redraw()
@@ -97,6 +97,18 @@ func _draw() -> void:
 	var wr := Rect2(6, y, W - 12.0, 11)
 	_chip(wr, "Welle wie im Spiel", spiel.sandbox_gegner.is_empty())
 	_knoepfe.append([wr, func(): spiel.sandbox_gegner = {}])
+	y += 15.0
+	# 8.12. (Paul): Anführer wechseln (Perks sofort; die Figur auf dem Feld wird ausgetauscht)
+	self.draw_rect(Rect2(6, y - 2.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
+	Stil.schreibe(self, Vector2(8, y + 4.0), "Anführer", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
+	y += 9.0
+	var ax := 6.0
+	for af: Array in [["brakk", "Brakk"], ["sonde7", "Sonde 7"], ["irrtuermer", "Irrtürmer"], ["paul", "Paul"]]:
+		var aw := ceilf(Stil.breite(af[1], Stil.KLEIN)) + 7.0
+		var ar := Rect2(ax, y, aw, 10)
+		_chip(ar, af[1], Werte.anfuehrer == af[0])
+		_knoepfe.append([ar, func(): spiel.sandbox_anfuehrer(af[0])])
+		ax += aw + 2.0
 
 
 func _zeile(y: float, typ: String, text: String, wert: String, geaendert: bool, aendere: Callable) -> void:

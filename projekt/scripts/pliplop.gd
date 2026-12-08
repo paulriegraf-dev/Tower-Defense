@@ -8,6 +8,14 @@ extends Node2D
 ## Bild (Platzhalter aus Code, 20.11. Nachtrag): Kugel auf Rad mit kurzem Lauf, je Pfad eigener Aufsatz (Platzhalter.pliplop),
 ## 8 Blickrichtungen, leicht in der Ringfarbe getönt.
 ## Läuft im Takt des Kits (Echtzeit), nicht in eigenem _process. Die HD-Ansicht zeigt das Sprite2D wie jede Figur.
+## 8.12. (Paul): neues Aussehen wie im Normalmodus (PixelLab, `assets/neu/tuerme/pliplop/pliplop_*.png`): je Blatt
+## 8 Zeilen (Blickrichtungen S, SE, E, NE, N, NW, W, SW) × 7 Bilder zu 64 px – rollen (fährt), schuss (kurz nach einem
+## Schuss), stuetzen (steht am Haltepunkt von [X]). Fehlen sie, der alte Platzhalter.
+const NEU_ZELLE := 64
+const NEU_ANKER := Vector2(32, 58)
+const NEU_MASSSTAB := 1.05
+const NEU_BLATT := Platzhalter.PP_NEU
+const NEU_FPS := 10.0
 
 
 const BILD_ZELLE := Platzhalter.PP_ZELLE
@@ -29,6 +37,10 @@ var angedockt := false           # Aufsatz läuft: sitzt am Arm, unsichtbar
 var ueberladen_bis := 0          # [Q] Überladen: bis dahin (ms) doppelt so schnell
 var blick := Vector2.DOWN        # Blickrichtung (2D)
 var _sprite: Sprite2D
+var _neu := false                # 8.12.: neue Blätter da
+var _rollt := false              # in diesem Bild gefahren
+var schuss_ms := -100000         # 8.12.: letzter Schuss (Bild „schuss“)
+static var _blaetter := {}
 
 
 func einrichten(p_spiel: Node, p_kit: EgoIrrtuermer, p: Vector2, p_max_leben: float) -> void:
@@ -44,7 +56,19 @@ func einrichten(p_spiel: Node, p_kit: EgoIrrtuermer, p: Vector2, p_max_leben: fl
 	_sprite.centered = false
 	_sprite.offset = -ANKER
 	_sprite.scale = Vector2.ONE * MASSSTAB
+	_neu = ResourceLoader.exists(NEU_BLATT % "rollen")
+	if _neu:
+		_sprite.texture = _blatt("rollen")
+		_sprite.region_rect = Rect2(0, 0, NEU_ZELLE, NEU_ZELLE)
+		_sprite.offset = -NEU_ANKER
+		_sprite.scale = Vector2.ONE * NEU_MASSSTAB
 	add_child(_sprite)
+
+
+static func _blatt(art: String) -> Texture2D:
+	if not _blaetter.has(art):
+		_blaetter[art] = load(NEU_BLATT % art) if ResourceLoader.exists(NEU_BLATT % art) else null
+	return _blaetter[art]
 
 
 func leer() -> bool:
@@ -116,6 +140,7 @@ func _rollen(dt: float, anfuehrer: Vector2, vorne: Vector2) -> void:
 		var seite := Vector2(-vorne.y, vorne.x)
 		ziel = anfuehrer - (vorne * 0.9 + seite * 0.5).normalized() * float(d["abstand"]) * Werte.ZELLE
 	var weg := ziel - position
+	_rollt = false
 	if weg.length() < Werte.ZELLE * 0.25:
 		return
 	var schritt := weg.limit_length(float(d["tempo"]) * Werte.ZELLE * dt)
@@ -124,6 +149,7 @@ func _rollen(dt: float, anfuehrer: Vector2, vorne: Vector2) -> void:
 	_versuche(Vector2(0.0, schritt.y))
 	if position != vorher:
 		blick = (position - vorher).normalized()
+		_rollt = true
 	# hängt er weit weg fest (Mauer dazwischen), springt er zum Irrtürmer
 	if hier == Vector2.INF and position == vorher and position.distance_to(anfuehrer) > 5.0 * Werte.ZELLE:
 		position = _freier_platz(anfuehrer)
@@ -174,11 +200,30 @@ func _bild_waehlen(kamera: Vector2) -> void:
 		return
 	var w := wrapf(zur_kamera.angle_to(blick), 0.0, TAU)
 	var i := roundi(w / (TAU / 8.0)) % 8
-	var zeile := int(ZEILE[RICHTUNGEN[i]])
-	_sprite.region_rect = Rect2(0, zeile * BILD_ZELLE, BILD_ZELLE, BILD_ZELLE)
-	var tex := Platzhalter.pliplop(kit.pp_ring())   # 20.11. (Nachtrag): Aufsatz je Pfad
-	if _sprite.texture != tex:
-		_sprite.texture = tex
+	if _neu:
+		# 8.12.: Zeilen der neuen Blätter in RICHTUNGEN-Reihenfolge; schießt er gerade, das Schussbild, am Haltepunkt
+		# stützt er sich ab, sonst rollt er (im Stand Bild 0)
+		var art := "rollen"
+		var nr := 0
+		var seit := float(Time.get_ticks_msec() - schuss_ms) / 1000.0
+		if seit < 0.7 * 7.0 / NEU_FPS * 0.5:
+			art = "schuss"
+			nr = mini(6, int(seit * NEU_FPS * 2.0))
+		elif hier != Vector2.INF and not _rollt:
+			art = "stuetzen"
+			nr = 6 if position.distance_to(hier) < Werte.ZELLE * 0.3 else int(Time.get_ticks_msec() / 1000.0 * NEU_FPS) % 7
+		elif _rollt:
+			nr = int(Time.get_ticks_msec() / 1000.0 * NEU_FPS) % 7
+		var tex2 := _blatt(art)
+		if tex2 != null and _sprite.texture != tex2:
+			_sprite.texture = tex2
+		_sprite.region_rect = Rect2(nr * NEU_ZELLE, i * NEU_ZELLE, NEU_ZELLE, NEU_ZELLE)
+	else:
+		var zeile := int(ZEILE[RICHTUNGEN[i]])
+		_sprite.region_rect = Rect2(0, zeile * BILD_ZELLE, BILD_ZELLE, BILD_ZELLE)
+		var tex := Platzhalter.pliplop(kit.pp_ring())   # 20.11. (Nachtrag): Aufsatz je Pfad
+		if _sprite.texture != tex:
+			_sprite.texture = tex
 	var farbe: Color = kit.pp_farbe()
 	_sprite.modulate = Color.WHITE.lerp(farbe, 0.25) if not leer() else Color(0.5, 0.5, 0.55)
 	if ueberladen():

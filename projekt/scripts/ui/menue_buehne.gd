@@ -49,8 +49,13 @@ const VT_GROESSE := 1.8          # Maßstab der kleinen Verteidigung (sie steht 
 ## ist), 11–12 unbenutzt.
 const BRAKK_RUHE_FPS := 2.6      # 2.12. (Block Q1): eine Ruhe-Schleife ≈ 3,4 s
 const BRAKK_HEBEN := [9, 10]
-const BRAKK_HEBEN_STUFEN := 24   # so fein wird zwischen den Bildern überblendet
-const ARM_SEK := 0.6             # so lange hebt bzw. senkt Brakk den Arm (2.12.: vorher 0,15)
+const BRAKK_HEBEN_STUFEN := 48   # so fein wird zwischen den Bildern überblendet (8.12.: vorher 24, jetzt mehr Bilder)
+const ARM_SEK := 0.6             # so lange hebt Brakk den Arm (2.12.: vorher 0,15)
+## 8.12. (Paul: „abgehackt“ beim Senken): Zwischenbilder des Arms (brakk_senken.png, PixelLab, 5 × 96 px: von der Konsole
+## hinunter bis kurz vor die Ruhe) – sie stehen zwischen Ruhebild und Pose 4, überblendet wird nur noch zwischen
+## Nachbarbildern. Senken langsamer als Heben und weich auslaufend.
+const ARM_SEK_AB := 1.0
+const BRAKK_SENKEN := "brakk_senken.png"
 const HUEGEL := [[0.04, 0.392, 9.0, 3.0], [0.22, 0.388, 12.0, 4.0], [0.4, 0.398, 7.0, 2.2], [0.55, 0.39, 11.0, 3.2],
 	[0.47, 0.42, 5.0, 1.4], [0.0, 0.452, 6.0, 1.8], [0.62, 0.405, 8.0, 2.4]]   # [Bild-x, Bild-y, Radius, Höhe]
 ## Szene „klippe“: Kamera höher und steiler, Talboden tief unten, die Verteidigung auf einer Anhöhe (Höhe KL_SPIEL_Y).
@@ -1888,7 +1893,7 @@ func _figuren_weiter(delta: float) -> void:
 		var wer: Dictionary = _figuren[randi() % _figuren.size()]
 		if wer["art"] != "brakk":   # 2.12. (Block Q1): Brakk bleibt ruhig stehen
 			wer["regung"] = 1.4
-	_arm = UiBewegung.naeher(_arm, arm_ziel, delta, ARM_SEK)
+	_arm = UiBewegung.naeher(_arm, arm_ziel, delta, ARM_SEK if arm_ziel > _arm else ARM_SEK_AB)
 	for f: Dictionary in _figuren:
 		var b: Sprite3D = f["b"]
 		var r: float = f["regung"]
@@ -1931,6 +1936,15 @@ func _arm_blende(f: Dictionary, ruhe: int) -> void:
 			_arm_bilder.append(_arm_blatt.get_region(Rect2i(i * z, 0, z, z)))
 		if (_arm_bilder[0] as Image).get_data() == (_arm_bilder[1] as Image).get_data():
 			_arm_bilder.remove_at(0)
+		var senken := _tex(BRAKK_SENKEN)   # 8.12.: Zwischenbilder (Ruhe-nah zuerst) vor Pose 4
+		if senken != null:
+			var sb := senken.get_image()
+			if sb.is_compressed():
+				sb.decompress()
+			sb.convert(Image.FORMAT_RGBA8)
+			var n := sb.get_width() / z
+			for j in n:
+				_arm_bilder.insert(j, sb.get_region(Rect2i((n - 1 - j) * z, 0, z, z)))
 	var stufe := roundi(UiBewegung.weich(_arm) * BRAKK_HEBEN_STUFEN)
 	if stufe * 100 + ruhe != _arm_stand:
 		_arm_stand = stufe * 100 + ruhe

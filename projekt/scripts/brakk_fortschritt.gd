@@ -920,6 +920,28 @@ static func stapeln(schluessel: String, werte: Array, std: Variant) -> Variant:
 	return mx
 
 
+## 8.12. (Paul): Held im Übungsgelände wechseln – Ringe bleiben (Stufen in die Form des neuen Helden übertragen), das
+## Leben folgt dem Leben-Faktor des neuen Helden (Anteil bleibt). `faktor_alt` = Werte.ego_af("leben") des alten Helden,
+## Werte.anfuehrer steht schon auf dem neuen.
+func wechsle_anfuehrer(af: String, brakk: Kommandant, faktor_alt: float) -> void:
+	if anfuehrer == "irrtuermer" and af != "irrtuermer":
+		for i in ringe.size():
+			ring_stufen[ringe[i]] = maxi(int(ring_stufen.get(ringe[i], 0)), maxi(1, satz_stufe("held", i)))
+	anfuehrer = af
+	if af == "irrtuermer":
+		for i in ringe.size():
+			if i >= held_st.size():
+				held_st.append(maxi(1, int(ring_stufen.get(ringe[i], 1))))
+				held_bez.append(int(RING_PREISE[0]))
+				held_runde.append(-1)
+	wechsel_rest = 0.0
+	var anteil := clampf(brakk.leben / maxf(1.0, brakk.max_leben), 0.05, 1.0)
+	var plus := brakk.max_leben - basis_leben
+	basis_leben = basis_leben / maxf(0.01, faktor_alt) * float(Werte.ego_af("leben"))
+	brakk.max_leben = basis_leben + plus
+	brakk.leben = brakk.max_leben * anteil
+
+
 ## Gespeicherter Stand der Sätze (Zwischenstand).
 func saetze_speichern() -> Dictionary:
 	return {"held_st": Array(held_st), "held_bez": Array(held_bez), "held_runde": Array(held_runde), "pp_ringe": Array(pp_ringe),

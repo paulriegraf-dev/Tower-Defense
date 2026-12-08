@@ -98,6 +98,8 @@ func _bilder(ordner: String) -> void:
 					var q := Vector2i(p) + Vector2i(dx, dy)
 					if q.x >= 0 and q.y >= 0 and q.x < c and q.y < c and img.get_pixel(q.x, q.y).a > 0.0:
 						nah = true
+			if was == "holo":
+				nah = true   # 8.12.: der Holo-Ring steht frei über der Hand
 			pruefe(drin and nah, "%s: Anker %s %s im Bild, an der Figur" % [name, was, str(p)])
 		# Ärmel: unten in der vergrößerten Zelle Bildpunkte (sonst wäre nichts verlängert)
 		var z0 := (liste[0] as ImageTexture).get_image()

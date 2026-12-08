@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 99     # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 100    # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -1312,15 +1312,15 @@ const EGO_TASTEN: Array[String] = ["links", "rechts", "Q", "E", "R", "V", "X", "
 ## 7.12. (Block B1, Paul 7.12.): Größe der Ego-Bilder je Held (HeldWaffenbild) – Faktor auf den Waffen-Bildpunkt der
 ## Ego-Sicht, auf ganze Bildschirmpunkte gerundet. Sonde 7: MP und Schrotflinte groß und wuchtig, etwa so viel Bild wie
 ## Brakks zwei Pistolen zusammen. Platzhalter, Paul stellt nach.
-const EGO_HELD_MASSSTAB := {"sonde7": 0.85, "irrtuermer": 1.2}
+const EGO_HELD_MASSSTAB := {"sonde7": 1.15, "irrtuermer": 1.2}   # 8.12. (Paul): Sonde 7s Waffen größer (vorher 0,85)
 const EGO_TASTEN_NAME := {"links": "Linksklick", "rechts": "Rechtsklick", "shift": "Shift", "leertaste": "Leertaste"}
 
 
 ## 20.11.: Irrtürmer – Mauern und Gefährte (scripts/ego_irrtuermer.gd, scripts/pliplop.gd). Felder in Feldern, Zeiten in
 ## Sekunden (Echtzeit). Schaden des Prellbolzens und des PliPlop wächst mit der Stufe wie Brakks (BrakkFortschritt.schaden_faktor).
 const IRRTUERMER := {
-	"bolzen": {"schaden": 13.0, "takt": 0.42, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # 20.11. (Paul): Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
-		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
+	"bolzen": {"schaden": 18.0, "takt": 0.6, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # 20.11. (Paul): Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
+		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # 8.12. (Paul: weniger Angriffstempo): Takt 0,42 → 0,6 s, Schaden 13 → 18 (Schaden je Sekunde ≈ 30 wie vorher); platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
 	"hack": {"weite": 4.0, "tempo": 0.6, "mal": 1.0},   # Reichweite, Lauftempo beim Halten, Faktor auf den Schaden des gehackten Schusses
 	"ueberladen": {"sek": 6.0, "abkling": 15.0, "mal": 2.0},
 	# 7.12. (Block B3, Paul 7.12.): [R] Cockpit – einmal je Runde ein Zufallsturm (nie zweimal derselbe hintereinander),
@@ -1373,8 +1373,10 @@ const SONDE7 := {
 	# 7.12. (B1): Bezugsschaden der Ring-Wirkungen an Schub und Teleport (früher Schaden des Energiebündels).
 	"hand": {"buendel_schaden": 34.0},
 	# 7.12. (Block B1, Paul 7.12.) Platzhalter: Maschinenpistole links – Schaden je Schuss, Takt (s), Streuung (Grad),
-	# Weite (Felder). Kein Magazin; trägt den aktiven Ring (Effekt und „schaden“ der Ringstufe).
-	"mp": {"schaden": 8.0, "takt": 0.12, "streuung": 1.5, "weite": 14.0},
+	# Weite (Felder). Trägt den aktiven Ring (Effekt und „schaden“ der Ringstufe).
+	# 8.12. (Paul): mit Magazin – „magazin“ Schuss, dann „nachladen“ s (leer von selbst, [R] gibt es nicht: R ist der
+	# Luftschlag). Schaden vorher 8: mit der Ladepause bleibt der Schaden je Sekunde über ein Magazin gleich (≈ 65).
+	"mp": {"schaden": 10.0, "takt": 0.12, "streuung": 1.5, "weite": 14.0, "magazin": 40, "nachladen": 1.4},
 	# 7.12. (Block B1, Paul 7.12.) Platzhalter: Laser rechts (halten) – setzt sich auf den ersten Gegner unter dem
 	# Fadenkreuz und folgt ihm, solange er sichtbar ist; Hitze siehe „hitze“.
 	"laser": {"schaden": 7.0, "takt": 0.1, "weite": 12.0},

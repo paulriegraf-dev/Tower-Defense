@@ -154,6 +154,69 @@ func klang(neu: String, alt: String = "", alt_db: float = 0.0, ab: float = 0.0) 
 		Ton.spiele(ego.spiel, alt, alt_db)
 
 
+## 8.12. (Paul): Holo-Ring wie Brakks Hologramm im Startmenü – ein Strahl wächst vom Emitter `von` zum Punkt `zu`, dort
+## entfaltet sich der Ring (Symbol, zwei kreisende Bahnen, Abtastzeilen, Name). `k` 0..1 = Auf- und Abbau.
+func male_holo_ring(von: Vector2, zu: Vector2, k: float, ring: String, px: float) -> void:
+	if k <= 0.0 or von == Vector2.INF:
+		return
+	var ci := ego._bild
+	var farbe := ego._ring_farbe(ring) if ring != "" else EgoModus.LICHT
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	var strahl := clampf(k / 0.45, 0.0, 1.0)
+	var auf := clampf((k - 0.35) / 0.65, 0.0, 1.0)
+	var spitze := von.lerp(zu, strahl)
+	var breit := 9.0 * px * auf + 2.0 * px
+	ci.draw_colored_polygon(PackedVector2Array([von, spitze + Vector2(-breit, 0), spitze + Vector2(breit, 0)]), Color(farbe, 0.16 * strahl))
+	ci.draw_line(von, spitze, Color(farbe.lightened(0.4), 0.55 * strahl), maxf(1.0, px * 0.5))
+	ci.draw_circle(von, 2.5 * px, Color(farbe.lightened(0.5), 0.8 * strahl))
+	if auf <= 0.0:
+		return
+	var flackern := 0.85 + 0.15 * sin(jetzt * 23.0) * sin(jetzt * 7.0)
+	var r := 11.0 * px * (0.3 + 0.7 * auf)
+	for i in 2:
+		var w := jetzt * (2.2 if i == 0 else -1.6)
+		var pts := PackedVector2Array()
+		for j in 25:
+			var a := TAU * j / 24.0
+			pts.append(zu + Vector2(cos(a) * r * 1.25, sin(a) * r * 0.42).rotated(w * 0.15) + Vector2(0, (i - 0.5) * 3.0 * px))
+		ci.draw_polyline(pts, Color(farbe, 0.55 * auf * flackern), maxf(1.0, px * 0.5))
+	ci.draw_circle(zu, r, Color(farbe, 0.12 * auf))
+	if ring != "":
+		ego._male_ring(ci, zu, 7.0 * px * (0.4 + 0.6 * auf), ring, auf * flackern)
+	var y := zu.y - r
+	while y < zu.y + r:   # Abtastzeilen
+		var dx := sqrt(maxf(0.0, r * r - (y - zu.y) * (y - zu.y)))
+		ci.draw_line(Vector2(zu.x - dx, y), Vector2(zu.x + dx, y), Color(farbe.lightened(0.6), 0.10 * auf), 1.0)
+		y += 3.0 * px * 0.5 + 2.0
+	if ring != "" and auf >= 1.0:
+		_holo_schrift(ci, zu + Vector2(0, r + 9.0 * px * 0.6), EgoModus.ring_kurz(ring), farbe)
+
+
+static func _holo_schrift(ci: CanvasItem, p: Vector2, t: String, farbe: Color) -> void:
+	var stil := preload("res://scripts/ui/ui_stil.gd")
+	stil.holo = true
+	stil.schreibe_mittig(ci, p, t, 16, Color.WHITE.lerp(farbe, 0.4))
+	stil.holo = false
+
+
+## 8.12.: Ring-Wechsel erkannt (Mausrad/Ringtausch) – seit wann (ms); `idx` = jetzt gewählter Ring des Held-Satzes.
+var _ring_idx := -1
+var _ring_ms := -100000
+
+
+func ring_wechsel_ms() -> int:
+	var f := ego.brakk.fortschritt
+	if f == null:
+		return -100000
+	var idx := f.gewaehlt * 100 + f.ringe.size()
+	if _ring_idx == -1:
+		_ring_idx = idx
+	elif idx != _ring_idx:
+		_ring_idx = idx
+		_ring_ms = Time.get_ticks_msec()
+	return _ring_ms
+
+
 func gefallen() -> void:
 	pass
 
