@@ -30,7 +30,8 @@ func _initialize() -> void:
 	if a.size() >= 4:
 		dauer = float(a[3])
 	DirAccess.make_dir_recursive_absolute(ordner)
-	DisplayServer.window_set_size(Vector2i(1280, 720))
+	var gr := OS.get_environment("TD_FENSTER")   # z. B. 1920x1080 (Standard 1280x720)
+	DisplayServer.window_set_size(Vector2i(int(gr.split("x")[0]), int(gr.split("x")[1])) if gr.contains("x") else Vector2i(1280, 720))
 	Engine.max_fps = 30
 	BrakkTutorial.erzwingen = false
 	BrakkTutorial.direkt = szene in ["wechsel", "terminal"]   # Übungsgelände ohne Frage (wie Startmenü → Tutorial)
@@ -102,13 +103,30 @@ func _szene() -> void:
 			ego._feuer = true
 			if ego.kit is EgoSonde:
 				(ego.kit as EgoSonde)._links = true
-		"schrot", "sondengewehr", "luftschlag":
-			# Sonde 7: Rufwaffe in der Hand, dann feuern
+		"schrot", "schildpistole", "luftschlag":
+			# Sonde 7: Waffe in der Hand, dann feuern (Schild und Pistole: ab 1,2 s Schild hoch, bei 2 s Schildstoß)
 			if _schritt == 0 and ego.kit is EgoSonde:
 				_schritt = 1
 				(ego.kit as EgoSonde)._rufe(szene)
 			if t > 0.8 and ego.kit is EgoSonde:
-				(ego.kit as EgoSonde)._links = fmod(t, 1.0) < 0.15
+				var ks := ego.kit as EgoSonde
+				ks._links = fmod(t, 1.0) < 0.15 if szene != "schildpistole" else fmod(t, 0.4) < 0.1
+				if szene == "schildpistole":
+					ks._rechts = t > 1.2 and t < 2.4
+					if t > 2.0 and _schritt == 1:
+						_schritt = 2
+						ks._schildstoss()
+		"mpleer":
+			# Sonde 7: MP feuert, die Energiezelle leert sich
+			if ego.kit is EgoSonde:
+				(ego.kit as EgoSonde)._links = true
+		"laser":
+			if ego.kit is EgoSonde:
+				(ego.kit as EgoSonde)._rechts = true
+		"teleport":
+			if ego.kit is EgoSonde:
+				(ego.kit as EgoSonde)._tele_vorschau = true
+				ego.nick = -0.25
 		"ring":
 			if (t > 0.4 and _schritt == 0) or (t > 2.2 and _schritt == 1):
 				_schritt += 1
@@ -119,6 +137,41 @@ func _szene() -> void:
 				var kit := ego.kit as EgoIrrtuermer
 				kit._hack_ziel = {"art": "pliplop", "zelle": Karte.KEINE}
 				kit._hack = true
+		"ueberladen":
+			# 8.12.: Irrtürmer [Q] – Auslösung, dann beide Finger im Dauerfeuer
+			if ego.kit is EgoIrrtuermer:
+				var ki := ego.kit as EgoIrrtuermer
+				if t > 0.3 and _schritt == 0:
+					_schritt = 1
+					ki._ueberladen_rest = 0.0
+					ki.aktion("ueberladen", true)
+				if t > 0.5 and _schritt == 1:
+					_schritt = 2
+					ki.aktion("prellbolzen", true)
+		"strahl":
+			# 8.12.: Irrtürmer – Linksklick halten (Dreischuss, dann laden), bei 2,2 s loslassen = Fingerstrahl
+			if ego.kit is EgoIrrtuermer:
+				var ki := ego.kit as EgoIrrtuermer
+				if t > 0.3 and _schritt == 0:
+					_schritt = 1
+					ki.aktion("hack", true)   # 8.12.: Rechtsklick ohne Hack-Ziel lädt
+				if t > 2.2 and _schritt == 1:
+					_schritt = 2
+					ki.aktion("hack", false)
+		"treppe":
+			# 8.12.: Lichttreppe [E] – nur die Handgeste (Aufbau künstlich laufen lassen)
+			if t > 0.4 and t < 1.6:
+				ego.lichtwerk._treppe_aufbau = t - 0.4
+			elif t >= 1.6:
+				ego.lichtwerk._treppe_aufbau = -1.0
+		"turmwahl":
+			# 8.12.: Brakk-Modus – [4] Turm mit Turmwahl-Liste, bei 1,2 s Mausrad weiter
+			if t > 0.4 and _schritt == 0:
+				_schritt = 1
+				spiel.waehle(Karte.TURM)
+			if t > 1.2 and _schritt == 1:
+				_schritt = 2
+				spiel.brakk_turm_wechseln(2)
 		"terminal":
 			# Übungsgelände: Ringe-Tafel des Lichtterminals mit „Held üben“, dann Sonde 7
 			if t > 4.0 and _schritt == 0:

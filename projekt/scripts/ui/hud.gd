@@ -33,6 +33,7 @@ const WUNSCH_KACHELN := [
 	["pliplop", "pliplop", "9", "PliPlop 3cK", "Klick auf ein freies Feld: Einzelwall und PliPlop in einem. Steht allein, mehrere erlaubt."],
 	["truppen", "truppenturm", "0", "Truppenturm", "Auf einen Erdwall mit zwei freien Nachbarwällen (in einer Mauer oder an einer Ecke)."],
 ]
+const WUNSCH_IN_LEISTE := false   # 8.12. (Paul): PliPlop und Truppenturm nur noch in der [4]-Tafel
 const KACHEL_B := 28.0
 const KACHEL_H := 40.0
 const KACHEL_ABSTAND := 3.0
@@ -178,6 +179,7 @@ class Kachel extends Button:
 	var preis_farbe := Color.WHITE
 	var gewaehlt := false
 	var bild: Texture2D        # Bausymbol (assets/neu/ui/bau_*.png, PixelLab 16.11.); ohne Bild das gezeichnete Symbol
+	var portraet: Texture2D    # 8.12. (Paul): Held in Slot [8] – Porträt sauber ins Sechseck gesetzt (statt bild)
 
 	func _draw() -> void:
 		var drueber := is_hovered() and not disabled
@@ -192,7 +194,23 @@ class Kachel extends Button:
 			farbe = Stil.LEUCHT
 		elif disabled:
 			farbe = Stil.TEXT_BLASS.darkened(0.35)
-		if bild != null:
+		if portraet != null:
+			var ton_p := Color.WHITE
+			if disabled:
+				ton_p = Color(0.42, 0.44, 0.5)
+			elif gewaehlt:
+				ton_p = Color(1.1, 1.15, 1.2)
+			# 8.12. (Paul: „Porträts glatt machen“): das Porträt füllt das innere Sechseck, an dessen Kante beschnitten –
+			# vergrößert und gefiltert (Mipmaps), damit keine ungleich großen Pixel und kein überstehendes Quadrat entstehen
+			var ecken := Stil.sechseck(m, 23.0, 27.0)
+			var uv := PackedVector2Array()
+			for q: Vector2 in ecken:
+				uv.append(Vector2(0.5, 0.52) + (q - m) / 28.0)
+			draw_colored_polygon(ecken, ton_p, uv, portraet)
+			var rand_p := ecken.duplicate()
+			rand_p.append(ecken[0])
+			draw_polyline(rand_p, Stil.METALL_DUNKEL, 1.0, true)
+		elif bild != null:
 			var ton := Color.WHITE
 			if disabled:
 				ton = Color(0.42, 0.44, 0.5)
@@ -362,8 +380,14 @@ func baue_kacheln() -> void:
 		var fb := "res://assets/neu/ui/bau_%s.png" % Werte.figur()   # 8.12. (Paul): eigenes Kachelbild (aus dem Porträt)
 		if ResourceLoader.exists(fb):
 			(kacheln[Karte.KOMMANDANT] as Kachel).bild = load(fb)
-	# 21.11. (Paul): Irrtürmer – eigene Kacheln für PliPlop und Truppenturm
-	for eintrag: Array in WUNSCH_KACHELN:
+	if kacheln.has(Karte.KOMMANDANT):
+		var kk: Kachel = kacheln[Karte.KOMMANDANT]
+		kk.portraet = portraet_glatt(Werte.figur())
+		if kk.portraet != null:
+			kk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# 21.11. (Paul): Irrtürmer – eigene Kacheln für PliPlop und Truppenturm. 8.12. (Paul): nicht mehr extra in der Leiste –
+	# beide stehen in der Formen-Tafel von [4] bei den anderen Türmen (dort mit Preis); [9] und [0] wählen sie weiter direkt.
+	for eintrag: Array in (WUNSCH_KACHELN if WUNSCH_IN_LEISTE else []):
 		if (eintrag[0] == "pliplop" and not Werte.pliplop()) or (eintrag[0] == "truppen" and not Werte.truppenturm()):
 			continue
 		var k := Kachel.new()
@@ -381,6 +405,30 @@ func baue_kacheln() -> void:
 		k.pressed.connect(spiel.waehle_turm.bind(eintrag[0]))
 		_konsole.add_child(k)
 		wunsch_kacheln.append(k)
+
+static var _portraets := {}
+
+
+## 8.12. (Paul): Porträt eines Helden für die Kachel – viermal vergrößert (scharfe Pixel) und mit Mipmaps, damit es
+## gefiltert verkleinert glatt aussieht, egal bei welcher Bildschirmgröße. null = kein Porträt.
+static func portraet_glatt(held: String) -> Texture2D:
+	if _portraets.has(held):
+		return _portraets[held]
+	var pfad := "res://assets/neu/ui/portraet_%s.png" % held
+	var tex: Texture2D = null
+	if ResourceLoader.exists(pfad):
+		var img: Image = (load(pfad) as Texture2D).get_image()
+		if img != null:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
+	_portraets[held] = tex
+	return tex
+
 
 func _flaeche(malen: Callable) -> Malflaeche:
 	var f := Malflaeche.new()
@@ -553,11 +601,12 @@ func _aktualisiere_kacheln() -> void:
 		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # 25.11. (N1): Formtürme haben keine eigene Kachel
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])   # 18.11.: nur bei Änderung
 	for k: Kachel in wunsch_kacheln:   # 21.11. (Paul): PliPlop / Truppenturm
-		var preis: int = Werte.KOSTEN_PLIPLOP if k.art == "pliplop" else Werte.KOSTEN_TURM
+		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # 8.12. (F2): steigender Preis, höchstens drei
+		var voll := preis < 0
 		k.visible = not _angreifer
-		k.preis = str(preis)
-		k.preis_farbe = (Stil.GOLD if s.budget >= preis else Stil.WARN) if ab_welle_2 else Stil.TEXT_BLASS
-		k.disabled = (phase != BAU and not (phase == KAMPF and s.darf_in_welle(Karte.TURM))) or not ab_welle_2 or _angreifer or s.herausforderung_sperrt(Karte.TURM) != "" or (s.tutorial != null and s.tutorial.sperrt_bau(Karte.TURM) != "")
+		k.preis = tr("max") if voll else str(preis)
+		k.preis_farbe = (Stil.GOLD if s.budget >= preis and not voll else Stil.WARN) if ab_welle_2 else Stil.TEXT_BLASS
+		k.disabled = voll or (phase != BAU and not (phase == KAMPF and s.darf_in_welle(Karte.TURM))) or not ab_welle_2 or _angreifer or s.herausforderung_sperrt(Karte.TURM) != "" or (s.tutorial != null and s.tutorial.sperrt_bau(Karte.TURM) != "")
 		k.gewaehlt = s.werkzeug == Karte.TURM and str(s.turm_wunsch) == k.art
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])
 	start.disabled = phase != BAU or (s.tutorial != null and s.tutorial.sperrt_start())   # 25.11. (N4): Start nur im Schritt „Welle starten“
@@ -1092,8 +1141,23 @@ func _male_formen(ci: Control) -> void:
 		var nx := r.get_center().x - Stil.titel_breite(info[0], Stil.KLEIN) / 2.0
 		Stil.titel(ci, Vector2(nx, r.end.y - 16.0), info[0], Stil.KLEIN, farbe if an or drueber else Color.WHITE)
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 7.0), info[1], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
+		# 8.12. (Paul): Preis je Turm oben rechts am Kärtchen (nicht alle kosten gleich viel)
+		var preis := _form_preis(art)
+		if preis != "":
+			var leisten: bool = preis == "max" or spiel.budget >= int(preis)
+			Stil.preisschild(ci, Vector2(r.end.x - Stil.breite(preis, Stil.KLEIN) / 2.0 - 6.0, r.position.y + 6.0), preis, Stil.GOLD if leisten else Stil.WARN)
 	if _form_unter >= 0 and _form_unter < liste.size():
 		_male_form_tipp(ci, str(liste[_form_unter][0]))
+
+
+## 8.12. (Paul): Preis einer Form in der Tafel ("" = keiner, "max" = Grenze erreicht).
+func _form_preis(art: String) -> String:
+	if art == "pliplop":
+		var pp := Werte.pliplop_preis(spiel.pliplop_zahl())
+		return "max" if pp < 0 else str(pp)
+	if art.begins_with("schild"):
+		return str(Werte.KOSTEN_GENERATOR)
+	return str(spiel.kosten(Karte.TURM))
 
 
 ## 02.12. (Block J2): Tooltip über dem Kärtchen – Name, was die Form braucht, und was die Schraffur heißt.

@@ -46,6 +46,9 @@ var stuetzen: Dictionary = {}      # Turm-Zelle -> die Erdwälle, die ihn stütz
 var stuetze_von: Dictionary = {}   # Erdwall -> Zelle des Turms, den er stützt (jeder Wall stützt höchstens einen)
 var turm_schaden: Dictionary = {}  # Turm-Zelle -> Schaden durch Myr-Drohnen in dieser Runde
 var plop_rest := 0.0               # 7.12. (Paul 7.12., F1): Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
+var pp_preis: Dictionary = {}      # 8.12. (F2): PliPlop-Zelle -> was er beim Bau gekostet hat (Erstattung; zieht beim Umsetzen mit)
+var pp_ko: Dictionary = {}         # 8.12. (F2): PliPlop-Zelle -> true: Breitwalze gefallen, bis Rundenende K.o.
+var pp_neben: Dictionary = {}      # 8.12. (Paul): PliPlop-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
 var posten: Dictionary = {}        # Stellungs-Zelle -> Einheit, die darauf steht
 var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin gehören (unterwegs oder schon drin)
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
@@ -468,6 +471,9 @@ func entferne(z: Vector2i) -> void:
 	turm_faehigkeit.erase(z)
 	turm_stufe4.erase(z)   # 7.12. (I1)
 	turm_werkstatt.erase(z)   # 7.12. (I2)
+	pp_preis.erase(z)   # 8.12. (F2)
+	pp_ko.erase(z)
+	pp_neben.erase(z)
 	magnet_richtung.erase(z)
 	mg_stufe.erase(z)
 	mg_wahl.erase(z)
@@ -737,7 +743,7 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	var stufe := int(turm_stufe.get(z, 1))
 	var kommando := kommando_bonus.has(z)   # 7.12. (Paul 7.12., I1): Kommandozentrale in der Nähe – eine Stufe höher
 	if art == "pliplop":   # 20.11. (Paul): Werte je Pfad und Stufe aus Werte.PLIPLOP_TURM
-		var pfad: Dictionary = Werte.PLIPLOP_TURM.get(str(turm_faehigkeit.get(z, "")), {})
+		var pfad: Dictionary = Werte.PLIPLOP_TURM.get(Werte.pp_pfad(str(turm_faehigkeit.get(z, ""))), {})   # 8.12.: alte Schlüssel umgedeutet
 		if stufe >= 2 and not pfad.is_empty():
 			wert = (pfad["stufen"][clampi(stufe - 2, 0, 2)] as Dictionary).get(schluessel, wert)
 		if schluessel == "reichweite" and wert != null:
@@ -854,6 +860,9 @@ func pruefe_stuetzen() -> void:
 			turm_faehigkeit.erase(z)
 			turm_stufe4.erase(z)   # 7.12. (I1)
 			turm_werkstatt.erase(z)   # 7.12. (I2)
+			pp_preis.erase(z)   # 8.12. (F2)
+			pp_ko.erase(z)
+			pp_neben.erase(z)
 	for z: Vector2i in ausbau:
 		if ausbau[z] != TURM:
 			continue

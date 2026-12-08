@@ -612,7 +612,8 @@ func _sonde() -> void:
 	var tafel := o.tafeln.protokoll.filter(func(t: Dictionary) -> bool: return str(t["art"]) == "herausforderer")
 	pruefe(s != null and h.ist_sonde() and not o.nemesis.personen.has(h.person) and not tafel.is_empty() and str(tafel.back()["titel"]) == "Sonde 7 · Kommandantin"
 		, "Sonde 7 tritt selbst an: eigener Datensatz, Banner „Sonde 7 · Kommandantin“ (Zeile „Befehl 24 – ich übernehme selbst.“)")
-	pruefe(s.bild != null and not h.einheit._sprite.visible, "Platzhalter-Figur: ihr Bild statt des Truppenblatts")
+	pruefe(h.einheit._sprite.visible and h.einheit._sprite.texture != null and str(h.einheit._sprite.texture.resource_path).contains("sonde7") or (h.einheit._sprite.visible and s.bild == null and float(h.einheit.get_meta("treffer_radius", 0.0)) > 0.4),
+		"8.12.: Sonde 7 als Spielfigur (Blatt aus F1, größere Trefferfläche) statt des Platzhalter-Kopfs")
 	# Akku: 6 s Luft, 2 s Boden
 	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
 	s._akku = 0.0

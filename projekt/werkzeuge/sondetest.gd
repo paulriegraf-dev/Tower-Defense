@@ -237,21 +237,19 @@ func _schrot() -> void:
 			ego.nick = -0.3
 			g = _gegner_vor(0.3)
 			kit._rufe("schrot")
-			pruefe(kit.waffe == "schrot", "Schrotflinte gerufen (Magazin %d)" % kit.magazin)
+			kit._wechsel_t = 1.0
+			pruefe(kit.waffe == "schrot", "Schrotflinte gewechselt (Magazin %d)" % int(kit.munition.get("schrot", 0)))
 			maus(false, true)
 			weiter()
 		1:
 			# Einzelschüsse links, bis das Magazin halb leer ist
-			if kit.magazin <= 4 or kit.waffe != "schrot" or ms() > 6000:
+			if int(kit.munition.get("schrot", 0)) <= 4 or kit.waffe != "schrot" or ms() > 6000:
 				maus(false, false)
 				pruefe(true, "Einzelschüsse aus 0,3 Feldern ohne Absturz (Gegner %s)" % ("tot" if not is_instance_valid(g) or g._tot else "lebt, %d Leben" % roundi(g.leben)))
 				weiter()
 		2:
 			if ms() > 300:
-				if kit.waffe != "schrot":
-					kit.cd.clear()
-					kit._nachladen = 0.0
-					kit._rufe("schrot")
+				_schrot_bereit()
 				g = _gegner_vor(0.3, "schwarm")
 				maus(true, true)   # Magazin-Dump mit Rückstoß
 				weiter()
@@ -259,20 +257,17 @@ func _schrot() -> void:
 			if ms() > 100:
 				maus(true, false)
 			if ms() > 2500:
-				pruefe(kit.waffe == "", "Magazin-Dump aus 0,3 Feldern ohne Absturz (Höhe jetzt %.2f, oben=%s)" % [ego.hoehe, ego.brakk.oben])
+				pruefe(kit.waffe == "schrot" and (kit._laedt("schrot") or int(kit.munition.get("schrot", 0)) == int(Werte.SONDE7["schrot"]["magazin"])),
+					"Magazin-Dump aus 0,3 Feldern ohne Absturz, Schrotflinte bleibt und lädt nach (Höhe jetzt %.2f, oben=%s)" % [ego.hoehe, ego.brakk.oben])
 				weiter()
 		4:
 			# Dump direkt auf den Gegner im selben Punkt (Abstand 0)
-			kit.cd.clear()
-			kit._nachladen = 0.0
 			_stelle(start_zelle)
-			kit._rufe("schrot")
+			_schrot_bereit()
 			g = _gegner_vor(0.0)
 			ego.nick = -1.4   # senkrecht nach unten
 			kit._rechts_druck()
-			kit._rufe("schrot")
-			kit.cd.clear()
-			kit._rufe("schrot")
+			_schrot_bereit()
 			kit._schrot(8)
 			pruefe(true, "Abstand 0 und Blick senkrecht nach unten ohne Absturz")
 			weiter()
@@ -293,15 +288,24 @@ func _schrot() -> void:
 			ego._setze_fuss(ziel.position - Vector2(0.3 * Werte.ZELLE, 0.0))
 			ego.gier = -PI / 2.0
 			ego.nick = -0.4
-			kit.cd.clear()
-			kit._nachladen = 0.0
 			if kit.waffe != "schrot":
-				kit._rufe("schrot")
+				_schrot_bereit()
 			if Engine.get_process_frames() % 20 == 0:
 				maus(true, true)
 				maus(true, false)
 			else:
 				maus(false, true)
+
+
+## 8.12.: Schrotflinte in der Hand, voll, ohne Wechselsperre.
+func _schrot_bereit() -> void:
+	kit._nachladen = 0.0
+	kit._wechsel_rest = 0.0
+	if kit.waffe != "schrot":
+		kit._rufe("schrot")
+	kit._w_laden.erase("schrot")
+	kit.munition["schrot"] = int(Werte.SONDE7["schrot"]["magazin"])
+	kit._wechsel_t = 1.0
 
 
 # ------------------------------------------------------------------ 7.12. (Block B1)
@@ -437,33 +441,70 @@ func _b1() -> void:
 				pruefe(false, "Schild endet nicht")
 				weiter()
 		5:
-			# Sondengewehr: Treffer mit Fläche – ein Gegner direkt, einer daneben (nicht auf der Linie)
-			kit.cd.clear()
-			kit._nachladen = 0.0
-			kit._rufe("sondengewehr")
-			pruefe(kit.waffe == "sondengewehr", "Sondengewehr gerufen")
+			# 8.12. (Paul): Waffen frei wechseln mit Sperre; Schild und Pistole statt Sondengewehr
+			pruefe(not Werte.SONDE7.has("sondengewehr") and Werte.SONDE7_WAFFEN.has("schildpistole") and Werte.ANFUEHRER_EGO["sonde7"]["tasten"]["X"] == "schildpistole",
+				"Schild und Pistole auf X statt Sondengewehr")
+			kit._wechsel_rest = 0.0
+			if kit.waffe != "":
+				kit._wechsel_zu("")
+				kit._wechsel_rest = 0.0
+			kit._rufe("schildpistole")
+			pruefe(kit.waffe == "schildpistole" and kit._wechsel_rest > 0.0, "Wechsel zu Schild und Pistole, Sperre läuft (%.1f s)" % kit._wechsel_rest)
+			kit._rufe("schrot")
+			pruefe(kit.waffe == "schildpistole", "Wechsel während der Sperre geht nicht")
+			kit._wechsel_rest = 0.0
+			kit._rufe("schildpistole")
+			pruefe(kit.waffe == "", "dieselbe Taste nochmal: zurück zur MP")
+			kit._wechsel_rest = 0.0
+			kit._rufe("schildpistole")
+			kit._wechsel_t = 1.0
 			_stelle(start_zelle)   # Blick waagerecht nach rechts
 			var g1 := _gegner_vor(2.0, "hund")
-			var g2 := _gegner_vor(2.0, "hund")
-			g2.position += Vector2(0.0, 0.6 * Werte.ZELLE)
-			var g3 := _gegner_vor(2.0, "hund")
-			g3.position += Vector2(0.0, -1.5 * Werte.ZELLE)
-			for e: Gegner in [g1, g2, g3]:
+			var g2 := _gegner_vor(0.9, "hund")
+			g2.position += Vector2(0.0, 0.25 * Werte.ZELLE)
+			for e: Gegner in [g1, g2]:
 				e.set_physics_process(false)
 				e.max_leben = 1e6
 				e.leben = 1e6
-			drei = [g1, g2, g3]
+			drei = [g1, g2]
 			weiter()
 		6:
 			if ms() < 150:
 				return   # die Kamera übernimmt den neuen Blick erst im nächsten Bild
 			var g1: Gegner = drei[0]
 			var g2: Gegner = drei[1]
-			var g3: Gegner = drei[2]
-			kit._durchschlag()
-			var s1 := 1e6 - g1.leben
-			var s2 := 1e6 - g2.leben
-			pruefe(s1 > 0.0, "Sondengewehr trifft direkt (%.0f)" % s1)
-			pruefe(s2 > 0.0 and s2 < s1 - 0.01, "Fläche trifft den Nachbarn schwächer (%.0f von %.0f)" % [s2, s1])
-			pruefe(is_equal_approx(g3.leben, 1e6), "außerhalb der Fläche kein Schaden")
+			_ziele(g1)
+			kit._takt_l = 0.0
+			var vorher_m := int(kit.munition.get("schildpistole", 0))
+			kit._pistole()
+			pruefe(int(kit.munition.get("schildpistole", 0)) == vorher_m - 1, "Pistole verbraucht einen Schuss (%d → %d)" % [vorher_m, int(kit.munition.get("schildpistole", 0))])
+			# Schild hoch fängt 70 % ab
+			kit._rechts = true
+			kit.weiter(0.016, true)
+			pruefe(kit._schild_hoch and kit.tempo_faktor() < 1.0, "Rechtsklick hält den Schild hoch (Tempo %.2f)" % kit.tempo_faktor())
+			var k: Kommandant = ego.brakk
+			k.leben = k.max_leben
+			var e0: float = kit._sh_energie
+			k.leben -= 100.0
+			kit.nach_treffer(k, 100.0)
+			pruefe(absf((k.max_leben - k.leben) - 30.0) < 0.5 and absf((e0 - kit._sh_energie) - 70.0) < 0.5, "Schild fängt 70 von 100 ab (Leben −%.0f, Energie −%.0f)" % [k.max_leben - k.leben, e0 - kit._sh_energie])
+			kit._rechts = false
+			kit.weiter(0.016, true)
+			# Schildstoß: Gegner vor ihr zurück, betäubt, Schaden
+			ego.gier = -PI / 2.0
+			ego.nick = -0.2
+			var g2_vorher := g2.position
+			var vor := Vector2(ego._vorne().x, ego._vorne().z).normalized()
+			kit._stoss_rest = 0.0
+			kit.aktion("schub", true)
+			pruefe(kit._stoss_dash and kit._schub >= 0.0, "Schildstoß startet als Schub mit vorgehaltenem Schild")
+			for i in 40:   # 8.12.: der Stoß läuft jetzt als Schub (Shift) – Gegner im Weg und am Ende im Kegel
+				kit.weiter(1.0 / 60.0, true)
+			var weg := (g2.position - g2_vorher).dot(vor)
+			pruefe(1e6 - g2.leben > 0.0 and weg > 4.0 and g2.betaeubt > 0.0,
+				"Shift mit Schild = Schildstoß: %.0f Schaden, %.0f px nach vorn weggepresst, betäubt %.1f s" % [1e6 - g2.leben, weg, g2.betaeubt])
+			pruefe(kit._stoss_rest > 0.0 and kit._schub < 0.0 and not kit._stoss_dash, "Abklingzeit läuft, Schub vorbei")
+			# Teleport auf einen Erdwall: Ziel knapp neben dem Wall rastet oben ein
+			kit._wechsel_rest = 0.0
+			kit._rufe("schildpistole")
 			ende()

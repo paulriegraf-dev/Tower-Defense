@@ -37,20 +37,25 @@ const PEGEL := {
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
 	# 7.12. (Block B2): Sonde 7, Irrtürmer, PliPlop, Cockpit (Paul, WAV, auf −3 dBFS gebracht). Pegel = Ziel „wirkt“ minus
 	# gemessene Lautheit (lautester 400-ms-Moment, wie D2); Ziele im Bericht Bericht-B2. Schleifen leise.
-	"sonde_mp_schuss": -14.0, "sonde_mp_salve": -15.5, "sonde_laser_schleife": -25.5, "sonde_schrot": -15.0, "sonde_sondengewehr": -15.0,
+	"sonde_mp_schuss": -12.0, "sonde_mp_salve": -15.5, "sonde_laser_schleife": -25.5, "sonde_schrot": -15.0, "sonde_sondengewehr": -15.0,
 	"sonde_granatwerfer": -13.0, "sonde_granate_einschlag": -15.5, "sonde_schild_auf": -19.5, "sonde_schweben_schleife": -24.0,
 	"sonde_teleport": -18.0, "sonde_schub": -18.5, "sonde_heilpuls": -18.5,
 	# 8.12. (Paul: „viel zu zahm“ / „zu weich“): MP und Fingerpistole neu und härter (PixelLab; alte als *_alt.wav), je
 	# Pegel so gesetzt, dass sie rund 3 dB kräftiger wirken als vorher; Nachladen der MP (Magazin) neu
 	"sonde_mp_nachladen": -16.0,
-	"irr_fingerpistole": -13.0, "irr_hack_schleife": -27.0, "irr_ueberladung": -14.0, "irr_schnipp_plop": -9.5, "irr_grosser_plop": -17.0,
+	"irr_fingerpistole": -15.0, "irr_hack_schleife": -27.0, "irr_ueberladung": -14.0, "irr_schnipp_plop": -7.5, "irr_grosser_plop": -17.0,
 	"pliplop_rollen": -24.0, "pliplop_schuss": -17.0, "pliplop_stuetzen": -19.0,
-	"cockpit_einstieg": -11.0, "cockpit_frost_disk": -17.5, "cockpit_geschuetz_schuss": -17.0, "cockpit_lanze_strahl": -15.5,
+	"cockpit_einstieg": -9.5, "cockpit_frost_disk": -17.5, "cockpit_geschuetz_schuss": -17.0, "cockpit_lanze_strahl": -15.5,
 	"cockpit_moerser_abschuss": -17.0, "cockpit_moerser_einschlag": -15.5, "cockpit_turm_zerfall": -17.5,
+	# 8.12. (Paul: „Klänge der Ulti zum Angriffstempo“): gekürzte Einzelschüsse – die langen Dateien (1,5 s beim Geschütz)
+	# liefen bei 0,1 s Takt zu einem Brei ineinander
+	# 8.12. (dritte Runde, Paul: „R intensivieren, Fingergun/Hierher anpassen, MP härter wie Klon-Blaster“): PixelLab neu,
+	# vorne Stille gekürzt, −3 dBFS; MP, Fingerpistole, Cockpit rund 2–3 dB kräftiger (alte im Git-Verlauf)
+	"cockpit_geschuetz_kurz": -14.0, "cockpit_frost_kurz": -17.5, "cockpit_moerser_kurz": -17.0, "cockpit_lanze_kurz": -15.5,
 }
 ## 7.12. (Block B2): eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
-const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07}   # 7.12. (B3): Cockpit-Dauerfeuer
-const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5}
+const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06}   # 7.12. (B3): Cockpit-Dauerfeuer
+const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3}
 ## 2.12. (Block Q2): eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
 const TONHOEHE := {"reiter": 0.75}
 const TONHOEHE_STREUUNG := 0.02

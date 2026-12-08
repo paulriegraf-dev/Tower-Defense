@@ -789,7 +789,7 @@ func _baue_turm() -> void:
 	var s4 := str(k.turm_stufe4.get(zelle, "")) if stufe >= 4 else ""
 	var werkstatt: bool = art == "truppen" and spiel.truppenturm.an()   # 7.12. (Paul 7.12., I2): Ausbau Werkstatt-Pilot
 	var stand := "turm|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung)), grenze4, s4,
-		werkstatt and k.turm_werkstatt.has(zelle), spiel.budget >= Werte.kosten_werkstatt()]
+		spiel.truppenturm.werkstatt_stufe(zelle) if werkstatt else -1, spiel.budget / 25]
 	if stand == _stand:
 		return
 	_stand = stand
@@ -833,15 +833,22 @@ func _baue_turm() -> void:
 			_upgrade_knopf = _karte_breit("Stufe 4", preise[2], Werte.turm4_text() + ", hält mehr gegen Drohnen aus.", spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 		elif stufe >= 4:
 			_zeile("Stufe 4: " + Werte.turm4_text() + ".", Stil.KLEIN, Stil.GOLD)
-	if werkstatt:   # 7.12. (Paul 7.12., I2): Zusatz, einmal je Turm, ab Stufe 1
-		var wt: Dictionary = Werte.TRUPPENTURM_WERKSTATT
-		var text_w := tr("Der Pilot läuft über zusammenhängende Erdwälle zu Türmen bis %d Felder: lahmgelegte laufen nach %d s wieder, sonst heilt er %d Drohnenschaden je Sekunde. Auf der Mauer kann er getroffen werden.") % [int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]
-		if k.turm_werkstatt.has(zelle):
-			_karte_breit(tr("Werkstatt-Pilot"), 0, text_w, null, true, true, true, tr("lahmgelegte Türme in der Mauer"), tr("nur über Erdwälle, nie über den Gegnerweg"))
-		else:
-			var pw := Werte.kosten_werkstatt()
-			_karte_breit(tr("Werkstatt-Pilot"), pw, text_w, spiel.truppenturm.kaufe_werkstatt.bind(zelle), spiel.budget >= pw, not bauphase or spiel.budget < pw,
-				false, tr("lahmgelegte Türme in der Mauer"), tr("nur über Erdwälle, nie über den Gegnerweg"))
+	if werkstatt:   # 7.12. (Paul 7.12., I2): Werkstatt-Pilot. 8.12. (Paul): eigener Pfad mit drei Stufen, je ab gleicher Turmstufe
+		var ws: int = spiel.truppenturm.werkstatt_stufe(zelle)
+		var namen: Array = ["–"]
+		for e: Dictionary in Werte.TRUPPENTURM_WERKSTATT_STUFEN:
+			namen.append(tr(str(e["name"])).split(" ")[0])
+		_pfad(namen, ws + 1)
+		if ws > 0:
+			_zeile(tr("Pilot: ") + tr(str(Werte.werkstatt_wert(ws, "text"))), Stil.KLEIN, Stil.LEUCHT if ws < 3 else Stil.GOLD)
+		if ws < 3:
+			var neu := ws + 1
+			var pw := Werte.kosten_werkstatt(neu)
+			var turm_ok := stufe >= neu
+			var text_w := tr(str(Werte.werkstatt_wert(neu, "text"))) + ("" if turm_ok else "  " + tr("(ab Turm-Stufe %d)") % neu)
+			_karte_breit(tr("Werkstatt %d: %s") % [neu, tr(str(Werte.werkstatt_wert(neu, "name")))], pw, text_w, spiel.truppenturm.kaufe_werkstatt.bind(zelle),
+				spiel.budget >= pw and turm_ok, not bauphase or spiel.budget < pw or not turm_ok,
+				false, tr("lahmgelegte Türme in der Mauer") if neu == 1 else "", tr("nur über Erdwälle, nie über den Gegnerweg") if neu == 1 else "")
 	if naechste and not bauphase:
 		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
@@ -900,16 +907,21 @@ func _baue_mg() -> void:
 	_fertig()
 
 
-## 20.11. (Paul): PliPlop 3cK (Irrtürmer) – Stufe 2 wählt den Pfad (Flak, Schockwelle, Nagler), Stufe 3 und 4 verstärken ihn.
+## 20.11. (Paul): PliPlop 3cK (Irrtürmer) – Stufe 2 wählt den Pfad (8.12.: Kampfgestell, Karussell, Breitwalze), Stufe 3 und 4 verstärken ihn.
 func _baue_pliplop() -> void:
 	var k: Karte = spiel.karte
 	var stufe := int(k.turm_stufe.get(zelle, 1))
-	var pfad := str(k.turm_faehigkeit.get(zelle, ""))
+	var pfad := Werte.pp_pfad(str(k.turm_faehigkeit.get(zelle, "")))   # 8.12. (F2): alte Pfade umgedeutet
 	var bauphase: bool = spiel.ausbau_moeglich()
 	var preise: Array[int] = Werte.kosten_pliplop_stufen()
 	var naechste := stufe < 4
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe - 1]
-	var stand := "pp|%d|%s|%s|%s|%s" % [stufe, pfad, bauphase, kann_zahlen, k.turm_aktiv(zelle)]
+	var tf: Turmfeuer = spiel.turmfeuer
+	var np := tf.pp_neben_pfad(zelle)   # 8.12. (Paul): Nebenpfad bis Stufe 2
+	var nst := tf.pp_neben_stufe(zelle)
+	var npreise: Array[int] = Werte.kosten_pliplop_neben()
+	var stand := "pp|%d|%s|%s|%s|%s|%d|%s|%s|%d|%d" % [stufe, pfad, bauphase, kann_zahlen, k.turm_aktiv(zelle), roundi(float(tf.pp_leben.get(zelle, 0.0)) / 10.0), k.pp_ko.has(zelle),
+		np, nst, spiel.budget / 20]
 	if stand == _stand:
 		return
 	_stand = stand
@@ -920,8 +932,10 @@ func _baue_pliplop() -> void:
 	_kopf(str(d["name"]), "Stufe %d" % stufe)
 	_zeile("Schaden %s alle %s s · Reichweite %s" % [str(snappedf(float(k.turm_wert(zelle, "schaden")), 0.1)).replace(".", ","),
 		str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01)).replace(".", ","), str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ",")] \
-		if pfad != "schockwelle" else "Kein Schaden · alle %s s · Reichweite %s" % [str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01)).replace(".", ","),
-		str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ",")], Stil.KLEIN, BLASS)
+		if pfad != "karussell" else "Schießt wie die kopierte Truppe (70 %%) · Reichweite %s" % str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)).replace(".", ","), Stil.KLEIN, BLASS)
+	if bool(tf.pp_werte(zelle).get("halten", false)):   # 8.12. (F2): eigenes Leben, K.o. bis Rundenende (auch als Nebenpfad)
+		_zeile(tr("K.o. – steht nächste Runde wieder auf") if k.pp_ko.has(zelle) else tr("Leben %d / %d") % [roundi(float(tf.pp_leben.get(zelle, tf.pp_leben_max(zelle)))), roundi(tf.pp_leben_max(zelle))],
+			Stil.KLEIN, Stil.WARN if k.pp_ko.has(zelle) else BLASS)
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile("Schweigt gerade: lahmgelegt.", Stil.KLEIN, Stil.WARN)
@@ -939,7 +953,19 @@ func _baue_pliplop() -> void:
 		if naechste:
 			_upgrade_knopf = _karte_breit("Stufe %d" % (stufe + 1), preise[stufe - 1], str(p["stufen"][stufe - 1]["text"]),
 				spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
-	if naechste and not bauphase:
+		# 8.12. (Paul: übergreifende Upgrades): ein zweiter Pfad bis Stufe 2, der dritte bleibt zu
+		if nst > 0:
+			var ne: Dictionary = Werte.PLIPLOP_TURM[np]
+			_zeile("Nebenpfad %s %d/%d: %s" % [ne["name"], nst, Werte.PLIPLOP_NEBEN_MAX, ne["neben"][nst - 1]["text"]], Stil.KLEIN, Stil.LEUCHT)
+		if nst < Werte.PLIPLOP_NEBEN_MAX:
+			var kann_n: bool = spiel.budget >= npreise[nst]
+			for name: String in Werte.PLIPLOP_TURM:
+				if name == pfad or (nst > 0 and name != np):
+					continue
+				var e: Dictionary = Werte.PLIPLOP_TURM[name]
+				_karte_breit("Nebenpfad %s %d" % [e["name"], nst + 1], npreise[nst], str(e["neben"][nst]["text"]),
+					spiel.werte_auf.bind(zelle, "neben:" + name), kann_n, not bauphase or not kann_n)
+	if (naechste or nst < Werte.PLIPLOP_NEBEN_MAX) and not bauphase:
 		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
 	_fertig()
 

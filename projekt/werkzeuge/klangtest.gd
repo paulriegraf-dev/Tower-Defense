@@ -15,7 +15,7 @@ const NEU := ["cockpit_einstieg", "cockpit_frost_disk", "cockpit_geschuetz_schus
 	"irr_grosser_plop", "irr_hack_schleife", "irr_schnipp_plop", "irr_ueberladung", "pliplop_rollen", "pliplop_schuss",
 	"pliplop_stuetzen", "sonde_granate_einschlag", "sonde_granatwerfer", "sonde_heilpuls", "sonde_laser_schleife",
 	"sonde_mp_salve", "sonde_mp_schuss", "sonde_schild_auf", "sonde_schrot", "sonde_schub", "sonde_schweben_schleife",
-	"sonde_sondengewehr", "sonde_teleport"]
+	"sonde_teleport"]
 const SCHLEIFEN := ["irr_hack_schleife", "pliplop_rollen", "sonde_laser_schleife", "sonde_schweben_schleife"]
 
 var spiel: Node
@@ -148,37 +148,21 @@ func _sonde() -> void:
 			if ms() < 60:
 				return
 			pruefe(not Ton.haelt("sonde_schweben_schleife"), "sinkt: Düsen-Schleife aus")
-			kit._rufe("sondengewehr")
-			ego._aktion("links", true)
+			kit._wechsel_rest = 0.0
+			kit._rufe("schildpistole")   # 8.12.: Schild und Pistole statt Sondengewehr
+			kit._wechsel_t = 1.0
 			weiter()
 		5:
-			if ms() < 200:
-				return
-			if merk == 1:
-				merk = 2
-				pruefe(Ton.haelt(EgoSonde.LADE_KLANG), "Sondengewehr lädt: Ladeklang läuft")
-			if kit._laden < kit._ladezeit():
-				return
-			if ms() < int(kit._ladezeit() * 1000.0) + 100:
-				return
-			pruefe(not Ton.haelt(EgoSonde.LADE_KLANG), "voll geladen: Ladeklang aus")
-			merk = ego.fx._teile.size()
-			ego._aktion("links", false)
+			kit._takt_l = 0.0
+			kit._pistole()
 			weiter()
 		6:
 			var kopf := ego.fx._teile.filter(func(t: Dictionary) -> bool: return str(t["art"]) == "kopf").size()
-			pruefe(kit.hbild.seit_schuss() < 0.5 and kopf >= 1, "Sondengewehr-Schuss: Schussbild und Kugel (%d Köpfe)" % kopf)
-			ego._aktion("links", true)
+			pruefe(kit.hbild.seit_schuss() < 0.5 and kopf >= 1, "Pistolenschuss: Schussbild und Kugel (%d Köpfe)" % kopf)
 			weiter()
 		7:
-			if ms() < 150:
-				return
-			ego._aktion("links", false)   # zu früh losgelassen: Laden bricht ab
 			weiter()
 		8:
-			if ms() < 30:
-				return
-			pruefe(not Ton.haelt(EgoSonde.LADE_KLANG), "Laden abgebrochen: Ladeklang sofort aus")
 			kit._wegstecken()
 			kit._luft_welle = -1
 			kit._rufe("luftschlag")
@@ -196,6 +180,8 @@ func _sonde() -> void:
 			var spur := ego.fx._teile.filter(func(t: Dictionary) -> bool: return str(t["art"]) == "strahl").size()
 			pruefe(spur >= 2, "Granate fliegt mit Leuchtspur (%d Stücke)" % spur)
 			kit._wegstecken()
+			kit._wechsel_zu("")
+			kit._wechsel_t = 1.0
 			ego._aktion("rechts", true)
 			weiter()
 		11:
@@ -203,7 +189,7 @@ func _sonde() -> void:
 				return
 			pruefe(spielt("sonde_laser_schleife"), "Laser wieder an")
 			kit.gefallen()
-			pruefe(not Ton.haelt("sonde_laser_schleife") and not Ton.haelt("sonde_schweben_schleife") and not Ton.haelt(EgoSonde.LADE_KLANG), "gefallen: alle gehaltenen Klänge aus")
+			pruefe(not Ton.haelt("sonde_laser_schleife") and not Ton.haelt("sonde_schweben_schleife"), "gefallen: alle gehaltenen Klänge aus")
 			ego._aktion("rechts", false)
 			ende()
 

@@ -600,6 +600,18 @@ func _physics_process(_takt: float) -> void:
 		var opfer: Einheit = null if _boden_frei > 0.0 else spiel.naechste_bodeneinheit(position, reichweite)
 		if opfer != null and spiel.brakk_modus and _durchkommen(opfer, delta):
 			opfer = null   # gesprungen oder durchgebrochen: weiter auf dem Weg
+		if opfer == null and _boden_frei <= 0.0 and spiel.turmfeuer != null and not spiel.turmfeuer._walzen.is_empty():
+			# 8.12. (Paul, F2): Breitwalze des Irrtürmers – Nahkämpfer bleiben an ihr hängen wie an einer Truppe
+			var walze: Vector2i = spiel.turmfeuer.walze_bei(position, reichweite)
+			if walze != Karte.KEINE:
+				_sprite.bewegt(false)
+				_sprite.flip_h = (karte.mitte(walze).x < position.x) != _blickt_links
+				if _abkling <= 0.0:
+					_abkling = daten["abklingzeit"]
+					_sprite.angriff(daten["abklingzeit"])
+					spiel.schuss(position, karte.mitte(walze) + Vector2(0, -10), Color("ff7ad9"))
+					spiel.turmfeuer.pp_treffer(walze, float(daten["schaden"]))
+				return
 		if opfer != null:
 			_sprite.bewegt(false)
 			_sprite.flip_h = (opfer.position.x < position.x) != _blickt_links
@@ -987,12 +999,14 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	var v2_an := Werte.stufen_aktiv()
 	if v2_an:
 		menge *= spiel.stufenwerk.faktor(self)   # 29.11.: Ionisierung, Sperrfeuer, Feuerleitung
+	if spiel.get("paul") != null:
+		menge *= float(spiel.paul.faktor())   # 8.12. (Paul): Goldene Munition
 	if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):   # 19.11.: Zeitlupe mit Zielring – auch für Brakk
 		menge *= markier_faktor
 	if sproede > 0.0:
 		menge *= float(Werte.TURM_STUFE_3["frost"]["sproede"]["sproede"])
 	if sondenblick_bis > 0 and spiel.schadensquelle.begins_with("fabrik:") and spiel.schadensquelle != "fabrik:-1,-1" and Time.get_ticks_msec() < sondenblick_bis:
-		menge *= float(Werte.SONDE7["sondengewehr"]["blick_bonus"])   # 20.11.: Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
+		menge *= float(Werte.SONDE7["sondenblick_bonus"])   # 20.11.: Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
 	var von_hinten := false   # 18.11.: Erfolg „Von hinten“
 	if rolle == "schild" and spiel.schuss_herkunft != Vector2.INF:
 		var zu: Vector2 = spiel.schuss_herkunft - position

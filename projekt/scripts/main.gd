@@ -19,6 +19,8 @@ var schlussbild: Schlussbild        # 27.11.: Schlussbild, Endtafeln, Export, Re
 var wurf_schleuder: WurfSchleuder            # 27.11.: Wurf-Schleuder der Myriaden (scripts/wurf_schleuder.gd)
 var energieschild: Energieschild    # 27.11.: Energieschild der Batterie (scripts/energieschild.gd)
 var mg_stellung: MgStellung        # 27.11.: MG-Stellung (scripts/mg_stellung.gd)
+var paul: PaulModus = null         # 8.12. (Paul): Anführer Paul – Koffer, Perks, Goldrausch, Laden (scripts/paul.gd), sonst null
+var _sparer_runde := -1           # 8.12. (Paul): Runde, die mit ≥ Erfolge.SPARER_BUDGET begann (Erfolg „Deutscher Sparer“)
 var namhaft: Namhaft               # 7.12. (Paul 7.12., S2): namhafte Truppen der Sonde 7 (scripts/namhaft.gd)
 var turmfeuer: Turmfeuer            # 27.11.: Feuer der Türme, Magnete, Batterien (scripts/turmfeuer.gd)
 var turm_stufe4: TurmStufe4         # 7.12. (Paul 7.12., I1): Turm-Stufe 4 als Wahl (scripts/turm_stufe4.gd)
@@ -60,7 +62,14 @@ var figuren: Node2D
 var turmbilder := {}               # neue Grafik: Turm-Zelle -> TurmBild (y-sortiert zwischen den Figuren)
 var hd: HdAnsicht = null           # HD-2D-Ansicht (Grafik „HD-2D“)
 var ego: EgoModus = null           # 18.11.: Ego-Sicht mit Brakk [G] (Prototyp)
-var brakk_modus := false            # 18.11.: Brakk-Mode – Extra-Modus aus dem Startmenü: Ego-Sicht mit Brakk ab Runde 1
+var brakk_modus := false:           # 18.11.: Brakk-Mode – Extra-Modus aus dem Startmenü: Ego-Sicht mit Brakk ab Runde 1
+	set(neu):
+		brakk_modus = neu
+		# 8.12. (Paul): im Brakk-Mode bauen alle Helden nach Brakks Regeln (Werte.af); die Bauleiste folgt
+		if Werte.bau_wie_brakk != neu:
+			Werte.bau_wie_brakk = neu
+			if _hud != null and is_instance_valid(_hud):
+				_hud.baue_kacheln()
 const BRAKK_GEGNER_MAL := 1.98         # 18.11. (Paul): Brakk-Mode – so viele Gegner wie sonst mal … (19.11.: 10 % weniger, vorher 2,2)
 const BRAKK_LEBEN_JE_RUNDE := 0.06      # … und je Runde zusätzlich so viel mehr Leben
 const BRAKK_ABSTAND_MAL := 0.5             # 18.11. (Paul): Gegner eines Trupps starten dichter …
@@ -155,6 +164,7 @@ var _durch_typen: Dictionary = {}   # 18.11.: welche Gegnertypen in dieser Parti
 
 
 func _ready() -> void:
+	Werte.bau_wie_brakk = brakk_modus   # 8.12. (Paul): statisch – sonst gölte es aus der vorigen Partie weiter
 	Ton.knoepfe(get_tree())   # 2.12. (Block D2): Klick, Überfahren und „gesperrt“ für alle Knöpfe
 	Leistung.pruefe(get_tree())   # 2.12. (Block R0): nur mit dem Entwicklercode
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
@@ -405,11 +415,16 @@ func _setze_stand(stand: Dictionary) -> void:
 				if art == "turm" and w.size() > 5 and int(w[5]) > 1:
 					karte.turm_stufe[Vector2i(int(w[0]), int(w[1]))] = int(w[5])
 					if w.size() > 6 and str(w[6]) != "":
-						karte.turm_faehigkeit[Vector2i(int(w[0]), int(w[1]))] = str(w[6])
+						karte.turm_faehigkeit[Vector2i(int(w[0]), int(w[1]))] = Werte.pp_pfad(str(w[6])) if str(karte.turm_art.get(Vector2i(int(w[0]), int(w[1])), "")) == "pliplop" else str(w[6])   # 8.12. (F2): alte PliPlop-Pfade umgedeutet
 					if w.size() > 8 and int(w[5]) >= 4 and str(w[8]) != "":   # 7.12. (I1): Feld 9 = Stufe-4-Verwandlung (fehlt = altes Wertepaket)
 						karte.turm_stufe4[Vector2i(int(w[0]), int(w[1]))] = str(w[8])
-				if art == "turm" and w.size() > 9 and str(w[9]) in ["true", "1", "1.0"]:   # 7.12. (I2): Feld 10 = Werkstatt-Pilot (fehlt = ohne)
-					karte.turm_werkstatt[Vector2i(int(w[0]), int(w[1]))] = true
+				if art == "turm" and w.size() > 9 and str(w[9]) in ["true", "1", "1.0", "2", "2.0", "3", "3.0"]:   # 7.12. (I2): Feld 10 = Werkstatt-Pilot (fehlt = ohne); 8.12.: Stufe 1..3
+					karte.turm_werkstatt[Vector2i(int(w[0]), int(w[1]))] = 1 if str(w[9]) == "true" else int(float(str(w[9])))
+				if art == "turm" and w.size() > 10 and str(w[10]).contains(":"):   # 8.12. (Paul): Feld 11 = PliPlop-Nebenpfad „pfad:stufe“
+					var nt := str(w[10]).split(":")
+					karte.pp_neben[Vector2i(int(w[0]), int(w[1]))] = {"pfad": Werte.pp_pfad(nt[0]), "stufe": clampi(int(nt[1]), 1, Werte.PLIPLOP_NEBEN_MAX)}
+				if art == "turm" and w.size() > 11 and int(w[11]) > 0:   # 8.12.: Feld 12 = was der PliPlop gekostet hat
+					karte.pp_preis[Vector2i(int(w[0]), int(w[1]))] = int(w[11])
 				if art == "stellung" and w.size() > 6 and int(w[5]) > 1:   # 20.11. (Paul): MG-Stellung – Stufe und Wahlen
 					var mz := Vector2i(int(w[0]), int(w[1]))
 					karte.mg_stufe[mz] = int(w[5]) - 1
@@ -620,7 +635,19 @@ var auftrag_letzter := ""   # Kennungen der letzten Runde (mit Komma) – nie gl
 var gratis_fabriken := 0    # 20.11. (Paul): Sachpreis aus Aufträgen – so viele Fabriken kosten nichts
 
 
+## 8.12. (Paul): den Paul-Teil anlegen, sobald er gebraucht wird (nur mit Paul als Anführer).
+func _paul_da() -> void:
+	if paul == null and PaulModus.passt(self):
+		paul = PaulModus.new()
+		paul.richte_ein(self)
+		add_child(paul)
+
+
 func _auftrag_neu() -> void:
+	_paul_da()
+	if paul != null:
+		paul.bauphase()   # 8.12. (Paul): Koffer-Draft statt fester Aufträge
+		return
 	auftrag = Auftraege.neuer(self)
 	if not auftrag.is_empty():
 		melde("%s für diese Runde – die Liste steht oben links." % Auftraege.titel(auftrag), 7.0)
@@ -639,8 +666,6 @@ func _erfolge_zum_sieg() -> void:
 			if not karte.paar.has(z) and int(fabriken[z].get("stufe", 0)) >= 3:
 				erfolg("ausbilder")
 				break
-	if bool(_protokoll.get("sparer", false)):
-		erfolg("deutscher_sparer")
 
 
 ## 19.11.: Erfolg „Baumeister“ – in dieser Partie alle Formtürme gebaut (gemerkt im Protokoll, übersteht so den
@@ -1121,6 +1146,7 @@ func _speichere_zwischenstand() -> void:
 		"klon_rest": kommandant.klon_rest if kommandant != null else 0,   # 25.11. (N2): sonst setzt Neuladen die Sperre zurück
 		"phantom_modus": phantom_modus, "angriff_pfad": phantom_partie.angriff_pfad, "herausforderung": herausforderung, "anfuehrer": Werte.anfuehrer,   # 19.11.
 		"auftrag": auftrag, "auftrag_letzter": auftrag_letzter, "gratis_fabriken": gratis_fabriken,   # 20.11.
+		"paul": paul.speichern() if paul != null else {},   # 8.12. (Paul)
 		"protokoll": _protokoll, "protokoll_datei": _protokoll_datei, "kills": _profil_kills,
 	}
 	if brakk_modus and kommandant != null and kommandant.fortschritt != null:
@@ -1215,7 +1241,11 @@ func _zellen_jetzt() -> Dictionary:
 			if karte.turm_stufe4.has(z):
 				w["stufe4"] = str(karte.turm_stufe4[z])   # 7.12. (I1): Stufe-4-Verwandlung (Phantom._stand: Feld 9)
 			if karte.turm_werkstatt.has(z):
-				w["werkstatt"] = true   # 7.12. (I2): Truppenturm-Ausbau (Phantom._stand: Feld 10)
+				w["werkstatt"] = truppenturm.werkstatt_stufe(z)   # 7.12. (I2): Truppenturm-Ausbau (Phantom._stand: Feld 10); 8.12.: Stufe
+			if karte.pp_neben.has(z):
+				w["pp_neben"] = "%s:%d" % [karte.pp_neben[z]["pfad"], int(karte.pp_neben[z]["stufe"])]   # 8.12. (Paul): Feld 11
+			if karte.pp_preis.has(z):
+				w["pp_preis"] = int(karte.pp_preis[z])   # 8.12.: Feld 12 – Erstattung nach dem Laden richtig
 			if karte.mg_stufe.has(z):   # 20.11. (Paul): MG-Stellung – Stufe + 1 und Wahlen im selben Feld wie beim Turm
 				w["stufe"] = int(karte.mg_stufe[z]) + 1
 				w["faehigkeit"] = "|".join(PackedStringArray(karte.mg_wahl.get(z, [])))
@@ -1319,6 +1349,9 @@ func _lade_zwischenstand() -> void:
 	gratis_fabriken = int(d.get("gratis_fabriken", 0))
 	if not auftrag.has("liste"):
 		auftrag = {}   # Spielstand im alten Format (ein einzelner Auftrag)
+	_paul_da()
+	if paul != null:
+		paul.laden(d.get("paul", {}) if d.get("paul", {}) is Dictionary else {})   # 8.12. (Paul)
 	freie_waelle = int(d.get("freie_waelle", 0))
 	if _nachschub_an():
 		freie_stellungen = int(d.get("freie_stellungen", 0))   # 28.11.: sonst gäbe die Bauphase oben sie neu
@@ -1428,6 +1461,10 @@ func sandbox_anfuehrer(id: String) -> void:
 		kommandant.queue_free()
 	kommandant = null
 	_setze_anfuehrer(id)
+	if paul != null and not PaulModus.passt(self):   # 8.12. (Paul): Sandbox-Wechsel weg von Paul
+		paul.queue_free()
+		paul = null
+		Werte.PAUL_ZINS_PLUS = 0.0
 	if z != Karte.KEINE and Werte.figur() != "":
 		_setze_kommandant(z)
 	if _hud != null:
@@ -1738,6 +1775,8 @@ func _process(delta: float) -> void:
 ## 9a: Kampf-Simulation mit fester Schrittweite (Werte.SIM_SCHRITT). Tempo x3 = dreimal so viele Schritte je Sekunde,
 ## nicht dreimal so grosse – so verlaeuft eine Partie bei jedem Tempo und jeder Bildrate gleich.
 func _physics_process(_takt: float) -> void:
+	if turmfeuer != null:
+		turmfeuer.pp_takt(Werte.sim_schritt())   # 8.12. (F2): PliPlop rollt (auch zwischen den Wellen), Breitwalzen-Liste
 	if phase != Phase.KAMPF:
 		return
 	var delta := Werte.sim_schritt()   # 22.11.: im Brakk-Mode doppelt so lang
@@ -2532,9 +2571,10 @@ func starte_welle(erzwingen: bool = false) -> void:
 	_bezahlt.clear()   # ab jetzt gilt für alles Gebaute die normale Erstattung
 	_bau_stapel.clear()
 	_abriss_merk = Karte.KEINE
-	if budget >= Erfolge.SPARER_BUDGET and not brakk_modus and phantom_modus == "" and herausforderung == "":
-		_protokoll["sparer"] = true   # 19.11.: Erfolg „Deutscher Sparer“ (zählt beim Sieg)
+	_sparer_runde = welle if budget >= Erfolge.SPARER_BUDGET and not brakk_modus and phantom_modus == "" and herausforderung == "" else -1   # 8.12. (Paul): diese Runde ohne Lebensverlust überstehen
 	_auftrag_pruefen("welle")   # 20.11.: Pauls Aufträge
+	if paul != null:
+		paul.welle_beginnt()   # 8.12. (Paul): Goldene Munition
 	phase = Phase.KAMPF
 	namhaft.welle_beginnt()   # 7.12. (Paul 7.12., S2): Überlebende laufen vom HQ zu ihrem Ziel
 	_kampf_tick = 0
@@ -2809,6 +2849,10 @@ func _welle_geschafft() -> void:
 	budget += bonus + cp_bonus + zins + erz
 	_merke_abrechnung(beute_teil, bonus)
 	_auftrag_pruefen("ende")   # 20.11.: Pauls Aufträge
+	if _sparer_runde == welle and leben >= _leben_vor_runde:
+		erfolg("deutscher_sparer")   # 8.12. (Paul): mit ≥ 1250 begonnen und ohne Lebensverlust überstanden
+	if paul != null:
+		paul.runde_ende(maxi(0, _leben_vor_runde - leben), _kampf_sek)   # 8.12. (Paul): Wette, Sparschwein
 	# 18.11.: Abrechnungskarte statt Meldezeile
 	var posten: Array = [["Rundenbonus", bonus], ["Zinsen", zins]]
 	if Werte.PRAEMIE_AM_ENDE:
@@ -3096,6 +3140,7 @@ func _naechste_bauphase() -> void:
 	stufenwerk.raeume_auf()   # 29.11.
 	turm_stufe4.runde_ende()   # 7.12. (Paul 7.12., I1): Krater und Eis weg, Schilde verfallen
 	truppenturm.runde_ende()   # 7.12. (Paul 7.12., I2): Besatzung voll, Koloss zurück
+	turmfeuer.pp_runde_ende()   # 8.12. (F2): Breitwalzen wieder auf, Leben voll
 	for tz: Vector2i in turmfeuer.werkschutz.keys():   # 21.11.: Rundenende – der Werkschutz ist wieder vollzählig im Truppenturm
 		if str(karte.turm_art.get(tz, "")) != "truppen":
 			turmfeuer.werkschutz.erase(tz)
@@ -3747,6 +3792,7 @@ func _turmbilder_abgleichen() -> void:
 			var t := TurmBild.new()
 			t.karte = karte
 			t.zelle = z
+			t.tf = turmfeuer   # 8.12. (F2): PliPlop
 			t.position = karte.mitte(z) + Vector2(0, 24)
 			figuren.add_child(t)
 			turmbilder[z] = t
@@ -3943,6 +3989,8 @@ func gegner_besiegt(g: Gegner) -> void:
 		var praemie := einkommen(Werte.praemie(int(g.daten["praemie"])))
 		if g.elite:
 			praemie = roundi(float(praemie) * Werte.ELITE_PRAEMIE_MAL)   # 3.12.: Myriaden-Elite
+		if paul != null:
+			paul.gegner_besiegt(g, praemie)   # 8.12. (Paul): Kleingeld
 		_praemie_gutschreiben(praemie, g.position)   # 18.11.: „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
 	turm_stufe4.gegner_tot(g)   # 7.12. (Paul 7.12., I1): Kryo-Kern
 	gegner_entfernt(g)
@@ -4398,6 +4446,8 @@ func gegner_am_ziel(g: Gegner) -> void:
 	g.queue_free()
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # 18.11.: für die Niederlage-Tafel
 	leben -= 1
+	if paul != null:
+		paul.einbruch()   # 8.12. (Paul): Plünderung
 	if ego != null:
 		ego.einbruch(g.position)   # 22.11. (Paul): Einbruch in der Ego-Sicht deutlich anzeigen
 	else:
@@ -4489,7 +4539,7 @@ var _gratis_stellung: Dictionary = {}    # Felder mit einer gratis gebauten Stel
 func kosten(typ: int) -> int:
 	match typ:
 		Karte.KOMMANDANT:
-			return Werte.KOSTEN_KOMMANDANT
+			return Werte.PAUL_FIGUR_PREIS if Werte.figur() == "paul" and not brakk_modus else Werte.KOSTEN_KOMMANDANT   # 8.12. (Paul): 150
 		Karte.WALL:
 			return 0 if freie_waelle > 0 else Werte.kosten_wall()   # 19.11.: Preis je Anführer
 		Karte.STELLUNG:
@@ -4607,7 +4657,13 @@ func bau_hindernis(z: Vector2i, typ: int) -> String:
 		return tutorial.sperrt_bau(typ)   # 25.11. (N4): das Tutorial erlaubt nur das Werkzeug des Schritts
 	if typ == Karte.TURM and turm_wunsch != "":
 		return wunsch_hindernis(z)   # 21.11. (Paul)
+	if typ == Karte.TURM and brakk_turmwahl_an() and brakk_turm_wahl == "generator" and werkzeug == Karte.TURM and karte.inhalt(z) != Karte.FREI:
+		return "Schildgenerator: auf ein freies Feld in einer Zitadelle (Ring aus Erdwällen)."   # 8.12.: keine Form entscheidet mehr
 	typ = bautyp(z, typ)
+	if paul != null and paul.belegt(z) and typ != Karte.WALL:
+		return tr("Dort steht ein Bau aus Pauls Laden.")   # 8.12. (Paul)
+	if typ == Karte.TURM and karte.ausbau.get(z, Karte.FREI) != Karte.TURM and karte.turm_form(z) == "pliplop" and Werte.pliplop_preis(pliplop_zahl()) < 0:
+		return tr("Höchstens %d PliPlops.") % Werte.PLIPLOP_MAX   # 8.12. (F2)
 	if phantom_modus == "angriff":
 		return "Im Angriff baut der Verteidiger. Du planst die Welle im Taktikplaner [L]."
 	if typ == Karte.KOMMANDANT:
@@ -4672,11 +4728,20 @@ func bau_hindernis(z: Vector2i, typ: int) -> String:
 	return ""
 
 
+## 8.12. (F2): so viele PliPlop-Türme stehen gerade.
+func pliplop_zahl() -> int:
+	var n := 0
+	for z: Vector2i in karte.ausbau:
+		if karte.ausbau[z] == Karte.TURM and str(karte.turm_art.get(z, "")) == "pliplop":
+			n += 1
+	return n
+
+
 ## 18.11.: Preis an einem bestimmten Feld – ein Erdwall auf einer Ruine ist billiger.
 func kosten_bei(z: Vector2i, typ: int) -> int:
 	var preis := kosten(typ)
 	if typ == Karte.TURM and karte.ausbau.get(z, Karte.FREI) != Karte.TURM and karte.turm_form(z) == "pliplop":
-		return Werte.KOSTEN_PLIPLOP   # 20.11. (Paul): PliPlop 3cK
+		return maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # 20.11. (Paul): PliPlop 3cK; 8.12. (F2): steigend 100/500/1200
 	if typ == Karte.WALL and preis > 0 and karte.boden.get(z, "") == "ruine":
 		return mini(preis, Werte.RUINE_KOSTEN_WALL)
 	return preis
@@ -4749,6 +4814,8 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		karte.baue_aus(z, typ)
 		if typ == Karte.TURM:
 			eintrag["art"] = str(karte.turm_art[z])   # 25.11. (N1): fürs Nachspielen und die Phantome
+			if str(karte.turm_art[z]) == "pliplop":
+				karte.pp_preis[z] = preis   # 8.12. (F2): Erstattung nach dem, was dieser gekostet hat
 		if typ == Karte.TURM and karte.turm_art.has(z) and not str(karte.turm_art[z]) in ["truppen", "pliplop"] and not sandbox and not Werte.experiment_aktiv() and Profil.merke_form(str(karte.turm_art[z])) >= Werte.FORMTUERME_ZAHL:
 			erfolg("formenlehre")   # 18.11.
 		if typ == Karte.TURM and karte.turm_art.has(z):
@@ -4788,6 +4855,10 @@ func _merke_bezahlt(z: Vector2i, teil: String, betrag: int) -> void:
 	_bezahlt[z][teil] = int(_bezahlt[z].get(teil, 0)) + betrag
 	if teil == "stufen":
 		_bezahlt[z]["stufen_n"] = int(_bezahlt[z].get("stufen_n", 0)) + 1
+	elif teil == "neben":
+		_bezahlt[z]["neben_n"] = int(_bezahlt[z].get("neben_n", 0)) + 1   # 8.12. (Paul): PliPlop-Nebenpfad
+	elif teil == "werkstatt":
+		_bezahlt[z]["werkstatt_n"] = int(_bezahlt[z].get("werkstatt_n", 0)) + 1   # 8.12. (Paul): Werkstatt-Stufen des Truppenturms
 
 
 ## So viel gibt es für das Abreißen von `z` zurück: Was in dieser Bauphase dort bezahlt wurde, kommt voll zurück –
@@ -4806,7 +4877,7 @@ func erstattung(z: Vector2i) -> int:
 		stufenfeld = z if fabriken.has(z) else partner
 	var frisch_bau: Dictionary = _bezahlt.get(haupt, {})
 	var frisch_stufen: Dictionary = _bezahlt.get(stufenfeld, {})
-	var voll := int(frisch_bau.get("bau", 0)) + int(frisch_bau.get("ausbau", 0)) + int(frisch_bau.get("panzer", 0)) + int(frisch_stufen.get("stufen", 0))
+	var voll := int(frisch_bau.get("bau", 0)) + int(frisch_bau.get("ausbau", 0)) + int(frisch_bau.get("panzer", 0)) + int(frisch_stufen.get("stufen", 0)) + int(frisch_stufen.get("neben", 0)) + int(frisch_stufen.get("werkstatt", 0))
 	var alt := 0
 	if not frisch_bau.has("bau"):
 		if paar:
@@ -4820,13 +4891,21 @@ func erstattung(z: Vector2i) -> int:
 			alt += kosten_bei(z, war)   # 18.11.: auf der Ruine zählt der billigere Preis
 	var ausbau: int = karte.ausbau.get(z, Karte.FREI)
 	if ausbau != Karte.FREI and not frisch_bau.has("ausbau") and not (ausbau == Karte.STELLUNG and _gratis_stellung.has(z)):
-		alt += Werte.KOSTEN_PLIPLOP if ausbau == Karte.TURM and karte.turm_art.get(z, "") == "pliplop" else kosten(ausbau)   # 20.11. (Paul): PliPlop
+		alt += int(karte.pp_preis.get(z, Werte.KOSTEN_PLIPLOP)) if ausbau == Karte.TURM and karte.turm_art.get(z, "") == "pliplop" else kosten(ausbau)   # 20.11. (Paul): PliPlop; 8.12. (F2): was dieser gekostet hat
 	if karte.panzer.has(z) and not frisch_bau.has("panzer"):
 		alt += Werte.KOSTEN_PANZER
 	if ausbau == Karte.TURM:
 		var tp: Array[int] = Werte.kosten_pliplop_stufen() if karte.turm_art.get(z, "") == "pliplop" else Werte.kosten_turm_stufen()   # 20.11. (Paul)
 		for i in maxi(0, int(karte.turm_stufe.get(z, 1)) - 1 - int(frisch_stufen.get("stufen_n", 0))):
 			alt += tp[i]
+		if karte.turm_werkstatt.has(z):   # 8.12. (Paul): Werkstatt-Stufen (früher Zähler unter „stufen“)
+			var ws: int = truppenturm.werkstatt_stufe(z)
+			for i in maxi(0, ws - int(frisch_stufen.get("werkstatt_n", 0))):
+				alt += Werte.kosten_werkstatt(i + 1)
+		if karte.pp_neben.has(z):   # 8.12. (Paul): Nebenpfad des PliPlop
+			var np: Array[int] = Werte.kosten_pliplop_neben()
+			for i in maxi(0, int(karte.pp_neben[z].get("stufe", 0)) - int(frisch_stufen.get("neben_n", 0))):
+				alt += np[i]
 	if ausbau == Karte.STELLUNG:
 		for i in maxi(0, int(karte.mg_stufe.get(z, 0)) - int(frisch_stufen.get("stufen_n", 0))):
 			alt += Werte.KOSTEN_MG_STUFE[i]   # 20.11. (Paul): MG-Stellung
@@ -5252,6 +5331,14 @@ func waehle(typ: int) -> void:
 	if typ != Karte.FABRIK and not alles_frei():
 		melde("Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE)
 		return
+	if typ == Karte.TURM and brakk_turmwahl_an():
+		# 8.12. (Paul): Brakk-Modus – [4] nimmt die gewählte Turmart (Mausrad wählt), nochmal [4] legt weg
+		if werkzeug == Karte.TURM:
+			werkzeug = Karte.FREI
+		else:
+			werkzeug = Karte.TURM
+			_brakk_turm_setzen()
+		return
 	werkzeug = Karte.FREI if werkzeug == typ and turm_wunsch == "" else typ
 	if turm_wunsch != "" and _hud:
 		_hud.formvorlage = ""   # 25.11. (N1): mit der Turmwahl geht auch ihre Vorlage
@@ -5266,6 +5353,45 @@ var turm_wunsch := "":
 		turm_wunsch = neu
 		if karte != null:
 			karte.turm_wunsch = neu   # Vorschau und turm_form folgen der Wahl
+
+## 8.12. (Paul: „im Brakk-Modus spawnt direkt der Turm zur Form, auf die man zielt – umständlich, ungewollte
+## Formationen“): Turmwahl wie im Normalmodus. [4] nimmt die zuletzt gewählte Art, das Mausrad wechselt sie (Ego-Sicht),
+## gebaut wird nur sie. „generator“ = Schildgenerator auf einem freien Feld in einer Zitadelle (turm_wunsch bleibt leer).
+var brakk_turm_wahl := "geschuetz"
+
+
+func brakk_turmwahl_an() -> bool:
+	return brakk_modus and ego != null and order24 == null
+
+
+func brakk_turm_liste() -> Array:
+	var l: Array = ["geschuetz", "funk", "frost", "lanze", "heil", "generator"]
+	if Werte.pliplop():
+		l.append("pliplop")
+	if Werte.truppenturm():
+		l.append("truppen")
+	return l
+
+
+func brakk_turm_wechseln(schritt: int) -> void:
+	var l := brakk_turm_liste()
+	var i := l.find(brakk_turm_wahl)
+	brakk_turm_wahl = str(l[posmod(i + schritt, l.size())])
+	_brakk_turm_setzen()
+
+
+func _brakk_turm_setzen() -> void:
+	if not brakk_turm_liste().has(brakk_turm_wahl):
+		brakk_turm_wahl = "geschuetz"
+	turm_wunsch = "" if brakk_turm_wahl == "generator" else brakk_turm_wahl
+
+
+## Name der gewählten Turmart (Liste und Fadenkreuz).
+static func brakk_turm_name(art: String) -> String:
+	if art == "generator":
+		return "Schildgenerator"
+	return str(Werte.TURMARTEN[art]["name"]) if Werte.TURMARTEN.has(art) else art
+
 
 ## 25.11. (N1): was der gewünschten Form fehlen kann – zweiter Teil des Hinweises
 const TURMWUNSCH_BEDINGUNG := {
@@ -5308,20 +5434,23 @@ func wunsch_hindernis(z: Vector2i) -> String:
 	if anfuehrer_sperrt(Karte.TURM) != "":
 		return anfuehrer_sperrt(Karte.TURM)
 	if turm_wunsch == "pliplop":
+		var pp_preis := Werte.pliplop_preis(pliplop_zahl())   # 8.12. (F2)
+		if pp_preis < 0:
+			return tr("Höchstens %d PliPlops.") % Werte.PLIPLOP_MAX
 		if karte.inhalt(z) == Karte.FREI:
 			var g := bau_hindernis_ohne_wunsch(z, Karte.WALL)
 			if g != "":
 				return g
 			if karte.wall_nachbarn(z) > 0:
 				return "PliPlop steht allein: Hier grenzt schon ein Erdwall an."
-			if budget < kosten_bei(z, Karte.WALL) + Werte.KOSTEN_PLIPLOP:
-				return "Nicht genug Budget (%d)." % (kosten_bei(z, Karte.WALL) + Werte.KOSTEN_PLIPLOP)
+			if budget < kosten_bei(z, Karte.WALL) + pp_preis:
+				return "Nicht genug Budget (%d)." % (kosten_bei(z, Karte.WALL) + pp_preis)
 			return ""
 		if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.stuetze_von.has(z):
 			return "PliPlop: auf ein freies Feld klicken (der Erdwall kommt mit) oder auf einen einzelnen Erdwall."
 		if karte.wall_nachbarn(z) > 0:
 			return "PliPlop steht allein: Dieser Erdwall hat Nachbarwälle."
-		return "" if budget >= Werte.KOSTEN_PLIPLOP else "Nicht genug Budget (%d)." % Werte.KOSTEN_PLIPLOP
+		return "" if budget >= pp_preis else "Nicht genug Budget (%d)." % pp_preis
 	if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):   # 25.11. (N1): Formturm aus der Leiste
 		var d: Dictionary = Werte.TURMARTEN[turm_wunsch]
 		if karte.inhalt(z) != Karte.WALL:
@@ -5359,8 +5488,8 @@ func _baue_wunschturm(z: Vector2i) -> bool:
 	karte.turm_wunsch = ""
 	# 25.11. (N1): Die Wahl aus der Turmformen-Leiste endet wie ihre Vorlage mit dem Bau; die eigenen Kacheln
 	# des Irrtürmers bleiben gewählt (mehrere hintereinander).
-	if not (ok and TURMWUNSCH_BEDINGUNG.has(wunsch)):
-		turm_wunsch = wunsch
+	if not (ok and TURMWUNSCH_BEDINGUNG.has(wunsch)) or brakk_turmwahl_an():
+		turm_wunsch = wunsch   # 8.12.: im Brakk-Modus bleibt die Turmwahl stehen
 	return ok
 
 
@@ -5455,7 +5584,9 @@ func _taste_gedrueckt(code: Key) -> void:
 		KEY_7:
 			waehle(Karte.PANZER)
 		KEY_8:
-			waehle(Karte.KOMMANDANT)
+			_paul_da()
+			if paul == null or not paul.taste_8():   # 8.12. (Paul): mit Figur öffnet [8] Pauls Laden
+				waehle(Karte.KOMMANDANT)
 		KEY_9:
 			if Werte.pliplop():
 				waehle_turm("pliplop")   # 21.11. (Paul): Irrtürmer
@@ -5738,12 +5869,12 @@ func _werkzeug_tipp(typ: int) -> String:
 			return "Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg."
 		Karte.TURM:
 			if turm_wunsch == "pliplop":
-				return "PliPlop 3cK (%d + Erdwall): Klick auf ein freies Feld – der einzelne Erdwall kommt mit. Mehrere erlaubt, aber keiner neben einem anderen Wall." % Werte.KOSTEN_PLIPLOP
+				return "PliPlop 3cK (%s + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Höchstens %d." % [str(maxi(0, Werte.pliplop_preis(pliplop_zahl()))) if Werte.pliplop_preis(pliplop_zahl()) >= 0 else "max", Werte.PLIPLOP_MAX]
 			if turm_wunsch == "truppen":
 				return "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)." % Werte.KOSTEN_TURM
 			if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):   # 25.11. (N1)
 				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf.") % Werte.TURMARTEN[turm_wunsch]["name"]
-			return "Auf einen Erdwall setzen – die Form der Nachbarwälle bestimmt den Turm. Klick auf eine Form oben legt sie als Vorlage an die Maus (hell gefüllt = Erdwall steht schon)."
+			return ""   # 8.12. (Paul): kein Erklärtext mehr – die Formen-Tafel oben erklärt sich selbst (und das Tutorial)
 		Karte.BATTERIE:
 			return "Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen." % int(Werte.BATTERIE["plaetze"])
 		Karte.TOR:

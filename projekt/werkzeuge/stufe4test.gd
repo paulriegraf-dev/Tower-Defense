@@ -230,8 +230,8 @@ func _kauf() -> void:
 	# Brakk-Mode: altes Wertepaket, keine Wahl
 	s.brakk_modus = true
 	_turm(q, "geschuetz", 3, "doppelschuss")
-	_pruefe(not s.stufe4_wahl_an("geschuetz") and s.werte_turm_auf(q, "") and not k.turm_stufe4.has(q), "Brakk-Mode: Stufe 4 wie bisher ohne Wahl")
-	_pruefe(is_equal_approx(float(k.turm_wert(q, "schaden")), 55.0 * 1.2) and int(k.turm_wert(q, "ziele", 1)) == 2, "Brakk-Mode: Wertepaket und beide Stufe-3-Fähigkeiten wie bisher")
+	# 8.12. (Paul): im Brakk-Mode bauen alle Helden nach Brakks Regeln – keine Turm-Stufe 4 mehr
+	_pruefe(Werte.bau_wie_brakk and Werte.turm_max_stufe() == 3 and not s.werte_turm_auf(q, "") and int(k.turm_stufe.get(q, 1)) == 3, "Brakk-Mode: Bauregeln wie Brakk, keine Stufe 4")
 	_pruefe(not m.uebernimmt(q, 0.1), "Stufe 4 ohne Wahl feuert wie bisher (turmfeuer)")
 	s.brakk_modus = false
 	_raeumen()

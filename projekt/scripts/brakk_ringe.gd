@@ -267,7 +267,7 @@ func _male_terminal() -> void:
 		# 19.11. (Paul): zeigt die Stufe, die man als Nächstes bekommt (gekauft: die nächste, auf Stufe 3 diese) – Brakk UND Feld
 		var zeig := 1 if irr else mini(3, st + 1)   # 20.11. (Nachtrag): Irrtürmer kauft immer Stufe 1
 		var vorsatz := ("St. %d – " % zeig) if st < 3 or irr else ""
-		Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.22), vorsatz + ("Held: " if irr else "Brakk: ") + BrakkFortschritt.brakk_text(ring, zeig), 14, Stil.TEXT)
+		Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.22), vorsatz + ("Held: " if irr else ("Brakk: " if f.anfuehrer == "brakk" else "Held: ")) + BrakkFortschritt.held_text(ring, zeig, f.anfuehrer), 14, Stil.TEXT)
 		if ego.spiel.order24 == null:   # 20.11. (Paul): in Befehl 24 gibt es kein Ringfeld (Brakk baut nichts)
 			Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.58), "Feld: " + ego._ring_fabrik_text(ring, zeig), 14, Stil.TEXT_BLASS)
 		elif _myr_feld():   # … außer im Überläufer-Verlauf: dort bestimmt der Ring die Myriaden-Einheit

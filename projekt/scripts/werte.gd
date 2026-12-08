@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 100    # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 101   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -660,7 +660,7 @@ const TURMARTEN := {
 	# Nachbarn, mehrere erlaubt. Ab Stufe 2 ein Pfad (Werte.PLIPLOP_TURM).
 	"pliplop": {"name": "PliPlop 3cK", "form": "Einzelwall", "nachbarn": 0, "farbe": "7fe0ff",
 		"reichweite": 2.0, "schaden": 8.0, "abklingzeit": 0.8,
-		"text": "Nur Irrtürmer: kleiner Turm auf einem einzelnen Erdwall ohne Nachbarwälle, mehrere sind erlaubt. Schwacher Einzelschuss, ab Stufe 2 ein Pfad: Flak, Schockwelle oder Nagler."},
+		"text": "Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, bis zu drei (100, 500, 1200). Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2."},
 }
 # Turmupgrades (Klick auf den Turm), wie bei den Fabriken: Stufe 2 fest, auf Stufe 3 eine von zwei Fähigkeiten.
 const FORMTUERME_ZAHL := 5   # 20.11. (Nachtrag): Baumeister und Formenlehre zählen die fünf Formtürme (ohne Truppenturm)
@@ -672,7 +672,7 @@ const TURM_STUFE_2 := {
 	"lanze": {"schaden": 80.0, "text": "Stärkerer Strahl: 80 statt 45 Schaden."},   # 19.11.: vorher 65
 	"heil": {"heilung": 14.0, "text": "Heilt mehr: 14 statt 8 Leben."},   # 19.11.: vorher 12
 	"truppen": {"werkschutz": 3, "gunner": 2, "reichweite": 3.5, "text": "2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite."},   # 20.11. (Nachtrag); 7.12. (I2): „gunner“ 2
-	"pliplop": {"text": "Pfad wählen: Flak, Schockwelle oder Nagler."},   # 20.11. (Paul): Werte stehen in PLIPLOP_TURM
+	"pliplop": {"text": "Pfad wählen: Kampfgestell, Karussell oder Breitwalze."},   # 20.11. (Paul): Werte stehen in PLIPLOP_TURM (8.12.: neue Pfade)
 }
 const TURM_STUFE_3 := {
 	"pliplop": {},   # 20.11. (Paul): der PliPlop wählt seinen Pfad schon auf Stufe 2 (PLIPLOP_TURM)
@@ -776,6 +776,7 @@ const ANFUEHRER_STANDARD := {
 	"truppenturm": false,          # 20.11. (Nachtrag): Formturm „Truppenturm“ auf geraden Wällen (TURMARTEN.truppen)
 	"pliplop": false,              # 20.11. (Paul): PliPlop 3cK als Turm (Werte.PLIPLOP_TURM)
 	"nachschub_stellungen": null,  # 7.12. (Paul 7.12., S1): Gratis-Stellungen je Bauphase; Standard = NACHSCHUB_STELLUNGEN (Economy-Modell), siehe af()
+	"zins_staffel": null,          # 8.12. (Paul): eigene Zinsstaffel des Anführers [[Obergrenze, Satz], …] (null = die des Economy-Modells)
 	"namhafte": false,             # 7.12. (Paul 7.12., S2): Truppen werden namhaft, überleben die Runde, Elite nur mit Namhaftem (namhaft.gd)
 	"nachschub_waelle": null,      # 7.12. (Paul 7.12., I1): Gratis-Erdwälle je Bauphase; Standard = NACHSCHUB_WAELLE (Economy-Modell), siehe af()
 }
@@ -786,9 +787,47 @@ const ANFUEHRER_WERTE := {
 		"nachschub_waelle": 7, "startpaket_waelle_brakk": 12, "preis_fabrik_stufe": 1.2, "truppenturm": true, "pliplop": true},   # 7.12. (Paul 7.12., I1): 7 Erdwälle je Runde statt 12 Gratis-Wällen; die 12 bleiben nur im Brakk-Mode (unverändert)
 	"sonde7": {"figur": "sonde7", "preis_fabrik": 0.5, "truppen_fest": 1, "preis_fabrik_stufe": 0.75, "fabrik_max_stufe": 4, "mg_stellung": true,
 		"turm_max_stufe": 2, "gesperrt": ["generator"], "nachschub_stellungen": 0, "namhafte": true},   # 7.12. (Paul 7.12., S1): keine Gratis-Stellung; S2: namhafte Truppen
-	"paul": {"figur": "", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 1.0, "start_leben": -5, "preis_wall": 1.5,
-		"auftraege": true},
+	"paul": {"figur": "paul", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 1.0, "start_leben": -5,
+		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL},   # 8.12. (Paul): Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel
 }
+## 8.12. (Paul, „so what“): umgedrehte Staffel – je mehr auf dem Konto, desto höher der Satz (Platzhalter, nach
+## Playtest anpassen). Dazu PAUL_ZINS_PLUS aus dem Perk „Zinseszins“ (paul.gd) auf jeden Satz.
+const PAUL_ZINS_STAFFEL := [[100, 0.02], [250, 0.05], [500, 0.08], [1000, 0.12], [999999, 0.16]]
+static var PAUL_ZINS_PLUS := 0.0
+## 8.12.: Goldene Munition – eigener Schaden +PAUL_GOLD_JE % je PAUL_GOLD_SCHRITT Gold beim Wellenstart, ohne Deckel.
+const PAUL_GOLD_SCHRITT := 50
+const PAUL_GOLD_JE := 0.01
+## 8.12.: Horten wird bestraft – jeder Gegner, der durchkommt, plündert so viel vom Konto (zusätzlich zur Leck-Sperre).
+const PAUL_PLUENDERUNG := 0.03
+## 8.12.: Paul-Marken je erfülltem Auftrag (nach Stufe) und Marken bis zur nächsten Beförderung (wächst je Stufe)
+const PAUL_MARKEN := [1, 2, 3, 5]
+const PAUL_BEFOERDERUNG := [3, 5, 7, 9, 11, 13, 15]
+## 8.12.: Draft – so viele Karten, so viele davon wählen (ab Runde PAUL_ZWEI_AB zwei), Neu mischen kostet.
+const PAUL_KARTEN := 3
+const PAUL_ZWEI_AB := 10
+const PAUL_MISCHEN := [20, 10]          # Grundpreis + je Runde
+## 8.12.: Reichtum koppelt an Seltenheit – ab so viel Budget mehr Schwer- bzw. Wahnsinn-Karten (Gewicht +gross).
+const PAUL_REICH := [[600, 2, 0.5], [1200, 3, 1.5], [2500, 4, 3.0]]   # [ab Budget, Gewicht Schwer +, Gewicht Wahnsinn +]
+## 8.12.: Pauls Laden (Bauleiste [8], nach dem Kauf der Figur): Bauten auf Erdwällen, je einer.
+const PAUL_LADEN := {
+	"kapsel": {"name": "Kapselautomat", "preis": 120, "bild": "res://assets/neu/gebaeude/paul_kapselautomat.png",
+		"text": "Je Bauphase ein Gratis-Zug, jeder weitere 40. Gratis-Bauten, Gold, Runden-Buffs – oder Unsinn."},
+	"wette": {"name": "Wettbüro", "preis": 100, "bild": "res://assets/neu/gebaeude/paul_wettbuero.png",
+		"text": "Vor der Welle eine Wette setzen (10 % des Budgets). Die Quote zahlt am Rundenende."},
+	"schwein": {"name": "Sparschwein", "preis": 80, "bild": "res://assets/neu/gebaeude/paul_sparschwein.png",
+		"text": "Ein Viertel einzahlen, +12 % je Runde. Gegner in der Nähe plündern es."},
+	"imbiss": {"name": "Imbissbude", "preis": 90, "bild": "res://assets/neu/gebaeude/paul_imbiss.png",
+		"text": "Eigene Truppen im Umkreis 2 heilen sich (6 Leben/s)."},
+	"tafel": {"name": "Werbetafel", "preis": 110, "bild": "res://assets/neu/gebaeude/paul_werbetafel.png",
+		"text": "Gegner im Umkreis 2 bleiben einmal 1,5 s stehen und gucken (nicht Große und Eliten)."},
+}
+const PAUL_KAPSEL_PREIS := 40
+const PAUL_SCHWEIN_ZINS := 0.12
+const PAUL_IMBISS_HEIL := 6.0
+const PAUL_TAFEL_SEK := 1.5
+## Wetten: [id, Text, Quote]
+const PAUL_WETTEN := [["leben", "Kein Leben verloren", 1.8], ["cp", "Beide Checkpoints halten", 1.5], ["schnell", "Welle in unter 75 s geschafft", 3.0]]
+const PAUL_EINSATZ := 0.10
 ## 20.11.: Stufe 4 (nur mit passendem Anführer). Preise vor dem Faktor des Anführers.
 const KOSTEN_STUFE_4: int = 1065         # Fabrik Stufe 4: Elite-Truppe (Sonde 7) – 20.11. (Paul, Nachtrag): × 0,75 = 800 (vorher 600)
 const KOSTEN_TURM_STUFE_4: int = 800     # Turm Stufe 4 (Irrtürmer) – 20.11. (Paul, Nachtrag): × 0,75 = 600 (vorher 450)
@@ -879,12 +918,27 @@ const WANDELTURM_AN := true
 ## zusammenhängende Erdwälle (nie über den Gegnerweg) zu Türmen bis „weite“ Felder: lahmgelegt → nach „reparatur_sek“
 ## wieder an, sonst heilt er Drohnenschaden („heilung“ je Sekunde). PLATZHALTER.
 const TRUPPENTURM_WERKSTATT := {"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0}
+## 8.12. (Paul: „Pilotenpfad ausbaufähig, nicht nur ein immer mögliches Upgrade“): drei Stufen, jede erst ab der
+## gleichen Turmstufe (Werkstatt 2 ab Turm-Stufe 2 …). Stufe 1 = TRUPPENTURM_WERKSTATT. Platzhalter.
+const TRUPPENTURM_WERKSTATT_STUFEN := [
+	{"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0, "name": "Werkstatt-Pilot",
+		"text": "Läuft über zusammenhängende Erdwälle zu Türmen bis 4 Felder: lahmgelegte laufen nach 5 s wieder, sonst heilt er 10 Drohnenschaden je Sekunde."},
+	{"kosten": 120, "weite": 6.0, "reparatur_sek": 3.0, "heilung": 18.0, "name": "Schnellwerkzeug",
+		"text": "Reicht 6 Felder weit, repariert in 3 s und heilt 18 je Sekunde."},
+	{"kosten": 200, "weite": 6.0, "reparatur_sek": 3.0, "heilung": 18.0, "ueberholt_sek": 6.0, "ueberholt_takt": 1.3, "name": "Überholung",
+		"text": "Jeder Turm, den er wieder flott macht oder fertig heilt, feuert danach 6 s lang 30 % schneller."},
+]
 
 
-## 7.12. (I2): Preis des Werkstatt-Piloten mit dem Faktor des Anführers (wie Turm-Stufen).
-static func kosten_werkstatt() -> int:
-	var p: Array[int] = [int(TRUPPENTURM_WERKSTATT["kosten"])]
+## 7.12. (I2): Preis des Werkstatt-Piloten mit dem Faktor des Anführers (wie Turm-Stufen). 8.12.: je Werkstatt-Stufe.
+static func kosten_werkstatt(stufe: int = 1) -> int:
+	var p: Array[int] = [int(TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)]["kosten"])]
 	return _af_preise(p, "preis_turm_stufe")[0]
+
+
+## 8.12.: Wert der Werkstatt-Stufe `stufe` (1..3).
+static func werkstatt_wert(stufe: int, schluessel: String, vorgabe: Variant = null) -> Variant:
+	return (TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)] as Dictionary).get(schluessel, vorgabe)
 const STUFE_4_ANIM_SEK: float = 1.5      # 7.12. (Paul 7.12., I1): Verwandlung beim Kauf
 const STUFE_4_ZEITLUPE_SEK: float = 0.6  # … kurze Zeitlupe (echte Sekunden; nicht im Labor/headless)
 const STUFE_4_ZEITLUPE_TEMPO: float = 0.35
@@ -1100,27 +1154,69 @@ static func preis_direkt_stufe_2() -> int:
 
 
 ## 20.11. (Paul): PliPlop 3cK als Turm im Normalmodus (Irrtürmer): ohne Formvorschrift auf einem einzelnen Erdwall ohne
-## Nachbarn, mehrere erlaubt. Stufe 2 = Pfad wählen (Flak, Schockwelle, Nagler), Stufe 3 und 4 verstärken den Pfad.
+## Nachbarn. Stufe 2 = Pfad wählen, Stufe 3 und 4 verstärken den Pfad.
+## 8.12. (Paul, F2): rollender Kleinturm – höchstens drei, steigend teuer (der n-te kostet KOSTEN_PLIPLOP_REIHE[n-1]; beim
+## Abriss zählt, was dieser gekostet hat). Neue Pfade Kampfgestell (Angriff), Karussell (Truppe kopieren), Breitwalze
+## (Halten); alte Schlüssel aus Spielständen und Phantomen deutet PLIPLOP_UMDEUTUNG um. Alle Werte Platzhalter.
 const KOSTEN_PLIPLOP: int = 100
+const KOSTEN_PLIPLOP_REIHE: Array[int] = [100, 500, 1200]
+const PLIPLOP_MAX := 3
 const KOSTEN_PLIPLOP_STUFE: Array[int] = [80, 160, 320]
-## Je Pfad die Werte auf Stufe 2, 3, 4 (überschreiben TURMARTEN.pliplop).
+## 8.12. (Paul: „übergreifende Upgrades“): neben dem Hauptpfad (bis Stufe 3) ein zweiter Pfad bis Stufe 2 – der dritte
+## bleibt zu. Der Nebenpfad bringt nur seine Fähigkeit mit (PLIPLOP_TURM.*.neben), keine Grundwerte (Schaden, Takt,
+## Reichweite und Kanone kommen vom Hauptpfad). Preise Platzhalter.
+const KOSTEN_PLIPLOP_NEBEN: Array[int] = [120, 240]
+const PLIPLOP_NEBEN_MAX := 2
+const PLIPLOP_ROLL_TEMPO := 2.0          # Felder je Sekunde beim Umsetzen ([E] der Figur), etwa wie eine Truppe
+const PLIPLOP_ROLL_WEG_STRAFE := 8       # ein Feld auf dem Gegnerweg zählt beim Rollen so viel wie 8 andere
+const PLIPLOP_UMDEUTUNG := {"flak": "kampfgestell", "schockwelle": "breitwalze", "nagler": "kampfgestell"}
+## Je Pfad die Werte auf Stufe 2, 3, 4 (überschreiben TURMARTEN.pliplop). Jede Stufe bringt ihren Aufsatz mit
+## (Bild aus Code, pliplop_bild.gd) und behält die der Stufen davor.
 const PLIPLOP_TURM := {
-	"flak": {"name": "Flak", "ring": "laser", "text": "Splittergranaten: Schaden an alle im Umkreis des Ziels.", "stark": "Rudel, Trupps", "schwach": "zähe Einzelziele",
+	"kampfgestell": {"name": "Kampfgestell", "farbe": "7fe0ff", "text": "Angriff: Doppellauf, dann Rammsporn und Raketenkapsel.", "stark": "Einzelziele, Trupps am Rand", "schwach": "Massen auf Abstand",
+		"neben": [
+			{"schuesse": 2, "text": "Doppellauf: jeder Schuss geht doppelt – der zweite auf ein anderes Ziel."},
+			{"schuesse": 2, "sporn_takt": 3.0, "sporn_schaden": 30.0, "sporn_stoss": 0.6, "text": "+ Rammsporn: alle 3 s 30 Schaden und Stoß an Nahkämpfern direkt daneben."}],
 		"stufen": [
-			{"schaden": 12.0, "abklingzeit": 1.1, "radius": 0.8, "reichweite": 2.5, "text": "Granaten mit 0,8 Feldern Umkreis, 12 Schaden."},
-			{"schaden": 18.0, "abklingzeit": 1.0, "radius": 1.0, "reichweite": 2.5, "text": "Größerer Umkreis (1 Feld), 18 Schaden."},
-			{"schaden": 26.0, "abklingzeit": 0.9, "radius": 1.2, "reichweite": 3.0, "nachbrand": 0.5, "text": "Umkreis 1,2 Felder, 26 Schaden, Splitter brennen nach (halber Schaden)."}]},
-	"schockwelle": {"name": "Schockwelle", "ring": "plasmagel", "text": "Kein Schaden: markiert alle in Reichweite und stößt Nahkämpfer zurück.", "stark": "zusammen mit Truppen, Engstellen", "schwach": "allein kein Schaden",
+			{"schaden": 10.0, "abklingzeit": 0.5, "reichweite": 3.0, "schuesse": 2, "text": "Doppellauf: zwei Schüsse zu je 10 Schaden alle 0,5 s, Reichweite 3."},
+			{"schaden": 11.0, "abklingzeit": 0.5, "reichweite": 3.0, "schuesse": 2, "sporn_takt": 3.0, "sporn_schaden": 30.0, "sporn_stoss": 0.6,
+				"text": "+ Rammsporn: Nahkämpfer direkt neben ihm bekommen alle 3 s einen Stoß (30 Schaden, 0,6 Felder zurück)."},
+			{"schaden": 12.0, "abklingzeit": 0.45, "reichweite": 3.0, "schuesse": 2, "sporn_takt": 3.0, "sporn_schaden": 30.0, "sporn_stoss": 0.6,
+				"raketen_takt": 6.0, "raketen": 4, "raketen_schaden": 20.0, "raketen_flaeche": 0.5,
+				"text": "+ Raketenkapsel: alle 6 s vier kleine Raketen auf verschiedene Ziele (je 20 Schaden, kleine Fläche)."}]},
+	"karussell": {"name": "Karussell", "farbe": "c9a7ff", "text": "Truppe kopieren: Ein Holo-Reiter kopiert die nächste eigene Truppe (bis 3 Felder).", "stark": "neben starken Truppen", "schwach": "allein (nur Grundwerte)",
+		"neben": [
+			{"reiter": 1, "kopie_weite": 3.0, "kopie_anteil": 0.7, "text": "Holo-Reiter: schießt zusätzlich wie die nächste eigene Truppe bis 3 Felder (70 %)."},
+			{"reiter": 1, "kopie_weite": 3.0, "kopie_anteil": 0.7, "karte": true, "text": "+ Projektor-Ring: die Stufe-2-Karte der kopierten Truppe wirkt mit."}],
 		"stufen": [
-			{"schaden": 0.0, "abklingzeit": 3.0, "reichweite": 2.0, "mark_sek": 2.0, "stoss": 0.6, "text": "Alle 3 s: markiert 2 s, stößt 0,6 Felder zurück."},
-			{"schaden": 0.0, "abklingzeit": 2.6, "reichweite": 2.5, "mark_sek": 3.0, "stoss": 0.8, "text": "Alle 2,6 s, Reichweite 2,5: markiert 3 s, stößt 0,8 Felder zurück."},
-			{"schaden": 0.0, "abklingzeit": 2.2, "reichweite": 3.0, "mark_sek": 4.0, "stoss": 1.0, "bremse": 1.5, "text": "Alle 2,2 s, Reichweite 3: markiert 4 s, stößt 1 Feld zurück und bremst 1,5 s."}]},
-	"nagler": {"name": "Nagler", "ring": "markierung", "text": "Einzelziel: Jeder Treffer am selben Gegner macht 10 % mehr Schaden.", "stark": "Belagerungsturm, Schwarmgeist", "schwach": "Rudel",
+			{"schaden": 8.0, "abklingzeit": 0.8, "reichweite": 3.0, "reiter": 1, "kopie_weite": 3.0, "kopie_anteil": 0.7,
+				"text": "Sattel + Holo-Reiter: schießt wie die nächste eigene Truppe bis 3 Felder (70 % Schaden und Takt); ohne Truppe Grundwerte."},
+			{"schaden": 8.0, "abklingzeit": 0.8, "reichweite": 3.0, "reiter": 1, "kopie_weite": 3.0, "kopie_anteil": 0.7, "karte": true,
+				"text": "+ Projektor-Ring: auch die Stufe-2-Karte der kopierten Truppe wirkt."},
+			{"schaden": 8.0, "abklingzeit": 0.8, "reichweite": 3.0, "reiter": 2, "kopie_weite": 3.0, "kopie_anteil": 0.7, "karte": true,
+				"text": "Doppelsattel: zwei Reiter, zwei verschiedene Truppenarten."}]},
+	"breitwalze": {"name": "Breitwalze", "farbe": "ffd34d", "text": "Halten: Nahkämpfer bleiben an ihm hängen wie an einer Truppe.", "stark": "Nahkämpfer, Engstellen", "schwach": "Springer, Fernkämpfer",
+		"neben": [
+			{"halten": true, "leben": 300.0, "text": "Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben, fällt er: K.o. bis Rundenende)."},
+			{"halten": true, "leben": 400.0, "zahn_dps": 15.0, "text": "+ Zahnräder: 15 Schaden je Sekunde an Gegnern direkt daneben (400 Leben)."}],
 		"stufen": [
-			{"schaden": 10.0, "abklingzeit": 0.5, "reichweite": 2.5, "je_treffer": 0.10, "hoechst": 1.0, "text": "10 Schaden alle 0,5 s, +10 % je Treffer am selben Ziel (bis doppelt)."},
-			{"schaden": 13.0, "abklingzeit": 0.45, "reichweite": 3.0, "je_treffer": 0.12, "hoechst": 1.5, "text": "13 Schaden, +12 % je Treffer (bis 2,5-fach), Reichweite 3."},
-			{"schaden": 16.0, "abklingzeit": 0.4, "reichweite": 3.5, "je_treffer": 0.15, "hoechst": 2.0, "text": "16 Schaden, +15 % je Treffer (bis dreifach), Reichweite 3,5."}]},
+			{"schaden": 8.0, "abklingzeit": 0.8, "reichweite": 2.0, "halten": true, "leben": 300.0,
+				"text": "Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben; fällt er, ist er bis Rundenende K.o.)."},
+			{"schaden": 8.0, "abklingzeit": 0.8, "reichweite": 2.0, "halten": true, "leben": 400.0, "zahn_dps": 15.0,
+				"text": "+ Profil-Zahnräder: 15 Schaden je Sekunde an Gegnern direkt neben ihm (400 Leben)."},
+			{"schaden": 60.0, "abklingzeit": 2.5, "reichweite": 2.5, "halten": true, "leben": 500.0, "zahn_dps": 15.0, "flaeche": 0.6,
+				"text": "+ schwere Kanone oben: alle 2,5 s ein Schuss mit 60 Schaden auf 0,6 Felder (500 Leben)."}]},
 }
+
+
+## 8.12. (F2): Pfadname des PliPlop-Turms – alte Schlüssel (Flak, Schockwelle, Nagler) auf die neuen umgedeutet.
+static func pp_pfad(name: String) -> String:
+	return str(PLIPLOP_UMDEUTUNG.get(name, name))
+
+
+## 8.12. (F2): Preis des nächsten PliPlop, wenn schon `zahl` stehen (-1 = keiner mehr erlaubt).
+static func pliplop_preis(zahl: int) -> int:
+	return KOSTEN_PLIPLOP_REIHE[zahl] if zahl < PLIPLOP_MAX else -1
 
 
 static func pliplop() -> bool:
@@ -1129,6 +1225,10 @@ static func pliplop() -> bool:
 
 static func kosten_pliplop_stufen() -> Array[int]:
 	return _af_preise(KOSTEN_PLIPLOP_STUFE, "preis_turm_stufe")
+
+
+static func kosten_pliplop_neben() -> Array[int]:
+	return _af_preise(KOSTEN_PLIPLOP_NEBEN, "preis_turm_stufe")
 
 
 ## 20.11. (Nachtrag): Texte zu Stufe 4 aus den Werten (Fabrikmenü, Meldungen, Anführer-Perks).
@@ -1146,8 +1246,13 @@ static func setze_anfuehrer(id: String) -> void:
 
 
 ## Wert des laufenden Anführers (sonst Standard).
+## 8.12. (Paul): im Brakk-Mode gelten für alle Helden Brakks Bauregeln (Truppen, Türme, Wälle, Fabriken, Kosten) –
+## dort zählt das Helden-Kit, nicht der Bau. main setzt das beim Start des Brakk-Modes (und nimmt es sonst zurück).
+static var bau_wie_brakk := false
+
+
 static func af(schluessel: String) -> Variant:
-	var eigen: Dictionary = ANFUEHRER_WERTE.get(anfuehrer, {})
+	var eigen: Dictionary = {} if bau_wie_brakk else ANFUEHRER_WERTE.get(anfuehrer, {})
 	if eigen.has(schluessel):
 		return eigen[schluessel]
 	# 28.11.: diese beiden Standardwerte darf ein Economy-Modell ändern, darum nicht im konstanten Wörterbuch
@@ -1253,7 +1358,7 @@ static func start_leben() -> int:
 
 ## 7.12. (Paul 7.12., I1): `brakk_mode` – im Brakk-Mode behält der Irrtürmer sein altes Startpaket (startpaket_waelle_brakk).
 static func startpaket_waelle(brakk_mode: bool = false) -> int:
-	if brakk_mode and (ANFUEHRER_WERTE.get(anfuehrer, {}) as Dictionary).has("startpaket_waelle_brakk"):
+	if brakk_mode and not bau_wie_brakk and (ANFUEHRER_WERTE.get(anfuehrer, {}) as Dictionary).has("startpaket_waelle_brakk"):
 		return int(ANFUEHRER_WERTE[anfuehrer]["startpaket_waelle_brakk"])
 	return int(af("startpaket_waelle"))
 
@@ -1293,10 +1398,10 @@ const ANFUEHRER_EGO := {
 			"C": "feld", "shift": "tumble", "leertaste": "sprung"},
 		"kit": ["Prellbolzen und Hack auf Türme", "Begleitturm PliPlop rollt mit", "Ring-Signatur: zwei Ringsätze (je 4) + Verbund"]},
 	"sonde7": {"leben": 0.8, "tempo": 1.05,
-		"ab": {"schub": 2, "schild": 3, "teleport": 4, "schrot": 5, "sondengewehr": 6, "luftschlag": 7},   # 7.12. (B1): Schild ab Stufe 3 wie vorher das Doppel-Lasergewehr
-		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "sondengewehr",
+		"ab": {"schub": 2, "schild": 3, "teleport": 4, "schrot": 5, "schildpistole": 6, "luftschlag": 7},   # 7.12. (B1): Schild ab Stufe 3 wie vorher das Doppel-Lasergewehr
+		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "schildpistole",
 			"C": "feld", "shift": "schub", "leertaste": "schweben"},
-		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP, Laser und Schild; ruft drei Waffen", "Ring-Signatur: Maschinenpistole"]},
+		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)", "Ring-Signatur: Maschinenpistole"]},
 }
 ## Namen der Aktionen (Übersicht, Reiter „Anführer“).
 const EGO_AKTIONEN := {
@@ -1305,24 +1410,30 @@ const EGO_AKTIONEN := {
 	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Zufallsturm)", "ringtausch": "Ringtausch",
 	"hierher": "Hierher! / Folgen",
 	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",   # 7.12. (B1)
-	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "sondengewehr": "Sondengewehr", "schub": "Schub", "schweben": "Schweben (halten)",
+	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "schub": "Schub", "schweben": "Schweben (halten)",
 }
 ## Reihenfolge der Tasten in Übersicht und Auswahl.
 const EGO_TASTEN: Array[String] = ["links", "rechts", "Q", "E", "R", "V", "X", "C", "shift", "leertaste"]
 ## 7.12. (Block B1, Paul 7.12.): Größe der Ego-Bilder je Held (HeldWaffenbild) – Faktor auf den Waffen-Bildpunkt der
 ## Ego-Sicht, auf ganze Bildschirmpunkte gerundet. Sonde 7: MP und Schrotflinte groß und wuchtig, etwa so viel Bild wie
 ## Brakks zwei Pistolen zusammen. Platzhalter, Paul stellt nach.
-const EGO_HELD_MASSSTAB := {"sonde7": 1.15, "irrtuermer": 1.2}   # 8.12. (Paul): Sonde 7s Waffen größer (vorher 0,85)
+const EGO_HELD_MASSSTAB := {"sonde7": 0.95, "irrtuermer": 1.2}   # 8.12. (Paul): erst 1,15, dann „zu wuchtig, nimmt zu viel Raum“ – kleiner und tiefer (HeldWaffenbild.BILDER „unten“)
 const EGO_TASTEN_NAME := {"links": "Linksklick", "rechts": "Rechtsklick", "shift": "Shift", "leertaste": "Leertaste"}
 
 
 ## 20.11.: Irrtürmer – Mauern und Gefährte (scripts/ego_irrtuermer.gd, scripts/pliplop.gd). Felder in Feldern, Zeiten in
 ## Sekunden (Echtzeit). Schaden des Prellbolzens und des PliPlop wächst mit der Stufe wie Brakks (BrakkFortschritt.schaden_faktor).
 const IRRTUERMER := {
-	"bolzen": {"schaden": 18.0, "takt": 0.6, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # 20.11. (Paul): Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
-		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # 8.12. (Paul: weniger Angriffstempo): Takt 0,42 → 0,6 s, Schaden 13 → 18 (Schaden je Sekunde ≈ 30 wie vorher); platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
+	# 8.12. (Paul): Fingerpistole als Dreischuss – „salve“ Bolzen im Abstand „salve_takt“, dann „takt“ Pause (≈ 30 Schaden/s
+	# wie vorher); [Q] Überladen: Dauerfeuer im Takt „dauerfeuer_takt“ (IRRTUERMER.ueberladen), abwechselnd aus beiden Fingern.
+	"bolzen": {"schaden": 10.0, "takt": 0.85, "salve": 3, "salve_takt": 0.08, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # 20.11. (Paul): Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
+		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # 8.12. (Paul, zweiter Blick): wieder das alte Tempo 0,42 s / 13 Schaden (0,6 / 18 fühlte sich zu träge an); platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
 	"hack": {"weite": 4.0, "tempo": 0.6, "mal": 1.0},   # Reichweite, Lauftempo beim Halten, Faktor auf den Schaden des gehackten Schusses
-	"ueberladen": {"sek": 6.0, "abkling": 15.0, "mal": 2.0},
+	"ueberladen": {"sek": 6.0, "abkling": 15.0, "mal": 2.0, "dauerfeuer_takt": 0.13},
+	# 8.12. (Paul): Linksklick halten = geladener Fingerstrahl (Flächen-Laser): ab „ab“ s laden, voll nach „voll“ s;
+	# Loslassen schießt einen Strahl durch alle Gegner der Linie (Breite „breite“ Felder) mit Explosion am Ende.
+	# Schaden wächst mit der Ladung (mindestens „min“-Anteil). Platzhalter.
+	"fingerstrahl": {"ab": 0.35, "min_laden": 0.2, "voll": 1.1, "min": 0.4, "schaden": 70.0, "breite": 0.45, "weite": 14.0, "flaeche": 1.2, "flaeche_schaden": 40.0, "abkling": 1.0},
 	# 7.12. (Block B3, Paul 7.12.): [R] Cockpit – einmal je Runde ein Zufallsturm (nie zweimal derselbe hintereinander),
 	# Irrtürmer steigt ein (steht still, dreht frei), „sek“ lang oder bis [R]; danach zerfällt der Turm. ALLES PLATZHALTER.
 	# schutz: % weniger Schaden; augen: Blickhöhe über der normalen (Felder); visier: Sichtfeld −Anteil (Shift);
@@ -1384,14 +1495,26 @@ const SONDE7 := {
 	# Schaden zuerst ab), eigene Truppen bis „radius“ Felder einen Schild „truppen“; Abklingzeit „abkling“. Ringe:
 	# RING_SPELLS sonde7 „schild“ (Bruch-Blitz: „blitz_schaden“ je Gegner, Bruch-Bremse im Umkreis „bruch_radius“).
 	"schild": {"selbst": 120.0, "truppen": 40.0, "radius": 2.5, "sek": 5.0, "abkling": 14.0, "blitz_schaden": 20.0, "bruch_radius": 2.0},
-	"schrot": {"magazin": 8, "abkling": 12.0, "schaden": 9.0, "kugeln": 8, "streuung": 16.0, "weite": 4.5, "takt": 0.7, "nachladen": 2.0},
-	"sondengewehr": {"magazin": 4, "abkling": 12.0, "laden": 0.8, "schaden": 80.0, "weite": 6.0, "blick_sek": 6.0, "blick_bonus": 1.25, "blick_weite": 14.0,
-		"flaeche": 0.8, "rand": 0.5},   # 7.12. (B1, Paul 7.12.) Platzhalter: Fläche je Treffer (Felder), am Rand „rand“ × Schaden
-	"luftschlag": {"magazin": 8, "sek": 8.0, "schaden": 70.0, "radius": 1.5, "takt": 0.5, "tempo": 9.0, "hoehe": 2.4},   # hoehe: dorthin steigt sie
+	# 8.12. (Paul): Waffen frei wechseln, sobald die Stufe erreicht ist (V Schrotflinte, X Schild und Pistole, dieselbe Taste
+	# nochmal = zurück zur MP); zwischen zwei Wechseln „sek“ Abklingzeit, die neue Waffe hebt sich in „heben“ s und
+	# feuert erst dann. Jede Waffe hat ihr Magazin und lädt leer von selbst nach. Der Luftschlag (R) bleibt die Ulti: einmal je
+	# Runde, ohne Wechselsperre, danach die Waffe von vorher.
+	"wechsel": {"sek": 1.0, "heben": 0.3},
+	"schrot": {"magazin": 8, "schaden": 9.0, "kugeln": 8, "streuung": 14.0, "weite": 4.5, "takt": 0.7, "nachladen": 2.0},
+	# 8.12. (Paul): Schild und Pistole statt Sondengewehr – links ein Energieschild aus dem Arm, rechts eine Handpistole.
+	# Rechtsklick halten: Schild hoch (fängt „schutz“ % des Schadens ab, solange Energie da ist; Sonde langsamer „tempo“),
+	# Energie lädt „laden“ je s nach „pause“ s ohne Treffer, gebrochen „sperre“ s. Shift: Schildstoß wie der Schildträger –
+	# Gegner im Kegel („weite“ Felder, „winkel“ Grad) nehmen „schaden“, werden „stoss“ Felder zurückgepresst und
+	# „betaeubt“ s festgehalten (Große und Eliten nur Schaden). Platzhalter.
+	"schildpistole": {"magazin": 12, "nachladen": 1.1, "schaden": 16.0, "takt": 0.26, "streuung": 0.8, "weite": 12.0,
+		"schild": {"energie": 160.0, "schutz": 70.0, "tempo": 0.6, "laden": 30.0, "pause": 1.2, "sperre": 2.5},
+		"stoss": {"abkling": 5.0, "weite": 2.2, "winkel": 90.0, "schaden": 30.0, "stoss": 1.6, "betaeubt": 0.6}},
+	"luftschlag": {"magazin": 10, "sek": 8.0, "schaden": 70.0, "radius": 1.5, "takt": 0.34, "tempo": 10.5, "hoehe": 2.4},   # hoehe: dorthin steigt sie; 8.12. (Paul: „mehr knallen“): Takt 0,5 → 0,34, Magazin 8 → 10, schneller
+	"sondenblick_bonus": 1.25,   # früher Sondengewehr (Rechtsklick): so gesehene Gegner nehmen von Truppen mehr Schaden – ohne Auslöser, bleibt für alte Stände
 }
 ## Welche Taste ruft welche Waffe (Reihenfolge = Anzeige); Belegung steht in ANFUEHRER_EGO.
-const SONDE7_WAFFEN: Array[String] = ["schrot", "sondengewehr", "luftschlag"]   # 7.12. (B1): ohne Doppel-Lasergewehr
-const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "sondengewehr": "Sondengewehr", "luftschlag": "Luftschlag"}
+const SONDE7_WAFFEN: Array[String] = ["schrot", "schildpistole", "luftschlag"]   # 8.12. (Paul): Schild und Pistole statt Sondengewehr
+const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "luftschlag": "Luftschlag"}
 
 
 ## 20.11. (Paul, Nachtrag): Ring-Wirkung je Fähigkeit („Spell“) – was der Ring an der Fähigkeit ändert. Es zählt der
@@ -1476,12 +1599,15 @@ const RING_SPELLS := {
 			"laser": {"art": "glut", "wert": 30.0, "text": "Glühende Schrote: Getroffene brennen nach – {w} % des Schadens über 3 s.", "vorbild": "Binding of Isaac (Fire Mind)"},
 			"durchschuss": {"art": "durch", "wert": 50.0, "text": "Kugeln treffen auch den Gegner dahinter ({w} % Schaden).", "vorbild": "Risk of Rain 2 (Durchschlag)"},
 		},
-		"sondengewehr": {
-			"markierung": {"art": "blick_dauer", "wert": 3.0, "text": "Der Sondenblick hält {w} s länger.", "vorbild": "Overwatch (Widowmaker: Infrarotsicht)"},
-			"feuerteam": {"art": "laden", "wert": 25.0, "text": "Lädt {w} % schneller.", "vorbild": "Deep Rock Galactic (Overclock)"},
-			"laser": {"art": "glut", "wert": 40.0, "text": "Getroffene glühen nach: {w} % des Schadens über 3 s.", "vorbild": "Binding of Isaac (Fire Mind)"},
-			"plasmagel": {"art": "bremse_treffer", "wert": 2.0, "text": "Treffer bremsen {w} s.", "vorbild": "Hades (Demeter)"},
-			"abpraller": {"art": "blitz", "wert": 2.0, "text": "Vom letzten Getroffenen springt ein Blitz auf {w} Gegner (30 % Schaden).", "vorbild": "Risk of Rain 2 (Ukulele)"},
+		# 8.12. (Paul): Schild und Pistole statt Sondengewehr – Pistole, Schild und Schildstoß
+		"schildpistole": {
+			"plasmagel": {"art": "bremse_treffer", "wert": 1.5, "text": "Pistolentreffer und Schildstoß bremsen {w} s.", "vorbild": "Hades (Demeter)"},
+			"laser": {"art": "glut", "wert": 30.0, "text": "Getroffene glühen nach: {w} % des Schadens über 3 s.", "vorbild": "Binding of Isaac (Fire Mind)"},
+			"durchschuss": {"art": "durch", "wert": 50.0, "text": "Pistolenschüsse treffen auch den Gegner dahinter ({w} % Schaden).", "vorbild": "Risk of Rain 2 (Durchschlag)"},
+			"bollwerk": {"art": "schild_plus", "wert": 40.0, "text": "Schild-Energie {w} % größer.", "vorbild": "Overwatch (Reinhardt: Barriere)"},
+			"feuerteam": {"art": "abkling", "wert": 30.0, "text": "Schildstoß-Abklingzeit {w} % kürzer.", "vorbild": "Overwatch-Perks"},
+			"abpraller": {"art": "blitz", "wert": 2.0, "text": "Vom Schildstoß springt ein Blitz auf {w} weitere Gegner (30 % Schaden).", "vorbild": "Risk of Rain 2 (Ukulele)"},
+			"markierung": {"art": "markieren", "wert": 4.0, "text": "Vom Schildstoß Getroffene sind {w} s markiert (+20 % Schaden).", "vorbild": "Overwatch (Soldier: Taktisches Visier)"},
 		},
 		"luftschlag": {
 			"brandfeld": {"art": "treffer_brand", "wert": 1.0, "text": "Jede Granate hinterlässt ein Brandfeld ({w} Feld Umkreis).", "vorbild": "Worms (Napalm)"},
@@ -2331,7 +2457,20 @@ const FIGUR_IRRTUERMER := {
 	"e": {"abkling": 6.0},   # PliPlop rufen und abstellen
 	"r": {"sek": 10.0, "takt": 2.0, "weite": 1.5, "groesse": 1.15},   # Großer Plop: alle PliPlops, einmal je Runde
 }
-const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER}
+## 8.12. (Paul): Paul als Figur – keine Waffe, sammelt Kleingeld (Münzen besiegter Gegner), kostet nur PAUL_FIGUR_PREIS.
+const FIGUR_PAUL := {
+	"name": "Paul", "blatt": "res://assets/neu/anfuehrer/paul.png", "zelle": 56, "bilder": [4, 8, 8, 8, 8, 8],
+	"angriff_dauer": 0.6, "massstab": 1.5, "schussfarbe": "ffd34d", "kernfarbe": "856391", "faehigkeit": "",
+	"leben": 260.0, "tempo": 2.6, "reichweite": 0.0, "schaden": 0.0, "abklingzeit": 1.0,
+	"muendung": Vector2(12, -14), "wall_bonus": 0.0, "atmen": 0.02,
+	"faehigkeit_sek": [0.6, 0.7, 0.8],
+	"kleingeld": {"sek": 6.0, "anteil": 0.5, "greifen": 0.7},   # Münze liegt 6 s, halbe Prämie, aufheben im Umkreis 0,7 Felder
+	"q": {"sek": 3.0, "mal": 2.0, "abkling": 10.0},             # Sprint
+	"e": {"sek": 2.0, "weite": 0.9, "stoss": 1.2, "abkling": 8.0},   # Push-Koffer
+	"r": {},                                                     # Reality Shift (einmal je Partie)
+}
+const PAUL_FIGUR_PREIS := 150
+const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul": FIGUR_PAUL}
 ## Brakk-Mode nach dem Playtest (19.11., Paul): Gegner kommen gegen Bodentruppen besser durch.
 const BRAKK_BODEN_SCHADEN := 1.5       # Gegner machen gegen Truppen am Boden so viel mehr Schaden (Stellungen, Bauten, Brakk: normal)
 const BRAKK_DURCHBRUCH_SEK := 3.0      # so lange von Bodentruppen aufgehalten, dann bricht ein Nahkämpfer durch:
@@ -3227,18 +3366,21 @@ static func stellung_bonus(daten: Dictionary) -> float:
 static func zinsen(budget: int, nr: int) -> int:
 	if nr < ZINS_AB_RUNDE:
 		return 0
+	var eigen: Variant = af("zins_staffel")
+	if eigen is Array:
+		return _staffel_zins(budget, eigen as Array, PAUL_ZINS_PLUS)   # 8.12. (Paul): eigene Staffel des Anführers
 	if not ZINS_STAFFEL.is_empty():
 		return _staffel_zins(budget)
 	return mini(int(budget / float(ZINS_SCHRITT)), zins_stufen()) * ZINS_JE_SCHRITT   # 19.11.: Zinsdeckel je Anführer
 
 
 ## 29.11.: Gestaffelte Zinsen – für jeden Block des Kontostands sein Satz, die Summe abgerundet.
-static func _staffel_zins(budget: int) -> int:
+static func _staffel_zins(budget: int, staffel: Array = [], plus: float = 0.0) -> int:
 	var summe := 0.0
 	var unten := 0
-	for block: Array in ZINS_STAFFEL:
+	for block: Array in (staffel if not staffel.is_empty() else ZINS_STAFFEL):
 		var oben := int(block[0])
-		summe += maxi(0, mini(budget, oben) - unten) * float(block[1])
+		summe += maxi(0, mini(budget, oben) - unten) * (float(block[1]) + plus)
 		unten = oben
 	return floori(summe + 0.000001)   # 0,05 · 100 darf nicht als 4,999… enden
 

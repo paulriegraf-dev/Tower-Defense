@@ -10,7 +10,7 @@ extends SceneTree
 ##   2. Irrtürmer: E ohne PliPlop gesperrt; E + Klick stellt den PliPlop um (Bauregeln, Stufe/Pfad ziehen mit, Protokoll,
 ##      Phantom-Zustand); Q lädt (steht still), dann doppelte Schussrate; Großer Plop wirkt nur 10 s; R einmal je Runde.
 ##   3. Brakk als Figur unverändert: kein Kit, KOMMANDANT-Werte, Q Sammeln, E Klettern, R Klonmaschine, Checkpoint-Faktor.
-##   4. Paul: Slot [8] weiter gesperrt („Figur folgt“).
+##   4. Paul: seit 8.12. eigene Figur (150, Kit FigurPaul) – ausführlich in werkzeuge/paultest.gd.
 ## Am Ende „TEST FIGUR OK“ oder die Fehler. Schreibt Zwischenstand und Profil (user://) – eigenen Benutzerordner nehmen.
 
 const KOMMANDANT := Karte.KOMMANDANT
@@ -124,7 +124,7 @@ func _kaufe() -> Kommandant:
 	var vorher: int = s().budget
 	pruefe(s().anfuehrer_sperrt(KOMMANDANT) == "", "%s: Slot [8] frei" % Werte.anfuehrer)
 	pruefe(s().baue(z, KOMMANDANT, true) and s().kommandant != null, "%s: Figur gekauft" % Werte.anfuehrer)
-	pruefe(vorher - int(s().budget) == Werte.KOSTEN_KOMMANDANT, "%s: Preis %d" % [Werte.anfuehrer, vorher - int(s().budget)])
+	pruefe(vorher - int(s().budget) == s().kosten(KOMMANDANT), "%s: Preis %d" % [Werte.anfuehrer, vorher - int(s().budget)])
 	pruefe(s().bau_hindernis(_frei_mit_luft(z.x + 4), KOMMANDANT) != "" and not s().baue(_frei_mit_luft(z.x + 4), KOMMANDANT, true), "%s: kein zweiter Kauf" % Werte.anfuehrer)
 	return s().kommandant
 
@@ -282,12 +282,18 @@ func _irr() -> void:
 	# Ziel neben einem Wall: verboten
 	var ziel := _frei_mit_luft(pz.x + 4)
 	karte.setze(ziel + Vector2i(1, 0), Karte.WALL)
-	pruefe(kit.klick(ziel) != "PliPlop steht." and kit.wartet_auf_klick(), "E: neben einem Erdwall verboten")
+	pruefe(kit.klick(ziel) != "PliPlop rollt los." and kit.wartet_auf_klick(), "E: neben einem Erdwall verboten")
 	karte.entferne(ziel + Vector2i(1, 0))
 	var walls_vorher := karte.feld.size()
-	pruefe(kit.klick(ziel) == "PliPlop steht." and kit.ist_pliplop(ziel) and not kit.ist_pliplop(pz), "E: PliPlop steht auf %s" % str(ziel))
+	# 8.12. (F2): er rollt erst hin – in den Daten steht er bis zur Ankunft noch auf dem alten Feld
+	pruefe(kit.klick(ziel) == "PliPlop rollt los." and s().turmfeuer.pp_rollt.has(pz) and kit.ist_pliplop(pz), "E: PliPlop rollt los")
+	for i in 600:
+		if not s().turmfeuer.pp_rollt.has(pz):
+			break
+		s().turmfeuer.pp_takt(1.0 / 60.0)
+	pruefe(kit.ist_pliplop(ziel) and not kit.ist_pliplop(pz), "E: PliPlop steht auf %s" % str(ziel))
 	pruefe(karte.inhalt(pz) == Karte.FREI and karte.inhalt(ziel) == Karte.WALL and karte.feld.size() == walls_vorher, "E: der Erdwall zieht mit")
-	pruefe(int(karte.turm_stufe.get(ziel, 1)) == 2 and str(karte.turm_faehigkeit.get(ziel, "")) == "flak", "E: Stufe und Pfad ziehen mit")
+	pruefe(int(karte.turm_stufe.get(ziel, 1)) == 2 and Werte.pp_pfad(str(karte.turm_faehigkeit.get(ziel, ""))) == "kampfgestell", "E: Stufe und Pfad ziehen mit (alter Pfad „flak“ = Kampfgestell)")
 	pruefe(is_equal_approx(kit.e_rest, 6.0) and not kit.wartet_auf_klick(), "E: Abklingzeit 6 s")
 	pruefe(_protokoll_hat("pp"), "E: Umzug steht im Partieprotokoll")
 	# Phantom-Zustand: derselbe Umzug in Phantom._wende_an
@@ -340,4 +346,5 @@ func _brakk() -> void:
 
 
 func _paul() -> void:
-	pruefe(s().anfuehrer_sperrt(KOMMANDANT).begins_with("Figur folgt"), "Paul: Slot [8] weiter gesperrt")
+	pruefe(s().anfuehrer_sperrt(KOMMANDANT) == "", "Paul: Slot [8] frei (8.12.)")
+	pruefe(s().kosten(KOMMANDANT) == Werte.PAUL_FIGUR_PREIS, "Paul: Figur kostet %d" % s().kosten(KOMMANDANT))

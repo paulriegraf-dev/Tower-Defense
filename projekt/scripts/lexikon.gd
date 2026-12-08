@@ -1050,17 +1050,23 @@ func _pliplop_karte() -> Dictionary:
 	var d: Dictionary = W.TURMARTEN["pliplop"]
 	var pr: Array[int] = W.kosten_pliplop_stufen()
 	var pfad: Array = [{"kurz": "Grund", "bild": _turm_bild("pliplop", 1), "abschnitte": [["Was er macht", Stil.LEUCHT, [d["text"],
-		"Stufe 2 wählt den Pfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)." % [pr[0], pr[1], pr[2]],
-		"Braucht keine Stützen: Sprenger legen ihn nicht still."]]]}]
+		"Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)." % [pr[0], pr[1], pr[2]],
+		"Dazu ein Nebenpfad bis Stufe %d (%d / %d): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu." % [W.PLIPLOP_NEBEN_MAX, W.kosten_pliplop_neben()[0], W.kosten_pliplop_neben()[1]],
+		"Braucht keine Stützen: Sprenger legen ihn nicht still.",
+		"Höchstens %d, jeder weitere kostet mehr: %s. Beim Abriss zählt, was dieser gekostet hat." % [W.PLIPLOP_MAX, " / ".join(PackedStringArray(W.KOSTEN_PLIPLOP_REIHE.map(func(x: int) -> String: return str(x))))],
+		"Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht."]],
+		["Gesicht", Stil.TEXT_BLASS, ["Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X."]]]}]
 	for name: String in W.PLIPLOP_TURM:
 		var p: Dictionary = W.PLIPLOP_TURM[name]
 		var zeilen: Array = [p["text"]]
 		for i in 3:
 			zeilen.append("Stufe %d: %s" % [i + 2, p["stufen"][i]["text"]])
+		for i in (p["neben"] as Array).size():
+			zeilen.append("Als Nebenpfad %d: %s" % [i + 1, p["neben"][i]["text"]])
 		pfad.append({"kurz": p["name"], "zweig": true, "bild": _turm_bild("pliplop", 2, name), "abschnitte": [["Pfad %s" % p["name"], Stil.GOLD, zeilen],
 			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(p["stark"]), "– " + str(p["schwach"])]]]})
-	return {"name": d["name"], "unter": "Turm auf einem einzelnen Erdwall (Irrtürmer)", "marke": "%d · [4]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
-		"werte": [["Preis", str(W.KOSTEN_PLIPLOP)], ["Form", "Einzelwall"], ["Reichweite", _z(d["reichweite"])], ["Schaden", _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]],
+	return {"name": d["name"], "unter": "Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)", "marke": "%d · [9]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
+		"werte": [["Preis", "%d / %d / %d" % [W.KOSTEN_PLIPLOP_REIHE[0], W.KOSTEN_PLIPLOP_REIHE[1], W.KOSTEN_PLIPLOP_REIHE[2]]], ["Form", "Einzelwall"], ["Reichweite", _z(d["reichweite"])], ["Schaden", _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]],
 		"pfad": pfad}
 
 
@@ -1261,7 +1267,7 @@ func _baue_daten() -> void:
 				["Brakk-Modus (Startmenü)", Stil.LEUCHT, [
 				"Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt.",
 				"Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt.",
-				"Die Runden starten von selbst, [Enter] startet früher. Jede Runde 5 Erdwälle gratis, eine Fabrik ist nicht nötig.",
+				"Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig.",
 				"Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen.",
 				"Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“."]],
 				["Bauen im Brakk-Modus", Stil.GOLD, [
@@ -1287,7 +1293,7 @@ func _baue_daten() -> void:
 			tr("[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
 			tr("Fingerpistole: lila Energietropfen."),
 			tr("[Q] Überladung: %s s aufladen, dann %s s doppelte Schussrate. Pause %s s.") % [_z(idt["q"]["laden"]), _z(idt["q"]["sek"]), _z(idt["q"]["abkling"])],
-			tr("[E] PliPlop rufen: der nächste PliPlop kommt, Klick stellt ihn ab (freies Feld oder einzelner Erdwall). Pause %s s.") % _z(idt["e"]["abkling"]),
+			tr("[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause %s s.") % _z(idt["e"]["abkling"]),
 			tr("[R] Großer Plop, einmal je Runde: %s s lang alle PliPlops doppelt so schnell und weiter.") % _z(idt["r"]["sek"]),
 			tr("Fällt er, kommt er zur nächsten Runde wieder.")]]]})
 	var pilot: Dictionary = W.EINHEITEN["pilot"]
@@ -1577,7 +1583,7 @@ func _truppenturm_zeilen() -> Array:
 	var wt: Dictionary = W.TRUPPENTURM_WERKSTATT
 	return ["Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d." % [int(t["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_2["truppen"]["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_4_WAHL["truppen"]["kaserne"]["gunner"]), int(t["pilot"])],
 		"Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er.",
-		"Werkstatt-Pilot (%d, einmal je Turm): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde." % [W.kosten_werkstatt(), int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]]
+		"Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde." % [W.kosten_werkstatt(), int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]]
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Fähigkeiten und Ringe (19.11.)
@@ -1706,12 +1712,15 @@ func _ring_karten() -> Array:
 		for i in 3:
 			schuss.append("St. %d: %s" % [i + 1, str(stufen[i]["text"])])
 		var s3: Dictionary = (Werte.STUFE_3[truppe] as Dictionary).get(r, {})
+		var abschnitte: Array = [["Grundschuss", Stil.LEUCHT, schuss]]
+		if (stufen[0] as Dictionary).has("takt") or (stufen[0] as Dictionary).has("anlauf"):
+			# 8.12. (Paul): bei den Helden ohne Hitze – Munition und Salven
+			abschnitte.append(["Bei den Helden", Stil.LEUCHT, ["Sonde 7: " + B.held_text(r, 1, "sonde7") + " (St. 1)", "Irrtürmer: " + B.held_text(r, 1, "irrtuermer") + " (St. 1)"]])
 		karten.append({"name": str(d["name"]).trim_suffix("ring"), "unter": str(d["name"]), "marke": tname, "marke_farbe": farbe,
 			"kachel_oben": tname,
 			"bild": _ring_bild(r),   # 1.12. (Block G6): neue Ringbilder
 			"werte": [["Kauf", str(B.RING_PREISE[0])], ["St. 2", "+%d" % B.RING_PREISE[1]], ["St. 3", "+%d" % B.RING_PREISE[2]], ["Truppe", tname]],
-			"abschnitte": [
-				["Grundschuss", Stil.LEUCHT, schuss],
+			"abschnitte": abschnitte + [
 				["Truppe im Ringfeld", Stil.GOLD, ["Fabriken im Feld bauen %s auf der Stufe des Rings, auf Stufe 3 mit %s." % [tname, f3]]],
 				["Wann stark", Stil.LEUCHT, ["Stark: %s" % str(s3.get("stark", "–")), "Schwach: %s" % str(s3.get("schwach", "–"))]],
 			]})
@@ -1869,21 +1878,22 @@ func _irrtuermer_karten() -> Array:
 	pfade.append("Je Stufe des aktiven Rings +%d %% Schaden. Dazu wirken alle Ringe des PliPlop." % roundi(Werte.PLIPLOP_JE_STUFE * 100.0))
 	var A := "irrtuermer"
 	return [
-		_held_faehigkeit(A, "prellbolzen", "Prellbolzen", "Grundangriff", [["Schaden", _z(b["schaden"])], ["alle", _z2(b["takt"]) + " s"], ["Abpraller", str(b["abpraller"])]], [
-			["Bolzen", Stil.LEUCHT, ["Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder)." % [int(b["abpraller"]), _z(b["flaeche"])],
+		_held_faehigkeit(A, "prellbolzen", "Prellbolzen", "Dreischuss · Fingerstrahl", [["Schaden", _z(b["schaden"])], ["Dreischuss alle", _z2(b["takt"]) + " s"], ["Abpraller", str(b["abpraller"])]], [
+			["Bolzen", Stil.LEUCHT, ["Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis %s s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche." % _z2(Werte.IRRTUERMER["fingerstrahl"]["voll"]),"Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder)." % [int(b["abpraller"]), _z(b["flaeche"])],
 				"Platzt er bis %s Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von %s Feldern %s Felder weg." % [_z(b["stoss_naehe"]), _z(b["stoss_radius"]), _z(b["stoss"])]]],
 			["Ringe", Stil.GOLD, ["Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach."]]], false),
-		_held_faehigkeit(A, "tumble", "Rolle", "Hechtrolle wie Brakk", [], [["Ausweichen", Stil.LEUCHT, ["Rolle in Laufrichtung, kurz unverwundbar."]]], false),
-		_held_faehigkeit(A, "hierher", "Hierher!", "PliPlop schicken", [], [["Befehl", Stil.LEUCHT, ["Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht."]]]),
-		_held_faehigkeit(A, "hack", "Hack", "Rechtsklick halten", [["Weite", _z(h["weite"]) + " Felder"], ["Tempo", "%d %%" % roundi(float(h["tempo"]) * 100.0)]], [
+		_held_faehigkeit(A, "tumble", "Rolle", "Hechtrolle", [], [["Ausweichen", Stil.LEUCHT, ["Rolle in Laufrichtung, kurz unverwundbar."]]], false),
+		_held_faehigkeit(A, "hierher", "Hierher!", "PliPlop schicken · zurückrufen", [], [["Befehl", Stil.LEUCHT, ["Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht."]]]),
+		_held_faehigkeit(A, "hack", "Hack", "fremden Turm mitschießen · sonst Fingerstrahl", [["Weite", _z(h["weite"]) + " Felder"], ["Tempo", "%d %%" % roundi(float(h["tempo"]) * 100.0)]], [
 			["Fremder Schuss", Stil.LEUCHT, ["Strahl auf Formturm, Batterie oder PliPlop: Solange du hältst, feuerst du dessen Schuss mit. Kein Cooldown, aber du läufst langsamer.",
 				"Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop.",
 				"Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier."]]]),
-		_held_faehigkeit(A, "ueberladen", "Überladen", "Turm oder PliPlop", [["Dauer", _z(u["sek"]) + " s"], ["Cooldown", _z(u["abkling"]) + " s"], ["Takt", "×" + _z(u["mal"])]], [
-			["Doppelt so schnell", Stil.LEUCHT, ["PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit." % [_z(u["sek"]), _z(u["mal"])]]]]),
-		_held_faehigkeit(A, "ringtausch", "Ringtausch", "aktive Ringe tauschen", [], [
+		_held_faehigkeit(A, "ueberladen", "Überladen", "Dauerfeuer · Turm überladen", [["Dauer", _z(u["sek"]) + " s"], ["Cooldown", _z(u["abkling"]) + " s"], ["Takt", "×" + _z(u["mal"])]], [
+			["Doppelt so schnell", Stil.LEUCHT, ["PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit." % [_z(u["sek"]), _z(u["mal"])],
+				"Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel."]]]),
+		_held_faehigkeit(A, "ringtausch", "Ringtausch", "Ringe mit PliPlop tauschen", [], [
 			["Tausch", Stil.LEUCHT, ["Die aktiven Ringe von Irrtürmer und PliPlop tauschen samt Stufe, der Pfad des PliPlop wechselt mit. Es wirkt der Ring des Irrtürmers vor dem Tausch."]]]),
-		_held_faehigkeit(A, "cockpit", tr("Cockpit"), tr("Zufallsturm"), [["Dauer", _z(cp["sek"]) + " s"], [tr("Schutz"), "%d %%" % roundi(float(cp["schutz"]))], [tr("Radar"), _z(cp["radar"]) + " Felder"]], [
+		_held_faehigkeit(A, "cockpit", tr("Cockpit"), tr("Ultimative · Zufallsturm"), [["Dauer", _z(cp["sek"]) + " s"], [tr("Schutz"), "%d %%" % roundi(float(cp["schutz"]))], [tr("Radar"), _z(cp["radar"]) + " Felder"]], [
 			[tr("Einmal je Runde"), Stil.LEUCHT, [tr("An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort.") % [roundi(float(cp["schutz"])), _z(cp["sek"])],
 				tr("Shift: Visier (Rahmen blendet aus, leichter Zoom). Der PliPlop kämpft draußen weiter. Schaden wächst mit Stufe und Ringen.")]],
 			[tr("Geschütz"), Stil.LEUCHT, [tr("Links: Dauerfeuer alle %s s (%s Schaden). Rechts: Salve aus %d schweren Schüssen (je %s), alle %s s.") % [_z2(cp["geschuetz"]["takt"]), _z(cp["geschuetz"]["schaden"]), int(cp["geschuetz"]["salve"]), _z(cp["geschuetz"]["salve_schaden"]), _z(cp["geschuetz"]["abkling"])]]],
@@ -1894,16 +1904,26 @@ func _irrtuermer_karten() -> Array:
 		_ego_karte(A, "PliPlop 3cK", "rollender Begleitturm", [["Leben", "%d %%" % roundi(float(pp["leben"]) * 100.0)], ["Abstand", _z(pp["abstand"]) + " Felder"], ["zurück", _z(pp["respawn"]) + " s"]], [
 			["Gefährte", Stil.LEUCHT, ["Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach %s s wieder da; fällst du, fällt er mit." % _z(pp["respawn"])]],
 			["Zwei Ringsätze", Stil.GOLD, ["Irrtürmer und PliPlop tragen je bis zu %d Ringe, derselbe Ring wirkt auch mehrfach. Im Terminal kaufst du „für Irrtürmer“ oder „für PliPlop“." % BrakkFortschritt.SATZ_MAX]],
-			["Pfad je Ring (aktiver Ring des PliPlop)", Stil.LEUCHT, pfade]]),
+			["Pfad je Ring (aktiver Ring des PliPlop)", Stil.LEUCHT, pfade],
+			# 8.12. (Paul): Zusammenspiel Irrtürmer und PliPlop auf einen Blick
+			["Zusammenspiel", Stil.GOLD, [
+				"Verbund: Treffen deine Bolzen und sein Schuss denselben Gegner kurz nacheinander, gibt es Zusatzschaden.",
+				"Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg.",
+				"Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide.",
+				"[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf.",
+				"[X] Hierher! stellt ihn ab, [V] Ringtausch tauscht eure aktiven Ringe samt Pfad. Fällst du, fällt er mit."]]], "pliplop"),
 		_ego_karte(A, "Verbund", "Ring-Signatur", [["Fenster", _z(I["verbund"]["fenster"]) + " s"], ["Bonus", "+%d %%" % roundi((float(I["verbund"]["bonus"]) - 1.0) * 100.0)]], [
-			["Eine Regel", Stil.LEUCHT, [_verbund_text()]]]),
+			["Eine Regel", Stil.LEUCHT, [_verbund_text()]]], "verbund"),
 	]
 
 
-func _ego_karte(wer: String, name: String, unter: String, werte: Array, abschnitte: Array) -> Dictionary:
+func _ego_karte(wer: String, name: String, unter: String, werte: Array, abschnitte: Array, symbol: String = "") -> Dictionary:
 	var a := Anfuehrer.eintrag(wer)
+	var bild := {"symbol": str(ANFUEHRER_SYMBOL.get(wer, "brakk")), "farbe": a["farbe"]}
+	if symbol != "":
+		bild = {"glyphe": "treppe", "held_symbol": symbol, "farbe": a["farbe"]}   # 8.12. (Paul): eigenes Symbol (PliPlop, Verbund) statt des Anführer-Zeichens
 	return {"name": name, "unter": unter, "marke": str(a["name"]), "marke_farbe": a["farbe"],
-		"bild": {"symbol": str(ANFUEHRER_SYMBOL.get(wer, "brakk")), "farbe": a["farbe"]}, "werte": werte, "abschnitte": abschnitte}
+		"bild": bild, "werte": werte, "abschnitte": abschnitte}
 
 
 func _sonde_karten() -> Array:
@@ -1913,32 +1933,35 @@ func _sonde_karten() -> Array:
 	var la: Dictionary = S["laser"]
 	var sd: Dictionary = S["schild"]
 	var sr: Dictionary = S["schrot"]
-	var sg: Dictionary = S["sondengewehr"]
+	var sg: Dictionary = S["schildpistole"]
+	var sgs: Dictionary = sg["schild"]
+	var sgt: Dictionary = sg["stoss"]
 	var ls: Dictionary = S["luftschlag"]
 	var hz: Dictionary = S["hitze"]
 	var A := "sonde7"
 	return [
 		# 7.12. (Block B1): Maschinenpistole und Laser statt Farblaser und Energiebündel
-		_held_faehigkeit(A, "hand_links", tr("Maschinenpistole"), tr("Linksklick · Laser rechts halten"), [["MP", _z(mp["schaden"]) + " / " + _z2(mp["takt"]) + " s"], ["Laser", _z(la["schaden"]) + " / " + _z2(la["takt"]) + " s"], ["Hitze", _z(hz["sek"]) + " s"]], [
-			[tr("Links: Maschinenpistole"), Stil.LEUCHT, [tr("Schnelle Energiegeschosse mit kleiner Streuung, kein Magazin. Der aktive Ring wirkt auf jeden Treffer.")]],
+		_held_faehigkeit(A, "hand_links", tr("Maschinenpistole"), tr("Dauerfeuer · Laser"), [["MP", _z(mp["schaden"]) + " / " + _z2(mp["takt"]) + " s"], ["Laser", _z(la["schaden"]) + " / " + _z2(la["takt"]) + " s"], ["Hitze", _z(hz["sek"]) + " s"]], [
+			[tr("Links: Maschinenpistole"), Stil.LEUCHT, [tr("Schnelle Energiegeschosse mit kleiner Streuung. Magazin %d, lädt leer in %s s nach – die Lichtleisten an der Waffe zeigen, wie viel noch drin ist. Der aktive Ring wirkt auf jeden Treffer.") % [int(mp["magazin"]), _z(mp["nachladen"])]]],
 			[tr("Rechts halten: Laser"), Stil.GOLD, [tr("Setzt sich auf den ersten Gegner fest und folgt ihm, solange du ihn siehst. Überhitzt nach %s s (ab Stufe %d: %s s), dann %s s Pause.") % [_z(hz["sek"]), int(hz["spaet_ab"]), _z(hz["sek_spaet"]), _z(hz["pause"])],
-				tr("Der Hitzebalken an der Waffe zeigt es an. Ohne Feuern kühlt er doppelt so schnell ab.")]]], false),
-		_held_faehigkeit(A, "schweben", "Düsen", "Schweben", [["Akku", _z(sw["akku"]) + " s"], ["lädt", _z(sw["laden"]) + " s"], ["Höhe", _z(sw["hoehe"]) + " Felder"]], [
+				tr("Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab.")]]], false),
+		_held_faehigkeit(A, "schweben", "Düsen", "Schweben · Fallen", [["Akku", _z(sw["akku"]) + " s"], ["lädt", _z(sw["laden"]) + " s"], ["Höhe", _z(sw["hoehe"]) + " Felder"]], [
 			["Schweben", Stil.LEUCHT, ["Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält %s s und lädt am Boden in %s s." % [_z(sw["akku"]), _z(sw["laden"])],
 				"In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich."]]], false),
-		_held_faehigkeit(A, "schub", "Schub", "Dash", [["Weite", _z(S["schub"]["felder"]) + " Felder"], ["Cooldown", _z(S["schub"]["abkling"]) + " s"]], [
+		_held_faehigkeit(A, "schub", "Schub", "Dash · mit Schild: Schildstoß", [["Weite", _z(S["schub"]["felder"]) + " Felder"], ["Cooldown", _z(S["schub"]["abkling"]) + " s"]], [
 			["Dash", Stil.LEUCHT, ["Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku."]]]),
-		_held_faehigkeit(A, "schild", tr("Schild"), tr("Schutz"), [[tr("Sonde 7"), _z(sd["selbst"])], [tr("Truppen"), _z(sd["truppen"])], ["Dauer", _z(sd["sek"]) + " s"], ["Cooldown", _z(sd["abkling"]) + " s"]], [
+		_held_faehigkeit(A, "schild", tr("Schild"), tr("Schild für dich und Truppen"), [[tr("Sonde 7"), _z(sd["selbst"])], [tr("Truppen"), _z(sd["truppen"])], ["Dauer", _z(sd["sek"]) + " s"], ["Cooldown", _z(sd["abkling"]) + " s"]], [
 			[tr("Schild"), Stil.LEUCHT, [tr("Fängt %s Schaden für dich ab und gibt eigenen Truppen bis %s Felder um dich je %s Schild, %s s lang.") % [_z(sd["selbst"]), _z(sd["radius"]), _z(sd["truppen"]), _z(sd["sek"])]]]]),
-		_held_faehigkeit(A, "teleport", "Teleport", "Blink", [["Weite", _z(S["teleport"]["weite"]) + " Felder"], ["Cooldown", _z(S["teleport"]["abkling"]) + " s"]], [
-			["Blink", Stil.LEUCHT, ["Springt zum Fadenkreuz, auch durch Wände, bis %s Felder. Nicht während des Luftschlags." % _z(S["teleport"]["weite"])]]]),
-		_held_faehigkeit(A, "schrot", "Schrotflinte", "rufen", [["Magazin", str(sr["magazin"])], ["Cooldown", _z(sr["abkling"]) + " s"], ["Kugeln", str(sr["kugeln"])]], [
+		_held_faehigkeit(A, "teleport", "Teleport", "Blink · Vorschau", [["Weite", _z(S["teleport"]["weite"]) + " Felder"], ["Cooldown", _z(S["teleport"]["abkling"]) + " s"]], [
+			["Blink", Stil.LEUCHT, ["Q halten zeigt eine Silhouette am Ziel, loslassen springt dorthin – auch durch Wände, bis %s Felder. Zielst du auf einen Erdwall, landest du oben. Nicht während des Luftschlags." % _z(S["teleport"]["weite"])]]]),
+		_held_faehigkeit(A, "schrot", "Schrotflinte", "Energiekern · vier Läufe", [["Magazin", str(sr["magazin"])], ["Nachladen", _z(sr["nachladen"]) + " s"], ["Kugeln", str(sr["kugeln"])]], [
 			["Links", Stil.LEUCHT, ["Ein Schuss: %d Kugeln à %s Schaden, breit und kurz (%s Felder)." % [int(sr["kugeln"]), _z(sr["schaden"]), _z(sr["weite"])]]],
-			["Rechts", Stil.GOLD, ["Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach %s s Nachladen." % _z(sr["nachladen"])]]]),
-		_held_faehigkeit(A, "sondengewehr", "Sondengewehr", "rufen", [["Magazin", str(sg["magazin"])], ["Cooldown", _z(sg["abkling"]) + " s"], ["Schaden", _z(sg["schaden"])]], [
-			["Links", Stil.LEUCHT, ["Halten lädt (%s s), loslassen trifft alle Gegner in einer Linie (%s Felder)." % [_z(sg["laden"]), _z(sg["weite"])],
-				tr("Jeder Treffer wirkt auch %s Felder um das Ziel, am Rand mit %d %% Schaden.") % [_z(sg["flaeche"]), roundi(float(sg["rand"]) * 100.0)]]],
-			["Rechts: Sondenblick", Stil.GOLD, ["Zeigt %s s lang Gegner im Umkreis von %s Feldern durch Wände. Truppen machen an ihnen +%d %% Schaden." % [_z(sg["blick_sek"]), _z(sg["blick_weite"]), roundi((float(sg["blick_bonus"]) - 1.0) * 100.0)]]]]),
-		_held_faehigkeit(A, "luftschlag", "Luftschlag", "einmal je Runde", [["Granaten", str(ls["magazin"])], ["Dauer", _z(ls["sek"]) + " s"], ["Schaden", _z(ls["schaden"])]], [
+			["Rechts", Stil.GOLD, ["Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach lädt sie nach (%s s)." % _z(sr["nachladen"])]],
+			[tr("Wechseln"), Stil.TEXT_BLASS, [tr("V wechselt zur Schrotflinte, nochmal V zurück zur MP. Zwischen zwei Wechseln %s s Pause.") % _z(S["wechsel"]["sek"])]]]),
+		_held_faehigkeit(A, "schildpistole", tr("Schild und Pistole"), tr("Holo-Schild · Handpistole"), [[tr("Pistole"), _z(sg["schaden"]) + " / " + _z2(sg["takt"]) + " s"], [tr("Schild"), _z(sgs["energie"])], [tr("Stoß"), _z(sgt["abkling"]) + " s"]], [
+			[tr("Links: Handpistole"), Stil.LEUCHT, [tr("Präzise Einzelschüsse, Magazin %d, lädt in %s s nach.") % [int(sg["magazin"]), _z(sg["nachladen"])]]],
+			[tr("Rechts halten: Schild hoch"), Stil.GOLD, [tr("Der Holo-Schild aus dem Emitter am linken Arm fängt %d %% des Schadens ab, solange Energie da ist (%s). Du läufst langsamer. Bricht er, %s s kein Schild.") % [roundi(float(sgs["schutz"])), _z(sgs["energie"]), _z(sgs["sperre"])]]],
+			[tr("Shift: Schildstoß"), Stil.GOLD, [tr("Schub nach vorn mit vorgehaltenem Schild: wer im Weg steht, wird mitgeschoben, am Ende presst der Stoß alle im Kegel %s Felder zurück und hält sie %s s fest (%s Schaden, alle %s s). Große und Eliten nehmen nur Schaden.") % [_z(sgt["stoss"]), _z(sgt["betaeubt"]), _z(sgt["schaden"]), _z(sgt["abkling"])]]]]),
+		_held_faehigkeit(A, "luftschlag", "Luftschlag", "Ultimative · einmal je Runde", [["Granaten", str(ls["magazin"])], ["Dauer", _z(ls["sek"]) + " s"], ["Schaden", _z(ls["schaden"])]], [
 			["Von oben", Stil.LEUCHT, ["Du schwebst %s s ohne Akku (%s Felder hoch) und wirfst %d Granaten: je %s Schaden im Umkreis von %s Feldern. Kein Teleport währenddessen." % [_z(ls["sek"]), _z(ls["hoehe"]), int(ls["magazin"]), _z(ls["schaden"]), _z(ls["radius"])]]]]),
 	]

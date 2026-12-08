@@ -493,7 +493,7 @@ func _male_auto_ziel(ci: Control) -> void:
 	if g == null or not is_instance_valid(g):
 		return
 	var kam := ego.hd.kamera
-	var c := ego._zu3d(g.position, (ego.hd.H if ego.hd.ist_hoch(spiel.karte.zelle_bei(g.position)) else 0.0) + 0.42)
+	var c := ego._ziel_mitte(g)
 	if kam.is_position_behind(c):
 		return
 	var m := kam.unproject_position(c)

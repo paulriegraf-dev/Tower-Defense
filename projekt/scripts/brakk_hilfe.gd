@@ -372,13 +372,13 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	if af == "sonde7" and not touch:   # 8.12. (Paul): Steuerung von Sonde 7
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("MP (Magazin 40)")], [["RMB"], t.call("halten: Laser")],
 			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
-			[["V", "X", "R"], t.call("Schrot, Sondengewehr, Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
+			[["V", "X", "R"], t.call("Schrotflinte, Schild und Pistole (Shift = Schildstoß), Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
 		aus[0]["text"] = t.call("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
 	elif af == "irrtuermer" and not touch:   # 8.12. (Paul): Steuerung des Irrtürmers
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
 			[["Leer"], t.call("springen")], [["Shift"], t.call("Rolle")], [["Q"], t.call("Überladen")], [["E"], t.call("Lichttreppe")],
 			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Ringtausch")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]
-		aus[0]["text"] = t.call("Die Prellbolzen prallen zweimal von Mauern ab. Rechtsklick hält einen Turm, eine Batterie oder den PliPlop im Hack – er schießt dann für dich.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
+		aus[0]["text"] = t.call("Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
 	if brakk:
 		aus.append({"name": t.call("Bewegung"), "titel": t.call("BEWEGUNG"),
 			"tasten": [[["Leer"], t.call("Sprung")], [["2× Leer"], ab_stufe.call("doppelsprung", "Doppelsprung")], [["Shift"], ab_stufe.call("tumble", "Rolle")],
@@ -387,7 +387,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	aus.append({"name": t.call("Bauen"), "titel": t.call("BAUEN"),
 		"tasten": [[["1–7"], t.call("Bauwerk wählen")], [["Klick"], t.call("setzen, Rechtsklick legt weg")], [["F"], t.call("Gebäude im Blick ausbauen")],
 			[["Z"], t.call("letztes Bauwerk zurück")], [["Entf"], t.call("halten: abbauen")]],
-		"text": t.call("Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 5 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.")})
+		"text": t.call("Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.")})
 	aus.append({"name": t.call("Ringe"), "titel": t.call("RINGE"),
 		"tasten": [[["F"], t.call("an der Basis: Lichtterminal")], [["Rad"], t.call("aktiven Ring wählen")]],
 		"text": t.call("Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.")})

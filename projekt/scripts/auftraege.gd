@@ -159,6 +159,69 @@ static func neuer(spiel: Node) -> Dictionary:
 	return {"liste": liste, "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {}, "runde": welle}
 
 
+## 8.12. (Paul, Koffer-Draft): leeres Auftragspaket der Bauphase – die Karten wählt Paul in der Koffer-Tafel (paul.gd).
+static func paket(spiel: Node) -> Dictionary:
+	if not Werte.auftraege_an() or spiel.sandbox or spiel.phantom_modus != "" or int(spiel.welle) < AB_RUNDE:
+		return {}
+	return {"liste": [], "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {}, "runde": int(spiel.welle)}
+
+
+## 8.12. (Paul, Koffer-Draft): `n` Karten zur Wahl (Format wie ein laufender Auftrag). Höchstens ein „Deal mit Haken“
+## (Pflicht), nie zwei aus einer Gruppe, nie eine aus `ohne` (Kennungen). Reichtum koppelt an Seltenheit: je mehr
+## Budget, desto öfter Schwer und Wahnsinn (Werte.PAUL_REICH); `glueck` (Perk) schiebt weiter nach oben.
+static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0) -> Array:
+	var welle := int(spiel.welle)
+	var budget := int(spiel.budget)
+	var plus_schwer := glueck
+	var plus_wahn := glueck * 0.5
+	for r: Array in Werte.PAUL_REICH:
+		if budget >= int(r[0]):
+			plus_schwer = float(r[1]) + glueck
+			plus_wahn = float(r[2]) + glueck * 0.5
+	var liste: Array = []
+	var gruppen: Array = []
+	var hat_pflicht := false
+	for i in n:
+		var gewichte: Array = []
+		for st_i in STUFEN.size():
+			var st: Dictionary = STUFEN[st_i]
+			var g := 0.0
+			var frei := welle >= int(st["ab"]) or (st_i == 2 and plus_schwer >= 2.0 and welle >= 3) or (st_i == 3 and plus_wahn >= 1.5 and welle >= 5)
+			if frei:
+				g = float(st["mehr"]) if st.has("mehr_ab") and welle >= int(st["mehr_ab"]) else float(st["gewicht"])
+				g += plus_schwer if st_i == 2 else (plus_wahn if st_i == 3 else 0.0)
+			gewichte.append(g)
+		var stufe := _gewichtet(gewichte)
+		var moeglich: Array[Dictionary] = []
+		for a: Dictionary in LISTE:
+			if int(a["stufe"]) != stufe or ohne.has(str(a["id"])) or welle < int(a.get("ab", 0)):
+				continue
+			if a.has("gruppe") and gruppen.has(str(a["gruppe"])):
+				continue
+			if str(a.get("art", "angebot")) == "pflicht" and hat_pflicht:
+				continue
+			if liste.any(func(l: Dictionary) -> bool: return str(l["id"]) == str(a["id"])):
+				continue
+			if not _moeglich(spiel, str(a.get("braucht", ""))):
+				continue
+			moeglich.append(a)
+		if moeglich.is_empty():
+			for a: Dictionary in LISTE:   # Stufe leer: irgendeine passende leichte Karte
+				if int(a["stufe"]) == 0 and not liste.any(func(l: Dictionary) -> bool: return str(l["id"]) == str(a["id"])) and _moeglich(spiel, str(a.get("braucht", ""))):
+					moeglich.append(a)
+		if moeglich.is_empty():
+			continue
+		var a: Dictionary = Zufall.waehle(moeglich)
+		var ziele: Array = []
+		for b: Array in a["bed"]:
+			ziele.append(_ziel(b[1], welle))
+		liste.append({"id": a["id"], "ziele": ziele, "budget": lohn(a, welle), "welle_ok": false, "fertig": ""})
+		if a.has("gruppe"):
+			gruppen.append(str(a["gruppe"]))
+		hat_pflicht = hat_pflicht or str(a.get("art", "")) == "pflicht"
+	return liste
+
+
 static func _moeglich(spiel: Node, braucht: String) -> bool:
 	match braucht:
 		"fabrik":
@@ -251,6 +314,10 @@ static func sach_text(a: Dictionary) -> String:
 
 static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary) -> String:
 	var b := int(lauf["budget"])
+	var paul: Node = spiel.get("paul")
+	if paul != null:
+		b = roundi(b * float(paul.lohn_mal()))   # 8.12.: Perk „Großkunde“
+		paul.erfuellt(a)   # 8.12.: Paul-Marken und Stempel
 	spiel.budget += b
 	var s: Dictionary = a.get("sach", {})
 	if s.has("fabrik"):
@@ -308,6 +375,8 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 			gut.append(_zahle(spiel, lauf, a))
 		else:
 			lauf["fertig"] = "nein"
+			if spiel.get("paul") != null:
+				spiel.paul.verfehlt(a)   # 8.12.: die Karte verbrennt
 			schlecht.append(_strafe(spiel, a) if str(a.get("art", "")) == "pflicht" else "%s nicht erfüllt" % a["name"])
 	if not gut.is_empty() or not schlecht.is_empty():
 		spiel.melde("Aufträge: " + " · ".join(PackedStringArray(gut + schlecht)) + ".", 7.0, "geld" if not gut.is_empty() else "")

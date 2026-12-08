@@ -18,7 +18,9 @@ class Welt extends Node:
 		return p
 
 
-const RUHT := ["gold_zaehlen"]   # liegt bereit, spielt auf Pauls Wunsch nicht (2.12.: Abrechnung am Rundenende ist still)
+const RUHT := ["gold_zaehlen",   # liegt bereit, spielt auf Pauls Wunsch nicht (2.12.: Abrechnung am Rundenende ist still)
+	# 8.12.: Quellen der gekürzten Cockpit-Klänge (cockpit_*_kurz) und das entfallene Sondengewehr
+	"cockpit_geschuetz_schuss", "cockpit_frost_disk", "cockpit_moerser_abschuss", "sonde_sondengewehr"]
 ## 7.12. (B2): liegen schon da, werden erst in B3 (Cockpit) bzw. F2 (PliPlop, Normalmodus) eingebunden
 const SPAETER := ["irr_grosser_plop",
 	"pliplop_rollen", "pliplop_schuss", "pliplop_stuetzen", "sonde_mp_salve", "sonde_heilpuls"]

@@ -65,6 +65,11 @@ var _bild: Sprite2D    # das Turmbild selbst (Sprite, damit die HD-2D-Ansicht es
 var _krone: Sprite2D = null    # 20.11. (Nachtrag): Stufe 4 – goldene Krone …
 var _zusatz: Sprite2D = null   # … und eine Zusatzform je Turmart (Platzhalter.turm4_zusatz)
 var _punkte: Sprite2D = null   # 20.11. (Nachtrag): Truppenturm – Werkschutz-Punkte (auch in HD-2D)
+var tf: Turmfeuer = null       # 8.12. (F2): PliPlop – Rollen, Reiter, Treffer (main setzt es)
+var _pp_aufsatz: Sprite2D = null   # 8.12. (F2): Aufsätze je Pfad (PliplopBild) …
+var _pp_gesicht: Sprite2D = null   # … Gesicht auf dem Display …
+var _pp_aufsatz2: Sprite2D = null   # 8.12. (Paul): Aufsätze des Nebenpfads
+var _pp_reiter: Array[Sprite2D] = []   # … und die Holo-Reiter des Karussells
 
 
 ## Der Turm schießt auf `ziel` (Weltkoordinaten): zum Ziel drehen und die Schuss-Animation starten.
@@ -95,6 +100,9 @@ func _process(delta: float) -> void:
 		if schuss >= GEF_SCHUSS_SEK:
 			schuss = -1.0
 	var b := bild_info(karte, zelle, blick, schuss, 1.0)
+	var pp := str(karte.turm_art.get(zelle, "")) == "pliplop" and Platzhalter.pp_neu()   # 8.12. (F2)
+	if pp:
+		b = _pp_zustand(b)
 	var ms := massstab(str(karte.turm_art.get(zelle, "")))
 	var plop := karte.plop_rest > 0.0 and str(karte.turm_art.get(zelle, "")) == "pliplop"   # 7.12. (F1): Großer Plop
 	if plop:
@@ -105,11 +113,102 @@ func _process(delta: float) -> void:
 	_bild.offset = -(b["anker"] as Vector2)
 	_bild.modulate = b["farbe"] if not plop else (b["farbe"] as Color).lightened(0.25 + 0.15 * sin(Time.get_ticks_msec() / 90.0))   # 7.12. (F1): Freude-Leuchten
 	_stufe4(b)
+	if pp or _pp_aufsatz != null:
+		_pp_beiwerk(b, ms, pp)
 	_werkschutz_punkte()
 	var stand := [karte.turm_art.get(zelle), karte.turm_stufe.get(zelle), karte.turm_aktiv(zelle)].hash()   # 2.12. (Block R)
 	if stand != _beiwerk_stand:
 		_beiwerk_stand = stand
 		queue_redraw()
+
+
+## 8.12. (Paul, F2): PliPlop – rollt er ([E] der Figur), fährt das Bild den Rollweg entlang (Blatt „rollen“, Richtung
+## der Fahrt); liegt die Breitwalze K.o., ist er grau.
+func _pp_zustand(b: Dictionary) -> Dictionary:
+	var ort := karte.mitte(zelle) + Vector2(0, 24)
+	if tf != null:
+		var r: Array = tf.pp_roll_punkt(zelle)
+		if r[0] != Vector2.INF:
+			ort = (r[0] as Vector2) + Vector2(0, 24)
+			var dir: Vector2 = r[1]
+			var namen := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
+			var w := rad_to_deg(atan2(dir.x, dir.y))
+			var reihe := int(Platzhalter.PP_NEU_ZEILE[namen[posmod(roundi(w / 45.0), 8)]])
+			var nr := int(Time.get_ticks_msec() / 100) % 7
+			b["bild"] = karte.neu_bild("tuerme/pliplop/pliplop_rollen.png")
+			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, reihe * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)
+	if position != ort:
+		position = ort
+	if karte.pp_ko.has(zelle):
+		b["farbe"] = (b["farbe"] as Color) * Color(0.5, 0.5, 0.56)
+	return b
+
+
+## 8.12. (F2): Aufsätze, Gesicht und Holo-Reiter über dem Grundbild (Sprite2D, damit HD-2D sie zeigt).
+func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
+	if _pp_aufsatz == null:
+		_pp_aufsatz = _pp_sprite()
+		_pp_aufsatz2 = _pp_sprite()
+		_pp_gesicht = _pp_sprite()
+		for i in 2:
+			var r := Sprite2D.new()
+			r.visible = false
+			add_child(r)
+			_pp_reiter.append(r)
+	var pfad := Werte.pp_pfad(str(karte.turm_faehigkeit.get(zelle, "")))
+	var stufe := int(karte.turm_stufe.get(zelle, 1))
+	var off := -(b["anker"] as Vector2)
+	var farbe: Color = b["farbe"]
+	for sp: Sprite2D in [_pp_aufsatz, _pp_aufsatz2, _pp_gesicht]:
+		sp.scale = Vector2(ms, ms)
+		sp.offset = off
+		sp.modulate = Color(1, 1, 1, farbe.a)
+	_pp_aufsatz.texture = PliplopBild.aufsatz(pfad, stufe) if an else null
+	_pp_aufsatz.visible = _pp_aufsatz.texture != null
+	var neben: Dictionary = karte.pp_neben.get(zelle, {})
+	_pp_aufsatz2.texture = PliplopBild.aufsatz(str(neben.get("pfad", "")), int(neben.get("stufe", 0)) + 1, true) if an and not neben.is_empty() else null
+	_pp_aufsatz2.visible = _pp_aufsatz2.texture != null
+	var ausdruck := PliplopBild.ausdruck(pfad, stufe)
+	var jetzt := Time.get_ticks_msec()
+	if karte.pp_ko.has(zelle):
+		ausdruck = "ko"
+	elif karte.plop_rest > 0.0:
+		ausdruck = "freude"
+	elif (tf != null and jetzt - int(tf.pp_treffer_ms.get(zelle, -100000)) < 180) or (jetzt + zelle.x * 977) % 4200 < 130:
+		ausdruck = "blinzeln"   # bei Treffer und ab und zu
+	var zeile := int((b["quelle"] as Rect2).position.y / Platzhalter.PP_NEU_ZELLE)
+	_pp_gesicht.texture = PliplopBild.gesicht(ausdruck, zeile) if an else null
+	_pp_gesicht.visible = _pp_gesicht.texture != null
+	var reiter: Array = tf.pp_reiter.get(zelle, []) if (an and tf != null and (pfad == "karussell" or str(neben.get("pfad", "")) == "karussell") and not tf.pp_rollt.has(zelle)) else []
+	for i in 2:
+		var r := _pp_reiter[i]
+		var e: Einheit = reiter[i] if i < reiter.size() and is_instance_valid(reiter[i]) else null
+		r.visible = e != null and e._sprite != null and e._sprite.texture != null
+		if not r.visible:
+			continue
+		var es: Sprite2D = e._sprite
+		r.texture = es.texture
+		r.region_enabled = es.region_enabled
+		r.region_rect = es.region_rect
+		r.centered = es.centered
+		r.flip_h = es.flip_h
+		var sk := es.scale * 0.9
+		r.scale = sk
+		# Flimmern über die Helligkeit, nicht über Alpha: HD-2D schneidet alles unter 0,5 Alpha weg
+		var flimmern := 0.85 + 0.25 * sin(jetzt / 70.0 + i * 2.0)
+		r.modulate = Color(0.45 * flimmern, 1.1 * flimmern, 1.2 * flimmern, 0.85 if (jetzt / 90 + i) % 9 != 0 else 0.6)
+		# Auf den Sattel (Kopf oben ≈ Zeile 8 des Blatts). Die Höhe steckt im offset, nicht in position: HD-2D legt die
+		# Position auf den Boden (ein Versatz nach oben würde dort nach Norden rutschen), der offset hebt das Bild an.
+		var x := 0.0 if reiter.size() < 2 else (-8.0 if i == 0 else 8.0)
+		r.position = Vector2(x * ms, 0.0)
+		r.offset = es.offset + Vector2(0.0, (11.0 - (b["anker"] as Vector2).y) * ms / sk.y)
+
+
+func _pp_sprite() -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.centered = false
+	add_child(sp)
+	return sp
 
 
 ## 20.11. (Paul, Nachtrag): Stufe-4-Formturm (Irrtürmer) – Krone über dem Turm und eine goldene Zusatzform je Turmart.
@@ -127,8 +226,13 @@ func _stufe4(b: Dictionary) -> void:
 	if _krone == null:
 		return
 	_krone.visible = st4
-	_zusatz.visible = st4
+	_zusatz.visible = st4 and str(karte.turm_art.get(zelle, "")) != "pliplop"   # 8.12. (F2): der PliPlop trägt seine Pfad-Aufsätze
 	var oben := (b["anker"] as Vector2).y   # Bildpixel vom Fußpunkt bis zur Oberkante (das Bild ist zweifach skaliert)
+	if str(karte.turm_art.get(zelle, "")) == "pliplop":
+		# 8.12. (F2): PliPlop ist 1,5-fach skaliert und sein Blatt hat oben leere Zeilen – Krone direkt über die Aufsätze
+		oben = (oben - 2.0) * massstab("pliplop") / 2.0
+		if tf != null and not (tf.pp_reiter.get(zelle, []) as Array).is_empty():
+			oben += 24.0   # über den Holo-Reitern
 	_krone.offset = Vector2(-8, -11 - oben - 2.0)
 	_zusatz.offset = Vector2(6, -oben * 0.7)
 
@@ -185,6 +289,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		return b
 	if art == "pliplop":   # 20.11. (Paul): PliPlop 3cK als Turm, Platzhalter aus Code, Aufsatz je Pfad, 8 Richtungen
 		var ring := str(Werte.PLIPLOP_TURM.get(faehigkeit, {}).get("ring", ""))
+		var pfad_farbe := str(Werte.PLIPLOP_TURM.get(Werte.pp_pfad(faehigkeit), {}).get("farbe", ""))   # 8.12. (F2)
 		if Platzhalter.pp_neu():
 			# 8.12. (Paul): neuer PliPlop – abgestellt (Stützen aus), beim Schuss das Schussbild; Pfad leicht in seiner Ringfarbe
 			var schuss := p_schuss >= 0.0 and p_schuss < 0.35
@@ -192,8 +297,8 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 			b["anker"] = Platzhalter.PP_NEU_ANKER
 			var nr := mini(6, int(p_schuss / 0.05)) if schuss else 6
 			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, Platzhalter.pp_neu_zeile(clampi(p_blick, 0, 7)) * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)
-			if ring != "":
-				b["farbe"] = (b["farbe"] as Color) * Color.WHITE.lerp(Einheit.ABZEICHEN.get(ring, Color.WHITE), 0.25)
+			if pfad_farbe != "":
+				b["farbe"] = (b["farbe"] as Color) * Color.WHITE.lerp(Color(pfad_farbe), 0.18)
 			return b
 		b["bild"] = Platzhalter.pliplop(ring)
 		b["anker"] = Platzhalter.PP_ANKER

@@ -15,26 +15,26 @@ const LEBEN_JE_STUFE := 30.0          # +30 Leben je Stufe über 1
 ## Freischaltungen: Fähigkeit -> Stufe
 const AB := {"tumble": 2, "doppelsprung": 2, "anker": 3, "lanze": 4, "saeule": 6, "ulti": 7, "zeitlupe": 8}
 const NAMEN := {"doppelsprung": "Doppelsprung [2× Leertaste]", "saeule": "Lichtsäule [X]", "zeitlupe": "Zeitlupe [V]", "tumble": "Tumble [Shift]", "anker": "Lichtanker [Q]", "lanze": "Ladestrahl [Rechtsklick]", "ulti": "Klonmaschine [R]"}
-const FREIE_WAELLE := 5               # 18.11. (Paul): so viele Erdwälle bekommt Brakk jede Runde geschenkt
+const FREIE_WAELLE := 3               # 18.11. (Paul): so viele Erdwälle bekommt Brakk jede Runde geschenkt; 8.12. (Paul): 5 → 3
 const FREIE_STELLUNGEN := 1           # 19.11. (Paul): … und so viele Stellungen
 const ULTI_KILLS := 30               # so viele eigene Kills lädt die Ulti (Klonmaschine) auf
 ## 19.11. (Paul): Brakks Schaden nach Quelle (Werte-Fenster, [Tab], Sieg-Übersicht). Reihenfolge = Anzeige.
 const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "Ladestrahl", "saeule": "Lichtsäule", "ring": "Ringeffekte",
 	"zeitlupe": "Zeitlupe", "klinge": "Ringklinge", "absprung": "Absprung", "sonst": "Sonstiges",
 	## 20.11.: Schritt 6b – Quellen der neuen Anführer (Irrtürmer, Sonde 7 je Waffe)
-	"prellbolzen": "Prellbolzen", "pliplop": "PliPlop", "hack": "Hack", "cockpit": "Cockpit", "verbund": "Verbund",
+	"prellbolzen": "Prellbolzen", "fingerstrahl": "Fingerstrahl", "pliplop": "PliPlop", "hack": "Hack", "cockpit": "Cockpit", "verbund": "Verbund",
 	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # 7.12. (B1): statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
-	"schrot": "Schrotflinte", "sondengewehr": "Sondengewehr", "luftschlag": "Luftschlag"}
+	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag"}   # 8.12.: statt Sondengewehr
 ## 20.11.: welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
-	"irrtuermer": ["prellbolzen", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
-	"sonde7": ["mp", "laser_hand", "schild", "schrot", "sondengewehr", "luftschlag", "ring", "sonst"],
+	"irrtuermer": ["prellbolzen", "fingerstrahl", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
+	"sonde7": ["mp", "laser_hand", "schild", "schrot", "schildpistole", "schildstoss", "luftschlag", "ring", "sonst"],
 }
 ## 7.12. (Block B1): umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
 ## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur
 ## neuen Hauptwaffe (MP), die Zielerfassung zum Laser, das Doppel-Lasergewehr zum Schild auf derselben Taste.
-const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit"}   # 7.12. (B3): Aufsatz → Cockpit
+const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit", "sondengewehr": "schildpistole"}   # 8.12.: Sondengewehr → Schild und Pistole   # 7.12. (B3): Aufsatz → Cockpit
 const ZAEHLER_ALT := {"waffe_doppellaser": "schild", "erfassungen": "laser", "aufsatz": "cockpit"}
 const GEMESSEN_SEK := 5.0             # „Schaden der letzten 5 Sekunden“ im Werte-Fenster
 ## 19.11. (Paul): Der erste Schuss nach der Rolle (innerhalb „fenster“ Sekunden) ist verstärkt; tötet er einen großen
@@ -420,6 +420,22 @@ static func brakk_text(ring: String, st: int) -> String:
 	return str(RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]["text"])
 
 
+## 8.12. (Paul: „bei den Helden nicht über Hitze, sondern Munition und Co“): dieselben Werte, beim Helden beschrieben.
+## Sonde 7: Taktring macht die MP schneller und lädt schneller nach, Wirbelring lässt das MP-Dauerfeuer anlaufen.
+## Irrtürmer: Taktring verkürzt Salventakt und -pause, Wirbelring lässt gehaltene Salven schneller aufeinander folgen.
+static func held_text(ring: String, st: int, af: String) -> String:
+	var d: Dictionary = RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]
+	if af == "brakk" or af == "":
+		return str(d["text"])
+	if d.has("takt"):
+		var pz := roundi((1.0 / float(d["takt"]) - 1.0) * 100.0)
+		return ("MP %d %% schneller, lädt %d %% schneller nach" % [pz, pz]) if af == "sonde7" else ("Salven %d %% schneller, kürzere Pause" % pz)
+	if d.has("anlauf"):
+		var a := ("%.2f" % float(d["anlauf"])).rstrip("0").rstrip(".").replace(".", ",")
+		return ("MP-Dauerfeuer läuft an bis %s×" % a) if af == "sonde7" else ("Gehaltene Salven folgen immer schneller, bis %s×" % a)
+	return str(d["text"])
+
+
 ## Faktoren für Brakks Pistolen aus dem aktiven Ring.
 func schuss_schaden() -> float:
 	return schaden_faktor() * float(brakk_wert("schaden", 1.0))
@@ -623,7 +639,7 @@ const TITEL_JE := {
 		["Allrounder", "", 0.0, "von allem etwas"],
 	],
 	"sonde7": [
-		["Scharfschützin", "anteil_sondengewehr", 0.25, "ein Viertel deines Schadens mit dem Sondengewehr"],
+		["Schildwall", "anteil_schildpistole", 0.25, "ein Viertel deines Schadens mit Schild und Pistole"],   # 8.12.: statt „Scharfschützin“ (Sondengewehr)
 		["Luftschlägerin", "anteil_luftschlag", 0.25, "ein Viertel deines Schadens aus Luftschlägen"],
 		["Kommandantin", "bau_anteil", 0.60, "Truppen und Türme machten den meisten Schaden"],
 		["Himmelsläuferin", "luft_anteil", 0.35, "mehr als ein Drittel der Kämpfe in der Luft"],

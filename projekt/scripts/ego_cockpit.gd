@@ -339,7 +339,7 @@ func getroffen_bild() -> void:
 # ------------------------------------------------------------------ Treffer
 
 func _mitte3d(g: Gegner) -> Vector3:
-	return ego._zu3d(g.position, (ego.hd.H if ego.hd.ist_hoch(ego.karte.zelle_bei(g.position)) else 0.0) + 0.42)
+	return ego._ziel_mitte(g)
 
 
 func _muendung3d() -> Vector3:
@@ -417,10 +417,10 @@ func _geschuetz(schwer: bool) -> void:
 	if schwer:
 		_geschossen(2.5)
 		ego._fov_puls = maxf(ego._fov_puls, 2.0)
-		kit.klang("cockpit_geschuetz_schuss", "brakk-schuss-b", 0.0)
+		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", 0.0)   # 8.12.: kurzer Einzelschuss im Takt der Salve
 	else:
 		_geschossen(0.5)
-		kit.klang("cockpit_geschuetz_schuss", "brakk-schuss-b", -6.0)
+		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", -6.0)   # 8.12.: kurz – Dauerfeuer alle 0,1 s
 
 
 # ------------------------------------------------------------------ Lanze
@@ -430,7 +430,7 @@ func _lanze() -> void:
 	_strahl = {"t": 0.0, "getroffen": {}}
 	_geschossen(3.0)
 	ego._fov_puls = maxf(ego._fov_puls, 5.0)
-	kit.klang("cockpit_lanze_strahl", "tc-rail", -4.0)
+	kit.klang("cockpit_lanze_kurz", "tc-rail", -4.0)
 	_strahl_weiter(0.0)
 
 
@@ -496,7 +496,7 @@ func _frost(platzt: bool) -> void:
 	_geschosse.append({"art": "frost", "p": p, "v": ego._schuss_blick() * float(d["tempo"]), "knoten": k, "weg": 0.0,
 		"getroffen": {}, "platzt": platzt})
 	_geschossen(1.2)
-	kit.klang("cockpit_frost_disk", "frost", -4.0 if not platzt else 0.0)
+	kit.klang("cockpit_frost_kurz", "frost", -4.0 if not platzt else 0.0)
 
 
 func _granate(ziel: Vector3, salve: bool) -> void:
@@ -514,7 +514,7 @@ func _granate(ziel: Vector3, salve: bool) -> void:
 	var v := (ziel - p) / flug + Vector3(0, 0.5 * SCHWERE * flug, 0)
 	_geschosse.append({"art": "granate", "p": p, "v": v, "knoten": k, "t": 0.0, "flug": flug, "ziel": ziel, "start": p, "spur": p})
 	_geschossen(2.0 if not salve else 1.5)
-	kit.klang("cockpit_moerser_abschuss", "hit-thud", -2.0)
+	kit.klang("cockpit_moerser_kurz", "hit-thud", -2.0)
 
 
 func _geschosse_weiter(echt: float) -> void:

@@ -373,6 +373,8 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 		Stil.schreibe(ego._bild, Vector2(r.position.x + 8.0, m), str(k[2]), 18, EgoModus.LICHT if geht else Stil.TEXT_BLASS)
 		Stil.schreibe(ego._bild, Vector2(r.position.x + 32.0, m), str(k[3]), 18, farbe)
 		var p := "" if typ == Karte.TURM else str(preis)
+		if typ == Karte.TURM and ego.spiel.brakk_turmwahl_an():
+			p = _turm_kurz(ego.spiel.brakk_turm_wahl)   # 8.12. (Paul): gewählte Turmart statt „die Form entscheidet“
 		if typ == Karte.WALL and ego.spiel.freie_waelle > 0:
 			p = "×%d" % ego.spiel.freie_waelle
 		if typ == Karte.STELLUNG and ego.spiel.freie_stellungen > 0:
@@ -380,6 +382,56 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 		var pf := Stil.GOLD if ego.spiel.budget >= preis else Stil.WARN
 		Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(p, 18), m), p, 18, pf if geht else Stil.TEXT_BLASS)
 	Stil.schreibe(ego._bild, Vector2(x, hinter.end.y + 14.0), "Rechtsklick: weglegen" if ego.touch == null else "nochmal tippen: weglegen", 16, Stil.TEXT_BLASS)
+	if ego.spiel.werkzeug == Karte.TURM and ego.spiel.brakk_turmwahl_an():
+		var i_turm := 0
+		for i in eintraege.size():
+			if int((eintraege[i] as Array)[0]) == Karte.TURM:
+				i_turm = i
+		_turm_wahl_liste(Vector2(x + breite + 18.0, oben + i_turm * zeile - 8.0), neu)
+
+
+## 8.12. (Paul): Brakk-Modus – Turmwahl neben der Bauliste: alle Turmarten mit ihrer Form, die gewählte hell;
+## das Mausrad wechselt (EgoModus), gebaut wird nur sie.
+static func _turm_kurz(art: String) -> String:
+	return {"geschuetz": "Geschütz", "funk": "Funk", "frost": "Frost", "lanze": "Lanze", "heil": "Heil", "generator": "Generator",
+		"pliplop": "PliPlop", "truppen": "Truppen"}.get(art, art)
+
+
+static func _turm_form(art: String) -> String:
+	if art == "generator":
+		return "in einer Zitadelle"
+	if art == "pliplop":
+		return "freies Feld, allein"
+	if art == "truppen":
+		return "Wall mit 2 Nachbarn"
+	return str(Werte.TURMARTEN[art]["form"]) if Werte.TURMARTEN.has(art) else ""
+
+
+func _turm_wahl_liste(lo: Vector2, neu: bool) -> void:
+	var liste: Array = ego.spiel.brakk_turm_liste()
+	var zeile := 30.0
+	var breite := 250.0
+	var hinter := Rect2(lo - Vector2(6.0, 6.0), Vector2(breite + 12.0, zeile * liste.size() + 40.0))
+	if neu:
+		holo.tafel(hinter, "rechts")
+	else:
+		ego._bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.6))
+	for i in liste.size():
+		var art := str(liste[i])
+		var r := Rect2(lo + Vector2(0.0, i * zeile), Vector2(breite, zeile - 3.0))
+		var an: bool = art == ego.spiel.brakk_turm_wahl
+		var farbe := Color(str(Werte.TURMARTEN[art]["farbe"])) if Werte.TURMARTEN.has(art) else Color("b48cff")
+		if an and neu:
+			holo.feld(r, true)
+		elif an:
+			ego._bild.draw_rect(r, Color(EgoModus.LICHT, 0.18))
+			ego._bild.draw_rect(r, EgoModus.LICHT, false, 2.0)
+		var m := r.get_center().y
+		ego._bild.draw_rect(Rect2(r.position + Vector2(6.0, zeile * 0.5 - 7.0), Vector2(10.0, 10.0)), farbe if an else Color(farbe, 0.5))
+		Stil.schreibe(ego._bild, Vector2(r.position.x + 24.0, m), _turm_kurz(art), 17, Color.WHITE if an else Stil.TEXT)
+		var f := _turm_form(art)
+		Stil.schreibe(ego._bild, Vector2(r.end.x - 6.0 - Stil.breite(f, 14), m), f, 14, Stil.TEXT if an else Stil.TEXT_BLASS)
+	Stil.schreibe(ego._bild, Vector2(lo.x, lo.y + zeile * liste.size() + 14.0), "Mausrad: Turm wählen · [4] weglegen", 15, Stil.TEXT_BLASS)
 
 
 func _fadenkreuz(g: Vector2, px: float) -> void:
@@ -409,6 +461,14 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 		ego._bild.draw_rect(Rect2(m - Vector2(s, s), Vector2(s * 2.0, s * 2.0)), f, false, px * 0.5)
 		if not nah:
 			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), "zu weit", 18, f)
+		elif ego.spiel.werkzeug == Karte.TURM and ego.spiel.brakk_turmwahl_an():
+			# 8.12. (Paul): welche Turmart gebaut wird und ob die Wallform dafür passt
+			var z := ego.karte.zelle_bei(ziel)
+			var grund: String = ego.spiel.bau_hindernis(z, Karte.TURM)
+			var name: String = ego.spiel.brakk_turm_name(ego.spiel.brakk_turm_wahl)
+			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), name + (" – Klick baut" if grund == "" else ""), 18, EgoModus.LICHT if grund == "" else Stil.TEXT)
+			if grund != "":
+				Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px + 20.0), grund, 15, Stil.WARN)
 		return
 	if ego.kit == null and not holo.aktiv():
 		ego._hitze_anzeige(m, px)   # 18.11.; 20.11.: andere Anführer zeigen ihre eigene Hitze; 2.12. (Block Q): Holo-HUD – die Waffe selbst zeigt sie

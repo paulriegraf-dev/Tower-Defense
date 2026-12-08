@@ -440,6 +440,9 @@ func _input(event: InputEvent) -> void:
 				return
 			_aktion("links", b.pressed)   # 20.11.: Belegung je Anführer (Brakk: Pistolen)
 			get_viewport().set_input_as_handled()
+		elif b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN) and spiel.werkzeug == Karte.TURM and spiel.brakk_turmwahl_an():
+			spiel.brakk_turm_wechseln(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1)   # 8.12. (Paul): Turmart wählen
+			get_viewport().set_input_as_handled()
 		elif b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			ringwerk._rad(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1, b.factor if b.factor > 0.0 else 1.0)   # 18.11.
 			get_viewport().set_input_as_handled()
@@ -1339,9 +1342,9 @@ func _treffer_gefuehl(wo: Vector3, kill: bool) -> void:
 	_kill_gross = false
 
 
-func _funke(wo: Vector3, radius: float) -> void:
+func _funke(wo: Vector3, radius: float, farbe: Color = SCHUSS) -> void:
 	if fx.an():
-		fx._einschlag(wo, SCHUSS, clampf(radius / 0.12, 0.8, 2.6))   # 1.12. (Block G4): Pixel-Blitz statt Kugel
+		fx._einschlag(wo, farbe, clampf(radius / 0.12, 0.8, 2.6))   # 1.12. (Block G4): Pixel-Blitz statt Kugel; 8.12.: Farbe je Held/Ring
 		return
 	var f := MeshInstance3D.new()
 	var kugel := SphereMesh.new()
@@ -1653,6 +1656,7 @@ const GLYPHEN := {
 	"schild": [".#####.", "#.....#", "#.###.#", "#.###.#", ".#.#.#.", "..#.#..", "...#..."],   # 7.12. (B1): statt „doppellaser“
 	"schrot": ["....#..", "...#..#", "##.#...", "####..#", "##.#...", "...#..#", "....#.."],
 	"sondengewehr": ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."],
+	"schildpistole": ["###....", "#.#..##", "#.#.###", "###..#.", ".#...#.", ".....#.", "......."],   # 8.12.: Schild und Pistole
 	"luftschlag": ["#..#..#", "#..#..#", ".......", ".#..#..", ".#..#..", ".......", "#######"],
 }
 

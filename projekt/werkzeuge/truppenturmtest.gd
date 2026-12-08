@@ -172,6 +172,8 @@ func _alles() -> void:
 		_laeufe()
 	if _teil("werkstatt"):
 		_werkstatt()
+	if _teil("werkstatt"):
+		_werkstatt_stufen()
 	if _teil("kaserne"):
 		_kaserne()
 	if _teil("wandel"):
@@ -246,7 +248,7 @@ func _werkstatt() -> void:
 	var budget: int = s.budget
 	_pruefe(tt.kaufe_werkstatt(t) and k.turm_werkstatt.has(t), "Werkstatt-Pilot gekauft")
 	_pruefe(budget - int(s.budget) == Werte.kosten_werkstatt() and Werte.kosten_werkstatt() == 55, "Preis 75 × 0,75 = 55 (%d)" % Werte.kosten_werkstatt())
-	_pruefe(not tt.kaufe_werkstatt(t), "einmal je Turm")
+	_pruefe(not tt.kaufe_werkstatt(t), "Werkstatt 2 erst ab Turm-Stufe 2")
 	var pfad_vorher := k.pfad.duplicate()
 	_laufen(1.2)
 	var w: Dictionary = tt.tuerme[t]
@@ -328,6 +330,10 @@ func _wandel() -> void:
 	var kol: Einheit = w["koloss"]
 	_pruefe(is_equal_approx(kol.max_leben, k.turm_leben(t) * 1.6), "Koloss-Leben = Turmleben × 1,6 (Schwere Rüstung): %.0f" % kol.max_leben)
 	_pruefe(k.ausbau.get(t, -1) == Karte.TURM and k.inhalt(t) == Karte.WALL, "der Wall bleibt stehen")
+	_pruefe(str(w["anim"]) == "raus", "8.12.: Verwandlung läuft (der Turm verschwindet nicht schlagartig)")
+	_laufen(0.3)
+	_pruefe(not s.turmbilder.has(t) or (s.turmbilder[t] as Node2D).scale.y < 0.9, "… das Turmbild zieht sich zusammen")
+	_laufen(0.4)
 	_pruefe(not s.turmbilder.has(t) or not (s.turmbilder[t] as Node2D).visible, "das Turmbild ist weg, solange er unterwegs ist")
 	var d0 := kol.position.distance_to(k.mitte(cp))
 	_laufen(3.0)
@@ -354,6 +360,27 @@ func _wandel() -> void:
 	_raeumen()
 
 
+## 8.12. (Paul): Werkstatt-Pfad mit drei Stufen, jede ab gleicher Turmstufe; Stufe 3 überholt reparierte Türme.
+func _werkstatt_stufen() -> void:
+	var p := _frei(6, 3)
+	if p == Karte.KEINE:
+		_pruefe(false, "Platz für den Werkstatt-Stufen-Test")
+		return
+	var t := p + Vector2i(1, 1)
+	_turm(t, "truppen", 1)
+	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 1, "Werkstatt 1")
+	_pruefe(not tt.kaufe_werkstatt(t), "Werkstatt 2 gesperrt bei Turm-Stufe 1")
+	k.turm_stufe[t] = 3
+	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 2 and is_equal_approx(tt._ww(t, "weite"), 6.0), "Werkstatt 2: Schnellwerkzeug (6 Felder)")
+	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 3, "Werkstatt 3: Überholung")
+	_pruefe(not tt.kaufe_werkstatt(t), "höchstens Stufe 3")
+	var ziel := t + Vector2i(2, 0)
+	tt._ueberhole(t, ziel)
+	_pruefe(s.turm_ueberladen.has(ziel) and absf(s.turm_takt(ziel) - 1.3 * (s.stufenwerk.takt(ziel) if Werte.stufen_aktiv() else 1.0)) < 0.01, "Überholung: Turm feuert 30 % schneller")
+	s.turm_ueberladen.erase(ziel)
+	_raeumen()
+
+
 func _speichern() -> void:
 	var p := _frei(4, 3)
 	if p == Karte.KEINE:
@@ -367,7 +394,7 @@ func _speichern() -> void:
 	for w: Array in stand["waelle"]:
 		if Vector2i(int(w[0]), int(w[1])) == t:
 			feld = w
-	_pruefe(feld.size() > 9 and str(feld[9]) == "true", "Stand: Feld 10 trägt den Werkstatt-Piloten (%s)" % [feld])
+	_pruefe(feld.size() > 9 and str(feld[9]) in ["true", "1"], "Stand: Feld 10 trägt den Werkstatt-Piloten (%s)" % [feld])
 	var json: Variant = JSON.parse_string(JSON.stringify(stand))
 	s._setze_stand(json)
 	_pruefe(k.turm_werkstatt.has(t) and str(k.turm_art.get(t, "")) == "truppen", "Laden: Werkstatt-Pilot wieder da")

@@ -42,12 +42,12 @@ func _process(_dt: float) -> bool:
 	pruefe(str((spiel._hud.kacheln[Karte.STELLUNG] as Control).get("name_text")) == "MG-Nest", "Bauleiste: Stellung heißt MG-Nest")
 	spiel.sandbox_anfuehrer("irrtuermer")
 	pruefe(Werte.anfuehrer == "irrtuermer" and spiel.kommandant != null, "Irrtürmer mit Figur")
-	var arten: Array = spiel._hud.wunsch_kacheln.map(func(k: Variant) -> String: return str((k as Control).get("art")))
-	pruefe(arten.has("pliplop"), "Bauleiste: PliPlop-Kachel da")
+	# 8.12. (Paul): PliPlop und Truppenturm stehen nicht mehr extra in der Leiste, sondern in der [4]-Tafel
+	pruefe(spiel._hud.wunsch_kacheln.is_empty() and spiel._hud.formen_liste().map(func(f: Array) -> String: return str(f[0])).has("pliplop"), "PliPlop in der [4]-Tafel, nicht extra in der Leiste")
 	spiel.sandbox_anfuehrer("paul")
-	pruefe(Werte.anfuehrer == "paul" and spiel.kommandant == null, "Paul: keine Figur")
+	pruefe(Werte.anfuehrer == "paul" and spiel.kommandant != null and spiel.kommandant.kit is FigurPaul, "Paul: Figur Paul (8.12.)")
 	spiel.sandbox_anfuehrer("brakk")
-	pruefe(Werte.anfuehrer == "brakk" and spiel.kommandant == null, "Brakk: Feld frei (Figur mit [8])")
+	pruefe(Werte.anfuehrer == "brakk" and spiel.kommandant != null and spiel.kommandant.kit == null and spiel.paul == null, "Brakk: Figur Brakk, kein Paul-Teil")
 	print("TEST SANDBOX-ANFUEHRER " + ("OK" if fehler.is_empty() else "FEHLER: " + ", ".join(fehler)))
 	quit(0 if fehler.is_empty() else 1)
 	return true

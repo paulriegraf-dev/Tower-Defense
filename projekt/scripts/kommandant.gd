@@ -52,6 +52,8 @@ func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur
 		kit = FigurSonde.new(self, figur)   # 7.12. (F1)
 	elif figur == "irrtuermer":
 		kit = FigurIrrtuermer.new(self, figur)
+	elif figur == "paul":
+		kit = FigurPaul.new(self, figur)   # 8.12. (Paul)
 	if kit != null:
 		_sprite.atmen = float(daten.get("atmen", 0.0))
 
@@ -91,6 +93,10 @@ func _physics_process(_takt: float) -> void:
 	var gesteuert := r != Vector2.ZERO
 	if not gesteuert and not ego and not spiel.kommandant_gewaehlt() and (am_boden() or (kit != null and luft)) and _angriff_t < 0.0:
 		r = _selbst()
+		if kit is FigurPaul and spiel.im_kampf():   # 8.12. (Paul): ohne Steuerung zur nächsten Münze
+			var m: Vector2 = (kit as FigurPaul).ziel_selbst()
+			if m != Vector2.INF and m.distance_to(position) > 3.0:
+				r = (m - position).normalized()
 	if not ego:
 		_sprite.bewegt(r != Vector2.ZERO)
 	if r != Vector2.ZERO:
@@ -347,6 +353,12 @@ func aufstehen(z: Vector2i) -> void:
 	leben = max_leben
 
 
+## 8.12. (Paul): Brakks Fähigkeiten wie bei den Figuren von Sonde 7 und Irrtürmer: [Taste, Rest ("" = bereit)].
+func _brakk_anzeige() -> Array:
+	var r := "%d R." % klon_rest if klon_rest > 0 else ""   # Runden, bis die Klonmaschine wieder bereit ist
+	return [["Q", "" if q_rest <= 0.0 else "%d" % ceili(q_rest)], ["E", "" if e_rest <= 0.0 else "%d" % ceili(e_rest)], ["R", r]]
+
+
 ## 25.11. (N2): "" = Klonmaschine bereit (oder Brakk-Mode: dort bleibt die Anzeige wie bisher), sonst der Rest.
 func klon_anzeige() -> String:
 	if spiel.brakk_modus or klon_rest <= 0:
@@ -365,7 +377,7 @@ func neue_runde() -> void:
 	zustand = Zustand.AUF_POSTEN if oben else Zustand.BODEN
 	if fortschritt != null:
 		fortschritt.gib(BrakkFortschritt.XP_WELLE, self)   # 18.11.: Brakk-Mode – Erfahrung für die abgewehrte Welle
-		spiel.freie_waelle += BrakkFortschritt.FREIE_WAELLE   # 18.11. (Paul): jede Runde 5 Erdwälle gratis
+		spiel.freie_waelle += BrakkFortschritt.FREIE_WAELLE   # 18.11. (Paul): jede Runde Erdwälle gratis (8.12.: 3)
 		spiel.freie_stellungen += BrakkFortschritt.FREIE_STELLUNGEN   # 19.11. (Paul): und eine Stellung
 	leben = max_leben
 	gesammelt.clear()
@@ -385,8 +397,8 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, float(daten["sammel_radius"]) * Werte.ZELLE, 0.0, TAU, 64, Color(0.79, 0.65, 1.0, 0.35), 1.5)
 	if kit != null:
 		kit.zeichne(self)   # 7.12. (F1)
-		if ausgewaehlt:
-			_zeichne_faehigkeiten()
+	if ausgewaehlt and spiel.ego == null:
+		_zeichne_faehigkeiten()   # 8.12. (Paul): auch Brakk (Q Sammeln/Losschlagen, E Klettern, R Klonmaschine)
 	if leben < max_leben:
 		draw_rect(Rect2(-18, -64, 36, 6), Color(0, 0, 0, 0.7))
 		draw_rect(Rect2(-16, -62, 32.0 * clampf(leben / max_leben, 0.0, 1.0), 2), Color("ffd34d"))
@@ -395,7 +407,7 @@ func _draw() -> void:
 ## 7.12. (F1): Fähigkeitsanzeige der Figur über dem Kopf, solange sie angeklickt ist: Q/E/R mit Restzeit, grau = lädt.
 func _zeichne_faehigkeiten() -> void:
 	var schrift := ThemeDB.fallback_font
-	var liste: Array = kit.anzeige()
+	var liste: Array = kit.anzeige() if kit != null else _brakk_anzeige()
 	for i in liste.size():
 		var e: Array = liste[i]
 		var bereit := str(e[1]) == ""
@@ -403,6 +415,6 @@ func _zeichne_faehigkeiten() -> void:
 		draw_rect(Rect2(m - Vector2(13, 9), Vector2(26, 18)), Color(0.03, 0.05, 0.08, 0.7))
 		draw_rect(Rect2(m - Vector2(13, 9), Vector2(26, 18)), Color("ffd34d") if bereit else Color("6b6b75"), false, 1.5)
 		var text := str(e[0]) if bereit else "%s %s" % [e[0], e[1]]
-		if str(e[0]) == "R" and not bereit:
+		if str(e[0]) == "R" and not bereit and kit != null:
 			text = "R –"
 		draw_string(schrift, m + Vector2(-13, 5), text, HORIZONTAL_ALIGNMENT_CENTER, 26, 11, Color.WHITE if bereit else Color("a8a8b4"))

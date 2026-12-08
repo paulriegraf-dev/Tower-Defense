@@ -402,9 +402,11 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 					zellen[z]["wahl2"] = str(a["wahl2"])   # 30.11.: Stufe-2-Karte (Stufen v2)
 				if str(a.get("stufe4", "")) != "":
 					zellen[z]["stufe4"] = str(a["stufe4"])   # 7.12. (Paul 7.12., I1): Turm-Stufe-4-Verwandlung
+				if str(a.get("neben", "")) != "":
+					zellen[z]["pp_neben"] = "%s:%d" % [str(a["neben"]), int(a.get("neben_stufe", 1))]   # 8.12. (Paul): PliPlop-Nebenpfad
 		"werkstatt":   # 7.12. (Paul 7.12., I2): Truppenturm-Ausbau „Werkstatt-Pilot“
 			if zellen.has(z):
-				zellen[z]["werkstatt"] = true
+				zellen[z]["werkstatt"] = int(a.get("stufe", int(zellen[z].get("werkstatt", 0)) + 1))   # 8.12.: Werkstatt-Stufe
 		"schild":
 			if a.has("x2"):   # 16.11.: Schild von Erdwall zu Erdwall
 				schilde[Vector2i(int(a["bx"]), int(a["by"]))] = [z, Vector2i(int(a["x2"]), int(a["y2"]))]
@@ -464,7 +466,15 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 					var wl: Array = waelle[waelle.size() - 1]
 					while wl.size() < 9:
 						wl.append("")   # Felder 8 und 9 frei lassen
-					wl.append(true)   # 7.12. (I2): Feld 10 = Werkstatt-Pilot
+					wl.append(int(c["werkstatt"]) if not (c["werkstatt"] is bool) else 1)   # 7.12. (I2): Feld 10 = Werkstatt-Pilot (8.12.: Stufe)
+				if str(c.get("ausbau", "")) == "turm" and (str(c.get("pp_neben", "")) != "" or int(c.get("pp_preis", 0)) > 0):
+					var wp: Array = waelle[waelle.size() - 1]
+					while wp.size() < 9:
+						wp.append("")
+					if wp.size() < 10:
+						wp.append(false)
+					wp.append(str(c.get("pp_neben", "")))   # 8.12. (Paul): Feld 11 = PliPlop-Nebenpfad
+					wp.append(int(c.get("pp_preis", 0)))     # Feld 12 = Preis des PliPlop
 			"fabrik":
 				var f := {"x": z.x, "y": z.y, "einheit": c["einheit"], "stufe": c["stufe"]}
 				if c.has("faehigkeit"):

@@ -36,7 +36,7 @@ const LISTE: Array[Dictionary] = [
 	## 19.11.: drei Erfolge, die später Anführer freischalten (Schritt 2b)
 	{"id": "baumeister", "name": "Baumeister", "text": "In einer Partie alle fünf Formtürme gebaut, einen davon auf Stufe 3.", "symbol": "turm", "versteckt": false, "belohnung": ""},
 	{"id": "ausbilder", "name": "Ausbilder", "text": "Tutorial abgeschlossen und mit mindestens 6 Fabriken gewonnen, eine davon auf Stufe 3.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
-	{"id": "deutscher_sparer", "name": "Deutscher Sparer", "text": "Eine Runde mit mindestens 1000 Budget begonnen und die Partie gewonnen.", "symbol": "muenze", "versteckt": true, "belohnung": ""},
+	{"id": "deutscher_sparer", "name": "Deutscher Sparer", "text": "Eine Runde mit mindestens 1250 Budget begonnen und sie ohne Lebensverlust überstanden.", "symbol": "muenze", "versteckt": true, "belohnung": ""},
 	## 20.11. (Paul): Befehl 24 (Brakk-Mode Rogue) – versteckt, gesperrt steht statt der Bedingung eine Anspielung („tipp“)
 	{"id": "befehl24", "name": "Befehl 24", "text": "Vom eigenen Rat zum Verräter erklärt – und die Flucht angetreten (Brakk-Modus).", "symbol": "brakk", "versteckt": true, "belohnung": "",
 		"tipp": "Wer zu oft gewinnt, wird dem Rat unheimlich …"},
@@ -45,7 +45,7 @@ const LISTE: Array[Dictionary] = [
 ]
 ## 19.11.: Schwellen der neuen Erfolge
 const AUSBILDER_FABRIKEN := 6        # so viele Fabriken beim Sieg (Pilotenfabriken zählen nicht)
-const SPARER_BUDGET := 1000          # mit so viel Budget eine Runde beginnen (normales Spiel)
+const SPARER_BUDGET := 1250          # mit so viel Budget eine Runde beginnen und sie ohne Lebensverlust überstehen (8.12., Paul; vorher 1000 + Sieg)
 
 static var _ebene: Erfolge = null
 var _schlange: Array[Dictionary] = []

@@ -36,10 +36,16 @@ const LISTE: Array[Dictionary] = [
 			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
 		"erfolg": "ausbilder", "rangliste": true},
 	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
-		"kurz": "Zum Spaß: Wirtschaft und Aufträge.",
-		"perks": ["Je Runde 1–4 Aufträge mit Lohn", "Zinsen bis 100", "Prämien ×1,5", "Abriss gibt immer 100 % zurück"],
-		"nachteile": ["10 statt 15 Leben", "Erdwälle kosten 15", "Pflicht-Aufträge strafen"],
-		"genauer": ["Aufträge von Leicht bis Wahnsinn: Lohn bis 2 Rundenboni, dazu Gratis-Fabriken und Leben.", "Verfehlte Pflicht-Aufträge kosten Leben oder Budget.", "Zählt nicht für Rangliste und Phantome."],
+		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
+		"perks": ["Figur Paul [8] für 150", "Koffer: Aufträge wählen", "Beförderung: Perks wählen", "Zinsen steigen mit dem Konto", "Goldene Munition (ohne Deckel)", "Pauls Laden: 5 Bauten"],
+		"nachteile": ["10 statt 15 Leben", "Durchbrüche plündern das Konto", "Deals mit Haken strafen"],
+		"genauer": ["Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten.",
+			"Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks.",
+			"Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde.",
+			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. Jeder Durchbruch nimmt 3 % des Kontos.",
+			"Figur Paul (150): keine Waffe, sammelt Kleingeld. [Q] Sprint, [E] Push-Koffer, [R] Reality Shift (einmal je Partie).",
+			"Laden ([8] mit Figur): Kapselautomat, Wettbüro, Sparschwein, Imbissbude, Werbetafel – auf freien Erdwällen.",
+			"Zählt nicht für Rangliste und Phantome."],
 		"erfolg": "deutscher_sparer", "rangliste": false},
 ]
 

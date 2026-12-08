@@ -6,7 +6,7 @@ extends FigurKit
 ##   [E] PliPlop rufen: der nächste PliPlop 3cK des Spielers (Turm auf einem Einzelwall) kommt; Klick auf eine erlaubte
 ##       Zelle stellt ihn dort ab (nach den Bauregeln des PliPlop: freies Feld ohne Nachbarwall – der Erdwall zieht mit –
 ##       oder ein einzelner Erdwall). Rechtsklick oder nochmal [E] bricht ab. Ohne PliPlop gesperrt.
-##       F1: kurzer Sprung mit Staub; das Rollen kommt in F2.
+##       8.12. (F2): er rollt über freie Felder hin (Turmfeuer.pp_rolle_los) und zieht erst bei Ankunft um.
 ##   [R] Großer Plop (einmal je Runde): alle PliPlops eine Zeit lang verwandelt – schneller, weiter, größer, leuchten
 ##       (Karte.plop_rest; turmfeuer.gd und turmbild.gd lesen ihn).
 
@@ -114,11 +114,12 @@ func klick(z: Vector2i) -> String:
 	var grund := pp_grund(alt, z)
 	if grund != "":
 		return grund
-	stelle_pliplop(alt, z)
+	if not spiel.turmfeuer.pp_rolle_los(alt, z):   # 8.12. (F2): rollt hin, schießt unterwegs nicht
+		return tr("Der PliPlop rollt schon.")
 	pp_wahl = Karte.KEINE
 	e_rest = float(d["e"]["abkling"])
 	spiel._notiere({"a": "figur", "taste": "pp", "x": z.x, "y": z.y, "vx": alt.x, "vy": alt.y})
-	return tr("PliPlop steht.")
+	return tr("PliPlop rollt los.")
 
 
 static func ist_pliplop_auf(km: Karte, z: Vector2i) -> bool:
@@ -140,6 +141,8 @@ func pliplops() -> Array[Vector2i]:
 func naechster_pliplop() -> Vector2i:
 	var beste := Karte.KEINE
 	for z in pliplops():
+		if spiel.turmfeuer != null and spiel.turmfeuer.pp_rollt.has(z):
+			continue   # 8.12. (F2): rollt schon – den nächsten nehmen
 		if beste == Karte.KEINE or k.position.distance_to(karte.mitte(z)) < k.position.distance_to(karte.mitte(beste)):
 			beste = z
 	return beste
@@ -175,54 +178,10 @@ static func tr_s(text: String) -> String:
 	return TranslationServer.translate(text)
 
 
-## PliPlop von `alt` nach `neu` setzen (auch fürs Nachspielen). Stufe, Pfad und Leben ziehen mit. Auf ein freies Feld
-## nimmt er seinen Erdwall mit; auf einen einzelnen Erdwall bleibt sein alter Wall leer stehen.
+## PliPlop von `alt` nach `neu` sofort setzen (ohne Rollen; Tests, Nachspielen). 8.12. (F2): die Daten zieht
+## Turmfeuer.pp_umsetzen um.
 func stelle_pliplop(alt: Vector2i, neu: Vector2i) -> bool:
-	if not ist_pliplop(alt) or pp_grund(alt, neu) != "":
-		return false
-	var stufe: Variant = karte.turm_stufe.get(alt)
-	var pfad: Variant = karte.turm_faehigkeit.get(alt)
-	var leben_alt: float = karte.leben.get(alt, 0.0)
-	var gepanzert := karte.panzer.has(alt)
-	var takt: Variant = spiel.turmfeuer.abkling.get(alt)
-	var schild: Variant = karte.turm_schild.get(alt)   # 7.12. (Zusammenführung M1): Schild aus dem Entzugspuls (I1) zieht mit
-	if karte.inhalt(neu) == Karte.FREI:
-		var bezahlt: Variant = spiel._bezahlt.get(alt)
-		var gratis: bool = spiel._gratis.has(alt)
-		karte.entferne(alt)
-		spiel._bezahlt.erase(alt)
-		spiel._gratis.erase(alt)
-		karte.setze(neu, Karte.WALL)
-		karte.leben[neu] = leben_alt
-		if gepanzert:
-			karte.panzer[neu] = true
-		if bezahlt != null:
-			spiel._bezahlt[neu] = bezahlt
-		if gratis:
-			spiel._gratis[neu] = true
-	else:
-		karte.ausbau.erase(alt)
-		karte.turm_art.erase(alt)
-		karte.turm_stufe.erase(alt)
-		karte.turm_faehigkeit.erase(alt)
-		karte.stuetzen.erase(alt)
-		karte.pruefe_stuetzen()
-	karte.baue_aus(neu, Karte.TURM, "pliplop")
-	if stufe != null:
-		karte.turm_stufe[neu] = stufe
-	if pfad != null:
-		karte.turm_faehigkeit[neu] = pfad
-	spiel.turmfeuer.abkling.erase(alt)
-	if takt != null:
-		spiel.turmfeuer.abkling[neu] = takt
-	karte.turm_schild.erase(alt)
-	if schild != null:
-		karte.turm_schild[neu] = schild
-	spiel.effekte.welle(karte.mitte(alt), Werte.ZELLE * 0.6, STAUB, "staub", 0.4)
-	spiel.effekte.welle(karte.mitte(neu), Werte.ZELLE * 0.7, STAUB, "staub", 0.45)
-	spiel.effekte.wurf(karte.mitte(alt), karte.mitte(neu), 0.3, func() -> void: pass, "granate")   # kurzer Sprung (F2: Rollen)
-	karte.queue_redraw()
-	return true
+	return spiel.turmfeuer.pp_umsetzen(alt, neu)
 
 
 func faellt() -> void:

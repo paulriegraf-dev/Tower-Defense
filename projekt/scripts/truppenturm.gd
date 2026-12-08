@@ -49,7 +49,8 @@ func _zaehle(was: String, n: int = 1) -> void:
 func _neu() -> Dictionary:
 	return {"drin": 0, "einheiten": [], "timer": 0.0, "ruhe": 0.0, "schuss": 0.0,
 		"pilot": "drin", "pilot_e": null, "pilot_timer": 0.0, "pilot_weg": [], "pilot_i": 0, "rep": Karte.KEINE, "rep_zeit": 0.0, "pilot_suche": 0.0,
-		"koloss": null, "k": "", "k_weg": [], "k_i": 0, "k_ziel": Karte.KEINE, "k_ruhe": 0.0}
+		"koloss": null, "k": "", "k_weg": [], "k_i": 0, "k_ziel": Karte.KEINE, "k_ruhe": 0.0,
+		"anim": "", "anim_t": 0.0, "anim_von": Vector2.ZERO, "anim_nach": Vector2.ZERO}   # 8.12.: Verwandlung raus/rein
 
 
 ## Plätze für Technogunner (= Läufe) im Turm auf `z`.
@@ -243,6 +244,10 @@ func _salve(z: Vector2i, w: Dictionary, delta: float, von: Vector2, von_wall: Ve
 	spiel.schuss_herkunft = von
 	if spiel.turmbilder.has(z) and von_wall != Karte.KEINE:
 		(spiel.turmbilder[z] as TurmBild).feuert((ziele[0] as Gegner).position)
+	elif von_wall == Karte.KEINE and tuerme.has(z) and _lebt(tuerme[z]["koloss"]) and _koloss_blatt():
+		var kk: Einheit = tuerme[z]["koloss"]
+		kk._sprite.angriff(0.3)   # 8.12.: Rückstoßbilder des Wandelturms
+		kk._sprite.flip_h = (ziele[0] as Gegner).position.x < kk.position.x
 	Ton.am_ort(spiel, "tc-heavy", von)
 	var farbe := Color(Werte.TURMARTEN["truppen"]["farbe"])
 	for i in laeufe:
@@ -280,18 +285,37 @@ func _ziele(von: Vector2, weite: float, von_wall: Vector2i) -> Array:
 # ---------------------------------------------------------------- Werkstatt-Pilot
 
 ## Kauf des Ausbaus „Werkstatt-Pilot“ (Turmmenü). Einmal je Turm, ab Stufe 1, nur zwischen den Wellen.
+## 8.12. (Paul): Werkstatt-Stufe des Turms (0 = keine, 1..3).
+func werkstatt_stufe(z: Vector2i) -> int:
+	if not karte.turm_werkstatt.has(z):
+		return 0
+	var v: Variant = karte.turm_werkstatt[z]
+	return clampi(int(v) if not (v is bool) else 1, 1, 3)
+
+
+func _ww(z: Vector2i, schluessel: String) -> float:
+	return float(Werte.werkstatt_wert(maxi(1, werkstatt_stufe(z)), schluessel, 0.0))
+
+
+## Nächste Werkstatt-Stufe kaufen (8.12.: bis 3, jede erst ab der gleichen Turmstufe).
 func kaufe_werkstatt(z: Vector2i) -> bool:
-	if not an() or str(karte.turm_art.get(z, "")) != "truppen" or ist_werkstatt(z) or not spiel.ausbau_moeglich():
+	if not an() or str(karte.turm_art.get(z, "")) != "truppen" or not spiel.ausbau_moeglich():
 		return false
-	var preis := Werte.kosten_werkstatt()
+	var neu := werkstatt_stufe(z) + 1
+	if neu > 3:
+		return false
+	if int(karte.turm_stufe.get(z, 1)) < neu:
+		spiel.melde(tr("Werkstatt %d erst ab Turm-Stufe %d.") % [neu, neu])
+		return false
+	var preis := Werte.kosten_werkstatt(neu)
 	if int(spiel.budget) < preis:
 		spiel.melde(tr("Nicht genug Budget."))
 		return false
-	spiel._merke_bezahlt(z, "stufen", preis)
+	spiel._merke_bezahlt(z, "werkstatt", preis)
 	spiel.budget -= preis
-	karte.turm_werkstatt[z] = true
-	spiel._notiere({"a": "werkstatt", "x": z.x, "y": z.y})
-	spiel.melde(tr("Truppenturm – Werkstatt-Pilot: repariert Türme bis %d Felder über die Erdwälle.") % int(Werte.TRUPPENTURM_WERKSTATT["weite"]), 5.0)
+	karte.turm_werkstatt[z] = neu
+	spiel._notiere({"a": "werkstatt", "x": z.x, "y": z.y, "stufe": neu})
+	spiel.melde(tr("Truppenturm – %s: %s") % [tr(str(Werte.werkstatt_wert(neu, "name"))), tr(str(Werte.werkstatt_wert(neu, "text")))], 5.0)
 	effekte.funken(karte.mitte(z), 3.0)
 	karte.queue_redraw()
 	return true
@@ -384,8 +408,9 @@ func _arbeite(t: Vector2i, w: Dictionary, delta: float) -> bool:
 		return false
 	if karte.turm_lahm(t):
 		w["rep_zeit"] = float(w["rep_zeit"]) + delta
-		if float(w["rep_zeit"]) >= float(Werte.TRUPPENTURM_WERKSTATT["reparatur_sek"]):
+		if float(w["rep_zeit"]) >= _ww(_heim(w), "reparatur_sek"):
 			karte.turm_schaden.erase(t)
+			_ueberhole(_heim(w), t)
 			effekte.funken(karte.mitte(t), 3.0)
 			karte.queue_redraw()
 			_zaehle("reparatur")
@@ -394,13 +419,31 @@ func _arbeite(t: Vector2i, w: Dictionary, delta: float) -> bool:
 	var schaden := float(karte.turm_schaden.get(t, 0.0))
 	if schaden <= 0.0:
 		return false
-	schaden -= float(Werte.TRUPPENTURM_WERKSTATT["heilung"]) * delta
+	schaden -= _ww(_heim(w), "heilung") * delta
 	_zaehle("heilung")
 	if schaden <= 0.0:
 		karte.turm_schaden.erase(t)
+		_ueberhole(_heim(w), t)
 		return false
 	karte.turm_schaden[t] = schaden
 	return true
+
+
+## Truppenturm, zu dem der Zustand `w` gehört.
+func _heim(w: Dictionary) -> Vector2i:
+	for z: Vector2i in tuerme:
+		if tuerme[z] == w:
+			return z
+	return Karte.KEINE
+
+
+## 8.12. (Paul): Werkstatt 3 „Überholung“ – der reparierte bzw. geheilte Turm feuert eine Weile schneller.
+func _ueberhole(z: Vector2i, t: Vector2i) -> void:
+	if werkstatt_stufe(z) < 3:
+		return
+	spiel.turm_ueberladen[t] = [Time.get_ticks_msec() + int(_ww(z, "ueberholt_sek") * 1000.0), _ww(z, "ueberholt_takt")]
+	effekte.welle(karte.mitte(t), Werte.ZELLE * 0.6, F_WERK, "funk", 0.4)
+	_zaehle("ueberholt")
 
 
 func _pilot_heim(z: Vector2i, w: Dictionary, abgeschnitten: bool) -> void:
@@ -420,7 +463,7 @@ func _pilot_heim(z: Vector2i, w: Dictionary, abgeschnitten: bool) -> void:
 ## lahmgelegte zuerst, dann der mit dem meisten Drohnenschaden. {"ziel", "weg"} oder {}.
 func _reparaturziel(z: Vector2i, von: Vector2i = Karte.KEINE) -> Dictionary:
 	var start := z if von == Karte.KEINE else von
-	var weite := float(Werte.TRUPPENTURM_WERKSTATT["weite"])
+	var weite := _ww(z, "weite")
 	var kandidaten: Array = []
 	for t: Vector2i in karte.turm_schaden:
 		if t == z or karte.ausbau.get(t, Karte.FREI) != Karte.TURM or Vector2(t - z).length() > weite:
@@ -490,9 +533,15 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	e.daten["name"] = tr("Wandelturm")
 	e.max_leben = karte.turm_leben(z) * float(karte.turm_wert(z, "leben_mal", 1.0))
 	e.leben = e.max_leben
-	e.position = karte.mitte(raus)
+	e.position = karte.mitte(z) + Vector2(0, -10)   # 8.12. (Paul): steht erst oben auf dem Wall, springt dann hinunter
 	e._punkte.clear()
-	e._sprite.visible = false   # gezeichnet wird der Koloss hier (_draw)
+	if _koloss_blatt():
+		# 8.12. (Paul): Pixel-Blatt (PixelLab aus dem Turmbild: der Turm auf zwei Beinen) – Stehen, Laufen, Feuern; klein wie
+		# vorher. Als Sprite2D sieht man ihn auch in HD-2D.
+		e._sprite.einrichten(KOLOSS_DATEN)
+		e._sprite.visible = true
+	else:
+		e._sprite.visible = false   # gezeichnet wird der Koloss hier (_draw)
 	e.set_meta("koloss", z)
 	spiel.einheiten.append(e)
 	w["koloss"] = e
@@ -501,21 +550,41 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	w["k_i"] = 0
 	w["k_ziel"] = cp
 	w["k_ruhe"] = 0.0
-	if spiel.turmbilder.has(z):
-		(spiel.turmbilder[z] as Node2D).visible = false
+	# 8.12. (Paul: „glatter“): Verwandlung statt Verschwinden – der Turm zieht sich zusammen, der Wandelturm wächst aus ihm
+	# heraus und springt im Bogen vom Wall auf das freie Feld (VERWANDLUNG_SEK); erst dann ist der Turm weg
+	w["anim"] = "raus"
+	w["anim_t"] = 0.0
+	w["anim_von"] = karte.mitte(z) + Vector2(0, -10)
+	w["anim_nach"] = karte.mitte(raus)
 	effekte.flaeche(karte.mitte(z), Werte.ZELLE, Color(Werte.TURMARTEN["truppen"]["farbe"]))
 	Ton.am_ort(spiel, "ringwechsel", karte.mitte(z))
 	_zaehle("koloss_los")
 	return true
 
 
+const VERWANDLUNG_SEK := 0.6
+const KOLOSS_DATEN := {"blatt": "res://assets/neu/tuerme/koloss.png", "zelle": 64, "bilder": [2, 4, 2], "angriff_dauer": 0.3, "massstab": 0.8}
+
+
+func _koloss_blatt() -> bool:
+	return ResourceLoader.exists(str(KOLOSS_DATEN["blatt"]))
+
+
 func _koloss(z: Vector2i, w: Dictionary, delta: float) -> void:
 	if str(w["k"]) == "gefallen":
 		return   # steht erst nächste Runde wieder auf dem Wall
+	if str(w["anim"]) != "" and _lebt(w["koloss"]):
+		_verwandlung(z, w, delta)
+		return
 	var e: Variant = w["koloss"]
 	if not _lebt(e):
 		w["k"] = "gefallen"
 		w["koloss"] = null
+		w["anim"] = ""
+		if spiel.turmbilder.has(z):
+			(spiel.turmbilder[z] as Node2D).scale = Vector2.ONE
+			(spiel.turmbilder[z] as Node2D).modulate = Color.WHITE
+			(spiel.turmbilder[z] as Node2D).visible = false
 		effekte.flaeche(karte.mitte(z), Werte.ZELLE, F_STEIN)
 		_zaehle("koloss_gefallen")
 		return
@@ -550,13 +619,64 @@ func _koloss(z: Vector2i, w: Dictionary, delta: float) -> void:
 				w["k_i"] = i + 1
 			else:
 				k.position += (punkt - k.position).normalized() * schritt
+				if _koloss_blatt():
+					k._sprite.flip_h = punkt.x < k.position.x
+			if _koloss_blatt():
+				k._sprite.bewegt(true)
 	elif str(w["k"]) == "heim":
 		_koloss_zurueck(z, w)
 		return
+	elif _koloss_blatt():
+		k._sprite.bewegt(false)
 	_salve(z, w, delta, k.position + Vector2(0, -20), Karte.KEINE)
 
 
+## 8.12. (Paul): Verwandlung abspielen – „raus“: Turmbild schrumpft und blitzt, der Wandelturm wächst und springt im Bogen
+## vom Wall; „rein“: er springt zurück auf den Wall und der Turm entfaltet sich wieder.
+func _verwandlung(z: Vector2i, w: Dictionary, delta: float) -> void:
+	var k: Einheit = w["koloss"]
+	w["anim_t"] = float(w["anim_t"]) + delta
+	var a := clampf(float(w["anim_t"]) / VERWANDLUNG_SEK, 0.0, 1.0)
+	var weich := a * a * (3.0 - 2.0 * a)
+	var von: Vector2 = w["anim_von"]
+	var nach: Vector2 = w["anim_nach"]
+	k.position = von.lerp(nach, weich) + Vector2(0, -sin(a * PI) * Werte.ZELLE * 0.5)
+	if _koloss_blatt():   # wächst aus dem Turm bzw. schrumpft zurück hinein
+		var gr := lerpf(0.35, 1.0, a) if str(w["anim"]) == "raus" else lerpf(1.0, 0.35, a)
+		k._sprite._massstab = float(KOLOSS_DATEN["massstab"]) * gr
+		k._sprite.scale = Vector2.ONE * k._sprite._massstab
+	var bild: Node2D = spiel.turmbilder.get(z) if spiel.turmbilder.has(z) else null
+	var raus := str(w["anim"]) == "raus"
+	if bild != null:
+		var s := (1.0 - weich) if raus else weich
+		bild.visible = s > 0.05
+		bild.scale = Vector2(lerpf(0.6, 1.0, s), s)
+		bild.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.4, 1.2), sin(a * PI) * 0.7)
+	if a < 1.0:
+		return
+	w["anim"] = ""
+	if bild != null:
+		bild.scale = Vector2.ONE
+		bild.modulate = Color.WHITE
+		bild.visible = not raus
+	if not raus:
+		_koloss_entfernen(z, w)
+
+
 func _koloss_zurueck(z: Vector2i, w: Dictionary) -> void:
+	# 8.12.: erst zurück auf den Wall springen (Verwandlung „rein“), dann aufräumen
+	var k0: Einheit = w["koloss"]
+	w["anim"] = "rein"
+	w["anim_t"] = 0.0
+	w["anim_von"] = k0.position
+	w["anim_nach"] = karte.mitte(z) + Vector2(0, -10)
+	if spiel.turmbilder.has(z):
+		var b: Node2D = spiel.turmbilder[z]
+		b.visible = true
+		b.scale = Vector2(0.6, 0.05)
+
+
+func _koloss_entfernen(z: Vector2i, w: Dictionary) -> void:
 	var k: Einheit = w["koloss"]
 	var anteil := clampf(1.0 - k.leben / maxf(1.0, k.max_leben), 0.0, 1.0)
 	if anteil > 0.0:
@@ -583,7 +703,10 @@ func _aufloesen(z: Vector2i) -> void:
 	karte.werkschutz_zahl.erase(z)
 	karte.werkschutz_max.erase(z)
 	if spiel.turmbilder.has(z):
-		(spiel.turmbilder[z] as Node2D).visible = true
+		var b: Node2D = spiel.turmbilder[z]
+		b.visible = true
+		b.scale = Vector2.ONE   # 8.12.: mitten in der Verwandlung aufgeräumt
+		b.modulate = Color.WHITE
 
 
 ## Rundenende (und Laden eines Stands): Besatzung wieder vollzählig im Turm, Koloss zurück auf seinem Wall.
@@ -603,14 +726,26 @@ func runde_ende() -> void:
 func _draw() -> void:
 	for z: Vector2i in tuerme:
 		var w: Dictionary = tuerme[z]
-		if _lebt(w["koloss"]):
-			_zeichne_koloss(w["koloss"], int(w["drin"]))
+		if _lebt(w["koloss"]) and not _koloss_blatt():
+			var gr := 1.0
+			if str(w["anim"]) != "":
+				var a := clampf(float(w["anim_t"]) / VERWANDLUNG_SEK, 0.0, 1.0)
+				gr = lerpf(0.35, 1.0, a) if str(w["anim"]) == "raus" else lerpf(1.0, 0.35, a)
+			_zeichne_koloss(w["koloss"], int(w["drin"]), gr)
 		var t: Vector2i = w["rep"]
 		if str(w["pilot"]) == "weg" and t != Karte.KEINE:
 			_zeichne_schluessel(karte.mitte(t) + Vector2(0, -34))
 
 
-func _zeichne_koloss(k: Einheit, laeufe: int) -> void:
+func _zeichne_koloss(k: Einheit, laeufe: int, groesse: float = 1.0) -> void:
+	if groesse < 0.999:
+		draw_set_transform(k.position, 0.0, Vector2(groesse, groesse))
+		var alt := k.position
+		k.position = Vector2.ZERO
+		_zeichne_koloss(k, laeufe, 1.0)
+		k.position = alt
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var p := k.position
 	var farbe := Color(Werte.TURMARTEN["truppen"]["farbe"])
 	var schritt := sin(_zeit * 6.0) * 3.0
@@ -622,6 +757,13 @@ func _zeichne_koloss(k: Einheit, laeufe: int) -> void:
 	draw_rect(leib.grow(1.0), F_DUNKEL)
 	draw_rect(leib, farbe.darkened(0.25))
 	draw_rect(Rect2(leib.position, Vector2(26, 5)), farbe)
+	# 8.12. (Paul): die Besatzung sieht man – je Gunner ein Helm im Sichtfenster
+	var fenster := Rect2(p + Vector2(-10, -28), Vector2(20, 7))
+	draw_rect(fenster, F_DUNKEL)
+	for i in laeufe:
+		var hx := fenster.position.x + 3.0 + float(i) * ((fenster.size.x - 6.0) / maxf(1.0, float(maxi(laeufe - 1, 1))))
+		draw_rect(Rect2(Vector2(hx - 1.5, fenster.position.y + 2.0), Vector2(3, 4)), Color("856391"))
+		draw_rect(Rect2(Vector2(hx - 1.5, fenster.position.y + 3.0), Vector2(3, 1)), Color("70d0da"))
 	# Läufe
 	for i in laeufe:
 		var x := -10.0 + float(i) * (20.0 / maxf(1.0, float(maxi(laeufe - 1, 1))))
