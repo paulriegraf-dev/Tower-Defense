@@ -2,7 +2,7 @@ class_name EgoIrrtuermer
 extends EgoKit
 ## 20.11.: Schritt 6b – Kit des Irrtürmers im Brakk-Mode: Mauern und Gefährte. Alle Zahlen in Werte.IRRTUERMER und
 ## Werte.PLIPLOP_PFADE. Belegung in Werte.ANFUEHRER_EGO (Linksklick Prellbolzen, Rechtsklick halten Hack, Q Überladen,
-## X Hierher!, V Ringtausch, R Cockpit; Shift Rolle, Leertaste Sprung, E Lichttreppe, C Ringfeld wie bei Brakk).
+## X Hierher!, V Holotor (9.12., HoloTore), R Cockpit; Shift Rolle, Leertaste Sprung, E Lichttreppe, C Ringfeld wie bei Brakk).
 ## Ring-Signatur: zwei Ringslots (Hand und PliPlop) und der Verbund – trifft denselben Gegner innerhalb des Fensters je ein
 ## Effekt beider getragenen Ringe (aus Hand, PliPlop oder Hack), nimmt er mehr Schaden. Eine Regel, keine Paar-Tabelle.
 ## 7.12. (Block B1, Paul): Ego-Bilder aus `assets/neu/ego/irrtuermer/` über HeldWaffenbild (`hbild`): Fingerpistole
@@ -38,8 +38,7 @@ var _ueb_ende := []              # [bis ms, Punkt, Hitzestoß-Schaden] – Über
 var _hier_angekommen := true
 var _hier_ring := ""             # Ring beim Befehl „Hierher“ (wirkt am Haltepunkt)
 var _hier_st := 1
-var _tausch_bis := 0             # ms: nach dem Ringtausch schneller
-var _tausch_mal := 1.0
+var tor: HoloTore                 # 9.12. (Paul): [V] Holotor statt Ringtausch
 var cockpit: EgoCockpit           # 7.12. (B3): [R] Cockpit mit Zufallsturm
 var hbild: HeldWaffenbild         # 7.12. (B1): Fingerbilder
 var _lade_ms := -100000           # ms: [Q] lädt auf (Bilder 5–8)
@@ -104,9 +103,9 @@ func schutz() -> float:
 	return s
 
 
-## Takt-Faktor nach dem Ringtausch (Takt-Ring).
+## Takt-Faktor aus einem Feuerteam-Holotor (Irrtürmer durchgelaufen).
 func _tausch_faktor() -> float:
-	return 1.0 / _tausch_mal if Time.get_ticks_msec() < _tausch_bis else 1.0
+	return tor.takt_faktor("held")
 
 
 func _init(p_ego: EgoModus) -> void:
@@ -115,6 +114,7 @@ func _init(p_ego: EgoModus) -> void:
 	hlinks = HeldWaffenbild.new(p_ego, "irrtuermer")
 	hfinger_l = HeldWaffenbild.new(p_ego, "irrtuermer")
 	cockpit = EgoCockpit.new(self)
+	tor = HoloTore.new(self)
 	_tex_werfer = ImageTexture.create_from_image(_male_werfer())
 	pp = PliPlop.new()
 	ego.spiel.figuren.add_child(pp)
@@ -193,8 +193,8 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 			_ueberladen()
 		"hierher":
 			_hierher()
-		"ringtausch":
-			_ringtausch()
+		"holotor":
+			_holotor()
 		"cockpit":
 			_cockpit()
 		_:
@@ -374,44 +374,17 @@ func _hierher() -> void:
 	ego.spiel.melde("PliPlop rollt hin und bleibt dort – [X] nochmal: folgen.", 2.0)
 
 
-func _ringtausch() -> void:
-	if f().ringe.is_empty() and f().pp_ringe.is_empty():
-		ego.spiel.melde("Noch kein Ring – am Lichtterminal der Basis kaufen.", 2.0)
+## 9.12. (Paul): [V] Holotor zwischen zwei Erdwälle (HoloTore).
+func _holotor() -> void:
+	var grund := tor.setzen()
+	if grund != "":
+		ego.spiel.melde(grund, 2.0)
 		return
-	var e := spell_eintrag("ringtausch")   # 20.11. (Nachtrag): Ring des Helden vor dem Tausch
-	var w := Werte.ring_spell_wert(e, spell_ring_stufe())
-	if not f().tausche():   # 20.11. (Nachtrag): aktiver Ring des Helden ↔ aktiver Ring des PliPlop
-		ego.spiel.melde("Kein Platz zum Tauschen.", 1.5)
-		return
-	match str(e.get("art", "")):
-		"tausch_takt":
-			_tausch_bis = Time.get_ticks_msec() + 3000
-			_tausch_mal = 1.0 + w / 100.0
-		"pp_heilen":
-			if pp.einsatzbereit():
-				pp.leben = minf(pp.max_leben, pp.leben + pp.max_leben * w / 100.0)
-				ego.spiel.effekte.plus(pp.position + Vector2(0, -14), Color("7dff9a"))
-		"tausch_bremse":
-			bremse_umkreis(ego._fuss2d(), 1.5, w)
-			if pp.einsatzbereit():
-				bremse_umkreis(pp.position, 1.5, w)
-		# 9.12. (Ringvorschlag 2b)
-		"tausch_mark":
-			for wo: Vector2 in ([ego._fuss2d(), pp.position] if pp.einsatzbereit() else [ego._fuss2d()]):
-				for g: Gegner in _im_umkreis(wo, 2.0 * Werte.ZELLE):
-					markiere(g, w)
-				ego.spiel.effekte.welle(wo, 2.0 * Werte.ZELLE, ego._ring_farbe("markierung"), "funk", 0.5)
-		"pp_zu_dir":
-			if pp.einsatzbereit():
-				ego.spiel.effekte.strahl(pp.position, ego._fuss2d(), pp_farbe(), 2.0)
-				pp.position = pp._freier_platz(ego._fuss2d() + Vector2(-Werte.ZELLE, Werte.ZELLE * 0.5))
-		"tausch_brand":
-			var dps := float(Werte.IRRTUERMER["bolzen"]["schaden"]) * f().schaden_faktor() * 0.3
-			brand_bei(ego._fuss2d(), w, dps)
-			if pp.einsatzbereit():
-				brand_bei(pp.position, w, dps)
+	var t: Dictionary = tor.tore[tor.tore.size() - 1]
+	var ziel := str({"gegner": "Gegner", "geschoss": "Geschosse", "verbuendete": "Verbündete"}.get(HoloTore.ziel_von(str(t["ring"])), ""))
 	ego._ring_blitz = 0.3
-	ego.spiel.melde("Hand: %s · PliPlop: %s (%s)" % [_ring_name(hand_ring()), _ring_name(pp_ring()), str(pfad()["name"])], 2.5)
+	_schnipp_ms = Time.get_ticks_msec()
+	ego.spiel.melde("Holotor (%s, wirkt auf %s) – %d/%d" % [_ring_name(str(t["ring"])), ziel, tor.tore.size(), int(Werte.HOLOTOR["max"])], 2.0)
 	Ton.spiele(ego.spiel, "ui-klick", -4.0)
 
 
@@ -493,6 +466,7 @@ func weiter(echt: float, frei: bool) -> void:
 			_hack_schuss(_echo_mal)
 			_hack_takt = t
 	_spells_weiter()
+	tor.weiter(echt)   # 9.12. (Paul): Holotore
 	_synergie_weiter(echt)
 	glut_weiter(echt)
 	_hack_strahl_zeigen()
@@ -530,10 +504,11 @@ func _synergie_weiter(echt: float) -> void:
 
 ## 9.12. (Truppenbezug): Plasmawerfer feuern schneller.
 func truppen_takt(e: Einheit) -> float:
+	var hol := HoloTore.truppen_takt(e)   # 9.12. (Paul): Feuerteam-Holotor
 	var d := RingSynergie.truppen("irrtuermer")
 	if d.is_empty() or e.truppe_typ != str(d["typ"]):
-		return 1.0
-	return 1.0 / (1.0 + float(d["takt"]))
+		return hol
+	return hol / (1.0 + float(d["takt"]))
 
 
 ## 9.12. (Truppenbezug): Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer.
@@ -574,6 +549,7 @@ func wieder_da() -> void:
 func beenden() -> void:
 	Ton.halte(ego.spiel, "irr_hack_schleife", false)   # 7.12. (B2)
 	cockpit.beenden()   # 7.12. (B3)
+	tor.alle_weg()   # 9.12.: Holotore
 	for b: Dictionary in _bolzen:
 		(b["knoten"] as Node).queue_free()
 	_bolzen.clear()
@@ -598,7 +574,7 @@ static func _ring_name(ring: String) -> String:
 ## (außer beim Funkturm: dann fliegen die Bolzen schneller).
 func schuss() -> void:
 	var d: Dictionary = Werte.IRRTUERMER["bolzen"]
-	var takt := float(d["takt"]) * float(ring_wert("@held", "takt", 1.0)) * _tausch_faktor()   # 20.11. (Nachtrag): Takt-Ring am Ringtausch
+	var takt := float(d["takt"]) * float(ring_wert("@held", "takt", 1.0)) * _tausch_faktor()   # 9.12.: Feuerteam-Holotor
 	if _hack:
 		if _hack_art() != "funk":
 			return
@@ -794,6 +770,8 @@ func _bolzen_weiter(dt: float) -> void:
 				Ton.spiele(ego.spiel, "hit-thud", -14.0)
 				continue
 			b["p"] = neu
+			if not tor.tore.is_empty() and neu.y <= HoloTore.HOEHE:
+				_bolzen_tor(b, neu)   # 9.12. (Paul): Geschoss-Holotore
 			if i == 0:
 				_bolzen_lenken(b, dt)   # 9.12.: Zielring
 			var gt := _gegner_bei(neu, b.get("ohne", []))
@@ -813,6 +791,11 @@ func _bolzen_weiter(dt: float) -> void:
 					b["v"] = (ziel3 - neu).normalized() * (b["v"] as Vector3).length()
 					continue
 			if gt != null:
+				if bool(b.get("tor_durch_offen", false)):
+					b["tor_durch_offen"] = false   # 9.12.: Durchschuss-Holotor – einmal durch einen Gegner mehr
+					var dl: Array = b.get("durch", [])
+					dl.append(tor.durch_anteil(b))
+					b["durch"] = dl
 				if not (b.get("durch", []) as Array).is_empty():
 					_bolzen_platzt(neu, float(b.get("mal", 1.0)), b)
 					(b["ohne"] as Array).append(gt)
@@ -834,6 +817,16 @@ func _bolzen_weiter(dt: float) -> void:
 		else:
 			noch.append(b)
 	_bolzen = noch
+
+
+## 9.12. (Paul): Bolzen fliegt durch ein Geschoss-Holotor (je Tor einmal).
+func _bolzen_tor(b: Dictionary, p3: Vector3) -> void:
+	var z := Vector2i(floori(p3.x), floori(p3.z))
+	var schon: Dictionary = b.get("tore", {})
+	for t: Dictionary in tor.tore:
+		if HoloTore.ziel_von(str(t["ring"])) == "geschoss" and (t["zellen"] as Array).has(z) and not schon.values().has(int(t["id"])):
+			tor.geschoss_durch(b, t)
+			schon = b.get("tore", {})
 
 
 func _gegner_bei(p: Vector3, ohne: Array = []) -> Gegner:
@@ -901,12 +894,17 @@ func _bolzen_platzt(p3: Vector3, mal: float = 1.0, b: Dictionary = {}) -> void:
 	ego._funke(p3, 0.14, hand_farbe())
 	var kill := false
 	var getroffen := 0
+	var erster: Gegner = null
 	for g: Gegner in ego.spiel.ego_gegner().duplicate():
 		if not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g) or g.position.distance_to(p) > radius:
 			continue
-		treffer(g, schaden, "prellbolzen", "hand")
+		if erster == null:
+			erster = g
+		treffer(g, schaden * (tor.geschoss_mal(b, g) if b.has("tore") else 1.0), "prellbolzen", "hand")   # 9.12.: Holotor-Paar Zündung
 		getroffen += 1
 		kill = kill or g._tot
+	if erster != null and b.has("tore"):
+		tor.geschoss_sprung(b, erster, schaden)   # 9.12.: Abpraller-Holotor
 	if getroffen > 0:
 		ego._treffer_gefuehl(p3, kill)
 	if pp.einsatzbereit() and p.distance_to(pp.position) <= float(d["stoss_naehe"]) * Werte.ZELLE:
@@ -960,7 +958,7 @@ func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	sp.schadensquelle = "fabrik:-1,-1"
 	sp.brakk_quelle = quelle
 	sp.schuss_herkunft = ego.brakk.position
-	var s := schaden * ego._gel_bonus(g)
+	var s := schaden * ego._gel_bonus(g) * tor.treffer_mal(g, slot)   # 9.12.: Holotor-Paar Treibjagd
 	g.nimm_schaden(s)
 	ego.treffer_zahl += 1
 	if verbund and not g._tot:
@@ -974,6 +972,8 @@ func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	sp.schadensquelle = ""
 	sp.brakk_quelle = ""
 	sp.schuss_herkunft = Vector2.INF
+	if not g._tot:
+		tor.nach_treffer(g, slot)   # 9.12.: Holotor-Paar Stellung
 	if g._tot:
 		ego._kill(g)
 	if quelle == "prellbolzen" and grund_w("pp_schild") > 0.0 and pp.einsatzbereit():
@@ -1037,7 +1037,7 @@ func _pp_schiesst() -> void:
 		pp.takt = 0.15
 		return
 	pp.schuss_ms = Time.get_ticks_msec()   # 8.12.: Schussbild
-	pp.takt = float(p["takt"]) * _tausch_faktor() / (1.0 + pp_hier_w("pp_takt") / 100.0)   # 20.11. (Nachtrag): Takt-Ring
+	pp.takt = float(p["takt"]) * tor.takt_faktor("pp") / (1.0 + pp_hier_w("pp_takt") / 100.0)   # 20.11. (Nachtrag): Takt-Ring
 	pp.blick = (ziel.position - pp.position).normalized()
 	pfad_feuer(pp.position, ego._zu3d(pp.position, 0.55), ziel, pp_ring(), "pliplop", "pp")
 
@@ -1072,6 +1072,12 @@ func pfad_feuer(von: Vector2, von3: Vector3, ziel: Gegner, ring: String, quelle:
 			ziele = _in_linie(von, (ziel.position - von).normalized(), float(p["weite"]) * Werte.ZELLE)
 		"sprung":
 			ziele = _kette(ziel, int(p.get("spruenge", 2)))
+	# 9.12. (Paul): Schuss durch Geschoss-Holotore (Linie zum Hauptziel; nicht die Schockwelle um den PliPlop)
+	var mods := {}
+	if not tor.tore.is_empty() and str(p["art"]) != "welle" and is_instance_valid(ziel):
+		for t: Dictionary in tor.gekreuzt(von, ziel.position):
+			tor.geschoss_durch(mods, t)
+		schaden *= float(mods.get("mal", 1.0))
 	var vorher := von3
 	for g: Gegner in ziele:
 		if not is_instance_valid(g) or g._tot:
@@ -1083,7 +1089,14 @@ func pfad_feuer(von: Vector2, von3: Vector3, ziel: Gegner, ring: String, quelle:
 		var b := float(p.get("bremse", 0.0))
 		if b > 0.0:
 			g.gebremst = maxf(g.gebremst, b)
-		treffer(g, schaden, quelle, slot)
+		treffer(g, schaden * (tor.geschoss_mal(mods, g) if mods.has("tore") else 1.0), quelle, slot)
+	if mods.has("tore") and is_instance_valid(ziel):
+		if bool(mods.get("tor_durch_offen", false)):
+			var h := dahinter(ziel, von)
+			if h != null:
+				ego._strahl(ego._zu3d(ziel.position, 0.42), ego._zu3d(h.position, 0.42), farbe)
+				treffer(h, schaden * tor.durch_anteil(mods), quelle, slot)
+		tor.geschoss_sprung(mods, ziel, schaden)
 	Ton.spiele(sp, "brakk-schuss-a", -12.0)
 
 
@@ -1378,9 +1391,18 @@ func hinweis() -> String:
 	var z := _hack_ziel_im_blick()
 	if cockpit.an():
 		return ""
+	if tor.hinweis() != "":
+		return tor.hinweis()   # 9.12. (Paul): wie „[E] Lichttreppe“
 	if not z.is_empty():
 		return "Rechtsklick halten: %s hacken" % ("PliPlop" if str(z["art"]) == "pliplop" else ("Batterie" if str(z["art"]) == "batterie" else str(Werte.TURMARTEN.get(ego.karte.turm_art.get(z["zelle"], "geschuetz"), {}).get("name", "Turm"))))
 	return ""
+
+
+## 9.12. (Paul: Treppe genau wie bei Brakk): Lichtgesten kommen aus der linken Handfläche im Bild.
+func licht_hand3d(std: Vector3) -> Vector3:
+	if _links > 0.3 and hlinks.gezeichnet() == "hand_links":
+		return hlinks.welt("handflaeche", std)
+	return std
 
 
 func _hack_name() -> String:
@@ -1567,7 +1589,7 @@ func _male_hack_fenster(p: float, w: float) -> void:
 
 ## 8.12. (Paul): Lichttreppe [E] läuft (Aufbau oder Klettern) – die linke Hand zeigt die Geste wie Brakks Handschuh.
 func _treppe_geste() -> bool:
-	return ego.lichtwerk != null and (ego.lichtwerk._treppe_aufbau >= 0.0 or ego._klettern >= 0.0)
+	return (ego.lichtwerk != null and (ego.lichtwerk._treppe_aufbau >= 0.0 or ego._klettern >= 0.0)) or (tor != null and tor.aufbau_an())   # 9.12.: auch beim Holotor
 
 
 func _male_treppe_geste(p: float) -> void:
@@ -1630,6 +1652,8 @@ func leiste_info(was: String) -> Array:
 			return [_ueberladen_rest / float(Werte.IRRTUERMER["ueberladen"]["abkling"]), "", false]
 		"hierher":
 			return [0.0, "bleibt" if pp.hier != Vector2.INF else "", pp.hier != Vector2.INF]
+		"holotor":   # 9.12.: Abklingzeit, Zahl der Tore
+			return [tor.abkling / float(Werte.HOLOTOR["abkling"]), "%d/%d" % [tor.tore.size(), int(Werte.HOLOTOR["max"])] if not tor.tore.is_empty() else "", false]
 		"cockpit":
 			var verbraucht := cockpit.welle == welle and not cockpit.an()
 			return [1.0 if verbraucht else 0.0, "ab R.%d" % (welle + 1) if verbraucht else "", cockpit.an()]
@@ -1692,7 +1716,7 @@ func _slots(g: Vector2) -> void:
 	var lb := Rect2(x, py + 16.0, breite, 8.0)
 	bild.draw_rect(lb.grow(1.0), Color(0, 0, 0, 0.6))
 	bild.draw_rect(Rect2(lb.position, Vector2(lb.size.x * (0.0 if pp.gefallen else anteil), lb.size.y)), Color("8fe39a") if anteil > 0.35 else Stil.ROT)
-	Stil.schreibe(bild, Vector2(x, py + 40.0), "V tauscht aktive · Mausrad: Ring des Helden", 13, Stil.TEXT_BLASS)
+	Stil.schreibe(bild, Vector2(x, py + 40.0), "V Holotor (Ring der Hand) · Mausrad: Ring des Helden", 13, Stil.TEXT_BLASS)
 
 
 func werte_zeilen() -> Dictionary:

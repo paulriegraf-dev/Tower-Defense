@@ -16,6 +16,9 @@ var _banner := ""
 var _banner_unter := ""
 var _banner_farbe := Stil.KUPFER
 var _banner_t := -1.0
+var _banner_sek := BANNER_SEK
+var _banner_warn := false
+var verdeckt := Callable()       # 9.12. (Paul): main.verdeckt – Übersicht/Einstellungen offen: nicht davor zeichnen        # 9.12. (Paul): Elite/Boss – mit Vorwarnung, Buchstabe für Buchstabe, länger stehen
 
 
 func _init() -> void:
@@ -31,14 +34,20 @@ func abrechnung(titel: String, posten: Array) -> void:
 	_karte_t = 0.0
 
 
-func banner(titel: String, unter: String, farbe: Color) -> void:
+## `sek` > 0: so lange stehen (Elite/Boss: mit Vorwarnung „ACHTUNG“, der Titel tippt sich ein).
+func banner(titel: String, unter: String, farbe: Color, sek: float = 0.0) -> void:
 	_banner = titel
 	_banner_unter = unter
 	_banner_farbe = farbe
 	_banner_t = 0.0
+	_banner_warn = sek > 0.0
+	_banner_sek = sek if sek > 0.0 else BANNER_SEK
 
 
 func _process(delta: float) -> void:
+	if verdeckt.is_valid() and bool(verdeckt.call()):
+		visible = false   # 9.12. (Paul): wartet, bis Übersicht/Einstellungen zu sind
+		return
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Tempo ×2
 	if _karte_t >= 0.0:
 		_karte_t += echt
@@ -46,7 +55,7 @@ func _process(delta: float) -> void:
 			_karte_t = -1.0
 	if _banner_t >= 0.0:
 		_banner_t += echt
-		if _banner_t > BANNER_SEK:
+		if _banner_t > _banner_sek:
 			_banner_t = -1.0
 	visible = _karte_t >= 0.0 or _banner_t >= 0.0
 	if visible:
@@ -96,8 +105,22 @@ func _male_karte() -> void:
 
 func _male_banner() -> void:
 	var t := _banner_t
-	var ein := _aus(t / 0.35)
-	var aus := 1.0 - clampf((t - (BANNER_SEK - 0.5)) / 0.5, 0.0, 1.0)
+	var vor := 0.0
+	if _banner_warn:   # 9.12. (Paul): erst blinkt „ACHTUNG“ mit Warnstreifen, dann zieht das Band auf
+		vor = 0.9
+		if t < vor:
+			var blink := 1.0 if fmod(t, 0.3) < 0.18 else 0.35
+			var w := 200.0 * _aus(t / 0.25)
+			draw_rect(Rect2(320.0 - w / 2.0, 140.0, w, 18.0), Color(0.05, 0.02, 0.06, 0.8))
+			for i in 12:
+				var x := 320.0 - w / 2.0 + fmod(i * 18.0 + t * 40.0, w)
+				draw_rect(Rect2(roundf(x), 140.0, 7.0, 18.0), Color(_banner_farbe, 0.25 * blink))
+			Stil.schreibe_mittig(self, Vector2(320.0, 152.0), tr("ACHTUNG"), Stil.NORMAL, Color(_banner_farbe.lightened(0.3), blink))
+			return
+		t -= vor
+	var sek := _banner_sek - vor
+	var ein := _aus(t / (0.6 if _banner_warn else 0.35))
+	var aus := 1.0 - clampf((t - (sek - 0.5)) / 0.5, 0.0, 1.0)
 	var a := ein * aus
 	var hoehe := 30.0 + (12.0 if _banner_unter != "" else 0.0)
 	var y := 128.0
@@ -117,7 +140,12 @@ func _male_banner() -> void:
 			draw_rect(Rect2(roundf(x), y + 4.0, 6.0, hoehe - 8.0), Color(_banner_farbe, 0.18 * a))
 	var dx := roundf(sin(t * 80.0) * 2.0 * (1.0 - clampf(t / 0.4, 0.0, 1.0)))
 	var tx := 320.0 + dx - Stil.titel_breite(_banner, 22) / 2.0
-	Stil.titel(self, Vector2(tx + 1.0, y + 15.0 + 1.0), _banner, 22, Color(_banner_farbe.darkened(0.7), a))
-	Stil.titel(self, Vector2(tx, y + 15.0), _banner, 22, Color(_banner_farbe.lightened(0.25), a))
+	var titel := _banner
+	if _banner_warn:   # tippt sich ein
+		titel = _banner.substr(0, clampi(int((t - 0.2) / 0.05), 0, _banner.length()))
+		if fmod(t, 0.8) < 0.1:
+			draw_rect(Rect2(0.0, y, 640.0, hoehe), Color(_banner_farbe, 0.12 * a))   # Pulsieren der Kante
+	Stil.titel(self, Vector2(tx + 1.0, y + 15.0 + 1.0), titel, 22, Color(_banner_farbe.darkened(0.7), a))
+	Stil.titel(self, Vector2(tx, y + 15.0), titel, 22, Color(_banner_farbe.lightened(0.25), a))
 	if _banner_unter != "":
 		Stil.schreibe_mittig(self, Vector2(320.0, y + 33.0), _banner_unter, Stil.KLEIN, Color(Stil.HOLO_TEXT, a))

@@ -57,7 +57,7 @@ func waffe_frei() -> bool:
 func schuss(ziel: Gegner) -> void:
 	var von := muendung()
 	blick = (ziel.position - k.position).normalized()
-	Ton.am_ort(spiel, "tc-pistol", k.position)
+	Ton.am_ort(spiel, "sonde_mp_schuss", k.position, "tc-pistol")   # 9.12.: eigene Klänge statt tc-* (wie im Brakk-Modus)
 	var dauer := 0.05 + von.distance_to(ziel.position) / 2600.0
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, MP_KERN, dauer, 4.0)
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, MP_FARBE, dauer, 2.0)
@@ -98,7 +98,7 @@ func taste(t: String, punkt: Vector2) -> String:
 			k._sprite.hoehe = float(d["r"]["hoehe"])
 			k._sprite.einmal(Figur.R, 0.25)
 			k._sprite.halte(Figur.R)
-			Ton.am_ort(spiel, "tc-arc", k.position)
+			Ton.am_ort(spiel, "sonde_schub", k.position, "tc-arc")
 			notiere(t, punkt)
 			return tr("Schweben: %d s über Wälle, Granaten auf die dichteste Gruppe.") % int(d["r"]["sek"])
 	return ""
@@ -119,7 +119,7 @@ func _schrot() -> void:
 		k._sprite.flip_h = blick.x < 0.0
 	k._sprite.einmal(Figur.Q, 0.5)
 	_kegel_zeigen = 0.18
-	Ton.am_ort(spiel, "tc-heavy", k.position)
+	Ton.am_ort(spiel, "sonde_schrot", k.position, "tc-heavy")
 	_quelle_setzen()
 	for g: Gegner in im_kegel(k.position, blick, weite, float(q["winkel"])):
 		var stoss := stossbar(g)
@@ -154,7 +154,7 @@ func _heilpuls() -> Array:
 	var geheilt := 0
 	var geschildet := 0
 	spiel.effekte.welle(k.position, radius, HEIL_FARBE, "heilaura", 0.7)
-	Ton.am_ort(spiel, "tc-arc", k.position)
+	Ton.am_ort(spiel, "sonde_heilpuls", k.position, "tc-arc")
 	for u in spiel.einheiten:
 		if u == k or not is_instance_valid(u) or u.in_batterie() or k.position.distance_to(u.position) > radius:
 			continue
@@ -197,7 +197,7 @@ func _granate() -> void:
 	var ziel := beste.position
 	var schaden := float(r["schaden"])
 	k._sprite.flip_h = ziel.x < k.position.x
-	Ton.am_ort(spiel, "tc-heavy", k.position)
+	Ton.am_ort(spiel, "sonde_granatwerfer", k.position, "tc-heavy")
 	spiel.effekte.wurf(muendung(), ziel, float(r["flug"]), _einschlag.bind(ziel, flaeche, schaden), "granate")
 
 

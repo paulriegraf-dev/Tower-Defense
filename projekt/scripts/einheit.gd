@@ -66,6 +66,7 @@ var sf_ziel := 0                    # Sperrfeuer: an wem er dranbleibt …
 var sf_n := 0                       # … und wie viele Treffer schon
 var visier: Node2D = null           # worauf er in diesem Schritt zielt (Verbund: der Turm übernimmt es)
 const LASER_TON_SEK := 0.9          # 2.12. (Block D2): der Dauerstrahl klingt in diesem Takt (Klang ist 1,0 s lang)
+const MUENDUNG_HOEHE_HD := 18.0   # 9.12. (Paul): Waffenhöhe am Sprite3D (Weltpixel über dem Fuß) – Schüsse beginnen dort
 var _laser_takt := 0.0              # Laser: Zeit seit dem letzten gezählten „Angriff“
 var _turm_bild := Vector2.ZERO      # Besatzung: so viel ist die Figur im Turm verschoben (0 = nicht drin)
 
@@ -652,14 +653,16 @@ func _feuere_auf(ziel: Node2D) -> void:
 	_sprite.flip_h = ziel.position.x < position.x
 	var farbe := Color(daten["schussfarbe"])
 	var muendung := position + Vector2(18 * (-1 if _sprite.flip_h else 1), -10)
+	var bild_m := _bild_muendung()   # 9.12. (Paul): Schüsse im Bild aus der Mündung (HD-2D: in Höhe der Waffe)
 	var oben := auf_wall()
 	if _spiegel_punkt != Vector2.INF and not oben:
 		# über den Spiegel: erst zum Spiegel, von dort weiter zum Ziel
 		if faehigkeit == "laser":
-			spiel.strahl(muendung, _spiegel_punkt, Color(1.0, 0.35, 0.3), 2.0)
+			spiel.strahl(bild_m, _spiegel_punkt, Color(1.0, 0.35, 0.3), 2.0)
 		elif _abkling <= 0.0:
-			spiel.schuss(muendung, _spiegel_punkt, farbe, wahl2)
+			spiel.schuss(bild_m, _spiegel_punkt, farbe, wahl2)
 		muendung = _spiegel_punkt
+		bild_m = _spiegel_punkt
 
 	# Laserstrahl: kein Einzelschuss, sondern Dauerschaden, der am selben Ziel anwächst
 	if faehigkeit == "laser" and ziel is Gegner:
@@ -671,7 +674,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 			Ton.am_ort(spiel, "laser", position)   # 2.12. (Block D2): Dauerstrahl – Klang beim Ansetzen und dann im Takt
 		_laser_zeit += dt
 		var faktor := minf(Werte.LASER_HOECHST, 1.0 + Werte.LASER_ANSTIEG * _laser_zeit)
-		spiel.strahl(muendung, ziel.position + Vector2(0, 2), Color(1.0, 0.35, 0.3), 2.0 + faktor)
+		spiel.strahl(bild_m, ziel.position + Vector2(0, 2), Color(1.0, 0.35, 0.3), 2.0 + faktor)
 		_sprite.angriff(0.3)
 		_schutz_rest = 0.0
 		if wahl2 == "":
@@ -716,6 +719,8 @@ func _feuere_auf(ziel: Node2D) -> void:
 	if sturm_bis > 0.0:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])   # Losschlagen: rascher feuern
 	pause *= spiel.namhaft.takt_faktor(self)   # 7.12. (Paul 7.12., S2): Namhafter in der Nähe, Elite-Bollwerk
+	if spiel.elitewellen.wirkt("schall", position):
+		pause /= Werte.SCHALL_TAKT   # 9.12. (E3): Schall-Granate – seltener feuern
 	var ego_v: Variant = spiel.get("ego")
 	if ego_v != null and is_instance_valid(ego_v):
 		pause *= (ego_v as EgoModus).truppen_takt(self)   # 9.12. (Ringsynergien): Truppenbezug des Helden
@@ -735,20 +740,20 @@ func _feuere_auf(ziel: Node2D) -> void:
 		stun = wahl2 == "spaeher" and angriff_nr % Werte.SPAEHER_JEDER == 0
 		doppelt = wahl2 == "rhythmus" and angriff_nr % Werte.RHYTHMUS_JEDER == 0
 		if doppelt:
-			spiel.stufenwerk.blitz("doppel", muendung, 0.35)
+			spiel.stufenwerk.blitz("doppel", bild_m, 0.35)
 			spiel.stufenwerk._zaehle("rhythmus")
 
 	if faehigkeit == "markierung" and oben and ziel is Gegner:
-		_markiere(ziel as Gegner, muendung, stun)
+		_markiere(ziel as Gegner, bild_m, stun)
 		if doppelt:
-			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "marke", "ziel": ziel, "muendung": muendung})
+			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "marke", "ziel": ziel, "muendung": bild_m})
 		return
 	if (faehigkeit == "durchschuss" or spiel.namhaft.durchschlag(self)) and ziel is Gegner:   # 7.12. (S2): Elite-Phantomschütze
 		var linie_start := muendung if _spiegel_punkt != Vector2.INF and not oben else position
 		var richtung := (ziel.position - linie_start).normalized()
-		_durchschuss(linie_start, richtung, muendung, farbe, stun)
+		_durchschuss(linie_start, richtung, bild_m, farbe, stun)
 		if doppelt:
-			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "linie", "start": linie_start, "richtung": richtung, "muendung": muendung})
+			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "linie", "start": linie_start, "richtung": richtung, "muendung": bild_m})
 		return
 	# 15.11.: Treffer im Takt der Animation – je Mündungsblitz (Werte: schuss_bilder) einer.
 	# Die Minigun zeigt vorerst nur den ersten Blitz und trifft einmal.
@@ -761,7 +766,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 	var start := muendung if _spiegel_punkt != Vector2.INF and not oben else position + Vector2(0, -10)
 	for i in bilder.size():
 		var e := {"t": float(bilder[i]) / n_bilder * dauer, "ziel": ziel, "pos": ziel.position,
-			"muendung": muendung, "start": start, "erster": i == 0, "minigun": minigun,
+			"muendung": muendung, "bild": bild_m, "start": start, "erster": i == 0, "minigun": minigun,
 			"flaeche": daten.has("flaeche") and ziel is Gegner}
 		if stun:
 			e["stun"] = true
@@ -774,6 +779,21 @@ func _feuere_auf(ziel: Node2D) -> void:
 			zweit["t"] = float(e["t"]) + Werte.RHYTHMUS_NACHSCHUSS_SEK
 			zweit["erster"] = false
 			_ausstehend.append(zweit)
+
+
+## 9.12. (Paul: Projektile aus der Mündung): Mündung im Bild – 18 px vor, 10 px über dem Fuß wie bisher in 2D; in HD-2D
+## dort, wo dieser Punkt am Sprite3D erscheint (auf dem Wall mit dessen Höhe), damit der Schuss an der Waffe beginnt.
+## 9.12. (Paul: Waffenhöhe je Typ, Besatzung im Turm): in HD-2D aus dem sichtbaren Bild der Figur (HdAnsicht.figur_muendung) –
+## so beginnt der Schuss an der Waffe jedes Typs und bei der Besatzung oben am Turm. Die feste Höhe bleibt als Rückfall.
+func _bild_muendung() -> Vector2:
+	if spiel.hd != null:
+		var m: Vector2 = spiel.hd.figur_muendung(_sprite)
+		if m != Vector2.INF:
+			return m
+	var v := Vector2(18 * (-1 if _sprite.flip_h else 1), -10)
+	if im_turm():
+		return position + v
+	return spiel.bild_punkt(position, Vector2(v.x, -MUENDUNG_HOEHE_HD)) if spiel.hd != null else position + v
 
 
 func _markiere(ziel: Gegner, muendung: Vector2, stun: bool) -> void:
@@ -878,7 +898,9 @@ func _schlag(e: Dictionary) -> void:
 		var m: Vector2 = e["muendung"]
 		_sprite.flip_h = ziel.position.x < position.x
 		e["muendung"] = position + Vector2(absf(m.x - position.x) * (-1 if _sprite.flip_h else 1), m.y - position.y)
-	spiel.schuss(e["muendung"], (ziel as Node2D).position + Vector2(0, 4), farbe, wahl2)   # 1.12. (E6): Kennfarbe
+		if _spiegel_punkt == Vector2.INF or auf_wall():
+			e["bild"] = _bild_muendung()   # 9.12.: umgeschwenkt – Mündung im Bild neu
+	spiel.schuss(e.get("bild", e["muendung"]), (ziel as Node2D).position + Vector2(0, 4), farbe, wahl2)   # 1.12. (E6): Kennfarbe; 9.12.: aus der Mündung im Bild
 	_schutz_rest = 0.0   # 25.11. (N3): der erste Treffer sitzt
 	ziel.call("nimm_schaden", schaden)
 
@@ -972,7 +994,7 @@ func _gehe(delta: float) -> bool:
 	if _punkte.is_empty():
 		return true
 	var schritt: float = daten["tempo"] * Werte.ZELLE * delta * (float(Werte.KOMMANDANT["sturm_tempo"]) if sturm_bis > 0.0 else 1.0)
-	schritt *= karte.boden_tempo(position)   # 18.11.: Sumpf bremst, Eis beschleunigt (auch Brakk)
+	schritt *= karte.truppen_tempo(position)   # 18.11.: Sumpf bremst, Eis beschleunigt (auch Brakk); 9.12.: Trümmer des Bohrmeisters
 	if has_meta("brakk_gebremst"):
 		schritt *= Werte.PLASMAGEL_TEMPO   # 7.12. (Ringe): Befehl 24 – von Brakks Gel gebremst (Order24.TechnoZiel.ablauf)
 	var ziel := _punkte[0]

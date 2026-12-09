@@ -140,7 +140,7 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 		return
 	if turmbilder.has(z):
 		(turmbilder[z] as TurmBild).feuert(ziel.position)
-	Ton.am_ort(spiel, "tc-heavy", von)
+	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
 	spiel.schuss(von, ziel.position, Color(Werte.TURMARTEN["truppen"]["farbe"]))
 	ziel.nimm_schaden(float(d["schaden"]))
 	w["schuss"] = float(d["abklingzeit"]) / float(drin * maxi(1, (d.get("schuss_bilder", [0]) as Array).size()))   # jeder Mann schießt für sich: mehr Besatzung = dichteres Feuer
@@ -148,8 +148,8 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 
 func tick(delta: float) -> void:
 	for z: Vector2i in karte.ausbau:
-		if not karte.turm_aktiv(z):
-			continue   # kein Turm, lahmgelegt oder ohne Stützen
+		if not karte.turm_aktiv(z) or spiel.elitewellen.turm_still(z):
+			continue   # kein Turm, lahmgelegt oder ohne Stützen; 9.12. (E3): EMP
 		if spiel.turm_stufe4 != null and spiel.turm_stufe4.uebernimmt(z, delta):
 			continue   # 7.12. (Paul 7.12., I1): Stufe-4-Verwandlung, die ganz anders feuert (turm_stufe4.gd)
 		var art_name: String = karte.turm_art.get(z, "geschuetz")
@@ -211,7 +211,7 @@ func tick(delta: float) -> void:
 				Ton.am_ort(spiel, "lanze", von)
 				if not bm.is_empty():
 					spiel.stufenwerk.beginne_turm(z, bm, false)
-				_lanzenstrahl(von, n[1], farbe, breite, schaden)
+				_lanzenstrahl(von, n[1], farbe, breite, schaden, z, 1)
 				if not bm.is_empty():
 					spiel.stufenwerk.beende()
 				if n.size() > 2 and int(n[2]) > 1:
@@ -306,7 +306,7 @@ func tick(delta: float) -> void:
 							if str(bm["wahl2"]) == "sperrfeuer":
 								mal = spiel.stufenwerk.lanze_sperrfeuer(z, ziel)   # 06.12.: dasselbe Hauptziel erneut getroffen
 							spiel.stufenwerk.beginne_turm(z, bm, bool(an["stun"]))
-						_lanzenstrahl(von, ende, farbe, breite, schaden * mal)
+						_lanzenstrahl(von, ende, farbe, breite, schaden * mal, z, 0)
 						if not bm.is_empty():
 							spiel.stufenwerk.beende()
 						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()
@@ -318,7 +318,7 @@ func tick(delta: float) -> void:
 					_ when spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 						spiel.brakk_geschosse.turm(z, von, art_name, schaden, weite, Werte.BRAKK_TURM_BREITE * Werte.ZELLE, 1, spiel.schadensquelle)   # 20.11.: Schritt 6c
 					_:
-						Ton.am_ort(spiel, "tc-heavy", von)
+						Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
 						var schussfarbe: Color = bm["farbe"] if not bm.is_empty() else farbe   # 06.12.: in der Farbe der Besatzung
 						_turm_schuss(z, von, ziel.position, schussfarbe)
 						if not bm.is_empty():
@@ -391,9 +391,14 @@ func _streifen(z: Vector2i, bm: Dictionary, ort: Vector2, schaden: float, ausser
 			spiel.stufenwerk._zaehle("besatzung_streifen")
 
 
-func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, schaden: float) -> void:
+## `z`/`kristall`: der Strahl kommt im Bild aus diesem Laserkristall des Turms (9.12., Paul) – getroffen wird weiter
+## entlang der Linie ab `von`.
+func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, schaden: float, z: Vector2i = Karte.KEINE, kristall: int = 0) -> void:
+	var bild_von := von
+	if z != Karte.KEINE and Werte.grafik_neu:
+		bild_von = spiel.bild_punkt(karte.mitte(z), TurmBild.lanze_kristall(karte, z, kristall))
 	if Werte.grafik_neu:
-		effekte.lanzenstrahl(von, ende, 6.0)   # 1.12. (E6 C): Pixelstrahl in Waffenglut statt einer Linie
+		effekte.lanzenstrahl(bild_von, ende, 6.0)   # 1.12. (E6 C): Pixelstrahl in Waffenglut statt einer Linie
 	else:
 		spiel.strahl(von, ende, farbe, 6.0)
 	var betroffen: Array = []

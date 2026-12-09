@@ -53,7 +53,7 @@ func schuss(ziel: Gegner) -> void:
 		_finger = not _finger
 		if _finger:
 			von += Vector2(-2.0 * float(d["muendung"].x) * (-1.0 if k._sprite.flip_h else 1.0), 0)   # zweiter Finger: andere Hand
-	Ton.am_ort(spiel, "tc-pistol", k.position)
+	Ton.am_ort(spiel, "irr_fingerpistole", k.position, "tc-pistol")   # 9.12.: eigene Klänge statt tc-* (wie im Brakk-Modus)
 	var dauer := 0.08 + von.distance_to(ziel.position) / 1800.0
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, TROPFEN, dauer, 7.0)
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, KERN, dauer, 3.0)
@@ -72,7 +72,7 @@ func taste(t: String, punkt: Vector2) -> String:
 			laden_rest = float(q["laden"])
 			ueber_rest = 0.0
 			k._sprite.einmal(Figur.Q, float(d["faehigkeit_sek"][0]))
-			Ton.am_ort(spiel, "tc-arc", k.position)
+			Ton.am_ort(spiel, "irr_ueberladung", k.position, "tc-arc")
 			notiere(t, punkt)
 			return tr("Überladung: %d s doppelte Schussrate.") % int(q["sek"])
 		"e":
@@ -93,7 +93,7 @@ func taste(t: String, punkt: Vector2) -> String:
 			r_genutzt = true
 			karte.plop_rest = float(d["r"]["sek"])
 			k._sprite.einmal(Figur.R, float(d["faehigkeit_sek"][2]))
-			Ton.am_ort(spiel, "tc-arc", k.position)
+			Ton.am_ort(spiel, "irr_grosser_plop", k.position, "tc-arc")
 			for z in pliplops():
 				spiel.effekte.welle(karte.mitte(z), Werte.ZELLE * 0.8, FREUDE, "staub", 0.5)
 			notiere(t, punkt)

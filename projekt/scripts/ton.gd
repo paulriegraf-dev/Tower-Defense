@@ -52,10 +52,22 @@ const PEGEL := {
 	# 8.12. (dritte Runde, Paul: „R intensivieren, Fingergun/Hierher anpassen, MP härter wie Klon-Blaster“): PixelLab neu,
 	# vorne Stille gekürzt, −3 dBFS; MP, Fingerpistole, Cockpit rund 2–3 dB kräftiger (alte im Git-Verlauf)
 	"cockpit_geschuetz_kurz": -14.0, "cockpit_frost_kurz": -17.5, "cockpit_moerser_kurz": -17.0, "cockpit_lanze_kurz": -15.5,
+	# 9.12. (Paul: „doppelte Klänge durch eigene ersetzen, Schüsse modern“): PixelLab, Stereo, −3 dBFS; Pegel = Ziel „wirkt“
+	# minus Lautheit (lautester 400-ms-Moment). Verteidiger je rund 1,5 dB kräftiger als die alten tc-*-Klänge
+	# (alte bleiben als Ersatz in assets/ton), Pauls Koffer/Stempel etwa so laut wie die UI-Ereignisse.
+	"paul_koffer_landet": -6.5, "paul_koffer_auf": -0.5, "paul_akten": -3.0, "paul_stempel": -4.0, "paul_marke": -5.5,
+	"paul_befoerderung": -17.0, "paul_kapsel": -8.0, "paul_muenzen": -10.0, "paul_glitzer": -4.0, "paul_kasse": -9.5,
+	"paul_schnipp": -15.5, "paul_schmiergeld": -7.0, "paul_muenzregen": -7.0, "paul_klammer": -3.0,
+	# 9.12. (Paul: „die schießen viel – nicht überlappend, nicht anstrengend“): Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
+	# Tiefpass 9,5 kHz), Pegel 1 dB unter den alten tc-*; Abstand und Höchstzahl gleichzeitig in ABSTAND_JE / GLEICHE_JE
+	"turm_geschuetz": -18.0, "truppe_blaster": -33.5, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
+	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # 9.12. (Paul): Elite = Kandidat B, Boss = A
 }
 ## 7.12. (Block B2): eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
-const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06}   # 7.12. (B3): Cockpit-Dauerfeuer
-const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3}
+const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # 7.12. (B3): Cockpit-Dauerfeuer
+	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1}   # 9.12.: Verteidiger-Schüsse
+const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3,
+	"turm_geschuetz": 2, "truppe_blaster": 3, "truppe_rail": 2, "truppe_plasma": 2, "truppe_granate": 2}
 ## 2.12. (Block Q2): eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
 const TONHOEHE := {"reiter": 0.75}
 const TONHOEHE_STREUUNG := 0.02
@@ -221,14 +233,14 @@ static func _laenge(art: String) -> float:
 static func fuer_truppe(daten: Dictionary) -> String:
 	var b := str(daten.get("blatt", ""))
 	if "scharfschuetze" in b:
-		return "tc-rail"
+		return _vorhanden("truppe_rail", "tc-rail")   # 9.12. (Paul): neue, modernere Schüsse (alte tc-* als Ersatz)
 	if "plasmawerfer" in b:
-		return "tc-plasma"
+		return _vorhanden("truppe_plasma", "tc-plasma")
 	if "technogunner" in b:
-		return "tc-blaster"
+		return _vorhanden("truppe_blaster", "tc-blaster")
 	if "pilot" in b:
-		return "tc-grenade"
-	return "tc-blaster"
+		return _vorhanden("truppe_granate", "tc-grenade")
+	return _vorhanden("truppe_blaster", "tc-blaster")
 
 
 # ------------------------------------------------------------------ Oberfläche (2.12., Block D2)

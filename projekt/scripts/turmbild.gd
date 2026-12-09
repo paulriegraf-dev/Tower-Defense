@@ -268,6 +268,21 @@ func _draw() -> void:
 	_beiwerk(self, karte, zelle, Vector2.ZERO, 1.0, true)
 
 
+## 9.12. (Paul: Laser aus dem Laserkristall): Mitte des Kristalls im Lanzen-Blatt (64er Feld) je Zeile – Stufe 1, 2,
+## Durchschlag, Doppelstrahl (zwei Kristalle). Gemessen an den hellen Glutpunkten des Blatts.
+const LANZE_KRISTALL := [[Vector2(29, 10)], [Vector2(29.4, 11.5)], [Vector2(30, 12.6)], [Vector2(24.3, 8.3), Vector2(34.8, 8.3)]]
+
+
+## Versatz des Laserkristalls `nr` (Doppelstrahl: 0 links, 1 rechts) vom Fußpunkt in Weltpixeln (y nach oben negativ).
+static func lanze_kristall(k: Karte, z: Vector2i, nr: int = 0) -> Vector2:
+	var stufe := int(k.turm_stufe.get(z, 1))
+	var faehigkeit := str(k.turm_faehigkeit.get(z, ""))
+	var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else (3 if faehigkeit == "doppelstrahl" else 2))
+	var liste: Array = LANZE_KRISTALL[zeile]
+	var c: Vector2 = liste[clampi(nr, 0, liste.size() - 1)]
+	return (c - Vector2(BLAETTER["lanze"]["anker"])) * massstab("lanze")
+
+
 ## Mündung des Gefechtsturms (nach `feuert`): [Bodenpunkt in Weltkoordinaten, Höhe über dem Boden in Weltpixeln].
 func muendung() -> Array:
 	var stufe := int(karte.turm_stufe.get(zelle, 1))

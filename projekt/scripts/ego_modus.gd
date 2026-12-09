@@ -1435,6 +1435,23 @@ func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
 	return hd.kamera.project_position(p, 0.5)
 
 
+## 9.12. (Paul): Strahl einer Lichtgeste (Treppe, Holotor) – bei allen Helden wie bei Brakk.
+func _licht_strahl(a: Vector3, b: Vector3, farbe: Color) -> void:
+	if fx.licht_an():
+		fx.strahl(a, b, farbe)
+	else:
+		_strahl(a, b, farbe)
+
+
+## 9.12. (Paul): Startpunkt einer Lichtgeste in 3D – die Hand im Bild des Helden (Irrtürmer: linke Handfläche), sonst
+## wie bisher links unten vor der Kamera (Brakks Handschuh).
+func licht_hand3d() -> Vector3:
+	var std := hd.kamera.global_position + _blick() * 0.4 - _rechts() * 0.2 - Vector3(0, 0.18, 0)
+	if kit != null:
+		return kit.licht_hand3d(std)
+	return std
+
+
 func _strahl(a: Vector3, b: Vector3, farbe: Color = SCHUSS) -> void:
 	if fx.an():
 		fx.strahl(a, b, farbe)   # 2.12. (Block M1)
@@ -1671,7 +1688,7 @@ const GLYPHEN := {
 	"hack": [".#...#.", "..#.#..", "#######", "#.+.+.#", "#######", "..#.#..", ".#...#."],
 	"ueberladen": ["....##.", "...##..", "..##...", ".######", "...##..", "..##...", ".##...."],
 	"hierher": ["...#...", "...#...", "...#...", "#.###.#", ".#####.", "..###..", "+++#+++"],
-	"ringtausch": ["..#....", ".######", "..#....", ".......", "....#..", "######.", "....#.."],
+	"holotor": ["#.....#", "#######", "#.#.#.#", "##.#.##", "#.#.#.#", "#######", "#.....#"],   # 9.12.: Holotor statt Ringtausch
 	"cockpit": ["..###..", ".##+##.", "..###..", "...#...", "..###..", ".#####.", "#######"],
 	"hand_rechts": [".......", "..###..", ".#####.", ".##+##.", ".#####.", "..###..", "......."],
 	"schub": ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],

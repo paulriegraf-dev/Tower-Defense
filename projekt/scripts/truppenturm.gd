@@ -248,7 +248,7 @@ func _salve(z: Vector2i, w: Dictionary, delta: float, von: Vector2, von_wall: Ve
 		var kk: Einheit = tuerme[z]["koloss"]
 		kk._sprite.angriff(0.3)   # 8.12.: Rückstoßbilder des Wandelturms
 		kk._sprite.flip_h = (ziele[0] as Gegner).position.x < kk.position.x
-	Ton.am_ort(spiel, "tc-heavy", von)
+	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
 	var farbe := Color(Werte.TURMARTEN["truppen"]["farbe"])
 	for i in laeufe:
 		var g: Gegner = ziele[i % ziele.size()]

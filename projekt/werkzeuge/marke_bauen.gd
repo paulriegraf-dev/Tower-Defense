@@ -222,7 +222,7 @@ func _shell(schriftzug: Image) -> void:
 	var bilder := "\t\t<div id=\"siegel\"><img id=\"siegel-leer\" alt=\"\" src=\"%s\"><img id=\"siegel-voll\" alt=\"\" src=\"%s\"><div id=\"kante\"></div></div>\n" % [
 		_daten(_bild(Marke.SIEGEL_LEER)), _daten(_bild(Marke.SIEGEL))]
 	bilder += "\t\t<img id=\"schriftzug\" alt=\"%s\" src=\"%s\">\n" % [Marke.spielname().xml_escape(true), _daten(schriftzug)]
-	var tipps := "const TIPPS = " + JSON.stringify(Tipps.LISTE) + ";\n"
+	var tipps := "const TIPPS = " + JSON.stringify(Tipps.alle()) + ";\n"
 	text = _zwischen(text, "/*MARKE-CSS*/\n", "/*/MARKE-CSS*/", css)
 	text = _zwischen(text, "<!--MARKE-BILDER-->\n", "<!--/MARKE-BILDER-->", bilder)
 	text = _zwischen(text, "/*MARKE-TIPPS*/\n", "/*/MARKE-TIPPS*/", tipps)

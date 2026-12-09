@@ -62,6 +62,7 @@ var _wahl := 0
 var _maus := Vector2(-100, -100)
 var _zeit := 0.0
 var _tutorial := false
+var _elitewellen := bool(Profil.einstellung("elitewellen", false))   # 9.12. (Paul): Spielen → „Elitewellen (Beta)“, Standard aus, bleibt gemerkt
 var _wahl_karte := "felsenpass"    # 18.11.: Karte auf der Seite „Herausforderungen“
 var _wahl_herausforderung := ""      # 18.11.: Herausforderung auf derselben Seite ("" = keine)
 var _meldung := ""
@@ -75,6 +76,7 @@ var _eintraege: Array = []         # [Text, Aktion, Untertitel, Farbe]
 # 07.12. (UI Block P5): die echte Bühne stark weich, darüber die Marke hoch; nach „Start“ lässt Brakk die Unschärfe mit
 # einer Abtastwelle von seiner Konsole verschwinden, die Marke setzt sich als Marke quer oben links (siehe „Titelbild“ unten).
 static var _titel_gesehen := false
+var _titel_tipp_start := randi() % 7   # 9.12.: Grundlagen-Tipp im Titelbild – mit welchem es beginnt
 var _grund: ColorRect
 var _titel := false
 var _titel_klick := -1.0            # _echt beim Klick auf „Start“ (-1 = Titel wartet)
@@ -324,7 +326,9 @@ func _baue() -> void:
 			_eintraege.append(["Zurück", func() -> void: _zeige(_af_zurueck), "", Stil.TEXT_BLASS])
 		"spielen":
 			_eintraege = [
-				["Los geht's", _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else ""), LICHT],
+				["Los geht's", _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else (" " + tr("Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome.") if _elitewellen else "")), LICHT],
+				# 9.12. (Paul): Elitewellen als Beta-Test zum Zuschalten (technisch die Herausforderung „elitewellen“)
+				[tr("Elitewellen (Beta)") + ": " + (tr("an") if _elitewellen else tr("aus")), _elitewellen_umschalten, tr("Beta-Test: vier Akte mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."), Stil.TEXT],
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 			if Profil.phantom_frei():   # 26.11.: vor dem ersten Sieg steht das Tutorial im Hauptmenü
@@ -466,7 +470,7 @@ static func _karten_text(name: String) -> String:
 
 
 func _naechste_herausforderung() -> void:
-	var schluessel: Array = Werte.HERAUSFORDERUNGEN.map(func(h: Array) -> String: return str(h[0]))
+	var schluessel: Array = Werte.HERAUSFORDERUNGEN.map(func(h: Array) -> String: return str(h[0])).filter(func(k: String) -> bool: return k != "elitewellen")   # 9.12.: Elitewellen stehen unter Spielen (Beta)
 	var i := schluessel.find(_wahl_herausforderung)
 	_wahl_herausforderung = str(schluessel[(i + 1) % schluessel.size()])
 	_baue()
@@ -516,7 +520,7 @@ func _los() -> void:
 		Werte.setze_anfuehrer("brakk")   # 19.11.: das Tutorial läuft immer mit Brakk
 		_starte(true, "tutorial")
 		return
-	_zeige_anfuehrer("spielen", _starte.bind(true, "normal"))   # 19.11.: erst den Anführer wählen
+	_zeige_anfuehrer("spielen", _starte.bind(true, "normal", "paulland", "elitewellen" if _elitewellen else ""))   # 19.11.: erst den Anführer wählen; 9.12.: Elitewellen (Beta)
 
 
 ## 19.11.: Herausforderungen → Los: gibt das Szenario den Anführer vor, gleich los, sonst erst wählen.
@@ -999,6 +1003,13 @@ func _fortsetzen() -> void:
 
 func _tutorial_umschalten() -> void:
 	_tutorial = not _tutorial
+	_baue()
+
+
+## 9.12. (Paul): Spielen → Elitewellen (Beta) an/aus (gemerkt im Profil).
+func _elitewellen_umschalten() -> void:
+	_elitewellen = not _elitewellen
+	Profil.setze_einstellung("elitewellen", _elitewellen)
 	_baue()
 
 
@@ -2087,6 +2098,12 @@ func _zurueck() -> void:
 
 func _input(event: InputEvent) -> void:
 	_eingabe_seit = _echt   # 2.12. (Block R)
+	if _welt.visible and event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
+			and _vollbild_rect.size.x > 0.0 and _vollbild_rect.has_point(_vollbild_maus()) and not Werte.vollbild:
+		Werte.setze_vollbild(true)   # 9.12. (Paul): Klick auf den Hinweis schaltet ins Vollbild
+		_vollbild_rect = Rect2()
+		get_viewport().set_input_as_handled()
+		return
 	if not _welt.visible or not (event is InputEventKey and event.pressed):
 		return
 	if _karte_profil != "":
@@ -2316,6 +2333,7 @@ func _maus_eingabe(event: InputEvent) -> void:
 # ------------------------------------------------------------------ Zeichnen
 
 func _male(ci: Control) -> void:
+	_vollbild_rect = Rect2()   # 9.12.: nur, wo der Hinweis gerade gezeichnet wird, ist er anklickbar
 	if _auto > 0:
 		_male_auto(ci)   # 19.11.
 		return
@@ -2329,6 +2347,7 @@ func _male(ci: Control) -> void:
 	if _seite == "anfuehrer":   # 19.11.: eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
 		Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		_male_vollbild_hinweis(ci)
 		if _code_tafel:
 			_male_code_tafel(ci)   # 01.12. (A1)
 		return
@@ -2360,6 +2379,7 @@ func _male(ci: Control) -> void:
 		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
 	Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # 19.11.: welcher Stand läuft (Handy)
+	_male_vollbild_hinweis(ci)
 	if _tafel != "":
 		_male_tafel(ci)   # 21.11.
 	if _karte_profil != "":
@@ -3254,6 +3274,35 @@ func _male_titel(ci: Control) -> void:
 		var puls := 0.6 + 0.4 * (0.5 + 0.5 * sin(_echt * 3.2))
 		var w := Stil.titel_breite(text, Stil.NORMAL)
 		Stil.titel(ci, Vector2(roundf(Marke.RASTER.x / 2.0 - w / 2.0), Marke.AUFFORDERUNG_Y), text, Stil.NORMAL, Color(Stil.HOLO_TEXT, auf * puls))
+		# 9.12. (Paul): beim Warten Grundlagen-Tipps (Vollbild, Einstellungen, Tutorial, Freischaltungen), alle 5 s ein anderer
+		var nr := int(_echt / 5.0)
+		var tipp := tr(str(Tipps.GRUNDLAGEN[(nr + _titel_tipp_start) % Tipps.GRUNDLAGEN.size()]))
+		var ein := clampf(fmod(_echt, 5.0) / 0.4, 0.0, 1.0) * clampf((5.0 - fmod(_echt, 5.0)) / 0.4, 0.0, 1.0)
+		Stil.schreibe_mittig(ci, Vector2(Marke.RASTER.x / 2.0, Marke.AUFFORDERUNG_Y + 22.0), tipp, Stil.KLEIN, Color(Color("8b95a3"), auf * ein))
+
+
+## 9.12. (Paul: „im Fenster überlappen Schriften – auf Vollbild hinweisen“): Im Fenstermodus (nicht am Handy) unten
+## rechts ein kleiner Knopf-Hinweis „[F11] Vollbild“; ein Klick schaltet um.
+func _male_vollbild_hinweis(ci: Control) -> void:
+	if Werte.vollbild or Touch.ohne_maus() or DisplayServer.get_name() == "headless":
+		return
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		return
+	var text := tr("[F11] Vollbild – im Fenster wird es eng")
+	var w := Stil.breite(text, Stil.KLEIN) + 12.0
+	var r := Rect2(Vector2(634.0 - w, 341.0), Vector2(w, 14.0))
+	var ueber := r.has_point(_vollbild_maus())
+	Stil.holo_pille(ci, r, Stil.GOLD, 0.9 if ueber else 0.55 + 0.2 * sin(_echt * 2.5))
+	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, Color.WHITE if ueber else Color(Stil.HOLO_TEXT, 0.9))
+	_vollbild_rect = r
+
+
+var _vollbild_rect := Rect2()
+
+
+func _vollbild_maus() -> Vector2:
+	var vp := get_viewport()
+	return vp.get_mouse_position() / (vp.get_visible_rect().size / Vector2(640, 360)) if vp != null else Vector2(-1, -1)
 
 
 ## Marke als Abtastzeilen (je 1 UI-Pixel hoch) aus dem Markenbild `tex` (Maßstab k). sammeln = false: die Zeilen von

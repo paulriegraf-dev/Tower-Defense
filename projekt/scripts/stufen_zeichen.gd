@@ -199,7 +199,7 @@ static func verbund_farbe(wahl2: String) -> Color:
 func _draw() -> void:
 	if spiel == null or werk == null:
 		return
-	_pfuetzen()
+	# 9.12. (Paul): Pfützen zeichnet jetzt effekte.gd am Boden (BodenFeuer) – nicht mehr hier über allem
 	_hervorhebung()
 	_verbund_linien()
 	_gegner_zeichen()

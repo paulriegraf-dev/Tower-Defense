@@ -90,6 +90,7 @@ void fragment() {
 """
 
 const GEL := """
+uniform vec3 rampe[6];          // 9.12.: Farbrampe (BodenFeuer.GEL_RAMPE oder eigene)
 void fragment() {
 	vec2 p = floor(welt / 4.0) * 4.0 + 2.0;
 	float summe = 0.0;
@@ -116,11 +117,13 @@ void fragment() {
 	} else if (kante < 0.05) {
 		stufe = 0;
 	}
-	vec3 c = stufe == 0 ? vec3(0.082, 0.020, 0.125) : (stufe == 1 ? vec3(0.157, 0.082, 0.243) : (stufe == 2 ? vec3(0.392, 0.255, 0.439)
-		: (stufe == 3 ? vec3(0.522, 0.388, 0.569) : (stufe == 4 ? vec3(0.690, 0.561, 0.690) : vec3(0.933, 0.843, 0.820)))));
-	COLOR = vec4(c, a);
+	COLOR = vec4(rampe[stufe], a);
 }
 """
+
+## Plasmagel-Rampe (vorher fest im Shader).
+const GEL_RAMPE := [Color(0.082, 0.020, 0.125), Color(0.157, 0.082, 0.243), Color(0.392, 0.255, 0.439), Color(0.522, 0.388, 0.569),
+	Color(0.690, 0.561, 0.690), Color(0.933, 0.843, 0.820)]
 
 static var _shader := {}
 static var _belegt: ImageTexture = null
@@ -130,7 +133,9 @@ var feuer := true
 var _felder: Array = []      # [Mitte, Radius, Deckkraft]
 
 
-func _init(ist_feuer: bool) -> void:
+## 9.12. (Paul: Bodeneffekte auf den Boden): `rampe` = 6 Farben dunkel → hell für Lachen (Plasmagel-Standard; Plasma-
+## und Eis-Pfützen der Plasmaleitung nehmen ihre eigenen).
+func _init(ist_feuer: bool, rampe: Array = []) -> void:
 	feuer = ist_feuer
 	if not _shader.has(feuer):
 		var s := Shader.new()
@@ -138,6 +143,11 @@ func _init(ist_feuer: bool) -> void:
 		_shader[feuer] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shader[feuer]
+	if not feuer:
+		var v := PackedVector3Array()
+		for c: Color in (rampe if rampe.size() == 6 else GEL_RAMPE):
+			v.append(Vector3(c.r, c.g, c.b))
+		m.set_shader_parameter("rampe", v)
 	material = m
 
 

@@ -267,7 +267,7 @@ func _auftritt() -> void:
 	p["duell"] = {"abstand": kennwerte["abstand"], "je_min": kennwerte["je_min"], "seite": kennwerte["seite"], "wall": kennwerte["wall"]}   # für die Karte
 	_gefecht_raeumen()
 	_beam_an(e.position)
-	Ton.spiele(spiel, "boss_auftritt")   # 2.12. (Block D2): die Namenstafel folgt 0,3 s später
+	Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # 2.12. (Block D2): die Namenstafel folgt 0,3 s später; 9.12. (Paul): eigener Klang
 	if ist_sonde():   # C3: ihr eigenes Banner
 		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.name_mit_titel(p), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
 			"rechts": "", "farbe": NemesisBossSonde.CYAN, "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
@@ -637,6 +637,8 @@ func _drohne_aus(sek: float) -> void:
 
 ## Erscheinungsmusik (Platzhalter, bis das Ton-Paket ein eigenes Stück bringt): ein tiefer Drone aus drei Sinustönen,
 ## der in 2 s anschwillt und langsam pulsiert. Lautstärke wie die Musik.
+## 9.12. (Paul: „steht die Bosskampf-Musik schon?“): Gibt es Musik.STUECKE["boss"] (PixelLab-Schleife), läuft das Stück –
+## mit 2 s Einblenden und weichem Ausblenden; der Drone bleibt nur als Rückfall.
 class Drohne extends AudioStreamPlayer:
 	const RATE := 22050.0
 	const TOENE := [55.0, 82.4, 110.6]
@@ -645,8 +647,19 @@ class Drohne extends AudioStreamPlayer:
 	var _t := 0.0
 	var _aus := -1.0
 	var _aus_sek := 1.0
+	var _stueck := false
 
 	func _ready() -> void:
+		var e: Dictionary = Musik.STUECKE.get("boss", {})
+		if not e.is_empty() and ResourceLoader.exists(str(e["pfad"])):
+			var strom: AudioStreamMP3 = load(str(e["pfad"]))
+			Musik._schleife(strom, e)
+			stream = strom
+			_stueck = true
+			volume_db = -40.0
+			process_mode = Node.PROCESS_MODE_ALWAYS
+			play()
+			return
 		var g := AudioStreamGenerator.new()
 		g.mix_rate = RATE
 		g.buffer_length = 0.3
@@ -665,6 +678,12 @@ class Drohne extends AudioStreamPlayer:
 			if _aus >= _aus_sek:
 				queue_free()
 				return
+		if _stueck:
+			_t += delta
+			var ziel := float(Musik.STUECKE["boss"]["db"]) + Musik.prozent_db(Werte.musik)
+			var pegel := clampf(_t / 2.0, 0.0, 1.0) * (1.0 - clampf(_aus / _aus_sek, 0.0, 1.0) if _aus >= 0.0 else 1.0)
+			volume_db = lerpf(-40.0, ziel, pegel) if pegel < 1.0 else ziel
+			return
 		var pb := get_stream_playback() as AudioStreamGeneratorPlayback
 		if pb == null:
 			return

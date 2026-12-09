@@ -14,6 +14,9 @@ class_name Musik
 const STUECKE := {
 	"menue": {"pfad": "res://assets/Musik/td-battler-menue-take-2-loop.mp3", "db": -13.0, "start": 46.092, "ende": 132.48},
 	"ingame": {"pfad": "res://assets/Musik/td-battler-ingame-lebendig-take-2-loop-take-2.mp3", "db": -19.0, "start": 46.417, "ende": 90.27},
+	# 9.12. (Paul): Bosskampf im Brakk-Modus (Befehl 24, Herausforderer und Bossarena) – spielt nemesis_herausforderer.gd
+	# (Drohne) selbst, nicht über spiele(); PixelLab-Schleife, Marken laut PixelLab
+	"boss": {"pfad": "res://assets/Musik/td-brakk-bosskampf-loop.mp3", "db": -15.0, "start": 43.305, "ende": 136.902},   # 9.12. (Paul): Fassung B
 }
 const BLENDE_SEK := 1.5
 

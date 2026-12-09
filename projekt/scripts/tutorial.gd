@@ -446,6 +446,7 @@ func _box_klick(ev: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if _aus:
 		return
+	visible = not spiel.verdeckt()   # 9.12. (Paul): nicht vor Übersicht [I] und Einstellungen
 	if _end_frage:
 		if not (spiel._bestaetigung as Control).visible:
 			beenden()   # 27.11.: Tafel anders geschlossen – wie Ja

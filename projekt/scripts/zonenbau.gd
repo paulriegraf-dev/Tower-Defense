@@ -195,7 +195,8 @@ func _pruefe_bedroht() -> void:
 	for z: Vector2i in karte.feld:
 		var typ: int = karte.feld[z]
 		var ziel: bool = typ == Karte.FABRIK or typ == Karte.BATTERIE or (typ == Karte.WALL and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG)
-		if ziel and position.distance_to(karte.mitte(z)) <= weite and not karte.in_kuppel(karte.mitte(z)):
+		var w2: float = weite + (spiel.elitewellen.schleuder_fabrik_plus() * Werte.ZELLE if typ == Karte.FABRIK else 0.0)   # 9.12. (E2)
+		if ziel and position.distance_to(karte.mitte(z)) <= w2 and not karte.in_kuppel(karte.mitte(z)):
 			bedroht.append(z)
 	bedroht_vorschau = false
 	var w: int = spiel.werkzeug
@@ -219,6 +220,15 @@ func _male_reichweite(farbe: Color) -> void:
 	for i in 24:
 		var w := TAU * i / 24.0 + _zeit * 0.25
 		draw_arc(Vector2.ZERO, r + 16.0, w, w + 0.12, 4, Color(f, 0.8), 7.0)
+	var plus: float = spiel.elitewellen.schleuder_fabrik_plus() * Werte.ZELLE
+	if plus > 0.0:
+		# 9.12. (E2): Sprenger-Akt – größere Reichweite auf Fabriken: gestrichelter zweiter Ring mit Fabrik-Zeichen
+		for i in 48:
+			var w2 := TAU * i / 48.0 - _zeit * 0.2
+			draw_arc(Vector2.ZERO, r + plus, w2, w2 + 0.07, 4, Color(1.0, 0.55, 0.2, 0.75 + 0.25 * puls), 4.0)
+		var fm := Vector2(0, -(r + plus))
+		draw_rect(Rect2(fm - Vector2(9, 9), Vector2(18, 18)), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(fm - Vector2(6, 6), Vector2(12, 12)), Color(1.0, 0.55, 0.2), false, 3.0)
 	for z: Vector2i in bedroht:
 		var m := karte.mitte(z) - position
 		var rr := Rect2(m - Vector2(Werte.ZELLE, Werte.ZELLE) * 0.46, Vector2(Werte.ZELLE, Werte.ZELLE) * 0.92)

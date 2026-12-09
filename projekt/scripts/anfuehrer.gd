@@ -40,14 +40,16 @@ const LISTE: Array[Dictionary] = [
 		"erfolg": "ausbilder", "rangliste": true},
 	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
 		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
-		"perks": ["Figur Paul", "Koffer: Aufträge wählen", "Beförderung: Perks wählen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten"],   # 9.12.: ohne Preise und Zusätze
-		"nachteile": ["10 statt 15 Leben", "Durchbrüche plündern das Konto", "Deals mit Haken strafen"],
+		"perks": ["Figur Paul", "Aufträge und Beförderungen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten", "Türme und Fabriken bis Stufe 4"],   # 9.12.: ohne Preise und Zusätze; 9.12. (Paul): Stufe 4, höchstens 9 Zeilen (sonst überlappt die Fußzeile)
+		"nachteile": ["10 statt 15 Leben", "Durchbruch: −3 % Budget", "Deals mit Haken strafen"],
 		"genauer": ["Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten.",
 			"Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks.",
 			"Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde.",
-			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. Jeder Durchbruch nimmt 3 % des Kontos.",
-			"Figur Paul (150): keine Waffe, sammelt Kleingeld. [Q] Sprint, [E] Push-Koffer, [R] Reality Shift (einmal je Partie).",
-			"Laden ([8] mit Figur): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Sie steigen mit Pauls Titel.",
+			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart.",
+			"Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt.",
+			"Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie).",
+			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
+			"Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte).",
 			"Zählt nicht für Rangliste und Phantome."],
 		"erfolg": "deutscher_sparer", "rangliste": false},
 ]

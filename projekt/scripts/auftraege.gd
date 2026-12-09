@@ -38,15 +38,15 @@ const LISTE: Array[Dictionary] = [
 	# ---------------- Leicht: nebenbei zu schaffen
 	{"id": "mauerbau", "name": "Mauerbau", "stufe": 0, "text": "Bau {0} Erdwälle.", "bed": [["bau:wall", {"basis": 4, "je": 5}, "min"]]},
 	{"id": "postenbau", "name": "Wachdienst", "stufe": 0, "text": "Bau 2 Stellungen.", "bed": [["bau:stellung", 2, "min"]]},
-	{"id": "kleiner_einkauf", "name": "Kleiner Einkauf", "stufe": 0, "text": "Gib mindestens {0} aus.", "bed": [["ausgaben", {"bonus": 0.75}, "min"]], "gruppe": "geld"},
+	{"id": "kleiner_einkauf", "name": "Kleiner Einkauf", "stufe": 0, "text": "Gib mindestens ein Viertel deines Budgets aus.", "bed": [["ausgaben_anteil", 0.25, "min"]], "gruppe": "geld"},   # 9.12. (Paul): vorher fester Betrag („meh“)
 	{"id": "modernisierung", "name": "Modernisierung", "stufe": 0, "text": "Werte eine Fabrik oder einen Turm auf.", "bed": [["upgrade", 1, "min"]], "ab": 3},
-	{"id": "notgroschen", "name": "Notgroschen", "stufe": 0, "text": "Starte die Welle mit mindestens {0} Budget.", "bed": [["budget", {"bonus": 1.0}, "min"]], "gruppe": "geld"},
+	{"id": "notgroschen", "name": "Notgroschen", "stufe": 0, "text": "Starte die Welle mit mindestens {0} Budget (vier Fünftel von jetzt).", "bed": [["budget", {"budget_anteil": 0.8}, "min"]], "gruppe": "geld"},   # 9.12. (Paul): vorher fester Betrag – mit 450 in Runde 3 geschenkt
+	{"id": "saubere_arbeit", "name": "Saubere Arbeit", "stufe": 0, "text": "Verlier in dieser Runde kein Leben.", "bed": [["leben_verloren", 0, "max"]], "gruppe": "leben"},   # 9.12. (Paul): jetzt Leicht
 	# ---------------- Normal: kostet eine Entscheidung
 	{"id": "gruenderzeit", "name": "Gründerzeit", "stufe": 1, "text": "Bau eine neue Fabrik.", "bed": [["bau:fabrik", 1, "min"]]},
 	{"id": "turmfieber", "name": "Turmfieber", "stufe": 1, "text": "Bau einen neuen Turm.", "bed": [["bau:turm", 1, "min"]]},
 	{"id": "panzerpflicht", "name": "Gut gepanzert", "stufe": 1, "text": "Panzere {0} Erdwälle.", "bed": [["bau:panzer", {"basis": 2, "je": 6}, "min"]]},
 	{"id": "grosseinkauf", "name": "Großeinkauf", "stufe": 1, "text": "Gib mindestens {0} aus.", "bed": [["ausgaben", {"bonus": 2.0}, "min"]], "gruppe": "geld"},
-	{"id": "saubere_arbeit", "name": "Saubere Arbeit", "stufe": 1, "text": "Verlier in dieser Runde kein Leben.", "bed": [["leben_verloren", 0, "max"]], "gruppe": "leben"},
 	{"id": "abrissbirne", "name": "Abrissbirne", "stufe": 1, "art": "pflicht", "text": "Reiß {0} Erdwälle ab – sonst 1 Leben weg.", "bed": [["abriss:wall", {"basis": 4, "je": 8}, "min"]], "strafe_leben": 1, "braucht": "waelle", "gruppe": "abriss"},
 	{"id": "sparverbot", "name": "Sparverbot", "stufe": 1, "art": "pflicht", "text": "Starte die Welle mit höchstens {0} Budget – sonst ein Viertel weg.", "bed": [["budget", {"bonus": 0.75}, "max"]], "strafe_anteil": 0.25, "braucht": "geld", "gruppe": "geld"},
 	# ---------------- Schwer: verlangt Umbau oder eine starke Runde; Lohn = ein ganzer Rundenbonus oder ein Sachpreis
@@ -65,7 +65,7 @@ const LISTE: Array[Dictionary] = [
 	{"id": "kahlschlag", "name": "Kahlschlag", "stufe": 3, "text": "Reiß 2 Fabriken und {0} Erdwälle ab und verlier trotzdem kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["abriss:wall", 10, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 2, "waelle": 10}, "braucht": "drei_fabriken", "gruppe": "abriss"},
 	# ---------------- 9.12. (Paul, Generator v2): Kampf und Taktik; geprüft am Rundenende bzw. beim Wellenstart.
 	# „{typ}“ = eine Truppenart, die gerade eine Fabrik baut (beim Ziehen gewählt, steht im laufenden Auftrag).
-	{"id": "platz_schaffen", "name": "Platz schaffen", "stufe": 0, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab.", "bed": [["abriss:wall", {"basis": 3, "je": 8}, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 3},
+	{"id": "neuordnung", "name": "Neuordnung", "stufe": 1, "kategorie": "umbau", "text": "Reiß {0} alte Erdwälle ab und bau {1} neue.", "bed": [["abriss:wall", {"basis": 4, "je": 6}, "min"], ["bau:wall", {"basis": 4, "je": 6}, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 3},   # 9.12. (Paul): ersetzt „Platz schaffen“ (zu leicht, Gratis-Wälle decken es ab)
 	{"id": "umleitung", "name": "Umleitung", "stufe": 0, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 4}, "min"]], "gruppe": "weg", "ab": 3},
 	{"id": "turmschuetzen", "name": "Feuerschutz", "stufe": 0, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner.", "bed": [["kills:turm", {"basis": 4, "je": 2}, "min"]], "braucht": "turm", "ab": 3},
 	{"id": "truppenlob", "name": "Mitarbeiter des Monats", "stufe": 1, "kategorie": "kampf", "text": "Deine {typ} besiegen {0} Gegner.", "bed": [["kills:{typ}", {"basis": 5, "je": 2}, "min"]], "braucht": "truppen", "nur_koffer": true, "ab": 3},
@@ -74,6 +74,16 @@ const LISTE: Array[Dictionary] = [
 	{"id": "doppelschlag", "name": "Doppelschlag", "stufe": 2, "kategorie": "kampf", "text": "Truppen und Türme besiegen je mindestens {0} Gegner.", "bed": [["kills:truppen", {"basis": 6, "je": 2}, "min"], ["kills:turm", {"basis": 6, "je": 2}, "min"]], "braucht": "turm_und_truppen", "ab": 6},
 	{"id": "irrgarten", "name": "Irrgarten", "stufe": 2, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 12}, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "gruppe": "weg", "ab": 6},
 	{"id": "truppensturm", "name": "Truppensturm", "stufe": 3, "kategorie": "kampf", "text": "Deine Truppen besiegen {0} Gegner, und kein Checkpoint fällt.", "bed": [["kills:truppen", {"basis": 20, "je": 1}, "min"], ["cp_verloren", 0, "max"]], "sach": {"stellungen": 2}, "braucht": "fabrik", "gruppe": "leben", "ab": 10},
+	# ---------------- 9.12. (Paul: „konkrete Aufstellungen, gern weird und lustig“): Formationen, geprüft beim Wellenstart.
+	# Erdwall-Muster gelten überall auf der Karte (auch mit Stellung/Turm darauf); Fabrikstufen wie im Fabrikmenü (1–4).
+	{"id": "schraeglage", "name": "Schräglage", "stufe": 0, "kategorie": "bau", "text": "Bau 5 Erdwälle in einer schrägen Linie (Ecke an Ecke).", "bed": [["form:schraeg", 1, "min"]], "ab": 3},
+	{"id": "turmzwillinge", "name": "Turmzwillinge", "stufe": 1, "kategorie": "bau", "text": "Stell zwei Türme direkt nebeneinander.", "bed": [["form:zwilling", 1, "min"]], "ab": 4},
+	{"id": "kuschelecke", "name": "Kuschelecke", "stufe": 1, "kategorie": "bau", "text": "Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum).", "bed": [["form:ring", 1, "min"]], "braucht": "fabrik", "ab": 4},
+	{"id": "monokultur", "name": "Monokultur", "stufe": 1, "kategorie": "bau", "text": "Mindestens 3 Fabriken – und alle bauen dieselbe Truppe.", "bed": [["form:monokultur", 1, "min"]], "braucht": "zwei_fabriken", "ab": 5},
+	{"id": "karriereleiter", "name": "Karriereleiter", "stufe": 2, "kategorie": "bau", "text": "Habe Fabriken auf Stufe 1, 2 und 3 – je mindestens eine.", "bed": [["form:treppe", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "gleichschritt", "name": "Gleichschritt", "stufe": 2, "kategorie": "bau", "text": "Mindestens 3 Fabriken, alle auf derselben Stufe (ab Stufe 2).", "bed": [["form:gleich", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "unterschrift", "name": "Unterschrift", "stufe": 2, "kategorie": "bau", "text": "Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).", "bed": [["form:P", 1, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "ab": 5},
+	{"id": "firmenlogo", "name": "Firmenlogo", "stufe": 3, "kategorie": "bau", "text": "Schreib PAUL aus Erdwällen – vier Buchstaben, je 3 breit und 5 hoch, eine Lücke dazwischen.", "bed": [["form:PAUL", 1, "min"]], "sach": {"fabrik": 1, "waelle": 10}, "ab": 10},
 	{"id": "mit_leeren_haenden", "name": "Mit leeren Händen", "stufe": 3, "text": "Starte die Welle mit höchstens 25 Budget, halte beide Checkpoints und verlier kein Leben.", "bed": [["budget", 25, "max"], ["cp_feind", 0, "max"], ["leben_verloren", 0, "max"]], "sach": {"leben": 1}, "braucht": "geld", "gruppe": "geld"},
 ]
 
@@ -83,7 +93,7 @@ const LISTE: Array[Dictionary] = [
 const STRAENGE := {
 	"bauimperium": {"name": "Bauimperium", "kapitel": [["gruenderzeit", "mauerbau"], ["turmbau", "turmfieber"], ["grossbaustelle", "aufruestung"]],
 		"finale": {"sach": {"fabrik": 1}, "marken": 4}},
-	"abriss": {"name": "Abrissunternehmen", "kapitel": [["platz_schaffen", "mauerbau"], ["umzug", "aufruestung"], ["kahlschlag", "irrgarten"]],
+	"abriss": {"name": "Abrissunternehmen", "kapitel": [["neuordnung", "mauerbau"], ["umzug", "aufruestung"], ["kahlschlag", "irrgarten"]],
 		"finale": {"sach": {"waelle": 12}, "marken": 4}},
 	"krieg": {"name": "Kriegsgewinnler", "kapitel": [["truppenlob", "turmschuetzen"], ["doppelschlag", "standhaft"], ["truppensturm", "eiserne_reserve"]],
 		"finale": {"sach": {"leben": 1}, "marken": 4}},
@@ -132,6 +142,8 @@ static func _ziel(z: Variant, welle: int, spiel: Node = null) -> float:
 	if z is Dictionary:
 		if (z as Dictionary).has("weg_plus"):   # 9.12.: vom heutigen Gegnerweg aus
 			return float(int((spiel.weg_info as Array)[0]) if spiel != null else 30) + float(z["weg_plus"])
+		if (z as Dictionary).has("budget_anteil"):   # 9.12.: vom heutigen Budget aus
+			return maxf(25.0, roundf(float(spiel.budget if spiel != null else 500) * float(z["budget_anteil"]) / 5.0) * 5.0)
 		if (z as Dictionary).has("besetzt_plus"):
 			return float(besetzt(spiel) if spiel != null else 0) + float(z["besetzt_plus"])
 		if (z as Dictionary).has("bonus"):
@@ -524,7 +536,106 @@ static func _wert(spiel: Node, auftrag: Dictionary, zaehler: String) -> float:
 			return float(besetzt(spiel))
 	if zaehler.begins_with("kills:"):
 		return kampf(spiel, zaehler.trim_prefix("kills:"))
+	if zaehler.begins_with("form:"):
+		return 1.0 if formation(spiel, zaehler.trim_prefix("form:")) else 0.0
 	return float(z.get(zaehler, 0))
+
+
+# ------------------------------------------------------------------ 9.12. (Paul): Formationen
+
+const BUCHSTABEN := {
+	"P": ["###", "#.#", "###", "#..", "#.."],
+	"A": ["###", "#.#", "###", "#.#", "#.#"],
+	"U": ["#.#", "#.#", "#.#", "#.#", "###"],
+	"L": ["#..", "#..", "#..", "#..", "###"],
+}
+
+
+## Ein Wort aus Buchstaben (3×5, eine Spalte Lücke) als Muster.
+static func wort_muster(wort: String) -> Array:
+	var zeilen := ["", "", "", "", ""]
+	for i in wort.length():
+		var b: Array = BUCHSTABEN.get(wort[i], BUCHSTABEN["P"])
+		for y in 5:
+			zeilen[y] += ("." if i > 0 else "") + str(b[y])
+	return zeilen
+
+
+static func _wall(k: Karte, z: Vector2i) -> bool:
+	return k.in_karte(z) and k.inhalt(z) == Karte.WALL
+
+
+## Steht das Muster (Zeilen aus "#" = Erdwall, "." = egal) irgendwo auf der Karte?
+static func muster_da(k: Karte, muster: Array) -> bool:
+	var punkte: Array[Vector2i] = []
+	for y in muster.size():
+		var zeile := str(muster[y])
+		for x in zeile.length():
+			if zeile[x] == "#":
+				punkte.append(Vector2i(x, y))
+	if punkte.is_empty():
+		return true
+	var erster := punkte[0]
+	for z: Vector2i in k.feld:
+		if k.feld[z] != Karte.WALL:
+			continue
+		var ok := true
+		for p: Vector2i in punkte:
+			if not _wall(k, z + p - erster):
+				ok = false
+				break
+		if ok:
+			return true
+	return false
+
+
+static func formation(spiel: Node, art: String) -> bool:
+	var k: Karte = spiel.karte
+	match art:
+		"P", "PAUL":
+			return muster_da(k, wort_muster(art))
+		"schraeg":
+			for z: Vector2i in k.feld:
+				if k.feld[z] != Karte.WALL:
+					continue
+				for r: Vector2i in [Vector2i(1, 1), Vector2i(1, -1)]:
+					if range(1, 5).all(func(i: int) -> bool: return _wall(k, z + r * i)):
+						return true
+			return false
+		"zwilling":
+			for z: Vector2i in k.turm_art:
+				for n: Vector2i in [z + Vector2i.RIGHT, z + Vector2i.DOWN]:
+					if k.turm_art.has(n) and k.haupt(n) != k.haupt(z):
+						return true
+			return false
+		"ring":
+			for f: Vector2i in spiel.fabriken:
+				if k.paar.has(f):
+					continue
+				var ok := true
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var n := f + Vector2i(dx, dy)
+						if (dx != 0 or dy != 0) and k.haupt(n) != k.haupt(f) and not _wall(k, n):
+							ok = false
+				if ok:
+					return true
+			return false
+	# Fabriken (ohne Pilotenfabriken)
+	var stufen: Array = []
+	var typen := {}
+	for f: Vector2i in spiel.fabriken:
+		if not k.paar.has(f):
+			stufen.append(int(spiel.fabriken[f].get("stufe", 0)) + 1)
+			typen[str(spiel.fabriken[f].get("typ", ""))] = true
+	match art:
+		"monokultur":
+			return stufen.size() >= 3 and typen.size() == 1
+		"treppe":
+			return stufen.has(1) and stufen.has(2) and stufen.has(3)
+		"gleich":
+			return stufen.size() >= 3 and int(stufen.min()) >= 2 and stufen.min() == stufen.max()
+	return false
 
 
 static func _erfuellt(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary, am_ende: bool) -> bool:
@@ -582,7 +693,7 @@ static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary, faktor: float =
 	if s.has("stellungen"):
 		spiel.freie_stellungen += int(s["stellungen"])
 	if s.has("leben"):
-		spiel.leben = mini(Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))
+		spiel.leben = mini(spiel.paul.max_leben() if spiel.get("paul") != null else Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))   # 9.12.: Pauls Höchstwert
 	var sach := sach_text(a)
 	return "%s +%d%s" % [a["name"], b, (" + " + sach) if sach != "" else ""]
 
@@ -686,7 +797,9 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 		var stand := ""
 		var b0: Array = a["bed"][0]
 		var z0 := str(b0[0]).replace("{typ}", str(lauf.get("typ", "")))
-		if str(b0[2]) == "min" and (not ENDE_ZAEHLER.has(z0)) and str(b0[0]) != "ausgaben_anteil":   # Kills zählen sichtbar mit
+		if z0.begins_with("form:"):   # 9.12.: Formation steht oder nicht
+			stand = tr_static("steht") if _wert(spiel, auftrag, z0) >= 1.0 else tr_static("fehlt")
+		elif str(b0[2]) == "min" and (not ENDE_ZAEHLER.has(z0)) and str(b0[0]) != "ausgaben_anteil":   # Kills zählen sichtbar mit
 			stand = "%d/%d" % [mini(roundi(_wert(spiel, auftrag, z0)), roundi(float(lauf["ziele"][0]))), roundi(float(lauf["ziele"][0]))]
 		elif str(b0[0]) == "ausgaben_anteil":
 			stand = "%d %%" % roundi(_wert(spiel, auftrag, "ausgaben_anteil") * 100.0)
@@ -699,6 +812,10 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 		aus.append({"stufe": int(a["stufe"]), "name": str(a["name"]), "text": text(lauf), "stand": stand, "pflicht": str(a.get("art", "")) == "pflicht",
 			"lohn": "+%d" % int(lauf["budget"]) + ((" + " + sach) if sach != "" else ""), "zustand": zustand})
 	return aus
+
+
+static func tr_static(t: String) -> String:
+	return TranslationServer.translate(t)
 
 
 static func _nur_ende(a: Dictionary) -> bool:

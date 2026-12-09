@@ -17,6 +17,7 @@ var _menue: Startmenue
 var tutorial: Tutorial = null       # läuft gerade das Tutorial (Sonde 7)? Fragt beim Start des normalen Spiels
 var schlussbild: Schlussbild        # 27.11.: Schlussbild, Endtafeln, Export, Revanche (scripts/schlussbild.gd)
 var wurf_schleuder: WurfSchleuder            # 27.11.: Wurf-Schleuder der Myriaden (scripts/wurf_schleuder.gd)
+var elitewellen: EliteWellen                 # 9.12.: Herausforderung Elitewellen (scripts/elitewellen.gd)
 var energieschild: Energieschild    # 27.11.: Energieschild der Batterie (scripts/energieschild.gd)
 var mg_stellung: MgStellung        # 27.11.: MG-Stellung (scripts/mg_stellung.gd)
 var paul: PaulModus = null         # 8.12. (Paul): Anführer Paul – Koffer, Perks, Goldrausch, Laden (scripts/paul.gd), sonst null
@@ -233,6 +234,9 @@ func _ready() -> void:
 	wurf_schleuder = WurfSchleuder.new()   # 27.11.: Würfe als eigener Knoten
 	wurf_schleuder.richte_ein(self)
 	add_child(wurf_schleuder)
+	elitewellen = EliteWellen.new()   # 9.12. (Paul): Elitewellen
+	elitewellen.richte_ein(self)
+	add_child(elitewellen)
 	schlussbild = Schlussbild.new()   # 27.11.: Schlussbild als eigener Knoten
 	schlussbild.spiel = self
 	add_child(schlussbild)
@@ -284,8 +288,21 @@ func _ready() -> void:
 		phantom_partie.starte_verteidigung(OS.get_environment("TD_PHANTOM_V"))
 
 
+## 9.12. (Paul): Im Fenster überlappen Schriften – einmal je Sitzung beim Spielstart auf Vollbild hinweisen.
+static var _vollbild_tipp_gezeigt := false
+
+func _vollbild_tipp() -> void:
+	if _vollbild_tipp_gezeigt or Werte.vollbild or Touch.ohne_maus() or DisplayServer.get_name() == "headless":
+		return
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		return
+	_vollbild_tipp_gezeigt = true
+	melde(tr("Tipp: [F11] schaltet Vollbild – im Fenster wird es eng."), 6.0)
+
+
 func _menue_weg() -> void:
 	Musik.spiele(get_tree(), "ingame")
+	_vollbild_tipp.call_deferred()
 	if _menue != null:
 		_menue.queue_free()
 		_menue = null
@@ -640,6 +657,15 @@ var gratis_fabriken := 0    # 20.11. (Paul): Sachpreis aus Aufträgen – so vie
 
 
 ## 8.12. (Paul): den Paul-Teil anlegen, sobald er gebraucht wird (nur mit Paul als Anführer).
+## 9.12. (Paul): Liegt gerade die Übersicht [I] oder das Pausen-/Einstellungsmenü offen? Dann treten Tutorial-Text,
+## Rundenabrechnung und Pauls Tafel zurück (sie liegen auf höheren Ebenen und standen sonst davor).
+func verdeckt() -> bool:
+	if _lexikon != null and is_instance_valid(_lexikon) and _lexikon.is_visible_in_tree():
+		return true
+	var pz: Variant = _hud.get("_pause") if _hud != null and is_instance_valid(_hud) else null
+	return pz is Control and (pz as Control).visible
+
+
 func _paul_da() -> void:
 	if paul == null and PaulModus.passt(self):
 		paul = PaulModus.new()
@@ -1151,6 +1177,7 @@ func _speichere_zwischenstand() -> void:
 		"phantom_modus": phantom_modus, "angriff_pfad": phantom_partie.angriff_pfad, "herausforderung": herausforderung, "anfuehrer": Werte.anfuehrer,   # 19.11.
 		"auftrag": auftrag, "auftrag_letzter": auftrag_letzter, "gratis_fabriken": gratis_fabriken,   # 20.11.
 		"paul": paul.speichern() if paul != null else {},   # 8.12. (Paul)
+		"elitewellen": elitewellen.speichern(),   # 9.12.
 		"protokoll": _protokoll, "protokoll_datei": _protokoll_datei, "kills": _profil_kills,
 	}
 	if brakk_modus and kommandant != null and kommandant.fortschritt != null:
@@ -1305,6 +1332,7 @@ func _lade_zwischenstand() -> void:
 		Werte.setze_grafik("hd")
 	herausforderung = str(d.get("herausforderung", ""))   # 18.11.
 	Werte.herausforderung = herausforderung
+	elitewellen.laden(d.get("elitewellen", {}))   # 9.12.
 	Werte.setze_anfuehrer(str(d.get("anfuehrer", "brakk")))   # 19.11.: alte Zwischenstände ohne Feld = Brakk
 	var gespeichert: Variant = d.get("regeln", d.get("experimente", null))   # 29.11.: die Regeln von damals
 	if gespeichert is Dictionary:
@@ -1540,6 +1568,8 @@ func _spawn_zelle() -> Vector2i:
 		return _start_zelle
 	if _start_zelle != Werte.START_ZELLE:
 		return _start_zelle
+	if not _ausgaenge.is_empty() and str(_ausgaenge[0]) == "mitte":
+		return Werte.AUSGAENGE[""]   # 9.12. (Elitewellen): ausdrücklich der mittlere Ausgang, nicht verteilt
 	if not _ausgaenge.is_empty() and Werte.AUSGAENGE.has(str(_ausgaenge[0])) and str(_ausgaenge[0]) != "":
 		return Werte.AUSGAENGE[str(_ausgaenge[0])]   # 3.12. (Wellen v2, Zange): der Plan nennt den Ausgang auch im normalen Spiel
 	if not Werte.EINGAENGE.is_empty():
@@ -1793,6 +1823,7 @@ func _physics_process(_takt: float) -> void:
 
 	_spawn_tick(delta)
 	wurf_schleuder.tick(delta)
+	elitewellen.tick(delta)   # 9.12.: Boss und Katapult-Salven der Elitewellen
 	_cp_log()
 	_ausfaelle_tick(delta)
 	_fabriken_tick(delta)
@@ -1944,6 +1975,8 @@ func _fabriken_tick(delta: float) -> void:
 		if karte.ausgefallen.has(z):
 			f["timer"] = 0.0   # zerschossen: produziert bis zum Ende der Runde nichts
 			continue
+		if elitewellen.fabrik_gestoppt(z):
+			continue   # 9.12. (E3): EMP oder Kleber vor dem Ausgang – die Produktion hält an
 		if (f["einheiten"] as Array).size() >= truppen_limit(z):
 			f["timer"] = 0.0
 			karte.fortschritt[z] = 1.0
@@ -1977,7 +2010,7 @@ func _sprengziele_zeigen() -> void:
 
 ## Kein Gegner mehr da: Nachspiel für den Checkpoint, dann ist die Welle geschafft.
 func _welle_zu_ende(delta: float) -> void:
-	if not endkampf and _schlange.is_empty() and _wurf_schlange.is_empty() and _wurf_aktiv.is_empty() and gegner.is_empty() and _im_flug == 0 and phase == Phase.KAMPF:
+	if not endkampf and _schlange.is_empty() and _wurf_schlange.is_empty() and _wurf_aktiv.is_empty() and gegner.is_empty() and _im_flug == 0 and phase == Phase.KAMPF and elitewellen.fertig():
 		# Kein Gegner mehr da: Die zugeteilte Truppe bekommt noch etwas Zeit, einen verlorenen Checkpoint zurückzuholen.
 		if _nachspiel < Werte.NACHSPIEL_MAX and _truppe_kann_checkpoint_holen():
 			if _nachspiel == 0.0:
@@ -2094,7 +2127,7 @@ func _schiebe(liste: Array, haerte: float, _truppen: bool) -> void:
 
 
 func raeumen() -> bool:
-	return phase == Phase.KAMPF and not endkampf and gegner.is_empty() and _schlange.is_empty() and _wurf_schlange.is_empty() and _wurf_aktiv.is_empty() and _im_flug == 0
+	return phase == Phase.KAMPF and not endkampf and gegner.is_empty() and _schlange.is_empty() and _wurf_schlange.is_empty() and _wurf_aktiv.is_empty() and _im_flug == 0 and elitewellen.fertig()
 
 
 ## Aufräumen am Rundenende: Es kommt nichts mehr nach (kein Trupp, kein Wurf, kein Belagerungsturm, der Myr-Drohnen absetzt),
@@ -2253,6 +2286,7 @@ func checkpoint_erreicht(i: int) -> void:
 	if karte.cp_feind[i]:
 		return
 	karte.cp_feind[i] = true
+	elitewellen.cp_genommen()   # 9.12.: Hunde-Akt V3 – die späte Salve fliegt jetzt
 	_cp_verloren += 1
 	if OS.get_environment("TD_WURF_LOG") != "":
 		print("CP R%d t=%.1f  Checkpoint %d verloren" % [welle, _kampf_sek, i + 1])
@@ -2643,6 +2677,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 	_spawn_in = 1.0
 	_start_zelle = karte.start_zelle() if karte.start_index() >= 0 else Werte.START_ZELLE   # 20.11.: Eingänge wählt _spawn_zelle reihum
 	_erstes_ziel = karte.erstes_ziel()
+	elitewellen.runde_beginnt(welle)   # 9.12.: Akt-Ansage, Boss und Salven
 	turmfeuer.abkling.clear()
 	for z: Vector2i in fabriken:
 		fabriken[z]["timer"] = Werte.PRODUKTION_SEK - 0.5   # erste Einheit kommt sofort
@@ -2724,6 +2759,11 @@ func naechste_welle() -> Dictionary:
 	if Werte.KARTE_WELLEN.has(welle):
 		# 18.11.: Szenario mit eigener Welle für diese Runde (Taktikplaner im Szenario-Editor); sonst die entworfene
 		w = Werte.welle_aus_plan({"name": "Welle des Szenarios", "trupps": Werte.KARTE_WELLEN[welle], "wurf_frei": true}, welle)
+	if elitewellen != null and not Werte.KARTE_WELLEN.has(welle) and elitewellen.typ_der_runde(welle) != "":
+		# 9.12. (Paul): Elitewellen – die feste Welle bleibt, die Zusatztrupps des Akts kommen obendrauf
+		var lf_e: float = w["leben_faktor"]
+		w = Werte.welle_aus_plan(elitewellen.plan(welle, Werte.wellen_plan(welle)), Werte.plan_runde(welle))
+		w["leben_faktor"] = lf_e
 	if herausforderung == "doppelt":
 		w = _verdoppelt(w)   # 18.11.: jeder Trupp kommt zweimal (Vorschau und Welle)
 	if brakk_modus:
@@ -2884,6 +2924,22 @@ func zins_jetzt() -> int:
 	return Werte.zins_ende(budget, welle, phase == Phase.KAMPF and leben < _leben_vor_runde, _eigene_checkpoints(), karte.checkpoints.size())
 
 
+## 9.12. (Paul): Tipp über Budget/Zinsen – wie viel, nach welchem Satz, was sie kostet.
+func zins_erklaerung() -> String:
+	var z := zins_jetzt()
+	var satz := roundi(100.0 * float(Werte.zinsen(budget, welle)) / maxf(1.0, float(budget)))
+	var t := tr("Am Ende jeder überstandenen Runde gibt es Zinsen auf dein Budget: jetzt +%d (etwa %d %%).") % [z, satz]
+	if Werte.ZINS_LECK_SPERRE:
+		t += " " + tr("Kommt ein Gegner durch, fallen die Zinsen dieser Runde weg.")
+	if Werte.ZINS_CP_FAKTOR:
+		t += " " + tr("Verlorene Checkpoints kürzen sie anteilig.")
+	if Werte.anfuehrer == "paul":
+		t += " " + tr("Bei Paul steigt der Satz mit dem Konto.")
+	else:
+		t += " " + tr("Mehr Budget, mehr Zinsen – bis zum Deckel.")
+	return t
+
+
 ## Zinsen am Rundenende; zins_runde merkt, woraus sie entstanden.
 func _rechne_zinsen() -> int:
 	var leck := leben < _leben_vor_runde
@@ -2960,7 +3016,7 @@ func zins_meldung() -> String:
 ## und Tutorial bleiben, wie sie sind; Sandbox und Phantom-Verteidigung gelten wie das normale Spiel.
 func _nachschub_an() -> bool:
 	return (Werte.NACHSCHUB_WAELLE > 0 or Werte.nachschub_stellungen() > 0) and not brakk_modus and phantom_modus != "angriff" \
-			and not (tutorial != null and is_instance_valid(tutorial)) and herausforderung in ["", "doppelt"]
+			and not (tutorial != null and is_instance_valid(tutorial)) and herausforderung in ["", "doppelt", "elitewellen"]
 
 
 func _nachschub() -> void:
@@ -3111,7 +3167,7 @@ func _naechste_bauphase() -> void:
 	welle += 1
 	waehle_variante()
 	_auftrag_neu()   # 20.11.: Pauls Aufträge
-	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt"] and Werte.startpaket_waelle(brakk_modus) > 0:
+	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt", "elitewellen"] and Werte.startpaket_waelle(brakk_modus) > 0:
 		freie_waelle = Werte.startpaket_waelle(brakk_modus)   # 19.11.: je Anführer; 7.12. (I1): Irrtürmer nur noch im Brakk-Mode
 		melde("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – oben links siehst du, wie lang er wird." % freie_waelle, 9.0)
 	_nachschub()   # 28.11.: nur mit Economy-Modell
@@ -3632,6 +3688,19 @@ func schleuderziel(von: Vector2, weite: float) -> Variant:
 		return kommandant   # 18.11. (Paul): Brakk-Mode – jeder zweite Wurf gilt Brakk, wenn er in Reichweite ist
 	var bestes: Variant = null
 	var beste := weite * weite
+	var plus: float = elitewellen.schleuder_fabrik_plus() * Werte.ZELLE
+	if plus > 0.0:
+		# 9.12. (E2): Sprenger-Akt ab V2 – Fabriken zuerst, mit größerer Reichweite
+		var weit := (weite + plus) * (weite + plus)
+		for z: Vector2i in karte.feld:
+			if karte.feld[z] != Karte.FABRIK or karte.ausgefallen.has(z) or karte.in_kuppel(karte.mitte(z)):
+				continue
+			var d := von.distance_squared_to(karte.mitte(z))
+			if d <= weit:
+				weit = d
+				bestes = z
+		if bestes != null:
+			return bestes
 	for e in einheiten:
 		if not e.in_stellung() or karte.in_kuppel(e.position):
 			continue
@@ -3704,14 +3773,15 @@ func _einschlag_haufen(punkt: Vector2) -> void:
 
 
 ## Ein Sprenger ohne lohnenden Erdwall hat eine Fabrik erreicht: Sie fällt für die Runde aus, Bodentruppen daneben werden getroffen.
-func sprengung_fabrik(g: Gegner, z: Vector2i) -> void:
+func sprengung_fabrik(g: Gegner, z: Vector2i, ueberlebt := false) -> void:   # 9.12. (E2): `ueberlebt` – Pionier
 	var mitte := karte.mitte(z)
 	if Werte.grafik_neu:
 		effekte.fx("spreng", mitte + Vector2(0, 20), 0.5)
 		Ton.spiele(self, "hit-boom")
 	for i in 8:
 		effekte.linie(mitte, mitte + Vector2.RIGHT.rotated(TAU * i / 8.0) * 60.0, Color("ffb347"))
-	gegner_entfernt(g)
+	if not ueberlebt:
+		gegner_entfernt(g)
 	if karte.beschiesse(z, Werte.SPRENGER_FABRIK_SCHADEN):
 		_ausfall_zeit[z] = Werte.SPRENGER_FABRIK_SEK
 	if OS.get_environment("TD_WURF_LOG") != "":
@@ -3721,7 +3791,7 @@ func sprengung_fabrik(g: Gegner, z: Vector2i) -> void:
 	for e in einheiten.duplicate():
 		if is_instance_valid(e) and e.bodentruppe() and e.position.distance_to(mitte) <= radius:
 			e.nimm_schaden(Werte.SPRENGER_TRUPP_SCHADEN)
-	melde("Ein Sprenger hat eine Fabrik gesprengt – sie fällt %d Sekunden aus." % int(Werte.SPRENGER_FABRIK_SEK), 4.0)
+	melde(("Ein Pionier hat eine Fabrik lahmgelegt – sie fällt %d Sekunden aus." if ueberlebt else "Ein Sprenger hat eine Fabrik gesprengt – sie fällt %d Sekunden aus.") % int(Werte.SPRENGER_FABRIK_SEK), 4.0)
 
 
 func wurf(von: Zonenbau, ziel: Variant) -> void:
@@ -3732,6 +3802,13 @@ func wurf(von: Zonenbau, ziel: Variant) -> void:
 	if ziel is Vector2:
 		effekte.wurf(von.position + Vector2(0, -30), ziel, Werte.SCHLEUDER["flugzeit"], _einschlag_haufen.bind(ziel), "stein", "", arm)
 	elif ziel is Vector2i:
+		if elitewellen.schleuder_fabrik_plus() > 0.0 and karte.inhalt(ziel) == Karte.FABRIK:
+			# 9.12. (E2): Sprenger-Akt – das Landefeld ist STEIN_FABRIK_ANSAGE s vorher markiert (Wurf entsprechend später)
+			effekte.warnung(karte.mitte(ziel), Werte.STEIN_FABRIK_ANSAGE)
+			var start := von.position + Vector2(0, -30)
+			get_tree().create_timer(maxf(0.0, Werte.STEIN_FABRIK_ANSAGE - float(Werte.SCHLEUDER["flugzeit"])), true, true).timeout.connect(func() -> void:
+				effekte.wurf(start, karte.mitte(ziel), Werte.SCHLEUDER["flugzeit"], _einschlag_gebaeude.bind(ziel), "stein", "", 0.0))
+			return
 		effekte.wurf(von.position + Vector2(0, -30), karte.mitte(ziel), Werte.SCHLEUDER["flugzeit"], _einschlag_gebaeude.bind(ziel), "stein", "", arm)
 	else:
 		var e := ziel as Einheit
@@ -3776,6 +3853,15 @@ func welt_zu_bild(p: Vector2) -> Vector2:
 	if hd != null:
 		return hd.welt_zu_bild(p)
 	return get_global_transform_with_canvas() * p
+
+
+## 9.12. (Paul): Bildpunkt am Bild einer Figur (Mündung, Laserkristall) für Schuss-Effekte – in HD-2D in der
+## Deckschicht dort, wo er im 3D-Bild erscheint (HdAnsicht.deck_punkt), sonst fuss + versatz. Nur fürs Bild, die
+## Spiellogik rechnet weiter vom Fußpunkt.
+func bild_punkt(fuss: Vector2, versatz: Vector2) -> Vector2:
+	if hd != null and hd.ego == null:
+		return hd.deck_punkt(fuss, versatz)
+	return fuss + versatz
 
 
 func schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String = "") -> void:
@@ -3891,6 +3977,7 @@ var schadensobjekt := Karte.KEINE   # welcher Turm gerade Schaden austeilt
 ## 20.11.: Takt-Faktor eines Turms (Überladen des Irrtürmers im Brakk-Mode); sonst 1.
 func turm_takt(z: Vector2i) -> float:
 	var verbund: float = stufenwerk.takt(z) if Werte.stufen_aktiv() else 1.0   # 29.11.: Feuerleitung
+	verbund *= elitewellen.turm_takt(z)   # 9.12. (E3): Schall-Granate, EMP
 	if turm_ueberladen.is_empty() or not turm_ueberladen.has(z):
 		return verbund
 	var e: Array = turm_ueberladen[z]
@@ -3981,6 +4068,9 @@ func _quelle_info(quelle: String) -> Dictionary:
 
 func gegner_besiegt(g: Gegner) -> void:
 	Ton.am_ort(self, "death-myr", g.position)
+	if g.boss:
+		elitewellen.boss_gefallen(g)   # 9.12.: Special des Akts erlischt
+	elitewellen.gefallen(g)   # 9.12. (E2): für den Chefarzt
 	namhaft.besiegt()   # 7.12. (Paul 7.12., S2): Phantomschütze – nach einem Kill getarnt
 	if not g.klon and brakk_modus:
 		# 18.11. (Paul): Brakk-Mode – dreimal so viele Gegner, aber dieselbe Wirtschaft: je Gegner ein Drittel der Prämie
@@ -4252,6 +4342,8 @@ func klone_einheit(e: Einheit) -> void:
 
 ## Schwarmgeist gefallen: er zerfällt in Myr-Drohnen, die als eigener Trupp am Boden weiterkämpfen.
 func zerfall(g: Gegner) -> void:
+	if elitewellen.zerfall(g):
+		return   # 9.12. (E4): Drohnenwurf bzw. Tod der Schwarmmutter
 	var rudel: Array = []
 	var zelle := karte.zelle_bei(g.position)
 	if not karte.ist_begehbar(zelle):
@@ -4279,21 +4371,32 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 		g.mache_elite()
 		if _trupp.is_empty():
 			# 19.11. (Paul): Elite-Trupp mit Ansage (20.11.: nur in Werte.BRAKK_ELITE_RUNDEN)
-			_einblendung.banner("ELITE-TRUPP", "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen.", Color("ff8a3a"))
-			Ton.spiele(self, "boss_auftritt", -3.0, 0.0, "alert")
+			_einblendung.banner("ELITE-TRUPP", "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen.", Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+			Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # 9.12. (Paul): eigener Klang, Ansage mit Vorlauf
 	# 3.12. (Paul, Wellen v2): Myriaden-Elite im normalen Spiel – Aussehen wie im Brakk-Modus classic, dazu eine Fähigkeit
 	if not brakk_modus and not _eliten.is_empty() and str(_eliten[0]) == typ and not _elite_gesetzt:
 		_elite_gesetzt = true
 		g.mache_elite()
 		g.faehigkeit = str(Werte.ELITE_FAEHIGKEIT.get(typ, ""))
 		var name := str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite"))
-		_einblendung.banner("ELITE: %s" % name.to_upper(), str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), "")).trim_prefix("Elite voraus: %s. " % name), Color("ff8a3a"))
-		Ton.spiele(self, "boss_auftritt", -3.0, 0.0, "alert")
+		_einblendung.banner("ELITE: %s" % name.to_upper(), str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), "")).trim_prefix("Elite voraus: %s. " % name), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+		Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # 9.12. (Paul): eigener Klang, Ansage mit Vorlauf
 	if typ == "fahne":
 		Ton.am_ort(self, "fahne_signal", g.position)
 	if typ == "sprenger":
 		melde("Sprenger unterwegs! Sein Ziel blinkt orange.", 4.0)
+	elitewellen.bei_spawn(g)   # 9.12.: Special des Akts
 	return g
+
+
+## 9.12.: Ein Trupp läuft zusätzlich (alle Begleitlisten der Wellenschlange mit Standardwerten).
+func trupp_anhaengen(typen: Array) -> void:
+	_schlange.append(typen)
+	_pausen.append(0.0)
+	_ausgaenge.append("")
+	_locker.append(false)
+	_dicht.append(false)
+	_eliten.append("")
 
 
 ## Ein Belagerungsturm hat angedockt: Sieht der Plan dafür einen Wurf vor, fliegt er sofort – weit weg vom Turm (Zange).
@@ -4333,7 +4436,7 @@ func sprenger_stuecke(ausser: Gegner) -> Array:
 
 
 ## Ein Sprenger hat seinen Erdwall erreicht.
-func sprengung(g: Gegner, wall: Vector2i) -> void:
+func sprengung(g: Gegner, wall: Vector2i, ueberlebt := false) -> void:   # 9.12. (E2): `ueberlebt` – Pionier
 	var mitte := karte.mitte(wall)
 	if Werte.grafik_neu:
 		effekte.fx("spreng", mitte + Vector2(0, 20), 0.5)
@@ -4347,7 +4450,8 @@ func sprengung(g: Gegner, wall: Vector2i) -> void:
 		melde("Der Bohrer hat die Panzerung durchschlagen!", 3.0)
 	if karte.panzer.has(wall):
 		# Gepanzert: Die Sprengung reißt nur die Panzerung weg, der Erdwall bleibt stehen.
-		gegner_entfernt(g)
+		if not ueberlebt:
+			gegner_entfernt(g)
 		karte.panzer.erase(wall)
 		erfolg("doppelt_haelt")   # 18.11.
 		brakk_ereignis("panzer_haelt", {"x": wall.x, "y": wall.y})   # 23.11.
@@ -4356,7 +4460,9 @@ func sprengung(g: Gegner, wall: Vector2i) -> void:
 		melde("Die Panzerung hat einen Sprenger abgefangen – der Erdwall steht noch.", 3.0)
 		return
 	var reihe := karte.sprengt_reihe(wall, karte.zelle_bei(g.position))
-	gegner_entfernt(g)
+	if not ueberlebt:
+		gegner_entfernt(g)
+	wurf_schleuder.loese_aus("bresche", {"nahe": mitte})   # 9.12. (E2): Sprenger-Akt V3 – der Wurf landet in der Bresche
 	if OS.get_environment("TD_WURF_LOG") != "":
 		print("SPRENG R%d t=%.1f  von %s auf %s (%s) + %s" % [welle, _kampf_sek, karte.zelle_bei(g.position), wall, karte.ausbau.get(wall, 0), reihe])
 	karte.schade(wall, 100000.0)
@@ -4450,6 +4556,10 @@ func gegner_am_ziel(g: Gegner) -> void:
 	g.queue_free()
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # 18.11.: für die Niederlage-Tafel
 	leben -= 1
+	if g.boss:
+		leben = 0   # 9.12. (Paul): Elitewellen – kommt der Boss durch, ist die Partie verloren
+		elitewellen.boss = null
+		melde("Der Boss ist durchgebrochen!", 6.0)
 	if paul != null:
 		paul.einbruch(g)   # 8.12. (Paul): Plünderung; 9.12.: gepfändete Gegner plündern nicht
 	if ego != null:
@@ -4853,6 +4963,8 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 
 
 func _merke_bezahlt(z: Vector2i, teil: String, betrag: int) -> void:
+	if paul != null:
+		betrag -= paul.schwarz_rabatt(betrag)   # 9.12. (Paul): Schwarzarbeit – ein Teil kommt bar zurück
 	Auftraege.zaehle(auftrag, "ausgaben", betrag)   # 20.11.
 	if not _bezahlt.has(z):
 		_bezahlt[z] = {}
@@ -5325,6 +5437,8 @@ func ausbau_moeglich() -> bool:
 func waehle(typ: int) -> void:
 	if phantom_modus == "angriff":
 		return
+	if typ == Karte.KOMMANDANT and paul != null and paul.taste_8():
+		return   # 9.12. (Paul): Klick auf Pauls Bild in der Bauleiste öffnet seinen Laden (wie [8])
 	if werkzeug != typ and tutorial != null and tutorial.sperrt_bau(typ) != "":
 		melde(tutorial.sperrt_bau(typ), 3.0)   # 25.11. (N4)
 		return
@@ -5892,6 +6006,12 @@ func _werkzeug_tipp(typ: int) -> String:
 		Karte.KOMMANDANT:
 			if anfuehrer_sperrt(typ) != "":
 				return anfuehrer_sperrt(typ)   # 19.11.: „Figur folgt“
+			if paul != null:   # 9.12. (Paul): Figur und Laden erklären
+				if paul.figur() != null:
+					return tr("Pauls Laden (nur in der Bauphase): Bauten auf freien Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift.")
+				return tr("Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann.") % Werte.PAUL_FIGUR_PREIS
+			if Werte.FIGUREN.has(Werte.figur()):   # 9.12.: Sonde 7 / Irrtürmer bekamen bisher Brakks Text
+				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen).") % str(Werte.FIGUREN[Werte.figur()]["name"])
 			return "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s." % _klon_zusatz()
 		Karte.SPIEGEL:
 			return "Nur an Wallenden. Bodentruppen schießen über ihn um die Ecke (helle Felder)."
@@ -5949,6 +6069,7 @@ func _baue_hud() -> void:
 	_ende_text = text
 	text.text = "Die Basis ist gefallen."
 	_einblendung = Einblendung.new()
+	_einblendung.verdeckt = verdeckt   # 9.12. (Paul): nicht vor Übersicht und Einstellungen
 	_einblendung.visible = false
 	ebene.add_child(_einblendung)
 	ebene.move_child(_einblendung, _ende.get_index())   # unter den Endtafeln

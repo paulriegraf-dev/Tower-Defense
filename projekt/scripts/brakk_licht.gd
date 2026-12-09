@@ -249,8 +249,8 @@ func _treppe_weiter() -> void:
 			(stufen[i] as Node3D).scale = Vector3(lerpf(0.6, 1.0, x), maxf(0.01, s), lerpf(0.6, 1.0, x))
 		if _treppe_aufbau < EgoModus.TREPPE_AUFBAU:
 			var oben := ego._zu3d(ego.karte.mitte(ego._kletter_zelle), ego.hd.H)
-			var hand := ego.hd.kamera.global_position + ego._blick() * 0.4 - ego._rechts() * 0.2 - Vector3(0, 0.18, 0)
-			ego._strahl(hand, oben.lerp(ego._treppe_fuss, 1.0 - _treppe_aufbau / EgoModus.TREPPE_AUFBAU), ego._licht_farbe())
+			var hand := ego.licht_hand3d()   # 9.12. (Paul): aus der Hand im Bild, bei allen Helden wie bei Brakk
+			ego._licht_strahl(hand, oben.lerp(ego._treppe_fuss, 1.0 - _treppe_aufbau / EgoModus.TREPPE_AUFBAU), ego._licht_farbe())
 		else:
 			_treppe_aufbau = -1.0
 			for c: Node in ego._treppe.get_children():

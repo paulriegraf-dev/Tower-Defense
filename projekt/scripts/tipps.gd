@@ -4,6 +4,19 @@ extends RefCounted
 ## Eine Quelle: werkzeuge/marke_bauen.gd schreibt dieselbe Liste in web/shell.html. Je Tipp höchstens 70 Zeichen,
 ## keine Kombinations-Tipps („X passt gut zu Y“). Grundlage: die Texte der Übersicht [I] und der Brakk-Hilfe.
 
+## 9.12. (Paul): Grundlagen zuerst – Vollbild, Einstellungen, Tutorial, Freischaltungen. Ladebild und Titelbild ziehen sie
+## bevorzugt (GRUNDLAGEN_ANTEIL), damit Neue sie früh sehen.
+const GRUNDLAGEN := [
+	"[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild lohnt sich.",
+	"Einstellungen im Hauptmenü: Vollbild, Lautstärke, Steuerung, Sprache.",
+	"Neu hier? Das Tutorial steht im Hauptmenü, später unter „Spielen“.",
+	"Neue Anführer schaltest du über Erfolge frei – Profil → Erfolge.",
+	"Der Brakk-Modus öffnet sich, sobald du Brakk einmal aufstellst ([8]).",
+	"Der Phantom-Modus öffnet sich nach deinem ersten Sieg in Runde 20.",
+	"[I] öffnet im Spiel die Übersicht: Gegner, Truppen, Bauten, Regeln.",
+]
+const GRUNDLAGEN_ANTEIL := 0.6
+
 const LISTE := [
 	"Erdwälle lenken die Myriaden um – ein langer Weg kostet sie Zeit.",
 	"Erdwälle ziehst du mit gehaltener Maustaste in einem Zug.",
@@ -31,4 +44,11 @@ const LISTE := [
 
 
 static func zufall() -> String:
+	if randf() < GRUNDLAGEN_ANTEIL:
+		return str(GRUNDLAGEN[randi() % GRUNDLAGEN.size()])
 	return str(LISTE[randi() % LISTE.size()])
+
+
+## Alle Tipps (Web-Ladeseite: Grundlagen vorn).
+static func alle() -> Array:
+	return GRUNDLAGEN + LISTE

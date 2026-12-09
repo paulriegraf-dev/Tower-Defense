@@ -131,6 +131,18 @@ func _szene() -> void:
 			if (t > 0.4 and _schritt == 0) or (t > 2.2 and _schritt == 1):
 				_schritt += 1
 				ego.ringwerk._ring_waehlen(1)
+		"holotor":
+			# 9.12. (Paul): zwei Holotore vor dem Irrtürmer (Laser vorn, Gel dahinter), er feuert hindurch
+			if _schritt == 0 and ego.kit is EgoIrrtuermer:
+				_schritt = 1
+				_holotore(ego.kit as EgoIrrtuermer)
+			if t > 1.2 and _schritt == 1:
+				_schritt = 2
+				(ego.kit as EgoIrrtuermer).aktion("holotor", true)   # zweites Tor wirklich mit dem Fadenkreuz (Vorschau, Aufbau)
+			if t > 2.0 and _schritt == 2:
+				_schritt = 3
+				ego.nick = -0.06
+			ego._feuer = t > 2.2 and fmod(t, 0.9) < 0.3
 		"hack":
 			if t > 0.3 and _schritt == 0 and ego.kit is EgoIrrtuermer:
 				_schritt = 1
@@ -164,6 +176,23 @@ func _szene() -> void:
 				ego.lichtwerk._treppe_aufbau = t - 0.4
 			elif t >= 1.6:
 				ego.lichtwerk._treppe_aufbau = -1.0
+		"treppe3d":
+			# 9.12. (Paul: Treppe wie bei Brakk): Erdwall 3 Felder vor dem Helden, [E] wirft die Lichttreppe wirklich
+			if _schritt == 0:
+				_schritt = 1
+				var k: Karte = spiel.karte
+				var v := ego._vorne()
+				var f := Vector2i(signi(roundi(v.x)), 0) if absf(v.x) >= absf(v.z) else Vector2i(0, signi(roundi(v.z)))
+				var z := k.zelle_bei(ego._fuss2d()) + f * 3
+				for q in [Vector2i.ZERO, Vector2i(f.y, f.x), -Vector2i(f.y, f.x)]:
+					if k.inhalt(z + q) != Karte.WALL:
+						k.entferne(z + q)
+						k.setze(z + q, Karte.WALL)
+				ego.nick = -0.18
+			if t > 0.5 and _schritt == 1:
+				_schritt = 2
+				ego._aktion("E", true)
+				ego._aktion("E", false)
 		"turmwahl":
 			# 8.12.: Brakk-Modus – [4] Turm mit Turmwahl-Liste, bei 1,2 s Mausrad weiter
 			if t > 0.4 and _schritt == 0:
@@ -198,3 +227,37 @@ func _szene() -> void:
 			if t > 6.2 and _schritt == 3 and ego.hilfe != null:
 				_schritt = 4
 				ego.hilfe.schliessen()
+
+
+## Erdwälle und zwei Tore in Blickrichtung (3 und 6 Felder vor dem Helden, Lücke 3 Felder quer zum Blick).
+func _holotore(kit: EgoIrrtuermer) -> void:
+	var k: Karte = spiel.karte
+	var v := ego._vorne()
+	var f := Vector2i(signi(roundi(v.x)), 0) if absf(v.x) >= absf(v.z) else Vector2i(0, signi(roundi(v.z)))
+	var q := Vector2i(f.y, f.x)
+	var h := k.zelle_bei(ego._fuss2d())
+	var ringe := ["laser", "plasmagel"]
+	for i in 2:
+		var mitte := h + f * (3 + 3 * i)
+		for z: Vector2i in [mitte - q * 2, mitte + q * 2]:
+			if k.inhalt(z) != Karte.FREI:
+				k.entferne(z)
+			k.setze(z, Karte.WALL)
+		for d in [-1, 0, 1]:
+			if k.inhalt(mitte + q * d) == Karte.WALL:
+				k.entferne(mitte + q * d)
+		if i == 0:
+			print("Holotor %s: %s" % [ringe[i], kit.tor.setzen_bei(mitte, ringe[i])])
+	kit.tor.abkling = 0.0
+	var f2 := ego.brakk.fortschritt
+	f2.gewaehlt = maxi(0, f2.ringe.find("plasmagel"))   # Gel an der Hand für das zweite Tor
+	var g := Gegner.new()
+	spiel.figuren.add_child(g)
+	g.start(spiel, k, "hund", 1.0, h + f * 8, k.erstes_ziel())
+	spiel.gegner.append(g)
+	g.position = k.mitte(h + f * 8)
+	g.max_leben = 1e6
+	g.leben = 1e6
+	g.set_process(false)
+	g.set_physics_process(false)
+	ego.nick = -0.13   # Blick auf den Boden in der zweiten Lücke (6 Felder vor dem Helden)

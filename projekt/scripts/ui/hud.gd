@@ -143,6 +143,9 @@ var _welle_zeile := ""             # Text statt Gegnerbildern (Endkampf, laufend
 var _gruppen: Array = []           # [Typ, Anzahl]
 var _welle_zusatz := ""            # Leben-Faktor, Wurf
 var _neu_text := ""
+var _akte: Control                 # 9.12. (Elitewellen, E-UI): Rundenleiste unter der Welleninsel
+var _akte_stand: Dictionary = {}
+var _akte_klein := false           # eingeklappt: nur die Striche
 var _tipp_titel := ""
 var _tipp_text := ""
 var _tipp_warnung := false
@@ -284,6 +287,13 @@ func _ready() -> void:
 	_gegenueber = _flaeche(_male_gegenueber)   # 25.11.: Phantom-Modus
 	_gegenueber.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_welle = _flaeche(_male_welle)
+	_akte = _flaeche(_male_akte)   # 9.12. (Elitewellen): Rundenleiste mit Akten und Bossen
+	_akte.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_akte.mouse_filter = Control.MOUSE_FILTER_STOP
+	_akte.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_akte_klein = not _akte_klein
+			_akte.accept_event())
 	_auftraege = _flaeche(_male_auftraege)   # 20.11. (Paul): Pauls Aufträge, oben links unter Leben und Budget
 	_tipp_oben = _flaeche(_male_tipp_oben)
 	_konsole = _flaeche(_male_konsole)
@@ -471,6 +481,8 @@ func aktualisiere(_delta: float) -> void:
 	_budget_text = "∞" if s.sandbox else str(s.budget)
 	_zins = s.zins_jetzt()
 	_beute_text = tr("Beute %d") % s.beute if Werte.PRAEMIE_AM_ENDE and not _bauphase else ""   # 29.11. B2: Zähler in der Welle
+	if not _bauphase and not s.sandbox:   # 9.12. (Paul): auch in der Welle sehen, was an Zinsen kommt (und dass ein Leck sie kostet)
+		_beute_text += ("  ·  " if _beute_text != "" else "") + (tr("Zinsen +%d") % _zins if _zins > 0 or s.leben >= s._leben_vor_runde else tr("Zinsen weg (Leck)"))
 	_gegenueber_info = s.phantom_partie.gegner_portrait()   # 25.11.
 	_gegenueber.visible = not _gegenueber_info.is_empty()
 
@@ -513,6 +525,9 @@ func aktualisiere(_delta: float) -> void:
 	_neu_text = ""
 	if _bauphase and s.phantom_modus == "":
 		_neu_text = Werte.ansage(s.welle)   # 20.11.: Szenario-Wellen bringen ihre eigene Ansage
+		var akt_text: String = s.elitewellen.ansage(s.welle)   # 9.12. (Elitewellen): Akt bzw. Boss der kommenden Runde
+		if akt_text != "":
+			_neu_text = akt_text + ("\n" + _neu_text if _neu_text != "" else "")
 	elif _bauphase and s.phantom_modus == "verteidigung" and not s.phantom_partie.trupps(s.welle).is_empty():
 		_neu_text = "Plan des Angreifers: " + Phantom.plan_text(s.phantom_partie.trupps(s.welle))
 
@@ -527,6 +542,7 @@ func aktualisiere(_delta: float) -> void:
 	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text, _fehler])
 	_bei_aenderung(_gegenueber, [_gegenueber_info, _fehler])
 	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler])
+	_bei_aenderung(_akte, [_akte_stand, _akte_klein, _fehler])
 	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung, _fehler])
 	for f: Control in [_tipp, _tipp_oben, _formen]:
 		_blende_auf(f)
@@ -589,6 +605,10 @@ func _aktualisiere_kacheln() -> void:
 			k.preis = "folgt"   # 19.11.: Figur des Anführers kommt in Schritt 2c – Slot [8] bis dahin gesperrt
 			k.preis_farbe = Stil.TEXT_BLASS
 			aus = true
+		elif typ == Karte.KOMMANDANT and s.kommandant != null and s.paul != null and s.paul.figur() != null:
+			k.preis = tr("Laden")   # 9.12. (Paul): Pauls Bild öffnet den Laden (nur in der Bauphase)
+			k.preis_farbe = Stil.GOLD
+			aus = phase != BAU
 		elif typ == Karte.KOMMANDANT and s.kommandant != null:
 			k.preis = "im Feld" if s.kommandant.klon_anzeige() == "" else tr("R in %d") % s.kommandant.klon_rest   # 25.11. (N2): Klonmaschine lädt
 			k.preis_farbe = Stil.TEXT_BLASS
@@ -648,6 +668,10 @@ func _aktualisiere_tipps() -> void:
 			_tipp_oben_titel = tr(str(b.get_meta("titel", "")))
 			_tipp_oben_text = tr(str(b.get_meta("tipp", "")))
 			_tipp_oben_x = b.position.x + b.size.x / 2.0
+	if _status.visible and not _angreifer and _status.get_global_rect().has_point(_status.get_global_mouse_position()):
+		_tipp_oben_titel = tr("Zinsen am Rundenende")   # 9.12. (Paul): erklären, woher die Zahl kommt
+		_tipp_oben_text = spiel.zins_erklaerung()
+		_tipp_oben_x = _status.position.x + _status.size.x / 2.0
 	if _neu.visible and _drueber(_neu):
 		_tipp_oben_titel = tr("Neu")
 		_tipp_oben_text = _neu_text
@@ -724,7 +748,7 @@ func _ordne_an() -> void:
 	if not _angreifer:
 		w += 14.0 + Stil.breite(_budget_text, Stil.GROSS) + 8.0
 		if _bauphase:
-			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite("+%d" % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer
+			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite(tr("Zinsen +%d") % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer; 9.12.: mit Wort
 		elif _beute_text != "":
 			w += Stil.breite(_beute_text, Stil.NORMAL) + 4.0
 	else:
@@ -753,6 +777,14 @@ func _ordne_an() -> void:
 	_welle.size = Vector2(ww, 36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0)
 	_welle.position = Vector2(roundf((BREITE - ww) / 2.0), RAND)
 	_neu.position = Vector2(_welle.position.x + ww + 5.0, RAND + 2.0)
+	# 9.12. (Elitewellen): Rundenleiste unter der Welleninsel
+	_akte_stand = spiel.elitewellen.leiste() if _welle.visible else {}
+	_akte.visible = not _akte_stand.is_empty()
+	if _akte.visible:
+		var runden := int(_akte_stand["runden"])
+		var aw := runden * AKTE_STRICH + 12.0
+		_akte.size = Vector2(aw, 12.0 if _akte_klein else 25.0)
+		_akte.position = Vector2(roundf((BREITE - aw) / 2.0), _welle.position.y + _welle.size.y + 3.0)
 	# 25.11.: Phantom-Gegner rechts neben Leben/Budget; wird es dort eng, unter die Zeile „Gegnerweg“
 	if _gegenueber.visible:
 		var gb := ceilf(maxf(38.0, Stil.breite(str(_gegenueber_info["name"]), Stil.KLEIN) + 14.0))
@@ -766,7 +798,8 @@ func _ordne_an() -> void:
 		var g := Stil.absatz_groesse(_tipp_oben_text, 200.0, Stil.KLEIN)
 		_tipp_oben.size = Vector2(ceilf(maxf(g.x, Stil.titel_breite(_tipp_oben_titel, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
 		if _tipp_oben_x < 0.0:
-			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), _welle.position.y + _welle.size.y + 7.0)
+			var unter_welle := _akte.position.y + _akte.size.y if _akte.visible else _welle.position.y + _welle.size.y   # 9.12.: unter der Rundenleiste
+			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), unter_welle + 7.0)
 		else:
 			_tipp_oben.position = Vector2(roundf(minf(_tipp_oben_x - _tipp_oben.size.x / 2.0, BREITE - RAND - _tipp_oben.size.x)), RAND + KNOPF_G + 8.0)
 			if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv():
@@ -1227,7 +1260,7 @@ func _male_status(ci: Control) -> void:
 		else:
 			ci.draw_rect(r.grow(-1.0), Color(0.07, 0.04, 0.18))
 	x += _zins_punkte() * 6.0 + 4.0
-	Stil.schreibe(ci, Vector2(x, y), "+%d" % _zins, Stil.NORMAL, Stil.GOLD)
+	Stil.schreibe(ci, Vector2(x, y), tr("Zinsen +%d") % _zins, Stil.NORMAL, Stil.GOLD)   # 9.12. (Paul): „+27“ allein war nicht klar
 
 
 func _auftrag_text(z: Dictionary) -> String:
@@ -1296,6 +1329,54 @@ func _male_welle(ci: Control) -> void:
 		x += Stil.schreibe(ci, Vector2(x, y + 2.0), "×%d" % g[1], Stil.NORMAL, Color.WHITE) + 6.0
 	if _welle_zusatz != "":
 		Stil.schreibe(ci, Vector2(x, y + 2.0), _welle_zusatz, Stil.KLEIN, Stil.KUPFER)
+
+
+const AKTE_STRICH := 9.0   # 9.12.: Breite je Runde in der Rundenleiste (UI-Pixel)
+
+## 9.12. (Elitewellen, E-UI): Rundenleiste – ein Strich je Runde (vergangen gedimmt, aktuell hell), Boss-Runden mit
+## Krone, darunter je Akt eine Klammer mit dem Gegnerbild (nur aufgedeckte Akte; künftige „?“). Klick klappt ein.
+func _male_akte(ci: Control) -> void:
+	_insel(ci)
+	var st := _akte_stand
+	if st.is_empty():
+		return
+	var runden := int(st["runden"])
+	var jetzt := int(st["aktuell"])
+	var bosse: Array = st["bosse"]
+	var x0 := 6.0
+	for r in range(1, runden + 1):
+		var x := x0 + (r - 1) * AKTE_STRICH
+		var boss: bool = bosse.has(r)
+		var farbe := Color(Stil.HOLO_TEXT, 0.35)
+		if r < jetzt:
+			farbe = Color(Stil.HOLO_TEXT, 0.6)
+		elif r == jetzt:
+			farbe = Color.WHITE
+		if boss:
+			farbe = Color(1.0, 0.35, 0.42, 0.5 if r < jetzt else 1.0)
+		var h := 6.0 if r != jetzt else 8.0
+		ci.draw_rect(Rect2(x + 2.0, 4.0 + (8.0 - h), AKTE_STRICH - 4.0, h), farbe)
+		if r == jetzt:
+			ci.draw_rect(Rect2(x + 1.0, 2.0, AKTE_STRICH - 2.0, 11.0), Color(Stil.LEUCHT, 0.8), false, 1.0)
+		if boss and r >= jetzt and not _akte_klein:
+			# Krone über dem Boss-Strich
+			var k := Vector2(x + AKTE_STRICH / 2.0, 3.0)
+			ci.draw_colored_polygon(PackedVector2Array([k + Vector2(-3, 1), k + Vector2(-3, -2), k + Vector2(-1.5, -0.5), k + Vector2(0, -3), k + Vector2(1.5, -0.5), k + Vector2(3, -2), k + Vector2(3, 1)]), Color("ffb347"))
+	if _akte_klein:
+		return
+	for a: Dictionary in st["akte"]:
+		var von := x0 + (int(a["start"]) - 1) * AKTE_STRICH + 1.0
+		var bis := x0 + (int(a["start"]) + int(a["laenge"]) - 1) * AKTE_STRICH - 1.0
+		var laeuft := jetzt >= int(a["start"]) and jetzt < int(a["start"]) + int(a["laenge"])
+		var kante := Color(Stil.KUPFER, 0.9 if laeuft else 0.45)
+		ci.draw_rect(Rect2(von, 14.0, bis - von, 1.0), kante)
+		ci.draw_rect(Rect2(von, 13.0, 1.0, 2.0), kante)
+		ci.draw_rect(Rect2(bis - 1.0, 13.0, 1.0, 2.0), kante)
+		var mitte := (von + bis) / 2.0
+		if str(a["typ"]) != "":
+			_gegner_bild(ci, str(a["typ"]), Rect2(Vector2(mitte - 5.0, 15.0), Vector2(10, 10)))
+		else:
+			Stil.schreibe_mittig(ci, Vector2(mitte, 20.0), "?", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
 
 
 ## Erstes Standbild eines Gegners (Blick nach rechts), eingepasst in `r`.

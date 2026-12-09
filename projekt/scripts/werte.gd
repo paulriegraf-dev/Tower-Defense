@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 102   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 103   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -789,7 +789,7 @@ const ANFUEHRER_WERTE := {
 	"sonde7": {"figur": "sonde7", "preis_fabrik": 0.5, "truppen_fest": 1, "preis_fabrik_stufe": 0.75, "fabrik_max_stufe": 4, "mg_stellung": true,
 		"turmarten": ["funk", "heil"], "gesperrt": ["generator"], "nachschub_stellungen": 0, "namhafte": true},   # 7.12. (Paul 7.12., S1): keine Gratis-Stellung; S2: namhafte Truppen. 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3 (vorher alle Türme bis Stufe 2)
 	"paul": {"figur": "paul", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 1.0, "start_leben": -5,
-		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL},   # 8.12. (Paul): Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel
+		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL, "turm_max_stufe": 4, "fabrik_max_stufe": 4},   # 8.12. (Paul): Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel. 9.12. (Paul): alle Stufen der anderen Helden – Turm Stufe 4 (wie Irrtürmer) und Fabrik Stufe 4 / Elite (wie Sonde 7, ohne Namhafte), zum normalen Preis
 }
 ## 8.12. (Paul, „so what“): umgedrehte Staffel – je mehr auf dem Konto, desto höher der Satz (Platzhalter, nach
 ## Playtest anpassen). Dazu PAUL_ZINS_PLUS aus dem Perk „Zinseszins“ (paul.gd) auf jeden Satz.
@@ -1439,8 +1439,8 @@ const ANFUEHRER_EGO := {
 			"C": "feld", "shift": "tumble", "leertaste": "sprung"},
 		"kit": ["Zwei Pistolen, Ladestrahl, Lichtsäule", "Lichttreppe, Anker, Rolle, Doppelsprung", "Ring-Signatur: Zeitlupe je Ring"]},
 	"irrtuermer": {"leben": 0.9, "tempo": 1.0,
-		"ab": {"tumble": 2, "hierher": 2, "hack": 3, "ueberladen": 4, "ringtausch": 6, "cockpit": 7},   # 7.12. (B3): Cockpit statt Aufsatz
-		"tasten": {"links": "prellbolzen", "rechts": "hack", "Q": "ueberladen", "E": "treppe", "R": "cockpit", "V": "ringtausch", "X": "hierher",
+		"ab": {"tumble": 2, "hierher": 2, "hack": 3, "ueberladen": 4, "holotor": 6, "cockpit": 7},   # 7.12. (B3): Cockpit statt Aufsatz; 9.12. (Paul): Holotor statt Ringtausch
+		"tasten": {"links": "prellbolzen", "rechts": "hack", "Q": "ueberladen", "E": "treppe", "R": "cockpit", "V": "holotor", "X": "hierher",
 			"C": "feld", "shift": "tumble", "leertaste": "sprung"},
 		"kit": ["Prellbolzen und Hack auf Türme", "Begleitturm PliPlop rollt mit", "Ring-Signatur: zwei Ringsätze (je 4) + Verbund"]},
 	"sonde7": {"leben": 0.8, "tempo": 1.05,
@@ -1453,7 +1453,7 @@ const ANFUEHRER_EGO := {
 const EGO_AKTIONEN := {
 	"pistolen": "Pistolen", "lanze": "Ladestrahl (halten)", "anker": "Lichtanker", "treppe": "Lichttreppe / -brücke", "ulti": "Klonmaschine",
 	"zeitlupe": "Zeitlupe", "saeule": "Lichtsäule", "feld": "Ringfeld (Bauphase)", "tumble": "Rolle", "sprung": "Springen",
-	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Zufallsturm)", "ringtausch": "Ringtausch",
+	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Zufallsturm)", "holotor": "Holotor",
 	"hierher": "Hierher! / Folgen",
 	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",   # 7.12. (B1)
 	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "schub": "Schub", "schweben": "Schweben (halten)",
@@ -1574,6 +1574,52 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ## (Einheiten im Text, {w} = Wert auf der aktuellen Stufe); vorbild: woran es sich orientiert. Auch die Übersicht [I]
 ## liest diese Tabelle.
 const RING_SPELL_JE_STUFE := 0.25
+## 9.12. (Paul): Holotor des Irrtürmers ([V], ersetzt den Ringtausch) – HoloTore. Der aktive Ring der Hand beim Setzen
+## bestimmt Wirkung und Ziel: „gegner“ (wer durchläuft, bekommt einen Nachteil), „geschoss“ (Bolzen und PliPlop-Schüsse,
+## die durchfliegen, werden stärker), „verbuendete“ (Irrtürmer, PliPlop, Truppen, die durchlaufen, bekommen einen Vorteil).
+## Werte auf Ringstufe 1, je Stufe +RING_SPELL_JE_STUFE. Tore blockieren nichts und verschwinden nicht von selbst, nutzen
+## sich aber ab (Ladung, „verschleiss“ je Auslösung). Paare: zwei Tore mit verschiedenen Ringen, mindestens „abstand“
+## Felder auseinander, wenn ihre Zustände auf demselben Gegner, Geschoss oder Treffer zusammenkommen. Platzhalter.
+const HOLOTOR := {
+	"max": 3, "abkling": 4.0, "ladung": 30.0, "abstand": 3.0, "breite": 3, "weite": 8, "sperre": 1.5, "zustand_sek": 4.0,
+	"verschleiss": {"gegner": 1.0, "geschoss": 0.25, "verbuendete": 0.5},
+	"ringe": {
+		"plasmagel": {"ziel": "gegner", "art": "bremse", "wert": 2.0, "text": "Gegner, die durchlaufen, sind {w} s gebremst."},
+		"brandfeld": {"ziel": "gegner", "art": "brennt", "wert": 100.0, "text": "Gegner fangen Feuer: {w} % Bolzenschaden über 3 s."},
+		"markierung": {"ziel": "gegner", "art": "mark", "wert": 4.0, "text": "Gegner sind {w} s markiert (nehmen mehr Schaden)."},
+		"minigun": {"ziel": "gegner", "art": "schredder", "wert": 60.0, "text": "Schredder: Gegner nehmen beim Durchgang {w} % Bolzenschaden."},
+		"laser": {"ziel": "geschoss", "art": "mal", "wert": 30.0, "text": "Bolzen und PliPlop-Schüsse, die durchfliegen: +{w} % Schaden."},
+		"durchschuss": {"ziel": "geschoss", "art": "durch", "wert": 60.0, "text": "Geschosse, die durchfliegen, gehen durch einen Gegner mehr ({w} % Schaden)."},
+		"abpraller": {"ziel": "geschoss", "art": "sprung", "wert": 50.0, "text": "Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter ({w} % Schaden)."},
+		"feuerteam": {"ziel": "verbuendete", "art": "takt", "wert": 25.0, "text": "Wer durchläuft (du, PliPlop, Truppen), feuert 4 s {w} % schneller."},
+		"bollwerk": {"ziel": "verbuendete", "art": "schild", "wert": 30.0, "text": "Wer durchläuft, nimmt 4 s {w} % weniger Schaden (Truppen: {w} Schild)."},
+	},
+	"paare": {
+		"brandfeld+plasmagel": {"name": "Dampf", "art": "dampf", "wert": 150.0, "text": "Gegner gebremst und brennend: Dampfstoß mit {w} % Bolzenschaden im Umkreis von 1 Feld."},
+		"markierung+plasmagel": {"name": "Fangnetz", "art": "fangnetz", "wert": 2.0, "text": "Gegner markiert und gebremst: {w} s länger gebremst."},
+		"brandfeld+minigun": {"name": "Funkenflug", "art": "funkenflug", "wert": 60.0, "text": "Brennt und geschreddert: das Feuer springt auf 2 Nachbarn über ({w} % Bolzenschaden)."},
+		"markierung+minigun": {"name": "Zielschredder", "art": "schredder_mark", "wert": 100.0, "text": "Der Schredder trifft markierte Gegner {w} % härter."},
+		"durchschuss+laser": {"name": "Glühbohrer", "art": "", "wert": 0.0, "text": "Geschoss durch beide Tore: der Durchschlag behält den vollen Schaden."},
+		"abpraller+laser": {"name": "Kettenglut", "art": "", "wert": 0.0, "text": "Geschoss durch beide Tore: der Sprung trifft mit vollem Schaden."},
+		"abpraller+durchschuss": {"name": "Querschläger", "art": "", "wert": 0.0, "text": "Geschoss durch beide Tore: springt zweimal weiter."},
+		"brandfeld+laser": {"name": "Zündung", "art": "", "wert": 50.0, "text": "Laser-Geschoss auf einen Gegner aus dem Brandtor: +{w} % Schaden."},
+		"abpraller+markierung": {"name": "Zielsprung", "art": "", "wert": 0.0, "text": "Sprung-Geschoss auf einen Gegner aus dem Zieltor: springt einmal mehr."},
+		"feuerteam+markierung": {"name": "Treibjagd", "art": "", "wert": 25.0, "text": "Du oder PliPlop aus dem Feuerteam-Tor: Treffer auf markierte Gegner +{w} %."},
+		"bollwerk+plasmagel": {"name": "Stellung", "art": "", "wert": 3.0, "text": "Du oder PliPlop aus dem Bollwerk-Tor: Treffer auf gebremste Gegner geben PliPlop {w} Leben."},
+	},
+}
+
+
+static func holotor_text(ring: String, stufe: int = 1) -> String:
+	var e: Dictionary = (HOLOTOR["ringe"] as Dictionary).get(ring, {})
+	return ring_spell_text(e, stufe) if not e.is_empty() else ""
+
+
+static func holotor_paar_text(schl: String) -> String:
+	var e: Dictionary = (HOLOTOR["paare"] as Dictionary).get(schl, {})
+	return ring_spell_text(e, 1) if not e.is_empty() else ""
+
+
 const RING_SPELLS := {
 	"irrtuermer": {
 		"hack": {
@@ -1604,15 +1650,6 @@ const RING_SPELLS := {
 			"markierung": {"art": "pp_weite", "wert": 1.0, "text": "Am Haltepunkt reicht PliPlop {w} Feld weiter.", "vorbild": "Team Fortress 2 (Sentry auf der Anhöhe)"},
 			"plasmagel": {"art": "ankunft_bremse", "wert": 2.5, "text": "Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern {w} s gebremst.", "vorbild": "Hades (Dionysos)"},
 			"brandfeld": {"art": "ankunft_brand", "wert": 1.0, "text": "Bei der Ankunft brennt der Boden ({w} Feld Umkreis).", "vorbild": "Binding of Isaac (Brandspur)"},
-		},
-		"ringtausch": {
-			# 9.12. (Paul: Ringvorschlag 2b): Ziel, Sprung, Brand
-			"markierung": {"art": "tausch_mark", "wert": 4.0, "text": "Der Tausch markiert Gegner um Irrtürmer und PliPlop (2 Felder) {w} s.", "vorbild": "Path of Exile (Mark-Fluch)"},
-			"abpraller": {"art": "pp_zu_dir", "wert": 0.0, "text": "PliPlop springt beim Tausch zu dir.", "vorbild": "Overwatch (Winston: Sprung)"},
-			"brandfeld": {"art": "tausch_brand", "wert": 1.0, "text": "Um Irrtürmer und PliPlop brennt der Boden ({w} Feld Umkreis).", "vorbild": "Binding of Isaac (Brandspur)"},
-			"feuerteam": {"art": "tausch_takt", "wert": 25.0, "text": "Nach dem Tausch feuern Irrtürmer und PliPlop 3 s {w} % schneller.", "vorbild": "Warframe (Tactical Reload)"},
-			"bollwerk": {"art": "pp_heilen", "wert": 15.0, "text": "Der Tausch heilt PliPlop um {w} % seines Lebens.", "vorbild": "Hades (Gabe beim Wechsel)"},
-			"plasmagel": {"art": "tausch_bremse", "wert": 1.5, "text": "Der Tausch bremst Gegner um Irrtürmer und PliPlop (1,5 Felder) {w} s.", "vorbild": "Hades (Demeter)"},
 		},
 		"cockpit": {   # 7.12. (B3): vorher „aufsatz“ – gilt sinngemäß für das Cockpit
 			# 9.12. (Paul: Ringvorschlag 2b): Sprung, Brand, Gel
@@ -2009,8 +2046,157 @@ const HERAUSFORDERUNGEN: Array = [
 	["keine_fabriken", "Keine Fabriken", "Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort."],
 	["doppelt", "Doppelte Gegner, doppeltes Geld", "Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt."],
 	["mauern_fest", "Mauern fest", "Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen."],
+	["elitewellen", "Elitewellen", "Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."],   # 9.12. (Paul)
 ]
 static var herausforderung := ""
+
+
+# --- 9.12. (Paul): Elitewellen (scripts/elitewellen.gd, Entwurf claude/Elitewellen-Entwurf-04-12.md) ---------------------
+## Vier Akte: R3–6, 7–10, 11–14, 15–18, Boss in der letzten Runde jedes Akts. Die feste Welle bleibt, der Akt legt sich
+## darüber (Special für alle des Typs, Zusatztrupps obendrauf, Boss). Alle Zahlen Platzhalter („Spice zuerst“).
+const ELITE_AKT_START: Array[int] = [3, 7, 11, 15]
+const ELITE_AKT_LAENGE: int = 4
+## Pools je Akt (ohne Wiederholung in einer Partie). Leere Pools = alle noch freien Typen.
+const ELITE_POOLS: Array = [
+	["hund", "fahne", "sphaere", "sprenger"],
+	["schild", "sani", "rauch", "sprenger", "fahne"],
+	["schild", "sani", "rauch", "belagerung", "hund"],
+	["schwarm", "belagerung", "sphaere", "hund"],
+]
+## Gebaute Akte (die übrigen kommen mit E2–E4; bis dahin zieht der Randomizer nur aus diesen).
+static var ELITE_GEBAUT: Array[String] = ["hund", "schild", "sprenger", "sani", "sphaere", "fahne", "rauch", "belagerung", "schwarm"]   # E1: Hund; E2: Schild, Sprenger, Sani; E3: Sphäre, Fahne, Rauchwerfer; E4: Belagerung, Schwarm
+const ELITE_AKTE := {
+	"hund": {"name": "Rudel", "special": "galopp", "special_name": "Galopplauf",
+		"special_text": "Hunde springen bis zu dreimal über Erdwälle.",
+		"boss": "Spawner-Hund", "boss_text": "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Sein Biss trifft alles um ihn.",
+		"boss_start": 0.0},
+	# E2 (9.12.)
+	"schild": {"name": "Schildwall", "special": "rammbock_l", "special_name": "Rammbock", "special_text": "Jeder Schildträger stößt einmal die Bodentruppen vor sich ein Feld zurück (Stellungen bleiben).",
+		"boss": "Wall", "boss_text": "Ein riesiger Schildträger mit Frontschild und Panzerung 6. Alle 12 s ein Sturmstoß: alles in 2 Feldern fliegt zurück, die Hunde dahinter sprinten.", "boss_start": 0.0},
+	"sprenger": {"name": "Pioniere", "special": "pionier", "special_name": "Pionier", "special_text": "Sprenger überleben ihre Ladung (drei je Pionier); eine an einer Fabrik legt sie lahm. Ab Runde 2 wirft die Stein-Schleuder weiter auf Fabriken.",
+		"boss": "Bohrmeister", "boss_text": "Kommt zur Rundenmitte und sprengt alle 6 s die Wälle auf seinem Weg, auch gepanzerte, zwei Felder tief. Die Trümmer halten deine Truppen 10 s auf.", "boss_start": 45.0, "boss_mitte": true},
+	"sani": {"name": "Lazarett", "special": "feldarzt", "special_name": "Feldarzt", "special_text": "Sanitäter heilen auf 4 Felder und tragen einen kleinen Schild, der sich nach 6 s ohne Treffer erneuert.",
+		"boss": "Chefarzt", "boss_text": "Kommt zur Rundenmitte: heilt alle 10 s die Gegner um sich und holt alle 20 s die letzten drei Gefallenen zurück – die vor ihm zuerst.", "boss_start": 45.0, "boss_mitte": true},
+	# E3 (9.12.)
+	"sphaere": {"name": "Feuerlinie", "special": "splitter", "special_name": "Splitterschuss", "special_text": "Treffer der Battlesphären auf Bodentruppen streifen alles im Umkreis; gegen Stellungen bleibt es ein Einzeltreffer.",
+		"boss": "Belagerer", "boss_text": "Eine riesige Battlesphäre hinter zwei Schildträgern: schießt nur auf Gebäude (Reichweite 5), ihre Splitter treffen die Gebäude daneben. Alle 15 s markiert sie ein Ziel – 3 s später schlagen alle Sphären dort ein.", "boss_start": 0.0},
+	"fahne": {"name": "Rausch", "special": "banner", "special_name": "Kriegsbanner", "special_text": "Beim ersten Kontakt pflanzt der Fahnenträger sein Banner: 6 s laufen und schlagen die Gegner im Umkreis 3 schneller.",
+		"boss": "Bannerträger", "boss_text": "Großbanner: alle Gegner um ihn sind schneller, alle 12 s ein Schlachtruf mit doppeltem Tempo. Erreicht er einen Checkpoint, fällt der sofort.", "boss_start": 4.0},
+	"rauch": {"name": "Granaten", "special": "granaten", "special_name": "Granatgürtel", "special_text": "Jeder Rauchwerfer trägt eine Sorte: Rauch (grau), Gas (grün), Kleber (gelb), Schall (violett) oder Aufputsch (rot).",
+		"boss": "Grenadier", "boss_text": "Wirft alle 2,5 s eine Granate, alle Sorten im Wechsel, Reichweite 7. Alle 15 s eine EMP-Granate: Türme in der Fläche schweigen 3 s, Fabriken stehen 3 s.", "boss_start": 0.0},
+	# E4 (9.12.)
+	"belagerung": {"name": "Wallsturm", "special": "kapern", "special_name": "Kaperturm", "special_text": "Legen Myr-Drohnen einen Turm lahm, kapern sie ihn 8 s: er schießt kupfern auf deine Truppen (einmal je Turm und Runde).",
+		"boss": "Festung", "boss_text": "Ein gepanzerter Riese (Panzerung 6, sehr langsam): dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere; schlägt um sich, wenn Truppen nah sind.", "boss_start": 0.0},
+	"schwarm": {"name": "Zerfall", "special": "drohnenwurf", "special_name": "Drohnenwurf", "special_text": "Stirbt ein Schwarmgeist, schleudert er seine Drohnen bis 3 Felder weit, auch über Wälle; die Landepunkte blinken kurz vorher.",
+		"boss": "Schwarmmutter", "boss_text": "Wirft alle 15 s zwei Drohnen. Stirbt sie, fliegen sechs Drohnen nach hinten, und jede zerfällt noch einmal in zwei kleine (ohne Beute).", "boss_start": 0.0},
+}
+## Zusatztrupps je Akt-Runde: so viele Gegner mehr je Akt-Position (1–4).
+const ELITE_ZUSATZ_JE_AKT: int = 1
+## Boss
+const ELITE_BOSS_LEBEN := {"hund": 30.0, "schild": 10.0, "sprenger": 28.0, "sani": 16.0, "sphaere": 14.0, "fahne": 8.0, "rauch": 15.0, "belagerung": 6.0, "schwarm": 7.0}          # × Grundleben des Typs (vor Rundenfaktor)
+const ELITE_BOSS_PANZER := {"hund": 3.0, "schild": 6.0, "sprenger": 4.0, "sani": 3.0, "sphaere": 3.0, "fahne": 2.0, "rauch": 3.0, "belagerung": 6.0, "schwarm": 4.0}
+const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.8, "sprenger": 0.7, "sani": 0.9, "sphaere": 0.8, "fahne": 0.52, "rauch": 0.8, "belagerung": 0.67, "schwarm": 1.0}           # × Tempo des Typs
+const ELITE_BOSS_GROESSE: float = 1.75
+const ELITE_BOSS_BEUTE_ANTEIL: float = 0.25        # Beute des Bosses = so viel der Prämien der festen Welle
+## Hund
+const GALOPP_SPRUENGE: int = 3
+const GALOPP_DUCKEN: float = 0.45
+const GALOPP_FLUG: float = 0.45
+const GALOPP_ABKLING: float = 2.5
+const SPAWNER_TAKT: float = 4.0                    # Spawner-Hund: alle so viele Sekunden …
+const SPAWNER_MAX_LEBEND: int = 10   # höchstens so viele gerufene Hunde leben zugleich
+const SPAWNER_ANZAHL: int = 2                      # … so viele Hunde (ohne Beute)
+const SPAWNER_BISS_SCHADEN: float = 24.0
+const SPAWNER_BISS_RADIUS: float = 1.0             # Felder: der Biss trifft alle Bodentruppen hier
+const SPAWNER_BISS_ABKLING: float = 1.8
+const SPAWNER_BISS_ANSAGE: float = 0.4
+const KATAPULT_SALVE_ERST: float = 12.0            # Hunde-Akt V3: erste Salve nach so vielen Sekunden …
+# E2 (9.12.): Schild, Sprenger, Sani
+const RAMMBOCK_L_STOSS: float = 1.0               # Schild-Akt: Rammbock light stößt ein Feld (die Myriaden-Elite zwei)
+const WALL_STOSS_TAKT: float = 12.0               # Boss Wall: Sturmstoß alle so viele Sekunden …
+const WALL_STOSS_ANSAGE: float = 1.0              # … mit so langer Ansage …
+const WALL_STOSS_WEIT: float = 2.0                # … alles am Boden in so vielen Feldern …
+const WALL_STOSS_WEG: float = 2.0                 # … fliegt so weit zurück
+const WALL_SPRINT_WEIT: float = 4.0               # Hunde in diesem Umkreis sprinten …
+const WALL_SPRINT_SEK: float = 2.5
+const WALL_SPRINT_TEMPO: float = 1.6
+const PIONIER_LADUNGEN: int = 3
+const PIONIER_ZUENDUNG: float = 2.0               # Zündschnur am Wall …
+const PIONIER_ZUENDUNG_FABRIK: float = 4.0        # … an einer Fabrik
+const PIONIER_RUECKZUG: float = 2.0               # Felder zurück nach der Ladung
+const PIONIER_ABKLING: float = 8.0
+const PIONIER_FABRIK_WEIT: float = 3.0            # eine Fabrik so nah an ihm: die nimmt er (höchstens eine je Pionier)
+const STEIN_FABRIK_PLUS: float = 3.0              # Sprenger-Akt ab V2 und Boss-Runde: Stein-Schleuder reicht so viel weiter auf Fabriken …
+const STEIN_FABRIK_ANSAGE: float = 2.0            # … und markiert das Landefeld so lange vorher
+const BOHR_TAKT: float = 6.0
+const BOHR_ANSAGE: float = 1.0
+const BOHR_TIEFE: int = 2
+const TRUEMMER_SEK: float = 10.0
+const TRUEMMER_TEMPO: float = 0.35                # eigene Truppen auf Trümmern
+const FELDARZT_WEIT: float = 4.0
+const FELDARZT_SCHILD: float = 40.0
+const FELDARZT_ERNEUERN: float = 6.0
+const CHEFARZT_LAZARETT_TAKT: float = 10.0
+const CHEFARZT_BELEBEN_TAKT: float = 20.0
+const CHEFARZT_BELEBEN_ANZAHL: int = 3
+const CHEFARZT_BELEBEN_ANSAGE: float = 1.5
+const CHEFARZT_BELEBEN_WEIT: float = 6.0
+# E3 (9.12.): Sphäre, Fahne, Rauchwerfer
+const SPLITTER_RADIUS: float = 0.8                # Felder um die getroffene Bodentruppe …
+const SPLITTER_ANTEIL: float = 0.5                # … so viel des Treffers für die anderen
+const BELAGERER_WEIT: float = 5.0
+const BELAGERER_MARKE_TAKT: float = 15.0
+const BELAGERER_MARKE_ANSAGE: float = 3.0
+const BELAGERER_EINSCHLAG: float = 40.0           # je lebender Sphäre beim Einschlag auf der Marke
+const BANNER_WEIT: float = 3.0
+const BANNER_SEK: float = 6.0
+const BANNER_PLUS: float = 0.3                    # +30 % Lauf- und Angriffstempo
+const BANNER_HALT: float = 1.0
+const TEMPO_DECKEL: float = 2.0                   # Rausch (Banner, Schlachtruf, Sprint, Aufputsch) höchstens × so schnell wie die Art
+const AURA_WEIT: float = 4.0                      # Bannerträger
+const AURA_PLUS: float = 0.2
+const SCHLACHTRUF_TAKT: float = 12.0
+const SCHLACHTRUF_ANSAGE: float = 1.0
+const SCHLACHTRUF_SEK: float = 4.0
+const SCHLACHTRUF_MAL: float = 2.0
+const GRANATE_RADIUS: float = 1.2
+const GRANATE_SEK: float = 5.0
+const GRANATE_ANSAGE: float = 0.7                 # Landefeld so lange vorher in der Farbe der Sorte
+const GRANATE_FARBEN := {"rauch": Color(0.75, 0.75, 0.78), "gas": Color(0.35, 0.95, 0.35), "kleber": Color(1.0, 0.85, 0.2), "schall": Color(0.7, 0.4, 1.0), "aufputsch": Color(1.0, 0.3, 0.3), "emp": Color(0.35, 0.7, 1.0)}
+const GAS_DPS: float = 6.0
+const KLEBER_SEK: float = 3.0
+const SCHALL_TAKT: float = 0.75                   # Verteidiger im Schall feuern so viel so oft …
+const SCHALL_SCHADEN: float = 0.85                # … und treffen so stark
+const AUFPUTSCH_TEMPO: float = 1.25
+const AUFPUTSCH_SCHADEN: float = 1.15
+const GRENADIER_WEIT: float = 7.0
+const GRENADIER_TAKT: float = 2.5
+const GRENADIER_RADIUS: float = 1.0               # höchstens 2×2 Felder
+const EMP_TAKT: float = 15.0
+const EMP_ANSAGE: float = 1.5
+const EMP_SEK: float = 3.0
+const EMP_RADIUS: float = 1.5
+# E4 (9.12.): Belagerung, Schwarm
+const KAPER_SEK: float = 8.0
+const KAPER_TAKT: float = 1.0
+const KAPER_SCHADEN: float = 0.6                  # × Schaden des Turms
+const FESTUNG_DOCK_SEK: float = 2.0
+const FESTUNG_DOCK_DROHNEN: int = 6
+const FESTUNG_NACH_TAKT: float = 20.0
+const FESTUNG_NACH_DROHNEN: int = 2
+const FESTUNG_SCHLAG_WEIT: float = 1.2
+const FESTUNG_SCHLAG_ANSAGE: float = 1.0
+const FESTUNG_SCHLAG_SCHADEN: float = 30.0
+const FESTUNG_SCHLAG_TAKT: float = 4.0
+const DROHNENWURF_WEIT: float = 3.0
+const DROHNENWURF_AKT4: int = 4                   # im vierten Akt vier statt drei Drohnen
+const DROHNENWURF_ANSAGE: float = 0.5
+const MUTTER_PULS_TAKT: float = 15.0
+const MUTTER_PULS: int = 2
+const MUTTER_TOD: int = 6
+const MUTTER_TEILT: int = 2
+const KLEIN_LEBEN: float = 0.5
+const KATAPULT_SALVE_SPAET: float = 45.0           # … die zweite bei Einnahme eines Checkpoints, sonst spätestens hier
 
 
 static func herausforderung_name(schluessel: String) -> String:
@@ -2643,19 +2829,24 @@ const FIGUR_IRRTUERMER := {
 	"e": {"abkling": 6.0},   # PliPlop rufen und abstellen
 	"r": {"sek": 10.0, "takt": 2.0, "weite": 1.5, "groesse": 1.15},   # Großer Plop: alle PliPlops, einmal je Runde
 }
-## 8.12. (Paul): Paul als Figur – keine Waffe, sammelt Kleingeld (Münzen besiegter Gegner), kostet nur PAUL_FIGUR_PREIS.
+## 8.12. (Paul): Paul als Figur, kostet nur PAUL_FIGUR_PREIS. 9.12. (Paul): kämpft jetzt (Münzschnipsen, Schmiergeld,
+## Koffer-Wurf), langsamer (vorher 2,6 – bei Tempo ×3 kaum zu steuern), ruhiges Stehen (Blatt, keine Höhen-Atmung).
+## "je_titel": Münzschaden je Beförderung. "bauzeit": so lange baut er einen Laden-Bau (Spielsekunden).
 const FIGUR_PAUL := {
-	"name": "Paul", "blatt": "res://assets/neu/anfuehrer/paul.png", "zelle": 56, "bilder": [4, 8, 8, 8, 8, 8],
-	"angriff_dauer": 0.6, "massstab": 1.5, "schussfarbe": "ffd34d", "kernfarbe": "856391", "faehigkeit": "",
-	"leben": 260.0, "tempo": 2.6, "reichweite": 0.0, "schaden": 0.0, "abklingzeit": 1.0,
-	"muendung": Vector2(12, -14), "wall_bonus": 0.0, "atmen": 0.02,
-	"faehigkeit_sek": [0.6, 0.7, 0.8],
+	"name": "Paul", "blatt": "res://assets/neu/anfuehrer/paul.png", "zelle": 56, "bilder": [4, 8, 7, 8, 8, 8, 8],
+	"angriff_dauer": 0.55, "massstab": 1.5, "schussfarbe": "ffd34d", "kernfarbe": "856391", "faehigkeit": "",
+	"leben": 300.0, "tempo": 1.8, "reichweite": 3.0, "schaden": 8.0, "abklingzeit": 0.9, "je_titel": 0.15,
+	"muendung": Vector2(11, -32), "wall_bonus": 0.0, "atmen": 0.0, "stehen_sek": 2.8, "bauzeit": 1.5,
+	"faehigkeit_sek": [0.9, 0.8, 0.8],
 	"kleingeld": {"sek": 6.0, "anteil": 0.5, "greifen": 0.7},   # Münze liegt 6 s, halbe Prämie, aufheben im Umkreis 0,7 Felder
-	"q": {"sek": 3.0, "mal": 2.0, "abkling": 10.0},             # Sprint
-	"e": {"sek": 2.0, "weite": 0.9, "stoss": 1.2, "abkling": 8.0},   # Push-Koffer
+	"q": {"radius": 2.2, "sek": 3.0, "schutz": 2.0, "anteil": 0.03, "min_preis": 10, "abkling": 16.0},   # Schmiergeld
+	"e": {"weite": 4.5, "flug": 0.55, "radius": 1.3, "schaden": 45.0, "muenzen": 3, "muenz_wert": 4, "abkling": 12.0},   # Koffer-Wurf
 	"r": {},                                                     # Reality Shift (einmal je Partie)
 }
 const PAUL_FIGUR_PREIS := 150
+## 9.12. (Paul: „Eliten- und Bossankündigungen nicht blitzschnell, ruhig ein paar Sekunden mit Klang und Anzeige“):
+## so lange steht das Banner (echte Sekunden, mit „ACHTUNG“-Vorlauf).
+const ELITE_BANNER_SEK := 5.5
 const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul": FIGUR_PAUL}
 ## Brakk-Mode nach dem Playtest (19.11., Paul): Gegner kommen gegen Bodentruppen besser durch.
 const BRAKK_BODEN_SCHADEN := 1.5       # Gegner machen gegen Truppen am Boden so viel mehr Schaden (Stellungen, Bauten, Brakk: normal)
@@ -2793,7 +2984,7 @@ const HERAUSFORDERER_ANSAGE_SEK := 10.0   # so lange vorher meldet sich Sonde 7
 const HERAUSFORDERER_ABSTAND := Vector2(10.0, 12.0)   # so weit vor Brakk kommt er an (Felder, von-bis)
 const HERAUSFORDERER_PAUSE_MAX := 90.0    # ohne Lichtwand ruht der Fahrplan höchstens so lange; dann kommen die Jagdtrupps zurück (F1: mit Lichtwand ruht er, bis sie fällt)
 const HERAUSFORDERER_SCHONFRIST := 5.0    # F1 (26.11., Paul): nach dem Duell so lange keine neue Welle
-const HERAUSFORDERER_TAFEL_SEK := 3.5
+const HERAUSFORDERER_TAFEL_SEK := 5.0   # 9.12. (Paul): Bossankündigung ruhiger (vorher 3,5)
 const HERAUSFORDERER_MUSIK_DB := -80.0    # C1: die Musik ist während der Herausforderung aus (vorher -9); dafür die Erscheinungsmusik
 static var HERAUSFORDERER_LEBEN_MAL := 6.0     # sein Leben: so oft Brakks Maximalleben beim Auftritt
 static var HERAUSFORDERER_TREFFER_ANTEIL := 0.182   # jeder seiner Treffer: so viel von Brakks Maximalleben – der 6. fällt ihn (ohne Wallring)

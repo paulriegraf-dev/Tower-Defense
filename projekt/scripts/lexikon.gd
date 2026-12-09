@@ -1288,7 +1288,7 @@ func _baue_daten() -> void:
 		]})
 	# 7.12. (Paul 7.12., F1): Figuren der Anführer Sonde 7 und Irrtürmer (Slot [8], einmal je Partie)
 	var sd: Dictionary = W.FIGUR_SONDE7
-	truppen.append({"name": tr("Sonde 7 (Figur)"), "unter": tr("Figur von Sonde 7, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(sd),
+	truppen.append({"name": tr("Sonde 7"), "unter": tr("Figur von Sonde 7, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(sd),
 		"werte": [[tr("Leben"), _z(sd["leben"])], [tr("Tempo"), _z(sd["tempo"])], [tr("Reichweite"), _z(sd["reichweite"])], [tr("Schaden"), _z(sd["schaden"])], [tr("Angriff alle"), _z(sd["abklingzeit"]) + " s"]],
 		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
 			tr("[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
@@ -1298,7 +1298,7 @@ func _baue_daten() -> void:
 			tr("[R] Schweben, einmal je Runde: %s s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (%s Schaden) auf die dichteste Gruppe.") % [_z(sd["r"]["sek"]), _z(sd["r"]["schaden"])],
 			tr("Fällt sie, kommt sie zur nächsten Runde wieder.")]]]})
 	var idt: Dictionary = W.FIGUR_IRRTUERMER
-	truppen.append({"name": tr("Irrtürmer (Figur)"), "unter": tr("Figur des Irrtürmers, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(idt),
+	truppen.append({"name": tr("Irrtürmer"), "unter": tr("Figur des Irrtürmers, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(idt),
 		"werte": [[tr("Leben"), _z(idt["leben"])], [tr("Tempo"), _z(idt["tempo"])], [tr("Reichweite"), _z(idt["reichweite"])], [tr("Schaden"), _z(idt["schaden"])], [tr("Angriff alle"), _z(idt["abklingzeit"]) + " s"]],
 		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
 			tr("[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
@@ -1307,6 +1307,10 @@ func _baue_daten() -> void:
 			tr("[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause %s s.") % _z(idt["e"]["abkling"]),
 			tr("[R] Großer Plop, einmal je Runde: %s s lang alle PliPlops doppelt so schnell und weiter.") % _z(idt["r"]["sek"]),
 			tr("Fällt er, kommt er zur nächsten Runde wieder.")]]]})
+	var pf: Dictionary = W.FIGUR_PAUL   # 9.12. (Paul): Paul als Figur auch in der Truppenübersicht
+	truppen.append({"name": tr("Paul"), "unter": tr("Figur von Paul, einmal je Partie"), "marke": "%d · [8]" % W.PAUL_FIGUR_PREIS, "bild": _figur(pf),
+		"werte": [[tr("Leben"), _z(pf["leben"])], [tr("Tempo"), _z(pf["tempo"])], [tr("Reichweite"), _z(pf["reichweite"])], [tr("Schaden"), _z(pf["schaden"])], [tr("Angriff alle"), _z(pf["abklingzeit"]) + " s"]],
+		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, _paul_figur_texte()]]})
 	var pilot: Dictionary = W.EINHEITEN["pilot"]
 	truppen.append({"name": "Pilot", "unter": "bemannt Batterien", "marke": "Pilotenfabrik", "marke_farbe": Stil.LEUCHT, "bild": _figur(pilot),
 		"werte": [["Leben", _z(pilot["leben"])], ["Tempo", _z(pilot["tempo"])]],
@@ -1538,6 +1542,22 @@ func _budget_abschnitte() -> Array:
 	return a
 
 
+## 9.12. (Paul): Figur Paul – Münzschnipsen, Schmiergeld, Koffer-Wurf, Reality Shift, selbst bauen.
+func _paul_figur_texte() -> Array:
+	var pf: Dictionary = Werte.FIGUR_PAUL
+	var q: Dictionary = pf["q"]
+	var e: Dictionary = pf["e"]
+	return [
+		tr("[8] mit Anführer Paul (ab Runde %d, %d Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.") % [Werte.WAELLE_AB_WELLE, Werte.PAUL_FIGUR_PREIS],
+		tr("Münzschnipsen: Goldmünzen, %s Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +%d %%.") % [_z(pf["schaden"]), roundi(float(pf["je_titel"]) * 100.0)],
+		tr("Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin."),
+		tr("[Q] Schmiergeld: Gegner bis %s Felder bleiben %s s stehen (keine Eliten, keine Großen). Kostet %d %% des Budgets (mindestens %d). Paul redet sich raus: %s s unverwundbar. Pause %s s.") % [_z(q["radius"]), _z(q["sek"]), roundi(float(q["anteil"]) * 100.0), int(q["min_preis"]), _z(q["schutz"]), _z(q["abkling"])],
+		tr("[E] Koffer-Wurf: bis %s Felder zur Maus, platzt in einen Münzregen – %s Schaden im Umkreis von %s Feldern, %d Münzen Kleingeld. Pause %s s.") % [_z(e["weite"]), _z(e["schaden"]), _z(e["radius"]), int(e["muenzen"]), _z(e["abkling"])],
+		tr("[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg."),
+		tr("Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (%s s).") % _z(pf["bauzeit"]),
+		tr("Fällt er, kommt er zur nächsten Runde wieder.")]
+
+
 ## 19.11.: Reiter Regeln – je Anführer eine Karte mit Perks und Nachteilen (Texte aus anfuehrer.gd).
 const ANFUEHRER_SYMBOL := {"irrtuermer": "turm", "sonde7": "stellung", "paul": "muenze"}
 
@@ -1545,7 +1565,7 @@ const ANFUEHRER_SYMBOL := {"irrtuermer": "turm", "sonde7": "stellung", "paul": "
 ## 2.12. (Block K5): Brakk mit seinem Porträt (vorher der Stern), die anderen mit ihrem Symbol, bis ihre Porträts neu sind.
 ## brakk_frei.png = portraet_brakk.png ohne den dunklen Hintergrund.
 func _anfuehrer_bild(a: Dictionary) -> Dictionary:
-	if str(a["id"]) in ["brakk", "irrtuermer", "sonde7"]:
+	if str(a["id"]) in ["brakk", "irrtuermer", "sonde7", "paul"]:
 		return _einzel(str(a["portraet"]), Vector2(48, 48))   # 7.12. (Paul): neue Porträts (48 px); 8.12.: Brakk neu im selben Stil (vorher brakk_frei.png)
 	return {"symbol": str(ANFUEHRER_SYMBOL[str(a["id"])]), "farbe": a["farbe"]}
 
@@ -1793,6 +1813,27 @@ func _ring_spell_abschnitt(af: String, spell: String) -> Array:
 	return ["Ringe (aktiver Ring)", Stil.GOLD, zeilen]
 
 
+## 9.12. (Paul): Karte „Holotor“ – Regeln, je Ring Ziel und Wirkung, Paare (Werte.HOLOTOR).
+func _holotor_karte(af: String) -> Dictionary:
+	var H: Dictionary = Werte.HOLOTOR
+	var ziele := {"gegner": [], "geschoss": [], "verbuendete": []}
+	for r: String in H["ringe"]:
+		var name := str(BrakkFortschritt.RINGE[r]["name"]) if BrakkFortschritt.RINGE.has(r) else r
+		(ziele[str(H["ringe"][r]["ziel"])] as Array).append("%s: %s" % [name, Werte.holotor_text(r, 1)])
+	var paare: Array = []
+	for k: String in H["paare"]:
+		paare.append("%s (%s): %s" % [str(H["paare"][k]["name"]), " + ".join(PackedStringArray(Array(k.split("+")).map(func(r: String) -> String: return str(BrakkFortschritt.RINGE[r]["name"]).trim_suffix("ring") if BrakkFortschritt.RINGE.has(r) else r))), Werte.holotor_paar_text(k)])
+	return _held_faehigkeit(af, "holotor", "Holotor", "Lichttor zwischen zwei Erdwällen",
+		[["Höchstens", "%d" % int(H["max"])], ["Abklingzeit", _z(H["abkling"]) + " s"], ["Ladung", "%d" % int(H["ladung"])]], [
+		["Setzen", Stil.LEUCHT, ["Ziel auf eine Lücke von 1–%d Feldern zwischen zwei Erdwällen: das Tor spannt sich von Wall zu Wall. Es blockiert nichts, bleibt stehen, nutzt sich aber ab (Gegner %s, Geschoss %s, Verbündete %s Ladung je Auslösung). Ein neues über dem Höchstwert ersetzt das älteste; fällt ein Wall, fällt das Tor." % [int(H["breite"]), _z(H["verschleiss"]["gegner"]), _z2(H["verschleiss"]["geschoss"]), _z(H["verschleiss"]["verbuendete"])],
+			"Der aktive Ring deiner Hand beim Setzen bestimmt, was das Tor tut und wen es trifft. Werte auf Ringstufe 1, je Stufe +%d %%." % roundi(Werte.RING_SPELL_JE_STUFE * 100.0)]],
+		["Gegner, die durchlaufen", Stil.GOLD, ziele["gegner"]],
+		["Geschosse, die durchfliegen", Stil.GOLD, ["Deine Bolzen und die Schüsse des PliPlop (nicht die Schockwelle)."] + ziele["geschoss"]],
+		["Verbündete, die durchlaufen", Stil.GOLD, ziele["verbuendete"]],
+		["Paare", Stil.LEUCHT, ["Zwei Tore mit verschiedenen Ringen, mindestens %s Felder auseinander: kommen ihre Wirkungen auf demselben Gegner, Geschoss oder Treffer zusammen, gibt es mehr. Dasselbe Ring-Tor zweimal stapelt nicht." % _z(H["abstand"])] + paare],
+	], false)
+
+
 ## Taste einer Aktion beim Anführer (für die Karten).
 static func _taste(af: String, was: String) -> String:
 	var tasten: Dictionary = Werte.ANFUEHRER_EGO[af]["tasten"]
@@ -1958,8 +1999,7 @@ func _irrtuermer_karten() -> Array:
 		_held_faehigkeit(A, "ueberladen", "Überladen", "Dauerfeuer · Turm überladen", [["Dauer", _z(u["sek"]) + " s"], ["Cooldown", _z(u["abkling"]) + " s"], ["Takt", "×" + _z(u["mal"])]], [
 			["Doppelt so schnell", Stil.LEUCHT, ["PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit." % [_z(u["sek"]), _z(u["mal"])],
 				"Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel."]]]),
-		_held_faehigkeit(A, "ringtausch", "Ringtausch", "Ringe mit PliPlop tauschen", [], [
-			["Tausch", Stil.LEUCHT, ["Die aktiven Ringe von Irrtürmer und PliPlop tauschen samt Stufe, der Pfad des PliPlop wechselt mit. Es wirkt der Ring des Irrtürmers vor dem Tausch."]]]),
+		_holotor_karte(A),   # 9.12. (Paul): Holotor statt Ringtausch
 		_held_faehigkeit(A, "cockpit", tr("Cockpit"), tr("Ultimative · Zufallsturm"), [["Dauer", _z(cp["sek"]) + " s"], [tr("Schutz"), "%d %%" % roundi(float(cp["schutz"]))], [tr("Radar"), _z(cp["radar"]) + " Felder"]], [
 			[tr("Einmal je Runde"), Stil.LEUCHT, [tr("An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort.") % [roundi(float(cp["schutz"])), _z(cp["sek"])],
 				tr("Shift: Visier (Rahmen blendet aus, leichter Zoom). Der PliPlop kämpft draußen weiter. Schaden wächst mit Stufe und Ringen.")]],
@@ -1978,7 +2018,7 @@ func _irrtuermer_karten() -> Array:
 				"Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg.",
 				"Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide.",
 				"[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf.",
-				"[X] Hierher! stellt ihn ab, [V] Ringtausch tauscht eure aktiven Ringe samt Pfad. Fällst du, fällt er mit."]]], "pliplop"),
+				"[X] Hierher! stellt ihn ab. Seinen Ring (und damit Pfad) wählst du am Lichtterminal. Fällst du, fällt er mit."]]], "pliplop"),
 		_ego_karte(A, "Verbund", "Ring-Signatur", [["Fenster", _z(I["verbund"]["fenster"]) + " s"], ["Bonus", "+%d %%" % roundi((float(I["verbund"]["bonus"]) - 1.0) * 100.0)]], [
 			["Eine Regel", Stil.LEUCHT, [_verbund_text()]]], "verbund"),
 	]

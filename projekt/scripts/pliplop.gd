@@ -109,7 +109,7 @@ func kommt_zurueck(p: Vector2) -> void:
 func nimm_schaden(menge: float) -> void:
 	if gefallen or angedockt:
 		return
-	var schutz := float(kit.pfad().get("schutz", 0.0)) + kit.pp_hier_w("pp_schutz") / 100.0   # Prellschild (Wallring); 20.11. (Nachtrag): eingegraben am Haltepunkt
+	var schutz := minf(0.9, float(kit.pfad().get("schutz", 0.0)) + kit.pp_hier_w("pp_schutz") / 100.0 + kit.tor.pp_schutz())   # 9.12.: Bollwerk-Holotor   # Prellschild (Wallring); 20.11. (Nachtrag): eingegraben am Haltepunkt
 	leben -= menge * (1.0 - schutz)
 	if leben <= 0.0:
 		faellt(false)

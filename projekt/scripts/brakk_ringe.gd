@@ -235,14 +235,14 @@ func _male_terminal() -> void:
 			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), "ab Stufe %d" % int(BrakkFortschritt.FINGER_AB[i]), 18, Color(0.4, 0.42, 0.47))
 	var erklaerung := "Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe."
 	if irr:
-		erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] tauscht, [C] setzt das Feld."   # 20.11. (Nachtrag); 9.12. kürzer
+		erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] Holotor mit dem Ring der Hand, [C] setzt das Feld."   # 20.11. (Nachtrag); 9.12. kürzer, Holotor statt Ringtausch
 	elif f.anfuehrer == "sonde7":
 		erklaerung = "Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2)."   # 20.11.
 	# 9.12. (Ringsynergien): was gerade zusammenwirkt (Familienbonus, Signatur, Paare) – Erklärung in der Übersicht [I]
 	var syn := RingSynergie.aktive(f)
 	if not syn.is_empty():
 		if irr:
-			erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] tauscht, [C] setzt das Feld."   # kürzer, damit die Zeile Platz hat
+			erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] Holotor, [C] setzt das Feld."   # kürzer, damit die Zeile Platz hat
 		erklaerung = "Wirkt zusammen: %s. " % ", ".join(syn) + erklaerung
 	# 9.12.: bis über die untere Knopfreihe (Übungsgelände: „Held üben“), die Schrift wird notfalls kleiner
 	var ey := ly + (392.0 if irr else 340.0)

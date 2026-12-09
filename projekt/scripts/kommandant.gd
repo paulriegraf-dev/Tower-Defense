@@ -56,6 +56,7 @@ func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur
 		kit = FigurPaul.new(self, figur)   # 8.12. (Paul)
 	if kit != null:
 		_sprite.atmen = float(daten.get("atmen", 0.0))
+		_sprite.stehen_sek = float(daten.get("stehen_sek", 0.0))   # 9.12. (Paul)
 
 
 func _physics_process(_takt: float) -> void:
@@ -97,6 +98,10 @@ func _physics_process(_takt: float) -> void:
 			var m: Vector2 = (kit as FigurPaul).ziel_selbst()
 			if m != Vector2.INF and m.distance_to(position) > 3.0:
 				r = (m - position).normalized()
+	if not gesteuert and kit is FigurPaul:   # 9.12. (Paul): Paul läuft selbst zu seinem Bauplatz (Pauls Laden)
+		var br: Vector2 = (kit as FigurPaul).bau_richtung()
+		if br != Vector2.INF:
+			r = br
 	if not ego:
 		_sprite.bewegt(r != Vector2.ZERO)
 	if r != Vector2.ZERO:

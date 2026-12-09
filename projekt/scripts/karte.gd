@@ -58,6 +58,7 @@ var paar: Dictionary = {}          # Batterie <-> ihre Pilotenfabrik (beide Rich
 ## alles hängt (Besatzung, Leben, paar); das zweite (BATTERIE_TEIL) sperrt nur. Ältere Stände und Phantome haben keins.
 var batterie_teil: Dictionary = {} # Hauptfeld -> zweites Feld
 var teil_von: Dictionary = {}      # zweites Feld -> Hauptfeld
+var truemmer: Dictionary = {}      # 9.12. (Elitewellen, Bohrmeister): Zelle -> Sekunden, eigene Truppen kommen dort nur langsam voran
 var ausgefallen: Dictionary = {}   # zerschossene Fabriken und Batterien: stehen noch, arbeiten aber erst nächste Runde wieder
 var sicht_eigenes_feld := false   # 20.11.: Befehl 24 – eine Stellung sieht nur über ihr eigenes Feld hinaus (order24.gd)
 var ziel_wall_sichtbar := false  # 20.11.: Befehl 24 – das Zielfeld selbst (Brakk auf einem Erdwall) versperrt die Sicht nicht
@@ -369,6 +370,16 @@ func boden_tempo(punkt: Vector2) -> float:
 		"eis":
 			return Werte.EIS_TEMPO
 	return 1.0
+
+
+## 9.12.: Tempo eigener Truppen an diesem Punkt – Boden und Trümmer.
+func truppen_tempo(punkt: Vector2) -> float:
+	var t := boden_tempo(punkt)
+	if spiel != null and spiel.get("elitewellen") != null and spiel.elitewellen.klebt(punkt):
+		return 0.0   # 9.12. (E3): Kleber-Granate – Bodentruppen stecken fest
+	if not truemmer.is_empty() and truemmer.has(zelle_bei(punkt)):
+		t *= Werte.TRUEMMER_TEMPO
+	return t
 
 
 ## Versperrt dieses Feld die Sicht? Fels immer, Wald auch (18.11.).
@@ -1833,7 +1844,80 @@ func _zeichne_untergrund(ci: CanvasItem) -> void:
 
 	_zeichne_gelaende()
 	_zeichne_boden_wirkung()
+	if Werte.grafik_neu:
+		_zeichne_mauerfuss()
 	_ci = self
+
+
+## 9.12. (Paul: „Fuß am Boden und Übergänge“): am Fuß der Technomauer ein Saum aus Erde, Schutt und Grasbüscheln, damit
+## die Mauer im Boden steht statt auf ihm zu kleben. Je offener Seite, fest aus dem Hash (liegt im Untergrund, nicht je Bild).
+const FUSS_ERDE := Color(0.22, 0.18, 0.13, 0.55)
+const FUSS_SCHUTT: Array[Color] = [Color("5d636b"), Color("7a828c"), Color("454a51"), Color("8e959d")]
+
+func _zeichne_mauerfuss() -> void:
+	for z: Vector2i in feld:
+		if feld[z] != WALL or pp_flach(z):
+			continue
+		var h := hash(z * 13 + Vector2i(1, 7))
+		for n: Vector2i in NACHBARN:
+			var nb := z + n
+			if feld.get(nb, FREI) == WALL or not in_karte(nb):
+				continue
+			var tief := 14.0 if n == Vector2i.DOWN else 9.0   # vorne (zur Kamera) breiter
+			# Erdsaum: innen kräftig, außen ausfransend
+			var r := _fuss_rect(n, 0.0, tief)
+			_r(z, r.position.x, r.position.y, r.size.x, r.size.y, FUSS_ERDE)
+			for i in 6:
+				var hh := hash(Vector3i(z.x, z.y, 70 + i * 5 + n.x * 2 + n.y))
+				var p := _fuss_punkt(n, float(hh % 58), tief - 3.0)
+				var b := 6.0 + float((hh >> 6) % 8)
+				var q := Rect2(p, Vector2(b, 5)) if n.y != 0 else Rect2(p, Vector2(5, b))
+				_ci.draw_rect(Rect2(Vector2(z) * Werte.ZELLE + q.position, q.size), Color(FUSS_ERDE, 0.35))
+			# Schutt: Brocken entlang der Kante, einige größer
+			for i in 6:
+				var hh := hash(Vector3i(z.x, z.y, i * 4 + n.x * 2 + n.y + 9))
+				var t := 2.0 + float(hh % 56)
+				var d := float((hh >> 6) % int(tief))
+				var g := 4.0 + float((hh >> 10) % 4) + (3.0 if i == 0 else 0.0)
+				var p := _fuss_punkt(n, t, d)
+				var c: Color = FUSS_SCHUTT[(hh >> 14) % 4]
+				_r(z, p.x, p.y, g, g - 1.0, c)
+				_r(z, p.x, p.y, g, 2, c.lightened(0.25))
+				_r(z, p.x + 1, p.y + g - 1.0, g, 2, Color(0, 0, 0, 0.3))
+			# Grasbüschel, die an die Mauer heranwachsen
+			for i in 3:
+				var hh := hash(Vector3i(z.x, z.y, 40 + i * 3 + n.x * 2 + n.y))
+				if (hh % 3) == 0 and i > 0:
+					continue
+				var p := _fuss_punkt(n, 4.0 + float(hh % 54), tief - 2.0 + float((hh >> 5) % 4))
+				for k in 4:
+					var hoch := 6.0 + float((k * 3 + (hh >> 8)) % 4)
+					_r(z, p.x + k * 3 - 4, p.y - hoch + 3.0, 2, hoch, GRAS_HELL if k % 2 == 0 else Color("6fa35e"))
+		if (h % 3) == 0 and feld.get(z + Vector2i.DOWN, FREI) != WALL and in_karte(z + Vector2i.DOWN):
+			# ab und zu ein größerer abgeplatzter Paneelbrocken vorne
+			var x := 6.0 + float((h >> 4) % 44)
+			_r(z, x, 66, 10, 6, FUSS_SCHUTT[1])
+			_r(z, x, 66, 10, 2, Color("aab3bc"))
+			_r(z, x + 2, 68, 3, 1, Color(0.4, 0.9, 1.0, 0.7))
+			_r(z, x + 1, 72, 10, 2, Color(0, 0, 0, 0.3))
+
+
+## Rechteck des Saums außerhalb der Zelle (Zellkoordinaten), in Richtung `n`, ab Abstand `ab`, `tief` Pixel breit.
+func _fuss_rect(n: Vector2i, ab: float, tief: float) -> Rect2:
+	match n:
+		Vector2i.DOWN: return Rect2(-2, 64 + ab, 68, tief)
+		Vector2i.UP: return Rect2(-2, -ab - tief, 68, tief)
+		Vector2i.LEFT: return Rect2(-ab - tief, -2, tief, 68)
+		_: return Rect2(64 + ab, -2, tief, 68)
+
+
+## Punkt entlang der Kante (t = 0..64) im Abstand d außerhalb der Zelle.
+func _fuss_punkt(n: Vector2i, t: float, d: float) -> Vector2:
+	match n:
+		Vector2i.DOWN: return Vector2(t, 64 + d)
+		Vector2i.UP: return Vector2(t, -d - 3)
+		Vector2i.LEFT: return Vector2(-d - 3, t)
+		_: return Vector2(64 + d, t)
 
 
 ## 18.11.: Zone des Gegners, Basis und Checkpoints – eigene Ebene zwischen Boden und Weg (jedes Bild).
@@ -2331,6 +2415,11 @@ const PANZER_SCHILD := [
 
 func _zeichne_panzer(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
+	if WandGrafik.da("panzer_top"):   # 9.12. (Paul: Wallpanzer im Stil E): Hex-Panzerplatte statt Stahlrahmen, kleines Schild bleibt
+		var hoehe := 64.0 if Werte.grafik_hd or inhalt(z + Vector2i.DOWN) == WALL else 46.0
+		_ci.draw_texture_rect_region(neu_bild(WandGrafik.pfad("panzer_top")), Rect2(Vector2(z) * Werte.ZELLE, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
+		_ci.draw_texture_rect(_panzer_schild(), Rect2(Vector2(z) * Werte.ZELLE + Vector2(32 - 8, hoehe / 2.0 - 10), Vector2(16, 19)), false, a * Color(1, 1, 1, 0.85))
+		return
 	var stahl := Color("8c96a8")
 	var dunkel := Color("4a5160")
 	_r(z, 0, 0, 64, 6, stahl * a)
@@ -2376,6 +2465,9 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	var o := Vector2(z) * Werte.ZELLE
 	var unten := inhalt(z + Vector2i.DOWN) == WALL
 	var v := 0 if (z.x * 7 + z.y * 3) % 5 != 0 else 1 + (z.x + z.y) % 4
+	if WandGrafik.da("top_4"):   # 9.12. (Paul: mehr Abwechslung): Stil A – etwa jede zweite Oberseite mit Lüftung, Luke, Leitung oder Licht
+		var h := posmod(hash(z * 11 + Vector2i(5, 3)), 20)
+		v = 0 if h < 9 else (1 if h < 13 else (3 if h < 16 else (2 if h < 18 else 4)))
 	if Werte.grafik_hd:
 		unten = true   # HD-2D: die Seiten macht der 3D-Mauerblock, hier nur die Oberseite
 	var hoehe := 64.0 if unten else 46.0
@@ -2527,6 +2619,7 @@ func _zeichne_boden_neu() -> void:
 				_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			else:
 				_ci.draw_texture_rect_region(blatt, Rect2(Vector2(z) * zg, Vector2(zg, zg)), Rect2(BODEN_GRAS[(h >> 3) % BODEN_GRAS.size()] * 32, 0, 32, 32))
+	_zeichne_zonensaum(blatt, fels)
 	# große, weiche Flecken (helleres und dunkleres Gras über mehrere Felder) – so liest sich der Boden als Fläche, nicht als Kacheln
 	var links := float(Werte.ZONE_SPALTEN) * zg
 	var f := _flecken()
@@ -2556,6 +2649,45 @@ func _zeichne_boden_neu() -> void:
 			_ci.draw_line(Vector2(x * zg, 0), Vector2(x * zg, Werte.ZEILEN * zg), linie, 1.0)
 		for y in Werte.ZEILEN + 1:
 			_ci.draw_line(Vector2(0, y * zg), Vector2(Werte.SPALTEN * zg, y * zg), linie, 1.0)
+
+
+## 9.12. (Paul: „Rand links ausfransen“): Die Grenze der Gegnerzone ist keine gerade Kante mehr – die Myr-Erde greift
+## in Zungen ins Gras, das Gras wächst in Büscheln in die Erde, davor ein paar lose Erdflecken. Nur Bild: die Zone bleibt
+## feldgenau (x < ZONE_SPALTEN). Versatz höchstens ±0,45 Feld, damit man die Grenze weiter erkennt.
+func zonen_versatz(y: float) -> float:
+	return roundf(clampf(13.0 * sin(y * 0.031 + 1.3) + 9.0 * sin(y * 0.083 + 4.1) + 5.0 * sin(y * 0.21 + 0.7), -28.0, 28.0) / 2.0) * 2.0
+
+
+func _zeichne_zonensaum(blatt: Texture2D, fels: Texture2D) -> void:
+	var zg := float(Werte.ZELLE)
+	var links := float(Werte.ZONE_SPALTEN) * zg
+	var hoehe := float(Werte.ZEILEN) * zg
+	var y := 0.0
+	var schritt := 4.0
+	while y < hoehe:
+		var d := zonen_versatz(y + schritt / 2.0)
+		var u := fposmod(y, zg) / 2.0
+		if d > 0.0:   # Erde greift ins Gras
+			var sx := fposmod(links, zg) / 2.0
+			_ci.draw_texture_rect_region(fels, Rect2(links, y, d, schritt), Rect2(MYR_KACHELN[0] * 32 + sx, u, d / 2.0, schritt / 2.0))
+		elif d < 0.0:   # Gras wächst in die Erde
+			var sx := fposmod(links + d, zg) / 2.0
+			_ci.draw_texture_rect_region(blatt, Rect2(links + d, y, -d, schritt), Rect2(BODEN_GRAS[0] * 32 + sx, u, -d / 2.0, schritt / 2.0))
+		y += schritt
+	# lose Flecken beiderseits: Erdbrocken im Gras, Grasbüschel in der Erde
+	for i in int(hoehe / 22.0):
+		var h := hash(Vector2i(i, 917))
+		var py := float(i) * 22.0 + float(h % 14)
+		var kante := links + zonen_versatz(py)
+		var weit := 8.0 + float((h >> 5) % 30)
+		if (h >> 11) % 2 == 0:
+			var g := 4.0 + float((h >> 12) % 5)
+			_ci.draw_rect(Rect2(kante + weit, py, g * 1.5, g), Color(0.3, 0.22, 0.14, 0.55))
+			_ci.draw_rect(Rect2(kante + weit + 2, py + 1, g * 0.6, g * 0.5), Color(0.55, 0.36, 0.2, 0.5))
+		else:
+			for k in 4:
+				var hoch := 5.0 + float((k * 5 + (h >> 7)) % 5)
+				_ci.draw_rect(Rect2(kante - weit + k * 3, py - hoch, 2, hoch), GRAS_HELL if k % 2 == 0 else GRAS_DUNKEL)
 
 
 var _flecken_bild: ImageTexture
@@ -2846,7 +2978,10 @@ func _fabrik_beiwerk(z: Vector2i, alpha: float) -> void:
 func _zeichne_start() -> void:
 	var breite := float(Werte.ZONE_SPALTEN * Werte.ZELLE)
 	var hoehe := float(Werte.ZEILEN * Werte.ZELLE)
-	_ci.draw_rect(Rect2(0, 0, breite, hoehe), MYR_SCHLEIER if Werte.grafik_neu else Color(0.25, 0.05, 0.2, 0.35))
+	if Werte.grafik_neu:
+		_zeichne_start_saum(breite, hoehe)
+		return
+	_ci.draw_rect(Rect2(0, 0, breite, hoehe), Color(0.25, 0.05, 0.2, 0.35))
 	if schild:
 		# Schutzschild: durchgehende, pulsierende Wand
 		var puls := 0.5 + 0.5 * sin(_zeit * 2.0)
@@ -2858,6 +2993,29 @@ func _zeichne_start() -> void:
 	while y < hoehe:
 		_ci.draw_rect(Rect2(breite - 4, y, 4, 16), Color(feind_farbe(), 0.7))
 		y += 32.0
+
+
+## 9.12. (Paul: ohne harte orange Linie): Schleier der Gegnerzone und ihre Grenze folgen dem ausgefransten Saum. Statt
+## der 6-Pixel-Wand eine weiche Energienaht (breit und schwach, innen schmal und heller); mit Schild pulsiert sie
+## kräftiger, ohne Schild flackern nur kurze Funken entlang der Naht.
+func _zeichne_start_saum(breite: float, hoehe: float) -> void:
+	var y := 0.0
+	var schritt := 4.0   # wie der Boden-Saum (_zeichne_zonensaum), sonst färbt der Schleier Grasränder kupfern
+	var sf := Color(1.0, 0.55, 0.2)
+	var puls := 0.5 + 0.5 * sin(_zeit * 2.0)
+	while y < hoehe:
+		var kante := breite + zonen_versatz(y + schritt / 2.0)
+		_ci.draw_rect(Rect2(0, y, kante, schritt), MYR_SCHLEIER)
+		if schild:
+			_ci.draw_rect(Rect2(0, y, kante, schritt), Color(sf, 0.04 + 0.04 * puls))
+			_ci.draw_rect(Rect2(kante - 16, y, 16, schritt), Color(sf, 0.04 + 0.04 * puls))
+			_ci.draw_rect(Rect2(kante - 8, y, 8, schritt), Color(sf, 0.06 + 0.06 * puls))
+			_ci.draw_rect(Rect2(kante - 3, y, 2, schritt), Color(sf, 0.12 + 0.16 * puls))
+		else:
+			var funke := 0.5 + 0.5 * sin(_zeit * 1.7 + y * 0.05)
+			if int(y / schritt) % 12 == 0:
+				_ci.draw_rect(Rect2(kante - 4, y + 2, 2, 4), Color(feind_farbe(), 0.15 + 0.2 * funke))
+		y += schritt
 
 
 ## Steinplatte mit Fahne: blau = deiner, pink = vom Gegner eingenommen (dort startet die nächste Welle).

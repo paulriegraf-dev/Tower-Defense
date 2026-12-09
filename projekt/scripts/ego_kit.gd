@@ -68,6 +68,11 @@ func leiste_farbe() -> Color:
 
 
 ## Hinweis unter dem Fadenkreuz ("" = keiner).
+## 9.12. (Paul): Startpunkt einer Lichtgeste (Treppe, Holotor) – Standard `std` (EgoModus.licht_hand3d).
+func licht_hand3d(std: Vector3) -> Vector3:
+	return std
+
+
 func hinweis() -> String:
 	return ""
 
@@ -202,7 +207,7 @@ static func _holo_schrift(ci: CanvasItem, p: Vector2, t: String, farbe: Color) -
 	stil.holo = false
 
 
-## 8.12.: Ring-Wechsel erkannt (Mausrad/Ringtausch) – seit wann (ms); `idx` = jetzt gewählter Ring des Held-Satzes.
+## 8.12.: Ring-Wechsel erkannt (Mausrad) – seit wann (ms); `idx` = jetzt gewählter Ring des Held-Satzes.
 var _ring_idx := -1
 var _ring_ms := -100000
 
@@ -402,8 +407,14 @@ func signatur() -> bool:
 
 ## Pfütze am Boden: bremst (`bremse` s, laufend aufgefrischt) und brennt optional (`dps`, Quelle „ring“).
 func pfuetze(p: Vector2, radius_felder: float, sek: float, bremse: float, dps: float = 0.0, farbe: Color = Color("7cf2a8")) -> void:
-	_pfuetzen.append({"p": p, "r": radius_felder * Werte.ZELLE, "rest": sek, "bremse": bremse, "dps": dps, "farbe": farbe, "puls": 0.0})
+	_pfuetzen.append({"p": p, "r": radius_felder * Werte.ZELLE, "rest": sek, "bremse": bremse, "dps": dps, "farbe": farbe, "puls": 1.0e9})
 	ego.spiel.effekte.welle(p, radius_felder * Werte.ZELLE, farbe, "frost" if dps <= 0.0 else "funk", 0.5)
+	# 9.12. (Paul: Bodeneffekte bleiben am Boden): die Lache liegt als Gel bzw. Glut auf der Bodenebene (wie Plasmagel
+	# und Brandfeld) – kein pulsierender Kreis mehr über allem
+	if dps > 0.0:
+		ego.spiel.effekte.brand(p, radius_felder * Werte.ZELLE, sek)
+	else:
+		ego.spiel.effekte.gel(p, radius_felder * Werte.ZELLE, sek)
 	if _pfuetzen.size() > 24:
 		_pfuetzen.pop_front()
 

@@ -15,6 +15,7 @@ const BREITE_DREI := 216.0     # breiter, wenn Stufe 3 drei Fähigkeiten zur Wah
 const KACHEL_LUECKE := 3.0
 const TIPP_BREITE := 156.0
 const PASST_GUT := Color("9be37b")
+const ZEIGE_PASST := false   # 9.12. (Paul): keine Raute/kein Kreuz für Kombinationen mehr – selbst entdecken (Übersicht erklärt)
 const HELL := Color("e4faff")          # Fließtext auf der Holo-Tafel
 const BLASS := Color(0.78, 0.96, 1.0, 0.68)   # Stil.HOLO_TEXT, zurückgenommen: Nebentext
 const AUS := Color(0.78, 0.96, 1.0, 0.52)     # gesperrt oder zu teuer
@@ -487,7 +488,7 @@ func _kacheln(typ: String, nr: int, wahl: Dictionary, preis: int, aktion: Callab
 			for i in zeilen.size():
 				Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, oben + i * 8.0), zeilen[i], Stil.KLEIN, farbe)
 			Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 24.0), wort, Stil.KLEIN, BLASS if darf else AUS)
-			if passt != 0:
+			if passt != 0 and ZEIGE_PASST:
 				_marke(ci, Vector2(ci.size.x / 2.0, 31.0), passt > 0)
 		add_child(b)
 		_truppen_knoepfe.append(b)
@@ -570,16 +571,9 @@ func _tipp_inhalt(typ: String, kennung: String, nr: int, wahl2: String, preis: i
 	var kopf := tr(str(e["name"]))
 	if e.has("art"):
 		kopf += " · " + tr(str(SCHLAGWORT[e["art"]]))
-	var aus: Array = [[kopf, Stil.LEUCHT], [tr(str(e["text"])), HELL],
-		[tr("Stark mit: %s") % tr(str(e["stark"])), PASST_GUT], [tr("Schwach mit: %s") % tr(str(e["schwach"])), Stil.WARN]]
-	if nr == 3 and int((Werte.STUFEN_PARTNER.get(wahl2, {}) as Dictionary).get(kennung, 0)) > 0:
-		aus.append([tr("Passt gut zu deiner Stufe-2-Wahl"), PASST_GUT])
-	var gut := _partner(typ, kennung, nr, 1)
-	if gut != "":
-		aus.append([tr("Passt zu: %s") % gut, BLASS])
-	var schlecht := _partner(typ, kennung, nr, -1)
-	if schlecht != "":
-		aus.append([tr("Passt schlecht zu: %s") % schlecht, Stil.WARN])
+	var aus: Array = [[kopf, Stil.LEUCHT], [tr(str(e["text"])), HELL]]
+	# 9.12. (Paul): Kombinationen („Stark mit / Schwach mit / Passt zu“) verrät das Spiel nicht mehr – der Spieler
+	# entdeckt sie selbst; erklärt bleiben sie in der Übersicht [I]
 	if nr == 2:
 		aus.append([tr(Werte.STUFE_2_GRUND_TEXT), BLASS])
 	if preis > 0 and darf and Touch.noetig():

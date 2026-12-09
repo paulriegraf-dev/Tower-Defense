@@ -136,14 +136,31 @@ func _figur() -> void:
 	pruefe(int(s().budget) == 850, "150 bezahlt")
 	var k: Kommandant = s().kommandant
 	var kit: FigurPaul = k.kit
-	pruefe(k._sprite._bilder.size() == 6 and k._sprite.texture != null, "Blatt mit 6 Zeilen")
-	var t0 := float(k.daten["tempo"])
-	k.taste_q(k.position)
-	pruefe(is_equal_approx(float(k.daten["tempo"]), t0 * 2.0), "Q: Sprint doppelt")
-	kit.weiter(3.5)
-	pruefe(is_equal_approx(float(k.daten["tempo"]), t0), "Q: Sprint endet")
-	# Kleingeld
+	pruefe(k._sprite._bilder.size() == 7 and k._sprite.texture != null, "Blatt mit 7 Zeilen")
+	pruefe(float(k.daten["tempo"]) < 2.0, "9.12.: langsamer (Tempo %s)" % str(k.daten["tempo"]))
 	var p: PaulModus = s().paul
+	s()._welle["leben_faktor"] = 1.0
+	# 9.12.: [Q] Schmiergeld – Gegner in der Nähe bleiben stehen, kostet, Paul kurz unverwundbar
+	var gq: Gegner = s()._neuer_gegner("hund", s().karte.zelle_bei(k.position), 0)
+	gq.position = k.position + Vector2(20, 0)
+	s().budget = 1000
+	var tq := k.taste_q(k.position)
+	pruefe(gq.betaeubt > 0.0 and int(s().budget) == 970 and k.unverwundbar > 0.0, "Q: Schmiergeld (−30, „%s“)" % tq)
+	pruefe(k.taste_q(k.position).contains("wieder in"), "Q: danach Pause")
+	# 9.12.: [E] Koffer-Wurf – Schaden am Zielpunkt
+	gq.betaeubt = 0.0
+	var l0 := gq.leben
+	k.taste_e(gq.position)
+	kit.weiter(0.7)
+	pruefe(gq.leben < l0 or gq._tot, "E: Koffer-Wurf trifft (%s → %s)" % [str(l0), str(gq.leben)])
+	if is_instance_valid(gq):
+		gq.queue_free()
+		s().gegner.erase(gq)
+	s().budget = 850
+	for m: Dictionary in p.muenzen:   # Münzen aus dem Koffer-Wurf weg
+		m["rest"] = 0.0
+	p.muenzen.clear()
+	# Kleingeld
 	p.perks.erase("trinkgeld")   # der zufällig gewählte Perk darf die Münze nicht verdoppeln
 	s()._welle["leben_faktor"] = 1.0
 	var g: Gegner = s()._neuer_gegner("hund", s().karte.zelle_bei(k.position), 0)
@@ -175,7 +192,12 @@ func _laden() -> void:
 	pruefe(p.platzieren == "kapsel", "Kapselautomat wird gesetzt")
 	var b0: int = s().budget
 	var t := p._setzen(w)
-	pruefe(p.bauten.get(w, "") == "kapsel" and int(s().budget) == b0 - 120, "Kapselautomat auf dem Wall („%s“)" % t)
+	var fig := p.figur()   # 9.12.: Paul baut selbst – er läuft hin, gebaut und bezahlt wird erst dort
+	pruefe(fig != null and fig.bau.get("z", Karte.KEINE) == w and p.bauten.is_empty() and int(s().budget) == b0, "Paul macht sich auf den Weg („%s“)" % t)
+	s().kommandant.position = fig.bau["steh"]
+	fig.weiter(0.05)
+	fig.weiter(float(Werte.FIGUR_PAUL["bauzeit"]) + 0.1)
+	pruefe(p.bauten.get(w, "") == "kapsel" and int(s().budget) == b0 - 120, "Kapselautomat auf dem Wall")
 	pruefe(s().bau_hindernis(w, Karte.STELLUNG) != "", "Keine Stellung auf dem Laden-Bau")
 	b0 = s().budget
 	var k1 := p.kapsel_ziehen()
@@ -278,6 +300,28 @@ func _generator() -> void:
 			gut = false
 			print("   Angebot: %s" % str(kats))
 	pruefe(gut, "Generator: Kategorien verschieden, höchstens ein Haken, eine leichte dabei")
+	# 9.12.: Formationen – ein P aus Erdwällen (direkt ins Feld gesetzt, danach zurück)
+	var k: Karte = sp.karte
+	var basis := Vector2i(2, 2)
+	var muster := Auftraege.wort_muster("P")
+	var gesetzt: Array = []
+	var alt := {}
+	for y in muster.size():
+		for x in str(muster[y]).length():
+			if str(muster[y])[x] == "#":
+				var z := basis + Vector2i(x, y)
+				alt[z] = k.feld.get(z, Karte.FREI)
+				k.feld[z] = Karte.WALL
+				gesetzt.append(z)
+	pruefe(Auftraege.formation(sp, "P") and not Auftraege.formation(sp, "PAUL"), "Formation: P erkannt, PAUL nicht")
+	pruefe(Auftraege.wort_muster("PAUL")[0] == "###.###.#.#.#..", "Formation: Muster PAUL (%s)" % str(Auftraege.wort_muster("PAUL")[0]))
+	k.feld[gesetzt[3]] = Karte.FREI
+	pruefe(not Auftraege.formation(sp, "P"), "Formation: ein Wall fehlt – kein P")
+	for z: Vector2i in alt:
+		if int(alt[z]) == Karte.FREI:
+			k.feld.erase(z)
+		else:
+			k.feld[z] = alt[z]
 	# Kampf-Zähler aus der Schadensliste
 	var fz := Vector2i(-5, -5)
 	sp.fabriken[fz] = {"timer": 0.0, "einheiten": [], "typ": "technogunner", "stufe": 0}
@@ -325,9 +369,17 @@ func _generator() -> void:
 	p.strang_kapitel(k1, true)
 	pruefe(int(p.strang.get("kapitel", -1)) == 1 and bool(p.strang.get("weiter", false)), "Strang: weiter zu Kapitel 2")
 	sp.auftrag = Auftraege.paket(sp)
+	p.angebot = Auftraege.angebot(sp, 3, [])
 	p._strang_weiter()
+	var i2 := -1
+	for j in p.angebot.size():
+		if (p.angebot[j] as Dictionary).has("strang") and int(p.angebot[j]["kapitel"]) == 1:
+			i2 = j
+	pruefe(i2 >= 0 and (sp.auftrag["liste"] as Array).is_empty(), "Strang: Kapitel 2 liegt zur Wahl im Koffer (9.12.)")
+	p.wahl_rest = 1
+	p.karte_nehmen(maxi(0, i2))
 	var dabei := (sp.auftrag["liste"] as Array).any(func(l: Dictionary) -> bool: return l.has("strang") and int(l["kapitel"]) == 1)
-	pruefe(dabei, "Strang: Kapitel 2 liegt ohne Wahl bei")
+	pruefe(dabei and int(p.strang.get("kapitel", -1)) == 1 and not bool(p.strang.get("weiter", true)), "Strang: Kapitel 2 genommen, Strang läuft weiter")
 	var marken_vor := p.marken_gesamt()
 	var fab_vor := int(sp.gratis_fabriken)
 	p.strang_kapitel({"strang": "bauimperium", "kapitel": 2, "id": "grossbaustelle"}, true)

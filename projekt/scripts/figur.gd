@@ -25,6 +25,7 @@ var hoehe := 0.0                   # 7.12. (F1): so viele Bildpunkte über dem B
 var _fuss_y := 22.0
 var _gehoben := false
 var _massstab := 1.0
+var stehen_sek := 0.0              # 9.12. (Paul): eigene Dauer der Steh-Schleife in echter Zeit (0 = SCHLEIFE_SEK, mit Spieltempo)
 
 
 func einrichten(daten: Dictionary) -> void:
@@ -114,6 +115,9 @@ func _process(delta: float) -> void:
 			_zeige(mini(int(_zeit / _angriff_dauer * _bilder[_reihe]), _bilder[_reihe] - 1))
 			return
 	var n: int = _bilder[_reihe]
+	if _reihe == STEHEN and stehen_sek > 0.0:   # 9.12. (Paul): ruhig, auch bei Tempo ×3 (echte Zeit statt Spielzeit)
+		_zeige(int(Time.get_ticks_msec() / 1000.0 / stehen_sek * n) % n)
+		return
 	_zeige(int(_zeit / (SCHLEIFE_SEK[_reihe] if _reihe < SCHLEIFE_SEK.size() else 0.3) * n) % n)
 
 

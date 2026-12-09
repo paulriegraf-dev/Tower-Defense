@@ -248,7 +248,7 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 		"cockpit":
 			if gedrueckt:
 				aussteigen()
-		"hierher", "ringtausch":
+		"hierher", "holotor":
 			return false
 	return true
 

@@ -377,7 +377,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	elif af == "irrtuermer" and not touch:   # 8.12. (Paul): Steuerung des Irrtürmers
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
 			[["Leer"], t.call("springen")], [["Shift"], t.call("Rolle")], [["Q"], t.call("Überladen")], [["E"], t.call("Lichttreppe")],
-			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Ringtausch")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]
+			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Holotor")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]
 		aus[0]["text"] = t.call("Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
 	if brakk:
 		aus.append({"name": t.call("Bewegung"), "titel": t.call("BEWEGUNG"),

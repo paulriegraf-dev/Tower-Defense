@@ -52,6 +52,12 @@ func an() -> bool:
 	return ego.kit == null and ego.touch == null and ego.hd != null
 
 
+## 9.12. (Paul: „Treppen wie bei Brakk“): Lichtbauten (Treppe, Brücke, Plattform, Holotor) und ihr Strahl aus der Hand
+## sehen bei allen Helden aus wie bei Brakk (Pixel-Lichtkante, Strahl mit hellem Kern) – nicht nur ohne Kit.
+func licht_an() -> bool:
+	return ego.touch == null and ego.hd != null
+
+
 # ------------------------------------------------------------------ Pixel-Texturen (einmal gebaut)
 
 ## Weißer Bolzen 12×5: Kern, heller Saum, weiche Kante (wird in Waffenfarbe getönt).
@@ -375,7 +381,7 @@ void fragment() {
 ## (Kanten je Fläche), sonst Kanten oben/unten im UV-Raum. `flaeche` false = Stab oder Ring: leuchtet wie in G4.
 func licht(farbe: Color, alpha: float, energie: float, kasten: bool = true, flaeche: bool = true) -> StandardMaterial3D:
 	var m := ego._leucht(farbe, alpha, energie)
-	if not an():
+	if not licht_an():
 		return m
 	if _kanten_shader == null:
 		_kanten_shader = Shader.new()

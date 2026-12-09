@@ -1159,7 +1159,12 @@ class BodenEbene extends Node2D:
 var _boden: BodenEbene
 var _feuer: BodenFeuer      # 2.12. (Block R): Flammenteppich und Plasmagel als Shader (bodenfeuer.gd), über der Bodenebene
 var _gel: BodenFeuer
+var _plasma: BodenFeuer     # 9.12. (Paul): Plasmaleitung – Pfützen am Boden statt über allem (vorher StufenZeichen)
+var _eis: BodenFeuer
 var _huelsen: BodenEbene
+## 9.12.: Farbrampen der Plasmaleitungs-Pfützen (wie StufenZeichen.PFUETZE_PINK / _EIS, dunkel → hell)
+const PFUETZE_PINK := [Color("2a1030"), Color("644170"), Color("8a3a7e"), Color("b0479a"), Color("ff6ad5"), Color("eed7d1")]
+const PFUETZE_EIS := [Color("12303a"), Color("3f7c86"), Color("5a98a2"), Color("74b3bb"), Color("bfefff"), Color("e5e8e7")]
 
 
 func _ready() -> void:
@@ -1168,9 +1173,11 @@ func _ready() -> void:
 	_boden.malen = _male_boden
 	_feuer = BodenFeuer.new(true)
 	_gel = BodenFeuer.new(false)
+	_plasma = BodenFeuer.new(false, PFUETZE_PINK)
+	_eis = BodenFeuer.new(false, PFUETZE_EIS)
 	_huelsen = BodenEbene.new()
 	_huelsen.malen = _male_huelsen
-	for n: Node2D in [_feuer, _gel, _huelsen]:
+	for n: Node2D in [_feuer, _gel, _plasma, _eis, _huelsen]:
 		_boden.add_child(n)
 	_haenge_boden.call_deferred()
 
@@ -1190,7 +1197,7 @@ func _boden_pflegen() -> void:
 		return
 	var hd = get_parent().get("hd")
 	_boden.visibility_layer = HdAnsicht.SCHICHT_KARTE if hd != null else visibility_layer
-	for n: Node2D in [_feuer, _gel, _huelsen]:
+	for n: Node2D in [_feuer, _gel, _plasma, _eis, _huelsen]:
 		n.visibility_layer = _boden.visibility_layer
 	_boden.queue_redraw()
 	_huelsen.queue_redraw()
@@ -1205,12 +1212,25 @@ func _male_boden() -> void:
 		_zeichne_rauch_boden(w[0], w[1], w[2], w[3], jetzt)
 	_teppich.clear()
 	for b in _braende:
-		_zeichne_brand(b[0], b[1], b[2], jetzt)
+		_zeichne_brand(b[0], b[1], b[2], jetzt, float(b[3]) if b.size() > 3 else Werte.BRANDFELD_SEK)
 	_feuer.setze(_teppich, _karte(), jetzt)
 	_gelteppich.clear()
 	for b in _gele:
-		_zeichne_gel(b[0], b[1], b[2], jetzt)
+		_zeichne_gel(b[0], b[1], b[2], jetzt, float(b[3]) if b.size() > 3 else Werte.PLASMAGEL_SEK)
 	_gel.setze(_gelteppich, _karte(), jetzt)
+	# 9.12. (Paul): Pfützen der Plasmaleitung (Turmsynergie) liegen am Boden wie Gel und Brand – unter Mauern,
+	# Figuren und Türmen, Wall- und Baufelder bleiben frei
+	var pink: Array = []
+	var eis: Array = []
+	var sw = get_parent().get("stufenwerk") if get_parent() != null else null
+	if sw != null:
+		for p: Dictionary in sw.pfuetzen:
+			var rest := float(p["rest"])
+			var a := clampf(rest / 0.6, 0.0, 1.0)
+			var r := float(p.get("radius", Werte.PFUETZE_RADIUS)) * Werte.ZELLE
+			(eis if bool(p["bremse"]) else pink).append([p["ort"], r * lerpf(0.85, 1.0, a), a])
+	_plasma.setze(pink, _karte(), jetzt)
+	_eis.setze(eis, _karte(), jetzt)
 
 
 func _male_huelsen() -> void:
@@ -1285,8 +1305,8 @@ func _kreis(m: Vector2, r: float, n: int = 28) -> PackedVector2Array:
 ## Brandfeld – klar umrissene Glutfläche mit gestricheltem Rand, darauf Flammenzungen (klassische Grafik).
 ## Neue Grafik (1.12., E6 Paket B, Paul): Pixel-Flammenteppich ohne Ring – die Flammen füllen den Wirkungsbereich selbst
 ## (_flammenteppich), der Rand franst aus und endet am Radius; überlappende Felder werden eine Feuerfläche.
-func _zeichne_brand(m: Vector2, r: float, rest: float, t: float) -> void:
-	var alter := Werte.BRANDFELD_SEK - rest
+func _zeichne_brand(m: Vector2, r: float, rest: float, t: float, dauer: float = Werte.BRANDFELD_SEK) -> void:
+	var alter := dauer - rest   # 9.12.: Dauer je Feld (Brakk-Modus-Pfützen halten länger)
 	var a := clampf(alter / 0.15, 0.0, 1.0) * clampf(rest / 0.6, 0.0, 1.0)
 	if Werte.grafik_neu:
 		_flammenteppich(m, r * lerpf(0.55, 1.0, clampf(alter / 0.2, 0.0, 1.0)), a, t)
@@ -1341,8 +1361,8 @@ func _flammenteppich(m: Vector2, r: float, a: float, t: float) -> void:
 ## Plasmagel – grüne Lache mit weich wabernder Kante und deutlichem Rand, darin platzende Blasen (klassische Grafik).
 ## Neue Grafik (1.12., E6 Paket B, Paul): zähe Pixel-Lache ohne Ring in den Violett-Tönen des Plasmagel-Plasmas
 ## (bodenfeuer.gd, gleiches Verfahren wie der Flammenteppich: Felder verschmelzen, Rand franst aus).
-func _zeichne_gel(m: Vector2, r: float, rest: float, t: float) -> void:
-	var alter := Werte.PLASMAGEL_SEK - rest
+func _zeichne_gel(m: Vector2, r: float, rest: float, t: float, dauer: float = Werte.PLASMAGEL_SEK) -> void:
+	var alter := dauer - rest
 	var aus := clampf(rest / 0.6, 0.0, 1.0)
 	var r_jetzt := r * lerpf(0.6, 1.0, clampf(alter / 0.2, 0.0, 1.0)) * lerpf(0.85, 1.0, aus)
 	if Werte.grafik_neu:
@@ -1417,11 +1437,11 @@ func _zeichne_rauch_schwaden(m: Vector2, r: float, rest: float, dauer: float, t:
 
 
 func brand(mitte: Vector2, radius: float, dauer: float) -> void:
-	_braende.append([mitte, radius, dauer])
+	_braende.append([mitte, radius, dauer, dauer])
 
 
 func gel(mitte: Vector2, radius: float, dauer: float) -> void:
-	_gele.append([mitte, radius, dauer])
+	_gele.append([mitte, radius, dauer, dauer])
 
 
 func _draw() -> void:

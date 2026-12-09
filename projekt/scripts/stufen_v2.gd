@@ -394,10 +394,21 @@ func lanzen_linie(z: Vector2i, von: Vector2, ende: Vector2, schaden: float) -> v
 		return
 	var richtung := (ende - von).normalized()
 	var weit := von.distance_to(ende)
+	# 9.12. (Paul: „nicht die ganze Map“): die Linie reicht nur bis kurz hinter den letzten getroffenen Gegner und liegt nur
+	# auf begehbaren Feldern (nicht auf Wällen, Bauten oder hinter der Mauer im Leeren)
+	var bis := 0.0
+	for g: Gegner in spiel.gegner:
+		if not is_instance_valid(g) or g._tot:
+			continue
+		var t := (g.position - von).dot(richtung)
+		if t > 0.0 and t <= weit and (von + richtung * t).distance_to(g.position) <= Werte.ZELLE * 0.7:
+			bis = maxf(bis, t)
+	weit = minf(weit, bis + Werte.ZELLE * 0.6)
 	var d := float(Werte.ZELLE)
 	while d <= weit:
 		var p := von + richtung * d
-		if karte.in_karte(karte.zelle_bei(p)) and (spiel.endkampf or karte.zelle_bei(p).x >= Werte.ZONE_SPALTEN):
+		var c := karte.zelle_bei(p)
+		if karte.in_karte(c) and karte.ist_begehbar(c) and not karte.feld.has(c) and (spiel.endkampf or c.x >= Werte.ZONE_SPALTEN):
 			_lege_pfuetze(z, "lanze", p, schaden, e)
 		d += Werte.PFUETZE_ABSTAND * Werte.ZELLE
 

@@ -91,6 +91,27 @@ var _f_von := Vector2.ZERO
 var _f_ziel := Vector2.ZERO
 var _f_basis := Vector2.ONE
 var _f_y0 := 0.0
+var boss := false                   # 9.12. (Elitewellen): Boss eines Akts – kommt er durch, ist die Partie verloren
+var galopp_rest := 0                # 9.12. (Elitewellen, Hunde-Akt): so viele Sprünge über Erdwälle bleiben noch
+var _boss_takt := 0.0               # 9.12.: Sekunden bis zum nächsten Ruf des Spawner-Hunds
+var _boss_brut: Array = []          # 9.12.: die Hunde, die er gerufen hat (Obergrenze lebender)
+var _f_modus := ""                  # 9.12. (E2): Chefarzt – "lazarett" oder "beleben" in der laufenden Ansage
+var _bohr_wall := Karte.KEINE       # 9.12. (E2): Bohrmeister – Wall, den er gerade anbohrt
+var _beleben_liste: Array = []      # 9.12. (E2): Chefarzt – wen er gerade zurückholt ({typ, pos, ziel})
+var rausch := 0.0                   # 9.12. (E2): Sekunden schneller (Sprint hinter dem Wall; E3: Kriegsbanner)
+var rausch_faktor := 1.0
+var pi_ladungen := 0                # 9.12. (E2): Pionier – Ladungen übrig
+var _pi_abkling := 0.0
+var _pi_fabrik := false             # hat schon eine Fabrik lahmgelegt
+var _pi_zurueck := Vector2.INF      # weicht nach der Ladung hierhin zurück
+var fa_schild := 0.0                # 9.12. (E2): Feldarzt – Schild übrig
+var granate := ""                   # 9.12. (E3): Rauchwerfer – seine Granatsorte (Grenadier: wechselt)
+var _granate_nr := 0
+var _emp_ziel := Vector2.INF        # 9.12. (E3): Grenadier – wohin die EMP-Granate fliegt
+var teilt := 0                      # 9.12. (E4): Drohne der Schwarmmutter – zerfällt beim Tod in so viele kleine
+var _gedockt: Dictionary = {}       # 9.12. (E4): Festung – Wallstücke, an denen sie schon angedockt hat
+var _dock_wall := Karte.KEINE
+var _fa_ruhe := 0.0                 # Sekunden ohne Treffer
 var elite_bild := false             # 1.12. (Block H2): eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
 const SPRENGER_TICK := 0.5          # 2.12. (Block D2): Sekunden zwischen zwei Ticks des Sprengers am Ziel
 var _aufgehalten := 0.0             # so lange kämpft er schon gegen dieselbe Bodentruppe
@@ -150,6 +171,9 @@ func tempo() -> float:
 		r = minf(r, maxf(r * s, t * Werte.SUMPF_MIN_TEMPO))
 	elif s > 1.0:
 		r *= s
+	if rausch > 0.0:
+		r *= rausch_faktor   # 9.12. (E2): Sprint hinter dem Wall; E3: Banner, Schlachtruf, Aufputsch
+		r = minf(r, float(daten["tempo"]) * Werte.TEMPO_DECKEL)   # E3: Tempo-Deckel
 	return r
 
 
@@ -165,9 +189,362 @@ func mache_elite() -> void:
 	queue_redraw()
 
 
+## 9.12. (Elitewellen): Boss eines Akts – viel Leben, Panzerung, langsam, groß; eigene Fähigkeit "boss_<typ>".
+## `beute`: Prämie (Grundbetrag wie daten["praemie"]; Anführer- und Geld-Faktoren kommen wie bei jedem Gegner dazu).
+func mache_boss(t: String, beute: int) -> void:
+	boss = true
+	daten = daten.duplicate()   # nicht die gemeinsamen Werte der Art ändern
+	daten["praemie"] = beute
+	daten["panzerung"] = float(Werte.ELITE_BOSS_PANZER.get(t, 0.0))
+	daten["tempo"] = float(daten["tempo"]) * float(Werte.ELITE_BOSS_TEMPO.get(t, 1.0))
+	max_leben *= float(Werte.ELITE_BOSS_LEBEN.get(t, 10.0))
+	leben = max_leben
+	scale = Vector2.ONE * Werte.ELITE_BOSS_GROESSE
+	elite_bild = BrakkElitebild.anziehen(_sprite)
+	faehigkeit = "boss_" + t
+	galopp_rest = 0
+	if t == "sprenger":
+		rolle = "bohrmeister"   # läuft wie ein normaler Gegner, sprengt nur mit seiner Fähigkeit (stirbt nicht daran)
+	if t == "sphaere":
+		daten["reichweite"] = Werte.BELAGERER_WEIT   # E3: Belagerer – nur Gebäude, weiter
+		_f_abkling = 6.0
+	if t == "rauch":
+		daten["reichweite"] = Werte.GRENADIER_WEIT   # E3: Grenadier
+		daten["abklingzeit"] = Werte.GRENADIER_TAKT
+		_f_abkling = Werte.EMP_TAKT
+	if t == "fahne":
+		_f_abkling = Werte.SCHLACHTRUF_TAKT
+	if t == "belagerung":
+		# E4: Festung – läuft den Gegnerweg (kein Andocken wie der Belagerungsturm), schlägt im Nahkampf
+		rolle = "festung"
+		daten["schaden"] = float(daten.get("vorstoss_schaden", 20.0))
+		daten["abklingzeit"] = float(daten.get("vorstoss_abklingzeit", 1.5))
+		daten["reichweite"] = float(daten.get("vorstoss_reichweite", 1.1))
+		_boss_takt = Werte.FESTUNG_NACH_TAKT
+		_f_abkling = 0.5
+	if t == "schwarm":
+		_boss_takt = Werte.MUTTER_PULS_TAKT
+	_boss_takt = Werte.SPAWNER_TAKT if t == "hund" else Werte.CHEFARZT_BELEBEN_TAKT
+	_f_abkling = 1.0
+	queue_redraw()
+
+
+## 9.12.: Ruf des Spawner-Hunds – neue Hunde an seiner Stelle (ohne Beute), höchstens SPAWNER_MAX_LEBEND zugleich.
+func _boss_tick(delta: float) -> void:
+	_boss_takt -= delta
+	if _tot:
+		return
+	if faehigkeit == "boss_belagerung" and _boss_takt <= 0.0:
+		_boss_takt = Werte.FESTUNG_NACH_TAKT   # E4: solange sie lebt, alle 20 s zwei Drohnen auf den nächsten Wall
+		var w := _naechster_wall(3)
+		if w != Karte.KEINE:
+			for i in Werte.FESTUNG_NACH_DROHNEN:
+				spiel.setze_enterer_ab(w, leben_faktor, _ziel)
+		return
+	if faehigkeit == "boss_schwarm" and _boss_takt <= 0.0:
+		_boss_takt = Werte.MUTTER_PULS_TAKT   # E4: Pulsschlag – zwei Drohnen nach vorn geworfen
+		spiel.elitewellen.drohnen_werfen(position, _ziel, Werte.MUTTER_PULS, true, 0)
+		spiel.effekte.welle(position, Werte.ZELLE * 1.2, Color("ff7ad9"), "staub", 0.4)
+		return
+	if faehigkeit != "boss_hund":
+		return
+	if _boss_takt > 0.0:
+		return
+	_boss_takt = Werte.SPAWNER_TAKT
+	_boss_brut = _boss_brut.filter(func(g: Variant) -> bool: return is_instance_valid(g) and not (g as Gegner)._tot)
+	var hier := karte.zelle_bei(position)
+	if not karte.ist_frei(hier):
+		hier = karte.freier_nachbar(hier)
+	if hier == Karte.KEINE:
+		return
+	var neu: Array = []
+	for i in mini(Werte.SPAWNER_ANZAHL, Werte.SPAWNER_MAX_LEBEND - _boss_brut.size()):
+		var g: Gegner = spiel._neuer_gegner("hund", hier, _ziel)
+		g.klon = true   # keine Beute
+		g.trupp = neu
+		neu.append(g)
+		_boss_brut.append(g)
+	if not neu.is_empty():
+		spiel.effekte.welle(position, Werte.ZELLE * 1.2, Color("ff4d6d"), "staub", 0.5)
+		Ton.am_ort(spiel, "hund_bellen", position, "hit-thud")
+
+
+## 9.12. (Elitewellen): Der Boss ist gefallen – das Special des Akts erlischt (eine laufende Ausführung endet noch).
+func special_aus() -> void:
+	match faehigkeit:
+		"galopp":
+			galopp_rest = 0
+		"rammbock_l":
+			_f_genutzt = true
+		"pionier":
+			if _f_phase == 0 and _zuendung < 0.0:
+				faehigkeit = ""   # wieder ein gewöhnlicher Sprenger
+				pi_ladungen = 0
+				_pi_zurueck = Vector2.INF
+		"feldarzt":
+			faehigkeit = ""
+			fa_schild = 0.0
+		"splitter":
+			faehigkeit = ""
+		"banner":
+			_f_genutzt = true
+		"granate":
+			if _f_phase == 0:
+				faehigkeit = ""
+				granate = ""
+	queue_redraw()
+
+
+## 9.12. (E2): Der Pionier hat seine Ladung gezündet – er lebt weiter, weicht zurück und braucht eine Weile für die nächste.
+func pionier_gezuendet(ziel: Vector2i, an_fabrik: bool) -> void:
+	pi_ladungen -= 1
+	_pi_fabrik = _pi_fabrik or an_fabrik
+	_pi_abkling = Werte.PIONIER_ABKLING
+	_zuendung = -1.0
+	_sonderziel = Karte.KEINE
+	_tot = false
+	var weg := (position - karte.mitte(ziel)).normalized()
+	if weg == Vector2.ZERO:
+		weg = Vector2.LEFT
+	_pi_zurueck = Vector2.INF
+	for i in range(4, 0, -1):
+		var p := position + weg * Werte.ZELLE * Werte.PIONIER_RUECKZUG * (i / 4.0)
+		var z := karte.zelle_bei(p)
+		if karte.in_karte(z) and karte.ist_frei(z):
+			_pi_zurueck = p
+			break
+	if pi_ladungen <= 0:
+		faehigkeit = ""
+		rolle = "pionier_leer"   # ohne Ladungen ein gewöhnlicher Läufer zur Basis (kämpft nicht)
+	queue_redraw()
+
+
+## 9.12.: Biss des Spawner-Hunds – Bodentruppen (nicht in Stellung) im Umkreis.
+func _boss_biss_opfer() -> Array:
+	var aus: Array = []
+	var r := Werte.SPAWNER_BISS_RADIUS * Werte.ZELLE
+	for e in spiel.einheiten:
+		if is_instance_valid(e) and e.am_boden() and not e.in_stellung() and e.position.distance_to(position) <= r:
+			aus.append(e)
+	return aus
+
+
+func _boss_biss() -> void:
+	var r := Werte.SPAWNER_BISS_RADIUS * Werte.ZELLE
+	for e in _boss_biss_opfer():
+		e.nimm_schaden(Werte.SPAWNER_BISS_SCHADEN)
+	spiel.effekte.welle(position, r, Color("ff4d6d"), "staub", 0.35)
+	_sprite.angriff(float(daten.get("angriff_dauer", 1.0)))
+	Ton.am_ort(spiel, "hit-thud", position)
+
+
+## 9.12. (E2): Sturmstoß des Walls – alles am Boden (nicht in Stellung) im Umkreis fliegt zurück, Hunde dahinter sprinten.
+func _wall_stoss() -> void:
+	var r := Werte.WALL_STOSS_WEIT * Werte.ZELLE
+	var n := 0
+	for e in spiel.einheiten:
+		if not is_instance_valid(e) or not e.am_boden() or e.in_stellung() or e.position.distance_to(position) > r:
+			continue
+		var richtung: Vector2 = (e.position - position).normalized()
+		if richtung == Vector2.ZERO:
+			richtung = blick
+		var ziel: Vector2 = e.position
+		for i in range(1, 5):
+			var p: Vector2 = e.position + richtung * Werte.WALL_STOSS_WEG * Werte.ZELLE * (i / 4.0)
+			var z := karte.zelle_bei(p)
+			if not karte.in_karte(z) or not karte.ist_frei(z) or z.x < Werte.ZONE_SPALTEN:
+				break
+			ziel = p
+		if ziel != e.position:
+			spiel.effekte.linie(e.position, ziel, Color("ffb347"))
+			e.position = ziel
+			e._punkte.clear()
+			e._plan_in = 0.0
+			n += 1
+	for g in spiel.gegner:
+		if is_instance_valid(g) and g.typ == "hund" and not g._tot and g.position.distance_to(position) <= Werte.WALL_SPRINT_WEIT * Werte.ZELLE:
+			g.rausch = maxf(g.rausch, Werte.WALL_SPRINT_SEK)
+			g.rausch_faktor = maxf(g.rausch_faktor if g.rausch > 0.0 else 1.0, Werte.WALL_SPRINT_TEMPO)
+	spiel.effekte.welle(position, r, Color("ff8a3a"), "staub", 0.45)
+	Ton.spiele(spiel, "hit-boom")
+	if n > 0:
+		spiel.melde("Sturmstoß: %d Truppen zurückgeworfen!" % n, 3.0)
+
+
+## 9.12. (E2): Bohrmeister – ein Wall neben ihm, hinter dem sein Weg kürzer wird (wie der Galopp-Sprung, aber bis zu
+## BOHR_TIEFE Wälle tief). Liefert den ersten Wall oder KEINE.
+func _bohr_ziel() -> Vector2i:
+	var hier := karte.zelle_bei(position)
+	if hier.x < Werte.ZONE_SPALTEN or _weg.is_empty():
+		return Karte.KEINE
+	var rest := _weg.size() - _index
+	var ziel_zelle: Vector2i = _weg[_weg.size() - 1]
+	var bestes := Karte.KEINE
+	var beste := rest - 2
+	for n: Vector2i in [Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT]:
+		var w := hier + n
+		if not karte.in_karte(w) or karte.inhalt(w) != Karte.WALL:
+			continue
+		var l := w + n
+		var tiefe := 1
+		while tiefe < Werte.BOHR_TIEFE and karte.in_karte(l) and karte.inhalt(l) == Karte.WALL:
+			l += n
+			tiefe += 1
+		if not karte.in_karte(l) or not karte.ist_frei(l) or karte.ist_basis(l) or l.x < Werte.ZONE_SPALTEN:
+			continue
+		var weg := karte.gegner_weg(typ, l, ziel_zelle)
+		if weg.is_empty():
+			continue
+		if weg.size() + tiefe < beste:
+			beste = weg.size() + tiefe
+			bestes = w
+	return bestes
+
+
+func _bohr_sprengen() -> void:
+	var w := _bohr_wall
+	_bohr_wall = Karte.KEINE
+	if w == Karte.KEINE or karte.inhalt(w) != Karte.WALL:
+		return
+	var n := w - karte.zelle_bei(position)
+	if n.length_squared() != 1:
+		n = Vector2i(clampi(n.x, -1, 1), 0) if absi(n.x) >= absi(n.y) else Vector2i(0, clampi(n.y, -1, 1))
+	var felder: Array[Vector2i] = []
+	var z := w
+	while felder.size() < Werte.BOHR_TIEFE and karte.in_karte(z) and karte.inhalt(z) == Karte.WALL:
+		felder.append(z)
+		z += n
+	for f: Vector2i in felder:
+		karte.panzer.erase(f)   # reißt den Wallpanzer mit
+		var m := karte.mitte(f)
+		for i in 8:
+			spiel.effekte.linie(m, m + Vector2.RIGHT.rotated(TAU * i / 8.0) * 44.0, Color("ffb347"))
+		karte.schade(f, 100000.0)
+		karte.truemmer[f] = Werte.TRUEMMER_SEK
+	if Werte.grafik_neu:
+		spiel.effekte.fx("spreng", karte.mitte(w) + Vector2(0, 20), 0.6)
+	Ton.spiele(spiel, "hit-boom")
+	karte.queue_redraw()
+	plane_neu()
+	spiel.melde("Der Bohrmeister hat %d Erdwälle gesprengt!" % felder.size(), 3.0)
+
+
+## 9.12. (E2): Chefarzt – wen holt er zurück? Die letzten Gefallenen in seiner Nähe, die vor ihm zuerst.
+func _beleben_wahl() -> Array:
+	var vor := _laufrichtung()
+	if vor == Vector2.ZERO:
+		vor = Vector2.RIGHT
+	var kandidaten: Array = spiel.elitewellen.gefallene(position, Werte.CHEFARZT_BELEBEN_WEIT * Werte.ZELLE)
+	kandidaten.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var va: bool = (a["pos"] - position).dot(vor) > 0.0
+		var vb: bool = (b["pos"] - position).dot(vor) > 0.0
+		if va != vb:
+			return va
+		return float(a["zeit"]) > float(b["zeit"]))
+	return kandidaten.slice(0, Werte.CHEFARZT_BELEBEN_ANZAHL)
+
+
+func _beleben() -> void:
+	var n := 0
+	for k: Dictionary in _beleben_liste:
+		var z := karte.zelle_bei(k["pos"])
+		if not karte.ist_frei(z):
+			z = karte.freier_nachbar(z)
+		if z == Karte.KEINE:
+			continue
+		spiel.elitewellen.gefallen_entfernen(k)
+		var g: Gegner = spiel._neuer_gegner(str(k["typ"]), z, int(k["ziel"]))
+		g.klon = true   # Zurückgeholte geben keine Beute
+		g.leben = g.max_leben * 0.5
+		g.trupp = [g]
+		spiel.effekte.flaeche(g.position, Werte.ZELLE * 0.6, Color("fff3a0"))
+		n += 1
+	_beleben_liste = []
+	if n > 0:
+		spiel.melde("Der Chefarzt holt %d Gefallene zurück!" % n, 3.0)
+
+
+## 9.12. (E3): Splitter der Sphäre – andere Bodentruppen (nicht in Stellung) um die getroffene.
+func _splitter(um: Vector2, menge: float, ausser: Einheit) -> void:
+	var r := Werte.SPLITTER_RADIUS * Werte.ZELLE
+	for e in spiel.einheiten:
+		if e != ausser and is_instance_valid(e) and e.am_boden() and not e.in_stellung() and e.position.distance_to(um) <= r:
+			e.nimm_fernschaden(menge * Werte.SPLITTER_ANTEIL)
+	spiel.effekte.welle(um, r, Color("ff7ad9"), "staub", 0.25)
+
+
+## 9.12. (E3): Splitter des Belagerers – Fabriken und Batterien neben dem getroffenen Gebäude.
+func _splitter_bau(bau: Vector2i, menge: float) -> void:
+	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+		karte.beschiesse(bau + n, menge * Werte.SPLITTER_ANTEIL)
+	spiel.effekte.welle(karte.mitte(bau), Werte.ZELLE * 1.2, Color("ff7ad9"), "staub", 0.3)
+
+
+## 9.12. (E3): Kontakt für das Kriegsbanner – Truppen nah dran, oder er steht vor einem versperrenden Wall.
+func _banner_kontakt() -> bool:
+	var hier := karte.zelle_bei(position)
+	if hier.x < Werte.ZONE_SPALTEN:
+		return false
+	for e in spiel.einheiten:
+		if is_instance_valid(e) and e.position.distance_to(position) <= 2.5 * Werte.ZELLE:
+			return true
+	if _index < _weg.size() and karte.inhalt(_weg[_index]) == Karte.WALL:
+		return true
+	return steht() and draussen > 3.0
+
+
+## 9.12. (E3): Belagerer – Ziel der Marke: ein Turm in Reichweite, sonst eine Fabrik oder Batterie.
+func _marke_ziel() -> Vector2i:
+	var weit := Werte.BELAGERER_WEIT * Werte.ZELLE
+	var bestes := Karte.KEINE
+	var beste := INF
+	for z: Vector2i in karte.ausbau:
+		if karte.ausbau[z] == Karte.TURM and not karte.turm_lahm(z):
+			var d := position.distance_to(karte.mitte(z))
+			if d <= weit and d < beste:
+				beste = d
+				bestes = z
+	if bestes != Karte.KEINE:
+		return bestes
+	return karte.gebaeude_in_reichweite(position, weit)
+
+
+## 9.12. (E4): Festung – ein Wall neben ihr, dessen Stück eine Stellung oder einen Turm trägt und an dem sie noch nicht war.
+func _dock_ziel() -> Vector2i:
+	var hier := karte.zelle_bei(position)
+	if hier.x < Werte.ZONE_SPALTEN:
+		return Karte.KEINE
+	for n: Vector2i in [Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT]:
+		var w := hier + n
+		if not karte.in_karte(w) or karte.inhalt(w) != Karte.WALL or _gedockt.has(karte.stueck_nr(w)):
+			continue
+		for z: Vector2i in karte.ausbau:
+			if karte.ausbau[z] in [Karte.STELLUNG, Karte.TURM] and Vector2(z - w).length() <= 2.0 and karte.stueck_nr(z) == karte.stueck_nr(w):
+				return w
+	return Karte.KEINE
+
+
+## 9.12. (E4): nächster Erdwall in `felder` Umkreis (Nachschub-Drohnen der Festung).
+func _naechster_wall(felder: int) -> Vector2i:
+	var hier := karte.zelle_bei(position)
+	var bestes := Karte.KEINE
+	var beste := INF
+	for dx in range(-felder, felder + 1):
+		for dy in range(-felder, felder + 1):
+			var z := hier + Vector2i(dx, dy)
+			if karte.in_karte(z) and karte.inhalt(z) == Karte.WALL:
+				var d := Vector2(dx, dy).length()
+				if d < beste:
+					beste = d
+					bestes = z
+	return bestes
+
+
 ## Schaden dieses Gegners gegen eine Truppe (Brakk-Mode: am Boden mehr, Elite mehr, nach dem Durchbrechen mehr).
 func schaden_gegen(e: Einheit, grund: float) -> float:
 	var s := grund
+	if spiel.elitewellen.wirkt("aufputsch", position):
+		s *= Werte.AUFPUTSCH_SCHADEN   # 9.12. (E3): Aufputsch-Granate
 	if spiel.brakk_modus:
 		if not (e is Kommandant) and e.am_boden():
 			s *= Werte.BRAKK_BODEN_SCHADEN
@@ -464,7 +841,7 @@ func _physics_process(_takt: float) -> void:
 	var delta := Werte.sim_schritt()   # 9a: feste Schrittweite, unabhaengig von Tempo und Bildrate
 	if _tot or not spiel.im_kampf():
 		return
-	_abkling -= delta
+	_abkling -= delta * (rausch_faktor if rausch > 0.0 else 1.0)   # 9.12. (E2/E3): Rausch – auch schneller zuschlagen
 	_treffer -= delta
 	if _panzer_blitz > 0.0:
 		_panzer_blitz -= delta
@@ -490,6 +867,15 @@ func _physics_process(_takt: float) -> void:
 		warte_noch -= delta
 		_sprite.bewegt(false)
 		return
+	if rausch > 0.0:
+		rausch -= delta   # 9.12. (E2)
+		if rausch <= 0.0:
+			rausch_faktor = 1.0
+	if faehigkeit == "feldarzt":
+		_fa_ruhe += delta   # 9.12. (E2): Schild erneuert sich nach FELDARZT_ERNEUERN s ohne Treffer
+		if _fa_ruhe >= Werte.FELDARZT_ERNEUERN and fa_schild < Werte.FELDARZT_SCHILD:
+			fa_schild = Werte.FELDARZT_SCHILD
+			queue_redraw()
 	if faehigkeit != "" and _faehigkeit_weiter(delta):
 		return   # 3.12.: Elite-Fähigkeit läuft (Ankündigung oder Ausführung)
 	if rueckwaerts > 0.0 and not _auf_wall:
@@ -568,11 +954,12 @@ func _physics_process(_takt: float) -> void:
 	if daten["fernkampf"]:
 		# Fernkämpfer schießen im Laufen und halten dafür nicht an.
 		# Ziele der Reihe nach: Truppen in Stellungen, dann Fabriken und Batterien, dann Bodentruppen
-		var ziel: Einheit = spiel.fernziel(position, reichweite, 1)
+		var nur_bau := faehigkeit == "boss_sphaere"   # 9.12. (E3): der Belagerer schießt nur auf Gebäude
+		var ziel: Einheit = null if nur_bau else spiel.fernziel(position, reichweite, 1)
 		var bau := Karte.KEINE
 		if ziel == null:
 			bau = karte.gebaeude_in_reichweite(position, reichweite)
-			if bau == Karte.KEINE:
+			if bau == Karte.KEINE and not nur_bau:
 				ziel = spiel.fernziel(position, reichweite, 2)
 		if ziel != null or bau != Karte.KEINE:
 			_im_gefecht = 0.4   # beim Schießen läuft sie nur langsam weiter
@@ -593,9 +980,13 @@ func _physics_process(_takt: float) -> void:
 				var s := schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"])))
 				ziel.nimm_fernschaden(s)   # 18.11.: Fernschuss (Ruine deckt)
 				_elite_streif(ziel.position, s, ziel)
+				if faehigkeit == "splitter" and ziel.am_boden() and not ziel.in_stellung():
+					_splitter(ziel.position, s, ziel)   # 9.12. (E3)
 			else:
 				spiel.schuss(position + Vector2(0, -6), karte.mitte(bau), Color("ff7ad9"))
 				karte.beschiesse(bau, daten["schaden"])
+				if faehigkeit == "boss_sphaere":
+					_splitter_bau(bau, float(daten["schaden"]))   # 9.12. (E3): Belagerer – Splitter nur gegen Gebäude
 	elif daten["schaden"] > 0.0:
 		var opfer: Einheit = null if _boden_frei > 0.0 else spiel.naechste_bodeneinheit(position, reichweite)
 		if opfer != null and spiel.brakk_modus and _durchkommen(opfer, delta):
@@ -747,6 +1138,8 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 func _heile(reichweite: float) -> void:
 	if _abkling > 0.0:
 		return
+	if faehigkeit == "feldarzt":
+		reichweite = Werte.FELDARZT_WEIT * Werte.ZELLE   # 9.12. (E2)
 	_abkling = float(daten["abklingzeit"])
 	var geheilt := false
 	var helfer: Array = spiel.gegner.filter(func(s) -> bool: return is_instance_valid(s) and s.rolle == "sani" and s.kann_heilen())
@@ -771,7 +1164,7 @@ func kann_heilen() -> bool:
 
 ## Reichweite in Pixeln samt Anhöhe.
 func reichweite_px() -> float:
-	var r: float = daten["reichweite"] * Werte.ZELLE
+	var r: float = (Werte.FELDARZT_WEIT if faehigkeit == "feldarzt" else float(daten["reichweite"])) * Werte.ZELLE
 	if r > 0.0:
 		r += karte.anhoehe_bonus(karte.zelle_bei(position)) * Werte.ZELLE
 	return r
@@ -797,6 +1190,26 @@ func _zum_wall(delta: float) -> bool:
 	if _angedockt >= 0.0:
 		_setze_truppen_ab(delta)
 		return true
+	if faehigkeit == "pionier":
+		# 9.12. (E2): Pionier – nach der Ladung zurückweichen, dann eine Weile wie ein normaler Gegner laufen
+		_pi_abkling -= delta
+		if _pi_zurueck != Vector2.INF:
+			_laufe_zu(_pi_zurueck, delta)
+			if _angekommen(_pi_zurueck):
+				_pi_zurueck = Vector2.INF
+				plane_neu()
+			return true
+		if _pi_abkling > 0.0:
+			return false
+		if not _pi_fabrik and _sonderziel == Karte.KEINE:
+			var fz := karte.fabrikziel(karte.zelle_bei(position))
+			if not fz.is_empty() and karte.mitte(fz["wall"]).distance_to(position) <= Werte.PIONIER_FABRIK_WEIT * Werte.ZELLE:
+				_sonderziel = fz["wall"]
+				_sonderweg = fz["weg"]
+				_sonder_index = 0
+				_ziel_ist_fabrik = true
+				_sonder_plan_in = 2.0
+				_zuendung = -1.0
 	# Ziel wählen (neu, sobald sich die Karte ändert oder das Ziel verschwunden ist)
 	_sonder_plan_in -= delta
 	var ziel_weg := _sonderziel != Karte.KEINE and karte.inhalt(_sonderziel) != (Karte.FABRIK if _ziel_ist_fabrik else Karte.WALL)
@@ -810,8 +1223,8 @@ func _zum_wall(delta: float) -> bool:
 		# Ein geworfener Sprenger steht schon hinter der Front: für ihn gilt kein Mindestanmarsch.
 		var fund: Dictionary = karte.sprengziel(hier, spiel.sprenger_stuecke(self), 0 if geworfen else Werte.SPRENGER_MIN_WEG) if rolle == "sprenger" else karte.andockziel(hier)
 		_ziel_ist_fabrik = false
-		if fund.is_empty() and rolle == "sprenger":
-			fund = karte.fabrikziel(hier)   # kein lohnender Erdwall: dann eine Fabrik
+		if fund.is_empty() and rolle == "sprenger" and not (faehigkeit == "pionier" and _pi_fabrik):
+			fund = karte.fabrikziel(hier)   # kein lohnender Erdwall: dann eine Fabrik (9.12.: der Pionier nur eine)
 			_ziel_ist_fabrik = not fund.is_empty()
 		if fund.is_empty():
 			_sonderziel = Karte.KEINE
@@ -837,14 +1250,19 @@ func _zum_wall(delta: float) -> bool:
 		if fmod(maxf(_zuendung, 0.0), SPRENGER_TICK) < delta:
 			Ton.am_ort(spiel, "sprenger_ticken", position)
 		_zuendung = maxf(_zuendung, 0.0) + delta
-		if _zuendung < Werte.SPRENGER_ZUENDZEIT:
+		if _zuendung < zuendzeit():
 			queue_redraw()
 			return true
-		_tot = true
+		var pionier := faehigkeit == "pionier"   # 9.12. (E2): überlebt seine Ladung
+		var ziel := _sonderziel
+		var an_fabrik := _ziel_ist_fabrik
+		_tot = not pionier
 		if _ziel_ist_fabrik:
-			spiel.sprengung_fabrik(self, _sonderziel)
+			spiel.sprengung_fabrik(self, _sonderziel, pionier)
 		else:
-			spiel.sprengung(self, _sonderziel)
+			spiel.sprengung(self, _sonderziel, pionier)
+		if pionier:
+			pionier_gezuendet(ziel, an_fabrik)
 	else:
 		_angedockt = 0.0
 		_war_angedockt = true
@@ -853,6 +1271,13 @@ func _zum_wall(delta: float) -> bool:
 		if OS.get_environment("TD_WURF_LOG") != "":
 			print("DOCK R%d an %s %s" % [spiel.welle, karte.zelle_bei(position), _dock_wall_text()])
 	return true
+
+
+## 9.12. (E2): Zündzeit des Sprengers – Pionier mit eigener Zündschnur (an einer Fabrik länger).
+func zuendzeit() -> float:
+	if faehigkeit == "pionier":
+		return Werte.PIONIER_ZUENDUNG_FABRIK if _ziel_ist_fabrik else Werte.PIONIER_ZUENDUNG
+	return Werte.SPRENGER_ZUENDZEIT
 
 
 ## Angedockter Belagerungsturm: nach einer Wartezeit springt alle paar Sekunden eine Myr-Drohne auf den Wall.
@@ -966,6 +1391,22 @@ func _springe_ab(feld: Vector2i) -> void:
 func _wirf_rauch(reichweite: float) -> void:
 	if _abkling > 0.0:
 		return
+	if granate != "" or faehigkeit == "boss_rauch":
+		# 9.12. (E3): Granatgürtel – Sorte des Werfers (Grenadier: alle im Wechsel)
+		var sorte := granate
+		if faehigkeit == "boss_rauch":
+			sorte = ["rauch", "gas", "kleber", "schall", "aufputsch"][_granate_nr % 5]
+		var ziel: Variant = spiel.elitewellen.granatziel(self, sorte, reichweite)
+		if ziel == null:
+			_abkling = 0.5
+			return
+		if faehigkeit == "boss_rauch":
+			_granate_nr += 1
+		_abkling = float(daten["abklingzeit"])
+		_sprite.angriff(daten["angriff_dauer"])
+		spiel.elitewellen.wirf_granate(position, ziel, sorte, Werte.GRENADIER_RADIUS if faehigkeit == "boss_rauch" else Werte.GRANATE_RADIUS)
+		Ton.am_ort(spiel, "rauchwerfer", position)
+		return
 	var punkt: Variant = spiel.rauchziel(position, reichweite)
 	if punkt == null:
 		return
@@ -1014,7 +1455,19 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 			menge *= Werte.SCHILD_FRONT_FAKTOR
 		elif zu.length() > 4.0:
 			von_hinten = true
+	if spiel.schuss_herkunft != Vector2.INF and spiel.elitewellen.wirkt("schall", spiel.schuss_herkunft):
+		menge *= Werte.SCHALL_SCHADEN   # 9.12. (E3): der Schütze steht in einer Schall-Wolke
 	ohne_treffer = 0.0
+	if faehigkeit == "feldarzt":
+		_fa_ruhe = 0.0
+		if fa_schild > 0.0:
+			var weg := minf(fa_schild, menge)   # 9.12. (E2): der Schild des Feldarztes schluckt zuerst
+			fa_schild -= weg
+			menge -= weg
+			queue_redraw()
+			if menge <= 0.0:
+				_treffer = 0.08
+				return
 	var wirksam := minf(menge, maxf(leben, 0.0))
 	leben -= menge
 	_treffer = 0.08
@@ -1035,6 +1488,8 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 			spiel.effekte.fx("g_tod", position + Vector2(0, 22), 1.0 if rolle == "belagerung" else 0.6)
 		if rolle == "schwarm":
 			spiel.zerfall(self)
+		if teilt > 0:
+			spiel.elitewellen.teilen(self)   # 9.12. (E4): Drohne der Schwarmmutter zerfällt in kleine
 		spiel.gegner_besiegt(self)
 	elif v2_an and not dauer:
 		spiel.stufenwerk.nach_treffer(self)   # 29.11.: die Stufe-2-Wirkung des Schützen
@@ -1050,10 +1505,127 @@ func sprengt() -> Vector2i:
 ## true = dieses Bild gehört der Fähigkeit (kein Laufen, kein Angriff).
 func _faehigkeit_weiter(delta: float) -> bool:
 	_f_abkling -= delta
+	if boss:
+		_boss_tick(delta)   # 9.12.: der Ruf läuft unabhängig von Biss und Laufen
 	if _f_phase == 0:
 		if _tot or _auf_wall or _f_abkling > 0.0 or betaeubt > 0.0 or eingefroren > 0.0:
 			return false
 		match faehigkeit:
+			"galopp":
+				# 9.12. (Elitewellen, Hunde-Akt): wie der Springer, aber über jeden Erdwall (auch mit Stellung/Turm), höchstens GALOPP_SPRUENGE-mal
+				if galopp_rest <= 0:
+					return false
+				var gz := _sprung_ziel(true)
+				if gz == Karte.KEINE:
+					_f_abkling = 0.25
+					return false
+				_f_ziel = karte.mitte(gz) + _versatz
+				_f_start(Werte.GALOPP_DUCKEN)
+				return true
+			"banner":
+				# 9.12. (E3): Kriegsbanner – beim ersten Kontakt einmal pflanzen
+				if _f_genutzt or not _banner_kontakt():
+					_f_abkling = 0.25
+					return false
+				_f_start(Werte.BANNER_HALT)
+				return true
+			"boss_fahne":
+				_f_start(Werte.SCHLACHTRUF_ANSAGE)
+				spiel.effekte.welle(position, Werte.AURA_WEIT * Werte.ZELLE, Color("ff5ad0"), "staub", Werte.SCHLACHTRUF_ANSAGE)
+				return true
+			"boss_sphaere":
+				var mz := _marke_ziel()
+				_f_abkling = Werte.BELAGERER_MARKE_TAKT if mz != Karte.KEINE else 1.0
+				if mz != Karte.KEINE:
+					spiel.elitewellen.marke_setzen(mz)
+				return false
+			"boss_rauch":
+				_emp_ziel = spiel.elitewellen.emp_ziel(position, Werte.GRENADIER_WEIT * Werte.ZELLE)
+				if _emp_ziel == Vector2.INF:
+					_f_abkling = 1.0
+					return false
+				_f_start(Werte.EMP_ANSAGE)
+				spiel.effekte.warnung(_emp_ziel, Werte.EMP_ANSAGE)
+				return true
+			"boss_belagerung":
+				# E4: Festung – an jedem Wallstück mit Stellung/Turm einmal andocken; Truppen nah: Schlag
+				var dw := _dock_ziel()
+				if dw != Karte.KEINE:
+					_dock_wall = dw
+					_gedockt[karte.stueck_nr(dw)] = true
+					_f_modus = "dock"
+					_f_start(Werte.FESTUNG_DOCK_SEK)
+					spiel.effekte.warnung(karte.mitte(dw), Werte.FESTUNG_DOCK_SEK)
+					Ton.am_ort(spiel, "belagerung", position)
+					return true
+				var nah := false
+				for e in spiel.einheiten:
+					if is_instance_valid(e) and e.am_boden() and not e.in_stellung() and e.position.distance_to(position) <= Werte.FESTUNG_SCHLAG_WEIT * Werte.ZELLE:
+						nah = true
+						break
+				if not nah:
+					_f_abkling = 0.3
+					return false
+				_f_modus = "schlag"
+				_f_start(Werte.FESTUNG_SCHLAG_ANSAGE)
+				spiel.effekte.welle(position, Werte.FESTUNG_SCHLAG_WEIT * Werte.ZELLE, Color("ff8a3a"), "staub", Werte.FESTUNG_SCHLAG_ANSAGE)
+				return true
+			"rammbock_l":
+				if _f_genutzt or _rammbock_opfer().size() < Werte.RAMMBOCK_TRUPPEN:
+					_f_abkling = 0.3
+					return false
+				_f_start(Werte.RAMMBOCK_ANSAGE)
+				spiel.effekte.welle(position, Werte.RAMMBOCK_WEIT * Werte.ZELLE, Color("ffb347"), "staub", Werte.RAMMBOCK_ANSAGE)
+				return true
+			"boss_schild":
+				var nah := false
+				for e in spiel.einheiten:
+					if is_instance_valid(e) and e.am_boden() and not e.in_stellung() and e.position.distance_to(position) <= Werte.WALL_STOSS_WEIT * Werte.ZELLE:
+						nah = true
+						break
+				if not nah:
+					_f_abkling = 0.3
+					return false
+				_f_start(Werte.WALL_STOSS_ANSAGE)
+				spiel.effekte.welle(position, Werte.WALL_STOSS_WEIT * Werte.ZELLE, Color("ff8a3a"), "staub", Werte.WALL_STOSS_ANSAGE)
+				return true
+			"boss_sprenger":
+				_bohr_wall = _bohr_ziel()
+				if _bohr_wall == Karte.KEINE:
+					_f_abkling = 0.3
+					return false
+				_f_start(Werte.BOHR_ANSAGE)
+				spiel.effekte.warnung(karte.mitte(_bohr_wall), Werte.BOHR_ANSAGE)
+				Ton.am_ort(spiel, "sprenger_ticken", position)
+				return true
+			"boss_sani":
+				if _boss_takt <= 0.0:
+					_beleben_liste = _beleben_wahl()
+					if not _beleben_liste.is_empty():
+						_f_modus = "beleben"
+						_f_start(Werte.CHEFARZT_BELEBEN_ANSAGE)
+						for k: Dictionary in _beleben_liste:
+							spiel.effekte.warnung(k["pos"], Werte.CHEFARZT_BELEBEN_ANSAGE)   # Lichtsäule: hier steht gleich einer auf
+						return true
+					_boss_takt = 1.0   # niemand zum Zurückholen: bald wieder schauen
+				var verwundet := 0
+				for g in spiel.gegner:
+					if g != self and is_instance_valid(g) and not g._tot and g.leben < g.max_leben * 0.8 and position.distance_to(g.position) <= Werte.FELDLAZARETT_WEIT * Werte.ZELLE:
+						verwundet += 1
+				if verwundet < 1:
+					_f_abkling = 0.3
+					return false
+				_f_modus = "lazarett"
+				_f_start(Werte.FELDLAZARETT_ANSAGE)
+				spiel.effekte.welle(position, Werte.FELDLAZARETT_WEIT * Werte.ZELLE, Color("5dfc8a"), "staub", Werte.FELDLAZARETT_ANSAGE)
+				return true
+			"boss_hund":
+				if _boss_biss_opfer().is_empty():
+					_f_abkling = 0.2
+					return false
+				_f_start(Werte.SPAWNER_BISS_ANSAGE)
+				spiel.effekte.welle(position, Werte.SPAWNER_BISS_RADIUS * Werte.ZELLE, Color("ff9a3a"), "staub", Werte.SPAWNER_BISS_ANSAGE)   # Ansage: Ring zieht sich auf
+				return true
 			"springer":
 				var ziel := _sprung_ziel()
 				if ziel == Karte.KEINE:
@@ -1087,7 +1659,7 @@ func _faehigkeit_weiter(delta: float) -> bool:
 	_f_t += delta
 	_sprite.bewegt(false)
 	if _f_phase == 1:
-		var dauer := Werte.SPRINGER_DUCKEN if faehigkeit == "springer" else (Werte.RAMMBOCK_ANSAGE if faehigkeit == "rammbock" else Werte.FELDLAZARETT_ANSAGE)
+		var dauer := _f_dauer()
 		var f := clampf(_f_t / dauer, 0.0, 1.0)
 		_sprite.scale = _f_basis * Vector2(lerpf(1.0, 1.1, f), lerpf(1.0, 0.86, f))   # ducken / Anspannung
 		modulate = Color(1.0, 1.0 - 0.3 * f, 1.0 - 0.4 * f)
@@ -1097,17 +1669,79 @@ func _faehigkeit_weiter(delta: float) -> bool:
 			_f_von = position
 			modulate = Color.WHITE
 			match faehigkeit:
-				"rammbock":
+				"rammbock", "rammbock_l":
 					_rammbock_stoss()
+					_f_ende()
+					return false
+				"boss_schild":
+					_wall_stoss()
+					_f_ende()
+					_f_abkling = Werte.WALL_STOSS_TAKT
+					return false
+				"banner":
+					_f_genutzt = true
+					spiel.elitewellen.banner_setzen(position, Werte.BANNER_SEK, 1.0 + Werte.BANNER_PLUS, Werte.BANNER_WEIT)
+					Ton.am_ort(spiel, "fahne_signal", position)
+					_f_ende()
+					return false
+				"boss_fahne":
+					spiel.elitewellen.banner_setzen(position, Werte.SCHLACHTRUF_SEK, Werte.SCHLACHTRUF_MAL, Werte.AURA_WEIT, self)
+					Ton.spiele(spiel, "boss_auftritt", -8.0, 0.0, "alert")
+					_f_ende()
+					_f_abkling = Werte.SCHLACHTRUF_TAKT
+					return false
+				"boss_rauch":
+					spiel.elitewellen.wirf_granate(position, _emp_ziel, "emp", Werte.EMP_RADIUS)
+					_f_ende()
+					_f_abkling = Werte.EMP_TAKT
+					return false
+				"boss_belagerung":
+					if _f_modus == "dock":
+						if _dock_wall != Karte.KEINE and karte.inhalt(_dock_wall) == Karte.WALL:
+							for i in Werte.FESTUNG_DOCK_DROHNEN:
+								spiel.setze_enterer_ab(_dock_wall, leben_faktor, _ziel)
+							spiel.turmtruppe_abgesetzt(self)
+							spiel.melde("Die Festung dockt an und setzt %d Drohnen ab!" % Werte.FESTUNG_DOCK_DROHNEN, 3.0)
+						_dock_wall = Karte.KEINE
+					else:
+						var r := Werte.FESTUNG_SCHLAG_WEIT * Werte.ZELLE
+						for e in spiel.einheiten:
+							if is_instance_valid(e) and e.am_boden() and not e.in_stellung() and e.position.distance_to(position) <= r:
+								e.nimm_schaden(Werte.FESTUNG_SCHLAG_SCHADEN)
+						spiel.effekte.welle(position, r, Color("ff5a3a"), "staub", 0.35)
+						Ton.spiele(spiel, "hit-boom")
+						_f_abkling = Werte.FESTUNG_SCHLAG_TAKT
+					_f_modus = ""
+					_f_ende()
+					return false
+				"boss_sprenger":
+					_bohr_sprengen()
+					_f_ende()
+					_f_abkling = Werte.BOHR_TAKT
+					return false
+				"boss_sani":
+					if _f_modus == "beleben":
+						_beleben()
+						_boss_takt = Werte.CHEFARZT_BELEBEN_TAKT
+					else:
+						_feldlazarett()
+						_f_abkling = Werte.CHEFARZT_LAZARETT_TAKT
+					_f_modus = ""
 					_f_ende()
 					return false
 				"feldlazarett":
 					_feldlazarett()
 					_f_ende()
 					return false
+				"boss_hund":
+					_boss_biss()
+					_f_ende()
+					_f_abkling = Werte.SPAWNER_BISS_ABKLING
+					return false
 		return true
-	# Phase 2: Flug des Springers
-	var s := clampf(_f_t / Werte.SPRINGER_FLUG, 0.0, 1.0)
+	# Phase 2: Flug des Springers (9.12.: und des Galopps)
+	var flug := Werte.GALOPP_FLUG if faehigkeit == "galopp" else Werte.SPRINGER_FLUG
+	var s := clampf(_f_t / flug, 0.0, 1.0)
 	position = _f_von.lerp(_f_ziel, s)
 	_sprite.position.y = _f_y0 - 34.0 * 4.0 * s * (1.0 - s)
 	_sprite.scale = _f_basis * Vector2(0.92, 1.10)
@@ -1115,11 +1749,42 @@ func _faehigkeit_weiter(delta: float) -> bool:
 		position = _f_ziel
 		_f_ende()
 		_f_abkling = Werte.SPRINGER_ABKLING
+		if faehigkeit == "galopp":
+			_f_abkling = Werte.GALOPP_ABKLING
+			galopp_rest -= 1
 		plane_neu()
 		spiel.effekte.welle(position, Werte.ZELLE * 0.5, Color("c9b48a"), "staub", 0.3)
 		Ton.spiele(spiel, "tf-earth", -16.0)
 		return false
 	return true
+
+
+## Dauer der Ankündigung (Phase 1) der laufenden Fähigkeit.
+func _f_dauer() -> float:
+	match faehigkeit:
+		"springer":
+			return Werte.SPRINGER_DUCKEN
+		"galopp":
+			return Werte.GALOPP_DUCKEN
+		"rammbock", "rammbock_l":
+			return Werte.RAMMBOCK_ANSAGE
+		"boss_hund":
+			return Werte.SPAWNER_BISS_ANSAGE
+		"boss_schild":
+			return Werte.WALL_STOSS_ANSAGE
+		"banner":
+			return Werte.BANNER_HALT
+		"boss_fahne":
+			return Werte.SCHLACHTRUF_ANSAGE
+		"boss_rauch":
+			return Werte.EMP_ANSAGE
+		"boss_belagerung":
+			return Werte.FESTUNG_DOCK_SEK if _f_modus == "dock" else Werte.FESTUNG_SCHLAG_ANSAGE
+		"boss_sprenger":
+			return Werte.BOHR_ANSAGE
+		"boss_sani":
+			return Werte.CHEFARZT_BELEBEN_ANSAGE if _f_modus == "beleben" else Werte.FELDLAZARETT_ANSAGE
+	return Werte.FELDLAZARETT_ANSAGE
 
 
 func _f_start(_dauer: float) -> void:
@@ -1140,7 +1805,8 @@ func _f_ende() -> void:
 
 ## Springer: ein Nachbarfeld ist ein blanker Erdwall (kein Ausbau, kein Turm) und dahinter ist frei – und von dort ist der
 ## Weg kürzer. Doppelwälle, Stellungen, Tore und Türme hält er nicht für überspringbar (das ist der Konter).
-func _sprung_ziel() -> Vector2i:
+## 9.12.: `jeder_wall` – Galopp: auch über Erdwälle mit Ausbau (Stellung, Tor, Turm); Doppelwälle bleiben der Konter.
+func _sprung_ziel(jeder_wall := false) -> Vector2i:
 	var hier := karte.zelle_bei(position)
 	if hier.x < Werte.ZONE_SPALTEN or _weg.is_empty():
 		return Karte.KEINE
@@ -1151,7 +1817,7 @@ func _sprung_ziel() -> Vector2i:
 	for n: Vector2i in [Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT]:
 		var w := hier + n
 		var l := hier + n * 2
-		if not karte.in_karte(l) or karte.inhalt(w) != Karte.WALL or karte.ausbau.get(w, Karte.FREI) != Karte.FREI:
+		if not karte.in_karte(l) or karte.inhalt(w) != Karte.WALL or (karte.ausbau.get(w, Karte.FREI) != Karte.FREI and not jeder_wall):
 			continue
 		if not karte.ist_frei(l) or karte.ist_basis(l) or l.x < Werte.ZONE_SPALTEN:
 			continue
@@ -1196,7 +1862,7 @@ func _rammbock_stoss() -> void:
 	for e in _rammbock_opfer():
 		var ziel: Vector2 = e.position
 		for i in range(1, 5):
-			var p: Vector2 = e.position + richtung * Werte.RAMMBOCK_STOSS * Werte.ZELLE * (i / 4.0)
+			var p: Vector2 = e.position + richtung * (Werte.RAMMBOCK_L_STOSS if faehigkeit == "rammbock_l" else Werte.RAMMBOCK_STOSS) * Werte.ZELLE * (i / 4.0)
 			var z := karte.zelle_bei(p)
 			if not karte.in_karte(z) or not karte.ist_frei(z) or z.x < Werte.ZONE_SPALTEN:
 				break
@@ -1229,6 +1895,37 @@ func _feldlazarett() -> void:
 
 
 func _draw() -> void:
+	if boss:
+		# 9.12. (Elitewellen): Boss – Name über dem Kopf, doppelter roter Ring am Fuß
+		var fb := ThemeDB.fallback_font
+		var bn := str(Werte.ELITE_AKTE.get(typ, {}).get("boss", "Boss")).to_upper()
+		var bb := fb.get_string_size(bn, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
+		draw_rect(Rect2(-bb * 0.5 - 4.0, -106, bb + 8.0, 17), Color(0, 0, 0, 0.6))   # über dem Kopf, nicht hinter der Figur
+		draw_string(fb, Vector2(-bb * 0.5, -93), bn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("ff8090") if _f_phase == 0 else Color.WHITE)
+		var pb := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 200.0)
+		draw_arc(Vector2(0, 8), 24.0, 0.0, TAU, 32, Color(1.0, 0.3, 0.4, 0.85 * pb), 3.0)
+		draw_arc(Vector2(0, 8), 30.0, 0.0, TAU, 32, Color(1.0, 0.55, 0.3, 0.4 * pb), 2.0)
+	if faehigkeit == "pionier" and pi_ladungen > 0:
+		# 9.12. (E2): Restladungen als orange Punkte unter dem Warnzeichen
+		for i in pi_ladungen:
+			draw_circle(Vector2((i - (pi_ladungen - 1) * 0.5) * 7.0, -50), 2.5, Color("ff8a3a"))
+	if faehigkeit == "feldarzt" and fa_schild > 0.0:
+		# 9.12. (E2): Schild des Feldarztes – grünliche Blase, dünner je weniger übrig ist
+		draw_arc(Vector2(0, -14), 24.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.7, 0.55), 1.0 + 2.0 * fa_schild / Werte.FELDARZT_SCHILD)
+	if granate != "":
+		# 9.12. (E3): Granatsorte als farbiger Punkt über dem Kopf
+		draw_circle(Vector2(0, -52), 4.0, Color(0, 0, 0, 0.6))
+		draw_circle(Vector2(0, -52), 3.0, Werte.GRANATE_FARBEN.get(granate, Color.WHITE))
+	if faehigkeit == "banner" and not _f_genutzt:
+		# 9.12. (E3): Banner noch nicht gepflanzt – Wimpel an der Fahne leuchtet
+		draw_rect(Rect2(2, -84, 22, 14), Color(1.0, 0.85, 0.3, 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)), false, 2.0)
+	if faehigkeit == "rammbock_l" and not _f_genutzt:
+		# 9.12. (E2): Rammbock bereit – kleiner Keil über dem Kopf
+		draw_colored_polygon(PackedVector2Array([Vector2(-5, -54), Vector2(5, -54), Vector2(0, -47)]), Color("ffb347"))
+	if faehigkeit == "galopp" and galopp_rest > 0:
+		# 9.12.: verbleibende Galopp-Sprünge als Punkte über dem Kopf
+		for i in galopp_rest:
+			draw_circle(Vector2((i - (galopp_rest - 1) * 0.5) * 7.0, -50), 2.5, Color("ffd27a"))
 	if elite and faehigkeit != "":
 		# 3.12.: Name der Myriaden-Elite über dem Kopf, während der Ankündigung heller
 		var f := ThemeDB.fallback_font
@@ -1278,7 +1975,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-2, -61, 4, 3), Color("2a1608"))
 		if _zuendung >= 0.0:
 			# Zündung läuft: Ring um das Warnzeichen füllt sich, bis es knallt
-			var anteil := clampf(_zuendung / Werte.SPRENGER_ZUENDZEIT, 0.0, 1.0)
+			var anteil := clampf(_zuendung / zuendzeit(), 0.0, 1.0)
 			draw_arc(Vector2(0, -64), 19.0, 0.0, TAU, 32, Color(0, 0, 0, 0.55), 5.0)
 			draw_arc(Vector2(0, -64), 19.0, -PI / 2.0, -PI / 2.0 + TAU * anteil, 32, Color("ff5a1f"), 4.0)
 	if rolle == "fahne":

@@ -119,10 +119,22 @@ func tick(delta: float) -> void:
 		else:
 			stau = 0.0
 		# Würfe, die auf einen Belagerungsturm warten, obwohl keiner mehr kommt: normal werfen
+		# 9.12. (E2): dasselbe für „bresche“ – kommt kein Sprenger mehr, fliegt der Wurf normal
 		var turm_kommt := false
+		var sprenger_kommt := false
+		var fahne_kommt := false   # 9.12. (E3): „fahne_cp“
 		for typen: Array in spiel._schlange:
 			if typen.has("belagerung"):
 				turm_kommt = true
+			if typen.has("sprenger"):
+				sprenger_kommt = true
+			if typen.has("fahne"):
+				fahne_kommt = true
+		for g in gegner:
+			if g.rolle == "sprenger":
+				sprenger_kommt = true
+			if g.rolle == "fahne":
+				fahne_kommt = true
 		for g in gegner:
 			if g.rolle == "belagerung" and not g.vorstoss:   # 25.11. (N6): wer vorrückt, dockt nicht mehr an
 				turm_kommt = true
@@ -130,7 +142,8 @@ func tick(delta: float) -> void:
 		var dran := -1
 		for i in spiel._wurf_schlange.size():
 			var e: Dictionary = spiel._wurf_schlange[i]
-			if e["wenn"] != "" and not turm_kommt:
+			var kommt := sprenger_kommt if e["wenn"] == "bresche" else (fahne_kommt if e["wenn"] == "fahne_cp" else turm_kommt)
+			if e["wenn"] != "" and not kommt:
 				e["wenn"] = ""
 			if e["wenn"] == "" and (int(e["nach"]) <= spiel._trupp_nr or spiel._schlange.is_empty()) and spiel._kampf_sek - spiel._durchgang_sek >= float(e.get("zeit", 0.0)):
 				dran = i

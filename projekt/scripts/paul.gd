@@ -18,13 +18,13 @@ const PERKS := {
 	"grosskunde": {"name": "Großkunde", "text": "Aufträge zahlen 25 % mehr Gold.", "symbol": "+"},
 	"werbedeal": {"name": "Werbedeal", "text": "Eine Karte mehr im Koffer.", "symbol": "K"},
 	"glueckspilz": {"name": "Glückspilz", "text": "Schwere und Wahnsinn-Karten kommen öfter.", "symbol": "*"},
-	"schwarzarbeit": {"name": "Schwarzarbeit", "text": "Jede Bauphase eine Gratis-Stellung mehr.", "symbol": "S"},
+	"schwarzarbeit": {"name": "Schwarzarbeit", "text": "Ohne Rechnung: 10 % jedes Baupreises kommen sofort bar zurück.", "symbol": "S"},
 	"grossbaustelle": {"name": "Großbaustelle", "text": "Jede Bauphase 3 Gratis-Erdwälle mehr.", "symbol": "W"},
-	"mischmeister": {"name": "Mischmeister", "text": "Einmal je Bauphase gratis neu mischen.", "symbol": "M"},
-	"trinkgeld": {"name": "Trinkgeld", "text": "Kleingeld ist doppelt so viel wert.", "symbol": "c"},
-	"koffertraeger": {"name": "Kofferträger", "text": "Der Push-Koffer schiebt weiter und breiter.", "symbol": "P"},
-	"steuertrick": {"name": "Steuertrick", "text": "Plünderung bei Durchbrüchen nur halb so stark.", "symbol": "T"},
-	"versicherung": {"name": "Lebensversicherung", "text": "Sofort +2 Leben (bis zum Start-Leben).", "symbol": "L"},
+	"mischmeister": {"name": "Mischmeister", "text": "Einmal je Bauphase gratis neu mischen – und neu Gemischtes ist öfter selten.", "symbol": "M"},
+	"trinkgeld": {"name": "Trinkgeld", "text": "Kleingeld ist doppelt so viel wert, Paul greift es von weiter weg.", "symbol": "c"},
+	"koffertraeger": {"name": "Kofferträger", "text": "Koffer-Wurf: 30 % größerer Münzregen und 2 Münzen mehr.", "symbol": "P"},
+	"steuertrick": {"name": "Steuertrick", "text": "Plünderung nur halb so stark – und die Hälfte davon gibt es am Rundenende zurück.", "symbol": "T"},
+	"versicherung": {"name": "Lebensversicherung", "text": "Sofort +2 Leben, und Paul darf 2 Leben mehr haben.", "symbol": "L"},
 	"kettenwette": {"name": "Kettenwette", "text": "Eine Akte mehr. Alle Akten der Runde hängen zusammen: Lohn ×1,5 / ×2 / ×3 – nur, wenn alle klappen.", "symbol": "&"},
 }
 ## 8.12. (Paul): jeder Perk ist ein Teil von Pauls Outfit (Gegenstand assets/neu/anfuehrer/paul_teile/<id>.png).
@@ -64,6 +64,7 @@ var gold_faktor := 1.0          # Goldene Munition dieser Welle (Faktor auf eige
 var bauten := {}                # Wall-Zelle -> Laden-Art
 var _bilder := {}               # Wall-Zelle -> Sprite2D
 var kapsel_gratis := true
+var steuer_zurueck := 0         # 9.12.: Steuertrick – so viel der Plünderung kommt am Rundenende zurück
 var wette := {}                 # {"id", "einsatz", "quote", "text"}
 var schwein := 0                # Gold im Sparschwein
 var _gepluendert := {}          # Gegner-ID -> true (Sparschwein, je Gegner einmal)
@@ -107,8 +108,6 @@ func bauphase() -> void:
 	if kombi("bauloewe"):
 		glitzer_frei += 1
 		spiel.melde(tr("Baulöwe: ein Glitzer-Staub ([8] → Kapselautomat oder Klick im Laden)."), 4.0)
-	if int(perks.get("schwarzarbeit", 0)) > 0:
-		spiel.freie_stellungen += int(perks["schwarzarbeit"])
 	if int(perks.get("grossbaustelle", 0)) > 0:
 		spiel.freie_waelle += 3 * int(perks["grossbaustelle"])
 	_bauten_pruefen()
@@ -119,8 +118,8 @@ func bauphase() -> void:
 		if int(perks.get("kettenwette", 0)) > 0:   # 9.12.: eine Akte mehr je Stufe, alle hängen zusammen
 			wahl_rest += int(perks["kettenwette"])
 			spiel.auftrag["kette"] = true
-		_strang_weiter()
 		_mischen()
+		_strang_weiter()
 		tafel.koffer_auf(true)   # Paul wirft den Koffer
 	elif perk_offen > 0:
 		tafel.perks_auf()
@@ -152,6 +151,10 @@ func runde_ende(verloren: int, kampf_sek: float) -> void:
 	if not kredit.is_empty() and int(spiel.welle) >= int(kredit["faellig"]):
 		zeilen.append(_kredit_faellig())
 	buff.clear()
+	if steuer_zurueck > 0:   # 9.12.: Steuertrick
+		spiel.budget += steuer_zurueck
+		zeilen.append(tr("Steuerrückzahlung +%d") % steuer_zurueck)
+		steuer_zurueck = 0
 	if not zeilen.is_empty():
 		spiel.melde("Paul: " + " · ".join(PackedStringArray(zeilen)) + ".", 6.0, "geld")
 
@@ -165,7 +168,12 @@ func einbruch(g: Gegner = null) -> void:
 	var weg := roundi(int(spiel.budget) * anteil)
 	if weg > 0:
 		spiel.budget -= weg
-		spiel.melde(tr("Plünderung: −%d Gold.") % weg, 2.5)
+		if int(perks.get("steuertrick", 0)) > 0:
+			var n := int(perks["steuertrick"])
+			steuer_zurueck += roundi(weg * minf(1.0, 0.5 * n))
+			spiel.melde(tr("Plünderung: −%d Gold (%s kommt am Rundenende zurück).") % [weg, tr("alles") if n >= 2 else tr("die Hälfte")], 2.5)
+		else:
+			spiel.melde(tr("Plünderung: Der Durchbruch nimmt %d %% deines Budgets mit (−%d Gold).") % [roundi(anteil * 100.0), weg], 3.0)
 
 
 ## Ein Gegner fällt: eine Münze bleibt liegen (nur mit der Figur auf dem Feld).
@@ -182,9 +190,15 @@ func gegner_besiegt(g: Gegner, praemie: int) -> void:
 	if spiel.kommandant == null or not (spiel.kommandant.kit is FigurPaul) or praemie <= 0:
 		return
 	var kg: Dictionary = Werte.FIGUR_PAUL["kleingeld"]
-	var wert := maxi(1, roundi(praemie * float(kg["anteil"]) * (2.0 if int(perks.get("trinkgeld", 0)) > 0 else 1.0) * (2.0 if bool(buff.get("muenzregen", false)) else 1.0)))
+	muenze_ablegen(g.position + Vector2(randf_range(-6, 6), randf_range(-4, 4)), maxi(1, roundi(praemie * float(kg["anteil"]) * (2.0 if bool(buff.get("muenzregen", false)) else 1.0))))
+
+
+## 9.12.: Eine Münze Kleingeld an `p` (besiegter Gegner, Koffer-Wurf). Trinkgeld verdoppelt.
+func muenze_ablegen(p: Vector2, wert: int) -> void:
+	var kg: Dictionary = Werte.FIGUR_PAUL["kleingeld"]
+	wert *= 2 if int(perks.get("trinkgeld", 0)) > 0 else 1
 	var traeger := Node2D.new()   # eigener Träger: die HD-Ansicht nimmt Ort und Höhe vom Elternknoten des Bilds
-	traeger.position = g.position + Vector2(randf_range(-6, 6), randf_range(-4, 4))
+	traeger.position = p
 	var s := Sprite2D.new()
 	s.texture = _muenze()
 	s.offset = Vector2(0, -6)
@@ -324,6 +338,7 @@ func _perks_ziehen() -> void:
 func perk_waehlen(id: String) -> void:
 	if not perk_angebot.has(id) or perk_offen <= 0:
 		return
+	var kombis_vorher := _kombis_an()
 	perks[id] = int(perks.get(id, 0)) + 1
 	perk_offen -= 1
 	perk_angebot = []
@@ -331,14 +346,68 @@ func perk_waehlen(id: String) -> void:
 		"zinseszins":
 			Werte.PAUL_ZINS_PLUS = 0.03 * int(perks[id])
 		"versicherung":
-			spiel.leben = mini(Werte.start_leben(), int(spiel.leben) + 2)
-		"koffertraeger":
-			if spiel.kommandant != null and spiel.kommandant.kit is FigurPaul:
-				var e: Dictionary = spiel.kommandant.kit.d["e"]
-				e["weite"] = float(e["weite"]) * 1.5
+			spiel.leben = mini(max_leben(), int(spiel.leben) + 2)   # 9.12. (Paul): hebt auch den Höchstwert (10 → 12)
 	spiel.melde(tr("Beförderung: %s.") % tr(str(PERKS[id]["name"])), 4.0, "geld")
+	for kid: String in _kombis_an():   # 9.12. (Paul): Kombinationen werden entdeckt, nicht vorher verraten
+		if not kombis_vorher.has(kid):
+			var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
+			tafel.stempel(tr("KOMBI!"), Color("c9952e"), false, 2, tr(str(kd["name"])))
+			spiel.melde(tr("Kombi entdeckt – %s: %s") % [tr(str(kd["name"])), tr(str(kd["text"]))], 7.0, "geld")
 	if perk_offen > 0:
 		_perks_ziehen()
+
+
+func _kombis_an() -> Array:
+	return Werte.PAUL_KOMBIS.keys().filter(func(kid: String) -> bool: return kombi(kid))
+
+
+## 9.12. (Paul): Höchstwert der Leben – Start-Leben, Lebensversicherung hebt ihn je Stufe um 2.
+func max_leben() -> int:
+	return Werte.start_leben() + 2 * int(perks.get("versicherung", 0))
+
+
+## 9.12. (Paul): Schwarzarbeit – von jedem Baupreis kommt ein Teil sofort bar zurück (main._merke_bezahlt). Gibt den
+## Rabatt zurück (zählt nicht als bezahlt: Abriss erstattet nur, was wirklich gezahlt wurde).
+func schwarz_rabatt(betrag: int) -> int:
+	var n := int(perks.get("schwarzarbeit", 0))
+	if n <= 0 or betrag <= 0:
+		return 0
+	var r := roundi(betrag * 0.1 * n)
+	spiel.budget += r
+	return r
+
+
+## 9.12. (Paul): Was ein Teil auf Stufe `n` genau bringt (Perk-Karte, Outfit-Leiste) – statt „trägt er schon – stärker“.
+func stufen_text(id: String, n: int) -> String:
+	var r := "I".repeat(n)
+	match id:
+		"zinseszins":
+			return tr("Stufe %s: Zinssätze +%d Punkte (statt +%d).") % [r, 3 * n, 3 * (n - 1)]
+		"goldkugeln":
+			return tr("Stufe %s: Goldene Munition ×%s.") % [r, String.num(1.0 + 0.5 * n, 1).replace(".", ",")]
+		"grosskunde":
+			return tr("Stufe %s: Aufträge zahlen +%d %% Gold.") % [r, 25 * n]
+		"werbedeal":
+			return tr("Stufe %s: %d Karten mehr im Koffer.") % [r, n]
+		"glueckspilz":
+			return tr("Stufe %s: seltene Karten noch öfter.") % r
+		"schwarzarbeit":
+			return tr("Stufe %s: %d %% jedes Baupreises zurück.") % [r, 10 * n]
+		"grossbaustelle":
+			return tr("Stufe %s: %d Gratis-Erdwälle je Bauphase.") % [r, 3 * n]
+		"mischmeister":
+			return tr("Stufe %s: gratis mischen, neu Gemischtes noch öfter selten.") % r
+		"trinkgeld":
+			return tr("Stufe %s: Kleingeld bleibt doppelt, greift weiter.") % r
+		"koffertraeger":
+			return tr("Stufe %s: Münzregen +%d %%, %d Münzen mehr.") % [r, 30 * n, 2 * n]
+		"steuertrick":
+			return tr("Stufe %s: die ganze Plünderung kommt am Rundenende zurück.") % r
+		"versicherung":
+			return tr("Stufe %s: noch einmal +2 Leben, Höchstwert dann %d.") % [r, Werte.start_leben() + 2 * n]
+		"kettenwette":
+			return tr("Stufe %s: %d Akten mehr in der Kette.") % [r, n]
+	return tr("Stufe %s.") % r
 
 
 func karten_zahl() -> int:
@@ -356,7 +425,8 @@ func _mischen() -> void:
 	var ohne: Array = str(spiel.auftrag_letzter).split(",", false)
 	for l: Dictionary in (spiel.auftrag["liste"] as Array):
 		ohne.append(str(l["id"]))
-	angebot = Auftraege.angebot(spiel, karten_zahl(), ohne, float(perks.get("glueckspilz", 0)))
+	var glueck := float(perks.get("glueckspilz", 0)) + (0.5 * int(perks.get("mischmeister", 0)) if misch_zahl > 0 else 0.0)   # 9.12.: Mischmeister
+	angebot = Auftraege.angebot(spiel, karten_zahl(), ohne, glueck)
 	# 9.12.: Ab und zu liegt der Anfang eines Strangs im Koffer (nur, wenn keiner läuft; nur beim ersten Mischen der
 	# Bauphase – Neu mischen würfelt keinen Strang herbei)
 	if strang.is_empty() and misch_zahl == 0 and int(spiel.welle) >= Werte.PAUL_STRANG_AB and not angebot.is_empty() and Zufall.f() < Werte.PAUL_STRANG_CHANCE:
@@ -369,18 +439,31 @@ func _mischen() -> void:
 				break
 
 
-## 9.12.: Läuft ein Strang und ist das letzte Kapitel erfüllt, liegt das nächste sicher dabei (ohne Wahl).
-func _strang_weiter() -> void:
-	if strang.is_empty() or not bool(strang.get("weiter", false)):
+## 9.12.: Läuft ein Strang und ist das letzte Kapitel erfüllt, liegt das nächste als Akte mit Band im Koffer – zur Wahl
+## wie die anderen (9.12., Paul: vorher lag es ohne Wahl bei und verwirrte). Bleibt es liegen, wartet es noch eine
+## Bauphase; danach reißt der Strang ab.
+func _strang_weiter(neu_gemischt: bool = false) -> void:
+	if strang.is_empty() or not bool(strang.get("weiter", false)) or angebot.is_empty():
 		return
-	var lauf := Auftraege.strang_karte(spiel, str(strang["id"]), int(strang["kapitel"]))
 	var name_ := tr(str(Auftraege.STRAENGE[str(strang["id"])]["name"]))
+	if not neu_gemischt:
+		if int(strang.get("warten", 0)) >= 2:
+			spiel.melde(tr("Strang %s abgerissen – das Kapitel blieb zu lange liegen.") % name_, 5.0)
+			strang = {}
+			return
+		strang["warten"] = int(strang.get("warten", 0)) + 1
+	var lauf := Auftraege.strang_karte(spiel, str(strang["id"]), int(strang["kapitel"]))
 	if lauf.is_empty():
 		spiel.melde(tr("Strang %s: das nächste Kapitel wartet, bis es machbar ist.") % name_, 5.0)
+		strang["warten"] = maxi(0, int(strang.get("warten", 0)) - 1)
 		return
-	strang["weiter"] = false
-	(spiel.auftrag["liste"] as Array).append(lauf)
-	spiel.melde(tr("Strang %s – Kapitel %d/%d liegt bei: %s.") % [name_, int(strang["kapitel"]) + 1, strang_laenge(), tr(str(Auftraege.eintrag(str(lauf["id"]))["name"]))], 6.0, "geld")
+	angebot = angebot.filter(func(l: Dictionary) -> bool: return str(l["id"]) != str(lauf["id"]))
+	if angebot.size() >= karten_zahl():
+		angebot[angebot.size() - 1] = lauf
+	else:
+		angebot.append(lauf)
+	if not neu_gemischt:
+		spiel.melde(tr("Strang %s – Kapitel %d/%d liegt im Koffer.") % [name_, int(strang["kapitel"]) + 1, strang_laenge()], 5.0, "geld")
 
 
 func strang_laenge() -> int:
@@ -411,7 +494,7 @@ func strang_kapitel(lauf: Dictionary, ok: bool) -> String:
 	if s.has("waelle"):
 		spiel.freie_waelle += int(s["waelle"])
 	if s.has("leben"):
-		spiel.leben = mini(Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))
+		spiel.leben = mini(max_leben(), int(spiel.leben) + int(s["leben"]))
 	marken += int(f.get("marken", 0))
 	tafel.stempel(tr("GESCHAFFT"), Color("c9952e"), false, 3, name_)
 	_befoerdern()
@@ -427,6 +510,7 @@ func neu_mischen() -> String:
 	spiel.budget -= preis
 	misch_zahl += 1
 	_mischen()
+	_strang_weiter(true)   # das Strang-Kapitel bleibt im Koffer
 	return ""
 
 
@@ -436,8 +520,8 @@ func karte_nehmen(i: int) -> void:
 		return
 	var lauf: Dictionary = angebot[i]
 	(spiel.auftrag["liste"] as Array).append(lauf)
-	if lauf.has("strang"):   # 9.12.: Strang beginnt
-		strang = {"id": str(lauf["strang"]), "kapitel": 0, "weiter": false}
+	if lauf.has("strang"):   # 9.12.: Strang beginnt bzw. das nächste Kapitel ist genommen
+		strang = {"id": str(lauf["strang"]), "kapitel": int(lauf.get("kapitel", 0)), "weiter": false}
 	angebot.remove_at(i)
 	wahl_rest -= 1
 	if wahl_rest <= 0:
@@ -467,7 +551,7 @@ func muenze_aufheben(p: Vector2, weite: float) -> bool:
 		if float(m["rest"]) > 0.0 and (m["p"] as Vector2).distance_to(p) <= weite:
 			m["rest"] = 0.0
 			spiel.beute += int(m["wert"])
-			Ton.am_ort(spiel, "ui-klick", p)
+			Ton.am_ort(spiel, "paul_muenzen", p, "ui-klick")
 			genommen = true
 	return genommen
 
@@ -519,7 +603,7 @@ func laden_waehlen(art: String) -> void:
 		return
 	platzieren = art
 	tafel.zu()
-	spiel.melde(tr("%s: auf einen freien Erdwall klicken (Rechtsklick bricht ab).") % tr(str(Werte.PAUL_LADEN[art]["name"])), 5.0)
+	spiel.melde(tr("%s: auf einen freien Erdwall klicken – Paul läuft hin und baut ihn selbst (Rechtsklick bricht ab).") % tr(str(Werte.PAUL_LADEN[art]["name"])), 5.0)
 
 
 func belegt(z: Vector2i) -> bool:
@@ -534,14 +618,39 @@ func _setzen(z: Vector2i) -> String:
 	var preis := int(Werte.PAUL_LADEN[platzieren]["preis"])
 	if int(spiel.budget) < preis:
 		return tr("Nicht genug Budget.")
-	spiel.budget -= preis
-	bauten[z] = platzieren
-	_bild(z)
-	Ton.am_ort(spiel, "ui-klick", karte.mitte(z))
-	spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.6, Color("ffd34d"))
+	# 9.12. (Paul): Pauls Bauten baut nur Paul selbst – er läuft hin; bezahlt wird, wenn der Bau steht
+	var fig := figur()
+	if fig == null:
+		return tr("Pauls Bauten baut nur Paul selbst – erst die Figur aufstellen ([8]).")
+	var grund := fig.bau_auftrag(z, platzieren)
+	if grund != "":
+		return grund
 	var name_ := tr(str(Werte.PAUL_LADEN[platzieren]["name"]))
 	platzieren = ""
-	return tr("%s gebaut.") % name_
+	return tr("Paul macht sich auf den Weg: %s.") % name_
+
+
+func figur() -> FigurPaul:
+	if spiel.kommandant != null and is_instance_valid(spiel.kommandant) and spiel.kommandant.kit is FigurPaul:
+		return spiel.kommandant.kit as FigurPaul
+	return null
+
+
+## 9.12. (Paul): Paul ist am Erdwall angekommen und hat gebaut (figur_paul.gd).
+func bau_fertig(z: Vector2i, art: String) -> String:
+	if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.posten.has(z) or bauten.has(z):
+		return tr("Der Erdwall ist nicht mehr frei – Paul packt wieder ein.")
+	if bauten.values().has(art):
+		return tr("%s steht schon – je Bau nur einer.") % tr(str(Werte.PAUL_LADEN[art]["name"]))
+	var preis := int(Werte.PAUL_LADEN[art]["preis"])
+	if int(spiel.budget) < preis:
+		return tr("Nicht genug Budget – Paul packt wieder ein.")
+	spiel.budget -= preis
+	bauten[z] = art
+	_bild(z)
+	Ton.am_ort(spiel, "paul_kasse", karte.mitte(z), "ui-klick")
+	spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.6, Color("ffd34d"))
+	return tr("%s gebaut.") % tr(str(Werte.PAUL_LADEN[art]["name"]))
 
 
 func _bild(z: Vector2i) -> void:
@@ -559,13 +668,21 @@ func _bild(z: Vector2i) -> void:
 
 
 ## Bild eines Baus auf der aktuellen Bau-Stufe (paul_x.png, paul_x_2.png, paul_x_3.png; fehlt eins, das darunter).
+## 9.12. (Paul: „weiße Flecken“ im Laden): Die Bilder bleiben im Cache – nur in einer lokalen Variable gezeichnet, war die
+## Textur beim Zeichnen schon wieder freigegeben, und der Laden zeigte weiße Quadrate.
+var _bild_cache := {}
+
 func bau_bild(art: String) -> Texture2D:
 	var grund := str(Werte.PAUL_LADEN[art]["bild"])
+	var pfad := grund
 	for n in range(bau_stufe(), 1, -1):
-		var pfad := grund.replace(".png", "_%d.png" % n)
-		if ResourceLoader.exists(pfad):
-			return load(pfad)
-	return load(grund)
+		var p := grund.replace(".png", "_%d.png" % n)
+		if ResourceLoader.exists(p):
+			pfad = p
+			break
+	if not _bild_cache.has(pfad):
+		_bild_cache[pfad] = load(pfad)
+	return _bild_cache[pfad]
 
 
 func _bilder_neu() -> void:
@@ -604,7 +721,7 @@ func _glitzer_setzen(z: Vector2i) -> String:
 	glitzer[z] = null
 	_glitzer_bild(z)
 	glitzer_frei -= 1
-	Ton.am_ort(spiel, "ui-achievement", karte.mitte(z))
+	Ton.am_ort(spiel, "paul_glitzer", karte.mitte(z), "ui-achievement")
 	spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.7, Color("ffd66b"))
 	if glitzer_frei <= 0:
 		platzieren = ""
@@ -649,6 +766,7 @@ func kredit_nehmen() -> String:
 	spiel.budget += b
 	kredit = {"schuld": schuld, "faellig": int(spiel.welle) + Werte.PAUL_KREDIT_RUNDEN - 1}
 	kredit_genommen = true
+	Ton.spiele(spiel, "paul_kasse", 0.0, 0.0, "ui-klick")
 	return tr("+%d Gold. Nach Runde %d sind %d fällig – sonst %d Leben weg.") % [b, int(kredit["faellig"]), schuld, Werte.PAUL_KREDIT_STRAFE]
 
 
@@ -659,6 +777,7 @@ func kredit_zurueck() -> String:
 		return tr("Dafür reicht das Budget nicht.")
 	spiel.budget -= int(kredit["schuld"])
 	kredit = {}
+	Ton.spiele(spiel, "paul_kasse", -2.0, 0.0, "ui-klick")
 	return tr("Kredit getilgt.")
 
 
@@ -784,7 +903,7 @@ func kapsel_ziehen() -> String:
 			glitzer_frei += 3
 			return tr("Dreimal Glitzer-Staub!")
 		"leben":
-			spiel.leben = mini(Werte.start_leben(), int(spiel.leben) + 1)
+			spiel.leben = mini(max_leben(), int(spiel.leben) + 1)
 			return tr("+1 Leben!")
 	return ""
 
@@ -861,6 +980,7 @@ func _physics_process(_takt: float) -> void:
 						var gold := int(Werte.PAUL_MAUT[bau_stufe() - 1]) * (5 if g.elite else 1) * (2 if kombi("abzocker") else 1)
 						spiel._praemie_gutschreiben(gold, g.position)
 						spiel.effekte.flaeche(g.position, Werte.ZELLE * 0.3, Color("ffd34d"))
+						Ton.am_ort(spiel, "paul_muenzen", g.position, "ui-klick")
 						var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bau_stufe() - 1])
 						if jeder > 0 and _maut_zahl % jeder == 0 and not g.elite and not BrakkFortschritt.gross(g):
 							g.betaeubt = maxf(g.betaeubt, 1.0)   # Schranke
@@ -888,7 +1008,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif not angebot.is_empty():
 				tafel.koffer_auf()
 			else:
-				tafel.perks_auf()
+				tafel.perks_auf(false)
 			get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventMouseButton) or not event.pressed:

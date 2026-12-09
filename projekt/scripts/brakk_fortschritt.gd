@@ -750,7 +750,7 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 ## einzeln gekauft und ausgebaut (Preise wie bei Brakk, RING_PREISE); derselbe Ring darf mehrfach im Satz stecken, jede
 ## Kopie hat ihre eigene Stufe. Der Held-Satz ist `ringe` (Mausrad wählt den aktiven, [C] setzt dessen Feld wie bei Brakk),
 ## der PliPlop-Satz `pp_ringe` (aktiver Ring = Pfad). Alle Ringe eines Satzes wirken zugleich; mehrfach getragene Werte
-## werden nach RING_STAPEL zusammengezählt. [V] tauscht den aktiven Ring des Helden mit dem aktiven des PliPlop.
+## werden nach RING_STAPEL zusammengezählt. (9.12.: [V] ist jetzt das Holotor; den PliPlop-Ring wählt man am Lichtterminal.)
 const SATZ_MAX := 4
 ## Wie gleiche Werte mehrerer Ringe zusammenkommen:
 ##   plus: Zuschläge addieren (1,2 und 1,3 → 1,5), tempo: Schussrate addieren (Takt 1/1,15 zweimal → 1/1,3),
