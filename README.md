@@ -1,17 +1,137 @@
-# Pauls TD Battler (Prototyp)
+<div align="center">
 
-**▶ Im Browser spielen:** https://paulriegraf-dev.github.io/Tower-Defense/
+<img src=".github/bilder/titel.png" alt="Pauls TD Battler – Titelbild" width="100%">
 
-Tower Defense mit Erdwällen, die den Gegnerweg lenken, Fabriken, die Truppen bauen, umkämpften Checkpoints
-und einem Gegenangriff auf das gegnerische HQ in der letzten Runde. 20 Runden, Upgrades, Türme aus Wallformen,
-Railgun-Batterie, Kommandant Brakk, Sandbox, Phantom-Modus, HD-2D-Ansicht, Musik und Geräusche.
-Hobby-Prototyp, gebaut mit Godot 4.7.
+# Pauls TD Battler
 
-- Steuerung und Regeln: [projekt/LIESMICH.md](projekt/LIESMICH.md)
-- Der Ordner `projekt/` ist das Godot-Projekt (in Godot importieren, F5).
-- Die Dateien im Hauptordner (`index.html`, `index.wasm` …) sind der fertige Web-Export für GitHub Pages.
-- Die frühere Adresse `/entwicklung/` leitet auf die Hauptseite weiter.
+**Tower Defense mit Erdwällen, Truppenfabriken und einem Kommandanten, den du auch selbst steuerst.**
 
-Figuren aus dem eigenen Projekt [Terrain-Conquester](https://github.com/paulriegraf-dev/Terrain-Conquester),
-Klänge ebenfalls von dort, Musik mit PixelLab erzeugt.
+### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
+
+Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
+Stand: **Version 1.01** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+
+</div>
+
+---
+
+## Inhalt
+
+- [Worum geht es?](#worum-geht-es)
+- [Spielmodi](#spielmodi)
+- [Anführer](#anführer)
+- [Aktueller Stand](#aktueller-stand)
+- [Steuerung (Kurzfassung)](#steuerung-kurzfassung)
+- [Aufbau dieses Repos](#aufbau-dieses-repos)
+- [Selbst starten und mitlesen](#selbst-starten-und-mitlesen)
+- [Credits](#credits)
+
+---
+
+## Worum geht es?
+
+Die Gegner wollen dein Hauptquartier erreichen, und du entscheidest, welchen Weg sie nehmen.
+**Erdwälle** lenken den Gegnerweg, **Fabriken** bilden Truppen aus, die in **Stellungen** einrücken,
+und aus bestimmten Wallformen entstehen **Türme**. Dazu kommen Batterien, Tore und Panzerungen.
+Unterwegs gibt es umkämpfte **Checkpoints**, und nach **20 Runden** geht es zum Gegenangriff auf das gegnerische HQ.
+
+Zwischen den Runden wird gebaut und aufgerüstet, in der Welle wird gekämpft: Eliten und Bosse kündigen sich an,
+Truppen steigen auf, und jede Runde zahlt Zinsen auf das, was du sparst.
+
+<img src=".github/bilder/kampf.png" alt="Eine Welle trifft auf Wallketten, Fabriken und Stellungen" width="100%">
+
+---
+
+## Spielmodi
+
+<img src=".github/bilder/menue.png" alt="Startmenü" width="100%">
+
+| Modus | Worum es geht |
+|---|---|
+| **Spielen** (Normalmodus) | 20 Runden verteidigen, mit einem Anführer deiner Wahl. Optional mit **Elitewellen (Beta)**: Akte mit eigenen Eliten und Bossrunden. |
+| **Tutorial** | Sonde 7 erklärt in einer echten Partie Schritt für Schritt, wie alles funktioniert. |
+| **Brakk-Modus** | Der Krieg aus Brakks Augen, in der Ego-Sicht. **Classic:** 20 Runden mit Fähigkeiten, Ringen und Ulti. **Befehl 24:** Der Technoclan hat sich gegen Brakk gewandt, er muss allein überleben. Dazu eine Boss-Arena (Beta). |
+| **Phantom-Modus** | Deine Verteidigung kämpft als Phantom online gegen andere Spieler, oder du greifst ihre Phantome an. Mit Rangliste (Elo). |
+| **Sandbox** | Alles frei, nichts zählt. Mit Szenario-Editor für eigene Karten und Wellen. |
+| **Herausforderungen** | Andere Karten, Modifikatoren und besondere Lagen. |
+
+Phantom- und Brakk-Modus werden im Spiel freigeschaltet: Brakk-Modus nach dem ersten Aufstellen von Brakk,
+Phantom-Modus nach dem ersten Sieg. Dazu kommen rund 30 Erfolge.
+
+<img src=".github/bilder/brakk.png" alt="Brakk-Modus: Ego-Sicht mit Lichtsäule" width="100%">
+
+---
+
+## Anführer
+
+Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt eine eigene Figur mit, die du im Feld steuerst.
+
+| Anführer | Spielweise |
+|---|---|
+| **Brakk** | Der Kommandant. Alles im Gleichgewicht, Brakk selbst kämpft mit Laser, Klon und Gegenangriff. |
+| **Sonde 7** | Infanterie: günstige Fabriken, MG-Stellungen mit Feuerstoß, Elite-Truppen auf Stufe 4. |
+| **Irrtürmer** | Türme: Turm-Stufe 4 als Verwandlung, Truppenturm, PliPlops als rollende Mini-Türme. |
+| **Paul** | Wirtschaft und Aufträge aus dem Aktenkoffer, Beförderungen, ein eigener Laden. Versteckt – und nicht ganz ernst gemeint. |
+
+---
+
+## Aktueller Stand
+
+Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
+Welche Version gerade läuft, steht unten im Startmenü.
+
+**Zuletzt dazugekommen:**
+
+- Paul als kämpfender Held: Münzschnipsen, Schmiergeld, Koffer-Wurf; seinen Laden baut er selbst
+- Elitewellen (Beta) mit Akten, Elite- und Bossrunden, Rundenanzeige mit Elite- und Boss-Marke
+- Neue Bauleiste aus Metall, mit Knopfgefühl, Statuslampe und Radar
+- Startmenü und Anführerwahl im Holo-Stil
+- Boss-Arena (Beta) im Brakk-Modus
+- Neue Klänge für Türme, Truppen, Eliten und Bosse, eigene Bosskampf-Musik
+
+---
+
+## Steuerung (Kurzfassung)
+
+| Taste | Wirkung |
+|---|---|
+| **1–8** | Bauen: Fabrik, Erdwall, Stellung, Turm, Batterie, Tor, Panzerung, Anführer-Figur |
+| **Linksklick** | Bauen (Erdwälle: halten und ziehen); auf ein Gebäude: Menü oder Reichweite |
+| **Rechtsklick** | Abreißen (in derselben Bauphase volle Erstattung) |
+| **Leertaste** | Welle starten |
+| **F** | Tempo ×1 / ×2 / ×3 |
+| **Tab** (halten) | Schadensliste der Runde |
+| **Esc** | Abwählen, Menü |
+
+Alles Weitere erklärt das Tutorial, und die vollständigen Regeln stehen in [`projekt/LIESMICH.md`](projekt/LIESMICH.md).
+
+---
+
+## Aufbau dieses Repos
+
+```
+├── spiel/         Das spielbare Spiel (Web-Export für GitHub Pages)
+├── projekt/       Das Godot-Projekt: Skripte, Grafik, Klänge, Karten
+├── entwicklung/   Alte Adresse, leitet zum Spiel weiter
+└── index.html     Startseite, leitet sofort ins Spiel
+```
+
+---
+
+## Selbst starten und mitlesen
+
+1. [Godot 4.7](https://godotengine.org/) herunterladen.
+2. In Godot **Importieren** wählen und `projekt/project.godot` öffnen.
+3. **F5** startet das Spiel.
+
+Spielregeln, Aufbau und Technik stehen in [`projekt/LIESMICH.md`](projekt/LIESMICH.md).
+
+---
+
+## Credits
+
+- Figuren und Klänge zum Teil aus dem eigenen Projekt [Terrain-Conquester](https://github.com/paulriegraf-dev/Terrain-Conquester)
+- Musik, viele Grafiken und Klänge mit [PixelLab](https://www.pixellab.ai/) erzeugt
+- Gebaut mit [Godot Engine](https://godotengine.org/)
+
 Privates, nicht-kommerzielles Projekt.
