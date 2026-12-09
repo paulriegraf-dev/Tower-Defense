@@ -325,6 +325,8 @@ func tick(delta: float) -> void:
 							spiel.stufenwerk.beginne_turm(z, bm, bool(an["stun"]))
 						ziel.nimm_schaden(schaden)
 						_streifen(z, bm, ziel_ort, schaden, ziel)
+						if spiel.ego != null and spiel.ego.kit != null and is_instance_valid(ziel):
+							spiel.ego.kit.turm_treffer(z, ziel, schaden)   # 9.12. (Ringsynergien): Irrtürmer – Turm-Verbund am PliPlop
 						if bool(an["doppelt"]):
 							# 06.12.: Rhythmus – der zweite Schuss folgt sofort (aufs nächste Ziel, wenn das erste gefallen ist)
 							var noch: Gegner = ziel if is_instance_valid(ziel) and not ziel._tot else spiel.gegner_in_reichweite(von, weite, false, z)

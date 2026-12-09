@@ -86,7 +86,10 @@ func ring_stufe(ring: String) -> int:
 func ring_wert(ring: String, schluessel: String, std: Variant) -> Variant:
 	if ring == "":
 		return std
-	return (BrakkFortschritt.RINGE[ring]["brakk_stufen"][ring_stufe(ring) - 1] as Dictionary).get(schluessel, std)
+	var d: Dictionary = BrakkFortschritt.RINGE[ring]["brakk_stufen"][ring_stufe(ring) - 1]
+	if not d.has(schluessel):
+		return std
+	return BrakkFortschritt.verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(ego.brakk.fortschritt, ring))   # 9.12.: Familienbonus
 
 
 var _brand_zaehler := {}          # 7.12. (Ringe): Schlüssel -> Treffer seit dem letzten Brandfeld (Brandring "brand_jeder")
@@ -315,6 +318,7 @@ func glut(g: Gegner, gesamt: float, sek: float) -> void:
 
 
 func glut_weiter(echt: float) -> void:
+	pfuetzen_weiter(echt)   # 9.12.: Pfützen (Ringsynergien)
 	var noch: Array = []
 	for e: Array in _glut:
 		var g: Gegner = e[0]
@@ -354,3 +358,104 @@ func kette(g: Gegner, n: int, schaden: float) -> void:
 	ego._brakk_sprung(g, n, schaden)
 	sp.schadensquelle = ""
 	sp.brakk_quelle = ""
+
+
+# ------------------------------------------------------------------ Ringsynergien (9.12.)
+# 9.12. (Paul: Ringvorschlag freigegeben): Grundangriff je Ring (Werte.RING_GRUND), Paare, Signatur, Truppen
+# (Werte.RING_SYNERGIE, RingSynergie) und Pfützen (Gel, Dampf, Teer, Plasma) – gemeinsam für Sonde 7 und Irrtürmer.
+
+var _pfuetzen: Array = []         # {p, r (px), rest, bremse, dps, farbe, puls}
+
+
+## Ringe, die den Grundangriff verändern (Sonde 7: der aktive, Irrtürmer: alle des Held-Satzes).
+func grund_ringe() -> Array:
+	return []
+
+
+## Wert `schluessel` aus Werte.RING_GRUND (höchster unter grund_ringe(), auf seiner Stufe; 0 = keiner).
+func grund_w(schluessel: String) -> float:
+	var best := 0.0
+	for r: String in grund_ringe():
+		var e := Werte.ring_grund(ego.anfuehrer(), r)
+		if e.has(schluessel):
+			best = maxf(best, Werte.ring_grund_wert(e, schluessel, ring_stufe(r)))
+	return best
+
+
+## Verändert `ring` gerade den Grundangriff?
+func grund_hat(ring: String) -> bool:
+	return grund_ringe().has(ring)
+
+
+## Paar `id` an (RingSynergie.paar)?
+func syn(id: String) -> bool:
+	return RingSynergie.paar(ego.brakk.fortschritt, id)
+
+
+func syn_d(id: String) -> Dictionary:
+	return RingSynergie.paar_daten(ego.anfuehrer(), id)
+
+
+func signatur() -> bool:
+	return RingSynergie.signatur(ego.brakk.fortschritt)
+
+
+## Pfütze am Boden: bremst (`bremse` s, laufend aufgefrischt) und brennt optional (`dps`, Quelle „ring“).
+func pfuetze(p: Vector2, radius_felder: float, sek: float, bremse: float, dps: float = 0.0, farbe: Color = Color("7cf2a8")) -> void:
+	_pfuetzen.append({"p": p, "r": radius_felder * Werte.ZELLE, "rest": sek, "bremse": bremse, "dps": dps, "farbe": farbe, "puls": 0.0})
+	ego.spiel.effekte.welle(p, radius_felder * Werte.ZELLE, farbe, "frost" if dps <= 0.0 else "funk", 0.5)
+	if _pfuetzen.size() > 24:
+		_pfuetzen.pop_front()
+
+
+func pfuetzen_weiter(echt: float) -> void:
+	if _pfuetzen.is_empty():
+		return
+	var noch: Array = []
+	for pf: Dictionary in _pfuetzen:
+		pf["rest"] = float(pf["rest"]) - echt
+		pf["puls"] = float(pf["puls"]) - echt
+		if float(pf["puls"]) <= 0.0:
+			pf["puls"] = 0.45
+			ego.spiel.effekte.flaeche(pf["p"], float(pf["r"]), Color(pf["farbe"], 0.55))
+		for g: Gegner in ego.spiel.ego_gegner().duplicate():
+			if not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g) or g.position.distance_to(pf["p"]) > float(pf["r"]):
+				continue
+			if float(pf["bremse"]) > 0.0:
+				g.gebremst = maxf(g.gebremst, minf(float(pf["bremse"]), 0.6))
+			if float(pf["dps"]) > 0.0:
+				trifft(g, float(pf["dps"]) * echt, "ring")
+		if float(pf["rest"]) > 0.0:
+			noch.append(pf)
+	_pfuetzen = noch
+
+
+## Zahl der Pfützen (Prüfung).
+func pfuetzen_zahl() -> int:
+	return _pfuetzen.size()
+
+
+## Truppenbezug (RING_SYNERGIE „truppen“): Faktor auf die Feuerpause einer eigenen Truppe (1 = keiner).
+func truppen_takt(_e: Einheit) -> float:
+	return 1.0
+
+
+## Ein Blitz ist von einem Treffer des Helden gesprungen (EgoModus._brakk_sprung) – für Paare wie „Blitzschild“.
+func blitz_gesprungen(_von: Vector2) -> void:
+	pass
+
+
+## Markieren wie der Zielring auf seiner Stufe (mindestens Stufe 1).
+func markiere(g: Gegner, sek: float) -> void:
+	if not is_instance_valid(g) or g._tot or sek <= 0.0:
+		return
+	if g.markiert <= 0.0 or g.markiert_brakk:
+		var st := clampi(maxi(1, ego.brakk.fortschritt.ring_stufe("markierung")), 1, 3)
+		g.markier_faktor = maxf(g.markier_faktor if g.markiert > 0.0 else 1.0, float(BrakkFortschritt.RINGE["markierung"]["brakk_stufen"][st - 1]["mark_bonus"]))
+		g.markiert_brakk = true
+	g.markiert = maxf(g.markiert, sek)
+
+
+## Ein Turm hat getroffen (Turmfeuer) – Irrtürmer: Turm-Verbund am PliPlop.
+func turm_treffer(_z: Vector2i, _g: Gegner, _schaden: float) -> void:
+	pass

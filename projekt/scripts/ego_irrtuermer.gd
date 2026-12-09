@@ -61,6 +61,21 @@ var _links_finger := 0.0          # 0..1: linke Fingerpistole kommt ins Bild (Ü
 const AUSLOESE_SEK := 0.45        # [Q]: so lange die Auslöse-Geste (Finger zusammen)
 var _links := 0.0                 # 0..1: linke Hand oben
 const HOLO_SEK := 1.6             # 8.12.: so lange steht der Holo-Ring nach einem Wechsel
+# 9.12. (Paul: Ringvorschlag freigegeben) – Ringsynergien (Werte.RING_GRUND, RING_SYNERGIE)
+var _sig_t := 0.0                 # Signatur „Plasmapfütze“: bis zur nächsten Pfütze
+var _sig_gel := true              # abwechselnd Gel und Brand
+var _wache_t := 0.0               # Paar „Wachturm“: bis zur nächsten Markier-Runde
+var _hack_zelle := Karte.KEINE    # zuletzt gehacktes Ziel (Paar „Werkstatt-Rhythmus“)
+var _hack_art_alt := ""
+
+
+## 9.12.: alle Ringe des Held-Satzes verändern Dreischuss und Fingerstrahl (Werte.RING_GRUND).
+func grund_ringe() -> Array:
+	var aus: Array = []
+	for r: String in f().satz_ringe("held"):
+		if not aus.has(r):
+			aus.append(r)
+	return aus
 
 
 ## 20.11. (Nachtrag): Spells färbt der aktive Ring des Helden.
@@ -202,6 +217,18 @@ func _hack_an() -> void:
 
 
 func _hack_aus() -> void:
+	if _hack and syn("rhythmus"):
+		# 9.12. (Paar „Werkstatt-Rhythmus“): das Ziel feuert nach dem Loslassen noch kurz schneller
+		var d := syn_d("rhythmus")
+		var bis := Time.get_ticks_msec() + int(float(d["sek"]) * 1000.0)
+		if str(_hack_ziel.get("art", "")) == "pliplop":
+			pp.ueberladen_bis = maxi(pp.ueberladen_bis, bis)
+		elif _hack_ziel.has("zelle"):
+			var z: Vector2i = _hack_ziel["zelle"]
+			var alt: Array = ego.spiel.turm_ueberladen.get(z, [])
+			if alt.is_empty() or int(alt[0]) < bis:
+				ego.spiel.turm_ueberladen[z] = [bis, float(d["mal"])]
+		ego.spiel.effekte.welle(_hack_punkt(), Werte.ZELLE * 0.8, HACK_FARBE, "funk", 0.4)
 	_hack = false
 	Ton.halte(ego.spiel, "irr_hack_schleife", false)   # 7.12. (B2)
 	_hack_ziel = {}
@@ -368,6 +395,21 @@ func _ringtausch() -> void:
 			bremse_umkreis(ego._fuss2d(), 1.5, w)
 			if pp.einsatzbereit():
 				bremse_umkreis(pp.position, 1.5, w)
+		# 9.12. (Ringvorschlag 2b)
+		"tausch_mark":
+			for wo: Vector2 in ([ego._fuss2d(), pp.position] if pp.einsatzbereit() else [ego._fuss2d()]):
+				for g: Gegner in _im_umkreis(wo, 2.0 * Werte.ZELLE):
+					markiere(g, w)
+				ego.spiel.effekte.welle(wo, 2.0 * Werte.ZELLE, ego._ring_farbe("markierung"), "funk", 0.5)
+		"pp_zu_dir":
+			if pp.einsatzbereit():
+				ego.spiel.effekte.strahl(pp.position, ego._fuss2d(), pp_farbe(), 2.0)
+				pp.position = pp._freier_platz(ego._fuss2d() + Vector2(-Werte.ZELLE, Werte.ZELLE * 0.5))
+		"tausch_brand":
+			var dps := float(Werte.IRRTUERMER["bolzen"]["schaden"]) * f().schaden_faktor() * 0.3
+			brand_bei(ego._fuss2d(), w, dps)
+			if pp.einsatzbereit():
+				brand_bei(pp.position, w, dps)
 	ego._ring_blitz = 0.3
 	ego.spiel.melde("Hand: %s · PliPlop: %s (%s)" % [_ring_name(hand_ring()), _ring_name(pp_ring()), str(pfad()["name"])], 2.5)
 	Ton.spiele(ego.spiel, "ui-klick", -4.0)
@@ -421,7 +463,7 @@ func weiter(echt: float, frei: bool) -> void:
 		_laden_s = -1.0
 	# 8.12. (Paul): Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (Linksklick bleibt frei für Salven)
 	if _taste_r and frei and not _hack and not _dauerfeuer() and not _ausloesung():
-		_laden_s = maxf(0.0, _laden_s) + echt
+		_laden_s = maxf(0.0, _laden_s) + echt * (1.0 + grund_w("strahl_laden") / 100.0)   # 9.12.: Wirbelring
 	elif _laden_s >= 0.0 and (not frei or _hack):
 		_laden_s = -1.0
 		_taste_r = false
@@ -451,9 +493,57 @@ func weiter(echt: float, frei: bool) -> void:
 			_hack_schuss(_echo_mal)
 			_hack_takt = t
 	_spells_weiter()
+	_synergie_weiter(echt)
 	glut_weiter(echt)
 	_hack_strahl_zeigen()
 	Ton.halte(ego.spiel, "irr_hack_schleife", _hack)   # 7.12. (B2): läuft, solange der Hack hält
+
+
+## 9.12. (Ringsynergien): Signatur „Plasmapfütze“ und Paar „Wachturm“ – laufend am PliPlop.
+func _synergie_weiter(echt: float) -> void:
+	if not pp.einsatzbereit():
+		return
+	var weite := float(pfad().get("weite", 4.0)) * Werte.ZELLE
+	if signatur():
+		_sig_t -= echt
+		if _sig_t <= 0.0:
+			var d := RingSynergie.signatur_daten("irrtuermer")
+			var ziel: Gegner = ego.spiel.gegner_in_reichweite(pp.position, weite, true)
+			if ziel != null:
+				_sig_t = float(d["sek"])
+				var sch := float(Werte.IRRTUERMER["bolzen"]["schaden"]) * f().schaden_faktor()
+				if _sig_gel:
+					pfuetze(ziel.position, float(d["radius"]), 4.0, float(d["bremse"]), 0.0, ego._ring_farbe("plasmagel"))
+				else:
+					pfuetze(ziel.position, float(d["radius"]), 4.0, 0.0, sch * float(d["brand_anteil"]), ego._ring_farbe("brandfeld"))
+				_sig_gel = not _sig_gel
+				ego.spiel.effekte.strahl(pp.position, ziel.position, pp_farbe(), 2.0)
+	if pp.hier != Vector2.INF and _hier_angekommen and syn("wachturm"):
+		_wache_t -= echt
+		if _wache_t <= 0.0:
+			_wache_t = 1.0
+			var sek := float(syn_d("wachturm")["mark_sek"])
+			for g: Gegner in _im_umkreis(pp.position, weite):
+				markiere(g, sek)
+			ego.spiel.effekte.welle(pp.position, weite, ego._ring_farbe("markierung"), "funk", 0.3)
+
+
+## 9.12. (Truppenbezug): Plasmawerfer feuern schneller.
+func truppen_takt(e: Einheit) -> float:
+	var d := RingSynergie.truppen("irrtuermer")
+	if d.is_empty() or e.truppe_typ != str(d["typ"]):
+		return 1.0
+	return 1.0 / (1.0 + float(d["takt"]))
+
+
+## 9.12. (Truppenbezug): Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer.
+func turm_treffer(z: Vector2i, g: Gegner, schaden: float) -> void:
+	if pp_ring() == "" or not pp.einsatzbereit() or not is_instance_valid(g) or g._tot:
+		return
+	var d := RingSynergie.truppen("irrtuermer")
+	if ego.karte.mitte(z).distance_to(pp.position) > float(d["turm_radius"]) * Werte.ZELLE:
+		return
+	ring_effekt(g, schaden, "@pp", "turm")
 
 
 func _vorne2d() -> Vector2:
@@ -525,7 +615,7 @@ func schuss() -> void:
 		_salve_n = 0
 	else:
 		_salve_n += 1
-		if _salve_n >= int(d["salve"]):
+		if _salve_n >= int(d["salve"]) + int(grund_w("salve_plus")):   # 9.12.: Taktring – Vierschuss
 			_salve_n = 0
 			# 8.12. (Paul: „Takt-/Wirbelring beim Helden nicht über Hitze“): Wirbel = gehalten werden die Pausen
 			# zwischen den Salven kürzer (Anlauf bis ×anlauf nach 3 s); Takt kürzt Pause und Salventakt
@@ -541,7 +631,16 @@ func schuss() -> void:
 	knoten.look_at(p + r, Vector3.UP if absf(r.y) < 0.98 else Vector3.RIGHT)
 	# 8.12.: Durchschlagring – der Bolzen platzt am Gegner und fliegt durch weitere (Anteile je Ringstufe)
 	var durch: Array = (ring_wert("@held", "weitere", []) as Array).duplicate()
-	_bolzen.append({"p": p, "v": r * float(d["tempo"]), "weg": 0.0, "prall": 0, "knoten": knoten, "durch": durch, "mal": 1.0, "ohne": []})
+	var dauer := _dauerfeuer()
+	var bz := {"p": p, "v": r * float(d["tempo"]), "weg": 0.0, "prall": 0, "knoten": knoten, "durch": durch, "mal": 1.0, "ohne": [],
+		"gprall": 0, "glut": not dauer and _salve_n == 0 and grund_w("glut_anteil") > 0.0}   # 9.12.: letzter Bolzen der Salve glüht
+	if dauer:
+		# 9.12. (Ringvorschlag 2b): Brand- und Durchschlagring am Dauerfeuer von [Q]
+		var du := spell_w("ueberladen", "durch_bolzen")
+		if du > 0.0:
+			(bz["durch"] as Array).append(du / 100.0)
+		bz["brennt"] = spell_w("ueberladen", "brennende_bolzen")
+	_bolzen.append(bz)
 	if _links_finger > 0.6 and _finger_i == 1:
 		hfinger_l.schuss()   # 8.12.: dieser Schuss kam aus dem linken Finger – dort Rückstoß und Mündungslicht
 	else:
@@ -561,10 +660,12 @@ func _fingerstrahl() -> void:
 	var k := clampf(_laden_s / float(fs["voll"]), float(fs["min"]), 1.0)
 	var von := ego.hd.kamera.global_position
 	var r := ego._schuss_blick()
-	var weite := ego._strahl_bis(von, r, float(fs["weite"]))
+	var weite := float(fs["weite"]) if grund_hat("durchschuss") else ego._strahl_bis(von, r, float(fs["weite"]))   # 9.12.: Durchschlagring – durch Erdwälle
 	var start := _finger3d()
 	var ende := von + r * weite
 	var getroffen := 0
+	var letzter: Gegner = null
+	var mark_sek := float(ring_wert("markierung", "mark_sek", 3.0)) if grund_hat("markierung") else 0.0
 	for g: Gegner in ego.spiel.ego_gegner().duplicate():
 		if not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g):
 			continue
@@ -573,6 +674,12 @@ func _fingerstrahl() -> void:
 		if t > 0.0 and t <= weite and (von + r * t).distance_to(c) <= ego._ziel_radius(g, float(fs["breite"])):
 			treffer(g, float(fs["schaden"]) * k * _sf(), "fingerstrahl", "hand")
 			getroffen += 1
+			if is_instance_valid(g) and not g._tot:
+				letzter = g
+				if mark_sek > 0.0:
+					markiere(g, mark_sek)   # 9.12.: Zielring – markiert alle Getroffenen
+				if grund_hat("plasmagel"):
+					g.gebremst = maxf(g.gebremst, 2.0)   # 9.12.: Gelring – Gelspur
 	# 8.12. (Paul: „Synergien PliPlop–Irrtürmer“): geht der Fingerstrahl durch den PliPlop, lädt er ihn auf –
 	# PliPlop feuert danach 3 s doppelt so schnell (wie Überladen)
 	if pp.einsatzbereit():
@@ -584,6 +691,7 @@ func _fingerstrahl() -> void:
 			ego.spiel.melde("PliPlop aufgeladen.", 1.2)
 	var ende2 := ego._zu2d(ende)
 	ego.spiel.flaechenschaden(ende2, float(fs["flaeche"]) * Werte.ZELLE * (0.6 + 0.4 * k), float(fs["flaeche_schaden"]) * k * _sf(), hand_farbe())
+	_strahl_ring(von, r, weite, ende2, letzter, k)
 	ego.fx.lanze(start, ende, hand_farbe().lightened(0.3), hand_farbe())
 	hbild.schuss()
 	_rueck = 1.0
@@ -595,6 +703,25 @@ func _fingerstrahl() -> void:
 	ego._takt = 0.35
 	_zaehle("fingerstrahl")
 	klang("irr_ueberladung", "tc-rail", -4.0)
+
+
+## 9.12. (Ringvorschlag 2a): was die Ringe des Held-Satzes am Fingerstrahl verändern (Werte.RING_GRUND irrtuermer).
+func _strahl_ring(von: Vector3, r: Vector3, weite: float, ende2: Vector2, letzter: Gegner, k: float) -> void:
+	var fs: Dictionary = Werte.IRRTUERMER["fingerstrahl"]
+	var sch := float(fs["schaden"]) * k * _sf()
+	if grund_hat("laser"):
+		for i in 3:   # Glutlinie
+			brand_bei(ego._zu2d(von + r * weite * (0.3 + 0.3 * i)), 0.4, sch * 0.15)
+	if grund_hat("brandfeld"):
+		brand_bei(ende2, 1.0, sch * 0.25)
+	if grund_hat("plasmagel"):
+		for i in 3:   # Gelspur
+			pfuetze(ego._zu2d(von + r * weite * (0.3 + 0.3 * i)), 0.5, 3.0, 1.0, 0.0, ego._ring_farbe("plasmagel"))
+	var vz := int(grund_w("verzweigt"))
+	if vz > 0:
+		var ab: Gegner = letzter if letzter != null and is_instance_valid(letzter) else ego.spiel.gegner_in_reichweite(ende2, 2.0 * Werte.ZELLE, true)
+		if ab != null:
+			kette(ab, vz, sch * 0.4)   # Sprungring – verzweigt sich am Ende
 
 
 func _sf() -> float:
@@ -663,15 +790,36 @@ func _bolzen_weiter(dt: float) -> void:
 					v.z = -v.z
 				b["v"] = v
 				ego._funke(alt, 0.08, hand_farbe())
+				_abprall_ring(b, ego._zu2d(alt))   # 9.12.: Brand-, Gel-, Sprung+Durchschlag
 				Ton.spiele(ego.spiel, "hit-thud", -14.0)
 				continue
 			b["p"] = neu
+			if i == 0:
+				_bolzen_lenken(b, dt)   # 9.12.: Zielring
 			var gt := _gegner_bei(neu, b.get("ohne", []))
+			if gt != null and int(b.get("gprall", 0)) < int(grund_w("prall_plus")) and (b.get("durch", []) as Array).is_empty():
+				# 9.12. (Sprungring): der Bolzen platzt am Gegner und prallt zum nächsten weiter
+				var naechster := _naechste(gt.position, 3.0 * Werte.ZELLE, 2)
+				var weiter_zu: Gegner = null
+				for kand: Gegner in naechster:
+					if kand != gt and not (b["ohne"] as Array).has(kand):
+						weiter_zu = kand
+						break
+				if weiter_zu != null:
+					_bolzen_platzt(neu, float(b.get("mal", 1.0)), b)
+					(b["ohne"] as Array).append(gt)
+					b["gprall"] = int(b.get("gprall", 0)) + 1
+					var ziel3 := ego._ziel_mitte(weiter_zu)
+					b["v"] = (ziel3 - neu).normalized() * (b["v"] as Vector3).length()
+					continue
 			if gt != null:
 				if not (b.get("durch", []) as Array).is_empty():
-					_bolzen_platzt(neu, float(b.get("mal", 1.0)))
+					_bolzen_platzt(neu, float(b.get("mal", 1.0)), b)
 					(b["ohne"] as Array).append(gt)
 					b["mal"] = float((b["durch"] as Array).pop_front())
+					var vd: Vector3 = b["v"]
+					vd.y = maxf(vd.y, 0.0)   # 9.12.: nach dem Durchschlag waagerecht weiter, nicht gleich in den Boden
+					b["v"] = vd
 					continue
 				platzt = true
 				break
@@ -681,7 +829,7 @@ func _bolzen_weiter(dt: float) -> void:
 		if v3.length() > 0.01:
 			kn.look_at(kn.position + v3, Vector3.UP if absf(v3.normalized().y) < 0.98 else Vector3.RIGHT)   # nach dem Abprallen neu ausrichten
 		if platzt:
-			_bolzen_platzt(b["p"], float(b.get("mal", 1.0)))
+			_bolzen_platzt(b["p"], float(b.get("mal", 1.0)), b)
 			(b["knoten"] as Node).queue_free()
 		else:
 			noch.append(b)
@@ -698,13 +846,58 @@ func _gegner_bei(p: Vector3, ohne: Array = []) -> Gegner:
 	return null
 
 
+## 9.12. (Ringvorschlag 2a/2c): Abprall an einer Mauer – Brandfleck (Brandring), Gelpfütze (Gelring, mit „Teer“ brennend),
+## Querschläger (Sprung + Durchschlag: der Bolzen geht durch einen Gegner mehr).
+func _abprall_ring(b: Dictionary, p: Vector2) -> void:
+	var sch := float(Werte.IRRTUERMER["bolzen"]["schaden"]) * f().schaden_faktor()
+	var br := grund_w("brand_anteil")
+	if br > 0.0:
+		brand_bei(p, 0.4, sch * br / 100.0)
+	var gel := grund_w("pfuetze")
+	if gel > 0.0:
+		var dps := 0.0
+		var sek := 3.0
+		if syn("teer"):
+			var td := syn_d("teer")
+			dps = sch * float(td["brand_anteil"])
+			sek = maxf(sek, float(td["sek"]))
+		pfuetze(p, 0.6, sek, gel, dps, Color("ff9a4d") if dps > 0.0 else ego._ring_farbe("plasmagel"))
+	if syn("querschlaeger"):
+		(b["durch"] as Array).append(float(syn_d("querschlaeger")["anteil"]))
+
+
+## 9.12. (Zielring): der Bolzen lenkt waagerecht leicht zum nächsten Gegner.
+func _bolzen_lenken(b: Dictionary, dt: float) -> void:
+	var w := grund_w("lenken")
+	if w <= 0.0:
+		return
+	var p3: Vector3 = b["p"]
+	var p := ego._zu2d(p3)
+	var bester: Gegner = null
+	var beste := w * Werte.ZELLE
+	for g: Gegner in ego.spiel.ego_gegner():
+		if is_instance_valid(g) and not g._tot and not (b["ohne"] as Array).has(g) and g.position.distance_to(p) < beste:
+			beste = g.position.distance_to(p)
+			bester = g
+	if bester == null:
+		return
+	var v: Vector3 = b["v"]
+	var soll := (ego._ziel_mitte(bester) - p3).normalized() * v.length()
+	b["v"] = v.lerp(soll, clampf(dt * 6.0, 0.0, 1.0)).normalized() * v.length()
+
+
 ## Platzt: kleiner Flächenschaden; nahe am PliPlop stößt er Nahkämpfer von ihm weg.
-func _bolzen_platzt(p3: Vector3, mal: float = 1.0) -> void:
+func _bolzen_platzt(p3: Vector3, mal: float = 1.0, b: Dictionary = {}) -> void:
 	var d: Dictionary = Werte.IRRTUERMER["bolzen"]
 	var p := ego._zu2d(p3)
 	var radius := float(d["flaeche"]) * Werte.ZELLE
 	var schaden := float(d["schaden"]) * f().schaden_faktor() * float(ring_wert("@held", "schaden", 1.0)) * mal
 	ego.spiel.effekte.flaeche(p, radius, hand_farbe())
+	if bool(b.get("glut", false)):
+		brand_bei(p, 0.5, float(d["schaden"]) * f().schaden_faktor() * grund_w("glut_anteil") / 100.0)   # 9.12.: Glutfläche
+		b["glut"] = false
+	if float(b.get("brennt", 0.0)) > 0.0:
+		brand_bei(p, 0.35, schaden * float(b["brennt"]) / 100.0)   # 9.12.: brennende Dauerfeuer-Bolzen
 	ego._funke(p3, 0.14, hand_farbe())
 	var kill := false
 	var getroffen := 0
@@ -772,7 +965,10 @@ func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	ego.treffer_zahl += 1
 	if verbund and not g._tot:
 		sp.brakk_quelle = "verbund"   # 20.11.: der Zuschlag zählt als eigene Quelle
-		g.nimm_schaden(s * (float(Werte.IRRTUERMER["verbund"]["bonus"]) - 1.0))
+		var zuschlag := float(Werte.IRRTUERMER["verbund"]["bonus"]) - 1.0
+		if RingSynergie.familie(hand_ring()) == RingSynergie.familie(pp_ring()):
+			zuschlag *= float(Werte.RING_SYNERGIE["verbund_familie"])   # 9.12.: aktive Ringe derselben Familie – doppelter Verbund
+		g.nimm_schaden(s * zuschlag)
 	if hat_ring:
 		ring_effekt(g, s, ring, slot)
 	sp.schadensquelle = ""
@@ -780,6 +976,8 @@ func treffer(g: Gegner, schaden: float, quelle: String, slot: String) -> void:
 	sp.schuss_herkunft = Vector2.INF
 	if g._tot:
 		ego._kill(g)
+	if quelle == "prellbolzen" and grund_w("pp_schild") > 0.0 and pp.einsatzbereit():
+		pp.leben = minf(pp.max_leben, pp.leben + grund_w("pp_schild"))   # 9.12.: Wallring – Treffer stärken den PliPlop
 	# 20.11. (Nachtrag): Durchschlag-Ring an Hack und Cockpit – der nächste Gegner dahinter
 	var durch := spell_w("hack", "durch") if quelle == "hack" else (_gemerkt_w("cockpit", "durch", cockpit.ring, cockpit.st) if quelle == "cockpit" else 0.0)
 	if durch > 0.0 and not _durch_an and schaden > 0.0:

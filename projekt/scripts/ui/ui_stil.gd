@@ -126,11 +126,19 @@ static func breite(text: String, groesse: int) -> float:
 static var ebene := Transform2D.IDENTITY
 
 
+## 9.12.: Prüfwerkzeug (werkzeuge/terminaltest.gd) – solange ein Array, merkt schreibe()/absatz() je Text
+## [CanvasItem-ID, Text, Rect2 (sichtbare Zeilenhöhe), Größe].
+static var protokoll: Variant = null
+
+
 ## Text, dessen Großbuchstaben senkrecht um `links_mitte.y` stehen. Gibt die Breite zurück.
 static func schreibe(ci: CanvasItem, links_mitte: Vector2, text: String, groesse: int, farbe: Color) -> float:
 	var roh := _roh(groesse)
 	var f := schrift_fuer(roh)
 	var sk := skala()
+	if protokoll is Array:
+		var hoch := (f.get_ascent(roh) - f.get_descent(roh) * 0.2) / sk * 0.78
+		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(links_mitte.x, links_mitte.y - hoch / 2.0, breite(text, groesse), hoch), groesse])
 	var basis := Vector2(links_mitte.x, links_mitte.y + (f.get_ascent(roh) - f.get_descent(roh)) / 2.0 / sk)
 	basis = (basis * sk).round() / sk   # auf ganze Bildschirmpixel
 	ci.draw_set_transform_matrix(ebene * Transform2D(0.0, Vector2(1.0 / sk, 1.0 / sk), 0.0, basis))
@@ -149,9 +157,37 @@ static func absatz(ci: CanvasItem, oben_links: Vector2, text: String, weite: flo
 	var f := schrift_fuer(roh)
 	var sk := skala()
 	var start := ((oben_links + Vector2(0, f.get_ascent(roh) / sk)) * sk).round() / sk
+	if protokoll is Array:
+		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(oben_links, absatz_groesse(text, weite, groesse)), groesse])
 	ci.draw_set_transform_matrix(ebene * Transform2D(0.0, Vector2(1.0 / sk, 1.0 / sk), 0.0, start))
 	ci.draw_multiline_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, weite * sk, roh, -1, farbe)
 	ci.draw_set_transform_matrix(ebene)
+
+
+## 9.12. (Paul: Lichtterminal – nichts zu lang): größte Schrift von `groesse` bis `kleinste`, mit der `text` in `weite`
+## passt; [Größe, Text] – passt es auch so nicht, wird der Text mit „…“ gekürzt.
+static func passend(text: String, weite: float, groesse: int, kleinste: int = 12) -> Array:
+	for gr in range(groesse, kleinste - 1, -1):
+		if breite(text, gr) <= weite:
+			return [gr, text]
+	var t := text
+	while t.length() > 1 and breite(t + "…", kleinste) > weite:
+		t = t.left(t.length() - 1)
+	return [kleinste, t.strip_edges() + "…"]
+
+
+## Wie schreibe(), aber höchstens `weite` breit (siehe passend()).
+static func schreibe_passend(ci: CanvasItem, links_mitte: Vector2, text: String, weite: float, groesse: int, farbe: Color, kleinste: int = 12) -> float:
+	var p := passend(text, weite, groesse, kleinste)
+	return schreibe(ci, links_mitte, str(p[1]), int(p[0]), farbe)
+
+
+## Absatz in einem Kasten `weite` × `hoehe`: die größte Schrift bis `kleinste`, mit der er hineinpasst.
+static func absatz_passend(ci: CanvasItem, oben_links: Vector2, text: String, weite: float, hoehe: float, groesse: int, farbe: Color, kleinste: int = 12) -> void:
+	var gr := groesse
+	while gr > kleinste and absatz_groesse(text, weite, gr).y > hoehe:
+		gr -= 1
+	absatz(ci, oben_links, text, weite, gr, farbe)
 
 
 static func absatz_groesse(text: String, weite: float, groesse: int) -> Vector2:

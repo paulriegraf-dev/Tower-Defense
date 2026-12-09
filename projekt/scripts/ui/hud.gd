@@ -92,7 +92,7 @@ static func formen_liste() -> Array:
 		l.append(["pliplop", ["...", ".T.", "..."]])
 	if Werte.truppenturm():
 		l.append(["truppen", ["...", "#T#", "..."]])
-	return l
+	return l.filter(func(f: Array) -> bool: return Werte.turmart_erlaubt(str(f[0])))   # 9.12. (Paul): Sonde 7 nur Funk und Heil
 
 
 ## Name, Formname und Farbe eines Kärtchens.
@@ -601,7 +601,7 @@ func _aktualisiere_kacheln() -> void:
 		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # 25.11. (N1): Formtürme haben keine eigene Kachel
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])   # 18.11.: nur bei Änderung
 	for k: Kachel in wunsch_kacheln:   # 21.11. (Paul): PliPlop / Truppenturm
-		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # 8.12. (F2): steigender Preis, höchstens drei
+		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # 8.12. (F2): steigender Preis; 9.12.: verdoppelt sich, ohne Deckel
 		var voll := preis < 0
 		k.visible = not _angreifer
 		k.preis = tr("max") if voll else str(preis)

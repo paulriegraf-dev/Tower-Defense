@@ -328,7 +328,7 @@ func ist_hoch(z: Vector2i) -> bool:
 
 ## Wie ist_hoch, aber fürs Bild: das MG-Nest steht flach (im Ego-Modus bleibt das Feld trotzdem ein Hindernis).
 func _hoch(z: Vector2i) -> bool:
-	return ist_hoch(z) and not _mg_flach(z)
+	return ist_hoch(z) and not _mg_flach(z) and not karte.pp_flach(z)
 
 
 ## 21.11. (Paul): MG-Nest (Sonde 7) steht als eigener Turm auf dem Boden – kein Mauerblock, keine Brüstung darunter.
@@ -502,10 +502,15 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 				# 22.11.: der Hunde-Sprung hebt das Billboard ab (die Sprite-Position y zählt hier nicht, nur die Trägerposition)
 				ort.y += (traeger as Gegner).sprung_hoch * Werte.BRAKK_SPRUNG_HOEHE_FELD
 			elif traeger.has_meta("hebt_ab"):
+				if traeger.has_meta("grund_bezug"):
+					ort.y = float(traeger.get_meta("grund_bezug")) + 0.002   # 9.12.: Sonde-7-Boss – Höhe gegen die Krone, mit der sie gerechnet wurde
 				ort.y += float(traeger.get_meta("hebt_ab"))   # 25.11. (Paul): Befehl 24 – beim Bergungs-Beam hebt die Figur ab
 			if traeger.has_meta("rueckstoss"):
 				ort += _welt_3d(traeger.global_position + Vector2(traeger.get_meta("rueckstoss")), 0.0) - _welt_3d(traeger.global_position, 0.0)   # Boss-Präsenz 2: Rückstoß (nur Bild)
-		versatz.y -= _leer_unten(s.texture, s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size()))
+		if traeger.has_meta("leer_unten_fest") and traeger is Einheit and s == (traeger as Einheit)._sprite:
+			versatz.y -= float(traeger.get_meta("leer_unten_fest"))   # 9.12.: Sonde-7-Boss – fester Fußpunkt (kein Wippen je Bild)
+		else:
+			versatz.y -= _leer_unten(s.texture, s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size()))
 	if b.offset != versatz:
 		b.offset = versatz
 	if b.position != ort:
@@ -1225,7 +1230,7 @@ func _baue_waende() -> void:
 		if aus == Karte.TOR:
 			_tor(z)
 			continue
-		if _mg_flach(z):
+		if _mg_flach(z) or karte.pp_flach(z):   # 9.12. (Paul): PliPlop steht auf dem Boden, kein Mauerblock darunter
 			continue
 		var massiv := aus == Karte.STELLUNG or aus == Karte.TURM or karte.stuetze_von.has(z)
 		if stil == "energie" and not massiv:

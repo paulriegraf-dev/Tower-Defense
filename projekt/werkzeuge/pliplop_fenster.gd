@@ -3,12 +3,14 @@ extends SceneTree
 ## Stufe 4, Kampfgestell und Breitwalze auf Stufe 2 (diese K.o.). TD_OFFLINE=1 godot --path . -s werkzeuge/pliplop_fenster.gd -- <datei.png> [rollen]
 ## „rollen“: dazu zwei Truppen neben dem Karussell (Holo-Reiter) und das Kampfgestell Stufe 2 rollt los – drei Bilder
 ## (<datei>_1.png …) während der Fahrt.
+## 9.12.: „pfade“: alle drei Pfade auf Stufe 2/3/4 (eigene PixelLab-Blätter) nebeneinander, ohne K.o. und Nebenpfad.
 
 var spiel: Node
 var warte := 40
 var datei := "user://pliplop.png"
 var n := 0
 var rollen := false
+var pfade_bild := false
 var _rz := Karte.KEINE
 
 
@@ -17,6 +19,7 @@ func _initialize() -> void:
 	if a.size() >= 1:
 		datei = a[0]
 	rollen = a.size() >= 2 and a[1] == "rollen"
+	pfade_bild = a.size() >= 2 and a[1] == "pfade"
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	Werte.setze_anfuehrer("irrtuermer")
 	var main_skript: GDScript = load("res://scripts/main.gd")
@@ -35,8 +38,20 @@ func _process(_dt: float) -> bool:
 			var b: Vector2i = k.basis
 			var pfade := ["", "kampfgestell", "karussell", "breitwalze", "kampfgestell", "breitwalze"]
 			var stufen := [1, 4, 4, 4, 2, 2]
+			var orte: Array[Vector2i] = []
 			for i in 6:
-				var z := b + Vector2i(-3 - (i % 3) * 2, -2 + (i / 3) * 3)
+				orte.append(b + Vector2i(-3 - (i % 3) * 2, -2 + (i / 3) * 3))
+			if pfade_bild:   # Zeile = Pfad, Spalte = Stufe 2/3/4
+				pfade = []
+				stufen = []
+				orte = []
+				for p in ["kampfgestell", "karussell", "breitwalze"]:
+					for st in [2, 3, 4]:
+						pfade.append(p)
+						stufen.append(st)
+						orte.append(b + Vector2i(-8 + (st - 2) * 3, -4 + orte.size() / 3 * 3))
+			for i in pfade.size():
+				var z: Vector2i = orte[i]
 				if k.inhalt(z) != Karte.FREI:
 					k.entferne(z)
 				k.setze(z, Karte.WALL)
@@ -44,6 +59,11 @@ func _process(_dt: float) -> bool:
 				if pfade[i] != "":
 					k.turm_stufe[z] = stufen[i]
 					k.turm_faehigkeit[z] = pfade[i]
+			if pfade_bild:
+				if spiel.hd != null:
+					spiel.hd._tcx = float(b.x - 5)
+					spiel.hd._tcz = float(b.y - 1)
+				return false
 			k.pp_ko[b + Vector2i(-7, 1)] = true   # Breitwalze Stufe 2 liegt K.o.
 			k.pp_neben[b + Vector2i(-5, -2)] = {"pfad": "breitwalze", "stufe": 2}   # Kampfgestell 4 + Breitwalze 2 (Nebenpfad)
 			k.pp_neben[b + Vector2i(-3, 1)] = {"pfad": "kampfgestell", "stufe": 1}  # Breitwalze 4 + Doppellauf

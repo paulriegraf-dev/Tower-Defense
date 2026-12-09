@@ -2,17 +2,37 @@ class_name PaulTafel
 extends CanvasLayer
 ## 8.12. (Paul): Oberfläche des Anführers Paul – alles im Code gezeichnet (UI-Raster 640×360, doppelt skaliert wie das
 ## HUD). Teile:
-##  Koffer   Pauls Aktenkoffer springt unten auf, die Auftragskarten fächern heraus (Seltenheit: Leicht matt, Normal
-##           Schimmer, Schwer Goldrand mit Funken, Wahnsinn rot-gold, zittert, Glut). Gewählte Karte fliegt nach oben
-##           links aufs Klemmbrett, die anderen zerfallen zu Münzen. [K] öffnet ihn wieder, [Esc] schließt.
-##  Perks    „BEFÖRDERUNG!“ – drei Perk-Karten (Sechseck mit Zeichen), eine wählen.
+##  Koffer   9.12.: Zu Beginn der Bauphase wirft Paul seinen Aktenkoffer (von seinem Platz [8] in der Bauleiste) auf
+##           den Bildschirm: er dreht sich heran, schlägt auf (Ruck, Staub), der Deckel klappt auf, die Akten gleiten
+##           heraus und fächern sich auf. Akte = Auftrag in Tinte auf Papier (Seltenheit: Leicht schlicht, Normal
+##           blaue Klammer, Schwer Goldklammer und Funkeln, Wahnsinn verkohlter Rand und Glut, zittert). Gewählte Akte:
+##           Stempel ANGENOMMEN, fliegt nach oben links; die anderen rutschen zurück, Deckel zu, Koffer fällt weg.
+##           [K] holt ihn wieder (gleitet nur herein), [Esc] schließt.
+##  Perks    „BEFÖRDERUNG!“ – drei flache Karten, jede zeigt ein Outfit-Teil auf einem Sockel; das gewählte fliegt
+##           in die Outfit-Leiste unten links (über den Marken). Dort jederzeit: Maus drüber / Tippen = Name und Wirkung.
 ##  Laden    [8] mit Figur: fünf Bau-Karten mit Bild und Preis. Klick auf einen gebauten Laden-Bau: seine Tafel.
 ##  Stempel  ERLEDIGT / GEWONNEN knallt in die Mitte (Münzregen), VERFEHLT verbrennt.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
-const KARTE := Vector2(116, 150)
-const KOFFER := Vector2(150, 54)
+const KARTE := Vector2(114, 150)   # Akte: 38×50 Bildpunkte, je 3 Raster
+const PAPIER := Rect2(15, 21, 87, 114)   # beschreibbares Blatt in der Akte (Raster, von oben links)
+const KOFFER_MITTE := Vector2(320, 282)
+const KOFFER_PX := 1.5                   # Raster je Bildpunkt (= 3 Bildschirmpixel)
+const KOFFER_SCHARNIER := 22             # Bildzeile, an der der Deckel hängt (offen.png: darüber Deckel, darunter Kasten)
+const T_FLUG := 0.42                     # Wurf: Koffer fliegt heran
+const T_LAND := 0.58                     # Aufschlag federt aus
+const T_AUF := 0.80                      # Deckel ist offen, Akten kommen
+const T_ZU := 0.5                        # Schließen: Akten zurück, Deckel zu, Koffer fällt weg
+const WURF_START := Vector2(428, 336)    # Pauls Platz [8] in der Bauleiste
+const TINTE := Color("1b1a28")
 const PERK_GOLD := Color("ffd66b")
+const LEISTE := Vector2(14, 283)    # Mitte des ersten Teils der Outfit-Leiste (über „Paul Stufe … · Marken“)
+const LEISTE_SCHRITT := 17.0
+const PERK_KARTE := Vector2(120, 178)
+const P_FLUG := 0.35                # Beförderung: Stempelkarte fliegt in die Mitte …
+const P_DREH := 0.55                # … BEFÖRDERT knallt als Stempel darauf …
+const P_KARTEN := 0.95              # … und teilt die drei Outfit-Karten aus
+const KARTE_POS := Vector2(4, 293)  # Stempelkarte unten links (über Goldene Munition)
 
 var paul: PaulModus
 var modus := ""                    # "", "koffer", "perks", "laden", "bau"
@@ -28,11 +48,49 @@ var _stempel: Array = []           # [text, farbe, rest, brennt]
 var _flug: Array = []              # fliegende Karte: [von, rest, stufe_farbe]
 var _bau_text := ""                # Ergebnis in der Bau-Tafel (Kapsel, Wette …)
 var _kapsel_t := -1.0
+var _koffer_zu: Texture2D            # PixelLab: Aktenkoffer von oben, zu / offen (leer), Akte (assets/neu/anfuehrer/paul_koffer/)
+var _koffer_offen: Texture2D
+var _klammer: Array = []             # je Seltenheit nur die Büroklammer (liegt über den Stempeln)
+var _akte: Array = []                # je Seltenheit eine Akte (aus akte.png abgeleitet: Klammer blau/gold, Rand verkohlt)
+var _wurf := false                   # diesmal geworfen (Bauphasen-Beginn) oder nur hereingeholt ([K])
+var _zu_t := -1.0                    # läuft: Koffer schließt sich und fällt weg
+var _ruck := 0.0                     # Aufschlag-Ruck
+var _blitz := 0.0
+var _stufe_an: Array = []            # angenommene Akte: [Rect2, rest, i, stufe, genommen]
+var _gezeigt := -1                   # Marken insgesamt, wie die Stempelkarte sie zeigt (läuft den echten nach)
+var _markenflug: Array = []          # [von, rest, ziel_index] – Briefmarke fliegt auf die Karte
+var _flug_takt := 0.0
+var _karte_voll := 0.0               # Karte gerade voll geworden: Leuchten
+var _karte_von := Rect2()            # Beförderung: von hier fliegt die Karte in die Mitte
+var _perk_funken := false
+var _zeichen := {}                  # PixelLab: Kategorie-Symbole (kat_*), Sachpreise (sach_*), Briefmarke (marke)
+var _stempel_bild := {}             # Stempel (Tinte weiß, wird gefärbt): erledigt, verfehlt, gewonnen, angenommen, befoerdert, Seltenheit
+var _teil_bild := {}                # je Perk ein Gegenstand 32×32 (assets/neu/anfuehrer/paul_teile/<id>.png)
+var _teil_flug: Array = []          # [id, von, rest] – gewähltes Teil fliegt in die Leiste
+var _leiste: Control                # Klickfläche der Outfit-Leiste (Hover/Tippen zeigt die Wirkung)
+var _leiste_hover := -1
+var _leiste_fest := -1              # angetippt (Touch): bleibt offen bis zum nächsten Tippen
 var _pille: Control                # Klickfläche des Hinweises „Koffer wartet“ (nur er fängt Klicks, solange zu)
 
 
 func _ready() -> void:
 	layer = 90
+	process_mode = Node.PROCESS_MODE_ALWAYS   # 9.12.: auch bei Pause, damit die Tafel sich hinter der Übersicht [I] versteckt
+	var ordner := "res://assets/neu/anfuehrer/paul_koffer/"
+	_koffer_zu = load(ordner + "zu.png") if ResourceLoader.exists(ordner + "zu.png") else null
+	_koffer_offen = load(ordner + "offen.png") if ResourceLoader.exists(ordner + "offen.png") else null
+	if ResourceLoader.exists(ordner + "akte.png"):
+		_akten_bauen((load(ordner + "akte.png") as Texture2D).get_image())
+	for n: String in ["kat_bau", "kat_umbau", "kat_kampf", "kat_taktik", "kat_wirtschaft", "sach_waelle", "sach_fabrik", "sach_stellungen", "sach_leben", "marke"]:
+		if ResourceLoader.exists(ordner + "zeichen/%s.png" % n):
+			_zeichen[n] = load(ordner + "zeichen/%s.png" % n)
+	for n: String in ["erledigt", "verfehlt", "gewonnen", "geschafft", "angenommen", "befoerdert", "leicht", "normal", "schwer", "wahnsinn"]:
+		if ResourceLoader.exists(ordner + "stempel/%s.png" % n):
+			_stempel_bild[n] = load(ordner + "stempel/%s.png" % n)
+	for teil: String in PaulModus.PERKS:
+		var pfad := "res://assets/neu/anfuehrer/paul_teile/%s.png" % teil
+		if ResourceLoader.exists(pfad):
+			_teil_bild[teil] = load(pfad)
 	_wurzel = Control.new()
 	_wurzel.size = Vector2(640, 360)
 	_wurzel.scale = Vector2(2, 2)
@@ -57,6 +115,13 @@ func _ready() -> void:
 			else:
 				perks_auf())
 	_wurzel.add_child(_pille)
+	_leiste = Control.new()
+	_leiste.position = LEISTE - Vector2(LEISTE_SCHRITT / 2.0, LEISTE_SCHRITT / 2.0)
+	_leiste.size = Vector2(LEISTE_SCHRITT, LEISTE_SCHRITT)
+	_leiste.mouse_filter = Control.MOUSE_FILTER_STOP
+	_leiste.gui_input.connect(_leiste_eingabe)
+	_leiste.mouse_exited.connect(func() -> void: _leiste_hover = -1)
+	_wurzel.add_child(_leiste)
 	SichererRand.einpassen(_wurzel, 2.0)
 
 
@@ -72,19 +137,67 @@ func _auf(m: String) -> void:
 	Ton.spiele(paul.spiel, "ui-klick", 0.0)
 
 
-func koffer_auf() -> void:
+## `wurf`: Paul wirft den Koffer (Beginn der Bauphase); sonst gleitet er nur herein.
+func koffer_auf(wurf: bool = false) -> void:
 	if paul.angebot.is_empty():
 		return
 	_auf("koffer")
-	Ton.spiele(paul.spiel, "tc-heavy", -8.0)
+	_wurf = wurf
+	_zu_t = -1.0
+	Ton.spiele(paul.spiel, "ui-fenster-auf", 0.0)
+
+
+## Akte je Seltenheit aus dem einen Bild: Klammer umfärben (Normal blau, Schwer gold), Wahnsinn mit verkohltem Rand.
+func _akten_bauen(grund: Image) -> void:
+	grund.convert(Image.FORMAT_RGBA8)
+	var klammer := [Color("b8c0c6"), Color("8a949f"), Color("6f8491"), Color("4e6571")]
+	var faerben := [[], [Color("74b3bb"), Color("3f7c86"), Color("3f7c86"), Color("28153e")],
+		[Color("ffd66b"), Color("c9952e"), Color("c9952e"), Color("7a5418")], [Color("e8945a"), Color("d0503a"), Color("7a4a2f"), Color("331c15")]]
+	for st in 4:
+		var im := grund.duplicate() as Image
+		var w := im.get_width()
+		var h := im.get_height()
+		for y in h:
+			for x in w:
+				var c := im.get_pixel(x, y)
+				if c.a < 0.5:
+					continue
+				if st > 0 and y < 14 and x > w / 2:   # Klammer oben rechts
+					for k in 4:
+						if c.is_equal_approx(klammer[k]):
+							im.set_pixel(x, y, faerben[st][k])
+				if st == 3:   # verkohlt: welliger Brandrand (unten und rechts tiefer), innen Kohle, dann Glutbraun
+					var rand := float(mini(mini(x, w - 1 - x), h - 1 - y))
+					var tiefe := 1.0 + 2.2 * (0.5 + 0.5 * sin(x * 0.9 + y * 1.3) * sin(x * 0.37 - y * 0.61))
+					if x > w * 0.6 and y > h * 0.55:
+						tiefe += 1.0
+					if y < 10:
+						tiefe = 0.0
+					if rand < tiefe - 1.0:
+						im.set_pixel(x, y, Color(0, 0, 0, 0))
+					elif rand < tiefe:
+						im.set_pixel(x, y, Color("180610"))
+					elif rand < tiefe + 1.0:
+						im.set_pixel(x, y, Color("573626"))
+		_akte.append(ImageTexture.create_from_image(im))
+		# Nur die Klammer: wird nach den Stempeln noch einmal darübergelegt (Stempel liegen auf dem Papier, die Klammer obenauf)
+		var kl := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		var farben: Array = klammer if st == 0 else faerben[st]
+		for y in mini(h, 14):
+			for x in range(w / 2, w):
+				var c := im.get_pixel(x, y)
+				for f: Color in farben:
+					if c.a > 0.5 and c.is_equal_approx(f):
+						kl.set_pixel(x, y, c)
+		_klammer.append(ImageTexture.create_from_image(kl))
 
 
 func perks_auf() -> void:
 	if paul.perk_angebot.is_empty():
 		return
 	_auf("perks")
-	for i in 40:
-		_funke(Vector2(320, 70), PERK_GOLD, 120.0)
+	_karte_von = _karte_rect()
+	_perk_funken = false
 
 
 func laden_auf() -> void:
@@ -100,18 +213,34 @@ func bau_auf(art: String) -> void:
 
 func zu() -> void:
 	modus = ""
+	_zu_t = -1.0
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func stempel(text: String, farbe: Color, brennt: bool = false) -> void:
-	_stempel.append([text, farbe, 1.8, brennt])
-	if not brennt:
-		for i in 30:
-			_teilchen.append([Vector2(randf_range(240, 400), randf_range(40, 70)), Vector2(randf_range(-30, 30), randf_range(-60, 10)),
-				randf_range(0.8, 1.6), Color("ffd66b") if randf() < 0.6 else Color("c9952e"), 2.0])
+## Koffer schließt sich sichtbar (Akten zurück, Deckel zu, fällt weg), dann zu(); danach ggf. die Beförderung.
+func _koffer_schliessen() -> void:
+	if _zu_t >= 0.0:
+		return
+	_zu_t = 0.0
+	_hover = -1
+	Ton.spiele(paul.spiel, "ui-fenster-zu", 0.0)
+
+
+## ERLEDIGT / VERFEHLT / GEWONNEN: Die Akte gleitet aus der Auftragsliste in die Mitte, der Stempel knallt darauf;
+## danach fliegt sie zurück (erledigt, gewonnen) oder verkohlt und fällt (verfehlt). `stufe` wählt die Akte,
+## `titel` steht oben auf dem Blatt.
+func stempel(text: String, farbe: Color, brennt: bool = false, stufe: int = 0, titel: String = "") -> void:
+	var warte := 0.0   # mehrere Stempel auf einmal (Kettenwette, Strang): nacheinander
+	for alt: Array in _stempel:
+		warte = maxf(warte, float(alt[2]) - 1.9 + 0.8)
+	_stempel.append([text, farbe, 1.9 + warte, brennt, clampi(stufe, 0, 3), titel])
 
 
 func _process(delta: float) -> void:
+	var lx: Variant = paul.spiel.get("_lexikon") if paul != null and paul.spiel != null else null
+	visible = not (lx is CanvasItem and (lx as CanvasItem).is_visible_in_tree())   # die Übersicht liegt sonst unter Pauls Tafel
+	if get_tree().paused:
+		return
 	_t += delta
 	_zeit += delta
 	for p: Array in _teilchen:
@@ -121,17 +250,42 @@ func _process(delta: float) -> void:
 	_teilchen = _teilchen.filter(func(p: Array) -> bool: return float(p[2]) > 0.0)
 	for s: Array in _stempel:
 		s[2] = float(s[2]) - delta
-		if bool(s[3]) and randf() < 0.7:
-			_teilchen.append([Vector2(320 + randf_range(-50, 50), 60 + randf_range(-6, 10)), Vector2(randf_range(-8, 8), randf_range(-50, -20)),
-				randf_range(0.3, 0.7), [Color("e8945a"), Color("d0503a"), Color("f0c040")][randi() % 3], 2.0])
+		var alt := 1.9 - float(s[2])
+		if alt - delta < 0.28 and alt >= 0.28:   # Aufschlag
+			_ruck = 0.5
+			Ton.spiele(paul.spiel, "hit-thud", 0.0)
+			if not bool(s[3]):
+				for i in 30:
+					_teilchen.append([Vector2(320 + randf_range(-60, 60), 120 + randf_range(-10, 10)), Vector2(randf_range(-40, 40), randf_range(-70, 0)),
+						randf_range(0.6, 1.2), Color("ffd66b") if randf() < 0.6 else Color("c9952e"), 2.0])
+		if bool(s[3]) and alt > 0.9 and randf() < 0.8:   # verkohlt
+			_teilchen.append([Vector2(320 + randf_range(-55, 55), 190 + randf_range(-10, 10)), Vector2(randf_range(-10, 10), randf_range(-60, -25)),
+				randf_range(0.3, 0.8), [Color("e8945a"), Color("d0503a"), Color("f0c040")][randi() % 3], 2.0])
 	_stempel = _stempel.filter(func(s: Array) -> bool: return float(s[2]) > 0.0)
 	for f: Array in _flug:
 		f[1] = float(f[1]) - delta
 	_flug = _flug.filter(func(f: Array) -> bool: return float(f[1]) > 0.0)
+	for f: Array in _teil_flug:
+		f[2] = float(f[2]) - delta
+	_teil_flug = _teil_flug.filter(func(f: Array) -> bool: return float(f[2]) > 0.0)
+	var n := _getragen().size()
+	_leiste.visible = n > 0
+	_leiste.size = Vector2(maxf(1.0, n) * LEISTE_SCHRITT, LEISTE_SCHRITT)
 	if _kapsel_t >= 0.0:
 		_kapsel_t += delta
+	for a: Array in _stufe_an:
+		a[1] = float(a[1]) - delta
+		if float(a[1]) < 0.12 and not bool(a[4]):
+			a[4] = true
+			_annehmen(int(a[2]), a[0], int(a[3]))
+	_stufe_an = _stufe_an.filter(func(a: Array) -> bool: return float(a[1]) > 0.0)
+	_marken_takt(delta)
+	_ruck = maxf(0.0, _ruck - delta * 3.0)
+	_blitz = maxf(0.0, _blitz - delta * 5.0)
+	if modus == "koffer":
+		_koffer_takt(delta)
 	# Wahnsinn glüht, Schwer funkelt
-	if modus == "koffer" and _t > 0.4:
+	if modus == "koffer" and _t > T_AUF + 0.3 and _zu_t < 0.0:
 		for i in paul.angebot.size():
 			var st := int(Auftraege.eintrag(str(paul.angebot[i]["id"]))["stufe"])
 			var r := _karten_rect(i)
@@ -150,7 +304,10 @@ func _male() -> void:
 	_knoepfe.clear()
 	var ci := _flaeche
 	if modus != "":
-		ci.draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color(0.03, 0.02, 0.06, minf(0.55, _t * 2.0)))
+		var dunkel := minf(0.55, _t * 2.0)
+		if _zu_t >= 0.0:
+			dunkel *= clampf(1.0 - _zu_t / T_ZU, 0.0, 1.0)
+		ci.draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color(0.03, 0.02, 0.06, dunkel))
 	match modus:
 		"koffer":
 			_male_koffer(ci)
@@ -163,66 +320,192 @@ func _male() -> void:
 	if modus == "" and paul.spiel.phase == PaulModus.BAU and (not paul.angebot.is_empty() or paul.perk_offen > 0):
 		_male_erinnerung(ci)
 	_male_marken(ci)
-	for f: Array in _flug:
+	_male_leiste(ci)
+	_male_markenflug(ci)
+	for f: Array in _flug:   # angenommene Akte fliegt klein nach oben links zur Auftragsliste
 		var k := 1.0 - float(f[1]) / 0.6
 		var p: Vector2 = (f[0] as Vector2).lerp(Vector2(60, 70), ease(k, 0.4))
-		var g := KARTE * lerpf(1.0, 0.25, k)
-		Stil.holo_feld(ci, Rect2(p - g / 2.0, g), true, f[2], Color(f[2], 1.0 - k))
+		var g := KARTE * lerpf(1.0, 0.2, k)
+		var st := int(f[2])
+		if st < _akte.size():
+			ci.draw_texture_rect(_akte[st], Rect2(p - g / 2.0, g), false, Color(1, 1, 1, 1.0 - k * 0.6))
 	for p: Array in _teilchen:
 		ci.draw_rect(Rect2(p[0], Vector2(p[4], p[4])), Color(p[3], clampf(float(p[2]) * 2.0, 0.0, 1.0)))
 	for s: Array in _stempel:
 		_male_stempel(ci, s)
 
 
+## Zeitlauf des Koffers: Geräusche und Staub an den Übergängen, Schließen.
+func _koffer_takt(delta: float) -> void:
+	var vor := _t - delta
+	if _wurf and vor < T_FLUG and _t >= T_FLUG:   # Aufschlag
+		_ruck = 1.0
+		_blitz = 0.6
+		Ton.spiele(paul.spiel, "hit-thud", 0.0)
+		for i in 26:
+			var seite := -1.0 if i % 2 == 0 else 1.0
+			_teilchen.append([KOFFER_MITTE + Vector2(seite * randf_range(20, 50), 30), Vector2(seite * randf_range(30, 90), randf_range(-50, -10)),
+				randf_range(0.3, 0.7), [Color("b4905c"), Color("7a4a2f"), Color("d2a866")][randi() % 3], 2.0])
+	if vor < T_AUF - 0.15 and _t >= T_AUF - 0.15:
+		Ton.spiele(paul.spiel, "ui-dialog-pop", 0.0)
+	if _zu_t >= 0.0:
+		_zu_t += delta
+		if _zu_t >= T_ZU:
+			zu()
+			if paul.perk_offen > 0 and not paul.perk_angebot.is_empty():
+				perks_auf()
+
+
+## Lage des Koffers: Wurf (dreht sich aus Pauls Platz heran, wird groß, federt) oder Hereingleiten; beim Schließen
+## fällt er nach unten weg. Gibt [Mitte, Drehung, Größe] zurück.
+func _koffer_lage() -> Array:
+	var m := KOFFER_MITTE
+	var dreh := 0.0
+	var g := 1.0
+	if _t < T_FLUG:
+		var k := _t / T_FLUG
+		if _wurf:
+			m = WURF_START.lerp(KOFFER_MITTE, ease(k, 0.6)) + Vector2(0, -sin(k * PI) * 110.0)
+			dreh = (1.0 - k) * TAU * 1.25
+			g = lerpf(0.25, 1.35, ease(k, 2.2))
+		else:
+			m = Vector2(320, 420).lerp(KOFFER_MITTE, _aus_ruck(clampf(k * 1.4, 0.0, 1.0)))
+	elif _t < T_LAND and _wurf:
+		var k := (_t - T_FLUG) / (T_LAND - T_FLUG)
+		g = lerpf(1.35, 1.0, _aus_ruck(k))
+	if _zu_t >= 0.0:
+		var k := clampf((_zu_t - 0.25) / 0.25, 0.0, 1.0)
+		m.y += k * k * 160.0
+	m += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 4.0 * _ruck
+	return [m, dreh, g]
+
+
+## Wie weit der Deckel offen ist (0 zu, 1 offen).
+func _deckel() -> float:
+	var k := clampf((_t - T_LAND) / (T_AUF - T_LAND), 0.0, 1.0) if _wurf else clampf((_t - T_FLUG * 0.7) / 0.2, 0.0, 1.0)
+	if _zu_t >= 0.0:
+		k = minf(k, 1.0 - clampf((_zu_t - 0.1) / 0.15, 0.0, 1.0))
+	return ease(k, 0.5)
+
+
+## Koffer von oben. Aufklappen ohne Zwischenbilder: der geschlossene Deckel wird zum Scharnier hin flacher, dann wächst
+## der offene Deckel darüber hoch; darunter liegt der leere Kasten.
+func _male_koffer_bild(ci: Control) -> void:
+	if _koffer_zu == null or _koffer_offen == null:
+		return
+	var lage := _koffer_lage()
+	var m: Vector2 = lage[0]
+	var g := float(lage[2]) * KOFFER_PX
+	var gr := _koffer_offen.get_size()
+	var oben := m - gr * g / 2.0
+	ci.draw_set_transform_matrix(Stil.ebene * Transform2D(float(lage[1]), m) * Transform2D(0.0, -m))
+	ci.draw_rect(Rect2(m + Vector2(-gr.x * g * 0.45, gr.y * g * 0.46), Vector2(gr.x * g * 0.9, 5)), Color(0, 0, 0, 0.35))   # Schatten
+	var d := _deckel()
+	var s := float(KOFFER_SCHARNIER)
+	var scharnier_y := oben.y + s * g
+	if d > 0.0:
+		ci.draw_texture_rect_region(_koffer_offen, Rect2(Vector2(oben.x, scharnier_y), Vector2(gr.x, gr.y - s) * g), Rect2(0, s, gr.x, gr.y - s))
+	if d < 0.5:
+		var hz := (gr.y - s) * g * (1.0 - d * 2.0)
+		ci.draw_texture_rect_region(_koffer_zu, Rect2(Vector2(oben.x, scharnier_y), Vector2(gr.x * g, hz)), Rect2(0, s, gr.x, gr.y - s))
+	else:
+		var ho := s * g * (d - 0.5) * 2.0
+		ci.draw_texture_rect_region(_koffer_offen, Rect2(Vector2(oben.x, scharnier_y - ho), Vector2(gr.x * g, ho)), Rect2(0, 0, gr.x, s))
+	ci.draw_set_transform_matrix(Stil.ebene)
+
+
 func _male_koffer(ci: Control) -> void:
-	var mitte := Vector2(320, 318)
-	var auf := clampf(_t / 0.3, 0.0, 1.0)
-	# Koffer: Boden, Deckel klappt auf, Griff, Schlösser
-	var boden := Rect2(mitte - Vector2(KOFFER.x / 2.0, KOFFER.y / 2.0 - 10), Vector2(KOFFER.x, KOFFER.y - 10))
-	ci.draw_rect(boden.grow(2), Color("150520"))
-	ci.draw_rect(boden, Color("5a3423"))
-	ci.draw_rect(Rect2(boden.position + Vector2(4, 4), Vector2(boden.size.x - 8, 6)), Color("7a4a2f"))
-	var deckel_h := lerpf(KOFFER.y - 10, 8.0, auf)
-	var deckel := Rect2(Vector2(boden.position.x, boden.position.y - deckel_h), Vector2(KOFFER.x, deckel_h))
-	ci.draw_rect(deckel.grow(2), Color("150520"))
-	ci.draw_rect(deckel, Color("6b3f2a"))
-	ci.draw_rect(Rect2(Vector2(mitte.x - 18, deckel.position.y - 8), Vector2(36, 6)), Color("2a1a14"))
-	for x: float in [-40.0, 40.0]:
-		ci.draw_rect(Rect2(Vector2(mitte.x + x - 4, boden.position.y - 2), Vector2(8, 5)), Color("c9952e"))
-	ci.draw_rect(Rect2(Vector2(mitte.x - 14, boden.position.y + 14), Vector2(28, 10)), Color("8a5cff", 0.9))
-	Stil.schreibe_mittig(ci, Vector2(mitte.x, boden.position.y + 19), "PAUL", Stil.KLEIN, Color.WHITE)
-	if auf >= 1.0:   # Lichtschein aus dem Koffer
-		ci.draw_rect(Rect2(Vector2(boden.position.x + 6, boden.position.y - 6), Vector2(KOFFER.x - 12, 6)), Color("ffd66b", 0.35 + 0.15 * sin(_zeit * 6.0)))
-	# Kopfzeile
+	_male_koffer_bild(ci)
+	if _blitz > 0.0:
+		ci.draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color(1, 0.95, 0.85, _blitz * 0.35))
+	if _t < T_AUF - 0.1 or _zu_t >= 0.0:
+		for i in paul.angebot.size():
+			_male_karte(ci, i)   # rutschen beim Schließen zurück
+		return
+	var a := clampf((_t - T_AUF) / 0.25, 0.0, 1.0)
+	Stil.titel(ci, Vector2(320 - Stil.titel_breite(tr("PAULS KOFFER"), Stil.GROSS) / 2.0, 58), tr("PAULS KOFFER"), Stil.GROSS, Color(PERK_GOLD, a))
 	var n := paul.wahl_rest
-	Stil.titel(ci, Vector2(320 - Stil.titel_breite(tr("PAULS KOFFER"), Stil.GROSS) / 2.0, 58), tr("PAULS KOFFER"), Stil.GROSS, PERK_GOLD)
-	Stil.schreibe_mittig(ci, Vector2(320, 72), tr("Nimm %d Auftrag – Reichtum lockt seltene Karten.") % n if n == 1 else tr("Nimm %d Aufträge – Reichtum lockt seltene Karten.") % n, Stil.KLEIN, Stil.HOLO_TEXT)
+	Stil.schreibe_mittig(ci, Vector2(320, 70), tr("Nimm %d Auftrag – Reichtum lockt seltene Aufträge.") % n if n == 1 else tr("Nimm %d Aufträge – Reichtum lockt seltene Aufträge.") % n, Stil.KLEIN, Color(Stil.HOLO_TEXT, a))
+	_male_koffer_info(ci, a)
 	for i in paul.angebot.size():
 		_male_karte(ci, i)
-	# Knöpfe
+	_male_angenommen(ci)
 	var preis := paul.misch_preis()
-	_knopf(ci, Rect2(Vector2(392, 300), Vector2(96, 16)), tr("Neu mischen") + ("  (%d)" % preis if preis > 0 else "  (gratis)"), func() -> void:
+	_knopf(ci, Rect2(Vector2(410, 300), Vector2(96, 16)), tr("Neu mischen") + ("  (%d)" % preis if preis > 0 else "  (gratis)"), func() -> void:
 		var t := paul.neu_mischen()
 		if t != "":
 			paul.spiel.melde(t, 2.5)
 		else:
-			_t = 0.0
-			Ton.spiele(paul.spiel, "tc-heavy", -10.0), Stil.GOLD)
-	_knopf(ci, Rect2(Vector2(152, 300), Vector2(76, 16)), tr("Später [K]"), zu, Stil.TEXT_BLASS)
+			_t = T_AUF - 0.15   # Akten gleiten neu heraus
+			_ruck = 0.4
+			Ton.spiele(paul.spiel, "ui-dialog-pop", 0.0), Stil.GOLD)
+	_knopf(ci, Rect2(Vector2(134, 300), Vector2(76, 16)), tr("Später [K]"), _koffer_schliessen, Stil.TEXT_BLASS)
 
 
+func _male_angenommen(ci: Control) -> void:
+	for st: Array in _stufe_an:   # ANGENOMMEN knallt auf die Akte
+		if bool(st[4]):
+			continue
+		var r: Rect2 = st[0]
+		var k := clampf((0.45 - float(st[1])) / 0.12, 0.0, 1.0)
+		_abdruck(ci, "angenommen", r.get_center() + Vector2(0, -6), -0.2, 2.0, Color("c8322e", k), lerpf(1.8, 1.0, k), tr("ANGENOMMEN"))
+
+
+## 9.12.: Zeile unter der Überschrift: laufende Kettenwette (Faktor für alle Akten, die es dann sind) und ein Strang-
+## Kapitel, das ohne Wahl beiliegt.
+func _male_koffer_info(ci: Control, a: float) -> void:
+	var teile: Array = []
+	var liste: Array = (paul.spiel.auftrag as Dictionary).get("liste", [])
+	if bool((paul.spiel.auftrag as Dictionary).get("kette", false)):
+		var glieder := liste.filter(func(l: Dictionary) -> bool: return not l.has("strang")).size() + paul.wahl_rest
+		teile.append(tr("Kettenwette: %d Akten hängen zusammen, Lohn ×%s – nur wenn alle klappen") % [glieder, String.num(Auftraege.kette_faktor(glieder), 1).replace(".", ",")])
+	for l: Dictionary in liste:
+		if l.has("strang") and str(l.get("fertig", "")) == "":
+			var st: Dictionary = Auftraege.STRAENGE.get(str(l["strang"]), {})
+			if not st.is_empty():
+				teile.append(tr("Strang %s %d/%d liegt bei: %s") % [tr(str(st["name"])), int(l["kapitel"]) + 1, (st["kapitel"] as Array).size(), tr(str(Auftraege.eintrag(str(l["id"]))["name"]))])
+	if teile.is_empty():
+		return
+	Stil.schreibe_mittig(ci, Vector2(320, 81), "  ·  ".join(PackedStringArray(teile)), Stil.KLEIN, Color(PERK_GOLD, a))
+
+
+## 9.12.: Strang-Band oben über die Akte (über dem Reiter): Name und Kapitel.
+func _male_strang_band(ci: Control, r: Rect2, lauf: Dictionary) -> void:
+	var st: Dictionary = Auftraege.STRAENGE.get(str(lauf["strang"]), {})
+	if st.is_empty():
+		return
+	var b := Rect2(r.position + Vector2(-3, 8), Vector2(r.size.x + 6, 11))
+	ci.draw_rect(b.grow(1), Color("150520"))
+	ci.draw_rect(b, Color("644170"))
+	ci.draw_rect(Rect2(b.position, Vector2(b.size.x, 1)), Color("b08fb0"))
+	var t := tr("STRANG %s · %d/%d") % [tr(str(st["name"])).to_upper(), int(lauf.get("kapitel", 0)) + 1, (st["kapitel"] as Array).size()]
+	Stil.schreibe_mittig(ci, b.get_center(), t, Stil.KLEIN, PERK_GOLD)
+
+
+func _stufe_farbe(i: int) -> Color:
+	var st := int(Auftraege.eintrag(str(paul.angebot[i]["id"]))["stufe"])
+	return [Color("6f8491"), Color("3f7c86"), Color("c9952e"), Color("c8322e")][st]
+
+
+## Akte i: gleitet aus dem Koffer und fächert sich auf; beim Schließen rutscht sie zurück hinein.
 func _karten_rect(i: int) -> Rect2:
 	var n := paul.angebot.size()
-	var abstand := KARTE.x + 10.0
-	var ziel := Vector2(320 + (i - (n - 1) / 2.0) * abstand, 165)
-	var k := clampf((_t - 0.25 - i * 0.08) / 0.35, 0.0, 1.0)
-	var start := Vector2(320, 300)
+	var abstand := KARTE.x + 16.0
+	var ziel := Vector2(320 + (i - (n - 1) / 2.0) * abstand, 164 + absf(i - (n - 1) / 2.0) * 8.0)
+	var k := _karten_k(i)
+	var start := KOFFER_MITTE + Vector2(0, 6)
 	var p := start.lerp(ziel, _aus_ruck(k))
-	var g := KARTE * lerpf(0.3, 1.0, k)
+	var g := KARTE * lerpf(0.3, 1.0, ease(k, 0.5))
 	if i == _hover:
-		p.y -= 8.0
-		g *= 1.05
+		p.y -= 6.0
 	return Rect2(p - g / 2.0, g)
+
+
+func _karten_k(i: int) -> float:
+	var k := clampf((_t - (T_AUF - 0.1) - i * 0.07) / 0.3, 0.0, 1.0)
+	if _zu_t >= 0.0:
+		k = minf(k, 1.0 - clampf(_zu_t / 0.18, 0.0, 1.0))
+	return k
 
 
 func _aus_ruck(x: float) -> float:   # easeOutBack
@@ -230,117 +513,376 @@ func _aus_ruck(x: float) -> float:   # easeOutBack
 	return 1.0 + (c + 1.0) * pow(x - 1.0, 3) + c * pow(x - 1.0, 2)
 
 
+## Akte eines Auftrags: Papier mit Tinte. Oben ein Foto-Feld mit dem Kategorie-Zeichen, daneben Seltenheit als
+## Stempelrahmen und die Kategorie; Titel, Text, Lohn unten. „Deal mit Haken“ = roter Siegelstempel.
 func _male_karte(ci: Control, i: int) -> void:
 	var lauf: Dictionary = paul.angebot[i]
 	var a := Auftraege.eintrag(str(lauf["id"]))
 	var st := int(a["stufe"])
-	var farbe := Color(str(Auftraege.STUFEN[st]["farbe"]))
+	var farbe := _stufe_farbe(i)
+	if _karten_k(i) <= 0.0:
+		return   # liegt noch im Koffer
 	var r := _karten_rect(i)
-	if r.size.x < 30.0:
+	var hover := i == _hover
+	if st == 3 and _zu_t < 0.0 and _t > T_AUF + 0.3:   # Wahnsinn zittert
+		r.position += Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6))
+	ci.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.35))   # Schatten
+	if st < _akte.size():
+		ci.draw_texture_rect(_akte[st], r, false)
+	if lauf.has("strang") and r.size.x >= KARTE.x * 0.95:
+		_male_strang_band(ci, r, lauf)
+	if hover:
+		ci.draw_rect(r.grow(2), Color(PERK_GOLD, 0.8), false, 1.0)
+	if r.size.x < KARTE.x * 0.95 or _zu_t >= 0.0:
 		return
-	var pflicht := str(a.get("art", "")) == "pflicht"
-	var wackel := Vector2(sin(_zeit * 31.0 + i) * 1.2, cos(_zeit * 27.0) * 0.8) if st == 3 else Vector2.ZERO
-	r.position += wackel
-	# Schein hinter der Karte
-	if st >= 1:
-		var puls := 0.25 + 0.15 * sin(_zeit * (3.0 + st))
-		ci.draw_rect(r.grow(3 + st), Color(farbe, puls * 0.5))
-	ci.draw_rect(r, Color("120a1c"))
-	Stil.holo_feld(ci, r, i == _hover, Color("8a5cff") if st < 2 else farbe, farbe)
-	if st == 2 or st == 3:   # Goldrand
-		ci.draw_rect(r.grow(-1), Color(PERK_GOLD if st == 2 else Color("ff8a7a"), 0.9), false, 2.0)
-	if st == 1:   # Schimmer: wandernder Lichtstreifen
-		var x := fmod(_zeit * 80.0 + i * 37.0, r.size.x + 40.0) - 20.0
-		for d in 6:
-			var xx := r.position.x + x + d
-			if xx > r.position.x and xx < r.end.x - 1:
-				ci.draw_line(Vector2(xx, r.position.y + 2), Vector2(xx - 10, r.end.y - 2), Color(1, 1, 1, 0.06), 1.0)
-	if r.size.x < KARTE.x * 0.9:
-		return
-	var y := r.position.y + 10
-	var marke := str(Auftraege.STUFEN[st]["name"]).to_upper()
-	Stil.holo_pille(ci, Rect2(Vector2(r.position.x + 6, y - 5), Vector2(Stil.breite(marke, Stil.KLEIN) + 8, 10)), farbe)
-	Stil.schreibe(ci, Vector2(r.position.x + 10, y), marke, Stil.KLEIN, Color.WHITE)
-	if pflicht:
-		var t := tr("DEAL MIT HAKEN")
-		ci.draw_rect(Rect2(Vector2(r.position.x, r.position.y + 20), Vector2(r.size.x, 10)), Color("c8322e", 0.85))
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 25), t, Stil.KLEIN, Color.WHITE)
-	y += 30
-	Stil.titel(ci, Vector2(r.position.x + 7, y), tr(str(a["name"])), Stil.NORMAL, Color.WHITE)
-	y += 10
-	Stil.absatz(ci, Vector2(r.position.x + 7, y), Auftraege.text(lauf), r.size.x - 14, Stil.KLEIN, Stil.HOLO_TEXT)
-	# Lohn
-	var sach := Auftraege.sach_text(a)
+	var p := Rect2(r.position + PAPIER.position, PAPIER.size)
+	# Kopf: Foto-Feld mit dem Kategorie-Bild, daneben die Seltenheit als Stempel, darunter die Kategorie
+	var kat := Auftraege.kategorie(a)
+	var kf := Rect2(p.position + Vector2(1, 1), Vector2(26, 26))
+	ci.draw_rect(kf, Color("8a949f"))
+	ci.draw_rect(kf.grow(-1), Color("b8c0c6"))
+	if _zeichen.has("kat_" + kat):
+		Stil.bild(ci, _zeichen["kat_" + kat], kf.get_center(), 2)
+	else:
+		Stil.symbol(ci, str(Auftraege.KATEGORIEN[kat]["symbol"]), kf.get_center(), 1.5, TINTE)
+	var sx := kf.end.x + 3.0
+	var kn := tr(str(Auftraege.KATEGORIEN[kat]["name"])).trim_suffix("sauftrag").trim_suffix("auftrag")
+	Stil.schreibe(ci, Vector2(sx, p.position.y + 8), kn, Stil.KLEIN, Color("4e6571"))
+	var seltenheit: String = ["leicht", "normal", "schwer", "wahnsinn"][st]
+	var sg: Vector2 = (_stempel_bild[seltenheit] as Texture2D).get_size() * 2.0 / Stil.skala() if _stempel_bild.has(seltenheit) else Vector2(45, 16)
+	_abdruck(ci, seltenheit, Vector2(sx + sg.x / 2.0 - 2.0, p.position.y + 27), -0.03, 2.0, farbe, 1.0, tr(str(Auftraege.STUFEN[st]["name"])))
+	if st < _klammer.size():
+		ci.draw_texture_rect(_klammer[st], r, false)   # die Klammer liegt über dem Seltenheits-Stempel
+	var y := p.position.y + 42
+	Stil.titel(ci, Vector2(p.position.x + 2, y), tr(str(a["name"])), Stil.NORMAL, TINTE)
+	Stil.absatz(ci, Vector2(p.position.x + 2, y + 8), Auftraege.text(lauf), p.size.x - 4, Stil.KLEIN, Color("333e48"))
+	_male_lohn(ci, p, a, lauf, st)
+	_knoepfe.append([r, func() -> void: _nehmen(i, r, st)])
+
+
+## Lohn-Abschnitt unten auf der Akte (hinter einer Abrisslinie): Münzstapel und Betrag groß, je Marke eine Briefmarke,
+## Sachpreise als kleine Gutscheine mit Zeichen; bei „Deal mit Haken“ steht die Strafe rot daneben.
+func _male_lohn(ci: Control, p: Rect2, a: Dictionary, lauf: Dictionary, st: int) -> void:
+	var sach: Dictionary = a.get("sach", {})
+	var strafe := ""
+	if a.has("strafe_leben"):
+		strafe = "-%d" % int(a["strafe_leben"])
+	elif a.has("strafe_anteil"):
+		strafe = "-%d %%" % roundi(float(a["strafe_anteil"]) * 100.0)
+	var zweite := not sach.is_empty() or strafe != ""
+	var oy := p.end.y - (33.0 if zweite else 21.0)
+	var x := p.position.x - 3.0
+	while x < p.end.x + 2.0:   # Abrisslinie
+		ci.draw_rect(Rect2(Vector2(x, oy), Vector2(3, 1)), Color("8a949f"))
+		x += 5.0
+	var lt := tr("LOHN")
+	ci.draw_rect(Rect2(Vector2(p.position.x, oy - 4), Vector2(Stil.breite(lt, Stil.KLEIN) + 5, 8)), Color("e5e8e7"))
+	Stil.schreibe(ci, Vector2(p.position.x + 2, oy), lt, Stil.KLEIN, Color("6f8491"))
+	var gy := oy + 11.0
 	var lohn := roundi(int(lauf["budget"]) * paul.lohn_mal())
-	var ly := r.end.y - 30
-	ci.draw_line(Vector2(r.position.x + 6, ly - 6), Vector2(r.end.x - 6, ly - 6), Color(farbe, 0.5))
-	_muenze(ci, Vector2(r.position.x + 12, ly + 1))
-	Stil.schreibe(ci, Vector2(r.position.x + 19, ly + 1), "+%d" % lohn, Stil.NORMAL, Stil.GOLD)
-	Stil.schreibe(ci, Vector2(r.end.x - 7 - Stil.breite("+%d Marken" % Werte.PAUL_MARKEN[st], Stil.KLEIN), ly + 1), "+%d Marken" % Werte.PAUL_MARKEN[st], Stil.KLEIN, PERK_GOLD)
-	if sach != "":
-		Stil.absatz(ci, Vector2(r.position.x + 7, ly + 7), "+ " + sach, r.size.x - 14, Stil.KLEIN, Color("9be37b"))
-	_knoepfe.append([r, func() -> void: _nehmen(i, r, farbe)])
+	for m in 3:   # Münzstapel
+		_muenze_flach(ci, Vector2(p.position.x + 5, gy + 4 - m * 2))
+	Stil.titel(ci, Vector2(p.position.x + 12, gy), "%d" % lohn, Stil.GROSS, Color("7a5418"))
+	for j in int(Werte.PAUL_MARKEN[st]):   # je Marke eine Briefmarke, von rechts
+		_briefmarke(ci, Vector2(p.end.x - 4 - j * 9, gy))
+	if not zweite:
+		return
+	var tx := p.position.x
+	var ty := oy + 27.0
+	for art: String in ["fabrik", "waelle", "stellungen", "leben"]:
+		if sach.has(art):
+			tx = _gutschein(ci, Vector2(tx, ty), "sach_" + art, "+%d" % int(sach[art]))
+	if strafe != "":   # Strafe nur als Zeichen und Zahl in Rot (−1 Leben, −33 % Budget)
+		var w := -4.0
+		if a.has("strafe_leben") and _zeichen.has("sach_leben"):
+			Stil.bild(ci, _zeichen["sach_leben"], Vector2(tx + w + 7, ty), 1)
+		else:
+			_muenze(ci, Vector2(tx + w + 7, ty))
+		Stil.schreibe(ci, Vector2(tx + w + 12, ty), strafe, Stil.KLEIN, Color("c8322e"))
 
 
-func _nehmen(i: int, r: Rect2, farbe: Color) -> void:
-	_flug.append([r.get_center(), 0.6, farbe])
-	for j in paul.angebot.size():
-		if j != i:   # die anderen zerfallen zu Münzen
-			var rr := _karten_rect(j)
-			for n in 14:
-				_teilchen.append([rr.position + Vector2(randf() * rr.size.x, randf() * rr.size.y), Vector2(randf_range(-20, 20), randf_range(-40, 0)),
-					randf_range(0.5, 1.0), Color("ffd66b") if n % 2 == 0 else Color("c9952e"), 2.0])
+## Gutschein-Zettel mit Loch, Bild (PixelLab, 16 px) und Zahl; gibt das rechte Ende zurück.
+func _gutschein(ci: Control, links_mitte: Vector2, bild: String, text: String) -> float:
+	var w := 21.0 + Stil.breite(text, Stil.KLEIN) + 3.0
+	var r := Rect2(links_mitte + Vector2(0, -6), Vector2(w, 12))
+	ci.draw_rect(r, Color("b4905c"))
+	ci.draw_rect(r.grow(-1), Color("e3d4b6"))
+	ci.draw_rect(Rect2(r.position + Vector2(2, 5), Vector2(2, 2)), Color("b4905c"))   # Loch
+	if _zeichen.has(bild):
+		Stil.bild(ci, _zeichen[bild], r.position + Vector2(12, 6), 2)
+	Stil.schreibe(ci, r.position + Vector2(20, 6), text, Stil.KLEIN, Color("257c4e"))
+	return r.end.x + 3.0
+
+
+func _muenze_flach(ci: Control, m: Vector2) -> void:
+	ci.draw_rect(Rect2(m + Vector2(-4, -1), Vector2(8, 3)), Color("7a5418"))
+	ci.draw_rect(Rect2(m + Vector2(-3, -2), Vector2(6, 3)), Color("c9952e"))
+	ci.draw_rect(Rect2(m + Vector2(-2, -2), Vector2(3, 1)), Color("ffd66b"))
+
+
+## Briefmarke (PixelLab, 16 px): Pauls Marke, `g` Bildschirmpixel je Bildpunkt (1 = klein auf Akte und Karte).
+func _briefmarke(ci: Control, m: Vector2, g: float = 1.0) -> void:
+	if _zeichen.has("marke"):
+		Stil.bild(ci, _zeichen["marke"], m, maxi(1, roundi(g)))
+	else:
+		ci.draw_rect(Rect2(m - Vector2(3.5, 4) * g, Vector2(7, 8) * g), Color("644170"))
+
+
+## Klick auf eine Akte: erst knallt ANGENOMMEN darauf, kurz danach (_annehmen) fliegt sie weg.
+func _nehmen(i: int, r: Rect2, st: int) -> void:
+	if _zu_t >= 0.0 or not _stufe_an.is_empty():
+		return
+	_stufe_an.append([r, 0.45, i, st, false])
+	_ruck = 0.3
+	Ton.spiele(paul.spiel, "hit-thud", -4.0)
+
+
+func _annehmen(i: int, r: Rect2, st: int) -> void:
+	_flug.append([r.get_center(), 0.6, st])
 	Ton.spiele(paul.spiel, "ui-klick", 0.0)
 	paul.karte_nehmen(i)
 	if paul.angebot.is_empty():
-		zu()
-		if paul.perk_offen > 0 and not paul.perk_angebot.is_empty():
-			perks_auf()
+		_koffer_schliessen()
 	else:
-		_t = 0.25
+		_t = T_AUF - 0.15   # die übrigen ordnen sich neu
 
 
+## Beförderung (9.12.): Die volle Stempelkarte fliegt von unten links groß in die Mitte, der Stempel BEFÖRDERT knallt
+## darauf, dann zieht oben das Holo-Band der Spiel-Einblendungen auf (BEFÖRDERUNG, alter → neuer Titel), die Karte
+## schrumpft weg und die drei Outfit-Karten werden ausgeteilt. Auf jeder schwebt das Teil auf einem Sockel.
 func _male_perks(ci: Control) -> void:
-	var k := clampf(_t / 0.35, 0.0, 1.0)
-	var s := lerpf(2.0, 1.0, _aus_ruck(k))
-	Stil.ebene = Transform2D(sin(_zeit * 2.0) * 0.03, Vector2(s, s) * 1.6, 0.0, Vector2(320, 56))
-	Stil.schreibe_mittig(ci, Vector2(1, 1), tr("BEFÖRDERUNG!"), Stil.GROSS, Color("150520"))
-	Stil.schreibe_mittig(ci, Vector2.ZERO, tr("BEFÖRDERUNG!"), Stil.GROSS, PERK_GOLD)
+	var neu := paul.stufe - paul.perk_offen + 1
+	if _t < P_KARTEN and _karte_von.size.x > 0.0:
+		_male_karte_flug(ci, neu)
+	var k := clampf((_t - P_DREH - 0.1) / 0.3, 0.0, 1.0) if _karte_von.size.x > 0.0 else 1.0
+	if k > 0.0:
+		_male_band(ci, k, neu)
+	for i in paul.perk_angebot.size():
+		var kk := clampf((_t - P_KARTEN + 0.15 - i * 0.07) / 0.3, 0.0, 1.0)
+		_male_perk_karte(ci, i, str(paul.perk_angebot[i]), kk)
+
+
+## Holo-Band wie die Einblendungen des Spiels (einblendung.gd): dunkles Lila, Abtastzeilen, Doppelkante, laufende
+## Streifen; Titel groß in Gold, darunter alter → neuer Titel.
+func _male_band(ci: Control, k: float, neu: int) -> void:
+	var ein := 1.0 - pow(1.0 - k, 3.0)
+	var y := 44.0
+	var hoehe := 46.0
+	var breite := 640.0 * ein
+	var farbe := PERK_GOLD
+	ci.draw_rect(Rect2(320.0 - breite / 2.0, y, breite, hoehe), Color(0.05, 0.025, 0.12, 0.88))
+	for i in int(hoehe / 3.0):
+		ci.draw_rect(Rect2(320.0 - breite / 2.0, y + 2.0 + i * 3.0, breite, 1.0), Color(Stil.HOLO_HELL, 0.05))
+	for kante: float in [y - 3.0, y + hoehe + 2.0]:
+		ci.draw_rect(Rect2(320.0 - breite * 0.2, kante, breite * 0.4, 1.0), Color(farbe, 0.6))
+	ci.draw_rect(Rect2(320.0 - breite / 2.0, y, breite, 1.0), Color(farbe, 0.9))
+	ci.draw_rect(Rect2(320.0 - breite / 2.0, y + hoehe - 1.0, breite, 1.0), Color(farbe, 0.9))
+	for seite: float in [-1.0, 1.0]:
+		for i in 6:
+			var x := 320.0 + seite * (150.0 + fmod(_zeit * 30.0 + i * 14.0, 84.0))
+			if absf(x - 320.0) < breite / 2.0:
+				ci.draw_rect(Rect2(roundf(x), y + 4.0, 6.0, hoehe - 8.0), Color(farbe, 0.16 * ein))
+	var titel := tr("BEFÖRDERUNG")
+	var dx := roundf(sin(_zeit * 80.0) * 2.0 * (1.0 - k))
+	var tx := 320.0 + dx - Stil.titel_breite(titel, 22) / 2.0
+	Stil.titel(ci, Vector2(tx + 1.0, y + 16.0), titel, 22, Color(farbe.darkened(0.7), ein))
+	Stil.titel(ci, Vector2(tx, y + 15.0), titel, 22, Color(farbe.lightened(0.15), ein))
+	var alt := PaulModus.titel(neu - 1)
+	var jetzt := PaulModus.titel(neu)
+	var pfeil := "  →  "
+	var w := Stil.breite(alt + pfeil + jetzt, Stil.KLEIN)
+	var x := 320.0 - w / 2.0
+	x += Stil.schreibe(ci, Vector2(x, y + 34.0), alt, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7 * ein))
+	x += Stil.schreibe(ci, Vector2(x, y + 34.0), pfeil, Stil.KLEIN, Color(Stil.HOLO_TEXT, ein))
+	Stil.schreibe(ci, Vector2(x, y + 34.0), jetzt, Stil.KLEIN, Color(farbe, ein))
+
+
+## Die Stempelkarte auf dem Weg in die Mitte: groß werden, BEFÖRDERT-Stempel, zusammenschrumpfen.
+func _male_karte_flug(ci: Control, neu: int) -> void:
+	var g := _karten_groesse(neu - 1)
+	var k := clampf(_t / P_FLUG, 0.0, 1.0)
+	var mitte := _karte_von.get_center().lerp(Vector2(320, 190), ease(k, 0.5)) + Vector2(0, -sin(k * PI) * 30.0)
+	var sk := lerpf(1.0, 2.4, ease(k, 0.5))
+	var weg := clampf((_t - P_DREH - 0.15) / (P_KARTEN - P_DREH - 0.15), 0.0, 1.0)
+	sk *= 1.0 - ease(weg, 2.0)
+	if sk < 0.05:
+		return
+	var schlag := clampf((_t - P_FLUG) / 0.12, 0.0, 1.0)   # Stempel knallt
+	if schlag >= 1.0 and not _perk_funken:
+		_perk_funken = true
+		_ruck = 0.6
+		for i in 40:
+			_funke(mitte, PERK_GOLD, 130.0)
+		Ton.spiele(paul.spiel, "hit-thud", 0.0)
+		Ton.spiele(paul.spiel, "ui-achievement", 0.0)
+	mitte += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 3.0 * _ruck
+	Stil.ebene = Transform2D(0.0, Vector2(sk, sk), 0.0, mitte) * Transform2D(0.0, -g / 2.0)
+	ci.draw_set_transform_matrix(Stil.ebene)
+	_male_stempelkarte(ci, Rect2(Vector2.ZERO, g), [neu - 1, PaulModus.marken_ziel_fuer(neu - 1)])
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Stil.ebene)
-	Stil.schreibe_mittig(ci, Vector2(320, 76), tr("Paul steigt auf: Stufe %d. Wähle einen Perk.") % paul.stufe, Stil.KLEIN, Stil.HOLO_TEXT)
-	for i in paul.perk_angebot.size():
-		var id := str(paul.perk_angebot[i])
-		var p: Dictionary = PaulModus.PERKS[id]
-		var kk := clampf((_t - 0.2 - i * 0.1) / 0.3, 0.0, 1.0)
-		var m := Vector2(320 + (i - 1) * 130, lerpf(330, 185, _aus_ruck(kk)))
-		var r := Rect2(m - KARTE / 2.0, KARTE)
-		if i == _hover:
-			r = r.grow(3)
-			r.position.y -= 6
-		ci.draw_rect(r.grow(4), Color(PERK_GOLD, 0.15 + 0.1 * sin(_zeit * 4.0 + i)))
-		ci.draw_rect(r, Color("120a1c"))
-		Stil.holo_feld(ci, r, i == _hover, Color("8a5cff"), PERK_GOLD)
-		var hm := r.position + Vector2(r.size.x / 2.0, 40)
-		ci.draw_colored_polygon(Stil.sechseck(hm, 44, 40), Color("28153e"))
-		ci.draw_polyline(Stil.sechseck(hm, 44, 40) + PackedVector2Array([Stil.sechseck(hm, 44, 40)[0]]), PERK_GOLD, 1.5)
-		Stil.schreibe_mittig(ci, hm, str(p["symbol"]), Stil.GROSS, PERK_GOLD)
-		var zahl := int(paul.perks.get(id, 0))
-		Stil.titel(ci, Vector2(r.position.x + 8, r.position.y + 76), tr(str(p["name"])) + (" %s" % "I".repeat(zahl + 1) if zahl > 0 else ""), Stil.NORMAL, Color.WHITE)
-		Stil.absatz(ci, Vector2(r.position.x + 8, r.position.y + 88), tr(str(p["text"])), r.size.x - 16, Stil.KLEIN, Stil.HOLO_TEXT)
-		_knoepfe.append([r, func() -> void:
-			for n in 30:
-				_funke(r.get_center(), PERK_GOLD, 90.0)
-			paul.perk_waehlen(id)
-			if paul.perk_angebot.is_empty():
-				zu()
+	if schlag > 0.0:
+		_abdruck(ci, "befoerdert", mitte, -0.12, 2.0 * sk / 2.4 * 1.6, Color(PERK_GOLD, schlag), lerpf(2.0, 1.0, schlag), tr("BEFÖRDERT"))
+
+
+func _perk_rect(i: int, k: float) -> Rect2:
+	var m := Vector2(320, 190).lerp(Vector2(320 + (i - 1) * 140, 196), _aus_ruck(k))
+	if i == _hover:
+		m.y -= 6.0
+	var g := PERK_KARTE * lerpf(0.25, 1.0, ease(k, 0.4))
+	return Rect2(m - g / 2.0, g)
+
+
+func _male_perk_karte(ci: Control, i: int, id: String, k: float) -> void:
+	if k <= 0.0:
+		return
+	var p: Dictionary = PaulModus.PERKS[id]
+	var r := _perk_rect(i, k)
+	var hover := i == _hover
+	if k < 0.97:   # wird noch ausgeteilt: nur die Karte
+		ci.draw_colored_polygon(Stil.fase(r, 4.0), Color("150520"))
+		ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), 3.0), Color("4a3150"))
+		ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), 2.0), Color("1b1a28"))
+		return
+	var zahl := int(paul.perks.get(id, 0))
+	var schein := PERK_GOLD if zahl > 0 else Color("b08fb0")
+	ci.draw_colored_polygon(Stil.fase(r, 5.0), Color("150520"))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), 4.0), Color(PERK_GOLD, 0.9) if hover else Color("4a3150"))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), 3.0), Color("1b1a28"))
+	# Sockel mit Schein, Teil schwebt darüber
+	var sm := r.position + Vector2(r.size.x / 2.0, 78)
+	var puls := 0.5 + 0.5 * sin(_zeit * 3.0 + i)
+	for g in 4:
+		ci.draw_circle(sm + Vector2(0, -26), 30.0 - g * 6.0, Color(schein, 0.04 + 0.03 * puls))
+	ci.draw_rect(Rect2(sm + Vector2(-26, 0), Vector2(52, 8)), Color("28153e"))
+	ci.draw_rect(Rect2(sm + Vector2(-26, 0), Vector2(52, 2)), Color("644170"))
+	ci.draw_rect(Rect2(sm + Vector2(-20, 8), Vector2(40, 3)), Color("170720"))
+	ci.draw_rect(Rect2(sm + Vector2(-16, 1), Vector2(32, 1)), Color(schein, 0.5 + 0.4 * puls))
+	var tm := sm + Vector2(0, -28 + roundf(2.0 * sin(_zeit * 2.2 + i)))
+	if _teil_bild.has(id):
+		Stil.bild(ci, _teil_bild[id], tm, 4)
+	else:
+		Stil.symbol(ci, str(p["symbol"]), tm, 3.0, PERK_GOLD)
+	# Schild: Name (mit Stufe), Teil, Wirkung
+	var name_ := tr(str(p["name"])) + (" %s" % "I".repeat(zahl + 1) if zahl > 0 else "")
+	var y := r.position.y + 100
+	Stil.titel(ci, Vector2(r.get_center().x - Stil.titel_breite(name_, Stil.NORMAL) / 2.0, y), name_, Stil.NORMAL, PERK_GOLD)
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y + 11), tr(str(PaulModus.TEIL_NAMEN.get(id, ""))), Stil.KLEIN, Color("b08fb0"))
+	ci.draw_line(Vector2(r.position.x + 10, y + 19), Vector2(r.end.x - 10, y + 19), Color("4a3150"))
+	Stil.absatz(ci, Vector2(r.position.x + 8, y + 24), tr(str(p["text"])), r.size.x - 16, Stil.KLEIN, Stil.TEXT)
+	if zahl > 0:
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9), tr("trägt er schon – stärker"), Stil.KLEIN, Color(PERK_GOLD, 0.8))
+	var ky := y + 26.0 + Stil.absatz_groesse(tr(str(p["text"])), r.size.x - 16, Stil.KLEIN).y   # 9.12.: Outfit-Kombination – golden, wenn das Teil sie vollendet, sonst blass als Ausblick
+	for kb: Array in PaulModus.kombis_mit(id):
+		var kd: Dictionary = Werte.PAUL_KOMBIS[str(kb[0])]
+		var hat_partner := int(paul.perks.get(str(kb[1]), 0)) > 0
+		if zahl > 0 and hat_partner:
+			continue   # läuft schon
+		var kt := (tr("KOMBI %s: %s") % [tr(str(kd["name"])).to_upper(), tr(str(kd["text"]))]) if hat_partner else (tr("Mit %s: Kombi %s") % [tr(str(PaulModus.TEIL_NAMEN[str(kb[1])])), tr(str(kd["name"]))])
+		if hat_partner:
+			ci.draw_rect(Rect2(Vector2(r.position.x + 5, ky - 2), Vector2(r.size.x - 10, Stil.absatz_groesse(kt, r.size.x - 16, Stil.KLEIN).y + 4)), Color(PERK_GOLD, 0.12))
+		Stil.absatz(ci, Vector2(r.position.x + 8, ky), kt, r.size.x - 16, Stil.KLEIN, PERK_GOLD if hat_partner else Color("856391"))
+		ky += Stil.absatz_groesse(kt, r.size.x - 16, Stil.KLEIN).y + 3
+	_knoepfe.append([r, func() -> void:
+		for n in 40:
+			_funke(tm, PERK_GOLD, 100.0)
+		_teil_flug.append([id, tm, 0.7])
+		Ton.spiele(paul.spiel, "ui-klick", 0.0)
+		paul.perk_waehlen(id)
+		if paul.perk_angebot.is_empty():
+			zu()
+		else:
+			_t = P_KARTEN - 0.1   # nächste Beförderung: gleich neu austeilen
+			_karte_von = Rect2()])
+
+
+## Getragene Teile in der Reihenfolge, in der Paul sie bekam.
+func _getragen() -> Array:
+	var aus: Array = []
+	for id: String in paul.perks:
+		if int(paul.perks[id]) > 0:
+			aus.append(id)
+	return aus
+
+
+func _leisten_platz(j: int) -> Vector2:
+	return LEISTE + Vector2(j * LEISTE_SCHRITT, 0)
+
+
+## Outfit-Leiste unten links: jedes getragene Teil in Originalgröße, Stufe als Zahl. Hover/Tippen: Name und Wirkung.
+func _male_leiste(ci: Control) -> void:
+	var teile := _getragen()
+	var fliegt := {}
+	for f: Array in _teil_flug:
+		fliegt[str(f[0])] = true
+	for j in teile.size():
+		var id := str(teile[j])
+		var m := _leisten_platz(j)
+		var an := j == _leiste_hover or j == _leiste_fest
+		var r := Rect2(m - Vector2(8, 8), Vector2(16, 16))
+		ci.draw_rect(r.grow(1), Color("150520", 0.85))
+		ci.draw_rect(r, Color("28153e", 0.9))
+		ci.draw_rect(r, Color(PERK_GOLD, 0.9) if an else Color("4a3150"), false, 1.0)
+		if not fliegt.has(id):
+			if _teil_bild.has(id):
+				Stil.bild(ci, _teil_bild[id], m, 1)
 			else:
-				_t = 0.0])
+				Stil.symbol(ci, str(PaulModus.PERKS[id]["symbol"]), m, 1.0, PERK_GOLD)
+		var zahl := int(paul.perks[id])
+		if zahl > 1:
+			Stil.schreibe(ci, m + Vector2(3, 6), str(zahl), Stil.KLEIN, PERK_GOLD)
+	for f: Array in _teil_flug:   # gewähltes Teil fliegt vom Sockel auf seinen Platz
+		var j := teile.find(str(f[0]))
+		if j < 0 or not _teil_bild.has(str(f[0])):
+			continue
+		var kf := 1.0 - float(f[2]) / 0.7
+		var p: Vector2 = (f[1] as Vector2).lerp(_leisten_platz(j), ease(kf, 0.5)) + Vector2(0, -sin(kf * PI) * 30.0)
+		Stil.bild(ci, _teil_bild[str(f[0])], p, 4 if kf < 0.5 else (2 if kf < 0.85 else 1))
+	var zeige := _leiste_fest if _leiste_fest >= 0 else _leiste_hover
+	if zeige >= 0 and zeige < teile.size():
+		_male_tipp(ci, str(teile[zeige]), _leisten_platz(zeige))
+
+
+func _male_tipp(ci: Control, id: String, unter: Vector2) -> void:
+	var p: Dictionary = PaulModus.PERKS[id]
+	var zahl := int(paul.perks.get(id, 0))
+	var name_ := tr(str(p["name"])) + (" %s" % "I".repeat(zahl) if zahl > 1 else "")
+	var w := 150.0
+	var text := tr(str(p["text"]))
+	for kb: Array in PaulModus.kombis_mit(id):
+		var kd: Dictionary = Werte.PAUL_KOMBIS[str(kb[0])]
+		if paul.kombi(str(kb[0])):
+			text += "\n" + tr("Kombi %s: %s") % [tr(str(kd["name"])), tr(str(kd["text"]))]
+		else:
+			text += "\n" + tr("(mit %s: Kombi %s)") % [tr(str(PaulModus.TEIL_NAMEN[str(kb[1])])), tr(str(kd["name"]))]
+	var h := 30.0 + Stil.absatz_groesse(text, w - 12.0, Stil.KLEIN).y
+	var r := Rect2(Vector2(clampf(unter.x - 20.0, 4.0, 640.0 - w - 4.0), unter.y - 12.0 - h), Vector2(w, h))
+	ci.draw_colored_polygon(Stil.fase(r, 3.0), Color("150520"))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), 2.0), Color("4a3150"))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), 1.0), Color("1b1a28"))
+	Stil.titel(ci, r.position + Vector2(6, 8), name_, Stil.NORMAL, PERK_GOLD)
+	Stil.schreibe(ci, r.position + Vector2(6, 19), tr(str(PaulModus.TEIL_NAMEN.get(id, ""))), Stil.KLEIN, Color("b08fb0"))
+	Stil.absatz(ci, r.position + Vector2(6, 25), text, w - 12.0, Stil.KLEIN, Stil.TEXT)
+
+
+func _leiste_eingabe(event: InputEvent) -> void:
+	var n := _getragen().size()
+	if event is InputEventMouseMotion:
+		_leiste_hover = clampi(int((event as InputEventMouseMotion).position.x / LEISTE_SCHRITT), 0, n - 1)
+	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var j := clampi(int((event as InputEventMouseButton).position.x / LEISTE_SCHRITT), 0, n - 1)
+		_leiste_fest = -1 if _leiste_fest == j else j
+		_leiste.accept_event()
 
 
 func _male_laden(ci: Control) -> void:
 	Stil.titel(ci, Vector2(320 - Stil.titel_breite(tr("PAULS LADEN"), Stil.GROSS) / 2.0, 40), tr("PAULS LADEN"), Stil.GROSS, PERK_GOLD)
 	Stil.schreibe_mittig(ci, Vector2(320, 56), tr("Bauten auf freien Erdwällen, je einer. Klick auf einen Bau öffnet ihn in der Bauphase."), Stil.KLEIN, Stil.HOLO_TEXT)
+	var bs := paul.bau_stufe()
+	var naechste := tr("höchste Stufe") if bs >= 3 else tr("nächste Stufe als %s") % PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[bs - 1]))
+	Stil.schreibe_mittig(ci, Vector2(320, 67), tr("Bau-Stufe %d von 3 (%s) – die Bauten steigen mit Pauls Titel.") % [bs, naechste], Stil.KLEIN, PERK_GOLD)
+	if paul.glitzer_frei > 0:
+		_knopf(ci, Rect2(Vector2(390, 300), Vector2(120, 16)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
 	var arten := Werte.PAUL_LADEN.keys()
 	for i in arten.size():
 		var art := str(arten[i])
@@ -354,10 +896,10 @@ func _male_laden(ci: Control) -> void:
 			r.position.y -= 6
 		ci.draw_rect(r, Color("120a1c"))
 		Stil.holo_feld(ci, r, i == _hover, Color("8a5cff"), Stil.GOLD if kann else Stil.TEXT_BLASS)
-		var tex := load(str(w["bild"])) as Texture2D
+		var tex := paul.bau_bild(art)
 		if tex != null:
 			Stil.bild(ci, tex, r.position + Vector2(52, 40), 2, Color(1, 1, 1, 0.45) if hat else Color.WHITE)
-		Stil.titel(ci, Vector2(r.position.x + 7, r.position.y + 80), tr(str(w["name"])), Stil.NORMAL, Color.WHITE)
+		Stil.titel(ci, Vector2(r.position.x + 7, r.position.y + 80), paul.bau_name(art), Stil.NORMAL, Color.WHITE)
 		Stil.absatz(ci, Vector2(r.position.x + 7, r.position.y + 91), tr(str(w["text"])), r.size.x - 14, Stil.KLEIN, Stil.HOLO_TEXT)
 		_muenze(ci, Vector2(r.position.x + 12, r.end.y - 9))
 		Stil.schreibe(ci, Vector2(r.position.x + 19, r.end.y - 9), tr("steht") if hat else str(w["preis"]), Stil.NORMAL, Stil.GOLD if kann else Stil.TEXT_BLASS)
@@ -368,44 +910,61 @@ func _male_laden(ci: Control) -> void:
 
 func _male_bau(ci: Control) -> void:
 	var w: Dictionary = Werte.PAUL_LADEN[bau_art]
+	var bs := paul.bau_stufe()
 	var r := Rect2(Vector2(200, 80), Vector2(240, 190))
 	Stil.holo_tafel(ci, r, minf(1.0, _t * 4.0), _zeit)
-	var tex := load(str(w["bild"])) as Texture2D
-	if tex != null:
-		Stil.bild(ci, tex, r.position + Vector2(44, 52), 2)
-	Stil.titel(ci, r.position + Vector2(84, 22), tr(str(w["name"])), Stil.GROSS, PERK_GOLD)
-	Stil.absatz(ci, r.position + Vector2(84, 34), tr(str(w["text"])), 148, Stil.KLEIN, Stil.HOLO_TEXT)
+	Stil.bild(ci, paul.bau_bild(bau_art), r.position + Vector2(44, 52), 2)
+	Stil.titel(ci, r.position + Vector2(84, 22), paul.bau_name(bau_art), Stil.GROSS, PERK_GOLD)
+	Stil.schreibe(ci, r.position + Vector2(84, 33), tr("Stufe %d von 3") % bs, Stil.KLEIN, Color("b08fb0"))
+	Stil.absatz(ci, r.position + Vector2(84, 39), tr(str(w["text"])), 148, Stil.KLEIN, Stil.HOLO_TEXT)
 	var y := r.position.y + 100
+	var x := r.position.x + 14
 	match bau_art:
 		"kapsel":
-			var preis := 0 if paul.kapsel_gratis else Werte.PAUL_KAPSEL_PREIS
+			var preis := paul.kapsel_preis()
 			_knopf(ci, Rect2(Vector2(r.position.x + 70, y), Vector2(100, 18)), tr("Ziehen") + ("  (gratis)" if preis == 0 else "  (%d)" % preis), func() -> void:
 				_bau_text = paul.kapsel_ziehen()
 				_kapsel_t = 0.0
 				Ton.spiele(paul.spiel, "tc-grenade", -8.0), Stil.GOLD)
-			if _kapsel_t >= 0.0:   # Kapsel platzt auf
-				var m := Vector2(r.get_center().x, y + 44)
+			if paul.glitzer_frei > 0:
+				_knopf(ci, Rect2(Vector2(r.position.x + 60, y + 22), Vector2(120, 16)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
+			if _kapsel_t >= 0.0:   # Kapsel platzt auf, Farbe nach Seltenheit
+				var m := Vector2(r.get_center().x, y + 52)
 				var k := clampf(_kapsel_t / 0.4, 0.0, 1.0)
+				var farbe: Color = [Color("8a949f"), Color("70d0da"), PERK_GOLD][paul.kapsel_letzte]
 				if k < 1.0:
-					ci.draw_circle(m, 10.0 * (1.0 - k) + 4.0, Color("c21dc1"))
-					ci.draw_circle(m + Vector2(0, -3), 6.0 * (1.0 - k) + 2.0, Color("70d0da"))
+					ci.draw_circle(m, 10.0 * (1.0 - k) + 4.0, Color("28153e"))
+					ci.draw_circle(m + Vector2(0, -3), 6.0 * (1.0 - k) + 2.0, farbe)
 				else:
-					ci.draw_arc(m, 8.0 + _kapsel_t * 10.0, 0.0, TAU, 20, Color(PERK_GOLD, maxf(0.0, 1.0 - (_kapsel_t - 0.4))), 2.0)
-		"wette":
-			if paul.wette.is_empty():
-				for i in Werte.PAUL_WETTEN.size():
-					var wt: Array = Werte.PAUL_WETTEN[i]
-					_knopf(ci, Rect2(Vector2(r.position.x + 14, y + i * 20), Vector2(212, 17)), "%s   × %.1f" % [tr(str(wt[1])), float(wt[2])], func() -> void:
-						_bau_text = paul.wette_setzen(i), Stil.GOLD)
+					ci.draw_arc(m, 8.0 + _kapsel_t * 10.0, 0.0, TAU, 20, Color(farbe, maxf(0.0, 1.0 - (_kapsel_t - 0.4))), 2.0)
+					Stil.schreibe_mittig(ci, m, [tr("GEWÖHNLICH"), tr("SELTEN"), tr("SEHR SELTEN")][paul.kapsel_letzte], Stil.KLEIN, farbe)
+		"kredit":
+			if paul.kredit.is_empty():
+				var kd: Array = Werte.PAUL_KREDIT[bs - 1]
+				var b := paul.kredit_betrag()
+				Stil.schreibe(ci, Vector2(x, y + 2), tr("Angebot: %d Gold sofort, %d zurück nach %d Runden.") % [b, roundi(b * float(kd[1]) / 5.0) * 5, Werte.PAUL_KREDIT_RUNDEN], Stil.KLEIN, Stil.GOLD)
+				_knopf(ci, Rect2(Vector2(r.position.x + 70, y + 12), Vector2(100, 18)), tr("Kredit nehmen"), func() -> void: _bau_text = paul.kredit_nehmen(), Stil.GOLD)
 			else:
-				Stil.schreibe(ci, Vector2(r.position.x + 14, y + 6), tr("Läuft: %s – Einsatz %d, × %.1f") % [tr(str(paul.wette["text"])), int(paul.wette["einsatz"]), float(paul.wette["quote"])], Stil.KLEIN, Stil.GOLD)
+				Stil.schreibe(ci, Vector2(x, y + 2), tr("Schuld: %d, fällig nach Runde %d – sonst %d Leben weg.") % [int(paul.kredit["schuld"]), int(paul.kredit["faellig"]), Werte.PAUL_KREDIT_STRAFE], Stil.KLEIN, Stil.WARN)
+				_knopf(ci, Rect2(Vector2(r.position.x + 70, y + 12), Vector2(100, 18)), tr("Jetzt tilgen"), func() -> void: _bau_text = paul.kredit_zurueck(), Stil.LEUCHT)
 		"schwein":
-			Stil.schreibe(ci, Vector2(r.position.x + 14, y + 4), tr("Im Schwein: %d  (+%d %% je Runde)") % [paul.schwein, roundi(Werte.PAUL_SCHWEIN_ZINS * 100.0)], Stil.NORMAL, Stil.GOLD)
-			_knopf(ci, Rect2(Vector2(r.position.x + 14, y + 18), Vector2(100, 17)), tr("Viertel einzahlen"), func() -> void: _bau_text = paul.schwein_einzahlen(), Stil.GOLD)
-			_knopf(ci, Rect2(Vector2(r.position.x + 126, y + 18), Vector2(100, 17)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
+			Stil.schreibe(ci, Vector2(x, y + 2), tr("Im Schwein: %d") % paul.schwein, Stil.NORMAL, Stil.GOLD)
+			Stil.schreibe(ci, Vector2(x, y + 13), tr("Zins hier: +%d %% je Runde (hinten %d %%, an der Front %d %%)") % [roundi(paul.schwein_zins() * 100.0),
+				roundi((float(Werte.PAUL_SCHWEIN_ZINS[0]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0), roundi((float(Werte.PAUL_SCHWEIN_ZINS[1]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0)], Stil.KLEIN, Stil.HOLO_TEXT)
+			_knopf(ci, Rect2(Vector2(x, y + 22), Vector2(100, 17)), tr("Viertel einzahlen"), func() -> void: _bau_text = paul.schwein_einzahlen(), Stil.GOLD)
+			_knopf(ci, Rect2(Vector2(r.position.x + 126, y + 22), Vector2(100, 17)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
+		"inkasso":
+			var ik: Array = Werte.PAUL_INKASSO[bs - 1]
+			Stil.schreibe(ci, Vector2(x, y + 2), tr("Umkreis %s Felder · Prämie +%d %%") % [String.num(float(ik[0]), 1).replace(".", ","), roundi(float(ik[1]) * 100.0)], Stil.NORMAL, Stil.GOLD)
+			Stil.schreibe(ci, Vector2(x, y + 14), tr("Wer hier durchlief und später durchbricht, plündert nichts."), Stil.KLEIN, Stil.HOLO_TEXT)
+		"maut":
+			var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bs - 1])
+			Stil.schreibe(ci, Vector2(x, y + 2), tr("%d Gold je Gegner (Elite ×5)%s") % [int(Werte.PAUL_MAUT[bs - 1]) * (2 if paul.kombi("abzocker") else 1), tr(" · Kombi Abzocker") if paul.kombi("abzocker") else ""], Stil.NORMAL, Stil.GOLD)
+			if jeder > 0:
+				Stil.schreibe(ci, Vector2(x, y + 14), tr("Schranke: jeder %d. Gegner bleibt 1 s stehen.") % jeder, Stil.KLEIN, Stil.HOLO_TEXT)
 	if _bau_text != "":
-		Stil.absatz(ci, Vector2(r.position.x + 14, r.end.y - 34), _bau_text, r.size.x - 28, Stil.NORMAL, Color.WHITE)
-	Stil.schreibe(ci, Vector2(r.position.x + 14, r.end.y - 10), tr("Rechtsklick auf den Bau: abreißen (halber Preis)."), Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.absatz(ci, Vector2(x, r.end.y - 38), _bau_text, r.size.x - 28, Stil.KLEIN, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x, r.end.y - 10), tr("Rechtsklick auf den Bau: abreißen (halber Preis)."), Stil.KLEIN, Stil.TEXT_BLASS)
 	_knopf(ci, Rect2(Vector2(r.end.x - 70, r.end.y - 18), Vector2(60, 14)), tr("Schließen"), zu, Stil.TEXT_BLASS)
 
 
@@ -418,30 +977,163 @@ func _male_erinnerung(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, r.get_center(), t, Stil.KLEIN, Color.WHITE)
 
 
-## Marken-Leiste (unten links über der Bauleiste): Fortschritt zur nächsten Beförderung, Goldene Munition.
+## 9.12.: Stempelkarte unten links statt der Marken-Leiste: „Paul · Titel“, je nötiger Marke ein Feld, gesammelte
+## Marken als Briefmarken. Neue Marken fliegen vom ERLEDIGT-Stempel einzeln auf die Karte; ist sie voll, leuchtet sie.
+## Darunter Goldene Munition.
+func _marken_takt(delta: float) -> void:
+	var echt := paul.marken_gesamt()
+	if _gezeigt < 0 or echt < _gezeigt or echt - _gezeigt > 8:
+		_gezeigt = echt   # Start, Spielstand oder großer Sprung: ohne Flug
+		_markenflug.clear()
+	_karte_voll = maxf(0.0, _karte_voll - delta)
+	_flug_takt -= delta
+	if _gezeigt + _markenflug.size() < echt and _flug_takt <= 0.0:
+		_flug_takt = 0.14
+		_markenflug.append([Vector2(320 + randf_range(-30, 30), 110 + randf_range(-6, 6)), 0.55, _gezeigt + _markenflug.size()])
+	for f: Array in _markenflug:
+		f[1] = float(f[1]) - delta
+	while not _markenflug.is_empty() and float(_markenflug[0][1]) <= 0.0:
+		var f: Array = _markenflug.pop_front()
+		var ziel := _feld_mitte(int(f[2]))
+		_gezeigt += 1
+		for i in 5:
+			_funke(ziel, Color("ffd66b"), 30.0)
+		if int(_karten_lage(_gezeigt)[1]) == 0:   # Karte voll
+			_karte_voll = 1.2
+			for i in 24:
+				_funke(_karte_rect().get_center(), PERK_GOLD, 80.0)
+			Ton.spiele(paul.spiel, "ui-achievement", 0.0)
+		else:
+			Ton.spiele(paul.spiel, "ui-tipp-a", 0.0)
+
+
+## [Stufe, Marken auf der Karte] für eine Gesamtzahl Marken.
+func _karten_lage(gesamt: int) -> Array:
+	var s := 0
+	var rest := gesamt
+	while rest >= PaulModus.marken_ziel_fuer(s):
+		rest -= PaulModus.marken_ziel_fuer(s)
+		s += 1
+	return [s, rest]
+
+
+## Was die Karte gerade zeigt: kurz nach dem Vollwerden noch die volle alte Karte.
+func _karten_anzeige() -> Array:
+	var lage := _karten_lage(maxi(0, _gezeigt))
+	if _karte_voll > 0.0 and int(lage[1]) == 0 and int(lage[0]) > 0:
+		return [int(lage[0]) - 1, PaulModus.marken_ziel_fuer(int(lage[0]) - 1)]
+	return lage
+
+
+func _karten_groesse(s: int) -> Vector2:
+	var ziel := PaulModus.marken_ziel_fuer(s)
+	return Vector2(maxf(104.0, mini(ziel, 10) * 9 + 9), 18 + ceili(ziel / 10.0) * 10 + 2)
+
+
+func _karte_rect() -> Rect2:
+	return Rect2(KARTE_POS, _karten_groesse(int(_karten_anzeige()[0])))
+
+
+func _feld(r: Rect2, j: int) -> Vector2:
+	return r.position + Vector2(8 + (j % 10) * 9, 22 + (j / 10) * 10)
+
+
+func _feld_mitte(gesamt_index: int) -> Vector2:
+	return _feld(_karte_rect(), int(_karten_lage(gesamt_index)[1]))
+
+
 func _male_marken(ci: Control) -> void:
-	var r := Rect2(Vector2(6, 300), Vector2(96, 8))
-	var ziel := paul.marken_ziel()
-	ci.draw_rect(r.grow(1), Color("150520", 0.8))
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(paul.marken) / float(ziel), 0.0, 1.0), r.size.y)), PERK_GOLD)
-	Stil.schreibe(ci, r.position + Vector2(0, -6), tr("Paul Stufe %d · Marken %d/%d") % [paul.stufe, paul.marken, ziel], Stil.KLEIN, PERK_GOLD)
+	var r := _karte_rect()
+	if not (modus == "perks" and _t < P_KARTEN and _karte_von.size.x > 0.0):   # sonst fliegt sie gerade
+		_male_stempelkarte(ci, r, _karten_anzeige())
 	var gf := paul.gold_faktor if paul.spiel.phase == PaulModus.KAMPF else 1.0 + floorf(float(paul.spiel.budget) / Werte.PAUL_GOLD_SCHRITT) * Werte.PAUL_GOLD_JE * (1.0 + 0.5 * int(paul.perks.get("goldkugeln", 0)))
-	if gf > 1.005:
-		Stil.schreibe(ci, r.position + Vector2(0, 14), tr("Goldene Munition +%d %%") % roundi((gf - 1.0) * 100.0), Stil.KLEIN, Stil.GOLD)
+	if gf > 1.005:   # Goldene Munition: Kugel und Wert
+		var y := r.end.y + 8
+		ci.draw_rect(Rect2(Vector2(7, y - 2), Vector2(5, 3)), Color("7a5418"))
+		ci.draw_rect(Rect2(Vector2(7, y - 2), Vector2(4, 2)), Color("c9952e"))
+		ci.draw_rect(Rect2(Vector2(11, y - 1), Vector2(2, 1)), Color("ffd66b"))
+		Stil.schreibe(ci, Vector2(16, y), tr("Goldene Munition +%d %%") % roundi((gf - 1.0) * 100.0), Stil.KLEIN, Stil.GOLD)
+
+
+func _male_stempelkarte(ci: Control, r: Rect2, lage: Array) -> void:
+	var s := int(lage[0])
+	var m := int(lage[1])
+	var ziel := PaulModus.marken_ziel_fuer(s)
+	var gl := clampf(_karte_voll, 0.0, 1.0) * (0.6 + 0.4 * sin(_zeit * 12.0))
+	ci.draw_colored_polygon(Stil.fase(r, 3.0), Color("150520", 0.92))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), 2.0), Color("4a3150").lerp(PERK_GOLD, gl))
+	ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), 1.0), Color("1b1a28"))
+	Stil.schreibe(ci, r.position + Vector2(5, 8), tr("Paul · %s") % PaulModus.titel(s), Stil.KLEIN, PERK_GOLD)
+	var zt := "%d/%d" % [m, ziel]
+	Stil.schreibe(ci, Vector2(r.end.x - 5 - Stil.breite(zt, Stil.KLEIN), r.position.y + 8), zt, Stil.KLEIN, Color("b08fb0"))
+	ci.draw_line(r.position + Vector2(4, 14), Vector2(r.end.x - 4, r.position.y + 14), Color("4a3150"))
+	for j in ziel:
+		var fm := _feld(r, j)
+		if j < m:
+			_briefmarke(ci, fm)
+		else:   # leeres Feld
+			var f := Rect2(fm - Vector2(3.5, 4), Vector2(7, 8))
+			ci.draw_rect(f, Color("28153e"))
+			ci.draw_rect(f, Color("4a3150"), false, 1.0)
+
+
+func _male_markenflug(ci: Control) -> void:
+	for f: Array in _markenflug:
+		var k := clampf(1.0 - float(f[1]) / 0.55, 0.0, 1.0)
+		var p: Vector2 = (f[0] as Vector2).lerp(_feld_mitte(int(f[2])), ease(k, 0.6)) + Vector2(0, -sin(k * PI) * 40.0)
+		_briefmarke(ci, p.round(), roundf(lerpf(3.0, 1.0, k)))
 
 
 func _male_stempel(ci: Control, s: Array) -> void:
-	var rest := float(s[2])
-	var k := clampf((1.8 - rest) / 0.18, 0.0, 1.0)
-	var groesse := lerpf(2.6, 1.0, k)
-	var alpha := clampf(rest / 0.4, 0.0, 1.0)
-	var farbe: Color = s[1]
-	Stil.ebene = Transform2D(-0.12, Vector2(groesse, groesse) * 1.5, 0.0, Vector2(320, 110))
+	var alt := 1.9 - float(s[2])
+	if alt < 0.0:
+		return   # wartet auf den vorigen
+	var st := int(s[4])
+	var brennt := bool(s[3])
+	var ein := _aus_ruck(clampf(alt / 0.25, 0.0, 1.0))
+	var m := Vector2(60, 70).lerp(Vector2(320, 150), ein)
+	var g := lerpf(0.25, 1.0, ein)
+	var tint := Color.WHITE
+	if alt > 1.3:   # weg: zurück in die Liste bzw. verkohlt nach unten
+		var k := clampf((alt - 1.3) / 0.6, 0.0, 1.0)
+		if brennt:
+			m.y += k * k * 120.0
+			tint = Color.WHITE.lerp(Color(0.25, 0.12, 0.1), k)
+			tint.a = 1.0 - k
+		else:
+			m = m.lerp(Vector2(60, 70), ease(k, 2.0))
+			g *= lerpf(1.0, 0.2, ease(k, 2.0))
+			tint.a = 1.0 - k * 0.5
+	elif brennt and alt > 0.6:
+		tint = Color.WHITE.lerp(Color(0.55, 0.35, 0.3), (alt - 0.6) / 0.7)
+	var r := Rect2(m - KARTE * g / 2.0, KARTE * g)
+	r.position += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 3.0 * _ruck
+	ci.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.35 * tint.a))
+	if st < _akte.size():
+		ci.draw_texture_rect(_akte[st], r, false, tint)
+	if g > 0.95 and str(s[5]) != "":
+		var p := Rect2(r.position + PAPIER.position, PAPIER.size)
+		Stil.titel(ci, Vector2(p.position.x + 2, p.position.y + 10), str(s[5]), Stil.NORMAL, Color(TINTE, tint.a))
+	if alt >= 0.12:   # Stempel knallt drauf
+		var k := clampf((alt - 0.12) / 0.16, 0.0, 1.0)
+		var name := str(s[0]).to_lower()
+		var farbe: Color = s[1]
+		_abdruck(ci, name, r.get_center() + Vector2(0, 4), -0.14, 3.0 * g, Color(farbe, k * tint.a), lerpf(2.2, 1.0, k), str(s[0]))
+
+
+## Stempelabdruck `name` (weiße Tinte im Bild, hier gefärbt) um `mitte`, gedreht, `bildpunkt` Bildschirmpixel je
+## Bildpunkt, `groesse` für das Aufknallen. Fehlt das Bild, steht der Text in der Schrift.
+## `text`: was in einer anderen Sprache statt des (deutschen) Bildes steht.
+func _abdruck(ci: Control, name: String, mitte: Vector2, drehung: float, bildpunkt: float, farbe: Color, groesse: float = 1.0, text: String = "") -> void:
+	var deutsch := TranslationServer.get_translation_object(TranslationServer.get_locale()) == null   # Bilder sind deutsch
+	var tex: Texture2D = _stempel_bild.get(name) if deutsch or text == "" else null
+	Stil.ebene = Transform2D(drehung, Vector2.ONE * groesse, 0.0, mitte)
 	ci.draw_set_transform_matrix(Stil.ebene)
-	var b := Stil.breite(str(s[0]), Stil.GROSS) + 16.0
-	ci.draw_rect(Rect2(Vector2(-b / 2.0, -10), Vector2(b, 20)), Color(farbe, alpha), false, 2.0)
-	ci.draw_rect(Rect2(Vector2(-b / 2.0 + 3, -7), Vector2(b - 6, 14)), Color(farbe, alpha * 0.5), false, 1.0)
-	Stil.schreibe_mittig(ci, Vector2.ZERO, str(s[0]), Stil.GROSS, Color(farbe, alpha))
+	if tex != null:
+		var g := tex.get_size() * bildpunkt / Stil.skala()
+		ci.draw_texture_rect(tex, Rect2(-g / 2.0, g), false, farbe)
+	else:
+		Stil.schreibe_mittig(ci, Vector2.ZERO, (text if text != "" else name).to_upper(), Stil.GROSS if bildpunkt >= 2.0 else Stil.KLEIN, farbe)
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Stil.ebene)
 
@@ -473,11 +1165,14 @@ func _eingabe(event: InputEvent) -> void:
 			for i in paul.angebot.size():
 				if _karten_rect(i).has_point(p):
 					_hover = i
-		elif modus == "perks" or modus == "laden":
-			var n := paul.perk_angebot.size() if modus == "perks" else Werte.PAUL_LADEN.size()
-			for i in n:
-				var m := Vector2(320 + (i - 1) * 130, 185) if modus == "perks" else Vector2(320 + (i - 2) * 112, 175)
-				if Rect2(m - Vector2(58, 78), Vector2(116, 156)).has_point(p):
+		elif modus == "perks":
+			for i in paul.perk_angebot.size():
+				if _perk_rect(i, 1.0).grow(4).has_point(p):
+					_hover = i
+		elif modus == "laden":
+			for i in Werte.PAUL_LADEN.size():
+				var m := Vector2(320 + (i - 2) * 112, 175)
+				if Rect2(m - Vector2(50, 105), Vector2(100, 210)).has_point(p):
 					_hover = i
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton

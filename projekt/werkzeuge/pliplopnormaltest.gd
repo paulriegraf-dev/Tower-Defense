@@ -1,6 +1,6 @@
 extends SceneTree
 ## 8.12. (Paul, Block F2): PliPlop neu im Normalmodus (Irrtürmer).
-##   1) Preisreihe 100/500/1200, Grenze 3 (Kachel und Form-Bau), Erstattung nach dem Preis, den dieser gekostet hat
+##   1) Preis 100, je PliPlop das Doppelte, ohne Grenze (9.12., Paul; Kachel und Form-Bau), Erstattung nach dem Preis, den dieser gekostet hat
 ##   2) je Pfad die Kernwirkung: Kampfgestell (Doppellauf auf zwei Ziele, Rammsporn, Raketen), Karussell (kopiert Truppe,
 ##      ohne Truppe Grundwerte, zwei Arten), Breitwalze (hält Nahkämpfer, Zahnräder, Kanone, K.o. bis Rundenende)
 ##   3) Umdeutung alter Schlüssel (Flak, Schockwelle, Nagler) – Upgrade-Protokoll und Laden eines Stands
@@ -156,32 +156,32 @@ func _alles() -> void:
 func _preise() -> void:
 	s.budget = 10000
 	s.phase = s.Phase.BAU
-	_pruefe(Werte.KOSTEN_PLIPLOP_REIHE == [100, 500, 1200] and Werte.PLIPLOP_MAX == 3, "Preisreihe 100/500/1200, höchstens 3")
+	var reihe: Array[int] = [100, 200, 400, 800]   # 9.12. (Paul): verdoppelt sich, ohne Deckel
+	_pruefe(Werte.pliplop_preis(0) == 100 and Werte.pliplop_preis(1) == 200 and Werte.pliplop_preis(3) == 800 and Werte.pliplop_preis(9) == 51200, "Preis 100, dann je PliPlop ×2, ohne Deckel")
 	var gebaut: Array[Vector2i] = []
 	var ab := Werte.ZONE_SPALTEN + 3
-	for i in 3:
+	for i in 4:
 		var z := _frei(ab, 2)
 		ab = z.x + 4
 		var vorher: int = s.budget
 		var wall: int = s.kosten_bei(z, Karte.WALL)
 		var ok: bool = bot.wunschturm(z, "pliplop")["ok"]
 		_pruefe(ok and FigurIrrtuermer.ist_pliplop_auf(k, z), "PliPlop %d gebaut" % (i + 1))
-		_pruefe(vorher - s.budget == wall + Werte.KOSTEN_PLIPLOP_REIHE[i], "PliPlop %d kostet %d (+ Erdwall %d), bezahlt %d" % [i + 1, Werte.KOSTEN_PLIPLOP_REIHE[i], wall, vorher - s.budget])
-		_pruefe(int(k.pp_preis.get(z, -1)) == Werte.KOSTEN_PLIPLOP_REIHE[i], "Preis gemerkt: %d" % int(k.pp_preis.get(z, -1)))
+		_pruefe(vorher - s.budget == wall + reihe[i], "PliPlop %d kostet %d (+ Erdwall %d), bezahlt %d" % [i + 1, reihe[i], wall, vorher - s.budget])
+		_pruefe(int(k.pp_preis.get(z, -1)) == reihe[i], "Preis gemerkt: %d" % int(k.pp_preis.get(z, -1)))
 		gebaut.append(z)
 		_gebaut.append(z)
 	var z4 := _frei(ab, 2)
 	s.turm_wunsch = "pliplop"
-	_pruefe(s.wunsch_hindernis(z4).contains("Höchstens"), "Vierter: „%s“" % s.wunsch_hindernis(z4))
+	_pruefe(s.wunsch_hindernis(z4) == "", "Fünfter ist erlaubt (ohne Deckel): „%s“" % s.wunsch_hindernis(z4))
 	s.turm_wunsch = ""
-	# Form-Bau (Turm auf einem einzelnen Erdwall) hält dieselbe Grenze
 	k.setze(z4, Karte.WALL)
 	_gebaut.append(z4)
-	_pruefe(k.turm_form(z4) == "pliplop" and s.bau_hindernis(z4, Karte.TURM).contains("Höchstens"), "Form-Bau: Grenze gilt auch")
+	_pruefe(k.turm_form(z4) == "pliplop" and s.bau_hindernis(z4, Karte.TURM) == "", "Form-Bau: auch ohne Deckel")
 	# Erstattung: nach der Bauphase (nicht mehr „frisch“) zählt der Preis dieses PliPlop
 	s._bezahlt.clear()
 	var mitte: Vector2i = gebaut[1]
-	var erwartet := roundi((Werte.KOSTEN_PLIPLOP_REIHE[1] + s.kosten_bei(mitte, Karte.WALL)) * Werte.erstattung())
+	var erwartet := roundi((reihe[1] + s.kosten_bei(mitte, Karte.WALL)) * Werte.erstattung())
 	_pruefe(s.erstattung(mitte) == erwartet, "Erstattung des zweiten (nach der Bauphase): %d (erwartet %d)" % [s.erstattung(mitte), erwartet])
 	s.turm_wunsch = ""
 
@@ -332,6 +332,34 @@ func _gesicht() -> void:
 	_pruefe(PliplopBild.ausdruck("breitwalze", 2) == "stoisch" and PliplopBild.ausdruck("breitwalze", 4) == "grimmig", "Gesicht: Breitwalze stoisch → grimmig")
 	_pruefe(PliplopBild.gesicht("ko", 0) != null and PliplopBild.gesicht("ko", 2) == null, "Gesicht nur in Richtungen mit Display")
 	_pruefe(PliplopBild.aufsatz("kampfgestell", 4) != null and PliplopBild.aufsatz("", 1) == null, "Aufsätze je Pfad und Stufe")
+	# 9.12. (Paul): eigene PixelLab-Blätter je Pfad und Stufe (8 Richtungen × 7 Bilder)
+	var fehlt: Array[String] = []
+	for p in ["kampfgestell", "karussell", "breitwalze"]:
+		for st in [2, 3, 4]:
+			for art in ["rollen", "schuss", "stuetzen"]:
+				var pfad := Platzhalter.pp_blatt(art, p, st)
+				var tex: Texture2D = load(Werte.NEU + pfad) if ResourceLoader.exists(Werte.NEU + pfad) else null
+				if not Platzhalter.pp_eigenes_blatt(p, st, art) or tex == null or tex.get_size() != Vector2(448, 512):
+					fehlt.append("%s%d_%s" % [p, st - 1, art])
+	_pruefe(fehlt.is_empty(), "Pfadblätter: alle 27 da (448×512), fehlen: %s" % [fehlt])
+	_pruefe(Platzhalter.pp_blatt("stuetzen", "", 1) == "tuerme/pliplop/pliplop_stuetzen.png" and Platzhalter.pp_blatt("rollen", "karussell", 1) == "tuerme/pliplop/pliplop_rollen.png", "Pfadblätter: Grundform behält das alte Blatt")
+	# 9.12. (Paul): Gesicht auch auf den Pfadblättern (Display je Bild eingemessen); PliPlop steht auf dem Boden
+	var mit := 0
+	var ohne_sw := 0
+	for p in ["kampfgestell", "karussell", "breitwalze"]:
+		for st in [1, 2, 3]:
+			for art in ["rollen", "schuss", "stuetzen"]:
+				var blatt := "pliplop_%s%d_%s" % [p, st, art]
+				for sp in 7:
+					if PliplopBild.gesicht_blatt(blatt, 0, sp, "wuetend") != null:
+						mit += 1
+					if PliplopBild.gesicht_blatt(blatt, 7, sp, "ko") == null:
+						ohne_sw += 1
+	_pruefe(mit >= 160 and ohne_sw <= 30, "Pfadblätter: Gesicht in Blickrichtung S (%d/189 Bilder), SW ohne Display: %d" % [mit, ohne_sw])
+	_pruefe(PliplopBild.gesicht_blatt("pliplop_kampfgestell1_stuetzen", 2, 6, "wuetend") == null, "Pfadblätter: kein Gesicht von der Seite")
+	var zf := _frei()
+	_pliplop(zf, "breitwalze", 3)
+	_pruefe(k.pp_flach(zf) and k.inhalt(zf) == Karte.WALL, "PliPlop auf dem Boden gezeigt, Feld bleibt Hindernis")
 
 
 ## 8.12. (Paul): übergreifende Upgrades – Hauptpfad bis 3, ein Nebenpfad bis 2.

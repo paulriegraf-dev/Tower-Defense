@@ -135,7 +135,8 @@ func _pp_zustand(b: Dictionary) -> Dictionary:
 			var w := rad_to_deg(atan2(dir.x, dir.y))
 			var reihe := int(Platzhalter.PP_NEU_ZEILE[namen[posmod(roundi(w / 45.0), 8)]])
 			var nr := int(Time.get_ticks_msec() / 100) % 7
-			b["bild"] = karte.neu_bild("tuerme/pliplop/pliplop_rollen.png")
+			b["pp_blatt"] = Platzhalter.pp_blatt("rollen", Werte.pp_pfad(str(karte.turm_faehigkeit.get(zelle, ""))), int(karte.turm_stufe.get(zelle, 1)))
+			b["bild"] = karte.neu_bild(b["pp_blatt"])
 			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, reihe * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)
 	if position != ort:
 		position = ort
@@ -163,7 +164,8 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 		sp.scale = Vector2(ms, ms)
 		sp.offset = off
 		sp.modulate = Color(1, 1, 1, farbe.a)
-	_pp_aufsatz.texture = PliplopBild.aufsatz(pfad, stufe) if an else null
+	# 9.12.: hat der Pfad ein eigenes Blatt (PixelLab, 8 Richtungen), trägt das Bild die Aufsätze schon selbst
+	_pp_aufsatz.texture = PliplopBild.aufsatz(pfad, stufe) if an and not Platzhalter.pp_eigenes_blatt(pfad, stufe) else null
 	_pp_aufsatz.visible = _pp_aufsatz.texture != null
 	var neben: Dictionary = karte.pp_neben.get(zelle, {})
 	_pp_aufsatz2.texture = PliplopBild.aufsatz(str(neben.get("pfad", "")), int(neben.get("stufe", 0)) + 1, true) if an and not neben.is_empty() else null
@@ -177,7 +179,14 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 	elif (tf != null and jetzt - int(tf.pp_treffer_ms.get(zelle, -100000)) < 180) or (jetzt + zelle.x * 977) % 4200 < 130:
 		ausdruck = "blinzeln"   # bei Treffer und ab und zu
 	var zeile := int((b["quelle"] as Rect2).position.y / Platzhalter.PP_NEU_ZELLE)
-	_pp_gesicht.texture = PliplopBild.gesicht(ausdruck, zeile) if an else null
+	# 9.12. (Paul): auch auf den Pfadblättern das Gesicht aus Code (Ausdruck je Pfad, Blinzeln, Freude, K.o.)
+	if not an:
+		_pp_gesicht.texture = null
+	elif Platzhalter.pp_eigenes_blatt(pfad, stufe):   # 9.12.: Pfadblatt – Display je Bild eingemessen
+		var q: Rect2 = b["quelle"]
+		_pp_gesicht.texture = PliplopBild.gesicht_blatt(str(b.get("pp_blatt", "")).get_file().get_basename(), zeile, int(q.position.x / Platzhalter.PP_NEU_ZELLE), ausdruck)
+	else:
+		_pp_gesicht.texture = PliplopBild.gesicht(ausdruck, zeile)
 	_pp_gesicht.visible = _pp_gesicht.texture != null
 	var reiter: Array = tf.pp_reiter.get(zelle, []) if (an and tf != null and (pfad == "karussell" or str(neben.get("pfad", "")) == "karussell") and not tf.pp_rollt.has(zelle)) else []
 	for i in 2:
@@ -293,7 +302,8 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		if Platzhalter.pp_neu():
 			# 8.12. (Paul): neuer PliPlop – abgestellt (Stützen aus), beim Schuss das Schussbild; Pfad leicht in seiner Ringfarbe
 			var schuss := p_schuss >= 0.0 and p_schuss < 0.35
-			b["bild"] = k.neu_bild("tuerme/pliplop/pliplop_schuss.png" if schuss else "tuerme/pliplop/pliplop_stuetzen.png")
+			b["pp_blatt"] = Platzhalter.pp_blatt("schuss" if schuss else "stuetzen", Werte.pp_pfad(faehigkeit), stufe)   # 9.12.: Blatt je Pfad
+			b["bild"] = k.neu_bild(b["pp_blatt"])
 			b["anker"] = Platzhalter.PP_NEU_ANKER
 			var nr := mini(6, int(p_schuss / 0.05)) if schuss else 6
 			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, Platzhalter.pp_neu_zeile(clampi(p_blick, 0, 7)) * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)

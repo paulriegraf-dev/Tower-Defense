@@ -8,26 +8,29 @@ extends RefCounted
 ## Felder: id, name, initiale (Porträt-Platzhalter), farbe, kurz, perks, nachteile, genauer, erfolg, rangliste.
 ## 2.12. (Block K7): perks und nachteile je Punkt höchstens 34 Zeichen (eine Zeile in der Anführerwahl, vier Kacheln);
 ## „genauer“ (Zahlen dazu) steht nur in der Übersicht [I] → Anführer.
+## 9.12. (Paul): In der Anführerwahl keine Preise und keine Tasten mehr (Figur, neue Türme, Stufen) – die erfährt man im
+## Spiel. Brakk steht ausdrücklich für den Grundmodus.
 
 const LISTE: Array[Dictionary] = [
 	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 8.12. (Paul): modernisiert im Stil von Irrtürmer und Sonde 7 (PixelLab, 48 px; vorheriges als portraet_brakk_alt.png)
-		"kurz": "Kommandant des Technoclans.",
-		"perks": ["Figur Brakk [8] für 500", "Alle Bauwerke ohne Grenzen", "Bewährte Regeln"],
+		"kurz": "Kommandant des Technoclans – der Grundmodus.",
+		"perks": ["Figur Brakk mit Klonmaschine", "Alle Bauwerke, alle Türme", "Fabriken und Türme bis Stufe 3", "Gratis-Wälle, -Stellung je Runde", "Das Spiel ohne Sonderregeln"],
 		"nachteile": ["Keine: der Allrounder"],
 		"genauer": ["Die Figur Brakk gibt es einmal je Partie."],
 		"erfolg": "", "rangliste": true},
 	{"id": "irrtuermer", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_irrtuermer_alt.png)
 		"kurz": "Ingenieur, der auf Türme setzt.",
-		"perks": ["Figur Irrtürmer [8] für 500", "Stufe 4: Turm verwandeln (600)", "Truppenturm und PliPlop 3cK (100)", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "7 Erdwälle je Runde"],   # 7.12. (Paul 7.12., I1)
-		"nachteile": ["Höchstens 3 Fabriken", "Fabrik-Stufen 20 % teurer"],
+		"perks": ["Figur Irrtürmer", "Stufe 4: Turm verwandeln", "Truppenturm und PliPlop 3cK", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "7 Erdwälle je Runde"],   # 7.12. (Paul 7.12., I1); 9.12.: ohne Preise
+		"nachteile": ["Höchstens 4 Fabriken"],   # 9.12. (Paul): 4 statt 3, Fabrik-Stufen ohne Aufschlag
 		"genauer": ["Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop.",
-			"Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.", "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade."],   # 7.12. (Paul 7.12., I1)
+			"Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.", "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze."],   # 7.12. (Paul 7.12., I1)
 		"erfolg": "baumeister", "rangliste": true},
 	{"id": "sonde7", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_sonde7_alt.png)
 		"kurz": "Setzt auf Infanterie und MG-Nester.",
-		"perks": ["Figur Sonde 7 [8] für 500", "Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2 (190)", "Fabrik-Stufen 25 % billiger", "MG-Stellung (50) mit Ausbau", "Elite-Truppen auf Stufe 4 (800)"],
-		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme nur bis Stufe 2", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # 7.12. (Paul 7.12., S1)
+		"perks": ["Figur Sonde 7", "Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2", "Fabrik-Stufen 25 % billiger", "MG-Stellung mit Ausbau", "Elite-Truppen auf Stufe 4"],   # 9.12.: ohne Preise
+		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme: nur Funk und Heil (Stufe 3)", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # 7.12. (Paul 7.12., S1); 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3
 		"genauer": ["Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben.",
+			"Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3.",
 			"MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s).",
 			"Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit.",
 			"Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50.",
@@ -37,14 +40,14 @@ const LISTE: Array[Dictionary] = [
 		"erfolg": "ausbilder", "rangliste": true},
 	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
 		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
-		"perks": ["Figur Paul [8] für 150", "Koffer: Aufträge wählen", "Beförderung: Perks wählen", "Zinsen steigen mit dem Konto", "Goldene Munition (ohne Deckel)", "Pauls Laden: 5 Bauten"],
+		"perks": ["Figur Paul", "Koffer: Aufträge wählen", "Beförderung: Perks wählen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten"],   # 9.12.: ohne Preise und Zusätze
 		"nachteile": ["10 statt 15 Leben", "Durchbrüche plündern das Konto", "Deals mit Haken strafen"],
 		"genauer": ["Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten.",
 			"Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks.",
 			"Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde.",
 			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. Jeder Durchbruch nimmt 3 % des Kontos.",
 			"Figur Paul (150): keine Waffe, sammelt Kleingeld. [Q] Sprint, [E] Push-Koffer, [R] Reality Shift (einmal je Partie).",
-			"Laden ([8] mit Figur): Kapselautomat, Wettbüro, Sparschwein, Imbissbude, Werbetafel – auf freien Erdwällen.",
+			"Laden ([8] mit Figur): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Sie steigen mit Pauls Titel.",
 			"Zählt nicht für Rangliste und Phantome."],
 		"erfolg": "deutscher_sparer", "rangliste": false},
 ]

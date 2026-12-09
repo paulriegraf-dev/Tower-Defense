@@ -1463,7 +1463,7 @@ func _ziele_pflegen() -> void:
 		t.leben = (e as Einheit).leben
 		t.max_leben = (e as Einheit).max_leben
 		if herausforderer != null and herausforderer.ist_er(e):
-			t.set_meta("treffer_hoehe", 0.42 + float((e as Einheit).get_meta("hebt_ab", 0.0)))   # C3: Sonde 7 schwebt – Brakk trifft sie dort
+			t.set_meta("treffer_hoehe", float((e as Einheit).get_meta("treffer_mitte", 0.42)) + float((e as Einheit).get_meta("hebt_ab", 0.0)))   # C3: Sonde 7 schwebt – Brakk trifft sie dort
 			if (e as Einheit).has_meta("treffer_radius"):
 				t.set_meta("treffer_radius", float((e as Einheit).get_meta("treffer_radius")))   # 8.12.: Sonde 7 als Figur – größere Trefferfläche
 		t.art = "stellung" if (e as Einheit).in_stellung() else "truppe"

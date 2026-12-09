@@ -630,6 +630,8 @@ func ausbau_hindernis(z: Vector2i, typ: int) -> String:
 		if stuetze_von.has(z):
 			return "Dieser Erdwall stützt schon einen anderen Turm."
 		if turm_form(z) == "":
+			if not (Werte.af("turmarten") as Array).is_empty():
+				return "Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe)." % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", ""))   # 9.12. (Paul): Sonde 7
 			return "Hier passt keine Turmform (T-Stück, Kreuzung, lange Ecke, Klammer oder Treppe). Die Formen zeigt [I] unter Bauten."
 	return ""
 
@@ -650,7 +652,22 @@ var turm_wunsch := ""
 
 func turm_form(z: Vector2i) -> String:
 	if turm_wunsch != "":
-		return turm_wunsch if _wunsch_passt(z, turm_wunsch) else ""   # nur diese Form, kein Ausweichen auf eine andere
+		return turm_wunsch if _wunsch_passt(z, turm_wunsch) and Werte.turmart_erlaubt(turm_wunsch) else ""   # nur diese Form, kein Ausweichen auf eine andere
+	return _erlaubte_form(z, _erkannte_form(z))
+
+
+## 9.12. (Paul): Hat der Anführer nur bestimmte Türme (Sonde 7: Funk und Heil), wird eine andere erkannte Form durch eine
+## erlaubte ersetzt, wenn deren Wallform hier auch passt – sonst steht dort kein Turm.
+func _erlaubte_form(z: Vector2i, form: String) -> String:
+	if form == "" or Werte.turmart_erlaubt(form):
+		return form
+	for art: String in Werte.af("turmarten"):
+		if _wunsch_passt(z, art):
+			return art
+	return ""
+
+
+func _erkannte_form(z: Vector2i) -> String:
 	if Werte.pliplop() and inhalt(z) == WALL and wall_nachbarn(z) == 0:
 		return "pliplop"   # 20.11. (Paul): Irrtürmer – PliPlop 3cK auf einem einzelnen Erdwall
 	var form := _gerade_form(z)
@@ -908,6 +925,11 @@ func schade_turm(z: Vector2i, menge: float) -> void:
 
 
 ## `art`: gespeicherte Turmart beim Wiederaufbau eines Stands ("" = die Form bestimmt sie, wie beim Bauen).
+## 9.12. (Paul): Der neue PliPlop wird auf dem Boden gezeigt, nicht auf seinem Erdwall (das Feld bleibt ein Hindernis).
+func pp_flach(z: Vector2i) -> bool:
+	return ausbau.get(z, FREI) == TURM and turm_art.get(z, "") == "pliplop" and Platzhalter.pp_neu()
+
+
 func baue_aus(z: Vector2i, typ: int, art: String = "") -> void:
 	ausbau[z] = typ
 	if typ == TURM:
@@ -1858,7 +1880,8 @@ func _draw() -> void:
 		if feld[z] == BATTERIE_TEIL:
 			continue   # gezeichnet wird am Hauptfeld
 		if feld[z] == WALL:
-			_zeichne_wall(z, 1.0)
+			if not pp_flach(z):   # 9.12. (Paul): PliPlop steht auf dem Boden – kein Erdwall darunter zu sehen
+				_zeichne_wall(z, 1.0)
 			if panzer.has(z):
 				_zeichne_panzer(z, 1.0)
 			if stuetze_von.has(z):

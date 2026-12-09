@@ -269,7 +269,7 @@ func _male() -> void:
 	_knoepfe.clear()
 	var r := Rect2(_o, GROESSE)
 	ci.draw_rect(Rect2(Vector2.ZERO, ci.size), Color(0.02, 0.01, 0.05, 0.55))
-	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.82))
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.93))   # 9.12.: dichter – Hinweise darunter schienen durch den Text
 	Stil.holo_tafel(ci, r, 1.0, _zeit, false)
 	# Kopf: Titel, Reiter, Schließen
 	_titel(_o + Vector2(18, 17), tr("LICHTTERMINAL") if am_terminal else tr("HILFE"), Stil.GROSS, Stil.HOLO_HELL)
@@ -371,8 +371,8 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	]
 	if af == "sonde7" and not touch:   # 8.12. (Paul): Steuerung von Sonde 7
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("MP (Magazin 40)")], [["RMB"], t.call("halten: Laser")],
-			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
-			[["V", "X", "R"], t.call("Schrotflinte, Schild und Pistole (Shift = Schildstoß), Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
+			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub (mit Schild: Stoß)")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
+			[["V", "X", "R"], t.call("Schrot, Schildpistole, Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
 		aus[0]["text"] = t.call("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
 	elif af == "irrtuermer" and not touch:   # 8.12. (Paul): Steuerung des Irrtürmers
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
@@ -390,7 +390,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 		"text": t.call("Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.")})
 	aus.append({"name": t.call("Ringe"), "titel": t.call("RINGE"),
 		"tasten": [[["F"], t.call("an der Basis: Lichtterminal")], [["Rad"], t.call("aktiven Ring wählen")]],
-		"text": t.call("Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.")})
+		"text": t.call("Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.")})
 	if brakk:
 		aus.append({"name": t.call("Fähigkeiten"), "titel": t.call("FÄHIGKEITEN"),
 			"tasten": [[["Q"], ab_stufe.call("anker", "Lichtanker")], [["RMB"], ab_stufe.call("lanze", "Ladestrahl")], [["X"], ab_stufe.call("saeule", "Lichtsäule")],

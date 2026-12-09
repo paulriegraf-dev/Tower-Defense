@@ -65,6 +65,53 @@ static func gesicht(name: String, zeile: int) -> Texture2D:
 	return _cache[key]
 
 
+## 9.12. (Paul): Gesicht auf einem Pfadblatt – Display je Bild eingemessen (`werkzeuge/pliplop_display.py`:
+## Maske `pliplop_display.png` + Rechtecke `pliplop_display.json`). Das Display wird dunkel übermalt (das Gesicht im
+## Bild verschwindet), das Muster sitzt mittig im Rechteck und nur auf Display-Pixeln (Kanone davor bleibt davor).
+## null = Bild ohne Display (andere Richtung, verdeckt).
+static var _display: Dictionary = {}
+static var _display_bild: Image = null
+
+
+static func gesicht_blatt(blatt: String, zeile: int, spalte: int, name: String) -> Texture2D:
+	if zeile != 0 and zeile != 7:
+		return null
+	var key := "b|%s|%d|%d|%s" % [blatt, zeile, spalte, name]
+	if _cache.has(key):
+		return _cache[key]
+	if _display.is_empty():
+		var f := FileAccess.open(Werte.NEU + "tuerme/pliplop/pliplop_display.json", FileAccess.READ)
+		_display = {"blaetter": [], "rechteck": {}} if f == null else JSON.parse_string(f.get_as_text())
+		var t: Texture2D = load(Werte.NEU + "tuerme/pliplop/pliplop_display.png") if ResourceLoader.exists(Werte.NEU + "tuerme/pliplop/pliplop_display.png") else null
+		if t != null:
+			_display_bild = t.get_image()
+			if _display_bild.is_compressed():
+				_display_bild.decompress()
+			_display_bild.convert(Image.FORMAT_RGBA8)
+	var nr: int = (_display["blaetter"] as Array).find(blatt)
+	var tex: Texture2D = null
+	var liste: Array = (_display["rechteck"] as Dictionary).get(blatt, {}).get(str(zeile), [])
+	if nr >= 0 and _display_bild != null and spalte < liste.size() and liste[spalte] != null:
+		var r: Array = liste[spalte]
+		var img := _display_bild.get_region(Rect2i(spalte * 64, (nr * 2 + (0 if zeile == 0 else 1)) * 64, 64, 64))
+		var zeilen: Array = GESICHTER.get(name, GESICHTER["freundlich"])
+		var ox := int(r[0]) + int((int(r[2]) - 12) / 2.0)
+		var oy := int(r[1]) + int((int(r[3]) - 8) / 2.0)
+		if int(r[3]) < 8:
+			oy = int(r[1]) - 1   # niedriges Display: erste (meist leere) Musterzeile oben abschneiden
+		for y in zeilen.size():
+			var z: String = zeilen[y]
+			for x in z.length():
+				var c := z[x]
+				var p := Vector2i(ox + x, oy + y)
+				if c == "." or p.x < 0 or p.y < 0 or p.x >= 64 or p.y >= 64 or img.get_pixelv(p).a < 0.5:
+					continue
+				img.set_pixelv(p, CYAN if c == "c" else WEISS)
+		tex = ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
 ## Aufsätze des Pfads bis zur Stufe `stufe` (Turmstufe 2..4 = Pfadstufe 1..3) als 64er-Bild (null = keine).
 static func aufsatz(pfad: String, stufe: int, neben: bool = false) -> Texture2D:
 	if pfad == "" or stufe < 2:

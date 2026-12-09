@@ -1009,7 +1009,7 @@ func beginne_angriff(art: String) -> void:
 		schritt_jetzt = {}   # G2-2: eine Reaktion (Schrotstoß) oder ein Test – nicht Teil der Abfolge
 	_aktion = {}
 	_weg.clear()
-	einheit.set_meta("hebt_ab", 0.0)
+	einheit.set_meta("hebt_ab", typ.schwebe() if typ != null else 0.0)   # 9.12.: Sonde 7 fiel sonst für ein Bild auf den Boden
 	_letzte.append(art)
 	angriffe_je_art[art] = int(angriffe_je_art.get(art, 0)) + 1   # F5
 	if art == "sturm" and _letzte.size() >= 2 and str(_letzte[-2]) == "sturm" and not zaehlung.is_empty():

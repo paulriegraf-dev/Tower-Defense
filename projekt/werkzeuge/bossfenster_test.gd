@@ -7,7 +7,7 @@ extends SceneTree
 ## richtet Brakks Blick auf den Boss, löst die neuen Angriffe nacheinander aus und speichert Bilder; danach läuft das Duell
 ## frei weiter (Bilder alle 6 s). Brakk hält durch (Leben aufgefüllt).
 
-const ARTEN := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer"}
+const ARTEN := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}   # 9.12.: Sonde 7 (frei, Bilder alle 2 s)
 
 var spiel: Node
 var o: Order24
@@ -88,10 +88,10 @@ func _process(_delta: float) -> bool:
 		_i += 1
 	if _i >= plan.size():
 		_frei_bild += _delta
-		if _frei_bild >= 6.0:
+		if _frei_bild >= (2.0 if art == "sonde" else 6.0):
 			_frei_bild = 0.0
 			_bild("frei_%d" % int(t))
-		if t >= 75.0 or h.zustand != "duell":
+		if t >= (36.0 if art == "sonde" else 75.0) or h.zustand != "duell":
 			print("FENSTER fertig %s: %d Bilder, Zählung %s" % [art, _bilder, str(h.zaehlung)])
 			quit(0)
 	return false
@@ -168,6 +168,8 @@ func _plan() -> Array:
 				[20.0, _frei],
 				[25.0, _klon_an], [25.6, _bild.bind("klon")], [28.0, _bild.bind("klon_2")], [29.0, _klon_aus],
 			]
+		"sonde":
+			return [[0.5, _frei]]
 	return []
 
 

@@ -91,6 +91,18 @@ var _tele_vorschau := false       # Teleport-Taste gehalten: Silhouette am Ziel
 var _stoss_dash := false          # Schildstoß läuft als Schub
 var _stoss_schon := {}            # in diesem Schildstoß schon getroffen
 const HOLO_SEK := 1.6             # so lange steht der Holo-Ring nach einem Wechsel
+# 9.12. (Paul: Ringvorschlag freigegeben) – Ringsynergien (Werte.RING_GRUND, RING_SYNERGIE)
+var _laser_auf := 0.0             # so lange sitzt der Laser schon auf demselben Ziel (Wirbel, Ziel, Brand)
+var _laser_auf_ziel: Gegner = null
+var _laser_n := 0                 # Laser-Treffer (Sprung: jeder 10.)
+var _laser_brand := 0.0           # bis zum nächsten Brandfeld am Laserziel
+var _laser_schild := 0.0          # bis zum nächsten Truppenschild am Laserziel
+var _ueberdruck := false          # Paar „Überdruck“: dieser Schuss kostet keine Kugel
+var _sig_n := 0                   # Signatur „Feuerkraft“: MP-Treffer seit der letzten Mini-Granate
+var _war_luft := false            # Düsen: Landung erkennen
+var _schub_extra := 0             # Wirbelring am Schub: so viele Schübe noch ohne Abklingzeit
+var _truppen_t := 0.0             # Truppenbezug: Technogunner-Schild alle paar Sekunden
+var _blitzschild_ms := -100000
 
 
 func _init(p_ego: EgoModus) -> void:
@@ -195,15 +207,20 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 
 func _schub_start() -> void:
 	var d := _w("schub")
-	if _schub >= 0.0 or _schub_rest > 0.0:
+	if _schub >= 0.0 or (_schub_rest > 0.0 and _schub_extra <= 0):
 		return
+	var extra := _schub_rest > 0.0   # 9.12.: Wirbelring – ein weiterer Schub aus der Ladung
 	if akku < float(d["akku"]) * 0.5 and not luftschlag_an():
 		ego.spiel.melde("Akku leer – kein Schub.", 1.2)
 		return
 	if not luftschlag_an():
 		akku = maxf(0.0, akku - float(d["akku"]))
 	_schub = 0.0
-	_schub_rest = float(d["abkling"]) * (1.0 - spell_w("schub", "abkling") / 100.0)   # 20.11. (Nachtrag): Takt-Ring
+	if extra:
+		_schub_extra -= 1
+	else:
+		_schub_rest = float(d["abkling"]) * (1.0 - spell_w("schub", "abkling") / 100.0)   # 20.11. (Nachtrag): Takt-Ring
+		_schub_extra = maxi(0, int(spell_w("schub", "ladungen")) - 1)
 	_schub_spell()
 	# 20.11. (Paul): Schub in die Richtung, in die gerade gelenkt wird (WASD bzw. Stick) – auch zur Seite und nach hinten;
 	# ohne Lenkung nach vorn
@@ -331,7 +348,16 @@ func schutz() -> float:
 	var s := super()
 	if luftschlag_an():
 		s = maxf(s, spell_w("luftschlag", "schutz") / 100.0)
+	if _mp_feuer_s > 0.0:
+		s = maxf(s, grund_w("mp_schutz") / 100.0)   # 9.12.: Wallring an der MP – solange sie feuert
+	if ego.brakk.luft:
+		s = maxf(s, spell_w("schweben", "schutz_luft") / 100.0)   # 9.12.: Wallring an den Düsen
 	return s
+
+
+## 9.12.: der aktive Ring verändert MP und Laser (Werte.RING_GRUND).
+func grund_ringe() -> Array:
+	return [ring()] if ring() != "" else []
 
 
 func _schub_spell() -> void:
@@ -392,6 +418,8 @@ func _waffen_treffer(g: Gegner, schaden: float, quelle: String, mit_ring: String
 	if du > 0.0 and durch_erlaubt:
 		var h := dahinter(g, ego._fuss2d())
 		if h != null:
+			if h.markiert > 0.0 and syn("praezision"):
+				du = 100.0   # 9.12.: Paar „Präzision“
 			ego._strahl(_mitte3d(g), _mitte3d(h), ring_farbe())
 			_waffen_treffer(h, schaden * du / 100.0, quelle, mit_ring, false)
 
@@ -605,6 +633,16 @@ func weiter(echt: float, frei: bool) -> void:
 	_laser_an = feuert_laser
 	if not feuert_laser:
 		_laser_ziel = null
+	# 9.12.: wie lange sitzt der Laser auf demselben Ziel (Wirbel-, Ziel-, Brandring)
+	if feuert_laser and _laser_ziel != null and _laser_ziel == _laser_auf_ziel:
+		_laser_auf += echt
+	else:
+		_laser_auf = 0.0
+		_laser_auf_ziel = _laser_ziel
+	_laser_brand -= echt
+	_laser_schild -= echt
+	_landung_weiter()
+	_truppen_weiter(echt)
 	if feuert_laser:
 		_hitze += echt / _hitze_sek()   # 20.11. (Nachtrag): 6 s Dauerfeuer, ab Stufe 5 8 s
 		if _hitze >= 1.0:
@@ -617,6 +655,20 @@ func weiter(echt: float, frei: bool) -> void:
 	_strahl_zeigen(waffe == "" and feuert_laser)
 	_geschosse_weiter(echt)
 	_klaenge_weiter()
+
+
+## 9.12. (Ringvorschlag 2b): Landung der Düsen – Brand- und Gelring.
+func _landung_weiter() -> void:
+	var luft := ego.brakk.luft
+	if _war_luft and not luft:
+		var p := ego._fuss2d()
+		var w := spell_w("schweben", "lande_brand")
+		if w > 0.0:
+			brand_bei(p, w, float(_w("hand")["buendel_schaden"]) * _sf() * 0.3)
+		w = spell_w("schweben", "lande_bremse")
+		if w > 0.0:
+			bremse_umkreis(p, 1.5, w)
+	_war_luft = luft
 
 
 ## 7.12. (Block B2): gehaltene Klänge – Laser-Schleife, solange er feuert; Düsen-Schleife (leise), solange sie steigt oder
@@ -720,7 +772,7 @@ func _mp() -> void:
 	# Wirbel = Dauerfeuer läuft an (bis ×anlauf nach 2 s)
 	var anlauf := lerpf(1.0, float(ring_wert(ring(), "anlauf", 1.0)), clampf(_mp_feuer_s / 2.0, 0.0, 1.0))
 	_takt_l = float(d["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf
-	var s := float(d["streuung"])
+	var s := float(d["streuung"]) * (1.0 - grund_w("mp_streuung") / 100.0)   # 9.12.: Zielring – engere Streuung
 	var r := ego._schuss_blick().rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * s)).rotated(ego._rechts(), deg_to_rad(randf_range(-1.0, 1.0) * s * 0.6))
 	var weite := float(d["weite"])
 	var e := _erster(weite, r)
@@ -730,7 +782,13 @@ func _mp() -> void:
 	if e[0] != null:
 		var g: Gegner = e[0]
 		var sch := float(d["schaden"]) * _sf() * float(ring_wert(ring(), "schaden", 1.0)) * _schild_bonus()
-		trifft(g, sch, "mp", ring())
+		var mk := grund_w("mp_mark")
+		var sch1 := sch * (1.0 + mk / 100.0) if mk > 0.0 and g.markiert > 0.0 else sch   # 9.12.: Zielring – Markierte nehmen mehr
+		trifft(g, sch1, "mp", ring())
+		var gl := grund_w("mp_glut")
+		if gl > 0.0:
+			glut(g, sch1 * gl / 100.0, 2.0)   # 9.12.: Glutstrahlring – Nachglühen
+		_signatur_treffer(ego._zu2d(ende), sch)
 		if not is_instance_valid(g) or g._tot:
 			ego._treffer_gefuehl(ende, true)
 		# 8.12.: Durchschlagring – die Kugel geht durch weitere Gegner (Anteile je Ringstufe, wie bei Brakk)
@@ -747,13 +805,24 @@ func _mp() -> void:
 				if t > t0 and t < weite and (von + r * t).distance_to(c) <= ego._ziel_radius(g2, 0.36):
 					dahinter.append([t, g2])
 			dahinter.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+			var vorher := ende
 			for i in mini(weitere.size(), dahinter.size()):
-				trifft(dahinter[i][1], sch * float(weitere[i]), "mp", ring())
+				var g2: Gegner = dahinter[i][1]
+				var c2 := ego._ziel_mitte(g2)
+				# 9.12. (Paul: „nur eine Lebensleiste“): der Durchschuss sichtbar – Leuchtspur weiter bis zum nächsten Gegner, Funke
+				ego.fx.schuss(vorher, c2, ring_farbe(), true, Color.WHITE)
+				ego._funke(c2, 0.1, ring_farbe())
+				vorher = c2
+				var anteil := 1.0 if g2.markiert > 0.0 and syn("praezision") else float(weitere[i])   # 9.12.: Paar „Präzision“
+				trifft(g2, sch * anteil, "mp", ring())
 	hbild.schuss()
 	_blitz = 0.05
 	ego._kick += 0.009   # 8.12.: etwas mehr Rückstoß (härterer Schuss)
 	klang("sonde_mp_schuss", "brakk-schuss-b", -6.0)   # 7.12. (B2): je Schuss, Abstand ≥ 0,06 s (Ton.ABSTAND_JE)
-	mp_kugeln -= 1
+	# 9.12.: Paar „Überdruck“ – angelaufen kostet jeder zweite Schuss keine Kugel
+	_ueberdruck = not _ueberdruck if (_mp_feuer_s >= 2.0 and syn("ueberdruck")) else false
+	if not _ueberdruck:
+		mp_kugeln -= 1
 	if mp_kugeln <= 0:
 		mp_nachladen()
 
@@ -786,15 +855,110 @@ func _laser() -> void:
 	_takt_laser = float(d["takt"])
 	if _laser_ziel != null:
 		var g := _laser_ziel
-		trifft(g, float(d["schaden"]) * _sf() * _schild_bonus(), "laser_hand")
+		var sch := float(d["schaden"]) * _sf() * _schild_bonus() * (1.0 + grund_w("laser_schaden") / 100.0)
+		sch *= lerpf(1.0, 1.0 + grund_w("laser_anlauf") / 100.0, clampf(_laser_auf / 3.0, 0.0, 1.0))   # 9.12.: Wirbelring
+		trifft(g, sch, "laser_hand")
+		_laser_ring(g, sch)
 		if not is_instance_valid(g) or g._tot:
 			ego._treffer_gefuehl(_laser_ende, true)
 			_laser_ziel = null
 
 
+## 9.12. (Ringvorschlag 2a): was der aktive Ring am Laser verändert (Werte.RING_GRUND sonde7).
+func _laser_ring(g: Gegner, sch: float) -> void:
+	if not is_instance_valid(g):
+		return
+	_laser_n += 1
+	var r := ring()
+	var du := grund_w("laser_durch")
+	if du > 0.0 and not g._tot:
+		var h := dahinter(g, ego._fuss2d())
+		if h != null:
+			if h.markiert > 0.0 and syn("praezision"):
+				du = 100.0
+			if _laser_n % 3 == 0:
+				ego._strahl(_mitte3d(g), _mitte3d(h), ring_farbe())
+			trifft(h, sch * du / 100.0, "laser_hand")
+	if _laser_auf >= grund_w("laser_mark") and grund_w("laser_mark") > 0.0:
+		markiere(g, 1.0)   # Zielring: nach 1 s markiert, solange er sitzt
+	if r == "abpraller" and _laser_n % 10 == 0 and not g._tot:
+		kette(g, 1, sch * 3.0)
+	if r == "plasmagel" and not g._tot:
+		g.gebremst = maxf(g.gebremst, 0.5)
+	if r == "brandfeld" and _laser_brand <= 0.0:
+		_laser_brand = 2.0
+		brand_bei(g.position, 0.5, sch / float(_w("laser")["takt"]) * 0.2)
+	var sw := grund_w("laser_schild")
+	if sw > 0.0 and _laser_schild <= 0.0:
+		_laser_schild = 1.0
+		var jetzt := Time.get_ticks_msec()
+		for e: Einheit in ego.ringwerk._truppen_um(g.position, 1.5):
+			e.ring_schild = minf((e.ring_schild if jetzt < e.ring_schild_bis else 0.0) + sw, sw * 4.0)
+			e.ring_schild_bis = jetzt + 2500
+			ego.spiel.effekte.welle(e.position, Werte.ZELLE * 0.45, SCHILD_FARBE, "heil", 0.4)
+
+
+## 9.12. (Signatur „Feuerkraft“, drei Technogunner-Ringe): nach je N MP-Treffern eine Mini-Granate am Treffer.
+func _signatur_treffer(p: Vector2, sch: float) -> void:
+	if not signatur():
+		return
+	var d := RingSynergie.signatur_daten("sonde7")
+	_sig_n += 1
+	if _sig_n < int(d["jeder"]):
+		return
+	_sig_n = 0
+	var rad := float(d["radius"]) * Werte.ZELLE
+	ego.spiel.effekte.flaeche(p, rad, ring_farbe())
+	ego.spiel.effekte.welle(p, rad, ring_farbe(), "funk", 0.35)
+	ego.fx._einschlag(ego._zu3d(p, 0.4), ring_farbe(), 1.4)
+	for g: Gegner in ego.spiel.ego_gegner().duplicate():
+		if is_instance_valid(g) and not g._tot and not ego.spiel._geschuetzt(g) and g.position.distance_to(p) <= rad:
+			trifft(g, sch * float(d["mal"]), "mp")
+	klang("sonde_granate_einschlag", "hit-boom", -12.0)
+
+
+## 9.12. (Paar „Blitzschild“): springt ein Blitz, bekommen Truppen um sie einen Schild.
+func blitz_gesprungen(_von: Vector2) -> void:
+	if not syn("blitzschild") or Time.get_ticks_msec() - _blitzschild_ms < 500:
+		return
+	_blitzschild_ms = Time.get_ticks_msec()
+	var d := syn_d("blitzschild")
+	var jetzt := Time.get_ticks_msec()
+	for e: Einheit in ego.ringwerk._truppen_um(ego._fuss2d(), float(d["radius"])):
+		e.ring_schild = maxf(e.ring_schild if jetzt < e.ring_schild_bis else 0.0, e.max_leben * float(d["anteil"]))
+		e.ring_schild_bis = maxi(e.ring_schild_bis, jetzt + int(float(d["sek"]) * 1000.0))
+		ego.spiel.effekte.welle(e.position, Werte.ZELLE * 0.5, ego._ring_farbe("abpraller"), "heil", 0.5)
+
+
+## 9.12. (Truppenbezug): Truppen um Sonde 7 feuern schneller.
+func truppen_takt(e: Einheit) -> float:
+	var d := RingSynergie.truppen("sonde7")
+	if d.is_empty() or e.position.distance_to(ego._fuss2d()) > float(d["radius"]) * Werte.ZELLE:
+		return 1.0
+	return 1.0 / (1.0 + float(d["takt"]))
+
+
+## 9.12. (Truppenbezug): Technogunner um Sonde 7 bekommen alle paar Sekunden einen Schild.
+func _truppen_weiter(echt: float) -> void:
+	_truppen_t -= echt
+	if _truppen_t > 0.0:
+		return
+	var d := RingSynergie.truppen("sonde7")
+	_truppen_t = float(d.get("schild_sek", 5.0))
+	var jetzt := Time.get_ticks_msec()
+	for e: Einheit in ego.ringwerk._truppen_um(ego._fuss2d(), float(d["radius"])):
+		if e.truppe_typ == str(d["schild_typ"]) and (e.ring_schild <= 0.0 or jetzt >= e.ring_schild_bis):
+			e.ring_schild = e.max_leben * float(d["schild"])
+			e.ring_schild_bis = jetzt + int(_truppen_t * 1000.0)
+
+
 ## Sitzt der Laser noch auf `g`? Lebt, ist in Weite, im Bild und nicht hinter einer Mauer.
-func _laser_haelt(g: Gegner, weite: float) -> bool:
-	if g == null or not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g):
+func _laser_haelt(ziel: Object, weite: float) -> bool:
+	# 9.12. (Pauls Absturz): das Ziel kann schon freigegeben sein (Kampfsphäre zerplatzt) – erst prüfen, dann als Gegner nehmen
+	if ziel == null or not is_instance_valid(ziel) or not (ziel is Gegner):
+		return false
+	var g := ziel as Gegner
+	if g._tot or ego.spiel._geschuetzt(g):
 		return false
 	var von := ego.hd.kamera.global_position
 	var c := _mitte3d(g)
@@ -969,10 +1133,14 @@ func _geschosse_weiter(dt: float) -> void:
 			var alt: Vector3 = gs["p"]
 			if str(gs["art"]) == "granate":
 				gs["v"] = (gs["v"] as Vector3) - Vector3(0, GRANATE_SCHWERE * dt / float(schritte), 0)
+				if i == 0:
+					_granate_lenken(gs, dt)   # 9.12.: Zielring
 			var neu: Vector3 = alt + (gs["v"] as Vector3) * dt / float(schritte)
 			gs["weg"] = float(gs["weg"]) + alt.distance_to(neu)
 			var z := Vector2i(floori(neu.x), floori(neu.z))
 			var mauer := ego.hd.ist_hoch(z) and neu.y <= ego.hd.H and not (ego.brakk.oben and z == ego.karte.zelle_bei(ego._fuss2d()))
+			if mauer and str(gs["art"]) == "granate" and spell_hat("luftschlag", "durch_wall") and neu.y > 0.1:
+				mauer = false   # 9.12.: Durchschlagring – Granaten fliegen durch Erdwälle
 			var schild: bool = not ego.spiel.endkampf and neu.x < float(Werte.ZONE_SPALTEN)
 			if neu.y <= 0.02 or mauer or schild or float(gs["weg"]) > 20.0 or _gegner_bei(neu) != null:
 				gs["p"] = alt if mauer else neu
@@ -1002,6 +1170,27 @@ func _geschosse_weiter(dt: float) -> void:
 	_geschosse = noch
 
 
+## 9.12. (Ringvorschlag 2b, Zielring am Luftschlag): die Granate lenkt waagerecht leicht zum nächsten Markierten.
+func _granate_lenken(gs: Dictionary, dt: float) -> void:
+	var w := spell_w("luftschlag", "lenken")
+	if w <= 0.0:
+		return
+	var p := ego._zu2d(gs["p"])
+	var bester: Gegner = null
+	var beste := w * Werte.ZELLE
+	for g: Gegner in ego.spiel.ego_gegner():
+		if is_instance_valid(g) and not g._tot and g.markiert > 0.0 and g.position.distance_to(p) < beste:
+			beste = g.position.distance_to(p)
+			bester = g
+	if bester == null:
+		return
+	var v: Vector3 = gs["v"]
+	var waag := Vector2(v.x, v.z)
+	var soll := (bester.position - p).normalized() * waag.length()
+	waag = waag.lerp(soll, clampf(dt * 4.0, 0.0, 1.0))
+	gs["v"] = Vector3(waag.x, v.y, waag.y)
+
+
 func _gegner_bei(p: Vector3) -> Gegner:
 	for g: Gegner in ego.spiel.ego_gegner():
 		if not is_instance_valid(g) or g._tot:
@@ -1020,7 +1209,7 @@ func _platzt(gs: Dictionary) -> void:
 	var quelle := str(gs["art"])
 	var mit_ring := ""
 	var d2 := _w("luftschlag")   # 7.12. (B1): nur noch Granaten (das Energiebündel ist weg)
-	radius = float(d2["radius"]) * Werte.ZELLE
+	radius = float(d2["radius"]) * Werte.ZELLE * (1.0 + spell_w("luftschlag", "flaeche") / 100.0)   # 9.12.: Glutstrahlring
 	schaden = float(d2["schaden"]) * _sf()
 	quelle = "luftschlag"
 	ego._trauma = minf(1.0, ego._trauma + 0.2)
@@ -1044,6 +1233,9 @@ func _platzt(gs: Dictionary) -> void:
 		var br := spell_w("luftschlag", "treffer_brand")   # Brand-Ring
 		if br > 0.0:
 			brand_bei(p, br, schaden * 0.25)
+		if syn("dampf"):
+			var dd := syn_d("dampf")   # 9.12.: Paar „Dampf“ – Dampfwolke: bremst und brennt
+			pfuetze(p, float(dd["radius"]), 2.5, float(dd["bremse"]), schaden * float(dd["brand_anteil"]), Color("e8f4ff"))
 		var na := spell_w("luftschlag", "nachschlag")   # Sprung-Ring: zweiter Einschlag dahinter
 		var v: Vector3 = gs["v"]
 		if na > 0.0 and Vector2(v.x, v.z).length() > 0.01:
@@ -1179,11 +1371,24 @@ func _pistole() -> void:
 	var e := _erster(weite, r)
 	var ende := ego.hd.kamera.global_position + r * float(e[1])
 	ego.fx.schuss(_muendung3d(), ende, SCHILD_FARBE.lerp(ring_farbe(), 0.85) if ring() != "" else SCHILD_FARBE, e[0] != null or float(e[1]) < weite - 0.01, Color.WHITE)
+	var schaden := float(d["schaden"]) * _sf() * _schild_bonus()
+	var getroffen: Gegner = null
 	if e[0] != null:
 		var g: Gegner = e[0]
-		_waffen_treffer(g, float(d["schaden"]) * _sf() * _schild_bonus(), "schildpistole")
+		getroffen = g
+		_waffen_treffer(g, schaden, "schildpistole")
 		if not is_instance_valid(g) or g._tot:
 			ego._treffer_gefuehl(ende, true)
+	# 9.12. (Paul): Plasmakugel – platzt am Ziel oder an der Wand, trifft alle anderen in der Fläche anteilig
+	if e[0] != null or float(e[1]) < weite - 0.01:
+		var mitte := ego._zu2d(ende)
+		var rad := float(d["flaeche"]) * Werte.ZELLE
+		for g2: Gegner in ego.spiel.ego_gegner():
+			if not is_instance_valid(g2) or g2._tot or g2 == getroffen or g2.position.distance_to(mitte) > rad:
+				continue
+			_waffen_treffer(g2, schaden * float(d["flaeche_anteil"]), "schildpistole")
+		ego.fx._einschlag(ende, SCHILD_FARBE.lerp(ring_farbe(), 0.85) if ring() != "" else SCHILD_FARBE, 1.8)
+		ego.spiel.effekte.welle(mitte, rad, SCHILD_FARBE.lerp(ring_farbe(), 0.85) if ring() != "" else SCHILD_FARBE, "funk", 0.3)
 	hbild.schuss()
 	_blitz = 0.05
 	ego._kick += 0.012
@@ -1707,7 +1912,8 @@ func _hitze_balken(mitte_oben: Vector2, breite: float, wpx: float) -> void:
 ## 20.11. (Nachtrag): Sekunden Dauerfeuer bis zur Überhitzung (Werte.SONDE7["hitze"], ab Stufe "spaet_ab" länger).
 func _hitze_sek() -> float:
 	var h := _w("hitze")
-	return float(h["sek_spaet"] if f().stufe >= int(h["spaet_ab"]) else h["sek"])
+	var sek := float(h["sek_spaet"] if f().stufe >= int(h["spaet_ab"]) else h["sek"])
+	return sek / maxf(0.2, 1.0 - grund_w("laser_hitze") / 100.0)   # 9.12.: Glutstrahl- und Taktring – heizt langsamer
 
 
 ## Über allem: Ladering, Lasermarke, Schild, Luftschlag-Zeit, Nachladen (Hitze: Balken an der Waffe, 20.11. Nachtrag).

@@ -304,6 +304,7 @@ func nimm_schaden(menge: float) -> void:
 		if spiel.ego != null and spiel.ego.kit != null:
 			menge *= 1.0 - spiel.ego.kit.schutz()   # 20.11. (Nachtrag): Ring-Wirkung an einem Spell (Wallring)
 		if spiel.ego != null:
+			menge *= 1.0 - spiel.ego.syn_schutz()   # 9.12. (Ringsynergien): Paar „Blitzschild“
 			menge *= spiel.ego.wall.schaden_faktor(position)   # 7.12. (Ringe): Lichtkuppel des Wallrings, Notschild (brakk_wall.gd)
 			if menge <= 0.0:
 				return

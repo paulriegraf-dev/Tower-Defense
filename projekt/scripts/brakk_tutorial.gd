@@ -213,7 +213,8 @@ func _funk_weiter(echt: float) -> void:
 		"spricht":
 			if _gezeigt >= _text.text.length():
 				_funk_rest -= echt
-			if _funk_rest <= 0.0:
+			if _funk_rest <= 0.0 or ego._hud_aus():   # 9.12.: Terminal/Hilfe auf – der Funkspruch lag darüber
+				_funk_rest = 0.0
 				funk = "vorbei"
 				_wurzel.visible = false
 

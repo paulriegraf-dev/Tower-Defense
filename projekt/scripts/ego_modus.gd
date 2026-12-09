@@ -127,6 +127,9 @@ var _lade_voll_ms := -100000       # 19.11.: wann der Ladestrahl voll geladen wa
 var _lanze_rest := 0.0
 var _wirbel := 0.0               # 18.11.: Wirbelring – Anlauf des Dauerfeuers 0..1
 var _brand_zaehler := 0           # 7.12. (Ringe): Pistolentreffer seit dem letzten Brandfeld (Brandring "brand_jeder")
+var _syn_schutz_bis := 0          # 9.12. (Ringsynergien): ms – bis dahin _syn_schutz weniger Schaden (Blitzschild)
+var _syn_schutz := 0.0
+var _kimme_zaehler := 0           # 9.12.: Brakks Signatur „Lichtkimme“ – Pistolentreffer seit dem letzten Doppeltreffer
 var _terminal: Control = null    # 18.11.: Lichtterminal (Ringe kaufen)
 var _knoepfe: Array = []         # [Rect2, Callable] – Schaltflächen im Terminal
 var _hand_zeigen := 0.0           # 18.11.: so lange (s) hebt Brakk die Ringhand (Mausrad, [C])
@@ -1165,6 +1168,12 @@ func _auto_zielen() -> void:
 ## 20.11. (Paul): Trefferpunkt eines Ziels in 3D. Befehl-24-Ziele (Turmkern, Fabrik, HQ) geben über Metadaten Höhe und
 ## Größe vor – der Turmkern sitzt oben im Turm und ist größer als eine Figur.
 func _ziel_mitte(g: Gegner) -> Vector3:
+	if g is Order24.TechnoZiel:
+		# 9.12. (Paul: Sonde 7 als Boss „kaum zu treffen“): schwebende Figur – Mitte jetzt aus ihrer eigenen, laufenden Höhe
+		# (die Zielliste wird nur alle paar Schritte gepflegt, die Höhe hinkte dort bis zu zwei Felder hinterher)
+		var e := (g as Order24.TechnoZiel).einheit
+		if e != null and is_instance_valid(e) and e.has_meta("grund_bezug"):
+			return _zu3d(e.position, float(e.get_meta("grund_bezug")) + float(e.get_meta("treffer_mitte", 0.42)) + float(e.get_meta("hebt_ab", 0.0)))
 	return _zu3d(g.position, (hd.H if hd.ist_hoch(karte.zelle_bei(g.position)) else 0.0) + float(g.get_meta("treffer_hoehe", 0.42)))
 
 
@@ -1293,6 +1302,8 @@ func _schiess() -> void:
 		nr += 1
 		if not is_instance_valid(g) or g._tot:
 			continue
+		if nr > 1 and g.markiert > 0.0 and RingSynergie.paar(f, "praezision"):
+			durch_anteil = 1.0   # 9.12. (Ringsynergien): Paar „Präzision“ – Markierte nehmen den Durchschuss voll
 		if _ist_fabrik_ziel(g):
 			_funke(von + r * (float(e[0]) - 0.08), 0.18)   # 25.11.: Trefferfunken knapp vor der Wand
 		spiel.brakk_quelle = "pistole" if nr == 1 else "ring"   # 19.11.: Schaden nach Quelle
@@ -1301,6 +1312,18 @@ func _schiess() -> void:
 		if tumble_ziel:
 			spiel.brakk_quelle = "tumble"
 			schaden *= float(BrakkFortschritt.TUMBLE_SCHUSS["mal_gross" if BrakkFortschritt.gross(g) else "mal"])
+		if nr == 1 and RingSynergie.signatur(f):
+			# 9.12. (Ringsynergien): Signatur „Lichtkimme“ – jeder N-te Treffer doppelt und markiert
+			var sig := RingSynergie.signatur_daten("brakk")
+			_kimme_zaehler += 1
+			if _kimme_zaehler >= int(sig["jeder"]):
+				_kimme_zaehler = 0
+				schaden *= float(sig["mal"])
+				if g.markiert <= 0.0 or g.markiert_brakk:
+					g.markier_faktor = maxf(g.markier_faktor if g.markiert > 0.0 else 1.0, float(BrakkFortschritt.RINGE["markierung"]["brakk_stufen"][0]["mark_bonus"]))
+					g.markiert_brakk = true
+				g.markiert = maxf(g.markiert, float(sig["mark_sek"]))
+				_funke(von + r * float(e[0]), 0.22, Einheit.ABZEICHEN.get("markierung", Color.WHITE))
 		g.nimm_schaden(schaden)
 		treffer_zahl += 1
 		_ring_treffer(g, schaden)
@@ -1822,6 +1845,8 @@ func _ring_treffer(g: Gegner, schaden: float) -> void:
 		if _brand_zaehler >= brand_jeder:
 			_brand_zaehler = 0
 			BrakkBrand.lege(spiel, g.position, Werte.ZELLE * 0.5, schaden * float(f.brakk_wert("brand_anteil", 0.2)), bool(f.brakk_wert("brand_heilsperre", false)))
+			if g.gebremst > 0.0 and RingSynergie.paar(f, "dampf"):
+				dampf(g.position, RingSynergie.paar_daten("brakk", "dampf"))   # 9.12. (Ringsynergien): Paar „Dampf“
 	var spruenge := int(f.brakk_wert("spruenge", 0))
 	if spruenge > 0:
 		_brakk_sprung(g, spruenge, schaden * float(f.brakk_wert("sprung_anteil", 0.6)))
@@ -2156,6 +2181,8 @@ func _heize(seite: int) -> void:
 		return   # 19.11.: Zeitlupe mit Glutstrahlring – keine Überhitzung
 	var f := brakk.fortschritt
 	var mal := f.hitze_faktor() if f != null else 1.0
+	if f != null and _wirbel > 0.5 and RingSynergie.paar(f, "kaltlauf"):
+		mal *= float(RingSynergie.paar_daten("brakk", "kaltlauf")["heizen"])   # 9.12. (Ringsynergien): Paar „Kaltlauf“
 	if Werte.BRAKK_HITZE_GETEILT:
 		_heize_geteilt(seite, mal)
 		return
@@ -2314,10 +2341,54 @@ func _brakk_sprung(erstes: Gegner, spruenge: int, schaden: float) -> void:
 			return
 		spiel.effekte.strahl(punkt, bester.position, Einheit.ABZEICHEN["abpraller"], 2.0)
 		spiel.flaechenschaden(bester.position, Werte.ZELLE * 0.4, schaden, Einheit.ABZEICHEN["abpraller"])
+		if i == 0:
+			_blitz_gesprungen(punkt)   # 9.12. (Ringsynergien): Paar „Blitzschild“
 		if bester._tot:
 			_kill(bester)
 		getroffen.append(bester)
 		punkt = bester.position
+
+
+## 9.12. (Ringsynergien): ein Blitz ist gesprungen – Brakk: Paar „Blitzschild“ (kurz weniger Schaden), Helden: ihr Kit.
+func _blitz_gesprungen(von: Vector2) -> void:
+	if kit != null:
+		kit.blitz_gesprungen(von)
+		return
+	var f := brakk.fortschritt
+	if RingSynergie.paar(f, "blitzschild"):
+		var d := RingSynergie.paar_daten("brakk", "blitzschild")
+		syn_schutz_fuer(float(d["sek"]), float(d["schutz"]))
+
+
+## 9.12. (Ringsynergien): zusätzlicher Schutz aus Paaren (Kommandant.nimm_schaden).
+func syn_schutz() -> float:
+	return _syn_schutz if Time.get_ticks_msec() < _syn_schutz_bis else 0.0
+
+
+func syn_schutz_fuer(sek: float, anteil: float) -> void:
+	if Time.get_ticks_msec() >= _syn_schutz_bis or anteil >= _syn_schutz:
+		_syn_schutz = anteil
+	_syn_schutz_bis = maxi(_syn_schutz_bis, Time.get_ticks_msec() + int(sek * 1000.0))
+	spiel.effekte.welle(brakk.position, Werte.ZELLE * 0.6, Einheit.ABZEICHEN.get("bollwerk", Color.WHITE), "heil", 0.4)
+
+
+## 9.12. (Ringsynergien): Dampfwolke – alle im Umkreis gebremst (Paar „Dampf“).
+func dampf(p: Vector2, d: Dictionary) -> void:
+	var r := float(d["radius"]) * Werte.ZELLE
+	spiel.effekte.welle(p, r, Color("e8f4ff"), "frost", 0.6)
+	for g: Gegner in spiel.ego_gegner():
+		if is_instance_valid(g) and not g._tot and g.position.distance_to(p) <= r:
+			g.gebremst = maxf(g.gebremst, float(d["bremse"]))
+
+
+## 9.12. (Ringsynergien): Truppenbezug – Faktor auf die Feuerpause einer eigenen Truppe (Einheit, 1 = keiner).
+func truppen_takt(e: Einheit) -> float:
+	if kit != null:
+		return kit.truppen_takt(e)
+	var d := RingSynergie.truppen("brakk")
+	if d.is_empty() or e.truppe_typ != str(d["typ"]) or e.position.distance_to(brakk.position) > float(d["radius"]) * Werte.ZELLE:
+		return 1.0
+	return 1.0 / (1.0 + float(d["takt"]))
 
 
 ## Gelring aktiv: gebremste Gegner (von Brakk, Gel-Fabriken oder der Gel-Säule) nehmen mehr Schaden von Brakk.

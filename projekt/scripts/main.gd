@@ -527,6 +527,10 @@ func _setze_anfuehrer(id: String) -> void:
 	_protokoll["anfuehrer"] = Werte.anfuehrer
 	_merke_code()   # 20.11.
 	leben = Werte.start_leben()
+	# 9.12. (Paul: „Perks von Irrtürmer, aber Sonde 7 oder Brakk als Held“): die Bauleiste entstand schon vor der Wahl im
+	# Startmenü – mit dem Anführer der vorigen Partie (Figur [8], PliPlop, Truppenturm, MG-Nest). Jetzt neu aufbauen.
+	if _hud != null and is_instance_valid(_hud):
+		_hud.baue_kacheln()
 
 
 ## 20.11.: Anführer nur per Entwicklercode frei → Flag im Partieprotokoll: keine Rangliste, keine Phantome.
@@ -4447,7 +4451,7 @@ func gegner_am_ziel(g: Gegner) -> void:
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # 18.11.: für die Niederlage-Tafel
 	leben -= 1
 	if paul != null:
-		paul.einbruch()   # 8.12. (Paul): Plünderung
+		paul.einbruch(g)   # 8.12. (Paul): Plünderung; 9.12.: gepfändete Gegner plündern nicht
 	if ego != null:
 		ego.einbruch(g.position)   # 22.11. (Paul): Einbruch in der Ego-Sicht deutlich anzeigen
 	else:
@@ -4741,7 +4745,7 @@ func pliplop_zahl() -> int:
 func kosten_bei(z: Vector2i, typ: int) -> int:
 	var preis := kosten(typ)
 	if typ == Karte.TURM and karte.ausbau.get(z, Karte.FREI) != Karte.TURM and karte.turm_form(z) == "pliplop":
-		return maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # 20.11. (Paul): PliPlop 3cK; 8.12. (F2): steigend 100/500/1200
+		return maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # 20.11. (Paul): PliPlop 3cK; 8.12. (F2): steigend; 9.12.: 100, dann je PliPlop das Doppelte
 	if typ == Karte.WALL and preis > 0 and karte.boden.get(z, "") == "ruine":
 		return mini(preis, Werte.RUINE_KOSTEN_WALL)
 	return preis
@@ -4926,6 +4930,7 @@ func reisse_ab(z: Vector2i) -> bool:
 		return false
 	var zurueck := erstattung(z)
 	Auftraege.zaehle(auftrag, "abriss:" + ("turm" if karte.ausbau.get(z, Karte.FREI) == Karte.TURM else str(BAU_NAMEN.get(karte.inhalt(z), ""))))   # 20.11.
+	Auftraege.zaehle(auftrag, "erstattet", zurueck)   # 9.12. (Paul): Ausgaben-Aufträge zählen netto
 	_notiere({"a": "abriss", "x": z.x, "y": z.y})
 	_schliesse_fabrikmenue()
 	_abriss_merk = Karte.KEINE
@@ -5415,6 +5420,9 @@ func waehle_turm(art: String) -> void:
 	if not alles_frei():
 		melde("Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE)
 		return
+	if not Werte.turmart_erlaubt(art):
+		melde(tr("%s baut diesen Turm nicht.") % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", "")), 3.0)   # 9.12. (Paul)
+		return
 	if werkzeug == Karte.TURM and turm_wunsch == art:
 		werkzeug = Karte.FREI
 		turm_wunsch = ""
@@ -5869,7 +5877,7 @@ func _werkzeug_tipp(typ: int) -> String:
 			return "Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg."
 		Karte.TURM:
 			if turm_wunsch == "pliplop":
-				return "PliPlop 3cK (%s + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Höchstens %d." % [str(maxi(0, Werte.pliplop_preis(pliplop_zahl()))) if Werte.pliplop_preis(pliplop_zahl()) >= 0 else "max", Werte.PLIPLOP_MAX]
+				return "PliPlop 3cK (%d + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Jeder weitere kostet das Doppelte." % maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # 9.12. (Paul): ohne Deckel
 			if turm_wunsch == "truppen":
 				return "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)." % Werte.KOSTEN_TURM
 			if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):   # 25.11. (N1)

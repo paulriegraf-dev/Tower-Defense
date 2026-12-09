@@ -25,11 +25,16 @@ const PERKS := {
 	"koffertraeger": {"name": "Kofferträger", "text": "Der Push-Koffer schiebt weiter und breiter.", "symbol": "P"},
 	"steuertrick": {"name": "Steuertrick", "text": "Plünderung bei Durchbrüchen nur halb so stark.", "symbol": "T"},
 	"versicherung": {"name": "Lebensversicherung", "text": "Sofort +2 Leben (bis zum Start-Leben).", "symbol": "L"},
+	"kettenwette": {"name": "Kettenwette", "text": "Eine Akte mehr. Alle Akten der Runde hängen zusammen: Lohn ×1,5 / ×2 / ×3 – nur, wenn alle klappen.", "symbol": "&"},
 }
-const KAPSELN := [
-	["waelle", 4], ["stellung", 3], ["gold", 4], ["turbo", 3], ["muenzregen", 3], ["marke", 2], ["niete", 2], ["konfetti", 2],
-]
-
+## 8.12. (Paul): jeder Perk ist ein Teil von Pauls Outfit (Gegenstand assets/neu/anfuehrer/paul_teile/<id>.png).
+## Reihenfolge = Zeichenreihenfolge (hinten nach vorn).
+const TEIL_REIHE: Array[String] = ["grossbaustelle", "grosskunde", "schwarzarbeit", "goldkugeln", "glueckspilz", "trinkgeld",
+	"zinseszins", "koffertraeger", "versicherung", "steuertrick", "mischmeister", "werbedeal", "kettenwette"]
+const TEIL_NAMEN := {"werbedeal": "Sponsor-Cap", "mischmeister": "Karte hinterm Ohr", "steuertrick": "Sonnenbrille",
+	"versicherung": "Herz-Pflaster", "grosskunde": "Goldkrawatte", "glueckspilz": "Pilz-Anstecker", "goldkugeln": "Patronengurt",
+	"schwarzarbeit": "Warnweste", "zinseszins": "Golduhr", "trinkgeld": "Bauchtasche", "grossbaustelle": "Bauplan-Rucksack",
+	"koffertraeger": "Goldkoffer", "kettenwette": "Wettschein-Bündel"}
 const BAU := 0                  # main.Phase.BAU
 const KAMPF := 1                # main.Phase.KAMPF
 
@@ -41,6 +46,18 @@ var perks := {}                 # id -> Anzahl
 var perk_offen := 0             # noch zu wählende Beförderungen
 var perk_angebot: Array = []    # drei Perk-Kennungen zur Wahl
 var angebot: Array = []         # Auftragskarten (Format wie Auftraege-Liste)
+var kredit := {}                # 9.12.: laufender Kredit {"schuld": Gold, "faellig": Runde} ({} = keiner)
+var kredit_genommen := false    # in dieser Bauphase schon geliehen
+var glitzer := {}               # 9.12.: Zelle -> Träger (glitzernder Erdwall; Truppe/Turm darauf macht mehr Schaden)
+var glitzer_frei := 0           # Glitzer-Staub, der noch verteilt werden darf
+var kapsel_zahl := 0            # Züge in dieser Bauphase
+var kapsel_pech := 0            # gewöhnliche Kapseln in Folge
+var _gepfaendet := {}           # Gegner-ID -> true (Inkassobüro)
+var _maut := {}                 # Gegner-ID -> true (hat schon gezahlt)
+var _maut_zahl := 0
+var _konfetti := {}             # Gegner-ID -> true (hat schon getanzt)
+var _glitzer_tex: Texture2D = null
+var strang := {}                # 9.12.: laufender Auftragsstrang {"id", "kapitel", "weiter"} ({} = keiner)
 var wahl_rest := 0              # so viele Karten darf Paul in dieser Bauphase noch nehmen
 var misch_zahl := 0             # so oft in dieser Bauphase neu gemischt
 var gold_faktor := 1.0          # Goldene Munition dieser Welle (Faktor auf eigenen Schaden)
@@ -80,8 +97,16 @@ func bauphase() -> void:
 	spiel.auftrag = Auftraege.paket(spiel)
 	misch_zahl = 0
 	kapsel_gratis = true
+	kapsel_zahl = 0
+	kredit_genommen = false
 	_gepluendert.clear()
 	_geguckt.clear()
+	_gepfaendet.clear()
+	_maut.clear()
+	_konfetti.clear()
+	if kombi("bauloewe"):
+		glitzer_frei += 1
+		spiel.melde(tr("Baulöwe: ein Glitzer-Staub ([8] → Kapselautomat oder Klick im Laden)."), 4.0)
 	if int(perks.get("schwarzarbeit", 0)) > 0:
 		spiel.freie_stellungen += int(perks["schwarzarbeit"])
 	if int(perks.get("grossbaustelle", 0)) > 0:
@@ -91,8 +116,12 @@ func bauphase() -> void:
 	wahl_rest = 0
 	if not (spiel.auftrag as Dictionary).is_empty():
 		wahl_rest = 2 if int(spiel.welle) >= Werte.PAUL_ZWEI_AB else 1
+		if int(perks.get("kettenwette", 0)) > 0:   # 9.12.: eine Akte mehr je Stufe, alle hängen zusammen
+			wahl_rest += int(perks["kettenwette"])
+			spiel.auftrag["kette"] = true
+		_strang_weiter()
 		_mischen()
-		tafel.koffer_auf()
+		tafel.koffer_auf(true)   # Paul wirft den Koffer
 	elif perk_offen > 0:
 		tafel.perks_auf()
 
@@ -105,7 +134,7 @@ func nach_laden() -> void:
 func welle_beginnt() -> void:
 	tafel.zu()
 	platzieren = ""
-	var schritte := floorf(float(spiel.budget) / float(Werte.PAUL_GOLD_SCHRITT))
+	var schritte := floorf(float(int(spiel.budget) + (schwein if kombi("bling") else 0)) / float(Werte.PAUL_GOLD_SCHRITT))
 	gold_faktor = 1.0 + schritte * Werte.PAUL_GOLD_JE * (1.0 + 0.5 * int(perks.get("goldkugeln", 0)))
 	if bool(buff.get("turbo", false)):
 		gold_faktor *= 1.25
@@ -116,34 +145,22 @@ func welle_beginnt() -> void:
 ## Rundenende (überstanden): Wette, Sparschwein, Buffs, Beförderung.
 func runde_ende(verloren: int, kampf_sek: float) -> void:
 	var zeilen: Array = []
-	if not wette.is_empty():
-		var gewonnen := false
-		match str(wette["id"]):
-			"leben":
-				gewonnen = verloren == 0
-			"cp":
-				gewonnen = not karte.cp_feind.has(true)
-			"schnell":
-				gewonnen = kampf_sek < 75.0
-		if gewonnen:
-			var aus := roundi(float(wette["einsatz"]) * float(wette["quote"]))
-			spiel.budget += aus
-			zeilen.append(tr("Wette gewonnen: +%d") % aus)
-			tafel.stempel(tr("GEWONNEN"), Color("ffd34d"))
-		else:
-			zeilen.append(tr("Wette verloren (−%d)") % int(wette["einsatz"]))
-		wette = {}
 	if bauten.values().has("schwein") and schwein > 0:
-		var z := roundi(schwein * Werte.PAUL_SCHWEIN_ZINS)
+		var z := roundi(schwein * schwein_zins())
 		schwein += z
 		zeilen.append(tr("Sparschwein +%d (jetzt %d)") % [z, schwein])
+	if not kredit.is_empty() and int(spiel.welle) >= int(kredit["faellig"]):
+		zeilen.append(_kredit_faellig())
 	buff.clear()
 	if not zeilen.is_empty():
 		spiel.melde("Paul: " + " · ".join(PackedStringArray(zeilen)) + ".", 6.0, "geld")
 
 
 ## Ein Gegner ist durch: das Konto wird geplündert.
-func einbruch() -> void:
+func einbruch(g: Gegner = null) -> void:
+	if g != null and _gepfaendet.has(g.get_instance_id()):
+		spiel.melde(tr("Gepfändet: keine Plünderung."), 2.0)
+		return
 	var anteil := Werte.PAUL_PLUENDERUNG * (0.5 if int(perks.get("steuertrick", 0)) > 0 else 1.0)
 	var weg := roundi(int(spiel.budget) * anteil)
 	if weg > 0:
@@ -155,6 +172,13 @@ func einbruch() -> void:
 func gegner_besiegt(g: Gegner, praemie: int) -> void:
 	if bool(buff.get("konfetti", false)):
 		spiel.effekte.flaeche(g.position, Werte.ZELLE * 0.5, [Color("c21dc1"), Color("70d0da"), Color("f0c040")][randi() % 3])
+	var mehr := 0.0
+	if bool(buff.get("goldrausch", false)):
+		mehr += 1.0
+	if _im_inkasso(g.position):
+		mehr += float(Werte.PAUL_INKASSO[bau_stufe() - 1][1])
+	if mehr > 0.0 and praemie > 0:
+		spiel._praemie_gutschreiben(roundi(praemie * mehr), g.position)
 	if spiel.kommandant == null or not (spiel.kommandant.kit is FigurPaul) or praemie <= 0:
 		return
 	var kg: Dictionary = Werte.FIGUR_PAUL["kleingeld"]
@@ -172,7 +196,66 @@ func gegner_besiegt(g: Gegner, praemie: int) -> void:
 
 ## Faktor auf eigenen Schaden (gegner.gd, nimm_schaden).
 func faktor() -> float:
-	return gold_faktor if spiel.phase == KAMPF else 1.0
+	if spiel.phase != KAMPF:
+		return 1.0
+	var f := gold_faktor
+	if not glitzer.is_empty():   # 9.12.: Shiny – Turm auf dem Wall bzw. Truppe in der Stellung darauf
+		var z: Vector2i = spiel.schadensobjekt if str(spiel.schadensquelle).begins_with("turm:") else Karte.KEINE
+		if z == Karte.KEINE and spiel.schuetze is Einheit and is_instance_valid(spiel.schuetze) and (spiel.schuetze as Einheit).in_stellung():
+			z = (spiel.schuetze as Einheit).posten_zelle
+		if z != Karte.KEINE and glitzer.has(karte.haupt(z)):
+			f *= Werte.PAUL_GLITZER
+	return f
+
+
+## 9.12.: Bau-Stufe 1–3 nach Pauls Titel.
+func bau_stufe() -> int:
+	var n := 1
+	for ab: int in Werte.PAUL_BAU_STUFEN:
+		if stufe >= ab:
+			n += 1
+	return n
+
+
+func bau_name(art: String) -> String:
+	return tr(str(Werte.PAUL_BAU_NAMEN[art][bau_stufe() - 1]))
+
+
+## 9.12.: Outfit-Kombination aktiv (beide Teile getragen)?
+func kombi(id: String) -> bool:
+	for teil: String in Werte.PAUL_KOMBIS[id]["teile"]:
+		if int(perks.get(teil, 0)) <= 0:
+			return false
+	return true
+
+
+## Kombinationen, zu denen `perk` gehört: [[id, Partner-Teil], …].
+static func kombis_mit(perk: String) -> Array:
+	var aus: Array = []
+	for id: String in Werte.PAUL_KOMBIS:
+		var teile: Array = Werte.PAUL_KOMBIS[id]["teile"]
+		if teile.has(perk):
+			aus.append([id, str(teile[1 - teile.find(perk)])])
+	return aus
+
+
+func _im_inkasso(p: Vector2) -> bool:
+	for z: Vector2i in bauten:
+		if str(bauten[z]) == "inkasso" and p.distance_to(karte.mitte(z)) <= float(Werte.PAUL_INKASSO[bau_stufe() - 1][0]) * Werte.ZELLE:
+			return true
+	return false
+
+
+## Sparschwein: Zins nach Lage – Anteil des Wegs vom eigenen HQ zum Gegner-HQ (Luftlinie), dazu die Bau-Stufe.
+func schwein_zins() -> float:
+	for z: Vector2i in bauten:
+		if str(bauten[z]) == "schwein":
+			var hinten := Vector2(z - karte.basis).length()
+			var vorn := Vector2(z - Werte.ANGRIFFS_ZELLE).length()
+			var f := hinten / maxf(1.0, hinten + vorn)
+			f = clampf((f - 0.15) / 0.7, 0.0, 1.0)
+			return lerpf(float(Werte.PAUL_SCHWEIN_ZINS[0]), float(Werte.PAUL_SCHWEIN_ZINS[1]), f) + float(Werte.PAUL_SCHWEIN_STUFE[bau_stufe() - 1])
+	return 0.0
 
 
 func lohn_mal() -> float:
@@ -182,23 +265,50 @@ func lohn_mal() -> float:
 ## Ein Auftrag ist erfüllt: Marken, Stempel, ggf. Beförderung.
 func erfuellt(a: Dictionary) -> void:
 	marken += int(Werte.PAUL_MARKEN[clampi(int(a["stufe"]), 0, 3)])
-	tafel.stempel(tr("ERLEDIGT"), Color(str(Auftraege.STUFEN[int(a["stufe"])]["farbe"])))
+	tafel.stempel(tr("ERLEDIGT"), Color("257c4e"), false, int(a["stufe"]), tr(str(a.get("name", ""))))
 	_befoerdern()
 
 
-func verfehlt(_a: Dictionary) -> void:
-	tafel.stempel(tr("VERFEHLT"), Color("ff5a6e"), true)
+func verfehlt(a: Dictionary) -> void:
+	tafel.stempel(tr("VERFEHLT"), Color("c8322e"), true, int(a.get("stufe", 0)), tr(str(a.get("name", ""))))
 
 
 func marken_ziel() -> int:
-	return int(Werte.PAUL_BEFOERDERUNG[mini(stufe, Werte.PAUL_BEFOERDERUNG.size() - 1)]) + 2 * maxi(0, stufe - Werte.PAUL_BEFOERDERUNG.size() + 1)
+	return marken_ziel_fuer(stufe)
+
+
+static func marken_ziel_fuer(s: int) -> int:
+	return int(Werte.PAUL_BEFOERDERUNG[mini(s, Werte.PAUL_BEFOERDERUNG.size() - 1)]) + 2 * maxi(0, s - Werte.PAUL_BEFOERDERUNG.size() + 1)
+
+
+## Marken insgesamt seit Rundenbeginn der Partie (für die Stempelkarte).
+func marken_gesamt() -> int:
+	var n := marken
+	for i in stufe:
+		n += marken_ziel_fuer(i)
+	return n
+
+
+## 9.12.: Karriere-Titel je Stufe (nur Anzeige). Nach dem letzten zählt er weiter („Großinvestor 2“ …).
+const TITEL := ["Praktikant", "Azubi", "Werkstudent", "Sachbearbeiter", "Teamleiter", "Abteilungsleiter", "Bereichsleiter",
+	"Direktor", "Vorstand", "CEO", "Aufsichtsrat", "Großinvestor"]
+
+
+static func titel(s: int) -> String:
+	if s < TITEL.size():
+		return TranslationServer.translate(TITEL[s])
+	return "%s %d" % [TranslationServer.translate(TITEL[-1]), s - TITEL.size() + 2]
 
 
 func _befoerdern() -> void:
+	var vorher := bau_stufe()
 	while marken >= marken_ziel():
 		marken -= marken_ziel()
 		stufe += 1
 		perk_offen += 1
+	if bau_stufe() != vorher and not bauten.is_empty():
+		_bilder_neu()
+		spiel.melde(tr("Pauls Bauten steigen auf Stufe %d.") % bau_stufe(), 5.0, "geld")
 	if perk_offen > 0 and perk_angebot.is_empty():
 		_perks_ziehen()
 		if spiel.phase == BAU and not tafel.offen():
@@ -238,7 +348,8 @@ func karten_zahl() -> int:
 func misch_preis() -> int:
 	if int(perks.get("mischmeister", 0)) > 0 and misch_zahl == 0:
 		return 0
-	return int(Werte.PAUL_MISCHEN[0]) + int(Werte.PAUL_MISCHEN[1]) * int(spiel.welle)
+	var preis := int(Werte.PAUL_MISCHEN[0]) + int(Werte.PAUL_MISCHEN[1]) * int(spiel.welle)
+	return preis / 2 if kombi("vertreter") else preis
 
 
 func _mischen() -> void:
@@ -246,6 +357,65 @@ func _mischen() -> void:
 	for l: Dictionary in (spiel.auftrag["liste"] as Array):
 		ohne.append(str(l["id"]))
 	angebot = Auftraege.angebot(spiel, karten_zahl(), ohne, float(perks.get("glueckspilz", 0)))
+	# 9.12.: Ab und zu liegt der Anfang eines Strangs im Koffer (nur, wenn keiner läuft; nur beim ersten Mischen der
+	# Bauphase – Neu mischen würfelt keinen Strang herbei)
+	if strang.is_empty() and misch_zahl == 0 and int(spiel.welle) >= Werte.PAUL_STRANG_AB and not angebot.is_empty() and Zufall.f() < Werte.PAUL_STRANG_CHANCE:
+		var ids := Auftraege.STRAENGE.keys()
+		ids.shuffle()
+		for id: String in ids:
+			var lauf := Auftraege.strang_karte(spiel, id, 0)
+			if not lauf.is_empty() and not ohne.has(str(lauf["id"])) and not angebot.any(func(l: Dictionary) -> bool: return str(l["id"]) == str(lauf["id"])):
+				angebot[angebot.size() - 1] = lauf
+				break
+
+
+## 9.12.: Läuft ein Strang und ist das letzte Kapitel erfüllt, liegt das nächste sicher dabei (ohne Wahl).
+func _strang_weiter() -> void:
+	if strang.is_empty() or not bool(strang.get("weiter", false)):
+		return
+	var lauf := Auftraege.strang_karte(spiel, str(strang["id"]), int(strang["kapitel"]))
+	var name_ := tr(str(Auftraege.STRAENGE[str(strang["id"])]["name"]))
+	if lauf.is_empty():
+		spiel.melde(tr("Strang %s: das nächste Kapitel wartet, bis es machbar ist.") % name_, 5.0)
+		return
+	strang["weiter"] = false
+	(spiel.auftrag["liste"] as Array).append(lauf)
+	spiel.melde(tr("Strang %s – Kapitel %d/%d liegt bei: %s.") % [name_, int(strang["kapitel"]) + 1, strang_laenge(), tr(str(Auftraege.eintrag(str(lauf["id"]))["name"]))], 6.0, "geld")
+
+
+func strang_laenge() -> int:
+	return (Auftraege.STRAENGE.get(str(strang.get("id", "")), {"kapitel": []})["kapitel"] as Array).size()
+
+
+## 9.12.: Ein Strang-Kapitel ist entschieden (aus Auftraege.pruefe). Gibt einen Zusatz für die Meldung zurück.
+func strang_kapitel(lauf: Dictionary, ok: bool) -> String:
+	var id := str(lauf.get("strang", ""))
+	var st: Dictionary = Auftraege.STRAENGE.get(id, {})
+	if st.is_empty():
+		return ""
+	var k := int(lauf.get("kapitel", 0))
+	var name_ := tr(str(st["name"]))
+	if not ok:
+		strang = {}
+		spiel.melde(tr("Strang %s abgerissen.") % name_, 5.0)
+		return ""
+	if k + 1 < (st["kapitel"] as Array).size():
+		strang = {"id": id, "kapitel": k + 1, "weiter": true}
+		return tr("Strang %s: Kapitel %d/%d geschafft") % [name_, k + 1, (st["kapitel"] as Array).size()]
+	# Finale
+	strang = {}
+	var f: Dictionary = st["finale"]
+	var s: Dictionary = f.get("sach", {})
+	if s.has("fabrik"):
+		spiel.gratis_fabriken += int(s["fabrik"])
+	if s.has("waelle"):
+		spiel.freie_waelle += int(s["waelle"])
+	if s.has("leben"):
+		spiel.leben = mini(Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))
+	marken += int(f.get("marken", 0))
+	tafel.stempel(tr("GESCHAFFT"), Color("c9952e"), false, 3, name_)
+	_befoerdern()
+	return tr("Strang %s geschafft: %s, +%d Marken") % [name_, Auftraege.sach_text({"sach": s}), int(f.get("marken", 0))]
 
 
 func neu_mischen() -> String:
@@ -264,7 +434,10 @@ func neu_mischen() -> String:
 func karte_nehmen(i: int) -> void:
 	if i < 0 or i >= angebot.size() or wahl_rest <= 0 or (spiel.auftrag as Dictionary).is_empty():
 		return
-	(spiel.auftrag["liste"] as Array).append(angebot[i])
+	var lauf: Dictionary = angebot[i]
+	(spiel.auftrag["liste"] as Array).append(lauf)
+	if lauf.has("strang"):   # 9.12.: Strang beginnt
+		strang = {"id": str(lauf["strang"]), "kapitel": 0, "weiter": false}
 	angebot.remove_at(i)
 	wahl_rest -= 1
 	if wahl_rest <= 0:
@@ -354,6 +527,8 @@ func belegt(z: Vector2i) -> bool:
 
 
 func _setzen(z: Vector2i) -> String:
+	if platzieren == "glitzer":
+		return _glitzer_setzen(z)
 	if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.posten.has(z) or bauten.has(z):
 		return tr("Pauls Bauten stehen auf einem freien Erdwall (ohne Stellung, Turm, Tor).")
 	var preis := int(Werte.PAUL_LADEN[platzieren]["preis"])
@@ -375,7 +550,7 @@ func _bild(z: Vector2i) -> void:
 	var traeger := Node2D.new()   # Ort und Wall-Höhe für die HD-Ansicht
 	traeger.position = karte.mitte(z) + Vector2(0, 8)
 	var s := Sprite2D.new()
-	s.texture = load(str(Werte.PAUL_LADEN[bauten[z]]["bild"]))
+	s.texture = bau_bild(str(bauten[z]))
 	s.offset = Vector2(0, -24)
 	s.scale = Vector2.ONE * 1.3
 	traeger.add_child(s)
@@ -383,9 +558,122 @@ func _bild(z: Vector2i) -> void:
 	_bilder[z] = traeger
 
 
+## Bild eines Baus auf der aktuellen Bau-Stufe (paul_x.png, paul_x_2.png, paul_x_3.png; fehlt eins, das darunter).
+func bau_bild(art: String) -> Texture2D:
+	var grund := str(Werte.PAUL_LADEN[art]["bild"])
+	for n in range(bau_stufe(), 1, -1):
+		var pfad := grund.replace(".png", "_%d.png" % n)
+		if ResourceLoader.exists(pfad):
+			return load(pfad)
+	return load(grund)
+
+
+func _bilder_neu() -> void:
+	for z: Vector2i in _bilder.keys():
+		if is_instance_valid(_bilder[z]):
+			(_bilder[z] as Node).queue_free()
+	_bilder.clear()
+	_bauten_zeigen()
+	for z: Vector2i in bauten:
+		spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.8, Color("ffd34d"))
+
+
 func _bauten_zeigen() -> void:
 	for z: Vector2i in bauten:
 		_bild(z)
+	for z: Vector2i in glitzer.keys():
+		_glitzer_bild(z)
+
+
+# ------------------------------------------------------------------ Glitzer (Shiny)
+
+func glitzer_verteilen() -> void:
+	if glitzer_frei <= 0:
+		return
+	platzieren = "glitzer"
+	tafel.zu()
+	spiel.melde(tr("Glitzer-Staub (%d): auf einen eigenen Erdwall, eine Stellung oder einen Turm klicken. Rechtsklick: später.") % glitzer_frei, 6.0)
+
+
+func _glitzer_setzen(z: Vector2i) -> String:
+	z = karte.haupt(z)
+	if karte.inhalt(z) != Karte.WALL or bauten.has(z):
+		return tr("Glitzer-Staub wirkt auf Erdwälle (mit oder ohne Stellung oder Turm).")
+	if glitzer.has(z):
+		return tr("Der glitzert schon.")
+	glitzer[z] = null
+	_glitzer_bild(z)
+	glitzer_frei -= 1
+	Ton.am_ort(spiel, "ui-achievement", karte.mitte(z))
+	spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.7, Color("ffd66b"))
+	if glitzer_frei <= 0:
+		platzieren = ""
+	return tr("Glitzert! Was darauf steht, macht +%d %% Schaden.") % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0)
+
+
+func _glitzer_bild(z: Vector2i) -> void:
+	if glitzer.get(z) != null and is_instance_valid(glitzer[z]):
+		return
+	if _glitzer_tex == null:   # kleiner Stern
+		var im := Image.create(5, 5, false, Image.FORMAT_RGBA8)
+		for i in 5:
+			im.set_pixel(2, i, Color("ffd66b"))
+			im.set_pixel(i, 2, Color("ffd66b"))
+		im.set_pixel(2, 2, Color.WHITE)
+		_glitzer_tex = ImageTexture.create_from_image(im)
+	var traeger := Node2D.new()
+	traeger.position = karte.mitte(z) + Vector2(0, 9)
+	for i in 5:
+		var s := Sprite2D.new()
+		s.texture = _glitzer_tex
+		s.offset = [Vector2(-10, -6), Vector2(9, -12), Vector2(-3, -18), Vector2(12, -2), Vector2(-14, -16)][i]
+		s.scale = Vector2(3, 3) if i < 2 else Vector2(2, 2)
+		traeger.add_child(s)
+	spiel.figuren.add_child(traeger)
+	glitzer[z] = traeger
+
+
+# ------------------------------------------------------------------ Kredithai
+
+func kredit_betrag() -> int:
+	return maxi(50, roundi(Werte.wellen_bonus(int(spiel.welle)) * float(Werte.PAUL_KREDIT[bau_stufe() - 1][0]) / 25.0) * 25)
+
+
+func kredit_nehmen() -> String:
+	if not kredit.is_empty():
+		return tr("Erst den laufenden Kredit zurückzahlen.")
+	if kredit_genommen:
+		return tr("Heute schon geliehen.")
+	var b := kredit_betrag()
+	var schuld := roundi(b * float(Werte.PAUL_KREDIT[bau_stufe() - 1][1]) / 5.0) * 5
+	spiel.budget += b
+	kredit = {"schuld": schuld, "faellig": int(spiel.welle) + Werte.PAUL_KREDIT_RUNDEN - 1}
+	kredit_genommen = true
+	return tr("+%d Gold. Nach Runde %d sind %d fällig – sonst %d Leben weg.") % [b, int(kredit["faellig"]), schuld, Werte.PAUL_KREDIT_STRAFE]
+
+
+func kredit_zurueck() -> String:
+	if kredit.is_empty():
+		return ""
+	if int(spiel.budget) < int(kredit["schuld"]):
+		return tr("Dafür reicht das Budget nicht.")
+	spiel.budget -= int(kredit["schuld"])
+	kredit = {}
+	return tr("Kredit getilgt.")
+
+
+func _kredit_faellig() -> String:
+	var schuld := int(kredit["schuld"])
+	kredit = {}
+	if int(spiel.budget) >= schuld:
+		spiel.budget -= schuld
+		return tr("Kredit zurückgezahlt (−%d)") % schuld
+	var rest := schuld - int(spiel.budget)
+	spiel.budget = 0
+	var weg := mini(Werte.PAUL_KREDIT_STRAFE, maxi(0, int(spiel.leben) - 1))
+	spiel.leben -= weg
+	tafel.stempel(tr("VERFEHLT"), Color("c8322e"), true, 3, tr("Kredithai"))
+	return tr("Kredit geplatzt (%d fehlten): Konto leer, %d Leben weg") % [rest, weg]
 
 
 ## Wall weg (Sprenger, Abriss): der Bau ist verloren; das Sparschwein zahlt dann aus.
@@ -393,6 +681,11 @@ func _bauten_pruefen() -> void:
 	for z: Vector2i in bauten.keys():
 		if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z):
 			_entfernen(z, true)
+	for z: Vector2i in glitzer.keys():
+		if karte.inhalt(z) != Karte.WALL:
+			if glitzer[z] != null and is_instance_valid(glitzer[z]):
+				(glitzer[z] as Node).queue_free()
+			glitzer.erase(z)
 
 
 func _entfernen(z: Vector2i, zerstoert: bool) -> void:
@@ -425,65 +718,87 @@ func bau_klick(z: Vector2i) -> bool:
 	return true
 
 
+## 9.12.: Kapselautomat – Gratis-Züge je Bauphase (Bau-Stufe, Kombi „Zocker“), danach 40, 80, 160 …; drei Seltenheiten,
+## keine Nieten; nach PAUL_KAPSEL_PECH gewöhnlichen in Folge mindestens selten.
+func kapsel_gratis_rest() -> int:
+	return maxi(0, int(Werte.PAUL_KAPSEL_GRATIS[bau_stufe() - 1]) + (1 if kombi("zocker") else 0) - kapsel_zahl)
+
+
+func kapsel_preis() -> int:
+	if kapsel_gratis_rest() > 0:
+		return 0
+	var bezahlt := kapsel_zahl - int(Werte.PAUL_KAPSEL_GRATIS[bau_stufe() - 1]) - (1 if kombi("zocker") else 0)
+	return Werte.PAUL_KAPSEL_PREIS * int(pow(2.0, bezahlt))
+
+
+var kapsel_letzte := 0   # Seltenheit der letzten Kapsel (für die Tafel)
+
 func kapsel_ziehen() -> String:
-	var preis := 0 if kapsel_gratis else Werte.PAUL_KAPSEL_PREIS
+	var preis := kapsel_preis()
 	if int(spiel.budget) < preis:
 		return tr("Nicht genug Budget.")
 	spiel.budget -= preis
+	kapsel_zahl += 1
 	kapsel_gratis = false
-	var gew: Array = []
-	for k: Array in KAPSELN:
-		gew.append(k[1])
+	var gew: Array = (Werte.PAUL_KAPSEL_GEWICHTE[bau_stufe() - 1] as Array).duplicate()
+	if kapsel_pech >= Werte.PAUL_KAPSEL_PECH:
+		gew[0] = 0
+	var selten := _gewichtet(gew)
+	kapsel_pech = kapsel_pech + 1 if selten == 0 else 0
+	kapsel_letzte = selten
+	var inhalt: Array = Werte.PAUL_KAPSEL_INHALT[selten]
+	var art := str(inhalt[_gewichtet(inhalt.map(func(k: Array) -> int: return int(k[1])))][0])
+	var bonus := Werte.wellen_bonus(int(spiel.welle))
+	match art:
+		"waelle":
+			spiel.freie_waelle += 4
+			return tr("4 Gratis-Erdwälle!")
+		"stellung":
+			spiel.freie_stellungen += 1
+			return tr("Eine Gratis-Stellung!")
+		"kleingeld":
+			var g := maxi(20, roundi(bonus * randf_range(0.3, 0.6) / 5.0) * 5)
+			spiel.budget += g
+			return tr("%d Gold!") % g
+		"konfetti":
+			buff["konfetti"] = true
+			return tr("Konfetti: Die ersten Gegner der nächsten Welle tanzen 2,5 s.")
+		"turbo":
+			buff["turbo"] = true
+			return tr("Turbo: nächste Welle +25 % Schaden!")
+		"goldrausch":
+			buff["goldrausch"] = true
+			return tr("Goldrausch: nächste Welle doppelte Prämien!")
+		"marke":
+			marken += 1
+			_befoerdern()
+			return tr("Eine Paul-Marke!")
+		"marken2":
+			marken += 2
+			_befoerdern()
+			return tr("Zwei Paul-Marken!")
+		"glitzer":
+			glitzer_frei += 1
+			return tr("Glitzer-Staub! Ein Erdwall glitzert – was darauf steht, macht +%d %% Schaden.") % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0)
+		"glitzer3":
+			glitzer_frei += 3
+			return tr("Dreimal Glitzer-Staub!")
+		"leben":
+			spiel.leben = mini(Werte.start_leben(), int(spiel.leben) + 1)
+			return tr("+1 Leben!")
+	return ""
+
+
+func _gewichtet(gew: Array) -> int:
 	var summe := 0.0
 	for g: Variant in gew:
 		summe += float(g)
 	var r := randf() * summe
-	var art := "niete"
-	for k: Array in KAPSELN:
-		r -= float(k[1])
+	for i in gew.size():
+		r -= float(gew[i])
 		if r < 0.0:
-			art = str(k[0])
-			break
-	var text := ""
-	match art:
-		"waelle":
-			spiel.freie_waelle += 4
-			text = tr("4 Gratis-Erdwälle!")
-		"stellung":
-			spiel.freie_stellungen += 1
-			text = tr("Eine Gratis-Stellung!")
-		"gold":
-			var g := randi_range(3, 15) * 10
-			spiel.budget += g
-			text = tr("%d Gold!") % g
-		"turbo":
-			buff["turbo"] = true
-			text = tr("Turbo: nächste Welle +25 % Schaden!")
-		"muenzregen":
-			buff["muenzregen"] = true
-			text = tr("Münzregen: nächste Welle doppeltes Kleingeld!")
-		"marke":
-			marken += 1
-			_befoerdern()
-			text = tr("Eine Paul-Marke!")
-		"konfetti":
-			buff["konfetti"] = true
-			text = tr("Konfetti: Gegner platzen nächste Welle bunt. Sonst nichts.")
-		_:
-			text = tr("Ein Gummi-Entchen. Es quietscht.")
-	return text
-
-
-func wette_setzen(i: int) -> String:
-	if not wette.is_empty():
-		return tr("Diese Runde läuft schon eine Wette.")
-	var w: Array = Werte.PAUL_WETTEN[i]
-	var einsatz := maxi(20, roundi(int(spiel.budget) * Werte.PAUL_EINSATZ))
-	if int(spiel.budget) < einsatz:
-		return tr("Nicht genug Budget.")
-	spiel.budget -= einsatz
-	wette = {"id": w[0], "text": w[1], "quote": w[2], "einsatz": einsatz}
-	return tr("Wette: %s – Einsatz %d, Quote %.1f.") % [tr(str(w[1])), einsatz, float(w[2])]
+			return i
+	return gew.size() - 1
 
 
 func schwein_einzahlen() -> String:
@@ -515,22 +830,40 @@ func _physics_process(_takt: float) -> void:
 			if float(m["rest"]) <= 0.0:
 				(m["traeger"] as Node).queue_free()
 	muenzen = muenzen.filter(func(m: Dictionary) -> bool: return float(m["rest"]) > 0.0)
-	if bauten.is_empty() or spiel.phase != KAMPF:
+	if spiel.phase == KAMPF and bool(buff.get("konfetti", false)) and float(spiel._kampf_sek) < 20.0:   # Konfetti: die ersten Gegner tanzen
+		for g: Gegner in spiel.gegner:
+			if is_instance_valid(g) and not g._tot and not _konfetti.has(g.get_instance_id()) and not g.elite and not BrakkFortschritt.gross(g):
+				_konfetti[g.get_instance_id()] = true
+				g.betaeubt = maxf(g.betaeubt, 2.5)
+	var puls := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 220.0)
+	for z: Vector2i in glitzer:
+		if glitzer[z] != null and is_instance_valid(glitzer[z]):
+			var i := 0
+			for s: Node in (glitzer[z] as Node).get_children():
+				(s as Sprite2D).modulate.a = clampf(0.5 + 0.5 * sin(Time.get_ticks_msec() / 180.0 + i * 2.1), 0.15, 1.0) * (0.7 + 0.3 * puls)
+				i += 1
+	if (bauten.is_empty() and glitzer.is_empty()) or spiel.phase != KAMPF:
 		return
 	_bauten_pruefen()
 	for z: Vector2i in bauten:
 		var mitte := karte.mitte(z)
 		match str(bauten[z]):
-			"imbiss":
-				for e: Einheit in spiel.einheiten:
-					if is_instance_valid(e) and e.leben < e.max_leben and e.position.distance_to(mitte) <= 2.0 * Werte.ZELLE:
-						e.leben = minf(e.max_leben, e.leben + Werte.PAUL_IMBISS_HEIL * dt)
-			"tafel":
+			"inkasso":
+				var weite := float(Werte.PAUL_INKASSO[bau_stufe() - 1][0]) * Werte.ZELLE
 				for g: Gegner in spiel.gegner:
-					if is_instance_valid(g) and not g._tot and not _geguckt.has(g.get_instance_id()) and g.position.distance_to(mitte) <= 2.0 * Werte.ZELLE \
-							and not g.elite and not BrakkFortschritt.gross(g):
-						_geguckt[g.get_instance_id()] = true
-						g.betaeubt = maxf(g.betaeubt, Werte.PAUL_TAFEL_SEK)
+					if is_instance_valid(g) and not g._tot and not _gepfaendet.has(g.get_instance_id()) and g.position.distance_to(mitte) <= weite:
+						_gepfaendet[g.get_instance_id()] = true
+			"maut":
+				for g: Gegner in spiel.gegner:
+					if is_instance_valid(g) and not g._tot and not g.klon and not _maut.has(g.get_instance_id()) and g.position.distance_to(mitte) <= Werte.PAUL_MAUT_WEITE * Werte.ZELLE:
+						_maut[g.get_instance_id()] = true
+						_maut_zahl += 1
+						var gold := int(Werte.PAUL_MAUT[bau_stufe() - 1]) * (5 if g.elite else 1) * (2 if kombi("abzocker") else 1)
+						spiel._praemie_gutschreiben(gold, g.position)
+						spiel.effekte.flaeche(g.position, Werte.ZELLE * 0.3, Color("ffd34d"))
+						var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bau_stufe() - 1])
+						if jeder > 0 and _maut_zahl % jeder == 0 and not g.elite and not BrakkFortschritt.gross(g):
+							g.betaeubt = maxf(g.betaeubt, 1.0)   # Schranke
 			"schwein":
 				if schwein <= 0:
 					continue
@@ -586,7 +919,8 @@ func speichern() -> Dictionary:
 		b.append([z.x, z.y, bauten[z]])
 	return {"marken": marken, "stufe": stufe, "perks": perks.duplicate(), "perk_offen": perk_offen, "bauten": b, "schwein": schwein,
 		"shift": spiel.kommandant != null and spiel.kommandant.kit is FigurPaul and (spiel.kommandant.kit as FigurPaul).shift_genutzt,
-		"angebot": angebot.duplicate(true), "wahl_rest": wahl_rest}
+		"angebot": angebot.duplicate(true), "wahl_rest": wahl_rest, "strang": strang.duplicate(),
+		"kredit": kredit.duplicate(), "glitzer": glitzer.keys().map(func(z: Vector2i) -> Array: return [z.x, z.y]), "glitzer_frei": glitzer_frei, "kapsel_pech": kapsel_pech}
 
 
 func laden(d: Dictionary) -> void:
@@ -603,6 +937,16 @@ func laden(d: Dictionary) -> void:
 		bauten[Vector2i(int(e[0]), int(e[1]))] = str(e[2])
 	angebot = d.get("angebot", []) as Array if d.get("angebot", []) is Array else []
 	wahl_rest = int(d.get("wahl_rest", 0))
+	strang = (d.get("strang", {}) as Dictionary).duplicate() if d.get("strang", {}) is Dictionary else {}
+	kredit = (d.get("kredit", {}) as Dictionary).duplicate() if d.get("kredit", {}) is Dictionary else {}
+	glitzer.clear()
+	for e: Variant in d.get("glitzer", []):
+		glitzer[Vector2i(int(e[0]), int(e[1]))] = null
+	glitzer_frei = int(d.get("glitzer_frei", 0))
+	kapsel_pech = int(d.get("kapsel_pech", 0))
+	for z: Vector2i in bauten.keys():   # alte Stände: Bauten, die es nicht mehr gibt
+		if not Werte.PAUL_LADEN.has(str(bauten[z])):
+			bauten.erase(z)
 	if bool(d.get("shift", false)) and spiel.kommandant != null and spiel.kommandant.kit is FigurPaul:
 		(spiel.kommandant.kit as FigurPaul).shift_genutzt = true
 	_bauten_zeigen()

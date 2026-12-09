@@ -12,6 +12,7 @@ var karte := ""
 var klein := false
 var boden := false
 var frei := true
+var synergie := false             # 9.12.: nur die Karten „Ringsynergien“ und MP/Prellbolzen der Helden
 var s: Node
 var auftraege: Array = []      # [Name, Callable]
 var i := 0
@@ -28,6 +29,8 @@ func _initialize() -> void:
 			boden = true
 		elif a == "frei=0":
 			frei = false
+		elif a == "synergie=1":
+			synergie = true
 		else:
 			aus = a
 	DirAccess.make_dir_recursive_absolute(aus)
@@ -50,10 +53,22 @@ func _initialize() -> void:
 	s = load("res://main.tscn").instantiate()
 	root.add_child(s)
 	current_scene = s
-	if karte == "":
+	if synergie:
+		_plan_synergie()
+	elif karte == "":
 		_plan_menue()
 	else:
 		_plan_karte()
+
+
+## 9.12. (Ringsynergien): Karten der Helden – Ringsynergien, dazu MP (Sonde 7) und Prellbolzen (Irrtürmer).
+func _plan_synergie() -> void:
+	auftraege.append(["", func() -> void:
+		s._lexikon.visible = true
+		_texte()])
+	for r: int in [5, 6, 7]:
+		for name: String in ["Ringsynergien", "Maschinenpistole", "Prellbolzen", "Düsen"]:
+			_lexikon_bild_name(r, name, "synergie_%d_%s" % [r, name.to_lower()])
 
 
 func _plan_menue() -> void:
@@ -103,6 +118,18 @@ func _lexikon_bild(r: int, wahl: int, knoten: int, name: String) -> void:
 		lx._scroll = 0.0
 		if knoten >= 0:
 			lx._knoten[lx._daten[r][lx._wahl[r]]["name"]] = knoten])
+
+
+func _lexikon_bild_name(r: int, name: String, bild: String) -> void:
+	auftraege.append([bild, func() -> void:
+		var lx: Lexikon = s._lexikon
+		lx._modus = 1 if r >= 5 else 0
+		lx._reiter = r
+		var liste: Array = lx._daten[r]
+		for k in liste.size():
+			if str(liste[k]["name"]) == name:
+				lx._wahl[r] = k
+		lx._scroll = 0.0])
 
 
 ## Alle Texte der Übersicht als Liste (Reiter, Eintrag, Stufe, Abschnitt, Zeile).

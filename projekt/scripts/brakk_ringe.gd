@@ -181,7 +181,8 @@ func _male_terminal() -> void:
 	Stil.schreibe(ci, o + Vector2(230, 24), "Ringe für Hand und PliPlop" if irr else ("Ringe für die Hand von " + Anfuehrer.name(f.anfuehrer) if f.anfuehrer != "brakk" else "Ringe für Brakks linke Hand"), 18, Stil.TEXT_BLASS)
 	var uebung := ego.spiel.tutorial is BrakkTutorial
 	if ego.kit == null or uebung:   # 2.12. (Block L4): Reiter zum Hilfe-Fenster (8.12.: im Übungsgelände für jeden Helden)
-		var hb := Rect2(o + Vector2(w - 330.0, 9.0), Vector2(150, 30))
+		# 9.12. (Paul: keine Überlagerungen): unten neben „Schließen“ – oben lagen beim Irrtürmer die Satz-Knöpfe darunter
+		var hb := Rect2(o + Vector2(w - 150.0 - 158.0, h - 44.0), Vector2(150, 30))
 		Stil.holo_feld(ci, hb, hb.has_point(ci.get_local_mouse_position()))
 		Stil.schreibe_mittig(ci, hb.get_center(), ego._t("Hilfe [H]"), 16, Stil.HOLO_TEXT)
 		ego._knoepfe.append([hb, hilfe_auf])
@@ -234,10 +235,18 @@ func _male_terminal() -> void:
 			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), "ab Stufe %d" % int(BrakkFortschritt.FINGER_AB[i]), 18, Color(0.4, 0.42, 0.47))
 	var erklaerung := "Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe."
 	if irr:
-		erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, derselbe Ring auch mehrfach (wirkt mehrfach). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick auf einen Ring: aktiv. [V] tauscht die aktiven, [C] setzt das Feld des Helden."   # 20.11. (Nachtrag)
+		erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] tauscht, [C] setzt das Feld."   # 20.11. (Nachtrag); 9.12. kürzer
 	elif f.anfuehrer == "sonde7":
 		erklaerung = "Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2)."   # 20.11.
-	Stil.absatz(ci, Vector2(lx, ly + (392.0 if irr else 340.0)), erklaerung, 270.0, 14, Stil.TEXT_BLASS)
+	# 9.12. (Ringsynergien): was gerade zusammenwirkt (Familienbonus, Signatur, Paare) – Erklärung in der Übersicht [I]
+	var syn := RingSynergie.aktive(f)
+	if not syn.is_empty():
+		if irr:
+			erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] tauscht, [C] setzt das Feld."   # kürzer, damit die Zeile Platz hat
+		erklaerung = "Wirkt zusammen: %s. " % ", ".join(syn) + erklaerung
+	# 9.12.: bis über die untere Knopfreihe (Übungsgelände: „Held üben“), die Schrift wird notfalls kleiner
+	var ey := ly + (392.0 if irr else 340.0)
+	Stil.absatz_passend(ci, Vector2(lx, ey), erklaerung, 270.0, o.y + h - (52.0 if uebung else 10.0) - ey, 14, Stil.TEXT_BLASS)
 	if irr:
 		# 20.11. (Nachtrag): Kauf für welchen Satz?
 		for k in 2:
@@ -252,6 +261,13 @@ func _male_terminal() -> void:
 	var rx := o.x + 310.0
 	var rw := w - 330.0
 	var zh := minf(62.0, (h - 120.0) / float(BrakkFortschritt.RINGE.size()))
+	# 9.12. (Paul: nichts zu lang, keine Überlagerung): Texte beginnen hinter dem längsten Ringnamen und enden vor dem
+	# Kauf-Knopf; zu lange werden kleiner (bis 12) bzw. gekürzt
+	var name_b := 0.0
+	for ring: String in BrakkFortschritt.RINGE:
+		name_b = maxf(name_b, Stil.breite(str(BrakkFortschritt.RINGE[ring]["name"]), 18))
+	var tx := minf(200.0, 52.0 + name_b + 14.0)
+	var tw := rw - tx - 130.0 - 10.0   # (ohne „Brakk:“/„Held:“ vorn – die Kopfzeile sagt, wessen Hand; darunter „Feld:“)
 	var i2 := 0
 	for ring: String in BrakkFortschritt.RINGE:
 		var d: Dictionary = BrakkFortschritt.RINGE[ring]
@@ -267,13 +283,13 @@ func _male_terminal() -> void:
 		# 19.11. (Paul): zeigt die Stufe, die man als Nächstes bekommt (gekauft: die nächste, auf Stufe 3 diese) – Brakk UND Feld
 		var zeig := 1 if irr else mini(3, st + 1)   # 20.11. (Nachtrag): Irrtürmer kauft immer Stufe 1
 		var vorsatz := ("St. %d – " % zeig) if st < 3 or irr else ""
-		Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.22), vorsatz + ("Held: " if irr else ("Brakk: " if f.anfuehrer == "brakk" else "Held: ")) + BrakkFortschritt.held_text(ring, zeig, f.anfuehrer), 14, Stil.TEXT)
+		Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.22), vorsatz + BrakkFortschritt.held_text(ring, zeig, f.anfuehrer), tw, 14, Stil.TEXT)
 		if ego.spiel.order24 == null:   # 20.11. (Paul): in Befehl 24 gibt es kein Ringfeld (Brakk baut nichts)
-			Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.58), "Feld: " + ego._ring_fabrik_text(ring, zeig), 14, Stil.TEXT_BLASS)
+			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), "Feld: " + ego._ring_fabrik_text(ring, zeig), tw, 14, Stil.TEXT_BLASS)
 		elif _myr_feld():   # … außer im Überläufer-Verlauf: dort bestimmt der Ring die Myriaden-Einheit
 			var o24: Order24 = ego.spiel.order24
-			Stil.schreibe(ci, Vector2(r.position.x + 200.0, r.position.y + zh * 0.58), "Feld: " + o24.myr_takt_text(str(Order24.MYR_RING.get(ring, "hund")),
-				o24.wf("myr_wert") * (1.0 + o24.wf("myr_ring_stufe") / 100.0 * float(zeig - 1))), 14, Stil.TEXT_BLASS)
+			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), "Feld: " + o24.myr_takt_text(str(Order24.MYR_RING.get(ring, "hund")),
+				o24.wf("myr_wert") * (1.0 + o24.wf("myr_ring_stufe") / 100.0 * float(zeig - 1))), tw, 14, Stil.TEXT_BLASS)
 		var kb := Rect2(r.end.x - 130.0, r.get_center().y - 13.0, 122.0, 26.0)
 		if irr:
 			# 20.11. (Nachtrag): jeder Kauf ist ein neuer Ring (Stufe 1) im gewählten Satz; ausgebaut wird links

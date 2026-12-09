@@ -40,6 +40,24 @@ static func pp_neu() -> bool:
 	return ResourceLoader.exists(PP_NEU % "stuetzen")
 
 
+## 9.12. (Paul: „PliPlop mit seinen Ansichten machen“): eigenes Blatt je Pfad und Pfadstufe (PixelLab, 8 Richtungen ×
+## 7 Bilder wie das Grundblatt) – `art` rollen / schuss / stuetzen, `turm_stufe` 2..4 = Pfadstufe 1..3. Fehlt es, das
+## Grundblatt (dann legt TurmBild die Aufsätze aus Code darüber). Pfad relativ zu Werte.NEU.
+static func pp_blatt(art: String, pfad: String, turm_stufe: int) -> String:
+	if pp_eigenes_blatt(pfad, turm_stufe, art):
+		return "tuerme/pliplop/pliplop_%s%d_%s.png" % [pfad, clampi(turm_stufe - 1, 1, 3), art]
+	return "tuerme/pliplop/pliplop_%s.png" % art
+
+
+static func pp_eigenes_blatt(pfad: String, turm_stufe: int, art: String = "stuetzen") -> bool:
+	if pfad == "" or turm_stufe < 2:
+		return false
+	var schl := "%s|%d|%s" % [pfad, turm_stufe, art]
+	if not _cache.has(schl):
+		_cache[schl] = ResourceLoader.exists(Werte.NEU + "tuerme/pliplop/pliplop_%s%d_%s.png" % [pfad, clampi(turm_stufe - 1, 1, 3), art])
+	return bool(_cache[schl])
+
+
 ## Zeile im neuen Blatt für eine Zeile der alten Reihenfolge PP_ZEILE (Blickrichtung der Türme).
 static func pp_neu_zeile(alte_zeile: int) -> int:
 	for name: String in PP_ZEILE:

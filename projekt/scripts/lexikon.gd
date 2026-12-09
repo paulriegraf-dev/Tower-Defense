@@ -547,8 +547,10 @@ func _male_text(ci: Control) -> void:
 	var hoehe := 0.0
 	for a: Array in abschnitte:
 		hoehe += 12.0
+		var mit_bild := a.size() > 3   # 9.12.: je Zeile ein Bild (16 Raster) statt des Punkts
 		for zeile: String in a[2]:
-			hoehe += Stil.absatz_groesse(_ohne_marke(zeile), w - 9.0, Stil.KLEIN).y + 1.0
+			var zh0 := Stil.absatz_groesse(_ohne_marke(zeile), w - (21.0 if mit_bild else 9.0), Stil.KLEIN).y + 1.0
+			hoehe += maxf(zh0, 18.0) if mit_bild else zh0
 		hoehe += 4.0
 	_text_hoehe = hoehe
 	_scroll = clampf(_scroll, 0.0, maxf(0.0, hoehe - ci.size.y))
@@ -556,7 +558,16 @@ func _male_text(ci: Control) -> void:
 	for a: Array in abschnitte:
 		Stil.schreibe(ci, Vector2(0, y + 5.0), a[0], Stil.NORMAL, a[1])
 		y += 12.0
-		for zeile: String in a[2]:
+		var bilder: Array = a[3] if a.size() > 3 else []
+		for zi in (a[2] as Array).size():
+			var zeile: String = a[2][zi]
+			if zi < bilder.size():
+				var b: Dictionary = bilder[zi]
+				Stil.bild(ci, b["tex"], Vector2(8, y + 8), 1, b.get("farbe", Color.WHITE))
+				var tz := Stil.absatz_groesse(zeile, w - 21.0, Stil.KLEIN).y
+				Stil.absatz(ci, Vector2(21, y + maxf(0.0, (16.0 - tz) / 2.0)), zeile, w - 21.0, Stil.KLEIN, Stil.HOLO_TEXT)
+				y += maxf(tz + 1.0, 18.0)
+				continue
 			var farbe := Stil.HOLO_TEXT
 			var marke := "·"
 			if zeile.begins_with("+ "):
@@ -1053,7 +1064,7 @@ func _pliplop_karte() -> Dictionary:
 		"Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)." % [pr[0], pr[1], pr[2]],
 		"Dazu ein Nebenpfad bis Stufe %d (%d / %d): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu." % [W.PLIPLOP_NEBEN_MAX, W.kosten_pliplop_neben()[0], W.kosten_pliplop_neben()[1]],
 		"Braucht keine Stützen: Sprenger legen ihn nicht still.",
-		"Höchstens %d, jeder weitere kostet mehr: %s. Beim Abriss zählt, was dieser gekostet hat." % [W.PLIPLOP_MAX, " / ".join(PackedStringArray(W.KOSTEN_PLIPLOP_REIHE.map(func(x: int) -> String: return str(x))))],
+		"Der erste kostet %d, jeder weitere doppelt so viel wie der vorige (%d / %d / %d …), ohne Obergrenze. Beim Abriss zählt, was dieser gekostet hat." % [W.pliplop_preis(0), W.pliplop_preis(0), W.pliplop_preis(1), W.pliplop_preis(2)],   # 9.12. (Paul)
 		"Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht."]],
 		["Gesicht", Stil.TEXT_BLASS, ["Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X."]]]}]
 	for name: String in W.PLIPLOP_TURM:
@@ -1066,7 +1077,7 @@ func _pliplop_karte() -> Dictionary:
 		pfad.append({"kurz": p["name"], "zweig": true, "bild": _turm_bild("pliplop", 2, name), "abschnitte": [["Pfad %s" % p["name"], Stil.GOLD, zeilen],
 			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(p["stark"]), "– " + str(p["schwach"])]]]})
 	return {"name": d["name"], "unter": "Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)", "marke": "%d · [9]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
-		"werte": [["Preis", "%d / %d / %d" % [W.KOSTEN_PLIPLOP_REIHE[0], W.KOSTEN_PLIPLOP_REIHE[1], W.KOSTEN_PLIPLOP_REIHE[2]]], ["Form", "Einzelwall"], ["Reichweite", _z(d["reichweite"])], ["Schaden", _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]],
+		"werte": [["Preis", "%d, dann ×2" % W.pliplop_preis(0)], ["Form", "Einzelwall"], ["Reichweite", _z(d["reichweite"])], ["Schaden", _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]],
 		"pfad": pfad}
 
 
@@ -1548,6 +1559,17 @@ func _anfuehrer_karten() -> Array:
 			abschnitte.append(["Im Einzelnen", Stil.LEUCHT, a["genauer"]])   # 2.12. (Block K7): Zahlen, die in der Anführerwahl keinen Platz haben
 		if id == "paul":
 			abschnitte.append(["Aufträge (ab Runde %d)" % Auftraege.AB_RUNDE, Stil.GOLD, Auftraege.uebersicht()])   # 20.11.
+			abschnitte.append(_paul_outfit())   # 9.12.
+			var kz: Array = []
+			for kid: String in Werte.PAUL_KOMBIS:
+				var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
+				kz.append("%s (%s + %s): %s" % [kd["name"], PaulModus.TEIL_NAMEN[kd["teile"][0]], PaulModus.TEIL_NAMEN[kd["teile"][1]], kd["text"]])
+			abschnitte.append(["Outfit-Kombinationen", Stil.GOLD, kz])
+			var bz: Array = ["Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s." % [PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[0])), PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[1]))]]
+			for art: String in Werte.PAUL_LADEN:
+				bz.append("%s (%d) → %s → %s: %s" % [Werte.PAUL_BAU_NAMEN[art][0], int(Werte.PAUL_LADEN[art]["preis"]), Werte.PAUL_BAU_NAMEN[art][1], Werte.PAUL_BAU_NAMEN[art][2], Werte.PAUL_LADEN[art]["text"]])
+			bz.append("Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden." % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0))
+			abschnitte.append(["Pauls Laden", Stil.LEUCHT, bz])
 		if id == "irrtuermer":
 			abschnitte.append(["Stufe 4: Verwandlungen (A/B je Turm)", Stil.GOLD, _stufe4_zeilen()])   # 7.12. (Paul 7.12., I1)
 			abschnitte.append(["Truppenturm", Stil.LEUCHT, _truppenturm_zeilen()])   # 7.12. (Paul 7.12., I2)
@@ -1558,6 +1580,25 @@ func _anfuehrer_karten() -> Array:
 			"werte": [["Rangliste", "ja" if bool(a["rangliste"]) else "nein"], ["Figur [8]", "Brakk" if id == "brakk" else (str(a["name"]) if Werte.FIGUREN.has(id) else "folgt")]],   # 7.12. (Zusammenführung M1): F1-Figuren
 			"abschnitte": abschnitte})
 	return karten
+
+
+## 9.12. (Paul): Abschnitt „Outfit“ auf Pauls Karte – je Beförderungs-Perk eine Zeile mit dem Teil als Bild (4. Feld des
+## Abschnitts: je Zeile ein Bild). In einer laufenden Partie mit Paul: getragene Teile mit „trägt er“, fehlende grau.
+func _paul_outfit() -> Array:
+	var sp := get_tree().current_scene if is_inside_tree() else null
+	var pm: Variant = sp.get("paul") if sp != null else null
+	var perks: Dictionary = (pm as PaulModus).perks if pm is PaulModus else {}
+	var zeilen: Array = []
+	var bilder: Array = []
+	for id: String in PaulModus.PERKS:
+		var p: Dictionary = PaulModus.PERKS[id]
+		var n := int(perks.get(id, 0))
+		var stand := ""
+		if pm is PaulModus:
+			stand = ("  – trägt er" + (" ×%d" % n if n > 1 else "")) if n > 0 else "  – fehlt noch"
+		zeilen.append("%s (%s): %s%s" % [PaulModus.TEIL_NAMEN.get(id, id), p["name"], p["text"], stand])
+		bilder.append({"tex": _lade("res://assets/neu/anfuehrer/paul_teile/%s.png" % id), "farbe": Color(0.35, 0.35, 0.4, 0.8) if pm is PaulModus and n == 0 else Color.WHITE})
+	return ["Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)", Stil.GOLD, zeilen, bilder]
 
 
 ## 7.12. (Paul 7.12., I1): die zehn Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, A/B, Name, Text und was
@@ -1792,7 +1833,32 @@ func _held_karten(af: String) -> Array:
 			karten.append_array(_irrtuermer_karten())
 		"sonde7":
 			karten.append_array(_sonde_karten())
+	karten.append(_synergie_karte(af))   # 9.12. (Paul: Ringvorschlag): Familienbonus, Signatur, Paare, Truppen
 	return karten
+
+
+## 9.12. (Paul: Ringvorschlag freigegeben): Karte „Ringsynergien“ eines Helden – aus Werte.RING_SYNERGIE.
+func _synergie_karte(af: String) -> Dictionary:
+	var a := Anfuehrer.eintrag(af)
+	var z := RingSynergie.zeilen(af)
+	var abschnitte: Array = [["Familienbonus", Stil.GOLD, z["familie"]]]
+	if not (z["signatur"] as Array).is_empty():
+		abschnitte.append(["Signatur", Stil.LEUCHT, z["signatur"]])
+	abschnitte.append(["Paare", Stil.GOLD, z["paare"]])
+	abschnitte.append(["Truppen", Stil.LEUCHT, z["truppen"]])
+	return {"name": "Ringsynergien", "unter": "Ringe wirken zusammen", "marke": str(a["name"]), "marke_farbe": a["farbe"],
+		"bild": _ring_bild({"brakk": "durchschuss", "sonde7": "feuerteam", "irrtuermer": "abpraller"}.get(af, "feuerteam")), "werte": [], "abschnitte": abschnitte}
+
+
+## 9.12. (Paul: Ringvorschlag 2a): Abschnitt „Ringe verändern den Angriff“ – aus Werte.RING_GRUND.
+static func _ring_grund_abschnitt(af: String, titel: String) -> Array:
+	var zeilen: Array = []
+	for r: String in BrakkFortschritt.RINGE:
+		var e := Werte.ring_grund(af, r)
+		if not e.is_empty():
+			zeilen.append("%s: %s" % [str(BrakkFortschritt.RINGE[r]["name"]), Werte.ring_grund_text(e, 1)])
+	zeilen.append("Werte auf Ringstufe 1, je Stufe darüber +%d %%." % roundi(Werte.RING_SPELL_JE_STUFE * 100.0))
+	return [titel, Stil.GOLD, zeilen]
 
 
 func _held_uebersicht(af: String) -> Dictionary:
@@ -1881,7 +1947,8 @@ func _irrtuermer_karten() -> Array:
 		_held_faehigkeit(A, "prellbolzen", "Prellbolzen", "Dreischuss · Fingerstrahl", [["Schaden", _z(b["schaden"])], ["Dreischuss alle", _z2(b["takt"]) + " s"], ["Abpraller", str(b["abpraller"])]], [
 			["Bolzen", Stil.LEUCHT, ["Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis %s s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche." % _z2(Werte.IRRTUERMER["fingerstrahl"]["voll"]),"Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder)." % [int(b["abpraller"]), _z(b["flaeche"])],
 				"Platzt er bis %s Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von %s Feldern %s Felder weg." % [_z(b["stoss_naehe"]), _z(b["stoss_radius"]), _z(b["stoss"])]]],
-			["Ringe", Stil.GOLD, ["Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach."]]], false),
+			["Ringe", Stil.GOLD, ["Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach."]],
+			_ring_grund_abschnitt(A, "Ringe im Satz an Dreischuss und Fingerstrahl")], false),
 		_held_faehigkeit(A, "tumble", "Rolle", "Hechtrolle", [], [["Ausweichen", Stil.LEUCHT, ["Rolle in Laufrichtung, kurz unverwundbar."]]], false),
 		_held_faehigkeit(A, "hierher", "Hierher!", "PliPlop schicken · zurückrufen", [], [["Befehl", Stil.LEUCHT, ["Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht."]]]),
 		_held_faehigkeit(A, "hack", "Hack", "fremden Turm mitschießen · sonst Fingerstrahl", [["Weite", _z(h["weite"]) + " Felder"], ["Tempo", "%d %%" % roundi(float(h["tempo"]) * 100.0)]], [
@@ -1944,10 +2011,11 @@ func _sonde_karten() -> Array:
 		_held_faehigkeit(A, "hand_links", tr("Maschinenpistole"), tr("Dauerfeuer · Laser"), [["MP", _z(mp["schaden"]) + " / " + _z2(mp["takt"]) + " s"], ["Laser", _z(la["schaden"]) + " / " + _z2(la["takt"]) + " s"], ["Hitze", _z(hz["sek"]) + " s"]], [
 			[tr("Links: Maschinenpistole"), Stil.LEUCHT, [tr("Schnelle Energiegeschosse mit kleiner Streuung. Magazin %d, lädt leer in %s s nach – die Lichtleisten an der Waffe zeigen, wie viel noch drin ist. Der aktive Ring wirkt auf jeden Treffer.") % [int(mp["magazin"]), _z(mp["nachladen"])]]],
 			[tr("Rechts halten: Laser"), Stil.GOLD, [tr("Setzt sich auf den ersten Gegner fest und folgt ihm, solange du ihn siehst. Überhitzt nach %s s (ab Stufe %d: %s s), dann %s s Pause.") % [_z(hz["sek"]), int(hz["spaet_ab"]), _z(hz["sek_spaet"]), _z(hz["pause"])],
-				tr("Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab.")]]], false),
+				tr("Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab.")]],
+			_ring_grund_abschnitt(A, "Ringe (aktiver Ring) an MP und Laser")], false),
 		_held_faehigkeit(A, "schweben", "Düsen", "Schweben · Fallen", [["Akku", _z(sw["akku"]) + " s"], ["lädt", _z(sw["laden"]) + " s"], ["Höhe", _z(sw["hoehe"]) + " Felder"]], [
 			["Schweben", Stil.LEUCHT, ["Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält %s s und lädt am Boden in %s s." % [_z(sw["akku"]), _z(sw["laden"])],
-				"In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich."]]], false),
+				"In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich."]]]),
 		_held_faehigkeit(A, "schub", "Schub", "Dash · mit Schild: Schildstoß", [["Weite", _z(S["schub"]["felder"]) + " Felder"], ["Cooldown", _z(S["schub"]["abkling"]) + " s"]], [
 			["Dash", Stil.LEUCHT, ["Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku."]]]),
 		_held_faehigkeit(A, "schild", tr("Schild"), tr("Schild für dich und Truppen"), [[tr("Sonde 7"), _z(sd["selbst"])], [tr("Truppen"), _z(sd["truppen"])], ["Dauer", _z(sd["sek"]) + " s"], ["Cooldown", _z(sd["abkling"]) + " s"]], [

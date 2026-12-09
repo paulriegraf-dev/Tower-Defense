@@ -24,6 +24,7 @@ var _akku := 0.0                 # läuft in der Luft hoch, am Boden zurück
 var am_boden := false
 var _boden_rest := 0.0
 var _hoehe := 0.0                # gerade (zum Steigen und Sinken)
+var _boden_glatt := 0.0          # 9.12.: Grund unter ihr (Boden 0 / Wallkrone H), weich nachgeführt – kein Sprung über Wallkanten
 var phase2 := false
 var _p2_angriffe := 0
 var heil_genutzt := false
@@ -63,7 +64,8 @@ func einrichten_figur(e: Einheit) -> void:
 	# 8.12. (Paul, Nachmittag): Boss-Blätter im aktuellen Design mit Schweben, Flug, Abheben/Landen und den Moves
 	# (nemesis_sonde_bild.gd); fehlen sie, die Spielfigur aus Block F1 wie bisher.
 	if sbild.anziehen(self, e):
-		e.set_meta("treffer_radius", 0.55)
+		e.set_meta("treffer_radius", Werte.BOSS_SONDE_TREFFER_R)   # 9.12.: etwas breiter (Figur samt Düsen)
+		e.set_meta("treffer_mitte", Werte.BOSS_SONDE_TREFFER_MITTE)
 		return
 	# 8.12. (Paul: „nicht nur der komische Platzhalter-Kopf“): die Spielfigur aus Block F1 (Blatt mit Stehen, Laufen, Angriff,
 	# Q/E/R), etwas größer als eine Truppe; vorher das alte Porträt als schwebendes Bild. Treffer: Mitte in Schwebehöhe
@@ -82,8 +84,49 @@ func einrichten_figur(e: Einheit) -> void:
 	e.add_child(bild)
 
 
+## Abheben über dem Feld, auf dem sie gerade steht (Meta „hebt_ab“; HdAnsicht/EgoModus zählen die Wallkrone des Felds
+## selbst dazu). 9.12. (Paul: „wobbelt extrem, verschwindet in Erdwall und Boden“): Die Höhe zählt jetzt gegen den weich
+## nachgeführten Grund – vorher sprang das Bild über jeder Wallkante um die ganze Wallhöhe (1,6 Felder) – und ohne das
+## zusätzliche Sinus-Wippen (die Schwebe-Zeilen des Blatts wippen schon selbst).
 func schwebe() -> float:
-	return _hoehe + (0.08 * sin(_uhr * 3.0) if _hoehe > 0.3 else 0.0)
+	var grund := _grund_hier()
+	if h != null and h.einheit != null and is_instance_valid(h.einheit):
+		h.einheit.set_meta("grund_bezug", grund)   # 9.12.: gegen diese Krone zählt „hebt_ab“ (HdAnsicht, EgoModus) – kein Bild Versatz an Wallkanten
+	return maxf(0.0, _boden_glatt + _hoehe - grund)
+
+
+## Höhe ihrer Mitte über null (Welt), für Mündungen und Kegel.
+func hoehe_welt() -> float:
+	return _boden_glatt + _hoehe
+
+
+## Wallkrone unter ihrem Feld (wie HdAnsicht sie fürs Bild nimmt).
+func _grund_hier() -> float:
+	var hd: Variant = spiel.get("hd") if spiel != null else null
+	var e := h.einheit if h != null else null
+	if hd == null or e == null or not is_instance_valid(e):
+		return 0.0
+	return float(hd.H) if hd._hoch(o24.karte.zelle_bei(e.position)) else 0.0
+
+
+## Soll-Grund: am Boden das eigene Feld; in der Luft die höchste Krone in ihrer Breite, damit sie nicht halb in einem
+## Wall daneben steckt.
+func _grund_soll() -> float:
+	var hier := _grund_hier()
+	var hd: Variant = spiel.get("hd") if spiel != null else null
+	var e := h.einheit
+	if hd == null or e == null:
+		return hier
+	# Sprung auf eine Krone: schon im Flug auf deren Höhe steigen (sonst sprang das Bild beim Betreten der Krone hoch)
+	if str(h._aktion.get("art", "")) == "sprung" and h._aktion.has("nach") and hd._hoch(o24.karte.zelle_bei(h._aktion["nach"] as Vector2)):
+		return maxf(hier, float(hd.H))
+	if am_boden and _hoehe < SondeBossBild.HOCH_AB:
+		return hier
+	var r := Werte.BOSS_SONDE_WALL_ABSTAND * Werte.ZELLE
+	for d: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		if hd._hoch(o24.karte.zelle_bei(e.position + d)):
+			return maxf(hier, float(hd.H))
+	return hier
 
 
 func steht() -> bool:
@@ -346,7 +389,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 func _sturz_schuss(mitte: Vector2, k: Kommandant, letzter: bool) -> void:
 	var e := h.einheit
 	var r := Werte.BOSS_SONDE_STURZ_KEGEL * 0.5 * Werte.ZELLE
-	var oben := bg._zu3d(e.position, _hoehe + 0.6)
+	var oben := bg._zu3d(e.position, hoehe_welt() + 0.6)
 	# 8.12. (Paul: Schüsse an ihr Kit anpassen): Granatwerfer statt Schrotkörner – eine Granate in den Kegel, Einschlag
 	# mit cyanem Blitz und Splittern (Wirkung und Treffer unverändert)
 	var ein := mitte + Vector2.RIGHT.rotated(randf() * TAU) * randf() * r * 0.5
@@ -393,7 +436,7 @@ func _krone_bei(p: Vector2) -> Vector2i:
 
 func _kegel_bild(mitte: Vector2, _dt: float) -> void:
 	if int(_uhr * 8.0) != int((_uhr - 0.016) * 8.0):
-		var oben := bg._zu3d(h.einheit.position, _hoehe + 0.6)
+		var oben := bg._zu3d(h.einheit.position, hoehe_welt() + 0.6)
 		var r := Werte.BOSS_SONDE_STURZ_KEGEL * 0.5
 		for i in 6:
 			bg._balken(oben, bg._zu3d(mitte + Vector2.RIGHT.rotated(TAU * i / 6.0) * r * Werte.ZELLE, 0.05), ROT, 0.02, _bg(0.14))
@@ -457,9 +500,12 @@ func immer(dt: float, k: Kommandant) -> void:
 				akku_protokoll.append([_uhr, "boden"])
 		var sturz := str(h.angriff.get("art", "")) == "sturz" and str(h.angriff.get("teil", "")) == "typ"
 		if not sturz:
-			_hoehe = move_toward(_hoehe, 0.0 if am_boden else Werte.BOSS_SONDE_SCHWEBE, dt * 3.0)
-	if h._aktion.is_empty():
-		e.set_meta("hebt_ab", schwebe())
+			# 9.12.: weich (schnell in der Mitte, sanft am Ende) statt gleichförmig – die Landung setzt sauber auf
+			var soll := 0.0 if am_boden else Werte.BOSS_SONDE_SCHWEBE
+			_hoehe = move_toward(_hoehe, soll, dt * maxf(0.8, 3.2 * minf(1.0, absf(soll - _hoehe) / 0.6)))
+	_boden_glatt = move_toward(_boden_glatt, _grund_soll(), dt * Werte.BOSS_SONDE_GRUND_TEMPO)
+	if h._aktion.is_empty() or h.greift_an():
+		e.set_meta("hebt_ab", schwebe())   # 9.12.: auch wenn ein Sprung auf den Angriff wartet (sonst blieb die alte Höhe stehen)
 	if bild != null:
 		bild.modulate = e._sprite.modulate   # rotes Aufleuchten der Ansage
 		bild.flip_h = e._sprite.flip_h

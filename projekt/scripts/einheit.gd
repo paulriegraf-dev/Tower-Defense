@@ -47,6 +47,7 @@ var sturm_bis := 0.0                # Losschlagen: so lange schneller und rasche
 var sturm_ziel := Karte.KEINE       # ... und dorthin stürmen
 var klon := false                   # aus der Klonmaschine (wird nicht noch einmal geklont)
 var _schutz_rest := 0.0             # 25.11. (N3): Spawnschutz – so lange (Spielsekunden) prallt jeder Schaden ab
+var truppe_typ := ""               # 9.12.: Truppenart aus start() (Ringsynergien: Truppenbezug je Art)
 var ring_schild := 0.0             # 19.11.: Brakk-Mode, Zeitlupe mit Wallring – Schild (Lebenspunkte) …
 var ring_schild_bis := 0           # … bis zu diesem Zeitpunkt (ms, Echtzeit)
 var heil_schild := 0.0             # 7.12. (Paul 7.12., F1): Schild aus dem Heilpuls der Sonde 7 (Lebenspunkte; die Zeit führt FigurSonde)
@@ -79,6 +80,7 @@ const ABZEICHEN := {
 func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe: int = 0, p_faehigkeit: String = "", p_wahl2: String = "") -> void:
 	ausbaustufe = 0 if typ == "pilot" else stufe
 	ist_pilot = typ == "pilot"
+	truppe_typ = typ
 	spiel = p_spiel
 	karte = p_karte
 	daten = Werte.grafik_einheit(Werte.einheit_daten(typ, stufe, p_faehigkeit, p_wahl2), typ, stufe)
@@ -714,6 +716,9 @@ func _feuere_auf(ziel: Node2D) -> void:
 	if sturm_bis > 0.0:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])   # Losschlagen: rascher feuern
 	pause *= spiel.namhaft.takt_faktor(self)   # 7.12. (Paul 7.12., S2): Namhafter in der Nähe, Elite-Bollwerk
+	var ego_v: Variant = spiel.get("ego")
+	if ego_v != null and is_instance_valid(ego_v):
+		pause *= (ego_v as EgoModus).truppen_takt(self)   # 9.12. (Ringsynergien): Truppenbezug des Helden
 	_abkling = pause
 	if zustand == Zustand.IM_TURM:
 		spiel.stufenwerk._zaehle("besatzung_schuss")

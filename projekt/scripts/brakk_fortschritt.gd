@@ -97,7 +97,7 @@ const RINGE := {
 		# 7.12. (Paul): kuppel_sek – Lichtkuppel der Säule (BrakkWall); Stufe 3 notschild – unter 30 % Leben 2 s kein Schaden, 45 s Abklingzeit
 		{"schutz": 0.10, "kuppel_sek": 3.0, "text": "10 % weniger Schaden · Säule: Lichtkuppel 3 s"},
 		{"schutz": 0.15, "kuppel_sek": 4.0, "text": "15 % weniger Schaden · Säule: Lichtkuppel 4 s"},
-		{"schutz": 0.20, "kuppel_sek": 5.0, "notschild": true, "text": "20 % weniger Schaden · Kuppel 5 s · unter 30 %: 2 s Notschild (45 s)"}]},
+		{"schutz": 0.20, "kuppel_sek": 5.0, "notschild": true, "text": "20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %"}]},
 	"abpraller": {"saeule_kurz": "springt auf 3", "name": "Sprungring", "truppe": "plasmawerfer", "saeule": "Einschlag, dann springt ein Blitz auf bis zu 3 Gegner im Umkreis von 4 Feldern", "brakk_stufen": [
 		{"spruenge": 1, "sprung_anteil": 0.4, "text": "1 Sprung mit 40 % Schaden"},
 		{"spruenge": 1, "sprung_anteil": 0.6, "text": "1 Sprung mit 60 % Schaden"},
@@ -402,8 +402,29 @@ func brakk_wert(schluessel: String, std: Variant) -> Variant:
 		var st := clampi(ring_stufe(r), 1, 3)
 		var d: Dictionary = RINGE[r]["brakk_stufen"][st - 1]
 		if d.has(schluessel):
-			return d[schluessel]
+			return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r))   # 9.12.: Familienbonus
 	return std
+
+
+## 9.12. (Paul: Ringvorschlag 2c): Familienbonus – die Stufenwirkung um `mal` stärker. Faktoren um 1 (Schaden, Bonus,
+## Anlauf) wachsen um ihren Anteil über 1, Takt wird entsprechend kürzer, Sekunden und Anteile wachsen, Anteile der
+## Durchschüsse höchstens 1; Zahlen (Sprünge, jeder N-te) und Schalter bleiben.
+static func verstaerkt(schluessel: String, wert: Variant, mal: float) -> Variant:
+	if mal == 1.0:
+		return wert
+	match schluessel:
+		"schaden", "mark_bonus", "selbst", "gel_bonus", "anlauf":
+			return 1.0 + (float(wert) - 1.0) * mal
+		"takt":
+			return 1.0 / (1.0 + (1.0 / float(wert) - 1.0) * mal)
+		"mark_sek", "bremse", "sprung_anteil", "brand_anteil", "schutz", "kuppel_sek":
+			return float(wert) * mal
+		"weitere":
+			var l: Array = []
+			for w: Variant in wert as Array:
+				l.append(minf(1.0, float(w) * mal))
+			return l
+	return wert
 
 
 ## Nur der aktive Ring (für Fähigkeiten wie Lichtsäule und Ladestrahl) – "" während des Ringwechsels.
@@ -412,7 +433,8 @@ func brakk_wert_aktiv(schluessel: String, std: Variant) -> Variant:
 	if r == "":
 		return std
 	var st := clampi(satz_aktiv_stufe("held") if irr() else ring_stufe(r), 1, 3)   # 20.11. (Nachtrag): Irrtürmer – Stufe dieser Kopie
-	return (RINGE[r]["brakk_stufen"][st - 1] as Dictionary).get(schluessel, std)
+	var d: Dictionary = RINGE[r]["brakk_stufen"][st - 1]
+	return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r)) if d.has(schluessel) else std   # 9.12.: Familienbonus
 
 
 ## Was der Ring Brakk auf Stufe `st` gibt (für das Terminal).
@@ -885,9 +907,10 @@ func satz_wert(name: String, schluessel: String, std: Variant) -> Variant:
 	var s := _satz(name)
 	var werte: Array = []
 	for i in (s[0] as Array).size():
-		var d: Dictionary = RINGE[str((s[0] as Array)[i])]["brakk_stufen"][clampi(int((s[1] as Array)[i]), 1, 3) - 1]
+		var r := str((s[0] as Array)[i])
+		var d: Dictionary = RINGE[r]["brakk_stufen"][clampi(int((s[1] as Array)[i]), 1, 3) - 1]
 		if d.has(schluessel):
-			werte.append(d[schluessel])
+			werte.append(verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r, name)))   # 9.12.: Familienbonus
 	return stapeln(schluessel, werte, std)
 
 
