@@ -1,0 +1,368 @@
+## frage
+ / 500
++10
+1
+120
+15
+2
+250
+26 × 3,6/s
+3
+30
+4
+40
+5
+50
+500
+6
+7
+93
+Batterie
+Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, so lange du willst. Willst du dich erst dort umsehen?
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+E
+Erdwall
+Fabrik
+Geschütz
+Nein, danke
+RINGE
+RUNDE 1/20
+Rechtsklick: weglegen
+SCHADEN/S
+SONDE 7 · ÜBUNGSGELÄNDE
+ST
+Später
+St.2
+St.3
+St.4
+St.6
+St.7
+St.8
+Stellung
+Tor
+Truppen 0 · Fabriken 0
+Turm
+Wallpanzer
+ab Stufe 3
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+nächste: Hund ×12
+×1
+×3
+Übungsgelände ▸ [Enter]
+## hud
+ / 500
++10
+1
+120
+15
+2
+250
+26 × 3,6/s
+3
+30
+4
+40
+44 s · [Enter] jetzt
+5
+50
+500
+6
+7
+93
+Batterie
+E
+Erdwall
+Fabrik
+Geschütz
+RINGE
+RUNDE 1/20
+Rechtsklick: weglegen
+SCHADEN/S
+ST
+St.2
+St.3
+St.4
+St.6
+St.7
+St.8
+Stellung
+Tor
+Truppen 0 · Fabriken 0
+Turm
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+Wallpanzer
+[F] Lichtterminal – Ringe kaufen
+ab Stufe 3
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+nächste: Hund ×12
+×1
+×3
+## terminal_ringe
+Brakks Finger (Stufe 9)
+Brandring
+Budget 99999
+Durchschlagring
+Feld: Plasmawerfer (St. 1: +20 % Leben)
+Feld: Plasmawerfer −25 % Schaden (St. 3: Plasmagel)
+Feld: Scharfschütze (St. 1: +20 % Leben)
+Feld: Scharfschütze (St. 3: Durchschuss)
+Feld: Scharfschütze (St. 3: Zielmarkierung)
+Feld: Technogunner (St. 1: +20 % Leben)
+Feld: Technogunner (St. 3: Bollwerk)
+Feld: Technogunner (St. 3: Feuerteam)
+Gelring
+Glutstrahlring
+Hilfe [H]
+Kaufen 175
+LICHTTERMINAL
+Ringe für Brakks linke Hand
+Schließen [F]
+Sprungring
+St. 1 – +20 % Schaden
+St. 1 – 1 Sprung mit 40 % Schaden
+St. 1 – Dauerfeuer läuft an bis 1,3×
+St. 1 – jeder 4. Treffer setzt in Brand · 20 %/s
+St. 2
+St. 3 – 20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %
+St. 3 – 25 % schneller, heizt weniger
+St. 3 – bremst 2 s, Gebremste nehmen +40 %
+St. 3 – durch 2 weitere (der erste voll, dann halb)
+St. 3 – markiert 3 s: andere +35 %, deine Treffer +20 %
+Stufe 3: 450
+Taktring
+Verkaufen +0
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+Wallring
+Wirbelring
+Wirkt zusammen: Präzision, Scharfschützen +10 %, Technogunner +10 %. Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe.
+Zielring
+## hilfe_0
+1–7
+A
+Alles erklären
+Alt
+Bauen
+Befehl 24
+Bewegung
+D
+Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.
+E
+Enter
+F
+Fabriken
+Fähigkeiten
+Hilfe
+I
+Klick
+LICHTTERMINAL
+Leer
+Lichttreppe, oben Lichtbrücke
+Maus
+Maus frei
+Rad
+Ringe
+S
+SONDE 7
+STEUERUNG
+Schaden je Quelle
+Schließen [F]
+Steuerung
+Tab
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+W
+Welle jetzt starten
+aktiver Ring
+ausbauen, Lichtterminal
+bauen
+laufen
+schießen
+springen
+umsehen, zielen
+Übersicht
+## hilfe_1
+2× Leer
+Alles erklären
+BEWEGUNG
+Bauen
+Befehl 24
+Bewegung
+Doppelsprung · ab St. 2
+E
+Fabriken
+Fähigkeiten
+Hilfe
+LICHTTERMINAL
+Leer
+Lichtanker · ab St. 3
+Lichttreppe
+Q
+Ringe
+Rolle · ab St. 2
+SONDE 7
+Schließen [F]
+Shift
+Sprung
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt.\n\nSchau eine Mauer an und drück [E]: Eine Lichttreppe führt hinauf. Oben spannt [E] eine Brücke zur nächsten Mauer oder eine Treppe hinunter. Der Doppelsprung von der Mauer schlägt mit einer Druckwelle ein.\n\nDer Lichtanker bleibt an Mauern und Boden hängen. Ein zweites [Q] zieht dich heran, [Leer] lässt dich am Seil schwingen.
+## hilfe_2
+1–7
+Alles erklären
+BAUEN
+Bauen
+Bauwerk wählen
+Befehl 24
+Bewegung
+Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.
+Entf
+F
+Fabriken
+Fähigkeiten
+Gebäude im Blick ausbauen
+Hilfe
+Klick
+LICHTTERMINAL
+Ringe
+SONDE 7
+Schließen [F]
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+Z
+halten: abbauen
+letztes Bauwerk zurück
+setzen, Rechtsklick legt weg
+## hilfe_3
+Alles erklären
+Bauen
+Befehl 24
+Bewegung
+F
+Fabriken
+Fähigkeiten
+Hilfe
+LICHTTERMINAL
+RINGE
+Rad
+Ringe
+Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.
+SONDE 7
+Schließen [F]
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+aktiven Ring wählen
+an der Basis: Lichtterminal
+## hilfe_4
+Alles erklären
+Bauen
+Befehl 24
+Bewegung
+E
+Fabriken
+FÄHIGKEITEN
+Fähigkeiten
+Hilfe
+Klonmaschine · ab St. 7
+LICHTTERMINAL
+Ladestrahl · ab St. 4
+Ladestrahl: Rechtsklick halten lädt, loslassen feuert durch alles in einer Linie.\nLichtsäule: [X] zielt, Linksklick lässt sie einschlagen – ideal gegen Gruppen.\nKlonmaschine: wer hindurchgeht, wird einmal geklont, auch Gegner. Sie lädt sich über deine Kills.\nZeitlupe: alles um dich wird langsam, nur du nicht.\n\nErfahrung aus Kills und Wellen hebt Brakks Stufe. Jede bringt Schaden und Leben, viele eine neue Fähigkeit.
+Lichtanker · ab St. 3
+Lichtsäule · ab St. 6
+Lichttreppe
+Q
+R
+RMB
+Ringe
+SONDE 7
+Schließen [F]
+Steuerung
+V
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+X
+Zeitlupe · ab St. 8
+## hilfe_5
+1
+Alles erklären
+Bauen
+Befehl 24
+Bewegung
+C
+FABRIKEN UND RINGFELD
+Fabrik bauen
+Fabriken
+Fähigkeiten
+Hilfe
+Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest.
+LICHTTERMINAL
+Ringe
+Ringfeld des aktiven Rings
+SONDE 7
+Schließen [F]
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+## hilfe_6
+Alles erklären
+BEFEHL 24
+Bauen
+Befehl 24
+Bewegung
+C
+Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.
+E
+F
+Fabriken
+Fähigkeiten
+Hilfe
+LICHTTERMINAL
+Ringe
+SONDE 7
+Schließen [F]
+Sprengladung
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+halten: Benannte ausschalten
+sabotieren, Lichtterminal
+## pause
+Einstellungen
+Hauptmenü
+Neustart
+PAUSE
+Steuerung
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+Weiter
+## sieg_schrift
+Das HQ der Myriaden ist gefallen.
+SIEG
+Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.
+## sieg_tafel
+0
+0 %
+0 s
+15/15
+2
+9
+Allrounder
+Brakk
+Brakks Schaden je Quelle
+Hauptmenü
+Höhepunkte
+LEBEN
+Meiste Kills in einer Runde
+Nochmal
+Ringe
+Rollen
+SIEG
+SPIELZEIT
+STUFE
+Schaden der Partie
+Spielstil:
+Truppen
+Türme
+Zeit auf den Wällen
+von allem etwas
+–

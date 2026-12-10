@@ -178,7 +178,7 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 					_taste_r = true
 					_laden_s = 0.0
 				else:
-					ego.spiel.melde("Fingerstrahl wieder in %.1f s." % _strahl_rest, 0.8)
+					ego.spiel.melde(tr("Fingerstrahl wieder in %.1f s.") % _strahl_rest, 0.8)
 			else:
 				if _taste_r and _laden_s >= float(Werte.IRRTUERMER["fingerstrahl"]["min_laden"]):
 					_fingerstrahl()
@@ -205,7 +205,7 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 func _hack_an() -> void:
 	var ziel := _hack_ziel_im_blick()
 	if ziel.is_empty():
-		ego.spiel.melde("Kein Formturm, keine Batterie und kein PliPlop im Blick (höchstens %s Felder)." % BrakkFortschritt._zahl(Werte.IRRTUERMER["hack"]["weite"]), 2.0)
+		ego.spiel.melde(tr("Kein Formturm, keine Batterie und kein PliPlop im Blick (höchstens %s Felder).") % BrakkFortschritt._zahl(Werte.IRRTUERMER["hack"]["weite"]), 2.0)
 		return
 	_hack = true
 	_hack_ziel = ziel
@@ -238,7 +238,7 @@ func _hack_aus() -> void:
 
 func _ueberladen() -> void:
 	if _ueberladen_rest > 0.0:
-		ego.spiel.melde("Überladen wieder in %d s." % ceili(_ueberladen_rest), 1.5)
+		ego.spiel.melde(tr("Überladen wieder in %d s.") % ceili(_ueberladen_rest), 1.5)
 		return
 	var d: Dictionary = Werte.IRRTUERMER["ueberladen"]
 	var sek := float(d["sek"]) * (1.0 + spell_w("ueberladen", "dauer") / 100.0)   # Wirbel-Ring
@@ -249,17 +249,17 @@ func _ueberladen() -> void:
 		var z: Vector2i = _hack_ziel["zelle"]
 		ego.spiel.turm_ueberladen[z] = [bis, float(d["mal"])]
 		ego.spiel.effekte.welle(ego.karte.mitte(z), Werte.ZELLE * 0.9, HACK_FARBE, "funk", 0.6)
-		ego.spiel.melde("Überladen: der gehackte Turm feuert %s s doppelt so schnell." % BrakkFortschritt._zahl(sek), 2.0)
+		ego.spiel.melde(tr("Überladen: der gehackte Turm feuert %s s doppelt so schnell.") % BrakkFortschritt._zahl(sek), 2.0)
 		wo = ego.karte.mitte(z)
 		turm = z
 	elif pp.einsatzbereit():
 		pp.ueberladen_bis = bis
 		ego.spiel.effekte.welle(pp.position, Werte.ZELLE * 0.9, HACK_FARBE, "funk", 0.6)
-		ego.spiel.melde("Überladen: Dauerfeuer aus beiden Fingern, PliPlop feuert %s s doppelt so schnell." % BrakkFortschritt._zahl(sek), 2.0)
+		ego.spiel.melde(tr("Überladen: Dauerfeuer aus beiden Fingern, PliPlop feuert %s s doppelt so schnell.") % BrakkFortschritt._zahl(sek), 2.0)
 		wo = pp.position
 	else:
 		# [Q] ist immer auch ein eigener Spell des Helden – ohne PliPlop und Hack-Ziel nur das Dauerfeuer
-		ego.spiel.melde("Überladen: %s s Dauerfeuer aus beiden Fingern." % BrakkFortschritt._zahl(sek), 2.0)
+		ego.spiel.melde(tr("Überladen: %s s Dauerfeuer aus beiden Fingern.") % BrakkFortschritt._zahl(sek), 2.0)
 		wo = ego._fuss2d()
 	_ueberladen_rest = float(d["abkling"]) * (1.0 - spell_w("ueberladen", "abkling") / 100.0)   # Takt-Ring
 	_lade_ms = Time.get_ticks_msec()   # Aufladen, dann beide Finger bis zum Ende
@@ -347,18 +347,18 @@ func pp_hier_w(art: String) -> float:
 
 func _hierher() -> void:
 	if not pp.einsatzbereit():
-		ego.spiel.melde("PliPlop ist nicht da.", 1.5)
+		ego.spiel.melde(tr("PliPlop ist nicht da."), 1.5)
 		return
 	if pp.hier != Vector2.INF:
 		pp.hier = Vector2.INF
 		_schnipp_ms = Time.get_ticks_msec()
 		klang("irr_schnipp_plop")
-		ego.spiel.melde("PliPlop folgt wieder.", 1.5)
+		ego.spiel.melde(tr("PliPlop folgt wieder."), 1.5)
 		return
 	var p := ego.ziel_welt(true)
 	var z := ego.karte.zelle_bei(p)
 	if p.x < -9000.0 or not ego.karte.in_karte(z) or not ego.karte.ist_begehbar(z):
-		ego.spiel.melde("Dort kann PliPlop nicht hin.", 1.5)
+		ego.spiel.melde(tr("Dort kann PliPlop nicht hin."), 1.5)
 		return
 	pp.hier = p
 	_schnipp_ms = Time.get_ticks_msec()   # Schnipp
@@ -371,7 +371,7 @@ func _hierher() -> void:
 		ego.spiel.effekte.strahl(pp.position, p, pp_farbe(), 2.0)
 		pp.position = pp._freier_platz(p)
 	ego.spiel.effekte.flaeche(p, Werte.ZELLE * 0.5, pp_farbe())
-	ego.spiel.melde("PliPlop rollt hin und bleibt dort – [X] nochmal: folgen.", 2.0)
+	ego.spiel.melde(tr("PliPlop rollt hin und bleibt dort – [X] nochmal: folgen."), 2.0)
 
 
 ## [V] Holotor zwischen zwei Erdwälle (HoloTore).
@@ -381,10 +381,10 @@ func _holotor() -> void:
 		ego.spiel.melde(grund, 2.0)
 		return
 	var t: Dictionary = tor.tore[tor.tore.size() - 1]
-	var ziel := str({"gegner": "Gegner", "geschoss": "Geschosse", "verbuendete": "Verbündete"}.get(HoloTore.ziel_von(str(t["ring"])), ""))
+	var ziel := tr(str({"gegner": "Gegner", "geschoss": "Geschosse", "verbuendete": "Verbündete"}.get(HoloTore.ziel_von(str(t["ring"])), "")), "holotor")
 	ego._ring_blitz = 0.3
 	_schnipp_ms = Time.get_ticks_msec()
-	ego.spiel.melde("Holotor (%s, wirkt auf %s) – %d/%d" % [_ring_name(str(t["ring"])), ziel, tor.tore.size(), int(Werte.HOLOTOR["max"])], 2.0)
+	ego.spiel.melde(tr("Holotor (%s, wirkt auf %s) – %d/%d") % [_ring_name(str(t["ring"])), ziel, tor.tore.size(), int(Werte.HOLOTOR["max"])], 2.0)
 	Ton.spiele(ego.spiel, "ui-klick", -4.0)
 
 
@@ -447,7 +447,7 @@ func weiter(echt: float, frei: bool) -> void:
 	if _hack:
 		if not frei or not _hack_gueltig():
 			if frei:
-				ego.spiel.melde("Hack abgerissen.", 1.2)
+				ego.spiel.melde(tr("Hack abgerissen."), 1.2)
 			_hack_aus()
 		else:
 			_hack_takt -= echt
@@ -664,7 +664,7 @@ func _fingerstrahl() -> void:
 		if t > 0.0 and t <= weite and (von + r * t).distance_to(c) <= 0.6:
 			pp.ueberladen_bis = maxi(pp.ueberladen_bis, Time.get_ticks_msec() + int(3000.0 * k))
 			ego.spiel.effekte.welle(pp.position, Werte.ZELLE * 0.9, hand_farbe(), "funk", 0.6)
-			ego.spiel.melde("PliPlop aufgeladen.", 1.2)
+			ego.spiel.melde(tr("PliPlop aufgeladen."), 1.2)
 	var ende2 := ego._zu2d(ende)
 	ego.spiel.flaechenschaden(ende2, float(fs["flaeche"]) * Werte.ZELLE * (0.6 + 0.4 * k), float(fs["flaeche_schaden"]) * k * _sf(), hand_farbe())
 	_strahl_ring(von, r, weite, ende2, letzter, k)
@@ -1387,14 +1387,14 @@ func _hack_strahl_zeigen() -> void:
 
 func hinweis() -> String:
 	if _hack:
-		return "Hack: %s" % _hack_name()
+		return tr("Hack: %s") % _hack_name()
 	var z := _hack_ziel_im_blick()
 	if cockpit.an():
 		return ""
 	if tor.hinweis() != "":
 		return tor.hinweis()   # wie „[E] Lichttreppe“
 	if not z.is_empty():
-		return "Rechtsklick halten: %s hacken" % ("PliPlop" if str(z["art"]) == "pliplop" else ("Batterie" if str(z["art"]) == "batterie" else str(Werte.TURMARTEN.get(ego.karte.turm_art.get(z["zelle"], "geschuetz"), {}).get("name", "Turm"))))
+		return tr("Rechtsklick halten: %s hacken") % ("PliPlop" if str(z["art"]) == "pliplop" else (tr("Batterie") if str(z["art"]) == "batterie" else tr(str(Werte.TURMARTEN.get(ego.karte.turm_art.get(z["zelle"], "geschuetz"), {}).get("name", "Turm")))))
 	return ""
 
 
@@ -1408,12 +1408,12 @@ func licht_hand3d(std: Vector3) -> Vector3:
 func _hack_name() -> String:
 	match _hack_art():
 		"pliplop":
-			return "PliPlop (%s)" % str(pfad()["name"])
+			return "PliPlop (%s)" % tr(str(pfad()["name"]))   # sprache: fest (Eigenname)
 		"batterie":
-			return "Batterie"
+			return tr("Batterie")
 		"":
 			return "–"
-	return str(Werte.TURMARTEN.get(_hack_art(), {}).get("name", "Turm"))
+	return tr(str(Werte.TURMARTEN.get(_hack_art(), {}).get("name", "Turm")))
 
 
 func male_waffen(g: Vector2, wpx: float) -> void:
@@ -1476,7 +1476,7 @@ func _male_finger(g: Vector2, wpx: float) -> void:
 			var q := m + Vector2(cos(w), sin(w)) * (26.0 * (1.0 - weg)) * p
 			ego._bild.draw_rect(Rect2(q.round(), Vector2(p, p)), Color(farbe.lightened(0.4), weg))
 		if kf >= 1.0:
-			Stil.schreibe_mittig(ego._bild, m + Vector2(0, -16.0 * p), "VOLL", 13, Color.WHITE)
+			Stil.schreibe_mittig(ego._bild, m + Vector2(0, -16.0 * p), tr("VOLL"), 13, Color.WHITE)
 		_male_links(g, p)
 		return
 	var lade := float(jetzt - _lade_ms) / 1000.0
@@ -1651,12 +1651,12 @@ func leiste_info(was: String) -> Array:
 		"ueberladen":
 			return [_ueberladen_rest / float(Werte.IRRTUERMER["ueberladen"]["abkling"]), "", false]
 		"hierher":
-			return [0.0, "bleibt" if pp.hier != Vector2.INF else "", pp.hier != Vector2.INF]
+			return [0.0, tr("bleibt") if pp.hier != Vector2.INF else "", pp.hier != Vector2.INF]
 		"holotor":   # Abklingzeit, Zahl der Tore
 			return [tor.abkling / float(Werte.HOLOTOR["abkling"]), "%d/%d" % [tor.tore.size(), int(Werte.HOLOTOR["max"])] if not tor.tore.is_empty() else "", false]
 		"cockpit":
 			var verbraucht := cockpit.welle == welle and not cockpit.an()
-			return [1.0 if verbraucht else 0.0, "ab R.%d" % (welle + 1) if verbraucht else "", cockpit.an()]
+			return [1.0 if verbraucht else 0.0, tr("ab R.%d") % (welle + 1) if verbraucht else "", cockpit.an()]
 	return [0.0, "", false]
 
 
@@ -1679,12 +1679,12 @@ func _slots(g: Vector2) -> void:
 	var block := 22.0 + zeile * float(BrakkFortschritt.SATZ_MAX)
 	var hinter := Rect2(x - 6.0, y - 30.0, breite + 12.0, block * 2.0 + 84.0)
 	bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.6))
-	Stil.schreibe(bild, Vector2(x, y - 14.0), "RINGE", 18, Stil.GOLD)
+	Stil.schreibe(bild, Vector2(x, y - 14.0), tr("RINGE"), 18, Stil.GOLD)
 	for si in 2:
 		var satz := "held" if si == 0 else "pp"
 		var by := y + si * block
 		var liste := f().satz_ringe(satz)
-		var titel := "Irrtürmer · Prellbolzen" if si == 0 else "PliPlop · " + str(pfad()["name"])
+		var titel := tr("Irrtürmer · Prellbolzen") if si == 0 else "PliPlop · " + tr(str(pfad()["name"]))   # sprache: fest (Eigenname)
 		Stil.schreibe(bild, Vector2(x, by + 6.0), titel, 14, hand_farbe() if si == 0 else pp_farbe())
 		for i in BrakkFortschritt.SATZ_MAX:
 			var r := Rect2(x, by + 14.0 + i * zeile, breite, zeile - 3.0)
@@ -1696,27 +1696,27 @@ func _slots(g: Vector2) -> void:
 				if i == f().satz_gewaehlt(satz):
 					bild.draw_rect(r, farbe, false, 2.0)
 				ego._male_ring(bild, mi, 8.0, ring)
-				Stil.schreibe(bild, Vector2(r.position.x + 26.0, r.get_center().y), "%s St.%d" % [EgoModus.ring_kurz(ring), f().satz_stufe(satz, i)], 14, farbe)
+				Stil.schreibe(bild, Vector2(r.position.x + 26.0, r.get_center().y), tr("%s St.%d") % [EgoModus.ring_kurz(ring), f().satz_stufe(satz, i)], 14, farbe)
 			else:
 				bild.draw_arc(mi, 6.0, 0.0, TAU, 16, Color(0.3, 0.32, 0.36), 1.0)
 	# PliPlop: Leben und Zustand
 	var py := y + block * 2.0 + 4.0
 	var anteil := clampf(pp.leben / maxf(1.0, pp.max_leben), 0.0, 1.0)
-	Stil.schreibe(bild, Vector2(x, py + 6.0), "PliPlop 3cK", 16, pp_farbe())
+	Stil.schreibe(bild, Vector2(x, py + 6.0), "PliPlop 3cK", 16, pp_farbe())   # sprache: fest (Eigenname)
 	var zustand := ""
 	if pp.gefallen:
-		zustand = "gefallen" + (" – %d s" % ceili(pp.respawn) if pp.respawn != INF else "")
+		zustand = tr("gefallen – %d s") % ceili(pp.respawn) if pp.respawn != INF else tr("gefallen")
 	elif pp.leer():
-		zustand = "leer %d s" % ceili(float(pp.leer_bis - Time.get_ticks_msec()) / 1000.0)
+		zustand = tr("leer %d s") % ceili(float(pp.leer_bis - Time.get_ticks_msec()) / 1000.0)
 	elif pp.ueberladen():
-		zustand = "überladen"
+		zustand = tr("überladen")
 	elif pp.hier != Vector2.INF:
-		zustand = "bleibt dort"
+		zustand = tr("bleibt dort")
 	Stil.schreibe(bild, Vector2(x + breite - Stil.breite(zustand, 14), py + 6.0), zustand, 14, HACK_FARBE if pp.ueberladen() else Stil.TEXT_BLASS)
 	var lb := Rect2(x, py + 16.0, breite, 8.0)
 	bild.draw_rect(lb.grow(1.0), Color(0, 0, 0, 0.6))
 	bild.draw_rect(Rect2(lb.position, Vector2(lb.size.x * (0.0 if pp.gefallen else anteil), lb.size.y)), Color("8fe39a") if anteil > 0.35 else Stil.ROT)
-	Stil.schreibe(bild, Vector2(x, py + 40.0), "V Holotor (Ring der Hand) · Mausrad: Ring des Helden", 13, Stil.TEXT_BLASS)
+	Stil.schreibe(bild, Vector2(x, py + 40.0), tr("V Holotor (Ring der Hand) · Mausrad: Ring des Helden"), 13, Stil.TEXT_BLASS)
 
 
 func werte_zeilen() -> Dictionary:
@@ -1728,16 +1728,16 @@ func werte_zeilen() -> Dictionary:
 	if _dauerfeuer():
 		pro_sek = 1.0 / maxf(0.01, float(Werte.IRRTUERMER["ueberladen"]["dauerfeuer_takt"]) * rt)
 	var zusatz: Array = [
-		["Hand: " + _ring_name(hand_ring()), hand_farbe()],
-		["PliPlop: " + _ring_name(pp_ring()) + " → " + str(pfad()["name"]), pp_farbe()],
-		["Hack: " + (_hack_name() if _hack else "aus"), HACK_FARBE if _hack else Stil.TEXT_BLASS],
+		[tr("Hand: %s") % _ring_name(hand_ring()), hand_farbe()],
+		["PliPlop: %s → %s" % [_ring_name(pp_ring()), tr(str(pfad()["name"]))], pp_farbe()],   # sprache: fest (nur Namen)
+		[tr("Hack: %s") % (_hack_name() if _hack else tr("aus")), HACK_FARBE if _hack else Stil.TEXT_BLASS],
 	]
 	var vb := hand_ring() != "" and pp_ring() != ""
-	zusatz.append(["Verbund %s" % ("+%d %%" % roundi((float(Werte.IRRTUERMER["verbund"]["bonus"]) - 1.0) * 100.0) if vb else "– zwei Ringe nötig"), VERBUND_FARBE if vb else Stil.TEXT_BLASS])
+	zusatz.append([tr("Verbund +%d %%") % roundi((float(Werte.IRRTUERMER["verbund"]["bonus"]) - 1.0) * 100.0) if vb else tr("Verbund – zwei Ringe nötig"), VERBUND_FARBE if vb else Stil.TEXT_BLASS])
 	return {"zeilen": [
-		["schaden", "Bolzen", "%.0f" % schaden, []],
-		["takt", "Schüsse/s", ("%.1f" % pro_sek).replace(".", ","), []],
-		["dps", "Schaden/s", "%.0f" % (schaden * pro_sek), []],
+		["schaden", tr("Bolzen"), "%.0f" % schaden, []],
+		["takt", tr("Schüsse/s"), Sprache.komma("%.1f" % pro_sek), []],
+		["dps", tr("Schaden/s"), "%.0f" % (schaden * pro_sek), []],
 	], "zusatz": zusatz}
 
 

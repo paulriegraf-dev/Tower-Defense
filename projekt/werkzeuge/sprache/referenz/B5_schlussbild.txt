@@ -1,0 +1,997 @@
+## niederlage_sonst_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+ERREICHT
+Ein Blick in die Schadensliste [Tab] zeigt, welche Fabrik kaum getroffen hat. Dort lohnt sich ein Umbau.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Nachschub: 5 Erdwälle · 1 Stellung
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Zurück auf Anfang – diesmal mit Plan.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+–
+## niederlage_sonst_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Die Basis macht jetzt eine kurze Pause.
+ERREICHT
+Ein Blick in die Schadensliste [Tab] zeigt, welche Fabrik kaum getroffen hat. Dort lohnt sich ein Umbau.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Nachschub: 5 Erdwälle · 1 Stellung
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+–
+## niederlage_hund_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+Hund ×3
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Nachschub: 5 Erdwälle · 1 Stellung
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Rudel kommen schnell und in Massen: Plasmawerfer treffen die ganze Gruppe, ein Lanzenturm im langen Gang trifft alle in der Linie.
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_hund_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+Hund ×3
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Nachschub: 5 Erdwälle · 1 Stellung
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Rudel kommen schnell und in Massen: Plasmawerfer treffen die ganze Gruppe, ein Lanzenturm im langen Gang trifft alle in der Linie.
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_fahne_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+Fahne ×3
+Fahnenträger zuerst ausschalten: Fällt die Fahne, wird der Trupp wieder langsam. Ein Frostturm bremst den ganzen Sturm.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Nachschub: 5 Erdwälle · 1 Stellung
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_fahne_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Die Basis macht jetzt eine kurze Pause.
+ERREICHT
+Fahne ×3
+Fahnenträger zuerst ausschalten: Fällt die Fahne, wird der Trupp wieder langsam. Ein Frostturm bremst den ganzen Sturm.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sphaere_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Battlesphären schießen auf Stellungen: Scharfschützen oder eine Batterie holen sie aus der Distanz.
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sphäre ×3
+Zurück auf Anfang – diesmal mit Plan.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sphaere_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Battlesphären schießen auf Stellungen: Scharfschützen oder eine Batterie holen sie aus der Distanz.
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sphäre ×3
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sprenger_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sprenger stehen 1,7 s still, bevor es knallt: Scharfschützen an die Abkürzungen. Panzerung fängt die erste Sprengung ab.
+Sprenger ×3
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sprenger_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sprenger stehen 1,7 s still, bevor es knallt: Scharfschützen an die Abkürzungen. Panzerung fängt die erste Sprengung ab.
+Sprenger ×3
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_schild_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Schild ×3
+Schildträger halten nur von vorn: Knickt der Weg an deinen Schützen vorbei ab, trifft alles von der Seite voll.
+Zurück auf Anfang – diesmal mit Plan.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_schild_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Die Basis macht jetzt eine kurze Pause.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Schild ×3
+Schildträger halten nur von vorn: Knickt der Weg an deinen Schützen vorbei ab, trifft alles von der Seite voll.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_schwarm_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Schwarm ×3
+Schwarmgeister zerfallen in drei Drohnen: Flächenschaden hinter der Stelle, wo sie fallen, etwa ein Brandfeld.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_schwarm_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Schwarm ×3
+Schwarmgeister zerfallen in drei Drohnen: Flächenschaden hinter der Stelle, wo sie fallen, etwa ein Brandfeld.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_enterer_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+Drohne ×3
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Myr-Drohnen laufen auf Wällen: ein Heilturm mit Instandsetzung und Bodentruppen in der Nähe der Türme helfen.
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_enterer_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Die Basis macht jetzt eine kurze Pause.
+Drohne ×3
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Myr-Drohnen laufen auf Wällen: ein Heilturm mit Instandsetzung und Bodentruppen in der Nähe der Türme helfen.
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_belagerung_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Bel.-Turm ×3
+Belagerungstürme docken am ersten Wall an: Dort lohnen Schwere Munition oder eine Lanze.
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Zurück auf Anfang – diesmal mit Plan.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_belagerung_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Bel.-Turm ×3
+Belagerungstürme docken am ersten Wall an: Dort lohnen Schwere Munition oder eine Lanze.
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_rauch_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+Gegen Rauch: Peilsender am Funkturm oder Scharfschützen ab Stufe 2 (Klarsicht). Türme schießen sowieso weiter.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Rauch ×3
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_rauch_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Das war knapp. Also, für die Myriaden nicht.
+ERREICHT
+Gegen Rauch: Peilsender am Funkturm oder Scharfschützen ab Stufe 2 (Klarsicht). Türme schießen sowieso weiter.
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Rauch ×3
+Runde 12/20
+SONDE 7 RÄT
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sani_0
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sani ×3
+Sanitäter heilen alle um sich: Mit Zielmarkierung oder Durchschuss fällt er zuerst.
+Zurück auf Anfang – diesmal mit Plan.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_sani_1
+0
+0/20
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+CHECKPOINTS VERLOREN
+Die Basis macht jetzt eine kurze Pause.
+ERREICHT
+KAMPFZEIT
+Leben ×3.2  ·  Wurf
+MEISTE DURCH
+Neuer Rekord: Runde 12 (vorher 9)
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sani ×3
+Sanitäter heilen alle um sich: Mit Zielmarkierung oder Durchschuss fällt er zuerst.
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×2
+×21
+×4
+×5
+## niederlage_endkampf
+0
+0/20
+1
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+ABGEFANGENER FUNKSPRUCH DER MYRIADEN
+BASIS GEFALLEN
+BESIEGT
+Beute 0  ·  Zinsen +25
+Die Basis macht jetzt eine kurze Pause.
+ERREICHT
+KAMPFZEIT
+Kein Fußweg zum HQ! Reiße Erdwälle ab (Rechtsklick), sonst kommen deine Truppen nicht durch.
+MEISTE DURCH
+RUNDE 12 VON 20
+Runde 12/20
+SONDE 7 RÄT
+Sani ×3
+Sanitäter heilen alle um sich: Mit Zielmarkierung oder Durchschuss fällt er zuerst.
+Zerstöre das HQ: 1500/1500
+[←] [→] wählen  ·  [Enter] bestätigen
+_
+×1
+×5
+## sieg
+
+0
+1
+109
+115
+121
+127
+150
+2
+250
+3
+3/15
+30
+4
+40
+5
+5/20
+50
+500
+6
+6/20
+7
+8
+Andere greifen an
+BESIEGT
+Bericht für dich
+Beute 0  ·  Zinsen +25
+DEIN BAU IST JETZT EIN PHANTOM
+Das HQ der Myriaden ist zerstört.
+Dein Bau
+KAMPFZEIT
+LEBEN
+Leben ×4.6  ·  Wurf
+RUNDE 20  ·  GEGENANGRIFF
+RUNDEN
+Runde 20/20
+SIEG
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+×12
+×18
+×3
+×4
+×5
+## ende_alt
+0
+1
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Beute 0  ·  Zinsen +25
+Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler.
+Die Basis ist gefallen.
+Leben ×4.6  ·  Wurf
+Neustart
+Runde 20/20
+Startmenü
+×1
+×12
+×18
+×3
+×4
+×5
+⚔  In die Offensive
+⬆  Phantom-Protokoll hochladen

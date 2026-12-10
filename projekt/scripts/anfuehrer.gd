@@ -137,9 +137,10 @@ static func ranglistenfaehig(id: String) -> bool:
 	return bool(eintrag(id)["rangliste"])
 
 
-## Wie der gesperrte Anführer freigeschaltet wird: Name des Erfolgs, beim versteckten nur als Tipp.
+## Wie der gesperrte Anführer freigeschaltet wird: Name des Erfolgs, beim versteckten nur als Tipp. Schon übersetzt.
 static func freischalt_text(id: String) -> String:
 	var e := Erfolge.eintrag(str(eintrag(id)["erfolg"]))
 	if e.is_empty():
 		return ""
-	return ("Tipp: " if bool(e["versteckt"]) else "Erfolg: ") + str(e["name"])
+	var vorlage := Sprache.t("Tipp: %s") if bool(e["versteckt"]) else Sprache.t("Erfolg: %s")
+	return vorlage % Sprache.t(str(e["name"]))

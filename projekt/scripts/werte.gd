@@ -191,8 +191,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 105   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü
+const VERSION: int = 106   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -1338,11 +1338,11 @@ static func kosten_pliplop_neben() -> Array[int]:
 
 ## Texte zu Stufe 4 aus den Werten (Fabrikmenü, Meldungen, Anführer-Perks).
 static func turm4_text() -> String:
-	return "+%d %% Schaden, +%s Reichweite, beide Stufe-3-Fähigkeiten" % [roundi((float(TURM_STUFE_4["schaden"]) - 1.0) * 100.0), str(TURM_STUFE_4["reichweite"]).replace(".", ",")]
+	return Sprache.t("+%d %% Schaden, +%s Reichweite, beide Stufe-3-Fähigkeiten") % [roundi((float(TURM_STUFE_4["schaden"]) - 1.0) * 100.0), Sprache.komma(str(TURM_STUFE_4["reichweite"]))]
 
 
 static func elite_text() -> String:
-	return "+%d %% Leben, +%d %% Schaden" % [roundi((float(ELITE["leben"]) - 1.0) * 100.0), roundi((float(ELITE["schaden"]) - 1.0) * 100.0)]
+	return Sprache.t("+%d %% Leben, +%d %% Schaden") % [roundi((float(ELITE["leben"]) - 1.0) * 100.0), roundi((float(ELITE["schaden"]) - 1.0) * 100.0)]
 
 
 ## Anführer festlegen; unbekannt oder leer (alte Dateien) = Brakk.
@@ -1832,12 +1832,12 @@ static func ring_grund_wert(e: Dictionary, schluessel: String, stufe: int) -> fl
 
 
 static func ring_grund_text(e: Dictionary, stufe: int) -> String:
-	var t := str(e.get("text", ""))
+	var t := Sprache.t(str(e.get("text", "")))
 	for k: String in e:
 		if k == "text":
 			continue
 		var w := ring_grund_wert(e, k, stufe)
-		var s := ("%d" % roundi(w)) if absf(w - roundf(w)) < 0.05 else ("%.1f" % w).replace(".", ",")
+		var s := ("%d" % roundi(w)) if absf(w - roundf(w)) < 0.05 else Sprache.komma("%.1f" % w)
 		t = t.replace("{%s}" % k, s)
 	return t
 
@@ -1916,8 +1916,8 @@ static func ring_spell_wert(e: Dictionary, stufe: int) -> float:
 ## Text mit eingesetztem Wert („{w}“).
 static func ring_spell_text(e: Dictionary, stufe: int) -> String:
 	var w := ring_spell_wert(e, stufe)
-	var s := ("%d" % roundi(w)) if absf(w - roundf(w)) < 0.05 else ("%.1f" % w).replace(".", ",")
-	return str(e.get("text", "")).replace("{w}", s)
+	var s := ("%d" % roundi(w)) if absf(w - roundf(w)) < 0.05 else Sprache.komma("%.1f" % w)
+	return Sprache.t(str(e.get("text", ""))).replace("{w}", s)
 
 
 ## Anführer, die es im Brakk-Mode gibt (Brakk, Irrtürmer, Sonde 7).
@@ -1950,13 +1950,16 @@ static var brakk_hud := "konsole"   # Brakk-HUD am PC – "konsole" (Layout A) o
 static var wand_stil := "tech"     # HD-2D-Mauern: "tech" (Stilprobe), "block" (schlicht) oder "energie" – Taste [M] im Spiel
 static var grafik_gefragt := false # Touchgerät – beim ersten Start einmal nach der Grafik gefragt (HD-2D braucht viel WebGL-Speicher)
 const EINSTELLUNGEN := "user://einstellungen.cfg"
+const SPRACHWAHL_FREI := false   # Sprachwahl im Startmenü auch im Release (Web); im Debug-Build ist sie immer da (sprache.gd)
 const NEU := "res://assets/neu/"
 
 
 static func lade_einstellungen() -> void:
 	experimente_aus()   # Startmenü und neue Partie beginnen mit den alten Regeln (30.11.: der Standard kommt beim Partiestart)
 	var c := ConfigFile.new()
+	var sprache := ""
 	if c.load(EINSTELLUNGEN) == OK:
+		sprache = str(c.get_value("sprache", "wahl", ""))
 		grafik = str(c.get_value("grafik", "modus", "hd"))
 		wand_stil = "tech"   # Mauerstil fest Tech-Mauer, die gespeicherte Wahl gilt nicht mehr
 		grafik_gefragt = bool(c.get_value("grafik", "touch_gefragt", false))
@@ -1983,6 +1986,8 @@ static func lade_einstellungen() -> void:
 	if OS.get_environment("TD_GRAFIK") != "":
 		grafik = OS.get_environment("TD_GRAFIK")   # für Testläufe: klassisch, neu oder hd
 	setze_grafik(grafik)
+	var td_sprache := OS.get_environment("TD_SPRACHE")   # für Testläufe: de oder en
+	Sprache.setze(td_sprache if td_sprache != "" else Sprache.beim_laden(sprache))
 
 
 ## Vollbild an/aus. Das Bild skaliert mit (stretch canvas_items, Seitenverhältnis bleibt 16:9).
@@ -2016,6 +2021,8 @@ static func speichere_einstellungen() -> void:
 	c.set_value("ton", "musik_prozent", musik)
 	c.set_value("ton", "effekte_prozent", toene)
 	c.set_value("brakk", "hud", brakk_hud)
+	if Sprache.sichtbar():   # sonst bliebe ein „de“ stehen und die erste Wahl nach der Freigabe ginge verloren
+		c.set_value("sprache", "wahl", Sprache.wahl)
 	c.save(EINSTELLUNGEN)
 
 
@@ -2066,7 +2073,7 @@ const KARTEN: Array[String] = ["paulland", "felsenpass"]
 ## Zählen nicht für Rangliste und Phantome (wie jede Karte außer PaulLand).
 const SZENARIEN: Array[String] = ["szenario_belagert", "szenario_zange", "szenario_alarmstart", "szenario_letzter_posten", "szenario_rueckeroberung"]
 static var karte_name := "paulland"
-static var KARTE_TITEL := "PaulLand"
+static var KARTE_TITEL := "PaulLand"   # sprache: fest
 static var KARTE_BASIS_FEST := false        # Basis immer auf BASIS_ZELLE statt zufällig
 static var KARTE_CP_FEST := false           # Checkpoints immer auf CHECKPOINTS statt zufällig
 static var GELAENDE: Dictionary = {}        # Feld -> "fels" (versperrt Weg, Bauen und Sicht) / "wasser" (Weg und Bauen)
@@ -2261,14 +2268,14 @@ const KATAPULT_SALVE_SPAET: float = 45.0           # … die zweite bei Einnahme
 static func herausforderung_name(schluessel: String) -> String:
 	for h: Array in HERAUSFORDERUNGEN:
 		if h[0] == schluessel:
-			return str(h[1])
+			return Sprache.t(str(h[1]))
 	return schluessel
 
 
 static func herausforderung_text(schluessel: String) -> String:
 	for h: Array in HERAUSFORDERUNGEN:
 		if h[0] == schluessel:
-			return str(h[2])
+			return Sprache.t(str(h[2]))
 	return ""
 
 
@@ -2327,35 +2334,35 @@ static func eigene_karten() -> Array[String]:
 static func karte_gueltig(k: Dictionary) -> String:
 	for s: String in ["spalten", "zeilen", "hq", "angriff", "zonenbauten_zeilen", "schleuder_plaetze", "ausgaenge", "basis", "checkpoint_bereiche", "checkpoints"]:
 		if not k.has(s):
-			return "Es fehlt „%s“." % s
+			return Sprache.t("Es fehlt „%s“.") % s
 	if not (k["spalten"] is float or k["spalten"] is int) or not (k["zeilen"] is float or k["zeilen"] is int):
-		return "Größe ist keine Zahl."
+		return Sprache.t("Größe ist keine Zahl.")
 	var sp := int(k["spalten"])
 	var ze := int(k["zeilen"])
 	if sp < 12 or sp > 60 or ze < 6 or ze > 30:
-		return "Größe %d×%d geht nicht." % [sp, ze]
+		return Sprache.t("Größe %d×%d geht nicht.") % [sp, ze]
 	if not (k["zonenbauten_zeilen"] is Array) or (k["zonenbauten_zeilen"] as Array).size() != 7:
-		return "Zonenbauten passen nicht."
+		return Sprache.t("Zonenbauten passen nicht.")
 	if not (k["ausgaenge"] is Dictionary) or not (k["ausgaenge"] as Dictionary).has_all(["mitte", "oben", "unten"]):
-		return "Ausgänge passen nicht."
+		return Sprache.t("Ausgänge passen nicht.")
 	if not (k["checkpoints"] is Array) or (k["checkpoints"] as Array).size() != 2 or not (k["checkpoint_bereiche"] is Array) or (k["checkpoint_bereiche"] as Array).size() != 2:
-		return "Es braucht genau zwei Checkpoints."
+		return Sprache.t("Es braucht genau zwei Checkpoints.")
 	for liste: String in ["schleuder_plaetze", "checkpoints", "fels", "wasser", "mauern", "mauern_fest"] + BODEN_ARTEN:
 		if not k.has(liste):
 			continue
 		if not (k[liste] is Array):
-			return "„%s“ ist keine Liste." % liste
+			return Sprache.t("„%s“ ist keine Liste.") % liste
 		for p: Variant in k[liste]:
 			if not (p is Array) or (p as Array).size() < 2:
-				return "„%s“ enthält ein ungültiges Feld." % liste
+				return Sprache.t("„%s“ enthält ein ungültiges Feld.") % liste
 	for r: Variant in k["checkpoint_bereiche"]:
 		if not (r is Array) or (r as Array).size() != 4:
-			return "Checkpoint-Bereich ungültig."
+			return Sprache.t("Checkpoint-Bereich ungültig.")
 	var rg: Variant = k.get("regeln", {})
 	if not (rg is Dictionary):
-		return "Regeln ungültig."
+		return Sprache.t("Regeln ungültig.")
 	if (rg as Dictionary).has("mods") and not ((rg as Dictionary)["mods"] is Dictionary):
-		return "Werte-Mods ungültig."
+		return Sprache.t("Werte-Mods ungültig.")
 	return ""
 
 
@@ -2499,14 +2506,14 @@ static func ziel() -> String:
 static func ziel_name(schluessel: String) -> String:
 	for z: Array in ZIELE:
 		if z[0] == schluessel:
-			return str(z[1])
+			return Sprache.t(str(z[1]))
 	return schluessel
 
 
 static func ziel_text(schluessel: String) -> String:
 	for z: Array in ZIELE:
 		if z[0] == schluessel:
-			return str(z[2])
+			return Sprache.t(str(z[2]))
 	return ""
 
 
@@ -3687,10 +3694,10 @@ static func plan_runde(nr: int) -> int:
 ## Ansage in der Bauphase vor Runde `nr`: Text der Szenario-Welle, sonst die neuen Gegner des normalen Spiels.
 static func ansage(nr: int) -> String:
 	if KARTE_PLAN_WELLEN.has(nr):
-		return str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", ""))
-	var text := str(NEUHEITEN.get(nr, ""))
+		return Sprache.t(str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", "")))
+	var text := Sprache.t(str(NEUHEITEN.get(nr, "")))
 	if ELITE_ANSAGE.has(nr):   # Myriaden-Elite mit Ansage
-		text = (text + " " if text != "" else "") + str(ELITE_ANSAGE[nr])
+		text = (text + " " if text != "" else "") + Sprache.t(str(ELITE_ANSAGE[nr]))
 	return text
 
 
@@ -3732,11 +3739,11 @@ static func _wellenstil_eintrag(schluessel: String) -> Array:
 
 
 static func wellenstil_name(schluessel: String) -> String:
-	return str(_wellenstil_eintrag(schluessel)[1])
+	return Sprache.t(str(_wellenstil_eintrag(schluessel)[1]))
 
 
 static func wellenstil_text(schluessel: String) -> String:
-	return str(_wellenstil_eintrag(schluessel)[2])
+	return Sprache.t(str(_wellenstil_eintrag(schluessel)[2]))
 
 
 static func wellenstil_gewicht(schluessel: String) -> float:
@@ -3949,7 +3956,7 @@ static func wellen_bonus(nr: int) -> int:
 ## dann ist es ein Experiment (experiment_aktiv()): kein Phantom, keine Rangliste, kein Profil, keine Erfolge.
 const STUFEN_TRUPPEN: Array[String] = ["technogunner", "scharfschuetze", "plasmawerfer"]
 const STUFEN_KURZ := {"tg": "technogunner", "sc": "scharfschuetze", "pw": "plasmawerfer"}
-const STANDARD_MODELL := "B2"   # Economy des Normalmodus (labor/modelle/B2.json)
+const STANDARD_MODELL := "B2"   # Economy des Normalmodus (labor/modelle/B2.json)   # sprache: fest
 static var STUFEN_V2 := {"technogunner": false, "scharfschuetze": false, "plasmawerfer": false}
 static var stufen_vorgabe: Array[String] = []
 static var stufen_vorgabe_gesetzt := false   # Labor/Test gibt stufen= vor (auch „keine“) – sonst gelten alle drei
@@ -4063,7 +4070,7 @@ static func stufen_herstellen(stufen: Array) -> void:
 ## über die Umgebungsvariable TD_MODELL (wie TD_KARTE_NAME). Anführer mit eigenem Wert (Irrtürmer: Startpaket, Paul:
 ## Zinsdeckel) behalten ihren.
 const MODELL_ORDNER := "res://labor/modelle/"
-const MODELL_SCHLUESSEL: Array[String] = ["STANDARD_BUDGET", "WAELLE_AB_WELLE", "STARTPAKET_WAELLE", "BONUS_JE_WELLE", "BONUS_ZUWACHS", "BONUS_EXTRA", "ZINS_STUFEN", "ZINS_JE_SCHRITT", "KOSTEN_FABRIK", "KOSTEN_FABRIK_PROZENT", "KOSTEN_WALL", "KOSTEN_STELLUNG", "KOSTEN_STUFE", "KOSTEN_TURM", "KOSTEN_TURM_STUFE", "KOSTEN_BATTERIE", "KOSTEN_KOMMANDANT", "KOSTEN_PANZER", "NACHSCHUB_WAELLE", "NACHSCHUB_STELLUNGEN", "NACHSCHUB_WAELLE_VERFALLEN", "ZINS_AB_RUNDE", "BONUS_SPAET_AB", "BONUS_SPAET_ZUWACHS", "BONUS_LISTE", "ZINS_STAFFEL", "ZINS_LECK_SPERRE", "ZINS_CP_FAKTOR", "BONUS_JE_CHECKPOINT", "PRAEMIE_FAKTOR", "STUFEN_V2", "PRAEMIE_AM_ENDE", "BEUTE_ABZUG_JE_LEBEN", "BEUTE_ABZUG_MAX"]
+const MODELL_SCHLUESSEL: Array[String] = ["STANDARD_BUDGET", "WAELLE_AB_WELLE", "STARTPAKET_WAELLE", "BONUS_JE_WELLE", "BONUS_ZUWACHS", "BONUS_EXTRA", "ZINS_STUFEN", "ZINS_JE_SCHRITT", "KOSTEN_FABRIK", "KOSTEN_FABRIK_PROZENT", "KOSTEN_WALL", "KOSTEN_STELLUNG", "KOSTEN_STUFE", "KOSTEN_TURM", "KOSTEN_TURM_STUFE", "KOSTEN_BATTERIE", "KOSTEN_KOMMANDANT", "KOSTEN_PANZER", "NACHSCHUB_WAELLE", "NACHSCHUB_STELLUNGEN", "NACHSCHUB_WAELLE_VERFALLEN", "ZINS_AB_RUNDE", "BONUS_SPAET_AB", "BONUS_SPAET_ZUWACHS", "BONUS_LISTE", "ZINS_STAFFEL", "ZINS_LECK_SPERRE", "ZINS_CP_FAKTOR", "BONUS_JE_CHECKPOINT", "PRAEMIE_FAKTOR", "STUFEN_V2", "PRAEMIE_AM_ENDE", "BEUTE_ABZUG_JE_LEBEN", "BEUTE_ABZUG_MAX"]   # sprache: fest
 static var modell_name := ""        # "" = kein Modell geladen
 static var _modell_standard := {}
 
@@ -4088,17 +4095,17 @@ static func modell_standard() -> Dictionary:
 static func _lies_modell(name_oder_pfad: String) -> Dictionary:
 	var pfad := modell_pfad(name_oder_pfad)
 	if not FileAccess.file_exists(pfad):
-		return {"fehler": "Modell-Datei fehlt: %s" % pfad}
+		return {"fehler": "Modell-Datei fehlt: %s" % pfad}   # sprache: fest
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(pfad)) != OK or not (json.data is Dictionary):
-		return {"fehler": "%s: kein gültiges JSON-Objekt (Zeile %d: %s)" % [pfad, json.get_error_line(), json.get_error_message()]}
+		return {"fehler": "%s: kein gültiges JSON-Objekt (Zeile %d: %s)" % [pfad, json.get_error_line(), json.get_error_message()]}   # sprache: fest
 	var standard := modell_standard()
 	var werte := {}
 	for schluessel: String in json.data:
 		if schluessel.begins_with("_"):
 			continue
 		if not MODELL_SCHLUESSEL.has(schluessel):
-			return {"fehler": "%s: unbekannter Schlüssel „%s“" % [pfad, schluessel]}
+			return {"fehler": "%s: unbekannter Schlüssel „%s“" % [pfad, schluessel]}   # sprache: fest
 		var wert: Variant
 		match schluessel:   # diese beiden Listen sind im Standard leer – ihre Form wird eigens geprüft
 			"BONUS_LISTE":
@@ -4112,12 +4119,12 @@ static func _lies_modell(name_oder_pfad: String) -> Dictionary:
 		if wert == null:
 			var erwartet := str(standard[schluessel])
 			if schluessel == "BONUS_LISTE":
-				erwartet = "leer oder %d ganze Zahlen ab 0" % STANDARD_RUNDEN
+				erwartet = "leer oder %d ganze Zahlen ab 0" % STANDARD_RUNDEN   # sprache: fest
 			elif schluessel == "ZINS_STAFFEL":
-				erwartet = "leer oder [[Obergrenze, Satz], …] mit steigenden Obergrenzen und Sätzen ab 0"
+				erwartet = "leer oder [[Obergrenze, Satz], …] mit steigenden Obergrenzen und Sätzen ab 0"   # sprache: fest
 			elif schluessel == "STUFEN_V2":
-				erwartet = "{Truppe: true/false} mit technogunner, scharfschuetze, plasmawerfer"
-			return {"fehler": "%s: Schlüssel „%s“ hat den falschen Typ (Standard: %s)" % [pfad, schluessel, erwartet]}
+				erwartet = "{Truppe: true/false} mit technogunner, scharfschuetze, plasmawerfer"   # sprache: fest
+			return {"fehler": "%s: Schlüssel „%s“ hat den falschen Typ (Standard: %s)" % [pfad, schluessel, erwartet]}   # sprache: fest
 		werte[schluessel] = wert
 	return {"werte": werte}
 
@@ -4242,7 +4249,7 @@ static func _modell_startgeld() -> void:
 ## Diese Bosswerte sind static var (Standard = der Wert oben) und lassen sich in der Bossarena mit [F2] zur Laufzeit
 ## ändern (brakk_bosswerte.gd, gespeichert in user://bossarena.cfg). Jeder Start von Befehl 24 setzt sie zurück
 ## (Order24.einrichten), erst die Bossarena lädt danach ihre Änderungen – im echten Lauf gelten immer die Standardwerte.
-const BOSS_TAFEL: Array[String] = ["HERAUSFORDERER_LEBEN_MAL", "HERAUSFORDERER_TREFFER_ANTEIL", "HERAUSFORDERER_TEMPO_MAL", "BOSS_SAEULE_ANSAGE", "BOSS_SAEULE_VORHALT_MAX", "BOSS_SAEULE_SEK", "BOSS_SAEULE_JE_SEK", "BOSS_SAEULE_VERZUG", "BOSS_SAEULE_SPERRE", "BOSS_ABFOLGE_FENSTER", "BOSS_ABFOLGE_BEWEGUNG", "BOSS_ABFOLGE_P2_FENSTER", "BOSS_FIGUR_MAX_PX", "BOSS_UMRISS_PX", "BOSS_TELEGRAPH_UMRISS_PX", "BOSS_STURM_NEIGUNG", "BOSS_FRONT_WINKEL", "BOSS_AUSHOLEN_HALT", "BOSS_RUECKSTOSS_SEK", "BOSS_RUECKSTOSS_FELDER", "BOSS_DRUCK_FENSTER", "BOSS_DRUCK_BEWEGUNG", "BOSS_DRUCK_ABSTAND_MAL", "BOSS_DRUCK_BELOHNUNG", "BOSS_DRUCK_HUD_SEK", "BOSS_REIHE_ANSAGE", "BOSS_REIHE_TAKT", "BOSS_REIHE_WARNUNG", "BOSS_REIHE_SCHADEN", "BOSS_WELLE_STOSS", "BOSS_WELLE_STOSS_FELDER", "BOSS_KLON_CHANCE", "BOSS_KLON_AB", "BOSS_KLON_ANSAGE", "BOSS_KLON_MASCHINE", "BOSS_KLON_LEBEN", "BOSS_KLON_SEK", "BOSS_KLON_SALVE_ANSAGE", "BOSS_KLON_SALVE_ANTEIL", "BOSS_KLON_STURM_ANTEIL", "BOSS_KLON_FENSTER", "BOSS_KLON_BEWEGUNG", "BOSS_SNIPER_ABSTAND_MAL", "BOSS_SNIPER_ABSTAND_MIN", "BOSS_SNIPER_KRONE_SEK", "BOSS_SNIPER_ANKER_ANSAGE", "BOSS_SNIPER_ANKER_ZUG", "BOSS_SNIPER_FENSTER", "BOSS_SNIPER_BEWEGUNG", "BOSS_SNIPER_DOPPEL_FENSTER", "BOSS_SNIPER_RUECKZUG_MAX", "BOSS_SNIPER_SALVE_ANSAGE", "BOSS_SNIPER_SALVE_WELLEN", "BOSS_SNIPER_SALVE_TAKT", "BOSS_SNIPER_SALVE_LINIEN_VOR", "BOSS_SNIPER_SALVE_WINKEL", "BOSS_SNIPER_SALVE_VORHALT_MAX", "BOSS_SNIPER_SALVE_FLUG", "BOSS_SNIPER_SALVE_SCHUESSE", "BOSS_SNIPER_SALVE_BREITER", "BOSS_SNIPER_SALVE_ANTEIL", "BOSS_SNIPER_LASER_WEITE", "BOSS_SNIPER_LASER_MIN", "BOSS_SNIPER_LASER_ANLAUF", "BOSS_SNIPER_LASER_ZIELEN", "BOSS_SNIPER_LASER_SEK", "BOSS_SNIPER_LASER_JE_SEK", "BOSS_SNIPER_LASER_ZERFALL", "BOSS_SNIPER_MARKE_ANSAGE", "BOSS_SNIPER_STELLUNG_FALL", "BOSS_SNIPER_STELLUNG_TAKT", "BOSS_SNIPER_STELLUNG_VERSATZ", "BOSS_SNIPER_STELLUNG_ANSAGE", "BOSS_SNIPER_STELLUNG_ANTEIL", "BOSS_GUNNER_ABSTAND_MAL", "BOSS_GUNNER_FENSTER", "BOSS_GUNNER_BEWEGUNG", "BOSS_GUNNER_SPRUNG_ANTEIL", "BOSS_GUNNER_AKTION_TAKT", "BOSS_GUNNER_SPRINT_ANSAGE", "BOSS_GUNNER_SPRINT_SEK", "BOSS_GUNNER_SPRINT_TEMPO", "BOSS_GUNNER_SPRINT_SCHUESSE", "BOSS_GUNNER_SPRINT_ANTEIL", "BOSS_GUNNER_KRONE_AB", "BOSS_GUNNER_KRONE_PLUS", "BOSS_GUNNER_KRONE_MAX", "BOSS_GUNNER_KRONE_ANGRIFFE", "BOSS_GUNNER_KRONE_SICHT", "BOSS_GUNNER_SAEULE_AB", "BOSS_GUNNER_SAEULE_CHANCE", "BOSS_GUNNER_STURM_TEMPO", "BOSS_GUNNER_STURM_ANSAGE", "BOSS_GUNNER_STURM_FERN", "BOSS_GUNNER_RING_ERSTER", "BOSS_GUNNER_RING_ANSAGE", "BOSS_GUNNER_RING_ZAHL", "BOSS_GUNNER_RING_TAKT", "BOSS_GUNNER_RING_SCHUESSE", "BOSS_GUNNER_RING_WEITE", "BOSS_GUNNER_RING_ANTEIL", "BOSS_GUNNER_ANKER_ANSAGE", "BOSS_GUNNER_ANKER_TEMPO", "BOSS_GUNNER_ANKER_WEITE", "BOSS_GUNNER_ANKER_MIN", "BOSS_GUNNER_ANKER_ANLAUF", "BOSS_GUNNER_ANKER_STRAFF", "BOSS_GUNNER_ANKER_ZUGTEMPO", "BOSS_GUNNER_P2_ANKER_WEITE", "BOSS_GUNNER_ANKER_NAH", "BOSS_GUNNER_ANKER_STARR", "BOSS_GUNNER_MINIGUN_WEITE", "BOSS_GUNNER_MINIGUN_ANLAUF", "BOSS_GUNNER_MINIGUN_SEK", "BOSS_GUNNER_MINIGUN_TEMPO", "BOSS_GUNNER_MINIGUN_TAKT", "BOSS_GUNNER_MINIGUN_DREH", "BOSS_GUNNER_MINIGUN_STREU", "BOSS_GUNNER_MINIGUN_FLUG", "BOSS_GUNNER_MINIGUN_ANTEIL", "BOSS_GUNNER_DANN_MINIGUN_SEK", "BOSS_GUNNER_SALVE4_ANSAGE", "BOSS_GUNNER_SALVE4_ZAHL", "BOSS_GUNNER_SALVE4_TAKT", "BOSS_GUNNER_SALVE4_FLUG", "BOSS_GUNNER_SALVE4_ANTEIL", "BOSS_GUNNER_SALVE4_MAX", "BOSS_GUNNER_SALVE4_VORHALT_MAX", "BOSS_GUNNER_SALVE4_SEIT", "BOSS_GUNNER_SALVE4_SEIT_SEK", "BOSS_GUNNER_SALVE4_NACHLADEN", "BOSS_GUNNER_SALVE5_ANSAGE", "BOSS_GUNNER_SALVE5_TAKT", "BOSS_GUNNER_SALVE5_ANTEIL", "BOSS_GUNNER_BUNKER_ABSTAND", "BOSS_GUNNER_BUNKER_LUECKE", "BOSS_GUNNER_BUNKER_TRITT", "BOSS_GUNNER_BUNKER_SALVEN", "BOSS_GUNNER_BUNKER_PAUSE", "BOSS_GUNNER_BUNKER_NAH", "BOSS_PLASMA_LEBEN_MAL", "BOSS_PLASMA_TEMPO_MAL", "BOSS_PLASMA_SCHILD_ANTEIL", "BOSS_PLASMA_SCHILD_WINKEL", "BOSS_PLASMA_SCHILD_BILDRATE", "BOSS_PLASMA_SCHILD_SPLITTER_SEK", "BOSS_PLASMA_SPRUNG_ANTEIL", "BOSS_PLASMA_MOERSER_ANSAGE", "BOSS_PLASMA_KRONE_SEK", "BOSS_PLASMA_WALL_ANSAGE", "BOSS_PLASMA_WALL_FLUG", "BOSS_PLASMA_WALL_RADIUS", "BOSS_PLASMA_WALL_ANTEIL", "BOSS_PLASMA_STOSS", "BOSS_PLASMA_STOSS_SEK", "BOSS_PLASMA_MOERSER_SPALT", "BOSS_PLASMA_MOERSER_RADIUS", "BOSS_PLASMA_MOERSER_STREU", "BOSS_PLASMA_MOERSER_FLUG", "BOSS_PLASMA_MOERSER_ANTEIL", "BOSS_PLASMA_KLON_PRALL", "BOSS_PLASMA_GLUT_SEK", "BOSS_PLASMA_GLUT_JE_SEK", "BOSS_PLASMA_FENSTER", "BOSS_PLASMA_FENSTER_MOERSER", "BOSS_PLASMA_GEL_RADIUS", "BOSS_PLASMA_GEL_SEK", "BOSS_PLASMA_GEL_MAX", "BOSS_PLASMA_GEL_SCHWACH", "BOSS_PLASMA_GEL_TEMPO", "BOSS_PLASMA_GEL_SPRUENGE", "BOSS_PLASMA_GEL_FENSTER", "BOSS_PLASMA_PRALL_ANSAGE", "BOSS_PLASMA_PRALL_ZAHL", "BOSS_PLASMA_PRALL_TAKT", "BOSS_PLASMA_PRALL_SEK", "BOSS_PLASMA_PRALL_MAL", "BOSS_PLASMA_PRALL_ANTEIL", "BOSS_PLASMA_BRAND_ANSAGE", "BOSS_PLASMA_BRAND_FAECHER", "BOSS_PLASMA_BRAND_ANTEIL", "BOSS_PLASMA_BRAND_RADIUS", "BOSS_PLASMA_BRAND_SEK", "BOSS_PLASMA_BRAND_JE_SEK", "BOSS_PLASMA_BRAND_MAX", "BOSS_PLASMA_STOSS_HOCH"]
+const BOSS_TAFEL: Array[String] = ["HERAUSFORDERER_LEBEN_MAL", "HERAUSFORDERER_TREFFER_ANTEIL", "HERAUSFORDERER_TEMPO_MAL", "BOSS_SAEULE_ANSAGE", "BOSS_SAEULE_VORHALT_MAX", "BOSS_SAEULE_SEK", "BOSS_SAEULE_JE_SEK", "BOSS_SAEULE_VERZUG", "BOSS_SAEULE_SPERRE", "BOSS_ABFOLGE_FENSTER", "BOSS_ABFOLGE_BEWEGUNG", "BOSS_ABFOLGE_P2_FENSTER", "BOSS_FIGUR_MAX_PX", "BOSS_UMRISS_PX", "BOSS_TELEGRAPH_UMRISS_PX", "BOSS_STURM_NEIGUNG", "BOSS_FRONT_WINKEL", "BOSS_AUSHOLEN_HALT", "BOSS_RUECKSTOSS_SEK", "BOSS_RUECKSTOSS_FELDER", "BOSS_DRUCK_FENSTER", "BOSS_DRUCK_BEWEGUNG", "BOSS_DRUCK_ABSTAND_MAL", "BOSS_DRUCK_BELOHNUNG", "BOSS_DRUCK_HUD_SEK", "BOSS_REIHE_ANSAGE", "BOSS_REIHE_TAKT", "BOSS_REIHE_WARNUNG", "BOSS_REIHE_SCHADEN", "BOSS_WELLE_STOSS", "BOSS_WELLE_STOSS_FELDER", "BOSS_KLON_CHANCE", "BOSS_KLON_AB", "BOSS_KLON_ANSAGE", "BOSS_KLON_MASCHINE", "BOSS_KLON_LEBEN", "BOSS_KLON_SEK", "BOSS_KLON_SALVE_ANSAGE", "BOSS_KLON_SALVE_ANTEIL", "BOSS_KLON_STURM_ANTEIL", "BOSS_KLON_FENSTER", "BOSS_KLON_BEWEGUNG", "BOSS_SNIPER_ABSTAND_MAL", "BOSS_SNIPER_ABSTAND_MIN", "BOSS_SNIPER_KRONE_SEK", "BOSS_SNIPER_ANKER_ANSAGE", "BOSS_SNIPER_ANKER_ZUG", "BOSS_SNIPER_FENSTER", "BOSS_SNIPER_BEWEGUNG", "BOSS_SNIPER_DOPPEL_FENSTER", "BOSS_SNIPER_RUECKZUG_MAX", "BOSS_SNIPER_SALVE_ANSAGE", "BOSS_SNIPER_SALVE_WELLEN", "BOSS_SNIPER_SALVE_TAKT", "BOSS_SNIPER_SALVE_LINIEN_VOR", "BOSS_SNIPER_SALVE_WINKEL", "BOSS_SNIPER_SALVE_VORHALT_MAX", "BOSS_SNIPER_SALVE_FLUG", "BOSS_SNIPER_SALVE_SCHUESSE", "BOSS_SNIPER_SALVE_BREITER", "BOSS_SNIPER_SALVE_ANTEIL", "BOSS_SNIPER_LASER_WEITE", "BOSS_SNIPER_LASER_MIN", "BOSS_SNIPER_LASER_ANLAUF", "BOSS_SNIPER_LASER_ZIELEN", "BOSS_SNIPER_LASER_SEK", "BOSS_SNIPER_LASER_JE_SEK", "BOSS_SNIPER_LASER_ZERFALL", "BOSS_SNIPER_MARKE_ANSAGE", "BOSS_SNIPER_STELLUNG_FALL", "BOSS_SNIPER_STELLUNG_TAKT", "BOSS_SNIPER_STELLUNG_VERSATZ", "BOSS_SNIPER_STELLUNG_ANSAGE", "BOSS_SNIPER_STELLUNG_ANTEIL", "BOSS_GUNNER_ABSTAND_MAL", "BOSS_GUNNER_FENSTER", "BOSS_GUNNER_BEWEGUNG", "BOSS_GUNNER_SPRUNG_ANTEIL", "BOSS_GUNNER_AKTION_TAKT", "BOSS_GUNNER_SPRINT_ANSAGE", "BOSS_GUNNER_SPRINT_SEK", "BOSS_GUNNER_SPRINT_TEMPO", "BOSS_GUNNER_SPRINT_SCHUESSE", "BOSS_GUNNER_SPRINT_ANTEIL", "BOSS_GUNNER_KRONE_AB", "BOSS_GUNNER_KRONE_PLUS", "BOSS_GUNNER_KRONE_MAX", "BOSS_GUNNER_KRONE_ANGRIFFE", "BOSS_GUNNER_KRONE_SICHT", "BOSS_GUNNER_SAEULE_AB", "BOSS_GUNNER_SAEULE_CHANCE", "BOSS_GUNNER_STURM_TEMPO", "BOSS_GUNNER_STURM_ANSAGE", "BOSS_GUNNER_STURM_FERN", "BOSS_GUNNER_RING_ERSTER", "BOSS_GUNNER_RING_ANSAGE", "BOSS_GUNNER_RING_ZAHL", "BOSS_GUNNER_RING_TAKT", "BOSS_GUNNER_RING_SCHUESSE", "BOSS_GUNNER_RING_WEITE", "BOSS_GUNNER_RING_ANTEIL", "BOSS_GUNNER_ANKER_ANSAGE", "BOSS_GUNNER_ANKER_TEMPO", "BOSS_GUNNER_ANKER_WEITE", "BOSS_GUNNER_ANKER_MIN", "BOSS_GUNNER_ANKER_ANLAUF", "BOSS_GUNNER_ANKER_STRAFF", "BOSS_GUNNER_ANKER_ZUGTEMPO", "BOSS_GUNNER_P2_ANKER_WEITE", "BOSS_GUNNER_ANKER_NAH", "BOSS_GUNNER_ANKER_STARR", "BOSS_GUNNER_MINIGUN_WEITE", "BOSS_GUNNER_MINIGUN_ANLAUF", "BOSS_GUNNER_MINIGUN_SEK", "BOSS_GUNNER_MINIGUN_TEMPO", "BOSS_GUNNER_MINIGUN_TAKT", "BOSS_GUNNER_MINIGUN_DREH", "BOSS_GUNNER_MINIGUN_STREU", "BOSS_GUNNER_MINIGUN_FLUG", "BOSS_GUNNER_MINIGUN_ANTEIL", "BOSS_GUNNER_DANN_MINIGUN_SEK", "BOSS_GUNNER_SALVE4_ANSAGE", "BOSS_GUNNER_SALVE4_ZAHL", "BOSS_GUNNER_SALVE4_TAKT", "BOSS_GUNNER_SALVE4_FLUG", "BOSS_GUNNER_SALVE4_ANTEIL", "BOSS_GUNNER_SALVE4_MAX", "BOSS_GUNNER_SALVE4_VORHALT_MAX", "BOSS_GUNNER_SALVE4_SEIT", "BOSS_GUNNER_SALVE4_SEIT_SEK", "BOSS_GUNNER_SALVE4_NACHLADEN", "BOSS_GUNNER_SALVE5_ANSAGE", "BOSS_GUNNER_SALVE5_TAKT", "BOSS_GUNNER_SALVE5_ANTEIL", "BOSS_GUNNER_BUNKER_ABSTAND", "BOSS_GUNNER_BUNKER_LUECKE", "BOSS_GUNNER_BUNKER_TRITT", "BOSS_GUNNER_BUNKER_SALVEN", "BOSS_GUNNER_BUNKER_PAUSE", "BOSS_GUNNER_BUNKER_NAH", "BOSS_PLASMA_LEBEN_MAL", "BOSS_PLASMA_TEMPO_MAL", "BOSS_PLASMA_SCHILD_ANTEIL", "BOSS_PLASMA_SCHILD_WINKEL", "BOSS_PLASMA_SCHILD_BILDRATE", "BOSS_PLASMA_SCHILD_SPLITTER_SEK", "BOSS_PLASMA_SPRUNG_ANTEIL", "BOSS_PLASMA_MOERSER_ANSAGE", "BOSS_PLASMA_KRONE_SEK", "BOSS_PLASMA_WALL_ANSAGE", "BOSS_PLASMA_WALL_FLUG", "BOSS_PLASMA_WALL_RADIUS", "BOSS_PLASMA_WALL_ANTEIL", "BOSS_PLASMA_STOSS", "BOSS_PLASMA_STOSS_SEK", "BOSS_PLASMA_MOERSER_SPALT", "BOSS_PLASMA_MOERSER_RADIUS", "BOSS_PLASMA_MOERSER_STREU", "BOSS_PLASMA_MOERSER_FLUG", "BOSS_PLASMA_MOERSER_ANTEIL", "BOSS_PLASMA_KLON_PRALL", "BOSS_PLASMA_GLUT_SEK", "BOSS_PLASMA_GLUT_JE_SEK", "BOSS_PLASMA_FENSTER", "BOSS_PLASMA_FENSTER_MOERSER", "BOSS_PLASMA_GEL_RADIUS", "BOSS_PLASMA_GEL_SEK", "BOSS_PLASMA_GEL_MAX", "BOSS_PLASMA_GEL_SCHWACH", "BOSS_PLASMA_GEL_TEMPO", "BOSS_PLASMA_GEL_SPRUENGE", "BOSS_PLASMA_GEL_FENSTER", "BOSS_PLASMA_PRALL_ANSAGE", "BOSS_PLASMA_PRALL_ZAHL", "BOSS_PLASMA_PRALL_TAKT", "BOSS_PLASMA_PRALL_SEK", "BOSS_PLASMA_PRALL_MAL", "BOSS_PLASMA_PRALL_ANTEIL", "BOSS_PLASMA_BRAND_ANSAGE", "BOSS_PLASMA_BRAND_FAECHER", "BOSS_PLASMA_BRAND_ANTEIL", "BOSS_PLASMA_BRAND_RADIUS", "BOSS_PLASMA_BRAND_SEK", "BOSS_PLASMA_BRAND_JE_SEK", "BOSS_PLASMA_BRAND_MAX", "BOSS_PLASMA_STOSS_HOCH"]   # sprache: fest
 static var _boss_standard := {}
 
 

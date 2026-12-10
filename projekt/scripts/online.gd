@@ -103,7 +103,7 @@ static func _anfrage(methode: HTTPClient.Method, pfad: String, koerper: Variant 
 		h.accept_gzip = not OS.has_feature("web")
 		await baum.process_frame
 		baum.root.add_child(h)
-		var kopf := PackedStringArray(["apikey: " + SCHLUESSEL, "Content-Type: application/json", "Accept: application/json"])
+		var kopf := PackedStringArray(["apikey: " + SCHLUESSEL, "Content-Type: application/json", "Accept: application/json"])   # sprache: fest (HTTP-Kopf)
 		var text := "" if koerper == null else JSON.stringify(_ganzzahlig(koerper))
 		if h.request(URL + pfad, kopf, methode, text) == OK:
 			var antwort: Array = await h.request_completed
@@ -652,14 +652,14 @@ static func bericht_text() -> String:
 	var teile: Array = []
 	var v := int(bericht["verteidigt"])
 	if v > 0:
-		teile.append("Dein Bau wurde %d× angegriffen – %d× gehalten" % [v, int(bericht["gehalten"])])
+		teile.append(Sprache.t("Dein Bau wurde %d× angegriffen – %d× gehalten") % [v, int(bericht["gehalten"])])
 	var a := int(bericht["angriffe"])
 	if a > 0:
-		teile.append("Gegen deinen Angriff wurde %d× verteidigt – %d× hat er gesiegt" % [a, int(bericht["geknackt"])])
+		teile.append(Sprache.t("Gegen deinen Angriff wurde %d× verteidigt – %d× hat er gesiegt") % [a, int(bericht["geknackt"])])
 	var t := " · ".join(PackedStringArray(teile))
 	var e := int(bericht["elo_aenderung"])
 	if e != 0:
-		t += " (Phantom-Elo %+d)" % e
+		t += Sprache.t(" (Phantom-Elo %+d)") % e
 	return t
 
 

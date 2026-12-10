@@ -101,9 +101,10 @@ const STRAENGE := {
 
 
 ## Kategorien (Holo-Schirm im Koffer: Symbol und Name). Vorläufig aus der Bedingung abgeleitet.
-const KATEGORIEN := {"bau": {"name": "Bauauftrag", "symbol": "wall"}, "umbau": {"name": "Umbauauftrag", "symbol": "tor"},
-	"kampf": {"name": "Kampfauftrag", "symbol": "turm"}, "taktik": {"name": "Taktikauftrag", "symbol": "stellung"},
-	"wirtschaft": {"name": "Wirtschaftsauftrag", "symbol": "muenze"}}
+## "kurz" steht auf der Akte neben dem Seltenheits-Stempel.
+const KATEGORIEN := {"bau": {"name": "Bauauftrag", "kurz": "Bau", "symbol": "wall"}, "umbau": {"name": "Umbauauftrag", "kurz": "Umbau", "symbol": "tor"},
+	"kampf": {"name": "Kampfauftrag", "kurz": "Kampf", "symbol": "turm"}, "taktik": {"name": "Taktikauftrag", "kurz": "Taktik", "symbol": "stellung"},
+	"wirtschaft": {"name": "Wirtschaftsauftrag", "kurz": "Wirtschaft", "symbol": "muenze"}}
 
 
 static func kategorie(a: Dictionary) -> String:
@@ -661,17 +662,18 @@ static func _hat_ende(a: Dictionary) -> bool:
 	return false
 
 
+## Sachpreise als Text (schon übersetzt).
 static func sach_text(a: Dictionary) -> String:
 	var s: Dictionary = a.get("sach", {})
 	var teile: Array = []
 	if s.has("fabrik"):
-		teile.append("Gratis-Fabrik" if int(s["fabrik"]) == 1 else "%d Gratis-Fabriken" % int(s["fabrik"]))
+		teile.append(Sprache.t("Gratis-Fabrik") if int(s["fabrik"]) == 1 else Sprache.t("%d Gratis-Fabriken") % int(s["fabrik"]))
 	if s.has("waelle"):
-		teile.append("%d Erdwälle" % int(s["waelle"]))
+		teile.append(Sprache.t("%d Erdwälle") % int(s["waelle"]))
 	if s.has("stellungen"):
-		teile.append("%d Stellungen" % int(s["stellungen"]))
+		teile.append(Sprache.t("%d Stellungen") % int(s["stellungen"]))
 	if s.has("leben"):
-		teile.append("+%d Leben" % int(s["leben"]))
+		teile.append(Sprache.t("+%d Leben") % int(s["leben"]))
 	return " + ".join(PackedStringArray(teile))
 
 
@@ -697,7 +699,7 @@ static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary, faktor: float =
 	if s.has("leben"):
 		spiel.leben = mini(spiel.paul.max_leben() if spiel.get("paul") != null else Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))   # Pauls Höchstwert
 	var sach := sach_text(a)
-	return "%s +%d%s" % [a["name"], b, (" + " + sach) if sach != "" else ""]
+	return "%s +%d%s" % [Sprache.t(str(a["name"])), b, (" + " + sach) if sach != "" else ""]
 
 
 static func _strafe(spiel: Node, a: Dictionary) -> String:
@@ -705,12 +707,12 @@ static func _strafe(spiel: Node, a: Dictionary) -> String:
 	if a.has("strafe_leben"):
 		var weg := mini(int(a["strafe_leben"]), maxi(0, int(spiel.leben) - LEBEN_MIN))
 		spiel.leben -= weg
-		text = "%d Leben weg" % weg
+		text = Sprache.t("%d Leben weg") % weg
 	if a.has("strafe_anteil"):
 		var weg2 := roundi(int(spiel.budget) * float(a["strafe_anteil"]))
 		spiel.budget -= weg2
-		text = "%d Budget weg" % weg2
-	return "%s verfehlt (%s)" % [a["name"], text]
+		text = Sprache.t("%d Budget weg") % weg2
+	return Sprache.t("%s verfehlt (%s)") % [Sprache.t(str(a["name"])), text]
 
 
 ## Prüft alle Aufträge zum Zeitpunkt `wann` ("welle" oder "ende"). Zahlt aus oder straft und meldet es in einer Zeile.
@@ -747,7 +749,7 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 			lauf["fertig"] = "nein"
 			if spiel.get("paul") != null:
 				spiel.paul.verfehlt(a)   # die Karte verbrennt
-			schlecht.append(_strafe(spiel, a) if str(a.get("art", "")) == "pflicht" else "%s nicht erfüllt" % a["name"])
+			schlecht.append(_strafe(spiel, a) if str(a.get("art", "")) == "pflicht" else Sprache.t("%s nicht erfüllt") % Sprache.t(str(a["name"])))
 		if spiel.get("paul") != null and lauf.has("strang"):
 			var extra: String = spiel.paul.strang_kapitel(lauf, ok)   # Strang weiter, reißt ab oder ist geschafft
 			if extra != "":
@@ -762,11 +764,11 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 					faktor += 0.5
 				for l: Dictionary in glieder:
 					gut.append(_zahle(spiel, l, eintrag(str(l["id"])), faktor))
-				gut.append("Kettenwette ×%s" % String.num(faktor, 1).replace(".", ","))
+				gut.append(Sprache.t("Kettenwette ×%s") % Sprache.komma(String.num(faktor, 1)))
 			else:
-				schlecht.append("Kettenwette geplatzt")
+				schlecht.append(Sprache.t("Kettenwette geplatzt"))
 	if not gut.is_empty() or not schlecht.is_empty():
-		spiel.melde("Aufträge: " + " · ".join(PackedStringArray(gut + schlecht)) + ".", 7.0, "geld" if not gut.is_empty() else "")
+		spiel.melde(Sprache.t("Aufträge: %s.") % " · ".join(PackedStringArray(gut + schlecht)), 7.0, "geld" if not gut.is_empty() else "")
 	return offen == 0 and liste.all(func(l: Dictionary) -> bool: return str(l.get("fertig", "")) != "")
 
 
@@ -778,18 +780,20 @@ static func kennungen(auftrag: Dictionary) -> String:
 	return ",".join(PackedStringArray(ids))
 
 
+## Auftragstext mit eingesetzten Zielen (schon übersetzt).
 static func text(lauf: Dictionary) -> String:
 	var a := eintrag(str(lauf["id"]))
-	var t := str(a.get("text", ""))
+	var t := Sprache.t(str(a.get("text", "")))
 	var ziele: Array = lauf.get("ziele", [])
 	for i in ziele.size():
 		t = t.replace("{%d}" % i, str(roundi(float(ziele[i]))))
 	if lauf.has("typ"):
-		t = t.replace("{typ}", str(Werte.EINHEITEN.get(str(lauf["typ"]), {}).get("name", lauf["typ"])))
+		t = t.replace("{typ}", Sprache.t(str(Werte.EINHEITEN.get(str(lauf["typ"]), {}).get("name", lauf["typ"]))))
 	return t
 
 
 ## Für die Anzeige im HUD: je Auftrag Stufe, Name, Text, Fortschritt, Lohn, Zustand ("", "ja", "nein", "halb").
+## "name" bleibt deutsch (das HUD übersetzt ihn), die übrigen Texte sind schon übersetzt.
 static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 	var aus: Array = []
 	for lauf: Dictionary in _liste(auftrag):
@@ -804,7 +808,7 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 		elif str(b0[2]) == "min" and (not ENDE_ZAEHLER.has(z0)) and str(b0[0]) != "ausgaben_anteil":   # Kills zählen sichtbar mit
 			stand = "%d/%d" % [mini(roundi(_wert(spiel, auftrag, z0)), roundi(float(lauf["ziele"][0]))), roundi(float(lauf["ziele"][0]))]
 		elif str(b0[0]) == "ausgaben_anteil":
-			stand = "%d %%" % roundi(_wert(spiel, auftrag, "ausgaben_anteil") * 100.0)
+			stand = Sprache.t("%d %%") % roundi(_wert(spiel, auftrag, "ausgaben_anteil") * 100.0)
 		var sach := sach_text(a)
 		var zustand := str(lauf.get("fertig", ""))
 		if zustand == "" and bool(lauf.get("welle_ok", false)):
@@ -824,21 +828,22 @@ static func _nur_ende(a: Dictionary) -> bool:
 	return a["bed"].all(func(b: Array) -> bool: return _am_ende(str(b[0])))
 
 
-## Kurz für die Rundenanzeige.
+## Kurz für die Rundenanzeige (schon übersetzt).
 static func titel(auftrag: Dictionary) -> String:
 	var n := _liste(auftrag).size()
-	return "" if n == 0 else ("1 Auftrag" if n == 1 else "%d Aufträge" % n)
+	return "" if n == 0 else Sprache.tn("%d Auftrag", "%d Aufträge", n) % n
 
 
-## Für die Übersicht [I]: je Stufe eine Zeile mit Lohn-Regel und den Aufträgen.
+## Für die Übersicht [I]: je Stufe eine Zeile mit Lohn-Regel und den Aufträgen (schon übersetzt).
 static func uebersicht() -> Array[String]:
-	var aus: Array[String] = ["Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden."]
+	var aus: Array[String] = [Sprache.t("Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden.")]
 	for s in STUFEN.size():
 		var st: Dictionary = STUFEN[s]
 		var namen: Array = []
 		for a: Dictionary in LISTE:
 			if int(a["stufe"]) == s:
 				var sach := sach_text(a)
-				namen.append(str(a["name"]) + (" (Pflicht)" if str(a.get("art", "")) == "pflicht" else "") + ((" [" + sach + "]") if sach != "" else ""))
-		aus.append("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s" % [st["name"], int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
+				var name_ := Sprache.t("%s (Pflicht)") % Sprache.t(str(a["name"])) if str(a.get("art", "")) == "pflicht" else Sprache.t(str(a["name"]))
+				namen.append(name_ + ((" [" + sach + "]") if sach != "" else ""))
+		aus.append(Sprache.t("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
 	return aus

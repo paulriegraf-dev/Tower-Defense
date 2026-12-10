@@ -180,12 +180,12 @@ static func ab_tabelle(af: String) -> Dictionary:
 ## Name einer Fähigkeit mit Taste (Aufstiegs-Banner, Übersicht).
 static func faehigkeit_name(af: String, was: String) -> String:
 	if af == "brakk" and NAMEN.has(was):
-		return str(NAMEN[was])
+		return Sprache.t(str(NAMEN[was]))
 	var taste := ""
 	for t: String in (Werte.ANFUEHRER_EGO[af]["tasten"] as Dictionary):
 		if str(Werte.ANFUEHRER_EGO[af]["tasten"][t]) == was:
-			taste = str(Werte.EGO_TASTEN_NAME.get(t, t))
-	return str(Werte.EGO_AKTIONEN.get(was, was)) + (" [%s]" % taste if taste != "" else "")
+			taste = Sprache.t(str(Werte.EGO_TASTEN_NAME.get(t, t)))
+	return Sprache.t(str(Werte.EGO_AKTIONEN.get(was, was))) + (" [%s]" % taste if taste != "" else "")
 
 
 ## Quellen, die für diesen Anführer gezeigt werden.
@@ -258,11 +258,11 @@ func weiter(dt: float) -> void:
 ## Ulti: fehlt noch etwas? "" = bereit, sonst der Grund.
 func ulti_grund(welle: int) -> String:
 	if not frei("ulti"):
-		return "Die Klonmaschine gibt es ab Stufe %d." % int(AB["ulti"])
+		return Sprache.t("Die Klonmaschine gibt es ab Stufe %d.") % int(AB["ulti"])
 	if welle < ulti_ab_welle:
-		return "Die Klonmaschine lädt sich erst ab Runde %d wieder auf." % ulti_ab_welle
+		return Sprache.t("Die Klonmaschine lädt sich erst ab Runde %d wieder auf.") % ulti_ab_welle
 	if ulti_ladung < ULTI_KILLS:
-		return "Klonmaschine lädt: %d / %d eigene Kills." % [ulti_ladung, ULTI_KILLS]
+		return Sprache.t("Klonmaschine lädt: %d / %d eigene Kills.") % [ulti_ladung, ULTI_KILLS]
 	return ""
 
 
@@ -318,12 +318,12 @@ func kaufe(ring: String, spiel: Node) -> String:
 		return kaufe_in("held", ring, spiel)   # Irrtürmer – neuer Ring in den Held-Satz
 	var st := ring_stufe(ring)
 	if st >= RING_PREISE.size():
-		return "Der Ring ist schon auf Stufe 3."
+		return Sprache.t("Der Ring ist schon auf Stufe 3.")
 	if st == 0 and ringe.size() >= finger():
-		return "Kein Finger frei – der nächste ab Stufe %d." % int(FINGER_AB[ringe.size()]) if ringe.size() < FINGER_AB.size() else "Alle fünf Finger tragen schon einen Ring."
+		return Sprache.t("Kein Finger frei – der nächste ab Stufe %d.") % int(FINGER_AB[ringe.size()]) if ringe.size() < FINGER_AB.size() else Sprache.t("Alle fünf Finger tragen schon einen Ring.")
 	var preis := int(RING_PREISE[st])
 	if int(spiel.budget) < preis:
-		return "Nicht genug Budget."
+		return Sprache.t("Nicht genug Budget.")
 	spiel.budget -= preis
 	if st == 0:
 		ringe.append(ring)
@@ -338,9 +338,9 @@ func kaufe(ring: String, spiel: Node) -> String:
 ## selbst Bezahltes).
 func schenke_stufe(ring: String, spiel: Node) -> String:
 	if ring_stufe(ring) <= 0:
-		return "Den Ring trägt Brakk nicht."
+		return Sprache.t("Den Ring trägt Brakk nicht.")
 	if ring_stufe(ring) >= RING_PREISE.size():
-		return "Schon die höchste Stufe."
+		return Sprache.t("Schon die höchste Stufe.")
 	ring_stufen[ring] = ring_stufe(ring) + 1
 	protokoll.ring("beute", ring, {"stufe": ring_stufe(ring), "preis": 0})
 	return ""
@@ -350,9 +350,9 @@ func schenke_stufe(ring: String, spiel: Node) -> String:
 ## kein Gold; wer ihn aufwertet, bekommt nur die selbst bezahlten Stufen zurück. "" = geklappt, sonst der Grund.
 func schenke(ring: String, spiel: Node) -> String:
 	if ring_stufe(ring) > 0:
-		return "Den Ring trägt Brakk schon."
+		return Sprache.t("Den Ring trägt Brakk schon.")
 	if ringe.size() >= finger():
-		return "Kein Finger frei."
+		return Sprache.t("Kein Finger frei.")
 	ringe.append(ring)
 	ring_stufen[ring] = 1
 	_gekauft_in[ring] = int(spiel.welle)
@@ -439,7 +439,7 @@ func brakk_wert_aktiv(schluessel: String, std: Variant) -> Variant:
 
 ## Was der Ring Brakk auf Stufe `st` gibt (für das Terminal).
 static func brakk_text(ring: String, st: int) -> String:
-	return str(RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]["text"])
+	return Sprache.t(str(RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]["text"]))
 
 
 ## Vorgabe Paul: „bei den Helden nicht über Hitze, sondern Munition und Co“ – dieselben Werte, beim Helden beschrieben.
@@ -448,14 +448,14 @@ static func brakk_text(ring: String, st: int) -> String:
 static func held_text(ring: String, st: int, af: String) -> String:
 	var d: Dictionary = RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]
 	if af == "brakk" or af == "":
-		return str(d["text"])
+		return Sprache.t(str(d["text"]))
 	if d.has("takt"):
 		var pz := roundi((1.0 / float(d["takt"]) - 1.0) * 100.0)
-		return ("MP %d %% schneller, lädt %d %% schneller nach" % [pz, pz]) if af == "sonde7" else ("Salven %d %% schneller, kürzere Pause" % pz)
+		return (Sprache.t("MP %d %% schneller, lädt %d %% schneller nach") % [pz, pz]) if af == "sonde7" else (Sprache.t("Salven %d %% schneller, kürzere Pause") % pz)
 	if d.has("anlauf"):
-		var a := ("%.2f" % float(d["anlauf"])).rstrip("0").rstrip(".").replace(".", ",")
-		return ("MP-Dauerfeuer läuft an bis %s×" % a) if af == "sonde7" else ("Gehaltene Salven folgen immer schneller, bis %s×" % a)
-	return str(d["text"])
+		var a := Sprache.komma(("%.2f" % float(d["anlauf"])).rstrip("0").rstrip("."))
+		return (Sprache.t("MP-Dauerfeuer läuft an bis %s×") % a) if af == "sonde7" else (Sprache.t("Gehaltene Salven folgen immer schneller, bis %s×") % a)
+	return Sprache.t(str(d["text"]))
 
 
 ## Faktoren für Brakks Pistolen aus dem aktiven Ring.
@@ -608,29 +608,29 @@ static func zeitlupe_text(ring: String) -> String:
 	var z: Dictionary = ZEITLUPE_RING.get(ring, {})
 	match ring:
 		"bollwerk":
-			return "Danach bekommen Truppen im Umkreis von %s Feldern für %s s einen Schild (%d %% ihres Lebens)." % [_zahl(z["radius"]), _zahl(z["sek"]), roundi(float(z["schild"]) * 100.0)]
+			return Sprache.t("Danach bekommen Truppen im Umkreis von %s Feldern für %s s einen Schild (%d %% ihres Lebens).") % [_zahl(z["radius"]), _zahl(z["sek"]), roundi(float(z["schild"]) * 100.0)]
 		"plasmagel":
-			return "Währenddessen heilen sich Truppen im Umkreis von %s Feldern um %d %% je Sekunde." % [_zahl(z["radius"]), roundi(float(z["heilung"]) * 100.0)]
+			return Sprache.t("Währenddessen heilen sich Truppen im Umkreis von %s Feldern um %d %% je Sekunde.") % [_zahl(z["radius"]), roundi(float(z["heilung"]) * 100.0)]
 		"feuerteam":
-			return "Fabriken im Feld des Taktrings ersetzen sofort ihre gefallenen Truppen."
+			return Sprache.t("Fabriken im Feld des Taktrings ersetzen sofort ihre gefallenen Truppen.")
 		"laser":
-			return "Brakks Waffen überhitzen währenddessen nicht (am Handy, ohne Hitze: %d %% schnellere Schüsse)." % roundi((float(z["touch_takt"]) - 1.0) * 100.0)
+			return Sprache.t("Brakks Waffen überhitzen währenddessen nicht (am Handy, ohne Hitze: %d %% schnellere Schüsse).") % roundi((float(z["touch_takt"]) - 1.0) * 100.0)
 		"abpraller":
-			return "Anker, Rolle und Treppe sind sofort bereit und währenddessen ohne Cooldown."
+			return Sprache.t("Anker, Rolle und Treppe sind sofort bereit und währenddessen ohne Cooldown.")
 		"minigun":
-			return "Am Ende zieht ein Sog am Fadenkreuz Gegner im Umkreis von %s Feldern bis zu %s Felder zusammen (nicht durch Mauern, keine großen)." % [_zahl(z["radius"]), _zahl(z["zug"])]
+			return Sprache.t("Am Ende zieht ein Sog am Fadenkreuz Gegner im Umkreis von %s Feldern bis zu %s Felder zusammen (nicht durch Mauern, keine großen).") % [_zahl(z["radius"]), _zahl(z["zug"])]
 		"brandfeld":
-			return "Rauch im Umkreis von %s Feldern löst sich auf, Gegner darin können %s s nicht geheilt werden." % [_zahl(z["radius"]), _zahl(z["sperre"])]
+			return Sprache.t("Rauch im Umkreis von %s Feldern löst sich auf, Gegner darin können %s s nicht geheilt werden.") % [_zahl(z["radius"]), _zahl(z["sperre"])]
 		"markierung":
-			return "Währenddessen und %s s danach gilt der Markierungs-Bonus auch für Brakks eigene Schüsse." % _zahl(z["nach"])
+			return Sprache.t("Währenddessen und %s s danach gilt der Markierungs-Bonus auch für Brakks eigene Schüsse.") % _zahl(z["nach"])
 		"durchschuss":
-			return "Ringklinge statt rechter Pistole: trifft alle Gegner bis %s Felder vor Brakk, alle %s s mit %s-fachem Schussschaden. %d %% davon heilen ihn." % [_zahl(z["weite"]), _zahl(z["takt"]), _zahl(z["mal"]), roundi(float(z["heilung"]) * 100.0)]
-	return "kein Zusatz"
+			return Sprache.t("Ringklinge statt rechter Pistole: trifft alle Gegner bis %s Felder vor Brakk, alle %s s mit %s-fachem Schussschaden. %d %% davon heilen ihn.") % [_zahl(z["weite"]), _zahl(z["takt"]), _zahl(z["mal"]), roundi(float(z["heilung"]) * 100.0)]
+	return Sprache.t("kein Zusatz")
 
 
 static func _zahl(v: Variant) -> String:
 	var f := float(v)
-	return str(int(f)) if is_equal_approx(f, roundf(f)) else ("%.1f" % f).replace(".", ",")
+	return str(int(f)) if is_equal_approx(f, roundf(f)) else Sprache.komma("%.1f" % f)
 
 
 # ------------------------------------------------------------------ Sieg-Übersicht (19.11.)
@@ -810,10 +810,10 @@ func satz_aktiv_stufe(name: String) -> int:
 func kaufe_in(name: String, ring: String, spiel: Node) -> String:
 	var s := _satz(name)
 	if (s[0] as Array).size() >= SATZ_MAX:
-		return "%s trägt schon %d Ringe." % ["Der Irrtürmer" if name == "held" else "PliPlop", SATZ_MAX]
+		return (Sprache.t("Der Irrtürmer trägt schon %d Ringe.") if name == "held" else Sprache.t("PliPlop trägt schon %d Ringe.")) % SATZ_MAX
 	var preis := int(RING_PREISE[0])
 	if int(spiel.budget) < preis:
-		return "Nicht genug Budget."
+		return Sprache.t("Nicht genug Budget.")
 	spiel.budget -= preis
 	(s[0] as Array).append(ring)
 	(s[1] as Array).append(1)
@@ -828,12 +828,12 @@ func baue_aus(name: String, i: int, spiel: Node) -> String:
 	var s := _satz(name)
 	var st := satz_stufe(name, i)
 	if st <= 0:
-		return "Kein Ring."
+		return Sprache.t("Kein Ring.")
 	if st >= RING_PREISE.size():
-		return "Der Ring ist schon auf Stufe 3."
+		return Sprache.t("Der Ring ist schon auf Stufe 3.")
 	var preis := int(RING_PREISE[st])
 	if int(spiel.budget) < preis:
-		return "Nicht genug Budget."
+		return Sprache.t("Nicht genug Budget.")
 	spiel.budget -= preis
 	(s[1] as Array)[i] = st + 1
 	(s[2] as Array)[i] = int((s[2] as Array)[i]) + preis

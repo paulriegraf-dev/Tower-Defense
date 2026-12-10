@@ -184,7 +184,7 @@ func _male_leisten() -> void:
 		_bauliste(g, liste_offen)
 	# Zustandszeile unten in der Mitte
 	if ego._klettern >= 0.0:
-		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, g.y * 0.62), "Lichttreppe", 18, EgoModus.LICHT)
+		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, g.y * 0.62), Sprache.t("Lichttreppe"), 18, EgoModus.LICHT)
 	if holo.aktiv() and holo.haende():
 		# Layout C „an den Händen“ – Leben/EXP/Stufe an der linken Hand, Schaden/s am rechten Handgelenk
 		holo.haende_zeichnen(g)
@@ -371,7 +371,7 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 		var farbe := Color.WHITE if gewaehlt else (Stil.TEXT if geht else Stil.TEXT_BLASS)
 		var m := r.get_center().y
 		Stil.schreibe(ego._bild, Vector2(r.position.x + 8.0, m), str(k[2]), 18, EgoModus.LICHT if geht else Stil.TEXT_BLASS)
-		Stil.schreibe(ego._bild, Vector2(r.position.x + 32.0, m), str(k[3]), 18, farbe)
+		Stil.schreibe(ego._bild, Vector2(r.position.x + 32.0, m), Sprache.t(str(k[3])), 18, farbe)
 		var p := "" if typ == Karte.TURM else str(preis)
 		if typ == Karte.TURM and ego.spiel.brakk_turmwahl_an():
 			p = _turm_kurz(ego.spiel.brakk_turm_wahl)   # gewählte Turmart statt „die Form entscheidet“
@@ -381,7 +381,7 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 			p = "×%d" % ego.spiel.freie_stellungen   # gratis Stellung
 		var pf := Stil.GOLD if ego.spiel.budget >= preis else Stil.WARN
 		Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(p, 18), m), p, 18, pf if geht else Stil.TEXT_BLASS)
-	Stil.schreibe(ego._bild, Vector2(x, hinter.end.y + 14.0), "Rechtsklick: weglegen" if ego.touch == null else "nochmal tippen: weglegen", 16, Stil.TEXT_BLASS)
+	Stil.schreibe(ego._bild, Vector2(x, hinter.end.y + 14.0), Sprache.t("Rechtsklick: weglegen") if ego.touch == null else Sprache.t("nochmal tippen: weglegen"), 16, Stil.TEXT_BLASS)
 	if ego.spiel.werkzeug == Karte.TURM and ego.spiel.brakk_turmwahl_an():
 		var i_turm := 0
 		for i in eintraege.size():
@@ -393,18 +393,18 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 ## Brakk-Modus – Turmwahl neben der Bauliste: alle Turmarten mit ihrer Form, die gewählte hell;
 ## das Mausrad wechselt (EgoModus), gebaut wird nur sie.
 static func _turm_kurz(art: String) -> String:
-	return {"geschuetz": "Geschütz", "funk": "Funk", "frost": "Frost", "lanze": "Lanze", "heil": "Heil", "generator": "Generator",
-		"pliplop": "PliPlop", "truppen": "Truppen"}.get(art, art)
+	return Sprache.t(str({"geschuetz": "Geschütz", "funk": "Funk", "frost": "Frost", "lanze": "Lanze", "heil": "Heil", "generator": "Generator",
+		"pliplop": "PliPlop", "truppen": "Truppen"}.get(art, art)), "turm")
 
 
 static func _turm_form(art: String) -> String:
 	if art == "generator":
-		return "in einer Zitadelle"
+		return Sprache.t("in einer Zitadelle")
 	if art == "pliplop":
-		return "freies Feld, allein"
+		return Sprache.t("freies Feld, allein")
 	if art == "truppen":
-		return "Wall mit 2 Nachbarn"
-	return str(Werte.TURMARTEN[art]["form"]) if Werte.TURMARTEN.has(art) else ""
+		return Sprache.t("Wall mit 2 Nachbarn")
+	return Sprache.t(str(Werte.TURMARTEN[art]["form"])) if Werte.TURMARTEN.has(art) else ""
 
 
 func _turm_wahl_liste(lo: Vector2, neu: bool) -> void:
@@ -431,7 +431,7 @@ func _turm_wahl_liste(lo: Vector2, neu: bool) -> void:
 		Stil.schreibe(ego._bild, Vector2(r.position.x + 24.0, m), _turm_kurz(art), 17, Color.WHITE if an else Stil.TEXT)
 		var f := _turm_form(art)
 		Stil.schreibe(ego._bild, Vector2(r.end.x - 6.0 - Stil.breite(f, 14), m), f, 14, Stil.TEXT if an else Stil.TEXT_BLASS)
-	Stil.schreibe(ego._bild, Vector2(lo.x, lo.y + zeile * liste.size() + 14.0), "Mausrad: Turm wählen · [4] weglegen", 15, Stil.TEXT_BLASS)
+	Stil.schreibe(ego._bild, Vector2(lo.x, lo.y + zeile * liste.size() + 14.0), Sprache.t("Mausrad: Turm wählen · [4] weglegen"), 15, Stil.TEXT_BLASS)
 
 
 func _fadenkreuz(g: Vector2, px: float) -> void:
@@ -447,12 +447,12 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 		if voll and seit < 300:
 			ego._bild.draw_arc(m, rr + seit / 300.0 * 12.0 * px, 0.0, TAU, 48, Color(1, 1, 1, 1.0 - seit / 300.0), px)
 		if voll:
-			Stil.schreibe_mittig(ego._bild, m - Vector2(0, rr + 6.0 * px), "loslassen", 16, Color.WHITE)
+			Stil.schreibe_mittig(ego._bild, m - Vector2(0, rr + 6.0 * px), Sprache.t("loslassen"), 16, Color.WHITE)
 	if ego.ringwerk._feld_zielt and ego.brakk.fortschritt != null and not ego.brakk.fortschritt.ringe.is_empty():
 		var fr := ego.brakk.fortschritt.ringe[clampi(ego.brakk.fortschritt.gewaehlt, 0, ego.brakk.fortschritt.ringe.size() - 1)]
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), ("%s-Feld: %d/4 Fabriken · „Setzen“ tippen · „Abbruch“" if ego.touch != null else "%s-Feld: %d/4 Fabriken · [C] / Linksklick setzen · Rechtsklick / Esc abbrechen") % [str(BrakkFortschritt.RINGE[fr]["name"]), ego.ringwerk._feld_fabriken(ego.ringwerk._feld_ecke).size()], 18, ego._ring_farbe(fr))
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), (Sprache.t("%s-Feld: %d/4 Fabriken · „Setzen“ tippen · „Abbruch“") if ego.touch != null else Sprache.t("%s-Feld: %d/4 Fabriken · [C] / Linksklick setzen · Rechtsklick / Esc abbrechen")) % [Sprache.t(str(BrakkFortschritt.RINGE[fr]["name"])), ego.ringwerk._feld_fabriken(ego.ringwerk._feld_ecke).size()], 18, ego._ring_farbe(fr))
 	if ego.saeule._saeule_zielt:
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), "Linksklick: Lichtsäule setzen · [X] / Rechtsklick: abbrechen", 18, ego.saeule._saeule_farbe)
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), Sprache.t("Linksklick: Lichtsäule setzen · [X] / Rechtsklick: abbrechen"), 18, ego.saeule._saeule_farbe)
 	if ego.spiel.werkzeug != Karte.FREI:
 		var ziel := ego.ziel_welt()
 		var nah := ziel.x > -9000.0 and ego._in_reichweite(ego.karte.zelle_bei(ziel))
@@ -460,13 +460,13 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 		var s := 6.0 * px
 		ego._bild.draw_rect(Rect2(m - Vector2(s, s), Vector2(s * 2.0, s * 2.0)), f, false, px * 0.5)
 		if not nah:
-			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), "zu weit", 18, f)
+			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), Sprache.t("zu weit"), 18, f)
 		elif ego.spiel.werkzeug == Karte.TURM and ego.spiel.brakk_turmwahl_an():
 			# welche Turmart gebaut wird und ob die Wallform dafür passt
 			var z := ego.karte.zelle_bei(ziel)
 			var grund: String = ego.spiel.bau_hindernis(z, Karte.TURM)
-			var name: String = ego.spiel.brakk_turm_name(ego.spiel.brakk_turm_wahl)
-			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), name + (" – Klick baut" if grund == "" else ""), 18, EgoModus.LICHT if grund == "" else Stil.TEXT)
+			var name := Sprache.t(str(ego.spiel.brakk_turm_name(ego.spiel.brakk_turm_wahl)))
+			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), Sprache.t("%s – Klick baut") % name if grund == "" else name, 18, EgoModus.LICHT if grund == "" else Stil.TEXT)
 			if grund != "":
 				Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px + 20.0), grund, 15, Stil.WARN)
 		return
@@ -475,25 +475,25 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 	var treppe_an := ego.hat_aktion("treppe")   # nur wer die Lichttreppe hat
 	var gb := ego.gebaeude_im_blick()   # Hinweis zum Ausbauen
 	if gb != Karte.KEINE:
-		var gb_text := "[F] %s ausbauen" % ego._gebaeude_name(gb)
+		var gb_text := Sprache.t("[F] %s ausbauen") % ego._gebaeude_name(gb)
 		if ego.spiel.brakk_modus and ego.spiel.order24 == null:
-			gb_text = "[F] %s · [Entf] halten: abbauen · [Z] zurück" % ego._gebaeude_name(gb)
+			gb_text = Sprache.t("[F] %s · [Entf] halten: abbauen · [Z] zurück") % ego._gebaeude_name(gb)
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(gb_text), 18, EgoModus.LICHT)
 		if holo.aktiv():
 			holo.fabrik_info(m + Vector2(0, 12.0 * px + 18.0), gb)   # Truppe und Takt der Fabrik
 		if ego._abbau_t > 0.0:
 			ego._bild.draw_arc(m, 11.0 * px, -PI / 2.0, -PI / 2.0 + TAU * clampf(ego._abbau_t / EgoModus.ABBAU_HALTEN, 0.0, 1.0), 32, Stil.WARN, 2.0 * px)   # Fortschrittsring
 	elif treppe_an and not ego.brakk.oben and ego._klettern < 0.0 and ego.brakk.e_rest <= 0.0 and not ego.lichtwerk._treppe_ziel().is_empty():
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe"), 18, EgoModus.LICHT)
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(Sprache.t("[E] Lichttreppe")), 18, EgoModus.LICHT)
 	elif treppe_an and ego.brakk.oben and ego._klettern < 0.0 and ego.lichtwerk._bruecke == null and not ego.lichtwerk._bruecke_ziel().is_empty():
-		var bt := "[E] Lichtbrücke" if ego.lichtwerk._bruecke_cd <= 0.0 else "Lichtbrücke in %.0f s" % ceilf(ego.lichtwerk._bruecke_cd)
+		var bt := Sprache.t("[E] Lichtbrücke") if ego.lichtwerk._bruecke_cd <= 0.0 else Sprache.t("Lichtbrücke in %.0f s") % ceilf(ego.lichtwerk._bruecke_cd)
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(bt), 18, EgoModus.LICHT if ego.lichtwerk._bruecke_cd <= 0.0 else Stil.TEXT_BLASS)
 	elif treppe_an and ego.brakk.oben and ego._klettern < 0.0 and ego.lichtwerk._bruecke == null and ego.brakk.e_rest <= 0.0:
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe hinunter"), 18, EgoModus.LICHT)   # statt der Vorschau-Bahn nur der Hinweis
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(Sprache.t("[E] Lichttreppe hinunter")), 18, EgoModus.LICHT)   # statt der Vorschau-Bahn nur der Hinweis
 	elif ego.kit != null and ego.kit.hinweis() != "":
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego.kit.hinweis(), 18, EgoModus.LICHT)
 	elif ego.ringwerk._am_terminal():
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[F] Lichtterminal – " + ("Hilfe und Ringe" if ego.spiel.tutorial is BrakkTutorial else "Ringe kaufen")), 18, EgoModus.LICHT)
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(Sprache.t("[F] Lichtterminal – Hilfe und Ringe") if ego.spiel.tutorial is BrakkTutorial else Sprache.t("[F] Lichtterminal – Ringe kaufen")), 18, EgoModus.LICHT)
 	var l := 3.0 * px
 	var lucke := 2.0 * px
 	var d := px * 0.6
@@ -564,7 +564,7 @@ func _male_minikarte() -> void:
 		ci.draw_rect(bal, Color(0, 0, 0, 0.6))
 		ci.draw_rect(Rect2(bal.position, Vector2(bal.size.x * anteil, bal.size.y)), Color("8fe39a") if anteil > 0.35 else Color("ff5a6e"))
 	if ego.brakk.e_rest > 0.0:
-		var t := "Treppe %.0f s" % ceilf(ego.brakk.e_rest)
+		var t := Sprache.t("Treppe %.0f s") % ceilf(ego.brakk.e_rest)
 		ci.draw_string(ThemeDB.fallback_font, o + Vector2(0, gross.y + 30.0 + unter), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(EgoModus.LICHT, 0.8))
 
 
@@ -597,9 +597,9 @@ func _leiste_eintraege() -> Array:
 	var liste: Array = []
 	if ego.kit == null:
 		liste = [
-			["tumble", "Shift", ego._tumble_rest / EgoModus.TUMBLE_ABKLING, "", false],
+			["tumble", "Shift", ego._tumble_rest / EgoModus.TUMBLE_ABKLING, "", false],   # sprache: fest (Tastenname)
 			["anker", "Q", ego.lichtwerk._anker_rest / (EgoModus.ANKER_ABKLING * ego.lichtwerk._mobil()), "", false],
-			["lanze", "RMB", ego._lanze_rest / EgoModus.LANZE_ABKLING, "", false],
+			["lanze", "RMB", ego._lanze_rest / EgoModus.LANZE_ABKLING, "", false],   # sprache: fest (Tastenname)
 			["ulti", "R", _ulti_rest(), "", false],
 			["saeule", "X", ego.saeule._saeule_rest / EgoModus.SAEULE_ABKLING, "", false],
 			["zeitlupe", "V", ego.saeule._zeitlupe_rest / EgoModus.ZEITLUPE_ABKLING, "", false],
@@ -666,18 +666,18 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 		if not neu:
 			ego._bild.draw_rect(r, farbe if offen else Color(0.3, 0.32, 0.36), false, 2.0)
 		if art == "ulti" and offen and rest > 0.0:
-			var txt := "%d/%d" % [f.ulti_ladung, BrakkFortschritt.ULTI_KILLS] if ego.spiel.welle >= f.ulti_ab_welle else "ab R.%d" % f.ulti_ab_welle
+			var txt := "%d/%d" % [f.ulti_ladung, BrakkFortschritt.ULTI_KILLS] if ego.spiel.welle >= f.ulti_ab_welle else Sprache.t("ab R.%d") % f.ulti_ab_welle
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - (15.0 if neu else 9.0)), txt, 14, Color("c9a6ff"))   # über der Holo-Leiste
 		elif offen and str(e[3]) != "":
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - 9.0), str(e[3]), 14, an_farbe if an else Stil.TEXT_BLASS)
 		if offen:
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), str(e[1]), 14, Color.WHITE)
 		else:
-			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), "St.%d" % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 14, Stil.TEXT_BLASS)
+			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), Sprache.t("St.%d", "erfahrung") % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 14, Stil.TEXT_BLASS)
 		if flucht and str(e[1]) in Order24.FLUCHT_GESPERRT:
 			ego._bild.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))   # in der Flucht gedimmt
 	if flucht:
-		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, y - 26.0), "Weg hier!", 18, Color("ff8a6a"))
+		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, y - 26.0), Sprache.t("Weg hier!"), 18, Color("ff8a6a"))
 
 
 ## Ulti [R]: Anteil, der noch fehlt (0 = bereit).
@@ -707,7 +707,7 @@ var _werte_blink := {}
 
 
 func _prozent(faktor: float) -> String:
-	return "%+d %%" % roundi((faktor - 1.0) * 100.0)
+	return Sprache.t("%+d %%") % roundi((faktor - 1.0) * 100.0)
 
 
 ## {"zeilen": [[Schlüssel, Name, Zahl, [[Bonus, Farbe], …]], …], "zusatz": [[Text, Farbe, Ring], …]} (1.12.: Ring für die [Alt]-Ansicht im Holo-HUD)
@@ -723,28 +723,28 @@ func _werte_zeilen() -> Dictionary:
 		var d: Dictionary = BrakkFortschritt.RINGE[r]["brakk_stufen"][clampi(f.ring_stufe(r), 1, 3) - 1]
 		var farbe := ego._ring_farbe(r)
 		if d.has("schaden"):
-			zusatz.append(["Schaden " + _prozent(float(d["schaden"])), farbe, r])
+			zusatz.append([Sprache.t("Schaden %s") % _prozent(float(d["schaden"])), farbe, r])
 		if d.has("takt"):
-			zusatz.append(["Tempo " + _prozent(1.0 / float(d["takt"])), farbe, r])
+			zusatz.append([Sprache.t("Tempo %s") % _prozent(1.0 / float(d["takt"])), farbe, r])
 		if d.has("anlauf"):
-			zusatz.append(["Anlauf bis " + _prozent(float(d["anlauf"])), farbe, r])
+			zusatz.append([Sprache.t("Anlauf bis %s") % _prozent(float(d["anlauf"])), farbe, r])
 		if d.has("weitere"):
-			zusatz.append(["Durchschlag %d" % (d["weitere"] as Array).size(), farbe, r])
+			zusatz.append([Sprache.t("Durchschlag %d") % (d["weitere"] as Array).size(), farbe, r])
 		if d.has("mark_bonus"):
-			zusatz.append(["Ziel %s" % _prozent(float(d["mark_bonus"])), farbe, r])
+			zusatz.append([Sprache.t("Ziel %s") % _prozent(float(d["mark_bonus"])), farbe, r])
 		if d.has("gel_bonus"):
-			zusatz.append(["Gebremste " + _prozent(float(d["gel_bonus"])), farbe, r])
+			zusatz.append([Sprache.t("Gebremste %s") % _prozent(float(d["gel_bonus"])), farbe, r])
 		if d.has("brand_jeder"):
-			zusatz.append(["Brand jeder %d. Treffer" % int(d["brand_jeder"]), farbe, r])
+			zusatz.append([Sprache.t("Brand jeder %d. Treffer") % int(d["brand_jeder"]), farbe, r])
 		if d.has("spruenge"):
-			zusatz.append(["Sprung %d× %d %%" % [int(d["spruenge"]), roundi(float(d["sprung_anteil"]) * 100.0)], farbe, r])
+			zusatz.append([Sprache.t("Sprung %d× %d %%") % [int(d["spruenge"]), roundi(float(d["sprung_anteil"]) * 100.0)], farbe, r])
 		if d.has("schutz"):
-			zusatz.append(["Schutz %d %%" % roundi(float(d["schutz"]) * 100.0), farbe, r])
+			zusatz.append([Sprache.t("Schutz %d %%") % roundi(float(d["schutz"]) * 100.0), farbe, r])
 	var pro_sek := 1.0 / maxf(0.01, EgoModus.SCHUSS_TAKT * ego._takt_faktor())
 	return {"zeilen": [
-		["schaden", "Schaden", "%.0f" % schuss, her],
-		["takt", "Schüsse/s", ("%.1f" % pro_sek).replace(".", ","), takt_her],
-		["dps", "Schaden/s", "%.0f" % (schuss * pro_sek), []],
+		["schaden", Sprache.t("Schaden"), "%.0f" % schuss, her],
+		["takt", Sprache.t("Schüsse/s"), Sprache.komma("%.1f" % pro_sek), takt_her],
+		["dps", Sprache.t("Schaden/s"), "%.0f" % (schuss * pro_sek), []],
 	], "zusatz": zusatz}
 
 
@@ -767,7 +767,7 @@ func _werte_fenster(g: Vector2) -> void:
 		var breite := clampf(g.x * 0.26, 260.0, 460.0)
 		var bx := (g.x - breite) / 2.0
 		var by := roundf(g.y * 0.86) - 34.0
-		var text := "Schaden %s · %s/s · %s Schaden/s" % [zeilen[0][2], zeilen[1][2], zeilen[2][2]]
+		var text := Sprache.t("Schaden %s · %s/s · %s Schaden/s") % [zeilen[0][2], zeilen[1][2], zeilen[2][2]]
 		var tw := Stil.breite(text, 16) + 16.0
 		var o2 := Vector2(bx, by - 12.0 - 24.0)
 		ego._bild.draw_rect(Rect2(o2, Vector2(tw, 24.0)), Color(0.04, 0.05, 0.08, 0.62))
@@ -804,5 +804,5 @@ func _werte_fenster(g: Vector2) -> void:
 			var e: Array = zusatz[i]
 			var my2 := y0 + 2.0 + kh * (i + 0.5)
 			ego._bild.draw_rect(Rect2(o.x + 11.0, my2 - 3.0, 6.0, 6.0), e[1])
-			var t := str(e[0]) if i < 4 or zusatz.size() <= 5 else "+ %d weitere" % (zusatz.size() - 4)
+			var t := str(e[0]) if i < 4 or zusatz.size() <= 5 else Sprache.t("+ %d weitere") % (zusatz.size() - 4)
 			Stil.schreibe(ego._bild, Vector2(o.x + 23.0, my2), t, 14, Stil.TEXT)

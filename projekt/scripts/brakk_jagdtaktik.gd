@@ -117,9 +117,9 @@ func welle(neu: Array, welle_nr: int, taktik: String = "") -> int:
 			_rollen(trupps[0] as Dictionary)
 		"hinterhalt":
 			_hinterhalt_planen(trupps[0] as Dictionary)
-	var text := str(NAMEN[taktik])
+	var text := tr(str(NAMEN[taktik]))
 	if taktik == "zange":
-		text += " von " + " und ".join(PackedStringArray(_seiten(trupps, ziel)))
+		text = tr("%s von %s") % [text, tr(" und ").join(PackedStringArray(_seiten(trupps, ziel).map(func(s: String) -> String: return tr(s, "himmel"))))]
 	if taktik != "hinterhalt" and not trupps.is_empty() and str((trupps[0] as Dictionary)["verhalten"]) == taktik:
 		_ansage(tr("Jagdtrupp: %s") % text, trupps[0] as Dictionary)
 	protokoll.append({"was": "welle", "taktik": taktik, "n": neu.size(), "trupps": trupps.size(), "bei": o24.zeit})
@@ -186,13 +186,13 @@ func lenken(t: Dictionary, sieht: bool, k: Kommandant) -> void:
 			var feuer := _gruppe_von(t, "feuer")
 			var vorher: Vector2 = t.get("brakk_vorher", k.position)
 			if feuer.is_empty():
-				_stuermen(t, "die Feuergruppe ist gefallen")
+				_stuermen(t, "die Feuergruppe ist gefallen")   # sprache: fest (Protokoll)
 			else:
 				for e: Einheit in feuer:
 					# nur wer schon steht (Schussfeld oder Brakk in Reichweite): wer auf dem Weg nah vorbeikommt, zählt nicht
 					var steht := e._punkte.size() <= 1 or (e.position.distance_to(k.position) <= e.reichweite_jetzt() * Werte.ZELLE and o24.karte.sicht_frei(e.position, k.position))
 					if steht and e.position.distance_to(k.position) <= o24.wf("feuerschutz_nah") * Werte.ZELLE and e.position.distance_to(vorher) - e.position.distance_to(k.position) >= 0.3 * Werte.ZELLE:   # Brakk kommt auf sie zu
-						_stuermen(t, "Brakk greift die Feuergruppe an")
+						_stuermen(t, "Brakk greift die Feuergruppe an")   # sprache: fest (Protokoll)
 						break
 			t["brakk_vorher"] = k.position
 		"hinterhalt":
@@ -206,9 +206,9 @@ func lenken(t: Dictionary, sieht: bool, k: Kommandant) -> void:
 			var nah := o24.wf("hinterhalt_abstand") * (1.0 if bool(t.get("liegt", false)) else 0.6)
 			if mitte.distance_to(k.position) <= nah * Werte.ZELLE or bool(t["kontakt"]):
 				_ansage(tr("Hinterhalt!"), t, "hinterhalt")
-				_stuermen(t, "ausgelöst: " + ("Kontakt" if bool(t["kontakt"]) else "nah"))
+				_stuermen(t, "ausgelöst: " + ("Kontakt" if bool(t["kontakt"]) else "nah"))   # sprache: fest (Protokoll)
 			elif zeit - float(t.get("liegt_seit", t["start"])) >= o24.wf("hinterhalt_warten") or zeit - float(t["start"]) >= 2.5 * o24.wf("hinterhalt_warten"):   # 25 s im Versteck (der Weg dorthin zählt nicht ganz mit)
-				_stuermen(t, "keine Begegnung")
+				_stuermen(t, "keine Begegnung")   # sprache: fest (Protokoll)
 
 
 func _stuermen(t: Dictionary, grund: String) -> void:
@@ -432,7 +432,7 @@ func _hinterhalt_planen(t: Dictionary) -> void:
 		beste = _versteck_im_ring(p, start)   # kein Versteck auf seinem Weg: irgendwo 6–10 Felder um ihn, außer Sicht
 	if beste == Karte.KEINE:
 		t["verhalten"] = "sturm"   # kein Versteck auf seinem Weg
-		protokoll.append({"was": "sturm", "von": "hinterhalt", "grund": "kein Versteck", "bei": o24.zeit, "trupp": t})
+		protokoll.append({"was": "sturm", "von": "hinterhalt", "grund": "kein Versteck", "bei": o24.zeit, "trupp": t})   # sprache: fest (Protokoll)
 		return
 	t["hinterhalt"] = {"punkt": beste, "nach": nach}
 	protokoll.append({"was": "hinterhalt", "punkt": beste, "bei": o24.zeit})
@@ -498,7 +498,7 @@ func _zeichen(e: Einheit, taktik: String) -> void:
 	if alt != null:
 		alt.free()
 	var s := Sprite2D.new()
-	s.name = "TaktikZeichen"
+	s.name = "TaktikZeichen"   # sprache: fest (Knotenname)
 	s.texture = zeichen_bild(taktik)
 	s.centered = false
 	var hoehe := float(e._sprite.get("_zelle")) * e._sprite.scale.y * 0.8 + 30.0

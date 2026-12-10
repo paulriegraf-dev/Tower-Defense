@@ -2331,7 +2331,7 @@ func _zuschauer_klick(p: Vector2) -> bool:
 	else:
 		bester["tanz"] = 0.0
 		bester["jubel"] = -1.0
-		spiel.melde("%s tanzt!" % bester["name"], 2.0)
+		spiel.melde(tr("%s tanzt!") % bester["name"], 2.0)
 	return true
 
 ## Setzt die Kulissenstücke (Bilder aus assets/neu/kulisse) und gibt ihre Plätze zurück: Vector3(x, freier Radius, z).
@@ -2731,7 +2731,7 @@ func _neigung(z: float) -> float:
 ## Auch über den Knopf am Zoomregler und Esc → Einstellungen (Oberfläche, 16.11.).
 func draufsicht_umschalten() -> void:
 	_tdrauf = 1.0 - _tdrauf
-	spiel.melde("Draufsicht" if _tdrauf > 0.5 else "Schräge Ansicht", 1.5)
+	spiel.melde(tr("Draufsicht") if _tdrauf > 0.5 else tr("Schräge Ansicht"), 1.5)
 
 
 func ist_draufsicht() -> bool:
@@ -2912,7 +2912,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Taste [M] (Mauerstil) abgeschaltet – fest Tech-Mauer (Werte.wand_stil)
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_U:
 		umriss_an = not umriss_an
-		spiel.melde("Umrisse hinter Wällen: " + ("an" if umriss_an else "aus"), 1.5)
+		spiel.melde(tr("Umrisse hinter Wällen: %s") % (tr("an") if umriss_an else tr("aus")), 1.5)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_V:
 		draufsicht_umschalten()

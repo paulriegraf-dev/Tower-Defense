@@ -57,11 +57,11 @@ func standorte() -> Array:
 ## Angriff: Der nächste Linksklick auf die Karte setzt das Landefeld dieses Wurf-Trupps.
 func waehle_ziel(trupp: Dictionary) -> void:
 	if spiel.szenario_editor != null:
-		spiel.melde("Im Szenario sucht die Wurf-Schleuder ihr Ziel selbst.", 4.0)
+		spiel.melde(tr("Im Szenario sucht die Wurf-Schleuder ihr Ziel selbst."), 4.0)
 		return
 	spiel._wurfziel_fuer = trupp
 	spiel._laufband.visible = false
-	spiel.melde("Wurfziel: Klick auf ein freies Feld im orangen Kreis. Rechtsklick oder [Esc] bricht ab.", 8.0)
+	spiel.melde(tr("Wurfziel: Klick auf ein freies Feld im orangen Kreis. Rechtsklick oder [Esc] bricht ab."), 8.0)
 
 
 func setze_ziel(z: Vector2i) -> void:
@@ -71,10 +71,10 @@ func setze_ziel(z: Vector2i) -> void:
 			nah = true
 	# Im Nebel verrät das Ziel nichts: Steht dort etwas, landen die Geworfenen daneben.
 	if not karte.in_karte(z) or z.x < Werte.ZONE_SPALTEN or karte.ist_basis(z) or (spiel.nebel.offen(z) and not karte.ist_frei(z)):
-		spiel.melde("Dort kann nichts landen: Das Feld muss frei sein und außerhalb deiner Zone liegen.", 4.0)
+		spiel.melde(tr("Dort kann nichts landen: Das Feld muss frei sein und außerhalb deiner Zone liegen."), 4.0)
 		return
 	if not nah:
-		spiel.melde("Zu weit: Die Wurf-Schleuder reicht nur bis zum orangen Kreis.", 4.0)
+		spiel.melde(tr("Zu weit: Die Wurf-Schleuder reicht nur bis zum orangen Kreis."), 4.0)
 		return
 	spiel._wurfziel_fuer["ziel"] = [z.x, z.y]
 	spiel._wurfziel_fuer.erase("wenn")

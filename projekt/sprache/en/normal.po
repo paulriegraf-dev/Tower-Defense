@@ -1,0 +1,1402 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Pauls TD Battler\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ---- tutorial.gd
+
+msgid "SONDE 7 · LEITSTELLE"
+msgstr "SONDE 7 · CONTROL"
+
+msgid "Tutorial beenden"
+msgstr "End Tutorial"
+
+msgid "Direkt spielen"
+msgstr "Just Play"
+
+msgid "Überspringen"
+msgstr "Skip"
+
+msgid "Tutorial starten ▸"
+msgstr "Start Tutorial ▸"
+
+msgid "Später im Tutorial."
+msgstr "Later in tutorial."
+
+msgid "Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter."
+msgstr "Commander, Sonde 7 here, from Control. The Myriaden are closing in. Want me to show you step by step, in a real game, how to defend yourself? Afterwards you just keep playing."
+
+msgid "AUSBILDUNG ABGESCHLOSSEN"
+msgstr "TRAINING COMPLETE"
+
+msgid "Weiter ins echte Spiel?"
+msgstr "On to the real game?"
+
+msgid "Die Partie läuft weiter – als Nächstes Runde %d von %d."
+msgstr "The game carries on – next up: round %d of %d."
+
+msgid "Deine Leben: %d."
+msgstr "Your lives: %d."
+
+msgid "Budget: %d – mindestens das Startbudget."
+msgstr "Budget: %d – at least the starting budget."
+
+msgid "Ja, weiterspielen"
+msgstr "Yes, Keep Playing"
+
+msgid "Tutorial beendet – die Partie läuft normal weiter. [I] Übersicht und [H] Formationen helfen jederzeit."
+msgstr "Tutorial over – the game carries on as normal. [I] Overview and [H] Formations help anytime."
+
+msgid "Spielprinzip"
+msgstr "The Basics"
+
+msgid "So läuft es: Links liegt die Zone der Myriaden, geschützt von ihrem Schild. Von dort ziehen ihre Trupps zu deiner Basis rechts. Jeder Gegner, der sie erreicht, kostet dich ein Leben – du hast 15."
+msgstr "How it works: On the left is the Myriaden zone, protected by their shield. From there, their squads march to your base on the right. Every enemy that reaches it costs you a life – you have 15."
+
+msgid "Die gepunktete Linie zeigt den Weg der nächsten Welle: immer der kürzeste, und immer erst über Checkpoint 1, dann über Checkpoint 2. Wie dieser Weg verläuft, bestimmst gleich du."
+msgstr "The dotted line shows the next wave's path: always the shortest one, always through Checkpoint 1 first, then Checkpoint 2. You'll decide where that path runs in a moment."
+
+msgid "20 Runden musst du halten. In Runde 20 drehst du den Spieß um: Dann greifen deine Truppen das HQ der Myriaden an, während deren Wellen ohne Ende weiterlaufen."
+msgstr "You have to hold out for 20 rounds. In round 20 you turn the tables: your troops attack the Myriaden HQ while their waves keep coming, without end."
+
+msgid "Fabriken und Truppen"
+msgstr "Factories and Troops"
+
+msgid "Deine Truppen kommen aus Fabriken – Türme allein reichen hier nicht. Ich stelle dir für jede Übung Budget hin. Wähle unten die Fabrik."
+msgstr "Your troops come from factories – towers alone won't cut it here. I'll give you the budget for each exercise. Pick the factory below."
+
+msgid "Taste 1 · oder Klick unten auf „Fabrik“"
+msgstr "Key 1 · or click \"Factory\" below"
+
+msgid "Setz sie auf das markierte Feld, nah am Weg der Gegner. Fabriken versperren auch den Weg – die Gegner gehen außen herum."
+msgstr "Place it on the marked tile, close to the enemy path. Factories block the path too – enemies walk around them."
+
+msgid "Linksklick aufs Feld · Rechtsklick bricht ab"
+msgstr "Left click the tile · right click cancels"
+
+msgid "Ohne Fabrik geht es nicht – bau wieder eine."
+msgstr "Without a factory, no troops – build another one."
+
+msgid "Eine Fabrik hält 2 Truppen und ersetzt Gefallene laufend. Klick sie an – dort wählst du, was sie baut."
+msgstr "A factory holds 2 troops and replaces the fallen. Click it – there you choose what it builds."
+
+msgid "Linksklick auf deine Fabrik"
+msgstr "Left click your factory"
+
+msgid "Drei Truppen: Technogunner (robust, schnell), Scharfschütze (große Reichweite, langsamer Schuss) und Plasmawerfer (Flächenschaden auf kurze Distanz). Solange die Fabrik nicht ausgebaut ist, kannst du jederzeit umstellen."
+msgstr "Three troops: Technogunner (tough, fast), Sniper (long range, slow shot) and Plasma Thrower (area damage at short range). As long as the factory isn't upgraded, you can switch anytime."
+
+msgid "Eine Fabrik allein hält nicht lange. Bau eine zweite – jede weitere kostet 25 % mehr als die vorige, der Preis steht unten am Knopf."
+msgstr "One factory won't hold for long. Build a second one – each one costs 25% more than the last; the price is on the button below."
+
+msgid "Taste 1 · Fabrik, dann aufs markierte Feld"
+msgstr "Key 1 · Factory, then the marked tile"
+
+msgid "Du brauchst wieder zwei Fabriken."
+msgstr "You need two factories again."
+
+msgid "Mischen lohnt sich: Klick die neue Fabrik an und stell sie auf Scharfschütze. Er trifft von weit hinten – am besten später aus einer Stellung."
+msgstr "Mixing pays off: Click the new factory and switch it to Sniper. Snipers hit from far back – best of all later, from a post."
+
+msgid "Linksklick auf die neue Fabrik · „Scharfschütze“"
+msgstr "Left click the new factory · \"Sniper\""
+
+msgid "Keine Fabrik baut mehr Scharfschützen."
+msgstr "None of your factories builds snipers anymore."
+
+msgid "Die erste Welle"
+msgstr "The First Wave"
+
+msgid "Bereit. Starte jetzt die erste Welle. Deine Truppen laufen den Gegnern selbst entgegen und kämpfen, sobald sie sie sehen."
+msgstr "Ready. Start the first wave now. Your troops go to meet the enemies on their own and fight as soon as they see them."
+
+msgid "Leertaste · oder Klick auf „Start“"
+msgstr "Space · or click \"Start\""
+
+msgid "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende wird abgerechnet: erst die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen –, dann Zinsen auf dein Gold, aber nur ohne Lebensverlust, dann 150 fest."
+msgstr "[F] switches the speed to ×2 or ×3. Top left shows your lives and budget, and during a wave your loot next to them. At the end of each round you get paid: first the loot for your kills – less if enemies get through – then interest on your gold, but only if you lost no lives, then a flat 150."
+
+msgid "Taste F · Tempo"
+msgstr "Key F · Speed"
+
+msgid "Erdwälle und Stellungen"
+msgstr "Walls and Posts"
+
+msgid "Jetzt formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Jede Runde bekommst du 5 Erdwälle gratis – was du nicht setzt, verfällt. Setz 3 auf oder neben die Linie."
+msgstr "Now you shape the terrain: walls steer the path. The longer the path, the longer the enemies stay under fire. Every round you get 5 walls for free – whatever you don't place is lost. Put 3 on or next to the line."
+
+msgid "Taste 2 · Erdwall – Erdwälle: %d / 3"
+msgstr "Key 2 · Wall – walls: %d / 3"
+
+msgid "Es fehlen Erdwälle."
+msgstr "Walls are missing."
+
+msgid "Sieh auf die Linie: Der Weg hat sich geändert. Sperrst du ihn ganz zu, reißen die Gegner den Wall ein, der ihnen im Weg steht – also lieber lange Umwege bauen als Mauern."
+msgstr "Look at the line: the path has changed. If you block it completely, the enemies tear down whatever wall is in their way – so build long detours rather than solid walls."
+
+msgid "Auf einem Erdwall baust du eine Stellung. Eine Truppe steigt hinauf, sieht über Wälle hinweg und hat mehr Reichweite. Eine Stellung je Runde ist gratis und lässt sich ansparen. Bau eine auf einen deiner Erdwälle."
+msgstr "On top of a wall you can build a post. A troop climbs up, sees over walls and gets more range. One post per round is free, and unused ones carry over. Build one on one of your walls."
+
+msgid "Taste 3 · Stellung, dann Klick auf einen Erdwall"
+msgstr "Key 3 · Post, then click a wall"
+
+msgid "Die Stellung ist weg."
+msgstr "The post is gone."
+
+msgid "Stellungen werden automatisch besetzt und aufgefüllt, wenn dort jemand fällt – aber nur, wenn der Weg dorthin frei ist. Du kannst sie sogar während einer Welle bauen. Starte Welle 2."
+msgstr "Posts are manned automatically and refilled when someone falls there – but only if the way there is clear. You can even build them during a wave. Start wave 2."
+
+msgid "Leertaste · Start"
+msgstr "Space · Start"
+
+msgid "Klick während der Welle auf eine Truppe: Dann siehst du ihre Reichweite – und dunkel, wohin sie nicht schießen kann, weil Wälle die Sicht versperren."
+msgstr "Click a troop during the wave: you'll see its range – and, shaded dark, where it can't shoot because walls block its line of sight."
+
+msgid "Linksklick auf eine Truppe"
+msgstr "Left click a troop"
+
+msgid "Türme entstehen aus der Form deiner Erdwälle. Welche Form welchen Turm trägt, siehst du, sobald du das Turm-Werkzeug wählst. Drück 4."
+msgstr "Towers grow out of the shape of your walls. Which shape carries which tower, you'll see as soon as you pick the tower tool. Press 4."
+
+msgid "Taste 4 · Turm"
+msgstr "Key 4 · Tower"
+
+msgid "T-Stück = Geschütz, Kreuzung = Funkturm, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilturm. Klickst du eine Form an, hängt sie als Vorlage an der Maus. Alle Erdwälle der Form sind Stützen: Fällt einer, schweigt der Turm. Leg das Werkzeug mit Rechtsklick wieder ab."
+msgstr "T-piece = Gun, crossing = Radio Tower, long bend = Frost, clamp = Lance, stairs = Heal Tower. Click a shape and it sticks to your cursor as a template. Every wall in the shape is a support wall: if one falls, the tower goes silent. Right click to put the tool away."
+
+msgid "Rechtsklick · Werkzeug ablegen"
+msgstr "Right click · drop the tool"
+
+msgid "Ganze Aufstellungen für die Karte – Serpentinen, Zahnreihen, Kernwerke – zeigt dir die Formationen-Karte oben rechts. Öffne sie."
+msgstr "Complete layouts for the map – serpentines, sawtooths, core forts – are on the Formations card at the top right. Open it."
+
+msgid "Taste H · Formationen"
+msgstr "Key H · Formations"
+
+msgid "Links wählst du eine Formation, rechts siehst du sie auf deiner Karte – mit Stärken und Schwächen. Schließ sie wieder mit H."
+msgstr "Pick a formation on the left; the right shows it on your map – with strengths and weaknesses. Close it again with H."
+
+msgid "Taste H · schließen"
+msgstr "Key H · close"
+
+msgid "Bau einen Turm: Setz Erdwälle zu einem T – ein Wall mit drei Nachbarn – und dann den Turm auf den mittleren. Komische Wallformen sind hier ausdrücklich erwünscht."
+msgstr "Build a tower: place walls in a T – one wall with three neighbors – then put the tower on the middle one. Weird wall shapes are very much encouraged here."
+
+msgid "Taste 2 · Erdwälle, dann Taste 4 · Turm auf den Wall in der Mitte"
+msgstr "Key 2 · walls, then key 4 · tower on the middle wall"
+
+msgid "Der Turm ist weg."
+msgstr "The tower's gone."
+
+msgid "Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: Stufe 2 fest, auf Stufe 3 wählst du eine von zwei Fähigkeiten."
+msgstr "Click your tower. There you see its stats for the whole game and upgrade it: Tier 2 is fixed, at Tier 3 you pick one of two abilities."
+
+msgid "Linksklick auf den Turm"
+msgstr "Left click the tower"
+
+msgid "Upgrades"
+msgstr "Upgrades"
+
+msgid "Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Auf Stufe 2 wählst du eine von vier Karten – etwa Lafette nur in Stellungen oder Feuerleitung zusammen mit einem Turm. Stufe 3 bringt eine Fähigkeit oder Besatzung in einem Turm. Bau deine Fabrik auf Stufe 1 aus."
+msgstr "Factories grow too: Tier 1 locks one to a single troop type and adds a third troop. At Tier 2 you pick one of four cards – such as Mount, only in posts, or Fire Control together with a tower. Tier 3 brings an ability or a crew in a tower. Upgrade your factory to Tier 1."
+
+msgid "Fabrik anklicken · Knopf „Stufe 1“"
+msgstr "Click factory · \"Tier 1\" button"
+
+msgid "Die ausgebaute Fabrik ist weg."
+msgstr "The upgraded factory is gone."
+
+msgid "Im Fabrikmenü stellst du auch die Zielwahl ein: Erste, Letzte oder Stärkste. Und zieh mit der Maus von der Fabrik auf eine Stellung, um sie fest für diese Fabrik zu reservieren."
+msgstr "In the factory menu you also set the targeting: First, Last or Strong. And drag from the factory to a post to reserve that post for the factory."
+
+msgid "Weitere Bauwerke"
+msgstr "More Buildings"
+
+msgid "Weitere Bauwerke: Das Tor [6] lässt nur deine Truppen durch die Mauer. Die Panzerung [7] schützt einen Erdwall vor der ersten Sprengung – die Myriaden haben Sprenger."
+msgstr "More buildings: The gate [6] lets only your troops through the wall. Wall Armor [7] protects a wall from the first blast – the Myriaden have sappers."
+
+msgid "Die Batterie [5] feuert weit und über Wälle auf Gruppen – aber nur, wenn ihre drei Piloten an Bord sind. Die kommen aus der angebauten Pilotenfabrik. Ihr Menü hat eigene Stufen, bis hin zu einem Energieschild auf dem Weg."
+msgstr "The battery [5] fires far and over walls at groups – but only when its three pilots are on board. They come from the attached pilot factory. Its menu has its own tiers, all the way up to an energy shield across the path."
+
+msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf."
+msgstr "And then there's Commander Brakk [8]: once per game, and you steer him with W A S D. Q rallies troops and charges, E climbs onto a wall, R sets up the cloning machine."
+
+msgid "Checkpoints und Gegner"
+msgstr "Checkpoints and Enemies"
+
+msgid "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist."
+msgstr "From round 5 on, enemies capture the checkpoints if they stop there. A lost checkpoint is dangerous: the next wave starts there, and you get less interest. One of your troops goes to retake it once things are quiet."
+
+msgid "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder."
+msgstr "Up top you always see what's coming next. Before a new enemy type or a Myriaden elite shows up, I'll announce it. Everything about enemies, troops and buildings is in the Overview: open it, look around and close it again."
+
+msgid "Übersicht schließen: Esc, I oder Rechtsklick"
+msgstr "Close the Overview: Esc, I or right click"
+
+msgid "Taste I · Übersicht öffnen"
+msgstr "Key I · open the Overview"
+
+msgid "Drück [Tab] oder den Knopf oben rechts: Die Schadensliste zeigt, welche Fabrik, welcher Turm und welche Batterie wie viel geleistet hat. Nochmal [Tab] schließt sie. Ein Klick auf einen Turm oder eine Batterie zeigt ihre Werte über die ganze Partie."
+msgstr "Press [Tab] or the button at the top right: the Damage List shows how much each factory, tower and battery has done. [Tab] again closes it. Clicking a tower or battery shows its stats for the whole game."
+
+msgid "Abschluss"
+msgstr "Wrap-Up"
+
+msgid "Das war's. Abreißen geht mit Rechtsklick – was du in derselben Bauphase gebaut hast, gibt es voll zurück. Den Rest lernst du im Gefecht. Viel Erfolg, Kommandant. Sonde 7 Ende."
+msgstr "That's it. Right click demolishes – anything you built in the same build phase is fully refunded. You'll learn the rest in battle. Good luck, Commander. Sonde 7 out."
+
+# ---- schlussbild.gd
+
+msgid "⚔  In die Offensive"
+msgstr "⚔  Go on the Offensive"
+
+msgid "⬆  Phantom-Protokoll hochladen"
+msgstr "⬆  Upload Phantom Log"
+
+msgid "Wird online hochgeladen …"
+msgstr "Uploading …"
+
+msgid "Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler."
+msgstr "Your run as a file: download it and send it to Paul – then it becomes a phantom for other players."
+
+msgid "Hochladen"
+msgstr "Upload"
+
+msgid "In die Offensive"
+msgstr "Go on the Offensive"
+
+msgid "RUNDE %d  ·  GEGENANGRIFF"
+msgstr "ROUND %d  ·  COUNTERATTACK"
+
+msgid "RUNDE %d  ·  %s"
+msgstr "ROUND %d  ·  %s"
+
+msgid "Das HQ der Myriaden ist zerstört."
+msgstr "The Myriaden HQ is destroyed."
+
+msgid "Alle Runden überstanden – die Basis steht."
+msgstr "All rounds survived – the base still stands."
+
+msgid "BESIEGT"
+msgstr "KILLS"
+
+msgid "KAMPFZEIT"
+msgstr "BATTLE TIME"
+
+msgid "DEIN BAU IST JETZT EIN PHANTOM"
+msgstr "YOUR BUILD IS NOW A PHANTOM"
+
+msgid "Phantom-Modus freigeschaltet"
+msgstr "Phantom Mode unlocked"
+
+msgid "Dein Bau"
+msgstr "Your Build"
+
+msgid "Andere greifen an"
+msgstr "Others Attack"
+
+msgid "Bericht für dich"
+msgstr "Report for You"
+
+msgid "MEISTE DURCH"
+msgstr "MOST LEAKS"
+
+msgid "Neuer Rekord: Runde %d (vorher %d)"
+msgstr "New record: round %d (was %d)"
+
+msgid "Die Myriaden sind durch."
+msgstr "The Myriaden broke through."
+
+msgid "Das war knapp. Also, für die Myriaden nicht."
+msgstr "That was close. Well – not for the Myriaden."
+
+msgid "Die Basis macht jetzt eine kurze Pause."
+msgstr "The base is taking a short break now."
+
+msgid "Zurück auf Anfang – diesmal mit Plan."
+msgstr "Back to square one – with a plan this time."
+
+msgid "Hältst du Runde 20, wird dein Bau zum Phantom für andere."
+msgstr "Hold round 20 and your build becomes a phantom for others."
+
+msgid "RUNDE %d VON %d"
+msgstr "ROUND %d OF %d"
+
+msgid "CHECKPOINTS VERLOREN"
+msgstr "CHECKPOINTS LOST"
+
+msgid "ERREICHT"
+msgstr "REACHED"
+
+msgid "ABGEFANGENER FUNKSPRUCH DER MYRIADEN"
+msgstr "INTERCEPTED MYRIADEN TRANSMISSION"
+
+msgid "SONDE 7 RÄT"
+msgstr "SONDE 7 SAYS"
+
+msgid "Revanche!"
+msgstr "Rematch!"
+
+msgid "Heruntergeladen: %s – diese Datei an Paul schicken."
+msgstr "Downloaded: %s – send this file to Paul."
+
+msgid "Die Datei liegt im geöffneten Ordner."
+msgstr "The file is in the folder that just opened."
+
+msgid "Revanche verbraucht"
+msgstr "Rematch used"
+
+msgid "Revanche gegen %s"
+msgstr "Rematch vs %s"
+
+msgid "Wuff. Das heißt auf Myriadisch: Danke für die offene Tür."
+msgstr "Woof. That's Myriadish for: thanks for leaving the door open."
+
+msgid "Die Hunde lassen ausrichten: Eure Basis riecht jetzt nach uns."
+msgstr "The hounds send word: your base smells like us now."
+
+msgid "Unsere Fahne weht jetzt über eurer Basis. Steht ihr ausgezeichnet."
+msgstr "Our flag now flies over your base. Suits it perfectly."
+
+msgid "Wir waren einfach schneller. Die Fahne hat's gemacht."
+msgstr "We were just faster. It's the flag, really."
+
+msgid "Battlesphären melden: Ziel erreicht. Euer Kaffee war leider kalt."
+msgstr "Battlespheres report: target reached. Your coffee was cold, sadly."
+
+msgid "Wir haben aus sicherer Entfernung zugesehen. Sehr unterhaltsam."
+msgstr "We watched from a safe distance. Very entertaining."
+
+msgid "Eure Mauern waren wirklich hübsch. Waren."
+msgstr "Your walls were really pretty. Were."
+
+msgid "Kleiner Knall, große Wirkung. Danke fürs Zusammenstehen."
+msgstr "Small bang, big impact. Thanks for standing so close together."
+
+msgid "Von vorn, wie immer. Ihr hättet es mal von der Seite versuchen sollen."
+msgstr "From the front, as always. You should have tried the side."
+
+msgid "Klopf, klopf. Wer ist da? Ein Schild. Ein sehr großer Schild."
+msgstr "Knock, knock. Who's there? A shield. A very big shield."
+
+msgid "Erst waren wir einer. Dann drei. Dann waren wir überall."
+msgstr "First we were one. Then three. Then we were everywhere."
+
+msgid "Ihr habt den Schwarmgeist besiegt. Seine Drohnen fanden das lustig."
+msgstr "You beat the Swarm Mind. Its drones found that hilarious."
+
+msgid "Myr-Drohnen sind klein. Aber sie sind viele. Und sie haben Hunger."
+msgstr "Myr Drones are small. But there are lots of them. And they're hungry."
+
+msgid "Danke für die schönen Wälle. Wir haben angedockt und es uns gemütlich gemacht."
+msgstr "Thanks for the lovely walls. We docked and made ourselves at home."
+
+msgid "Ein Turm, ein Plan, eine offene Basis."
+msgstr "One tower, one plan, one open base."
+
+msgid "Habt ihr uns gesehen? Nein? Genau das war der Plan."
+msgstr "Did you see us? No? That was exactly the plan."
+
+msgid "Ein bisschen Nebel, und schon zielt keiner mehr."
+msgstr "A little fog, and suddenly nobody can aim."
+
+msgid "Wir sind zäher, als ihr dachtet. Unser Sanitäter auch."
+msgstr "We're tougher than you thought. So is our medic."
+
+msgid "Jeder Kratzer geheilt. Jeder Durchbruch geschafft."
+msgstr "Every scratch healed. Every breakthrough made."
+
+msgid "Die Myriaden danken für eure Gastfreundschaft. Bis zur nächsten Partie!"
+msgstr "The Myriaden thank you for your hospitality. See you next game!"
+
+msgid "So nah an unserem HQ. Wir haben gezittert. Kurz."
+msgstr "So close to our HQ. We were trembling. Briefly."
+
+msgid "Rudel kommen schnell und in Massen: Plasmawerfer treffen die ganze Gruppe, ein Lanzenturm im langen Gang trifft alle in der Linie."
+msgstr "Packs come fast and in numbers: Plasma Throwers hit the whole group, a Lance Tower in a long corridor hits everyone in line."
+
+msgid "Fahnenträger zuerst ausschalten: Fällt die Fahne, wird der Trupp wieder langsam. Ein Frostturm bremst den ganzen Sturm."
+msgstr "Take out Flag Bearers first: once the flag falls, the squad slows down again. A Frost Tower slows the whole rush."
+
+msgid "Battlesphären schießen auf Stellungen: Scharfschützen oder eine Batterie holen sie aus der Distanz."
+msgstr "Battlespheres shoot at posts: Snipers or a battery take them down from range."
+
+msgid "Sprenger stehen 1,7 s still, bevor es knallt: Scharfschützen an die Abkürzungen. Panzerung fängt die erste Sprengung ab."
+msgstr "Sappers stand still for 1.7 s before they blow: put Snipers at the shortcuts. Wall Armor absorbs the first blast."
+
+msgid "Schildträger halten nur von vorn: Knickt der Weg an deinen Schützen vorbei ab, trifft alles von der Seite voll."
+msgstr "Shield Bearers only block from the front: if the path bends past your shooters, every shot hits them in full from the side."
+
+msgid "Schwarmgeister zerfallen in drei Drohnen: Flächenschaden hinter der Stelle, wo sie fallen, etwa ein Brandfeld."
+msgstr "Swarm Minds split into three drones: area damage just past where they fall, a Fire Field for example."
+
+msgid "Myr-Drohnen laufen auf Wällen: ein Heilturm mit Instandsetzung und Bodentruppen in der Nähe der Türme helfen."
+msgstr "Myr Drones walk on walls: a Heal Tower with Repair and ground troops near your towers help."
+
+msgid "Belagerungstürme docken am ersten Wall an: Dort lohnen Schwere Munition oder eine Lanze."
+msgstr "Siege Towers dock at the first wall: Heavy Ammo or a Lance pays off there."
+
+msgid "Gegen Rauch: Peilsender am Funkturm oder Scharfschützen ab Stufe 2 (Klarsicht). Türme schießen sowieso weiter."
+msgstr "Against smoke: Beacon on the Radio Tower or Snipers from Tier 2 (Clear Sight). Towers keep shooting anyway."
+
+msgid "Sanitäter heilen alle um sich: Mit Zielmarkierung oder Durchschuss fällt er zuerst."
+msgstr "Medics heal everyone around them: with Target Mark or Piercing Shot, they go down first."
+
+msgid "Ein Blick in die Schadensliste [Tab] zeigt, welche Fabrik kaum getroffen hat. Dort lohnt sich ein Umbau."
+msgstr "A look at the Damage List [Tab] shows which factory barely hit anything. That's where a rebuild pays off."
+
+# ---- kommandant.gd
+
+msgid "Losschlagen! %d Truppen stürmen %d Sekunden lang schneller und feuern rascher."
+msgstr "Charge! %d troops storm ahead for %d seconds, faster and firing quicker."
+
+msgid "Sammeln wieder in %.0f s."
+msgstr "Rally ready in %.0f s."
+
+msgid "Keine Bodentruppen in der Nähe."
+msgstr "There are no ground troops nearby."
+
+msgid "Sammeln: %d Truppen folgen Brakk. [Q] nochmal = Losschlagen auf das Feld unter der Maus."
+msgstr "Rally: %d troops follow Brakk. [Q] again = charge the tile under the cursor."
+
+msgid "Klettern wieder in %.0f s."
+msgstr "Climb ready in %.0f s."
+
+msgid "Kein freies Feld neben dem Wall."
+msgstr "No free tile next to the wall."
+
+msgid "Kein Erdwall direkt daneben."
+msgstr "No wall right next to him."
+
+msgid "Brakk steht auf dem Wall: +%s Reichweite, Sicht über sein Wallstück."
+msgstr "Brakk is on the wall: +%s range, line of sight over his wall section."
+
+msgid "%s ist gefallen – zur nächsten Runde wieder bereit."
+msgstr "%s has fallen – back next round."
+
+msgid "Brakk ist gefallen – zur nächsten Runde steht er wieder bereit."
+msgstr "Brakk has fallen – he'll be back next round."
+
+msgid "%d R."
+msgstr "%d rd."
+
+msgid "R · in %d Runde"
+msgid_plural "R · in %d Runden"
+msgstr[0] "R · in %d round"
+msgstr[1] "R · in %d rounds"
+
+# ---- mg_stellung.gd
+
+msgid "Nest-Ausbau: %s"
+msgstr "Nest upgrades: %s"
+
+msgid "Truppe: – (unbesetzt)"
+msgstr "Troop: – (unmanned)"
+
+msgid "Karte: –"
+msgstr "Card: –"
+
+msgid "%s bringt: %s"
+msgstr "%s brings: %s"
+
+msgid "Karte: keine"
+msgstr "Card: none"
+
+msgid "%s bringt (%s): %s"
+msgstr "%s brings (%s): %s"
+
+msgid "Werte: Stoß %s s · Abkühlen %s s · %s Schaden alle %s s · Reichweite %s"
+msgstr "Stats: burst %s s · cooldown %s s · %s damage every %s s · range %s"
+
+msgid "MG-Stellung Stufe %d – %s: %s"
+msgstr "MG Nest Tier %d – %s: %s"
+
+# ---- stufen_v2.gd
+
+msgid "%s hat keinen Platz für eine Truppe – besetzbar sind Geschütz-, Frost- und Lanzenturm."
+msgstr "%s has no room for a troop – only Gun, Frost and Lance Towers take a crew."
+
+msgid "Dieser Turm"
+msgstr "This tower"
+
+msgid "Dieser Turm ist schon besetzt – erst den Pfeil der anderen Fabrik lösen."
+msgstr "This tower is already manned – first remove the other factory's arrow."
+
+msgid "Türme dieser Fabrik: %d besetzt"
+msgstr "This factory's towers: %d manned"
+
+msgid "Besatzung: %s · %s"
+msgstr "Crew: %s · %s"
+
+msgid "Truppe: %s"
+msgstr "Troop: %s"
+
+msgid "%s (%s): %s"
+msgstr "%s (%s): %s"
+
+msgid "Grundpaket: +10 % Schaden, +15 % Leben gegen Drohnen"
+msgstr "Base package: +10% damage, +15% HP vs drones"
+
+msgid "Grundpaket: +10 % Bremsdauer, +15 % Leben gegen Drohnen"
+msgstr "Base package: +10% slow duration, +15% HP vs drones"
+
+# ---- turmfeuer.gd
+
+msgid "PliPlop 3cK Stufe %d – %s: %s"
+msgstr "PliPlop 3cK Tier %d – %s: %s"
+
+msgid "Nur ein Nebenpfad, höchstens bis Stufe %d."
+msgstr "Only one side path, up to Tier %d at most."
+
+msgid "PliPlop 3cK Nebenpfad %s %d: %s"
+msgstr "PliPlop 3cK side path %s %d: %s"
+
+msgid "Breitwalze K.o. – bis zum Ende der Runde."
+msgstr "Big Roller knocked out – until the end of the round."
+
+msgid "PliPlop kommt nicht an – das Feld ist inzwischen belegt. Er rollt zurück."
+msgstr "PliPlop can't get there – the tile is taken now. He rolls back."
+
+# ---- wirtschaft.gd
+
+msgid "Am Ende jeder überstandenen Runde gibt es Zinsen auf dein Budget: jetzt +%d (etwa %d %%)."
+msgstr "At the end of every round you survive, you earn interest on your budget: now +%d (about %d%%)."
+
+msgid "Kommt ein Gegner durch, fallen die Zinsen dieser Runde weg."
+msgstr "If an enemy gets through, you lose that round's interest."
+
+msgid "Verlorene Checkpoints kürzen sie anteilig."
+msgstr "Lost checkpoints cut it proportionally."
+
+msgid "Bei Paul steigt der Satz mit dem Konto."
+msgstr "With Paul, the rate rises with the balance."
+
+msgid "Mehr Budget, mehr Zinsen – bis zum Deckel."
+msgstr "More budget, more interest – up to the cap."
+
+msgid " (−%d %%: %d Leben)"
+msgstr " (−%d%%: %d lives)"
+
+msgid "Zinsen 0 – Leck"
+msgstr "Interest 0 – leak"
+
+msgid "Zinsen %d (Checkpoints %d/%d)"
+msgstr "Interest %d (checkpoints %d/%d)"
+
+msgid " · Rundenwert %d"
+msgstr " · round value %d"
+
+msgid "Zinsen 0 – Leck in dieser Runde"
+msgstr "Interest 0 – leak this round"
+
+msgid "Zinsen %d · Checkpoints %d/%d"
+msgstr "Interest %d · checkpoints %d/%d"
+
+msgid "Nachschub: %d Erdwälle · %d Stellung"
+msgstr "Supplies: %d walls · %d post(s)"
+
+msgid "Nachschub: %d Erdwälle"
+msgstr "Supplies: %d walls"
+
+# ---- energieschild.gd
+
+msgid "Energieschild: Von einem Erdwall gerade zum nächsten ziehen. Je länger, desto schwächer. [Esc] bricht ab."
+msgstr "Energy shield: drag in a straight line from one wall to the next. The longer, the weaker. [Esc] cancels."
+
+msgid "Der Schild spannt sich von Erdwall zu Erdwall."
+msgstr "The shield spans from wall to wall."
+
+msgid "Nur gerade: in einer Reihe oder Spalte."
+msgstr "Straight only: in one row or column."
+
+msgid "Zwischen den Erdwällen muss mindestens ein Feld frei sein."
+msgstr "At least one free tile is needed between the walls."
+
+msgid "Nur bis zum nächsten Erdwall."
+msgstr "Only up to the next wall."
+
+msgid "Dazwischen muss alles frei sein."
+msgstr "The gap between must be clear."
+
+msgid "Nicht in der gegnerischen Zone."
+msgstr "Not in the enemy zone."
+
+msgid "Diese Batterie hat keinen Energieschild."
+msgstr "This battery has no energy shield."
+
+msgid "Dort steht schon ein Schild."
+msgstr "There's already a shield."
+
+msgid "Ein Energieschild ist zusammengebrochen – er lädt sich bis zur nächsten Runde wieder auf."
+msgstr "An energy shield collapsed – it recharges by the next round."
+
+msgid "Der Schild beginnt an einem Erdwall."
+msgstr "The shield starts at a wall."
+
+msgid "Energieschild gespannt: hält %d Schaden aus."
+msgstr "Energy shield up: absorbs %d damage."
+
+# ---- gegner.gd
+
+msgid "Sturmstoß: %d Truppen zurückgeworfen!"
+msgstr "Storm push: %d troops thrown back!"
+
+msgid "Der Bohrmeister hat %d Erdwälle gesprengt!"
+msgstr "The Drillmaster blew up %d walls!"
+
+msgid "Der Chefarzt holt %d Gefallene zurück!"
+msgstr "The Head Doc brings back %d fallen!"
+
+msgid "Myr-Drohnen haben einen Turm lahmgelegt – er schweigt bis zum Ende der Runde."
+msgstr "Myr Drones disabled a tower – it stays silent until the end of the round."
+
+msgid "Die Festung dockt an und setzt %d Drohnen ab!"
+msgstr "The Fort docks and drops %d drones!"
+
+msgid "Der Rammbock hat %d Truppen zurückgestoßen!"
+msgstr "The Battering Ram pushed back %d troops!"
+
+msgid "Feldlazarett: %d Gegner geheilt!"
+msgstr "Field Hospital: %d enemies healed!"
+
+# ---- elitewellen.gd
+
+msgid "Letzte Runde: die Specials aller vier Akte sind aktiv."
+msgstr "Last round: the specials of all four acts are active."
+
+msgid "%s greift an – kommt er durch, ist die Partie verloren!"
+msgstr "%s attacks – if it gets through, the match is lost!"
+
+msgid "Boss besiegt – das Special seiner Truppen erlischt."
+msgstr "Boss defeated – its troops' special fades."
+
+msgid "EMP-Granate: Türme und Fabriken im Feld stehen %d s still!"
+msgstr "EMP grenade: towers and factories in the field stop for %d s!"
+
+msgid "Der Belagerer markiert ein Ziel – gleich schlagen alle Sphären dort ein!"
+msgstr "The Besieger marks a target – all spheres are about to strike there!"
+
+msgid "Ein Turm wurde gekapert – er schießt %d s auf deine Truppen!"
+msgstr "A tower was hijacked – it fires at your troops for %d s!"
+
+msgid "Katapult-Zug: %d Rudel fliegen zugleich."
+msgstr "Catapult volley: %d packs fly at once."
+
+msgid "BOSS: %s"
+msgstr "BOSS: %s"
+
+msgid " Kommt er durch, ist die Partie verloren."
+msgstr " If it gets through, the match is lost."
+
+msgid "AKT %d: %s"
+msgstr "ACT %d: %s"
+
+msgid "Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren."
+msgstr "Act %d · Boss: %s – %s If it gets through, the match is lost."
+
+msgid "Akt %d · %s (Runde %d von 4): %s – %s"
+msgstr "Act %d · %s (round %d of 4): %s – %s"
+
+msgid "AKT %d · V%d"
+msgstr "ACT %d · V%d"
+
+# ---- karte.gd
+
+msgid "Ausbauen geht nur auf einem Erdwall."
+msgstr "This can only be built on a wall."
+
+msgid "Dieser Erdwall ist schon ausgebaut."
+msgstr "This wall is already built on."
+
+msgid "Ein Spiegel geht nur an ein Wallende (genau ein Nachbarwall) – dort, wo der Gang um die Mauer biegt."
+msgstr "A mirror only goes on a wall end (exactly one neighboring wall) – where the path bends around the wall."
+
+msgid "Dieser Erdwall stützt schon einen anderen Turm."
+msgstr "This wall already supports another tower."
+
+msgid "Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe)."
+msgstr "This spot fits no shape: %s only builds Radio Tower (Crossing) and Heal Tower (Stairs)."
+
+msgid "Hier passt keine Turmform (T-Stück, Kreuzung, lange Ecke, Klammer oder Treppe). Die Formen zeigt [I] unter Bauten."
+msgstr "This spot fits no tower shape (T-Piece, Crossing, Long Bend, Clamp or Stairs). [I] shows the shapes under Buildings."
+
+# ---- partie_start.gd
+
+msgid "Ein Trupp ist schon durch die Linien – er steht mitten auf dem Weg!"
+msgstr "A squad already broke through – it's right on the path!"
+
+# ---- wurf_schleuder.gd
+
+msgid "Im Szenario sucht die Wurf-Schleuder ihr Ziel selbst."
+msgstr "In a scenario, the Troop Catapult picks its own target."
+
+msgid "Wurfziel: Klick auf ein freies Feld im orangen Kreis. Rechtsklick oder [Esc] bricht ab."
+msgstr "Throw target: click a free tile in the orange circle. Right-click or [Esc] cancels."
+
+msgid "Dort kann nichts landen: Das Feld muss frei sein und außerhalb deiner Zone liegen."
+msgstr "Nothing can land there: the tile must be free and outside your zone."
+
+msgid "Zu weit: Die Wurf-Schleuder reicht nur bis zum orangen Kreis."
+msgstr "Too far: the Troop Catapult only reaches the orange circle."
+
+# ---- main.gd
+
+msgid "Tipp: [F11] schaltet Vollbild – im Fenster wird es eng."
+msgstr "Tip: [F11] toggles fullscreen – it gets cramped in a window."
+
+msgid "Sandbox: unendlich Budget, alle Bauwerke freigeschaltet."
+msgstr "Sandbox: unlimited budget, all structures unlocked."
+
+msgid "Test ab Runde %d."
+msgstr "Test from round %d."
+
+msgid "Experiment an – diese Partie zählt nicht: kein Phantom, keine Rangliste, kein Profil, keine Erfolge."
+msgstr "Experiment on – this match doesn't count: no phantom, no leaderboard, no profile, no achievements."
+
+msgid "Auf dieser Karte gesperrt: %s."
+msgstr "Locked on this map: %s."
+
+msgid "Herausforderung „Keine Fabriken“: Fabriken sind gesperrt – Türme, Batterien und Brakk gehen."
+msgstr "Challenge \"No Factories\": factories are locked – towers, batteries and Brakk are allowed."
+
+msgid "Herausforderung „Mauern fest“: Die Mauer steht schon – bau Türme, Stellungen und Tore darauf."
+msgstr "Challenge \"Fixed Walls\": the wall is already standing – build towers, posts and gates on it."
+
+msgid "Figur folgt: Die Figur von %s kommt noch."
+msgstr "Figure to follow: %s's figure is still to come."
+
+msgid "%s: %s gesperrt."
+msgstr "%s: %s locked."
+
+msgid "%s: höchstens %d Fabriken."
+msgstr "%s: at most %d factories."
+
+msgid "Herausforderung: %s – %s"
+msgstr "Challenge: %s – %s"
+
+msgid "%d Auftrag für diese Runde – die Liste steht oben links."
+msgid_plural "%d Aufträge für diese Runde – die Liste steht oben links."
+msgstr[0] "%d job for this round – the list is at the top left."
+msgstr[1] "%d jobs for this round – the list is at the top left."
+
+msgid "Verteidigungswertung: %d Punkte  ·  %s"
+msgstr "Defense score: %d points  ·  %s"
+
+msgid "Online hochgeladen: %s – andere Spieler treffen jetzt darauf."
+msgstr "Uploaded online: %s – other players will now face it."
+
+msgid "Keine Verbindung – dein Lauf liegt als Datei bereit (herunterladen und an Paul schicken)."
+msgstr "No connection – your run is ready as a file (download it and send it to Paul)."
+
+msgid "Nicht hochgeladen – deine bisherigen Angriffe bleiben im Pool. Dein Lauf zählt trotzdem für deine Spieler-Elo."
+msgstr "Not uploaded – your previous attacks stay in the pool. Your run still counts for your player Elo."
+
+msgid "dein Angriff"
+msgstr "your attack"
+
+msgid "Nicht hochgeladen – deine bisherigen Verteidigungen bleiben im Pool."
+msgstr "Not uploaded – your previous defenses stay in the pool."
+
+msgid "dein Bau"
+msgstr "your build"
+
+msgid "LAUF NICHT GEMELDET"
+msgstr "RUN NOT REPORTED"
+
+msgid "Erneut versuchen – der Lauf bleibt gespeichert, solange das Spiel offen ist."
+msgstr "Try again – the run stays saved as long as the game is open."
+
+msgid "DEINE ANGRIFFS-ELO"
+msgstr "YOUR ATTACK ELO"
+
+msgid "DEINE VERTEIDIGUNGS-ELO"
+msgstr "YOUR DEFENSE ELO"
+
+msgid "%d: Elo %d · %d Duelle · vom %s%s"
+msgstr "%d: Elo %d · %d duels · from %s%s"
+
+msgid "  (schwächstes)"
+msgstr "  (weakest)"
+
+msgid "Ersetze %d"
+msgstr "Replace %d"
+
+msgid "Behalten"
+msgstr "Keep"
+
+msgid "Dein neues Phantom nimmt den Platz eines alten ein. Das alte kommt ins Archiv."
+msgstr "Your new phantom takes the slot of an old one. The old one goes to the archive."
+
+msgid "Neu: %d Plätze je Art. Deine %d schwächeren älteren Phantome kommen ebenfalls ins Archiv."
+msgstr "New: %d slots per type. Your %d weaker older phantoms also go to the archive."
+
+msgid "PHANTOM-POOL"
+msgstr "PHANTOM POOL"
+
+msgid "PLÄTZE VOLL"
+msgstr "SLOTS FULL"
+
+msgid "Du hast schon %d %s im Pool. Welches soll weichen?"
+msgstr "You already have %d %s in the pool. Which one should go?"
+
+msgid "Der alte Platz ließ sich nicht freimachen – nicht hochgeladen."
+msgstr "The old slot couldn't be freed – not uploaded."
+
+msgid "Abbrechen?"
+msgstr "Quit?"
+
+msgid "Test beenden und zurück in den Editor?"
+msgstr "End the test and return to the editor?"
+
+msgid "Partie abbrechen und zurück ins Hauptmenü?"
+msgstr "Quit the match and return to the main menu?"
+
+msgid " Dann nochmal auf den Knopf klicken."
+msgstr " Then click the button again."
+
+msgid "IN DIE OFFENSIVE?"
+msgstr "GO ON THE OFFENSIVE?"
+
+msgid "Du wechselst die Seite."
+msgstr "You switch sides."
+
+msgid "Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand."
+msgstr "A phantom defends: another player's build, round by round, exactly as it stood back then."
+
+msgid "Jede Runde ein festes Budget. Im Taktikplaner wählst du Einheiten, Reihenfolge, Pausen und Würfe."
+msgstr "A fixed budget every round. In the Tactics Planner you pick units, order, pauses and throws."
+
+msgid "Nimm dem Phantom alle %d Leben – oder halte Runde 20 so lange wie möglich. Am Ende gibt es Punkte."
+msgstr "Take all %d lives from the phantom – or hold round 20 as long as you can. Points are awarded at the end."
+
+msgid "Deine Partie ist gespeichert und steht ab jetzt selbst als Phantom im Pool."
+msgstr "Your match is saved and is now in the pool as a phantom itself."
+
+msgid "Ja, angreifen"
+msgstr "Yes, Attack"
+
+msgid "Der Zwischenstand ließ sich nicht laden – eine neue Partie beginnt."
+msgstr "The saved game couldn't be loaded – a new match begins."
+
+msgid "Partie fortgesetzt: Runde %d."
+msgstr "Match resumed: round %d."
+
+msgid "Basis setzen: Klick auf ein freies Feld. Rechtsklick bricht ab."
+msgstr "Place the base: click a free tile. Right click cancels."
+
+msgid "Der alte Platz der Basis ist bebaut."
+msgstr "The base's old spot has been built on."
+
+msgid "Kein freies Feld für die Basis gefunden."
+msgstr "No free tile found for the base."
+
+msgid "Sandbox: Anführer %s."
+msgstr "Sandbox: leader %s."
+
+msgid "Eine Truppe holt den verlorenen Checkpoint zurück ..."
+msgstr "A troop is retaking the lost checkpoint ..."
+
+msgid "Checkpoint %d zurückerobert."
+msgstr "Checkpoint %d retaken."
+
+msgid "Checkpoint %d verloren! Die nächste Welle startet dort."
+msgstr "Checkpoint %d lost! The next wave starts there."
+
+msgid "Gegnerweg %d Felder"
+msgstr "Enemy path %d tiles"
+
+msgid "Feldlazarett: %s steht wieder auf."
+msgstr "Field Hospital: %s gets back up."
+
+msgid "Sonde 7: Erst noch den Schritt im Tutorial – oder „Tutorial beenden“."
+msgstr "Sonde 7: finish the tutorial step first – or \"End Tutorial\"."
+
+msgid "Der Taktikplaner ist leer: erst Einheiten auf das Band setzen."
+msgstr "The Tactics Planner is empty: put units on the belt first."
+
+msgid "Erst eine Fabrik bauen [1]."
+msgstr "Build a factory first [1]."
+
+msgid "Phantom-Angriff · Runde %d"
+msgstr "Phantom attack · round %d"
+
+msgid "Das ist die echte Welle eines anderen Spielers – halte alle Runden, dann steigt deine Elo."
+msgstr "This is another player's real wave – hold every round and your Elo goes up."
+
+msgid "Die Wurf-Schleuder nimmt eure Mauer ins Visier."
+msgstr "The Troop Catapult takes aim at your wall."
+
+msgid "RUNDE %d ÜBERSTANDEN"
+msgstr "ROUND %d SURVIVED"
+
+msgid "Checkpoints %d/%d"
+msgstr "Checkpoints %d/%d"
+
+msgid "Erzadern"
+msgstr "Ore"
+
+msgid "Die Bauzeit ist um – die Welle kommt."
+msgstr "Build time is up – the wave is coming."
+
+msgid "GEGENANGRIFF!"
+msgstr "COUNTERATTACK!"
+
+msgid "Dein Schild ist gefallen – die Verteidiger stürmen dein HQ."
+msgstr "Your shield has fallen – the defenders storm your HQ."
+
+msgid "Dein Schild ist gefallen. Dein Plan läuft jetzt in Schleife – halte dein HQ so lange wie möglich oder brich durch."
+msgstr "Your shield has fallen. Your plan now runs in a loop – hold your HQ as long as you can or break through."
+
+msgid "Der Schild ist gefallen – zerstört das HQ der Myriaden."
+msgstr "The shield has fallen – destroy the Myriaden HQ."
+
+msgid "Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie)."
+msgstr "Wave repelled: +%d budget. The shield has fallen – COUNTERATTACK! Destroy the HQ. Give your troops a footpath (blue line)."
+
+msgid "Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – oben links siehst du, wie lang er wird."
+msgstr "Walls are free: you get the first %d as a gift. Use them to reroute the enemy path – the top left shows how long it gets."
+
+msgid "Letzte Runde: Erst läuft deine Welle wie gewohnt. Ist sie abgewehrt, fällt dein Schild und die Verteidiger stürmen dein HQ."
+msgstr "Last round: first your wave runs as usual. Once it's repelled, your shield falls and the defenders storm your HQ."
+
+msgid "Letzte Runde: Übersteht ihr diese Welle, ist die Partie gewonnen."
+msgstr "Last round: survive this wave and the match is won."
+
+msgid "Letzte Runde: Übersteht sie und haltet mindestens einen Checkpoint."
+msgstr "Last round: survive it and hold at least one checkpoint."
+
+msgid "Letzte Runde: Wehrt zuerst die Welle ab wie gewohnt. Danach fällt der Schild und ihr geht in den Gegenangriff auf das HQ."
+msgstr "Last round: first repel the wave as usual. Then the shield falls and you counterattack the HQ."
+
+msgid "Ein Reservepilot hat einen Turm wieder in Gang gebracht."
+msgstr "A Reserve Pilot got a tower running again."
+
+msgid "Ein Reservepilot hat ein ausgefallenes Gebäude repariert."
+msgstr "A Reserve Pilot repaired a downed building."
+
+msgid "Stellungen dieser Fabrik: %d zugewiesen%s"
+msgstr "Posts of this factory: %d assigned%s"
+
+msgid " – die Truppen wählen wieder frei"
+msgstr " – the troops choose freely again"
+
+msgid "Hier ist kein Platz für eine Besatzung – besetzbar sind Geschütz-, Frost- und Lanzenturm."
+msgstr "There's no room for a crew here – only Gun, Frost and Lance Towers take a crew."
+
+msgid "Schleuder zerstört!"
+msgstr "Catapult destroyed!"
+
+msgid "Neue Bestleistung: %s-Medaille."
+msgstr "New personal best: %s medal."
+
+msgid "Ein Pionier hat eine Fabrik lahmgelegt – sie fällt %d Sekunden aus."
+msgstr "A Pioneer disabled a factory – it's down for %d seconds."
+
+msgid "Ein Sprenger hat eine Fabrik gesprengt – sie fällt %d Sekunden aus."
+msgstr "A Sapper blew up a factory – it's down for %d seconds."
+
+msgid "Werkschutz (Truppenturm)"
+msgstr "Factory Guard (Troop Tower)"
+
+msgid " · Stufe %d"
+msgstr " · Tier %d"
+
+msgid " (alle)"
+msgstr " (all)"
+
+msgid "Die Ego-Sicht gibt es im Brakk-Modus (Startmenü)."
+msgstr "First person is available in Brakk Mode (start menu)."
+
+msgid "Die Ego-Sicht gibt es nur in der Grafik HD-2D."
+msgstr "First person is only available with HD-2D graphics."
+
+msgid "Stelle zuerst Brakk aufs Feld [8]."
+msgstr "Put Brakk on the field first [8]."
+
+msgid "Die Klonmaschine gibt es nur einmal pro Runde."
+msgstr "The Cloning Machine is only available once per round."
+
+msgid "Die Klonmaschine lädt noch: bereit in 1 Runde."
+msgstr "The Cloning Machine is still charging: ready in 1 round."
+
+msgid "Die Klonmaschine lädt noch: bereit in %d Runden."
+msgstr "The Cloning Machine is still charging: ready in %d rounds."
+
+msgid "Die Klonmaschine braucht ein freies Feld."
+msgstr "The Cloning Machine needs a free tile."
+
+msgid "Klonmaschine steht: Wer hindurchgeht, wird einmal geklont – deine Truppen, aber auch Gegner."
+msgstr "Cloning Machine placed: anyone who walks through gets cloned once – your troops, but enemies too."
+
+msgid "ELITE-TRUPP"
+msgstr "ELITE SQUAD"
+
+msgid "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen."
+msgstr "A reinforced squad attacks – more HP, more damage, hits graze."
+
+msgid "ELITE: %s"
+msgstr "ELITE: %s"
+
+msgid "Elite voraus: %s. "
+msgstr "Elite ahead: %s. "
+
+msgid "Sprenger unterwegs! Sein Ziel blinkt orange."
+msgstr "Sapper incoming! Its target blinks orange."
+
+msgid "Der Bohrer hat die Panzerung durchschlagen!"
+msgstr "The Driller broke through the Wall Armor!"
+
+msgid "Die Panzerung hat einen Sprenger abgefangen – der Erdwall steht noch."
+msgstr "The Wall Armor stopped a Sapper – the wall still stands."
+
+msgid "Ein Sprenger hat einen Erdwall gesprengt!"
+msgstr "A Sapper blew up a wall!"
+
+msgid "Ein Sprenger hat %d Erdwälle hintereinander gesprengt!"
+msgstr "A Sapper blew up %d walls in a row!"
+
+msgid "Der Boss ist durchgebrochen!"
+msgstr "The Boss broke through!"
+
+msgid "Eine %s ist ausgefallen – sie läuft in %d Sekunden wieder an."
+msgstr "A %s broke down – it restarts in %d seconds."
+
+msgid "Eine %s ist ausgefallen – sie arbeitet erst nächste Runde wieder."
+msgstr "A %s broke down – it only works again next round."
+
+msgid "Eine Fabrik wurde zerstört!"
+msgstr "A factory was destroyed!"
+
+msgid "Ein Turm hat eine Stütze verloren und schweigt, bis der Erdwall wieder steht."
+msgstr "A tower lost its support wall and stays silent until the wall is back."
+
+msgid "Schildgenerator: auf ein freies Feld in einer Zitadelle (Ring aus Erdwällen)."
+msgstr "Shield Generator: on a free tile inside a citadel (ring of walls)."
+
+msgid "Dort steht ein Bau aus Pauls Laden."
+msgstr "There's already a building from Paul's Shop there."
+
+msgid "Höchstens %d PliPlops."
+msgstr "At most %d PliPlops."
+
+msgid "Im Angriff baut der Verteidiger. Du planst die Welle im Taktikplaner [L]."
+msgstr "In an attack, the defender builds. You plan the wave in the Tactics Planner [L]."
+
+msgid "Brakk ist schon im Spiel – es gibt ihn nur einmal."
+msgstr "Brakk is already in play – there's only one of him."
+
+msgid "Die Figur ist schon im Spiel – es gibt sie nur einmal."
+msgstr "The figure is already in play – there's only one."
+
+msgid "Brakk kommt zwischen den Wellen aufs Feld."
+msgstr "Brakk enters the field between waves."
+
+msgid "Brakk braucht ein freies Feld."
+msgstr "Brakk needs a free tile."
+
+msgid "In der letzten Runde gibt es keine neuen Erdwälle – sonst wären die Sprenger wertlos."
+msgstr "The last round has no new walls – otherwise the Sappers would be useless."
+
+msgid "Während der Welle gehen nur Stellungen [3] und das Umstellen von Fabriken."
+msgstr "During the wave, only posts [3] and switching factories are possible."
+
+msgid "Zu nah am Gegner für eine neue Stellung."
+msgstr "Too close to the enemy for a new post."
+
+msgid "Gebaut wird zwischen den Wellen."
+msgstr "Building happens between waves."
+
+msgid "Erdwälle gibt es ab Welle %d."
+msgstr "Walls from wave %d."
+
+msgid "Turm auf freiem Feld = Schildgenerator: nur in einer Zitadelle (2–%d Felder innen, rundum von Erdwällen eingeschlossen)."
+msgstr "Tower on a free tile = Shield Generator: only inside a citadel (2–%d tiles inside, enclosed by walls all around)."
+
+msgid "Der Generator braucht ein freies Feld in der Zitadelle."
+msgstr "The generator needs a free tile inside the citadel."
+
+msgid "Zitadelle III (mehr als %d Felder innen) erst ab Welle %d."
+msgstr "Citadel III (more than %d tiles inside) only from wave %d."
+
+msgid "In dieser Zitadelle steht schon ein Schildgenerator."
+msgstr "This citadel already has a Shield Generator."
+
+msgid "Panzerung geht nur auf einem Erdwall."
+msgstr "Wall Armor only goes on a wall."
+
+msgid "Dieser Erdwall ist schon gepanzert."
+msgstr "This wall is already armored."
+
+msgid "Auf %s wird nicht gebaut."
+msgstr "You can't build on %s."
+
+msgid "einer Brücke"
+msgstr "a bridge"
+
+msgid "Waldboden"
+msgstr "woods"
+
+msgid "Auf einer Ruine geht nur ein Erdwall (für %d)."
+msgstr "Only a wall goes on ruins (for %d)."
+
+msgid "Kein Platz für die Pilotenfabrik daneben – mit [T] drehen."
+msgstr "No room for the Pilot Factory next to it – rotate with [T]."
+
+msgid "Kein Platz – die Batterie braucht zwei Felder und eins für die Pilotenfabrik. Mit [T] drehen."
+msgstr "No room – the battery needs two tiles plus one for the Pilot Factory. Rotate with [T]."
+
+msgid "%s handelt selbst. Anklicken = steuern: [WASD] bewegen, [Q] [E] [R] Fähigkeiten."
+msgstr "%s acts on their own. Click = control: [WASD] move, [Q] [E] [R] abilities."
+
+msgid "Kommandant Brakk handelt selbst. Anklicken = steuern: [WASD] bewegen · [Q] Sammeln, nochmal [Q] Losschlagen · [E] auf den Wall/herunter · [R] Klonmaschine. [Esc] oder Klick ins Leere lässt ihn los."
+msgstr "Commander Brakk acts on his own. Click = control: [WASD] move · [Q] Rally, [Q] again Charge · [E] onto/off the wall · [R] Cloning Machine. [Esc] or a click on empty ground releases him."
+
+msgid "Schildgenerator: Die Kuppel deckt den ganzen Ring. Truppen darunter nehmen 40 % weniger Schaden, Steine und Rauch prallen ab."
+msgstr "Shield Generator: the dome covers the whole ring. Troops below take 40% less damage, stones and smoke bounce off."
+
+msgid "In Befehl 24 gehören die Bauten dem Feind."
+msgstr "In Befehl 24 the buildings belong to the enemy."
+
+msgid "Der Bau gehört dem Phantom."
+msgstr "This is the phantom's build."
+
+msgid "Abbauen nur in der Bauphase."
+msgstr "Remove only in build phase."
+
+msgid "Abgebaut: %s (+%d)"
+msgstr "Removed: %s (+%d)"
+
+msgid "Abbauen"
+msgstr "Remove"
+
+msgid "Zurücknehmen"
+msgstr "Undo"
+
+msgid "Zurückgenommen: Panzerung (+%d)"
+msgstr "Undone: Wall Armor (+%d)"
+
+msgid "Zurückgenommen: %s (+%d)"
+msgstr "Undone: %s (+%d)"
+
+msgid "Nichts zum Zurücknehmen in dieser Bauphase."
+msgstr "This build phase has nothing to undo."
+
+msgid "Diese Mauer gehört zur Karte – abreißen geht nicht, ausbauen schon."
+msgstr "This wall belongs to the map – you can't demolish it, but you can build on it."
+
+msgid "%s abreißen? Nochmal rechts klicken (+%d Budget zurück)."
+msgstr "Demolish %s? Right click again (+%d budget back)."
+
+msgid "Brakk gesteuert: [WASD] bewegen · [Q] Sammeln/Losschlagen · [E] Klettern · [R] Klonmaschine%s. [Esc] oder Klick ins Leere: er handelt wieder selbst."
+msgstr "Brakk controlled: [WASD] move · [Q] Rally/Charge · [E] Climb · [R] Cloning Machine%s. [Esc] or a click on empty ground: he acts on his own again."
+
+msgid "%s: Reichweite %s%s, Schaden %s alle %s s."
+msgstr "%s: range %s%s, damage %s every %s s."
+
+msgid " (+%s in der Stellung)"
+msgstr " (+%s in a post)"
+
+msgid "Stellung: innerer Kreis = Technogunner, äußerer = Scharfschütze. Rot = von hier nicht zu treffen."
+msgstr "Post: inner circle = Technogunner, outer = Sniper. Red = can't be hit from here."
+
+msgid "Diese Fabrik ist spezialisiert und bleibt bei ihrer Truppe."
+msgstr "This factory is specialized and sticks with its troop."
+
+msgid "Umgestellt auf %s. Gilt für die nächste Einheit, die diese Fabrik baut."
+msgstr "Switched to %s. Applies to the next unit this factory builds."
+
+msgid "Diese Fabrik bildet jetzt aus: "
+msgstr "This factory now trains: "
+
+msgid "Diese Fabrik baut jetzt: %s (Reichweite %s, Schaden %s%s alle %s s)."
+msgstr "This factory now builds: %s (range %s, damage %s%s every %s s)."
+
+msgid "%s Stufe 3 – %s: %s"
+msgstr "%s Tier 3 – %s: %s"
+
+msgid "%s Stufe 2 – %s: %s"
+msgstr "%s Tier 2 – %s: %s"
+
+msgid "%s Stufe 4 – Elite: %s."
+msgstr "%s Tier 4 – Elite: %s."
+
+msgid "%s gleich auf Stufe 2: %s."
+msgstr "%s straight to Tier 2: %s."
+
+msgid "Spezialisiert auf %s: hält jetzt drei Truppen und bleibt bei dieser Truppe."
+msgstr "Specialized in %s: now holds three troops and sticks with this troop."
+
+msgid "%s Stufe 2: %s."
+msgstr "%s Tier 2: %s."
+
+msgid "%s Stufe 4 – %s: %s"
+msgstr "%s Tier 4 – %s: %s"
+
+msgid "%s Stufe 4: %s, hält doppelt so viel aus."
+msgstr "%s Tier 4: %s, takes twice as much."
+
+msgid "%s Stufe 2: %s"
+msgstr "%s Tier 2: %s"
+
+msgid "Batterie · %s %d – %s: %s"
+msgstr "Battery · %s %d – %s: %s"
+
+msgid "Batterie · Nebenpfad %s %d – %s: %s"
+msgstr "Battery · Side Path %s %d – %s: %s"
+
+msgid "%s baut diesen Turm nicht."
+msgstr "%s doesn't build this tower."
+
+msgid "Im Angriff baut der Verteidiger."
+msgstr "In an attack, the defender builds."
+
+msgid "Türme baust du zwischen den Wellen."
+msgstr "You build towers between waves."
+
+msgid "PliPlop steht allein: Hier grenzt schon ein Erdwall an."
+msgstr "PliPlop stands alone: a wall already borders this spot."
+
+msgid "Nicht genug Budget (%d)."
+msgstr "Not enough budget (%d)."
+
+msgid "PliPlop: auf ein freies Feld klicken (der Erdwall kommt mit) oder auf einen einzelnen Erdwall."
+msgstr "PliPlop: click a free tile (the wall comes with it) or a single wall."
+
+msgid "PliPlop steht allein: Dieser Erdwall hat Nachbarwälle."
+msgstr "PliPlop stands alone: this wall has neighboring walls."
+
+msgid "%s: auf einen Erdwall setzen."
+msgstr "%s: place it on a wall."
+
+msgid "%s: Form „%s“ – %s."
+msgstr "%s: shape \"%s\" – %s."
+
+msgid "Truppenturm: auf einen Erdwall mit zwei freien Nachbarwällen setzen."
+msgstr "Troop Tower: place it on a wall with two free neighboring walls."
+
+msgid "Truppenturm braucht zwei freie Nachbarwälle (links/rechts oder über Eck)."
+msgstr "The Troop Tower needs two free neighboring walls (left/right or around a corner)."
+
+msgid "Im Brakk-Modus ist das Tempo fest (×%d)."
+msgstr "In Brakk Mode the speed is fixed (×%d)."
+
+msgid "Basis versetzt."
+msgstr "Base moved."
+
+msgid "Dort geht es nicht: Das Feld muss frei sein und außerhalb der Zone liegen."
+msgstr "Can't place it there: the tile must be free and outside the zone."
+
+msgid ", Leben ×%.1f"
+msgstr ", HP ×%.1f"
+
+msgid "  |  Wurf: "
+msgstr "  |  Throw: "
+
+msgid "Hunde"
+msgstr "Hounds"
+
+msgid "Energieschild: %d %s · hält %d Schaden aus"
+msgstr "Energy shield: %d %s · absorbs %d damage"
+
+msgid "[L] zeigt den Taktikplaner. Leertaste startet deinen Angriff."
+msgstr "[L] shows the Tactics Planner. Space starts your attack."
+
+msgid "Kein Fußweg zum HQ! Reiße Erdwälle ab (Rechtsklick), sonst kommen deine Truppen nicht durch."
+msgstr "No footpath to the HQ! Demolish walls (right click), or your troops won't get through."
+
+msgid "Kein Weg mehr frei: Die Gegner reißen das rot markierte Feld ein."
+msgstr "No path left: the enemies tear down the tile marked in red."
+
+msgid "Achtung: Der Weg führt durch ein Gebäude (rot). Die Gegner reißen es ein."
+msgstr "Warning: the path leads through a building (red). The enemies tear it down."
+
+msgid "Blaue Linie = Fußweg deiner Truppen zum HQ. Nur Truppen ohne Stellung greifen an."
+msgstr "Blue line = your troops' footpath to the HQ. Only troops without a post attack."
+
+msgid "Baut Truppen, die die nächste freie Stellung besetzen. Anklicken: Truppe wählen, ausbauen, Ziel wählen."
+msgstr "Builds troops that man the next free post. Click: pick a troop, upgrade, choose a target."
+
+msgid "Maustaste halten = ziehen, Rechtsklick = abreißen (in dieser Bauphase Gebautes voll zurück, sonst %d %%)."
+msgstr "Hold the mouse button = drag, right click = demolish (full refund for this build phase, otherwise %d%%)."
+
+msgid "MG-Nest auf einem Erdwall (%d): Eine Truppe aus einer Fabrik bemannt es, das Nest schießt mit eigenen Werten. Klick auf das Nest = Ausbau."
+msgstr "MG Nest on a wall (%d): a troop from a factory mans it, the nest fires with its own stats. Click the nest = upgrade."
+
+msgid "Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg."
+msgstr "Wall upgrade. A unit stands on top and fires farther and over walls."
+
+msgid "PliPlop 3cK (%d + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Jeder weitere kostet das Doppelte."
+msgstr "PliPlop 3cK (%d + wall): click a free tile, the wall comes with it. Each one after costs double."
+
+msgid "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)."
+msgstr "Troop Tower (%d): place it on a wall with two free neighboring walls (in a wall line or at a corner)."
+
+msgid "Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf."
+msgstr "Selected: %s only. A click builds no other tower. [4] clears the choice."
+
+msgid "Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen."
+msgstr "With Pilot Factory (three tiles, [T] rotates): fires far over an area once %d pilots are inside."
+
+msgid "Ausbau eines Erdwalls: Durchgang nur für eigene Truppen."
+msgstr "Wall upgrade: passage for your own troops only."
+
+msgid "Verstärkt einen Erdwall: Die erste Sprengung trifft nur den Wallpanzer, der Erdwall bleibt stehen. Stoppt auch die Sprengung in die Tiefe."
+msgstr "Reinforces a wall: the first blast only hits the Wall Armor, the wall stays standing. Also stops blasts from going deeper."
+
+msgid "Pauls Laden (nur in der Bauphase): Bauten auf freien Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift."
+msgstr "Paul's Shop (build phase only): buildings on free walls – Paul walks over and builds them himself. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift."
+
+msgid "Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann."
+msgstr "Paul (%d, once per match): flicks gold coins and collects loose change. After that [8] opens his shop – buildings only Paul himself can build."
+
+msgid "Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen)."
+msgstr "Once per match: click a free tile. %s acts on their own; click = control with [WASD], [Q] [E] [R] abilities (Overview [I] → Troops)."
+
+msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s."
+msgstr "Once per match: click a free tile. He acts on his own; click = control with [WASD], [Q] Rally/Charge, [E] Climb, [R] Cloning Machine%s."
+
+msgid "Zieht alle %d s die Gegner in seiner Linie (%d Felder) heran. [T] dreht die Richtung."
+msgstr "Every %d s pulls in the enemies in its line (%d tiles). [T] turns the direction."
+
+msgid "Nur an Wallenden. Bodentruppen schießen über ihn um die Ecke (helle Felder)."
+msgstr "Only at wall ends. Ground troops fire over it around the corner (bright tiles)."
+
+msgid "Dein Angriff"
+msgstr "Your Attack"
+
+msgid "Angriff von %s"
+msgstr "Attack by %s"
+
+msgid "Welle des Szenarios"
+msgstr "Scenario Wave"
+
+msgid "Die Basis ist gefallen."
+msgstr "The base has fallen."
+
+msgid "mindestens drei freie Erdwälle direkt daneben"
+msgstr "at least three free walls right next to it"
+
+msgid "vier freie Erdwälle direkt daneben"
+msgstr "four free walls right next to it"
+
+msgid "beide Arme zwei Erdwälle lang"
+msgstr "both arms two walls long"
+
+msgid "an beiden Enden biegt die Mauer zur selben Seite ab"
+msgstr "at both ends the wall turns to the same side"
+
+msgid "zwei freie Erdwälle schräg gegenüber"
+msgstr "two free walls diagonally opposite"
+
+#. Bau aus main.BAUTEN (Gegnerwert: Kontext „gegner“ in uebersicht.po)
+msgid "Panzerung"
+msgstr "Wall Armor"
+
+#. Knopf „Lauf nicht gemeldet“: noch einmal melden (sonst „Nochmal“ = Play Again)
+msgctxt "melden"
+msgid "Nochmal"
+msgstr "Try Again"

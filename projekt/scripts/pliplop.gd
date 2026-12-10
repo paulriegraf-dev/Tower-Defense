@@ -22,7 +22,7 @@ const BILD_ZELLE := Platzhalter.PP_ZELLE
 const ANKER := Platzhalter.PP_ANKER
 const MASSSTAB := 1.0   # PixelLab-Bild (68er-Feld), vorher 1,6 beim 40er-Platzhalter
 const ZEILE := Platzhalter.PP_ZEILE
-const RICHTUNGEN := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]   # gegen den Uhrzeigersinn ab „zur Kamera“
+const RICHTUNGEN := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]   # gegen den Uhrzeigersinn ab „zur Kamera“ · # sprache: fest (Bildnamen)
 
 var spiel: Node
 var kit: EgoIrrtuermer
@@ -113,7 +113,7 @@ func nimm_schaden(menge: float) -> void:
 	leben -= menge * (1.0 - schutz)
 	if leben <= 0.0:
 		faellt(false)
-		spiel.melde("PliPlop ist gefallen – in %d s wieder da." % int(Werte.IRRTUERMER["pliplop"]["respawn"]), 2.5)
+		spiel.melde(tr("PliPlop ist gefallen – in %d s wieder da.") % int(Werte.IRRTUERMER["pliplop"]["respawn"]), 2.5)
 
 
 ## Jedes Bild (Echtzeit): Wiederkommen, Rollen, Nahkampfschaden nehmen, Bild wählen. `anfuehrer` = Fußpunkt des Irrtürmers.

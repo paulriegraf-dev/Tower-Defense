@@ -61,12 +61,12 @@ func _versuche_klettern(melden: bool) -> bool:
 		return true
 	if ego.brakk.e_rest > 0.0:
 		if melden:
-			ego.spiel.melde("Lichttreppe wieder in %.0f s." % ceilf(ego.brakk.e_rest), 2.0)
+			ego.spiel.melde(tr("Lichttreppe wieder in %.0f s.") % ceilf(ego.brakk.e_rest), 2.0)
 		return false
 	var ziel := _treppe_ziel()
 	if ziel.is_empty():
 		if melden:
-			ego.spiel.melde("Schau auf einen Erdwall (höchstens %d Felder weit)." % int(EgoModus.TREPPE_WEITE), 2.0)
+			ego.spiel.melde(tr("Schau auf einen Erdwall (höchstens %d Felder weit).") % int(EgoModus.TREPPE_WEITE), 2.0)
 		return false
 	ego._kletter_zelle = ziel[0]
 	_treppe_fuss2d = ego.karte.mitte(ziel[1])
@@ -97,7 +97,7 @@ func _steige_hinauf() -> void:
 func _versuche_absteigen(melden: bool) -> bool:
 	if ego.brakk.e_rest > 0.0:
 		if melden:
-			ego.spiel.melde("Lichttreppe wieder in %.0f s." % ceilf(ego.brakk.e_rest), 2.0)
+			ego.spiel.melde(tr("Lichttreppe wieder in %.0f s.") % ceilf(ego.brakk.e_rest), 2.0)
 		return false
 	var fuss := ego._fuss2d()
 	var v := ego._vorne()
@@ -125,7 +125,7 @@ func _versuche_absteigen(melden: bool) -> bool:
 		Ton.spiele(ego.spiel, "treppe", -5.0, 0.0, "tc-arc")
 		return true
 	if melden:
-		ego.spiel.melde("Kein freies Feld zum Hinuntersteigen.", 2.0)
+		ego.spiel.melde(tr("Kein freies Feld zum Hinuntersteigen."), 2.0)
 	return false
 
 
@@ -161,7 +161,7 @@ func _kletter_weiter(dt: float) -> void:
 		ego._rueckstoss[0] = 0.5
 		ego._rueckstoss[1] = 0.5
 		ego._trauma = minf(1.0, ego._trauma + 0.1)
-		ego.spiel.melde("Oben auf dem Wall: mehr Reichweite. [E] = Lichttreppe hinunter, oder zweimal springen: Absprung mit Druckwelle.", 3.0)
+		ego.spiel.melde(tr("Oben auf dem Wall: mehr Reichweite. [E] = Lichttreppe hinunter, oder zweimal springen: Absprung mit Druckwelle."), 3.0)
 		return
 	ego.brakk.position = ego._zu2d(p)
 
@@ -321,11 +321,11 @@ func _anker_start() -> void:
 	if _anker >= 0.0 or ego._klettern >= 0.0 or ego._tumble >= 0.0 or _absprung >= 0.0 or not ego._darf("anker"):
 		return
 	if _anker_rest > 0.0:
-		ego.spiel.melde("Lichtanker wieder in %.0f s." % ceilf(_anker_rest), 1.5)
+		ego.spiel.melde(tr("Lichtanker wieder in %.0f s.") % ceilf(_anker_rest), 1.5)
 		return
 	var ziel := _anker_ziel()
 	if ziel.is_empty():
-		ego.spiel.melde("Kein Halt für den Lichtanker – auf eine Mauerkrone oder den Boden zielen (bis %d Felder)." % int(EgoModus.ANKER_WEITE), 2.0)
+		ego.spiel.melde(tr("Kein Halt für den Lichtanker – auf eine Mauerkrone oder den Boden zielen (bis %d Felder).") % int(EgoModus.ANKER_WEITE), 2.0)
 		return
 	# der Haken bleibt hängen – [Q] noch einmal zieht heran, dazwischen laufen, springen, schwingen
 	_haken = 0.0
@@ -339,7 +339,7 @@ func _anker_start() -> void:
 	Ton.spiele(ego.spiel, "anker", 0.0, 0.0, "tc-arc")
 	if not _anker_erklaert:
 		_anker_erklaert = true
-		ego.spiel.melde("Lichtanker hängt: nochmal Anker ([Q]) zieht dich hin · laufen und springen = schwingen · in der Luft nochmal springen = abschnellen.", 4.0)
+		ego.spiel.melde(tr("Lichtanker hängt: nochmal Anker ([Q]) zieht dich hin · laufen und springen = schwingen · in der Luft nochmal springen = abschnellen."), 4.0)
 	if _anker_seil == null:
 		if ego.fx.an():
 			_anker_seil = ego.fx.seil()   # Lichtseil statt Kasten
@@ -442,7 +442,7 @@ func _versuche_bruecke() -> bool:
 	if ziel.is_empty():
 		return false
 	if _bruecke_cd > 0.0:
-		ego.spiel.melde("Lichtbrücke wieder in %.0f s." % ceilf(_bruecke_cd), 1.5)
+		ego.spiel.melde(tr("Lichtbrücke wieder in %.0f s.") % ceilf(_bruecke_cd), 1.5)
 		return true   # [E] nicht als „hinunter“ verstehen
 	if _bruecke != null:
 		_bruecke.queue_free()
@@ -493,7 +493,7 @@ func _versuche_bruecke() -> bool:
 	ego._hand_zeigen = maxf(ego._hand_zeigen, EgoModus.BRUECKE_AUFBAU + 0.2)
 	ego._trauma = minf(1.0, ego._trauma + 0.12)
 	Ton.spiele(ego.spiel, "treppe", -5.0, 0.0, "tc-arc")
-	ego.spiel.melde("Lichtbrücke steht %d s – hinüber!" % int(EgoModus.BRUECKE_HALTEN), 2.0)
+	ego.spiel.melde(tr("Lichtbrücke steht %d s – hinüber!") % int(EgoModus.BRUECKE_HALTEN), 2.0)
 	return true
 
 

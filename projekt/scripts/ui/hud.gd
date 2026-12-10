@@ -70,7 +70,7 @@ var formvorlage := ""            # angeklickte Turmart: ihre Wallform liegt als 
 const TURM_FORMEN := [
 	["geschuetz", [".#.", "#T#", "..."]],
 	["funk", [".#.", "#T#", ".#."]],
-	["frost", ["T##", "#..", "#.."]],
+	["frost", ["T##", "#..", "#.."]],   # sprache: fest
 	["lanze", ["#T#", "#.#", "..."]],
 	["heil", ["#..", ".T.", "..#"]],
 	["schild", [".##.", "#T.#", "#..#", ".##."]],   # Zitadelle (19.11., vorher Hof): Ring aus Erdwällen (Ecken egal), Stufe I–III, siehe ZITADELLE
@@ -98,12 +98,12 @@ static func formen_liste() -> Array:
 ## Name, Formname und Farbe eines Kärtchens.
 static func _form_info(art: String) -> Array:
 	if art.begins_with("schild"):
-		var st: String = {"schild": "I", "schild2": "II", "schild3": "III"}.get(art, "I")
-		return ["Zitadelle", "Stufe " + st if art != "schild" else "I · II · III", SCHILD_FARBE, "Zitadelle " + st]
+		var st: String = {"schild": "I", "schild2": "II", "schild3": "III"}.get(art, "I")   # sprache: fest
+		return [Sprache.t("Zitadelle"), Sprache.t("Stufe %s") % st if art != "schild" else "I · II · III", SCHILD_FARBE, Sprache.t("Zitadelle %s") % st]   # sprache: fest
 	var d: Dictionary = Werte.TURMARTEN[art]
 	var kurz: String = {"geschuetz": "Geschütz", "funk": "Funk", "frost": "Frost", "lanze": "Lanze", "heil": "Heil", "pliplop": "PliPlop", "truppen": "Truppen"}.get(art, art)
 	var form: String = {"pliplop": "Freies Feld", "truppen": "In der Mauer"}.get(art, str(d["form"]))
-	return [kurz, form, Color(str(d["farbe"])), str(d["name"])]
+	return [Sprache.t(kurz), Sprache.t(form), Color(str(d["farbe"])), Sprache.t(str(d["name"]))]
 var _tipp_oben: Malflaeche
 ## Glyphen der Knöpfe oben rechts (13×12, von Hand gesetzt; Übersicht = Buch wie im Startmenü).
 const GLYPHEN := {
@@ -610,9 +610,9 @@ func aktualisiere(_delta: float) -> void:
 	_gegenueber.visible = not _gegenueber_info.is_empty()
 
 	# --- Welle
-	_runde_text = ("Runde %d · endlos" % s.welle) if Werte.ziel() == "endlos" else ("Runde %d/%d" % [s.welle, Werte.LETZTE_RUNDE])
+	_runde_text = (tr("Runde %d · endlos") % s.welle) if Werte.ziel() == "endlos" else (tr("Runde %d/%d") % [s.welle, Werte.LETZTE_RUNDE])
 	if phase == BAU and float(s.bauzeit_rest) >= 0.0:
-		_runde_text += "  ·  Bauzeit %d s" % ceili(float(s.bauzeit_rest))   # Bauzeit-Limit
+		_runde_text += "  ·  " + tr("Bauzeit %d s") % ceili(float(s.bauzeit_rest))   # Bauzeit-Limit
 	# Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
 	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # Pauls Aufträge
 	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler])
@@ -623,15 +623,15 @@ func aktualisiere(_delta: float) -> void:
 	if s.endkampf:
 		var hq_leben: int = ceili(s.hq.leben) if is_instance_valid(s.hq) else 0
 		if _angreifer:
-			_welle_zeile = "Dein HQ hält %d/%d · Durchgang %d" % [hq_leben, int(Werte.hq_leben()), s._durchgang]
+			_welle_zeile = tr("Dein HQ hält %d/%d · Durchgang %d") % [hq_leben, int(Werte.hq_leben()), s._durchgang]
 		else:
-			_welle_zeile = "Zerstöre das HQ: %d/%d" % [hq_leben, int(Werte.hq_leben())]
+			_welle_zeile = tr("Zerstöre das HQ: %d/%d") % [hq_leben, int(Werte.hq_leben())]
 		var rest: float = s.patt_rest()
 		if rest >= 0.0 and rest <= Phantom.PATT_WARNUNG_SEK:
 			_welle_zusatz = tr("Patt in %d s") % ceili(rest)
 	elif phase == KAMPF:
 		w = s._welle
-		_runde_text += "  ·  noch %d" % (s._noch_offen() + s.gegner.size())
+		_runde_text += "  ·  " + tr("noch %d") % (s._noch_offen() + s.gegner.size())
 	else:
 		w = s.naechste_welle()
 	# erkennbar bleiben soll, ob Eliten oder ein Boss kommen
@@ -651,9 +651,9 @@ func aktualisiere(_delta: float) -> void:
 		for g: Dictionary in w.get("gruppen", []):
 			_gruppen.append([str(g["typ"]), int(g["anzahl"])])
 		if not is_equal_approx(float(w.get("leben_faktor", 1.0)), 1.0):
-			_welle_zusatz = "Leben ×%.1f" % float(w["leben_faktor"])
+			_welle_zusatz = tr("Leben ×%.1f") % float(w["leben_faktor"])
 		if not (w.get("wurf", []) as Array).is_empty():
-			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + "Wurf"
+			_welle_zusatz += ("  ·  " if _welle_zusatz != "" else "") + tr("Wurf")
 
 	# Ansage: neue Gegner (normales Spiel) bzw. der Plan des Angreifers (Phantom-Verteidigung)
 	_neu_text = ""
@@ -663,7 +663,7 @@ func aktualisiere(_delta: float) -> void:
 		if akt_text != "":
 			_neu_text = akt_text + ("\n" + _neu_text if _neu_text != "" else "")
 	elif _bauphase and s.phantom_modus == "verteidigung" and not s.phantom_partie.trupps(s.welle).is_empty():
-		_neu_text = "Plan des Angreifers: " + Phantom.plan_text(s.phantom_partie.trupps(s.welle))
+		_neu_text = tr("Plan des Angreifers: %s") % Phantom.plan_text(s.phantom_partie.trupps(s.welle))
 
 	_aktualisiere_kacheln()
 	_aktualisiere_oben_rechts()
@@ -737,7 +737,7 @@ func _aktualisiere_kacheln() -> void:
 		if typ == Karte.TURM:
 			k.preis = ""   # Türme und Generator kosten verschieden – kein Preis an der Kachel
 		if typ == Karte.KOMMANDANT and Werte.figur() != "brakk" and not Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 / Irrtürmer haben ihre Figur
-			k.preis = "folgt"   # Figur des Anführers kommt in Schritt 2c – Slot [8] bis dahin gesperrt
+			k.preis = tr("folgt")   # Figur des Anführers kommt in Schritt 2c – Slot [8] bis dahin gesperrt
 			k.preis_farbe = Stil.TEXT_BLASS
 			aus = true
 		elif typ == Karte.KOMMANDANT and s.kommandant != null and s.paul != null and s.paul.figur() != null:
@@ -745,7 +745,7 @@ func _aktualisiere_kacheln() -> void:
 			k.preis_farbe = Stil.GOLD
 			aus = phase != BAU
 		elif typ == Karte.KOMMANDANT and s.kommandant != null:
-			k.preis = "im Feld" if s.kommandant.klon_anzeige() == "" else tr("R in %d") % s.kommandant.klon_rest   # Klonmaschine lädt
+			k.preis = tr("im Feld") if s.kommandant.klon_anzeige() == "" else tr("R in %d") % s.kommandant.klon_rest   # Klonmaschine lädt
 			k.preis_farbe = Stil.TEXT_BLASS
 			aus = true
 		if typ != Karte.FABRIK and not ab_welle_2:
@@ -839,31 +839,31 @@ func _aktualisiere_tipps() -> void:
 			unter = typ
 	_monitor_typ = unter if unter != Karte.FREI else int(spiel.werkzeug)
 	if _drueber(tempo) and spiel._meldung_zeit <= 0.0:
-		_tipp_titel = "Tempo  [F]"
-		_tipp_text = "Im Brakk-Modus fest auf ×2." if spiel.brakk_modus else "Spielgeschwindigkeit: ×1 › ×2 › ×3 › ×1."
+		_tipp_titel = tr("Tempo  [F]")
+		_tipp_text = tr("Im Brakk-Modus fest auf ×2.") if spiel.brakk_modus else tr("Spielgeschwindigkeit: ×1 › ×2 › ×3 › ×1.")
 		_tipp_warnung = false
 		return
 	var h: Array = spiel.hinweis_text(unter)
 	if _drueber(start) and not start.disabled and spiel._meldung_zeit <= 0.0:
-		h = ["Startet deinen Angriff." if _angreifer else "Startet die nächste Welle.", false]
+		h = [tr("Startet deinen Angriff.") if _angreifer else tr("Startet die nächste Welle."), false]
 	_tipp_text = h[0]
 	_tipp_warnung = h[1]
 	_tipp_titel = ""
 	var titel_typ: int = unter if unter != Karte.FREI else spiel.werkzeug
 	if _drueber(start) and not start.disabled and spiel._meldung_zeit <= 0.0:
-		_tipp_titel = "Start  [Leertaste]"
+		_tipp_titel = tr("Start  [Leertaste]")
 	elif kacheln.has(titel_typ) and _tipp_text != "" and spiel._meldung_zeit <= 0.0:
 		var k: Kachel = kacheln[titel_typ]
-		_tipp_titel = "%s  [%s]" % [k.name_text, k.taste]
+		_tipp_titel = "%s  [%s]" % [tr(k.name_text), k.taste]
 	# Zusatzkacheln – unter der Maus oder gewählt: eigener Titel, unter der Maus auch der eigene Tipp
 	for k: Kachel in wunsch_kacheln:
 		if _drueber(k) and spiel._meldung_zeit <= 0.0:
-			_tipp_titel = "%s  [%s]" % [k.name_text, k.taste]
-			_tipp_text = str(k.get_meta("tipp", ""))
+			_tipp_titel = "%s  [%s]" % [tr(k.name_text), k.taste]
+			_tipp_text = tr(str(k.get_meta("tipp", "")))
 			_tipp_warnung = false
 			return
 		if k.gewaehlt and unter == Karte.FREI and spiel._meldung_zeit <= 0.0 and _tipp_text != "":
-			_tipp_titel = "%s  [%s]" % [k.name_text, k.taste]
+			_tipp_titel = "%s  [%s]" % [tr(k.name_text), k.taste]
 
 
 ## Maus darüber – oder am Handy gerade lange gedrückt (18.11.).
@@ -908,7 +908,7 @@ func _ordne_an() -> void:
 		elif _beute_text != "":
 			w += Stil.breite(_beute_text, Stil.NORMAL) + 4.0
 	else:
-		w += Stil.breite("Verteidigung", Stil.NORMAL) + 6.0
+		w += Stil.breite(tr("Verteidigung"), Stil.NORMAL) + 6.0
 	_status.position = Vector2(RAND, RAND)
 	_status.size = Vector2(ceilf(w), 24.0)
 	# Pauls Aufträge darunter – je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
@@ -969,7 +969,7 @@ func _ordne_an() -> void:
 		kx = minf(kx, tempo.position.x - 4.0 - kw)   # breite Touch-Leiste rückt links neben Tempo und Start
 	_konsole.size = Vector2(kw, kh)
 	_konsole.position = Vector2(kx, HOEHE - kh + roundf(_konsole_tief + _klapp_anteil * (kh - 6.0)))
-	var klapp_w := 18.0 if not eingeklappt else Stil.breite("Bauleiste [B]", Stil.KLEIN) + 18.0
+	var klapp_w := 18.0 if not eingeklappt else Stil.breite(tr("Bauleiste [B]"), Stil.KLEIN) + 18.0
 	_klapp.size = Vector2(roundf(klapp_w), 9)
 	_klapp.position = Vector2(roundf(kx + (kw - klapp_w) / 2.0), _konsole.position.y - 6.0)
 	_klapp.visible = _konsole.visible
@@ -1041,10 +1041,10 @@ func _male_formvorlage() -> void:
 			hoch = minf(hoch, pc.y)
 			_geist(pc, halb, farbe, 0.28)
 		var st := Werte.zitadelle_stufe(hof.size())
-		var txt := "Zitadelle %s (%d Felder): Generator passt" % [["", "I", "II", "III"][st], hof.size()]
+		var txt := tr("Zitadelle %s (%d Felder): Generator passt") % [["", "I", "II", "III"][st], hof.size()]   # sprache: fest
 		var spaeter: bool = st >= 3 and spiel.welle < Werte.ZITADELLE_III_AB_WELLE and not spiel.sandbox
 		if spaeter:
-			txt = "Zitadelle III erst ab Welle %d" % Werte.ZITADELLE_III_AB_WELLE
+			txt = tr("Zitadelle III erst ab Welle %d") % Werte.ZITADELLE_III_AB_WELLE
 		_hinweis_pille(Vector2(mitte.x, hoch - halb), txt, Stil.ROT if spaeter else Stil.LEUCHT)
 		return
 	var fehlt := 0
@@ -1079,7 +1079,7 @@ func _male_formvorlage() -> void:
 		zu += 1
 		_geist_rot(mitte, halb)
 	var name: String = info[3]
-	var text := "%s: Form passt" % name
+	var text := tr("%s: Form passt") % name
 	var ton := Stil.LEUCHT
 	if wunsch_hier and fehlt == 0:
 		text = spiel.wunsch_hindernis(z)   # alle Wälle stehen, aber der Turm geht trotzdem nicht (z. B. Stützen vergeben)
@@ -1088,7 +1088,7 @@ func _male_formvorlage() -> void:
 		text = tr("%s: %d Feld belegt") % [name, zu] if zu == 1 else tr("%s: %d Felder belegt") % [name, zu]
 		ton = Stil.ROT
 	elif fehlt > 0:
-		text = "%s: noch %d %s" % [name, fehlt, "Erdwall" if fehlt == 1 else "Erdwälle"]
+		text = tr_n("%s: noch %d Erdwall", "%s: noch %d Erdwälle", fehlt) % [name, fehlt]
 		ton = Stil.HOLO_HELL
 	_hinweis_pille(Vector2(mitte.x, oben - halb), text, ton)
 
@@ -1173,14 +1173,14 @@ func _male_turm_stuetzen() -> void:
 		return
 	var pz: Vector2 = spiel.welt_zu_bild(k.mitte(z))
 	if k.stuetze_von.has(z) and k.ausbau.get(k.stuetze_von[z], Karte.FREI) == Karte.TURM:
-		_hinweis_pille(pz - Vector2(0, halb), "Gehört schon einem Turm", Stil.ROT)
+		_hinweis_pille(pz - Vector2(0, halb), tr("Gehört schon einem Turm"), Stil.ROT)
 		return
 	var art := k.turm_form(z)
 	if art == "":
 		if str(spiel.turm_wunsch) != "":   # sagen, was der gewählten Turmart fehlt
 			_hinweis_pille(pz - Vector2(0, halb), spiel.wunsch_hindernis(z), Stil.ROT)
 			return
-		_hinweis_pille(pz - Vector2(0, halb), "Keine Turmform – [4]-Leiste zeigt die Formen", Stil.HOLO_HELL)
+		_hinweis_pille(pz - Vector2(0, halb), tr("Keine Turmform – [4]-Leiste zeigt die Formen"), Stil.HOLO_HELL)
 		return
 	var farbe := Color(str(Werte.TURMARTEN[art]["farbe"]))
 	var oben := pz.y
@@ -1189,7 +1189,7 @@ func _male_turm_stuetzen() -> void:
 		oben = minf(oben, p.y)
 		_geist(p, halb, Stil.HOLO_TEXT, 0.5, farbe)
 	_geist(pz, halb, farbe, 0.5, Color.WHITE)
-	_hinweis_pille(Vector2(pz.x, oben - halb), "%s – belegt diese Erdwälle" % str(Werte.TURMARTEN[art]["name"]), farbe)
+	_hinweis_pille(Vector2(pz.x, oben - halb), tr("%s – belegt diese Erdwälle") % tr(str(Werte.TURMARTEN[art]["name"])), farbe)
 
 
 ## Schräge Striche in einem Rechteck (45°), auf das Rechteck beschnitten.
@@ -1330,7 +1330,8 @@ func _male_formen(ci: Control) -> void:
 		var preis := _form_preis(art)
 		if preis != "":
 			var leisten: bool = preis == "max" or spiel.budget >= int(preis)
-			Stil.preisschild(ci, Vector2(r.end.x - Stil.breite(preis, Stil.KLEIN) / 2.0 - 6.0, r.position.y + 6.0), preis, Stil.GOLD if leisten else Stil.WARN)
+			var preis_text := tr("max") if preis == "max" else preis
+			Stil.preisschild(ci, Vector2(r.end.x - Stil.breite(preis_text, Stil.KLEIN) / 2.0 - 6.0, r.position.y + 6.0), preis_text, Stil.GOLD if leisten else Stil.WARN)
 	if _form_unter >= 0 and _form_unter < liste.size():
 		_male_form_tipp(ci, str(liste[_form_unter][0]))
 
@@ -1362,7 +1363,7 @@ func _male_form_tipp(ci: Control, art: String) -> void:
 		text = tr("Auf einen Erdwall: %s.") % tr(str(spiel.TURMWUNSCH_BEDINGUNG[art]))
 	if schraffur:
 		text += "\n" + tr("Schraffierte Erdwälle gehören schon einem Turm und zählen für keinen anderen.")
-	var name := "Zitadelle" if art == "schild" else str(info[3])
+	var name := tr("Zitadelle") if art == "schild" else str(info[3])
 	var g := Stil.absatz_groesse(text, 200.0, Stil.KLEIN)
 	var gr := Vector2(ceilf(maxf(g.x, Stil.titel_breite(name, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
 	var mx := 5.0 + _form_unter * FORM_SCHRITT + 28.0
@@ -1391,7 +1392,7 @@ func _male_status(ci: Control) -> void:
 	var y := ci.size.y / 2.0
 	var x := RAND + 2.0
 	if _angreifer:
-		x += Stil.schreibe(ci, Vector2(x, y), "Verteidigung", Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.65)) + 6.0
+		x += Stil.schreibe(ci, Vector2(x, y), tr("Verteidigung"), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.65)) + 6.0
 	Stil.symbol(ci, "herz", Vector2(x + 5.0, y), 1.5, Stil.ROT)
 	x += 14.0
 	x += Stil.schreibe(ci, Vector2(x, y), str(_leben), Stil.GROSS, Color.WHITE) + 8.0
@@ -1428,23 +1429,23 @@ func _male_auftraege(ci: Control) -> void:
 		var farbe := Color(str(st["farbe"]))
 		var zustand := str(z["zustand"])
 		var blass := zustand == "nein"
-		var marke := str(st["name"]) + (" · Pflicht" if bool(z["pflicht"]) else "")
+		var marke := tr("%s · Pflicht") % tr(str(st["name"])) if bool(z["pflicht"]) else tr(str(st["name"]))
 		var mw := ceilf(Stil.breite(marke, Stil.KLEIN)) + 6.0
 		var mx := 13.0 if y < 12.0 else 5.0   # oben links liegt die Schräge der Tafel
 		Stil.holo_feld(ci, Rect2(Vector2(mx, y), Vector2(mw, 10)), false, farbe, Color(farbe, 0.35 if blass else 0.85))
 		Stil.schreibe_mittig(ci, Vector2(mx + mw / 2.0, y + 5.0), marke, Stil.KLEIN, farbe.darkened(0.4) if blass else farbe)
-		Stil.titel(ci, Vector2(mx + mw + 4.0, y + 4.0), str(z["name"]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6) if blass else Color.WHITE)
+		Stil.titel(ci, Vector2(mx + mw + 4.0, y + 4.0), tr(str(z["name"])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6) if blass else Color.WHITE)
 		var rechts := str(z["stand"])
 		var rf := Color(Stil.HOLO_TEXT, 0.65)
 		match zustand:
 			"ja":
-				rechts = "erfüllt"
+				rechts = tr("erfüllt")
 				rf = Color("9be37b")
 			"nein":
-				rechts = "verfehlt"
+				rechts = tr("verfehlt")
 				rf = Stil.WARN
 			"halb":
-				rechts = "läuft"
+				rechts = tr("läuft")
 				rf = Stil.LEUCHT
 			"bereit":
 				rechts = (rechts + " ✓").strip_edges()
@@ -1636,7 +1637,7 @@ func _male_neu(ci: Control) -> void:
 	Stil.holo_pille(ci, r, Stil.LEUCHT)
 	if (ci as Emblem).is_hovered():
 		Stil.holo_feld(ci, r, true)
-	Stil.schreibe_mittig(ci, ci.size / 2.0, "NEU", Stil.KLEIN, Color.WHITE if (ci as Emblem).is_hovered() else Stil.LEUCHT)
+	Stil.schreibe_mittig(ci, ci.size / 2.0, tr("NEU"), Stil.KLEIN, Color.WHITE if (ci as Emblem).is_hovered() else Stil.LEUCHT)
 
 
 func _male_tipp_oben(ci: Control) -> void:
@@ -1672,7 +1673,7 @@ func _male_klappe(ci: Control) -> void:
 		else PackedVector2Array([m + Vector2(-3, -1.5), m + Vector2(3, -1.5), m + Vector2(0, 2)])
 	ci.draw_colored_polygon(pfeil, farbe)
 	if eingeklappt:
-		Stil.schreibe(ci, Vector2(16, ci.size.y / 2.0), "Bauleiste [B]", Stil.KLEIN, farbe)
+		Stil.schreibe(ci, Vector2(16, ci.size.y / 2.0), tr("Bauleiste [B]"), Stil.KLEIN, farbe)
 
 
 func _male_konsole(ci: Control) -> void:
@@ -1866,14 +1867,19 @@ func _male_tipp(ci: Control) -> void:
 ## Text und färbt sie rot.
 const ABSAGEN := ["Nicht genug", "Kein ", "Hier ist kein", "Dort ", "Zu weit"]
 const SCHLECHT := ["verloren!", "verloren und", "wurde zerstört", "gesprengt", "ausgefallen –", "lahmgelegt"]
+## Englische Gegenstücke (Regel für die Übersetzung von Meldungen: sprache/berichte/B3.md → „Kennungen“). Auf Englisch
+## gelten beide Listen, weil noch nicht übersetzte Meldungen deutsch ankommen; auf Deutsch nur die deutsche.
+const ABSAGEN_EN := ["Not enough", "No ", "Nothing ", "There's no", "There is no", "There's already", "Can't", "Too far"]   # sprache: fest (Kennungen)
+const SCHLECHT_EN := ["lost!", "lost its", "was destroyed", "blew up", "blown up", "broke down", "disabled"]   # sprache: fest (Kennungen)
 
 static func _meldungs_art(text: String, art: String) -> String:
-	for a: String in ABSAGEN:
+	var englisch := Sprache.wahl == "en"
+	for a: String in (ABSAGEN + ABSAGEN_EN if englisch else ABSAGEN):
 		if text.begins_with(a):
 			return "warnung"
 	if art == "geld":
 		return art
-	for a: String in SCHLECHT:
+	for a: String in (SCHLECHT + SCHLECHT_EN if englisch else SCHLECHT):
 		if text.contains(a):
 			return "warnung"
 	return art
@@ -1900,10 +1906,10 @@ func _male_start(ci: Control) -> void:
 	var farbe := Stil.LEUCHT if bereit else Stil.TEXT_BLASS
 	if bereit:
 		Stil.symbol(ci, "play", m + Vector2(1, -7), 2.0, farbe)
-		Stil.schreibe_mittig(ci, m + Vector2(0, 7), "Angriff" if _angreifer else "Start", Stil.NORMAL, farbe)
-		Stil.schreibe_mittig(ci, m + Vector2(0, 15), "Leer", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe_mittig(ci, m + Vector2(0, 7), tr("Angriff") if _angreifer else tr("Start"), Stil.NORMAL, farbe)
+		Stil.schreibe_mittig(ci, m + Vector2(0, 15), tr("Leer"), Stil.KLEIN, Stil.TEXT_BLASS)
 	else:
-		Stil.schreibe_mittig(ci, m, "läuft", Stil.NORMAL, farbe)
+		Stil.schreibe_mittig(ci, m, tr("läuft"), Stil.NORMAL, farbe)
 
 
 func _male_tempo(ci: Control) -> void:
@@ -1989,7 +1995,7 @@ class Tafelknopf extends Button:
 			farbe = Stil.WARN
 		elif disabled:
 			farbe = Color(Stil.HOLO_TEXT, 0.35)
-		Stil.titel(self, Vector2(8.0 + 3.0 * w, cy - 2.0), beschriftung, Stil.NORMAL if beschriftung == "Zurück" or warnt else Stil.GROSS, farbe)
+		Stil.titel(self, Vector2(8.0 + 3.0 * w, cy - 2.0), tr(beschriftung), Stil.NORMAL if beschriftung == "Zurück" or warnt else Stil.GROSS, farbe)
 		if wert != "":
 			var rechts := size.x - (37.0 + Stil.breite(wert, Stil.NORMAL) / 2.0 if art == "regler" else 8.0 + Stil.breite(wert, Stil.NORMAL))
 			Stil.schreibe(self, Vector2(rechts, cy), wert, Stil.NORMAL, Stil.LEUCHT if is_hovered() else Color(Stil.HOLO_TEXT, 0.35 if disabled else 0.8))
@@ -2159,8 +2165,8 @@ func _baue_wiedereinstieg() -> void:
 	ebene.add_child(_wieder)
 	var tafel := Malflaeche.new()
 	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var titel := "Klicken zum Fortsetzen"
-	var zeile := "Maus und Vollbild werden wieder eingefangen"
+	var titel := tr("Klicken zum Fortsetzen")
+	var zeile := tr("Maus und Vollbild werden wieder eingefangen")
 	tafel.size = Vector2(maxf(Stil.titel_breite(titel, Stil.GROSS), Stil.breite(zeile, Stil.KLEIN)) + 30.0, 52.0).round()
 	tafel.position = ((Vector2(BREITE, HOEHE) - tafel.size) / 2.0).round()
 	tafel.malen = func(ci: Control):
@@ -2261,11 +2267,11 @@ func _einstellungsseite() -> void:
 	_einstellungen = true
 	_pause_titel = "Einstellungen"
 	var zeilen: Array = [
-		["Vollbild: %s" % ("an" if Werte.vollbild else "aus"), func():
+		["Vollbild: %s" % (tr("an") if Werte.vollbild else tr("aus")), func():
 			Werte.setze_vollbild(not Werte.vollbild)
 			Werte.speichere_einstellungen()
 			_einstellungsseite()],
-		["Ansicht: %s [V]" % ("Draufsicht" if spiel.hd != null and spiel.hd.ist_draufsicht() else "schräg"), (func():
+		["Ansicht: %s [V]" % (tr("Draufsicht") if spiel.hd != null and spiel.hd.ist_draufsicht() else tr("schräg")), (func():
 			spiel.hd.draufsicht_umschalten()
 			_einstellungsseite()) if spiel.hd != null else null],
 		["Musik: %s" % _prozent(Werte.musik), func(): _lautstaerke("musik", 10), func(): _lautstaerke("musik", -10)],
@@ -2301,7 +2307,7 @@ func _loese_code() -> void:
 
 
 static func _prozent(p: int) -> String:
-	return "aus" if p <= 0 else "%d %%" % p
+	return Sprache.t("aus") if p <= 0 else Sprache.t("%d %%") % p
 
 
 func _lautstaerke(was: String, d: int) -> void:
@@ -2353,7 +2359,7 @@ func _male_schleuder_warnung() -> void:
 		_warnung.draw_rect(Rect2(m + Vector2(-2, -gr * 0.55), Vector2(4, gr * 0.7)), Color(0.08, 0.05, 0.04))
 		_warnung.draw_rect(Rect2(m + Vector2(-2, gr * 0.3), Vector2(4, 4)), Color(0.08, 0.05, 0.04))
 		if warn:
-			var txt := "Schleuder trifft hier!"
+			var txt := tr("Schleuder trifft hier!")
 			_hinweis_pille(m + Vector2(0, -gr), txt, Stil.ROT)
 
 

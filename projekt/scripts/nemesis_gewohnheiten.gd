@@ -210,7 +210,7 @@ func gezeigt(e: Einheit, a: String) -> void:
 	gesehen[a] = true
 	log.append({"art": a, "id": int(p.get("id", -1)), "was": "gezeigt"})
 	var zeilen: Array = ZEILEN[a]
-	nem.spiel.melde("%s: „%s“" % [Nemesis.voller_name(p), str(zeilen[randi() % zeilen.size()])], 4.0)
+	nem.spiel.melde(tr("%s: „%s“") % [Nemesis.anzeige_name(p), tr(str(zeilen[randi() % zeilen.size()]))], 4.0)
 
 
 ## Marschziel für die Angewohnheiten (KEINE = wie sonst).
@@ -321,7 +321,7 @@ func _medkit_pruefen(e: Einheit) -> void:
 			m["da"] = false
 			if m.get("knoten") != null and is_instance_valid(m["knoten"]):
 				(m["knoten"] as Node3D).visible = false
-			nem.spiel.melde("%s hat das Med-Kit eingesteckt." % Nemesis.voller_name(nem.person_von(e)), 2.5)
+			nem.spiel.melde(tr("%s hat das Med-Kit eingesteckt.") % Nemesis.anzeige_name(nem.person_von(e)), 2.5)
 			log.append({"art": "medkit", "id": e.get_instance_id(), "was": "weg"})
 			gezeigt(e, "medkit")
 
@@ -359,10 +359,12 @@ static func lexikon_karte(gesehen_liste: Dictionary) -> Dictionary:
 	var offen := 0
 	for a: String in ARTEN:
 		if gesehen_liste.has(a):
-			abschnitte.append([name_von(a), Color("ffb84d"), ["Wenn %s: er %s." % [str(BRAKK[a]), str(WIRKUNG[a])], "Konter: " + str(KONTER[a])]])
+			abschnitte.append([Sprache.t(name_von(a)), Color("ffb84d"), [Sprache.t("Wenn %s: er %s.") % [Sprache.t(str(BRAKK[a])), Sprache.t(str(WIRKUNG[a]))],
+				Sprache.t("Konter: %s") % Sprache.t(str(KONTER[a]))]])
 		else:
 			offen += 1
 	if offen > 0:
-		abschnitte.append(["???", Color("8b95a3"), ["%d Angewohnheit%s noch nicht gesehen – die Benannten schauen sich ab, was du oft tust." % [offen, "" if offen == 1 else "en"]]])
-	return {"name": "Befehl 24 · Gelernt von dir", "unter": "Angewohnheiten der Benannten", "marke": "%d/%d" % [ARTEN.size() - offen, ARTEN.size()],
+		abschnitte.append(["???", Color("8b95a3"), [Sprache.tn("%d Angewohnheit noch nicht gesehen – die Benannten schauen sich ab, was du oft tust.",
+			"%d Angewohnheiten noch nicht gesehen – die Benannten schauen sich ab, was du oft tust.", offen) % offen]])
+	return {"name": "Befehl 24 · Gelernt von dir", "unter": Sprache.t("Angewohnheiten der Benannten"), "marke": "%d/%d" % [ARTEN.size() - offen, ARTEN.size()],
 		"marke_farbe": Color("ffb84d"), "bild": {"symbol": "buch", "farbe": Color("ffb84d")}, "werte": [], "abschnitte": abschnitte}

@@ -1,0 +1,141 @@
+## ansage
+ / 650
+0
+0 %
+0 : 0 – ausgeglichen
+1
+1/3
+139
+300
+39 × 3,6/s
+6
+650
+Brakk
+C
+Durchschlagring
+E
+Er will dich. Allein.
+HERAUSFORDERUNG
+HQ
+Herausforderung
+In Deckung
+Korporal Ferro
+Mausrad: aktiver Ring
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Scharfschütze · Markierung · Durchschuss
+Shift
+Sonde 7: „Da kommt einer allein. Er will dich.“
+St.1
+St.2
+St.7
+St.8
+Wallring
+Wirbelring
+X
+ab Stufe 7
+ab Stufe 9
+noch kein Schaden
+## duell
+ / 650
+0
+0 %
+0 : 0 – ausgeglichen
+1
+1/3
+139
+300
+39 × 3,6/s
+6
+650
+Brakk
+C
+Durchschlagring
+E
+Er will dich. Allein.
+HERAUSFORDERUNG
+HQ
+Herausforderung
+In Deckung
+Korporal Ferro
+Mausrad: aktiver Ring
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Scharfschütze · Markierung · Durchschuss
+Shift
+Sonde 7: „Da kommt einer allein. Er will dich.“
+St.1
+St.2
+St.7
+St.8
+Wallring
+Wirbelring
+X
+ab Stufe 7
+ab Stufe 9
+noch kein Schaden
+## tafel
+ / 650
+0
+0 %
+0 : 0 – ausgeglichen
+1
+1/3
+139
+300
+39 × 3,6/s
+6
+650
+Anderer Boss
+Angriffe
+Angriffe je Art
+BOSSARENA · Scharfschütze
+BRAKK GEFALLEN
+Brakk
+C
+Dauer
+Druckphasen: 0 · Doppelstürme: 0
+Durchschlagring
+E
+Er will dich. Allein.
+Fenster genutzt
+HERAUSFORDERUNG
+HQ
+Herausforderung
+In Deckung
+Korporal Ferro
+Mausrad: aktiver Ring
+Nochmal
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Schaden im Fenster: 0 %
+Scharfschütze · Markierung · Durchschuss
+Shift
+St.1
+St.2
+St.7
+St.8
+Treffer auf Brakk
+Vergeltungen
+Wallring
+Wirbelring
+X
+Zurück
+[←] [→] wählen  ·  [Enter] bestätigen
+ab Stufe 7
+ab Stufe 9
+keine
+noch kein Schaden
+–

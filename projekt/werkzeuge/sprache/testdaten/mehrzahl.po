@@ -1,0 +1,17 @@
+# Nur für werkzeuge/sprache/sprachtest.gd: Mehrzahl und Kontext in einer echten PO-Datei.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%d Probetruppe"
+msgid_plural "%d Probetruppen"
+msgstr[0] "%d test troop"
+msgstr[1] "%d test troops"
+
+msgctxt "probe"
+msgid "%d Probetruppe"
+msgid_plural "%d Probetruppen"
+msgstr[0] "%d test soldier"
+msgstr[1] "%d test soldiers"

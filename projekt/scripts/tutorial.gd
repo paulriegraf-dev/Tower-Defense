@@ -167,7 +167,7 @@ func _ready() -> void:
 	rechts.add_theme_constant_override("separation", 4)
 	reihe.add_child(rechts)
 	_name = Label.new()
-	_name.text = "SONDE 7 · LEITSTELLE"
+	_name.text = tr("SONDE 7 · LEITSTELLE")
 	_holo_schrift(_name, 24)
 	_name.add_theme_color_override("font_color", HOLO_HELL)
 	rechts.add_child(_name)
@@ -189,13 +189,13 @@ func _ready() -> void:
 	_fortschritt.add_theme_color_override("font_color", Color(HOLO_HELL, 0.75))
 	_fortschritt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	knoepfe.add_child(_fortschritt)
-	_btn_ende = _knopf(knoepfe, "Tutorial beenden", false)
+	_btn_ende = _knopf(knoepfe, tr("Tutorial beenden"), false)
 	_btn_ende.pressed.connect(beenden)
-	_btn_nein = _knopf(knoepfe, "Direkt spielen", false)
+	_btn_nein = _knopf(knoepfe, tr("Direkt spielen"), false)
 	_btn_nein.pressed.connect(beenden)
-	_btn_skip = _knopf(knoepfe, "Überspringen", false)
+	_btn_skip = _knopf(knoepfe, tr("Überspringen"), false)
 	_btn_skip.pressed.connect(_weiter)
-	_btn_weiter = _knopf(knoepfe, "Weiter ▸", true)
+	_btn_weiter = _knopf(knoepfe, tr("Weiter ▸"), true)
 	_btn_weiter.pressed.connect(_weiter)
 
 	_schritte = _baue_schritte()
@@ -260,10 +260,10 @@ func _male_box() -> void:
 func _zeige_frage() -> void:
 	_frage = true
 	Ton.spiele(self, "funkspruch")   # Beginn des Funkspruchs, danach je Schritt ui-dialog-pop
-	_setze_text("Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter.")
+	_setze_text(tr("Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter."))
 	_fortschritt.text = ""
 	_hinweis.text = ""
-	_btn_weiter.text = "Tutorial starten ▸"
+	_btn_weiter.text = tr("Tutorial starten ▸")
 	_btn_weiter.visible = true
 	_btn_nein.visible = true
 	_btn_skip.visible = false
@@ -272,7 +272,7 @@ func _zeige_frage() -> void:
 
 func _starte() -> void:
 	_frage = false
-	_btn_weiter.text = "Weiter ▸"
+	_btn_weiter.text = tr("Weiter ▸")
 	_btn_nein.visible = false
 	_btn_ende.visible = true
 	# feste Karte: Checkpoints und Basis stehen immer gleich, damit die gezeigten Felder passen
@@ -317,13 +317,13 @@ func _frage_ende() -> void:
 	var ja := func(): tafel.visible = false; beenden()
 	var menue := func(): _aus = true; tafel.visible = false; spiel._zum_menue()
 	tafel.zeige({
-		"kicker": "SONDE 7 · LEITSTELLE", "titel": "AUSBILDUNG ABGESCHLOSSEN", "titel_farbe": HOLO, "rahmen": HOLO,
-		"untertitel": "Weiter ins echte Spiel?",
+		"kicker": tr("SONDE 7 · LEITSTELLE"), "titel": tr("AUSBILDUNG ABGESCHLOSSEN"), "titel_farbe": HOLO, "rahmen": HOLO,
+		"untertitel": tr("Weiter ins echte Spiel?"),
 		"punkte": [
 			["play", tr("Die Partie läuft weiter – als Nächstes Runde %d von %d.") % [spiel.welle, Werte.LETZTE_RUNDE]],
 			["herz", tr("Deine Leben: %d.") % spiel.leben],
 			["muenze", tr("Budget: %d – mindestens das Startbudget.") % maxi(spiel.budget, Werte.START_BUDGET)]],
-		"knoepfe": [["Ja, weiterspielen", ja, HOLO], ["Hauptmenü", menue, HOLO_TEXT]],
+		"knoepfe": [[tr("Ja, weiterspielen"), ja, HOLO], [tr("Hauptmenü"), menue, HOLO_TEXT]],
 		"esc": ja,
 	})
 
@@ -341,7 +341,7 @@ func _zeige(i: int, vorweg: String = "") -> void:
 		spiel.budget = int((s["budget"] as Callable).call())   # genau der Preis der Übung, Rest verfällt
 	if spiel.werkzeug != Karte.FREI and sperrt_bau(spiel.werkzeug) != "":
 		spiel.werkzeug = Karte.FREI   # das Werkzeug des vorigen Schritts ablegen
-	_setze_text((vorweg + " " if vorweg != "" else "") + str(s["text"]))
+	_setze_text((vorweg + " " if vorweg != "" else "") + tr(str(s["text"])))
 	# „Weiter“ nur bei Erklärungen. Aktionen und Warten gehen von selbst weiter (das „Weiter“
 	# vom 22.11. ließ den Wellenstart überspringen – danach hing das Tutorial).
 	_btn_weiter.visible = not s.has("fertig")
@@ -349,7 +349,7 @@ func _zeige(i: int, vorweg: String = "") -> void:
 	# Statt „Schritt 3 / 33“ nur das Thema: Orientierung, ohne mit der Gesamtlänge abzuschrecken (21.11.)
 	for k in range(_index, -1, -1):
 		if (_schritte[k] as Dictionary).has("thema"):
-			_fortschritt.text = str(_schritte[k]["thema"])
+			_fortschritt.text = tr(str(_schritte[k]["thema"]))
 			break
 
 
@@ -359,7 +359,7 @@ func beenden() -> void:
 	_aus = true
 	if spiel != null and not _frage:
 		spiel.budget = maxi(spiel.budget, Werte.START_BUDGET)   # mindestens das Startbudget für die Partie danach
-		spiel.melde("Tutorial beendet – die Partie läuft normal weiter. [I] Übersicht und [H] Formationen helfen jederzeit.", 6.0)
+		spiel.melde(tr("Tutorial beendet – die Partie läuft normal weiter. [I] Übersicht und [H] Formationen helfen jederzeit."), 6.0)
 	if spiel != null:
 		spiel.tutorial = null
 	queue_free()
@@ -467,7 +467,7 @@ func _process(delta: float) -> void:
 			_naechster()
 			return
 		var h: Variant = s.get("hinweis", "")
-		_hinweis.text = (h as Callable).call() if h is Callable else str(h)
+		_hinweis.text = (h as Callable).call() if h is Callable else tr(str(h))
 	_lege_box()
 	_zeichner.queue_redraw()
 	_lichter.queue_redraw()
@@ -801,7 +801,7 @@ func _baue_schritte() -> Array:
 			"fertig": func(): return p.phase == BAU and p.welle >= 2},
 		# --- Erdwälle und Stellungen
 		{"id": "waelle", "thema": "Erdwälle und Stellungen", "text": "Jetzt formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Jede Runde bekommst du 5 Erdwälle gratis – was du nicht setzt, verfällt. Setz 3 auf oder neben die Linie.",
-			"hinweis": func(): return "Taste 2 · Erdwall – Erdwälle: %d / 3" % clampi(_anzahl_waelle() - _w0, 0, 3),
+			"hinweis": func(): return tr("Taste 2 · Erdwall – Erdwälle: %d / 3") % clampi(_anzahl_waelle() - _w0, 0, 3),
 			"ziel": func(): return _feld(_wegfeld(), 1.5) if p.werkzeug == Karte.WALL else _knopf_von(Karte.WALL),
 			"start": func():
 				if _w0 < 0:
@@ -876,7 +876,7 @@ func _baue_schritte() -> Array:
 		# nicht und sah die offene Übersicht nie: Der Schritt hing. Jetzt meldet das Signal visibility_changed (kommt auch
 		# in der Pause) das Öffnen und Schließen; erledigt ist der Schritt nach einmal auf und wieder zu.
 		{"id": "uebersicht", "text": "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder.",
-			"hinweis": func(): return "Übersicht schließen: Esc, I oder Rechtsklick" if bool(_merk.get("lexikon_auf", false)) else "Taste I · Übersicht öffnen",
+			"hinweis": func(): return tr("Übersicht schließen: Esc, I oder Rechtsklick") if bool(_merk.get("lexikon_auf", false)) else tr("Taste I · Übersicht öffnen"),
 			"ziel": func(): return _oben(2),
 			"start": func(): _lexikon_beobachten(),
 			"fertig": func(): return bool(_merk.get("lexikon_auf", false)) and bool(_merk.get("lexikon_zu", false)) and not p._lexikon.visible},

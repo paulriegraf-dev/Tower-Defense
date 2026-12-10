@@ -33,11 +33,11 @@ var _cp_takt := 0.0
 
 func geheim_text() -> String:
 	if myr_hq_besetzt:
-		return "Myriaden-HQ besetzt – zurückerobern!"
+		return Sprache.t("Myriaden-HQ besetzt – zurückerobern!")
 	if o24.hq_schild_aus:
-		return "Technoclan-HQ %d %%" % roundi(100.0 * o24.tc_hq_leben / maxf(1.0, o24.wf("geheim_hq_leben")))
+		return Sprache.t("Technoclan-HQ %d %%") % roundi(100.0 * o24.tc_hq_leben / maxf(1.0, o24.wf("geheim_hq_leben")))
 	var n := o24.karte.cp_feind.count(true)
-	return "Checkpoints %d/%d%s" % [n, o24.karte.cp_feind.size(), " · Schild fällt in %d s" % ceili(o24.wf("geheim_cp_sek") - cp_gehalten) if n == o24.karte.cp_feind.size() and n > 0 else ""]
+	return Sprache.t("Checkpoints %d/%d%s") % [n, o24.karte.cp_feind.size(), Sprache.t(" · Schild fällt in %d s") % ceili(o24.wf("geheim_cp_sek") - cp_gehalten) if n == o24.karte.cp_feind.size() and n > 0 else ""]
 
 
 ## Funkspruch im Spiel (Steuerung bleibt frei): Zeilen wie in der Verrat-Sequenz.
@@ -69,7 +69,7 @@ func _geheim_starten() -> void:
 	o24.karte.aktualisiere_pfad()
 	o24.tc_hq_leben = o24.wf("geheim_hq_leben")
 	_myr_uhr = 0.0
-	o24.spiel._einblendung.banner("ÜBERLÄUFER", "Brakk führt jetzt die Myriaden", Order24.MYR_FARBE)
+	o24.spiel._einblendung.banner(Sprache.t("ÜBERLÄUFER"), Sprache.t("Brakk führt jetzt die Myriaden"), Order24.MYR_FARBE)
 	Ton.spiele(o24.spiel, "wellenstart", 0.0, 0.0, "alert")
 	# Der Schwarm meldet sich – Brakk versteht, was möglich ist; danach das Lichtmenü mit dem Neuen
 	funken([
@@ -120,14 +120,14 @@ func _geheim_pflegen(k: Kommandant, echt: float) -> void:
 		cp_gehalten += echt
 		if cp_gehalten >= o24.wf("geheim_cp_sek") and not o24.hq_schild_aus:
 			o24.hq_schild_aus = true
-			o24.spiel._einblendung.banner("SCHILD GEFALLEN", "Das Technoclan-HQ ist verwundbar", Order24.MYR_FARBE)
+			o24.spiel._einblendung.banner(Sprache.t("SCHILD GEFALLEN"), Sprache.t("Das Technoclan-HQ ist verwundbar"), Order24.MYR_FARBE)
 			Ton.spiele(o24.spiel, "schild_bruch", 0.0, 0.0, "alert")
 			print("ORDER24 Schild des Technoclan-HQ gefallen bei %.0f s" % o24.zeit)
 	else:
 		cp_gehalten = maxf(0.0, cp_gehalten - echt)
 		if n == 0 and o24.hq_schild_aus:
 			o24.hq_schild_aus = false
-			o24.spiel.melde("Der Technoclan hat beide Checkpoints zurück – der Schild steht wieder.", 4.0)
+			o24.spiel.melde(Sprache.t("Der Technoclan hat beide Checkpoints zurück – der Schild steht wieder."), 4.0)
 	# Besetztes Myriaden-HQ zurückerobern
 	if myr_hq_besetzt:
 		var hq := o24.karte.mitte(Werte.ANGRIFFS_ZELLE)
@@ -137,7 +137,7 @@ func _geheim_pflegen(k: Kommandant, echt: float) -> void:
 				myr_hq_besetzt = false
 				_myr_rueck = 0.0
 				o24.vorstoss_anteil = 0.0
-				o24.spiel.melde("Myriaden-HQ zurückerobert – die Fabriken laufen wieder.", 4.0)
+				o24.spiel.melde(Sprache.t("Myriaden-HQ zurückerobert – die Fabriken laufen wieder."), 4.0)
 		else:
 			_myr_rueck = maxf(0.0, _myr_rueck - echt)
 
@@ -201,7 +201,7 @@ func _myr_welle() -> void:
 			continue
 		var kosten := roundi(float(n * preis) * o24.wf("myr_kosten_anteil") / 100.0)
 		if o24.spiel.budget < kosten:
-			o24.spiel.melde("Zu wenig Gold für die Myriaden-Fabrik (%s): %d nötig." % [str(Werte.GEGNER[typ]["name"]), kosten], 3.0)
+			o24.spiel.melde(Sprache.t("Zu wenig Gold für die Myriaden-Fabrik (%s): %d nötig.") % [Sprache.t(str(Werte.GEGNER[typ]["name"])), kosten], 3.0)
 			fab["guthaben"] = minf(float(fab["guthaben"]), float(preis))   # nicht endlos ansparen
 			continue
 		o24.spiel.budget -= kosten

@@ -1,0 +1,7865 @@
+## menue_r0_k00
+0,8 s
+1,1
+1,8
+10
+3
+40
+Anführer
+Angriff alle
+Battlesphäre
+Bauten
+Beißt Bodentruppen. An Stellungen kommt er nicht heran.
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Fahnenträger
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Myr-Drohne
+Nahkampf
+Normalmodus
+Plasmawerfer gegen dichte Rudel.
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schaden
+Schildträger
+Schneller Nahkämpfer, kommt im Rudel.
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Stellungen am Weg, Bodentruppen dahinter.
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 1
+ÜBERSICHT
+## menue_r0_k01
+1
+1,2 s
+12
+16
+3,5
+95
+Anführer
+Angriff alle
+Battlesphäre
+Bauten
+Beim Schießen läuft sie nur mit 35 % Tempo.
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Der Reservepilot repariert Ausgefallenes.
+Eine bedrängte Stellung räumen: Das Einschießen gilt dem Feld.
+Fabriken nicht direkt an den Weg stellen.
+Fahnenträger
+Fernkampf
+Fernkämpfer, schießt im Laufen.
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schaden
+Schaden: 15 an Truppen, 16 an Gebäuden.
+Scharfschützen: mehr Reichweite als die Sphäre.
+Schießt erst auf Stellungen, dann auf Fabriken und Batterien, zuletzt auf Bodentruppen.
+Schießt sich ein: Jeder Treffer auf ein Feld stärkt alle Sphären, die darauf schießen, bis +50 % Schaden. Nach 2 s ohne Treffer ist der Bonus weg.
+Schildträger
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus.
+ab Runde 3
+ÜBERSICHT
+## menue_r0_k02
+12
+160
+2,3
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Fahnenträger
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kämpft nicht, nimmt Checkpoints aber doppelt so schnell ein.
+Laser
+Leben
+Macht seinen Trupp 30 % schneller. Er selbst fällt dadurch zurück.
+Myr-Drohne
+Normalmodus
+Plasmagel bremst den Trupp, Zielmarkierung trifft ihn überall.
+Rauchwerfer
+Regeln
+Sanitäter
+Schildträger
+Schwarmgeist
+Seine Spur hält 3 s und macht Gegner darauf ebenfalls 30 % schneller.
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+Zuerst ausschalten: Dann läuft der Trupp wieder normal.
+ab Runde 6
+führt den Trupp
+ÜBERSICHT
+## menue_r0_k03
+1,5
+45
+9
+Am Ziel steht er 1,7 s still und zündet. Fällt er vorher, gibt es keine Sprengung.
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Dicke Mauern aus bloßen Erdwällen reißt er bis zu 4 Felder tief auf. Stellungen, Tore und Linien in Sprengrichtung verlieren nur ein Feld.
+Er trägt ein Warnzeichen. Sein Ziel blinkt, sobald die Welle läuft.
+Erdwälle mit Turm halten stand, ein Wallpanzer übersteht eine Sprengung.
+Fahnenträger
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Lohnt sich kein Erdwall, sprengt er eine Fabrik (25 s Ausfall) und trifft Bodentruppen daneben.
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Sanitäter
+Schildträger
+Schwarmgeist
+Sprenger
+Sprengt den Erdwall, der eine große Abkürzung öffnet. Wälle in den ersten 6 Feldern seines Wegs lässt er stehen.
+Stein-Schleuder
+Tempo
+Truppen
+Vor dem Ziel abfangen: Er hält wenig aus.
+Was er macht
+Wurf-Schleuder
+ab Runde 8
+sprengt Erdwälle
+ÜBERSICHT
+## menue_r0_k04
+1
+12
+5
+80
+9 s
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Blind ist nur, wer selbst im Rauch steht. Hineinschießen geht.
+Brakk-Modus
+Dagegen hilft
+Die Batterie mit Schwerer Ladung bläst Rauch weg.
+Fahnenträger
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Scharfschützen ab Stufe 2 sehen durch Rauch (Klarsicht). Ein markiertes Ziel treffen alle.
+Schildträger
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Truppen im Rauch schießen 5 s lang nicht. Türme schießen weiter.
+Türme, verteilte Stellungen, vorrückende Bodentruppen.
+Was er macht
+Wirft Rauch auf die dichteste Gruppe von Stellungen, sonst auf einen Truppenhaufen.
+Wurf alle
+Wurf-Schleuder
+ab Runde 11
+nimmt die Sicht
+ÜBERSICHT
+## menue_r0_k05
+0,6
+23
+450
+Anführer
+Battlesphäre
+Bauten
+Beim Andocken wirft die Wurf-Schleuder sofort auf die andere Seite.
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Danach rückt er selbst vor: 25 % mehr Leben, Nahkampf (18 Schaden), keine Drohnen mehr.
+Dann springt alle 4 s eine Myr-Drohne auf den Wall, bis zu 4 zugleich, höchstens 40 s lang.
+Dockt am ersten Erdwall an, der höchstens 3 Erdwälle von einer Stellung oder einem Turm entfernt ist.
+Fahnenträger
+Gegner
+Gepanzert (Plakette am Fuß): 4 weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll.
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Laserstrahl und Zielmarkierung gegen zähe Einzelziele.
+Leben
+Myr-Drohne
+Normalmodus
+Panzerung
+Rauchwerfer
+Regeln
+Sanitäter
+Schildträger
+Schon unterwegs zerstören: Er ist langsam, aber sehr zäh.
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 13
+entert Wälle
+ÜBERSICHT
+−4/Treffer
+## menue_r0_k06
+0,9
+1,1
+12/1 s
+135
+15
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Ein Lanzenturm am Ende des Gangs trifft ihn, sobald er abbiegt.
+Er geht 1,5 s vor seinem Trupp los. Von der Seite und von hinten trifft alles voll.
+Er schützt auch Gegner direkt hinter ihm vor Fläche und Strahlen.
+Er zieht alles Feuer auf sich, egal welche Zielwahl.
+Fahnenträger
+Frontschild
+Gegner
+Gepanzert (Plakette am Fuß): 3 weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll.
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Mit Battlesphären im Trupp bleibt er knapp vor ihnen (0,8 Felder).
+Myr-Drohne
+Normalmodus
+Panzerung
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schaden/Takt
+Schildträger
+Schwarmgeist
+Sein Schild lässt von vorn nur 25 % Schaden durch, auch bei Batterie, Plasma und Lanze.
+Sprenger
+Stein-Schleuder
+Stellungen und Türme seitlich am Gang oder hinter einer Kurve.
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 9
+ÜBERSICHT
+−3/Treffer
+## menue_r0_k07
+0,9
+15
+2,5
+70
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Einzeln herausschießen: Zielmarkierung, Schwere Munition. Zielwahl „Stärkste“ hilft nicht, er hat wenig Leben.
+Fahnenträger
+Flächenschaden auf den ganzen Trupp.
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kämpft nicht. Heilt alle 1,5 s die Gegner im Umkreis von 2,5 Feldern um 8 Leben.
+Laser
+Leben
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schildträger
+Schwarmgeist
+Sich selbst heilt er nicht. Je Ziel zählen die 4 nächsten Sanitäter voll, weitere weniger, ab dem 7. keiner mehr.
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 14
+heilt Gegner
+ÜBERSICHT
+## menue_r0_k08
+0,8
+1,1
+14/1,2 s
+18
+270
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Fahnenträger
+Flächenschaden, Doppelschuss und Frost gegen die Drohnen.
+Früh besiegen: Die Drohnen sind schnell.
+Gegner
+Gepanzert (Plakette am Fuß): 3 weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll.
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Langsam und zäh. Besiegt zerfällt er in 3 Myr-Drohnen, die am Boden weiterkämpfen.
+Laser
+Leben
+Myr-Drohne
+Normalmodus
+Panzerung
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schaden/Takt
+Schildträger
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 12
+zerfällt in Drohnen
+ÜBERSICHT
+−3/Treffer
+## menue_r0_k09
+0,8 s
+1,1
+1,6
+10
+3
+60
+Anführer
+Angriff alle
+Aus dem Belagerungsturm läuft sie oben auf den Erdwällen. Aus dem Schwarmgeist kämpft sie am Boden.
+Battlesphäre
+Bauten
+Belagerungsturm
+Beute
+Brakk-Modus
+Dagegen hilft
+Der Reservepilot repariert lahmgelegte Türme.
+Fahnenträger
+Gegner
+Getrennte Wallstücke: Sie läuft nur über verbundene Erdwälle.
+Greift Truppen in Stellungen an und legt Türme bis zum Rundenende lahm.
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Myr-Drohne
+Nahkampf, auf Wällen und am Boden
+Normalmodus
+Ohne Ziel springt sie ab und läuft zur Basis.
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schaden
+Schildträger
+Schwarmgeist
+Sprenger
+Stein-Schleuder
+Tempo
+Truppen
+Was er macht
+Wurf-Schleuder
+ab Runde 12
+ÜBERSICHT
+## menue_r0_k10
+35
+6 s
+60
+9
+Ab Runde 8 sind es zwei. Sie wechseln den Platz vor jeder Runde und alle 20 s.
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Brakk-Modus
+Dagegen hilft
+Fahnenträger
+Gegner
+Hund
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Reichweite
+Sanitäter
+Schildträger
+Schwarmgeist
+Sonst trifft sie Haufen ab 3 Bodentruppen.
+Sprenger
+Stein-Schleuder
+Truppen
+Truppen nicht auf einem Haufen sammeln.
+Was sie macht
+Wichtiges außerhalb des Kreises bauen.
+Wirft Steine auf Stellungen und Fabriken im pinken Kreis. Der Schild der Zone schützt sie.
+Wurf alle
+Wurf-Schleuder
+Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus.
+ab Runde 5
+auf Fabrik
+auf Truppe
+steht in der Zone
+ÜBERSICHT
+## menue_r0_k11
+4 Gegner
+6
+7 s
+Ab Runde 14 sind es zwei.
+Anführer
+Battlesphäre
+Bauten
+Belagerungsturm
+Bodentruppen auch hinter der Mauer haben.
+Brakk-Modus
+Checkpoints hinter Erdwällen schützen.
+Dagegen hilft
+Fahnenträger
+Gegner
+Hund
+In einen rundum geschlossenen Kern wirft sie nicht.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Myr-Drohne
+Normalmodus
+Ohne echte Mauer wirft sie weiter (8 Felder). Über sehr dicke Mauern kommt ein Rudel Hunde dazu.
+Rauchwerfer
+Regeln
+Sanitäter
+Schildträger
+Schwarmgeist
+Sie landen hinter der Mauer mit dem größten Umweg, gern nahe an einem Checkpoint. Den Landekreis siehst du erst in der Welle.
+Sprenger
+Stein-Schleuder
+Truppen
+Was sie macht
+Wirft Vierertrupps über die Erdwälle: Hunde, Fahnenträger, Sprenger oder Rauchwerfer.
+Wurf alle
+Wurf-Schleuder
+Wurfweite
+ab Runde 10
+je Wurf
+steht in der Zone
+ÜBERSICHT
+## menue_r0_k12
+1 s
+12
+250
+5
+Anführer
+Angriff alle
+Battlesphäre
+Bauten
+Belagerungsturm
+Brakk-Modus
+Dagegen hilft
+Drei Laser verteidigen die Zone in der letzten Runde.
+Fahnenträger
+Gegner
+Hund
+Im Schutz der eigenen Erdwälle vorrücken.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Leben
+Myr-Drohne
+Normalmodus
+Rauchwerfer
+Regeln
+Reichweite
+Runde 20
+Sanitäter
+Schaden
+Schildträger
+Schwarmgeist
+Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung.
+Sprenger
+Stein-Schleuder
+Truppen
+Was er macht
+Wurf-Schleuder
+verteidigt die Zone
+ÜBERSICHT
+## menue_r1_k00
++1 Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.
+1,4 s
+1,6
+2 × 9,3
+3
+75
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Deckung: 40 % weniger Schaden.
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Gut in Stellungen und am Boden zum Abfangen.
+In der Stellung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Schießt schnell auf mittlere Reichweite.
+Sonde 7
+Sperrfeuer
+St. 1
+Technogunner
+Tempo
+Truppen
+Was sie macht
+aus der Fabrik
+ÜBERSICHT
+## menue_r1_k00_p01
+1,4 s
+1,6
+2 × 9,3
+3
+75
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+## menue_r1_k00_p02
++
+1,4 s
+1,6
+2 × 10,2
+3
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Belagerungsturm, Sphären, Schwarmgeist
+Besatzung
+Bollwerk
+Brakk-Modus
+Daran zu sehen: Panzer-Splitter am Gegner mit −1 bis −3
+Dazu immer: +15 % Leben, +10 % Schaden.
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Hunde und Drohnen (ohne Panzer)
+Irrtürmer
+Jeder Treffer senkt den Panzer des Ziels um 1, höchstens um 3, für 4 s. Das nützt allen Truppen und Türmen.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Orange · Wucht
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Panzerknacker · überall
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+–
+## menue_r1_k00_p03
++
+1,4 s
+1,6
+2 × 10,2
+3
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bleibt er am selben Ziel: je Treffer +10 % Schaden, bis +50 %. Ein Zielwechsel setzt zurück.
+Bollwerk
+Brakk-Modus
+Daran zu sehen: wachsender Zähler über dem Schützen
+Dazu immer: +15 % Leben, +10 % Schaden.
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Cyan · Takt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+Sperrfeuer · überall
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+viele kleine Gegner
+zähe Einzelziele
+ÜBERSICHT
+–
+## menue_r1_k00_p04
++
++2 Reichw.
+1,4 s
+1,6
+2 × 10,2
+3
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Daran zu sehen: kurzer Stopp-Funke
+Dazu immer: +15 % Leben, +10 % Schaden.
+Falle: Bollwerk
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Hellviolett · Stellung
+Kommandant Brakk
+Lafette
+Lafette · nur Stellung
+Leben
+Minigun
+Normalmodus
+Nur in der Stellung: +1 Reichweite, Treffer halten den Gegner 0,3 s an (denselben höchstens alle 1,5 s).
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stellungen an Engstellen
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+am Boden wirkungslos (Bollwerk)
+aus der Fabrik
+in Stellung
+ÜBERSICHT
+–
+## menue_r1_k00_p05
++
+1,4 s
+1,6
+2 × 10,2
+3
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Daran zu sehen: Linie zum Turm und gemeinsames Fadenkreuz
+Dazu immer: +15 % Leben, +10 % Schaden.
+Feuerleitung
+Feuerleitung · Verbund (Stellung am Turm)
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Stahlhell · Verbund
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: beide schießen auf dasselbe Ziel, beide 15 % schneller. Frostturm: Gebremste nehmen 20 % mehr von ihm.
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+neben Formtürmen
+ohne Turm in der Nähe
+ÜBERSICHT
+–
+## menue_r1_k00_p06
++
+0,9
+1,4 s
+1,6
+2 × 15,3
+301,9
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Engstellen, Checkpoints
+Fernkämpfer, Schleuder
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Nahkämpfer mit sehr viel Leben, der Gegner im Gang festhält. Nimmt keine Stellung mehr.
+Normalmodus
+Panzerknacker
+Partner
+Passt schlecht zu: Lafette
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stellung
+Stufe 3 · Bollwerk · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+aus der Fabrik
+keine
+ÜBERSICHT
+–
+## menue_r1_k00_p07
++
+1,4–0,47 s
+1,6
+2 × 10,2
+3
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Je mehr Feuerteam-Schützen auf dieselbe Kachel schießen, desto schneller feuern sie, bis dreimal so schnell. Der Bonus braucht einige Sekunden Dauerfeuer.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Rauch, verteilte Stellungen, kurze Gefechte
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stufe 3 · Feuerteam · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+aus der Fabrik
+dicht stehende Truppen, Pulks auf einer Kachel
+ÜBERSICHT
+–
+## menue_r1_k00_p08
++
+0,6–0,18 s
+1,6
+3
+8,8
+86,3
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Feuerleitung
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie.
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sperrfeuer
+St. 1
+Stufe 3 · Minigun · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+alles, was Stellungen stört
+aus der Fabrik
+durchlaufende Rudel
+ÜBERSICHT
+–
+## menue_r1_k00_p09
++
+1,4 s
+2 × 10,2
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Bollwerk
+Brakk-Modus
+Daran zu sehen: Figur im Turm mit Turm-Symbol in Fabrikfarbe
+Feuerleitung
+Feuerteam
+Formtürme, Verbund
+Gegner
+Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen).
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Lafette
+Leben
+Minigun
+Normalmodus
+Panzerknacker
+Paul
+Pilot
+Plasmawerfer
+Platz
+Regeln
+Schaden
+Scharfschütze
+Schießt mit der Reichweite des Turms. Ihr Zeichen schwebt über ihm.
+Sonde 7
+Sperrfeuer
+St. 1
+Stufe 3 · Besatzung · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Wirkung
+aus der Fabrik
+geht auf den Turm über
+im Turm
+ohne Turm wirkungslos
+unverwundbar
+ÜBERSICHT
+–
+## menue_r1_k01
++1,5 Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.
+1,3
+2,2 s
+38
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Deckung: 40 % weniger Schaden.
+Durchschuss
+Gegner
+Grund
+Größte Reichweite und hoher Schaden auf ein Ziel, aber langsam.
+Hält wenig aus und gehört in eine Stellung.
+In der Stellung
+Irrtürmer
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden
+Scharfschütze
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Technogunner
+Tempo
+Truppen
+Was sie macht
+Zielmarkieru…
+aus der Fabrik
+weit und genau
+ÜBERSICHT
+## menue_r1_k01_p01
+1,3
+2,2 s
+38
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden
+Scharfschütze
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+Zielmarkieru…
+aus der Fabrik
+weit und genau
+ÜBERSICHT
+## menue_r1_k01_p02
++
+1,3
+2,2 s
+41,8
+5
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Daran zu sehen: Doppelblitz
+Dazu immer: +15 % Leben, +10 % Schaden.
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Cyan · Takt
+Klarsicht
+Klarsicht. Jeder 4. Angriff löst doppelt aus: Der zweite Schuss folgt sofort.
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Rhythmus · überall
+Schaden
+Scharfschütze
+Sicht
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+Zielmarkieru…
+alle Stufe-3-Fähigkeiten
+aus der Fabrik
+nichts Neues gegen Panzer
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k01_p03
++
+1,3
+2,2 s
+5
+58,5
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Daran zu sehen: Rückstoß-Ruck am Gegner
+Dazu immer: +15 % Leben, +10 % Schaden.
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Kaliber
+Kaliber · überall
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Orange · Wucht
+Klarsicht
+Klarsicht. +40 % Schaden, Treffer werfen den Gegner 0,5 Felder zurück (große Gegner halb so weit).
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden
+Scharfschütze
+Sicht
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+Zielmarkieru…
+aus der Fabrik
+große Rudel
+weit und genau
+zähe Gegner, Linien
+ÜBERSICHT
+–
+## menue_r1_k01_p04
++
+1,3
+2,2 s
+41,8
+6
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Daran zu sehen: Betäubungssterne
+Dazu immer: +15 % Leben, +10 % Schaden.
+Durchschuss
+Festnageln, Linien
+Gegner
+Grund
+Irrtürmer
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Hellviolett · Stellung
+Klarsicht
+Klarsicht. +1 Reichweite, jeder 5. Schuss betäubt 0,6 s (denselben Gegner höchstens alle 3 s, große halb so lang).
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden
+Scharfschütze
+Sicht
+Sonde 7
+Späher
+Späher für den T…
+Späher · überall
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+Zielmarkieru…
+aus der Fabrik
+kein Extra-Schaden
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k01_p05
++
+1,3
+2,2 s
+41,8
+5
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Daran zu sehen: Visier-Linie vom Turm zum Ziel
+Dazu immer: +15 % Leben, +10 % Schaden.
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Stahlhell · Verbund
+Klarsicht
+Klarsicht. Stellung bis 2 Felder neben einem Turm: Der Turm beschießt das Ziel des Schützen mit dessen Reichweite (Funkturm: sein Bonus gilt für alle Stellungen, die der Schütze sieht).
+Kommandant Brakk
+Lanzenturm, Funkturm
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden
+Scharfschütze
+Sicht
+Sonde 7
+Späher
+Späher für den Turm · Verbund (Stellung am Turm)
+Späher für den T…
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+Zielmarkieru…
+aus der Fabrik
+ohne Turm in der Nähe
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k01_p06
++
+1,3
+2,2 s
+41,8
+5
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Der Schuss geht in gerader Linie durch alle Gegner.
+Durchschuss
+Einzelziele, verwinkelte Wege
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Rudel in geraden Gängen
+Schaden
+Scharfschütze
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 3 · Durchschuss · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Trifft
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Zielmarkieru…
+aus der Fabrik
+ganze Linie
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k01_p07
++
+1,3
+19–57
+5
+74,8
+Anführer
+Angriff
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Dauerstrahl
+Dauerstrahl auf ein Ziel; der Schaden wächst, solange er dranbleibt.
+Durchschuss
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Schaden/s
+Scharfschütze
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 3 · Laserstrahl · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Zielmarkieru…
+aus der Fabrik
+viele kleine Gegner
+weit und genau
+zähe Einzelziele
+ÜBERSICHT
+–
+## menue_r1_k01_p08
++
++40 % · 5 s
+0,99 s
+1,3
+16,7
+74,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Belagerungsturm, Fahnenträger, Sprenger – überall
+Besatzung
+Brakk-Modus
+Durchschuss
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Markiert
+Normalmodus
+Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch.
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rhythmus
+Rudel; eigener Schaden gering
+Schaden
+Scharfschütze
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 3 · Zielmarkierung · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Zielmarkieru…
+aus der Fabrik
+ganze Karte
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k01_p09
++
+2,2 s
+41,8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Daran zu sehen: Figur im Turm mit Turm-Symbol in Fabrikfarbe
+Durchschuss
+Formtürme, Verbund
+Gegner
+Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen).
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Platz
+Regeln
+Rhythmus
+Schaden
+Scharfschütze
+Schießt mit der Reichweite des Turms. Ihr Zeichen schwebt über ihm.
+Sonde 7
+Späher
+Späher für den T…
+St. 1
+Stufe 3 · Besatzung · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Wirkung
+Zielmarkieru…
+aus der Fabrik
+geht auf den Turm über
+im Turm
+ohne Turm wirkungslos
+unverwundbar
+weit und genau
+ÜBERSICHT
+–
+## menue_r1_k02
+1,2
+1,4
+1,4 s
+2 × 6,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Deckung: 40 % weniger Schaden.
+Fläche
+Flächenschaden
+Gegner
+Grund
+In der Stellung
+Ionisierung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle.
+Kommandant Brakk
+Leben
+Mit der Stufe-2-Karte Rückstoßdüse +1,8 Reichweite.
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stark gegen Rudel, schwach gegen einzelne zähe Gegner.
+Technogunner
+Tempo
+Trifft alle Gegner im Umkreis des Ziels.
+Truppen
+Was sie macht
+aus der Fabrik
+ÜBERSICHT
+Überladung
+## menue_r1_k02_p01
+1,2
+1,4
+1,4 s
+2 × 6,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Ionisierung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+Überladung
+## menue_r1_k02_p02
++
++1,8 Reichw.
+1,2
+1,4 s
+2 × 7,2
+2,6
+97,7
+Abpraller
+Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“).
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Daran zu sehen: Rückstoß-Ruck oder längerer Strahl
+Dazu immer: +15 % Leben, +10 % Schaden.
+Fläche
+Flächenschaden
+Gegner
+Gegner ins Feuer locken, Stellungen
+Grund
+Ionisierung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Hellviolett · Stellung
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Rückstoßdüse · überall
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Truppen
+aus der Fabrik
+in Stellung
+rutscht aus Heil- und Funkreichweite
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p03
++
+1,2
+1,4
+2 × 17,9
+2,6
+2,8 s
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Brandfeld, Abpraller, Besatzung
+Daran zu sehen: aufglühender Lauf vor dem Schuss
+Dazu immer: +15 % Leben, +10 % Schaden.
+Falle: Plasmagel
+Fläche
+Flächenschaden
+Gegner
+Grund
+Ionisierung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Orange · Wucht
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmagel (macht kaum Schaden)
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Schaden ×2,5, Pause ×2: seltener, dafür mit Wucht.
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+Überladung
+Überladung · überall
+–
+## menue_r1_k02_p04
++
+1,2
+1,4
+1,4 s
+2 × 7,2
+2,6
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Daran zu sehen: Ionen-Glimmen am Gegner
+Dazu immer: +15 % Leben, +10 % Schaden.
+Fläche
+Flächenschaden
+Gegner
+Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht).
+Grund
+Ionisierung
+Ionisierung · überall
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Cyan · Takt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 2 · 200 Budget · eine von vier Karten
+Team-Feuer auf einen Punkt
+Technogunner
+Tempo
+Truppen
+allein auf weiter Flur
+aus der Fabrik
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p05
++
+1,2
+1,4
+1,4 s
+2 × 7,2
+2,6
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Daran zu sehen: Plasmapfützen
+Dazu immer: +15 % Leben, +10 % Schaden.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Ionisierung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kennfarbe: Stahlhell · Verbund
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmaleitung · Verbund (Stellung am Turm)
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Beim Frostturm bremsen sie, beim Lanzenturm bilden sie eine Linie.
+Stufe 2 · 200 Budget · eine von vier Karten
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+neben Formtürmen
+ohne Turm in der Nähe
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p06
++
+1,2
+1,4 s
+2 × 7,2
+2 × 70 %
+2,6
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Das Geschoss springt nach dem Einschlag bis zu zweimal zum nächsten Gegner weiter.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Ionisierung
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+Sprünge
+St. 1
+Stufe 3 · Abpraller · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+aus der Fabrik
+enge Gänge, Trupps in Reihe
+weit verteilte Gegner
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p07
++
+1,2
+1,4 s
+2 × 7,2
+2,6
+3 s · 30 %/s
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Brennt mit 30 % des Einschlagschadens je Sekunde, 3 s lang.
+Checkpoints, Engstellen
+Der Einschlag brennt einige Sekunden nach und schädigt, wer hindurchläuft.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Ionisierung
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Nachbrand
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 3 · Brandfeld · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+aus der Fabrik
+schnelle Gegner
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p08
++
+1,2
+1,4 s
+2 × 1,8
+2,6
+45 % · 3 s
+97,7
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Bremst
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Ionisierung
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Nur aus der Stellung: kaum Schaden, aber alle Getroffenen werden einige Sekunden stark verlangsamt.
+Partner
+Passt schlecht zu: Überladung
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Regeln
+Reichweite
+Rückstoßdüse
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+Stufe 3 · Plasmagel · 450 Budget
+Sturm hinter der Fahnenspur
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+aus der Fabrik
+tötet allein nichts
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k02_p09
++
+1,2
+1,4 s
+2 × 7,2
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Besatzung
+Brakk-Modus
+Brandfeld
+Daran zu sehen: Figur im Turm mit Turm-Symbol in Fabrikfarbe
+Fläche
+Flächenschaden
+Formtürme, Verbund
+Gegner
+Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen).
+Grund
+Hinweis
+Ionisierung
+Irrtürmer
+Je Fabrik eine der vier Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmaleitung
+Plasmawerfer
+Platz
+Regeln
+Rückstoßdüse
+Schaden
+Scharfschütze
+Schießt mit der Reichweite des Turms. Ihr Zeichen schwebt über ihm.
+Sonde 7
+St. 1
+Stufe 3 · Besatzung · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+Trägt die Kennfarbe ihrer Stufe-2-Karte.
+Wirkung
+aus der Fabrik
+geht auf den Turm über
+im Turm
+ohne Turm wirkungslos
+unverwundbar
+ÜBERSICHT
+Überladung
+–
+## menue_r1_k03
+1,2 s
+2 × 18
+2,2
+3,5
+500
+500 · [8]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk
+Brakk-Modus
+Gegner
+Held, einmal pro Partie
+Holt Checkpoints 4-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Spiel
+Technogunner
+Tempo
+Truppen
+[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] klettert auf einen Erdwall und wieder herunter. Oben +1,5 Reichweite.
+[Q] sammelt Bodentruppen im Umkreis von 4 Feldern. Nochmal [Q] schickt sie zur Maus, 8 s lang schneller und mit mehr Feuertempo.
+[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie.
+ÜBERSICHT
+## menue_r1_k03_p01
+1,2 s
+2 × 18
+2,2
+3,5
+500
+500 · [8]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauen im Brakk-Modus
+Bauten
+Brakk
+Brakk-Modus
+Brakk-Modus (Startmenü)
+Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt.
+Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig.
+Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt.
+Fabriken haben keine eigenen Ausbauten. Jede weitere kostet nur 10 % mehr statt 25 %.
+Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“.
+Gegner
+Held, einmal pro Partie
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen.
+Sonde 7
+Spiel
+Technogunner
+Tempo
+Truppen
+[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab.
+[Entf] halten baut das Gebäude im Blick ab. [Z] nimmt das zuletzt Gebaute zurück (nur Bauphase, nicht in Befehl 24).
+ÜBERSICHT
+## menue_r1_k04
+0,1 s
+2,2
+3,5
+500
+500 · [8]
+6
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur von Sonde 7, einmal je Partie
+Fällt sie, kommt sie zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Maschinenpistole: viele kleine Schüsse.
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] Heilpuls (2,5 Felder): Verletzte +35 Leben, Unverletzte 6 s einen Schild (30). Pause 12 s.
+[Q] Schrotflinte: 6 s lang alle 0,8 s ein Kegel (3 Felder, 60°), 25 Schaden, stößt zurück. Pause 14 s.
+[R] Schweben, einmal je Runde: 10 s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (45 Schaden) auf die dichteste Gruppe.
+ÜBERSICHT
+## menue_r1_k05
+0,7 s
+18
+2,2
+4
+500
+500 · [8]
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur des Irrtürmers, einmal je Partie
+Fingerpistole: lila Energietropfen.
+Fällt er, kommt er zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause 6 s.
+[Q] Überladung: 0,6 s aufladen, dann 8 s doppelte Schussrate. Pause 16 s.
+[R] Großer Plop, einmal je Runde: 10 s lang alle PliPlops doppelt so schnell und weiter.
+ÜBERSICHT
+## menue_r1_k06
+0,9 s
+1,8
+150 · [8]
+3
+300
+8
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur von Paul, einmal je Partie
+Fällt er, kommt er zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin.
+Kommandant Brakk
+Leben
+Münzschnipsen: Goldmünzen, 8 Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +15 %.
+Normalmodus
+Paul
+Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (1,5 s).
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführer Paul (ab Runde 1, 150 Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] Koffer-Wurf: bis 4,5 Felder zur Maus, platzt in einen Münzregen – 45 Schaden im Umkreis von 1,3 Feldern, 3 Münzen Kleingeld. Pause 12 s.
+[Q] Schmiergeld: Gegner bis 2,2 Felder bleiben 3 s stehen (keine Eliten, keine Großen). Kostet 3 % des Budgets (mindestens 10). Paul redet sich raus: 2 s unverwundbar. Pause 16 s.
+[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg.
+ÜBERSICHT
+## menue_r1_k07
+1,5
+50
+Anführer
+Bauten
+Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik.
+Brakk-Modus
+Gegner
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie.
+Leben
+Normalmodus
+Paul
+Pilot
+Pilotenfabrik
+Plasmawerfer
+Regeln
+Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je 5 s.
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+Was er macht
+bemannt Batterien
+ÜBERSICHT
+## menue_r2_k00
++25 %
+2
+300
+50
+50 · [1]
+Anführer
+Ausbau
+Batterie
+Bauten
+Brakk-Modus
+Braucht als Ausgang ein freies Feld oder Tor direkt daneben. Ohne Ausgang (rotes Kreuz) besetzt sie nur direkt anliegende Stellungen.
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Hält bis zu 2 Truppen am Leben. Welche, wählst du in ihrem Fenster.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+Leben
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Sphären, Schleudern und Sprenger legen sie still. Nahkämpfer greifen sie nicht an.
+Stellung
+Stufe 1 (125): feste Truppe, dafür eine mehr.
+Stufe 2 (200) und Stufe 3 (450): siehe Reiter Truppen.
+Tor
+Truppen
+Truppenturm
+Versperrt den Weg wie ein Erdwall, aber nicht die Sicht.
+Wallpanzer
+Was sie macht
+baut Truppen
+jede weitere
+ÜBERSICHT
+## menue_r2_k01
+1
+10
+10 · [2]
+120
+5 je Runde
+Anführer
+Batterie
+Bauten
+Brakk-Modus
+Dazu 1 Stellung gratis – nicht genutzte werden angespart.
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Gegner nehmen den kürzesten freien Weg zur Basis. Erdwälle machen ihn länger.
+Geschützturm
+Heilturm
+Jede Bauphase ab Runde 1: 5 Erdwälle gratis – ungenutzte verfallen.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+Leben
+MG-Stellung
+Maustaste halten zieht eine Reihe. Während der Welle sind keine neuen Erdwälle möglich.
+Nachschub
+Normalmodus
+Nur ohne freien Weg reißen sie Erdwälle ein.
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Trägt Stellung, Turm, Tor, Wallpanzer und den Energieschild der Batterie.
+Wallpanzer
+Was er macht
+ab Runde
+lenkt den Gegnerweg
+ÜBERSICHT
+## menue_r2_k02
+1 Truppe
+1 je Runde
+25
+25 · [3]
+Anführer
+Auch in der Welle baubar, solange kein Gegner in der Nähe ist.
+Ausbau eines Erdwalls
+Batterie
+Bauten
+Brakk-Modus
+Dazu 1 Stellung gratis – nicht genutzte werden angespart.
+Eine Truppe schießt von oben über die verbundenen Erdwälle. Fremde Wallstücke versperren die Sicht.
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gefährlich sind Sphären, Schleudern, Rauch und Myr-Drohnen. Andere Nahkämpfer kommen nicht heran.
+Gegner
+Geschützturm
+Heilturm
+Jede Bauphase ab Runde 1: 5 Erdwälle gratis – ungenutzte verfallen.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kein Schuss zwischen Erdwällen hindurch, die sich nur an der Ecke berühren.
+Lanzenturm
+MG-Stellung
+Mehr Reichweite: Technogunner +1, Scharfschütze +1,5, Plasmawerfer +0.
+Nachschub
+Normalmodus
+Platz
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Wachposten: Auf einem Erdwall ohne Nachbarn +1 Reichweite.
+Wallpanzer
+Was sie macht
+ÜBERSICHT
+## menue_r2_k03
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau per Klick: Stufe 1 und 2 je eine von zwei Richtungen. Daraus folgt die Sonderform auf Stufe 3.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Besatzung
+Brakk-Modus
+Erdwall
+Fabrik
+Feuerstoß 6 s, dann 8 s Abkühlen. Ohne Ziel endet der Stoß nach 1 s und kühlt anteilig ab.
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+Nur mit Sonde 7: Jede Stellung ist ein MG-Nest. Es schießt, solange eine Truppe darin steht.
+Plasmawerfer: Stoßende: Plasma-Entladung um das letzte Ziel
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Scharfschütze: +1 Reichweite, zielt im Stoß auf das zäheste Ziel
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 2: +10 % Schaden, Elite: +40 % Schaden.
+Stufe-2-Karte wirkt auf die Nest-Schüsse wie beim Geschützturm.
+Stufen
+Technogunner: Stoß 2 s länger
+Tor
+Truppen
+Truppenturm
+Wachposten und Anhöhe geben auch dem Nest mehr Reichweite.
+Wallpanzer
+Was sie macht
+ÜBERSICHT
+## menue_r2_k03_p01
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Langer Gurt: Feuerstoß 50 % länger. (+ dichte Wellen · – lange Pause danach)
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+Schnellwechsel: Abkühlen 40 % kürzer. (+ viele kurze Gefechte · – kurzer Stoß)
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 1 · 50 Budget · eine von zwei
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k03_p02
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lafette: +1,5 Felder Reichweite. (+ lange Gänge, frühes Feuer · – kein Mehrschaden)
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Streuung: Treffer splittern: 40 % Schaden an alle im Umkreis von 0,6 Feldern. (+ Trupps im Gang · – einzelne Ziele)
+Stufe 2 · 100 Budget · eine von zwei
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k03_p03
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Hülsenregen: Leere Hülsen bleiben 6 s liegen. Wer darüberläuft, rutscht aus und steht 0,6 s. (+ Engstellen vor dem Nest, langer Stoß · – nur, wo das Nest hintrifft)
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+Sperrfeuer: Jeder Treffer bremst alle im Splitterkreis 1,2 s auf 60 % Tempo. (+ Rudel, Fahnensturm · – kein Mehrschaden)
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 3 nach Langer Gurt + Streuung · 225 Budget
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k03_p04
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kühlkreislauf: Dieses Nest und Nester bis 1,5 Felder daneben kühlen 30 % schneller ab (mit Funkturm in Reichweite doppelt). (+ Nester in einer Reihe · – kein Mehrschaden im Stoß)
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+Leuchtspur: Jeder 5. Schuss markiert sein Ziel: Alle Truppen treffen es härter. (+ zusammen mit Truppen, Stoß markiert oft · – allein wenig)
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 3 nach Langer Gurt + Lafette · 225 Budget
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k03_p05
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Ladeschuss: Alle 6 s ein Plasma-Mörser über die Mauer auf die dichteste Gruppe in Reichweite (vierfacher Schaden), auch beim Abkühlen. (+ Haufen hinter Wällen, Abkühlpausen · – verstreute Gegner)
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+Splittergurt: Wen das Nest tötet, zerplatzt: 60 % Schaden an alle im Umkreis von 1 Feld. (+ dichte Trupps · – zähe Einzelziele)
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 3 nach Schnellwechsel + Streuung · 225 Budget
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k03_p06
+0,2 s
+3
+50 / 100 / 225
+50 · [3]
+6 / 8 s
+9
+Anführer
+Ausbau – Stufe anklicken
+Ausguck: Sieht durch Rauch und trifft große Gegner (Belagerungsturm, Schwarmgeist …) 50 % härter. (+ Rauchwerfer, große Ziele · – Rudel)
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Im Stoß alle
+Karte anklicken · Mausrad scrollt · [I] schließt
+Langer Gurt+Lafette
+Langer Gurt+Streuung
+Lanzenturm
+MG-Stellung
+Nest
+Normalmodus
+PliPlop 3cK
+Railgun-Lauf: Schüsse durchschlagen alle in einer Linie und prallen einmal an einem Erdwall ab. (+ lange gerade Gänge · – verwinkelte Wege)
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schnellwechsel+Lafette
+Schnellwechsel+Streuung
+St. 1
+St. 2
+Stellung
+Stellung mit eigenem Ausbau (Sonde 7)
+Stoß / Abkühlen
+Stufe 3 nach Schnellwechsel + Lafette · 225 Budget
+Stufen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k04
+0,9 s
+16
+3
+3,5
+75
+75 · [4]
+Anführer
+Angriff alle
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung.
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Doppelschuss
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Heilturm
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Mit Truppen (Stufe 2 und 3)
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schießt schnell auf ein Ziel. Der Allrounder.
+Schildgenerator
+Schwere
+Späher für den Turm bis 2 Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite.
+St. 2
+Stellung
+Stellung bis 2 Felder daneben: Feuerleitung gibt gemeinsames Ziel und mehr Tempo, Plasmaleitung Pfützen bei Turmtreffern.
+Stützen
+T-Stück
+Tor
+Truppen
+Truppenturm
+Turm auf einem T-Stück
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k04_p01
+0,9 s
+16
+3
+3,5
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Doppelschuss
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schwere
+St. 2
+Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder.
+Stellung
+Stufe 2 · 125 Budget
+Stützen
+T-Stück
+Tor
+Truppen
+Truppenturm
+Turm auf einem T-Stück
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k04_p02
++
+0,9 s
+16
+3
+3,5
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Doppelschuss
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schwere
+St. 2
+Stellung
+Stufe 3 · Doppelschuss · 300 Budget
+Stärken und Schwächen
+Stützen
+T-Stück
+Tor
+Trifft zwei Gegner zugleich.
+Truppen
+Truppenturm
+Turm auf einem T-Stück
+Wallpanzer
+gegen Rudel
+nicht stärker gegen einzelne zähe Gegner
+ÜBERSICHT
+–
+## menue_r2_k04_p03
++
+0,9 s
+16
+3
+3,5
+55 statt 22 Schaden, dafür alle 1,1 Sekunden.
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Doppelschuss
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Schwere
+St. 2
+Stellung
+Stufe 3 · Schwere Munition · 300 Budget
+Stärken und Schwächen
+Stützen
+T-Stück
+Tor
+Truppen
+Truppenturm
+Turm auf einem T-Stück
+Wallpanzer
+gegen Belagerungsturm und Sphären
+schwach gegen Hunderudel
+ÜBERSICHT
+–
+## menue_r2_k05
+3
+4
+75
+75 · [4]
+Anführer
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung.
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Gut gegen Fahnenträger und schnelle Rudel.
+Heilturm
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kein Schaden, aber sein Frostpuls bremst alle Gegner in Reichweite und Sicht 1,6 Sekunden auf 65 % Tempo.
+Lange Ecke
+Lange Ecke: Der Turm steht im Knick, beide Arme sind mindestens 2 Erdwälle lang.
+Lanzenturm
+MG-Stellung
+Mit Truppen (Stufe 2 und 3)
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schockfrost
+Sprödes
+Späher für den Turm bis 2 Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite.
+St. 2
+Stellung
+Stellung bis 2 Felder daneben: Feuerleitung gibt gemeinsames Ziel und mehr Tempo, Plasmaleitung Pfützen bei Turmtreffern.
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer langen Ecke
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k05_p01
+3
+4
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo.
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lange Ecke
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schockfrost
+Sprödes
+St. 2
+Stellung
+Stufe 2 · 125 Budget
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer langen Ecke
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k05_p02
++
+3
+4
+75
+75 · [4]
+Alle 6 Sekunden friert er die Gegner im Umkreis 0,5 Sekunden komplett ein.
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lange Ecke
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schockfrost
+Sprödes
+St. 2
+Stellung
+Stufe 3 · Schockfrost · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer langen Ecke
+Wallpanzer
+dazwischen nur der normale Puls
+stoppt den Fahnensturm
+ÜBERSICHT
+–
+## menue_r2_k05_p03
++
+3
+4
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Gegner, die er bremst, nehmen 15 % mehr Schaden von allem.
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lange Ecke
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schockfrost
+Sprödes
+St. 2
+Stellung
+Stufe 3 · Sprödes Eis · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer langen Ecke
+Wallpanzer
+nutzlos ohne Schützen in der Nähe
+stark neben Lanze und Stellungen
+ÜBERSICHT
+–
+## menue_r2_k06
+2,5
+4
+75
+75 · [4]
+Anführer
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Heilturm
+Je mehr Stellungen im Umkreis, desto mehr lohnt er sich.
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kreuzung
+Lanzenturm
+MG-Stellung
+Mit Truppen (Stufe 2 und 3)
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+Peilsender
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schießt nicht selbst. Truppen in Stellungen im Umkreis feuern 25 % schneller.
+Schildgenerator
+Späher für den Turm bis 2 Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite.
+St. 2
+Stellung
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Kreuzung
+Verstärker
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k06_p01
+2,5
+4
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller.
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kreuzung
+Lanzenturm
+MG-Stellung
+Normalmodus
+Peilsender
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stufe 2 · 125 Budget
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Kreuzung
+Verstärker
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k06_p02
++
+2,5
+4
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kreuzung
+Lanzenturm
+MG-Stellung
+Normalmodus
+Peilsender
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stellungen im Umkreis feuern 40 % statt 30 % schneller.
+Stufe 3 · Verstärker · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Kreuzung
+Verstärker
+Wallpanzer
+hilft nicht gegen Rauch
+reiner Schadensbonus
+ÜBERSICHT
+–
+## menue_r2_k06_p03
++
+2,5
+4
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kreuzung
+Lanzenturm
+MG-Stellung
+Normalmodus
+Peilsender
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stufe 3 · Peilsender · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht).
+Truppenturm
+Turm auf einer Kreuzung
+Verstärker
+Wallpanzer
+gegen Rauchwerfer
+kein zusätzliches Tempo
+ÜBERSICHT
+–
+## menue_r2_k07
+4
+4 s
+45
+6
+75
+75 · [4]
+Am stärksten an langen, geraden Gängen.
+Anführer
+Angriff alle
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung.
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Doppelstrahl
+Durchschlag
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Heilturm
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klammer
+Klammer: drei Erdwälle in einer Linie, an beiden Enden biegt die Mauer zur selben Seite ab (⊐). Der Turm steht in der Mitte.
+Langsamer, schwerer Strahl: trifft alles in gerader Linie.
+Lanzenturm
+MG-Stellung
+Mit Truppen (Stufe 2 und 3)
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Späher für den Turm bis 2 Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite.
+St. 2
+Stellung
+Stellung bis 2 Felder daneben: Feuerleitung gibt gemeinsames Ziel und mehr Tempo, Plasmaleitung Pfützen bei Turmtreffern.
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Klammer
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k07_p01
+4
+4 s
+45
+6
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Doppelstrahl
+Durchschlag
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klammer
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+St. 2
+Stellung
+Stufe 2 · 125 Budget
+Stärkerer Strahl: 80 statt 45 Schaden.
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Klammer
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k07_p02
++
+4
+4 s
+45
+6
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Der Strahl geht durch Erdwälle und reicht 8 Felder, dafür alle 5 Sekunden.
+Doppelstrahl
+Durchschlag
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klammer
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+St. 2
+Stellung
+Stufe 3 · Durchschlag · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Klammer
+Wallpanzer
+feuert seltener
+trifft auch den Gang dahinter
+ÜBERSICHT
+–
+## menue_r2_k07_p03
++
+4
+4 s
+45
+6
+75
+75 · [4]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Doppelstrahl
+Durchschlag
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klammer
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+St. 2
+Stellung
+Stufe 3 · Doppelstrahl · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf einer Klammer
+Wallpanzer
+Zwei Strahlen kurz hintereinander.
+mehr Schaden im langen Gang
+nicht breiter, nicht weiter
+ÜBERSICHT
+–
+## menue_r2_k08
+0,8 s
+100 · [9]
+100, dann ×2
+2
+8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Braucht keine Stützen: Sprenger legen ihn nicht still.
+Breitwalze
+Dazu ein Nebenpfad bis Stufe 2 (120 / 240): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu.
+Der erste kostet 100, jeder weitere doppelt so viel wie der vorige (100 / 200 / 400 …), ohne Obergrenze. Beim Abriss zählt, was dieser gekostet hat.
+Einzelwall
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Gesicht
+Grund
+Heilturm
+Kampfgestell
+Karte anklicken · Mausrad scrollt · [I] schließt
+Karussell
+Lanzenturm
+MG-Stellung
+Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht.
+Normalmodus
+Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, der erste für 100, jeder weitere doppelt so teuer, ohne Obergrenze. Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2.
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)
+Schaden
+Schildgenerator
+Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X.
+Stellung
+Stufe 2 wählt den Hauptpfad (80), Stufe 3 und 4 verstärken ihn (160 / 320).
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k08_p01
++
+0,8 s
+100 · [9]
+100, dann ×2
+2
+8
+Als Nebenpfad 1: Doppellauf: jeder Schuss geht doppelt – der zweite auf ein anderes Ziel.
+Als Nebenpfad 2: + Rammsporn: alle 3 s 30 Schaden und Stoß an Nahkämpfern direkt daneben.
+Anführer
+Angriff alle
+Angriff: Doppellauf, dann Rammsporn und Raketenkapsel.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Breitwalze
+Einzelwall
+Einzelziele, Trupps am Rand
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kampfgestell
+Karte anklicken · Mausrad scrollt · [I] schließt
+Karussell
+Lanzenturm
+MG-Stellung
+Massen auf Abstand
+Normalmodus
+Pfad Kampfgestell
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)
+Schaden
+Schildgenerator
+Stellung
+Stufe 2: Doppellauf: zwei Schüsse zu je 10 Schaden alle 0,5 s, Reichweite 3.
+Stufe 3: + Rammsporn: Nahkämpfer direkt neben ihm bekommen alle 3 s einen Stoß (30 Schaden, 0,6 Felder zurück).
+Stufe 4: + Raketenkapsel: alle 6 s vier kleine Raketen auf verschiedene Ziele (je 20 Schaden, kleine Fläche).
+Stärken und Schwächen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+–
+## menue_r2_k08_p02
++
+0,8 s
+100 · [9]
+100, dann ×2
+2
+8
+Als Nebenpfad 1: Holo-Reiter: schießt zusätzlich wie die nächste eigene Truppe bis 3 Felder (70 %).
+Als Nebenpfad 2: + Projektor-Ring: die Stufe-2-Karte der kopierten Truppe wirkt mit.
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Breitwalze
+Einzelwall
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kampfgestell
+Karte anklicken · Mausrad scrollt · [I] schließt
+Karussell
+Lanzenturm
+MG-Stellung
+Normalmodus
+Pfad Karussell
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)
+Schaden
+Schildgenerator
+Stellung
+Stufe 2: Sattel + Holo-Reiter: schießt wie die nächste eigene Truppe bis 3 Felder (70 % Schaden und Takt); ohne Truppe Grundwerte.
+Stufe 3: + Projektor-Ring: auch die Stufe-2-Karte der kopierten Truppe wirkt.
+Stufe 4: Doppelsattel: zwei Reiter, zwei verschiedene Truppenarten.
+Stärken und Schwächen
+Tor
+Truppe kopieren: Ein Holo-Reiter kopiert die nächste eigene Truppe (bis 3 Felder).
+Truppen
+Truppenturm
+Wallpanzer
+allein (nur Grundwerte)
+neben starken Truppen
+ÜBERSICHT
+–
+## menue_r2_k08_p03
++
+0,8 s
+100 · [9]
+100, dann ×2
+2
+8
+Als Nebenpfad 1: Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben, fällt er: K.o. bis Rundenende).
+Als Nebenpfad 2: + Zahnräder: 15 Schaden je Sekunde an Gegnern direkt daneben (400 Leben).
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Breitwalze
+Einzelwall
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Halten: Nahkämpfer bleiben an ihm hängen wie an einer Truppe.
+Heilturm
+Kampfgestell
+Karte anklicken · Mausrad scrollt · [I] schließt
+Karussell
+Lanzenturm
+MG-Stellung
+Nahkämpfer, Engstellen
+Normalmodus
+Pfad Breitwalze
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)
+Schaden
+Schildgenerator
+Springer, Fernkämpfer
+Stellung
+Stufe 2: Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben; fällt er, ist er bis Rundenende K.o.).
+Stufe 3: + Profil-Zahnräder: 15 Schaden je Sekunde an Gegnern direkt neben ihm (400 Leben).
+Stufe 4: + schwere Kanone oben: alle 2,5 s ein Schuss mit 60 Schaden auf 0,6 Felder (500 Leben).
+Stärken und Schwächen
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+–
+## menue_r2_k09
+2
+3
+75
+75 · [4]
+Anführer
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind.
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Heilturm
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach.
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schneller
+Schwere
+St. 2
+Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt.
+Stellung
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf Zwei Nachbarwälle
+Wallpanzer
+Was er macht
+Zwei Nachbarwälle
+ÜBERSICHT
+## menue_r2_k09_p01
+2
+2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite.
+3
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schneller
+Schwere
+St. 2
+Stellung
+Stufe 2 · 125 Budget
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf Zwei Nachbarwälle
+Wallpanzer
+Zwei Nachbarwälle
+ÜBERSICHT
+## menue_r2_k09_p02
++
+2
+3
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schneller
+Schwere
+St. 2
+Stellung
+Stufe 3 · Schneller Nachschub · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf Zwei Nachbarwälle
+Wallpanzer
+Werkschutz kommt doppelt so schnell nach.
+Zwei Nachbarwälle
+lange Gefechte, viele Verluste
+nicht stärker, solange keiner fällt
+ÜBERSICHT
+–
+## menue_r2_k09_p03
++
+2
+3
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Engstellen, Nahkämpfer
+Erdwall
+Fabrik
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+Schneller
+Schwere
+St. 2
+Stellung
+Stufe 3 · Schwere Rüstung · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Truppen
+Truppenturm
+Turm auf Zwei Nachbarwälle
+Wallpanzer
+Werkschutz hat beim Ausfall 60 % mehr Leben.
+Zwei Nachbarwälle
+kommt nicht schneller nach
+ÜBERSICHT
+–
+## menue_r2_k10
+2
+2,5
+75
+75 · [4]
+Anführer
+Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.
+Erdwall
+Fabrik
+Feldlazarett
+Form
+Frostturm
+Funkturm
+Für alle Türme
+Gegner
+Geschützturm
+Grund
+Heilturm
+Instandsetzung
+Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Myr-Drohnen legen ihn bis zum Rundenende lahm.
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schießt nicht. Heilt alle 2 Sekunden eigene Truppen im Umkreis um 8 Leben.
+Schildgenerator
+St. 2
+Stellung
+Stützen
+Tor
+Treppe
+Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Weitere Erdwälle stören nicht, solange keine andere Form passt.
+Truppen
+Truppenturm
+Turm auf einer Treppe
+Wallpanzer
+Was er macht
+Wer überlebt, muss nicht nachgebaut werden.
+ÜBERSICHT
+## menue_r2_k10_p01
+2
+2,5
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Feldlazarett
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilt mehr: 14 statt 8 Leben.
+Heilturm
+Instandsetzung
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stufe 2 · 125 Budget
+Stützen
+Tor
+Treppe
+Truppen
+Truppenturm
+Turm auf einer Treppe
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k10_p02
++
+2
+2,5
+75
+75 · [4]
+Anführer
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Feldlazarett
+Form
+Frostturm
+Funkturm
+Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – einmal pro Runde.
+Gegner
+Geschützturm
+Grund
+Heilturm
+Instandsetzung
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stufe 3 · Feldlazarett · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Treppe
+Truppen
+Truppenturm
+Turm auf einer Treppe
+Wallpanzer
+nur einmal pro Runde
+spart teure Truppen
+ÜBERSICHT
+–
+## menue_r2_k10_p03
++
+2
+2,5
+75
+75 · [4]
+Anführer
+Antwort auf den Belagerungsturm
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Feldlazarett
+Form
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Instandsetzung
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Reichweite
+Schildgenerator
+St. 2
+Stellung
+Stufe 3 · Instandsetzung · 300 Budget
+Stärken und Schwächen
+Stützen
+Tor
+Treppe
+Truppen
+Truppenturm
+Turm auf einer Treppe
+Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 8 Sekunden wieder.
+Wallpanzer
+kein Bonus für Truppen
+ÜBERSICHT
+–
+## menue_r2_k11
+1
+150
+150 · [4]
+2–36 Felder
+40 %
+Anführer
+Ausbau: größeren Ring bauen, alten abreißen. Der Generator bleibt, die Kuppel wächst mit.
+Batterie
+Bauten
+Brakk-Modus
+Bricht der Ring, erlischt sie, bis er wieder geschlossen ist. Je Zitadelle ein Generator.
+Dagegen spricht
+Erdwall
+Fabrik
+Felder
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Großbau in einer Zitadelle
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Schutz
+Seine Kuppel reicht ein Feld über den Ring hinaus. Truppen darunter nehmen 40 % weniger Schaden.
+Steine prallen an ihr ab. Schleudern und Rauchwerfer suchen sich Ziele außerhalb.
+Stellung
+Stufe I: bis 2×2 Felder innen (8 Erdwälle). Stufe II: bis 4×4 (16). Stufe III: bis 6×6 (24), ab Welle 10.
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+Was er macht
+Zitadelle
+Zitadelle: freie Felder, rundum von Erdwällen eingeschlossen (Tore zählen mit, Ecken sind egal). [4] auf ein Feld darin baut den Generator.
+teuer, bindet Platz und Erdwälle
+ÜBERSICHT
+–
+## menue_r2_k12
+30
+30 · [7]
+Anführer
+Ausbau eines Erdwalls
+Batterie
+Bauten
+Brakk-Modus
+Die erste Sprengung reißt nur den Wallpanzer weg. Erst die zweite trifft den Erdwall.
+Erdwall
+Fabrik
+Frostturm
+Funkturm
+Gegner
+Geht zusammen mit Stellung, Turm und Tor.
+Geschützturm
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Sprengungen in die Tiefe enden an ihm.
+Stellung
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+Was er macht
+ÜBERSICHT
+## menue_r2_k13
+40
+40 · [6]
+Anführer
+Ausbau eines Erdwalls
+Batterie
+Bauten
+Brakk-Modus
+Direkt an einer Fabrik ist es ihr Ausgang.
+Durchgang nur für eigene Truppen. Für Gegner ein Erdwall.
+Erdwall
+Fabrik
+Fabriken lassen sich damit in einer Zitadelle einschließen.
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Heilturm
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kürzere Wege für deine Truppen zum Abfangen und zu Checkpoints.
+Lanzenturm
+MG-Stellung
+Normalmodus
+PliPlop 3cK
+Preis
+Regeln
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+Was es macht
+ÜBERSICHT
+## menue_r2_k14
+0,8
+250 · [5]
+250, +20 %
+3 Piloten
+40
+5 s
+8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Ausbau: ein Hauptpfad bis Stufe 3, ein zweiter Pfad bis Stufe 2 (120 / 240).
+Batterie
+Bauten
+Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik.
+Brakk-Modus
+Erdwall
+Fabrik
+Feuert nur, solange alle 3 Plätze mit Piloten besetzt sind.
+Fläche
+Folge
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+Piloten
+PliPlop 3cK
+Plätze
+Preis
+Railgun mit Pilotenfabrik
+Regeln
+Reichweite
+Schaden
+Schießt weit, über Erdwälle hinweg und mit Flächenschaden.
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+Was sie macht
+ÜBERSICHT
+## menue_r2_k14_p01
++
+0,8
+1 · Schwere Ladung (100): +40 % Schaden, größere Fläche, bläst Rauch weg.
+2 · Von oben (200): Ignoriert Panzer und Frontschild.
+250 · [5]
+250, +20 %
+3 Piloten
+3 · Schwerstes Kaliber (450): Schaden ×1,8, größere Fläche, betäubt kurz.
+40
+5 s
+8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Fläche
+Folge
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+Panzer, Gruppen  – Verstreute
+Piloten
+PliPlop 3cK
+Plätze
+Preis
+Railgun mit Pilotenfabrik
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k14_p02
++
+0,8
+1 · Schnelllader (100): 25 % schneller.
+2 · Ladesystem (200): Lädt 3 Schüsse vor, Salve bei Kontakt.
+250 · [5]
+250, +20 %
+3 Piloten
+3 · Feuerwalze (450): 3 Nachschläge den Weg entlang, Furche bremst.
+40
+5 s
+8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Brakk-Modus
+Erdwall
+Fabrik
+Feuerfolge
+Fläche
+Folge
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Normalmodus
+Piloten
+PliPlop 3cK
+Plätze
+Preis
+Railgun mit Pilotenfabrik
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Viele Trupps, lange Gänge  – Einzelziele
+Wallpanzer
+ÜBERSICHT
+## menue_r2_k14_p03
++
+0,8
+1 · Funker (100): Markiert: +15 % Schaden von allen. Reservepilot.
+2 · Spähdrohne (200): Drohne späht bis 4 Felder voraus.
+250 · [5]
+250, +20 %
+3 Piloten
+3 · Schildtrupp (450): Energieschild, lädt in der Welle nach.
+40
+5 s
+8
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Batterie
+Bauten
+Bodenpersonal
+Brakk-Modus
+Erdwall
+Fabrik
+Fläche
+Folge
+Frostturm
+Funkturm
+Gegner
+Geschützturm
+Grund
+Heilturm
+Kaliber
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm
+MG-Stellung
+Mit Türmen und Truppen  – Allein
+Normalmodus
+Piloten
+PliPlop 3cK
+Plätze
+Preis
+Railgun mit Pilotenfabrik
+Regeln
+Reichweite
+Schaden
+Schildgenerator
+Stellung
+Tor
+Truppen
+Truppenturm
+Wallpanzer
+ÜBERSICHT
+## menue_r3_k00
++
+15
+150
+20 %
+75 % zurück
+Ab Runde 5 Zinsen nur im Anteil der Checkpoints, die dir gehören.
+Abriss
+Abriss (Rechtsklick): Neues aus dieser Bauphase gibt alles zurück, Älteres 75 %.
+Am Rundenende
+Anführer
+Ausgaben
+Bauten
+Beute: Besiegte Gegner legen ihre Prämie × 1,5 hinein, Klone nichts. Jedes verlorene Leben kostet 10 % davon, höchstens 50 %.
+Brakk-Modus
+Budget
+Checkpoints
+Dazu 1 Stellung gratis – nicht genutzte werden angespart.
+Ein verlorenes Leben kostet Beute und Zinsen dieser Runde.
+Gegner
+Jede Bauphase ab Runde 1: 5 Erdwälle gratis – ungenutzte verfallen.
+Jede weitere Fabrik kostet 25 % mehr als die vorige.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Zinsen in einer Runde mit verlorenem Leben.
+Leben
+Nachschub
+Normalmodus
+Polster halten: Die ersten 100 bringen die höchsten Zinsen.
+Regeln
+Start
+Tipp
+Truppen
+Verhalten
+Zinsen auf den Kontostand: 20 % auf die ersten 100, 10 % bis 200, 5 % bis 400, darüber 1 %.
+Zinsen bis
+Zone und HQ
+Zuletzt der Rundenwert: 150 je Runde (Runde 20: 200).
+woher das Geld kommt
+ÜBERSICHT
+–
+## menue_r3_k01
+2 (St. 1: 3)
+5 je Fabrik
+5 s
+Am Rundenende verlassen Truppen ohne Ziel ihre Stellung und jagen die letzten Gegner.
+Anführer
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Durchgebrochene Gegner verfolgen sie nicht. Dafür brauchst du Stellungen und Türme weiter hinten.
+Endkampf
+Freie Stellungen füllen sich von selbst, solange der Weg frei ist.
+Fällt eine Truppe, baut ihre Fabrik nach 5 s kostenlos eine neue.
+Gegner
+Im Kampf
+In der Stellung schießen sie über die verbundenen Erdwälle, am Boden fangen sie Gegner ab.
+Je verlorenem Checkpoint holt ihn eine Bodentruppe zurück.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel.
+Nachbau
+Nachschub
+Normalmodus
+Regeln
+Sie treffen nur Gegner in Reichweite und Sicht. Wen zuerst, stellst du an der Fabrik ein (Zielwahl).
+Stellungen zuweisen: Fabrik anklicken, Maustaste halten und auf die Stellung ziehen.
+Tipp
+Truppen
+Verhalten
+Zone und HQ
+je Fabrik
+so entscheiden deine Truppen selbst
+ÜBERSICHT
+## menue_r3_k02
+3 s
+4 s
+Anführer
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Der Gegnerweg führt durch beide, einnehmbar sind sie ab Runde 5. Ihre Lage und die der Basis wechseln von Partie zu Partie.
+Eine Bodentruppe holt ihn zurück, aber nur während der Welle und kurz danach.
+Einnahme
+Gegner
+Gegner bleiben stehen, bis sie ihn eingenommen haben. Dann startet die nächste Welle dort.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kein Gold, aber ab Runde 5 gibt es Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören.
+Normalmodus
+Regeln
+Truppen
+Verhalten
+Zinsen
+Zone und HQ
+Zurück
+ab Runde 5
+nur Anteil
+zwei Fahnen auf dem Gegnerweg
+ÜBERSICHT
+## menue_r3_k03
+1500
+2 Felder
+Abstand
+Anführer
+Ausgefallene Gebäude laufen im Gegenangriff nach einiger Zeit wieder an.
+Bauen und Ausbauen geht weiter, nur keine neuen Erdwälle.
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Deine Truppen halten Abstand zu ihr.
+Gegner
+Gegner kommen dann ohne Ende. Je Fabrik kämpfen bis zu 5 Truppen, nur eine bleibt in Stellung.
+HQ-Leben
+In der Zone kannst du nicht bauen. Bis zur letzten Runde schützt sie ein Schild.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Regeln
+Runde 20
+Runde 20: Nach der Welle fällt der Schild, und der Gegenangriff beginnt. Das HQ muss fallen.
+Truppen
+Verhalten
+Zone und HQ
+die drei linken Spalten
+ÜBERSICHT
+## menue_r4_k00
+Alle Bauwerke, alle Türme
+Anführer
+Anführer Brakk
+Anführer Irrtür…
+Anführer Paul
+Anführer Sonde 7
+Bauten
+Brakk
+Brakk-Modus
+Das Spiel ohne Sonderregeln
+Die Figur Brakk gibt es einmal je Partie.
+Fabriken und Türme bis Stufe 3
+Figur Brakk mit Klonmaschine
+Figur [8]
+Gegner
+Gratis-Wälle, -Stellung je Runde
+Im Einzelnen
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine: der Allrounder
+Kommandant des Technoclans – der Grundmodus.
+Nachteile
+Normalmodus
+Perks
+Rangliste
+Regeln
+Truppen
+ja
+ÜBERSICHT
+## menue_r4_k01
+7 Erdwälle je Runde
+Anführer
+Anführer Brakk
+Anführer Irrtürmer
+Anführer Irrtür…
+Anführer Paul
+Anführer Sonde 7
+Bauten
+Besatzung: Stufe 1 1 Technogunner + 1 Pilot, Stufe 2 2 + 1, Kaserne 5 + 1.
+Brakk-Modus
+Figur Irrtürmer
+Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop.
+Figur [8]
+Frostturm A · Kryo-Kern: Stirbt ein gebremster Gegner in Reichweite, friert alles bis 1 Feld um ihn 1 s ein – das kettet weiter (je Gegner höchstens alle 3 s). (Stufe 3: Schockfrost und Sprödes Eis bleiben)
+Frostturm B · Gletscher: Bremst nicht mehr. Alle 12 s wächst vor der Spitze der Gegner ein Eisblock, der den Weg wie ein Erdwall lenkt (8 s, höchstens 2). (Stufe 3: Schockfrost und Sprödes Eis entfallen)
+Funkturm A · Kommandozentrale: Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +20 % Schaden bzw. Wirkung. (Stufe 3: Verstärker und Peilsender bleiben)
+Funkturm B · Störsender: Bufft nicht mehr. Alle 9 s laufen alle Gegner im Umkreis 2 s rückwärts; Bosse, Eliten, Belagerungsturm und Schwarmgeist nur auf 50 % gebremst. (Stufe 3: Verstärker und Peilsender entfallen)
+Gegner
+Geschützturm A · Gatling-Kranz: Alle 0,3 s auf jeden Gegner in Reichweite zugleich, 6 Schaden je Gegner. (Stufe 3: Doppelschuss entfällt (trifft ohnehin alle), Schwere Munition: ×1,6 Schaden, alle 0,45 s)
+Geschützturm B · Kratermacher: Alle 8 s ein Schuss auf die dichteste Gruppe bis 14 Felder, 140 Schaden in 1,5 Feldern. Der Einschlag wird 10 s zum Krater, wenn der Weg offen bleibt. (Stufe 3: Doppelschuss und Schwere Munition entfallen)
+Heilturm A · Wiederaufbereiter: Fällt eine Truppe im Umkreis, steht sie sofort mit halbem Leben wieder auf (je Truppe alle 10 s). Lahmgelegte Türme im Umkreis laufen sofort wieder. (Stufe 3: Feldlazarett bleibt zusätzlich, Instandsetzung bleibt (wird vom sofortigen Wiederanlauf überholt))
+Heilturm B · Entzugspuls: Heilt nicht mehr. Jeder Puls (2 s) nimmt allen Gegnern im Umkreis 12 Leben und verteilt sie als Schild auf Truppen und Türme (je bis 40, bis Rundenende). (Stufe 3: Feldlazarett bleibt, Instandsetzung entfällt)
+Höchstens 2 Stufe-4-Türme je Turmart.
+Höchstens 4 Fabriken
+Im Einzelnen
+Ingenieur, der auf Türme setzt.
+Irrtürmer
+Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er.
+Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lanzenturm A · Orbitallanze: Dazu alle 15 s ein Schlag von oben auf den Gegner mit dem meisten Leben (ganze Karte), 300 Schaden – Eliten und Bosse höchstens 20 %. (Stufe 3: Durchschlag und Doppelstrahl bleiben (die Strahlen laufen weiter))
+Lanzenturm B · Laserzaun: Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 40 Schaden je Sekunde im Strahl, blockiert nicht. (Stufe 3: Durchschlag: Zaun bis 8 Felder weit; Doppelstrahl entfällt)
+Nachteile
+Normalmodus
+Perks
+PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze.
+Rangliste
+Regeln
+Stufe 4: Turm verwandeln
+Stufe 4: Verwandlungen (A/B je Turm)
+Truppen
+Truppenturm
+Truppenturm A · Kaserne: 5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück. (Stufe 3: Schneller Nachschub und Schwere Rüstung bleiben)
+Truppenturm B · Wandelturm: Wird ein Checkpoint bis 8 Felder bedroht, löst er sich vom Wall und stapft als Koloss hin (halbes Truppentempo), kämpft mit seinen Läufen und kehrt danach zurück. Fällt er, steht er nächste Runde wieder da. (Stufe 3: Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben)
+Truppenturm und PliPlop 3cK
+Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle.
+Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.
+Turm-Stufen 25 % billiger
+Türme schießen auch ohne Stütze
+Werkstatt-Pilot (75, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis 4 Felder, lahme laufen nach 5 s wieder, sonst heilt er 10 je Sekunde.
+ja
+ÜBERSICHT
+## menue_r4_k02
+Anführer
+Anführer Brakk
+Anführer Irrtür…
+Anführer Paul
+Anführer Sonde 7
+Auch eine spezialisierte Fabrik hält nur 1 Truppe.
+Ausbau gleich auf Stufe 2
+Bauten
+Brakk-Modus
+Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit.
+Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.
+Elite-Truppen auf Stufe 4
+Fabrik-Stufen 25 % billiger
+Fabriken zum halben Preis
+Figur Sonde 7
+Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben.
+Figur [8]
+Gegner
+Im Einzelnen
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50.
+Kein Schildgenerator
+Keine Gratis-Stellung
+MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s).
+MG-Stellung mit Ausbau
+Nachteile
+Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller.
+Normalmodus
+Nur 1 Truppe je Fabrik
+Perks
+Rangliste
+Regeln
+Setzt auf Infanterie und MG-Nester.
+Sonde 7
+Truppen
+Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).
+Türme: nur Funk und Heil (Stufe 3)
+Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3.
+ja
+ÜBERSICHT
+## menue_r4_k03
+10 statt 15 Leben
+Abzocker (Bauchtasche + Sonnenbrille): Mautstelle kassiert doppelt.
+Anführer
+Anführer Brakk
+Anführer Irrtür…
+Anführer Paul
+Anführer Sonde 7
+Aufträge (ab Runde 2)
+Aufträge und Beförderungen
+Bauchtasche (Trinkgeld): Kleingeld ist doppelt so viel wert, Paul greift es von weiter weg.
+Baulöwe (Warnweste + Bauplan-Rucksack): Jede Bauphase ein Glitzer-Staub.
+Bauplan-Rucksack (Großbaustelle): Jede Bauphase 3 Gratis-Erdwälle mehr.
+Bauten
+Bling (Patronengurt + Golduhr): Goldene Munition zählt das Sparschwein mit.
+Brakk-Modus
+Deals mit Haken strafen
+Die Bauten steigen mit Pauls Titel: Stufe 2 als Werkstudent, Stufe 3 als Teamleiter.
+Durchbruch: −3 % Budget
+Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks.
+Figur Paul
+Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie).
+Figur [8]
+Gegner
+Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +20 % Schaden.
+Goldene Munition
+Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart.
+Goldkoffer (Kofferträger): Koffer-Wurf: 30 % größerer Münzregen und 2 Münzen mehr.
+Goldkrawatte (Großkunde): Aufträge zahlen 25 % mehr Gold.
+Golduhr (Zinseszins): Jeder Zinssatz +3 Prozentpunkte.
+Herz-Pflaster (Lebensversicherung): Sofort +2 Leben, und Paul darf 2 Leben mehr haben.
+Hochstapler (Goldkrawatte + Wettschein-Bündel): Kettenwette: Faktor +0,5.
+Im Einzelnen
+Inkassobüro (90) → Inkasso-Kanzlei → Gerichtsvollzieher: Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts.
+Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden.
+Kapselautomat (120) → Kapselturm → Gacha-Palast: Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Karte hinterm Ohr (Mischmeister): Einmal je Bauphase gratis neu mischen – und neu Gemischtes ist öfter selten.
+Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten.
+Kredithai (100) → Pfandhaus → Privatbank: Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.
+Leicht (ab Runde 2, Lohn 25 % des Rundenbonus): Mauerbau, Wachdienst, Kleiner Einkauf, Modernisierung, Notgroschen, Saubere Arbeit, Umleitung, Feuerschutz, Schräglage
+Mautstelle (110) → Schranke → Zollstation: Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache).
+Nachteile
+Normal (ab Runde 3, Lohn 50 % des Rundenbonus): Gründerzeit, Turmfieber, Gut gepanzert, Großeinkauf, Abrissbirne (Pflicht), Sparverbot (Pflicht), Neuordnung, Mitarbeiter des Monats, Volle Besatzung, Standhaft, Turmzwillinge, Kuschelecke, Monokultur
+Normalmodus
+Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)
+Outfit-Kombinationen
+Patronengurt (Goldene Kugeln): Goldene Munition wirkt anderthalbfach.
+Paul
+Pauls Laden
+Pauls Laden: 5 Bauten
+Perks
+Pilz-Anstecker (Glückspilz): Schwere und Wahnsinn-Karten kommen öfter.
+Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt.
+Rangliste
+Regeln
+Schwer (ab Runde 6, Lohn 100 % des Rundenbonus): Umzug, Aufrüstung, Grundbesitz [Gratis-Fabrik], Turmbau zu Paul [6 Erdwälle], Nullrunde, Steuerprüfung (Pflicht), Turmtausch (Pflicht), Werksschließung (Pflicht) [Gratis-Fabrik], Doppelschlag, Irrgarten [6 Erdwälle], Karriereleiter, Gleichschritt, Unterschrift [6 Erdwälle]
+Sonnenbrille (Steuertrick): Plünderung nur halb so stark – und die Hälfte davon gibt es am Rundenende zurück.
+Sparschwein (80) → Tresor → Bank: Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
+Sponsor-Cap (Werbedeal): Eine Karte mehr im Koffer.
+Truppen
+Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte).
+Türme und Fabriken bis Stufe 4
+Vertreter (Sponsor-Cap + Goldkoffer): Neu mischen kostet die Hälfte.
+Wahnsinn (ab Runde 10, Lohn 200 % des Rundenbonus): Kaufrausch [+1 Leben], Eiserne Reserve, Mammutprojekt [Gratis-Fabrik], Kahlschlag [2 Gratis-Fabriken + 10 Erdwälle], Truppensturm [2 Stellungen], Firmenlogo [Gratis-Fabrik + 10 Erdwälle], Mit leeren Händen [+1 Leben]
+Warnweste (Schwarzarbeit): Ohne Rechnung: 10 % jedes Baupreises kommen sofort bar zurück.
+Wettschein-Bündel (Kettenwette): Eine Akte mehr. Alle Akten der Runde hängen zusammen: Lohn ×1,5 / ×2 / ×3 – nur, wenn alle klappen.
+Zinsen steigen mit dem Konto
+Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde.
+Zocker (Pilz-Anstecker + Karte hinterm Ohr): Kapselautomat: ein Gratis-Zug mehr.
+Zum Spaß: Koffer, Gold und Unsinn.
+Zählt nicht für Rangliste und Phantome.
+nein
+ÜBERSICHT
+## menue_r5_k00
++10 % Schaden
+0,28 s
+100 %
+14
+Akrobat – viele Rollen, Anker und Doppelsprünge je Runde
+Allrounder – von allem etwas
+Baumeister – Truppen und Türme machten den meisten Schaden
+Beide teilen sich eine Hitze: Die Balken an den Läufen füllen sich beim Schießen. Voll = beide 1,5 s gesperrt.
+Brakk
+Brakk-Modus
+C: Ringfeld (Bauphase)
+E: Lichttreppe / -brücke
+Frontkämpfer – Brakk selbst machte den meisten Schaden
+Held
+Irrtürmer
+Jede Stufe: +10 % Schaden und +30 Leben. Dazu kommen neue Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kills und überstandene Wellen geben Erfahrung (EXP), bis Stufe 10.
+Kit
+Klonmaschine
+Ladestrahl
+Leben
+Leertaste: Springen
+Lichtanker
+Lichtmagier – mehr als ein Drittel von Brakks Schaden aus Fähigkeiten
+Lichtsäule
+Lichttreppe
+Lichttreppe, Anker, Rolle, Doppelsprung
+Linksklick: Pistolen
+Normalmodus
+Pistolen
+Q: Lichtanker (ab Stufe 3)
+R: Klonmaschine (ab Stufe 7)
+Rechtsklick: Ladestrahl (halten) (ab Stufe 4)
+Ring-Signatur: Zeitlupe je Ring
+Ringe
+Ringe an der H…
+Ringsynergien
+Schaden
+Scharfschütze – einen großen Teil der Kämpfe oben von den Wällen
+Schuss alle
+Shift: Rolle (ab Stufe 2)
+Sie feuern im Wechsel. Schaden je Schuss: Grundschaden × 1,85 auf Stufe 1, dazu Stufe und Ringe.
+Sonde 7
+Spielstil-Titel
+Sprung
+Steuerung
+Stufen
+Tasten
+Tempo
+Tumble
+V: Zeitlupe (ab Stufe 8)
+X: Lichtsäule (ab Stufe 6)
+Zeitlupe
+Zwei Pistolen, Ladestrahl, Lichtsäule
+[Tab] zeigt Brakks Schaden je Quelle, das Werte-Fenster neben der Lebensleiste jeden Bonus.
+im Brakk-Modus
+je Stufe
+ÜBERSICHT
+## menue_r5_k01
+1
+30
+Absprung vom Wall
+Brakk
+Brakk-Modus
+Doppel ab
+Doppelsprung · Absprung
+Druckwelle
+Fliegst du höher als die Mauerkrone, landest du oben auf dem Wall.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Leertaste
+Leertaste springt. Ab Stufe 2 in der Luft nochmal: Doppelsprung.
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Oben zweimal springen: Brakk fliegt hinunter und schlägt mit einer Druckwelle ein. 30 × Fähigkeitsschaden im Umkreis von 1,3 Feldern.
+Ringe
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Springen
+Sprung
+St. 2
+Steuerung
+Taste
+Tumble
+Zeitlupe
+ab Stufe
+von Anfang an
+ÜBERSICHT
+## menue_r5_k02
+1
+12 s
+5 Felder
+8 s
+Brakk
+Brakk-Modus
+Brücke
+E
+Hinauf
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Oben auf dem Wall
+Ringe
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Sonst baut [E] eine Treppe hinunter.
+Sprung
+Steuerung
+Taste
+Tumble
+Weite
+Zeitlupe
+[E] mit Blick auf einen Erdwall (bis 5 Felder) baut eine Lichttreppe, aus der Ferne bis zu 2 Felder länger. Oben hast du mehr Reichweite.
+[E] mit Blick auf einen anderen Wall (bis 5 Felder): Lichtbrücke, 10 s begehbar, 12 s Cooldown.
+ab Stufe
+auf den Wall · Lichtbrücke
+steht
+von Anfang an
+ÜBERSICHT
+## menue_r5_k03
+2
+3 Felder
+4 s
+Ausweichen
+Besiegt er einen großen Gegner, ist die Rolle sofort wieder bereit.
+Brakk
+Brakk-Modus
+Cooldown
+Danach läuft Brakk 1 s lang 1,4-mal so schnell.
+Der erste Schuss innerhalb von 2 s macht ×2 Schaden, gegen große Gegner (Belagerungsturm, Schwarmgeist) ×3.
+Hechtrolle
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Ringe
+Ringe an der H…
+Ringsynergien
+Rolle in Laufrichtung, 3 Felder weit und kurz unverwundbar. Gut gegen Steine der Schleudern.
+Shift
+Sonde 7
+Sprung
+Steuerung
+Taste
+Tumble
+Tumble-Schuss
+Weite
+Zeitlupe
+ab St. 2
+ab Stufe
+ÜBERSICHT
+## menue_r5_k04
+10 Felder
+3
+5 s
+6 s
+Brakk
+Brakk-Modus
+Cooldown
+Dazwischen schwingst du am Seil. Springen in der Luft löst es mit Schwung.
+Der Cooldown läuft ab dem Lösen.
+Erstes [Q]: Der Haken fliegt zum Fadenkreuz (bis 10 Felder) und hängt 5 s.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Q
+Ringe
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Sprung
+Steuerung
+Taste
+Tumble
+Weite
+Zeitlupe
+Zwei Stufen
+Zweites [Q]: zieht Brakk hin, an einer Mauer bis nach oben.
+ab St. 3
+ab Stufe
+hängt
+werfen, ziehen, schwingen
+ÜBERSICHT
+## menue_r5_k05
++ max. Leben
+10 %
+4
+6 s
+60
+Brakk
+Brakk-Modus
+Cooldown
+Fürs späte Spiel
+Irrtürmer
+Je heißer die Pistolen, desto stärker; danach sind sie kühl. Am Handy fest ×1,5.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Laden und loslassen
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Nimmt jedem Getroffenen zusätzlich 10 % seines maximalen Lebens, großen Gegnern (Belagerungsturm, Schwarmgeist) 5 %.
+Normalmodus
+Nur zwei Ringe wirken, und nur als aktiver Ring: Glutstrahlring (mehr Schaden) und Gelring (Bonus gegen Gebremste).
+RMB halten
+Rechtsklick halten lädt (0,8 s), loslassen trifft alle Gegner auf der Linie (bis 14 Felder).
+Ringe
+Ringe an der H…
+Ringsynergien
+Schaden
+Sonde 7
+Sprung
+Steuerung
+Taste
+Tumble
+Zeitlupe
+ab St. 4
+ab Stufe
+geladener Durchschuss
+ÜBERSICHT
+## menue_r5_k06
+14 Felder
+150
+25 s
+6
+Brakk
+Brakk-Modus
+Brandring: Einschlag und ein Brandfeld (30 % größer als der Einschlag)
+Cooldown
+Die Marke am Boden zeigt die Form des Einschlags. Beim Durchschlagring dreht Linksklick halten + Maus die Linie.
+Durchschlagring: Linie über 5 Felder in Blickrichtung (Linksklick halten und Maus bewegen dreht sie)
+Einschlag von oben
+Gelring: Gelfeld (20 % größer als der Einschlag): wenig Schaden, aber alle im Feld 4 s stark gebremst
+Glutstrahlring: ein kleiner Einschlag mit doppeltem Schaden
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Ringe
+Ringe (aktiver Ring)
+Ringe an der H…
+Ringsynergien
+Schaden
+Sonde 7
+Sprung
+Sprungring: Einschlag, dann springt ein Blitz auf bis zu 3 Gegner im Umkreis von 4 Feldern
+Steuerung
+Taktring: 3 Einschläge im Dreieck rund um die Marke (0°/120°/240° ab Blickrichtung)
+Taste
+Tumble
+Wallring: Einschlag und eine Lichtkuppel (2 Felder, 3 / 4 / 5 s): darin nimmt Brakk 40 % weniger Schaden
+Weite
+Wirbelring: ein Einschlag, die Säule bleibt 3 s stehen, dreht sich und schadet laufend
+X + Klick
+Zeitlupe
+Zielen und setzen
+Zielring: Einschlag – alles Getroffene ist 6 s markiert (Bonus der Ringstufe)
+[X] zielt, Linksklick setzt, Rechtsklick bricht ab. Nach 1,5 s: 150 × Fähigkeitsschaden im Umkreis von 1,5 Feldern.
+ab St. 6
+ab Stufe
+ÜBERSICHT
+## menue_r5_k07
+30 Kills
+7
+Brakk
+Brakk-Modus
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonen
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Lädt durch 30 eigene Kills, danach eine ganze Runde Pause.
+Normalmodus
+R
+Ringe
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Sprung
+Steuerung
+Taste
+Tumble
+Ultimative
+Zeitlupe
+[R] setzt sie auf das Feld im Blick. Sie klont jeden, der hindurchgeht, einmal – auch Gegner.
+ab St. 7
+ab Stufe
+lädt durch
+ÜBERSICHT
+## menue_r5_k08
+4 s
+4 s lang läuft alles außer Brakk nur mit 50 % Tempo.
+60 s
+8
+Brakk
+Brakk-Modus
+Brandring: Rauch im Umkreis von 6 Feldern löst sich auf, Gegner darin können 8 s nicht geheilt werden.
+Cooldown
+Dauer
+Durchschlagring: Ringklinge statt rechter Pistole: trifft alle Gegner bis 2 Felder vor Brakk, alle 0,5 s mit 3-fachem Schussschaden. 15 % davon heilen ihn.
+Gelring: Währenddessen heilen sich Truppen im Umkreis von 8 Feldern um 8 % je Sekunde.
+Glutstrahlring: Brakks Waffen überhitzen währenddessen nicht (am Handy, ohne Hitze: 30 % schnellere Schüsse).
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Langsam
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Ringe
+Ringe (aktiver Ring)
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Sprung
+Sprungring: Anker, Rolle und Treppe sind sofort bereit und währenddessen ohne Cooldown.
+Steuerung
+Taktring: Fabriken im Feld des Taktrings ersetzen sofort ihre gefallenen Truppen.
+Taste
+Tempo
+Tumble
+V
+Wallring: Danach bekommen Truppen im Umkreis von 6 Feldern für 10 s einen Schild (30 % ihres Lebens).
+Wirbelring: Am Ende zieht ein Sog am Fadenkreuz Gegner im Umkreis von 4 Feldern bis zu 2 Felder zusammen (nicht durch Mauern, keine großen).
+Zeitlupe
+Zielring: Währenddessen und 3 s danach gilt der Markierungs-Bonus auch für Brakks eigene Schüsse.
+ab St. 8
+ab Stufe
+die Welt wird langsam
+×0,5
+ÜBERSICHT
+## menue_r5_k09
+1
+175/300/450
+Alle getragenen Ringe wirken auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring für Lichtsäule, Ladestrahl, Zeitlupe und Ringfeld.
+Brakk
+Brakk-Modus
+F · C
+Finger · Lichtterminal
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kaufen
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Preise
+Ringe
+Ringe an der Hand
+Ringe an der H…
+Ringfeld [C]
+Ringsynergien
+Sonde 7
+Sprung
+Steuerung
+Taste
+Tumble
+Zeitlupe
+[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe.
+[F] an der Basis öffnet in der Bauphase das Lichtterminal. Ein Finger je Ring, frei ab Stufe 1, 3, 5, 7, 9.
+ab Stufe
+von Anfang an
+ÜBERSICHT
+## menue_r5_k10
+Bauen
+Befehl 24
+Bewegung
+Brakk
+Brakk-Modus
+Fabriken
+Fähigkeiten
+Hilfe
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtsäule
+Lichttreppe
+Normalmodus
+Ringe
+Ringe an der H…
+Ringsynergien
+Sonde 7
+Sprung
+Steuerung
+Tumble
+Zeitlupe
+[1] Fabrik bauen
+[1–7] Bauwerk wählen
+[1–7] bauen
+[2× Leer] Doppelsprung · ab St. 2
+[Alt] Maus frei
+[C] Ringfeld des aktiven Rings
+[C] Sprengladung
+[E] Lichttreppe
+[E] Lichttreppe, oben Lichtbrücke
+[E] halten: Benannte ausschalten
+[Enter] Welle jetzt starten
+[Entf] halten: abbauen
+[F] Gebäude im Blick ausbauen
+[F] an der Basis: Lichtterminal
+[F] ausbauen, Lichtterminal
+[F] sabotieren, Lichtterminal
+[I] Übersicht
+[Klick] schießen
+[Klick] setzen, Rechtsklick legt weg
+[Leer] Sprung
+[Leer] springen
+[Maus] umsehen, zielen
+[Q] Lichtanker · ab St. 3
+[RMB] Ladestrahl · ab St. 4
+[R] Klonmaschine · ab St. 7
+[Rad] aktiven Ring wählen
+[Rad] aktiver Ring
+[Shift] Rolle · ab St. 2
+[Tab] Schaden je Quelle
+[V] Zeitlupe · ab St. 8
+[W][A][S][D] laufen
+[X] Lichtsäule · ab St. 6
+[Z] letztes Bauwerk zurück
+alle Tasten
+ÜBERSICHT
+## menue_r5_k11
+Blitzschild (Wall + Sprung): Jeder Sprung-Blitz gibt dir 2 s lang 15 % weniger Schaden.
+Brakk
+Brakk-Modus
+Dampf (Brand + Gel): Ein Brandfeld auf einem gebremsten Gegner wird zur Dampfwolke: alle im Umkreis von 1 Feld 1,5 s gebremst.
+Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist.
+Familienbonus
+Irrtürmer
+Kaltlauf (Takt + Wirbel): Ist das Dauerfeuer angelaufen, heizen die Pistolen nur halb so stark.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klonmaschine
+Ladestrahl
+Lichtanker
+Lichtkimme – drei Scharfschützen-Ringe: Jeder 8. Pistolentreffer trifft doppelt und markiert 3 s.
+Lichtsäule
+Lichttreppe
+Normalmodus
+Paare
+Plasmawerfer: Sprung, Brand, Gel
+Präzision (Ziel + Durchschlag): Markierte Gegner nehmen den Durchschuss voll statt anteilig.
+Ringe
+Ringe an der H…
+Ringe wirken zusammen
+Ringsynergien
+Scharfschützen bis 3 Felder um Brakk feuern 10 % schneller.
+Scharfschützen: Durchschlag, Glutstrahl, Ziel
+Signatur
+Sonde 7
+Sprung
+Steuerung
+Technogunner: Takt, Wirbel, Wall
+Truppen
+Tumble
+Zeitlupe
+Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +10 %.
+ÜBERSICHT
+## menue_r6_k00
+100 %
+90 %
+Allrounder – von allem etwas
+Baumeister – Truppen und Türme machten den meisten Schaden
+Begleitturm PliPlop rollt mit
+Brakk
+Brakk-Modus
+C: Ringfeld (Bauphase)
+Cockpit
+E: Lichttreppe / -brücke
+Hack
+Hacker – ein Fünftel deines Schadens aus gehackten Schüssen
+Held
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kit
+Leben
+Leertaste: Springen
+Lichttreppe
+Linksklick: Prellbolzen
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+Prellbolzen und Hack auf Türme
+Prellmeister – die Prellbolzen trugen die Partie
+Q: Überladen (ab Stufe 4)
+R: Cockpit (Zufallsturm) (ab Stufe 7)
+Rechtsklick: Hack (halten) (ab Stufe 3)
+Ring-Signatur: zwei Ringsätze (je 4) + Verbund
+Ringe
+Ringsynergien
+Rolle
+Shift: Rolle (ab Stufe 2)
+Sonde 7
+Spielstil-Titel
+Tasten
+Tempo
+Tüftler – der PliPlop machte mehr als ein Drittel deines Schadens
+V: Holotor (ab Stufe 6)
+Verbund
+Verbundmeister – viele Verbund-Treffer je Runde
+X: Hierher! / Folgen (ab Stufe 2)
+im Brakk-Modus
+ÜBERSICHT
+Überladen
+## menue_r6_k01
+0,85 s
+1
+10
+2
+Abpraller
+Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach.
+Bolzen
+Brakk
+Brakk-Modus
+Brandring: Abpraller an Mauern lassen einen Brandfleck. Fingerstrahl: am Ende ein Brandfeld.
+Cockpit
+Dreischuss alle
+Dreischuss · Fingerstrahl
+Durchschlagring: Bolzen gehen durch weitere Gegner (Stufenwirkung). Fingerstrahl: geht auch durch Erdwälle.
+Gelring: Abpraller an Mauern legen eine Gelpfütze (bremst 1,5 s). Fingerstrahl: zieht eine Gelspur.
+Glutstrahlring: Der letzte Bolzen der Salve platzt in einer Glutfläche (30 %/s, 1 Feld). Fingerstrahl: hinterlässt eine Glutlinie.
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Linksklick
+Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis 1,1 s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche.
+Normalmodus
+Platzt er bis 1 Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von 1,6 Feldern 1,2 Felder weg.
+PliPlop 3cK
+Prallt bis zu 2× von Mauern ab und platzt am Gegner (Fläche 0,6 Felder).
+Prellbolzen
+Ringe
+Ringe im Satz an Dreischuss und Fingerstrahl
+Ringsynergien
+Rolle
+Schaden
+Sonde 7
+Sprungring: Bolzen prallen auch von Gegnern ab (+1 Abpraller). Fingerstrahl: verzweigt sich am Ende auf 3 Gegner.
+Taktring: Aus dem Dreischuss wird ein Vierschuss, Salven schneller (Stufenwirkung).
+Taste
+Verbund
+Wallring: Jeder Bolzentreffer gibt dem PliPlop 2 Leben (Schild aus Licht).
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Gehaltene Salven folgen schneller (Stufenwirkung). Fingerstrahl lädt 30 % schneller.
+Zielring: Bolzen lenken leicht zum nächsten Gegner (1,5 Felder). Fingerstrahl: markiert alle Getroffenen.
+ab Stufe
+von Anfang an
+ÜBERSICHT
+Überladen
+## menue_r6_k02
+2
+Ausweichen
+Brakk
+Brakk-Modus
+Cockpit
+Hack
+Hechtrolle
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+Ringe
+Ringsynergien
+Rolle
+Rolle in Laufrichtung, kurz unverwundbar.
+Shift
+Sonde 7
+Taste
+Verbund
+ab St. 2
+ab Stufe
+ÜBERSICHT
+Überladen
+## menue_r6_k03
+2
+Befehl
+Brakk
+Brakk-Modus
+Brandring: Bei der Ankunft brennt der Boden (1 Feld Umkreis).
+Cockpit
+Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht.
+Gelring: Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern 2,5 s gebremst.
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Durchschlag, Glutstrahl, Wirbel.
+Lichttreppe
+Normalmodus
+PliPlop 3cK
+PliPlop schicken · zurückrufen
+Prellbolzen
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Rolle
+Sonde 7
+Sprungring: PliPlop springt sofort zum Punkt, statt hinzurollen.
+Taktring: Am Haltepunkt feuert PliPlop 20 % schneller.
+Taste
+Verbund
+Wallring: Am Haltepunkt gräbt sich PliPlop ein: 30 % weniger Schaden.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+X
+Zielring: Am Haltepunkt reicht PliPlop 1 Feld weiter.
+ab St. 2
+ab Stufe
+ÜBERSICHT
+Überladen
+## menue_r6_k04
+3
+4 Felder
+60 %
+Brakk
+Brakk-Modus
+Cockpit
+Durchschlagring: Gehackte Schüsse treffen auch den nächsten Gegner dahinter (50 % Schaden).
+Fremder Schuss
+Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop.
+Gelring: Der Hack-Strahl wird zäh: Gegner, die ihn kreuzen, sind 1,5 s gebremst.
+Glutstrahlring: Der gehackte Turm glüht: er selbst feuert 30 % schneller, solange du hackst.
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Sprung, Brand.
+Lichttreppe
+Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier.
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+Rechtsklick
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Rolle
+Sonde 7
+Strahl auf Formturm, Batterie oder PliPlop: Solange du hältst, feuerst du dessen Schuss mit. Kein Cooldown, aber du läufst langsamer.
+Taktring: Echo: jeder gehackte Schuss wiederholt sich kurz danach mit 40 % Schaden.
+Taste
+Tempo
+Verbund
+Wallring: Solange du hackst, nimmst du 25 % weniger Schaden.
+Weite
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Anlauf: je länger du hältst, desto mehr Schaden – bis +50 % nach 4 s.
+Zielring: Zielsuche: gehackte Schüsse gehen von selbst an den stärksten Gegner in Reichweite.
+ab St. 3
+ab Stufe
+fremden Turm mitschießen · sonst Fingerstrahl
+ÜBERSICHT
+Überladen
+## menue_r6_k05
+15 s
+4
+6 s
+Brakk
+Brakk-Modus
+Brandring: Die Dauerfeuer-Bolzen setzen in Brand (20 %/s).
+Cockpit
+Cooldown
+Dauer
+Dauerfeuer · Turm überladen
+Doppelt so schnell
+Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel.
+Durchschlagring: Die Dauerfeuer-Bolzen gehen durch einen Gegner (50 % Schaden).
+Gelring: Beim Auslösen bremst eine Gelwelle alle Gegner im Umkreis von 2 Feldern 2 s.
+Glutstrahlring: Zum Schluss stößt der Turm eine Hitzewelle aus: 200 % Bolzenschaden im Umkreis von 1,5 Feldern.
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Normalmodus
+PliPlop 3cK
+PliPlop oder gehackter Turm feuert 6 s lang 2-mal so schnell. Nicht im Cockpit.
+Prellbolzen
+Q
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Rolle
+Sonde 7
+Sprungring: Springt auf den nächsten Turm in 3 Feldern über (50 % der Dauer).
+Takt
+Taktring: Abklingzeit 30 % kürzer.
+Taste
+Verbund
+Wallring: Truppen im Umkreis von 2 Feldern bekommen einen Schild (20 % ihres Lebens, 8 s).
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Hält 50 % länger.
+Zielring: Beim Auslösen werden alle Gegner im Umkreis von 2,5 Feldern 4 s markiert.
+ab St. 4
+ab Stufe
+×2
+ÜBERSICHT
+Überladen
+## menue_r6_k06
+3
+30
+4 s
+6
+Abklingzeit
+Brakk
+Brakk-Modus
+Brandring: Gegner fangen Feuer: 100 % Bolzenschaden über 3 s.
+Cockpit
+Dampf (Brand + Gel): Gegner gebremst und brennend: Dampfstoß mit 150 % Bolzenschaden im Umkreis von 1 Feld.
+Deine Bolzen und die Schüsse des PliPlop (nicht die Schockwelle).
+Der aktive Ring deiner Hand beim Setzen bestimmt, was das Tor tut und wen es trifft. Werte auf Ringstufe 1, je Stufe +25 %.
+Durchschlagring: Geschosse, die durchfliegen, gehen durch einen Gegner mehr (60 % Schaden).
+Fangnetz (Ziel + Gel): Gegner markiert und gebremst: 2 s länger gebremst.
+Funkenflug (Brand + Wirbel): Brennt und geschreddert: das Feuer springt auf 2 Nachbarn über (60 % Bolzenschaden).
+Gegner, die durchlaufen
+Gelring: Gegner, die durchlaufen, sind 2 s gebremst.
+Geschosse, die durchfliegen
+Glutstrahlring: Bolzen und PliPlop-Schüsse, die durchfliegen: +30 % Schaden.
+Glühbohrer (Durchschlag + Glutstrahl): Geschoss durch beide Tore: der Durchschlag behält den vollen Schaden.
+Hack
+Hierher!
+Holotor
+Höchstens
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kettenglut (Sprung + Glutstrahl): Geschoss durch beide Tore: der Sprung trifft mit vollem Schaden.
+Ladung
+Lichttor zwischen zwei Erdwällen
+Lichttreppe
+Normalmodus
+Paare
+PliPlop 3cK
+Prellbolzen
+Querschläger (Sprung + Durchschlag): Geschoss durch beide Tore: springt zweimal weiter.
+Ringe
+Ringsynergien
+Rolle
+Setzen
+Sonde 7
+Sprungring: Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter (50 % Schaden).
+Stellung (Wall + Gel): Du oder PliPlop aus dem Bollwerk-Tor: Treffer auf gebremste Gegner geben PliPlop 3 Leben.
+Taktring: Wer durchläuft (du, PliPlop, Truppen), feuert 4 s 25 % schneller.
+Taste
+Treibjagd (Takt + Ziel): Du oder PliPlop aus dem Feuerteam-Tor: Treffer auf markierte Gegner +25 %.
+V
+Verbund
+Verbündete, die durchlaufen
+Wallring: Wer durchläuft, nimmt 4 s 30 % weniger Schaden (Truppen: 30 Schild).
+Wirbelring: Schredder: Gegner nehmen beim Durchgang 60 % Bolzenschaden.
+Ziel auf eine Lücke von 1–3 Feldern zwischen zwei Erdwällen: das Tor spannt sich von Wall zu Wall. Es blockiert nichts, bleibt stehen, nutzt sich aber ab (Gegner 1, Geschoss 0,25, Verbündete 0,5 Ladung je Auslösung). Ein neues über dem Höchstwert ersetzt das älteste; fällt ein Wall, fällt das Tor.
+Zielring: Gegner sind 4 s markiert (nehmen mehr Schaden).
+Zielschredder (Ziel + Wirbel): Der Schredder trifft markierte Gegner 100 % härter.
+Zielsprung (Sprung + Ziel): Sprung-Geschoss auf einen Gegner aus dem Zieltor: springt einmal mehr.
+Zwei Tore mit verschiedenen Ringen, mindestens 3 Felder auseinander: kommen ihre Wirkungen auf demselben Gegner, Geschoss oder Treffer zusammen, gibt es mehr. Dasselbe Ring-Tor zweimal stapelt nicht.
+Zündung (Brand + Glutstrahl): Laser-Geschoss auf einen Gegner aus dem Brandtor: +50 % Schaden.
+ab St. 6
+ab Stufe
+ÜBERSICHT
+Überladen
+## menue_r6_k07
+12 Felder
+12 s
+50 %
+7
+An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst 50 % weniger Schaden. Nach 12 s oder mit [R] steigst du aus, der Turm zerfällt sofort.
+Brakk
+Brakk-Modus
+Brandring: Mörser und Lanze hinterlassen Brandfelder (1 Feld Umkreis).
+Cockpit
+Dauer
+Durchschlagring: Treffer der Turmwaffen treffen auch den Gegner dahinter (50 % Schaden).
+Einmal je Runde
+Frost
+Gelring: Frostscheiben bremsen 100 % länger.
+Geschütz
+Glutstrahlring: Beim Aussteigen Hitzestoß um dich: 300 % Bolzenschaden im Umkreis von 2 Feldern.
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Ziel.
+Lanze
+Lichttreppe
+Links: Dauerfeuer alle 0,1 s (14 Schaden). Rechts: Salve aus 6 schweren Schüssen (je 40), alle 3 s.
+Links: Eisscheibe alle 0,6 s, schlägt durch bis zu 3 Gegner (je 30) und bremst 2 s auf 50 %. Rechts: Scheibe platzt am ersten Treffer und friert alle im Umkreis 2 Felder 1 s ein (Bosse und Eliten nur gebremst), alle 5 s.
+Links: alle 2,5 s ein Strahl (120 Schaden, 14 Felder), der 0,8 s steht und ±12° schwingt. Rechts: 1,2 s laden, dann Durchschlag auch durch Wälle (250), alle 6 s.
+Mörser
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+R
+Radar
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Rolle
+Schutz
+Shift: Visier (Rahmen blendet aus, leichter Zoom). Der PliPlop kämpft draußen weiter. Schaden wächst mit Stufe und Ringen.
+Sonde 7
+Sprungring: Treffer der Turmwaffen springen einmal weiter (40 % Schaden).
+Taktring: Die Turmwaffen feuern 25 % schneller.
+Taste
+Ultimative · Zufallsturm
+Verbund
+Wallring: Im Cockpit 30 % weniger Schaden (zusätzlich).
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Hält 3 s länger.
+Zielkreis am Boden (bis 16 Felder). Links: alle 1,2 s eine Granate im Bogen über Wälle, 90 Schaden im Umkreis 1,5 Felder. Rechts: Dreifachsalve auf den Zielkreis, alle 6 s.
+ab St. 7
+ab Stufe
+ÜBERSICHT
+Überladen
+## menue_r6_k08
+1
+Brakk
+Brakk-Modus
+Cockpit
+E
+Hack
+Hierher!
+Hinauf
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+Ringe
+Ringsynergien
+Rolle
+Sonde 7
+Taste
+Verbund
+[E] mit Blick auf einen Erdwall baut eine Treppe hinauf.
+ab Stufe
+auf den Wall
+von Anfang an
+ÜBERSICHT
+Überladen
+## menue_r6_k09
+1,5 Felder
+10 s
+60 %
+Abstand
+Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg.
+Brakk
+Brakk-Modus
+Brandring → Brandmörser: Einschlag mit 1 Feldern Radius, bis 5 Felder, 12 Schaden alle 2 s, legt ein Brandfeld.
+Cockpit
+Durchschlagring → Bohrer: durch alle in einer Linie, 5 Felder, 18 Schaden alle 1,2 s.
+Gefährte
+Gelring → Schockwelle: alle im Umkreis von 2 Feldern um ihn, 9 Schaden alle 1,6 s, bremst 1 s.
+Glutstrahlring → Flak: Einschlag mit 0,6 Feldern Radius, bis 5 Felder, 8 Schaden alle 0,35 s.
+Hack
+Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide.
+Hierher!
+Holotor
+Irrtürmer
+Irrtürmer und PliPlop tragen je bis zu 4 Ringe, derselbe Ring wirkt auch mehrfach. Im Terminal kaufst du „für Irrtürmer“ oder „für PliPlop“.
+Je Stufe des aktiven Rings +25 % Schaden. Dazu wirken alle Ringe des PliPlop.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Leben
+Lichttreppe
+Normalmodus
+Pfad je Ring (aktiver Ring des PliPlop)
+PliPlop 3cK
+Prellbolzen
+Ringe
+Ringsynergien
+Rolle
+Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach 10 s wieder da; fällst du, fällt er mit.
+Sonde 7
+Sprungring → Bogenblitz: springt auf 3 weitere, 12 Schaden alle 1,1 s.
+Taktring → Repetierer: ein Ziel bis 4 Felder, 5 Schaden alle 0,2 s.
+Verbund
+Verbund: Treffen deine Bolzen und sein Schuss denselben Gegner kurz nacheinander, gibt es Zusatzschaden.
+Wallring → Prellschild: ein Ziel bis 3,5 Felder, 10 Schaden alle 1 s, PliPlop nimmt 30 % weniger Schaden.
+Wirbelring → Kreisel: 3 Ziele bis 3,5 Felder, 8 Schaden alle 0,5 s.
+Zielring → Nagler: ein Ziel bis 6 Felder, 38 Schaden alle 1,5 s.
+Zusammenspiel
+Zwei Ringsätze
+[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf.
+[X] Hierher! stellt ihn ab. Seinen Ring (und damit Pfad) wählst du am Lichtterminal. Fällst du, fällt er mit.
+ohne Ring → Grundschuss: ein Ziel bis 4 Felder, 12 Schaden alle 1 s.
+rollender Begleitturm
+zurück
+ÜBERSICHT
+Überladen
+## menue_r6_k10
++30 %
+2 s
+Bonus
+Brakk
+Brakk-Modus
+Cockpit
+Eine Regel
+Fenster
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Normalmodus
+PliPlop 3cK
+Prellbolzen
+Ring-Signatur
+Ringe
+Ringsynergien
+Rolle
+Sonde 7
+Treffen beide aktiven Ringe (Irrtürmer und PliPlop) denselben Gegner innerhalb von 2 s, nimmt er +30 % Schaden.
+Verbund
+ÜBERSICHT
+Überladen
+## menue_r6_k11
+Brakk
+Brakk-Modus
+Cockpit
+Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist.
+Familienbonus
+Hack
+Hierher!
+Holotor
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Lichttreppe
+Normalmodus
+Paare
+Plasmapfütze – drei Plasmawerfer-Ringe: Der PliPlop legt alle 6 s eine Plasmapfütze unter den nächsten Gegner – abwechselnd Gel (bremst 2 s) und Brand.
+Plasmawerfer: Sprung, Brand, Gel
+PliPlop 3cK
+Prellbolzen
+Querschläger (Sprung + Durchschlag): Jeder Abpraller an einer Mauer lässt den Bolzen durch einen weiteren Gegner gehen (50 %).
+Ringe
+Ringe wirken zusammen
+Ringsynergien
+Rolle
+Scharfschützen: Durchschlag, Glutstrahl, Ziel
+Signatur
+Sonde 7
+Technogunner: Takt, Wirbel, Wall
+Teer (Gel + Brand): Gelpfützen fangen Feuer: sie brennen 3 s und bremsen weiter.
+Truppen
+Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer. Plasmawerfer feuern 10 % schneller.
+Verbund
+Wachturm (Wall + Ziel): Steht der PliPlop am Haltepunkt (Hierher!), markiert er jede Sekunde alles in seiner Reichweite.
+Werkstatt-Rhythmus (Takt + Wirbel): Lässt du einen Hack los, feuert das Ziel noch 2 s um 50 % schneller.
+Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +10 %.
+ÜBERSICHT
+Überladen
+## menue_r7_k00
+105 %
+80 %
+Allrounderin – von allem etwas
+Brakk
+Brakk-Modus
+C: Ringfeld (Bauphase)
+Düsen
+E: Schild (ab Stufe 3)
+Held
+Himmelsläuferin – mehr als ein Drittel der Kämpfe in der Luft
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kit
+Kommandantin – Truppen und Türme machten den meisten Schaden
+Leben
+Leertaste: Schweben (halten)
+Linksklick: Maschinenpistole
+Luftschlag
+Luftschlägerin – ein Viertel deines Schadens aus Luftschlägen
+MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)
+Maschinenpisto…
+Normalmodus
+Q: Teleport (ab Stufe 4)
+R: Luftschlag (ab Stufe 7)
+Rechtsklick: Laser (halten)
+Ring-Signatur: Maschinenpistole
+Ringe
+Ringsynergien
+Schild
+Schild und Pist…
+Schildwall – ein Viertel deines Schadens mit Schild und Pistole
+Schrotflinte
+Schub
+Schwebt mit Düsen, Schub und Teleport
+Shift: Schub (ab Stufe 2)
+Sonde 7
+Spielstil-Titel
+Tasten
+Teleport
+Tempo
+V: Schrotflinte (ab Stufe 5)
+X: Schild und Pistole (ab Stufe 6)
+im Brakk-Modus
+ÜBERSICHT
+## menue_r7_k01
+1
+10 / 0,12 s
+6 s
+7 / 0,1 s
+Brakk
+Brakk-Modus
+Brandring: MP: jeder N-te Treffer setzt in Brand (Stufenwirkung). Laser: das Ziel brennt, solange er sitzt (Brandfeld alle 2 s).
+Dauerfeuer · Laser
+Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab.
+Durchschlagring: MP: jede Kugel trifft auch Gegner dahinter (Stufenwirkung). Laser: trifft auch den Gegner dahinter mit 50 %.
+Düsen
+Gelring: MP: Treffer bremsen (Stufenwirkung). Laser: sein Ziel bleibt gebremst.
+Glutstrahlring: MP: Getroffene glühen 2 s nach (25 % des Schadens). Laser: heizt 25 % langsamer, +15 % Schaden.
+Hitze
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Laser
+Links: Maschinenpistole
+Linksklick
+Luftschlag
+MP
+Maschinenpistole
+Maschinenpisto…
+Normalmodus
+Rechts halten: Laser
+Ringe
+Ringe (aktiver Ring) an MP und Laser
+Ringsynergien
+Schild
+Schild und Pist…
+Schnelle Energiegeschosse mit kleiner Streuung. Magazin 40, lädt leer in 1,4 s nach – die Lichtleisten an der Waffe zeigen, wie viel noch drin ist. Der aktive Ring wirkt auf jeden Treffer.
+Schrotflinte
+Schub
+Setzt sich auf den ersten Gegner fest und folgt ihm, solange du ihn siehst. Überhitzt nach 6 s (ab Stufe 5: 8 s), dann 1,5 s Pause.
+Sonde 7
+Sprungring: MP: Treffer springen weiter (Stufenwirkung). Laser: jeder 10. Treffer springt auf einen Gegner daneben.
+Taktring: MP: schneller, lädt schneller nach (Stufenwirkung). Laser: heizt 25 % langsamer.
+Taste
+Teleport
+Wallring: MP: solange du feuerst, 10 % weniger Schaden. Laser: Truppen bis 1,5 Felder ums Ziel bekommen je Sekunde 10 Schild.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: MP: Dauerfeuer läuft an (Stufenwirkung). Laser: bis +60 % Schaden, solange er 3 s auf demselben Ziel sitzt.
+Zielring: MP: 50 % weniger Streuung, auf Markierte +15 % Schaden. Laser: markiert sein Ziel nach 1 s.
+ab Stufe
+von Anfang an
+ÜBERSICHT
+## menue_r7_k02
+1
+3,2 Felder
+4 s
+5 s
+Akku
+Brakk
+Brakk-Modus
+Brandring: Beim Landen brennt der Boden (1 Feld Umkreis).
+Düsen
+Gelring: Die Landung bremst Gegner im Umkreis von 1,5 Feldern 1,5 s.
+Höhe
+In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Durchschlag, Glutstrahl, Ziel, Takt, Wirbel, Sprung.
+Leertaste
+Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält 5 s und lädt am Boden in 4 s.
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Schweben
+Schweben · Fallen
+Sonde 7
+Taste
+Teleport
+Wallring: In der Luft 15 % weniger Schaden.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+ab Stufe
+lädt
+von Anfang an
+ÜBERSICHT
+## menue_r7_k03
+1,2 s
+2
+3 Felder
+Brakk
+Brakk-Modus
+Brandring: Start- und Zielpunkt brennen (0,8 Feld Umkreis).
+Cooldown
+Dash
+Dash · mit Schild: Schildstoß
+Düsen
+Gelring: Gelspur: Gegner auf dem Weg sind 2 s gebremst.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Durchschlag, Glutstrahl, Ziel, Sprung.
+Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku.
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Shift
+Sonde 7
+Taktring: Abklingzeit 35 % kürzer.
+Taste
+Teleport
+Wallring: Nach dem Schub 1 s 50 % weniger Schaden.
+Weite
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Zwei Schübe hintereinander (Ladungen), danach die Abklingzeit.
+ab St. 2
+ab Stufe
+ÜBERSICHT
+## menue_r7_k04
+120
+14 s
+3
+40
+5 s
+Brakk
+Brakk-Modus
+Cooldown
+Dauer
+Düsen
+E
+Fängt 120 Schaden für dich ab und gibt eigenen Truppen bis 2,5 Felder um dich je 40 Schild, 5 s lang.
+Gelring: Bricht der Schild, sind Gegner im Umkreis von 2 Feldern 2 s gebremst.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Durchschlag, Glutstrahl, Wirbel, Brand.
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild für dich und Truppen
+Schild und Pist…
+Schrotflinte
+Schub
+Sonde 7
+Sprungring: Bricht der Schild, springt ein Blitz auf 3 Gegner.
+Taktring: Abklingzeit 30 % kürzer.
+Taste
+Teleport
+Truppen
+Wallring: Schild 40 % stärker.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Zielring: Solange der Schild hält, machst du 15 % mehr Schaden.
+ab St. 3
+ab Stufe
+ÜBERSICHT
+## menue_r7_k05
+4
+6 Felder
+8 s
+Blink
+Blink · Vorschau
+Brakk
+Brakk-Modus
+Cooldown
+Düsen
+Gelring: Die Ankunft bremst Gegner im Umkreis von 1,5 Feldern 2 s.
+Glutstrahlring: Der Abflugort explodiert: 150 % von 34 Schaden im Umkreis von 1,5 Feldern.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Durchschlag, Wirbel, Brand.
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Q
+Q halten zeigt eine Silhouette am Ziel, loslassen springt dorthin – auch durch Wände, bis 6 Felder. Zielst du auf einen Erdwall, landest du oben. Nicht während des Luftschlags.
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Sonde 7
+Sprungring: Am Ziel springt ein Blitz auf bis zu 3 Gegner (je 17 Schaden).
+Taktring: Abklingzeit 30 % kürzer.
+Taste
+Teleport
+Wallring: Nach dem Teleport 2 s 40 % weniger Schaden.
+Weite
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Zielring: Gegner am Ziel (2 Felder) sind 4 s markiert: +20 % Schaden.
+ab St. 4
+ab Stufe
+ÜBERSICHT
+## menue_r7_k06
+2 s
+5
+8
+Brakk
+Brakk-Modus
+Brandring: Jede Salve setzt den Boden beim ersten Treffer in Brand (0,8 Feld Umkreis).
+Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach lädt sie nach (2 s).
+Durchschlagring: Kugeln treffen auch den Gegner dahinter (50 % Schaden).
+Düsen
+Ein Schuss: 8 Kugeln à 9 Schaden, breit und kurz (4,5 Felder).
+Energiekern · vier Läufe
+Gelring: Treffer bremsen 1 s.
+Glutstrahlring: Glühende Schrote: Getroffene brennen nach – 30 % des Schadens über 3 s.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Wirbel, Wall, Sprung.
+Kugeln
+Links
+Luftschlag
+Magazin
+Maschinenpisto…
+Nachladen
+Normalmodus
+Rechts
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Sonde 7
+Taktring: Magazin 40 % größer.
+Taste
+Teleport
+V
+V wechselt zur Schrotflinte, nochmal V zurück zur MP. Zwischen zwei Wechseln 1 s Pause.
+Wechseln
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Zielring: Engere Streuung: 40 % weniger.
+ab St. 5
+ab Stufe
+ÜBERSICHT
+## menue_r7_k07
+16 / 0,26 s
+160
+5 s
+6
+Brakk
+Brakk-Modus
+Der Holo-Schild aus dem Emitter am linken Arm fängt 70 % des Schadens ab, solange Energie da ist (160). Du läufst langsamer. Bricht er, 2,5 s kein Schild.
+Durchschlagring: Pistolenschüsse treffen auch den Gegner dahinter (50 % Schaden).
+Düsen
+Gelring: Pistolentreffer und Schildstoß bremsen 1,5 s.
+Glutstrahlring: Getroffene glühen nach: 30 % des Schadens über 3 s.
+Holo-Schild · Handpistole
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Wirkung: Wirbel, Brand.
+Links: Handpistole
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Pistole
+Präzise Einzelschüsse, Magazin 12, lädt in 1,1 s nach.
+Rechts halten: Schild hoch
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schild
+Schild und Pistole
+Schild und Pist…
+Schrotflinte
+Schub
+Schub nach vorn mit vorgehaltenem Schild: wer im Weg steht, wird mitgeschoben, am Ende presst der Stoß alle im Kegel 1,6 Felder zurück und hält sie 0,6 s fest (30 Schaden, alle 5 s). Große und Eliten nehmen nur Schaden.
+Shift: Schildstoß
+Sonde 7
+Sprungring: Vom Schildstoß springt ein Blitz auf 2 weitere Gegner (30 % Schaden).
+Stoß
+Taktring: Schildstoß-Abklingzeit 30 % kürzer.
+Taste
+Teleport
+Wallring: Schild-Energie 40 % größer.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+X
+Zielring: Vom Schildstoß Getroffene sind 4 s markiert (+20 % Schaden).
+ab St. 6
+ab Stufe
+ÜBERSICHT
+## menue_r7_k08
+10
+7
+70
+8 s
+Brakk
+Brakk-Modus
+Brandring: Jede Granate hinterlässt ein Brandfeld (1 Feld Umkreis).
+Dauer
+Du schwebst 8 s ohne Akku (2,4 Felder hoch) und wirfst 10 Granaten: je 70 Schaden im Umkreis von 1,5 Feldern. Kein Teleport währenddessen.
+Durchschlagring: Granaten fliegen durch Erdwälle.
+Düsen
+Gelring: Einschläge bremsen 1,5 s.
+Glutstrahlring: Einschläge 25 % größer.
+Granaten
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Luftschlag
+Maschinenpisto…
+Normalmodus
+R
+Ringe
+Ringe (aktiver Ring)
+Ringsynergien
+Schaden
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Sonde 7
+Sprungring: Jede Granate springt einmal weiter: zweiter Einschlag 1 Feld dahinter mit 50 % Schaden.
+Taktring: Magazin 40 % größer.
+Taste
+Teleport
+Ultimative · einmal je Runde
+Von oben
+Wallring: Während des Luftschlags 30 % weniger Schaden.
+Werte auf Ringstufe 1, je Stufe darüber +25 %.
+Wirbelring: Hält 3 s länger.
+Zielring: Granaten lenken leicht auf markierte Gegner (bis 1,5 Felder).
+ab St. 7
+ab Stufe
+ÜBERSICHT
+## menue_r7_k09
+Blitzschild (Wall + Sprung): Springt ein Blitz von dir, bekommen deine Truppen bis 3 Felder 3 s Schild (15 % ihres Lebens).
+Brakk
+Brakk-Modus
+Dampf (Brand + Gel): Luftschlag-Granaten hinterlassen eine Dampfwolke: bremst 1,5 s und brennt.
+Düsen
+Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist.
+Familienbonus
+Feuerkraft – drei Technogunner-Ringe: Nach je 10 MP-Treffern fliegt eine Mini-Granate mit: 3× MP-Schaden im Umkreis von 1 Feld.
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Luftschlag
+Maschinenpisto…
+Normalmodus
+Paare
+Plasmawerfer: Sprung, Brand, Gel
+Präzision (Ziel + Durchschlag): Markierte Gegner nehmen den Durchschuss von MP, Laser, Pistole und Schrot voll.
+Ringe
+Ringe wirken zusammen
+Ringsynergien
+Scharfschützen: Durchschlag, Glutstrahl, Ziel
+Schild
+Schild und Pist…
+Schrotflinte
+Schub
+Signatur
+Sonde 7
+Technogunner: Takt, Wirbel, Wall
+Teleport
+Truppen
+Truppen bis 3 Felder um Sonde 7 feuern 10 % schneller, Technogunner dort bekommen alle 5 s einen Schild (15 % ihres Lebens).
+Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +10 %.
+ÜBERSICHT
+Überdruck (Takt + Wirbel): Ist die MP angelaufen (2 s Dauerfeuer), kostet jeder zweite Schuss keine Kugel.
+## menue_r8_k00
++300
++450
+175
+2×2
+Alle getragenen Ringe verändern den Grundschuss, jeder auf seiner Stufe.
+Brakk
+Brakk-Modus
+Brand
+Das Mausrad wählt den aktiven Ring. Er verändert die Fähigkeiten des Helden.
+Durchschlag
+Feld
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Kaufen und ausbauen
+Lichtterminal · Ringfeld
+Normalmodus
+Plasmawerfer
+Ringe
+Ringfeld [C]
+Scharfschütze
+Sonde 7
+Sprung
+St. 2
+St. 3
+Takt
+Technogunner
+Verkaufen gibt 75 % zurück, in derselben Bauphase alles.
+Wall
+Wirbel
+Ziel
+[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe.
+[F] an der Basis öffnet in der Bauphase das Lichtterminal. Dort kaufst du Ringe und baust sie bis Stufe 3 aus.
+alle Helden
+ÜBERSICHT
+## menue_r8_k01
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Durchschlagring
+Fabriken im Feld bauen Scharfschütze auf der Stufe des Rings, auf Stufe 3 mit Durchschuss.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: Einzelziele, verwinkelte Wege
+Sonde 7
+Sprung
+St. 1: durch 1 weiteren Gegner (halber Schaden)
+St. 2
+St. 2: durch 2 weitere Gegner (halber Schaden)
+St. 3
+St. 3: durch 2 weitere (der erste voll, dann halb)
+Stark: Rudel in geraden Gängen
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k02
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Scharfschütze auf der Stufe des Rings, auf Stufe 3 mit Laserstrahl.
+Gel
+Glutstrahl
+Glutstrahlring
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: viele kleine Gegner
+Sonde 7
+Sprung
+St. 1: +20 % Schaden
+St. 2
+St. 2: +30 % Schaden
+St. 3
+St. 3: +40 % Schaden
+Stark: zähe Einzelziele
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k03
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Scharfschütze auf der Stufe des Rings, auf Stufe 3 mit Zielmarkierung.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: Rudel; eigener Schaden gering
+Sonde 7
+Sprung
+St. 1: markiert 3 s: andere +15 %, deine Treffer +10 %
+St. 2
+St. 2: markiert 3 s: andere +25 %, deine Treffer +15 %
+St. 3
+St. 3: markiert 3 s: andere +35 %, deine Treffer +20 %
+Stark: Belagerungsturm, Fahnenträger, Sprenger – überall
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+Zielring
+ÜBERSICHT
+## menue_r8_k04
++300
++450
+175
+Bei den Helden
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Technogunner auf der Stufe des Rings, auf Stufe 3 mit Feuerteam.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Irrtürmer: Salven 15 % schneller, kürzere Pause (St. 1)
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: Rauch, verteilte Stellungen, kurze Gefechte
+Sonde 7
+Sonde 7: MP 15 % schneller, lädt 15 % schneller nach (St. 1)
+Sprung
+St. 1: 15 % schneller, heizt weniger
+St. 2
+St. 2: 20 % schneller, heizt weniger
+St. 3
+St. 3: 25 % schneller, heizt weniger
+Stark: dicht stehende Truppen, Pulks auf einer Kachel
+Takt
+Taktring
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k05
++300
++450
+175
+Bei den Helden
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Technogunner auf der Stufe des Rings, auf Stufe 3 mit Minigun.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Irrtürmer: Gehaltene Salven folgen immer schneller, bis 1,3× (St. 1)
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: alles, was Stellungen stört
+Sonde 7
+Sonde 7: MP-Dauerfeuer läuft an bis 1,3× (St. 1)
+Sprung
+St. 1: Dauerfeuer läuft an bis 1,3×
+St. 2
+St. 2: Dauerfeuer läuft an bis 1,45×
+St. 3
+St. 3: Dauerfeuer läuft an bis 1,6×
+Stark: durchlaufende Rudel
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Wirbelring
+Ziel
+ÜBERSICHT
+## menue_r8_k06
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Technogunner auf der Stufe des Rings, auf Stufe 3 mit Bollwerk.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: Fernkämpfer, Schleuder
+Sonde 7
+Sprung
+St. 1: 10 % weniger Schaden · Säule: Lichtkuppel 3 s
+St. 2
+St. 2: 15 % weniger Schaden · Säule: Lichtkuppel 4 s
+St. 3
+St. 3: 20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %
+Stark: Engstellen, Checkpoints
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wallring
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k07
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Plasmawerfer auf der Stufe des Rings, auf Stufe 3 mit Abpraller.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: weit verteilte Gegner
+Sonde 7
+Sprung
+Sprungring
+St. 1: 1 Sprung mit 40 % Schaden
+St. 2
+St. 2: 1 Sprung mit 60 % Schaden
+St. 3
+St. 3: 2 Sprünge mit 60 % Schaden
+Stark: enge Gänge, Trupps in Reihe
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k08
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Brandring
+Durchschlag
+Fabriken im Feld bauen Plasmawerfer auf der Stufe des Rings, auf Stufe 3 mit Brandfeld.
+Gel
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: schnelle Gegner
+Sonde 7
+Sprung
+St. 1: jeder 4. Treffer setzt in Brand · 20 %/s
+St. 2
+St. 2: jeder 3. Treffer setzt in Brand · 20 %/s
+St. 3
+St. 3: jeder 2. Treffer setzt in Brand · 20 %/s · Brennende heilen nicht
+Stark: Checkpoints, Engstellen
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## menue_r8_k09
++300
++450
+175
+Brakk
+Brakk-Modus
+Brand
+Durchschlag
+Fabriken im Feld bauen Plasmawerfer auf der Stufe des Rings, auf Stufe 3 mit Plasmagel.
+Gel
+Gelring
+Glutstrahl
+Grundschuss
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kauf
+Normalmodus
+Plasmawerfer
+Ringe
+Scharfschütze
+Schwach: tötet allein nichts
+Sonde 7
+Sprung
+St. 1: bremst 1 s, Gebremste nehmen +20 %
+St. 2
+St. 2: bremst 1,5 s, Gebremste nehmen +30 %
+St. 3
+St. 3: bremst 2 s, Gebremste nehmen +40 %
+Stark: Sturm hinter der Fahnenspur
+Takt
+Technogunner
+Truppe
+Truppe im Ringfeld
+Wall
+Wann stark
+Wirbel
+Ziel
+ÜBERSICHT
+## partie_r1_k00
++1 Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.
+1,4 s
+1,6
+2 × 9,3
+3
+75
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Deckung: 40 % weniger Schaden.
+Feuerteam
+Gegner
+Grund
+Gut in Stellungen und am Boden zum Abfangen.
+In der Stellung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Schießt schnell auf mittlere Reichweite.
+Sonde 7
+St. 1
+St. 2
+Technogunner
+Tempo
+Truppen
+Was sie macht
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k00_p01
+1,4 s
+1,6
+2 × 9,3
+3
+75
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k00_p02
++50 % Leben, +30 % Schaden, +0,5 Reichweite.
+1,4 s
+1,6
+112,5
+2 × 12,1
+3,5
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Feuerteam
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 2 · 200 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k00_p03
++
+0,9
+1,4 s
+1,6
+2 × 18,1
+393,8
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Engstellen, Checkpoints
+Fernkämpfer, Schleuder
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Nahkämpfer mit sehr viel Leben, der Gegner im Gang festhält. Nimmt keine Stellung mehr.
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stellung
+Stufe 3 · Bollwerk · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+keine
+ÜBERSICHT
+–
+## partie_r1_k00_p04
++
+1,4–0,47 s
+1,6
+112,5
+2 × 12,1
+3,5
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Je mehr Feuerteam-Schützen auf dieselbe Kachel schießen, desto schneller feuern sie, bis dreimal so schnell. Der Bonus braucht einige Sekunden Dauerfeuer.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Rauch, verteilte Stellungen, kurze Gefechte
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Feuerteam · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+dicht stehende Truppen, Pulks auf einer Kachel
+ÜBERSICHT
+–
+## partie_r1_k00_p05
++
+0,6–0,18 s
+1,6
+10,4
+112,5
+3,5
+Allrounder
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Bollwerk
+Brakk-Modus
+Feuerteam
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Minigun
+Normalmodus
+Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie.
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Minigun · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+alles, was Stellungen stört
+aus der Fabrik
+durchlaufende Rudel
+ÜBERSICHT
+–
+## partie_r1_k01
++1,5 Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.
+1,3
+2,2 s
+38
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Deckung: 40 % weniger Schaden.
+Durchschuss
+Gegner
+Grund
+Größte Reichweite und hoher Schaden auf ein Ziel, aber langsam.
+Hält wenig aus und gehört in eine Stellung.
+In der Stellung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Technogunner
+Tempo
+Truppen
+Was sie macht
+Zielmarkierung
+aus der Fabrik
+weit und genau
+ÜBERSICHT
+## partie_r1_k01_p01
+1,3
+2,2 s
+38
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+Zielmarkierung
+aus der Fabrik
+weit und genau
+ÜBERSICHT
+## partie_r1_k01_p02
+1,3
+1,8 s
+49,4
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Durchschuss
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klarsicht (schießt auch im Rauch), +30 % Schaden, feuert 20 % schneller.
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 2 · 200 Budget
+Technogunner
+Tempo
+Truppen
+Zielmarkierung
+aus der Fabrik
+weit und genau
+ÜBERSICHT
+## partie_r1_k01_p03
++
+1,3
+1,8 s
+49,4
+5
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Der Schuss geht in gerader Linie durch alle Gegner.
+Durchschuss
+Einzelziele, verwinkelte Wege
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rudel in geraden Gängen
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Durchschuss · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Trifft
+Truppen
+Zielmarkierung
+aus der Fabrik
+ganze Linie
+weit und genau
+ÜBERSICHT
+–
+## partie_r1_k01_p04
++
+1,3
+28,1–84,2
+5
+65
+Anführer
+Angriff
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Dauerstrahl
+Dauerstrahl auf ein Ziel; der Schaden wächst, solange er dranbleibt.
+Durchschuss
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden/s
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Laserstrahl · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Zielmarkierung
+aus der Fabrik
+viele kleine Gegner
+weit und genau
+zähe Einzelziele
+ÜBERSICHT
+–
+## partie_r1_k01_p05
++
++40 % · 5 s
+0,79 s
+1,3
+19,8
+65
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Belagerungsturm, Fahnenträger, Sprenger – überall
+Brakk-Modus
+Durchschuss
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Laserstrahl
+Leben
+Markiert
+Normalmodus
+Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch.
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Rudel; eigener Schaden gering
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Zielmarkierung · 450 Budget
+Stärken und Schwächen
+Technogunner
+Tempo
+Truppen
+Zielmarkierung
+aus der Fabrik
+ganze Karte
+weit und genau
+ÜBERSICHT
+–
+## partie_r1_k02
+1,2
+1,4
+1,4 s
+2 × 6,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Deckung: 40 % weniger Schaden.
+Fläche
+Flächenschaden
+Gegner
+Grund
+In der Stellung
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle.
+Kommandant Brakk
+Leben
+Mit der Stufe-2-Karte Rückstoßdüse +1,8 Reichweite.
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stark gegen Rudel, schwach gegen einzelne zähe Gegner.
+Technogunner
+Tempo
+Trifft alle Gegner im Umkreis des Ziels.
+Truppen
+Was sie macht
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k02_p01
+1,2
+1,4
+1,4 s
+2 × 6,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Die Fabrik baut fest diese Truppe, dafür eine mehr (3 statt 2). Ein Wechsel ist danach nicht mehr möglich.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 1 · 125 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k02_p02
++0,2 Fläche, +30 % Schaden, läuft 25 % schneller.
+1,4
+1,4 s
+1,8
+2 × 8,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Fläche
+Flächenschaden
+Gegner
+Grund
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 2 · 200 Budget
+Technogunner
+Tempo
+Truppen
+aus der Fabrik
+ÜBERSICHT
+## partie_r1_k02_p03
++
+1,4
+1,4 s
+2 × 70 %
+2 × 8,5
+2,6
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Das Geschoss springt nach dem Einschlag bis zu zweimal zum nächsten Gegner weiter.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Sprünge
+St. 1
+St. 2
+Stufe 3 · Abpraller · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+aus der Fabrik
+enge Gänge, Trupps in Reihe
+weit verteilte Gegner
+ÜBERSICHT
+–
+## partie_r1_k02_p04
++
+1,4
+1,4 s
+2 × 8,5
+2,6
+3 s · 25 %/s
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Checkpoints, Engstellen
+Der Einschlag brennt einige Sekunden nach und schädigt, wer hindurchläuft.
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Nachbrand
+Normalmodus
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Brandfeld · 450 Budget
+Stärken und Schwächen
+Technogunner
+Truppen
+aus der Fabrik
+schnelle Gegner
+ÜBERSICHT
+–
+## partie_r1_k02_p05
++
+1,4
+1,4 s
+2 × 2,1
+2,6
+45 % · 3 s
+85
+Abpraller
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk-Modus
+Brandfeld
+Bremst
+Fläche
+Flächenschaden
+Gegner
+Grund
+Hinweis
+Irrtürmer
+Je Fabrik eine der drei Fähigkeiten.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Nur aus der Stellung: kaum Schaden, aber alle Getroffenen werden einige Sekunden stark verlangsamt.
+Paul
+Pilot
+Plasmagel
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+St. 1
+St. 2
+Stufe 3 · Plasmagel · 450 Budget
+Sturm hinter der Fahnenspur
+Stärken und Schwächen
+Technogunner
+Truppen
+aus der Fabrik
+tötet allein nichts
+ÜBERSICHT
+–
+## partie_r1_k03
+1,2 s
+2 × 18
+2,2
+3,5
+500
+500 · [8]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauten
+Brakk
+Brakk-Modus
+Gegner
+Held, einmal pro Partie
+Holt Checkpoints 4-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Spiel
+Technogunner
+Tempo
+Truppen
+[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] klettert auf einen Erdwall und wieder herunter. Oben +1,5 Reichweite.
+[Q] sammelt Bodentruppen im Umkreis von 4 Feldern. Nochmal [Q] schickt sie zur Maus, 8 s lang schneller und mit mehr Feuertempo.
+[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie.
+ÜBERSICHT
+## partie_r1_k03_p01
+1,2 s
+2 × 18
+2,2
+3,5
+500
+500 · [8]
+Anführer
+Angriff alle
+Ausbau – Stufe anklicken
+Bauen im Brakk-Modus
+Bauten
+Brakk
+Brakk-Modus
+Brakk-Modus (Startmenü)
+Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt.
+Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig.
+Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt.
+Fabriken haben keine eigenen Ausbauten. Jede weitere kostet nur 10 % mehr statt 25 %.
+Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“.
+Gegner
+Held, einmal pro Partie
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen.
+Sonde 7
+Spiel
+Technogunner
+Tempo
+Truppen
+[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab.
+[Entf] halten baut das Gebäude im Blick ab. [Z] nimmt das zuletzt Gebaute zurück (nur Bauphase, nicht in Befehl 24).
+ÜBERSICHT
+## partie_r1_k04
+0,1 s
+2,2
+3,5
+500
+500 · [8]
+6
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur von Sonde 7, einmal je Partie
+Fällt sie, kommt sie zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Maschinenpistole: viele kleine Schüsse.
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] Heilpuls (2,5 Felder): Verletzte +35 Leben, Unverletzte 6 s einen Schild (30). Pause 12 s.
+[Q] Schrotflinte: 6 s lang alle 0,8 s ein Kegel (3 Felder, 60°), 25 Schaden, stößt zurück. Pause 14 s.
+[R] Schweben, einmal je Runde: 10 s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (45 Schaden) auf die dichteste Gruppe.
+ÜBERSICHT
+## partie_r1_k05
+0,7 s
+18
+2,2
+4
+500
+500 · [8]
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur des Irrtürmers, einmal je Partie
+Fingerpistole: lila Energietropfen.
+Fällt er, kommt er zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Leben
+Normalmodus
+Paul
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause 6 s.
+[Q] Überladung: 0,6 s aufladen, dann 8 s doppelte Schussrate. Pause 16 s.
+[R] Großer Plop, einmal je Runde: 10 s lang alle PliPlops doppelt so schnell und weiter.
+ÜBERSICHT
+## partie_r1_k06
+0,9 s
+1,8
+150 · [8]
+3
+300
+8
+Anführer
+Angriff alle
+Bauten
+Brakk-Modus
+Figur von Paul, einmal je Partie
+Fällt er, kommt er zur nächsten Runde wieder.
+Gegner
+Im normalen Spiel
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin.
+Kommandant Brakk
+Leben
+Münzschnipsen: Goldmünzen, 8 Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +15 %.
+Normalmodus
+Paul
+Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (1,5 s).
+Pilot
+Plasmawerfer
+Regeln
+Reichweite
+Schaden
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+[8] mit Anführer Paul (ab Runde 1, 150 Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.
+[E] Koffer-Wurf: bis 4,5 Felder zur Maus, platzt in einen Münzregen – 45 Schaden im Umkreis von 1,3 Feldern, 3 Münzen Kleingeld. Pause 12 s.
+[Q] Schmiergeld: Gegner bis 2,2 Felder bleiben 3 s stehen (keine Eliten, keine Großen). Kostet 3 % des Budgets (mindestens 10). Paul redet sich raus: 2 s unverwundbar. Pause 16 s.
+[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg.
+ÜBERSICHT
+## partie_r1_k07
+1,5
+50
+Anführer
+Bauten
+Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik.
+Brakk-Modus
+Gegner
+Irrtürmer
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kommandant Brakk
+Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie.
+Leben
+Normalmodus
+Paul
+Pilot
+Pilotenfabrik
+Plasmawerfer
+Regeln
+Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je 5 s.
+Scharfschütze
+Sonde 7
+Technogunner
+Tempo
+Truppen
+Was er macht
+bemannt Batterien
+ÜBERSICHT
+## partie_r3_k00
++
+15
+150
+20 %
+75 % zurück
+Ab Runde 5 Zinsen nur im Anteil der Checkpoints, die dir gehören.
+Abriss
+Abriss (Rechtsklick): Neues aus dieser Bauphase gibt alles zurück, Älteres 75 %.
+Am Rundenende
+Anführer
+Ausgaben
+Bauten
+Beute: Besiegte Gegner legen ihre Prämie × 1,5 hinein, Klone nichts. Jedes verlorene Leben kostet 10 % davon, höchstens 50 %.
+Brakk-Modus
+Budget
+Checkpoints
+Dazu 1 Stellung gratis – nicht genutzte werden angespart.
+Ein verlorenes Leben kostet Beute und Zinsen dieser Runde.
+Gegner
+Gelände
+Jede Bauphase ab Runde 1: 5 Erdwälle gratis – ungenutzte verfallen.
+Jede weitere Fabrik kostet 25 % mehr als die vorige.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine Zinsen in einer Runde mit verlorenem Leben.
+Leben
+Nachschub
+Normalmodus
+Polster halten: Die ersten 100 bringen die höchsten Zinsen.
+Regeln
+Start
+Tipp
+Truppen
+Verhalten
+Zinsen auf den Kontostand: 20 % auf die ersten 100, 10 % bis 200, 5 % bis 400, darüber 1 %.
+Zinsen bis
+Zone und HQ
+Zuletzt der Rundenwert: 150 je Runde (Runde 20: 200).
+woher das Geld kommt
+ÜBERSICHT
+–
+## partie_r3_k01
+2 (St. 1: 3)
+5 je Fabrik
+5 s
+Am Rundenende verlassen Truppen ohne Ziel ihre Stellung und jagen die letzten Gegner.
+Anführer
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Durchgebrochene Gegner verfolgen sie nicht. Dafür brauchst du Stellungen und Türme weiter hinten.
+Endkampf
+Freie Stellungen füllen sich von selbst, solange der Weg frei ist.
+Fällt eine Truppe, baut ihre Fabrik nach 5 s kostenlos eine neue.
+Gegner
+Gelände
+Im Kampf
+In der Stellung schießen sie über die verbundenen Erdwälle, am Boden fangen sie Gegner ab.
+Je verlorenem Checkpoint holt ihn eine Bodentruppe zurück.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel.
+Nachbau
+Nachschub
+Normalmodus
+Regeln
+Sie treffen nur Gegner in Reichweite und Sicht. Wen zuerst, stellst du an der Fabrik ein (Zielwahl).
+Stellungen zuweisen: Fabrik anklicken, Maustaste halten und auf die Stellung ziehen.
+Tipp
+Truppen
+Verhalten
+Zone und HQ
+je Fabrik
+so entscheiden deine Truppen selbst
+ÜBERSICHT
+## partie_r3_k02
+3 s
+4 s
+Anführer
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Der Gegnerweg führt durch beide, einnehmbar sind sie ab Runde 5. Ihre Lage und die der Basis wechseln von Partie zu Partie.
+Eine Bodentruppe holt ihn zurück, aber nur während der Welle und kurz danach.
+Einnahme
+Gegner
+Gegner bleiben stehen, bis sie ihn eingenommen haben. Dann startet die nächste Welle dort.
+Gelände
+Karte anklicken · Mausrad scrollt · [I] schließt
+Kein Gold, aber ab Runde 5 gibt es Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören.
+Normalmodus
+Regeln
+Truppen
+Verhalten
+Zinsen
+Zone und HQ
+Zurück
+ab Runde 5
+nur Anteil
+zwei Fahnen auf dem Gegnerweg
+ÜBERSICHT
+## partie_r3_k03
+1500
+2 Felder
+Abstand
+Anführer
+Ausgefallene Gebäude laufen im Gegenangriff nach einiger Zeit wieder an.
+Bauen und Ausbauen geht weiter, nur keine neuen Erdwälle.
+Bauten
+Brakk-Modus
+Budget
+Checkpoints
+Deine Truppen halten Abstand zu ihr.
+Gegner
+Gegner kommen dann ohne Ende. Je Fabrik kämpfen bis zu 5 Truppen, nur eine bleibt in Stellung.
+Gelände
+HQ-Leben
+In der Zone kannst du nicht bauen. Bis zur letzten Runde schützt sie ein Schild.
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Regeln
+Runde 20
+Runde 20: Nach der Welle fällt der Schild, und der Gegenangriff beginnt. Das HQ muss fallen.
+Truppen
+Verhalten
+Zone und HQ
+die drei linken Spalten
+ÜBERSICHT
+## partie_r3_k04
++1 Reichweite
++10 je Runde
+70 % Tempo
+Anführer
+Anhöhe
+Anhöhe: +1 Reichweite für alle darauf, auch für Gegner, nicht für Batterien.
+Bauten
+Brakk-Modus
+Brücke: Weg über Wasser, nicht bebaubar.
+Budget
+Checkpoints
+Eis: alle laufen mit 125 % Tempo. Bebaubar.
+Erzader
+Erzader: Fabrik oder Turm darauf bringt +10 Budget je Runde.
+Fels und Wasser: nicht begehbar, nicht bebaubar, unzerstörbar. Fels versperrt die Sicht, Wasser nicht.
+Gegner
+Gelände
+Gesperrt
+Karte anklicken · Mausrad scrollt · [I] schließt
+Minenfeld: 40 Schaden für den ersten Gegner darauf, jede Runde neu. Nicht bebaubar.
+Mit Wirkung (begehbar)
+Normalmodus
+Regeln
+Ruine: Truppen nehmen 25 % weniger Schaden von Sphären, Schleudern und Lasern. Bebaubar nur mit Erdwällen (je 5).
+Sumpf
+Sumpf: alle laufen mit 70 % Tempo, mit Frost nie unter 45 %. Nicht bebaubar.
+Szenario
+Truppen
+Verhalten
+Wald: versperrt die Sicht, hineinschießen geht. Battlesphären sehen Truppen darin erst aus 2 Feldern. Nicht bebaubar.
+Zone und HQ
+auf eigenen Karten
+ÜBERSICHT
+## gesperrt_r4_k00
+Alle Bauwerke, alle Türme
+Anführer
+Anführer ???
+Anführer Brakk
+Bauten
+Brakk
+Brakk-Modus
+Das Spiel ohne Sonderregeln
+Die Figur Brakk gibt es einmal je Partie.
+Fabriken und Türme bis Stufe 3
+Figur Brakk mit Klonmaschine
+Figur [8]
+Gegner
+Gratis-Wälle, -Stellung je Runde
+Im Einzelnen
+Karte anklicken · Mausrad scrollt · [I] schließt
+Keine: der Allrounder
+Kommandant des Technoclans – der Grundmodus.
+Nachteile
+Normalmodus
+Perks
+Rangliste
+Regeln
+Truppen
+ja
+ÜBERSICHT
+## gesperrt_r4_k01
+Anführer
+Anführer ???
+Anführer Brakk
+Bauten
+Brakk-Modus
+Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um
+Erfolg: Baumeister
+Freischalten
+Gegner
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Regeln
+Truppen
+gesperrt
+ÜBERSICHT
+## gesperrt_r4_k02
+Anführer
+Anführer ???
+Anführer Brakk
+Bauten
+Brakk-Modus
+Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten
+Erfolg: Ausbilder
+Freischalten
+Gegner
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Regeln
+Truppen
+gesperrt
+ÜBERSICHT
+## gesperrt_r4_k03
+Anführer
+Anführer ???
+Anführer Brakk
+Bauten
+Brakk-Modus
+Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.
+Freischalten
+Gegner
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Regeln
+Tipp: Deutscher Sparer
+Truppen
+gesperrt
+ÜBERSICHT
+## gesperrt_r6_k00
+?
+Brakk
+Brakk-Modus
+Erfolg: Baumeister (im Normalmodus).
+Freischalten
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Ringe
+gesperrt
+noch gesperrt
+ÜBERSICHT
+## gesperrt_r7_k00
+?
+Brakk
+Brakk-Modus
+Erfolg: Ausbilder (im Normalmodus).
+Freischalten
+Karte anklicken · Mausrad scrollt · [I] schließt
+Normalmodus
+Ringe
+gesperrt
+noch gesperrt
+ÜBERSICHT

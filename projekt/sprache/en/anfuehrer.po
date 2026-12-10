@@ -1,0 +1,1219 @@
+# Englisch - Anführer (Block B6): anfuehrer.gd, paul.gd, paul_tafel.gd, figur_*.gd, auftraege.gd, namhaft.gd,
+# truppenturm.gd, turm_stufe4.gd. Begriffe nach sprache/GLOSSAR.md (bei Paul: Witz vor Wort, Abschnitt 8);
+# Schlüssel aus gemeinsam.po stehen hier nicht noch einmal.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ------------------------------------------------------------------ anfuehrer.gd – Tabelle LISTE (Anführerwahl, Übersicht)
+
+msgid "Der Grundmodus"
+msgstr "The Base Game"
+
+msgid "Kommandant des Technoclans – der Grundmodus."
+msgstr "Commander of the Technoclan: the base game."
+
+msgid "Figur Brakk mit Klonmaschine"
+msgstr "Hero Brakk with Cloning Machine"
+
+msgid "Alle Bauwerke, alle Türme"
+msgstr "All buildings, all towers"
+
+msgid "Fabriken und Türme bis Stufe 3"
+msgstr "Factories and towers up to T3"
+
+msgid "Gratis-Wälle, -Stellung je Runde"
+msgstr "Free walls and post every round"
+
+msgid "Das Spiel ohne Sonderregeln"
+msgstr "The game without special rules"
+
+msgid "Keine: der Allrounder"
+msgstr "None: the all-rounder"
+
+msgid "Die Figur Brakk gibt es einmal je Partie."
+msgstr "Hero Brakk is available once per match."
+
+msgid "Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um"
+msgstr "The Tinkerer: lets towers do the work and rebuilds them into something new"
+
+msgid "Ingenieur, der auf Türme setzt."
+msgstr "Engineer who bets on towers."
+
+msgid "Figur Irrtürmer"
+msgstr "Hero Irrtürmer"
+
+msgid "Stufe 4: Turm verwandeln"
+msgstr "Tier 4: transform a tower"
+
+msgid "Truppenturm und PliPlop 3cK"
+msgstr "Troop Tower and PliPlop 3cK"
+
+msgid "Turm-Stufen 25 % billiger"
+msgstr "Tower tiers 25% cheaper"
+
+msgid "Türme schießen auch ohne Stütze"
+msgstr "Towers fire without support walls"
+
+msgid "7 Erdwälle je Runde"
+msgstr "7 walls per round"
+
+msgid "Höchstens 4 Fabriken"
+msgstr "At most 4 factories"
+
+msgid "Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop."
+msgstr "Hero Irrtürmer (once per match): finger pistol, [Q] Overload, [E] Call PliPlop, [R] Big Plop."
+
+msgid "Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art."
+msgstr "Tower Tier 4: one of two transformations per tower type, at most two Tier 4 towers per type."
+
+msgid "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle."
+msgstr "Troop Tower: one barrel per Gunner; with the Workshop upgrade a pilot repairs along the walls."
+
+msgid "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen)."
+msgstr "7 free walls every build phase (unused ones expire)."
+
+msgid "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze."
+msgstr "PliPlop 3cK sits on a lone wall and has three paths. The first costs 100, each further one double, with no cap."
+
+msgid "Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten"
+msgstr "The Frontline Soldier: holds the line with infantry and MG nests, side by side with the troops"
+
+msgid "Setzt auf Infanterie und MG-Nester."
+msgstr "Relies on infantry and MG nests."
+
+msgid "Figur Sonde 7"
+msgstr "Hero Sonde 7"
+
+msgid "Fabriken zum halben Preis"
+msgstr "Factories at half price"
+
+msgid "Ausbau gleich auf Stufe 2"
+msgstr "Factories start at Tier 2"
+
+msgid "Fabrik-Stufen 25 % billiger"
+msgstr "Factory tiers 25% cheaper"
+
+msgid "MG-Stellung mit Ausbau"
+msgstr "Upgradable MG Nest"
+
+msgid "Elite-Truppen auf Stufe 4"
+msgstr "Elite troops at Tier 4"
+
+msgid "Nur 1 Truppe je Fabrik"
+msgstr "Only 1 troop per factory"
+
+msgid "Türme: nur Funk und Heil (Stufe 3)"
+msgstr "Towers: only Radio and Heal (T3)"
+
+msgid "Kein Schildgenerator"
+msgstr "No Shield Generator"
+
+msgid "Keine Gratis-Stellung"
+msgstr "No free post"
+
+msgid "Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben."
+msgstr "Hero Sonde 7 (once per match): submachine gun, [Q] Shotgun, [E] Heal Pulse, [R] Hover."
+
+msgid "Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3."
+msgstr "Towers: only Radio Tower (crossing) and Heal Tower (stairs), both up to Tier 3."
+
+msgid "MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s)."
+msgstr "MG upgrades: 50 / 100 / 225. The nest fires in bursts (6 s), then cools down (8 s)."
+
+msgid "Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit."
+msgstr "The troop in the nest brings its type and its Tier 2 card."
+
+msgid "Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50."
+msgstr "No supply of free posts: every MG Nest costs 50."
+
+msgid "Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller."
+msgstr "Named: 6 marks (losses nearby) earn a name, at most 3 at once. Outside +30% damage and HP, troops next to them fire 10% faster."
+
+msgid "Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken)."
+msgstr "Troops survive the round and wait at the HQ. If one falls, the factory rebuilds it (from 0 marks)."
+
+msgid "Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno."
+msgstr "Elite only with a named troop: +50% HP, +40% damage, outside Bulwark / Phantom Gunner / Inferno."
+
+msgid "Auch eine spezialisierte Fabrik hält nur 1 Truppe."
+msgstr "Even a specialized factory holds only 1 troop."
+
+msgid "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens."
+msgstr "The Fortune Hunter: briefcases, gold and deals that go well. Mostly."
+
+msgid "Zum Spaß: Koffer, Gold und Unsinn."
+msgstr "Just for fun: briefcases, gold and nonsense."
+
+msgid "Figur Paul"
+msgstr "Hero Paul"
+
+msgid "Aufträge und Beförderungen"
+msgstr "Contracts and promotions"
+
+msgid "Zinsen steigen mit dem Konto"
+msgstr "Interest grows with your account"
+
+msgid "Goldene Munition"
+msgstr "Golden Ammo"
+
+msgid "Pauls Laden: 5 Bauten"
+msgstr "Paul's Shop: 5 buildings"
+
+msgid "Türme und Fabriken bis Stufe 4"
+msgstr "Towers and factories up to T4"
+
+msgid "10 statt 15 Leben"
+msgstr "10 lives instead of 15"
+
+msgid "Durchbruch: −3 % Budget"
+msgstr "Breakthrough: −3% budget"
+
+msgid "Deals mit Haken strafen"
+msgstr "Deals with a catch punish"
+
+msgid "Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten."
+msgstr "Briefcase: 3 contract cards per build phase, take one (two from Round 10). Lots of money lures rare cards."
+
+msgid "Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks."
+msgstr "Completed contracts give stamps; full bar = promotion, 1 of 3 perks."
+
+msgid "Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde."
+msgstr "Interest: 2% up to 100, 5% up to 250, 8% up to 500, 12% up to 1000, above that 16%. A leak costs that round's interest."
+
+msgid "Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart."
+msgstr "Golden Ammo: +1% own damage per 50 gold at wave start."
+
+msgid "Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt."
+msgstr "Looting: every enemy that breaks through takes 3% of your budget: 30 at 1000 gold, already 60 at 2000. Hoarding only pays if nothing gets through."
+
+msgid "Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie)."
+msgstr "Hero Paul (150): flicks gold coins, collects loose change. [Q] Bribe, [E] Briefcase Toss, [R] Reality Shift (once per match)."
+
+msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
+msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Loan Shark, Piggy Bank, Debt Collector, Toll Booth, on free walls. Paul walks there and builds them himself. They level up with Paul's title."
+
+msgid "Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte)."
+msgstr "Towers up to Tier 4 (like Irrtürmer) and factories up to Tier 4 with elite troops (like Sonde 7, without named troops)."
+
+msgid "Zählt nicht für Rangliste und Phantome."
+msgstr "Doesn't count for leaderboard or phantoms."
+
+# ------------------------------------------------------------------ anfuehrer.gd – Freischalten
+
+msgid "Tipp: %s"
+msgstr "Tip: %s"
+
+# ------------------------------------------------------------------ auftraege.gd – Stufen, Kategorien, Stränge
+
+msgid "Leicht"
+msgstr "Easy"
+
+msgid "Schwer"
+msgstr "Hard"
+
+msgid "Wahnsinn"
+msgstr "Insane"
+
+msgid "Bauauftrag"
+msgstr "Build Contract"
+
+msgid "Umbauauftrag"
+msgstr "Rebuild Contract"
+
+msgid "Kampfauftrag"
+msgstr "Combat Contract"
+
+msgid "Taktikauftrag"
+msgstr "Tactics Contract"
+
+msgid "Wirtschaftsauftrag"
+msgstr "Economy Contract"
+
+msgid "Bau"
+msgstr "Build"
+
+msgid "Umbau"
+msgstr "Rebuild"
+
+msgid "Kampf"
+msgstr "Combat"
+
+msgid "Taktik"
+msgstr "Tactics"
+
+msgid "Wirtschaft"
+msgstr "Economy"
+
+msgid "Bauimperium"
+msgstr "Brick Empire"
+
+msgid "Abrissunternehmen"
+msgstr "Demolition Inc."
+
+msgid "Kriegsgewinnler"
+msgstr "War Profiteer"
+
+# ------------------------------------------------------------------ auftraege.gd – Aufträge (Witz vor Wort)
+
+msgid "Mauerbau"
+msgstr "Brick by Brick"
+
+msgid "Bau {0} Erdwälle."
+msgstr "Build {0} walls."
+
+msgid "Wachdienst"
+msgstr "Guard Duty"
+
+msgid "Bau 2 Stellungen."
+msgstr "Build 2 posts."
+
+msgid "Kleiner Einkauf"
+msgstr "Quick Shop"
+
+msgid "Gib mindestens ein Viertel deines Budgets aus."
+msgstr "Spend at least a quarter of your budget."
+
+msgid "Modernisierung"
+msgstr "Modernization"
+
+msgid "Werte eine Fabrik oder einen Turm auf."
+msgstr "Upgrade a factory or a tower."
+
+msgid "Notgroschen"
+msgstr "Rainy Day Fund"
+
+msgid "Starte die Welle mit mindestens {0} Budget (vier Fünftel von jetzt)."
+msgstr "Start the wave with at least {0} budget (four fifths of now)."
+
+msgid "Saubere Arbeit"
+msgstr "Clean Job"
+
+msgid "Verlier in dieser Runde kein Leben."
+msgstr "Lose no lives this round."
+
+msgid "Gründerzeit"
+msgstr "Founder Mode"
+
+msgid "Bau eine neue Fabrik."
+msgstr "Build a new factory."
+
+msgid "Turmfieber"
+msgstr "Tower Fever"
+
+msgid "Bau einen neuen Turm."
+msgstr "Build a new tower."
+
+msgid "Gut gepanzert"
+msgstr "Well Armored"
+
+msgid "Panzere {0} Erdwälle."
+msgstr "Armor {0} walls."
+
+msgid "Großeinkauf"
+msgstr "Bulk Buy"
+
+msgid "Gib mindestens {0} aus."
+msgstr "Spend at least {0}."
+
+msgid "Abrissbirne"
+msgstr "Wrecking Ball"
+
+msgid "Reiß {0} Erdwälle ab – sonst 1 Leben weg."
+msgstr "Demolish {0} walls, or lose 1 life."
+
+msgid "Sparverbot"
+msgstr "Savings Ban"
+
+msgid "Starte die Welle mit höchstens {0} Budget – sonst ein Viertel weg."
+msgstr "Start the wave with at most {0} budget, or lose a quarter."
+
+msgid "Umzug"
+msgstr "Moving Day"
+
+msgid "Reiß eine Fabrik ab und bau eine neue."
+msgstr "Demolish a factory and build a new one."
+
+msgid "Aufrüstung"
+msgstr "Arms Race"
+
+msgid "Kauf {0} Ausbaustufen in einer Bauphase."
+msgstr "Buy {0} upgrade tiers in one build phase."
+
+msgid "Grundbesitz"
+msgstr "Real Estate"
+
+msgid "Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren."
+msgstr "At round end you hold both checkpoints and have lost no lives."
+
+msgid "Turmbau zu Paul"
+msgstr "Tower of Paul"
+
+msgid "Bau 2 neue Türme."
+msgstr "Build 2 new towers."
+
+msgid "Nullrunde"
+msgstr "Pay Freeze"
+
+msgid "Gib in dieser Bauphase nichts aus und verlier kein Leben."
+msgstr "Spend nothing this build phase and lose no lives."
+
+msgid "Steuerprüfung"
+msgstr "Tax Audit"
+
+msgid "Gib mindestens die Hälfte deines Budgets aus – sonst ein Drittel weg."
+msgstr "Spend at least half your budget, or lose a third."
+
+msgid "Turmtausch"
+msgstr "Tower Swap"
+
+msgid "Reiß einen Turm ab und bau einen neuen – sonst 1 Leben weg."
+msgstr "Demolish a tower and build a new one, or lose 1 life."
+
+msgid "Werksschließung"
+msgstr "Plant Closure"
+
+msgid "Reiß eine Fabrik ab – sonst 2 Leben weg."
+msgstr "Demolish a factory, or lose 2 lives."
+
+msgid "Kaufrausch"
+msgstr "Shopping Spree"
+
+msgid "Gib in einer Bauphase mindestens {0} aus."
+msgstr "Spend at least {0} in one build phase."
+
+msgid "Eiserne Reserve"
+msgstr "Nest Egg"
+
+msgid "Starte die Welle mit mindestens {0} Budget und verlier kein Leben."
+msgstr "Start the wave with at least {0} budget and lose no lives."
+
+msgid "Mammutprojekt"
+msgstr "Mammoth Project"
+
+msgid "Bau {0} Erdwälle, {1} Stellungen und 2 Türme in einer Bauphase."
+msgstr "Build {0} walls, {1} posts and 2 towers in one build phase."
+
+msgid "Kahlschlag"
+msgstr "Clear-Cut"
+
+msgid "Reiß 2 Fabriken und {0} Erdwälle ab und verlier trotzdem kein Leben."
+msgstr "Demolish 2 factories and {0} walls and still lose no lives."
+
+msgid "Neuordnung"
+msgstr "Restructuring"
+
+msgid "Reiß {0} alte Erdwälle ab und bau {1} neue."
+msgstr "Demolish {0} old walls and build {1} new ones."
+
+msgid "Umleitung"
+msgstr "Detour"
+
+msgid "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern."
+msgstr "Start the wave with an enemy path of at least {0} tiles."
+
+msgid "Deine Türme besiegen {0} Gegner."
+msgstr "Your towers defeat {0} enemies."
+
+msgid "Mitarbeiter des Monats"
+msgstr "Employee of the Month"
+
+msgid "Deine {typ} besiegen {0} Gegner."
+msgstr "Your {typ} troops defeat {0} enemies."
+
+msgid "Volle Besatzung"
+msgstr "Full Crew"
+
+msgid "Starte die Welle mit {0} besetzten Stellungen."
+msgstr "Start the wave with {0} manned posts."
+
+msgid "Standhaft"
+msgstr "Steadfast"
+
+msgid "Kein Checkpoint fällt in dieser Runde."
+msgstr "No checkpoint falls this round."
+
+msgid "Doppelschlag"
+msgstr "Double Strike"
+
+msgid "Truppen und Türme besiegen je mindestens {0} Gegner."
+msgstr "Troops and towers each defeat at least {0} enemies."
+
+msgid "Irrgarten"
+msgstr "Maze"
+
+msgid "Truppensturm"
+msgstr "Onslaught"
+
+msgid "Deine Truppen besiegen {0} Gegner, und kein Checkpoint fällt."
+msgstr "Your troops defeat {0} enemies, and no checkpoint falls."
+
+msgid "Schräglage"
+msgstr "Slippery Slope"
+
+msgid "Bau 5 Erdwälle in einer schrägen Linie (Ecke an Ecke)."
+msgstr "Build 5 walls in a diagonal line (corner to corner)."
+
+msgid "Turmzwillinge"
+msgstr "Tower Twins"
+
+msgid "Stell zwei Türme direkt nebeneinander."
+msgstr "Put two towers right next to each other."
+
+msgid "Kuschelecke"
+msgstr "Cozy Corner"
+
+msgid "Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum)."
+msgstr "Surround a factory with walls (all 8 tiles around it)."
+
+msgid "Monokultur"
+msgstr "Monoculture"
+
+msgid "Mindestens 3 Fabriken – und alle bauen dieselbe Truppe."
+msgstr "At least 3 factories, all building the same troop."
+
+msgid "Karriereleiter"
+msgstr "Career Ladder"
+
+msgid "Habe Fabriken auf Stufe 1, 2 und 3 – je mindestens eine."
+msgstr "Have factories at Tier 1, 2 and 3, at least one each."
+
+msgid "Gleichschritt"
+msgstr "Lockstep"
+
+msgid "Mindestens 3 Fabriken, alle auf derselben Stufe (ab Stufe 2)."
+msgstr "At least 3 factories, all at the same tier (Tier 2 or higher)."
+
+msgid "Unterschrift"
+msgstr "Signature"
+
+msgid "Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich)."
+msgstr "Write a big P in walls (3 wide, 5 high, box on top, stem left)."
+
+msgid "Firmenlogo"
+msgstr "Company Logo"
+
+msgid "Schreib PAUL aus Erdwällen – vier Buchstaben, je 3 breit und 5 hoch, eine Lücke dazwischen."
+msgstr "Spell PAUL in walls: 4 letters, 3 wide, 5 high, 1 gap apart."
+
+msgid "Mit leeren Händen"
+msgstr "Empty-Handed"
+
+msgid "Starte die Welle mit höchstens 25 Budget, halte beide Checkpoints und verlier kein Leben."
+msgstr "Wave start: at most 25 budget. Lose no lives or checkpoints."
+
+# ------------------------------------------------------------------ auftraege.gd – Lohn, Strafe, Meldungen, Übersicht
+
+msgid "Gratis-Fabrik"
+msgstr "Free Factory"
+
+msgid "%d Gratis-Fabriken"
+msgstr "%d Free Factories"
+
+msgid "%d Erdwälle"
+msgstr "%d Walls"
+
+msgid "%d Stellungen"
+msgstr "%d Posts"
+
+msgid "+%d Leben"
+msgstr "+%d Life"
+
+msgid "%d Leben weg"
+msgstr "Lives -%d"
+
+msgid "%d Budget weg"
+msgstr "Budget -%d"
+
+msgid "%s verfehlt (%s)"
+msgstr "%s failed (%s)"
+
+msgid "%s nicht erfüllt"
+msgstr "%s not met"
+
+msgid "Kettenwette ×%s"
+msgstr "Parlay ×%s"
+
+msgid "Kettenwette geplatzt"
+msgstr "Parlay busted"
+
+msgid "Aufträge: %s."
+msgstr "Contracts: %s."
+
+msgid "steht"
+msgstr "built"
+
+msgid "fehlt"
+msgstr "missing"
+
+msgid "%d Auftrag"
+msgid_plural "%d Aufträge"
+msgstr[0] "%d Contract"
+msgstr[1] "%d Contracts"
+
+msgid "Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden."
+msgstr "1 to 4 contracts at once per build phase, each pays on its own. The pay is a share of the round bonus and grows with the rounds."
+
+msgid "%s (Pflicht)"
+msgstr "%s (must-do)"
+
+msgid "%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s"
+msgstr "%s (from Round %d, pay %d%% of the round bonus): %s"
+
+# ------------------------------------------------------------------ figur_kit.gd, figur_irrtuermer.gd, figur_sonde.gd, figur_paul.gd
+
+msgid "nächste Runde"
+msgstr "next round"
+
+msgid "verbraucht"
+msgstr "used"
+
+msgid "Überladung wieder in %d s."
+msgstr "Overload ready in %d s."
+
+msgid "Überladung: %d s doppelte Schussrate."
+msgstr "Overload: double fire rate for %d s."
+
+msgid "PliPlop bleibt stehen."
+msgstr "PliPlop stays put."
+
+msgid "PliPlop rufen wieder in %d s."
+msgstr "Call PliPlop ready in %d s."
+
+msgid "Erst einen PliPlop bauen."
+msgstr "Build a PliPlop first."
+
+msgid "PliPlop kommt: Klick auf ein freies Feld oder einen einzelnen Erdwall. Rechtsklick bricht ab."
+msgstr "PliPlop incoming: click a free tile or a single wall. Right click cancels."
+
+msgid "Den Großen Plop gibt es einmal je Runde."
+msgstr "Big Plop is available once per round."
+
+msgid "Großer Plop: %d s lang alle PliPlops verwandelt."
+msgstr "Big Plop: all PliPlops transformed for %d s."
+
+msgid "Der PliPlop rollt schon."
+msgstr "The PliPlop is already rolling."
+
+msgid "PliPlop rollt los."
+msgstr "PliPlop rolls off."
+
+msgid "Dort kann der PliPlop nicht stehen."
+msgstr "The PliPlop can't stand there."
+
+msgid "Da steht er schon."
+msgstr "It's already there."
+
+msgid "PliPlop: auf ein freies Feld oder einen einzelnen Erdwall klicken."
+msgstr "PliPlop: click a free tile or a single wall."
+
+msgid "PliPlop steht allein: Hier grenzt ein Erdwall an."
+msgstr "PliPlop stands alone: a wall borders this spot."
+
+msgid "Irrtürmer gesteuert: [WASD] bewegen · [Q] Überladung · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde). [Esc]: er handelt wieder selbst."
+msgstr "Controlling Irrtürmer: [WASD] move · [Q] Overload · [E] Call PliPlop · [R] Big Plop (once per round). [Esc]: back to autopilot."
+
+msgid "Schrotflinte wieder in %d s."
+msgstr "Shotgun ready in %d s."
+
+msgid "Schrotflinte: %d s lang Kegel in Blickrichtung."
+msgstr "Shotgun: cone in view direction for %d s."
+
+msgid "Heilpuls wieder in %d s."
+msgstr "Heal Pulse ready in %d s."
+
+msgid "Heilpuls: %d geheilt, %d mit Schild."
+msgstr "Heal Pulse: %d healed, %d shielded."
+
+msgid "Schweben gibt es einmal je Runde."
+msgstr "Hover is available once per round."
+
+msgid "Schweben: %d s über Wälle, Granaten auf die dichteste Gruppe."
+msgstr "Hover: %d s over walls, grenades on the densest group."
+
+msgid "Sonde 7 gesteuert: [WASD] bewegen · [Q] Schrotflinte · [E] Heilpuls · [R] Schweben (einmal je Runde). [Esc]: sie handelt wieder selbst."
+msgstr "Controlling Sonde 7: [WASD] move · [Q] Shotgun · [E] Heal Pulse · [R] Hover (once per round). [Esc]: back to autopilot."
+
+msgid "Paul ist gefallen – er baut ab der nächsten Runde wieder."
+msgstr "Paul is down: he builds again from next round."
+
+msgid "Paul kommt an diesen Erdwall nicht heran (kein freies Feld daneben)."
+msgstr "Paul can't reach this wall (no free tile next to it)."
+
+msgid "Schmiergeld wieder in %d s."
+msgstr "Bribe ready in %d s."
+
+msgid "Koffer-Wurf wieder in %d s."
+msgstr "Briefcase Toss ready in %d s."
+
+msgid "Reality Shift gibt es einmal je Partie."
+msgstr "Reality Shift is available once per match."
+
+msgid "Reality Shift: %d Checkpoints zurück – die Beute der Runde ist weg."
+msgstr "Reality Shift: %d checkpoints back, the round's loot is gone."
+
+msgid "Schmiergeld: zu wenig Budget (%d nötig)."
+msgstr "Bribe: not enough budget (%d needed)."
+
+msgid "Schmiergeld (−%d): %d bestochen, Paul ist kurz unantastbar."
+msgstr "Bribe (−%d): %d bribed, Paul is briefly untouchable."
+
+msgid "Schmiergeld (−%d): niemand in der Nähe – Paul redet sich trotzdem raus."
+msgstr "Bribe (−%d): nobody nearby, Paul talks his way out anyway."
+
+msgid "Paul schnipst Goldmünzen und sammelt Kleingeld. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift (einmal je Partie). [8] öffnet Pauls Laden – Paul baut selbst."
+msgstr "Paul flicks gold coins and collects loose change. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift (once per match). [8] opens Paul's Shop, Paul builds himself."
+
+# ------------------------------------------------------------------ namhaft.gd
+
+msgid "%s hat genug gesehen – namhaft."
+msgstr "%s has seen enough and earns a name."
+
+msgid "%s · namhaft"
+msgstr "%s · named"
+
+msgid "Marken %d/%d"
+msgstr "Marks %d/%d"
+
+msgid "Draußen: %s – %s."
+msgstr "Outside: %s – %s."
+
+msgid "%s-Fabrik (%d, %d)"
+msgstr "%s Factory (%d, %d)"
+
+msgid "… und %d weitere Gefallene"
+msgstr "… and %d more fallen"
+
+msgid "Gefallen: %s, Runde %d"
+msgstr "Fallen: %s, Round %d"
+
+# ------------------------------------------------------------------ paul.gd – Perks (Witz vor Wort)
+
+msgid "Zinseszins"
+msgstr "Compound Interest"
+
+msgid "Jeder Zinssatz +3 Prozentpunkte."
+msgstr "Every interest rate +3 points."
+
+msgid "Goldene Kugeln"
+msgstr "Golden Bullets"
+
+msgid "Goldene Munition wirkt anderthalbfach."
+msgstr "Golden Ammo is 1.5× as strong."
+
+msgid "Großkunde"
+msgstr "Big Client"
+
+msgid "Aufträge zahlen 25 % mehr Gold."
+msgstr "Contracts pay 25% more gold."
+
+msgid "Werbedeal"
+msgstr "Sponsor Deal"
+
+msgid "Eine Karte mehr im Koffer."
+msgstr "One more card in the briefcase."
+
+msgid "Glückspilz"
+msgstr "Lucky Duck"
+
+msgid "Schwere und Wahnsinn-Karten kommen öfter."
+msgstr "Hard and Insane cards come more often."
+
+msgid "Schwarzarbeit"
+msgstr "Off the Books"
+
+msgid "Ohne Rechnung: 10 % jedes Baupreises kommen sofort bar zurück."
+msgstr "No receipt: 10% of every build cost comes straight back in cash."
+
+msgid "Großbaustelle"
+msgstr "Building Boom"
+
+msgid "Jede Bauphase 3 Gratis-Erdwälle mehr."
+msgstr "3 more free walls every build phase."
+
+msgid "Mischmeister"
+msgstr "Shuffle Master"
+
+msgid "Einmal je Bauphase gratis neu mischen – und neu Gemischtes ist öfter selten."
+msgstr "Reshuffle free once per build phase, and reshuffled cards are rare more often."
+
+msgid "Trinkgeld"
+msgstr "Tip Jar"
+
+msgid "Kleingeld ist doppelt so viel wert, Paul greift es von weiter weg."
+msgstr "Loose change is worth double, Paul grabs it from farther away."
+
+msgid "Kofferträger"
+msgstr "Bellhop"
+
+msgid "Koffer-Wurf: 30 % größerer Münzregen und 2 Münzen mehr."
+msgstr "Briefcase Toss: 30% bigger coin shower and 2 more coins."
+
+msgid "Steuertrick"
+msgstr "Tax Dodge"
+
+msgid "Plünderung nur halb so stark – und die Hälfte davon gibt es am Rundenende zurück."
+msgstr "Looting only half as strong, and half of it comes back at round end."
+
+msgid "Lebensversicherung"
+msgstr "Life Insurance"
+
+msgid "Sofort +2 Leben, und Paul darf 2 Leben mehr haben."
+msgstr "+2 lives now, and Paul may have 2 more lives."
+
+msgid "Kettenwette"
+msgstr "Parlay"
+
+msgid "Eine Akte mehr. Alle Akten der Runde hängen zusammen: Lohn ×1,5 / ×2 / ×3 – nur, wenn alle klappen."
+msgstr "One more file. All files of the round are linked: pay ×1.5 / ×2 / ×3, only if all succeed."
+
+# ------------------------------------------------------------------ paul.gd – Outfit-Teile und Titel
+
+msgid "Sponsor-Cap"
+msgstr "Sponsor Cap"
+
+msgid "Karte hinterm Ohr"
+msgstr "Card Behind the Ear"
+
+msgid "Sonnenbrille"
+msgstr "Sunglasses"
+
+msgid "Herz-Pflaster"
+msgstr "Heart Bandage"
+
+msgid "Goldkrawatte"
+msgstr "Gold Tie"
+
+msgid "Pilz-Anstecker"
+msgstr "Mushroom Pin"
+
+msgid "Patronengurt"
+msgstr "Bandolier"
+
+msgid "Warnweste"
+msgstr "Safety Vest"
+
+msgid "Golduhr"
+msgstr "Gold Watch"
+
+msgid "Bauchtasche"
+msgstr "Fanny Pack"
+
+msgid "Bauplan-Rucksack"
+msgstr "Blueprint Backpack"
+
+msgid "Goldkoffer"
+msgstr "Gold Briefcase"
+
+msgid "Wettschein-Bündel"
+msgstr "Stack of Bet Slips"
+
+msgid "Praktikant"
+msgstr "Intern"
+
+msgid "Azubi"
+msgstr "Trainee"
+
+msgid "Werkstudent"
+msgstr "Working Student"
+
+msgid "Sachbearbeiter"
+msgstr "Clerk"
+
+msgid "Teamleiter"
+msgstr "Team Lead"
+
+msgid "Abteilungsleiter"
+msgstr "Department Head"
+
+msgid "Bereichsleiter"
+msgstr "Division Head"
+
+msgid "Direktor"
+msgstr "Director"
+
+msgid "Vorstand"
+msgstr "VP"
+
+msgid "CEO"
+msgstr "CEO"
+
+msgid "Aufsichtsrat"
+msgstr "Chairman"
+
+msgid "Großinvestor"
+msgstr "Mogul"
+
+# ------------------------------------------------------------------ paul.gd – Meldungen
+
+msgid "Baulöwe: ein Glitzer-Staub ([8] → Kapselautomat oder Klick im Laden)."
+msgstr "Tycoon: one glitter dust ([8] → Capsule Machine or click in the shop)."
+
+msgid "Goldene Munition: +%d %% Schaden diese Welle."
+msgstr "Golden Ammo: +%d%% damage this wave."
+
+msgid "Sparschwein +%d (jetzt %d)"
+msgstr "Piggy Bank +%d (now %d)"
+
+msgid "Steuerrückzahlung +%d"
+msgstr "Tax refund +%d"
+
+msgid "Paul: %s."
+msgstr "Paul: %s."
+
+msgid "Gepfändet: keine Plünderung."
+msgstr "Seized: no looting."
+
+msgid "Plünderung: −%d Gold (%s kommt am Rundenende zurück)."
+msgstr "Looting: −%d gold (%s comes back at round end)."
+
+msgid "alles"
+msgstr "all of it"
+
+msgid "die Hälfte"
+msgstr "half"
+
+msgid "Plünderung: Der Durchbruch nimmt %d %% deines Budgets mit (−%d Gold)."
+msgstr "Looting: the breakthrough takes %d%% of your budget (−%d gold)."
+
+msgid "ERLEDIGT"
+msgstr "DONE"
+
+msgid "VERFEHLT"
+msgstr "FAILED"
+
+msgid "KOMBI!"
+msgstr "COMBO!"
+
+msgid "GESCHAFFT"
+msgstr "COMPLETE"
+
+msgid "Pauls Bauten steigen auf Stufe %d."
+msgstr "Paul's buildings rise to Tier %d."
+
+msgid "Beförderung: %s."
+msgstr "Promotion: %s."
+
+msgid "Kombi entdeckt – %s: %s"
+msgstr "Combo found – %s: %s"
+
+msgid "Stufe %s: Zinssätze +%d Punkte (statt +%d)."
+msgstr "Tier %s: interest rates +%d points (instead of +%d)."
+
+msgid "Stufe %s: Goldene Munition ×%s."
+msgstr "Tier %s: Golden Ammo ×%s."
+
+msgid "Stufe %s: Aufträge zahlen +%d %% Gold."
+msgstr "Tier %s: contracts pay +%d%% gold."
+
+msgid "Stufe %s: %d Karten mehr im Koffer."
+msgstr "Tier %s: %d more cards in the briefcase."
+
+msgid "Stufe %s: seltene Karten noch öfter."
+msgstr "Tier %s: rare cards even more often."
+
+msgid "Stufe %s: %d %% jedes Baupreises zurück."
+msgstr "Tier %s: %d%% of every build cost back."
+
+msgid "Stufe %s: %d Gratis-Erdwälle je Bauphase."
+msgstr "Tier %s: %d free walls per build phase."
+
+msgid "Stufe %s: gratis mischen, neu Gemischtes noch öfter selten."
+msgstr "Tier %s: free reshuffle, reshuffled cards rare even more often."
+
+msgid "Stufe %s: Kleingeld bleibt doppelt, greift weiter."
+msgstr "Tier %s: loose change stays double, longer reach."
+
+msgid "Stufe %s: Münzregen +%d %%, %d Münzen mehr."
+msgstr "Tier %s: coin shower +%d%%, %d more coins."
+
+msgid "Stufe %s: die ganze Plünderung kommt am Rundenende zurück."
+msgstr "Tier %s: all looting comes back at round end."
+
+msgid "Stufe %s: noch einmal +2 Leben, Höchstwert dann %d."
+msgstr "Tier %s: another +2 lives, max then %d."
+
+msgid "Stufe %s: %d Akten mehr in der Kette."
+msgstr "Tier %s: %d more files in the parlay."
+
+msgid "Stufe %s."
+msgstr "Tier %s."
+
+msgid "Strang %s abgerissen – das Kapitel blieb zu lange liegen."
+msgstr "Saga %s broken off: the chapter sat too long."
+
+msgid "Strang %s: das nächste Kapitel wartet, bis es machbar ist."
+msgstr "Saga %s: the next chapter waits until it's doable."
+
+msgid "Strang %s – Kapitel %d/%d liegt im Koffer."
+msgstr "Saga %s – chapter %d/%d is in the briefcase."
+
+msgid "Strang %s abgerissen."
+msgstr "Saga %s broken off."
+
+msgid "Strang %s: Kapitel %d/%d geschafft"
+msgstr "Saga %s: chapter %d/%d done"
+
+msgid "Strang %s geschafft: %s, +%d Marken"
+msgstr "Saga %s complete: %s, +%d stamps"
+
+msgid "Nicht genug Budget zum Mischen."
+msgstr "Not enough budget to reshuffle."
+
+msgid "Pauls Laden hat nur in der Bauphase offen."
+msgstr "Paul's Shop is only open in the build phase."
+
+msgid "%s steht schon – je Bau nur einer."
+msgstr "%s already stands: only one of each."
+
+msgid "%s: auf einen freien Erdwall klicken – Paul läuft hin und baut ihn selbst (Rechtsklick bricht ab)."
+msgstr "%s: click a free wall, Paul walks over and builds it himself (right click cancels)."
+
+msgid "Pauls Bauten stehen auf einem freien Erdwall (ohne Stellung, Turm, Tor)."
+msgstr "Paul's buildings go on a free wall (no post, tower or gate)."
+
+msgid "Pauls Bauten baut nur Paul selbst – erst die Figur aufstellen ([8])."
+msgstr "Only Paul builds Paul's buildings: place the hero first ([8])."
+
+msgid "Paul macht sich auf den Weg: %s."
+msgstr "Paul is on his way: %s."
+
+msgid "Der Erdwall ist nicht mehr frei – Paul packt wieder ein."
+msgstr "The wall is no longer free, Paul packs up again."
+
+msgid "Nicht genug Budget – Paul packt wieder ein."
+msgstr "Not enough budget, Paul packs up again."
+
+msgid "%s gebaut."
+msgstr "%s built."
+
+msgid "Glitzer-Staub (%d): auf einen eigenen Erdwall, eine Stellung oder einen Turm klicken. Rechtsklick: später."
+msgstr "Glitter dust (%d): click your own wall, post or tower. Right click: later."
+
+msgid "Glitzer-Staub wirkt auf Erdwälle (mit oder ohne Stellung oder Turm)."
+msgstr "Glitter dust works on walls (with or without post or tower)."
+
+msgid "Der glitzert schon."
+msgstr "That one already glitters."
+
+msgid "Glitzert! Was darauf steht, macht +%d %% Schaden."
+msgstr "Glittering! Whatever stands on it deals +%d%% damage."
+
+msgid "Erst den laufenden Kredit zurückzahlen."
+msgstr "Pay back the current loan first."
+
+msgid "Heute schon geliehen."
+msgstr "Already borrowed today."
+
+msgid "+%d Gold. Nach Runde %d sind %d fällig – sonst %d Leben weg."
+msgstr "+%d gold. After Round %d, %d is due, or you lose %d lives."
+
+msgid "Dafür reicht das Budget nicht."
+msgstr "The budget isn't enough for that."
+
+msgid "Kredit getilgt."
+msgstr "Loan repaid."
+
+msgid "Kredit zurückgezahlt (−%d)"
+msgstr "Loan paid back (−%d)"
+
+msgid "Kredit geplatzt (%d fehlten): Konto leer, %d Leben weg"
+msgstr "Loan defaulted (%d short): account empty, %d lives lost"
+
+msgid "Sparschwein zerbrochen: %d zurück."
+msgstr "Piggy Bank smashed: %d back."
+
+msgid "4 Gratis-Erdwälle!"
+msgstr "4 free walls!"
+
+msgid "Eine Gratis-Stellung!"
+msgstr "A free post!"
+
+msgid "%d Gold!"
+msgstr "%d gold!"
+
+msgid "Konfetti: Die ersten Gegner der nächsten Welle tanzen 2,5 s."
+msgstr "Confetti: the first enemies of the next wave dance for 2.5 s."
+
+msgid "Turbo: nächste Welle +25 % Schaden!"
+msgstr "Turbo: next wave +25% damage!"
+
+msgid "Goldrausch: nächste Welle doppelte Prämien!"
+msgstr "Gold Rush: double bounties next wave!"
+
+msgid "Eine Paul-Marke!"
+msgstr "A Paul stamp!"
+
+msgid "Zwei Paul-Marken!"
+msgstr "Two Paul stamps!"
+
+msgid "Glitzer-Staub! Ein Erdwall glitzert – was darauf steht, macht +%d %% Schaden."
+msgstr "Glitter dust! A wall glitters: whatever stands on it deals +%d%% damage."
+
+msgid "Dreimal Glitzer-Staub!"
+msgstr "Triple glitter dust!"
+
+msgid "+1 Leben!"
+msgstr "+1 life!"
+
+msgid "%d eingezahlt, im Schwein: %d."
+msgstr "%d deposited, in the pig: %d."
+
+msgid "%d abgehoben."
+msgstr "%d withdrawn."
+
+msgid "Das Sparschwein wird geplündert: −%d."
+msgstr "The Piggy Bank is being looted: −%d."
+
+msgid "Abgerissen – halber Preis zurück."
+msgstr "Demolished: half the price back."
+
+# ------------------------------------------------------------------ paul_tafel.gd
+
+msgid "PAULS KOFFER"
+msgstr "PAUL'S BRIEFCASE"
+
+msgid "Nimm %d Auftrag – Reichtum lockt seltene Aufträge."
+msgstr "Take %d contract: wealth lures rare contracts."
+
+msgid "Nimm %d Aufträge – Reichtum lockt seltene Aufträge."
+msgstr "Take %d contracts: wealth lures rare contracts."
+
+msgid "Später  [K]"
+msgstr "Later  [K]"
+
+msgid "ANGENOMMEN"
+msgstr "ACCEPTED"
+
+msgid "KETTENWETTE"
+msgstr "PARLAY"
+
+msgid "wenn alle %d klappen"
+msgstr "if all %d succeed"
+
+msgid "Strang %s %d/%d liegt bei: %s"
+msgstr "Saga %s %d/%d enclosed: %s"
+
+msgid "STRANG %s · %d/%d"
+msgstr "SAGA %s · %d/%d"
+
+msgid "-%d %%"
+msgstr "-%d%%"
+
+msgid "LOHN"
+msgstr "PAY"
+
+msgid "BEFÖRDERUNG"
+msgstr "PROMOTION"
+
+msgid "BEFÖRDERT"
+msgstr "PROMOTED"
+
+msgid "Kombi %s: %s"
+msgstr "Combo %s: %s"
+
+msgid "PAULS LADEN"
+msgstr "PAUL'S SHOP"
+
+msgid "Bauten auf freien Erdwällen, je einer – Paul läuft hin und baut selbst. Klick auf einen Bau öffnet ihn."
+msgstr "Buildings on free walls, one of each: Paul walks over and builds himself. Click a building to open it."
+
+msgid "höchste Stufe"
+msgstr "top tier"
+
+msgid "nächste Stufe als %s"
+msgstr "next tier as %s"
+
+msgid "Bau-Stufe %d von 3 (%s) – die Bauten steigen mit Pauls Titel."
+msgstr "Building tier %d of 3 (%s): buildings rise with Paul's title."
+
+msgid "Glitzer-Staub verteilen (%d)"
+msgstr "Spread glitter dust (%d)"
+
+msgid "Stufe %d von 3"
+msgstr "Tier %d of 3"
+
+msgid "gratis"
+msgstr "free"
+
+msgid "GEWÖHNLICH"
+msgstr "COMMON"
+
+msgid "SELTEN"
+msgstr "RARE"
+
+msgid "SEHR SELTEN"
+msgstr "VERY RARE"
+
+msgid "Angebot: %d Gold sofort, %d zurück nach %d Runden."
+msgstr "Offer: %d gold now, %d back after %d rounds."
+
+msgid "Kredit nehmen"
+msgstr "Take Loan"
+
+msgid "Schuld: %d, fällig nach Runde %d – sonst %d Leben weg."
+msgstr "Debt: %d, due after Round %d, or you lose %d lives."
+
+msgid "Jetzt tilgen"
+msgstr "Repay Now"
+
+msgid "Im Schwein: %d"
+msgstr "In the pig: %d"
+
+msgid "Zins hier: +%d %% je Runde (hinten %d %%, an der Front %d %%)"
+msgstr "Interest here: +%d%% per round (back %d%%, front %d%%)"
+
+msgid "Viertel einzahlen"
+msgstr "Deposit Quarter"
+
+msgid "Alles abheben"
+msgstr "Withdraw All"
+
+msgid "Umkreis %s Felder · Prämie +%d %%"
+msgstr "Radius %s tiles · Bounty +%d%%"
+
+msgid "Wer hier durchlief und später durchbricht, plündert nichts."
+msgstr "Whoever passed here and breaks through later loots nothing."
+
+msgid " · Kombi Abzocker"
+msgstr " · Combo Swindler"
+
+msgid "%d Gold je Gegner (Elite ×5)%s"
+msgstr "%d gold per enemy (Elite ×5)%s"
+
+msgid "Schranke: jeder %d. Gegner bleibt 1 s stehen."
+msgstr "Barrier: 1 in %d enemies stops for 1 s."
+
+msgid "Rechtsklick auf den Bau: abreißen (halber Preis)."
+msgstr "Right click it: demolish (half price)."
+
+msgid "Beförderung wartet  [K]"
+msgstr "Promotion waiting  [K]"
+
+msgid "Koffer wartet  [K]"
+msgstr "Briefcase waiting  [K]"
+
+msgid "Neu mischen"
+msgstr "Reshuffle"
+
+msgid "Goldene Munition +%d %%"
+msgstr "Golden Ammo +%d%%"
+
+msgid "Paul · %s"
+msgstr "Paul · %s"
+
+# ------------------------------------------------------------------ truppenturm.gd, turm_stufe4.gd
+
+msgid "Werkstatt %d erst ab Turm-Stufe %d."
+msgstr "Workshop %d needs Tower Tier %d."
+
+msgid "Truppenturm – %s: %s"
+msgstr "Troop Tower – %s: %s"
+
+msgid "Höchstens %d Stufe-4-Türme je Turmart – hier schon erreicht."
+msgstr "At most %d Tier 4 towers per type, already reached here."
+
+msgid "Stufe 4 – %s"
+msgstr "Tier 4 – %s"

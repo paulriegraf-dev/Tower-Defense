@@ -440,21 +440,21 @@ func _zeichne_tafel(plan_name: String) -> void:
 	var y := v.end.y + 7.0
 	var hb := floorf((v.size.x - 6.0) / 2.0)
 	for j in 2:
-		var teil: Array = [["Stark", texte[1], GUT], ["Anfällig", texte[2], SCHLECHT]][j]
+		var teil: Array = [[tr("Stark"), texte[1], GUT], [tr("Anfällig"), texte[2], SCHLECHT]][j]
 		var feld := Rect2(Vector2(v.position.x + j * (hb + 6.0), y), Vector2(hb, 40))
 		Stil.holo_feld(self, feld, false)
 		draw_rect(Rect2(feld.position.x + 1.0, feld.position.y + 5.0, 2.0, feld.size.y - 10.0), teil[2])
-		Stil.schreibe(self, feld.position + Vector2(8, 7), tr(str(teil[0])), Stil.KLEIN, teil[2])
+		Stil.schreibe(self, feld.position + Vector2(8, 7), str(teil[0]), Stil.KLEIN, teil[2])
 		Stil.absatz(self, feld.position + Vector2(8, 13), tr(str(teil[1])), feld.size.x - 14.0, Stil.NORMAL, Color.WHITE)
 	# Kennzahlen als Holo-Felder
 	var z := _zaehle(plan_name)
-	var felder := [["Gegnerweg", "%d Felder" % z["weg"] if z["weg"] > 0 else "zu"], ["Wallfelder", z["wall"]], ["Stellungen", z["stellung"]], ["Türme", z["turm"]]]
+	var felder := [[tr("Gegnerweg"), tr("%d Felder") % z["weg"] if z["weg"] > 0 else tr("zu", "weg")], [tr("Wallfelder"), z["wall"]], [tr("Stellungen"), z["stellung"]], [tr("Türme"), z["turm"]]]
 	var fw := floorf((v.size.x - 3.0 * 6.0) / 4.0)
 	y += 46.0
 	for i in felder.size():
 		var feld := Rect2(Vector2(v.position.x + i * (fw + 6.0), y), Vector2(fw, 24))
 		Stil.holo_feld(self, feld, false)
-		Stil.schreibe(self, feld.position + Vector2(6, 7), tr(str(felder[i][0])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(self, feld.position + Vector2(6, 7), str(felder[i][0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		Stil.schreibe(self, feld.position + Vector2(6, 17), str(felder[i][1]), Stil.NORMAL, Color.WHITE)
 
 

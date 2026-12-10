@@ -211,7 +211,7 @@ func _schub_start() -> void:
 		return
 	var extra := _schub_rest > 0.0   # Wirbelring – ein weiterer Schub aus der Ladung
 	if akku < float(d["akku"]) * 0.5 and not luftschlag_an():
-		ego.spiel.melde("Akku leer – kein Schub.", 1.2)
+		ego.spiel.melde(tr("Akku leer – kein Schub."), 1.2)
 		return
 	if not luftschlag_an():
 		akku = maxf(0.0, akku - float(d["akku"]))
@@ -246,15 +246,15 @@ func _schub_start() -> void:
 func _teleport() -> void:
 	var d := _w("teleport")
 	if luftschlag_an():
-		ego.spiel.melde("Während des Luftschlags kein Teleport.", 1.5)
+		ego.spiel.melde(tr("Während des Luftschlags kein Teleport."), 1.5)
 		return
 	if _tele_rest > 0.0:
-		ego.spiel.melde("Teleport wieder in %d s." % ceili(_tele_rest), 1.2)
+		ego.spiel.melde(tr("Teleport wieder in %d s.") % ceili(_tele_rest), 1.2)
 		return
 	var von := ego._fuss2d()
 	var ziel := _tele_ziel()
 	if ziel.is_empty():
-		ego.spiel.melde("Dort ist kein Platz.", 1.2)
+		ego.spiel.melde(tr("Dort ist kein Platz."), 1.2)
 		return
 	var p: Vector2 = ziel["p"]
 	var z := ego.karte.zelle_bei(p)
@@ -433,7 +433,7 @@ func _rufe(w: String) -> void:
 		if waffe == "luftschlag":
 			return
 		if _luft_welle == int(ego.spiel.welle):
-			ego.spiel.melde("Der Luftschlag geht einmal je Runde.", 1.5)
+			ego.spiel.melde(tr("Der Luftschlag geht einmal je Runde."), 1.5)
 			return
 		_vor_luft = waffe
 		waffe = w
@@ -446,14 +446,14 @@ func _rufe(w: String) -> void:
 		_fallen_lassen = false
 		_zaehle("waffe_" + w)
 		Ton.spiele(ego.spiel, "ui-klick", 0.0)
-		ego.spiel.melde("Luftschlag – %d Granaten." % magazin, 1.5)
+		ego.spiel.melde(tr("Luftschlag – %d Granaten.") % magazin, 1.5)
 		return
 	if waffe == "luftschlag":
-		ego.spiel.melde("Erst nach dem Luftschlag.", 1.0)
+		ego.spiel.melde(tr("Erst nach dem Luftschlag."), 1.0)
 		return
 	var ziel := "" if waffe == w else w
 	if _wechsel_rest > 0.0:
-		ego.spiel.melde("Waffenwechsel in %s s." % str(snappedf(_wechsel_rest, 0.1)).replace(".", ","), 0.8)
+		ego.spiel.melde(tr("Waffenwechsel in %s s.") % Sprache.komma(str(snappedf(_wechsel_rest, 0.1))), 0.8)
 		return
 	_wechsel_zu(ziel)
 
@@ -649,7 +649,7 @@ func weiter(echt: float, frei: bool) -> void:
 			_hitze = 0.0
 			_sperre = float(_w("hitze")["pause"])
 			Ton.spiele(ego.spiel, "hit-thud", -8.0)
-			ego.spiel.melde("Überhitzt – %s s Pause." % BrakkFortschritt._zahl(_w("hitze")["pause"]), 1.0)
+			ego.spiel.melde(tr("Überhitzt – %s s Pause.") % BrakkFortschritt._zahl(_w("hitze")["pause"]), 1.0)
 	else:
 		_hitze = maxf(0.0, _hitze - echt / _hitze_sek() * float(_w("hitze")["kuehl"]))   # kühlt doppelt so schnell
 	_strahl_zeigen(waffe == "" and feuert_laser)
@@ -1027,7 +1027,7 @@ func nach_treffer(k: Kommandant, verlust: float) -> void:
 			_sh_energie = 0.0
 			_sh_sperre = float(sd["sperre"])
 			_schild_hoch = false
-			ego.spiel.melde("Schild gebrochen – %s s." % str(sd["sperre"]).replace(".", ","), 1.2)
+			ego.spiel.melde(tr("Schild gebrochen – %s s.") % Sprache.komma(str(sd["sperre"])), 1.2)
 			Ton.spiele(ego.spiel, "schild_bruch", 0.0, 0.0, "hit-boom")
 		else:
 			Ton.spiele(ego.spiel, "schild_treffer", -4.0, 0.0, "hit-thud")
@@ -1401,10 +1401,10 @@ func _pistole() -> void:
 func _schildstoss() -> void:
 	var d: Dictionary = _w("schildpistole")["stoss"]
 	if _stoss_rest > 0.0:
-		ego.spiel.melde("Schildstoß wieder in %d s." % ceili(_stoss_rest), 0.8)
+		ego.spiel.melde(tr("Schildstoß wieder in %d s.") % ceili(_stoss_rest), 0.8)
 		return
 	if _sh_sperre > 0.0:
-		ego.spiel.melde("Schild gebrochen.", 0.8)
+		ego.spiel.melde(tr("Schild gebrochen."), 0.8)
 		return
 	# mit dem Schub kombiniert – Sonde 7 stürmt mit vorgehaltenem Schild nach vorn (ohne Akku), presst weg,
 	# wer im Weg steht, und am Ende alle im Kegel vor ihr
@@ -1517,11 +1517,11 @@ func tempo_faktor() -> float:
 
 func hinweis() -> String:
 	if _nachladen > 0.0:
-		return "Nachladen %.1f s" % _nachladen
+		return tr("Nachladen %.1f s") % _nachladen
 	if waffe == "" and _mp_laden > 0.0:
-		return "MP lädt nach"
+		return tr("MP lädt nach")
 	if waffe in ["schrot", "schildpistole"] and _laedt(waffe):
-		return "Nachladen %.1f s" % float(_w_laden[waffe])
+		return tr("Nachladen %.1f s") % float(_w_laden[waffe])
 	return ""
 
 
@@ -1933,7 +1933,7 @@ func male_oben(g: Vector2) -> void:
 		bild.draw_arc(m, rr, PI * 0.65, PI * 1.35, 24, Color(1, 1, 1, 0.12), px * 0.6)
 		bild.draw_arc(m, rr, PI * 1.35 - PI * 0.7 * an, PI * 1.35, 24, Color(SCHILD_FARBE, 0.8) if _sh_sperre <= 0.0 else Color(1.0, 0.35, 0.3, 0.8), px * 0.8)
 		if _stoss_rest > 0.0:
-			Stil.schreibe_mittig(bild, m + Vector2(0, rr + 8.0 * px), "Stoß %d" % ceili(_stoss_rest), 14, Color(1, 1, 1, 0.6))
+			Stil.schreibe_mittig(bild, m + Vector2(0, rr + 8.0 * px), tr("Stoß %d") % ceili(_stoss_rest), 14, Color(1, 1, 1, 0.6))
 	var kam := ego.hd.kamera
 	for gv: Variant in ([_laser_ziel] if _laser_an and _laser_ziel != null else []):   # Marke am Laserziel
 		if not is_instance_valid(gv):
@@ -1950,7 +1950,7 @@ func male_oben(g: Vector2) -> void:
 			bild.draw_line(s + e * k, s + e * k - Vector2(0, e.y) * 3.0 * px, farbe, px * 0.6)
 	if luftschlag_an():
 		var rest := float(_luft_bis - Time.get_ticks_msec()) / 1000.0
-		Stil.schreibe_mittig(bild, Vector2(g.x / 2.0, g.y * 0.62), "LUFTSCHLAG %d s · %d Granaten" % [ceili(rest), magazin], 20, ring_farbe())
+		Stil.schreibe_mittig(bild, Vector2(g.x / 2.0, g.y * 0.62), tr("LUFTSCHLAG %d s · %d Granaten") % [ceili(rest), magazin], 20, ring_farbe())
 
 
 
@@ -1963,7 +1963,7 @@ func _male_tele_vorschau(ci: CanvasItem, px: float) -> void:
 	var ziel := _tele_ziel()
 	var kam := ego.hd.kamera
 	if ziel.is_empty():
-		Stil.schreibe_mittig(ci, (ego._bild.size / 2.0) + Vector2(0, 22.0 * px), "kein Platz", 16, Color(1.0, 0.4, 0.35))
+		Stil.schreibe_mittig(ci, (ego._bild.size / 2.0) + Vector2(0, 22.0 * px), tr("kein Platz"), 16, Color(1.0, 0.4, 0.35))
 		return
 	var h := ego.hd.H if bool(ziel["oben"]) else 0.0
 	var fuss := ego._zu3d(ziel["p"], h + 0.01)
@@ -2012,7 +2012,7 @@ func _male_tele_vorschau(ci: CanvasItem, px: float) -> void:
 	else:
 		ci.draw_rect(Rect2(a - Vector2(hoehe * 0.2, hoehe), Vector2(hoehe * 0.4, hoehe)), Color(farbe, 0.4 * flimmern))
 	if bool(ziel["oben"]):
-		Stil.schreibe_mittig(ci, b - Vector2(0, 6.0 * px), "auf den Wall", 13, Color(farbe, 0.9))
+		Stil.schreibe_mittig(ci, b - Vector2(0, 6.0 * px), tr("auf den Wall"), 13, Color(farbe, 0.9))
 
 
 ## Schild – sechseckiger Cyan-Schimmer am Bildrand (stärker, je voller), beim Aufbau ein Puls von der
@@ -2071,7 +2071,7 @@ func leiste_info(was: String) -> Array:
 	match was:
 		"schub":
 			if waffe == "schildpistole":   # Shift = Schildstoß
-				return [_stoss_rest / float(_w("schildpistole")["stoss"]["abkling"]), "Stoß", false]
+				return [_stoss_rest / float(_w("schildpistole")["stoss"]["abkling"]), tr("Stoß"), false]
 			return [_schub_rest / float(_w("schub")["abkling"]), "", false]
 		"teleport":
 			return [0.0 if not luftschlag_an() and _tele_rest <= 0.0 else (1.0 if luftschlag_an() else _tele_rest / float(_w("teleport")["abkling"])), "", false]
@@ -2084,7 +2084,7 @@ func leiste_info(was: String) -> Array:
 		"luftschlag":
 			if waffe == was:
 				return [0.0, "%d" % magazin, true]
-			return [1.0 if _luft_welle == welle else 0.0, "ab R.%d" % (welle + 1) if _luft_welle == welle else "", false]
+			return [1.0 if _luft_welle == welle else 0.0, tr("ab R.%d") % (welle + 1) if _luft_welle == welle else "", false]
 		"schrot", "schildpistole":   # frei wechselbar – Rest der Wechselsperre, Magazin bzw. Nachladen
 			var gefuellt := int(munition.get(was, _magazin_voll(was)))
 			if _laedt(was):
@@ -2109,7 +2109,7 @@ func male_leisten(g: Vector2) -> void:
 	var voll := akku / float(_w("schweben")["akku"])
 	bild.draw_rect(ab.grow(2.0), Color(0.04, 0.05, 0.08, 0.75))
 	bild.draw_rect(Rect2(ab.position + Vector2(0, ab.size.y * (1.0 - voll)), Vector2(ab.size.x, ab.size.y * voll)), SONDE_FARBE if not luftschlag_an() else Stil.GOLD)
-	Stil.schreibe(bild, Vector2(ab.end.x + 6.0, ab.get_center().y), "Akku", 13, Stil.TEXT_BLASS)
+	Stil.schreibe(bild, Vector2(ab.end.x + 6.0, ab.get_center().y), tr("Akku"), 13, Stil.TEXT_BLASS)
 	ego.ringwerk._ringleiste(g)
 
 
@@ -2131,18 +2131,18 @@ func werte_zeilen() -> Dictionary:
 			schaden = float(_w("luftschlag")["schaden"]) * _sf()
 			pro_sek = 1.0 / float(_w("luftschlag")["takt"])
 	var zusatz: Array = [
-		["Waffe: " + str(Werte.SONDE7_WAFFEN_NAME[waffe]) + ("" if waffe == "" else " · %d" % (magazin if waffe == "luftschlag" else int(munition.get(waffe, 0)))), ring_farbe() if waffe != "" else Stil.TEXT],
-		["MP: " + (EgoModus.ring_kurz(ring()) if ring() != "" else "ohne Ring") + " · %d/%d" % [mp_kugeln, int(_w("mp")["magazin"])], ring_farbe()],
-		["Akku %d %%" % roundi(100.0 * akku / float(_w("schweben")["akku"])), SONDE_FARBE],
+		[tr("Waffe: %s") % tr(str(Werte.SONDE7_WAFFEN_NAME[waffe])) + ("" if waffe == "" else " · %d" % (magazin if waffe == "luftschlag" else int(munition.get(waffe, 0)))), ring_farbe() if waffe != "" else Stil.TEXT],
+		[tr("MP: %s") % (EgoModus.ring_kurz(ring()) if ring() != "" else tr("ohne Ring")) + " · %d/%d" % [mp_kugeln, int(_w("mp")["magazin"])], ring_farbe()],
+		[tr("Akku %d %%") % roundi(100.0 * akku / float(_w("schweben")["akku"])), SONDE_FARBE],
 	]
 	if schild_an():
-		zusatz.append(["Schild %d" % ceili(_schild_hp), SCHILD_FARBE])
+		zusatz.append([tr("Schild %d") % ceili(_schild_hp), SCHILD_FARBE])
 	if waffe == "schildpistole":
-		zusatz.append(["Schild-Energie %d" % ceili(_sh_energie), SCHILD_FARBE])
+		zusatz.append([tr("Schild-Energie %d") % ceili(_sh_energie), SCHILD_FARBE])
 	return {"zeilen": [
-		["schaden", "Schaden", "%.0f" % schaden, []],
-		["takt", "Schüsse/s", ("%.1f" % pro_sek).replace(".", ","), []],
-		["dps", "Schaden/s", "%.0f" % (schaden * pro_sek), []],
+		["schaden", tr("Schaden"), "%.0f" % schaden, []],
+		["takt", tr("Schüsse/s"), Sprache.komma("%.1f" % pro_sek), []],
+		["dps", tr("Schaden/s"), "%.0f" % (schaden * pro_sek), []],
 	], "zusatz": zusatz}
 
 

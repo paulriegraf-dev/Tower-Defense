@@ -518,7 +518,7 @@ func _male_kette(ci: Control, a: float, liste: Array) -> void:
 	var gr := 1.0
 	if _kette_t >= 0.25 and _kette_t < 0.6:
 		gr = lerpf(1.7, 1.0, (_kette_t - 0.25) / 0.35)
-	var qt := "×" + String.num(f, 1).replace(".", ",")
+	var qt := "×" + Sprache.komma(String.num(f, 1))
 	var qm := Vector2(x0 + breite + 24.0, y + h / 2.0 - 4.0)
 	Stil.ebene = Transform2D(0.0, Vector2(gr, gr), 0.0, qm)
 	ci.draw_set_transform_matrix(Stil.ebene)
@@ -623,7 +623,7 @@ func _male_karte(ci: Control, i: int) -> void:
 	else:
 		Stil.symbol(ci, str(Auftraege.KATEGORIEN[kat]["symbol"]), kf.get_center(), 1.5, TINTE)
 	var sx := kf.end.x + 3.0
-	var kn := tr(str(Auftraege.KATEGORIEN[kat]["name"])).trim_suffix("sauftrag").trim_suffix("auftrag")
+	var kn := tr(str(Auftraege.KATEGORIEN[kat]["kurz"]))
 	Stil.schreibe(ci, Vector2(sx, p.position.y + 8), kn, Stil.KLEIN, Color("4e6571"))
 	var seltenheit: String = ["leicht", "normal", "schwer", "wahnsinn"][st]
 	var sg: Vector2 = (_stempel_bild[seltenheit] as Texture2D).get_size() * 2.0 / Stil.skala() if _stempel_bild.has(seltenheit) else Vector2(45, 16)
@@ -645,7 +645,7 @@ func _male_lohn(ci: Control, p: Rect2, a: Dictionary, lauf: Dictionary, st: int)
 	if a.has("strafe_leben"):
 		strafe = "-%d" % int(a["strafe_leben"])
 	elif a.has("strafe_anteil"):
-		strafe = "-%d %%" % roundi(float(a["strafe_anteil"]) * 100.0)
+		strafe = tr("-%d %%") % roundi(float(a["strafe_anteil"]) * 100.0)
 	var zweite := not sach.is_empty() or strafe != ""
 	var oy := p.end.y - (33.0 if zweite else 21.0)
 	var x := p.position.x - 3.0
@@ -1004,7 +1004,7 @@ func _male_bau(ci: Control) -> void:
 	match bau_art:
 		"kapsel":
 			var preis := paul.kapsel_preis()
-			_knopf(ci, Rect2(Vector2(r.position.x + 70, y), Vector2(100, 18)), tr("Ziehen") + ("  (gratis)" if preis == 0 else "  (%d)" % preis), func() -> void:
+			_knopf(ci, Rect2(Vector2(r.position.x + 70, y), Vector2(100, 18)), tr("Ziehen") + ("  (%s)" % tr("gratis") if preis == 0 else "  (%d)" % preis), func() -> void:
 				_bau_text = paul.kapsel_ziehen()
 				_kapsel_t = 0.0
 				Ton.spiele(paul.spiel, "paul_kapsel", -2.0, 0.0, "tc-grenade"), Stil.GOLD)
@@ -1037,7 +1037,7 @@ func _male_bau(ci: Control) -> void:
 			_knopf(ci, Rect2(Vector2(r.position.x + 126, y + 22), Vector2(100, 17)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
 		"inkasso":
 			var ik: Array = Werte.PAUL_INKASSO[bs - 1]
-			Stil.schreibe(ci, Vector2(x, y + 2), tr("Umkreis %s Felder · Prämie +%d %%") % [String.num(float(ik[0]), 1).replace(".", ","), roundi(float(ik[1]) * 100.0)], Stil.NORMAL, Stil.GOLD)
+			Stil.schreibe(ci, Vector2(x, y + 2), tr("Umkreis %s Felder · Prämie +%d %%") % [Sprache.komma(String.num(float(ik[0]), 1)), roundi(float(ik[1]) * 100.0)], Stil.NORMAL, Stil.GOLD)
 			Stil.schreibe(ci, Vector2(x, y + 14), tr("Wer hier durchlief und später durchbricht, plündert nichts."), Stil.KLEIN, Stil.HOLO_TEXT)
 		"maut":
 			var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bs - 1])

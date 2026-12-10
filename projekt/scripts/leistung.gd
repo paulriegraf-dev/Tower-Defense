@@ -78,14 +78,14 @@ func _werte() -> void:
 	if s != null and s.get("brakk_geschosse") != null:
 		schuesse = _zahl(s.get("brakk_geschosse"), "schuesse")
 	_zeilen = [
-		["BILDER/S", "%d" % roundi(n * 1000.0 / maxf(t, 0.001))],
-		["LÄNGSTES BILD 5 S", "%.0f ms" % laengstes],
-		["PROZESS", "%.1f ms" % (Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)],
-		["PHYSIK", "%.1f ms" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)],
-		["ZEICHENAUFRUFE", "%d" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],
-		["OBJEKTE", "%d" % Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)],
-		["KNOTEN", "%d" % Performance.get_monitor(Performance.OBJECT_NODE_COUNT)],
-		["GEGNER/TRUPPEN/SCHÜSSE", "%d/%d/%d" % [gegner, truppen, schuesse]],
+		["BILDER/S", "%d" % roundi(n * 1000.0 / maxf(t, 0.001))],   # sprache: fest (Entwickleranzeige)
+		["LÄNGSTES BILD 5 S", "%.0f ms" % laengstes],   # sprache: fest (Entwickleranzeige)
+		["PROZESS", "%.1f ms" % (Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)],   # sprache: fest (Entwickleranzeige)
+		["PHYSIK", "%.1f ms" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)],   # sprache: fest (Entwickleranzeige)
+		["ZEICHENAUFRUFE", "%d" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],   # sprache: fest (Entwickleranzeige)
+		["OBJEKTE", "%d" % Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)],   # sprache: fest (Entwickleranzeige)
+		["KNOTEN", "%d" % Performance.get_monitor(Performance.OBJECT_NODE_COUNT)],   # sprache: fest (Entwickleranzeige)
+		["GEGNER/TRUPPEN/SCHÜSSE", "%d/%d/%d" % [gegner, truppen, schuesse]],   # sprache: fest (Entwickleranzeige)
 	]
 
 

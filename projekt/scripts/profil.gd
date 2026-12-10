@@ -6,7 +6,7 @@ extends RefCounted
 
 const DATEI := "user://profil.json"
 const NAME_MAX := 16
-const GAST := "Gast"
+const GAST := "Gast"   # sprache: fest (Kennung: geht als Spielername in Phantome und an Supabase)
 
 static var _d: Dictionary = {}
 static var _geladen := false
@@ -321,7 +321,7 @@ const CODES := {
 	"bossarena": "Bossarena im Brakk-Modus",   # G2 (27.11., Paul): Testmodus
 	"leistung": "Leistungs-Anzeige an",   # scripts/leistung.gd; noch einmal eingeben = aus
 }
-const PER_CODE := "Code"
+const PER_CODE := "Code"   # sprache: fest (Kennung im Profil)
 
 
 static func hat_code(code: String) -> bool:
@@ -399,10 +399,10 @@ static func loese_code(text: String) -> String:
 static func code_einloesen(text: String) -> bool:
 	var wirkung := loese_code(text)
 	if wirkung == "":
-		Erfolge.einblendung("Unbekannter Code", "", "buch")
+		Erfolge.einblendung(Sprache.t("Unbekannter Code"), "", "buch")
 		return false
 	Leistung.pruefe(Engine.get_main_loop() as SceneTree)
-	Erfolge.einblendung("Code eingelöst: " + wirkung, "", "brakk")
+	Erfolge.einblendung(Sprache.t("Code eingelöst: %s") % Sprache.t(wirkung), "", "brakk")   # Wirkung: Text aus CODES
 	return true
 
 

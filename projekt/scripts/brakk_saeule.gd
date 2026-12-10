@@ -48,7 +48,7 @@ func _saeule_x() -> void:
 	if not ego._darf("saeule") or _saeule_ziel != Vector2.INF:
 		return
 	if _saeule_rest > 0.0:
-		ego.spiel.melde("Lichtsäule wieder in %.0f s." % ceilf(_saeule_rest), 1.5)
+		ego.spiel.melde(tr("Lichtsäule wieder in %.0f s.") % ceilf(_saeule_rest), 1.5)
 		return
 	_saeule_zielt = true
 	ego._feuer = false
@@ -75,7 +75,7 @@ func _blick2d() -> Vector2:
 func _saeule_dreh_start() -> void:
 	var p := ego.ziel_welt()
 	if p.x < -9000.0 or p.distance_to(ego._fuss2d()) > EgoModus.SAEULE_WEITE * Werte.ZELLE:
-		ego.spiel.melde("Zu weit für die Lichtsäule (höchstens %d Felder)." % int(EgoModus.SAEULE_WEITE), 1.5)
+		ego.spiel.melde(tr("Zu weit für die Lichtsäule (höchstens %d Felder).") % int(EgoModus.SAEULE_WEITE), 1.5)
 		return
 	_saeule_dreht = true
 	_saeule_fix = p
@@ -100,7 +100,7 @@ func _saeule_richtung() -> Vector2:
 func _saeule_bestaetigen(punkt: Vector2 = Vector2.INF, richtung: Vector2 = Vector2.ZERO) -> void:
 	var p := ego.ziel_welt() if punkt == Vector2.INF else punkt
 	if p.x < -9000.0 or p.distance_to(ego._fuss2d()) > EgoModus.SAEULE_WEITE * Werte.ZELLE:
-		ego.spiel.melde("Zu weit für die Lichtsäule (höchstens %d Felder)." % int(EgoModus.SAEULE_WEITE), 1.5)
+		ego.spiel.melde(tr("Zu weit für die Lichtsäule (höchstens %d Felder).") % int(EgoModus.SAEULE_WEITE), 1.5)
 		return
 	_saeule_zielt = false
 	_saeule_dreht = false
@@ -220,7 +220,7 @@ func _baue_saeule_form() -> void:
 			_saeule_form.add_child(_form_ring(4.0, 0.25, 0.05))
 		"minigun":
 			var l := Label3D.new()
-			l.text = "bleibt 3 s"
+			l.text = tr("bleibt 3 s")
 			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			l.pixel_size = 0.012
 			l.font_size = 48
@@ -441,7 +441,7 @@ func _zeitlupe_start() -> void:
 	if not ego._darf("zeitlupe") or _zeitlupe > 0.0:
 		return
 	if _zeitlupe_rest > 0.0:
-		ego.spiel.melde("Zeitlupe wieder in %.0f s." % ceilf(_zeitlupe_rest), 1.5)
+		ego.spiel.melde(tr("Zeitlupe wieder in %.0f s.") % ceilf(_zeitlupe_rest), 1.5)
 		return
 	_zeitlupe = EgoModus.ZEITLUPE_SEK
 	_zeitlupe_rest = EgoModus.ZEITLUPE_ABKLING
@@ -483,13 +483,13 @@ func _zeitlupe_bild(g: Vector2) -> void:
 	var a := clampf(minf(_zeitlupe, EgoModus.ZEITLUPE_SEK - _zeitlupe) * 4.0, 0.0, 1.0)
 	if ego.fx.an():
 		ego.fx.lupe(a)   # Shader – leichte Entsättigung und Lila-Rand statt blauer Fläche
-		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), "ZEITLUPE %.1f s" % maxf(0.0, _zeitlupe), 18, Color(0.85, 0.75, 1.0, a))
+		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), tr("ZEITLUPE %.1f s") % maxf(0.0, _zeitlupe), 18, Color(0.85, 0.75, 1.0, a))
 		return
 	ego._bild.draw_rect(Rect2(Vector2.ZERO, g), Color(0.3, 0.5, 1.0, 0.08 * a))
 	for i in 6:
 		var d := float(i) * 10.0
 		ego._bild.draw_rect(Rect2(Vector2(d, d), g - Vector2(d, d) * 2.0), Color(0.45, 0.7, 1.0, 0.07 * a), false, 10.0)
-	Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), "ZEITLUPE %.1f s" % maxf(0.0, _zeitlupe), 18, Color(0.7, 0.85, 1.0, a))
+	Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), tr("ZEITLUPE %.1f s") % maxf(0.0, _zeitlupe), 18, Color(0.7, 0.85, 1.0, a))
 
 
 ## Lichtsäule – Brakk wirbelt mit dem Zeigefinger: eine Lichtspur kreist um die Fingerspitze, immer schneller.

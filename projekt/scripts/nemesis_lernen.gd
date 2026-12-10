@@ -182,7 +182,9 @@ func _wache_waehlen() -> void:
 		return
 	var p := nem.person_von(beste_e)
 	var wer := Nemesis.voller_name(p) if Nemesis.benannt(p) else "Eine Elite"
-	_ansage("Analyse: Ziel sabotiert. %s übernimmt die Fabrik %s." % [wer, _himmel(nem.o24.karte.mitte(f))], true)
+	var fabrik := _himmel(nem.o24.karte.mitte(f))
+	_ansage("Analyse: Ziel sabotiert. %s übernimmt die Fabrik %s." % [wer, fabrik], true,
+		tr("Analyse: Ziel sabotiert. %s übernimmt die Fabrik %s.") % [Nemesis.anzeige_name(p) if Nemesis.benannt(p) else tr("Eine Elite"), tr(fabrik)])
 	protokoll.append({"was": "wache", "id": wache_id})
 
 
@@ -311,29 +313,38 @@ func gefaehrlich(z: Vector2i) -> bool:
 
 func _ansage_taktik(e: Einheit, p: Dictionary, t: String) -> void:
 	var wer := Nemesis.voller_name(p)
+	var nm := Nemesis.anzeige_name(p)
 	match t:
 		"direkt":
-			_ansage("Analyse: Ziel weicht kaum aus. %s geht direkt rein." % wer)
+			_ansage("Analyse: Ziel weicht kaum aus. %s geht direkt rein." % wer, false, tr("Analyse: Ziel weicht kaum aus. %s geht direkt rein.") % nm)
 		"flanke":
-			_ansage("Analyse: Ziel bevorzugt den %s. %s nimmt die Flanke." % [_lieblingsseite(), wer])
+			var seite := _lieblingsseite()
+			_ansage("Analyse: Ziel bevorzugt den %s. %s nimmt die Flanke." % [seite, wer], false,
+				tr("Analyse: Ziel bevorzugt den %s. %s nimmt die Flanke.") % [tr(seite), nm])
 		"hinterhalt":
 			var ort := hinterhalt_ort(e)
 			var was := "am Med-Kit"
+			var was_zeige := tr("am Med-Kit")
 			if ort != Karte.KEINE and nem.o24.terminal != Karte.KEINE and Vector2(ort - nem.o24.terminal).length() <= 2.0:
 				was = "am Ringterminal"
+				was_zeige = tr("am Ringterminal")
 			elif ort != Karte.KEINE and nem.o24.rueckseite.values().has(ort):
-				was = "an der Fabrik %s" % _himmel(nem.o24.karte.mitte(ort))
-			_ansage("Analyse: Ziel kommt wieder. %s wartet %s." % [wer, was])
+				var fabrik := _himmel(nem.o24.karte.mitte(ort))
+				was = "an der Fabrik %s" % fabrik
+				was_zeige = tr("an der Fabrik %s") % tr(fabrik)
+			_ansage("Analyse: Ziel kommt wieder. %s wartet %s." % [wer, was], false, tr("Analyse: Ziel kommt wieder. %s wartet %s.") % [nm, was_zeige])
 		"sperrfeuer":
-			_ansage("Analyse: Ziel sucht den Nahkampf. %s hält Abstand und gibt Sperrfeuer." % wer)
+			_ansage("Analyse: Ziel sucht den Nahkampf. %s hält Abstand und gibt Sperrfeuer." % wer, false,
+				tr("Analyse: Ziel sucht den Nahkampf. %s hält Abstand und gibt Sperrfeuer.") % nm)
 
 
-func _ansage(text: String, immer: bool = false) -> void:
+## `text` bleibt deutsch (Protokoll, Prüfung); angezeigt wird `zeige` (schon übersetzt), sonst tr(text).
+func _ansage(text: String, immer: bool = false, zeige: String = "") -> void:
 	if not immer and zeit() < _ansage_ab:
 		return
 	_ansage_ab = zeit() + Werte.NEMESIS_ANSAGE_ABSTAND
 	protokoll.append({"was": "ansage", "text": text})
-	nem.spiel.melde("Sonde 7: „%s“" % text, 5.0)
+	nem.spiel.melde(tr("Sonde 7: „%s“") % (zeige if zeige != "" else tr(text)), 5.0)
 	Ton.spiele(nem.spiel, "funkspruch")
 	print("NEMESIS Sonde 7: %s" % text)
 
@@ -359,7 +370,7 @@ func _himmel(p: Vector2, lang: bool = false) -> String:
 		w = "Ost" if d.x > 0.0 else "West"
 	else:
 		w = "Süd" if d.y > 0.0 else "Nord"
-	return w + "en" if lang else w
+	return str({"Ost": "Osten", "West": "Westen", "Süd": "Süden", "Nord": "Norden"}[w]) if lang else w
 
 
 # ------------------------------------------------------------------ wie Brakk spielt (26.11., für den Herausforderer)
@@ -418,12 +429,12 @@ static func duell_text(p: Dictionary) -> String:
 	if not (d is Dictionary) or (d as Dictionary).is_empty():
 		return ""
 	var w := d as Dictionary
-	var teile := PackedStringArray(["hält %d Felder Abstand" % roundi(float(w.get("abstand", 0.0)))])
+	var teile := PackedStringArray([Sprache.t("hält %d Felder Abstand") % roundi(float(w.get("abstand", 0.0)))])
 	var seite := str(w.get("seite", ""))
 	if seite != "":
-		teile.append("weicht am liebsten %s aus" % str({"links": "nach links", "rechts": "nach rechts", "zurueck": "nach hinten"}[seite]))
+		teile.append(Sprache.t("weicht am liebsten %s aus") % Sprache.t(str({"links": "nach links", "rechts": "nach rechts", "zurueck": "nach hinten"}[seite])))
 	if float(w.get("je_min", 0.0)) > 0.0:
-		teile.append("%d Sprünge und Tumble je Minute" % roundi(float(w["je_min"])))
+		teile.append(Sprache.t("%d Sprünge und Tumble je Minute") % roundi(float(w["je_min"])))
 	if bool(w.get("wall", false)):
-		teile.append("kämpft auf den Wällen")
+		teile.append(Sprache.t("kämpft auf den Wällen"))
 	return " · ".join(teile)

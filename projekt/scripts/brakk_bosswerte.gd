@@ -8,7 +8,7 @@ extends CanvasLayer
 ## „Werte kopieren“ legt alle abweichenden Werte als GDScript-Konstantenblock in die Zwischenablage, „Alles Standard“.
 
 const DATEI := "user://bossarena.cfg"
-const FELDER := ["WEITE", "ABSTAND_MIN", "LASER_MIN", "VORHALT_MAX", "SPERRE", "ANKER_MIN", "STURM_FERN", "KRONE_PLUS", "ANKER_NAH", "ANKER_TEMPO", "ZUGTEMPO"]   # I-8: auch die Felder des Technogunners
+const FELDER := ["WEITE", "ABSTAND_MIN", "LASER_MIN", "VORHALT_MAX", "SPERRE", "ANKER_MIN", "STURM_FERN", "KRONE_PLUS", "ANKER_NAH", "ANKER_TEMPO", "ZUGTEMPO"]   # I-8: auch die Felder des Technogunners · # sprache: fest (Feldnamen aus Werte)
 
 var arena: BrakkBossarena
 var offen := false
@@ -25,7 +25,7 @@ func _init(p_arena: BrakkBossarena) -> void:
 static func schritt(n: String) -> float:
 	if typeof(Werte.boss_standard()[n]) == TYPE_INT:
 		return 1.0
-	if n.contains("WINKEL"):
+	if n.contains("WINKEL"):   # sprache: fest (Feldname)
 		return 1.0
 	for w: String in FELDER:
 		if n.contains(w):
@@ -69,11 +69,11 @@ static func abweichende() -> Dictionary:
 ## Die abweichenden Werte als GDScript-Block (zum Weitergeben an Claude Code).
 static func kopiertext() -> String:
 	var ab := abweichende()
-	var zeilen := PackedStringArray(["## Bossarena-Werte (Werte-Tafel, %s)" % Time.get_date_string_from_system()])
+	var zeilen := PackedStringArray(["## Bossarena-Werte (Werte-Tafel, %s)" % Time.get_date_string_from_system()])   # sprache: fest (Code für die Zwischenablage)
 	for n: String in ab:
-		zeilen.append("static var %s := %s   # Standard %s" % [n, _zahl(ab[n]), _zahl(Werte.boss_standard()[n])])
+		zeilen.append("static var %s := %s   # Standard %s" % [n, _zahl(ab[n]), _zahl(Werte.boss_standard()[n])])   # sprache: fest (Code für die Zwischenablage)
 	if ab.is_empty():
-		zeilen.append("## (alles Standard)")
+		zeilen.append("## (alles Standard)")   # sprache: fest (Code für die Zwischenablage)
 	return "\n".join(zeilen)
 
 

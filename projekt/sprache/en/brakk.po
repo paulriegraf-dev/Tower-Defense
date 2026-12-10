@@ -1,0 +1,2021 @@
+# Englisch - Brakk-Modus (Block B7): ego_*.gd, brakk_*.gd, pliplop*.gd, ring_*.gd, holotor.gd
+# Begriffe nach sprache/GLOSSAR.md; Schlüssel aus gemeinsam.po stehen hier nicht noch einmal.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ------------------------------------------------------------------ brakk_fortschritt.gd
+
+msgid "Doppelsprung [2× Leertaste]"
+msgstr "Double Jump [2× Space]"
+
+msgid "Lichtsäule [X]"
+msgstr "Light Pillar [X]"
+
+msgid "Zeitlupe [V]"
+msgstr "Slow Motion [V]"
+
+msgid "Tumble [Shift]"
+msgstr "Tumble [Shift]"
+
+msgid "Lichtanker [Q]"
+msgstr "Light Anchor [Q]"
+
+msgid "Ladestrahl [Rechtsklick]"
+msgstr "Charged Beam [Right Click]"
+
+msgid "Klonmaschine [R]"
+msgstr "Cloning Machine [R]"
+
+msgid "Tumble-Schuss"
+msgstr "Tumble Shot"
+
+msgid "Ladestrahl"
+msgstr "Charged Beam"
+
+#. Hilfe des Lichtterminals: Name über ab_stufe.call("doppelsprung", "Doppelsprung")
+msgid "Doppelsprung"
+msgstr "Double Jump"
+
+msgid "Ringeffekte"
+msgstr "Ring Effects"
+
+msgid "Ringklinge"
+msgstr "Ring Blade"
+
+msgid "Absprung"
+msgstr "Jump-Off"
+
+msgid "Sonstiges"
+msgstr "Other"
+
+msgid "Fingerstrahl"
+msgstr "Finger Beam"
+
+msgid "Hack"
+msgstr "Hack"
+
+msgid "Cockpit"
+msgstr "Cockpit"
+
+msgid "Verbund"
+msgstr "Combo"
+
+msgid "Laser"
+msgstr "Laser"
+
+msgid "Durchschlagring"
+msgstr "Piercing Ring"
+
+msgid "5er-Linie"
+msgstr "Line of 5"
+
+msgid "Linie über 5 Felder in Blickrichtung (Linksklick halten und Maus bewegen dreht sie)"
+msgstr "Line across 5 tiles where you look (hold left click and move the mouse to turn it)"
+
+msgid "durch 1 weiteren Gegner (halber Schaden)"
+msgstr "through 1 more enemy (half damage)"
+
+msgid "durch 2 weitere Gegner (halber Schaden)"
+msgstr "through 2 more enemies (half damage)"
+
+msgid "durch 2 weitere (der erste voll, dann halb)"
+msgstr "through 2 more (first full, then half)"
+
+msgid "Glutstrahlring"
+msgstr "Ember Beam Ring"
+
+msgid "2× Schaden"
+msgstr "2× damage"
+
+msgid "ein kleiner Einschlag mit doppeltem Schaden"
+msgstr "a small impact with double damage"
+
+msgid "+20 % Schaden"
+msgstr "+20% damage"
+
+msgid "+30 % Schaden"
+msgstr "+30% damage"
+
+msgid "+40 % Schaden"
+msgstr "+40% damage"
+
+msgid "Zielring"
+msgstr "Target Ring"
+
+msgid "markiert 6 s"
+msgstr "marks 6 s"
+
+msgid "Einschlag – alles Getroffene ist 6 s markiert (Bonus der Ringstufe)"
+msgstr "Impact: everything hit is marked for 6 s (ring tier bonus)"
+
+msgid "markiert 3 s: andere +15 %, deine Treffer +10 %"
+msgstr "marks 3 s: others +15%, your hits +10%"
+
+msgid "markiert 3 s: andere +25 %, deine Treffer +15 %"
+msgstr "marks 3 s: others +25%, your hits +15%"
+
+msgid "markiert 3 s: andere +35 %, deine Treffer +20 %"
+msgstr "marks 3 s: others +35%, your hits +20%"
+
+msgid "Taktring"
+msgstr "Tempo Ring"
+
+msgid "3 Einschläge"
+msgstr "3 impacts"
+
+msgid "3 Einschläge im Dreieck rund um die Marke (0°/120°/240° ab Blickrichtung)"
+msgstr "3 impacts in a triangle around the mark (0°/120°/240° from where you look)"
+
+msgid "15 % schneller, heizt weniger"
+msgstr "15% faster, less heat"
+
+msgid "20 % schneller, heizt weniger"
+msgstr "20% faster, less heat"
+
+msgid "25 % schneller, heizt weniger"
+msgstr "25% faster, less heat"
+
+msgid "Wirbelring"
+msgstr "Vortex Ring"
+
+msgid "steht 3 s"
+msgstr "lasts 3 s"
+
+msgid "ein Einschlag, die Säule bleibt 3 s stehen, dreht sich und schadet laufend"
+msgstr "one impact; the pillar stays for 3 s, spins and keeps dealing damage"
+
+msgid "Dauerfeuer läuft an bis 1,3×"
+msgstr "sustained fire ramps up to 1.3×"
+
+msgid "Dauerfeuer läuft an bis 1,45×"
+msgstr "sustained fire ramps up to 1.45×"
+
+msgid "Dauerfeuer läuft an bis 1,6×"
+msgstr "sustained fire ramps up to 1.6×"
+
+msgid "Wallring"
+msgstr "Wall Ring"
+
+msgid "Lichtkuppel"
+msgstr "Light Dome"
+
+msgid "Einschlag und eine Lichtkuppel (2 Felder, 3 / 4 / 5 s): darin nimmt Brakk 40 % weniger Schaden"
+msgstr "Impact and a Light Dome (2 tiles, 3 / 4 / 5 s): inside, Brakk takes 40% less damage"
+
+msgid "10 % weniger Schaden · Säule: Lichtkuppel 3 s"
+msgstr "10% less damage · Pillar: Light Dome 3 s"
+
+msgid "15 % weniger Schaden · Säule: Lichtkuppel 4 s"
+msgstr "15% less damage · Pillar: Light Dome 4 s"
+
+msgid "20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %"
+msgstr "20% less damage · Dome 5 s · Emergency Shield below 30%"
+
+msgid "Sprungring"
+msgstr "Jump Ring"
+
+msgid "springt auf 3"
+msgstr "jumps to 3"
+
+msgid "Einschlag, dann springt ein Blitz auf bis zu 3 Gegner im Umkreis von 4 Feldern"
+msgstr "Impact, then lightning jumps to up to 3 enemies within 4 tiles"
+
+msgid "1 Sprung mit 40 % Schaden"
+msgstr "1 jump at 40% damage"
+
+msgid "1 Sprung mit 60 % Schaden"
+msgstr "1 jump at 60% damage"
+
+msgid "2 Sprünge mit 60 % Schaden"
+msgstr "2 jumps at 60% damage"
+
+msgid "Brandring"
+msgstr "Blaze Ring"
+
+msgid "+ Brandfeld"
+msgstr "+ Fire Field"
+
+msgid "Einschlag und ein Brandfeld (30 % größer als der Einschlag)"
+msgstr "Impact and a Fire Field (30% larger than the impact)"
+
+msgid "jeder 4. Treffer setzt in Brand · 20 %/s"
+msgstr "every 4th hit ignites · 20%/s"
+
+msgid "jeder 3. Treffer setzt in Brand · 20 %/s"
+msgstr "every 3rd hit ignites · 20%/s"
+
+msgid "jeder 2. Treffer setzt in Brand · 20 %/s · Brennende heilen nicht"
+msgstr "every 2nd hit ignites · 20%/s · burning enemies can't heal"
+
+msgid "Gelring"
+msgstr "Gel Ring"
+
+msgid "bremst 4 s"
+msgstr "slows 4 s"
+
+msgid "Gelfeld (20 % größer als der Einschlag): wenig Schaden, aber alle im Feld 4 s stark gebremst"
+msgstr "Gel field (20% larger than the impact): little damage, but everything inside is heavily slowed for 4 s"
+
+msgid "bremst 1 s, Gebremste nehmen +20 %"
+msgstr "slows 1 s, slowed enemies take +20%"
+
+msgid "bremst 1,5 s, Gebremste nehmen +30 %"
+msgstr "slows 1.5 s, slowed enemies take +30%"
+
+msgid "bremst 2 s, Gebremste nehmen +40 %"
+msgstr "slows 2 s, slowed enemies take +40%"
+
+msgid "Die Klonmaschine gibt es ab Stufe %d."
+msgstr "The Cloning Machine unlocks at level %d."
+
+msgid "Die Klonmaschine lädt sich erst ab Runde %d wieder auf."
+msgstr "The Cloning Machine recharges from round %d."
+
+msgid "Klonmaschine lädt: %d / %d eigene Kills."
+msgstr "Cloning Machine charging: %d / %d own kills."
+
+msgid "Der Ring ist schon auf Stufe 3."
+msgstr "This ring is already at tier 3."
+
+msgid "Kein Finger frei – der nächste ab Stufe %d."
+msgstr "No free finger. The next one comes at level %d."
+
+msgid "Alle fünf Finger tragen schon einen Ring."
+msgstr "All five fingers already wear a ring."
+
+msgid "Nicht genug Budget."
+msgstr "Not enough budget."
+
+msgid "Den Ring trägt Brakk nicht."
+msgstr "Brakk doesn't wear this ring."
+
+msgid "Schon die höchste Stufe."
+msgstr "Already the highest tier."
+
+msgid "Den Ring trägt Brakk schon."
+msgstr "Brakk already wears this ring."
+
+msgid "Kein Finger frei."
+msgstr "No free finger."
+
+msgid "MP %d %% schneller, lädt %d %% schneller nach"
+msgstr "SMG %d%% faster, reloads %d%% faster"
+
+msgid "Salven %d %% schneller, kürzere Pause"
+msgstr "volleys %d%% faster, shorter pause"
+
+msgid "MP-Dauerfeuer läuft an bis %s×"
+msgstr "SMG sustained fire ramps up to %s×"
+
+msgid "Gehaltene Salven folgen immer schneller, bis %s×"
+msgstr "held volleys come faster and faster, up to %s×"
+
+msgid "Danach bekommen Truppen im Umkreis von %s Feldern für %s s einen Schild (%d %% ihres Lebens)."
+msgstr "Afterwards, troops within %s tiles get a shield for %s s (%d%% of their HP)."
+
+msgid "Währenddessen heilen sich Truppen im Umkreis von %s Feldern um %d %% je Sekunde."
+msgstr "Meanwhile, troops within %s tiles heal %d%% per second."
+
+msgid "Fabriken im Feld des Taktrings ersetzen sofort ihre gefallenen Truppen."
+msgstr "Factories in the Tempo Ring's field instantly replace their fallen troops."
+
+msgid "Brakks Waffen überhitzen währenddessen nicht (am Handy, ohne Hitze: %d %% schnellere Schüsse)."
+msgstr "Brakk's weapons don't overheat meanwhile (on mobile, without heat: %d%% faster shots)."
+
+msgid "Anker, Rolle und Treppe sind sofort bereit und währenddessen ohne Cooldown."
+msgstr "Anchor, roll and stairs are ready at once and have no cooldown meanwhile."
+
+msgid "Am Ende zieht ein Sog am Fadenkreuz Gegner im Umkreis von %s Feldern bis zu %s Felder zusammen (nicht durch Mauern, keine großen)."
+msgstr "At the end, a pull at the crosshair drags enemies within %s tiles up to %s tiles together (not through walls, not large ones)."
+
+msgid "Rauch im Umkreis von %s Feldern löst sich auf, Gegner darin können %s s nicht geheilt werden."
+msgstr "Smoke within %s tiles clears; enemies inside can't be healed for %s s."
+
+msgid "Währenddessen und %s s danach gilt der Markierungs-Bonus auch für Brakks eigene Schüsse."
+msgstr "Meanwhile and for %s s after, the mark bonus also applies to Brakk's own shots."
+
+msgid "Ringklinge statt rechter Pistole: trifft alle Gegner bis %s Felder vor Brakk, alle %s s mit %s-fachem Schussschaden. %d %% davon heilen ihn."
+msgstr "Ring Blade instead of the right pistol: every %s s it hits all enemies up to %s tiles in front of Brakk for %s× shot damage. %d%% of it heals him."
+
+msgid "kein Zusatz"
+msgstr "no bonus"
+
+msgid "Der Irrtürmer trägt schon %d Ringe."
+msgstr "The Irrtürmer already wears %d rings."
+
+msgid "PliPlop trägt schon %d Ringe."
+msgstr "PliPlop already wears %d rings."
+
+msgid "Kein Ring."
+msgstr "No ring."
+
+msgid "Lichtmagier"
+msgstr "Light Mage"
+
+msgid "mehr als ein Drittel von Brakks Schaden aus Fähigkeiten"
+msgstr "over a third of Brakk's damage came from abilities"
+
+msgid "Akrobat"
+msgstr "Acrobat"
+
+msgid "viele Rollen, Anker und Doppelsprünge je Runde"
+msgstr "many rolls, anchors and double jumps per round"
+
+msgid "einen großen Teil der Kämpfe oben von den Wällen"
+msgstr "fought much of the time from atop the walls"
+
+msgid "Truppen und Türme machten den meisten Schaden"
+msgstr "troops and towers did most of the damage"
+
+msgid "Frontkämpfer"
+msgstr "Frontliner"
+
+msgid "Brakk selbst machte den meisten Schaden"
+msgstr "Brakk himself did most of the damage"
+
+msgid "Allrounder"
+msgstr "All-Rounder"
+
+msgid "von allem etwas"
+msgstr "a bit of everything"
+
+msgid "Tüftler"
+msgstr "Tinkerer"
+
+msgid "der PliPlop machte mehr als ein Drittel deines Schadens"
+msgstr "PliPlop did over a third of your damage"
+
+msgid "Hacker"
+msgstr "Hacker"
+
+msgid "ein Fünftel deines Schadens aus gehackten Schüssen"
+msgstr "a fifth of your damage came from hacked shots"
+
+msgid "Verbundmeister"
+msgstr "Combo Master"
+
+msgid "viele Verbund-Treffer je Runde"
+msgstr "many combo hits per round"
+
+msgid "Prellmeister"
+msgstr "Bounce Master"
+
+msgid "die Prellbolzen trugen die Partie"
+msgstr "the Bounce Bolts carried the match"
+
+msgid "ein Viertel deines Schadens mit Schild und Pistole"
+msgstr "a quarter of your damage with shield and pistol"
+
+msgid "Luftschlägerin"
+msgstr "Air Striker"
+
+msgid "ein Viertel deines Schadens aus Luftschlägen"
+msgstr "a quarter of your damage came from air strikes"
+
+msgid "Kommandantin"
+msgstr "Commander"
+
+msgid "Himmelsläuferin"
+msgstr "Sky Runner"
+
+msgid "mehr als ein Drittel der Kämpfe in der Luft"
+msgstr "over a third of the fighting in the air"
+
+msgid "Allrounderin"
+msgstr "All-Rounder"
+
+msgid "Meiste Kills in einer Runde"
+msgstr "Most Kills in a Round"
+
+msgid "%d (Runde %d)"
+msgstr "%d (Round %d)"
+
+msgid "Verbund-Treffer"
+msgstr "Combo Hits"
+
+msgid "Cockpits"
+msgstr "Cockpits"
+
+msgid "Teleports"
+msgstr "Teleports"
+
+msgid "Zeit in der Luft"
+msgstr "Time in the Air"
+
+msgid "Rollen"
+msgstr "Rolls"
+
+msgid "Zeit auf den Wällen"
+msgstr "Time on the Walls"
+
+# ------------------------------------------------------------------ brakk_ringe.gd
+
+msgid "RINGE"
+msgstr "RINGS"
+
+msgid "St.%d"
+msgstr "T%d"
+
+msgid " · Feld"
+msgstr " · Field"
+
+msgid "Schild %d s · "
+msgstr "Shield %d s · "
+
+msgid "frei – Terminal"
+msgstr "free – Terminal"
+
+msgid "ab Stufe %d"
+msgstr "Level %d+"
+
+msgid "Mausrad: aktiver Ring"
+msgstr "Wheel: active ring"
+
+msgid "Mausrad: aktiver Ring · [C] Feld (Bauphase)"
+msgstr "Wheel: active ring · [C] field (build phase)"
+
+msgid "%s angesteckt."
+msgstr "%s equipped."
+
+msgid "%s auf Stufe %d."
+msgstr "%s upgraded to tier %d."
+
+msgid "%s für den Irrtürmer."
+msgstr "%s for the Irrtürmer."
+
+msgid "%s für PliPlop."
+msgstr "%s for PliPlop."
+
+msgid "LICHTTERMINAL"
+msgstr "LIGHT TERMINAL"
+
+msgid "Ringe für Hand und PliPlop"
+msgstr "Rings for hand and PliPlop"
+
+msgid "Ringe für die Hand von %s"
+msgstr "Rings for %s's hand"
+
+msgid "Ringe für Brakks linke Hand"
+msgstr "Rings for Brakk's left hand"
+
+msgid "Hilfe [H]"
+msgstr "Help [H]"
+
+msgid "Held üben:"
+msgstr "Practice as:"
+
+msgid "Budget %d"
+msgstr "Budget %d"
+
+msgid "Schließen [F]"
+msgstr "Close [F]"
+
+msgid "Brakks Finger (Stufe %d)"
+msgstr "Brakk's Fingers (Level %d)"
+
+msgid "Ringe von %s (Stufe %d)"
+msgstr "%s's Rings (Level %d)"
+
+msgid "Verkaufen +%d"
+msgstr "Sell +%d"
+
+msgctxt "ring"
+msgid "frei"
+msgstr "empty"
+
+msgid "Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe."
+msgstr "All worn rings power up Brakk's pistols. The active ring (mouse wheel) shapes the abilities; [C] places its field (2×2) in the build phase, and factories inside build its troop."
+
+msgid "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] Holotor mit dem Ring der Hand, [C] setzt das Feld."
+msgstr "4 rings each for Irrtürmer and PliPlop, duplicates allowed (they stack). All rings of a set work; PliPlop's active one picks its path. Click: active, [V] Hologate with the hand's ring, [C] places the field."
+
+msgid "Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2)."
+msgstr "The active ring (mouse wheel) colors the color laser, the energy bundle and target-lock hits; summoned weapons only get its projectile look. [C] places its field (2×2) in the build phase."
+
+msgid "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] Holotor, [C] setzt das Feld."
+msgstr "4 rings each for Irrtürmer and PliPlop, duplicates allowed. Click: active, [V] Hologate, [C] places the field."
+
+msgid "Wirkt zusammen: %s. "
+msgstr "Synergy: %s. "
+
+msgid "für Irrtürmer"
+msgstr "for Irrtürmer"
+
+msgid "für PliPlop"
+msgstr "for PliPlop"
+
+msgid "St. %d – "
+msgstr "T%d – "
+
+msgid "Feld: %s"
+msgstr "Field: %s"
+
+msgid "Kaufen %d"
+msgstr "Buy %d"
+
+msgid "Stufe %d: %d"
+msgstr "Tier %d: %d"
+
+msgid " · aktiv"
+msgstr " · active"
+
+msgid "St%d %d"
+msgstr "T%d %d"
+
+msgid "Verk. %d"
+msgstr "Sell %d"
+
+msgid "Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase)."
+msgstr "No ring yet. Buy one at the base's Light Terminal ([F] at the base in the build phase)."
+
+msgid "Ringfelder setzt du in der Bauphase – in der Welle liegen sie fest."
+msgstr "You place ring fields in the build phase; during the wave they stay put."
+
+msgid "Zu weit – das Ringfeld reicht höchstens %d Felder weit."
+msgstr "Too far. A ring field reaches at most %d tiles."
+
+msgid "%s: %d/4 Myriaden-Fabriken im Feld – jede baut %s."
+msgstr "%s: %d/4 Myriaden factories in the field, each builds %s."
+
+msgid "%s: %d/4 Fabriken im Feld bauen %s."
+msgstr "%s: %d/4 factories in the field build %s."
+
+msgid "Zeitlupe · Sprungring: Anker, Rolle und Treppe ohne Cooldown."
+msgstr "Slow Motion · Jump Ring: anchor, roll and stairs without cooldown."
+
+msgid "Zeitlupe · Brandring: Rauch weg, Gegner %s s nicht heilbar."
+msgstr "Slow Motion · Blaze Ring: smoke gone, enemies can't heal for %s s."
+
+msgid "Zeitlupe · Taktring: Fabriken im Feld ersetzen sofort ihre Truppen."
+msgstr "Slow Motion · Tempo Ring: factories in the field replace troops at once."
+
+msgid "Zeitlupe · Glutstrahlring: keine Überhitzung."
+msgstr "Slow Motion · Ember Beam Ring: no overheating."
+
+msgid "Zeitlupe · Glutstrahlring: schnellere Schüsse."
+msgstr "Slow Motion · Ember Beam Ring: faster shots."
+
+msgid "Zeitlupe · Durchschlagring: Ringklinge – Nahkampf!"
+msgstr "Slow Motion · Piercing Ring: Ring Blade, melee!"
+
+msgid "Wallring: %d Truppen mit Schild."
+msgstr "Wall Ring: %d troops shielded."
+
+# ------------------------------------------------------------------ brakk_sieg.gd
+
+msgid "Nochmal"
+msgstr "Play Again"
+
+msgid "Zum Hangar"
+msgstr "To Hangar"
+
+msgid "Eliten: Zeile antippen – was heißt das?"
+msgstr "Elites: tap a row to see what it means"
+
+msgid "hat gesiegt"
+msgstr "won"
+
+msgid "Er trat allein gegen dich an – und du bist gefallen. Er wird befördert."
+msgstr "He faced you alone, and you fell. He gets promoted."
+
+msgid "vertrieben"
+msgstr "driven off"
+
+msgid "Er trat allein gegen dich an, und du hast ihn zu Boden gebracht."
+msgstr "He faced you alone, and you brought him down."
+
+msgid "nicht gestellt"
+msgstr "never came"
+
+msgid "In diesem Lauf kam kein Herausforderer – er tritt zu Minute 9 und 14 an."
+msgstr "No challenger came this run. He shows up at minutes 9 and 14."
+
+msgid "Befördert: Die Einheit %s – und hat sich damit einen Namen verdient. Unter dem jagt sie dich weiter."
+msgstr "Promoted: the unit %s, and earned a name for it. Under that name it keeps hunting you."
+
+msgid "Vertrieben: kampfunfähig geschossen, in den Schild geborgen – er kommt wieder%s."
+msgstr "Driven off: shot until incapacitated, extracted into the shield. He'll be back%s."
+
+msgid " (%s in diesem Lauf)"
+msgstr " (%s this run)"
+
+msgid "Ausgeschaltet: mit [E] erledigt, bevor die Bergung kam – er ist für immer von der Liste."
+msgstr "Eliminated: finished with [E] before the extraction came. He's off the list for good."
+
+msgid "Degradiert: Die Liste fasst höchstens %d Namen. Wer die schlechteste Bilanz gegen dich hat, macht einem Neuen Platz."
+msgstr "Demoted: the list holds at most %d names. Whoever has the worst record against you makes room for a new one."
+
+msgid "SIEG"
+msgstr "VICTORY"
+
+msgid "Weiterspielen …?"
+msgstr "Keep Playing …?"
+
+msgid "Erledigt von einem namenlosen %s …"
+msgstr "Taken down by a nameless %s …"
+
+msgid "IM DUELL ERLEDIGT VON"
+msgstr "TAKEN DOWN IN A DUEL BY"
+
+msgid "ERLEDIGT VON"
+msgstr "TAKEN DOWN BY"
+
+msgid "… der dafür befördert wird – ab jetzt heißt er"
+msgstr "… who gets promoted for it. From now on his name is"
+
+msgid "%s · „Brakks Bezwinger“"
+msgstr "%s · \"Brakk's Bane\""
+
+msgid "TRUPPENART"
+msgstr "UNIT"
+
+msgid "RANG"
+msgstr "RANK"
+
+msgid "BEGEGNUNG"
+msgstr "ENCOUNTER"
+
+msgid "BILANZ"
+msgstr "RECORD"
+
+msgid "Erwischt:"
+msgstr "Hit by:"
+
+msgid "Bilanz:"
+msgstr "Record:"
+
+msgid "„%s“"
+msgstr "\"%s\""
+
+msgid "Zum Bericht"
+msgstr "To Report"
+
+msgid "Noch kein Sieg im Brakk-Modus."
+msgstr "No Brakk Mode victory yet."
+
+#. Brakks Lebenspunkte auf der Siegtafel (ohne Kontext: Leben des Spielers)
+msgctxt "brakk"
+msgid "LEBEN"
+msgstr "HP"
+
+msgid "Spielstil:"
+msgstr "Style:"
+
+msgid "Schaden der Partie"
+msgstr "Match Damage"
+
+msgid "Türme"
+msgstr "Towers"
+
+msgid "Brakks Schaden je Quelle"
+msgstr "Brakk's Damage by Source"
+
+msgid "Schaden je Quelle · %s"
+msgstr "Damage by Source · %s"
+
+msgid "Herausforderer:"
+msgstr "Challenger:"
+
+msgid "Herausforderer"
+msgstr "Challenger"
+
+msgid "Eliten dieses Laufs"
+msgstr "Elites This Run"
+
+msgid "Befördert"
+msgstr "Promoted"
+
+msgid "Vertrieben"
+msgstr "Driven Off"
+
+msgid "Ausgeschaltet"
+msgstr "Eliminated"
+
+msgid "Degradiert"
+msgstr "Demoted"
+
+msgid "+ %d weitere"
+msgstr "+ %d more"
+
+# ---- brakk_anzeige.gd
+
+msgid "Lichttreppe"
+msgstr "Light Stairs"
+
+msgid "Rechtsklick: weglegen"
+msgstr "Right click: put away"
+
+msgid "nochmal tippen: weglegen"
+msgstr "tap again: put away"
+
+msgctxt "turm"
+msgid "Geschütz"
+msgstr "Gun"
+
+msgctxt "turm"
+msgid "Funk"
+msgstr "Radio"
+
+msgctxt "turm"
+msgid "Frost"
+msgstr "Frost"
+
+msgctxt "turm"
+msgid "Lanze"
+msgstr "Lance"
+
+msgctxt "turm"
+msgid "Heil"
+msgstr "Heal"
+
+msgctxt "turm"
+msgid "Generator"
+msgstr "Generator"
+
+msgctxt "turm"
+msgid "PliPlop"
+msgstr "PliPlop"
+
+msgctxt "turm"
+msgid "Truppen"
+msgstr "Troops"
+
+msgid "in einer Zitadelle"
+msgstr "inside a Citadel"
+
+msgid "freies Feld, allein"
+msgstr "open tile, alone"
+
+msgid "Wall mit 2 Nachbarn"
+msgstr "Wall with 2 neighbors"
+
+msgid "Mausrad: Turm wählen · [4] weglegen"
+msgstr "Wheel: choose tower · [4] put away"
+
+msgid "loslassen"
+msgstr "release"
+
+msgid "%s-Feld: %d/4 Fabriken · „Setzen“ tippen · „Abbruch“"
+msgstr "%s Field: %d/4 factories · tap \"Place\" · \"Cancel\""
+
+msgid "%s-Feld: %d/4 Fabriken · [C] / Linksklick setzen · Rechtsklick / Esc abbrechen"
+msgstr "%s Field: %d/4 factories · [C] / left click to place · right click / Esc to cancel"
+
+msgid "Linksklick: Lichtsäule setzen · [X] / Rechtsklick: abbrechen"
+msgstr "Left click: place Light Pillar · [X] / right click: cancel"
+
+msgid "zu weit"
+msgstr "too far"
+
+msgid "%s – Klick baut"
+msgstr "%s – click to build"
+
+msgid "[F] %s ausbauen"
+msgstr "[F] Upgrade %s"
+
+msgid "[F] %s · [Entf] halten: abbauen · [Z] zurück"
+msgstr "[F] %s · hold [Del]: demolish · [Z] back"
+
+msgid "[E] Lichttreppe"
+msgstr "[E] Light Stairs"
+
+msgid "[E] Lichtbrücke"
+msgstr "[E] Light Bridge"
+
+msgid "Lichtbrücke in %.0f s"
+msgstr "Light Bridge in %.0f s"
+
+msgid "[E] Lichttreppe hinunter"
+msgstr "[E] Light Stairs down"
+
+msgid "[F] Lichtterminal – Hilfe und Ringe"
+msgstr "[F] Light Terminal – Help and Rings"
+
+msgid "[F] Lichtterminal – Ringe kaufen"
+msgstr "[F] Light Terminal – Buy Rings"
+
+msgid "Treppe %.0f s"
+msgstr "Stairs %.0f s"
+
+msgid "ab R.%d"
+msgstr "R%d+"
+
+msgctxt "erfahrung"
+msgid "St.%d"
+msgstr "Lv%d"
+
+msgid "Weg hier!"
+msgstr "Get out!"
+
+msgid "%+d %%"
+msgstr "%+d%%"
+
+msgid "Schaden %s"
+msgstr "Damage %s"
+
+msgid "Tempo %s"
+msgstr "Speed %s"
+
+msgid "Anlauf bis %s"
+msgstr "Ramp-up to %s"
+
+msgid "Durchschlag %d"
+msgstr "Pierce %d"
+
+msgid "Ziel %s"
+msgstr "Target %s"
+
+msgid "Gebremste %s"
+msgstr "Slowed %s"
+
+msgid "Brand jeder %d. Treffer"
+msgstr "Burn every %d hits"
+
+msgid "Sprung %d× %d %%"
+msgstr "Jump %d× %d%%"
+
+msgid "Schutz %d %%"
+msgstr "Guard %d%%"
+
+msgid "Schüsse/s"
+msgstr "Shots/s"
+
+msgid "Schaden/s"
+msgstr "DPS"
+
+msgid "Schaden %s · %s/s · %s Schaden/s"
+msgstr "Damage %s · %s/s · %s DPS"
+
+# ---- ego_touch.gd
+
+msgid "Setzen"
+msgstr "Place"
+
+msgid "Bauen"
+msgstr "Build"
+
+msgid "Truppe"
+msgstr "Troop"
+
+msgid "Ausbauen"
+msgstr "Upgrade"
+
+msgid "Weg hier! Erst zum Myriaden-HQ im Westen."
+msgstr "Get out! First reach the Myriaden HQ in the west."
+
+msgid "Zu weit weg – geh näher heran (höchstens %d Felder)."
+msgstr "Too far away – move closer (at most %d tiles)."
+
+msgid "Ziehen zum Zielen · loslassen: auslösen"
+msgstr "Drag to aim · release: trigger"
+
+msgid "Auf den Boden oder einen Wall schauen"
+msgstr "Look at the ground or a wall"
+
+msgid "Zu weit – höchstens %d Felder"
+msgstr "Too far – at most %d tiles"
+
+msgid "Bauwerk"
+msgstr "Structure"
+
+msgid "%s hier bauen – „Bauen“ tippen"
+msgstr "Build %s here – tap \"Build\""
+
+msgid "Lichtbrücke"
+msgstr "Light Bridge"
+
+msgid "Hinunter"
+msgstr "Down"
+
+msgid "Auf einen Erdwall zielen (bis %d Felder)"
+msgstr "Aim at a wall (up to %d tiles)"
+
+msgid "Mauerkrone oder Boden (bis %d Felder)"
+msgstr "Wall top or ground (up to %d tiles)"
+
+msgid "Zu weit (bis %d Felder)"
+msgstr "Too far (up to %d tiles)"
+
+msgid "Ziehen"
+msgstr "Pull"
+
+msgctxt "erfahrung"
+msgid "ab St.%d"
+msgstr "Lv%d+"
+
+msgctxt "touch"
+msgid "Strahl"
+msgstr "Beam"
+
+msgctxt "touch"
+msgid "Rolle"
+msgstr "Roll"
+
+msgctxt "touch"
+msgid "Treppe"
+msgstr "Stairs"
+
+msgctxt "touch"
+msgid "Anker"
+msgstr "Anchor"
+
+msgctxt "touch"
+msgid "Säule"
+msgstr "Pillar"
+
+msgctxt "touch"
+msgid "Zeitlupe"
+msgstr "Slow-Mo"
+
+msgctxt "touch"
+msgid "Klon"
+msgstr "Clone"
+
+msgctxt "touch"
+msgid "Ring"
+msgstr "Ring"
+
+msgctxt "touch"
+msgid "Feld"
+msgstr "Field"
+
+msgctxt "touch"
+msgid "Sprung"
+msgstr "Jump"
+
+msgctxt "touch"
+msgid "Weglegen"
+msgstr "Put Away"
+
+msgctxt "touch"
+msgid "Bauen"
+msgstr "Build"
+
+# ---- brakk_hilfe.gd
+
+msgid "HILFE"
+msgstr "HELP"
+
+msgid "Alles erklären"
+msgstr "Explain All"
+
+msgid "Erklärung anhalten"
+msgstr "Stop Explaining"
+
+msgid "ÜBUNGSGELÄNDE"
+msgstr "TRAINING GROUND"
+
+msgid "Held:"
+msgstr "Hero:"
+
+msgid "Abklingzeiten −80 %"
+msgstr "Cooldowns −80%"
+
+msgid "Alle Stufen frei"
+msgstr "All Levels Unlocked"
+
+msgid "Einsatz starten"
+msgstr "Start Mission"
+
+msgctxt "erfahrung"
+msgid "ab St. %d"
+msgstr "Lv %d+"
+
+msgid "laufen"
+msgstr "move"
+
+msgid "wischen: zielen"
+msgstr "swipe: aim"
+
+msgid "Fähigkeit auslösen"
+msgstr "trigger ability"
+
+msgid "und ziehen: Fähigkeit zielen"
+msgstr "and drag: aim ability"
+
+msgid "bauen, ausbauen, Ringe"
+msgstr "build, upgrade, rings"
+
+msgid "umsehen, zielen"
+msgstr "look around, aim"
+
+msgid "schießen"
+msgstr "shoot"
+
+msgid "springen"
+msgstr "jump"
+
+msgid "Lichttreppe, oben Lichtbrücke"
+msgstr "Light Stairs, on top Light Bridge"
+
+msgid "bauen"
+msgstr "build"
+
+msgid "ausbauen, Lichtterminal"
+msgstr "upgrade, Light Terminal"
+
+msgid "aktiver Ring"
+msgstr "active ring"
+
+msgid "Welle jetzt starten"
+msgstr "start wave now"
+
+msgid "Schaden je Quelle"
+msgstr "damage by source"
+
+msgid "Maus frei"
+msgstr "free mouse"
+
+msgid "Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht."
+msgstr "The pistols fire in turns and heat up. An overheated pistol is locked for a moment. Short bursts keep you firing.\n\nRocks and plasma are announced by a circle on the ground: dodge. If you fall, you get back up at the base after 10 seconds – but not in Order 24."
+
+msgid "MP (Magazin 40)"
+msgstr "SMG (40-round mag)"
+
+msgid "halten: Laser"
+msgstr "hold: laser"
+
+msgid "halten: schweben"
+msgstr "hold: hover"
+
+msgid "Schub (mit Schild: Stoß)"
+msgstr "thrust (with shield: bash)"
+
+msgid "Schrot, Schildpistole, Luftschlag"
+msgstr "shotgun, shield pistol, air strike"
+
+msgid "Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm."
+msgstr "The SMG holds 40 rounds and reloads by itself when empty. The laser stays locked on its target and heats up. In the air only ranged enemies can see you – the battery recharges on the ground.\n\nYour rings sit in your armor: when you switch with the mouse wheel, the glove shows the active ring as a hologram."
+
+msgid "Fingerpistole"
+msgstr "finger pistol"
+
+msgid "halten: hacken"
+msgstr "hold: hack"
+
+msgid "PliPlop: Hierher!"
+msgstr "PliPlop: Over here!"
+
+msgid "Ring des Helden"
+msgstr "hero's ring"
+
+msgid "Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm."
+msgstr "Left click fires three-round bursts that bounce off walls twice. Right click on a tower, a battery or the PliPlop holds it in a hack – it then shoots for you; with no target, right click charges the Finger Beam.\n\nThe PliPlop follows you and wears its own ring. When you switch rings, your left hand rises: the bracelet shows your rings, the active one above it as a hologram."
+
+msgid "Bewegung"
+msgstr "Movement"
+
+msgid "BEWEGUNG"
+msgstr "MOVEMENT"
+
+msgid "Sprung"
+msgstr "jump"
+
+msgid "Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt.\n\nSchau eine Mauer an und drück [E]: Eine Lichttreppe führt hinauf. Oben spannt [E] eine Brücke zur nächsten Mauer oder eine Treppe hinunter. Der Doppelsprung von der Mauer schlägt mit einer Druckwelle ein.\n\nDer Lichtanker bleibt an Mauern und Boden hängen. Ein zweites [Q] zieht dich heran, [Leer] lässt dich am Seil schwingen."
+msgstr "During a roll, shots pass through you, and your first shot afterward is stronger.\n\nLook at a wall and press [E]: Light Stairs lead up. On top, [E] spans a bridge to the next wall or a staircase down. A Double Jump off the wall lands with a shockwave.\n\nThe Light Anchor sticks to walls and ground. A second [Q] pulls you in, [Space] lets you swing on the rope."
+
+msgid "BAUEN"
+msgstr "BUILD"
+
+msgid "Bauwerk wählen"
+msgstr "choose structure"
+
+msgid "setzen, Rechtsklick legt weg"
+msgstr "place, right click puts away"
+
+msgid "Gebäude im Blick ausbauen"
+msgstr "upgrade building in view"
+
+msgid "letztes Bauwerk zurück"
+msgstr "undo last structure"
+
+msgid "halten: abbauen"
+msgstr "hold: demolish"
+
+msgid "Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld."
+msgstr "You build where you look, up to 5 tiles away and only between waves. Every round you get 3 walls and one post for free.\n\nWalls steer the path of the Myriaden; the dotted line shows it. Long detours keep them under fire longer. A post on a wall gives a troop a clear field of fire."
+
+msgid "an der Basis: Lichtterminal"
+msgstr "at the base: Light Terminal"
+
+msgid "aktiven Ring wählen"
+msgstr "choose active ring"
+
+msgid "Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“."
+msgstr "You buy rings at the base's Light Terminal and upgrade them there up to Tier 3. The higher your level, the more fingers are free: one at the start, five from Level 9.\n\nAll worn rings act on your pistols at once: piercing, burn, jumps, marking. The active ring glows on your left hand and decides what Light Pillar and Slow Motion do.\n\nRings work together: two of the same family strengthen each other, three give a signature, certain pairs have an effect of their own. All of it in the Overview [I], card \"Ring Synergies\"."
+
+msgid "FÄHIGKEITEN"
+msgstr "ABILITIES"
+
+msgid "Fähigkeiten"
+msgstr "Abilities"
+
+msgid "Ladestrahl: Rechtsklick halten lädt, loslassen feuert durch alles in einer Linie.\nLichtsäule: [X] zielt, Linksklick lässt sie einschlagen – ideal gegen Gruppen.\nKlonmaschine: wer hindurchgeht, wird einmal geklont, auch Gegner. Sie lädt sich über deine Kills.\nZeitlupe: alles um dich wird langsam, nur du nicht.\n\nErfahrung aus Kills und Wellen hebt Brakks Stufe. Jede bringt Schaden und Leben, viele eine neue Fähigkeit."
+msgstr "Charged Beam: hold right click to charge, release to fire through everything in a line.\nLight Pillar: [X] aims, left click brings it down – ideal against groups.\nCloning Machine: whoever walks through is cloned once, enemies too. It charges with your kills.\nSlow Motion: everything around you slows down, except you.\n\nXP from kills and waves raises Brakk's level. Each one brings damage and health, many a new ability."
+
+msgid "FABRIKEN UND RINGFELD"
+msgstr "FACTORIES AND RING FIELD"
+
+msgid "Fabriken"
+msgstr "Factories"
+
+msgid "Fabrik bauen"
+msgstr "build factory"
+
+msgid "Ringfeld des aktiven Rings"
+msgstr "ring field of the active ring"
+
+msgid "Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest."
+msgstr "In Brakk Mode you don't set up factories in a menu. Your rings decide which troop they build, and each extra factory costs only 10% more.\n\n[C] aims the Ring Field, left click places it: a field of 2 × 2. Every factory inside builds that ring's troop at the ring's tier. Tier 1 specializes it, Tier 2 adds a stat package, Tier 3 the ring's ability. During battle the fields are locked."
+
+msgid "BEFEHL 24"
+msgstr "ORDER 24"
+
+msgid "sabotieren, Lichtterminal"
+msgstr "sabotage, Light Terminal"
+
+msgid "Sprengladung"
+msgstr "Explosive Charge"
+
+msgid "halten: Benannte ausschalten"
+msgstr "hold: take out the Named"
+
+msgid "Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich."
+msgstr "The Technoclan turns against you, and you are alone: no buildings, no troops, no getting back up.\n\nRun to the Myriaden HQ in the west. There you'll find a Light Terminal, Med Kits and an Explosive Charge. Stay in cover, knock out factories and towers, and outlast the clock. Whoever defeats you rises in rank and remembers."
+
+msgid "Liegt das Fadenkreuz auf einem Gegner, schießt Brakk von selbst. Zielen musst du.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht."
+msgstr "When the crosshair is on an enemy, Brakk shoots by himself. Aiming is up to you.\n\nRocks and plasma are announced by a circle on the ground: dodge. If you fall, you get back up at the base after 10 seconds – but not in Order 24."
+
+msgid "Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt.\n\nSchau eine Mauer an und tippe „Treppe“: Eine Lichttreppe führt hinauf. Oben spannt sie eine Brücke zur nächsten Mauer oder führt hinunter. Der Doppelsprung von der Mauer schlägt mit einer Druckwelle ein.\n\nDer Anker bleibt an Mauern und Boden hängen, ein zweites Tippen zieht dich heran."
+msgstr "During a roll, shots pass through you, and your first shot afterward is stronger.\n\nLook at a wall and tap \"Stairs\": Light Stairs lead up. On top they span a bridge to the next wall or lead back down. A Double Jump off the wall lands with a shockwave.\n\nThe anchor sticks to walls and ground, a second tap pulls you in."
+
+msgid "Strahl: ein starker Schuss durch alles in einer Linie.\nSäule: schlägt am Ziel ein – ideal gegen Gruppen.\nKlon: wer durch die Maschine geht, wird einmal geklont, auch Gegner. Sie lädt sich über deine Kills.\nZeitlupe: alles um dich wird langsam, nur du nicht.\n\nErfahrung aus Kills und Wellen hebt Brakks Stufe. Jede bringt Schaden und Leben, viele eine neue Fähigkeit."
+msgstr "Beam: a powerful shot through everything in a line.\nPillar: strikes at the target – ideal against groups.\nClone: whoever walks through the machine is cloned once, enemies too. It charges with your kills.\nSlow-Mo: everything around you slows down, except you.\n\nXP from kills and waves raises Brakk's level. Each one brings damage and health, many a new ability."
+
+msgid "Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\nDas Ringfeld des aktiven Rings ist 2 × 2 Felder groß. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest."
+msgstr "In Brakk Mode you don't set up factories in a menu. Your rings decide which troop they build, and each extra factory costs only 10% more.\n\nThe Ring Field of the active ring is 2 × 2 tiles. Every factory inside builds that ring's troop at the ring's tier. Tier 1 specializes it, Tier 2 adds a stat package, Tier 3 the ring's ability. During battle the fields are locked."
+
+msgid "alle Tasten"
+msgstr "all keys"
+
+# Tastenkappen der Hilfe (Kontext „taste“)
+
+msgctxt "taste"
+msgid "W"
+msgstr "W"
+
+msgctxt "taste"
+msgid "A"
+msgstr "A"
+
+msgctxt "taste"
+msgid "S"
+msgstr "S"
+
+msgctxt "taste"
+msgid "D"
+msgstr "D"
+
+msgctxt "taste"
+msgid "Maus"
+msgstr "Mouse"
+
+msgctxt "taste"
+msgid "Klick"
+msgstr "Click"
+
+msgctxt "taste"
+msgid "Leer"
+msgstr "Space"
+
+msgctxt "taste"
+msgid "E"
+msgstr "E"
+
+msgctxt "taste"
+msgid "1–7"
+msgstr "1–7"
+
+msgctxt "taste"
+msgid "F"
+msgstr "F"
+
+msgctxt "taste"
+msgid "Rad"
+msgstr "Wheel"
+
+msgctxt "taste"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "taste"
+msgid "I"
+msgstr "I"
+
+msgctxt "taste"
+msgid "Tab"
+msgstr "Tab"
+
+msgctxt "taste"
+msgid "Alt"
+msgstr "Alt"
+
+msgctxt "taste"
+msgid "links"
+msgstr "left"
+
+msgctxt "taste"
+msgid "rechts"
+msgstr "right"
+
+msgctxt "taste"
+msgid "tippen"
+msgstr "tap"
+
+msgctxt "taste"
+msgid "halten"
+msgstr "hold"
+
+msgctxt "taste"
+msgid "Rand"
+msgstr "edge"
+
+msgctxt "taste"
+msgid "RMB"
+msgstr "RMB"
+
+msgctxt "taste"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "taste"
+msgid "Q"
+msgstr "Q"
+
+msgctxt "taste"
+msgid "V"
+msgstr "V"
+
+msgctxt "taste"
+msgid "X"
+msgstr "X"
+
+msgctxt "taste"
+msgid "R"
+msgstr "R"
+
+msgctxt "taste"
+msgid "2× Leer"
+msgstr "2× Space"
+
+msgctxt "taste"
+msgid "Z"
+msgstr "Z"
+
+msgctxt "taste"
+msgid "Entf"
+msgstr "Del"
+
+msgctxt "taste"
+msgid "C"
+msgstr "C"
+
+msgctxt "taste"
+msgid "1"
+msgstr "1"
+
+# ---- brakk_bossarena.gd (Testmodus)
+
+msgid "Duell starten"
+msgstr "Start Duel"
+
+msgid "Große Karte, Niemandsland, nur der Kampfplatz – kein Lauf, nichts wird gespeichert."
+msgstr "Large map, no man's land, only the battleground – no run, nothing is saved."
+
+msgid "Boss"
+msgstr "Boss"
+
+msgid "Frischer Benannter Rang 3 mit zufälligem Namen – oder Sonde 7."
+msgstr "Fresh Named rank 3 with a random name – or Sonde 7."
+
+msgid "ohne Ringe"
+msgstr "no rings"
+
+msgid "Ring %d"
+msgstr "Ring %d"
+
+msgid "Klick: nächster Ring"
+msgstr "Click: next ring"
+
+msgid "Stufe Ring %d"
+msgstr "Tier Ring %d"
+
+msgid "zufällig"
+msgstr "random"
+
+msgid "keins"
+msgstr "none"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "frei"
+msgstr "free"
+
+msgid "Druckphasen: %d"
+msgstr "Pressure phases: %d"
+
+msgid "Doppelstürme: %d"
+msgstr "Double storms: %d"
+
+msgid "Bodenmarkierung: %d %% der Zeit (Ziel < 25 %%)"
+msgstr "Ground marker: %d%% of the time (goal under 25%%)"
+
+msgid "Abstand außerhalb der Stürme: Ø %.1f Felder (Ziel ≥ 8)"
+msgstr "Distance outside storms: Ø %.1f tiles (goal ≥ 8)"
+
+msgid "Schaden im Fenster: %d %%"
+msgstr "Damage in window: %d%%"
+
+msgid "Im Gel %.1f s · Brakk auf Kronen %.1f s · Wallsprenger %d · im Mittel %.1f Gele"
+msgstr "In gel %.1f s · Brakk on wall tops %.1f s · Wall Breakers %d · avg %.1f gels"
+
+msgid "Jagdanker: %d getroffen, %d gerissen · Minigun in Reichweite %.1f s · Kronen %d (%.1f s oben)"
+msgstr "Hunt Anchor: %d hit, %d torn · Minigun in range %.1f s · wall tops %d (%.1f s up)"
+
+msgid "BOSSARENA"
+msgstr "BOSS ARENA"
+
+msgid "VERTRIEBEN"
+msgstr "DRIVEN OFF"
+
+msgid "NEUSTART"
+msgstr "RESTART"
+
+msgid "BRAKK GEFALLEN"
+msgstr "BRAKK FELL"
+
+msgid "Dauer"
+msgstr "Duration"
+
+msgid "Fenster genutzt"
+msgstr "Window used"
+
+msgid "Vergeltungen"
+msgstr "Retaliations"
+
+msgid "Angriffe je Art"
+msgstr "Attacks by type"
+
+msgid "Treffer auf Brakk"
+msgstr "Hits on Brakk"
+
+msgid "Anderer Boss"
+msgstr "Other Boss"
+
+msgid "%s %d× (%d %%)"
+msgstr "%s %d× (%d%%)"
+
+msgid "Salve"
+msgstr "Volley"
+
+msgid "Sturm"
+msgstr "Storm"
+
+msgid "Reihenwelle"
+msgstr "Row Wave"
+
+msgid "Stellungen"
+msgstr "Posts"
+
+msgid "Klon"
+msgstr "Clone"
+
+msgid "Jagdanker-Zug"
+msgstr "Hunt Anchor Pull"
+
+msgid "Ring"
+msgstr "Ring"
+
+msgid "4er-Salve"
+msgstr "4-Shot Volley"
+
+msgid "Sturmring"
+msgstr "Storm Ring"
+
+msgid "Mörser"
+msgstr "Mortar"
+
+msgid "Nachglühen"
+msgstr "Afterglow"
+
+msgid "Wallsprenger"
+msgstr "Wall Breaker"
+
+msgid "Brand"
+msgstr "Burn"
+
+# ---- brakk_bosswerte.gd (Testmodus)
+
+msgid "Bosswerte [F2]"
+msgstr "Boss Values [F2]"
+
+msgid "Werte kopieren"
+msgstr "Copy Values"
+
+msgid "Alles Standard"
+msgstr "All Default"
+
+msgid "Gilt sofort, nur in der Bossarena (gespeichert in bossarena.cfg)."
+msgstr "Applies at once, only in the Boss Arena (saved in bossarena.cfg)."
+
+msgid "Std"
+msgstr "Def"
+
+msgid "Bosswerte in der Zwischenablage (%d abweichend)"
+msgstr "Boss values copied to clipboard (%d changed)"
+
+# ---- brakk_holo.gd
+
+msgid "HUD"
+msgstr "HUD"
+
+msgid "an den Händen"
+msgstr "on the hands"
+
+msgid "Konsole"
+msgstr "console"
+
+msgctxt "erfahrung"
+msgid "ST"
+msgstr "LV"
+
+msgid "RUNDE %d · ENDLOS"
+msgstr "ROUND %d · ENDLESS"
+
+msgid "RUNDE %d/%d"
+msgstr "ROUND %d/%d"
+
+msgid "RUNDE %d"
+msgstr "ROUND %d"
+
+msgid "Endkampf – zerstöre das HQ"
+msgstr "Final battle – destroy the HQ"
+
+msgid "nächste: %s"
+msgstr "next: %s"
+
+msgid "nächste Welle"
+msgstr "next wave"
+
+msgid "%d s · [Enter] jetzt"
+msgstr "%d s · [Enter] now"
+
+msgid "Checkpoint %d verloren!"
+msgstr "Checkpoint %d lost!"
+
+msgid "Med-Kit bereit"
+msgstr "Med Kit ready"
+
+msgid "Truppen %d · Fabriken %d"
+msgstr "Troops %d · Factories %d"
+
+msgid " · nächste in %d s"
+msgstr " · next in %d s"
+
+msgid "%s · alle %d s"
+msgstr "%s · every %d s"
+
+msgid " · voll"
+msgstr " · full"
+
+msgid " · Elite"
+msgstr " · Elite"
+
+msgid "Befehl 24 · %d:%02d"
+msgstr "Order 24 · %d:%02d"
+
+msgid "Überläufer"
+msgstr "Defector"
+
+msgid "Sabotage"
+msgstr "Sabotage"
+
+msgid "Jagd"
+msgstr "Hunt"
+
+msgid "Vorstoß"
+msgstr "Advance"
+
+msgid "%s in %d:%02d"
+msgstr "%s in %d:%02d"
+
+msgid "SCHADEN/S"
+msgstr "DPS"
+
+msgid "R.%d"
+msgstr "R%d"
+
+msgid "%s · St.%d"
+msgstr "%s · T%d"
+
+msgid "keine Ring-Boni"
+msgstr "no ring bonuses"
+
+msgid "RINGE [ALT]"
+msgstr "RINGS [ALT]"
+
+# ---- brakk_jagdtaktik.gd
+
+msgid "Jagdtrupp: %s"
+msgstr "Hunt squad: %s"
+
+msgid "Hinterhalt"
+msgstr "Ambush"
+
+msgid "Hinterhalt!"
+msgstr "Ambush!"
+
+msgid "%s von %s"
+msgstr "%s from %s"
+
+msgid " und "
+msgstr " and "
+
+msgctxt "himmel"
+msgid "Osten"
+msgstr "the east"
+
+msgctxt "himmel"
+msgid "Südosten"
+msgstr "the southeast"
+
+msgctxt "himmel"
+msgid "Süden"
+msgstr "the south"
+
+msgctxt "himmel"
+msgid "Südwesten"
+msgstr "the southwest"
+
+msgctxt "himmel"
+msgid "Westen"
+msgstr "the west"
+
+msgctxt "himmel"
+msgid "Nordwesten"
+msgstr "the northwest"
+
+msgctxt "himmel"
+msgid "Norden"
+msgstr "the north"
+
+msgctxt "himmel"
+msgid "Nordosten"
+msgstr "the northeast"
+
+msgctxt "himmel"
+msgid "der Seite"
+msgstr "the side"
+
+# ---- brakk_zuflucht.gd
+
+msgid "Sonde 7: „Hier sehen dich die Türme nicht. Die Trupps schon.“"
+msgstr "Sonde 7: \"The towers can't see you here. The squads can.\""
+
+msgid "Sonde 7: „Sie haben deine Stellung. Weg hier.“"
+msgstr "Sonde 7: \"They have your position. Get out.\""
+
+msgid "Sonde 7: „Zu spät – sie bauen dort eine Basis.“"
+msgstr "Sonde 7: \"Too late – they're building a base there.\""
+
+msgid "Zuflucht – sie kommen (%d s)"
+msgstr "Refuge – they're coming (%d s)"
+
+msgid "Zuflucht"
+msgstr "Refuge"
+
+# ---- ego_cockpit.gd
+
+msgid "Das Cockpit geht einmal je Runde."
+msgstr "The cockpit works once per round."
+
+msgid "Cockpit: %s – %d s"
+msgstr "Cockpit: %s – %d s"
+
+msgid "%s: wieder in %d s"
+msgstr "%s: again in %d s"
+
+msgid "Rechtsklick %d s"
+msgstr "Right click %d s"
+
+# ---- brakk_kampfplatz.gd
+
+msgid "Die Lichtwand schiebt dich hinein."
+msgstr "The light wall pushes you in."
+
+# ---- ego_sonde.gd
+
+msgid "Akku leer – kein Schub."
+msgstr "Battery empty – no thrust."
+
+msgid "Während des Luftschlags kein Teleport."
+msgstr "No teleport during the air strike."
+
+msgid "Teleport wieder in %d s."
+msgstr "Teleport again in %d s."
+
+msgid "Dort ist kein Platz."
+msgstr "There's no room there."
+
+msgid "Der Luftschlag geht einmal je Runde."
+msgstr "The air strike works once per round."
+
+msgid "Luftschlag – %d Granaten."
+msgstr "Air strike – %d grenades."
+
+msgid "Erst nach dem Luftschlag."
+msgstr "Only after the air strike."
+
+msgid "Waffenwechsel in %s s."
+msgstr "Weapon swap in %s s."
+
+msgid "Überhitzt – %s s Pause."
+msgstr "Overheated – %s s pause."
+
+msgid "Schild wieder in %d s."
+msgstr "Shield again in %d s."
+
+msgid "Schild gebrochen – %s s."
+msgstr "Shield broken – %s s."
+
+msgid "Schild gebrochen!"
+msgstr "Shield broken!"
+
+msgid "Schildstoß wieder in %d s."
+msgstr "Shield Bash again in %d s."
+
+msgid "Schild gebrochen."
+msgstr "Shield broken."
+
+msgid "Nachladen %.1f s"
+msgstr "Reloading %.1f s"
+
+msgid "MP lädt nach"
+msgstr "SMG reloading"
+
+msgid "Stoß %d"
+msgstr "Bash %d"
+
+msgid "LUFTSCHLAG %d s · %d Granaten"
+msgstr "AIR STRIKE %d s · %d grenades"
+
+msgid "kein Platz"
+msgstr "no room"
+
+msgid "auf den Wall"
+msgstr "onto the wall"
+
+msgid "Stoß"
+msgstr "Bash"
+
+msgid "Akku"
+msgstr "Battery"
+
+msgid "Waffe: %s"
+msgstr "Weapon: %s"
+
+msgid "MP: %s"
+msgstr "SMG: %s"
+
+msgid "ohne Ring"
+msgstr "no ring"
+
+msgid "Akku %d %%"
+msgstr "Battery %d%%"
+
+msgid "Schild-Energie %d"
+msgstr "Shield Energy %d"
+
+# ---- ego_irrtuermer.gd
+
+msgid "Fingerstrahl wieder in %.1f s."
+msgstr "Finger Beam again in %.1f s."
+
+msgid "Kein Formturm, keine Batterie und kein PliPlop im Blick (höchstens %s Felder)."
+msgstr "No shape tower, battery or PliPlop in view (at most %s tiles)."
+
+msgid "Überladen wieder in %d s."
+msgstr "Overcharge again in %d s."
+
+msgid "Überladen: der gehackte Turm feuert %s s doppelt so schnell."
+msgstr "Overcharge: the hacked tower fires twice as fast for %s s."
+
+msgid "Überladen: Dauerfeuer aus beiden Fingern, PliPlop feuert %s s doppelt so schnell."
+msgstr "Overcharge: nonstop fire from both fingers, PliPlop fires twice as fast for %s s."
+
+msgid "Überladen: %s s Dauerfeuer aus beiden Fingern."
+msgstr "Overcharge: %s s of nonstop fire from both fingers."
+
+msgid "PliPlop ist nicht da."
+msgstr "PliPlop isn't here."
+
+msgid "PliPlop folgt wieder."
+msgstr "PliPlop follows again."
+
+msgid "Dort kann PliPlop nicht hin."
+msgstr "PliPlop can't go there."
+
+msgid "PliPlop rollt hin und bleibt dort – [X] nochmal: folgen."
+msgstr "PliPlop rolls there and stays – [X] again: follow."
+
+msgctxt "holotor"
+msgid "Gegner"
+msgstr "enemies"
+
+msgctxt "holotor"
+msgid "Geschosse"
+msgstr "projectiles"
+
+msgctxt "holotor"
+msgid "Verbündete"
+msgstr "allies"
+
+msgid "Holotor (%s, wirkt auf %s) – %d/%d"
+msgstr "Hologate (%s, affects %s) – %d/%d"
+
+msgid "Hack abgerissen."
+msgstr "Hack broken."
+
+msgid "PliPlop aufgeladen."
+msgstr "PliPlop charged."
+
+msgid "Hack: %s"
+msgstr "Hack: %s"
+
+msgid "Rechtsklick halten: %s hacken"
+msgstr "Hold right click: hack %s"
+
+msgid "VOLL"
+msgstr "FULL"
+
+msgid "bleibt"
+msgstr "stays"
+
+msgid "Irrtürmer · Prellbolzen"
+msgstr "Irrtürmer · Bounce Bolts"
+
+msgid "%s St.%d"
+msgstr "%s T%d"
+
+msgid "gefallen – %d s"
+msgstr "down – %d s"
+
+msgid "gefallen"
+msgstr "down"
+
+msgid "leer %d s"
+msgstr "empty %d s"
+
+msgid "überladen"
+msgstr "overcharged"
+
+msgid "bleibt dort"
+msgstr "stays there"
+
+msgid "V Holotor (Ring der Hand) · Mausrad: Ring des Helden"
+msgstr "V Hologate (hand ring) · Wheel: hero's ring"
+
+msgid "Hand: %s"
+msgstr "Hand: %s"
+
+msgid "Verbund +%d %%"
+msgstr "Combo +%d%%"
+
+msgid "Verbund – zwei Ringe nötig"
+msgstr "Combo – needs two rings"
+
+msgid "Bolzen"
+msgstr "Bolts"
+
+# ---- ego_modus.gd
+
+msgid "Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen"
+msgstr "Brakk Mode: move on the left · swipe right to aim · crosshair on an enemy: Brakk shoots · tap an ability, or hold and drag"
+
+msgid "Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle"
+msgstr "Brakk Mode with %s: WASD + mouse · [F] upgrade, [Del] demolish, [Z] undo, rings at the base · [I] Overview → Brakk Mode · Enter: wave"
+
+msgid "Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü"
+msgstr "Brakk Mode: WASD + mouse · click shoots · Space jumps · [E] Light Stairs · [F] upgrade, rings at the base · Enter: wave · Controls: pause menu"
+
+msgid "Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · [G] zurück"
+msgstr "Brakk Mode: WASD + mouse · click shoots · Space jumps · [E] Light Stairs · [F] upgrade, rings at the base · Enter: wave · [G] back"
+
+msgid "Lichtterminal schließen mit [F]."
+msgstr "Close the Light Terminal with [F]."
+
+msgid "Held: %s"
+msgstr "Hero: %s"
+
+msgid "Brakk ist gefallen – zurück in der Übersicht. Zur nächsten Runde steht er wieder."
+msgstr "Brakk has fallen – back to the overview. He'll be up again next round."
+
+msgid "Großer Gegner gefallen – Rolle wieder bereit!"
+msgstr "Big enemy down – Roll ready again!"
+
+msgctxt "erfahrung"
+msgid "St."
+msgstr "Lv"
+
+msgid "STUFE %d"
+msgstr "LEVEL %d"
+
+msgid "+%d %% Schaden · +%d Leben"
+msgstr "+%d%% damage · +%d HP"
+
+msgid "Neu: %s"
+msgstr "New: %s"
+
+msgid "%s gibt es ab Stufe %d."
+msgstr "%s unlocks at Level %d."
+
+msgid "Ladestrahl wieder in %.0f s."
+msgstr "Charged Beam again in %.0f s."
+
+msgid "Überhitzt – der Ladestrahl braucht beide Pistolen."
+msgstr "Overheated – the Charged Beam needs both pistols."
+
+msgid "Nächste Welle in %d s"
+msgstr "Next wave in %d s"
+
+msgid "[Enter] jetzt"
+msgstr "[Enter] now"
+
+msgid "antippen: jetzt"
+msgstr "tap: now"
+
+msgid "[F] Lichtterminal"
+msgstr "[F] Light Terminal"
+
+msgid "Überhitzt! Linke Pistole kühlt ab."
+msgstr "Overheated! Left pistol cooling down."
+
+msgid "Überhitzt! Rechte Pistole kühlt ab."
+msgstr "Overheated! Right pistol cooling down."
+
+msgid "Überhitzt! Beide Pistolen kühlen ab."
+msgstr "Overheated! Both pistols cooling down."
+
+msgid " −25 % Schaden"
+msgstr " −25% damage"
+
+msgid "%s (St. 1: +20 %% Leben)"
+msgstr "%s (T1: +20%% HP)"
+
+msgid "%s (St. 2: stärker)"
+msgstr "%s (T2: stronger)"
+
+msgid "%s (St. 3: %s)"
+msgstr "%s (T3: %s)"
+
+msgid "EINBRUCH IN DEINE BASIS!"
+msgstr "YOUR BASE HAS BEEN BREACHED!"
+
+msgid "−%d Leben · noch %d"
+msgstr "−%d lives · %d left"
+
+msgid "Das HQ der Myriaden ist gefallen."
+msgstr "The Myriaden HQ has fallen."
+
+msgid "%s ist zurück – an der Basis."
+msgstr "%s is back – at the base."
+
+msgid "Gefallen – zurück an der Basis in %d s"
+msgstr "Down – back at the base in %d s"
+
+msgid "Gefallen – zur nächsten Runde wieder da"
+msgstr "Down – back next round"
+
+# ---- brakk_tutorial.gd
+
+msgid "SONDE 7 · ÜBUNGSGELÄNDE"
+msgstr "SONDE 7 · TRAINING GROUND"
+
+msgid "Nein, danke"
+msgstr "No, thanks"
+
+msgid "Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, so lange du willst. Willst du dich erst dort umsehen?"
+msgstr "Brakk, Sonde 7 here. Your first mission in first person. I've prepared a training ground: parkour, shooting range, building and your rings – no risk, as long as you like. Want to look around there first?"
+
+msgid "Übungsgelände ▸ [Enter]"
+msgstr "Training Ground ▸ [Enter]"
+
+msgid "Sonde 7 fragt beim nächsten Brakk-Modus wieder – oder jederzeit unter Brakk-Modus → Tutorial."
+msgstr "Sonde 7 will ask again next time in Brakk Mode – or any time under Brakk Mode → Tutorial."
+
+msgid "Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial."
+msgstr "Understood. You'll find the tutorial any time under Brakk Mode → Tutorial."
+
+msgid "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F]."
+msgstr "Training ground, Brakk. Go wild and try everything – nothing can go wrong here. [Enter] sends a practice wave. Questions? The Light Terminal at the base explains everything: [F]."
+
+msgid "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles."
+msgstr "Training ground, Brakk. Go wild and try everything – nothing can go wrong here. Questions? The Light Terminal at the base explains everything."
+
+msgid "Übungsgelände: wieder Runde 1."
+msgstr "Training ground: back to round 1."
+
+msgid "Treffer! %d / %d"
+msgstr "Hit! %d / %d"
+
+# ---- brakk_licht.gd
+
+msgid "Lichttreppe wieder in %.0f s."
+msgstr "Light Stairs again in %.0f s."
+
+msgid "Schau auf einen Erdwall (höchstens %d Felder weit)."
+msgstr "Look at a wall (at most %d tiles away)."
+
+msgid "Kein freies Feld zum Hinuntersteigen."
+msgstr "No free tile to climb down to."
+
+msgid "Oben auf dem Wall: mehr Reichweite. [E] = Lichttreppe hinunter, oder zweimal springen: Absprung mit Druckwelle."
+msgstr "On top of the wall: more range. [E] = Light Stairs down, or jump twice: Jump-Off with a shockwave."
+
+msgid "Lichtanker wieder in %.0f s."
+msgstr "Light Anchor again in %.0f s."
+
+msgid "Kein Halt für den Lichtanker – auf eine Mauerkrone oder den Boden zielen (bis %d Felder)."
+msgstr "Nothing for the Light Anchor to hold – aim at a wall top or the ground (up to %d tiles)."
+
+msgid "Lichtanker hängt: nochmal Anker ([Q]) zieht dich hin · laufen und springen = schwingen · in der Luft nochmal springen = abschnellen."
+msgstr "Light Anchor attached: anchor again ([Q]) pulls you in · move and jump = swing · jump again in the air = launch."
+
+msgid "Lichtbrücke wieder in %.0f s."
+msgstr "Light Bridge again in %.0f s."
+
+msgid "Lichtbrücke steht %d s – hinüber!"
+msgstr "Light Bridge holds for %d s – cross now!"
+
+# ---- holotor.gd
+
+msgid "Holotor wieder in %.1f s."
+msgstr "Hologate again in %.1f s."
+
+msgid "Holotor braucht einen aktiven Ring an der Hand (Lichtterminal)."
+msgstr "The Hologate needs an active ring on your hand (Light Terminal)."
+
+msgid "Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke, bis %d Felder weit)."
+msgstr "No room: a Hologate spans between two walls (gap of 1–%d tiles, up to %d tiles away)."
+
+msgid "Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke)."
+msgstr "No room: a Hologate spans between two walls (gap of 1–%d tiles)."
+
+msgid "[V] Holotor – wirkt auf %s"
+msgstr "[V] Hologate – affects %s"
+
+msgid "Holotor-Paar: %s"
+msgstr "Hologate pair: %s"
+
+# ---- brakk_saeule.gd
+
+msgid "Lichtsäule wieder in %.0f s."
+msgstr "Light Pillar again in %.0f s."
+
+msgid "Zu weit für die Lichtsäule (höchstens %d Felder)."
+msgstr "Too far for the Light Pillar (at most %d tiles)."
+
+msgid "bleibt 3 s"
+msgstr "stays 3 s"
+
+msgid "Zeitlupe wieder in %.0f s."
+msgstr "Slow Motion again in %.0f s."
+
+msgid "ZEITLUPE %.1f s"
+msgstr "SLOW MOTION %.1f s"
+
+# ---- pliplop.gd, brakk_wall.gd
+
+msgid "PliPlop ist gefallen – in %d s wieder da."
+msgstr "PliPlop is down – back in %d s."
+
+msgid "Notschild!"
+msgstr "Emergency Shield!"
+
+# ---- ring_synergie.gd
+
+msgid "%s +%d %%"
+msgstr "%s +%d%%"
+
+msgid "Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist."
+msgstr "A pair takes effect when both rings are in the set and one of them is active."
+
+msgid "Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +%d %%."
+msgstr "Two rings of the same family in the set: their tier effect +%d%%."
+
+msgid "%s – drei %s-Ringe: %s"
+msgstr "%s – three %s rings: %s"

@@ -1,0 +1,1135 @@
+## frage
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter.
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Zinsen +25
+×1
+×5
+×6
+## schritt_01_prinzip
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+So läuft es: Links liegt die Zone der Myriaden, geschützt von ihrem Schild. Von dort ziehen ihre Trupps zu deiner Basis rechts. Jeder Gegner, der sie erreicht, kostet dich ein Leben – du hast 15.
+Spielprinzip
+Tutorial starten ▸
+Zinsen +25
+×1
+×5
+×6
+## schritt_02_weg
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Die gepunktete Linie zeigt den Weg der nächsten Welle: immer der kürzeste, und immer erst über Checkpoint 1, dann über Checkpoint 2. Wie dieser Weg verläuft, bestimmst gleich du.
+Direkt spielen
+Gegnerweg 25 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Spielprinzip
+Tutorial starten ▸
+Zinsen +25
+×1
+×5
+×6
+## schritt_03_runden
+0
+1
+15
+150
+2
+20 Runden musst du halten. In Runde 20 drehst du den Spieß um: Dann greifen deine Truppen das HQ der Myriaden an, während deren Wellen ohne Ende weiterlaufen.
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Spielprinzip
+Tutorial starten ▸
+Zinsen +25
+×1
+×5
+×6
+## schritt_04_fabrik_waehlen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Deine Truppen kommen aus Fabriken – Türme allein reichen hier nicht. Ich stelle dir für jede Übung Budget hin. Wähle unten die Fabrik.
+Direkt spielen
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 1 · oder Klick unten auf „Fabrik“
+Zinsen +10
+×1
+×5
+×6
+## schritt_05_fabrik_setzen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Linksklick aufs Feld · Rechtsklick bricht ab
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Setz sie auf das markierte Feld, nah am Weg der Gegner. Fabriken versperren auch den Weg – die Gegner gehen außen herum.
+Zinsen +10
+×1
+×5
+×6
+## rueck_05_fabrik_setzen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Linksklick aufs Feld · Rechtsklick bricht ab
+Nachschub: 5 Erdwälle · 1 Stellung
+Ohne Fabrik geht es nicht – bau wieder eine. Setz sie auf das markierte Feld, nah am Weg der Gegner. Fabriken versperren auch den Weg – die Gegner gehen außen herum.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +10
+×1
+×5
+×6
+## schritt_06_fabrik_menue
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Eine Fabrik hält 2 Truppen und ersetzt Gefallene laufend. Klick sie an – dort wählst du, was sie baut.
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Linksklick auf deine Fabrik
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +10
+×1
+×5
+×6
+## schritt_07_truppen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Drei Truppen: Technogunner (robust, schnell), Scharfschütze (große Reichweite, langsamer Schuss) und Plasmawerfer (Flächenschaden auf kurze Distanz). Solange die Fabrik nicht ausgebaut ist, kannst du jederzeit umstellen.
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Zinsen +10
+×1
+×5
+×6
+## schritt_08_fabrik2
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Eine Fabrik allein hält nicht lange. Bau eine zweite – jede weitere kostet 25 % mehr als die vorige, der Preis steht unten am Knopf.
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 1 · Fabrik, dann aufs markierte Feld
+Zinsen +10
+×1
+×5
+×6
+## rueck_08_fabrik2
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Du brauchst wieder zwei Fabriken. Eine Fabrik allein hält nicht lange. Bau eine zweite – jede weitere kostet 25 % mehr als die vorige, der Preis steht unten am Knopf.
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 1 · Fabrik, dann aufs markierte Feld
+Zinsen +10
+×1
+×5
+×6
+## schritt_09_scharf
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Linksklick auf die neue Fabrik · „Scharfschütze“
+Mischen lohnt sich: Klick die neue Fabrik an und stell sie auf Scharfschütze. Er trifft von weit hinten – am besten später aus einer Stellung.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +10
+×1
+×5
+×6
+## rueck_09_scharf
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Fabriken und Truppen
+Gegnerweg 25 Felder
+Keine Fabrik baut mehr Scharfschützen. Mischen lohnt sich: Klick die neue Fabrik an und stell sie auf Scharfschütze. Er trifft von weit hinten – am besten später aus einer Stellung.
+Linksklick auf die neue Fabrik · „Scharfschütze“
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +10
+×1
+×5
+×6
+## schritt_10_welle1
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Bereit. Starte jetzt die erste Welle. Deine Truppen laufen den Gegnern selbst entgegen und kämpfen, sobald sie sie sehen.
+Die erste Welle
+Direkt spielen
+Gegnerweg 25 Felder
+Leertaste · oder Klick auf „Start“
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +10
+×1
+×5
+×6
+## schritt_11_tempo
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Die erste Welle
+Direkt spielen
+Gegnerweg 25 Felder
+Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende wird abgerechnet: erst die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen –, dann Zinsen auf dein Gold, aber nur ohne Lebensverlust, dann 150 fest.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste F · Tempo
+Zinsen +10
+×1
+×5
+×6
+## schritt_12_waelle
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Jetzt formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Jede Runde bekommst du 5 Erdwälle gratis – was du nicht setzt, verfällt. Setz 3 auf oder neben die Linie.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 2 · Erdwall – Erdwälle: 0 / 3
+Zinsen +0
+×1
+×5
+×6
+## rueck_12_waelle
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Erdwälle und Stellungen
+Es fehlen Erdwälle. Jetzt formst du das Gelände: Erdwälle lenken den Weg. Je länger der Weg, desto länger stehen die Gegner unter Beschuss. Jede Runde bekommst du 5 Erdwälle gratis – was du nicht setzt, verfällt. Setz 3 auf oder neben die Linie.
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 2 · Erdwall – Erdwälle: 0 / 3
+Zinsen +0
+×1
+×5
+×6
+## schritt_13_linie
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Sieh auf die Linie: Der Weg hat sich geändert. Sperrst du ihn ganz zu, reißen die Gegner den Wall ein, der ihnen im Weg steht – also lieber lange Umwege bauen als Mauern.
+Tutorial starten ▸
+Zinsen +0
+×1
+×5
+×6
+## schritt_14_stellung
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Auf einem Erdwall baust du eine Stellung. Eine Truppe steigt hinauf, sieht über Wälle hinweg und hat mehr Reichweite. Eine Stellung je Runde ist gratis und lässt sich ansparen. Bau eine auf einen deiner Erdwälle.
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 3 · Stellung, dann Klick auf einen Erdwall
+Zinsen +0
+×1
+×5
+×6
+## rueck_14_stellung
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Die Stellung ist weg. Auf einem Erdwall baust du eine Stellung. Eine Truppe steigt hinauf, sieht über Wälle hinweg und hat mehr Reichweite. Eine Stellung je Runde ist gratis und lässt sich ansparen. Bau eine auf einen deiner Erdwälle.
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 3 · Stellung, dann Klick auf einen Erdwall
+Zinsen +0
+×1
+×5
+×6
+## schritt_15_welle2
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Leertaste · Start
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Stellungen werden automatisch besetzt und aufgefüllt, wenn dort jemand fällt – aber nur, wenn der Weg dorthin frei ist. Du kannst sie sogar während einer Welle bauen. Starte Welle 2.
+Zinsen +0
+×1
+×5
+×6
+## schritt_16_sicht
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Erdwälle und Stellungen
+Gegnerweg 25 Felder
+Klick während der Welle auf eine Truppe: Dann siehst du ihre Reichweite – und dunkel, wohin sie nicht schießen kann, weil Wälle die Sicht versperren.
+Linksklick auf eine Truppe
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Zinsen +0
+×1
+×5
+×6
+## schritt_17_turm_waehlen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 4 · Turm
+Türme
+Türme entstehen aus der Form deiner Erdwälle. Welche Form welchen Turm trägt, siehst du, sobald du das Turm-Werkzeug wählst. Drück 4.
+Zinsen +0
+×1
+×5
+×6
+## schritt_18_formen
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Rechtsklick · Werkzeug ablegen
+Runde 1/20
+SONDE 7 · LEITSTELLE
+T-Stück = Geschütz, Kreuzung = Funkturm, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilturm. Klickst du eine Form an, hängt sie als Vorlage an der Maus. Alle Erdwälle der Form sind Stützen: Fällt einer, schweigt der Turm. Leg das Werkzeug mit Rechtsklick wieder ab.
+Türme
+Zinsen +0
+×1
+×5
+×6
+## schritt_19_h_auf
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Ganze Aufstellungen für die Karte – Serpentinen, Zahnreihen, Kernwerke – zeigt dir die Formationen-Karte oben rechts. Öffne sie.
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste H · Formationen
+Türme
+Zinsen +0
+×1
+×5
+×6
+## schritt_20_h_zu
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Links wählst du eine Formation, rechts siehst du sie auf deiner Karte – mit Stärken und Schwächen. Schließ sie wieder mit H.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste H · schließen
+Türme
+Zinsen +0
+×1
+×5
+×6
+## schritt_21_turm
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+75
+8
+Bau einen Turm: Setz Erdwälle zu einem T – ein Wall mit drei Nachbarn – und dann den Turm auf den mittleren. Komische Wallformen sind hier ausdrücklich erwünscht.
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 2 · Erdwälle, dann Taste 4 · Turm auf den Wall in der Mitte
+Türme
+Zinsen +15
+×1
+×5
+×6
+## rueck_21_turm
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+75
+8
+Der Turm ist weg. Bau einen Turm: Setz Erdwälle zu einem T – ein Wall mit drei Nachbarn – und dann den Turm auf den mittleren. Komische Wallformen sind hier ausdrücklich erwünscht.
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste 2 · Erdwälle, dann Taste 4 · Turm auf den Wall in der Mitte
+Türme
+Zinsen +15
+×1
+×5
+×6
+## schritt_22_turm_menue
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+75
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: Stufe 2 fest, auf Stufe 3 wählst du eine von zwei Fähigkeiten.
+Linksklick auf den Turm
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Türme
+Zinsen +15
+×1
+×5
+×6
+## schritt_23_stufe1
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Auf Stufe 2 wählst du eine von vier Karten – etwa Lafette nur in Stellungen oder Feuerleitung zusammen mit einem Turm. Stufe 3 bringt eine Fähigkeit oder Besatzung in einem Turm. Bau deine Fabrik auf Stufe 1 aus.
+Direkt spielen
+Fabrik anklicken · Knopf „Stufe 1“
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Upgrades
+Zinsen +22
+×1
+×5
+×6
+## rueck_23_stufe1
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Die ausgebaute Fabrik ist weg. Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Auf Stufe 2 wählst du eine von vier Karten – etwa Lafette nur in Stellungen oder Feuerleitung zusammen mit einem Turm. Stufe 3 bringt eine Fähigkeit oder Besatzung in einem Turm. Bau deine Fabrik auf Stufe 1 aus.
+Direkt spielen
+Fabrik anklicken · Knopf „Stufe 1“
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Upgrades
+Zinsen +22
+×1
+×5
+×6
+## schritt_24_zielwahl
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Im Fabrikmenü stellst du auch die Zielwahl ein: Erste, Letzte oder Stärkste. Und zieh mit der Maus von der Fabrik auf eine Stellung, um sie fest für diese Fabrik zu reservieren.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Upgrades
+Zinsen +22
+×1
+×5
+×6
+## schritt_25_tor
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Weitere Bauwerke
+Weitere Bauwerke: Das Tor [6] lässt nur deine Truppen durch die Mauer. Die Panzerung [7] schützt einen Erdwall vor der ersten Sprengung – die Myriaden haben Sprenger.
+Zinsen +22
+×1
+×5
+×6
+## schritt_26_batterie
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Die Batterie [5] feuert weit und über Wälle auf Gruppen – aber nur, wenn ihre drei Piloten an Bord sind. Die kommen aus der angebauten Pilotenfabrik. Ihr Menü hat eigene Stufen, bis hin zu einem Energieschild auf dem Weg.
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Weitere Bauwerke
+Zinsen +22
+×1
+×5
+×6
+## schritt_27_brakk
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf.
+Weitere Bauwerke
+Zinsen +22
+×1
+×5
+×6
+## schritt_28_checkpoints
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.
+Checkpoints und Gegner
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Zinsen +22
+×1
+×5
+×6
+## schritt_29_uebersicht
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Checkpoints und Gegner
+Direkt spielen
+Gegnerweg 25 Felder
+Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder.
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Taste I · Übersicht öffnen
+Zinsen +22
+×1
+×5
+×6
+## schritt_30_schadensliste
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Checkpoints und Gegner
+Direkt spielen
+Drück [Tab] oder den Knopf oben rechts: Die Schadensliste zeigt, welche Fabrik, welcher Turm und welche Batterie wie viel geleistet hat. Nochmal [Tab] schließt sie. Ein Klick auf einen Turm oder eine Batterie zeigt ihre Werte über die ganze Partie.
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Zinsen +22
+×1
+×5
+×6
+## schritt_31_abschluss
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Abschluss
+Das war's. Abreißen geht mit Rechtsklick – was du in derselben Bauphase gebaut hast, gibt es voll zurück. Den Rest lernst du im Gefecht. Viel Erfolg, Kommandant. Sonde 7 Ende.
+Direkt spielen
+Gegnerweg 25 Felder
+Runde 1/20
+SONDE 7 · LEITSTELLE
+Tutorial starten ▸
+Zinsen +22
+×1
+×5
+×6
+## ende_tafel
+0
+1
+125
+13
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+AUSBILDUNG ABGESCHLOSSEN
+Budget: 150 – mindestens das Startbudget.
+Deine Leben: 13.
+Die Partie läuft weiter – als Nächstes Runde 4 von 20.
+Gegnerweg 25 Felder
+Leben ×1.6
+Runde 4/20
+SONDE 7 · LEITSTELLE
+Weiter ins echte Spiel?
+Zinsen +22
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+×12
+×2
+×5
+## beendet
+0
+1
+13
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Gegnerweg 25 Felder
+Leben ×1.6
+Runde 4/20
+Tutorial beendet – die Partie läuft normal weiter. [I] Übersicht und [H] Formationen helfen jederzeit.
+Zinsen +25
+×1
+×12
+×2
+×5

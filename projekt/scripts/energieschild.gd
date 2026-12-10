@@ -29,7 +29,7 @@ func waehle_schildfeld(pz: Vector2i) -> void:
 	spiel._schild_start = Karte.KEINE
 	spiel.werkzeug = Karte.FREI
 	spiel._schliesse_fabrikmenue()
-	spiel.melde("Energieschild: Von einem Erdwall gerade zum nächsten ziehen. Je länger, desto schwächer. [Esc] bricht ab.", 6.0)
+	spiel.melde(tr("Energieschild: Von einem Erdwall gerade zum nächsten ziehen. Je länger, desto schwächer. [Esc] bricht ab."), 6.0)
 
 
 ## Felder zwischen zwei Erdwällen in einer Reihe oder Spalte (ohne die Wälle selbst).
@@ -48,19 +48,19 @@ func schild_felder(a: Vector2i, e: Vector2i) -> Array:
 ## Prüft einen Schild von `a` nach `e`. Gibt "" zurück, wenn er so stehen darf, sonst den Grund.
 func schild_grund(a: Vector2i, e: Vector2i) -> String:
 	if not ist_erdwall(a) or not ist_erdwall(e):
-		return "Der Schild spannt sich von Erdwall zu Erdwall."
+		return tr("Der Schild spannt sich von Erdwall zu Erdwall.")
 	if a.x != e.x and a.y != e.y:
-		return "Nur gerade: in einer Reihe oder Spalte."
+		return tr("Nur gerade: in einer Reihe oder Spalte.")
 	var felder := schild_felder(a, e)
 	if felder.is_empty():
-		return "Zwischen den Erdwällen muss mindestens ein Feld frei sein."
+		return tr("Zwischen den Erdwällen muss mindestens ein Feld frei sein.")
 	for z: Vector2i in felder:
 		if karte.inhalt(z) == Karte.WALL:
-			return "Nur bis zum nächsten Erdwall."
+			return tr("Nur bis zum nächsten Erdwall.")
 		if karte.inhalt(z) != Karte.FREI or not karte.ist_frei(z):
-			return "Dazwischen muss alles frei sein."
+			return tr("Dazwischen muss alles frei sein.")
 		if z.x < Werte.ZONE_SPALTEN:
-			return "Nicht in der gegnerischen Zone."
+			return tr("Nicht in der gegnerischen Zone.")
 	return ""
 
 
@@ -71,7 +71,7 @@ func ist_erdwall(z: Vector2i) -> bool:
 ## Setzt den Schild der Batterie `b` von Erdwall `a` nach Erdwall `e`. Gibt "" zurück, wenn es geklappt hat, sonst den Grund.
 func setze(b: Vector2i, a: Vector2i, e: Vector2i) -> String:
 	if spiel.batterie_im(b, "bodenpersonal") < 3:   # Schildtrupp = Bodenpersonal Stufe 3
-		return "Diese Batterie hat keinen Energieschild."
+		return tr("Diese Batterie hat keinen Energieschild.")
 	var grund := schild_grund(a, e)
 	if grund != "":
 		return grund
@@ -80,7 +80,7 @@ func setze(b: Vector2i, a: Vector2i, e: Vector2i) -> String:
 		if anderer != b:
 			for z: Vector2i in felder:
 				if (spiel.schilde[anderer]["felder"] as Array).has(z):
-					return "Dort steht schon ein Schild."
+					return tr("Dort steht schon ein Schild.")
 	lege_schild(b, a, e)
 	Ton.am_ort(spiel, "schild_auf", (karte.mitte(a) + karte.mitte(e)) / 2.0)
 	spiel._notiere({"a": "schild", "x": a.x, "y": a.y, "x2": e.x, "y2": e.y, "bx": b.x, "by": b.y})
@@ -129,7 +129,7 @@ func schade(b: Vector2i, menge: float) -> void:
 	var schild_ort := (karte.mitte(spiel.schilde[b]["a"]) + karte.mitte(spiel.schilde[b]["e"])) / 2.0
 	Ton.am_ort(spiel, "schild_bruch" if spiel.schilde[b]["leben"] <= 0.0 else "schild_treffer", schild_ort)
 	if spiel.schilde[b]["leben"] <= 0.0:
-		spiel.melde("Ein Energieschild ist zusammengebrochen – er lädt sich bis zur nächsten Runde wieder auf.", 4.0)
+		spiel.melde(tr("Ein Energieschild ist zusammengebrochen – er lädt sich bis zur nächsten Runde wieder auf."), 4.0)
 
 
 func pflege(schritt: float = 0.0) -> void:   # `schritt` > 0 nur aus der Kampf-Simulation (Nachladen)
@@ -167,14 +167,14 @@ func klick(z: Vector2i) -> void:
 		if ist_erdwall(z):
 			spiel._schild_start = z
 		else:
-			spiel.melde("Der Schild beginnt an einem Erdwall.")
+			spiel.melde(tr("Der Schild beginnt an einem Erdwall."))
 		return
 	var grund := setze(spiel._schild_fuer, spiel._schild_start, z)
 	if grund == "":
 		var leben: float = spiel.schilde[spiel._schild_fuer]["max"]
 		spiel._schild_fuer = Karte.KEINE
 		spiel._schild_start = Karte.KEINE
-		spiel.melde("Energieschild gespannt: hält %d Schaden aus." % roundi(leben), 4.0)
+		spiel.melde(tr("Energieschild gespannt: hält %d Schaden aus.") % roundi(leben), 4.0)
 	else:
 		spiel.melde(grund)
 		spiel._schild_start = z if ist_erdwall(z) else Karte.KEINE

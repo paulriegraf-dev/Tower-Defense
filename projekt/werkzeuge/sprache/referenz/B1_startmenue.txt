@@ -1,0 +1,47 @@
+## haupt
+Brakk-Modus
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SPIELEN
+Sandbox
+Spielen
+Terrain Conquester
+Verteidige das HQ. 20 Runden.
+## einstellungen
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+Sprache
+Steuerung
+Terrain Conquester
+VOLLBILD
+Vollbild
+Zurück
+auch mit [F11]
+aus
+## einstellungen_sprache
+40 %
+80 %
+Deutsch
+Deutsch / English
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+SPRACHE
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus

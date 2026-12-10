@@ -93,7 +93,7 @@ static func aktive(f: BrakkFortschritt) -> Array[String]:
 	var S: Dictionary = Werte.RING_SYNERGIE
 	for fam: String in S["familien_name"]:
 		if familie_zahl(f, fam) >= int(S["familie_ab"]):
-			aus.append("%s +%d %%" % [str(S["familien_name"][fam]), roundi((float(S["familie_mal"]) - 1.0) * 100.0)])
+			aus.append(Sprache.t("%s +%d %%") % [Sprache.t(str(S["familien_name"][fam])), roundi((float(S["familie_mal"]) - 1.0) * 100.0)])
 	return aus
 
 
@@ -110,17 +110,17 @@ static func zeilen(af: String) -> Dictionary:
 		var namen: Array[String] = []
 		for r: String in BrakkFortschritt.RINGE:
 			if familie(r) == k:
-				namen.append(str(BrakkFortschritt.RINGE[r]["name"]).trim_suffix("ring"))
-		fam.append("%s: %s" % [str(S["familien_name"][k]), ", ".join(namen)])
+				namen.append(EgoModus.ring_kurz(r))
+		fam.append("%s: %s" % [Sprache.t(str(S["familien_name"][k])), ", ".join(namen)])   # sprache: fest (nur Namen)
 	var sig := signatur_daten(af)
 	var paar_z: Array[String] = []
 	for p: Dictionary in paare(af):
 		var rr: Array = p["ringe"]
-		paar_z.append("%s (%s + %s): %s" % [str(p["name"]), str(BrakkFortschritt.RINGE[rr[0]]["name"]).trim_suffix("ring"), str(BrakkFortschritt.RINGE[rr[1]]["name"]).trim_suffix("ring"), str(p["text"])])
-	paar_z.append("Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist.")
+		paar_z.append("%s (%s + %s): %s" % [Sprache.t(str(p["name"])), EgoModus.ring_kurz(rr[0]), EgoModus.ring_kurz(rr[1]), Sprache.t(str(p["text"]))])   # sprache: fest (nur Namen)
+	paar_z.append(Sprache.t("Ein Paar wirkt, wenn beide Ringe im Satz sind und einer davon aktiv ist."))
 	return {
-		"familie": ["Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +%d %%." % roundi((float(S["familie_mal"]) - 1.0) * 100.0)] + fam,
-		"signatur": ["%s – drei %s-Ringe: %s" % [str(sig.get("name", "")), str(S["familien_name"].get(str(sig.get("familie", "")), "")), str(sig.get("text", ""))]] if not sig.is_empty() else [],
+		"familie": [Sprache.t("Zwei Ringe derselben Familie im Satz: ihre Stufenwirkung +%d %%.") % roundi((float(S["familie_mal"]) - 1.0) * 100.0)] + fam,
+		"signatur": [Sprache.t("%s – drei %s-Ringe: %s") % [Sprache.t(str(sig.get("name", ""))), Sprache.t(str(S["familien_name"].get(str(sig.get("familie", "")), ""))), Sprache.t(str(sig.get("text", "")))]] if not sig.is_empty() else [],
 		"paare": paar_z,
-		"truppen": [str(truppen(af).get("text", ""))],
+		"truppen": [Sprache.t(str(truppen(af).get("text", "")))],
 	}

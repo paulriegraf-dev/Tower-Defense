@@ -84,7 +84,7 @@ static func passt(p_spiel: Node) -> bool:
 func richte_ein(p_spiel: Node) -> void:
 	spiel = p_spiel
 	karte = spiel.karte
-	name = "Paul"
+	name = "Paul"   # sprache: fest (Knotenname)
 	Werte.PAUL_ZINS_PLUS = 0.0
 	tafel = PaulTafel.new()
 	tafel.paul = self
@@ -156,7 +156,7 @@ func runde_ende(verloren: int, kampf_sek: float) -> void:
 		zeilen.append(tr("Steuerrückzahlung +%d") % steuer_zurueck)
 		steuer_zurueck = 0
 	if not zeilen.is_empty():
-		spiel.melde("Paul: " + " · ".join(PackedStringArray(zeilen)) + ".", 6.0, "geld")
+		spiel.melde(tr("Paul: %s.") % " · ".join(PackedStringArray(zeilen)), 6.0, "geld")
 
 
 ## Ein Gegner ist durch: das Konto wird geplündert.
@@ -384,7 +384,7 @@ func stufen_text(id: String, n: int) -> String:
 		"zinseszins":
 			return tr("Stufe %s: Zinssätze +%d Punkte (statt +%d).") % [r, 3 * n, 3 * (n - 1)]
 		"goldkugeln":
-			return tr("Stufe %s: Goldene Munition ×%s.") % [r, String.num(1.0 + 0.5 * n, 1).replace(".", ",")]
+			return tr("Stufe %s: Goldene Munition ×%s.") % [r, Sprache.komma(String.num(1.0 + 0.5 * n, 1))]
 		"grosskunde":
 			return tr("Stufe %s: Aufträge zahlen +%d %% Gold.") % [r, 25 * n]
 		"werbedeal":

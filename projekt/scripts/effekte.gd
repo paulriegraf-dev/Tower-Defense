@@ -1260,7 +1260,7 @@ const PFUETZE_EIS := [Color("12303a"), Color("3f7c86"), Color("5a98a2"), Color("
 
 func _ready() -> void:
 	_boden = BodenEbene.new()
-	_boden.name = "Bodeneffekte"
+	_boden.name = "Bodeneffekte"   # sprache: fest
 	_boden.malen = _male_boden
 	_feuer = BodenFeuer.new(true)
 	_gel = BodenFeuer.new(false)

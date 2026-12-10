@@ -39,7 +39,7 @@ const TUSCHE_HELL := Color("f0dcb0")
 const ALT_Y := 128.0               # altes Startmenü (Vergleich): Liste links mit Kleinzeilen
 const ALT_H := 24.0
 ## Symbolknöpfe oben rechts im Hauptmenü: [id, Symbol, Name]
-const KNOEPFE := [["profil", "kopf", "Profil"], ["uebersicht", "buch_offen", "Übersicht"], ["einstellungen", "zahnrad", "Einstellungen"], ["beenden", "tuer", "Beenden"]]
+const KNOEPFE := [["profil", "kopf", "Profil"], ["uebersicht", "buch_offen", "Übersicht"], ["einstellungen", "zahnrad", "Einstellungen"], ["beenden", "tuer", "Beenden"]]   # sprache: fest (Kennung, übersetzt beim Zeichnen)
 const BUEHNE := preload("res://startmenue.tscn")
 ## Tafeln der Unterseiten = Hologramm aus Brakks Handschuh (nur im Startmenü).
 const SZENE := "res://assets/neu/menue/szene/"
@@ -261,18 +261,18 @@ func _baue() -> void:
 			var phantom_text := tr("Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an.")
 			_eintraege = [
 				# Reihenfolge nach Wichtigkeit
-				["Spielen", _zeige.bind("spielen"), tr("Verteidige das HQ. 20 Runden."), LICHT],
-				["Phantom-Modus", _zeige.bind("phantom"), phantom_text + ("\n" + tr("Neuer Bericht: dein Phantom war im Einsatz.") if Online.bericht_text() != "" else ""), Stil.TEXT] if Profil.phantom_frei() else ["Phantom-Modus", _tafel_auf.bind("phantom"), phantom_text + "\n" + str(SPERR_TAFEL["phantom"]["bedingung"]), GESPERRT],   # erst nach einem Sieg
-				["Brakk-Modus", _zeige.bind("brakk"), tr("Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben."), Stil.TEXT] if Profil.brakk_modus_frei() else ["Brakk-Modus", _tafel_auf.bind("brakk"), tr("Der Krieg aus Brakks Augen.") + "\n" + str(SPERR_TAFEL["brakk"]["bedingung"]), GESPERRT],   # Unterseite Classic / Befehl 24; 21.11.: erst nach dem ersten Brakk
-				["Sandbox", _zeige.bind("sandbox"), tr("Alles frei, nichts zählt. Oder bau ein eigenes Szenario."), Stil.TEXT],
-				["Herausforderungen", _zeige.bind("herausforderung"), tr("Andere Karten, Modifikatoren, fünf besondere Lagen."), Stil.TEXT],
+				[tr("Spielen"), _zeige.bind("spielen"), tr("Verteidige das HQ. 20 Runden."), LICHT],
+				["Phantom-Modus", _zeige.bind("phantom"), phantom_text + ("\n" + tr("Neuer Bericht: dein Phantom war im Einsatz.") if Online.bericht_text() != "" else ""), Stil.TEXT] if Profil.phantom_frei() else ["Phantom-Modus", _tafel_auf.bind("phantom"), phantom_text + "\n" + tr(str(SPERR_TAFEL["phantom"]["bedingung"])), GESPERRT],   # erst nach einem Sieg; # sprache: fest („Phantom-Modus“ ist Kennung, übersetzt beim Zeichnen)
+				[tr("Brakk-Modus"), _zeige.bind("brakk"), tr("Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben."), Stil.TEXT] if Profil.brakk_modus_frei() else [tr("Brakk-Modus"), _tafel_auf.bind("brakk"), tr("Der Krieg aus Brakks Augen.") + "\n" + tr(str(SPERR_TAFEL["brakk"]["bedingung"])), GESPERRT],   # Unterseite Classic / Befehl 24; 21.11.: erst nach dem ersten Brakk
+				["Sandbox", _zeige.bind("sandbox"), tr("Alles frei, nichts zählt. Oder bau ein eigenes Szenario."), Stil.TEXT],   # sprache: fest (Eigenname)
+				[tr("Herausforderungen"), _zeige.bind("herausforderung"), tr("Andere Karten, Modifikatoren, fünf besondere Lagen."), Stil.TEXT],
 			]
 			# Tutorial im Hauptmenü bis zum ersten Sieg, danach unter Spielen als „Tutorial: an/aus“
 			if not Profil.phantom_frei():
-				_eintraege.insert(1, ["Tutorial", _tutorial_los, tr("Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."), Stil.TEXT])
+				_eintraege.insert(1, [tr("Tutorial"), _tutorial_los, tr("Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."), Stil.TEXT])
 			if _alt:   # altes Startmenü (Vergleich): Einstellungen und Beenden stehen in der Liste
-				_eintraege.append(["Einstellungen", _zeige.bind("einstellungen"), "", Stil.TEXT])
-				_eintraege.append(["Beenden", _beenden, "", Stil.TEXT_BLASS])
+				_eintraege.append([tr("Einstellungen"), _zeige.bind("einstellungen"), "", Stil.TEXT])
+				_eintraege.append([tr("Beenden"), _beenden, "", Stil.TEXT_BLASS])
 			# unterbrochene Partie (Seite neu geladen, Spiel geschlossen) ganz oben anbieten
 			var runde: int = spiel.zwischenstand_runde() if spiel != null else 0
 			if runde > 0:
@@ -281,55 +281,55 @@ func _baue() -> void:
 		"brakk":
 			# Classic = der bisherige Brakk-Modus, Befehl 24 = Order 24 (26.11.: ohne „Rogue“ im Namen)
 			_eintraege = [
-				["Classic", _brakk_mode, tr("20 Runden gegen die Myriaden in der Ego-Sicht."), LICHT],
-				["Befehl 24", _zeige.bind("rogue"), tr("Der Technoclan hat sich gegen Brakk gewandt: allein überleben."), KUPFER_HELL] if Profil.rogue_frei() else ["Befehl 24", _rogue_gesperrt, tr("Erst Classic gewinnen (Runde 20) – dann geht es weiter …"), GESPERRT],
-				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
+				["Classic", _brakk_mode, tr("20 Runden gegen die Myriaden in der Ego-Sicht."), LICHT],   # sprache: fest (Eigenname)
+				[tr("Befehl 24"), _zeige.bind("rogue"), tr("Der Technoclan hat sich gegen Brakk gewandt: allein überleben."), KUPFER_HELL] if Profil.rogue_frei() else [tr("Befehl 24"), _rogue_gesperrt, tr("Erst Classic gewinnen (Runde 20) – dann geht es weiter …"), GESPERRT],
+				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung, übersetzt beim Zeichnen)
 			]
 			if Profil.rogue_frei():
-				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
+				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # sprache: fest (Eigenname, Kennung); statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
 			if BrakkBossarena.frei():
-				_eintraege.insert(_eintraege.size() - 1, ["Boss-Arena (Beta-Test)", _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
+				_eintraege.insert(_eintraege.size() - 1, [tr("Boss-Arena (Beta-Test)"), _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
 		"bossarena":
 			_eintraege = BrakkBossarena.menue(_baue, _bossarena_los, _zeige.bind("brakk"))   # G2: Inhalt in brakk_bossarena.gd
 		"rogue":
 			# Order 24 mit Standardwerten oder eine eigene Rogue-Karte aus dem Editor
-			_eintraege = [["Befehl 24 · Standardwerte", _rogue_los.bind(Werte.ORDER24_KARTE_NAME), _karten_text("szenario_order24"), LICHT]]
+			_eintraege = [[tr("Befehl 24 · Standardwerte"), _rogue_los.bind(Werte.ORDER24_KARTE_NAME), _karten_text("szenario_order24"), LICHT]]
 			for kname: String in Werte.eigene_karten():
 				var rg: Variant = Werte.karten_daten(kname).get("regeln", {})
 				if rg is Dictionary and str((rg as Dictionary).get("modus", "")) == "rogue":
-					_eintraege.append(["Eigene: " + _karten_titel(kname), _rogue_los.bind(kname), _karten_text(kname), Stil.TEXT])
+					_eintraege.append([tr("Eigene: %s") % _karten_titel(kname), _rogue_los.bind(kname), _karten_text(kname), Stil.TEXT])
 			if _eintraege.size() == 1:
-				_eintraege.append(["Eigene Karte laden", _zeige.bind("rogue"), tr("Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern."), Stil.TEXT_BLASS])
-			_eintraege.append(["Zurück", _zeige.bind("brakk"), "", Stil.TEXT_BLASS])
+				_eintraege.append([tr("Eigene Karte laden"), _zeige.bind("rogue"), tr("Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern."), Stil.TEXT_BLASS])
+			_eintraege.append(["Zurück", _zeige.bind("brakk"), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 		"sandbox":
 			# Sandbox als Unterseite – spielen wie bisher oder eigene Karte bauen
 			_eintraege = [
-				["Sandbox spielen", _starte.bind(true, "sandbox"), "unendlich Budget, alle Bauwerke ab Runde 1", LICHT],
-				["Szenario bauen", _szenario_bauen, "eigene Karte mit Gelände, Regeln und Wellen", Stil.TEXT],
-				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
+				[tr("Sandbox spielen"), _starte.bind(true, "sandbox"), tr("unendlich Budget, alle Bauwerke ab Runde 1"), LICHT],
+				[tr("Szenario bauen"), _szenario_bauen, tr("eigene Karte mit Gelände, Regeln und Wellen"), Stil.TEXT],
+				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung)
 			]
 		"herausforderung":
 			# weitere Karten und Herausforderungen – zählt nicht für Rangliste und Phantome (außer PaulLand ohne Herausforderung)
 			var haupt := _wahl_karte == "paulland" and _wahl_herausforderung == ""
 			var vorgabe := _karten_anfuehrer(_wahl_karte)   # Szenario gibt den Anführer vor
 			_eintraege = [
-				["Los geht's", _herausforderung_los, ("wie „Spielen“ – zählt für Rangliste und Phantome" if haupt else "zählt nicht für Rangliste und Phantome") + (" · Anführer: " + Anfuehrer.name(vorgabe) if vorgabe != "" else ""), LICHT],
-				["Karte: " + _karten_titel(_wahl_karte), _naechste_karte, _karten_text(_wahl_karte), Stil.TEXT],
-				["Herausforderung: " + Werte.herausforderung_name(_wahl_herausforderung), _naechste_herausforderung, Werte.herausforderung_text(_wahl_herausforderung), Stil.TEXT],
-				["Szenarien", _zeige.bind("szenarien"), "fünf besondere Lagen (Belagert, Zange, Alarmstart …)", Stil.TEXT],   # unter Herausforderungen, nicht unter Spielen
-				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
+				[tr("Los geht's"), _herausforderung_los, (tr("wie „Spielen“ – zählt für Rangliste und Phantome") if haupt else tr("zählt nicht für Rangliste und Phantome")) + (" · " + tr("Anführer: %s") % Anfuehrer.name(vorgabe) if vorgabe != "" else ""), LICHT],
+				[tr("Karte: %s") % _karten_titel(_wahl_karte), _naechste_karte, _karten_text(_wahl_karte), Stil.TEXT],
+				[tr("Herausforderung: %s") % tr(Werte.herausforderung_name(_wahl_herausforderung)), _naechste_herausforderung, tr(Werte.herausforderung_text(_wahl_herausforderung)), Stil.TEXT],
+				[tr("Szenarien"), _zeige.bind("szenarien"), tr("fünf besondere Lagen (Belagert, Zange, Alarmstart …)"), Stil.TEXT],   # unter Herausforderungen, nicht unter Spielen
+				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung)
 			]
 		"anfuehrer":
 			# je Anführer ein Eintrag (gezeichnet als Kachel, siehe _male_anfuehrer), dazu „Zurück“
 			for a: Dictionary in _af_liste():
 				_eintraege.append([str(a["name"]), _anfuehrer_gewaehlt.bind(str(a["id"])), "", Stil.TEXT, _af_schieben])
-			_eintraege.append(["Zurück", func() -> void: _zeige(_af_zurueck), "", Stil.TEXT_BLASS])
+			_eintraege.append(["Zurück", func() -> void: _zeige(_af_zurueck), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 		"spielen":
 			_eintraege = [
-				["Los geht's", _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else (" " + tr("Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome.") if _elitewellen else "")), LICHT],
+				[tr("Los geht's"), _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else (" " + tr("Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome.") if _elitewellen else "")), LICHT],
 				# Elitewellen als Beta-Test zum Zuschalten (technisch die Herausforderung „elitewellen“)
 				[tr("Elitewellen (Beta)") + ": " + (tr("an") if _elitewellen else tr("aus")), _elitewellen_umschalten, tr("Beta-Test: vier Akte mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."), Stil.TEXT],
-				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
+				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung)
 			]
 			if Profil.phantom_frei():   # vor dem ersten Sieg steht das Tutorial im Hauptmenü
 				_eintraege.insert(1, [tr("Tutorial") + ": " + (tr("an") if _tutorial else tr("aus")), _tutorial_umschalten, tr("Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."), Stil.TEXT])
@@ -337,74 +337,76 @@ func _baue() -> void:
 			# mitgelieferte Szenarien; rechts der Steckbrief der gewählten Karte
 			for kname: String in Werte.SZENARIEN:
 				_eintraege.append([_karten_titel(kname), _szenario_los.bind(kname), "", Stil.TEXT])   # Beschreibung steht rechts im Steckbrief
-			_eintraege.append(["Zurück", _zeige.bind("herausforderung"), "", Stil.TEXT_BLASS])
+			_eintraege.append(["Zurück", _zeige.bind("herausforderung"), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 		"phantom":
 			var on := Online.bereit()
 			var nv := (Online.listen["verteidigung"] as Array).size() if on else Phantom.liste("verteidigung", true).size()
 			var na := (Online.listen["angriff"] as Array).size() if on else Phantom.liste("angriff").size()
-			var wo := " online" if on else ""
 			var staerkste := str(Profil.einstellung("phantom_wahl", "zufall")) == "staerkste"
 			_eintraege = [
-				["Angreifen · " + tr("%d online") % nv if on else "Angreifen", _phantom.bind("verteidigung"), "Greife den Bau eines anderen Spielers an · " + _anzahl(nv, "Phantom" + wo, "Phantome" + wo, "noch keine Phantome hinterlegt"), KUPFER_HELL],   # Anzahl rechts in der Zeile
-				["Verteidigen · " + tr("%d online") % na if on else "Verteidigen", _phantom.bind("angriff"), "Tritt gegen den Angriff eines anderen Spielers an · " + _anzahl(na, "Angriff" + wo, "Angriffe" + wo, "noch keine Angriffe hinterlegt"), LICHT],
-				["Gegner: " + ("Stärkste" if staerkste else "Zufall"), _wahl_umschalten, "die fünf Besten der Rangliste" if staerkste else "irgendein Phantom aus dem Pool", Stil.TEXT],
-				["So funktioniert's", _phantom_erklaeren, "Phantome, Elo und Rangliste in 20 Sekunden", Stil.TEXT_BLASS],   # „?“ der Einführung
-				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
+				[tr("Angreifen") + " · " + tr("%d online") % nv if on else tr("Angreifen"), _phantom.bind("verteidigung"), tr("Greife den Bau eines anderen Spielers an") + " · " + ((tr_n("%d Phantom online hinterlegt", "%d Phantome online hinterlegt", nv) if on else tr_n("%d Phantom hinterlegt", "%d Phantome hinterlegt", nv)) % nv if nv > 0 else tr("noch keine Phantome hinterlegt")), KUPFER_HELL],   # Anzahl rechts in der Zeile
+				[tr("Verteidigen") + " · " + tr("%d online") % na if on else tr("Verteidigen"), _phantom.bind("angriff"), tr("Tritt gegen den Angriff eines anderen Spielers an") + " · " + ((tr_n("%d Angriff online hinterlegt", "%d Angriffe online hinterlegt", na) if on else tr_n("%d Angriff hinterlegt", "%d Angriffe hinterlegt", na)) % na if na > 0 else tr("noch keine Angriffe hinterlegt")), LICHT],
+				[tr("Gegner: %s") % (tr("Stärkste") if staerkste else tr("Zufall")), _wahl_umschalten, tr("die fünf Besten der Rangliste") if staerkste else tr("irgendein Phantom aus dem Pool"), Stil.TEXT],
+				[tr("So funktioniert's"), _phantom_erklaeren, tr("Phantome, Elo und Rangliste in 20 Sekunden"), Stil.TEXT_BLASS],   # „?“ der Einführung
+				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung)
 			]
 		"profil":
 			if _erststart:
 				# beim ersten Start Pflicht – kein „Später“; bestätigen per Knopf, Klick oder Enter
 				_eintraege = [
-					["Name: " + _name_text(), _starte_eingabe, "bis 16 Zeichen · Buchstaben oder Ziffern", LICHT],
-					["Bestätigen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL],
+					[tr("Name: %s") % _name_text(), _starte_eingabe, tr("bis 16 Zeichen · Buchstaben oder Ziffern"), LICHT],
+					[tr("Bestätigen"), _bestaetige_namen, tr("oder Enter drücken"), KUPFER_HELL],
 				]
 			else:
 				_eintraege = [
-					["Name: " + _name_text(), _starte_eingabe, "Enter bestätigt · bis 16 Zeichen" if _tippt() else "zum Ändern klicken", LICHT],
+					[tr("Name: %s") % _name_text(), _starte_eingabe, tr("Enter bestätigt · bis 16 Zeichen") if _tippt() else tr("zum Ändern klicken"), LICHT],
 				]
 				if _tippt():
-					_eintraege.append(["Übernehmen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL])
+					_eintraege.append([tr("Übernehmen"), _bestaetige_namen, tr("oder Enter drücken"), KUPFER_HELL])
 				# Ansicht und Held getrennt – „Ansicht“ wechselt nur zwischen Gesamtübersicht und
 				# Brakk-Modus, „Held“ (nur in der Brakk-Modus-Ansicht) nur zwischen den freigeschalteten Helden.
 				_eintraege.append([tr("Ansicht") + ": " + (tr("Brakk-Modus") if _profil_brakk else tr("Gesamtübersicht")), _profil_ansicht_umschalten,
 					tr("Gesamtübersicht oder Brakk-Modus"), Stil.TEXT, _profil_ansicht_umschalten])
 				if _profil_brakk:
 					_eintraege.append([tr("Held") + ": " + Anfuehrer.name(_profil_af), _profil_held, tr("Klick: weiter · Rechtsklick: zurück"), Stil.TEXT, _profil_held])
-				_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
+				_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 		"avatar":   # Avatar-Baukasten – Klick blättert vor, Rechtsklick zurück
 			_eintraege = []
 			for slot: String in ["kopf", "gesicht", "koerper"]:
-				var titel: String = {"kopf": "Kopf", "gesicht": "Gesicht", "koerper": "Körper"}[slot]
-				_eintraege.append([titel + ": " + str(Profil.AVATAR_NAMEN[slot][Profil.avatar_teil(slot)]), _avatar_teil.bind(slot, 1),
-					"Klick: weiter · Rechtsklick: zurück", Stil.TEXT, _avatar_teil.bind(slot, -1)])
-			_eintraege.append(["Würfeln", _avatar_wuerfeln, "zufällige Kombination", KUPFER_HELL])
-			_eintraege.append(["Zurück", _zeige.bind("profil"), "", Stil.TEXT_BLASS])
+				var titel: String = {"kopf": tr("Kopf"), "gesicht": tr("Gesicht"), "koerper": tr("Körper")}[slot]
+				_eintraege.append([titel + ": " + tr(str(Profil.AVATAR_NAMEN[slot][Profil.avatar_teil(slot)])), _avatar_teil.bind(slot, 1),
+					tr("Klick: weiter · Rechtsklick: zurück"), Stil.TEXT, _avatar_teil.bind(slot, -1)])
+			_eintraege.append([tr("Würfeln"), _avatar_wuerfeln, tr("zufällige Kombination"), KUPFER_HELL])
+			_eintraege.append(["Zurück", _zeige.bind("profil"), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 		"grafik":
 			_eintraege = [
-				["Vogelperspektive (empfohlen)", _grafik_antwort.bind("neu"), "läuft am Handy flüssig und braucht wenig Speicher", LICHT],
-				["HD-2D", _grafik_antwort.bind("hd"), "schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze", Stil.TEXT],
+				[tr("Vogelperspektive (empfohlen)"), _grafik_antwort.bind("neu"), tr("läuft am Handy flüssig und braucht wenig Speicher"), LICHT],
+				["HD-2D", _grafik_antwort.bind("hd"), tr("schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze"), Stil.TEXT],   # sprache: fest (HD-2D ist ein Name)
 			]
 		"einstellungen":
 			# am PC fest HD-2D – „Grafik“ nur noch am Handy/Tablet (Vogelperspektive als Vorschlag);
 			# „Mauern“ ist fest Tech-Mauer; der Code hat keine Zeile mehr (5× auf „Version N“ öffnet die Code-Tafel).
 			_eintraege = []
 			if Touch.ohne_maus():
-				var namen := {"klassisch": "Klassisch", "neu": "Vogelperspektive (empfohlen)", "hd": "HD-2D"}
+				var namen := {"klassisch": "Klassisch", "neu": "Vogelperspektive (empfohlen)", "hd": "HD-2D"}   # sprache: fest (übersetzt beim Zeichnen)
 				_eintraege.append([tr("Grafik") + ": " + tr(str(namen.get(Werte.grafik, "?"))), _naechste_grafik, tr("gilt ab der nächsten Partie"), Stil.TEXT])
-			_eintraege.append(["Vollbild: " + ("an" if Werte.vollbild else "aus"), _vollbild, "auch mit [F11]", Stil.TEXT])
-			_eintraege.append(["Musik: " + _prozent_text(Werte.musik), _naechste_musik.bind(10), "Klick lauter, Rechtsklick leiser · auch ← →", Stil.TEXT, _naechste_musik])
-			_eintraege.append(["Geräusche: " + _prozent_text(Werte.toene), _naechste_toene.bind(10), "Schüsse nur nah herangezoomt · ← →", Stil.TEXT, _naechste_toene])
+			_eintraege.append([tr("Vollbild: %s") % (tr("an") if Werte.vollbild else tr("aus")), _vollbild, tr("auch mit [F11]"), Stil.TEXT])
+			_eintraege.append([tr("Musik: %s") % _prozent_text(Werte.musik), _naechste_musik.bind(10), tr("Klick lauter, Rechtsklick leiser · auch ← →"), Stil.TEXT, _naechste_musik])
+			_eintraege.append([tr("Geräusche: %s") % _prozent_text(Werte.toene), _naechste_toene.bind(10), tr("Schüsse nur nah herangezoomt · ← →"), Stil.TEXT, _naechste_toene])
 			# Übersicht ist ein Symbolknopf im Hauptmenü; Steuerung und Sprache als Platzhalter; Code in einer Zeile
 			_eintraege.append([tr("Steuerung"), _tafel_auf.bind("steuerung"), tr("Tasten und Maus im Überblick."), Stil.TEXT])
 			if Profil.brakk_modus_frei() and not Touch.ohne_maus():   # Brakk-HUD am PC
 				_eintraege.append([BrakkHolo.hud_text(), _brakk_hud, tr("Brakk-Modus: Leben, Fähigkeiten und Schaden unten als Konsole oder an Brakks Händen."), Stil.TEXT])
-			_eintraege.append([tr("Sprache") + ": " + tr("Deutsch"), _sprache, tr("Weitere Sprachen folgen."), Stil.TEXT])
+			if Sprache.sichtbar():   # Sprachnamen immer in ihrer eigenen Sprache, darum ohne tr()
+				_eintraege.append([tr("Sprache") + ": " + str(Sprache.NAMEN[Sprache.wahl]), _sprache, "Deutsch / English", Stil.TEXT])   # sprache: fest
+			else:
+				_eintraege.append([tr("Sprache") + ": " + str(Sprache.NAMEN["de"]), _sprache, tr("Weitere Sprachen folgen."), Stil.TEXT])
 			# „Meistgesuchte zurücksetzen“ steht jetzt im Hangar (hangar.gd)
 			# Startmenü-/Tafelstil-/Bühnen-Umschalter entfernt – „Klippe 2“ mit Hologramm ist die Ansicht
-			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
+			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])   # sprache: fest (Kennung)
 	_wahl = clampi(_wahl, 0, _eintraege.size() - 1)
 	if _seite == "brakk":   # Brakk-Tutorial jederzeit wiederholen (brakk_tutorial.gd)
-		_eintraege.insert(1, ["Tutorial", func() -> void: BrakkTutorial.aus_menue(self), "Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal", Stil.TEXT])
+		_eintraege.insert(1, [tr("Tutorial"), func() -> void: BrakkTutorial.aus_menue(self), tr("Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal"), Stil.TEXT])
 
 
 ## Hauptmenü → Tutorial (bis zum ersten Sieg): gleich los, mit Brakk.
@@ -453,20 +455,26 @@ func _buehne_umschalten(ziel: String = "") -> void:
 	_wahl = clampi(w, 0, _eintraege.size() - 1)
 
 
-## Sprache – vorerst nur Deutsch (Platzhalter).
+## Sprache: Deutsch ↔ English (nur wenn Sprache.sichtbar(), sonst Platzhalter wie bisher).
 func _sprache() -> void:
-	_meldung = tr("Weitere Sprachen folgen.")
-	_meldung_gold = true
+	if not Sprache.sichtbar():
+		_meldung = tr("Weitere Sprachen folgen.")
+		_meldung_gold = true
+		return
+	Sprache.setze("en" if Sprache.wahl == "de" else "de")
+	Werte.speichere_einstellungen()
+	_baue()
 
 
 ## Kartenwahl auf der Seite „Herausforderungen“ (Titel und Beschreibung stehen in karten/<name>.json).
 static func _karten_titel(name: String) -> String:
 	var titel := str(Werte.karten_daten(name).get("name", name))
-	return titel + (" (eigene)" if Werte.ist_eigene_karte(name) else "")
+	return Sprache.t("%s (eigene)") % titel if Werte.ist_eigene_karte(name) else Sprache.t(titel)   # eigene Karten: Name des Spielers
 
 
 static func _karten_text(name: String) -> String:
-	return str(Werte.karten_daten(name).get("beschreibung", ""))
+	var text := str(Werte.karten_daten(name).get("beschreibung", ""))
+	return text if Werte.ist_eigene_karte(name) else Sprache.t(text)   # eigene Karten: Text des Spielers
 
 
 func _naechste_herausforderung() -> void:
@@ -501,18 +509,12 @@ func _dateien_fallen(pfade: PackedStringArray) -> void:
 		var grund: Array = []
 		var kname := SzenarioEditor.importiere(p, grund)
 		if kname == "":
-			_meldung = str(grund[0])
+			_meldung = tr(str(grund[0]))
 			continue
 		_wahl_karte = kname
 		_zeige("herausforderung")
-		_meldung = "Importiert: %s" % _karten_titel(kname)
+		_meldung = tr("Importiert: %s") % _karten_titel(kname)
 		return
-
-
-static func _anzahl(n: int, eins: String, mehr: String, keins: String) -> String:
-	if n <= 0:
-		return keins
-	return "%d %s hinterlegt" % [n, eins if n == 1 else mehr]
 
 
 func _los() -> void:
@@ -608,10 +610,10 @@ func _af_kachel(i: int) -> Rect2:
 
 func _anfuehrer_gewaehlt(id: String) -> void:
 	if _af_handy_gesperrt(id):
-		_meldung = "%s: Am Handy noch nicht spielbar." % Anfuehrer.name(id)
+		_meldung = tr("%s: Am Handy noch nicht spielbar.") % tr(Anfuehrer.name(id))
 		return
 	if not _af_frei(id):
-		_meldung = tr("Dieser Held ist noch gesperrt") + " – %s." % Anfuehrer.freischalt_text(id)   # ohne Namen
+		_meldung = tr("Dieser Held ist noch gesperrt") + " – %s." % tr(Anfuehrer.freischalt_text(id))   # ohne Namen
 		return
 	Werte.setze_anfuehrer(id)
 	Profil.setze_einstellung("anfuehrer_ego" if _af_ego else "anfuehrer", id)
@@ -628,12 +630,12 @@ func _af_schieben(d: int, _umlauf: bool) -> void:
 
 func _male_anfuehrer(ci: Control) -> void:
 	Stil.holo = not _alt   # Titel und Namen in Brakk Holo
-	Stil.schreibe(ci, Vector2(20, 30), "ANFÜHRER FÜR DEN BRAKK-MODUS" if _af_ego else "ANFÜHRER WÄHLEN", Stil.GROSS, LICHT)
+	Stil.schreibe(ci, Vector2(20, 30), tr("ANFÜHRER FÜR DEN BRAKK-MODUS") if _af_ego else tr("ANFÜHRER WÄHLEN"), Stil.GROSS, LICHT)
 	Stil.holo = false
 	if _af_ego:   # vor dem Brakk-Mode
-		Stil.schreibe(ci, Vector2(20, 48), "Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System.", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(20, 48), tr("Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System."), Stil.KLEIN, Stil.TEXT_BLASS)
 	else:
-		Stil.schreibe(ci, Vector2(20, 48), "Die Perks gelten ab Runde 1.", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(20, 48), tr("Die Perks gelten ab Runde 1."), Stil.KLEIN, Stil.TEXT_BLASS)
 	# Lichtschächte von oben, in denen die Banner hängen
 	var licht := 0.0 if _alt else UiBewegung.weich((_echt - _seite_seit) / 0.5)
 	if _alt:
@@ -712,41 +714,41 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)
 	var y := p.end.y + (10.0 if _alt else 13.0)
 	Stil.holo = not _alt
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper() if frei else "? ? ?", Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), tr(str(a["name"])).to_upper() if frei else "? ? ?", Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
 	Stil.holo = false
 	y += 10.0 if _alt else 15.0
 	if _af_handy_gesperrt(id):
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), "Am Handy noch nicht spielbar", Stil.KLEIN, Stil.WARN)
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), tr("Am Handy noch nicht spielbar"), Stil.KLEIN, Stil.WARN)
 		y += 10.0
 	elif not frei:
 		# nur das grobe Thema – Wesen und Spielstil –, die ganze Karte ist von einem Holo-Schloss abgeriegelt
 		y += 8.0
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), tr("THEMA"), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
 		y += 4.0
-		for zeile: String in _zeilen_mittig(Anfuehrer.thema(id), weite):
+		for zeile: String in _zeilen_mittig(tr(Anfuehrer.thema(id)), weite):
 			y += 10.0
 			Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), zeile, Stil.NORMAL, HOLO_TEXT)
-		_male_holo_schloss(ci, r, Vector2(r.get_center().x, maxf(y + 46.0, r.end.y - 70.0)), Anfuehrer.freischalt_text(id), i)
+		_male_holo_schloss(ci, r, Vector2(r.get_center().x, maxf(y + 46.0, r.end.y - 70.0)), tr(Anfuehrer.freischalt_text(id)), i)
 		return
 	if _af_ego:
 		# vor dem Brakk-Mode – drei Zeilen Kit aus Werte.ANFUEHRER_EGO statt Perks und Nachteilen
-		Stil.schreibe(ci, Vector2(x, y + 3.0), "KIT", Stil.KLEIN, LICHT)
+		Stil.schreibe(ci, Vector2(x, y + 3.0), tr("KIT"), Stil.KLEIN, LICHT)
 		y += 9.0
 		for t: String in Werte.ANFUEHRER_EGO[id]["kit"]:
-			y = _af_absatz(ci, x, y, "+ " + t, weite, Stil.TEXT)
+			y = _af_absatz(ci, x, y, "+ " + tr(t), weite, Stil.TEXT)
 		return
-	y = _af_absatz(ci, x, y, str(a["kurz"]), weite, Stil.TEXT_BLASS) + 4.0
-	Stil.schreibe(ci, Vector2(x, y + 3.0), "PERKS", Stil.KLEIN, LICHT)
+	y = _af_absatz(ci, x, y, tr(str(a["kurz"])), weite, Stil.TEXT_BLASS) + 4.0
+	Stil.schreibe(ci, Vector2(x, y + 3.0), tr("PERKS"), Stil.KLEIN, LICHT)
 	y += 9.0
 	for t: String in a["perks"]:
-		y = _af_absatz(ci, x, y, "+ " + t, weite, Stil.TEXT)
+		y = _af_absatz(ci, x, y, "+ " + tr(t), weite, Stil.TEXT)
 	y += 4.0
-	Stil.schreibe(ci, Vector2(x, y + 3.0), "NACHTEILE", Stil.KLEIN, Stil.WARN)
+	Stil.schreibe(ci, Vector2(x, y + 3.0), tr("NACHTEILE"), Stil.KLEIN, Stil.WARN)
 	y += 9.0
 	for t: String in a["nachteile"]:
-		y = _af_absatz(ci, x, y, "– " + t, weite, Stil.TEXT_BLASS)
+		y = _af_absatz(ci, x, y, "– " + tr(t), weite, Stil.TEXT_BLASS)
 	if not bool(a["rangliste"]):
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), "Ohne Rangliste und Phantome", Stil.KLEIN, KUPFER_HELL)
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), tr("Ohne Rangliste und Phantome"), Stil.KLEIN, KUPFER_HELL)
 
 
 ## Vorgabe Paul: „die ganze Holokarte abgeriegelt, von einem Holo-Schloss umhüllt“ – Sperrfeld über der Kachel – ein
@@ -854,7 +856,7 @@ const PHANTOM_BAU := [
 	"..##....##",
 	"..#T.##.#.",
 	"..##..#.#.",
-	"F.....#T#.",
+	"F.....#T#.",   # sprache: fest (Bauplan)
 	"..##..###.",
 	"..#T......",
 	"..##.F..##",
@@ -926,13 +928,13 @@ func _male_tafel(ci: Control) -> void:
 	# Text rechts
 	var x := bild.end.x + 14.0
 	var weite := r.end.x - 14.0 - x
-	var tw := Stil.titel(ci, Vector2(x, r.position.y + 30.0), str(d["titel"]), Stil.GROSS, Color.WHITE)
+	var tw := Stil.titel(ci, Vector2(x, r.position.y + 30.0), tr(str(d["titel"])), Stil.GROSS, Color.WHITE)
 	ci.draw_rect(Rect2(x, r.position.y + 38.0, minf(tw + 14.0, weite), 1.0), Color(HOLO_TEXT, 0.9))
 	ci.draw_rect(Rect2(x, r.position.y + 39.0, minf(tw + 14.0, weite), 2.0), Color(HOLO_HELL, 0.25))
-	Stil.absatz(ci, Vector2(x, r.position.y + 46.0), str(d["text"]), weite, Stil.KLEIN, Color(HOLO_TEXT, 0.85))
-	var bedingung := str(d["bedingung"])
+	Stil.absatz(ci, Vector2(x, r.position.y + 46.0), tr(str(d["text"])), weite, Stil.KLEIN, Color(HOLO_TEXT, 0.85))
+	var bedingung := tr(str(d["bedingung"]))
 	if _tafel == "phantom" and int(Profil.stat("beste_runde")) > 0:
-		bedingung += "\nBisher: Runde %d von %d" % [mini(int(Profil.stat("beste_runde")), Werte.LETZTE_RUNDE), Werte.LETZTE_RUNDE]
+		bedingung += "\n" + tr("Bisher: Runde %d von %d") % [mini(int(Profil.stat("beste_runde")), Werte.LETZTE_RUNDE), Werte.LETZTE_RUNDE]
 	if not info and bedingung != "":
 		var bh := Stil.absatz_groesse(bedingung, weite - 22.0, Stil.KLEIN).y + 8.0
 		var br := Rect2(x, bild.end.y - bh, weite, bh)
@@ -1022,21 +1024,21 @@ func _ready() -> void:
 	if runde > 0 and not _unterbrochen_gemeldet:
 		_unterbrochen_gemeldet = true
 		print("Zwischenstand gefunden: Partie in Runde %d lief ohne Ende." % runde)
-		_meldung = "Die Seite wurde neu geladen – deine Partie kannst du fortsetzen." if OS.has_feature("web") else "Deine letzte Partie ist nicht beendet – du kannst sie fortsetzen."
+		_meldung = tr("Die Seite wurde neu geladen – deine Partie kannst du fortsetzen.") if OS.has_feature("web") else tr("Deine letzte Partie ist nicht beendet – du kannst sie fortsetzen.")
 	# Diagnose – brach die letzte Sitzung ohne reguläres Ende ab? Einmal melden, mit Modus und Runde.
 	var ab: Dictionary = spiel.abgebrochene_sitzung() if spiel != null else {}
 	if not ab.is_empty():
-		var wo := "%s, Runde %d (%s)" % [str(ab.get("modus", "?")), int(ab.get("runde", 0)), str(ab.get("abschnitt", "?"))]
+		var wo := tr("%s, Runde %d (%s)") % [str(ab.get("modus", "?")), int(ab.get("runde", 0)), str(ab.get("abschnitt", "?"))]
 		print("Abgebrochene Sitzung: ", wo, " seit ", ab.get("zeit", "?"))
-		_meldung = ("Die letzte Partie brach ohne Ende ab: %s – die Seite wurde neu geladen." if OS.has_feature("web") else "Die letzte Partie brach ohne Ende ab: %s.") % wo
+		_meldung = (tr("Die letzte Partie brach ohne Ende ab: %s – die Seite wurde neu geladen.") if OS.has_feature("web") else tr("Die letzte Partie brach ohne Ende ab: %s.")) % wo
 		if runde > 0:
-			_meldung += " Fortsetzen ganz oben."
+			_meldung += " " + tr("Fortsetzen ganz oben.")
 		# Abbruch und passender Zwischenstand – gleich fortsetzen (ein Tipp, am Handy ohnehin für den Ton nötig).
 		# Schutz vor einer Absturzschleife: brach es schon zweimal kurz nach dem Fortsetzen ab, normal ins Startmenü.
 		if runde > 0:
 			if _auto_folge() >= 2:
 				_auto_folge_loeschen()
-				_meldung = "Die Partie brach zweimal kurz nach dem Fortsetzen ab – bitte selbst wählen (Fortsetzen ganz oben)."
+				_meldung = tr("Die Partie brach zweimal kurz nach dem Fortsetzen ab – bitte selbst wählen (Fortsetzen ganz oben).")
 			else:
 				_auto = runde
 				_auto_modus = str(ab.get("modus", ""))
@@ -1093,12 +1095,12 @@ func _male_auto(ci: Control) -> void:
 	var hg := _bild("res://assets/neu/menue/kaserne.png")
 	if hg != null:
 		ci.draw_texture_rect(hg, Rect2(0, 0, 640, 360), false, Color(1, 1, 1, 0.35))
-	Stil.schreibe_mittig(ci, Vector2(320, 140), "Partie wird fortgesetzt", 24, Stil.TEXT)
-	Stil.schreibe_mittig(ci, Vector2(320, 172), ("Runde %d" % _auto) + (" · " + _auto_modus if _auto_modus != "" else ""), Stil.GROSS, Color("e8b77a"))
+	Stil.schreibe_mittig(ci, Vector2(320, 140), tr("Partie wird fortgesetzt"), 24, Stil.TEXT)
+	Stil.schreibe_mittig(ci, Vector2(320, 172), (tr("Runde %d") % _auto) + (" · " + _auto_modus if _auto_modus != "" else ""), Stil.GROSS, Color("e8b77a"))
 	var puls := 0.55 + 0.45 * sin(_zeit * 3.0)
-	Stil.schreibe_mittig(ci, Vector2(320, 230), "Tippen zum Weiterspielen", Stil.GROSS, Color(1, 1, 1, puls))
+	Stil.schreibe_mittig(ci, Vector2(320, 230), tr("Tippen zum Weiterspielen"), Stil.GROSS, Color(1, 1, 1, puls))
 	Stil.platte(ci, AUTO_KNOPF, 2.0)
-	Stil.schreibe_mittig(ci, AUTO_KNOPF.get_center(), "Zum Hauptmenü", Stil.KLEIN, Stil.TEXT)
+	Stil.schreibe_mittig(ci, AUTO_KNOPF.get_center(), tr("Zum Hauptmenü"), Stil.KLEIN, Stil.TEXT)
 
 
 ## Zwischenstand laden – main.gd setzt ihn beim Neuaufbau der Szene hin.
@@ -1135,7 +1137,7 @@ func _phantom(art: String) -> void:
 	# Lädt die Liste noch, kurz warten – sonst käme ein eingebautes Phantom, obwohl der Pool gleich da ist
 	if Online.zustand == "laedt":
 		_laedt = true
-		_meldung = "Phantom wird geladen …"
+		_meldung = tr("Phantom wird geladen …")
 		while Online.zustand == "laedt":
 			await _welt.get_tree().process_frame
 		_laedt = false
@@ -1143,7 +1145,7 @@ func _phantom(art: String) -> void:
 	# zuerst online (der aktuelle Pool aller Spieler), sonst die eingebauten Phantome
 	if Online.bereit() and not (Online.listen[art] as Array).is_empty():
 		_laedt = true
-		_meldung = "Phantom wird geladen …"
+		_meldung = tr("Phantom wird geladen …")
 		var e := Online.waehle(art, wie)
 		var pfad := "" if e.is_empty() else await Online.hole(e)
 		if pfad != "" and art == "verteidigung":
@@ -1167,7 +1169,7 @@ func _phantom(art: String) -> void:
 		_meldung = ""
 	var funde := Phantom.liste(art, true)
 	if funde.is_empty():
-		_meldung = "Noch kein Phantom da: Gewinne eine Partie, dann wird dein Bau zum ersten Phantom." if art == "verteidigung" else "Noch kein Angriff da: Greife zuerst selbst einmal als Angreifer an."
+		_meldung = tr("Noch kein Phantom da: Gewinne eine Partie, dann wird dein Bau zum ersten Phantom.") if art == "verteidigung" else tr("Noch kein Angriff da: Greife zuerst selbst einmal als Angreifer an.")
 		return
 	if wie == "staerkste":
 		funde.sort_custom(func(a, b): return int(a["wert"]) > int(b["wert"]))
@@ -1197,8 +1199,8 @@ func _phantom_erklaeren() -> void:
 	if is_instance_valid(_funk):
 		_funk.schliessen()
 	_funk = Funkfenster.zeige(self, [
-		{"text": "Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an."},
-		{"text": "Angreifen: Du planst Wellen gegen einen fremden Bau. Verteidigen: Du hältst gegen einen fremden Angriff."},
+		{"text": tr("Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.")},
+		{"text": tr("Angreifen: Du planst Wellen gegen einen fremden Bau. Verteidigen: Du hältst gegen einen fremden Angriff.")},
 		{"text": tr("Dein Angriff beginnt in Runde %d – die Verteidigung steht dann schon.") % Phantom.ANGRIFF_AB_RUNDE},
 		{"text": tr("Jeder Lauf zählt für deine Elo: gegen Stärkere zu gewinnen bringt mehr. Die ersten 5 Läufe sind deine Einstufung – so lange ist dein Rang vorläufig.")},
 	])
@@ -1226,7 +1228,7 @@ func _tippt() -> bool:
 func _name_text() -> String:
 	if _tippt():
 		return _eingabe.text + ("_" if fmod(_zeit, 1.0) < 0.55 else " ")
-	return Profil.name() if Profil.hat_namen() else "(noch keiner)"
+	return Profil.name() if Profil.hat_namen() else tr("(noch keiner)")
 
 
 ## Entwicklercode – dasselbe unsichtbare Eingabefeld wie beim Namen, Enter oder „Einlösen“ löst ein.
@@ -1240,7 +1242,7 @@ func _starte_code() -> void:
 	if _tippt():
 		return
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
-		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify("Code:"), JSON.stringify(_code)], true)
+		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(tr("Code:")), JSON.stringify(_code)], true)
 		if antwort is String:
 			_code = (antwort as String).strip_edges()
 			_baue()
@@ -1327,7 +1329,7 @@ func _starte_eingabe() -> void:
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
 		# am Handy öffnet das unsichtbare Feld keine Bildschirmtastatur – dort das Eingabefenster des Browsers
 		var alt := Profil.name() if Profil.hat_namen() else ""
-		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify("Dein Spitzname (bis %d Zeichen):" % Profil.NAME_MAX), JSON.stringify(alt)], true)
+		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(tr("Dein Spitzname (bis %d Zeichen):") % Profil.NAME_MAX), JSON.stringify(alt)], true)
 		if antwort is String:
 			_eingabe.text = (antwort as String).strip_edges().substr(0, Profil.NAME_MAX)
 			_bestaetige_namen()
@@ -1350,7 +1352,7 @@ func _bestaetige_namen() -> void:
 		else:
 			_baue()
 	else:
-		_meldung = "Bitte einen Namen mit Buchstaben oder Ziffern."
+		_meldung = tr("Bitte einen Namen mit Buchstaben oder Ziffern.")
 
 
 func _spaeter() -> void:
@@ -1386,12 +1388,12 @@ func _frage_namen_beim_ersten_mal() -> void:
 ## Emblem „Terrain Conquester“ unten rechts – Platzhalter aus Stil-Mitteln (Kupferschrift auf Metallplatte),
 ## bis das Logo kommt. Leuchtet beim Überfahren, ein Klick öffnet die Seite.
 func _tc_rect() -> Rect2:
-	var w := Stil.breite("Terrain Conquester", Stil.NORMAL) + 22.0
+	var w := Stil.breite("Terrain Conquester", Stil.NORMAL) + 22.0   # sprache: fest (Eigenname)
 	return Rect2(640.0 - 12.0 - w, 341.0, w, 14.0)   # unter den Tafeln (enden bei 336)
 
 
 ## sichtbarer Umschalter im Hauptmenü, links neben dem Emblem – Alt · Ausblick · Klippe (zum Vergleichen).
-const ANSICHTEN := [["alt", "Alt"], ["ausblick", "Ausblick"], ["klippe", "Klippe"], ["klippe2", "Klippe 2"]]
+const ANSICHTEN := [["alt", "Alt"], ["ausblick", "Ausblick"], ["klippe", "Klippe"], ["klippe2", "Klippe 2"]]   # sprache: fest (übersetzt beim Zeichnen)
 
 
 func _ansicht() -> String:
@@ -1453,7 +1455,7 @@ func _male_tc_emblem(ci: Control) -> void:
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 4.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_feld(ci, r, an)
 	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.8)
-	Stil.schreibe(ci, Vector2(r.position.x + 7.0, r.get_center().y), "Terrain Conquester", Stil.NORMAL, farbe)
+	Stil.schreibe(ci, Vector2(r.position.x + 7.0, r.get_center().y), "Terrain Conquester", Stil.NORMAL, farbe)   # sprache: fest (Eigenname)
 	# kleiner Pfeil nach rechts oben: führt aus dem Spiel hinaus
 	var p := Vector2(r.end.x - 9.0, r.get_center().y)
 	ci.draw_line(p + Vector2(-3, 3), p + Vector2(3, -3), farbe, 1.0)
@@ -1471,7 +1473,7 @@ func _oeffne_tc() -> void:
 ## Profil-Statistik neu gegliedert – Dienstgrad, Kacheln, Abschnitte Verteidigung (Leuchtblau) und
 ## Phantom-Modus (Kupfer). 01.12. (Block B2): weniger, aber klarere Zahlen, alles im Holo-Stil – Kacheln Partien,
 ## Siege, Spielzeit; Lieblinge ohne Kill-Zahl; Phantom-Modus mit Quoten statt Bestwerten.
-const DIENSTGRADE := [[0, "Rekrut"], [1, "Gefreiter"], [3, "Feldwebel"], [5, "Leutnant"], [10, "Hauptmann"], [20, "Oberst"], [40, "General"]]
+const DIENSTGRADE := [[0, "Rekrut"], [1, "Gefreiter"], [3, "Feldwebel"], [5, "Leutnant"], [10, "Hauptmann"], [20, "Oberst"], [40, "General"]]   # sprache: fest (übersetzt in _dienstgrad)
 const SIGNAL_GELB := Color("f0c040")   # STIL.md – Signalgelb nur für Ziel/Interaktion und die Rang-Pille
 const PROFIL_KACHEL_H := 34.0
 
@@ -1483,26 +1485,26 @@ func _male_profil_tafel(ci: Control) -> void:
 	var siege := Profil.stat("siege")
 	# Kacheln
 	y = _profil_kacheln(ci, x, rechts, y, Stil.HOLO_HELL, [
-		["PARTIEN", str(Profil.stat("partien")), Color.WHITE],
-		["SIEGE", str(siege), Color.WHITE],
-		["SPIELZEIT", _spielzeit_text(Profil.stat("spielzeit")), Color.WHITE]])
+		[tr("PARTIEN"), str(Profil.stat("partien")), Color.WHITE],
+		[tr("SIEGE"), str(siege), Color.WHITE],
+		[tr("SPIELZEIT"), _spielzeit_text(Profil.stat("spielzeit")), Color.WHITE]])
 	# Abschnitt Verteidigung
 	var e := Profil.liebling("einheit:")
 	var t := Profil.liebling("turm:")
 	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Verteidigung"), LICHT)
 	y = _profil_kacheln(ci, x, rechts, y, LICHT, [
-		["GEGNER BESIEGT", str(Profil.stat("kills")), Color.WHITE],
-		["LIEBLINGSEINHEIT", str(Werte.EINHEITEN.get(e[0], {}).get("name", e[0])) if not e.is_empty() else "–", Color.WHITE],
-		["LIEBLINGSTURM", str(Werte.TURMARTEN.get(t[0], {}).get("name", t[0])) if not t.is_empty() else "–", Color.WHITE]])
+		[tr("GEGNER BESIEGT"), str(Profil.stat("kills")), Color.WHITE],
+		[tr("LIEBLINGSEINHEIT"), tr(str(Werte.EINHEITEN.get(e[0], {}).get("name", e[0]))) if not e.is_empty() else "–", Color.WHITE],
+		[tr("LIEBLINGSTURM"), tr(str(Werte.TURMARTEN.get(t[0], {}).get("name", t[0]))) if not t.is_empty() else "–", Color.WHITE]])
 	# Abschnitt Phantom-Modus (Season 1 aus den geladenen Online-Listen; offline oder ohne Lauf „–“)
 	var za := _zahlen(Profil.id(), "angriff")
 	var zv := _zahlen(Profil.id(), "verteidigung")
 	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Phantom-Modus"), KUPFER_HELL)
 	_profil_kacheln(ci, x, rechts, y, KUPFER_HELL, [
-		["ANGRIFFE", str(za["spiele"]) if za["da"] else str(Profil.stat("angriffe")), Color.WHITE, tr("Duelle gewonnen") + " " + _quote_text(za)],
-		["VERTEIDIGUNGEN", str(zv["spiele"]) if zv["da"] else "–", Color.WHITE, tr("gehalten") + " " + _quote_text(zv)],
-		["ANGRIFFS-ELO", _elo_wert(za), KUPFER_HELL, _elo_zusatz(za)],
-		["VERTEIDIGUNGS-ELO", _elo_wert(zv), LICHT, _elo_zusatz(zv)]], 2)
+		[tr("ANGRIFFE"), str(za["spiele"]) if za["da"] else str(Profil.stat("angriffe")), Color.WHITE, tr("Duelle gewonnen") + " " + _quote_text(za)],
+		[tr("VERTEIDIGUNGEN"), str(zv["spiele"]) if zv["da"] else "–", Color.WHITE, tr("gehalten") + " " + _quote_text(zv)],
+		[tr("ANGRIFFS-ELO"), _elo_wert(za), KUPFER_HELL, _elo_zusatz(za)],
+		[tr("VERTEIDIGUNGS-ELO"), _elo_wert(zv), LICHT, _elo_zusatz(zv)]], 2)
 	_male_rang_pille(ci, siege)
 	_male_erfolge(ci)
 
@@ -1551,14 +1553,14 @@ func _profil_kacheln(ci: Control, x: float, rechts: float, y: float, kante: Colo
 ## Spielzeit „12 h 34 min“ bzw. „34 min“.
 static func _spielzeit_text(sek: int) -> String:
 	var m := sek / 60
-	return "%d h %02d min" % [m / 60, m % 60] if m >= 60 else "%d min" % m
+	return "%d h %02d min" % [m / 60, m % 60] if m >= 60 else "%d min" % m   # sprache: fest (Einheiten gelten auch im Englischen)
 
 
 ## Quote einer Seite (Angriff: Duelle gewonnen, Verteidigung: gehalten) – ohne Lauf oder offline „–“.
 func _quote_text(z: Dictionary) -> String:
 	if not z["da"] or int(z["duelle"]) <= 0:
 		return "–"
-	return "%d %%" % roundi(100.0 * float(z["siege"]) / float(z["duelle"]))
+	return tr("%d %%") % roundi(100.0 * float(z["siege"]) / float(z["duelle"]))
 
 
 ## Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
@@ -1579,7 +1581,7 @@ func _elo_zusatz(z: Dictionary) -> String:
 ## Rang-Pille oben rechts in Signalgelb (Dienstgrad nach Siegen); Tooltip mit dem nächsten Rang.
 ## [Dienstgrad, nächster Eintrag aus DIENSTGRADE oder []].
 func _dienstgrad(siege: int) -> Array:
-	var grad := "Rekrut"
+	var grad := "Rekrut"   # sprache: fest (übersetzt unten)
 	var naechster: Array = []
 	for d: Array in DIENSTGRADE:
 		if siege >= int(d[0]):
@@ -1674,7 +1676,7 @@ func _male_erfolge(ci: Control) -> void:
 	Stil.holo = true
 	Stil.schreibe(ci, Vector2(r.position.x + 12.0, r.position.y + 13.0), tr("Erfolge").to_upper() + " %d/%d" % [Erfolge.freigeschaltet(), Erfolge.anzahl()], Stil.NORMAL, Color.WHITE)
 	Stil.holo = false
-	var info := "Zeig auf ein Symbol."
+	var info := tr("Zeig auf ein Symbol.")
 	for i in Erfolge.LISTE.size():
 		var e: Dictionary = Erfolge.LISTE[i]
 		var an := Profil.hat_erfolg(str(e["id"]))
@@ -1684,11 +1686,11 @@ func _male_erfolge(ci: Control) -> void:
 		Erfolge.male_abzeichen(ci, e, f.get_center(), 1.0, 30.0, an, 24.0)   # Abzeichen; ohne Bild das Bausymbol wie bisher
 		if drueber:
 			if an or not bool(e["versteckt"]):
-				info = "%s – %s" % [e["name"], e["text"]]
+				info = "%s – %s" % [tr(str(e["name"])), tr(str(e["text"]))]
 				if str(e.get("belohnung", "")) != "":
-					info += " · Belohnung: %s" % e["belohnung"]
+					info += " · " + tr("Belohnung: %s") % tr(str(e["belohnung"]))
 			else:
-				info = "??? – " + str(e.get("tipp", "ein versteckter Erfolg."))   # manche verraten eine Anspielung
+				info = "??? – " + (tr(str(e["tipp"])) if e.has("tipp") else tr("ein versteckter Erfolg."))   # manche verraten eine Anspielung
 	Stil.absatz(ci, Vector2(r.position.x + 12.0, r.end.y - 22.0), info, r.size.x - 24.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 
 
@@ -1718,7 +1720,7 @@ func _rang_reiter_rects() -> Array:
 func _rang_ansicht_rects() -> Array:
 	var b := 46.0
 	Stil.holo = true
-	var x := roundf(TAFEL.position.x + 12.0 + Stil.breite("RANGLISTE", Stil.GROSS) + 10.0)
+	var x := roundf(TAFEL.position.x + 12.0 + Stil.breite(tr("RANGLISTE"), Stil.GROSS) + 10.0)
 	Stil.holo = false
 	var y := TAFEL.position.y + 12.0
 	return [["spieler", Rect2(x, y, b, 12.0)], ["phantome", Rect2(x + b + 2.0, y, b, 12.0)]]
@@ -1763,12 +1765,12 @@ func _male_rangliste(ci: Control) -> void:
 	var rechts := TAFEL.end.x - 12.0
 	var y := TAFEL.position.y + 16.0
 	Stil.holo = true
-	Stil.schreibe(ci, Vector2(x, y), "RANGLISTE", Stil.GROSS, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x, y), tr("RANGLISTE"), Stil.GROSS, Color.WHITE)
 	Stil.holo = false
 	# Stand als Holo-Pille: grüner Punkt pulsiert, solange online
-	var stand: String = {"laedt": "lädt …", "online": "online", "offline": "offline", "unbekannt": "…"}.get(Online.zustand, "")
+	var stand: String = {"laedt": tr("lädt …"), "online": "online", "offline": "offline", "unbekannt": "…"}.get(Online.zustand, "")
 	if Online.zustand == "online" and not Online.bereit():
-		stand = "noch leer"
+		stand = tr("noch leer")
 	var gruen := Online.zustand == "online"
 	var sf: Color = Color("8fe39a") if gruen else Color(Stil.HOLO_TEXT, 0.6)
 	var pw := ceilf(Stil.breite(stand, Stil.KLEIN) + 20.0)
@@ -1781,7 +1783,7 @@ func _male_rangliste(ci: Control) -> void:
 		var rr: Rect2 = r[1]
 		var an := str(r[0]) == _rang_ansicht
 		_rang_holo_reiter(ci, rr, an, rr.has_point(_maus), LICHT)
-		Stil.schreibe_mittig(ci, rr.get_center(), "SPIELER" if str(r[0]) == "spieler" else "PHANTOME", Stil.KLEIN, Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe_mittig(ci, rr.get_center(), tr("SPIELER") if str(r[0]) == "spieler" else tr("PHANTOME"), Stil.KLEIN, Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.6))
 	# Reiter
 	for r: Array in _rang_reiter_rects():
 		var art := str(r[0])
@@ -1789,27 +1791,27 @@ func _male_rangliste(ci: Control) -> void:
 		var farbe: Color = KUPFER_HELL if art == "angriff" else LICHT
 		var an := art == _rang_reiter
 		_rang_holo_reiter(ci, rr, an, rr.has_point(_maus), farbe)
-		var titel := "BESTE ANGRIFFE" if art == "angriff" else "VERTEIDIGUNG"
+		var titel := tr("BESTE ANGRIFFE") if art == "angriff" else tr("VERTEIDIGUNG")
 		Stil.symbol(ci, "panzer" if art == "angriff" else "wall", Vector2(rr.position.x + 10.0, rr.get_center().y), 1.0, farbe if an else Color(farbe, 0.6))
 		Stil.schreibe(ci, Vector2(rr.position.x + 18.0, rr.get_center().y), titel, Stil.KLEIN, farbe if an else Color(Stil.HOLO_TEXT, 0.6))
 	y = TAFEL.position.y + 56.0
 	var farbe_art: Color = KUPFER_HELL if _rang_reiter == "angriff" else LICHT
 	# Spaltenköpfe als Holo-Felder
 	var sp := _rang_spalten(x, rechts)
-	var wert_kopf := "LÄUFE" if _rang_ansicht == "spieler" else ("BESTER" if _rang_reiter == "angriff" else "GEHALTEN")
-	var koepfe := [["#", sp["rang"]], ["NAME", sp["name"]], [wert_kopf, sp["wert"]], ["ELO", sp["elo"]]]
+	var wert_kopf := "LÄUFE" if _rang_ansicht == "spieler" else ("BESTER" if _rang_reiter == "angriff" else "GEHALTEN")   # sprache: fest (Kennung für _KOPF_HINWEISE, übersetzt beim Zeichnen)
+	var koepfe := [["#", sp["rang"]], ["NAME", sp["name"]], [wert_kopf, sp["wert"]], ["ELO", sp["elo"]]]   # sprache: fest (Kennung)
 	if sp.has("duelle"):
-		koepfe.insert(3, ["DUELLE", sp["duelle"]])
+		koepfe.insert(3, ["DUELLE", sp["duelle"]])   # sprache: fest (Kennung)
 	for k: Array in koepfe:
 		var kr := Rect2((k[1] as Vector2).x, y - 5.0, (k[1] as Vector2).y, 10.0)
 		Stil.holo_feld(ci, kr, kr.has_point(_maus))
-		Stil.schreibe_mittig(ci, kr.get_center(), str(k[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
+		Stil.schreibe_mittig(ci, kr.get_center(), tr(str(k[0])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 	var kopf_hinweis := ""
 	var kopf_rect := Rect2()
 	for k: Array in koepfe:
 		var kr2 := Rect2((k[1] as Vector2).x, y - 5.0, (k[1] as Vector2).y, 10.0)
 		if kr2.has_point(_maus):
-			kopf_hinweis = str(_KOPF_HINWEISE.get(str(k[0]), ""))
+			kopf_hinweis = tr(str(_KOPF_HINWEISE.get(str(k[0]), "")))
 			kopf_rect = kr2
 	y += 9.0
 	var alle := _ranglisten_zeilen(_rang_reiter)
@@ -1820,7 +1822,7 @@ func _male_rangliste(ci: Control) -> void:
 			mein_platz = i
 			break
 	if alle.is_empty():
-		Stil.schreibe(ci, Vector2(x + 8.0, y + 7.0), "noch niemand – sei der Erste", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(ci, Vector2(x + 8.0, y + 7.0), tr("noch niemand – sei der Erste"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		ci.draw_rect(Rect2(x, y + RANG_ZEILE - 2.0, rechts - x, 1.0), Color(Stil.HOLO_HELL, 0.14))
 	for i in mini(alle.size(), RANG_ZAHL):
 		_rang_zeile(ci, y + i * RANG_ZEILE, sp, i, alle[i], i == mein_platz, farbe_art)
@@ -1839,7 +1841,7 @@ func _male_rangliste(ci: Control) -> void:
 	else:
 		Stil.holo_feld(ci, du_r, false, Stil.HOLO, Color(LICHT, 0.8))   # eigene Zeile als Holo-Feld
 		_rang_klickbar(ci, du_r, mein)
-		Stil.schreibe(ci, Vector2(x + 7.0, du_r.get_center().y), "DU", Stil.NORMAL, LICHT)
+		Stil.schreibe(ci, Vector2(x + 7.0, du_r.get_center().y), tr("DU"), Stil.NORMAL, LICHT)
 		Stil.schreibe(ci, Vector2(x + 26.0, du_r.get_center().y), _rang_du_text(), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	if kopf_hinweis != "":
 		# kleine Erklärung beim Darüberfahren – 01.12. (Block B1): als Holo-Feld
@@ -1869,14 +1871,14 @@ func _rang_klickbar(ci: Control, r: Rect2, profil: String) -> void:
 		ci.draw_polyline(k, Color(Stil.HOLO_TEXT, 0.8), 1.0)
 
 
-const _KOPF_HINWEISE := {
-	"#": "Platz nach Elo",
-	"NAME": "Wer dahintersteckt (bei Phantomen mit Anführer)",
-	"LÄUFE": "Gespielte Phantom-Läufe – bis 5 ist der Platz vorläufig",
-	"BESTER": "Beste Wertung dieses Angriffs",
-	"GEHALTEN": "So oft hat die Verteidigung gehalten",
-	"DUELLE": "Duelle gegen echte Spieler – ab 5 in der Liste",
-	"ELO": "Stärke: gegen Stärkere gewinnen bringt mehr",
+const _KOPF_HINWEISE := {   # Werte werden beim Zeichnen übersetzt
+	"#": "Platz nach Elo",   # sprache: fest
+	"NAME": "Wer dahintersteckt (bei Phantomen mit Anführer)",   # sprache: fest
+	"LÄUFE": "Gespielte Phantom-Läufe – bis 5 ist der Platz vorläufig",   # sprache: fest
+	"BESTER": "Beste Wertung dieses Angriffs",   # sprache: fest
+	"GEHALTEN": "So oft hat die Verteidigung gehalten",   # sprache: fest
+	"DUELLE": "Duelle gegen echte Spieler – ab 5 in der Liste",   # sprache: fest
+	"ELO": "Stärke: gegen Stärkere gewinnen bringt mehr",   # sprache: fest
 }
 
 
@@ -1922,7 +1924,7 @@ func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen:
 	var nw := Stil.schreibe(ci, Vector2(nr.position.x + 5.0, m), name, Stil.NORMAL, name_farbe)
 	var zusatz := ""
 	if eigen:
-		zusatz = "du"
+		zusatz = tr("du")
 	if str(z[4]) != "":
 		zusatz = (zusatz + " · " if zusatz != "" else "") + str(z[4])
 	var versuche: Array = [zusatz]
@@ -1988,10 +1990,10 @@ func _ranglisten_zeilen(art: String) -> Array:
 				wert = "%d" % int(e.get("wertung", 0))
 			else:
 				var sp := int(e.get("spiele", 0))
-				wert = "%d/%d" % [int(e.get("siege", 0)), sp] if sp > 0 else "neu"
+				wert = "%d/%d" % [int(e.get("siege", 0)), sp] if sp > 0 else tr("neu")
 			var af := ""
 			if art == "verteidigung":
-				af = Anfuehrer.name(Anfuehrer.gueltig(str(e.get("anfuehrer", "brakk")) if e.get("anfuehrer") != null else "brakk"))
+				af = tr(Anfuehrer.name(Anfuehrer.gueltig(str(e.get("anfuehrer", "brakk")) if e.get("anfuehrer") != null else "brakk")))
 			aus.append([str(e.get("spieler", "?")).left(12), wert, "%d" % roundi(float(e.get("elo", 1000))), str(e.get("profil", "")), af, "%d" % int(e.get("spiele", 0))])
 		return aus
 	var funde := Phantom.liste(art, true)
@@ -2012,10 +2014,10 @@ func _rang_du_text() -> String:
 				beste = maxi(beste, int(e.get("spiele", 0)))
 		if not spieler and beste >= 0 and beste < Online.LISTE_AB:   # Spieler stehen sofort in der Liste
 			var rest := Online.LISTE_AB - beste
-			return "dein Phantom ist neu – noch %d %s bis zur Liste" % [rest, "Duell" if rest == 1 else "Duelle"]
+			return tr_n("dein Phantom ist neu – noch %d Duell bis zur Liste", "dein Phantom ist neu – noch %d Duelle bis zur Liste", rest) % rest
 	if spieler:
-		return "noch kein Lauf als Angreifer" if _rang_reiter == "angriff" else "noch kein Lauf als Verteidiger"
-	return "noch kein Angriff in der Liste" if _rang_reiter == "angriff" else "noch keine Verteidigung in der Liste"
+		return tr("noch kein Lauf als Angreifer") if _rang_reiter == "angriff" else tr("noch kein Lauf als Verteidiger")
+	return tr("noch kein Angriff in der Liste") if _rang_reiter == "angriff" else tr("noch keine Verteidigung in der Liste")
 
 
 func _naechste_grafik() -> void:
@@ -2038,7 +2040,7 @@ func _brakk_hud() -> void:
 
 
 static func _prozent_text(p: int) -> String:
-	return "aus" if p <= 0 else "%d %%" % p
+	return Sprache.t("aus") if p <= 0 else Sprache.t("%d %%") % p
 
 
 ## Lautstärke in 10er-Schritten; über 100 % geht es wieder bei 0 los (nur mit Klick, mit ← → bleibt es am Rand).
@@ -2085,7 +2087,7 @@ func _process(delta: float) -> void:
 		if not _laedt:
 			_baue()
 	if _tippt() and _seite == "profil" and not _code_modus:
-		_eintraege[0][0] = "Name: " + _name_text()
+		_eintraege[0][0] = tr("Name: %s") % _name_text()
 	# Übersicht oder Hangar offen: das Menü wartet unsichtbar
 	_welt.visible = not is_instance_valid(_hangar) and not (spiel != null and spiel.get("_lexikon") != null and spiel._lexikon.visible)
 	SichererRand.einpassen(_welt, Stil.UI_SKALA)   # iPhone – sichere Ränder (am PC unverändert)
@@ -2269,7 +2271,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			if _erststart:
-				_meldung = "Bitte gib zuerst einen Namen ein."   # Pflicht beim ersten Start
+				_meldung = tr("Bitte gib zuerst einen Namen ein.")   # Pflicht beim ersten Start
 				get_viewport().set_input_as_handled()
 				return
 			_eingabe.release_focus()
@@ -2532,7 +2534,7 @@ func _male_alt(ci: Control) -> void:
 		if e[3] == GESPERRT:
 			Stil.symbol(ci, "schloss", Vector2(r.end.x - 14.0, r.get_center().y), 1.0, GESPERRT.lightened(0.25 if an else 0.0))
 		var unter := str(e[2]).split("\n")[0]
-		Stil.schreibe(ci, Vector2(r.position.x + 8.0, r.position.y + (6.0 if unter != "" else 10.0)), e[0], Stil.NORMAL, farbe)
+		Stil.schreibe(ci, Vector2(r.position.x + 8.0, r.position.y + (6.0 if unter != "" else 10.0)), tr(str(e[0])), Stil.NORMAL, farbe)
 		if unter != "":
 			Stil.schreibe(ci, Vector2(r.position.x + 8.0, r.position.y + 15.0), unter, Stil.KLEIN, Stil.TEXT_BLASS)
 	if _meldung != "":
@@ -2557,7 +2559,7 @@ func _male_alt(ci: Control) -> void:
 		var an := r.has_point(_maus)
 		Stil.platte(ci, r, 3.0, Color(LICHT, 0.14) if an else Stil.METALL_DUNKEL, LICHT if an else Stil.RAHMEN)
 		Stil.symbol(ci, "brakk", Vector2(r.position.x + 11.0, r.get_center().y), 1.0, LICHT)
-		Stil.schreibe(ci, Vector2(r.position.x + 21.0, r.get_center().y), Profil.name(), Stil.NORMAL, Color.WHITE if an else Stil.TEXT)
+		Stil.schreibe(ci, Vector2(r.position.x + 21.0, r.get_center().y), (Profil.name() if Profil.hat_namen() else tr("Gast")), Stil.NORMAL, Color.WHITE if an else Stil.TEXT)
 	_male_tc_emblem(ci)
 	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 	if _tafel != "":
@@ -2567,7 +2569,7 @@ func _male_alt(ci: Control) -> void:
 
 
 func _alt_profil_rect() -> Rect2:
-	var w := Stil.breite(Profil.name(), Stil.NORMAL) + 30.0
+	var w := Stil.breite((Profil.name() if Profil.hat_namen() else tr("Gast")), Stil.NORMAL) + 30.0
 	return Rect2(640.0 - 12.0 - w, 10.0, w, 18.0)
 
 
@@ -2584,8 +2586,8 @@ static func _teile(text: String) -> PackedStringArray:
 
 ## Symbol vor einem Eintrag des Hauptmenüs (Platzhalter aus Stil.SYMBOLE, die echten Symbole kommen am 30.11.).
 static func _symbol_fuer(text: String) -> String:
-	for paar: Array in [["Fortsetzen", "play"], ["Spielen", "play"], ["Tutorial", "buch"], ["Phantom", "band"], ["Brakk", "brakk"],
-			["Sandbox", "fabrik"], ["Herausforderungen", "turm"]]:
+	for paar: Array in [["Fortsetzen", "play"], ["Spielen", "play"], ["Tutorial", "buch"], ["Phantom", "band"], ["Brakk", "brakk"],   # sprache: fest (Kennung)
+			["Sandbox", "fabrik"], ["Herausforderungen", "turm"]]:   # sprache: fest (Kennung)
 		if text.begins_with(str(paar[0])):
 			return str(paar[1])
 	return "raster"
@@ -2610,7 +2612,7 @@ func _male_hauptzeile(ci: Control, i: int) -> void:
 	var farbe: Color = e[3]
 	if not gesperrt and farbe == Stil.TEXT:
 		farbe = Color(HOLO_TEXT, 0.82).lerp(Color.WHITE, t)
-	var teile := _teile(str(e[0]))
+	var teile := _teile(tr(str(e[0])))   # Kennungen („Phantom-Modus“) stehen deutsch in _eintraege
 	# keine Symbole mehr vor den Hauptmenü-Zeilen (Paul); nur das Schloss bei gesperrten Einträgen bleibt.
 	if gesperrt:
 		Stil.symbol(ci, "schloss", Vector2(x + 9.0, cy), 1.0, GESPERRT)
@@ -2632,9 +2634,9 @@ func _holo_grund(ci: CanvasItem, r: Rect2, a: float, farbe: Color) -> void:
 
 
 ## Unterseite: Tafel links mit Titel; Zeilen ohne Kleinzeile, Werte rechtsbündig.
-const SEITEN_TITEL := {"spielen": "Spielen", "phantom": "Phantom-Modus", "einstellungen": "Einstellungen", "profil": "Dein Profil",
-	"grafik": "Grafik für dein Gerät", "herausforderung": "Herausforderungen", "sandbox": "Sandbox", "szenarien": "Szenarien",
-	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Boss-Arena (Beta-Test)", "avatar": "Dein Avatar"}
+const SEITEN_TITEL := {"spielen": "Spielen", "phantom": "Phantom-Modus", "einstellungen": "Einstellungen", "profil": "Dein Profil",   # sprache: fest (übersetzt beim Zeichnen)
+	"grafik": "Grafik für dein Gerät", "herausforderung": "Herausforderungen", "sandbox": "Sandbox", "szenarien": "Szenarien",   # sprache: fest (übersetzt beim Zeichnen)
+	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Boss-Arena (Beta-Test)", "avatar": "Dein Avatar"}   # sprache: fest (übersetzt beim Zeichnen)
 
 ## Rechteck der Hologramm-Tafel einer Unterseite (nach der Zahl der Einträge).
 func _tafel_rect() -> Rect2:
@@ -2678,7 +2680,7 @@ func _male_unterseite(ci: Control) -> void:
 		var x := r.position.x + (22.0 if str(e[0]) == "Hangar" else 8.0) + 3.0 * t   # unter „Befehl 24“ eingerückt
 		var cy := r.get_center().y
 		var rechts := r.end.x - 8.0
-		var teile := _teile(str(e[0]))
+		var teile := _teile(tr(str(e[0])))   # Kennungen („Zurück“, „Hangar“) stehen deutsch in _eintraege
 		Stil.holo = _holo_stil
 		Stil.schreibe(ci, Vector2(x, cy), teile[0], Stil.NORMAL if str(e[0]) == "Zurück" else Stil.GROSS, farbe)
 		Stil.holo = false
@@ -2751,7 +2753,7 @@ func _male_haupt_weg(ci: Control, a: float) -> void:
 		if gesp:
 			Stil.symbol(ci, "schloss", Vector2(x + 9.0, cy), 1.0, Color(Stil.TEXT_BLASS, a))
 		Stil.holo = true
-		Stil.schreibe(ci, Vector2(x + (22.0 if gesp else 8.0), cy), _teile(str(z[0]))[0], Stil.GROSS, Color(farbe, a))
+		Stil.schreibe(ci, Vector2(x + (22.0 if gesp else 8.0), cy), _teile(tr(str(z[0])))[0], Stil.GROSS, Color(farbe, a))
 		Stil.holo = false
 
 
@@ -2798,8 +2800,8 @@ static func _holo_knoten(r: Rect2) -> Vector2:
 ## Darüberfahren ein Tipp darunter.
 var _tipp_knopf := -1               # Knopf, dessen Tooltip gerade aufblendet
 var _tipp_seit := 0.0
-const KNOPF_TIPP := {"profil": "Name, Statistik und Erfolge", "uebersicht": "Gegner, Truppen, Bauten, Regeln",
-	"einstellungen": "Vollbild, Ton, Steuerung, Sprache", "beenden": "Spiel schließen"}
+const KNOPF_TIPP := {"profil": "Name, Statistik und Erfolge", "uebersicht": "Gegner, Truppen, Bauten, Regeln",   # sprache: fest (übersetzt beim Zeichnen)
+	"einstellungen": "Vollbild, Ton, Steuerung, Sprache", "beenden": "Spiel schließen"}   # sprache: fest (übersetzt beim Zeichnen)
 
 func _male_knoepfe(ci: Control) -> void:
 	for i in KNOEPFE.size():
@@ -2812,7 +2814,7 @@ func _male_knoepfe(ci: Control) -> void:
 			ci.draw_rect(Rect2(r.position.x + 3.0, r.end.y + 1.0, r.size.x - 6.0, 1.0), Color(HOLO_TEXT, 0.9))
 	if _knopf_wahl >= 0:
 		var id := str(KNOEPFE[_knopf_wahl][0])
-		var name := tr(str(KNOEPFE[_knopf_wahl][2])) + (" · " + Profil.name() if id == "profil" else "")
+		var name := tr(str(KNOEPFE[_knopf_wahl][2])) + (" · " + (Profil.name() if Profil.hat_namen() else tr("Gast")) if id == "profil" else "")
 		var tipp := tr(str(KNOPF_TIPP[id]))
 		# Tooltip als kleine Holo-Tafel (statt Pixel-Metall) – Name in Brakk Holo, Tipp in VT323, eine
 		# feine Leitung vom Knopf zur Tafel; blendet in UiBewegung.AUF auf.
@@ -2879,8 +2881,8 @@ func _male_info(ci: Control) -> void:
 		farbe = LICHT if _laedt else (Stil.GOLD if _meldung_gold else Stil.WARN)
 	elif _seite == "haupt" and _knopf_wahl >= 0:
 		titel = tr(str(KNOEPFE[_knopf_wahl][2]))
-		text = tr({"profil": "Name, Statistik und Erfolge.", "uebersicht": "Gegner, Truppen, Bauten und Regeln.",
-			"einstellungen": "Vollbild, Ton, Steuerung und Sprache.", "beenden": "Das Spiel schließen."}[KNOEPFE[_knopf_wahl][0]])
+		text = tr({"profil": "Name, Statistik und Erfolge.", "uebersicht": "Gegner, Truppen, Bauten und Regeln.",   # sprache: fest (Schlüssel für tr)
+			"einstellungen": "Vollbild, Ton, Steuerung und Sprache.", "beenden": "Das Spiel schließen."}[KNOEPFE[_knopf_wahl][0]])   # sprache: fest (Schlüssel für tr)
 	elif _wahl < _eintraege.size():
 		titel = _teile(str(_eintraege[_wahl][0]))[0]
 		text = str(_eintraege[_wahl][2])
@@ -2913,7 +2915,7 @@ func _male_info(ci: Control) -> void:
 	var y := r.position.y + 6.0
 	if titel != "":
 		Stil.holo = true
-		var tw := Stil.schreibe(ci, Vector2(r.position.x + 9.0, r.position.y + 11.0), titel.to_upper(), Stil.NORMAL, Color.WHITE)
+		var tw := Stil.schreibe(ci, Vector2(r.position.x + 9.0, r.position.y + 11.0), tr(titel).to_upper(), Stil.NORMAL, Color.WHITE)
 		Stil.holo = false
 		ci.draw_rect(Rect2(r.position.x + 9.0, r.position.y + 18.0, tw + 12.0, 1.0), Color(Stil.HOLO_TEXT, 0.8))
 		y += 13.0
@@ -2960,7 +2962,7 @@ func _male_bilanz(ci: Control) -> void:
 		var farbe: Color = KUPFER_HELL if i == 0 else LICHT
 		var z := _zahlen(mein, art)
 		var x := r.position.x + 10.0 + i * (BREITE / 2.0)
-		Stil.schreibe(ci, Vector2(x, r.position.y + 20.0), "ANGRIFFS-ELO" if i == 0 else "VERTEIDIGUNGS-ELO", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(ci, Vector2(x, r.position.y + 20.0), tr("ANGRIFFS-ELO") if i == 0 else tr("VERTEIDIGUNGS-ELO"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		if z["da"]:
 			var vorl := Online.vorlaeufig(int(z["spiele"]))
 			var elo_text := str(z["elo"]) + ("?" if vorl else "")
@@ -2987,14 +2989,14 @@ func _male_spielerkarte(ci: Control) -> void:
 	var eigen := _karte_profil == Profil.id()
 	var name := str(d["name"])
 	if name == "":
-		name = Profil.name() if eigen else "Spieler"
-	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 14.0), "SPIELERKARTE", Stil.KLEIN, Stil.TEXT_BLASS)
+		name = Profil.name() if eigen else tr("Spieler")
+	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 14.0), tr("SPIELERKARTE"), Stil.KLEIN, Stil.TEXT_BLASS)
 	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 29.0), name, Stil.GROSS, Color.WHITE)
 	if eigen:
-		var tw := Stil.breite("DU", Stil.KLEIN) + 8.0
+		var tw := Stil.breite(tr("DU"), Stil.KLEIN) + 8.0
 		var tx := r.position.x + 14.0 + Stil.breite(name, Stil.GROSS) + 8.0
 		Stil.platte(ci, Rect2(tx, r.position.y + 23.0, tw, 12.0), 2.0, Color(LICHT, 0.14), LICHT)
-		Stil.schreibe(ci, Vector2(tx + 4.0, r.position.y + 29.0), "DU", Stil.KLEIN, LICHT)
+		Stil.schreibe(ci, Vector2(tx + 4.0, r.position.y + 29.0), tr("DU"), Stil.KLEIN, LICHT)
 	var sp := (r.size.x - 28.0 - 8.0) / 2.0
 	for i in 2:
 		var art: String = ["angriff", "verteidigung"][i]
@@ -3004,38 +3006,38 @@ func _male_spielerkarte(ci: Control) -> void:
 		Stil.platte(ci, sr, 3.0, Stil.METALL_TIEF, Color(farbe, 0.45))
 		ci.draw_rect(Rect2(sr.position.x + 3.0, sr.position.y + 2.0, sr.size.x - 6.0, 1.0), Color(farbe, 0.6))
 		Stil.symbol(ci, "panzer" if i == 0 else "wall", Vector2(sr.position.x + 12.0, sr.position.y + 13.0), 1.0, farbe)
-		Stil.schreibe(ci, Vector2(sr.position.x + 22.0, sr.position.y + 13.0), "ALS ANGREIFER" if i == 0 else "ALS VERTEIDIGER", Stil.KLEIN, farbe)
+		Stil.schreibe(ci, Vector2(sr.position.x + 22.0, sr.position.y + 13.0), tr("ALS ANGREIFER") if i == 0 else tr("ALS VERTEIDIGER"), Stil.KLEIN, farbe)
 		var y := sr.position.y + 36.0
 		if not z["da"]:
-			Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y + 8.0), "noch kein Lauf", Stil.NORMAL, Stil.TEXT_BLASS)
+			Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y + 8.0), tr("noch kein Lauf"), Stil.NORMAL, Stil.TEXT_BLASS)
 			continue
 		var vorl := Online.vorlaeufig(int(z["spiele"]))
 		var elo_text := str(z["elo"]) + ("?" if vorl else "")
 		Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y), elo_text, 28, Color.WHITE)
-		Stil.schreibe(ci, Vector2(sr.position.x + 10.0 + Stil.breite(elo_text, 28) + 6.0, y + 3.0), "SPIELER-ELO", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(sr.position.x + 10.0 + Stil.breite(elo_text, 28) + 6.0, y + 3.0), tr("SPIELER-ELO"), Stil.KLEIN, Stil.TEXT_BLASS)
 		var platz := Online.spieler_platz(art, _karte_profil)
-		var liste_text := "Platz %d in der Rangliste" % platz if platz > 0 else "noch kein Platz in der Liste"
+		var liste_text := tr("Platz %d in der Rangliste") % platz if platz > 0 else tr("noch kein Platz in der Liste")
 		if vorl:
-			liste_text = ("Platz %d · " % platz if platz > 0 else "") + Online.vorlaeufig_text(int(z["spiele"]))
+			liste_text = (tr("Platz %d") % platz + " · " if platz > 0 else "") + Online.vorlaeufig_text(int(z["spiele"]))
 		Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y + 22.0), liste_text, Stil.KLEIN, Stil.GOLD if platz > 0 and not vorl else Stil.TEXT_BLASS)
 		y += 42.0
 		var quote := roundi(100.0 * float(z["siege"]) / float(maxi(int(z["duelle"]), 1)))   # geknackte Verteidigungen je angetroffene
 		var zeilen: Array = [
-			["Beste Elo", str(z["elo_max"])],
-			["Angriffe" if i == 0 else "Verteidigungen", str(z["spiele"])],
-			["Geknackt" if i == 0 else "Gehalten", "%d" % z["siege"]],
-			["Quote", "%d %%" % quote]]
+			[tr("Beste Elo"), str(z["elo_max"])],
+			[tr("Angriffe") if i == 0 else tr("Verteidigungen"), str(z["spiele"])],
+			[tr("Geknackt") if i == 0 else tr("Gehalten"), "%d" % z["siege"]],
+			[tr("Quote"), tr("%d %%") % quote]]
 		for zl: Array in zeilen:
 			Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y), str(zl[0]), Stil.KLEIN, Stil.TEXT_BLASS)
 			var w := str(zl[1])
 			Stil.schreibe(ci, Vector2(sr.end.x - 10.0 - Stil.breite(w, Stil.NORMAL), y), w, Stil.NORMAL, Stil.TEXT)
 			y += 14.0
 	var ph: Dictionary = d["phantome"]
-	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 218.0), "Im Pool: %d %s · %d %s" % [ph["verteidigung"], "Verteidigung" if int(ph["verteidigung"]) == 1 else "Verteidigungen", ph["angriff"], "Angriff" if int(ph["angriff"]) == 1 else "Angriffe"], Stil.KLEIN, Stil.TEXT_BLASS)
+	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 218.0), tr("Im Pool: %s · %s") % [tr_n("%d Verteidigung", "%d Verteidigungen", int(ph["verteidigung"])) % ph["verteidigung"], tr_n("%d Angriff", "%d Angriffe", int(ph["angriff"])) % ph["angriff"]], Stil.KLEIN, Stil.TEXT_BLASS)
 	var k := KARTE_KNOPF
 	var an := k.has_point(_maus)
 	Stil.platte(ci, k, 3.0, Color(LICHT, 0.2 if an else 0.1), LICHT)
-	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), "Schließen", Stil.NORMAL, Color.WHITE if an else LICHT)
+	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), tr("Schließen"), Stil.NORMAL, Color.WHITE if an else LICHT)
 
 
 ## Steckbrief der gewählten Karte rechts neben der Liste. (Paul 18.11.: statt des Minikarten-Bilds –
@@ -3044,8 +3046,8 @@ const KARTENBILD := Rect2(372, 128, 252, 170)
 const BILD_FARBEN := {"fels": Color("7a7064"), "wasser": Color("2b5d8a"), "anhoehe": Color("b9ad6a"), "sumpf": Color("3d4a2c"),
 	"bruecke": Color("8a6239"), "ruine": Color("8d8a96"), "wald": Color("244a26"), "erz": Color("c98a3d"), "eis": Color("cfe9f5"), "minen": Color("6b3b3b"),
 	"mauern": Color("c49b63")}
-const GELAENDE_NAMEN := {"fels": "Fels", "wasser": "Wasser", "anhoehe": "Anhöhe", "sumpf": "Sumpf", "bruecke": "Brücke", "ruine": "Ruine",
-	"wald": "Wald", "erz": "Erzader", "eis": "Eis", "minen": "Minen", "mauern": "Mauern"}
+const GELAENDE_NAMEN := {"fels": "Fels", "wasser": "Wasser", "anhoehe": "Anhöhe", "sumpf": "Sumpf", "bruecke": "Brücke", "ruine": "Ruine",   # sprache: fest (übersetzt beim Zeichnen)
+	"wald": "Wald", "erz": "Erzader", "eis": "Eis", "minen": "Minen", "mauern": "Mauern"}   # sprache: fest (übersetzt beim Zeichnen)
 
 var _kartenbild_daten := {}   # Kartenname -> Daten (nicht jedes Bild die Datei lesen)
 
@@ -3105,12 +3107,14 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 	var weite := rechts - x
 	var y := rahmen.position.y + 14.0
 	# Kopf: Art (Karte / Szenario / eigene) klein, darunter der Name in Brakk Holo mit Leuchtlinie
-	var art := "SZENARIO" if Werte.SZENARIEN.has(kname) else ("EIGENE KARTE" if Werte.ist_eigene_karte(kname) else "KARTE")
+	var art := tr("SZENARIO") if Werte.SZENARIEN.has(kname) else (tr("EIGENE KARTE") if Werte.ist_eigene_karte(kname) else tr("KARTE"))
+	var eigene := Werte.ist_eigene_karte(kname)   # Name und Text eigener Karten schreibt der Spieler selbst
 	if not messen:
-		Stil.schreibe(ci, Vector2(x, y), tr(art), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
+		Stil.schreibe(ci, Vector2(x, y), art, Stil.KLEIN, Color(HOLO_TEXT, 0.55))
 	y += 12.0
 	if not messen:
-		var titel := str(k.get("name", kname)).to_upper()
+		var titel := str(k.get("name", kname))
+		titel = (titel if eigene else tr(titel)).to_upper()
 		var tw := Stil.titel(ci, Vector2(x, y), titel, Stil.GROSS if Stil.titel_breite(titel, Stil.GROSS) <= weite else Stil.NORMAL, Color.WHITE)
 		ci.draw_rect(Rect2(x, y + 8.0, minf(tw + 16.0, weite), 1.0), Color(HOLO_TEXT, 0.9))
 		ci.draw_rect(Rect2(x, y + 9.0, minf(tw + 16.0, weite), 2.0), Color(HOLO_HELL, 0.25))
@@ -3121,10 +3125,10 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 	pillen.append([tr("Ego-Sicht · Brakk-Modus") if modus == "brakk" else (tr("Ego-Sicht · Befehl 24") if modus == "rogue" else tr("Draufsicht · Verteidigung")), LICHT if modus == "normal" else KUPFER_HELL])
 	var vorgabe := _karten_anfuehrer(kname)
 	if vorgabe != "" and modus == "normal":
-		pillen.append([tr("Anführer") + ": " + Anfuehrer.name(vorgabe), HOLO_HELL])
+		pillen.append([tr("Anführer") + ": " + tr(Anfuehrer.name(vorgabe)), HOLO_HELL])
 	var ziel := str(regeln.get("ziel", "gegenangriff"))
 	if ziel != "gegenangriff":
-		pillen.append([tr("Ziel") + ": " + Werte.ziel_name(ziel), Stil.GOLD])
+		pillen.append([tr("Ziel") + ": " + tr(Werte.ziel_name(ziel)), Stil.GOLD])
 	# eigene Karten mit Schwierigkeit und Autor, alle Szenarien mit Bestleistung
 	if Werte.ist_eigene_karte(kname):
 		pillen.append([tr("Schwierigkeit") + " %d/5" % int(SzenarioEditor.schaetze(k)[0]), HOLO_HELL])
@@ -3132,7 +3136,7 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 			pillen.append([tr("von") + " " + str(k["autor"]), HOLO_HELL])
 	var medaille := int(Profil.einstellung("medaille:" + kname, 0))
 	if medaille > 0:
-		pillen.append([tr("Bestes") + ": " + ["Bronze", "Silber", "Gold"][medaille - 1], [Color("d08a52"), Color("c8d2dc"), Stil.GOLD][medaille - 1]])
+		pillen.append([tr("Bestes") + ": " + [tr("Bronze"), tr("Silber"), tr("Gold")][medaille - 1], [Color("d08a52"), Color("c8d2dc"), Stil.GOLD][medaille - 1]])
 	var rekord := int(Profil.einstellung("rekord:" + kname, 0))
 	if rekord > 0:
 		pillen.append([tr("Rekord: Runde %d") % rekord, Stil.GOLD])
@@ -3148,6 +3152,8 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 		px += pw + 4.0
 	y += 12.0
 	var beschreibung := str(k.get("beschreibung", ""))
+	if beschreibung != "" and not eigene:
+		beschreibung = tr(beschreibung)
 	if beschreibung != "":
 		if not messen:
 			Stil.absatz(ci, Vector2(x, y), beschreibung, weite, Stil.KLEIN, Color(HOLO_TEXT, 0.78))
@@ -3158,10 +3164,10 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 		y += PROFIL_KACHEL_H
 	else:
 		y = _profil_kacheln(ci, x, rechts, y, Stil.HOLO_HELL, [
-			["GRÖSSE", "%d×%d" % [int(k["spalten"]), int(k["zeilen"])], Color.WHITE],
-			["RUNDEN", str(int(regeln.get("runden", Werte.STANDARD_RUNDEN))), LICHT],
-			["BUDGET", str(int(regeln.get("start_budget", Werte.STANDARD_BUDGET))), Stil.GOLD],
-			["LEBEN", str(int(regeln.get("start_leben", Werte.STANDARD_LEBEN))), Stil.ROT]])
+			[tr("GRÖSSE"), "%d×%d" % [int(k["spalten"]), int(k["zeilen"])], Color.WHITE],
+			[tr("RUNDEN"), str(int(regeln.get("runden", Werte.STANDARD_RUNDEN))), LICHT],
+			[tr("BUDGET"), str(int(regeln.get("start_budget", Werte.STANDARD_BUDGET))), Stil.GOLD],
+			[tr("LEBEN"), str(int(regeln.get("start_leben", Werte.STANDARD_LEBEN))), Stil.ROT]])
 	# Gelände: Farbmarken in einer Holo-Zeile
 	y = (y + 10.0 + 13.0 if messen else _profil_abschnitt(ci, x, rechts, y + 10.0, tr("Gelände"), LICHT)) + 2.0
 	var mx := x
@@ -3170,7 +3176,7 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 		if (k.get(g_art, []) as Array).is_empty():
 			continue
 		leer = false
-		var n: String = GELAENDE_NAMEN[g_art]
+		var n := tr(str(GELAENDE_NAMEN[g_art]))
 		var bw := 9.0 + Stil.breite(n, Stil.KLEIN) + 8.0
 		if mx + bw > rechts + 8.0:
 			mx = x
@@ -3193,12 +3199,12 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 	var hf_id := _wahl_herausforderung if _seite == "herausforderung" else str(regeln.get("herausforderung", ""))
 	if hf_id != "":
 		y = y + 8.0 + 13.0 if messen else _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Herausforderung"), KUPFER_HELL)
-		var hf := Werte.herausforderung_text(hf_id)
+		var hf := tr(Werte.herausforderung_text(hf_id))
 		var hh := Stil.absatz_groesse(hf, weite - 12.0, Stil.KLEIN).y + 18.0
 		if not messen:
 			var hr := Rect2(x, y - 2.0, weite, hh)
 			Stil.holo_feld(ci, hr, false, KUPFER_HELL, Color(KUPFER_HELL, 0.7))
-			Stil.titel(ci, Vector2(x + 6.0, y + 5.0), Werte.herausforderung_name(hf_id).to_upper(), Stil.NORMAL, KUPFER_HELL)
+			Stil.titel(ci, Vector2(x + 6.0, y + 5.0), tr(Werte.herausforderung_name(hf_id)).to_upper(), Stil.NORMAL, KUPFER_HELL)
 			Stil.absatz(ci, Vector2(x + 6.0, y + 11.0), hf, weite - 12.0, Stil.KLEIN, HOLO_TEXT)
 		y += hh - 2.0
 	return y
@@ -3545,34 +3551,39 @@ func _male_profil_brakk(ci: Control) -> void:
 	var rechts := TAFEL.end.x - 12.0
 	var y := TAFEL.position.y + 12.0
 	Stil.holo = true
-	Stil.schreibe(ci, Vector2(x, y), tr("Brakk-Modus") + " · " + Anfuehrer.name(_profil_af), Stil.NORMAL, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x, y), tr("Brakk-Modus") + " · " + tr(Anfuehrer.name(_profil_af)), Stil.NORMAL, Color.WHITE)
 	Stil.holo = false
 	var ring := Profil.brakk_meist("brakk_ringe" + s)
 	var titel := Profil.brakk_meist("brakk_titel" + s)
 	y = _profil_kacheln(ci, x, rechts, y + 14.0, Stil.GOLD, [
-		["SIEGE", str(Profil.stat("brakk_siege" + s)), Color.WHITE],
-		["LIEBLINGSRING", str(BrakkFortschritt.RINGE.get(ring[0], {}).get("name", "–")).trim_suffix("ring") if not ring.is_empty() else "–", Color.WHITE],
-		["HÄUFIGSTER TITEL", str(titel[0]) if not titel.is_empty() else "–", Color.WHITE]])
+		[tr("SIEGE"), str(Profil.stat("brakk_siege" + s)), Color.WHITE],
+		[tr("LIEBLINGSRING"), _ring_kurz(str(BrakkFortschritt.RINGE.get(ring[0], {}).get("name", "–"))) if not ring.is_empty() else "–", Color.WHITE],
+		[tr("HÄUFIGSTER TITEL"), tr(str(titel[0])) if not titel.is_empty() else "–", Color.WHITE]])
 	# letzter Sieg
 	var b: Dictionary = Profil.einstellung("brakk_letzter_sieg" + s, {})
 	y = _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Letzter Sieg") + (" · " + str(b.get("datum", "")) if not b.is_empty() else ""), Stil.GOLD)
 	if b.is_empty():
-		Stil.schreibe(ci, Vector2(x, y + 2.0), tr("Noch kein Sieg mit %s.") % Anfuehrer.name(_profil_af), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(ci, Vector2(x, y + 2.0), tr("Noch kein Sieg mit %s.") % tr(Anfuehrer.name(_profil_af)), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
 	else:
 		_profil_letzter_sieg(ci, x, rechts, y, b)
 	_male_erfolge(ci)
 
 
+## Ringname ohne „ring“ (Feuerring → Feuer); in anderen Sprachen ohne „ Ring“.
+func _ring_kurz(name: String) -> String:
+	return tr(name).trim_suffix(" Ring").trim_suffix("ring")   # sprache: fest (Endungen, keine Anzeigetexte)
+
+
 ## Letzter Sieg: Kacheln Stufe und Spielzeit, Spielstil mit Begründung, Ringe, Höhepunkte (Daten aus BrakkSieg-Bericht).
 func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dictionary) -> void:
 	y = _profil_kacheln(ci, x, rechts, y, Stil.GOLD, [
-		["STUFE", str(int(b.get("stufe", 1))), Color.WHITE],
-		["SPIELZEIT", "%d:%02d" % [roundi(float(b.get("sekunden", 0.0))) / 60, roundi(float(b.get("sekunden", 0.0))) % 60], Color.WHITE]])
+		[tr("STUFE"), str(int(b.get("stufe", 1))), Color.WHITE],
+		[tr("SPIELZEIT"), "%d:%02d" % [roundi(float(b.get("sekunden", 0.0))) / 60, roundi(float(b.get("sekunden", 0.0))) % 60], Color.WHITE]])
 	y += 12.0
 	Stil.schreibe(ci, Vector2(x, y), tr("Spielstil"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
-	Stil.schreibe(ci, Vector2(x + 44.0, y), str(b.get("titel", "?")), Stil.GROSS, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x + 44.0, y), tr(str(b.get("titel", "?"))), Stil.GROSS, Color.WHITE)
 	y += 9.0
-	var grund := str(b.get("titel_grund", ""))
+	var grund := tr(str(b.get("titel_grund", "")))
 	if grund != "":
 		Stil.absatz(ci, Vector2(x, y), grund, rechts - x, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		y += Stil.absatz_groesse(grund, rechts - x, Stil.KLEIN).y
@@ -3583,7 +3594,7 @@ func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dic
 	var ringe: Array = b.get("ringe", [])
 	for e: Array in ringe:
 		var ring := str(e[0])
-		var text := "%s %d" % [str(BrakkFortschritt.RINGE.get(ring, {}).get("name", ring)).trim_suffix("ring"), int(e[1])]
+		var text := "%s %d" % [_ring_kurz(str(BrakkFortschritt.RINGE.get(ring, {}).get("name", ring))), int(e[1])]
 		var w := Stil.breite(text, Stil.NORMAL)
 		if rx + w > rechts and rx > x + 44.0:
 			rx = x + 44.0
@@ -3599,6 +3610,6 @@ func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dic
 	for h: Array in b.get("hoehepunkte", []):
 		if y > TAFEL.end.y - 8.0:
 			break
-		Stil.schreibe(ci, Vector2(x + 4.0, y), str(h[0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
+		Stil.schreibe(ci, Vector2(x + 4.0, y), tr(str(h[0])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 		Stil.schreibe(ci, Vector2(rechts - Stil.breite(str(h[1]), Stil.NORMAL), y), str(h[1]), Stil.NORMAL, Color.WHITE)
 		y += 11.0

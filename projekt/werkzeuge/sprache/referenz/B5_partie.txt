@@ -1,0 +1,512 @@
+## werkzeug_2
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Baut Truppen, die die nächste freie Stellung besetzen. Anklicken: Truppe wählen, ausbauen, Ziel wählen.
+Fabrik  [1]
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_1
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Erdwall  [2]
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+Maustaste halten = ziehen, Rechtsklick = abreißen (in dieser Bauphase Gebautes voll zurück, sonst 75 %).
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_3
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg.
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Stellung  [3]
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_4
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+75
+8
+9000
+Frost
+Funk
+Gegnerweg 27 Felder
+Geschütz
+Heil
+I · II · III
+Klammer
+Klick = Vorlage an der Maus
+Kreuzung
+Lange Ecke
+Lanze
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+T-Stück
+Treppe
+Zinsen +126
+Zitadelle
+×1
+×19
+×2
+×3
+×5
+## werkzeug_5
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Batterie  [5]
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald 3 Piloten darin sitzen.
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_6
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Ausbau eines Erdwalls: Durchgang nur für eigene Truppen.
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Tor  [6]
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_7
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Verstärkt einen Erdwall: Die erste Sprengung trifft nur den Wallpanzer, der Erdwall bleibt stehen. Stoppt auch die Sprengung in die Tiefe.
+Wallpanzer  [7]
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## werkzeug_11
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Brakk  [8]
+Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine.
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_zone
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Gegnerweg 27 Felder
+Hier ist kein Platz.
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_stellung
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Ausbauen geht nur auf einem Erdwall.
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_panzer
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Panzerung geht nur auf einem Erdwall.
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_tor
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Ausbauen geht nur auf einem Erdwall.
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_turm
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+9000
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Turm auf freiem Feld = Schildgenerator: nur in einer Zitadelle (2–36 Felder innen, rundum von Erdwällen eingeschlossen).
+Zinsen +126
+×1
+×19
+×2
+×3
+×5
+## absage_budget
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+Nicht genug Budget.
+Runde 11/20
+Zinsen +0
+×1
+×19
+×2
+×3
+×5
+## abrechnung
++150
++192
++42
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+792
+8
+Beute 0 · Zinsen 42 (Checkpoints 2/2) · Rundenwert 150  |  Nachschub: 5 Erdwälle · 1 Stellung
+Budget
+Gegnerweg 27 Felder
+Leben ×2.2
+RUNDE 6 ÜBERSTANDEN
+Runde 7/20
+Rundenbonus
+Zinsen
+Zinsen +43
+×1
+×18
+×2
+×5
+## letzte_runde
++150
++193
++43
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+985
+Beute 0 · Zinsen 43 (Checkpoints 2/2) · Rundenwert 150  |  Letzte Runde: Wehrt zuerst die Welle ab wie gewohnt. Danach fällt der Schild und ihr geht in den Gegenangriff auf das HQ.
+Budget
+Gegnerweg 27 Felder
+Leben ×4.6  ·  Wurf
+RUNDE 19 ÜBERSTANDEN
+Runde 20/20
+Rundenbonus
+Zinsen
+Zinsen +45
+×1
+×12
+×18
+×3
+×4
+×5
+## gegenangriff
++150
++193
++43
+0
+1
+1230
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Beute 0 · Zinsen 45 (Checkpoints 2/2) · Rundenwert 200  |  Welle abgewehrt: +245 Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie).
+Budget
+Der Schild ist gefallen – zerstört das HQ der Myriaden.
+GEGENANGRIFF!
+RUNDE 19 ÜBERSTANDEN
+Runde 20/20
+Rundenbonus
+Zerstöre das HQ: 1500/1500
+Zinsen
+Zinsen +48
+×1
+×5

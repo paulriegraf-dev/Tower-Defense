@@ -1,0 +1,219 @@
+## hud
+1
+120
+15
+154
+19
+2
+250
+3
+30
+4
+40
+400 / 400
+5
+50
+6
+7
+8,3
+Akku
+Akku 100 %
+Batterie
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Erdwall
+Fabrik
+Geschütz
+MP: ohne Ring · 40/40
+Nächste Welle in 44 s
+RINGE
+RMB
+Rechtsklick: weglegen
+Runde 1/20
+Schaden
+Schaden/s
+Schüsse/s
+St.
+St.2
+St.3
+St.4
+St.5
+St.6
+St.7
+Stellung
+Tor
+Turm
+Waffe: Maschinenpistole
+Wallpanzer
+Zinsen +10
+[Enter] jetzt
+[F] Lichtterminal – Ringe kaufen
+ab Stufe 3
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+×1
+×12
+×3
+## terminal_ringe
+15
+99999
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Brandring
+Budget 99999
+Durchschlagring
+Feld: Plasmawerfer (St. 1: +20 % Leben)
+Feld: Plasmawerfer −25 % Schaden (St. 3: Plasmagel)
+Feld: Scharfschütze (St. 1: +20 % Leben)
+Feld: Scharfschütze (St. 3: Durchschuss)
+Feld: Scharfschütze (St. 3: Zielmarkierung)
+Feld: Technogunner (St. 1: +20 % Leben)
+Feld: Technogunner (St. 3: Bollwerk)
+Feld: Technogunner (St. 3: Feuerteam)
+Gelring
+Glutstrahlring
+Kaufen 175
+LICHTTERMINAL
+Ringe für die Hand von Sonde 7
+Ringe von Sonde 7 (Stufe 9)
+Runde 1/20
+Schließen [F]
+Sprungring
+St. 1 – +20 % Schaden
+St. 1 – 1 Sprung mit 40 % Schaden
+St. 1 – MP-Dauerfeuer läuft an bis 1,3×
+St. 1 – jeder 4. Treffer setzt in Brand · 20 %/s
+St. 2
+St. 3 – 20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %
+St. 3 – MP 25 % schneller, lädt 25 % schneller nach
+St. 3 – bremst 2 s, Gebremste nehmen +40 %
+St. 3 – durch 2 weitere (der erste voll, dann halb)
+St. 3 – markiert 3 s: andere +35 %, deine Treffer +20 %
+Stufe 3: 450
+Taktring
+Verkaufen +0
+Wallring
+Wirbelring
+Wirkt zusammen: Präzision, Scharfschützen +10 %, Technogunner +10 %. Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2).
+Zielring
+Zinsen +50
+×12
+## hilfe_0
+15
+99999
+A
+Alles erklären
+Bauen
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+D
+Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.
+E
+Enter
+F
+Fabriken
+Hilfe
+Klick
+LICHTTERMINAL
+Leer
+MP (Magazin 40)
+Maus
+Q
+R
+RMB
+Rad
+Ringe
+Runde 1/20
+S
+SONDE 7
+STEUERUNG
+Schild
+Schließen [F]
+Schrot, Schildpistole, Luftschlag
+Schub (mit Schild: Stoß)
+Shift
+Steuerung
+Teleport
+V
+W
+Welle jetzt starten
+X
+Zinsen +50
+aktiver Ring
+ausbauen, Lichtterminal
+halten: Laser
+halten: schweben
+laufen
+umsehen, zielen
+×12
+## hilfe_1
+15
+1–7
+99999
+Alles erklären
+BAUEN
+Bauen
+Bauwerk wählen
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.
+Entf
+F
+Fabriken
+Gebäude im Blick ausbauen
+Hilfe
+Klick
+LICHTTERMINAL
+Ringe
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Z
+Zinsen +50
+halten: abbauen
+letztes Bauwerk zurück
+setzen, Rechtsklick legt weg
+×12
+## hilfe_2
+15
+99999
+Alles erklären
+Bauen
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+F
+Fabriken
+Hilfe
+LICHTTERMINAL
+RINGE
+Rad
+Ringe
+Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Zinsen +50
+aktiven Ring wählen
+an der Basis: Lichtterminal
+×12
+## hilfe_3
+1
+15
+99999
+Alles erklären
+Bauen
+Brakk-Modus mit Sonde 7: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+C
+FABRIKEN UND RINGFELD
+Fabrik bauen
+Fabriken
+Hilfe
+Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest.
+LICHTTERMINAL
+Ringe
+Ringfeld des aktiven Rings
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Zinsen +50
+×12

@@ -190,7 +190,7 @@ func _ausfall(z: Vector2i, w: Dictionary, delta: float) -> void:
 			e.start(spiel, karte, "technogunner", z, stufe, "")
 			e._schutz_rest = 0.0
 			e.klon = true
-			e.daten["name"] = "Werkschutz"
+			e.daten["name"] = "Werkschutz"   # sprache: fest (Kennung in den Einheitendaten, wird nicht angezeigt)
 			e.max_leben *= float(karte.turm_wert(z, "leben_mal", 1.0))
 			e.leben = e.max_leben
 			e.position = karte.mitte(raus)
@@ -530,7 +530,7 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	e.klon = true
 	e._schutz_rest = 0.0
 	e.zustand = Einheit.Zustand.BODEN
-	e.daten["name"] = tr("Wandelturm")
+	e.daten["name"] = "Wandelturm"   # sprache: fest (Kennung in den Einheitendaten wie „Werkschutz“, wird nicht angezeigt)
 	e.max_leben = karte.turm_leben(z) * float(karte.turm_wert(z, "leben_mal", 1.0))
 	e.leben = e.max_leben
 	e.position = karte.mitte(z) + Vector2(0, -10)   # steht erst oben auf dem Wall, springt dann hinunter

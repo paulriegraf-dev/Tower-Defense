@@ -371,7 +371,7 @@ func _wall_stoss() -> void:
 	spiel.effekte.welle(position, r, Color("ff8a3a"), "staub", 0.45)
 	Ton.spiele(spiel, "hit-boom")
 	if n > 0:
-		spiel.melde("Sturmstoß: %d Truppen zurückgeworfen!" % n, 3.0)
+		spiel.melde(tr("Sturmstoß: %d Truppen zurückgeworfen!") % n, 3.0)
 
 
 ## Bohrmeister – ein Wall neben ihm, hinter dem sein Weg kürzer wird (wie der Galopp-Sprung, aber bis zu
@@ -429,7 +429,7 @@ func _bohr_sprengen() -> void:
 	Ton.spiele(spiel, "hit-boom")
 	karte.queue_redraw()
 	plane_neu()
-	spiel.melde("Der Bohrmeister hat %d Erdwälle gesprengt!" % felder.size(), 3.0)
+	spiel.melde(tr("Der Bohrmeister hat %d Erdwälle gesprengt!") % felder.size(), 3.0)
 
 
 ## Chefarzt – wen holt er zurück? Die letzten Gefallenen in seiner Nähe, die vor ihm zuerst.
@@ -464,7 +464,7 @@ func _beleben() -> void:
 		n += 1
 	_beleben_liste = []
 	if n > 0:
-		spiel.melde("Der Chefarzt holt %d Gefallene zurück!" % n, 3.0)
+		spiel.melde(tr("Der Chefarzt holt %d Gefallene zurück!") % n, 3.0)
 
 
 ## Splitter der Sphäre – andere Bodentruppen (nicht in Stellung) um die getroffene.
@@ -1372,7 +1372,7 @@ func _auf_dem_wall(delta: float, reichweite: float) -> void:
 			else:
 				karte.schade_turm(ziel_zelle, daten["schaden"])
 				if karte.turm_lahm(ziel_zelle):
-					spiel.melde("Myr-Drohnen haben einen Turm lahmgelegt – er schweigt bis zum Ende der Runde.", 4.0)
+					spiel.melde(tr("Myr-Drohnen haben einen Turm lahmgelegt – er schweigt bis zum Ende der Runde."), 4.0)
 		return
 	if weg.size() < 2:
 		return
@@ -1705,7 +1705,7 @@ func _faehigkeit_weiter(delta: float) -> bool:
 							for i in Werte.FESTUNG_DOCK_DROHNEN:
 								spiel.setze_enterer_ab(_dock_wall, leben_faktor, _ziel)
 							spiel.turmtruppe_abgesetzt(self)
-							spiel.melde("Die Festung dockt an und setzt %d Drohnen ab!" % Werte.FESTUNG_DOCK_DROHNEN, 3.0)
+							spiel.melde(tr("Die Festung dockt an und setzt %d Drohnen ab!") % Werte.FESTUNG_DOCK_DROHNEN, 3.0)
 						_dock_wall = Karte.KEINE
 					else:
 						var r := Werte.FESTUNG_SCHLAG_WEIT * Werte.ZELLE
@@ -1880,7 +1880,7 @@ func _rammbock_stoss() -> void:
 	spiel.effekte.welle(position, Werte.RAMMBOCK_WEIT * Werte.ZELLE, Color("ff8a3a"), "staub", 0.4)
 	Ton.spiele(spiel, "hit-boom")
 	if n > 0:
-		spiel.melde("Der Rammbock hat %d Truppen zurückgestoßen!" % n, 3.0)
+		spiel.melde(tr("Der Rammbock hat %d Truppen zurückgestoßen!") % n, 3.0)
 
 
 ## Feldlazarett: einmal alle Gegner im Umkreis kräftig heilen.
@@ -1895,7 +1895,7 @@ func _feldlazarett() -> void:
 	spiel.effekte.flaeche(position, Werte.FELDLAZARETT_WEIT * Werte.ZELLE, Color("5dfc8a"))
 	_sprite.angriff(float(daten.get("angriff_dauer", 1.0)))
 	if n > 0:
-		spiel.melde("Feldlazarett: %d Gegner geheilt!" % n, 3.0)
+		spiel.melde(tr("Feldlazarett: %d Gegner geheilt!") % n, 3.0)
 
 
 func _draw() -> void:
@@ -1998,4 +1998,4 @@ func _dock_wall_text() -> String:
 	for z: Vector2i in karte.ausbau:
 		if karte.ausbau[z] == Karte.STELLUNG and Vector2(z - hier).length() <= 2.5:
 			nah += 1
-	return "(Stellungen in 2,5 Feldern: %d)" % nah
+	return "(Stellungen in 2,5 Feldern: %d)" % nah   # sprache: fest

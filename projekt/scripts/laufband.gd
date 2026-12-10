@@ -126,7 +126,7 @@ func bildschirm(r: Rect2) -> Rect2:
 ## Bildschirm-Rechteck des Knopfs mit diesem Text (z. B. „Vorlage“); leer, wenn es ihn gerade nicht gibt.
 func knopf_bildschirm(text: String) -> Rect2:
 	for k: Array in _knoepfe:
-		if str(k[2]) == text:
+		if str(k[2]) == tr(text):   # Knöpfe tragen den übersetzten Text
 			return bildschirm(k[0] as Rect2)
 	return Rect2()
 
@@ -207,7 +207,7 @@ func _tf() -> float:
 
 ## Spielsekunden -> angezeigte Sekunden (Echtzeit) als Text mit Komma.
 func _echt(spiel_sek: float, stellen: int = 1) -> String:
-	return (("%." + str(stellen) + "f") % (spiel_sek / _tf())).replace(".", ",")
+	return Sprache.komma(("%." + str(stellen) + "f") % (spiel_sek / _tf()))
 
 
 ## Auf das Raster der Anzeige einrasten (halbe Sekunde Echtzeit), Ergebnis in Spielsekunden.
@@ -285,9 +285,9 @@ static func trupp_tempo(typen: Array) -> float:
 func ziel_name() -> String:
 	var k: Karte = spiel.karte
 	if k == null:
-		return "Ziel"
+		return tr("Ziel")
 	var z := k.erstes_ziel()
-	return "CP%d" % (z + 1) if z < k.checkpoints.size() else "Basis"
+	return "CP%d" % (z + 1) if z < k.checkpoints.size() else tr("Basis")   # sprache: fest (CP-Nummer)
 
 
 ## Weglänge (Felder) vom Startfeld bis zum ersten Ziel; Ausgang oben/unten nimmt den Nebenweg, falls es ihn gibt.
@@ -315,7 +315,7 @@ func weg_laenge(ausgang: String = "") -> float:
 
 func _passt(mehr: int) -> bool:
 	if verbraucht() + mehr > budget():
-		spiel.melde("Nicht genug Budget: noch %d von %d frei." % [budget() - verbraucht(), budget()], 3.0)
+		spiel.melde(tr("Nicht genug Budget: noch %d von %d frei.") % [budget() - verbraucht(), budget()], 3.0)
 		return false
 	return true
 
@@ -326,10 +326,10 @@ func _hindernis(trupp: Dictionary, typ: String) -> bool:
 	var mehr := Phantom.preis(typ)
 	if trupp["weg"] == "w":
 		if typen.size() >= Phantom.WURF_HOECHSTENS:
-			spiel.melde("Ein Wurf fasst höchstens %d Einheiten." % Phantom.WURF_HOECHSTENS, 3.0)
+			spiel.melde(tr("Ein Wurf fasst höchstens %d Einheiten.") % Phantom.WURF_HOECHSTENS, 3.0)
 			return true
 		if Phantom.NICHT_WERFBAR.has(typ):
-			spiel.melde("Ein Belagerungsturm lässt sich nicht werfen.", 3.0)
+			spiel.melde(tr("Ein Belagerungsturm lässt sich nicht werfen."), 3.0)
 			return true
 		if typen.is_empty():
 			mehr += Phantom.wurf_aufschlag()
@@ -441,11 +441,11 @@ func _wechsle_weg(i: int = -1, sek: float = -1.0) -> bool:
 		gewaehlt = _ordne_nach(wunsch, i)
 	else:
 		if typen.size() > Phantom.WURF_HOECHSTENS:
-			spiel.melde("Ein Wurf fasst höchstens %d Einheiten." % Phantom.WURF_HOECHSTENS, 3.0)
+			spiel.melde(tr("Ein Wurf fasst höchstens %d Einheiten.") % Phantom.WURF_HOECHSTENS, 3.0)
 			return false
 		for typ: String in typen:
 			if Phantom.NICHT_WERFBAR.has(typ):
-				spiel.melde("Ein Belagerungsturm lässt sich nicht werfen.", 3.0)
+				spiel.melde(tr("Ein Belagerungsturm lässt sich nicht werfen."), 3.0)
 				return false
 		if not typen.is_empty() and not _passt(Phantom.wurf_aufschlag()):
 			return false
@@ -705,7 +705,7 @@ func _baue_knoepfe() -> void:
 	_knoepfe = []
 	# Kopf des Bands: rechts Vorlage, Leeren, Ausblenden; davor das Tempo der Anzeige
 	var x := RAHMEN_R.end.x - 8.0
-	for k: Array in [["[L] ausblenden", func(): visible = false], ["Leeren", _leeren], ["Vorlage", _vorlage]]:
+	for k: Array in [[tr("[L] ausblenden"), func(): visible = false], [tr("Leeren"), _leeren], [tr("Vorlage"), _vorlage]]:
 		var w := Stil.breite(k[0], Stil.KLEIN) + 8.0
 		x -= w
 		_knoepfe.append([Rect2(x, KOPF_Y - 5.0, w, 10.0), k[1], k[0], false, false])
@@ -741,7 +741,7 @@ func _baue_knoepfe() -> void:
 	# Zeile 2: Start (Echtzeit), Feinschritt, Sammeln/Abmarsch bzw. Landung
 	y += zeile_h
 	cx = pad
-	var start_text := "Start %s s" % _echt(float(_zeiten[gewaehlt][0]))
+	var start_text := tr("Start %s s") % _echt(float(_zeiten[gewaehlt][0]))
 	inhalt.append([cx, y, start_text, Callable(), false, false, Stil.breite(start_text, Stil.KLEIN) + 2.0])
 	cx += Stil.breite(start_text, Stil.KLEIN) + 4.0
 	for k: Array in [["−1", _schritt.bind(-1.0)], ["+1", _schritt.bind(1.0)]]:
@@ -749,8 +749,8 @@ func _baue_knoepfe() -> void:
 		inhalt.append([cx, y, k[0], k[1], false, false, w])
 		cx += w + 2.0
 	cx += 3.0
-	var info := "landet ≈ %s s" % _echt(float(_ank[gewaehlt][0])) if wurf else \
-		"sammelt %s · los bis %s s" % [_echt(float(_zeiten[gewaehlt][1])), _echt(float(_los[gewaehlt][1]))]
+	var info := tr("landet ≈ %s s") % _echt(float(_ank[gewaehlt][0])) if wurf else \
+		tr("sammelt %s · los bis %s s") % [_echt(float(_zeiten[gewaehlt][1])), _echt(float(_los[gewaehlt][1]))]
 	inhalt.append([cx, y, info, Callable(), false, false, Stil.breite(info, Stil.KLEIN) + 2.0])
 	cx += Stil.breite(info, Stil.KLEIN) + 4.0
 	breite = maxf(breite, cx)
@@ -764,30 +764,30 @@ func _baue_knoepfe() -> void:
 		cx += 4.0
 		var jetzt := "dicht" if bool(g.get("dicht", false)) else ("locker" if bool(g.get("locker", false)) else "")
 		for wahl: String in FORMATION:
-			var w := Stil.breite(FORMATION[wahl], Stil.KLEIN) + 6.0
-			inhalt.append([cx, y, FORMATION[wahl], _setze_formation.bind(wahl), jetzt == wahl, false, w])
+			var w := Stil.breite(tr(FORMATION[wahl]), Stil.KLEIN) + 6.0
+			inhalt.append([cx, y, tr(FORMATION[wahl]), _setze_formation.bind(wahl), jetzt == wahl, false, w])
 			cx += w + 1.0
 		cx += 4.0
-		var an_text := "%s ≈ %s s" % [ziel_name(), _echt(float(_ank[gewaehlt][0]))]
+		var an_text := "%s ≈ %s s" % [ziel_name(), _echt(float(_ank[gewaehlt][0]))]   # sprache: fest (nur Ziel und Zahl)
 		if weg_laenge(str(g.get("ausgang", ""))) <= 0.0:
-			an_text = "kein Weg"
+			an_text = tr("kein Weg")
 		inhalt.append([cx, y, an_text, Callable(), false, false, Stil.breite(an_text, Stil.KLEIN) + 2.0])
 		cx += Stil.breite(an_text, Stil.KLEIN) + 4.0
 	else:
-		var a_text: String = AUSLOESER[str(g.get("wenn", ""))]
+		var a_text := tr(AUSLOESER[str(g.get("wenn", ""))])
 		var w := Stil.breite(a_text, Stil.KLEIN) + 6.0
 		inhalt.append([cx, y, a_text, _wechsle_ausloeser, false, false, w])
 		cx += w + 2.0
-		var z_text := "Feld %d/%d ×" % [int(g["ziel"][0]), int(g["ziel"][1])] if g.has("ziel") else "Ziel wählen"
+		var z_text := tr("Feld %d/%d ×") % [int(g["ziel"][0]), int(g["ziel"][1])] if g.has("ziel") else tr("Ziel wählen")
 		w = Stil.breite(z_text, Stil.KLEIN) + 6.0
 		inhalt.append([cx, y, z_text, _wurfziel, g.has("ziel"), str(g.get("wenn", "")) != "", w])
 		cx += w + 2.0
 	breite = maxf(breite, cx)
-	var titel := "Wurf W%d" % int(_nummer[gewaehlt]) if wurf else "Trupp %d" % int(_nummer[gewaehlt])
+	var titel := tr("Wurf W%d") % int(_nummer[gewaehlt]) if wurf else tr("Trupp %d") % int(_nummer[gewaehlt])
 	if brakk and not wurf:
-		titel += " ×%s" % ("%.1f" % BRAKK_MAL).replace(".", ",")
+		titel += " ×%s" % Sprache.komma("%.1f" % BRAKK_MAL)
 	var preis := str(Phantom.trupp_preis(g))
-	var loeschen_w := Stil.breite("Löschen", Stil.KLEIN) + 6.0
+	var loeschen_w := Stil.breite(tr("Löschen"), Stil.KLEIN) + 6.0
 	breite = maxf(breite + pad - 3.0, Stil.titel_breite(titel, Stil.NORMAL) + Stil.breite(preis, Stil.KLEIN) + loeschen_w + 34.0)
 	var hoehe := y + zeile_h - 2.0 + pad - 5.0
 	# Fenster links am Rand (Editor: rechts der Leiste), eine Linie führt zum Kärtchen
@@ -799,7 +799,7 @@ func _baue_knoepfe() -> void:
 	_fenster.set_meta("titel", titel)
 	_fenster.set_meta("preis", preis)
 	_fenster.set_meta("anker", karte.get_center().x - fx)
-	_knoepfe.append([Rect2(fx + breite - loeschen_w - 5.0, fy + 4.0, loeschen_w, 10.0), _loesche, "Löschen", false, false])
+	_knoepfe.append([Rect2(fx + breite - loeschen_w - 5.0, fy + 4.0, loeschen_w, 10.0), _loesche, tr("Löschen"), false, false])
 	for e: Array in inhalt:
 		_knoepfe.append([Rect2(fx + e[0], fy + e[1] - 5.0, e[6], 10.0), e[3], e[2], e[4], e[5]])
 
@@ -838,13 +838,13 @@ func _male_band(ci: Control) -> void:
 	# Kopf: Titel, Rundenleiste, Budget, Hilfe, Tempo, Knöpfe
 	var x := 14.0
 	var angriff: bool = not ohne_budget and spiel.phantom_modus == "angriff"
-	x += Stil.titel(ci, Vector2(x, ky), (tr("Taktikplaner · Runde %d von %d") % [spiel.welle, Werte.LETZTE_RUNDE]) if angriff else "Taktikplaner · Runde %d" % spiel.welle, Stil.NORMAL, LICHT) + 10.0
+	x += Stil.titel(ci, Vector2(x, ky), (tr("Taktikplaner · Runde %d von %d") % [spiel.welle, Werte.LETZTE_RUNDE]) if angriff else tr("Taktikplaner · Runde %d") % spiel.welle, Stil.NORMAL, LICHT) + 10.0
 	if angriff:
 		x = _male_rundenleiste(ci, x, ky) + 10.0
 	var rest := budget() - verbraucht()
 	Stil.symbol(ci, "muenze", Vector2(x + 4.0, ky), 1.0, Stil.GOLD)
 	x += 10.0
-	var preis_text := ("Preis %d" % verbraucht()) if ohne_budget else ("%d / %d" % [verbraucht(), budget()])   # Editor ohne Grenze
+	var preis_text := (tr("Preis %d") % verbraucht()) if ohne_budget else ("%d / %d" % [verbraucht(), budget()])   # Editor ohne Grenze
 	x += Stil.schreibe(ci, Vector2(x, ky), preis_text, Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN) + 6.0
 	if not ohne_budget:
 		var balken := Rect2(Vector2(x, ky - 1.0), Vector2(40, 3))
@@ -852,7 +852,7 @@ func _male_band(ci: Control) -> void:
 		ci.draw_rect(Rect2(balken.position, Vector2(balken.size.x * clampf(float(verbraucht()) / maxf(1.0, float(budget())), 0.0, 1.0), 3)), Stil.GOLD if rest >= 0 else Stil.WARN)
 		x = balken.end.x + 8.0
 	var tempo_x: float = (_knoepfe[_kopf_n - 1][0] as Rect2).position.x - o.x if _kopf_n > 0 else ci.size.x
-	var echt_text := "Echtzeit bei"
+	var echt_text := tr("Echtzeit bei")
 	var ew := Stil.breite(echt_text, Stil.KLEIN)
 	Stil.schreibe(ci, Vector2(tempo_x - ew - 4.0, ky), echt_text, Stil.KLEIN, Color(LICHT, 0.8))
 	var platz := tempo_x - ew - 12.0 - x
@@ -861,8 +861,8 @@ func _male_band(ci: Control) -> void:
 		var letzter := 0.0
 		for l: Array in _los:
 			letzter = maxf(letzter, float(l[1]))
-		dauer_text = "letzter los nach %s s" % _echt(letzter, 0)
-	for hilfe: String in [dauer_text + " · Einheit aufs Band ziehen · ←/→ schiebt", dauer_text, "Einheit aufs Band ziehen · Kärtchen verschieben · ←/→ schiebt"]:
+		dauer_text = tr("letzter los nach %s s") % _echt(letzter, 0)
+	for hilfe: String in [dauer_text + tr(" · Einheit aufs Band ziehen · ←/→ schiebt"), dauer_text, tr("Einheit aufs Band ziehen · Kärtchen verschieben · ←/→ schiebt")]:
 		if hilfe.begins_with(" · "):
 			hilfe = hilfe.substr(3)
 		if hilfe != "" and Stil.breite(hilfe, Stil.KLEIN) <= platz:
@@ -872,7 +872,7 @@ func _male_band(ci: Control) -> void:
 		_male_knopf(ci, _knoepfe[i], -o)
 	# Spuren (beim Ziehen leuchtet die, auf der losgelassen würde)
 	var ueber := _spur_bei(_maus) if (_zieht >= 0 and _zieh_bewegt) or _zieht_typ != "" else ""
-	for spur: Array in [["w", WURF_Y, WURF_H, "Wurf"], ["l", FUSS_Y, FUSS_H, "zu Fuß"], ["a", ANKUNFT_Y, ANKUNFT_H, "an " + ziel_name()]]:
+	for spur: Array in [["w", WURF_Y, WURF_H, tr("Wurf")], ["l", FUSS_Y, FUSS_H, tr("zu Fuß")], ["a", ANKUNFT_Y, ANKUNFT_H, tr("an %s") % ziel_name()]]:
 		var r := Rect2(Vector2(BAND_X, spur[1]) - o, Vector2(BAND_B, spur[2]))
 		var hell: bool = ueber == spur[0]
 		ci.draw_rect(r, Color(LICHT, 0.14) if hell else Color(0.02, 0.01, 0.0, 0.45))
@@ -899,7 +899,7 @@ func _male_band(ci: Control) -> void:
 		if ist - wx > 3.0:
 			var wr := Rect2(Vector2(wx, FUSS_Y + 2.0 - o.y), Vector2((_rechtecke[_zieht] as Rect2).size.x, FUSS_H - 9.0))
 			_gestrichelt(ci, wr, Stil.WARN)
-			Stil.schreibe(ci, Vector2(wx + 2.0, wr.position.y + 5.0), "wartet auf den vorigen Trupp", Stil.KLEIN, Stil.WARN)
+			Stil.schreibe(ci, Vector2(wx + 2.0, wr.position.y + 5.0), tr("wartet auf den vorigen Trupp"), Stil.KLEIN, Stil.WARN)
 	# Kärtchen
 	var voriges := -1
 	for i in plan.size():
@@ -909,7 +909,7 @@ func _male_band(ci: Control) -> void:
 	# Ankunft am ersten Ziel
 	_male_ankunft(ci, o)
 	if plan.is_empty():
-		Stil.schreibe(ci, Vector2(BAND_X - o.x + 8.0, FUSS_Y - o.y + FUSS_H / 2.0), "Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(BAND_X - o.x + 8.0, FUSS_Y - o.y + FUSS_H / 2.0), tr("Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“."), Stil.KLEIN, Stil.TEXT_BLASS)
 
 
 func _gestrichelt(ci: CanvasItem, r: Rect2, farbe: Color) -> void:
@@ -933,7 +933,7 @@ func _male_karte(ci: Control, i: int, voriges: int, o: Vector2) -> void:
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 3.0), Color(0.09, 0.045, 0.02, 0.92) if not wurf else Color(WURF_GRUND, 0.95))
 	Stil.holo_feld(ci, r, an, Stil.KUPFER, LICHT if an else Color(Stil.KUPFER, 0.8))
 	# Nummer oben links
-	var nt := ("W%d" if wurf else "%d") % int(_nummer[i])
+	var nt := (tr("W%d") if wurf else "%d") % int(_nummer[i])
 	var nr_r := Rect2(r.position + Vector2(1, 1), Vector2(Stil.breite(nt, Stil.KLEIN) + 3.0, 8.0))
 	ci.draw_rect(nr_r, Color(Stil.GOLD, 0.85) if gold else Color(LICHT, 0.85 if an else 0.6))
 	Stil.schreibe(ci, Vector2(nr_r.position.x + 1.5, nr_r.get_center().y), nt, Stil.KLEIN, Color("1a0d05"))
@@ -961,8 +961,7 @@ func _male_karte(ci: Control, i: int, voriges: int, o: Vector2) -> void:
 			Stil.schreibe(ci, Vector2(r.position.x + 2.0, r.end.y - 5.0), "×%d" % alle, Stil.KLEIN, LICHT)
 	if wurf:
 		var marke: String = AUSLOESER_KURZ[str(plan[i].get("wenn", ""))]
-		if marke == "" and plan[i].has("ziel"):
-			marke = "Ziel"
+		marke = tr(marke) if marke != "" else (tr("Ziel", "wurf") if plan[i].has("ziel") else "")
 		if marke != "":
 			var mw := Stil.breite(marke, Stil.KLEIN) + 4.0
 			var mr := Rect2(Vector2(r.end.x - mw, r.position.y - 7.0), Vector2(mw, 7.0))
@@ -986,7 +985,7 @@ func _male_karte(ci: Control, i: int, voriges: int, o: Vector2) -> void:
 		lx += 3.0
 	ci.draw_rect(Rect2(x2, sy - 1.0, 1.0, 5.0), Color(LICHT, 0.8 if an else 0.5))   # der letzte ist los
 	if an and x1 - x0 > Stil.breite("sammelt", Stil.KLEIN) + 30.0 and r.end.x < x1 - 4.0:
-		Stil.schreibe(ci, Vector2(r.end.x + 3.0, sy - 3.0), "sammelt %s s" % _echt(float(_zeiten[i][1])), Stil.KLEIN, Color(LICHT, 0.8))
+		Stil.schreibe(ci, Vector2(r.end.x + 3.0, sy - 3.0), tr("sammelt %s s") % _echt(float(_zeiten[i][1])), Stil.KLEIN, Color(LICHT, 0.8))
 	# Lücke zum vorigen Trupp (Echtzeit)
 	if voriges >= 0:
 		var von := float(_zeiten[voriges][0]) + float(_zeiten[voriges][1])
@@ -1011,7 +1010,7 @@ func _male_ankunft(ci: Control, o: Vector2) -> void:
 		var ax := BAND_X + float(_ank[i][0]) * _pps - o.x
 		var bx := maxf(ax + 3.0, BAND_X + float(_ank[i][1]) * _pps - o.x)
 		var an := i == gewaehlt
-		var nt := ("W%d" if wurf else "%d") % int(_nummer[i])
+		var nt := (tr("W%d") if wurf else "%d") % int(_nummer[i])
 		var nw := Stil.breite(nt, Stil.KLEIN) + 3.0
 		var reihe := 0 if ax > float(reihen_ende[0]) + 1.0 else (1 if ax > float(reihen_ende[1]) + 1.0 else 0)
 		var y := y0 + 1.5 + reihe * 7.0
@@ -1038,7 +1037,7 @@ func _male_ankunft(ci: Control, o: Vector2) -> void:
 				if k % 2 == 0:
 					ci.draw_line(von.lerp(nach, float(k) / n), von.lerp(nach, float(k + 1) / n), Color(LICHT, 0.6), 1.0)
 	if not plan.is_empty() and weg_laenge() <= 0.0:
-		Stil.schreibe(ci, Vector2(BAND_X - o.x + 6.0, y0 + ANKUNFT_H / 2.0), "kein Weg zum Ziel – Ankunft unbekannt", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(BAND_X - o.x + 6.0, y0 + ANKUNFT_H / 2.0), tr("kein Weg zum Ziel – Ankunft unbekannt"), Stil.KLEIN, Stil.TEXT_BLASS)
 
 
 func _male_pfeil(ci: CanvasItem, m: Vector2, hoch: bool, farbe: Color) -> void:
@@ -1074,7 +1073,7 @@ func _male_knopf(ci: CanvasItem, k: Array, verschiebung: Vector2) -> void:
 		else:
 			ci.draw_rect(Rect2(Vector2(px - 1.5, r.get_center().y - 0.5), Vector2(3, 1)), farbe)
 		if r.size.x >= 14.0:
-			Stil.schreibe(ci, Vector2(r.position.x + 10.0, r.get_center().y), AUSGANG[wahl], Stil.KLEIN, farbe)
+			Stil.schreibe(ci, Vector2(r.position.x + 10.0, r.get_center().y), tr(AUSGANG[wahl]), Stil.KLEIN, farbe)
 		return
 	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, farbe)
 
@@ -1115,7 +1114,7 @@ func _male_konsole(ci: Control) -> void:
 	var schirm := mon.grow(-2.0)
 	var rest := budget() - verbraucht()
 	Stil.symbol(ci, "muenze", schirm.get_center() + Vector2(0, -5), 1.0, Stil.GOLD)
-	Stil.schreibe_mittig(ci, schirm.get_center() + Vector2(0, 5), "frei" if ohne_budget else str(rest), Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN)
+	Stil.schreibe_mittig(ci, schirm.get_center() + Vector2(0, 5), tr("frei") if ohne_budget else str(rest), Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN)
 	# Kacheln
 	for i in Phantom.TYPEN.size():
 		_male_kachel(ci, i)
@@ -1369,7 +1368,7 @@ class Marken extends Node2D:
 			draw_arc(m, 22.0, 0.0, TAU, 32, Color("ef9f27"), 3.0)
 			draw_line(m + Vector2(-8, 0), m + Vector2(8, 0), Color("ef9f27"), 2.0)
 			draw_line(m + Vector2(0, -8), m + Vector2(0, 8), Color("ef9f27"), 2.0)
-			draw_string(schrift, m + Vector2(14, -14), "W%d" % nr, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fac775"))
+			draw_string(schrift, m + Vector2(14, -14), tr("W%d") % nr, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fac775"))
 
 
 ## Kriegsnebel für den Angreifer: Er sieht seine Zone, die Checkpoints und die Basis – und was seine Einheiten im

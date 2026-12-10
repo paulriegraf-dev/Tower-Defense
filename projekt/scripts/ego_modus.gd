@@ -243,12 +243,12 @@ func starten(p_spiel: Node) -> void:
 	if Touch.ohne_maus():
 		touch = EgoTouch.new(self)   # Handy – Stick, Wischen, Knöpfe
 		add_child(touch)
-		spiel.melde("Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen", 10.0)
+		spiel.melde(tr("Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen"), 10.0)
 		return
 	if kit != null:
-		spiel.melde("Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle" % Anfuehrer.name(brakk.fortschritt.anfuehrer), 10.0)
+		spiel.melde(tr("Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle") % Anfuehrer.name(brakk.fortschritt.anfuehrer), 10.0)
 		return
-	spiel.melde("Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle" + (" · Steuerung: Pausenmenü" if spiel.brakk_modus else " · [G] zurück"), 10.0)
+	spiel.melde(tr("Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü") if spiel.brakk_modus else tr("Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · [G] zurück"), 10.0)
 
 
 func beenden() -> void:
@@ -394,7 +394,7 @@ func _input(event: InputEvent) -> void:
 			ringwerk.hilfe_auf()   # im Übungsgelände für jeden Helden
 			get_viewport().set_input_as_handled()
 		elif OS.has_feature("web") and event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
-			spiel.melde("Lichtterminal schließen mit [F].", 2.5)   # das Pausenmenü läge unter dem Terminal
+			spiel.melde(tr("Lichtterminal schließen mit [F]."), 2.5)   # das Pausenmenü läge unter dem Terminal
 			get_viewport().set_input_as_handled()
 		return
 	if not _frei():
@@ -438,7 +438,7 @@ func _input(event: InputEvent) -> void:
 			if spiel.werkzeug != Karte.FREI:
 				# Bauen: nur in Reichweite – sonst geht der Klick nicht ans Spiel
 				if b.pressed and not _in_reichweite(karte.zelle_bei(ziel_welt())):
-					spiel.melde("Zu weit weg – geh näher heran (höchstens %d Felder)." % int(BAU_REICHWEITE), 2.5)
+					spiel.melde(tr("Zu weit weg – geh näher heran (höchstens %d Felder).") % int(BAU_REICHWEITE), 2.5)
 					get_viewport().set_input_as_handled()
 				return
 			_aktion("links", b.pressed)   # Belegung je Anführer (Brakk: Pistolen)
@@ -563,15 +563,15 @@ func _ist_ausbaubar(z: Vector2i) -> bool:
 
 func _gebaeude_name(z: Vector2i) -> String:
 	if karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
-		return str(Werte.TURMARTEN.get(karte.turm_art.get(z, "geschuetz"), {}).get("name", "Turm"))
+		return tr(str(Werte.TURMARTEN.get(karte.turm_art.get(z, "geschuetz"), {}).get("name", "Turm")))
 	match karte.inhalt(z):
 		Karte.BATTERIE:
-			return "Batterie"
+			return tr("Batterie")
 		Karte.GENERATOR:
-			return "Schildgenerator"
+			return tr("Schildgenerator")
 	if spiel.fabriken.has(z) and str(spiel.fabriken[z]["typ"]) == "pilot":
-		return "Batterie"
-	return "Fabrik"
+		return tr("Batterie")
+	return tr("Fabrik")
 
 
 ## die Tasten des gemeinsamen Sockels; was sie tun, sagt die Belegung des Anführers.
@@ -777,7 +777,7 @@ func _process(delta: float) -> void:
 	_liegt = false
 	if not is_instance_valid(brakk) or brakk.gefallen:
 		if is_instance_valid(spiel):
-			spiel.melde("Brakk ist gefallen – zurück in der Übersicht. Zur nächsten Runde steht er wieder.", 5.0)
+			spiel.melde(tr("Brakk ist gefallen – zurück in der Übersicht. Zur nächsten Runde steht er wieder."), 5.0)
 		beenden()
 		return
 	# Echtzeit direkt von der Uhr (das skalierte delta ist beim Einfrieren nicht verlässlich), höchstens 0,1 s je Bild
@@ -1332,7 +1332,7 @@ func _schiess() -> void:
 			_kill(g)
 			if tumble_ziel and BrakkFortschritt.gross(g):
 				_tumble_rest = 0.0   # großer Gegner gefallen – Rolle sofort wieder bereit
-				spiel.melde("Großer Gegner gefallen – Rolle wieder bereit!", 2.0)
+				spiel.melde(tr("Großer Gegner gefallen – Rolle wieder bereit!"), 2.0)
 				Ton.spiele(spiel, "ui-achievement", -6.0, 0.0, "alert")
 		if tumble_ziel:
 			_tumble_treffer_bild(g)
@@ -1705,7 +1705,7 @@ const GLYPHEN := {
 const LEISTE_TASTEN: Array[String] = ["shift", "Q", "rechts", "R", "X", "V", "E"]
 
 
-const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB"}
+const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB"}   # sprache: fest (Tastennamen, Kennung für Order24.FLUCHT_GESPERRT)
 
 
 ## Klein und immer sichtbar unten links, als Werteliste wie in anderen Spielen (Name links, Zahl rechts):
@@ -1718,7 +1718,7 @@ const WERTE_BLINK_MS := 700
 
 ## Kurzname eines Rings ohne „ring“ (Glutstrahl, Gel, Takt …).
 static func ring_kurz(ring: String) -> String:
-	return str(BrakkFortschritt.RINGE[ring]["name"]).trim_suffix("ring")
+	return Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])).trim_suffix(" Ring").trim_suffix("ring")   # sprache: fest (Endung des englischen Ringnamens)
 
 
 # ------------------------------------------------------------------ Platzhalter-Grafik aus Code
@@ -1900,7 +1900,7 @@ func _brakk_leiste(g: Vector2) -> void:
 	var abz := Rect2(x - 58.0, y - 6.0, 50.0, 40.0)
 	_bild.draw_rect(abz, Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(abz, Stil.GOLD, false, 2.0)
-	Stil.schreibe_mittig(_bild, abz.get_center() + Vector2(0, -8), "St.", 16, Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(_bild, abz.get_center() + Vector2(0, -8), tr("St.", "erfahrung"), 16, Stil.TEXT_BLASS)
 	Stil.schreibe_mittig(_bild, abz.get_center() + Vector2(0, 8), str(f.stufe), 22, Stil.GOLD)
 	# Leben
 	var anteil := clampf(brakk.leben / maxf(1.0, brakk.max_leben), 0.0, 1.0)
@@ -1925,11 +1925,11 @@ func _aufstieg_banner(g: Vector2) -> void:
 		var a := clampf(minf(f.aufstieg_zeit * 4.0, (3.5 - f.aufstieg_zeit) * 2.0), 0.0, 1.0)
 		var m := Vector2(g.x / 2.0, g.y * 0.26)
 		_bild.draw_rect(Rect2(m.x - 230.0, m.y - 32.0, 460.0, 80.0 + 22.0 * f.neu_frei.size()), Color(0.04, 0.05, 0.08, 0.6 * a))
-		Stil.schreibe_mittig(_bild, m, "STUFE %d" % f.stufe, 40, Color(Stil.GOLD, a))
-		var zeile := "+%d %% Schaden · +%d Leben" % [roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0), roundi(BrakkFortschritt.LEBEN_JE_STUFE)]
+		Stil.schreibe_mittig(_bild, m, tr("STUFE %d") % f.stufe, 40, Color(Stil.GOLD, a))
+		var zeile := tr("+%d %% Schaden · +%d Leben") % [roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0), roundi(BrakkFortschritt.LEBEN_JE_STUFE)]
 		Stil.schreibe_mittig(_bild, m + Vector2(0, 34), zeile, 18, Color(Stil.TEXT, a))
 		for i in f.neu_frei.size():
-			Stil.schreibe_mittig(_bild, m + Vector2(0, 58 + 22 * i), _t("Neu: " + BrakkFortschritt.faehigkeit_name(f.anfuehrer, f.neu_frei[i])), 20, Color(LICHT, a))
+			Stil.schreibe_mittig(_bild, m + Vector2(0, 58 + 22 * i), _t(tr("Neu: %s") % BrakkFortschritt.faehigkeit_name(f.anfuehrer, f.neu_frei[i])), 20, Color(LICHT, a))
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Tumble und Ladestrahl (18.11.)
@@ -1939,7 +1939,7 @@ func _darf(was: String) -> bool:
 	var f := brakk.fortschritt
 	if f == null or f.frei(was):
 		return true
-	spiel.melde(_t("%s gibt es ab Stufe %d." % [BrakkFortschritt.faehigkeit_name(f.anfuehrer, was), int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[was])]), 2.5)
+	spiel.melde(_t(tr("%s gibt es ab Stufe %d.") % [BrakkFortschritt.faehigkeit_name(f.anfuehrer, was), int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[was])]), 2.5)
 	return false
 
 
@@ -2002,10 +2002,10 @@ func _lanze_taste(gedrueckt: bool) -> void:
 		if _lanze >= 0.0 or _klettern >= 0.0 or not _darf("lanze"):
 			return
 		if _lanze_rest > 0.0:
-			spiel.melde("Ladestrahl wieder in %.0f s." % ceilf(_lanze_rest), 1.5)
+			spiel.melde(tr("Ladestrahl wieder in %.0f s.") % ceilf(_lanze_rest), 1.5)
 			return
 		if float(_gesperrt[0]) > 0.0 or float(_gesperrt[1]) > 0.0:
-			spiel.melde("Überhitzt – der Ladestrahl braucht beide Pistolen.", 1.5)
+			spiel.melde(tr("Überhitzt – der Ladestrahl braucht beide Pistolen."), 1.5)
 			return
 		_lanze = 0.0
 		BrakkHandbild.klang(spiel, "ladestrahl_laden", "tc-arc", -8.0)   # eigener Klang, sonst wie bisher
@@ -2159,10 +2159,10 @@ func _countdown_anzeige(g: Vector2) -> void:
 	var r := Rect2(m.x - 150.0, m.y - 18.0, 300.0, 36.0)
 	_bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(r, farbe, false, 2.0)
-	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), "Nächste Welle in %d s" % rest, 20, farbe)
+	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), tr("Nächste Welle in %d s") % rest, 20, farbe)
 	var anteil := clampf(_countdown / (COUNTDOWN_ERSTE if int(spiel.welle) <= 1 else COUNTDOWN), 0.0, 1.0)
 	_bild.draw_rect(Rect2(r.position + Vector2(4, r.size.y - 6), Vector2((r.size.x - 8.0) * anteil, 3)), farbe)
-	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), "[Enter] jetzt" if touch == null else "antippen: jetzt", 14, Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), tr("[Enter] jetzt") if touch == null else tr("antippen: jetzt"), 14, Stil.TEXT_BLASS)
 
 
 ## Order 24 – Restzeit, Phase und Gold oben in der Mitte.
@@ -2176,16 +2176,16 @@ func _order24_anzeige(g: Vector2) -> void:
 		# Uhr-Feld mit Phasen-Reiter, HQ-Einnahme und Kompassband (brakk_holo.gd)
 		var unten := anzeige.holo.uhrfeld(g)
 		if o.am_terminal(_fuss2d()) and (_terminal == null or not _terminal.visible):
-			Stil.schreibe_mittig(_bild, Vector2(m.x, unten + 8.0), "[F] Lichtterminal", 16, Stil.GOLD)
+			Stil.schreibe_mittig(_bild, Vector2(m.x, unten + 8.0), tr("[F] Lichtterminal"), 16, Stil.GOLD)
 		o.hud(_bild, g, self)
 		return
 	_bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(r, farbe, false, 2.0)
-	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), "Befehl 24 · %d:%02d" % [rest / 60, rest % 60], 20, farbe)
+	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), tr("Befehl 24 · %d:%02d") % [rest / 60, rest % 60], 20, farbe)
 	_bild.draw_rect(Rect2(r.position + Vector2(4, r.size.y - 6), Vector2((r.size.x - 8.0) * o.balken_anteil(), 3)), farbe)   # bis zum nächsten Ereignis
 	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), o.phase_text(), 14, Stil.TEXT_BLASS)   # nur die Phase (Budget steht im HUD)
 	if o.am_terminal(_fuss2d()) and (_terminal == null or not _terminal.visible):
-		Stil.schreibe_mittig(_bild, m + Vector2(0, 52), "[F] Lichtterminal", 16, Stil.GOLD)
+		Stil.schreibe_mittig(_bild, m + Vector2(0, 52), tr("[F] Lichtterminal"), 16, Stil.GOLD)
 	o.hud(_bild, g, self)   # Befehl 24 – Sprengladungen, In Deckung, Sabotage (order24.gd)
 
 
@@ -2210,7 +2210,7 @@ func _heize(seite: int) -> void:
 		_gesperrt[seite] = HITZE_SPERRE
 		_trauma = minf(1.0, _trauma + 0.12)
 		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
-		spiel.melde("Überhitzt! %s Pistole kühlt ab." % ("Linke" if seite == 0 else "Rechte"), 1.2)
+		spiel.melde(tr("Überhitzt! Linke Pistole kühlt ab.") if seite == 0 else tr("Überhitzt! Rechte Pistole kühlt ab."), 1.2)
 		_zaehle("ueberhitzt")   # Run-Protokoll
 
 
@@ -2225,7 +2225,7 @@ func _heize_geteilt(seite: int, mal: float) -> void:
 		_abkuehl_tick = 0.0
 		_trauma = minf(1.0, _trauma + 0.12)
 		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
-		spiel.melde("Überhitzt! Beide Pistolen kühlen ab.", 1.2)
+		spiel.melde(tr("Überhitzt! Beide Pistolen kühlen ab."), 1.2)
 		_zaehle("ueberhitzt")   # Run-Protokoll
 
 
@@ -2291,14 +2291,14 @@ func _hitze_anzeige(m: Vector2, px: float) -> void:
 ## Was Fabriken im Feld eines Rings auf Stufe `st` bauen, kurz (für Terminal und Meldung).
 func _ring_fabrik_text(ring: String, st: int) -> String:
 	var truppe := str(BrakkFortschritt.RINGE[ring]["truppe"])
-	var name := str(Werte.EINHEITEN[truppe]["name"]) + (" −25 % Schaden" if ring == "plasmagel" else "")   # Gel-Feld gedämpft
+	var name := tr(str(Werte.EINHEITEN[truppe]["name"])) + (tr(" −25 % Schaden") if ring == "plasmagel" else "")   # Gel-Feld gedämpft
 	match st:
 		1:
-			return "%s (St. 1: +20 %% Leben)" % name
+			return tr("%s (St. 1: +20 %% Leben)") % name
 		2:
-			return "%s (St. 2: stärker)" % name
+			return tr("%s (St. 2: stärker)") % name
 		_:
-			return "%s (St. 3: %s)" % [name, str(Werte.STUFE_3[truppe][ring]["name"])]
+			return tr("%s (St. 3: %s)") % [name, tr(str(Werte.STUFE_3[truppe][ring]["name"]))]
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Lichtanker [Q] (18.11.)
@@ -2553,9 +2553,9 @@ func _einbruch_bild(g: Vector2) -> void:
 	var oben := g.y * 0.25   # unter dem Wellen-Countdown
 	_bild.draw_rect(Rect2(Vector2(g.x * 0.2, oben), Vector2(g.x * 0.6, bh)), Color(0.15, 0.03, 0.0, 0.88 * a))
 	_bild.draw_rect(Rect2(Vector2(g.x * 0.2, oben), Vector2(g.x * 0.6, bh)), Color(EINBRUCH_FARBE, 0.9 * a), false, 3.0)
-	var titel := "EINBRUCH IN DEINE BASIS!" + (" ×%d" % _einbruch_zahl if _einbruch_zahl > 1 else "")
+	var titel := tr("EINBRUCH IN DEINE BASIS!") + (" ×%d" % _einbruch_zahl if _einbruch_zahl > 1 else "")
 	Stil.schreibe_mittig(_bild, Vector2(g.x / 2.0, oben + bh * 0.38), titel, 30, Color(1.0, 0.75, 0.3, a * puls))
-	Stil.schreibe_mittig(_bild, Vector2(g.x / 2.0, oben + bh * 0.78), "−%d Leben · noch %d" % [_einbruch_zahl, int(spiel.leben)], 18, Color(1, 1, 1, 0.9 * a))
+	Stil.schreibe_mittig(_bild, Vector2(g.x / 2.0, oben + bh * 0.78), tr("−%d Leben · noch %d") % [_einbruch_zahl, int(spiel.leben)], 18, Color(1, 1, 1, 0.9 * a))
 	# Pfeil am Bildrand Richtung Basis (wie die Trefferbögen in _gefahr_bild)
 	if not is_instance_valid(brakk):
 		return
@@ -2749,11 +2749,11 @@ func _sieg_bild(g: Vector2) -> void:
 	var m := Vector2(g.x / 2.0, g.y * 0.32)
 	Stil.ebene = Transform2D(0.0, Vector2.ONE * pop, 0.0, m)   # Texte wandern mit der Skalierung mit
 	_bild.draw_set_transform_matrix(Stil.ebene)
-	Stil.schreibe_mittig(_bild, Vector2(3, 4), "SIEG", 96, Color(0, 0, 0, 0.6))
-	Stil.schreibe_mittig(_bild, Vector2.ZERO, "SIEG", 96, Stil.GOLD)
+	Stil.schreibe_mittig(_bild, Vector2(3, 4), tr("SIEG"), 96, Color(0, 0, 0, 0.6))
+	Stil.schreibe_mittig(_bild, Vector2.ZERO, tr("SIEG"), 96, Stil.GOLD)
 	Stil.ebene = Transform2D.IDENTITY
 	_bild.draw_set_transform_matrix(Transform2D.IDENTITY)
-	Stil.schreibe_mittig(_bild, m + Vector2(0, 78), str(_sieg_bericht.get("unterzeile", "Das HQ der Myriaden ist gefallen.")), 24, Color(Stil.TEXT, x))   # Befehl 24 mit eigener Zeile
+	Stil.schreibe_mittig(_bild, m + Vector2(0, 78), BrakkSieg.bericht_satz(str(_sieg_bericht.get("unterzeile", "Das HQ der Myriaden ist gefallen."))), 24, Color(Stil.TEXT, x))   # Befehl 24 mit eigener Zeile
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Respawn (19.11.)
@@ -2777,7 +2777,7 @@ func _wieder_da() -> void:
 	lichtwerk._lichtplattform()
 	_trauma = minf(1.0, _trauma + 0.3)
 	Ton.spiele(spiel, "treppe", -4.0, 0.0, "alert")
-	spiel.melde("%s ist zurück – an der Basis." % Anfuehrer.name(anfuehrer()), 2.5)
+	spiel.melde(tr("%s ist zurück – an der Basis.") % Anfuehrer.name(anfuehrer()), 2.5)
 	if kit != null:
 		kit.wieder_da()
 
@@ -2787,7 +2787,7 @@ func _respawn_bild(g: Vector2) -> void:
 	if not _liegt:
 		return
 	var m := Vector2(g.x / 2.0, g.y * 0.42)
-	var text := "Gefallen – zurück an der Basis in %d s" % ceili(maxf(_respawn, 0.0)) if spiel.phase == 1 else "Gefallen – zur nächsten Runde wieder da"
+	var text := tr("Gefallen – zurück an der Basis in %d s") % ceili(maxf(_respawn, 0.0)) if spiel.phase == 1 else tr("Gefallen – zur nächsten Runde wieder da")
 	_bild.draw_rect(Rect2(m.x - 260.0, m.y - 30.0, 520.0, 64.0), Color(0.04, 0.05, 0.08, 0.7))
 	Stil.schreibe_mittig(_bild, m - Vector2(0, 8), text, 24, Stil.ROT)
 	var anteil := clampf(1.0 - _respawn / BrakkFortschritt.RESPAWN_SEK, 0.0, 1.0)

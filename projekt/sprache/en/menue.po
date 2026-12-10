@@ -1,0 +1,1773 @@
+# Englisch - Menü und HUD, Block B3 (Startmenü, HUD, Fabrikmenü, Erfolge, Tipps, Ladebild …).
+# Gemeinsame Wörter stehen in gemeinsam.po und werden hier nicht noch einmal angelegt.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Startmenü (startmenue.gd)
+
+msgid "%d online"
+msgstr "%d online"
+
+msgid "%s (eigene)"
+msgstr "%s (own)"
+
+msgid "%s, Runde %d (%s)"
+msgstr "%s, Round %d (%s)"
+
+msgid "%s: Am Handy noch nicht spielbar."
+msgstr "%s: Not playable on phones yet."
+
+msgid "(noch keiner)"
+msgstr "(none yet)"
+
+msgid "20 Runden gegen die Myriaden in der Ego-Sicht."
+msgstr "20 rounds vs. the Myriaden in first person."
+
+msgid "ALS ANGREIFER"
+msgstr "AS ATTACKER"
+
+msgid "ALS VERTEIDIGER"
+msgstr "AS DEFENDER"
+
+msgid "ANFÜHRER FÜR DEN BRAKK-MODUS"
+msgstr "LEADER FOR BRAKK MODE"
+
+msgid "ANFÜHRER WÄHLEN"
+msgstr "CHOOSE LEADER"
+
+msgid "ANGRIFFE"
+msgstr "ATTACKS"
+
+msgid "ANGRIFFS-ELO"
+msgstr "ATTACK ELO"
+
+msgid "Alles frei, nichts zählt. Oder bau ein eigenes Szenario."
+msgstr "All unlocked, nothing counts. Or build your own scenario."
+
+msgid "Am Handy noch nicht spielbar"
+msgstr "Not playable on phones yet"
+
+msgid "Andere Karten, Modifikatoren, fünf besondere Lagen."
+msgstr "Other maps, modifiers, five special setups."
+
+msgid "Anführer: %s"
+msgstr "Leader: %s"
+
+msgid "Angreifen"
+msgstr "Attack"
+
+msgid "Angreifen: Du planst Wellen gegen einen fremden Bau. Verteidigen: Du hältst gegen einen fremden Angriff."
+msgstr "Attack: You plan waves against another player's base. Defend: You hold against another player's attack."
+
+msgid "BESTE ANGRIFFE"
+msgstr "TOP ATTACKS"
+
+msgid "BRAKK-MODUS"
+msgstr "BRAKK MODE"
+
+msgid "BUDGET"
+msgstr "BUDGET"
+
+msgid "Basis fest"
+msgstr "Fixed base"
+
+msgid "Basis zufällig"
+msgstr "Random base"
+
+msgid "Befehl 24 schaltest du frei, wenn du Classic bis Runde 20 gewinnst."
+msgstr "Win Classic through Round 20 to unlock Order 24."
+
+msgid "Befehl 24 · Standardwerte"
+msgstr "Order 24 · Defaults"
+
+msgid "Belohnung: %s"
+msgstr "Reward: %s"
+
+msgid "Beste Elo"
+msgstr "Best Elo"
+
+msgid "Bestes"
+msgstr "Best"
+
+msgid "Bestätigen"
+msgstr "Confirm"
+
+msgid "Beta-Test: vier Akte mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."
+msgstr "Beta test: four acts, each with one elite enemy type, extra squads and an act boss. If it gets through, you lose. No leaderboard or phantoms."
+
+msgid "Bild %d/%d"
+msgstr "Pic %d/%d"
+
+msgid "Bisher: Runde %d von %d"
+msgstr "So far: Round %d of %d"
+
+msgid "Bitte einen Namen mit Buchstaben oder Ziffern."
+msgstr "Please use letters or digits in the name."
+
+msgid "Bitte gib zuerst einen Namen ein."
+msgstr "Please enter a name first."
+
+msgid "Boss-Arena (Beta-Test)"
+msgstr "Boss Arena (Beta Test)"
+
+msgid "Brakk-Modus: Leben, Fähigkeiten und Schaden unten als Konsole oder an Brakks Händen."
+msgstr "Brakk Mode: HP, abilities and damage as a console below or on Brakk's hands."
+
+msgid "Bronze"
+msgstr "Bronze"
+
+msgid "Checkpoints fest"
+msgstr "Fixed checkpoints"
+
+msgid "Checkpoints gewürfelt"
+msgstr "Random checkpoints"
+
+msgid "Classic"
+msgstr "Classic"
+
+msgid "Code:"
+msgstr "Code:"
+
+msgid "DU"
+msgstr "YOU"
+
+msgid "Dein Angriff beginnt in Runde %d – die Verteidigung steht dann schon."
+msgstr "Your attack starts in Round %d. The defense is built by then."
+
+msgid "Dein Avatar"
+msgstr "Avatar"
+
+msgid "Dein Profil"
+msgstr "Profile"
+
+msgid "Dein Spitzname (bis %d Zeichen):"
+msgstr "Nickname (max. %d chars):"
+
+msgid "Deine Bilanz"
+msgstr "Summary"
+
+msgid "Deine Jäger aus Befehl 24"
+msgstr "Your Order 24 hunters"
+
+msgid "Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an."
+msgstr "Your defense stays behind as a phantom. Attack the others'."
+
+msgid "Deine letzte Partie ist nicht beendet – du kannst sie fortsetzen."
+msgstr "Your last game isn't finished. You can resume it."
+
+msgid "Deine unterbrochene Partie"
+msgstr "Your interrupted game"
+
+msgid "Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben."
+msgstr "War through Brakk's eyes. Classic: 20 rounds. Order 24: survive alone."
+
+msgid "Der Krieg aus Brakks Augen."
+msgstr "War through Brakk's eyes."
+
+msgid "Der Technoclan hat sich gegen Brakk gewandt: allein überleben."
+msgstr "The Technoclan has turned on Brakk: survive alone."
+
+msgid "Die Meistgesuchten sind vergessen."
+msgstr "The Most Wanted are forgotten."
+
+msgid "Die Partie brach zweimal kurz nach dem Fortsetzen ab – bitte selbst wählen (Fortsetzen ganz oben)."
+msgstr "The game crashed twice right after resuming. Please choose yourself (Resume at the top)."
+
+msgid "Die Perks gelten ab Runde 1."
+msgstr "Perks apply from Round 1."
+
+msgid "Die Seite wurde neu geladen – deine Partie kannst du fortsetzen."
+msgstr "The page was reloaded. You can resume your game."
+
+msgid "Die letzte Partie brach ohne Ende ab: %s – die Seite wurde neu geladen."
+msgstr "The last game ended abruptly: %s. The page was reloaded."
+
+msgid "Die letzte Partie brach ohne Ende ab: %s."
+msgstr "The last game ended abruptly: %s."
+
+msgid "Dieser Held ist noch gesperrt"
+msgstr "This hero is still locked"
+
+msgid "Draufsicht · Verteidigung"
+msgstr "Top-Down · Defense"
+
+msgid "Du spielst auf einem Touchgerät. Ändern kannst du das jederzeit unter Einstellungen → Grafik."
+msgstr "You're on a touch device. You can change this anytime under Settings → Graphics."
+
+msgid "Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System."
+msgstr "You play the leader in first person. Rings are everyone's build system."
+
+msgid "Duelle gewonnen"
+msgstr "Duels won"
+
+msgid "EIGENE KARTE"
+msgstr "CUSTOM MAP"
+
+msgid "Ego-Sicht · Befehl 24"
+msgstr "First Person · Order 24"
+
+msgid "Ego-Sicht · Brakk-Modus"
+msgstr "First Person · Brakk Mode"
+
+msgid "Eigene Karte laden"
+msgstr "Load Custom Map"
+
+msgid "Eigene: %s"
+msgstr "Custom: %s"
+
+msgid "Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an."
+msgstr "A phantom is a recording of a real player: Your base stays behind, others attack it, and you attack theirs."
+
+msgid "Elitewellen (Beta)"
+msgstr "Elite Waves (Beta)"
+
+msgid "Enter bestätigt · bis 16 Zeichen"
+msgstr "Enter confirms · max. 16 chars"
+
+msgid "Erst Classic gewinnen (Runde 20) – dann geht es weiter …"
+msgstr "Win Classic first (Round 20), then it continues …"
+
+msgid "Fortsetzen ganz oben."
+msgstr "Resume is at the top."
+
+msgid "GEGNER BESIEGT"
+msgstr "ENEMIES KILLED"
+
+msgid "GESPERRT"
+msgstr "LOCKED"
+
+msgid "GRÖSSE"
+msgstr "SIZE"
+
+msgid "Gegner: %s"
+msgstr "Enemy: %s"
+
+msgid "Gehalten"
+msgstr "Held"
+
+msgid "Geknackt"
+msgstr "Cracked"
+
+msgid "Gelände"
+msgstr "Terrain"
+
+msgid "Geräusche: %s"
+msgstr "Sounds: %s"
+
+msgid "Gesamtübersicht"
+msgstr "Full Overview"
+
+msgid "Gesamtübersicht oder Brakk-Modus"
+msgstr "Full overview or Brakk Mode"
+
+msgid "Gesicht"
+msgstr "Face"
+
+msgid "Greife den Bau eines anderen Spielers an"
+msgstr "Attack another player's base"
+
+msgid "HD-2D"
+msgstr "HD-2D"
+
+msgid "Hangar"
+msgstr "Hangar"
+
+msgid "Herausforderung: %s"
+msgstr "Challenge: %s"
+
+msgid "HÄUFIGSTER TITEL"
+msgstr "TOP TITLE"
+
+msgid "Höchster Rang"
+msgstr "Top Rank"
+
+msgid "INFO"
+msgstr "INFO"
+
+msgid "Im Pool: %s · %s"
+msgstr "In pool: %s · %s"
+
+msgid "Importiert: %s"
+msgstr "Imported: %s"
+
+msgid "Jeder Lauf zählt für deine Elo: gegen Stärkere zu gewinnen bringt mehr. Die ersten 5 Läufe sind deine Einstufung – so lange ist dein Rang vorläufig."
+msgstr "Every run counts for your Elo: beating stronger players earns more. Your first 5 runs are your placement, so your rank is provisional until then."
+
+msgid "KARTE"
+msgstr "MAP"
+
+msgid "KIT"
+msgstr "KIT"
+
+msgid "KLICKEN ZUM STARTEN"
+msgstr "CLICK TO START"
+
+msgid "Karte öffnen ▸"
+msgstr "Open card ▸"
+
+msgid "Karte: %s"
+msgstr "Map: %s"
+
+msgid "Klassisch"
+msgstr "Classic"
+
+msgid "Klick lauter, Rechtsklick leiser · auch ← →"
+msgstr "Click louder, right click softer · ← →"
+
+msgid "Klick: weiter · Rechtsklick: zurück"
+msgstr "Click: next · right click: back"
+
+msgid "Kopf"
+msgstr "Head"
+
+msgid "Körper"
+msgstr "Body"
+
+msgid "LEBEN"
+msgstr "LIVES"
+
+msgid "LIEBLINGSEINHEIT"
+msgstr "TOP UNIT"
+
+msgid "LIEBLINGSRING"
+msgstr "TOP RING"
+
+msgid "LIEBLINGSTURM"
+msgstr "TOP TOWER"
+
+msgid "Letzter Sieg"
+msgstr "Last Victory"
+
+msgid "Los geht's"
+msgstr "Let's Go"
+
+msgid "Menü: Maus oder ↑ ↓ wählen, Enter bestätigt, Esc zurück. Im Spiel stehen alle Tasten in der Übersicht [I]. Eine eigene Belegung folgt."
+msgstr "Menu: mouse or ↑ ↓ to choose, Enter confirms, Esc goes back. In game, all keys are in the Overview [I]. Custom bindings will follow."
+
+msgid "Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome."
+msgstr "With elite waves (Beta). No leaderboard or phantoms."
+
+msgid "Mit Tutorial."
+msgstr "+ Tutorial."
+
+msgid "Musik: %s"
+msgstr "Music: %s"
+
+msgid "NACHTEILE"
+msgstr "CONS"
+
+msgid "Name: %s"
+msgstr "Name: %s"
+
+msgid "Neuer Bericht: dein Phantom war im Einsatz."
+msgstr "New report: your phantom saw action."
+
+msgid "Nimm selbst das Gewehr in die Hand – der Krieg aus Brakks Augen. In Classic hältst du 20 Runden in der Ego-Sicht, in Befehl 24 kämpfst du allein ums Überleben."
+msgstr "Take up the rifle yourself: the war through Brakk's eyes. In Classic you hold out for 20 rounds in first person, in Order 24 you fight alone to survive."
+
+msgid "Noch kein Angriff da: Greife zuerst selbst einmal als Angreifer an."
+msgstr "No attack yet: attack once yourself as the attacker first."
+
+msgid "Noch kein Phantom da: Gewinne eine Partie, dann wird dein Bau zum ersten Phantom."
+msgstr "No phantom yet: win a game and your base becomes the first phantom."
+
+msgid "Noch kein Sieg mit %s."
+msgstr "No win with %s yet."
+
+msgid "Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern."
+msgstr "None yet. Save in the editor (Sandbox → Build Scenario → Scenarios) from the Order 24 template."
+
+msgid "Nächster Rang: %s bei %d Siegen"
+msgstr "Next rank: %s at %d victories"
+
+msgid "Ohne Rangliste und Phantome"
+msgstr "No leaderboard or phantoms"
+
+msgid "PARTIEN"
+msgstr "GAMES"
+
+msgid "PERKS"
+msgstr "PERKS"
+
+msgid "PHANTOM-MODUS"
+msgstr "PHANTOM MODE"
+
+msgid "PHANTOME"
+msgstr "PHANTOMS"
+
+msgid "Partie wird fortgesetzt"
+msgstr "Resuming game"
+
+msgid "Phantom wird geladen …"
+msgstr "Loading phantom …"
+
+msgid "Phantome, Elo und Rangliste in 20 Sekunden"
+msgstr "Phantoms, Elo and leaderboard in 20 s"
+
+msgid "Platz %d"
+msgstr "Rank %d"
+
+msgid "Platz %d in der Rangliste"
+msgstr "Rank %d overall"
+
+msgid "Quote"
+msgstr "Rate"
+
+msgid "RANGLISTE"
+msgstr "RANKING"
+
+msgid "RUNDEN"
+msgstr "ROUNDS"
+
+msgid "Rekord: Runde %d"
+msgstr "Record: Round %d"
+
+msgid "SIEGE"
+msgstr "WINS"
+
+msgid "SPIELER"
+msgstr "PLAYERS"
+
+msgid "SPIELER-ELO"
+msgstr "PLAYER ELO"
+
+msgid "SPIELERKARTE"
+msgstr "PLAYER CARD"
+
+msgid "SZENARIO"
+msgstr "SCENARIO"
+
+msgid "Sandbox"
+msgstr "Sandbox"
+
+msgid "Sandbox spielen"
+msgstr "Play Sandbox"
+
+msgid "Schwierigkeit"
+msgstr "Difficulty"
+
+msgid "Schüsse nur nah herangezoomt · ← →"
+msgstr "Shots only when zoomed in · ← →"
+
+msgid "Silber"
+msgstr "Silver"
+
+msgid "So funktioniert's"
+msgstr "How It Works"
+
+msgid "Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."
+msgstr "Sonde 7 shows you everything, then it's on to the real game."
+
+msgid "Spieler"
+msgstr "Player"
+
+msgid "Spielstil"
+msgstr "Style"
+
+msgid "Stelle Brakk einmal in einer Partie auf"
+msgstr "Deploy Brakk once in a game"
+
+msgid "Stärkste"
+msgstr "Best"
+
+msgid "Szenario bauen"
+msgstr "Build Scenario"
+
+msgid "THEMA"
+msgstr "THEME"
+
+msgid "TIPPEN ZUM STARTEN"
+msgstr "TAP TO START"
+
+msgid "Tasten und Maus im Überblick."
+msgstr "Keys and mouse at a glance."
+
+msgid "Testmodus: ein Boss, direkt im Kampfplatz"
+msgstr "Test mode: a boss in the battleground"
+
+msgid "Tippen zum Weiterspielen"
+msgstr "Tap to keep playing"
+
+msgid "Tritt gegen den Angriff eines anderen Spielers an"
+msgstr "Face another player's attack"
+
+msgid "VERTEIDIGUNG"
+msgstr "DEFENSE"
+
+msgid "VERTEIDIGUNGEN"
+msgstr "DEFENSES"
+
+msgid "VERTEIDIGUNGS-ELO"
+msgstr "DEFENSE ELO"
+
+msgid "Verstanden"
+msgstr "Got It"
+
+msgid "Verteidige das HQ. 20 Runden."
+msgstr "Defend the HQ. 20 rounds."
+
+msgid "Verteidigen"
+msgstr "Defend"
+
+msgid "Verteidigungen"
+msgstr "Defenses"
+
+msgid "Vogelperspektive (empfohlen)"
+msgstr "Top-Down (recommended)"
+
+msgid "Vollbild: %s"
+msgstr "Fullscreen: %s"
+
+msgid "Weitere Sprachen folgen."
+msgstr "More languages to come."
+
+msgid "Wie sollen dich andere Spieler sehen? Der Name steht an deinen Phantomen und in der Rangliste."
+msgstr "How should other players see you? The name appears on your phantoms and the leaderboard."
+
+msgid "Würfeln"
+msgstr "Shuffle"
+
+msgid "Zeig auf ein Symbol."
+msgstr "Point at an icon."
+
+msgid "Ziel"
+msgstr "Goal"
+
+msgid "Zufall"
+msgstr "Random"
+
+msgid "Zum Hauptmenü"
+msgstr "To Main Menu"
+
+msgid "[F11] Vollbild – im Fenster wird es eng"
+msgstr "[F11] Fullscreen: more room"
+
+msgid "auch mit [F11]"
+msgstr "or [F11]"
+
+msgid "beste %d"
+msgstr "best %d"
+
+msgid "bis 16 Zeichen · Buchstaben oder Ziffern"
+msgstr "max. 16 characters · letters or digits"
+
+msgid "die fünf Besten der Rangliste"
+msgstr "the top five ranked"
+
+msgid "du"
+msgstr "you"
+
+msgid "eigene Karte mit Gelände, Regeln und Wellen"
+msgstr "custom map with terrain, rules and waves"
+
+msgid "ein versteckter Erfolg."
+msgstr "a hidden achievement."
+
+msgid "freies Feld"
+msgstr "open field"
+
+msgid "fünf besondere Lagen (Belagert, Zange, Alarmstart …)"
+msgstr "five special setups (Besieged, Pincer …)"
+
+msgid "gehalten"
+msgstr "held"
+
+msgid "gilt ab der nächsten Partie"
+msgstr "applies from next game"
+
+msgid "im Brakk-Modus"
+msgstr "in Brakk Mode"
+
+msgid "irgendein Phantom aus dem Pool"
+msgstr "any phantom from the pool"
+
+msgid "lädt …"
+msgstr "loading …"
+
+msgid "läuft am Handy flüssig und braucht wenig Speicher"
+msgstr "runs smoothly on phones and needs little memory"
+
+msgid "neu"
+msgstr "new"
+
+msgid "noch kein Angriff in der Liste"
+msgstr "no attack on the list yet"
+
+msgid "noch kein Lauf"
+msgstr "no run yet"
+
+msgid "noch kein Lauf als Angreifer"
+msgstr "no run as attacker yet"
+
+msgid "noch kein Lauf als Verteidiger"
+msgstr "no run as defender yet"
+
+msgid "noch kein Platz in der Liste"
+msgstr "not on the list yet"
+
+msgid "noch keine Angriffe hinterlegt"
+msgstr "no attacks stored yet"
+
+msgid "noch keine Phantome hinterlegt"
+msgstr "no phantoms stored yet"
+
+msgid "noch keine Verteidigung in der Liste"
+msgstr "no defense on the list yet"
+
+msgid "noch leer"
+msgstr "empty"
+
+msgid "noch niemand – sei der Erste"
+msgstr "nobody yet. Be the first"
+
+msgid "oder Enter drücken"
+msgstr "or press Enter"
+
+msgid "schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze"
+msgstr "prettier, needs lots of video memory. Phones often crash"
+
+msgid "unendlich Budget, alle Bauwerke ab Runde 1"
+msgstr "endless budget, everything from Round 1"
+
+msgid "von"
+msgstr "by"
+
+msgid "vorläufig – %d von %d Läufen"
+msgstr "provisional: %d of %d runs"
+
+msgid "wie „Spielen“ – zählt für Rangliste und Phantome"
+msgstr "like \"Play\", ranked, makes phantoms"
+
+msgid "zufällige Kombination"
+msgstr "random combination"
+
+msgid "zum Ändern klicken"
+msgstr "click to change"
+
+msgid "zählt nicht für Rangliste und Phantome"
+msgstr "no leaderboard or phantoms"
+
+msgid "Übernehmen"
+msgstr "Apply"
+
+msgid "Überstehe Runde 20"
+msgstr "Survive Round 20"
+
+msgid "Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal"
+msgstr "Training Ground: try everything, no risk. Help at the Light Terminal"
+
+msgid "Grafik für dein Gerät"
+msgstr "Device Graphics"
+
+msgid "Name, Statistik und Erfolge"
+msgstr "Name, stats, achievements"
+
+msgid "Gegner, Truppen, Bauten, Regeln"
+msgstr "Enemies, troops, builds, rules"
+
+msgid "Vollbild, Ton, Steuerung, Sprache"
+msgstr "Screen, sound, controls, language"
+
+msgid "Spiel schließen"
+msgstr "Close game"
+
+msgid "Name, Statistik und Erfolge."
+msgstr "Name, stats, achievements."
+
+msgid "Gegner, Truppen, Bauten und Regeln."
+msgstr "Enemies, troops, builds, rules."
+
+msgid "Vollbild, Ton, Steuerung und Sprache."
+msgstr "Screen, sound, controls, language."
+
+msgid "Das Spiel schließen."
+msgstr "Close the game."
+
+msgid "Alt"
+msgstr "Old"
+
+msgid "Ausblick"
+msgstr "Vista"
+
+msgid "Klippe"
+msgstr "Cliff"
+
+msgid "Klippe 2"
+msgstr "Cliff 2"
+
+msgid "Fels"
+msgstr "Rock"
+
+msgid "Wasser"
+msgstr "Water"
+
+msgid "Minen"
+msgstr "Mines"
+
+msgid "Mauern"
+msgstr "Walls"
+
+msgid "NAME"
+msgstr "NAME"
+
+msgid "LÄUFE"
+msgstr "RUNS"
+
+msgid "BESTER"
+msgstr "BEST"
+
+msgid "GEHALTEN"
+msgstr "HELD"
+
+msgid "DUELLE"
+msgstr "DUELS"
+
+msgid "ELO"
+msgstr "ELO"
+
+msgid "Platz nach Elo"
+msgstr "Rank by Elo"
+
+msgid "Wer dahintersteckt (bei Phantomen mit Anführer)"
+msgstr "Who is behind it (phantoms with leader)"
+
+msgid "Gespielte Phantom-Läufe – bis 5 ist der Platz vorläufig"
+msgstr "Phantom runs played. Up to 5 the rank is provisional"
+
+msgid "Beste Wertung dieses Angriffs"
+msgstr "Best score of this attack"
+
+msgid "So oft hat die Verteidigung gehalten"
+msgstr "How often the defense held"
+
+msgid "Duelle gegen echte Spieler – ab 5 in der Liste"
+msgstr "Duels against real players. Listed from 5"
+
+msgid "Stärke: gegen Stärkere gewinnen bringt mehr"
+msgstr "Skill: beating stronger players pays more"
+
+msgid "%d Angriff hinterlegt"
+msgid_plural "%d Angriffe hinterlegt"
+msgstr[0] "%d attack stored"
+msgstr[1] "%d attacks stored"
+
+msgid "%d Angriff online hinterlegt"
+msgid_plural "%d Angriffe online hinterlegt"
+msgstr[0] "%d attack online"
+msgstr[1] "%d attacks online"
+
+msgid "%d Angriff"
+msgid_plural "%d Angriffe"
+msgstr[0] "%d attack"
+msgstr[1] "%d attacks"
+
+msgid "%d Phantom hinterlegt"
+msgid_plural "%d Phantome hinterlegt"
+msgstr[0] "%d phantom stored"
+msgstr[1] "%d phantoms stored"
+
+msgid "%d Phantom online hinterlegt"
+msgid_plural "%d Phantome online hinterlegt"
+msgstr[0] "%d phantom online"
+msgstr[1] "%d phantoms online"
+
+msgid "%d Verteidigung"
+msgid_plural "%d Verteidigungen"
+msgstr[0] "%d defense"
+msgstr[1] "%d defenses"
+
+msgid "dein Phantom ist neu – noch %d Duell bis zur Liste"
+msgid_plural "dein Phantom ist neu – noch %d Duelle bis zur Liste"
+msgstr[0] "your phantom is new: %d more duel to the list"
+msgstr[1] "your phantom is new: %d more duels to the list"
+
+# Startmenü (startmenue.gd)
+
+# --- scripts/ui/einblendung.gd
+msgid "ACHTUNG"
+msgstr "WARNING"
+
+# --- scripts/ui/end_tafel.gd
+msgid "[←] [→] wählen  ·  [Enter] bestätigen"
+msgstr "[←] [→] select  ·  [Enter] confirm"
+
+# --- scripts/ui/zoomregler.gd
+msgid "Draufsicht / schräge Ansicht [V]"
+msgstr "Top-down / angled view [V]"
+
+msgid "Zoom (auch Mausrad)"
+msgstr "Zoom (mouse wheel)"
+
+# --- scripts/ui/hud.gd
+# Kacheln der Bauleiste (Tabelle KACHELN, übersetzt beim Zeichnen des Tipps)
+msgid "Erdwall"
+msgstr "Wall"
+
+msgid "Turm"
+msgstr "Tower"
+
+msgid "Tor"
+msgstr "Gate"
+
+msgid "Wallpanzer"
+msgstr "Wall Armor"
+
+msgid "MG-Nest"
+msgstr "MG Nest"
+
+msgid "Klick auf ein freies Feld: Einzelwall und PliPlop in einem. Steht allein, mehrere erlaubt."
+msgstr "Click a free tile: single wall and PliPlop in one. Stands alone, several allowed."
+
+msgid "Auf einen Erdwall mit zwei freien Nachbarwällen (in einer Mauer oder an einer Ecke)."
+msgstr "On a wall with two free neighboring walls (in a wall or at a corner)."
+
+# Kärtchen der Turmformen (_form_info)
+msgid "Zitadelle"
+msgstr "Citadel"
+
+msgid "Stufe %s"
+msgstr "Tier %s"
+
+msgid "Zitadelle %s"
+msgstr "Citadel %s"
+
+msgid "Funk"
+msgstr "Radio"
+
+msgid "Heil"
+msgstr "Heal"
+
+msgid "Freies Feld"
+msgstr "Free Tile"
+
+msgid "In der Mauer"
+msgstr "In a Wall"
+
+# Knöpfe oben rechts (Titel und Tipp, übersetzt beim Anzeigen)
+msgid "Menü [P]"
+msgstr "Menu [P]"
+
+msgid "Menü [Esc]"
+msgstr "Menu [Esc]"
+
+msgid "Pause, Neustart, Einstellungen"
+msgstr "Pause, restart, settings"
+
+msgid "Schadensliste [Tab]"
+msgstr "Damage List [Tab]"
+
+msgid "Wer wie viel Schaden macht"
+msgstr "Who deals how much damage"
+
+msgid "Mauerformen zum Nachbauen"
+msgstr "Wall shapes to copy"
+
+msgid "Taktikplaner [L]"
+msgstr "Tactics Planner [L]"
+
+msgid "Deine Welle planen"
+msgstr "Plan your wave"
+
+# Statusleiste, Welleninsel, Kacheln
+msgid "Zinsen +%d"
+msgstr "Interest +%d"
+
+msgid "Zinsen weg (Leck)"
+msgstr "Leak: no interest"
+
+msgid "Runde %d · endlos"
+msgstr "Round %d · endless"
+
+msgid "Bauzeit %d s"
+msgstr "Build %d s"
+
+msgid "Dein HQ hält %d/%d · Durchgang %d"
+msgstr "Your HQ: %d/%d · Pass %d"
+
+msgid "Zerstöre das HQ: %d/%d"
+msgstr "Destroy the HQ: %d/%d"
+
+msgid "Patt in %d s"
+msgstr "Draw in %d s"
+
+msgid "BOSS"
+msgstr "BOSS"
+
+msgid "ELITE"
+msgstr "ELITE"
+
+msgid "Leben ×%.1f"
+msgstr "HP ×%.1f"
+
+msgid "Wurf"
+msgstr "Throw"
+
+msgid "Plan des Angreifers: %s"
+msgstr "Attacker's plan: %s"
+
+msgid "folgt"
+msgstr "soon"
+
+msgid "Laden"
+msgstr "Shop"
+
+msgid "im Feld"
+msgstr "active"
+
+msgid "R in %d"
+msgstr "R in %d"
+
+msgid "max"
+msgstr "max"
+
+msgid "Verteidigung"
+msgstr "Defense"
+
+# Tipps
+msgid "Eliten und Bosse"
+msgstr "Elites, Bosses"
+
+msgid "Zinsen am Rundenende"
+msgstr "Round-End Interest"
+
+msgid "Neu"
+msgstr "New"
+
+msgid "NEU"
+msgstr "NEW"
+
+msgid "Tempo  [F]"
+msgstr "Speed  [F]"
+
+msgid "Im Brakk-Modus fest auf ×2."
+msgstr "Fixed at ×2 in Brakk Mode."
+
+msgid "Spielgeschwindigkeit: ×1 › ×2 › ×3 › ×1."
+msgstr "Game speed: ×1 › ×2 › ×3 › ×1."
+
+msgid "Startet deinen Angriff."
+msgstr "Starts your attack."
+
+msgid "Startet die nächste Welle."
+msgstr "Starts the next wave."
+
+msgid "Start  [Leertaste]"
+msgstr "Start  [Space]"
+
+msgid "Bauleiste [B]"
+msgstr "Build Bar [B]"
+
+msgid "noch unbekannt"
+msgstr "still unknown"
+
+msgid "Runde %d–%d: Eliten – %s"
+msgstr "Round %d–%d: Elites – %s"
+
+msgid "Runde %d–%d: Eliten – %s, Boss in Runde %d"
+msgstr "Round %d–%d: Elites – %s, boss in round %d"
+
+# Turmformen: Vorlage an der Maus, Hinweise am Feld, Tooltip der Kärtchen
+msgid "Zitadelle %s (%d Felder): Generator passt"
+msgstr "Citadel %s (%d tiles): generator fits"
+
+msgid "Zitadelle III erst ab Welle %d"
+msgstr "Citadel III from wave %d"
+
+msgid "%s: Form passt"
+msgstr "%s: shape fits"
+
+msgid "%s: %d Feld belegt"
+msgstr "%s: %d tile taken"
+
+msgid "%s: %d Felder belegt"
+msgstr "%s: %d tiles taken"
+
+msgid "%s: noch %d Erdwall"
+msgid_plural "%s: noch %d Erdwälle"
+msgstr[0] "%s: %d more wall"
+msgstr[1] "%s: %d more walls"
+
+msgid "Gehört schon einem Turm"
+msgstr "Belongs to a tower"
+
+msgid "Keine Turmform – [4]-Leiste zeigt die Formen"
+msgstr "No tower shape – [4] bar shows the shapes"
+
+msgid "%s – belegt diese Erdwälle"
+msgstr "%s – takes these walls"
+
+msgid "Klick = Vorlage an der Maus"
+msgstr "Click = template on cursor"
+
+msgid "Ring aus Erdwällen um freie Felder, Ecken egal. Der Generator steht innen. Klick wählt Stufe I, II, III."
+msgstr "Ring of walls around free tiles, corners optional. Generator goes inside. Click picks tier I, II, III."
+
+msgid "Klick auf ein freies Feld: Einzelwall und PliPlop in einem."
+msgstr "Click a free tile: single wall and PliPlop in one."
+
+msgid "Auf einen Erdwall mit zwei freien Nachbarwällen."
+msgstr "On a wall with two free neighboring walls."
+
+msgid "Auf einen Erdwall: %s."
+msgstr "On a wall: %s."
+
+msgid "Schraffierte Erdwälle gehören schon einem Turm und zählen für keinen anderen."
+msgstr "Hatched walls already belong to a tower and count for no other."
+
+msgid "Schleuder trifft hier!"
+msgstr "Catapult hits here!"
+
+# Pauls Aufträge
+msgid "%s · Pflicht"
+msgstr "%s · Must-do"
+
+msgid "erfüllt"
+msgstr "done"
+
+msgid "verfehlt"
+msgstr "failed"
+
+msgid "läuft"
+msgstr "live"
+
+# Start-Emblem
+msgid "Angriff"
+msgstr "Attack"
+
+msgid "Leer"
+msgstr "Space"
+
+# Wiedereinstieg im Web
+msgid "Klicken zum Fortsetzen"
+msgstr "Click to Resume"
+
+msgid "Maus und Vollbild werden wieder eingefangen"
+msgstr "Mouse and fullscreen are recaptured"
+
+# Pausenmenü (Einträge bleiben deutsch, übersetzt in Tafelknopf._draw)
+msgid "Nochmal angreifen"
+msgstr "Attack Again"
+
+msgid "Sicher? Nochmal tippen"
+msgstr "Sure? Tap again"
+
+msgid "Zurück in den Editor"
+msgstr "Back to Editor"
+
+msgid "Ansicht"
+msgstr "View"
+
+msgid "Draufsicht"
+msgstr "Top-Down"
+
+msgid "schräg"
+msgstr "angled"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Einlösen"
+msgstr "Redeem"
+
+# --- scripts/hd_ansicht.gd
+msgid "%s tanzt!"
+msgstr "%s dances!"
+
+msgid "Schräge Ansicht"
+msgstr "Angled View"
+
+msgid "Umrisse hinter Wällen: %s"
+msgstr "Outlines behind walls: %s"
+
+# --- scripts/schadensliste.gd
+msgid "Schaden in Runde %d"
+msgstr "Damage in Round %d"
+
+msgid "gesamt %d · [Tab] schließt"
+msgstr "total %d · [Tab] closes"
+
+msgid "Noch kein Schaden in dieser Runde."
+msgstr "No damage this round yet."
+
+msgid "%d Kills"
+msgstr "%d kills"
+
+msgid "gesamt %d"
+msgstr "total %d"
+
+msgid "%d Schaden/s"
+msgstr "%d DPS"
+
+msgid "Anteil"
+msgstr "Share"
+
+# --- scripts/sandboxleiste.gd
+msgid "fest"
+msgstr "fixed"
+
+msgid "rechts"
+msgstr "right"
+
+msgid "setzen"
+msgstr "place"
+
+msgid "Checkpoint-Route ab Runde 1"
+msgstr "Checkpoint route from round 1"
+
+msgid "Welle wie im Spiel"
+msgstr "Wave as in game"
+
+# --- scripts/touch.gd
+msgid "Sammeln"
+msgstr "Rally"
+
+msgid "Klettern"
+msgstr "Climb"
+
+msgid "Klonen"
+msgstr "Clone"
+
+msgid "Nochmal tippen = bauen"
+msgstr "Tap again = build"
+
+msgid "Bitte das Gerät quer halten"
+msgstr "Turn your device sideways"
+
+msgid "Pauls TD Battler ist fürs Querformat gebaut."
+msgstr "Pauls TD Battler is made for landscape."
+
+msgid "Vollbild am iPhone: im Browser auf „Teilen“ → „Zum Home-Bildschirm“, dann von dort starten."
+msgstr "Fullscreen on iPhone: browser \"Share\" → \"Add to Home Screen\", then start from there."
+
+# --- scripts/fabrikmenue.gd
+# KACHEL_NAMEN (nur die zweizeiligen; die einzeiligen sind die Namen aus werte.gd, Block B4)
+msgid "Panzer-\nknacker"
+msgstr "Armor\nBreaker"
+
+msgid "Sperr-\nfeuer"
+msgstr "Barrage\nFire"
+
+msgid "Feuer-\nleitung"
+msgstr "Fire\nControl"
+
+msgid "Späher\nfür Turm"
+msgstr "Tower\nScout"
+
+msgid "Rückstoß-\ndüse"
+msgstr "Recoil\nJet"
+
+msgid "Über-\nladung"
+msgstr "Over-\nload"
+
+msgid "Ioni-\nsierung"
+msgstr "Ioni-\nzation"
+
+msgid "Plasma-\nleitung"
+msgstr "Plasma\nConduit"
+
+msgid "Feuer-\nteam"
+msgstr "Fire\nTeam"
+
+msgid "Durch-\nschuss"
+msgstr "Piercing\nShot"
+
+msgid "Laser-\nstrahl"
+msgstr "Laser\nBeam"
+
+msgid "Ziel-\nmarkierung"
+msgstr "Target\nMark"
+
+# SCHLAGWORT, SCHLAGWORT_3 (Wort unter dem Kachelnamen)
+msgctxt "schlagwort"
+msgid "überall"
+msgstr "anywhere"
+
+msgctxt "schlagwort"
+msgid "Stellung"
+msgstr "Post"
+
+msgctxt "schlagwort"
+msgid "Verbund"
+msgstr "Linked"
+
+msgctxt "schlagwort"
+msgid "Boden"
+msgstr "Ground"
+
+# HALBSATZ (Plakette nach dem Kauf)
+msgid "Treffer senken den Panzer"
+msgstr "hits lower armor"
+
+msgid "stärker am selben Ziel"
+msgstr "builds on one target"
+
+msgid "Stellung: weiter, hält an"
+msgstr "Post: more range, pins"
+
+msgid "schießt mit dem Turm"
+msgstr "fires with the tower"
+
+msgid "jeder 4. Angriff doppelt"
+msgstr "every 4th attack double"
+
+msgid "härter, wirft zurück"
+msgstr "harder, knocks back"
+
+msgid "weiter, jeder 5. betäubt"
+msgstr "more range, 5th stuns"
+
+msgid "leiht dem Turm die Sicht"
+msgstr "lends tower its sight"
+
+msgid "weicht aus, oben weiter"
+msgstr "dodges, more range atop"
+
+msgid "seltener, mit Wucht"
+msgstr "slower, hits hard"
+
+msgid "Ziele nehmen mehr Schaden"
+msgstr "targets take more damage"
+
+msgid "Turmtreffer legen Pfützen"
+msgstr "tower hits leave puddles"
+
+msgid "Nahkämpfer, hält fest"
+msgstr "melee, holds foes"
+
+msgid "gemeinsam schneller"
+msgstr "faster together"
+
+msgid "Stellung: immer schneller"
+msgstr "Post: ever faster"
+
+msgid "trifft die ganze Linie"
+msgstr "hits the whole line"
+
+msgid "Strahl, der anwächst"
+msgstr "beam that grows"
+
+msgid "markiert den Stärksten"
+msgstr "marks the strongest"
+
+msgid "springt weiter"
+msgstr "bounces on"
+
+msgid "der Einschlag brennt nach"
+msgstr "impact keeps burning"
+
+msgid "Gel bremst stark"
+msgstr "gel slows hard"
+
+msgid "steigt in Formtürme"
+msgstr "climbs into towers"
+
+# Werte über die Partie
+msgid "%d Schaden · %d Kills"
+msgstr "%d damage · %d kills"
+
+msgid "%d gebremst"
+msgstr "%d slowed"
+
+msgid "%d geheilt"
+msgstr "%d healed"
+
+msgid "%d gerettet"
+msgstr "%d saved"
+
+msgid "%d instandgesetzt"
+msgstr "%d repaired"
+
+msgid "%d abgefangen"
+msgstr "%d blocked"
+
+msgid "%d Steine abgewehrt"
+msgstr "%d stones stopped"
+
+msgid "Gesamt: %s"
+msgstr "Total: %s"
+
+msgid "noch nichts"
+msgstr "nothing yet"
+
+msgid "%d Truppen · %d Schaden · %d Kills"
+msgstr "%d troops · %d damage · %d kills"
+
+# Abbauen (Brakk-Modus)
+msgid "Nochmal drücken zum Bestätigen (+%d)"
+msgstr "Press again to confirm (+%d)"
+
+msgid "Abbauen (+%d)"
+msgstr "Remove (+%d)"
+
+# Kacheln, Plakette, Tooltip
+msgid "Stufe %d – eine wählen"
+msgstr "Tier %d – pick one"
+
+msgid "Stufe %d"
+msgstr "Tier %d"
+
+msgid "Noch einmal tippen: kaufen"
+msgstr "Tap again: buy"
+
+# Schildgenerator
+msgid "Kuppel über der Zitadelle: Truppen darunter nehmen %d %% weniger Schaden, Steine prallen ab."
+msgstr "Dome over the citadel: troops below take %d%% less damage, stones bounce off."
+
+msgid "Kuppel aus: Der Ring ist offen."
+msgstr "Dome down: the ring is open."
+
+msgid "Ausbauen: Ring eine Kachel weiter nach außen ziehen, alten Ring abreißen – die Kuppel wächst mit (Stufe III ab Welle %d)."
+msgstr "Upgrade: draw the ring one tile further out, demolish the old one – the dome grows with it (Tier III from wave %d)."
+
+# Fabrik
+msgid "%s-Fabrik"
+msgstr "%s Factory"
+
+msgid "Erste"
+msgstr "First"
+
+msgid "Letzte"
+msgstr "Last"
+
+msgctxt "zielwahl"
+msgid "Stärkste"
+msgstr "Strong"
+
+msgid "Gruppe"
+msgstr "Group"
+
+msgctxt "zielwahl"
+msgid "Ziel"
+msgstr "Target"
+
+msgid "Stellungen: frei (ziehen = zuweisen)"
+msgstr "Posts: free (drag = assign)"
+
+msgid "Stellungen: %d zugewiesen"
+msgstr "Posts: %d assigned"
+
+msgid "Türme: keiner (ziehen = zuweisen)"
+msgstr "Towers: none (drag = assign)"
+
+msgid "Türme: %d besetzt"
+msgstr "Towers: %d manned"
+
+msgid "In der Welle gilt das Umstellen für die nächste Truppe."
+msgstr "During a wave, a switch applies to the next troop."
+
+msgid "Grund"
+msgstr "Base"
+
+msgid "Spezial"
+msgstr "Special"
+
+msgid "Stufe 1"
+msgstr "Tier 1"
+
+msgid "Stufe 2"
+msgstr "Tier 2"
+
+msgid "Stufe 4"
+msgstr "Tier 4"
+
+msgid "Fähigkeit"
+msgstr "Ability"
+
+msgid "Im Feld des Rings: baut %s auf Stufe %d."
+msgstr "In the Ring Field: builds %s at Tier %d."
+
+msgid "Brakk-Modus: keine Ausbauten. Ein Ringfeld (Lichtterminal an der Basis, [C] in der Bauphase) gibt Fabriken Truppe und Stufe."
+msgstr "Brakk Mode: no upgrades. A Ring Field (Light Terminal at the base, [C] in the build phase) gives factories troop and tier."
+
+msgid "Bleibt bei %s. %s"
+msgstr "Keeps %s. %s"
+
+msgid "Bleibt bei %s und hält drei statt zwei Truppen. Umstellen geht danach nicht mehr."
+msgstr "Keeps %s and holds three troops instead of two. No switching after that."
+
+msgid "Spezialisieren"
+msgstr "Specialize"
+
+msgid "Die Truppe wird zur Elite: %s, größer, golden."
+msgstr "Troop becomes an Elite: %s, bigger, golden."
+
+msgid "Braucht eine namhafte Truppe dieser Fabrik."
+msgstr "Needs a named troop from this factory."
+
+msgid "Elite: %s."
+msgstr "Elite: %s."
+
+msgid "Ausbauen geht nur zwischen den Wellen."
+msgstr "Upgrades only between waves."
+
+# Turm
+msgid "Schweigt gerade: Stütze fehlt oder lahmgelegt."
+msgstr "Silent: support wall missing or disabled."
+
+msgid "Hält %d Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende."
+msgstr "Takes %d damage from Myr Drones, then goes silent until the round ends."
+
+msgid "Wandel"
+msgstr "Morph"
+
+msgid "Stufe 2: %s"
+msgstr "Tier 2: %s"
+
+msgid "Stufe 4 – Verwandlung wählen:"
+msgstr "Tier 4 – pick a morph:"
+
+msgid "%s, hält mehr gegen Drohnen aus."
+msgstr "%s, holds out longer vs drones."
+
+msgid "Stufe 4: %s."
+msgstr "Tier 4: %s."
+
+msgid "Pilot: %s"
+msgstr "Pilot: %s"
+
+msgid "(ab Turm-Stufe %d)"
+msgstr "(needs Tower T%d)"
+
+msgid "Werkstatt %d: %s"
+msgstr "Workshop %d: %s"
+
+msgid "lahmgelegte Türme in der Mauer"
+msgstr "disabled towers in the wall"
+
+msgid "nur über Erdwälle, nie über den Gegnerweg"
+msgstr "only via walls, never over the enemy path"
+
+# MG-Stellung
+msgid "MG-Stellung"
+msgstr "MG Nest"
+
+msgid "Feuert in Stößen und kühlt dann ab. Die Truppe darin bringt ihre Art und ihre Stufe-2-Karte mit."
+msgstr "Fires in bursts, then cools down. The troop inside brings its type and its Tier 2 card."
+
+msgid "Schaden %s alle %s s · Reichweite %s. Die Werte hängen am Nest – jede Truppe darin schießt so."
+msgstr "Damage %s every %s s · Range %s. The nest sets these stats for any troop inside."
+
+msgid "Unbesetzt: Eine Truppe aus einer Fabrik muss hinauf."
+msgstr "Unmanned: a troop from a factory must climb up."
+
+msgid "Nest"
+msgstr "Nest"
+
+msgid "Sonder"
+msgstr "Special"
+
+# PliPlop 3cK
+msgid "Schaden %s alle %s s · Reichweite %s"
+msgstr "Damage %s every %s s · Range %s"
+
+msgid "Schießt wie die kopierte Truppe (70 %%) · Reichweite %s"
+msgstr "Fires like the copied troop (70%%) · Range %s"
+
+msgid "K.o. – steht nächste Runde wieder auf"
+msgstr "KO – back up next round"
+
+msgid "Leben %d / %d"
+msgstr "HP %d / %d"
+
+msgid "Schweigt gerade: lahmgelegt."
+msgstr "Silent: disabled."
+
+msgid "Pfad"
+msgstr "Path"
+
+msgid "Jetzt: %s"
+msgstr "Now: %s"
+
+msgid "Nebenpfad %s %d/%d: %s"
+msgstr "Side Path %s %d/%d: %s"
+
+msgid "Nebenpfad %s %d"
+msgstr "Side Path %s %d"
+
+msgid "Grundbatterie"
+msgstr "Base Battery"
+
+msgid "Schaden %s alle %s s · Fläche %s · Reichweite %s"
+msgstr "Damage %s every %s s · Area %s · Range %s"
+
+msgid "%d Piloten, %d bemannen sie"
+msgstr "%d pilots, %d crew it"
+
+msgid "Pfad wählen"
+msgstr "Pick Path"
+
+msgid "Nebenpfad %s %d (%s): %s"
+msgstr "Side Path %s %d (%s): %s"
+
+msgid "Nebenpfad %s %d: %s"
+msgstr "Side Path %s %d: %s"
+
+msgid "Schild neu ziehen"
+msgstr "Redraw Shield"
+
+msgid "Schild ziehen"
+msgstr "Draw Shield"
+
+msgid "Von Erdwall zu Erdwall, gerade. Steht nur, solange die Batterie voll bemannt und nicht ausgefallen ist."
+msgstr "From wall to wall, straight. Holds only while the battery is fully crewed and not disabled."
+
+# --- scripts/erfolge.gd
+# Einblendung: übersetzt wird beim Zeichnen (_male), Aufrufer geben deutschen Text.
+msgid "Brakk-Modus freigeschaltet – im Startmenü"
+msgstr "Brakk Mode unlocked – in the Main Menu"
+
+msgid "Unbekannter Code"
+msgstr "Unknown code"
+
+# LISTE: name, text, tipp (witzige Namen nach Glossar 8: Witz vor Wort)
+msgid "Formenlehre"
+msgstr "Formation Theory"
+
+msgid "Alle fünf Formtürme mindestens einmal gebaut."
+msgstr "Built all five Formation Towers at least once."
+
+msgid "Einsamer Posten"
+msgstr "Lone Sentry"
+
+msgid "Eine Truppe auf einem Wachposten erledigt einen Gegner."
+msgstr "A troop in a post takes out an enemy."
+
+msgid "Zurückgeholt"
+msgstr "Reclaimed"
+
+msgid "Einen eingenommenen Checkpoint zurückerobert."
+msgstr "Retook a captured checkpoint."
+
+msgid "Im letzten Moment"
+msgstr "Just in Time"
+
+msgid "Einen Sprenger erledigt, während er schon zündet."
+msgstr "Took out a Sapper already detonating."
+
+msgid "Doppelt hält besser"
+msgstr "Belt and Suspenders"
+
+msgid "Eine Panzerung hat einen Sprenger abgefangen."
+msgstr "Wall Armor stopped a Sapper."
+
+msgid "Aufgespießt"
+msgstr "Shish Kebab"
+
+msgid "Ein Lanzenstrahl erledigt vier Gegner auf einmal."
+msgstr "One lance beam takes out four enemies at once."
+
+msgid "Ein Heilturm holt eine gefallene Truppe zurück."
+msgstr "A Heal Tower brings back a fallen troop."
+
+msgid "Kuppelschlag"
+msgstr "Dome Sweet Dome"
+
+msgid "Eine Schildkuppel wehrt einen Stein ab."
+msgstr "A shield dome deflects a stone."
+
+msgid "Fester Platz"
+msgstr "Reserved Seat"
+
+msgid "Eine Stellung per Pfeil einer Fabrik zugewiesen."
+msgstr "Assigned a post to a factory by arrow."
+
+msgid "Sparfuchs"
+msgstr "Penny Pincher"
+
+msgid "In einer Runde mindestens 40 Zinsen kassiert."
+msgstr "Collected at least 40 interest in one round."
+
+msgid "Einen Gegner durch die Klonmaschine geschickt."
+msgstr "Sent an enemy through the Cloning Machine."
+
+msgid "Zur Stelle"
+msgstr "Reporting for Duty"
+
+msgid "Brakk einmal in einer Partie aufgestellt – der Brakk-Modus ist frei."
+msgstr "Deployed Brakk in a match – Brakk Mode is unlocked."
+
+msgid "Kommandant"
+msgstr "Commander"
+
+msgid "Brakk hat insgesamt 50 Gegner erledigt."
+msgstr "Brakk took out 50 enemies in total."
+
+msgid "Das HQ des Gegners in Runde 20 zerstört."
+msgstr "Destroyed the enemy HQ in round 20."
+
+msgid "Spiegelbild"
+msgstr "Mirror Image"
+
+msgid "Dein Bau ist zum ersten Phantom geworden."
+msgstr "Your base became your first Phantom."
+
+msgid "Einbrecher"
+msgstr "Safecracker"
+
+msgid "Im Phantom-Angriff eine Verteidigung geknackt."
+msgstr "Cracked a defense in a Phantom attack."
+
+msgid "Spitze"
+msgstr "Top Dog"
+
+msgid "Platz 1 in einer Rangliste."
+msgstr "Rank 1 on a leaderboard."
+
+msgid "Von hinten"
+msgstr "Backstab"
+
+msgid "Einen Schildträger mit einem Treffer von hinten erledigt."
+msgstr "Took out a Shield Bearer with a hit from behind."
+
+msgid "Unberührt"
+msgstr "Flawless"
+
+msgid "In Runde 20 kein Leben verloren und gewonnen."
+msgstr "Won round 20 without losing a life."
+
+msgid "Ohne Nachschub"
+msgstr "No Backup"
+
+msgid "Gewonnen, ohne eine Fabrik zu bauen (Batterien zählen nicht)."
+msgstr "Won without building a factory (batteries don't count)."
+
+msgid "In einer Partie alle fünf Formtürme gebaut, einen davon auf Stufe 3."
+msgstr "Built all five Formation Towers in one match, one of them at Tier 3."
+
+msgid "Ausbilder"
+msgstr "Drill Sergeant"
+
+msgid "Tutorial abgeschlossen und mit mindestens 6 Fabriken gewonnen, eine davon auf Stufe 3."
+msgstr "Finished the tutorial and won with at least 6 factories, one of them at Tier 3."
+
+msgid "Deutscher Sparer"
+msgstr "Rainy Day Fund"
+
+msgid "Eine Runde mit mindestens 1250 Budget begonnen und sie ohne Lebensverlust überstanden."
+msgstr "Started a round with at least 1250 budget and got through it without losing a life."
+
+msgid "Vom eigenen Rat zum Verräter erklärt – und die Flucht angetreten (Brakk-Modus)."
+msgstr "Branded a traitor by your own council – and made a run for it (Brakk Mode)."
+
+msgid "Wer zu oft gewinnt, wird dem Rat unheimlich …"
+msgstr "Win too often and the council gets nervous …"
+
+msgid "Der Feind meines Feindes"
+msgstr "The Enemy of My Enemy"
+
+msgid "Mit den Myriaden das Technoclan-HQ zerstört – das geheime Ende von Befehl 24."
+msgstr "Destroyed the Technoclan HQ with the Myriaden – the secret end of Order 24."
+
+msgid "1110000 100 010010 1000 1011101010110 01 001"
+msgstr "1110000 100 010010 1000 1011101010110 01 001"
+
+# --- scripts/tipps.gd (GRUNDLAGEN und LISTE; übersetzt beim Anzeigen in ladebild.gd und startmenue.gd)
+msgid "[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild lohnt sich."
+msgstr "[F11] toggles fullscreen. Windowed is cramped – go fullscreen."
+
+msgid "Einstellungen im Hauptmenü: Vollbild, Lautstärke, Steuerung, Sprache."
+msgstr "Settings in the main menu: fullscreen, volume, controls, language."
+
+msgid "Neu hier? Das Tutorial steht im Hauptmenü, später unter „Spielen“."
+msgstr "New here? The tutorial is in the main menu, later under \"Play\"."
+
+msgid "Neue Anführer schaltest du über Erfolge frei – Profil → Erfolge."
+msgstr "Unlock leaders with achievements – Profile → Achievements."
+
+msgid "Der Brakk-Modus öffnet sich, sobald du Brakk einmal aufstellst ([8])."
+msgstr "Brakk Mode unlocks as soon as you deploy Brakk once ([8])."
+
+msgid "Der Phantom-Modus öffnet sich nach deinem ersten Sieg in Runde 20."
+msgstr "Phantom Mode unlocks after your first win in round 20."
+
+msgid "[I] öffnet im Spiel die Übersicht: Gegner, Truppen, Bauten, Regeln."
+msgstr "[I] opens the Overview in-game: enemies, troops, buildings, rules."
+
+msgid "Erdwälle lenken die Myriaden um – ein langer Weg kostet sie Zeit."
+msgstr "Walls reroute the Myriaden – a long path costs them time."
+
+msgid "Erdwälle ziehst du mit gehaltener Maustaste in einem Zug."
+msgstr "Hold the mouse button to draw walls in one stroke."
+
+msgid "Ein Erdwall wird zum Formturm: Die Wälle drumherum bestimmen ihn."
+msgstr "A wall becomes a Formation Tower: the walls around it shape it."
+
+msgid "Erdwall-Kreuzung: Der Funkturm lässt Stellungen schneller feuern."
+msgstr "Wall crossing: the Radio Tower makes posts fire faster."
+
+msgid "Auf Stufe 3 wählt jeder Turm eine von zwei Fähigkeiten."
+msgstr "At Tier 3, every tower picks one of two abilities."
+
+msgid "Eine Fabrik hält zwei Truppen. Stufe 1 legt sie auf eine Truppe fest."
+msgstr "A factory holds two troops. Tier 1 locks it to one troop type."
+
+msgid "Klick auf eine Truppe oder einen Turm zeigt die Reichweite."
+msgstr "Click a troop or a tower to see its range."
+
+msgid "Rot schraffiert heißt: in Reichweite, aber die Sicht ist versperrt."
+msgstr "Red hatching means: in range, but line of sight is blocked."
+
+msgid "Leertaste startet die Welle, [F] schaltet das Tempo bis ×3."
+msgstr "Space starts the wave, [F] sets the speed up to ×3."
+
+msgid "Halte [Tab] gedrückt: Die Schadensliste zeigt, wer wirklich trifft."
+msgstr "Hold [Tab]: the Damage List shows who really hits."
+
+msgid "Rechtsklick reißt ab. In derselben Bauphase gibt es alles zurück."
+msgstr "Right click demolishes – full refund in the same build phase."
+
+msgid "[I] öffnet die Übersicht: alle Gegner mit ihren Gegenmitteln."
+msgstr "[I] opens the Overview: every enemy and how to counter it."
+
+msgid "Ab Welle 5 gibt es Checkpoints. Gegner müssen sie 3 s lang halten."
+msgstr "Checkpoints from wave 5. Enemies must hold them for 3 s."
+
+msgid "Der letzte Checkpoint ist Pflicht: Zur Basis geht es nur über ihn."
+msgstr "The last checkpoint is a must: it's the only way to the base."
+
+msgid "Brakk-Modus: [WASD] laufen, Leertaste springen, Klick schießen."
+msgstr "Brakk Mode: [WASD] to run, Space to jump, click to shoot."
+
+msgid "Brakk-Modus: Schau eine Mauer an und drück [E] – eine Lichttreppe."
+msgstr "Brakk Mode: look at a wall and press [E] – a light stairway."
+
+msgid "Brakk-Modus: Während der Rolle gehen Schüsse durch dich hindurch."
+msgstr "Brakk Mode: during a roll, shots pass right through you."
+
+msgid "Brakk-Modus: [F] an der Basis öffnet das Lichtterminal."
+msgstr "Brakk Mode: [F] at the base opens the Light Terminal."
+
+msgid "Brakk-Modus: Deine Ringe bestimmen, welche Truppe die Fabriken bauen."
+msgstr "Brakk Mode: your rings decide which troop the factories build."
+
+msgid "Brakk-Modus: [Enter] startet die Welle vor dem Ende des Countdowns."
+msgstr "Brakk Mode: [Enter] starts the wave before the countdown ends."
+
+msgid "Befehl 24: [F] sabotiert, [C] legt eine Sprengladung."
+msgstr "Order 24: [F] sabotages, [C] plants a charge."
+
+msgid "Befehl 24: Halte [E], um einen Benannten auszuschalten."
+msgstr "Order 24: hold [E] to take out a named enemy."
+
+msgid "TAKTIKPLANER"
+msgstr "TACTICS PLANNER"
+
+msgid "Weiter ▸"
+msgstr "Next ▸"
+
+msgid "Verstanden ✓"
+msgstr "Got it ✓"
+
+msgid "Gast"
+msgstr "Guest"
+
+#. Pausenmenü (hud.gd): „Vollbild: an“ wird geteilt, der Knopf übersetzt „Vollbild“ selbst (sieht nur verwaist aus)
+msgid "Vollbild"
+msgstr "Fullscreen"
+
+#. wie „Vollbild“
+msgid "Geräusche"
+msgstr "Sounds"

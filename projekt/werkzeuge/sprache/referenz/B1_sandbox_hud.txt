@@ -1,0 +1,52 @@
+## hud
+
++
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Anführer
+Basis
+Battlesphäre
+Belagerungsturm
+Brakk
+Elite: aus
+Fahnenträger
+Gegnerweg 33 Felder
+Hund
+Irrtürmer
+Nachschub: 5 Erdwälle · 1 Stellung
+Paul
+Rauchwerfer
+Runde
+Runde 1/20
+Sandbox
+Sanitäter
+Schildträger
+Schwarmgeist
+Sonde 7
+Sprenger
+Truppen je Fabrik
+Welle wie im Spiel
+Zinsen +10035
+[x] Checkpoint-Route ab Runde 1
+fest
+rechts
+setzen
+×1
+×5
+×6
+überall
+−
+∞

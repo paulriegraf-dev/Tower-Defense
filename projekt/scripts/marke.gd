@@ -12,8 +12,8 @@ extends RefCounted
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
-const KURZNAME := "TD Battler"
-const BESCHREIBUNG := "Tower Defense im Browser"     # im Manifest: Name – Beschreibung
+const KURZNAME := "TD Battler"   # sprache: fest (Eigenname)
+const BESCHREIBUNG := "Tower Defense im Browser"     # im Manifest: Name – Beschreibung   # sprache: fest (nur im Web-Manifest, nicht im Spiel)
 const GRUND := Color("140a22")                       # Grundfarbe überall (Ladeseite, Splash, Titel, Ladebild)
 
 const SIEGEL := "res://assets/neu/marke/siegel_128.png"
@@ -42,7 +42,7 @@ static var _bilder := {}
 
 
 static func spielname() -> String:
-	return str(ProjectSettings.get_setting("application/config/name", "TD Battler"))
+	return str(ProjectSettings.get_setting("application/config/name", "TD Battler"))   # sprache: fest (Eigenname)
 
 
 static func textur(pfad: String) -> Texture2D:

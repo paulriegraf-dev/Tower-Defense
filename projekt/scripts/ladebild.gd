@@ -137,5 +137,5 @@ func _male() -> void:
 	Marke.hoch(ci, _fuellung, 1.0, _gesamt)
 	Marke.linie(ci, _fuellung, 1.0, _gesamt)
 	var mx := WELT.x / 2.0
-	Stil.schreibe_mittig(ci, Vector2(mx, Marke.PROZENT_Y), "%d %%" % floori(_fuellung * 100.0), Stil.NORMAL, Stil.HOLO_TEXT)
-	Stil.schreibe_mittig(ci, Vector2(mx, Marke.TIPP_Y), _tipp, Stil.NORMAL, TIPP_FARBE)
+	Stil.schreibe_mittig(ci, Vector2(mx, Marke.PROZENT_Y), tr("%d %%") % floori(_fuellung * 100.0), Stil.NORMAL, Stil.HOLO_TEXT)
+	Stil.schreibe_mittig(ci, Vector2(mx, Marke.TIPP_Y), tr(_tipp), Stil.NORMAL, TIPP_FARBE)

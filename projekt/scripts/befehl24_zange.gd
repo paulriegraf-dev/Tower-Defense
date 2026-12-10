@@ -156,7 +156,7 @@ func _zange_pflegen(k: Kommandant) -> void:
 				t["zu"] = true
 				n += 1
 		if n >= 2:
-			o24.spiel.melde("Sonde 7: „Zange steht. Zugriff!“", 3.0)
+			o24.spiel.melde(Sprache.t("Sonde 7: „Zange steht. Zugriff!“"), 3.0)
 			Ton.spiele(o24.spiel, "funkspruch")
 		if o24.spiel.has_method("befehl24_protokoll"):
 			o24.spiel.befehl24_protokoll("zange", {"trupps": n, "warten": snappedf(o24.zeit - float(o24._zange["erst_bereit"]), 0.1)})

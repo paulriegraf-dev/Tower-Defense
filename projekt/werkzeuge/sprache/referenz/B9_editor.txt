@@ -1,0 +1,2685 @@
+## start
+1
+1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+2
+20×10
+28×14
+3
+36×16
+4
+5
+ANFANGEN
+Alarmstart
+BEFEHL 24
+BRAKK-MODUS
+Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ.
+Belagert
+Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.
+Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).
+Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.
+Eine fertige Formation aus [H], angesprengt.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Import: eine exportierte .json-Datei ins Fenster ziehen.
+KARTENGRÖßE
+Karte
+Leere Karte
+Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:
+Regeln
+Rückeroberung
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+VERTEIDIGUNG
+WAS WILLST DU BAUEN?
+Wellen
+Zange
+Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+· Gesperrt: Wall
+· Startgeld 120 · 20 Runden
+· Startgeld 1500 · 8 Runden · kein Einkommen
+· Startgeld 200 · 20 Runden
+· Startgeld 250 · 10 Runden
+· Truppen: 8 Wellen aus dem Pool, schwerer als normal
+· Truppen: Formation steht, 6 Wälle gesprengt, ein Trupp unterwegs
+· Truppen: Wellen starten an den Checkpoints
+· Truppen: jeder Trupp teilt sich auf zwei Zonen
+–
+## normal_spielart
+1
+1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+2
+20×10
+28×14
+3
+36×16
+4
+5
+ANFANGEN
+Alarmstart
+BEFEHL 24
+BRAKK-MODUS
+Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ.
+Belagert
+Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.
+Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).
+Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.
+Eine fertige Formation aus [H], angesprengt.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Import: eine exportierte .json-Datei ins Fenster ziehen.
+KARTENGRÖßE
+Karte
+Leere Karte
+Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:
+Regeln
+Rückeroberung
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+VERTEIDIGUNG
+WAS WILLST DU BAUEN?
+Wellen
+Zange
+Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+· Gesperrt: Wall
+· Startgeld 120 · 20 Runden
+· Startgeld 1500 · 8 Runden · kein Einkommen
+· Startgeld 200 · 20 Runden
+· Startgeld 250 · 10 Runden
+· Truppen: 8 Wellen aus dem Pool, schwerer als normal
+· Truppen: Formation steht, 6 Wälle gesprengt, ein Trupp unterwegs
+· Truppen: Wellen starten an den Checkpoints
+· Truppen: jeder Trupp teilt sich auf zwei Zonen
+–
+## normal_karte
+1
+2
+3
+4
+5
+Basis
+Basis fest
+Basis zufällig
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Erdwall
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Regeln
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▸ GELÄNDE MIT WIRKUNG
+## normal_regeln
++
+1
+10 Runden
+120
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+90 s Bauzeit
+Albtraum
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Tor
+Turm
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▸ FEINTUNING (ALLE ZAHLEN)
+## normal_wellen
++
+0 s
+1
+1/20
+10
+10 s
+110
+12 s
+14 s
+16 s
+18 s
+180
+2
+2 s
+3
+35
+4
+4 s
+5
+50
+55
+6
+6 s
+7
+70
+75
+8
+8 s
+9
+Belagerung
+Die entworfenen Wellen des normalen Spiels.
+EIGENE WELLEN JE RUNDE
+Echtzeit bei
+Einheit aufs Band ziehen · ←/→ schiebt
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+Karte
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Ohne eigenen Plan: entworfene Welle „Erste Rudel“ mit dem Wellenstil.
+Plan löschen
+Planer zeigen
+Preis 0
+Regeln
+Runde
+Runden mit eigenem Plan: keine · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Steigend
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Taktikplaner · Runde 1
+Testen
+Vorlage
+WELLENSTIL
+Wellen
+Wie im Spiel
+Wurf
+[L] ausblenden
+an CP1
+frei
+zu Fuß
+×1
+×2
+×3
+−
+## normal_fertig
++
+1
+2
+3
+4
+5
+Beschreibung
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+Medaillen (Gold: kein Leck · Silber: 2/3 Leben)
+NAME UND TEXTE
+Name: Neues Szenario
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario testen
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+TESTEN
+Testen
+Testen ab Runde
+Wellen
+wie das normale Spiel
+–
+−
+## werkzeug_fels
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_wasser
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wasser – nicht begehbar, nicht bebaubar, Sicht fr
+Wasser: nicht begehbar, nicht bebaubar, Sicht frei.
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_wall
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erdwall der Karte: steht ab Runde 1, ausbaubar, nicht abreißbar.
+Erdwall – steht ab Runde 1, ausbaubar, nicht abrei
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_fest
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Mauer für die Herausforderung „Mauern fest“ (lila). Gilt nur, wenn diese Herausforderung läuft. (Wirkt nur mit der Herausforderung „Mauern fest“ – Schritt 3.)
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_turm
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Klick auf einen Erdwall der Karte: vorgebauter Turm (die Form der Wälle bestimmt die Art).
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+Turm – vorgebauter Turm (die Form der Wälle bes
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_fabrik
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+Vorgebaute Fabrik. Nochmal klicken wechselt die Truppe.
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_basis
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Klick setzt die Basis (3×2 Felder). Fest oder zufällig siehe unten.
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_cp0
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 1 (näher am Gegner). Fest: Klick. Bereich: Rechteck ziehen.
+Checkpoint 1 – Klick
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_cp1
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint 2 – Klick
+Checkpoint 2. Fest: Klick. Bereich: Rechteck ziehen.
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_eingang
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eingang – Klick auf ein Randfeld (auch oben, unten
+Eingang: Klick auf ein Randfeld (auch oben, unten, rechts). Höchstens 2 – die Gegner teilen sich auf. Ohne Eingang kommen sie wie gewohnt aus der ganzen Zone. Rechtsklick entfernt.
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_anhoehe
+1
+2
+3
+4
+5
+Anhöhe
+Anhöhe – +1 Reichweite für Truppen, Stellungen un
+Anhöhe: +1 Reichweite für Truppen, Stellungen und Türme darauf – auch für Gegner. Bebaubar.
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_sumpf
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Sumpf – Gegner und Truppen laufen mit 70 % Tempo
+Sumpf: Gegner und Truppen laufen mit 70 % Tempo (mit Frost nie unter 45 %). Nicht bebaubar.
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_bruecke
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Brücke – nur auf Wasser
+Brücke: nur auf Wasser. Begehbar, nicht bebaubar – ein Durchgang, den niemand zumauert.
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Weg 30 Felder · [Tab] Leiste
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_ruine
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Ruine – Truppen darauf nehmen 25 % weniger Ferns
+Ruine: Truppen darauf nehmen 25 % weniger Fernschaden. Nur Erdwälle, die kosten dort 5.
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_wald
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wald – versperrt die Sicht wie Fels (hinein geh
+Wald: versperrt die Sicht wie Fels (hinein geht). Truppen darin sieht eine Sphäre erst aus 2 Feldern. Nicht bebaubar.
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_erz
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Erzader – Fabrik oder Turm darauf bringt +10 Budge
+Erzader: Fabrik oder Turm darauf bringt +10 Budget je Runde.
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_eis
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Eis – Gegner und Truppen laufen mit 125 % Temp
+Eis: Gegner und Truppen laufen mit 125 % Tempo. Bebaubar.
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## werkzeug_minen
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Minenfeld – Der erste Gegner darauf nimmt einmal 40 
+Minenfeld: Der erste Gegner darauf nimmt einmal 40 Schaden; zur nächsten Runde liegt die Mine wieder. Nicht bebaubar.
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## leiste_zu
+A
+B
+Fels – für niemanden begehbar, nicht bebaubar, 
+Gegnerweg 30 Felder · [Tab] Leiste · Rechtsklick radiert
+T
+–
+## regeln_leicht
++
++0
+1
+10 Runden
+100 %
+120
+120 %
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+80 %
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24.
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner schwächer, mehr Geld – zum Ausprobieren.
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## regeln_hart
++
++0
+1
+10 Runden
+100 %
+110 %
+120
+120 %
+130 %
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+90 %
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24.
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+Zähere, schnellere Gegner und weniger Geld.
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## regeln_albtraum
++
++0
+1
+10 Runden
+100 %
+120
+120 %
+15
+15 Runden
+150 %
+170 %
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+80 %
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24.
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Für Könner: deutlich zähere Gegner, knappes Geld.
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## regeln_normal
++
++0
+1
+10 Runden
+100 %
+120
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24.
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## regeln_endlos
++
+1
+120
+15
+2
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+90 s Bauzeit
+Albtraum
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Runden ohne Ende, die Gegner werden immer zäher. Wie weit kommst du?
+Rückgängig
+START
+SZENARIO-BAUER · NEUES SZENARIO
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Turm
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▸ FEINTUNING (ALLE ZAHLEN)
+## wellen_trupp
++
++1
+0 s
+1
+1/20
+10
+10 s
+110
+12 s
+14 s
+16 s
+18 s
+180
+2
+2 s
+3
+30
+35
+4
+4 s
+5
+50
+55
+6
+6 s
+7
+70
+75
+8
+8 s
+9
+Belagerung
+CP1 ≈ 4,9 s
+Die entworfenen Wellen des normalen Spiels.
+Dock
+EIGENE WELLEN JE RUNDE
+Echtzeit bei
+Eigene Welle: 3 Hund  →  3 Hund  →  Wurf (2 Hund)  →  Wurf (1 Sprenger)
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+Karte
+Kolonne
+Leeren
+Löschen
+Plan löschen
+Planer zeigen
+Preis 215
+Regeln
+Runde
+Runden mit eigenem Plan: 1 · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Start 0,7 s
+Steigend
+Taktikplaner · Runde 1
+Testen
+Trupp 1
+Vorlage
+W1
+W2
+WELLENSTIL
+Wellen
+Wie im Spiel
+Wurf
+Ziel
+[L] ausblenden
+an CP1
+dicht
+frei
+letzter los nach 5 s
+locker
+sammelt 1,0 · los bis 2,1 s
+zu Fuß
+×1
+×2
+×3
+−
+−1
+## wellen_wurf
++
++1
+0 s
+1
+1/20
+10
+10 s
+110
+12 s
+14 s
+16 s
+18 s
+180
+2
+2 s
+3
+35
+4
+4 s
+5
+50
+55
+6
+6 s
+60
+7
+70
+75
+8
+8 s
+9
+Belagerung
+Die entworfenen Wellen des normalen Spiels.
+Dock
+EIGENE WELLEN JE RUNDE
+Echtzeit bei
+Eigene Welle: 3 Hund  →  3 Hund  →  Wurf (2 Hund)  →  Wurf (1 Sprenger)
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+Karte
+Leeren
+Löschen
+Plan löschen
+Planer zeigen
+Preis 215
+Regeln
+Runde
+Runden mit eigenem Plan: 1 · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Start 0,0 s
+Steigend
+Taktikplaner · Runde 1
+Testen
+Vorlage
+W1
+W2
+WELLENSTIL
+Wellen
+Wie im Spiel
+Wurf
+Wurf W1
+Ziel
+Ziel wählen
+[L] ausblenden
+an CP1
+frei
+landet ≈ 1,1 s
+letzter los nach 5 s
+wenn angedockt
+zu Fuß
+×1
+×2
+×3
+−
+−1
+## wellen_letzte
++
+0 s
+1
+10
+10 s
+10/10
+110
+12 s
+14 s
+16 s
+18 s
+180
+2
+2 s
+3
+35
+4
+4 s
+5
+50
+55
+6
+6 s
+7
+70
+75
+8
+8 s
+9
+Belagerung
+Die entworfenen Wellen des normalen Spiels.
+EIGENE WELLEN JE RUNDE
+Echtzeit bei
+Einheit aufs Band ziehen · ←/→ schiebt
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+Karte
+Leeren
+Letzte Runde: Nach der Welle fällt der Schild – Gegenangriff, die Welle läuft in Schleife.
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Ohne eigenen Plan: entworfene Welle „Über die Mauer“ mit dem Wellenstil.
+Plan löschen
+Planer zeigen
+Preis 0
+Regeln
+Runde
+Runden mit eigenem Plan: 1 · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · NEUES SZENARIO
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Steigend
+Taktikplaner · Runde 10
+Testen
+Vorlage
+WELLENSTIL
+Wellen
+Wie im Spiel
+Wurf
+[L] ausblenden
+an CP1
+frei
+zu Fuß
+×1
+×2
+×3
+−
+## fertig_sieg
++
+1
+2
+3
+4
+5
+Ab Runde 3 mit dem Geld der Runden davor (Startbudget plus Rundenbonus) – zählt nicht für Medaillen.
+Autor: Tester
+Beschreibung
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+Letzter Test: geschafft · 9/15 Leben übrig
+Medaillen (Gold: kein Leck · Silber: 2/3 Leben)
+NAME UND TEXTE
+Name: Testkarte
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario testen
+TESTEN
+Testen
+Testen ab Runde
+Wellen
+wenig Startgeld · kein Einkommen · 2 Bauten gesperrt · Elitewellen · Wellen: Schwärme · Checkpoints beim Gegner · kurze Bauzeit
+–
+−
+## fertig_verloren
++
+1
+2
+3
+4
+5
+Ab Runde 3 mit dem Geld der Runden davor (Startbudget plus Rundenbonus) – zählt nicht für Medaillen.
+Autor: Tester
+Beschreibung
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+Letzter Test: verloren in Runde 7
+Medaillen (Gold: kein Leck · Silber: 2/3 Leben)
+NAME UND TEXTE
+Name: Testkarte
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario testen
+TESTEN
+Testen
+Testen ab Runde
+Wellen
+wenig Startgeld · kein Einkommen · 2 Bauten gesperrt · Elitewellen · Wellen: Schwärme · Checkpoints beim Gegner · kurze Bauzeit
+–
+−
+## fertig_probleme
++
+1
+2
+294 abgeschlossene Felder (rot): Die zufällige Basis könnte dort landen – Basis fest machen oder öffnen.
+3
+4
+5
+8 Probleme – zeigen
+Ab Runde 3 mit dem Geld der Runden davor (Startbudget plus Rundenbonus) – zählt nicht für Medaillen.
+Autor: Tester
+Beschreibung
+Checkpoint-Bereich 1: 95 Felder ohne Weg (rot) – dort könnte der Checkpoint landen (mit „Mauern fest“).
+Checkpoint-Bereich 1: 96 Felder ohne Weg (rot) – dort könnte der Checkpoint landen.
+Checkpoint-Bereich 2: 132 Felder ohne Weg (rot) – dort könnte der Checkpoint landen.
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+Kein Weg von Eingang 1 zur Basis.
+Kein Weg zu Checkpoint 1.
+Kein Weg zu Checkpoint 2.
+Kein Weg zur Basis.
+Letzter Test: verloren in Runde 7
+Medaillen (Gold: kein Leck · Silber: 2/3 Leben)
+NAME UND TEXTE
+Name: 
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · 
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Szenario testen
+TESTEN
+Testen
+Testen ab Runde
+Wellen
+wenig Startgeld · kein Einkommen · 2 Bauten gesperrt · Elitewellen · Wellen: Schwärme · Checkpoints beim Gegner · kurze Bauzeit
+–
+−
+## karte_probleme
+1
+2
+3
+4
+5
+8 Probleme – zeigen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+Karte
+Kein Weg von Eingang 1 zur Basis.
+Kein Weg zu Checkpoint 1.
+Kein Weg zur Basis.
+Mauer fest
+Minenfeld
+PROBLEME
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · 
+Speichern*
+Spielart
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## speichern_geht_nicht
+1
+2
+3
+4
+5
+8 Probleme – zeigen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+Karte
+Kein Weg von Eingang 1 zur Basis.
+Kein Weg zu Checkpoint 1.
+Kein Weg zur Basis.
+Mauer fest
+Minenfeld
+Nicht gespeichert: Kein Weg von Eingang 1 zur Basis.
+PROBLEME
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · 
+Speichern*
+Spielart
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## pruefung_bestanden
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+Karte
+Mauer fest
+Minenfeld
+Prüfung bestanden.
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## meldungen_malen
+1
+2
+3
+4
+5
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## tafel_0
+1
+2
+3
+4
+5
+Abbrechen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Leere Karte 28×14 anfangen? Nicht gespeicherte Änderungen gehen verloren.
+Mauer fest
+Minenfeld
+NEUES SZENARIO
+Neu
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+–
+▾ GELÄNDE MIT WIRKUNG
+## tafel_1
+1
+2
+3
+4
+5
+Abbrechen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+KARTENGRÖßE 20×10
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+Zone, Schleuderplätze, Basis und Checkpoints werden neu berechnet. Gelände und Erdwälle bleiben, soweit sie hineinpassen; vorgebaute Türme und Fabriken fallen weg.
+Ändern
+–
+▾ GELÄNDE MIT WIRKUNG
+## tafel_2
+1
+2
+3
+4
+5
+Abbrechen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Mauer fest
+Minenfeld
+NEU AUS VORLAGE
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+Öffnen
+–
+„Belagert“ als Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren.
+▾ GELÄNDE MIT WIRKUNG
+## tafel_3
+1
+2
+3
+4
+5
+Abbrechen
+Anhöhe
+Basis
+Basis fest
+Basis zufällig
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Den Editor verlassen? Der Entwurf bleibt bis zum Beenden des Spiels erhalten – zum Aufheben vorher speichern.
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+HAUPTMENÜ
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+Zum Menü
+–
+▾ GELÄNDE MIT WIRKUNG
+## tafel_4
+1
+2
+3
+4
+5
+Abbrechen
+Anhöhe
+BEFEHL 24
+Basis
+Basis fest
+Basis zufällig
+Befehl 24 baut auf seiner Vorlage auf (Technoclan-Lager, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren.
+Brücke
+Checkpoint 1
+Checkpoint 2
+Checkpoint-Bereich
+Checkpoints fest
+Eingang
+Eis
+Erdwall
+Erzader
+Fabrik
+Fels
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht.
+Fertig
+GELÄNDE
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Mauer fest
+Minenfeld
+Regeln
+Ruine
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Sumpf
+Symmetrie-Pinsel (oben = unten)
+Testen
+Turm
+VORGEBAUT
+WEGE UND ZIELE
+Wald
+Wasser
+Wellen
+Wirkungen auf der Karte zeigen
+Öffnen
+–
+▾ GELÄNDE MIT WIRKUNG
+## text_name
+Abbrechen
+Enter übernimmt · Esc bricht ab
+Fertig
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Name des Szenarios
+## text_einfuehrung
+Abbrechen
+Einführung (Funkspruch zu Spielbeginn)
+Fertig
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Strg+Enter übernimmt · Esc bricht ab
+## brakk_spielart
+1
+2
+20×10
+28×14
+3
+36×16
+4
+5
+ANFANGEN
+BEFEHL 24
+BRAKK-MODUS
+Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.
+Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).
+Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Import: eine exportierte .json-Datei ins Fenster ziehen.
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+KARTENGRÖßE
+Karte
+Leere Karte
+Letzter Posten
+Nur Erdwälle und Türme – keine Fabriken, Batterien, Generatoren oder Stellungen.
+Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:
+Regeln
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Testen
+VERTEIDIGUNG
+WAS WILLST DU BAUEN?
+Wellen
+· Gesperrt: Batterie, Fabrik, Generator, Panzer, Stellung, Tor
+· Startgeld 300 · 15 Runden · Brakk-Ego
+· Truppen: Wellen wie im normalen Spiel
+–
+## brakk_regeln
++
+1
+10 Runden
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+50
+60 s Bauzeit
+8 Runden
+90 s Bauzeit
+Albtraum
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Hart
+Herausforderung:
+HÄRTE
+Im Brakk-Modus spielt man Brakk (oder einen Helden mit Ego-Kit) selbst.
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · TESTKARTE
+Schildgenerator
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Testen
+Tor
+Turm
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+Überleben
+–
+−
+▸ FEINTUNING (ALLE ZAHLEN)
+## brakk_wellen
++
+0 s
+1
+1/10
+10
+10 s
+110
+12 s
+14 s
+16 s
+18 s
+180
+2
+2 s
+3
+35
+4
+4 s
+5
+50
+55
+6
+6 s
+7
+70
+75
+8
+8 s
+9
+Belagerung
+Dock
+EIGENE WELLEN JE RUNDE
+Echtzeit bei
+Eigene Welle: 3 Hund  →  3 Hund  →  Wurf (2 Hund)  →  Wurf (1 Sprenger)
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern. | Basis und Checkpoints bleiben frei. | Die Basis steht auf normalem Boden. | Eine Brücke liegt auf Wasser – erst Wasser malen. | Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen. |  |  | Auf Sumpf steht kein Erdwall. | Hier ist kein Platz für eine Fabrik. | Ein Eingang liegt am Kartenrand. | Nichts mehr rückgängig zu machen.
+Karte
+Leeren
+Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben. Im Brakk-Modus kommen die Trupps zusätzlich gebündelt.
+Plan löschen
+Planer zeigen
+Preis 215
+Regeln
+Runde
+Runden mit eigenem Plan: 1 · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Steigend
+Taktikplaner · Runde 1
+Testen
+Vorlage
+W1
+W2
+WELLENSTIL
+Wellen
+Wie im Spiel
+Wurf
+Ziel
+[L] ausblenden
+an CP1
+frei
+letzter los nach 5 s
+zu Fuß
+×1
+×2
+×3
+−
+## schaetzung
++
+1
+1/10
+2
+3
+4
+5
+Belagerung
+EIGENE WELLEN JE RUNDE
+Eigene Welle: 3 Hund  →  3 Hund  →  Wurf (2 Hund)  →  Wurf (1 Sprenger)
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gepanzert
+Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle.
+Karte
+Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben. Im Brakk-Modus kommen die Trupps zusätzlich gebündelt.
+Plan löschen
+Planer zeigen
+Regeln
+Runde
+Runden mit eigenem Plan: 1 · eigene Runden haben Vorrang vor dem Stil.
+Rückgängig
+SZENARIO-BAUER · TESTKARTE
+Schwärme
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Steigend
+Testen
+WELLENSTIL
+Wellen
+Wie im Spiel
+wenig Startgeld | kein Einkommen | 2 Bauten gesperrt | Elitewellen | Wellen: Schwärme | Checkpoints beim Gegner | kurze Bauzeit | Brakk-Modus
+–
+−

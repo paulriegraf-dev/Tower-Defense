@@ -1,0 +1,784 @@
+## hud
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Gegnerweg 27 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Runde 1/20
+Zinsen +25
+×1
+×5
+×6
+## schadensliste
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Gegnerweg 27 Felder
+Nachschub: 5 Erdwälle · 1 Stellung
+Noch kein Schaden in dieser Runde.
+Runde 1/20
+Schaden in Runde 1
+Zinsen +25
+gesamt 0 · [Tab] schließt
+×1
+×5
+×6
+## fabrik_stufe0
+0
+1
+125
+15
+2
+2 Truppen · 0 Schaden · 0 Kills
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Bleibt bei Technogunner und hält drei statt zwei Truppen. Umstellen geht danach nicht mehr.
+Erste
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Plasmawerfer
+Runde 11/20
+Scharfschütze
+Spezial
+Spezialisieren
+Stellungen: frei (ziehen = zuweisen)
+Stufe 0
+Stufe 2
+Stärkste
+Technogunner
+Technogunner-Fabrik
+Ziel
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+›
+## fabrik_stufe1_gunner
+0
+1
+15
+2
+200
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Erste
+Feuer-
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Lafette
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Panzer-
+Runde 11/20
+Sperr-
+Spezial
+Stellung
+Stellungen: frei (ziehen = zuweisen)
+Stufe 1
+Stufe 2
+Stufe 2 – eine wählen
+Stärkste
+Technogunner-Fabrik
+Verbund
+Ziel
+Zinsen +45
+feuer
+knacker
+leitung
+×1
+×19
+×2
+×3
+×5
+überall
+›
+## fabrik_stufe1_scharf
+0
+1
+15
+2
+200
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Erste
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Kaliber
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Rhythmus
+Runde 11/20
+Scharfschütze-Fabrik
+Spezial
+Späher
+Stellungen: frei (ziehen = zuweisen)
+Stufe 1
+Stufe 2
+Stufe 2 – eine wählen
+Stärkste
+Verbund
+Ziel
+Zinsen +45
+für Turm
+×1
+×19
+×2
+×3
+×5
+überall
+›
+## fabrik_stufe1_plasma
+0
+1
+15
+2
+200
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Erste
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Ioni-
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Plasma-
+Plasmawerfer-Fabrik
+Runde 11/20
+Rückstoß-
+Spezial
+Stellungen: frei (ziehen = zuweisen)
+Stufe 1
+Stufe 2
+Stufe 2 – eine wählen
+Stärkste
+Verbund
+Ziel
+Zinsen +45
+düse
+ladung
+leitung
+sierung
+×1
+×19
+×2
+×3
+×5
+Über-
+überall
+›
+## fabrik_stufe2
+0
+1
+15
+2
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+450
+5
+500
+6
+65
+7
+8
+900
+Besatzung
+Boden
+Bollwerk
+Erste
+Feuer-
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Lafette
+Leben ×3.0  ·  Wurf
+Letzte
+Minigun
+NEU
+Runde 11/20
+Spezial
+Stellung
+Stellung: weiter, hält an
+Stellungen: frei (ziehen = zuweisen)
+Stufe 2
+Stufe 3 – eine wählen
+Stärkste
+Technogunner-Fabrik
+Verbund
+Ziel
+Zinsen +45
+team
+×1
+×19
+×2
+×3
+×5
+überall
+›
+## fabrik_stufe2_scharf
+0
+1
+15
+2
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+450
+5
+500
+6
+65
+7
+8
+900
+Besatzung
+Durch-
+Erste
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Kaliber
+Laser-
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Runde 11/20
+Scharfschütze-Fabrik
+Spezial
+Stellung
+Stellungen: frei (ziehen = zuweisen)
+Stufe 2
+Stufe 3 – eine wählen
+Stärkste
+Verbund
+Ziel
+Ziel-
+Zinsen +45
+härter, wirft zurück
+markierung
+schuss
+strahl
+×1
+×19
+×2
+×3
+×5
+überall
+›
+## fabrik_stufe2_plasma
+0
+1
+15
+2
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+450
+5
+500
+6
+65
+7
+8
+900
+Abpraller
+Besatzung
+Brandfeld
+Erste
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Plasmagel
+Plasmawerfer-Fabrik
+Runde 11/20
+Spezial
+Stellung
+Stellungen: frei (ziehen = zuweisen)
+Stufe 2
+Stufe 3 – eine wählen
+Stärkste
+Verbund
+Ziel
+Zinsen +45
+seltener, mit Wucht
+×1
+×19
+×2
+×3
+×5
+Überladung
+überall
+›
+## fabrik_fertig
+0
+1
+15
+2
+250
+3
+3 Truppen · 0 Schaden · 0 Kills
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Besatzung
+Erste
+Feuerleitung
+Fähigkeit
+Gegnerweg 27 Felder
+Grund
+Leben ×3.0  ·  Wurf
+Letzte
+NEU
+Runde 11/20
+Spezial
+Stellungen: frei (ziehen = zuweisen)
+Stufe 2
+Stufe 3
+Stärkste
+Technogunner-Fabrik
+Türme: keiner (ziehen = zuweisen)
+Ziel
+Zinsen +45
+schießt mit dem Turm
+steigt in Formtürme
+×1
+×19
+×2
+×3
+×5
+›
+## turm_stufe1
+0
+1
+125
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Fähigkeit
+Gegnerweg 27 Felder
+Gesamt: noch nichts
+Geschützturm
+Hält 90 Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende.
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Schießt schnell auf ein Ziel. Der Allrounder.
+Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder.
+Stufe 1
+Stufe 2
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+›
+## turm_stufe2
+0
+1
+15
+2
+250
+3
+30
+300
+4
+40
+5
+500
+55 statt 22 Schaden, dafür alle 1,1 Sekunden.
+6
+65
+7
+8
+900
+Doppelschuss
+Fähigkeit
+Gegnerweg 27 Felder
+Gesamt: noch nichts
+Geschützturm
+Hält 135 Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende.
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Schießt schnell auf ein Ziel. Der Allrounder.
+Schwere Munition
+Stufe 1
+Stufe 2
+Stufe 2: Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder.
+Trifft zwei Gegner zugleich.
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+›
+## turm_fertig
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Doppelschuss
+Fähigkeit
+Gegnerweg 27 Felder
+Gesamt: noch nichts
+Geschützturm
+Hält 225 Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende.
+Leben ×3.0  ·  Wurf
+NEU
+Runde 11/20
+Schießt schnell auf ein Ziel. Der Allrounder.
+Stufe 1
+Stufe 2
+Stufe 2: Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder.
+Stufe 3
+Trifft zwei Gegner zugleich.
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+›
+## pause
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Einstellungen
+Gegnerweg 27 Felder
+Hauptmenü
+Leben ×3.0  ·  Wurf
+NEU
+Neustart
+PAUSE
+Runde 11/20
+Weiter
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+## pause_einstellungen
++
+0
+1
+15
+2
+250
+3
+30
+4
+40
+40 %
+5
+500
+6
+65
+7
+8
+80 %
+900
+Ansicht
+Code
+EINSTELLUNGEN
+Einlösen
+Gegnerweg 27 Felder
+Geräusche
+Leben ×3.0  ·  Wurf
+Musik
+NEU
+Runde 11/20
+Vollbild
+Zinsen +45
+Zurück
+aus
+schräg [V]
+×1
+×19
+×2
+×3
+×5
+–
+−
+## pause_nachfrage
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Einstellungen
+Gegnerweg 27 Felder
+Hauptmenü
+Leben ×3.0  ·  Wurf
+NEU
+PAUSE
+Runde 11/20
+Sicher? Nochmal tippen
+Weiter
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+## abrechnung
++170
++34
++40
++96
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Beute
+Budget
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+RUNDE 7 ÜBERSTANDEN
+Runde 11/20
+Rundenbonus
+Zinsen
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+## banner
++170
++34
++40
++96
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Beute
+Budget
+Der Schild ist gefallen – zerstört das HQ der Myriaden.
+GEGENANGRIFF!
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+RUNDE 7 ÜBERSTANDEN
+Runde 11/20
+Rundenbonus
+Zinsen
+Zinsen +45
+×1
+×19
+×2
+×3
+×5
+## erfolg
++170
++34
++40
++96
+0
+1
+15
+2
+250
+3
+30
+4
+40
+5
+500
+6
+65
+7
+8
+900
+Beute
+Budget
+Der Schild ist gefallen – zerstört das HQ der Myriaden.
+GEGENANGRIFF!
+Gegnerweg 27 Felder
+Leben ×3.0  ·  Wurf
+NEU
+RUNDE 7 ÜBERSTANDEN
+Runde 11/20
+Rundenbonus
+Zinsen
+Zinsen +45
+×1
+×19
+×2
+×3
+×5

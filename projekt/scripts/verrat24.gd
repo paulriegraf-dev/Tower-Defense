@@ -116,7 +116,7 @@ func _ready() -> void:
 	_hinweis = Label.new()
 	_schrift(_hinweis, 15)
 	_hinweis.add_theme_color_override("font_color", Color("7f98a6"))
-	_hinweis.text = "[Enter] weiter · [Esc] überspringen" if sperrt else ""
+	_hinweis.text = tr("[Enter] weiter · [Esc] überspringen") if sperrt else ""
 	_hinweis.visible = sperrt
 	rechts.add_child(_hinweis)
 	_naechste()
@@ -148,7 +148,7 @@ func _naechste() -> void:
 	_gemeldet = false
 	var z: Array = zeilen[_index]
 	var wer := str(z[0])
-	_name.text = wer
+	_name.text = tr(wer)   # Sprecher bleibt deutsch (Vergleiche unten), übersetzt nur die Anzeige
 	_name.visible = wer != ""
 	_bild.visible = wer != ""
 	_bild.texture = _schwarm_bild() if wer.begins_with("MYRIADEN") else load(BRAKK if wer == "BRAKK" else SONDE)   # der Schwarm meldet sich
@@ -167,7 +167,7 @@ func _process(delta: float) -> void:
 	_lege_box()
 	if _index < 0 or _index >= zeilen.size():
 		return
-	var voll := str(zeilen[_index][1])
+	var voll := tr(str(zeilen[_index][1]))
 	if _zeichen < voll.length():
 		var vorher := int(_zeichen)
 		_zeichen = minf(float(voll.length()), _zeichen + echt * TIPP_TEMPO)
@@ -211,7 +211,7 @@ func _male_rand() -> void:
 func weiter() -> void:
 	if _index < 0 or _index >= zeilen.size():
 		return
-	var voll := str(zeilen[_index][1])
+	var voll := tr(str(zeilen[_index][1]))
 	if _zeichen < voll.length():
 		_zeichen = float(voll.length())
 		_text.text = voll

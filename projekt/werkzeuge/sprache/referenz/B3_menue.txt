@@ -1,0 +1,1195 @@
+## titel
+KLICKEN ZUM STARTEN
+PAULS TD BATTLER
+[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild lohnt sich.
+## haupt_0
+Brakk-Modus
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SPIELEN
+Sandbox
+Spielen
+Terrain Conquester
+Verteidige das HQ. 20 Runden.
+## haupt_1
+Brakk-Modus
+Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an.
+Herausforderungen
+PAULS TD BATTLER
+PHANTOM-MODUS
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spielen
+Terrain Conquester
+## haupt_2
+BRAKK-MODUS
+Brakk-Modus
+Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben.
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spielen
+Terrain Conquester
+## haupt_3
+Alles frei, nichts zählt. Oder bau ein eigenes Szenario.
+Brakk-Modus
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SANDBOX
+Sandbox
+Spielen
+Terrain Conquester
+## haupt_4
+Andere Karten, Modifikatoren, fünf besondere Lagen.
+Brakk-Modus
+HERAUSFORDERUNGEN
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spielen
+Terrain Conquester
+## haupt_knopf_0
+Brakk-Modus
+Herausforderungen
+Name, Statistik und Erfolge
+Name, Statistik und Erfolge.
+PAULS TD BATTLER
+PROFIL
+Patch 1.1
+Phantom-Modus
+Profil · Tester
+Sandbox
+Spielen
+Terrain Conquester
+## haupt_knopf_1
+Brakk-Modus
+Gegner, Truppen, Bauten und Regeln.
+Gegner, Truppen, Bauten, Regeln
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spielen
+Terrain Conquester
+ÜBERSICHT
+Übersicht
+## haupt_knopf_2
+Brakk-Modus
+EINSTELLUNGEN
+Einstellungen
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spielen
+Terrain Conquester
+Vollbild, Ton, Steuerung und Sprache.
+Vollbild, Ton, Steuerung, Sprache
+## haupt_knopf_3
+BEENDEN
+Beenden
+Brakk-Modus
+Das Spiel schließen.
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+Sandbox
+Spiel schließen
+Spielen
+Terrain Conquester
+## spielen_0
+Elitewellen (Beta)
+LOS GEHT'S
+Los geht's
+Patch 1.1
+SPIELEN
+Terrain Conquester
+Tutorial
+Verteidige das HQ. 20 Runden.
+Zurück
+aus
+## spielen_1
+Elitewellen (Beta)
+Los geht's
+Patch 1.1
+SPIELEN
+Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel.
+TUTORIAL
+Terrain Conquester
+Tutorial
+Zurück
+aus
+## spielen_2
+Beta-Test: vier Akte mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome.
+ELITEWELLEN (BETA)
+Elitewellen (Beta)
+Los geht's
+Patch 1.1
+SPIELEN
+Terrain Conquester
+Tutorial
+Zurück
+aus
+## spielen_3
+Elitewellen (Beta)
+Los geht's
+Patch 1.1
+SPIELEN
+Terrain Conquester
+Tutorial
+Zurück
+aus
+## sandbox_0
+Patch 1.1
+SANDBOX
+SANDBOX SPIELEN
+Sandbox spielen
+Szenario bauen
+Terrain Conquester
+Zurück
+unendlich Budget, alle Bauwerke ab Runde 1
+## sandbox_1
+Patch 1.1
+SANDBOX
+SZENARIO BAUEN
+Sandbox spielen
+Szenario bauen
+Terrain Conquester
+Zurück
+eigene Karte mit Gelände, Regeln und Wellen
+## sandbox_2
+Patch 1.1
+SANDBOX
+Sandbox spielen
+Szenario bauen
+Terrain Conquester
+Zurück
+## herausforderung_0
+120
+15
+20
+28×14
+BUDGET
+Basis zufällig · Checkpoints gewürfelt
+Draufsicht · Verteidigung
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+FELSENPASS
+Fels
+Felsenpass
+GELÄNDE
+GRÖSSE
+HERAUSFORDERUNGEN
+Herausforderung
+KARTE
+Karte
+LEBEN
+LOS GEHT'S
+Los geht's
+Patch 1.1
+RUNDEN
+Szenarien
+Terrain Conquester
+Wasser
+Zurück
+keine
+zählt nicht für Rangliste und Phantome
+## herausforderung_1
+120
+15
+20
+28×14
+BUDGET
+Basis zufällig · Checkpoints gewürfelt
+Draufsicht · Verteidigung
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+FELSENPASS
+Fels
+Felsenpass
+GELÄNDE
+GRÖSSE
+HERAUSFORDERUNGEN
+Herausforderung
+KARTE
+Karte
+LEBEN
+Los geht's
+Patch 1.1
+RUNDEN
+Szenarien
+Terrain Conquester
+Wasser
+Zurück
+keine
+## herausforderung_2
+120
+15
+20
+28×14
+BUDGET
+Basis zufällig · Checkpoints gewürfelt
+Draufsicht · Verteidigung
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+FELSENPASS
+Fels
+Felsenpass
+GELÄNDE
+GRÖSSE
+HERAUSFORDERUNG
+HERAUSFORDERUNGEN
+Herausforderung
+KARTE
+Karte
+LEBEN
+Los geht's
+Patch 1.1
+RUNDEN
+Szenarien
+Terrain Conquester
+Wasser
+Zurück
+keine
+normale Regeln
+## herausforderung_3
+120
+15
+20
+28×14
+BUDGET
+Basis zufällig · Checkpoints gewürfelt
+Draufsicht · Verteidigung
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+FELSENPASS
+Fels
+Felsenpass
+GELÄNDE
+GRÖSSE
+HERAUSFORDERUNGEN
+Herausforderung
+KARTE
+Karte
+LEBEN
+Los geht's
+Patch 1.1
+RUNDEN
+SZENARIEN
+Szenarien
+Terrain Conquester
+Wasser
+Zurück
+fünf besondere Lagen (Belagert, Zange, Alarmstart …)
+keine
+## herausforderung_4
+120
+15
+20
+28×14
+BUDGET
+Basis zufällig · Checkpoints gewürfelt
+Draufsicht · Verteidigung
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+FELSENPASS
+Fels
+Felsenpass
+GELÄNDE
+GRÖSSE
+HERAUSFORDERUNGEN
+Herausforderung
+KARTE
+Karte
+LEBEN
+Los geht's
+Patch 1.1
+RUNDEN
+Szenarien
+Terrain Conquester
+Wasser
+Zurück
+keine
+## szenarien_0
+15
+1500
+1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+28×14
+8
+Alarmstart
+BELAGERT
+BUDGET
+Basis fest · Checkpoints gewürfelt
+Belagert
+Draufsicht · Verteidigung
+Fels
+GELÄNDE
+GRÖSSE
+LEBEN
+Letzter Posten
+Patch 1.1
+RUNDEN
+Rückeroberung
+SZENARIEN
+SZENARIO
+Terrain Conquester
+Zange
+Zurück
+## szenarien_1
+120
+15
+20
+28×14
+Alarmstart
+BUDGET
+Basis fest · Checkpoints fest
+Belagert
+Draufsicht · Verteidigung
+Fels
+GELÄNDE
+GRÖSSE
+LEBEN
+Letzter Posten
+Patch 1.1
+RUNDEN
+Rückeroberung
+SZENARIEN
+SZENARIO
+Terrain Conquester
+ZANGE
+Zange
+Zurück
+Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+## szenarien_2
+10
+15
+250
+28×14
+ALARMSTART
+Alarmstart
+BUDGET
+Basis fest · Checkpoints fest
+Belagert
+Draufsicht · Verteidigung
+Eine fertige Formation aus [H], angesprengt. Ein Trupp ist schon unterwegs, keine Bauphase vor Runde 1, keine neuen Erdwälle.
+GELÄNDE
+GRÖSSE
+LEBEN
+Letzter Posten
+Patch 1.1
+RUNDEN
+Rückeroberung
+SZENARIEN
+SZENARIO
+Terrain Conquester
+Zange
+Zurück
+freies Feld
+## szenarien_3
+15
+28×14
+300
+Alarmstart
+BUDGET
+Basis fest · Checkpoints gewürfelt
+Belagert
+Ego-Sicht · Brakk-Modus
+GELÄNDE
+GRÖSSE
+LEBEN
+LETZTER POSTEN
+Letzter Posten
+Mauern
+Nur Erdwälle und Türme – keine Fabriken, Batterien, Generatoren oder Stellungen. Gespielt im Brakk-Modus.
+Patch 1.1
+RUNDEN
+Rückeroberung
+SZENARIEN
+SZENARIO
+Terrain Conquester
+Zange
+Zurück
+## szenarien_4
+15
+20
+200
+28×14
+Alarmstart
+BUDGET
+Basis fest · Checkpoints fest
+Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ. Hol sie dir zurück.
+Belagert
+Draufsicht · Verteidigung
+Fels
+GELÄNDE
+GRÖSSE
+LEBEN
+Letzter Posten
+Patch 1.1
+RUNDEN
+RÜCKEROBERUNG
+Rückeroberung
+SZENARIEN
+SZENARIO
+Terrain Conquester
+Zange
+Zurück
+## szenarien_5
+Alarmstart
+Belagert
+Letzter Posten
+Patch 1.1
+Rückeroberung
+SZENARIEN
+Terrain Conquester
+Zange
+Zurück
+## brakk_0
+20 Runden gegen die Myriaden in der Ego-Sicht.
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+CLASSIC
+Classic
+Hangar
+Patch 1.1
+Terrain Conquester
+Tutorial
+Zurück
+## brakk_1
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+Classic
+Hangar
+Patch 1.1
+TUTORIAL
+Terrain Conquester
+Tutorial
+Zurück
+Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal
+## brakk_2
+BEFEHL 24
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+Classic
+Der Technoclan hat sich gegen Brakk gewandt: allein überleben.
+Hangar
+Patch 1.1
+Terrain Conquester
+Tutorial
+Zurück
+## brakk_3
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+Classic
+Deine Jäger aus Befehl 24
+HANGAR
+Hangar
+Patch 1.1
+Terrain Conquester
+Tutorial
+Zurück
+## brakk_4
+BOSS-ARENA (BETA-TEST)
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+Classic
+Hangar
+Patch 1.1
+Terrain Conquester
+Testmodus: ein Boss, direkt im Kampfplatz
+Tutorial
+Zurück
+## brakk_5
+BRAKK-MODUS
+Befehl 24
+Boss-Arena (Beta-Test)
+Classic
+Hangar
+Patch 1.1
+Terrain Conquester
+Tutorial
+Zurück
+## rogue_0
+BEFEHL 24
+Befehl 24
+Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten.
+Eigene Karte laden
+Patch 1.1
+Standardwerte
+Terrain Conquester
+Zurück
+## rogue_1
+BEFEHL 24
+Befehl 24
+EIGENE KARTE LADEN
+Eigene Karte laden
+Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern.
+Patch 1.1
+Standardwerte
+Terrain Conquester
+Zurück
+## rogue_2
+BEFEHL 24
+Befehl 24
+Eigene Karte laden
+Patch 1.1
+Standardwerte
+Terrain Conquester
+Zurück
+## phantom_0
+#
+ANGREIFEN
+ANGRIFFS-ELO
+Angreifen
+BESTE ANGRIFFE
+DEINE BILANZ
+DU
+ELO
+Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.
+Gegner
+Greife den Bau eines anderen Spielers an · noch keine Phantome hinterlegt
+Karte öffnen ▸
+LÄUFE
+NAME
+PHANTOM-MODUS
+PHANTOM-MODUS  ·  1/4
+PHANTOME
+Patch 1.1
+RANGLISTE
+SPIELER
+So funktioniert's
+Später
+Terrain Conquester
+VERTEIDIGUNG
+VERTEIDIGUNGS-ELO
+Verteidigen
+Weiter ▸
+Zufall
+Zurück
+noch kein Lauf
+noch kein Lauf als Angreifer
+noch niemand – sei der Erste
+offline
+–
+## phantom_1
+#
+ANGRIFFS-ELO
+Angreifen
+BESTE ANGRIFFE
+DEINE BILANZ
+DU
+ELO
+Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.
+Gegner
+Karte öffnen ▸
+LÄUFE
+NAME
+PHANTOM-MODUS
+PHANTOM-MODUS  ·  1/4
+PHANTOME
+Patch 1.1
+RANGLISTE
+SPIELER
+So funktioniert's
+Später
+Terrain Conquester
+Tritt gegen den Angriff eines anderen Spielers an · noch keine Angriffe hinterlegt
+VERTEIDIGEN
+VERTEIDIGUNG
+VERTEIDIGUNGS-ELO
+Verteidigen
+Weiter ▸
+Zufall
+Zurück
+noch kein Lauf
+noch kein Lauf als Angreifer
+noch niemand – sei der Erste
+offline
+–
+## phantom_2
+#
+ANGRIFFS-ELO
+Angreifen
+BESTE ANGRIFFE
+DEINE BILANZ
+DU
+ELO
+Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.
+GEGNER
+Gegner
+Karte öffnen ▸
+LÄUFE
+NAME
+PHANTOM-MODUS
+PHANTOM-MODUS  ·  1/4
+PHANTOME
+Patch 1.1
+RANGLISTE
+SPIELER
+So funktioniert's
+Später
+Terrain Conquester
+VERTEIDIGUNG
+VERTEIDIGUNGS-ELO
+Verteidigen
+Weiter ▸
+Zufall
+Zurück
+irgendein Phantom aus dem Pool
+noch kein Lauf
+noch kein Lauf als Angreifer
+noch niemand – sei der Erste
+offline
+–
+## phantom_3
+#
+ANGRIFFS-ELO
+Angreifen
+BESTE ANGRIFFE
+DEINE BILANZ
+DU
+ELO
+Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.
+Gegner
+Karte öffnen ▸
+LÄUFE
+NAME
+PHANTOM-MODUS
+PHANTOM-MODUS  ·  1/4
+PHANTOME
+Patch 1.1
+Phantome, Elo und Rangliste in 20 Sekunden
+RANGLISTE
+SO FUNKTIONIERT'S
+SPIELER
+So funktioniert's
+Später
+Terrain Conquester
+VERTEIDIGUNG
+VERTEIDIGUNGS-ELO
+Verteidigen
+Weiter ▸
+Zufall
+Zurück
+noch kein Lauf
+noch kein Lauf als Angreifer
+noch niemand – sei der Erste
+offline
+–
+## phantom_4
+#
+ANGRIFFS-ELO
+Angreifen
+BESTE ANGRIFFE
+DEINE BILANZ
+DU
+ELO
+Ein Phantom ist die Aufzeichnung eines echten Spielers: Dein Bau bleibt zurück, andere greifen ihn an – und du greifst ihre an.
+Gegner
+Karte öffnen ▸
+LÄUFE
+NAME
+PHANTOM-MODUS
+PHANTOM-MODUS  ·  1/4
+PHANTOME
+Patch 1.1
+RANGLISTE
+SPIELER
+So funktioniert's
+Später
+Terrain Conquester
+VERTEIDIGUNG
+VERTEIDIGUNGS-ELO
+Verteidigen
+Weiter ▸
+Zufall
+Zurück
+noch kein Lauf
+noch kein Lauf als Angreifer
+noch niemand – sei der Erste
+offline
+–
+## profil_0
+0
+0 min
+ANGRIFFE
+ANGRIFFS-ELO
+Ansicht
+Bild 1/16
+DEIN PROFIL
+Duelle gewonnen –
+ERFOLGE 0/25
+GEGNER BESIEGT
+Gesamtübersicht
+LIEBLINGSEINHEIT
+LIEBLINGSTURM
+Name
+PARTIEN
+PHANTOM-MODUS
+Patch 1.1
+REKRUT
+SIEGE
+SPIELZEIT
+Terrain Conquester
+Tester
+VERTEIDIGUNG
+VERTEIDIGUNGEN
+VERTEIDIGUNGS-ELO
+Zeig auf ein Symbol.
+Zurück
+gehalten –
+noch kein Lauf
+–
+## profil_1
+0
+0 min
+ANGRIFFE
+ANGRIFFS-ELO
+Ansicht
+Bild 1/16
+DEIN PROFIL
+Duelle gewonnen –
+ERFOLGE 0/25
+GEGNER BESIEGT
+Gesamtübersicht
+LIEBLINGSEINHEIT
+LIEBLINGSTURM
+Name
+PARTIEN
+PHANTOM-MODUS
+Patch 1.1
+REKRUT
+SIEGE
+SPIELZEIT
+Terrain Conquester
+Tester
+VERTEIDIGUNG
+VERTEIDIGUNGEN
+VERTEIDIGUNGS-ELO
+Zeig auf ein Symbol.
+Zurück
+gehalten –
+noch kein Lauf
+–
+## profil_2
+0
+0 min
+ANGRIFFE
+ANGRIFFS-ELO
+Ansicht
+Bild 1/16
+DEIN PROFIL
+Duelle gewonnen –
+ERFOLGE 0/25
+GEGNER BESIEGT
+Gesamtübersicht
+LIEBLINGSEINHEIT
+LIEBLINGSTURM
+Name
+PARTIEN
+PHANTOM-MODUS
+Patch 1.1
+REKRUT
+SIEGE
+SPIELZEIT
+Terrain Conquester
+Tester
+VERTEIDIGUNG
+VERTEIDIGUNGEN
+VERTEIDIGUNGS-ELO
+Zeig auf ein Symbol.
+Zurück
+gehalten –
+noch kein Lauf
+–
+## avatar_0
+Bild 1/16
+DEIN AVATAR
+Gesicht
+KOPF
+Klick: weiter · Rechtsklick: zurück
+Kopf
+Kurzhaar
+Körper
+Mensch
+Patch 1.1
+Terrain Conquester
+Uniform
+Würfeln
+Zurück
+## avatar_1
+Bild 1/16
+DEIN AVATAR
+GESICHT
+Gesicht
+Klick: weiter · Rechtsklick: zurück
+Kopf
+Kurzhaar
+Körper
+Mensch
+Patch 1.1
+Terrain Conquester
+Uniform
+Würfeln
+Zurück
+## avatar_2
+Bild 1/16
+DEIN AVATAR
+Gesicht
+Klick: weiter · Rechtsklick: zurück
+Kopf
+Kurzhaar
+KÖRPER
+Körper
+Mensch
+Patch 1.1
+Terrain Conquester
+Uniform
+Würfeln
+Zurück
+## avatar_3
+Bild 1/16
+DEIN AVATAR
+Gesicht
+Kopf
+Kurzhaar
+Körper
+Mensch
+Patch 1.1
+Terrain Conquester
+Uniform
+WÜRFELN
+Würfeln
+Zurück
+zufällige Kombination
+## avatar_4
+Bild 1/16
+DEIN AVATAR
+Gesicht
+Kopf
+Kurzhaar
+Körper
+Mensch
+Patch 1.1
+Terrain Conquester
+Uniform
+Würfeln
+Zurück
+## einstellungen_0
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+Sprache
+Steuerung
+Terrain Conquester
+VOLLBILD
+Vollbild
+Zurück
+auch mit [F11]
+aus
+## einstellungen_1
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Klick lauter, Rechtsklick leiser · auch ← →
+Konsole
+MUSIK
+Musik
+Patch 1.1
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## einstellungen_2
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+GERÄUSCHE
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+Schüsse nur nah herangezoomt · ← →
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## einstellungen_3
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+STEUERUNG
+Sprache
+Steuerung
+Tasten und Maus im Überblick.
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## einstellungen_4
+40 %
+80 %
+Brakk-Modus: Leben, Fähigkeiten und Schaden unten als Konsole oder an Brakks Händen.
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## einstellungen_5
+40 %
+80 %
+Deutsch
+Deutsch / English
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+SPRACHE
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## einstellungen_6
+40 %
+80 %
+Deutsch
+EINSTELLUNGEN
+Geräusche
+HUD
+Konsole
+Musik
+Patch 1.1
+Sprache
+Steuerung
+Terrain Conquester
+Vollbild
+Zurück
+aus
+## grafik_0
+GRAFIK FÜR DEIN GERÄT
+HD-2D
+Patch 1.1
+Terrain Conquester
+VOGELPERSPEKTIVE (EMPFOHLEN)
+Vogelperspektive (empfohlen)
+läuft am Handy flüssig und braucht wenig Speicher\nDu spielst auf einem Touchgerät. Ändern kannst du das jederzeit unter Einstellungen → Grafik.
+## grafik_1
+GRAFIK FÜR DEIN GERÄT
+HD-2D
+Patch 1.1
+Terrain Conquester
+Vogelperspektive (empfohlen)
+schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze\nDu spielst auf einem Touchgerät. Ändern kannst du das jederzeit unter Einstellungen → Grafik.
+## profil_brakk
+0
+Ansicht
+Bild 1/16
+Brakk
+Brakk-Modus
+Brakk-Modus · Brakk
+DEIN PROFIL
+ERFOLGE 0/25
+Held
+HÄUFIGSTER TITEL
+LETZTER SIEG
+LIEBLINGSRING
+Name
+Noch kein Sieg mit Brakk.
+Patch 1.1
+SIEGE
+Terrain Conquester
+Tester
+Zeig auf ein Symbol.
+Zurück
+–
+## profil_erststart_0
+Bestätigen
+DEIN PROFIL
+NAME
+Name
+Patch 1.1
+Terrain Conquester
+Tester
+bis 16 Zeichen · Buchstaben oder Ziffern\nWie sollen dich andere Spieler sehen? Der Name steht an deinen Phantomen und in der Rangliste.
+## profil_erststart_1
+BESTÄTIGEN
+Bestätigen
+DEIN PROFIL
+Name
+Patch 1.1
+Terrain Conquester
+Tester
+oder Enter drücken\nWie sollen dich andere Spieler sehen? Der Name steht an deinen Phantomen und in der Rangliste.
+## anfuehrer
++ 7 Erdwälle je Runde
++ Alle Bauwerke, alle Türme
++ Aufträge und Beförderungen
++ Ausbau gleich auf Stufe 2
++ Das Spiel ohne Sonderregeln
++ Elite-Truppen auf Stufe 4
++ Fabrik-Stufen 25 % billiger
++ Fabriken und Türme bis Stufe 3
++ Fabriken zum halben Preis
++ Figur Brakk mit Klonmaschine
++ Figur Irrtürmer
++ Figur Paul
++ Figur Sonde 7
++ Goldene Munition
++ Gratis-Wälle, -Stellung je Runde
++ MG-Stellung mit Ausbau
++ Pauls Laden: 5 Bauten
++ Stufe 4: Turm verwandeln
++ Truppenturm und PliPlop 3cK
++ Turm-Stufen 25 % billiger
++ Türme schießen auch ohne Stütze
++ Türme und Fabriken bis Stufe 4
++ Zinsen steigen mit dem Konto
+ANFÜHRER WÄHLEN
+BRAKK
+Die Perks gelten ab Runde 1.
+IRRTÜRMER
+Ingenieur, der auf Türme setzt.
+Kommandant des Technoclans – der Grundmodus.
+NACHTEILE
+Ohne Rangliste und Phantome
+PAUL
+PERKS
+Patch 1.1
+SONDE 7
+Setzt auf Infanterie und MG-Nester.
+Zum Spaß: Koffer, Gold und Unsinn.
+Zurück
+– 10 statt 15 Leben
+– Deals mit Haken strafen
+– Durchbruch: −3 % Budget
+– Höchstens 4 Fabriken
+– Kein Schildgenerator
+– Keine Gratis-Stellung
+– Keine: der Allrounder
+– Nur 1 Truppe je Fabrik
+– Türme: nur Funk und Heil (Stufe 3)
+## anfuehrer_brakk
++ Begleitturm PliPlop rollt mit
++ Lichttreppe, Anker, Rolle, Doppelsprung
++ MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)
++ Prellbolzen und Hack auf Türme
++ Ring-Signatur: Maschinenpistole
++ Ring-Signatur: Zeitlupe je Ring
++ Ring-Signatur: zwei Ringsätze (je 4) + Verbund
++ Schwebt mit Düsen, Schub und Teleport
++ Zwei Pistolen, Ladestrahl, Lichtsäule
+ANFÜHRER FÜR DEN BRAKK-MODUS
+BRAKK
+Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System.
+IRRTÜRMER
+KIT
+Patch 1.1
+SONDE 7
+Zurück
+## tafel_brakk
+BRAKK-MODUS
+Brakk-Modus
+GESPERRT
+Herausforderungen
+Nimm selbst das Gewehr in die Hand – der Krieg aus Brakks Augen. In Classic hältst du 20 Runden in der Ego-Sicht, in Befehl 24 kämpfst du allein ums Überleben.
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SPIELEN
+Sandbox
+Spielen
+Stelle Brakk einmal in einer Partie auf
+Terrain Conquester
+Verstanden
+Verteidige das HQ. 20 Runden.
+## tafel_phantom
+Brakk-Modus
+Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an.
+GESPERRT
+Herausforderungen
+PAULS TD BATTLER
+PHANTOM-MODUS
+Patch 1.1
+Phantom-Modus
+SPIELEN
+Sandbox
+Spielen
+Terrain Conquester
+Verstanden
+Verteidige das HQ. 20 Runden.
+Überstehe Runde 20
+## tafel_steuerung
+Brakk-Modus
+Herausforderungen
+INFO
+Menü: Maus oder ↑ ↓ wählen, Enter bestätigt, Esc zurück. Im Spiel stehen alle Tasten in der Übersicht [I]. Eine eigene Belegung folgt.
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SPIELEN
+STEUERUNG
+Sandbox
+Spielen
+Terrain Conquester
+Verstanden
+Verteidige das HQ. 20 Runden.
+## code_tafel
+Brakk-Modus
+CODE
+Einlösen
+Herausforderungen
+PAULS TD BATTLER
+Patch 1.1
+Phantom-Modus
+SPIELEN
+Sandbox
+Schließen
+Spielen
+Terrain Conquester
+Verteidige das HQ. 20 Runden.
+–

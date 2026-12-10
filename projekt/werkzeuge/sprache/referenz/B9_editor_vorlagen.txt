@@ -1,0 +1,1056 @@
+## szenario_order24_spielart
+1
+2
+3
+4
+5
+ANFANGEN
+BEFEHL 24
+BRAKK-MODUS
+Befehl 24
+Befehl 24 – der Technoclan hat Brakk verraten.
+Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.
+Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).
+Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Import: eine exportierte .json-Datei ins Fenster ziehen.
+Karte
+Leere Karte
+Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:
+Regeln
+Rückgängig
+SZENARIO-BAUER · BEFEHL 24
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+VERTEIDIGUNG
+WAS WILLST DU BAUEN?
+Wellen
+· Befehl 24 · 0:00 überstehen · Gold zu Beginn 300
+· Truppen: Jagd ab 60 s, 80 % in Trupps, Vorstoß ab 480 s
+–
+## szenario_order24_regeln
++
++1 Mann je Welle alle (s)
+0
+1
+10
+100
+12
+120
+125
+1380
+15
+150
+19
+2
+20
+200
+25
+3
+30
+300
+3000
+360
+4
+40
+400
+45
+480
+5
+50
+6
+60
+600
+7
+75
+750
+8
+80
+88
+90
+900
+Abklingzeit Q/E (%)
+Aggressiv ab Abstand zum HQ (Felder)
+Alarm-Umkreis (Felder)
+Albtraum
+Aus der Sicht bis Suche (s)
+BEFEHL 24 – ABLAUF
+BEFEHL 24 – ESKALATION
+BEFEHL 24 – FABRIKEN UND TÜRME
+BEFEHL 24 – JAGDTRUPPS
+BEFEHL 24 – KARTE, HILFEN UND GOLD
+BEFEHL 24 – SPRENGLADUNGEN
+BEFEHL 24 – ÜBERLÄUFER
+Befehl 24: Brakk muss allein überleben. Dauer und Jagd stehen unter Härte bzw. Feintuning.
+Bis dahin (s)
+Checkpoints halten (s)
+Doppelserpentine
+Drop-Chance (%)
+Elitetrupp jede n-te Welle
+Erfahrung Fabrik
+Erfahrung Sabotage
+Erfahrung je Kill (extra)
+Ersatz alle (s)
+Fabriken außen
+Fabriken im Schild
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Flucht bis (s)
+Formtürme
+Geschosstempo Laser/Sphäre (%)
+Gold je Welle
+Gold zu Beginn
+Größe neuer Trupps
+HQ halten (s)
+Hart
+Heilturm-Umkreis (Felder)
+Heilturm: % Leben je s
+Heiltürme (Instandsetzung)
+Heilung (%)
+HÄRTE
+Höchstens im Gepäck
+Jagd ab (s)
+Jagd schon nach Fabriken
+Jäger (%)
+Karte
+Kernwerk
+Kill-Erfahrung (%)
+Kopfgeld je Kill
+Kopfgeld wieder voll (s)
+Lager höchstens
+Leben Fabrik
+Leben Technoclan-HQ
+Leben Turmkern
+Leben der Truppen (%)
+Leben je Minute (%)
+Leicht
+Med-Kit neu (s)
+Mehr Schaden am HQ (%)
+Mehr Wert je Ringstufe (%)
+Myriaden-Welle alle (s)
+Neue Lager ab (s)
+Neuer Pilot nach (s)
+Neuer Trupp alle (s)
+Neues Lager alle (s)
+Normal
+Phantom
+Pilot kommt nach (s)
+Pilot repariert (s)
+Preis der Myriaden-Fabrik
+Produktionskosten (%)
+Prämie Erdwall
+Prämie Fabrik
+Prämie Sabotage
+Prämie Stellung
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · BEFEHL 24
+Sabotage [F] (s)
+Sabotiert lahm (s)
+Schaden an Brakk (%)
+Schaden an Brakk beim Sabotieren (%)
+Schaden je Minute (%)
+Speichern*
+Sperre und Serpentine
+Spielart
+Spielbar: alle Wege führen zur Basis
+Stellungen je Fabrik
+Streife je Fabrik
+Stufe der Schild-Fabriken
+Suchen (s)
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Tempo je Minute (%)
+Testen
+Tipp: Brakk entkommt mit Rolle, Anker und Lichttreppe – früh jagen und viele Gruppen machen es eng.
+Tipp: Erdwälle gehen nur durch Sprengladungen weg und kommen nicht wieder – so bahnt sich Brakk eigene Wege.
+Tipp: Flucht – niemand jagt. Sabotage – Verteidiger statisch. Jagd – Trupps suchen Brakk. Vorstoß – ein Trupp nimmt das Myriaden-HQ.
+Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark.
+Tipp: Sabotage legt eine Fabrik nur lahm, bis der Pilot kommt – Zerstören kostet Zeit, hält aber für immer.
+Tore ab (s)
+Tore höchstens
+Trupp höchstens
+Trupp mindestens
+Turm-Reichweite gegen Brakk auf Wällen (+Felder)
+Türme je Lager
+Verteidiger je Schild-Fabrik
+Vorstoß ab (s)
+Vorstoß zum Myriaden-HQ
+Wellen
+Wellen Stufe 2 ab (s)
+Wellen mit Fähigkeit ab (s)
+Wellentakt zuletzt (s)
+Wert je Fabrik und Welle
+Wert ohne Ringfeld (%)
+Wie im normalen Spiel.
+ZIEL
+Zahnreihe
+Zahnreihe mit Kern
+Zufall
+Zünder (s)
+Überleben (s)
+Überläufer ab (s, 0 = aus)
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_order24_wellen
+1
+2
+3
+4
+5
+Befehl 24 hat keine Runden: Jagdtrupps, Wellentakt und Eskalation stehen unter Regeln → Härte → Feintuning.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Karte
+Regeln
+Rückgängig
+SZENARIO-BAUER · BEFEHL 24
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Wellen
+–
+## szenario_order24_fertig
+1
+2
+3
+4
+5
+Beschreibung
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+NAME UND TEXTE
+Name: Befehl 24
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · BEFEHL 24
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario testen
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+TESTEN
+Testen
+Wellen
+wie das normale Spiel
+–
+## szenario_order24_kurzzeilen
+1
+2
+3
+4
+5
+Befehl 24 · 0:00 überstehen · Gold zu Beginn 300 | Truppen: Jagd ab 60 s, 80 % in Trupps, Vorstoß ab 480 s | Befehl 24 – der Technoclan hat Brakk verraten.
+Beschreibung
+DATEI
+EINSCHÄTZUNG
+Einführung
+Exportieren
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Hauptmenü
+Karte
+NAME UND TEXTE
+Name: Befehl 24
+Neu
+Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab.
+Regeln
+Rückgängig
+SZENARIO-BAUER · BEFEHL 24
+Schwierigkeit (geschätzt)
+Speichern
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario testen
+TESTEN
+Testen
+Wellen
+wie das normale Spiel
+–
+## szenario_alarmstart_spielart
+1
+1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+2
+20×10
+28×14
+3
+36×16
+4
+5
+ANFANGEN
+Alarmstart
+BEFEHL 24
+BRAKK-MODUS
+Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ.
+Belagert
+Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.
+Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).
+Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.
+Eine fertige Formation aus [H], angesprengt.
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Import: eine exportierte .json-Datei ins Fenster ziehen.
+KARTENGRÖßE
+Karte
+Leere Karte
+Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:
+Regeln
+Rückeroberung
+Rückgängig
+SZENARIO-BAUER · ALARMSTART
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+VERTEIDIGUNG
+WAS WILLST DU BAUEN?
+Wellen
+Zange
+Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+· Gesperrt: Wall
+· Startgeld 120 · 20 Runden
+· Startgeld 1500 · 8 Runden · kein Einkommen
+· Startgeld 200 · 20 Runden
+· Startgeld 250 · 10 Runden
+· Truppen: 8 Wellen aus dem Pool, schwerer als normal
+· Truppen: Formation steht, 6 Wälle gesprengt, ein Trupp unterwegs
+· Truppen: Wellen starten an den Checkpoints
+· Truppen: jeder Trupp teilt sich auf zwei Zonen
+–
+## szenario_alarmstart_regeln
+   „Der Turm“ Leben
+   „Dunst“ Leben
+   „Fahnensturm“ Leben
+   „Köder“ Leben
+   „Nachschub“ Leben
+   „Nebelwand“ Leben
+   „Sprengmeister“ Leben
+   „Über die Mauer“ Leben
+   „Überfall“ Leben
++
++0
+1
+10
+10 Runden
+100 %
+1000
+11
+12
+13
+15
+15 Runden
+2
+20
+20 Runden
+250
+3
+30 s Bauzeit
+4
+5
+6
+60 s Bauzeit
+7
+8
+8 Runden
+9
+90 s Bauzeit
+ALARMSTART – FORMATION UND LAGE
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelserpentine
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fabriken (Stufe 1)
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Gesprengte Erdwälle
+HQ-Leben
+HQ-Sturm Leben
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Kernwerk
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+R1 Plan Schildwall
+R10 Plan Gegenangriff
+R2 Plan Kleiner Fahnenst
+R3 Plan Sprengkommando
+R4 Plan Schildwall und Z
+R5 Plan Über die Mauer
+R6 Plan Rauchvorhang
+R7 Plan Schwarm
+R8 Plan Belagerung
+R9 Plan Schildwall mit L
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · ALARMSTART
+Schildgenerator
+Sonde 7
+Speichern*
+Sperre und Serpentine
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startgeld
+Startleben
+Stellung
+Stellungen
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten.
+Tipp: Gesprengte Felder liegen am Gegnerweg – mehr davon heißt kürzere Wege in Runde 1.
+Tor
+Trupp unterwegs: Hunde
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+WELLEN AUS DEM POOL (PLAN UND ZÄHIGKEIT)
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+Zahnreihe
+Zahnreihe mit Kern
+Zufall
+keine
+×1.2
+×1.4
+×1.6
+×1.8
+×2.0
+×2.2
+×2.4
+×2.6
+×2.8
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_alarmstart_kurzzeilen
+   „Der Turm“ Leben
+   „Dunst“ Leben
+   „Fahnensturm“ Leben
+   „Köder“ Leben
+   „Nachschub“ Leben
+   „Nebelwand“ Leben
+   „Sprengmeister“ Leben
+   „Über die Mauer“ Leben
+   „Überfall“ Leben
++
++0
+1
+10
+10 Runden
+100 %
+1000
+11
+12
+13
+15
+15 Runden
+2
+20
+20 Runden
+250
+3
+30 s Bauzeit
+4
+5
+6
+60 s Bauzeit
+7
+8
+8 Runden
+9
+90 s Bauzeit
+ALARMSTART – FORMATION UND LAGE
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelserpentine
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fabriken (Stufe 1)
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Gesprengte Erdwälle
+HQ-Leben
+HQ-Sturm Leben
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Kernwerk
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+R1 Plan Schildwall
+R10 Plan Gegenangriff
+R2 Plan Kleiner Fahnenst
+R3 Plan Sprengkommando
+R4 Plan Schildwall und Z
+R5 Plan Über die Mauer
+R6 Plan Rauchvorhang
+R7 Plan Schwarm
+R8 Plan Belagerung
+R9 Plan Schildwall mit L
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · ALARMSTART
+Schildgenerator
+Sonde 7
+Speichern*
+Sperre und Serpentine
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startgeld
+Startgeld 250 · 10 Runden | Gesperrt: Wall | Truppen: Formation steht, 6 Wälle gesprengt, ein Trupp unterwegs | Eine fertige Formation aus [H], angesprengt.
+Startleben
+Stellung
+Stellungen
+Testen
+Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten.
+Tipp: Gesprengte Felder liegen am Gegnerweg – mehr davon heißt kürzere Wege in Runde 1.
+Tor
+Trupp unterwegs: Hunde
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+WELLEN AUS DEM POOL (PLAN UND ZÄHIGKEIT)
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+Zahnreihe
+Zahnreihe mit Kern
+Zufall
+keine
+×1.2
+×1.4
+×1.6
+×1.8
+×2.0
+×2.2
+×2.4
+×2.6
+×2.8
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_belagert_regeln
+   „Der Turm“ Leben
+   „Die Vorhut“ Leben
+   „Dunst“ Leben
+   „Fahnensturm“ Leben
+   „Köder“ Leben
+   „Sprengtrupp“ Leben
+   „Über die Mauer“ Leben
++
++0
+1
+10
+10 Runden
+100 %
+1000
+11
+13
+15
+15 Runden
+1500
+2
+20
+20 Runden
+3
+30 s Bauzeit
+4
+5
+6
+60 s Bauzeit
+8
+8 Runden
+9
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+HQ-Leben
+HQ-Sturm Leben
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+R1 Plan Schildwall
+R2 Plan Sprengkommando
+R3 Plan Schildwall und Z
+R4 Plan Über die Mauer
+R5 Plan Rauchvorhang
+R6 Plan Belagerung
+R7 Plan Schildwall mit L
+R8 Plan Gegenangriff
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · BELAGERT
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startgeld
+Startleben
+Stellung
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten.
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+WELLEN AUS DEM POOL (PLAN UND ZÄHIGKEIT)
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+×1.6
+×1.8
+×2.0
+×2.2
+×2.4
+×2.6
+×2.8
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_belagert_kurzzeilen
+   „Der Turm“ Leben
+   „Die Vorhut“ Leben
+   „Dunst“ Leben
+   „Fahnensturm“ Leben
+   „Köder“ Leben
+   „Sprengtrupp“ Leben
+   „Über die Mauer“ Leben
++
++0
+1
+10
+10 Runden
+100 %
+1000
+11
+13
+15
+15 Runden
+1500
+2
+20
+20 Runden
+3
+30 s Bauzeit
+4
+5
+6
+60 s Bauzeit
+8
+8 Runden
+9
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+HQ-Leben
+HQ-Sturm Leben
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+R1 Plan Schildwall
+R2 Plan Sprengkommando
+R3 Plan Schildwall und Z
+R4 Plan Über die Mauer
+R5 Plan Rauchvorhang
+R6 Plan Belagerung
+R7 Plan Schildwall mit L
+R8 Plan Gegenangriff
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · BELAGERT
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startgeld
+Startgeld 1500 · 8 Runden · kein Einkommen | Truppen: 8 Wellen aus dem Pool, schwerer als normal | 1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+Startleben
+Stellung
+Testen
+Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten.
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+WELLEN AUS DEM POOL (PLAN UND ZÄHIGKEIT)
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZIEL UND ABLAUF
+keine
+×1.6
+×1.8
+×2.0
+×2.2
+×2.4
+×2.6
+×2.8
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_zange_regeln
++
++0
+1
+10 Runden
+100 %
+120
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · ZANGE
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startleben
+Stellung
+Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZANGE
+ZIEL UND ABLAUF
+Zweite Zone rechts unten: Jeder Trupp teilt sich, die Hälften laufen über Checkpoint 1 bzw. 2.
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)
+## szenario_zange_kurzzeilen
++
++0
+1
+10 Runden
+100 %
+120
+15
+15 Runden
+2
+20 Runden
+3
+30 s Bauzeit
+4
+5
+60 s Bauzeit
+8 Runden
+90 s Bauzeit
+Albtraum
+Alle Werte zurücksetzen
+Anführer frei
+Batterie
+Bauten (Klick schaltet):
+Bauzeit frei
+Brakk
+Checkpoints halten
+Checkpoints schon beim Gegner
+Doppelte Gegner, doppeltes Geld
+ERLAUBT
+Einkommen
+Einkommen (Bonus, Zinsen, Prämien)
+Elitewellen
+Endlos
+Erdwall
+Erste Welle läuft sofort
+Fabrik
+Fels – für niemanden begehbar, nicht bebaubar, 
+Fertig
+Gegenangriff
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Hart
+Herausforderung:
+HÄRTE
+Irrtürmer
+Karte
+Keine Fabriken
+Leicht
+Mauern fest
+Normal
+Panzerung
+Paul
+Regeln
+Rückgängig
+START
+SZENARIO-BAUER · ZANGE
+Schildgenerator
+Sonde 7
+Speichern*
+Spielart
+Spielbar: alle Wege führen zur Basis
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Startbudget
+Startgeld 120 · 20 Runden | Truppen: jeder Trupp teilt sich auf zwei Zonen | Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+Startleben
+Stellung
+Testen
+Tor
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Turm
+Türme: Reichweite
+Türme: Schaden
+Umschalt+Klick = 5 Schritte
+Wellen
+Wie im normalen Spiel.
+Wälle 100 %
+Wälle 25 %
+Wälle 50 %
+Wälle 75 %
+ZANGE
+ZIEL UND ABLAUF
+Zweite Zone rechts unten: Jeder Trupp teilt sich, die Hälften laufen über Checkpoint 1 bzw. 2.
+keine
+Überleben
+–
+−
+▾ FEINTUNING (ALLE ZAHLEN)

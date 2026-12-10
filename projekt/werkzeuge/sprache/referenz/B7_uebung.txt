@@ -1,0 +1,100 @@
+## funk
+ / 770
++50
+1
+10
+15
+176
+2
+250
+3
+30
+4
+40
+49 × 3,6/s
+5
+50
+6
+7
+770
+99999
+Batterie
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+E
+Erdwall
+Fabrik
+Geschütz
+Q
+R
+RINGE
+RMB
+RUNDE 1/20
+Rechtsklick: weglegen
+SCHADEN/S
+SONDE 7 · ÜBUNGSGELÄNDE
+ST
+Shift
+Stellung
+Tor
+Truppen 0 · Fabriken 0
+Turm
+V
+Wallpanzer
+X
+[F] Lichtterminal – Hilfe und Ringe
+frei – Terminal
+nächste: Hund ×12
+×1
+×3
+Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F].
+## hilfe_spielplatz
+1–7
+A
+Abklingzeiten −80 %
+Alle Stufen frei
+Alles erklären
+Alt
+Bauen
+Befehl 24
+Bewegung
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+D
+Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.
+E
+Einsatz starten
+Enter
+F
+Fabriken
+Fähigkeiten
+HILFE
+Held:
+I
+Irrtürmer
+Klick
+Leer
+Lichttreppe, oben Lichtbrücke
+Maus
+Maus frei
+Rad
+Ringe
+S
+STEUERUNG
+Schaden je Quelle
+Schließen [F]
+Sonde 7
+Steuerung
+Tab
+W
+Welle jetzt starten
+aktiver Ring
+an
+aus
+ausbauen, Lichtterminal
+bauen
+laufen
+schießen
+springen
+umsehen, zielen
+ÜBUNGSGELÄNDE
+Übersicht

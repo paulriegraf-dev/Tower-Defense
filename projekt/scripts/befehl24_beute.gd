@@ -51,22 +51,22 @@ func _beute_pflegen(k: Kommandant) -> void:
 			var geborgen := o24.gold(int(o24.wf("praemie_fabrik") * Order24.BEUTE_GOLD_ANTEIL))   # F4: gold_faktor
 			o24.spiel.budget += geborgen
 			o24.sabotage["geld"] = int(o24.sabotage["geld"]) + geborgen
-			o24.spiel.melde("Gold geborgen: +%d" % geborgen, 3.0)
+			o24.spiel.melde(Sprache.t("Gold geborgen: +%d") % geborgen, 3.0)
 		elif bool(b.get("stufe", false)):
 			if f == null or f.schenke_stufe(ring, o24.spiel) != "":
 				continue
-			o24.spiel.melde("Ring geborgen: %s – jetzt Stufe %d" % [str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring)), f.ring_stufe(ring)], 4.0)
+			o24.spiel.melde(Sprache.t("Ring geborgen: %s – jetzt Stufe %d") % [Sprache.t(str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring))), f.ring_stufe(ring)], 4.0)
 		else:
 			if f == null:
 				continue
 			if f.ringe.size() >= f.finger():
 				if o24.zeit - float(b["hinweis"]) > 4.0:
 					b["hinweis"] = o24.zeit
-					o24.spiel.melde("Kein Finger frei – der Ring bleibt liegen.", 2.5)
+					o24.spiel.melde(Sprache.t("Kein Finger frei – der Ring bleibt liegen."), 2.5)
 				continue
 			if f.schenke(ring, o24.spiel) != "":
 				continue
-			o24.spiel.melde("Ring geborgen: %s" % str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring)), 4.0)
+			o24.spiel.melde(Sprache.t("Ring geborgen: %s") % Sprache.t(str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring))), 4.0)
 		Ton.spiele(o24.spiel, "ui-achievement", -2.0, 0.0, "tc-arc")
 		_beute_bild_weg(b)
 		o24.beute_boden.erase(b)
@@ -103,11 +103,11 @@ func _sabotage_3d(hd: HdAnsicht) -> void:
 				kugel.rings = 5
 				m.mesh = kugel
 				m.material_override = o24._leucht(Color("7a7a86"), 0.9)
-				m.name = "Qualm%d" % i
+				m.name = "Qualm%d" % i   # sprache: fest (Knotenname)
 				kn.add_child(m)
 			o24._rauch3d[z] = kn
 		for i in 9:
-			var q := (o24._rauch3d[z] as Node3D).get_node("Qualm%d" % i) as MeshInstance3D
+			var q := (o24._rauch3d[z] as Node3D).get_node("Qualm%d" % i) as MeshInstance3D   # sprache: fest (Knotenname)
 			var a := fmod(t * 0.3 + float(i) / 9.0, 1.0)
 			q.position = Vector3(0.12 + 0.35 * a + 0.07 * sin(t * 1.7 + float(i) * 2.1), 1.15 + 2.1 * a, 0.0)
 			q.scale = Vector3.ONE * (0.45 + 0.9 * a)
@@ -169,9 +169,9 @@ func _beute_3d(hd: HdAnsicht) -> void:
 				s.pixel_size = 0.55 / s.texture.get_width()
 				kn.add_child(s)
 				oben = s
-			oben.name = "Oben"
+			oben.name = "Oben"   # sprache: fest (Knotenname)
 			b["knoten"] = kn
-		var schwebt := (b["knoten"] as Node3D).get_node("Oben") as Node3D
+		var schwebt := (b["knoten"] as Node3D).get_node("Oben") as Node3D   # sprache: fest (Knotenname)
 		schwebt.position.y = 0.75 + 0.09 * sin(t * 3.0)
 		if ring == "":
 			schwebt.rotation.y = t * 1.8
@@ -211,5 +211,5 @@ func _praemie(was: String, betrag: int, text: String, xp: int = 0) -> void:
 	if betrag > 0:
 		teile.append("+%d" % betrag)
 	if xp > 0:
-		teile.append("+%d Erfahrung" % xp)
+		teile.append(Sprache.t("+%d Erfahrung") % xp)
 	o24.spiel.melde(text + (": " + " · ".join(teile) if not teile.is_empty() else ""), 2.0)

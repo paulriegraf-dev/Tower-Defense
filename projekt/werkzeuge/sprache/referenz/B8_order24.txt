@@ -1,0 +1,681 @@
+## verrat_0
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Kommandant Brakk, hier spricht Sonde 7. Der Rat der Repaulblik hat eine Akte über Sie angelegt.
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_1
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Abgefangene Funksprüche, offene Tore, verschonte Myriaden. Die Beweislage gilt als eindeutig.
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_2
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+BRAKK
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen. Wozu die Ehrengarde?
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_3
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Ob gefälscht oder nicht – der Rat braucht einen Schuldigen. Und Sie stehen ihm am nächsten.
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_4
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Befehl 24 bestätigt.
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_5
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Kommandant Brakk … Sie werden ab sofort als Verräter geführt. Sie sind entlassen.
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_6
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+BRAKK
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!
+E
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_7
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Schild geschlossen. Zielperson ist bewaffnet. Feuer frei.
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## verrat_8
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk-Modus: WASD + Maus · Klick schießt · Leertaste springt · [E] Lichttreppe · [F] ausbauen, an der Basis Ringe · Enter: Welle · Steuerung: Pausenmenü
+C
+E
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+[Enter] weiter · [Esc] überspringen
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+Überlebe – und beweise, wer hier wirklich die Repaulblik verrät.
+## flucht
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+C
+E
+FLUCHT
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+HQ
+In Deckung
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Weg hier!
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## hinweise
+ / 590
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+C
+E
+FLUCHT
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+HQ
+In Deckung
+MARKIERT – alle Trupps wissen, wo du bist (30 s)
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Weg hier!
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## elite_tafel
+ / 590
+0 : 0 – ausgeglichen
+0/3
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+C
+E
+FLUCHT
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+HQ
+In Deckung
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+## ueberlaeufer_banner
+ / 590
+0 : 0 – ausgeglichen
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+HQ
+In Deckung
+MYRIADEN · Zone links
+MYRIADEN-SCHWARM
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## funk_0
+ / 590
+0 : 0 – ausgeglichen
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+HQ
+In Deckung
+MYRIADEN · Zone links
+MYRIADEN-SCHWARM
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## funk_1
+ / 590
+0 : 0 – ausgeglichen
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+HQ
+In Deckung
+MYRIADEN · Zone links
+MYRIADEN-SCHWARM
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## funk_2
+ / 590
+0 : 0 – ausgeglichen
+120
+300
+34 × 3,6/s
+4
+590
+BRAKK
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+HQ
+Ich verstehe kein Wort – und doch alles. Der Feind meines Feindes …
+In Deckung
+MYRIADEN · Zone links
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## funk_3
+ / 590
+0 : 0 – ausgeglichen
+120
+300
+34 × 3,6/s
+4
+590
+BRAKK
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Fähigkeit: Unterdrückungsfeuer
+Gefreiter Vex ‚der Pünktliche‘
+Gut. Ihr habt mich zum Verräter erklärt, Rat. Dann kämpfe ich eben mit denen, die ihr fürchtet.
+HQ
+In Deckung
+MYRIADEN · Zone links
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+Technogunner
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## funk_4
+ / 590
+120
+300
+34 × 3,6/s
+4
+590
+An alle Einheiten: Kommandant Brakk hat sich mit dem Schwarm verbündet. Vernichten.
+Brakk
+Brakk führt jetzt die Myriaden
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+HQ
+In Deckung
+MYRIADEN · Zone links
+Q
+RINGE
+RMB
+RUNDE 1
+SCHADEN/S
+SONDE 7 · FUNK
+ST
+Shift
+St.6
+St.7
+St.8
+Weg hier!
+[1] Fabrik  100   (0 stehen)
+[C] Ringfeld: der Ring bestimmt die Einheit
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## lichtmenue
+ / 590
+120
+300
+34 × 3,6/s
+4
+590
+Brakk
+Brakk führt jetzt die Myriaden
+CP
+E
+Flucht · zum Myriaden-HQ im Westen
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+HQ
+In Deckung
+LICHTMENÜ · NEU FÜR DEN ÜBERLÄUFER
+MYRIADEN · Zone links
+Myriaden-Fabrik bauen (100) – nur in der Zone am Myriaden-HQ
+Q
+RINGE
+RMB
+RUNDE 1
+Ringfeld werfen – der Ring bestimmt, welche Myriaden die Fabrik schickt
+SCHADEN/S
+ST
+Shift
+St.6
+St.7
+St.8
+W
+Weg hier!
+[1]
+[1] Fabrik  100   (0 stehen)
+[C]
+[C] Ringfeld: der Ring bestimmt die Einheit
+[F] am Checkpoint halten, dann beide 30 s halten – der Schild des Technoclan-HQ fällt
+ab Stufe 5
+ab Stufe 7
+ab Stufe 9
+alle 30 s zieht eine Welle über die Checkpoints zur Technoclan-Basis
+frei – Terminal
+noch kein Schaden
+ohne Feld → 3 × Hund je Zyklus
+ÜBERLÄUFER
+## ende
+
+0 / 0
+0 Technoclan-Truppen ausgeschaltet
+0 · 50 %
+4
+590/590
+Berserker
+Brakks Schaden je Quelle
+Eliten: Zeile antippen – was heißt das?
+Erdwälle gesprengt · in Deckung
+Fabriken zerstört / sabotiert
+Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.
+Hauptmenü
+Herausforderer:
+Höhepunkte
+Kills
+LEBEN
+Nochmal
+Ringe
+SPIELZEIT
+STUFE
+Spielstil:
+Zum Hangar
+keine
+nicht gestellt
+Überlebt
+Überläufer: Myriaden-Fabriken

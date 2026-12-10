@@ -117,13 +117,13 @@ func luecke(z: Vector2i) -> Dictionary:
 ## [V]: Tor unter dem Fadenkreuz setzen. Rückgabe: Meldung ("" = gesetzt).
 func setzen() -> String:
 	if abkling > 0.0:
-		return "Holotor wieder in %.1f s." % abkling
+		return tr("Holotor wieder in %.1f s.") % abkling
 	var ring := kit.hand_ring()
 	if ring == "" or ring_daten(ring).is_empty():
-		return "Holotor braucht einen aktiven Ring an der Hand (Lichtterminal)."
+		return tr("Holotor braucht einen aktiven Ring an der Hand (Lichtterminal).")
 	var l := ziel()
 	if l.is_empty():
-		return "Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke, bis %d Felder weit)." % [int(daten()["breite"]), int(daten()["weite"])]
+		return tr("Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke, bis %d Felder weit).") % [int(daten()["breite"]), int(daten()["weite"])]
 	return setzen_bei((l["zellen"] as Array)[0], ring)
 
 
@@ -169,7 +169,7 @@ func setzen_bei(z: Vector2i, ring: String) -> String:
 			if not l.is_empty():
 				break
 	if l.is_empty():
-		return "Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke)." % int(daten()["breite"])
+		return tr("Kein Platz: ein Holotor spannt sich zwischen zwei Erdwälle (1–%d Felder Lücke).") % int(daten()["breite"])
 	# schon ein Tor in dieser Lücke? – wird ersetzt
 	for t: Dictionary in tore.duplicate():
 		for c: Vector2i in l["zellen"]:
@@ -337,7 +337,7 @@ func hinweis() -> String:
 		return ""
 	var ring := kit.hand_ring()
 	var wen := {"gegner": "Gegner", "geschoss": "Geschosse", "verbuendete": "Verbündete"}
-	return "[V] Holotor – wirkt auf %s" % str(wen.get(ziel_von(ring), ""))
+	return tr("[V] Holotor – wirkt auf %s") % tr(str(wen.get(ziel_von(ring), "")), "holotor")
 
 
 # ------------------------------------------------------------------ Ablauf
@@ -476,7 +476,7 @@ func _paar_zaehlen(schl: String, wo: Vector2) -> void:
 	var d: Dictionary = (daten()["paare"] as Dictionary).get(schl, {})
 	kit.ego.spiel.effekte.welle(wo, Werte.ZELLE * 0.7, Color("fff6c8"), "funk", 0.35)
 	if not d.is_empty() and int(paare_ausgeloest[schl]) == 1:
-		kit.ego.spiel.melde("Holotor-Paar: %s" % str(d.get("name", schl)), 1.6)
+		kit.ego.spiel.melde(tr("Holotor-Paar: %s") % tr(str(d.get("name", schl))), 1.6)
 
 
 func _auf_verbuendete(t: Dictionary, wer: Variant) -> void:

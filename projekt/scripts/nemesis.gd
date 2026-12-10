@@ -19,10 +19,10 @@ const DIENSTGRADE: Array[String] = ["", "Gefreiter", "Hauptgefreiter", "Korporal
 
 ## Vorgabe Paul: selbst erstellen – 40 Eigennamen im Technoclan-Klang, kurz und hart, ein paar Werkstattwörter dabei.
 const EIGENNAMEN: Array[String] = [
-	"Vex", "Kord", "Taln", "Brix", "Oxa", "Zed", "Rusk", "Ferro", "Kalix", "Nox",
-	"Joss", "Volt", "Dekk", "Rho", "Pell", "Strax", "Ivo", "Tesk", "Morr", "Quill",
-	"Sax", "Lumo", "Gant", "Brem", "Holt", "Vask", "Ondo", "Ziv", "Krell", "Pax",
-	"Tyr", "Mags", "Dross", "Kip", "Fenn", "Hask", "Bolzen", "Spule", "Ohm", "Diode",
+	"Vex", "Kord", "Taln", "Brix", "Oxa", "Zed", "Rusk", "Ferro", "Kalix", "Nox",   # sprache: fest (Eigennamen)
+	"Joss", "Volt", "Dekk", "Rho", "Pell", "Strax", "Ivo", "Tesk", "Morr", "Quill",   # sprache: fest (Eigennamen)
+	"Sax", "Lumo", "Gant", "Brem", "Holt", "Vask", "Ondo", "Ziv", "Krell", "Pax",   # sprache: fest (Eigennamen)
+	"Tyr", "Mags", "Dross", "Kip", "Fenn", "Hask", "Bolzen", "Spule", "Ohm", "Diode",   # sprache: fest (Eigennamen)
 ]
 
 ## Vorgabe Paul: selbst erstellen – 20 Beinamen mit Auslöser. Zuerst die Tat (Bedingung der Beförderung) …
@@ -251,6 +251,75 @@ static func name_mit_titel(p: Dictionary) -> String:
 	return s if s == "" or t == "" else "%s · %s" % [s, t]
 
 
+## Anzeige gespeicherter Sätze (Chronik, Namen, Bilanz): die Daten bleiben deutsch, übersetzt wird erst hier – als ganzer
+## Satz aus der PO-Datei, sonst nach einem Muster aus SAETZE (die Teile in %s ebenso), sonst Dienstgrad und Beiname
+## eines Namens („Gefreiter Vex ‚der Pünktliche‘“). Auf Deutsch kommt der Text unverändert zurück.
+const SAETZE: Array[String] = [
+	"Stand %d : %d %s", "%d : %d %s", "Feldbeförderung: %s", "Rang %d: %s", "%d. Bergung – Zusatztitel „%s“",
+	"von Brakk kampfunfähig geschossen (Bergung %d)", "Schwäche gezeigt: %s", "%s degradiert – %s nimmt seinen Platz in der Liste",
+	"hat sich etwas abgeschaut (%s): %s", "hat sich deine häufigste Angewohnheit abgeschaut: %s", "%s versetzt",
+	"%s endgültig ausgeschaltet", "hat Brakk mehr als %d %% eines Lebensbalkens genommen", "%s degradiert", "kopiert %s",
+]
+static var _muster := {}
+
+
+static func satz(text: String) -> String:
+	if Sprache.wahl != "en" or text == "":
+		return text
+	var ganz := Sprache.t(text)
+	if ganz != text:
+		return ganz
+	if text.contains(" · "):
+		return " · ".join(PackedStringArray(Array(text.split(" · ")).map(func(t: String) -> String: return satz(t))))
+	for m: String in SAETZE:
+		if not _muster.has(m):
+			_muster[m] = _muster_bauen(m)
+		var t := (_muster[m][0] as RegEx).search(text)
+		if t == null:
+			continue
+		var teile: Array = []
+		for i in (_muster[m][1] as Array).size():
+			teile.append(int(t.get_string(i + 1)) if _muster[m][1][i] == "d" else satz(t.get_string(i + 1)))
+		return Sprache.t(m) % teile
+	for grad: String in DIENSTGRADE:
+		if grad != "" and text.begins_with(grad + " "):
+			var rest := text.substr(grad.length() + 1)
+			if rest.contains(" ‚") and rest.ends_with("‘"):
+				return Sprache.t("%s %s ‚%s‘") % [Sprache.t(grad), rest.get_slice(" ‚", 0), Sprache.t(rest.get_slice(" ‚", 1).trim_suffix("‘"))]
+			return "%s %s" % [Sprache.t(grad), rest]
+	return text
+
+
+## Muster als [RegEx, Arten], einmal gebaut; nutzt auch BrakkSieg für die gespeicherten Zeilen des Befehl-24-Berichts.
+static func muster(m: String) -> Array:
+	if not _muster.has(m):
+		_muster[m] = _muster_bauen(m)
+	return _muster[m]
+
+
+## Muster „Rang %d: %s“ → [RegEx ^Rang (\d+): (.+?)$, ["d", "s"]]
+static func _muster_bauen(m: String) -> Array:
+	var re := "^"
+	var arten: Array = []
+	var i := 0
+	while i < m.length():
+		if m[i] == "%" and i + 1 < m.length():
+			var a := m[i + 1]
+			re += "(.+?)" if a == "s" else ("(\\d+)" if a == "d" else "%")
+			if a == "s" or a == "d":
+				arten.append(a)
+			i += 2
+			continue
+		re += ("\\" + m[i]) if "\\.^$|?*+()[]{}".contains(m[i]) else m[i]
+		i += 1
+	return [RegEx.create_from_string(re + "$"), arten]
+
+
+## Name mit Dienstgrad und Beiname in der gewählten Sprache (gespeichert und verglichen wird voller_name).
+static func anzeige_name(p: Dictionary) -> String:
+	return satz(voller_name(p))
+
+
 ## Lebt die Einheit noch (nicht gefallen, nicht kampfunfähig)? Auch im Bild, in dem sie fällt.
 static func lebt(x: Variant) -> bool:
 	return is_instance_valid(x) and x is Einheit and not (x as Einheit).is_queued_for_deletion() and not (x as Einheit).kampfunfaehig and (x as Einheit).leben > 0.0
@@ -401,7 +470,7 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 			appell_dabei.append(str(p["name"]))
 	if not _appell_gemeldet and appell_dabei.size() >= 2:
 		_appell_gemeldet = true   # zwei der Drei vom Appell haben bis zum ersten Elitetrupp umgerüstet
-		_sonde("%s und %s haben umgerüstet – Scharfschützengewehr und Plasmawerfer. Der Appell ist vollzählig, Kommandant." % [appell_dabei[0], appell_dabei[1]])
+		_sonde(tr("%s und %s haben umgerüstet – Scharfschützengewehr und Plasmawerfer. Der Appell ist vollzählig, Kommandant.") % [appell_dabei[0], appell_dabei[1]])
 	var namen_txt: PackedStringArray = []
 	for p: Dictionary in dabei:
 		if benannt(p):
@@ -414,9 +483,9 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 ## Auftritt eines Benannten – Dienstgrad, Name und Beiname, darunter Truppenart und Fähigkeit, rechts
 ## der Stand gegen Brakk.
 func _elite_tafel(p: Dictionary) -> void:
-	var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))
-	o24.tafeln.zeige({"art": "elite", "titel": name_mit_titel(p), "zeilen": [str(ART_TEXT.get(str(p["art"]), "")),
-		tr("Fähigkeit: %s") % (" · ".join(faehig) if not faehig.is_empty() else "—")], "rechts": bilanz_text(p).trim_prefix("Stand "),
+	var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return tr(NemesisFaehigkeiten.name_von(str(f)))))
+	o24.tafeln.zeige({"art": "elite", "titel": satz(name_mit_titel(p)), "zeilen": [tr(str(ART_TEXT.get(str(p["art"]), ""))),
+		tr("Fähigkeit: %s") % (" · ".join(faehig) if not faehig.is_empty() else "—")], "rechts": satz(bilanz_text(p).trim_prefix("Stand ")),
 		"farbe": umriss_farbe(p), "sek": Werte.NEMESIS_TAFEL_SEK, "pause": Werte.NEMESIS_TAFEL_PAUSE})
 
 
@@ -476,7 +545,7 @@ func einkleiden(e: Einheit, p: Dictionary) -> void:
 		e.set_meta("wall_reichweite", Werte.NEMESIS_WALL_REICHWEITE)
 	if ag.has("fern"):
 		var schild := Sprite2D.new()
-		schild.name = "Frontschild"
+		schild.name = "Frontschild"   # sprache: fest (Knotenname)
 		schild.texture = _frontschild_bild()
 		schild.centered = false
 		schild.offset = Vector2(6, -30)
@@ -491,13 +560,13 @@ static func umriss_farbe(p: Dictionary) -> Color:
 
 ## Rangwinkel über dem Kopf (Sprite2D-Kind: die HD-Ansicht spiegelt es in die Ego-Sicht).
 func _rang_bild(e: Einheit, rang: int) -> void:
-	var alt := e.get_node_or_null("Rang")
+	var alt := e.get_node_or_null("Rang")   # sprache: fest (Knotenname)
 	if alt != null:
 		alt.free()
 	if rang <= 0:
 		return
 	var s := Sprite2D.new()
-	s.name = "Rang"
+	s.name = "Rang"   # sprache: fest (Knotenname)
 	s.texture = rangwinkel(rang)
 	s.centered = false
 	var hoehe := float(e._sprite.get("_zelle")) * e._sprite.scale.y * 0.8 + 14.0
@@ -761,12 +830,12 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 	NemesisLook.anziehen(e, int(p["look"]))
 	e.set_meta("nemesis_umriss", umriss_farbe(p))
 	var nm := voller_name(p)
-	var ruf := SONDE_BEFOERDERUNG[randi() % SONDE_BEFOERDERUNG.size()] % nm
+	var ruf := tr(SONDE_BEFOERDERUNG[randi() % SONDE_BEFOERDERUNG.size()]) % satz(nm)
 	if letzter:
 		_sonde(ruf)   # Brakk ist gefallen: die Beförderung zeigt der Deathscreen
 	else:
 		# sichtbar – Zeitlupe, Tafel mit der Tat, leuchtender Rangwinkel; Sonde 7 erst nach der Tafel
-		o24.tafeln.zeige({"art": "befoerderung", "titel": tr("Feldbeförderung: %s") % nm, "zeilen": [tat_satz(str(p["name"]), grund)],
+		o24.tafeln.zeige({"art": "befoerderung", "titel": tr("Feldbeförderung: %s") % satz(nm), "zeilen": [tr("%s %s.") % [str(p["name"]), tr(str(TAT_TEXT.get(grund, grund)))]],
 			"farbe": Werte.NEMESIS_UMRISS, "sek": Werte.NEMESIS_BEFOERDERUNG_SEK, "pause": 0.4, "danach": _sonde.bind(ruf)})
 		if spiel.ego != null:
 			spiel.ego.befoerderungs_lupe(e)
@@ -782,7 +851,7 @@ static func tat_satz(wer: String, grund: String) -> String:
 
 ## Der Rangwinkel über dem Kopf blitzt auf und pulst ein paar Mal.
 func _winkel_leuchten(e: Einheit) -> void:
-	var s := e.get_node_or_null("Rang") as Sprite2D
+	var s := e.get_node_or_null("Rang") as Sprite2D   # sprache: fest (Knotenname)
 	if s == null:
 		return
 	var tw := s.create_tween()
@@ -800,14 +869,14 @@ static func lexikon_karte() -> Dictionary:
 	for i in ausloeser.size():
 		var teile := PackedStringArray()
 		for grund: String in ausloeser[i]:
-			teile.append("%s (‚%s‘)" % [str(TAT_TEXT[grund]), str(BEINAME_TAT[grund])])
-		zeilen.append("%d. %sDie Einheit %s." % [i + 1, "Brakk unterbrochen: " if teile.size() > 1 else "", " – oder ".join(teile)])
-	return {"name": "Befehl 24 · Feldbeförderung", "unter": "wie sich eine Truppe einen Namen verdient", "marke": "%d Auslöser" % ausloeser.size(),
+			teile.append(Sprache.t("%s (‚%s‘)") % [Sprache.t(str(TAT_TEXT[grund])), Sprache.t(str(BEINAME_TAT[grund]))])
+		zeilen.append(Sprache.t("%d. %sDie Einheit %s.") % [i + 1, Sprache.t("Brakk unterbrochen: ") if teile.size() > 1 else "", Sprache.t(" – oder ").join(teile)])
+	return {"name": "Befehl 24 · Feldbeförderung", "unter": Sprache.t("wie sich eine Truppe einen Namen verdient"), "marke": Sprache.t("%d Auslöser") % ausloeser.size(),
 		"marke_farbe": Color("ffb84d"), "bild": {"symbol": "buch", "farbe": Color("ffb84d")},
-		"werte": [["je Lauf", "höchstens %d" % Werte.NEMESIS_FELD_MAX], ["Rang", "1 · letzter Treffer 2"]],
-		"abschnitte": [["Die Auslöser", Color("ffb84d"), zeilen],
-			["Garantie", Color("7fe0ff"), ["Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s (‚%s‘)." % [Werte.NEMESIS_GARANTIE_WELLE, str(TAT_TEXT["garantie"]), str(BEINAME_TAT["garantie"])]]],
-			["Gut zu wissen", Color("8b95a3"), ["Der letzte Treffer zählt nicht zur Grenze je Lauf.", "Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘)."]]]}
+		"werte": [[Sprache.t("je Lauf"), Sprache.t("höchstens %d") % Werte.NEMESIS_FELD_MAX], [Sprache.t("Rang"), Sprache.t("1 · letzter Treffer 2")]],
+		"abschnitte": [[Sprache.t("Die Auslöser"), Color("ffb84d"), zeilen],
+			[Sprache.t("Garantie"), Color("7fe0ff"), [Sprache.t("Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s (‚%s‘).") % [Werte.NEMESIS_GARANTIE_WELLE, Sprache.t(str(TAT_TEXT["garantie"])), Sprache.t(str(BEINAME_TAT["garantie"]))]]],
+			[Sprache.t("Gut zu wissen"), Color("8b95a3"), [Sprache.t("Der letzte Treffer zählt nicht zur Grenze je Lauf."), Sprache.t("Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘).")]]]}
 
 
 ## Beiname: Tat – bei Volltreffer, Wiedergänger und Garantie gehen Zustand und Lage vor.
@@ -1003,7 +1072,7 @@ func rettet(e: Einheit) -> bool:
 	if gewohnheiten != null:
 		gewohnheiten.abschauen(p, "kampfunfähig geschossen")   # kommt mit dem zurück, womit Brakk ihn besiegt hat
 	if benannt(p) and not (o24.herausforderer != null and o24.herausforderer.ist_er(e)):   # kurze Tafel statt der Meldungszeile; der Herausforderer hat eine eigene
-		o24.tafeln.zeige({"art": "vertrieben", "titel": tr("%s vertrieben (%d.)") % [voller_name(p), int(p["bergungen"])], "zeilen": [],
+		o24.tafeln.zeige({"art": "vertrieben", "titel": tr("%s vertrieben (%d.)") % [anzeige_name(p), int(p["bergungen"])], "zeilen": [],
 			"farbe": Color("7fe0ff"), "sek": Werte.NEMESIS_VERTRIEBEN_TAFEL_SEK, "pause": 0.2})
 	kampfunfaehig.append({"einheit": e, "person": p, "bis": zeit() + Werte.NEMESIS_BERGUNG_SEK, "groesse": e._sprite.scale})
 	return true
@@ -1074,7 +1143,7 @@ func bergung_hinweise() -> Array:
 	var aus: Array = []
 	for k: Dictionary in kampfunfaehig:
 		if k != nah and is_instance_valid(k["einheit"]) and benannt(k["person"] as Dictionary):
-			aus.append({"einheit": k["einheit"], "name": voller_name(k["person"] as Dictionary), "farbe": umriss_farbe(k["person"] as Dictionary),
+			aus.append({"einheit": k["einheit"], "name": anzeige_name(k["person"] as Dictionary), "farbe": umriss_farbe(k["person"] as Dictionary),
 				"rest": maxf(0.0, float(k["bis"]) - zeit())})
 	return aus
 
@@ -1178,7 +1247,7 @@ func _schwaeche_gesehen(p: Dictionary, e: Einheit, text: String) -> void:
 		return
 	p["schwaeche_bekannt"] = true
 	if benannt(p):
-		spiel.melde("Schwäche erkannt: %s %s." % [voller_name(p), text], 4.0)
+		spiel.melde(tr("Schwäche erkannt: %s %s.") % [anzeige_name(p), tr(text)], 4.0)
 		_chronik(p, "Schwäche gezeigt: %s" % str(SCHWAECHEN.get(str(p["schwaeche"]), "")))
 
 
@@ -1292,7 +1361,7 @@ func _verdraengen() -> void:
 		personen.erase(schlecht)
 		neue.erase(schlecht)
 		versetzt.append(schlecht)
-		var folgt: String = voller_name(neue[nachgerueckt % neue.size()] as Dictionary) if not neue.is_empty() else tr("ein Neuer")
+		var folgt: String = voller_name(neue[nachgerueckt % neue.size()] as Dictionary) if not neue.is_empty() else "ein Neuer"
 		nachgerueckt += 1
 		schlecht["nachfolger"] = folgt
 		_chronik(schlecht, versetzt_satz(voller_name(schlecht), folgt))
@@ -1477,7 +1546,7 @@ static func ehemalige() -> Array:
 			continue
 		var e := liste[i] as Dictionary
 		var text := str(e.get("text", ""))
-		var was := "versetzt" if text.ends_with(" versetzt") else ("ausgeschaltet" if text.ends_with(" endgültig ausgeschaltet") else "")
+		var was := "versetzt" if text.ends_with(" versetzt") else ("ausgeschaltet" if text.ends_with(" endgültig ausgeschaltet") else "")   # sprache: fest (gespeicherter Satz)
 		if was == "":
 			continue
 		var p: Dictionary
@@ -1487,7 +1556,7 @@ static func ehemalige() -> Array:
 			p["look"] = int(p.get("look", -1))
 			p["bekannt"] = true
 		else:
-			var voll := text.trim_suffix(" versetzt").trim_suffix(" endgültig ausgeschaltet")
+			var voll := text.trim_suffix(" versetzt").trim_suffix(" endgültig ausgeschaltet")   # sprache: fest (gespeicherter Satz)
 			var teile := voll.get_slice(" ‚", 0).split(" ")   # „Gefreiter Vex ‚…‘“
 			p = {"name": teile[teile.size() - 1], "beiname": "", "rang": 1, "art": "technogunner", "look": -1, "titel": [], "bekannt": false}
 		if gesehen.has(str(p.get("name", ""))):
@@ -1569,9 +1638,10 @@ func _wiedersehen(p: Dictionary) -> void:
 	var br := int(b["brakk"])
 	var lage := "neu" if er + br == 0 else ("vorn" if er > br else ("hinten" if br > er else "gleich"))
 	var zeilen: Array = WIEDERSEHEN[lage]
-	var zeile := str(zeilen[randi() % zeilen.size()]).replace("{stand}", bilanz_text(p))
+	var roh := str(zeilen[randi() % zeilen.size()])
+	var zeile := roh.replace("{stand}", bilanz_text(p))
 	wiedersehen = {"name": voller_name(p), "zeile": zeile, "bis": zeit() + Werte.NEMESIS_WIEDERSEHEN_SEK, "farbe": umriss_farbe(p), "lage": lage, "stand": bilanz_text(p)}
-	o24.tafeln.zeige({"art": "wiedersehen", "titel": "%s · %s" % [voller_name(p), bilanz_text(p)], "zeilen": ["„%s“" % zeile],
+	o24.tafeln.zeige({"art": "wiedersehen", "titel": "%s · %s" % [anzeige_name(p), satz(bilanz_text(p))], "zeilen": [tr("„%s“") % tr(roh).replace("{stand}", satz(bilanz_text(p)))],
 		"farbe": umriss_farbe(p), "sek": Werte.NEMESIS_WIEDERSEHEN_SEK, "pause": 0.2})
 	print("NEMESIS Wiedersehen: %s – „%s“" % [voller_name(p), zeile])
 
@@ -1584,7 +1654,7 @@ func ausschalten_taste(gedrueckt: bool) -> bool:
 		if _halten.is_empty():
 			return false
 		_halten = {}
-		spiel.melde("Losgelassen – er wird geborgen.", 1.5)
+		spiel.melde(tr("Losgelassen – er wird geborgen."), 1.5)
 		return true
 	var k := _ausschalten_ziel()
 	if k.is_empty():
@@ -1634,7 +1704,7 @@ func ausschalten_hinweis() -> Dictionary:
 	if k.is_empty():
 		return {}
 	var p: Dictionary = k["person"]
-	return {"text": "[E] halten – endgültig ausschalten (%d Gold, Sprengladung)" % roundi(Werte.NEMESIS_BEUTE_GOLD * o24.wf("gold_faktor")), "name": voller_name(p),
+	return {"text": tr("[E] halten – endgültig ausschalten (%d Gold, Sprengladung)") % roundi(Werte.NEMESIS_BEUTE_GOLD * o24.wf("gold_faktor")), "name": anzeige_name(p),
 		"farbe": umriss_farbe(p), "anteil": float(_halten["t"]) / halte_zeit(p) if not _halten.is_empty() else -1.0}
 
 
@@ -1642,19 +1712,19 @@ func ausschalten_hinweis() -> Dictionary:
 ## Überläufer-Verlauf gibt es keine) und Erfahrung. Kein Ring mehr.
 func _belohnung() -> String:
 	var beute := o24.gold(Werte.NEMESIS_BEUTE_GOLD)   # F4 (26.11., Paul): gold_faktor
-	var teile: PackedStringArray = ["%d Gold" % beute]
+	var teile: PackedStringArray = [tr("%d Gold") % beute]
 	spiel.budget += beute
 	o24.sabotage["geld"] = int(o24.sabotage["geld"]) + beute
 	if not o24.geheim:
 		if o24.ladungen < int(o24.w("spreng_max")):
 			o24.ladungen += 1
-			teile.append("Sprengladung")
+			teile.append(tr("Sprengladung"))
 		else:
-			teile.append("Sprengladungen schon voll")
+			teile.append(tr("Sprengladungen schon voll"))
 	var kd: Kommandant = spiel.kommandant
 	if kd != null and kd.fortschritt != null:
 		kd.fortschritt.gib(Werte.NEMESIS_BEUTE_XP, kd)
-		teile.append("+%d Erfahrung" % Werte.NEMESIS_BEUTE_XP)
+		teile.append(tr("+%d Erfahrung") % Werte.NEMESIS_BEUTE_XP)
 	return " · ".join(teile)
 
 
@@ -1676,8 +1746,8 @@ func ausschalten(k: Dictionary) -> void:
 	Ton.spiele(spiel, "death-tc", 2.0)   # eigener Ton: Fall und tiefer Schlag
 	Ton.spiele(spiel, "hit-boom", -2.0)
 	if spiel.get("_einblendung") != null:
-		spiel._einblendung.banner("AUSGESCHALTET", voller_name(p), Color("ff5a6e"))
-	spiel.melde("%s ist endgültig ausgeschaltet. Beute: %s" % [voller_name(p), _belohnung()], 4.0)
+		spiel._einblendung.banner(tr("AUSGESCHALTET"), anzeige_name(p), Color("ff5a6e"))
+	spiel.melde(tr("%s ist endgültig ausgeschaltet. Beute: %s") % [anzeige_name(p), _belohnung()], 4.0)
 
 
 ## Ring als Beute – passend zu seiner Truppenart: neuer Ring (Finger frei) oder eine Stufe mehr; sonst Gold.
@@ -1701,17 +1771,17 @@ func _beute(art: String) -> String:
 	var liste := passend if not passend.is_empty() else andere
 	if liste.is_empty():
 		spiel.budget += int(BrakkFortschritt.RING_PREISE[0])
-		return "%d Gold" % int(BrakkFortschritt.RING_PREISE[0])
+		return tr("%d Gold") % int(BrakkFortschritt.RING_PREISE[0])
 	var ring := str(Zufall.waehle(liste))
 	var st0 := f.ring_stufe(ring)
 	spiel.budget += int(BrakkFortschritt.RING_PREISE[st0])   # geschenkt: der Preis kommt dazu und wird gleich bezahlt
 	if f.kaufe(ring, spiel) != "":
 		return ""
-	return "%s (Stufe %d)" % [str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring)), f.ring_stufe(ring)]
+	return tr("%s (Stufe %d)") % [tr(str((BrakkFortschritt.RINGE[ring] as Dictionary).get("name", ring))), f.ring_stufe(ring)]
 
 
 func _sonde(text: String) -> void:
-	spiel.melde("Sonde 7: „%s“" % text, 5.0)
+	spiel.melde(tr("Sonde 7: „%s“") % text, 5.0)
 	Ton.spiele(spiel, "funkspruch")
 
 
@@ -1776,25 +1846,26 @@ func tod_bericht() -> Dictionary:
 	var bil: Dictionary = p["bilanz"]
 	var art_der_zeile := "befoerdert" if bool(i.get("namenlos", false)) else ("rache" if int(bil["brakk"]) > 0 else ("wieder" if int(bil["er"]) >= 2 else "erst"))
 	var zeilen: Array = TOD_ZEILEN[art_der_zeile]
+	# Nur für den Deathscreen (nicht gespeichert): Texte schon übersetzt; „art“ und „dienstgrad“ übersetzt brakk_sieg.gd
 	var aus := {
-		"name": voller_name(p), "art": str(ART_TEXT.get(art, art)), "rang": int(p["rang"]), "dienstgrad": dienstgrad(p),
-		"begegnung": int(i.get("begegnung", 1)), "bilanz": bilanz_text(p),
-		"womit": ("mit %s %s" % [NemesisFaehigkeiten.name_von(str(i["faehigkeit"])), str(LAGE_TEXT.get(lage, LAGE_TEXT[""]))]) if str(i.get("faehigkeit", "")) != "" \
-			else ("mit seinem %s (gelernt von dir) %s" % [NemesisGewohnheiten.name_von(str(i["gewohnheit"])), str(LAGE_TEXT.get(lage, LAGE_TEXT[""]))]) if str(i.get("gewohnheit", "")) != "" \
-			else ("%s %s" % [str(NemesisLernen.TEXT.get(str(i.get("taktik", "")), "")), str(WAFFE_TEXT.get(art, ""))]) if str(i.get("taktik", "")) not in ["", "direkt"] \
-			else "%s %s" % [str(LAGE_TEXT.get(lage, LAGE_TEXT[""])), str(WAFFE_TEXT.get(art, ""))],
-		"zeile": str(zeilen[randi() % zeilen.size()]), "namenlos": bool(i.get("namenlos", false)),
-		"art_dativ": "Scharfschützen" if art == "scharfschuetze" else str(ART_TEXT.get(art, art)),
-		"grund": "Begründung: %s" % str(TAT_TEXT["letzter_treffer"]),
+		"name": anzeige_name(p), "art": str(ART_TEXT.get(art, art)), "rang": int(p["rang"]), "dienstgrad": dienstgrad(p),
+		"begegnung": int(i.get("begegnung", 1)), "bilanz": satz(bilanz_text(p)),
+		"womit": (tr("mit %s %s") % [tr(NemesisFaehigkeiten.name_von(str(i["faehigkeit"]))), tr(str(LAGE_TEXT.get(lage, LAGE_TEXT[""])))]) if str(i.get("faehigkeit", "")) != "" \
+			else (tr("mit seinem %s (gelernt von dir) %s") % [tr(NemesisGewohnheiten.name_von(str(i["gewohnheit"]))), tr(str(LAGE_TEXT.get(lage, LAGE_TEXT[""])))]) if str(i.get("gewohnheit", "")) != "" \
+			else (tr("%s %s") % [tr(str(NemesisLernen.TEXT.get(str(i.get("taktik", "")), ""))), tr(str(WAFFE_TEXT.get(art, "")))]) if str(i.get("taktik", "")) not in ["", "direkt"] \
+			else tr("%s %s") % [tr(str(LAGE_TEXT.get(lage, LAGE_TEXT[""]))), tr(str(WAFFE_TEXT.get(art, "")))],
+		"zeile": tr(str(zeilen[randi() % zeilen.size()])), "namenlos": bool(i.get("namenlos", false)),
+		"art_dativ": tr("Scharfschützen", "dativ") if art == "scharfschuetze" else tr(str(ART_TEXT.get(art, art))),
+		"grund": tr("Begründung: %s") % tr(str(TAT_TEXT["letzter_treffer"])),
 		"duell": bool(i.get("duell", false)),
-		"aufstieg": "" if bool(i.get("namenlos", false)) or int(p["rang"]) <= int(i.get("rang_vorher", 0)) else "Aufstieg: %s → %s" % [DIENSTGRADE[int(i.get("rang_vorher", 0))], dienstgrad(p)],
+		"aufstieg": "" if bool(i.get("namenlos", false)) or int(p["rang"]) <= int(i.get("rang_vorher", 0)) else tr("Aufstieg: %s → %s") % [tr(DIENSTGRADE[int(i.get("rang_vorher", 0))]), tr(dienstgrad(p))],
 	}
 	if bool(p.get("sonde", false)):   # Sonde 7 selbst – kein Soldat, kein Dienstgrad, nichts gespeichert
 		aus["art"] = TITEL_KOMMANDANTIN
 		aus["dienstgrad"] = "–"
-		aus["bilanz"] = "Stand 1 : 0 für sie"
-		aus["womit"] = "im Duell mit MG und Lenkraketen"
-		aus["zeile"] = str(Zufall.waehle(TOD_ZEILEN["sonde"] as Array))
+		aus["bilanz"] = satz("Stand 1 : 0 für sie")
+		aus["womit"] = tr("im Duell mit MG und Lenkraketen")
+		aus["zeile"] = tr(str(Zufall.waehle(TOD_ZEILEN["sonde"] as Array)))
 		aus["aufstieg"] = ""
 	return aus
 
@@ -1825,9 +1896,9 @@ func aufstiege() -> Dictionary:
 		if not benannt(p):
 			continue
 		if bool(pl.get("neu", false)):
-			aus[int(p["id"])] = tr("befördert")
+			aus[int(p["id"])] = "befördert"   # sprache: fest (gespeicherter Bericht)
 		elif bool(pl.get("rang_plus", false)):
-			aus[int(p["id"])] = tr("Rang %d → %d") % [int(p["rang"]) - 1, int(p["rang"])]
+			aus[int(p["id"])] = "Rang %d → %d" % [int(p["rang"]) - 1, int(p["rang"])]   # sprache: fest (gespeicherter Bericht)
 	return aus
 
 
@@ -1886,7 +1957,7 @@ func _process(_delta: float) -> void:
 			if not benannt(p) or not is_instance_valid(e) or not (e as Einheit).is_visible_in_tree():
 				continue
 			var u := e as Einheit
-			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # Frontschild immer zur Blickrichtung
+			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # Frontschild immer zur Blickrichtung   (Knotenname; sprache: fest)
 			if fs != null:
 				fs.offset.x = -12.0 if u._sprite.flip_h else 6.0
 			var d := u.position.distance_to(k.position) / Werte.ZELLE if k != null else 0.0
@@ -1909,13 +1980,13 @@ func _process(_delta: float) -> void:
 			if o24.herausforderer != null and o24.herausforderer.ist_er(u):
 				text = str(p["name"])   # Boss-Präsenz 1e (7.12., Paul): über dem Boss nur der Eigenname (mit Rangwinkel), der Angriff steht im Banner oben
 			elif d <= Werte.NEMESIS_SCHILD_NAH and (id == fokus or fokus < 0 and _person_von.size() == 1):
-				text = "%s %s" % [dienstgrad(p), str(p["name"])]
+				text = "%s %s" % [tr(dienstgrad(p)), str(p["name"])]
 				if str(p["beiname"]) != "":
-					text += "\n‚%s‘" % str(p["beiname"])
+					text += "\n" + tr("‚%s‘") % tr(str(p["beiname"]))
 					if titel_text(p) != "":
-						text += " · " + titel_text(p)   # Zusatztitel neben dem Beinamen
+						text += " · " + satz(titel_text(p))   # Zusatztitel neben dem Beinamen
 				elif titel_text(p) != "":
-					text += "\n" + titel_text(p)
+					text += "\n" + satz(titel_text(p))
 			elif d <= Werte.NEMESIS_SCHILD_FERN:
 				text = str(p["name"])
 			if ansage != "":

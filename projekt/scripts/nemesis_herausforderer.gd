@@ -157,7 +157,7 @@ func weiter(dt: float) -> void:
 func _ansagen() -> void:
 	zustand = "angesagt"
 	protokoll.append({"was": "ansage", "bei": o24.zeit})
-	spiel.melde("Sonde 7: „Da kommt einer allein. Er will dich.“", 6.0)
+	spiel.melde(tr("Sonde 7: „Da kommt einer allein. Er will dich.“"), 6.0)
 	Ton.spiele(spiel, "alert", -2.0)
 	Musik.duell(spiel.get_tree(), true)   # C1: Musik aus (HERAUSFORDERER_MUSIK_DB) …
 	_aufbau_versucht = false
@@ -269,13 +269,13 @@ func _auftritt() -> void:
 	_beam_an(e.position)
 	Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # die Namenstafel folgt 0,3 s später; 9.12. (Paul): eigener Klang
 	if ist_sonde():   # C3: ihr eigenes Banner
-		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.name_mit_titel(p), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
+		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.satz(Nemesis.name_mit_titel(p)), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
 			"rechts": "", "farbe": NemesisBossSonde.CYAN, "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
 	else:
-		var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))
-		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.name_mit_titel(p), "zeilen": [
-			"%s · %s" % [str(Nemesis.ART_TEXT.get(str(p["art"]), "")), " · ".join(faehig) if not faehig.is_empty() else "—"],
-			tr("Er will dich. Allein.")], "rechts": Nemesis.bilanz_text(p).trim_prefix("Stand "), "farbe": Nemesis.umriss_farbe(p),
+		var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return Sprache.t(NemesisFaehigkeiten.name_von(str(f)))))
+		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.satz(Nemesis.name_mit_titel(p)), "zeilen": [
+			"%s · %s" % [tr(str(Nemesis.ART_TEXT.get(str(p["art"]), ""))), " · ".join(faehig) if not faehig.is_empty() else "—"],
+			tr("Er will dich. Allein.")], "rechts": Nemesis.satz(Nemesis.bilanz_text(p).trim_prefix("Stand ")), "farbe": Nemesis.umriss_farbe(p),
 			"sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
 	protokoll.append({"was": "auftritt", "bei": o24.zeit, "name": Nemesis.voller_name(p),
 		"abstand": e.position.distance_to(spiel.kommandant.position) / Werte.ZELLE, "einzug": not einzug.is_empty()})
@@ -414,7 +414,7 @@ func _besiegt() -> void:
 	if ist_sonde():
 		sonde_vertrieben = true   # C3: Bericht und Hangar zeigen sie auf dem Podest
 	o24.tafeln.zeige({"art": "herausforderer", "titel": tr("Sonde 7 vertrieben") if ist_sonde() else tr("Herausforderer vertrieben"),
-		"zeilen": [Nemesis.name_mit_titel(person)], "farbe": Color("7fe0ff"), "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
+		"zeilen": [Nemesis.satz(Nemesis.name_mit_titel(person))], "farbe": Color("7fe0ff"), "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
 
 
 ## C3: Tritt gerade (oder trat zuletzt) Sonde 7 selbst an?
@@ -512,7 +512,7 @@ func _gefecht_raeumen() -> void:
 
 func _trupps_zurueck() -> void:
 	protokoll.append({"was": "trupps_zurueck", "bei": o24.zeit})
-	spiel.melde("Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“", 4.0)
+	spiel.melde(tr("Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“"), 4.0)
 	Ton.spiele(spiel, "funkspruch")
 	Musik.duell(spiel.get_tree(), false)
 
@@ -1507,8 +1507,8 @@ func _wut_pruefen() -> void:
 		schild.visible = true
 	if ag.has("klon"):
 		nem.gewohnheiten.doppelgaenger(einheit, person, einheit.fabrik_zelle)
-	var namen := PackedStringArray(ag.map(func(x: Variant) -> String: return NemesisGewohnheiten.name_von(str(x))))
-	spiel.melde("%s wird gefährlicher%s." % [str(person["name"]), (" – " + ", ".join(namen)) if not namen.is_empty() else ""], 3.5)
+	var namen := PackedStringArray(ag.map(func(x: Variant) -> String: return Sprache.t(NemesisGewohnheiten.name_von(str(x)))))
+	spiel.melde(tr("%s wird gefährlicher%s.") % [str(person["name"]), (" – " + ", ".join(namen)) if not namen.is_empty() else ""], 3.5)
 	typ.wut()   # C2: Phase 2 des Bosstyps
 
 
@@ -1617,11 +1617,11 @@ func lichtsaeule_an() -> void:
 	boden_belegen("saeule", Werte.BOSS_SAEULE_ANSAGE + Werte.BOSS_SAEULE_SEK)
 	einheit.set_meta("nemesis_umriss", VERGELTUNG_UMRISS)   # lila, bis die Säule erlischt
 	_saeule_umriss_bis = uhr + Werte.BOSS_SAEULE_ANSAGE + Werte.BOSS_SAEULE_SEK
-	person["vergeltung"] = tr("Lichtsäule")   # steht in seiner Karte
+	person["vergeltung"] = "Lichtsäule"   # steht in seiner Karte (gespeichert deutsch; sprache: fest)
 	o24.tafeln.zeige({"art": "vergeltung", "titel": tr("Vergeltung: %s") % tr("Lichtsäule"), "zeilen": [tr("raus aus dem Kreis")],
 		"farbe": VERGELTUNG_UMRISS, "sek": Werte.HERAUSFORDERER_VERGELTUNG_TAFEL_SEK, "pause": 0.2})
 	Ton.spiele(spiel, "boss_telegraph", -3.0, 0.0, "alert")
-	protokoll.append({"was": "vergeltung", "bei": o24.zeit, "name": tr("Lichtsäule"), "art": "saeule", "ring": "", "ziel": ziel,
+	protokoll.append({"was": "vergeltung", "bei": o24.zeit, "name": "Lichtsäule", "art": "saeule", "ring": "", "ziel": ziel,   # sprache: fest (Prüfprotokoll)
 		"abstand": einheit.position.distance_to(k.position) / Werte.ZELLE})
 	if not zaehlung.is_empty():
 		zaehlung["vergeltungen"] = int(zaehlung["vergeltungen"]) + 1   # G2
@@ -1672,7 +1672,7 @@ func vergeltung_an(was: Dictionary) -> void:
 	einheit.set_meta("nemesis_umriss", VERGELTUNG_UMRISS)
 	person["vergeltung"] = str(vergeltung["name"])   # ab jetzt steht sie in seiner Karte
 	var schluessel := ring_kopie() if str(vergeltung["art"]) == "ring" else str(vergeltung["art"])
-	o24.tafeln.zeige({"art": "vergeltung", "titel": tr("Vergeltung: %s") % str(vergeltung["name"]), "zeilen": [str(VERGELTUNG_TEXT.get(schluessel, ""))],
+	o24.tafeln.zeige({"art": "vergeltung", "titel": tr("Vergeltung: %s") % tr(str(vergeltung["name"])), "zeilen": [tr(str(VERGELTUNG_TEXT.get(schluessel, "")))],
 		"farbe": VERGELTUNG_UMRISS, "sek": Werte.HERAUSFORDERER_VERGELTUNG_TAFEL_SEK, "pause": 0.2})
 	Ton.spiele(spiel, "boss_telegraph", -3.0, 0.0, "alert")
 	protokoll.append({"was": "vergeltung", "bei": o24.zeit, "name": str(vergeltung["name"]), "art": str(vergeltung["art"]), "ring": ring_kopie()})

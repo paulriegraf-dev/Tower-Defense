@@ -1,0 +1,2523 @@
+# Englisch - Werte (werte.gd, karten/*.json), Block B4.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "+ Profil-Zahnräder: 15 Schaden je Sekunde an Gegnern direkt neben ihm (400 Leben)."
+msgstr "+ Profile gears: 15 damage per second to enemies right beside it (400 HP)."
+
+msgid "+ Projektor-Ring: auch die Stufe-2-Karte der kopierten Truppe wirkt."
+msgstr "+ Projector ring: the copied troop's Tier 2 card also applies."
+
+msgid "+ Projektor-Ring: die Stufe-2-Karte der kopierten Truppe wirkt mit."
+msgstr "+ Projector ring: the copied troop's Tier 2 card applies too."
+
+msgid "+ Raketenkapsel: alle 6 s vier kleine Raketen auf verschiedene Ziele (je 20 Schaden, kleine Fläche)."
+msgstr "+ Rocket pod: every 6 s four small rockets at different targets (20 damage each, small area)."
+
+msgid "+ Rammsporn: alle 3 s 30 Schaden und Stoß an Nahkämpfern direkt daneben."
+msgstr "+ Ram spur: every 3 s 30 damage and a push to melee units beside it."
+
+msgid "+ Rammsporn: Nahkämpfer direkt neben ihm bekommen alle 3 s einen Stoß (30 Schaden, 0,6 Felder zurück)."
+msgstr "+ Ram spur: melee units right beside it get a push every 3 s (30 damage, 0.6 tiles back)."
+
+msgid "+ schwere Kanone oben: alle 2,5 s ein Schuss mit 60 Schaden auf 0,6 Felder (500 Leben)."
+msgstr "+ Heavy cannon on top: every 2.5 s a shot with 60 damage over 0.6 tiles (500 HP)."
+
+msgid "+ Zahnräder: 15 Schaden je Sekunde an Gegnern direkt daneben (400 Leben)."
+msgstr "+ Gears: 15 damage per second to enemies right beside it (400 HP)."
+
+msgid "+%d %% Leben, +%d %% Schaden"
+msgstr "+%d%% HP, +%d%% damage"
+
+msgid "+%d %% Schaden, +%s Reichweite, beide Stufe-3-Fähigkeiten"
+msgstr "+%d%% damage, +%s range, both Tier 3 abilities"
+
+msgid "+0,2 Fläche, +30 % Schaden, läuft 25 % schneller"
+msgstr "+0.2 area, +30% damage, moves 25% faster"
+
+msgid "+0,5 Reichweite"
+msgstr "+0.5 range"
+
+msgid "+0,8 Reichweite (Lange Düse)"
+msgstr "+0.8 range (Long Jet)"
+
+msgid "+1 Reichweite"
+msgstr "+1 range"
+
+msgid "+1 Reichweite, die ganze Linie hält 0,3 s an"
+msgstr "+1 range, the whole line stops for 0.3 s"
+
+msgid "+1 Reichweite, jeder 5. Puls betäubt alle in Reichweite"
+msgstr "+1 range, every 5th pulse stuns all in range"
+
+msgid "+1 Reichweite, jeder 5. Schuss betäubt"
+msgstr "+1 range, every 5th shot stuns"
+
+msgid "+1 Reichweite, jeder 5. Strahl betäubt die ganze Linie"
+msgstr "+1 range, every 5th beam stuns the whole line"
+
+msgid "+1 Reichweite, Treffer halten 0,3 s an"
+msgstr "+1 range, hits stop for 0.3 s"
+
+msgid "+1 Reichweite, zielt im Stoß auf das zäheste Ziel"
+msgstr "+1 range, aims at the toughest target in a burst"
+
+msgid "+1,5 Felder Reichweite."
+msgstr "+1.5 tiles range."
+
+msgid "+1,5 Reichweite"
+msgstr "+1.5 range"
+
+msgid "+40 % Schaden, die ganze Linie fliegt 0,5 Felder zurück"
+msgstr "+40% damage, the whole line flies back 0.5 tiles"
+
+msgid "+40 % Schaden, größere Fläche, bläst Rauch weg."
+msgstr "+40% damage, larger area, blows smoke away."
+
+msgid "+40 % Schaden, Treffer werfen 0,5 Felder zurück"
+msgstr "+40% damage, hits knock back 0.5 tiles"
+
+msgid "+50 % Leben, +30 % Schaden, +0,5 Reichweite"
+msgstr "+50% HP, +30% damage, +0.5 range"
+
+msgid "15 % schneller, Gebremste nehmen 20 % mehr von Stellungen bis 2 Felder"
+msgstr "15% faster, slowed enemies take 20% more from posts within 2 tiles"
+
+msgid "15 % schneller, Stellungen bis 2 Felder schießen auf sein Ziel und 15 % schneller"
+msgstr "15% faster, posts within 2 tiles fire at its target and 15% faster"
+
+msgid "1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ."
+msgstr "1500 budget, no income: eight heavy waves, ending with the HQ Assault."
+
+msgid "2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite."
+msgstr "2 Tier 2 Technogunners (2 barrels, more damage), 3.5 tiles range."
+
+msgid "25 % schneller."
+msgstr "25% faster."
+
+msgid "3 Nachschläge den Weg entlang, Furche bremst."
+msgstr "3 follow-up hits on the path, furrow slows."
+
+msgid "5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück."
+msgstr "5 Technogunners and 1 Pilot (5 barrels). On a sortie all Gunners move out together as a storm squad (checkpoints up to 6 tiles), then return."
+
+msgid "50 % mehr Schaden je Schuss."
+msgstr "50% more damage per shot."
+
+msgid "55 statt 22 Schaden, dafür alle 1,1 Sekunden."
+msgstr "Damage 22 → 55, but only every 1.1 seconds."
+
+msgid "abgew."
+msgstr "adapt."
+
+msgid "Abklingzeit {w} % kürzer."
+msgstr "Cooldown {w}% shorter."
+
+msgid "Abkühlen 40 % kürzer."
+msgstr "Cooling 40% shorter."
+
+msgid "Abpraller an Mauern lassen einen Brandfleck. Fingerstrahl: am Ende ein Brandfeld."
+msgstr "Ricochets off walls leave a fire spot. Finger beam: a fire field at the end."
+
+msgid "Abpraller an Mauern legen eine Gelpfütze (bremst {pfuetze} s). Fingerstrahl: zieht eine Gelspur."
+msgstr "Ricochets off walls lay a gel pool (slows {pfuetze} s). Finger beam: draws a gel trail."
+
+msgid "Abzocker"
+msgstr "Swindler"
+
+msgid "Alarm! Die Verteidigung steht, aber angesprengt – und ein Trupp ist schon durch. Keine neuen Erdwälle: Stellungen, Türme und Fabrikausbau, sofort."
+msgstr "Alarm! The defense stands, but damaged, and a squad is already through. No new walls: posts, towers and factory upgrades, right now."
+
+msgid "Alarmstart"
+msgstr "Scramble"
+
+msgid "Alle 0,3 s auf jeden Gegner in Reichweite zugleich, 6 Schaden je Gegner."
+msgstr "Every 0.3 s at every enemy in range at once, 6 damage per enemy."
+
+msgid "alle 5 s ein Mörser über Wälle auf die dichteste Gruppe, 3 s Brandteppich"
+msgstr "every 5 s a mortar over walls at the densest group, 3 s fire carpet"
+
+msgid "Alle 6 s ein Plasma-Mörser über die Mauer auf die dichteste Gruppe in Reichweite (vierfacher Schaden), auch beim Abkühlen."
+msgstr "Every 6 s a plasma mortar over the wall at the densest group in range (quadruple damage), even while cooling."
+
+msgid "Alle 6 s ein Plasma-Mörser über die Mauer auf die dichteste Gruppe in Reichweite (vierfacher Schaden)."
+msgstr "Every 6 s a plasma mortar over the wall at the densest group in range (quadruple damage)."
+
+msgid "Alle 6 Sekunden friert er die Gegner im Umkreis 0,5 Sekunden komplett ein."
+msgstr "Every 6 seconds it fully freezes enemies nearby for 0.5 seconds."
+
+msgid "Alle 8 s ein Schuss auf die dichteste Gruppe bis 14 Felder, 140 Schaden in 1,5 Feldern. Der Einschlag wird 10 s zum Krater, wenn der Weg offen bleibt."
+msgstr "Every 8 s a shot at the densest group up to 14 tiles, 140 damage over 1.5 tiles. The impact becomes a crater for 10 s if the path stays open."
+
+msgid "alle im Puls nehmen 2 s 20 % mehr von allen anderen"
+msgstr "all in the pulse take 20% more from others for 2 s"
+
+msgid "alle Stufe-3-Fähigkeiten"
+msgstr "all Tier 3 abilities"
+
+msgid "Allein"
+msgstr "Alone"
+
+msgid "allein (nur Grundwerte)"
+msgstr "alone (base stats only)"
+
+msgid "allein auf weiter Flur"
+msgstr "alone in the open"
+
+msgid "allein nichts"
+msgstr "nothing alone"
+
+msgid "allein wenig"
+msgstr "weak alone"
+
+msgid "alles, was Stellungen stört"
+msgstr "anything disrupting posts"
+
+msgid "Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“)."
+msgstr "On the ground every shot pushes it 0.4 tiles away from the target. In a post: +0.8 range and the post bonus (\"Long Jet\")."
+
+msgid "am Boden wirkungslos (Bollwerk)"
+msgstr "useless on the ground (Bulwark)"
+
+msgid "Am Haltepunkt feuert PliPlop {w} % schneller."
+msgstr "At the hold point PliPlop fires {w}% faster."
+
+msgid "Am Haltepunkt gräbt sich PliPlop ein: {w} % weniger Schaden."
+msgstr "At the hold point PliPlop digs in: {w}% less damage."
+
+msgid "Am Haltepunkt reicht PliPlop {w} Feld weiter."
+msgstr "At hold point, PliPlop range +{w} tile."
+
+msgid "am selben Ziel je Treffer +10 %, bis +50 %"
+msgstr "same target: +10% per hit, up to +50%"
+
+msgid "Am Ziel springt ein Blitz auf bis zu {w} Gegner (je 17 Schaden)."
+msgstr "At the target a bolt hits up to {w} enemies (17 damage each)."
+
+msgid "Angriff: Doppellauf, dann Rammsporn und Raketenkapsel."
+msgstr "Attack: double barrel, then ram spur and rocket pod."
+
+msgid "Anlauf: je länger du hältst, desto mehr Schaden – bis +{w} % nach 4 s."
+msgstr "Wind-up: the longer you hold, the more damage, up to +{w}% after 4 s."
+
+msgid "Antwort auf den Belagerungsturm"
+msgstr "answer to the Siege Tower"
+
+msgid "aufglühender Lauf vor dem Schuss"
+msgstr "barrel glows up before the shot"
+
+msgid "Aus dem Dreischuss wird ein Vierschuss, Salven schneller (Stufenwirkung)."
+msgstr "The triple shot becomes a quad shot, volleys faster (tier effect)."
+
+msgid "Ausguck"
+msgstr "Lookout"
+
+msgid "Ausgänge passen nicht."
+msgstr "Exits do not fit."
+
+msgid "Bank"
+msgstr "Bank"
+
+msgid "Bannerträger"
+msgstr "Bannerman"
+
+msgid "Battlesphäre"
+msgstr "Battlesphere"
+
+msgid "Baulöwe"
+msgstr "Tycoon"
+
+msgid "Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten."
+msgstr "Order 24: the Technoclan has betrayed Brakk. Alone against the fortified defense, survive 15 minutes."
+
+msgid "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 8 stoßen sie auf das Myriaden-HQ vor."
+msgstr "Order 24: The Technoclan betrayed you. Flee to the Myriaden HQ in the west (ring terminal, med kit, explosive), sabotage the depots and survive 15 minutes. After 2.5 minutes squads hunt you, from minute 8 they push toward the Myriaden HQ."
+
+msgid "Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp."
+msgstr "Starts gentle, gets tougher each round; every fifth round one more enemy per squad."
+
+msgid "Begleitturm PliPlop rollt mit"
+msgstr "Escort: PliPlop rolls along"
+
+msgid "Bei der Ankunft brennt der Boden ({w} Feld Umkreis)."
+msgstr "On arrival the ground burns ({w} tile radius)."
+
+msgid "Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern {w} s gebremst."
+msgstr "On arrival a gel pool bursts: enemies within 1.5 tiles slowed for {w} s."
+
+msgid "Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ. Hol sie dir zurück."
+msgstr "Both checkpoints are already in Myr hands, your base is close to the HQ. Take them back."
+
+msgid "Beim Auslösen bremst eine Gelwelle alle Gegner im Umkreis von 2 Feldern {w} s."
+msgstr "On trigger a gel wave slows all enemies within 2 tiles for {w} s."
+
+msgid "Beim Auslösen werden alle Gegner im Umkreis von 2,5 Feldern {w} s markiert."
+msgstr "On trigger all enemies within 2.5 tiles are marked for {w} s."
+
+msgid "Beim Aussteigen Hitzestoß um dich: {w} % Bolzenschaden im Umkreis von 2 Feldern."
+msgstr "On exit a heat burst around you: {w}% bolt damage within 2 tiles."
+
+msgid "Beim ersten Kontakt pflanzt der Fahnenträger sein Banner: 6 s laufen und schlagen die Gegner im Umkreis 3 schneller."
+msgstr "On first contact the Flag Bearer plants its banner: for 6 s enemies within 3 move and strike faster."
+
+msgid "Beim Landen brennt der Boden ({w} Feld Umkreis)."
+msgstr "On landing the ground burns ({w} tile radius)."
+
+msgid "Bel.-Turm"
+msgstr "Siege T."
+
+msgid "Belagerer"
+msgstr "Besieger"
+
+msgid "Belagert"
+msgstr "Besieged"
+
+msgid "Belagerung"
+msgstr "Siege"
+
+msgid "Belagerung mit Lazarett"
+msgstr "Siege + Hospital"
+
+msgid "Belagerungsturm"
+msgstr "Siege Tower"
+
+msgid "Belagerungsturm, Fahnenträger, Sprenger – überall"
+msgstr "Siege Tower, Flag Bearer, Sapper, everywhere"
+
+msgid "Belagerungsturm, Sphären, Schwarmgeist"
+msgstr "Siege Tower, Spheres, Swarm Mind"
+
+msgid "Besatzung"
+msgstr "Crew"
+
+msgid "Betäubungssterne"
+msgstr "Stun stars"
+
+msgid "Binding of Isaac (Brandspur)"
+msgstr "Binding of Isaac (Fire Trail)"
+
+msgid "Binding of Isaac (Fire Mind)"
+msgstr "Binding of Isaac (Fire Mind)"
+
+msgid "Bleibt er am selben Ziel: je Treffer +10 % Schaden, bis +50 %. Ein Zielwechsel setzt zurück."
+msgstr "Same target: +10% damage per hit, up to +50%. Switching targets resets it."
+
+msgid "Bling"
+msgstr "Bling"
+
+msgid "Blitzschild"
+msgstr "Arc Guard"
+
+msgid "Bodenpersonal"
+msgstr "Ground Crew"
+
+msgid "Bogenblitz"
+msgstr "Arc Bolt"
+
+msgid "Bohrer"
+msgstr "Driller"
+
+msgid "Bohrmeister"
+msgstr "Drillmaster"
+
+msgid "Bollwerk"
+msgstr "Bulwark"
+
+msgid "Bolzen gehen durch weitere Gegner (Stufenwirkung). Fingerstrahl: geht auch durch Erdwälle."
+msgstr "Bolts pierce more enemies (tier effect). Finger beam: also goes through walls."
+
+msgid "Bolzen lenken leicht zum nächsten Gegner ({lenken} Felder). Fingerstrahl: markiert alle Getroffenen."
+msgstr "Bolts steer slightly to the nearest enemy ({lenken} tiles). Finger beam: marks everyone hit."
+
+msgid "Bolzen prallen auch von Gegnern ab (+1 Abpraller). Fingerstrahl: verzweigt sich am Ende auf 3 Gegner."
+msgstr "Bolts also bounce off enemies (+1 Ricochet). Finger beam: branches at the end to 3 enemies."
+
+msgid "Bolzen und PliPlop-Schüsse, die durchfliegen: +{w} % Schaden."
+msgstr "Bolts and PliPlop shots flying through: +{w}% damage."
+
+msgid "Brakk-Ego"
+msgstr "Brakk Ego"
+
+msgid "Brandfeld"
+msgstr "Fire Field"
+
+msgid "Brandfeld, Abpraller, Besatzung"
+msgstr "Fire Field, Ricochet, crew"
+
+msgid "Brandmörser"
+msgstr "Fire Mortar"
+
+msgid "braucht einen Erdwall in Reichweite"
+msgstr "needs a wall in range"
+
+msgid "Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben, fällt er: K.o. bis Rundenende)."
+msgstr "Wide axle: melee units get stuck on it (300 HP, if it falls: K.O. until round end)."
+
+msgid "Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben; fällt er, ist er bis Rundenende K.o.)."
+msgstr "Wide axle: melee units get stuck on it (300 HP; if it falls, it is K.O. until round end)."
+
+msgid "breiterer Strahl"
+msgstr "wider beam"
+
+msgid "Breitwalze"
+msgstr "Big Roller"
+
+msgid "Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo."
+msgstr "Slows longer and harder: 1.6 → 2.4 seconds, speed 65 → 55%."
+
+msgid "Bremst nicht mehr. Alle 12 s wächst vor der Spitze der Gegner ein Eisblock, der den Weg wie ein Erdwall lenkt (8 s, höchstens 2)."
+msgstr "No longer slows. Every 12 s an ice block grows in front of the leading enemies that steers the path like a wall (8 s, at most 2)."
+
+msgid "Brennt und geschreddert: das Feuer springt auf 2 Nachbarn über ({w} % Bolzenschaden)."
+msgstr "Burning and shredded: the fire spreads to 2 neighbors ({w}% bolt damage)."
+
+msgid "Bricht der Schild, sind Gegner im Umkreis von 2 Feldern {w} s gebremst."
+msgstr "If the shield breaks, enemies within 2 tiles are slowed for {w} s."
+
+msgid "Bricht der Schild, springt ein Blitz auf {w} Gegner."
+msgstr "If the shield breaks, a bolt jumps to {w} enemies."
+
+msgid "Bufft nicht mehr. Alle 9 s laufen alle Gegner im Umkreis 2 s rückwärts; Bosse, Eliten, Belagerungsturm und Schwarmgeist nur auf 50 % gebremst."
+msgstr "No longer buffs. Every 9 s all enemies nearby walk backward for 2 s; bosses, elites, Siege Tower and Swarm Mind are only slowed to 50%."
+
+msgid "Checkpoint-Bereich ungültig."
+msgstr "Checkpoint area invalid."
+
+msgid "Checkpoints halten"
+msgstr "Hold Checkpoints"
+
+msgid "Checkpoints, Engstellen"
+msgstr "checkpoints, chokes"
+
+msgid "Chefarzt"
+msgstr "Head Doc"
+
+msgid "Cockpit (Zufallsturm)"
+msgstr "Cockpit (random)"
+
+msgid "Dampf"
+msgstr "Steam"
+
+msgid "Das Geschoss springt nach dem Einschlag bis zu zweimal zum nächsten Gegner weiter."
+msgstr "The projectile bounces up to two more times to the next enemy after impact."
+
+msgid "Dauerfeuer; Truppen direkt hinter ihm nehmen 40 % weniger Schaden"
+msgstr "Sustained fire; troops right behind it take 40% less damage"
+
+msgid "Dauerstrahl auf ein Ziel; der Schaden wächst, solange er dranbleibt."
+msgstr "Continuous beam on one target; damage grows while it stays on."
+
+msgid "Dazu alle 15 s ein Schlag von oben auf den Gegner mit dem meisten Leben (ganze Karte), 300 Schaden – Eliten und Bosse höchstens 20 %."
+msgstr "Plus every 15 s a strike from above on the enemy with the most HP (whole map), 300 damage, elites and bosses at most 20%."
+
+msgid "Dazu immer: +15 % Leben, +10 % Schaden."
+msgstr "Always plus: +15% HP, +10% damage."
+
+msgid "dazwischen nur der normale Puls"
+msgstr "only the normal pulse between"
+
+msgid "Deep Rock Galactic (Minigun)"
+msgstr "Deep Rock Galactic (Minigun)"
+
+msgid "Deep Rock Galactic (Overclock „Compact Shells“)"
+msgstr "Deep Rock Galactic (Overclock \"Compact Shells\")"
+
+msgid "Deep Rock Galactic (Overclock)"
+msgstr "Deep Rock Galactic (Overclock)"
+
+msgid "Der Abflugort explodiert: {w} % von 34 Schaden im Umkreis von 1,5 Feldern."
+msgstr "The departure point explodes: {w}% of 34 damage within 1.5 tiles."
+
+msgid "Der Einschlag brennt einige Sekunden nach und schädigt, wer hindurchläuft."
+msgstr "The impact burns for a few seconds and damages whoever walks through."
+
+msgid "Der gehackte Turm glüht: er selbst feuert {w} % schneller, solange du hackst."
+msgstr "The hacked tower glows: it fires {w}% faster itself while you hack."
+
+msgid "Der Hack-Strahl wird zäh: Gegner, die ihn kreuzen, sind {w} s gebremst."
+msgstr "The hack beam turns viscous: enemies crossing it are slowed for {w} s."
+
+msgid "Der letzte Bolzen der Salve platzt in einer Glutfläche ({glut_anteil} %/s, 1 Feld). Fingerstrahl: hinterlässt eine Glutlinie."
+msgstr "The last bolt of the volley bursts into an ember field ({glut_anteil}%/s, 1 tile). Finger beam: leaves an ember line."
+
+msgid "Der letzte Posten. Keine Fabrik schickt Nachschub – du und deine Türme, sonst niemand."
+msgstr "The last post. No factory sends reinforcements: you and your towers, no one else."
+
+msgid "Der PliPlop legt alle 6 s eine Plasmapfütze unter den nächsten Gegner – abwechselnd Gel (bremst 2 s) und Brand."
+msgstr "The PliPlop lays a plasma pool under the nearest enemy every 6 s, alternating gel (slows 2 s) and fire."
+
+msgid "Der Schredder trifft markierte Gegner {w} % härter."
+msgstr "The Shredder hits marked enemies {w}% harder."
+
+msgid "Der Schuss geht in gerader Linie durch alle Gegner."
+msgstr "The shot pierces all enemies in a straight line."
+
+msgid "Der Strahl geht durch Erdwälle und reicht 8 Felder, dafür alle 5 Sekunden."
+msgstr "The beam pierces walls and reaches 8 tiles, but only every 5 seconds."
+
+msgid "Der Turm"
+msgstr "Tower"
+
+msgid "Der Turm: ein Belagerungsturm dockt an und setzt Myr-Drohnen ab. Dazu ein Schwarmgeist."
+msgstr "The Tower: a Siege Tower docks and drops Myr Drones. Plus a Swarm Mind."
+
+msgid "dicht stehende Truppen, Pulks auf einer Kachel"
+msgstr "tightly packed troops, crowds on one tile"
+
+msgid "dichte Trupps"
+msgstr "dense squads"
+
+msgid "dichte Trupps neben Schützen"
+msgstr "dense squads next to gunners"
+
+msgid "dichte Wellen"
+msgstr "dense waves"
+
+msgid "Die Ankunft bremst Gegner im Umkreis von 1,5 Feldern {w} s."
+msgstr "The arrival slows enemies within 1.5 tiles for {w} s."
+
+msgid "die Bremse wird je Puls auf denselben Gegnern stärker, bis 15 Punkte"
+msgstr "the slow grows with each pulse on the same enemies, up to 15 points"
+
+msgid "Die Checkpoints sind gefallen – die Wellen starten dort, hinter deiner Basis. Erobere sie zurück."
+msgstr "The checkpoints have fallen: waves start there, behind your base. Retake them."
+
+msgid "Die Dauerfeuer-Bolzen gehen durch einen Gegner ({w} % Schaden)."
+msgstr "The sustained-fire bolts pierce one enemy ({w}% damage)."
+
+msgid "Die Dauerfeuer-Bolzen setzen in Brand ({w} %/s)."
+msgstr "Sustained-fire bolts ignite ({w}%/s)."
+
+msgid "Die entworfenen Wellen des normalen Spiels."
+msgstr "The designed waves of the normal game."
+
+msgid "die ganze Linie nimmt 2 s 20 % mehr von allen anderen"
+msgstr "the whole line takes 20% more from others for 2 s"
+
+msgid "die ganze Linie verliert je Strahl 1 Panzer, höchstens 3"
+msgstr "the whole line loses 1 armor per beam, at most 3"
+
+msgid "Die Hauptkarte: offenes Feld, ein Weg, du lenkst ihn mit Erdwällen."
+msgstr "The main map: open field, one path, you steer it with walls."
+
+msgid "Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen."
+msgstr "The map comes with a finished wall: no building or tearing down walls, only upgrading on top."
+
+msgid "Die Landung bremst Gegner im Umkreis von 1,5 Feldern {w} s."
+msgstr "The landing slows enemies within 1.5 tiles for {w} s."
+
+msgid "Die Piloten unterstützen."
+msgstr "The pilots support."
+
+msgid "Die Turmwaffen feuern {w} % schneller."
+msgstr "The tower weapons fire {w}% faster."
+
+msgid "Die Versorgung ist abgeschnitten. 1500 Budget – mehr kommt nicht. Acht Wellen, jede härter als die letzte, am Ende der Sturm auf das HQ."
+msgstr "Supplies are cut off. 1500 budget, nothing more comes. Eight waves, each harder than the last, ending with the HQ Assault."
+
+msgid "Die Vorhut"
+msgstr "Vanguard"
+
+msgid "Die Vorhut: ein Fahnentrupp und zwei Sphären – ab der ersten Runde mit Checkpoints und Schleuder."
+msgstr "Vanguard: a flag squad and two Spheres, with checkpoints and catapult from round one."
+
+msgid "Die Wurf-Schleuder wirft über deine Wälle."
+msgstr "Troop Catapult throws over your walls."
+
+msgid "Dieses Nest und Nester bis 1,5 Felder daneben kühlen 30 % schneller ab (mit Funkturm in Reichweite doppelt)."
+msgstr "This nest and nests up to 1.5 tiles away cool 30% faster (doubled with a Radio Tower in range)."
+
+msgid "Doppellauf: jeder Schuss geht doppelt – der zweite auf ein anderes Ziel."
+msgstr "Double barrel: every shot fires twice, the second at another target."
+
+msgid "Doppellauf: zwei Schüsse zu je 10 Schaden alle 0,5 s, Reichweite 3."
+msgstr "Double barrel: two shots of 10 damage each every 0.5 s, range 3."
+
+msgid "Doppelsattel: zwei Reiter, zwei verschiedene Truppenarten."
+msgstr "Double saddle: two riders, two different troop types."
+
+msgid "Doppelschuss"
+msgstr "Double Shot"
+
+msgid "Doppelschuss entfällt (trifft ohnehin alle), Schwere Munition: ×1,6 Schaden, alle 0,45 s"
+msgstr "Double Shot dropped (hits everyone anyway), Heavy Ammo: ×1.6 damage, every 0.45 s"
+
+msgid "Doppelschuss und Schwere Munition entfallen"
+msgstr "Double Shot and Heavy Ammo dropped"
+
+msgid "Doppelstrahl"
+msgstr "Double Beam"
+
+msgid "Doppelte Gegner, doppeltes Geld"
+msgstr "Double Enemies, Double Money"
+
+msgid "Drei Rauchwerfer vorneweg, sechs Sphären dahinter."
+msgstr "Three Smoke Throwers up front, six Spheres behind."
+
+msgid "Drohne"
+msgstr "Drone"
+
+msgid "Drohne späht bis 4 Felder voraus."
+msgstr "Drone scouts up to 4 tiles ahead."
+
+msgid "Drohnenwurf"
+msgstr "Drone Toss"
+
+msgid "Du oder PliPlop aus dem Bollwerk-Tor: Treffer auf gebremste Gegner geben PliPlop {w} Leben."
+msgstr "You or PliPlop from the Bulwark gate: hits on slowed enemies give PliPlop {w} HP."
+
+msgid "Du oder PliPlop aus dem Feuerteam-Tor: Treffer auf markierte Gegner +{w} %."
+msgstr "You or PliPlop from the Fire Team gate: hits on marked enemies +{w}%."
+
+msgid "Dunst"
+msgstr "Haze"
+
+msgid "Dunst: Rauchwerfer blenden deine Stellungen, Türme schießen weiter."
+msgstr "Haze: Smoke Throwers blind your posts, towers keep firing."
+
+msgid "durchlaufende Rudel"
+msgstr "passing packs"
+
+msgid "Durchschlag"
+msgstr "Penetration"
+
+msgid "Durchschlag und Doppelstrahl bleiben (die Strahlen laufen weiter)"
+msgstr "Penetration and Double Beam stay (the beams keep going)"
+
+msgid "Durchschlag: Zaun bis 8 Felder weit; Doppelstrahl entfällt"
+msgstr "Penetration: fence up to 8 tiles; Double Beam dropped"
+
+msgid "Echo: jeder gehackte Schuss wiederholt sich kurz danach mit {w} % Schaden."
+msgstr "Echo: every hacked shot repeats shortly after with {w}% damage."
+
+msgid "Ein Belagerungsturm dockt an."
+msgstr "A Siege Tower docks."
+
+msgid "Ein Brandfeld auf einem gebremsten Gegner wird zur Dampfwolke: alle im Umkreis von 1 Feld 1,5 s gebremst."
+msgstr "A fire field on a slowed enemy becomes a steam cloud: all within 1 tile slowed for 1.5 s."
+
+msgid "Ein dickes Rudel als Köder, dahinter Sprenger."
+msgstr "A big pack as a decoy, Sappers behind it."
+
+msgid "Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten."
+msgstr "A rock ridge with two passes. Defend both, or wall one off and hold."
+
+msgid "Ein gepanzerter Riese (Panzerung 6, sehr langsam): dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere; schlägt um sich, wenn Truppen nah sind."
+msgstr "An armored giant (armor 6, very slow): docks at every wall piece with a post or tower and drops six drones, two more every 20 s while it lives; lashes out when troops are close."
+
+msgid "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Sein Biss trifft alles um ihn."
+msgstr "A giant Hound keeps summoning new Hounds until it falls. Its bite hits everything around it."
+
+msgid "Ein riesiger Schildträger mit Frontschild und Panzerung 6. Alle 12 s ein Sturmstoß: alles in 2 Feldern fliegt zurück, die Hunde dahinter sprinten."
+msgstr "A giant Shield Bearer with front shield and armor 6. Every 12 s a storm push: everything within 2 tiles flies back, the Hounds behind it sprint."
+
+msgid "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es."
+msgstr "Deposit a quarter. Interest per round by location: a lot near the front, little at the back. Nearby enemies loot it."
+
+msgid "Eine fertige Formation aus [H], angesprengt. Ein Trupp ist schon unterwegs, keine Bauphase vor Runde 1, keine neuen Erdwälle."
+msgstr "A finished formation from [H], damaged. A squad is already on its way, no build phase before round 1, no new walls."
+
+msgid "eine Linie aus größeren Pfützen (3 s)"
+msgstr "a line of larger pools (3 s)"
+
+msgid "Eine riesige Battlesphäre hinter zwei Schildträgern: schießt nur auf Gebäude (Reichweite 5), ihre Splitter treffen die Gebäude daneben. Alle 15 s markiert sie ein Ziel – 3 s später schlagen alle Sphären dort ein."
+msgstr "A giant Battlesphere behind two Shield Bearers: fires only at buildings (range 5), its splinters hit the buildings beside them. Every 15 s it marks a target, 3 s later all Spheres strike there."
+
+msgid "Einkommen"
+msgstr "Income"
+
+msgid "Einschläge bremsen {w} s."
+msgstr "Impacts slow for {w} s."
+
+msgid "Einschläge {w} % größer."
+msgstr "Impacts {w}% larger."
+
+msgid "einzelne Ziele"
+msgstr "lone targets"
+
+msgid "einzelnes Nest"
+msgstr "single nest"
+
+msgid "Einzelwall"
+msgstr "Lone Wall"
+
+msgid "Einzelziele"
+msgstr "Lone targets"
+
+msgid "Einzelziele, Trupps am Rand"
+msgstr "single targets, edge squads"
+
+msgid "Einzelziele, verwinkelte Wege"
+msgstr "single targets, winding paths"
+
+msgid "Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite."
+msgstr "Elite ahead: Driller. A reinforced Sapper whose blast also tears away a Wall Armor. Gate detour or Snipers at range."
+
+msgid "Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!"
+msgstr "Elite ahead: Field Hospital. A reinforced Medic that once heals all enemies around it strongly. Take it out first!"
+
+msgid "Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll."
+msgstr "Elite ahead: Battering Ram. A reinforced Shield Bearer: if two or more troops stand in front of it, it pushes them back two tiles once. Troops in posts stay put; from the side everything hits fully."
+
+msgid "Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf."
+msgstr "Elite ahead: Leaper. A reinforced Hound that jumps over a single wall. A double wall, post or tower stops it."
+
+msgid "Eliten und Bosse kaum (1 %)"
+msgstr "elites, bosses barely (1%)"
+
+msgid "Endlos"
+msgstr "Endless"
+
+msgid "Energieschild, lädt in der Welle nach."
+msgstr "Energy shield, recharges mid-wave."
+
+msgid "enge Gänge, Trupps in Reihe"
+msgstr "tight lanes, squads in line"
+
+msgid "Engere Streuung: {w} % weniger."
+msgstr "Tighter spread: {w}% less."
+
+msgid "Engstellen vor dem Nest"
+msgstr "chokes before the nest"
+
+msgid "Engstellen vor dem Nest, langer Stoß"
+msgstr "chokes before nest, long burst"
+
+msgid "Engstellen, Checkpoints"
+msgstr "chokes, checkpoints"
+
+msgid "Engstellen, Nahkämpfer"
+msgstr "chokes, melee units"
+
+msgid "Engstellen, Rudel"
+msgstr "Chokes, packs"
+
+msgid "entert Wälle"
+msgstr "boards walls"
+
+msgid "entfernte Checkpoints"
+msgstr "distant checkpoints"
+
+msgid "Entzugspuls"
+msgstr "Drain Pulse"
+
+msgid "Erste Rudel"
+msgstr "First Packs"
+
+msgid "Es braucht genau zwei Checkpoints."
+msgstr "Exactly two checkpoints needed."
+
+msgid "Es fehlt „%s“."
+msgstr "Missing \"%s\"."
+
+msgid "Fahne"
+msgstr "Flag"
+
+msgid "Fahnensturm"
+msgstr "Flag Rush"
+
+msgid "Fahnensturm: vier Fahnentrupps kurz hintereinander, einer kommt geflogen."
+msgstr "Flag Rush: four flag squads in quick succession, one arrives flying."
+
+msgid "Fahnenträger"
+msgstr "Flag Bearer"
+
+msgid "Fangnetz"
+msgstr "Snare"
+
+msgid "Feldarzt"
+msgstr "Field Doc"
+
+msgid "Feldlazarett bleibt zusätzlich, Instandsetzung bleibt (wird vom sofortigen Wiederanlauf überholt)"
+msgstr "Field Hospital stays as well, Repair stays (overtaken by the instant restart)"
+
+msgid "Feldlazarett bleibt, Instandsetzung entfällt"
+msgstr "Field Hospital stays, Repair dropped"
+
+msgid "Felsenpass"
+msgstr "Rock Pass"
+
+msgid "Fernkampf"
+msgstr "Ranged"
+
+msgid "Fernkämpfer, Schleuder"
+msgstr "ranged units, catapult"
+
+msgid "Festnageln, Linien"
+msgstr "pinning, lines"
+
+msgid "Festung"
+msgstr "Fort"
+
+msgid "Feuerfolge"
+msgstr "Fire Rate"
+
+msgid "Feuerkraft"
+msgstr "Firepower"
+
+msgid "Feuerkraft, Checkpoints halten"
+msgstr "Firepower, holding checkpoints"
+
+msgid "Feuerleitung"
+msgstr "Fire Control"
+
+msgid "Feuerlinie"
+msgstr "Fire Line"
+
+msgid "Feuerstoß 50 % länger."
+msgstr "Burst 50% longer."
+
+msgid "feuert 20 % schneller"
+msgstr "fires 20% faster"
+
+msgid "Feuert 25 % schneller, MG-Nester bis 1,5 Felder daneben 15 % schneller (mit Funkturm in Reichweite doppelt)."
+msgstr "Fires 25% faster, MG Nests up to 1.5 tiles away 15% faster (doubled with a Radio Tower in range)."
+
+msgid "Feuert 50 % schneller."
+msgstr "Fires 50% faster."
+
+msgid "feuert seltener"
+msgstr "fires rarely"
+
+msgid "Feuerteam"
+msgstr "Fire Team"
+
+msgid "Feuerwalze"
+msgstr "Fire Wave"
+
+msgid "Figur im Turm mit Turm-Symbol in Fabrikfarbe"
+msgstr "Figure in tower, tower icon in factory color"
+
+msgid "Finale"
+msgstr "Finale"
+
+msgid "Flak"
+msgstr "Flak"
+
+msgid "Formtürme, Verbund"
+msgstr "Formation Towers, Link"
+
+msgid "Frostbrand: der Puls macht Schaden"
+msgstr "Frostburn: the pulse deals damage"
+
+msgid "Frostscheiben bremsen {w} % länger."
+msgstr "Frost discs slow {w}% longer."
+
+msgid "Frostturm"
+msgstr "Frost Tower"
+
+msgid "Funkenflug"
+msgstr "Sparks"
+
+msgid "Funker"
+msgstr "Radio"
+
+msgid "Funkturm"
+msgstr "Radio Tower"
+
+msgid "Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – einmal pro Runde."
+msgstr "If a troop falls nearby, it gets back up with half HP, once per round."
+
+msgid "Fällt eine Truppe im Umkreis, steht sie sofort mit halbem Leben wieder auf (je Truppe alle 10 s). Lahmgelegte Türme im Umkreis laufen sofort wieder."
+msgstr "If a troop falls nearby, it gets back up instantly with half HP (per troop every 10 s). Disabled towers nearby restart instantly."
+
+msgid "führt den Trupp"
+msgstr "leads the squad"
+
+msgid "Gacha-Palast"
+msgstr "Gacha Palace"
+
+msgid "Galopplauf"
+msgstr "Gallop Run"
+
+msgid "Gatling-Kranz"
+msgstr "Gatling Ring"
+
+msgid "gegen Belagerungsturm und Sphären"
+msgstr "against Siege Tower and Spheres"
+
+msgid "gegen Rauchwerfer"
+msgstr "vs Smoke Throwers"
+
+msgid "gegen Rudel"
+msgstr "vs packs"
+
+msgid "Gegner am Ziel (2 Felder) sind {w} s markiert: +20 % Schaden."
+msgstr "Enemies at the target (2 tiles) marked {w} s: +20% damage."
+
+msgid "Gegner fangen Feuer: {w} % Bolzenschaden über 3 s."
+msgstr "Enemies catch fire: {w}% bolt damage over 3 s."
+
+msgid "Gegner gebremst und brennend: Dampfstoß mit {w} % Bolzenschaden im Umkreis von 1 Feld."
+msgstr "Enemy slowed and burning: steam burst with {w}% bolt damage within 1 tile."
+
+msgid "Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts."
+msgstr "Enemies nearby are seized: if they fall there, you get more bounty; if they get through, they loot nothing."
+
+msgid "Gegner ins Feuer locken, Stellungen"
+msgstr "luring enemies into fire, posts"
+
+msgid "Gegner markiert und gebremst: {w} s länger gebremst."
+msgstr "Enemy marked and slowed: slowed {w} s longer."
+
+msgid "Gegner sind {w} s markiert (nehmen mehr Schaden)."
+msgstr "Enemies are marked for {w} s (take more damage)."
+
+msgid "Gegner, die durchlaufen, sind {w} s gebremst."
+msgstr "Passing enemies are slowed for {w} s."
+
+msgid "Gegner, die er bremst, nehmen 15 % mehr Schaden von allem."
+msgstr "Enemies it slows take 15% more damage from everything."
+
+msgid "Gegner: Leben"
+msgstr "Enemy HP"
+
+msgid "Gegner: Schaden"
+msgstr "Enemy Damage"
+
+msgid "Gegner: Tempo"
+msgstr "Enemy Speed"
+
+msgid "Gehackte Schüsse treffen auch den nächsten Gegner dahinter ({w} % Schaden)."
+msgstr "Hacked shots also hit the next enemy behind ({w}% damage)."
+
+msgid "Gehaltene Salven folgen schneller (Stufenwirkung). Fingerstrahl lädt {strahl_laden} % schneller."
+msgstr "Held volleys follow faster (tier effect). Finger beam charges {strahl_laden}% faster."
+
+msgid "Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen)."
+msgstr "Yellow arrow on a Gun, Frost or Lance Tower (one seat each): the troop climbs in, is invulnerable and does not fire itself; the tower takes over its trait and its Tier 2 effect (+10% damage, +15% HP against drones)."
+
+msgid "Gelpfützen fangen Feuer: sie brennen 3 s und bremsen weiter."
+msgstr "Gel pools catch fire: they burn for 3 s and keep slowing."
+
+msgid "Gelspur: Gegner auf dem Weg sind {w} s gebremst."
+msgstr "Gel trail: enemies on the path slowed {w} s."
+
+msgid "Generalprobe"
+msgstr "Final Drill"
+
+msgid "Gepanzert"
+msgstr "Armored"
+
+msgid "Gerichtsvollzieher"
+msgstr "Bailiff"
+
+msgid "Geschoss durch beide Tore: der Durchschlag behält den vollen Schaden."
+msgstr "Projectile through both gates: the pierce keeps full damage."
+
+msgid "Geschoss durch beide Tore: der Sprung trifft mit vollem Schaden."
+msgstr "Projectile through both gates: bounce hits with full damage."
+
+msgid "Geschoss durch beide Tore: springt zweimal weiter."
+msgstr "Projectile through both gates: bounces on twice."
+
+msgid "Geschosse, die durchfliegen, gehen durch einen Gegner mehr ({w} % Schaden)."
+msgstr "Projectiles flying through pierce one more enemy ({w}% damage)."
+
+msgid "Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter ({w} % Schaden)."
+msgstr "Projectiles flying through bounce on once after the hit ({w}% damage)."
+
+msgid "Geschützturm"
+msgstr "Gun Tower"
+
+msgid "Getroffene glühen nach: {w} % des Schadens über 3 s."
+msgstr "Hit enemies glow: {w}% of the damage over 3 s."
+
+msgid "Getroffene nehmen 2 s 20 % mehr von allen anderen"
+msgstr "Enemies hit take 20% more from others for 2 s"
+
+msgid "Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht)."
+msgstr "Enemies hit take 20% more damage from all others for 2 s (not from itself; does not stack)."
+
+msgid "gilt"
+msgstr "ok"
+
+msgid "Gletscher"
+msgstr "Glacier"
+
+msgid "Glühbohrer"
+msgstr "Glow Drill"
+
+msgid "Glühende Schrote: Getroffene brennen nach – {w} % des Schadens über 3 s."
+msgstr "Glowing pellets: hit enemies keep burning, {w}% of the damage over 3 s."
+
+msgid "Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen."
+msgstr "Gold now, paid back with interest in 3 rounds, otherwise lose 2 lives. Borrowed gold counts for Golden Ammo and interest."
+
+msgid "Goldene Munition zählt das Sparschwein mit."
+msgstr "The Piggy Bank counts Golden Ammo too."
+
+msgid "Granaten"
+msgstr "Grenades"
+
+msgid "Granaten fliegen durch Erdwälle."
+msgstr "Grenades fly through walls."
+
+msgid "Granaten lenken leicht auf markierte Gegner (bis {w} Felder)."
+msgstr "Grenades home slightly on marked enemies (up to {w} tiles)."
+
+msgid "Granatgürtel"
+msgstr "Grenade Belt"
+
+msgid "Grenadier"
+msgstr "Grenadier"
+
+msgid "Großbanner: alle Gegner um ihn sind schneller, alle 12 s ein Schlachtruf mit doppeltem Tempo. Erreicht er einen Checkpoint, fällt der sofort."
+msgstr "Great banner: all enemies near it are faster, every 12 s a battle cry at double speed. If it reaches a checkpoint, it falls at once."
+
+msgid "große Rudel"
+msgstr "large packs"
+
+msgid "Grundschuss"
+msgstr "Base Shot"
+
+msgid "Größe %d×%d geht nicht."
+msgstr "Size %d×%d is invalid."
+
+msgid "Größe ist keine Zahl."
+msgstr "Size is not a number."
+
+msgid "größere Frost-Pfützen, die bremsen (3 s)"
+msgstr "larger frost pools that slow (3 s)"
+
+msgid "Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller."
+msgstr "Larger radius (3.5 instead of 2.5 tiles), posts fire 30% instead of 25% faster."
+
+msgid "Hack (halten)"
+msgstr "Hack (hold)"
+
+msgid "Hades (Dash-Gabe)"
+msgstr "Hades (Dash Boon)"
+
+msgid "Hades (Demeter)"
+msgstr "Hades (Demeter)"
+
+msgid "Hades (Dionysos)"
+msgstr "Hades (Dionysus)"
+
+msgid "Hades (Dionysos-Dash)"
+msgstr "Hades (Dionysus Dash)"
+
+msgid "Hades (Gabe am Ende einer Wirkung)"
+msgstr "Hades (Boon at the end of an effect)"
+
+msgid "Halten: Nahkämpfer bleiben an ihm hängen wie an einer Truppe."
+msgstr "Hold: melee units get stuck on it like on a troop."
+
+msgid "Haufen hinter Wällen"
+msgstr "crowds behind walls"
+
+msgid "Haufen hinter Wällen, Abkühlpausen"
+msgstr "crowds behind walls, cooldowns"
+
+msgid "Haufen, lange Wege"
+msgstr "Crowds, long paths"
+
+msgid "heilt Gegner"
+msgstr "heals enemies"
+
+msgid "Heilt mehr: 14 statt 8 Leben."
+msgstr "Heals more: 8 → 14 HP."
+
+msgid "Heilt nicht mehr. Jeder Puls (2 s) nimmt allen Gegnern im Umkreis 12 Leben und verteilt sie als Schild auf Truppen und Türme (je bis 40, bis Rundenende)."
+msgstr "No longer heals. Each pulse (2 s) takes 12 HP from all enemies nearby and spreads it as shield onto troops and towers (up to 40 each, until round end)."
+
+msgid "Heilturm"
+msgstr "Heal Tower"
+
+msgid "Hierher! / Folgen"
+msgstr "Here! / Follow"
+
+msgid "hilft nicht gegen Rauch"
+msgstr "no help against smoke"
+
+msgid "hilft nur, wo gekämpft wird"
+msgstr "helps only in combat"
+
+msgid "Hochstapler"
+msgstr "Impostor"
+
+msgid "Holo-Reiter: schießt zusätzlich wie die nächste eigene Truppe bis 3 Felder (70 %)."
+msgstr "Holo rider: also shoots like the nearest friendly troop within 3 tiles (70%)."
+
+msgid "Hund"
+msgstr "Hound"
+
+msgid "Hunde springen bis zu dreimal über Erdwälle."
+msgstr "Hounds jump over walls up to three times."
+
+msgid "Hunde und Drohnen (ohne Panzer)"
+msgstr "Hounds and Drones (no armor)"
+
+msgid "Hält {w} % länger."
+msgstr "Lasts +{w}%."
+
+msgid "Hält {w} s länger."
+msgstr "Lasts +{w} s."
+
+msgid "Hülsenregen"
+msgstr "Casing Rain"
+
+msgid "Ignoriert Panzer und Frontschild."
+msgstr "Ignores armor and Front Shield."
+
+msgid "Im Cockpit {w} % weniger Schaden (zusätzlich)."
+msgstr "In the cockpit {w}% less damage (additional)."
+
+msgid "In der Luft {w} % weniger Schaden."
+msgstr "In the air {w}% less damage."
+
+msgid "Inferno"
+msgstr "Inferno"
+
+msgid "Inkasso-Kanzlei"
+msgstr "Collectors"
+
+msgid "Inkassobüro"
+msgstr "Debt Collector"
+
+msgid "Instandsetzung"
+msgstr "Repair"
+
+msgid "Ionen-Glimmen am Gegner"
+msgstr "Ion glow on the enemy"
+
+msgid "Ionisierung"
+msgstr "Ionization"
+
+msgid "Ist das Dauerfeuer angelaufen, heizen die Pistolen nur halb so stark."
+msgstr "Once sustained fire winds up, the pistols heat only half as much."
+
+msgid "Ist die MP angelaufen (2 s Dauerfeuer), kostet jeder zweite Schuss keine Kugel."
+msgstr "Once the SMG has wound up (2 s sustained fire), every 2nd shot costs no bullet."
+
+msgid "Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten."
+msgstr "One free pull per build phase, then 40, 80, 160. Capsules in three rarities, no blanks."
+
+msgid "Je mehr Feuerteam-Schützen auf dieselbe Kachel schießen, desto schneller feuern sie, bis dreimal so schnell. Der Bonus braucht einige Sekunden Dauerfeuer."
+msgstr "The more Fire Team gunners shoot at the same tile, the faster they fire, up to three times as fast. The bonus needs a few seconds of sustained fire."
+
+msgid "Jede Bauphase ein Glitzer-Staub."
+msgstr "A glitter dust each build phase."
+
+msgid "Jede Granate hinterlässt ein Brandfeld ({w} Feld Umkreis)."
+msgstr "Each grenade leaves a fire field ({w} tile radius)."
+
+msgid "Jede Granate springt einmal weiter: zweiter Einschlag 1 Feld dahinter mit {w} % Schaden."
+msgstr "Each grenade bounces on once: second impact 1 tile behind with {w}% damage."
+
+msgid "Jede Salve setzt den Boden beim ersten Treffer in Brand ({w} Feld Umkreis)."
+msgstr "Each volley sets the ground on fire at the first hit ({w} tile radius)."
+
+msgid "jeder 4. Puls bremst doppelt so lange"
+msgstr "every 4th pulse slows twice as long"
+
+msgid "jeder 4. Schuss doppelt"
+msgstr "every 4th shot double"
+
+msgid "jeder 4. Strahl doppelt"
+msgstr "every 4th beam double"
+
+msgid "Jeder 5. Schuss markiert sein Ziel: Alle Truppen treffen es härter."
+msgstr "Every 5th shot marks its target: all troops hit it harder."
+
+msgid "Jeder 8. Pistolentreffer trifft doppelt und markiert 3 s."
+msgstr "Every 8th pistol hit hits double and marks for 3 s."
+
+msgid "Jeder Abpraller an einer Mauer lässt den Bolzen durch einen weiteren Gegner gehen (50 %)."
+msgstr "Every ricochet off a wall lets the bolt pierce one more enemy (50%)."
+
+msgid "Jeder Bolzentreffer gibt dem PliPlop {pp_schild} Leben (Schild aus Licht)."
+msgstr "Every bolt hit gives the PliPlop {pp_schild} HP (shield of light)."
+
+msgid "Jeder dritte Gegner kommt als Schildträger, alle etwas zäher."
+msgstr "Every third enemy is a Shield Bearer, all a bit tougher."
+
+msgid "Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache)."
+msgstr "Every enemy passing by pays a toll (elites five times as much)."
+
+msgid "jeder Puls senkt den Panzer aller in Reichweite um 1, höchstens 3"
+msgstr "every pulse lowers the armor of all in range by 1, at most 3"
+
+msgid "Jeder Rauchwerfer trägt eine Sorte: Rauch (grau), Gas (grün), Kleber (gelb), Schall (violett) oder Aufputsch (rot)."
+msgstr "Each Smoke Thrower carries one type: smoke (gray), gas (green), glue (yellow), sound (violet) or stim (red)."
+
+msgid "Jeder Schildträger stößt einmal die Bodentruppen vor sich ein Feld zurück (Stellungen bleiben)."
+msgstr "Each Shield Bearer pushes the ground troops in front of it back one tile once (posts stay)."
+
+msgid "Jeder Sprung-Blitz gibt dir 2 s lang 15 % weniger Schaden."
+msgstr "Every bounce bolt gives you 15% less damage for 2 s."
+
+msgid "Jeder Treffer bremst alle im Splitterkreis 1,2 s auf 60 % Tempo."
+msgstr "Each hit slows all in splinter radius to 60% speed for 1.2 s."
+
+msgid "Jeder Treffer senkt den Panzer des Ziels um 1, höchstens um 3, für 4 s. Das nützt allen Truppen und Türmen."
+msgstr "Every hit lowers the target's armor by 1, at most by 3, for 4 s. This helps all troops and towers."
+
+msgid "Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt."
+msgstr "Every squad comes twice; bounties and round bonus doubled."
+
+msgid "Jeder Turm, den er wieder flott macht oder fertig heilt, feuert danach 6 s lang 30 % schneller."
+msgstr "Every tower it gets running again or fully heals then fires 30% faster for 6 s."
+
+msgid "Kaliber"
+msgstr "Caliber"
+
+msgid "Kaliber ist Wucht – der Frostturm macht keinen Schaden"
+msgstr "Caliber is Force: the Frost Tower deals no damage"
+
+msgid "Kaltlauf"
+msgstr "Chill"
+
+msgid "Kampfgestell"
+msgstr "Battle Rig"
+
+msgid "Kaperturm"
+msgstr "Hijacker"
+
+msgid "Kapselautomat"
+msgstr "Capsule Machine"
+
+msgid "Kapselautomat: ein Gratis-Zug mehr."
+msgstr "Capsule Machine: +1 free pull."
+
+msgid "Kapselturm"
+msgstr "Capsule Tower"
+
+msgid "Karussell"
+msgstr "Carousel"
+
+msgid "Kaserne"
+msgstr "Barracks"
+
+msgid "kein Bonus für Truppen"
+msgstr "no bonus for troops"
+
+msgid "kein Bremsen, nicht bei zugebautem Weg"
+msgstr "no slowing, not on a blocked path"
+
+msgid "kein Extra-Schaden"
+msgstr "no extra damage"
+
+msgid "kein Mehrschaden"
+msgstr "no bonus damage"
+
+msgid "kein Mehrschaden im Stoß"
+msgstr "no bonus damage in burst"
+
+msgid "Kein Schaden, aber sein Frostpuls bremst alle Gegner in Reichweite und Sicht 1,6 Sekunden auf 65 % Tempo."
+msgstr "No damage, but its frost pulse slows all enemies in range and sight to 65% speed for 1.6 seconds."
+
+msgid "kein Schaden, kein Buff"
+msgstr "no damage, no buff"
+
+msgid "kein zusätzliches Tempo"
+msgstr "no extra speed"
+
+msgid "Keine Fabriken"
+msgstr "No Factories"
+
+msgid "Kettenglut"
+msgstr "Wildfire"
+
+msgid "Kettenwette: Faktor +0,5."
+msgstr "Chain bet: factor +0.5."
+
+msgid "Klammer"
+msgstr "Clamp"
+
+msgid "Klarsicht (schießt auch im Rauch), +30 % Schaden, feuert 20 % schneller"
+msgstr "Clear Sight (also fires in smoke), +30% damage, fires 20% faster"
+
+msgid "Klarsicht. +1 Reichweite, jeder 5. Schuss betäubt 0,6 s (denselben Gegner höchstens alle 3 s, große halb so lang)."
+msgstr "Clear Sight. +1 range, every 5th shot stuns for 0.6 s (same enemy at most every 3 s, large ones half as long)."
+
+msgid "Klarsicht. +40 % Schaden, Treffer werfen den Gegner 0,5 Felder zurück (große Gegner halb so weit)."
+msgstr "Clear Sight. +40% damage, hits knock the enemy back 0.5 tiles (large enemies half as far)."
+
+msgid "Klarsicht. Jeder 4. Angriff löst doppelt aus: Der zweite Schuss folgt sofort."
+msgstr "Clear Sight. Every 4th attack triggers twice: the 2nd shot follows at once."
+
+msgid "Klarsicht. Stellung bis 2 Felder neben einem Turm: Der Turm beschießt das Ziel des Schützen mit dessen Reichweite (Funkturm: sein Bonus gilt für alle Stellungen, die der Schütze sieht)."
+msgstr "Clear Sight. Post within 2 tiles of a tower: the tower fires at the gunner's target with the gunner's range (Radio Tower: its bonus applies to all posts the gunner sees)."
+
+msgid "Kleiner Fahnensturm"
+msgstr "Small Flag Rush"
+
+msgid "Klonmaschine"
+msgstr "Cloning Machine"
+
+msgid "Kombination"
+msgstr "Combination"
+
+msgid "Kommandant Brakk"
+msgstr "Commander Brakk"
+
+msgid "Kommandozentrale"
+msgstr "Command Center"
+
+msgid "kommt nicht schneller nach"
+msgstr "not replaced faster"
+
+msgid "Kommt zur Rundenmitte und sprengt alle 6 s die Wälle auf seinem Weg, auch gepanzerte, zwei Felder tief. Die Trümmer halten deine Truppen 10 s auf."
+msgstr "Arrives mid-round and blasts the walls on its path every 6 s, armored ones too, two tiles deep. The rubble holds your troops up for 10 s."
+
+msgid "Kommt zur Rundenmitte: heilt alle 10 s die Gegner um sich und holt alle 20 s die letzten drei Gefallenen zurück – die vor ihm zuerst."
+msgstr "Arrives mid-round: heals enemies around it every 10 s and brings back the last three fallen every 20 s, those in front of it first."
+
+msgid "Kratermacher"
+msgstr "Crater Maker"
+
+msgid "Kreisel"
+msgstr "Gyro"
+
+msgid "Kreuzung"
+msgstr "Crossing"
+
+msgid "Kriegsbanner"
+msgstr "War Banner"
+
+msgid "Kryo-Kern"
+msgstr "Cryo Core"
+
+msgid "Kugeln treffen auch den Gegner dahinter ({w} % Schaden)."
+msgstr "Bullets also hit the enemy behind ({w}% damage)."
+
+msgid "kurzer Stopp-Funke"
+msgstr "short stop spark"
+
+msgid "kurzer Stoß"
+msgstr "short burst"
+
+msgid "Köder"
+msgstr "Decoy"
+
+msgid "Köder: zehn Hunde vorneweg, 20 Sekunden später die Sprenger. Erster Schildträger."
+msgstr "Decoy: ten Hounds up front, 20 seconds later the Sappers. First Shield Bearer."
+
+msgid "Kühlkreislauf"
+msgstr "Coolant Loop"
+
+msgid "Ladeschuss"
+msgstr "Power Shot"
+
+msgid "Ladestrahl (halten)"
+msgstr "Charged Beam (hold)"
+
+msgid "Ladesystem"
+msgstr "Autoloader"
+
+msgid "Lafette"
+msgstr "Mount"
+
+msgid "Lange Ecke"
+msgstr "Long Bend"
+
+msgid "lange Gefechte, viele Verluste"
+msgstr "long fights, many losses"
+
+msgid "lange gerade Gänge"
+msgstr "long direct lanes"
+
+msgid "lange Gänge, frühes Feuer"
+msgstr "long lanes, early fire"
+
+msgid "lange Pause danach"
+msgstr "long pause after"
+
+msgid "Langer Gurt"
+msgstr "Long Belt"
+
+msgid "langsam, auf dem Weg angreifbar"
+msgstr "slow, vulnerable on the way"
+
+msgid "langsam, verstreute Gegner"
+msgstr "slow, scattered enemies"
+
+msgid "Langsamer, schwerer Strahl: trifft alles in gerader Linie."
+msgstr "Slow, heavy beam: hits everything in a straight line."
+
+msgid "Lanzenturm"
+msgstr "Lance Tower"
+
+msgid "Lanzenturm, Funkturm"
+msgstr "Lance Tower, Radio Tower"
+
+msgid "Laser (halten)"
+msgstr "Laser (hold)"
+
+msgid "Laser-Geschoss auf einen Gegner aus dem Brandtor: +{w} % Schaden."
+msgstr "Laser projectile on an enemy from the fire gate: +{w}% damage."
+
+msgid "Laserstrahl"
+msgstr "Laser Beam"
+
+msgid "Laserzaun"
+msgstr "Laser Net"
+
+msgid "Lazarett"
+msgstr "Hospital"
+
+msgid "leer, wenn alle draußen sind"
+msgstr "empty while everyone is out"
+
+msgid "Leere Hülsen bleiben 6 s liegen. Wer darüberläuft, rutscht aus und steht 0,6 s."
+msgstr "Empty casings stay 6 s. Anyone walking over them slips and stands 0.6 s."
+
+msgid "Leertaste"
+msgstr "Space"
+
+msgid "Legen Myr-Drohnen einen Turm lahm, kapern sie ihn 8 s: er schießt kupfern auf deine Truppen (einmal je Turm und Runde)."
+msgstr "When Myr Drones disable a tower, they hijack it for 8 s: it fires copper at your troops (once per tower and round)."
+
+msgid "Letzte Runde: Welle abwehren, dann fällt der Schild – zerstört das HQ."
+msgstr "Last round: repel the wave, then the shield falls. Destroy the HQ."
+
+msgid "Letzter Posten"
+msgstr "Last Stand"
+
+msgid "Leuchtspur"
+msgstr "Tracer"
+
+msgid "Lichtkimme"
+msgstr "Light Aim"
+
+msgid "Lichttreppe / -brücke"
+msgstr "Light Stairs / Bridge"
+
+msgid "Lichttreppe, Anker, Rolle, Doppelsprung"
+msgstr "Light Stairs, Anchor, Roll, Double Jump"
+
+msgid "Linie zum Turm und gemeinsames Fadenkreuz"
+msgstr "Line to the tower and shared crosshair"
+
+msgid "Linksklick"
+msgstr "Left Click"
+
+msgid "Luftschlag-Granaten hinterlassen eine Dampfwolke: bremst 1,5 s und brennt."
+msgstr "Air Strike grenades leave a steam cloud: slows for 1.5 s and burns."
+
+msgid "lädt 20 % schneller"
+msgstr "loads 20% faster"
+
+msgid "Lädt 3 Schüsse vor, Salve bei Kontakt."
+msgstr "Preloads 3 shots, volley on contact."
+
+msgid "Lässt du einen Hack los, feuert das Ziel noch 2 s um 50 % schneller."
+msgstr "If you release a hack, the target fires 50% faster for 2 more s."
+
+msgid "Läuft über zusammenhängende Erdwälle zu Türmen bis 4 Felder: lahmgelegte laufen nach 5 s wieder, sonst heilt er 10 Drohnenschaden je Sekunde."
+msgstr "Walks along connected walls to towers within 4 tiles: disabled ones restart after 5 s, otherwise heals 10 drone damage per second."
+
+msgid "Magazin {w} % größer."
+msgstr "Magazine {w}% larger."
+
+msgid "Markiert: +15 % Schaden von allen. Reservepilot."
+msgstr "Marked: +15% damage from all. Reserve pilot."
+
+msgid "Markierte Gegner nehmen den Durchschuss voll statt anteilig."
+msgstr "Marked enemies take full pierce damage, not a share."
+
+msgid "Markierte Gegner nehmen den Durchschuss von MP, Laser, Pistole und Schrot voll."
+msgstr "Marked enemies take the full pierce from SMG, laser, pistol and shotgun."
+
+msgid "Massen auf Abstand"
+msgstr "crowds at range"
+
+msgid "Mauern fest"
+msgstr "Fixed Walls"
+
+msgid "Mautstelle"
+msgstr "Toll Booth"
+
+msgid "Mautstelle kassiert doppelt."
+msgstr "Toll Booth collects double."
+
+msgid "Mehr Einschläge."
+msgstr "More impacts."
+
+msgid "mehr Schaden im langen Gang"
+msgstr "more damage in long lanes"
+
+msgid "Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben."
+msgstr "More but lighter enemies: every squad gets extra Hounds, all slightly less HP."
+
+msgid "Mit Türmen und Truppen"
+msgstr "With towers and troops"
+
+msgid "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)"
+msgstr "SMG and laser, shotgun, shield and pistol (freely switchable)"
+
+msgid "MP: Dauerfeuer läuft an (Stufenwirkung). Laser: bis +{laser_anlauf} % Schaden, solange er 3 s auf demselben Ziel sitzt."
+msgstr "SMG: sustained fire winds up (tier effect). Laser: up to +{laser_anlauf}% damage while on the same target for 3 s."
+
+msgid "MP: Getroffene glühen 2 s nach ({mp_glut} % des Schadens). Laser: heizt {laser_hitze} % langsamer, +{laser_schaden} % Schaden."
+msgstr "SMG: hit enemies glow for 2 s ({mp_glut}% of the damage). Laser: heats {laser_hitze}% slower, +{laser_schaden}% damage."
+
+msgid "MP: jede Kugel trifft auch Gegner dahinter (Stufenwirkung). Laser: trifft auch den Gegner dahinter mit {laser_durch} %."
+msgstr "SMG: every bullet also hits enemies behind (tier effect). Laser: also hits the enemy behind with {laser_durch}%."
+
+msgid "MP: jeder N-te Treffer setzt in Brand (Stufenwirkung). Laser: das Ziel brennt, solange er sitzt (Brandfeld alle 2 s)."
+msgstr "SMG: every Nth hit sets on fire (tier effect). Laser: the target burns while it stays on it (fire field every 2 s)."
+
+msgid "MP: schneller, lädt schneller nach (Stufenwirkung). Laser: heizt {laser_hitze} % langsamer."
+msgstr "SMG: faster, reloads faster (tier effect). Laser: heats {laser_hitze}% slower."
+
+msgid "MP: solange du feuerst, {mp_schutz} % weniger Schaden. Laser: Truppen bis 1,5 Felder ums Ziel bekommen je Sekunde {laser_schild} Schild."
+msgstr "SMG: while you fire, {mp_schutz}% less damage. Laser: troops within 1.5 tiles of the target get {laser_schild} shield per second."
+
+msgid "MP: Treffer bremsen (Stufenwirkung). Laser: sein Ziel bleibt gebremst."
+msgstr "SMG: hits slow (tier effect). Laser: its target stays slowed."
+
+msgid "MP: Treffer springen weiter (Stufenwirkung). Laser: jeder 10. Treffer springt auf einen Gegner daneben."
+msgstr "SMG: hits bounce on (tier effect). Laser: every 10th hit jumps to an enemy beside it."
+
+msgid "MP: {mp_streuung} % weniger Streuung, auf Markierte +{mp_mark} % Schaden. Laser: markiert sein Ziel nach {laser_mark} s."
+msgstr "SMG: {mp_streuung}% less spread, +{mp_mark}% damage on marked. Laser: marks its target after {laser_mark} s."
+
+msgid "Myr-Drohne"
+msgstr "Myr Drone"
+
+msgid "Mörser und Lanze hinterlassen Brandfelder ({w} Feld Umkreis)."
+msgstr "Mortar and lance leave fire fields ({w} tile radius)."
+
+msgid "Nach dem Schub 1 s {w} % weniger Schaden."
+msgstr "After thrust {w}% less damage for 1 s."
+
+msgid "Nach dem Teleport 2 s {w} % weniger Schaden."
+msgstr "After teleporting {w}% less damage for 2 s."
+
+msgid "Nach je 10 MP-Treffern fliegt eine Mini-Granate mit: 3× MP-Schaden im Umkreis von 1 Feld."
+msgstr "After every 10 SMG hits a mini grenade flies along: 3× SMG damage within 1 tile."
+
+msgid "Nachschub"
+msgstr "Resupply"
+
+msgid "Nagler"
+msgstr "Nailer"
+
+msgid "Nahkampf"
+msgstr "Melee"
+
+msgid "Nahkampf, auf Wällen und am Boden"
+msgstr "melee, on walls and on the ground"
+
+msgid "Nahkämpfer mit sehr viel Leben, der Gegner im Gang festhält. Nimmt keine Stellung mehr."
+msgstr "Melee fighter with lots of HP that holds enemies in the lane. No longer takes a post."
+
+msgid "Nahkämpfer, Engstellen"
+msgstr "melee, chokes"
+
+msgid "Nebelwand"
+msgstr "Smoke Screen"
+
+msgid "neben Formtürmen"
+msgstr "next to Formation Towers"
+
+msgid "neben starken Truppen"
+msgstr "next to strong troops"
+
+msgid "Nester in einer Reihe"
+msgstr "nests in a row"
+
+msgid "Neu in der Zone: Wurf-Schleuder. Sie wirft ein ganzes Rudel Hunde über die ersten Wälle (oranger Kreis). Ab Runde 13 steht dort eine zweite."
+msgstr "New in zone: Troop Catapult. It throws a whole pack of Hounds over the first walls (orange circle). From round 13 a second one is there."
+
+msgid "Neu mischen kostet die Hälfte."
+msgstr "Reshuffling costs half."
+
+msgid "Neu: Ab jetzt nehmen die Gegner die Checkpoints (Fahnen) ein, und in der Zone steht eine Schleuder (wirft auf Stellungen und Fabriken im pinken Kreis). Neu: Fahnenträger – macht die anderen in seinem Trupp 30 % schneller (selbst ohne Bonus), kämpft nicht, nimmt Checkpoints doppelt so schnell ein; fällt er, wird der Trupp wieder langsam."
+msgstr "New: From now on enemies capture the checkpoints (flags), and a catapult stands in the zone (throws at posts and factories in the pink circle). New: Flag Bearer, makes the others in its squad 30% faster (no bonus itself), does not fight, captures checkpoints twice as fast; if it falls, the squad slows down again."
+
+msgid "Neu: Battlesphäre. Fernkämpfer, schießt im Laufen auf Truppen in Stellungen und sichtbare Bodentruppen."
+msgstr "New: Battlesphere. Ranged unit, fires while moving at troops in posts and visible ground troops."
+
+msgid "Neu: Belagerungsturm. Er dockt am ersten erreichbaren Erdwall nach der Zone an, an dem Stellungen oder Türme in der Nähe sind. Seine Truppen laufen auf den Wällen und greifen Stellungen im Nahkampf an."
+msgstr "New: Siege Tower. It docks at the first reachable wall after the zone that has posts or towers nearby. Its troops walk on the walls and attack posts in melee."
+
+msgid "Neu: Rauchwerfer. Sein Rauch nimmt Truppen für einige Sekunden die Sicht – am liebsten dort, wo viele Stellungen beieinander liegen. Türme schießen weiter."
+msgstr "New: Smoke Thrower. Its smoke blinds troops for a few seconds, preferably where many posts are close together. Towers keep firing."
+
+msgid "Neu: Sanitäter. Er kämpft nicht, heilt aber alle 1,5 Sekunden die Gegner um sich herum. Zuerst ausschalten!"
+msgstr "New: Medic. It does not fight, but heals the enemies around it every 1.5 seconds. Take it out first!"
+
+msgid "Neu: Schildträger. Sein Schild hält alles von vorn ab (nur 25 % Schaden) – Fläche und Strahlen auch für die, die direkt hinter ihm gehen. Truppen und Türme nehmen ihn zuerst ins Visier. Von der Seite und von hinten trifft alles voll."
+msgstr "New: Shield Bearer. Its shield blocks everything from the front (only 25% damage), area and beams too for those walking right behind it. Troops and towers target it first. From the side and from behind everything hits fully."
+
+msgid "Neu: Schwarmgeist. Zäh und langsam – fällt er, zerfällt er in drei Myr-Drohnen."
+msgstr "New: Swarm Mind. Tough and slow; if it falls, it splits into three Myr Drones."
+
+msgid "Neu: Sprenger. Sie kommen als Erste und sprengen nacheinander die Erdwälle, deren Wegfall eine große Abkürzung bringt. Dicke Riegel aus blanken Erdwällen fallen bis zu 4 Felder tief, sonst nur das getroffene Feld; Türme halten stand. Welche Wälle es trifft, siehst du erst in der Welle (Ziel blinkt). Dazu eine zweite Schleuder; beide wechseln ab jetzt ihren Platz."
+msgstr "New: Sapper. They come first and blast, one after another, the walls whose loss opens a big shortcut. Thick blocks of bare walls fall up to 4 tiles deep, otherwise only the hit tile; towers hold. Which walls get hit, you only see during the wave (target blinks). Plus a second catapult; from now on both switch places."
+
+msgid "nicht breiter, nicht weiter"
+msgstr "no wider, no farther"
+
+msgid "nicht stärker gegen einzelne zähe Gegner"
+msgstr "no stronger against single tough enemies"
+
+msgid "nicht stärker, solange keiner fällt"
+msgstr "no stronger while no one falls"
+
+msgid "nichts Neues gegen Panzer"
+msgstr "nothing new against armor"
+
+msgid "nimmt die Sicht"
+msgstr "blocks sight"
+
+msgid "normale Regeln"
+msgstr "normal rules"
+
+msgid "Nur aus der Stellung: kaum Schaden, aber alle Getroffenen werden einige Sekunden stark verlangsamt."
+msgstr "Only from a post: hardly any damage, but everyone hit is strongly slowed for a few seconds."
+
+msgid "Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch."
+msgstr "Only from a post: marks the strongest target on the whole map. All others deal more damage to it and hit it even through smoke."
+
+msgid "nur einmal pro Runde"
+msgstr "only once per round"
+
+msgid "Nur Erdwälle und Türme – keine Fabriken, Batterien, Generatoren oder Stellungen. Gespielt im Brakk-Modus."
+msgstr "Only walls and towers: no factories, batteries, generators or posts. Played in Brakk Mode."
+
+msgid "Nur in der Stellung: +1 Reichweite, Treffer halten den Gegner 0,3 s an (denselben höchstens alle 1,5 s)."
+msgstr "Only in a post: +1 range, hits stop the enemy for 0.3 s (the same one at most every 1.5 s)."
+
+msgid "Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie."
+msgstr "Only in a post: fires faster and faster as long as it has targets without a break. Hits and smoke interrupt it."
+
+msgid "Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach."
+msgstr "Irrtürmer only: 1 Technogunner and 1 Pilot. Each Gunner in the tower fires one barrel; empty, it falls silent. The Gunners only move out when an enemy enters a checkpoint within 4 tiles; fallen ones are replaced."
+
+msgid "Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, der erste für 100, jeder weitere doppelt so teuer, ohne Obergrenze. Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2."
+msgstr "Irrtürmer only: small rolling tower on a single wall without neighboring walls, the first for 100, each further one twice as expensive, no limit. Weak single shot, from Tier 2 a main path (up to Tier 3): Battle Rig, Carousel or Big Roller, plus a second path up to Tier 2."
+
+msgid "nur Stellung"
+msgstr "post only"
+
+msgid "Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort."
+msgstr "Only towers, batteries and Brakk: all from round 1, free walls at once."
+
+msgid "nur, wo das Nest hintrifft"
+msgstr "only where the nest hits"
+
+msgid "nutzlos ohne Schützen in der Nähe"
+msgstr "useless without gunners nearby"
+
+msgid "ohne Abschüsse nur Frost"
+msgstr "without kills only frost"
+
+msgid "ohne Turm in der Nähe"
+msgstr "no tower nearby"
+
+msgid "ohne Turm wirkungslos"
+msgstr "useless without tower"
+
+msgid "Orbitallanze"
+msgstr "Orbit Lance"
+
+msgid "Overwatch (Bastion)"
+msgstr "Overwatch (Bastion)"
+
+msgid "Overwatch (Bastion, Torbjörn)"
+msgstr "Overwatch (Bastion, Torbjorn)"
+
+msgid "Overwatch (Bastion: Geschützmodus)"
+msgstr "Overwatch (Bastion: Sentry Mode)"
+
+msgid "Overwatch (Brigitte)"
+msgstr "Overwatch (Brigitte)"
+
+msgid "Overwatch (Orisa: Festung)"
+msgstr "Overwatch (Orisa: Fortify)"
+
+msgid "Overwatch (Pharah)"
+msgstr "Overwatch (Pharah)"
+
+msgid "Overwatch (Pharah: Erschütterung)"
+msgstr "Overwatch (Pharah: Concussive Blast)"
+
+msgid "Overwatch (Pharah: Schwebeflug)"
+msgstr "Overwatch (Pharah: Hover Jets)"
+
+msgid "Overwatch (Reinhardt: Barriere)"
+msgstr "Overwatch (Reinhardt: Barrier)"
+
+msgid "Overwatch (Soldier: Taktisches Visier)"
+msgstr "Overwatch (Soldier: Tactical Visor)"
+
+msgid "Overwatch (Symmetra-Strahl)"
+msgstr "Overwatch (Symmetra beam)"
+
+msgid "Overwatch (Tracer: Blink)"
+msgstr "Overwatch (Tracer: Blink)"
+
+msgid "Overwatch (Tracer: Rückblende-Bombe)"
+msgstr "Overwatch (Tracer: Pulse Bomb)"
+
+msgid "Overwatch (Winston: Sprung)"
+msgstr "Overwatch (Winston: Jump)"
+
+msgid "Overwatch (Zarya: Barriere)"
+msgstr "Overwatch (Zarya: Barrier)"
+
+msgid "Overwatch-Perks"
+msgstr "Overwatch Perks"
+
+msgid "Panzer, Gruppen"
+msgstr "Armor, groups"
+
+msgid "Panzer-Splitter am Gegner mit −1 bis −3"
+msgstr "Armor splinters on the enemy, −1 to −3"
+
+msgid "Panzerknacker"
+msgstr "Armor Breaker"
+
+msgid "Patch 1.1"
+msgstr "Patch 1.1"
+
+msgid "Path of Exile (Mark-Fluch)"
+msgstr "Path of Exile (Mark Curse)"
+
+msgid "Path of Exile (Pierce)"
+msgstr "Path of Exile (Pierce)"
+
+msgid "Path of Exile (Spell Echo)"
+msgstr "Path of Exile (Spell Echo)"
+
+msgid "PaulLand"
+msgstr "PaulLand"
+
+msgid "Peilsender"
+msgstr "Beacon"
+
+msgid "Pfad wählen: Kampfgestell, Karussell oder Breitwalze."
+msgstr "Choose a path: Battle Rig, Carousel or Big Roller."
+
+msgid "Pfandhaus"
+msgstr "Pawnshop"
+
+msgid "Phantomschütze"
+msgstr "Phantom Gunner"
+
+msgid "Pilot"
+msgstr "Pilot"
+
+msgid "Pilot: kämpft nicht. Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik."
+msgstr "Pilot: does not fight. Mans the next battery with a free seat and otherwise waits at the factory."
+
+msgid "Pionier"
+msgstr "Pioneer"
+
+msgid "Pioniere"
+msgstr "Pioneers"
+
+msgid "Pistolenschüsse treffen auch den Gegner dahinter ({w} % Schaden)."
+msgstr "Pistol shots also hit the enemy behind ({w}% damage)."
+
+msgid "Pistolentreffer und Schildstoß bremsen {w} s."
+msgstr "Pistol hits and Shield Bash slow for {w} s."
+
+msgid "Plasmagel"
+msgstr "Plasma Gel"
+
+msgid "Plasmagel (macht kaum Schaden)"
+msgstr "Plasma Gel (hardly any damage)"
+
+msgid "Plasmaleitung"
+msgstr "Plasma Line"
+
+msgid "Plasmapfütze"
+msgstr "Plasma Pool"
+
+msgid "Plasmapfützen"
+msgstr "Plasma Pools"
+
+msgid "PliPlop springt sofort zum Punkt, statt hinzurollen."
+msgstr "PliPlop jumps to the point instantly, no rolling."
+
+msgid "Prellbolzen und Hack auf Türme"
+msgstr "Bounce Bolt and hack on towers"
+
+msgid "Prellschild"
+msgstr "Bumper"
+
+msgid "Privatbank"
+msgstr "Big Bank"
+
+msgid "Präzision"
+msgstr "Precision"
+
+msgid "Prüfung"
+msgstr "Test"
+
+msgid "Puls halb so oft, bremst auf 30 % und doppelt so lange"
+msgstr "Pulse half as often, slows to 30% and twice as long"
+
+msgid "pulst 20 % häufiger"
+msgstr "pulses 20% faster"
+
+msgid "Querschläger"
+msgstr "Bank Shot"
+
+msgid "Railgun-Lauf"
+msgstr "Rail Barrel"
+
+msgid "Rammbock"
+msgstr "Battering Ram"
+
+msgid "Rauch vor dem Schwarm"
+msgstr "Smoke Before Swarm"
+
+msgid "Rauch, verteilte Stellungen, kurze Gefechte"
+msgstr "smoke, spread-out posts, short fights"
+
+msgid "Rauchvorhang"
+msgstr "Smoke Curtain"
+
+msgid "Rauchwerfer"
+msgstr "Smoke Thrower"
+
+msgid "Rauchwerfer blenden die Stellungen."
+msgstr "Smoke Throwers blind the posts."
+
+msgid "Rauchwerfer, große Ziele"
+msgstr "Smoke, large targets"
+
+msgid "Rausch"
+msgstr "Frenzy"
+
+msgid "Rechtsklick"
+msgstr "Right Click"
+
+msgid "Regeln ungültig."
+msgstr "Rules invalid."
+
+msgid "Reicht 6 Felder weit, repariert in 3 s und heilt 18 je Sekunde."
+msgstr "Reaches 6 tiles, repairs in 3 s and heals 18 per second."
+
+msgid "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"
+msgstr "Sniper range, posts within 2 tiles see through smoke"
+
+msgid "reiner Schadensbonus"
+msgstr "pure damage bonus"
+
+msgid "Repetierer"
+msgstr "Repeater"
+
+msgid "Rhythmus"
+msgstr "Rhythm"
+
+msgid "Ring-Signatur: Maschinenpistole"
+msgstr "Ring signature: Submachine Gun"
+
+msgid "Ring-Signatur: Zeitlupe je Ring"
+msgstr "Sig.: Slow Motion per ring"
+
+msgid "Ring-Signatur: zwei Ringsätze (je 4) + Verbund"
+msgstr "Ring signature: two ring sets (4 each) + Link"
+
+msgid "Ringfeld (Bauphase)"
+msgstr "Ring Field (build)"
+
+msgid "Risk of Rain 2 (ATG-Rakete)"
+msgstr "Risk of Rain 2 (ATG Missile)"
+
+msgid "Risk of Rain 2 (Durchschlag)"
+msgstr "Risk of Rain 2 (Piercing)"
+
+msgid "Risk of Rain 2 (Ukulele)"
+msgstr "Risk of Rain 2 (Ukulele)"
+
+msgid "Rudel im Umkreis"
+msgstr "packs nearby"
+
+msgid "Rudel in geraden Gängen"
+msgstr "packs in straight lanes"
+
+msgid "Rudel unter Feuer"
+msgstr "Packs Under Fire"
+
+msgid "Rudel, Fahnensturm"
+msgstr "Packs, Flag Rush"
+
+msgid "Rudel, Schwärme"
+msgstr "Packs, swarms"
+
+msgid "Rudel; eigener Schaden gering"
+msgstr "packs; low own damage"
+
+msgid "Runden ohne Ende, die Gegner werden immer zäher. Wie weit kommst du?"
+msgstr "Endless rounds, enemies keep getting tougher. How far can you get?"
+
+msgid "rutscht aus Heil- und Funkreichweite"
+msgstr "slides out of heal and radio range"
+
+msgid "Rückeroberung"
+msgstr "Reconquest"
+
+msgid "Rückstoß-Ruck am Gegner"
+msgstr "Recoil jolt on enemy"
+
+msgid "Rückstoß-Ruck oder längerer Strahl"
+msgstr "Recoil jolt or longer beam"
+
+msgid "Rückstoßdüse"
+msgstr "Recoil Jet"
+
+msgid "Sani"
+msgstr "Medic"
+
+msgid "Sanitäter"
+msgstr "Medic"
+
+msgid "Sanitäter heilen auf 4 Felder und tragen einen kleinen Schild, der sich nach 6 s ohne Treffer erneuert."
+msgstr "Medics heal over 4 tiles and carry a small shield that renews after 6 s without hits."
+
+msgid "Sattel + Holo-Reiter: schießt wie die nächste eigene Truppe bis 3 Felder (70 % Schaden und Takt); ohne Truppe Grundwerte."
+msgstr "Saddle + holo rider: shoots like the nearest friendly troop within 3 tiles (70% damage and rate); no troop: base stats."
+
+msgid "Schaden ×1,8, größere Fläche, betäubt kurz."
+msgstr "Damage ×1.8, larger area, stuns briefly."
+
+msgid "Schaden ×2,5, Pause ×2"
+msgstr "Damage ×2.5, pause ×2"
+
+msgid "Schaden ×2,5, Pause ×2: seltener, dafür mit Wucht."
+msgstr "Damage ×2.5, pause ×2: less often, but with force."
+
+msgid "Scharfschützen"
+msgstr "Snipers"
+
+msgid "Scharfschützen bis 3 Felder um Brakk feuern 10 % schneller."
+msgstr "Snipers within 3 tiles of Brakk fire 10% faster."
+
+msgid "Schießt nicht selbst. Truppen in Stellungen im Umkreis feuern 25 % schneller."
+msgstr "Does not fire itself. Troops in posts nearby fire 25% faster."
+
+msgid "Schießt nicht. Heilt alle 2 Sekunden eigene Truppen im Umkreis um 8 Leben."
+msgstr "Does not fire. Heals friendly troops nearby by 8 HP every 2 seconds."
+
+msgid "Schießt schnell auf ein Ziel. Der Allrounder."
+msgstr "Fires fast at one target. The all-rounder."
+
+msgid "Schild {w} % stärker."
+msgstr "Shield +{w}%."
+
+msgid "Schild-Energie {w} % größer."
+msgstr "Shield energy {w}% larger."
+
+msgid "Schildstoß-Abklingzeit {w} % kürzer."
+msgstr "Shield Bash cooldown {w}% shorter."
+
+msgid "Schildtrupp"
+msgstr "Shields"
+
+msgid "Schildträger"
+msgstr "Shield Bearer"
+
+msgid "Schildträger, zähe Ziele"
+msgstr "Shield Bearers, tanks"
+
+msgid "Schildwall mit Lazarett"
+msgstr "Shield Wall + Hospital"
+
+msgid "Schildwall und Zange"
+msgstr "Shield Wall + Pincer"
+
+msgid "schnelle Gegner"
+msgstr "fast enemies"
+
+msgid "Schneller Nachschub"
+msgstr "Fast Resupply"
+
+msgid "Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben"
+msgstr "Fast Resupply stays (colossus Gunners are replaced), Heavy Armor: colossus +60% HP"
+
+msgid "Schneller Nachschub und Schwere Rüstung bleiben"
+msgstr "Fast Resupply and Heavy Armor stay"
+
+msgid "Schnelllader"
+msgstr "Speedload"
+
+msgid "Schnellwechsel"
+msgstr "Quick Swap"
+
+msgid "Schnellwerkzeug"
+msgstr "Quick Tools"
+
+msgid "Schockfrost"
+msgstr "Shock Frost"
+
+msgid "Schockfrost und Sprödes Eis bleiben"
+msgstr "Shock Frost and Brittle Ice stay"
+
+msgid "Schockfrost und Sprödes Eis entfallen"
+msgstr "Shock Frost and Brittle Ice dropped"
+
+msgid "Schockwelle"
+msgstr "Shockwave"
+
+msgid "Schranke"
+msgstr "Barrier"
+
+msgid "Schredder: Gegner nehmen beim Durchgang {w} % Bolzenschaden."
+msgstr "Shredder: enemies passing through take {w}% bolt damage."
+
+msgid "Schub"
+msgstr "Thrust"
+
+msgid "schwach gegen Hunderudel"
+msgstr "weak against Hound packs"
+
+msgid "Schwarm"
+msgstr "Swarm"
+
+msgid "Schwarmgeist"
+msgstr "Swarm Mind"
+
+msgid "Schwarmmutter"
+msgstr "Swarm Mother"
+
+msgid "Schweben (halten)"
+msgstr "Hover (hold)"
+
+msgid "Schwebt mit Düsen, Schub und Teleport"
+msgstr "Hovers with jets, thrust and teleport"
+
+msgid "Schwere Ladung"
+msgstr "Heavy Charge"
+
+msgid "Schwere Munition"
+msgstr "Heavy Ammo"
+
+msgid "Schwere Rüstung"
+msgstr "Heavy Armor"
+
+msgid "Schwerstes Kaliber"
+msgstr "Heaviest Caliber"
+
+msgid "Schwärme"
+msgstr "Swarms"
+
+msgid "Schüsse durchschlagen alle in einer Linie und prallen einmal an einem Erdwall ab."
+msgstr "Shots pierce everything in a line and bounce once off a wall."
+
+msgid "Schüsse durchschlagen die ganze Linie; nach einem Kill 2 s getarnt"
+msgstr "Shots pierce the whole line; cloaked for 2 s after a kill"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Sieht durch Rauch und trifft große Gegner (Belagerungsturm, Schwarmgeist …) 50 % härter."
+msgstr "Sees through smoke and hits large enemies (Siege Tower, Swarm Mind …) 50% harder."
+
+msgid "Solange der Schild hält, machst du {w} % mehr Schaden."
+msgstr "While the shield holds, you deal {w}% more damage."
+
+msgid "Solange du hackst, nimmst du {w} % weniger Schaden."
+msgstr "While you hack, you take {w}% less damage."
+
+msgid "Sparschwein"
+msgstr "Piggy Bank"
+
+msgid "spart teure Truppen"
+msgstr "saves costly troops"
+
+msgid "Spawner-Hund"
+msgstr "Spawn Hound"
+
+msgid "Sperrfeuer"
+msgstr "Barrage"
+
+msgid "Sphäre"
+msgstr "Sphere"
+
+msgid "Splittergurt"
+msgstr "Frag Belt"
+
+msgid "Splitterschuss"
+msgstr "Splinter Shot"
+
+msgid "Sprenger"
+msgstr "Sapper"
+
+msgid "Sprenger in jedem Trupp, ab Runde 4 jede vierte Runde ein Belagerungsturm."
+msgstr "Sappers in every squad, from round 4 a Siege Tower every fourth round."
+
+msgid "Sprenger suchen die Lücken, die schon da sind."
+msgstr "Sappers look for the gaps that already exist."
+
+msgid "Sprenger überleben ihre Ladung (drei je Pionier); eine an einer Fabrik legt sie lahm. Ab Runde 2 wirft die Stein-Schleuder weiter auf Fabriken."
+msgstr "Sappers survive their charge (three per Pioneer); one on a factory disables it. From round 2 the Stone Catapult keeps throwing at factories."
+
+msgid "Sprengkommando"
+msgstr "Blast Squad"
+
+msgid "Sprengmeister"
+msgstr "Blast Master"
+
+msgid "sprengt Erdwälle"
+msgstr "blasts walls"
+
+msgid "Sprengtrupp"
+msgstr "Blast Team"
+
+msgid "Sprengtrupp: zwei Sprenger suchen die dünnste Stelle deiner Mauer."
+msgstr "Blast Team: two Sappers look for the thinnest spot in your wall."
+
+msgid "Springen"
+msgstr "Jump"
+
+msgid "Springer"
+msgstr "Leaper"
+
+msgid "Springer, Fernkämpfer"
+msgstr "Leapers, ranged units"
+
+msgid "Springt auf den nächsten Turm in 3 Feldern über ({w} % der Dauer)."
+msgstr "Jumps to the next tower within 3 tiles ({w}% of the duration)."
+
+msgid "Springt ein Blitz von dir, bekommen deine Truppen bis 3 Felder 3 s Schild (15 % ihres Lebens)."
+msgstr "When a bolt jumps from you, your troops within 3 tiles get a shield for 3 s (15% of their HP)."
+
+msgid "Sprung-Geschoss auf einen Gegner aus dem Zieltor: springt einmal mehr."
+msgstr "Bounce shot on an enemy from the target gate: bounces once more."
+
+msgid "Sprödes Eis"
+msgstr "Brittle Ice"
+
+msgid "Spähdrohne"
+msgstr "Spy Drone"
+
+msgid "Späher"
+msgstr "Scout"
+
+msgid "Späher für den Turm"
+msgstr "Scout for the Tower"
+
+msgid "Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen."
+msgstr "Standard: in the last round the shield falls; the enemy HQ must fall."
+
+msgid "stark neben Lanze und Stellungen"
+msgstr "strong next to Lance and posts"
+
+msgid "Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder."
+msgstr "Strong cannon: damage 16 → 22, every 0.9 → 0.65 seconds, 3.5 → 4 tiles."
+
+msgid "Start- und Zielpunkt brennen ({w} Feld Umkreis)."
+msgstr "Start and end point burn ({w} tile radius)."
+
+msgid "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 40 Schaden je Sekunde im Strahl, blockiert nicht."
+msgstr "Instead of beams a continuous beam to the next wall across the enemy path: 40 damage per second in the beam, does not block."
+
+msgid "Steht der PliPlop am Haltepunkt (Hierher!), markiert er jede Sekunde alles in seiner Reichweite."
+msgstr "While PliPlop is at the hold point (Here!), it marks all in its range every second."
+
+msgid "Steigend"
+msgstr "Rising"
+
+msgid "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: beide schießen auf dasselbe Ziel, beide 15 % schneller. Frostturm: Gebremste nehmen 20 % mehr von ihm."
+msgstr "Post within 2 tiles of a Gun, Frost or Lance Tower: both fire at the same target, both 15% faster. Frost Tower: slowed enemies take 20% more from it."
+
+msgid "Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Beim Frostturm bremsen sie, beim Lanzenturm bilden sie eine Linie."
+msgstr "Post within 2 tiles of a Gun, Frost or Lance Tower: tower hits leave plasma pools. At the Frost Tower they slow, at the Lance Tower they form a line."
+
+msgid "Stellungen an Engstellen"
+msgstr "posts at chokes"
+
+msgid "Stellungen im Umkreis feuern 40 % statt 30 % schneller."
+msgstr "Posts nearby fire 40% instead of 30% faster."
+
+msgid "Stirbt ein gebremster Gegner in Reichweite, friert alles bis 1 Feld um ihn 1 s ein – das kettet weiter (je Gegner höchstens alle 3 s)."
+msgstr "If a slowed enemy dies in range, everything within 1 tile of it freezes for 1 s, and it chains on (per enemy at most every 3 s)."
+
+msgid "Stirbt ein Schwarmgeist, schleudert er seine Drohnen bis 3 Felder weit, auch über Wälle; die Landepunkte blinken kurz vorher."
+msgstr "When a Swarm Mind dies, it flings its drones up to 3 tiles, even over walls; the landing spots blink shortly before."
+
+msgid "stoppt den Fahnensturm"
+msgstr "stops the Flag Rush"
+
+msgid "Stoß 2 s länger"
+msgstr "Burst +2 s"
+
+msgid "Stoßende: Plasma-Entladung um das letzte Ziel"
+msgstr "Burst end: plasma blast around last target"
+
+msgid "Streuung"
+msgstr "Scatter"
+
+msgid "Sturm auf das HQ"
+msgstr "HQ Assault"
+
+msgid "Sturm auf das HQ: erst die Welle abwehren, dann fällt der Schild – zerstört das HQ der Myriaden."
+msgstr "HQ Assault: first repel the wave, then the shield falls. Destroy the Myriaden HQ."
+
+msgid "Sturm hinter der Fahnenspur"
+msgstr "rush behind the flag trail"
+
+msgid "Stärkere Einschläge."
+msgstr "Stronger impacts."
+
+msgid "Stärkerer Strahl: 80 statt 45 Schaden."
+msgstr "Stronger beam: damage 45 → 80."
+
+msgid "Störsender"
+msgstr "Jammer"
+
+msgid "T-Stück"
+msgstr "T-Piece"
+
+msgid "Takt"
+msgstr "Rate"
+
+msgid "Team Fortress 2 (Sentry auf der Anhöhe)"
+msgstr "Team Fortress 2 (Sentry on High Ground)"
+
+msgid "Team-Feuer auf einen Punkt"
+msgstr "team fire on one spot"
+
+msgid "Teer"
+msgstr "Tar"
+
+msgid "Treffer bremsen {w} s."
+msgstr "Hits slow for {w} s."
+
+msgid "Treffer der Battlesphären auf Bodentruppen streifen alles im Umkreis; gegen Stellungen bleibt es ein Einzeltreffer."
+msgstr "Battlesphere hits on ground troops graze everything around; against posts it stays a single hit."
+
+msgid "Treffer der Turmwaffen springen einmal weiter ({w} % Schaden)."
+msgstr "Tower weapon hits bounce on once ({w}% damage)."
+
+msgid "Treffer der Turmwaffen treffen auch den Gegner dahinter ({w} % Schaden)."
+msgstr "Tower weapon hits also hit the enemy behind ({w}% damage)."
+
+msgid "Treffer hinterlassen größere Plasmapfützen (3 s)"
+msgstr "Hits leave larger plasma pools (3 s)"
+
+msgid "Treffer senken den Panzer um 1, höchstens 3"
+msgstr "Hits lower armor by 1, at most 3"
+
+msgid "Treffer splittern: 40 % Schaden an alle im Umkreis von 0,6 Feldern."
+msgstr "Hits splinter: 40% damage to all within 0.6 tiles."
+
+msgid "Treffer streifen alles im Umkreis 0,8 mit 50 %"
+msgstr "Hits graze everything within 0.8 at 50%"
+
+msgid "Treibjagd"
+msgstr "Hunt"
+
+msgid "Treppe"
+msgstr "Stairs"
+
+msgid "Tresor"
+msgstr "Vault"
+
+msgid "trifft auch den Gang dahinter"
+msgstr "also hits the lane behind"
+
+msgid "trifft der Strahl dasselbe Hauptziel erneut: +20 %, bis +60 %"
+msgstr "beam hits the same main target again: +20%, up to +60%"
+
+msgid "Trifft zwei Gegner zugleich."
+msgstr "Hits two enemies at once."
+
+msgid "Truppe kopieren: Ein Holo-Reiter kopiert die nächste eigene Truppe (bis 3 Felder)."
+msgstr "Copy Troop: a holo rider copies the nearest friendly troop (up to 3 tiles)."
+
+msgid "Truppen bis 3 Felder um Sonde 7 feuern 10 % schneller, Technogunner dort bekommen alle 5 s einen Schild (15 % ihres Lebens)."
+msgstr "Troops within 3 tiles of Sonde 7 fire 10% faster, Technogunners there get a shield every 5 s (15% of their HP)."
+
+msgid "Truppen im Umkreis von 2 Feldern bekommen einen Schild ({w} % ihres Lebens, 8 s)."
+msgstr "Troops within 2 tiles get a shield ({w}% of their HP, 8 s)."
+
+msgid "Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht)."
+msgstr "Troops in posts nearby see through smoke (Clear Sight)."
+
+msgid "Truppen: Leben"
+msgstr "Troop HP"
+
+msgid "Truppen: Reichweite"
+msgstr "Troop Range"
+
+msgid "Truppen: Schaden"
+msgstr "Troop Damage"
+
+msgid "Trupps im Gang"
+msgstr "lane squads"
+
+msgid "tötet allein nichts"
+msgstr "kills nothing alone"
+
+msgid "Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer. Plasmawerfer feuern 10 % schneller."
+msgstr "Towers within 2 tiles of the PliPlop carry its active ring's effect onto their hits. Plasma Throwers fire 10% faster."
+
+msgid "Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +20 % Schaden bzw. Wirkung."
+msgstr "Towers nearby count one tier higher: Tier 1 gets the stats of Tier 2, from Tier 2 +20% damage or effect."
+
+msgid "Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 8 Sekunden wieder."
+msgstr "Towers nearby that Myr Drones have disabled restart after 8 seconds."
+
+msgid "Türme: Reichweite"
+msgstr "Tower Range"
+
+msgid "Türme: Schaden"
+msgstr "Tower Damage"
+
+msgid "Umwege erzwingen"
+msgstr "forcing detours"
+
+msgid "Verbund (Stellung am Turm)"
+msgstr "Link (post at tower)"
+
+msgid "Verstreute"
+msgstr "Scattered"
+
+msgid "verstreute Gegner"
+msgstr "scattered enemies"
+
+msgid "Verstärker"
+msgstr "Amplifier"
+
+msgid "Verstärker und Peilsender bleiben"
+msgstr "Amplifier and Beacon stay"
+
+msgid "Verstärker und Peilsender entfallen"
+msgstr "Amplifier and Beacon dropped"
+
+msgid "verstärkt"
+msgstr "boosted"
+
+msgid "Vertreter"
+msgstr "Sales Rep"
+
+msgid "verwinkelte Wege"
+msgstr "winding paths"
+
+msgid "viele kleine Gegner"
+msgstr "many small enemies"
+
+msgid "viele kurze Gefechte"
+msgstr "many short fights"
+
+msgid "Viele Trupps, lange Gänge"
+msgstr "Many squads, long lanes"
+
+msgid "viele Türme dicht beisammen"
+msgstr "many towers close together"
+
+msgid "Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."
+msgstr "Four acts, each with one elite enemy type: reinforced troops, extra squads and a boss at each act's end. If a boss gets through, you lose."
+
+msgid "Vier Fahnentrupps in Folge."
+msgstr "Four flag squads in a row."
+
+msgid "Visier-Linie vom Turm zum Ziel"
+msgstr "Sight line tower to target"
+
+msgid "Vom Schildstoß Getroffene sind {w} s markiert (+20 % Schaden)."
+msgstr "Shield Bash hits are marked for {w} s (+20% damage)."
+
+msgid "Vom Schildstoß springt ein Blitz auf {w} weitere Gegner (30 % Schaden)."
+msgstr "From the Shield Bash a bolt jumps to {w} more enemies (30% damage)."
+
+msgid "Von oben"
+msgstr "Aerial"
+
+msgid "wachsender Zähler über dem Schützen"
+msgstr "growing counter above the gunner"
+
+msgid "Wachturm"
+msgstr "Watchtower"
+
+msgid "Wallsturm"
+msgstr "Wall Rush"
+
+msgid "Wandelturm"
+msgstr "Morph Tower"
+
+msgid "Warframe (Dauer-Mod)"
+msgstr "Warframe (Duration Mod)"
+
+msgid "Warframe (Magazin-Mod)"
+msgstr "Warframe (Magazine Mod)"
+
+msgid "weit verteilte Gegner"
+msgstr "spread-out enemies"
+
+msgid "Wen das Nest tötet, zerplatzt: 60 % Schaden an alle im Umkreis von 1 Feld."
+msgstr "Whoever the nest kills bursts: 60% damage to all within 1 tile."
+
+msgid "Wer durchläuft (du, PliPlop, Truppen), feuert 4 s {w} % schneller."
+msgstr "Anyone passing (you, PliPlop, troops) fires {w}% faster for 4 s."
+
+msgid "Wer durchläuft, nimmt 4 s {w} % weniger Schaden (Truppen: {w} Schild)."
+msgstr "Anyone passing takes {w}% less damage for 4 s (troops: {w} shield)."
+
+msgid "Werkschutz hat beim Ausfall 60 % mehr Leben."
+msgstr "Factory Guard has 60% more HP on a sortie."
+
+msgid "Werkschutz kommt doppelt so schnell nach."
+msgstr "Factory Guard is replaced twice as fast."
+
+msgid "Werkstatt-Pilot"
+msgstr "Workshop Pilot"
+
+msgid "Werkstatt-Rhythmus"
+msgstr "Workshop Rhythm"
+
+msgid "Werte-Mods ungültig."
+msgstr "Value mods invalid."
+
+msgid "Wie im Spiel"
+msgstr "As in game"
+
+msgid "Wiederaufbereiter"
+msgstr "Recycler"
+
+msgid "Wird ein Checkpoint bis 8 Felder bedroht, löst er sich vom Wall und stapft als Koloss hin (halbes Truppentempo), kämpft mit seinen Läufen und kehrt danach zurück. Fällt er, steht er nächste Runde wieder da."
+msgstr "If a checkpoint up to 8 tiles away is threatened, it detaches from the wall and stomps there as a colossus (half troop speed), fights with its barrels and then returns. If it falls, it is back next round."
+
+msgid "Wirft alle 15 s zwei Drohnen. Stirbt sie, fliegen sechs Drohnen nach hinten, und jede zerfällt noch einmal in zwei kleine (ohne Beute)."
+msgstr "Throws two drones every 15 s. When it dies, six drones fly backward, and each splits once more into two small ones (no loot)."
+
+msgid "Wirft alle 2,5 s eine Granate, alle Sorten im Wechsel, Reichweite 7. Alle 15 s eine EMP-Granate: Türme in der Fläche schweigen 3 s, Fabriken stehen 3 s."
+msgstr "Throws a grenade every 2.5 s, all types in turn, range 7. Every 15 s an EMP grenade: towers in the area go silent for 3 s, factories stop for 3 s."
+
+msgid "wirkt wie bisher als Stellung"
+msgstr "works as before as a post"
+
+msgid "Worms (Bohrrakete)"
+msgstr "Worms (Drill Missile)"
+
+msgid "Worms (Clusterbombe)"
+msgstr "Worms (Cluster Bomb)"
+
+msgid "Worms (Holy Hand Grenade)"
+msgstr "Worms (Holy Hand Grenade)"
+
+msgid "Worms (Napalm)"
+msgstr "Worms (Napalm)"
+
+msgid "Wucht"
+msgstr "Force"
+
+msgid "Während des Luftschlags {w} % weniger Schaden."
+msgstr "During the Air Strike {w}% less damage."
+
+msgid "Zange mit Fahne"
+msgstr "Pincer + Flag"
+
+msgid "Zange und Sprengung"
+msgstr "Pincer and Blast"
+
+msgid "Zange! Jeder Trupp teilt sich: Die eine Hälfte kommt links aus der Zone über Checkpoint 1, die andere rechts unten über Checkpoint 2. Deine Basis steht dazwischen."
+msgstr "Pincer! Each squad splits: one half comes left out of the zone via checkpoint 1, the other bottom right via checkpoint 2. Your base stands between."
+
+msgid "Zeit gewinnen, Checkpoints"
+msgstr "buying time, checkpoints"
+
+msgid "Zerfall"
+msgstr "Decay"
+
+msgid "zerfällt in Drohnen"
+msgstr "splits into drones"
+
+msgid "Zielschredder"
+msgstr "Aim Shredder"
+
+msgid "Zielsprung"
+msgstr "Aim Hop"
+
+msgid "Zielsuche: gehackte Schüsse gehen von selbst an den stärksten Gegner in Reichweite."
+msgstr "Homing: hacked shots go to the strongest enemy in range by themselves."
+
+msgid "Zocker"
+msgstr "Punter"
+
+msgid "Zollstation"
+msgstr "Customs"
+
+msgid "Zonenbauten passen nicht."
+msgstr "Zone buildings don't fit."
+
+msgid "Zum Schluss stößt der Turm eine Hitzewelle aus: {w} % Bolzenschaden im Umkreis von 1,5 Feldern."
+msgstr "At the end the tower releases a heat wave: {w}% bolt damage within 1.5 tiles."
+
+msgid "zusammen mit Truppen"
+msgstr "together with troops"
+
+msgid "zusammen mit Truppen, Stoß markiert oft"
+msgstr "together with troops, burst marks often"
+
+msgid "Zwei Fahnentrupps direkt hintereinander."
+msgstr "Two flag squads right behind each other."
+
+msgid "Zwei Nachbarwälle"
+msgstr "Two Side Walls"
+
+msgid "Zwei Pistolen, Ladestrahl, Lichtsäule"
+msgstr "2 pistols, Charged Beam, Light Pillar"
+
+msgid "Zwei Schübe hintereinander (Ladungen), danach die Abklingzeit."
+msgstr "Two thrusts in a row (charges), then the cooldown."
+
+msgid "Zwei Strahlen kurz hintereinander."
+msgstr "Two beams in quick succession."
+
+msgid "Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2."
+msgstr "Two zones: every squad splits, one half comes from the left via checkpoint 1, the other from the bottom right via checkpoint 2."
+
+msgid "zähe Einzelziele"
+msgstr "tough singles"
+
+msgid "zähe Gefechte, Belagerungsturm"
+msgstr "tough fights, Siege Tower"
+
+msgid "zähe Gegner, Linien"
+msgstr "tanks, lines"
+
+msgid "zähe Ziele"
+msgstr "tanks"
+
+msgid "Zündung"
+msgstr "Ignite"
+
+msgid "Über die Mauer"
+msgstr "Over the Wall"
+
+msgid "Über die Mauer: die Wurf-Schleuder wirft Hunde hinter deine Wälle."
+msgstr "Over the Wall: Troop Catapult throws Hounds behind your walls."
+
+msgid "Überdruck"
+msgstr "Pressure"
+
+msgid "Überfall"
+msgstr "Raid"
+
+msgid "Überholung"
+msgstr "Overhaul"
+
+msgid "Überladung"
+msgstr "Overload"
+
+msgid "Überleben"
+msgstr "Survival"
+
+msgid "Übersteh alle Runden – nach der letzten ist die Partie gewonnen (kein Gegenangriff)."
+msgstr "Survive all rounds; after the last one the match is won (no counterattack)."
+
+msgid "Übersteh alle Runden. Gehören am Rundenende beide Checkpoints dem Gegner, ist die Partie verloren."
+msgstr "Survive all rounds. If the enemy holds both checkpoints at round end, the match is lost."
+
+msgid "–"
+msgstr "–"
+
+msgid "„%s“ enthält ein ungültiges Feld."
+msgstr "\"%s\" contains an invalid tile."
+
+msgid "„%s“ ist keine Liste."
+msgstr "\"%s\" is not a list."

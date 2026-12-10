@@ -30,7 +30,7 @@ var funk: Funkfenster                  # Sonde 7 führt beim ersten Angriff durc
 func starte_verteidigung(pfad: String) -> bool:
 	angriff_phantom = Phantom.lade(pfad)
 	if angriff_phantom.is_empty():
-		spiel.melde("Dieses Phantom lässt sich nicht laden.", 5.0)
+		spiel.melde(tr("Dieses Phantom lässt sich nicht laden."), 5.0)
 		return false
 	spiel.phantom_modus = "verteidigung"
 	angriff_pfad = pfad
@@ -38,12 +38,12 @@ func starte_verteidigung(pfad: String) -> bool:
 	Werte.setze_anfuehrer("brakk")   # gegen Angriffs-Phantome vorerst immer mit Brakk
 	spiel._normales_spiel()
 	spiel._protokoll["gegen_angriff"] = pfad.get_file()
-	var wer := str(angriff_phantom.get("spieler", "einem Phantom"))
+	var wer := str(angriff_phantom.get("spieler", tr("einem Phantom")))
 	var ab := Phantom.start_runde(angriff_phantom)   # neue Angriffe beginnen in Runde 8
 	if ab > 1:
 		spiel.melde(tr("Du verteidigst gegen den Angriff von %s. Runden 1–%d sind Standardwellen, ab Runde %d greift das Phantom an – seine Welle steht dann oben in der Ansage.") % [wer, ab - 1, ab], 9.0)
 	else:
-		spiel.melde("Du verteidigst gegen den Angriff von %s. Seine Welle steht jede Runde oben in der Ansage." % wer, 8.0)
+		spiel.melde(tr("Du verteidigst gegen den Angriff von %s. Seine Welle steht jede Runde oben in der Ansage.") % wer, 8.0)
 	return true
 
 
@@ -53,10 +53,10 @@ func banner(nr: int) -> String:
 	var ab := Phantom.start_runde(angriff_phantom)
 	if spiel.phantom_modus != "verteidigung" or nr != ab or trupps(nr).is_empty():
 		return ""
-	var wer := str(angriff_phantom.get("spieler", "EIN SPIELER")).to_upper()
+	var wer := str(angriff_phantom.get("spieler", tr("EIN SPIELER"))).to_upper()
 	if ab > 1:
 		return tr("AB JETZT: ANGRIFF VON %s") % wer   # nach den Standardwellen
-	return "DIESE WELLE HAT %s GEPLANT" % wer
+	return tr("DIESE WELLE HAT %s GEPLANT") % wer
 
 
 ## Für das HUD – wer steht gegenüber? {"name", "portrait"}, {} = niemand (kein Phantom-Lauf, oder noch Standardwellen).
@@ -83,7 +83,7 @@ func trupps(nr: int) -> Array:
 func starte_angriff(pfad: String) -> bool:
 	phantom = Phantom.lade(pfad)
 	if phantom.is_empty():
-		spiel.melde("Dieses Phantom lässt sich nicht laden.", 5.0)
+		spiel.melde(tr("Dieses Phantom lässt sich nicht laden."), 5.0)
 		return false
 	spiel.phantom_modus = "angriff"
 	spiel.protokoll_an = false
@@ -113,7 +113,7 @@ func starte_angriff(pfad: String) -> bool:
 	lade_stand()
 	zeige_laufband()
 	_taktik_fuehrung.call_deferred()   # erster Angriff – Sonde 7 führt durch die erste Runde
-	spiel.melde("Angriff auf %s ab Runde %d: Plane jede Runde eine Welle im Taktikplaner. Ziel: die %d Leben der Verteidigung." % [str(phantom.get("spieler", "ein Phantom")), spiel.welle, spiel.leben], 8.0)
+	spiel.melde(tr("Angriff auf %s ab Runde %d: Plane jede Runde eine Welle im Taktikplaner. Ziel: die %d Leben der Verteidigung.") % [str(phantom.get("spieler", tr("ein Phantom"))), spiel.welle, spiel.leben], 8.0)
 	return true
 
 
@@ -137,7 +137,7 @@ func _taktik_fuehrung() -> void:
 		{"text": "Bereit? Starte die Welle mit dem Emblem unten rechts oder [Leertaste]. Dein Ergebnis zählt für deine Elo.",
 			"ziel": func() -> Rect2: return (hud.start.get_global_transform() * Rect2(Vector2.ZERO, hud.start.size)) if hud != null and hud.start != null else Rect2(),
 			"fertig": func() -> bool: return spiel.phase != BAU},
-	], "TAKTIKPLANER")
+	], tr("TAKTIKPLANER"))
 
 
 ## Angriff – der Bau verteidigt mit den Stufen-Regeln seiner Aufnahme (Stufe-2-Karte, Besatzung; alte Phantome
@@ -203,7 +203,7 @@ func runde_fertig(ist_geknackt: bool = false) -> void:
 		"sekunden": snappedf(spiel._kampf_sek, 0.1),
 		"hq_sekunden": snappedf(hq_sekunden(), 0.1),
 	})
-	spiel.melde("Runde %d: %d Leben genommen, die Verteidigung hat noch %d." % [welle, genommen, spiel.leben], 5.0)
+	spiel.melde(tr("Runde %d: %d Leben genommen, die Verteidigung hat noch %d.") % [welle, genommen, spiel.leben], 5.0)
 
 
 ## So lange hält dein HQ in der letzten Runde schon dem Sturm stand (die Abwehrwelle davor zählt nicht).
@@ -289,22 +289,22 @@ func _zeige_geknackt(neu: Dictionary) -> void:
 	var genommen := 0
 	for e: Dictionary in probe:
 		genommen += int(e["leben_genommen"])
-	var gegner_name := str(neu.get("spieler", "das Ersatz-Phantom"))
+	var gegner_name := str(neu.get("spieler", tr("das Ersatz-Phantom")))
 	spiel.schlussbild.zeige_tafel({
-		"kicker": "PHANTOM-ANGRIFF  ·  RUNDE %d" % spiel.welle, "titel": "GEKNACKT!", "titel_farbe": spiel._F_KUPFER_HELL, "rahmen": spiel._F_KUPFER_HELL,
-		"untertitel": "Die Verteidigung von %s ist gefallen." % str(phantom.get("spieler", "?")), "effekt": "kupfer", "wackeln": true,
+		"kicker": tr("PHANTOM-ANGRIFF  ·  RUNDE %d") % spiel.welle, "titel": tr("GEKNACKT!"), "titel_farbe": spiel._F_KUPFER_HELL, "rahmen": spiel._F_KUPFER_HELL,
+		"untertitel": tr("Die Verteidigung von %s ist gefallen.") % str(phantom.get("spieler", "?")), "effekt": "kupfer", "wackeln": true,
 		"kacheln": [
-			{"name": "ZWISCHENSTAND", "zahl": int(wertung["gesamt"]), "farbe": spiel._F_GOLD},
-			{"name": "LEBEN GENOMMEN", "zahl": genommen, "farbe": spiel._F_ROT, "symbol": "herz"},
-			{"name": "GEKNACKT", "zahl": geknackt + 1, "farbe": spiel._F_KUPFER}],
-		"kaesten": [{"titel": "NÄCHSTER GEGNER: %s" % gegner_name.to_upper(), "farbe": spiel._F_KUPFER_HELL,
-			"text": "Neue Karte, volle %d Leben, eine Runde ohne Nebel. Der Angriff geht bis Runde %d – Punkte zählen nach der Stärke der Verteidigung. Aufgeben bringt keine Wertung." % [Werte.START_LEBEN, Werte.LETZTE_RUNDE]}],
+			{"name": tr("ZWISCHENSTAND"), "zahl": int(wertung["gesamt"]), "farbe": spiel._F_GOLD},
+			{"name": tr("LEBEN GENOMMEN"), "zahl": genommen, "farbe": spiel._F_ROT, "symbol": "herz"},
+			{"name": tr("GEKNACKT"), "zahl": geknackt + 1, "farbe": spiel._F_KUPFER}],
+		"kaesten": [{"titel": tr("NÄCHSTER GEGNER: %s") % gegner_name.to_upper(), "farbe": spiel._F_KUPFER_HELL,
+			"text": tr("Neue Karte, volle %d Leben, eine Runde ohne Nebel. Der Angriff geht bis Runde %d – Punkte zählen nach der Stärke der Verteidigung. Aufgeben bringt keine Wertung.") % [Werte.START_LEBEN, Werte.LETZTE_RUNDE]}],
 		"zeilen": ["  ·  ".join(wertung["zeilen"])],
 		"knoepfe": [
-			["Weiter gegen %s" % gegner_name, func():
+			[tr("Weiter gegen %s") % gegner_name, func():
 				spiel._tafel.visible = false
 				_ersatz_uebernimmt(neu), spiel._F_KUPFER_HELL],
-			["Aufgeben · keine Wertung", func():
+			[tr("Aufgeben · keine Wertung"), func():
 				spiel._tafel.visible = false
 				aktiv_pfad = str(neu.get("_pfad", ""))   # die nächste Verteidigung stand bereit – sie bekommt den Sieg
 				aufgeben()
@@ -340,8 +340,8 @@ func _ersatz_uebernimmt(neu: Dictionary) -> void:
 	spiel._naechste_bauphase()
 	lade_stand()
 	zeige_laufband()
-	spiel._einblendung.banner("NEUER GEGNER", "%s übernimmt – volle %d Leben." % [str(phantom.get("spieler", "?")), spiel.leben], spiel._F_KUPFER_HELL)
-	spiel.melde("Verteidigung geknackt! Ein Ersatz-Phantom (%s) übernimmt ab Runde %d – neue Karte, volle %d Leben." % [str(phantom.get("spieler", "?")), spiel.welle, spiel.leben], 10.0)
+	spiel._einblendung.banner(tr("NEUER GEGNER"), tr("%s übernimmt – volle %d Leben.") % [str(phantom.get("spieler", "?")), spiel.leben], spiel._F_KUPFER_HELL)
+	spiel.melde(tr("Verteidigung geknackt! Ein Ersatz-Phantom (%s) übernimmt ab Runde %d – neue Karte, volle %d Leben.") % [str(phantom.get("spieler", "?")), spiel.welle, spiel.leben], 10.0)
 
 
 ## Angriff: Schlussbild mit Wertung; der Angriff wird als Angriffs-Phantom gespeichert.
@@ -380,39 +380,39 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		spiel._angriff_online.call_deferred(pfad, daten, int(wertung["gesamt"]))
 	# Endtafel statt Textzeilen
 	var geknackt_gesamt := geknackt + (1 if grund == "durchbruch" else 0)
-	var titel := "DURCHBRUCH!"
+	var titel := tr("DURCHBRUCH!")
 	var farbe: Color = spiel._F_KUPFER_HELL
-	var unter := "Die Verteidigung ist in Runde %d gefallen." % welle if geknackt_gesamt <= 1 else "%d Verteidigungen geknackt, die letzte in Runde %d." % [geknackt_gesamt, welle]
+	var unter := tr("Die Verteidigung ist in Runde %d gefallen.") % welle if geknackt_gesamt <= 1 else tr("%d Verteidigungen geknackt, die letzte in Runde %d.") % [geknackt_gesamt, welle]
 	if grund == "hq":
-		titel = "HQ GEFALLEN"
+		titel = tr("HQ GEFALLEN")
 		farbe = spiel._F_ROT
-		unter = "Das Phantom hat den Gegenangriff gewonnen – aber jede Sekunde zählt."
+		unter = tr("Das Phantom hat den Gegenangriff gewonnen – aber jede Sekunde zählt.")
 	elif grund == "patt":
 		titel = tr("RUNDE 20 GEHALTEN")
 		farbe = spiel._F_GOLD
 		unter = tr("%d Sekunden lang hat sich nichts mehr bewegt.") % int(Phantom.PATT_SEK)
 	elif grund != "durchbruch":
-		titel = "ANGRIFF BEENDET"
+		titel = tr("ANGRIFF BEENDET")
 		farbe = spiel._F_GOLD
-		unter = "Das Phantom hat keine weiteren Runden."
+		unter = tr("Das Phantom hat keine weiteren Runden.")
 	var zeilen: Array = ["  ·  ".join(wertung["zeilen"])]
 	if endkampf:
-		zeilen.append("Runde 20: %d Durchgänge, %d Sekunden" % [spiel._durchgang, int(hq_sekunden())])
+		zeilen.append(tr("Runde 20: %d Durchgänge, %d Sekunden") % [spiel._durchgang, int(hq_sekunden())])
 	if grund == "patt":
 		zeilen.push_front(tr("Patt – Verteidigung hat gehalten"))
 	if not vollstaendig:
-		zeilen.append("Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde %d und zählt nicht für die Rangliste." % Werte.LETZTE_RUNDE)
+		zeilen.append(tr("Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde %d und zählt nicht für die Rangliste.") % Werte.LETZTE_RUNDE)
 	elif pfad == "":
-		zeilen.append("(Speichern hat nicht geklappt.)")
+		zeilen.append(tr("(Speichern hat nicht geklappt.)"))
 	var tafel_conf := {
-		"kicker": "PHANTOM-ANGRIFF  ·  GEGEN %s" % str(phantom.get("spieler", "?")).to_upper(), "titel": titel, "titel_farbe": farbe, "rahmen": farbe,
+		"kicker": tr("PHANTOM-ANGRIFF  ·  GEGEN %s") % str(phantom.get("spieler", "?")).to_upper(), "titel": titel, "titel_farbe": farbe, "rahmen": farbe,
 		"untertitel": unter, "effekt": "kupfer" if grund != "hq" else "asche", "glitch": grund == "hq",
 		"kacheln": [
-			{"name": "PUNKTE", "zahl": int(wertung["gesamt"]), "farbe": spiel._F_GOLD},
-			{"name": "LEBEN GENOMMEN", "zahl": genommen, "farbe": spiel._F_ROT, "symbol": "herz"},
-			{"name": "GEKNACKT", "zahl": geknackt_gesamt, "farbe": spiel._F_KUPFER},
-			{"name": "BUDGET", "zahl": punkte, "farbe": spiel._F_TEXT, "symbol": "muenze"}],
-		"kaesten": [spiel.schlussbild.protokoll_kasten("DEIN ANGRIFF IST JETZT EIN PHANTOM", "Andere Spieler verteidigen ab jetzt gegen deine Wellen.")] if pfad != "" else [],
+			{"name": tr("PUNKTE"), "zahl": int(wertung["gesamt"]), "farbe": spiel._F_GOLD},
+			{"name": tr("LEBEN GENOMMEN"), "zahl": genommen, "farbe": spiel._F_ROT, "symbol": "herz"},
+			{"name": tr("GEKNACKT"), "zahl": geknackt_gesamt, "farbe": spiel._F_KUPFER},
+			{"name": tr("BUDGET"), "zahl": punkte, "farbe": spiel._F_TEXT, "symbol": "muenze"}],
+		"kaesten": [spiel.schlussbild.protokoll_kasten(tr("DEIN ANGRIFF IST JETZT EIN PHANTOM"), tr("Andere Spieler verteidigen ab jetzt gegen deine Wellen."))] if pfad != "" else [],
 		"zeilen": zeilen,
 		"knoepfe": spiel.schlussbild.revanche_knoepfe(spiel._F_KUPFER_HELL),
 	}

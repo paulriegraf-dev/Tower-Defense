@@ -52,7 +52,7 @@ static func _spieler(baum: SceneTree) -> Spieler:
 			if n is Spieler or "Musik" in str(n.name):
 				n.queue_free()
 		_s = Spieler.new()
-		_s.name = "Musik"
+		_s.name = "Musik"   # sprache: fest (Knotenname)
 		_s.process_mode = Node.PROCESS_MODE_ALWAYS
 		baum.root.add_child.call_deferred(_s)
 	return _s

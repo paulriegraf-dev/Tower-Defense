@@ -81,8 +81,8 @@ static func zeichne_ladung(ci: CanvasItem, mitte: Vector2, k: float, farbe: Colo
 
 
 ## „Steuerung“ (Übersicht [I]) – Tastenblock und Maus im leeren Rahmen, Farben wie die übrigen Symbole.
-const STEUERUNG := ["..............KKKK..", "....KKKKK....KWKKWK.", "....KWWWK...KCCKKCCK", "....KCCCK...KCCKKCCK", "....KTTTK...KTTTTTTK", "KKKKKKKKKKKKKCCCCCCK",
-	"KWWWKWWWKWWWKCCCCCCK", "KCCCKCCCKCCCKCCCCCCK", "KTTTKTTTKTTTKTCCCCTK", "KKKKKKKKKKKKKKTTTTK.", "..............KKKK.."]
+const STEUERUNG := ["..............KKKK..", "....KKKKK....KWKKWK.", "....KWWWK...KCCKKCCK", "....KCCCK...KCCKKCCK", "....KTTTK...KTTTTTTK", "KKKKKKKKKKKKKCCCCCCK",   # sprache: fest (Pixelbild)
+	"KWWWKWWWKWWWKCCCCCCK", "KCCCKCCCKCCCKCCCCCCK", "KTTTKTTTKTTTKTCCCCTK", "KKKKKKKKKKKKKKTTTTK.", "..............KKKK.."]   # sprache: fest (Pixelbild)
 const STEUERUNG_FARBEN := {"K": Color.BLACK, "W": Color.WHITE, "C": Color("70d0da"), "T": Color("3f7c86")}
 
 

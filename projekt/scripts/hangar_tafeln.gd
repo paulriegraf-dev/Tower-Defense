@@ -19,7 +19,7 @@ const GRUND := Color(0.035, 0.02, 0.08, 0.86)
 const BLASS := Color("a99cc9")                # Beschriftungen auf Holo-Lila
 const GELB := Color("ffd34d")                 # Steckbrief-Gelb (Name)
 const ROT := Color("ff8a97")
-const ERKLAERBAR: Array[String] = ["Fähigkeit", "Gelernt von dir", "Vergeltung"]
+const ERKLAERBAR: Array[String] = ["Fähigkeit", "Gelernt von dir", "Vergeltung"]   # sprache: fest (Kennungen der Zeilen)
 
 ## Kleine Zeichen der Chronik (7×7), je Ereignisart mit Farbe
 const ZEICHEN := {
@@ -105,8 +105,8 @@ func namen() -> void:
 			continue
 		var p: Dictionary = f["p"]
 		var aktiv: bool = str(f["was"]) != "versetzt" or f == dran or f["ziel"] != f["ort"]   # wer gleich abgeht, trägt noch seinen vollen Namen
-		var oben := "%s %s" % [Nemesis.dienstgrad(p), str(p.get("name", "?"))] if aktiv else str(p.get("name", "?"))
-		var unten := ("‚%s‘" % str(p.get("beiname", "")) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # statt „versetzt“
+		var oben := "%s %s" % [tr_(Nemesis.dienstgrad(p)), str(p.get("name", "?"))] if aktiv else str(p.get("name", "?"))
+		var unten := (tr_("‚%s‘") % tr_(str(p.get("beiname", ""))) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # statt „versetzt“
 		var farbe := Nemesis.umriss_farbe(p).lightened(0.35) if aktiv else Color("9aa0b0")
 		var y := kopf.y - 5.0
 		if unten != "":
@@ -205,9 +205,9 @@ func _karte_klein(f: Dictionary) -> void:
 	y += 12.0
 	_holo(Vector2(x, y), kuerzen(str(p.get("name", "?")).to_upper(), weite, Stil.NORMAL), Stil.NORMAL, GELB)
 	y += 11.0
-	Stil.schreibe(ci, Vector2(x, y), "%s · %s" % [Nemesis.dienstgrad(p), tr_("Rang %d") % int(p.get("rang", 1))], Stil.KLEIN, Stil.HOLO_TEXT)
+	Stil.schreibe(ci, Vector2(x, y), "%s · %s" % [tr_(Nemesis.dienstgrad(p)), tr_("Rang %d") % int(p.get("rang", 1))], Stil.KLEIN, Stil.HOLO_TEXT)
 	y += 10.0
-	Stil.schreibe(ci, Vector2(x, y), kuerzen(tr_("Bilanz") + ": " + Nemesis.bilanz_text(p), weite, Stil.KLEIN), Stil.KLEIN, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x, y), kuerzen(tr_("Bilanz") + ": " + Nemesis.satz(Nemesis.bilanz_text(p)), weite, Stil.KLEIN), Stil.KLEIN, Color.WHITE)
 	y += 6.0
 	var text := tr_("Ein Neuer hat seinen Platz in der Liste.")
 	Stil.absatz(ci, Vector2(x, y), text, weite, Stil.KLEIN, BLASS)
@@ -242,12 +242,12 @@ func karte(f: Dictionary) -> void:
 	y += 16.0
 	var nb := _holo(Vector2(x, y), str(p.get("name", "?")).to_upper(), Stil.GROSS, GELB)
 	if str(p.get("beiname", "")) != "":
-		Stil.schreibe(ci, Vector2(x + nb + 6.0, y + 1.0), "‚%s‘" % str(p["beiname"]), Stil.NORMAL, GELB.lightened(0.25))
+		Stil.schreibe(ci, Vector2(x + nb + 6.0, y + 1.0), tr_("‚%s‘") % tr_(str(p["beiname"])), Stil.NORMAL, GELB.lightened(0.25))
 	var rang := int(p.get("rang", 1))
 	var winkel := Nemesis.rangwinkel(rang)
 	y += 11.0 + winkel.get_height() / 2.0
 	ci.draw_texture_rect(winkel, Rect2(Vector2(x, roundf(y - winkel.get_height() / 2.0)), winkel.get_size()), false)
-	Stil.schreibe(ci, Vector2(x + 19.0, y), "%s · %s" % [Nemesis.dienstgrad(p), tr_("Rang %d") % rang], Stil.NORMAL, Stil.HOLO_TEXT)
+	Stil.schreibe(ci, Vector2(x + 19.0, y), "%s · %s" % [tr_(Nemesis.dienstgrad(p)), tr_("Rang %d") % rang], Stil.NORMAL, Stil.HOLO_TEXT)
 	y = roundf(y + 4.0 + winkel.get_height() / 2.0)
 	ci.draw_rect(Rect2(x, y, weite, 1.0), Color(Stil.HOLO_HELL, 0.35))
 	y += 5.0
@@ -269,7 +269,7 @@ func karte(f: Dictionary) -> void:
 			Stil.schreibe(ci, Vector2(x, y + 7.0), tr_(name), Stil.KLEIN, BLASS)
 			y = _pillen(p, Vector2(x + SPALTE, y + 1.0), weite - SPALTE) + 1.0
 			continue
-		var wert := str(z[1])
+		var wert := Nemesis.satz(str(z[1]))   # die Werte bleiben deutsch (Prüfung), übersetzt wird hier
 		if name == "Spielt wie du":
 			if wert == "—":
 				continue
@@ -344,7 +344,7 @@ static func datum_kurz(d: String) -> String:
 static func ereignis(text: String) -> String:
 	if text.begins_with("Feldbeförderung") or text.begins_with("Rang "):
 		return "rang"
-	if text.contains("Zusatztitel"):
+	if text.contains("Zusatztitel"):   # sprache: fest (gespeicherter Chronik-Satz)
 		return "titel"
 	if text.begins_with("von Brakk kampfunfähig") or text.begins_with("in den Schild"):
 		return "bergung"
@@ -381,8 +381,8 @@ static func chronik_kurz(chronik: Array) -> Array:
 		if str(e["art"]) == "bergung":
 			e["text"] = TranslationServer.translate("von dir kampfunfähig geschossen")
 		elif str(e["art"]) == "gelernt":
-			e["text"] = TranslationServer.translate("von dir abgeschaut: %s") % str(e["text"]).get_slice(": ", 1)
-		e["text"] = str(e["text"]).replace(" versetzt", " degradiert")   # angezeigt „degradiert“, gespeichert bleibt „versetzt“
+			e["text"] = TranslationServer.translate("von dir abgeschaut: %s") % Sprache.t(str(e["text"]).get_slice(": ", 1))
+		e["text"] = Nemesis.satz(str(e["text"]).replace(" versetzt", " degradiert"))   # angezeigt „degradiert“, gespeichert bleibt „versetzt“
 		if n > 1:
 			e["text"] = "%d× %s" % [n, str(e["text"])]
 	return aus
@@ -396,12 +396,12 @@ static func erklaerung(zeile: String, p: Dictionary) -> Array:
 	match zeile:
 		"Fähigkeit":
 			for f: Variant in NemesisFaehigkeiten.von_person(p):
-				aus.append([NemesisFaehigkeiten.name_von(str(f)), faehigkeit_text(str(f)), str(NemesisFaehigkeiten.KONTER.get(str(f), ""))])
+				aus.append([Sprache.t(NemesisFaehigkeiten.name_von(str(f))), faehigkeit_text(str(f)), Sprache.t(str(NemesisFaehigkeiten.KONTER.get(str(f), "")))])
 		"Gelernt von dir":
 			for a: Variant in NemesisGewohnheiten.von_person(p):
-				var du := str(NemesisGewohnheiten.BRAKK.get(str(a), ""))
-				aus.append([NemesisGewohnheiten.name_von(str(a)), "%s. Er %s." % [du.left(1).to_upper() + du.substr(1), str(NemesisGewohnheiten.WIRKUNG.get(str(a), ""))],
-					str(NemesisGewohnheiten.KONTER.get(str(a), ""))])
+				var du := Sprache.t(str(NemesisGewohnheiten.BRAKK.get(str(a), "")))
+				aus.append([Sprache.t(NemesisGewohnheiten.name_von(str(a))), Sprache.t("%s. Er %s.") % [du.left(1).to_upper() + du.substr(1), Sprache.t(str(NemesisGewohnheiten.WIRKUNG.get(str(a), "")))],
+					Sprache.t(str(NemesisGewohnheiten.KONTER.get(str(a), "")))])
 		"Vergeltung":
 			var name := str(p.get("vergeltung", ""))
 			var was := ""
@@ -411,7 +411,7 @@ static func erklaerung(zeile: String, p: Dictionary) -> Array:
 			for k: String in BrakkFortschritt.RINGE:
 				if str((BrakkFortschritt.RINGE[k] as Dictionary).get("name", "")) == name:
 					was = str(NemesisHerausforderer.VERGELTUNG_TEXT.get(k, ""))
-			aus.append([name, TranslationServer.translate("Im Duell setzt er deine eigene Waffe gegen dich ein.") + (" " + TranslationServer.translate("Dich erwartet: %s.") % was if was != "" else ""), ""])
+			aus.append([Sprache.t(name), TranslationServer.translate("Im Duell setzt er deine eigene Waffe gegen dich ein.") + (" " + TranslationServer.translate("Dich erwartet: %s.") % Sprache.t(was) if was != "" else ""), ""])
 	return aus
 
 
@@ -466,7 +466,7 @@ func akten_auf() -> void:
 	_akten.clear()
 	akten_wahl = 0
 	for k: Dictionary in [NemesisGewohnheiten.lexikon_karte(Nemesis.gesehen_gesamt()), Nemesis.lexikon_karte()]:
-		var kopf := str(k["name"]).trim_prefix("Befehl 24 · ")
+		var kopf := str(k["name"]).trim_prefix("Befehl 24 · ")   # sprache: fest (Kennung; übersetzt beim Zeichnen)
 		for a: Array in (k["abschnitte"] as Array):
 			_akten.append({"kopf": kopf, "marke": str(k.get("marke", "")), "unter": str(k.get("unter", "")), "titel": str(a[0]), "farbe": a[1],
 				"zeilen": a[2], "werte": k.get("werte", [])})
@@ -517,7 +517,7 @@ func akten() -> void:
 		if str(a["kopf"]) != kopf:
 			kopf = str(a["kopf"])
 			var ky := z.position.y - 8.0
-			_holo(Vector2(z.position.x - 4.0, ky), kopf, Stil.NORMAL, Stil.KUPFER.lightened(0.25))
+			_holo(Vector2(z.position.x - 4.0, ky), tr_(kopf), Stil.NORMAL, Stil.KUPFER.lightened(0.25))
 			var m := str(a["marke"])
 			Stil.schreibe(ci, Vector2(z.end.x - Stil.breite(m, Stil.KLEIN), ky), m, Stil.KLEIN, BLASS)
 		var an := i == akten_wahl
@@ -536,8 +536,8 @@ func _blatt(a: Dictionary, r: Rect2) -> void:
 	y += 10.0
 	var klein := (a["zeilen"] as Array).size() > 3
 	for zeile: Variant in (a["zeilen"] as Array):
-		var text := str(zeile).replace("Wenn du ", "Du ").replace(": er ", ". Er ")   # „Wenn du kletterst oft …: er …“ (Lexikon-Satz)
-		var konter := text.begins_with("Konter: ")
+		var text := str(zeile).replace(tr_("Wenn du "), tr_("Du ")).replace(tr_(": er "), tr_(". Er "))   # „Wenn du kletterst oft …: er …“ (Lexikon-Satz)
+		var konter := text.begins_with(tr_("Konter: %s") % "")
 		Stil.absatz(ci, Vector2(r.position.x, y), text, r.size.x, Stil.KLEIN if klein else Stil.NORMAL, GELB if konter else Stil.HOLO_TEXT)
 		y += Stil.absatz_groesse(text, r.size.x, Stil.KLEIN if klein else Stil.NORMAL).y + (4.0 if klein else 6.0)
 	y += 4.0
@@ -548,7 +548,7 @@ func _blatt(a: Dictionary, r: Rect2) -> void:
 	# wer diese Angewohnheit gerade trägt
 	var traeger := PackedStringArray()
 	for f: Dictionary in hangar.figuren:
-		if str(f["was"]) == "aktiv" and NemesisGewohnheiten.von_person(f["p"] as Dictionary).any(func(x: Variant) -> bool: return NemesisGewohnheiten.name_von(str(x)) == str(a["titel"])):
-			traeger.append("%s %s" % [Nemesis.dienstgrad(f["p"] as Dictionary), str((f["p"] as Dictionary)["name"])])
+		if str(f["was"]) == "aktiv" and NemesisGewohnheiten.von_person(f["p"] as Dictionary).any(func(x: Variant) -> bool: return Sprache.t(NemesisGewohnheiten.name_von(str(x))) == str(a["titel"])):   # der Titel ist übersetzt
+			traeger.append("%s %s" % [tr_(Nemesis.dienstgrad(f["p"] as Dictionary)), str((f["p"] as Dictionary)["name"])])
 	if not traeger.is_empty():
 		Stil.absatz(ci, Vector2(r.position.x, y), tr_("Trägt gerade: %s") % ", ".join(traeger), r.size.x, Stil.NORMAL, Stil.KUPFER.lightened(0.25))

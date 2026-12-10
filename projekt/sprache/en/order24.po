@@ -1,0 +1,1495 @@
+# Englisch – Block B8 (Order 24 und Nemesis). Schlüssel ist der deutsche Text im Code.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. verrat24.gd – Verrat-Sequenz und Funksprüche (Sprecher)
+msgid "[Enter] weiter · [Esc] überspringen"
+msgstr "[Enter] next · [Esc] skip"
+
+msgid "SONDE 7 · FUNK"
+msgstr "SONDE 7 · RADIO"
+
+msgid "BRAKK"
+msgstr "BRAKK"
+
+msgid "MYRIADEN-SCHWARM"
+msgstr "MYRIADEN SWARM"
+
+msgid "Kommandant Brakk, hier spricht Sonde 7. Der Rat der Repaulblik hat eine Akte über Sie angelegt."
+msgstr "Commander Brakk, this is Sonde 7. The Council of the Repaulblik has opened a file on you."
+
+msgid "Abgefangene Funksprüche, offene Tore, verschonte Myriaden. Die Beweislage gilt als eindeutig."
+msgstr "Intercepted transmissions, open gates, spared Myriaden. The evidence is clear."
+
+msgid "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen. Wozu die Ehrengarde?"
+msgstr "Forged! I raised every wall of this defense myself. Why the honor guard?"
+
+msgid "Ob gefälscht oder nicht – der Rat braucht einen Schuldigen. Und Sie stehen ihm am nächsten."
+msgstr "Forged or not, the Council needs someone to blame. And you are standing closest."
+
+msgid "Befehl 24 bestätigt."
+msgstr "Order 24 confirmed."
+
+msgid "Kommandant Brakk … Sie werden ab sofort als Verräter geführt. Sie sind entlassen."
+msgstr "Commander Brakk … as of now you are listed as a traitor. You are dismissed."
+
+msgid "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!"
+msgstr "You won't get away with this! My life for the Repaulblik!"
+
+msgid "Schild geschlossen. Zielperson ist bewaffnet. Feuer frei."
+msgstr "Shield closed. Target is armed. Open fire."
+
+msgid "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät."
+msgstr "Survive, and prove who is really betraying the Repaulblik."
+
+msgid "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk."
+msgstr "The Myriaden HQ has fallen. Congratulations, Commander Brakk."
+
+msgid "Es ist vorbei. Die Repaulblik ist sicher – dank dieser Verteidigung."
+msgstr "It's over. The Repaulblik is safe, thanks to this defense."
+
+msgid "Der Rat sieht das anders. Wer allein eine Armee schlägt, kann auch die Repaulblik schlagen."
+msgstr "The Council sees it differently. Whoever beats an army alone can beat the Repaulblik too."
+
+msgid "In Ihrer Akte steht jetzt „Verräter“. Wer es hineingeschrieben hat, spielt keine Rolle mehr."
+msgstr "Your file now says \"traitor\". Who wrote it there no longer matters."
+
+msgid "Befehl 24 bestätigt. Kommandant Brakk … Sie sind entlassen."
+msgstr "Order 24 confirmed. Commander Brakk … you are dismissed."
+
+msgid "Schockimpuls auf den Kommandanten. Ringe und Gefechtsdaten löschen."
+msgstr "Shock pulse on the commander. Wipe rings and combat data."
+
+msgid "Meine Ringe … alles weg. Den Rang könnt ihr mir nehmen – die Treue nicht."
+msgstr "My rings … all gone. You can take my rank, not my loyalty."
+
+msgid "Schild geschlossen. Alle Einheiten: Feuer frei."
+msgstr "Shield closed. All units: open fire."
+
+msgid "Überlebe. Die Ruine des Myriaden-HQ im Westen ist deine einzige Zuflucht."
+msgstr "Survive. The ruin of the Myriaden HQ in the west is your only refuge."
+
+#. befehl24_ueberlaeufer.gd – geheimer Verlauf
+msgid "Myriaden-HQ besetzt – zurückerobern!"
+msgstr "Myriaden HQ occupied, retake it!"
+
+msgid "Technoclan-HQ %d %%"
+msgstr "Technoclan HQ %d%%"
+
+msgid "Checkpoints %d/%d%s"
+msgstr "Checkpoints %d/%d%s"
+
+msgid " · Schild fällt in %d s"
+msgstr " · shield falls in %d s"
+
+msgid "ÜBERLÄUFER"
+msgstr "DEFECTOR"
+
+msgid "Brakk führt jetzt die Myriaden"
+msgstr "Brakk now leads the Myriaden"
+
+msgid "SCHILD GEFALLEN"
+msgstr "SHIELD DOWN"
+
+msgid "Das Technoclan-HQ ist verwundbar"
+msgstr "The Technoclan HQ is vulnerable"
+
+msgid "Der Technoclan hat beide Checkpoints zurück – der Schild steht wieder."
+msgstr "The Technoclan took both checkpoints back, the shield is up again."
+
+msgid "Myriaden-HQ zurückerobert – die Fabriken laufen wieder."
+msgstr "Myriaden HQ retaken, the factories are running again."
+
+#. „Zu wenig“ ist auf Deutsch keine rote Absage – darum nicht „Not enough“
+msgid "Zu wenig Gold für die Myriaden-Fabrik (%s): %d nötig."
+msgstr "Myriaden factory (%s) needs %d gold."
+
+msgid "CHECKPOINT %d"
+msgstr "CHECKPOINT %d"
+
+msgid "Checkpoint für die Myriaden"
+msgstr "Checkpoint for Myriaden"
+
+msgid "Ich verstehe kein Wort – und doch alles. Der Feind meines Feindes …"
+msgstr "Not one word, yet I get it all. The enemy of my enemy …"
+
+msgid "Gut. Ihr habt mich zum Verräter erklärt, Rat. Dann kämpfe ich eben mit denen, die ihr fürchtet."
+msgstr "Fine. You declared me a traitor, Council. Then I'll fight alongside the ones you fear."
+
+msgid "An alle Einheiten: Kommandant Brakk hat sich mit dem Schwarm verbündet. Vernichten."
+msgstr "To all units: Commander Brakk has allied with the swarm. Destroy him."
+
+#. befehl24_beute.gd, befehl24_zange.gd
+msgid "Gold geborgen: +%d"
+msgstr "Gold looted: +%d"
+
+msgid "Ring geborgen: %s – jetzt Stufe %d"
+msgstr "Ring looted: %s, now tier %d"
+
+#. „Kein …“ ist eine rote Absage – englisch mit „No “
+msgid "Kein Finger frei – der Ring bleibt liegen."
+msgstr "No free finger. The ring stays."
+
+msgid "Ring geborgen: %s"
+msgstr "Ring looted: %s"
+
+msgid "+%d Erfahrung"
+msgstr "+%d XP"
+
+msgid "Sonde 7: „Zange steht. Zugriff!“"
+msgstr "Sonde 7: \"Pincer set. Go!\""
+
+#. nemesis.gd – Dienstgrade (Gefreiter, Feldwebel stehen in gemeinsam.po)
+msgid "Hauptgefreiter"
+msgstr "Lance Corporal"
+
+msgid "Korporal"
+msgstr "Corporal"
+
+#. Beinamen (gespeichert deutsch, übersetzt bei der Anzeige über Nemesis.satz)
+msgid "der Wiedergänger"
+msgstr "the Revenant"
+
+msgid "Volltreffer"
+msgstr "Bullseye"
+
+msgid "der Rest"
+msgstr "the Rest"
+
+msgid "der Sanitäter"
+msgstr "the Medic"
+
+msgid "der Hausmeister"
+msgstr "the Janitor"
+
+msgid "der Entschärfer"
+msgstr "the Defuser"
+
+msgid "Taubes Ohr"
+msgstr "Deaf Ear"
+
+msgid "Spürnase"
+msgstr "Sniffer"
+
+msgid "Brakkbrecher"
+msgstr "Brakkbreaker"
+
+msgid "der Fleißige"
+msgstr "the Diligent"
+
+msgid "der Geduldige"
+msgstr "the Patient"
+
+msgid "Falkenauge"
+msgstr "Hawkeye"
+
+msgid "Aschefuß"
+msgstr "Ashfoot"
+
+msgid "Dachdecker"
+msgstr "Roofer"
+
+msgid "Vogelschreck"
+msgstr "Scarecrow"
+
+msgid "Weitblick"
+msgstr "Farsight"
+
+msgid "Tuchfühlung"
+msgstr "Point Blank"
+
+msgid "Haaresbreite"
+msgstr "Hairbreadth"
+
+msgid "Frühaufsteher"
+msgstr "Early Bird"
+
+msgid "Brakks Bezwinger"
+msgstr "Brakk's Bane"
+
+msgid "Unbelehrbar"
+msgstr "Incorrigible"
+
+msgid "der Unbelehrbare"
+msgstr "the Incorrigible"
+
+msgid "der Zähe"
+msgstr "the Diehard"
+
+msgid "der Pünktliche"
+msgstr "the Punctual"
+
+msgid "Stillgestanden"
+msgstr "Attention"
+
+msgid "Befehl ist Befehl"
+msgstr "By the Book"
+
+#. Stärken und Schwächen
+msgid "zäh (+30 % Leben)"
+msgstr "tough (+30% HP)"
+
+msgid "flink (+25 % Tempo)"
+msgstr "nimble (+25% pace)"
+
+msgid "ruft Verstärkung (zwei Gunner)"
+msgstr "calls backup (two gunners)"
+
+msgid "sprengfest (Sprengladungen kaum)"
+msgstr "blast-proof (barely hurt)"
+
+msgid "eiserne Nerven (weicht nie zurück)"
+msgstr "nerves of steel (never retreats)"
+
+msgid "fürchtet Feuer (weicht Brandfeldern weit aus)"
+msgstr "fears fire (keeps far from Fire Fields)"
+
+msgid "nachtragend (läuft Brakk allein hinterher)"
+msgstr "holds a grudge (chases Brakk alone)"
+
+msgid "langsam beim Nachladen"
+msgstr "slow to reload"
+
+msgid "verliert die Nerven, wenn er als Letzter übrig ist"
+msgstr "loses his nerve when he is the last one left"
+
+msgid "weicht dem Feuer aus"
+msgstr "avoids the fire"
+
+msgid "läuft dir allein hinterher"
+msgstr "chases you alone"
+
+msgid "verliert die Nerven und flieht"
+msgstr "loses his nerve and flees"
+
+#. Taten (Satzende nach Name oder „Die Einheit“, Vergangenheit)
+msgid "hat zwei Begegnungen mit Brakk überlebt"
+msgstr "survived two encounters with Brakk"
+
+msgid "hat Brakk in einer Begegnung mehr als ein Viertel seines Lebens genommen"
+msgstr "took more than a quarter of Brakk's HP in one encounter"
+
+msgid "ist als Letzte ihres Trupps entkommen"
+msgstr "escaped as the last of its squad"
+
+msgid "hat Brakk am Med-Kit erwischt"
+msgstr "caught Brakk at the Med Kit"
+
+msgid "hat Brakk beim Sabotieren erwischt"
+msgstr "caught Brakk sabotaging"
+
+msgid "hat Brakk beim Setzen einer Sprengladung erwischt"
+msgstr "caught Brakk planting an Explosive Charge"
+
+msgid "hat Brakks Sprengladung überlebt"
+msgstr "survived Brakk's charge"
+
+msgid "hat Brakk für ihren Trupp aufgedeckt"
+msgstr "spotted Brakk for its squad"
+
+msgid "hat Brakk den letzten Treffer gegeben"
+msgstr "dealt Brakk the final blow"
+
+msgid "hat Brakk den meisten Schaden gemacht"
+msgstr "dealt Brakk the most damage"
+
+#. Sonde 7 zur Beförderung
+msgid "Feldbeförderung bestätigt: %s. Ich erwarte Ergebnisse."
+msgstr "Field Promotion confirmed: %s. I expect results."
+
+msgid "%s – Sie haben sich einen Namen verdient. Machen Sie ihn größer."
+msgstr "%s, you've earned a name. Make it bigger."
+
+msgid "Neuer Eintrag in der Kartei: %s. Kommandant Brakk, merken Sie sich das Gesicht."
+msgstr "New entry in the files: %s. Commander Brakk, remember that face."
+
+#. Chronik (gespeichert deutsch; ganze Sätze und Muster aus Nemesis.SAETZE)
+msgid "Beim Appell: hat auf Befehl 24 die Waffe auf Brakk gerichtet"
+msgstr "At roll call: aimed at Brakk on Order 24"
+
+msgid "hat Brakk erledigt – „Brakks Bezwinger“"
+msgstr "took Brakk down, \"Brakk's Bane\""
+
+msgid "in den Schild geborgen"
+msgstr "extracted to the shield"
+
+msgid "kampfunfähig geschossen"
+msgstr "incapacitated"
+
+msgid "knapp vertrieben"
+msgstr "barely driven off"
+
+msgid "von Brakk endgültig ausgeschaltet"
+msgstr "taken out for good by Brakk"
+
+msgid "hat den Lauf ohne Bergung überstanden"
+msgstr "survived the run unextracted"
+
+msgid "ein Neuer"
+msgstr "a rookie"
+
+msgid "Stand %d : %d %s"
+msgstr "%d : %d %s"
+
+msgid "%d : %d %s"
+msgstr "%d : %d %s"
+
+msgid "für ihn"
+msgstr "for him"
+
+msgid "für dich"
+msgstr "for you"
+
+msgid "– ausgeglichen"
+msgstr "(even)"
+
+msgid "Stand 1 : 0 für sie"
+msgstr "1 : 0 for her"
+
+msgid "Feldbeförderung: %s"
+msgstr "Field Promotion: %s"
+
+msgid "Rang %d: %s"
+msgstr "Rank %d: %s"
+
+msgid "%d. Bergung – Zusatztitel „%s“"
+msgstr "Extraction %d: title \"%s\""
+
+msgid "von Brakk kampfunfähig geschossen (Bergung %d)"
+msgstr "incapacitated by Brakk (extraction %d)"
+
+msgid "Schwäche gezeigt: %s"
+msgstr "Weakness shown: %s"
+
+msgid "%s degradiert – %s nimmt seinen Platz in der Liste"
+msgstr "%s demoted, %s takes his place on the list"
+
+msgid "hat sich etwas abgeschaut (%s): %s"
+msgstr "picked something up (%s): %s"
+
+msgid "hat sich deine häufigste Angewohnheit abgeschaut: %s"
+msgstr "copied your most common habit: %s"
+
+msgid "%s versetzt"
+msgstr "%s demoted"
+
+msgid "%s endgültig ausgeschaltet"
+msgstr "%s taken out for good"
+
+msgid "hat Brakk mehr als %d %% eines Lebensbalkens genommen"
+msgstr "took more than %d%% of a health bar from Brakk"
+
+#. Name mit Beiname: „Gefreiter Vex ‚der Pünktliche‘“
+msgid "%s %s ‚%s‘"
+msgstr "%s %s \"%s\""
+
+#. Tafeln und Meldungen
+msgid "%s und %s haben umgerüstet – Scharfschützengewehr und Plasmawerfer. Der Appell ist vollzählig, Kommandant."
+msgstr "%s and %s have re-equipped: sniper rifle and plasma thrower. Roll call complete, Commander."
+
+msgid "Fähigkeit: %s"
+msgstr "Ability: %s"
+
+msgid "%s %s."
+msgstr "%s %s."
+
+msgid "%s vertrieben (%d.)"
+msgstr "%s driven off %dx"
+
+msgid "Schwäche erkannt: %s %s."
+msgstr "Weakness spotted: %s %s."
+
+msgid "Losgelassen – er wird geborgen."
+msgstr "Let go. He'll be extracted."
+
+msgid "[E] halten – endgültig ausschalten (%d Gold, Sprengladung)"
+msgstr "Hold [E]: take out for good (%d Gold, charge)"
+
+msgid "%d Gold"
+msgstr "%d Gold"
+
+msgid "Sprengladungen schon voll"
+msgstr "Charges already full"
+
+msgid "AUSGESCHALTET"
+msgstr "TAKEN OUT"
+
+msgid "%s ist endgültig ausgeschaltet. Beute: %s"
+msgstr "%s is out for good. Loot: %s"
+
+msgid "%s (Stufe %d)"
+msgstr "%s (Tier %d)"
+
+msgid "Sonde 7: „%s“"
+msgstr "Sonde 7: \"%s\""
+
+#. Deathscreen
+msgid "mit %s %s"
+msgstr "with %s %s"
+
+msgid "mit seinem %s (gelernt von dir) %s"
+msgstr "with his %s (learned from you) %s"
+
+msgid "%s %s"
+msgstr "%s %s"
+
+#. „Erledigt von einem namenlosen Scharfschützen …“
+msgctxt "dativ"
+msgid "Scharfschützen"
+msgstr "Sniper"
+
+msgid "Begründung: %s"
+msgstr "Reason: %s"
+
+msgid "Aufstieg: %s → %s"
+msgstr "Rank: %s → %s"
+
+msgid "im Duell mit MG und Lenkraketen"
+msgstr "in a duel, MG and missiles"
+
+msgid "mit dem Lasergewehr"
+msgstr "by laser rifle"
+
+msgid "mit dem Scharfschützengewehr"
+msgstr "by sniper rifle"
+
+msgid "mit dem Plasmawerfer"
+msgstr "by plasma thrower"
+
+msgid "aus dem Hinterhalt"
+msgstr "from ambush"
+
+msgid "von einem Wall herab"
+msgstr "from atop a wall"
+
+msgid "im Brandfeld"
+msgstr "in a blaze"
+
+msgid "oben auf dem Erdwall"
+msgstr "on top of the wall"
+
+msgid "mitten im Sprung"
+msgstr "in mid-jump"
+
+msgid "aus großer Entfernung"
+msgstr "from long range"
+
+msgid "aus nächster Nähe"
+msgstr "point-blank"
+
+msgid "im offenen Feuergefecht"
+msgstr "in an open firefight"
+
+#. Wiedersehen ({stand} = „2 : 1 for him“)
+msgid "Diesmal ohne Klonmaschine, Kommandant?"
+msgstr "No Cloning Machine this time?"
+
+msgid "Sie schon wieder. Ich hatte gehofft, Sie bleiben länger liegen."
+msgstr "You again. I'd hoped you'd stay down longer."
+
+msgid "{stand}. Wollen Sie aufholen?"
+msgstr "{stand}. Catch up?"
+
+msgid "In meiner Kartei ist noch Platz – für Sie."
+msgstr "There's still room in my files. For you."
+
+msgid "Das Knie spüre ich bis heute."
+msgstr "I still feel that knee."
+
+msgid "Letztes Mal hatten Sie Glück. Heute nicht."
+msgstr "Last time you got lucky. Not today."
+
+msgid "Ich habe den Schild von innen gesehen. Sie werden ihn nie sehen."
+msgstr "I've seen the shield from the inside. You never will."
+
+msgid "Narben vergessen nicht, Kommandant."
+msgstr "Scars don't forget, Commander."
+
+msgid "Gleichstand. Das ändern wir jetzt."
+msgstr "All square. Let's change that."
+
+msgid "Einer von uns geht heute in Führung."
+msgstr "One of us takes the lead today."
+
+msgid "Ich kenne Ihre Tricks. Sie kennen meine."
+msgstr "I know your tricks. You know mine."
+
+msgid "Befehl 24, Kommandant. Nichts Persönliches."
+msgstr "Order 24, Commander. Nothing personal."
+
+msgid "Sonde 7 sagt, Sie sind gefährlich. Ich will es selbst sehen."
+msgstr "Sonde 7 says you're dangerous. I want to see for myself."
+
+msgid "Merken Sie sich meinen Namen."
+msgstr "Remember my name."
+
+msgid "Ein Name ist schnell verdient. Ihrer ist schnell vergessen."
+msgstr "A name is quickly earned. Yours is quickly forgotten."
+
+#. Deathscreen-Zeilen
+msgid "Befehl 24 ist Befehl 24, Kommandant. Nichts Persönliches."
+msgstr "Order 24 is Order 24, Commander. Nothing personal."
+
+msgid "Ich habe nur gezielt. Den Rest haben Sie erledigt."
+msgstr "I just aimed. You did the rest."
+
+msgid "Sonde 7 wird zufrieden sein. Ich bin es auch."
+msgstr "Sonde 7 will be pleased. So am I."
+
+msgid "Sie haben mich nicht kommen sehen. Das war der Plan."
+msgstr "You didn't see me coming. That was the plan."
+
+msgid "Das Knie spüre ich bis heute. Sie spüren jetzt gar nichts mehr."
+msgstr "I still feel that knee. You won't feel a thing now."
+
+msgid "Sie haben mich in den Schild geschickt. Ich habe den Rückweg gefunden."
+msgstr "You sent me into the shield. I found my way back."
+
+msgid "Einmal Sie, einmal ich. Ich zähle mit, Kommandant."
+msgstr "You once, me once. I keep score, Commander."
+
+msgid "Narben verheilen. Ihre Bilanz nicht."
+msgstr "Scars heal. Your record won't."
+
+msgid "Schon wieder? Langsam wird es Routine."
+msgstr "Again? This is getting routine."
+
+msgid "Ich kenne Ihre Wege inzwischen besser als Sie."
+msgstr "By now I know your routes better than you."
+
+msgid "Gleiche Stelle, gleiche Uhrzeit, gleiches Ergebnis."
+msgstr "Same place, same time, same result."
+
+msgid "Soll ich es aufschreiben, Kommandant? Ach, ich habe ja eine Kartei."
+msgstr "Should I write it down, Commander? Oh right, I keep files."
+
+msgid "Gestern ohne Namen. Heute mit Ihrem."
+msgstr "No name yesterday. Yours today."
+
+msgid "Merken Sie sich mein Gesicht. Sie werden es wiedersehen."
+msgstr "Remember my face. You'll see it again."
+
+msgid "Die Beförderung widme ich Ihnen, Kommandant."
+msgstr "I dedicate this promotion to you, Commander."
+
+msgid "Ein Name. Endlich. Danke für die Hilfe."
+msgstr "A name. Finally. Thanks for the help."
+
+msgid "Befehl 24 gilt auch für Sie, Kommandant. Ich habe ihn nur selbst ausgeführt."
+msgstr "Order 24 applies to you too, Commander. I just carried it out myself."
+
+msgid "Ich habe Ihnen jeden Weg angesagt. Diesen hier habe ich Ihnen verschwiegen."
+msgstr "I called out every route for you. This one I kept to myself."
+
+msgid "Kein Soldat, keine Kartei, kein Name an der Wand. Nur ich, Kommandant."
+msgstr "No soldier, no file, no name on the wall. Just me, Commander."
+
+#. Lexikon-Karte „Feldbeförderung“
+msgid "Befehl 24 · Feldbeförderung"
+msgstr "Order 24 · Field Promotion"
+
+msgid "%s (‚%s‘)"
+msgstr "%s (\"%s\")"
+
+msgid "%d. %sDie Einheit %s."
+msgstr "%d. %sThe unit %s."
+
+msgid "Brakk unterbrochen: "
+msgstr "Brakk interrupted: "
+
+msgid " – oder "
+msgstr " or "
+
+msgid "wie sich eine Truppe einen Namen verdient"
+msgstr "how a troop earns a name"
+
+msgid "%d Auslöser"
+msgstr "%d triggers"
+
+msgid "je Lauf"
+msgstr "per run"
+
+msgid "höchstens %d"
+msgstr "at most %d"
+
+msgid "Rang"
+msgstr "Rank"
+
+msgid "1 · letzter Treffer 2"
+msgstr "1 · final blow 2"
+
+msgid "Die Auslöser"
+msgstr "Triggers"
+
+msgid "Garantie"
+msgstr "Fallback"
+
+msgid "Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s (‚%s‘)."
+msgstr "No one promoted by Elite Wave %d: the unit %s (\"%s\")."
+
+msgid "Gut zu wissen"
+msgstr "Good to Know"
+
+msgid "Der letzte Treffer zählt nicht zur Grenze je Lauf."
+msgstr "The final blow doesn't count against the limit."
+
+msgid "Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘)."
+msgstr "Sometimes the nickname comes not from the deed but from the situation of the hit (for example \"Hawkeye\")."
+
+#. nemesis_faehigkeiten.gd – Namen (Durchschuss wie werte.po)
+msgid "Unterdrückungsfeuer"
+msgstr "Suppressing Fire"
+
+msgid "Sturmlauf"
+msgstr "Rush"
+
+msgid "Markierung"
+msgstr "Mark"
+
+msgid "Sperrbrand"
+msgstr "Firewall"
+
+msgid "Ausräuchern"
+msgstr "Smoke Out"
+
+#. Konter (klein, steht nach „Name: Fähigkeit – …“ und auf der Hangar-Tafel nach „Konter: “)
+msgid "raus aus dem Kegel – er schwenkt nicht mit"
+msgstr "get out of the cone, he doesn't swivel"
+
+msgid "der Ladestrahl stoppt ihn – oder im letzten Moment tumblen"
+msgstr "the Charged Beam stops him, or tumble at the last moment"
+
+msgid "dem orangen Zielstrahl ausweichen"
+msgstr "dodge the orange targeting beam"
+
+msgid "den hellen Strahl verlassen – ein Wall allein schützt nicht"
+msgstr "leave the bright beam, a wall alone won't save you"
+
+msgid "Richtung wechseln – der Kreis liegt vor dir"
+msgstr "change direction, the circle is ahead of you"
+
+msgid "die Deckung wechseln, sobald der Schatten kommt"
+msgstr "switch cover once the shadow comes"
+
+msgid "~ taumelt ~"
+msgstr "~ staggers ~"
+
+msgid "%s: %s – %s."
+msgstr "%s: %s – %s."
+
+msgid "Sturmlauf gestoppt – %s taumelt."
+msgstr "Rush stopped, %s staggers."
+
+msgid "Markiert! %s hat dich für alle sichtbar gemacht (%d s) – %s."
+msgstr "Marked! %s revealed you to everyone (%d s), %s."
+
+#. nemesis_gewohnheiten.gd – Namen der Angewohnheiten
+msgid "Mauerkletterer"
+msgstr "Wall Climber"
+
+msgid "Fallensteller"
+msgstr "Trapper"
+
+msgid "Fabrikwache"
+msgstr "Factory Guard"
+
+msgid "Med-Kit-Dieb"
+msgstr "Med Kit Thief"
+
+#. was Brakk oft tut (nach „Wenn “ bzw. „If “)
+msgid "du kletterst oft auf Wälle"
+msgstr "you often climb walls"
+
+msgid "du legst oft Sprengladungen"
+msgstr "you often plant charges"
+
+msgid "du tumblest im letzten Moment"
+msgstr "you tumble at the last moment"
+
+msgid "du nutzt die Klonmaschine"
+msgstr "you use the Cloning Machine"
+
+msgid "du sabotierst Fabriken von hinten"
+msgstr "you sabotage factories from behind"
+
+msgid "du heilst an Med-Kits"
+msgstr "you heal at Med Kits"
+
+msgid "du kämpfst aus der Ferne mit dem Ladestrahl"
+msgstr "you fight from afar with the Charged Beam"
+
+#. was er dann tut
+msgid "steigt selbst auf einen Erdwall (Stellung) und schießt von dort mit +1,5 Reichweite"
+msgstr "climbs a wall himself (post) and fires from there with +1.5 range"
+
+msgid "legt eine blinkende Sprengfalle (3 s Zünder) an die Deckung, hinter der du am häufigsten standest"
+msgstr "plants a blinking blast trap (3 s fuse) at the cover you stood behind most"
+
+msgid "täuscht an (zweimaliges Aufblitzen) und schießt 0,35 s später – nach deinem Tumble-Fenster"
+msgstr "feints (two flashes) and fires 0.35 s later, after your tumble window"
+
+msgid "kommt mit einem schwachen Doppelgänger (halbes Leben, halber Schaden, flackert, kein Name)"
+msgstr "brings a weak doppelganger (half HP, half damage, flickers, no name)"
+
+msgid "lauert an der Rückseite der gefährdetsten unzerstörten Fabrik"
+msgstr "lurks behind the most threatened intact factory"
+
+msgid "schnappt dir das nächste Med-Kit weg"
+msgstr "snatches the next Med Kit from you"
+
+msgid "trägt einen Frontschild: von vorn kommen nur 25 % an"
+msgstr "carries a front shield: only 25% gets through from the front"
+
+msgid "Oben hat er keine Deckung: Sprengladung an seinen Wall – oder von der Seite, wo die Stellung nicht schützt."
+msgstr "Up there he has no cover: a charge on his wall, or hit from the side where the post doesn't protect."
+
+msgid "Auf das Piepen hören und die alte Lieblingsdeckung meiden – 3 s reichen zum Weglaufen."
+msgstr "Listen for the beeping and avoid your old favorite cover. 3 s is enough to run."
+
+msgid "Den Doppelblitz abwarten und erst danach tumblen (oder seitlich laufen)."
+msgstr "Wait out the twin bolt, then tumble (or run sideways)."
+
+msgid "Der Doppelgänger flackert und hat kein Namensschild – den Echten zuerst."
+msgstr "The doppelganger flickers and has no name tag. Real one first."
+
+msgid "Eine andere Fabrik sabotieren – er wartet an der gefährdetsten."
+msgstr "Sabotage another factory. He waits at the most threatened one."
+
+msgid "Med-Kits nicht in seiner Sichtlinie nehmen – oder ihn vorher ausschalten."
+msgstr "Don't take Med Kits in his line of sight, or take him out first."
+
+msgid "Von der Seite oder von hinten treffen – oder nah heran, wo er sich drehen muss."
+msgstr "Hit from the side or behind, or get close where he has to turn."
+
+#. Zeilen beim ersten Zeigen
+msgid "Von hier oben sieht man alles. Das habe ich von Ihnen, Kommandant."
+msgstr "You can see everything from up here. Learned it from you, Commander."
+
+msgid "Sie klettern gern. Ich jetzt auch."
+msgstr "You like climbing. So do I now."
+
+msgid "Hören Sie das Piepen? Ihr Trick, Kommandant."
+msgstr "Hear the beeping? Your trick, Commander."
+
+msgid "Ladung gesetzt. Gelernt von den Besten."
+msgstr "Charge set. Learned from the best."
+
+msgid "Rollen Sie ruhig. Ich warte."
+msgstr "Go ahead and roll. I'll wait."
+
+msgid "Ihr Purzelbaum ist zu pünktlich, Kommandant."
+msgstr "Your roll is too punctual, Commander."
+
+msgid "Das habe ich von Ihnen, Kommandant – nur eben andersherum."
+msgstr "Learned it from you, Commander. Just the other way round."
+
+msgid "Zwei von mir. Das habe ich von Ihnen, Kommandant."
+msgstr "Two of me. Learned it from you, Commander."
+
+msgid "Welcher bin wohl ich?"
+msgstr "Which one is me?"
+
+msgid "Diese Fabrik? Nicht heute."
+msgstr "This factory? Not today."
+
+msgid "Ich kenne Ihren Weg zur Rückseite, Kommandant."
+msgstr "I know your way round the back, Commander."
+
+msgid "Suchen Sie das hier?"
+msgstr "Looking for this?"
+
+msgid "Das Med-Kit nehme ich. Gelernt von Ihnen."
+msgstr "I'll take the Med Kit. Learned from you."
+
+msgid "Schießen Sie ruhig von weitem. Ich habe vorgesorgt."
+msgstr "Shoot from afar, go ahead. I came prepared."
+
+msgid "Ihr Ladestrahl? Das habe ich von Ihnen gelernt – auszuhalten."
+msgstr "Your Charged Beam? You taught me to take it."
+
+msgid "%s: „%s“"
+msgstr "%s: \"%s\""
+
+msgid "%s hat das Med-Kit eingesteckt."
+msgstr "%s pocketed the Med Kit."
+
+#. Lexikon-Karte „Gelernt von dir“ (Hangar-Akten formen „If you …, he …“ zu „You … He …“ um)
+msgid "Befehl 24 · Gelernt von dir"
+msgstr "Order 24 · Learned from You"
+
+msgid "Angewohnheiten der Benannten"
+msgstr "Habits of the Named"
+
+msgid "Wenn %s: er %s."
+msgstr "If %s, he %s."
+
+msgid "Konter: %s"
+msgstr "Counter: %s"
+
+msgid "%d Angewohnheit noch nicht gesehen – die Benannten schauen sich ab, was du oft tust."
+msgid_plural "%d Angewohnheiten noch nicht gesehen – die Benannten schauen sich ab, was du oft tust."
+msgstr[0] "%d habit not seen yet. The Named copy what you do often."
+msgstr[1] "%d habits not seen yet. The Named copy what you do often."
+
+#. nemesis_herausforderer.gd
+msgid "Sonde 7: „Da kommt einer allein. Er will dich.“"
+msgstr "Sonde 7: \"One is coming alone. He wants you.\""
+
+msgid "Befehl 24 – ich übernehme selbst."
+msgstr "Order 24. I'll handle this myself."
+
+msgid "Er will dich. Allein."
+msgstr "He wants you. Alone."
+
+#. Chronik (gespeichert deutsch)
+msgid "fordert Brakk heraus"
+msgstr "challenges Brakk"
+
+msgid "hat Brakk im Duell geschlagen"
+msgstr "beat Brakk in a duel"
+
+msgid "Sonde 7 vertrieben"
+msgstr "Sonde 7 driven off"
+
+msgid "Herausforderer vertrieben"
+msgstr "Challenger driven off"
+
+msgid "Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“"
+msgstr "Sonde 7: \"This is taking too long. Hunter squads, move up.\""
+
+msgid "%s wird gefährlicher%s."
+msgstr "%s is getting more dangerous%s."
+
+msgid "Vergeltung: %s"
+msgstr "Payback: %s"
+
+msgid "raus aus dem Kreis"
+msgstr "get out of the circle"
+
+msgid "schnelle Doppelschüsse"
+msgstr "fast double shots"
+
+msgid "ein Ladestrahl – raus aus der Ziellinie"
+msgstr "a Charged Beam, get out of the line"
+
+msgid "eine Lichtsäule – raus aus dem Kreis"
+msgstr "a Light Pillar, get out of the circle"
+
+msgid "seine Salve geht durch Mauern"
+msgstr "his volley goes through walls"
+
+msgid "jeder Treffer ist stärker"
+msgstr "every hit is stronger"
+
+msgid "nach einem Treffer bist du markiert – der nächste sitzt härter"
+msgstr "a hit marks you, the next one lands harder"
+
+msgid "seine verwundbaren Fenster sind kürzer"
+msgstr "his vulnerable windows are shorter"
+
+msgid "zwei Salven nacheinander"
+msgstr "two volleys in a row"
+
+msgid "er nimmt weniger Schaden"
+msgstr "he takes less damage"
+
+msgid "seine Kugel springt weiter und platzt ein zweites Mal"
+msgstr "his orb bounces on and bursts a second time"
+
+msgid "seine Kugel hinterlässt Feuer"
+msgstr "his orb leaves fire behind"
+
+msgid "seine Treffer bremsen dich"
+msgstr "his hits slow you down"
+
+msgid "DRUCK"
+msgstr "PRESSURE"
+
+msgid "Boden bricht – hoch oder drüber!"
+msgstr "Ground breaks, jump over!"
+
+msgid "Sonde 7: „Hoch mit dir, Kommandant.“"
+msgstr "Sonde 7: \"Up you get, Commander.\""
+
+#. Boss-Angriffe (tippen sich ins Banner; Sturm, Salve, Mörser … stehen schon in brakk.po)
+msgid "Jagdanker"
+msgstr "Hunt Anchor"
+
+msgid "Bunkerfeuer"
+msgstr "Bunker Fire"
+
+msgid "Brandfächer"
+msgstr "Fire Fan"
+
+msgid "Laservisier"
+msgstr "Laser Sight"
+
+msgid "Jagdanker – Brakks Anker, umgebaut: er holt dich zu ihm."
+msgstr "Hunt Anchor: Brakk's anchor, rebuilt. It pulls you to him."
+
+msgid "Tumble!"
+msgstr "Tumble!"
+
+msgid "%s: „Den Trick kenne ich.“"
+msgstr "%s: \"I know that trick.\""
+
+msgid "Vom Wall gestoßen!"
+msgstr "Knocked off the wall!"
+
+msgid "Wallsprenger – runter von der Krone oder zur Seite!"
+msgstr "Wall breaker, get off the top or step aside!"
+
+msgid "Im Gel – zweimal springen!"
+msgstr "In the gel, jump twice!"
+
+msgid "%s funkt: „Zielmarkierung – Stellungen!“"
+msgstr "%s radios: \"Target mark, to your posts!\""
+
+msgid "STRAHL"
+msgstr "BEAM"
+
+msgid "Ziel verloren"
+msgstr "Target lost"
+
+msgid "Sonde 7: „Alle Einheiten – zu mir!“"
+msgstr "Sonde 7: \"All units, to me!\""
+
+msgid "Heil-Impuls gebrochen!"
+msgstr "Heal pulse broken!"
+
+msgid "%s: „Klonmaschine!“"
+msgstr "%s: \"Cloning Machine!\""
+
+#. nemesis_lernen.gd – Sonde 7 kündigt die Taktik an
+msgid "Analyse: Ziel meidet den Kampf. Suchgebiet erweitert, Hinterhalte an den Med-Kits."
+msgstr "Analysis: target avoids combat. Search area widened, ambushes at the Med Kits."
+
+msgid "Analyse: Ziel sucht den Nahkampf. Ein Mann vorn, zwei dahinter – Sperrfeuer."
+msgstr "Analysis: target seeks close combat. One in front, two behind, barrage."
+
+msgid "Eine Elite"
+msgstr "An elite"
+
+msgid "Analyse: Ziel sabotiert. %s übernimmt die Fabrik %s."
+msgstr "Analysis: target sabotages. %s takes over factory %s."
+
+msgid "Analyse: Ziel weicht kaum aus. %s geht direkt rein."
+msgstr "Analysis: target barely dodges. %s goes straight in."
+
+msgid "Analyse: Ziel bevorzugt den %s. %s nimmt die Flanke."
+msgstr "Analysis: target favors the %s. %s takes the flank."
+
+msgid "am Med-Kit"
+msgstr "at the Med Kit"
+
+msgid "am Ringterminal"
+msgstr "at the Ring Terminal"
+
+msgid "an der Fabrik %s"
+msgstr "at factory %s"
+
+msgid "Analyse: Ziel kommt wieder. %s wartet %s."
+msgstr "Analysis: target comes back. %s waits %s."
+
+msgid "Analyse: Ziel sucht den Nahkampf. %s hält Abstand und gibt Sperrfeuer."
+msgstr "Analysis: target seeks close combat. %s keeps distance and lays down a barrage."
+
+#. Himmelsrichtung: kurz für die Fabrik („Fabrik Ost“), lang nach „den“ („bevorzugt den Osten“)
+msgid "Ost"
+msgstr "East"
+
+msgid "West"
+msgstr "West"
+
+msgid "Süd"
+msgstr "South"
+
+msgid "Nord"
+msgstr "North"
+
+msgid "Osten"
+msgstr "east"
+
+msgid "Westen"
+msgstr "west"
+
+msgid "Süden"
+msgstr "south"
+
+msgid "Norden"
+msgstr "north"
+
+#. Deathscreen „Erwischt:“ (Taktik)
+msgid "im direkten Angriff"
+msgstr "in a direct attack"
+
+msgid "über die Flanke"
+msgstr "via the flank"
+
+msgid "mit Sperrfeuer aus der Distanz"
+msgstr "with a barrage from range"
+
+#. Hangar „Spielt wie du“
+msgid "hält %d Felder Abstand"
+msgstr "keeps %d tiles away"
+
+msgid "weicht am liebsten %s aus"
+msgstr "likes to dodge %s"
+
+msgid "nach links"
+msgstr "left"
+
+msgid "nach rechts"
+msgstr "right"
+
+msgid "nach hinten"
+msgstr "back"
+
+msgid "%d Sprünge und Tumble je Minute"
+msgstr "%d jumps and tumbles per minute"
+
+msgid "kämpft auf den Wällen"
+msgstr "fights on the walls"
+
+#. hangar.gd
+msgid "HANGAR DES TECHNOCLAN"
+msgstr "TECHNOCLAN HANGAR"
+
+msgid "Noch niemand."
+msgstr "No one yet."
+
+msgid "Wer dich in Befehl 24 ärgert, verdient sich hier einen Namen."
+msgstr "Whoever gives you trouble in Order 24 earns a name here."
+
+msgid "Oberkommando"
+msgstr "High Command"
+
+msgid "Akten"
+msgstr "Files"
+
+msgid "Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück"
+msgstr "Click a figure or pick with the arrow keys · Esc back"
+
+msgid "Klick: überspringen"
+msgstr "Click: skip"
+
+msgid "Blatt anklicken oder ↑ ↓ · Esc zurück"
+msgstr "Click a sheet or ↑ ↓ · Esc back"
+
+#. Steckbrief: Beschriftungen (Kennungen, übersetzt beim Zeichnen)
+msgid "Gelernt von dir"
+msgstr "Learned from You"
+
+msgid "Spielt wie du"
+msgstr "Plays like You"
+
+msgid "Stärke"
+msgstr "Strength"
+
+msgid "Schwäche"
+msgstr "Weakness"
+
+msgid "Titel"
+msgstr "Titles"
+
+msgid "Vergeltung"
+msgstr "Payback"
+
+msgid "kopiert %s"
+msgstr "copies %s"
+
+msgid "%s degradiert"
+msgstr "%s demoted"
+
+msgid "DEGRADIERT"
+msgstr "DEMOTED"
+
+msgid "NEU GESUCHT"
+msgstr "NEWLY WANTED"
+
+msgid "Rang %d → %d"
+msgstr "Rank %d → %d"
+
+#. hangar_tafeln.gd
+msgid "degradiert"
+msgstr "demoted"
+
+msgid "‚%s‘"
+msgstr "\"%s\""
+
+msgid "Rang %d"
+msgstr "Rank %d"
+
+msgid "Ein Neuer hat seinen Platz in der Liste."
+msgstr "A rookie took his place on the list."
+
+msgid "GESUCHT"
+msgstr "WANTED"
+
+msgid "Chronik"
+msgstr "Chronicle"
+
+msgid "von dir kampfunfähig geschossen"
+msgstr "incapacitated by you"
+
+msgid "von dir abgeschaut: %s"
+msgstr "copied from you: %s"
+
+msgid "Im Duell setzt er deine eigene Waffe gegen dich ein."
+msgstr "In a duel he turns your own weapon against you."
+
+msgid "Dich erwartet: %s."
+msgstr "Expect: %s."
+
+msgid "Legt an und hält %d s Dauerfeuer in einen festen Kegel. Darin bist du %d %% langsamer."
+msgstr "Takes aim and holds %d s of sustained fire in a fixed cone. Inside it you are %d%% slower."
+
+msgid "Ruft und rennt %d s lang mit doppeltem Tempo auf dich zu, dann eine Salve aus nächster Nähe mit doppeltem Schaden."
+msgstr "Shouts and rushes at you for %d s at double speed, then a point-blank volley with double damage."
+
+msgid "Zielt mit einem orangen Strahl. Trifft er, kennen alle Trupps %d s lang deinen Ort."
+msgstr "Aims an orange beam. If it hits, all squads know your position for %d s."
+
+msgid "Lädt sichtbar auf, dann geht sein Schuss durch genau einen Erdwall."
+msgstr "Visibly charges up, then his shot goes through exactly one wall."
+
+msgid "Legt dir ein Brandfeld in den Laufweg. Ein Kreis am Boden warnt %d s vorher."
+msgstr "Puts a Fire Field in your path. A circle on the ground warns %d s ahead."
+
+msgid "Wirft Plasma im hohen Bogen über den Wall in deine Deckung. Dort brennt es %d s."
+msgstr "Lobs plasma high over the wall into your cover. It burns there for %d s."
+
+msgid "%s. Er %s."
+msgstr "%s. He %s."
+
+msgid "AKTEN · BEFEHL 24"
+msgstr "FILES · ORDER 24"
+
+msgid "Feldbeförderung"
+msgstr "Field Promotion"
+
+msgid "Wenn du "
+msgstr "If you "
+
+msgid "Du "
+msgstr "You "
+
+msgid ": er "
+msgstr ", he "
+
+msgid ". Er "
+msgstr ". He "
+
+msgid "Trägt gerade: %s"
+msgstr "Currently has: %s"
+
+#. order24.gd – Meldungen (Farbregel: „Kein …“/„Hier ist kein“/„Zu weit“ rot → „No “/„There's no“/„Too far“; „gesprengt“ → „blown up“)
+msgid "Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d."
+msgstr "Shock pulse: %d rings and all XP gone, back from level %d to level %d."
+
+msgid "Befehl 24: Der Technoclan hat sich gegen dich gewandt. Übersteh %d Minuten."
+msgstr "Order 24: the Technoclan has turned against you. Survive %d minutes."
+
+msgid "Stellung geleert"
+msgstr "Post cleared"
+
+msgid "Fabrik zerstört"
+msgstr "Factory wrecked"
+
+msgid "Turmkern zerschossen – der Turm schweigt, bis ein Pilot ihn repariert."
+msgstr "Tower core shot out. The tower stays silent until a pilot repairs it."
+
+msgid "Sprengladung aufgenommen (%d/%d) – [C] auf einen Erdwall."
+msgstr "Explosive Charge picked up (%d/%d). [C] on a wall."
+
+msgid "Keine Sprengladung – gefallene Truppen lassen manchmal eine fallen."
+msgstr "No charge. Fallen troops sometimes drop one."
+
+msgid "Kein Erdwall vor dir – stell dich direkt davor."
+msgstr "No wall in front of you. Stand right before it."
+
+msgid "Der Schild schützt diesen Erdwall."
+msgstr "The shield protects this wall."
+
+msgid "Die Lichtwand hält diesen Wall – im Kampfplatz wird nicht gesprengt."
+msgstr "The light wall holds this wall. No blasting in the battleground."
+
+msgid "Hier tickt schon eine Ladung."
+msgstr "A charge is ticking here already."
+
+msgid "Sprengladung gesetzt – %d s!"
+msgstr "Charge set, %d s!"
+
+msgid "Erdwall gesprengt"
+msgstr "Wall blown up"
+
+msgid "Sabotage abgebrochen – %s."
+msgstr "Sabotage aborted: %s."
+
+msgid "zu weit weg"
+msgstr "too far away"
+
+msgid "[F] losgelassen"
+msgstr "[F] released"
+
+msgid "Fabrik sabotiert (%d s lahm)"
+msgstr "Factory sabotaged (%d s down)"
+
+msgid "Fabrik sabotiert – lahm, bis ein Pilot sie repariert"
+msgstr "Factory sabotaged, down until a pilot repairs it"
+
+msgid "FABRIK LAHMGELEGT"
+msgstr "FACTORY SHUT DOWN"
+
+msgid "%s: kein Nachschub"
+msgstr "%s: no supplies"
+
+msgid "Lager"
+msgstr "Camp"
+
+msgid "Ein Pilot des Technoclans ist auf dem Weg zur sabotierten Fabrik."
+msgstr "A Technoclan pilot is on the way to the sabotaged factory."
+
+#. Phasenzeile (Jagd, Sabotage, Überläufer stehen in brakk.po)
+msgid "Flucht · zum Myriaden-HQ im Westen"
+msgstr "Escape · to the Myriaden HQ in the west"
+
+msgid "Jagd · Myriaden-HQ gefallen"
+msgstr "Hunt · Myriaden HQ fallen"
+
+msgid "HQ %d %%"
+msgstr "HQ %d%%"
+
+msgid "Elitetrupp"
+msgstr "Elite Squad"
+
+msgid "Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung."
+msgstr "Escape: run to the Myriaden HQ in the west. A Ring Terminal, Med Kit and an Explosive Charge wait there."
+
+msgid "Die Verteidigung steht – sabotiere Fabriken"
+msgstr "The defense stands. Sabotage factories"
+
+msgid "Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), Erdwälle mit [C] sprengen, Turmkerne zerschießen."
+msgstr "Sabotage: hold [F] at the back of a factory (red stripe on the ground), blast walls with [C], shoot tower cores."
+
+msgid "BEFEHL 24 · STUFE 2"
+msgstr "ORDER 24 · LEVEL 2"
+
+msgid "„Findet ihn.“"
+msgstr "\"Find him.\""
+
+msgid "Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“"
+msgstr "Sonde 7: \"Order 24, level 2. Find him.\""
+
+msgid "Ein Elitetrupp verlässt den Schild (%d)."
+msgstr "An Elite Squad leaves the shield (%d)."
+
+msgid "Jagdtrupps verlassen den Schild (%d in %d Trupps)."
+msgstr "Hunter squads leave the shield (%d in %d squads)."
+
+msgid "Ein Jagdtrupp verlässt den Schild (%d)."
+msgstr "A hunter squad leaves the shield (%d)."
+
+msgid "Der Technoclan hat ein neues Lager errichtet."
+msgstr "The Technoclan has set up a new camp."
+
+#. Funk über Verrat24
+msgid "Moment … was treiben die da am Myriaden-HQ?"
+msgstr "Wait … what are they doing at the Myriaden HQ?"
+
+msgid "Nehmen die es ein, ist meine letzte Zuflucht weg. Das lasse ich nicht zu."
+msgstr "If they take it, my last refuge is gone. I won't allow that."
+
+msgid "Das Lichtterminal im Myriaden-HQ läuft noch – gerade so. Mit Gold hole ich mir hier Ringe: [F] am HQ."
+msgstr "The Light Terminal in the Myriaden HQ still runs, barely. Gold gets me rings here: [F] at the HQ."
+
+msgid "Und der Heilturm daneben hat auch noch nicht den Geist aufgegeben. Hier kann ich kurz durchatmen."
+msgstr "And the Heal Tower next to it hasn't given up the ghost either. I can catch my breath here."
+
+msgid "Sonde 7: „Sie nehmen dein HQ. Beweg dich.“"
+msgstr "Sonde 7: \"They're taking your HQ. Move.\""
+
+msgid "Der Technoclan hat das Myriaden-HQ besetzt – die Fabriken stehen still. Stell dich hin und hol es zurück!"
+msgstr "The Technoclan has taken the Myriaden HQ. The factories are idle. Get in there and take it back!"
+
+msgid "MYRIADEN-HQ GEFALLEN"
+msgstr "MYRIADEN HQ FALLEN"
+
+msgid "Zweiter Schild – Ringterminal und Med-Kits verloren"
+msgstr "Second shield. Ring Terminal and Med Kits gone"
+
+msgid "Das Myriaden-HQ ist gefallen: zweiter Schild, das Ringterminal ist unerreichbar. Med-Kits gibt es nur noch verstreut."
+msgstr "The Myriaden HQ has fallen: second shield, the Ring Terminal is out of reach. Med Kits are only scattered now."
+
+msgid "Irgendwo hinter den Wällen liegt ein Med-Kit."
+msgstr "A Med Kit lies somewhere behind the walls."
+
+msgid "Med-Kit: +%d %% Leben"
+msgstr "Med Kit: +%d%% HP"
+
+#. Überläufer: Myriaden-Fabriken
+msgid "%s × %s je Zyklus"
+msgstr "%s × %s per cycle"
+
+msgid "1 %s alle %s Zyklen"
+msgstr "1 %s every %s cycles"
+
+msgid "Das Myriaden-HQ ist besetzt – erst zurückerobern."
+msgstr "The Myriaden HQ is occupied. Retake it first."
+
+msgid "Myriaden-Fabriken nur in der Zone am Myriaden-HQ (ganz links)."
+msgstr "Myriaden factories only in the zone at the Myriaden HQ (far left)."
+
+msgid "Hier ist kein Platz."
+msgstr "There's no room here."
+
+msgid "Zu weit weg – geh näher heran."
+msgstr "Too far away. Get closer."
+
+msgid "Zu wenig Gold: %d nötig."
+msgstr "You need %d gold."
+
+msgid "Myriaden-Fabrik gebaut (−%d): %s.%s"
+msgstr "Myriaden factory built (−%d): %s.%s"
+
+msgid " Mit [C] ein Ringfeld darüber werfen, dann baut sie die Einheit des Rings."
+msgstr " Throw a Ring Field over it with [C] and it builds the ring's unit."
+
+#. Lichtmenü und HUD
+msgid "LICHTMENÜ · NEU FÜR DEN ÜBERLÄUFER"
+msgstr "LIGHT MENU · NEW FOR THE DEFECTOR"
+
+msgid "Myriaden-Fabrik bauen (%d) – nur in der Zone am Myriaden-HQ"
+msgstr "Build Myriaden factory (%d), only in the Myriaden HQ zone"
+
+msgid "Ringfeld werfen – der Ring bestimmt, welche Myriaden die Fabrik schickt"
+msgstr "Throw a Ring Field: the ring decides which Myriaden the factory sends"
+
+msgid "alle %d s zieht eine Welle über die Checkpoints zur Technoclan-Basis"
+msgstr "every %d s a wave marches over the checkpoints to the Technoclan base"
+
+msgid "[F] am Checkpoint halten, dann beide %d s halten – der Schild des Technoclan-HQ fällt"
+msgstr "Hold [F] at a checkpoint, then hold both for %d s. The Technoclan HQ shield falls"
+
+msgid "MYRIADEN · Zone links"
+msgstr "MYRIADEN · left zone"
+
+msgid "[1] Fabrik  %d   (%d stehen)"
+msgstr "[1] Factory  %d   (%d built)"
+
+msgid "[C] Ringfeld: der Ring bestimmt die Einheit"
+msgstr "[C] Ring Field: the ring decides the unit"
+
+msgid "ohne Feld → %s"
+msgstr "no field → %s"
+
+msgid "SPRENGLADUNGEN [C]"
+msgstr "CHARGES [C]"
+
+msgid "In Deckung"
+msgstr "In Cover"
+
+msgid "MARKIERT – alle Trupps wissen, wo du bist (%d s)"
+msgstr "MARKED: all squads know where you are (%d s)"
+
+msgid "Unterdrückungsfeuer – raus aus dem Kegel!"
+msgstr "Suppressing fire, get out of the cone!"
+
+msgid "ANVISIERT"
+msgstr "TARGETED"
+
+msgid "Lichtsäule über dir – raus aus dem Kreis!"
+msgstr "Light Pillar above you, get out of the circle!"
+
+msgid "Gebremst – Vergeltung mit dem Gelring"
+msgstr "Slowed: payback with the Gel Ring"
+
+msgid "Markiert – sein nächster Treffer sitzt härter"
+msgstr "Marked: his next hit lands harder"
+
+msgid "Sprengladung: %d s"
+msgstr "Charge: %d s"
+
+msgid "Sabotage – [F] halten"
+msgstr "Sabotage: hold [F]"
+
+msgid "Technoclan am Checkpoint – erst freikämpfen"
+msgstr "Technoclan at the checkpoint, fight them off first"
+
+msgid "Checkpoint – [F] halten"
+msgstr "Checkpoint: hold [F]"
+
+msgid "[F] halten: Checkpoint für die Myriaden"
+msgstr "Hold [F]: checkpoint for the Myriaden"
+
+msgid "[F] halten: Fabrik sabotieren"
+msgstr "Hold [F]: sabotage factory"
+
+msgid "[C] Sprengladung setzen"
+msgstr "[C] Plant charge"
+
+msgid "[E] halten – endgültig ausschalten"
+msgstr "Hold [E]: take out for good"
+
+msgid "%s · Bergung in %s s – heran!"
+msgstr "%s · extraction in %s s, get there!"
+
+#. Bericht (gespeichert deutsch; BrakkSieg übersetzt Kopf, Titel und Höhepunkte bei der Anzeige)
+msgid "ÜBERLÄUFER · BEFEHL 24 GEBROCHEN"
+msgstr "DEFECTOR · ORDER 24 BROKEN"
+
+msgid "BEFEHL 24 ÜBERSTANDEN"
+msgstr "ORDER 24 SURVIVED"
+
+msgid "GEFALLEN · %s ÜBERLEBT"
+msgstr "FALLEN · SURVIVED %s"
+
+msgid "Das Technoclan-HQ ist gefallen – nach %s."
+msgstr "The Technoclan HQ has fallen, after %s."
+
+msgid "%s gegen den Technoclan überstanden."
+msgstr "Survived %s against the Technoclan."
+
+msgid "Saboteur"
+msgstr "Saboteur"
+
+msgid "Geist"
+msgstr "Ghost"
+
+msgid "Berserker"
+msgstr "Berserker"
+
+msgid "%d Fabriken zerstört oder sabotiert, %d Erdwälle gesprengt"
+msgstr "%d factories wrecked or sabotaged, %d walls blown up"
+
+msgid "%d %% der Zeit in Deckung, nur %d Kills"
+msgstr "%d%% of the time in cover, only %d kills"
+
+msgid "%d Technoclan-Truppen ausgeschaltet"
+msgstr "%d Technoclan troops taken out"
+
+msgid "Überlebt"
+msgstr "Survived"
+
+msgid "Fabriken zerstört / sabotiert"
+msgstr "Factories wrecked / sabotaged"
+
+msgid "Kills"
+msgstr "Kills"
+
+msgid "Erdwälle gesprengt · in Deckung"
+msgstr "Walls blown up · in cover"
+
+msgid "Überläufer: Myriaden-Fabriken"
+msgstr "Defector: Myriaden factories"
+
+#. Höhepunkt-Werte des Berichts („0:08 von 5:00“, „3 · 40 %“), abgeglichen in BrakkSieg.bericht_satz
+msgctxt "zeit"
+msgid "%s von %s"
+msgstr "%s of %s"
+
+msgid "%d · %d %%"
+msgstr "%d · %d%%"

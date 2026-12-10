@@ -149,19 +149,19 @@ static func speichere_datei(kname: String, d: Dictionary) -> bool:
 ## (leer = ging nicht; `grund` bekommt dann den Grund).
 static func importiere(pfad: String, grund: Array) -> String:
 	if not pfad.to_lower().ends_with(".json"):
-		grund.append("Nur .json-Dateien (Export aus dem Szenario-Editor).")
+		grund.append(Sprache.t("Nur .json-Dateien (Export aus dem Szenario-Editor)."))
 		return ""
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
 	if not (d is Dictionary):
-		grund.append("Die Datei ist keine Karte.")
+		grund.append(Sprache.t("Die Datei ist keine Karte."))
 		return ""
 	var fehler := Werte.karte_gueltig(d)
 	if fehler != "":
-		grund.append("Die Karte lässt sich nicht laden: " + fehler)
+		grund.append(Sprache.t("Die Karte lässt sich nicht laden: %s") % fehler)
 		return ""
 	var kname := freier_name(str((d as Dictionary).get("name", "import")))
 	if not speichere_datei(kname, d):
-		grund.append("Speichern ging nicht.")
+		grund.append(Sprache.t("Speichern ging nicht."))
 		return ""
 	return kname
 
@@ -223,7 +223,7 @@ func einrichten(s: Node) -> void:
 	lb.visible = false
 	spiel.get_window().files_dropped.connect(_dateien_fallen)
 	_stand_merken = datei != ""   # im ersten Bild den geladenen Stand als „gespeichert“ merken
-	spiel.melde("Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.", 8.0)
+	spiel.melde(tr("Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert."), 8.0)
 
 
 func _exit_tree() -> void:
@@ -288,7 +288,7 @@ const SPIELARTEN := [["normal", "Verteidigung", "Draufsicht wie „Spielen“: F
 
 func _baue_leiste(l: ModLeiste) -> void:
 	l.breite = LEISTE_B
-	l.kopf("Szenario-Bauer · " + str(entwurf.get("name", "")).left(20), _leiste_umschalten)
+	l.kopf(tr("Szenario-Bauer · %s") % str(entwurf.get("name", "")).left(20), _leiste_umschalten)
 	var schritte: Array = []
 	for e: Array in SCHRITTE:
 		var fertig := false
@@ -297,7 +297,7 @@ func _baue_leiste(l: ModLeiste) -> void:
 				fertig = _ok_wege()
 			"fertig":
 				fertig = datei != "" and not _ungespeichert()
-		schritte.append([e[0], e[1], fertig])
+		schritte.append([e[0], tr(str(e[1])), fertig])
 	l.reiter(schritte, _reiter, _zeige_reiter)
 	match _reiter:
 		"spielart":
@@ -322,6 +322,16 @@ func _baue_fuss(l: ModLeiste) -> void:
 	l.knoepfe([[tr("Rückgängig"), _zuruck, Stil.LEUCHT if not _rueckgaengig.is_empty() else Stil.TEXT_BLASS], [tr("Testen"), _testen, Stil.GOLD], [tr("Speichern") + ("*" if _ungespeichert() else ""), _speichern]])
 
 
+## Chips-Liste mit übersetzter Beschriftung (Feld 1); die Tabellen selbst bleiben deutsch.
+func _tr_liste(liste: Array) -> Array:
+	var aus: Array = []
+	for e: Array in liste:
+		var k := e.duplicate()
+		k[1] = tr(str(k[1]))
+		aus.append(k)
+	return aus
+
+
 func _zeige_reiter(r: String) -> void:
 	Ton.spiele(self, "reiter")
 	_reiter = r
@@ -340,7 +350,7 @@ func _leiste_spielart(l: ModLeiste) -> void:
 	l.abschnitt(tr("Was willst du bauen?"))
 	var m := _modus()
 	for sa: Array in SPIELARTEN:
-		l.wahl(str(sa[1]), str(sa[2]), str(sa[3]), m == sa[0], _setze_spielart.bind(str(sa[0])), LICHT_FARBE if sa[0] == "normal" else Stil.KUPFER)
+		l.wahl(tr(str(sa[1])), tr(str(sa[2])), str(sa[3]), m == sa[0], _setze_spielart.bind(str(sa[0])), LICHT_FARBE if sa[0] == "normal" else Stil.KUPFER)
 	if m != "rogue":
 		l.abschnitt(tr("Kartengröße"))
 		var liste: Array = []
@@ -359,7 +369,10 @@ func _leiste_spielart(l: ModLeiste) -> void:
 		l.text(tr("Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:"))
 		for kn: String in vorlagen:
 			var k := Werte.karten_daten(kn)
-			l.kachel(str(k.get("name", kn)), _satz(k), kurzzeilen(k), _frage_vorlage.bind(kn))
+			var kt := k.duplicate()   # mitgelieferte Vorlage: Name und Beschreibung übersetzt (eigene Karten nicht)
+			kt["name"] = tr(str(k.get("name", kn)))
+			kt["beschreibung"] = tr(str(k.get("beschreibung", ""))) if str(k.get("beschreibung", "")) != "" else ""
+			l.kachel(str(kt["name"]), _satz(kt), kurzzeilen(k), _frage_vorlage.bind(kn))
 	var eigene := Werte.eigene_karten()
 	if not eigene.is_empty():
 		l.abschnitt(tr("Weiterbauen"), Stil.GOLD)
@@ -396,24 +409,24 @@ func _setze_spielart(m: String) -> void:
 
 func _leiste_karte(l: ModLeiste) -> void:
 	l.abschnitt(tr("Wege und Ziele"))
-	l.chips(WEG_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
-	l.chips([[true, "Basis fest"], [false, "Basis zufällig"]], bool(entwurf.get("basis_fest", false)), func(f: bool) -> void:
+	l.chips(_tr_liste(WEG_WERKZEUGE), _werkzeug, func(w: String) -> void: _werkzeug = w)
+	l.chips([[true, tr("Basis fest")], [false, tr("Basis zufällig")]], bool(entwurf.get("basis_fest", false)), func(f: bool) -> void:
 		entwurf["basis_fest"] = f
 		_geaendert())
-	l.chips([[true, "Checkpoints fest"], [false, "Checkpoint-Bereich"]], bool(entwurf.get("checkpoints_fest", false)), func(f: bool) -> void:
+	l.chips([[true, tr("Checkpoints fest")], [false, tr("Checkpoint-Bereich")]], bool(entwurf.get("checkpoints_fest", false)), func(f: bool) -> void:
 		entwurf["checkpoints_fest"] = f
 		_geaendert())
 	l.abschnitt(tr("Gelände"))
-	l.chips(GELAENDE_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
+	l.chips(_tr_liste(GELAENDE_WERKZEUGE), _werkzeug, func(w: String) -> void: _werkzeug = w)
 	if l.klappe(tr("Gelände mit Wirkung"), _boden_offen or BODEN_FARBEN.has(_werkzeug), func() -> void: _boden_offen = not _boden_offen):
 		var bw: Array = []
 		for b: Array in BODEN_WERKZEUGE:
-			bw.append([b[0], b[1], BODEN_FARBEN.get(b[0], Color.WHITE)])
+			bw.append([b[0], tr(str(b[1])), BODEN_FARBEN.get(b[0], Color.WHITE)])
 		l.chips(bw, _werkzeug, func(w: String) -> void: _werkzeug = w)
 	l.abschnitt(tr("Vorgebaut"))
 	var aus: Array = [] if str(entwurf["regeln"].get("herausforderung", "")) == "mauern_fest" else ["fest"]
-	l.chips(BAU_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w, Callable(), aus)
-	l.text(str(TIPPS.get(_werkzeug, "")) + (" " + tr("(Wirkt nur mit der Herausforderung „Mauern fest“ – Schritt 3.)") if _werkzeug == "fest" and not aus.is_empty() else ""), Stil.TEXT)
+	l.chips(_tr_liste(BAU_WERKZEUGE), _werkzeug, func(w: String) -> void: _werkzeug = w, Callable(), aus)
+	l.text(tr(str(TIPPS.get(_werkzeug, ""))) + (" " + tr("(Wirkt nur mit der Herausforderung „Mauern fest“ – Schritt 3.)") if _werkzeug == "fest" and not aus.is_empty() else ""), Stil.TEXT)
 	l.trenner()
 	l.schalter(tr("Symmetrie-Pinsel (oben = unten)"), _symmetrie, func() -> void: _symmetrie = not _symmetrie)
 	l.schalter(tr("Wirkungen auf der Karte zeigen"), _ueberlagerung, func() -> void: _ueberlagerung = not _ueberlagerung)
@@ -432,28 +445,28 @@ func _leiste_regeln(l: ModLeiste) -> void:
 		l.abschnitt(tr("Ziel"))
 		l.text(tr("Befehl 24: Brakk muss allein überleben. Dauer und Jagd stehen unter Härte bzw. Feintuning."), Stil.TEXT)
 		l.abschnitt(tr("Start"))
-		_zahl(l, r, "start_budget", "Gold zu Beginn", 50, 0, 99990, {"start_budget": 0})
+		_zahl(l, r, "start_budget", tr("Gold zu Beginn"), 50, 0, 99990, {"start_budget": 0})
 		_leiste_haerte(l)
 		return
 	l.abschnitt(tr("Ziel und Ablauf"))
 	var ziele: Array = []
 	for z: Array in Werte.ZIELE:
-		ziele.append([z[0], z[1]])
+		ziele.append([z[0], tr(str(z[1]))])
 	var ziel := str(r.get("ziel", "gegenangriff"))
 	l.chips(ziele, ziel, func(z: String) -> void:
 		r["ziel"] = z
 		_geaendert())
-	l.text(Werte.ziel_text(ziel))
+	l.text(tr(Werte.ziel_text(ziel)))
 	if ziel != "endlos":
 		var runden: Array = []
 		for n: int in RUNDEN:
-			runden.append([n, "%d Runden" % n])
+			runden.append([n, tr("%d Runden") % n])
 		l.chips(runden, int(r.get("runden", Werte.STANDARD_RUNDEN)), func(n: int) -> void:
 			r["runden"] = n
 			_geaendert())
 	var zeiten: Array = []
 	for sek: int in Werte.BAUZEITEN:
-		zeiten.append([sek, "Bauzeit frei" if sek == 0 else "%d s Bauzeit" % sek])
+		zeiten.append([sek, tr("Bauzeit frei") if sek == 0 else tr("%d s Bauzeit") % sek])
 	l.chips(zeiten, int(r.get("bauzeit", 0)), func(sek: int) -> void:
 		r["bauzeit"] = sek
 		_geaendert())
@@ -476,15 +489,15 @@ func _leiste_regeln(l: ModLeiste) -> void:
 		_geaendert())
 	var stufen: Array = []
 	for pz: int in Werte.MAUER_LEBEN_STUFEN:
-		stufen.append([pz, "Wälle %d %%" % pz])
+		stufen.append([pz, tr("Wälle %d %%") % pz])
 	l.chips(stufen, int(r.get("mauer_leben", 100)), func(pz: int) -> void:
 		r["mauer_leben"] = pz
 		_geaendert())
 	l.abschnitt(tr("Erlaubt"))
 	if _modus() == "normal":
-		var af: Array = [["", "Anführer frei"]]
+		var af: Array = [["", tr("Anführer frei")]]
 		for a: Dictionary in Anfuehrer.LISTE:
-			af.append([a["id"], a["name"]])
+			af.append([a["id"], tr(str(a["name"]))])
 		l.chips(af, str(r.get("anfuehrer", "")), func(id: String) -> void:
 			r["anfuehrer"] = id
 			_geaendert())
@@ -495,7 +508,7 @@ func _leiste_regeln(l: ModLeiste) -> void:
 	var gesperrt: Dictionary = r.get("bauten", {})
 	for typ: int in spiel.BAUTEN:
 		var e: Array = spiel.BAUTEN[typ]
-		bauten.append([e[0], e[1]])
+		bauten.append([e[0], tr(str(e[1]))])
 		if bool(gesperrt.get(e[0], true)):
 			an.append(e[0])
 	l.text(tr("Bauten (Klick schaltet):"))
@@ -510,7 +523,7 @@ func _leiste_regeln(l: ModLeiste) -> void:
 	l.text(tr("Herausforderung:"))
 	var hf: Array = []
 	for h: Array in Werte.HERAUSFORDERUNGEN:
-		hf.append([h[0], h[1]])
+		hf.append([h[0], tr(str(h[1]))])
 	l.chips(hf, str(r.get("herausforderung", "")), func(h: String) -> void:
 		r["herausforderung"] = h
 		_geaendert())
@@ -542,7 +555,7 @@ const HAERTE_TEXT := {"leicht": "Gegner schwächer, mehr Geld – zum Ausprobier
 func _leiste_haerte(l: ModLeiste) -> void:
 	l.abschnitt(tr("Härte"), Stil.GOLD)
 	var h := haerte_von(entwurf)
-	l.chips(HAERTE, h, _setze_haerte)
+	l.chips(_tr_liste(HAERTE), h, _setze_haerte)
 	l.text(tr(str(HAERTE_TEXT.get(h, ""))))
 	if l.klappe(tr("Feintuning (alle Zahlen)"), _feintuning, func() -> void: _feintuning = not _feintuning):
 		if _modus() != "rogue":
@@ -616,7 +629,7 @@ func _feintuning_mods(l: ModLeiste) -> void:
 		var schl: String = m[0]
 		var wert: float = float(mods.get(schl, m[3]))
 		var text := ("%d %%" % roundi(wert)) if m[2] == "%" else (("+" if wert >= 0.0 else "") + ("%s" % wert).trim_suffix(".0"))
-		l.zeile(str(m[1]), text, func(d: int) -> void:
+		l.zeile(tr(str(m[1])), text, func(d: int) -> void:
 			var mm: Dictionary = r.get("mods", {})
 			var neu := clampf(float(mm.get(schl, m[3])) + ModLeiste.schritt(d) * float(m[6]), float(m[4]), float(m[5]))
 			if is_equal_approx(neu, float(m[3])):
@@ -640,7 +653,7 @@ func _leiste_wellen(l: ModLeiste) -> void:
 	l.abschnitt(tr("Wellenstil"))
 	var stile: Array = []
 	for st: Array in Werte.WELLENSTILE:
-		stile.append([st[0], st[1]])
+		stile.append([st[0], tr(str(st[1]))])
 	var stil := str(r.get("wellenstil", ""))
 	l.chips(stile, stil, func(st: String) -> void:
 		if st == "":
@@ -648,7 +661,7 @@ func _leiste_wellen(l: ModLeiste) -> void:
 		else:
 			r["wellenstil"] = st
 		_geaendert())
-	l.text(Werte.wellenstil_text(stil) + (" " + tr("Im Brakk-Modus kommen die Trupps zusätzlich gebündelt.") if _modus() == "brakk" else ""), Stil.TEXT)
+	l.text(tr(Werte.wellenstil_text(stil)) + (" " + tr("Im Brakk-Modus kommen die Trupps zusätzlich gebündelt.") if _modus() == "brakk" else ""), Stil.TEXT)
 	l.abschnitt(tr("Eigene Wellen je Runde"))
 	var letzte := int(r.get("runden", Werte.STANDARD_RUNDEN))
 	_runde = clampi(_runde, 1, letzte)
@@ -659,7 +672,7 @@ func _leiste_wellen(l: ModLeiste) -> void:
 	if eigen:
 		l.text(tr("Eigene Welle:") + " " + Phantom.plan_text(_plaene[_runde]), Stil.TEXT)
 	else:
-		l.text(tr("Ohne eigenen Plan: entworfene Welle „%s“ mit dem Wellenstil.") % str(Werte.wellen_plan(_runde)["name"]))
+		l.text(tr("Ohne eigenen Plan: entworfene Welle „%s“ mit dem Wellenstil.") % tr(str(Werte.wellen_plan(_runde)["name"])))
 	if _runde == letzte and str(r.get("ziel", "gegenangriff")) == "gegenangriff":
 		l.text(tr("Letzte Runde: Nach der Welle fällt der Schild – Gegenangriff, die Welle läuft in Schleife."), Stil.KUPFER)
 	l.knoepfe([[tr("Planer zeigen"), _zeige_plan], [tr("Plan löschen"), _loesche_plan, Stil.WARN]])
@@ -680,8 +693,8 @@ func _leiste_wellen(l: ModLeiste) -> void:
 func _leiste_fertig(l: ModLeiste) -> void:
 	var r: Dictionary = entwurf["regeln"]
 	l.abschnitt(tr("Name und Texte"))
-	l.knopf(tr("Name:") + " " + str(entwurf.get("name", "")).left(26), _bearbeite_text.bind("name", "Name des Szenarios", false))
-	l.knoepfe([[tr("Beschreibung"), _bearbeite_text.bind("beschreibung", "Beschreibung (steht in der Kartenwahl)", true)], [tr("Einführung"), _bearbeite_text.bind("einfuehrung", "Einführung (Funkspruch zu Spielbeginn)", true)]])
+	l.knopf(tr("Name:") + " " + str(entwurf.get("name", "")).left(26), _bearbeite_text.bind("name", tr("Name des Szenarios"), false))
+	l.knoepfe([[tr("Beschreibung"), _bearbeite_text.bind("beschreibung", tr("Beschreibung (steht in der Kartenwahl)"), true)], [tr("Einführung"), _bearbeite_text.bind("einfuehrung", tr("Einführung (Funkspruch zu Spielbeginn)"), true)]])
 	l.abschnitt(tr("Einschätzung"))
 	var s := schaetze(entwurf)
 	l.sterne(tr("Schwierigkeit (geschätzt)"), int(s[0]), 5, " · ".join(s[1]) if not (s[1] as Array).is_empty() else tr("wie das normale Spiel"))
@@ -725,8 +738,8 @@ func _werkzeug_kurz() -> String:
 	var name := _werkzeug
 	for e: Array in WERKZEUGE + BODEN_WERKZEUGE:
 		if e[0] == _werkzeug:
-			name = str(e[1])
-	var tipp := str(TIPPS.get(_werkzeug, ""))
+			name = tr(str(e[1]))
+	var tipp := tr(str(TIPPS.get(_werkzeug, "")))
 	var punkt := tipp.find(": ")
 	var kurz := tipp.substr(punkt + 2) if punkt > 0 else ""
 	var ende := kurz.find(".")
@@ -744,31 +757,31 @@ static func schaetze(k: Dictionary) -> Array:
 	if str(r.get("modus", "")) == "rogue":
 		var hr := haerte_von(k)
 		p = {"leicht": 2.0, "normal": 3.0, "hart": 4.0, "albtraum": 5.0}.get(hr, 3.0)
-		return [clampi(roundi(p), 1, 5), ["Härte " + hr] if hr != "normal" else []]
+		return [clampi(roundi(p), 1, 5), [Sprache.t("Härte %s") % Sprache.t(hr, "haerte")] if hr != "normal" else []]
 	var budget := float(r.get("start_budget", Werte.STANDARD_BUDGET))
 	if budget < Werte.STANDARD_BUDGET * 0.7:
 		p += 0.5
-		gruende.append("wenig Startgeld")
+		gruende.append(Sprache.t("wenig Startgeld"))
 	elif budget > Werte.STANDARD_BUDGET * 3.0:
 		p -= 0.5
-		gruende.append("viel Startgeld")
+		gruende.append(Sprache.t("viel Startgeld"))
 	var leben := float(r.get("start_leben", Werte.STANDARD_LEBEN))
 	if leben < Werte.STANDARD_LEBEN * 0.67:
 		p += 0.5
-		gruende.append("wenig Leben")
+		gruende.append(Sprache.t("wenig Leben"))
 	elif leben > Werte.STANDARD_LEBEN * 1.6:
 		p -= 0.5
-		gruende.append("viele Leben")
+		gruende.append(Sprache.t("viele Leben"))
 	if not bool(r.get("einkommen", true)):
 		p += 1.0
-		gruende.append("kein Einkommen")
+		gruende.append(Sprache.t("kein Einkommen"))
 	var mods: Dictionary = r.get("mods", {}) if r.get("mods", {}) is Dictionary else {}
 	var gegner := (float(mods.get("gegner_leben", 100.0)) + float(mods.get("gegner_schaden", 100.0)) + float(mods.get("gegner_tempo", 100.0))) / 300.0
 	var eigen := (float(mods.get("truppen_schaden", 100.0)) + float(mods.get("turm_schaden", 100.0)) + float(mods.get("truppen_leben", 100.0))) / 300.0
 	var verh := gegner / maxf(0.25, eigen) * (100.0 / maxf(10.0, float(mods.get("einkommen", 100.0)))) ** 0.5
 	if verh > 1.05 or verh < 0.95:
 		p += clampf((verh - 1.0) * 3.0, -1.5, 2.0)
-		gruende.append("Gegner zäher" if verh > 1.0 else "Gegner schwächer")
+		gruende.append(Sprache.t("Gegner zäher") if verh > 1.0 else Sprache.t("Gegner schwächer"))
 	var gesperrt := 0
 	var b: Variant = r.get("bauten", {})
 	if b is Dictionary:
@@ -777,29 +790,29 @@ static func schaetze(k: Dictionary) -> Array:
 				gesperrt += 1
 	if gesperrt >= 2:
 		p += 0.5
-		gruende.append("%d Bauten gesperrt" % gesperrt)
+		gruende.append(Sprache.t("%d Bauten gesperrt") % gesperrt)
 	var hf := str(r.get("herausforderung", ""))
 	if hf in ["doppelt", "keine_fabriken"]:
 		p += 0.5
 		gruende.append(Werte.herausforderung_name(hf))
 	elif hf == "elitewellen":
 		p += 1.0
-		gruende.append("Elitewellen")
+		gruende.append(Sprache.t("Elitewellen"))
 	var stil := str(r.get("wellenstil", ""))
 	if stil != "":
 		p += float(Werte.wellenstil_gewicht(stil))
-		gruende.append("Wellen: " + Werte.wellenstil_name(stil))
+		gruende.append(Sprache.t("Wellen: %s") % Sprache.t(Werte.wellenstil_name(stil)))
 	if bool(r.get("cp_feind", false)):
 		p += 0.5
-		gruende.append("Checkpoints beim Gegner")
+		gruende.append(Sprache.t("Checkpoints beim Gegner"))
 	if int(r.get("mauer_leben", 100)) <= 50:
 		p += 0.3
 	if int(r.get("bauzeit", 0)) in [30]:
 		p += 0.5
-		gruende.append("kurze Bauzeit")
+		gruende.append(Sprache.t("kurze Bauzeit"))
 	if str(r.get("modus", "")) == "brakk":
 		p += 0.5
-		gruende.append("Brakk-Modus")
+		gruende.append(Sprache.t("Brakk-Modus"))
 	return [clampi(roundi(p), 1, 5), gruende]
 
 
@@ -835,18 +848,18 @@ static func kurzzeilen(k: Dictionary) -> Array:
 	if modus == "rogue":
 		var o: Dictionary = r.get("order24", {}) if r.get("order24", {}) is Dictionary else {}
 		var sek := int(o.get("ueberleben_sek", Order24.STANDARD["ueberleben_sek"]))
-		aus.append("Befehl 24 · %d:%02d überstehen · Gold zu Beginn %d" % [sek / 60, sek % 60, int(r.get("start_budget", 0))])
-		aus.append("Truppen: Jagd ab %d s, %d %% in Trupps%s" % [int(o.get("jagd_start", Order24.STANDARD["jagd_start"])), int(o.get("jagd_anteil", Order24.STANDARD["jagd_anteil"])), ", Vorstoß ab %d s" % int(o.get("vorstoss_start", Order24.STANDARD["vorstoss_start"])) if bool(o.get("vorstoss", true)) else ""])
+		aus.append(Sprache.t("Befehl 24 · %d:%02d überstehen · Gold zu Beginn %d") % [sek / 60, sek % 60, int(r.get("start_budget", 0))])
+		aus.append(Sprache.t("Truppen: Jagd ab %d s, %d %% in Trupps%s") % [int(o.get("jagd_start", Order24.STANDARD["jagd_start"])), int(o.get("jagd_anteil", Order24.STANDARD["jagd_anteil"])), Sprache.t(", Vorstoß ab %d s") % int(o.get("vorstoss_start", Order24.STANDARD["vorstoss_start"])) if bool(o.get("vorstoss", true)) else ""])
 		return aus
-	aus.append("Startgeld %d · %d Runden%s%s" % [int(r.get("start_budget", Werte.STANDARD_BUDGET)), int(r.get("runden", Werte.STANDARD_RUNDEN)), "" if bool(r.get("einkommen", true)) else " · kein Einkommen", " · Brakk-Ego" if modus == "brakk" else ""])
+	aus.append(Sprache.t("Startgeld %d · %d Runden%s%s") % [int(r.get("start_budget", Werte.STANDARD_BUDGET)), int(r.get("runden", Werte.STANDARD_RUNDEN)), "" if bool(r.get("einkommen", true)) else Sprache.t(" · kein Einkommen"), Sprache.t(" · Brakk-Ego") if modus == "brakk" else ""])
 	var gesperrt: PackedStringArray = []
 	var b: Variant = r.get("bauten", {})
 	if b is Dictionary:
 		for schl: Variant in b:
 			if not bool((b as Dictionary)[schl]):
-				gesperrt.append(str(schl).capitalize())
+				gesperrt.append(Sprache.t(str(schl).capitalize()))   # Kennung: Schlüssel des Baus als Name
 	if not gesperrt.is_empty():
-		aus.append("Gesperrt: " + ", ".join(gesperrt))
+		aus.append(Sprache.t("Gesperrt: %s") % ", ".join(gesperrt))
 	var w: Variant = k.get("wellen", {})
 	var pool := 0
 	if w is Dictionary:
@@ -854,15 +867,15 @@ static func kurzzeilen(k: Dictionary) -> Array:
 			if (w as Dictionary)[nr] is Dictionary:
 				pool += 1
 	if k.has("zone2"):
-		aus.append("Truppen: jeder Trupp teilt sich auf zwei Zonen")
+		aus.append(Sprache.t("Truppen: jeder Trupp teilt sich auf zwei Zonen"))
 	elif r.has("formation"):
-		aus.append("Truppen: Formation steht, %d Wälle gesprengt, ein Trupp unterwegs" % int(r.get("gesprengt", 6)))
+		aus.append(Sprache.t("Truppen: Formation steht, %d Wälle gesprengt, ein Trupp unterwegs") % int(r.get("gesprengt", 6)))
 	elif bool(r.get("cp_feind", false)):
-		aus.append("Truppen: Wellen starten an den Checkpoints")
+		aus.append(Sprache.t("Truppen: Wellen starten an den Checkpoints"))
 	elif pool > 0:
-		aus.append("Truppen: %d Wellen aus dem Pool, schwerer als normal" % pool)
+		aus.append(Sprache.t("Truppen: %d Wellen aus dem Pool, schwerer als normal") % pool)
 	else:
-		aus.append("Truppen: Wellen wie im normalen Spiel")
+		aus.append(Sprache.t("Truppen: Wellen wie im normalen Spiel"))
 	return aus
 
 
@@ -875,123 +888,123 @@ func _stellschrauben(l: ModLeiste) -> void:
 		if not (r.get("order24", {}) is Dictionary):
 			r["order24"] = {}
 		var o: Dictionary = r["order24"]
-		l.abschnitt("Befehl 24 – Ablauf")   # Flucht → Sabotage → Jagd → Vorstoß
-		_zahl(l, o, "ueberleben_sek", "Überleben (s)", 30, 60, 3600, Order24.STANDARD)
-		_zahl(l, o, "flucht_sek", "Flucht bis (s)", 10, 0, 600, Order24.STANDARD)
-		_zahl(l, o, "jagd_start", "Jagd ab (s)", 10, 0, 1800, Order24.STANDARD)
-		_zahl(l, o, "sabotage_ende_fabriken", "Jagd schon nach Fabriken", 1, 1, 8, Order24.STANDARD)
-		_zahl(l, o, "vorstoss_start", "Vorstoß ab (s)", 10, 0, 3600, Order24.STANDARD)
-		l.text("Tipp: Flucht – niemand jagt. Sabotage – Verteidiger statisch. Jagd – Trupps suchen Brakk. Vorstoß – ein Trupp nimmt das Myriaden-HQ.")
-		_zahl(l, o, "geheim_ab", "Überläufer ab (s, 0 = aus)", 30, 0, 3600, Order24.STANDARD)
-		l.abschnitt("Befehl 24 – Jagdtrupps")
-		_zahl(l, o, "jagd_anteil", "Jäger (%)", 5, 0, 100, Order24.STANDARD)
-		_zahl(l, o, "trupp_min", "Trupp mindestens", 1, 1, 8, Order24.STANDARD)
-		_zahl(l, o, "trupp_max", "Trupp höchstens", 1, 1, 12, Order24.STANDARD)
-		_zahl(l, o, "sicht_verlust", "Aus der Sicht bis Suche (s)", 1, 1, 60, Order24.STANDARD)
-		_zahl(l, o, "such_sek", "Suchen (s)", 5, 0, 180, Order24.STANDARD)
-		_zahl(l, o, "welle_takt", "Neuer Trupp alle (s)", 10, 10, 600, Order24.STANDARD)
-		_zahl(l, o, "welle_groesse", "Größe neuer Trupps", 1, 1, 12, Order24.STANDARD)
-		_zahl(l, o, "elite_jede", "Elitetrupp jede n-te Welle", 1, 0, 10, Order24.STANDARD)
-		l.abschnitt("Befehl 24 – Eskalation")
-		_zahl(l, o, "welle_takt_min", "Wellentakt zuletzt (s)", 5, 5, 600, Order24.STANDARD)
-		_zahl(l, o, "eskalation_sek", "Bis dahin (s)", 30, 30, 3600, Order24.STANDARD)
-		_zahl(l, o, "welle_wachsen_sek", "+1 Mann je Welle alle (s)", 10, 10, 1200, Order24.STANDARD)
-		_zahl(l, o, "stufe2_ab", "Wellen Stufe 2 ab (s)", 30, 0, 3600, Order24.STANDARD)
-		_zahl(l, o, "faehigkeit_ab", "Wellen mit Fähigkeit ab (s)", 30, 0, 3600, Order24.STANDARD)
-		_zahl(l, o, "staerke_je_min", "Schaden je Minute (%)", 1, 0, 50, Order24.STANDARD)
-		_zahl(l, o, "tempo_je_min", "Tempo je Minute (%)", 1, 0, 20, Order24.STANDARD)
-		_zahl(l, o, "leben_je_min", "Leben je Minute (%)", 1, 0, 50, Order24.STANDARD)
-		_zahl(l, o, "lager_neu_ab", "Neue Lager ab (s)", 30, 0, 3600, Order24.STANDARD)
-		_zahl(l, o, "lager_neu_takt", "Neues Lager alle (s)", 10, 10, 1200, Order24.STANDARD)
-		_zahl(l, o, "lager_max", "Lager höchstens", 1, 1, 16, Order24.STANDARD)
-		_zahl(l, o, "tore_ab", "Tore ab (s)", 30, 0, 3600, Order24.STANDARD)
-		_zahl(l, o, "tore_max", "Tore höchstens", 1, 0, 12, Order24.STANDARD)
-		l.abschnitt("Befehl 24 – Überläufer")
-		_zahl(l, o, "myr_takt", "Myriaden-Welle alle (s)", 5, 5, 300, Order24.STANDARD)
-		_zahl(l, o, "myr_wert", "Wert je Fabrik und Welle", 10, 10, 1000, Order24.STANDARD)
-		_zahl(l, o, "myr_fabrik_preis", "Preis der Myriaden-Fabrik", 10, 10, 2000, Order24.STANDARD)   # eine Fabrik, das Ringfeld bestimmt die Einheit
-		_zahl(l, o, "myr_ohne_ring", "Wert ohne Ringfeld (%)", 10, 0, 100, Order24.STANDARD)
-		_zahl(l, o, "myr_ring_stufe", "Mehr Wert je Ringstufe (%)", 5, 0, 200, Order24.STANDARD)
-		_zahl(l, o, "myr_kosten_anteil", "Produktionskosten (%)", 5, 0, 200, Order24.STANDARD)
-		_zahl(l, o, "geheim_einkommen", "Gold je Welle", 5, 0, 500, Order24.STANDARD)
-		_zahl(l, o, "geheim_cp_sek", "Checkpoints halten (s)", 5, 5, 300, Order24.STANDARD)
-		_zahl(l, o, "geheim_hq_leben", "Leben Technoclan-HQ", 100, 100, 20000, Order24.STANDARD)
-		l.text("Tipp: Brakk entkommt mit Rolle, Anker und Lichttreppe – früh jagen und viele Gruppen machen es eng.")
-		l.schalter("Vorstoß zum Myriaden-HQ", bool(o.get("vorstoss", true)), func() -> void:
+		l.abschnitt(tr("Befehl 24 – Ablauf"))   # Flucht → Sabotage → Jagd → Vorstoß
+		_zahl(l, o, "ueberleben_sek", tr("Überleben (s)"), 30, 60, 3600, Order24.STANDARD)
+		_zahl(l, o, "flucht_sek", tr("Flucht bis (s)"), 10, 0, 600, Order24.STANDARD)
+		_zahl(l, o, "jagd_start", tr("Jagd ab (s)"), 10, 0, 1800, Order24.STANDARD)
+		_zahl(l, o, "sabotage_ende_fabriken", tr("Jagd schon nach Fabriken"), 1, 1, 8, Order24.STANDARD)
+		_zahl(l, o, "vorstoss_start", tr("Vorstoß ab (s)"), 10, 0, 3600, Order24.STANDARD)
+		l.text(tr("Tipp: Flucht – niemand jagt. Sabotage – Verteidiger statisch. Jagd – Trupps suchen Brakk. Vorstoß – ein Trupp nimmt das Myriaden-HQ."))
+		_zahl(l, o, "geheim_ab", tr("Überläufer ab (s, 0 = aus)"), 30, 0, 3600, Order24.STANDARD)
+		l.abschnitt(tr("Befehl 24 – Jagdtrupps"))
+		_zahl(l, o, "jagd_anteil", tr("Jäger (%)"), 5, 0, 100, Order24.STANDARD)
+		_zahl(l, o, "trupp_min", tr("Trupp mindestens"), 1, 1, 8, Order24.STANDARD)
+		_zahl(l, o, "trupp_max", tr("Trupp höchstens"), 1, 1, 12, Order24.STANDARD)
+		_zahl(l, o, "sicht_verlust", tr("Aus der Sicht bis Suche (s)"), 1, 1, 60, Order24.STANDARD)
+		_zahl(l, o, "such_sek", tr("Suchen (s)"), 5, 0, 180, Order24.STANDARD)
+		_zahl(l, o, "welle_takt", tr("Neuer Trupp alle (s)"), 10, 10, 600, Order24.STANDARD)
+		_zahl(l, o, "welle_groesse", tr("Größe neuer Trupps"), 1, 1, 12, Order24.STANDARD)
+		_zahl(l, o, "elite_jede", tr("Elitetrupp jede n-te Welle"), 1, 0, 10, Order24.STANDARD)
+		l.abschnitt(tr("Befehl 24 – Eskalation"))
+		_zahl(l, o, "welle_takt_min", tr("Wellentakt zuletzt (s)"), 5, 5, 600, Order24.STANDARD)
+		_zahl(l, o, "eskalation_sek", tr("Bis dahin (s)"), 30, 30, 3600, Order24.STANDARD)
+		_zahl(l, o, "welle_wachsen_sek", tr("+1 Mann je Welle alle (s)"), 10, 10, 1200, Order24.STANDARD)
+		_zahl(l, o, "stufe2_ab", tr("Wellen Stufe 2 ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "faehigkeit_ab", tr("Wellen mit Fähigkeit ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "staerke_je_min", tr("Schaden je Minute (%)"), 1, 0, 50, Order24.STANDARD)
+		_zahl(l, o, "tempo_je_min", tr("Tempo je Minute (%)"), 1, 0, 20, Order24.STANDARD)
+		_zahl(l, o, "leben_je_min", tr("Leben je Minute (%)"), 1, 0, 50, Order24.STANDARD)
+		_zahl(l, o, "lager_neu_ab", tr("Neue Lager ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "lager_neu_takt", tr("Neues Lager alle (s)"), 10, 10, 1200, Order24.STANDARD)
+		_zahl(l, o, "lager_max", tr("Lager höchstens"), 1, 1, 16, Order24.STANDARD)
+		_zahl(l, o, "tore_ab", tr("Tore ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "tore_max", tr("Tore höchstens"), 1, 0, 12, Order24.STANDARD)
+		l.abschnitt(tr("Befehl 24 – Überläufer"))
+		_zahl(l, o, "myr_takt", tr("Myriaden-Welle alle (s)"), 5, 5, 300, Order24.STANDARD)
+		_zahl(l, o, "myr_wert", tr("Wert je Fabrik und Welle"), 10, 10, 1000, Order24.STANDARD)
+		_zahl(l, o, "myr_fabrik_preis", tr("Preis der Myriaden-Fabrik"), 10, 10, 2000, Order24.STANDARD)   # eine Fabrik, das Ringfeld bestimmt die Einheit
+		_zahl(l, o, "myr_ohne_ring", tr("Wert ohne Ringfeld (%)"), 10, 0, 100, Order24.STANDARD)
+		_zahl(l, o, "myr_ring_stufe", tr("Mehr Wert je Ringstufe (%)"), 5, 0, 200, Order24.STANDARD)
+		_zahl(l, o, "myr_kosten_anteil", tr("Produktionskosten (%)"), 5, 0, 200, Order24.STANDARD)
+		_zahl(l, o, "geheim_einkommen", tr("Gold je Welle"), 5, 0, 500, Order24.STANDARD)
+		_zahl(l, o, "geheim_cp_sek", tr("Checkpoints halten (s)"), 5, 5, 300, Order24.STANDARD)
+		_zahl(l, o, "geheim_hq_leben", tr("Leben Technoclan-HQ"), 100, 100, 20000, Order24.STANDARD)
+		l.text(tr("Tipp: Brakk entkommt mit Rolle, Anker und Lichttreppe – früh jagen und viele Gruppen machen es eng."))
+		l.schalter(tr("Vorstoß zum Myriaden-HQ"), bool(o.get("vorstoss", true)), func() -> void:
 			o["vorstoss"] = not bool(o.get("vorstoss", true))
 			_geaendert())
-		_zahl(l, o, "vorstoss_sek", "HQ halten (s)", 2, 2, 120, Order24.STANDARD)
-		_zahl(l, o, "brakk_schaden", "Schaden an Brakk (%)", 5, 5, 300, Order24.STANDARD)
-		l.abschnitt("Befehl 24 – Karte, Hilfen und Gold")
-		var karten: Array = [["", "Zufall"], ["phantom", "Phantom"]]
+		_zahl(l, o, "vorstoss_sek", tr("HQ halten (s)"), 2, 2, 120, Order24.STANDARD)
+		_zahl(l, o, "brakk_schaden", tr("Schaden an Brakk (%)"), 5, 5, 300, Order24.STANDARD)
+		l.abschnitt(tr("Befehl 24 – Karte, Hilfen und Gold"))
+		var karten: Array = [["", tr("Zufall")], ["phantom", tr("Phantom")]]
 		for f: String in Werte.ALARM_FORMATIONEN:
-			karten.append([f, str(Nachschlag.TEXTE[f][0])])
+			karten.append([f, tr(str(Nachschlag.TEXTE[f][0]))])
 		l.chips(karten, str(o.get("karte", "")), func(a: String) -> void:
 			o["karte"] = a
 			_geaendert())
-		_zahl(l, o, "fabriken_aussen", "Fabriken außen", 1, 0, 8, Order24.STANDARD)
-		_zahl(l, o, "fabriken_innen", "Fabriken im Schild", 1, 0, 6, Order24.STANDARD)
-		_zahl(l, o, "stufe_innen", "Stufe der Schild-Fabriken", 1, 0, 3, Order24.STANDARD)
-		_zahl(l, o, "besatzung_innen", "Verteidiger je Schild-Fabrik", 1, 0, 8, Order24.STANDARD)
-		_zahl(l, o, "lager_tuerme", "Türme je Lager", 1, 0, 3, Order24.STANDARD)
-		_zahl(l, o, "truppen_leben", "Leben der Truppen (%)", 5, 20, 200, Order24.STANDARD)
-		_zahl(l, o, "turm_wall_bonus", "Turm-Reichweite gegen Brakk auf Wällen (+Felder)", 1, 0, 5, Order24.STANDARD)
-		_zahl(l, o, "xp_fabrik", "Erfahrung Fabrik", 5, 0, 200, Order24.STANDARD)
-		_zahl(l, o, "xp_sabotage", "Erfahrung Sabotage", 5, 0, 200, Order24.STANDARD)
-		_zahl(l, o, "xp_kill", "Erfahrung je Kill (extra)", 1, 0, 20, Order24.STANDARD)
-		_zahl(l, o, "kill_xp_prozent", "Kill-Erfahrung (%)", 10, 0, 300, Order24.STANDARD)
-		_zahl(l, o, "medkit_takt", "Med-Kit neu (s)", 10, 10, 300, Order24.STANDARD)
-		_zahl(l, o, "medkit_heilung", "Heilung (%)", 5, 5, 100, Order24.STANDARD)
-		_zahl(l, o, "heilturm_prozent", "Heilturm: % Leben je s", 1, 0, 20, Order24.STANDARD)
-		_zahl(l, o, "heilturm_radius", "Heilturm-Umkreis (Felder)", 1, 1, 6, Order24.STANDARD)
-		_zahl(l, o, "praemie_fabrik", "Prämie Fabrik", 10, 0, 999, Order24.STANDARD)
-		_zahl(l, o, "praemie_stellung", "Prämie Stellung", 5, 0, 999, Order24.STANDARD)
-		_zahl(l, o, "praemie_kill", "Kopfgeld je Kill", 1, 0, 99, Order24.STANDARD)
-		_zahl(l, o, "kill_frist", "Kopfgeld wieder voll (s)", 5, 5, 300, Order24.STANDARD)
-		_zahl(l, o, "praemie_wall", "Prämie Erdwall", 5, 0, 999, Order24.STANDARD)
-		_zahl(l, o, "praemie_sabotage", "Prämie Sabotage", 5, 0, 999, Order24.STANDARD)
-		l.text("Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark.")
+		_zahl(l, o, "fabriken_aussen", tr("Fabriken außen"), 1, 0, 8, Order24.STANDARD)
+		_zahl(l, o, "fabriken_innen", tr("Fabriken im Schild"), 1, 0, 6, Order24.STANDARD)
+		_zahl(l, o, "stufe_innen", tr("Stufe der Schild-Fabriken"), 1, 0, 3, Order24.STANDARD)
+		_zahl(l, o, "besatzung_innen", tr("Verteidiger je Schild-Fabrik"), 1, 0, 8, Order24.STANDARD)
+		_zahl(l, o, "lager_tuerme", tr("Türme je Lager"), 1, 0, 3, Order24.STANDARD)
+		_zahl(l, o, "truppen_leben", tr("Leben der Truppen (%)"), 5, 20, 200, Order24.STANDARD)
+		_zahl(l, o, "turm_wall_bonus", tr("Turm-Reichweite gegen Brakk auf Wällen (+Felder)"), 1, 0, 5, Order24.STANDARD)
+		_zahl(l, o, "xp_fabrik", tr("Erfahrung Fabrik"), 5, 0, 200, Order24.STANDARD)
+		_zahl(l, o, "xp_sabotage", tr("Erfahrung Sabotage"), 5, 0, 200, Order24.STANDARD)
+		_zahl(l, o, "xp_kill", tr("Erfahrung je Kill (extra)"), 1, 0, 20, Order24.STANDARD)
+		_zahl(l, o, "kill_xp_prozent", tr("Kill-Erfahrung (%)"), 10, 0, 300, Order24.STANDARD)
+		_zahl(l, o, "medkit_takt", tr("Med-Kit neu (s)"), 10, 10, 300, Order24.STANDARD)
+		_zahl(l, o, "medkit_heilung", tr("Heilung (%)"), 5, 5, 100, Order24.STANDARD)
+		_zahl(l, o, "heilturm_prozent", tr("Heilturm: % Leben je s"), 1, 0, 20, Order24.STANDARD)
+		_zahl(l, o, "heilturm_radius", tr("Heilturm-Umkreis (Felder)"), 1, 1, 6, Order24.STANDARD)
+		_zahl(l, o, "praemie_fabrik", tr("Prämie Fabrik"), 10, 0, 999, Order24.STANDARD)
+		_zahl(l, o, "praemie_stellung", tr("Prämie Stellung"), 5, 0, 999, Order24.STANDARD)
+		_zahl(l, o, "praemie_kill", tr("Kopfgeld je Kill"), 1, 0, 99, Order24.STANDARD)
+		_zahl(l, o, "kill_frist", tr("Kopfgeld wieder voll (s)"), 5, 5, 300, Order24.STANDARD)
+		_zahl(l, o, "praemie_wall", tr("Prämie Erdwall"), 5, 0, 999, Order24.STANDARD)
+		_zahl(l, o, "praemie_sabotage", tr("Prämie Sabotage"), 5, 0, 999, Order24.STANDARD)
+		l.text(tr("Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark."))
 		# Regeln für Fabriken, Türme und Sprengladungen
-		l.abschnitt("Befehl 24 – Fabriken und Türme")
-		_zahl(l, o, "stellungen_je_fabrik", "Stellungen je Fabrik", 1, 0, 8, Order24.STANDARD)
-		_zahl(l, o, "patrouille", "Streife je Fabrik", 1, 0, 6, Order24.STANDARD)
-		_zahl(l, o, "produktion_sek", "Ersatz alle (s)", 1, 1, 60, Order24.STANDARD)
-		_zahl(l, o, "fabrik_leben", "Leben Fabrik", 100, 100, 9000, Order24.STANDARD)
-		_zahl(l, o, "sabotage_halten", "Sabotage [F] (s)", 1, 1, 15, Order24.STANDARD)
-		_zahl(l, o, "sabotage_schaden", "Schaden an Brakk beim Sabotieren (%)", 10, 100, 400, Order24.STANDARD)
-		_zahl(l, o, "hq_aggro_radius", "Aggressiv ab Abstand zum HQ (Felder)", 1, 0, 30, Order24.STANDARD)
-		_zahl(l, o, "hq_aggro_schaden", "Mehr Schaden am HQ (%)", 10, 0, 300, Order24.STANDARD)
-		_zahl(l, o, "sabotage_lahm", "Sabotiert lahm (s)", 5, 5, 300, Order24.STANDARD)
-		_zahl(l, o, "alarm_radius", "Alarm-Umkreis (Felder)", 1, 0, 20, Order24.STANDARD)
-		_zahl(l, o, "pilot_verzug", "Pilot kommt nach (s)", 5, 0, 120, Order24.STANDARD)
-		_zahl(l, o, "pilot_neu", "Neuer Pilot nach (s)", 5, 0, 300, Order24.STANDARD)
-		_zahl(l, o, "pilot_reparatur", "Pilot repariert (s)", 1, 1, 30, Order24.STANDARD)
-		_zahl(l, o, "tuerme", "Formtürme", 1, 0, 12, Order24.STANDARD)
-		_zahl(l, o, "heiltuerme", "Heiltürme (Instandsetzung)", 1, 0, 4, Order24.STANDARD)
-		_zahl(l, o, "kern_leben", "Leben Turmkern", 50, 50, 3000, Order24.STANDARD)
-		l.text("Tipp: Sabotage legt eine Fabrik nur lahm, bis der Pilot kommt – Zerstören kostet Zeit, hält aber für immer.")
-		l.abschnitt("Befehl 24 – Sprengladungen")
-		_zahl(l, o, "spreng_drop", "Drop-Chance (%)", 1, 0, 100, Order24.STANDARD)
-		_zahl(l, o, "spreng_max", "Höchstens im Gepäck", 1, 1, 9, Order24.STANDARD)
-		_zahl(l, o, "spreng_zuender", "Zünder (s)", 1, 1, 10, Order24.STANDARD)
-		_zahl(l, o, "mobil_abkling", "Abklingzeit Q/E (%)", 5, 50, 300, Order24.STANDARD)
-		_zahl(l, o, "geschoss_tempo", "Geschosstempo Laser/Sphäre (%)", 5, 25, 200, Order24.STANDARD)
-		l.text("Tipp: Erdwälle gehen nur durch Sprengladungen weg und kommen nicht wieder – so bahnt sich Brakk eigene Wege.")
+		l.abschnitt(tr("Befehl 24 – Fabriken und Türme"))
+		_zahl(l, o, "stellungen_je_fabrik", tr("Stellungen je Fabrik"), 1, 0, 8, Order24.STANDARD)
+		_zahl(l, o, "patrouille", tr("Streife je Fabrik"), 1, 0, 6, Order24.STANDARD)
+		_zahl(l, o, "produktion_sek", tr("Ersatz alle (s)"), 1, 1, 60, Order24.STANDARD)
+		_zahl(l, o, "fabrik_leben", tr("Leben Fabrik"), 100, 100, 9000, Order24.STANDARD)
+		_zahl(l, o, "sabotage_halten", tr("Sabotage [F] (s)"), 1, 1, 15, Order24.STANDARD)
+		_zahl(l, o, "sabotage_schaden", tr("Schaden an Brakk beim Sabotieren (%)"), 10, 100, 400, Order24.STANDARD)
+		_zahl(l, o, "hq_aggro_radius", tr("Aggressiv ab Abstand zum HQ (Felder)"), 1, 0, 30, Order24.STANDARD)
+		_zahl(l, o, "hq_aggro_schaden", tr("Mehr Schaden am HQ (%)"), 10, 0, 300, Order24.STANDARD)
+		_zahl(l, o, "sabotage_lahm", tr("Sabotiert lahm (s)"), 5, 5, 300, Order24.STANDARD)
+		_zahl(l, o, "alarm_radius", tr("Alarm-Umkreis (Felder)"), 1, 0, 20, Order24.STANDARD)
+		_zahl(l, o, "pilot_verzug", tr("Pilot kommt nach (s)"), 5, 0, 120, Order24.STANDARD)
+		_zahl(l, o, "pilot_neu", tr("Neuer Pilot nach (s)"), 5, 0, 300, Order24.STANDARD)
+		_zahl(l, o, "pilot_reparatur", tr("Pilot repariert (s)"), 1, 1, 30, Order24.STANDARD)
+		_zahl(l, o, "tuerme", tr("Formtürme"), 1, 0, 12, Order24.STANDARD)
+		_zahl(l, o, "heiltuerme", tr("Heiltürme (Instandsetzung)"), 1, 0, 4, Order24.STANDARD)
+		_zahl(l, o, "kern_leben", tr("Leben Turmkern"), 50, 50, 3000, Order24.STANDARD)
+		l.text(tr("Tipp: Sabotage legt eine Fabrik nur lahm, bis der Pilot kommt – Zerstören kostet Zeit, hält aber für immer."))
+		l.abschnitt(tr("Befehl 24 – Sprengladungen"))
+		_zahl(l, o, "spreng_drop", tr("Drop-Chance (%)"), 1, 0, 100, Order24.STANDARD)
+		_zahl(l, o, "spreng_max", tr("Höchstens im Gepäck"), 1, 1, 9, Order24.STANDARD)
+		_zahl(l, o, "spreng_zuender", tr("Zünder (s)"), 1, 1, 10, Order24.STANDARD)
+		_zahl(l, o, "mobil_abkling", tr("Abklingzeit Q/E (%)"), 5, 50, 300, Order24.STANDARD)
+		_zahl(l, o, "geschoss_tempo", tr("Geschosstempo Laser/Sphäre (%)"), 5, 25, 200, Order24.STANDARD)
+		l.text(tr("Tipp: Erdwälle gehen nur durch Sprengladungen weg und kommen nicht wieder – so bahnt sich Brakk eigene Wege."))
 	if r.has("formation"):
 		irgendwas = true
-		l.abschnitt("Alarmstart – Formation und Lage")
-		var f_liste: Array = [["", "Zufall"]]
+		l.abschnitt(tr("Alarmstart – Formation und Lage"))
+		var f_liste: Array = [["", tr("Zufall")]]
 		for f: String in Werte.ALARM_FORMATIONEN:
-			f_liste.append([f, str(Nachschlag.TEXTE[f][0])])
+			f_liste.append([f, tr(str(Nachschlag.TEXTE[f][0]))])
 		l.chips(f_liste, str(r.get("formation", "")), func(a: String) -> void:
 			r["formation"] = a
 			_geaendert())
 		var std := {"alarm_fabriken": 6, "alarm_stellungen": 4, "gesprengt": 6}
-		_zahl(l, r, "alarm_fabriken", "Fabriken (Stufe 1)", 1, 0, 12, std)
-		_zahl(l, r, "alarm_stellungen", "Stellungen", 1, 0, 12, std)
-		_zahl(l, r, "gesprengt", "Gesprengte Erdwälle", 1, 0, 40, std)
+		_zahl(l, r, "alarm_fabriken", tr("Fabriken (Stufe 1)"), 1, 0, 12, std)
+		_zahl(l, r, "alarm_stellungen", tr("Stellungen"), 1, 0, 12, std)
+		_zahl(l, r, "gesprengt", tr("Gesprengte Erdwälle"), 1, 0, 40, std)
 		var trupp: Array = r.get("trupp_unterwegs", []) if r.get("trupp_unterwegs", []) is Array else []
-		l.zeile("Trupp unterwegs: Hunde", str(trupp.count("hund")), func(d: int) -> void:
+		l.zeile(tr("Trupp unterwegs: Hunde"), str(trupp.count("hund")), func(d: int) -> void:
 			var t: Array = (r.get("trupp_unterwegs", []) as Array).duplicate() if r.get("trupp_unterwegs", []) is Array else []
 			if d > 0:
 				t.append("hund")
@@ -999,7 +1012,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 				t.erase("hund")
 			r["trupp_unterwegs"] = t
 			_geaendert())
-		l.text("Tipp: Gesprengte Felder liegen am Gegnerweg – mehr davon heißt kürzere Wege in Runde 1.")
+		l.text(tr("Tipp: Gesprengte Felder liegen am Gegnerweg – mehr davon heißt kürzere Wege in Runde 1."))
 	var w: Variant = entwurf.get("wellen", {})
 	var pool: Array = []
 	if w is Dictionary:
@@ -1009,26 +1022,26 @@ func _stellschrauben(l: ModLeiste) -> void:
 	pool.sort()
 	if not pool.is_empty():
 		irgendwas = true
-		l.abschnitt("Wellen aus dem Pool (Plan und Zähigkeit)")
-		_zahl(l, r, "start_budget", "Startgeld", 50, 0, 99990, {"start_budget": Werte.STANDARD_BUDGET})
+		l.abschnitt(tr("Wellen aus dem Pool (Plan und Zähigkeit)"))
+		_zahl(l, r, "start_budget", tr("Startgeld"), 50, 0, 99990, {"start_budget": Werte.STANDARD_BUDGET})
 		for nr: int in pool:
 			var p: Dictionary = (w as Dictionary)[str(nr)]
-			l.zeile("R%d Plan %s" % [nr, str((Werte.WELLEN[clampi(int(p.get("plan", 1)), 1, Werte.STANDARD_RUNDEN)] as Dictionary)["name"]).left(16)], str(int(p.get("plan", 1))), func(d: int) -> void:
+			l.zeile(tr("R%d Plan %s") % [nr, tr(str((Werte.WELLEN[clampi(int(p.get("plan", 1)), 1, Werte.STANDARD_RUNDEN)] as Dictionary)["name"])).left(16)], str(int(p.get("plan", 1))), func(d: int) -> void:
 				p["plan"] = clampi(int(p.get("plan", 1)) + d, 1, Werte.STANDARD_RUNDEN)
 				_geaendert())
 			if int(p.get("plan", 1)) < Werte.STANDARD_RUNDEN:
-				l.zeile("   „%s“ Leben" % str(p.get("name", "")).left(16), "×%.1f" % float(p.get("leben", 1.0)), func(d: int) -> void:
+				l.zeile(tr("   „%s“ Leben") % tr(str(p.get("name", ""))).left(16), "×%.1f" % float(p.get("leben", 1.0)), func(d: int) -> void:
 					p["leben"] = snappedf(clampf(float(p.get("leben", 1.0)) + 0.1 * d, 0.5, 9.0), 0.1)
 					_geaendert())
-		_zahl_f(l, r, "endkampf_leben", "HQ-Sturm Leben", 0.1, 0.5, 9.0, 2.2)
-		_zahl(l, r, "hq_leben", "HQ-Leben", 50, 100, 9999, {"hq_leben": 1500})
-		l.text("Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten.")
+		_zahl_f(l, r, "endkampf_leben", tr("HQ-Sturm Leben"), 0.1, 0.5, 9.0, 2.2)
+		_zahl(l, r, "hq_leben", tr("HQ-Leben"), 50, 100, 9999, {"hq_leben": 1500})
+		l.text(tr("Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten."))
 	if entwurf.has("zone2"):
 		irgendwas = true
-		l.abschnitt("Zange")
-		l.text("Zweite Zone rechts unten: Jeder Trupp teilt sich, die Hälften laufen über Checkpoint 1 bzw. 2.")
+		l.abschnitt(tr("Zange"))
+		l.text(tr("Zweite Zone rechts unten: Jeder Trupp teilt sich, die Hälften laufen über Checkpoint 1 bzw. 2."))
 	if not irgendwas:
-		l.text("Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24.")
+		l.text(tr("Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24."))
 
 
 ## Ganzzahl im Regelpaket mit −/+ (Umschalt = 5 Schritte). `std` liefert den Standardwert.
@@ -1057,7 +1070,7 @@ func _zeige_pruefung(l: ModLeiste) -> void:
 func _wege_meldungen() -> PackedStringArray:
 	var aus: PackedStringArray = []
 	for m: String in _meldungen:
-		if not m.begins_with("Das Szenario braucht einen Namen"):
+		if m != tr("Das Szenario braucht einen Namen (Schritt 5 · Fertig)."):
 			aus.append(m)
 	return aus
 
@@ -1151,7 +1164,7 @@ func _male_feld(z: Vector2i) -> void:
 		_setze_eingang(z, _strich == 1)   # auch am linken Rand der Zone
 		return
 	if z.x < Werte.ZONE_SPALTEN:
-		spiel.melde("In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern.", 3.0)
+		spiel.melde(tr("In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern."), 3.0)
 		return
 	if _strich == -1:
 		_radiere(z)
@@ -1161,7 +1174,7 @@ func _male_feld(z: Vector2i) -> void:
 	match _werkzeug:
 		"fels", "wasser":
 			if not frei_von_basis_und_cp:
-				spiel.melde("Basis und Checkpoints bleiben frei.", 2.5)
+				spiel.melde(tr("Basis und Checkpoints bleiben frei."), 2.5)
 				return
 			if karte.feld.has(z):
 				spiel.fabriken.erase(z)
@@ -1173,7 +1186,7 @@ func _male_feld(z: Vector2i) -> void:
 			karte.setze_gelaende(z, _werkzeug)
 		"anhoehe", "sumpf", "ruine", "wald", "erz", "eis", "minen":
 			if karte.ist_basis(z):
-				spiel.melde("Die Basis steht auf normalem Boden.", 2.5)
+				spiel.melde(tr("Die Basis steht auf normalem Boden."), 2.5)
 				return
 			if karte.gelaende.has(z):
 				karte.setze_gelaende(z, "")
@@ -1190,7 +1203,7 @@ func _male_feld(z: Vector2i) -> void:
 		"bruecke":
 			if karte.gelaende.get(z, "") != "wasser":
 				if karte.boden.get(z, "") != "bruecke":
-					spiel.melde("Eine Brücke liegt auf Wasser – erst Wasser malen.", 2.5)
+					spiel.melde(tr("Eine Brücke liegt auf Wasser – erst Wasser malen."), 2.5)
 				return
 			karte.setze_gelaende(z, "")
 			karte.setze_boden(z, "bruecke")
@@ -1198,7 +1211,7 @@ func _male_feld(z: Vector2i) -> void:
 			if not frei_von_basis_und_cp or karte.feld.has(z):
 				return
 			if Werte.BODEN_UNBEBAUBAR.has(str(karte.boden.get(z, ""))):
-				spiel.melde("Auf %s steht kein Erdwall." % str(Werte.BODEN_NAMEN[karte.boden[z]]), 2.5)
+				spiel.melde(tr("Auf %s steht kein Erdwall.") % tr(str(Werte.BODEN_NAMEN[karte.boden[z]])), 2.5)
 				return
 			if karte.gelaende.has(z):
 				karte.setze_gelaende(z, "")
@@ -1212,7 +1225,7 @@ func _male_feld(z: Vector2i) -> void:
 			_mauern_fest[z] = true
 		"turm":
 			if karte.inhalt(z) != Karte.WALL:
-				spiel.melde("Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen.", 3.0)
+				spiel.melde(tr("Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen."), 3.0)
 				return
 			if karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
 				return
@@ -1232,16 +1245,16 @@ func _male_feld(z: Vector2i) -> void:
 				spiel.fabriken[z] = {"timer": 0.0, "einheiten": [], "typ": FABRIK_TRUPPEN[0], "stufe": 0}
 				karte.fabrik_typ[z] = FABRIK_TRUPPEN[0]
 			else:
-				spiel.melde("Hier ist kein Platz für eine Fabrik.", 2.5)
+				spiel.melde(tr("Hier ist kein Platz für eine Fabrik."), 2.5)
 				return
 		"basis":
 			if not spiel.setze_basis(z):
-				spiel.melde("Die Basis (3×2 Felder) passt hier nicht: Alle Felder müssen frei sein.", 3.0)
+				spiel.melde(tr("Die Basis (3×2 Felder) passt hier nicht: Alle Felder müssen frei sein."), 3.0)
 				return
 		"cp0", "cp1":
 			var i := int(_werkzeug.right(1))
 			if karte.feld.has(z) or karte.gelaende.has(z) or karte.ist_basis(z) or karte.checkpoints.has(z) or _mauern_fest.has(z):
-				spiel.melde("Der Checkpoint braucht ein freies Feld.", 2.5)
+				spiel.melde(tr("Der Checkpoint braucht ein freies Feld."), 2.5)
 				return
 			karte.checkpoints[i] = z
 			karte.aktualisiere_pfad()
@@ -1257,10 +1270,10 @@ func _setze_eingang(z: Vector2i, setzen: bool) -> void:
 	else:
 		var rand := z.x == 0 or z.y == 0 or z.x == Werte.SPALTEN - 1 or z.y == Werte.ZEILEN - 1
 		if not rand:
-			spiel.melde("Ein Eingang liegt am Kartenrand.", 2.5)
+			spiel.melde(tr("Ein Eingang liegt am Kartenrand."), 2.5)
 			return
 		if karte.gelaende.has(z) or karte.feld.has(z) or karte.ist_basis(z) or karte.checkpoints.has(z):
-			spiel.melde("Der Eingang braucht ein freies Feld.", 2.5)
+			spiel.melde(tr("Der Eingang braucht ein freies Feld."), 2.5)
 			return
 		if liste.has(z):
 			return
@@ -1347,12 +1360,12 @@ func _zuruck() -> void:
 	while not _rueckgaengig.is_empty() and _rueckgaengig[-1] == jetzt:
 		_rueckgaengig.pop_back()   # der Klick auf „Rückgängig“ selbst hat den aktuellen Stand gemerkt
 	if _rueckgaengig.is_empty():
-		spiel.melde("Nichts mehr rückgängig zu machen.", 2.0)
+		spiel.melde(tr("Nichts mehr rückgängig zu machen."), 2.0)
 		return
 	var d: Variant = JSON.parse_string(_rueckgaengig.pop_back())
 	if d is Dictionary:
 		_stelle_her(d)
-		spiel.melde("Rückgängig.", 1.5)
+		spiel.melde(tr("Rückgängig."), 1.5)
 
 
 ## Die Karte auf einen gemerkten Stand zurücksetzen – ohne die Szene neu aufzubauen (gleiche Größe).
@@ -1476,26 +1489,26 @@ func pruefe(mit_name: bool = true) -> bool:
 			if karte.in_karte(c):
 				_fehler[c] = true
 	if not basis_ok:
-		_meldungen.append("Die Basis (3×2 Felder) passt nicht: Ihre Felder müssen frei sein und außerhalb der Zone liegen.")
+		_meldungen.append(tr("Die Basis (3×2 Felder) passt nicht: Ihre Felder müssen frei sein und außerhalb der Zone liegen."))
 	# Checkpoints
 	var fest_cp: bool = bool(entwurf.get("checkpoints_fest", false))
 	for i in 2:
 		var cp := karte.checkpoints[i]
 		if sperre.has(cp) or _mauern_fest.has(cp) or karte.ist_basis(cp) or cp.x < Werte.ZONE_SPALTEN:
 			_fehler[cp] = true
-			_meldungen.append("Checkpoint %d liegt auf Fels, Wasser, einer Mauer oder der Basis." % (i + 1))
+			_meldungen.append(tr("Checkpoint %d liegt auf Fels, Wasser, einer Mauer oder der Basis.") % (i + 1))
 	if not fest_cp:
 		for i in 2:
 			var b: Array = entwurf["checkpoint_bereiche"][i]
 			var r := Rect2i(int(b[0]), int(b[1]), int(b[2]), int(b[3]))
 			if r.position.x < Werte.ZONE_SPALTEN or r.end.x > Werte.SPALTEN or r.end.y > Werte.ZEILEN or r.position.y < 0:
-				_meldungen.append("Checkpoint-Bereich %d ragt aus der Karte oder in die Zone." % (i + 1))
+				_meldungen.append(tr("Checkpoint-Bereich %d ragt aus der Karte oder in die Zone.") % (i + 1))
 	for mit_fest: bool in ([false, true] if not _mauern_fest.is_empty() else [false]):
 		var s := sperre.duplicate()
 		if mit_fest:
 			s.merge(_mauern_fest)
 		var stueck := _erreichbar(s)
-		var wo := " (mit „Mauern fest“)" if mit_fest else ""
+		var wo := tr(" (mit „Mauern fest“)") if mit_fest else ""
 		var vorher := _meldungen.size()
 		# jeder Eingang braucht einen eigenen Weg zur Basis (und liegt nicht auf Fels, Wasser oder einer Mauer)
 		for e in Werte.EINGAENGE.size():
@@ -1503,15 +1516,15 @@ func pruefe(mit_name: bool = true) -> bool:
 			var einzeln: Array[Vector2i] = [ez]
 			if s.has(ez) or (basis_ok and not _erreichbar(s, einzeln).has(karte.basis)):
 				_fehler[ez] = true
-				_meldungen.append("Kein Weg von Eingang %d zur Basis%s." % [e + 1, wo])
+				_meldungen.append(tr("Kein Weg von Eingang %d zur Basis%s.") % [e + 1, wo])
 		if basis_ok and not stueck.has(karte.basis):
 			_fehler[karte.basis] = true
-			_meldungen.append("Kein Weg zur Basis%s." % wo)
+			_meldungen.append(tr("Kein Weg zur Basis%s.") % wo)
 		for i in 2:
 			var cp := karte.checkpoints[i]
 			if not s.has(cp) and not stueck.has(cp):
 				_fehler[cp] = true
-				_meldungen.append("Kein Weg zu Checkpoint %d%s." % [i + 1, wo])
+				_meldungen.append(tr("Kein Weg zu Checkpoint %d%s.") % [i + 1, wo])
 		if not fest_cp:
 			for i in 2:
 				var b: Array = entwurf["checkpoint_bereiche"][i]
@@ -1527,9 +1540,9 @@ func pruefe(mit_name: bool = true) -> bool:
 							taschen += 1
 							_fehler[z] = true
 				if frei == 0:
-					_meldungen.append("Checkpoint-Bereich %d hat kein freies Feld%s." % [i + 1, wo])
+					_meldungen.append(tr("Checkpoint-Bereich %d hat kein freies Feld%s.") % [i + 1, wo])
 				elif taschen > 0:
-					_meldungen.append("Checkpoint-Bereich %d: %d Felder ohne Weg (rot) – dort könnte der Checkpoint landen%s." % [i + 1, taschen, wo])
+					_meldungen.append(tr("Checkpoint-Bereich %d: %d Felder ohne Weg (rot) – dort könnte der Checkpoint landen%s.") % [i + 1, taschen, wo])
 		if not bool(entwurf.get("basis_fest", false)) and not mit_fest:
 			var taschen := 0
 			for y in Werte.ZEILEN:
@@ -1539,7 +1552,7 @@ func pruefe(mit_name: bool = true) -> bool:
 						taschen += 1
 						_fehler[z] = true
 			if taschen > 0:
-				_meldungen.append("%d abgeschlossene Felder (rot): Die zufällige Basis könnte dort landen – Basis fest machen oder öffnen." % taschen)
+				_meldungen.append(tr("%d abgeschlossene Felder (rot): Die zufällige Basis könnte dort landen – Basis fest machen oder öffnen.") % taschen)
 		if mit_fest:
 			# dieselben Fehler wie ohne Mauer nicht doppelt melden
 			var neu: PackedStringArray = []
@@ -1549,7 +1562,7 @@ func pruefe(mit_name: bool = true) -> bool:
 			_meldungen = _meldungen.slice(0, vorher)
 			_meldungen.append_array(neu)
 	if mit_name and _meldungen.is_empty() and str(entwurf.get("name", "")).strip_edges() == "":
-		_meldungen.append("Das Szenario braucht einen Namen (Schritt 5 · Fertig).")
+		_meldungen.append(tr("Das Szenario braucht einen Namen (Schritt 5 · Fertig)."))
 	_geprueft = true
 	_ok = _meldungen.is_empty()
 	return _ok
@@ -1579,7 +1592,7 @@ func _erreichbar(sperre: Dictionary, starts: Array[Vector2i] = []) -> Dictionary
 
 func _pruefe_knopf() -> void:
 	if pruefe():
-		spiel.melde("Prüfung bestanden.", 3.0)
+		spiel.melde(tr("Prüfung bestanden."), 3.0)
 	else:
 		spiel.melde(_meldungen[0], 6.0)
 
@@ -1588,7 +1601,7 @@ func _pruefe_knopf() -> void:
 
 func _speichern(still: bool = false) -> bool:
 	if not pruefe():
-		spiel.melde("Nicht gespeichert: " + _meldungen[0], 6.0)
+		spiel.melde(tr("Nicht gespeichert: %s") % _meldungen[0], 6.0)
 		_reiter = "karte" if not _wege_meldungen().is_empty() else "fertig"
 		return false
 	if datei == "":
@@ -1596,12 +1609,12 @@ func _speichern(still: bool = false) -> bool:
 	if str(entwurf.get("autor", "")) == "" and Profil.name() != "":
 		entwurf["autor"] = Profil.name()
 	if not speichere_datei(datei, entwurf):
-		spiel.melde("Speichern ging nicht.", 5.0)
+		spiel.melde(tr("Speichern ging nicht."), 5.0)
 		return false
 	_gespeichert_stand = JSON.stringify(entwurf)
 	_vorschaubild_aufnehmen(datei)
 	if not still:
-		spiel.melde("Gespeichert: %s – steht jetzt unter „Herausforderungen“ in der Kartenwahl." % str(entwurf["name"]), 5.0)
+		spiel.melde(tr("Gespeichert: %s – steht jetzt unter „Herausforderungen“ in der Kartenwahl.") % str(entwurf["name"]), 5.0)
 	return true
 
 
@@ -1648,7 +1661,7 @@ func _exportieren() -> void:
 	var text := JSON.stringify(entwurf, "\t")
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), dname, "application/json")
-		spiel.melde("Heruntergeladen: %s" % dname, 5.0)
+		spiel.melde(tr("Heruntergeladen: %s") % dname, 5.0)
 		return
 	var ordner := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 	if ordner == "":
@@ -1656,11 +1669,11 @@ func _exportieren() -> void:
 	var pfad := ordner.path_join(dname)
 	var f := FileAccess.open(pfad, FileAccess.WRITE)
 	if f == null:
-		spiel.melde("Export ging nicht: %s" % pfad, 5.0)
+		spiel.melde(tr("Export ging nicht: %s") % pfad, 5.0)
 		return
 	f.store_string(text)
 	f.close()
-	spiel.melde("Exportiert: %s" % pfad, 8.0)
+	spiel.melde(tr("Exportiert: %s") % pfad, 8.0)
 
 
 func _dateien_fallen(pfade: PackedStringArray) -> void:
@@ -1678,7 +1691,7 @@ func _oeffne(kname: String) -> void:
 	var d := Werte.karten_daten(kname)
 	letzter_test = {}
 	if d.is_empty():
-		spiel.melde("Diese Karte lässt sich nicht laden.", 4.0)
+		spiel.melde(tr("Diese Karte lässt sich nicht laden."), 4.0)
 		return
 	entwurf = _ergaenzt(d)
 	datei = kname
@@ -1699,13 +1712,13 @@ static func _ergaenzt(d: Dictionary) -> Dictionary:
 
 
 func _frage_laden(kname: String) -> void:
-	spiel.add_child(ModLeiste.Tafel.new("Laden", "„%s“ laden? Nicht gespeicherte Änderungen gehen verloren." % str(Werte.karten_daten(kname).get("name", kname)),
-		[["Laden", _oeffne.bind(kname)], ["Abbrechen", Callable()]]))
+	spiel.add_child(ModLeiste.Tafel.new(tr("Laden", "datei"), tr("„%s“ laden? Nicht gespeicherte Änderungen gehen verloren.") % str(Werte.karten_daten(kname).get("name", kname)),
+		[[tr("Laden", "datei"), _oeffne.bind(kname)], [tr("Abbrechen"), Callable()]]))
 
 
 func _frage_loeschen(kname: String) -> void:
-	spiel.add_child(ModLeiste.Tafel.new("Löschen", "„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen." % str(Werte.karten_daten(kname).get("name", kname)),
-		[["Löschen", _loesche.bind(kname)], ["Abbrechen", Callable()]]))
+	spiel.add_child(ModLeiste.Tafel.new(tr("Löschen"), tr("„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen.") % str(Werte.karten_daten(kname).get("name", kname)),
+		[[tr("Löschen"), _loesche.bind(kname)], [tr("Abbrechen"), Callable()]]))
 
 
 func _loesche(kname: String) -> void:
@@ -1714,25 +1727,25 @@ func _loesche(kname: String) -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".png"))
 	if datei == kname:
 		datei = ""
-	spiel.melde("Gelöscht.", 3.0)
+	spiel.melde(tr("Gelöscht."), 3.0)
 
 
 func _frage_neu() -> void:
-	spiel.add_child(ModLeiste.Tafel.new("Neues Szenario", "Leere Karte 28×14 anfangen? Nicht gespeicherte Änderungen gehen verloren.",
-		[["Neu", func() -> void:
+	spiel.add_child(ModLeiste.Tafel.new(tr("Neues Szenario"), tr("Leere Karte 28×14 anfangen? Nicht gespeicherte Änderungen gehen verloren."),
+		[[tr("Neu"), func() -> void:
 			entwurf = neuer_entwurf()
 			datei = ""
-			_neu_aufbauen()], ["Abbrechen", Callable()]]))
+			_neu_aufbauen()], [tr("Abbrechen"), Callable()]]))
 
 
 ## Ein mitgeliefertes Szenario als Vorlage öffnen (nicht gespeichert – „Speichern“ legt eine eigene Karte an).
 func _frage_vorlage(kname: String) -> void:
 	var titel := str(Werte.karten_daten(kname).get("name", kname))
-	spiel.add_child(ModLeiste.Tafel.new("Neu aus Vorlage", "„%s“ als Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren." % titel,
-		[["Öffnen", func() -> void:
+	spiel.add_child(ModLeiste.Tafel.new(tr("Neu aus Vorlage"), tr("„%s“ als Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren.") % tr(titel),
+		[[tr("Öffnen"), func() -> void:
 			_oeffne(kname)
 			datei = ""
-			entwurf["name"] = titel + " (eigene)"], ["Abbrechen", Callable()]]))
+			entwurf["name"] = titel + " (eigene)"], [tr("Abbrechen"), Callable()]]))   # sprache: fest (Kennung: gespeicherter Name)
 
 
 func _frage_groesse(schluessel: String) -> void:
@@ -1741,9 +1754,9 @@ func _frage_groesse(schluessel: String) -> void:
 	var ze := int(teile[1])
 	if sp == Werte.SPALTEN and ze == Werte.ZEILEN:
 		return
-	spiel.add_child(ModLeiste.Tafel.new("Kartengröße %d×%d" % [sp, ze],
-		"Zone, Schleuderplätze, Basis und Checkpoints werden neu berechnet. Gelände und Erdwälle bleiben, soweit sie hineinpassen; vorgebaute Türme und Fabriken fallen weg.",
-		[["Ändern", _groesse.bind(sp, ze)], ["Abbrechen", Callable()]]))
+	spiel.add_child(ModLeiste.Tafel.new(tr("Kartengröße %d×%d") % [sp, ze],
+		tr("Zone, Schleuderplätze, Basis und Checkpoints werden neu berechnet. Gelände und Erdwälle bleiben, soweit sie hineinpassen; vorgebaute Türme und Fabriken fallen weg."),
+		[[tr("Ändern"), _groesse.bind(sp, ze)], [tr("Abbrechen"), Callable()]]))
 
 
 func _groesse(sp: int, ze: int) -> void:
@@ -1779,10 +1792,10 @@ func _neu_aufbauen() -> void:
 
 func _hauptmenue() -> void:
 	_sammle()
-	spiel.add_child(ModLeiste.Tafel.new("Hauptmenü", "Den Editor verlassen? Der Entwurf bleibt bis zum Beenden des Spiels erhalten – zum Aufheben vorher speichern.",
-		[["Zum Menü", func() -> void:
+	spiel.add_child(ModLeiste.Tafel.new(tr("Hauptmenü"), tr("Den Editor verlassen? Der Entwurf bleibt bis zum Beenden des Spiels erhalten – zum Aufheben vorher speichern."),
+		[[tr("Zum Menü"), func() -> void:
 			spiel.naechster_start = ""
-			Ladebild.lade(spiel.get_tree())], ["Abbrechen", Callable()]]))
+			Ladebild.lade(spiel.get_tree())], [tr("Abbrechen"), Callable()]]))
 
 
 # ------------------------------------------------------------ Wellen
@@ -1852,7 +1865,7 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	feld.add_theme_font_size_override("font_size", 30)
 	spalte.add_child(feld)
 	var hinweis := Label.new()
-	hinweis.text = ("Strg+Enter übernimmt" if mehrzeilig else "Enter übernimmt") + " · Esc bricht ab"
+	hinweis.text = (tr("Strg+Enter übernimmt") if mehrzeilig else tr("Enter übernimmt")) + tr(" · Esc bricht ab")
 	hinweis.add_theme_font_override("font", Stil.schrift())
 	hinweis.add_theme_font_size_override("font_size", 22)
 	hinweis.add_theme_color_override("font_color", Stil.TEXT_BLASS)
@@ -1863,7 +1876,7 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	spalte.add_child(reihe)
 	_text_uebernehmen = func() -> void:
 		_text_fertig(quelle, schluessel, (feld as TextEdit).text if feld is TextEdit else (feld as LineEdit).text)
-	for k: Array in [["Abbrechen", false], ["Fertig", true]]:
+	for k: Array in [[tr("Abbrechen"), false], [tr("Fertig"), true]]:
 		var b := Button.new()
 		b.text = k[0]
 		b.add_theme_font_override("font", Stil.schrift())
@@ -1894,7 +1907,7 @@ func _input(event: InputEvent) -> void:
 func _text_fertig(quelle: Dictionary, schluessel: String, wert: String) -> void:
 	quelle[schluessel] = wert.strip_edges() if schluessel == "name" else wert
 	if schluessel == "name" and quelle[schluessel] == "":
-		quelle[schluessel] = "Neues Szenario"
+		quelle[schluessel] = "Neues Szenario"   # sprache: fest (Kennung: gespeicherter Name)
 	_geaendert()
 	_schliesse_text()
 
@@ -1953,7 +1966,7 @@ class Marken extends Node2D:
 				var farbe := Color("ffd34d") if i == 0 else Color("7fe0ff")
 				var r := Rect2(karte.mitte(Vector2i(int(b[0]), int(b[1]))) - Vector2(zz, zz) / 2.0, Vector2(int(b[2]), int(b[3])) * zz)
 				draw_rect(r.grow(-2.0 - i * 4.0), Color(farbe, 0.9), false, 3.0)
-				draw_string(schrift, r.position + Vector2(8 + i * 4, 22 + i * 4), "Bereich CP %d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, farbe)
+				draw_string(schrift, r.position + Vector2(8 + i * 4, 22 + i * 4), tr("Bereich CP %d") % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, farbe)
 		if ed._bereich_von != Karte.KEINE:
 			var a := Vector2i(mini(ed._bereich_von.x, ed._bereich_bis.x), mini(ed._bereich_von.y, ed._bereich_bis.y))
 			var e := Vector2i(maxi(ed._bereich_von.x, ed._bereich_bis.x), maxi(ed._bereich_von.y, ed._bereich_bis.y))
@@ -1964,10 +1977,10 @@ class Marken extends Node2D:
 			var er := Rect2(em - Vector2(zz, zz) / 2.0, Vector2(zz, zz)).grow(-4.0)
 			draw_rect(er, Color(Stil.KUPFER, 0.35))
 			draw_rect(er, Stil.KUPFER, false, 3.0)
-			draw_string(schrift, em - Vector2(30, -6), "E%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 60, 20, Color.WHITE)
+			draw_string(schrift, em - Vector2(30, -6), tr("E%d") % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, 60, 20, Color.WHITE)
 		# Basis: fest oder zufällig
 		var bm := karte.mitte(karte.basis) + Vector2(0, -zz * 1.25)
-		var b_text := "Basis fest" if bool(ed.entwurf.get("basis_fest", false)) else "Basis zufällig"
+		var b_text := tr("Basis fest") if bool(ed.entwurf.get("basis_fest", false)) else tr("Basis zufällig")
 		draw_string(schrift, bm - Vector2(80, 0), b_text, HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color.WHITE)
 		# Fehler
 		var puls := 0.45 + 0.25 * sin(Time.get_ticks_msec() / 150.0)
@@ -1985,7 +1998,7 @@ class Marken extends Node2D:
 				if art in ["sumpf", "bruecke", "wald", "minen"]:
 					for k in 4:
 						draw_line(r.position + Vector2(k * 16.0, 64.0), r.position + Vector2(k * 16.0 + 16.0, 48.0), Color(0, 0, 0, 0.35), 2.0)
-				draw_string(schrift, r.position + Vector2(0, 40), str(KUERZEL.get(art, "")), HORIZONTAL_ALIGNMENT_CENTER, zz, 20, Color.WHITE)
+				draw_string(schrift, r.position + Vector2(0, 40), tr(str(KUERZEL[art])) if KUERZEL.has(art) else "", HORIZONTAL_ALIGNMENT_CENTER, zz, 20, Color.WHITE)
 			for z: Vector2i in karte.gelaende:
 				var r := Rect2(karte.mitte(z) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
 				for k in 4:
@@ -2069,7 +2082,7 @@ class Statuszeile extends Control:
 		var r := Rect2(links, 360.0 - 22.0, 640.0 - 36.0 - links, 15.0)
 		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)
 		var mz: Vector2i = karte.zelle_bei(ed.spiel.maus_welt(true))
-		var feld := ("Feld %d/%d" % [mz.x + 1, mz.y + 1]) if karte.in_karte(mz) else "–"
+		var feld := (tr("Feld %d/%d") % [mz.x + 1, mz.y + 1]) if karte.in_karte(mz) else "–"
 		var wf := ed._werkzeug_farbe()
 		var x := r.position.x + 8.0
 		Stil.schreibe(self, Vector2(x, r.get_center().y), feld, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
@@ -2078,7 +2091,7 @@ class Statuszeile extends Control:
 		x += 8.0
 		var w := Stil.schreibe(self, Vector2(x, r.get_center().y), ed._werkzeug_kurz().split("  ·  ")[0], Stil.KLEIN, Color.WHITE)
 		x += w + 10.0
-		var rechts_text := ("Gegnerweg %d Felder · [Tab] Leiste · Rechtsklick radiert" if ed._leiste_zu else "Weg %d Felder · [Tab] Leiste") % karte.pfad.size()
+		var rechts_text := (tr("Gegnerweg %d Felder · [Tab] Leiste · Rechtsklick radiert") if ed._leiste_zu else tr("Weg %d Felder · [Tab] Leiste")) % karte.pfad.size()
 		var rw := Stil.breite(rechts_text, Stil.KLEIN)
 		if x + rw < r.end.x - 8.0:
 			Stil.schreibe(self, Vector2(r.end.x - 8.0 - rw, r.get_center().y), rechts_text, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
@@ -2110,4 +2123,4 @@ class Aufklapper extends Control:
 		var m := Vector2(8, 12)
 		draw_colored_polygon(PackedVector2Array([m + Vector2(-2, -3), m + Vector2(-2, 3), m + Vector2(2, 0)]), Color.WHITE if drueber else Stil.HOLO_TEXT)
 		for i in 3:
-			Stil.schreibe_mittig(self, Vector2(8, 22 + i * 8), "TAB"[i], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
+			Stil.schreibe_mittig(self, Vector2(8, 22 + i * 8), "TAB"[i], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))   # sprache: fest (Taste)

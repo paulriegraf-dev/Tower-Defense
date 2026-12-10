@@ -76,7 +76,7 @@ var _pp_reiter: Array[Sprite2D] = []   # … und die Holo-Reiter des Karussells
 func feuert(ziel: Vector2) -> void:
 	var r := ziel - (position + Vector2(0, -24))
 	var w := rad_to_deg(atan2(r.x, r.y))
-	var namen := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
+	var namen := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]   # sprache: fest
 	blick = GEF_ZEILE[namen[posmod(roundi(w / 45.0), 8)]]
 	schuss = 0.0
 
@@ -131,7 +131,7 @@ func _pp_zustand(b: Dictionary) -> Dictionary:
 		if r[0] != Vector2.INF:
 			ort = (r[0] as Vector2) + Vector2(0, 24)
 			var dir: Vector2 = r[1]
-			var namen := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
+			var namen := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]   # sprache: fest
 			var w := rad_to_deg(atan2(dir.x, dir.y))
 			var reihe := int(Platzhalter.PP_NEU_ZEILE[namen[posmod(roundi(w / 45.0), 8)]])
 			var nr := int(Time.get_ticks_msec() / 100) % 7

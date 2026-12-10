@@ -1,0 +1,495 @@
+# Englisch - gemeinsame Wörter (Glossar Abschnitt 4 und 5), Block B1.
+# Andere Blöcke legen diese Schlüssel nicht noch einmal an.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Spielen"
+msgstr "Play"
+
+msgid "Normalmodus"
+msgstr "Normal Mode"
+
+msgid "Brakk-Modus"
+msgstr "Brakk Mode"
+
+msgid "Phantom-Modus"
+msgstr "Phantom Mode"
+
+msgid "Herausforderungen"
+msgstr "Challenges"
+
+msgid "Szenarien"
+msgstr "Scenarios"
+
+msgid "Szenario"
+msgstr "Scenario"
+
+msgid "Tutorial"
+msgstr "Tutorial"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Übersicht"
+msgstr "Overview"
+
+msgid "Übersicht [I]"
+msgstr "Overview [I]"
+
+msgid "Formationen"
+msgstr "Formations"
+
+msgid "Formationen [H]"
+msgstr "Formations [H]"
+
+msgid "Rangliste"
+msgstr "Leaderboard"
+
+msgid "Bilanz"
+msgstr "Summary"
+
+msgid "Erfolge"
+msgstr "Achievements"
+
+msgid "Einstellungen"
+msgstr "Settings"
+
+msgid "Sprache"
+msgstr "Language"
+
+msgid "Musik"
+msgstr "Music"
+
+msgid "Steuerung"
+msgstr "Controls"
+
+msgid "Grafik"
+msgstr "Graphics"
+
+msgid "an"
+msgstr "on"
+
+msgid "aus"
+msgstr "off"
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Weiter"
+msgstr "Continue"
+
+msgid "Fortsetzen"
+msgstr "Resume"
+
+msgid "Neustart"
+msgstr "Restart"
+
+msgid "Startmenü"
+msgstr "Main Menu"
+
+msgid "Hauptmenü"
+msgstr "Main Menu"
+
+msgid "Beenden"
+msgstr "Quit"
+
+msgid "Abbruch"
+msgstr "Cancel"
+
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Tempo"
+msgstr "Speed"
+
+msgid "Tipp"
+msgstr "Tip"
+
+msgid "Hilfe"
+msgstr "Help"
+
+msgid "Anführer"
+msgstr "Leader"
+
+msgid "Held"
+msgstr "Hero"
+
+msgid "Avatar"
+msgstr "Avatar"
+
+msgid "gesperrt"
+msgstr "locked"
+
+msgid "freigeschaltet"
+msgstr "unlocked"
+
+msgid "Sieg"
+msgstr "Victory"
+
+msgid "Niederlage"
+msgstr "Defeat"
+
+msgid "BASIS GEFALLEN"
+msgstr "BASE LOST"
+
+msgid "Rekrut"
+msgstr "Recruit"
+
+msgid "Gefreiter"
+msgstr "Private"
+
+msgid "Feldwebel"
+msgstr "Sergeant"
+
+msgid "Leutnant"
+msgstr "Lieutenant"
+
+msgid "Hauptmann"
+msgstr "Captain"
+
+msgid "Oberst"
+msgstr "Colonel"
+
+msgid "General"
+msgstr "General"
+
+msgid "Runde"
+msgstr "Round"
+
+msgid "Runde %d"
+msgstr "Round %d"
+
+msgid "Runde %d/%d"
+msgstr "Round %d/%d"
+
+msgid "Welle"
+msgstr "Wave"
+
+msgid "Bauphase"
+msgstr "Build Phase"
+
+msgid "Leben"
+msgstr "HP"
+
+msgctxt "spieler"
+msgid "Leben"
+msgstr "Lives"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "Gold"
+msgstr "Gold"
+
+msgid "Zinsen"
+msgstr "Interest"
+
+msgid "Rundenbonus"
+msgstr "Round Bonus"
+
+msgid "Prämie"
+msgstr "Bounty"
+
+msgid "Preis"
+msgstr "Cost"
+
+msgid "Schaden"
+msgstr "Damage"
+
+msgid "Reichweite"
+msgstr "Range"
+
+msgid "Abklingzeit"
+msgstr "Cooldown"
+
+msgid "Fläche"
+msgstr "Area"
+
+msgid "Flächenschaden"
+msgstr "Area Damage"
+
+msgid "St. %d"
+msgstr "T%d"
+
+msgid "Truppen"
+msgstr "Troops"
+
+msgid "Rudel"
+msgstr "Pack"
+
+msgid "Elite"
+msgstr "Elite"
+
+msgid "Basis"
+msgstr "Base"
+
+msgid "HQ"
+msgstr "HQ"
+
+msgid "Gegnerweg"
+msgstr "Enemy Path"
+
+msgid "Sicht"
+msgstr "Line of Sight"
+
+msgid "Rauch"
+msgstr "Smoke"
+
+msgid "Endkampf"
+msgstr "Final Round"
+
+msgid "Gegenangriff"
+msgstr "Counterattack"
+
+msgid "Feld"
+msgstr "Tile"
+
+msgid "Felder"
+msgstr "Tiles"
+
+# --- B10: Schlüssel, die mehrere Bereiche nutzen (vorher doppelt in den Bereichs-Dateien)
+msgid "%d %%"
+msgstr "%d%%"
+
+msgid "Abpraller"
+msgstr "Ricochet"
+
+msgid "Angriffe"
+msgstr "Attacks"
+
+msgid "Anhöhe"
+msgstr "Hill"
+
+msgid "Batterie"
+msgstr "Battery"
+
+msgid "Baumeister"
+msgstr "Master Builder"
+
+msgid "Befehl 24"
+msgstr "Order 24"
+
+msgid "Beute %d"
+msgstr "Loot %d"
+
+msgid "Brakk"
+msgstr "Brakk"
+
+msgid "Brücke"
+msgstr "Bridge"
+
+msgid "Doppelblitz"
+msgstr "Twin Bolt"
+
+msgid "Doppelgänger"
+msgstr "Doppelganger"
+
+msgid "Durchschuss"
+msgstr "Piercing Shot"
+
+msgid "Einführung"
+msgstr "Intro"
+
+msgid "Eis"
+msgstr "Ice"
+
+msgid "Elite: %s"
+msgstr "Elite: %s"
+
+msgid "Elitewellen"
+msgstr "Elite Waves"
+
+msgid "Erfolg: %s"
+msgstr "Achievement: %s"
+
+msgid "Erzader"
+msgstr "Ore"
+
+msgid "Fabrik"
+msgstr "Factory"
+
+msgid "Feldlazarett"
+msgstr "Field Hospital"
+
+msgid "Feuerschutz"
+msgstr "Covering Fire"
+
+msgid "Frontschild"
+msgstr "Front Shield"
+
+msgid "Frost"
+msgstr "Frost"
+
+msgid "Geschütz"
+msgstr "Gun"
+
+msgid "Herausforderung"
+msgstr "Challenge"
+
+msgid "Holotor"
+msgstr "Hologate"
+
+msgid "Höhepunkte"
+msgstr "Highlights"
+
+msgid "Irrtürmer"
+msgstr "Irrtürmer"
+
+msgid "keine"
+msgstr "none"
+
+msgid "Kredithai"
+msgstr "Loan Shark"
+
+msgid "Lanze"
+msgstr "Lance"
+
+msgid "Lichtanker"
+msgstr "Light Anchor"
+
+msgid "Lichtsäule"
+msgstr "Light Pillar"
+
+msgid "Luftschlag"
+msgstr "Air Strike"
+
+msgid "Maschinenpistole"
+msgstr "Submachine Gun"
+
+msgid "Minenfeld"
+msgstr "Minefield"
+
+msgid "Minigun"
+msgstr "Minigun"
+
+msgid "Neues Szenario"
+msgstr "New Scenario"
+
+msgid "noch %d"
+msgstr "%d left"
+
+msgid "noch kein Schaden"
+msgstr "no damage yet"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Paul"
+msgstr "Paul"
+
+msgid "Pistolen"
+msgstr "Pistols"
+
+msgid "Plasmawerfer"
+msgstr "Plasma Thrower"
+
+msgid "PliPlop"
+msgstr "PliPlop"
+
+msgid "PliPlop 3cK"
+msgstr "PliPlop 3cK"
+
+msgid "Prellbolzen"
+msgstr "Bounce Bolt"
+
+msgid "Ringe"
+msgstr "Rings"
+
+msgid "Rolle"
+msgstr "Roll"
+
+msgid "Ruine"
+msgstr "Ruins"
+
+msgid "Scharfschütze"
+msgstr "Sniper"
+
+msgid "Schild"
+msgstr "Shield"
+
+msgid "Schild %d"
+msgstr "Shield %d"
+
+msgid "Schild und Pistole"
+msgstr "Shield and Pistol"
+
+msgid "Schildgenerator"
+msgstr "Shield Generator"
+
+msgid "Schildstoß"
+msgstr "Shield Bash"
+
+msgid "Schildwall"
+msgstr "Shield Wall"
+
+msgid "Schließen"
+msgstr "Close"
+
+msgid "Schrotflinte"
+msgstr "Shotgun"
+
+msgid "Sonde 7"
+msgstr "Sonde 7"
+
+msgid "SPIELZEIT"
+msgstr "PLAYTIME"
+
+msgid "Später"
+msgstr "Later"
+
+msgid "Stellung"
+msgstr "Post"
+
+msgid "STEUERUNG"
+msgstr "CONTROLS"
+
+msgid "STUFE"
+msgstr "LEVEL"
+
+msgid "Stufe 3"
+msgstr "Tier 3"
+
+msgid "Sumpf"
+msgstr "Bog"
+
+msgid "Technogunner"
+msgstr "Technogunner"
+
+msgid "Teleport"
+msgstr "Teleport"
+
+msgid "Truppen je Fabrik"
+msgstr "Troops/Factory"
+
+msgid "Truppenturm"
+msgstr "Troop Tower"
+
+msgid "Wald"
+msgstr "Woods"
+
+msgid "Wall"
+msgstr "Wall"
+
+msgid "Zange"
+msgstr "Pincer"
+
+msgid "Zeitlupe"
+msgstr "Slow Motion"
+
+msgid "Zielmarkierung"
+msgstr "Target Mark"
+
+msgid "überall"
+msgstr "anywhere"
+
+msgid "Überladen"
+msgstr "Overcharge"

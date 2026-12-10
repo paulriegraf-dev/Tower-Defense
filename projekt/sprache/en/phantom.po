@@ -1,0 +1,1379 @@
+# Englisch - Phantom-Modus, Ranked und Szenario-Editor, Block B9
+# (phantom.gd, phantom_partie.gd, online.gd, laufband.gd, profil.gd, ui/elo_anzeige.gd, szenario_editor.gd).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ---------------------------------------------------------------- profil.gd
+
+# Avatar-Teile (Profil.AVATAR_NAMEN, gezeigt im Startmenü)
+msgid "Kurzhaar"
+msgstr "Short Hair"
+
+msgid "Gefechtshelm"
+msgstr "Combat Helmet"
+
+msgid "Technoclan-Kapuze"
+msgstr "Technoclan Hood"
+
+msgid "Barett"
+msgstr "Beret"
+
+msgid "Irokese"
+msgstr "Mohawk"
+
+msgid "Mensch"
+msgstr "Human"
+
+msgid "Roboter"
+msgstr "Robot"
+
+msgid "Alien"
+msgstr "Alien"
+
+msgid "Cyborg"
+msgstr "Cyborg"
+
+msgid "Gasmaske"
+msgstr "Gas Mask"
+
+msgid "Uniform"
+msgstr "Uniform"
+
+msgid "Soldatenpanzer"
+msgstr "Soldier Armor"
+
+msgid "Technoclan-Robe"
+msgstr "Technoclan Robe"
+
+msgid "Roboter-Chassis"
+msgstr "Robot Chassis"
+
+msgid "Alien-Panzer"
+msgstr "Alien Armor"
+
+# Entwicklercodes (Profil.CODES): Wirkung in der Einblendung
+msgid "Code eingelöst: %s"
+msgstr "Code redeemed: %s"
+
+msgid "alle Anführer frei"
+msgstr "all leaders unlocked"
+
+msgid "alle Erfolge"
+msgstr "all achievements"
+
+msgid "Befehl 24 frei"
+msgstr "Order 24 unlocked"
+
+msgid "Bossarena im Brakk-Modus"
+msgstr "Boss Arena in Brakk Mode"
+
+msgid "Leistungs-Anzeige an"
+msgstr "performance display on"
+
+msgid "Leistungs-Anzeige aus"
+msgstr "performance display off"
+
+# ---------------------------------------------------------------- online.gd
+
+msgid "vorläufig (%d von %d)"
+msgstr "provisional (%d of %d)"
+
+msgid "Dein Bau wurde %d× angegriffen – %d× gehalten"
+msgstr "Your build was attacked %d× – held %d×"
+
+msgid "Gegen deinen Angriff wurde %d× verteidigt – %d× hat er gesiegt"
+msgstr "Your attack was defended against %d× – it won %d×"
+
+msgid " (Phantom-Elo %+d)"
+msgstr " (Phantom Elo %+d)"
+
+# ---------------------------------------------------------------- phantom.gd
+
+# Wertung eines Angriffs und einer Verteidigung (Zeilen im Schlussbild)
+msgid "%d Leben genommen: %d"
+msgstr "%d lives taken: %d"
+
+msgid "%d Verteidigung geknackt: %d"
+msgid_plural "%d Verteidigungen geknackt: %d"
+msgstr[0] "%d defense cracked: %d"
+msgstr[1] "%d defenses cracked: %d"
+
+msgid "Runde 20 gehalten: %d"
+msgstr "Round 20 held: %d"
+
+msgid "Gegnerstärke %s"
+msgstr "Enemy strength %s"
+
+msgid "%d Runden gehalten: %d"
+msgstr "%d rounds held: %d"
+
+msgid "%d Leben übrig: %d"
+msgstr "%d lives left: %d"
+
+msgid "Sieg: %d"
+msgstr "Victory: %d"
+
+# Kurzfassung eines Plans
+msgid "Wurf (%s)"
+msgstr "Throw (%s)"
+
+# Import einer Phantom-Datei
+msgid "Das ist keine Partie- oder Phantom-Datei."
+msgstr "This is not a game or phantom file."
+
+msgid "In dieser Partie ist keine Runde abgeschlossen."
+msgstr "No round was finished in this game."
+
+msgid "Unbekannte Art von Phantom: %s"
+msgstr "Unknown kind of phantom: %s"
+
+msgid "Dieses Phantom hat keine Runden."
+msgstr "This phantom has no rounds."
+
+msgid "Diesem Verteidigungs-Phantom fehlt der Bau je Runde."
+msgstr "This defense phantom has no build for each round."
+
+msgid "Aufgenommen: %s von %s, %d Runden. Zu finden unter „Phantom: %s“."
+msgstr "Added: %s by %s, %d rounds. Find it under \"Phantom: %s\"."
+
+msgid "Angriff [3]"
+msgstr "Attack [3]"
+
+msgid "Verteidigung [4]"
+msgstr "Defense [4]"
+
+msgid "Die Datei ließ sich nicht speichern."
+msgstr "The file could not be saved."
+
+# phantom_partie.gd: Verteidigung gegen ein Angriffs-Phantom
+msgid "Dieses Phantom lässt sich nicht laden."
+msgstr "This phantom can't be loaded."
+
+msgid "einem Phantom"
+msgstr "a phantom"
+
+msgid "Du verteidigst gegen den Angriff von %s. Runden 1–%d sind Standardwellen, ab Runde %d greift das Phantom an – seine Welle steht dann oben in der Ansage."
+msgstr "You're defending against the attack by %s. Rounds 1–%d are standard waves, from round %d the phantom attacks – its wave then shows in the announcement at the top."
+
+msgid "Du verteidigst gegen den Angriff von %s. Seine Welle steht jede Runde oben in der Ansage."
+msgstr "You're defending against the attack by %s. Its wave shows in the announcement at the top every round."
+
+msgid "EIN SPIELER"
+msgstr "A PLAYER"
+
+msgid "AB JETZT: ANGRIFF VON %s"
+msgstr "FROM NOW ON: ATTACK BY %s"
+
+msgid "DIESE WELLE HAT %s GEPLANT"
+msgstr "THIS WAVE WAS PLANNED BY %s"
+
+# phantom_partie.gd: Angriff auf ein Verteidigungs-Phantom
+msgid "Angriff auf %s ab Runde %d: Plane jede Runde eine Welle im Taktikplaner. Ziel: die %d Leben der Verteidigung."
+msgstr "Attack on %s from round %d: plan a wave in the Tactics Planner every round. Goal: the defense's %d lives."
+
+msgid "ein Phantom"
+msgstr "a phantom"
+
+msgid "Du planst jetzt die Welle gegen diesen fremden Bau. „Vorlage“ füllt dir eine Runde vor – klick darauf."
+msgstr "Now you plan the wave against this foreign build. \"Template\" fills in a round for you – click it."
+
+msgid "Oder zieh selbst Einheiten aus der Leiste aufs Band."
+msgstr "Or drag units from the bar onto the belt yourself."
+
+msgid "Jedes Kärtchen ist ein Trupp. Schieb es für Reihenfolge und Pausen, klick es an für Ausgang und Start."
+msgstr "Each card is a squad. Slide it for order and pauses, click it for exit and start."
+
+msgid "Unten steht dein Budget für diese Runde – mehr Einheiten kosten mehr. Jede Runde planst du neu."
+msgstr "Your budget for this round is at the bottom – more units cost more. You plan anew every round."
+
+msgid "Bereit? Starte die Welle mit dem Emblem unten rechts oder [Leertaste]. Dein Ergebnis zählt für deine Elo."
+msgstr "Ready? Start the wave with the emblem at the bottom right or [Space]. Your result counts for your Elo."
+
+msgid "Runde %d: %d Leben genommen, die Verteidigung hat noch %d."
+msgstr "Round %d: %d lives taken, the defense has %d left."
+
+msgid "das Ersatz-Phantom"
+msgstr "the substitute phantom"
+
+msgid "PHANTOM-ANGRIFF  ·  RUNDE %d"
+msgstr "PHANTOM ATTACK  ·  ROUND %d"
+
+msgid "GEKNACKT!"
+msgstr "CRACKED!"
+
+msgid "Die Verteidigung von %s ist gefallen."
+msgstr "The defense of %s has fallen."
+
+msgid "ZWISCHENSTAND"
+msgstr "CURRENT SCORE"
+
+msgid "LEBEN GENOMMEN"
+msgstr "LIVES TAKEN"
+
+msgid "GEKNACKT"
+msgstr "CRACKED"
+
+msgid "NÄCHSTER GEGNER: %s"
+msgstr "NEXT OPPONENT: %s"
+
+msgid "Neue Karte, volle %d Leben, eine Runde ohne Nebel. Der Angriff geht bis Runde %d – Punkte zählen nach der Stärke der Verteidigung. Aufgeben bringt keine Wertung."
+msgstr "New map, full %d lives, one round without fog. The attack runs until round %d – points count by the defense's strength. Giving up means no score."
+
+msgid "Weiter gegen %s"
+msgstr "Continue against %s"
+
+msgid "Aufgeben · keine Wertung"
+msgstr "Give Up · no score"
+
+msgid "NEUER GEGNER"
+msgstr "NEW OPPONENT"
+
+msgid "%s übernimmt – volle %d Leben."
+msgstr "%s takes over – full %d lives."
+
+msgid "Verteidigung geknackt! Ein Ersatz-Phantom (%s) übernimmt ab Runde %d – neue Karte, volle %d Leben."
+msgstr "Defense cracked! A substitute phantom (%s) takes over from round %d – new map, full %d lives."
+
+msgid "DURCHBRUCH!"
+msgstr "BREAKTHROUGH!"
+
+msgid "Die Verteidigung ist in Runde %d gefallen."
+msgstr "The defense fell in round %d."
+
+msgid "%d Verteidigungen geknackt, die letzte in Runde %d."
+msgstr "%d defenses cracked, the last one in round %d."
+
+msgid "HQ GEFALLEN"
+msgstr "HQ FALLEN"
+
+msgid "Das Phantom hat den Gegenangriff gewonnen – aber jede Sekunde zählt."
+msgstr "The phantom won the counterattack – but every second counts."
+
+msgid "RUNDE 20 GEHALTEN"
+msgstr "ROUND 20 HELD"
+
+msgid "%d Sekunden lang hat sich nichts mehr bewegt."
+msgstr "Nothing moved for %d seconds."
+
+msgid "ANGRIFF BEENDET"
+msgstr "ATTACK OVER"
+
+msgid "Das Phantom hat keine weiteren Runden."
+msgstr "The phantom has no more rounds."
+
+msgid "Runde 20: %d Durchgänge, %d Sekunden"
+msgstr "Round 20: %d passes, %d seconds"
+
+msgid "Patt – Verteidigung hat gehalten"
+msgstr "Draw – the defense held"
+
+msgid "Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde %d und zählt nicht für die Rangliste."
+msgstr "No substitute phantom left – the attack ends before round %d and doesn't count for the leaderboard."
+
+msgid "(Speichern hat nicht geklappt.)"
+msgstr "(Saving failed.)"
+
+msgid "PHANTOM-ANGRIFF  ·  GEGEN %s"
+msgstr "PHANTOM ATTACK  ·  AGAINST %s"
+
+msgid "PUNKTE"
+msgstr "POINTS"
+
+msgid "DEIN ANGRIFF IST JETZT EIN PHANTOM"
+msgstr "YOUR ATTACK IS NOW A PHANTOM"
+
+msgid "Andere Spieler verteidigen ab jetzt gegen deine Wellen."
+msgstr "From now on, other players defend against your waves."
+
+# laufband.gd: Taktikplaner (Laufband)
+msgid "auf Zeit"
+msgstr "timed"
+
+msgid "wenn angedockt"
+msgstr "when docked"
+
+msgid "nach 2 Drohnen"
+msgstr "after 2 drones"
+
+msgid "Dock"
+msgstr "Dock"
+
+msgid "2 Dr."
+msgstr "2 Dr."
+
+msgid "oben"
+msgstr "top"
+
+msgid "Mitte"
+msgstr "center"
+
+msgid "unten"
+msgstr "bottom"
+
+msgid "Kolonne"
+msgstr "column"
+
+msgid "dicht"
+msgstr "tight"
+
+msgid "locker"
+msgstr "loose"
+
+msgctxt "wurf"
+msgid "Ziel"
+msgstr "Target"
+
+msgid "Nicht genug Budget: noch %d von %d frei."
+msgstr "Not enough budget: %d of %d left."
+
+msgid "Ein Wurf fasst höchstens %d Einheiten."
+msgstr "A throw holds at most %d units."
+
+msgid "Ein Belagerungsturm lässt sich nicht werfen."
+msgstr "A Siege Tower can't be thrown."
+
+msgid "[L] ausblenden"
+msgstr "[L] hide"
+
+msgid "Leeren"
+msgstr "Clear"
+
+msgid "Vorlage"
+msgstr "Template"
+
+msgid "Start %s s"
+msgstr "Start %s s"
+
+msgid "landet ≈ %s s"
+msgstr "lands ≈ %s s"
+
+msgid "sammelt %s · los bis %s s"
+msgstr "gathers %s · off by %s s"
+
+msgid "kein Weg"
+msgstr "no path"
+
+msgid "Feld %d/%d ×"
+msgstr "Tile %d/%d ×"
+
+msgid "Ziel wählen"
+msgstr "Pick Target"
+
+msgid "Wurf W%d"
+msgstr "Throw %d"
+
+msgid "Trupp %d"
+msgstr "Squad %d"
+
+msgid "Löschen"
+msgstr "Delete"
+
+msgid "Taktikplaner · Runde %d von %d"
+msgstr "Tactics Planner · Round %d of %d"
+
+msgid "Taktikplaner · Runde %d"
+msgstr "Tactics Planner · Round %d"
+
+msgid "Preis %d"
+msgstr "Cost %d"
+
+msgid "Echtzeit bei"
+msgstr "Real time at"
+
+msgid "letzter los nach %s s"
+msgstr "last one off after %s s"
+
+msgid " · Einheit aufs Band ziehen · ←/→ schiebt"
+msgstr " · drag a unit onto the belt · ←/→ shifts"
+
+msgid "Einheit aufs Band ziehen · Kärtchen verschieben · ←/→ schiebt"
+msgstr "Drag a unit onto the belt · slide cards · ←/→ shifts"
+
+msgid "zu Fuß"
+msgstr "on foot"
+
+msgid "an %s"
+msgstr "at %s"
+
+msgid "wartet auf den vorigen Trupp"
+msgstr "waiting for the previous squad"
+
+msgid "Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“."
+msgstr "Still empty: drag a unit here from the console – or \"Template\"."
+
+msgid "sammelt %s s"
+msgstr "gathers %s s"
+
+msgid "kein Weg zum Ziel – Ankunft unbekannt"
+msgstr "no path to the goal – arrival unknown"
+
+msgid "W%d"
+msgstr "T%d"
+
+# szenario_editor.gd: Werkzeuge und Tipps (Tabellen)
+msgid "Mauer fest"
+msgstr "Fixed Wall"
+
+msgid "Checkpoint 1"
+msgstr "Checkpoint 1"
+
+msgid "Checkpoint 2"
+msgstr "Checkpoint 2"
+
+msgid "Eingang"
+msgstr "Entrance"
+
+msgid "Fels: für niemanden begehbar, nicht bebaubar, versperrt die Sicht."
+msgstr "Rock: impassable for everyone, not buildable, blocks line of sight."
+
+msgid "Wasser: nicht begehbar, nicht bebaubar, Sicht frei."
+msgstr "Water: impassable, not buildable, clear line of sight."
+
+msgid "Erdwall der Karte: steht ab Runde 1, ausbaubar, nicht abreißbar."
+msgstr "Map wall: stands from round 1, upgradable, can't be torn down."
+
+msgid "Mauer für die Herausforderung „Mauern fest“ (lila). Gilt nur, wenn diese Herausforderung läuft."
+msgstr "Wall for the \"Fixed Walls\" challenge (purple). Only counts while that challenge is on."
+
+msgid "Klick auf einen Erdwall der Karte: vorgebauter Turm (die Form der Wälle bestimmt die Art)."
+msgstr "Click a map wall: prebuilt tower (the shape of the walls sets the type)."
+
+msgid "Vorgebaute Fabrik. Nochmal klicken wechselt die Truppe."
+msgstr "Prebuilt factory. Click again to switch the troop."
+
+msgid "Klick setzt die Basis (3×2 Felder). Fest oder zufällig siehe unten."
+msgstr "Click places the base (3×2 tiles). Fixed or random: see below."
+
+msgid "Checkpoint 1 (näher am Gegner). Fest: Klick. Bereich: Rechteck ziehen."
+msgstr "Checkpoint 1 (closer to the enemy). Fixed: click. Area: drag a rectangle."
+
+msgid "Checkpoint 2. Fest: Klick. Bereich: Rechteck ziehen."
+msgstr "Checkpoint 2. Fixed: click. Area: drag a rectangle."
+
+msgid "Eingang: Klick auf ein Randfeld (auch oben, unten, rechts). Höchstens 2 – die Gegner teilen sich auf. Ohne Eingang kommen sie wie gewohnt aus der ganzen Zone. Rechtsklick entfernt."
+msgstr "Entrance: click an edge tile (also top, bottom, right). At most 2 – the enemies split up. Without an entrance they come from the whole zone as usual. Right-click removes."
+
+msgid "Anhöhe: +1 Reichweite für Truppen, Stellungen und Türme darauf – auch für Gegner. Bebaubar."
+msgstr "Hill: +1 range for troops, posts and towers on it – for enemies too. Buildable."
+
+msgid "Sumpf: Gegner und Truppen laufen mit 70 % Tempo (mit Frost nie unter 45 %). Nicht bebaubar."
+msgstr "Bog: enemies and troops move at 70% speed (with frost never below 45%). Not buildable."
+
+msgid "Brücke: nur auf Wasser. Begehbar, nicht bebaubar – ein Durchgang, den niemand zumauert."
+msgstr "Bridge: only on water. Passable, not buildable – a passage nobody can wall off."
+
+msgid "Ruine: Truppen darauf nehmen 25 % weniger Fernschaden. Nur Erdwälle, die kosten dort 5."
+msgstr "Ruins: troops on it take 25% less ranged damage. Walls only, they cost 5 there."
+
+msgid "Wald: versperrt die Sicht wie Fels (hinein geht). Truppen darin sieht eine Sphäre erst aus 2 Feldern. Nicht bebaubar."
+msgstr "Woods: blocks line of sight like rock (you can go in). A sphere only sees troops inside from 2 tiles. Not buildable."
+
+msgid "Erzader: Fabrik oder Turm darauf bringt +10 Budget je Runde."
+msgstr "Ore: a factory or tower on it brings +10 budget per round."
+
+msgid "Eis: Gegner und Truppen laufen mit 125 % Tempo. Bebaubar."
+msgstr "Ice: enemies and troops move at 125% speed. Buildable."
+
+msgid "Minenfeld: Der erste Gegner darauf nimmt einmal 40 Schaden; zur nächsten Runde liegt die Mine wieder. Nicht bebaubar."
+msgstr "Minefield: the first enemy on it takes 40 damage once; the mine is back next round. Not buildable."
+
+msgid "Br"
+msgstr "Br"
+
+msgid "Mine"
+msgstr "Mine"
+
+# szenario_editor.gd: Schritte, Spielarten, Härte (Tabellen)
+msgid "Spielart"
+msgstr "Game Type"
+
+msgid "Karte"
+msgstr "Map"
+
+msgid "Regeln"
+msgstr "Rules"
+
+msgid "Wellen"
+msgstr "Waves"
+
+msgid "Fertig"
+msgstr "Done"
+
+msgid "Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden."
+msgstr "Top-down view like \"Play\": factories, towers, walls – hold the rounds."
+
+msgid "Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps."
+msgstr "First person: you play Brakk yourself, round by round against bundled squads."
+
+msgid "Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf)."
+msgstr "First person: survive alone against the Technoclan (builds on the Order 24 template)."
+
+msgid "Hart"
+msgstr "Hard"
+
+msgid "Albtraum"
+msgstr "Nightmare"
+
+msgid "Gegner schwächer, mehr Geld – zum Ausprobieren."
+msgstr "Weaker enemies, more money – for trying things out."
+
+msgid "Wie im normalen Spiel."
+msgstr "Like the normal game."
+
+msgid "Zähere, schnellere Gegner und weniger Geld."
+msgstr "Tougher, faster enemies and less money."
+
+msgid "Für Könner: deutlich zähere Gegner, knappes Geld."
+msgstr "For experts: much tougher enemies, tight money."
+
+msgid "Eigene Werte (im Feintuning verstellt)."
+msgstr "Custom values (changed in fine-tuning)."
+
+msgctxt "haerte"
+msgid "leicht"
+msgstr "easy"
+
+msgctxt "haerte"
+msgid "hart"
+msgstr "hard"
+
+msgctxt "haerte"
+msgid "albtraum"
+msgstr "nightmare"
+
+msgctxt "haerte"
+msgid "eigene"
+msgstr "custom"
+
+# szenario_editor.gd: Import, Leiste, Fußleiste
+msgid "Nur .json-Dateien (Export aus dem Szenario-Editor)."
+msgstr "Only .json files (exported from the Scenario Editor)."
+
+msgid "Die Datei ist keine Karte."
+msgstr "The file is not a map."
+
+msgid "Die Karte lässt sich nicht laden: %s"
+msgstr "The map can't be loaded: %s"
+
+msgid "Speichern ging nicht."
+msgstr "Saving failed."
+
+msgid "Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert."
+msgstr "Scenario Builder: step by step on the left – 1 Game Type, 2 paint the map (right-click erases), 3 Rules, 4 Waves, 5 Done. Mouse wheel over the bar scrolls."
+
+msgid "Szenario-Bauer · %s"
+msgstr "Scenario Builder · %s"
+
+msgid "%d Probleme"
+msgstr "%d problems"
+
+msgid "1 Problem"
+msgstr "1 problem"
+
+msgid "Spielbar: alle Wege führen zur Basis"
+msgstr "Playable: all paths lead to the base"
+
+msgid "zeigen"
+msgstr "show"
+
+msgid "Rückgängig"
+msgstr "Undo"
+
+msgid "Speichern"
+msgstr "Save"
+
+msgid "Testen"
+msgstr "Test"
+
+msgid "Was willst du bauen?"
+msgstr "What do you want to build?"
+
+msgid "Kartengröße"
+msgstr "Map Size"
+
+msgid "Anfangen"
+msgstr "Start"
+
+msgid "Leere Karte"
+msgstr "Empty Map"
+
+msgid "Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:"
+msgstr "Or a template – it opens as a new scenario of your own:"
+
+msgid "Weiterbauen"
+msgstr "Keep Building"
+
+msgid "Klick lädt · Rechtsklick löscht"
+msgstr "Click loads · right-click deletes"
+
+msgid "Import: eine exportierte .json-Datei ins Fenster ziehen."
+msgstr "Import: drag an exported .json file into the window."
+
+msgid "Befehl 24 baut auf seiner Vorlage auf (Technoclan-Lager, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."
+msgstr "Order 24 builds on its template (Technoclan camps, hunt squads, its own rules). Open the template? Unsaved changes will be lost."
+
+msgid "Öffnen"
+msgstr "Open"
+
+# szenario_editor.gd: Schritt 2 Karte
+msgid "Wege und Ziele"
+msgstr "Paths and Goals"
+
+msgid "Checkpoint-Bereich"
+msgstr "Checkpoint area"
+
+msgid "Gelände mit Wirkung"
+msgstr "Terrain with Effects"
+
+msgid "Vorgebaut"
+msgstr "Prebuilt"
+
+msgid "(Wirkt nur mit der Herausforderung „Mauern fest“ – Schritt 3.)"
+msgstr "(Only works with the \"Fixed Walls\" challenge – step 3.)"
+
+msgid "Symmetrie-Pinsel (oben = unten)"
+msgstr "Symmetry brush (top = bottom)"
+
+msgid "Wirkungen auf der Karte zeigen"
+msgstr "Show effects on the map"
+
+msgid "Probleme"
+msgstr "Problems"
+
+# szenario_editor.gd: Schritt 3 Regeln
+msgid "Befehl 24: Brakk muss allein überleben. Dauer und Jagd stehen unter Härte bzw. Feintuning."
+msgstr "Order 24: Brakk has to survive alone. Duration and hunt are under Difficulty and fine-tuning."
+
+msgid "Gold zu Beginn"
+msgstr "Starting gold"
+
+msgid "Ziel und Ablauf"
+msgstr "Goal and Flow"
+
+msgid "%d Runden"
+msgstr "%d rounds"
+
+msgid "%d s Bauzeit"
+msgstr "%d s build time"
+
+msgid "Bauzeit frei"
+msgstr "Free build time"
+
+msgid "Startbudget"
+msgstr "Starting budget"
+
+msgid "Startleben"
+msgstr "Starting lives"
+
+msgid "Einkommen (Bonus, Zinsen, Prämien)"
+msgstr "Income (bonus, interest, bounties)"
+
+msgid "Checkpoints schon beim Gegner"
+msgstr "Checkpoints already with the enemy"
+
+msgid "Erste Welle läuft sofort"
+msgstr "First wave starts at once"
+
+msgid "Wälle %d %%"
+msgstr "Walls %d%%"
+
+msgid "Erlaubt"
+msgstr "Allowed"
+
+msgid "Anführer frei"
+msgstr "Any leader"
+
+msgid "Im Brakk-Modus spielt man Brakk (oder einen Helden mit Ego-Kit) selbst."
+msgstr "In Brakk Mode you play Brakk (or a hero with an ego kit) yourself."
+
+msgid "Bauten (Klick schaltet):"
+msgstr "Buildings (click toggles):"
+
+msgid "Herausforderung:"
+msgstr "Challenge:"
+
+msgid "Härte"
+msgstr "Difficulty"
+
+msgid "Feintuning (alle Zahlen)"
+msgstr "Fine-tuning (all numbers)"
+
+msgid "Umschalt+Klick = 5 Schritte"
+msgstr "Shift+click = 5 steps"
+
+msgid "Alle Werte zurücksetzen"
+msgstr "Reset All Values"
+
+# szenario_editor.gd: Schritt 4 Wellen
+msgid "Befehl 24 hat keine Runden: Jagdtrupps, Wellentakt und Eskalation stehen unter Regeln → Härte → Feintuning."
+msgstr "Order 24 has no rounds: hunt squads, wave timing and escalation are under Rules → Difficulty → fine-tuning."
+
+msgid "Wellenstil"
+msgstr "Wave Style"
+
+msgid "Im Brakk-Modus kommen die Trupps zusätzlich gebündelt."
+msgstr "In Brakk Mode the squads also come bundled."
+
+msgid "Eigene Wellen je Runde"
+msgstr "Custom Waves per Round"
+
+msgid "Eigene Welle:"
+msgstr "Custom wave:"
+
+msgid "Ohne eigenen Plan: entworfene Welle „%s“ mit dem Wellenstil."
+msgstr "Without a custom plan: designed wave \"%s\" with the wave style."
+
+msgid "Letzte Runde: Nach der Welle fällt der Schild – Gegenangriff, die Welle läuft in Schleife."
+msgstr "Last round: after the wave the shield falls – counterattack, the wave runs in a loop."
+
+msgid "Plan löschen"
+msgstr "Delete Plan"
+
+msgid "Planer zeigen"
+msgstr "Show Planner"
+
+msgid "Runden mit eigenem Plan:"
+msgstr "Rounds with a custom plan:"
+
+msgid "eigene Runden haben Vorrang vor dem Stil."
+msgstr "custom rounds take priority over the style."
+
+msgid "Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle."
+msgstr "In the planner: click a unit below = into the squad, drag a card = pause, \"Template\" = designed wave."
+
+# szenario_editor.gd: Schritt 5 Fertig
+msgid "Name und Texte"
+msgstr "Name and Texts"
+
+msgid "Name des Szenarios"
+msgstr "Scenario name"
+
+msgid "Name:"
+msgstr "Name:"
+
+msgid "Beschreibung (steht in der Kartenwahl)"
+msgstr "Description (shown in map selection)"
+
+msgid "Beschreibung"
+msgstr "Description"
+
+msgid "Einführung (Funkspruch zu Spielbeginn)"
+msgstr "Intro (radio message at game start)"
+
+msgid "Einschätzung"
+msgstr "Assessment"
+
+msgid "Schwierigkeit (geschätzt)"
+msgstr "Difficulty (estimated)"
+
+msgid "wie das normale Spiel"
+msgstr "like the normal game"
+
+msgid "Letzter Test:"
+msgstr "Last test:"
+
+msgid "geschafft"
+msgstr "made it"
+
+msgid "verloren in Runde %d"
+msgstr "lost in round %d"
+
+msgid "%d/%d Leben übrig"
+msgstr "%d/%d lives left"
+
+msgid "Medaillen (Gold: kein Leck · Silber: 2/3 Leben)"
+msgstr "Medals (gold: no leak · silver: 2/3 lives)"
+
+msgid "Testen ab Runde"
+msgstr "Test from round"
+
+msgid "Ab Runde %d mit dem Geld der Runden davor (Startbudget plus Rundenbonus) – zählt nicht für Medaillen."
+msgstr "From round %d with the money of the rounds before (starting budget plus round bonus) – doesn't count for medals."
+
+msgid "Szenario testen"
+msgstr "Test Scenario"
+
+msgid "Datei"
+msgstr "File"
+
+msgid "Gespeichert als"
+msgstr "Saved as"
+
+msgid "Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab."
+msgstr "Not saved yet – saving puts it under \"Challenges\"."
+
+msgid "ungespeicherte Änderungen"
+msgstr "unsaved changes"
+
+msgid "Autor:"
+msgstr "Author:"
+
+msgid "Exportieren"
+msgstr "Export"
+
+msgid "Rechtsklick radiert"
+msgstr "right-click erases"
+
+# szenario_editor.gd: Schätzung und Kurzzeilen
+msgid "Härte %s"
+msgstr "Difficulty %s"
+
+msgid "wenig Startgeld"
+msgstr "little starting money"
+
+msgid "viel Startgeld"
+msgstr "lots of starting money"
+
+msgid "wenig Leben"
+msgstr "few lives"
+
+msgid "viele Leben"
+msgstr "many lives"
+
+msgid "kein Einkommen"
+msgstr "no income"
+
+msgid "Gegner schwächer"
+msgstr "weaker enemies"
+
+msgid "Gegner zäher"
+msgstr "tougher enemies"
+
+msgid "%d Bauten gesperrt"
+msgstr "%d buildings locked"
+
+msgid "Wellen: %s"
+msgstr "Waves: %s"
+
+msgid "Checkpoints beim Gegner"
+msgstr "checkpoints with the enemy"
+
+msgid "kurze Bauzeit"
+msgstr "short build time"
+
+msgid "Befehl 24 · %d:%02d überstehen · Gold zu Beginn %d"
+msgstr "Order 24 · survive %d:%02d · starting gold %d"
+
+msgid ", Vorstoß ab %d s"
+msgstr ", advance from %d s"
+
+msgid "Truppen: Jagd ab %d s, %d %% in Trupps%s"
+msgstr "Troops: hunt from %d s, %d%% in squads%s"
+
+msgid " · Brakk-Ego"
+msgstr " · Brakk ego"
+
+msgid " · kein Einkommen"
+msgstr " · no income"
+
+msgid "Startgeld %d · %d Runden%s%s"
+msgstr "Starting money %d · %d rounds%s%s"
+
+msgid "Gesperrt: %s"
+msgstr "Locked: %s"
+
+msgid "Truppen: jeder Trupp teilt sich auf zwei Zonen"
+msgstr "Troops: every squad splits across two zones"
+
+msgid "Truppen: Formation steht, %d Wälle gesprengt, ein Trupp unterwegs"
+msgstr "Troops: formation set, %d walls blown up, one squad on the way"
+
+msgid "Truppen: Wellen starten an den Checkpoints"
+msgstr "Troops: waves start at the checkpoints"
+
+msgid "Truppen: %d Wellen aus dem Pool, schwerer als normal"
+msgstr "Troops: %d waves from the pool, harder than normal"
+
+msgid "Truppen: Wellen wie im normalen Spiel"
+msgstr "Troops: waves like in the normal game"
+
+msgid "Generator"
+msgstr "Generator"
+
+# szenario_editor.gd: Stellschrauben Befehl 24
+msgid "Befehl 24 – Ablauf"
+msgstr "Order 24 – Flow"
+
+msgid "Überleben (s)"
+msgstr "Survive (s)"
+
+msgid "Flucht bis (s)"
+msgstr "Escape until (s)"
+
+msgid "Jagd ab (s)"
+msgstr "Hunt from (s)"
+
+msgid "Jagd schon nach Fabriken"
+msgstr "Hunt already after factories"
+
+msgid "Vorstoß ab (s)"
+msgstr "Advance from (s)"
+
+msgid "Tipp: Flucht – niemand jagt. Sabotage – Verteidiger statisch. Jagd – Trupps suchen Brakk. Vorstoß – ein Trupp nimmt das Myriaden-HQ."
+msgstr "Tip: Escape – nobody hunts. Sabotage – defenders static. Hunt – squads search for Brakk. Advance – a squad takes the Myriaden HQ."
+
+msgid "Überläufer ab (s, 0 = aus)"
+msgstr "Defectors from (s, 0 = off)"
+
+msgid "Befehl 24 – Jagdtrupps"
+msgstr "Order 24 – Hunt Squads"
+
+msgid "Jäger (%)"
+msgstr "Hunters (%)"
+
+msgid "Trupp mindestens"
+msgstr "Squad at least"
+
+msgid "Trupp höchstens"
+msgstr "Squad at most"
+
+msgid "Aus der Sicht bis Suche (s)"
+msgstr "Out of sight until search (s)"
+
+msgid "Suchen (s)"
+msgstr "Search (s)"
+
+msgid "Neuer Trupp alle (s)"
+msgstr "New squad every (s)"
+
+msgid "Größe neuer Trupps"
+msgstr "Size of new squads"
+
+msgid "Elitetrupp jede n-te Welle"
+msgstr "Elite Squad every nth wave"
+
+msgid "Befehl 24 – Eskalation"
+msgstr "Order 24 – Escalation"
+
+msgid "Wellentakt zuletzt (s)"
+msgstr "Wave timing at the end (s)"
+
+msgid "Bis dahin (s)"
+msgstr "Until then (s)"
+
+msgid "+1 Mann je Welle alle (s)"
+msgstr "+1 soldier per wave every (s)"
+
+msgid "Wellen Stufe 2 ab (s)"
+msgstr "Tier 2 waves from (s)"
+
+msgid "Wellen mit Fähigkeit ab (s)"
+msgstr "Waves with abilities from (s)"
+
+msgid "Schaden je Minute (%)"
+msgstr "Damage per minute (%)"
+
+msgid "Tempo je Minute (%)"
+msgstr "Speed per minute (%)"
+
+msgid "Leben je Minute (%)"
+msgstr "HP per minute (%)"
+
+msgid "Neue Lager ab (s)"
+msgstr "New camps from (s)"
+
+msgid "Neues Lager alle (s)"
+msgstr "New camp every (s)"
+
+msgid "Lager höchstens"
+msgstr "Camps at most"
+
+msgid "Tore ab (s)"
+msgstr "Gates from (s)"
+
+msgid "Tore höchstens"
+msgstr "Gates at most"
+
+msgid "Befehl 24 – Überläufer"
+msgstr "Order 24 – Defectors"
+
+msgid "Myriaden-Welle alle (s)"
+msgstr "Myriaden wave every (s)"
+
+msgid "Wert je Fabrik und Welle"
+msgstr "Value per factory and wave"
+
+msgid "Preis der Myriaden-Fabrik"
+msgstr "Cost of the Myriaden factory"
+
+msgid "Wert ohne Ringfeld (%)"
+msgstr "Value without Ring Field (%)"
+
+msgid "Mehr Wert je Ringstufe (%)"
+msgstr "More value per ring tier (%)"
+
+msgid "Produktionskosten (%)"
+msgstr "Production cost (%)"
+
+msgid "Gold je Welle"
+msgstr "Gold per wave"
+
+msgid "Checkpoints halten (s)"
+msgstr "Hold checkpoints (s)"
+
+msgid "Leben Technoclan-HQ"
+msgstr "Technoclan HQ HP"
+
+msgid "Tipp: Brakk entkommt mit Rolle, Anker und Lichttreppe – früh jagen und viele Gruppen machen es eng."
+msgstr "Tip: Brakk escapes with Roll, Anchor and Light Stairs – hunting early with many groups makes it tight."
+
+msgid "Vorstoß zum Myriaden-HQ"
+msgstr "Advance on the Myriaden HQ"
+
+msgid "HQ halten (s)"
+msgstr "Hold HQ (s)"
+
+msgid "Schaden an Brakk (%)"
+msgstr "Damage to Brakk (%)"
+
+msgid "Befehl 24 – Karte, Hilfen und Gold"
+msgstr "Order 24 – Map, Aids and Gold"
+
+msgid "Phantom"
+msgstr "Phantom"
+
+msgid "Fabriken außen"
+msgstr "Factories outside"
+
+msgid "Fabriken im Schild"
+msgstr "Factories in the shield"
+
+msgid "Stufe der Schild-Fabriken"
+msgstr "Tier of shield factories"
+
+msgid "Verteidiger je Schild-Fabrik"
+msgstr "Defenders per shield factory"
+
+msgid "Türme je Lager"
+msgstr "Towers per camp"
+
+msgid "Leben der Truppen (%)"
+msgstr "Troop HP (%)"
+
+msgid "Turm-Reichweite gegen Brakk auf Wällen (+Felder)"
+msgstr "Tower range vs. Brakk on walls (+tiles)"
+
+msgid "Erfahrung Fabrik"
+msgstr "XP factory"
+
+msgid "Erfahrung Sabotage"
+msgstr "XP sabotage"
+
+msgid "Erfahrung je Kill (extra)"
+msgstr "XP per kill (extra)"
+
+msgid "Kill-Erfahrung (%)"
+msgstr "Kill XP (%)"
+
+msgid "Med-Kit neu (s)"
+msgstr "Med Kit respawn (s)"
+
+msgid "Heilung (%)"
+msgstr "Healing (%)"
+
+msgid "Heilturm: % Leben je s"
+msgstr "Heal Tower: % HP per s"
+
+msgid "Heilturm-Umkreis (Felder)"
+msgstr "Heal Tower radius (tiles)"
+
+msgid "Prämie Fabrik"
+msgstr "Bounty factory"
+
+msgid "Prämie Stellung"
+msgstr "Bounty post"
+
+msgid "Kopfgeld je Kill"
+msgstr "Bounty per kill"
+
+msgid "Kopfgeld wieder voll (s)"
+msgstr "Kill bounty refills (s)"
+
+msgid "Prämie Erdwall"
+msgstr "Bounty wall"
+
+msgid "Prämie Sabotage"
+msgstr "Bounty sabotage"
+
+msgid "Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark."
+msgstr "Tip: gold buys rings at the Light Terminal – higher bounties make Brakk strong faster."
+
+msgid "Befehl 24 – Fabriken und Türme"
+msgstr "Order 24 – Factories and Towers"
+
+msgid "Stellungen je Fabrik"
+msgstr "Posts per factory"
+
+msgid "Streife je Fabrik"
+msgstr "Patrol per factory"
+
+msgid "Ersatz alle (s)"
+msgstr "Replacement every (s)"
+
+msgid "Leben Fabrik"
+msgstr "Factory HP"
+
+msgid "Sabotage [F] (s)"
+msgstr "Sabotage [F] (s)"
+
+msgid "Schaden an Brakk beim Sabotieren (%)"
+msgstr "Damage to Brakk while sabotaging (%)"
+
+msgid "Aggressiv ab Abstand zum HQ (Felder)"
+msgstr "Aggressive from distance to HQ (tiles)"
+
+msgid "Mehr Schaden am HQ (%)"
+msgstr "More damage at the HQ (%)"
+
+msgid "Sabotiert lahm (s)"
+msgstr "Sabotaged downtime (s)"
+
+msgid "Alarm-Umkreis (Felder)"
+msgstr "Alarm radius (tiles)"
+
+msgid "Pilot kommt nach (s)"
+msgstr "Pilot arrives after (s)"
+
+msgid "Neuer Pilot nach (s)"
+msgstr "New pilot after (s)"
+
+msgid "Pilot repariert (s)"
+msgstr "Pilot repairs (s)"
+
+msgid "Formtürme"
+msgstr "Formation Towers"
+
+msgid "Heiltürme (Instandsetzung)"
+msgstr "Heal Towers (repair)"
+
+msgid "Leben Turmkern"
+msgstr "Tower core HP"
+
+msgid "Tipp: Sabotage legt eine Fabrik nur lahm, bis der Pilot kommt – Zerstören kostet Zeit, hält aber für immer."
+msgstr "Tip: sabotage only knocks out a factory until the pilot comes – destroying takes time but lasts forever."
+
+msgid "Befehl 24 – Sprengladungen"
+msgstr "Order 24 – Explosive Charges"
+
+msgid "Drop-Chance (%)"
+msgstr "Drop chance (%)"
+
+msgid "Höchstens im Gepäck"
+msgstr "Carry at most"
+
+msgid "Zünder (s)"
+msgstr "Fuse (s)"
+
+msgid "Abklingzeit Q/E (%)"
+msgstr "Cooldown Q/E (%)"
+
+msgid "Geschosstempo Laser/Sphäre (%)"
+msgstr "Projectile speed laser/sphere (%)"
+
+msgid "Tipp: Erdwälle gehen nur durch Sprengladungen weg und kommen nicht wieder – so bahnt sich Brakk eigene Wege."
+msgstr "Tip: walls only go away with Explosive Charges and don't come back – that's how Brakk makes his own paths."
+
+# szenario_editor.gd: Stellschrauben der Vorlagen
+msgid "Alarmstart – Formation und Lage"
+msgstr "Scramble – Formation and Situation"
+
+msgid "Fabriken (Stufe 1)"
+msgstr "Factories (Tier 1)"
+
+msgid "Gesprengte Erdwälle"
+msgstr "Blown-up walls"
+
+msgid "Trupp unterwegs: Hunde"
+msgstr "Squad on the way: dogs"
+
+msgid "Tipp: Gesprengte Felder liegen am Gegnerweg – mehr davon heißt kürzere Wege in Runde 1."
+msgstr "Tip: blown-up tiles lie on the enemy path – more of them means shorter paths in round 1."
+
+msgid "Wellen aus dem Pool (Plan und Zähigkeit)"
+msgstr "Waves from the Pool (Plan and Toughness)"
+
+msgid "Startgeld"
+msgstr "Starting money"
+
+msgid "R%d Plan %s"
+msgstr "R%d plan %s"
+
+msgid "   „%s“ Leben"
+msgstr "   \"%s\" HP"
+
+msgid "HQ-Sturm Leben"
+msgstr "HQ assault HP"
+
+msgid "HQ-Leben"
+msgstr "HQ HP"
+
+msgid "Tipp: Der Plan sagt, was kommt (Nummer im Wellenpool, 20 = HQ-Sturm), die Zähigkeit, wie viel sie aushalten."
+msgstr "Tip: the plan says what comes (number in the wave pool, 20 = HQ assault), the toughness how much they can take."
+
+msgid "Zweite Zone rechts unten: Jeder Trupp teilt sich, die Hälften laufen über Checkpoint 1 bzw. 2."
+msgstr "Second zone at the bottom right: every squad splits, the halves run via checkpoint 1 or 2."
+
+msgid "Diese Karte hat keine besonderen Stellschrauben. Startgeld, Runden und Bauten stehen im Reiter Regeln; Vorlagen mit Stellschrauben: Belagert, Alarmstart, Befehl 24."
+msgstr "This map has no special settings. Starting money, rounds and buildings are in the Rules tab; templates with settings: Besieged, Scramble, Order 24."
+
+# szenario_editor.gd: Malen, Prüfung, Datei
+msgid "Das Szenario braucht einen Namen (Schritt 5 · Fertig)."
+msgstr "The scenario needs a name (step 5 · Done)."
+
+msgid "In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern."
+msgstr "Nothing goes in the enemy zone (left) – the HQ and catapults stand there."
+
+msgid "Basis und Checkpoints bleiben frei."
+msgstr "Base and checkpoints stay clear."
+
+msgid "Die Basis steht auf normalem Boden."
+msgstr "The base stands on normal ground."
+
+msgid "Eine Brücke liegt auf Wasser – erst Wasser malen."
+msgstr "A bridge lies on water – paint water first."
+
+msgid "Auf %s steht kein Erdwall."
+msgstr "Walls can't stand on %s."
+
+msgid "Ein Turm steht auf einem Erdwall der Karte – erst Erdwälle malen."
+msgstr "A tower stands on a map wall – paint walls first."
+
+msgid "Hier ist kein Platz für eine Fabrik."
+msgstr "There's no room for a factory here."
+
+msgid "Die Basis (3×2 Felder) passt hier nicht: Alle Felder müssen frei sein."
+msgstr "The base (3×2 tiles) doesn't fit here: all tiles must be free."
+
+msgid "Der Checkpoint braucht ein freies Feld."
+msgstr "The checkpoint needs a free tile."
+
+msgid "Ein Eingang liegt am Kartenrand."
+msgstr "An entrance lies on the map edge."
+
+msgid "Der Eingang braucht ein freies Feld."
+msgstr "The entrance needs a free tile."
+
+msgid "Nichts mehr rückgängig zu machen."
+msgstr "Undo history is empty."
+
+msgid "Rückgängig."
+msgstr "Undone."
+
+msgid "Die Basis (3×2 Felder) passt nicht: Ihre Felder müssen frei sein und außerhalb der Zone liegen."
+msgstr "The base (3×2 tiles) doesn't fit: its tiles must be free and outside the zone."
+
+msgid "Checkpoint %d liegt auf Fels, Wasser, einer Mauer oder der Basis."
+msgstr "Checkpoint %d lies on rock, water, a wall or the base."
+
+msgid "Checkpoint-Bereich %d ragt aus der Karte oder in die Zone."
+msgstr "Checkpoint area %d sticks out of the map or into the zone."
+
+msgid " (mit „Mauern fest“)"
+msgstr " (with \"Fixed Walls\")"
+
+msgid "Kein Weg von Eingang %d zur Basis%s."
+msgstr "No path from entrance %d to the base%s."
+
+msgid "Kein Weg zur Basis%s."
+msgstr "No path to the base%s."
+
+msgid "Kein Weg zu Checkpoint %d%s."
+msgstr "No path to checkpoint %d%s."
+
+msgid "Checkpoint-Bereich %d hat kein freies Feld%s."
+msgstr "Checkpoint area %d has no free tile%s."
+
+msgid "Checkpoint-Bereich %d: %d Felder ohne Weg (rot) – dort könnte der Checkpoint landen%s."
+msgstr "Checkpoint area %d: %d tiles without a path (red) – the checkpoint could land there%s."
+
+msgid "%d abgeschlossene Felder (rot): Die zufällige Basis könnte dort landen – Basis fest machen oder öffnen."
+msgstr "%d enclosed tiles (red): the random base could land there – fix the base or open them up."
+
+msgid "Prüfung bestanden."
+msgstr "Check passed."
+
+msgid "Nicht gespeichert: %s"
+msgstr "Not saved: %s"
+
+msgid "Gespeichert: %s – steht jetzt unter „Herausforderungen“ in der Kartenwahl."
+msgstr "Saved: %s – now under \"Challenges\" in map selection."
+
+msgid "Heruntergeladen: %s"
+msgstr "Downloaded: %s"
+
+msgid "Export ging nicht: %s"
+msgstr "Export failed: %s"
+
+msgid "Exportiert: %s"
+msgstr "Exported: %s"
+
+msgid "Diese Karte lässt sich nicht laden."
+msgstr "This map can't be loaded."
+
+msgctxt "datei"
+msgid "Laden"
+msgstr "Load"
+
+msgid "„%s“ laden? Nicht gespeicherte Änderungen gehen verloren."
+msgstr "Load \"%s\"? Unsaved changes will be lost."
+
+msgid "„%s“ endgültig löschen? Das lässt sich nicht rückgängig machen."
+msgstr "Delete \"%s\" for good? This can't be undone."
+
+msgid "Gelöscht."
+msgstr "Deleted."
+
+msgid "Leere Karte 28×14 anfangen? Nicht gespeicherte Änderungen gehen verloren."
+msgstr "Start an empty 28×14 map? Unsaved changes will be lost."
+
+msgid "Neu aus Vorlage"
+msgstr "New from Template"
+
+msgid "„%s“ als Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."
+msgstr "Open \"%s\" as a template? Unsaved changes will be lost."
+
+msgid "Kartengröße %d×%d"
+msgstr "Map Size %d×%d"
+
+msgid "Zone, Schleuderplätze, Basis und Checkpoints werden neu berechnet. Gelände und Erdwälle bleiben, soweit sie hineinpassen; vorgebaute Türme und Fabriken fallen weg."
+msgstr "Zone, catapult spots, base and checkpoints are recalculated. Terrain and walls stay as far as they fit; prebuilt towers and factories are removed."
+
+msgid "Ändern"
+msgstr "Change"
+
+msgid "Den Editor verlassen? Der Entwurf bleibt bis zum Beenden des Spiels erhalten – zum Aufheben vorher speichern."
+msgstr "Leave the editor? The draft is kept until you quit the game – save first to keep it."
+
+msgid "Zum Menü"
+msgstr "To Menu"
+
+msgid " · Esc bricht ab"
+msgstr " · Esc cancels"
+
+msgid "Enter übernimmt"
+msgstr "Enter applies"
+
+msgid "Strg+Enter übernimmt"
+msgstr "Ctrl+Enter applies"
+
+msgid "Bereich CP %d"
+msgstr "Area CP %d"
+
+msgid "E%d"
+msgstr "E%d"
+
+msgid "Feld %d/%d"
+msgstr "Tile %d/%d"
+
+msgid "Gegnerweg %d Felder · [Tab] Leiste · Rechtsklick radiert"
+msgstr "Enemy path %d tiles · [Tab] bar · right-click erases"
+
+msgid "Weg %d Felder · [Tab] Leiste"
+msgstr "Path %d tiles · [Tab] bar"
+
+#. szenario_editor.gd: Schlüssel „panzer“.capitalize() (sieht nur verwaist aus)
+msgid "Panzer"
+msgstr "Wall Armor"

@@ -40,7 +40,7 @@ static func zeige(eltern: Node, neue_schritte: Array, thema: String = "PHANTOM-M
 	var f := Funkfenster.new()
 	f.schritte = neue_schritte
 	eltern.add_child(f)
-	f._thema.text = thema
+	f._thema.text = Sprache.t(thema)
 	f._naechster()
 	return f
 
@@ -113,9 +113,9 @@ func _ready() -> void:
 	var luft := Control.new()
 	luft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	knoepfe.add_child(luft)
-	_btn_spaeter = _knopf(knoepfe, "Später", false)
+	_btn_spaeter = _knopf(knoepfe, tr("Später"), false)
 	_btn_spaeter.pressed.connect(schliessen)
-	_btn_weiter = _knopf(knoepfe, "Weiter ▸", true)
+	_btn_weiter = _knopf(knoepfe, tr("Weiter ▸"), true)
 	_btn_weiter.pressed.connect(_naechster)
 
 
@@ -160,11 +160,11 @@ func _naechster() -> void:
 	if s.has("start"):
 		(s["start"] as Callable).call()
 	Ton.spiele(self, "funkspruch" if _index == 0 else "ui-dialog-pop")   # Beginn des Funkspruchs, dann je Schritt
-	_text.text = str(s["text"])
+	_text.text = tr(str(s["text"]))
 	_text.visible_characters = 0
 	_gezeigt = 0.0
 	var letzter := _index >= schritte.size() - 1
-	_btn_weiter.text = "Verstanden ✓" if letzter else "Weiter ▸"
+	_btn_weiter.text = tr("Verstanden ✓") if letzter else tr("Weiter ▸")
 	_btn_spaeter.visible = not letzter
 	_thema.text = _thema.text.get_slice("  ·  ", 0) + ("  ·  %d/%d" % [_index + 1, schritte.size()] if schritte.size() > 1 else "")
 
@@ -197,7 +197,7 @@ func _process(delta: float) -> void:
 		_naechster()
 		return
 	var h: Variant = s.get("hinweis", "")
-	_hinweis.text = (h as Callable).call() if h is Callable else str(h)
+	_hinweis.text = tr(str((h as Callable).call())) if h is Callable else tr(str(h))
 	_lege_box()
 	_zeichner.queue_redraw()
 	_lichter.queue_redraw()

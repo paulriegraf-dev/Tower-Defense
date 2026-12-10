@@ -132,9 +132,9 @@ func sandbox_weiter(d: int) -> void:
 
 func sandbox_text() -> String:
 	if sandbox_typ == "":
-		return "aus"
-	var name := str(Werte.ELITE_AKTE.get(sandbox_typ, {}).get("name", sandbox_typ))
-	return "%s %s" % [name, "Boss" if sandbox_form >= Werte.ELITE_AKT_LAENGE else "V%d" % sandbox_form]
+		return tr("aus")
+	var name := tr(str(Werte.ELITE_AKTE.get(sandbox_typ, {}).get("name", sandbox_typ)))
+	return "%s %s" % [name, tr("Boss") if sandbox_form >= Werte.ELITE_AKT_LAENGE else "V%d" % sandbox_form]   # sprache: fest
 
 
 ## Typen, deren Special in dieser Runde gilt (Runde 20: alle vier Akte).
@@ -375,7 +375,7 @@ func runde_beginnt(runde: int) -> void:
 	var typ := typ_der_runde(runde)
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		if not _typen.is_empty():
-			spiel.melde("Letzte Runde: die Specials aller vier Akte sind aktiv.", 6.0)
+			spiel.melde(tr("Letzte Runde: die Specials aller vier Akte sind aktiv."), 6.0)
 		return
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var r := akt_runde(runde)
@@ -488,7 +488,7 @@ func _spawne_boss() -> void:
 	g.mache_boss(_boss_typ, _boss_beute)
 	boss = g
 	var info: Dictionary = Werte.ELITE_AKTE.get(_boss_typ, {})
-	spiel.melde("%s greift an – kommt er durch, ist die Partie verloren!" % str(info.get("boss", _boss_typ)), 5.0)
+	spiel.melde(tr("%s greift an – kommt er durch, ist die Partie verloren!") % tr(str(info.get("boss", _boss_typ))), 5.0)
 	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")   # eigener Boss-Klang
 
 
@@ -501,7 +501,7 @@ func boss_gefallen(g: Gegner) -> void:
 	for x: Gegner in spiel.gegner:
 		if is_instance_valid(x) and not x.boss and _typen.has(x.typ):
 			x.special_aus()   # ein laufender Sprung, Stoß oder eine laufende Zündung endet noch
-	spiel.melde("Boss besiegt – das Special seiner Truppen erlischt.", 5.0)
+	spiel.melde(tr("Boss besiegt – das Special seiner Truppen erlischt."), 5.0)
 
 
 ## E2: Sprenger-Akt ab V2 und in der Boss-Runde – so viele Felder reicht die Stein-Schleuder weiter auf Fabriken (sonst 0).
@@ -722,7 +722,7 @@ func _granate_landet(punkt: Vector2, sorte: String, r: float) -> void:
 				if karte.mitte(z).distance_to(punkt) <= r * Werte.ZELLE:
 					_fabrik_stopp[z] = jetzt + Werte.EMP_SEK
 			Ton.am_ort(spiel, "hit-boom", punkt)
-			spiel.melde("EMP-Granate: Türme und Fabriken im Feld stehen %d s still!" % int(Werte.EMP_SEK), 3.0)
+			spiel.melde(tr("EMP-Granate: Türme und Fabriken im Feld stehen %d s still!") % int(Werte.EMP_SEK), 3.0)
 			return
 	# frischt auf, stapelt nicht: dieselbe Sorte an (fast) derselben Stelle ersetzt die alte Wolke
 	for w: Dictionary in zonen:
@@ -736,7 +736,7 @@ func _granate_landet(punkt: Vector2, sorte: String, r: float) -> void:
 func marke_setzen(z: Vector2i) -> void:
 	_marke = {"z": z, "in": Werte.BELAGERER_MARKE_ANSAGE}
 	spiel.effekte.warnung(karte.mitte(z), Werte.BELAGERER_MARKE_ANSAGE)
-	spiel.melde("Der Belagerer markiert ein Ziel – gleich schlagen alle Sphären dort ein!", 3.0)
+	spiel.melde(tr("Der Belagerer markiert ein Ziel – gleich schlagen alle Sphären dort ein!"), 3.0)
 
 
 func _einschlag_marke(z: Vector2i) -> void:
@@ -792,7 +792,7 @@ func _kaper_tick(delta: float) -> void:
 		if not _kaper_fertig.has(z) and karte.ausbau.get(z, Karte.FREI) == Karte.TURM and karte.turm_lahm(z):
 			_kaper_fertig[z] = true
 			_gekapert[z] = {"rest": Werte.KAPER_SEK, "takt": 0.3}
-			spiel.melde("Ein Turm wurde gekapert – er schießt %d s auf deine Truppen!" % int(Werte.KAPER_SEK), 3.0)
+			spiel.melde(tr("Ein Turm wurde gekapert – er schießt %d s auf deine Truppen!") % int(Werte.KAPER_SEK), 3.0)
 	if _gekapert.is_empty():
 		return
 	for z: Vector2i in _gekapert.keys():
@@ -1025,7 +1025,7 @@ func _salve(anzahl: int) -> void:
 			spiel.effekte.wurf(bau_pos + Vector2(k * 4.0, -30), karte.mitte(landung), Werte.WURF["flugzeit"] + k * 0.12,
 				spiel.wurf_schleuder._landet.bind(landung, sturm, rudel, "hund"), "einheit", "hund")
 	Ton.am_ort(spiel, "myr-launch", bau_pos)
-	spiel.melde("Katapult-Zug: %d Rudel fliegen zugleich." % anzahl, 4.0)
+	spiel.melde(tr("Katapult-Zug: %d Rudel fliegen zugleich.") % anzahl, 4.0)
 
 
 # ------------------------------------------------------------------ Anzeige (E-UI)
@@ -1058,10 +1058,10 @@ func _ansagen(runde: int) -> void:
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var p := maxi(1, akt_von(runde))
 	if boss_runde(runde):
-		spiel._einblendung.banner("BOSS: %s" % str(info["boss"]).to_upper(), str(info["boss_text"]) + " Kommt er durch, ist die Partie verloren.", Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
+		spiel._einblendung.banner(tr("BOSS: %s") % tr(str(info["boss"])).to_upper(), tr(str(info["boss_text"])) + tr(" Kommt er durch, ist die Partie verloren."), Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
 		Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 	else:
-		spiel._einblendung.banner("AKT %d: %s" % [p, str(info["name"]).to_upper()], "%s – %s" % [info["special_name"], info["special_text"]], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+		spiel._einblendung.banner(tr("AKT %d: %s") % [p, tr(str(info["name"])).to_upper()], "%s – %s" % [tr(str(info["special_name"])), tr(str(info["special_text"]))], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)   # sprache: fest
 		Ton.spiele(spiel, "elite_ankuendigung", -2.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 
 
@@ -1070,13 +1070,13 @@ func ansage(runde: int) -> String:
 	var typ := typ_der_runde(runde)
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		if aktiv() and runde >= Werte.LETZTE_RUNDE:
-			return "Letzte Runde: die Specials aller vier Akte sind aktiv."
+			return tr("Letzte Runde: die Specials aller vier Akte sind aktiv.")
 		return ""
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var p := maxi(1, akt_von(runde))
 	if boss_runde(runde):
-		return "Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren." % [p, info["boss"], info["boss_text"]]
-	return "Akt %d · %s (Runde %d von 4): %s – %s" % [p, info["name"], akt_runde(runde), info["special_name"], info["special_text"]]
+		return tr("Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren.") % [p, tr(str(info["boss"])), tr(str(info["boss_text"]))]
+	return tr("Akt %d · %s (Runde %d von 4): %s – %s") % [p, tr(str(info["name"])), akt_runde(runde), tr(str(info["special_name"])), tr(str(info["special_text"]))]
 
 
 ## Rundenleiste (HUD): leer, wenn keine Elitewellen laufen.
@@ -1107,8 +1107,8 @@ func _raeume_wartend() -> void:
 ## Figur in der Zone: Elite des Akts (bzw. der Boss) mit Schild darüber, dort, wo die Welle herauskommt.
 func _baue_wartend(typ: String, ist_boss: bool, runde: int) -> Node2D:
 	var w := Wartend.new()
-	w.titel = str(Werte.ELITE_AKTE[typ]["boss"] if ist_boss else Werte.ELITE_AKTE[typ]["name"]).to_upper()
-	w.unter = "BOSS" if ist_boss else "AKT %d · V%d" % [maxi(1, akt_von(runde)), akt_runde(runde)]
+	w.titel = tr(str(Werte.ELITE_AKTE[typ]["boss"] if ist_boss else Werte.ELITE_AKTE[typ]["name"])).to_upper()
+	w.unter = tr("BOSS") if ist_boss else tr("AKT %d · V%d") % [maxi(1, akt_von(runde)), akt_runde(runde)]
 	w.boss = ist_boss
 	# vorn in der Zone, neben dem Ausgang der Welle (nicht auf HQ oder Schleudern)
 	var aus: Vector2i = Werte.AUSGAENGE[""]

@@ -77,7 +77,7 @@ func nach_treffer(k: Kommandant) -> void:
 	schild_bis = _jetzt() + int(NOTSCHILD_SEK * 1000.0)
 	schild_bereit_ab = _jetzt() + int(NOTSCHILD_ABKLING * 1000.0)
 	Ton.spiele(ego.spiel, "schild_auf", 2.0, 0.0, "tc-arc")
-	ego.spiel.melde("Notschild!", 1.5)
+	ego.spiel.melde(tr("Notschild!"), 1.5)
 	print("BRAKK Notschild bei %.0f / %.0f Leben" % [k.leben, k.max_leben])
 
 

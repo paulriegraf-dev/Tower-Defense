@@ -633,18 +633,18 @@ func wall_nachbarn(z: Vector2i) -> int:
 ## Leerer Text = Ausbau möglich, sonst der Grund, warum nicht.
 func ausbau_hindernis(z: Vector2i, typ: int) -> String:
 	if inhalt(z) != WALL:
-		return "Ausbauen geht nur auf einem Erdwall."
+		return tr("Ausbauen geht nur auf einem Erdwall.")
 	if ausbau.has(z):
-		return "Dieser Erdwall ist schon ausgebaut."
+		return tr("Dieser Erdwall ist schon ausgebaut.")
 	if typ == SPIEGEL and wall_nachbarn(z) != 1:
-		return "Ein Spiegel geht nur an ein Wallende (genau ein Nachbarwall) – dort, wo der Gang um die Mauer biegt."
+		return tr("Ein Spiegel geht nur an ein Wallende (genau ein Nachbarwall) – dort, wo der Gang um die Mauer biegt.")
 	if typ == TURM:
 		if stuetze_von.has(z):
-			return "Dieser Erdwall stützt schon einen anderen Turm."
+			return tr("Dieser Erdwall stützt schon einen anderen Turm.")
 		if turm_form(z) == "":
 			if not (Werte.af("turmarten") as Array).is_empty():
-				return "Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe)." % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", ""))   # Sonde 7
-			return "Hier passt keine Turmform (T-Stück, Kreuzung, lange Ecke, Klammer oder Treppe). Die Formen zeigt [I] unter Bauten."
+				return tr("Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe).") % tr(str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", "")))   # Sonde 7
+			return tr("Hier passt keine Turmform (T-Stück, Kreuzung, lange Ecke, Klammer oder Treppe). Die Formen zeigt [I] unter Bauten.")
 	return ""
 
 
@@ -2072,7 +2072,7 @@ func _draw() -> void:
 			var mk := (Vector2(vorschau_zelle) + Vector2(0.5, 0.5)) * zg
 			draw_arc(mk + Vector2(0, 14), 17.0, 0.0, TAU, 24, Color("ffd34d"), 3.0)
 			draw_arc(mk, float(Werte.KOMMANDANT["reichweite"]) * zg, 0.0, TAU, 64, Color(TECH_LICHT, 0.6), 2.0)
-			draw_string(ThemeDB.fallback_font, Vector2(vorschau_zelle) * zg + Vector2(-20, -6), "Brakk", HORIZONTAL_ALIGNMENT_CENTER, zg + 40, 14, Color("ffd34d"))
+			draw_string(ThemeDB.fallback_font, Vector2(vorschau_zelle) * zg + Vector2(-20, -6), "Brakk", HORIZONTAL_ALIGNMENT_CENTER, zg + 40, 14, Color("ffd34d"))   # sprache: fest
 		elif vorschau_typ == TURM and turm_form(vorschau_zelle) == "":
 			pass   # kurz nach einem Wechsel der Turmwahl: die Vorschau stimmt erst im nächsten Bild
 		elif vorschau_typ == STELLUNG or vorschau_typ == TURM:

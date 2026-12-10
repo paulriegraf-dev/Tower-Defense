@@ -285,13 +285,13 @@ func _knopf_bei(p: Vector2) -> String:
 
 func _aktion_text() -> String:
 	if ego.ringwerk._feld_zielt:
-		return "Setzen"   # Ringfeld bestätigen
+		return tr("Setzen")   # Ringfeld bestätigen
 	if spiel.werkzeug != Karte.FREI:
-		return "Bauen"
+		return tr("Bauen")
 	if ego.gebaeude_im_blick() != Karte.KEINE:
-		return "Truppe" if spiel.brakk_modus else "Ausbauen"   # im Brakk-Mode gibt es nur die Truppenwahl
+		return tr("Truppe") if spiel.brakk_modus else tr("Ausbauen")   # im Brakk-Mode gibt es nur die Truppenwahl
 	if ego.ringwerk._am_terminal():
-		return "Ringe"
+		return tr("Ringe")
 	return ""
 
 
@@ -316,7 +316,7 @@ func _bau_eintrag_bei(p: Vector2) -> int:
 ## Befehl 24, Flucht – die Knöpfe für Q/E/R (Anker, Ulti, Lichttreppe) sind gesperrt.
 func _flucht_gesperrt(id: String) -> bool:
 	if id in ["anker", "ulti", "treppe"] and spiel.order24 != null and spiel.order24.flucht_sperre():
-		spiel.melde("Weg hier! Erst zum Myriaden-HQ im Westen.", 1.5)
+		spiel.melde(tr("Weg hier! Erst zum Myriaden-HQ im Westen."), 1.5)
 		return true
 	return false
 
@@ -376,7 +376,7 @@ func _aktion() -> void:
 	if spiel.werkzeug != Karte.FREI:
 		var z: Vector2i = spiel.karte.zelle_bei(ego.ziel_welt())
 		if not ego._in_reichweite(z):
-			spiel.melde("Zu weit weg – geh näher heran (höchstens %d Felder)." % int(EgoModus.BAU_REICHWEITE), 2.5)
+			spiel.melde(tr("Zu weit weg – geh näher heran (höchstens %d Felder).") % int(EgoModus.BAU_REICHWEITE), 2.5)
 			return
 		spiel.baue(z, spiel.werkzeug)
 		return
@@ -451,8 +451,8 @@ func male(ci: Control) -> void:
 		var s := 14.0
 		ci.draw_line(ABBRUCH - Vector2(s, s), ABBRUCH + Vector2(s, s), Color.WHITE, 4.0)
 		ci.draw_line(ABBRUCH + Vector2(-s, s), ABBRUCH + Vector2(s, -s), Color.WHITE, 4.0)
-		_text(ci, ABBRUCH + Vector2(0, ABBRUCH_R + 16.0), "Abbrechen", 18, ROT)
-		_text(ci, Vector2(640, 214), "Ziehen zum Zielen · loslassen: auslösen", 20, Color.WHITE)
+		_text(ci, ABBRUCH + Vector2(0, ABBRUCH_R + 16.0), tr("Abbrechen"), 18, ROT)
+		_text(ci, Vector2(640, 214), tr("Ziehen zum Zielen · loslassen: auslösen"), 20, Color.WHITE)
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -466,15 +466,15 @@ func _male_bau_hinweis(ci: Control) -> void:
 	var text := ""
 	var ok := false
 	if p.x < -9000.0:
-		text = "Auf den Boden oder einen Wall schauen"
+		text = tr("Auf den Boden oder einen Wall schauen")
 	else:
 		var z: Vector2i = spiel.karte.zelle_bei(p)
 		var grund: String = spiel.bau_hindernis(z, spiel.werkzeug)
 		if not ego._in_reichweite(z):
-			grund = "Zu weit – höchstens %d Felder" % int(EgoModus.BAU_REICHWEITE)
+			grund = tr("Zu weit – höchstens %d Felder") % int(EgoModus.BAU_REICHWEITE)
 		ok = grund == ""
-		var name: String = str(spiel.BAUTEN[spiel.werkzeug][1]) if spiel.BAUTEN.has(spiel.werkzeug) else "Bauwerk"
-		text = "%s hier bauen – „Bauen“ tippen" % name if ok else grund
+		var name := tr(str(spiel.BAUTEN[spiel.werkzeug][1])) if spiel.BAUTEN.has(spiel.werkzeug) else tr("Bauwerk")
+		text = tr("%s hier bauen – „Bauen“ tippen") % name if ok else grund
 	_text(ci, Vector2(640, 410), text, 20, Color("7dffa0") if ok else ROT)
 
 func _male_stick(ci: Control) -> void:
@@ -519,29 +519,29 @@ func _male_vorschau(ci: Control, id: String) -> void:
 				var b := ego.lichtwerk._bruecke_ziel()
 				if not b.is_empty():
 					ziel = ego._zu3d(b[2], ego.hd.H)
-					name = "Lichtbrücke"
+					name = tr("Lichtbrücke")
 				else:
-					name = "Hinunter"
+					name = tr("Hinunter")
 			else:
 				var t := ego.lichtwerk._treppe_ziel()
 				if not t.is_empty():
 					ziel = ego._zu3d(spiel.karte.mitte(t[0]), ego.hd.H)
-					name = "Lichttreppe"
+					name = tr("Lichttreppe")
 				else:
-					fehlt = "Auf einen Erdwall zielen (bis %d Felder)" % int(EgoModus.TREPPE_WEITE)
+					fehlt = tr("Auf einen Erdwall zielen (bis %d Felder)") % int(EgoModus.TREPPE_WEITE)
 		"anker":
 			var a := [ego.lichtwerk._haken_p, Karte.KEINE] if ego.lichtwerk._haken >= 0.0 else ego.lichtwerk._anker_ziel()   # hängt er, zeigt der Knopf zum Haken
 			if not a.is_empty():
 				ziel = a[0]
-				name = "Lichtanker"
+				name = tr("Lichtanker")
 			else:
-				fehlt = "Mauerkrone oder Boden (bis %d Felder)" % int(EgoModus.ANKER_WEITE)
+				fehlt = tr("Mauerkrone oder Boden (bis %d Felder)") % int(EgoModus.ANKER_WEITE)
 		"saeule":
 			var p := ego.ziel_welt()
 			if p.x < -9000.0 or p.distance_to(ego._fuss2d()) > EgoModus.SAEULE_WEITE * Werte.ZELLE:
-				fehlt = "Zu weit (bis %d Felder)" % int(EgoModus.SAEULE_WEITE)
+				fehlt = tr("Zu weit (bis %d Felder)") % int(EgoModus.SAEULE_WEITE)
 			else:
-				name = "Lichtsäule"
+				name = tr("Lichtsäule")
 	var mitte := Vector2(640, 360)
 	if ziel != Vector3.INF and not kam.is_position_behind(ziel):
 		var m := kam.unproject_position(ziel)
@@ -644,13 +644,13 @@ func _male_knopf(ci: Control, k: Array) -> void:
 	if id == "aktion":
 		_text(ci, m, _aktion_text(), 20, Color.WHITE)
 	elif id == "weg":
-		_text(ci, m, "Abbruch" if ego.ringwerk._feld_zielt else "Weglegen", 16, Color.WHITE)
+		_text(ci, m, tr("Abbruch") if ego.ringwerk._feld_zielt else tr("Weglegen", "touch"), 16, Color.WHITE)
 	elif id == "feld" or id == "bauliste" or id == "sprung":
-		_text(ci, m, str(k[4]), 18, Color.WHITE)
+		_text(ci, m, tr(str(k[4]), "touch"), 18, Color.WHITE)
 	elif not offen:
-		_text(ci, m + Vector2(0, r + 14.0), "ab St.%d" % int(BrakkFortschritt.AB[id]), 16, Color(0.75, 0.78, 0.84))
+		_text(ci, m + Vector2(0, r + 14.0), tr("ab St.%d", "erfahrung") % int(BrakkFortschritt.AB[id]), 16, Color(0.75, 0.78, 0.84))
 	else:
-		_text(ci, m + Vector2(0, r + 14.0), ("Ziehen" if id == "anker" and ego.lichtwerk._haken >= 0.0 else str(k[4])) if not (id == "treppe" and ego.brakk.oben) else ("Brücke" if not ego.lichtwerk._bruecke_ziel().is_empty() else "Hinunter"), 16, Color.WHITE)
+		_text(ci, m + Vector2(0, r + 14.0), (tr("Ziehen") if id == "anker" and ego.lichtwerk._haken >= 0.0 else tr(str(k[4]), "touch")) if not (id == "treppe" and ego.brakk.oben) else (tr("Brücke") if not ego.lichtwerk._bruecke_ziel().is_empty() else tr("Hinunter")), 16, Color.WHITE)
 
 
 ## Text mit dunklem Schatten – auf hellem Gras und Himmel lesbar.

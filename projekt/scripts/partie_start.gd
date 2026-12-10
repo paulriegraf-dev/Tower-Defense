@@ -162,7 +162,7 @@ func trupp_unterwegs() -> void:
 	if Werte.ZONE2.size != Vector2i.ZERO:
 		for g: Gegner in trupp:
 			spiel._zange_route(g)
-	spiel.melde("Ein Trupp ist schon durch die Linien – er steht mitten auf dem Weg!", 6.0)
+	spiel.melde(tr("Ein Trupp ist schon durch die Linien – er steht mitten auf dem Weg!"), 6.0)
 
 
 ## Szenario mit vorgebauten Türmen/Fabriken (Werte.KARTE_STAND): hinstellen, nicht abreißbar (sonst gäbe der
@@ -199,10 +199,11 @@ func markiere_kartenbauten() -> void:
 
 ## Einführungstext eines Szenarios zu Spielbeginn (Fenster mit „Los“).
 func zeige_einfuehrung() -> void:
-	var text := str(Werte.KARTE_REGELN.get("einfuehrung", "")).strip_edges()
+	var text := str(Werte.KARTE_REGELN.get("einfuehrung", ""))
+	text = tr(text).strip_edges() if text != "" else ""
 	if text == "" or DisplayServer.get_name() == "headless":
 		return
 	if spiel.brakk_modus:
-		spiel.melde("%s: %s" % [Werte.KARTE_TITEL, text], 10.0)   # im Brakk-Mode kein zweites Fenster über der Einsatz-Tafel
+		spiel.melde("%s: %s" % [tr(Werte.KARTE_TITEL), text], 10.0)   # im Brakk-Mode kein zweites Fenster über der Einsatz-Tafel
 		return
-	spiel.add_child(ModLeiste.Tafel.new(Werte.KARTE_TITEL, text, [["Los geht's", Callable()]]))
+	spiel.add_child(ModLeiste.Tafel.new(tr(Werte.KARTE_TITEL), text, [[tr("Los geht's"), Callable()]]))

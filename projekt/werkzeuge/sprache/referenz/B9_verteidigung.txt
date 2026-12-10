@@ -1,0 +1,98 @@
+## start
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Du verteidigst gegen den Angriff von Paul. Seine Welle steht jede Runde oben in der Ansage.
+Gegnerweg 27 Felder
+NEU
+Paul
+Runde 1/20
+Zinsen +25
+×1
+×5
+×6
+## phantom_texte
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+DIESE WELLE HAT PAUL GEPLANT | DIESE WELLE HAT PAUL GEPLANT | Dieses Phantom lässt sich nicht laden. | 15 Leben genommen: 1392 | 1 Verteidigung geknackt: 800 | Runde 20 gehalten: 400 | Gegnerstärke ×0,80, ×1,00, ×1,20 | 12 Leben genommen: 960 | Gegnerstärke ×0,80 | 20 Runden gehalten: 2000 | 7 Leben übrig: 1050 | Sieg: 1500 | 12 Runden gehalten: 1200 | 2 Hund + 1 Sprenger  →  Wurf (1 Hund)  →  … 1 Sprenger
+Gegnerweg 27 Felder
+Runde 1/20
+Zinsen +25
+×1
+×5
+×6
+## import
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Das ist keine Partie- oder Phantom-Datei. | Das ist keine Partie- oder Phantom-Datei. | In dieser Partie ist keine Runde abgeschlossen. | Unbekannte Art von Phantom: quatsch | Dieses Phantom hat keine Runden. | Diesem Verteidigungs-Phantom fehlt der Bau je Runde.
+Gegnerweg 27 Felder
+Runde 1/20
+Zinsen +25
+×1
+×5
+×6
+## online_profil
+0
+1
+15
+150
+2
+250
+3
+30
+4
+40
+5
+50
+500
+6
+7
+8
+Dein Bau wurde 3× angegriffen – 2× gehalten · Gegen deinen Angriff wurde 2× verteidigt – 1× hat er gesiegt (Phantom-Elo -12) | vorläufig (3 von 5) | Kurzhaar | Gefechtshelm | Technoclan-Kapuze | Barett | Irokese | Mensch | Roboter | Alien | Cyborg | Gasmaske | Uniform | Soldatenpanzer | Technoclan-Robe | Roboter-Chassis | Alien-Panzer
+Gegnerweg 27 Felder
+Runde 1/20
+Zinsen +25
+×1
+×5
+×6

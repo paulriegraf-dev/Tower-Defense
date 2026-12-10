@@ -105,7 +105,7 @@ func _draw() -> void:
 	draw_set_transform_matrix(Stil.ebene)   # Beben und Aufgehen verschieben den Inhalt mit (Texte über Stil.ebene)
 	_male_tafel(r, conf.get("rahmen", Stil.GOLD), ein)
 	_inhalt(r.position.y)
-	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y - 9.0), "[←] [→] wählen  ·  [Enter] bestätigen", Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.6 * ein))
+	Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y - 9.0), tr("[←] [→] wählen  ·  [Enter] bestätigen"), Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.6 * ein))
 	Stil.ebene = Transform2D.IDENTITY
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 

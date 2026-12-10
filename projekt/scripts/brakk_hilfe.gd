@@ -318,7 +318,7 @@ func _male() -> void:
 		for l: Array in Tutorial.LICHTER:
 			var stark := (0.35 + 0.65 * absf(sin(_zeit * 11.0 + float(l[0])))) if not text_fertig() else 0.25
 			ci.draw_circle(sb.position + Vector2(float(l[0]), float(l[1])) / 2.0, float(l[2]) * 0.6, Color(l[3], 0.5 * stark))
-		_titel(sb.position + Vector2(54, 24), "SONDE 7", Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.8))
+		_titel(sb.position + Vector2(54, 24), "SONDE 7", Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.8))   # sprache: fest (Eigenname)
 	_male_spielplatz()
 
 
@@ -358,57 +358,60 @@ const TEXT_TOUCH := {
 ## `af` = Held (Sonde 7 / Irrtürmer bekommen ihr eigenes Kapitel „Steuerung“ statt Brakks Pistolen).
 static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Array:
 	var ab := BrakkFortschritt.AB
-	var t := func(s: String) -> String: return TranslationServer.translate(s)
-	var ab_stufe := func(was: String, s: String) -> String: return (t.call(s) as String) + " · " + (t.call("ab St. %d") as String) % int(ab[was])
+	var ab_stufe := func(was: String, s: String) -> String: return Sprache.t(s) + " · " + Sprache.t("ab St. %d", "erfahrung") % int(ab[was])
 	var aus: Array = [
-		{"name": t.call("Steuerung"), "titel": t.call("STEUERUNG"),
-			"tasten": ([[["links"], t.call("laufen")], [["rechts"], t.call("wischen: zielen")], [["tippen"], t.call("Fähigkeit auslösen")],
-				[["halten"], t.call("und ziehen: Fähigkeit zielen")], [["Rand"], t.call("bauen, ausbauen, Ringe")]] if touch else
-				[[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("schießen")], [["Leer"], t.call("springen")],
-				[["E"], t.call("Lichttreppe, oben Lichtbrücke")], [["1–7"], t.call("bauen")], [["F"], t.call("ausbauen, Lichtterminal")], [["Rad"], t.call("aktiver Ring")],
-				[["Enter"], t.call("Welle jetzt starten")], [["I"], t.call("Übersicht")], [["Tab"], t.call("Schaden je Quelle")], [["Alt"], t.call("Maus frei")]]),
-			"text": t.call("Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.")},
+		{"name": Sprache.t("Steuerung"), "titel": Sprache.t("STEUERUNG"),
+			"tasten": ([[["links"], Sprache.t("laufen")], [["rechts"], Sprache.t("wischen: zielen")], [["tippen"], Sprache.t("Fähigkeit auslösen")],
+				[["halten"], Sprache.t("und ziehen: Fähigkeit zielen")], [["Rand"], Sprache.t("bauen, ausbauen, Ringe")]] if touch else
+				[[["W", "A", "S", "D"], Sprache.t("laufen")], [["Maus"], Sprache.t("umsehen, zielen")], [["Klick"], Sprache.t("schießen")], [["Leer"], Sprache.t("springen")],
+				[["E"], Sprache.t("Lichttreppe, oben Lichtbrücke")], [["1–7"], Sprache.t("bauen")], [["F"], Sprache.t("ausbauen, Lichtterminal")], [["Rad"], Sprache.t("aktiver Ring")],
+				[["Enter"], Sprache.t("Welle jetzt starten")], [["I"], Sprache.t("Übersicht")], [["Tab"], Sprache.t("Schaden je Quelle")], [["Alt"], Sprache.t("Maus frei")]]),
+			"text": Sprache.t("Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.")},
 	]
 	if af == "sonde7" and not touch:   # Steuerung von Sonde 7
-		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("MP (Magazin 40)")], [["RMB"], t.call("halten: Laser")],
-			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub (mit Schild: Stoß)")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
-			[["V", "X", "R"], t.call("Schrot, Schildpistole, Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
-		aus[0]["text"] = t.call("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
+		aus[0]["tasten"] = [[["W", "A", "S", "D"], Sprache.t("laufen")], [["Maus"], Sprache.t("umsehen, zielen")], [["Klick"], Sprache.t("MP (Magazin 40)")], [["RMB"], Sprache.t("halten: Laser")],
+			[["Leer"], Sprache.t("halten: schweben")], [["Shift"], Sprache.t("Schub (mit Schild: Stoß)")], [["Q"], Sprache.t("Teleport")], [["E"], Sprache.t("Schild")],
+			[["V", "X", "R"], Sprache.t("Schrot, Schildpistole, Luftschlag")], [["Rad"], Sprache.t("aktiver Ring")], [["F"], Sprache.t("ausbauen, Lichtterminal")], [["Enter"], Sprache.t("Welle jetzt starten")]]
+		aus[0]["text"] = Sprache.t("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
 	elif af == "irrtuermer" and not touch:   # Steuerung des Irrtürmers
-		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
-			[["Leer"], t.call("springen")], [["Shift"], t.call("Rolle")], [["Q"], t.call("Überladen")], [["E"], t.call("Lichttreppe")],
-			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Holotor")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]
-		aus[0]["text"] = t.call("Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
+		aus[0]["tasten"] = [[["W", "A", "S", "D"], Sprache.t("laufen")], [["Maus"], Sprache.t("umsehen, zielen")], [["Klick"], Sprache.t("Fingerpistole")], [["RMB"], Sprache.t("halten: hacken")],
+			[["Leer"], Sprache.t("springen")], [["Shift"], Sprache.t("Rolle")], [["Q"], Sprache.t("Überladen")], [["E"], Sprache.t("Lichttreppe")],
+			[["X"], Sprache.t("PliPlop: Hierher!")], [["V"], Sprache.t("Holotor")], [["R"], Sprache.t("Cockpit")], [["Rad"], Sprache.t("Ring des Helden")]]
+		aus[0]["text"] = Sprache.t("Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
 	if brakk:
-		aus.append({"name": t.call("Bewegung"), "titel": t.call("BEWEGUNG"),
-			"tasten": [[["Leer"], t.call("Sprung")], [["2× Leer"], ab_stufe.call("doppelsprung", "Doppelsprung")], [["Shift"], ab_stufe.call("tumble", "Rolle")],
-				[["E"], t.call("Lichttreppe")], [["Q"], ab_stufe.call("anker", "Lichtanker")]],
-			"text": t.call("Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt.\n\nSchau eine Mauer an und drück [E]: Eine Lichttreppe führt hinauf. Oben spannt [E] eine Brücke zur nächsten Mauer oder eine Treppe hinunter. Der Doppelsprung von der Mauer schlägt mit einer Druckwelle ein.\n\nDer Lichtanker bleibt an Mauern und Boden hängen. Ein zweites [Q] zieht dich heran, [Leer] lässt dich am Seil schwingen.")})
-	aus.append({"name": t.call("Bauen"), "titel": t.call("BAUEN"),
-		"tasten": [[["1–7"], t.call("Bauwerk wählen")], [["Klick"], t.call("setzen, Rechtsklick legt weg")], [["F"], t.call("Gebäude im Blick ausbauen")],
-			[["Z"], t.call("letztes Bauwerk zurück")], [["Entf"], t.call("halten: abbauen")]],
-		"text": t.call("Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.")})
-	aus.append({"name": t.call("Ringe"), "titel": t.call("RINGE"),
-		"tasten": [[["F"], t.call("an der Basis: Lichtterminal")], [["Rad"], t.call("aktiven Ring wählen")]],
-		"text": t.call("Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.")})
+		aus.append({"name": Sprache.t("Bewegung"), "titel": Sprache.t("BEWEGUNG"),
+			"tasten": [[["Leer"], Sprache.t("Sprung")], [["2× Leer"], ab_stufe.call("doppelsprung", "Doppelsprung")], [["Shift"], ab_stufe.call("tumble", "Rolle")],
+				[["E"], Sprache.t("Lichttreppe")], [["Q"], ab_stufe.call("anker", "Lichtanker")]],
+			"text": Sprache.t("Während der Rolle gehen Schüsse durch dich hindurch, und der erste Schuss danach ist verstärkt.\n\nSchau eine Mauer an und drück [E]: Eine Lichttreppe führt hinauf. Oben spannt [E] eine Brücke zur nächsten Mauer oder eine Treppe hinunter. Der Doppelsprung von der Mauer schlägt mit einer Druckwelle ein.\n\nDer Lichtanker bleibt an Mauern und Boden hängen. Ein zweites [Q] zieht dich heran, [Leer] lässt dich am Seil schwingen.")})
+	aus.append({"name": Sprache.t("Bauen"), "titel": Sprache.t("BAUEN"),
+		"tasten": [[["1–7"], Sprache.t("Bauwerk wählen")], [["Klick"], Sprache.t("setzen, Rechtsklick legt weg")], [["F"], Sprache.t("Gebäude im Blick ausbauen")],
+			[["Z"], Sprache.t("letztes Bauwerk zurück")], [["Entf"], Sprache.t("halten: abbauen")]],
+		"text": Sprache.t("Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.")})
+	aus.append({"name": Sprache.t("Ringe"), "titel": Sprache.t("RINGE"),
+		"tasten": [[["F"], Sprache.t("an der Basis: Lichtterminal")], [["Rad"], Sprache.t("aktiven Ring wählen")]],
+		"text": Sprache.t("Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.")})
 	if brakk:
-		aus.append({"name": t.call("Fähigkeiten"), "titel": t.call("FÄHIGKEITEN"),
+		aus.append({"name": Sprache.t("Fähigkeiten"), "titel": Sprache.t("FÄHIGKEITEN"),
 			"tasten": [[["Q"], ab_stufe.call("anker", "Lichtanker")], [["RMB"], ab_stufe.call("lanze", "Ladestrahl")], [["X"], ab_stufe.call("saeule", "Lichtsäule")],
-				[["R"], ab_stufe.call("ulti", "Klonmaschine")], [["V"], ab_stufe.call("zeitlupe", "Zeitlupe")], [["E"], t.call("Lichttreppe")]],
-			"text": t.call("Ladestrahl: Rechtsklick halten lädt, loslassen feuert durch alles in einer Linie.\nLichtsäule: [X] zielt, Linksklick lässt sie einschlagen – ideal gegen Gruppen.\nKlonmaschine: wer hindurchgeht, wird einmal geklont, auch Gegner. Sie lädt sich über deine Kills.\nZeitlupe: alles um dich wird langsam, nur du nicht.\n\nErfahrung aus Kills und Wellen hebt Brakks Stufe. Jede bringt Schaden und Leben, viele eine neue Fähigkeit.")})
-	aus.append({"name": t.call("Fabriken"), "titel": t.call("FABRIKEN UND RINGFELD"),
-		"tasten": [[["1"], t.call("Fabrik bauen")], [["C"], t.call("Ringfeld des aktiven Rings")]],
-		"text": t.call("Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest.")})
+				[["R"], ab_stufe.call("ulti", "Klonmaschine")], [["V"], ab_stufe.call("zeitlupe", "Zeitlupe")], [["E"], Sprache.t("Lichttreppe")]],
+			"text": Sprache.t("Ladestrahl: Rechtsklick halten lädt, loslassen feuert durch alles in einer Linie.\nLichtsäule: [X] zielt, Linksklick lässt sie einschlagen – ideal gegen Gruppen.\nKlonmaschine: wer hindurchgeht, wird einmal geklont, auch Gegner. Sie lädt sich über deine Kills.\nZeitlupe: alles um dich wird langsam, nur du nicht.\n\nErfahrung aus Kills und Wellen hebt Brakks Stufe. Jede bringt Schaden und Leben, viele eine neue Fähigkeit.")})
+	aus.append({"name": Sprache.t("Fabriken"), "titel": Sprache.t("FABRIKEN UND RINGFELD"),
+		"tasten": [[["1"], Sprache.t("Fabrik bauen")], [["C"], Sprache.t("Ringfeld des aktiven Rings")]],
+		"text": Sprache.t("Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest.")})
 	if brakk:
-		aus.append({"name": t.call("Befehl 24"), "titel": t.call("BEFEHL 24"),
-			"tasten": [[["F"], t.call("sabotieren, Lichtterminal")], [["C"], t.call("Sprengladung")], [["E"], t.call("halten: Benannte ausschalten")]],
-			"text": t.call("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.")})
+		aus.append({"name": Sprache.t("Befehl 24"), "titel": Sprache.t("BEFEHL 24"),
+			"tasten": [[["F"], Sprache.t("sabotieren, Lichtterminal")], [["C"], Sprache.t("Sprengladung")], [["E"], Sprache.t("halten: Benannte ausschalten")]],
+			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.")})
 	if touch:
 		for k: Dictionary in aus:
 			if k != aus[0]:
 				k["tasten"] = []
-			if TEXT_TOUCH.has(str(k["name"])):
-				k["text"] = t.call(str(TEXT_TOUCH[str(k["name"])]))
+			for schluessel: String in TEXT_TOUCH:   # k["name"] ist schon übersetzt: mit dem übersetzten Schlüssel vergleichen
+				if str(k["name"]) == Sprache.t(schluessel):
+					k["text"] = Sprache.t(str(TEXT_TOUCH[schluessel]))
+	for k: Dictionary in aus:   # Tastenkappen in der gewählten Sprache („Leer“ → „Space“)
+		for z: Array in k["tasten"]:
+			z[0] = (z[0] as Array).map(func(s: String) -> String: return Sprache.t(s, "taste"))
 	return aus
 
 

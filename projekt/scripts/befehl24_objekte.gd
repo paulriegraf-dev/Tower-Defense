@@ -60,18 +60,18 @@ static func zuender(eltern: Node3D, pos: Vector3) -> Node3D:
 	kn.position = pos
 	eltern.add_child(kn)
 	var an := _stehend(tex, 0.55)
-	an.name = "An"
+	an.name = "An"   # sprache: fest (Knotenname)
 	kn.add_child(an)
 	var aus := _stehend(_ohne_lampe(tex), 0.55)
-	aus.name = "Aus"
+	aus.name = "Aus"   # sprache: fest (Knotenname)
 	kn.add_child(aus)
 	return kn
 
 
 ## Zündleuchte an/aus. false = alter Kasten (dann blinkt order24.gd den ganzen Knoten).
 static func zuender_blinken(kn: Node3D, an: bool) -> bool:
-	var a := kn.get_node_or_null("An") as Node3D
-	var b := kn.get_node_or_null("Aus") as Node3D
+	var a := kn.get_node_or_null("An") as Node3D   # sprache: fest (Knotenname)
+	var b := kn.get_node_or_null("Aus") as Node3D   # sprache: fest (Knotenname)
 	if a == null or b == null:
 		return false
 	a.visible = an
@@ -210,20 +210,20 @@ static func myr_schmiede(eltern: Node3D, pos: Vector3) -> Node3D:
 	kn.set_meta("offen", load(SCHMIEDE + "_offen.png"))
 	eltern.add_child(kn)
 	var grund := _schmiede_teil(zu, Rect2(0, 0, 64, 64))
-	grund.name = "Grund"
+	grund.name = "Grund"   # sprache: fest (Knotenname)
 	kn.add_child(grund)
 	var auf := Node3D.new()   # Maske und Symbol, ein Stück zur Kamera hin (sonst kämpfen gleiche Ebenen um die Tiefe)
-	auf.name = "Auf"
+	auf.name = "Auf"   # sprache: fest (Knotenname)
 	kn.add_child(auf)
 	var kern := _schmiede_teil(maske, SCHMIEDE_KERN)
-	kern.name = "Kern"
+	kern.name = "Kern"   # sprache: fest (Knotenname)
 	auf.add_child(kern)
 	for i in SCHMIEDE_RINGE.size():
 		var r := _schmiede_teil(maske, SCHMIEDE_RINGE[i])
-		r.name = "Ring%d" % i
+		r.name = "Ring%d" % i   # sprache: fest (Knotenname)
 		auf.add_child(r)
 	var sym := Sprite3D.new()
-	sym.name = "Symbol"
+	sym.name = "Symbol"   # sprache: fest (Knotenname)
 	sym.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sym.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sym.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -235,29 +235,29 @@ static func myr_schmiede(eltern: Node3D, pos: Vector3) -> Node3D:
 ## Zustand zeigen (jedes Bild): `farbe` Ringfarbe (ohne Feld gedimmte Glut), `stufe` leuchtende Stufenringe (0–3),
 ## `typ` Einheit fürs Symbol, `fuell` Zyklus 0–1 (Kern), `still` Myriaden-HQ besetzt, `offen` Tor offen, `seit` Sekunden seit dem Bau.
 static func myr_schmiede_zeigen(kn: Node3D, farbe: Color, stufe: int, typ: String, fuell: float, still: bool, offen: bool, seit: float) -> void:
-	var grund := kn.get_node("Grund") as Sprite3D
+	var grund := kn.get_node("Grund") as Sprite3D   # sprache: fest (Knotenname)
 	grund.texture = kn.get_meta("offen") if offen and not still else kn.get_meta("zu")
 	# Bau: wächst in SCHMIEDE_BAU_SEK aus dem Boden
 	var b := clampf(seit / SCHMIEDE_BAU_SEK, 0.0, 1.0)
 	kn.scale = Vector3(1.0, maxf(0.02, 1.0 - pow(1.0 - b, 3.0)), 1.0)
-	var auf := kn.get_node("Auf") as Node3D
+	var auf := kn.get_node("Auf") as Node3D   # sprache: fest (Knotenname)
 	var cam := kn.get_viewport().get_camera_3d() if kn.is_inside_tree() else null
 	if cam != null:
 		var d := cam.global_position - kn.global_position
 		d.y = 0.0
 		auf.position = d.normalized() * 0.03 if d.length() > 0.01 else Vector3.ZERO
 	# Kern füllt sich über den Zyklus; stillgelegt dunkel
-	var kern := auf.get_node("Kern") as Sprite3D
+	var kern := auf.get_node("Kern") as Sprite3D   # sprache: fest (Knotenname)
 	var n := roundi(clampf(fuell, 0.0, 1.0) * SCHMIEDE_KERN.size.y)
 	kern.visible = not still and n > 0 and b >= 1.0
 	if kern.visible:
 		_schmiede_quelle(kern, Rect2(SCHMIEDE_KERN.position.x, SCHMIEDE_KERN.end.y - n, SCHMIEDE_KERN.size.x, n))
 		kern.modulate = farbe
 	for i in SCHMIEDE_RINGE.size():
-		var r := auf.get_node("Ring%d" % i) as Sprite3D
+		var r := auf.get_node("Ring%d" % i) as Sprite3D   # sprache: fest (Knotenname)
 		r.visible = i < stufe and b >= 1.0
 		r.modulate = farbe.darkened(0.6) if still else farbe
-	var sym := auf.get_node("Symbol") as Sprite3D
+	var sym := auf.get_node("Symbol") as Sprite3D   # sprache: fest (Knotenname)
 	var tex := gegner_symbol(typ)
 	if sym.texture != tex:
 		sym.texture = tex

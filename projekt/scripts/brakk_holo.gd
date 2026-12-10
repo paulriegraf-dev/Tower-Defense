@@ -46,7 +46,7 @@ func aktiv() -> bool:
 
 ## Einstellung „HUD: Konsole / an den Händen“ (Werte.brakk_hud, gespeichert).
 static func hud_text() -> String:
-	return TranslationServer.translate("HUD") + ": " + TranslationServer.translate("an den Händen" if Werte.brakk_hud == "haende" else "Konsole")
+	return TranslationServer.translate("HUD") + ": " + (TranslationServer.translate("an den Händen") if Werte.brakk_hud == "haende" else TranslationServer.translate("Konsole"))
 
 
 static func hud_wechseln() -> void:
@@ -211,7 +211,7 @@ func konsole(g: Vector2) -> void:
 	# Stufe links: kleine Holo-Beschriftung, Zahl groß
 	var st := Rect2(k.position.x + 12.0, k.position.y + 8.0, 46.0, KONSOLE_H - 16.0)
 	feld(st, false, HOLO)
-	titel(Vector2(st.position.x + 6.0, st.position.y + 9.0), "ST", 12, Color(HOLO_HELL, 0.9))
+	titel(Vector2(st.position.x + 6.0, st.position.y + 9.0), Sprache.t("ST", "erfahrung"), 12, Color(HOLO_HELL, 0.9))
 	Stil.schreibe_mittig(ego._bild, Vector2(st.get_center().x, st.end.y - 13.0), str(f.stufe), 26, HOLO_TEXT)
 	# Leben
 	var anteil := clampf(ego.brakk.leben / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0)
@@ -318,7 +318,7 @@ func wellenfeld(g: Vector2) -> void:
 		return
 	var r := Rect2(roundf(g.x / 2.0 - 210.0), 10.0, 420.0, 50.0)
 	tafel(r)
-	var runde := ("RUNDE %d · ENDLOS" % int(s.welle)) if Werte.ziel() == "endlos" else ("RUNDE %d/%d" % [int(s.welle), Werte.LETZTE_RUNDE])
+	var runde := (tr_("RUNDE %d · ENDLOS") % int(s.welle)) if Werte.ziel() == "endlos" else (tr_("RUNDE %d/%d") % [int(s.welle), Werte.LETZTE_RUNDE])
 	var x := r.position.x + 12.0
 	var y := r.position.y + 16.0
 	x += titel(Vector2(x, y), runde, 16) + 10.0
@@ -338,8 +338,8 @@ func wellenfeld(g: Vector2) -> void:
 	var teile: Array = []
 	for gr: Dictionary in gruppen.slice(0, 3):
 		var d: Dictionary = Werte.GEGNER.get(str(gr["typ"]), {})
-		teile.append("%s ×%d" % [str(d.get("kurz", d.get("name", gr["typ"]))), int(gr["anzahl"])])
-	var text := tr_("nächste: ") + " · ".join(teile) if not teile.is_empty() else tr_("nächste Welle")
+		teile.append("%s ×%d" % [tr_(str(d.get("kurz", d.get("name", gr["typ"])))), int(gr["anzahl"])])
+	var text := tr_("nächste: %s") % " · ".join(teile) if not teile.is_empty() else tr_("nächste Welle")
 	Stil.schreibe(ego._bild, Vector2(x, y), _kurz_auf(text, r.end.x - 12.0 - x, 16), 16, Color(KUPFER, 0.95))
 	var cd: float = ego._countdown
 	if cd >= 0.0:
@@ -416,7 +416,7 @@ func minikarte_zusatz(ci: CanvasItem, o: Vector2, zelle: float, gross: Vector2) 
 			var m := o + (Vector2(k.checkpoints[i]) + Vector2(0.5, 0.5)) * zelle
 			var h := maxf(3.0, zelle * 0.9)
 			ci.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -h), m + Vector2(h, 0), m + Vector2(0, h), m + Vector2(-h, 0)]), KUPFER if feind else EXP)
-		var t := "CP %d/%d" % [gehalten, k.checkpoints.size()]
+		var t := "CP %d/%d" % [gehalten, k.checkpoints.size()]   # sprache: fest (Abkürzung, auch englisch)
 		ci.draw_string(Stil.schrift(), o + Vector2(0, gross.y + 20.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, EXP if gehalten == k.checkpoints.size() else KUPFER)
 		unten = 18.0
 	if s.order24 != null:   # 11: Med-Kits
@@ -480,7 +480,7 @@ func fabrik_info(unter: Vector2, z: Vector2i) -> void:
 	if s.order24 != null or not s.fabriken.has(z):
 		return
 	var fb: Dictionary = s.fabriken[z]
-	var name := str((Werte.EINHEITEN.get(str(fb.get("typ", "")), {}) as Dictionary).get("name", fb.get("typ", "")))
+	var name := tr_(str((Werte.EINHEITEN.get(str(fb.get("typ", "")), {}) as Dictionary).get("name", fb.get("typ", ""))))
 	var voll: bool = (fb["einheiten"] as Array).size() >= int(s.truppen_limit(z))
 	var t := tr_("%s · alle %d s") % [name, roundi(float(s.produktion_sek()))] + (tr_(" · voll") if voll else "")
 	Stil.schreibe_mittig(ego._bild, unter, t, 14, Color(HOLO_TEXT, 0.85))
@@ -555,14 +555,14 @@ func _gegner_name(e: Node) -> String:
 		e = _echt(e)
 	if e is Gegner:
 		var d: Dictionary = Werte.GEGNER.get((e as Gegner).typ, {})
-		return str(d.get("name", (e as Gegner).typ)) + (tr_(" · Elite") if (e as Gegner).elite else "")
+		return tr_(str(d.get("name", (e as Gegner).typ))) + (tr_(" · Elite") if (e as Gegner).elite else "")
 	var o = ego.spiel.order24
 	if o != null and o.nemesis != null:
-		var n := Nemesis.voller_name(o.nemesis.person_von(e))
+		var n := Nemesis.anzeige_name(o.nemesis.person_von(e))
 		if n != "":
 			return n
 	var typ := str(e.get("typ"))
-	return str((Werte.EINHEITEN.get(typ, {}) as Dictionary).get("name", typ)) + tr_(" · Elite")
+	return tr_(str((Werte.EINHEITEN.get(typ, {}) as Dictionary).get("name", typ))) + tr_(" · Elite")
 
 
 ## 9 (Befehl 24): Kupfer-Randpfeile zu den nächsten bis zu 3 Jagdtrupps außerhalb der Sicht, größer = näher.
@@ -639,7 +639,7 @@ func uhrfeld(g: Vector2) -> float:
 	tafel(r)
 	var rest := ceili(o.uhr_sek())
 	var farbe := ROT_HELL if jagd else HOLO_TEXT
-	Stil.schreibe_mittig(ego._bild, Vector2(m.x, r.position.y + 14.0), "Befehl 24 · %d:%02d" % [rest / 60, rest % 60], 20, farbe)
+	Stil.schreibe_mittig(ego._bild, Vector2(m.x, r.position.y + 14.0), tr_("Befehl 24 · %d:%02d") % [rest / 60, rest % 60], 20, farbe)
 	Stil.schreibe_mittig(ego._bild, Vector2(m.x, r.position.y + 31.0), str(o.phase_text()), 14, Stil.TEXT_BLASS)
 	var bal := Rect2(r.position.x + 10.0, r.end.y - 9.0, r.size.x - 20.0, 3.0)
 	ego._bild.draw_rect(Rect2(bal.position, Vector2(bal.size.x * clampf(float(o.balken_anteil()), 0.0, 1.0), bal.size.y)), farbe)
@@ -722,7 +722,7 @@ func _kompass(r: Rect2) -> void:
 	ci.draw_rect(Rect2(r.get_center().x - 1.0, r.position.y, 2.0, 4.0), HOLO_TEXT)   # Blickrichtung
 	var hq: Vector2 = o.hq_mitte()
 	if not bool(o.hq_eingenommen):
-		_kompass_marke(r, hq, KUPFER, "HQ")
+		_kompass_marke(r, hq, KUPFER, "HQ")   # sprache: fest (auch englisch)
 		if o.am_terminal(hq):
 			_kompass_marke(r, hq + Vector2(0.01, 0.0), GELB, "", true)
 	if o.zuflucht != null:
@@ -853,7 +853,7 @@ func haende_zeichnen(g: Vector2) -> void:
 	var sr := Rect2(st - Vector2(17, 11), Vector2(22, 22))
 	feld(sr, false, HOLO)
 	Stil.schreibe_mittig(ci, sr.get_center() + Vector2(0, 1), str(f.stufe), 18, HOLO_TEXT)
-	titel(sr.position + Vector2(-1.0, -8.0), "ST", 10, Color(HOLO_HELL, 0.9))
+	titel(sr.position + Vector2(-1.0, -8.0), Sprache.t("ST", "erfahrung"), 10, Color(HOLO_HELL, 0.9))
 	# Schaden/s am rechten Handgelenk
 	var stand := _dps_stand()
 	var d := _hand(true, _anker_hand("dps")) + Vector2(10.0, -10.0)
@@ -861,7 +861,7 @@ func haende_zeichnen(g: Vector2) -> void:
 	if dp > 0.0:
 		ci.draw_rect(Rect2(d + Vector2(-4, -14), Vector2(Stil.breite(str(stand[0]), 26) + 8.0, 28.0)), Color(EXP, 0.22 * dp))
 	Stil.schreibe(ci, d, str(stand[0]), 26 if dp < 0.5 else 28, HOLO_TEXT.lerp(Color.WHITE, dp))
-	titel(d + Vector2(0.0, 18.0), "SCHADEN/S", 10, Color(HOLO_HELL, 0.95))
+	titel(d + Vector2(0.0, 18.0), tr_("SCHADEN/S"), 10, Color(HOLO_HELL, 0.95))
 	ringboni(Rect2(d - Vector2(4.0, 14.0), Vector2(60.0, 40.0)), true)   # C5: [Alt]
 	ego._aufstieg_banner(g)
 
@@ -893,9 +893,9 @@ func glyphen(liste: Array, flucht: bool) -> void:
 			ego.anzeige._glyphe(art, r.get_center() - Vector2(0, 3), 2.0, farbe)
 		if offen and rest > 0.0:
 			ci.draw_rect(Rect2(r.position, Vector2(gs, gs * rest)), Color(0, 0, 0, 0.55))
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y + 7.0), str(e[1]) if offen else "St.%d" % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 10, Color.WHITE if offen else Stil.TEXT_BLASS)
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y + 7.0), str(e[1]) if offen else Sprache.t("St.%d", "erfahrung") % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 10, Color.WHITE if offen else Stil.TEXT_BLASS)
 		if art == "ulti" and offen and rest > 0.0:
-			var txt := "%d/%d" % [f.ulti_ladung, BrakkFortschritt.ULTI_KILLS] if ego.spiel.welle >= f.ulti_ab_welle else "R.%d" % f.ulti_ab_welle
+			var txt := "%d/%d" % [f.ulti_ladung, BrakkFortschritt.ULTI_KILLS] if ego.spiel.welle >= f.ulti_ab_welle else tr_("R.%d") % f.ulti_ab_welle
 			Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y - 7.0), txt, 10, Color("c9a6ff"))
 		if flucht and str(e[1]) in Order24.FLUCHT_GESPERRT:
 			ci.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))
@@ -904,7 +904,7 @@ func glyphen(liste: Array, flucht: bool) -> void:
 		var rl := Rect2(o + Vector2(liste.size() * (gs + GLYPHE_ABSTAND), 0.0), Vector2(gs, gs))
 		_ladung_kaestchen(rl, int(o24.ladungen), int(o24.w("spreng_max")))
 	if flucht:
-		Stil.schreibe(ci, o + Vector2(0.0, -16.0), "Weg hier!", 16, Color("ff8a6a"))
+		Stil.schreibe(ci, o + Vector2(0.0, -16.0), tr_("Weg hier!"), 16, Color("ff8a6a"))
 
 
 ## C5 (Paul): [Alt] gehalten – Ring-Boni (Ringname + Wirkung wie im alten Werte-Fenster) neben dem Schaden/s.
@@ -922,17 +922,17 @@ func ringboni(neben: Rect2, links: bool) -> void:
 				wirkung.append(e)
 		if wirkung.is_empty():
 			continue
-		zeilen.append(["%s · St.%d" % [str(BrakkFortschritt.RINGE[ring]["name"]), f.ring_stufe(ring)], ego._ring_farbe(ring), false])
+		zeilen.append([tr_("%s · St.%d") % [tr_(str(BrakkFortschritt.RINGE[ring]["name"])), f.ring_stufe(ring)], ego._ring_farbe(ring), false])
 		for e: Array in wirkung:
 			zeilen.append([str(e[0]), Stil.TEXT, true])
 	if zeilen.is_empty():
-		zeilen.append(["keine Ring-Boni", Stil.TEXT_BLASS, false])
+		zeilen.append([tr_("keine Ring-Boni"), Stil.TEXT_BLASS, false])
 	var w := 214.0
 	var h := 26.0 + zeilen.size() * 16.0
 	var x := neben.position.x - w - 10.0 if links else maxf(neben.end.x + 10.0, RAND + FELD_B + 12.0)   # rechts neben dem Schadensfeld
 	var r := Rect2(x, neben.end.y - h, w, h)
 	tafel(r)
-	titel(r.position + Vector2(10.0, 11.0), "RINGE [ALT]", 12, Color(HOLO_HELL, 0.9))
+	titel(r.position + Vector2(10.0, 11.0), tr_("RINGE [ALT]"), 12, Color(HOLO_HELL, 0.9))
 	for i in zeilen.size():
 		var z: Array = zeilen[i]
 		var p := r.position + Vector2(18.0 if bool(z[2]) else 10.0, 28.0 + i * 16.0)
@@ -965,8 +965,8 @@ func dps(g: Vector2) -> Rect2:
 	if puls > 0.0:
 		ego._bild.draw_rect(Rect2(r.position + Vector2(6, 8), Vector2(r.size.x - 12.0, 34.0)), Color(EXP, 0.22 * puls))
 	Stil.schreibe(ego._bild, Vector2(r.position.x + 12.0, r.position.y + 25.0), text, 40 if puls < 0.5 else 44, farbe)
-	titel(Vector2(r.position.x + 12.0, r.position.y + 52.0), "SCHADEN/S", 14, Color(HOLO_HELL, 0.95))
-	var klein := "%s × %s/s" % [str(zeilen[0][2]), str(zeilen[1][2])]
+	titel(Vector2(r.position.x + 12.0, r.position.y + 52.0), tr_("SCHADEN/S"), 14, Color(HOLO_HELL, 0.95))
+	var klein := "%s × %s/s" % [str(zeilen[0][2]), str(zeilen[1][2])]   # sprache: fest (nur Zahlen)
 	Stil.schreibe(ego._bild, Vector2(r.position.x + 12.0, r.position.y + 68.0), klein, 14, Stil.TEXT_BLASS)
 	ringboni(r, false)   # C5: [Alt]
 	return r
@@ -1003,12 +1003,12 @@ func schadensfeld(g: Vector2, unten: float) -> void:
 	var r := Rect2(RAND, unten - h, FELD_B, h)
 	tafel(r)
 	var rechts := r.end.x - 8.0
-	titel(Vector2(r.position.x + 10.0, r.position.y + 11.0), "RUNDE %d" % runde, 14)
+	titel(Vector2(r.position.x + 10.0, r.position.y + 11.0), tr_("RUNDE %d") % runde, 14)
 	var summe := "%d" % roundi(gesamt)
 	Stil.schreibe(ego._bild, Vector2(rechts - Stil.breite(summe, 14), r.position.y + 11.0), summe, 14, Stil.TEXT_BLASS)
 	var y := r.position.y + 24.0
 	var anteil := brakk / maxf(1.0, gesamt)
-	Stil.schreibe(ego._bild, Vector2(r.position.x + 10.0, y + 9.0), "Brakk", 18, HOLO_TEXT)
+	Stil.schreibe(ego._bild, Vector2(r.position.x + 10.0, y + 9.0), "Brakk", 18, HOLO_TEXT)   # sprache: fest (Eigenname)
 	var pz := "%d %%" % roundi(100.0 * anteil)
 	Stil.schreibe(ego._bild, Vector2(rechts - Stil.breite(pz, 18), y + 9.0), pz, 18, HOLO_TEXT)
 	var bal := Rect2(r.position.x + 56.0, y + 6.0, 46.0, 6.0)
@@ -1016,7 +1016,7 @@ func schadensfeld(g: Vector2, unten: float) -> void:
 	ego._bild.draw_rect(Rect2(bal.position, Vector2(bal.size.x * anteil, bal.size.y)), LEBEN)
 	y += 20.0
 	if liste.is_empty():
-		Stil.schreibe(ego._bild, Vector2(r.position.x + 12.0, y + 7.0), "noch kein Schaden", 14, Stil.TEXT_BLASS)
+		Stil.schreibe(ego._bild, Vector2(r.position.x + 12.0, y + 7.0), tr_("noch kein Schaden"), 14, Stil.TEXT_BLASS)
 	for i in liste.size():
 		var e: Array = liste[i]
 		var yy := y + i * zeile + 7.0

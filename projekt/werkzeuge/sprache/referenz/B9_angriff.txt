@@ -1,0 +1,607 @@
+## start
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Angriff auf Paul ab Runde 8: Plane jede Runde eine Welle im Taktikplaner. Ziel: die 15 Leben der Verteidigung.
+Du planst jetzt die Welle gegen diesen fremden Bau. „Vorlage“ füllt dir eine Runde vor – klick darauf.
+Echtzeit bei
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Oder zieh selbst Einheiten aus der Leiste aufs Band.
+Paul
+Runde 8/20
+Später
+TAKTIKPLANER  ·  1/4
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+Weiter ▸
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## funk_0
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Angriff auf Paul ab Runde 8: Plane jede Runde eine Welle im Taktikplaner. Ziel: die 15 Leben der Verteidigung.
+Du planst jetzt die Welle gegen diesen fremden Bau. „Vorlage“ füllt dir eine Runde vor – klick darauf.
+Echtzeit bei
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Oder zieh selbst Einheiten aus der Leiste aufs Band.
+Paul
+Runde 8/20
+Später
+TAKTIKPLANER  ·  1/4
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+Weiter ▸
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## funk_1
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Angriff auf Paul ab Runde 8: Plane jede Runde eine Welle im Taktikplaner. Ziel: die 15 Leben der Verteidigung.
+Echtzeit bei
+Jedes Kärtchen ist ein Trupp. Schieb es für Reihenfolge und Pausen, klick es an für Ausgang und Start.
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Runde 8/20
+Später
+TAKTIKPLANER  ·  2/4
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+Weiter ▸
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## funk_2
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Runde 8/20
+Später
+TAKTIKPLANER  ·  3/4
+Taktikplaner · Runde 8 von 20
+Unten steht dein Budget für diese Runde – mehr Einheiten kosten mehr. Jede Runde planst du neu.
+Verteidigung
+Vorlage
+Weiter ▸
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## funk_3
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Bereit? Starte die Welle mit dem Emblem unten rechts oder [Leertaste]. Dein Ergebnis zählt für deine Elo.
+Echtzeit bei
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Runde 8/20
+TAKTIKPLANER  ·  4/4
+Taktikplaner · Runde 8 von 20
+Verstanden ✓
+Verteidigung
+Vorlage
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## funk_4
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Runde 8/20
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## planer_trupp
++
++1
+-70
+1
+10
+110
+15
+180
+2
+2 Dr.
+240
+3
+35
+4
+5
+50
+55
+555 / 485
+6
+7
+70
+75
+8
+9
+CP1 ≈ 6,2 s
+Echtzeit bei
+Kolonne
+Leben ×2.4  ·  Wurf
+Leeren
+Löschen
+Paul
+Runde 8/20
+Start 0,7 s
+Taktikplaner · Runde 8 von 20
+Trupp 1
+Verteidigung
+Vorlage
+W1
+Wurf
+[L] ausblenden
+an CP1
+dicht
+locker
+sammelt 1,5 · los bis 2,9 s
+zu Fuß
+×1
+×17
+×2
+×3
+×4
+×5
+×6
+−
+−1
+## planer_wurf
++
++1
+-70
+1
+10
+110
+15
+180
+2
+2 Dr.
+3
+35
+4
+5
+50
+55
+555 / 485
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Leben ×2.4  ·  Wurf
+Leeren
+Löschen
+Paul
+Runde 8/20
+Start 0,0 s
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+W1
+Wurf
+Wurf W1
+Ziel wählen
+[L] ausblenden
+an CP1
+landet ≈ 1,1 s
+nach 2 Drohnen
+zu Fuß
+×1
+×17
+×2
+×3
+×4
+×5
+×6
+−
+−1
+## meldungen_planer
++
++1
+-70
+1
+10
+110
+15
+180
+2
+2 Dr.
+3
+35
+4
+5
+50
+55
+555 / 485
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Ein Wurf fasst höchstens 4 Einheiten. | Ein Belagerungsturm lässt sich nicht werfen. | Nicht genug Budget: noch -70 von 485 frei. | Runde 8: -15 Leben genommen, die Verteidigung hat noch 15.
+Leben ×2.4  ·  Wurf
+Leeren
+Löschen
+Paul
+Runde 8/20
+Start 0,0 s
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+W1
+Wurf
+Wurf W1
+Ziel wählen
+[L] ausblenden
+an CP1
+landet ≈ 1,1 s
+nach 2 Drohnen
+zu Fuß
+×1
+×17
+×2
+×3
+×4
+×5
+×6
+−
+−1
+## planer_leer
+0 / 485
+1
+10
+110
+15
+180
+2
+3
+35
+4
+485
+5
+50
+55
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Ein Wurf fasst höchstens 4 Einheiten. | Ein Belagerungsturm lässt sich nicht werfen. | Nicht genug Budget: noch -70 von 485 frei. | Runde 8: -15 Leben genommen, die Verteidigung hat noch 15.
+Leben ×2.4
+Leeren
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Runde 8/20
+Taktikplaner · Runde 8 von 20
+Verteidigung
+Vorlage
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## geknackt
+-15
+-15 Leben genommen: 0
+0
+1
+15
+Aufgeben · keine Wertung
+Die Verteidigung von Paul ist gefallen.
+Ein Wurf fasst höchstens 4 Einheiten. | Ein Belagerungsturm lässt sich nicht werfen. | Nicht genug Budget: noch -70 von 485 frei. | Runde 8: -15 Leben genommen, die Verteidigung hat noch 15.
+GEKNACKT
+GEKNACKT!
+LEBEN GENOMMEN
+Leben ×2.4
+Neue Karte, volle 15 Leben, eine Runde ohne Nebel. Der Angriff geht bis Runde 20 – Punkte zählen nach der Stärke der Verteidigung. Aufgeben bringt keine Wertung.
+NÄCHSTER GEGNER: PAUL
+PHANTOM-ANGRIFF  ·  RUNDE 8
+Paul
+Runde 8/20
+Verteidigung
+Weiter gegen Paul
+ZWISCHENSTAND
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+## ersatz
+0 / 585
+1
+10
+110
+15
+180
+2
+3
+35
+4
+5
+50
+55
+585
+6
+7
+70
+75
+8
+9
+Echtzeit bei
+Leben ×2.6
+Leeren
+NEUER GEGNER
+Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.
+Paul
+Paul übernimmt – volle 15 Leben.
+Runde 9/20
+Taktikplaner · Runde 9 von 20
+Verteidigung
+Verteidigung geknackt! Ein Ersatz-Phantom (Paul) übernimmt ab Runde 9 – neue Karte, volle 15 Leben.
+Vorlage
+Wurf
+[L] ausblenden
+an CP1
+zu Fuß
+×1
+×2
+×3
+## ende_hq
+-30
+-30 Leben genommen: 0
+0
+1
+15
+555
+BUDGET
+Das Phantom hat den Gegenangriff gewonnen – aber jede Sekunde zählt.
+Dein HQ hält 1500/1500 · Durchgang 0
+GEKNACKT
+HQ GEFALLEN
+Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde 20 und zählt nicht für die Rangliste.
+LEBEN GENOMMEN
+NEUER GEGNER
+PHANTOM-ANGRIFF  ·  GEGEN PAUL
+PUNKTE
+Paul
+Paul übernimmt – volle 15 Leben.
+Revanche gegen Paul
+Runde 20: 0 Durchgänge, 0 Sekunden
+Runde 9/20
+Runde 9: -15 Leben genommen, die Verteidigung hat noch 15.
+Startmenü
+Verteidigung
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+## ende_patt
+-45
+-45 Leben genommen: 0
+0
+1
+15
+555
+60 Sekunden lang hat sich nichts mehr bewegt.
+BUDGET
+GEKNACKT
+Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde 20 und zählt nicht für die Rangliste.
+LEBEN GENOMMEN
+Leben ×2.6
+PHANTOM-ANGRIFF  ·  GEGEN PAUL
+PUNKTE
+Patt – Verteidigung hat gehalten
+Paul
+RUNDE 20 GEHALTEN
+Revanche gegen Paul
+Runde 9/20
+Runde 9: -15 Leben genommen, die Verteidigung hat noch 15.
+Startmenü
+Verteidigung
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+## ende_ende
+-60
+-60 Leben genommen: 0
+0
+1
+15
+555
+ANGRIFF BEENDET
+BUDGET
+Das Phantom hat keine weiteren Runden.
+GEKNACKT
+Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde 20 und zählt nicht für die Rangliste.
+LEBEN GENOMMEN
+Leben ×2.6
+PHANTOM-ANGRIFF  ·  GEGEN PAUL
+PUNKTE
+Paul
+Revanche gegen Paul
+Runde 9/20
+Runde 9: -15 Leben genommen, die Verteidigung hat noch 15.
+Startmenü
+Verteidigung
+[←] [→] wählen  ·  [Enter] bestätigen
+×1
+## ende_durchbruch
+-75
+-75 Leben genommen: 0
+0
+15
+2
+2 Verteidigungen geknackt, die letzte in Runde 9.
+555
+BUDGET
+DURCHBRUCH!
+GEKNACKT
+Kein Ersatz-Phantom mehr da – der Angriff endet vor Runde 20 und zählt nicht für die Rangliste.
+LEBEN GENOMMEN
+Leben ×2.6
+PHANTOM-ANGRIFF  ·  GEGEN PAUL
+PUNKTE
+Paul
+Revanche gegen Paul
+Runde 9/20
+Runde 9: -15 Leben genommen, die Verteidigung hat noch 15.
+Startmenü
+Verteidigung
+[←] [→] wählen  ·  [Enter] bestätigen
+×1

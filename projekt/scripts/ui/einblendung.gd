@@ -99,7 +99,7 @@ func _male_karte() -> void:
 	var text := "+%d" % summe
 	var tw := Stil.breite(text, Stil.NORMAL)
 	Stil.symbol(self, "muenze", Vector2(r.end.x - 14.0 - tw, y + 5.0), 1.0, Color(Stil.GOLD, a))
-	Stil.schreibe(self, Vector2(r.position.x + 8.0, y + 5.0), "Budget", Stil.NORMAL, Color(Color.WHITE, a))
+	Stil.schreibe(self, Vector2(r.position.x + 8.0, y + 5.0), tr("Budget"), Stil.NORMAL, Color(Color.WHITE, a))
 	Stil.schreibe(self, Vector2(r.end.x - 8.0 - tw, y + 5.0), text, Stil.NORMAL, Color(Stil.GOLD * glanz, a))
 
 

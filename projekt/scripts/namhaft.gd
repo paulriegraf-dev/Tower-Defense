@@ -463,7 +463,7 @@ func info(e: Einheit) -> String:
 	if f.is_empty():
 		return ""
 	var z := e.fabrik_zelle
-	var kopf := tr("%s · namhaft") % name_von(z) if name_von(z) != "" else str(e.daten["name"])
+	var kopf := tr("%s · namhaft") % name_von(z) if name_von(z) != "" else tr(str(e.daten["name"]))
 	var teile: Array = [kopf, tr("Marken %d/%d") % [mini(marken(z), Werte.NAMHAFT_MARKEN), Werte.NAMHAFT_MARKEN],
 		tr("%s-Fabrik (%d, %d)") % [tr(str(Werte.EINHEITEN[f["typ"]]["name"])), z.x, z.y]]
 	if elite_art(e) != "":
@@ -536,7 +536,7 @@ func _schild(e: Einheit) -> void:
 	var s := e.get_node_or_null("Namensschild") as Schild
 	if s == null:
 		s = Schild.new()
-		s.name = "Namensschild"
+		s.name = "Namensschild"   # sprache: fest (Knotenname)
 		s.nh = self
 		s.e = e
 		s.position = Vector2(0, -52)

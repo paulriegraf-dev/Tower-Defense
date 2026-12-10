@@ -7,7 +7,7 @@ extends RefCounted
 ## landen im Benutzerordner unter demselben Namen.
 
 const WURZELN: Array[String] = ["res://Phantom Dateien", "user://Phantom Dateien"]
-const UNTERORDNER := {"verteidigung": "Verteidiger", "angriff": "Angreifer"}
+const UNTERORDNER := {"verteidigung": "Verteidiger", "angriff": "Angreifer"}   # sprache: fest (Ordnernamen)
 ## Version der Phantom-Dateien (16.11.): Ändern sich die Regeln so, dass alte Aufzeichnungen nicht mehr passen, wird sie
 ## hochgezählt – ältere Dateien werden dann weder gezählt noch gezogen, egal ob im Pool oder im Benutzerordner.
 ## Dateien ohne Eintrag gelten als Version 1.
@@ -168,15 +168,15 @@ static func wertung(runden: Array) -> Dictionary:
 		if int(r["runde"]) >= Werte.LETZTE_RUNDE:
 			runde20 += roundi(float(r.get("hq_sekunden", r.get("sekunden", 0.0))) * PUNKTE_JE_SEKUNDE_20)   # ab dem Sturm
 	var zeilen: PackedStringArray = []
-	zeilen.append("%d Leben genommen: %d" % [genommen, leben])
+	zeilen.append(Sprache.t("%d Leben genommen: %d") % [genommen, leben])
 	if gefallen > 0:
-		zeilen.append("%d Verteidigung%s geknackt: %d" % [gefallen, "en" if gefallen > 1 else "", geknackt])
+		zeilen.append(Sprache.tn("%d Verteidigung geknackt: %d", "%d Verteidigungen geknackt: %d", gefallen) % [gefallen, geknackt])
 	if runde20 > 0:
-		zeilen.append("Runde 20 gehalten: %d" % runde20)
+		zeilen.append(Sprache.t("Runde 20 gehalten: %d") % runde20)
 	if faktoren.size() > 1 or not faktoren.has(1.0):
 		var fs: Array = faktoren.keys()
 		fs.sort()
-		zeilen.append("Gegnerstärke " + ", ".join(fs.map(func(x): return "×%.2f" % float(x))).replace(".", ","))
+		zeilen.append(Sprache.t("Gegnerstärke %s") % Sprache.komma(", ".join(fs.map(func(x): return "×%.2f" % float(x)))))
 	return {"gesamt": leben + geknackt + runde20, "leben": leben, "geknackt": geknackt, "runde20": runde20, "zeilen": zeilen}
 
 
@@ -192,11 +192,11 @@ static func verteidigungs_wertung(runden: int, leben: int, sieg: bool, hq_zersto
 	var r := maxi(0, runden) * V_PUNKTE_JE_RUNDE
 	var l := maxi(0, leben) * V_PUNKTE_JE_LEBEN if sieg else 0
 	var s := V_PUNKTE_SIEG if sieg and hq_zerstoert else 0
-	var zeilen: PackedStringArray = ["%d Runden gehalten: %d" % [runden, r]]
+	var zeilen: PackedStringArray = [Sprache.t("%d Runden gehalten: %d") % [runden, r]]
 	if sieg:
-		zeilen.append("%d Leben übrig: %d" % [leben, l])
+		zeilen.append(Sprache.t("%d Leben übrig: %d") % [leben, l])
 	if s > 0:
-		zeilen.append("Sieg: %d" % s)
+		zeilen.append(Sprache.t("Sieg: %d") % s)
 	return {"gesamt": r + l + s, "zeilen": zeilen}
 
 
@@ -275,9 +275,9 @@ static func liste(art: String, alle_groessen: bool = false, aus_season: int = -1
 			var e: Dictionary = daten.get("ergebnis", {})
 			var titel := "%s · %s" % [str(daten.get("spieler", "?")), str(daten.get("begonnen", datei)).replace("T", " ").left(16)]
 			if art == "verteidigung":
-				titel += " · %s in Runde %d, %d Leben" % [str(e.get("ausgang", "?")), int(e.get("runde", 0)), int(e.get("leben", 0))]
+				titel += " · %s in Runde %d, %d Leben" % [str(e.get("ausgang", "?")), int(e.get("runde", 0)), int(e.get("leben", 0))]   # sprache: fest (titel wird nicht angezeigt)
 			else:
-				titel += " · %d Leben genommen" % int(e.get("leben_genommen", 0))
+				titel += " · %d Leben genommen" % int(e.get("leben_genommen", 0))   # sprache: fest (titel wird nicht angezeigt)
 			# Stärke für die Wahl „Stärkste“ ohne Verbindung: Angriff nach Wertung, Verteidigung nach übrigen Leben
 			var wert := int(e.get("wertung", 0)) if art == "angriff" else int(e.get("leben", 0)) * 100 + int(e.get("runde", 0))
 			funde.append({"pfad": o + "/" + datei, "titel": titel, "datei": datei, "begonnen": str(daten.get("begonnen", "")), "spalten": spalten,
@@ -518,10 +518,10 @@ static func plan_text(trupps: Array) -> String:
 			continue
 		var worte: PackedStringArray = []
 		for typ: String in folge:
-			worte.append("%d %s" % [anzahl[typ], Werte.GEGNER[typ]["kurz"]])
+			worte.append("%d %s" % [anzahl[typ], Sprache.t(str(Werte.GEGNER[typ]["kurz"]))])
 		var text := " + ".join(worte)
 		if t.get("weg", "l") == "w":
-			text = "Wurf (%s)" % text
+			text = Sprache.t("Wurf (%s)") % text
 		elif float(t.get("pause", 0.0)) >= 5.0:
 			text = "… " + text
 		teile.append(text)
@@ -534,7 +534,7 @@ static func importiere(text: String, herkunft: String = "") -> Dictionary:
 	var leser := JSON.new()
 	var daten: Variant = leser.data if leser.parse(text) == OK else null
 	if not (daten is Dictionary) or not (daten as Dictionary).has("runden"):
-		return {"ok": false, "text": "Das ist keine Partie- oder Phantom-Datei."}
+		return {"ok": false, "text": Sprache.t("Das ist keine Partie- oder Phantom-Datei.")}
 	var d: Dictionary = daten
 	var art := str(d.get("art", ""))
 	if art == "":
@@ -542,13 +542,13 @@ static func importiere(text: String, herkunft: String = "") -> Dictionary:
 		d = aus_partie(d, herkunft.get_file())
 		art = "verteidigung"
 		if d.is_empty():
-			return {"ok": false, "text": "In dieser Partie ist keine Runde abgeschlossen."}
+			return {"ok": false, "text": Sprache.t("In dieser Partie ist keine Runde abgeschlossen.")}
 	if art != "verteidigung" and art != "angriff":
-		return {"ok": false, "text": "Unbekannte Art von Phantom: %s" % art}
+		return {"ok": false, "text": Sprache.t("Unbekannte Art von Phantom: %s") % art}
 	if (d["runden"] as Array).is_empty():
-		return {"ok": false, "text": "Dieses Phantom hat keine Runden."}
+		return {"ok": false, "text": Sprache.t("Dieses Phantom hat keine Runden.")}
 	if art == "verteidigung" and not (d["runden"][0] as Dictionary).has("stand"):
-		return {"ok": false, "text": "Diesem Verteidigungs-Phantom fehlt der Bau je Runde."}
+		return {"ok": false, "text": Sprache.t("Diesem Verteidigungs-Phantom fehlt der Bau je Runde.")}
 	# Dateiname aus dem Beginn der Partie: dieselbe Datei zweimal hochgeladen ergibt kein Doppel
 	var stempel := str(d.get("begonnen", "")).replace(":", "").replace("-", "").replace("T", "-")
 	if stempel == "":
@@ -560,5 +560,5 @@ static func importiere(text: String, herkunft: String = "") -> Dictionary:
 		if datei != null:
 			datei.store_string(JSON.stringify(d, "\t"))
 			datei.close()
-			return {"ok": true, "art": art, "text": "Aufgenommen: %s von %s, %d Runden. Zu finden unter „Phantom: %s“." % ["Verteidigung" if art == "verteidigung" else "Angriff", str(d.get("spieler", "?")), (d["runden"] as Array).size(), "Angriff [3]" if art == "verteidigung" else "Verteidigung [4]"]}
-	return {"ok": false, "text": "Die Datei ließ sich nicht speichern."}
+			return {"ok": true, "art": art, "text": Sprache.t("Aufgenommen: %s von %s, %d Runden. Zu finden unter „Phantom: %s“.") % [Sprache.t("Verteidigung") if art == "verteidigung" else Sprache.t("Angriff"), str(d.get("spieler", "?")), (d["runden"] as Array).size(), Sprache.t("Angriff [3]") if art == "verteidigung" else Sprache.t("Verteidigung [4]")]}
+	return {"ok": false, "text": Sprache.t("Die Datei ließ sich nicht speichern.")}

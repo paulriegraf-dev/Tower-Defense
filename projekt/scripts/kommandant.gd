@@ -236,9 +236,9 @@ func taste_q(punkt: Vector2) -> String:
 		gesammelt.clear()
 		q_rest = float(daten["sturm_abklingzeit"])
 		spiel.effekte.linie(position, punkt, Color("c9a6ff"))
-		return "Losschlagen! %d Truppen stürmen %d Sekunden lang schneller und feuern rascher." % [n, int(daten["sturm_sek"])]
+		return tr("Losschlagen! %d Truppen stürmen %d Sekunden lang schneller und feuern rascher.") % [n, int(daten["sturm_sek"])]
 	if q_rest > 0.0:
-		return "Sammeln wieder in %.0f s." % ceilf(q_rest)
+		return tr("Sammeln wieder in %.0f s.") % ceilf(q_rest)
 	var radius := float(daten["sammel_radius"]) * Werte.ZELLE
 	for e in spiel.einheiten:
 		if e == self or e is Kommandant or not is_instance_valid(e) or e.ist_pilot or not e.am_boden():
@@ -249,8 +249,8 @@ func taste_q(punkt: Vector2) -> String:
 	q_rest = float(daten["sammel_abklingzeit"])
 	spiel.effekte.flaeche(position, radius, Color("c9a6ff"))
 	if gesammelt.is_empty():
-		return "Keine Bodentruppen in der Nähe."
-	return "Sammeln: %d Truppen folgen Brakk. [Q] nochmal = Losschlagen auf das Feld unter der Maus." % gesammelt.size()
+		return tr("Keine Bodentruppen in der Nähe.")
+	return tr("Sammeln: %d Truppen folgen Brakk. [Q] nochmal = Losschlagen auf das Feld unter der Maus.") % gesammelt.size()
 
 
 ## [E]: auf einen angrenzenden Erdwall klettern oder herunter.
@@ -260,9 +260,9 @@ func taste_e(punkt: Vector2) -> String:
 	if gefallen:
 		return ""
 	if e_rest > 0.0:
-		return "Klettern wieder in %.0f s." % ceilf(e_rest)
+		return tr("Klettern wieder in %.0f s.") % ceilf(e_rest)
 	if oben:
-		return "" if _runter(false) else "Kein freies Feld neben dem Wall."
+		return "" if _runter(false) else tr("Kein freies Feld neben dem Wall.")
 	var hier := karte.zelle_bei(position)
 	var bester := Karte.KEINE
 	var beste := INF
@@ -272,13 +272,13 @@ func taste_e(punkt: Vector2) -> String:
 			beste = punkt.distance_to(karte.mitte(w))
 			bester = w
 	if bester == Karte.KEINE:
-		return "Kein Erdwall direkt daneben."
+		return tr("Kein Erdwall direkt daneben.")
 	oben = true
 	posten_zelle = bester
 	zustand = Zustand.AUF_POSTEN
 	position = karte.mitte(bester) + Vector2(0, -12)
 	e_rest = float(daten["kletter_abklingzeit"])
-	return "Brakk steht auf dem Wall: +%s Reichweite, Sicht über sein Wallstück." % str(daten["wall_bonus"])
+	return tr("Brakk steht auf dem Wall: +%s Reichweite, Sicht über sein Wallstück.") % str(daten["wall_bonus"])
 
 
 func _runter(gestuerzt: bool) -> bool:
@@ -342,9 +342,9 @@ func faellt() -> void:
 			e.folge = null
 	gesammelt.clear()
 	if kit != null:
-		spiel.melde(tr("%s ist gefallen – zur nächsten Runde wieder bereit.") % str(daten["name"]), 4.0)
+		spiel.melde(tr("%s ist gefallen – zur nächsten Runde wieder bereit.") % tr(str(daten["name"])), 4.0)
 	elif not spiel.brakk_modus:
-		spiel.melde("Brakk ist gefallen – zur nächsten Runde steht er wieder bereit.", 4.0)   # im Brakk-Mode meldet die Ego-Sicht den Respawn
+		spiel.melde(tr("Brakk ist gefallen – zur nächsten Runde steht er wieder bereit."), 4.0)   # im Brakk-Mode meldet die Ego-Sicht den Respawn
 
 
 ## Brakk-Mode – nach dem Respawn-Timer an der Basis wieder aufstehen, voll geheilt.
@@ -361,7 +361,7 @@ func aufstehen(z: Vector2i) -> void:
 
 ## Brakks Fähigkeiten wie bei den Figuren von Sonde 7 und Irrtürmer: [Taste, Rest ("" = bereit)].
 func _brakk_anzeige() -> Array:
-	var r := "%d R." % klon_rest if klon_rest > 0 else ""   # Runden, bis die Klonmaschine wieder bereit ist
+	var r := tr("%d R.") % klon_rest if klon_rest > 0 else ""   # Runden, bis die Klonmaschine wieder bereit ist
 	return [["Q", "" if q_rest <= 0.0 else "%d" % ceili(q_rest)], ["E", "" if e_rest <= 0.0 else "%d" % ceili(e_rest)], ["R", r]]
 
 
@@ -369,7 +369,7 @@ func _brakk_anzeige() -> Array:
 func klon_anzeige() -> String:
 	if spiel.brakk_modus or klon_rest <= 0:
 		return ""
-	return tr("R · in 1 Runde") if klon_rest == 1 else tr("R · in %d Runden") % klon_rest
+	return tr_n("R · in %d Runde", "R · in %d Runden", klon_rest) % klon_rest
 
 
 ## Zwischen den Runden: wieder aufstehen, voll geheilt; die Abklingzeit der Klonmaschine läuft eine Runde weiter.
@@ -422,5 +422,5 @@ func _zeichne_faehigkeiten() -> void:
 		draw_rect(Rect2(m - Vector2(13, 9), Vector2(26, 18)), Color("ffd34d") if bereit else Color("6b6b75"), false, 1.5)
 		var text := str(e[0]) if bereit else "%s %s" % [e[0], e[1]]
 		if str(e[0]) == "R" and not bereit and kit != null:
-			text = "R –"
+			text = "R –"   # sprache: fest
 		draw_string(schrift, m + Vector2(-13, 5), text, HORIZONTAL_ALIGNMENT_CENTER, 26, 11, Color.WHITE if bereit else Color("a8a8b4"))

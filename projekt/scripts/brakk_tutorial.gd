@@ -68,10 +68,10 @@ static func aus_menue(menue: Node) -> void:
 
 func _ready() -> void:
 	super()
-	_name.text = "SONDE 7 · ÜBUNGSGELÄNDE"
+	_name.text = tr("SONDE 7 · ÜBUNGSGELÄNDE")
 	# Holo-Tafel – seit 07.12. in Tutorial selbst (_male_box, _knopf)
-	_btn_nein.text = "Später"
-	_btn_ablehnen = _knopf(_btn_nein.get_parent(), "Nein, danke", false)
+	_btn_nein.text = tr("Später")
+	_btn_ablehnen = _knopf(_btn_nein.get_parent(), tr("Nein, danke"), false)
 	_btn_nein.get_parent().move_child(_btn_ablehnen, _btn_nein.get_index())
 	_btn_ablehnen.pressed.connect(_ablehnen)
 	_abdunkeln = ColorRect.new()
@@ -97,10 +97,10 @@ func _baue_schritte() -> Array:
 func _zeige_frage() -> void:
 	_frage = true
 	Ton.spiele(self, "funkspruch")
-	_setze_text("Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, so lange du willst. Willst du dich erst dort umsehen?")
+	_setze_text(tr("Brakk, hier Sonde 7. Dein erster Einsatz in der Ego-Sicht. Ich habe ein Übungsgelände vorbereitet: Parkour, Schießstand, Bauen und deine Ringe – ohne Risiko, so lange du willst. Willst du dich erst dort umsehen?"))
 	_fortschritt.text = ""
 	_hinweis.text = ""
-	_btn_weiter.text = "Übungsgelände ▸ [Enter]"
+	_btn_weiter.text = tr("Übungsgelände ▸ [Enter]")
 	_btn_weiter.visible = true
 	_btn_nein.visible = true
 	_btn_skip.visible = false
@@ -130,7 +130,7 @@ func beenden() -> void:
 	if _aus or not _frage:
 		return
 	letzter_ausgang = "spaeter"
-	spiel.melde("Sonde 7 fragt beim nächsten Brakk-Modus wieder – oder jederzeit unter Brakk-Modus → Tutorial.", 5.0)
+	spiel.melde(tr("Sonde 7 fragt beim nächsten Brakk-Modus wieder – oder jederzeit unter Brakk-Modus → Tutorial."), 5.0)
 	_schliessen(false)
 
 
@@ -139,7 +139,7 @@ func _ablehnen() -> void:
 		return
 	letzter_ausgang = "abgelehnt"
 	Profil.setze_einstellung(MERKER, "abgelehnt")
-	spiel.melde("Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial.", 5.0)
+	spiel.melde(tr("Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial."), 5.0)
 	_schliessen(false)
 
 
@@ -208,8 +208,8 @@ func _funk_weiter(echt: float) -> void:
 				return
 			funk = "spricht"
 			_wurzel.visible = true
-			_setze_text(("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F].") if ego.touch == null
-				else "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles.")
+			_setze_text(tr("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F].") if ego.touch == null
+				else tr("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles."))
 		"spricht":
 			if _gezeigt >= _text.text.length():
 				_funk_rest -= echt
@@ -243,7 +243,7 @@ func _uebungsgelaende() -> void:
 	if spiel.phase == BAU:
 		if int(spiel.welle) > RUNDEN:
 			spiel.welle = 1
-			spiel.melde("Übungsgelände: wieder Runde 1.", 3.0)
+			spiel.melde(tr("Übungsgelände: wieder Runde 1."), 3.0)
 	elif not _ziele.is_empty():
 		_ziele_weg()   # in der Welle liefen die Scheiben los
 
@@ -525,7 +525,7 @@ func _scheiben_weiter(echt: float) -> void:
 				e[2] = -1.0   # klappt nach hinten weg
 				var getroffen := _ziele_anfang - _ziele_uebrig()
 				if _ziele_anfang > 1 and getroffen > 0:
-					spiel.melde("Treffer! %d / %d" % [getroffen, _ziele_anfang], 1.5)
+					spiel.melde(tr("Treffer! %d / %d") % [getroffen, _ziele_anfang], 1.5)
 			s.rotation.x = move_toward(s.rotation.x, -PI / 2.0, echt * 8.0)
 			s.modulate.a = move_toward(s.modulate.a, 0.0, echt * 2.5)
 			if s.modulate.a <= 0.0:

@@ -1,0 +1,1122 @@
+## tabellen
++ Profil-Zahnräder: 15 Schaden je Sekunde an Gegnern direkt neben ihm (400 Leben).
++ Projektor-Ring: auch die Stufe-2-Karte der kopierten Truppe wirkt.
++ Projektor-Ring: die Stufe-2-Karte der kopierten Truppe wirkt mit.
++ Raketenkapsel: alle 6 s vier kleine Raketen auf verschiedene Ziele (je 20 Schaden, kleine Fläche).
++ Rammsporn: Nahkämpfer direkt neben ihm bekommen alle 3 s einen Stoß (30 Schaden, 0,6 Felder zurück).
++ Rammsporn: alle 3 s 30 Schaden und Stoß an Nahkämpfern direkt daneben.
++ Zahnräder: 15 Schaden je Sekunde an Gegnern direkt daneben (400 Leben).
++ schwere Kanone oben: alle 2,5 s ein Schuss mit 60 Schaden auf 0,6 Felder (500 Leben).
++0,2 Fläche, +30 % Schaden, läuft 25 % schneller
++0,5 Reichweite
++0,8 Reichweite (Lange Düse)
++1 Reichweite
++1 Reichweite, Treffer halten 0,3 s an
++1 Reichweite, die ganze Linie hält 0,3 s an
++1 Reichweite, jeder 5. Puls betäubt alle in Reichweite
++1 Reichweite, jeder 5. Schuss betäubt
++1 Reichweite, jeder 5. Strahl betäubt die ganze Linie
++1 Reichweite, zielt im Stoß auf das zäheste Ziel
++1,5 Felder Reichweite.
++1,5 Reichweite
++40 % Schaden, Treffer werfen 0,5 Felder zurück
++40 % Schaden, die ganze Linie fliegt 0,5 Felder zurück
++40 % Schaden, größere Fläche, bläst Rauch weg.
++50 % Leben, +30 % Schaden, +0,5 Reichweite
+15 % schneller, Gebremste nehmen 20 % mehr von Stellungen bis 2 Felder
+15 % schneller, Stellungen bis 2 Felder schießen auf sein Ziel und 15 % schneller
+2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite.
+25 % schneller.
+3 Nachschläge den Weg entlang, Furche bremst.
+5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück.
+50 % mehr Schaden je Schuss.
+55 statt 22 Schaden, dafür alle 1,1 Sekunden.
+Abklingzeit {w} % kürzer.
+Abkühlen 40 % kürzer.
+Abpraller
+Abpraller an Mauern lassen einen Brandfleck. Fingerstrahl: am Ende ein Brandfeld.
+Abpraller an Mauern legen eine Gelpfütze (bremst {pfuetze} s). Fingerstrahl: zieht eine Gelspur.
+Abzocker
+Alle 0,3 s auf jeden Gegner in Reichweite zugleich, 6 Schaden je Gegner.
+Alle 6 Sekunden friert er die Gegner im Umkreis 0,5 Sekunden komplett ein.
+Alle 6 s ein Plasma-Mörser über die Mauer auf die dichteste Gruppe in Reichweite (vierfacher Schaden), auch beim Abkühlen.
+Alle 6 s ein Plasma-Mörser über die Mauer auf die dichteste Gruppe in Reichweite (vierfacher Schaden).
+Alle 8 s ein Schuss auf die dichteste Gruppe bis 14 Felder, 140 Schaden in 1,5 Feldern. Der Einschlag wird 10 s zum Krater, wenn der Weg offen bleibt.
+Allein
+Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“).
+Am Haltepunkt feuert PliPlop {w} % schneller.
+Am Haltepunkt gräbt sich PliPlop ein: {w} % weniger Schaden.
+Am Haltepunkt reicht PliPlop {w} Feld weiter.
+Am Ziel springt ein Blitz auf bis zu {w} Gegner (je 17 Schaden).
+Angriff: Doppellauf, dann Rammsporn und Raketenkapsel.
+Anhöhe
+Anlauf: je länger du hältst, desto mehr Schaden – bis +{w} % nach 4 s.
+Antwort auf den Belagerungsturm
+Aus dem Dreischuss wird ein Vierschuss, Salven schneller (Stufenwirkung).
+Ausguck
+Bank
+Bannerträger
+Battlesphäre
+Baulöwe
+Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp.
+Begleitturm PliPlop rollt mit
+Bei der Ankunft brennt der Boden ({w} Feld Umkreis).
+Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern {w} s gebremst.
+Beim Auslösen bremst eine Gelwelle alle Gegner im Umkreis von 2 Feldern {w} s.
+Beim Auslösen werden alle Gegner im Umkreis von 2,5 Feldern {w} s markiert.
+Beim Aussteigen Hitzestoß um dich: {w} % Bolzenschaden im Umkreis von 2 Feldern.
+Beim Landen brennt der Boden ({w} Feld Umkreis).
+Beim ersten Kontakt pflanzt der Fahnenträger sein Banner: 6 s laufen und schlagen die Gegner im Umkreis 3 schneller.
+Bel.-Turm
+Belagerer
+Belagerung
+Belagerung mit Lazarett
+Belagerungsturm
+Belagerungsturm, Fahnenträger, Sprenger – überall
+Belagerungsturm, Sphären, Schwarmgeist
+Besatzung
+Betäubungssterne
+Binding of Isaac (Brandspur)
+Binding of Isaac (Fire Mind)
+Bleibt er am selben Ziel: je Treffer +10 % Schaden, bis +50 %. Ein Zielwechsel setzt zurück.
+Bling
+Blitzschild
+Bodenpersonal
+Bogenblitz
+Bohrer
+Bohrmeister
+Bollwerk
+Bolzen gehen durch weitere Gegner (Stufenwirkung). Fingerstrahl: geht auch durch Erdwälle.
+Bolzen lenken leicht zum nächsten Gegner ({lenken} Felder). Fingerstrahl: markiert alle Getroffenen.
+Bolzen prallen auch von Gegnern ab (+1 Abpraller). Fingerstrahl: verzweigt sich am Ende auf 3 Gegner.
+Bolzen und PliPlop-Schüsse, die durchfliegen: +{w} % Schaden.
+Brakk-Ego
+Brandfeld
+Brandfeld, Abpraller, Besatzung
+Brandmörser
+Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben, fällt er: K.o. bis Rundenende).
+Breite Achse: Nahkämpfer bleiben an ihm hängen (300 Leben; fällt er, ist er bis Rundenende K.o.).
+Breitwalze
+Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo.
+Bremst nicht mehr. Alle 12 s wächst vor der Spitze der Gegner ein Eisblock, der den Weg wie ein Erdwall lenkt (8 s, höchstens 2).
+Brennt und geschreddert: das Feuer springt auf 2 Nachbarn über ({w} % Bolzenschaden).
+Bricht der Schild, sind Gegner im Umkreis von 2 Feldern {w} s gebremst.
+Bricht der Schild, springt ein Blitz auf {w} Gegner.
+Brücke
+Bufft nicht mehr. Alle 9 s laufen alle Gegner im Umkreis 2 s rückwärts; Bosse, Eliten, Belagerungsturm und Schwarmgeist nur auf 50 % gebremst.
+Checkpoints halten
+Checkpoints, Engstellen
+Chefarzt
+Cockpit (Zufallsturm)
+Dampf
+Das Geschoss springt nach dem Einschlag bis zu zweimal zum nächsten Gegner weiter.
+Dauerfeuer; Truppen direkt hinter ihm nehmen 40 % weniger Schaden
+Dauerstrahl auf ein Ziel; der Schaden wächst, solange er dranbleibt.
+Dazu alle 15 s ein Schlag von oben auf den Gegner mit dem meisten Leben (ganze Karte), 300 Schaden – Eliten und Bosse höchstens 20 %.
+Dazu immer: +15 % Leben, +10 % Schaden.
+Deep Rock Galactic (Minigun)
+Deep Rock Galactic (Overclock „Compact Shells“)
+Deep Rock Galactic (Overclock)
+Der Abflugort explodiert: {w} % von 34 Schaden im Umkreis von 1,5 Feldern.
+Der Einschlag brennt einige Sekunden nach und schädigt, wer hindurchläuft.
+Der Hack-Strahl wird zäh: Gegner, die ihn kreuzen, sind {w} s gebremst.
+Der PliPlop legt alle 6 s eine Plasmapfütze unter den nächsten Gegner – abwechselnd Gel (bremst 2 s) und Brand.
+Der Schredder trifft markierte Gegner {w} % härter.
+Der Schuss geht in gerader Linie durch alle Gegner.
+Der Strahl geht durch Erdwälle und reicht 8 Felder, dafür alle 5 Sekunden.
+Der gehackte Turm glüht: er selbst feuert {w} % schneller, solange du hackst.
+Der letzte Bolzen der Salve platzt in einer Glutfläche ({glut_anteil} %/s, 1 Feld). Fingerstrahl: hinterlässt eine Glutlinie.
+Die Ankunft bremst Gegner im Umkreis von 1,5 Feldern {w} s.
+Die Dauerfeuer-Bolzen gehen durch einen Gegner ({w} % Schaden).
+Die Dauerfeuer-Bolzen setzen in Brand ({w} %/s).
+Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen.
+Die Landung bremst Gegner im Umkreis von 1,5 Feldern {w} s.
+Die Piloten unterstützen.
+Die Turmwaffen feuern {w} % schneller.
+Die entworfenen Wellen des normalen Spiels.
+Dieses Nest und Nester bis 1,5 Felder daneben kühlen 30 % schneller ab (mit Funkturm in Reichweite doppelt).
+Doppelblitz
+Doppellauf: jeder Schuss geht doppelt – der zweite auf ein anderes Ziel.
+Doppellauf: zwei Schüsse zu je 10 Schaden alle 0,5 s, Reichweite 3.
+Doppelsattel: zwei Reiter, zwei verschiedene Truppenarten.
+Doppelschuss
+Doppelschuss entfällt (trifft ohnehin alle), Schwere Munition: ×1,6 Schaden, alle 0,45 s
+Doppelschuss und Schwere Munition entfallen
+Doppelstrahl
+Doppelte Gegner, doppeltes Geld
+Drohne
+Drohne späht bis 4 Felder voraus.
+Drohnenwurf
+Du oder PliPlop aus dem Bollwerk-Tor: Treffer auf gebremste Gegner geben PliPlop {w} Leben.
+Du oder PliPlop aus dem Feuerteam-Tor: Treffer auf markierte Gegner +{w} %.
+Durchschlag
+Durchschlag und Doppelstrahl bleiben (die Strahlen laufen weiter)
+Durchschlag: Zaun bis 8 Felder weit; Doppelstrahl entfällt
+Durchschuss
+Echo: jeder gehackte Schuss wiederholt sich kurz danach mit {w} % Schaden.
+Ein Brandfeld auf einem gebremsten Gegner wird zur Dampfwolke: alle im Umkreis von 1 Feld 1,5 s gebremst.
+Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
+Ein gepanzerter Riese (Panzerung 6, sehr langsam): dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere; schlägt um sich, wenn Truppen nah sind.
+Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Sein Biss trifft alles um ihn.
+Ein riesiger Schildträger mit Frontschild und Panzerung 6. Alle 12 s ein Sturmstoß: alles in 2 Feldern fliegt zurück, die Hunde dahinter sprinten.
+Eine riesige Battlesphäre hinter zwei Schildträgern: schießt nur auf Gebäude (Reichweite 5), ihre Splitter treffen die Gebäude daneben. Alle 15 s markiert sie ein Ziel – 3 s später schlagen alle Sphären dort ein.
+Einführung
+Einkommen
+Einschläge bremsen {w} s.
+Einschläge {w} % größer.
+Einzelwall
+Einzelziele
+Einzelziele, Trupps am Rand
+Einzelziele, verwinkelte Wege
+Eis
+Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.
+Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!
+Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.
+Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.
+Eliten und Bosse kaum (1 %)
+Elitewellen
+Endlos
+Energieschild, lädt in der Welle nach.
+Engere Streuung: {w} % weniger.
+Engstellen vor dem Nest
+Engstellen vor dem Nest, langer Stoß
+Engstellen, Checkpoints
+Engstellen, Nahkämpfer
+Engstellen, Rudel
+Entzugspuls
+Erste Rudel
+Erzader
+Fahne
+Fahnenträger
+Fangnetz
+Feldarzt
+Feldlazarett
+Feldlazarett bleibt zusätzlich, Instandsetzung bleibt (wird vom sofortigen Wiederanlauf überholt)
+Feldlazarett bleibt, Instandsetzung entfällt
+Fernkampf
+Fernkämpfer, Schleuder
+Festnageln, Linien
+Festung
+Feuerfolge
+Feuerkraft
+Feuerkraft, Checkpoints halten
+Feuerleitung
+Feuerlinie
+Feuerstoß 50 % länger.
+Feuert 25 % schneller, MG-Nester bis 1,5 Felder daneben 15 % schneller (mit Funkturm in Reichweite doppelt).
+Feuert 50 % schneller.
+Feuerteam
+Feuerwalze
+Figur im Turm mit Turm-Symbol in Fabrikfarbe
+Finale
+Flak
+Formtürme, Verbund
+Frontschild
+Frostbrand: der Puls macht Schaden
+Frostscheiben bremsen {w} % länger.
+Frostturm
+Funkenflug
+Funker
+Funkturm
+Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – einmal pro Runde.
+Fällt eine Truppe im Umkreis, steht sie sofort mit halbem Leben wieder auf (je Truppe alle 10 s). Lahmgelegte Türme im Umkreis laufen sofort wieder.
+Gacha-Palast
+Galopplauf
+Gatling-Kranz
+Gegenangriff
+Gegner am Ziel (2 Felder) sind {w} s markiert: +20 % Schaden.
+Gegner fangen Feuer: {w} % Bolzenschaden über 3 s.
+Gegner gebremst und brennend: Dampfstoß mit {w} % Bolzenschaden im Umkreis von 1 Feld.
+Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts.
+Gegner ins Feuer locken, Stellungen
+Gegner markiert und gebremst: {w} s länger gebremst.
+Gegner sind {w} s markiert (nehmen mehr Schaden).
+Gegner, die durchlaufen, sind {w} s gebremst.
+Gegner, die er bremst, nehmen 15 % mehr Schaden von allem.
+Gegner: Leben
+Gegner: Schaden
+Gegner: Tempo
+Gehackte Schüsse treffen auch den nächsten Gegner dahinter ({w} % Schaden).
+Gehaltene Salven folgen schneller (Stufenwirkung). Fingerstrahl lädt {strahl_laden} % schneller.
+Gelber Pfeil auf Geschütz-, Frost- oder Lanzenturm (je ein Platz): Die Truppe steigt ein, ist unverwundbar und schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung (+10 % Schaden, +15 % Leben gegen Drohnen).
+Gelpfützen fangen Feuer: sie brennen 3 s und bremsen weiter.
+Gelspur: Gegner auf dem Weg sind {w} s gebremst.
+Generalprobe
+Gepanzert
+Gerichtsvollzieher
+Geschoss durch beide Tore: der Durchschlag behält den vollen Schaden.
+Geschoss durch beide Tore: der Sprung trifft mit vollem Schaden.
+Geschoss durch beide Tore: springt zweimal weiter.
+Geschosse, die durchfliegen, gehen durch einen Gegner mehr ({w} % Schaden).
+Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter ({w} % Schaden).
+Geschützturm
+Getroffene glühen nach: {w} % des Schadens über 3 s.
+Getroffene nehmen 2 s 20 % mehr von allen anderen
+Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht).
+Gletscher
+Glühbohrer
+Glühende Schrote: Getroffene brennen nach – {w} % des Schadens über 3 s.
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Goldene Munition zählt das Sparschwein mit.
+Granaten
+Granaten fliegen durch Erdwälle.
+Granaten lenken leicht auf markierte Gegner (bis {w} Felder).
+Granatgürtel
+Grenadier
+Großbanner: alle Gegner um ihn sind schneller, alle 12 s ein Schlachtruf mit doppeltem Tempo. Erreicht er einen Checkpoint, fällt der sofort.
+Grundschuss
+Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller.
+Hack (halten)
+Hades (Dash-Gabe)
+Hades (Demeter)
+Hades (Dionysos)
+Hades (Dionysos-Dash)
+Hades (Gabe am Ende einer Wirkung)
+Halten: Nahkämpfer bleiben an ihm hängen wie an einer Truppe.
+Haufen hinter Wällen
+Haufen hinter Wällen, Abkühlpausen
+Haufen, lange Wege
+Heilt mehr: 14 statt 8 Leben.
+Heilt nicht mehr. Jeder Puls (2 s) nimmt allen Gegnern im Umkreis 12 Leben und verteilt sie als Schild auf Truppen und Türme (je bis 40, bis Rundenende).
+Heilturm
+Hierher! / Folgen
+Hochstapler
+Holo-Reiter: schießt zusätzlich wie die nächste eigene Truppe bis 3 Felder (70 %).
+Holotor
+Hund
+Hunde springen bis zu dreimal über Erdwälle.
+Hunde und Drohnen (ohne Panzer)
+Hält {w} % länger.
+Hält {w} s länger.
+Hülsenregen
+Ignoriert Panzer und Frontschild.
+Im Cockpit {w} % weniger Schaden (zusätzlich).
+In der Luft {w} % weniger Schaden.
+Inferno
+Inkasso-Kanzlei
+Inkassobüro
+Instandsetzung
+Ionen-Glimmen am Gegner
+Ionisierung
+Irrtürmer
+Ist das Dauerfeuer angelaufen, heizen die Pistolen nur halb so stark.
+Ist die MP angelaufen (2 s Dauerfeuer), kostet jeder zweite Schuss keine Kugel.
+Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
+Je mehr Feuerteam-Schützen auf dieselbe Kachel schießen, desto schneller feuern sie, bis dreimal so schnell. Der Bonus braucht einige Sekunden Dauerfeuer.
+Jede Bauphase ein Glitzer-Staub.
+Jede Granate hinterlässt ein Brandfeld ({w} Feld Umkreis).
+Jede Granate springt einmal weiter: zweiter Einschlag 1 Feld dahinter mit {w} % Schaden.
+Jede Salve setzt den Boden beim ersten Treffer in Brand ({w} Feld Umkreis).
+Jeder 5. Schuss markiert sein Ziel: Alle Truppen treffen es härter.
+Jeder 8. Pistolentreffer trifft doppelt und markiert 3 s.
+Jeder Abpraller an einer Mauer lässt den Bolzen durch einen weiteren Gegner gehen (50 %).
+Jeder Bolzentreffer gibt dem PliPlop {pp_schild} Leben (Schild aus Licht).
+Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache).
+Jeder Rauchwerfer trägt eine Sorte: Rauch (grau), Gas (grün), Kleber (gelb), Schall (violett) oder Aufputsch (rot).
+Jeder Schildträger stößt einmal die Bodentruppen vor sich ein Feld zurück (Stellungen bleiben).
+Jeder Sprung-Blitz gibt dir 2 s lang 15 % weniger Schaden.
+Jeder Treffer bremst alle im Splitterkreis 1,2 s auf 60 % Tempo.
+Jeder Treffer senkt den Panzer des Ziels um 1, höchstens um 3, für 4 s. Das nützt allen Truppen und Türmen.
+Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt.
+Jeder Turm, den er wieder flott macht oder fertig heilt, feuert danach 6 s lang 30 % schneller.
+Jeder dritte Gegner kommt als Schildträger, alle etwas zäher.
+Kaliber
+Kaliber ist Wucht – der Frostturm macht keinen Schaden
+Kaltlauf
+Kampfgestell
+Kaperturm
+Kapselautomat
+Kapselautomat: ein Gratis-Zug mehr.
+Kapselturm
+Karussell
+Kaserne
+Kein Schaden, aber sein Frostpuls bremst alle Gegner in Reichweite und Sicht 1,6 Sekunden auf 65 % Tempo.
+Keine Fabriken
+Kettenglut
+Kettenwette: Faktor +0,5.
+Klammer
+Klarsicht (schießt auch im Rauch), +30 % Schaden, feuert 20 % schneller
+Klarsicht. +1 Reichweite, jeder 5. Schuss betäubt 0,6 s (denselben Gegner höchstens alle 3 s, große halb so lang).
+Klarsicht. +40 % Schaden, Treffer werfen den Gegner 0,5 Felder zurück (große Gegner halb so weit).
+Klarsicht. Jeder 4. Angriff löst doppelt aus: Der zweite Schuss folgt sofort.
+Klarsicht. Stellung bis 2 Felder neben einem Turm: Der Turm beschießt das Ziel des Schützen mit dessen Reichweite (Funkturm: sein Bonus gilt für alle Stellungen, die der Schütze sieht).
+Kleiner Fahnensturm
+Klonmaschine
+Kombination
+Kommandant Brakk
+Kommandozentrale
+Kommt zur Rundenmitte und sprengt alle 6 s die Wälle auf seinem Weg, auch gepanzerte, zwei Felder tief. Die Trümmer halten deine Truppen 10 s auf.
+Kommt zur Rundenmitte: heilt alle 10 s die Gegner um sich und holt alle 20 s die letzten drei Gefallenen zurück – die vor ihm zuerst.
+Kratermacher
+Kredithai
+Kreisel
+Kreuzung
+Kriegsbanner
+Kryo-Kern
+Kugeln treffen auch den Gegner dahinter ({w} % Schaden).
+Kühlkreislauf
+Ladeschuss
+Ladestrahl (halten)
+Ladesystem
+Lafette
+Lange Ecke
+Langer Gurt
+Langsamer, schwerer Strahl: trifft alles in gerader Linie.
+Lanzenturm
+Lanzenturm, Funkturm
+Laser (halten)
+Laser-Geschoss auf einen Gegner aus dem Brandtor: +{w} % Schaden.
+Laserstrahl
+Laserzaun
+Lazarett
+Leere Hülsen bleiben 6 s liegen. Wer darüberläuft, rutscht aus und steht 0,6 s.
+Leertaste
+Legen Myr-Drohnen einen Turm lahm, kapern sie ihn 8 s: er schießt kupfern auf deine Truppen (einmal je Turm und Runde).
+Leuchtspur
+Lichtanker
+Lichtkimme
+Lichtsäule
+Lichttreppe / -brücke
+Lichttreppe, Anker, Rolle, Doppelsprung
+Linie zum Turm und gemeinsames Fadenkreuz
+Linksklick
+Luftschlag
+Luftschlag-Granaten hinterlassen eine Dampfwolke: bremst 1,5 s und brennt.
+Lädt 3 Schüsse vor, Salve bei Kontakt.
+Lässt du einen Hack los, feuert das Ziel noch 2 s um 50 % schneller.
+Läuft über zusammenhängende Erdwälle zu Türmen bis 4 Felder: lahmgelegte laufen nach 5 s wieder, sonst heilt er 10 Drohnenschaden je Sekunde.
+MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)
+MP: Dauerfeuer läuft an (Stufenwirkung). Laser: bis +{laser_anlauf} % Schaden, solange er 3 s auf demselben Ziel sitzt.
+MP: Getroffene glühen 2 s nach ({mp_glut} % des Schadens). Laser: heizt {laser_hitze} % langsamer, +{laser_schaden} % Schaden.
+MP: Treffer bremsen (Stufenwirkung). Laser: sein Ziel bleibt gebremst.
+MP: Treffer springen weiter (Stufenwirkung). Laser: jeder 10. Treffer springt auf einen Gegner daneben.
+MP: jede Kugel trifft auch Gegner dahinter (Stufenwirkung). Laser: trifft auch den Gegner dahinter mit {laser_durch} %.
+MP: jeder N-te Treffer setzt in Brand (Stufenwirkung). Laser: das Ziel brennt, solange er sitzt (Brandfeld alle 2 s).
+MP: schneller, lädt schneller nach (Stufenwirkung). Laser: heizt {laser_hitze} % langsamer.
+MP: solange du feuerst, {mp_schutz} % weniger Schaden. Laser: Truppen bis 1,5 Felder ums Ziel bekommen je Sekunde {laser_schild} Schild.
+MP: {mp_streuung} % weniger Streuung, auf Markierte +{mp_mark} % Schaden. Laser: markiert sein Ziel nach {laser_mark} s.
+Magazin {w} % größer.
+Markiert: +15 % Schaden von allen. Reservepilot.
+Markierte Gegner nehmen den Durchschuss voll statt anteilig.
+Markierte Gegner nehmen den Durchschuss von MP, Laser, Pistole und Schrot voll.
+Maschinenpistole
+Massen auf Abstand
+Mauern fest
+Mautstelle
+Mautstelle kassiert doppelt.
+Mehr Einschläge.
+Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben.
+Minenfeld
+Minigun
+Mit Türmen und Truppen
+Myr-Drohne
+Mörser und Lanze hinterlassen Brandfelder ({w} Feld Umkreis).
+Nach dem Schub 1 s {w} % weniger Schaden.
+Nach dem Teleport 2 s {w} % weniger Schaden.
+Nach je 10 MP-Treffern fliegt eine Mini-Granate mit: 3× MP-Schaden im Umkreis von 1 Feld.
+Nagler
+Nahkampf
+Nahkampf, auf Wällen und am Boden
+Nahkämpfer mit sehr viel Leben, der Gegner im Gang festhält. Nimmt keine Stellung mehr.
+Nahkämpfer, Engstellen
+Nester in einer Reihe
+Neu in der Zone: Wurf-Schleuder. Sie wirft ein ganzes Rudel Hunde über die ersten Wälle (oranger Kreis). Ab Runde 13 steht dort eine zweite.
+Neu mischen kostet die Hälfte.
+Neu: Ab jetzt nehmen die Gegner die Checkpoints (Fahnen) ein, und in der Zone steht eine Schleuder (wirft auf Stellungen und Fabriken im pinken Kreis). Neu: Fahnenträger – macht die anderen in seinem Trupp 30 % schneller (selbst ohne Bonus), kämpft nicht, nimmt Checkpoints doppelt so schnell ein; fällt er, wird der Trupp wieder langsam.
+Neu: Battlesphäre. Fernkämpfer, schießt im Laufen auf Truppen in Stellungen und sichtbare Bodentruppen.
+Neu: Belagerungsturm. Er dockt am ersten erreichbaren Erdwall nach der Zone an, an dem Stellungen oder Türme in der Nähe sind. Seine Truppen laufen auf den Wällen und greifen Stellungen im Nahkampf an.
+Neu: Rauchwerfer. Sein Rauch nimmt Truppen für einige Sekunden die Sicht – am liebsten dort, wo viele Stellungen beieinander liegen. Türme schießen weiter.
+Neu: Sanitäter. Er kämpft nicht, heilt aber alle 1,5 Sekunden die Gegner um sich herum. Zuerst ausschalten!
+Neu: Schildträger. Sein Schild hält alles von vorn ab (nur 25 % Schaden) – Fläche und Strahlen auch für die, die direkt hinter ihm gehen. Truppen und Türme nehmen ihn zuerst ins Visier. Von der Seite und von hinten trifft alles voll.
+Neu: Schwarmgeist. Zäh und langsam – fällt er, zerfällt er in drei Myr-Drohnen.
+Neu: Sprenger. Sie kommen als Erste und sprengen nacheinander die Erdwälle, deren Wegfall eine große Abkürzung bringt. Dicke Riegel aus blanken Erdwällen fallen bis zu 4 Felder tief, sonst nur das getroffene Feld; Türme halten stand. Welche Wälle es trifft, siehst du erst in der Welle (Ziel blinkt). Dazu eine zweite Schleuder; beide wechseln ab jetzt ihren Platz.
+Normal
+Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach.
+Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, der erste für 100, jeder weitere doppelt so teuer, ohne Obergrenze. Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2.
+Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort.
+Nur aus der Stellung: kaum Schaden, aber alle Getroffenen werden einige Sekunden stark verlangsamt.
+Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch.
+Nur in der Stellung: +1 Reichweite, Treffer halten den Gegner 0,3 s an (denselben höchstens alle 1,5 s).
+Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie.
+Orbitallanze
+Overwatch (Bastion)
+Overwatch (Bastion, Torbjörn)
+Overwatch (Bastion: Geschützmodus)
+Overwatch (Brigitte)
+Overwatch (Orisa: Festung)
+Overwatch (Pharah)
+Overwatch (Pharah: Erschütterung)
+Overwatch (Pharah: Schwebeflug)
+Overwatch (Reinhardt: Barriere)
+Overwatch (Soldier: Taktisches Visier)
+Overwatch (Symmetra-Strahl)
+Overwatch (Tracer: Blink)
+Overwatch (Tracer: Rückblende-Bombe)
+Overwatch (Winston: Sprung)
+Overwatch (Zarya: Barriere)
+Overwatch-Perks
+Panzer, Gruppen
+Panzer-Splitter am Gegner mit −1 bis −3
+Panzerknacker
+Patch 1.1
+Path of Exile (Mark-Fluch)
+Path of Exile (Pierce)
+Path of Exile (Spell Echo)
+Paul
+Peilsender
+Pfad wählen: Kampfgestell, Karussell oder Breitwalze.
+Pfandhaus
+Phantomschütze
+Pilot
+Pilot: kämpft nicht. Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik.
+Pionier
+Pioniere
+Pistolen
+Pistolenschüsse treffen auch den Gegner dahinter ({w} % Schaden).
+Pistolentreffer und Schildstoß bremsen {w} s.
+Plasmagel
+Plasmagel (macht kaum Schaden)
+Plasmaleitung
+Plasmapfütze
+Plasmapfützen
+Plasmawerfer
+PliPlop 3cK
+PliPlop springt sofort zum Punkt, statt hinzurollen.
+Prellbolzen
+Prellbolzen und Hack auf Türme
+Prellschild
+Privatbank
+Präzision
+Prüfung
+Puls halb so oft, bremst auf 30 % und doppelt so lange
+Querschläger
+Railgun-Lauf
+Rammbock
+Rauch
+Rauch vor dem Schwarm
+Rauch, verteilte Stellungen, kurze Gefechte
+Rauchvorhang
+Rauchwerfer
+Rauchwerfer, große Ziele
+Rausch
+Rechtsklick
+Reicht 6 Felder weit, repariert in 3 s und heilt 18 je Sekunde.
+Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch
+Repetierer
+Rhythmus
+Ring-Signatur: Maschinenpistole
+Ring-Signatur: Zeitlupe je Ring
+Ring-Signatur: zwei Ringsätze (je 4) + Verbund
+Ringfeld (Bauphase)
+Risk of Rain 2 (ATG-Rakete)
+Risk of Rain 2 (Durchschlag)
+Risk of Rain 2 (Ukulele)
+Rolle
+Rudel
+Rudel im Umkreis
+Rudel in geraden Gängen
+Rudel unter Feuer
+Rudel, Fahnensturm
+Rudel, Schwärme
+Rudel; eigener Schaden gering
+Ruine
+Runden ohne Ende, die Gegner werden immer zäher. Wie weit kommst du?
+Rückstoß-Ruck am Gegner
+Rückstoß-Ruck oder längerer Strahl
+Rückstoßdüse
+Sani
+Sanitäter
+Sanitäter heilen auf 4 Felder und tragen einen kleinen Schild, der sich nach 6 s ohne Treffer erneuert.
+Sattel + Holo-Reiter: schießt wie die nächste eigene Truppe bis 3 Felder (70 % Schaden und Takt); ohne Truppe Grundwerte.
+Schaden ×1,8, größere Fläche, betäubt kurz.
+Schaden ×2,5, Pause ×2
+Schaden ×2,5, Pause ×2: seltener, dafür mit Wucht.
+Scharfschütze
+Scharfschützen
+Scharfschützen bis 3 Felder um Brakk feuern 10 % schneller.
+Schießt nicht selbst. Truppen in Stellungen im Umkreis feuern 25 % schneller.
+Schießt nicht. Heilt alle 2 Sekunden eigene Truppen im Umkreis um 8 Leben.
+Schießt schnell auf ein Ziel. Der Allrounder.
+Schild
+Schild und Pistole
+Schild {w} % stärker.
+Schild-Energie {w} % größer.
+Schildstoß
+Schildstoß-Abklingzeit {w} % kürzer.
+Schildtrupp
+Schildträger
+Schildträger, zähe Ziele
+Schildwall
+Schildwall mit Lazarett
+Schildwall und Zange
+Schneller Nachschub
+Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben
+Schneller Nachschub und Schwere Rüstung bleiben
+Schnelllader
+Schnellwechsel
+Schnellwerkzeug
+Schockfrost
+Schockfrost und Sprödes Eis bleiben
+Schockfrost und Sprödes Eis entfallen
+Schockwelle
+Schranke
+Schredder: Gegner nehmen beim Durchgang {w} % Bolzenschaden.
+Schrotflinte
+Schub
+Schwarm
+Schwarmgeist
+Schwarmmutter
+Schweben (halten)
+Schwebt mit Düsen, Schub und Teleport
+Schwere Ladung
+Schwere Munition
+Schwere Rüstung
+Schwerstes Kaliber
+Schwärme
+Schüsse durchschlagen alle in einer Linie und prallen einmal an einem Erdwall ab.
+Schüsse durchschlagen die ganze Linie; nach einem Kill 2 s getarnt
+Shift
+Sieht durch Rauch und trifft große Gegner (Belagerungsturm, Schwarmgeist …) 50 % härter.
+Solange der Schild hält, machst du {w} % mehr Schaden.
+Solange du hackst, nimmst du {w} % weniger Schaden.
+Sonde 7
+Sparschwein
+Spawner-Hund
+Sperrfeuer
+Sphäre
+Splittergurt
+Splitterschuss
+Sprenger
+Sprenger in jedem Trupp, ab Runde 4 jede vierte Runde ein Belagerungsturm.
+Sprenger überleben ihre Ladung (drei je Pionier); eine an einer Fabrik legt sie lahm. Ab Runde 2 wirft die Stein-Schleuder weiter auf Fabriken.
+Sprengkommando
+Springen
+Springer
+Springer, Fernkämpfer
+Springt auf den nächsten Turm in 3 Feldern über ({w} % der Dauer).
+Springt ein Blitz von dir, bekommen deine Truppen bis 3 Felder 3 s Schild (15 % ihres Lebens).
+Sprung-Geschoss auf einen Gegner aus dem Zieltor: springt einmal mehr.
+Sprödes Eis
+Spähdrohne
+Späher
+Späher für den Turm
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder.
+Start- und Zielpunkt brennen ({w} Feld Umkreis).
+Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 40 Schaden je Sekunde im Strahl, blockiert nicht.
+Steht der PliPlop am Haltepunkt (Hierher!), markiert er jede Sekunde alles in seiner Reichweite.
+Steigend
+Stellung
+Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: Turmtreffer hinterlassen Plasmapfützen. Beim Frostturm bremsen sie, beim Lanzenturm bilden sie eine Linie.
+Stellung bis 2 Felder neben Geschütz-, Frost- oder Lanzenturm: beide schießen auf dasselbe Ziel, beide 15 % schneller. Frostturm: Gebremste nehmen 20 % mehr von ihm.
+Stellungen an Engstellen
+Stellungen im Umkreis feuern 40 % statt 30 % schneller.
+Stirbt ein Schwarmgeist, schleudert er seine Drohnen bis 3 Felder weit, auch über Wälle; die Landepunkte blinken kurz vorher.
+Stirbt ein gebremster Gegner in Reichweite, friert alles bis 1 Feld um ihn 1 s ein – das kettet weiter (je Gegner höchstens alle 3 s).
+Stoß 2 s länger
+Stoßende: Plasma-Entladung um das letzte Ziel
+Streuung
+Sturm hinter der Fahnenspur
+Stärkere Einschläge.
+Stärkerer Strahl: 80 statt 45 Schaden.
+Störsender
+Sumpf
+T-Stück
+Takt
+Team Fortress 2 (Sentry auf der Anhöhe)
+Team-Feuer auf einen Punkt
+Technogunner
+Teer
+Teleport
+Treffer bremsen {w} s.
+Treffer der Battlesphären auf Bodentruppen streifen alles im Umkreis; gegen Stellungen bleibt es ein Einzeltreffer.
+Treffer der Turmwaffen springen einmal weiter ({w} % Schaden).
+Treffer der Turmwaffen treffen auch den Gegner dahinter ({w} % Schaden).
+Treffer hinterlassen größere Plasmapfützen (3 s)
+Treffer senken den Panzer um 1, höchstens 3
+Treffer splittern: 40 % Schaden an alle im Umkreis von 0,6 Feldern.
+Treffer streifen alles im Umkreis 0,8 mit 50 %
+Treibjagd
+Treppe
+Tresor
+Trifft zwei Gegner zugleich.
+Truppe kopieren: Ein Holo-Reiter kopiert die nächste eigene Truppe (bis 3 Felder).
+Truppen bis 3 Felder um Sonde 7 feuern 10 % schneller, Technogunner dort bekommen alle 5 s einen Schild (15 % ihres Lebens).
+Truppen im Umkreis von 2 Feldern bekommen einen Schild ({w} % ihres Lebens, 8 s).
+Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht).
+Truppen je Fabrik
+Truppen: Leben
+Truppen: Reichweite
+Truppen: Schaden
+Truppenturm
+Trupps im Gang
+Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer. Plasmawerfer feuern 10 % schneller.
+Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +20 % Schaden bzw. Wirkung.
+Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 8 Sekunden wieder.
+Türme: Reichweite
+Türme: Schaden
+Umwege erzwingen
+Verbund (Stellung am Turm)
+Verstreute
+Verstärker
+Verstärker und Peilsender bleiben
+Verstärker und Peilsender entfallen
+Vertreter
+Viele Trupps, lange Gänge
+Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren.
+Visier-Linie vom Turm zum Ziel
+Vom Schildstoß Getroffene sind {w} s markiert (+20 % Schaden).
+Vom Schildstoß springt ein Blitz auf {w} weitere Gegner (30 % Schaden).
+Von oben
+Wachturm
+Wald
+Wall
+Wallsturm
+Wandelturm
+Warframe (Dauer-Mod)
+Warframe (Magazin-Mod)
+Wen das Nest tötet, zerplatzt: 60 % Schaden an alle im Umkreis von 1 Feld.
+Wer durchläuft (du, PliPlop, Truppen), feuert 4 s {w} % schneller.
+Wer durchläuft, nimmt 4 s {w} % weniger Schaden (Truppen: {w} Schild).
+Werkschutz hat beim Ausfall 60 % mehr Leben.
+Werkschutz kommt doppelt so schnell nach.
+Werkstatt-Pilot
+Werkstatt-Rhythmus
+Wie im Spiel
+Wiederaufbereiter
+Wird ein Checkpoint bis 8 Felder bedroht, löst er sich vom Wall und stapft als Koloss hin (halbes Truppentempo), kämpft mit seinen Läufen und kehrt danach zurück. Fällt er, steht er nächste Runde wieder da.
+Wirft alle 15 s zwei Drohnen. Stirbt sie, fliegen sechs Drohnen nach hinten, und jede zerfällt noch einmal in zwei kleine (ohne Beute).
+Wirft alle 2,5 s eine Granate, alle Sorten im Wechsel, Reichweite 7. Alle 15 s eine EMP-Granate: Türme in der Fläche schweigen 3 s, Fabriken stehen 3 s.
+Worms (Bohrrakete)
+Worms (Clusterbombe)
+Worms (Holy Hand Grenade)
+Worms (Napalm)
+Wucht
+Während des Luftschlags {w} % weniger Schaden.
+Zange
+Zange mit Fahne
+Zange und Sprengung
+Zeit gewinnen, Checkpoints
+Zeitlupe
+Zerfall
+Zielmarkierung
+Zielschredder
+Zielsprung
+Zielsuche: gehackte Schüsse gehen von selbst an den stärksten Gegner in Reichweite.
+Zocker
+Zollstation
+Zum Schluss stößt der Turm eine Hitzewelle aus: {w} % Bolzenschaden im Umkreis von 1,5 Feldern.
+Zwei Nachbarwälle
+Zwei Pistolen, Ladestrahl, Lichtsäule
+Zwei Schübe hintereinander (Ladungen), danach die Abklingzeit.
+Zwei Strahlen kurz hintereinander.
+Zündung
+abgew.
+alle 5 s ein Mörser über Wälle auf die dichteste Gruppe, 3 s Brandteppich
+alle Stufe-3-Fähigkeiten
+alle im Puls nehmen 2 s 20 % mehr von allen anderen
+allein (nur Grundwerte)
+allein auf weiter Flur
+allein nichts
+allein wenig
+alles, was Stellungen stört
+am Boden wirkungslos (Bollwerk)
+am selben Ziel je Treffer +10 %, bis +50 %
+aufglühender Lauf vor dem Schuss
+braucht einen Erdwall in Reichweite
+breiterer Strahl
+dazwischen nur der normale Puls
+dicht stehende Truppen, Pulks auf einer Kachel
+dichte Trupps
+dichte Trupps neben Schützen
+dichte Wellen
+die Bremse wird je Puls auf denselben Gegnern stärker, bis 15 Punkte
+die ganze Linie nimmt 2 s 20 % mehr von allen anderen
+die ganze Linie verliert je Strahl 1 Panzer, höchstens 3
+durchlaufende Rudel
+eine Linie aus größeren Pfützen (3 s)
+einzelne Ziele
+einzelnes Nest
+enge Gänge, Trupps in Reihe
+entert Wälle
+entfernte Checkpoints
+feuert 20 % schneller
+feuert seltener
+führt den Trupp
+gegen Belagerungsturm und Sphären
+gegen Rauchwerfer
+gegen Rudel
+gilt
+große Rudel
+größere Frost-Pfützen, die bremsen (3 s)
+heilt Gegner
+hilft nicht gegen Rauch
+hilft nur, wo gekämpft wird
+jeder 4. Puls bremst doppelt so lange
+jeder 4. Schuss doppelt
+jeder 4. Strahl doppelt
+jeder Puls senkt den Panzer aller in Reichweite um 1, höchstens 3
+kein Bonus für Truppen
+kein Bremsen, nicht bei zugebautem Weg
+kein Extra-Schaden
+kein Mehrschaden
+kein Mehrschaden im Stoß
+kein Schaden, kein Buff
+kein zusätzliches Tempo
+kommt nicht schneller nach
+kurzer Stopp-Funke
+kurzer Stoß
+lange Gefechte, viele Verluste
+lange Gänge, frühes Feuer
+lange Pause danach
+lange gerade Gänge
+langsam, auf dem Weg angreifbar
+langsam, verstreute Gegner
+leer, wenn alle draußen sind
+lädt 20 % schneller
+mehr Schaden im langen Gang
+neben Formtürmen
+neben starken Truppen
+nicht breiter, nicht weiter
+nicht stärker gegen einzelne zähe Gegner
+nicht stärker, solange keiner fällt
+nichts Neues gegen Panzer
+nimmt die Sicht
+normale Regeln
+nur Stellung
+nur einmal pro Runde
+nur, wo das Nest hintrifft
+nutzlos ohne Schützen in der Nähe
+ohne Abschüsse nur Frost
+ohne Turm in der Nähe
+ohne Turm wirkungslos
+pulst 20 % häufiger
+reiner Schadensbonus
+rutscht aus Heil- und Funkreichweite
+schnelle Gegner
+schwach gegen Hunderudel
+spart teure Truppen
+sprengt Erdwälle
+stark neben Lanze und Stellungen
+stoppt den Fahnensturm
+trifft auch den Gang dahinter
+trifft der Strahl dasselbe Hauptziel erneut: +20 %, bis +60 %
+tötet allein nichts
+verstreute Gegner
+verstärkt
+verwinkelte Wege
+viele Türme dicht beisammen
+viele kleine Gegner
+viele kurze Gefechte
+wachsender Zähler über dem Schützen
+weit verteilte Gegner
+wirkt wie bisher als Stellung
+zerfällt in Drohnen
+zusammen mit Truppen
+zusammen mit Truppen, Stoß markiert oft
+zähe Einzelziele
+zähe Gefechte, Belagerungsturm
+zähe Gegner, Linien
+zähe Ziele
+Über die Mauer
+Überdruck
+Überholung
+Überladen
+Überladung
+Überleben
+Übersteh alle Runden – nach der letzten ist die Partie gewonnen (kein Gegenangriff).
+Übersteh alle Runden. Gehören am Rundenende beide Checkpoints dem Gegner, ist die Partie verloren.
+überall
+–
+## funktionen
++20 % Schaden, +0,5 Reichweite, beide Stufe-3-Fähigkeiten
++50 % Leben, +40 % Schaden
+Abklingzeit 30 % kürzer.
+Abklingzeit 35 % kürzer.
+Abklingzeit 37,5 % kürzer.
+Abklingzeit 43,8 % kürzer.
+Abpraller an Mauern lassen einen Brandfleck. Fingerstrahl: am Ende ein Brandfeld.
+Abpraller an Mauern legen eine Gelpfütze (bremst 1,5 s). Fingerstrahl: zieht eine Gelspur.
+Abpraller an Mauern legen eine Gelpfütze (bremst 1,9 s). Fingerstrahl: zieht eine Gelspur.
+Am Haltepunkt feuert PliPlop 20 % schneller.
+Am Haltepunkt feuert PliPlop 25 % schneller.
+Am Haltepunkt gräbt sich PliPlop ein: 30 % weniger Schaden.
+Am Haltepunkt gräbt sich PliPlop ein: 37,5 % weniger Schaden.
+Am Haltepunkt reicht PliPlop 1 Feld weiter.
+Am Haltepunkt reicht PliPlop 1,3 Feld weiter.
+Am Ziel springt ein Blitz auf bis zu 3 Gegner (je 17 Schaden).
+Am Ziel springt ein Blitz auf bis zu 3,8 Gegner (je 17 Schaden).
+Anlauf: je länger du hältst, desto mehr Schaden – bis +50 % nach 4 s.
+Anlauf: je länger du hältst, desto mehr Schaden – bis +62,5 % nach 4 s.
+Aus dem Dreischuss wird ein Vierschuss, Salven schneller (Stufenwirkung).
+Ausgänge passen nicht.
+Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp.
+Bei der Ankunft brennt der Boden (1 Feld Umkreis).
+Bei der Ankunft brennt der Boden (1,3 Feld Umkreis).
+Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern 2,5 s gebremst.
+Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern 3,1 s gebremst.
+Beim Auslösen bremst eine Gelwelle alle Gegner im Umkreis von 2 Feldern 2 s.
+Beim Auslösen bremst eine Gelwelle alle Gegner im Umkreis von 2 Feldern 2,5 s.
+Beim Auslösen werden alle Gegner im Umkreis von 2,5 Feldern 4 s markiert.
+Beim Auslösen werden alle Gegner im Umkreis von 2,5 Feldern 5 s markiert.
+Beim Aussteigen Hitzestoß um dich: 300 % Bolzenschaden im Umkreis von 2 Feldern.
+Beim Aussteigen Hitzestoß um dich: 375 % Bolzenschaden im Umkreis von 2 Feldern.
+Beim Landen brennt der Boden (1 Feld Umkreis).
+Beim Landen brennt der Boden (1,3 Feld Umkreis).
+Belagerung
+Bolzen gehen durch weitere Gegner (Stufenwirkung). Fingerstrahl: geht auch durch Erdwälle.
+Bolzen lenken leicht zum nächsten Gegner (1,5 Felder). Fingerstrahl: markiert alle Getroffenen.
+Bolzen lenken leicht zum nächsten Gegner (1,9 Felder). Fingerstrahl: markiert alle Getroffenen.
+Bolzen prallen auch von Gegnern ab (+1 Abpraller). Fingerstrahl: verzweigt sich am Ende auf 3 Gegner.
+Bolzen und PliPlop-Schüsse, die durchfliegen: +30 % Schaden.
+Bolzen und PliPlop-Schüsse, die durchfliegen: +37,5 % Schaden.
+Brennt und geschreddert: das Feuer springt auf 2 Nachbarn über (60 % Bolzenschaden).
+Bricht der Schild, sind Gegner im Umkreis von 2 Feldern 2 s gebremst.
+Bricht der Schild, sind Gegner im Umkreis von 2 Feldern 2,5 s gebremst.
+Bricht der Schild, springt ein Blitz auf 3 Gegner.
+Bricht der Schild, springt ein Blitz auf 3,8 Gegner.
+Checkpoint-Bereich ungültig.
+Checkpoints halten
+Der Abflugort explodiert: 150 % von 34 Schaden im Umkreis von 1,5 Feldern.
+Der Abflugort explodiert: 187,5 % von 34 Schaden im Umkreis von 1,5 Feldern.
+Der Hack-Strahl wird zäh: Gegner, die ihn kreuzen, sind 1,5 s gebremst.
+Der Hack-Strahl wird zäh: Gegner, die ihn kreuzen, sind 1,9 s gebremst.
+Der Schredder trifft markierte Gegner 100 % härter.
+Der gehackte Turm glüht: er selbst feuert 30 % schneller, solange du hackst.
+Der gehackte Turm glüht: er selbst feuert 37,5 % schneller, solange du hackst.
+Der letzte Bolzen der Salve platzt in einer Glutfläche (30 %/s, 1 Feld). Fingerstrahl: hinterlässt eine Glutlinie.
+Der letzte Bolzen der Salve platzt in einer Glutfläche (37,5 %/s, 1 Feld). Fingerstrahl: hinterlässt eine Glutlinie.
+Die Ankunft bremst Gegner im Umkreis von 1,5 Feldern 2 s.
+Die Ankunft bremst Gegner im Umkreis von 1,5 Feldern 2,5 s.
+Die Dauerfeuer-Bolzen gehen durch einen Gegner (50 % Schaden).
+Die Dauerfeuer-Bolzen gehen durch einen Gegner (62,5 % Schaden).
+Die Dauerfeuer-Bolzen setzen in Brand (20 %/s).
+Die Dauerfeuer-Bolzen setzen in Brand (25 %/s).
+Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen.
+Die Landung bremst Gegner im Umkreis von 1,5 Feldern 1,5 s.
+Die Landung bremst Gegner im Umkreis von 1,5 Feldern 1,9 s.
+Die Turmwaffen feuern 25 % schneller.
+Die Turmwaffen feuern 31,3 % schneller.
+Die entworfenen Wellen des normalen Spiels.
+Doppelte Gegner, doppeltes Geld
+Du oder PliPlop aus dem Bollwerk-Tor: Treffer auf gebremste Gegner geben PliPlop 3 Leben.
+Du oder PliPlop aus dem Feuerteam-Tor: Treffer auf markierte Gegner +25 %.
+Echo: jeder gehackte Schuss wiederholt sich kurz danach mit 40 % Schaden.
+Echo: jeder gehackte Schuss wiederholt sich kurz danach mit 50 % Schaden.
+Einschläge 25 % größer.
+Einschläge 31,3 % größer.
+Einschläge bremsen 1,5 s.
+Einschläge bremsen 1,9 s.
+Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.
+Elitewellen
+Endlos
+Engere Streuung: 40 % weniger.
+Engere Streuung: 50 % weniger.
+Es braucht genau zwei Checkpoints.
+Es fehlt „basis“.
+Frostscheiben bremsen 100 % länger.
+Frostscheiben bremsen 125 % länger.
+Gegenangriff
+Gegner am Ziel (2 Felder) sind 4 s markiert: +20 % Schaden.
+Gegner am Ziel (2 Felder) sind 5 s markiert: +20 % Schaden.
+Gegner fangen Feuer: 100 % Bolzenschaden über 3 s.
+Gegner fangen Feuer: 125 % Bolzenschaden über 3 s.
+Gegner gebremst und brennend: Dampfstoß mit 150 % Bolzenschaden im Umkreis von 1 Feld.
+Gegner markiert und gebremst: 2 s länger gebremst.
+Gegner sind 4 s markiert (nehmen mehr Schaden).
+Gegner sind 5 s markiert (nehmen mehr Schaden).
+Gegner, die durchlaufen, sind 2 s gebremst.
+Gegner, die durchlaufen, sind 2,5 s gebremst.
+Gehackte Schüsse treffen auch den nächsten Gegner dahinter (50 % Schaden).
+Gehackte Schüsse treffen auch den nächsten Gegner dahinter (62,5 % Schaden).
+Gehaltene Salven folgen schneller (Stufenwirkung). Fingerstrahl lädt 30 % schneller.
+Gehaltene Salven folgen schneller (Stufenwirkung). Fingerstrahl lädt 37,5 % schneller.
+Gelspur: Gegner auf dem Weg sind 2 s gebremst.
+Gelspur: Gegner auf dem Weg sind 2,5 s gebremst.
+Gepanzert
+Geschoss durch beide Tore: der Durchschlag behält den vollen Schaden.
+Geschoss durch beide Tore: der Sprung trifft mit vollem Schaden.
+Geschoss durch beide Tore: springt zweimal weiter.
+Geschosse, die durchfliegen, gehen durch einen Gegner mehr (60 % Schaden).
+Geschosse, die durchfliegen, gehen durch einen Gegner mehr (75 % Schaden).
+Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter (50 % Schaden).
+Geschosse, die durchfliegen, springen nach dem Treffer einmal weiter (62,5 % Schaden).
+Getroffene glühen nach: 30 % des Schadens über 3 s.
+Getroffene glühen nach: 37,5 % des Schadens über 3 s.
+Glühende Schrote: Getroffene brennen nach – 30 % des Schadens über 3 s.
+Glühende Schrote: Getroffene brennen nach – 37,5 % des Schadens über 3 s.
+Granaten fliegen durch Erdwälle.
+Granaten lenken leicht auf markierte Gegner (bis 1,5 Felder).
+Granaten lenken leicht auf markierte Gegner (bis 1,9 Felder).
+Größe 99×14 geht nicht.
+Größe ist keine Zahl.
+Hält 3 s länger.
+Hält 3,8 s länger.
+Hält 50 % länger.
+Hält 62,5 % länger.
+Im Cockpit 30 % weniger Schaden (zusätzlich).
+Im Cockpit 37,5 % weniger Schaden (zusätzlich).
+In der Luft 15 % weniger Schaden.
+In der Luft 18,8 % weniger Schaden.
+Jede Granate hinterlässt ein Brandfeld (1 Feld Umkreis).
+Jede Granate hinterlässt ein Brandfeld (1,3 Feld Umkreis).
+Jede Granate springt einmal weiter: zweiter Einschlag 1 Feld dahinter mit 50 % Schaden.
+Jede Granate springt einmal weiter: zweiter Einschlag 1 Feld dahinter mit 62,5 % Schaden.
+Jede Salve setzt den Boden beim ersten Treffer in Brand (0,8 Feld Umkreis).
+Jede Salve setzt den Boden beim ersten Treffer in Brand (1 Feld Umkreis).
+Jeder Bolzentreffer gibt dem PliPlop 2 Leben (Schild aus Licht).
+Jeder Bolzentreffer gibt dem PliPlop 2,5 Leben (Schild aus Licht).
+Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt.
+Jeder dritte Gegner kommt als Schildträger, alle etwas zäher.
+Keine Fabriken
+Kugeln treffen auch den Gegner dahinter (50 % Schaden).
+Kugeln treffen auch den Gegner dahinter (62,5 % Schaden).
+Laser-Geschoss auf einen Gegner aus dem Brandtor: +50 % Schaden.
+MP: 50 % weniger Streuung, auf Markierte +15 % Schaden. Laser: markiert sein Ziel nach 1 s.
+MP: 62,5 % weniger Streuung, auf Markierte +18,8 % Schaden. Laser: markiert sein Ziel nach 1,3 s.
+MP: Dauerfeuer läuft an (Stufenwirkung). Laser: bis +60 % Schaden, solange er 3 s auf demselben Ziel sitzt.
+MP: Dauerfeuer läuft an (Stufenwirkung). Laser: bis +75 % Schaden, solange er 3 s auf demselben Ziel sitzt.
+MP: Getroffene glühen 2 s nach (25 % des Schadens). Laser: heizt 25 % langsamer, +15 % Schaden.
+MP: Getroffene glühen 2 s nach (31,3 % des Schadens). Laser: heizt 31,3 % langsamer, +18,8 % Schaden.
+MP: Treffer bremsen (Stufenwirkung). Laser: sein Ziel bleibt gebremst.
+MP: Treffer springen weiter (Stufenwirkung). Laser: jeder 10. Treffer springt auf einen Gegner daneben.
+MP: jede Kugel trifft auch Gegner dahinter (Stufenwirkung). Laser: trifft auch den Gegner dahinter mit 50 %.
+MP: jede Kugel trifft auch Gegner dahinter (Stufenwirkung). Laser: trifft auch den Gegner dahinter mit 62,5 %.
+MP: jeder N-te Treffer setzt in Brand (Stufenwirkung). Laser: das Ziel brennt, solange er sitzt (Brandfeld alle 2 s).
+MP: schneller, lädt schneller nach (Stufenwirkung). Laser: heizt 25 % langsamer.
+MP: schneller, lädt schneller nach (Stufenwirkung). Laser: heizt 31,3 % langsamer.
+MP: solange du feuerst, 10 % weniger Schaden. Laser: Truppen bis 1,5 Felder ums Ziel bekommen je Sekunde 10 Schild.
+MP: solange du feuerst, 12,5 % weniger Schaden. Laser: Truppen bis 1,5 Felder ums Ziel bekommen je Sekunde 12,5 Schild.
+Magazin 40 % größer.
+Magazin 50 % größer.
+Mauern fest
+Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben.
+Mörser und Lanze hinterlassen Brandfelder (1 Feld Umkreis).
+Mörser und Lanze hinterlassen Brandfelder (1,3 Feld Umkreis).
+Nach dem Schub 1 s 50 % weniger Schaden.
+Nach dem Schub 1 s 62,5 % weniger Schaden.
+Nach dem Teleport 2 s 40 % weniger Schaden.
+Nach dem Teleport 2 s 50 % weniger Schaden.
+Neu in der Zone: Wurf-Schleuder. Sie wirft ein ganzes Rudel Hunde über die ersten Wälle (oranger Kreis). Ab Runde 13 steht dort eine zweite. Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.
+Neu: Ab jetzt nehmen die Gegner die Checkpoints (Fahnen) ein, und in der Zone steht eine Schleuder (wirft auf Stellungen und Fabriken im pinken Kreis). Neu: Fahnenträger – macht die anderen in seinem Trupp 30 % schneller (selbst ohne Bonus), kämpft nicht, nimmt Checkpoints doppelt so schnell ein; fällt er, wird der Trupp wieder langsam.
+Neu: Battlesphäre. Fernkämpfer, schießt im Laufen auf Truppen in Stellungen und sichtbare Bodentruppen.
+Neu: Belagerungsturm. Er dockt am ersten erreichbaren Erdwall nach der Zone an, an dem Stellungen oder Türme in der Nähe sind. Seine Truppen laufen auf den Wällen und greifen Stellungen im Nahkampf an.
+Neu: Rauchwerfer. Sein Rauch nimmt Truppen für einige Sekunden die Sicht – am liebsten dort, wo viele Stellungen beieinander liegen. Türme schießen weiter.
+Neu: Sanitäter. Er kämpft nicht, heilt aber alle 1,5 Sekunden die Gegner um sich herum. Zuerst ausschalten! Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!
+Neu: Schildträger. Sein Schild hält alles von vorn ab (nur 25 % Schaden) – Fläche und Strahlen auch für die, die direkt hinter ihm gehen. Truppen und Türme nehmen ihn zuerst ins Visier. Von der Seite und von hinten trifft alles voll. Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.
+Neu: Schwarmgeist. Zäh und langsam – fällt er, zerfällt er in drei Myr-Drohnen.
+Neu: Sprenger. Sie kommen als Erste und sprengen nacheinander die Erdwälle, deren Wegfall eine große Abkürzung bringt. Dicke Riegel aus blanken Erdwällen fallen bis zu 4 Felder tief, sonst nur das getroffene Feld; Türme halten stand. Welche Wälle es trifft, siehst du erst in der Welle (Ziel blinkt). Dazu eine zweite Schleuder; beide wechseln ab jetzt ihren Platz.
+Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort.
+Pistolenschüsse treffen auch den Gegner dahinter (50 % Schaden).
+Pistolenschüsse treffen auch den Gegner dahinter (62,5 % Schaden).
+Pistolentreffer und Schildstoß bremsen 1,5 s.
+Pistolentreffer und Schildstoß bremsen 1,9 s.
+PliPlop springt sofort zum Punkt, statt hinzurollen.
+Regeln ungültig.
+Runden ohne Ende, die Gegner werden immer zäher. Wie weit kommst du?
+Schild 40 % stärker.
+Schild 50 % stärker.
+Schild-Energie 40 % größer.
+Schild-Energie 50 % größer.
+Schildstoß-Abklingzeit 30 % kürzer.
+Schildstoß-Abklingzeit 37,5 % kürzer.
+Schredder: Gegner nehmen beim Durchgang 60 % Bolzenschaden.
+Schredder: Gegner nehmen beim Durchgang 75 % Bolzenschaden.
+Schwärme
+Solange der Schild hält, machst du 15 % mehr Schaden.
+Solange der Schild hält, machst du 18,8 % mehr Schaden.
+Solange du hackst, nimmst du 25 % weniger Schaden.
+Solange du hackst, nimmst du 31,3 % weniger Schaden.
+Sprenger in jedem Trupp, ab Runde 4 jede vierte Runde ein Belagerungsturm.
+Springt auf den nächsten Turm in 3 Feldern über (50 % der Dauer).
+Springt auf den nächsten Turm in 3 Feldern über (62,5 % der Dauer).
+Sprung-Geschoss auf einen Gegner aus dem Zieltor: springt einmal mehr.
+Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen.
+Start- und Zielpunkt brennen (0,8 Feld Umkreis).
+Start- und Zielpunkt brennen (1 Feld Umkreis).
+Steigend
+Treffer bremsen 1 s.
+Treffer bremsen 1,3 s.
+Treffer der Turmwaffen springen einmal weiter (40 % Schaden).
+Treffer der Turmwaffen springen einmal weiter (50 % Schaden).
+Treffer der Turmwaffen treffen auch den Gegner dahinter (50 % Schaden).
+Treffer der Turmwaffen treffen auch den Gegner dahinter (62,5 % Schaden).
+Truppen im Umkreis von 2 Feldern bekommen einen Schild (20 % ihres Lebens, 8 s).
+Truppen im Umkreis von 2 Feldern bekommen einen Schild (25 % ihres Lebens, 8 s).
+Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren.
+Vom Schildstoß Getroffene sind 4 s markiert (+20 % Schaden).
+Vom Schildstoß Getroffene sind 5 s markiert (+20 % Schaden).
+Vom Schildstoß springt ein Blitz auf 2 weitere Gegner (30 % Schaden).
+Vom Schildstoß springt ein Blitz auf 2,5 weitere Gegner (30 % Schaden).
+Wer durchläuft (du, PliPlop, Truppen), feuert 4 s 25 % schneller.
+Wer durchläuft (du, PliPlop, Truppen), feuert 4 s 31,3 % schneller.
+Wer durchläuft, nimmt 4 s 30 % weniger Schaden (Truppen: 30 Schild).
+Wer durchläuft, nimmt 4 s 37,5 % weniger Schaden (Truppen: 37,5 Schild).
+Werte-Mods ungültig.
+Wie im Spiel
+Während des Luftschlags 30 % weniger Schaden.
+Während des Luftschlags 37,5 % weniger Schaden.
+Zielsuche: gehackte Schüsse gehen von selbst an den stärksten Gegner in Reichweite.
+Zonenbauten passen nicht.
+Zum Schluss stößt der Turm eine Hitzewelle aus: 200 % Bolzenschaden im Umkreis von 1,5 Feldern.
+Zum Schluss stößt der Turm eine Hitzewelle aus: 250 % Bolzenschaden im Umkreis von 1,5 Feldern.
+Zwei Schübe hintereinander (Ladungen), danach die Abklingzeit.
+keine
+normale Regeln
+Überleben
+Übersteh alle Runden – nach der letzten ist die Partie gewonnen (kein Gegenangriff).
+Übersteh alle Runden. Gehören am Rundenende beide Checkpoints dem Gegner, ist die Partie verloren.
+„fels“ enthält ein ungültiges Feld.
+„fels“ ist keine Liste.
+## karten
+1500 Budget, kein Einkommen: acht schwere Wellen, am Ende der Sturm auf das HQ.
+Alarm! Die Verteidigung steht, aber angesprengt – und ein Trupp ist schon durch. Keine neuen Erdwälle: Stellungen, Türme und Fabrikausbau, sofort.
+Alarmstart
+Befehl 24
+Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten.
+Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 8 stoßen sie auf das Myriaden-HQ vor.
+Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ. Hol sie dir zurück.
+Belagert
+Der Turm
+Der Turm: ein Belagerungsturm dockt an und setzt Myr-Drohnen ab. Dazu ein Schwarmgeist.
+Der letzte Posten. Keine Fabrik schickt Nachschub – du und deine Türme, sonst niemand.
+Die Checkpoints sind gefallen – die Wellen starten dort, hinter deiner Basis. Erobere sie zurück.
+Die Hauptkarte: offenes Feld, ein Weg, du lenkst ihn mit Erdwällen.
+Die Versorgung ist abgeschnitten. 1500 Budget – mehr kommt nicht. Acht Wellen, jede härter als die letzte, am Ende der Sturm auf das HQ.
+Die Vorhut
+Die Vorhut: ein Fahnentrupp und zwei Sphären – ab der ersten Runde mit Checkpoints und Schleuder.
+Die Wurf-Schleuder wirft über deine Wälle.
+Drei Rauchwerfer vorneweg, sechs Sphären dahinter.
+Dunst
+Dunst: Rauchwerfer blenden deine Stellungen, Türme schießen weiter.
+Ein Belagerungsturm dockt an.
+Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten.
+Ein dickes Rudel als Köder, dahinter Sprenger.
+Eine fertige Formation aus [H], angesprengt. Ein Trupp ist schon unterwegs, keine Bauphase vor Runde 1, keine neuen Erdwälle.
+Fahnensturm
+Fahnensturm: vier Fahnentrupps kurz hintereinander, einer kommt geflogen.
+Felsenpass
+Köder
+Köder: zehn Hunde vorneweg, 20 Sekunden später die Sprenger. Erster Schildträger.
+Letzte Runde: Welle abwehren, dann fällt der Schild – zerstört das HQ.
+Letzter Posten
+Nachschub
+Nebelwand
+Nur Erdwälle und Türme – keine Fabriken, Batterien, Generatoren oder Stellungen. Gespielt im Brakk-Modus.
+PaulLand
+Rauchwerfer blenden die Stellungen.
+Rückeroberung
+Sprenger suchen die Lücken, die schon da sind.
+Sprengmeister
+Sprengtrupp
+Sprengtrupp: zwei Sprenger suchen die dünnste Stelle deiner Mauer.
+Sturm auf das HQ
+Sturm auf das HQ: erst die Welle abwehren, dann fällt der Schild – zerstört das HQ der Myriaden.
+Vier Fahnentrupps in Folge.
+Zange
+Zange! Jeder Trupp teilt sich: Die eine Hälfte kommt links aus der Zone über Checkpoint 1, die andere rechts unten über Checkpoint 2. Deine Basis steht dazwischen.
+Zwei Fahnentrupps direkt hintereinander.
+Zwei Zonen: Jeder Trupp teilt sich – eine Hälfte kommt von links über Checkpoint 1, die andere von rechts unten über Checkpoint 2.
+Über die Mauer
+Über die Mauer: die Wurf-Schleuder wirft Hunde hinter deine Wälle.
+Überfall

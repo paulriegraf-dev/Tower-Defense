@@ -61,12 +61,12 @@ func _draw() -> void:
 	for e: Array in eintraege:
 		gesamt += float(e[1]["schaden"])
 	Stil.holo = true
-	Stil.schreibe(self, o + Vector2(10, 12), "Schaden in Runde %d" % maxi(spiel.runde_stats_welle, 1), Stil.GROSS, Color.WHITE)
+	Stil.schreibe(self, o + Vector2(10, 12), tr("Schaden in Runde %d") % maxi(spiel.runde_stats_welle, 1), Stil.GROSS, Color.WHITE)
 	Stil.holo = false
-	var rechts := "gesamt %d · [Tab] schließt" % roundi(gesamt)
+	var rechts := tr("gesamt %d · [Tab] schließt") % roundi(gesamt)
 	Stil.schreibe(self, o + Vector2(BREITE - 8.0 - Stil.breite(rechts, Stil.KLEIN), 12), rechts, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	if eintraege.is_empty():
-		Stil.schreibe(self, o + Vector2(10, 35), "Noch kein Schaden in dieser Runde.", Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
+		Stil.schreibe(self, o + Vector2(10, 35), tr("Noch kein Schaden in dieser Runde."), Stil.NORMAL, Color(Stil.HOLO_TEXT, 0.6))
 		return
 	var spitze := float(eintraege[0][1]["schaden"])
 	var puls := UiBewegung.puls(zeit)
@@ -83,7 +83,7 @@ func _draw() -> void:
 			draw_rect(Rect2(r.position, Vector2(1.0, r.size.y)), Color(Stil.HOLO_TEXT, 0.5 + 0.5 * puls))
 		_bild(e, Vector2(o.x + 6, y + 1))
 		Stil.schreibe(self, Vector2(o.x + 30, y + 6), str(e.get("name", "?")), Stil.NORMAL, Color.WHITE if i == 0 else Stil.HOLO_TEXT)
-		Stil.schreibe(self, Vector2(o.x + 30, y + 15), "%d Kills" % int(e.get("kills", 0)), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
+		Stil.schreibe(self, Vector2(o.x + 30, y + 15), tr("%d Kills") % int(e.get("kills", 0)), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 		var wert := float(e["schaden"])
 		var bx := o.x + 158.0
 		var zahl := str(roundi(wert))
@@ -184,27 +184,27 @@ func _male_brakk_inhalt() -> void:
 	draw_colored_polygon(Stil.holo_umriss(Rect2(o, Vector2(B_BREITE, hoehe)), 6.0), Color(0.04, 0.02, 0.1, 0.5))
 	Stil.holo_tafel(self, Rect2(o, Vector2(B_BREITE, hoehe)), 0.75, Time.get_ticks_msec() / 1000.0, false)
 	var rechts := o.x + B_BREITE - 5.0
-	Stil.schreibe(self, o + Vector2(6, 6), "Runde %d" % runde, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
-	var summe := "gesamt %d" % roundi(gesamt)
+	Stil.schreibe(self, o + Vector2(6, 6), tr("Runde %d") % runde, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	var summe := tr("gesamt %d") % roundi(gesamt)
 	Stil.schreibe(self, Vector2(rechts - Stil.breite(summe, Stil.KLEIN), o.y + 6), summe, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	# Brakk: erste Zeile sein Schaden je Sekunde (gemessen), darunter sein Anteil an der Runde
 	var y := o.y + 11.0
-	Stil.schreibe(self, Vector2(o.x + 6, y + 5), "Brakk" if f.anfuehrer == "brakk" else _kurz(Anfuehrer.name(f.anfuehrer), 30.0), Stil.NORMAL, Color.WHITE)
-	var dps := "%d Schaden/s" % roundi(f.dps_gemessen())
+	Stil.schreibe(self, Vector2(o.x + 6, y + 5), "Brakk" if f.anfuehrer == "brakk" else _kurz(Anfuehrer.name(f.anfuehrer), 30.0), Stil.NORMAL, Color.WHITE)   # sprache: fest
+	var dps := tr("%d Schaden/s") % roundi(f.dps_gemessen())
 	Stil.schreibe(self, Vector2(rechts - Stil.breite(dps, Stil.NORMAL), y + 5), dps, Stil.NORMAL, Color.WHITE)
 	y += 9.0
-	Stil.schreibe(self, Vector2(o.x + 10, y + 5), "Anteil", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
+	Stil.schreibe(self, Vector2(o.x + 10, y + 5), tr("Anteil"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
 	var anteil := "%d %%" % roundi(100.0 * brakk / maxf(1.0, gesamt))
 	Stil.schreibe(self, Vector2(rechts - Stil.breite(anteil, Stil.NORMAL), y + 5), anteil, Stil.NORMAL, Stil.HOLO_TEXT)
 	draw_rect(Rect2(o.x + 36, y + 3, 52, 4), Color(Stil.HOLO, 0.15))
 	draw_rect(Rect2(o.x + 36, y + 3, 52.0 * brakk / maxf(1.0, gesamt), 4), Color(Stil.HOLO_HELL, 0.8))
 	y += 12.0
 	if liste.is_empty():
-		Stil.schreibe(self, Vector2(o.x + 10, y + 4), "noch kein Schaden", Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(self, Vector2(o.x + 10, y + 4), tr("noch kein Schaden"), Stil.KLEIN, Stil.TEXT_BLASS)
 	for i in liste.size():
 		var e: Array = liste[i]
 		var yy := y + i * B_ZEILE
-		Stil.schreibe(self, Vector2(o.x + 10, yy + 4), _kurz(str(BrakkFortschritt.QUELLEN[e[0]]), 50.0), Stil.KLEIN, Stil.TEXT)
+		Stil.schreibe(self, Vector2(o.x + 10, yy + 4), _kurz(tr(str(BrakkFortschritt.QUELLEN[e[0]])), 50.0), Stil.KLEIN, Stil.TEXT)
 		draw_rect(Rect2(o.x + 62, yy + 2, 30, 3), Color(Stil.HOLO, 0.15))
 		draw_rect(Rect2(o.x + 62, yy + 2, 30.0 * float(e[1]) / maxf(1.0, brakk), 3), Color(Stil.HOLO_HELL, 0.7))
 		var zahl := "%d %%" % roundi(100.0 * float(e[1]) / maxf(1.0, brakk))

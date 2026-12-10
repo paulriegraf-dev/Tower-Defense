@@ -53,7 +53,7 @@ func _draw() -> void:
 	Stil.holo_insel(self, Rect2(Vector2.ZERO, size), Time.get_ticks_msec() / 1000.0)
 	# Kopf: Titel, auf-/zuklappen
 	var kopf := Rect2(4, 3, W - 8.0, 11)
-	Stil.titel(self, Vector2(14, 9), "Sandbox", Stil.NORMAL, Color.WHITE if kopf.has_point(_maus) else Stil.HOLO_TEXT)
+	Stil.titel(self, Vector2(14, 9), "Sandbox", Stil.NORMAL, Color.WHITE if kopf.has_point(_maus) else Stil.HOLO_TEXT)   # sprache: fest
 	_dreieck(Vector2(W - 12.0, 8.5), _offen)
 	_knoepfe.append([kopf, func(): _offen = not _offen])
 	if not _offen:
@@ -63,50 +63,50 @@ func _draw() -> void:
 	var anzahl := {}
 	for g: Dictionary in w["gruppen"]:
 		anzahl[g["typ"]] = g["anzahl"]
-	_zeile(y, "", "Runde", str(spiel.welle), false, func(d: int): spiel.sandbox_springe(spiel.welle + _schritt(d)))
+	_zeile(y, "", tr("Runde"), str(spiel.welle), false, func(d: int): spiel.sandbox_springe(spiel.welle + _schritt(d)))
 	y += ZEILE
 	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	y += 3.0
 	for typ: String in TYPEN:
-		_zeile(y, typ, Werte.GEGNER[typ]["name"], str(int(anzahl.get(typ, 0))), spiel.sandbox_gegner.has(typ), func(d: int): spiel.sandbox_aendere_gegner(typ, _schritt(d)))
+		_zeile(y, typ, tr(str(Werte.GEGNER[typ]["name"])), str(int(anzahl.get(typ, 0))), spiel.sandbox_gegner.has(typ), func(d: int): spiel.sandbox_aendere_gegner(typ, _schritt(d)))
 		y += ZEILE
 	self.draw_rect(Rect2(6, y + 1.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	y += 3.0
-	_zeile(y, "", "Truppen je Fabrik", str(spiel.truppen_limit(Karte.KEINE)), false, func(d: int): spiel.sandbox_truppen = clampi(spiel.sandbox_truppen + _schritt(d), -2, 9))
+	_zeile(y, "", tr("Truppen je Fabrik"), str(spiel.truppen_limit(Karte.KEINE)), false, func(d: int): spiel.sandbox_truppen = clampi(spiel.sandbox_truppen + _schritt(d), -2, 9))
 	y += ZEILE + 3.0
 	# Elitewellen – Akt-Typ und Form (V1–V3, Boss) für die nächste Welle; der Boss kommt mit
-	_zeile(y, "", "Elite: " + spiel.elitewellen.sandbox_text(), "", spiel.elitewellen.sandbox_typ != "", func(d: int): spiel.elitewellen.sandbox_weiter(d))
+	_zeile(y, "", tr("Elite: %s") % spiel.elitewellen.sandbox_text(), "", spiel.elitewellen.sandbox_typ != "", func(d: int): spiel.elitewellen.sandbox_weiter(d))
 	y += ZEILE + 3.0
 	# Basis
-	Stil.schreibe(self, Vector2(8, y + 5.0), "Basis", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
+	Stil.schreibe(self, Vector2(8, y + 5.0), tr("Basis"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 	y += 10.0
 	var x := 6.0
 	for wahl: Array in [["fest", "fest"], ["rechts", "rechts"], ["ueberall", "überall"], ["klick", "setzen"]]:
-		var bw := ceilf(Stil.breite(wahl[1], Stil.KLEIN)) + 7.0
+		var bw := ceilf(Stil.breite(tr(wahl[1]), Stil.KLEIN)) + 7.0
 		var r := Rect2(x, y, bw, 10)
 		var an: bool = spiel.basis_art == wahl[0]
-		_chip(r, wahl[1], an)
+		_chip(r, tr(wahl[1]), an)
 		_knoepfe.append([r, func(): spiel.sandbox_basis(wahl[0])])
 		x += bw + 3.0
 	y += 13.0
 	# Checkpoint-Route
 	var route := _route
 	var rr := Rect2(6, y, W - 12.0, 10)
-	_chip(rr, ("[x] " if route else "[ ] ") + "Checkpoint-Route ab Runde 1", route)
+	_chip(rr, ("[x] " if route else "[ ] ") + tr("Checkpoint-Route ab Runde 1"), route)
 	_knoepfe.append([rr, func():
 		_route = not _route
 		spiel.sandbox_cp_route(_route)])
 	y += 13.0
 	var wr := Rect2(6, y, W - 12.0, 11)
-	_chip(wr, "Welle wie im Spiel", spiel.sandbox_gegner.is_empty())
+	_chip(wr, tr("Welle wie im Spiel"), spiel.sandbox_gegner.is_empty())
 	_knoepfe.append([wr, func(): spiel.sandbox_gegner = {}])
 	y += 15.0
 	# Anführer wechseln (Perks sofort; die Figur auf dem Feld wird ausgetauscht)
 	self.draw_rect(Rect2(6, y - 2.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
-	Stil.schreibe(self, Vector2(8, y + 4.0), "Anführer", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
+	Stil.schreibe(self, Vector2(8, y + 4.0), tr("Anführer"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 	y += 9.0
 	var ax := 6.0
-	for af: Array in [["brakk", "Brakk"], ["sonde7", "Sonde 7"], ["irrtuermer", "Irrtürmer"], ["paul", "Paul"]]:
+	for af: Array in [["brakk", "Brakk"], ["sonde7", "Sonde 7"], ["irrtuermer", "Irrtürmer"], ["paul", "Paul"]]:   # sprache: fest
 		var aw := ceilf(Stil.breite(af[1], Stil.KLEIN)) + 7.0
 		var ar := Rect2(ax, y, aw, 10)
 		_chip(ar, af[1], Werte.anfuehrer == af[0])

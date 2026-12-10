@@ -1,0 +1,1813 @@
+## hud
+0
+0/3
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Leben ×3.2  ·  Wurf
+NEU
+Nachschub: 5 Erdwälle · 1 Stellung
+Paul · Praktikant
+Runde 1/20
+Runde 12/20
+Zinsen +121
+Zinsen +4
+×1
+×2
+×21
+×4
+×5
+×6
+## koffer_00
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Bau
+Bau 2 Stellungen.
+Bau 6 Erdwälle.
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.
+Goldene Munition +24 %
+Kleiner Einkauf
+LOHN
+Leben ×3.2  ·  Wurf
+Mauerbau
+NEU
+Nachschub: 5 Erdwälle · 1 Stellung
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Wachdienst
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_01
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Bau
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+LOHN
+Leben ×3.2  ·  Wurf
+Modernisierung
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+Notgroschen
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Saubere Arbeit
+Später  [K]
+Starte die Welle mit mindestens 960 Budget (vier Fünftel von jetzt).
+Taktik
+Verlier in dieser Runde kein Leben.
+Werte eine Fabrik oder einen Turm auf.
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_02
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Bau
+Bau eine neue Fabrik.
+Bau einen neuen Turm.
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Gründerzeit
+Gut gepanzert
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Panzere 4 Erdwälle.
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Turmfieber
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_03
+-1
+-25 %
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Abrissbirne
+Gegnerweg 27 Felder
+Gib mindestens 300 aus.
+Goldene Munition +24 %
+Großeinkauf
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.
+Runde 12/20
+Sparverbot
+Später  [K]
+Starte die Welle mit höchstens 125 Budget – sonst ein Viertel weg.
+Umbau
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_04
++1
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.
+Aufrüstung
+Bau
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Grundbesitz
+Kauf 3 Ausbaustufen in einer Bauphase.
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Reiß eine Fabrik ab und bau eine neue.
+Runde 12/20
+Später  [K]
+Taktik
+Umbau
+Umzug
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_05
++6
+-33 %
+0
+0/3
+1
+10
+115
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Bau
+Bau 2 neue Türme.
+Gegnerweg 27 Felder
+Gib in dieser Bauphase nichts aus und verlier kein Leben.
+Gib mindestens die Hälfte deines Budgets aus – sonst ein Drittel weg.
+Goldene Munition +24 %
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+Nullrunde
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Steuerprüfung
+Turmbau zu Paul
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_06
++1
+-1
+-2
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Gegnerweg 27 Felder
+Gib in einer Bauphase mindestens 750 aus.
+Goldene Munition +24 %
+Kaufrausch
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Reiß eine Fabrik ab – sonst 2 Leben weg.
+Reiß einen Turm ab und bau einen neuen – sonst 1 Leben weg.
+Runde 12/20
+Später  [K]
+Turmtausch
+Umbau
+Werksschließung
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_07
++1
++10
++2
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+300
+4
+40
+5
+50
+6
+7
+8
+Bau
+Bau 20 Erdwälle, 4 Stellungen und 2 Türme in einer Bauphase.
+Eiserne Reserve
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Kahlschlag
+LOHN
+Leben ×3.2  ·  Wurf
+Mammutprojekt
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Reiß 2 Fabriken und 2 Erdwälle ab und verlier trotzdem kein Leben.
+Runde 12/20
+Später  [K]
+Starte die Welle mit mindestens 900 Budget und verlier kein Leben.
+Umbau
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_08
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Deine Türme besiegen 10 Gegner.
+Feuerschutz
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Kampf
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Neuordnung
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Reiß 6 alte Erdwälle ab und bau 6 neue.
+Runde 12/20
+Später  [K]
+Starte die Welle mit einem Gegnerweg von mindestens 31 Feldern.
+Taktik
+Umbau
+Umleitung
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_09
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Deine Technogunner besiegen 11 Gegner.
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Kampf
+Kein Checkpoint fällt in dieser Runde.
+LOHN
+Leben ×3.2  ·  Wurf
+Mitarbeiter des Monats
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Standhaft
+Starte die Welle mit 2 besetzten Stellungen.
+Taktik
+Volle Besatzung
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_10
++2
++6
+0
+0/3
+1
+10
+115
+1200
+140
+150
+2
+250
+3
+30
+300
+4
+40
+5
+50
+6
+7
+8
+Deine Truppen besiegen 32 Gegner, und kein Checkpoint fällt.
+Doppelschlag
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Irrgarten
+Kampf
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Starte die Welle mit einem Gegnerweg von mindestens 39 Feldern.
+Taktik
+Truppen und Türme besiegen je mindestens 12 Gegner.
+Truppensturm
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_11
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Bau
+Bau 5 Erdwälle in einer schrägen Linie (Ecke an Ecke).
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Kuschelecke
+LOHN
+Leben ×3.2  ·  Wurf
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Schräglage
+Später  [K]
+Stell zwei Türme direkt nebeneinander.
+Turmzwillinge
+Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum).
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_12
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Bau
+Gegnerweg 27 Felder
+Gleichschritt
+Goldene Munition +24 %
+Habe Fabriken auf Stufe 1, 2 und 3 – je mindestens eine.
+Karriereleiter
+LOHN
+Leben ×3.2  ·  Wurf
+Mindestens 3 Fabriken – und alle bauen dieselbe Truppe.
+Mindestens 3 Fabriken, alle auf derselben Stufe (ab Stufe 2).
+Monokultur
+NEU
+Neu mischen
+Nimm 1 Auftrag – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Später  [K]
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_13
++1
++10
++6
+0
+0/3
+1
+10
+115
+1200
+140
+150
+2
+250
+3
+30
+300
+4
+40
+5
+50
+6
+7
+8
+Bau
+Firmenlogo
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+LOHN
+Leben ×3.2  ·  Wurf
+Mit leeren Händen
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Schreib PAUL aus Erdwällen – vier Buchstaben, je 3 breit und 5 hoch, eine Lücke dazwischen.
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).
+Später  [K]
+Starte die Welle mit höchstens 25 Budget, halte beide Checkpoints und verlier kein Leben.
+Unterschrift
+Wirtschaft
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_strang
+0
+0/3
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+Bau
+Bau 6 Erdwälle.
+Bau eine neue Fabrik.
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+Gründerzeit
+LOHN
+Leben ×3.2  ·  Wurf
+Mauerbau
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+STRANG BAUIMPERIUM · 1/3
+Später  [K]
+Zinsen +121
+×1
+×2
+×21
+×4
+×5
+## koffer_kette
+-25 %
+0
+0/3
+0/6
+1
+10
+1200
+140
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+75
+8
+?
+Bau
+Bau 6 Erdwälle.  →  +40
+Bau einen neuen Turm.
+Gegnerweg 27 Felder
+Goldene Munition +24 %
+KETTENWETTE
+LOHN
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+NEU
+Neu mischen
+Nimm 2 Aufträge – Reichtum lockt seltene Aufträge.
+PAULS KOFFER
+Paul · Praktikant
+Runde 12/20
+Sparverbot
+Später  [K]
+Starte die Welle mit höchstens 125 Budget – sonst ein Viertel weg.
+Turmfieber
+Wirtschaft
+Zinsen +121
+wenn alle 3 klappen
+×1
+×2
+×2,0
+×21
+×4
+×5
+## hud_auftraege
+0
+0 %
+0/11
+0/3
+0/5
+0/6
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +24 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Praktikant
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## perks
+  →  
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+BEFÖRDERUNG
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +48 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Sachbearbeiter
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Werkstudent
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## laden
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+100
+110
+120
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+80
+90
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Bau-Stufe 2 von 3 (nächste Stufe als Teamleiter) – die Bauten steigen mit Pauls Titel.
+Bauten auf freien Erdwällen, je einer – Paul läuft hin und baut selbst. Klick auf einen Bau öffnet ihn.
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
+Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts.
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Goldene Munition +48 %
+Grundbesitz
+Inkasso-Kanzlei
+Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
+Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache).
+Kapselturm
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+PAULS LADEN
+Paul · Sachbearbeiter
+Pfandhaus
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schranke
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Tresor
+Unterschrift
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_kapsel
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +48 %
+Grundbesitz
+Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
+Kapselturm
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe 2 von 3
+Unterschrift
+Ziehen  (gratis)
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_kredit
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Angebot: 450 Gold sofort, 655 zurück nach 3 Runden.
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Goldene Munition +48 %
+Grundbesitz
+Kleiner Einkauf
+Kredit nehmen
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Pfandhaus
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe 2 von 3
+Unterschrift
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_schwein
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Alles abheben
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +48 %
+Grundbesitz
+Im Schwein: 0
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe 2 von 3
+Tresor
+Unterschrift
+Viertel einzahlen
+Zins hier: +0 % je Runde (hinten 6 %, an der Front 25 %)
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_inkasso
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts.
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +48 %
+Grundbesitz
+Inkasso-Kanzlei
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe 2 von 3
+Umkreis 2,5 Felder · Prämie +75 %
+Unterschrift
+Wer hier durchlief und später durchbricht, plündert nichts.
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_maut
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+2 Gold je Gegner (Elite ×5)
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +48 %
+Grundbesitz
+Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache).
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schranke
+Schranke: jeder 10. Gegner bleibt 1 s stehen.
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe 2 von 3
+Unterschrift
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## bau_kredit_laeuft
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+1200
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Goldene Munition +48 %
+Grundbesitz
+Jetzt tilgen
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Pfandhaus
+Rechtsklick auf den Bau: abreißen (halber Preis).
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schließen
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schuld: 300, fällig nach Runde 14 – sonst 2 Leben weg.
+Schwer
+Stufe 2 von 3
+Unterschrift
+Zinsen +121
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_laden
++450 Gold. Nach Runde 14 sind 655 fällig – sonst 2 Leben weg. | Erst den laufenden Kredit zurückzahlen. | Kredit getilgt. | 248 eingezahlt, im Schwein: 248. | 248 abgehoben.
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_perkstufen
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Stufe II: Zinssätze +6 Punkte (statt +3). | Stufe II: Goldene Munition ×2,0. | Stufe II: Aufträge zahlen +50 % Gold. | Stufe II: 2 Karten mehr im Koffer. | Stufe II: seltene Karten noch öfter. | Stufe II: 20 % jedes Baupreises zurück. | Stufe II: 6 Gratis-Erdwälle je Bauphase. | Stufe II: gratis mischen, neu Gemischtes noch öfter selten. | Stufe II: Kleingeld bleibt doppelt, greift weiter. | Stufe II: Münzregen +60 %, 4 Münzen mehr. | Stufe II: die ganze Plünderung kommt am Rundenende zurück. | Stufe II: noch einmal +2 Leben, Höchstwert dann 14. | Stufe II: 2 Akten mehr in der Kette.
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_titel
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Praktikant | Azubi | Werkstudent | Sachbearbeiter | Teamleiter | Abteilungsleiter | Bereichsleiter | Direktor | Vorstand | CEO | Aufsichtsrat | Großinvestor | Großinvestor 2 | Großinvestor 3
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_teile
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Sponsor-Cap | Karte hinterm Ohr | Sonnenbrille | Herz-Pflaster | Goldkrawatte | Pilz-Anstecker | Patronengurt | Warnweste | Golduhr | Bauchtasche | Bauplan-Rucksack | Goldkoffer | Wettschein-Bündel
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_uebersicht
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden. | Leicht (ab Runde 2, Lohn 25 % des Rundenbonus): Mauerbau, Wachdienst, Kleiner Einkauf, Modernisierung, Notgroschen, Saubere Arbeit, Umleitung, Feuerschutz, Schräglage | Normal (ab Runde 3, Lohn 50 % des Rundenbonus): Gründerzeit, Turmfieber, Gut gepanzert, Großeinkauf, Abrissbirne (Pflicht), Sparverbot (Pflicht), Neuordnung, Mitarbeiter des Monats, Volle Besatzung, Standhaft, Turmzwillinge, Kuschelecke, Monokultur | Schwer (ab Runde 6, Lohn 100 % des Rundenbonus): Umzug, Aufrüstung, Grundbesitz [Gratis-Fabrik], Turmbau zu Paul [6 Erdwälle], Nullrunde, Steuerprüfung (Pflicht), Turmtausch (Pflicht), Werksschließung (Pflicht) [Gratis-Fabrik], Doppelschlag, Irrgarten [6 Erdwälle], Karriereleiter, Gleichschritt, Unterschrift [6 Erdwälle] | Wahnsinn (ab Runde 10, Lohn 200 % des Rundenbonus): Kaufrausch [+1 Leben], Eiserne Reserve, Mammutprojekt [Gratis-Fabrik], Kahlschlag [2 Gratis-Fabriken + 10 Erdwälle], Truppensturm [2 Stellungen], Firmenlogo [Gratis-Fabrik + 10 Erdwälle], Mit leeren Händen [+1 Leben]
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_titel_auftrag
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+6 Aufträge | 1 Auftrag | 2 Gratis-Fabriken + 6 Erdwälle + 2 Stellungen + +1 Leben
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_anfuehrer
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+50
+6
+7
+8
+995
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Brakk | Der Grundmodus | Kommandant des Technoclans – der Grundmodus. | Figur Brakk mit Klonmaschine | Alle Bauwerke, alle Türme | Fabriken und Türme bis Stufe 3 | Gratis-Wälle, -Stellung je Runde | Das Spiel ohne Sonderregeln | Keine: der Allrounder | Die Figur Brakk gibt es einmal je Partie. |  | Irrtürmer | Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um | Ingenieur, der auf Türme setzt. | Figur Irrtürmer | Stufe 4: Turm verwandeln | Truppenturm und PliPlop 3cK | Turm-Stufen 25 % billiger | Türme schießen auch ohne Stütze | 7 Erdwälle je Runde | Höchstens 4 Fabriken | Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop. | Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art. | Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle. | Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen). | PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze. | Erfolg: Baumeister | Sonde 7 | Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten | Setzt auf Infanterie und MG-Nester. | Figur Sonde 7 | Fabriken zum halben Preis | Ausbau gleich auf Stufe 2 | Fabrik-Stufen 25 % billiger | MG-Stellung mit Ausbau | Elite-Truppen auf Stufe 4 | Nur 1 Truppe je Fabrik | Türme: nur Funk und Heil (Stufe 3) | Kein Schildgenerator | Keine Gratis-Stellung | Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben. | Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3. | MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s). | Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit. | Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50. | Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller. | Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken). | Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno. | Auch eine spezialisierte Fabrik hält nur 1 Truppe. | Erfolg: Ausbilder | Paul | Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens. | Zum Spaß: Koffer, Gold und Unsinn. | Figur Paul | Aufträge und Beförderungen | Zinsen steigen mit dem Konto | Goldene Munition | Pauls Laden: 5 Bauten | Türme und Fabriken bis Stufe 4 | 10 statt 15 Leben | Durchbruch: −3 % Budget | Deals mit Haken strafen | Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten. | Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks. | Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde. | Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. | Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt. | Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie). | Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel. | Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte). | Zählt nicht für Rangliste und Phantome. | Tipp: Deutscher Sparer
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +38 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +88
+fehlt
+×1
+×2
+×21
+×4
+×5
+## meldung_lohn
+0
+0 %
+0/11
+0/5
+0/6
+0/9
+1
+10
+150
+2
+250
+3
+30
+4
+40
+5
+6
+7
+8
+887
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +34 %
+Grundbesitz
+Grundbesitz +75 + Gratis-Fabrik | Grundbesitz +113 + Gratis-Fabrik | Sparverbot verfehlt (296 Budget weg)
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +75
+fehlt
+×1
+×2
+×21
+×4
+×5
+## pruefung
+0
+1
+150
+2
+2/9
+250
+3
+30
+4
+40
+5
+6
+7
+8
+887
+9
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Aufträge: Mauerbau nicht erfüllt · Kleiner Einkauf nicht erfüllt · Abrissbirne verfehlt (1 Leben weg) · Unterschrift nicht erfüllt.
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +34 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +75
+läuft
+verfehlt
+×1
+×2
+×21
+×4
+×5
+## pruefung_kette
+0
+1
+150
+2
+250
+3
+30
+4
+40
+5
+5/9
+6
+7
+8
+887
+9
+Abrissbirne
+Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
+Aufträge: Mauerbau nicht erfüllt · Turmfieber nicht erfüllt · Kettenwette geplatzt.
+Bau 6 Erdwälle.  →  +40
+Deine Technogunner besiegen 11 Gegner.  →  +75
+Gegnerweg 27 Felder
+Gib mindestens ein Viertel deines Budgets aus.  →  +40
+Goldene Munition +34 %
+Grundbesitz
+Kleiner Einkauf
+Leben ×3.2  ·  Wurf
+Leicht
+Mauerbau
+Mitarbeiter des Monats
+NEU
+Normal
+Normal · Pflicht
+Paul · Sachbearbeiter
+Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
+Runde 12/20
+Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
+Schwer
+Unterschrift
+Zinsen +75
+läuft
+verfehlt
+×1
+×2
+×21
+×4
+×5

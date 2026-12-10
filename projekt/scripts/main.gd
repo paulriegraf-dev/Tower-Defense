@@ -320,7 +320,7 @@ func _menue_gewaehlt(mit_sandbox: bool) -> void:
 		budget = 999999
 		_protokoll["sandbox"] = true
 		sandbox_cp_route(true)
-		melde("Sandbox: unendlich Budget, alle Bauwerke freigeschaltet.", 5.0)
+		melde(tr("Sandbox: unendlich Budget, alle Bauwerke freigeschaltet."), 5.0)
 		_nachschub()   # nur mit Economy-Modell
 	else:
 		_spiel_nach_regeln()   # das Tutorial hat im Basislager ein eigenes Gebäude (Übungsplatz); 20.11.: Modus laut Karte
@@ -532,24 +532,24 @@ const BAUTEN := {
 ## Grund, warum die Herausforderung (oder die Karte) dieses Bauwerk verbietet ("" = erlaubt).
 func herausforderung_sperrt(typ: int) -> String:
 	if BAUTEN.has(typ) and not Werte.baut_erlaubt(str(BAUTEN[typ][0])):
-		return "Auf dieser Karte gesperrt: %s." % str(BAUTEN[typ][1])
+		return tr("Auf dieser Karte gesperrt: %s.") % tr(str(BAUTEN[typ][1]))
 	if herausforderung == "keine_fabriken" and typ == Karte.FABRIK:
-		return "Herausforderung „Keine Fabriken“: Fabriken sind gesperrt – Türme, Batterien und Brakk gehen."
+		return tr("Herausforderung „Keine Fabriken“: Fabriken sind gesperrt – Türme, Batterien und Brakk gehen.")
 	if herausforderung == "mauern_fest" and typ == Karte.WALL:
-		return "Herausforderung „Mauern fest“: Die Mauer steht schon – bau Türme, Stellungen und Tore darauf."
+		return tr("Herausforderung „Mauern fest“: Die Mauer steht schon – bau Türme, Stellungen und Tore darauf.")
 	return anfuehrer_sperrt(typ)
 
 
 ## Was der Anführer nicht erlaubt ("" = erlaubt): gesperrte Bauwerke, Höchstzahl Fabriken, Figur auf Slot [8].
 ## Für Brakk greift nichts davon.
 func anfuehrer_sperrt(typ: int) -> String:
-	var wer := Anfuehrer.name(Werte.anfuehrer)
+	var wer := tr(Anfuehrer.name(Werte.anfuehrer))
 	if typ == Karte.KOMMANDANT and Werte.figur() != "brakk" and not Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 und Irrtürmer haben ihre Figur
-		return "Figur folgt: Die Figur von %s kommt noch." % wer
+		return tr("Figur folgt: Die Figur von %s kommt noch.") % wer
 	if BAUTEN.has(typ) and Werte.af_gesperrt(str(BAUTEN[typ][0])):
-		return "%s: %s gesperrt." % [wer, str(BAUTEN[typ][1])]
+		return tr("%s: %s gesperrt.") % [wer, tr(str(BAUTEN[typ][1]))]
 	if typ == Karte.FABRIK and Werte.max_fabriken() > 0 and _normale_fabriken() >= Werte.max_fabriken():
-		return "%s: höchstens %d Fabriken." % [wer, Werte.max_fabriken()]
+		return tr("%s: höchstens %d Fabriken.") % [wer, Werte.max_fabriken()]
 	return ""
 
 
@@ -602,7 +602,7 @@ func _herausforderung_einrichten() -> void:
 			setze_kartenmauern(Werte.MAUERN_FEST)
 	elif herausforderung == "keine_fabriken":
 		freie_waelle = Werte.startpaket_waelle()   # je Anführer
-	melde("Herausforderung: %s – %s" % [Werte.herausforderung_name(herausforderung), Werte.herausforderung_text(herausforderung)], 9.0)
+	melde(tr("Herausforderung: %s – %s") % [Werte.herausforderung_name(herausforderung), Werte.herausforderung_text(herausforderung)], 9.0)
 
 
 ## „Doppelte Gegner“: jeder Trupp kommt zweimal hintereinander (tiefe Kopie – die Wellen in Werte bleiben unberührt).
@@ -697,7 +697,7 @@ func _auftrag_neu() -> void:
 		return
 	auftrag = Auftraege.neuer(self)
 	if not auftrag.is_empty():
-		melde("%s für diese Runde – die Liste steht oben links." % Auftraege.titel(auftrag), 7.0)
+		melde(tr_n("%d Auftrag für diese Runde – die Liste steht oben links.", "%d Aufträge für diese Runde – die Liste steht oben links.", Auftraege._liste(auftrag).size()) % Auftraege._liste(auftrag).size(), 7.0)
 
 
 func _auftrag_pruefen(wann: String) -> void:
@@ -765,7 +765,7 @@ func _partie_ins_profil(sieg: bool) -> String:
 	if phantom_modus == "verteidigung":
 		var w := Phantom.verteidigungs_wertung(gehalten, leben, sieg, sieg and not patt)
 		vw = int(w["gesamt"])
-		text = "Verteidigungswertung: %d Punkte  ·  %s" % [vw, "  ·  ".join(w["zeilen"])]
+		text = tr("Verteidigungswertung: %d Punkte  ·  %s") % [vw, "  ·  ".join(w["zeilen"])]
 	Profil.partie_ende(sieg, welle, _profil_kills, vw)
 	_profil_kills = {}
 	return text
@@ -774,7 +774,7 @@ func _partie_ins_profil(sieg: bool) -> String:
 func _online_hinweis(ok: bool, was: String) -> void:
 	if not is_instance_valid(_export_hinweis) or _export_text == "":
 		return
-	_export_hinweis.text = ("Online hochgeladen: %s – andere Spieler treffen jetzt darauf." % was) if ok else "Keine Verbindung – dein Lauf liegt als Datei bereit (herunterladen und an Paul schicken)."
+	_export_hinweis.text = (tr("Online hochgeladen: %s – andere Spieler treffen jetzt darauf.") % was) if ok else tr("Keine Verbindung – dein Lauf liegt als Datei bereit (herunterladen und an Paul schicken).")
 
 
 ## Die laufende Meldung dieses Spielendes (Online-Warteschlange, übersteht den Szenenwechsel).
@@ -789,9 +789,9 @@ func _angriff_online(pfad: String, daten: Dictionary, wertung: int) -> void:
 	_meld_job = job
 	var frei: bool = await _platz_frei("angriff")   # höchstens 3 eigene Angriffe im Pool – sonst wählt der Spieler, welcher weicht
 	if not frei and str(job["hochladen"]) == "offen":
-		_online_hinweis_text("Nicht hochgeladen – deine bisherigen Angriffe bleiben im Pool. Dein Lauf zählt trotzdem für deine Spieler-Elo.")
+		_online_hinweis_text(tr("Nicht hochgeladen – deine bisherigen Angriffe bleiben im Pool. Dein Lauf zählt trotzdem für deine Spieler-Elo."))
 	Online.entscheide(job, frei)
-	await _meldung_abwarten(job, "dein Angriff")
+	await _meldung_abwarten(job, tr("dein Angriff"))
 
 
 ## Verteidigung gegen ein Angriffs-Phantom (oder ein Sieg im normalen Spiel) zu Ende: Bau hochladen, Duell melden.
@@ -809,9 +809,9 @@ func _verteidigung_online(pfad: String, daten: Dictionary) -> void:
 	if pfad != "":
 		frei = await _platz_frei("verteidigung")   # höchstens 3 eigene Verteidigungen im Pool
 		if not frei and str(job["hochladen"]) == "offen":
-			_online_hinweis_text("Nicht hochgeladen – deine bisherigen Verteidigungen bleiben im Pool.")
+			_online_hinweis_text(tr("Nicht hochgeladen – deine bisherigen Verteidigungen bleiben im Pool."))
 	Online.entscheide(job, frei)
-	await _meldung_abwarten(job, "dein Bau")
+	await _meldung_abwarten(job, tr("dein Bau"))
 
 
 ## Wartet auf die Warteschlange und zeigt das Ergebnis auf der Endtafel (die Meldung läuft auch ohne diese Szene).
@@ -844,7 +844,7 @@ func _zeige_meldefehler(job: Dictionary, was: String) -> void:
 		_meldung_abwarten(job, was)
 	kaesten.append({"meldefehler": true, "farbe": _F_ROT, "titel": tr("LAUF NICHT GEMELDET"),
 		"text": tr("Erneut versuchen – der Lauf bleibt gespeichert, solange das Spiel offen ist."),
-		"knopf": [tr("Nochmal"), nochmal]})
+		"knopf": [tr("Nochmal", "melden"), nochmal]})
 	conf["kaesten"] = kaesten
 
 
@@ -856,7 +856,7 @@ func _elo_platz(art: String) -> Dictionary:
 	if art == "verteidigung":
 		if phantom_modus != "verteidigung" or phantom_partie.angriff_pfad == "" or Online.id_von(phantom_partie.angriff_pfad) == "" or not Anfuehrer.ranglistenfaehig(Werte.anfuehrer) or _protokoll.has("code"):
 			return {}
-	return {"label": "DEINE ANGRIFFS-ELO" if art == "angriff" else "DEINE VERTEIDIGUNGS-ELO", "vorher": 1000, "nachher": -1, "hinweis": ""}
+	return {"label": tr("DEINE ANGRIFFS-ELO") if art == "angriff" else tr("DEINE VERTEIDIGUNGS-ELO"), "vorher": 1000, "nachher": -1, "hinweis": ""}
 
 
 ## Nach dem Duell: neue Spieler-Elo holen und auf der Tafel hochzählen lassen (Rückfall: Anzeige weg).
@@ -877,7 +877,7 @@ func _elo_anzeigen(art: String, vor: Dictionary) -> void:
 		await Online.lade_listen()
 		var platz := Online.spieler_platz(art, Profil.id())
 		if platz > 0:
-			hinweis = "Platz %d in der Rangliste" % platz
+			hinweis = tr("Platz %d in der Rangliste") % platz
 	if _tafel != null and _tafel.conf.has("elo"):
 		_tafel.conf["elo"]["vorlaeufig"] = Online.vorlaeufig(spiele)
 		_tafel.elo_setze(roundi(float(vor.get("elo", 1000))), roundi(float(nach.get("elo", 1000))), hinweis)
@@ -926,17 +926,17 @@ func _platz_frei(art: String) -> bool:
 		var teile := datum.split("-")
 		if teile.size() == 3:
 			datum = "%s.%s." % [teile[2], teile[1]]
-		punkte.append(["panzer" if art == "angriff" else "wall", "%d: Elo %d · %d Duelle · vom %s%s" % [i + 1, roundi(float(e.get("elo", 1000))), int(e.get("spiele", 0)), datum, "  (schwächstes)" if i == 0 else ""]])
+		punkte.append(["panzer" if art == "angriff" else "wall", tr("%d: Elo %d · %d Duelle · vom %s%s") % [i + 1, roundi(float(e.get("elo", 1000))), int(e.get("spiele", 0)), datum, tr("  (schwächstes)") if i == 0 else ""]])
 		var id := str(e["id"])
-		knoepfe.append(["Ersetze %d" % (i + 1), func(): _platz_wahl = id; _bestaetigung.visible = false, _F_KUPFER_HELL if i == 0 else _F_LEUCHT])
+		knoepfe.append([tr("Ersetze %d") % (i + 1), func(): _platz_wahl = id; _bestaetigung.visible = false, _F_KUPFER_HELL if i == 0 else _F_LEUCHT])
 	var behalten := func(): _platz_wahl = ""; _bestaetigung.visible = false
-	knoepfe.append(["Behalten", behalten, _F_TEXT])
-	var zeilen: Array = ["Dein neues Phantom nimmt den Platz eines alten ein. Das alte kommt ins Archiv."]
+	knoepfe.append([tr("Behalten"), behalten, _F_TEXT])
+	var zeilen: Array = [tr("Dein neues Phantom nimmt den Platz eines alten ein. Das alte kommt ins Archiv.")]
 	if not ueberzaehlig.is_empty():
-		zeilen.append("Neu: %d Plätze je Art. Deine %d schwächeren älteren Phantome kommen ebenfalls ins Archiv." % [Online.PLAETZE, ueberzaehlig.size()])
+		zeilen.append(tr("Neu: %d Plätze je Art. Deine %d schwächeren älteren Phantome kommen ebenfalls ins Archiv.") % [Online.PLAETZE, ueberzaehlig.size()])
 	(_bestaetigung as EndTafel).zeige({
-		"kicker": "PHANTOM-POOL", "titel": "PLÄTZE VOLL", "titel_farbe": _F_KUPFER_HELL, "rahmen": _F_KUPFER_HELL,
-		"untertitel": "Du hast schon %d %s im Pool. Welches soll weichen?" % [Online.PLAETZE, "Angriffe" if art == "angriff" else "Verteidigungen"],
+		"kicker": tr("PHANTOM-POOL"), "titel": tr("PLÄTZE VOLL"), "titel_farbe": _F_KUPFER_HELL, "rahmen": _F_KUPFER_HELL,
+		"untertitel": tr("Du hast schon %d %s im Pool. Welches soll weichen?") % [Online.PLAETZE, tr("Angriffe") if art == "angriff" else tr("Verteidigungen")],
 		"punkte": punkte, "zeilen": zeilen, "knoepfe": knoepfe, "esc": behalten,
 	})
 	while _platz_wahl == "?":
@@ -949,7 +949,7 @@ func _platz_frei(art: String) -> bool:
 	if _platz_wahl == "":
 		return false
 	if not await Online.archivieren(_platz_wahl):
-		_online_hinweis_text("Der alte Platz ließ sich nicht freimachen – nicht hochgeladen.")
+		_online_hinweis_text(tr("Der alte Platz ließ sich nicht freimachen – nicht hochgeladen."))
 		return false
 	if not ueberzaehlig.is_empty():
 		for e: Dictionary in ueberzaehlig:
@@ -1006,8 +1006,8 @@ func _abbruch_klick() -> void:
 		_zum_menue()
 		return
 	_abbruch_ms = Time.get_ticks_msec()
-	_btn_menue.text = "Abbrechen?"
-	melde(("Test beenden und zurück in den Editor?" if SzenarioEditor.testet else "Partie abbrechen und zurück ins Hauptmenü?") + " Dann nochmal auf den Knopf klicken.", ABRISS_FRIST_MS / 1000.0)
+	_btn_menue.text = tr("Abbrechen?")
+	melde((tr("Test beenden und zurück in den Editor?") if SzenarioEditor.testet else tr("Partie abbrechen und zurück ins Hauptmenü?")) + tr(" Dann nochmal auf den Knopf klicken."), ABRISS_FRIST_MS / 1000.0)
 
 
 func _zum_menue() -> void:
@@ -1029,15 +1029,15 @@ func _zum_menue() -> void:
 func _frage_angriff() -> void:
 	var zurueck := func(): _bestaetigung.visible = false
 	(_bestaetigung as EndTafel).zeige({
-		"kicker": "PHANTOM-MODUS", "titel": "IN DIE OFFENSIVE?", "titel_farbe": _F_KUPFER_HELL, "rahmen": _F_KUPFER_HELL,
-		"untertitel": "Du wechselst die Seite.",
+		"kicker": tr("PHANTOM-MODUS"), "titel": tr("IN DIE OFFENSIVE?"), "titel_farbe": _F_KUPFER_HELL, "rahmen": _F_KUPFER_HELL,
+		"untertitel": tr("Du wechselst die Seite."),
 		"punkte": [
-			["wall", "Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand."],
+			["wall", tr("Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand.")],
 			["panzer", tr("Dein Angriff beginnt in Runde %d – die Verteidigung steht dann schon.") % Phantom.ANGRIFF_AB_RUNDE],
-			["muenze", "Jede Runde ein festes Budget. Im Taktikplaner wählst du Einheiten, Reihenfolge, Pausen und Würfe."],
-			["herz", "Nimm dem Phantom alle %d Leben – oder halte Runde 20 so lange wie möglich. Am Ende gibt es Punkte." % Werte.START_LEBEN]],
-		"zeilen": ["Deine Partie ist gespeichert und steht ab jetzt selbst als Phantom im Pool."],
-		"knoepfe": [["Ja, angreifen", _angriff_bestaetigt, _F_KUPFER_HELL], ["Zurück", zurueck, _F_TEXT]],
+			["muenze", tr("Jede Runde ein festes Budget. Im Taktikplaner wählst du Einheiten, Reihenfolge, Pausen und Würfe.")],
+			["herz", tr("Nimm dem Phantom alle %d Leben – oder halte Runde 20 so lange wie möglich. Am Ende gibt es Punkte.") % Werte.START_LEBEN]],
+		"zeilen": [tr("Deine Partie ist gespeichert und steht ab jetzt selbst als Phantom im Pool.")],
+		"knoepfe": [[tr("Ja, angreifen"), _angriff_bestaetigt, _F_KUPFER_HELL], [tr("Zurück"), zurueck, _F_TEXT]],
 		"esc": zurueck,
 	})
 
@@ -1254,7 +1254,7 @@ const SITZUNG := "user://sitzung.json"
 func _merke_sitzung(abschnitt: String) -> void:
 	if ohne_spuren:
 		return
-	var modus := "Brakk-Modus" if brakk_modus else ("Sandbox" if sandbox else ("Phantom-" + phantom_modus if phantom_modus != "" else ("Tutorial" if tutorial != null else "Normales Spiel")))
+	var modus := "Brakk-Modus" if brakk_modus else ("Sandbox" if sandbox else ("Phantom-" + phantom_modus if phantom_modus != "" else ("Tutorial" if tutorial != null else "Normales Spiel")))   # sprache: fest
 	var datei := FileAccess.open(SITZUNG, FileAccess.WRITE)
 	if datei != null:
 		datei.store_string(JSON.stringify({"modus": modus, "runde": welle, "abschnitt": abschnitt, "zeit": Time.get_datetime_string_from_system()}))
@@ -1365,7 +1365,7 @@ func _lade_zwischenstand() -> void:
 	if not passt:
 		loesche_zwischenstand()
 		_normales_spiel()
-		melde("Der Zwischenstand ließ sich nicht laden – eine neue Partie beginnt.", 6.0)
+		melde(tr("Der Zwischenstand ließ sich nicht laden – eine neue Partie beginnt."), 6.0)
 		return
 	setze_checkpoints(d["checkpoints"])
 	var bz: Array = d["basis"]
@@ -1414,7 +1414,7 @@ func _lade_zwischenstand() -> void:
 	if brakk_modus:
 		_brakk_fortsetzen(d)
 	_speichere_zwischenstand()
-	melde("Partie fortgesetzt: Runde %d." % welle, 5.0)
+	melde(tr("Partie fortgesetzt: Runde %d.") % welle, 5.0)
 
 
 ## Für das Nachspielen: Checkpoints auf die Felder der aufgezeichneten Partie setzen.
@@ -1436,11 +1436,11 @@ func sandbox_basis(art: String) -> void:
 func stelle_basis(art: String) -> void:
 	_setze_basis = art == "klick"
 	if art == "klick":
-		melde("Basis setzen: Klick auf ein freies Feld. Rechtsklick bricht ab.", 6.0)
+		melde(tr("Basis setzen: Klick auf ein freies Feld. Rechtsklick bricht ab."), 6.0)
 		return
 	if art == "fest":
 		if not setze_basis(Werte.BASIS_ZELLE):
-			melde("Der alte Platz der Basis ist bebaut.", 4.0)
+			melde(tr("Der alte Platz der Basis ist bebaut."), 4.0)
 			return
 	else:
 		var felder: Array[Vector2i] = []
@@ -1464,7 +1464,7 @@ func stelle_basis(art: String) -> void:
 				if not nah:
 					felder.append(z)
 		if felder.is_empty():
-			melde("Kein freies Feld für die Basis gefunden.", 4.0)
+			melde(tr("Kein freies Feld für die Basis gefunden."), 4.0)
 			return
 		setze_basis(felder[Zufall.ganz(felder.size())])
 	basis_art = art
@@ -1518,7 +1518,7 @@ func sandbox_anfuehrer(id: String) -> void:
 		_setze_kommandant(z)
 	if _hud != null:
 		_hud.baue_kacheln()   # PliPlop, Truppenturm, MG-Nest und Figur [8] nach dem neuen Anführer
-	melde(tr("Sandbox: Anführer %s.") % Anfuehrer.name(id), 3.0)
+	melde(tr("Sandbox: Anführer %s.") % tr(Anfuehrer.name(id)), 3.0)
 
 
 ## Sandbox: Gegnerweg schon ab Runde 1 durch die Checkpoints (eingenommen werden sie weiter erst ab CHECKPOINTS_AB_WELLE).
@@ -2032,13 +2032,13 @@ func _welle_zu_ende(delta: float) -> void:
 		# Kein Gegner mehr da: Die zugeteilte Truppe bekommt noch etwas Zeit, einen verlorenen Checkpoint zurückzuholen.
 		if _nachspiel < Werte.NACHSPIEL_MAX and _truppe_kann_checkpoint_holen():
 			if _nachspiel == 0.0:
-				melde("Eine Truppe holt den verlorenen Checkpoint zurück ...", 4.0)
+				melde(tr("Eine Truppe holt den verlorenen Checkpoint zurück ..."), 4.0)
 			_nachspiel += delta
 			return
 		if OS.get_environment("TD_CP_LOG") != "" and karte.cp_feind.has(true):
 			var zeilen := []
 			for e in einheiten:
-				zeilen.append("%s%s@%s->%s%s L%d" % [e.daten["name"].substr(0, 4), ["Z", "P", "B", "I"][e.zustand], karte.zelle_bei(e.position), e._marschziel, "*" if ist_einnehmer(e) else "", e.leben])
+				zeilen.append("%s%s@%s->%s%s L%d" % [e.daten["name"].substr(0, 4), ["Z", "P", "B", "I"][e.zustand], karte.zelle_bei(e.position), e._marschziel, "*" if ist_einnehmer(e) else "", e.leben])   # sprache: fest
 			print("ENDE R%d nachspiel=%.1f feind=%s kann=%s | %s" % [welle, _nachspiel, karte.cp_feind, _truppe_kann_checkpoint_holen(), " ".join(zeilen)])
 		_welle_geschafft()
 
@@ -2296,7 +2296,7 @@ func _checkpoints_halten(delta: float) -> void:
 				print("CP R%d t=%.1f  Checkpoint %d zurückerobert" % [welle, _kampf_sek, i + 1])
 			karte.aktualisiere_pfad()
 			brakk_ereignis("cp_zurueck", {"cp": i + 1})
-			melde("Checkpoint %d zurückerobert." % (i + 1), 4.0)
+			melde(tr("Checkpoint %d zurückerobert.") % (i + 1), 4.0)
 
 
 ## Die Gegner haben Checkpoint `i` lange genug gehalten.
@@ -2315,7 +2315,7 @@ func checkpoint_erreicht(i: int) -> void:
 		if is_instance_valid(g) and not g._auf_wall and g._ziel == i:
 			g.plane_neu()   # dieser Checkpoint ist erledigt: direkt weiter zum nächsten
 	brakk_ereignis("cp_verloren", {"cp": i + 1})
-	melde("Checkpoint %d verloren! Die nächste Welle startet dort." % (i + 1), 4.0)
+	melde(tr("Checkpoint %d verloren! Die nächste Welle startet dort.") % (i + 1), 4.0)
 	Ton.spiele(self, "alert")
 
 
@@ -2439,7 +2439,7 @@ func lazarett_rettet(e: Einheit) -> bool:
 			e.leben = e.max_leben * 0.5
 			e.schutz_geben()   # wiederaufgestanden
 			effekte.aufstehen(e.position, Color(Werte.TURMARTEN["heil"]["farbe"]))   # neue Grafik Aufsteh-Blitz mit Kreuz, klassisch die Fläche wie bisher
-			melde("Feldlazarett: %s steht wieder auf." % e.daten["name"], 3.0)
+			melde(tr("Feldlazarett: %s steht wieder auf.") % tr(str(e.daten["name"])), 3.0)
 			return true
 	return false
 
@@ -2610,17 +2610,17 @@ func starte_welle(erzwingen: bool = false) -> void:
 	if phase != Phase.BAU:
 		return
 	if tutorial != null and tutorial.sperrt_welle():
-		melde("Sonde 7: Erst noch den Schritt im Tutorial – oder „Tutorial beenden“.", 3.0)
+		melde(tr("Sonde 7: Erst noch den Schritt im Tutorial – oder „Tutorial beenden“."), 3.0)
 		return
 	if phantom_modus == "angriff":
 		if Werte.welle_aus_plan({"name": "", "trupps": phantom_partie.plaene.get(welle, [])}, welle)["gruppen"].is_empty():
 			_laufband.visible = true
-			melde("Der Taktikplaner ist leer: erst Einheiten auf das Band setzen.", 4.0)
+			melde(tr("Der Taktikplaner ist leer: erst Einheiten auf das Band setzen."), 4.0)
 			return
 		_laufband.visible = false
 		phantom_partie.zuege_in_runde()
 	elif fabriken.is_empty() and herausforderung != "keine_fabriken" and not brakk_modus and not erzwingen:   # in „Keine Fabriken“ und im Brakk-Mode geht es ohne
-		melde("Erst eine Fabrik bauen [1].")
+		melde(tr("Erst eine Fabrik bauen [1]."))
 		return
 	_schild_fuer = Karte.KEINE
 	_schild_start = Karte.KEINE
@@ -2638,11 +2638,11 @@ func starte_welle(erzwingen: bool = false) -> void:
 		# wessen Welle ist das?
 		var banner := phantom_partie.banner(welle)
 		if banner != "":
-			_einblendung.banner(banner, "Phantom-Angriff · Runde %d" % welle, _F_KUPFER_HELL)
+			_einblendung.banner(banner, tr("Phantom-Angriff · Runde %d") % welle, _F_KUPFER_HELL)
 		if not bool(Profil.einstellung("pe_verteidigung", false)):
 			Profil.setze_einstellung("pe_verteidigung", true)
-			melde("Das ist die echte Welle eines anderen Spielers – halte alle Runden, dann steigt deine Elo.", 8.0)
-	_merke_sitzung("Welle")   # Diagnose – brach die Sitzung ab?
+			melde(tr("Das ist die echte Welle eines anderen Spielers – halte alle Runden, dann steigt deine Elo."), 8.0)
+	_merke_sitzung("Welle")   # sprache: fest – Diagnose – brach die Sitzung ab?
 	karte.brut_aktualisieren()   # Brut-Boden: Stand zu Rundenbeginn
 	runde_stats.clear()   # Schadensliste [Tab]: zählt je Runde neu
 	_lazarett_genutzt.clear()
@@ -2688,7 +2688,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 		for b in zonenbauten:
 			if b.art == "wurf" and karte.wurf_mauer(b.zelle) >= Werte.WURF_MAUER_EXTRA:
 				_wurf_schlange.append({"typen": ["hund", "hund", "hund", "hund"], "nach": 0, "wenn": ""})
-				melde("Die Wurf-Schleuder nimmt eure Mauer ins Visier.", 4.0)
+				melde(tr("Die Wurf-Schleuder nimmt eure Mauer ins Visier."), 4.0)
 				break
 	if variante > 0 or welle >= Werte.WELLEN_VARIANTEN_AB:
 		_runden_eintrag()["variante"] = variante
@@ -2765,9 +2765,9 @@ func naechste_welle() -> Dictionary:
 	if order24 != null:
 		return Werte.welle_aus_plan({"name": "Befehl 24", "trupps": []}, 1)   # keine Myriaden-Wellen
 	if phantom_modus == "angriff":
-		return Werte.welle_aus_plan({"name": "Dein Angriff", "trupps": phantom_partie.plaene.get(welle, []), "wurf_frei": true}, welle)
+		return Werte.welle_aus_plan({"name": "Dein Angriff", "trupps": phantom_partie.plaene.get(welle, []), "wurf_frei": true}, welle)   # sprache: fest (Kennung, nicht angezeigt)
 	if phantom_modus == "verteidigung" and not phantom_partie.trupps(welle).is_empty():
-		return Werte.welle_aus_plan({"name": "Angriff von %s" % str(phantom_partie.angriff_phantom.get("spieler", "?")), "trupps": phantom_partie.trupps(welle), "wurf_frei": true}, welle)
+		return Werte.welle_aus_plan({"name": "Angriff von %s" % str(phantom_partie.angriff_phantom.get("spieler", "?")), "trupps": phantom_partie.trupps(welle), "wurf_frei": true}, welle)   # sprache: fest
 	var w := Werte.welle(welle)
 	if brakk_modus and not Werte.KARTE_WELLEN.has(welle):
 		# die Aufstockung des Finales gilt nicht im Brakk-Mode – dort die Welle wie bisher
@@ -2776,7 +2776,7 @@ func naechste_welle() -> Dictionary:
 		w["leben_faktor"] = lf
 	if Werte.KARTE_WELLEN.has(welle):
 		# Szenario mit eigener Welle für diese Runde (Taktikplaner im Szenario-Editor); sonst die entworfene
-		w = Werte.welle_aus_plan({"name": "Welle des Szenarios", "trupps": Werte.KARTE_WELLEN[welle], "wurf_frei": true}, welle)
+		w = Werte.welle_aus_plan({"name": "Welle des Szenarios", "trupps": Werte.KARTE_WELLEN[welle], "wurf_frei": true}, welle)   # sprache: fest
 	elif not endkampf:
 		w = Werte.wellenstil_anwenden(w, welle)   # Wellenstil des Szenarios
 	if elitewellen != null and not Werte.KARTE_WELLEN.has(welle) and elitewellen.typ_der_runde(welle) != "":
@@ -2828,7 +2828,7 @@ func naechste_welle() -> Dictionary:
 	w["jeder"] = []
 	w["wurf"] = []
 	w["wurf_info"] = []
-	w["name"] = "Eigene Welle"
+	w["name"] = "Eigene Welle"   # sprache: fest
 	return w
 
 
@@ -2918,11 +2918,11 @@ func _welle_geschafft() -> void:
 	if paul != null:
 		paul.runde_ende(maxi(0, _leben_vor_runde - leben), _kampf_sek)   # Wette, Sparschwein
 	# Abrechnungskarte statt Meldezeile
-	var posten: Array = [["Rundenbonus", bonus], ["Zinsen", zins]]
+	var posten: Array = [[tr("Rundenbonus"), bonus], [tr("Zinsen"), zins]]
 	if Werte.PRAEMIE_AM_ENDE:
-		posten = [["Beute", int(beute_teil.get("zahlt", 0))], ["Zinsen", zins], ["Rundenbonus", bonus]]   # in der Reihenfolge der Buchung
-	_einblendung.abrechnung("RUNDE %d ÜBERSTANDEN" % welle, posten + [
-		["Checkpoints %d/%d" % [gehalten, karte.checkpoints.size()], cp_bonus], ["Erzadern", erz]])
+		posten = [[tr("Beute"), int(beute_teil.get("zahlt", 0))], [tr("Zinsen"), zins], [tr("Rundenbonus"), bonus]]   # in der Reihenfolge der Buchung
+	_einblendung.abrechnung(tr("RUNDE %d ÜBERSTANDEN") % welle, posten + [
+		[tr("Checkpoints %d/%d") % [gehalten, karte.checkpoints.size()], cp_bonus], [tr("Erzadern"), erz]])
 	_schliesse_runde("geschafft")
 	var zins_text := zins_meldung()
 	if zins_text != "":
@@ -2956,7 +2956,7 @@ func _bauzeit_tick(delta: float) -> void:
 	bauzeit_rest -= delta / maxf(Engine.time_scale, 0.01)
 	if bauzeit_rest <= 0.0:
 		bauzeit_rest = -1.0
-		melde("Die Bauzeit ist um – die Welle kommt.", 3.0)
+		melde(tr("Die Bauzeit ist um – die Welle kommt."), 3.0)
 		starte_welle(true)
 
 
@@ -3018,11 +3018,11 @@ func _starte_gegenangriff() -> void:
 			karte.posten.erase(e.posten_zelle)
 		e.posten_verloren()
 	if angreifer:
-		_einblendung.banner("GEGENANGRIFF!", tr("Dein Schild ist gefallen – die Verteidiger stürmen dein HQ."), _F_ROT)
+		_einblendung.banner(tr("GEGENANGRIFF!"), tr("Dein Schild ist gefallen – die Verteidiger stürmen dein HQ."), _F_ROT)
 		melde(tr("Dein Schild ist gefallen. Dein Plan läuft jetzt in Schleife – halte dein HQ so lange wie möglich oder brich durch."), 12.0)
 	else:
-		_einblendung.banner("GEGENANGRIFF!", "Der Schild ist gefallen – zerstört das HQ der Myriaden.", _F_ROT)
-		melde("Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie)." % (bonus + zins + ausgezahlt), 12.0)
+		_einblendung.banner(tr("GEGENANGRIFF!"), tr("Der Schild ist gefallen – zerstört das HQ der Myriaden."), _F_ROT)
+		melde(tr("Welle abgewehrt: +%d Budget. Der Schild ist gefallen – GEGENANGRIFF! Zerstört das HQ. Gebt euren Truppen einen Fußweg (blaue Linie).") % (bonus + zins + ausgezahlt), 12.0)
 	if zins_meldung() != "":
 		melde(zins_meldung() + "  |  " + _meldung, _meldung_zeit, _meldung_art)
 	Ton.spiele(self, "wellenstart", 0.0, 0.0, "alert")
@@ -3079,7 +3079,7 @@ func _naechste_bauphase() -> void:
 	_auftrag_neu()   # Pauls Aufträge
 	if welle == Werte.WAELLE_AB_WELLE and not sandbox and phantom_modus != "angriff" and herausforderung in ["", "doppelt", "elitewellen"] and Werte.startpaket_waelle(brakk_modus) > 0:
 		freie_waelle = Werte.startpaket_waelle(brakk_modus)   # je Anführer; 7.12. (I1): Irrtürmer nur noch im Brakk-Mode
-		melde("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – oben links siehst du, wie lang er wird." % freie_waelle, 9.0)
+		melde(tr("Erdwälle sind frei: Die ersten %d bekommst du geschenkt. Lenke damit den Gegnerweg um – oben links siehst du, wie lang er wird.") % freie_waelle, 9.0)
 	_nachschub()   # nur mit Economy-Modell
 	if Werte.plan_runde(welle) >= Werte.CHECKPOINTS_AB_WELLE and not karte.cp_aktiv:   # Szenario-Wellen aus dem Pool zählen nach ihrem Plan
 		karte.cp_aktiv = true
@@ -3095,11 +3095,11 @@ func _naechste_bauphase() -> void:
 		if phantom_modus == "angriff":
 			melde(tr("Letzte Runde: Erst läuft deine Welle wie gewohnt. Ist sie abgewehrt, fällt dein Schild und die Verteidiger stürmen dein HQ."), 12.0)
 		elif Werte.ziel() != "gegenangriff":
-			melde("Letzte Runde: Übersteht ihr diese Welle, ist die Partie gewonnen." if Werte.ziel() == "ueberleben" else "Letzte Runde: Übersteht sie und haltet mindestens einen Checkpoint.", 10.0)
+			melde(tr("Letzte Runde: Übersteht ihr diese Welle, ist die Partie gewonnen.") if Werte.ziel() == "ueberleben" else tr("Letzte Runde: Übersteht sie und haltet mindestens einen Checkpoint."), 10.0)
 		else:
 			# Runde 20 in zwei Teilen – erst die Welle ganz normal abwehren (alle in Stellung wie in
 			# Runde 19), danach fällt der Schild und es geht in den Gegenangriff.
-			melde("Letzte Runde: Wehrt zuerst die Welle ab wie gewohnt. Danach fällt der Schild und ihr geht in den Gegenangriff auf das HQ.", 12.0)
+			melde(tr("Letzte Runde: Wehrt zuerst die Welle ab wie gewohnt. Danach fällt der Schild und ihr geht in den Gegenangriff auf das HQ."), 12.0)
 	phase = Phase.BAU
 	karte.brut_aktualisieren()
 	karte.zeige_pfad_kraeftig = true
@@ -3139,7 +3139,7 @@ func _naechste_bauphase() -> void:
 	effekte.leeren()
 	if herausforderung == "mauern_fest":
 		setze_kartenmauern(Werte.MAUERN_FEST, true)   # die fertige Mauer steht zu jeder Bauphase wieder (Erdwälle baut man hier nicht)
-	_merke_sitzung("Bauphase")
+	_merke_sitzung("Bauphase")   # sprache: fest
 	_speichere_zwischenstand()
 	_starte_bauzeit()
 	if brakk_modus and ego == null and hd != null and kommandant != null:
@@ -3285,14 +3285,14 @@ func repariere(z: Vector2i, still: bool = false) -> void:
 		print("REPARIERT R%d %s (%s)" % [welle, z, "Turm" if karte.turm_lahm(z) else "Gebäude"])
 	if karte.turm_lahm(z):
 		karte.turm_schaden.erase(z)
-		melde("Ein Reservepilot hat einen Turm wieder in Gang gebracht.", 3.0)
+		melde(tr("Ein Reservepilot hat einen Turm wieder in Gang gebracht."), 3.0)
 	elif karte.ausgefallen.has(z):
 		for betroffen: Vector2i in [z, karte.paar.get(z, Karte.KEINE)]:
 			if betroffen != Karte.KEINE and karte.feld.has(betroffen):
 				karte.ausgefallen.erase(betroffen)
 				karte.leben[betroffen] = karte.max_leben(karte.feld[betroffen])
 		if not still:
-			melde("Ein Reservepilot hat ein ausgefallenes Gebäude repariert.", 3.0)
+			melde(tr("Ein Reservepilot hat ein ausgefallenes Gebäude repariert."), 3.0)
 	karte.queue_redraw()
 
 
@@ -3405,7 +3405,7 @@ func schalte_zuweisung(fabrik: Vector2i, stellung: Vector2i) -> void:
 			inh.verdraengt()
 	fabriken[fabrik]["stellungen"] = liste
 	_notiere({"a": "zuweisung", "x": fabrik.x, "y": fabrik.y, "sx": stellung.x, "sy": stellung.y})
-	melde("Stellungen dieser Fabrik: %d zugewiesen%s" % [zugewiesen(fabrik).size(), "" if not zugewiesen(fabrik).is_empty() else " – die Truppen wählen wieder frei"], 3.0)
+	melde(tr("Stellungen dieser Fabrik: %d zugewiesen%s") % [zugewiesen(fabrik).size(), "" if not zugewiesen(fabrik).is_empty() else tr(" – die Truppen wählen wieder frei")], 3.0)
 	karte.queue_redraw()
 
 
@@ -3539,7 +3539,7 @@ func zonenbau_zerstoert(b: Zonenbau) -> void:
 	elif b == hq:
 		_gewonnen()
 	else:
-		melde("Schleuder zerstört!", 3.0)
+		melde(tr("Schleuder zerstört!"), 3.0)
 
 
 ## Partie gewonnen – HQ zerstört oder (Szenario) das Spielziel erreicht.
@@ -3614,7 +3614,7 @@ func _szenario_ergebnis(sieg: bool) -> void:
 	var m := 3 if leben >= Werte.START_LEBEN else (2 if leben * 3 >= Werte.START_LEBEN * 2 else 1)
 	if m > int(Profil.einstellung("medaille:" + kname, 0)):
 		Profil.setze_einstellung("medaille:" + kname, m)
-		melde(tr("Neue Bestleistung: %s-Medaille.") % ["Bronze", "Silber", "Gold"][m - 1], 6.0)
+		melde(tr("Neue Bestleistung: %s-Medaille.") % tr(["Bronze", "Silber", "Gold"][m - 1]), 6.0)
 
 
 ## Ziel einer Schleuder: die nächste Truppe in einer Stellung, sonst die nächste Fabrik (als Zelle).
@@ -3726,7 +3726,7 @@ func sprengung_fabrik(g: Gegner, z: Vector2i, ueberlebt := false) -> void:   # `
 	for e in einheiten.duplicate():
 		if is_instance_valid(e) and e.bodentruppe() and e.position.distance_to(mitte) <= radius:
 			e.nimm_schaden(Werte.SPRENGER_TRUPP_SCHADEN)
-	melde(("Ein Pionier hat eine Fabrik lahmgelegt – sie fällt %d Sekunden aus." if ueberlebt else "Ein Sprenger hat eine Fabrik gesprengt – sie fällt %d Sekunden aus.") % int(Werte.SPRENGER_FABRIK_SEK), 4.0)
+	melde((tr("Ein Pionier hat eine Fabrik lahmgelegt – sie fällt %d Sekunden aus.") if ueberlebt else tr("Ein Sprenger hat eine Fabrik gesprengt – sie fällt %d Sekunden aus.")) % int(Werte.SPRENGER_FABRIK_SEK), 4.0)
 
 
 func wurf(von: Zonenbau, ziel: Variant) -> void:
@@ -3876,7 +3876,7 @@ func _mg_bilder_abgleichen() -> void:
 			k.add_child(s)
 			# Punkt über dem Nest – besetzt (cyan) oder leer (dunkel), wie die Werkschutz-Punkte am Truppenturm
 			var p := Sprite2D.new()
-			p.name = "Besetzt"
+			p.name = "Besetzt"   # sprache: fest
 			p.centered = false
 			p.scale = Vector2(3, 3)
 			p.offset = Vector2(-3, -34)
@@ -3983,31 +3983,31 @@ func _quelle_info(quelle: String) -> Dictionary:
 			var z := Vector2i(int(xy[0]), int(xy[1]))
 			if z == Karte.KEINE:
 				var kd := Werte.grafik_daten(Werte.KOMMANDANT)
-				return {"name": kd["name"], "blatt": kd["blatt"], "zelle": kd["zelle"]}
+				return {"name": tr(str(kd["name"])), "blatt": kd["blatt"], "zelle": kd["zelle"]}
 			if karte.turm_art.get(z, "") == "truppen":   # Werkschutz eines Truppenturms
 				var tg: Dictionary = Werte.EINHEITEN["technogunner"]
-				return {"name": "Werkschutz (Truppenturm)", "blatt": tg["blatt"], "zelle": tg["zelle"]}
+				return {"name": tr("Werkschutz (Truppenturm)"), "blatt": tg["blatt"], "zelle": tg["zelle"]}
 			if not fabriken.has(z):
 				return {}
 			var f: Dictionary = fabriken[z]
 			var d: Dictionary = Werte.EINHEITEN[f["typ"]]
-			var name: String = d["name"]
+			var name: String = tr(str(d["name"]))
 			var stufe := int(f.get("stufe", 0))
 			if stufe > 0:
-				name += " · Stufe %d" % stufe
+				name += tr(" · Stufe %d") % stufe
 			var fae := str(f.get("faehigkeit", ""))
 			if fae != "" and not Werte.stufe_3_eintrag(str(f["typ"]), fae).is_empty():
-				name += " · " + str(Werte.stufe_3_eintrag(str(f["typ"]), fae)["name"])
+				name += " · " + tr(str(Werte.stufe_3_eintrag(str(f["typ"]), fae)["name"]))
 			return {"name": name, "blatt": d["blatt"], "zelle": d["zelle"]}
 		"figur":   # Figur Sonde 7 / Irrtürmer
 			var fd: Dictionary = Werte.FIGUREN.get(teile[1], Werte.KOMMANDANT)
-			return {"name": fd["name"], "blatt": fd["blatt"], "zelle": fd["zelle"]}
+			return {"name": tr(str(fd["name"])), "blatt": fd["blatt"], "zelle": fd["zelle"]}
 		"turm":
 			var art: Dictionary = Werte.TURMARTEN.get(teile[1], Werte.TURMARTEN["geschuetz"])
-			return {"name": art["name"] + " (alle)", "farbe": art["farbe"]}
+			return {"name": tr(str(art["name"])) + tr(" (alle)"), "farbe": art["farbe"]}
 		"batterie":
 			var bd := Werte.grafik_daten(Werte.BATTERIE)
-			return {"name": "Batterie", "blatt": bd["blatt"], "zelle": bd["zelle"]}
+			return {"name": tr("Batterie"), "blatt": bd["blatt"], "zelle": bd["zelle"]}
 	return {"name": quelle}
 
 
@@ -4186,13 +4186,13 @@ func _ego_umschalten() -> void:
 		ego.beenden()
 		return
 	if not brakk_modus:
-		melde("Die Ego-Sicht gibt es im Brakk-Modus (Startmenü).", 4.0)
+		melde(tr("Die Ego-Sicht gibt es im Brakk-Modus (Startmenü)."), 4.0)
 		return
 	if hd == null:
-		melde("Die Ego-Sicht gibt es nur in der Grafik HD-2D.", 4.0)
+		melde(tr("Die Ego-Sicht gibt es nur in der Grafik HD-2D."), 4.0)
 		return
 	if kommandant == null or kommandant.gefallen:
-		melde("Stelle zuerst Brakk aufs Feld [8].", 4.0)
+		melde(tr("Stelle zuerst Brakk aufs Feld [8]."), 4.0)
 		return
 	if phantom_modus == "angriff":
 		return
@@ -4233,12 +4233,12 @@ func stelle_klonmaschine(z: Vector2i) -> String:
 		return ""
 	if kommandant.klon_genutzt:
 		if brakk_modus:
-			return "Die Klonmaschine gibt es nur einmal pro Runde."
+			return tr("Die Klonmaschine gibt es nur einmal pro Runde.")
 		if kommandant.klon_rest == 1:
 			return tr("Die Klonmaschine lädt noch: bereit in 1 Runde.")
 		return tr("Die Klonmaschine lädt noch: bereit in %d Runden.") % kommandant.klon_rest
 	if not karte.ist_begehbar(z) or z.x < Werte.ZONE_SPALTEN or not karte.in_karte(z):
-		return "Die Klonmaschine braucht ein freies Feld."
+		return tr("Die Klonmaschine braucht ein freies Feld.")
 	kommandant.klon_genutzt = true
 	klonmaschine = Klonmaschine.new()
 	klonmaschine.spiel = self
@@ -4249,7 +4249,7 @@ func stelle_klonmaschine(z: Vector2i) -> String:
 	_notiere({"a": "klon", "x": z.x, "y": z.y})
 	if order24 != null:
 		order24.brakk_gewohnheit("klon")   # Angewohnheiten zählen
-	return "Klonmaschine steht: Wer hindurchgeht, wird einmal geklont – deine Truppen, aber auch Gegner."
+	return tr("Klonmaschine steht: Wer hindurchgeht, wird einmal geklont – deine Truppen, aber auch Gegner.")
 
 
 ## Klone aus der Klonmaschine: mit dem aktuellen Leben des Originals.
@@ -4316,20 +4316,20 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 		g.mache_elite()
 		if _trupp.is_empty():
 			# Elite-Trupp mit Ansage (20.11.: nur in Werte.BRAKK_ELITE_RUNDEN)
-			_einblendung.banner("ELITE-TRUPP", "Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen.", Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+			_einblendung.banner(tr("ELITE-TRUPP"), tr("Ein verstärkter Trupp greift an – mehr Leben, mehr Schaden, Treffer streifen."), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
 			Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # eigener Klang, Ansage mit Vorlauf
 	# Myriaden-Elite im normalen Spiel – Aussehen wie im Brakk-Modus classic, dazu eine Fähigkeit
 	if not brakk_modus and not _eliten.is_empty() and str(_eliten[0]) == typ and not _elite_gesetzt:
 		_elite_gesetzt = true
 		g.mache_elite()
 		g.faehigkeit = str(Werte.ELITE_FAEHIGKEIT.get(typ, ""))
-		var name := str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite"))
-		_einblendung.banner("ELITE: %s" % name.to_upper(), str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), "")).trim_prefix("Elite voraus: %s. " % name), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+		var name := tr(str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite")))
+		_einblendung.banner(tr("ELITE: %s") % name.to_upper(), tr(str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), ""))).trim_prefix(tr("Elite voraus: %s. ") % name), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
 		Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # eigener Klang, Ansage mit Vorlauf
 	if typ == "fahne":
 		Ton.am_ort(self, "fahne_signal", g.position)
 	if typ == "sprenger":
-		melde("Sprenger unterwegs! Sein Ziel blinkt orange.", 4.0)
+		melde(tr("Sprenger unterwegs! Sein Ziel blinkt orange."), 4.0)
 	elitewellen.bei_spawn(g)   # Special des Akts
 	return g
 
@@ -4392,7 +4392,7 @@ func sprengung(g: Gegner, wall: Vector2i, ueberlebt := false) -> void:   # `uebe
 	if karte.panzer.has(wall) and g.faehigkeit == "bohrer":
 		karte.panzer.erase(wall)   # Elite „Bohrer“ – der Panzer hält ihn nicht auf, die Sprengung geht weiter
 		effekte.flaeche(mitte, 30.0, Color("ffb347"))
-		melde("Der Bohrer hat die Panzerung durchschlagen!", 3.0)
+		melde(tr("Der Bohrer hat die Panzerung durchschlagen!"), 3.0)
 	if karte.panzer.has(wall):
 		# Gepanzert: Die Sprengung reißt nur die Panzerung weg, der Erdwall bleibt stehen.
 		if not ueberlebt:
@@ -4402,7 +4402,7 @@ func sprengung(g: Gegner, wall: Vector2i, ueberlebt := false) -> void:   # `uebe
 		brakk_ereignis("panzer_haelt", {"x": wall.x, "y": wall.y})
 		karte.queue_redraw()
 		effekte.flaeche(mitte, 30.0, Color("d8dee9"))
-		melde("Die Panzerung hat einen Sprenger abgefangen – der Erdwall steht noch.", 3.0)
+		melde(tr("Die Panzerung hat einen Sprenger abgefangen – der Erdwall steht noch."), 3.0)
 		return
 	var reihe := karte.sprengt_reihe(wall, karte.zelle_bei(g.position))
 	if not ueberlebt:
@@ -4418,9 +4418,9 @@ func sprengung(g: Gegner, wall: Vector2i, ueberlebt := false) -> void:   # `uebe
 			effekte.linie(m2, m2 + Vector2.RIGHT.rotated(TAU * i / 8.0) * 44.0, Color("ffb347"))
 		karte.schade(hinter, 100000.0)
 	if reihe.is_empty():
-		melde("Ein Sprenger hat einen Erdwall gesprengt!", 3.0)
+		melde(tr("Ein Sprenger hat einen Erdwall gesprengt!"), 3.0)
 	else:
-		melde("Ein Sprenger hat %d Erdwälle hintereinander gesprengt!" % (reihe.size() + 1), 3.0)
+		melde(tr("Ein Sprenger hat %d Erdwälle hintereinander gesprengt!") % (reihe.size() + 1), 3.0)
 
 
 ## Ein Belagerungsturm setzt eine Myr-Drohne auf den Wall.
@@ -4504,7 +4504,7 @@ func gegner_am_ziel(g: Gegner) -> void:
 	if g.boss:
 		leben = 0   # Elitewellen – kommt der Boss durch, ist die Partie verloren
 		elitewellen.boss = null
-		melde("Der Boss ist durchgebrochen!", 6.0)
+		melde(tr("Der Boss ist durchgebrochen!"), 6.0)
 	if paul != null:
 		paul.einbruch(g)   # Plünderung; 9.12.: gepfändete Gegner plündern nicht
 	if ego != null:
@@ -4564,9 +4564,9 @@ func _bei_ausfall(zelle: Vector2i, typ: int) -> void:
 	if endkampf:
 		# Letzte Runde: sie hat kein Ende – ausgefallene Gebäude laufen nach kurzer Zeit von selbst wieder an.
 		_ausfall_zeit[zelle] = Werte.SPRENGER_FABRIK_SEK
-		melde("Eine %s ist ausgefallen – sie läuft in %d Sekunden wieder an." % ["Batterie" if typ == Karte.BATTERIE else "Fabrik", int(Werte.SPRENGER_FABRIK_SEK)], 3.0)
+		melde(tr("Eine %s ist ausgefallen – sie läuft in %d Sekunden wieder an.") % [tr("Batterie") if typ == Karte.BATTERIE else tr("Fabrik"), int(Werte.SPRENGER_FABRIK_SEK)], 3.0)
 		return
-	melde("Eine %s ist ausgefallen – sie arbeitet erst nächste Runde wieder." % ("Batterie" if typ == Karte.BATTERIE else "Fabrik"), 4.0)
+	melde(tr("Eine %s ist ausgefallen – sie arbeitet erst nächste Runde wieder.") % (tr("Batterie") if typ == Karte.BATTERIE else tr("Fabrik")), 4.0)
 
 
 func _bei_zerstoert(zelle: Vector2i, typ: int) -> void:
@@ -4574,12 +4574,12 @@ func _bei_zerstoert(zelle: Vector2i, typ: int) -> void:
 		_schliesse_fabrikmenue()
 	if typ == Karte.FABRIK:
 		fabriken.erase(zelle)
-		melde("Eine Fabrik wurde zerstört!", 3.0)
+		melde(tr("Eine Fabrik wurde zerstört!"), 3.0)
 	turmfeuer.abkling.erase(zelle)
 	if typ == Karte.WALL:
 		for t: Vector2i in karte.ausbau:
 			if karte.ausbau[t] == Karte.TURM and (karte.stuetzen.get(t, []) as Array).size() < karte.turm_noetig(t):
-				melde("Ein Turm hat eine Stütze verloren und schweigt, bis der Erdwall wieder steht.", 4.0)
+				melde(tr("Ein Turm hat eine Stütze verloren und schweigt, bis der Erdwall wieder steht."), 4.0)
 				break
 	for e in einheiten:
 		if e.posten_zelle == zelle:
@@ -4718,73 +4718,73 @@ func bau_hindernis(z: Vector2i, typ: int) -> String:
 	if typ == Karte.TURM and turm_wunsch != "":
 		return wunsch_hindernis(z)
 	if typ == Karte.TURM and brakk_turmwahl_an() and brakk_turm_wahl == "generator" and werkzeug == Karte.TURM and karte.inhalt(z) != Karte.FREI:
-		return "Schildgenerator: auf ein freies Feld in einer Zitadelle (Ring aus Erdwällen)."   # keine Form entscheidet mehr
+		return tr("Schildgenerator: auf ein freies Feld in einer Zitadelle (Ring aus Erdwällen).")   # keine Form entscheidet mehr
 	typ = bautyp(z, typ)
 	if paul != null and paul.belegt(z) and typ != Karte.WALL:
 		return tr("Dort steht ein Bau aus Pauls Laden.")
 	if typ == Karte.TURM and karte.ausbau.get(z, Karte.FREI) != Karte.TURM and karte.turm_form(z) == "pliplop" and Werte.pliplop_preis(pliplop_zahl()) < 0:
 		return tr("Höchstens %d PliPlops.") % Werte.PLIPLOP_MAX
 	if phantom_modus == "angriff":
-		return "Im Angriff baut der Verteidiger. Du planst die Welle im Taktikplaner [L]."
+		return tr("Im Angriff baut der Verteidiger. Du planst die Welle im Taktikplaner [L].")
 	if typ == Karte.KOMMANDANT:
 		if herausforderung_sperrt(typ) != "":   # Slot [8] je Anführer (und von der Karte gesperrt)
 			return herausforderung_sperrt(typ)
 		if kommandant != null:
-			return "Brakk ist schon im Spiel – es gibt ihn nur einmal." if kommandant.kit == null else tr("Die Figur ist schon im Spiel – es gibt sie nur einmal.")
+			return tr("Brakk ist schon im Spiel – es gibt ihn nur einmal.") if kommandant.kit == null else tr("Die Figur ist schon im Spiel – es gibt sie nur einmal.")
 		if phase != Phase.BAU:
-			return "Brakk kommt zwischen den Wellen aufs Feld."
+			return tr("Brakk kommt zwischen den Wellen aufs Feld.")
 		if not karte.ist_begehbar(z) or not karte.in_karte(z) or z.x < Werte.ZONE_SPALTEN:
-			return "Brakk braucht ein freies Feld."
+			return tr("Brakk braucht ein freies Feld.")
 		if budget < kosten(typ):
-			return "Nicht genug Budget."
+			return tr("Nicht genug Budget.")
 		return ""
 	if phase == Phase.KAMPF and endkampf and typ != Karte.STELLUNG:
 		# Letzte Runde: alles außer Erdwällen darf auch während des Gegenangriffs gebaut werden.
 		if typ == Karte.WALL:
-			return "In der letzten Runde gibt es keine neuen Erdwälle – sonst wären die Sprenger wertlos."
+			return tr("In der letzten Runde gibt es keine neuen Erdwälle – sonst wären die Sprenger wertlos.")
 	elif phase == Phase.KAMPF:
 		# Während der Welle gehen nur Stellungen – und nur dort, wo gerade kein Gegner in der Nähe ist.
 		if typ != Karte.STELLUNG:
-			return "Während der Welle gehen nur Stellungen [3] und das Umstellen von Fabriken."
+			return tr("Während der Welle gehen nur Stellungen [3] und das Umstellen von Fabriken.")
 		if not ist_ruhig(karte.mitte(z), Werte.STELLUNG_BAU_RUHE * Werte.ZELLE):
-			return "Zu nah am Gegner für eine neue Stellung."
+			return tr("Zu nah am Gegner für eine neue Stellung.")
 	elif phase != Phase.BAU:
-		return "Gebaut wird zwischen den Wellen."
+		return tr("Gebaut wird zwischen den Wellen.")
 	if typ != Karte.FABRIK and not alles_frei():
-		return "Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE
+		return tr("Erdwälle gibt es ab Welle %d.") % Werte.WAELLE_AB_WELLE
 	var sperre := herausforderung_sperrt(typ)
 	if sperre != "":
 		return sperre
 	if typ == Karte.GENERATOR:
 		var hof := karte.hof_von(z)
 		if hof.is_empty():
-			return "Turm auf freiem Feld = Schildgenerator: nur in einer Zitadelle (2–%d Felder innen, rundum von Erdwällen eingeschlossen)." % Werte.HOF_MAX
+			return tr("Turm auf freiem Feld = Schildgenerator: nur in einer Zitadelle (2–%d Felder innen, rundum von Erdwällen eingeschlossen).") % Werte.HOF_MAX
 		if not karte.ist_frei(z):
-			return "Der Generator braucht ein freies Feld in der Zitadelle."
+			return tr("Der Generator braucht ein freies Feld in der Zitadelle.")
 		if Werte.zitadelle_stufe(hof.size()) >= 3 and welle < Werte.ZITADELLE_III_AB_WELLE and not sandbox:
-			return "Zitadelle III (mehr als %d Felder innen) erst ab Welle %d." % [Werte.ZITADELLE_STUFEN[1], Werte.ZITADELLE_III_AB_WELLE]
+			return tr("Zitadelle III (mehr als %d Felder innen) erst ab Welle %d.") % [Werte.ZITADELLE_STUFEN[1], Werte.ZITADELLE_III_AB_WELLE]
 		for c: Vector2i in hof:
 			if karte.inhalt(c) == Karte.GENERATOR:
-				return "In dieser Zitadelle steht schon ein Schildgenerator."
+				return tr("In dieser Zitadelle steht schon ein Schildgenerator.")
 	elif typ == Karte.PANZER:
 		if karte.inhalt(z) != Karte.WALL:
-			return "Panzerung geht nur auf einem Erdwall."
+			return tr("Panzerung geht nur auf einem Erdwall.")
 		if karte.panzer.has(z):
-			return "Dieser Erdwall ist schon gepanzert."
+			return tr("Dieser Erdwall ist schon gepanzert.")
 	elif _ist_ausbau(typ):
 		var grund := karte.ausbau_hindernis(z, typ)
 		if grund != "":
 			return grund
 	elif not karte.ist_bebaubar(z):
-		return "Hier ist kein Platz." if not Werte.BODEN_UNBEBAUBAR.has(str(karte.boden.get(z, ""))) else "Auf %s wird nicht gebaut." % ("einer Brücke" if karte.boden[z] == "bruecke" else ("Sumpf" if karte.boden[z] == "sumpf" else "Waldboden"))
+		return tr("Hier ist kein Platz.") if not Werte.BODEN_UNBEBAUBAR.has(str(karte.boden.get(z, ""))) else tr("Auf %s wird nicht gebaut.") % (tr("einer Brücke") if karte.boden[z] == "bruecke" else (tr("Sumpf") if karte.boden[z] == "sumpf" else tr("Waldboden")))
 	elif karte.boden.get(z, "") == "ruine" and typ != Karte.WALL:
-		return "Auf einer Ruine geht nur ein Erdwall (für %d)." % Werte.RUINE_KOSTEN_WALL
+		return tr("Auf einer Ruine geht nur ein Erdwall (für %d).") % Werte.RUINE_KOSTEN_WALL
 	elif typ == Karte.BATTERIE and not karte.ist_bebaubar(partner_feld(z)):
-		return "Kein Platz für die Pilotenfabrik daneben – mit [T] drehen."
+		return tr("Kein Platz für die Pilotenfabrik daneben – mit [T] drehen.")
 	elif typ == Karte.BATTERIE and teil_feld(z) != Karte.KEINE and not karte.ist_bebaubar(teil_feld(z)):
-		return "Kein Platz – die Batterie braucht zwei Felder und eins für die Pilotenfabrik. Mit [T] drehen."
+		return tr("Kein Platz – die Batterie braucht zwei Felder und eins für die Pilotenfabrik. Mit [T] drehen.")
 	if budget < kosten_bei(z, typ):
-		return "Nicht genug Budget."
+		return tr("Nicht genug Budget.")
 	return ""
 
 
@@ -4844,14 +4844,14 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		werkzeug = Karte.FREI
 		if kommandant.kit != null:   # Figur Sonde 7 / Irrtürmer – kein Brakk-Erfolg
 			if not still:
-				melde(tr("%s handelt selbst. Anklicken = steuern: [WASD] bewegen, [Q] [E] [R] Fähigkeiten.") % str(kommandant.daten["name"]), 9.0)
+				melde(tr("%s handelt selbst. Anklicken = steuern: [WASD] bewegen, [Q] [E] [R] Fähigkeiten.") % tr(str(kommandant.daten["name"])), 9.0)
 			return true
 		if not still and not brakk_modus and not sandbox and not Profil.brakk_modus_frei():
 			erfolg("aufgestellt")   # schaltet den Brakk-Mode im Startmenü frei
 			if Profil.brakk_modus_frei():
-				Erfolge.einblendung("Brakk-Modus freigeschaltet – im Startmenü", "", "brakk")
+				Erfolge.einblendung("Brakk-Modus freigeschaltet – im Startmenü", "", "brakk")   # sprache: fest (erfolge.gd übersetzt, Ton über „freigeschaltet“)
 		if not still:
-			melde("Kommandant Brakk handelt selbst. Anklicken = steuern: [WASD] bewegen · [Q] Sammeln, nochmal [Q] Losschlagen · [E] auf den Wall/herunter · [R] Klonmaschine. [Esc] oder Klick ins Leere lässt ihn los.", 9.0)
+			melde(tr("Kommandant Brakk handelt selbst. Anklicken = steuern: [WASD] bewegen · [Q] Sammeln, nochmal [Q] Losschlagen · [E] auf den Wall/herunter · [R] Klonmaschine. [Esc] oder Klick ins Leere lässt ihn los."), 9.0)
 		return true
 	if typ == Karte.PANZER:
 		karte.panzer[z] = true
@@ -4863,7 +4863,7 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		if _hud:
 			_hud.formvorlage = ""   # gebaut – die Vorlage verschwindet wieder
 		if not still:
-			melde("Schildgenerator: Die Kuppel deckt den ganzen Ring. Truppen darunter nehmen 40 % weniger Schaden, Steine und Rauch prallen ab.", 6.0)
+			melde(tr("Schildgenerator: Die Kuppel deckt den ganzen Ring. Truppen darunter nehmen 40 % weniger Schaden, Steine und Rauch prallen ab."), 6.0)
 		return true
 	if typ == Karte.MAGNET:
 		var r := PAAR_RICHTUNGEN[_paar_richtung]
@@ -4884,7 +4884,7 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 			_hud.formvorlage = ""   # gebaut – die Vorlage verschwindet wieder
 		if typ == Karte.TURM and not still:
 			var art: Dictionary = Werte.TURMARTEN[karte.turm_art[z]]
-			melde("%s (%s): %s" % [art["name"], art["form"], art["text"]], 5.0)
+			melde("%s (%s): %s" % [tr(str(art["name"])), tr(str(art["form"])), tr(str(art["text"]))], 5.0)
 		return true
 	karte.setze(z, typ)
 	if typ == Karte.FABRIK:
@@ -5018,19 +5018,19 @@ func reisse_ab(z: Vector2i) -> bool:
 ## Brakk-Mode – warum Abbauen / Zurücknehmen gerade nicht geht ("" = es geht).
 func brakk_abbau_grund() -> String:
 	if order24 != null:
-		return "In Befehl 24 gehören die Bauten dem Feind."
+		return tr("In Befehl 24 gehören die Bauten dem Feind.")
 	if phantom_modus == "angriff":
-		return "Der Bau gehört dem Phantom."
+		return tr("Der Bau gehört dem Phantom.")
 	if phase != Phase.BAU:
-		return "Abbauen nur in der Bauphase."
+		return tr("Abbauen nur in der Bauphase.")
 	return ""
 
 
 func abbau_name(z: Vector2i) -> String:
 	var war: int = karte.inhalt(z)
 	if karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
-		return "Turm"
-	return "Schildgenerator" if war == Karte.GENERATOR else ("Batterie" if karte.paar.has(z) else ("Fabrik" if war == Karte.FABRIK else "Erdwall"))
+		return tr("Turm")
+	return tr("Schildgenerator") if war == Karte.GENERATOR else (tr("Batterie") if karte.paar.has(z) else (tr("Fabrik") if war == Karte.FABRIK else tr("Erdwall")))
 
 
 ## Brakk-Mode – Bauwerk abbauen (Menü-Knopf nach Rückfrage, [Entf] gehalten). Erstattung und Regeln wie im
@@ -5046,7 +5046,7 @@ func brakk_abbauen(z: Vector2i) -> bool:
 	var zurueck := erstattung(z)
 	if not reisse_ab(z):
 		return false
-	melde("Abgebaut: %s (+%d)" % [name, zurueck], 2.5, "geld")
+	melde(tr("Abgebaut: %s (+%d)") % [name, zurueck], 2.5, "geld")
 	return true
 
 
@@ -5054,7 +5054,7 @@ func brakk_abbauen(z: Vector2i) -> bool:
 func nimm_bau_zurueck() -> bool:
 	var grund := brakk_abbau_grund()
 	if grund != "":
-		melde(grund.replace("Abbauen", "Zurücknehmen"), 2.0)
+		melde(grund.replace(tr("Abbauen"), tr("Zurücknehmen")), 2.0)
 		return false
 	while not _bau_stapel.is_empty():
 		var e: Dictionary = _bau_stapel.pop_back()
@@ -5069,7 +5069,7 @@ func nimm_bau_zurueck() -> bool:
 				(_bezahlt[z] as Dictionary).erase("panzer")
 			budget += b
 			karte.queue_redraw()
-			melde("Zurückgenommen: Panzerung (+%d)" % b, 2.5, "geld")
+			melde(tr("Zurückgenommen: Panzerung (+%d)") % b, 2.5, "geld")
 			return true
 		if karte.inhalt(z) != typ:
 			continue   # inzwischen abgerissen oder zerstört
@@ -5081,9 +5081,9 @@ func nimm_bau_zurueck() -> bool:
 			elif typ == Karte.FABRIK:
 				gratis_fabriken += 1
 		if reisse_ab(z):
-			melde("Zurückgenommen: %s (+%d)" % [name, zurueck], 2.5, "geld")
+			melde(tr("Zurückgenommen: %s (+%d)") % [name, zurueck], 2.5, "geld")
 			return true
-	melde("Nichts zum Zurücknehmen in dieser Bauphase.", 2.0)
+	melde(tr("Nichts zum Zurücknehmen in dieser Bauphase."), 2.0)
 	return false
 
 
@@ -5094,15 +5094,15 @@ func _rechtsklick_abriss(z: Vector2i) -> bool:
 	if phantom_modus == "angriff" or phase != Phase.BAU or karte.inhalt(z) == Karte.FREI:
 		return false
 	if karte.fest.has(z):
-		melde("Diese Mauer gehört zur Karte – abreißen geht nicht, ausbauen schon.", 3.0)
+		melde(tr("Diese Mauer gehört zur Karte – abreißen geht nicht, ausbauen schon."), 3.0)
 		return false
 	var war: int = karte.inhalt(z)
 	var teuer: bool = war == Karte.FABRIK or war == Karte.BATTERIE or war == Karte.GENERATOR or karte.ausbau.get(z, Karte.FREI) == Karte.TURM
 	if teuer and (_abriss_merk != z or Time.get_ticks_msec() - _abriss_ms > ABRISS_FRIST_MS):
 		_abriss_merk = z
 		_abriss_ms = Time.get_ticks_msec()
-		var name := "Turm" if war == Karte.WALL else ("Schildgenerator" if war == Karte.GENERATOR else ("Batterie" if karte.paar.has(z) else "Fabrik"))
-		melde("%s abreißen? Nochmal rechts klicken (+%d Budget zurück)." % [name, erstattung(z)], ABRISS_FRIST_MS / 1000.0, "warnung")   # rot statt gold
+		var name := tr("Turm") if war == Karte.WALL else (tr("Schildgenerator") if war == Karte.GENERATOR else (tr("Batterie") if karte.paar.has(z) else tr("Fabrik")))
+		melde(tr("%s abreißen? Nochmal rechts klicken (+%d Budget zurück).") % [name, erstattung(z)], ABRISS_FRIST_MS / 1000.0, "warnung")   # rot statt gold
 		return true
 	return reisse_ab(z)
 
@@ -5131,18 +5131,18 @@ func _waehle_aus(maus: Vector2, z: Vector2i) -> bool:
 		if _auswahl == kommandant and kommandant.kit != null:
 			melde(kommandant.kit.steuer_text(), 5.0)
 		elif _auswahl == kommandant:
-			melde("Brakk gesteuert: [WASD] bewegen · [Q] Sammeln/Losschlagen · [E] Klettern · [R] Klonmaschine%s. [Esc] oder Klick ins Leere: er handelt wieder selbst." % _klon_zusatz(), 5.0)
+			melde(tr("Brakk gesteuert: [WASD] bewegen · [Q] Sammeln/Losschlagen · [E] Klettern · [R] Klonmaschine%s. [Esc] oder Klick ins Leere: er handelt wieder selbst.") % _klon_zusatz(), 5.0)
 		elif d.has("info"):
-			melde(d["info"], 4.0)
+			melde(tr(str(d["info"])), 4.0)
 		else:
-			melde("%s: Reichweite %s%s, Schaden %s alle %s s." % [d["name"], d["reichweite"], " (+%s in der Stellung)" % Werte.stellung_bonus(d), d["schaden"], d["abklingzeit"]], 4.0)
+			melde(tr("%s: Reichweite %s%s, Schaden %s alle %s s.") % [tr(str(d["name"])), d["reichweite"], tr(" (+%s in der Stellung)") % Werte.stellung_bonus(d), d["schaden"], d["abklingzeit"]], 4.0)
 		if namhaft.info(_auswahl) != "":
 			melde(namhaft.info(_auswahl), 5.0)   # Name, Marken, Fabrik
 		return true
 	if karte.ausbau.has(z) or karte.inhalt(z) == Karte.BATTERIE:
 		karte.auswahl = z
 		if karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG:
-			melde("Stellung: innerer Kreis = Technogunner, äußerer = Scharfschütze. Rot = von hier nicht zu treffen.", 5.0)
+			melde(tr("Stellung: innerer Kreis = Technogunner, äußerer = Scharfschütze. Rot = von hier nicht zu treffen."), 5.0)
 		return true
 	return false
 
@@ -5177,7 +5177,7 @@ func stelle_um(z: Vector2i, neu: String) -> void:
 	if phase == Phase.ENDE or not fabriken.has(z) or karte.paar.has(z):
 		return
 	if int(fabriken[z].get("stufe", 0)) >= 1:
-		melde("Diese Fabrik ist spezialisiert und bleibt bei ihrer Truppe.", 3.0)
+		melde(tr("Diese Fabrik ist spezialisiert und bleibt bei ihrer Truppe."), 3.0)
 		return
 	if fabriken[z]["typ"] == neu or not Werte.FABRIK_EINHEITEN.has(neu):
 		return
@@ -5189,13 +5189,13 @@ func stelle_um(z: Vector2i, neu: String) -> void:
 	_notiere(eintrag)
 	var d: Dictionary = Werte.EINHEITEN[neu]
 	if phase == Phase.KAMPF:
-		melde("Umgestellt auf %s. Gilt für die nächste Einheit, die diese Fabrik baut." % d["name"], 4.0)
+		melde(tr("Umgestellt auf %s. Gilt für die nächste Einheit, die diese Fabrik baut.") % tr(str(d["name"])), 4.0)
 		return
 	if d.has("info"):
-		melde("Diese Fabrik bildet jetzt aus: " + d["info"], 5.0)
+		melde(tr("Diese Fabrik bildet jetzt aus: ") + tr(str(d["info"])), 5.0)
 	else:
 		var stoss: int = (d.get("schuss_bilder", [0]) as Array).size()
-		melde("Diese Fabrik baut jetzt: %s (Reichweite %s, Schaden %s%s alle %s s)." % [d["name"], d["reichweite"], ("%d × " % stoss) if stoss > 1 else "", d["schaden"], d["abklingzeit"]], 4.0)
+		melde(tr("Diese Fabrik baut jetzt: %s (Reichweite %s, Schaden %s%s alle %s s).") % [tr(str(d["name"])), d["reichweite"], ("%d × " % stoss) if stoss > 1 else "", d["schaden"], d["abklingzeit"]], 4.0)
 
 
 ## Nächste Ausbaustufe einer Fabrik kaufen (nur in der Bauphase). Für Stufe 3 gehört die gewählte Fähigkeit dazu.
@@ -5231,7 +5231,7 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		return false
 	var preis: int = Werte.preis_direkt_stufe_2() if direkt else preise[stufe]
 	if budget < preis:
-		melde("Nicht genug Budget.")
+		melde(tr("Nicht genug Budget."))
 		return false
 	_merke_bezahlt(z, "stufen", preis)
 	if direkt:
@@ -5248,7 +5248,7 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		eintrag["faehigkeit"] = faehigkeit
 		_notiere(eintrag)
 		var f3: Dictionary = Werte.stufe_3_eintrag(fabrik_typ, faehigkeit)
-		melde("%s Stufe 3 – %s: %s" % [d["name"], f3["name"], f3["text"]], 6.0)
+		melde(tr("%s Stufe 3 – %s: %s") % [tr(str(d["name"])), tr(str(f3["name"])), tr(str(f3["text"]))], 6.0)
 		return true
 	if waehlt_2:
 		fabriken[z]["wahl2"] = faehigkeit
@@ -5259,13 +5259,13 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		return true
 	_notiere(eintrag)
 	if stufe == 3:
-		melde("%s Stufe 4 – Elite: %s." % [d["name"], Werte.elite_text()], 5.0)   # Text aus den Werten
+		melde(tr("%s Stufe 4 – Elite: %s.") % [tr(str(d["name"])), Werte.elite_text()], 5.0)   # Text aus den Werten
 	elif direkt:
-		melde("%s gleich auf Stufe 2: %s." % [d["name"], Werte.STUFE_2[fabriken[z]["typ"]]["text"]], 5.0)   # Sonde 7
+		melde(tr("%s gleich auf Stufe 2: %s.") % [tr(str(d["name"])), tr(str(Werte.STUFE_2[fabriken[z]["typ"]]["text"]))], 5.0)   # Sonde 7
 	elif stufe == 0:
-		melde("Spezialisiert auf %s: hält jetzt drei Truppen und bleibt bei dieser Truppe." % d["name"], 4.0)
+		melde(tr("Spezialisiert auf %s: hält jetzt drei Truppen und bleibt bei dieser Truppe.") % tr(str(d["name"])), 4.0)
 	else:
-		melde("%s Stufe 2: %s." % [d["name"], Werte.STUFE_2[fabriken[z]["typ"]]["text"]], 5.0)
+		melde(tr("%s Stufe 2: %s.") % [tr(str(d["name"])), tr(str(Werte.STUFE_2[fabriken[z]["typ"]]["text"]))], 5.0)
 	return true
 
 
@@ -5289,7 +5289,7 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 			return false
 	var preis: int = Werte.kosten_turm_stufen()[stufe - 1]
 	if budget < preis:
-		melde("Nicht genug Budget.")
+		melde(tr("Nicht genug Budget."))
 		return false
 	_merke_bezahlt(z, "stufen", preis)
 	budget -= preis
@@ -5301,7 +5301,7 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		karte.turm_faehigkeit[z] = faehigkeit
 		eintrag["faehigkeit"] = faehigkeit
 		var f3: Dictionary = Werte.TURM_STUFE_3[art][faehigkeit]
-		melde("%s Stufe 3 – %s: %s" % [name, f3["name"], f3["text"]], 6.0)
+		melde(tr("%s Stufe 3 – %s: %s") % [tr(name), tr(str(f3["name"])), tr(str(f3["text"]))], 6.0)
 	elif stufe == 3 and wahl4:
 		karte.turm_stufe4[z] = faehigkeit
 		eintrag["stufe4"] = faehigkeit
@@ -5309,9 +5309,9 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		melde(tr("%s Stufe 4 – %s: %s") % [tr(name), tr(str(e4["name"])), tr(str(e4["text"]))], 7.0)
 		turm_stufe4.freischalten(z)
 	elif stufe == 3:
-		melde("%s Stufe 4: %s, hält doppelt so viel aus." % [name, Werte.turm4_text()], 5.0)   # Text aus den Werten
+		melde(tr("%s Stufe 4: %s, hält doppelt so viel aus.") % [tr(name), Werte.turm4_text()], 5.0)   # Text aus den Werten
 	else:
-		melde("%s Stufe 2: %s" % [name, Werte.TURM_STUFE_2[art]["text"]], 5.0)
+		melde(tr("%s Stufe 2: %s") % [tr(name), tr(str(Werte.TURM_STUFE_2[art]["text"]))], 5.0)
 	_notiere(eintrag)
 	karte.queue_redraw()
 	_pruefe_baumeister()
@@ -5344,7 +5344,7 @@ func _werte_batterie_auf(pz: Vector2i, wahl: String = "") -> bool:
 		return false
 	var preis: int = Werte.KOSTEN_BATTERIE_STUFE[stufe]
 	if budget < preis:
-		melde("Nicht genug Budget.")
+		melde(tr("Nicht genug Budget."))
 		return false
 	_merke_bezahlt(pz, "stufen", preis)
 	budget -= preis
@@ -5356,7 +5356,7 @@ func _werte_batterie_auf(pz: Vector2i, wahl: String = "") -> bool:
 	Auftraege.zaehle(auftrag, "upgrade")
 	var p: Dictionary = Werte.BATTERIE_PFADE[wahl]
 	var st: Dictionary = p["stufen"][stufe]
-	melde("Batterie · %s %d – %s: %s" % [p["name"], stufe + 1, st["name"], st["text"]], 6.0)
+	melde(tr("Batterie · %s %d – %s: %s") % [tr(str(p["name"])), stufe + 1, tr(str(st["name"])), tr(str(st["text"]))], 6.0)
 	if batterie_im(pz, "bodenpersonal") >= 3 and not schilde.has(karte.paar[pz]):
 		waehle_schildfeld(pz)
 	return true
@@ -5373,7 +5373,7 @@ func _batterie_neben_auf(pz: Vector2i, pfad: String) -> bool:
 		return false
 	var preis: int = Werte.KOSTEN_BATTERIE_NEBEN[jetzt]
 	if budget < preis:
-		melde("Nicht genug Budget.")
+		melde(tr("Nicht genug Budget."))
 		return false
 	_merke_bezahlt(pz, "neben", preis)
 	budget -= preis
@@ -5382,7 +5382,7 @@ func _batterie_neben_auf(pz: Vector2i, pfad: String) -> bool:
 	Auftraege.zaehle(auftrag, "upgrade")
 	var p: Dictionary = Werte.BATTERIE_PFADE[pfad]
 	var st: Dictionary = p["stufen"][jetzt]
-	melde("Batterie · Nebenpfad %s %d – %s: %s" % [p["name"], jetzt + 1, st["name"], st["text"]], 6.0)
+	melde(tr("Batterie · Nebenpfad %s %d – %s: %s") % [tr(str(p["name"])), jetzt + 1, tr(str(st["name"])), tr(str(st["text"]))], 6.0)
 	return true
 
 
@@ -5498,7 +5498,7 @@ func waehle(typ: int) -> void:
 		melde(herausforderung_sperrt(typ), 4.0)
 		return
 	if typ != Karte.FABRIK and not alles_frei():
-		melde("Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE)
+		melde(tr("Erdwälle gibt es ab Welle %d.") % Werte.WAELLE_AB_WELLE)
 		return
 	if typ == Karte.TURM and brakk_turmwahl_an():
 		# Brakk-Modus – [4] nimmt die gewählte Turmart (Mausrad wählt), nochmal [4] legt weg
@@ -5558,7 +5558,7 @@ func _brakk_turm_setzen() -> void:
 ## Name der gewählten Turmart (Liste und Fadenkreuz).
 static func brakk_turm_name(art: String) -> String:
 	if art == "generator":
-		return "Schildgenerator"
+		return "Schildgenerator"   # sprache: fest (die Aufrufer übersetzen)
 	return str(Werte.TURMARTEN[art]["name"]) if Werte.TURMARTEN.has(art) else art
 
 
@@ -5582,10 +5582,10 @@ func waehle_turm(art: String) -> void:
 		melde(herausforderung_sperrt(Karte.TURM), 4.0)
 		return
 	if not alles_frei():
-		melde("Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE)
+		melde(tr("Erdwälle gibt es ab Welle %d.") % Werte.WAELLE_AB_WELLE)
 		return
 	if not Werte.turmart_erlaubt(art):
-		melde(tr("%s baut diesen Turm nicht.") % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", "")), 3.0)
+		melde(tr("%s baut diesen Turm nicht.") % tr(str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", ""))), 3.0)
 		return
 	if werkzeug == Karte.TURM and turm_wunsch == art:
 		werkzeug = Karte.FREI
@@ -5600,9 +5600,9 @@ func waehle_turm(art: String) -> void:
 ## Warum der Wunschturm hier nicht geht ("" = geht). `mit_wall`: beim PliPlop auf freiem Feld wird der Erdwall mitgebaut.
 func wunsch_hindernis(z: Vector2i) -> String:
 	if phantom_modus == "angriff":
-		return "Im Angriff baut der Verteidiger."
+		return tr("Im Angriff baut der Verteidiger.")
 	if phase != Phase.BAU and not (phase == Phase.KAMPF and endkampf):
-		return "Türme baust du zwischen den Wellen."
+		return tr("Türme baust du zwischen den Wellen.")
 	if anfuehrer_sperrt(Karte.TURM) != "":
 		return anfuehrer_sperrt(Karte.TURM)
 	if turm_wunsch == "pliplop":
@@ -5614,36 +5614,36 @@ func wunsch_hindernis(z: Vector2i) -> String:
 			if g != "":
 				return g
 			if karte.wall_nachbarn(z) > 0:
-				return "PliPlop steht allein: Hier grenzt schon ein Erdwall an."
+				return tr("PliPlop steht allein: Hier grenzt schon ein Erdwall an.")
 			if budget < kosten_bei(z, Karte.WALL) + pp_preis:
-				return "Nicht genug Budget (%d)." % (kosten_bei(z, Karte.WALL) + pp_preis)
+				return tr("Nicht genug Budget (%d).") % (kosten_bei(z, Karte.WALL) + pp_preis)
 			return ""
 		if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.stuetze_von.has(z):
-			return "PliPlop: auf ein freies Feld klicken (der Erdwall kommt mit) oder auf einen einzelnen Erdwall."
+			return tr("PliPlop: auf ein freies Feld klicken (der Erdwall kommt mit) oder auf einen einzelnen Erdwall.")
 		if karte.wall_nachbarn(z) > 0:
-			return "PliPlop steht allein: Dieser Erdwall hat Nachbarwälle."
-		return "" if budget >= pp_preis else "Nicht genug Budget (%d)." % pp_preis
+			return tr("PliPlop steht allein: Dieser Erdwall hat Nachbarwälle.")
+		return "" if budget >= pp_preis else tr("Nicht genug Budget (%d).") % pp_preis
 	if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):   # Formturm aus der Leiste
 		var d: Dictionary = Werte.TURMARTEN[turm_wunsch]
 		if karte.inhalt(z) != Karte.WALL:
-			return tr("%s: auf einen Erdwall setzen.") % d["name"]
+			return tr("%s: auf einen Erdwall setzen.") % tr(str(d["name"]))
 		if karte.ausbau.has(z):
 			return tr("Dieser Erdwall ist schon ausgebaut.")
 		if karte.stuetze_von.has(z):
 			return tr("Dieser Erdwall stützt schon einen anderen Turm.")
 		if karte.turm_form(z) != turm_wunsch:
-			return tr("%s: Form „%s“ – %s.") % [d["name"], d["form"], tr(str(TURMWUNSCH_BEDINGUNG[turm_wunsch]))]
+			return tr("%s: Form „%s“ – %s.") % [tr(str(d["name"])), tr(str(d["form"])), tr(str(TURMWUNSCH_BEDINGUNG[turm_wunsch]))]
 		return "" if budget >= kosten(Karte.TURM) else tr("Nicht genug Budget (%d).") % kosten(Karte.TURM)
 	# Truppenturm
 	if karte.inhalt(z) != Karte.WALL:
-		return "Truppenturm: auf einen Erdwall mit zwei freien Nachbarwällen setzen."
+		return tr("Truppenturm: auf einen Erdwall mit zwei freien Nachbarwällen setzen.")
 	if karte.ausbau.has(z):
-		return "Dieser Erdwall ist schon ausgebaut."
+		return tr("Dieser Erdwall ist schon ausgebaut.")
 	if karte.stuetze_von.has(z):
-		return "Dieser Erdwall stützt schon einen anderen Turm."
+		return tr("Dieser Erdwall stützt schon einen anderen Turm.")
 	if karte.freie_stuetzen(z).size() < 2:
-		return "Truppenturm braucht zwei freie Nachbarwälle (links/rechts oder über Eck)."
-	return "" if budget >= Werte.KOSTEN_TURM else "Nicht genug Budget (%d)." % Werte.KOSTEN_TURM
+		return tr("Truppenturm braucht zwei freie Nachbarwälle (links/rechts oder über Eck).")
+	return "" if budget >= Werte.KOSTEN_TURM else tr("Nicht genug Budget (%d).") % Werte.KOSTEN_TURM
 
 
 func _baue_wunschturm(z: Vector2i) -> bool:
@@ -5675,7 +5675,7 @@ func bau_hindernis_ohne_wunsch(z: Vector2i, typ: int) -> String:
 
 func _tempo_umschalten() -> void:
 	if brakk_modus:
-		melde("Im Brakk-Modus ist das Tempo fest (×%d)." % roundi(Werte.BRAKK_TEMPO), 2.5)
+		melde(tr("Im Brakk-Modus ist das Tempo fest (×%d).") % roundi(Werte.BRAKK_TEMPO), 2.5)
 		return
 	_tempo_faktor = _tempo_faktor + 1.0 if _tempo_faktor < 2.5 else 1.0   # ×1 → ×2 → ×3 → ×1
 	Engine.time_scale = Werte.SPIELTEMPO * _tempo_faktor
@@ -5706,9 +5706,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if setze_basis(z):
 					_setze_basis = false
 					basis_art = "klick"
-					melde("Basis versetzt.", 3.0)
+					melde(tr("Basis versetzt."), 3.0)
 				else:
-					melde("Dort geht es nicht: Das Feld muss frei sein und außerhalb der Zone liegen.", 4.0)
+					melde(tr("Dort geht es nicht: Das Feld muss frei sein und außerhalb der Zone liegen."), 4.0)
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
 				_setze_basis = false
 		return
@@ -5942,9 +5942,9 @@ func melde(text: String, dauer: float = 2.5, art: String = "?") -> void:
 	_meldung = text
 	_meldung_zeit = dauer
 	if art == "?":
-		art = "geld" if ("Budget" in text or "Zinsen" in text) and not text.begins_with("Nicht genug") else ("ereignis" if text.ends_with("!") or "!" in text.left(40) else "")
+		art = "geld" if ("Budget" in text or "Zinsen" in text or (Sprache.wahl != "de" and ("budget" in text or "nterest" in text))) and not (text.begins_with("Nicht genug") or text.begins_with("Not enough")) else ("ereignis" if text.ends_with("!") or "!" in text.left(40) else "")
 	_meldung_art = art
-	if text.begins_with("Nicht genug"):
+	if text.begins_with("Nicht genug") or text.begins_with("Not enough"):
 		Ton.spiele(self, "ui-gesperrt")
 
 
@@ -5961,19 +5961,19 @@ func _wellen_text(w: Dictionary, mit_wurf: bool = true) -> String:
 	var teile: PackedStringArray = []
 	for gruppe: Dictionary in w["gruppen"]:
 		var g: Dictionary = Werte.GEGNER[gruppe["typ"]]
-		teile.append("%d %s" % [gruppe["anzahl"], g["kurz"]])
+		teile.append("%d %s" % [gruppe["anzahl"], tr(str(g["kurz"]))])
 	var text := " · ".join(teile)
 	if not is_equal_approx(w["leben_faktor"], 1.0):
-		text += ", Leben ×%.1f" % w["leben_faktor"]
+		text += tr(", Leben ×%.1f") % w["leben_faktor"]
 	# Halbe Ankündigung: WAS die Wurf-Schleuder wirft, aber nicht wie viel und nicht wohin
 	var wurf_typen: PackedStringArray = []
 	for trupp: Array in w.get("wurf", []):
 		for typ: String in trupp:
-			var kurz: String = Werte.GEGNER[typ]["kurz"]
+			var kurz: String = tr(str(Werte.GEGNER[typ]["kurz"]))
 			if typ != "hund" and not wurf_typen.has(kurz):
 				wurf_typen.append(kurz)
 	if mit_wurf and not (w.get("wurf", []) as Array).is_empty():
-		text += "  |  Wurf: " + (", ".join(wurf_typen) if not wurf_typen.is_empty() else "Hunde")
+		text += tr("  |  Wurf: ") + (", ".join(wurf_typen) if not wurf_typen.is_empty() else tr("Hunde"))
 	return text
 
 
@@ -6002,7 +6002,7 @@ func hinweis_text(unter_maus: int = Karte.FREI) -> Array:
 			if grund != "":
 				return [grund, true]
 			var n := energieschild.schild_felder(_schild_start, unter).size()
-			return ["Energieschild: %d %s · hält %d Schaden aus" % [n, "Feld" if n == 1 else "Felder", roundi(Werte.schild_leben(n))], false]
+			return [tr("Energieschild: %d %s · hält %d Schaden aus") % [n, tr("Feld") if n == 1 else tr("Felder"), roundi(Werte.schild_leben(n))], false]
 	if _meldung_zeit > 0.0:
 		return [_meldung, false]
 	if phase == Phase.KAMPF and not endkampf:
@@ -6010,18 +6010,18 @@ func hinweis_text(unter_maus: int = Karte.FREI) -> Array:
 	if phantom_modus == "angriff":
 		if _laufband.visible or not _wurfziel_fuer.is_empty():
 			return ["", false]
-		return ["[L] zeigt den Taktikplaner. Leertaste startet deinen Angriff.", false]
+		return [tr("[L] zeigt den Taktikplaner. Leertaste startet deinen Angriff."), false]
 	if endkampf and karte.angriffs_pfad.is_empty():
-		return ["Kein Fußweg zum HQ! Reiße Erdwälle ab (Rechtsklick), sonst kommen deine Truppen nicht durch.", true]
+		return [tr("Kein Fußweg zum HQ! Reiße Erdwälle ab (Rechtsklick), sonst kommen deine Truppen nicht durch."), true]
 	if (werkzeug == Karte.WALL or werkzeug == Karte.FABRIK) and not karte.vorschau_pfad.is_empty() and karte.weg_bricht_durch(karte.vorschau_pfad, karte.vorschau_zelle):
-		return ["Kein Weg mehr frei: Die Gegner reißen das rot markierte Feld ein.", true]
+		return [tr("Kein Weg mehr frei: Die Gegner reißen das rot markierte Feld ein."), true]
 	if karte.weg_bricht_durch(karte.pfad) and order24 == null:   # Befehl 24 hat keinen Gegnerweg
-		return ["Achtung: Der Weg führt durch ein Gebäude (rot). Die Gegner reißen es ein.", true]
+		return [tr("Achtung: Der Weg führt durch ein Gebäude (rot). Die Gegner reißen es ein."), true]
 	var typ := unter_maus if unter_maus != Karte.FREI else werkzeug
 	if typ != Karte.FREI:
 		return [_werkzeug_tipp(typ), false]
 	if endkampf:
-		return ["Blaue Linie = Fußweg deiner Truppen zum HQ. Nur Truppen ohne Stellung greifen an.", false]
+		return [tr("Blaue Linie = Fußweg deiner Truppen zum HQ. Nur Truppen ohne Stellung greifen an."), false]
 	return ["", false]
 
 
@@ -6030,29 +6030,29 @@ func _werkzeug_tipp(typ: int) -> String:
 		return tutorial.sperrt_bau(typ)   # ausgegraute Kachel
 	match typ:
 		Karte.FABRIK:
-			return "Baut Truppen, die die nächste freie Stellung besetzen. Anklicken: Truppe wählen, ausbauen, Ziel wählen."
+			return tr("Baut Truppen, die die nächste freie Stellung besetzen. Anklicken: Truppe wählen, ausbauen, Ziel wählen.")
 		Karte.WALL:
 			if not alles_frei():
-				return "Erdwälle gibt es ab Welle %d." % Werte.WAELLE_AB_WELLE
-			return "Maustaste halten = ziehen, Rechtsklick = abreißen (in dieser Bauphase Gebautes voll zurück, sonst %d %%)." % roundi(Werte.erstattung() * 100.0)
+				return tr("Erdwälle gibt es ab Welle %d.") % Werte.WAELLE_AB_WELLE
+			return tr("Maustaste halten = ziehen, Rechtsklick = abreißen (in dieser Bauphase Gebautes voll zurück, sonst %d %%).") % roundi(Werte.erstattung() * 100.0)
 		Karte.STELLUNG:
 			if Werte.mg_stellung():
-				return "MG-Nest auf einem Erdwall (%d): Eine Truppe aus einer Fabrik bemannt es, das Nest schießt mit eigenen Werten. Klick auf das Nest = Ausbau." % Werte.KOSTEN_MG_STELLUNG
-			return "Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg."
+				return tr("MG-Nest auf einem Erdwall (%d): Eine Truppe aus einer Fabrik bemannt es, das Nest schießt mit eigenen Werten. Klick auf das Nest = Ausbau.") % Werte.KOSTEN_MG_STELLUNG
+			return tr("Ausbau eines Erdwalls. Eine Einheit steht oben, schießt weiter und über Wälle hinweg.")
 		Karte.TURM:
 			if turm_wunsch == "pliplop":
-				return "PliPlop 3cK (%d + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Jeder weitere kostet das Doppelte." % maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # ohne Deckel
+				return tr("PliPlop 3cK (%d + Erdwall): Klick auf ein freies Feld, der Erdwall kommt mit. Jeder weitere kostet das Doppelte.") % maxi(0, Werte.pliplop_preis(pliplop_zahl()))   # ohne Deckel
 			if turm_wunsch == "truppen":
-				return "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)." % Werte.KOSTEN_TURM
+				return tr("Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke).") % Werte.KOSTEN_TURM
 			if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):
-				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf.") % Werte.TURMARTEN[turm_wunsch]["name"]
+				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf.") % tr(str(Werte.TURMARTEN[turm_wunsch]["name"]))
 			return ""   # kein Erklärtext mehr – die Formen-Tafel oben erklärt sich selbst (und das Tutorial)
 		Karte.BATTERIE:
-			return "Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen." % int(Werte.BATTERIE["plaetze"])
+			return tr("Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen.") % int(Werte.BATTERIE["plaetze"])
 		Karte.TOR:
-			return "Ausbau eines Erdwalls: Durchgang nur für eigene Truppen."
+			return tr("Ausbau eines Erdwalls: Durchgang nur für eigene Truppen.")
 		Karte.PANZER:
-			return "Verstärkt einen Erdwall: Die erste Sprengung trifft nur den Wallpanzer, der Erdwall bleibt stehen. Stoppt auch die Sprengung in die Tiefe."
+			return tr("Verstärkt einen Erdwall: Die erste Sprengung trifft nur den Wallpanzer, der Erdwall bleibt stehen. Stoppt auch die Sprengung in die Tiefe.")
 		Karte.KOMMANDANT:
 			if anfuehrer_sperrt(typ) != "":
 				return anfuehrer_sperrt(typ)   # „Figur folgt“
@@ -6061,12 +6061,12 @@ func _werkzeug_tipp(typ: int) -> String:
 					return tr("Pauls Laden (nur in der Bauphase): Bauten auf freien Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift.")
 				return tr("Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann.") % Werte.PAUL_FIGUR_PREIS
 			if Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 / Irrtürmer bekamen bisher Brakks Text
-				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen).") % str(Werte.FIGUREN[Werte.figur()]["name"])
-			return "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s." % _klon_zusatz()
+				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen).") % tr(str(Werte.FIGUREN[Werte.figur()]["name"]))
+			return tr("Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s.") % _klon_zusatz()
 		Karte.SPIEGEL:
-			return "Nur an Wallenden. Bodentruppen schießen über ihn um die Ecke (helle Felder)."
+			return tr("Nur an Wallenden. Bodentruppen schießen über ihn um die Ecke (helle Felder).")
 		Karte.MAGNET:
-			return "Zieht alle %d s die Gegner in seiner Linie (%d Felder) heran. [T] dreht die Richtung." % [int(Werte.MAGNET["abklingzeit"]), int(Werte.MAGNET["laenge"])]
+			return tr("Zieht alle %d s die Gegner in seiner Linie (%d Felder) heran. [T] dreht die Richtung.") % [int(Werte.MAGNET["abklingzeit"]), int(Werte.MAGNET["laenge"])]
 	return ""
 
 
@@ -6117,7 +6117,7 @@ func _baue_hud() -> void:
 	ebene.add_child(_ende)
 	var text := _label(_ende, Vector2.ZERO, 40, Color("ffe9a8"))
 	_ende_text = text
-	text.text = "Die Basis ist gefallen."
+	text.text = tr("Die Basis ist gefallen.")
 	_einblendung = Einblendung.new()
 	_einblendung.verdeckt = verdeckt   # nicht vor Übersicht und Einstellungen
 	_einblendung.visible = false

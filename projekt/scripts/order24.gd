@@ -403,7 +403,7 @@ func _karte_aufbauen() -> void:
 			if cps is Array and (cps as Array).size() == 2:
 				spiel.setze_checkpoints(cps)
 			spiel._setze_stand((runden[runden.size() - 1] as Dictionary)["stand"])
-			wahl = "Phantom %s" % str(p.get("spieler", "?"))
+			wahl = "Phantom %s" % str(p.get("spieler", "?"))   # sprache: fest (Kennung)
 			phantom_ok = true
 	if not phantom_ok:
 		if not Nachschlag.PLAENE_GROSS.has(wahl):
@@ -586,7 +586,7 @@ func _schock() -> void:
 	if spiel.ego != null:
 		spiel.ego.set("_trauma", 1.0)
 	Ton.spiele(spiel, "schild_bruch", 0.0, 0.0, "tc-arc")
-	spiel.melde("Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d." % [ringe, vorher, k.fortschritt.stufe], 6.0)
+	spiel.melde(tr("Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d.") % [ringe, vorher, k.fortschritt.stufe], 6.0)
 	print("ORDER24 Schock: Stufe %d → %d, %d Ringe weg" % [vorher, k.fortschritt.stufe, ringe])
 
 
@@ -1123,7 +1123,7 @@ func starten() -> void:
 	if not spiel.gegner.has(brakk_ziel):
 		spiel.gegner.append(brakk_ziel)
 	nemesis.appell([])   # die Drei vom Appell gibt es auch ohne Sequenz (übersprungen, Test)
-	spiel.melde("Befehl 24: Der Technoclan hat sich gegen dich gewandt. Übersteh %d Minuten." % roundi(wf("ueberleben_sek") / 60.0), 10.0)
+	spiel.melde(tr("Befehl 24: Der Technoclan hat sich gegen dich gewandt. Übersteh %d Minuten.") % roundi(wf("ueberleben_sek") / 60.0), 10.0)
 
 
 # ------------------------------------------------------------------ Verrat-Sequenz (20.11.)
@@ -1629,7 +1629,7 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 			if kk != null and kk.fortschritt != null and int(w("xp_kill")) > 0:
 				kk.fortschritt.gib(int(w("xp_kill")) * (3 if elite else 1), kk)   # mehr Erfahrung je Kill
 			if war_stellung and int(w("praemie_stellung")) > 0:
-				beutewerk._praemie("stellungen", int(w("praemie_stellung")), "Stellung geleert")
+				beutewerk._praemie("stellungen", int(w("praemie_stellung")), tr("Stellung geleert"))
 			elif war_stellung:
 				sabotage["stellungen"] = int(sabotage["stellungen"]) + 1
 		return
@@ -1676,7 +1676,7 @@ func fabrik_treffer(z: Vector2i, schaden: float) -> void:
 	truemmer.append(z)
 	if Werte.grafik_neu:
 		spiel.effekte.fx("g_tod", karte.mitte(z) + Vector2(0, 16), 1.0)
-	beutewerk._praemie("fabriken", int(w("praemie_fabrik")), "Fabrik zerstört", int(w("xp_fabrik")))
+	beutewerk._praemie("fabriken", int(w("praemie_fabrik")), tr("Fabrik zerstört"), int(w("xp_fabrik")))
 	beute_legen(z)
 	print("ORDER24 Fabrik %s zerstört bei %.0f s" % [str(z), zeit])
 
@@ -1769,7 +1769,7 @@ func kern_treffer(z: Vector2i, menge: float) -> void:
 	kern_aus[z] = 0.0
 	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})   # der Pilot repariert ihn, er kommt nicht von selbst wieder
 	karte.queue_redraw()
-	spiel.melde("Turmkern zerschossen – der Turm schweigt, bis ein Pilot ihn repariert.", 2.5)
+	spiel.melde(tr("Turmkern zerschossen – der Turm schweigt, bis ein Pilot ihn repariert."), 2.5)
 	print("ORDER24 Turmkern %s leer bei %.0f s" % [str(z), zeit])
 
 
@@ -1805,7 +1805,7 @@ func _ladungen_pflegen(k: Kommandant, echt: float) -> void:
 			ladungen_boden.erase(l)
 			if l["knoten"] != null:
 				(l["knoten"] as Node3D).queue_free()
-			spiel.melde("Sprengladung aufgenommen (%d/%d) – [C] auf einen Erdwall." % [ladungen, int(w("spreng_max"))], 2.5)
+			spiel.melde(tr("Sprengladung aufgenommen (%d/%d) – [C] auf einen Erdwall.") % [ladungen, int(w("spreng_max"))], 2.5)
 			Ton.spiele(spiel, "ui-klick-neu", 2.0, 0.0, "ui-klick")
 	for zu: Dictionary in zuender.duplicate():
 		if ceili(float(zu["rest"])) != ceili(float(zu["rest"]) - echt) and float(zu["rest"]) > echt:
@@ -1821,20 +1821,20 @@ func _ladungen_pflegen(k: Kommandant, echt: float) -> void:
 ## [C]: Sprengladung auf den Erdwall vor Brakk setzen. Gibt einen Grund zurück, wenn es nicht geht ("" = gesetzt).
 func ladung_setzen(z: Vector2i) -> String:
 	if ladungen <= 0:
-		return "Keine Sprengladung – gefallene Truppen lassen manchmal eine fallen."
+		return tr("Keine Sprengladung – gefallene Truppen lassen manchmal eine fallen.")
 	if z == Karte.KEINE or karte.inhalt(z) != Karte.WALL:
-		return "Kein Erdwall vor dir – stell dich direkt davor."
+		return tr("Kein Erdwall vor dir – stell dich direkt davor.")
 	if _im_schild(karte.mitte(z)):
-		return "Der Schild schützt diesen Erdwall."
+		return tr("Der Schild schützt diesen Erdwall.")
 	if herausforderer != null and herausforderer.kampfplatz.ist_rand(z):
 		return tr("Die Lichtwand hält diesen Wall – im Kampfplatz wird nicht gesprengt.")   # F2 (26.11., Paul)
 	for zu: Dictionary in zuender:
 		if zu["zelle"] == z:
-			return "Hier tickt schon eine Ladung."
+			return tr("Hier tickt schon eine Ladung.")
 	ladungen -= 1
 	nemesis.ladung()   # Treffer gleich danach = „unterbrochen“
 	zuender.append({"zelle": z, "rest": wf("spreng_zuender"), "knoten": null})
-	spiel.melde("Sprengladung gesetzt – %d s!" % int(w("spreng_zuender")), 2.0)
+	spiel.melde(tr("Sprengladung gesetzt – %d s!") % int(w("spreng_zuender")), 2.0)
 	Ton.spiele(spiel, "sprengladung_an", 0.0, 0.0, "ui-klick")
 	return ""
 
@@ -1891,7 +1891,7 @@ func sprengen(z: Vector2i) -> void:
 	_explosion3d(z)
 	if spiel.ego != null:
 		spiel.ego.set("_trauma", minf(1.0, float(spiel.ego.get("_trauma")) + 0.35))
-	beutewerk._praemie("waelle", int(w("praemie_wall")), "Erdwall gesprengt")
+	beutewerk._praemie("waelle", int(w("praemie_wall")), tr("Erdwall gesprengt"))
 	print("ORDER24 Erdwall %s gesprengt bei %.0f s" % [str(z), zeit])
 
 
@@ -1922,7 +1922,7 @@ func sabotage_abbruch(grund: String) -> void:
 		return
 	sabo = {}
 	if grund != "":
-		spiel.melde("Sabotage abgebrochen – %s." % grund, 2.0)
+		spiel.melde(tr("Sabotage abgebrochen – %s.") % tr(grund), 2.0)
 
 
 func _fabriken_pflegen(k: Kommandant, echt: float) -> void:
@@ -1933,7 +1933,7 @@ func _fabriken_pflegen(k: Kommandant, echt: float) -> void:
 		if spiel.fabriken.has(z):
 			spiel.fabriken[z]["timer"] = 0.0
 		if fabrik_an_rueckseite(k.position) != z:
-			sabotage_abbruch("zu weit weg")
+			sabotage_abbruch("zu weit weg")   # sprache: fest (übersetzt in sabotage_abbruch)
 		else:
 			sabo["t"] = float(sabo["t"]) + echt
 			if float(sabo["t"]) >= wf("sabotage_halten"):
@@ -1960,9 +1960,9 @@ func sabotieren(z: Vector2i) -> void:
 	karte.fortschritt.erase(z)
 	lahm[z] = wf("sabotage_lahm")
 	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})
-	beutewerk._praemie("sabotiert", int(w("praemie_sabotage")), ("Fabrik sabotiert (%d s lahm)" % int(w("sabotage_lahm")) if wf("sabotage_lahm") > 0.0 else "Fabrik sabotiert – lahm, bis ein Pilot sie repariert"), int(w("xp_sabotage")))
+	beutewerk._praemie("sabotiert", int(w("praemie_sabotage")), (tr("Fabrik sabotiert (%d s lahm)") % int(w("sabotage_lahm")) if wf("sabotage_lahm") > 0.0 else tr("Fabrik sabotiert – lahm, bis ein Pilot sie repariert")), int(w("xp_sabotage")))
 	if spiel.get("_einblendung") != null:
-		spiel._einblendung.banner("FABRIK LAHMGELEGT", "%s: kein Nachschub" % lager_name(z), Color("ffb03a"))
+		spiel._einblendung.banner(tr("FABRIK LAHMGELEGT"), tr("%s: kein Nachschub") % lager_name(z).replace("Lager", tr("Lager")), Color("ffb03a"))
 	Ton.spiele(spiel, "schild_bruch", -4.0, 0.0, "tc-arc")
 	karte.queue_redraw()
 	print("ORDER24 Fabrik %s sabotiert bei %.0f s" % [str(z), zeit])
@@ -1971,7 +1971,7 @@ func sabotieren(z: Vector2i) -> void:
 ## Name eines Lagers (Fabrik außerhalb): „Lager A“, „Lager B“ … in der Reihenfolge der Vergabe.
 func lager_name(z: Vector2i) -> String:
 	if not _lager_namen.has(z):
-		_lager_namen[z] = "Lager %s" % char(65 + _lager_namen.size() % 26)
+		_lager_namen[z] = "Lager %s" % char(65 + _lager_namen.size() % 26)   # sprache: fest (gespeichert; übersetzt beim Zeigen)
 	return _lager_namen[z]
 
 
@@ -2063,7 +2063,7 @@ func _piloten() -> void:
 	eskorte.clear()
 	for i in 2:
 		eskorte.append(_neue_truppe(Werte.ALARM_TRUPPEN[0], von, 1))
-	spiel.melde("Ein Pilot des Technoclans ist auf dem Weg zur sabotierten Fabrik.", 3.0)
+	spiel.melde(tr("Ein Pilot des Technoclans ist auf dem Weg zur sabotierten Fabrik."), 3.0)
 	print("ORDER24 Pilot los bei %.0f s zu %s" % [zeit, str(a["z"])])
 
 
@@ -2230,13 +2230,13 @@ func einnahme_sichtbar() -> bool:
 func _phase_name() -> String:
 	match phase():
 		"flucht":
-			return "Flucht · zum Myriaden-HQ im Westen"
+			return tr("Flucht · zum Myriaden-HQ im Westen")
 		"sabotage":
-			return "Sabotage"
+			return tr("Sabotage")
 	if geheim:
-		return "Überläufer"
+		return tr("Überläufer")
 	# der Vorstoß aufs Myriaden-HQ bleibt geheim – angezeigt wird nur die Jagd
-	return "Jagd · Myriaden-HQ gefallen" if hq_eingenommen else "Jagd"
+	return tr("Jagd · Myriaden-HQ gefallen") if hq_eingenommen else tr("Jagd")
 
 
 ## Balken unter der Uhr – läuft bis zum nächsten Ereignis: in Flucht und Sabotage bis zum Jagdbeginn,
@@ -2259,13 +2259,13 @@ static func _uhr(sek: float) -> String:
 func _ablauf(k: Kommandant) -> void:
 	if not _flucht_gemeldet:
 		_flucht_gemeldet = true
-		spiel.melde("Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung.", 8.0)
+		spiel.melde(tr("Flucht: Lauf zum Myriaden-HQ im Westen – dort warten Ringterminal, Med-Kit und eine Sprengladung."), 8.0)
 	var p := phase()
 	if p != _phase_vorher:
 		_phase_vorher = p
 		if p == "sabotage":
-			spiel._einblendung.banner("BEFEHL 24", "Die Verteidigung steht – sabotiere Fabriken", Color("ffb84d"))
-			spiel.melde("Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), Erdwälle mit [C] sprengen, Turmkerne zerschießen.", 7.0)
+			spiel._einblendung.banner(tr("BEFEHL 24"), tr("Die Verteidigung steht – sabotiere Fabriken"), Color("ffb84d"))
+			spiel.melde(tr("Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), Erdwälle mit [C] sprengen, Turmkerne zerschießen."), 7.0)
 		elif p == "jagd" and not jagd:
 			_jagd_eroeffnen(k)
 		elif p == "vorstoss" and not jagd:
@@ -2329,8 +2329,8 @@ func _bekannt_pflegen(k: Kommandant) -> void:
 func _jagd_eroeffnen(k: Kommandant) -> void:
 	jagd = true
 	_naechste_welle = zeit + wf("welle_takt")
-	spiel._einblendung.banner("BEFEHL 24 · STUFE 2", "„Findet ihn.“", Color("ff5a6e"))
-	spiel.melde("Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“", 6.0)
+	spiel._einblendung.banner(tr("BEFEHL 24 · STUFE 2"), tr("„Findet ihn.“"), Color("ff5a6e"))
+	spiel.melde(tr("Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“"), 6.0)
 	Ton.spiele(spiel, "wellenstart", 0.0, 0.0, "alert")
 	if bekannt == Karte.KEINE:
 		bekannt = karte.zelle_bei(k.position)   # Sonde 7 weiß, wo er zuletzt war
@@ -2418,7 +2418,7 @@ func _jagdwelle() -> void:
 		for teil: Array in _aufteilen(neu):   # mehrere kleine Trupps statt eines großen Pulks
 			_neuer_trupp(teil, "jagd")
 			anzahl += 1
-	spiel.melde(("Ein Elitetrupp verlässt den Schild (%d)." % n) if elite else ("Jagdtrupps verlassen den Schild (%d in %d Trupps)." % [n, anzahl] if anzahl > 1 else "Ein Jagdtrupp verlässt den Schild (%d)." % n), 3.0)
+	spiel.melde((tr("Ein Elitetrupp verlässt den Schild (%d).") % n) if elite else (tr("Jagdtrupps verlassen den Schild (%d in %d Trupps).") % [n, anzahl] if anzahl > 1 else tr("Ein Jagdtrupp verlässt den Schild (%d).") % n), 3.0)
 	if spiel.has_method("befehl24_protokoll"):
 		spiel.befehl24_protokoll("welle", {"welle": wellen, "n": n, "elite": elite, "trupps": anzahl, "stufe": stufe, "taktik": taktik.letzte if not elite and taktik != null and taktik.an() else ""})   # Taktik
 	print("ORDER24 Welle %d bei %.0f s: %d%s · Stufe %d · Takt %.0f s" % [wellen, zeit, n, " Elite" if elite else "", stufe, welle_takt_jetzt()])
@@ -2644,7 +2644,7 @@ func _neues_lager() -> void:
 	rueckseite[z] = _rueck_feld(z)
 	routen[z] = _streifenweg(z)
 	karte.aktualisiere_pfad()
-	spiel.melde("Der Technoclan hat ein neues Lager errichtet.", 3.0)
+	spiel.melde(tr("Der Technoclan hat ein neues Lager errichtet."), 3.0)
 	print("ORDER24 Neues Lager %s bei %.0f s (%d Stellungen)" % [str(z), zeit, gebaut])
 
 
@@ -2717,7 +2717,7 @@ func _vorstoss(echt: float) -> void:
 	if da > 0:
 		if not _brakk_ahnt:
 			_brakk_ahnt = true   # Brakk merkt, dass am Myriaden-HQ etwas vorgeht
-			ueberlaeufer.funken([["BRAKK", "Moment … was treiben die da am Myriaden-HQ?", ""], ["BRAKK", "Nehmen die es ein, ist meine letzte Zuflucht weg. Das lasse ich nicht zu.", ""]])
+			ueberlaeufer.funken([["BRAKK", "Moment … was treiben die da am Myriaden-HQ?", ""], ["BRAKK", "Nehmen die es ein, ist meine letzte Zuflucht weg. Das lasse ich nicht zu.", ""]])   # sprache: fest (Funk; Verrat24 übersetzt beim Zeigen)
 			print("ORDER24 Brakk ahnt den Vorstoß bei %.0f s" % zeit)
 		var tempo := 1.0 / maxf(1.0, wf("vorstoss_sek"))
 		var k: Kommandant = spiel.kommandant
@@ -2731,7 +2731,7 @@ func _vorstoss(echt: float) -> void:
 		if vorstoss_anteil >= 1.0:
 			if geheim:
 				ueberlaeufer.myr_hq_besetzt = true   # im Überläufer-Verlauf: kein zweiter Schild, Brakk kann es zurückholen
-				spiel.melde("Der Technoclan hat das Myriaden-HQ besetzt – die Fabriken stehen still. Stell dich hin und hol es zurück!", 6.0)
+				spiel.melde(tr("Der Technoclan hat das Myriaden-HQ besetzt – die Fabriken stehen still. Stell dich hin und hol es zurück!"), 6.0)
 			else:
 				_zweites_hq()
 	else:
@@ -2770,8 +2770,8 @@ func _zweites_hq() -> void:
 			t["modus"] = "jagd"
 			t["gesehen"] = zeit
 	_medkit_uhr = 0.0
-	spiel._einblendung.banner("MYRIADEN-HQ GEFALLEN", "Zweiter Schild – Ringterminal und Med-Kits verloren", TECHNO_FARBE)
-	spiel.melde("Das Myriaden-HQ ist gefallen: zweiter Schild, das Ringterminal ist unerreichbar. Med-Kits gibt es nur noch verstreut.", 8.0)
+	spiel._einblendung.banner(tr("MYRIADEN-HQ GEFALLEN"), tr("Zweiter Schild – Ringterminal und Med-Kits verloren"), TECHNO_FARBE)
+	spiel.melde(tr("Das Myriaden-HQ ist gefallen: zweiter Schild, das Ringterminal ist unerreichbar. Med-Kits gibt es nur noch verstreut."), 8.0)
 	print("ORDER24 Vorstoß: Myriaden-HQ eingenommen bei %.0f s · zweites HQ mit %d Fabriken" % [zeit, gebaut])
 
 
@@ -2842,19 +2842,19 @@ func _medkits_pflegen(k: Kommandant, echt: float) -> void:
 			var z := _medkit_feld()
 			if liegen < 2 and z != Karte.KEINE:
 				medkits.append({"zelle": z, "da": true, "knoten": null})
-				spiel.melde("Irgendwo hinter den Wällen liegt ein Med-Kit.", 2.5)
+				spiel.melde(tr("Irgendwo hinter den Wällen liegt ein Med-Kit."), 2.5)
 	for m: Dictionary in medkits:
 		if bool(m["da"]) and k.leben < k.max_leben and k.position.distance_to(karte.mitte(m["zelle"] as Vector2i)) <= 0.7 * Werte.ZELLE:
 			m["da"] = false
 			nemesis.medkit()   # Treffer gleich danach = „am Med-Kit erwischt“
 			k.leben = minf(k.max_leben, k.leben + k.max_leben * wf("medkit_heilung") / 100.0)
-			spiel.melde("Med-Kit: +%d %% Leben" % int(w("medkit_heilung")), 2.0)
+			spiel.melde(tr("Med-Kit: +%d %% Leben") % int(w("medkit_heilung")), 2.0)
 			Ton.spiele(spiel, "medkit", 0.0, 0.0, "ui-klick")
 	if not _terminal_erklaert and k.position.distance_to(hq_mitte()) <= 3.5 * Werte.ZELLE:
 		_terminal_erklaert = true   # Ankunft an der Zuflucht
 		ueberlaeufer.funken([
-			["BRAKK", "Das Lichtterminal im Myriaden-HQ läuft noch – gerade so. Mit Gold hole ich mir hier Ringe: [F] am HQ.", ""],
-			["BRAKK", "Und der Heilturm daneben hat auch noch nicht den Geist aufgegeben. Hier kann ich kurz durchatmen.", ""],
+			["BRAKK", "Das Lichtterminal im Myriaden-HQ läuft noch – gerade so. Mit Gold hole ich mir hier Ringe: [F] am HQ.", ""],   # sprache: fest (Funk; Verrat24 übersetzt beim Zeigen)
+			["BRAKK", "Und der Heilturm daneben hat auch noch nicht den Geist aufgegeben. Hier kann ich kurz durchatmen.", ""],   # sprache: fest (Funk; Verrat24 übersetzt beim Zeigen)
 		])
 	# Heilturm – heilt Brakk im Umkreis, solange kein Technoclan in der Nähe ist
 	heilt = false
@@ -2947,8 +2947,8 @@ func myr_takt_text(typ: String, wert: float) -> String:
 	var name := str(Werte.GEGNER[typ]["name"])
 	var je := wert / preis
 	if je >= 0.95:
-		return "%s × %s je Zyklus" % [str(snappedf(je, 0.1)).trim_suffix(".0").replace(".", ","), name]
-	return "1 %s alle %s Zyklen" % [name, str(snappedf(1.0 / je, 0.1)).trim_suffix(".0").replace(".", ",")]
+		return tr("%s × %s je Zyklus") % [Sprache.komma(str(snappedf(je, 0.1)).trim_suffix(".0")), tr(name)]
+	return tr("1 %s alle %s Zyklen") % [tr(name), Sprache.komma(str(snappedf(1.0 / je, 0.1)).trim_suffix(".0"))]
 
 
 ## [1] im Überläufer-Verlauf: Myriaden-Fabrik auf dem Feld unter dem Fadenkreuz bauen (nur in der Zone am HQ).
@@ -2966,21 +2966,21 @@ func ego_zahl(ego: EgoModus, taste: int) -> bool:
 ## Baut eine Myriaden-Fabrik; gibt den Grund zurück, wenn es nicht geht ("" = gebaut).
 func myr_bauen(typ: String, z: Vector2i, fuss: Vector2) -> String:
 	if ueberlaeufer.myr_hq_besetzt:
-		return "Das Myriaden-HQ ist besetzt – erst zurückerobern."
+		return tr("Das Myriaden-HQ ist besetzt – erst zurückerobern.")
 	if not karte.in_karte(z) or z.x >= Werte.ZONE_SPALTEN:
-		return "Myriaden-Fabriken nur in der Zone am Myriaden-HQ (ganz links)."
+		return tr("Myriaden-Fabriken nur in der Zone am Myriaden-HQ (ganz links).")
 	if myr_fabriken.has(z) or z == Werte.START_ZELLE or z == Werte.ANGRIFFS_ZELLE or _terminal_feld(z) or not karte.ist_frei(z):
-		return "Hier ist kein Platz."
+		return tr("Hier ist kein Platz.")
 	if karte.mitte(z).distance_to(fuss) > 7.0 * Werte.ZELLE:
-		return "Zu weit weg – geh näher heran."
+		return tr("Zu weit weg – geh näher heran.")
 	var preis := ueberlaeufer.myr_preis(typ)
 	if spiel.budget < preis:
-		return "Zu wenig Gold: %d nötig." % preis
+		return tr("Zu wenig Gold: %d nötig.") % preis
 	spiel.budget -= preis
 	typ = ueberlaeufer.myr_typ(z)
 	myr_fabriken[z] = {"typ": typ, "knoten": null, "guthaben": 0.0, "gezeigt": ""}
 	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
-	spiel.melde("Myriaden-Fabrik gebaut (−%d): %s.%s" % [preis, myr_takt_text(typ, ueberlaeufer.myr_wert_von(z)), "" if ueberlaeufer.myr_ring(z) != "" else " Mit [C] ein Ringfeld darüber werfen, dann baut sie die Einheit des Rings."], 4.0)
+	spiel.melde(tr("Myriaden-Fabrik gebaut (−%d): %s.%s") % [preis, myr_takt_text(typ, ueberlaeufer.myr_wert_von(z)), "" if ueberlaeufer.myr_ring(z) != "" else tr(" Mit [C] ein Ringfeld darüber werfen, dann baut sie die Einheit des Rings.")], 4.0)
 	print("ORDER24 Myriaden-Fabrik %s bei %s" % [typ, str(z)])
 	return ""
 
@@ -3015,7 +3015,7 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 		return false
 	if taste in FLUCHT_GESPERRT and flucht_sperre():
 		if gedrueckt:
-			spiel.melde("Weg hier! Erst zum Myriaden-HQ im Westen.", 1.5)
+			spiel.melde(tr("Weg hier! Erst zum Myriaden-HQ im Westen."), 1.5)
 		return true
 	if taste == "E" and nemesis != null and nemesis.ausschalten_taste(gedrueckt):
 		return true   # [E] halten am kampfunfähigen Benannten – endgültig ausschalten
@@ -3040,7 +3040,7 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 			if gedrueckt:
 				return sabotage_start()
 			if not sabo.is_empty():
-				sabotage_abbruch("[F] losgelassen")
+				sabotage_abbruch("[F] losgelassen")   # sprache: fest (übersetzt in sabotage_abbruch)
 				return true
 	return false
 
@@ -3048,17 +3048,17 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 ## Überläufer – kleines Lichtmenü, das nach dem Schwarm-Funk zeigt, was jetzt neu geht (25 s).
 func _male_lichtmenue(bild: Control, g: Vector2, Stil: GDScript) -> void:
 	var zeilen: Array = [
-		["[1]", "Myriaden-Fabrik bauen (%d) – nur in der Zone am Myriaden-HQ" % ueberlaeufer.myr_preis()],
-		["[C]", "Ringfeld werfen – der Ring bestimmt, welche Myriaden die Fabrik schickt"],
-		["W", "alle %d s zieht eine Welle über die Checkpoints zur Technoclan-Basis" % int(w("myr_takt"))],
-		["CP", "[F] am Checkpoint halten, dann beide %d s halten – der Schild des Technoclan-HQ fällt" % int(w("geheim_cp_sek"))],
+		["[1]", tr("Myriaden-Fabrik bauen (%d) – nur in der Zone am Myriaden-HQ") % ueberlaeufer.myr_preis()],
+		["[C]", tr("Ringfeld werfen – der Ring bestimmt, welche Myriaden die Fabrik schickt")],
+		["W", tr("alle %d s zieht eine Welle über die Checkpoints zur Technoclan-Basis") % int(w("myr_takt"))],
+		["CP", tr("[F] am Checkpoint halten, dann beide %d s halten – der Schild des Technoclan-HQ fällt") % int(w("geheim_cp_sek"))],   # sprache: fest („CP“ wie im Englischen)
 	]
 	var breite := minf(g.x - 32.0, 620.0)
 	var r := Rect2((g.x - breite) / 2.0, g.y * 0.22, breite, 34.0 + zeilen.size() * 24.0)
 	var a := clampf((_lichtmenue_bis - zeit) / 2.0, 0.0, 1.0)
 	bild.draw_rect(r, Color(0.04, 0.08, 0.12, 0.88 * a))
 	bild.draw_rect(r, Color(LICHT_MENUE, a), false, 2.0)
-	Stil.schreibe(bild, r.position + Vector2(14, 20), "LICHTMENÜ · NEU FÜR DEN ÜBERLÄUFER", 16, Color(LICHT_MENUE, a))
+	Stil.schreibe(bild, r.position + Vector2(14, 20), tr("LICHTMENÜ · NEU FÜR DEN ÜBERLÄUFER"), 16, Color(LICHT_MENUE, a))
 	for i in zeilen.size():
 		var y := r.position.y + 44.0 + i * 24.0
 		Stil.schreibe(bild, Vector2(r.position.x + 14, y), str(zeilen[i][0]), 16, Color(Stil.GOLD, a))
@@ -3078,7 +3078,7 @@ func _male_bergungen(bild: Control, g: Vector2, ego: EgoModus, Stil: GDScript) -
 		var s: Vector2 = spiel.hd.kamera.unproject_position(ego._zu3d(e.position, 0.9 + float(e.get_meta("hebt_ab", 0.0))))
 		var farbe: Color = (h["farbe"] as Color).lightened(0.2)
 		var oben := tr("[E] halten – endgültig ausschalten")
-		var unten := tr("%s · Bergung in %s s – heran!") % [str(h["name"]), ("%.1f" % float(h["rest"])).replace(".", ",")]
+		var unten := tr("%s · Bergung in %s s – heran!") % [str(h["name"]), Sprache.komma("%.1f" % float(h["rest"]))]
 		var breit := maxf(Stil.breite(oben, 20), Stil.breite(unten, 14)) + 24.0
 		var links := s.x + 46.0
 		if links + breit > g.x * 0.8:
@@ -3096,19 +3096,19 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	if geheim:
 		# Überläufer – Bauliste der Myriaden-Fabriken links
 		var by := roundf(g.y * 0.3)
-		Stil.schreibe(bild, Vector2(24, by), "MYRIADEN · Zone links", 14, MYR_FARBE)
-		Stil.schreibe(bild, Vector2(24, by + 18.0), "[1] Fabrik  %d   (%d stehen)" % [ueberlaeufer.myr_preis(), myr_fabriken.size()], 14, Stil.TEXT if spiel.budget >= ueberlaeufer.myr_preis() else Stil.TEXT_BLASS)
-		Stil.schreibe(bild, Vector2(24, by + 35.0), "[C] Ringfeld: der Ring bestimmt die Einheit", 14, Stil.TEXT_BLASS)
+		Stil.schreibe(bild, Vector2(24, by), tr("MYRIADEN · Zone links"), 14, MYR_FARBE)
+		Stil.schreibe(bild, Vector2(24, by + 18.0), tr("[1] Fabrik  %d   (%d stehen)") % [ueberlaeufer.myr_preis(), myr_fabriken.size()], 14, Stil.TEXT if spiel.budget >= ueberlaeufer.myr_preis() else Stil.TEXT_BLASS)
+		Stil.schreibe(bild, Vector2(24, by + 35.0), tr("[C] Ringfeld: der Ring bestimmt die Einheit"), 14, Stil.TEXT_BLASS)
 		var zeile := 0
 		var kf: BrakkFortschritt = spiel.kommandant.fortschritt if spiel.kommandant != null else null
 		if kf != null:
 			for ring: String in kf.ringe:
 				var typ := str(MYR_RING.get(ring, "hund"))
 				var wert := wf("myr_wert") * (1.0 + wf("myr_ring_stufe") / 100.0 * float(maxi(0, kf.ring_stufe(ring) - 1)))
-				Stil.schreibe(bild, Vector2(24, by + 54.0 + zeile * 17.0), "%s → %s" % [str(BrakkFortschritt.RINGE[ring]["name"]), myr_takt_text(typ, wert)],
+				Stil.schreibe(bild, Vector2(24, by + 54.0 + zeile * 17.0), "%s → %s" % [tr(str(BrakkFortschritt.RINGE[ring]["name"])), myr_takt_text(typ, wert)],
 					13, Einheit.ABZEICHEN.get(ring, Stil.TEXT) if kf.felder.has(ring) else Stil.TEXT_BLASS)
 				zeile += 1
-		Stil.schreibe(bild, Vector2(24, by + 54.0 + zeile * 17.0), "ohne Feld → %s" % myr_takt_text("hund", wf("myr_wert") * wf("myr_ohne_ring") / 100.0), 13, Stil.TEXT_BLASS)
+		Stil.schreibe(bild, Vector2(24, by + 54.0 + zeile * 17.0), tr("ohne Feld → %s") % myr_takt_text("hund", wf("myr_wert") * wf("myr_ohne_ring") / 100.0), 13, Stil.TEXT_BLASS)
 	if geheim and zeit < _lichtmenue_bis:
 		_male_lichtmenue(bild, g, Stil)
 	var y := 116.0 + 52.0
@@ -3120,7 +3120,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	var ly := g.y - 128.0
 	var kaestchen := not geheim and not ego.anzeige.holo.aktiv()   # im Holo-HUD als [C]-Feld (brakk_holo.gd)
 	if kaestchen:   # im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
-		Stil.schreibe(bild, Vector2(lx, ly - 10.0), "SPRENGLADUNGEN [C]", 13, Stil.TEXT_BLASS)
+		Stil.schreibe(bild, Vector2(lx, ly - 10.0), tr("SPRENGLADUNGEN [C]"), 13, Stil.TEXT_BLASS)
 	for i in (int(w("spreng_max")) if kaestchen else 0):
 		var r := Rect2(lx + i * 26.0, ly, 20.0, 14.0)
 		bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
@@ -3135,14 +3135,14 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 		bild.draw_colored_polygon(pts, Color("6ee6ff", 0.35))
 		pts.append(pts[0])
 		bild.draw_polyline(pts, Color("6ee6ff"), 2.0)
-		Stil.schreibe(bild, s + Vector2(16, 0), "In Deckung", 16, Color("6ee6ff"))
+		Stil.schreibe(bild, s + Vector2(16, 0), tr("In Deckung"), 16, Color("6ee6ff"))
 	# markiert (alle Trupps kennen deinen Ort) bzw. im Feuerkegel (langsamer)
 	if zeit < markiert_bis:
 		var blink := 0.6 + 0.4 * sin(zeit * 10.0)
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "MARKIERT – alle Trupps wissen, wo du bist (%d s)" % ceili(markiert_bis - zeit), 16, Color(Color("ffa21c"), blink))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("MARKIERT – alle Trupps wissen, wo du bist (%d s)") % ceili(markiert_bis - zeit), 16, Color(Color("ffa21c"), blink))
 		y += 20.0
 	if nemesis != null and nemesis.faehigkeiten != null and nemesis.faehigkeiten.tempo_faktor() < 1.0:
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "Unterdrückungsfeuer – raus aus dem Kegel!", 16, Color("ff9a3d"))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Unterdrückungsfeuer – raus aus dem Kegel!"), 16, Color("ff9a3d"))
 		y += 20.0
 	# [E] halten am Kampfunfähigen – Hinweis bzw. Fortschritt
 	var aus: Dictionary = nemesis.ausschalten_hinweis() if nemesis != null else {}
@@ -3196,7 +3196,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 			for r: Rect2 in [Rect2(0, 0, gross.x, 14), Rect2(0, gross.y - 14, gross.x, 14), Rect2(0, 0, 14, gross.y), Rect2(gross.x - 14, 0, 14, gross.y)]:
 				bild.draw_rect(r, rand)
 	if herausforderer != null and herausforderer.saeule_ueber_brakk():
-		Stil.schreibe_mittig(bild, Vector2(m.x, y + 4.0), "Lichtsäule über dir – raus aus dem Kreis!", 22, Color(Color("d6b3ff"), 0.7 + 0.3 * sin(float(Time.get_ticks_msec()) / 70.0)))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y + 4.0), tr("Lichtsäule über dir – raus aus dem Kreis!"), 22, Color(Color("d6b3ff"), 0.7 + 0.3 * sin(float(Time.get_ticks_msec()) / 70.0)))
 		y += 28.0
 	if zuflucht != null and zuflucht.hud_zeile() != "":
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), zuflucht.hud_zeile(), 18, BrakkZuflucht.KREUZ)   # E4
@@ -3205,14 +3205,14 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), herausforderer.hud_zeile(), 18, NemesisHerausforderer.DRUCK_UMRISS if herausforderer.druck else Color("9dff8a"))   # C2: z. B. im Gel; G2-3: DRUCK, Boden brennt
 		y += 22.0
 	if herausforderer != null and herausforderer.gel_rest > 0.0:
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "Gebremst – Vergeltung mit dem Gelring", 16, Color("c9a2ff"))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Gebremst – Vergeltung mit dem Gelring"), 16, Color("c9a2ff"))
 		y += 20.0
 	if herausforderer != null and herausforderer.marke_rest > 0.0:
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "Markiert – sein nächster Treffer sitzt härter", 16, Color("c9a2ff"))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Markiert – sein nächster Treffer sitzt härter"), 16, Color("c9a2ff"))
 		y += 20.0
 	# Zünder
 	for zu: Dictionary in zuender:
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "Sprengladung: %d s" % ceili(float(zu["rest"])), 16, Color("ff9a3d"))
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Sprengladung: %d s") % ceili(float(zu["rest"])), 16, Color("ff9a3d"))
 		y += 20.0
 	# Sabotage
 	var k: Kommandant = spiel.kommandant
@@ -3222,7 +3222,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 		bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.8))
 		bild.draw_rect(Rect2(r.position, Vector2(r.size.x * anteil, r.size.y)), Color("ff5a6e", 0.8))
 		bild.draw_rect(r, Color("ff5a6e"), false, 1.5)
-		Stil.schreibe_mittig(bild, r.get_center() + Vector2(0, -1), "Sabotage – [F] halten", 14, Color.WHITE)
+		Stil.schreibe_mittig(bild, r.get_center() + Vector2(0, -1), tr("Sabotage – [F] halten"), 14, Color.WHITE)
 		y += 24.0
 	elif cp_vor_brakk(k) >= 0:   # Überläufer – Checkpoint mit [F] einnehmen
 		var i := cp_vor_brakk(k)
@@ -3240,12 +3240,12 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 			Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("[F] halten: Checkpoint für die Myriaden"), 16, CP_FARBE)
 			y += 20.0
 	elif k != null and fabrik_an_rueckseite(k.position) != Karte.KEINE:
-		Stil.schreibe_mittig(bild, Vector2(m.x, y), "[F] halten: Fabrik sabotieren", 16, Stil.GOLD)
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("[F] halten: Fabrik sabotieren"), 16, Stil.GOLD)
 		y += 20.0
 	elif ladungen > 0 and k != null:
 		var v: Vector3 = ego._vorne()
 		if wall_fuer_ladung(ego._fuss2d(), ego.ziel_welt(), Vector2(v.x, v.z)) != Karte.KEINE:
-			Stil.schreibe_mittig(bild, Vector2(m.x, y), "[C] Sprengladung setzen", 16, Stil.GOLD)
+			Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("[C] Sprengladung setzen"), 16, Stil.GOLD)
 
 
 # ------------------------------------------------------------------ Darstellung (HD, Platzhalter)
@@ -3307,7 +3307,7 @@ func _3d_pflegen() -> void:
 			schatten.position = Vector3(0, 0.01, 0)
 			kn.add_child(schatten)
 			var paket := Node3D.new()
-			paket.name = "Paket"
+			paket.name = "Paket"   # sprache: fest (Knotenname)
 			kn.add_child(paket)
 			if not Befehl24Objekte.medkit(paket):   # H6 (1.12.): Bild mit grünem Kreuz; fehlt es, die Kästen
 				_kasten3d(paket, Vector3(0.42, 0.28, 0.42), Color("f2f2f2"), Vector3(0, 0.14, 0))
@@ -3565,10 +3565,10 @@ func spielstil() -> Array:
 	var fabriken := int(sabotage["fabriken"]) + int(sabotage["sabotiert"])
 	var deckung := deckung_sek / maxf(1.0, zeit)
 	if fabriken + int(int(sabotage["waelle"]) / 2.0) >= 3:
-		return ["Saboteur", "%d Fabriken zerstört oder sabotiert, %d Erdwälle gesprengt" % [fabriken, int(sabotage["waelle"])]]
+		return ["Saboteur", "%d Fabriken zerstört oder sabotiert, %d Erdwälle gesprengt" % [fabriken, int(sabotage["waelle"])]]   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
 	if deckung >= 0.6 and kills < 25:
-		return ["Geist", "%d %% der Zeit in Deckung, nur %d Kills" % [roundi(deckung * 100.0), kills]]
-	return ["Berserker", "%d Technoclan-Truppen ausgeschaltet" % kills]
+		return ["Geist", "%d %% der Zeit in Deckung, nur %d Kills" % [roundi(deckung * 100.0), kills]]   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+	return ["Berserker", "%d Technoclan-Truppen ausgeschaltet" % kills]   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
 
 
 ## Bericht für BrakkSieg (gleiches Format wie BrakkFortschritt.sieg_bericht, Kopf und Höhepunkte für Befehl 24).
@@ -3578,8 +3578,8 @@ func bericht(sieg: bool) -> Dictionary:
 	if k != null and k.fortschritt != null:
 		b = k.fortschritt.sieg_bericht(spiel, zeit)
 	var stil := spielstil()
-	b["kopf"] = ("ÜBERLÄUFER · BEFEHL 24 GEBROCHEN" if geheim_sieg else "BEFEHL 24 ÜBERSTANDEN") if sieg else "GEFALLEN · %s ÜBERLEBT" % _uhr(zeit)
-	b["unterzeile"] = "Das Technoclan-HQ ist gefallen – nach %s." % _uhr(zeit) if geheim_sieg else "%s gegen den Technoclan überstanden." % _uhr(zeit)
+	b["kopf"] = ("ÜBERLÄUFER · BEFEHL 24 GEBROCHEN" if geheim_sieg else "BEFEHL 24 ÜBERSTANDEN") if sieg else "GEFALLEN · %s ÜBERLEBT" % _uhr(zeit)   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+	b["unterzeile"] = "Das Technoclan-HQ ist gefallen – nach %s." % _uhr(zeit) if geheim_sieg else "%s gegen den Technoclan überstanden." % _uhr(zeit)   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
 	b["titel"] = stil[0]
 	b["titel_grund"] = stil[1]
 	b["sekunden"] = zeit
@@ -3589,14 +3589,14 @@ func bericht(sieg: bool) -> Dictionary:
 	b["anteile"] = {"brakk": float(an.get("brakk", 0.0)), "truppen": 0.0, "tuerme": 0.0}   # Truppen und Türme sind hier der Gegner
 	b["ohne_anteile"] = true   # die Anteile-Balken braucht es hier nicht
 	b["hoehepunkte"] = [
-		["Überlebt", _uhr(zeit) if wf("ueberleben_sek") <= 0.0 else "%s von %s" % [_uhr(zeit), _uhr(wf("ueberleben_sek"))]],
-		["Fabriken zerstört / sabotiert", "%d / %d" % [int(sabotage["fabriken"]), int(sabotage["sabotiert"])]],
-		["Kills", str(kills)],
-		["Ringe", str((b.get("ringe", []) as Array).size())],
-		["Erdwälle gesprengt · in Deckung", "%d · %d %%" % [int(sabotage["waelle"]), roundi(100.0 * deckung_sek / maxf(1.0, zeit))]],
+		["Überlebt", _uhr(zeit) if wf("ueberleben_sek") <= 0.0 else "%s von %s" % [_uhr(zeit), _uhr(wf("ueberleben_sek"))]],   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+		["Fabriken zerstört / sabotiert", "%d / %d" % [int(sabotage["fabriken"]), int(sabotage["sabotiert"])]],   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+		["Kills", str(kills)],   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+		["Ringe", str((b.get("ringe", []) as Array).size())],   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
+		["Erdwälle gesprengt · in Deckung", "%d · %d %%" % [int(sabotage["waelle"]), roundi(100.0 * deckung_sek / maxf(1.0, zeit))]],   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
 	]
 	if geheim:
-		(b["hoehepunkte"] as Array).append(["Überläufer: Myriaden-Fabriken", str(myr_fabriken.size())])
+		(b["hoehepunkte"] as Array).append(["Überläufer: Myriaden-Fabriken", str(myr_fabriken.size())])   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
 	if herausforderer != null and (not herausforderer.zeiten.is_empty() or not herausforderer.ergebnisse.is_empty()):
 		b["herausforderer"] = herausforderer.ergebnisse.duplicate()   # je Duell [Name, Ausgang]; leer = nicht gestellt
 		b["sonde"] = herausforderer.sonde_vertrieben   # C3: Sonde 7 steht im Hangar auf dem Podest

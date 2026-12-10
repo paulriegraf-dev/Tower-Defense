@@ -175,10 +175,10 @@ func _gui_input(event: InputEvent) -> void:
 		var rechtecke: Array = _baum(e)["rechtecke"]
 		for i in rechtecke.size():
 			if (rechtecke[i] as Rect2).grow(2.0).has_point(p):
-				_knoten[e["name"]] = i
+				_knoten[_kennung(e)] = i
 				var k: Dictionary = e["pfad"][i]
 				if str(k.get("gruppe", "")) == "s2":
-					_wahl2[e["name"]] = str(k["id"])   # färbt die Stufe-3-Karten in ihrer Kennfarbe
+					_wahl2[_kennung(e)] = str(k["id"])   # färbt die Stufe-3-Karten in ihrer Kennfarbe
 				Ton.klick(self)
 				_scroll = 0.0
 				return
@@ -314,7 +314,7 @@ func _draw() -> void:
 	for m in 2:
 		var r: Rect2 = MODUS_R[m]
 		_holo_reiter(r, m == _modus, r.has_point(_maus), MODUS_FARBE[m], MODUS_NAME[m])
-	var tipp := "Karte anklicken · Mausrad scrollt · [I] schließt"
+	var tipp := tr("Karte anklicken · Mausrad scrollt · [I] schließt")
 	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var zu_an := SCHLIESSEN.has_point(_maus)
 	Stil.holo_feld(self, SCHLIESSEN, zu_an)
@@ -366,8 +366,13 @@ func _zeichne_reiter(i: int) -> void:
 	_holo_reiter(r, i == _reiter, r.has_point(_maus), MODUS_FARBE[_modus], name)
 
 
+## Die Wahl im Ausbaupfad wird je Karte unter ihrem deutschen Namen gemerkt, nie unter dem übersetzten.
+static func _kennung(e: Dictionary) -> String:
+	return str(e.get("kennung", e["name"]))
+
+
 func _gewaehlter_knoten(e: Dictionary) -> int:
-	return clampi(int(_knoten.get(e["name"], 0)), 0, maxi(0, (e.get("pfad", []) as Array).size() - 1))
+	return clampi(int(_knoten.get(_kennung(e), 0)), 0, maxi(0, (e.get("pfad", []) as Array).size() - 1))
 
 
 ## Bild eines Knotens – Stufe-3-Karten tragen die Kennfarbe der zuletzt gewählten Stufe-2-Karte (wie im Spiel).
@@ -375,7 +380,7 @@ func _knoten_bild(e: Dictionary, k: Dictionary) -> Dictionary:
 	var je: Dictionary = k.get("bilder_wahl", {})
 	if je.is_empty():
 		return k["bild"]
-	return je.get(str(_wahl2.get(e["name"], "")), k["bild"])
+	return je.get(str(_wahl2.get(_kennung(e), "")), k["bild"])
 
 
 func _zeichne_tafel(e: Dictionary) -> void:
@@ -436,7 +441,7 @@ func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
 	var rechtecke: Array = baum["rechtecke"]
 	var spalten: Array = baum["spalten"]
 	var breiten: Array = baum["breiten"]
-	Stil.schreibe(self, Vector2(TAFEL_R.position.x + 10.0, TAFEL_R.position.y + BAUM_Y + 3.0), "Ausbau – Stufe anklicken", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
+	Stil.schreibe(self, Vector2(TAFEL_R.position.x + 10.0, TAFEL_R.position.y + BAUM_Y + 3.0), tr("Ausbau – Stufe anklicken"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var sel: Dictionary = pfad[gewaehlt]
 	var linie := Color(Stil.HOLO_HELL, 0.45)
 	var hell := Color(Stil.HOLO_TEXT, 0.95)
@@ -773,45 +778,46 @@ func _wurf_bild() -> Dictionary:
 static func _z(v: float) -> String:
 	if is_equal_approx(v, roundf(v)):
 		return str(int(roundf(v)))
-	return ("%.1f" % v).replace(".", ",")
+	return Sprache.komma("%.1f" % v)
 
 
 ## Panzerung (17.11.) in Worten.
 func _panzer_text(id: String) -> String:
-	return "Gepanzert (Plakette am Fuß): %s weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll." % _z(Werte.GEGNER[id]["panzerung"])
+	return tr("Gepanzert (Plakette am Fuß): %s weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll.") % _z(Werte.GEGNER[id]["panzerung"])
 
 
 func _gegner(id: String, ab: String, tut: Array, hilft: Array) -> Dictionary:
 	var d: Dictionary = Werte.GEGNER[id]
-	var w: Array = [["Leben", _z(d["leben"])], ["Tempo", _z(d["tempo"])]]
+	var w: Array = [[tr("Leben"), _z(d["leben"])], [tr("Tempo"), _z(d["tempo"])]]
 	if d["reichweite"] > 0.0:
-		w.append(["Reichweite", _z(d["reichweite"])])
+		w.append([tr("Reichweite"), _z(d["reichweite"])])
+	var schaden_bei := -1   # Feld „Schaden“, gefolgt von „Angriff alle“ (nicht „Wurf alle“) – ohne Textvergleich
 	if d["schaden"] > 0.0:
-		w.append(["Schaden", _z(d["schaden"])])
+		if id != "rauch":
+			schaden_bei = w.size()
+		w.append([tr("Schaden"), _z(d["schaden"])])
 	if d["schaden"] > 0.0 or id == "rauch":
-		w.append(["Wurf alle" if id == "rauch" else "Angriff alle", _z(d["abklingzeit"]) + " s"])
+		w.append([tr("Wurf alle") if id == "rauch" else tr("Angriff alle"), _z(d["abklingzeit"]) + " s"])
 	if float(d.get("panzerung", 0.0)) > 0.0:
-		w.append(["Panzerung", "−" + _z(d["panzerung"]) + "/Treffer"])
-	w.append(["Beute" if Werte.PRAEMIE_AM_ENDE else "Prämie", str(Werte.praemie(int(d["praemie"])))])   # Prämie × 1,5 als Beute
-	if w.size() > 6:
+		w.append([tr("Panzerung", "gegner"), tr("−%s/Treffer") % _z(d["panzerung"])])
+	w.append([tr("Beute") if Werte.PRAEMIE_AM_ENDE else tr("Prämie"), str(Werte.praemie(int(d["praemie"])))])   # Prämie × 1,5 als Beute
+	if w.size() > 6 and schaden_bei >= 0:
 		# höchstens 6 Felder: Schaden und Takt zusammen
-		for i in w.size() - 1:
-			if w[i][0] == "Schaden" and w[i + 1][0] == "Angriff alle":
-				w[i] = ["Schaden/Takt", "%s/%s" % [w[i][1], w[i + 1][1]]]
-				w.remove_at(i + 1)
-				break
+		var i := schaden_bei
+		w[i] = [tr("Schaden/Takt"), "%s/%s" % [w[i][1], w[i + 1][1]]]
+		w.remove_at(i + 1)
 	# Myr-Drohne: Beine laufen in Zeile 0. Sprenger und Drohne schauen im Blatt nach links – gespiegelt wie die anderen.
-	return {"name": d["name"], "unter": d["art"], "marke": ab, "marke_farbe": Stil.KUPFER,
+	return {"name": tr(str(d["name"])), "unter": tr(str(d["art"])), "marke": ab, "marke_farbe": Stil.KUPFER,
 		"bild": _figur(d, 0 if id == "enterer" else 1, id in ["sprenger", "enterer"]),
-		"werte": w, "abschnitte": [["Was er macht", Stil.KUPFER, tut], ["Dagegen hilft", GUT, hilft]]}
+		"werte": w, "abschnitte": [[tr("Was er macht"), Stil.KUPFER, tut], [tr("Dagegen hilft"), GUT, hilft]]}
 
 
 ## Werte einer Truppe als Felder; `d` kann schon mit Stufe 2 verrechnet sein.
 func _truppen_werte(d: Dictionary) -> Array:
-	var w: Array = [["Leben", _z(d["leben"])], ["Tempo", _z(d["tempo"])], ["Reichweite", _z(d["reichweite"])],
-		["Schaden", ("%d × " % (d["schuss_bilder"] as Array).size() if (d.get("schuss_bilder", []) as Array).size() > 1 else "") + _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]]
+	var w: Array = [[tr("Leben"), _z(d["leben"])], [tr("Tempo"), _z(d["tempo"])], [tr("Reichweite"), _z(d["reichweite"])],
+		[tr("Schaden"), ("%d × " % (d["schuss_bilder"] as Array).size() if (d.get("schuss_bilder", []) as Array).size() > 1 else "") + _z(d["schaden"])], [tr("Angriff alle"), _z(d["abklingzeit"]) + " s"]]
 	if d.has("flaeche"):
-		w.append(["Fläche", _z(d["flaeche"])])
+		w.append([tr("Fläche"), _z(d["flaeche"])])
 	return w
 
 
@@ -827,37 +833,37 @@ func _faehigkeit_werte(id: String, f: String, vorgabe: Dictionary = {}) -> Array
 	var vor := "%d × " % mehr if mehr > 1 else ""
 	match f:
 		"feuerteam":
-			w[4] = ["Angriff alle", "%s–%s s" % [_z2(abk), _z2(abk * W.FEUERTEAM_HOECHST)]]
+			w[4] = [tr("Angriff alle"), tr("%s–%s s") % [_z2(abk), _z2(abk * W.FEUERTEAM_HOECHST)]]
 		"minigun":
-			w[3] = ["Schaden", _z(dmg * W.MINIGUN_SCHADEN_FAKTOR)]
-			w[4] = ["Angriff alle", "%s–%s s" % [_z2(W.MINIGUN_ABKLING), _z2(W.MINIGUN_ABKLING * W.MINIGUN_SCHNELLSTE)]]
+			w[3] = [tr("Schaden"), _z(dmg * W.MINIGUN_SCHADEN_FAKTOR)]
+			w[4] = [tr("Angriff alle"), tr("%s–%s s") % [_z2(W.MINIGUN_ABKLING), _z2(W.MINIGUN_ABKLING * W.MINIGUN_SCHNELLSTE)]]
 		"bollwerk":
-			w.append(["Stellung", "keine"])
+			w.append([tr("Stellung"), tr("keine")])
 		"laser":
 			var dps := dmg / abk
-			w[3] = ["Schaden/s", "%s–%s" % [_z(dps), _z(dps * W.LASER_HOECHST)]]
-			w[4] = ["Angriff", "Dauerstrahl"]
+			w[3] = [tr("Schaden/s"), "%s–%s" % [_z(dps), _z(dps * W.LASER_HOECHST)]]
+			w[4] = [tr("Angriff"), tr("Dauerstrahl")]
 		"durchschuss":
-			w.append(["Trifft", "ganze Linie"])
+			w.append([tr("Trifft"), tr("ganze Linie")])
 		"markierung":
-			w[2] = ["Reichweite", "ganze Karte"]
-			w[3] = ["Schaden", vor + _z(dmg * W.MARKIERUNG_EIGENER_SCHADEN)]
-			w[4] = ["Angriff alle", _z2(abk * W.MARKIERUNG_ABKLING) + " s"]
-			w.append(["Markiert", "+%d %% · %s s" % [roundi((W.MARKIERUNG_FAKTOR - 1.0) * 100.0), _z(W.MARKIERUNG_SEK)]])
+			w[2] = [tr("Reichweite"), tr("ganze Karte")]
+			w[3] = [tr("Schaden"), vor + _z(dmg * W.MARKIERUNG_EIGENER_SCHADEN)]
+			w[4] = [tr("Angriff alle"), _z2(abk * W.MARKIERUNG_ABKLING) + " s"]
+			w.append([tr("Markiert"), tr("+%d %% · %s s") % [roundi((W.MARKIERUNG_FAKTOR - 1.0) * 100.0), _z(W.MARKIERUNG_SEK)]])
 		"abpraller":
-			w[1] = ["Sprünge", "%d × %d %%" % [W.ABPRALLER_SPRUENGE, roundi(W.ABPRALLER_SCHADEN * 100.0)]]
+			w[1] = [tr("Sprünge"), tr("%d × %d %%") % [W.ABPRALLER_SPRUENGE, roundi(W.ABPRALLER_SCHADEN * 100.0)]]
 		"brandfeld":
-			w[1] = ["Nachbrand", "%s s · %d %%/s" % [_z(W.BRANDFELD_SEK), roundi(W.BRANDFELD_SCHADEN * 100.0)]]
+			w[1] = [tr("Nachbrand"), tr("%s s · %d %%/s") % [_z(W.BRANDFELD_SEK), roundi(W.BRANDFELD_SCHADEN * 100.0)]]
 		"plasmagel":
-			w[3] = ["Schaden", vor + _z(dmg * W.PLASMAGEL_SCHADEN)]
-			w[1] = ["Bremst", "%d %% · %s s" % [roundi(W.PLASMAGEL_TEMPO * 100.0), _z(W.PLASMAGEL_SEK)]]
+			w[3] = [tr("Schaden"), vor + _z(dmg * W.PLASMAGEL_SCHADEN)]
+			w[1] = [tr("Bremst"), tr("%d %% · %s s") % [roundi(W.PLASMAGEL_TEMPO * 100.0), _z(W.PLASMAGEL_SEK)]]
 	return w
 
 
 static func _z2(v: float) -> String:
 	if is_equal_approx(v, roundf(v * 10.0) / 10.0):
 		return _z(v)
-	return ("%.2f" % v).replace(".", ",")
+	return Sprache.komma("%.2f" % v)
 
 
 
@@ -878,25 +884,25 @@ func _truppe(id: String, unter: String, tut: Array, stellung: Array) -> Dictiona
 	var w := _truppen_werte(d)
 	var grund := _truppen_bild(id, 1)
 	var oben := stellung.duplicate()
-	oben.append("Deckung: %d %% weniger Schaden." % roundi(W.STELLUNG_DECKUNG * 100.0))
+	oben.append(tr("Deckung: %d %% weniger Schaden.") % roundi(W.STELLUNG_DECKUNG * 100.0))
 	var pfad: Array = [
-		{"kurz": "Grund", "bild": grund, "abschnitte": [["Was sie macht", Stil.LEUCHT, tut], ["In der Stellung", Stil.TEXT_BLASS, oben]]},
-		{"kurz": "St. 1", "bild": grund, "abschnitte": [["Stufe 1 · %d Budget" % W.KOSTEN_STUFE[0], Stil.GOLD, [
-			"Die Fabrik baut fest diese Truppe, dafür eine mehr (%d statt %d). Ein Wechsel ist danach nicht mehr möglich." % [W.MAX_JE_FABRIK + 1, W.MAX_JE_FABRIK]]]]},
+		{"kurz": tr("Grund"), "bild": grund, "abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, tut], [tr("In der Stellung"), Stil.TEXT_BLASS, oben]]},
+		{"kurz": tr("St. 1"), "bild": grund, "abschnitte": [[tr("Stufe 1 · %d Budget") % W.KOSTEN_STUFE[0], Stil.GOLD, [
+			tr("Die Fabrik baut fest diese Truppe, dafür eine mehr (%d statt %d). Ein Wechsel ist danach nicht mehr möglich.") % [W.MAX_JE_FABRIK + 1, W.MAX_JE_FABRIK]]]]},
 	]
 	if _stufen_neu(id):
 		_pfad_stufen_v2(id, pfad)   # Stufen v2
 	elif W.STUFE_2.has(id):
 		var s2: Dictionary = W.STUFE_2[id]
 		var w2 := _truppen_werte(Werte.einheit_daten(id, 2))
-		pfad.append({"kurz": "St. 2", "bild": _truppen_bild(id, 2), "werte": w2, "abschnitte": [["Stufe 2 · %d Budget" % W.KOSTEN_STUFE[1], Stil.GOLD, [str(s2["text"]) + "."]]]})
+		pfad.append({"kurz": tr("St. 2"), "bild": _truppen_bild(id, 2), "werte": w2, "abschnitte": [[tr("Stufe 2 · %d Budget") % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(str(s2["text"])) + "."]]]})
 		for f: String in (W.STUFE_3[id] as Dictionary):
 			var s3: Dictionary = W.STUFE_3[id][f]
-			pfad.append({"kurz": str(s3["name"]).split(" ")[0], "zweig": true, "bild": _truppen_bild(id, 3, f), "werte": _faehigkeit_werte(id, f), "abschnitte": [
-				["Stufe 3 · %s · %d Budget" % [s3["name"], W.KOSTEN_STUFE[2]], Stil.GOLD, [s3["text"]]],
-				["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(s3["stark"]), "– " + str(s3["schwach"])]],
-				["Hinweis", Stil.TEXT_BLASS, ["Je Fabrik eine der drei Fähigkeiten."]]]})
-	return {"name": d["name"], "unter": unter, "marke": "aus der Fabrik", "marke_farbe": Stil.LEUCHT, "bild": grund, "werte": w, "pfad": pfad}
+			pfad.append({"kurz": tr(str(s3["name"])).split(" ")[0], "zweig": true, "bild": _truppen_bild(id, 3, f), "werte": _faehigkeit_werte(id, f), "abschnitte": [
+				[tr("Stufe 3 · %s · %d Budget") % [tr(str(s3["name"])), W.KOSTEN_STUFE[2]], Stil.GOLD, [tr(str(s3["text"]))]],
+				[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]],
+				[tr("Hinweis"), Stil.TEXT_BLASS, [tr("Je Fabrik eine der drei Fähigkeiten.")]]]})
+	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": unter, "marke": tr("aus der Fabrik"), "marke_farbe": Stil.LEUCHT, "bild": grund, "werte": w, "pfad": pfad}
 
 
 ## Stufen v2: Zeigt die Übersicht die neuen Wahlen? In der Partie zählt der laufende Stand, im Startmenü der
@@ -952,9 +958,9 @@ func _wahl_werte(id: String, wahl: String) -> Array:
 	var w := _truppen_werte(d)
 	var extra: Array = []
 	if wahl in ["lafette", "rueckstoss"]:   # nur diese Karten ändern den Stellungsbonus
-		extra.append(["in Stellung", "+%s Reichw." % _z(float(d["stellung_bonus"]))])
+		extra.append([tr("in Stellung"), tr("+%s Reichw.") % _z(float(d["stellung_bonus"]))])
 	if bool(d.get("klarsicht", false)):
-		extra.append(["Sicht", "Klarsicht"])
+		extra.append([tr("Sicht"), tr("Klarsicht")])
 	for x: Array in extra:
 		if w.size() < 6:
 			w.append(x)
@@ -981,7 +987,7 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 		pfad.append({"kurz": tr(str(e["name"])), "gruppe": "s2", "id": w, "kenn": kennfarbe(w), "bild": _truppen_bild(id, 2, "", w),
 			"werte": _wahl_werte(id, w), "abschnitte": [
 				["%s · %s" % [tr(str(e["name"])), tr(str(W.STUFE_ART_NAMEN[e["art"]]))], kennfarbe(w), zeilen],
-				["Stufe 2 · %d Budget · eine von vier Karten" % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(W.STUFE_2_GRUND_TEXT)]]]})
+				[tr("Stufe 2 · %d Budget · eine von vier Karten") % W.KOSTEN_STUFE[1], Stil.GOLD, [tr(W.STUFE_2_GRUND_TEXT)]]]})
 	var drei: Dictionary = (W.STUFE_3[id] as Dictionary).duplicate()
 	drei["besatzung"] = W.STUFE_3_BESATZUNG
 	for f: String in drei:
@@ -998,26 +1004,26 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 		text.append(tr("Trägt die Kennfarbe ihrer Stufe-2-Karte."))
 		var werte := _faehigkeit_werte(id, f, _daten_v2(id, f))
 		if f == "brandfeld":
-			werte[1] = ["Nachbrand", "%s s · %d %%/s" % [_z(W.BRANDFELD_SEK), roundi(W.V2_BRANDFELD_SCHADEN * 100.0)]]
+			werte[1] = [tr("Nachbrand"), tr("%s s · %d %%/s") % [_z(W.BRANDFELD_SEK), roundi(W.V2_BRANDFELD_SCHADEN * 100.0)]]
 		var bilder := {}
 		for w: String in wahlen:
 			bilder[w] = _truppen_bild(id, 3, f, w)
 		var bild: Dictionary = bilder[wahlen[0]]
 		if f == "besatzung":
 			# Besatzung: unverwundbar im Turm, schießt mit der Reichweite des Turms; im Spiel ihr Zeichen über dem Turm
-			werte[0] = ["Leben", "unverwundbar"]
-			werte[1] = ["Platz", "im Turm"]
-			werte[2] = ["Wirkung", "geht auf den Turm über"]
+			werte[0] = [tr("Leben"), tr("unverwundbar")]
+			werte[1] = [tr("Platz"), tr("im Turm")]
+			werte[2] = [tr("Wirkung"), tr("geht auf den Turm über")]
 			bild = {"zeichen": TruppenGrafik.ZEICHEN.get(str(W.NEU_TRUPPEN[id]), TruppenGrafik.ZEICHEN["gun"]), "farbe": Stil.HOLO_HELL}
 			bilder = {}
 			for w: String in wahlen:
 				bilder[w] = {"zeichen": bild["zeichen"], "farbe": kennfarbe(w)}
 			text.append(tr("Schießt mit der Reichweite des Turms. Ihr Zeichen schwebt über ihm."))
 		pfad.append({"kurz": tr(str(s3["name"])).split(" ")[0], "gruppe": "s3", "zweig": true, "id": f, "bild": bild, "bilder_wahl": bilder, "werte": werte, "abschnitte": [
-			["Stufe 3 · %s · %d Budget" % [tr(str(s3["name"])), W.KOSTEN_STUFE[2]], Stil.GOLD, text],
-			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]]]
-			+ ([["Partner", Stil.LEUCHT, partner]] if not partner.is_empty() else [])   # nur noch die Fallen
-			+ [["Hinweis", Stil.TEXT_BLASS, ["Je Fabrik eine der vier Fähigkeiten."]]]})
+			[tr("Stufe 3 · %s · %d Budget") % [tr(str(s3["name"])), W.KOSTEN_STUFE[2]], Stil.GOLD, text],
+			[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]]]
+			+ ([[tr("Partner"), Stil.LEUCHT, partner]] if not partner.is_empty() else [])   # nur noch die Fallen
+			+ [[tr("Hinweis"), Stil.TEXT_BLASS, [tr("Je Fabrik eine der vier Fähigkeiten.")]]]})
 
 ## Formturm mit Ausbaupfad: Grund › Stufe 2 › eine von zwei Fähigkeiten.
 ## MG-Stellung – Ausbau am Nest, die Truppe ist nur Besatzung.
@@ -1030,29 +1036,29 @@ func _mg_karte() -> Dictionary:
 	var st: Dictionary = W.MG_STOSS   # Feuerstoß und Abkühlen, Besatzung bringt ihre Truppe mit
 	var truppen: Array = []
 	for t: String in W.MG_BESATZUNG_TEXT:
-		truppen.append("%s: %s" % [W.EINHEITEN[t]["name"], W.MG_BESATZUNG_TEXT[t]])
-	var pfad: Array = [{"kurz": "Nest", "bild": bild, "abschnitte": [["Was sie macht", Stil.LEUCHT, [
-		"Nur mit Sonde 7: Jede Stellung ist ein MG-Nest. Es schießt, solange eine Truppe darin steht.",
-		"Feuerstoß %s s, dann %s s Abkühlen. Ohne Ziel endet der Stoß nach %s s und kühlt anteilig ab." % [_z(st["stoss_sek"]), _z(st["kuehl_sek"]), _z(st["ohne_ziel_sek"])],
-		"Wachposten und Anhöhe geben auch dem Nest mehr Reichweite.",
-		"Ausbau per Klick: Stufe 1 und 2 je eine von zwei Richtungen. Daraus folgt die Sonderform auf Stufe 3."]],
-		["Besatzung", Stil.GOLD, truppen + ["Stufe-2-Karte wirkt auf die Nest-Schüsse wie beim Geschützturm.", "Stufe 2: +10 % Schaden, Elite: +40 % Schaden."]]]}]
+		truppen.append("%s: %s" % [tr(str(W.EINHEITEN[t]["name"])), tr(str(W.MG_BESATZUNG_TEXT[t]))])
+	var pfad: Array = [{"kurz": tr("Nest"), "bild": bild, "abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, [
+		tr("Nur mit Sonde 7: Jede Stellung ist ein MG-Nest. Es schießt, solange eine Truppe darin steht."),
+		tr("Feuerstoß %s s, dann %s s Abkühlen. Ohne Ziel endet der Stoß nach %s s und kühlt anteilig ab.") % [_z(st["stoss_sek"]), _z(st["kuehl_sek"]), _z(st["ohne_ziel_sek"])],
+		tr("Wachposten und Anhöhe geben auch dem Nest mehr Reichweite."),
+		tr("Ausbau per Klick: Stufe 1 und 2 je eine von zwei Richtungen. Daraus folgt die Sonderform auf Stufe 3.")]],
+		[tr("Besatzung"), Stil.GOLD, truppen + [tr("Stufe-2-Karte wirkt auf die Nest-Schüsse wie beim Geschützturm."), tr("Stufe 2: +10 % Schaden, Elite: +40 % Schaden.")]]]}]
 	for i in 2:
 		var zeilen: Array = []
 		for k: String in W.mg_ausbau(i, true):
 			var e: Dictionary = W.mg_ausbau(i, true)[k]
-			zeilen.append("%s: %s (+ %s · – %s)" % [e["name"], e["text"], e["stark"], e["schwach"]])
-		pfad.append({"kurz": "St. %d" % (i + 1), "bild": bild, "abschnitte": [["Stufe %d · %d Budget · eine von zwei" % [i + 1, W.KOSTEN_MG_STUFE[i]], Stil.GOLD, zeilen]]})
+			zeilen.append("%s: %s (+ %s · – %s)" % [tr(str(e["name"])), tr(str(e["text"])), tr(str(e["stark"])), tr(str(e["schwach"]))])
+		pfad.append({"kurz": tr("St. %d") % (i + 1), "bild": bild, "abschnitte": [[tr("Stufe %d · %d Budget · eine von zwei") % [i + 1, W.KOSTEN_MG_STUFE[i]], Stil.GOLD, zeilen]]})
 	for kombi: String in W.MG_SONDER:
 		var zeilen: Array = []
 		for k: String in W.MG_SONDER[kombi]:
 			var e: Dictionary = (W.MG_SONDER[kombi][k] as Dictionary).merged(W.MG_SONDER_STOSS.get(k, {}), true)
-			zeilen.append("%s: %s (+ %s · – %s)" % [e["name"], e["text"], e["stark"], e["schwach"]])
+			zeilen.append("%s: %s (+ %s · – %s)" % [tr(str(e["name"])), tr(str(e["text"])), tr(str(e["stark"])), tr(str(e["schwach"]))])
 		var teile := kombi.split("+")
-		var titel := "%s + %s" % [W.mg_ausbau(0, true)[teile[0]]["name"], W.MG_AUSBAU[1][teile[1]]["name"]]
-		pfad.append({"kurz": titel.replace(" + ", "+"), "zweig": true, "bild": bild, "abschnitte": [["Stufe 3 nach %s · %d Budget" % [titel, W.KOSTEN_MG_STUFE[2]], Stil.GOLD, zeilen]]})
-	return {"name": "MG-Stellung", "unter": "Stellung mit eigenem Ausbau (Sonde 7)", "marke": "%d · [3]" % W.KOSTEN_MG_STELLUNG, "bild": bild,
-		"werte": [["Schaden", _z(st["schaden"])], ["Im Stoß alle", _z(st["takt"]) + " s"], ["Stoß / Abkühlen", "%s / %s s" % [_z(st["stoss_sek"]), _z(st["kuehl_sek"])]], ["Reichweite", _z(n["reichweite"])], ["Stufen", "%d / %d / %d" % [W.KOSTEN_MG_STUFE[0], W.KOSTEN_MG_STUFE[1], W.KOSTEN_MG_STUFE[2]]]],
+		var titel := "%s + %s" % [tr(str(W.mg_ausbau(0, true)[teile[0]]["name"])), tr(str(W.MG_AUSBAU[1][teile[1]]["name"]))]
+		pfad.append({"kurz": titel.replace(" + ", "+"), "zweig": true, "bild": bild, "abschnitte": [[tr("Stufe 3 nach %s · %d Budget") % [titel, W.KOSTEN_MG_STUFE[2]], Stil.GOLD, zeilen]]})
+	return {"name": tr("MG-Stellung"), "kennung": "MG-Stellung", "unter": tr("Stellung mit eigenem Ausbau (Sonde 7)"), "marke": "%d · [3]" % W.KOSTEN_MG_STELLUNG, "bild": bild,   # sprache: fest (Kennung)
+		"werte": [[tr("Schaden"), _z(st["schaden"])], [tr("Im Stoß alle"), _z(st["takt"]) + " s"], [tr("Stoß / Abkühlen"), tr("%s / %s s") % [_z(st["stoss_sek"]), _z(st["kuehl_sek"])]], [tr("Reichweite"), _z(n["reichweite"])], [tr("Stufen"), "%d / %d / %d" % [W.KOSTEN_MG_STUFE[0], W.KOSTEN_MG_STUFE[1], W.KOSTEN_MG_STUFE[2]]]],
 		"pfad": pfad}
 
 
@@ -1061,54 +1067,55 @@ func _pliplop_karte() -> Dictionary:
 	var W := Werte
 	var d: Dictionary = W.TURMARTEN["pliplop"]
 	var pr: Array[int] = W.kosten_pliplop_stufen()
-	var pfad: Array = [{"kurz": "Grund", "bild": _turm_bild("pliplop", 1), "abschnitte": [["Was er macht", Stil.LEUCHT, [d["text"],
-		"Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)." % [pr[0], pr[1], pr[2]],
-		"Dazu ein Nebenpfad bis Stufe %d (%d / %d): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu." % [W.PLIPLOP_NEBEN_MAX, W.kosten_pliplop_neben()[0], W.kosten_pliplop_neben()[1]],
-		"Braucht keine Stützen: Sprenger legen ihn nicht still.",
-		"Der erste kostet %d, jeder weitere doppelt so viel wie der vorige (%d / %d / %d …), ohne Obergrenze. Beim Abriss zählt, was dieser gekostet hat." % [W.pliplop_preis(0), W.pliplop_preis(0), W.pliplop_preis(1), W.pliplop_preis(2)],
-		"Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht."]],
-		["Gesicht", Stil.TEXT_BLASS, ["Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X."]]]}]
+	var pfad: Array = [{"kurz": tr("Grund"), "bild": _turm_bild("pliplop", 1), "abschnitte": [[tr("Was er macht"), Stil.LEUCHT, [tr(str(d["text"])),
+		tr("Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d).") % [pr[0], pr[1], pr[2]],
+		tr("Dazu ein Nebenpfad bis Stufe %d (%d / %d): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu.") % [W.PLIPLOP_NEBEN_MAX, W.kosten_pliplop_neben()[0], W.kosten_pliplop_neben()[1]],
+		tr("Braucht keine Stützen: Sprenger legen ihn nicht still."),
+		tr("Der erste kostet %d, jeder weitere doppelt so viel wie der vorige (%d / %d / %d …), ohne Obergrenze. Beim Abriss zählt, was dieser gekostet hat.") % [W.pliplop_preis(0), W.pliplop_preis(0), W.pliplop_preis(1), W.pliplop_preis(2)],
+		tr("Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht.")]],
+		[tr("Gesicht"), Stil.TEXT_BLASS, [tr("Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X.")]]]}]
 	for name: String in W.PLIPLOP_TURM:
 		var p: Dictionary = W.PLIPLOP_TURM[name]
-		var zeilen: Array = [p["text"]]
+		var zeilen: Array = [tr(str(p["text"]))]
 		for i in 3:
-			zeilen.append("Stufe %d: %s" % [i + 2, p["stufen"][i]["text"]])
+			zeilen.append(tr("Stufe %d: %s") % [i + 2, tr(str(p["stufen"][i]["text"]))])
 		for i in (p["neben"] as Array).size():
-			zeilen.append("Als Nebenpfad %d: %s" % [i + 1, p["neben"][i]["text"]])
-		pfad.append({"kurz": p["name"], "zweig": true, "bild": _turm_bild("pliplop", 2, name), "abschnitte": [["Pfad %s" % p["name"], Stil.GOLD, zeilen],
-			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(p["stark"]), "– " + str(p["schwach"])]]]})
-	return {"name": d["name"], "unter": "Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)", "marke": "%d · [9]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
-		"werte": [["Preis", "%d, dann ×2" % W.pliplop_preis(0)], ["Form", "Einzelwall"], ["Reichweite", _z(d["reichweite"])], ["Schaden", _z(d["schaden"])], ["Angriff alle", _z(d["abklingzeit"]) + " s"]],
+			zeilen.append(tr("Als Nebenpfad %d: %s") % [i + 1, tr(str(p["neben"][i]["text"]))])
+		pfad.append({"kurz": tr(str(p["name"])), "zweig": true, "bild": _turm_bild("pliplop", 2, name), "abschnitte": [[tr("Pfad %s") % tr(str(p["name"])), Stil.GOLD, zeilen],
+			[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(p["stark"])), "– " + tr(str(p["schwach"]))]]]})
+	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": tr("Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)"), "marke": "%d · [9]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
+		"werte": [[tr("Preis"), tr("%d, dann ×2") % W.pliplop_preis(0)], [tr("Form"), tr("Einzelwall")], [tr("Reichweite"), _z(d["reichweite"])], [tr("Schaden"), _z(d["schaden"])], [tr("Angriff alle"), _z(d["abklingzeit"]) + " s"]],
 		"pfad": pfad}
 
 
 func _turmkarte(art: String, extra: Array) -> Dictionary:
 	var W := Werte
 	var d: Dictionary = W.TURMARTEN[art]
-	var w: Array = [["Preis", str(W.KOSTEN_TURM)], ["Form", d["form"]], ["Stützen", str(d["nachbarn"])], ["Reichweite", _z(d["reichweite"])]]
+	var w: Array = [[tr("Preis"), str(W.KOSTEN_TURM)], [tr("Form"), tr(str(d["form"]))], [tr("Stützen"), str(d["nachbarn"])], [tr("Reichweite"), _z(d["reichweite"])]]
 	if float(d["schaden"]) > 0.0:
-		w.append(["Schaden", _z(d["schaden"])])
-		w.append(["Angriff alle", _z(d["abklingzeit"]) + " s"])
-	var regeln: Array = [d["text"]]
+		w.append([tr("Schaden"), _z(d["schaden"])])
+		w.append([tr("Angriff alle"), _z(d["abklingzeit"]) + " s"])
+	var regeln: Array = [tr(str(d["text"]))]
 	regeln.append_array(extra)
-	var unter: String = "Turm auf " + {"Ecke": "einer Ecke", "Kreuzung": "einer Kreuzung", "T-Stück": "einem T-Stück", "Lange Ecke": "einer langen Ecke", "Klammer": "einer Klammer", "Treppe": "einer Treppe"}.get(d["form"], d["form"])
+	var unter: String = {"Ecke": tr("Turm auf einer Ecke"), "Kreuzung": tr("Turm auf einer Kreuzung"), "T-Stück": tr("Turm auf einem T-Stück"), "Lange Ecke": tr("Turm auf einer langen Ecke"),
+		"Klammer": tr("Turm auf einer Klammer"), "Treppe": tr("Turm auf einer Treppe")}.get(d["form"], tr("Turm auf %s") % tr(str(d["form"])))
 	var pfad: Array = [
-		{"kurz": "Grund", "bild": _turm_bild(art, 1), "abschnitte": [["Was er macht", Stil.LEUCHT, regeln], ["Für alle Türme", Stil.TEXT_BLASS, [
-			"Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung.",
-			"Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt.",
-			"Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand.",
-			"Myr-Drohnen legen ihn bis zum Rundenende lahm."]]]},
-		{"kurz": "St. 2", "bild": _turm_bild(art, 2), "abschnitte": [["Stufe 2 · %d Budget" % W.KOSTEN_TURM_STUFE[0], Stil.GOLD, [W.TURM_STUFE_2[art]["text"]]]]},
+		{"kurz": tr("Grund"), "bild": _turm_bild(art, 1), "abschnitte": [[tr("Was er macht"), Stil.LEUCHT, regeln], [tr("Für alle Türme"), Stil.TEXT_BLASS, [
+			tr("Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung."),
+			tr("Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt."),
+			tr("Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand."),
+			tr("Myr-Drohnen legen ihn bis zum Rundenende lahm.")]]]},
+		{"kurz": tr("St. 2"), "bild": _turm_bild(art, 2), "abschnitte": [[tr("Stufe 2 · %d Budget") % W.KOSTEN_TURM_STUFE[0], Stil.GOLD, [tr(str(W.TURM_STUFE_2[art]["text"]))]]]},
 	]
 	var verbund := _turm_verbund(art)   # Stufen v2 – welche Truppen-Karten mit diesem Turm zusammenspielen
 	if not verbund.is_empty():
-		(pfad[0]["abschnitte"] as Array).append(["Mit Truppen (Stufe 2 und 3)", Stil.LEUCHT, verbund])
+		(pfad[0]["abschnitte"] as Array).append([tr("Mit Truppen (Stufe 2 und 3)"), Stil.LEUCHT, verbund])
 	for f: String in (W.TURM_STUFE_3[art] as Dictionary):
 		var s3: Dictionary = W.TURM_STUFE_3[art][f]
-		pfad.append({"kurz": str(s3["name"]).split(" ")[0], "zweig": true, "bild": _turm_bild(art, 3, f), "abschnitte": [
-			["Stufe 3 · %s · %d Budget" % [s3["name"], W.KOSTEN_TURM_STUFE[1]], Stil.GOLD, [s3["text"]]],
-			["Stärken und Schwächen", Stil.TEXT_BLASS, ["+ " + str(s3["stark"]), "– " + str(s3["schwach"])]]]})
-	return {"name": d["name"], "unter": unter, "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild(art, 1), "werte": w, "pfad": pfad}
+		pfad.append({"kurz": tr(str(s3["name"])).split(" ")[0], "zweig": true, "bild": _turm_bild(art, 3, f), "abschnitte": [
+			[tr("Stufe 3 · %s · %d Budget") % [tr(str(s3["name"])), W.KOSTEN_TURM_STUFE[1]], Stil.GOLD, [tr(str(s3["text"]))]],
+			[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]]]})
+	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": unter, "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild(art, 1), "werte": w, "pfad": pfad}
 
 
 ## Verbund und Besatzung (Stufen v2) für einen Formturm, aus den Listen in werte.gd.
@@ -1127,13 +1134,13 @@ func _turm_verbund(art: String) -> Array:
 func _batteriekarte() -> Dictionary:
 	var W := Werte
 	var b: Dictionary = W.BATTERIE
-	var w: Array = [["Preis", "%d, +%s %%" % [W.KOSTEN_BATTERIE, _z(W.KOSTEN_BATTERIE_PROZENT)]], ["Reichweite", _z(b["reichweite"])], ["Schaden", _z(b["schaden"])],
-		["Angriff alle", _z(b["abklingzeit"]) + " s"], ["Fläche", _z(b["flaeche"])], ["Plätze", "%d Piloten" % b["plaetze"]]]
-	var pfad: Array = [{"kurz": "Grund", "bild": _batterie_bild(0), "abschnitte": [["Was sie macht", Stil.LEUCHT, [
-		"Schießt weit, über Erdwälle hinweg und mit Flächenschaden.",
-		"Feuert nur, solange alle %d Plätze mit Piloten besetzt sind." % b["plaetze"],
-		"Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik.",
-		"Ausbau: ein Hauptpfad bis Stufe 3, ein zweiter Pfad bis Stufe 2 (%d / %d)." % [W.KOSTEN_BATTERIE_NEBEN[0], W.KOSTEN_BATTERIE_NEBEN[1]]]]]}]
+	var w: Array = [[tr("Preis"), tr("%d, +%s %%") % [W.KOSTEN_BATTERIE, _z(W.KOSTEN_BATTERIE_PROZENT)]], [tr("Reichweite"), _z(b["reichweite"])], [tr("Schaden"), _z(b["schaden"])],
+		[tr("Angriff alle"), _z(b["abklingzeit"]) + " s"], [tr("Fläche"), _z(b["flaeche"])], [tr("Plätze"), tr("%d Piloten") % b["plaetze"]]]
+	var pfad: Array = [{"kurz": tr("Grund"), "bild": _batterie_bild(0), "abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, [
+		tr("Schießt weit, über Erdwälle hinweg und mit Flächenschaden."),
+		tr("Feuert nur, solange alle %d Plätze mit Piloten besetzt sind.") % b["plaetze"],
+		tr("Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik."),
+		tr("Ausbau: ein Hauptpfad bis Stufe 3, ein zweiter Pfad bis Stufe 2 (%d / %d).") % [W.KOSTEN_BATTERIE_NEBEN[0], W.KOSTEN_BATTERIE_NEBEN[1]]]]]}]
 	# drei Pfade wie beim PliPlop – je Pfad ein Knoten, Texte kurz
 	var bild_von := {"kaliber": "bat_k3", "feuerfolge": "bat_f3", "bodenpersonal": "bat_3"}
 	for name: String in W.BATTERIE_PFADE:
@@ -1141,10 +1148,10 @@ func _batteriekarte() -> Dictionary:
 		var zeilen: Array = []
 		for i in (e["stufen"] as Array).size():
 			var st: Dictionary = e["stufen"][i]
-			zeilen.append("%d · %s (%d): %s" % [i + 1, st["name"], W.KOSTEN_BATTERIE_STUFE[i], st["text"]])
-		zeilen.append("+ %s  – %s" % [e["stark"], e["schwach"]])
-		pfad.append({"kurz": {"kaliber": "Kaliber", "feuerfolge": "Folge", "bodenpersonal": "Piloten"}[name], "bild": _batterie_bild(bild_von[name]), "abschnitte": [[str(e["name"]), Color(str(e["farbe"])), zeilen]]})
-	return {"name": "Batterie", "unter": "Railgun mit Pilotenfabrik", "marke": "%d · [5]" % W.KOSTEN_BATTERIE, "bild": _batterie_bild(0), "werte": w, "pfad": pfad}
+			zeilen.append("%d · %s (%d): %s" % [i + 1, tr(str(st["name"])), W.KOSTEN_BATTERIE_STUFE[i], tr(str(st["text"]))])
+		zeilen.append("+ %s  – %s" % [tr(str(e["stark"])), tr(str(e["schwach"]))])
+		pfad.append({"kurz": {"kaliber": tr("Kaliber"), "feuerfolge": tr("Folge"), "bodenpersonal": tr("Piloten")}[name], "bild": _batterie_bild(bild_von[name]), "abschnitte": [[tr(str(e["name"])), Color(str(e["farbe"])), zeilen]]})
+	return {"name": tr("Batterie"), "kennung": "Batterie", "unter": tr("Railgun mit Pilotenfabrik"), "marke": "%d · [5]" % W.KOSTEN_BATTERIE, "bild": _batterie_bild(0), "werte": w, "pfad": pfad}   # sprache: fest (Kennung)
 
 
 func _baue_daten() -> void:
@@ -1156,138 +1163,138 @@ func _baue_daten() -> void:
 	var laser: Dictionary = W.LASER
 	var TITEL := Stil.KUPFER
 	var gegner: Array = [
-		_gegner("hund", "ab Runde 1", [
-			"Schneller Nahkämpfer, kommt im Rudel.",
-			"Beißt Bodentruppen. An Stellungen kommt er nicht heran."], [
-			"Stellungen am Weg, Bodentruppen dahinter.",
-			"Plasmawerfer gegen dichte Rudel."]),
-		_gegner("sphaere", "ab Runde 3", [
-			"Fernkämpfer, schießt im Laufen.",
-			"Schießt erst auf Stellungen, dann auf Fabriken und Batterien, zuletzt auf Bodentruppen.",
-			"Schaden: %s an Truppen, %s an Gebäuden." % [_z(W.GEGNER["sphaere"]["schaden_einheit"]), _z(W.GEGNER["sphaere"]["schaden"])],
-			"Beim Schießen läuft sie nur mit %d %% Tempo." % roundi(W.FERNKAMPF_GEFECHT_TEMPO * 100),
-			"Schießt sich ein: Jeder Treffer auf ein Feld stärkt alle Sphären, die darauf schießen, bis +%d %% Schaden. Nach %s s ohne Treffer ist der Bonus weg." % [roundi(W.EINSCHUSS_MAX * 100), _z(W.EINSCHUSS_SEK)],
-			"Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus."], [
-			"Scharfschützen: mehr Reichweite als die Sphäre.",
-			"Eine bedrängte Stellung räumen: Das Einschießen gilt dem Feld.",
-			"Fabriken nicht direkt an den Weg stellen.",
-			"Der Reservepilot repariert Ausgefallenes."]),
-		_gegner("fahne", "ab Runde 6", [
-			"Macht seinen Trupp 30 % schneller. Er selbst fällt dadurch zurück.",
-			"Seine Spur hält %s s und macht Gegner darauf ebenfalls 30 %% schneller." % _z(W.FAHNE_SPUR_SEK),
-			"Kämpft nicht, nimmt Checkpoints aber doppelt so schnell ein."], [
-			"Zuerst ausschalten: Dann läuft der Trupp wieder normal.",
-			"Plasmagel bremst den Trupp, Zielmarkierung trifft ihn überall."]),
-		_gegner("sprenger", "ab Runde 8", [
-			"Sprengt den Erdwall, der eine große Abkürzung öffnet. Wälle in den ersten %d Feldern seines Wegs lässt er stehen." % W.SPRENGER_MIN_WEG,
-			"Dicke Mauern aus bloßen Erdwällen reißt er bis zu 4 Felder tief auf. Stellungen, Tore und Linien in Sprengrichtung verlieren nur ein Feld.",
-			"Lohnt sich kein Erdwall, sprengt er eine Fabrik (%s s Ausfall) und trifft Bodentruppen daneben." % _z(W.SPRENGER_FABRIK_SEK),
-			"Am Ziel steht er %s s still und zündet. Fällt er vorher, gibt es keine Sprengung." % _z(W.SPRENGER_ZUENDZEIT),
-			"Er trägt ein Warnzeichen. Sein Ziel blinkt, sobald die Welle läuft."], [
-			"Vor dem Ziel abfangen: Er hält wenig aus.",
-			"Erdwälle mit Turm halten stand, ein Wallpanzer übersteht eine Sprengung."]),
-		_gegner("rauch", "ab Runde 11", [
-			"Wirft Rauch auf die dichteste Gruppe von Stellungen, sonst auf einen Truppenhaufen.",
-			"Truppen im Rauch schießen %s s lang nicht. Türme schießen weiter." % _z(W.RAUCH_SEK),
-			"Blind ist nur, wer selbst im Rauch steht. Hineinschießen geht."], [
-			"Türme, verteilte Stellungen, vorrückende Bodentruppen.",
-			"Scharfschützen ab Stufe 2 sehen durch Rauch (Klarsicht). Ein markiertes Ziel treffen alle.",
-			"Die Batterie mit Schwerer Ladung bläst Rauch weg."]),
-		_gegner("belagerung", "ab Runde 13", [
+		_gegner("hund", tr("ab Runde 1"), [
+			tr("Schneller Nahkämpfer, kommt im Rudel."),
+			tr("Beißt Bodentruppen. An Stellungen kommt er nicht heran.")], [
+			tr("Stellungen am Weg, Bodentruppen dahinter."),
+			tr("Plasmawerfer gegen dichte Rudel.")]),
+		_gegner("sphaere", tr("ab Runde 3"), [
+			tr("Fernkämpfer, schießt im Laufen."),
+			tr("Schießt erst auf Stellungen, dann auf Fabriken und Batterien, zuletzt auf Bodentruppen."),
+			tr("Schaden: %s an Truppen, %s an Gebäuden.") % [_z(W.GEGNER["sphaere"]["schaden_einheit"]), _z(W.GEGNER["sphaere"]["schaden"])],
+			tr("Beim Schießen läuft sie nur mit %d %% Tempo.") % roundi(W.FERNKAMPF_GEFECHT_TEMPO * 100),
+			tr("Schießt sich ein: Jeder Treffer auf ein Feld stärkt alle Sphären, die darauf schießen, bis +%d %% Schaden. Nach %s s ohne Treffer ist der Bonus weg.") % [roundi(W.EINSCHUSS_MAX * 100), _z(W.EINSCHUSS_SEK)],
+			tr("Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus.")], [
+			tr("Scharfschützen: mehr Reichweite als die Sphäre."),
+			tr("Eine bedrängte Stellung räumen: Das Einschießen gilt dem Feld."),
+			tr("Fabriken nicht direkt an den Weg stellen."),
+			tr("Der Reservepilot repariert Ausgefallenes.")]),
+		_gegner("fahne", tr("ab Runde 6"), [
+			tr("Macht seinen Trupp 30 % schneller. Er selbst fällt dadurch zurück."),
+			tr("Seine Spur hält %s s und macht Gegner darauf ebenfalls 30 %% schneller.") % _z(W.FAHNE_SPUR_SEK),
+			tr("Kämpft nicht, nimmt Checkpoints aber doppelt so schnell ein.")], [
+			tr("Zuerst ausschalten: Dann läuft der Trupp wieder normal."),
+			tr("Plasmagel bremst den Trupp, Zielmarkierung trifft ihn überall.")]),
+		_gegner("sprenger", tr("ab Runde 8"), [
+			tr("Sprengt den Erdwall, der eine große Abkürzung öffnet. Wälle in den ersten %d Feldern seines Wegs lässt er stehen.") % W.SPRENGER_MIN_WEG,
+			tr("Dicke Mauern aus bloßen Erdwällen reißt er bis zu 4 Felder tief auf. Stellungen, Tore und Linien in Sprengrichtung verlieren nur ein Feld."),
+			tr("Lohnt sich kein Erdwall, sprengt er eine Fabrik (%s s Ausfall) und trifft Bodentruppen daneben.") % _z(W.SPRENGER_FABRIK_SEK),
+			tr("Am Ziel steht er %s s still und zündet. Fällt er vorher, gibt es keine Sprengung.") % _z(W.SPRENGER_ZUENDZEIT),
+			tr("Er trägt ein Warnzeichen. Sein Ziel blinkt, sobald die Welle läuft.")], [
+			tr("Vor dem Ziel abfangen: Er hält wenig aus."),
+			tr("Erdwälle mit Turm halten stand, ein Wallpanzer übersteht eine Sprengung.")]),
+		_gegner("rauch", tr("ab Runde 11"), [
+			tr("Wirft Rauch auf die dichteste Gruppe von Stellungen, sonst auf einen Truppenhaufen."),
+			tr("Truppen im Rauch schießen %s s lang nicht. Türme schießen weiter.") % _z(W.RAUCH_SEK),
+			tr("Blind ist nur, wer selbst im Rauch steht. Hineinschießen geht.")], [
+			tr("Türme, verteilte Stellungen, vorrückende Bodentruppen."),
+			tr("Scharfschützen ab Stufe 2 sehen durch Rauch (Klarsicht). Ein markiertes Ziel treffen alle."),
+			tr("Die Batterie mit Schwerer Ladung bläst Rauch weg.")]),
+		_gegner("belagerung", tr("ab Runde 13"), [
 			_panzer_text("belagerung"),
-			"Dockt am ersten Erdwall an, der höchstens %d Erdwälle von einer Stellung oder einem Turm entfernt ist." % W.ANDOCK_NAH,
-			"Dann springt alle %s s eine Myr-Drohne auf den Wall, bis zu %d zugleich, höchstens %s s lang." % [_z(W.ENTERER_ABSTAND), W.ENTERER_GLEICHZEITIG, _z(W.BELAGERUNG_SEK)],
-			"Beim Andocken wirft die Wurf-Schleuder sofort auf die andere Seite.",
+			tr("Dockt am ersten Erdwall an, der höchstens %d Erdwälle von einer Stellung oder einem Turm entfernt ist.") % W.ANDOCK_NAH,
+			tr("Dann springt alle %s s eine Myr-Drohne auf den Wall, bis zu %d zugleich, höchstens %s s lang.") % [_z(W.ENTERER_ABSTAND), W.ENTERER_GLEICHZEITIG, _z(W.BELAGERUNG_SEK)],
+			tr("Beim Andocken wirft die Wurf-Schleuder sofort auf die andere Seite."),
 			tr("Danach rückt er selbst vor: %d %% mehr Leben, Nahkampf (%s Schaden), keine Drohnen mehr.") % [roundi(W.BELAGERUNG_VORSTOSS_BONUS * 100.0), _z(W.GEGNER["belagerung"]["vorstoss_schaden"])]], [
-			"Schon unterwegs zerstören: Er ist langsam, aber sehr zäh.",
-			"Laserstrahl und Zielmarkierung gegen zähe Einzelziele."]),
-		_gegner("schild", "ab Runde 9", [
+			tr("Schon unterwegs zerstören: Er ist langsam, aber sehr zäh."),
+			tr("Laserstrahl und Zielmarkierung gegen zähe Einzelziele.")]),
+		_gegner("schild", tr("ab Runde 9"), [
 			_panzer_text("schild"),
-			"Sein Schild lässt von vorn nur %d %% Schaden durch, auch bei Batterie, Plasma und Lanze." % roundi(W.SCHILD_FRONT_FAKTOR * 100),
-			"Er schützt auch Gegner direkt hinter ihm vor Fläche und Strahlen.",
-			"Er zieht alles Feuer auf sich, egal welche Zielwahl.",
-			"Er geht %s s vor seinem Trupp los. Von der Seite und von hinten trifft alles voll." % _z(W.SCHILD_VORLAUF_SEK),
-			"Mit Battlesphären im Trupp bleibt er knapp vor ihnen (%s Felder)." % _z(W.SCHILD_VORSPRUNG)], [
-			"Stellungen und Türme seitlich am Gang oder hinter einer Kurve.",
-			"Ein Lanzenturm am Ende des Gangs trifft ihn, sobald er abbiegt."]),
-		_gegner("sani", "ab Runde 14", [
-			"Kämpft nicht. Heilt alle %s s die Gegner im Umkreis von %s Feldern um %s Leben." % [_z(W.GEGNER["sani"]["abklingzeit"]), _z(W.GEGNER["sani"]["reichweite"]), _z(W.GEGNER["sani"]["heilung"])],
+			tr("Sein Schild lässt von vorn nur %d %% Schaden durch, auch bei Batterie, Plasma und Lanze.") % roundi(W.SCHILD_FRONT_FAKTOR * 100),
+			tr("Er schützt auch Gegner direkt hinter ihm vor Fläche und Strahlen."),
+			tr("Er zieht alles Feuer auf sich, egal welche Zielwahl."),
+			tr("Er geht %s s vor seinem Trupp los. Von der Seite und von hinten trifft alles voll.") % _z(W.SCHILD_VORLAUF_SEK),
+			tr("Mit Battlesphären im Trupp bleibt er knapp vor ihnen (%s Felder).") % _z(W.SCHILD_VORSPRUNG)], [
+			tr("Stellungen und Türme seitlich am Gang oder hinter einer Kurve."),
+			tr("Ein Lanzenturm am Ende des Gangs trifft ihn, sobald er abbiegt.")]),
+		_gegner("sani", tr("ab Runde 14"), [
+			tr("Kämpft nicht. Heilt alle %s s die Gegner im Umkreis von %s Feldern um %s Leben.") % [_z(W.GEGNER["sani"]["abklingzeit"]), _z(W.GEGNER["sani"]["reichweite"]), _z(W.GEGNER["sani"]["heilung"])],
 			tr("Sich selbst heilt er nicht. Je Ziel zählen die %d nächsten Sanitäter voll, weitere weniger, ab dem %d. keiner mehr.") % [W.SANITAETER_STAPEL.count(1.0), W.SANITAETER_STAPEL.find(0.0) + 1]], [
-			"Einzeln herausschießen: Zielmarkierung, Schwere Munition. Zielwahl „Stärkste“ hilft nicht, er hat wenig Leben.",
-			"Flächenschaden auf den ganzen Trupp."]),
-		_gegner("schwarm", "ab Runde 12", [
+			tr("Einzeln herausschießen: Zielmarkierung, Schwere Munition. Zielwahl „Stärkste“ hilft nicht, er hat wenig Leben."),
+			tr("Flächenschaden auf den ganzen Trupp.")]),
+		_gegner("schwarm", tr("ab Runde 12"), [
 			_panzer_text("schwarm"),
-			"Langsam und zäh. Besiegt zerfällt er in %d Myr-Drohnen, die am Boden weiterkämpfen." % int(W.GEGNER["schwarm"]["zerfall"])], [
-			"Flächenschaden, Doppelschuss und Frost gegen die Drohnen.",
-			"Früh besiegen: Die Drohnen sind schnell."]),
-		_gegner("enterer", "ab Runde 12", [
-			"Aus dem Belagerungsturm läuft sie oben auf den Erdwällen. Aus dem Schwarmgeist kämpft sie am Boden.",
-			"Greift Truppen in Stellungen an und legt Türme bis zum Rundenende lahm.",
-			"Ohne Ziel springt sie ab und läuft zur Basis."], [
-			"Getrennte Wallstücke: Sie läuft nur über verbundene Erdwälle.",
-			"Der Reservepilot repariert lahmgelegte Türme."]),
-		{"name": "Stein-Schleuder", "unter": "steht in der Zone", "marke": "ab Runde 5", "marke_farbe": Stil.KUPFER, "bild": _figur(schleuder, 0),
-			"werte": [["Reichweite", _z(schleuder["reichweite"])], ["auf Truppe", _z(schleuder["schaden_einheit"])], ["auf Fabrik", _z(schleuder["schaden_fabrik"])], ["Wurf alle", _z(schleuder["abklingzeit"]) + " s"]],
-			"abschnitte": [["Was sie macht", TITEL, [
-				"Wirft Steine auf Stellungen und Fabriken im pinken Kreis. Der Schild der Zone schützt sie.",
-				"Sonst trifft sie Haufen ab %d Bodentruppen." % W.HAUFEN_MIN,
-				"Ab Runde %d sind es zwei. Sie wechseln den Platz vor jeder Runde und alle %s s." % [W.SPRENGER_AB_WELLE, _z(W.SCHLEUDER_UMZUG_SEK)],
-				"Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus."]],
-				["Dagegen hilft", GUT, ["Wichtiges außerhalb des Kreises bauen.", "Truppen nicht auf einem Haufen sammeln."]]]},
-		{"name": "Wurf-Schleuder", "unter": "steht in der Zone", "marke": "ab Runde 10", "marke_farbe": Stil.KUPFER, "bild": _wurf_bild(),
-			"werte": [["Wurfweite", _z(W.WURF["reichweite"])], ["je Wurf", "%d Gegner" % W.WURF["rudel"]], ["Wurf alle", _z(W.WURF["abklingzeit"]) + " s"]],
-			"abschnitte": [["Was sie macht", TITEL, [
-				"Wirft Vierertrupps über die Erdwälle: Hunde, Fahnenträger, Sprenger oder Rauchwerfer.",
-				"Sie landen hinter der Mauer mit dem größten Umweg, gern nahe an einem Checkpoint. Den Landekreis siehst du erst in der Welle.",
-				"Ohne echte Mauer wirft sie weiter (%s Felder). Über sehr dicke Mauern kommt ein Rudel Hunde dazu." % _z(W.WURF["tasche_weit"]),
-				"In einen rundum geschlossenen Kern wirft sie nicht.",
-				"Ab Runde 14 sind es zwei."]],
-				["Dagegen hilft", GUT, ["Bodentruppen auch hinter der Mauer haben.", "Checkpoints hinter Erdwällen schützen."]]]},
-		{"name": "Laser", "unter": "verteidigt die Zone", "marke": "Runde %d" % W.LETZTE_RUNDE, "marke_farbe": Stil.KUPFER, "bild": _figur(laser, 0),
-			"werte": [["Leben", _z(laser["leben"])], ["Reichweite", _z(laser["reichweite"])], ["Schaden", _z(laser["schaden"])], ["Angriff alle", _z(laser["abklingzeit"]) + " s"]],
-			"abschnitte": [["Was er macht", TITEL, [
-				"Drei Laser verteidigen die Zone in der letzten Runde.",
-				"Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung."]],
-				["Dagegen hilft", GUT, ["Im Schutz der eigenen Erdwälle vorrücken."]]]},
+			tr("Langsam und zäh. Besiegt zerfällt er in %d Myr-Drohnen, die am Boden weiterkämpfen.") % int(W.GEGNER["schwarm"]["zerfall"])], [
+			tr("Flächenschaden, Doppelschuss und Frost gegen die Drohnen."),
+			tr("Früh besiegen: Die Drohnen sind schnell.")]),
+		_gegner("enterer", tr("ab Runde 12"), [
+			tr("Aus dem Belagerungsturm läuft sie oben auf den Erdwällen. Aus dem Schwarmgeist kämpft sie am Boden."),
+			tr("Greift Truppen in Stellungen an und legt Türme bis zum Rundenende lahm."),
+			tr("Ohne Ziel springt sie ab und läuft zur Basis.")], [
+			tr("Getrennte Wallstücke: Sie läuft nur über verbundene Erdwälle."),
+			tr("Der Reservepilot repariert lahmgelegte Türme.")]),
+		{"name": tr("Stein-Schleuder"), "unter": tr("steht in der Zone"), "marke": tr("ab Runde 5"), "marke_farbe": Stil.KUPFER, "bild": _figur(schleuder, 0),
+			"werte": [[tr("Reichweite"), _z(schleuder["reichweite"])], [tr("auf Truppe"), _z(schleuder["schaden_einheit"])], [tr("auf Fabrik"), _z(schleuder["schaden_fabrik"])], [tr("Wurf alle"), _z(schleuder["abklingzeit"]) + " s"]],
+			"abschnitte": [[tr("Was sie macht"), TITEL, [
+				tr("Wirft Steine auf Stellungen und Fabriken im pinken Kreis. Der Schild der Zone schützt sie."),
+				tr("Sonst trifft sie Haufen ab %d Bodentruppen.") % W.HAUFEN_MIN,
+				tr("Ab Runde %d sind es zwei. Sie wechseln den Platz vor jeder Runde und alle %s s.") % [W.SPRENGER_AB_WELLE, _z(W.SCHLEUDER_UMZUG_SEK)],
+				tr("Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus.")]],
+				[tr("Dagegen hilft"), GUT, [tr("Wichtiges außerhalb des Kreises bauen."), tr("Truppen nicht auf einem Haufen sammeln.")]]]},
+		{"name": tr("Wurf-Schleuder"), "unter": tr("steht in der Zone"), "marke": tr("ab Runde 10"), "marke_farbe": Stil.KUPFER, "bild": _wurf_bild(),
+			"werte": [[tr("Wurfweite"), _z(W.WURF["reichweite"])], [tr("je Wurf"), tr("%d Gegner") % W.WURF["rudel"]], [tr("Wurf alle"), _z(W.WURF["abklingzeit"]) + " s"]],
+			"abschnitte": [[tr("Was sie macht"), TITEL, [
+				tr("Wirft Vierertrupps über die Erdwälle: Hunde, Fahnenträger, Sprenger oder Rauchwerfer."),
+				tr("Sie landen hinter der Mauer mit dem größten Umweg, gern nahe an einem Checkpoint. Den Landekreis siehst du erst in der Welle."),
+				tr("Ohne echte Mauer wirft sie weiter (%s Felder). Über sehr dicke Mauern kommt ein Rudel Hunde dazu.") % _z(W.WURF["tasche_weit"]),
+				tr("In einen rundum geschlossenen Kern wirft sie nicht."),
+				tr("Ab Runde 14 sind es zwei.")]],
+				[tr("Dagegen hilft"), GUT, [tr("Bodentruppen auch hinter der Mauer haben."), tr("Checkpoints hinter Erdwällen schützen.")]]]},
+		{"name": tr("Laser"), "unter": tr("verteidigt die Zone"), "marke": tr("Runde %d") % W.LETZTE_RUNDE, "marke_farbe": Stil.KUPFER, "bild": _figur(laser, 0),
+			"werte": [[tr("Leben"), _z(laser["leben"])], [tr("Reichweite"), _z(laser["reichweite"])], [tr("Schaden"), _z(laser["schaden"])], [tr("Angriff alle"), _z(laser["abklingzeit"]) + " s"]],
+			"abschnitte": [[tr("Was er macht"), TITEL, [
+				tr("Drei Laser verteidigen die Zone in der letzten Runde."),
+				tr("Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung.")]],
+				[tr("Dagegen hilft"), GUT, [tr("Im Schutz der eigenen Erdwälle vorrücken.")]]]},
 	]
 
 	var truppen: Array = [
-		_truppe("technogunner", "Allrounder", [
-			"Schießt schnell auf mittlere Reichweite.",
-			"Gut in Stellungen und am Boden zum Abfangen."],
-			["+%s Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind." % _z(W.stellung_bonus(W.EINHEITEN["technogunner"]))]),
-		_truppe("scharfschuetze", "weit und genau", [
-			"Größte Reichweite und hoher Schaden auf ein Ziel, aber langsam.",
-			"Hält wenig aus und gehört in eine Stellung."],
-			["+%s Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind." % _z(W.stellung_bonus(W.EINHEITEN["scharfschuetze"]))]),
-		_truppe("plasmawerfer", "Flächenschaden", [
-			"Trifft alle Gegner im Umkreis des Ziels.",
-			"Stark gegen Rudel, schwach gegen einzelne zähe Gegner."],
-			["Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle.",
-				"Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite." % _z(W.POSTEN_REICHWEITE_BONUS + W.RUECKSTOSS_STELLUNG)]),
+		_truppe("technogunner", tr("Allrounder"), [
+			tr("Schießt schnell auf mittlere Reichweite."),
+			tr("Gut in Stellungen und am Boden zum Abfangen.")],
+			[tr("+%s Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.") % _z(W.stellung_bonus(W.EINHEITEN["technogunner"]))]),
+		_truppe("scharfschuetze", tr("weit und genau"), [
+			tr("Größte Reichweite und hoher Schaden auf ein Ziel, aber langsam."),
+			tr("Hält wenig aus und gehört in eine Stellung.")],
+			[tr("+%s Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind.") % _z(W.stellung_bonus(W.EINHEITEN["scharfschuetze"]))]),
+		_truppe("plasmawerfer", tr("Flächenschaden"), [
+			tr("Trifft alle Gegner im Umkreis des Ziels."),
+			tr("Stark gegen Rudel, schwach gegen einzelne zähe Gegner.")],
+			[tr("Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle."),
+				tr("Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite.") % _z(W.POSTEN_REICHWEITE_BONUS + W.RUECKSTOSS_STELLUNG)]),
 	]
 	var kd: Dictionary = W.KOMMANDANT
-	truppen.append({"name": "Kommandant Brakk", "unter": "Held, einmal pro Partie", "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(kd),
-		"werte": [["Leben", _z(kd["leben"])], ["Tempo", _z(kd["tempo"])], ["Reichweite", _z(kd["reichweite"])], ["Schaden", "2 × " + _z(kd["schaden"])], ["Angriff alle", _z(kd["abklingzeit"]) + " s"]],
+	truppen.append({"name": tr("Kommandant Brakk"), "kennung": "Kommandant Brakk", "unter": tr("Held, einmal pro Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(kd),   # sprache: fest (Kennung)
+		"werte": [[tr("Leben"), _z(kd["leben"])], [tr("Tempo"), _z(kd["tempo"])], [tr("Reichweite"), _z(kd["reichweite"])], [tr("Schaden"), "2 × " + _z(kd["schaden"])], [tr("Angriff alle"), _z(kd["abklingzeit"]) + " s"]],
 		# zwei Reiter – das normale Spiel und der Brakk-Mode (Ego-Sicht)
 		"pfad": [
-			{"kurz": "Spiel", "bild": _figur(kd), "abschnitte": [["Im normalen Spiel", Stil.LEUCHT, [
-				"[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern.",
-				"[Q] sammelt Bodentruppen im Umkreis von %s Feldern. Nochmal [Q] schickt sie zur Maus, %s s lang schneller und mit mehr Feuertempo." % [_z(kd["sammel_radius"]), _z(kd["sturm_sek"])],
-				"[E] klettert auf einen Erdwall und wieder herunter. Oben +%s Reichweite." % _z(kd["wall_bonus"]),
-				"[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie.",
-				"Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder." % _z(kd["cp_faktor"])]]]},
-			{"kurz": "Brakk", "bild": _figur(kd), "abschnitte": [
-				["Brakk-Modus (Startmenü)", Stil.LEUCHT, [
-				"Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt.",
-				"Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt.",
-				"Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig.",
-				"Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen.",
-				"Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“."]],
-				["Bauen im Brakk-Modus", Stil.GOLD, [
-				"[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab.",
-				"[Entf] halten baut das Gebäude im Blick ab. [Z] nimmt das zuletzt Gebaute zurück (nur Bauphase, nicht in Befehl 24).",
-				"Fabriken haben keine eigenen Ausbauten. Jede weitere kostet nur 10 % mehr statt 25 %."]]]},
+			{"kurz": tr("Spiel"), "bild": _figur(kd), "abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
+				tr("[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
+				tr("[Q] sammelt Bodentruppen im Umkreis von %s Feldern. Nochmal [Q] schickt sie zur Maus, %s s lang schneller und mit mehr Feuertempo.") % [_z(kd["sammel_radius"]), _z(kd["sturm_sek"])],
+				tr("[E] klettert auf einen Erdwall und wieder herunter. Oben +%s Reichweite.") % _z(kd["wall_bonus"]),
+				tr("[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie."),
+				tr("Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.") % _z(kd["cp_faktor"])]]]},
+			{"kurz": tr("Brakk"), "bild": _figur(kd), "abschnitte": [
+				[tr("Brakk-Modus (Startmenü)"), Stil.LEUCHT, [
+				tr("Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt."),
+				tr("Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt."),
+				tr("Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig."),
+				tr("Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen."),
+				tr("Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“.")]],
+				[tr("Bauen im Brakk-Modus"), Stil.GOLD, [
+				tr("[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab."),
+				tr("[Entf] halten baut das Gebäude im Blick ab. [Z] nimmt das zuletzt Gebaute zurück (nur Bauphase, nicht in Befehl 24)."),
+				tr("Fabriken haben keine eigenen Ausbauten. Jede weitere kostet nur 10 % mehr statt 25 %.")]]]},
 		]})
 	# Figuren der Anführer Sonde 7 und Irrtürmer (Slot [8], einmal je Partie)
 	var sd: Dictionary = W.FIGUR_SONDE7
@@ -1315,131 +1322,131 @@ func _baue_daten() -> void:
 		"werte": [[tr("Leben"), _z(pf["leben"])], [tr("Tempo"), _z(pf["tempo"])], [tr("Reichweite"), _z(pf["reichweite"])], [tr("Schaden"), _z(pf["schaden"])], [tr("Angriff alle"), _z(pf["abklingzeit"]) + " s"]],
 		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, _paul_figur_texte()]]})
 	var pilot: Dictionary = W.EINHEITEN["pilot"]
-	truppen.append({"name": "Pilot", "unter": "bemannt Batterien", "marke": "Pilotenfabrik", "marke_farbe": Stil.LEUCHT, "bild": _figur(pilot),
-		"werte": [["Leben", _z(pilot["leben"])], ["Tempo", _z(pilot["tempo"])]],
-		"abschnitte": [["Was er macht", Stil.LEUCHT, [
-			"Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie.",
-			"Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik.",
-			"Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je %s s." % _z(W.REPARATUR_SEK)]]]})
+	truppen.append({"name": tr("Pilot"), "unter": tr("bemannt Batterien"), "marke": tr("Pilotenfabrik"), "marke_farbe": Stil.LEUCHT, "bild": _figur(pilot),
+		"werte": [[tr("Leben"), _z(pilot["leben"])], [tr("Tempo"), _z(pilot["tempo"])]],
+		"abschnitte": [[tr("Was er macht"), Stil.LEUCHT, [
+			tr("Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie."),
+			tr("Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik."),
+			tr("Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je %s s.") % _z(W.REPARATUR_SEK)]]]})
 
 	var ui := Werte.NEU + "ui/"
 	var bauten: Array = [
-		{"name": "Fabrik", "unter": "baut Truppen", "marke": "%d · [1]" % W.KOSTEN_FABRIK, "bild": _einzel(Werte.NEU + "gebaeude/fabrik_grund.png", Vector2(64, 64)),
-			"werte": [["Preis", str(W.KOSTEN_FABRIK)], ["jede weitere", "+%s %%" % _z(W.KOSTEN_FABRIK_PROZENT)], ["Truppen", str(W.MAX_JE_FABRIK)], ["Leben", _z(W.LEBEN_FABRIK)]],
-			"abschnitte": [["Was sie macht", Stil.LEUCHT, [
-				"Hält bis zu %d Truppen am Leben. Welche, wählst du in ihrem Fenster." % W.MAX_JE_FABRIK,
-				"Versperrt den Weg wie ein Erdwall, aber nicht die Sicht.",
-				"Braucht als Ausgang ein freies Feld oder Tor direkt daneben. Ohne Ausgang (rotes Kreuz) besetzt sie nur direkt anliegende Stellungen.",
-				"Sphären, Schleudern und Sprenger legen sie still. Nahkämpfer greifen sie nicht an."]],
-				["Ausbau", Stil.GOLD, [
-				"Stufe 1 (%d): feste Truppe, dafür eine mehr." % W.KOSTEN_STUFE[0],
-				"Stufe 2 (%d) und Stufe 3 (%d): siehe Reiter Truppen." % [W.KOSTEN_STUFE[1], W.KOSTEN_STUFE[2]]]]]},
-		{"name": "Erdwall", "unter": "lenkt den Gegnerweg", "marke": "%d · [2]" % W.KOSTEN_WALL, "bild": _einzel(ui + "bau_wall.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_WALL)], ["Leben", _z(W.LEBEN_WALL)], ["ab Runde", str(W.WAELLE_AB_WELLE)]] + ([["Nachschub", "%d je Runde" % W.NACHSCHUB_WAELLE]] if W.NACHSCHUB_WAELLE > 0 else []),
-			"abschnitte": [["Was er macht", Stil.LEUCHT, [
-				"Gegner nehmen den kürzesten freien Weg zur Basis. Erdwälle machen ihn länger.",
-				"Nur ohne freien Weg reißen sie Erdwälle ein.",
-				"Maustaste halten zieht eine Reihe. Während der Welle sind keine neuen Erdwälle möglich.",
-				"Trägt Stellung, Turm, Tor, Wallpanzer und den Energieschild der Batterie."]]] + _nachschub_abschnitt()},
-		{"name": "Stellung", "unter": "Ausbau eines Erdwalls", "marke": "%d · [3]" % W.KOSTEN_STELLUNG, "bild": _einzel(ui + "bau_stellung.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_STELLUNG)], ["Platz", "1 Truppe"]] + ([["Nachschub", "%d je Runde" % W.nachschub_stellungen()]] if W.nachschub_stellungen() > 0 else []),   # je Anführer
-			"abschnitte": [["Was sie macht", Stil.LEUCHT, [
-				"Eine Truppe schießt von oben über die verbundenen Erdwälle. Fremde Wallstücke versperren die Sicht.",
-				"Mehr Reichweite: Technogunner +%s, Scharfschütze +%s, Plasmawerfer +%s." % [_z(W.stellung_bonus(W.EINHEITEN["technogunner"])), _z(W.stellung_bonus(W.EINHEITEN["scharfschuetze"])), _z(W.stellung_bonus(W.EINHEITEN["plasmawerfer"]))],
-				"Kein Schuss zwischen Erdwällen hindurch, die sich nur an der Ecke berühren.",
-				"Wachposten: Auf einem Erdwall ohne Nachbarn +%s Reichweite." % _z(W.WACHPOSTEN_BONUS),
-				"Gefährlich sind Sphären, Schleudern, Rauch und Myr-Drohnen. Andere Nahkämpfer kommen nicht heran.",
-				"Auch in der Welle baubar, solange kein Gegner in der Nähe ist."]]] + _nachschub_abschnitt()},
+		{"name": tr("Fabrik"), "unter": tr("baut Truppen"), "marke": "%d · [1]" % W.KOSTEN_FABRIK, "bild": _einzel(Werte.NEU + "gebaeude/fabrik_grund.png", Vector2(64, 64)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_FABRIK)], [tr("jede weitere"), tr("+%s %%") % _z(W.KOSTEN_FABRIK_PROZENT)], [tr("Truppen"), str(W.MAX_JE_FABRIK)], [tr("Leben"), _z(W.LEBEN_FABRIK)]],
+			"abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, [
+				tr("Hält bis zu %d Truppen am Leben. Welche, wählst du in ihrem Fenster.") % W.MAX_JE_FABRIK,
+				tr("Versperrt den Weg wie ein Erdwall, aber nicht die Sicht."),
+				tr("Braucht als Ausgang ein freies Feld oder Tor direkt daneben. Ohne Ausgang (rotes Kreuz) besetzt sie nur direkt anliegende Stellungen."),
+				tr("Sphären, Schleudern und Sprenger legen sie still. Nahkämpfer greifen sie nicht an.")]],
+				[tr("Ausbau"), Stil.GOLD, [
+				tr("Stufe 1 (%d): feste Truppe, dafür eine mehr.") % W.KOSTEN_STUFE[0],
+				tr("Stufe 2 (%d) und Stufe 3 (%d): siehe Reiter Truppen.") % [W.KOSTEN_STUFE[1], W.KOSTEN_STUFE[2]]]]]},
+		{"name": tr("Erdwall"), "unter": tr("lenkt den Gegnerweg"), "marke": "%d · [2]" % W.KOSTEN_WALL, "bild": _einzel(ui + "bau_wall.png", Vector2(32, 32)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_WALL)], [tr("Leben"), _z(W.LEBEN_WALL)], [tr("ab Runde"), str(W.WAELLE_AB_WELLE)]] + ([[tr("Nachschub"), tr("%d je Runde") % W.NACHSCHUB_WAELLE]] if W.NACHSCHUB_WAELLE > 0 else []),
+			"abschnitte": [[tr("Was er macht"), Stil.LEUCHT, [
+				tr("Gegner nehmen den kürzesten freien Weg zur Basis. Erdwälle machen ihn länger."),
+				tr("Nur ohne freien Weg reißen sie Erdwälle ein."),
+				tr("Maustaste halten zieht eine Reihe. Während der Welle sind keine neuen Erdwälle möglich."),
+				tr("Trägt Stellung, Turm, Tor, Wallpanzer und den Energieschild der Batterie.")]]] + _nachschub_abschnitt()},
+		{"name": tr("Stellung"), "unter": tr("Ausbau eines Erdwalls"), "marke": "%d · [3]" % W.KOSTEN_STELLUNG, "bild": _einzel(ui + "bau_stellung.png", Vector2(32, 32)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_STELLUNG)], [tr("Platz"), tr("1 Truppe")]] + ([[tr("Nachschub"), tr("%d je Runde") % W.nachschub_stellungen()]] if W.nachschub_stellungen() > 0 else []),   # je Anführer
+			"abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, [
+				tr("Eine Truppe schießt von oben über die verbundenen Erdwälle. Fremde Wallstücke versperren die Sicht."),
+				tr("Mehr Reichweite: Technogunner +%s, Scharfschütze +%s, Plasmawerfer +%s.") % [_z(W.stellung_bonus(W.EINHEITEN["technogunner"])), _z(W.stellung_bonus(W.EINHEITEN["scharfschuetze"])), _z(W.stellung_bonus(W.EINHEITEN["plasmawerfer"]))],
+				tr("Kein Schuss zwischen Erdwällen hindurch, die sich nur an der Ecke berühren."),
+				tr("Wachposten: Auf einem Erdwall ohne Nachbarn +%s Reichweite.") % _z(W.WACHPOSTEN_BONUS),
+				tr("Gefährlich sind Sphären, Schleudern, Rauch und Myr-Drohnen. Andere Nahkämpfer kommen nicht heran."),
+				tr("Auch in der Welle baubar, solange kein Gegner in der Nähe ist.")]]] + _nachschub_abschnitt()},
 		_mg_karte(),   # MG-Stellung (Sonde 7)
 		_turmkarte("geschuetz", []),
-		_turmkarte("frost", ["Lange Ecke: Der Turm steht im Knick, beide Arme sind mindestens 2 Erdwälle lang.",
-			"Gut gegen Fahnenträger und schnelle Rudel."]),
-		_turmkarte("funk", ["Je mehr Stellungen im Umkreis, desto mehr lohnt er sich."]),
-		_turmkarte("lanze", ["Klammer: drei Erdwälle in einer Linie, an beiden Enden biegt die Mauer zur selben Seite ab (⊐). Der Turm steht in der Mitte.",
-			"Am stärksten an langen, geraden Gängen."]),
+		_turmkarte("frost", [tr("Lange Ecke: Der Turm steht im Knick, beide Arme sind mindestens 2 Erdwälle lang."),
+			tr("Gut gegen Fahnenträger und schnelle Rudel.")]),
+		_turmkarte("funk", [tr("Je mehr Stellungen im Umkreis, desto mehr lohnt er sich.")]),
+		_turmkarte("lanze", [tr("Klammer: drei Erdwälle in einer Linie, an beiden Enden biegt die Mauer zur selben Seite ab (⊐). Der Turm steht in der Mitte."),
+			tr("Am stärksten an langen, geraden Gängen.")]),
 		_pliplop_karte(),   # PliPlop 3cK (Irrtürmer)
-		_turmkarte("truppen", ["Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt.", "Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind."]),
-		_turmkarte("heil", ["Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Weitere Erdwälle stören nicht, solange keine andere Form passt.",
-			"Wer überlebt, muss nicht nachgebaut werden."]),
-		{"name": "Schildgenerator", "unter": "Großbau in einer Zitadelle", "marke": "%d · [4]" % W.KOSTEN_GENERATOR, "bild": {"tex": _lade(Werte.NEU + TurmBild.SCHILD_BLATT), "zelle": Vector2(64, 64), "reihe": 0, "n": 4} if ResourceLoader.exists(Werte.NEU + TurmBild.SCHILD_BLATT) else _einzel(Werte.NEU + "tuerme/schild.png", Vector2(64, 64)),
-			"werte": [["Preis", str(W.KOSTEN_GENERATOR)], ["Felder", "1"], ["Zitadelle", "%d–%d Felder" % [W.HOF_MIN, W.HOF_MAX]], ["Schutz", "%d %%" % roundi(W.KUPPEL_SCHUTZ * 100)]],
-			"abschnitte": [["Was er macht", Stil.LEUCHT, [
-				"Zitadelle: freie Felder, rundum von Erdwällen eingeschlossen (Tore zählen mit, Ecken sind egal). [4] auf ein Feld darin baut den Generator.",
-				"Stufe I: bis 2×2 Felder innen (8 Erdwälle). Stufe II: bis 4×4 (16). Stufe III: bis 6×6 (24), ab Welle %d." % W.ZITADELLE_III_AB_WELLE,
-				"Ausbau: größeren Ring bauen, alten abreißen. Der Generator bleibt, die Kuppel wächst mit.",
-				"Seine Kuppel reicht ein Feld über den Ring hinaus. Truppen darunter nehmen %d %% weniger Schaden." % roundi(W.KUPPEL_SCHUTZ * 100),
-				"Steine prallen an ihr ab. Schleudern und Rauchwerfer suchen sich Ziele außerhalb.",
-				"Bricht der Ring, erlischt sie, bis er wieder geschlossen ist. Je Zitadelle ein Generator."]],
-				["Dagegen spricht", SCHLECHT, ["– teuer, bindet Platz und Erdwälle"]]]},
-		{"name": "Wallpanzer", "unter": "Ausbau eines Erdwalls", "marke": "%d · [7]" % W.KOSTEN_PANZER, "bild": _einzel(ui + "bau_panzer.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_PANZER)]],
-			"abschnitte": [["Was er macht", Stil.LEUCHT, [
-				"Die erste Sprengung reißt nur den Wallpanzer weg. Erst die zweite trifft den Erdwall.",
-				"Sprengungen in die Tiefe enden an ihm.",
-				"Geht zusammen mit Stellung, Turm und Tor."]]]},
-		{"name": "Tor", "unter": "Ausbau eines Erdwalls", "marke": "%d · [6]" % W.KOSTEN_TOR, "bild": _einzel(ui + "bau_tor.png", Vector2(32, 32)),
-			"werte": [["Preis", str(W.KOSTEN_TOR)]],
-			"abschnitte": [["Was es macht", Stil.LEUCHT, [
-				"Durchgang nur für eigene Truppen. Für Gegner ein Erdwall.",
-				"Direkt an einer Fabrik ist es ihr Ausgang.",
-				"Kürzere Wege für deine Truppen zum Abfangen und zu Checkpoints.",
-				"Fabriken lassen sich damit in einer Zitadelle einschließen."]]]},
+		_turmkarte("truppen", [tr("Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt."), tr("Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind.")]),
+		_turmkarte("heil", [tr("Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Weitere Erdwälle stören nicht, solange keine andere Form passt."),
+			tr("Wer überlebt, muss nicht nachgebaut werden.")]),
+		{"name": tr("Schildgenerator"), "unter": tr("Großbau in einer Zitadelle"), "marke": "%d · [4]" % W.KOSTEN_GENERATOR, "bild": {"tex": _lade(Werte.NEU + TurmBild.SCHILD_BLATT), "zelle": Vector2(64, 64), "reihe": 0, "n": 4} if ResourceLoader.exists(Werte.NEU + TurmBild.SCHILD_BLATT) else _einzel(Werte.NEU + "tuerme/schild.png", Vector2(64, 64)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_GENERATOR)], [tr("Felder"), "1"], [tr("Zitadelle"), tr("%d–%d Felder") % [W.HOF_MIN, W.HOF_MAX]], [tr("Schutz"), tr("%d %%") % roundi(W.KUPPEL_SCHUTZ * 100)]],
+			"abschnitte": [[tr("Was er macht"), Stil.LEUCHT, [
+				tr("Zitadelle: freie Felder, rundum von Erdwällen eingeschlossen (Tore zählen mit, Ecken sind egal). [4] auf ein Feld darin baut den Generator."),
+				tr("Stufe I: bis 2×2 Felder innen (8 Erdwälle). Stufe II: bis 4×4 (16). Stufe III: bis 6×6 (24), ab Welle %d.") % W.ZITADELLE_III_AB_WELLE,
+				tr("Ausbau: größeren Ring bauen, alten abreißen. Der Generator bleibt, die Kuppel wächst mit."),
+				tr("Seine Kuppel reicht ein Feld über den Ring hinaus. Truppen darunter nehmen %d %% weniger Schaden.") % roundi(W.KUPPEL_SCHUTZ * 100),
+				tr("Steine prallen an ihr ab. Schleudern und Rauchwerfer suchen sich Ziele außerhalb."),
+				tr("Bricht der Ring, erlischt sie, bis er wieder geschlossen ist. Je Zitadelle ein Generator.")]],
+				[tr("Dagegen spricht"), SCHLECHT, [tr("– teuer, bindet Platz und Erdwälle")]]]},
+		{"name": tr("Wallpanzer"), "unter": tr("Ausbau eines Erdwalls"), "marke": "%d · [7]" % W.KOSTEN_PANZER, "bild": _einzel(ui + "bau_panzer.png", Vector2(32, 32)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_PANZER)]],
+			"abschnitte": [[tr("Was er macht"), Stil.LEUCHT, [
+				tr("Die erste Sprengung reißt nur den Wallpanzer weg. Erst die zweite trifft den Erdwall."),
+				tr("Sprengungen in die Tiefe enden an ihm."),
+				tr("Geht zusammen mit Stellung, Turm und Tor.")]]]},
+		{"name": tr("Tor"), "unter": tr("Ausbau eines Erdwalls"), "marke": "%d · [6]" % W.KOSTEN_TOR, "bild": _einzel(ui + "bau_tor.png", Vector2(32, 32)),
+			"werte": [[tr("Preis"), str(W.KOSTEN_TOR)]],
+			"abschnitte": [[tr("Was es macht"), Stil.LEUCHT, [
+				tr("Durchgang nur für eigene Truppen. Für Gegner ein Erdwall."),
+				tr("Direkt an einer Fabrik ist es ihr Ausgang."),
+				tr("Kürzere Wege für deine Truppen zum Abfangen und zu Checkpoints."),
+				tr("Fabriken lassen sich damit in einer Zitadelle einschließen.")]]]},
 		_batteriekarte(),
 	]
 
 	var regeln: Array = [
-		{"name": "Budget", "unter": "woher das Geld kommt", "marke": "Regeln", "marke_farbe": Stil.TEXT_BLASS, "bild": {"symbol": "muenze", "farbe": Stil.GOLD},
-			"werte": [["Start", str(W.START_BUDGET)], ["Leben", str(W.START_LEBEN)], ["Abriss", "%d %% zurück" % int(W.ERSTATTUNG * 100)], _zins_feld()],
+		{"name": tr("Budget"), "unter": tr("woher das Geld kommt"), "marke": tr("Regeln"), "marke_farbe": Stil.TEXT_BLASS, "bild": {"symbol": "muenze", "farbe": Stil.GOLD},
+			"werte": [[tr("Start"), str(W.START_BUDGET)], [tr("Leben"), str(W.START_LEBEN)], [tr("Abriss"), tr("%d %% zurück") % int(W.ERSTATTUNG * 100)], _zins_feld()],
 			"abschnitte": _budget_abschnitte()},
-		{"name": "Verhalten", "unter": "so entscheiden deine Truppen selbst", "marke": "Regeln", "marke_farbe": Stil.TEXT_BLASS, "bild": _figur(W.EINHEITEN["technogunner"]),
-			"werte": [["je Fabrik", "%d (St. 1: %d)" % [W.MAX_JE_FABRIK, W.MAX_JE_FABRIK + 1]], ["Nachbau", _z(W.PRODUKTION_SEK) + " s"], ["Endkampf", "%d je Fabrik" % W.MAX_JE_FABRIK_ENDKAMPF]],
+		{"name": tr("Verhalten"), "unter": tr("so entscheiden deine Truppen selbst"), "marke": tr("Regeln"), "marke_farbe": Stil.TEXT_BLASS, "bild": _figur(W.EINHEITEN["technogunner"]),
+			"werte": [[tr("je Fabrik"), tr("%d (St. 1: %d)") % [W.MAX_JE_FABRIK, W.MAX_JE_FABRIK + 1]], [tr("Nachbau"), _z(W.PRODUKTION_SEK) + " s"], [tr("Endkampf"), tr("%d je Fabrik") % W.MAX_JE_FABRIK_ENDKAMPF]],
 			"abschnitte": [
-				["Nachschub", Stil.LEUCHT, [
-					"Fällt eine Truppe, baut ihre Fabrik nach %s s kostenlos eine neue." % _z(W.PRODUKTION_SEK),
-					"Freie Stellungen füllen sich von selbst, solange der Weg frei ist.",
-					"Stellungen zuweisen: Fabrik anklicken, Maustaste halten und auf die Stellung ziehen."]],
-				["Im Kampf", Stil.LEUCHT, [
-					"In der Stellung schießen sie über die verbundenen Erdwälle, am Boden fangen sie Gegner ab.",
-					"Sie treffen nur Gegner in Reichweite und Sicht. Wen zuerst, stellst du an der Fabrik ein (Zielwahl).",
-					"Durchgebrochene Gegner verfolgen sie nicht. Dafür brauchst du Stellungen und Türme weiter hinten.",
-					"Am Rundenende verlassen Truppen ohne Ziel ihre Stellung und jagen die letzten Gegner."]],
-				["Checkpoints", Stil.LEUCHT, ["Je verlorenem Checkpoint holt ihn eine Bodentruppe zurück."]],
-				["Tipp", Stil.TEXT_BLASS, ["Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel."]]]},
-		{"name": "Checkpoints", "unter": "zwei Fahnen auf dem Gegnerweg", "marke": "ab Runde %d" % W.CHECKPOINTS_AB_WELLE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/checkpoint.png", Vector2(48, 48)),
-			"werte": [["Einnahme", _z(W.EINNAHME_SEK) + " s"], ["Zurück", _z(W.RUECKEROBERUNG_SEK) + " s"], ["Bonus", "+%d" % W.BONUS_JE_CHECKPOINT] if W.BONUS_JE_CHECKPOINT > 0 else ["Zinsen", "nur Anteil" if W.ZINS_CP_FAKTOR else "–"]],
-			"abschnitte": [["Regeln", Stil.LEUCHT, [
-				"Der Gegnerweg führt durch beide, einnehmbar sind sie ab Runde %d. Ihre Lage und die der Basis wechseln von Partie zu Partie." % W.CHECKPOINTS_AB_WELLE,
-				"Gegner bleiben stehen, bis sie ihn eingenommen haben. Dann startet die nächste Welle dort.",
-				"Eine Bodentruppe holt ihn zurück, aber nur während der Welle und kurz danach.",
+				[tr("Nachschub"), Stil.LEUCHT, [
+					tr("Fällt eine Truppe, baut ihre Fabrik nach %s s kostenlos eine neue.") % _z(W.PRODUKTION_SEK),
+					tr("Freie Stellungen füllen sich von selbst, solange der Weg frei ist."),
+					tr("Stellungen zuweisen: Fabrik anklicken, Maustaste halten und auf die Stellung ziehen.")]],
+				[tr("Im Kampf"), Stil.LEUCHT, [
+					tr("In der Stellung schießen sie über die verbundenen Erdwälle, am Boden fangen sie Gegner ab."),
+					tr("Sie treffen nur Gegner in Reichweite und Sicht. Wen zuerst, stellst du an der Fabrik ein (Zielwahl)."),
+					tr("Durchgebrochene Gegner verfolgen sie nicht. Dafür brauchst du Stellungen und Türme weiter hinten."),
+					tr("Am Rundenende verlassen Truppen ohne Ziel ihre Stellung und jagen die letzten Gegner.")]],
+				[tr("Checkpoints"), Stil.LEUCHT, [tr("Je verlorenem Checkpoint holt ihn eine Bodentruppe zurück.")]],
+				[tr("Tipp"), Stil.TEXT_BLASS, [tr("Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel.")]]]},
+		{"name": tr("Checkpoints"), "unter": tr("zwei Fahnen auf dem Gegnerweg"), "marke": tr("ab Runde %d") % W.CHECKPOINTS_AB_WELLE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/checkpoint.png", Vector2(48, 48)),
+			"werte": [[tr("Einnahme"), _z(W.EINNAHME_SEK) + " s"], [tr("Zurück", "checkpoint"), _z(W.RUECKEROBERUNG_SEK) + " s"], [tr("Bonus"), "+%d" % W.BONUS_JE_CHECKPOINT] if W.BONUS_JE_CHECKPOINT > 0 else [tr("Zinsen"), tr("nur Anteil") if W.ZINS_CP_FAKTOR else "–"]],
+			"abschnitte": [[tr("Regeln"), Stil.LEUCHT, [
+				tr("Der Gegnerweg führt durch beide, einnehmbar sind sie ab Runde %d. Ihre Lage und die der Basis wechseln von Partie zu Partie.") % W.CHECKPOINTS_AB_WELLE,
+				tr("Gegner bleiben stehen, bis sie ihn eingenommen haben. Dann startet die nächste Welle dort."),
+				tr("Eine Bodentruppe holt ihn zurück, aber nur während der Welle und kurz danach."),
 				_checkpoint_geld_text()]]]},
-		{"name": "Zone und HQ", "unter": "die drei linken Spalten", "marke": "Runde %d" % W.LETZTE_RUNDE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/myr_hq_gross.png", Vector2(128, 128)),
-			"werte": [["HQ-Leben", _z(W.hq_leben())], ["Abstand", "%d Felder" % W.ZONE_ABSTAND]],
-			"abschnitte": [["Regeln", Stil.LEUCHT, [
-				"In der Zone kannst du nicht bauen. Bis zur letzten Runde schützt sie ein Schild.",
-				"Deine Truppen halten Abstand zu ihr.",
-				"Runde %d: Nach der Welle fällt der Schild, und der Gegenangriff beginnt. Das HQ muss fallen." % W.LETZTE_RUNDE,
-				"Gegner kommen dann ohne Ende. Je Fabrik kämpfen bis zu %d Truppen, nur eine bleibt in Stellung." % W.MAX_JE_FABRIK_ENDKAMPF,
-				"Ausgefallene Gebäude laufen im Gegenangriff nach einiger Zeit wieder an.",
-				"Bauen und Ausbauen geht weiter, nur keine neuen Erdwälle."]]]},
+		{"name": tr("Zone und HQ"), "unter": tr("die drei linken Spalten"), "marke": tr("Runde %d") % W.LETZTE_RUNDE, "marke_farbe": Stil.KUPFER, "bild": _einzel(Werte.NEU + "gebaeude/myr_hq_gross.png", Vector2(128, 128)),
+			"werte": [[tr("HQ-Leben"), _z(W.hq_leben())], [tr("Abstand"), tr("%d Felder") % W.ZONE_ABSTAND]],
+			"abschnitte": [[tr("Regeln"), Stil.LEUCHT, [
+				tr("In der Zone kannst du nicht bauen. Bis zur letzten Runde schützt sie ein Schild."),
+				tr("Deine Truppen halten Abstand zu ihr."),
+				tr("Runde %d: Nach der Welle fällt der Schild, und der Gegenangriff beginnt. Das HQ muss fallen.") % W.LETZTE_RUNDE,
+				tr("Gegner kommen dann ohne Ende. Je Fabrik kämpfen bis zu %d Truppen, nur eine bleibt in Stellung.") % W.MAX_JE_FABRIK_ENDKAMPF,
+				tr("Ausgefallene Gebäude laufen im Gegenangriff nach einiger Zeit wieder an."),
+				tr("Bauen und Ausbauen geht weiter, nur keine neuen Erdwälle.")]]]},
 		# Gelände mit Wirkung auf eigenen Karten aus dem Szenario-Editor
-		{"name": "Gelände", "unter": "auf eigenen Karten", "marke": "Szenario", "marke_farbe": Stil.LEUCHT, "bild": _einzel(Werte.NEU + "kulisse/felsen.png", Vector2(96, 64)),
-			"werte": [["Anhöhe", "+%s Reichweite" % _z(W.ANHOEHE_BONUS)], ["Sumpf", "%d %% Tempo" % roundi(W.SUMPF_TEMPO * 100.0)], ["Erzader", "+%d je Runde" % W.ERZ_BONUS]],
-			"abschnitte": [["Gesperrt", Stil.TEXT_BLASS, [
-				"Fels und Wasser: nicht begehbar, nicht bebaubar, unzerstörbar. Fels versperrt die Sicht, Wasser nicht."]],
-				["Mit Wirkung (begehbar)", Stil.LEUCHT, [
-				"Anhöhe: +%s Reichweite für alle darauf, auch für Gegner, nicht für Batterien." % _z(W.ANHOEHE_BONUS),
-				"Sumpf: alle laufen mit %d %% Tempo, mit Frost nie unter %d %%. Nicht bebaubar." % [roundi(W.SUMPF_TEMPO * 100.0), roundi(W.SUMPF_MIN_TEMPO * 100.0)],
-				"Brücke: Weg über Wasser, nicht bebaubar.",
-				"Ruine: Truppen nehmen %d %% weniger Schaden von Sphären, Schleudern und Lasern. Bebaubar nur mit Erdwällen (je %d)." % [roundi(W.RUINE_DECKUNG * 100.0), W.RUINE_KOSTEN_WALL],
-				"Wald: versperrt die Sicht, hineinschießen geht. Battlesphären sehen Truppen darin erst aus %s Feldern. Nicht bebaubar." % _z(W.WALD_SICHT),
-				"Erzader: Fabrik oder Turm darauf bringt +%d Budget je Runde." % W.ERZ_BONUS,
-				"Eis: alle laufen mit %d %% Tempo. Bebaubar." % roundi(W.EIS_TEMPO * 100.0),
-				"Minenfeld: %d Schaden für den ersten Gegner darauf, jede Runde neu. Nicht bebaubar." % roundi(W.MINE_SCHADEN)]]]},
+		{"name": tr("Gelände"), "kennung": "Gelände", "unter": tr("auf eigenen Karten"), "marke": tr("Szenario"), "marke_farbe": Stil.LEUCHT, "bild": _einzel(Werte.NEU + "kulisse/felsen.png", Vector2(96, 64)),   # sprache: fest (Kennung)
+			"werte": [[tr("Anhöhe"), tr("+%s Reichweite") % _z(W.ANHOEHE_BONUS)], [tr("Sumpf"), tr("%d %% Tempo") % roundi(W.SUMPF_TEMPO * 100.0)], [tr("Erzader"), tr("+%d je Runde") % W.ERZ_BONUS]],
+			"abschnitte": [[tr("Gesperrt"), Stil.TEXT_BLASS, [
+				tr("Fels und Wasser: nicht begehbar, nicht bebaubar, unzerstörbar. Fels versperrt die Sicht, Wasser nicht.")]],
+				[tr("Mit Wirkung (begehbar)"), Stil.LEUCHT, [
+				tr("Anhöhe: +%s Reichweite für alle darauf, auch für Gegner, nicht für Batterien.") % _z(W.ANHOEHE_BONUS),
+				tr("Sumpf: alle laufen mit %d %% Tempo, mit Frost nie unter %d %%. Nicht bebaubar.") % [roundi(W.SUMPF_TEMPO * 100.0), roundi(W.SUMPF_MIN_TEMPO * 100.0)],
+				tr("Brücke: Weg über Wasser, nicht bebaubar."),
+				tr("Ruine: Truppen nehmen %d %% weniger Schaden von Sphären, Schleudern und Lasern. Bebaubar nur mit Erdwällen (je %d).") % [roundi(W.RUINE_DECKUNG * 100.0), W.RUINE_KOSTEN_WALL],
+				tr("Wald: versperrt die Sicht, hineinschießen geht. Battlesphären sehen Truppen darin erst aus %s Feldern. Nicht bebaubar.") % _z(W.WALD_SICHT),
+				tr("Erzader: Fabrik oder Turm darauf bringt +%d Budget je Runde.") % W.ERZ_BONUS,
+				tr("Eis: alle laufen mit %d %% Tempo. Bebaubar.") % roundi(W.EIS_TEMPO * 100.0),
+				tr("Minenfeld: %d Schaden für den ersten Gegner darauf, jede Runde neu. Nicht bebaubar.") % roundi(W.MINE_SCHADEN)]]]},
 	]
 
 	# Gelände nur, wo es welches gibt – laufende Karte mit Gelände oder Szenario-Editor, nie im Startmenü
 	if not _mit_gelaende():
-		regeln = regeln.filter(func(e: Dictionary) -> bool: return str(e["name"]) != "Gelände")
+		regeln = regeln.filter(func(e: Dictionary) -> bool: return _kennung(e) != "Gelände")
 
 	if b2_geliehen:
 		W.modell_zuruecksetzen()   # B2 nur zum Lesen – die laufenden Regeln bleiben unberührt
@@ -1465,18 +1472,18 @@ func _nachschub_abschnitt() -> Array:
 		return []
 	var z: Array = []
 	if W.NACHSCHUB_WAELLE > 0:
-		z.append("Jede Bauphase ab Runde %d: %d Erdwälle gratis%s." % [W.WAELLE_AB_WELLE, W.NACHSCHUB_WAELLE, " – ungenutzte verfallen" if W.NACHSCHUB_WAELLE_VERFALLEN else ""])
+		z.append(tr("Jede Bauphase ab Runde %d: %d Erdwälle gratis%s.") % [W.WAELLE_AB_WELLE, W.NACHSCHUB_WAELLE, tr(" – ungenutzte verfallen") if W.NACHSCHUB_WAELLE_VERFALLEN else ""])
 	if W.nachschub_stellungen() > 0:
-		z.append("Dazu %d Stellung gratis – nicht genutzte werden angespart." % W.nachschub_stellungen())
-	return [["Nachschub", Stil.GOLD, z]]
+		z.append(tr("Dazu %d Stellung gratis – nicht genutzte werden angespart.") % W.nachschub_stellungen())
+	return [[tr("Nachschub"), Stil.GOLD, z]]
 
 
 ## Zinsen als Feld – mit Staffel der höchste Satz, sonst der Deckel.
 func _zins_feld() -> Array:
 	var W := Werte
 	if not W.ZINS_STAFFEL.is_empty():
-		return ["Zinsen bis", "%d %%" % roundi(float(W.ZINS_STAFFEL[0][1]) * 100.0)]
-	return ["Zinsen max.", "+%d" % (W.ZINS_STUFEN * W.ZINS_JE_SCHRITT)]
+		return [tr("Zinsen bis"), tr("%d %%") % roundi(float(W.ZINS_STAFFEL[0][1]) * 100.0)]
+	return [tr("Zinsen max."), "+%d" % (W.ZINS_STUFEN * W.ZINS_JE_SCHRITT)]
 
 
 ## Staffel in Worten, z. B. „20 % auf die ersten 100, 10 % bis 200, 5 % bis 400, darüber 1 %“.
@@ -1484,13 +1491,13 @@ func _staffel_text() -> String:
 	var teile: Array = []
 	var st: Array = Werte.ZINS_STAFFEL
 	for i in st.size():
-		var satz := "%s %%" % _z(float(st[i][1]) * 100.0)
+		var satz := tr("%s %%") % _z(float(st[i][1]) * 100.0)
 		if i == 0:
-			teile.append("%s auf die ersten %d" % [satz, int(st[i][0])])
+			teile.append(tr("%s auf die ersten %d") % [satz, int(st[i][0])])
 		elif i == st.size() - 1 and int(st[i][0]) >= 99999:
-			teile.append("darüber %s" % satz)
+			teile.append(tr("darüber %s") % satz)
 		else:
-			teile.append("%s bis %d" % [satz, int(st[i][0])])
+			teile.append(tr("%s bis %d") % [satz, int(st[i][0])])
 	return ", ".join(PackedStringArray(teile))
 
 
@@ -1498,10 +1505,10 @@ func _staffel_text() -> String:
 func _checkpoint_geld_text() -> String:
 	var W := Werte
 	if W.BONUS_JE_CHECKPOINT > 0:
-		return "Jeder Checkpoint, der am Rundenende dir gehört, bringt +%d Budget." % W.BONUS_JE_CHECKPOINT
+		return tr("Jeder Checkpoint, der am Rundenende dir gehört, bringt +%d Budget.") % W.BONUS_JE_CHECKPOINT
 	if W.ZINS_CP_FAKTOR:
-		return "Kein Gold, aber ab Runde %d gibt es Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören." % W.CHECKPOINTS_AB_WELLE
-	return "Gold bringen sie nicht."
+		return tr("Kein Gold, aber ab Runde %d gibt es Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören.") % W.CHECKPOINTS_AB_WELLE
+	return tr("Gold bringen sie nicht.")
 
 
 ## Budget-Karte nach den Regeln, die gerade gelesen werden (B2: Beute, Zinsstaffel, Rundenwert).
@@ -1509,39 +1516,39 @@ func _budget_abschnitte() -> Array:
 	var W := Werte
 	var ende: Array = []
 	if W.PRAEMIE_AM_ENDE:
-		ende.append("Beute: Besiegte Gegner legen ihre Prämie × %s hinein, Klone nichts. Jedes verlorene Leben kostet %d %% davon, höchstens %d %%." % [
+		ende.append(tr("Beute: Besiegte Gegner legen ihre Prämie × %s hinein, Klone nichts. Jedes verlorene Leben kostet %d %% davon, höchstens %d %%.") % [
 			_z(W.PRAEMIE_FAKTOR), roundi(W.BEUTE_ABZUG_JE_LEBEN * 100.0), roundi(W.BEUTE_ABZUG_MAX * 100.0)])
 	if not W.ZINS_STAFFEL.is_empty():
-		ende.append("Zinsen auf den Kontostand: %s." % _staffel_text())
+		ende.append(tr("Zinsen auf den Kontostand: %s.") % _staffel_text())
 		if W.ZINS_LECK_SPERRE:
-			ende.append("Keine Zinsen in einer Runde mit verlorenem Leben.")
+			ende.append(tr("Keine Zinsen in einer Runde mit verlorenem Leben."))
 		if W.ZINS_CP_FAKTOR:
-			ende.append("Ab Runde %d Zinsen nur im Anteil der Checkpoints, die dir gehören." % W.CHECKPOINTS_AB_WELLE)
+			ende.append(tr("Ab Runde %d Zinsen nur im Anteil der Checkpoints, die dir gehören.") % W.CHECKPOINTS_AB_WELLE)
 	else:
-		ende.append("Zinsen: je volle %d übriges Budget +%d, höchstens +%d (ab %d Budget)." % [W.ZINS_SCHRITT, W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_SCHRITT])
+		ende.append(tr("Zinsen: je volle %d übriges Budget +%d, höchstens +%d (ab %d Budget).") % [W.ZINS_SCHRITT, W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_JE_SCHRITT, W.ZINS_STUFEN * W.ZINS_SCHRITT])
 	if not W.BONUS_LISTE.is_empty():
 		var erst := W.wellen_bonus(1)
 		var letzt := W.wellen_bonus(W.LETZTE_RUNDE)
-		ende.append(("Zuletzt der Rundenwert: %d je Runde" % erst) + (" (Runde %d: %d)." % [W.LETZTE_RUNDE, letzt] if letzt != erst else "."))
+		ende.append((tr("Zuletzt der Rundenwert: %d je Runde") % erst) + (tr(" (Runde %d: %d).") % [W.LETZTE_RUNDE, letzt] if letzt != erst else "."))
 	else:
-		ende.append("Rundenbonus: %d + %d × Rundennummer (nach Runde 5 also %d)." % [W.BONUS_JE_WELLE, W.BONUS_ZUWACHS, W.wellen_bonus(5)])
+		ende.append(tr("Rundenbonus: %d + %d × Rundennummer (nach Runde 5 also %d).") % [W.BONUS_JE_WELLE, W.BONUS_ZUWACHS, W.wellen_bonus(5)])
 	if W.BONUS_JE_CHECKPOINT > 0:
-		ende.append("Checkpoints: +%d je Checkpoint, der dir am Rundenende gehört." % W.BONUS_JE_CHECKPOINT)
-	var a: Array = [["Am Rundenende" if W.PRAEMIE_AM_ENDE else "Nach jeder Runde", Stil.GOLD, ende]]
+		ende.append(tr("Checkpoints: +%d je Checkpoint, der dir am Rundenende gehört.") % W.BONUS_JE_CHECKPOINT)
+	var a: Array = [[tr("Am Rundenende") if W.PRAEMIE_AM_ENDE else tr("Nach jeder Runde"), Stil.GOLD, ende]]
 	if not W.PRAEMIE_AM_ENDE:
-		a.append(["Während der Runde", Stil.GOLD, ["Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts."]])
+		a.append([tr("Während der Runde"), Stil.GOLD, [tr("Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts.")]])
 	var aus: Array = [
-		"Jede weitere Fabrik kostet %s %% mehr als die vorige." % _z(W.KOSTEN_FABRIK_PROZENT),
-		"Abriss (Rechtsklick): Neues aus dieser Bauphase gibt alles zurück, Älteres %d %%." % int(W.ERSTATTUNG * 100)]
+		tr("Jede weitere Fabrik kostet %s %% mehr als die vorige.") % _z(W.KOSTEN_FABRIK_PROZENT),
+		tr("Abriss (Rechtsklick): Neues aus dieser Bauphase gibt alles zurück, Älteres %d %%.") % int(W.ERSTATTUNG * 100)]
 	if W.STARTPAKET_WAELLE > 0 or W.WAELLE_AB_WELLE > 1:
-		aus.append("Runde 1: nur Fabriken. Erdwälle gibt es ab Runde %d – die ersten %d davon gratis." % [W.WAELLE_AB_WELLE, W.STARTPAKET_WAELLE])
-	a.append(["Ausgaben", Stil.LEUCHT, aus])
+		aus.append(tr("Runde 1: nur Fabriken. Erdwälle gibt es ab Runde %d – die ersten %d davon gratis.") % [W.WAELLE_AB_WELLE, W.STARTPAKET_WAELLE])
+	a.append([tr("Ausgaben"), Stil.LEUCHT, aus])
 	a.append_array(_nachschub_abschnitt())
 	if not W.ZINS_STAFFEL.is_empty():
-		a.append(["Tipp", Stil.TEXT_BLASS, ["+ Polster halten: Die ersten %d bringen die höchsten Zinsen." % int(W.ZINS_STAFFEL[0][0]),
-			"– Ein verlorenes Leben kostet Beute und Zinsen dieser Runde."]])
+		a.append([tr("Tipp"), Stil.TEXT_BLASS, [tr("+ Polster halten: Die ersten %d bringen die höchsten Zinsen.") % int(W.ZINS_STAFFEL[0][0]),
+			tr("– Ein verlorenes Leben kostet Beute und Zinsen dieser Runde.")]])
 	else:
-		a.append(["Tipp", Stil.TEXT_BLASS, ["+ Bis %d Budget lohnt Sparen – darüber wachsen die Zinsen nicht mehr." % (W.ZINS_STUFEN * W.ZINS_SCHRITT)]])
+		a.append([tr("Tipp"), Stil.TEXT_BLASS, [tr("+ Bis %d Budget lohnt Sparen – darüber wachsen die Zinsen nicht mehr.") % (W.ZINS_STUFEN * W.ZINS_SCHRITT)]])
 	return a
 
 
@@ -1580,36 +1587,42 @@ func _anfuehrer_karten() -> Array:
 		if not frei:
 			# gesperrter Held – verschlüsseltes Porträt, nur das grobe Thema und wie man ihn freischaltet
 			var vt := Anfuehrer.verdeckt(id)
-			karten.append({"name": "Anführer ???", "unter": Anfuehrer.thema(id), "marke": "gesperrt", "marke_farbe": Stil.TEXT_BLASS,
+			karten.append({"name": tr("Anführer ???"), "unter": tr(Anfuehrer.thema(id)), "marke": tr("gesperrt"), "marke_farbe": Stil.TEXT_BLASS,
 				"bild": {"tex": vt, "zelle": vt.get_size(), "reihe": 0, "n": 1} if vt != null else {"symbol": "buch", "farbe": Stil.TEXT_BLASS},
-				"werte": [], "abschnitte": [["Freischalten", Stil.GOLD, [Anfuehrer.freischalt_text(id)]]]})
+				"werte": [], "abschnitte": [[tr("Freischalten"), Stil.GOLD, [Anfuehrer.freischalt_text(id)]]]})
 			continue
-		var abschnitte: Array = [["Perks", Stil.LEUCHT, a["perks"]], ["Nachteile", Stil.WARN, a["nachteile"]]]
+		var abschnitte: Array = [[tr("Perks"), Stil.LEUCHT, _tr_liste(a["perks"])], [tr("Nachteile"), Stil.WARN, _tr_liste(a["nachteile"])]]
 		if not (a["genauer"] as Array).is_empty():
-			abschnitte.append(["Im Einzelnen", Stil.LEUCHT, a["genauer"]])   # Zahlen, die in der Anführerwahl keinen Platz haben
+			abschnitte.append([tr("Im Einzelnen"), Stil.LEUCHT, _tr_liste(a["genauer"])])   # Zahlen, die in der Anführerwahl keinen Platz haben
 		if id == "paul":
-			abschnitte.append(["Aufträge (ab Runde %d)" % Auftraege.AB_RUNDE, Stil.GOLD, Auftraege.uebersicht()])
+			abschnitte.append([tr("Aufträge (ab Runde %d)") % Auftraege.AB_RUNDE, Stil.GOLD, Auftraege.uebersicht()])
 			abschnitte.append(_paul_outfit())
 			var kz: Array = []
 			for kid: String in Werte.PAUL_KOMBIS:
 				var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
-				kz.append("%s (%s + %s): %s" % [kd["name"], PaulModus.TEIL_NAMEN[kd["teile"][0]], PaulModus.TEIL_NAMEN[kd["teile"][1]], kd["text"]])
-			abschnitte.append(["Outfit-Kombinationen", Stil.GOLD, kz])
-			var bz: Array = ["Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s." % [PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[0])), PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[1]))]]
+				kz.append("%s (%s + %s): %s" % [tr(str(kd["name"])), tr(str(PaulModus.TEIL_NAMEN[kd["teile"][0]])), tr(str(PaulModus.TEIL_NAMEN[kd["teile"][1]])), tr(str(kd["text"]))])
+			abschnitte.append([tr("Outfit-Kombinationen"), Stil.GOLD, kz])
+			var bz: Array = [tr("Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s.") % [PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[0])), PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[1]))]]
 			for art: String in Werte.PAUL_LADEN:
-				bz.append("%s (%d) → %s → %s: %s" % [Werte.PAUL_BAU_NAMEN[art][0], int(Werte.PAUL_LADEN[art]["preis"]), Werte.PAUL_BAU_NAMEN[art][1], Werte.PAUL_BAU_NAMEN[art][2], Werte.PAUL_LADEN[art]["text"]])
-			bz.append("Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden." % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0))
-			abschnitte.append(["Pauls Laden", Stil.LEUCHT, bz])
+				var bn: Array = Werte.PAUL_BAU_NAMEN[art]
+				bz.append("%s (%d) → %s → %s: %s" % [tr(str(bn[0])), int(Werte.PAUL_LADEN[art]["preis"]), tr(str(bn[1])), tr(str(bn[2])), tr(str(Werte.PAUL_LADEN[art]["text"]))])
+			bz.append(tr("Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden.") % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0))
+			abschnitte.append([tr("Pauls Laden"), Stil.LEUCHT, bz])
 		if id == "irrtuermer":
-			abschnitte.append(["Stufe 4: Verwandlungen (A/B je Turm)", Stil.GOLD, _stufe4_zeilen()])
-			abschnitte.append(["Truppenturm", Stil.LEUCHT, _truppenturm_zeilen()])
+			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen()])
+			abschnitte.append([tr("Truppenturm"), Stil.LEUCHT, _truppenturm_zeilen()])
 		if not frei:
-			abschnitte.append(["Freischalten", Stil.GOLD, [Anfuehrer.freischalt_text(id)]])
-		karten.append({"name": "Anführer " + str(a["name"]), "unter": str(a["kurz"]), "marke": "Anführer" if frei else "gesperrt",
+			abschnitte.append([tr("Freischalten"), Stil.GOLD, [Anfuehrer.freischalt_text(id)]])
+		karten.append({"name": tr("Anführer %s") % tr(str(a["name"])), "unter": tr(str(a["kurz"])), "marke": tr("Anführer") if frei else tr("gesperrt"),
 			"marke_farbe": Stil.LEUCHT if frei else Stil.TEXT_BLASS, "bild": _anfuehrer_bild(a),
-			"werte": [["Rangliste", "ja" if bool(a["rangliste"]) else "nein"], ["Figur [8]", "Brakk" if id == "brakk" else (str(a["name"]) if Werte.FIGUREN.has(id) else "folgt")]],   # F1-Figuren
+			"werte": [[tr("Rangliste"), tr("ja") if bool(a["rangliste"]) else tr("nein")], [tr("Figur [8]"), "Brakk" if id == "brakk" else (tr(str(a["name"])) if Werte.FIGUREN.has(id) else tr("folgt"))]],   # sprache: fest (Eigenname Brakk; F1-Figuren)
 			"abschnitte": abschnitte})
 	return karten
+
+
+## Liste aus einer Tabelle zum Zeichnen übersetzen (die Tabelle selbst bleibt deutsch).
+static func _tr_liste(liste: Array) -> Array:
+	return liste.map(func(t: Variant) -> String: return Sprache.t(str(t)))
 
 
 ## Abschnitt „Outfit“ auf Pauls Karte – je Beförderungs-Perk eine Zeile mit dem Teil als Bild (4. Feld des
@@ -1625,10 +1638,10 @@ func _paul_outfit() -> Array:
 		var n := int(perks.get(id, 0))
 		var stand := ""
 		if pm is PaulModus:
-			stand = ("  – trägt er" + (" ×%d" % n if n > 1 else "")) if n > 0 else "  – fehlt noch"
-		zeilen.append("%s (%s): %s%s" % [PaulModus.TEIL_NAMEN.get(id, id), p["name"], p["text"], stand])
+			stand = (tr("  – trägt er") + (" ×%d" % n if n > 1 else "")) if n > 0 else tr("  – fehlt noch")
+		zeilen.append("%s (%s): %s%s" % [tr(str(PaulModus.TEIL_NAMEN.get(id, id))), tr(str(p["name"])), tr(str(p["text"])), stand])
 		bilder.append({"tex": _lade("res://assets/neu/anfuehrer/paul_teile/%s.png" % id), "farbe": Color(0.35, 0.35, 0.4, 0.8) if pm is PaulModus and n == 0 else Color.WHITE})
-	return ["Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)", Stil.GOLD, zeilen, bilder]
+	return [tr("Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)"), Stil.GOLD, zeilen, bilder]
 
 
 ## die zehn Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, A/B, Name, Text und was
@@ -1637,12 +1650,12 @@ func _stufe4_zeilen() -> Array:
 	var W := Werte
 	var z: Array = []
 	if W.STUFE_4_JE_ART > 0:
-		z.append("Höchstens %d Stufe-4-Türme je Turmart." % W.STUFE_4_JE_ART)
+		z.append(tr("Höchstens %d Stufe-4-Türme je Turmart.") % W.STUFE_4_JE_ART)
 	for art: String in W.TURM_STUFE_4_WAHL:
 		var i := 0
 		for k: String in W.TURM_STUFE_4_WAHL[art]:
 			var e: Dictionary = W.TURM_STUFE_4_WAHL[art][k]
-			z.append("%s %s · %s: %s (Stufe 3: %s)" % [W.TURMARTEN[art]["name"], "AB"[i], e["name"], e["text"], e["s3"]])
+			z.append(tr("%s %s · %s: %s (Stufe 3: %s)") % [tr(str(W.TURMARTEN[art]["name"])), "AB"[i], tr(str(e["name"])), tr(str(e["text"])), tr(str(e["s3"]))])   # sprache: fest (Buchstaben A/B)
 			i += 1
 	return z
 
@@ -1652,9 +1665,9 @@ func _truppenturm_zeilen() -> Array:
 	var W := Werte
 	var t: Dictionary = W.TURMARTEN["truppen"]
 	var wt: Dictionary = W.TRUPPENTURM_WERKSTATT
-	return ["Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d." % [int(t["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_2["truppen"]["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_4_WAHL["truppen"]["kaserne"]["gunner"]), int(t["pilot"])],
-		"Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er.",
-		"Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde." % [W.kosten_werkstatt(), int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]]
+	return [tr("Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d.") % [int(t["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_2["truppen"]["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_4_WAHL["truppen"]["kaserne"]["gunner"]), int(t["pilot"])],
+		tr("Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er."),
+		tr("Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde.") % [W.kosten_werkstatt(), int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]]
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Fähigkeiten und Ringe (19.11.)
@@ -1662,9 +1675,9 @@ func _truppenturm_zeilen() -> Array:
 ## Eine Karte im Reiter „Brakk“: ab welcher Stufe, Taste am PC, Knopf am Handy, was sie tut. Zahlen aus den Tabellen.
 func _faehigkeit(name: String, unter: String, bild: Dictionary, ab: int, pc: String, handy: String, werte: Array, abschnitte: Array) -> Dictionary:
 	# am PC nur die Taste, am Handy nur der Knopf
-	var w: Array = [["ab Stufe", str(ab)], ["Knopf", handy] if Touch.noetig() else ["Taste", pc]]
+	var w: Array = [[tr("ab Stufe"), str(ab)], [tr("Knopf"), handy] if Touch.noetig() else [tr("Taste"), pc]]
 	w.append_array(werte)
-	return {"name": name, "unter": unter, "marke": "ab St. %d" % ab if ab > 1 else "von Anfang an", "marke_farbe": Stil.GOLD if ab > 1 else Stil.LEUCHT,
+	return {"name": name, "unter": unter, "marke": tr("ab St. %d") % ab if ab > 1 else tr("von Anfang an"), "marke_farbe": Stil.GOLD if ab > 1 else Stil.LEUCHT,
 		"bild": bild, "werte": w, "abschnitte": abschnitte}
 
 
@@ -1680,58 +1693,58 @@ func _brakk_karten() -> Array:
 	var B := BrakkFortschritt
 	var ab: Dictionary = B.AB
 	return [
-		_faehigkeit("Sprung", "Doppelsprung · Absprung", {"glyphe": "treppe", "symbol_art": "sprung", "farbe": Stil.LEUCHT}, 1, "Leertaste", "Sprung", [["Doppel ab", "St. %d" % int(ab["doppelsprung"])], ["Druckwelle", _z(E.DRUCK_SCHADEN)]], [
-			["Springen", Stil.LEUCHT, [
-				"Leertaste springt. Ab Stufe %d in der Luft nochmal: Doppelsprung." % int(ab["doppelsprung"]),
-				"Fliegst du höher als die Mauerkrone, landest du oben auf dem Wall."]],
-			["Absprung vom Wall", Stil.GOLD, [
-				"Oben zweimal springen: Brakk fliegt hinunter und schlägt mit einer Druckwelle ein. %s × Fähigkeitsschaden im Umkreis von %s Feldern." % [_z(E.DRUCK_SCHADEN), _z(E.DRUCK_RADIUS)]]]]),
-		_faehigkeit("Lichttreppe", "auf den Wall · Lichtbrücke", {"glyphe": "treppe", "farbe": Stil.LEUCHT}, 1, "E", "Treppe", [["Weite", _z(E.TREPPE_WEITE) + " Felder"], ["steht", _z(E.TREPPE_HALTEN) + " s"], ["Brücke", _z(E.BRUECKE_ABKLING) + " s"]], [
-			["Hinauf", Stil.LEUCHT, [
-				"[E] mit Blick auf einen Erdwall (bis %s Felder) baut eine Lichttreppe, aus der Ferne bis zu %d Felder länger. Oben hast du mehr Reichweite." % [_z(E.TREPPE_WEITE), E.TREPPE_LAENGER]]],
-			["Oben auf dem Wall", Stil.GOLD, [
-				"[E] mit Blick auf einen anderen Wall (bis %s Felder): Lichtbrücke, %s s begehbar, %s s Cooldown." % [_z(E.BRUECKE_WEITE), _z(E.BRUECKE_HALTEN), _z(E.BRUECKE_ABKLING)],
-				"Sonst baut [E] eine Treppe hinunter."]]]),
-		_faehigkeit("Tumble", "Hechtrolle", {"glyphe": "tumble", "farbe": Stil.LEUCHT}, int(ab["tumble"]), "Shift", "Rolle", [["Weite", _z(E.TUMBLE_FELDER) + " Felder"], ["Cooldown", _z(E.TUMBLE_ABKLING) + " s"]], [
-			["Ausweichen", Stil.LEUCHT, [
-				"Rolle in Laufrichtung, %s Felder weit und kurz unverwundbar. Gut gegen Steine der Schleudern." % _z(E.TUMBLE_FELDER),
-				"Danach läuft Brakk %s s lang %s-mal so schnell." % [_z(E.SCHWUNG_SEK), _z(E.SCHWUNG_MAL)]]],
-			["Tumble-Schuss", Stil.GOLD, [
-				"Der erste Schuss innerhalb von %s s macht ×%s Schaden, gegen große Gegner (%s) ×%s." % [_z(B.TUMBLE_SCHUSS["fenster"]), _z(B.TUMBLE_SCHUSS["mal"]), _gross_namen(), _z(B.TUMBLE_SCHUSS["mal_gross"])],
-				"Besiegt er einen großen Gegner, ist die Rolle sofort wieder bereit."]]]),
-		_faehigkeit("Lichtanker", "werfen, ziehen, schwingen", {"glyphe": "anker", "farbe": Stil.LEUCHT}, int(ab["anker"]), "Q", "Anker", [["Weite", _z(E.ANKER_WEITE) + " Felder"], ["hängt", _z(E.HAKEN_HALTEN) + " s"], ["Cooldown", _z(E.ANKER_ABKLING) + " s"]], [
-			["Zwei Stufen", Stil.LEUCHT, [
-				"Erstes [Q]: Der Haken fliegt zum Fadenkreuz (bis %s Felder) und hängt %s s." % [_z(E.ANKER_WEITE), _z(E.HAKEN_HALTEN)],
-				"Zweites [Q]: zieht Brakk hin, an einer Mauer bis nach oben.",
-				"Dazwischen schwingst du am Seil. Springen in der Luft löst es mit Schwung.",
-				"Der Cooldown läuft ab dem Lösen."]]]),
-		_faehigkeit("Ladestrahl", "geladener Durchschuss", {"glyphe": "lanze", "farbe": Stil.LEUCHT}, int(ab["lanze"]), "RMB halten", "Strahl", [["Schaden", _z(E.LANZE_SCHADEN)], ["+ max. Leben", "%d %%" % roundi(float(B.LANZE_ANTEIL["normal"]) * 100.0)], ["Cooldown", _z(E.LANZE_ABKLING) + " s"]], [
-			["Laden und loslassen", Stil.LEUCHT, [
-				"Rechtsklick halten lädt (%s s), loslassen trifft alle Gegner auf der Linie (bis %s Felder)." % [_z(E.LANZE_LADEN), _z(E.LANZE_WEITE)],
-				"Je heißer die Pistolen, desto stärker; danach sind sie kühl. Am Handy fest ×%s." % _z(E.LANZE_TOUCH)]],
-			["Fürs späte Spiel", Stil.GOLD, [
-				"Nimmt jedem Getroffenen zusätzlich %d %% seines maximalen Lebens, großen Gegnern (%s) %d %%." % [roundi(float(B.LANZE_ANTEIL["normal"]) * 100.0), _gross_namen(), roundi(float(B.LANZE_ANTEIL["gross"]) * 100.0)]]],
-			["Ringe", Stil.GOLD, [
-				"Nur zwei Ringe wirken, und nur als aktiver Ring: Glutstrahlring (mehr Schaden) und Gelring (Bonus gegen Gebremste)."]]]),
-		_faehigkeit("Lichtsäule", "Einschlag von oben", {"glyphe": "saeule", "farbe": Stil.LEUCHT}, int(ab["saeule"]), "X + Klick", "Säule", [["Schaden", _z(E.SAEULE_SCHADEN)], ["Weite", _z(E.SAEULE_WEITE) + " Felder"], ["Cooldown", _z(E.SAEULE_ABKLING) + " s"]], [
-			["Zielen und setzen", Stil.LEUCHT, [
-				"[X] zielt, Linksklick setzt, Rechtsklick bricht ab. Nach %s s: %s × Fähigkeitsschaden im Umkreis von %s Feldern." % [_z(E.SAEULE_VORLAUF), _z(E.SAEULE_SCHADEN), _z(E.SAEULE_RADIUS)],
-				"Die Marke am Boden zeigt die Form des Einschlags. Beim Durchschlagring dreht Linksklick halten + Maus die Linie."]],
-			["Ringe (aktiver Ring)", Stil.GOLD, _brakk_ring_zeilen("saeule")]]),   # aus dem Reiter Ringe hierher
-		_faehigkeit("Klonmaschine", "Ultimative", {"glyphe": "ulti", "farbe": Stil.GOLD}, int(ab["ulti"]), "R", "Klon", [["lädt durch", "%d Kills" % B.ULTI_KILLS]], [
-			["Klonen", Stil.LEUCHT, [
-				"Lädt durch %d eigene Kills, danach eine ganze Runde Pause." % B.ULTI_KILLS,
-				"[R] setzt sie auf das Feld im Blick. Sie klont jeden, der hindurchgeht, einmal – auch Gegner."]]]),
-		_faehigkeit("Zeitlupe", "die Welt wird langsam", {"glyphe": "zeitlupe", "farbe": Stil.LEUCHT}, int(ab["zeitlupe"]), "V", "Zeitlupe", [["Dauer", _z(E.ZEITLUPE_SEK) + " s"], ["Tempo", "×" + _z(E.ZEITLUPE_TEMPO)], ["Cooldown", _z(E.ZEITLUPE_ABKLING) + " s"]], [
-			["Langsam", Stil.LEUCHT, [
-				"%s s lang läuft alles außer Brakk nur mit %d %% Tempo." % [_z(E.ZEITLUPE_SEK), roundi(E.ZEITLUPE_TEMPO * 100.0)]]],
-			["Ringe (aktiver Ring)", Stil.GOLD, _brakk_ring_zeilen("zeitlupe")]]),
-		_faehigkeit("Ringe an der Hand", "Finger · Lichtterminal", _ring_bild("laser"), 1, "F · C", "Ringe · Feld", [["Preise", _liste(B.RING_PREISE).replace(", ", "/")]], [
-			["Kaufen", Stil.LEUCHT, [
-				"[F] an der Basis öffnet in der Bauphase das Lichtterminal. Ein Finger je Ring, frei ab Stufe %s." % _liste(B.FINGER_AB),
-				"Alle getragenen Ringe wirken auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring für Lichtsäule, Ladestrahl, Zeitlupe und Ringfeld."]],
-			["Ringfeld [C]", Stil.GOLD, [
-				"[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe."]]]),
+		_faehigkeit(tr("Sprung", "faehigkeit"), tr("Doppelsprung · Absprung"), {"glyphe": "treppe", "symbol_art": "sprung", "farbe": Stil.LEUCHT}, 1, tr("Leertaste"), tr("Sprung", "touch"), [[tr("Doppel ab"), tr("St. %d", "erfahrung") % int(ab["doppelsprung"])], [tr("Druckwelle"), _z(E.DRUCK_SCHADEN)]], [
+			[tr("Springen"), Stil.LEUCHT, [
+				tr("Leertaste springt. Ab Stufe %d in der Luft nochmal: Doppelsprung.") % int(ab["doppelsprung"]),
+				tr("Fliegst du höher als die Mauerkrone, landest du oben auf dem Wall.")]],
+			[tr("Absprung vom Wall"), Stil.GOLD, [
+				tr("Oben zweimal springen: Brakk fliegt hinunter und schlägt mit einer Druckwelle ein. %s × Fähigkeitsschaden im Umkreis von %s Feldern.") % [_z(E.DRUCK_SCHADEN), _z(E.DRUCK_RADIUS)]]]]),
+		_faehigkeit(tr("Lichttreppe"), tr("auf den Wall · Lichtbrücke"), {"glyphe": "treppe", "farbe": Stil.LEUCHT}, 1, "E", tr("Treppe"), [[tr("Weite"), tr("%s Felder") % _z(E.TREPPE_WEITE)], [tr("steht"), _z(E.TREPPE_HALTEN) + " s"], [tr("Brücke"), _z(E.BRUECKE_ABKLING) + " s"]], [
+			[tr("Hinauf"), Stil.LEUCHT, [
+				tr("[E] mit Blick auf einen Erdwall (bis %s Felder) baut eine Lichttreppe, aus der Ferne bis zu %d Felder länger. Oben hast du mehr Reichweite.") % [_z(E.TREPPE_WEITE), E.TREPPE_LAENGER]]],
+			[tr("Oben auf dem Wall"), Stil.GOLD, [
+				tr("[E] mit Blick auf einen anderen Wall (bis %s Felder): Lichtbrücke, %s s begehbar, %s s Cooldown.") % [_z(E.BRUECKE_WEITE), _z(E.BRUECKE_HALTEN), _z(E.BRUECKE_ABKLING)],
+				tr("Sonst baut [E] eine Treppe hinunter.")]]]),
+		_faehigkeit(tr("Tumble"), tr("Hechtrolle"), {"glyphe": "tumble", "farbe": Stil.LEUCHT}, int(ab["tumble"]), tr("Shift"), tr("Rolle"), [[tr("Weite"), tr("%s Felder") % _z(E.TUMBLE_FELDER)], [tr("Cooldown"), _z(E.TUMBLE_ABKLING) + " s"]], [
+			[tr("Ausweichen"), Stil.LEUCHT, [
+				tr("Rolle in Laufrichtung, %s Felder weit und kurz unverwundbar. Gut gegen Steine der Schleudern.") % _z(E.TUMBLE_FELDER),
+				tr("Danach läuft Brakk %s s lang %s-mal so schnell.") % [_z(E.SCHWUNG_SEK), _z(E.SCHWUNG_MAL)]]],
+			[tr("Tumble-Schuss"), Stil.GOLD, [
+				tr("Der erste Schuss innerhalb von %s s macht ×%s Schaden, gegen große Gegner (%s) ×%s.") % [_z(B.TUMBLE_SCHUSS["fenster"]), _z(B.TUMBLE_SCHUSS["mal"]), _gross_namen(), _z(B.TUMBLE_SCHUSS["mal_gross"])],
+				tr("Besiegt er einen großen Gegner, ist die Rolle sofort wieder bereit.")]]]),
+		_faehigkeit(tr("Lichtanker"), tr("werfen, ziehen, schwingen"), {"glyphe": "anker", "farbe": Stil.LEUCHT}, int(ab["anker"]), "Q", tr("Anker"), [[tr("Weite"), tr("%s Felder") % _z(E.ANKER_WEITE)], [tr("hängt"), _z(E.HAKEN_HALTEN) + " s"], [tr("Cooldown"), _z(E.ANKER_ABKLING) + " s"]], [
+			[tr("Zwei Stufen"), Stil.LEUCHT, [
+				tr("Erstes [Q]: Der Haken fliegt zum Fadenkreuz (bis %s Felder) und hängt %s s.") % [_z(E.ANKER_WEITE), _z(E.HAKEN_HALTEN)],
+				tr("Zweites [Q]: zieht Brakk hin, an einer Mauer bis nach oben."),
+				tr("Dazwischen schwingst du am Seil. Springen in der Luft löst es mit Schwung."),
+				tr("Der Cooldown läuft ab dem Lösen.")]]]),
+		_faehigkeit(tr("Ladestrahl"), tr("geladener Durchschuss"), {"glyphe": "lanze", "farbe": Stil.LEUCHT}, int(ab["lanze"]), tr("RMB halten"), tr("Strahl"), [[tr("Schaden"), _z(E.LANZE_SCHADEN)], [tr("+ max. Leben"), tr("%d %%") % roundi(float(B.LANZE_ANTEIL["normal"]) * 100.0)], [tr("Cooldown"), _z(E.LANZE_ABKLING) + " s"]], [
+			[tr("Laden und loslassen"), Stil.LEUCHT, [
+				tr("Rechtsklick halten lädt (%s s), loslassen trifft alle Gegner auf der Linie (bis %s Felder).") % [_z(E.LANZE_LADEN), _z(E.LANZE_WEITE)],
+				tr("Je heißer die Pistolen, desto stärker; danach sind sie kühl. Am Handy fest ×%s.") % _z(E.LANZE_TOUCH)]],
+			[tr("Fürs späte Spiel"), Stil.GOLD, [
+				tr("Nimmt jedem Getroffenen zusätzlich %d %% seines maximalen Lebens, großen Gegnern (%s) %d %%.") % [roundi(float(B.LANZE_ANTEIL["normal"]) * 100.0), _gross_namen(), roundi(float(B.LANZE_ANTEIL["gross"]) * 100.0)]]],
+			[tr("Ringe"), Stil.GOLD, [
+				tr("Nur zwei Ringe wirken, und nur als aktiver Ring: Glutstrahlring (mehr Schaden) und Gelring (Bonus gegen Gebremste).")]]]),
+		_faehigkeit(tr("Lichtsäule"), tr("Einschlag von oben"), {"glyphe": "saeule", "farbe": Stil.LEUCHT}, int(ab["saeule"]), tr("X + Klick"), tr("Säule"), [[tr("Schaden"), _z(E.SAEULE_SCHADEN)], [tr("Weite"), tr("%s Felder") % _z(E.SAEULE_WEITE)], [tr("Cooldown"), _z(E.SAEULE_ABKLING) + " s"]], [
+			[tr("Zielen und setzen"), Stil.LEUCHT, [
+				tr("[X] zielt, Linksklick setzt, Rechtsklick bricht ab. Nach %s s: %s × Fähigkeitsschaden im Umkreis von %s Feldern.") % [_z(E.SAEULE_VORLAUF), _z(E.SAEULE_SCHADEN), _z(E.SAEULE_RADIUS)],
+				tr("Die Marke am Boden zeigt die Form des Einschlags. Beim Durchschlagring dreht Linksklick halten + Maus die Linie.")]],
+			[tr("Ringe (aktiver Ring)"), Stil.GOLD, _brakk_ring_zeilen("saeule")]]),   # aus dem Reiter Ringe hierher
+		_faehigkeit(tr("Klonmaschine"), tr("Ultimative"), {"glyphe": "ulti", "farbe": Stil.GOLD}, int(ab["ulti"]), "R", tr("Klon"), [[tr("lädt durch"), tr("%d Kills") % B.ULTI_KILLS]], [
+			[tr("Klonen"), Stil.LEUCHT, [
+				tr("Lädt durch %d eigene Kills, danach eine ganze Runde Pause.") % B.ULTI_KILLS,
+				tr("[R] setzt sie auf das Feld im Blick. Sie klont jeden, der hindurchgeht, einmal – auch Gegner.")]]]),
+		_faehigkeit(tr("Zeitlupe"), tr("die Welt wird langsam"), {"glyphe": "zeitlupe", "farbe": Stil.LEUCHT}, int(ab["zeitlupe"]), "V", tr("Zeitlupe"), [[tr("Dauer"), _z(E.ZEITLUPE_SEK) + " s"], [tr("Tempo"), "×" + _z(E.ZEITLUPE_TEMPO)], [tr("Cooldown"), _z(E.ZEITLUPE_ABKLING) + " s"]], [
+			[tr("Langsam"), Stil.LEUCHT, [
+				tr("%s s lang läuft alles außer Brakk nur mit %d %% Tempo.") % [_z(E.ZEITLUPE_SEK), roundi(E.ZEITLUPE_TEMPO * 100.0)]]],
+			[tr("Ringe (aktiver Ring)"), Stil.GOLD, _brakk_ring_zeilen("zeitlupe")]]),
+		_faehigkeit(tr("Ringe an der Hand"), tr("Finger · Lichtterminal"), _ring_bild("laser"), 1, tr("F · C"), tr("Ringe · Feld"), [[tr("Preise"), _liste(B.RING_PREISE).replace(", ", "/")]], [
+			[tr("Kaufen"), Stil.LEUCHT, [
+				tr("[F] an der Basis öffnet in der Bauphase das Lichtterminal. Ein Finger je Ring, frei ab Stufe %s.") % _liste(B.FINGER_AB),
+				tr("Alle getragenen Ringe wirken auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring für Lichtsäule, Ladestrahl, Zeitlupe und Ringfeld.")]],
+			[tr("Ringfeld [C]"), Stil.GOLD, [
+				tr("[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe.")]]]),
 	]
 
 
@@ -1740,8 +1753,10 @@ func _brakk_ring_zeilen(spell: String) -> Array:
 	var zeilen: Array = []
 	for r: String in BrakkFortschritt.RINGE:
 		var d: Dictionary = BrakkFortschritt.RINGE[r]
-		var text := str(d.get("saeule", "normaler Einschlag")) if spell == "saeule" else BrakkFortschritt.zeitlupe_text(r)
-		zeilen.append("%s: %s" % [str(d["name"]), text])
+		var text := BrakkFortschritt.zeitlupe_text(r)
+		if spell == "saeule":
+			text = tr(str(d["saeule"])) if d.has("saeule") else tr("normaler Einschlag")
+		zeilen.append("%s: %s" % [tr(str(d["name"])), text])
 	return zeilen
 
 
@@ -1750,7 +1765,7 @@ static func _gross_namen() -> String:
 	var n: Array[String] = []
 	for id: String in Werte.GEGNER:
 		if bool((Werte.GEGNER[id] as Dictionary).get("gross", false)):
-			n.append(str(Werte.GEGNER[id]["name"]))
+			n.append(Sprache.t(str(Werte.GEGNER[id]["name"])))
 	return ", ".join(n)
 
 
@@ -1759,41 +1774,41 @@ static func _gross_namen() -> String:
 func _ring_karten() -> Array:
 	var B := BrakkFortschritt
 	var karten: Array = [
-		{"name": "Ringe", "unter": "Lichtterminal · Ringfeld", "marke": "alle Helden", "marke_farbe": Stil.GOLD,
+		{"name": tr("Ringe"), "unter": tr("Lichtterminal · Ringfeld"), "marke": tr("alle Helden"), "marke_farbe": Stil.GOLD,
 			"bild": _ring_bild("laser"),
-			"werte": [["Kauf", str(B.RING_PREISE[0])], ["St. 2", "+%d" % B.RING_PREISE[1]], ["St. 3", "+%d" % B.RING_PREISE[2]], ["Feld", "%d×%d" % [B.FELD_GROESSE, B.FELD_GROESSE]]],
+			"werte": [[tr("Kauf"), str(B.RING_PREISE[0])], [tr("St. 2"), "+%d" % B.RING_PREISE[1]], [tr("St. 3"), "+%d" % B.RING_PREISE[2]], [tr("Feld", "ringfeld"), "%d×%d" % [B.FELD_GROESSE, B.FELD_GROESSE]]],
 			"abschnitte": [
-				["Kaufen und ausbauen", Stil.LEUCHT, [
-					"[F] an der Basis öffnet in der Bauphase das Lichtterminal. Dort kaufst du Ringe und baust sie bis Stufe 3 aus.",
-					"Verkaufen gibt %d %% zurück, in derselben Bauphase alles." % roundi(B.RING_ZURUECK * 100.0)]],
-				["Grundschuss", Stil.GOLD, [
-					"Alle getragenen Ringe verändern den Grundschuss, jeder auf seiner Stufe.",
-					"Das Mausrad wählt den aktiven Ring. Er verändert die Fähigkeiten des Helden."]],
-				["Ringfeld [C]", Stil.LEUCHT, [
-					"[C] setzt in der Bauphase das Feld des aktiven Rings (%d×%d Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe." % [B.FELD_GROESSE, B.FELD_GROESSE]]]]},
+				[tr("Kaufen und ausbauen"), Stil.LEUCHT, [
+					tr("[F] an der Basis öffnet in der Bauphase das Lichtterminal. Dort kaufst du Ringe und baust sie bis Stufe 3 aus."),
+					tr("Verkaufen gibt %d %% zurück, in derselben Bauphase alles.") % roundi(B.RING_ZURUECK * 100.0)]],
+				[tr("Grundschuss"), Stil.GOLD, [
+					tr("Alle getragenen Ringe verändern den Grundschuss, jeder auf seiner Stufe."),
+					tr("Das Mausrad wählt den aktiven Ring. Er verändert die Fähigkeiten des Helden.")]],
+				[tr("Ringfeld [C]"), Stil.LEUCHT, [
+					tr("[C] setzt in der Bauphase das Feld des aktiven Rings (%d×%d Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe.") % [B.FELD_GROESSE, B.FELD_GROESSE]]]]},
 	]
 	for r: String in B.RINGE:
 		var d: Dictionary = B.RINGE[r]
 		var stufen: Array = d["brakk_stufen"]
 		var truppe: String = d["truppe"]
-		var tname := str(Werte.EINHEITEN[truppe]["name"])
-		var f3 := str(((Werte.STUFE_3[truppe] as Dictionary).get(r, {}) as Dictionary).get("name", r))
+		var tname := tr(str(Werte.EINHEITEN[truppe]["name"]))
+		var f3 := tr(str(((Werte.STUFE_3[truppe] as Dictionary).get(r, {}) as Dictionary).get("name", r)))
 		var farbe: Color = Einheit.ABZEICHEN.get(r, Stil.GOLD)
 		var schuss: Array = []
 		for i in 3:
-			schuss.append("St. %d: %s" % [i + 1, str(stufen[i]["text"])])
+			schuss.append(tr("St. %d: %s") % [i + 1, tr(str(stufen[i]["text"]))])
 		var s3: Dictionary = (Werte.STUFE_3[truppe] as Dictionary).get(r, {})
-		var abschnitte: Array = [["Grundschuss", Stil.LEUCHT, schuss]]
+		var abschnitte: Array = [[tr("Grundschuss"), Stil.LEUCHT, schuss]]
 		if (stufen[0] as Dictionary).has("takt") or (stufen[0] as Dictionary).has("anlauf"):
 			# bei den Helden ohne Hitze – Munition und Salven
-			abschnitte.append(["Bei den Helden", Stil.LEUCHT, ["Sonde 7: " + B.held_text(r, 1, "sonde7") + " (St. 1)", "Irrtürmer: " + B.held_text(r, 1, "irrtuermer") + " (St. 1)"]])
-		karten.append({"name": str(d["name"]).trim_suffix("ring"), "unter": str(d["name"]), "marke": tname, "marke_farbe": farbe,
+			abschnitte.append([tr("Bei den Helden"), Stil.LEUCHT, [tr("Sonde 7: %s (St. 1)") % B.held_text(r, 1, "sonde7"), tr("Irrtürmer: %s (St. 1)") % B.held_text(r, 1, "irrtuermer")]])
+		karten.append({"name": EgoModus.ring_kurz(r), "unter": tr(str(d["name"])), "marke": tname, "marke_farbe": farbe,
 			"kachel_oben": tname,
 			"bild": _ring_bild(r),   # neue Ringbilder
-			"werte": [["Kauf", str(B.RING_PREISE[0])], ["St. 2", "+%d" % B.RING_PREISE[1]], ["St. 3", "+%d" % B.RING_PREISE[2]], ["Truppe", tname]],
+			"werte": [[tr("Kauf"), str(B.RING_PREISE[0])], [tr("St. 2"), "+%d" % B.RING_PREISE[1]], [tr("St. 3"), "+%d" % B.RING_PREISE[2]], [tr("Truppe"), tname]],
 			"abschnitte": abschnitte + [
-				["Truppe im Ringfeld", Stil.GOLD, ["Fabriken im Feld bauen %s auf der Stufe des Rings, auf Stufe 3 mit %s." % [tname, f3]]],
-				["Wann stark", Stil.LEUCHT, ["Stark: %s" % str(s3.get("stark", "–")), "Schwach: %s" % str(s3.get("schwach", "–"))]],
+				[tr("Truppe im Ringfeld"), Stil.GOLD, [tr("Fabriken im Feld bauen %s auf der Stufe des Rings, auf Stufe 3 mit %s.") % [tname, f3]]],
+				[tr("Wann stark"), Stil.LEUCHT, [tr("Stark: %s") % tr(str(s3.get("stark", "–"))), tr("Schwach: %s") % tr(str(s3.get("schwach", "–")))]],
 			]})
 	return karten
 
@@ -1810,17 +1825,17 @@ func _ring_spell_abschnitt(af: String, spell: String) -> Array:
 	var ohne: Array[String] = []
 	for r: String in BrakkFortschritt.RINGE:
 		var e := Werte.ring_spell(af, spell, r)
-		var name := str(BrakkFortschritt.RINGE[r]["name"])
+		var name := tr(str(BrakkFortschritt.RINGE[r]["name"]))
 		if e.is_empty():
-			ohne.append(name.trim_suffix("ring"))
+			ohne.append(EgoModus.ring_kurz(r))
 		else:
 			zeilen.append("%s: %s" % [name, Werte.ring_spell_text(e, 1)])
 	if zeilen.is_empty():
-		return ["Ringe", Stil.GOLD, ["Kein Ring ändert diese Fähigkeit."]]
-	zeilen.append("Werte auf Ringstufe 1, je Stufe darüber +%d %%." % roundi(Werte.RING_SPELL_JE_STUFE * 100.0))
+		return [tr("Ringe"), Stil.GOLD, [tr("Kein Ring ändert diese Fähigkeit.")]]
+	zeilen.append(tr("Werte auf Ringstufe 1, je Stufe darüber +%d %%.") % roundi(Werte.RING_SPELL_JE_STUFE * 100.0))
 	if not ohne.is_empty():
-		zeilen.append("Keine Wirkung: " + ", ".join(ohne) + ".")
-	return ["Ringe (aktiver Ring)", Stil.GOLD, zeilen]
+		zeilen.append(tr("Keine Wirkung: %s.") % ", ".join(ohne))
+	return [tr("Ringe (aktiver Ring)"), Stil.GOLD, zeilen]
 
 
 ## Karte „Holotor“ – Regeln, je Ring Ziel und Wirkung, Paare (Werte.HOLOTOR).
@@ -1828,19 +1843,19 @@ func _holotor_karte(af: String) -> Dictionary:
 	var H: Dictionary = Werte.HOLOTOR
 	var ziele := {"gegner": [], "geschoss": [], "verbuendete": []}
 	for r: String in H["ringe"]:
-		var name := str(BrakkFortschritt.RINGE[r]["name"]) if BrakkFortschritt.RINGE.has(r) else r
+		var name := tr(str(BrakkFortschritt.RINGE[r]["name"])) if BrakkFortschritt.RINGE.has(r) else r
 		(ziele[str(H["ringe"][r]["ziel"])] as Array).append("%s: %s" % [name, Werte.holotor_text(r, 1)])
 	var paare: Array = []
 	for k: String in H["paare"]:
-		paare.append("%s (%s): %s" % [str(H["paare"][k]["name"]), " + ".join(PackedStringArray(Array(k.split("+")).map(func(r: String) -> String: return str(BrakkFortschritt.RINGE[r]["name"]).trim_suffix("ring") if BrakkFortschritt.RINGE.has(r) else r))), Werte.holotor_paar_text(k)])
-	return _held_faehigkeit(af, "holotor", "Holotor", "Lichttor zwischen zwei Erdwällen",
-		[["Höchstens", "%d" % int(H["max"])], ["Abklingzeit", _z(H["abkling"]) + " s"], ["Ladung", "%d" % int(H["ladung"])]], [
-		["Setzen", Stil.LEUCHT, ["Ziel auf eine Lücke von 1–%d Feldern zwischen zwei Erdwällen: das Tor spannt sich von Wall zu Wall. Es blockiert nichts, bleibt stehen, nutzt sich aber ab (Gegner %s, Geschoss %s, Verbündete %s Ladung je Auslösung). Ein neues über dem Höchstwert ersetzt das älteste; fällt ein Wall, fällt das Tor." % [int(H["breite"]), _z(H["verschleiss"]["gegner"]), _z2(H["verschleiss"]["geschoss"]), _z(H["verschleiss"]["verbuendete"])],
-			"Der aktive Ring deiner Hand beim Setzen bestimmt, was das Tor tut und wen es trifft. Werte auf Ringstufe 1, je Stufe +%d %%." % roundi(Werte.RING_SPELL_JE_STUFE * 100.0)]],
-		["Gegner, die durchlaufen", Stil.GOLD, ziele["gegner"]],
-		["Geschosse, die durchfliegen", Stil.GOLD, ["Deine Bolzen und die Schüsse des PliPlop (nicht die Schockwelle)."] + ziele["geschoss"]],
-		["Verbündete, die durchlaufen", Stil.GOLD, ziele["verbuendete"]],
-		["Paare", Stil.LEUCHT, ["Zwei Tore mit verschiedenen Ringen, mindestens %s Felder auseinander: kommen ihre Wirkungen auf demselben Gegner, Geschoss oder Treffer zusammen, gibt es mehr. Dasselbe Ring-Tor zweimal stapelt nicht." % _z(H["abstand"])] + paare],
+		paare.append("%s (%s): %s" % [tr(str(H["paare"][k]["name"])), " + ".join(PackedStringArray(Array(k.split("+")).map(func(r: String) -> String: return EgoModus.ring_kurz(r) if BrakkFortschritt.RINGE.has(r) else r))), Werte.holotor_paar_text(k)])
+	return _held_faehigkeit(af, "holotor", tr("Holotor"), tr("Lichttor zwischen zwei Erdwällen"),
+		[[tr("Höchstens"), "%d" % int(H["max"])], [tr("Abklingzeit"), _z(H["abkling"]) + " s"], [tr("Ladung"), "%d" % int(H["ladung"])]], [
+		[tr("Setzen"), Stil.LEUCHT, [tr("Ziel auf eine Lücke von 1–%d Feldern zwischen zwei Erdwällen: das Tor spannt sich von Wall zu Wall. Es blockiert nichts, bleibt stehen, nutzt sich aber ab (Gegner %s, Geschoss %s, Verbündete %s Ladung je Auslösung). Ein neues über dem Höchstwert ersetzt das älteste; fällt ein Wall, fällt das Tor.") % [int(H["breite"]), _z(H["verschleiss"]["gegner"]), _z2(H["verschleiss"]["geschoss"]), _z(H["verschleiss"]["verbuendete"])],
+			tr("Der aktive Ring deiner Hand beim Setzen bestimmt, was das Tor tut und wen es trifft. Werte auf Ringstufe 1, je Stufe +%d %%.") % roundi(Werte.RING_SPELL_JE_STUFE * 100.0)]],
+		[tr("Gegner, die durchlaufen"), Stil.GOLD, ziele["gegner"]],
+		[tr("Geschosse, die durchfliegen"), Stil.GOLD, [tr("Deine Bolzen und die Schüsse des PliPlop (nicht die Schockwelle).")] + ziele["geschoss"]],
+		[tr("Verbündete, die durchlaufen"), Stil.GOLD, ziele["verbuendete"]],
+		[tr("Paare"), Stil.LEUCHT, [tr("Zwei Tore mit verschiedenen Ringen, mindestens %s Felder auseinander: kommen ihre Wirkungen auf demselben Gegner, Geschoss oder Treffer zusammen, gibt es mehr. Dasselbe Ring-Tor zweimal stapelt nicht.") % _z(H["abstand"])] + paare],
 	], false)
 
 
@@ -1849,7 +1864,7 @@ static func _taste(af: String, was: String) -> String:
 	var tasten: Dictionary = Werte.ANFUEHRER_EGO[af]["tasten"]
 	for t: String in tasten:
 		if str(tasten[t]) == was:
-			return str(Werte.EGO_TASTEN_NAME.get(t, t))
+			return Sprache.t(str(Werte.EGO_TASTEN_NAME.get(t, t)))
 	return "–"
 
 
@@ -1872,9 +1887,9 @@ func _held_faehigkeit(af: String, was: String, name: String, unter: String, wert
 func _held_karten(af: String) -> Array:
 	var a := Anfuehrer.eintrag(af)
 	if not Anfuehrer.frei(af):
-		return [{"name": "?", "unter": "noch gesperrt", "marke": "gesperrt", "marke_farbe": Stil.TEXT_BLASS,
+		return [{"name": "?", "unter": tr("noch gesperrt"), "marke": tr("gesperrt"), "marke_farbe": Stil.TEXT_BLASS,
 			"bild": {"symbol": "buch", "farbe": Stil.TEXT_BLASS}, "werte": [],
-			"abschnitte": [["Freischalten", Stil.GOLD, [Anfuehrer.freischalt_text(af) + " (im Normalmodus)."]]]}]
+			"abschnitte": [[tr("Freischalten"), Stil.GOLD, [tr("%s (im Normalmodus).") % Anfuehrer.freischalt_text(af)]]]}]
 	var karten: Array = [_held_uebersicht(af)]
 	match af:
 		"brakk":
@@ -1892,12 +1907,12 @@ func _held_karten(af: String) -> Array:
 func _synergie_karte(af: String) -> Dictionary:
 	var a := Anfuehrer.eintrag(af)
 	var z := RingSynergie.zeilen(af)
-	var abschnitte: Array = [["Familienbonus", Stil.GOLD, z["familie"]]]
+	var abschnitte: Array = [[tr("Familienbonus"), Stil.GOLD, z["familie"]]]
 	if not (z["signatur"] as Array).is_empty():
-		abschnitte.append(["Signatur", Stil.LEUCHT, z["signatur"]])
-	abschnitte.append(["Paare", Stil.GOLD, z["paare"]])
-	abschnitte.append(["Truppen", Stil.LEUCHT, z["truppen"]])
-	return {"name": "Ringsynergien", "unter": "Ringe wirken zusammen", "marke": str(a["name"]), "marke_farbe": a["farbe"],
+		abschnitte.append([tr("Signatur"), Stil.LEUCHT, z["signatur"]])
+	abschnitte.append([tr("Paare"), Stil.GOLD, z["paare"]])
+	abschnitte.append([tr("Truppen"), Stil.LEUCHT, z["truppen"]])
+	return {"name": tr("Ringsynergien"), "unter": tr("Ringe wirken zusammen"), "marke": tr(str(a["name"])), "marke_farbe": a["farbe"],
 		"bild": _ring_bild({"brakk": "durchschuss", "sonde7": "feuerteam", "irrtuermer": "abpraller"}.get(af, "feuerteam")), "werte": [], "abschnitte": abschnitte}
 
 
@@ -1907,8 +1922,8 @@ static func _ring_grund_abschnitt(af: String, titel: String) -> Array:
 	for r: String in BrakkFortschritt.RINGE:
 		var e := Werte.ring_grund(af, r)
 		if not e.is_empty():
-			zeilen.append("%s: %s" % [str(BrakkFortschritt.RINGE[r]["name"]), Werte.ring_grund_text(e, 1)])
-	zeilen.append("Werte auf Ringstufe 1, je Stufe darüber +%d %%." % roundi(Werte.RING_SPELL_JE_STUFE * 100.0))
+			zeilen.append("%s: %s" % [Sprache.t(str(BrakkFortschritt.RINGE[r]["name"])), Werte.ring_grund_text(e, 1)])
+	zeilen.append(Sprache.t("Werte auf Ringstufe 1, je Stufe darüber +%d %%.") % roundi(Werte.RING_SPELL_JE_STUFE * 100.0))
 	return [titel, Stil.GOLD, zeilen]
 
 
@@ -1920,31 +1935,31 @@ func _held_uebersicht(af: String) -> Dictionary:
 		var was := str((d["tasten"] as Dictionary).get(t, ""))
 		if was != "":
 			var ab := int(BrakkFortschritt.ab_tabelle(af).get(was, 1))
-			tasten.append("%s: %s%s" % [str(Werte.EGO_TASTEN_NAME.get(t, t)), str(Werte.EGO_AKTIONEN.get(was, was)), (" (ab Stufe %d)" % ab) if ab > 1 else ""])
+			tasten.append("%s: %s%s" % [tr(str(Werte.EGO_TASTEN_NAME.get(t, t))), tr(str(Werte.EGO_AKTIONEN.get(was, was))), (tr(" (ab Stufe %d)") % ab) if ab > 1 else ""])
 	var titel: Array[String] = []
 	for r: Array in BrakkFortschritt.TITEL_JE.get(af, BrakkFortschritt.TITEL):
-		titel.append("%s – %s" % [str(r[0]), str(r[3])])
-	var werte: Array = [["Leben", "%d %%" % roundi(float(d["leben"]) * 100.0)], ["Tempo", "%d %%" % roundi(float(d["tempo"]) * 100.0)]]
-	var abschnitte: Array = [["Kit", Stil.LEUCHT, d["kit"]]]
+		titel.append("%s – %s" % [tr(str(r[0])), tr(str(r[3]))])
+	var werte: Array = [[tr("Leben"), tr("%d %%") % roundi(float(d["leben"]) * 100.0)], [tr("Tempo"), tr("%d %%") % roundi(float(d["tempo"]) * 100.0)]]
+	var abschnitte: Array = [[tr("Kit"), Stil.LEUCHT, _tr_liste(d["kit"])]]
 	if af == "brakk":   # Pistolen und Stufen stehen hier, die Karte „Pistolen“ ist weg
-		werte.append_array([["Schaden", _z(EgoModus.SCHUSS_SCHADEN)], ["Schuss alle", _z2(EgoModus.SCHUSS_TAKT) + " s"], ["je Stufe", "+%d %% Schaden" % roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0)]])
+		werte.append_array([[tr("Schaden"), _z(EgoModus.SCHUSS_SCHADEN)], [tr("Schuss alle"), _z2(EgoModus.SCHUSS_TAKT) + " s"], [tr("je Stufe"), tr("+%d %% Schaden") % roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0)]])
 		abschnitte.append_array(_brakk_grundlagen())
-	abschnitte.append_array([["Tasten", Stil.GOLD, tasten], ["Spielstil-Titel", Stil.LEUCHT, titel]])
-	return {"name": str(a["name"]), "unter": "im Brakk-Modus", "marke": "Held", "marke_farbe": a["farbe"],
+	abschnitte.append_array([[tr("Tasten"), Stil.GOLD, tasten], [tr("Spielstil-Titel"), Stil.LEUCHT, titel]])
+	return {"name": tr(str(a["name"])), "unter": tr("im Brakk-Modus"), "marke": tr("Held"), "marke_farbe": a["farbe"],
 		"bild": _anfuehrer_bild(a), "werte": werte, "abschnitte": abschnitte}
 
 
 func _brakk_grundlagen() -> Array:
 	var B := BrakkFortschritt
 	return [
-		["Stufen", Stil.GOLD, [
-			"Kills und überstandene Wellen geben Erfahrung (EXP), bis Stufe %d." % B.STUFE_HOECHST,
-			"Jede Stufe: +%d %% Schaden und +%d Leben. Dazu kommen neue Fähigkeiten." % [roundi(B.SCHADEN_JE_STUFE * 100.0), roundi(B.LEBEN_JE_STUFE)]]],
-		["Pistolen", Stil.LEUCHT, [
-			"Sie feuern im Wechsel. Schaden je Schuss: Grundschaden × %s auf Stufe 1, dazu Stufe und Ringe." % _z2(B.SCHADEN_START),
-			"Am Handy schießt Brakk von selbst, sobald das Fadenkreuz auf einem Gegner liegt – ohne Hitze." if Touch.noetig()
-				else "Beide teilen sich eine Hitze: Die Balken an den Läufen füllen sich beim Schießen. Voll = beide %s s gesperrt." % _z(EgoModus.HITZE_SPERRE),
-			"[Tab] zeigt Brakks Schaden je Quelle, das Werte-Fenster neben der Lebensleiste jeden Bonus."]]]
+		[tr("Stufen"), Stil.GOLD, [
+			tr("Kills und überstandene Wellen geben Erfahrung (EXP), bis Stufe %d.") % B.STUFE_HOECHST,
+			tr("Jede Stufe: +%d %% Schaden und +%d Leben. Dazu kommen neue Fähigkeiten.") % [roundi(B.SCHADEN_JE_STUFE * 100.0), roundi(B.LEBEN_JE_STUFE)]]],
+		[tr("Pistolen"), Stil.LEUCHT, [
+			tr("Sie feuern im Wechsel. Schaden je Schuss: Grundschaden × %s auf Stufe 1, dazu Stufe und Ringe.") % _z2(B.SCHADEN_START),
+			tr("Am Handy schießt Brakk von selbst, sobald das Fadenkreuz auf einem Gegner liegt – ohne Hitze.") if Touch.noetig()
+				else tr("Beide teilen sich eine Hitze: Die Balken an den Läufen füllen sich beim Schießen. Voll = beide %s s gesperrt.") % _z(EgoModus.HITZE_SPERRE),
+			tr("[Tab] zeigt Brakks Schaden je Quelle, das Werte-Fenster neben der Lebensleiste jeden Bonus.")]]]
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Anführer (20.11.)
@@ -1955,30 +1970,30 @@ static func _pfad_text(ring: String) -> String:
 	var art := ""
 	match str(p["art"]):
 		"einzel":
-			art = "ein Ziel bis %s Felder" % _z(p["weite"])
+			art = Sprache.t("ein Ziel bis %s Felder") % _z(p["weite"])
 		"mehr":
-			art = "%d Ziele bis %s Felder" % [int(p.get("ziele", 2)), _z(p["weite"])]
+			art = Sprache.t("%d Ziele bis %s Felder") % [int(p.get("ziele", 2)), _z(p["weite"])]
 		"welle":
-			art = "alle im Umkreis von %s Feldern um ihn" % _z(p["weite"])
+			art = Sprache.t("alle im Umkreis von %s Feldern um ihn") % _z(p["weite"])
 		"flaeche":
-			art = "Einschlag mit %s Feldern Radius, bis %s Felder" % [_z(p.get("radius", 0.6)), _z(p["weite"])]
+			art = Sprache.t("Einschlag mit %s Feldern Radius, bis %s Felder") % [_z(p.get("radius", 0.6)), _z(p["weite"])]
 		"linie":
-			art = "durch alle in einer Linie, %s Felder" % _z(p["weite"])
+			art = Sprache.t("durch alle in einer Linie, %s Felder") % _z(p["weite"])
 		"sprung":
-			art = "springt auf %d weitere" % int(p.get("spruenge", 2))
+			art = Sprache.t("springt auf %d weitere") % int(p.get("spruenge", 2))
 	var zusatz: Array[String] = []
 	if p.has("bremse"):
-		zusatz.append("bremst %s s" % _z(p["bremse"]))
+		zusatz.append(Sprache.t("bremst %s s") % _z(p["bremse"]))
 	if bool(p.get("brand", false)):
-		zusatz.append("legt ein Brandfeld")
+		zusatz.append(Sprache.t("legt ein Brandfeld"))
 	if p.has("schutz"):
-		zusatz.append("PliPlop nimmt %d %% weniger Schaden" % roundi(float(p["schutz"]) * 100.0))
-	return "%s: %s, %s Schaden alle %s s%s." % [str(p["name"]), art, _z(p["schaden"]), _z2(p["takt"]), (", " + ", ".join(zusatz)) if not zusatz.is_empty() else ""]
+		zusatz.append(Sprache.t("PliPlop nimmt %d %% weniger Schaden") % roundi(float(p["schutz"]) * 100.0))
+	return Sprache.t("%s: %s, %s Schaden alle %s s%s.") % [Sprache.t(str(p["name"])), art, _z(p["schaden"]), _z2(p["takt"]), (", " + ", ".join(zusatz)) if not zusatz.is_empty() else ""]
 
 
 static func _verbund_text() -> String:
 	var v: Dictionary = Werte.IRRTUERMER["verbund"]
-	return "Treffen beide aktiven Ringe (Irrtürmer und PliPlop) denselben Gegner innerhalb von %s s, nimmt er +%d %% Schaden." % [_z(v["fenster"]), roundi((float(v["bonus"]) - 1.0) * 100.0)]
+	return Sprache.t("Treffen beide aktiven Ringe (Irrtürmer und PliPlop) denselben Gegner innerhalb von %s s, nimmt er +%d %% Schaden.") % [_z(v["fenster"]), roundi((float(v["bonus"]) - 1.0) * 100.0)]
 
 
 func _irrtuermer_karten() -> Array:
@@ -1990,47 +2005,47 @@ func _irrtuermer_karten() -> Array:
 	var pp: Dictionary = I["pliplop"]
 	var pfade: Array = []
 	for r: String in BrakkFortschritt.RINGE:
-		pfade.append("%s → %s" % [str(BrakkFortschritt.RINGE[r]["name"]), _pfad_text(r)])
-	pfade.push_front("ohne Ring → " + _pfad_text(""))
-	pfade.append("Je Stufe des aktiven Rings +%d %% Schaden. Dazu wirken alle Ringe des PliPlop." % roundi(Werte.PLIPLOP_JE_STUFE * 100.0))
+		pfade.append("%s → %s" % [tr(str(BrakkFortschritt.RINGE[r]["name"])), _pfad_text(r)])
+	pfade.push_front(tr("ohne Ring → %s") % _pfad_text(""))
+	pfade.append(tr("Je Stufe des aktiven Rings +%d %% Schaden. Dazu wirken alle Ringe des PliPlop.") % roundi(Werte.PLIPLOP_JE_STUFE * 100.0))
 	var A := "irrtuermer"
 	return [
-		_held_faehigkeit(A, "prellbolzen", "Prellbolzen", "Dreischuss · Fingerstrahl", [["Schaden", _z(b["schaden"])], ["Dreischuss alle", _z2(b["takt"]) + " s"], ["Abpraller", str(b["abpraller"])]], [
-			["Bolzen", Stil.LEUCHT, ["Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis %s s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche." % _z2(Werte.IRRTUERMER["fingerstrahl"]["voll"]),"Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder)." % [int(b["abpraller"]), _z(b["flaeche"])],
-				"Platzt er bis %s Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von %s Feldern %s Felder weg." % [_z(b["stoss_naehe"]), _z(b["stoss_radius"]), _z(b["stoss"])]]],
-			["Ringe", Stil.GOLD, ["Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach."]],
-			_ring_grund_abschnitt(A, "Ringe im Satz an Dreischuss und Fingerstrahl")], false),
-		_held_faehigkeit(A, "tumble", "Rolle", "Hechtrolle", [], [["Ausweichen", Stil.LEUCHT, ["Rolle in Laufrichtung, kurz unverwundbar."]]], false),
-		_held_faehigkeit(A, "hierher", "Hierher!", "PliPlop schicken · zurückrufen", [], [["Befehl", Stil.LEUCHT, ["Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht."]]]),
-		_held_faehigkeit(A, "hack", "Hack", "fremden Turm mitschießen · sonst Fingerstrahl", [["Weite", _z(h["weite"]) + " Felder"], ["Tempo", "%d %%" % roundi(float(h["tempo"]) * 100.0)]], [
-			["Fremder Schuss", Stil.LEUCHT, ["Strahl auf Formturm, Batterie oder PliPlop: Solange du hältst, feuerst du dessen Schuss mit. Kein Cooldown, aber du läufst langsamer.",
-				"Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop.",
-				"Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier."]]]),
-		_held_faehigkeit(A, "ueberladen", "Überladen", "Dauerfeuer · Turm überladen", [["Dauer", _z(u["sek"]) + " s"], ["Cooldown", _z(u["abkling"]) + " s"], ["Takt", "×" + _z(u["mal"])]], [
-			["Doppelt so schnell", Stil.LEUCHT, ["PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit." % [_z(u["sek"]), _z(u["mal"])],
-				"Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel."]]]),
+		_held_faehigkeit(A, "prellbolzen", tr("Prellbolzen"), tr("Dreischuss · Fingerstrahl"), [[tr("Schaden"), _z(b["schaden"])], [tr("Dreischuss alle"), _z2(b["takt"]) + " s"], [tr("Abpraller"), str(b["abpraller"])]], [
+			[tr("Bolzen"), Stil.LEUCHT, [tr("Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis %s s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche.") % _z2(Werte.IRRTUERMER["fingerstrahl"]["voll"]),tr("Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder).") % [int(b["abpraller"]), _z(b["flaeche"])],
+				tr("Platzt er bis %s Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von %s Feldern %s Felder weg.") % [_z(b["stoss_naehe"]), _z(b["stoss_radius"]), _z(b["stoss"])]]],
+			[tr("Ringe"), Stil.GOLD, [tr("Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach.")]],
+			_ring_grund_abschnitt(A, tr("Ringe im Satz an Dreischuss und Fingerstrahl"))], false),
+		_held_faehigkeit(A, "tumble", tr("Rolle"), tr("Hechtrolle"), [], [[tr("Ausweichen"), Stil.LEUCHT, [tr("Rolle in Laufrichtung, kurz unverwundbar.")]]], false),
+		_held_faehigkeit(A, "hierher", tr("Hierher!"), tr("PliPlop schicken · zurückrufen"), [], [[tr("Befehl"), Stil.LEUCHT, [tr("Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht.")]]]),
+		_held_faehigkeit(A, "hack", tr("Hack"), tr("fremden Turm mitschießen · sonst Fingerstrahl"), [[tr("Weite"), tr("%s Felder") % _z(h["weite"])], [tr("Tempo"), tr("%d %%") % roundi(float(h["tempo"]) * 100.0)]], [
+			[tr("Fremder Schuss"), Stil.LEUCHT, [tr("Strahl auf Formturm, Batterie oder PliPlop: Solange du hältst, feuerst du dessen Schuss mit. Kein Cooldown, aber du läufst langsamer."),
+				tr("Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop."),
+				tr("Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier.")]]]),
+		_held_faehigkeit(A, "ueberladen", tr("Überladen"), tr("Dauerfeuer · Turm überladen"), [[tr("Dauer"), _z(u["sek"]) + " s"], [tr("Cooldown"), _z(u["abkling"]) + " s"], [tr("Takt"), "×" + _z(u["mal"])]], [
+			[tr("Doppelt so schnell"), Stil.LEUCHT, [tr("PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit.") % [_z(u["sek"]), _z(u["mal"])],
+				tr("Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel.")]]]),
 		_holotor_karte(A),   # Holotor statt Ringtausch
-		_held_faehigkeit(A, "cockpit", tr("Cockpit"), tr("Ultimative · Zufallsturm"), [["Dauer", _z(cp["sek"]) + " s"], [tr("Schutz"), "%d %%" % roundi(float(cp["schutz"]))], [tr("Radar"), _z(cp["radar"]) + " Felder"]], [
+		_held_faehigkeit(A, "cockpit", tr("Cockpit"), tr("Ultimative · Zufallsturm"), [[tr("Dauer"), _z(cp["sek"]) + " s"], [tr("Schutz"), tr("%d %%") % roundi(float(cp["schutz"]))], [tr("Radar"), tr("%s Felder") % _z(cp["radar"])]], [
 			[tr("Einmal je Runde"), Stil.LEUCHT, [tr("An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort.") % [roundi(float(cp["schutz"])), _z(cp["sek"])],
 				tr("Shift: Visier (Rahmen blendet aus, leichter Zoom). Der PliPlop kämpft draußen weiter. Schaden wächst mit Stufe und Ringen.")]],
 			[tr("Geschütz"), Stil.LEUCHT, [tr("Links: Dauerfeuer alle %s s (%s Schaden). Rechts: Salve aus %d schweren Schüssen (je %s), alle %s s.") % [_z2(cp["geschuetz"]["takt"]), _z(cp["geschuetz"]["schaden"]), int(cp["geschuetz"]["salve"]), _z(cp["geschuetz"]["salve_schaden"]), _z(cp["geschuetz"]["abkling"])]]],
 			[tr("Lanze"), Stil.LEUCHT, [tr("Links: alle %s s ein Strahl (%s Schaden, %s Felder), der %s s steht und ±%d° schwingt. Rechts: %s s laden, dann Durchschlag auch durch Wälle (%s), alle %s s.") % [_z(cp["lanze"]["takt"]), _z(cp["lanze"]["schaden"]), _z(cp["lanze"]["weite"]), _z(cp["lanze"]["stehen"]), int(cp["lanze"]["schwenk"]), _z(cp["lanze"]["laden"]), _z(cp["lanze"]["durch_schaden"]), _z(cp["lanze"]["abkling"])]]],
 			[tr("Frost"), Stil.LEUCHT, [tr("Links: Eisscheibe alle %s s, schlägt durch bis zu %d Gegner (je %s) und bremst %s s auf %d %%. Rechts: Scheibe platzt am ersten Treffer und friert alle im Umkreis %s Felder %s s ein (Bosse und Eliten nur gebremst), alle %s s.") % [_z2(cp["frost"]["takt"]), int(cp["frost"]["durch"]), _z(cp["frost"]["schaden"]), _z(cp["frost"]["bremse_sek"]), roundi(float(cp["frost"]["bremse"]) * 100.0), _z(cp["frost"]["frier_radius"]), _z(cp["frost"]["frier_sek"]), _z(cp["frost"]["abkling"])]]],
 			[tr("Mörser"), Stil.LEUCHT, [tr("Zielkreis am Boden (bis %s Felder). Links: alle %s s eine Granate im Bogen über Wälle, %s Schaden im Umkreis %s Felder. Rechts: Dreifachsalve auf den Zielkreis, alle %s s.") % [_z(cp["moerser"]["weite"]), _z(cp["moerser"]["takt"]), _z(cp["moerser"]["schaden"]), _z(cp["moerser"]["radius"]), _z(cp["moerser"]["abkling"])]]]]),
-		_held_faehigkeit(A, "treppe", "Lichttreppe", "auf den Wall", [], [["Hinauf", Stil.LEUCHT, ["[E] mit Blick auf einen Erdwall baut eine Treppe hinauf."]]], false),
-		_ego_karte(A, "PliPlop 3cK", "rollender Begleitturm", [["Leben", "%d %%" % roundi(float(pp["leben"]) * 100.0)], ["Abstand", _z(pp["abstand"]) + " Felder"], ["zurück", _z(pp["respawn"]) + " s"]], [
-			["Gefährte", Stil.LEUCHT, ["Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach %s s wieder da; fällst du, fällt er mit." % _z(pp["respawn"])]],
-			["Zwei Ringsätze", Stil.GOLD, ["Irrtürmer und PliPlop tragen je bis zu %d Ringe, derselbe Ring wirkt auch mehrfach. Im Terminal kaufst du „für Irrtürmer“ oder „für PliPlop“." % BrakkFortschritt.SATZ_MAX]],
-			["Pfad je Ring (aktiver Ring des PliPlop)", Stil.LEUCHT, pfade],
+		_held_faehigkeit(A, "treppe", tr("Lichttreppe"), tr("auf den Wall"), [], [[tr("Hinauf"), Stil.LEUCHT, [tr("[E] mit Blick auf einen Erdwall baut eine Treppe hinauf.")]]], false),
+		_ego_karte(A, tr("PliPlop 3cK"), tr("rollender Begleitturm"), [[tr("Leben"), tr("%d %%") % roundi(float(pp["leben"]) * 100.0)], [tr("Abstand"), tr("%s Felder") % _z(pp["abstand"])], [tr("zurück"), _z(pp["respawn"]) + " s"]], [
+			[tr("Gefährte"), Stil.LEUCHT, [tr("Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach %s s wieder da; fällst du, fällt er mit.") % _z(pp["respawn"])]],
+			[tr("Zwei Ringsätze"), Stil.GOLD, [tr("Irrtürmer und PliPlop tragen je bis zu %d Ringe, derselbe Ring wirkt auch mehrfach. Im Terminal kaufst du „für Irrtürmer“ oder „für PliPlop“.") % BrakkFortschritt.SATZ_MAX]],
+			[tr("Pfad je Ring (aktiver Ring des PliPlop)"), Stil.LEUCHT, pfade],
 			# Zusammenspiel Irrtürmer und PliPlop auf einen Blick
-			["Zusammenspiel", Stil.GOLD, [
-				"Verbund: Treffen deine Bolzen und sein Schuss denselben Gegner kurz nacheinander, gibt es Zusatzschaden.",
-				"Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg.",
-				"Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide.",
-				"[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf.",
-				"[X] Hierher! stellt ihn ab. Seinen Ring (und damit Pfad) wählst du am Lichtterminal. Fällst du, fällt er mit."]]], "pliplop"),
-		_ego_karte(A, "Verbund", "Ring-Signatur", [["Fenster", _z(I["verbund"]["fenster"]) + " s"], ["Bonus", "+%d %%" % roundi((float(I["verbund"]["bonus"]) - 1.0) * 100.0)]], [
-			["Eine Regel", Stil.LEUCHT, [_verbund_text()]]], "verbund"),
+			[tr("Zusammenspiel"), Stil.GOLD, [
+				tr("Verbund: Treffen deine Bolzen und sein Schuss denselben Gegner kurz nacheinander, gibt es Zusatzschaden."),
+				tr("Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg."),
+				tr("Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide."),
+				tr("[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf."),
+				tr("[X] Hierher! stellt ihn ab. Seinen Ring (und damit Pfad) wählst du am Lichtterminal. Fällst du, fällt er mit.")]]], "pliplop"),
+		_ego_karte(A, tr("Verbund"), tr("Ring-Signatur"), [[tr("Fenster"), _z(I["verbund"]["fenster"]) + " s"], [tr("Bonus"), tr("+%d %%") % roundi((float(I["verbund"]["bonus"]) - 1.0) * 100.0)]], [
+			[tr("Eine Regel"), Stil.LEUCHT, [_verbund_text()]]], "verbund"),
 	]
 
 
@@ -2039,7 +2054,7 @@ func _ego_karte(wer: String, name: String, unter: String, werte: Array, abschnit
 	var bild := {"symbol": str(ANFUEHRER_SYMBOL.get(wer, "brakk")), "farbe": a["farbe"]}
 	if symbol != "":
 		bild = {"glyphe": "treppe", "held_symbol": symbol, "farbe": a["farbe"]}   # eigenes Symbol (PliPlop, Verbund) statt des Anführer-Zeichens
-	return {"name": name, "unter": unter, "marke": str(a["name"]), "marke_farbe": a["farbe"],
+	return {"name": name, "unter": unter, "marke": tr(str(a["name"])), "marke_farbe": a["farbe"],
 		"bild": bild, "werte": werte, "abschnitte": abschnitte}
 
 
@@ -2058,28 +2073,28 @@ func _sonde_karten() -> Array:
 	var A := "sonde7"
 	return [
 		# Maschinenpistole und Laser statt Farblaser und Energiebündel
-		_held_faehigkeit(A, "hand_links", tr("Maschinenpistole"), tr("Dauerfeuer · Laser"), [["MP", _z(mp["schaden"]) + " / " + _z2(mp["takt"]) + " s"], ["Laser", _z(la["schaden"]) + " / " + _z2(la["takt"]) + " s"], ["Hitze", _z(hz["sek"]) + " s"]], [
+		_held_faehigkeit(A, "hand_links", tr("Maschinenpistole"), tr("Dauerfeuer · Laser"), [[tr("MP"), _z(mp["schaden"]) + " / " + _z2(mp["takt"]) + " s"], [tr("Laser"), _z(la["schaden"]) + " / " + _z2(la["takt"]) + " s"], [tr("Hitze"), _z(hz["sek"]) + " s"]], [
 			[tr("Links: Maschinenpistole"), Stil.LEUCHT, [tr("Schnelle Energiegeschosse mit kleiner Streuung. Magazin %d, lädt leer in %s s nach – die Lichtleisten an der Waffe zeigen, wie viel noch drin ist. Der aktive Ring wirkt auf jeden Treffer.") % [int(mp["magazin"]), _z(mp["nachladen"])]]],
 			[tr("Rechts halten: Laser"), Stil.GOLD, [tr("Setzt sich auf den ersten Gegner fest und folgt ihm, solange du ihn siehst. Überhitzt nach %s s (ab Stufe %d: %s s), dann %s s Pause.") % [_z(hz["sek"]), int(hz["spaet_ab"]), _z(hz["sek_spaet"]), _z(hz["pause"])],
 				tr("Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab.")]],
-			_ring_grund_abschnitt(A, "Ringe (aktiver Ring) an MP und Laser")], false),
-		_held_faehigkeit(A, "schweben", "Düsen", "Schweben · Fallen", [["Akku", _z(sw["akku"]) + " s"], ["lädt", _z(sw["laden"]) + " s"], ["Höhe", _z(sw["hoehe"]) + " Felder"]], [
-			["Schweben", Stil.LEUCHT, ["Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält %s s und lädt am Boden in %s s." % [_z(sw["akku"]), _z(sw["laden"])],
-				"In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich."]]]),
-		_held_faehigkeit(A, "schub", "Schub", "Dash · mit Schild: Schildstoß", [["Weite", _z(S["schub"]["felder"]) + " Felder"], ["Cooldown", _z(S["schub"]["abkling"]) + " s"]], [
-			["Dash", Stil.LEUCHT, ["Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku."]]]),
-		_held_faehigkeit(A, "schild", tr("Schild"), tr("Schild für dich und Truppen"), [[tr("Sonde 7"), _z(sd["selbst"])], [tr("Truppen"), _z(sd["truppen"])], ["Dauer", _z(sd["sek"]) + " s"], ["Cooldown", _z(sd["abkling"]) + " s"]], [
+			_ring_grund_abschnitt(A, tr("Ringe (aktiver Ring) an MP und Laser"))], false),
+		_held_faehigkeit(A, "schweben", tr("Düsen"), tr("Schweben · Fallen"), [[tr("Akku"), _z(sw["akku"]) + " s"], [tr("lädt"), _z(sw["laden"]) + " s"], [tr("Höhe"), tr("%s Felder") % _z(sw["hoehe"])]], [
+			[tr("Schweben"), Stil.LEUCHT, [tr("Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält %s s und lädt am Boden in %s s.") % [_z(sw["akku"]), _z(sw["laden"])],
+				tr("In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich.")]]]),
+		_held_faehigkeit(A, "schub", tr("Schub"), tr("Dash · mit Schild: Schildstoß"), [[tr("Weite"), tr("%s Felder") % _z(S["schub"]["felder"])], [tr("Cooldown"), _z(S["schub"]["abkling"]) + " s"]], [
+			[tr("Dash"), Stil.LEUCHT, [tr("Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku.")]]]),
+		_held_faehigkeit(A, "schild", tr("Schild"), tr("Schild für dich und Truppen"), [[tr("Sonde 7"), _z(sd["selbst"])], [tr("Truppen"), _z(sd["truppen"])], [tr("Dauer"), _z(sd["sek"]) + " s"], [tr("Cooldown"), _z(sd["abkling"]) + " s"]], [
 			[tr("Schild"), Stil.LEUCHT, [tr("Fängt %s Schaden für dich ab und gibt eigenen Truppen bis %s Felder um dich je %s Schild, %s s lang.") % [_z(sd["selbst"]), _z(sd["radius"]), _z(sd["truppen"]), _z(sd["sek"])]]]]),
-		_held_faehigkeit(A, "teleport", "Teleport", "Blink · Vorschau", [["Weite", _z(S["teleport"]["weite"]) + " Felder"], ["Cooldown", _z(S["teleport"]["abkling"]) + " s"]], [
-			["Blink", Stil.LEUCHT, ["Q halten zeigt eine Silhouette am Ziel, loslassen springt dorthin – auch durch Wände, bis %s Felder. Zielst du auf einen Erdwall, landest du oben. Nicht während des Luftschlags." % _z(S["teleport"]["weite"])]]]),
-		_held_faehigkeit(A, "schrot", "Schrotflinte", "Energiekern · vier Läufe", [["Magazin", str(sr["magazin"])], ["Nachladen", _z(sr["nachladen"]) + " s"], ["Kugeln", str(sr["kugeln"])]], [
-			["Links", Stil.LEUCHT, ["Ein Schuss: %d Kugeln à %s Schaden, breit und kurz (%s Felder)." % [int(sr["kugeln"]), _z(sr["schaden"]), _z(sr["weite"])]]],
-			["Rechts", Stil.GOLD, ["Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach lädt sie nach (%s s)." % _z(sr["nachladen"])]],
+		_held_faehigkeit(A, "teleport", tr("Teleport"), tr("Blink · Vorschau"), [[tr("Weite"), tr("%s Felder") % _z(S["teleport"]["weite"])], [tr("Cooldown"), _z(S["teleport"]["abkling"]) + " s"]], [
+			[tr("Blink"), Stil.LEUCHT, [tr("Q halten zeigt eine Silhouette am Ziel, loslassen springt dorthin – auch durch Wände, bis %s Felder. Zielst du auf einen Erdwall, landest du oben. Nicht während des Luftschlags.") % _z(S["teleport"]["weite"])]]]),
+		_held_faehigkeit(A, "schrot", tr("Schrotflinte"), tr("Energiekern · vier Läufe"), [[tr("Magazin"), str(sr["magazin"])], [tr("Nachladen"), _z(sr["nachladen"]) + " s"], [tr("Kugeln"), str(sr["kugeln"])]], [
+			[tr("Links"), Stil.LEUCHT, [tr("Ein Schuss: %d Kugeln à %s Schaden, breit und kurz (%s Felder).") % [int(sr["kugeln"]), _z(sr["schaden"]), _z(sr["weite"])]]],
+			[tr("Rechts"), Stil.GOLD, [tr("Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach lädt sie nach (%s s).") % _z(sr["nachladen"])]],
 			[tr("Wechseln"), Stil.TEXT_BLASS, [tr("V wechselt zur Schrotflinte, nochmal V zurück zur MP. Zwischen zwei Wechseln %s s Pause.") % _z(S["wechsel"]["sek"])]]]),
 		_held_faehigkeit(A, "schildpistole", tr("Schild und Pistole"), tr("Holo-Schild · Handpistole"), [[tr("Pistole"), _z(sg["schaden"]) + " / " + _z2(sg["takt"]) + " s"], [tr("Schild"), _z(sgs["energie"])], [tr("Stoß"), _z(sgt["abkling"]) + " s"]], [
 			[tr("Links: Handpistole"), Stil.LEUCHT, [tr("Präzise Einzelschüsse, Magazin %d, lädt in %s s nach.") % [int(sg["magazin"]), _z(sg["nachladen"])]]],
 			[tr("Rechts halten: Schild hoch"), Stil.GOLD, [tr("Der Holo-Schild aus dem Emitter am linken Arm fängt %d %% des Schadens ab, solange Energie da ist (%s). Du läufst langsamer. Bricht er, %s s kein Schild.") % [roundi(float(sgs["schutz"])), _z(sgs["energie"]), _z(sgs["sperre"])]]],
 			[tr("Shift: Schildstoß"), Stil.GOLD, [tr("Schub nach vorn mit vorgehaltenem Schild: wer im Weg steht, wird mitgeschoben, am Ende presst der Stoß alle im Kegel %s Felder zurück und hält sie %s s fest (%s Schaden, alle %s s). Große und Eliten nehmen nur Schaden.") % [_z(sgt["stoss"]), _z(sgt["betaeubt"]), _z(sgt["schaden"]), _z(sgt["abkling"])]]]]),
-		_held_faehigkeit(A, "luftschlag", "Luftschlag", "Ultimative · einmal je Runde", [["Granaten", str(ls["magazin"])], ["Dauer", _z(ls["sek"]) + " s"], ["Schaden", _z(ls["schaden"])]], [
-			["Von oben", Stil.LEUCHT, ["Du schwebst %s s ohne Akku (%s Felder hoch) und wirfst %d Granaten: je %s Schaden im Umkreis von %s Feldern. Kein Teleport währenddessen." % [_z(ls["sek"]), _z(ls["hoehe"]), int(ls["magazin"]), _z(ls["schaden"]), _z(ls["radius"])]]]]),
+		_held_faehigkeit(A, "luftschlag", tr("Luftschlag"), tr("Ultimative · einmal je Runde"), [[tr("Granaten"), str(ls["magazin"])], [tr("Dauer"), _z(ls["sek"]) + " s"], [tr("Schaden"), _z(ls["schaden"])]], [
+			[tr("Von oben"), Stil.LEUCHT, [tr("Du schwebst %s s ohne Akku (%s Felder hoch) und wirfst %d Granaten: je %s Schaden im Umkreis von %s Feldern. Kein Teleport währenddessen.") % [_z(ls["sek"]), _z(ls["hoehe"]), int(ls["magazin"]), _z(ls["schaden"]), _z(ls["radius"])]]]]),
 	]

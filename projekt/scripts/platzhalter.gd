@@ -269,7 +269,7 @@ static func turm4_zusatz(art: String) -> Texture2D:
 ## Sprite2D für eine Krone (ein Kind einer Figur): unten mittig `hoehe` Pixel über dem Fußpunkt.
 static func kronen_sprite(hoehe: float, massstab: float = 1.0) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.name = "Krone"
+	s.name = "Krone"   # sprache: fest (Knotenname)
 	s.texture = krone()
 	s.centered = false
 	s.scale = Vector2(massstab, massstab)

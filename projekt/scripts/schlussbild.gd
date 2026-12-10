@@ -17,10 +17,10 @@ func zeige_ende(text: String, schrift: int = 36, mit_angriff: bool = false) -> v
 	spiel._ende_text.text = text
 	for k in spiel._ende_knoepfe.get_children():
 		k.queue_free()
-	_ende_knopf("Nochmal angreifen" if spiel.phantom_modus == "angriff" else "Neustart", spiel._neustart)
-	_ende_knopf("Startmenü", spiel._zum_menue)
+	_ende_knopf(tr("Nochmal angreifen") if spiel.phantom_modus == "angriff" else tr("Neustart"), spiel._neustart)
+	_ende_knopf(tr("Startmenü"), spiel._zum_menue)
 	if mit_angriff:
-		var b := _ende_knopf("⚔  In die Offensive", spiel._frage_angriff)
+		var b := _ende_knopf(tr("⚔  In die Offensive"), spiel._frage_angriff)
 		b.custom_minimum_size = Vector2(330, 64)
 		b.add_theme_font_size_override("font_size", 24)
 		b.add_theme_color_override("font_color", Color("ffe9a8"))
@@ -42,11 +42,11 @@ func zeige_ende(text: String, schrift: int = 36, mit_angriff: bool = false) -> v
 	for k in spiel._export_knoepfe.get_children():
 		k.queue_free()
 	if spiel._export_text != "":
-		var b1 := _ende_knopf("⬆  Phantom-Protokoll hochladen", export_datei, spiel._export_knoepfe)
+		var b1 := _ende_knopf(tr("⬆  Phantom-Protokoll hochladen"), export_datei, spiel._export_knoepfe)
 		b1.custom_minimum_size = Vector2(340, 44)
 		b1.add_theme_font_size_override("font_size", 17)
 		b1.add_theme_color_override("font_color", Color("ffe9a8"))
-	spiel._export_hinweis.text = ("Wird online hochgeladen …" if Online.aktiv() else "Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler.") if spiel._export_text != "" else ""
+	spiel._export_hinweis.text = (tr("Wird online hochgeladen …") if Online.aktiv() else tr("Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler.")) if spiel._export_text != "" else ""
 	spiel._ende.visible = true
 
 
@@ -64,10 +64,10 @@ func zeige_tafel(conf: Dictionary) -> void:
 
 ## Kasten „Phantom-Protokoll“ für die Endtafel: Hinweis zum Hochladen (ändert sich, sobald online fertig) und Knopf.
 func protokoll_kasten(titel: String, sonst: String) -> Dictionary:
-	spiel._export_hinweis.text = ("Wird online hochgeladen …" if Online.aktiv() else "Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler.") if spiel._export_text != "" else sonst
+	spiel._export_hinweis.text = (tr("Wird online hochgeladen …") if Online.aktiv() else tr("Dein Lauf als Datei: herunterladen und an Paul schicken – dann wird er zum Phantom für andere Spieler.")) if spiel._export_text != "" else sonst
 	var k := {"titel": titel, "farbe": spiel._F_LEUCHT, "text_fn": func() -> String: return spiel._export_hinweis.text}
 	if spiel._export_text != "":
-		k["knopf"] = ["Hochladen", export_datei]
+		k["knopf"] = [tr("Hochladen"), export_datei]
 	return k
 
 
@@ -78,27 +78,27 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 	Ton.spiele(spiel, "sieg")
 	var k: Array = []
 	if mit_angriff:
-		k.append(["In die Offensive", spiel._frage_angriff, spiel._F_KUPFER_HELL])
+		k.append([tr("In die Offensive"), spiel._frage_angriff, spiel._F_KUPFER_HELL])
 	if spiel.phantom_modus == "verteidigung":
 		k.append_array(revanche_knoepfe(spiel._F_LEUCHT))   # „Neustart“ hieße hier dasselbe Phantom
 	else:
-		k.append(["Neustart", spiel._neustart, spiel._F_LEUCHT])
-		k.append(["Startmenü", spiel._zum_menue, spiel._F_TEXT])
+		k.append([tr("Neustart"), spiel._neustart, spiel._F_LEUCHT])
+		k.append([tr("Startmenü"), spiel._zum_menue, spiel._F_TEXT])
 	var conf := {
-		"kicker": ("RUNDE %d  ·  GEGENANGRIFF" % int(info["welle"])) if Werte.ziel() == "gegenangriff" else ("RUNDE %d  ·  %s" % [int(info["welle"]), Werte.ziel_name(Werte.ziel()).to_upper()]), "titel": "SIEG", "titel_farbe": spiel._F_GOLD, "rahmen": spiel._F_LEUCHT,
-		"untertitel": "Das HQ der Myriaden ist zerstört." if Werte.ziel() == "gegenangriff" else "Alle Runden überstanden – die Basis steht.", "effekt": "funken",   # Spielziel
+		"kicker": (tr("RUNDE %d  ·  GEGENANGRIFF") % int(info["welle"])) if Werte.ziel() == "gegenangriff" else (tr("RUNDE %d  ·  %s") % [int(info["welle"]), Werte.ziel_name(Werte.ziel()).to_upper()]), "titel": tr("SIEG"), "titel_farbe": spiel._F_GOLD, "rahmen": spiel._F_LEUCHT,
+		"untertitel": tr("Das HQ der Myriaden ist zerstört.") if Werte.ziel() == "gegenangriff" else tr("Alle Runden überstanden – die Basis steht."), "effekt": "funken",   # Spielziel
 		"kacheln": [
-			{"name": "RUNDEN", "zahl": info["welle"], "max": info["welle"], "farbe": spiel._F_LEUCHT},
-			{"name": "LEBEN", "zahl": info["leben"], "max": info["max_leben"], "farbe": spiel._F_ROT, "symbol": "herz"},
-			{"name": "BESIEGT", "zahl": info["besiegt"], "farbe": spiel._F_KUPFER},
-			{"name": "KAMPFZEIT", "zahl": info["sekunden"], "zeit": true, "farbe": spiel._F_TEXT}],
-		"kaesten": [protokoll_kasten("DEIN BAU IST JETZT EIN PHANTOM", "")] if info["phantom"] else [],
+			{"name": tr("RUNDEN"), "zahl": info["welle"], "max": info["welle"], "farbe": spiel._F_LEUCHT},
+			{"name": tr("LEBEN"), "zahl": info["leben"], "max": info["max_leben"], "farbe": spiel._F_ROT, "symbol": "herz"},
+			{"name": tr("BESIEGT"), "zahl": info["besiegt"], "farbe": spiel._F_KUPFER},
+			{"name": tr("KAMPFZEIT"), "zahl": info["sekunden"], "zeit": true, "farbe": spiel._F_TEXT}],
+		"kaesten": [protokoll_kasten(tr("DEIN BAU IST JETZT EIN PHANTOM"), "")] if info["phantom"] else [],
 		"zeilen": [str(info["wertung"])] if str(info["wertung"]) != "" else [],
 		"knoepfe": k,
 	}
 	(conf["zeilen"] as Array).append_array(spiel.namhaft.gedenkzeilen())   # gefallene Namhafte
 	if spiel._phantom_neu:
-		(conf["zeilen"] as Array).append("Phantom-Modus freigeschaltet")
+		(conf["zeilen"] as Array).append(tr("Phantom-Modus freigeschaltet"))
 		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # nach dem Siegklang
 	if spiel.patt:
 		conf["titel"] = tr("RUNDE 20 GEHALTEN")
@@ -111,7 +111,7 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 	elif info["phantom"] and not bool(Profil.einstellung("pe_comic", false)):
 		# beim ersten Phantom-Bau ein Mini-Comic – was jetzt mit dem Bau geschieht
 		Profil.setze_einstellung("pe_comic", true)
-		conf["comic"] = [["wall", "Dein Bau", spiel._F_LEUCHT], ["panzer", "Andere greifen an", spiel._F_KUPFER_HELL], ["buch", "Bericht für dich", spiel._F_GOLD]]
+		conf["comic"] = [["wall", tr("Dein Bau"), spiel._F_LEUCHT], ["panzer", tr("Andere greifen an"), spiel._F_KUPFER_HELL], ["buch", tr("Bericht für dich"), spiel._F_GOLD]]
 	zeige_tafel(conf)
 
 
@@ -158,31 +158,31 @@ func zeige_niederlage(vw: String, rekord_vorher: int, besiegt: int) -> void:
 	var sek := 0.0
 	for r: Dictionary in spiel._protokoll.get("runden", []):
 		sek += float((r.get("ergebnis", {}) as Dictionary).get("sekunden", 0.0))
-	var durch := {"name": "MEISTE DURCH", "text": "–", "farbe": spiel._F_KUPFER}
+	var durch := {"name": tr("MEISTE DURCH"), "text": "–", "farbe": spiel._F_KUPFER}
 	if meiste != "":
-		durch["text"] = "%s ×%d" % [str(Werte.GEGNER[meiste]["kurz"]), int(spiel._durch_typen[meiste])]
+		durch["text"] = "%s ×%d" % [tr(str(Werte.GEGNER[meiste]["kurz"])), int(spiel._durch_typen[meiste])]
 	var zeilen: Array = []
 	if spiel.welle > rekord_vorher and rekord_vorher > 0:
-		zeilen.append("Neuer Rekord: Runde %d (vorher %d)" % [spiel.welle, rekord_vorher])
+		zeilen.append(tr("Neuer Rekord: Runde %d (vorher %d)") % [spiel.welle, rekord_vorher])
 	if vw != "":
 		zeilen.append(vw)
-	var untertitel := ["Die Myriaden sind durch.", "Das war knapp. Also, für die Myriaden nicht.", "Die Basis macht jetzt eine kurze Pause.", "Zurück auf Anfang – diesmal mit Plan."]
+	var untertitel := [tr("Die Myriaden sind durch."), tr("Das war knapp. Also, für die Myriaden nicht."), tr("Die Basis macht jetzt eine kurze Pause."), tr("Zurück auf Anfang – diesmal mit Plan.")]
 	if not Profil.phantom_frei() and spiel.phantom_modus == "" and spiel.welle >= 10 and not spiel.brakk_modus and not spiel.sandbox and spiel.herausforderung == "" and Werte.ist_hauptkarte():
-		zeilen.append("Hältst du Runde 20, wird dein Bau zum Phantom für andere.")
+		zeilen.append(tr("Hältst du Runde 20, wird dein Bau zum Phantom für andere."))
 	zeilen.append_array(spiel.namhaft.gedenkzeilen())   # gefallene Namhafte
 	var tafel_conf := {
-		"kicker": ("RUNDE %d · ENDLOS" % spiel.welle) if Werte.ziel() == "endlos" else ("RUNDE %d VON %d" % [spiel.welle, Werte.LETZTE_RUNDE]), "titel": "BASIS GEFALLEN" if spiel.leben <= 0 else "CHECKPOINTS VERLOREN", "titel_farbe": spiel._F_ROT, "rahmen": spiel._F_ROT,
+		"kicker": (tr("RUNDE %d · ENDLOS") % spiel.welle) if Werte.ziel() == "endlos" else (tr("RUNDE %d VON %d") % [spiel.welle, Werte.LETZTE_RUNDE]), "titel": tr("BASIS GEFALLEN") if spiel.leben <= 0 else tr("CHECKPOINTS VERLOREN"), "titel_farbe": spiel._F_ROT, "rahmen": spiel._F_ROT,
 		"untertitel": untertitel[randi() % untertitel.size()], "effekt": "asche", "glitch": true, "wackeln": true,
 		"kacheln": [
-			{"name": "ERREICHT", "zahl": spiel.welle, "max": Werte.LETZTE_RUNDE, "farbe": spiel._F_ROT} if Werte.ziel() != "endlos" else {"name": "ERREICHT", "zahl": spiel.welle, "farbe": spiel._F_ROT},
-			{"name": "BESIEGT", "zahl": besiegt, "farbe": spiel._F_KUPFER},
+			{"name": tr("ERREICHT"), "zahl": spiel.welle, "max": Werte.LETZTE_RUNDE, "farbe": spiel._F_ROT} if Werte.ziel() != "endlos" else {"name": tr("ERREICHT"), "zahl": spiel.welle, "farbe": spiel._F_ROT},
+			{"name": tr("BESIEGT"), "zahl": besiegt, "farbe": spiel._F_KUPFER},
 			durch,
-			{"name": "KAMPFZEIT", "zahl": sek, "zeit": true, "farbe": spiel._F_TEXT}],
+			{"name": tr("KAMPFZEIT"), "zahl": sek, "zeit": true, "farbe": spiel._F_TEXT}],
 		"kaesten": [
-			{"titel": "ABGEFANGENER FUNKSPRUCH DER MYRIADEN", "farbe": spiel._F_KUPFER, "text": "„%s“" % spruch, "tippen": true},
-			{"titel": "SONDE 7 RÄT", "farbe": spiel._F_LEUCHT, "text": str(_TIPPS.get(meiste, _TIPP_SONST))}],
+			{"titel": tr("ABGEFANGENER FUNKSPRUCH DER MYRIADEN"), "farbe": spiel._F_KUPFER, "text": tr("„%s“") % tr(spruch), "tippen": true},
+			{"titel": tr("SONDE 7 RÄT"), "farbe": spiel._F_LEUCHT, "text": tr(str(_TIPPS.get(meiste, _TIPP_SONST)))}],
 		"zeilen": zeilen,
-		"knoepfe": revanche_knoepfe(spiel._F_LEUCHT) if spiel.phantom_modus == "verteidigung" else [["Revanche!", spiel._neustart, spiel._F_LEUCHT], ["Startmenü", spiel._zum_menue, spiel._F_TEXT]],
+		"knoepfe": revanche_knoepfe(spiel._F_LEUCHT) if spiel.phantom_modus == "verteidigung" else [[tr("Revanche!"), spiel._neustart, spiel._F_LEUCHT], [tr("Startmenü"), spiel._zum_menue, spiel._F_TEXT]],
 	}
 	if spiel.phantom_modus == "verteidigung":
 		var elo: Dictionary = spiel._elo_platz("verteidigung")
@@ -200,14 +200,14 @@ func merke_export(daten: Dictionary, art: String) -> void:
 func export_datei() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(spiel._export_text.to_utf8_buffer(), spiel._export_name, "application/json")
-		spiel._export_hinweis.text = "Heruntergeladen: %s – diese Datei an Paul schicken." % spiel._export_name
+		spiel._export_hinweis.text = tr("Heruntergeladen: %s – diese Datei an Paul schicken.") % spiel._export_name
 	else:
 		# Am PC liegt die Datei schon im Ordner „Phantom Dateien“: den Ordner zeigen
 		var art: String = "angriff" if spiel._export_name.begins_with("angriff") else "verteidigung"
 		for o: String in Phantom.ordner(art):
 			if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(o)):
 				OS.shell_open(ProjectSettings.globalize_path(o))
-				spiel._export_hinweis.text = "Die Datei liegt im geöffneten Ordner."
+				spiel._export_hinweis.text = tr("Die Datei liegt im geöffneten Ordner.")
 				return
 
 
@@ -228,10 +228,10 @@ func revanche_pfad() -> String:
 
 ## Knöpfe der Endtafel: Revanche gegen dasselbe Phantom und Startmenü; verbraucht steht die Revanche grau dahinter.
 func revanche_knoepfe(farbe: Color) -> Array:
-	var menue := ["Startmenü", spiel._zum_menue, spiel._F_TEXT]
+	var menue := [tr("Startmenü"), spiel._zum_menue, spiel._F_TEXT]
 	if not Phantom.revanche_frei(revanche_pfad()):
 		return [menue, [tr("Revanche verbraucht"), func(): pass, Color("6b7380")]]
-	var name: String = spiel._gegner_name if spiel._gegner_name != "" and spiel._gegner_name != "?" else "Phantom"
+	var name: String = spiel._gegner_name if spiel._gegner_name != "" and spiel._gegner_name != "?" else tr("Phantom")
 	return [[tr("Revanche gegen %s") % name, spiel._neustart, farbe], menue]
 
 

@@ -1,0 +1,320 @@
+## plan_0
+0
+1
+130
+157 Felder
+2
+20
+Anfällig
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Längster Weg, wächst mit dem Nachschub Wand für Wand (jede Runde 5 Erdwälle und 1 Stellung gratis).
+SERPENTINE
+Serpentine
+Sperre und Serpentine
+Sprenger, Checkpoints tief im Gang, keine Türme.
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_1
+1
+124
+2
+89 Felder
+9
+Anfällig
+Braucht viele Erdwälle und Türme: Der Nachschub reicht lange nicht, halb gebaut ist sie wenig wert.
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Langer Weg, weite Sicht, jeder Zahn stützt einen Turm.
+Serpentine
+Sperre und Serpentine
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+ZAHNREIHE
+Zahnreihe
+Zahnreihe mit Kern
+## plan_2
+1
+2
+51 Felder
+56
+8
+Anfällig
+Doppelriegel
+Doppelserpentine
+Ein Wallstück: alle sehen alles. Fabriken im Kern, Tor als Ausgang.
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+KERNWERK
+Kernwerk
+Kurzer Weg, dünne Arme für Sprenger.
+Serpentine
+Sperre und Serpentine
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_3
+1
+12
+2
+30
+33 Felder
+6
+Anfällig
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+GESCHÜTZINSELN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Keine Wegführung, erst mit Türmen stark.
+Kernwerk
+Serpentine
+Sperre und Serpentine
+Stark
+Stellungen
+Türme
+Viel Feuerkraft, kurze Fußwege.
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_4
+1
+2
+20
+27 Felder
+4
+Anfällig
+DOPPELRIEGEL
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Kürzester Weg, nah an der Schleuder.
+Serpentine
+Sperre und Serpentine
+Sprengsicher und billig, die dicke Mauer stützt Türme.
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_5
+0
+1
+12
+2
+36
+37 Felder
+Anfällig
+Billig und schnell gebaut.
+Die Linien verdecken sich die Sicht.
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+GESTAFFELTE LINIEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Serpentine
+Sperre und Serpentine
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_6
+1
+107
+2
+7
+73 Felder
+8
+Anfällig
+Doppelriegel
+Doppelserpentine
+Dünne Zähne für Sprenger.
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Langer Weg und geschützte Fabriken mit Tor.
+Serpentine
+Sperre und Serpentine
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+ZAHNREIHE MIT KERN
+Zahnreihe
+Zahnreihe mit Kern
+## plan_7
+1
+12
+124
+131 Felder
+2
+Anfällig
+Doppelriegel
+Doppelserpentine
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+SPERRE UND SERPENTINE
+Serpentine
+Sperre und Serpentine
+Sprenger, Checkpoints tief im Gang.
+Stark
+Stellungen
+Türme
+Türme vorn, langer Weg dahinter.
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern
+## plan_8
+1
+2
+4
+71 Felder
+8
+96
+Anfällig
+DOPPELSERPENTINE
+Doppelriegel
+Doppelserpentine
+Doppelt so viele Erdwälle: mit dem Nachschub allein erst spät fertig, und erst dann stark.
+FORMATIONEN
+Gegnerweg
+Geschützinseln
+Gestaffelte Linien
+Ideen, keine Vorschrift · [H] schließt
+Kernwerk
+Serpentine
+Sperre und Serpentine
+Sprengsicher, Stützen für mehrere Türme.
+Stark
+Stellungen
+Türme
+Wallfelder
+Weg 131 Felder · 2 Türme
+Weg 157 Felder · 0 Türme
+Weg 27 Felder · 2 Türme
+Weg 33 Felder · 6 Türme
+Weg 37 Felder · 0 Türme
+Weg 51 Felder · 2 Türme
+Weg 71 Felder · 8 Türme
+Weg 73 Felder · 7 Türme
+Weg 89 Felder · 9 Türme
+Zahnreihe
+Zahnreihe mit Kern

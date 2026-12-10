@@ -329,7 +329,7 @@ func nest_text(z: Vector2i) -> Array:
 
 
 static func _zahl(x: float, schritt: float = 0.1) -> String:
-	return str(snappedf(x, schritt)).replace(".", ",")
+	return Sprache.komma(str(snappedf(x, schritt)))
 
 
 ## Zeichenebene über dem Nestbild (Hitzebalken, Kopf der Besatzung, Akzent, Mündungsfeuer, Dampf). Aus main.gd.
@@ -337,7 +337,7 @@ func richte_bild(k: Node2D, z: Vector2i) -> void:
 	if not stoss_an():
 		return   # Brakk-Mode, Phantom-Angriff: Nest wie bisher
 	var ebene := Node2D.new()
-	ebene.name = "Stoss"
+	ebene.name = "Stoss"   # sprache: fest
 	ebene.z_index = 1
 	k.add_child(ebene)
 	ebene.draw.connect(_zeichne.bind(ebene, z))
@@ -605,7 +605,7 @@ func werte_auf(z: Vector2i, wahl: String) -> bool:
 		return false
 	var preis: int = Werte.KOSTEN_MG_STUFE[stufe]
 	if spiel.budget < preis:
-		spiel.melde("Nicht genug Budget.")
+		spiel.melde(tr("Nicht genug Budget."))
 		return false
 	spiel._merke_bezahlt(z, "stufen", preis)
 	spiel.budget -= preis
@@ -616,6 +616,6 @@ func werte_auf(z: Vector2i, wahl: String) -> bool:
 	# Im Protokoll wie ein Turm-Upgrade: Stufe + 1 und die Wahlen als Kette (so liest es auch Phantom._stand)
 	spiel._notiere({"a": "upgrade", "x": z.x, "y": z.y, "stufe": stufe + 2, "faehigkeit": "|".join(PackedStringArray(neu))})
 	Auftraege.zaehle(spiel.auftrag, "upgrade")
-	spiel.melde("MG-Stellung Stufe %d – %s: %s" % [stufe + 1, moeglich[wahl]["name"], moeglich[wahl]["text"]], 5.0)
+	spiel.melde(tr("MG-Stellung Stufe %d – %s: %s") % [stufe + 1, tr(str(moeglich[wahl]["name"])), tr(str(moeglich[wahl]["text"]))], 5.0)
 	karte.queue_redraw()
 	return true

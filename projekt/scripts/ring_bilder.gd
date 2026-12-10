@@ -138,7 +138,7 @@ const RASTER := {
 		".ossossossosso..",
 		".oSSSSSSSSSSso..",
 		".osddsddsddsso..",
-		".osssssssssss o.",
+		".osssssssssss o.",   # sprache: fest (Pixelbild)
 		".osdsddsddsdso..",
 		"..osssssssssso..",
 		"...osssssssso...",
@@ -153,7 +153,7 @@ const RASTER := {
 	"plasmagel": [   # grüne Zielscheibe mit Goldkreuz
 		"......oGGo......",
 		"....ooogGooo....",
-		"...osssogosss o.",
+		"...osssogosss o.",   # sprache: fest (Pixelbild)
 		"..osSoooooossso.",
 		".oGosoSSSSoosGo.",
 		"oGGgoSoooSogGGGo",

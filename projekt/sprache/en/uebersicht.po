@@ -1,0 +1,2077 @@
+# Englisch - Übersicht (lexikon.gd, nachschlag.gd), Block B2.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "  – fehlt noch"
+msgstr "  – still missing"
+
+msgid "  – trägt er"
+msgstr "  – he wears it"
+
+msgid " (Runde %d: %d)."
+msgstr " (round %d: %d)."
+
+msgid " (ab Stufe %d)"
+msgstr " (from level %d)"
+
+msgid " – ungenutzte verfallen"
+msgstr " – unused ones expire"
+
+msgid "%d %% Tempo"
+msgstr "%d%% speed"
+
+msgid "%d %% zurück"
+msgstr "%d%% back"
+
+msgid "%d %% · %s s"
+msgstr "%d%% · %s s"
+
+msgid "%d (St. 1: %d)"
+msgstr "%d (T1: %d)"
+
+msgid "%d Felder"
+msgstr "%d tiles"
+
+msgid "%d Gegner"
+msgstr "%d enemies"
+
+msgid "%d Piloten"
+msgstr "%d pilots"
+
+msgid "%d Ziele bis %s Felder"
+msgstr "%d targets up to %s tiles"
+
+msgid "%d je Fabrik"
+msgstr "%d per factory"
+
+msgid "%d je Runde"
+msgstr "%d per round"
+
+msgid "%d × %d %%"
+msgstr "%d × %d%%"
+
+msgid "%d, +%s %%"
+msgstr "%d, +%s%%"
+
+msgid "%d, dann ×2"
+msgstr "%d, then ×2"
+
+msgid "%d–%d Felder"
+msgstr "%d–%d tiles"
+
+msgid "%s %%"
+msgstr "%s%%"
+
+msgid "%s %s · %s: %s (Stufe 3: %s)"
+msgstr "%s %s · %s: %s (Tier 3: %s)"
+
+msgid "%s (im Normalmodus)."
+msgstr "%s (in Normal Mode)."
+
+msgid "%s / %s s"
+msgstr "%s / %s s"
+
+msgid "%s Felder"
+msgstr "%s tiles"
+
+msgid "%s auf die ersten %d"
+msgstr "%s on the first %d"
+
+msgid "%s bis %d"
+msgstr "%s up to %d"
+
+msgid "%s s lang läuft alles außer Brakk nur mit %d %% Tempo."
+msgstr "For %s s everything except Brakk moves at only %d%% speed."
+
+msgid "%s s · %d %%/s"
+msgstr "%s s · %d%%/s"
+
+msgid "%s: %s, %s Schaden alle %s s%s."
+msgstr "%s: %s, %s damage every %s s%s."
+
+msgid "%s–%s s"
+msgstr "%s–%s s"
+
+msgid "+ Bis %d Budget lohnt Sparen – darüber wachsen die Zinsen nicht mehr."
+msgstr "+ Saving pays off up to %d Budget – above that interest doesn't grow."
+
+msgid "+ Polster halten: Die ersten %d bringen die höchsten Zinsen."
+msgstr "+ Keep a cushion: the first %d bring the highest interest."
+
+msgid "+ max. Leben"
+msgstr "+ max. HP"
+
+msgid "+%d %%"
+msgstr "+%d%%"
+
+msgid "+%d %% Schaden"
+msgstr "+%d%% damage"
+
+msgid "+%d %% · %s s"
+msgstr "+%d%% · %s s"
+
+msgid "+%d je Runde"
+msgstr "+%d per round"
+
+msgid "+%s %%"
+msgstr "+%s%%"
+
+msgid "+%s Reichw."
+msgstr "+%s Range"
+
+msgid "+%s Reichweite"
+msgstr "+%s range"
+
+msgid "+%s Reichweite. Schießt nur über Erdwälle, die mit seinem verbunden sind."
+msgstr "+%s range. Fires only over walls connected to its own."
+
+msgid "1 Truppe"
+msgstr "1 troop"
+
+msgid "Ab Runde %d Zinsen nur im Anteil der Checkpoints, die dir gehören."
+msgstr "From round %d interest only for the share of checkpoints you own."
+
+msgid "Ab Runde %d sind es zwei. Sie wechseln den Platz vor jeder Runde und alle %s s."
+msgstr "From round %d there are two. They change places before each round and every %s s."
+
+msgid "Ab Runde 14 sind es zwei."
+msgstr "From round 14 there are two."
+
+msgid "Abriss"
+msgstr "Demolish"
+
+msgid "Abriss (Rechtsklick): Neues aus dieser Bauphase gibt alles zurück, Älteres %d %%."
+msgstr "Demolish (right click): new things from this build phase refund everything, older ones %d%%."
+
+msgid "Absprung vom Wall"
+msgstr "Jump-Off from the Wall"
+
+msgid "Abstand"
+msgstr "Distance"
+
+msgid "Alle Ringe des Irrtürmers wirken auf ihn, derselbe Ring auch mehrfach."
+msgstr "All of the Irrtürmer's rings work on it, the same ring several times too."
+
+msgid "Alle getragenen Ringe verändern den Grundschuss, jeder auf seiner Stufe."
+msgstr "All worn rings change the basic shot, each at its tier."
+
+msgid "Alle getragenen Ringe wirken auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring für Lichtsäule, Ladestrahl, Zeitlupe und Ringfeld."
+msgstr "All worn rings affect Brakk's shots. The mouse wheel picks the active ring for Light Pillar, Charged Beam, Slow Motion and Ring Field."
+
+msgid "Als Nebenpfad %d: %s"
+msgstr "As side path %d: %s"
+
+msgid "Am Handy schießt Brakk von selbst, sobald das Fadenkreuz auf einem Gegner liegt – ohne Hitze."
+msgstr "On mobile Brakk fires on his own as soon as the crosshair is on an enemy – without heat."
+
+msgid "Am Rundenende"
+msgstr "At Round End"
+
+msgid "Am Rundenende verlassen Truppen ohne Ziel ihre Stellung und jagen die letzten Gegner."
+msgstr "At round end troops without a target leave their post and hunt the last enemies."
+
+msgid "Am Ziel steht er %s s still und zündet. Fällt er vorher, gibt es keine Sprengung."
+msgstr "At its target it stands still for %s s and detonates. If it falls first, there is no blast."
+
+msgid "Am stärksten an langen, geraden Gängen."
+msgstr "Strongest on long, straight lanes."
+
+msgid "An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort."
+msgstr "A tower appears at your feet (never the same twice in a row), you climb in: the mouse turns it around, you take %d%% less damage. After %s s or with [R] you climb out, the tower crumbles at once."
+
+msgid "Anfällig"
+msgstr "Vulnerable"
+
+msgid "Anführer %s"
+msgstr "Leader %s"
+
+msgid "Anführer ???"
+msgstr "Leader ???"
+
+msgid "Angriff alle"
+msgstr "Attacks every"
+
+msgid "Anhöhe: +%s Reichweite für alle darauf, auch für Gegner, nicht für Batterien."
+msgstr "Hill: +%s range for everyone on it, enemies too, not for batteries."
+
+msgid "Anker"
+msgstr "Anchor"
+
+msgid "Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand."
+msgstr "Works without troops and in smoke too. Its wall withstands sappers."
+
+msgid "Auch in der Welle baubar, solange kein Gegner in der Nähe ist."
+msgstr "Can be built during the wave too, while no enemy is near."
+
+msgid "Auf deine Karte gelegt: deine Checkpoints und deine Basis"
+msgstr "Laid on your map: your checkpoints and your base"
+
+msgid "Aufträge (ab Runde %d)"
+msgstr "Contracts (from round %d)"
+
+msgid "Aus dem Belagerungsturm läuft sie oben auf den Erdwällen. Aus dem Schwarmgeist kämpft sie am Boden."
+msgstr "From the Siege Tower it runs on top of the walls. From the Swarm Mind it fights on the ground."
+
+msgid "Ausbau"
+msgstr "Upgrades"
+
+msgid "Ausbau eines Erdwalls"
+msgstr "Upgrade of a wall"
+
+msgid "Ausbau per Klick: Stufe 1 und 2 je eine von zwei Richtungen. Daraus folgt die Sonderform auf Stufe 3."
+msgstr "Upgrade by click: Tier 1 and 2 each one of two directions. That decides the special form at Tier 3."
+
+msgid "Ausbau – Stufe anklicken"
+msgstr "Upgrade – click a tier"
+
+msgid "Ausbau: ein Hauptpfad bis Stufe 3, ein zweiter Pfad bis Stufe 2 (%d / %d)."
+msgstr "Upgrades: a main path up to Tier 3, a second path up to Tier 2 (%d / %d)."
+
+msgid "Ausbau: größeren Ring bauen, alten abreißen. Der Generator bleibt, die Kuppel wächst mit."
+msgstr "Upgrade: build a bigger ring, demolish the old one. The generator stays, the dome grows along."
+
+msgid "Ausgaben"
+msgstr "Spending"
+
+msgid "Ausgefallene Gebäude laufen im Gegenangriff nach einiger Zeit wieder an."
+msgstr "Disabled buildings restart after a while in the counterattack."
+
+msgid "Ausweichen"
+msgstr "Dodge"
+
+msgid "Bauen im Brakk-Modus"
+msgstr "Building in Brakk Mode"
+
+msgid "Bauen und Ausbauen geht weiter, nur keine neuen Erdwälle."
+msgstr "Building and upgrading go on, just no new walls."
+
+msgid "Bauten"
+msgstr "Buildings"
+
+msgid "Befehl"
+msgstr "Order"
+
+msgid "Bei den Helden"
+msgstr "With the Heroes"
+
+msgid "Beide teilen sich eine Hitze: Die Balken an den Läufen füllen sich beim Schießen. Voll = beide %s s gesperrt."
+msgstr "Both share one heat: the bars on the barrels fill up when firing. Full = both locked for %s s."
+
+msgid "Beim Andocken wirft die Wurf-Schleuder sofort auf die andere Seite."
+msgstr "When it docks, the Troop Catapult throws to the other side at once."
+
+msgid "Beim Schießen läuft sie nur mit %d %% Tempo."
+msgstr "While firing it moves at only %d%% speed."
+
+msgid "Beißt Bodentruppen. An Stellungen kommt er nicht heran."
+msgstr "Bites ground troops. It can't reach posts."
+
+msgid "Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik."
+msgstr "Takes three tiles with its Pilot Factory ([T] rotates). Upgrades go through the Pilot Factory."
+
+msgid "Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik."
+msgstr "Mans the nearest battery with a free seat, otherwise waits at the factory."
+
+msgid "Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung."
+msgstr "Crew: a troop climbs in and is invulnerable there. It doesn't fire itself - the tower takes on its trait and its Tier 2 effect."
+
+msgid "Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d."
+msgstr "Crew: Tier 1 %d Technogunner + %d pilot, Tier 2 %d + %d, Barracks %d + %d."
+
+msgid "Besiegt er einen großen Gegner, ist die Rolle sofort wieder bereit."
+msgstr "If it defeats a large enemy, the roll is ready again at once."
+
+msgid "Beute"
+msgstr "Loot"
+
+msgid "Beute: Besiegte Gegner legen ihre Prämie × %s hinein, Klone nichts. Jedes verlorene Leben kostet %d %% davon, höchstens %d %%."
+msgstr "Loot: defeated enemies add their bounty × %s, clones nothing. Each lost life costs %d%% of it, at most %d%%."
+
+msgid "Billig und schnell gebaut."
+msgstr "Cheap and quick to build."
+
+msgid "Blind ist nur, wer selbst im Rauch steht. Hineinschießen geht."
+msgstr "Only those standing in smoke are blind. Firing into it works."
+
+msgid "Blink"
+msgstr "Blink"
+
+msgid "Blink · Vorschau"
+msgstr "Blink · Preview"
+
+msgid "Bodentruppen auch hinter der Mauer haben."
+msgstr "Keep ground troops behind the wall too."
+
+msgid "Bolzen, die neben ihm platzen, stoßen Nahkämpfer von ihm weg."
+msgstr "Bolts bursting next to it push melee away from it."
+
+msgid "Bonus"
+msgstr "Bonus"
+
+msgid "Brakk-Modus (Startmenü)"
+msgstr "Brakk Mode (Main Menu)"
+
+msgid "Braucht als Ausgang ein freies Feld oder Tor direkt daneben. Ohne Ausgang (rotes Kreuz) besetzt sie nur direkt anliegende Stellungen."
+msgstr "Needs a free tile or gate right next to it as exit. Without exit (red cross) it only mans adjacent posts."
+
+msgid "Braucht keine Stützen: Sprenger legen ihn nicht still."
+msgstr "Needs no support walls: sappers can't shut it down."
+
+msgid "Braucht viele Erdwälle und Türme: Der Nachschub reicht lange nicht, halb gebaut ist sie wenig wert."
+msgstr "Needs many walls and towers: the resupply falls short for long, half built it is worth little."
+
+msgid "Bremst"
+msgstr "Slows"
+
+msgid "Brennt mit %d %% des Einschlagschadens je Sekunde, %s s lang."
+msgstr "Burns for %d%% of the impact damage per second, for %s s."
+
+msgid "Bricht der Ring, erlischt sie, bis er wieder geschlossen ist. Je Zitadelle ein Generator."
+msgstr "If the ring breaks, it goes out until the ring is closed again. One generator per citadel."
+
+msgid "Brücke: Weg über Wasser, nicht bebaubar."
+msgstr "Bridge: path over water, not buildable."
+
+msgid "Checkpoints"
+msgstr "Checkpoints"
+
+msgid "Checkpoints hinter Erdwällen schützen."
+msgstr "Protect checkpoints behind walls."
+
+msgid "Checkpoints: +%d je Checkpoint, der dir am Rundenende gehört."
+msgstr "Checkpoints: +%d per checkpoint you own at round end."
+
+msgid "Cooldown"
+msgstr "Cooldown"
+
+msgid "Cyan · Takt"
+msgstr "Cyan · Rate"
+
+msgid "Dagegen hilft"
+msgstr "What Helps"
+
+msgid "Dagegen spricht"
+msgstr "Against it"
+
+msgid "Danach läuft Brakk %s s lang %s-mal so schnell."
+msgstr "Then Brakk runs for %s s at %s times the speed."
+
+msgid "Danach rückt er selbst vor: %d %% mehr Leben, Nahkampf (%s Schaden), keine Drohnen mehr."
+msgstr "Then it advances itself: %d%% more HP, melee (%s damage), no more drones."
+
+msgid "Dann springt alle %s s eine Myr-Drohne auf den Wall, bis zu %d zugleich, höchstens %s s lang."
+msgstr "Then a Myr Drone jumps onto the wall every %s s, up to %d at once, for at most %s s."
+
+msgid "Daran zu sehen: %s"
+msgstr "Recognized by: %s"
+
+msgid "Das Mausrad wählt den aktiven Ring. Er verändert die Fähigkeiten des Helden."
+msgstr "The mouse wheel picks the active ring. It changes the hero's abilities."
+
+msgid "Das ganze Magazin auf einmal, der Rückstoß wirft dich nach hinten oben. Danach lädt sie nach (%s s)."
+msgstr "The whole magazine at once, the recoil throws you back and up. Then it reloads (%s s)."
+
+msgid "Dash"
+msgstr "Dash"
+
+msgid "Dash · mit Schild: Schildstoß"
+msgstr "Dash · with shield: Shield Bash"
+
+msgid "Dauerfeuer · Laser"
+msgstr "Rapid Fire · Laser"
+
+msgid "Dauerfeuer · Turm überladen"
+msgstr "Rapid Fire · Overcharge Tower"
+
+msgid "Dauerstrahl"
+msgstr "Steady Beam"
+
+msgid "Dazu %d Stellung gratis – nicht genutzte werden angespart."
+msgstr "Plus %d free post - unused ones are saved up."
+
+msgid "Dazu ein Nebenpfad bis Stufe %d (%d / %d): er bringt nur seine Fähigkeit mit, Schaden und Takt bleiben die des Hauptpfads. Der dritte Pfad bleibt zu."
+msgstr "Plus a side path up to Tier %d (%d / %d): it only adds its ability, damage and rate stay those of the main path. The third path stays closed."
+
+msgid "Dazwischen schwingst du am Seil. Springen in der Luft löst es mit Schwung."
+msgstr "In between you swing on the rope. Jumping in midair releases it with momentum."
+
+msgid "Deckung: %d %% weniger Schaden."
+msgstr "Cover: %d%% less damage."
+
+msgid "Deine Bolzen und die Schüsse des PliPlop (nicht die Schockwelle)."
+msgstr "Your bolts and the PliPlop's shots (not the shockwave)."
+
+msgid "Deine Truppen halten Abstand zu ihr."
+msgstr "Your troops keep their distance from it."
+
+msgid "Der Cooldown läuft ab dem Lösen."
+msgstr "The cooldown runs from the release."
+
+msgid "Der Gegnerweg führt durch beide, einnehmbar sind sie ab Runde %d. Ihre Lage und die der Basis wechseln von Partie zu Partie."
+msgstr "The enemy path leads through both, they can be captured from round %d. Their position and the base's change from match to match."
+
+msgid "Der Holo-Schild aus dem Emitter am linken Arm fängt %d %% des Schadens ab, solange Energie da ist (%s). Du läufst langsamer. Bricht er, %s s kein Schild."
+msgstr "The holo shield from the emitter on the left arm absorbs %d%% of the damage while there is energy (%s). You walk slower. If it breaks, no shield for %s s."
+
+msgid "Der PliPlop rollt zum Fadenkreuz und bleibt dort, nochmal: er folgt wieder. Die Ring-Wirkung gilt, solange er dort steht."
+msgstr "The PliPlop rolls to the crosshair and stays there; again: it follows once more. The ring effect applies while it stands there."
+
+msgid "Der Reservepilot repariert Ausgefallenes."
+msgstr "The Reserve Pilot repairs what is down."
+
+msgid "Der Reservepilot repariert lahmgelegte Türme."
+msgstr "The Reserve Pilot repairs disabled towers."
+
+msgid "Der aktive Ring deiner Hand beim Setzen bestimmt, was das Tor tut und wen es trifft. Werte auf Ringstufe 1, je Stufe +%d %%."
+msgstr "The active ring of your hand when placing decides what the gate does and whom it hits. Values at ring tier 1, +%d%% per tier."
+
+msgid "Der erste Schuss innerhalb von %s s macht ×%s Schaden, gegen große Gegner (%s) ×%s."
+msgstr "The first shot within %s s does ×%s damage, against large enemies (%s) ×%s."
+
+msgid "Der erste kostet %d, jeder weitere doppelt so viel wie der vorige (%d / %d / %d …), ohne Obergrenze. Beim Abriss zählt, was dieser gekostet hat."
+msgstr "The first costs %d, each further one twice the previous (%d / %d / %d …), no limit. Demolishing counts what that one cost."
+
+msgid "Dicke Mauern aus bloßen Erdwällen reißt er bis zu 4 Felder tief auf. Stellungen, Tore und Linien in Sprengrichtung verlieren nur ein Feld."
+msgstr "It tears thick walls made of plain walls up to 4 tiles deep. Posts, gates and lines in the blast direction lose only one tile."
+
+msgid "Die Batterie mit Schwerer Ladung bläst Rauch weg."
+msgstr "The battery with Heavy Charge blows smoke away."
+
+msgid "Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s."
+msgstr "The buildings rise with Paul's title: Tier 2 as %s, Tier 3 as %s."
+
+msgid "Die Fabrik baut fest diese Truppe, dafür eine mehr (%d statt %d). Ein Wechsel ist danach nicht mehr möglich."
+msgstr "The factory builds this troop for good, but one more (%d instead of %d). No switching after that."
+
+msgid "Die Form der Erdwälle bestimmt den Turm: T-Stück = Geschütz, Kreuzung = Funk, lange Ecke = Frost, Klammer = Lanze, Treppe = Heilung."
+msgstr "The shape of the walls decides the tower: T-piece = Gun, crossing = Radio, long corner = Frost, bracket = Lance, stairs = Heal."
+
+msgid "Die Leisten der Waffe glühen dabei von Cyan über Orange nach Rot, überhitzt blinken sie und die Mündung dampft. Ohne Feuern kühlt sie doppelt so schnell ab."
+msgstr "The weapon's bars glow from cyan over orange to red, overheated they blink and the muzzle steams. Without firing it cools down twice as fast."
+
+msgid "Die Linien verdecken sich die Sicht."
+msgstr "The lines block each other's view."
+
+msgid "Die Marke am Boden zeigt die Form des Einschlags. Beim Durchschlagring dreht Linksklick halten + Maus die Linie."
+msgstr "The mark on the ground shows the impact's shape. With the Piercing Ring, hold left click + mouse to turn the line."
+
+msgid "Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt."
+msgstr "The pistols share one heat. When the heat bars on the barrels are full, both are locked briefly."
+
+msgid "Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind."
+msgstr "The dots on the tower show how many troops are inside."
+
+msgid "Die Runden starten von selbst, [Enter] startet früher. Jede Runde 3 Erdwälle gratis, eine Fabrik ist nicht nötig."
+msgstr "Rounds start on their own, [Enter] starts earlier. 3 free walls each round, no factory needed."
+
+msgid "Die erste Sprengung reißt nur den Wallpanzer weg. Erst die zweite trifft den Erdwall."
+msgstr "The first blast only removes the Wall Armor. Only the second hits the wall."
+
+msgid "Direkt an einer Fabrik ist es ihr Ausgang."
+msgstr "Right next to a factory it is its exit."
+
+msgid "Dockt am ersten Erdwall an, der höchstens %d Erdwälle von einer Stellung oder einem Turm entfernt ist."
+msgstr "Docks at the first wall that is at most %d walls from a post or tower."
+
+msgid "Doppel ab"
+msgstr "Double from"
+
+msgid "Doppelriegel"
+msgstr "Double Bar"
+
+msgid "Doppelserpentine"
+msgstr "Double Serpentine"
+
+msgid "Doppelsprung · Absprung"
+msgstr "Double Jump · Jump-Off"
+
+msgid "Doppelt so schnell"
+msgstr "Twice as Fast"
+
+msgid "Doppelt so viele Erdwälle: mit dem Nachschub allein erst spät fertig, und erst dann stark."
+msgstr "Twice as many walls: done late with the resupply alone, and only strong then."
+
+msgid "Drei Laser verteidigen die Zone in der letzten Runde."
+msgstr "Three lasers defend the zone in the final round."
+
+msgid "Dreischuss alle"
+msgstr "3-shot every"
+
+msgid "Dreischuss · Fingerstrahl"
+msgstr "Triple Shot · Finger Beam"
+
+msgid "Druckwelle"
+msgstr "Shockwave"
+
+msgid "Du schwebst %s s ohne Akku (%s Felder hoch) und wirfst %d Granaten: je %s Schaden im Umkreis von %s Feldern. Kein Teleport währenddessen."
+msgstr "You hover %s s without battery (%s tiles high) and throw %d grenades: %s damage each within %s tiles. No teleport meanwhile."
+
+msgid "Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel."
+msgstr "Meanwhile you fire rapid fire from both index fingers in turn – that always works, even without PliPlop and hack target."
+
+msgid "Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt."
+msgstr "You play Brakk yourself in first person: [W][A][S][D] and mouse, click fires."
+
+msgid "Durchgang nur für eigene Truppen. Für Gegner ein Erdwall."
+msgstr "Passage only for your own troops. A wall for enemies."
+
+msgid "Durchgebrochene Gegner verfolgen sie nicht. Dafür brauchst du Stellungen und Türme weiter hinten."
+msgstr "They don't chase enemies that broke through. For that you need posts and towers farther back."
+
+msgid "Dünne Zähne für Sprenger."
+msgstr "Thin teeth for sappers."
+
+msgid "Düsen"
+msgstr "Jets"
+
+msgid "Ein Lanzenturm am Ende des Gangs trifft ihn, sobald er abbiegt."
+msgstr "A Lance Tower at the end of the lane hits it as soon as it turns."
+
+msgid "Ein Schuss: %d Kugeln à %s Schaden, breit und kurz (%s Felder)."
+msgstr "One shot: %d pellets at %s damage, wide and short (%s tiles)."
+
+msgid "Ein Wallstück: alle sehen alles. Fabriken im Kern, Tor als Ausgang."
+msgstr "One wall piece: everyone sees everything. Factories in the core, gate as exit."
+
+msgid "Eine Bodentruppe holt ihn zurück, aber nur während der Welle und kurz danach."
+msgstr "A ground troop retakes it, but only during the wave and shortly after."
+
+msgid "Eine Regel"
+msgstr "One Rule"
+
+msgid "Eine Truppe schießt von oben über die verbundenen Erdwälle. Fremde Wallstücke versperren die Sicht."
+msgstr "A troop fires from above over the connected walls. Other wall pieces block the line of sight."
+
+msgid "Eine bedrängte Stellung räumen: Das Einschießen gilt dem Feld."
+msgstr "Clear a post under fire: the zeroing-in applies to the tile."
+
+msgid "Einmal je Runde"
+msgstr "Once per Round"
+
+msgid "Einnahme"
+msgstr "Capture"
+
+msgid "Einschlag mit %s Feldern Radius, bis %s Felder"
+msgstr "impact with %s tiles radius, up to %s tiles"
+
+msgid "Einschlag von oben"
+msgstr "Impact from Above"
+
+msgid "Einzeln herausschießen: Zielmarkierung, Schwere Munition. Zielwahl „Stärkste“ hilft nicht, er hat wenig Leben."
+msgstr "Pick it out alone: Target Mark, Heavy Ammo. Targeting \"Strong\" doesn't help, it has little HP."
+
+msgid "Eis: alle laufen mit %d %% Tempo. Bebaubar."
+msgstr "Ice: everyone moves at %d%% speed. Buildable."
+
+msgid "Energiekern · vier Läufe"
+msgstr "Energy Core · Four Barrels"
+
+msgid "Er geht %s s vor seinem Trupp los. Von der Seite und von hinten trifft alles voll."
+msgstr "It sets out %s s ahead of its squad. From the side and behind everything hits fully."
+
+msgid "Er schützt auch Gegner direkt hinter ihm vor Fläche und Strahlen."
+msgstr "It also shields enemies right behind it from area damage and beams."
+
+msgid "Er trägt ein Warnzeichen. Sein Ziel blinkt, sobald die Welle läuft."
+msgstr "It carries a warning sign. Its target blinks once the wave runs."
+
+msgid "Er zieht alles Feuer auf sich, egal welche Zielwahl."
+msgstr "It draws all fire, whatever the targeting."
+
+msgid "Erdwälle mit Turm halten stand, ein Wallpanzer übersteht eine Sprengung."
+msgstr "Walls with a tower hold, Wall Armor survives one blast."
+
+msgid "Erstes [Q]: Der Haken fliegt zum Fadenkreuz (bis %s Felder) und hängt %s s."
+msgstr "First [Q]: the hook flies to the crosshair (up to %s tiles) and hangs for %s s."
+
+msgid "Erzader: Fabrik oder Turm darauf bringt +%d Budget je Runde."
+msgstr "Ore: a factory or tower on it brings +%d Budget per round."
+
+msgid "F · C"
+msgstr "F · C"
+
+msgid "Fabriken haben keine eigenen Ausbauten. Jede weitere kostet nur 10 % mehr statt 25 %."
+msgstr "Factories have no upgrades of their own. Each further one costs only 10% more instead of 25%."
+
+msgid "Fabriken im Feld bauen %s auf der Stufe des Rings, auf Stufe 3 mit %s."
+msgstr "Factories in the field build %s at the ring's tier, at Tier 3 with %s."
+
+msgid "Fabriken lassen sich damit in einer Zitadelle einschließen."
+msgstr "Lets you enclose factories in a citadel."
+
+msgid "Fabriken nicht direkt an den Weg stellen."
+msgstr "Don't place factories right by the path."
+
+msgid "Falle: %s"
+msgstr "Trap: %s"
+
+msgid "Familienbonus"
+msgstr "Family Bonus"
+
+msgctxt "ringfeld"
+msgid "Feld"
+msgstr "Field"
+
+msgid "Fels und Wasser: nicht begehbar, nicht bebaubar, unzerstörbar. Fels versperrt die Sicht, Wasser nicht."
+msgstr "Rock and water: not walkable, not buildable, indestructible. Rock blocks the line of sight, water doesn't."
+
+msgid "Fenster"
+msgstr "Window"
+
+msgid "Fernkämpfer, schießt im Laufen."
+msgstr "Ranged fighter, fires while moving."
+
+msgid "Feuerstoß %s s, dann %s s Abkühlen. Ohne Ziel endet der Stoß nach %s s und kühlt anteilig ab."
+msgstr "Burst %s s, then %s s cooldown. Without a target the burst ends after %s s and cools down in part."
+
+msgid "Feuert nur, solange alle %d Plätze mit Piloten besetzt sind."
+msgstr "Fires only while all %d seats are manned by pilots."
+
+msgid "Figur [8]"
+msgstr "Hero [8]"
+
+msgid "Figur des Irrtürmers, einmal je Partie"
+msgstr "The Irrtürmer hero, once per match"
+
+msgid "Figur von Paul, einmal je Partie"
+msgstr "Paul's hero, once per match"
+
+msgid "Figur von Sonde 7, einmal je Partie"
+msgstr "Sonde 7's hero, once per match"
+
+msgid "Finger · Lichtterminal"
+msgstr "Finger · Light Terminal"
+
+msgid "Fingerpistole: lila Energietropfen."
+msgstr "Finger pistol: purple energy drops."
+
+msgid "Fliegst du höher als die Mauerkrone, landest du oben auf dem Wall."
+msgstr "If you fly higher than the top of the wall, you land on top of it."
+
+msgid "Flächenschaden auf den ganzen Trupp."
+msgstr "Area damage on the whole squad."
+
+msgid "Flächenschaden, Doppelschuss und Frost gegen die Drohnen."
+msgstr "Area damage, Double Shot and Frost against the drones."
+
+msgid "Folge"
+msgstr "Rate"
+
+msgid "Form"
+msgstr "Shape"
+
+msgid "Freie Stellungen füllen sich von selbst, solange der Weg frei ist."
+msgstr "Free posts fill up on their own while the way is clear."
+
+msgid "Freischalten"
+msgstr "Unlock"
+
+msgid "Fremder Schuss"
+msgstr "Borrowed Shot"
+
+msgid "Früh besiegen: Die Drohnen sind schnell."
+msgstr "Defeat it early: the drones are fast."
+
+msgid "Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop."
+msgstr "Radio Tower: your bolts fly faster. Heal Tower: heals you and the PliPlop."
+
+msgid "Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“."
+msgstr "Abilities, levels and rings: in the \"Brakk Mode\" tab at the top."
+
+msgid "Fällt eine Truppe, baut ihre Fabrik nach %s s kostenlos eine neue."
+msgstr "If a troop falls, its factory builds a new one for free after %s s."
+
+msgid "Fällt er, kommt er zur nächsten Runde wieder."
+msgstr "If he falls, he returns next round."
+
+msgid "Fällt sie, kommt sie zur nächsten Runde wieder."
+msgstr "If she falls, she returns next round."
+
+msgid "Fängt %s Schaden für dich ab und gibt eigenen Truppen bis %s Felder um dich je %s Schild, %s s lang."
+msgstr "Absorbs %s damage for you and gives your troops within %s tiles %s shield each, for %s s."
+
+msgid "Für alle Türme"
+msgstr "For all towers"
+
+msgid "Fürs späte Spiel"
+msgstr "For the Late Game"
+
+msgid "Gefährlich sind Sphären, Schleudern, Rauch und Myr-Drohnen. Andere Nahkämpfer kommen nicht heran."
+msgstr "Dangerous are spheres, catapults, smoke and Myr Drones. Other melee can't get close."
+
+msgid "Gefährte"
+msgstr "Companion"
+
+msgid "Gegner"
+msgstr "Enemies"
+
+msgid "Gegner bleiben stehen, bis sie ihn eingenommen haben. Dann startet die nächste Welle dort."
+msgstr "Enemies stop until they have captured it. Then the next wave starts there."
+
+msgid "Gegner kommen dann ohne Ende. Je Fabrik kämpfen bis zu %d Truppen, nur eine bleibt in Stellung."
+msgstr "Enemies then come without end. Per factory up to %d troops fight, only one stays in its post."
+
+msgid "Gegner nehmen den kürzesten freien Weg zur Basis. Erdwälle machen ihn länger."
+msgstr "Enemies take the shortest free path to the base. Walls make it longer."
+
+msgid "Gegner, die durchlaufen"
+msgstr "Enemies passing through"
+
+msgid "Geht zusammen mit Stellung, Turm und Tor."
+msgstr "Goes together with post, tower and gate."
+
+msgid "Gepanzert (Plakette am Fuß): %s weniger Schaden je Treffer, höchstens die Hälfte. Laser und Brandfeld wirken voll."
+msgstr "Armored (plate on the base): %s less damage per hit, at most half. Laser and Fire Field work fully."
+
+msgid "Geschosse, die durchfliegen"
+msgstr "Projectiles flying through"
+
+msgid "Geschützinseln"
+msgstr "Gun Islands"
+
+msgid "Gesperrt"
+msgstr "Blocked"
+
+msgid "Gestaffelte Linien"
+msgstr "Staggered Lines"
+
+msgid "Getrennte Wallstücke: Sie läuft nur über verbundene Erdwälle."
+msgstr "Separate wall pieces: it only runs over connected walls."
+
+msgid "Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden."
+msgstr "Glitter Dust (Capsule Machine): a wall glitters gold; the troop in the post or the tower on it does +%d%% damage."
+
+msgid "Gold bringen sie nicht."
+msgstr "They bring no gold."
+
+msgid "Greift Truppen in Stellungen an und legt Türme bis zum Rundenende lahm."
+msgstr "Attacks troops in posts and disables towers until the end of the round."
+
+msgid "Großbau in einer Zitadelle"
+msgstr "Large building in a citadel"
+
+msgid "Größte Reichweite und hoher Schaden auf ein Ziel, aber langsam."
+msgstr "Longest range and high single-target damage, but slow."
+
+msgid "Gut gegen Fahnenträger und schnelle Rudel."
+msgstr "Good against flag bearers and fast packs."
+
+msgid "Gut in Stellungen und am Boden zum Abfangen."
+msgstr "Good in posts and on the ground for intercepting."
+
+msgid "Hack auf den PliPlop: du feuerst seinen Schuss mit. Ein gehackter Heilturm heilt euch beide."
+msgstr "Hack on the PliPlop: you fire its shot along. A hacked Heal Tower heals you both."
+
+msgid "Hechtrolle"
+msgstr "Dive Roll"
+
+msgid "Held, einmal pro Partie"
+msgstr "Hero, once per match"
+
+msgid "Hellviolett · Stellung"
+msgstr "Light Violet · Post"
+
+msgid "Hierher!"
+msgstr "Here!"
+
+msgid "Hinauf"
+msgstr "Up"
+
+msgid "Hinweis"
+msgstr "Note"
+
+msgid "Hitze"
+msgstr "Heat"
+
+msgid "Holo-Schild · Handpistole"
+msgstr "Holo Shield · Hand Pistol"
+
+msgid "Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder."
+msgstr "Retakes checkpoints %s times as fast. If he falls, he returns next round."
+
+msgid "Hält bis zu %d Truppen am Leben. Welche, wählst du in ihrem Fenster."
+msgstr "Keeps up to %d troops alive. You pick which in its window."
+
+msgid "Hält wenig aus und gehört in eine Stellung."
+msgstr "Can't take much and belongs in a post."
+
+msgid "Höchstens"
+msgstr "Max"
+
+msgid "Höchstens %d Stufe-4-Türme je Turmart."
+msgstr "At most %d Tier 4 towers per tower type."
+
+msgid "Höhe"
+msgstr "Height"
+
+msgid "Ideen, keine Vorschrift · [H] schließt"
+msgstr "Ideas, not rules · [H] closes"
+
+msgid "Im Einzelnen"
+msgstr "In Detail"
+
+msgid "Im Kampf"
+msgstr "In Combat"
+
+msgid "Im Schutz der eigenen Erdwälle vorrücken."
+msgstr "Advance in the cover of your own walls."
+
+msgid "Im Stoß alle"
+msgstr "Burst every"
+
+msgid "Im normalen Spiel"
+msgstr "In Normal Play"
+
+msgid "In der Luft erreichen dich keine Nahkämpfer, aber alle Fernkämpfer sehen dich."
+msgstr "In the air no melee reaches you, but all ranged fighters see you."
+
+msgid "In der Stellung"
+msgstr "In a Post"
+
+msgid "In der Stellung schießen sie über die verbundenen Erdwälle, am Boden fangen sie Gegner ab."
+msgstr "In a post they fire over the connected walls, on the ground they intercept enemies."
+
+msgid "In der Zone kannst du nicht bauen. Bis zur letzten Runde schützt sie ein Schild."
+msgstr "You can't build in the zone. A shield protects it until the final round."
+
+msgid "In einen rundum geschlossenen Kern wirft sie nicht."
+msgstr "It doesn't throw into a fully closed core."
+
+msgid "Irrtürmer und PliPlop tragen je bis zu %d Ringe, derselbe Ring wirkt auch mehrfach. Im Terminal kaufst du „für Irrtürmer“ oder „für PliPlop“."
+msgstr "Irrtürmer and PliPlop each carry up to %d rings, the same ring works several times too. In the terminal you buy \"for Irrtürmer\" or \"for PliPlop\"."
+
+msgid "Irrtürmer: %s (St. 1)"
+msgstr "Irrtürmer: %s (T1)"
+
+msgid "Je Fabrik eine der drei Fähigkeiten."
+msgstr "One of the three abilities per factory."
+
+msgid "Je Fabrik eine der vier Fähigkeiten."
+msgstr "One of the four abilities per factory."
+
+msgid "Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er."
+msgstr "One barrel per gunner in the tower: as often and as strong as a Technogunner of the tower tier. Empty, it stays silent."
+
+msgid "Je Stufe des aktiven Rings +%d %% Schaden. Dazu wirken alle Ringe des PliPlop."
+msgstr "+%d%% damage per tier of the active ring. All of PliPlop's rings work on top."
+
+msgid "Je heißer die Pistolen, desto stärker; danach sind sie kühl. Am Handy fest ×%s."
+msgstr "The hotter the pistols, the stronger; after that they are cool. On mobile fixed ×%s."
+
+msgid "Je mehr Stellungen im Umkreis, desto mehr lohnt er sich."
+msgstr "The more posts around, the more it pays off."
+
+msgid "Je verlorenem Checkpoint holt ihn eine Bodentruppe zurück."
+msgstr "For each lost checkpoint a ground troop retakes it."
+
+msgid "Jede Bauphase ab Runde %d: %d Erdwälle gratis%s."
+msgstr "Each build phase from round %d: %d free walls%s."
+
+msgid "Jede Stufe: +%d %% Schaden und +%d Leben. Dazu kommen neue Fähigkeiten."
+msgstr "Each level: +%d%% damage and +%d HP. New abilities come on top."
+
+msgid "Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt."
+msgstr "Each support wall carries only one tower. Posts on it are allowed."
+
+msgid "Jede weitere Fabrik kostet %s %% mehr als die vorige."
+msgstr "Each further factory costs %s%% more than the previous one."
+
+msgid "Jeder Checkpoint, der am Rundenende dir gehört, bringt +%d Budget."
+msgstr "Each checkpoint you own at round end brings +%d Budget."
+
+msgid "Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts."
+msgstr "Each defeated enemy brings its bounty at once (shown on its card). Clones give nothing."
+
+msgid "Karte anklicken · Mausrad scrollt · [I] schließt"
+msgstr "Click a card · wheel scrolls · [I] closes"
+
+msgid "Kauf"
+msgstr "Purchase"
+
+msgid "Kaufen"
+msgstr "Buy"
+
+msgid "Kaufen und ausbauen"
+msgstr "Buy and Upgrade"
+
+msgid "Kein Gold, aber ab Runde %d gibt es Zinsen nur im Anteil der Checkpoints, die dir am Rundenende gehören."
+msgstr "No gold, but from round %d interest is only paid for the share of checkpoints you own at round end."
+
+msgid "Kein Ring ändert diese Fähigkeit."
+msgstr "No ring changes this ability."
+
+msgid "Kein Schuss zwischen Erdwällen hindurch, die sich nur an der Ecke berühren."
+msgstr "No shot between walls that only touch at the corner."
+
+msgid "Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle."
+msgstr "No extra range, but a free shot over the connected walls."
+
+msgid "Keine Wegführung, erst mit Türmen stark."
+msgstr "No path control, strong only with towers."
+
+msgid "Keine Wirkung: %s."
+msgstr "No effect: %s."
+
+msgid "Keine Zinsen in einer Runde mit verlorenem Leben."
+msgstr "No interest in a round with a lost life."
+
+msgid "Kennfarbe: %s"
+msgstr "Color: %s"
+
+msgid "Kernwerk"
+msgstr "Core Fort"
+
+msgid "Kills und überstandene Wellen geben Erfahrung (EXP), bis Stufe %d."
+msgstr "Kills and survived waves give experience (XP), up to level %d."
+
+msgid "Kit"
+msgstr "Kit"
+
+msgid "Klammer: drei Erdwälle in einer Linie, an beiden Enden biegt die Mauer zur selben Seite ab (⊐). Der Turm steht in der Mitte."
+msgstr "Bracket: three walls in a line, at both ends the wall bends to the same side (⊐). The tower stands in the middle."
+
+msgid "Klarsicht"
+msgstr "Clear Sight"
+
+msgid "Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin."
+msgstr "Small change: defeated enemies drop coins (half bounty). Paul picks them up, in combat he walks there himself."
+
+msgid "Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel."
+msgstr "Click a troop to see its range and its blind spots."
+
+msgid "Knopf"
+msgstr "Button"
+
+msgid "Kugeln"
+msgstr "Pellets"
+
+msgid "Kurzer Dash in Blickrichtung, auch in der Luft. Kostet Akku."
+msgstr "Short dash in view direction, in the air too. Costs battery."
+
+msgid "Kurzer Weg, dünne Arme für Sprenger."
+msgstr "Short path, thin arms for sappers."
+
+msgid "Kämpft nicht, nimmt Checkpoints aber doppelt so schnell ein."
+msgstr "Doesn't fight, but captures checkpoints twice as fast."
+
+msgid "Kämpft nicht. Heilt alle %s s die Gegner im Umkreis von %s Feldern um %s Leben."
+msgstr "Doesn't fight. Every %s s it heals enemies within %s tiles by %s HP."
+
+msgid "Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie."
+msgstr "Doesn't fight. Comes from the battery's Pilot Factory."
+
+msgid "Kürzere Wege für deine Truppen zum Abfangen und zu Checkpoints."
+msgstr "Shorter ways for your troops to intercept and reach checkpoints."
+
+msgid "Kürzester Weg, nah an der Schleuder."
+msgstr "Shortest path, close to the catapult."
+
+msgid "Laden und loslassen"
+msgstr "Charge and Release"
+
+msgid "Ladung"
+msgstr "Charge"
+
+msgid "Lange Ecke: Der Turm steht im Knick, beide Arme sind mindestens 2 Erdwälle lang."
+msgstr "Long corner: the tower stands in the bend, both arms are at least 2 walls long."
+
+msgid "Langer Weg und geschützte Fabriken mit Tor."
+msgstr "Long path and protected factories with a gate."
+
+msgid "Langer Weg, weite Sicht, jeder Zahn stützt einen Turm."
+msgstr "Long path, wide view, each tooth supports a tower."
+
+msgid "Langsam"
+msgstr "Slow"
+
+msgid "Langsam und zäh. Besiegt zerfällt er in %d Myr-Drohnen, die am Boden weiterkämpfen."
+msgstr "Slow and tough. Defeated, it breaks into %d Myr Drones that fight on the ground."
+
+msgid "Laserstrahl und Zielmarkierung gegen zähe Einzelziele."
+msgstr "Laser Beam and Target Mark against tough single targets."
+
+msgid "Leertaste halten = steigen, loslassen = sinken, zweimal tippen = fallen. Der Akku hält %s s und lädt am Boden in %s s."
+msgstr "Hold Space = rise, release = sink, tap twice = fall. The battery lasts %s s and recharges on the ground in %s s."
+
+msgid "Leertaste springt. Ab Stufe %d in der Luft nochmal: Doppelsprung."
+msgstr "Space jumps. From level %d jump again in midair: Double Jump."
+
+msgid "Lichtterminal · Ringfeld"
+msgstr "Light Terminal · Ring Field"
+
+msgid "Lichttor zwischen zwei Erdwällen"
+msgstr "Light gate between two walls"
+
+msgid "Links"
+msgstr "Left"
+
+msgid "Links: Dauerfeuer alle %s s (%s Schaden). Rechts: Salve aus %d schweren Schüssen (je %s), alle %s s."
+msgstr "Left: rapid fire every %s s (%s damage). Right: volley of %d heavy shots (%s each), every %s s."
+
+msgid "Links: Eisscheibe alle %s s, schlägt durch bis zu %d Gegner (je %s) und bremst %s s auf %d %%. Rechts: Scheibe platzt am ersten Treffer und friert alle im Umkreis %s Felder %s s ein (Bosse und Eliten nur gebremst), alle %s s."
+msgstr "Left: ice disc every %s s, pierces up to %d enemies (%s each) and slows for %s s to %d%%. Right: disc bursts on the first hit and freezes all within %s tiles for %s s (bosses and elites only slowed), every %s s."
+
+msgid "Links: Handpistole"
+msgstr "Left: Hand Pistol"
+
+msgid "Links: Maschinenpistole"
+msgstr "Left: Submachine Gun"
+
+msgid "Links: alle %s s ein Strahl (%s Schaden, %s Felder), der %s s steht und ±%d° schwingt. Rechts: %s s laden, dann Durchschlag auch durch Wälle (%s), alle %s s."
+msgstr "Left: a beam every %s s (%s damage, %s tiles) that stays %s s and swings ±%d°. Right: charge %s s, then pierce even through walls (%s), every %s s."
+
+msgid "Linksklick: Dreischuss, gehalten Salve um Salve. Rechtsklick ohne Hack-Ziel lädt den Fingerstrahl (bis %s s), loslassen feuert ihn durch alle Gegner in der Linie, am Ende platzt er in der Fläche."
+msgstr "Left click: triple shot, held volley after volley. Right click without a hack target charges the Finger Beam (up to %s s), release fires it through all enemies in the line, at the end it bursts over an area."
+
+msgid "Lohnt sich kein Erdwall, sprengt er eine Fabrik (%s s Ausfall) und trifft Bodentruppen daneben."
+msgstr "If no wall is worth it, it blows up a factory (%s s down) and hits ground troops next to it."
+
+msgid "Lädt durch %d eigene Kills, danach eine ganze Runde Pause."
+msgstr "Charges by %d own kills, then a whole round of cooldown."
+
+msgid "Längster Weg, wächst mit dem Nachschub Wand für Wand (jede Runde 5 Erdwälle und 1 Stellung gratis)."
+msgstr "Longest path, grows wall by wall with the resupply (5 free walls and 1 free post each round)."
+
+msgid "MP"
+msgstr "SMG"
+
+msgid "Macht seinen Trupp 30 % schneller. Er selbst fällt dadurch zurück."
+msgstr "Makes its squad 30% faster. It falls behind itself."
+
+msgid "Magazin"
+msgstr "Magazine"
+
+msgid "Markiert"
+msgstr "Marked"
+
+msgid "Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier."
+msgstr "Mark, slow, burn and jump of your rings work here too."
+
+msgid "Maschinenpistole: viele kleine Schüsse."
+msgstr "Submachine gun: many small shots."
+
+msgid "Maustaste halten zieht eine Reihe. Während der Welle sind keine neuen Erdwälle möglich."
+msgstr "Hold the mouse button to drag a row. No new walls during the wave."
+
+msgid "Mehr Reichweite: Technogunner +%s, Scharfschütze +%s, Plasmawerfer +%s."
+msgstr "More range: Technogunner +%s, Sniper +%s, Plasma Thrower +%s."
+
+msgid "Minenfeld: %d Schaden für den ersten Gegner darauf, jede Runde neu. Nicht bebaubar."
+msgstr "Minefield: %d damage to the first enemy on it, renewed every round. Not buildable."
+
+msgid "Mit Battlesphären im Trupp bleibt er knapp vor ihnen (%s Felder)."
+msgstr "With Battlespheres in the squad it stays just ahead of them (%s tiles)."
+
+msgid "Mit Truppen (Stufe 2 und 3)"
+msgstr "With troops (Tier 2 and 3)"
+
+msgid "Mit Wirkung (begehbar)"
+msgstr "With Effect (walkable)"
+
+msgid "Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht."
+msgstr "With the hero's [E] it rolls over free tiles to a new spot (avoiding the enemy path) and doesn't fire on the way."
+
+msgid "Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite."
+msgstr "With the Tier 2 card Recoil Jet +%s range."
+
+msgid "Myr-Drohnen legen ihn bis zum Rundenende lahm."
+msgstr "Myr Drones disable it until the end of the round."
+
+msgid "Münzschnipsen: Goldmünzen, %s Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +%d %%."
+msgstr "Coin flick: gold coins, %s damage. Golden Ammo works on them too, each promotion +%d%%."
+
+msgid "Nach jeder Runde"
+msgstr "After Each Round"
+
+msgid "Nachbau"
+msgstr "Rebuild"
+
+msgid "Nachbrand"
+msgstr "Afterburn"
+
+msgid "Nachladen"
+msgstr "Reload"
+
+msgid "Nachteile"
+msgstr "Drawbacks"
+
+msgid "Nimmt jedem Getroffenen zusätzlich %d %% seines maximalen Lebens, großen Gegnern (%s) %d %%."
+msgstr "Also takes %d%% of each hit enemy's max HP, from large enemies (%s) %d%%."
+
+msgid "Nur mit Sonde 7: Jede Stellung ist ein MG-Nest. Es schießt, solange eine Truppe darin steht."
+msgstr "Sonde 7 only: every post is an MG nest. It fires while a troop is inside."
+
+msgid "Nur ohne freien Weg reißen sie Erdwälle ein."
+msgstr "Only without a free path do they tear down walls."
+
+msgid "Nur zwei Ringe wirken, und nur als aktiver Ring: Glutstrahlring (mehr Schaden) und Gelring (Bonus gegen Gebremste)."
+msgstr "Only two rings work, and only as active ring: Ember Beam Ring (more damage) and Gel Ring (bonus against slowed enemies)."
+
+msgid "Oben auf dem Wall"
+msgstr "On Top of the Wall"
+
+msgid "Oben zweimal springen: Brakk fliegt hinunter und schlägt mit einer Druckwelle ein. %s × Fähigkeitsschaden im Umkreis von %s Feldern."
+msgstr "Jump twice on top: Brakk flies down and lands with a shockwave. %s × ability damage within %s tiles."
+
+msgid "Ohne Ziel springt sie ab und läuft zur Basis."
+msgstr "Without a target it jumps off and runs to the base."
+
+msgid "Ohne echte Mauer wirft sie weiter (%s Felder). Über sehr dicke Mauern kommt ein Rudel Hunde dazu."
+msgstr "Without a real wall it throws farther (%s tiles). Over very thick walls a pack of hounds comes along."
+
+msgid "Orange · Wucht"
+msgstr "Orange · Force"
+
+msgid "Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)"
+msgstr "Outfit (promotion: full stamp card → one of three pieces)"
+
+msgid "Outfit-Kombinationen"
+msgstr "Outfit Combos"
+
+msgid "Paare"
+msgstr "Pairs"
+
+#. Gegnerwert (der Bau „Panzerung“ ohne Kontext ist Wall Armor, normal.po)
+msgctxt "gegner"
+msgid "Panzerung"
+msgstr "Armor"
+
+msgid "Partner"
+msgstr "Partner"
+
+msgid "Passt schlecht zu: %s"
+msgstr "Bad match for: %s"
+
+msgid "Pauls Laden"
+msgstr "Paul's Shop"
+
+msgid "Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (%s s)."
+msgstr "Paul's Shop: after that [8] (or a click on his picture in the build bar) opens the shop. Paul builds himself: he walks to the wall and builds there (%s s)."
+
+msgid "Perks"
+msgstr "Perks"
+
+msgid "Pfad %s"
+msgstr "Path %s"
+
+msgid "Pfad je Ring (aktiver Ring des PliPlop)"
+msgstr "Path per Ring (PliPlop's active ring)"
+
+msgid "Piloten"
+msgstr "Pilots"
+
+msgid "Pilotenfabrik"
+msgstr "Pilot Factory"
+
+msgid "Pistole"
+msgstr "Pistol"
+
+msgid "Plasmagel bremst den Trupp, Zielmarkierung trifft ihn überall."
+msgstr "Plasma Gel slows the squad, Target Mark hits it anywhere."
+
+msgid "Plasmawerfer gegen dichte Rudel."
+msgstr "Plasma Throwers against dense packs."
+
+msgid "Platz"
+msgstr "Seat"
+
+msgid "Platzt er bis %s Feld neben dem PliPlop, stößt er Nahkämpfer im Umkreis von %s Feldern %s Felder weg."
+msgstr "If it bursts within %s tile of the PliPlop, it pushes melee within %s tiles %s tiles away."
+
+msgid "PliPlop nimmt %d %% weniger Schaden"
+msgstr "PliPlop takes %d%% less damage"
+
+msgid "PliPlop oder gehackter Turm feuert %s s lang %s-mal so schnell. Nicht im Cockpit."
+msgstr "PliPlop or hacked tower fires for %s s at %s times the speed. Not in the cockpit."
+
+msgid "PliPlop schicken · zurückrufen"
+msgstr "Send PliPlop · call back"
+
+msgid "Plätze"
+msgstr "Seats"
+
+msgid "Prallt bis zu %d× von Mauern ab und platzt am Gegner (Fläche %s Felder)."
+msgstr "Bounces off walls up to %d× and bursts on the enemy (area %s tiles)."
+
+msgid "Preise"
+msgstr "Prices"
+
+msgid "Präzise Einzelschüsse, Magazin %d, lädt in %s s nach."
+msgstr "Precise single shots, magazine %d, reloads in %s s."
+
+msgid "Q halten zeigt eine Silhouette am Ziel, loslassen springt dorthin – auch durch Wände, bis %s Felder. Zielst du auf einen Erdwall, landest du oben. Nicht während des Luftschlags."
+msgstr "Hold Q to show a silhouette at the target, release to jump there – even through walls, up to %s tiles. Aim at a wall to land on top. Not during the Air Strike."
+
+msgid "RMB halten"
+msgstr "Hold RMB"
+
+msgid "Radar"
+msgstr "Radar"
+
+msgid "Railgun mit Pilotenfabrik"
+msgstr "Railgun with Pilot Factory"
+
+msgid "Rechts"
+msgstr "Right"
+
+msgid "Rechts halten: Laser"
+msgstr "Hold Right: Laser"
+
+msgid "Rechts halten: Schild hoch"
+msgstr "Hold Right: Shield Up"
+
+msgid "Rechtsklick halten lädt (%s s), loslassen trifft alle Gegner auf der Linie (bis %s Felder)."
+msgstr "Hold right click to charge (%s s), release to hit all enemies on the line (up to %s tiles)."
+
+msgid "Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je %s s."
+msgstr "Reserve Pilot (battery, ground crew from Tier 1): steps in when one is missing. Otherwise repairs factories, batteries and towers in %s s each."
+
+msgid "Ring-Signatur"
+msgstr "Ring Signature"
+
+msgid "Ringe (aktiver Ring)"
+msgstr "Rings (Active Ring)"
+
+msgid "Ringe (aktiver Ring) an MP und Laser"
+msgstr "Rings (active ring) on SMG and Laser"
+
+msgid "Ringe an der Hand"
+msgstr "Rings on the Hand"
+
+msgid "Ringe im Satz an Dreischuss und Fingerstrahl"
+msgstr "Rings in the set on Triple Shot and Finger Beam"
+
+msgid "Ringe wirken zusammen"
+msgstr "Rings work together"
+
+msgid "Ringe · Feld"
+msgstr "Rings · Field"
+
+msgid "Ringfeld [C]"
+msgstr "Ring Field [C]"
+
+msgid "Ringsynergien"
+msgstr "Ring Synergies"
+
+msgid "Rolle in Laufrichtung, %s Felder weit und kurz unverwundbar. Gut gegen Steine der Schleudern."
+msgstr "Roll in the running direction, %s tiles far and briefly invulnerable. Good against catapult stones."
+
+msgid "Rolle in Laufrichtung, kurz unverwundbar."
+msgstr "Roll in the running direction, briefly invulnerable."
+
+msgid "Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)"
+msgstr "Rolling mini tower on a single wall (Irrtürmer)"
+
+msgid "Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach %s s wieder da; fällst du, fällt er mit."
+msgstr "Rolls behind you from round 1. If it falls, it is back after %s s; if you fall, it falls too."
+
+msgid "Ruine: Truppen nehmen %d %% weniger Schaden von Sphären, Schleudern und Lasern. Bebaubar nur mit Erdwällen (je %d)."
+msgstr "Ruins: troops take %d%% less damage from spheres, catapults and lasers. Buildable only with walls (%d each)."
+
+msgid "Runde %d: Nach der Welle fällt der Schild, und der Gegenangriff beginnt. Das HQ muss fallen."
+msgstr "Round %d: after the wave the shield falls and the counterattack begins. The HQ must fall."
+
+msgid "Runde 1: nur Fabriken. Erdwälle gibt es ab Runde %d – die ersten %d davon gratis."
+msgstr "Round 1: factories only. Walls from round %d – the first %d of them free."
+
+msgid "Rundenbonus: %d + %d × Rundennummer (nach Runde 5 also %d)."
+msgstr "Round Bonus: %d + %d × round number (so %d after round 5)."
+
+msgid "Schaden/Takt"
+msgstr "Damage/Rate"
+
+msgid "Schaden: %s an Truppen, %s an Gebäuden."
+msgstr "Damage: %s to troops, %s to buildings."
+
+msgid "Scharfschützen ab Stufe 2 sehen durch Rauch (Klarsicht). Ein markiertes Ziel treffen alle."
+msgstr "Snipers from Tier 2 see through smoke (Clear Sight). Everyone hits a marked target."
+
+msgid "Scharfschützen: mehr Reichweite als die Sphäre."
+msgstr "Snipers: more range than the sphere."
+
+msgid "Schießt erst auf Stellungen, dann auf Fabriken und Batterien, zuletzt auf Bodentruppen."
+msgstr "Fires at posts first, then at factories and batteries, last at ground troops."
+
+msgid "Schießt mit der Reichweite des Turms. Ihr Zeichen schwebt über ihm."
+msgstr "Fires with the tower's range. Its sign floats above it."
+
+msgid "Schießt schnell auf mittlere Reichweite."
+msgstr "Fires fast at medium range."
+
+msgid "Schießt sich ein: Jeder Treffer auf ein Feld stärkt alle Sphären, die darauf schießen, bis +%d %% Schaden. Nach %s s ohne Treffer ist der Bonus weg."
+msgstr "Zeroes in: each hit on a tile boosts all spheres firing at it, up to +%d%% damage. After %s s without a hit the bonus is gone."
+
+msgid "Schießt weit, über Erdwälle hinweg und mit Flächenschaden."
+msgstr "Fires far, over walls and with area damage."
+
+msgid "Schild für dich und Truppen"
+msgstr "Shield for You and Troops"
+
+msgid "Schleudern werfen auch auf Brakk: dem roten Landekreis mit [Shift] ausweichen. Der rote Bogen am Rand zeigt, woher Treffer kommen."
+msgstr "Catapults throw at Brakk too: dodge the red landing circle with [Shift]. The red arc at the edge shows where hits come from."
+
+msgid "Schnelle Energiegeschosse mit kleiner Streuung. Magazin %d, lädt leer in %s s nach – die Lichtleisten an der Waffe zeigen, wie viel noch drin ist. Der aktive Ring wirkt auf jeden Treffer."
+msgstr "Fast energy shots with little spread. Magazine %d, reloads when empty in %s s – the light bars on the weapon show how much is left. The active ring works on every hit."
+
+msgid "Schneller Nahkämpfer, kommt im Rudel."
+msgstr "Fast melee fighter, comes in packs."
+
+msgid "Schon unterwegs zerstören: Er ist langsam, aber sehr zäh."
+msgstr "Destroy it on the way: it is slow but very tough."
+
+msgid "Schub nach vorn mit vorgehaltenem Schild: wer im Weg steht, wird mitgeschoben, am Ende presst der Stoß alle im Kegel %s Felder zurück und hält sie %s s fest (%s Schaden, alle %s s). Große und Eliten nehmen nur Schaden."
+msgstr "Thrust forward with shield raised: whoever is in the way is pushed along, at the end the bash pushes all in the cone %s tiles back and holds them %s s (%s damage, every %s s). Large ones and elites only take damage."
+
+msgid "Schuss alle"
+msgstr "Shot every"
+
+msgid "Schutz"
+msgstr "Protection"
+
+msgid "Schwach: %s"
+msgstr "Weak: %s"
+
+msgid "Schweben"
+msgstr "Hover"
+
+msgid "Schweben · Fallen"
+msgstr "Hover · Fall"
+
+msgid "Sein Display zeigt, wie es ihm geht: freundlich als Grundform, je Pfad und Stufe entschlossener, beim Großen Plop strahlend, K.o. mit X X."
+msgstr "Its display shows how it feels: friendly as base form, more determined per path and tier, beaming at the Big Plop, K.O. with X X."
+
+msgid "Sein Schild lässt von vorn nur %d %% Schaden durch, auch bei Batterie, Plasma und Lanze."
+msgstr "Its shield lets only %d%% damage through from the front, also from battery, plasma and lance."
+
+msgid "Seine Kuppel reicht ein Feld über den Ring hinaus. Truppen darunter nehmen %d %% weniger Schaden."
+msgstr "Its dome reaches one tile past the ring. Troops under it take %d%% less damage."
+
+msgid "Seine Spur hält %s s und macht Gegner darauf ebenfalls 30 %% schneller."
+msgstr "Its trail lasts %s s and makes enemies on it 30%% faster too."
+
+msgid "Serpentine"
+msgstr "Serpentine"
+
+msgid "Setzt sich auf den ersten Gegner fest und folgt ihm, solange du ihn siehst. Überhitzt nach %s s (ab Stufe %d: %s s), dann %s s Pause."
+msgstr "Locks onto the first enemy and follows it while you see it. Overheats after %s s (from level %d: %s s), then %s s cooldown."
+
+msgid "Shift: Schildstoß"
+msgstr "Shift: Shield Bash"
+
+msgid "Shift: Visier (Rahmen blendet aus, leichter Zoom). Der PliPlop kämpft draußen weiter. Schaden wächst mit Stufe und Ringen."
+msgstr "Shift: sights (frame fades out, slight zoom). The PliPlop keeps fighting outside. Damage grows with level and rings."
+
+msgid "Sich selbst heilt er nicht. Je Ziel zählen die %d nächsten Sanitäter voll, weitere weniger, ab dem %d. keiner mehr."
+msgstr "It doesn't heal itself. Per target the %d nearest medics count fully, more count less, from the %d. on none."
+
+msgid "Sie feuern im Wechsel. Schaden je Schuss: Grundschaden × %s auf Stufe 1, dazu Stufe und Ringe."
+msgstr "They fire in turn. Damage per shot: base damage × %s at level 1, plus level and rings."
+
+msgid "Sie landen hinter der Mauer mit dem größten Umweg, gern nahe an einem Checkpoint. Den Landekreis siehst du erst in der Welle."
+msgstr "They land behind the wall with the longest detour, often near a checkpoint. You see the landing circle only in the wave."
+
+msgid "Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung."
+msgstr "They only fire at ground troops. Walls give cover."
+
+msgid "Sie treffen nur Gegner in Reichweite und Sicht. Wen zuerst, stellst du an der Fabrik ein (Zielwahl)."
+msgstr "They only hit enemies in range and line of sight. Who first, you set at the factory (targeting)."
+
+msgid "Signatur"
+msgstr "Signature"
+
+msgid "Sonde 7: %s (St. 1)"
+msgstr "Sonde 7: %s (T1)"
+
+msgid "Sonst baut [E] eine Treppe hinunter."
+msgstr "Otherwise [E] builds stairs down."
+
+msgid "Sonst trifft sie Haufen ab %d Bodentruppen."
+msgstr "Otherwise it hits clusters of %d+ ground troops."
+
+msgid "Sperre und Serpentine"
+msgstr "Barrier and Serpentine"
+
+msgid "Sphären, Schleudern und Sprenger legen sie still. Nahkämpfer greifen sie nicht an."
+msgstr "Spheres, catapults and sappers shut it down. Melee fighters don't attack it."
+
+msgid "Spiel"
+msgstr "Game"
+
+msgid "Spielstil-Titel"
+msgstr "Playstyle Titles"
+
+msgid "Sprenger, Checkpoints tief im Gang, keine Türme."
+msgstr "Sappers, checkpoints deep in the lane, no towers."
+
+msgid "Sprenger, Checkpoints tief im Gang."
+msgstr "Sappers, checkpoints deep in the lane."
+
+msgid "Sprengsicher und billig, die dicke Mauer stützt Türme."
+msgstr "Blast-proof and cheap, the thick wall supports towers."
+
+msgid "Sprengsicher, Stützen für mehrere Türme."
+msgstr "Blast-proof, supports for several towers."
+
+msgid "Sprengt den Erdwall, der eine große Abkürzung öffnet. Wälle in den ersten %d Feldern seines Wegs lässt er stehen."
+msgstr "Blows up the wall that opens a big shortcut. It leaves walls in the first %d tiles of its path standing."
+
+msgid "Sprengungen in die Tiefe enden an ihm."
+msgstr "Blasts into depth end at it."
+
+msgid "Sprünge"
+msgstr "Jumps"
+
+msgid "Späher für den Turm bis %d Felder daneben: Der Turm beschießt das Ziel des Scharfschützen mit dessen Reichweite."
+msgstr "Scout for the tower up to %d tiles away: the tower fires at the sniper's target with the sniper's range."
+
+msgctxt "erfahrung"
+msgid "St. %d"
+msgstr "Lv. %d"
+
+msgid "St. %d: %s"
+msgstr "T%d: %s"
+
+msgid "St. 1"
+msgstr "T1"
+
+msgid "St. 2"
+msgstr "T2"
+
+msgid "St. 3"
+msgstr "T3"
+
+msgid "Stahlhell · Verbund"
+msgstr "Steel · Linked"
+
+msgid "Stark"
+msgstr "Strong"
+
+msgid "Stark gegen Rudel, schwach gegen einzelne zähe Gegner."
+msgstr "Strong against packs, weak against single tough enemies."
+
+msgid "Stark: %s"
+msgstr "Strong: %s"
+
+msgid "Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt."
+msgstr "Stands on a wall with exactly two neighbor walls, where no other tower shape fits."
+
+msgid "Stein-Schleuder"
+msgstr "Stone Catapult"
+
+msgid "Steine prallen an ihr ab. Schleudern und Rauchwerfer suchen sich Ziele außerhalb."
+msgstr "Stones bounce off it. Catapults and smoke throwers look for targets outside."
+
+msgid "Stellung bis %d Felder daneben: Feuerleitung gibt gemeinsames Ziel und mehr Tempo, Plasmaleitung Pfützen bei Turmtreffern."
+msgstr "Post up to %d tiles away: Fire Control gives a shared target and more speed, Plasma Line pools on tower hits."
+
+msgid "Stellung mit eigenem Ausbau (Sonde 7)"
+msgstr "Post with its own upgrades (Sonde 7)"
+
+msgid "Stellungen am Weg, Bodentruppen dahinter."
+msgstr "Posts along the path, ground troops behind."
+
+msgid "Stellungen und Türme seitlich am Gang oder hinter einer Kurve."
+msgstr "Posts and towers to the side of the lane or behind a bend."
+
+msgid "Stellungen zuweisen: Fabrik anklicken, Maustaste halten und auf die Stellung ziehen."
+msgstr "Assign posts: click the factory, hold the mouse button and drag onto the post."
+
+msgid "Stoß / Abkühlen"
+msgstr "Burst / Cooldown"
+
+msgid "Strahl"
+msgstr "Beam"
+
+msgid "Strahl auf Formturm, Batterie oder PliPlop: Solange du hältst, feuerst du dessen Schuss mit. Kein Cooldown, aber du läufst langsamer."
+msgstr "Beam on a formation tower, battery or PliPlop: while you hold, you fire its shot along. No cooldown, but you walk slower."
+
+msgid "Stufe %d · %d Budget · eine von zwei"
+msgstr "Tier %d · %d Budget · one of two"
+
+msgid "Stufe %d: %s"
+msgstr "Tier %d: %s"
+
+msgid "Stufe 1 (%d): feste Truppe, dafür eine mehr."
+msgstr "Tier 1 (%d): fixed troop, but one more."
+
+msgid "Stufe 1 · %d Budget"
+msgstr "Tier 1 · %d Budget"
+
+msgid "Stufe 2 (%d) und Stufe 3 (%d): siehe Reiter Truppen."
+msgstr "Tier 2 (%d) and Tier 3 (%d): see the Troops tab."
+
+msgid "Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)."
+msgstr "Tier 2 picks the main path (%d), Tier 3 and 4 boost it (%d / %d)."
+
+msgid "Stufe 2 · %d Budget"
+msgstr "Tier 2 · %d Budget"
+
+msgid "Stufe 2 · %d Budget · eine von vier Karten"
+msgstr "Tier 2 · %d Budget · one of four cards"
+
+msgid "Stufe 2: +10 % Schaden, Elite: +40 % Schaden."
+msgstr "Tier 2: +10% damage, Elite: +40% damage."
+
+msgid "Stufe 3 nach %s · %d Budget"
+msgstr "Tier 3 after %s · %d Budget"
+
+msgid "Stufe 3 · %s · %d Budget"
+msgstr "Tier 3 · %s · %d Budget"
+
+msgid "Stufe 4: Verwandlungen (A/B je Turm)"
+msgstr "Tier 4: Transformations (A/B per tower)"
+
+msgid "Stufe I: bis 2×2 Felder innen (8 Erdwälle). Stufe II: bis 4×4 (16). Stufe III: bis 6×6 (24), ab Welle %d."
+msgstr "Tier I: up to 2×2 tiles inside (8 walls). Tier II: up to 4×4 (16). Tier III: up to 6×6 (24), from wave %d."
+
+msgid "Stufe-2-Karte wirkt auf die Nest-Schüsse wie beim Geschützturm."
+msgstr "The Tier 2 card affects the nest's shots as with the Gun Tower."
+
+msgid "Stufen"
+msgstr "Tiers"
+
+msgid "Stärken und Schwächen"
+msgstr "Strengths and Weaknesses"
+
+msgid "Stützen"
+msgstr "Support Walls"
+
+msgid "Sumpf: alle laufen mit %d %% Tempo, mit Frost nie unter %d %%. Nicht bebaubar."
+msgstr "Bog: everyone moves at %d%% speed, with frost never below %d%%. Not buildable."
+
+msgid "Säule"
+msgstr "Pillar"
+
+msgid "Taste"
+msgstr "Key"
+
+msgid "Tasten"
+msgstr "Keys"
+
+msgid "Treffen beide aktiven Ringe (Irrtürmer und PliPlop) denselben Gegner innerhalb von %s s, nimmt er +%d %% Schaden."
+msgstr "If both active rings (Irrtürmer and PliPlop) hit the same enemy within %s s, it takes +%d%% damage."
+
+msgid "Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Weitere Erdwälle stören nicht, solange keine andere Form passt."
+msgstr "Stairs: three walls diagonally in a row, the tower in the middle. More walls don't matter as long as no other shape fits."
+
+msgid "Trifft"
+msgstr "Hits"
+
+msgid "Trifft alle Gegner im Umkreis des Ziels."
+msgstr "Hits all enemies around the target."
+
+msgid "Truppe im Ringfeld"
+msgstr "Troop in the Ring Field"
+
+msgid "Truppen im Rauch schießen %s s lang nicht. Türme schießen weiter."
+msgstr "Troops in smoke don't fire for %s s. Towers keep firing."
+
+msgid "Truppen nicht auf einem Haufen sammeln."
+msgstr "Don't gather troops in one cluster."
+
+msgid "Trägt Stellung, Turm, Tor, Wallpanzer und den Energieschild der Batterie."
+msgstr "Carries post, tower, gate, Wall Armor and the battery's energy shield."
+
+msgid "Trägt die Kennfarbe ihrer Stufe-2-Karte."
+msgstr "Wears the color of its Tier 2 card."
+
+msgid "Tumble"
+msgstr "Tumble"
+
+msgid "Turm auf %s"
+msgstr "Tower on %s"
+
+msgid "Turm auf einem T-Stück"
+msgstr "Tower on a T-piece"
+
+msgid "Turm auf einer Ecke"
+msgstr "Tower on a corner"
+
+msgid "Turm auf einer Klammer"
+msgstr "Tower on a bracket"
+
+msgid "Turm auf einer Kreuzung"
+msgstr "Tower on a crossing"
+
+msgid "Turm auf einer Treppe"
+msgstr "Tower on stairs"
+
+msgid "Turm auf einer langen Ecke"
+msgstr "Tower on a long corner"
+
+msgid "Türme vorn, langer Weg dahinter."
+msgstr "Towers in front, long path behind."
+
+msgid "Türme, verteilte Stellungen, vorrückende Bodentruppen."
+msgstr "Towers, spread-out posts, advancing ground troops."
+
+msgid "Ultimative"
+msgstr "Ultimate"
+
+msgid "Ultimative · Zufallsturm"
+msgstr "Ultimate · Random Tower"
+
+msgid "Ultimative · einmal je Runde"
+msgstr "Ultimate · Once per Round"
+
+msgid "V wechselt zur Schrotflinte, nochmal V zurück zur MP. Zwischen zwei Wechseln %s s Pause."
+msgstr "V switches to the shotgun, V again back to the SMG. %s s pause between two switches."
+
+msgid "Verbund: Treffen deine Bolzen und sein Schuss denselben Gegner kurz nacheinander, gibt es Zusatzschaden."
+msgstr "Combo: if your bolts and its shot hit the same enemy shortly after each other, there is bonus damage."
+
+msgid "Verbündete, die durchlaufen"
+msgstr "Allies passing through"
+
+msgid "Verhalten"
+msgstr "Behavior"
+
+msgid "Verkaufen gibt %d %% zurück, in derselben Bauphase alles."
+msgstr "Selling refunds %d%%, everything in the same build phase."
+
+msgid "Versperrt den Weg wie ein Erdwall, aber nicht die Sicht."
+msgstr "Blocks the path like a wall, but not the line of sight."
+
+msgid "Viel Feuerkraft, kurze Fußwege."
+msgstr "Lots of firepower, short walks."
+
+msgid "Vor dem Ziel abfangen: Er hält wenig aus."
+msgstr "Intercept before the target: it can't take much."
+
+msgid "Wachposten und Anhöhe geben auch dem Nest mehr Reichweite."
+msgstr "Watch Post and Hill also give the nest more range."
+
+msgid "Wachposten: Auf einem Erdwall ohne Nachbarn +%s Reichweite."
+msgstr "Watch Post: on a wall without neighbors +%s range."
+
+msgid "Wald: versperrt die Sicht, hineinschießen geht. Battlesphären sehen Truppen darin erst aus %s Feldern. Nicht bebaubar."
+msgstr "Woods: blocks the line of sight, firing into it works. Battlespheres see troops inside only from %s tiles. Not buildable."
+
+msgid "Wallfelder"
+msgstr "Wall Tiles"
+
+msgid "Wann stark"
+msgstr "When Strong"
+
+msgid "Was er macht"
+msgstr "What It Does"
+
+msgid "Was es macht"
+msgstr "What it does"
+
+msgid "Was sie macht"
+msgstr "What It Does"
+
+msgid "Wechseln"
+msgstr "Switch"
+
+msgid "Weg %d Felder"
+msgstr "Path %d tiles"
+
+msgid "Weite"
+msgstr "Reach"
+
+msgid "Wer überlebt, muss nicht nachgebaut werden."
+msgstr "Survivors don't need rebuilding."
+
+msgid "Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde."
+msgstr "Workshop Pilot (%d, three tiers: Quick Tools, Overhaul – each from the same tower tier): walks over walls to towers up to %d tiles, disabled ones restart after %d s, otherwise he heals %d per second."
+
+msgid "Werte auf Ringstufe 1, je Stufe darüber +%d %%."
+msgstr "Values at ring tier 1, +%d%% per tier above."
+
+msgid "Wichtiges außerhalb des Kreises bauen."
+msgstr "Build important things outside the circle."
+
+msgid "Wirft Rauch auf die dichteste Gruppe von Stellungen, sonst auf einen Truppenhaufen."
+msgstr "Throws smoke on the densest group of posts, otherwise on a cluster of troops."
+
+msgid "Wirft Steine auf Stellungen und Fabriken im pinken Kreis. Der Schild der Zone schützt sie."
+msgstr "Throws stones at posts and factories in the pink circle. The zone's shield protects it."
+
+msgid "Wirft Vierertrupps über die Erdwälle: Hunde, Fahnenträger, Sprenger oder Rauchwerfer."
+msgstr "Throws squads of four over the walls: hounds, flag bearers, sappers or smoke throwers."
+
+msgid "Wirkung"
+msgstr "Effect"
+
+msgid "Wurf alle"
+msgstr "Throws every"
+
+msgid "Wurf-Schleuder"
+msgstr "Troop Catapult"
+
+msgid "Wurfweite"
+msgstr "Throw Range"
+
+msgid "Während der Runde"
+msgstr "During the Round"
+
+msgid "X + Klick"
+msgstr "X + Click"
+
+msgid "Zahnreihe"
+msgstr "Sawtooth"
+
+msgid "Zahnreihe mit Kern"
+msgstr "Sawtooth with Core"
+
+msgid "Zerstörte Fabriken und Batterien fallen bis zum Rundenende aus."
+msgstr "Destroyed factories and batteries are down until the end of the round."
+
+msgid "Ziel auf eine Lücke von 1–%d Feldern zwischen zwei Erdwällen: das Tor spannt sich von Wall zu Wall. Es blockiert nichts, bleibt stehen, nutzt sich aber ab (Gegner %s, Geschoss %s, Verbündete %s Ladung je Auslösung). Ein neues über dem Höchstwert ersetzt das älteste; fällt ein Wall, fällt das Tor."
+msgstr "Aim at a gap of 1–%d tiles between two walls: the gate spans from wall to wall. It blocks nothing and stays, but wears down (enemy %s, projectile %s, ally %s charge per trigger). A new one above the max replaces the oldest; if a wall falls, the gate falls."
+
+msgid "Zielen und setzen"
+msgstr "Aim and Place"
+
+msgid "Zielkreis am Boden (bis %s Felder). Links: alle %s s eine Granate im Bogen über Wälle, %s Schaden im Umkreis %s Felder. Rechts: Dreifachsalve auf den Zielkreis, alle %s s."
+msgstr "Target circle on the ground (up to %s tiles). Left: a grenade every %s s in an arc over walls, %s damage within %s tiles. Right: triple volley on the target circle, every %s s."
+
+msgid "Zinsen auf den Kontostand: %s."
+msgstr "Interest on the balance: %s."
+
+msgid "Zinsen bis"
+msgstr "Interest up to"
+
+msgid "Zinsen max."
+msgstr "Interest max."
+
+msgid "Zinsen: je volle %d übriges Budget +%d, höchstens +%d (ab %d Budget)."
+msgstr "Interest: per full %d Budget left +%d, at most +%d (from %d Budget)."
+
+msgid "Zitadelle: freie Felder, rundum von Erdwällen eingeschlossen (Tore zählen mit, Ecken sind egal). [4] auf ein Feld darin baut den Generator."
+msgstr "Citadel: free tiles fully enclosed by walls (gates count, corners don't matter). [4] on a tile inside builds the generator."
+
+msgid "Zone und HQ"
+msgstr "Zone and HQ"
+
+msgid "Zuerst ausschalten: Dann läuft der Trupp wieder normal."
+msgstr "Take it out first: then the squad moves normally again."
+
+msgid "Zuletzt der Rundenwert: %d je Runde"
+msgstr "Last the round value: %d per round"
+
+msgctxt "checkpoint"
+msgid "Zurück"
+msgstr "Retake"
+
+msgid "Zusammenspiel"
+msgstr "Teamwork"
+
+msgid "Zwei Ringsätze"
+msgstr "Two Ring Sets"
+
+msgid "Zwei Stufen"
+msgstr "Two Stages"
+
+msgid "Zwei Tore mit verschiedenen Ringen, mindestens %s Felder auseinander: kommen ihre Wirkungen auf demselben Gegner, Geschoss oder Treffer zusammen, gibt es mehr. Dasselbe Ring-Tor zweimal stapelt nicht."
+msgstr "Two gates with different rings, at least %s tiles apart: if their effects meet on the same enemy, projectile or hit, you get more. The same ring gate twice doesn't stack."
+
+msgid "Zweites [Q]: zieht Brakk hin, an einer Mauer bis nach oben."
+msgstr "Second [Q]: pulls Brakk there, up to the top on a wall."
+
+msgid "[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab."
+msgstr "[1]–[7] builds up to 5 tiles away. [F] upgrades, on factories it demolishes."
+
+msgid "[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
+msgstr "[8] with leader Irrtürmer. Fights on his own; click = steer with [W][A][S][D]."
+
+msgid "[8] mit Anführer Paul (ab Runde %d, %d Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
+msgstr "[8] with leader Paul (from round %d, %d gold). Fights on his own; click = steer with [W][A][S][D]."
+
+msgid "[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
+msgstr "[8] with leader Sonde 7. Fights on her own; click = steer with [W][A][S][D]."
+
+msgid "[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
+msgstr "[8] places him between waves. He fights on his own; click = steer with [W][A][S][D]."
+
+msgid "[C] setzt in der Bauphase das Feld des aktiven Rings (%d×%d Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe."
+msgstr "[C] places the active ring's field in the build phase (%d×%d tiles, at most 4 factories). Factories in it build the ring's troop at its tier."
+
+msgid "[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe."
+msgstr "[C] places the active ring's field in the build phase (2×2 tiles, at most 4 factories). Factories in it build the ring's troop at its tier."
+
+msgid "[E] Heilpuls (%s Felder): Verletzte +%s Leben, Unverletzte %s s einen Schild (%s). Pause %s s."
+msgstr "[E] Heal Pulse (%s tiles): wounded +%s HP, unhurt get a shield for %s s (%s). Cooldown %s s."
+
+msgid "[E] Koffer-Wurf: bis %s Felder zur Maus, platzt in einen Münzregen – %s Schaden im Umkreis von %s Feldern, %d Münzen Kleingeld. Pause %s s."
+msgstr "[E] Briefcase Throw: up to %s tiles toward the mouse, bursts into a coin shower – %s damage within %s tiles, %d coins of small change. Cooldown %s s."
+
+msgid "[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause %s s."
+msgstr "[E] Call PliPlop: click a free tile or a single wall - the nearest PliPlop rolls there (no firing on the way). Cooldown %s s."
+
+msgid "[E] klettert auf einen Erdwall und wieder herunter. Oben +%s Reichweite."
+msgstr "[E] climbs onto a wall and back down. On top +%s range."
+
+msgid "[E] mit Blick auf einen Erdwall (bis %s Felder) baut eine Lichttreppe, aus der Ferne bis zu %d Felder länger. Oben hast du mehr Reichweite."
+msgstr "[E] looking at a wall (up to %s tiles) builds Light Stairs, from afar up to %d tiles longer. On top you have more range."
+
+msgid "[E] mit Blick auf einen Erdwall baut eine Treppe hinauf."
+msgstr "[E] looking at a wall builds stairs up."
+
+msgid "[E] mit Blick auf einen anderen Wall (bis %s Felder): Lichtbrücke, %s s begehbar, %s s Cooldown."
+msgstr "[E] looking at another wall (up to %s tiles): Light Bridge, walkable for %s s, %s s cooldown."
+
+msgid "[Entf] halten baut das Gebäude im Blick ab. [Z] nimmt das zuletzt Gebaute zurück (nur Bauphase, nicht in Befehl 24)."
+msgstr "Hold [Del] to demolish the building in view. [Z] undoes the last build (build phase only, not in Order 24)."
+
+msgid "[F] an der Basis öffnet in der Bauphase das Lichtterminal. Dort kaufst du Ringe und baust sie bis Stufe 3 aus."
+msgstr "[F] at the base opens the Light Terminal in the build phase. There you buy rings and upgrade them up to Tier 3."
+
+msgid "[F] an der Basis öffnet in der Bauphase das Lichtterminal. Ein Finger je Ring, frei ab Stufe %s."
+msgstr "[F] at the base opens the Light Terminal in the build phase. One finger per ring, unlocked from level %s."
+
+msgid "[Q] Schmiergeld: Gegner bis %s Felder bleiben %s s stehen (keine Eliten, keine Großen). Kostet %d %% des Budgets (mindestens %d). Paul redet sich raus: %s s unverwundbar. Pause %s s."
+msgstr "[Q] Bribe: enemies up to %s tiles stand still for %s s (no elites, no large ones). Costs %d%% of the budget (at least %d). Paul talks his way out: invulnerable for %s s. Cooldown %s s."
+
+msgid "[Q] Schrotflinte: %s s lang alle %s s ein Kegel (%s Felder, %s°), %s Schaden, stößt zurück. Pause %s s."
+msgstr "[Q] Shotgun: for %s s a cone every %s s (%s tiles, %s°), %s damage, knocks back. Cooldown %s s."
+
+msgid "[Q] sammelt Bodentruppen im Umkreis von %s Feldern. Nochmal [Q] schickt sie zur Maus, %s s lang schneller und mit mehr Feuertempo."
+msgstr "[Q] gathers ground troops within %s tiles. [Q] again sends them to the mouse, faster and with more fire rate for %s s."
+
+msgid "[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf."
+msgstr "[Q] Overcharge: it fires twice as fast. If your Finger Beam goes through it, it charges it for 3 s too."
+
+msgid "[Q] Überladung: %s s aufladen, dann %s s doppelte Schussrate. Pause %s s."
+msgstr "[Q] Overload: charge %s s, then double fire rate for %s s. Cooldown %s s."
+
+msgid "[R] Großer Plop, einmal je Runde: %s s lang alle PliPlops doppelt so schnell und weiter."
+msgstr "[R] Big Plop, once per round: for %s s all PliPlops twice as fast and farther."
+
+msgid "[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie."
+msgstr "[R] Cloning Machine, once per round: clones anyone passing through, enemies too. Clones give no bounty."
+
+msgid "[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg."
+msgstr "[R] Reality Shift, once per match: both checkpoints yours again – the round's loot is gone."
+
+msgid "[R] Schweben, einmal je Runde: %s s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (%s Schaden) auf die dichteste Gruppe."
+msgstr "[R] Hover, once per round: %s s over walls, melee can't reach her. Grenades (%s damage) on the densest group."
+
+msgid "[R] setzt sie auf das Feld im Blick. Sie klont jeden, der hindurchgeht, einmal – auch Gegner."
+msgstr "[R] places it on the tile in view. It clones anyone passing through, once – enemies too."
+
+msgid "[Tab] zeigt Brakks Schaden je Quelle, das Werte-Fenster neben der Lebensleiste jeden Bonus."
+msgstr "[Tab] shows Brakk's damage per source, the stats window next to the health bar every bonus."
+
+msgid "[X] Hierher! stellt ihn ab. Seinen Ring (und damit Pfad) wählst du am Lichtterminal. Fällst du, fällt er mit."
+msgstr "[X] Here! parks it. You pick its ring (and so its path) at the Light Terminal. If you fall, it falls too."
+
+msgid "[X] zielt, Linksklick setzt, Rechtsklick bricht ab. Nach %s s: %s × Fähigkeitsschaden im Umkreis von %s Feldern."
+msgstr "[X] aims, left click places, right click cancels. After %s s: %s × ability damage within %s tiles."
+
+msgid "ab Runde"
+msgstr "from round"
+
+msgid "ab Runde %d"
+msgstr "from round %d"
+
+msgid "ab Runde 1"
+msgstr "from round 1"
+
+msgid "ab Runde 10"
+msgstr "from round 10"
+
+msgid "ab Runde 11"
+msgstr "from round 11"
+
+msgid "ab Runde 12"
+msgstr "from round 12"
+
+msgid "ab Runde 13"
+msgstr "from round 13"
+
+msgid "ab Runde 14"
+msgstr "from round 14"
+
+msgid "ab Runde 3"
+msgstr "from round 3"
+
+msgid "ab Runde 5"
+msgstr "from round 5"
+
+msgid "ab Runde 6"
+msgstr "from round 6"
+
+msgid "ab Runde 8"
+msgstr "from round 8"
+
+msgid "ab Runde 9"
+msgstr "from round 9"
+
+msgid "ab St. %d"
+msgstr "from Lv. %d"
+
+msgid "ab Stufe"
+msgstr "From Level"
+
+msgid "alle Helden"
+msgstr "all heroes"
+
+msgid "alle im Umkreis von %s Feldern um ihn"
+msgstr "everyone within %s tiles of him"
+
+msgid "auf Fabrik"
+msgstr "on factory"
+
+msgid "auf Truppe"
+msgstr "on troop"
+
+msgid "auf den Wall · Lichtbrücke"
+msgstr "onto the wall · Light Bridge"
+
+msgid "auf eigenen Karten"
+msgstr "on your own maps"
+
+msgid "aus der Fabrik"
+msgstr "from the factory"
+
+msgid "baut Truppen"
+msgstr "builds troops"
+
+msgid "bemannt Batterien"
+msgstr "mans batteries"
+
+msgid "bremst %s s"
+msgstr "slows %s s"
+
+msgid "darüber %s"
+msgstr "above that %s"
+
+msgid "die Welt wird langsam"
+msgstr "the world slows down"
+
+msgid "die drei linken Spalten"
+msgstr "the three left columns"
+
+msgid "durch alle in einer Linie, %s Felder"
+msgstr "through all in a line, %s tiles"
+
+msgid "ein Ziel bis %s Felder"
+msgstr "one target up to %s tiles"
+
+msgid "fremden Turm mitschießen · sonst Fingerstrahl"
+msgstr "fire with another tower · else Finger Beam"
+
+msgid "ganze Karte"
+msgstr "whole map"
+
+msgid "ganze Linie"
+msgstr "whole line"
+
+msgid "geht auf den Turm über"
+msgstr "passes to the tower"
+
+msgid "geladener Durchschuss"
+msgstr "charged piercing shot"
+
+msgid "hängt"
+msgstr "hangs"
+
+msgid "im Turm"
+msgstr "in the tower"
+
+msgid "in Stellung"
+msgstr "in post"
+
+msgid "ja"
+msgstr "yes"
+
+msgid "je Fabrik"
+msgstr "per factory"
+
+msgid "je Stufe"
+msgstr "per level"
+
+msgid "je Wurf"
+msgstr "per throw"
+
+msgid "jede weitere"
+msgstr "each further"
+
+msgid "kein Durchgang"
+msgstr "no passage"
+
+msgid "legt ein Brandfeld"
+msgstr "leaves a fire field"
+
+msgid "lenkt den Gegnerweg"
+msgstr "steers the enemy path"
+
+msgid "lädt"
+msgstr "recharges"
+
+msgid "lädt durch"
+msgstr "charges by"
+
+msgid "nein"
+msgstr "no"
+
+msgid "noch gesperrt"
+msgstr "still locked"
+
+msgid "normaler Einschlag"
+msgstr "normal impact"
+
+msgid "nur Anteil"
+msgstr "share only"
+
+msgid "ohne Ring → %s"
+msgstr "no ring → %s"
+
+msgid "rollender Begleitturm"
+msgstr "rolling companion tower"
+
+msgid "so entscheiden deine Truppen selbst"
+msgstr "how your troops decide on their own"
+
+msgid "springt auf %d weitere"
+msgstr "jumps to %d more"
+
+msgid "steht in der Zone"
+msgstr "stands in the zone"
+
+msgid "unverwundbar"
+msgstr "invulnerable"
+
+msgid "verteidigt die Zone"
+msgstr "defends the zone"
+
+msgid "von Anfang an"
+msgstr "from the start"
+
+msgid "weit und genau"
+msgstr "far and precise"
+
+msgid "werfen, ziehen, schwingen"
+msgstr "throw, pull, swing"
+
+msgid "woher das Geld kommt"
+msgstr "where the money comes from"
+
+msgctxt "weg"
+msgid "zu"
+msgstr "closed"
+
+msgid "zurück"
+msgstr "Respawn"
+
+msgid "zwei Fahnen auf dem Gegnerweg"
+msgstr "two flags on the enemy path"
+
+msgid "– Ein verlorenes Leben kostet Beute und Zinsen dieser Runde."
+msgstr "– A lost life costs this round's loot and interest."
+
+msgid "– teuer, bindet Platz und Erdwälle"
+msgstr "– expensive, ties up space and walls"
+
+msgid "−%s/Treffer"
+msgstr "−%s/hit"
+
+msgctxt "faehigkeit"
+msgid "Sprung"
+msgstr "Jump"

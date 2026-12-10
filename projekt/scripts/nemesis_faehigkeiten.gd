@@ -94,8 +94,8 @@ func schild_zeile(e: Einheit) -> String:
 	if s.is_empty() or str(s["akt"]) == "":
 		return ""
 	if str(s["akt"]) == "taumel":
-		return "~ taumelt ~"
-	return "!! %s !!" % name_von(str(s["akt"])).to_upper()
+		return tr("~ taumelt ~")
+	return "!! %s !!" % tr(name_von(str(s["akt"]))).to_upper()
 
 
 ## Fähigkeit, mit der diese Einheit gerade (oder vor höchstens 4 s) gewirkt hat – "" sonst.
@@ -255,7 +255,7 @@ func ausloesen(e: Einheit, f: String) -> void:
 		print("NEMESIS Fähigkeit: %s – %s (%.1f Felder)" % [Nemesis.voller_name(p), name_von(f), e.position.distance_to(bp) / Werte.ZELLE])
 	if not _erklaert.has(f):
 		_erklaert[f] = true   # erste Nutzung im Lauf: was es ist und wie man kontert
-		spiel.melde("%s: %s – %s." % [Nemesis.voller_name(p), name_von(f), str(KONTER[f])], 4.0)
+		spiel.melde(tr("%s: %s – %s.") % [Nemesis.anzeige_name(p), tr(name_von(f)), tr(str(KONTER[f]))], 4.0)
 	var schaden := float(e.daten["schaden"])
 	match f:
 		"unterdrueckung":
@@ -384,7 +384,7 @@ func von_brakk(e: Einheit, lanze: bool) -> void:
 	s["t"] = 0.0
 	if not _erklaert.has("taumel"):
 		_erklaert["taumel"] = true
-		nem.spiel.melde("Sturmlauf gestoppt – %s taumelt." % Nemesis.voller_name(nem.person_von(e)), 2.5)
+		nem.spiel.melde(tr("Sturmlauf gestoppt – %s taumelt.") % Nemesis.anzeige_name(nem.person_von(e)), 2.5)
 
 
 ## Scharfschütze mit Markierung: der normale Schuss bekommt den orangen Strahl und markiert bei einem Treffer.
@@ -406,7 +406,7 @@ func _markieren(_punkt: Vector2, e: Einheit) -> void:
 		_letzte[e.get_instance_id()] = ["markierung", _zeit]
 		if not _erklaert.has("markierung"):
 			_erklaert["markierung"] = true
-			nem.spiel.melde("Markiert! %s hat dich für alle sichtbar gemacht (%d s) – %s." % [Nemesis.voller_name(nem.person_von(e)), roundi(dauer), str(KONTER["markierung"])], 3.5)
+			nem.spiel.melde(tr("Markiert! %s hat dich für alle sichtbar gemacht (%d s) – %s.") % [Nemesis.anzeige_name(nem.person_von(e)), roundi(dauer), tr(str(KONTER["markierung"]))], 3.5)
 		nach_schuss(e)
 
 

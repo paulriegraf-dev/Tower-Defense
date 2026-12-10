@@ -1,0 +1,221 @@
+## hud
+
+1
+120
+15
+19
+2
+250
+3
+3,0
+30
+4
+40
+450 / 450
+5
+50
+55
+6
+7
+Batterie
+Bolzen
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+E
+Erdwall
+Fabrik
+Geschütz
+Hack: aus
+Hand: –
+Irrtürmer · Prellbolzen
+Nächste Welle in 44 s
+PliPlop 3cK
+PliPlop · Grundschuss
+PliPlop: – → Grundschuss
+RINGE
+Rechtsklick: weglegen
+Runde 1/20
+Schaden/s
+Schüsse/s
+St.
+St.2
+St.3
+St.4
+St.6
+St.7
+Stellung
+Tor
+Turm
+V Holotor (Ring der Hand) · Mausrad: Ring des Helden
+Verbund – zwei Ringe nötig
+Wallpanzer
+Zinsen +10
+[Enter] jetzt
+[F] Lichtterminal – Ringe kaufen
+×1
+×12
+×3
+## terminal_ringe
+15
+99999
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Brandring
+Budget 99999
+Durchschlag
+Durchschlagring
+Feld: Plasmawerfer (St. 1: +20 % Leben)
+Feld: Plasmawerfer −25 % Schaden (St. 1: +20 % Leben)
+Feld: Scharfschütze (St. 1: +20 % Leben)
+Feld: Technogunner (St. 1: +20 % Leben)
+Gel
+Gelring
+Glutstrahlring
+Irrtürmer (4/4)
+Kaufen 175
+LICHTTERMINAL
+PliPlop (0/4)
+Ringe für Hand und PliPlop
+Runde 1/20
+Schließen [F]
+Sprungring
+St. 1 – +20 % Schaden
+St. 1 – 1 Sprung mit 40 % Schaden
+St. 1 – 10 % weniger Schaden · Säule: Lichtkuppel 3 s
+St. 1 – Gehaltene Salven folgen immer schneller, bis 1,3×
+St. 1 – Salven 15 % schneller, kürzere Pause
+St. 1 – bremst 1 s, Gebremste nehmen +20 %
+St. 1 – durch 1 weiteren Gegner (halber Schaden)
+St. 1 – jeder 4. Treffer setzt in Brand · 20 %/s
+St. 1 – markiert 3 s: andere +15 %, deine Treffer +10 %
+St. 2
+St. 2 · aktiv
+St3 450
+Takt
+Taktring
+Verk. 175
+Wallring
+Wirbelring
+Wirkt zusammen: Scharfschützen +10 %. Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] Holotor, [C] setzt das Feld.
+Ziel
+Zielring
+Zinsen +50
+frei
+für Irrtürmer
+für PliPlop
+×12
+## hilfe_0
+15
+99999
+A
+Alles erklären
+Bauen
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Cockpit
+D
+E
+Fabriken
+Fingerpistole
+Hilfe
+Holotor
+Klick
+LICHTTERMINAL
+Leer
+Lichttreppe
+Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.
+Maus
+PliPlop: Hierher!
+Q
+R
+RMB
+Rad
+Ring des Helden
+Ringe
+Rolle
+Runde 1/20
+S
+SONDE 7
+STEUERUNG
+Schließen [F]
+Shift
+Steuerung
+V
+W
+X
+Zinsen +50
+halten: hacken
+laufen
+springen
+umsehen, zielen
+×12
+Überladen
+## hilfe_1
+15
+1–7
+99999
+Alles erklären
+BAUEN
+Bauen
+Bauwerk wählen
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+Du baust, wohin du schaust, bis 5 Felder weit und nur zwischen den Wellen. Jede Runde gibt es 3 Erdwälle und eine Stellung gratis.\n\nErdwälle lenken den Weg der Myriaden; die gepunktete Linie zeigt ihn. Lange Umwege halten sie länger unter Beschuss. Eine Stellung auf dem Wall gibt einer Truppe freies Schussfeld.
+Entf
+F
+Fabriken
+Gebäude im Blick ausbauen
+Hilfe
+Klick
+LICHTTERMINAL
+Ringe
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Z
+Zinsen +50
+halten: abbauen
+letztes Bauwerk zurück
+setzen, Rechtsklick legt weg
+×12
+## hilfe_2
+15
+99999
+Alles erklären
+Bauen
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+F
+Fabriken
+Hilfe
+LICHTTERMINAL
+RINGE
+Rad
+Ringe
+Ringe kaufst du am Lichtterminal der Basis und baust sie dort bis Stufe 3 aus. Je mehr Stufen du hast, desto mehr Finger sind frei: einer zu Beginn, fünf ab Stufe 9.\n\nAlle getragenen Ringe wirken zugleich auf deine Pistolen: Durchschlag, Brand, Sprünge, Markierung. Der aktive Ring leuchtet an der linken Hand und bestimmt, was Lichtsäule und Zeitlupe tun.\n\nRinge wirken zusammen: zwei derselben Familie stärken sich, drei geben eine Signatur, bestimmte Paare eine eigene Wirkung. Alles in der Übersicht [I], Karte „Ringsynergien“.
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Zinsen +50
+aktiven Ring wählen
+an der Basis: Lichtterminal
+×12
+## hilfe_3
+1
+15
+99999
+Alles erklären
+Bauen
+Brakk-Modus mit Irrtürmer: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle
+C
+FABRIKEN UND RINGFELD
+Fabrik bauen
+Fabriken
+Hilfe
+Im Brakk-Modus stellst du Fabriken nicht im Menü ein. Welche Truppe sie bauen, bestimmen deine Ringe, und jede weitere Fabrik kostet nur 10 % mehr.\n\n[C] zielt das Ringfeld, Linksklick setzt es: ein Feld von 2 × 2. Jede Fabrik darin baut die Truppe dieses Rings auf seiner Stufe. Stufe 1 spezialisiert sie, Stufe 2 bringt ein Wertepaket, Stufe 3 die Fähigkeit des Rings. Im Kampf liegen die Felder fest.
+LICHTTERMINAL
+Ringe
+Ringfeld des aktiven Rings
+Runde 1/20
+SONDE 7
+Schließen [F]
+Steuerung
+Zinsen +50
+×12

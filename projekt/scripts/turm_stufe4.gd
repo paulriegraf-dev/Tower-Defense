@@ -614,7 +614,7 @@ func freischalten(z: Vector2i) -> void:
 	verwandlung.append({"z": z, "t": 0.0})
 	Ton.am_ort(spiel, "ringwechsel", karte.mitte(z), "modus_frei")
 	if spiel._einblendung != null:
-		spiel._einblendung.banner(str(e.get("name", "")).to_upper(), tr("Stufe 4 – %s") % tr(str(Werte.TURMARTEN[karte.turm_art[z]]["name"])), _farbe(z))
+		spiel._einblendung.banner(tr(str(e.get("name", ""))).to_upper(), tr("Stufe 4 – %s") % tr(str(Werte.TURMARTEN[karte.turm_art[z]]["name"])), _farbe(z))
 	_zeitlupe()
 
 

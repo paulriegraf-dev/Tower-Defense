@@ -1,0 +1,525 @@
+## uebersicht
+Akten
+Brix
+Gefreiter Kord
+Gefreiter Taln
+Gefreiter Vex
+HANGAR DES TECHNOCLAN
+Hauptgefreiter Pell
+Klick: überspringen
+Korporal Quill
+Korporal Zed
+Zurück
+degradiert
+‚Befehl ist Befehl‘
+‚Falkenauge‘
+‚Weitblick‘
+‚der Entschärfer‘
+‚der Pünktliche‘
+‚der Zähe‘
+## nah_pell
+?
+Akten
+Bilanz
+Chronik
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Hauptgefreiter Rho ‚der Rest‘ degradiert – Gefreiter Pell ‚der Entschärfer‘ nimmt seinen Platz in der Liste
+Hauptgefreiter · Rang 2
+Klick: überspringen
+Mauerkletterer
+PELL
+Schwäche
+Stand 2 : 0 für ihn
+Stärke
+Titel
+Unbelehrbar
+Unterdrückungsfeuer
+Zurück
+i
+‚der Entschärfer‘
+## hilfe_pell_fähigkeit
+?
+Akten
+Bilanz
+Chronik
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Hauptgefreiter Rho ‚der Rest‘ degradiert – Gefreiter Pell ‚der Entschärfer‘ nimmt seinen Platz in der Liste
+Hauptgefreiter · Rang 2
+Klick: überspringen
+Konter: raus aus dem Kegel – er schwenkt nicht mit
+Legt an und hält 3 s Dauerfeuer in einen festen Kegel. Darin bist du 30 % langsamer.
+Mauerkletterer
+PELL
+Schwäche
+Stand 2 : 0 für ihn
+Stärke
+Titel
+Unbelehrbar
+Unterdrückungsfeuer
+Zurück
+i
+‚der Entschärfer‘
+## hilfe_pell_gelernt_von_dir
+?
+Akten
+Bilanz
+Chronik
+Du kletterst oft auf Wälle. Er steigt selbst auf einen Erdwall (Stellung) und schießt von dort mit +1,5 Reichweite.
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Hauptgefreiter Rho ‚der Rest‘ degradiert – Gefreiter Pell ‚der Entschärfer‘ nimmt seinen Platz in der Liste
+Hauptgefreiter · Rang 2
+Klick: überspringen
+Konter: Oben hat er keine Deckung: Sprengladung an seinen Wall – oder von der Seite, wo die Stellung nicht schützt.
+Mauerkletterer
+PELL
+Schwäche
+Stand 2 : 0 für ihn
+Stärke
+Titel
+Unbelehrbar
+Unterdrückungsfeuer
+Zurück
+i
+‚der Entschärfer‘
+## nah_zed
+Akten
+Bilanz
+Chronik
+Feldbeförderung: hat Brakks Sprengladung überlebt
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Korporal · Rang 3
+Schwäche
+Sperrbrand · Ausräuchern
+Stand 1 : 2 für dich
+Stärke
+ZED
+Zurück
+flink (+25 % Tempo)
+i
+langsam beim Nachladen
+—
+‚der Zähe‘
+## hilfe_zed_fähigkeit
+Akten
+Ausräuchern
+Bilanz
+Chronik
+Feldbeförderung: hat Brakks Sprengladung überlebt
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Konter: Richtung wechseln – der Kreis liegt vor dir
+Konter: die Deckung wechseln, sobald der Schatten kommt
+Korporal · Rang 3
+Legt dir ein Brandfeld in den Laufweg. Ein Kreis am Boden warnt 1 s vorher.
+Schwäche
+Sperrbrand
+Sperrbrand · Ausräuchern
+Stand 1 : 2 für dich
+Stärke
+Wirft Plasma im hohen Bogen über den Wall in deine Deckung. Dort brennt es 4 s.
+ZED
+Zurück
+flink (+25 % Tempo)
+i
+langsam beim Nachladen
+—
+‚der Zähe‘
+## nah_quill
+Akten
+Bilanz
+Brakks Bezwinger
+Chronik
+Doppelblitz
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Herausforderer
+Korporal · Rang 3
+Markierung · Durchschuss
+QUILL
+Schwäche
+Spielt wie du
+Stand 3 : 1 für ihn
+Stärke
+Titel
+Unbelehrbar
+Vergeltung
+Zurück
+fürchtet Feuer (weicht Brandfeldern weit aus)
+hält 7 Felder Abstand · weicht am lieb…
+i
+kopiert Lichtsäule
+zäh (+30 % Leben)
+‚Weitblick‘
+## hilfe_quill_fähigkeit
+Akten
+Bilanz
+Brakks Bezwinger
+Chronik
+Doppelblitz
+Durchschuss
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Herausforderer
+Konter: dem orangen Zielstrahl ausweichen
+Konter: den hellen Strahl verlassen – ein Wall allein schützt nicht
+Korporal · Rang 3
+Lädt sichtbar auf, dann geht sein Schuss durch genau einen Erdwall.
+Markierung
+Markierung · Durchschuss
+QUILL
+Schwäche
+Spielt wie du
+Stand 3 : 1 für ihn
+Stärke
+Titel
+Unbelehrbar
+Vergeltung
+Zielt mit einem orangen Strahl. Trifft er, kennen alle Trupps 5 s lang deinen Ort.
+Zurück
+fürchtet Feuer (weicht Brandfeldern weit aus)
+hält 7 Felder Abstand · weicht am lieb…
+i
+kopiert Lichtsäule
+zäh (+30 % Leben)
+‚Weitblick‘
+## hilfe_quill_gelernt_von_dir
+Akten
+Bilanz
+Brakks Bezwinger
+Chronik
+Doppelblitz
+Du tumblest im letzten Moment. Er täuscht an (zweimaliges Aufblitzen) und schießt 0,35 s später – nach deinem Tumble-Fenster.
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Herausforderer
+Konter: Den Doppelblitz abwarten und erst danach tumblen (oder seitlich laufen).
+Korporal · Rang 3
+Markierung · Durchschuss
+QUILL
+Schwäche
+Spielt wie du
+Stand 3 : 1 für ihn
+Stärke
+Titel
+Unbelehrbar
+Vergeltung
+Zurück
+fürchtet Feuer (weicht Brandfeldern weit aus)
+hält 7 Felder Abstand · weicht am lieb…
+i
+kopiert Lichtsäule
+zäh (+30 % Leben)
+‚Weitblick‘
+## hilfe_quill_vergeltung
+Akten
+Bilanz
+Brakks Bezwinger
+Chronik
+Doppelblitz
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+Fähigkeit
+GESUCHT
+Gelernt von dir
+HANGAR DES TECHNOCLAN
+Herausforderer
+Im Duell setzt er deine eigene Waffe gegen dich ein. Dich erwartet: eine Lichtsäule – raus aus dem Kreis.
+Korporal · Rang 3
+Lichtsäule
+Markierung · Durchschuss
+QUILL
+Schwäche
+Spielt wie du
+Stand 3 : 1 für ihn
+Stärke
+Titel
+Unbelehrbar
+Vergeltung
+Zurück
+fürchtet Feuer (weicht Brandfeldern weit aus)
+hält 7 Felder Abstand · weicht am lieb…
+i
+kopiert Lichtsäule
+zäh (+30 % Leben)
+‚Weitblick‘
+## nah_versetzt
+Akten
+BRIX
+Bilanz: Stand 0 : 0 – ausgeglic…
+DEGRADIERT
+Ein Neuer hat seinen Platz in der Liste.
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+HANGAR DES TECHNOCLAN
+Korporal · Rang 3
+Zurück
+## akten_0
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Angewohnheiten der Benannten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Du kletterst oft auf Wälle. Er steigt selbst auf einen Erdwall (Stellung) und schießt von dort mit +1,5 Reichweite.
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Konter: Oben hat er keine Deckung: Sprengladung an seinen Wall – oder von der Seite, wo die Stellung nicht schützt.
+Mauerkletterer
+Trägt gerade: Hauptgefreiter Pell
+Zurück
+## akten_1
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Angewohnheiten der Benannten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Du legst oft Sprengladungen. Er legt eine blinkende Sprengfalle (3 s Zünder) an die Deckung, hinter der du am häufigsten standest.
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Konter: Auf das Piepen hören und die alte Lieblingsdeckung meiden – 3 s reichen zum Weglaufen.
+Mauerkletterer
+Zurück
+## akten_2
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Angewohnheiten der Benannten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Du tumblest im letzten Moment. Er täuscht an (zweimaliges Aufblitzen) und schießt 0,35 s später – nach deinem Tumble-Fenster.
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Konter: Den Doppelblitz abwarten und erst danach tumblen (oder seitlich laufen).
+Mauerkletterer
+Trägt gerade: Korporal Quill
+Zurück
+## akten_3
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Angewohnheiten der Benannten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Du kämpfst aus der Ferne mit dem Ladestrahl. Er trägt einen Frontschild: von vorn kommen nur 25 % an.
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Konter: Von der Seite oder von hinten treffen – oder nah heran, wo er sich drehen muss.
+Mauerkletterer
+Zurück
+## akten_4
+3 Angewohnheiten noch nicht gesehen – die Benannten schauen sich ab, was du oft tust.
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Angewohnheiten der Benannten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Mauerkletterer
+Zurück
+## akten_5
+1 · letzter Treffer 2
+1. Die Einheit hat zwei Begegnungen mit Brakk überlebt (‚der Wiedergänger‘).
+2. Die Einheit hat Brakk in einer Begegnung mehr als ein Viertel seines Lebens genommen (‚Volltreffer‘).
+3. Die Einheit ist als Letzte ihres Trupps entkommen (‚der Rest‘).
+4. Brakk unterbrochen: Die Einheit hat Brakk am Med-Kit erwischt (‚der Sanitäter‘) – oder hat Brakk beim Sabotieren erwischt (‚der Hausmeister‘) – oder hat Brakk beim Setzen einer Sprengladung erwischt (‚der Entschärfer‘).
+4/7
+5. Die Einheit hat Brakks Sprengladung überlebt (‚Taubes Ohr‘).
+6. Die Einheit hat Brakk für ihren Trupp aufgedeckt (‚Spürnase‘).
+7 Auslöser
+7. Die Einheit hat Brakk den letzten Treffer gegeben (‚Brakkbrecher‘).
+???
+AKTEN · BEFEHL 24
+Akten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Mauerkletterer
+Rang
+Zurück
+höchstens 3
+je Lauf
+wie sich eine Truppe einen Namen verdient
+## akten_6
+1 · letzter Treffer 2
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Bis zur 2. Elitewelle noch niemand befördert: Die Einheit hat Brakk den meisten Schaden gemacht (‚der Fleißige‘).
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Die Auslöser
+Doppelblitz
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Mauerkletterer
+Rang
+Zurück
+höchstens 3
+je Lauf
+wie sich eine Truppe einen Namen verdient
+## akten_7
+1 · letzter Treffer 2
+4/7
+7 Auslöser
+???
+AKTEN · BEFEHL 24
+Akten
+Blatt anklicken oder ↑ ↓ · Esc zurück
+Der letzte Treffer zählt nicht zur Grenze je Lauf.
+Die Auslöser
+Doppelblitz
+Fallensteller
+Feldbeförderung
+Frontschild
+Garantie
+Gelernt von dir
+Gut zu wissen
+HANGAR DES TECHNOCLAN
+Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘).
+Mauerkletterer
+Rang
+Zurück
+höchstens 3
+je Lauf
+wie sich eine Truppe einen Namen verdient
+## schau_0
+Akten
+DEGRADIERT
+Gefreiter Vex
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Zurück
+‚der Pünktliche‘
+## schau_1
+AUSGESCHALTET
+Akten
+Gefreiter Taln
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Zurück
+‚Befehl ist Befehl‘
+## schau_2
+Akten
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Zurück
+## schau_3
+Akten
+Gefreiter Oxa
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+NEU GESUCHT
+Zurück
+‚der Wiedergänger‘
+## schau_4
+Akten
+HANGAR DES TECHNOCLAN
+Klick: überspringen
+Korporal Pell
+Rang 2 → 3
+Zurück
+‚der Entschärfer‘
+## schau_5
+Akten
+Brix
+Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück
+Gefreiter Kord
+Gefreiter Oxa
+HANGAR DES TECHNOCLAN
+Korporal Pell
+Korporal Quill
+Korporal Zed
+Vex
+Zurück
+degradiert
+‚Falkenauge‘
+‚Weitblick‘
+‚der Entschärfer‘
+‚der Wiedergänger‘
+‚der Zähe‘
+## leer
+
+Akten
+HANGAR DES TECHNOCLAN
+Noch niemand.
+Wer dich in Befehl 24 ärgert, verdient sich hier einen Namen.
+Zurück

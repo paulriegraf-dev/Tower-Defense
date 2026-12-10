@@ -135,8 +135,8 @@ func _male() -> void:
 	var fall := UiBewegung.schwer(_seit)
 	var weg := UiBewegung.zu(_seit - (ANZEIGE_SEK - UiBewegung.ZU))
 	var a := minf(clampf(_seit / 0.1, 0.0, 1.0), weg)
-	var titel := str(e["titel"]) if e.has("titel") else "Erfolg: " + str(e["name"])   # auch Codes
-	var text := str(e["text"])
+	var titel := tr(str(e["titel"])) if e.has("titel") else tr("Erfolg: %s") % tr(str(e["name"]))   # auch Codes
+	var text := tr(str(e["text"]))
 	Stil.holo = true
 	var tw := Stil.breite(titel, Stil.NORMAL)
 	Stil.holo = false

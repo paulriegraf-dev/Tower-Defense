@@ -831,7 +831,7 @@ func _male() -> void:
 			if not kamera.is_position_behind(ort):
 				var k := _ui_punkt(kamera.unproject_position(ort) * _halter.scale)
 				tafeln.schattenschrift(Vector2(k.x, k.y - 4.0), tr("Oberkommando"), Stil.KLEIN, Color("c8a8ff"))
-				tafeln.schattenschrift(Vector2(k.x, k.y - 13.0), "SONDE 7", Stil.NORMAL, Color("e8dcff"))
+				tafeln.schattenschrift(Vector2(k.x, k.y - 13.0), "SONDE 7", Stil.NORMAL, Color("e8dcff"))   # sprache: fest (Name)
 	if akten_offen:
 		tafeln.akten()
 	tafeln.knopf(ZURUECK, tr("Zurück"), ZURUECK.has_point(_maus))
@@ -856,13 +856,13 @@ static func karten_zeilen(p: Dictionary) -> Array:
 	var faehig := NemesisFaehigkeiten.von_person(p)
 	var gelernt := NemesisGewohnheiten.von_person(p)
 	return [
-		["Bilanz", Nemesis.bilanz_text(p)],
-		["Fähigkeit", " · ".join(PackedStringArray(faehig.map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))) if not faehig.is_empty() else "—"],
-		["Gelernt von dir", " · ".join(PackedStringArray(gelernt.map(func(a: Variant) -> String: return NemesisGewohnheiten.name_von(str(a))))) if not gelernt.is_empty() else "—"],
-		["Spielt wie du", NemesisLernen.duell_text(p) if NemesisLernen.duell_text(p) != "" else "—"],   # der Herausforderer
-		["Stärke", str(Nemesis.STAERKEN.get(str(p.get("staerke", "")), "?")) if bool(p.get("staerke_bekannt", false)) else "?"],
-		["Schwäche", str(Nemesis.SCHWAECHEN.get(str(p.get("schwaeche", "")), "?")) if bool(p.get("schwaeche_bekannt", false)) else "?"],
-		["Titel", Nemesis.titel_text(p) if Nemesis.titel_text(p) != "" else "—"],
+		["Bilanz", Nemesis.bilanz_text(p)],   # sprache: fest (Kennungen; Beschriftung und Wert übersetzt die Karte)
+		["Fähigkeit", " · ".join(PackedStringArray(faehig.map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))) if not faehig.is_empty() else "—"],   # sprache: fest (Kennung)
+		["Gelernt von dir", " · ".join(PackedStringArray(gelernt.map(func(a: Variant) -> String: return NemesisGewohnheiten.name_von(str(a))))) if not gelernt.is_empty() else "—"],   # sprache: fest (Kennung)
+		["Spielt wie du", NemesisLernen.duell_text(p) if NemesisLernen.duell_text(p) != "" else "—"],   # der Herausforderer   # sprache: fest (Kennung)
+		["Stärke", str(Nemesis.STAERKEN.get(str(p.get("staerke", "")), "?")) if bool(p.get("staerke_bekannt", false)) else "?"],   # sprache: fest (Kennung)
+		["Schwäche", str(Nemesis.SCHWAECHEN.get(str(p.get("schwaeche", "")), "?")) if bool(p.get("schwaeche_bekannt", false)) else "?"],   # sprache: fest (Kennung)
+		["Titel", Nemesis.titel_text(p) if Nemesis.titel_text(p) != "" else "—"],   # sprache: fest (Kennung)
 	]
 
 
@@ -870,5 +870,5 @@ static func karten_zeilen(p: Dictionary) -> Array:
 static func karten_zeilen_alle(p: Dictionary) -> Array:
 	var aus := karten_zeilen(p)
 	if str(p.get("vergeltung", "")) != "":
-		aus.append(["Vergeltung", "kopiert %s" % str(p["vergeltung"])])
+		aus.append(["Vergeltung", "kopiert %s" % str(p["vergeltung"])])   # sprache: fest (Kennung; die Karte übersetzt mit Nemesis.satz)
 	return aus

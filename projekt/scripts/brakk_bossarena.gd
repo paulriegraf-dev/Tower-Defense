@@ -90,8 +90,8 @@ static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Arra
 		neu_malen.call()
 	var aus: Array = [
 		[_tx("Duell starten"), los, _tx("Große Karte, Niemandsland, nur der Kampfplatz – kein Lauf, nichts wird gespeichert."), Color("7fe0ff")],
-		[_tx("Boss") + ": " + str(BOSS_TEXT[wahl["boss"]]), schalte.bind("boss", BOSSE), _tx("Frischer Benannter Rang 3 mit zufälligem Namen – oder Sonde 7."), TEXT],
-		[_tx("Ringe") + ": " + str(PAKET_TEXT[wahl["ringe"]]), schalte.bind("ringe", PAKETE),
+		[_tx("Boss") + ": " + _tx(str(BOSS_TEXT[wahl["boss"]])), schalte.bind("boss", BOSSE), _tx("Frischer Benannter Rang 3 mit zufälligem Namen – oder Sonde 7."), TEXT],
+		[_tx("Ringe") + ": " + _tx(str(PAKET_TEXT[wahl["ringe"]])), schalte.bind("ringe", PAKETE),
 			", ".join(PackedStringArray(ringe_der_wahl().map(func(x: Array) -> String: return ring_text(str(x[0]), int(x[1]))))) if str(wahl["ringe"]) != "keins" else _tx("ohne Ringe"), TEXT],
 	]
 	if str(wahl["ringe"]) == "frei":
@@ -112,7 +112,7 @@ static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Arra
 
 ## Kurzer Text eines Rings mit Stufe, z. B. „Wirbel 2“.
 static func ring_text(ring: String, stufe: int) -> String:
-	return "%s %d" % [str((BrakkFortschritt.RINGE.get(ring, {}) as Dictionary).get("name", ring)).trim_suffix("ring"), stufe]
+	return "%s %d" % [_tx(str((BrakkFortschritt.RINGE.get(ring, {}) as Dictionary).get("name", ring))).trim_suffix(" Ring").trim_suffix("ring"), stufe]   # sprache: fest (Endung des englischen Ringnamens)
 
 
 func einrichten(p_o24: Order24) -> void:
@@ -253,7 +253,7 @@ func tafel_inhalt(z: Dictionary, art: String) -> Dictionary:
 	var tt := PackedStringArray()
 	for a: String in treffer:
 		var e: Dictionary = treffer[a]
-		tt.append("%s %d× (%d %%)" % [tr(str(ART_TEXT.get(a, a))), int(e.get("n", 0)), roundi(100.0 * float(e.get("schaden", 0.0)) / maxf(1.0, max_leben))])
+		tt.append(tr("%s %d× (%d %%)") % [tr(str(ART_TEXT.get(a, a))), int(e.get("n", 0)), roundi(100.0 * float(e.get("schaden", 0.0)) / maxf(1.0, max_leben))])
 	var zeilen := [tr("Druckphasen: %d") % int(z.get("druckphasen", 0)) + " · " + tr("Doppelstürme: %d") % int(z.get("doppelstuerme", 0)),
 		tr("Bodenmarkierung: %d %% der Zeit (Ziel < 25 %%)") % int(z.get("boden_anteil", 0)) + " · " + tr("Abstand außerhalb der Stürme: Ø %.1f Felder (Ziel ≥ 8)") % abstand_mittel(z),
 		tr("Schaden im Fenster: %d %%") % fenster_prozent(z)]   # H-11
@@ -264,14 +264,14 @@ func tafel_inhalt(z: Dictionary, art: String) -> Dictionary:
 		zeilen.append(tr("Jagdanker: %d getroffen, %d gerissen · Minigun in Reichweite %.1f s · Kronen %d (%.1f s oben)") % [int(z["anker_treffer"]),
 			int(z.get("anker_gerissen", 0)), float(z.get("minigun_drin", 0.0)), int(z.get("kronen", 0)), float(z.get("krone_zeit", 0.0))])
 	return {
-		"kicker": tr("BOSSARENA") + " · " + str(BOSS_TEXT.get(art, art)),
+		"kicker": tr("BOSSARENA") + " · " + tr(str(BOSS_TEXT.get(art, art))),
 		"titel": tr("VERTRIEBEN") if vertrieben else (tr("NEUSTART") if ausgang == "neustart" else tr("BRAKK GEFALLEN")),
 		"titel_farbe": Color("7fe0ff") if vertrieben else Color("ff6a5a"),
 		"untertitel": str(z.get("name", "")),
 		"kacheln": [
 			{"name": tr("Dauer"), "zahl": roundi(float(z.get("dauer", 0.0))), "zeit": true},
 			{"name": tr("Angriffe"), "zahl": summe},
-			{"name": tr("Fenster genutzt"), "text": "%d %%" % fenster_zeit_prozent(z)},   # H-11: Anteil der verwundbaren Zeit mit Treffern
+			{"name": tr("Fenster genutzt"), "text": tr("%d %%") % fenster_zeit_prozent(z)},   # H-11: Anteil der verwundbaren Zeit mit Treffern
 			{"name": tr("Vergeltungen"), "zahl": int(z.get("vergeltungen", 0))},
 		],
 		"kaesten": [

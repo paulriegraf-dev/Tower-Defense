@@ -94,7 +94,7 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 			figuren.add_child(e)
 			e.start(spiel, karte, "technogunner", z, stufe, "")
 			e._schutz_rest = 0.0   # rückt nur aus dem Turm aus, ist nicht frisch produziert
-			e.daten["name"] = "Werkschutz"
+			e.daten["name"] = "Werkschutz"   # sprache: fest (Kennung in den Einheitendaten, wie in truppenturm.gd)
 			e.max_leben *= float(karte.turm_wert(z, "leben_mal", 1.0))
 			e.leben = e.max_leben
 			e.position = karte.mitte(raus)
@@ -761,7 +761,7 @@ func werte_pliplop_auf(z: Vector2i, pfad: String) -> bool:
 		return false
 	var preis: int = Werte.kosten_pliplop_stufen()[stufe - 1]
 	if spiel.budget < preis:
-		spiel.melde("Nicht genug Budget.")
+		spiel.melde(tr("Nicht genug Budget."))
 		return false
 	spiel._merke_bezahlt(z, "stufen", preis)
 	spiel.budget -= preis
@@ -773,7 +773,7 @@ func werte_pliplop_auf(z: Vector2i, pfad: String) -> bool:
 	Auftraege.zaehle(spiel.auftrag, "upgrade")
 	var p: Dictionary = Werte.PLIPLOP_TURM[pp_pfad(z)]
 	pp_leben[z] = pp_leben_max(z)
-	spiel.melde("PliPlop 3cK Stufe %d – %s: %s" % [stufe + 1, p["name"], p["stufen"][stufe - 1]["text"]], 5.0)
+	spiel.melde(tr("PliPlop 3cK Stufe %d – %s: %s") % [stufe + 1, tr(str(p["name"])), tr(str(p["stufen"][stufe - 1]["text"]))], 5.0)
 	spiel._notiere(eintrag)
 	karte.queue_redraw()
 	return true
@@ -789,7 +789,7 @@ func _pp_neben_auf(z: Vector2i, pfad: String) -> bool:
 		return false
 	var preis: int = Werte.kosten_pliplop_neben()[jetzt]
 	if spiel.budget < preis:
-		spiel.melde("Nicht genug Budget.")
+		spiel.melde(tr("Nicht genug Budget."))
 		return false
 	spiel._merke_bezahlt(z, "neben", preis)
 	spiel.budget -= preis
@@ -798,7 +798,7 @@ func _pp_neben_auf(z: Vector2i, pfad: String) -> bool:
 	var leben_vorher := pp_leben_max(z)
 	pp_leben[z] = float(pp_leben.get(z, leben_vorher)) + pp_leben_max(z) - leben_vorher
 	var e: Dictionary = Werte.PLIPLOP_TURM[pfad]
-	spiel.melde("PliPlop 3cK Nebenpfad %s %d: %s" % [e["name"], jetzt + 1, e["neben"][jetzt]["text"]], 5.0)
+	spiel.melde(tr("PliPlop 3cK Nebenpfad %s %d: %s") % [tr(str(e["name"])), jetzt + 1, tr(str(e["neben"][jetzt]["text"]))], 5.0)
 	spiel._notiere({"a": "upgrade", "x": z.x, "y": z.y, "stufe": int(karte.turm_stufe.get(z, 1)), "neben": pfad, "neben_stufe": jetzt + 1,
 		"faehigkeit_neben": "neben:" + pfad})
 	karte.queue_redraw()

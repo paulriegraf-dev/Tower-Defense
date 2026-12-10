@@ -28,10 +28,10 @@ func _ringleiste(g: Vector2) -> void:
 	var neu := ego.anzeige.holo.aktiv()   # Holo-Rahmen, Anordnung und Bilder wie bisher
 	if neu:
 		ego.anzeige.holo.tafel(hinter, "links")
-		ego.anzeige.holo.titel(Vector2(x, y - 14.0), "RINGE", 18)
+		ego.anzeige.holo.titel(Vector2(x, y - 14.0), Sprache.t("RINGE"), 18)
 	else:
 		ego._bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.6))
-		Stil.schreibe(ego._bild, Vector2(x, y - 14.0), "RINGE", 18, Stil.GOLD)
+		Stil.schreibe(ego._bild, Vector2(x, y - 14.0), Sprache.t("RINGE"), 18, Stil.GOLD)
 	for i in 5:
 		var r := Rect2(x, y + i * zeile, breite, zeile - 4.0)
 		var mi := Vector2(r.position.x + 20.0, r.get_center().y)
@@ -41,9 +41,9 @@ func _ringleiste(g: Vector2) -> void:
 			ego._bild.draw_rect(r, Color(farbe, 0.12))
 			if i == f.gewaehlt:
 				ego._bild.draw_rect(r, farbe, false, 2.0)   # aktiv: wirkt auf Brakks Pistolen, [C] setzt sein Feld
-			var zusatz := "St.%d" % f.ring_stufe(ring) + (" · Feld" if f.felder.has(ring) else "")
+			var zusatz := Sprache.t("St.%d") % f.ring_stufe(ring) + (Sprache.t(" · Feld") if f.felder.has(ring) else "")
 			if ring == "bollwerk" and ego.wall.schild_rest() > 0.0:
-				zusatz = "Schild %d s · " % ceili(ego.wall.schild_rest()) + zusatz   # Abklingzeit des Notschilds
+				zusatz = Sprache.t("Schild %d s · ") % ceili(ego.wall.schild_rest()) + zusatz   # Abklingzeit des Notschilds
 			Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(zusatz, 14), r.get_center().y), zusatz, 14, farbe)
 			var hell := 1.0 if i == f.gewaehlt or not ego.hand.da() else 0.7   # aktiv leuchtet, die übrigen glimmen
 			if gross:
@@ -51,15 +51,15 @@ func _ringleiste(g: Vector2) -> void:
 			else:
 				ego._male_ring(ego._bild, mi, 13.0, ring, hell)
 			if not test_ohne_namen:
-				Stil.schreibe(ego._bild, Vector2(r.position.x + 42.0, r.get_center().y), str(BrakkFortschritt.RINGE[ring]["name"]), 16 if gross and neu else 18, farbe)
+				Stil.schreibe(ego._bild, Vector2(r.position.x + 42.0, r.get_center().y), Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), 16 if gross and neu else 18, farbe)
 		elif i < f.finger():
 			ego._bild.draw_arc(mi, 9.0, 0.0, TAU, 20, Stil.TEXT_BLASS, 1.5)
-			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), "frei – Terminal", 16, Stil.TEXT_BLASS)
+			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), Sprache.t("frei – Terminal"), 16, Stil.TEXT_BLASS)
 		else:
 			ego._bild.draw_arc(mi, 9.0, 0.0, TAU, 20, Color(0.3, 0.32, 0.36), 1.5)
-			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), "ab Stufe %d" % int(BrakkFortschritt.FINGER_AB[i]), 16, Color(0.4, 0.42, 0.47))
+			Stil.schreibe(ego._bild, Vector2(r.position.x + 40.0, r.get_center().y), Sprache.t("ab Stufe %d") % int(BrakkFortschritt.FINGER_AB[i]), 16, Color(0.4, 0.42, 0.47))
 	if not f.ringe.is_empty():
-		var fuss := "Mausrad: aktiver Ring" if ego.spiel.order24 != null else "Mausrad: aktiver Ring · [C] Feld (Bauphase)"
+		var fuss := Sprache.t("Mausrad: aktiver Ring") if ego.spiel.order24 != null else Sprache.t("Mausrad: aktiver Ring · [C] Feld (Bauphase)")
 		var fx := minf(x, hinter.end.x - Stil.breite(fuss, 14)) if neu else x   # bei 1080p nicht über den Rand
 		Stil.schreibe(ego._bild, Vector2(fx, hinter.end.y + 12.0), fuss, 14, Stil.TEXT_BLASS)
 	if neu and ego.spiel.order24 == null:
@@ -126,7 +126,8 @@ func _kaufe(ring: String) -> void:
 		ego.spiel.melde(grund, 2.5)
 	else:
 		var st := ego.brakk.fortschritt.ring_stufe(ring)
-		ego.spiel.melde(("%s angesteckt." if st == 1 else "%s auf Stufe " + str(st) + ".") % str(BrakkFortschritt.RINGE[ring]["name"]), 2.5)
+		var name := Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"]))
+		ego.spiel.melde(Sprache.t("%s angesteckt.") % name if st == 1 else Sprache.t("%s auf Stufe %d.") % [name, st], 2.5)
 
 ## Irrtürmer – Kauf in den gewählten Satz (Held oder PliPlop), Ausbau und Verkauf je Stelle.
 var _kauf_satz := "held"
@@ -134,7 +135,7 @@ var _kauf_satz := "held"
 
 func _kaufe_satz(ring: String) -> void:
 	var grund := ego.brakk.fortschritt.kaufe_in(_kauf_satz, ring, ego.spiel)
-	ego.spiel.melde(grund if grund != "" else "%s für %s." % [str(BrakkFortschritt.RINGE[ring]["name"]), "den Irrtürmer" if _kauf_satz == "held" else "PliPlop"], 2.5)
+	ego.spiel.melde(grund if grund != "" else (Sprache.t("%s für den Irrtürmer.") if _kauf_satz == "held" else Sprache.t("%s für PliPlop.")) % Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), 2.5)
 
 
 func _baue_satz_aus(satz: String, i: int) -> void:
@@ -176,21 +177,21 @@ func _male_terminal() -> void:
 	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, 0.45))
 	ci.draw_rect(Rect2(o, Vector2(w, h)), Color(0.05, 0.06, 0.1, 0.96))
 	ci.draw_rect(Rect2(o, Vector2(w, h)), EgoModus.LICHT, false, 2.0)
-	Stil.schreibe(ci, o + Vector2(18, 24), "LICHTTERMINAL", 26, EgoModus.LICHT)
+	Stil.schreibe(ci, o + Vector2(18, 24), Sprache.t("LICHTTERMINAL"), 26, EgoModus.LICHT)
 	var irr := f.anfuehrer == "irrtuermer"
-	Stil.schreibe(ci, o + Vector2(230, 24), "Ringe für Hand und PliPlop" if irr else ("Ringe für die Hand von " + Anfuehrer.name(f.anfuehrer) if f.anfuehrer != "brakk" else "Ringe für Brakks linke Hand"), 18, Stil.TEXT_BLASS)
+	Stil.schreibe(ci, o + Vector2(230, 24), Sprache.t("Ringe für Hand und PliPlop") if irr else (Sprache.t("Ringe für die Hand von %s") % Anfuehrer.name(f.anfuehrer) if f.anfuehrer != "brakk" else Sprache.t("Ringe für Brakks linke Hand")), 18, Stil.TEXT_BLASS)
 	var uebung := ego.spiel.tutorial is BrakkTutorial
 	if ego.kit == null or uebung:   # Reiter zum Hilfe-Fenster (8.12.: im Übungsgelände für jeden Helden)
 		# Vorgabe Paul: keine Überlagerungen – unten neben „Schließen“ – oben lagen beim Irrtürmer die Satz-Knöpfe darunter
 		var hb := Rect2(o + Vector2(w - 150.0 - 158.0, h - 44.0), Vector2(150, 30))
 		Stil.holo_feld(ci, hb, hb.has_point(ci.get_local_mouse_position()))
-		Stil.schreibe_mittig(ci, hb.get_center(), ego._t("Hilfe [H]"), 16, Stil.HOLO_TEXT)
+		Stil.schreibe_mittig(ci, hb.get_center(), ego._t(Sprache.t("Hilfe [H]")), 16, Stil.HOLO_TEXT)
 		ego._knoepfe.append([hb, hilfe_auf])
 	if uebung:
 		# Held wählen auch hier – unten links neben „Schließen“ (Ringe und Stufe bleiben)
 		var hx := o.x + 18.0
 		var hy := o.y + h - 44.0
-		Stil.schreibe(ci, Vector2(hx, hy + 15.0), ego._t("Held üben:"), 16, Stil.GOLD)
+		Stil.schreibe(ci, Vector2(hx, hy + 15.0), ego._t(Sprache.t("Held üben:")), 16, Stil.GOLD)
 		hx += 110.0
 		for af: String in ["brakk", "sonde7", "irrtuermer"]:
 			var r := Rect2(hx, hy, 120, 30)
@@ -199,11 +200,11 @@ func _male_terminal() -> void:
 			Stil.schreibe_mittig(ci, r.get_center(), Anfuehrer.name(af), 16, Color.WHITE if an else Stil.HOLO_TEXT)
 			ego._knoepfe.append([r, ego.wechsle_anfuehrer.bind(af)])
 			hx += 128.0
-	var bud := "Budget %d" % int(ego.spiel.budget)
+	var bud := Sprache.t("Budget %d") % int(ego.spiel.budget)
 	Stil.schreibe(ci, o + Vector2(w - 18.0 - Stil.breite(bud, 22), 24), bud, 22, Stil.GOLD)
 	var zu := Rect2(o + Vector2(w - 150.0, h - 44.0), Vector2(132, 30))
 	ci.draw_rect(zu, EgoModus.LICHT, false, 1.5)
-	Stil.schreibe_mittig(ci, zu.get_center(), "Schließen [F]", 16, EgoModus.LICHT)
+	Stil.schreibe_mittig(ci, zu.get_center(), Sprache.t("Schließen [F]"), 16, EgoModus.LICHT)
 	ego._knoepfe.append([zu, _terminal_zu])
 	# links: Finger
 	var lx := o.x + 18.0
@@ -211,7 +212,7 @@ func _male_terminal() -> void:
 	if irr:
 		_terminal_saetze(ci, lx, ly)   # zwei Sätze zu je vier Ringen
 	else:
-		Stil.schreibe(ci, Vector2(lx, ly), ("Brakks Finger (Stufe %d)" % f.stufe) if f.anfuehrer == "brakk" else ("Ringe von %s (Stufe %d)" % [Anfuehrer.name(f.anfuehrer), f.stufe]), 18, Stil.GOLD)   # Name des Helden
+		Stil.schreibe(ci, Vector2(lx, ly), (Sprache.t("Brakks Finger (Stufe %d)") % f.stufe) if f.anfuehrer == "brakk" else (Sprache.t("Ringe von %s (Stufe %d)") % [Anfuehrer.name(f.anfuehrer), f.stufe]), 18, Stil.GOLD)   # Name des Helden
 	for i in (0 if irr else 5):
 		var r := Rect2(lx, ly + 18.0 + i * 62.0, 270.0, 56.0)
 		ci.draw_rect(r, Color(1, 1, 1, 0.04))
@@ -224,26 +225,26 @@ func _male_terminal() -> void:
 				RingBilder.zeichne_liste(ci, ring, mi)   # G7: der ganze Ring wie in der Ringleiste
 			else:
 				ego._male_ring(ci, mi, 20.0, ring)
-			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.position.y + 16.0), str(BrakkFortschritt.RINGE[ring]["name"]), 18, farbe)
+			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.position.y + 16.0), Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), 18, farbe)
 			var vk := Rect2(r.position.x + 56.0, r.position.y + 30.0, 150.0, 22.0)
 			ci.draw_rect(vk, Stil.TEXT_BLASS, false, 1.0)
-			Stil.schreibe_mittig(ci, vk.get_center(), "Verkaufen +%d" % f.erstattung(ring, int(ego.spiel.welle)), 14, Stil.TEXT)
+			Stil.schreibe_mittig(ci, vk.get_center(), Sprache.t("Verkaufen +%d") % f.erstattung(ring, int(ego.spiel.welle)), 14, Stil.TEXT)
 			ego._knoepfe.append([vk, _verkaufe.bind(ring)])
 		elif i < f.finger():
-			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), "frei", 18, Stil.TEXT_BLASS)
+			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), Sprache.t("frei", "ring"), 18, Stil.TEXT_BLASS)
 		else:
-			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), "ab Stufe %d" % int(BrakkFortschritt.FINGER_AB[i]), 18, Color(0.4, 0.42, 0.47))
-	var erklaerung := "Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe."
+			Stil.schreibe(ci, Vector2(r.position.x + 56.0, r.get_center().y), Sprache.t("ab Stufe %d") % int(BrakkFortschritt.FINGER_AB[i]), 18, Color(0.4, 0.42, 0.47))
+	var erklaerung := Sprache.t("Alle getragenen Ringe stärken Brakks Pistolen. Der aktive Ring (Mausrad) bestimmt die Fähigkeiten; [C] setzt in der Bauphase sein Feld (2×2) – Fabriken darin bauen seine Truppe.")
 	if irr:
-		erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] Holotor mit dem Ring der Hand, [C] setzt das Feld."   # kürzer, Holotor statt Ringtausch
+		erklaerung = Sprache.t("Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt (wirkt doppelt). Alle Ringe eines Satzes wirken; der aktive des PliPlop wählt seinen Pfad. Klick: aktiv, [V] Holotor mit dem Ring der Hand, [C] setzt das Feld.")   # kürzer, Holotor statt Ringtausch
 	elif f.anfuehrer == "sonde7":
-		erklaerung = "Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2)."
+		erklaerung = Sprache.t("Der aktive Ring (Mausrad) färbt Farblaser und Energiebündel und die Treffer der Zielerfassung; gerufene Waffen bekommen nur sein Geschossbild. [C] setzt in der Bauphase sein Feld (2×2).")
 	# was gerade zusammenwirkt (Familienbonus, Signatur, Paare) – Erklärung in der Übersicht [I]
 	var syn := RingSynergie.aktive(f)
 	if not syn.is_empty():
 		if irr:
-			erklaerung = "Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] Holotor, [C] setzt das Feld."   # kürzer, damit die Zeile Platz hat
-		erklaerung = "Wirkt zusammen: %s. " % ", ".join(syn) + erklaerung
+			erklaerung = Sprache.t("Je 4 Ringe für Irrtürmer und PliPlop, auch doppelt. Klick: aktiv, [V] Holotor, [C] setzt das Feld.")   # kürzer, damit die Zeile Platz hat
+		erklaerung = Sprache.t("Wirkt zusammen: %s. ") % ", ".join(PackedStringArray(syn.map(func(s: String) -> String: return Sprache.t(s)))) + erklaerung
 	# bis über die untere Knopfreihe (Übungsgelände: „Held üben“), die Schrift wird notfalls kleiner
 	var ey := ly + (392.0 if irr else 340.0)
 	Stil.absatz_passend(ci, Vector2(lx, ey), erklaerung, 270.0, o.y + h - (52.0 if uebung else 10.0) - ey, 14, Stil.TEXT_BLASS)
@@ -255,7 +256,7 @@ func _male_terminal() -> void:
 			var an := _kauf_satz == satz
 			ci.draw_rect(kr, Color(Stil.GOLD, 0.2) if an else Color(0, 0, 0, 0.2))
 			ci.draw_rect(kr, Stil.GOLD if an else Stil.TEXT_BLASS, false, 2.0 if an else 1.0)
-			Stil.schreibe_mittig(ci, kr.get_center(), ("für Irrtürmer" if k == 0 else "für PliPlop"), 15, Stil.GOLD if an else Stil.TEXT_BLASS)
+			Stil.schreibe_mittig(ci, kr.get_center(), (Sprache.t("für Irrtürmer") if k == 0 else Sprache.t("für PliPlop")), 15, Stil.GOLD if an else Stil.TEXT_BLASS)
 			ego._knoepfe.append([kr, func() -> void: _kauf_satz = satz])
 	# rechts: alle Ringe
 	var rx := o.x + 310.0
@@ -265,7 +266,7 @@ func _male_terminal() -> void:
 	# Kauf-Knopf; zu lange werden kleiner (bis 12) bzw. gekürzt
 	var name_b := 0.0
 	for ring: String in BrakkFortschritt.RINGE:
-		name_b = maxf(name_b, Stil.breite(str(BrakkFortschritt.RINGE[ring]["name"]), 18))
+		name_b = maxf(name_b, Stil.breite(Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), 18))
 	var tx := minf(200.0, 52.0 + name_b + 14.0)
 	var tw := rw - tx - 130.0 - 10.0   # (ohne „Brakk:“/„Held:“ vorn – die Kopfzeile sagt, wessen Hand; darunter „Feld:“)
 	var i2 := 0
@@ -278,17 +279,17 @@ func _male_terminal() -> void:
 			RingBilder.zeichne_liste(ci, ring, Vector2(r.position.x + 24.0, r.get_center().y))   # G7: der ganze Ring wie in der Ringleiste
 		else:
 			ego._male_ring(ci, Vector2(r.position.x + 26.0, r.get_center().y), minf(20.0, zh * 0.34), ring)
-		Stil.schreibe(ci, Vector2(r.position.x + 52.0, r.position.y + zh * 0.22), str(d["name"]), 18, farbe)
+		Stil.schreibe(ci, Vector2(r.position.x + 52.0, r.position.y + zh * 0.22), Sprache.t(str(d["name"])), 18, farbe)
 		var st := f.ring_stufe(ring)
 		# zeigt die Stufe, die man als Nächstes bekommt (gekauft: die nächste, auf Stufe 3 diese) – Brakk UND Feld
 		var zeig := 1 if irr else mini(3, st + 1)   # Irrtürmer kauft immer Stufe 1
-		var vorsatz := ("St. %d – " % zeig) if st < 3 or irr else ""
+		var vorsatz := (Sprache.t("St. %d – ") % zeig) if st < 3 or irr else ""
 		Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.22), vorsatz + BrakkFortschritt.held_text(ring, zeig, f.anfuehrer), tw, 14, Stil.TEXT)
 		if ego.spiel.order24 == null:   # in Befehl 24 gibt es kein Ringfeld (Brakk baut nichts)
-			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), "Feld: " + ego._ring_fabrik_text(ring, zeig), tw, 14, Stil.TEXT_BLASS)
+			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), Sprache.t("Feld: %s") % ego._ring_fabrik_text(ring, zeig), tw, 14, Stil.TEXT_BLASS)
 		elif _myr_feld():   # … außer im Überläufer-Verlauf: dort bestimmt der Ring die Myriaden-Einheit
 			var o24: Order24 = ego.spiel.order24
-			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), "Feld: " + o24.myr_takt_text(str(Order24.MYR_RING.get(ring, "hund")),
+			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), Sprache.t("Feld: %s") % o24.myr_takt_text(str(Order24.MYR_RING.get(ring, "hund")),
 				o24.wf("myr_wert") * (1.0 + o24.wf("myr_ring_stufe") / 100.0 * float(zeig - 1))), tw, 14, Stil.TEXT_BLASS)
 		var kb := Rect2(r.end.x - 130.0, r.get_center().y - 13.0, 122.0, 26.0)
 		if irr:
@@ -297,20 +298,20 @@ func _male_terminal() -> void:
 			var geht1 := int(ego.spiel.budget) >= preis1 and f.satz_ringe(_kauf_satz).size() < BrakkFortschritt.SATZ_MAX
 			ci.draw_rect(kb, Color(Stil.GOLD, 0.15) if geht1 else Color(0, 0, 0, 0.2))
 			ci.draw_rect(kb, Stil.GOLD if geht1 else Stil.TEXT_BLASS, false, 1.5)
-			Stil.schreibe_mittig(ci, kb.get_center(), "Kaufen %d" % preis1, 16, Stil.GOLD if geht1 else Stil.TEXT_BLASS)
+			Stil.schreibe_mittig(ci, kb.get_center(), Sprache.t("Kaufen %d") % preis1, 16, Stil.GOLD if geht1 else Stil.TEXT_BLASS)
 			ego._knoepfe.append([kb, _kaufe_satz.bind(ring)])
 		elif st >= BrakkFortschritt.RING_PREISE.size():
-			Stil.schreibe_mittig(ci, kb.get_center(), "Stufe 3", 16, farbe)
+			Stil.schreibe_mittig(ci, kb.get_center(), Sprache.t("Stufe 3"), 16, farbe)
 		else:
 			var preis := int(BrakkFortschritt.RING_PREISE[st])
 			var geht := int(ego.spiel.budget) >= preis and (st > 0 or f.ringe.size() < f.finger())
 			ci.draw_rect(kb, Color(Stil.GOLD, 0.15) if geht else Color(0, 0, 0, 0.2))
 			ci.draw_rect(kb, Stil.GOLD if geht else Stil.TEXT_BLASS, false, 1.5)
-			var knopf := "Kaufen %d" % preis if st == 0 else "Stufe %d: %d" % [st + 1, preis]
+			var knopf := Sprache.t("Kaufen %d") % preis if st == 0 else Sprache.t("Stufe %d: %d") % [st + 1, preis]
 			Stil.schreibe_mittig(ci, kb.get_center(), knopf, 16, Stil.GOLD if geht else Stil.TEXT_BLASS)
 			ego._knoepfe.append([kb, _kaufe.bind(ring)])
 		if st > 0 and not irr:
-			Stil.schreibe(ci, Vector2(r.position.x + 52.0, r.position.y + zh * 0.6), "St. %d" % st, 14, farbe)
+			Stil.schreibe(ci, Vector2(r.position.x + 52.0, r.position.y + zh * 0.6), Sprache.t("St. %d") % st, 14, farbe)
 		i2 += 1
 
 
@@ -323,12 +324,12 @@ func _terminal_saetze(ci: Control, lx: float, ly: float) -> void:
 		var satz := "held" if si == 0 else "pp"
 		var y0 := ly + si * (zh * float(BrakkFortschritt.SATZ_MAX) + 30.0)
 		var liste := f.satz_ringe(satz)
-		Stil.schreibe(ci, Vector2(lx, y0), ("Irrtürmer (%d/%d)" if si == 0 else "PliPlop (%d/%d)") % [liste.size(), BrakkFortschritt.SATZ_MAX], 18, Stil.GOLD)
+		Stil.schreibe(ci, Vector2(lx, y0), ("Irrtürmer (%d/%d)" if si == 0 else "PliPlop (%d/%d)") % [liste.size(), BrakkFortschritt.SATZ_MAX], 18, Stil.GOLD)   # sprache: fest
 		for i in BrakkFortschritt.SATZ_MAX:
 			var r := Rect2(lx, y0 + 12.0 + i * zh, 270.0, zh - 4.0)
 			ci.draw_rect(r, Color(1, 1, 1, 0.04))
 			if i >= liste.size():
-				Stil.schreibe(ci, Vector2(r.position.x + 40.0, r.get_center().y), "frei", 15, Stil.TEXT_BLASS)
+				Stil.schreibe(ci, Vector2(r.position.x + 40.0, r.get_center().y), Sprache.t("frei", "ring"), 15, Stil.TEXT_BLASS)
 				continue
 			var ring := liste[i]
 			var farbe := ego._ring_farbe(ring)
@@ -338,18 +339,18 @@ func _terminal_saetze(ci: Control, lx: float, ly: float) -> void:
 			ego._male_ring(ci, Vector2(r.position.x + 18.0, r.get_center().y), 12.0, ring)
 			var nr := Rect2(r.position.x + 34.0, r.position.y, 100.0, r.size.y)
 			Stil.schreibe(ci, Vector2(nr.position.x, r.get_center().y - 6.0), EgoModus.ring_kurz(ring), 15, farbe)
-			Stil.schreibe(ci, Vector2(nr.position.x, r.get_center().y + 8.0), "St. %d" % st + (" · aktiv" if i == f.satz_gewaehlt(satz) else ""), 13, Stil.TEXT_BLASS)
+			Stil.schreibe(ci, Vector2(nr.position.x, r.get_center().y + 8.0), Sprache.t("St. %d") % st + (Sprache.t(" · aktiv") if i == f.satz_gewaehlt(satz) else ""), 13, Stil.TEXT_BLASS)
 			ego._knoepfe.append([nr, _waehle_satz.bind(satz, i)])
 			var ab := Rect2(r.position.x + 136.0, r.position.y + 6.0, 62.0, r.size.y - 12.0)
 			if st < BrakkFortschritt.RING_PREISE.size():
 				var preis := int(BrakkFortschritt.RING_PREISE[st])
 				var geht := int(ego.spiel.budget) >= preis
 				ci.draw_rect(ab, Stil.GOLD if geht else Stil.TEXT_BLASS, false, 1.0)
-				Stil.schreibe_mittig(ci, ab.get_center(), "St%d %d" % [st + 1, preis], 13, Stil.GOLD if geht else Stil.TEXT_BLASS)
+				Stil.schreibe_mittig(ci, ab.get_center(), Sprache.t("St%d %d") % [st + 1, preis], 13, Stil.GOLD if geht else Stil.TEXT_BLASS)
 				ego._knoepfe.append([ab, _baue_satz_aus.bind(satz, i)])
 			var vk := Rect2(r.position.x + 202.0, r.position.y + 6.0, 64.0, r.size.y - 12.0)
 			ci.draw_rect(vk, Stil.TEXT_BLASS, false, 1.0)
-			Stil.schreibe_mittig(ci, vk.get_center(), "Verk. %d" % f.satz_erstattung(satz, i, int(ego.spiel.welle)), 13, Stil.TEXT)
+			Stil.schreibe_mittig(ci, vk.get_center(), Sprache.t("Verk. %d") % f.satz_erstattung(satz, i, int(ego.spiel.welle)), 13, Stil.TEXT)
 			ego._knoepfe.append([vk, _verkaufe_satz.bind(satz, i)])
 
 
@@ -376,7 +377,7 @@ func _ring_waehlen(schritt: int) -> void:
 	var f := ego.brakk.fortschritt
 	if f == null or f.ringe.is_empty():
 		if f != null:
-			ego.spiel.melde("Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase).", 2.5)
+			ego.spiel.melde(Sprache.t("Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase)."), 2.5)
 		return
 	ego.hand.wechsel_alt = f.gewaehlt   # der alte Ring verglimmt auf dem Handschuh
 	f.gewaehlt = posmod(f.gewaehlt + schritt, f.ringe.size())
@@ -402,10 +403,10 @@ func _wirf_feld() -> void:
 	if f == null:
 		return
 	if f.ringe.is_empty():
-		ego.spiel.melde("Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase).", 2.5)
+		ego.spiel.melde(Sprache.t("Noch kein Ring – am Lichtterminal der Basis kaufen ([F] an der Basis in der Bauphase)."), 2.5)
 		return
 	if ego.spiel.phase != 0 and not _myr_feld():
-		ego.spiel.melde("Ringfelder setzt du in der Bauphase – in der Welle liegen sie fest.", 2.0)
+		ego.spiel.melde(Sprache.t("Ringfelder setzt du in der Bauphase – in der Welle liegen sie fest."), 2.0)
 		return
 	f.gewaehlt = clampi(f.gewaehlt, 0, f.ringe.size() - 1)
 	_feld_zielt = true
@@ -462,7 +463,7 @@ func _feld_bestaetigen() -> void:
 		return
 	var ecke := _feld_ecke_im_blick()
 	if ecke.x < -90 or _feld_mitte(ecke).distance_to(ego._fuss2d()) > EgoModus.FELD_WEITE * Werte.ZELLE:
-		ego.spiel.melde("Zu weit – das Ringfeld reicht höchstens %d Felder weit." % int(EgoModus.FELD_WEITE), 2.0)
+		ego.spiel.melde(Sprache.t("Zu weit – das Ringfeld reicht höchstens %d Felder weit.") % int(EgoModus.FELD_WEITE), 2.0)
 		return
 	var ring := f.ringe[clampi(f.gewaehlt, 0, f.ringe.size() - 1)]
 	f.setze_feld(ring, ecke)
@@ -475,9 +476,9 @@ func _feld_bestaetigen() -> void:
 		var o: Order24 = ego.spiel.order24
 		var typ := str(Order24.MYR_RING.get(ring, "hund"))
 		var wert: float = o.wf("myr_wert") * (1.0 + o.wf("myr_ring_stufe") / 100.0 * float(maxi(0, f.ring_stufe(ring) - 1)))
-		ego.spiel.melde("%s: %d/4 Myriaden-Fabriken im Feld – jede baut %s." % [str(BrakkFortschritt.RINGE[ring]["name"]), _feld_fabriken(ecke).size(), o.myr_takt_text(typ, wert)], 4.0)
+		ego.spiel.melde(Sprache.t("%s: %d/4 Myriaden-Fabriken im Feld – jede baut %s.") % [Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), _feld_fabriken(ecke).size(), o.myr_takt_text(typ, wert)], 4.0)
 		return
-	ego.spiel.melde("%s: %d/4 Fabriken im Feld bauen %s." % [str(BrakkFortschritt.RINGE[ring]["name"]), _feld_fabriken(ecke).size(), ego._ring_fabrik_text(ring, f.ring_stufe(ring))], 3.0)
+	ego.spiel.melde(Sprache.t("%s: %d/4 Fabriken im Feld bauen %s.") % [Sprache.t(str(BrakkFortschritt.RINGE[ring]["name"])), _feld_fabriken(ecke).size(), ego._ring_fabrik_text(ring, f.ring_stufe(ring))], 3.0)
 
 
 func _leucht_mat(farbe: Color, alpha: float) -> StandardMaterial3D:
@@ -520,7 +521,7 @@ func _baue_feld(ring: String, farbe: Color, vorschau: bool) -> Node3D:
 				[Vector3(0.12, 0.05, s), Vector3(-h - 0.1, 0.025, 0)], [Vector3(0.12, 0.05, s), Vector3(h + 0.1, 0.025, 0)]]:
 			_kasten(seite[0], pm, seite[1], k)
 		var schwebe := Node3D.new()
-		schwebe.name = "Ring"
+		schwebe.name = "Ring"   # sprache: fest (Knotenname)
 		schwebe.position.y = 0.2
 		k.add_child(schwebe)
 		var bogen := 0.95
@@ -689,7 +690,7 @@ func _zl_beginn() -> void:
 	match _zl_ring:
 		"abpraller":
 			_zl_bereit()
-			ego.spiel.melde("Zeitlupe · Sprungring: Anker, Rolle und Treppe ohne Cooldown.", 2.5)
+			ego.spiel.melde(Sprache.t("Zeitlupe · Sprungring: Anker, Rolle und Treppe ohne Cooldown."), 2.5)
 		"brandfeld":
 			# Rauch im Umkreis löst sich auf, Gegner darin können eine Weile nicht geheilt werden
 			var r := _zl_wert("brandfeld", "radius") * Werte.ZELLE
@@ -701,15 +702,15 @@ func _zl_beginn() -> void:
 				if is_instance_valid(g) and not g._tot and g.position.distance_to(ego._fuss2d()) <= r:
 					g.heilsperre_bis = bis
 			ego.spiel.effekte.welle(ego._fuss2d(), r, farbe, "funk", 0.9)
-			ego.spiel.melde("Zeitlupe · Brandring: Rauch weg, Gegner %s s nicht heilbar." % BrakkFortschritt._zahl(_zl_wert("brandfeld", "sperre")), 2.5)
+			ego.spiel.melde(Sprache.t("Zeitlupe · Brandring: Rauch weg, Gegner %s s nicht heilbar.") % BrakkFortschritt._zahl(_zl_wert("brandfeld", "sperre")), 2.5)
 		"feuerteam":
-			ego.spiel.melde("Zeitlupe · Taktring: Fabriken im Feld ersetzen sofort ihre Truppen.", 2.5)
+			ego.spiel.melde(Sprache.t("Zeitlupe · Taktring: Fabriken im Feld ersetzen sofort ihre Truppen."), 2.5)
 		"laser":
-			ego.spiel.melde("Zeitlupe · Glutstrahlring: keine Überhitzung." if ego.touch == null else "Zeitlupe · Glutstrahlring: schnellere Schüsse.", 2.5)
+			ego.spiel.melde(Sprache.t("Zeitlupe · Glutstrahlring: keine Überhitzung.") if ego.touch == null else Sprache.t("Zeitlupe · Glutstrahlring: schnellere Schüsse."), 2.5)
 		"durchschuss":
 			_klinge_schlag_t = -1.0
 			Ton.spiele(ego.spiel, "klinge", -4.0, 0.0, "tc-arc")
-			ego.spiel.melde("Zeitlupe · Durchschlagring: Ringklinge – Nahkampf!", 2.5)
+			ego.spiel.melde(Sprache.t("Zeitlupe · Durchschlagring: Ringklinge – Nahkampf!"), 2.5)
 
 
 func _zl_weiter(dt: float) -> void:
@@ -756,7 +757,7 @@ func _zl_ende() -> void:
 				ego.spiel.effekte.welle(e.position, Werte.ZELLE * 0.55, ego._licht_farbe(), "heil", 0.8)
 				n += 1
 			if n > 0:
-				ego.spiel.melde("Wallring: %d Truppen mit Schild." % n, 2.0)
+				ego.spiel.melde(Sprache.t("Wallring: %d Truppen mit Schild.") % n, 2.0)
 		"minigun":
 			_zl_sog()
 		"markierung":
