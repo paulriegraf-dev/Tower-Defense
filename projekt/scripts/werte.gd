@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 106   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 107   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -1950,7 +1950,7 @@ static var brakk_hud := "konsole"   # Brakk-HUD am PC – "konsole" (Layout A) o
 static var wand_stil := "tech"     # HD-2D-Mauern: "tech" (Stilprobe), "block" (schlicht) oder "energie" – Taste [M] im Spiel
 static var grafik_gefragt := false # Touchgerät – beim ersten Start einmal nach der Grafik gefragt (HD-2D braucht viel WebGL-Speicher)
 const EINSTELLUNGEN := "user://einstellungen.cfg"
-const SPRACHWAHL_FREI := false   # Sprachwahl im Startmenü auch im Release (Web); im Debug-Build ist sie immer da (sprache.gd)
+const SPRACHWAHL_FREI := true   # Sprachwahl im Startmenü auch im Release (Web); im Debug-Build ist sie immer da (sprache.gd)
 const NEU := "res://assets/neu/"
 
 

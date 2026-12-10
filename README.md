@@ -82,6 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Englisch wählbar: Einstellungen → Sprache (Deutsch bleibt Standard)
 - Paul als kämpfender Held: Münzschnipsen, Schmiergeld, Koffer-Wurf; seinen Laden baut er selbst
 - Elitewellen (Beta) mit Akten, Elite- und Bossrunden, Rundenanzeige mit Elite- und Boss-Marke
 - Neue Bauleiste aus Metall, mit Knopfgefühl, Statuslampe und Radar

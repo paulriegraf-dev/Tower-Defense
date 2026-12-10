@@ -2,7 +2,7 @@ extends SceneTree
 ## Sprachtest (Fahrplan Abschnitt 6.3), headless, ohne Spielstart:
 ##   godot --headless --path . -s werkzeuge/sprache/sprachtest.gd
 ## Prüft: Umschalten de → en → de, Kontext, Mehrzahl, Sprache.komma, gespeicherte Wahl, TD_SPRACHE, Verhalten bei
-## SPRACHWAHL_FREI = false ohne Debug (Eintrag im Startmenü wie vorher), Fehlt-Protokoll. Endet mit Fehlercode 1 bei
+## SPRACHWAHL_FREI = true ohne Debug (Wahl auch in der Web-Version), Fehlt-Protokoll. Endet mit Fehlercode 1 bei
 ## einem Fehler. Schreibt user://einstellungen.cfg um und stellt sie am Ende wieder her (eigenen APPDATA-Ordner nutzen).
 
 var _fehler := 0
@@ -106,16 +106,10 @@ func _alles() -> int:
 	Werte.lade_einstellungen()
 	_gleich(Sprache.wahl, "de", "gespeichert de → de")
 	_schreibe_cfg({})
-	_pruefe(Sprache.skriptlauf, "Skriptlauf (-s) erkannt")
-	_gleich(Sprache.beim_laden("", "en"), "de", "erster Start im Skriptlauf, System Englisch → Deutsch")
-	_gleich(Sprache.beim_laden("en", "en"), "en", "Skriptlauf mit gespeichertem en bleibt en")
+	_gleich(Sprache.beim_laden(""), "de", "erster Start ohne gespeicherte Wahl → Deutsch")
+	_gleich(Sprache.beim_laden("en"), "en", "gespeichertes en bleibt en")
 	Werte.lade_einstellungen()
-	_gleich(Sprache.wahl, "de", "Skriptlauf ohne gespeicherte Wahl lädt Deutsch")
-	Sprache.skriptlauf = false   # Spielstart ohne Skript: Systemsprache
-	_gleich(Sprache.beim_laden("", "de"), "de", "erster Start, System Deutsch")
-	_gleich(Sprache.beim_laden("", "fr"), "en", "erster Start, System Französisch")
-	_gleich(Sprache.beim_laden("", "en"), "en", "erster Start, System Englisch")
-	Sprache.skriptlauf = true
+	_gleich(Sprache.wahl, "de", "ohne gespeicherte Wahl lädt Deutsch")
 
 	print("TD_SPRACHE")
 	_schreibe_cfg({"wahl": "de"})
@@ -144,25 +138,26 @@ func _alles() -> int:
 	_gleich(Sprache.wahl, "de", "zweiter Klick: Deutsch")
 	_gleich(str(_eintrag(m)[0]), "Sprache: Deutsch", "Eintrag wieder deutsch")
 
-	print("SPRACHWAHL_FREI = false, ohne Debug (Web-Version)")
-	_gleich(Werte.SPRACHWAHL_FREI, false, "Werte.SPRACHWAHL_FREI")
+	print("SPRACHWAHL_FREI = true, ohne Debug (Web-Version)")
+	_gleich(Werte.SPRACHWAHL_FREI, true, "Werte.SPRACHWAHL_FREI")
 	Sprache.debug = false
-	_pruefe(not Sprache.sichtbar(), "Sprachwahl unsichtbar")
-	_gleich(Sprache.beim_laden("en", "en"), "de", "gespeichertes en gilt nicht")
-	_gleich(Sprache.beim_laden("", "en"), "de", "englisches System startet deutsch")
+	_pruefe(Sprache.sichtbar(), "Sprachwahl sichtbar")
+	_gleich(Sprache.beim_laden("en"), "en", "gespeichertes en gilt")
+	_gleich(Sprache.beim_laden(""), "de", "erster Start deutsch")
 	_schreibe_cfg({"wahl": "en"})
 	Werte.lade_einstellungen()
-	_gleich(Sprache.wahl, "de", "lade_einstellungen mit gespeichertem en")
-	_schreibe_cfg({})
+	_gleich(Sprache.wahl, "en", "lade_einstellungen mit gespeichertem en")
+	Sprache.setze("de")
 	Werte.speichere_einstellungen()
-	_gleich(_lies_cfg(), "", "speichert keine Sprache (die erste Wahl nach der Freigabe bleibt frei)")
+	_gleich(_lies_cfg(), "de", "speichert die Sprache")
 	m._baue()
 	e = _eintrag(m)
-	_gleich(str(e[0]), "Sprache: Deutsch", "Eintrag wie vorher")
-	_gleich(str(e[2]), "Weitere Sprachen folgen.", "Unterzeile wie vorher")
+	_gleich(str(e[0]), "Sprache: Deutsch", "Eintrag")
+	_gleich(str(e[2]), "Deutsch / English", "Unterzeile")
 	m._sprache()
-	_gleich(Sprache.wahl, "de", "Klick schaltet nicht um")
-	_gleich(m._meldung, "Weitere Sprachen folgen.", "Klick zeigt den Hinweis wie vorher")
+	_gleich(Sprache.wahl, "en", "Klick schaltet auf Englisch")
+	m._sprache()
+	_gleich(Sprache.wahl, "de", "zweiter Klick: Deutsch")
 	m.free()
 	Sprache.debug = OS.is_debug_build()
 

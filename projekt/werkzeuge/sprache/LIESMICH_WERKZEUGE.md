@@ -122,8 +122,8 @@ func ablauf(tour: Tour) -> void:
 
 Prüft Umschalten de → en → de (auch, dass bei Deutsch keine Übersetzung im `TranslationServer` ist), Knöpfe,
 Kontext, Mehrzahl (mit `werkzeuge/sprache/testdaten/mehrzahl.po`), `Sprache.komma`, gespeicherte Wahl und erste Wahl
-nach Systemsprache, `TD_SPRACHE`, `SPRACHWAHL_FREI = false` ohne Debug (Eintrag im Startmenü wie vorher, nichts
-gespeichert) und das Fehlt-Protokoll. Letzte Zeile: `ERGEBNIS: … GRÜN|ROT`.
+(Deutsch), `TD_SPRACHE`, `SPRACHWAHL_FREI = true` ohne Debug (Wahl auch in der Web-Version, wird gespeichert) und das
+Fehlt-Protokoll. Letzte Zeile: `ERGEBNIS: … GRÜN|ROT`.
 
 Bekannt: headless meldet Godot beim Anlegen des Startmenüs viermal `custom_samplers … shader_compiler.cpp` (Bühne,
 Dummy-Grafik). Das ist kein Fehler des Tests.

@@ -72,28 +72,14 @@ static func sichtbar() -> bool:
 	return Werte.SPRACHWAHL_FREI or debug
 
 
-## Läuft Godot mit einem Skript als Hauptschleife (-s / --script, also ein Werkzeug oder Test aus werkzeuge/)?
-## Dann ist die erste Wahl Deutsch, egal welche Systemsprache (Tests vergleichen deutsche Texte). sprachtest.gd setzt das.
-static var skriptlauf := _ist_skriptlauf()
-
-
-static func _ist_skriptlauf() -> bool:
-	for a in OS.get_cmdline_args():
-		if a == "-s" or a.begins_with("--script"):
-			return true
-	return false
-
-
-## Sprache beim Laden der Einstellungen: der gespeicherte Wert, beim ersten Start die Systemsprache
-## (Deutsch → de, sonst en), bei einem Skriptlauf Deutsch. Solange die Wahl unsichtbar ist, immer Deutsch.
-static func beim_laden(gespeichert: String, system: String = OS.get_locale_language()) -> String:
+## Sprache beim Laden der Einstellungen: der gespeicherte Wert, beim ersten Start Deutsch.
+## Solange die Wahl unsichtbar ist, immer Deutsch.
+static func beim_laden(gespeichert: String) -> String:
 	if not sichtbar():
 		return "de"
 	if gespeichert in SPRACHEN:
 		return gespeichert
-	if skriptlauf:
-		return "de"
-	return "de" if system == "de" else "en"
+	return "de"
 
 
 # ------------------------------------------------------------------ Fehlt-Protokoll

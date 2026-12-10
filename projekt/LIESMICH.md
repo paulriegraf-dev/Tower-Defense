@@ -891,12 +891,12 @@ Fahrplan, Glossar und Zuteilung der Dateien: `sprache/FAHRPLAN.md`, `sprache/GLO
   sie mit. `gemeinsam.po` hat die Wörter aus Glossar Abschnitt 4 und 5, die überall vorkommen (nicht doppelt anlegen).
 - **Rückfall-Falle:** Bei Deutsch ist keine Übersetzung im `TranslationServer` (sonst zeigt Godot trotzdem Englisch),
   bei Englisch alle und die Sprache steht auf genau "en". `paul_tafel.gd` erkennt Deutsch daran.
-- Gespeichert in `user://einstellungen.cfg`, `[sprache] wahl`; erster Start: Systemsprache Deutsch → de, sonst en.
+- Gespeichert in `user://einstellungen.cfg`, `[sprache] wahl`; erster Start: Deutsch.
   `TD_SPRACHE=de|en` überschreibt für Testläufe (wie `TD_KARTE`).
 - **Sichtbar** ist die Wahl im Startmenü (Einstellungen → „Sprache“, schaltet Deutsch ↔ English, Menü baut sich neu
   auf) nur im Debug-Build (Start aus dem Editor) oder wenn `Werte.SPRACHWAHL_FREI` an ist. Solange sie unsichtbar ist,
   gilt immer Deutsch, der Eintrag sieht aus wie vorher („Weitere Sprachen folgen.“), und es wird keine Sprache
-  gespeichert. `SPRACHWAHL_FREI` schaltet nur Paul frei. Im Pausenmenü wird nicht umgeschaltet.
+  gespeichert. `SPRACHWAHL_FREI` schaltet nur Paul frei (seit Version 107 an). Im Pausenmenü wird nicht umgeschaltet.
 
 **Regeln fürs Anschließen** (ausführlich: Fahrplan Abschnitt 4 und 5)
 - Erst beim Zeichnen übersetzen. Übersetzter Text wird nie gespeichert, hochgeladen, als Dictionary-Schlüssel oder für
