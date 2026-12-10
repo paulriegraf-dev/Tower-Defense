@@ -55,7 +55,7 @@ const BRAKK_PAUSE_MIN := 0.4
 var spiel: Node
 var plan: Array = []
 var gewaehlt := -1
-var brakk := false              # 10.12.: Szenario im Brakk-Modus – Trupps kommen gebündelt und dichter
+var brakk := false              # Szenario im Brakk-Modus – Trupps kommen gebündelt und dichter
 var _rechtecke: Array = []      # je Trupp sein Kärtchen auf dem Band
 var _zeiten: Array = []         # je Trupp [Start, Sammeln] in Spielsekunden
 var _los: Array = []            # je Trupp [erster, letzter] geht los (Spielsekunden)
@@ -118,7 +118,7 @@ func _flaeche(r: Rect2, malen: Callable) -> Flaeche:
 	return f
 
 
-## 23.11. (Einführung D): Bildschirm-Rechteck (1280×720) eines Rechtecks im Laufband-Raster.
+## Bildschirm-Rechteck (1280×720) eines Rechtecks im Laufband-Raster.
 func bildschirm(r: Rect2) -> Rect2:
 	return get_global_transform() * r
 
@@ -149,8 +149,8 @@ func zeige(neuer_plan: Array) -> void:
 	_neu()
 
 
-var ohne_budget := false        # 18.11.: Szenario-Editor – Wellen ohne Budgetgrenze planen
-var fenster_links := 8.0        # 10.12.: Szenario-Bauer – das Fenster bleibt rechts der Leiste
+var ohne_budget := false        # Szenario-Editor – Wellen ohne Budgetgrenze planen
+var fenster_links := 8.0        # Szenario-Bauer – das Fenster bleibt rechts der Leiste
 
 
 func budget() -> int:
@@ -472,7 +472,7 @@ func _setze_ausgang(wahl: String) -> void:
 	_neu()
 
 
-## 10.12.: Formation des Trupps beim Abmarsch – Kolonne (Standard), dicht (fast gleichzeitig) oder locker.
+## Formation des Trupps beim Abmarsch – Kolonne (Standard), dicht (fast gleichzeitig) oder locker.
 func _setze_formation(wahl: String) -> void:
 	var wunsch := _startzeiten()
 	var t: Dictionary = plan[gewaehlt]
@@ -507,7 +507,7 @@ func _vorlage() -> void:
 	plan.clear()
 	var t := ERSTER_START
 	var erster := true
-	for v: Dictionary in Werte.wellen_plan(spiel.welle)["trupps"]:   # 18.11.: letzte Runde = Gegenangriff
+	for v: Dictionary in Werte.wellen_plan(spiel.welle)["trupps"]:   # letzte Runde = Gegenangriff
 		if int(v.get("jeder", 1)) > 1:
 			continue
 		var neu := {"weg": v["weg"], "typen": (v["typen"] as Array).duplicate(), "pause": float(v.get("pause", 0.0))}
@@ -723,7 +723,7 @@ func _baue_knoepfe() -> void:
 		return
 	var g: Dictionary = plan[gewaehlt]
 	var wurf: bool = g["weg"] == "w"
-	# 10.12. (Paul): kompakt, drei Zeilen, links am Rand (dort beim Myriaden-HQ passiert für die Planung wenig)
+	# kompakt, drei Zeilen, links am Rand (dort beim Myriaden-HQ passiert für die Planung wenig)
 	var pad := 5.0
 	var zeile_h := 12.0
 	var inhalt: Array = []   # [x, y, Text, Aktion, an, aus, Breite] relativ zum Fenster
@@ -804,7 +804,7 @@ func _baue_knoepfe() -> void:
 		_knoepfe.append([Rect2(fx + e[0], fy + e[1] - 5.0, e[6], 10.0), e[3], e[2], e[4], e[5]])
 
 
-## 25.11. (Paul): Rundenleiste beim Phantom-Angriff – er beginnt sichtbar in Runde 8; die Runden davor stehen grau da,
+## Rundenleiste beim Phantom-Angriff – er beginnt sichtbar in Runde 8; die Runden davor stehen grau da,
 ## gespielte kupfern, die laufende hell. Gibt das rechte Ende zurück.
 func _male_rundenleiste(ci: Control, x: float, y: float) -> float:
 	for nr in range(1, Werte.LETZTE_RUNDE + 1):
@@ -840,11 +840,11 @@ func _male_band(ci: Control) -> void:
 	var angriff: bool = not ohne_budget and spiel.phantom_modus == "angriff"
 	x += Stil.titel(ci, Vector2(x, ky), (tr("Taktikplaner · Runde %d von %d") % [spiel.welle, Werte.LETZTE_RUNDE]) if angriff else "Taktikplaner · Runde %d" % spiel.welle, Stil.NORMAL, LICHT) + 10.0
 	if angriff:
-		x = _male_rundenleiste(ci, x, ky) + 10.0   # 25.11.
+		x = _male_rundenleiste(ci, x, ky) + 10.0
 	var rest := budget() - verbraucht()
 	Stil.symbol(ci, "muenze", Vector2(x + 4.0, ky), 1.0, Stil.GOLD)
 	x += 10.0
-	var preis_text := ("Preis %d" % verbraucht()) if ohne_budget else ("%d / %d" % [verbraucht(), budget()])   # 18.11.: Editor ohne Grenze
+	var preis_text := ("Preis %d" % verbraucht()) if ohne_budget else ("%d / %d" % [verbraucht(), budget()])   # Editor ohne Grenze
 	x += Stil.schreibe(ci, Vector2(x, ky), preis_text, Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN) + 6.0
 	if not ohne_budget:
 		var balken := Rect2(Vector2(x, ky - 1.0), Vector2(40, 3))
@@ -1173,7 +1173,7 @@ func _male_figur(ci: CanvasItem, typ: String, fuss: Vector2, hoehe: float, farbe
 
 
 func _draw() -> void:
-	# 10.12.: Linie vom Fenster (links) zum gewählten Kärtchen – durch die Lücke über dem Band
+	# Linie vom Fenster (links) zum gewählten Kärtchen – durch die Lücke über dem Band
 	if gewaehlt >= 0 and gewaehlt < _rechtecke.size() and _fenster.visible:
 		var kx := roundf((_rechtecke[gewaehlt] as Rect2).get_center().x)
 		var unten := _fenster.position.y + _fenster.size.y
@@ -1280,7 +1280,7 @@ func _input(event: InputEvent) -> void:
 			_loesche()
 			get_viewport().set_input_as_handled()
 		elif (k == KEY_LEFT or k == KEY_RIGHT) and gewaehlt >= 0:
-			# 10.12.: Feinschritt mit den Pfeiltasten – halbe Sekunde Echtzeit, mit Umschalt zwei Sekunden
+			# Feinschritt mit den Pfeiltasten – halbe Sekunde Echtzeit, mit Umschalt zwei Sekunden
 			var um := (2.0 if (event as InputEventKey).shift_pressed else RASTER) * (-1.0 if k == KEY_LEFT else 1.0)
 			_schritt(um)
 			get_viewport().set_input_as_handled()
@@ -1411,7 +1411,7 @@ class Nebel extends Node2D:
 		# Truppen des Verteidigers sieht man nur, wo gerade eine eigene Einheit hinsieht (aufgeklärte Felder zeigen nur den Bau)
 		for e in spiel.einheiten:
 			if is_instance_valid(e):
-				e.visible = offen(spiel.karte.zelle_bei(e.position), false) and not (e as Einheit).im_nest()   # 21.11.: Besatzung im MG-Nest bleibt unsichtbar
+				e.visible = offen(spiel.karte.zelle_bei(e.position), false) and not (e as Einheit).im_nest()   # Besatzung im MG-Nest bleibt unsichtbar
 		queue_redraw()
 	## Nebel (16.11. neu): echter Dunst statt Decke. Eine kleine Maske (ein Bildpunkt je Feld, weich gefiltert) sagt, wie
 	## dicht er ist – ungesehen dicht, aufgeklärt (und Checkpoints, Basis) halb, sichtbar frei; ein Shader lässt darüber

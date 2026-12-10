@@ -1,5 +1,5 @@
 class_name BrakkBrand
-## 7.12. (Paul): Brandring – Brakks eigene Brandfelder (jeder N-te Pistolentreffer, RINGE brandfeld "brand_jeder").
+## Brandring – Brakks eigene Brandfelder (jeder N-te Pistolentreffer, RINGE brandfeld "brand_jeder").
 ## Sie liegen in main._braende wie alle Brandfelder, tragen aber an Stelle FELD_MARKE eine Marke (1 = Brakk, 2 = mit Heilsperre).
 ## Deckel: höchstens JE_ZIEL schaden einem Ziel gleichzeitig, höchstens GESAMT liegen (das älteste verlöscht).
 ## Brandfelder von Truppen, Türmen, Lichtsäule und Kits haben keine Marke und bleiben, wie sie sind.

@@ -7,7 +7,7 @@ var _wuerfe: Array = []   # [von, nach, vergangen, dauer, bei_einschlag, art, bi
 var _wolken: Array = []   # [mitte, radius, restzeit, dauer]
 var _spuren: Array = []   # [punkt, restzeit, dauer] – Spur eines Fahnenträgers
 var _strahlen: Array = []  # [von, nach, farbe, restzeit, breite]
-var _lanzen: Array = []    # 1.12. (E6 C): Lanzenstrahl [von, nach, restzeit, breite]
+var _lanzen: Array = []    # Lanzenstrahl [von, nach, restzeit, breite]
 const LANZE_SEK := 0.3
 var _braende: Array = []   # [mitte, radius, restzeit] – Brandfeld eines Plasmawerfers
 var _gele: Array = []      # [mitte, radius, restzeit] – Plasmagel
@@ -19,10 +19,10 @@ var leucht: Array = []
 const BOLZEN_FLUG := 0.16   # Sekunden vom Abschuss bis zum Einschlag
 const BOLZEN_ZIEL := 0.5    # so lange steht das Zielkreuz am Einschlagort (vor und nach dem Einschlag)
 const BATTERIE_FARBE := Color("7fe0ff")
-const KALIBER_FARBE := Color("ffb46a")   # 10.12. (Paul): Batterie-Pfad Kaliber – schwere Ladung glüht orange
-const NACHSCHLAG_FLUG := 0.14            # 10.12.: Feuerwalze – so lange fällt ein Nachschlag von oben
-var bat_drohnen: Array = []   # 10.12.: [Bodenpunkt, Phase] – Spähdrohnen der Batterien (vom Spiel jedes Bild gesetzt)
-var bat_furchen: Array = []   # 10.12.: [Punkt, Rest 0..1, Radius] – Furchen der Feuerwalze (vom Spiel jedes Bild gesetzt)
+const KALIBER_FARBE := Color("ffb46a")   # Batterie-Pfad Kaliber – schwere Ladung glüht orange
+const NACHSCHLAG_FLUG := 0.14            # Feuerwalze – so lange fällt ein Nachschlag von oben
+var bat_drohnen: Array = []   # [Bodenpunkt, Phase] – Spähdrohnen der Batterien (vom Spiel jedes Bild gesetzt)
+var bat_furchen: Array = []   # [Punkt, Rest 0..1, Radius] – Furchen der Feuerwalze (vom Spiel jedes Bild gesetzt)
 var _drohne_tex: Texture2D
 
 
@@ -225,13 +225,13 @@ func _zeichne_ringe() -> void:
 			"funk", "funkturm":
 				var a := 0.85 * (1.0 - k) * minf(1.0, k * 6.0)
 				if str(r[5]) == "funkturm":
-					a *= FUNK_DECKKRAFT   # 02.12. (Paul): Funkturm-Welle gedämpft (die Ego-/Brakk-Funkwellen bleiben)
+					a *= FUNK_DECKKRAFT   # Funkturm-Welle gedämpft (die Ego-/Brakk-Funkwellen bleiben)
 				draw_arc(m, weite, 0.0, TAU, 48, Color(f, a), 4.0)
 				for i in 16:   # gestrichelt wie ein Funksignal
 					var w := TAU * i / 16.0 + k * 0.6
 					draw_arc(m, weite + 9.0, w, w + 0.18, 3, Color(f, a * 0.8), 4.0)
 			"frost":
-				# 17.11.: klarer Frostpuls – eine scharfe Eiskante läuft bis an die Reichweite, darauf acht Eiskristalle,
+				# klarer Frostpuls – eine scharfe Eiskante läuft bis an die Reichweite, darauf acht Eiskristalle,
 				# innen nur ein Hauch (statt vieler Nebelflocken)
 				var a := 1.0 - k
 				draw_circle(m, weite, Color(0.7, 0.9, 1.0, 0.16 * a))
@@ -388,7 +388,7 @@ func _zeichne_frostpuls(m: Vector2, weite: float, k: float, alter: float) -> voi
 	var px := RASTER
 	m = m.snapped(Vector2(px, px))
 	var a := 1.0 if k < 0.55 else clampf(1.0 - (k - 0.55) / 0.45, 0.0, 1.0)
-	a *= 0.8   # 02.12. (Paul): Frostpuls ein wenig zurückgenommen
+	a *= 0.8   # Frostpuls ein wenig zurückgenommen
 	var band := roundf(lerpf(3.0, 1.0, k)) * px
 	_ring_streifen(self, m, weite, weite + px, px, Color(KONTUR, 0.6 * a))
 	_ring_streifen(self, m, weite - px, weite, px, Color(EIS[3], a))
@@ -437,7 +437,7 @@ const FUNK_STELLUNGEN_MAX := 16      # Stellungen, die ein Funkpuls aufleuchten 
 ## über die Scheibe läuft. Erreicht die Kante eine Stellung im Umkreis (`stellungen`: ihre Mitten), leuchtet deren
 ## Rahmen kurz auf; mit Peilsender (`peil`) in Cyan mit einem Visier-Aufblitzen. `hell` (Verstärker): alles eine
 ## Rampenstufe heller. Klassisch wie bisher die dünne Funkwelle in der Turmfarbe.
-const FUNK_DECKKRAFT := 0.55   # 02.12.: Funkwelle der neuen Grafik gedämpft
+const FUNK_DECKKRAFT := 0.55   # Funkwelle der neuen Grafik gedämpft
 
 func funkpuls(mitte: Vector2, radius: float, farbe: Color, stellungen: Array, peil: bool, hell: bool) -> void:
 	welle(mitte, radius, farbe, "funkpuls", 1.5)
@@ -452,7 +452,7 @@ func _zeichne_funkpuls(m: Vector2, weite: float, k: float, r: Array) -> void:
 	var peil: bool = r.size() > 8 and bool(r[7])
 	var hell: bool = r.size() > 8 and bool(r[8])
 	var a := minf(1.0, k * 8.0) * (1.0 if k < 0.6 else clampf(1.0 - (k - 0.6) / 0.4, 0.0, 1.0))
-	a *= FUNK_DECKKRAFT   # 02.12. (Paul): die Welle war zu dominant
+	a *= FUNK_DECKKRAFT   # die Welle war zu dominant
 	var kante: Color = LICHT if hell else VIOLETT[4]
 	var band: Color = VIOLETT[4] if hell else VIOLETT[3]
 	var scan: Color = VIOLETT[4] if hell else VIOLETT[3]
@@ -461,7 +461,7 @@ func _zeichne_funkpuls(m: Vector2, weite: float, k: float, r: Array) -> void:
 	_ring_streifen(self, m, weite - px, weite, px, Color(kante, stark * a))
 	_ring_streifen(self, m, weite - 2.0 * px, weite - px, px, Color(band, 0.95 * stark * a))
 	_ring_streifen(self, m, weite - 6.0 * px, weite - 2.0 * px, px, Color(scan, 0.6 * stark * a), 2)
-	# 02.12. (Paul): die Abtastzeile über die ganze Scheibe ist weg – nur noch der Ring läuft bis an die Reichweite
+	# die Abtastzeile über die ganze Scheibe ist weg – nur noch der Ring läuft bis an die Reichweite
 	for st: Vector2 in stellungen:
 		var d := m.distance_to(st)
 		var z := float(Werte.ZELLE)
@@ -578,7 +578,7 @@ func _zeichne_heilaura(m: Vector2, radius: float, k: float) -> void:
 	_glyphe_px(self, m + Vector2(0, -26.0 - 8.0 * k), KREUZ, {"g": HEIL, "w": LICHT}, 4.0, ka)
 
 
-## 02.12. (Paul): Heilung direkt an der Truppe – ein kleiner grüner Pixelring am Fuß, der sich kurz öffnet und verblasst.
+## Heilung direkt an der Truppe – ein kleiner grüner Pixelring am Fuß, der sich kurz öffnet und verblasst.
 func _zeichne_heilfuss(m: Vector2, radius: float, k: float) -> void:
 	var px := RASTER
 	m = (m + Vector2(0, 10)).snapped(Vector2(px, px))
@@ -1028,7 +1028,7 @@ func _physics_process(_takt: float) -> void:
 
 var _ruhe_rest := 0.0
 
-## 2.12. (Block R): je Bild einmal zeichnen (vorher je Simulationsschritt, bei langsamen Bildern also mehrfach). Bauphase ohne
+## je Bild einmal zeichnen (vorher je Simulationsschritt, bei langsamen Bildern also mehrfach). Bauphase ohne
 ## laufenden Effekt: nur noch viermal je Sekunde, falls sich doch etwas geändert hat.
 func _process(delta: float) -> void:
 	_ruhe_rest -= delta
@@ -1055,7 +1055,7 @@ func spur(punkt: Vector2, dauer: float) -> void:
 
 ## Railgun-Batterie (16.11.): Mündungsblitz, ein heller Bolzen mit Schweif fliegt zum Ziel, dort steht ein Zielkreuz
 ## mit dem echten Wirkungsradius; beim Einschlag Lichtscheibe, Druckring in Trefferweite, Funken und ein kurzes Beben.
-## 10.12. (Paul): `stil` je Pfad – "" Railgun-Bolzen, "k"/"k3" schwere Ladung (dicker, glüht orange, größerer Einschlag),
+## `stil` je Pfad – "" Railgun-Bolzen, "k"/"k3" schwere Ladung (dicker, glüht orange, größerer Einschlag),
 ## "nach" Nachschlag der Feuerwalze (fällt von oben, siehe bat_nachschlag).
 ## `muendung` (10.12., neue 2D-Grafik): Weltpunkt der Rohrmündung – Bolzen und Mündungsfeuer starten dort, das Feuer
 ## reicht über den Rand des Batterie-Bilds hinaus (INF = wie bisher über der Batterie).
@@ -1076,7 +1076,7 @@ func batterie_schuss(von: Vector2, nach: Vector2, radius: float, stil: String = 
 			leuchtschuss(von, h, nach, 8.0, BATTERIE_FARBE, BOLZEN_FLUG, 22.0)
 
 
-## 10.12. (Paul): Feuerwalze – ein Nachschlag fällt senkrecht auf `p` (Einschlag nach NACHSCHLAG_FLUG).
+## Feuerwalze – ein Nachschlag fällt senkrecht auf `p` (Einschlag nach NACHSCHLAG_FLUG).
 func bat_nachschlag(p: Vector2, radius: float) -> void:
 	_bolzen.append([p, p, BOLZEN_FLUG - NACHSCHLAG_FLUG, radius, "nach"])
 	leuchtschuss(p, 190.0, p, 0.0, BATTERIE_FARBE, NACHSCHLAG_FLUG, 14.0)
@@ -1095,12 +1095,12 @@ static func leucht_lage(l: Array, t: float) -> Array:
 
 func _bolzen_einschlag(b: Array) -> void:
 	var m: Vector2 = b[1]
-	var r: float = b[3] * (1.2 if Werte.grafik_neu else 1.0)   # 1.12. (Block E6): neue Grafik größer
+	var r: float = b[3] * (1.2 if Werte.grafik_neu else 1.0)   # neue Grafik größer
 	var stil: String = str(b[4]) if b.size() > 4 else ""
 	var schwer := stil.begins_with("k")
 	welle(m, r, KALIBER_FARBE if schwer else BATTERIE_FARBE, "batterie", 0.55)
 	welle(m, b[3] * 0.55, Color.WHITE, "", 0.25)
-	# 10.12. (Paul): Einschlagbilder je Pfad (PixelFX-Blätter, wenn vorhanden)
+	# Einschlagbilder je Pfad (PixelFX-Blätter, wenn vorhanden)
 	if Werte.grafik_neu and schwer and FX.has("bat_schwer"):
 		fx("bat_schwer", m, r / 60.0 * (1.25 if stil == "k3" else 1.0))
 		wackeln = maxf(wackeln, 5.0 if stil == "k3" else 4.0)
@@ -1150,7 +1150,7 @@ func strahl(von: Vector2, nach: Vector2, farbe: Color, breite: float) -> void:
 	_strahlen.append([von, nach, farbe, 0.09, breite])
 
 
-## 1.12. (E6 C): Lanzenstrahl in der Waffenglut-Rampe (STIL.md: #7a4a2f #d0503a #e8945a #eed7d1) – breiter Glutsaum,
+## Lanzenstrahl in der Waffenglut-Rampe (STIL.md: #7a4a2f #d0503a #e8945a #eed7d1) – breiter Glutsaum,
 ## heller Kern, der in LANZE_SEK schmaler wird und verglimmt, Funken entlang der Linie, Mündungs- und Trefferblitz.
 func lanzenstrahl(von: Vector2, nach: Vector2, breite: float) -> void:
 	_lanzen.append([von, nach, LANZE_SEK, breite])
@@ -1185,7 +1185,7 @@ func _zeichne_lanzen() -> void:
 			draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color("e8945a") if z < 0.4 else Color("eed7d1"), k))
 
 
-## 10.12. (Paul): Spähdrohne der Batterie (Pfad Bodenpersonal) – schwebt über ihrem Bodenpunkt, Schatten darunter,
+## Spähdrohne der Batterie (Pfad Bodenpersonal) – schwebt über ihrem Bodenpunkt, Schatten darunter,
 ## violetter Sichtkreis (so weit darf die Batterie um sie herum schießen).
 func _zeichne_drohnen() -> void:
 	if bat_drohnen.is_empty():
@@ -1218,7 +1218,7 @@ func _zeichne_drohnen() -> void:
 			draw_rect(Rect2(oben - Vector2(2, -2), Vector2(4, 2)), Color("7fe0ff"))
 
 
-## 10.12. (Paul): Furche der Feuerwalze – aufgewühlte dunkle Erde mit verglühenden Funken, in 2-px-Pixeln.
+## Furche der Feuerwalze – aufgewühlte dunkle Erde mit verglühenden Funken, in 2-px-Pixeln.
 func _male_furchen() -> void:
 	for fu: Array in bat_furchen:
 		var m: Vector2 = fu[0]
@@ -1248,12 +1248,12 @@ class BodenEbene extends Node2D:
 			malen.call()
 
 var _boden: BodenEbene
-var _feuer: BodenFeuer      # 2.12. (Block R): Flammenteppich und Plasmagel als Shader (bodenfeuer.gd), über der Bodenebene
+var _feuer: BodenFeuer      # Flammenteppich und Plasmagel als Shader (bodenfeuer.gd), über der Bodenebene
 var _gel: BodenFeuer
-var _plasma: BodenFeuer     # 9.12. (Paul): Plasmaleitung – Pfützen am Boden statt über allem (vorher StufenZeichen)
+var _plasma: BodenFeuer     # Plasmaleitung – Pfützen am Boden statt über allem (vorher StufenZeichen)
 var _eis: BodenFeuer
 var _huelsen: BodenEbene
-## 9.12.: Farbrampen der Plasmaleitungs-Pfützen (wie StufenZeichen.PFUETZE_PINK / _EIS, dunkel → hell)
+## Farbrampen der Plasmaleitungs-Pfützen (wie StufenZeichen.PFUETZE_PINK / _EIS, dunkel → hell)
 const PFUETZE_PINK := [Color("2a1030"), Color("644170"), Color("8a3a7e"), Color("b0479a"), Color("ff6ad5"), Color("eed7d1")]
 const PFUETZE_EIS := [Color("12303a"), Color("3f7c86"), Color("5a98a2"), Color("74b3bb"), Color("bfefff"), Color("e5e8e7")]
 
@@ -1310,7 +1310,7 @@ func _male_boden() -> void:
 	for b in _gele:
 		_zeichne_gel(b[0], b[1], b[2], jetzt, float(b[3]) if b.size() > 3 else Werte.PLASMAGEL_SEK)
 	_gel.setze(_gelteppich, _karte(), jetzt)
-	# 9.12. (Paul): Pfützen der Plasmaleitung (Turmsynergie) liegen am Boden wie Gel und Brand – unter Mauern,
+	# Pfützen der Plasmaleitung (Turmsynergie) liegen am Boden wie Gel und Brand – unter Mauern,
 	# Figuren und Türmen, Wall- und Baufelder bleiben frei
 	var pink: Array = []
 	var eis: Array = []
@@ -1328,7 +1328,7 @@ func _male_boden() -> void:
 func _male_huelsen() -> void:
 	var sp := get_parent()
 	if sp != null and sp.has_method("mg_huelsen_punkte"):
-		# 20.11. (Paul): MG-Stellung, Hülsenregen – liegende Hülsen als kleine goldene Stäbchen
+		# MG-Stellung, Hülsenregen – liegende Hülsen als kleine goldene Stäbchen
 		for p: Vector2 in sp.mg_huelsen_punkte():
 			var q := p.round()
 			_huelsen.draw_rect(Rect2(q + Vector2(-3, -1), Vector2(6, 3)), Color("6b4a12"))
@@ -1398,7 +1398,7 @@ func _kreis(m: Vector2, r: float, n: int = 28) -> PackedVector2Array:
 ## Neue Grafik (1.12., E6 Paket B, Paul): Pixel-Flammenteppich ohne Ring – die Flammen füllen den Wirkungsbereich selbst
 ## (_flammenteppich), der Rand franst aus und endet am Radius; überlappende Felder werden eine Feuerfläche.
 func _zeichne_brand(m: Vector2, r: float, rest: float, t: float, dauer: float = Werte.BRANDFELD_SEK) -> void:
-	var alter := dauer - rest   # 9.12.: Dauer je Feld (Brakk-Modus-Pfützen halten länger)
+	var alter := dauer - rest   # Dauer je Feld (Brakk-Modus-Pfützen halten länger)
 	var a := clampf(alter / 0.15, 0.0, 1.0) * clampf(rest / 0.6, 0.0, 1.0)
 	if Werte.grafik_neu:
 		_flammenteppich(m, r * lerpf(0.55, 1.0, clampf(alter / 0.2, 0.0, 1.0)), a, t)
@@ -1616,7 +1616,7 @@ func _draw() -> void:
 # --- Neue Grafik: PixelFX-Effekte als Bildfolgen (16.11.) -------------------------------------
 # Name -> [Datei, Bildbreite, Bildhöhe, Bilder, Spalten, Anker x, Anker y, Bilder je Sekunde, Schleife, höchstens Bilder]
 # Ein Pixel im Blatt = 2 Bildpunkte im Spiel (wie die Truppen); `groesse` skaliert zusätzlich.
-# 19.11.: Optional [10] = Teiler – das Blatt liegt in 1/Teiler Auflösung vor und wird so viel größer gezeichnet (Maße und
+# Optional [10] = Teiler – das Blatt liegt in 1/Teiler Auflösung vor und wird so viel größer gezeichnet (Maße und
 # Anker in Blattpixeln). Rauch, Sprengung und Gegner-Tod sind halbiert: zusammen ~23 MB weniger Grafikspeicher (Handy).
 const FX := {
 	"muendung": ["muendung", 96, 72, 55, 7, 44, 40, 30, false, 18],
@@ -1631,9 +1631,9 @@ const FX := {
 	"spreng": ["spreng", 130, 120, 55, 8, 65, 103, 15, false, 0, 2],
 	"heil": ["heil", 256, 136, 45, 5, 128, 104, 15, false, 0],
 	"rauch": ["rauch", 130, 88, 61, 7, 65, 78, 12, false, 0, 2],
-	"staub": ["staub", 128, 88, 28, 5, 64, 72, 30, false, 0],   # 1.12. (Block E6): pixelfx impacts/blunt-hit in Erdtönen, auf palette.png reduziert
-	"bat_schwer": ["bat_schwer", 72, 64, 16, 4, 36, 52, 24, false, 0],   # 10.12. (Paul): Batterie Kaliber – Feuerball, Druckring, Splitter, Rauch
-	"bat_klein": ["bat_klein", 48, 44, 12, 4, 24, 36, 24, false, 0],     # 10.12.: Batterie – Railgun-Einschlag und Nachschlag der Feuerwalze
+	"staub": ["staub", 128, 88, 28, 5, 64, 72, 30, false, 0],   # pixelfx impacts/blunt-hit in Erdtönen, auf palette.png reduziert
+	"bat_schwer": ["bat_schwer", 72, 64, 16, 4, 36, 52, 24, false, 0],   # Batterie Kaliber – Feuerball, Druckring, Splitter, Rauch
+	"bat_klein": ["bat_klein", 48, 44, 12, 4, 24, 36, 24, false, 0],     # Batterie – Railgun-Einschlag und Nachschlag der Feuerwalze
 }
 var _fx_blaetter := {}
 var _fx: Array = []        # {"n", "pos", "t", "gr", "flip", "rot"} – einmalige Effekte
@@ -1676,7 +1676,7 @@ func neu_schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String = "") ->
 			fx("treffer_c", nach, 0.45, links)
 
 
-## 1.12. (E6, Paul): Schuss einer Truppe mit Stufe-2-Wahl – Geschoss, Mündung und Treffer in ihrer Kennfarbe (Wucht orange,
+## Schuss einer Truppe mit Stufe-2-Wahl – Geschoss, Mündung und Treffer in ihrer Kennfarbe (Wucht orange,
 ## Takt cyan, Stellung violett, Verbund stahl; STIL.md 8). Der Technogunner schießt dann Leuchtspur statt einer Linie.
 func _kenn_schuss(von: Vector2, nach: Vector2, farbe: Color, kenn: String, links: bool) -> void:
 	match farbe.to_html(false):
@@ -1720,7 +1720,7 @@ func _fx_blatt_kenn(n: String, kenn: String) -> Texture2D:
 	return _fx_kenn[schluessel]
 
 
-## 1.12. (Block E6): dunkler, mittlerer und heller Ton einer Turmart aus ihrer Farbe (TURMARTEN.farbe), je auf die
+## dunkler, mittlerer und heller Ton einer Turmart aus ihrer Farbe (TURMARTEN.farbe), je auf die
 ## nächste Farbe aus palette.png gesetzt (STIL.md). Einmal je Turmart berechnet.
 static var _turm_toene := {}
 static var _palette: Array[Color] = []

@@ -1,6 +1,6 @@
 class_name EgoKit
 extends RefCounted
-## 20.11.: Schritt 6b – Grundgerüst für das Kit eines Anführers im Brakk-Mode (außer Brakk, der bleibt in ego_modus.gd).
+## Grundgerüst für das Kit eines Anführers im Brakk-Mode (außer Brakk, der bleibt in ego_modus.gd).
 ## Die Steuerung liest ego_modus.gd; über die Tastenbelegung (Werte.ANFUEHRER_EGO) kommen hier nur Aktionen an.
 ## Bewegung, Leben, Stufen, Ringe, Respawn und Oberfläche gehören weiter der Ego-Sicht – das Kit hängt sich ein.
 
@@ -32,7 +32,7 @@ func schuss() -> void:
 	pass
 
 
-## 7.12. (Block B3): Kamera – x: Felder höher als die Augenhöhe, y: Grad weniger Sichtfeld (z. B. Cockpit-Visier).
+## Kamera – x: Felder höher als die Augenhöhe, y: Grad weniger Sichtfeld (z. B. Cockpit-Visier).
 func kamera() -> Vector2:
 	return Vector2.ZERO
 
@@ -57,7 +57,7 @@ func male_oben(_g: Vector2) -> void:
 	pass
 
 
-## 20.11. (Nachtrag): Fähigkeiten-Leiste (ego_modus._faehigkeiten) – je Aktion [Rest 0..1, Text darüber, läuft gerade].
+## Fähigkeiten-Leiste (ego_modus._faehigkeiten) – je Aktion [Rest 0..1, Text darüber, läuft gerade].
 func leiste_info(_was: String) -> Array:
 	return [0.0, "", false]
 
@@ -68,7 +68,7 @@ func leiste_farbe() -> Color:
 
 
 ## Hinweis unter dem Fadenkreuz ("" = keiner).
-## 9.12. (Paul): Startpunkt einer Lichtgeste (Treppe, Holotor) – Standard `std` (EgoModus.licht_hand3d).
+## Startpunkt einer Lichtgeste (Treppe, Holotor) – Standard `std` (EgoModus.licht_hand3d).
 func licht_hand3d(std: Vector3) -> Vector3:
 	return std
 
@@ -94,10 +94,10 @@ func ring_wert(ring: String, schluessel: String, std: Variant) -> Variant:
 	var d: Dictionary = BrakkFortschritt.RINGE[ring]["brakk_stufen"][ring_stufe(ring) - 1]
 	if not d.has(schluessel):
 		return std
-	return BrakkFortschritt.verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(ego.brakk.fortschritt, ring))   # 9.12.: Familienbonus
+	return BrakkFortschritt.verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(ego.brakk.fortschritt, ring))   # Familienbonus
 
 
-var _brand_zaehler := {}          # 7.12. (Ringe): Schlüssel -> Treffer seit dem letzten Brandfeld (Brandring "brand_jeder")
+var _brand_zaehler := {}          # Schlüssel -> Treffer seit dem letzten Brandfeld (Brandring "brand_jeder")
 
 
 ## Ring-Effekt bei einem Treffer: Markierung, Bremse, Brand, Sprung – je nach Ring auf seiner Stufe (wie Brakks Ringe).
@@ -118,7 +118,7 @@ func ring_effekt(g: Gegner, schaden: float, ring: String, schluessel: String = "
 	sp.brakk_quelle = "ring"
 	var brand_jeder := int(ring_wert(ring, "brand_jeder", 0))
 	if brand_jeder > 0:
-		var n := int(_brand_zaehler.get(schluessel, 0)) + 1   # 7.12. (Ringe): jeder N-te Treffer statt Zeittakt
+		var n := int(_brand_zaehler.get(schluessel, 0)) + 1   # jeder N-te Treffer statt Zeittakt
 		_brand_zaehler[schluessel] = 0 if n >= brand_jeder else n
 		if n >= brand_jeder:
 			BrakkBrand.lege(sp, g.position, Werte.ZELLE * 0.5, schaden * float(ring_wert(ring, "brand_anteil", 0.2)), bool(ring_wert(ring, "brand_heilsperre", false)))
@@ -147,13 +147,13 @@ func trifft(g: Gegner, schaden: float, quelle: String, ring: String = "") -> voi
 		ego._kill(g)
 
 
-## 7.12. (Block B1): Nach einem Treffer auf den Anführer, vor der Prüfung auf „gefallen“ (BrakkWall.nach_treffer):
+## Nach einem Treffer auf den Anführer, vor der Prüfung auf „gefallen“ (BrakkWall.nach_treffer):
 ## `verlust` = abgezogenes Leben. Das Kit darf `k.leben` wieder anheben (z. B. Schild der Sonde 7).
 func nach_treffer(_k: Kommandant, _verlust: float) -> void:
 	pass
 
 
-## 7.12. (Block B2): eigener Klang `neu` (Pegel in Ton.PEGEL); fehlt die Datei, der bisherige `alt` mit seinem alten
+## eigener Klang `neu` (Pegel in Ton.PEGEL); fehlt die Datei, der bisherige `alt` mit seinem alten
 ## Zusatz-dB `alt_db` – so klingt der Rückfall genau wie vorher.
 func klang(neu: String, alt: String = "", alt_db: float = 0.0, ab: float = 0.0) -> void:
 	if Ton.da(neu):
@@ -162,7 +162,7 @@ func klang(neu: String, alt: String = "", alt_db: float = 0.0, ab: float = 0.0) 
 		Ton.spiele(ego.spiel, alt, alt_db)
 
 
-## 8.12. (Paul): Holo-Ring wie Brakks Hologramm im Startmenü – ein Strahl wächst vom Emitter `von` zum Punkt `zu`, dort
+## Holo-Ring wie Brakks Hologramm im Startmenü – ein Strahl wächst vom Emitter `von` zum Punkt `zu`, dort
 ## entfaltet sich der Ring (Symbol, zwei kreisende Bahnen, Abtastzeilen, Name). `k` 0..1 = Auf- und Abbau.
 func male_holo_ring(von: Vector2, zu: Vector2, k: float, ring: String, px: float) -> void:
 	if k <= 0.0 or von == Vector2.INF:
@@ -207,7 +207,7 @@ static func _holo_schrift(ci: CanvasItem, p: Vector2, t: String, farbe: Color) -
 	stil.holo = false
 
 
-## 8.12.: Ring-Wechsel erkannt (Mausrad) – seit wann (ms); `idx` = jetzt gewählter Ring des Held-Satzes.
+## Ring-Wechsel erkannt (Mausrad) – seit wann (ms); `idx` = jetzt gewählter Ring des Held-Satzes.
 var _ring_idx := -1
 var _ring_ms := -100000
 
@@ -323,7 +323,7 @@ func glut(g: Gegner, gesamt: float, sek: float) -> void:
 
 
 func glut_weiter(echt: float) -> void:
-	pfuetzen_weiter(echt)   # 9.12.: Pfützen (Ringsynergien)
+	pfuetzen_weiter(echt)   # Pfützen (Ringsynergien)
 	var noch: Array = []
 	for e: Array in _glut:
 		var g: Gegner = e[0]
@@ -366,7 +366,7 @@ func kette(g: Gegner, n: int, schaden: float) -> void:
 
 
 # ------------------------------------------------------------------ Ringsynergien (9.12.)
-# 9.12. (Paul: Ringvorschlag freigegeben): Grundangriff je Ring (Werte.RING_GRUND), Paare, Signatur, Truppen
+# Grundangriff je Ring (Werte.RING_GRUND), Paare, Signatur, Truppen
 # (Werte.RING_SYNERGIE, RingSynergie) und Pfützen (Gel, Dampf, Teer, Plasma) – gemeinsam für Sonde 7 und Irrtürmer.
 
 var _pfuetzen: Array = []         # {p, r (px), rest, bremse, dps, farbe, puls}
@@ -409,7 +409,7 @@ func signatur() -> bool:
 func pfuetze(p: Vector2, radius_felder: float, sek: float, bremse: float, dps: float = 0.0, farbe: Color = Color("7cf2a8")) -> void:
 	_pfuetzen.append({"p": p, "r": radius_felder * Werte.ZELLE, "rest": sek, "bremse": bremse, "dps": dps, "farbe": farbe, "puls": 1.0e9})
 	ego.spiel.effekte.welle(p, radius_felder * Werte.ZELLE, farbe, "frost" if dps <= 0.0 else "funk", 0.5)
-	# 9.12. (Paul: Bodeneffekte bleiben am Boden): die Lache liegt als Gel bzw. Glut auf der Bodenebene (wie Plasmagel
+	# Vorgabe Paul: Bodeneffekte bleiben am Boden – die Lache liegt als Gel bzw. Glut auf der Bodenebene (wie Plasmagel
 	# und Brandfeld) – kein pulsierender Kreis mehr über allem
 	if dps > 0.0:
 		ego.spiel.effekte.brand(p, radius_felder * Werte.ZELLE, sek)

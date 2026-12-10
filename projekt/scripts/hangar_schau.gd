@@ -1,6 +1,6 @@
 class_name HangarSchau
 extends RefCounted
-## 02.12. (Block N5, Paul): Was sich seit dem letzten Besuch im Hangar geändert hat, zeigt er einmal: Abgänge werden
+## Was sich seit dem letzten Besuch im Hangar geändert hat, zeigt er einmal: Abgänge werden
 ## durchgestrichen (Versetzte gehen an den Rand, Ausgeschaltete verlöschen), Neue treten per Beam ein („NEU GESUCHT“),
 ## Beförderte bekommen ihr Rangabzeichen angeheftet. Die Änderungen ergeben sich aus dem Vergleich von nemesis.json mit dem
 ## Stand des letzten Besuchs (eigene kleine Datei daneben: nemesis_hangar.json); nemesis.json wird nur gelesen. Gibt es noch

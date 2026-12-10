@@ -1,9 +1,9 @@
 class_name WandGrafik
-## 30.11. (Einheiten-Grafik E4): feinere Bilder für Erdwall und Stellung (`wand/<name>_v2.png`, gleiches Design).
+## feinere Bilder für Erdwall und Stellung (`wand/<name>_v2.png`, gleiches Design).
 ## Umschalten mit V2 für den Vorher/Nachher-Vergleich; fehlt ein v2-Bild, gilt das alte.
 
 const V2 := true
-## 9.12. (Paul: Stil A gewählt): Pixeltexturen der Technomauer in `wand/v3/` – je Seite mehrere Varianten, Licht nur an
+## Vorgabe Paul: Stil A gewählt – Pixeltexturen der Technomauer in `wand/v3/` – je Seite mehrere Varianten, Licht nur an
 ## jedem dritten Stück einer Reihe, Pfeiler an den Enden, eigene Front für die Stellung, Wallpanzer in Stil E (Hex).
 const V3 := true
 
@@ -22,7 +22,7 @@ static func toenung(oben: bool) -> Color:
 
 static func pfad(name: String) -> String:
 	if V3 and ResourceLoader.exists(Werte.NEU + "wand/v3/" + name + ".png"):
-		return "wand/v3/" + name + ".png"   # 9.12. (Paul): Technomauer Stil A (PixelLab), Wallpanzer Stil E
+		return "wand/v3/" + name + ".png"   # Technomauer Stil A (PixelLab), Wallpanzer Stil E
 	if V2 and ResourceLoader.exists(Werte.NEU + "wand/" + name + "_v2.png"):
 		return "wand/" + name + "_v2.png"
 	return "wand/" + name + ".png"

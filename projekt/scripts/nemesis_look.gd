@@ -1,6 +1,6 @@
 class_name NemesisLook
 extends RefCounted
-## 25.11. (Paul): Look-Platzhalter der Benannten, bis die Sprite-Varianten da sind. Jede Person hat „look“ 0–9
+## Look-Platzhalter der Benannten, bis die Sprite-Varianten da sind. Jede Person hat „look“ 0–9
 ## (gespeichert): eine Akzentfarbe an Visier und Schulter (Werte.NEMESIS_LOOK_FARBEN) und dazu ein Detail aus Code
 ## (Werte.NEMESIS_LOOK_DETAILS: Narbe, Antenne, Schulterplatte). Gemalt wird direkt in eine Kopie des Truppenblatts –
 ## so gilt es in der Draufsicht, in der Ego-Sicht (mit Umriss) und im Hangar gleich. Namenlose haben keinen Look.
@@ -22,7 +22,7 @@ static func bild(blatt: Texture2D, zelle: int, look: int) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
-	# 9.12. (Paul: „weißer Strich im Gesicht, bewegt sich stark“): die Narbe sitzt in jedem Bild an derselben Stelle des
+	# Vorgabe Paul: „weißer Strich im Gesicht, bewegt sich stark“ – die Narbe sitzt in jedem Bild an derselben Stelle des
 	# Kopfes – Lage einmal im ersten Bild bestimmen (gegen den Kopf-Anker), nicht je Bild aus dem Visier neu raten
 	var narbe := {}
 	for y in range(0, img.get_height() - zelle + 1, zelle):

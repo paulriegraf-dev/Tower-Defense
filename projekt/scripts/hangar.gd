@@ -1,14 +1,14 @@
 class_name Hangar
 extends CanvasLayer
-## 25.11. (Paul): Hangar des Technoclan – die Benannten aus nemesis.json als Figuren in Reihen nach Rang, wie die
+## Hangar des Technoclan – die Benannten aus nemesis.json als Figuren in Reihen nach Rang, wie die
 ## Armee-Ansicht aus „Mordors Schatten“. Vorn Rang 1, dahinter Rang 2 und 3; Rang 4 und der Herausforderer (hat noch
 ## keiner den Titel: der mit der besten Bilanz) stehen auf dem Podest. Versetzte stehen grau am Rand, Ausgeschaltete sind ein leerer
 ## Platz mit Namensschild. Klick oder Pfeiltasten wählen: Die Figur tritt vor, die Kamera fährt heran, rechts die Karte.
 ## Erreichbar aus dem Startmenü und aus dem Bericht. Liest nur – kein Spielzustand wird verändert.
-## 9.12. (Paul): Sonde 7 tritt einmal je Spielstart auf (hangar_sonde.gd) – das Tor hinter dem Podest öffnet sich, sie
+## Sonde 7 tritt einmal je Spielstart auf (hangar_sonde.gd) – das Tor hinter dem Podest öffnet sich, sie
 ## landet oben, die Reihen salutieren. Degradierte (intern „versetzt“) stehen grau am Rand; ein Klick zeigt ihr Infofenster
 ## direkt über ihnen, ohne Kamerafahrt. Requisiten im Stil der Waffenschränke (PixelLab), keine Wartungsdrohne mehr.
-## 02.12. (Block N, Paul): Teile in eigenen Dateien – hangar_tafeln.gd (Steckbrief, Akten, Namen, Stempel), hangar_deko.gd
+## Teile in eigenen Dateien – hangar_tafeln.gd (Steckbrief, Akten, Namen, Stempel), hangar_deko.gd
 ## (Monitore, Bodenlichter, Funken, Drohne), hangar_schau.gd (was sich seit dem letzten Besuch geändert hat). Den Knopf
 ## „Meistgesuchte zurücksetzen“ gibt es nicht mehr (vergessen() bleibt ohne Knopf).
 
@@ -18,7 +18,7 @@ signal zurueckgesetzt
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const LILA := Color("a86bff")
 const ZURUECK := Rect2(14, 330, 78, 18)     # UI-Raster 640×360
-const AKTEN := Rect2(98, 330, 78, 18)       # 02.12. (N6): Befehl-24-Karten aus [I]
+const AKTEN := Rect2(98, 330, 78, 18)       # Befehl-24-Karten aus [I]
 ## Reihen: Tiefe (z), Höhe (Stufe), seitlicher Versatz. 4 = Podest.
 const REIHEN := {1: [1.7, 0.0, 0.0], 2: [-0.9, 0.35, -1.15], 3: [-3.4, 0.7, 1.15], 4: [-6.3, 2.35, 0.0]}
 const PODEST_GROESSE := 1.25                 # wer oben steht, ist etwas größer und gut zu sehen
@@ -30,7 +30,7 @@ const BLICK := Vector3(0.0, 1.75, -2.0)
 const VERSETZT_MAX := 6
 const VERSETZT_GROESSE := 0.74
 const GRAU := Color(0.42, 0.42, 0.48)        # Versetzte
-## 02.12. (N3): Ein Bildpunkt der Figur ist immer eine ganze Zahl Bildschirmpixel groß; in der Nahaufnahme NAH_MAL
+## Ein Bildpunkt der Figur ist immer eine ganze Zahl Bildschirmpixel groß; in der Nahaufnahme NAH_MAL
 ## UI-Pixel (bei 1080p 12 Bildschirmpixel). Der Raum wird in echter Bildschirmauflösung gerendert (bis RENDER_MAX × 720 Zeilen).
 const NAH_MAL := 4
 const NAH := Vector3(2.66, 1.23, 6.81)       # Kamera zur gewählten Figur (sie steht links, rechts ist Platz für die Karte)
@@ -47,11 +47,11 @@ const FIGUR_SHADER := preload("res://scripts/hangar_figur.gdshader")
 const BOSS_BLATT := {"scharfschuetze": NemesisBossScharf.BLATT, "technogunner": NemesisBossGunner.BLATT, "plasmawerfer": NemesisBossPlasma.BLATT}
 
 var figuren: Array = []        # je {"p", "was": "aktiv"|"versetzt", "datum", "reihe", "ort", "ziel", "knoten", "sprite", "hoehe", "phase", "dreh", "winkel"}
-var gaeste: Array = []         # 02.12. (N5): Figuren der Schau, die nicht in der Liste stehen (Ausgeschaltete, gehen gleich ab)
+var gaeste: Array = []         # Figuren der Schau, die nicht in der Liste stehen (Ausgeschaltete, gehen gleich ab)
 var aufstiege: Dictionary = {} # vor dem Öffnen gesetzt (Bericht): Personen-ID -> „befördert“ / „Rang 2 → 3“
 var schau := HangarSchau.new()
 var deko: HangarDeko = null
-var sonde: HangarSonde = null    # 9.12.: Auftritt von Sonde 7
+var sonde: HangarSonde = null    # Auftritt von Sonde 7
 var tor_mitte: MeshInstance3D = null
 var tafeln: HangarTafeln = null
 var akten_offen := false
@@ -127,7 +127,7 @@ func _groesse() -> void:
 	var g := get_viewport().get_visible_rect().size
 	_st = clampf(Stil.skala() / Stil.UI_SKALA, 0.5, RENDER_MAX)
 	var echt := (g * _st).round()
-	if _halter.size != echt:   # 02.12. (N3): echte Bildschirmpixel, kein Hochskalieren des fertigen Bilds
+	if _halter.size != echt:   # echte Bildschirmpixel, kein Hochskalieren des fertigen Bilds
 		_halter.size = echt
 		_halter.scale = g / echt
 		_fang.size = g
@@ -219,7 +219,7 @@ func _raum() -> void:
 	_kasten(Vector3(12.6, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.3, 0.1))
 	_kasten_bild(Vector3(12.0, 0.6, 2.2), Color("221a31"), Vector3(0, 0.3, -3.5), stufe, Vector3.ONE * 1.1, Color(0.7, 0.66, 0.78))
 	_kasten(Vector3(12.0, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.6, -2.4))
-	# 9.12. (Paul): Vorstufen zum Podest – zwei schmale Absätze im Wandstil, jede Kante mit Lichtleiste (cyan wie die
+	# Vorstufen zum Podest – zwei schmale Absätze im Wandstil, jede Kante mit Lichtleiste (cyan wie die
 	# Waffenschränke) und kleinen Warnlichtern; Stirnseiten der unteren Stufen ebenfalls im Wandstil
 	var cyan := Color("6fe3f0")
 	for st: Array in [[12.6, 0.3, 0.1], [12.0, 0.6, -2.4]]:   # Breite, Höhe, Vorderkante z der unteren Stufen
@@ -238,16 +238,16 @@ func _raum() -> void:
 	for seite: float in [-1.0, 1.0]:
 		_kasten(Vector3(0.08, 2.35, 0.08), LILA.darkened(0.2), Vector3(4.2 * seite, 1.175, -5.2))
 		_kasten(Vector3(0.5, 1.2, 0.04), LILA.darkened(0.55), Vector3(2.6 * seite, 1.3, -5.18))   # Banner am Podest
-		for i in 3:   # 9.12.: Lichtsäulen an den Podestecken
+		for i in 3:   # Lichtsäulen an den Podestecken
 			_kasten(Vector3(0.06, 0.5, 0.06), cyan.darkened(0.15 * i), Vector3(4.32 * seite, 0.45 + i * 0.7, -5.12))
 	# Rückwand mit drei Toren
 	_kasten_bild(Vector3(30.0, 9.0, 0.3), Color("120e1c"), Vector3(0, 4.5, -10.0), wand, Vector3.ONE * 3.0, Color(0.55, 0.52, 0.62))
 	var tor := _teil("tor")
-	_kasten(Vector3(5.0, 5.2, 0.06), Color("07040d"), Vector3(0.0, 2.6, -9.9))   # 9.12.: dunkle Halle hinter dem mittleren Tor
+	_kasten(Vector3(5.0, 5.2, 0.06), Color("07040d"), Vector3(0.0, 2.6, -9.9))   # dunkle Halle hinter dem mittleren Tor
 	for x: float in [-7.0, 0.0, 7.0]:
 		var torbild := _kasten_bild(Vector3(5.2, 5.2, 0.1), Color("1d1630"), Vector3(x, 2.6, -9.8), tor, Vector3.ONE * 5.2, Color(0.72, 0.68, 0.8), Vector3(x - 2.6, 0.0, 0.0))
 		if x == 0.0:
-			tor_mitte = torbild   # 9.12.: fährt beim Auftritt von Sonde 7 hoch
+			tor_mitte = torbild   # fährt beim Auftritt von Sonde 7 hoch
 		for i in (0 if tor != null else 6):   # das Torbild hat seine Lamellen selbst
 			_kasten(Vector3(5.0, 0.05, 0.05), Color("2c2247"), Vector3(x, 0.7 + i * 0.8, -9.72))
 		_kasten(Vector3(5.4, 0.12, 0.1), LILA.darkened(0.15), Vector3(x, 5.3, -9.72))
@@ -279,8 +279,8 @@ func _raum() -> void:
 	for seite: float in [-1.0, 1.0]:
 		_requisit("staender", Vector3(7.95 * seite, 0.0, -2.25), 0.034, seite > 0.0)
 		_requisit("staender", Vector3(7.95 * seite, 0.0, -5.75), 0.034, seite > 0.0)
-		_requisit("kartenschrank", Vector3(5.3 * seite, 0.0, -6.7), 0.03, seite > 0.0)   # 9.12.: statt Fernseher
-		_requisit("ruestung", Vector3(7.2 * seite, 0.0, 3.0), 0.032, seite > 0.0)       # 9.12.: Rüstungsschrank statt Kistenstapel
+		_requisit("kartenschrank", Vector3(5.3 * seite, 0.0, -6.7), 0.03, seite > 0.0)   # statt Fernseher
+		_requisit("ruestung", Vector3(7.2 * seite, 0.0, 3.0), 0.032, seite > 0.0)       # Rüstungsschrank statt Kistenstapel
 
 
 # ------------------------------------------------------------------ Besetzung
@@ -364,7 +364,7 @@ static func blatt_von(p: Dictionary) -> Dictionary:
 	var stehen := pfad.get_basename() + "_stehen.png"
 	if ResourceLoader.exists(stehen):
 		aus["stehen"] = NemesisLook.bild(load(stehen) as Texture2D, zelle, look)
-	var salut := pfad.get_basename() + "_salut.png"   # 9.12.: Salut-Bild (PixelLab), wenn Sonde 7 auftritt
+	var salut := pfad.get_basename() + "_salut.png"   # Salut-Bild (PixelLab), wenn Sonde 7 auftritt
 	if ResourceLoader.exists(salut):
 		aus["salut"] = NemesisLook.bild(load(salut) as Texture2D, zelle, look)
 	return aus
@@ -396,7 +396,7 @@ func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3)
 	s.region_rect = Rect2(0, 0, zelle, zelle)
 	s.pixel_size = PIXEL
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	var stoff := ShaderMaterial.new()   # 02.12. (N3): bildschirmparallel, Kontur und Randlicht
+	var stoff := ShaderMaterial.new()   # bildschirmparallel, Kontur und Randlicht
 	stoff.shader = FIGUR_SHADER
 	s.material_override = stoff
 	s.offset = Vector2(0, benutzt.end.y - zelle / 2.0)   # die Füße stehen auf dem Boden
@@ -453,7 +453,7 @@ func waehle(i: int) -> void:
 		var f: Dictionary = figuren[i]
 		f["ziel"] = (f["ort"] as Vector3) + Vector3(0, 0, SCHRITTE)
 		if str(f["was"]) == "versetzt":
-			f["ziel"] = f["ort"]   # 9.12. (Paul): Degradierte treten nicht vor, die Kamera bleibt – das Infofenster steht über ihnen
+			f["ziel"] = f["ort"]   # Degradierte treten nicht vor, die Kamera bleibt – das Infofenster steht über ihnen
 		Ton.spiele(self, "ui-fenster-auf", 0.0, 0.0, "ui-klick")
 		tafeln.karte_auf()
 	else:
@@ -477,7 +477,7 @@ func _sicht() -> void:
 			s.modulate = grund if gewaehlt < 0 or i == gewaehlt else grund.darkened(0.55)
 
 
-## 9.12.: Gewählt ist ein Degradierter – keine Nahaufnahme, keine Kamerafahrt.
+## Gewählt ist ein Degradierter – keine Nahaufnahme, keine Kamerafahrt.
 func _nah_nicht() -> bool:
 	return gewaehlt >= 0 and str((figuren[gewaehlt] as Dictionary)["was"]) == "versetzt"
 
@@ -500,7 +500,7 @@ func _kamera_stellen(anteil: float) -> void:
 	kamera.look_at(_blick, Vector3.UP)
 
 
-## 02.12. (N3): Bildpunktgröße so, dass ein Bildpunkt der Figur am Ende der Kamerafahrt eine ganze Zahl Bildschirmpixel
+## Bildpunktgröße so, dass ein Bildpunkt der Figur am Ende der Kamerafahrt eine ganze Zahl Bildschirmpixel
 ## misst; dazu Kontur (1 UI-Pixel breit), Höhe, Abzeichen und die Farben für den Figuren-Shader.
 func _bild_stellen(f: Dictionary, anteil: float) -> void:
 	var s: Sprite3D = f["sprite"]
@@ -558,7 +558,7 @@ func _process(delta: float) -> void:
 			s.region_rect = Rect2(0, 0, z, z)
 			continue
 		var stehen: Texture2D = f.get("stehen")
-		if bool(f.get("salutiert", false)) and f.get("salut") != null and not geht:   # 9.12.: Salut für Sonde 7
+		if bool(f.get("salutiert", false)) and f.get("salut") != null and not geht:   # Salut für Sonde 7
 			s.texture = f["salut"]
 			s.region_rect = Rect2(0, 0, z, z)
 			s.scale = Vector3.ONE
@@ -604,7 +604,7 @@ func _process(delta: float) -> void:
 	_ui.queue_redraw()
 
 
-## 9.12.: Sonde 7 kommt – wer auf dem Podest steht, tritt zur Seite (die Mitte wird frei).
+## Sonde 7 kommt – wer auf dem Podest steht, tritt zur Seite (die Mitte wird frei).
 func sonde_platz() -> void:
 	var oben: Array = figuren.filter(func(f: Dictionary) -> bool: return int(f["reihe"]) == 4)
 	oben.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["ort"] as Vector3).x < (b["ort"] as Vector3).x)
@@ -617,7 +617,7 @@ func sonde_platz() -> void:
 		f["ziel"] = f["ort"]
 
 
-## 9.12.: Die Reihen vor dem Podest salutieren (an/aus).
+## Die Reihen vor dem Podest salutieren (an/aus).
 func sonde_salut(an: bool) -> void:
 	for f: Dictionary in figuren:
 		f["salutiert"] = an and int(f["reihe"]) in [1, 2, 3]
@@ -687,7 +687,7 @@ func _ui_punkt(punkt: Vector2) -> Vector2:
 
 func klick(punkt: Vector2) -> void:
 	if sonde != null and sonde.laeuft():
-		sonde.ueberspringen()   # 9.12.: Klick überspringt den Auftritt von Sonde 7
+		sonde.ueberspringen()   # Klick überspringt den Auftritt von Sonde 7
 		return
 	var u := _ui_punkt(punkt)
 	if ZURUECK.has_point(u):
@@ -744,7 +744,7 @@ func _eingabe(ereignis: InputEvent) -> void:
 ## Akten zu, dann zurück.
 func taste(code: int) -> void:
 	if sonde != null and sonde.laeuft():
-		sonde.ueberspringen()   # 9.12.: jede Taste überspringt den Auftritt
+		sonde.ueberspringen()   # jede Taste überspringt den Auftritt
 		return
 	if code == KEY_TAB:
 		akten(not akten_offen)
@@ -826,7 +826,7 @@ func _male() -> void:
 	if gewaehlt < 0 and not akten_offen:
 		tafeln.namen()
 		tafeln.stempel()
-		if sonde != null and sonde.steht():   # 9.12.: Namensschild von Sonde 7
+		if sonde != null and sonde.steht():   # Namensschild von Sonde 7
 			var ort := sonde.bild.global_position + Vector3(0, 3.1, 0)
 			if not kamera.is_position_behind(ort):
 				var k := _ui_punkt(kamera.unproject_position(ort) * _halter.scale)
@@ -851,7 +851,7 @@ func _male() -> void:
 
 
 ## Die Zeilen des Steckbriefs: [Beschriftung, Wert]. Stärke und Schwäche nur, wenn Brakk sie erlebt hat, sonst „?“.
-## 02.12. (N2, Paul): ohne „Truppe“ und „Taktik“; der Dienstgrad steht in der Titelzeile.
+## ohne „Truppe“ und „Taktik“; der Dienstgrad steht in der Titelzeile.
 static func karten_zeilen(p: Dictionary) -> Array:
 	var faehig := NemesisFaehigkeiten.von_person(p)
 	var gelernt := NemesisGewohnheiten.von_person(p)
@@ -859,14 +859,14 @@ static func karten_zeilen(p: Dictionary) -> Array:
 		["Bilanz", Nemesis.bilanz_text(p)],
 		["Fähigkeit", " · ".join(PackedStringArray(faehig.map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))) if not faehig.is_empty() else "—"],
 		["Gelernt von dir", " · ".join(PackedStringArray(gelernt.map(func(a: Variant) -> String: return NemesisGewohnheiten.name_von(str(a))))) if not gelernt.is_empty() else "—"],
-		["Spielt wie du", NemesisLernen.duell_text(p) if NemesisLernen.duell_text(p) != "" else "—"],   # 26.11.: der Herausforderer
+		["Spielt wie du", NemesisLernen.duell_text(p) if NemesisLernen.duell_text(p) != "" else "—"],   # der Herausforderer
 		["Stärke", str(Nemesis.STAERKEN.get(str(p.get("staerke", "")), "?")) if bool(p.get("staerke_bekannt", false)) else "?"],
 		["Schwäche", str(Nemesis.SCHWAECHEN.get(str(p.get("schwaeche", "")), "?")) if bool(p.get("schwaeche_bekannt", false)) else "?"],
 		["Titel", Nemesis.titel_text(p) if Nemesis.titel_text(p) != "" else "—"],
 	]
 
 
-## 26.11.: die Zeilen der Karte, dazu „Vergeltung“, sobald er sie einmal gezeigt hat.
+## die Zeilen der Karte, dazu „Vergeltung“, sobald er sie einmal gezeigt hat.
 static func karten_zeilen_alle(p: Dictionary) -> Array:
 	var aus := karten_zeilen(p)
 	if str(p.get("vergeltung", "")) != "":

@@ -58,7 +58,7 @@ func zeige_tafel(conf: Dictionary) -> void:
 	spiel._ende.visible = false
 	spiel._tafel.gesperrt = func() -> bool: return spiel._bestaetigung.visible
 	if spiel.phantom_modus == "angriff":
-		conf["rahmen"] = spiel._F_KUPFER_HELL   # 02.12. (Block I): Phantom-Angriff immer mit Kupfer-Rahmen (Sieg Cyan, Niederlage Rot)
+		conf["rahmen"] = spiel._F_KUPFER_HELL   # Phantom-Angriff immer mit Kupfer-Rahmen (Sieg Cyan, Niederlage Rot)
 	spiel._tafel.zeige(conf)
 
 
@@ -73,20 +73,20 @@ func protokoll_kasten(titel: String, sonst: String) -> Dictionary:
 
 
 
-## 18.11.: Siegbildschirm statt Text auf schwarzem Grund.
+## Siegbildschirm statt Text auf schwarzem Grund.
 func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 	Ton.spiele(spiel, "sieg")
 	var k: Array = []
 	if mit_angriff:
 		k.append(["In die Offensive", spiel._frage_angriff, spiel._F_KUPFER_HELL])
 	if spiel.phantom_modus == "verteidigung":
-		k.append_array(revanche_knoepfe(spiel._F_LEUCHT))   # 25.11.: „Neustart“ hieße hier dasselbe Phantom
+		k.append_array(revanche_knoepfe(spiel._F_LEUCHT))   # „Neustart“ hieße hier dasselbe Phantom
 	else:
 		k.append(["Neustart", spiel._neustart, spiel._F_LEUCHT])
 		k.append(["Startmenü", spiel._zum_menue, spiel._F_TEXT])
 	var conf := {
 		"kicker": ("RUNDE %d  ·  GEGENANGRIFF" % int(info["welle"])) if Werte.ziel() == "gegenangriff" else ("RUNDE %d  ·  %s" % [int(info["welle"]), Werte.ziel_name(Werte.ziel()).to_upper()]), "titel": "SIEG", "titel_farbe": spiel._F_GOLD, "rahmen": spiel._F_LEUCHT,
-		"untertitel": "Das HQ der Myriaden ist zerstört." if Werte.ziel() == "gegenangriff" else "Alle Runden überstanden – die Basis steht.", "effekt": "funken",   # 18.11.: Spielziel
+		"untertitel": "Das HQ der Myriaden ist zerstört." if Werte.ziel() == "gegenangriff" else "Alle Runden überstanden – die Basis steht.", "effekt": "funken",   # Spielziel
 		"kacheln": [
 			{"name": "RUNDEN", "zahl": info["welle"], "max": info["welle"], "farbe": spiel._F_LEUCHT},
 			{"name": "LEBEN", "zahl": info["leben"], "max": info["max_leben"], "farbe": spiel._F_ROT, "symbol": "herz"},
@@ -96,11 +96,11 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 		"zeilen": [str(info["wertung"])] if str(info["wertung"]) != "" else [],
 		"knoepfe": k,
 	}
-	(conf["zeilen"] as Array).append_array(spiel.namhaft.gedenkzeilen())   # 7.12. (Paul 7.12., S2): gefallene Namhafte
+	(conf["zeilen"] as Array).append_array(spiel.namhaft.gedenkzeilen())   # gefallene Namhafte
 	if spiel._phantom_neu:
-		(conf["zeilen"] as Array).append("Phantom-Modus freigeschaltet")   # 21.11. (Paul)
-		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # 2.12. (Block D2): nach dem Siegklang
-	if spiel.patt:   # 25.11.
+		(conf["zeilen"] as Array).append("Phantom-Modus freigeschaltet")
+		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # nach dem Siegklang
+	if spiel.patt:
 		conf["titel"] = tr("RUNDE 20 GEHALTEN")
 		conf["untertitel"] = tr("%d Sekunden lang hat sich nichts mehr bewegt.") % int(Phantom.PATT_SEK)
 		(conf["zeilen"] as Array).push_front(tr("Patt – Verteidigung hat gehalten"))
@@ -109,7 +109,7 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 		if not elo.is_empty():
 			conf["elo"] = elo
 	elif info["phantom"] and not bool(Profil.einstellung("pe_comic", false)):
-		# 23.11. (Einführung B): beim ersten Phantom-Bau ein Mini-Comic – was jetzt mit dem Bau geschieht
+		# beim ersten Phantom-Bau ein Mini-Comic – was jetzt mit dem Bau geschieht
 		Profil.setze_einstellung("pe_comic", true)
 		conf["comic"] = [["wall", "Dein Bau", spiel._F_LEUCHT], ["panzer", "Andere greifen an", spiel._F_KUPFER_HELL], ["buch", "Bericht für dich", spiel._F_GOLD]]
 	zeige_tafel(conf)
@@ -144,7 +144,7 @@ const _TIPPS := {
 const _TIPP_SONST := "Ein Blick in die Schadensliste [Tab] zeigt, welche Fabrik kaum getroffen hat. Dort lohnt sich ein Umbau."
 
 
-## 18.11.: Niederlage – mit Augenzwinkern: abgefangener Funkspruch der Myriaden und ein Tipp von Sonde 7.
+## Niederlage – mit Augenzwinkern: abgefangener Funkspruch der Myriaden und ein Tipp von Sonde 7.
 func zeige_niederlage(vw: String, rekord_vorher: int, besiegt: int) -> void:
 	Ton.spiele(spiel, "niederlage")
 	var meiste := ""
@@ -168,8 +168,8 @@ func zeige_niederlage(vw: String, rekord_vorher: int, besiegt: int) -> void:
 		zeilen.append(vw)
 	var untertitel := ["Die Myriaden sind durch.", "Das war knapp. Also, für die Myriaden nicht.", "Die Basis macht jetzt eine kurze Pause.", "Zurück auf Anfang – diesmal mit Plan."]
 	if not Profil.phantom_frei() and spiel.phantom_modus == "" and spiel.welle >= 10 and not spiel.brakk_modus and not spiel.sandbox and spiel.herausforderung == "" and Werte.ist_hauptkarte():
-		zeilen.append("Hältst du Runde 20, wird dein Bau zum Phantom für andere.")   # 23.11. (Einführung A)
-	zeilen.append_array(spiel.namhaft.gedenkzeilen())   # 7.12. (Paul 7.12., S2): gefallene Namhafte
+		zeilen.append("Hältst du Runde 20, wird dein Bau zum Phantom für andere.")
+	zeilen.append_array(spiel.namhaft.gedenkzeilen())   # gefallene Namhafte
 	var tafel_conf := {
 		"kicker": ("RUNDE %d · ENDLOS" % spiel.welle) if Werte.ziel() == "endlos" else ("RUNDE %d VON %d" % [spiel.welle, Werte.LETZTE_RUNDE]), "titel": "BASIS GEFALLEN" if spiel.leben <= 0 else "CHECKPOINTS VERLOREN", "titel_farbe": spiel._F_ROT, "rahmen": spiel._F_ROT,
 		"untertitel": untertitel[randi() % untertitel.size()], "effekt": "asche", "glitch": true, "wackeln": true,

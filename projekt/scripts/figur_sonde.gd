@@ -1,6 +1,6 @@
 class_name FigurSonde
 extends FigurKit
-## 7.12. (Paul 7.12., Block F1): Sonde 7 als Figur im Normalmodus. Werte (Platzhalter): Werte.FIGUR_SONDE7.
+## Sonde 7 als Figur im Normalmodus. Werte (Platzhalter): Werte.FIGUR_SONDE7.
 ##   Normalwaffe Maschinenpistole: kleine weiß-lila Geschosse.
 ##   [Q] Schrotflinte: eine Zeit lang in festem Takt ein Kegel in Blickrichtung (auf den nächsten Gegner im Kegelweite,
 ##       sonst geradeaus), Schaden und Rückstoß (nicht bei Großen und Eliten). Die Maschinenpistole schweigt so lange.
@@ -57,7 +57,7 @@ func waffe_frei() -> bool:
 func schuss(ziel: Gegner) -> void:
 	var von := muendung()
 	blick = (ziel.position - k.position).normalized()
-	Ton.am_ort(spiel, "sonde_mp_schuss", k.position, "tc-pistol")   # 9.12.: eigene Klänge statt tc-* (wie im Brakk-Modus)
+	Ton.am_ort(spiel, "sonde_mp_schuss", k.position, "tc-pistol")   # eigene Klänge statt tc-* (wie im Brakk-Modus)
 	var dauer := 0.05 + von.distance_to(ziel.position) / 2600.0
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, MP_KERN, dauer, 4.0)
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, MP_FARBE, dauer, 2.0)

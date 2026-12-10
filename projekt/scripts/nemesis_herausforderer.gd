@@ -1,6 +1,6 @@
 class_name NemesisHerausforderer
 extends Node
-## 26.11. (Paul): Befehl 24 – der Herausforderer. Zu Minute 9 und 14 tritt ein Benannter allein gegen Brakk an.
+## Befehl 24 – der Herausforderer. Zu Minute 9 und 14 tritt ein Benannter allein gegen Brakk an.
 ##  - 10 s vorher meldet sich Sonde 7, die Phasenzeile heißt „Herausforderung“, die Musik wird leiser.
 ##  - Solange er steht, ruht der Fahrplan des Technoclan (Wellen, Vorstoß, Eskalation, Überläufer – nur die
 ##    Überlebens-Uhr läuft weiter). Jagdtrupps ziehen sich zu ihren Fabriken zurück, Bodentruppen schießen nicht;
@@ -43,7 +43,7 @@ var _bis_angriff := 2.0
 var _salven := 0
 ## Vergeltung (Punkt 6)
 const VERGELTUNG_UMRISS := Color("b46bff")
-const SAEULE_FARBE := Color("ff3b3b")   # 2.12. (Paul): Lichtsäule der Bosse und ihr Ankündigungskreis rot = Gefahr; Umriss und Tafel bleiben lila
+const SAEULE_FARBE := Color("ff3b3b")   # Lichtsäule der Bosse und ihr Ankündigungskreis rot = Gefahr; Umriss und Tafel bleiben lila
 var vergeltung := {}             # {"art", "ring", "name", "rest"} – leer: gerade keine
 var _vergeltung_in := 12.0
 var marke_rest := 0.0            # Zielring: Brakk ist markiert
@@ -201,7 +201,7 @@ func _auftritt() -> void:
 	if not ist_sonde():
 		nem.einkleiden(e, p)
 	einheit = e
-	# 26.11. (Paul): feste Werte – Rangbonus, „zäh“ und Narben zählen hier nicht
+	# feste Werte – Rangbonus, „zäh“ und Narben zählen hier nicht
 	var k: Kommandant = spiel.kommandant
 	typ = NemesisBoss.fuer("sonde" if ist_sonde() else str(p["art"]), self)   # C2, C3
 	typ.einrichten_figur(e)
@@ -267,7 +267,7 @@ func _auftritt() -> void:
 	p["duell"] = {"abstand": kennwerte["abstand"], "je_min": kennwerte["je_min"], "seite": kennwerte["seite"], "wall": kennwerte["wall"]}   # für die Karte
 	_gefecht_raeumen()
 	_beam_an(e.position)
-	Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # 2.12. (Block D2): die Namenstafel folgt 0,3 s später; 9.12. (Paul): eigener Klang
+	Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # die Namenstafel folgt 0,3 s später; 9.12. (Paul): eigener Klang
 	if ist_sonde():   # C3: ihr eigenes Banner
 		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.name_mit_titel(p), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
 			"rechts": "", "farbe": NemesisBossSonde.CYAN, "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
@@ -637,7 +637,7 @@ func _drohne_aus(sek: float) -> void:
 
 ## Erscheinungsmusik (Platzhalter, bis das Ton-Paket ein eigenes Stück bringt): ein tiefer Drone aus drei Sinustönen,
 ## der in 2 s anschwillt und langsam pulsiert. Lautstärke wie die Musik.
-## 9.12. (Paul: „steht die Bosskampf-Musik schon?“): Gibt es Musik.STUECKE["boss"] (PixelLab-Schleife), läuft das Stück –
+## Vorgabe Paul: „steht die Bosskampf-Musik schon?“ – Gibt es Musik.STUECKE["boss"] (PixelLab-Schleife), läuft das Stück –
 ## mit 2 s Einblenden und weichem Ausblenden; der Drone bleibt nur als Rückfall.
 class Drohne extends AudioStreamPlayer:
 	const RATE := 22050.0
@@ -1028,7 +1028,7 @@ func beginne_angriff(art: String) -> void:
 		schritt_jetzt = {}   # G2-2: eine Reaktion (Schrotstoß) oder ein Test – nicht Teil der Abfolge
 	_aktion = {}
 	_weg.clear()
-	einheit.set_meta("hebt_ab", typ.schwebe() if typ != null else 0.0)   # 9.12.: Sonde 7 fiel sonst für ein Bild auf den Boden
+	einheit.set_meta("hebt_ab", typ.schwebe() if typ != null else 0.0)   # Sonde 7 fiel sonst für ein Bild auf den Boden
 	_letzte.append(art)
 	angriffe_je_art[art] = int(angriffe_je_art.get(art, 0)) + 1   # F5
 	if art == "sturm" and _letzte.size() >= 2 and str(_letzte[-2]) == "sturm" and not zaehlung.is_empty():
@@ -1591,7 +1591,7 @@ func _vergeltung_weiter(dt: float) -> void:
 		lichtsaeule_an()
 
 
-## 27.11. (Paul): Zwischen den beiden Stürmen eines Doppelsturms (Sturm aus der Abfolge, nächster Schritt wieder Sturm)
+## Zwischen den beiden Stürmen eines Doppelsturms (Sturm aus der Abfolge, nächster Schritt wieder Sturm)
 ## beginnt keine Säule – sie folgt nach dem zweiten Sturm (vorher schob sie sich dazwischen, der zweite Sturm entfiel).
 func _doppelsturm_offen() -> bool:
 	return not _letzte.is_empty() and str(_letzte.back()) == "sturm" and str(schritt_jetzt.get("art", "")) == "sturm" and naechste_arten() == ["sturm"]
@@ -1640,7 +1640,7 @@ func _saeule_steht_weiter(dt: float) -> void:
 		treffe_als("saeule", schaden() * Werte.BOSS_SAEULE_JE_SEK * dt, z, false)
 	var bild: Variant = stehende_saeule.get("bild")
 	if k.unverwundbar <= 0.0 and is_instance_valid(bild) and bild is BrakkSaeulenbild and k.position.distance_to(z) <= (EgoModus.SAEULE_RADIUS + Werte.BRAKK_RUMPF) * Werte.ZELLE:
-		(bild as BrakkSaeulenbild).puls()   # 2.12. (Block M2)
+		(bild as BrakkSaeulenbild).puls()
 	if is_instance_valid(bild) and bild is MeshInstance3D:
 		var stoff := (bild as MeshInstance3D).material_override as StandardMaterial3D
 		stoff.albedo_color.a = 0.35 + 0.15 * sin(float(stehende_saeule["rest"]) * 12.0)
@@ -1653,7 +1653,7 @@ func _saeule_weg() -> void:
 		return
 	var bild: Variant = stehende_saeule.get("bild")
 	if is_instance_valid(bild) and bild is BrakkSaeulenbild:
-		(bild as BrakkSaeulenbild).ende()   # 2.12. (Block M2): zerfällt in Funken und räumt sich weg
+		(bild as BrakkSaeulenbild).ende()   # zerfällt in Funken und räumt sich weg
 	if is_instance_valid(bild) and bild is MeshInstance3D:
 		var stoff := (bild as MeshInstance3D).material_override as StandardMaterial3D
 		var tw := (bild as Node).create_tween()
@@ -2073,7 +2073,7 @@ func _saeule_feuer(_k: Kommandant) -> void:
 	var radius := EgoModus.SAEULE_RADIUS * Werte.ZELLE
 	var hd: HdAnsicht = spiel.hd
 	if hd != null and not Touch.ohne_maus():
-		# 2.12. (Block M2): dieselbe Säule wie Brakks [X], in Rot (am Handy wie bisher)
+		# dieselbe Säule wie Brakks [X], in Rot (am Handy wie bisher)
 		var sb := BrakkSaeulenbild.new()
 		sb.selbst = true
 		sb.bauen(SAEULE_FARBE, EgoModus.SAEULE_RADIUS, EgoModus.SAEULE_RADIUS * 0.75, INF)

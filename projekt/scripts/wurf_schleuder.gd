@@ -24,7 +24,7 @@ var bau: Zonenbau   # die Schleuder, die gerade wirft
 var landung := Karte.KEINE
 var sturm_ziel := 0 # Checkpoint, den die Geworfenen stürmen
 var flug_rudel: Array = []   # der Trupp, der gerade geworfen wird
-var stau := 0.0     # 02.12.: Sekunden, die die Welle nur noch auf Würfe wartet, die nicht fliegen
+var stau := 0.0     # Sekunden, die die Welle nur noch auf Würfe wartet, die nicht fliegen
 
 
 ## Phantom-Modus: Der Plan enthält einen Wurf, aber die Wurf-Schleuder steht noch nicht (vor Runde 10) – dann kommt sie jetzt.
@@ -57,7 +57,7 @@ func standorte() -> Array:
 ## Angriff: Der nächste Linksklick auf die Karte setzt das Landefeld dieses Wurf-Trupps.
 func waehle_ziel(trupp: Dictionary) -> void:
 	if spiel.szenario_editor != null:
-		spiel.melde("Im Szenario sucht die Wurf-Schleuder ihr Ziel selbst.", 4.0)   # 18.11.
+		spiel.melde("Im Szenario sucht die Wurf-Schleuder ihr Ziel selbst.", 4.0)
 		return
 	spiel._wurfziel_fuer = trupp
 	spiel._laufband.visible = false
@@ -109,7 +109,7 @@ func tick(delta: float) -> void:
 		if spiel._wurf_schlange.is_empty():
 			stau = 0.0
 			return
-		# 02.12. (Paul, Runde 18/19 „noch 12“): Sicherung gegen ein Patt – kommt sonst nichts mehr (kein Gegner auf dem Feld,
+		# Sicherung gegen ein Patt – kommt sonst nichts mehr (kein Gegner auf dem Feld,
 		# kein Lauf-Trupp, nichts in der Luft) und ist jeder Wurf fällig, aber keiner fliegt, laufen sie nach WURF_STAU_SEK zu Fuß.
 		if gegner.is_empty() and spiel._schlange.is_empty() and spiel._im_flug == 0 and _alle_faellig():
 			stau += delta
@@ -119,10 +119,10 @@ func tick(delta: float) -> void:
 		else:
 			stau = 0.0
 		# Würfe, die auf einen Belagerungsturm warten, obwohl keiner mehr kommt: normal werfen
-		# 9.12. (E2): dasselbe für „bresche“ – kommt kein Sprenger mehr, fliegt der Wurf normal
+		# dasselbe für „bresche“ – kommt kein Sprenger mehr, fliegt der Wurf normal
 		var turm_kommt := false
 		var sprenger_kommt := false
-		var fahne_kommt := false   # 9.12. (E3): „fahne_cp“
+		var fahne_kommt := false   # „fahne_cp“
 		for typen: Array in spiel._schlange:
 			if typen.has("belagerung"):
 				turm_kommt = true
@@ -136,7 +136,7 @@ func tick(delta: float) -> void:
 			if g.rolle == "fahne":
 				fahne_kommt = true
 		for g in gegner:
-			if g.rolle == "belagerung" and not g.vorstoss:   # 25.11. (N6): wer vorrückt, dockt nicht mehr an
+			if g.rolle == "belagerung" and not g.vorstoss:   # wer vorrückt, dockt nicht mehr an
 				turm_kommt = true
 		# der nächste Wurf, der dran ist: sein Auslöser ist erfüllt und genug Lauf-Trupps sind unterwegs
 		var dran := -1
@@ -178,7 +178,7 @@ func tick(delta: float) -> void:
 		if ziel.is_empty():
 			ziel = karte.wurf_landefeld(bau.zelle)
 		if ziel.is_empty():
-			# 02.12.: kein Landefeld in Wurfweite (alles bebaut oder hinter Wällen ganz eingeschlossen, z. B. mit einem Tor
+			# kein Landefeld in Wurfweite (alles bebaut oder hinter Wällen ganz eingeschlossen, z. B. mit einem Tor
 			# zu). Vorher blieb der Trupp für immer in der Schlange und die Runde endete nie. Jetzt läuft er zu Fuß.
 			spiel._wurf_schlange.remove_at(dran)
 			spiel._schlange.append(eintrag["typen"])
@@ -250,7 +250,7 @@ func _landet(zelle: Vector2i, erstes_ziel: int, rudel: Array, typ: String = "hun
 	if feld != Karte.KEINE:
 		var g: Gegner = spiel._neuer_gegner(typ, feld, erstes_ziel)
 		g.geworfen = true
-		g.aufrappeln()   # 16.11.: landet geduckt und richtet sich auf
+		g.aufrappeln()   # landet geduckt und richtet sich auf
 		if OS.get_environment("TD_WURF_LOG") != "":
 			print("LANDUNG R%d t=%.1f  %s auf %s, Ziel: %s" % [spiel.welle, spiel._kampf_sek, typ, feld, "Basis" if erstes_ziel >= karte.checkpoints.size() else "Checkpoint %d" % (erstes_ziel + 1)])
 		g.trupp = rudel

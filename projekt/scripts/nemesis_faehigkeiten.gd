@@ -1,6 +1,6 @@
 class_name NemesisFaehigkeiten
 extends Node
-## 22.11. (Paul, Nemesis Teil 3): Fähigkeiten der Benannten in Befehl 24 – je Truppenart zwei, bei der Beförderung wird
+## Fähigkeiten der Benannten in Befehl 24 – je Truppenart zwei, bei der Beförderung wird
 ## eine gezogen (passend zur Tat), ab Rang NEMESIS_BEIDE_AB hat die Person beide. Jede kündigt sich vorher klar an (Bild,
 ## Ton, Zeile im Namensschild) und lässt sich kontern (Tumble, Sprung, Stellungswechsel, Ladestrahl). Abklingzeit sinkt
 ## je Rang um NEMESIS_CD_JE_RANG. Werte: Werte.NEMESIS_FAEHIGKEITEN.
@@ -45,7 +45,7 @@ var _erklaert := {}
 var _bremse := 1.0
 var _zeit := 0.0
 var _letzte := {}                   # Einheit-ID -> [Fähigkeit, Zeit] (für den Deathscreen)
-var _eroeffnet := {}                # 22.11. (Teil 5): Trupp-Nr -> Zeit der letzten Eröffnung (Markierung, Unterdrückungsfeuer)
+var _eroeffnet := {}                # Trupp-Nr -> Zeit der letzten Eröffnung (Markierung, Unterdrückungsfeuer)
 var _wartet := {}                   # Einheit-ID -> seit wann sie auf eine Eröffnung wartet
 
 
@@ -127,7 +127,7 @@ func weiter(dt: float) -> void:
 			continue
 		var e := o as Einheit
 		if e.has_meta("herausforderer") or (nem.o24.herausforderer != null and nem.o24.herausforderer.sperrt() and not e.in_stellung()):
-			continue   # 26.11.: er hat seine eigenen Angriffe; am Boden ruht in der Herausforderung alles andere
+			continue   # er hat seine eigenen Angriffe; am Boden ruht in der Herausforderung alles andere
 		var p: Dictionary = nem._person_von[id]
 		var fs := von_person(p)
 		if fs.is_empty():
@@ -144,7 +144,7 @@ func weiter(dt: float) -> void:
 		if not auto or z.is_empty() or _sperre > 0.0 or nem.o24.phase() == "flucht":
 			continue
 		for f: String in fs:
-			if f != "markierung" and float(cd.get(f, 0.0)) <= 0.0 and _bereit(e, f, z) and darf_jetzt(e, f, z):   # 22.11. (Teil 5): Zusammenspiel
+			if f != "markierung" and float(cd.get(f, 0.0)) <= 0.0 and _bereit(e, f, z) and darf_jetzt(e, f, z):   # Zusammenspiel
 				ausloesen(e, f)
 				break
 
@@ -171,7 +171,7 @@ func _bereit(e: Einheit, f: String, z: Dictionary) -> bool:
 	return false
 
 
-## 22.11. (Paul, Teil 5): Zusammenspiel im Elitetrupp – erst Markierung oder Unterdrückungsfeuer, dann Sturmlauf bzw.
+## Zusammenspiel im Elitetrupp – erst Markierung oder Unterdrückungsfeuer, dann Sturmlauf bzw.
 ## Durchschuss (hat im Trupp niemand eine Eröffnung oder wartet er schon 8 s, darf er trotzdem), Sperrbrand nur auf
 ## Brakks Rückweg (er läuft von ihm weg).
 func darf_jetzt(e: Einheit, f: String, z: Dictionary) -> bool:
@@ -237,7 +237,7 @@ func ausloesen(e: Einheit, f: String) -> void:
 	s["salve"] = false
 	_sperre = Werte.NEMESIS_FAEHIGKEIT_ABSTAND
 	if f == "unterdrueckung":
-		_eroeffnet[int(nem.o24.jaeger.get(id, -1))] = _zeit   # 22.11. (Teil 5): Eröffnung – der Trupp darf nachsetzen
+		_eroeffnet[int(nem.o24.jaeger.get(id, -1))] = _zeit   # Eröffnung – der Trupp darf nachsetzen
 	_letzte[id] = [f, _zeit]
 	var spiel: Node = nem.spiel
 	var bg: BrakkGeschosse = spiel.brakk_geschosse
@@ -399,7 +399,7 @@ func _markieren(_punkt: Vector2, e: Einheit) -> void:
 	var dauer := w("markierung", "dauer")
 	markiert_rest = dauer
 	if is_instance_valid(e):
-		_eroeffnet[int(nem.o24.jaeger.get(e.get_instance_id(), -1))] = _zeit   # 22.11. (Teil 5): der Trupp darf nachsetzen
+		_eroeffnet[int(nem.o24.jaeger.get(e.get_instance_id(), -1))] = _zeit   # der Trupp darf nachsetzen
 	nem.o24.markiert_bis = nem.o24.zeit + dauer
 	if is_instance_valid(e):
 		_log(e, "markierung", "wirkt")

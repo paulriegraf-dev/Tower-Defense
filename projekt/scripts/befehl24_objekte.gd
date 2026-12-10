@@ -143,7 +143,7 @@ static func beam_klang() -> String:
 
 
 # ------------------------------------------------------------------ Brutschmiede (Myriaden-Fabrik, Überläufer-Verlauf)
-## 7.12. (Paul): EIN Bild für alle Myriaden-Fabriken. Was sie baut, zeigen Ringfarbe und Symbol: Grundbild (bzw. „Tor offen“),
+## EIN Bild für alle Myriaden-Fabriken. Was sie baut, zeigen Ringfarbe und Symbol: Grundbild (bzw. „Tor offen“),
 ## darüber die Leuchtmaske in Teilen – Kern (füllt sich über den Zyklus) und drei Stufenringe, in der Ringfarbe getönt – und
 ## über dem Tor klein das erste Bild des Gegner-Blatts. Größe wie die Fabriken in HD (HdAnsicht.FABRIK_MASSSTAB).
 

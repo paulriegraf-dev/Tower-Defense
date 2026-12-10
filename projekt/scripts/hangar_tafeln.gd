@@ -1,6 +1,6 @@
 class_name HangarTafeln
 extends RefCounted
-## 02.12. (Block N2, N5, N6, Paul): alles, was im Hangar als Hologramm eingeblendet wird – Steckbrief mit Erklärfenster,
+## alles, was im Hangar als Hologramm eingeblendet wird – Steckbrief mit Erklärfenster,
 ## Akten (die Befehl-24-Karten, die früher in [I] standen), Namen über den Figuren und der Stempel der Schau.
 ## Maße in UI-Pixeln (640×360); gezeichnet auf `hangar._ui`.
 
@@ -106,7 +106,7 @@ func namen() -> void:
 		var p: Dictionary = f["p"]
 		var aktiv: bool = str(f["was"]) != "versetzt" or f == dran or f["ziel"] != f["ort"]   # wer gleich abgeht, trägt noch seinen vollen Namen
 		var oben := "%s %s" % [Nemesis.dienstgrad(p), str(p.get("name", "?"))] if aktiv else str(p.get("name", "?"))
-		var unten := ("‚%s‘" % str(p.get("beiname", "")) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # 9.12. (Paul): statt „versetzt“
+		var unten := ("‚%s‘" % str(p.get("beiname", "")) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # statt „versetzt“
 		var farbe := Nemesis.umriss_farbe(p).lightened(0.35) if aktiv else Color("9aa0b0")
 		var y := kopf.y - 5.0
 		if unten != "":
@@ -175,7 +175,7 @@ func karte_rect() -> Rect2:
 	return Rect2(KARTE_X, KARTE_Y, KARTE_B, _karte_h)
 
 
-## 9.12. (Paul): Infofenster eines Degradierten – klein, direkt über ihm (keine Kamerafahrt, keine große Karte).
+## Infofenster eines Degradierten – klein, direkt über ihm (keine Kamerafahrt, keine große Karte).
 const KLEIN_B := 150.0
 var _klein_h := 60.0
 
@@ -218,7 +218,7 @@ func _karte_klein(f: Dictionary) -> void:
 
 func karte(f: Dictionary) -> void:
 	if str(f["was"]) == "versetzt":
-		_karte_klein(f)   # 9.12.
+		_karte_klein(f)
 		return
 	var auf := 1.0 if hangar._sofort else UiBewegung.auf(hangar._t - _karte_seit)
 	var r := karte_rect()
@@ -382,7 +382,7 @@ static func chronik_kurz(chronik: Array) -> Array:
 			e["text"] = TranslationServer.translate("von dir kampfunfähig geschossen")
 		elif str(e["art"]) == "gelernt":
 			e["text"] = TranslationServer.translate("von dir abgeschaut: %s") % str(e["text"]).get_slice(": ", 1)
-		e["text"] = str(e["text"]).replace(" versetzt", " degradiert")   # 9.12. (Paul): angezeigt „degradiert“, gespeichert bleibt „versetzt“
+		e["text"] = str(e["text"]).replace(" versetzt", " degradiert")   # angezeigt „degradiert“, gespeichert bleibt „versetzt“
 		if n > 1:
 			e["text"] = "%d× %s" % [n, str(e["text"])]
 	return aus

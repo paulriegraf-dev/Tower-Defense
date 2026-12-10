@@ -1,6 +1,6 @@
 class_name Verrat24
 extends CanvasLayer
-## 20.11. (Paul, Ergänzung Befehl 24): Verrat-Sequenz vor dem Start – Hologramm-Fenster wie im Tutorial (tippender Text,
+## Verrat-Sequenz vor dem Start – Hologramm-Fenster wie im Tutorial (tippender Text,
 ## Porträt), Steuerung gesperrt, [Esc] überspringt, [Enter]/[Leertaste]/Klick blättert weiter. Was in der Welt passiert
 ## (Drehen, Anziel-Pose, roter Rand, Schild, Schuss), macht Order24 über das Signal `ereignis`.
 ## Keine neuen Sprites: Sonde 7 aus dem Tutorial, Brakk als Kachel aus der Bauleiste (assets/neu/ui/bau_brakk.png).
@@ -15,11 +15,11 @@ const ROT := Color("ff4a5e")
 const GRUND := Color(0.03, 0.10, 0.16, 0.9)
 const TIPP_TEMPO := 30.0          # Zeichen je Sekunde
 const PAUSE := 2.6                # Sekunden nach dem letzten Zeichen (dazu je Zeichen PAUSE_JE), dann die nächste Zeile
-const PAUSE_JE := 0.03            # 20.11. (Paul): Zeit zum Lesen – lange Zeilen bleiben länger stehen
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (auch Rückfall beim Schwarm-Bild)
+const PAUSE_JE := 0.03            # Zeit zum Lesen – lange Zeilen bleiben länger stehen
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # neues Porträt (auch Rückfall beim Schwarm-Bild)
 const BRAKK := "res://assets/neu/ui/bau_brakk.png"
 ## Sprecher, Text, Ereignis (wenn die Zeile fertig getippt ist)
-## 20.11. (Paul): Brakk ist kein Verräter – er wird nur als einer behandelt. Sein Ruf gilt zuerst der Repaulblik.
+## Brakk ist kein Verräter – er wird nur als einer behandelt. Sein Ruf gilt zuerst der Repaulblik.
 const ZEILEN := [
 	["SONDE 7 · FUNK", "Kommandant Brakk, hier spricht Sonde 7. Der Rat der Repaulblik hat eine Akte über Sie angelegt.", ""],
 	["SONDE 7 · FUNK", "Abgefangene Funksprüche, offene Tore, verschonte Myriaden. Die Beweislage gilt als eindeutig.", ""],
@@ -31,7 +31,7 @@ const ZEILEN := [
 	["SONDE 7 · FUNK", "Schild geschlossen. Zielperson ist bewaffnet. Feuer frei.", "schuss"],
 	["", "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät.", "los"],
 ]
-## 20.11. (Paul): nach dem Classic-Sieg („Weiterspielen …?“) – Sonde 7 hintergeht Brakk, ein Schockimpuls nimmt ihm
+## nach dem Classic-Sieg („Weiterspielen …?“) – Sonde 7 hintergeht Brakk, ein Schockimpuls nimmt ihm
 ## Erfahrung und Ringe.
 const ZEILEN_WEITER := [
 	["SONDE 7 · FUNK", "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk.", ""],
@@ -46,7 +46,7 @@ const ZEILEN_WEITER := [
 	["", "Überlebe. Die Ruine des Myriaden-HQ im Westen ist deine einzige Zuflucht.", "los"],
 ]
 
-var zeilen: Array = ZEILEN          # 20.11.: auch für kurze Funksprüche (Order24.funk)
+var zeilen: Array = ZEILEN          # auch für kurze Funksprüche (Order24.funk)
 var sperrt := true                # false: Funkspruch im Spiel – Steuerung frei, Fenster oben, kein Esc/Enter
 var _index := -1
 var _zeichen := 0.0
@@ -91,7 +91,7 @@ func _ready() -> void:
 	reihe.add_theme_constant_override("separation", 12)
 	_box.add_child(reihe)
 	_bild = TextureRect.new()
-	_bild.custom_minimum_size = Vector2(96, 96)   # 7.12. (Paul): Porträts ganzzahlig (Sonde 2×, Brakk 3×; vorher 88)
+	_bild.custom_minimum_size = Vector2(96, 96)   # Porträts ganzzahlig (Sonde 2×, Brakk 3×; vorher 88)
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -122,7 +122,7 @@ func _ready() -> void:
 	_naechste()
 
 
-## 20.11. (Paul): Porträt des Myriaden-Schwarms – erstes Bild des Schwarmgeists (keine neue Grafik).
+## Porträt des Myriaden-Schwarms – erstes Bild des Schwarmgeists (keine neue Grafik).
 func _schwarm_bild() -> Texture2D:
 	var d: Dictionary = Werte.grafik_daten(Werte.GEGNER["schwarm"])
 	if not d.has("blatt") or not d.has("zelle"):
@@ -151,7 +151,7 @@ func _naechste() -> void:
 	_name.text = wer
 	_name.visible = wer != ""
 	_bild.visible = wer != ""
-	_bild.texture = _schwarm_bild() if wer.begins_with("MYRIADEN") else load(BRAKK if wer == "BRAKK" else SONDE)   # 20.11. (Paul): der Schwarm meldet sich
+	_bild.texture = _schwarm_bild() if wer.begins_with("MYRIADEN") else load(BRAKK if wer == "BRAKK" else SONDE)   # der Schwarm meldet sich
 	var brakk := wer == "BRAKK"
 	_name.add_theme_color_override("font_color", Color("ffd08a") if brakk else Color("9be9ff"))
 	_stil.border_color = ROT if str(z[2]) in ["verrat", "schock"] or wer == "" else HOLO
@@ -173,7 +173,7 @@ func _process(delta: float) -> void:
 		_zeichen = minf(float(voll.length()), _zeichen + echt * TIPP_TEMPO)
 		_text.text = voll.left(int(_zeichen))
 		var wer := str(zeilen[_index][0])
-		Ton.tippe(self, voll, vorher, int(_zeichen), "brakk" if wer == "BRAKK" else ("sonde" if wer.begins_with("SONDE") else ""))   # 2.12. (Block D2)
+		Ton.tippe(self, voll, vorher, int(_zeichen), "brakk" if wer == "BRAKK" else ("sonde" if wer.begins_with("SONDE") else ""))
 		return
 	if not _gemeldet:
 		_gemeldet = true

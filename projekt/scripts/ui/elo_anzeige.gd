@@ -37,7 +37,7 @@ static func male(ci: CanvasItem, mitte_x: float, y: float, d: Dictionary, t: flo
 	# Zahl: im Zählen leuchtet sie in der Farbe der Änderung, danach ruht sie
 	var glut := 1.0 - lauf
 	var zahl_farbe := Stil.TEXT.lerp(farbe, 0.4 + 0.6 * glut)
-	var zahl := str(wert) + ("?" if d.get("vorlaeufig", false) else "")   # 25.11.: vorläufige Elo
+	var zahl := str(wert) + ("?" if d.get("vorlaeufig", false) else "")   # vorläufige Elo
 	Stil.schreibe_mittig(ci, Vector2(mitte_x - 22.0, cy), zahl, Stil.GROSS, Color(zahl_farbe, a))
 	# Änderung: federt auf, sobald die Zahl zu zählen beginnt
 	var pop := clampf((t - float(d.get("t0", 0.0))) / 0.35, 0.0, 1.0)

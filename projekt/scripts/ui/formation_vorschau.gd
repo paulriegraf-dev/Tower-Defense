@@ -1,6 +1,6 @@
 class_name FormationVorschau
 extends SubViewport
-## 01.12. (Block A3, Prototyp): Vorschau einer Formation aus der echten Spielgrafik. Eigener SubViewport mit eigener
+## Vorschau einer Formation aus der echten Spielgrafik. Eigener SubViewport mit eigener
 ## 3D-Welt (wie die Menü-Bühne), darin eine echte Karte mit der echten HD-2D-Ansicht (HdAnsicht): Wände v2, Stellungen
 ## mit Truppen in Stellungs-Haltung (Figur), Fabriken, Checkpoints und Basis kommen aus dem Kartenzustand, Türme als
 ## TurmBild. Dazu eine Beispielwelle aus Attrappen-Gegnern (nur Figur, keine Spiellogik), die den Weg der Karte abläuft
@@ -114,7 +114,7 @@ func zeige(plan: Array, basis: Vector2i) -> void:
 		return
 	_wartend = []
 	var k := spiel.karte
-	k.weg_sammeln(true)   # 01.12.: den Weg nur einmal am Ende neu rechnen, nicht nach jeder Mauer (Stocken beim Reiterwechsel)
+	k.weg_sammeln(true)   # den Weg nur einmal am Ende neu rechnen, nicht nach jeder Mauer (Stocken beim Reiterwechsel)
 	for z: Vector2i in k.feld.keys():
 		k.entferne(z)
 	for n in spiel.figuren.get_children():

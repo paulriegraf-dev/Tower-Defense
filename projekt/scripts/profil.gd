@@ -30,8 +30,8 @@ static func _lade() -> void:
 		_d["stat"] = {}
 	if not (_d.get("kills") is Dictionary):
 		_d["kills"] = {}
-	_wende_codes_an()   # 20.11.: Entwicklercodes
-	_uebernimm_freischaltung()   # 21.11.
+	_wende_codes_an()   # Entwicklercodes
+	_uebernimm_freischaltung()
 	_speichere()
 
 
@@ -123,7 +123,7 @@ static func setze_einstellung(schluessel: String, wert: Variant) -> void:
 	_speichere()
 
 
-## 25.11.: Das eigene Portrait (Index in Werte.PORTRAITS); es geht mit jedem Phantom mit.
+## Das eigene Portrait (Index in Werte.PORTRAITS); es geht mit jedem Phantom mit.
 static func portrait() -> int:
 	return portrait_gueltig(einstellung("portrait", 0))
 
@@ -135,7 +135,7 @@ static func setze_portrait(i: int) -> void:
 	setze_einstellung("portrait", posmod(i, Werte.PORTRAITS.size()))
 
 
-## 30.11.: Avatar-Baukasten. Ein Avatar ist eine Zahl ab 1000: 1000 + Kopf·100 + Gesicht·10 + Körper (0 = Grundform).
+## Avatar-Baukasten. Ein Avatar ist eine Zahl ab 1000: 1000 + Kopf·100 + Gesicht·10 + Körper (0 = Grundform).
 ## So bleibt „portrait“ eine Zahl wie bisher – alte Phantome (0–3) gelten weiter, ältere Spielstände sehen Portrait 0.
 const AVATAR_CODE := 1000
 const AVATAR_TEILE := {
@@ -194,7 +194,7 @@ static func portrait_bild(i: int) -> Texture2D:
 	return _portrait_bilder[k]
 
 
-## 30.11.: Avatar zusammensetzen – Grundbüste, darüber Körper, Gesicht, Kopf (jedes Teil enthält nur seine geänderten Pixel).
+## Avatar zusammensetzen – Grundbüste, darüber Körper, Gesicht, Kopf (jedes Teil enthält nur seine geänderten Pixel).
 static func _avatar_bild(code: int) -> Texture2D:
 	const ORDNER := "res://assets/neu/menue/avatar/teile/"
 	var basis := load(ORDNER + "basis.png") as Texture2D
@@ -220,7 +220,7 @@ static func _avatar_bild(code: int) -> Texture2D:
 	return ImageTexture.create_from_image(bild)
 
 
-## 01.12. (Block B2): echte Spielzeit der laufenden Partie in Sekunden (ohne Pause und Menü). main.gd setzt sie beim
+## echte Spielzeit der laufenden Partie in Sekunden (ohne Pause und Menü). main.gd setzt sie beim
 ## Start auf 0 und zählt sie je Bild hoch; beim Partieende kommt sie zum Zähler „spielzeit“ – Normal- und Brakk-Modus
 ## über partie_ende, der Phantom-Angriff über angriff_ende.
 static var _uhr := 0.0
@@ -292,7 +292,7 @@ static func kills(schluessel: String) -> int:
 	return int((_d["kills"] as Dictionary).get(schluessel, 0))
 
 
-## 18.11.: Erfolge (siehe erfolge.gd): id -> Zeitpunkt der Freischaltung.
+## Erfolge (siehe erfolge.gd): id -> Zeitpunkt der Freischaltung.
 static func hat_erfolg(id: String) -> bool:
 	_lade()
 	return (_d.get("erfolge", {}) as Dictionary).has(id)
@@ -310,16 +310,16 @@ static func setze_erfolg(id: String) -> bool:
 	return true
 
 
-## 20.11.: Entwicklercodes (Einstellungen → Code). Code → Wirkung (Text der Einblendung); verglichen ohne Groß/Klein.
+## Entwicklercodes (Einstellungen → Code). Code → Wirkung (Text der Einblendung); verglichen ohne Groß/Klein.
 ## Eingelöste Codes stehen im Profil (Feld „codes“) und wirken bei jedem Start wieder.
 ## allesfrei: alle Anführer frei, ohne ihre Erfolge zu vergeben (Partien damit: keine Rangliste, keine Phantome).
 ## erfolge: alle Erfolge (nur zum Testen der Anzeige) – als Zeitpunkt steht „Code“, damit sie nicht als verdient gelten.
 const CODES := {
 	"allesfrei": "alle Anführer frei",
 	"erfolge": "alle Erfolge",
-	"befehl24": "Befehl 24 frei",   # 20.11.
+	"befehl24": "Befehl 24 frei",
 	"bossarena": "Bossarena im Brakk-Modus",   # G2 (27.11., Paul): Testmodus
-	"leistung": "Leistungs-Anzeige an",   # 2.12. (Block R0): scripts/leistung.gd; noch einmal eingeben = aus
+	"leistung": "Leistungs-Anzeige an",   # scripts/leistung.gd; noch einmal eingeben = aus
 }
 const PER_CODE := "Code"
 
@@ -329,12 +329,12 @@ static func hat_code(code: String) -> bool:
 	return (_d.get("codes", []) as Array).has(code)
 
 
-## 20.11. (Paul): Rogue (Befehl 24) ist frei, wenn Classic einmal gewonnen wurde (oder per Code „befehl24“/„allesfrei“).
+## Rogue (Befehl 24) ist frei, wenn Classic einmal gewonnen wurde (oder per Code „befehl24“/„allesfrei“).
 static func rogue_frei() -> bool:
 	return bool(einstellung("rogue_frei", false)) or hat_code("befehl24") or hat_code("allesfrei")
 
 
-## 21.11. (Paul): Freischaltung im Startmenü – Brakk-Mode (Classic und Rogue) nach dem ersten Aufstellen von Brakk
+## Freischaltung im Startmenü – Brakk-Mode (Classic und Rogue) nach dem ersten Aufstellen von Brakk
 ## (Erfolg „aufgestellt“), Phantom-Modus nach einem Sieg in Runde 20 (Erfolg „gegenangriff“); „allesfrei“ schaltet beide frei.
 static func brakk_modus_frei() -> bool:
 	return hat_erfolg("aufgestellt") or hat_code("allesfrei")
@@ -374,7 +374,7 @@ static func erfolg_verdient(id: String) -> bool:
 ## Löst einen Code ein und gibt den Text für die Einblendung zurück ("" = unbekannter Code).
 static func loese_code(text: String) -> String:
 	_lade()
-	# 20.11. (Paul: „Unbekannter Code“): nur Buchstaben und Ziffern zählen – Anführungszeichen beim Kopieren,
+	# Vorgabe Paul: „Unbekannter Code“ – nur Buchstaben und Ziffern zählen – Anführungszeichen beim Kopieren,
 	# Leerzeichen oder Punkt von der Handy-Autokorrektur („Alles frei.“) stören nicht
 	var code := ""
 	for c in text.to_lower():
@@ -384,7 +384,7 @@ static func loese_code(text: String) -> String:
 		return ""
 	if not (_d.get("codes") is Array):
 		_d["codes"] = []
-	if code == Leistung.CODE and (_d["codes"] as Array).has(code):   # 2.12. (Block R0): dieser Code schaltet um
+	if code == Leistung.CODE and (_d["codes"] as Array).has(code):   # dieser Code schaltet um
 		(_d["codes"] as Array).erase(code)
 		_speichere()
 		return "Leistungs-Anzeige aus"
@@ -418,7 +418,7 @@ static func _wende_codes_an() -> void:
 			_d["erfolge"][str(e["id"])] = PER_CODE
 
 
-## 18.11.: Formenlehre – merkt sich, welche Turmarten schon einmal gebaut wurden. Gibt die Anzahl zurück.
+## Formenlehre – merkt sich, welche Turmarten schon einmal gebaut wurden. Gibt die Anzahl zurück.
 static func merke_form(art: String) -> int:
 	_lade()
 	if not (_d.get("formen") is Array):
@@ -451,14 +451,14 @@ static func zeilen() -> Array:
 	return z
 
 
-## 20.11.: Schlüssel-Zusatz je Anführer im Brakk-Mode – Brakk behält die alten Schlüssel ("brakk_siege" …), die anderen
+## Schlüssel-Zusatz je Anführer im Brakk-Mode – Brakk behält die alten Schlüssel ("brakk_siege" …), die anderen
 ## bekommen „_<id>“ angehängt („brakk_siege_sonde7“ …).
 static func ego_s(anfuehrer: String) -> String:
 	return "" if anfuehrer == "brakk" or anfuehrer == "" else "_" + anfuehrer
 
 
-## 19.11. (Paul): Sieg im Brakk-Mode – Siege, höchste Stufe, Ringe und Titel zählen, die Übersicht des letzten Siegs merken.
-## 20.11.: je Anführer getrennt (bericht["anfuehrer"]).
+## Sieg im Brakk-Mode – Siege, höchste Stufe, Ringe und Titel zählen, die Übersicht des letzten Siegs merken.
+## je Anführer getrennt (bericht["anfuehrer"]).
 static func brakk_sieg(bericht: Dictionary) -> void:
 	_lade()
 	var s := ego_s(str(bericht.get("anfuehrer", "brakk")))

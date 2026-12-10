@@ -9,10 +9,10 @@ extends CanvasLayer
 const HOLO := Color("6ee6ff")
 const HOLO_TEXT := Color("c8f4ff")
 const GRUND := Color(0.03, 0.10, 0.16, 0.92)
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # neues Porträt
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const TIPP_TEMPO := 60.0
-const LICHTER := [[50, 38, 4, Color("6cecfe")], [64, 38, 4, Color("6cecfe")], [60, 50, 4, Color("6cecfe")]]   # 7.12. (Paul): auf dem T-Visier des neuen Porträts
+const LICHTER := [[50, 38, 4, Color("6cecfe")], [64, 38, 4, Color("6cecfe")], [60, 50, 4, Color("6cecfe")]]   # auf dem T-Visier des neuen Porträts
 
 signal fertig_alle
 signal geschlossen
@@ -82,7 +82,7 @@ func _ready() -> void:
 	_box.add_child(reihe)
 	_bild = TextureRect.new()
 	_bild.texture = load(SONDE)
-	_bild.custom_minimum_size = Vector2(96, 96)   # 7.12. (Paul): neues Porträt ganzzahlig (vorher 80: Pixel ungleich breit)
+	_bild.custom_minimum_size = Vector2(96, 96)   # neues Porträt ganzzahlig (vorher 80: Pixel ungleich breit)
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -159,7 +159,7 @@ func _naechster() -> void:
 	var s: Dictionary = schritte[_index]
 	if s.has("start"):
 		(s["start"] as Callable).call()
-	Ton.spiele(self, "funkspruch" if _index == 0 else "ui-dialog-pop")   # 2.12. (Block D2): Beginn des Funkspruchs, dann je Schritt
+	Ton.spiele(self, "funkspruch" if _index == 0 else "ui-dialog-pop")   # Beginn des Funkspruchs, dann je Schritt
 	_text.text = str(s["text"])
 	_text.visible_characters = 0
 	_gezeigt = 0.0
@@ -191,7 +191,7 @@ func _process(delta: float) -> void:
 		_gezeigt += TIPP_TEMPO * echt
 	var vorher := _text.visible_characters
 	_text.visible_characters = -1 if _gezeigt >= _text.text.length() else int(_gezeigt)
-	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)   # 2.12. (Block D2)
+	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)
 	var s: Dictionary = schritte[_index]
 	if s.has("fertig") and (s["fertig"] as Callable).call():
 		_naechster()

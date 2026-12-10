@@ -1,6 +1,6 @@
 class_name ModLeiste
 extends Control
-## 18.11.: Mod-HUD – frei bestückbare Werkzeugleiste (9.12. (B1): im Holo-Stil, scrollt mit dem Mausrad, feste Fußleiste; UI-Raster 640×360,
+## Mod-HUD – frei bestückbare Werkzeugleiste (9.12. (B1): im Holo-Stil, scrollt mit dem Mausrad, feste Fußleiste; UI-Raster 640×360,
 ## zweifach skaliert). Wer sie benutzt, setzt `inhalt`: ein Aufruf, der jedes Bild die Einträge neu baut
 ## (kopf, reiter, abschnitt, chips, schalter, zeile, knopf, text). Klicks gehen an die Aktion des Eintrags.
 ## Zuerst für den Szenario-Editor; gedacht auch für spätere Modi (Sandbox, Mod-Werkzeuge).
@@ -14,18 +14,18 @@ const HOLO_HELL := Color("c9a8ff")
 const HOLO_TEXT := Color("c8f4ff")
 
 var inhalt: Callable              # inhalt.call(leiste) baut die Einträge
-var fuss: Callable                # 9.12. (B1): fuss.call(leiste) – feste Leiste unten (scrollt nicht mit)
+var fuss: Callable                # fuss.call(leiste) – feste Leiste unten (scrollt nicht mit)
 var vor_klick: Callable           # wird vor jeder Aktion gerufen (z. B. Stand für „Rückgängig“ merken)
 var breite := 150.0
 var links := true                 # links am Rand (sonst rechts)
 var oben := 32.0                  # Abstand vom oberen Rand (UI-Pixel)
-var unten := 6.0                  # 9.12. (B1): Abstand vom unteren Rand – darüber hinaus scrollt der Inhalt
+var unten := 6.0                  # Abstand vom unteren Rand – darüber hinaus scrollt der Inhalt
 var farbe := HOLO_TEXT            # Titel- und Akzentfarbe (9.12.: Holo statt Gold)
 var _maus := Vector2(-100, -100)
 var _knoepfe: Array = []          # [Rechteck, Aktion, Rechtsklick-Aktion]
 var _fuss_knoepfe: Array = []
 var _y := 0.0
-var _scroll := 0.0                # 9.12. (B1): Mausrad über der Leiste
+var _scroll := 0.0                # Mausrad über der Leiste
 var _inhalt_h := 0.0
 var _fuss_h := 0.0
 var _fuss_oben := 0.0
@@ -130,7 +130,7 @@ func _holo_text(p: Vector2, t: String, g: int, f: Color) -> float:
 
 func kopf(text: String, zuklappen: Callable = Callable()) -> void:
 	if zuklappen.is_valid():
-		# 9.12.: kleiner Knopf rechts – Leiste einklappen (mehr Platz für die Karte)
+		# kleiner Knopf rechts – Leiste einklappen (mehr Platz für die Karte)
 		var kr := Rect2(breite - 22.0, _y + 1.0, 14.0, 11.0)
 		var drueber := kr.has_point(_maus)
 		Stil.holo_feld(self, kr, drueber)
@@ -259,8 +259,8 @@ func knoepfe(liste: Array) -> void:
 	_y += 19.0
 
 
-## 20.11. (Schritt 5b): Karte (Kachel) mit Titel, einem Satz und Kurzzeilen; Klick ruft `aktion`. `hervor` = gerade offen.
-## 9.12. (B4): optional ein Vorschaubild rechts oben; `rechts` = Rechtsklick-Aktion (z. B. Löschen).
+## Karte (Kachel) mit Titel, einem Satz und Kurzzeilen; Klick ruft `aktion`. `hervor` = gerade offen.
+## optional ein Vorschaubild rechts oben; `rechts` = Rechtsklick-Aktion (z. B. Löschen).
 func kachel(titel: String, satz: String, zeilen: Array, aktion: Callable, hervor: bool = false, bild: Texture2D = null, rechts: Callable = Callable()) -> void:
 	var bw := 48.0 if bild != null else 0.0
 	var weite := breite - 24.0 - (bw + 4.0 if bild != null else 0.0)
@@ -287,10 +287,10 @@ func kachel(titel: String, satz: String, zeilen: Array, aktion: Callable, hervor
 	_y += h + 7.0
 
 
-static var _bilder := {}   # 10.12.: geladene Bilder der Wahlkacheln
+static var _bilder := {}   # geladene Bilder der Wahlkacheln
 
 
-## 9.12. (B1): große Wahlkachel mit Symbol (Spielart): Titel, ein Satz; `an` = gewählt.
+## große Wahlkachel mit Symbol (Spielart): Titel, ein Satz; `an` = gewählt.
 func wahl(titel: String, satz: String, symbol: String, an: bool, aktion: Callable, akzent: Color = HOLO_TEXT) -> void:
 	var weite := breite - 44.0
 	var hs := Stil.absatz_groesse(satz, weite, Stil.KLEIN).y
@@ -301,7 +301,7 @@ func wahl(titel: String, satz: String, symbol: String, an: bool, aktion: Callabl
 		Stil.holo_doppelkante(self, r, akzent)
 		draw_rect(Rect2(r.position.x, r.position.y + 3.0, 2.0, r.size.y - 6.0), akzent)
 	if symbol.begins_with("res://"):
-		# 10.12. (Paul): Bild aus dem Spiel (Turm, Brakk, Befehl 24) statt Pixel-Symbol – in einem kleinen Holo-Sechseck
+		# Bild aus dem Spiel (Turm, Brakk, Befehl 24) statt Pixel-Symbol – in einem kleinen Holo-Sechseck
 		var m := Vector2(r.position.x + 15.0, r.get_center().y)
 		draw_colored_polygon(Stil.sechseck(m, 24.0, 27.0), Color(0.04, 0.02, 0.1, 0.85))
 		var rand := Stil.sechseck(m, 24.0, 27.0)
@@ -325,7 +325,7 @@ func wahl(titel: String, satz: String, symbol: String, an: bool, aktion: Callabl
 	_y += r.size.y + 7.0
 
 
-## 9.12. (B1): aufklappbarer Abschnitt („Feintuning ▸“); gibt zurück, ob er offen ist.
+## aufklappbarer Abschnitt („Feintuning ▸“); gibt zurück, ob er offen ist.
 func klappe(text_: String, offen: bool, aktion: Callable) -> bool:
 	var r := Rect2(7, _y, breite - 14.0, 12)
 	var drueber := r.has_point(_maus)
@@ -336,7 +336,7 @@ func klappe(text_: String, offen: bool, aktion: Callable) -> bool:
 	return offen
 
 
-## 9.12. (B4): Sterne (Schwierigkeit) mit Beschriftung.
+## Sterne (Schwierigkeit) mit Beschriftung.
 func sterne(beschriftung: String, n: int, von: int = 5, zusatz: String = "") -> void:
 	Stil.schreibe(self, Vector2(9, _y + 6.0), beschriftung, Stil.KLEIN, Color(HOLO_TEXT, 0.85))
 	var x := breite - 10.0 - von * 9.0
@@ -352,7 +352,7 @@ func sterne(beschriftung: String, n: int, von: int = 5, zusatz: String = "") -> 
 		text(zusatz)
 
 
-## 9.12. (B4): Bild (z. B. Vorschau der Karte) über die Breite.
+## Bild (z. B. Vorschau der Karte) über die Breite.
 func bild(tex: Texture2D, hoehe: float) -> void:
 	if tex == null:
 		return
@@ -364,7 +364,7 @@ func bild(tex: Texture2D, hoehe: float) -> void:
 	_y += h + 6.0
 
 
-## 9.12. (B1): Ampel – grün mit Text oder rot mit Zahl der Probleme; Klick ruft `aktion`.
+## Ampel – grün mit Text oder rot mit Zahl der Probleme; Klick ruft `aktion`.
 func ampel(ok: bool, text_: String, aktion: Callable) -> void:
 	var r := Rect2(7, _y + 1.0, breite - 14.0, 12)
 	var f := Color("8fe08f") if ok else Color("ff5a6e")
@@ -431,7 +431,7 @@ class Tafel extends CanvasLayer:
 		var ci := _flaeche
 		ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.01, 0.05, 0.6))
 		var r := _rahmen()
-		Stil.holo_insel(ci, r, Time.get_ticks_msec() / 1000.0)   # 9.12. (B1): Holo-Tafel wie im Startmenü
+		Stil.holo_insel(ci, r, Time.get_ticks_msec() / 1000.0)   # Holo-Tafel wie im Startmenü
 		Stil.holo = true
 		var tw := Stil.schreibe(ci, Vector2(r.position.x + 12.0, r.position.y + 14.0), titel.to_upper(), Stil.GROSS, Color.WHITE)
 		Stil.holo = false
@@ -468,7 +468,7 @@ class Tafel extends CanvasLayer:
 
 	func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-			get_viewport().set_input_as_handled()   # 18.11.: Esc schließt das Fenster (wie „Abbrechen“)
+			get_viewport().set_input_as_handled()   # Esc schließt das Fenster (wie „Abbrechen“)
 			queue_free()
 			return
 		if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER] and not knoepfe.is_empty():

@@ -1,6 +1,6 @@
 class_name NemesisTafeln
 extends RefCounted
-## 25.11. (Paul): Hologramm-Tafeln oben in der Bildmitte (Befehl 24) – Elite-Auftritt, Feldbeförderung, Vertreibung und
+## Hologramm-Tafeln oben in der Bildmitte (Befehl 24) – Elite-Auftritt, Feldbeförderung, Vertreibung und
 ## Wiedersehen teilen sich eine Warteschlange, damit nichts übereinanderliegt. Das Spiel läuft weiter. Wer mehr Vorrang
 ## hat, kommt zuerst; eine eben erst gezeigte Tafel räumt dafür den Platz und kommt danach noch einmal.
 ## Zeiten in echten Sekunden (Order24 ruft weiter() mit der Echtzeit auf).

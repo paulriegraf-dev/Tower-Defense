@@ -12,33 +12,33 @@ const NACHBARN: Array[Vector2i] = [Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN, Ve
 const KEINE := Vector2i(-1, -1)
 
 var feld: Dictionary = {}          # Zelle -> WALL / FABRIK
-var gelaende: Dictionary = {}      # 18.11.: Zelle -> "fels" / "wasser" (aus der Karten-Datei; weder begehbar noch bebaubar)
-var fest: Dictionary = {}          # 18.11.: vorgebaute Erdwälle der Karte -> true (ausbaubar, nicht abreißbar)
-var boden: Dictionary = {}         # 18.11. (Etappe 2): Zelle -> Gelände mit Wirkung (Werte.BODEN_ARTEN), begehbar
+var gelaende: Dictionary = {}      # Zelle -> "fels" / "wasser" (aus der Karten-Datei; weder begehbar noch bebaubar)
+var fest: Dictionary = {}          # vorgebaute Erdwälle der Karte -> true (ausbaubar, nicht abreißbar)
+var boden: Dictionary = {}         # Zelle -> Gelände mit Wirkung (Werte.BODEN_ARTEN), begehbar
 var leben: Dictionary = {}         # Zelle -> Lebenspunkte des Gebäudes
 var ausbau: Dictionary = {}        # Wall-Zelle -> STELLUNG / TURM / TOR
 var turm_art: Dictionary = {}      # Turm-Zelle -> Schlüssel in Werte.TURMARTEN (aus der Form der Nachbarwälle)
-var werkschutz_zahl: Dictionary = {}   # 20.11. (Nachtrag): Truppenturm-Zelle -> lebende Werkschutz-Truppen (Punkte am Turm)
+var werkschutz_zahl: Dictionary = {}   # Truppenturm-Zelle -> lebende Werkschutz-Truppen (Punkte am Turm)
 var turm_stufe: Dictionary = {}    # Turm-Zelle -> Stufe 2 oder 3 (fehlt = Stufe 1)
 var turm_faehigkeit: Dictionary = {}   # Turm-Zelle -> gewählte Stufe-3-Fähigkeit (Schlüssel in Werte.TURM_STUFE_3)
-var turm_stufe4: Dictionary = {}   # 7.12. (Paul 7.12., I1): Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
-var turm_werkstatt: Dictionary = {}   # 7.12. (Paul 7.12., I2): Truppenturm-Zelle -> true: Ausbau „Werkstatt-Pilot“
-var werkschutz_max: Dictionary = {}   # 7.12. (I2): Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
-var kommando_bonus: Dictionary = {}   # 7.12. (I1): Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
-var hindernis: Dictionary = {}     # 7.12. (I1): Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
-var turm_schild: Dictionary = {}   # 7.12. (I1): Entzugspuls – Turm-Zelle -> Schild gegen Drohnenschaden (bis Rundenende)
-var mg_stufe: Dictionary = {}     # 20.11. (Paul): MG-Stellung (Sonde 7) – Stellungs-Zelle -> Ausbaustufe 1–3 (fehlt = 0)
-var mg_wahl: Dictionary = {}      # 20.11. (Paul): MG-Stellung – Stellungs-Zelle -> [Wahl Stufe 1, Stufe 2, Stufe 3]
+var turm_stufe4: Dictionary = {}   # Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
+var turm_werkstatt: Dictionary = {}   # Truppenturm-Zelle -> true: Ausbau „Werkstatt-Pilot“
+var werkschutz_max: Dictionary = {}   # Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
+var kommando_bonus: Dictionary = {}   # Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
+var hindernis: Dictionary = {}     # Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
+var turm_schild: Dictionary = {}   # Entzugspuls – Turm-Zelle -> Schild gegen Drohnenschaden (bis Rundenende)
+var mg_stufe: Dictionary = {}     # MG-Stellung (Sonde 7) – Stellungs-Zelle -> Ausbaustufe 1–3 (fehlt = 0)
+var mg_wahl: Dictionary = {}      # MG-Stellung – Stellungs-Zelle -> [Wahl Stufe 1, Stufe 2, Stufe 3]
 # Neue Grafik (16.11.): Stufe, letzter Schuss und Blickrichtung je Batterie (vom Spiel gesetzt)
-var batterie_stufe_neu: Dictionary = {}   # 10.12.: Batterie-Zelle -> Bildname (assets/neu/batterie/<name>.png), vorher Stufe 0–3
-var batterie_c: Dictionary = {}           # 10.12. (Paul): Pilotenfabrik -> Stufe im Pfad Bodenpersonal (ihr Bild)
+var batterie_stufe_neu: Dictionary = {}   # Batterie-Zelle -> Bildname (assets/neu/batterie/<name>.png), vorher Stufe 0–3
+var batterie_c: Dictionary = {}           # Pilotenfabrik -> Stufe im Pfad Bodenpersonal (ihr Bild)
 var batterie_schuss: Dictionary = {}   # Batterie-Zelle -> Sekunden seit dem Schuss (fehlt = Ruhe)
 var batterie_blick: Dictionary = {}    # Batterie-Zelle -> true = nach links
 var _neu_bilder: Dictionary = {}
 var generator_paar: Dictionary = {}   # Schildgenerator: Feld -> sein zweites Feld (beide Richtungen)
 var kuppeln: Array = []              # aktive Schildkuppeln: [Mitte, Radius in Pixeln, Generatorfeld]
-var waben := KuppelWaben.new()       # 1.12. (Block E4): Waben-Kuppel, Treffer und Bruch in der neuen Grafik
-var waben_raum := false              # 2.12. (BE3): HD-2D zeigt die Kuppel als 3D-Halbkugel (hd_kuppel.gd) – dann keine 2D-Kuppel
+var waben := KuppelWaben.new()       # Waben-Kuppel, Treffer und Bruch in der neuen Grafik
+var waben_raum := false              # HD-2D zeigt die Kuppel als 3D-Halbkugel (hd_kuppel.gd) – dann keine 2D-Kuppel
 var _hoefe: Array = []               # Höfe: je eine Liste der Felder (frei oder mit Gebäude), rundum von Erdwällen eingeschlossen
 var magnet_richtung: Dictionary = {}   # Magnet-Zelle -> Richtung seiner Zuglinie
 var vorschau_richtung := Vector2i.RIGHT   # Bauvorschau des Magneten
@@ -46,23 +46,23 @@ var panzer: Dictionary = {}        # gepanzerte Erdwälle -> true (die erste Spr
 var stuetzen: Dictionary = {}      # Turm-Zelle -> die Erdwälle, die ihn stützen (Array[Vector2i])
 var stuetze_von: Dictionary = {}   # Erdwall -> Zelle des Turms, den er stützt (jeder Wall stützt höchstens einen)
 var turm_schaden: Dictionary = {}  # Turm-Zelle -> Schaden durch Myr-Drohnen in dieser Runde
-var plop_rest := 0.0               # 7.12. (Paul 7.12., F1): Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
-var pp_preis: Dictionary = {}      # 8.12. (F2): PliPlop-Zelle -> was er beim Bau gekostet hat (Erstattung; zieht beim Umsetzen mit)
-var pp_ko: Dictionary = {}         # 8.12. (F2): PliPlop-Zelle -> true: Breitwalze gefallen, bis Rundenende K.o.
-var pp_neben: Dictionary = {}      # 8.12. (Paul): PliPlop-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
+var plop_rest := 0.0               # Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
+var pp_preis: Dictionary = {}      # PliPlop-Zelle -> was er beim Bau gekostet hat (Erstattung; zieht beim Umsetzen mit)
+var pp_ko: Dictionary = {}         # PliPlop-Zelle -> true: Breitwalze gefallen, bis Rundenende K.o.
+var pp_neben: Dictionary = {}      # PliPlop-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
 var posten: Dictionary = {}        # Stellungs-Zelle -> Einheit, die darauf steht
 var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin gehören (unterwegs oder schon drin)
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
 var fabrik_stufe: Dictionary = {}  # Fabrik-Zelle -> Ausbaustufe (0 = Grundfabrik)
 var paar: Dictionary = {}          # Batterie <-> ihre Pilotenfabrik (beide Richtungen)
-## 02.12. (Paul): Die Batterie belegt zwei Felder (mit der Pilotenfabrik drei). Das Batteriefeld bleibt das Hauptfeld, an dem
+## Die Batterie belegt zwei Felder (mit der Pilotenfabrik drei). Das Batteriefeld bleibt das Hauptfeld, an dem
 ## alles hängt (Besatzung, Leben, paar); das zweite (BATTERIE_TEIL) sperrt nur. Ältere Stände und Phantome haben keins.
 var batterie_teil: Dictionary = {} # Hauptfeld -> zweites Feld
 var teil_von: Dictionary = {}      # zweites Feld -> Hauptfeld
-var truemmer: Dictionary = {}      # 9.12. (Elitewellen, Bohrmeister): Zelle -> Sekunden, eigene Truppen kommen dort nur langsam voran
+var truemmer: Dictionary = {}      # Zelle -> Sekunden, eigene Truppen kommen dort nur langsam voran
 var ausgefallen: Dictionary = {}   # zerschossene Fabriken und Batterien: stehen noch, arbeiten aber erst nächste Runde wieder
-var sicht_eigenes_feld := false   # 20.11.: Befehl 24 – eine Stellung sieht nur über ihr eigenes Feld hinaus (order24.gd)
-var ziel_wall_sichtbar := false  # 20.11.: Befehl 24 – das Zielfeld selbst (Brakk auf einem Erdwall) versperrt die Sicht nicht
+var sicht_eigenes_feld := false   # Befehl 24 – eine Stellung sieht nur über ihr eigenes Feld hinaus (order24.gd)
+var ziel_wall_sichtbar := false  # Befehl 24 – das Zielfeld selbst (Brakk auf einem Erdwall) versperrt die Sicht nicht
 var vorschau_partner := KEINE      # Bauvorschau der Batterie: das Feld ihrer Pilotenfabrik
 var vorschau_teil := KEINE         # ... und ihr zweites Feld
 var fortschritt: Dictionary = {}   # Fabrik-Zelle -> 0..1 (Produktionsbalken)
@@ -85,7 +85,7 @@ var cp_tempo: Array[float] = []    # je Checkpoint: hält ihn gerade ein Gegner?
 
 var pfad: Array[Vector2i] = []     # Weg der nächsten Welle: Start -> Checkpoints -> Basis (ab Mitte der Zone)
 var neben_pfade: Array = []        # dasselbe vom oberen und unteren Rand der Zone
-## 25.11. (Paul, N5): angezeigte Gegnerwege. Je Startfeld der Welle ein Weg; der mit den meisten Gegnern ist der
+## angezeigte Gegnerwege. Je Startfeld der Welle ein Weg; der mit den meisten Gegnern ist der
 ## Hauptweg (kräftig), die übrigen Nebenwege (dünner, halbtransparent). In der Welle bleibt ein Nebenweg nur, solange
 ## Gegner darauf laufen oder noch welche kommen. Ändert sich der Weg in der Welle, wird der neue Hauptweg und der alte
 ## bleibt gepunktet („alte_routen“), bis der letzte Gegner ihn verlassen hat. `pfad` bleibt der Weg für die Logik.
@@ -124,13 +124,13 @@ var vorschau_pfad: Array[Vector2i] = []
 var _astar_gegner: Dictionary = {}  # Gegnertyp -> AStarGrid2D (Wälle = teuer)
 var _astar_einheiten: AStarGrid2D   # eigene Truppen (Wälle = gesperrt)
 var _zeit := 0.0
-## 18.11.: Leistung – der Boden (Gras/Fliesen, Bewuchs, Gelände, Bodenwirkung) ändert sich selten. Er liegt auf einer
+## Leistung – der Boden (Gras/Fliesen, Bewuchs, Gelände, Bodenwirkung) ändert sich selten. Er liegt auf einer
 ## eigenen Zeichenfläche direkt hinter der Karte und wird nur neu gezeichnet, wenn sich etwas ändert, wovon er abhängt
 ## (_boden_stand). Vorher kostete er in jedem Bild rund 0,4 ms. `_ci` ist die Fläche, auf die _r und die Bodenteile zeichnen.
-## 18.11.: Ebenso der Gegnerweg (~0,45 ms): eigene Ebene, neu gezeichnet nur bei Änderung (_weg_stand) oder solange die
+## Ebenso der Gegnerweg (~0,45 ms): eigene Ebene, neu gezeichnet nur bei Änderung (_weg_stand) oder solange die
 ## Pfeile laufen. Zone, Basis und Checkpoints liegen dazwischen (_mitte, jedes Bild), damit die Reihenfolge bleibt:
 ## Boden – Zone/Basis/Checkpoints – Weg – Bauten und alles Weitere (die Karte selbst).
-## 2.12. (Block R): Auch Bauten und Zone nur noch bei Änderung (_haupt_stand, _mitte_stand), solange etwas pulst mit 30 Bildern/s
+## Auch Bauten und Zone nur noch bei Änderung (_haupt_stand, _mitte_stand), solange etwas pulst mit 30 Bildern/s
 ## (PULS_TAKT). Die Balken der Fabriken laufen im Kampf ständig und liegen darum auf einer eigenen kleinen Ebene darüber
 ## (_balken). Sicherheitsnetz: viermal je Sekunde wird trotzdem alles neu gezeichnet (NETZ_SEK).
 var _untergrund: Ebene
@@ -158,7 +158,7 @@ var _blaetter: Dictionary = {}      # Einheitentyp -> Textur (für das Bild an d
 
 func _ready() -> void:
 	position = Vector2(0, Werte.KARTE_OBEN)
-	# 18.11.: Ebenen hinter der Karte, in dieser Reihenfolge gezeichnet (siehe _boden_stand, _weg_stand)
+	# Ebenen hinter der Karte, in dieser Reihenfolge gezeichnet (siehe _boden_stand, _weg_stand)
 	_untergrund = _neue_ebene(_zeichne_untergrund)
 	_mitte = _neue_ebene(_zeichne_mitte)
 	_weg_ebene = _neue_ebene(_zeichne_wege)
@@ -169,7 +169,7 @@ func _ready() -> void:
 	_astar_einheiten = _neues_astar()
 	for typ: String in Werte.GEGNER:
 		_astar_gegner[typ] = _neues_astar()
-	# 18.11.: Fels und Wasser sind für niemanden begehbar (auch nicht einzureißen)
+	# Fels und Wasser sind für niemanden begehbar (auch nicht einzureißen)
 	for z: Vector2i in gelaende:
 		_astar_einheiten.set_point_solid(z, true)
 		for typ: String in _astar_gegner:
@@ -190,7 +190,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_zeit += delta
 	if is_inside_tree() and get_viewport().disable_3d:
-		return   # 2.12. (Block R): das Startmenü verdeckt das Spielfeld ganz
+		return   # das Startmenü verdeckt das Spielfeld ganz
 	var echt := delta / maxf(Engine.time_scale, 0.01)
 	_puls_rest -= echt
 	var puls := _puls_rest <= 0.0
@@ -209,14 +209,14 @@ func _process(delta: float) -> void:
 		if _sicht_in <= 0.0:
 			_sicht_in = 0.25
 			_berechne_blinde_felder()
-	# 18.11.: Boden nur neu zeichnen, wenn sich etwas ändert, wovon er abhängt (Bewuchs meidet Weg, Bauten, Basis und Checkpoints;
+	# Boden nur neu zeichnen, wenn sich etwas ändert, wovon er abhängt (Bewuchs meidet Weg, Bauten, Basis und Checkpoints;
 	# beim Bauen zeigt er das Raster)
 	var stand := [pfad, feld, basis, checkpoints, brut_cps, vorschau_typ != FREI, gelaende, boden, Werte.grafik_neu].hash()
 	if stand != _boden_stand:
 		_boden_stand = stand
 		_untergrund.queue_redraw()
-	# 18.11.: Weg nur bei Änderung neu – oder in jedem Bild, solange seine Pfeile laufen (kräftige Anzeige ohne Bauvorschau)
-	_routen_pflegen(delta)   # 25.11. (N5)
+	# Weg nur bei Änderung neu – oder in jedem Bild, solange seine Pfeile laufen (kräftige Anzeige ohne Bauvorschau)
+	_routen_pflegen(delta)
 	var weg_stand := [pfad, neben_pfade, routen, alte_routen, angriffs_pfad, zeige_pfad_kraeftig, zeige_angriff, vorschau_pfad.is_empty(), Werte.grafik_neu].hash()
 	if weg_stand != _weg_stand or (puls and zeige_pfad_kraeftig and vorschau_pfad.is_empty()):
 		_weg_stand = weg_stand
@@ -305,7 +305,7 @@ func ist_frei(z: Vector2i) -> bool:
 	return in_karte(z) and not feld.has(z) and not gelaende.has(z)
 
 
-## 18.11.: Weglänge auf der leeren Karte (nur Gelände) – Grundlage der Weganzeige „+N durch deine Bauten“.
+## Weglänge auf der leeren Karte (nur Gelände) – Grundlage der Weganzeige „+N durch deine Bauten“.
 ## Ohne Gelände wie bisher die Luftlinie in Feldern (Manhattan).
 var _astar_gelaende: AStarGrid2D = null
 var _gelaende_stand := -1
@@ -326,7 +326,7 @@ func grund_abstand(von: Vector2i, nach: Vector2i) -> int:
 	return weg.size() - 1 if not weg.is_empty() else luft
 
 
-## 18.11.: Szenario-Editor – Gelände eines Felds setzen ("fels", "wasser" oder "" = weg) und die Wegsuche nachziehen.
+## Szenario-Editor – Gelände eines Felds setzen ("fels", "wasser" oder "" = weg) und die Wegsuche nachziehen.
 func setze_gelaende(z: Vector2i, art: String) -> void:
 	if not in_karte(z):
 		return
@@ -344,16 +344,16 @@ func setze_gelaende(z: Vector2i, art: String) -> void:
 	aktualisiere_pfad()
 
 
-## 18.11.: Fels versperrt die Sicht wie ein fremder Erdwall, Wasser nicht.
+## Fels versperrt die Sicht wie ein fremder Erdwall, Wasser nicht.
 func ist_fels(z: Vector2i) -> bool:
 	return gelaende.get(z, "") == "fels"
 
 
 func ist_bebaubar(z: Vector2i) -> bool:
-	return ist_frei(z) and z.x >= Werte.ZONE_SPALTEN and not Werte.in_zone2(z) and not ist_basis(z) and not checkpoints.has(z) 		and not Werte.BODEN_UNBEBAUBAR.has(str(boden.get(z, "")))   # 18.11.: Sumpf, Brücke, Wald
+	return ist_frei(z) and z.x >= Werte.ZONE_SPALTEN and not Werte.in_zone2(z) and not ist_basis(z) and not checkpoints.has(z) 		and not Werte.BODEN_UNBEBAUBAR.has(str(boden.get(z, "")))   # Sumpf, Brücke, Wald
 
 
-## 18.11. (Etappe 2): Gelände mit Wirkung an einem Punkt (Weltkoordinaten) bzw. Feld; "" = keins.
+## Gelände mit Wirkung an einem Punkt (Weltkoordinaten) bzw. Feld; "" = keins.
 func boden_bei(punkt: Vector2) -> String:
 	return str(boden.get(zelle_bei(punkt), ""))
 
@@ -373,11 +373,11 @@ func boden_tempo(punkt: Vector2) -> float:
 	return 1.0
 
 
-## 9.12.: Tempo eigener Truppen an diesem Punkt – Boden und Trümmer.
+## Tempo eigener Truppen an diesem Punkt – Boden und Trümmer.
 func truppen_tempo(punkt: Vector2) -> float:
 	var t := boden_tempo(punkt)
 	if spiel != null and spiel.get("elitewellen") != null and spiel.elitewellen.klebt(punkt):
-		return 0.0   # 9.12. (E3): Kleber-Granate – Bodentruppen stecken fest
+		return 0.0   # Kleber-Granate – Bodentruppen stecken fest
 	if not truemmer.is_empty() and truemmer.has(zelle_bei(punkt)):
 		t *= Werte.TRUEMMER_TEMPO
 	return t
@@ -439,7 +439,7 @@ func besatzung_drin(z: Vector2i) -> int:
 	return n
 
 
-## 01.12. (UI Block A3): Viele Felder auf einmal setzen (Vorschau der Formationen [H]): `weg_sammeln(true)`, alles bauen,
+## Viele Felder auf einmal setzen (Vorschau der Formationen [H]): `weg_sammeln(true)`, alles bauen,
 ## `weg_sammeln(false)` – dann wird der Weg einmal neu gerechnet statt nach jeder Mauer. Im Spiel selbst nicht benutzt.
 var _weg_gesammelt := false
 
@@ -481,9 +481,9 @@ func entferne(z: Vector2i) -> void:
 	turm_art.erase(z)
 	turm_stufe.erase(z)
 	turm_faehigkeit.erase(z)
-	turm_stufe4.erase(z)   # 7.12. (I1)
-	turm_werkstatt.erase(z)   # 7.12. (I2)
-	pp_preis.erase(z)   # 8.12. (F2)
+	turm_stufe4.erase(z)
+	turm_werkstatt.erase(z)
+	pp_preis.erase(z)
 	pp_ko.erase(z)
 	pp_neben.erase(z)
 	magnet_richtung.erase(z)
@@ -493,7 +493,7 @@ func entferne(z: Vector2i) -> void:
 		generator_paar.erase(generator_paar[z])
 		generator_paar.erase(z)
 	panzer.erase(z)
-	fest.erase(z)   # 18.11.: eine vorgebaute Mauer, die fällt, ist weg wie jede andere
+	fest.erase(z)   # eine vorgebaute Mauer, die fällt, ist weg wie jede andere
 	besatzung.erase(z)
 	fabrik_typ.erase(z)
 	posten.erase(z)
@@ -601,7 +601,7 @@ func erstes_ziel() -> int:
 func start_zelle() -> Vector2i:
 	var i := start_index()
 	if i < 0 and not Werte.EINGAENGE.is_empty():
-		return Werte.EINGAENGE[0]   # 20.11.: Karte mit Eingängen – der Hauptweg beginnt am ersten
+		return Werte.EINGAENGE[0]   # Karte mit Eingängen – der Hauptweg beginnt am ersten
 	return Werte.START_ZELLE if i < 0 else checkpoints[i]
 
 
@@ -643,7 +643,7 @@ func ausbau_hindernis(z: Vector2i, typ: int) -> String:
 			return "Dieser Erdwall stützt schon einen anderen Turm."
 		if turm_form(z) == "":
 			if not (Werte.af("turmarten") as Array).is_empty():
-				return "Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe)." % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", ""))   # 9.12. (Paul): Sonde 7
+				return "Hier passt keine Turmform: %s baut nur Funkturm (Kreuzung) und Heilturm (Treppe)." % str(Anfuehrer.eintrag(Werte.anfuehrer).get("name", ""))   # Sonde 7
 			return "Hier passt keine Turmform (T-Stück, Kreuzung, lange Ecke, Klammer oder Treppe). Die Formen zeigt [I] unter Bauten."
 	return ""
 
@@ -655,11 +655,11 @@ func ist_wachposten(z: Vector2i) -> bool:
 
 ## Reichweiten-Bonus einer Stellung auf `z` für eine Einheit mit `daten`.
 func posten_bonus(z: Vector2i, daten: Dictionary) -> float:
-	return Werte.stellung_bonus(daten) + (Werte.WACHPOSTEN_BONUS if ist_wachposten(z) else 0.0) + anhoehe_bonus(z)   # 18.11.: Anhöhe
+	return Werte.stellung_bonus(daten) + (Werte.WACHPOSTEN_BONUS if ist_wachposten(z) else 0.0) + anhoehe_bonus(z)   # Anhöhe
 
 
 ## Welcher Turm entstünde auf `z`? Bestimmt durch die freien Nachbarwälle (siehe Werte.TURMARTEN). "" = keiner.
-## 25.11. (Paul, N1): in der Leiste gewählte Turmart ("" = keine, dann entscheidet die Rangfolge). Folgt main.turm_wunsch.
+## in der Leiste gewählte Turmart ("" = keine, dann entscheidet die Rangfolge). Folgt main.turm_wunsch.
 var turm_wunsch := ""
 
 func turm_form(z: Vector2i) -> String:
@@ -668,7 +668,7 @@ func turm_form(z: Vector2i) -> String:
 	return _erlaubte_form(z, _erkannte_form(z))
 
 
-## 9.12. (Paul): Hat der Anführer nur bestimmte Türme (Sonde 7: Funk und Heil), wird eine andere erkannte Form durch eine
+## Hat der Anführer nur bestimmte Türme (Sonde 7: Funk und Heil), wird eine andere erkannte Form durch eine
 ## erlaubte ersetzt, wenn deren Wallform hier auch passt – sonst steht dort kein Turm.
 func _erlaubte_form(z: Vector2i, form: String) -> String:
 	if form == "" or Werte.turmart_erlaubt(form):
@@ -681,17 +681,17 @@ func _erlaubte_form(z: Vector2i, form: String) -> String:
 
 func _erkannte_form(z: Vector2i) -> String:
 	if Werte.pliplop() and inhalt(z) == WALL and wall_nachbarn(z) == 0:
-		return "pliplop"   # 20.11. (Paul): Irrtürmer – PliPlop 3cK auf einem einzelnen Erdwall
+		return "pliplop"   # Irrtürmer – PliPlop 3cK auf einem einzelnen Erdwall
 	var form := _gerade_form(z)
 	if form == "" and _diagonal_paar(z).size() == 2:
 		# Treppe: Erdwälle schräg an zwei gegenüberliegenden Ecken -> Heilturm (wenn keine andere Form passt)
 		return "heil"
 	if form == "" and Werte.truppenturm() and freie_stuetzen(z).size() == 2:
-		return "truppen"   # 20.11. (Paul, Nachtrag): Irrtürmer – Truppenturm, wenn sonst nichts passt
+		return "truppen"   # Irrtürmer – Truppenturm, wenn sonst nichts passt
 	return form
 
 
-## 25.11. (N1): Lässt sich die Form von `art` auf `z` mit einem Teil der freien Stützen erfüllen?
+## Lässt sich die Form von `art` auf `z` mit einem Teil der freien Stützen erfüllen?
 func _wunsch_passt(z: Vector2i, art: String) -> bool:
 	match art:
 		"funk":
@@ -770,9 +770,9 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	var art: String = turm_art.get(z, "geschuetz")
 	var wert: Variant = Werte.TURMARTEN[art].get(schluessel, vorgabe)
 	var stufe := int(turm_stufe.get(z, 1))
-	var kommando := kommando_bonus.has(z)   # 7.12. (Paul 7.12., I1): Kommandozentrale in der Nähe – eine Stufe höher
-	if art == "pliplop":   # 20.11. (Paul): Werte je Pfad und Stufe aus Werte.PLIPLOP_TURM
-		var pfad: Dictionary = Werte.PLIPLOP_TURM.get(Werte.pp_pfad(str(turm_faehigkeit.get(z, ""))), {})   # 8.12.: alte Schlüssel umgedeutet
+	var kommando := kommando_bonus.has(z)   # Kommandozentrale in der Nähe – eine Stufe höher
+	if art == "pliplop":   # Werte je Pfad und Stufe aus Werte.PLIPLOP_TURM
+		var pfad: Dictionary = Werte.PLIPLOP_TURM.get(Werte.pp_pfad(str(turm_faehigkeit.get(z, ""))), {})   # alte Schlüssel umgedeutet
 		if stufe >= 2 and not pfad.is_empty():
 			wert = (pfad["stufen"][clampi(stufe - 2, 0, 2)] as Dictionary).get(schluessel, wert)
 		if schluessel == "reichweite" and wert != null:
@@ -782,12 +782,12 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		return wert
 	var echte_stufe := stufe
 	if kommando and stufe == 1:
-		stufe = 2   # 7.12. (I1): Stufe 1 bekommt die Werte von Stufe 2
-	var s4 := str(turm_stufe4.get(z, "")) if stufe >= 4 else ""   # 7.12. (I1): Stufe-4-Verwandlung statt Wertepaket
+		stufe = 2   # Stufe 1 bekommt die Werte von Stufe 2
+	var s4 := str(turm_stufe4.get(z, "")) if stufe >= 4 else ""   # Stufe-4-Verwandlung statt Wertepaket
 	if stufe >= 2 and (Werte.TURM_STUFE_2[art] as Dictionary).has(schluessel):
 		wert = Werte.TURM_STUFE_2[art][schluessel]
 	if stufe >= 4 and s4 == "":
-		# 20.11. (Paul, Nachtrag): Stufe 4 hat beide Stufe-3-Fähigkeiten – erst die andere, dann die gewählte (sie gewinnt,
+		# Stufe 4 hat beide Stufe-3-Fähigkeiten – erst die andere, dann die gewählte (sie gewinnt,
 		# wo beide denselben Wert setzen)
 		var alle: Dictionary = Werte.TURM_STUFE_3[art]
 		var gewaehlt := str(turm_faehigkeit.get(z, ""))
@@ -803,20 +803,20 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	if s4 != "":
 		wert = _stufe4_wert(art, s4, str(turm_faehigkeit.get(z, "")), schluessel, wert)
 	if kommando and echte_stufe >= 2 and wert != null and schluessel in ["schaden", "heilung", "bremse_sek"]:
-		wert = float(wert) * _kommando_mal()   # 7.12. (I1): ab Stufe 2 +20 % Schaden bzw. Wirkung
-	if stufe >= 4 and s4 == "" and wert != null:   # 20.11.: Stufe 4 (Irrtürmer) – großes Wertepaket
+		wert = float(wert) * _kommando_mal()   # ab Stufe 2 +20 % Schaden bzw. Wirkung
+	if stufe >= 4 and s4 == "" and wert != null:   # Stufe 4 (Irrtürmer) – großes Wertepaket
 		if schluessel == "schaden":
 			wert = float(wert) * float(Werte.TURM_STUFE_4["schaden"])
 		elif schluessel == "reichweite":
 			wert = float(wert) + float(Werte.TURM_STUFE_4["reichweite"])
 	if schluessel == "reichweite" and wert != null:
-		wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite"))   # 18.11.: Anhöhe, Werte-Mod
+		wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite"))   # Anhöhe, Werte-Mod
 	elif schluessel == "schaden" and wert != null:
-		wert = float(wert) * Werte.mod_faktor("turm_schaden")   # 18.11.: Werte-Mod
+		wert = float(wert) * Werte.mod_faktor("turm_schaden")   # Werte-Mod
 	return wert
 
 
-## 7.12. (Paul 7.12., I1): Wert eines Turms mit Stufe-4-Verwandlung – der Eintrag überschreibt, "mit" passt ihn an die
+## Wert eines Turms mit Stufe-4-Verwandlung – der Eintrag überschreibt, "mit" passt ihn an die
 ## gewählte Stufe-3-Fähigkeit an ("<Schlüssel>_mal" = Faktor).
 func _stufe4_wert(art: String, s4: String, faehigkeit: String, schluessel: String, wert: Variant) -> Variant:
 	var e := Werte.stufe4_eintrag(art, s4)
@@ -887,9 +887,9 @@ func pruefe_stuetzen() -> void:
 			turm_art.erase(z)
 			turm_stufe.erase(z)
 			turm_faehigkeit.erase(z)
-			turm_stufe4.erase(z)   # 7.12. (I1)
-			turm_werkstatt.erase(z)   # 7.12. (I2)
-			pp_preis.erase(z)   # 8.12. (F2)
+			turm_stufe4.erase(z)
+			turm_werkstatt.erase(z)
+			pp_preis.erase(z)
 			pp_ko.erase(z)
 			pp_neben.erase(z)
 	for z: Vector2i in ausbau:
@@ -908,7 +908,7 @@ func pruefe_stuetzen() -> void:
 func turm_aktiv(z: Vector2i) -> bool:
 	if ausbau.get(z, FREI) != TURM or turm_lahm(z):
 		return false
-	return not Werte.stuetze_legt_still() or (stuetzen.get(z, []) as Array).size() >= turm_noetig(z)   # 19.11.: je Anführer
+	return not Werte.stuetze_legt_still() or (stuetzen.get(z, []) as Array).size() >= turm_noetig(z)   # je Anführer
 
 
 func turm_lahm(z: Vector2i) -> bool:
@@ -917,7 +917,7 @@ func turm_lahm(z: Vector2i) -> bool:
 	return float(turm_schaden[z]) >= turm_leben(z)
 
 
-## 06.12. (Paul, Patch-Liste P1): so viel Drohnenschaden hält der Turm aus – wächst mit jeder Ausbaustufe, mit Besatzung mehr.
+## so viel Drohnenschaden hält der Turm aus – wächst mit jeder Ausbaustufe, mit Besatzung mehr.
 func turm_leben(z: Vector2i) -> float:
 	var mal := Werte.turm_leben_mal(int(turm_stufe.get(z, 1)))
 	if spiel != null and Werte.stufen_aktiv() and spiel.get("stufenwerk") != null and spiel.stufenwerk.besatzung(z) != null:
@@ -927,7 +927,7 @@ func turm_leben(z: Vector2i) -> float:
 
 ## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er bis zum Ende der Runde.
 func schade_turm(z: Vector2i, menge: float) -> void:
-	if turm_schild.has(z):   # 7.12. (I1): Schild aus dem Entzugspuls fängt zuerst ab
+	if turm_schild.has(z):   # Schild aus dem Entzugspuls fängt zuerst ab
 		var ab := minf(float(turm_schild[z]), menge)
 		turm_schild[z] = float(turm_schild[z]) - ab
 		menge -= ab
@@ -937,7 +937,7 @@ func schade_turm(z: Vector2i, menge: float) -> void:
 
 
 ## `art`: gespeicherte Turmart beim Wiederaufbau eines Stands ("" = die Form bestimmt sie, wie beim Bauen).
-## 9.12. (Paul): Der neue PliPlop wird auf dem Boden gezeigt, nicht auf seinem Erdwall (das Feld bleibt ein Hindernis).
+## Der neue PliPlop wird auf dem Boden gezeigt, nicht auf seinem Erdwall (das Feld bleibt ein Hindernis).
 func pp_flach(z: Vector2i) -> bool:
 	return ausbau.get(z, FREI) == TURM and turm_art.get(z, "") == "pliplop" and Platzhalter.pp_neu()
 
@@ -983,7 +983,7 @@ func _strahl_frei(von: Vector2, nach: Vector2) -> bool:
 		var z := Vector2i(floori(p.x), floori(p.y))
 		if z == vorher:
 			continue
-		if z != start and ((feld.has(z) and not (ziel_wall_sichtbar and z == ende)) or ist_fels(z) or (z != ende and boden.get(z, "") == "wald")):   # 18.11.: durch Wald nicht, hinein schon; 20.11.: Befehl 24
+		if z != start and ((feld.has(z) and not (ziel_wall_sichtbar and z == ende)) or ist_fels(z) or (z != ende and boden.get(z, "") == "wald")):   # durch Wald nicht, hinein schon; 20.11.: Befehl 24
 			return false
 		# schräg von Feld zu Feld = genau über eine Ecke: gesperrt, sobald dort ein Wall (oder Fels) anliegt
 		if z.x != vorher.x and z.y != vorher.y:
@@ -997,7 +997,7 @@ func _strahl_frei(von: Vector2, nach: Vector2) -> bool:
 
 # ------------------------------------------------------------ Wegsuche
 
-## 17.11.: Checkpoints zufällig in überlappenden Bereichen, mit Regeln:
+## Checkpoints zufällig in überlappenden Bereichen, mit Regeln:
 ## CP1 liegt näher am Gegner (und weiter links) als CP2, beide mit Mindestabstand zueinander und zum Gegner-Spawn.
 func _zufalls_checkpoints() -> Array[Vector2i]:
 	var b := Werte.CHECKPOINT_BEREICHE
@@ -1016,7 +1016,7 @@ func _zufalls_checkpoints() -> Array[Vector2i]:
 			continue
 		if spawn.distance_to(Vector2(a)) < Werte.CP_ABSTAND_SPAWN:
 			continue
-		if gelaende.has(a) or gelaende.has(c) or feld.has(a) or feld.has(c):   # 18.11.: nicht auf Fels, Wasser oder einer fertigen Mauer
+		if gelaende.has(a) or gelaende.has(c) or feld.has(a) or feld.has(c):   # nicht auf Fels, Wasser oder einer fertigen Mauer
 			continue
 		return lagen
 	return Werte.CHECKPOINTS.duplicate()
@@ -1046,11 +1046,11 @@ func _gewichte_fuer(z: Vector2i) -> void:
 	var was := inhalt(z)
 	# Ein Tor ist für den Gegner ein Erdwall, eigene Truppen gehen hindurch
 	_astar_einheiten.set_point_solid(z, was != FREI and not ist_tor(z))
-	# 17.11. (Paul): durch das HQ läuft niemand hindurch. Die Felder bleiben erreichbar (die Gegner wollen ja hinein,
+	# durch das HQ läuft niemand hindurch. Die Felder bleiben erreichbar (die Gegner wollen ja hinein,
 	# Brakk steht dort wieder auf), kosten aber so viel, dass jeder Weg außen herum führt.
 	var hq := ist_basis(z) and was == FREI
 	_astar_einheiten.set_point_weight_scale(z, Werte.HQ_WEGKOSTEN if hq else 1.0)
-	var fuer_gegner := WALL if was == FREI and hindernis.has(z) else was   # 7.12. (I1): Krater/Eisblock lenken wie ein Erdwall
+	var fuer_gegner := WALL if was == FREI and hindernis.has(z) else was   # Krater/Eisblock lenken wie ein Erdwall
 	for typ: String in _astar_gegner:
 		(_astar_gegner[typ] as AStarGrid2D).set_point_weight_scale(z, Werte.HQ_WEGKOSTEN if hq else _gewicht(typ, fuer_gegner))
 
@@ -1067,11 +1067,11 @@ func gegner_weg(gegner_typ: String, von: Vector2i, nach: Vector2i = KEINE) -> Ar
 ## Ganzer Weg der nächsten Welle: vom Start durch alle folgenden Checkpoints bis zur Basis.
 func _route(gegner_typ: String) -> Array[Vector2i]:
 	if Werte.ZONE2.size != Vector2i.ZERO and start_index() < 0:
-		return _route_ab(gegner_typ, start_zelle(), 1)   # 20.11. (Zange): die linke Hälfte läuft nur über Checkpoint 1
+		return _route_ab(gegner_typ, start_zelle(), 1)   # die linke Hälfte läuft nur über Checkpoint 1
 	return _route_ab(gegner_typ, start_zelle())
 
 
-## 20.11.: `ohne` = dieser Checkpoint wird ausgelassen, `ab` = erster Checkpoint (-1 = wie die nächste Welle)
+## `ohne` = dieser Checkpoint wird ausgelassen, `ab` = erster Checkpoint (-1 = wie die nächste Welle)
 func _route_ab(gegner_typ: String, von: Vector2i, ohne: int = -1, ab: int = -1) -> Array[Vector2i]:
 	var a := _astar_gegner[gegner_typ] as AStarGrid2D
 	var weg: Array[Vector2i] = [von]
@@ -1096,7 +1096,7 @@ func gegner_weg_mit(gegner_typ: String, z: Vector2i, typ: int) -> Array[Vector2i
 
 func aktualisiere_pfad() -> void:
 	if _weg_gesammelt:
-		return   # 01.12. (UI Block A3): beim Aufbau vieler Felder erst am Ende (weg_sammeln)
+		return   # beim Aufbau vieler Felder erst am Ende (weg_sammeln)
 	pfad = _route("hund")
 	_finde_hoefe()
 	aktualisiere_kuppeln()
@@ -1105,15 +1105,15 @@ func aktualisiere_pfad() -> void:
 	# Gegner kommen über die ganze Höhe der Zone: zusätzlich den Weg vom oberen und unteren Rand zeigen
 	neben_pfade.clear()
 	if Werte.ZONE2.size != Vector2i.ZERO:
-		for z2: Vector2i in Werte.ZONE2_AUSGAENGE.slice(0, 1):   # 20.11. (Zange): Weg aus der zweiten Zone über Checkpoint 2
+		for z2: Vector2i in Werte.ZONE2_AUSGAENGE.slice(0, 1):   # Weg aus der zweiten Zone über Checkpoint 2
 			neben_pfade.append(_route_ab("hund", z2, -1, maxi(erstes_ziel(), mini(1, checkpoints.size()))))
 	elif start_index() < 0 and not Werte.EINGAENGE.is_empty():
-		for e in range(1, Werte.EINGAENGE.size()):   # 20.11.: Weg vom zweiten Eingang
+		for e in range(1, Werte.EINGAENGE.size()):   # Weg vom zweiten Eingang
 			neben_pfade.append(_route_ab("hund", Werte.EINGAENGE[e]))
 	elif start_index() < 0:
 		neben_pfade.append(_route_ab("hund", Vector2i(0, 1)))
 		neben_pfade.append(_route_ab("hund", Vector2i(0, Werte.ZEILEN - 2)))
-	_baue_routen()   # 25.11. (N5)
+	_baue_routen()
 	# Fußweg der eigenen Truppen zum HQ: der kürzeste ab irgendeiner Fabrik
 	angriffs_pfad = []
 	if zeige_angriff:
@@ -1128,7 +1128,7 @@ func aktualisiere_pfad() -> void:
 	setze_vorschau(z, vorschau_typ, vorschau_ok)
 
 
-## 25.11. (N5): Weg ab einem Startfeld, wie ihn die Gegner der Welle von dort gehen.
+## Weg ab einem Startfeld, wie ihn die Gegner der Welle von dort gehen.
 func _route_von(start: Vector2i) -> Array[Vector2i]:
 	if not pfad.is_empty() and start == pfad[0]:
 		return pfad
@@ -1137,7 +1137,7 @@ func _route_von(start: Vector2i) -> Array[Vector2i]:
 	return _route_ab("hund", start)
 
 
-## 25.11. (N5): Die angezeigten Wege neu bilden – aus den Startfeldern der Welle (spiel.weg_quellen: Feld -> Anzahl).
+## Die angezeigten Wege neu bilden – aus den Startfeldern der Welle (spiel.weg_quellen: Feld -> Anzahl).
 ## In der Welle wandern Wege, die es so nicht mehr gibt, zu den alten (gepunktet).
 func _baue_routen(quellen: Variant = null) -> void:
 	var q: Dictionary = quellen if quellen is Dictionary else (spiel.weg_quellen() if spiel != null else {})
@@ -1168,7 +1168,7 @@ func _baue_routen(quellen: Variant = null) -> void:
 	routen = neu
 
 
-## 25.11. (N5): jedes Bild. Bauphase: Startfelder neu prüfen (Plan, Runde, Ausgänge im Taktikplaner können sich ändern).
+## jedes Bild. Bauphase: Startfelder neu prüfen (Plan, Runde, Ausgänge im Taktikplaner können sich ändern).
 ## Welle: Nebenwege und alte Wege nur zeigen, solange darauf Gegner laufen (bzw. bei Nebenwegen: noch welche kommen).
 func _routen_pflegen(delta: float) -> void:
 	if spiel == null or not spiel.has_method("weg_quellen"):
@@ -1276,7 +1276,7 @@ func finde_posten(von: Vector2i, sucher: Einheit) -> Dictionary:
 		if res != KEINE and res != sucher.fabrik_zelle:
 			continue   # per Pfeil einer anderen Fabrik vorbehalten
 		if sucher.spiel.order24 != null and sucher.spiel.order24.stellung_gesperrt(w):
-			continue   # 25.11. (Paul): Befehl 24 – die Stellungen eines sabotierten Lagers bleiben leer
+			continue   # Befehl 24 – die Stellungen eines sabotierten Lagers bleiben leer
 		var weg := _weg_auf_wall(von, w)
 		if weg.is_empty() or weg.size() >= beste_laenge:
 			continue
@@ -1438,12 +1438,12 @@ func stueck_nr(z: Vector2i) -> int:
 ## Sicht aus einer Stellung oder von einem Turm auf dem Erdwall `wall`:
 ## Über das eigene Wallstück wird hinweggeschossen, jeder fremde Erdwall versperrt die Sicht.
 ## Fabriken und Batterien stehen am Boden und verdecken nichts.
-## 20.11.: In Befehl 24 (sicht_eigenes_feld) sieht eine Stellung nur über ihr eigenes Feld hinaus – jeder weitere Erdwall
+## In Befehl 24 (sicht_eigenes_feld) sieht eine Stellung nur über ihr eigenes Feld hinaus – jeder weitere Erdwall
 ## unterbricht den Sichtstrahl, auch wenn er mit ihrem verbunden ist.
 func sicht_von_wall(wall: Vector2i, von: Vector2, nach: Vector2) -> bool:
 	var eigen := stueck_nr(wall)
 	var nur_feld: bool = sicht_eigenes_feld and ausbau.get(wall, FREI) == STELLUNG
-	var ziel_oben: bool = sicht_eigenes_feld and feld.get(zelle_bei(nach), FREI) == WALL   # 20.11. (Paul): Brakk oben auf den Wällen – Höhe gegen Höhe, Wälle verdecken nicht
+	var ziel_oben: bool = sicht_eigenes_feld and feld.get(zelle_bei(nach), FREI) == WALL   # Brakk oben auf den Wällen – Höhe gegen Höhe, Wälle verdecken nicht
 	var ziel := zelle_bei(nach)
 	var vorher := KEINE
 	var schritte := int(von.distance_to(nach) / 4.0) + 1
@@ -1828,7 +1828,7 @@ func _r(z: Vector2i, x: float, y: float, w: float, h: float, farbe: Color) -> vo
 	_ci.draw_rect(Rect2(Vector2(z) * Werte.ZELLE + Vector2(x, y), Vector2(w, h)), farbe)
 
 
-## 18.11.: Boden der Karte – zeichnet auf die Fläche `ci` (Untergrund), nicht in jedem Bild.
+## Boden der Karte – zeichnet auf die Fläche `ci` (Untergrund), nicht in jedem Bild.
 func _zeichne_untergrund(ci: CanvasItem) -> void:
 	_ci = ci
 	var zg := float(Werte.ZELLE)
@@ -1850,7 +1850,7 @@ func _zeichne_untergrund(ci: CanvasItem) -> void:
 	_ci = self
 
 
-## 9.12. (Paul: „Fuß am Boden und Übergänge“): am Fuß der Technomauer ein Saum aus Erde, Schutt und Grasbüscheln, damit
+## Vorgabe Paul: „Fuß am Boden und Übergänge“ – am Fuß der Technomauer ein Saum aus Erde, Schutt und Grasbüscheln, damit
 ## die Mauer im Boden steht statt auf ihm zu kleben. Je offener Seite, fest aus dem Hash (liegt im Untergrund, nicht je Bild).
 const FUSS_ERDE := Color(0.22, 0.18, 0.13, 0.55)
 const FUSS_SCHUTT: Array[Color] = [Color("5d636b"), Color("7a828c"), Color("454a51"), Color("8e959d")]
@@ -1921,7 +1921,7 @@ func _fuss_punkt(n: Vector2i, t: float, d: float) -> Vector2:
 		_: return Vector2(64 + d, t)
 
 
-## 18.11.: Zone des Gegners, Basis und Checkpoints – eigene Ebene zwischen Boden und Weg (jedes Bild).
+## Zone des Gegners, Basis und Checkpoints – eigene Ebene zwischen Boden und Weg (jedes Bild).
 func _zeichne_mitte(ci: CanvasItem) -> void:
 	_ci = ci
 	_zeichne_start()
@@ -1931,12 +1931,12 @@ func _zeichne_mitte(ci: CanvasItem) -> void:
 	_ci = self
 
 
-## 18.11.: Gegnerweg – eigene Ebene, nur bei Änderung neu gezeichnet (siehe _weg_stand).
+## Gegnerweg – eigene Ebene, nur bei Änderung neu gezeichnet (siehe _weg_stand).
 func _zeichne_wege(ci: CanvasItem) -> void:
 	_ci = ci
 	# Weglinie unter den Gebäuden beginnen, Durchbrüche später darüber markieren
 	var zeige_neu := not vorschau_pfad.is_empty()
-	# 25.11. (N5): Nebenwege dünn und halbtransparent, alte Wege der Welle gepunktet, Hauptweg wie bisher
+	# Nebenwege dünn und halbtransparent, alte Wege der Welle gepunktet, Hauptweg wie bisher
 	var staerke := 0.85 if zeige_pfad_kraeftig else 0.3
 	for r: Dictionary in routen:
 		if not bool(r["haupt"]) and bool(r["sichtbar"]):
@@ -1957,7 +1957,7 @@ func _draw() -> void:
 	var zg := float(Werte.ZELLE)
 	var zeige_neu := not vorschau_pfad.is_empty()
 
-	# 02.12. (Paul): Batterien zuletzt, damit keine Pilotenfabrik und keine Klammer sie verdeckt
+	# Batterien zuletzt, damit keine Pilotenfabrik und keine Klammer sie verdeckt
 	var reihenfolge: Array = feld.keys()
 	if Werte.grafik_neu:
 		reihenfolge = reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] != BATTERIE) + reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] == BATTERIE)
@@ -1965,7 +1965,7 @@ func _draw() -> void:
 		if feld[z] == BATTERIE_TEIL:
 			continue   # gezeichnet wird am Hauptfeld
 		if feld[z] == WALL:
-			if not pp_flach(z):   # 9.12. (Paul): PliPlop steht auf dem Boden – kein Erdwall darunter zu sehen
+			if not pp_flach(z):   # PliPlop steht auf dem Boden – kein Erdwall darunter zu sehen
 				_zeichne_wall(z, 1.0)
 			if panzer.has(z):
 				_zeichne_panzer(z, 1.0)
@@ -2308,14 +2308,14 @@ func aktualisiere_kuppeln() -> void:
 				if inhalt(c + n) == WALL:
 					weite = maxf(weite, m.distance_to(mitte(c + n)))
 		kuppeln.append([m, weite + Werte.KUPPEL_RAND * Werte.ZELLE, z])
-	if spiel != null and spiel.get("phase") == 1:   # 2.12. (Block D2): im Kampf erloschen oder wieder da (beim Bauen klingt das Bauen)
+	if spiel != null and spiel.get("phase") == 1:   # im Kampf erloschen oder wieder da (beim Bauen klingt das Bauen)
 		for k: Array in vorher + kuppeln:
 			var war := vorher.any(func(v: Array) -> bool: return v[2] == k[2])
 			var ist := kuppeln.any(func(v: Array) -> bool: return v[2] == k[2])
 			if war != ist:
 				Ton.am_ort(spiel, "schild_auf" if ist else "schild_bruch", k[0])
 	if Werte.grafik_neu:
-		for alt: Array in vorher:   # 1.12. (Block E4): erloschene Kuppel zerfällt
+		for alt: Array in vorher:   # erloschene Kuppel zerfällt
 			if kuppeln.filter(func(k): return k[2] == alt[2]).is_empty():
 				waben.bruch(alt, _zeit)
 
@@ -2334,7 +2334,7 @@ func _zeichne_generator(z: Vector2i, alpha: float) -> void:
 		if Werte.grafik_hd and alpha >= 1.0:
 			return   # HD-2D: Sprite3D (hd_ansicht.gd)
 		var og := Vector2(z) * Werte.ZELLE
-		draw_texture_rect_region(TurmBild.schild_bild(self), Rect2(og + Vector2(32 - 62, 58 - 122), Vector2(128, 128)), TurmBild.schild_quelle(z), a)   # 30.11.: Kern pulst
+		draw_texture_rect_region(TurmBild.schild_bild(self), Rect2(og + Vector2(32 - 62, 58 - 122), Vector2(128, 128)), TurmBild.schild_quelle(z), a)   # Kern pulst
 		return
 	_r(z, 6, 20, 52, 38, TECH_DUNKEL * a)
 	_r(z, 10, 24, 44, 30, TECH * a)
@@ -2385,9 +2385,9 @@ func _pfeil(von: Vector2, nach: Vector2, farbe: Color) -> void:
 
 func _zeichne_kuppeln() -> void:
 	if waben_raum:
-		return   # 2.12. (BE3): die Kuppel steht als 3D-Halbkugel im Raum (außer in der Draufsicht)
+		return   # die Kuppel steht als 3D-Halbkugel im Raum (außer in der Draufsicht)
 	if Werte.grafik_neu:
-		waben.zeichne(self, kuppeln, _zeit)   # 1.12. (Block E4): Waben-Kuppel (kuppel_waben.gd)
+		waben.zeichne(self, kuppeln, _zeit)   # Waben-Kuppel (kuppel_waben.gd)
 		return
 	for k: Array in kuppeln:
 		var puls := 0.5 + 0.5 * sin(_zeit * 2.0)
@@ -2416,7 +2416,7 @@ const PANZER_SCHILD := [
 
 func _zeichne_panzer(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
-	if WandGrafik.da("panzer_top"):   # 9.12. (Paul: Wallpanzer im Stil E): Hex-Panzerplatte statt Stahlrahmen, kleines Schild bleibt
+	if WandGrafik.da("panzer_top"):   # Vorgabe Paul: Wallpanzer im Stil E – Hex-Panzerplatte statt Stahlrahmen, kleines Schild bleibt
 		var hoehe := 64.0 if Werte.grafik_hd or inhalt(z + Vector2i.DOWN) == WALL else 46.0
 		_ci.draw_texture_rect_region(neu_bild(WandGrafik.pfad("panzer_top")), Rect2(Vector2(z) * Werte.ZELLE, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
 		_ci.draw_texture_rect(_panzer_schild(), Rect2(Vector2(z) * Werte.ZELLE + Vector2(32 - 8, hoehe / 2.0 - 10), Vector2(16, 19)), false, a * Color(1, 1, 1, 0.85))
@@ -2433,7 +2433,7 @@ func _zeichne_panzer(z: Vector2i, alpha: float) -> void:
 	_ci.draw_texture_rect(_panzer_schild(), Rect2(Vector2(z) * Werte.ZELLE + o, Vector2(22, 26)), false, a)
 
 
-## 18.11.: Leistung – das Schild als Bild (einmal erzeugt) statt rund 100 Rechtecken je Wallpanzer und Bild.
+## Leistung – das Schild als Bild (einmal erzeugt) statt rund 100 Rechtecken je Wallpanzer und Bild.
 ## Die Bildpunkte überlappen sich nicht, mit Durchsichtigkeit `a` sieht es also genauso aus wie vorher.
 var _panzer_bild: ImageTexture
 
@@ -2459,14 +2459,14 @@ func neu_bild(pfad: String) -> Texture2D:
 
 ## Neue Grafik: Tech-Mauer im Stil der TC-Erdwälle – Metallplatte mit Fugen, helle Kante an offenen Seiten,
 ## sichtbare Vorderseite mit cyanem Lichtband, wenn darunter kein Wall anschließt.
-var _wand_oben: Array[Texture2D] = []   # 18.11.: Oberseiten der Tech-Mauer (top_0 … top_4)
+var _wand_oben: Array[Texture2D] = []   # Oberseiten der Tech-Mauer (top_0 … top_4)
 
 func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
 	var o := Vector2(z) * Werte.ZELLE
 	var unten := inhalt(z + Vector2i.DOWN) == WALL
 	var v := 0 if (z.x * 7 + z.y * 3) % 5 != 0 else 1 + (z.x + z.y) % 4
-	if WandGrafik.da("top_4"):   # 9.12. (Paul: mehr Abwechslung): Stil A – etwa jede zweite Oberseite mit Lüftung, Luke, Leitung oder Licht
+	if WandGrafik.da("top_4"):   # Vorgabe Paul: mehr Abwechslung – Stil A – etwa jede zweite Oberseite mit Lüftung, Luke, Leitung oder Licht
 		var h := posmod(hash(z * 11 + Vector2i(5, 3)), 20)
 		v = 0 if h < 9 else (1 if h < 13 else (3 if h < 16 else (2 if h < 18 else 4)))
 	if Werte.grafik_hd:
@@ -2474,7 +2474,7 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	var hoehe := 64.0 if unten else 46.0
 	if _wand_oben.is_empty():
 		for i in 5:
-			_wand_oben.append(neu_bild(WandGrafik.pfad("top_%d" % i)))   # 18.11.: Leistung – Pfad nicht je Mauer und Bild zusammensetzen
+			_wand_oben.append(neu_bild(WandGrafik.pfad("top_%d" % i)))   # Leistung – Pfad nicht je Mauer und Bild zusammensetzen
 	draw_texture_rect_region(_wand_oben[v], Rect2(o, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
 	if inhalt(z + Vector2i.UP) != WALL:
 		draw_rect(Rect2(o, Vector2(64, 3)), Color("b8c2cc") * a)
@@ -2485,12 +2485,12 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	if not unten:
 		var front := neu_bild(WandGrafik.pfad("front"))
 		if ausbau.get(z, FREI) == STELLUNG:
-			front = WandGrafik.hell(front)   # 1.12. (E4): Stellung – Leuchtband heller
+			front = WandGrafik.hell(front)   # Stellung – Leuchtband heller
 		draw_texture(front, o + Vector2(0, 46), a)
 		draw_rect(Rect2(o + Vector2(0, 64), Vector2(64, 4)), Color(0, 0, 0, 0.28 * alpha))
 
 
-## 18.11.: Gelände aus der Karten-Datei. Wasser: blaue Fläche mit hellem Ufer und Wellen. Fels: Brocken mit Licht oben
+## Gelände aus der Karten-Datei. Wasser: blaue Fläche mit hellem Ufer und Wellen. Fels: Brocken mit Licht oben
 ## links und Schatten unten. In HD-2D liegt das als Boden unter den Felsklötzen (hd_ansicht.gd).
 const WASSER := Color("2b5d8a")
 const WASSER_HELL := Color("5f9cc9")
@@ -2498,7 +2498,7 @@ const FELS := Color("4a423b")
 const FELS_HELL := Color("7a7064")
 const FELS_LICHT := Color("9a8f80")
 
-## 9.12. (Paul: Gelände visuell überarbeiten): Pixel-Kacheln aus PixelLab (assets/neu/terrain/gelaende/<art>_<n>.png,
+## Vorgabe Paul: Gelände visuell überarbeiten – Pixel-Kacheln aus PixelLab (assets/neu/terrain/gelaende/<art>_<n>.png,
 ## 32 px im Stil der Grasfliesen) statt flacher Farbflächen – je Feld eine Variante, zufällig gespiegelt, etwas größer als
 ## das Feld gezeichnet (die Nähte überlappen). An Seiten zu anderem Boden franst das Gras in die Fläche hinein, so liegen
 ## die Flecken im Gras statt als Quadrate darauf. Brücken drehen sich nach ihrer Richtung.
@@ -2645,7 +2645,7 @@ func _zeichne_gelaende() -> void:
 				_r(z, bx, by, 3, 14, FELS_LICHT)
 
 
-## 18.11. (Etappe 2): Gelände mit Wirkung, schlicht gezeichnet (gleich in Klassisch und Neu).
+## Gelände mit Wirkung, schlicht gezeichnet (gleich in Klassisch und Neu).
 const ANHOEHE := Color("a39a5c")
 const SUMPF := Color("3d4a2c")
 const HOLZ := Color("8a6239")
@@ -2657,7 +2657,7 @@ const EIS := Color("cfe9f5")
 
 func _zeichne_boden_wirkung() -> void:
 	if Werte.grafik_neu and _gelaende_bild("sumpf", Vector2i.ZERO) != null:
-		return   # 9.12.: schon in _zeichne_gelaende_neu gezeichnet
+		return   # schon in _zeichne_gelaende_neu gezeichnet
 	for z: Vector2i in boden:
 		var h := hash(z)
 		match str(boden[z]):
@@ -2737,7 +2737,7 @@ func _zeichne_boden_neu() -> void:
 			var z := Vector2i(x, y)
 			var h := hash(z * 7 + Vector2i(3, 11))
 			var mitte := (Vector2(z) + Vector2(0.5, 0.5)) * zg
-			if x < Werte.ZONE_SPALTEN or Werte.in_zone2(z):   # 20.11. (Zange): zweite Zone mit demselben Boden
+			if x < Werte.ZONE_SPALTEN or Werte.in_zone2(z):   # zweite Zone mit demselben Boden
 				_ci.draw_set_transform(mitte, (h % 4) * PI / 2.0, Vector2.ONE)
 				_ci.draw_texture_rect_region(fels, Rect2(-zg / 2, -zg / 2, zg, zg), Rect2(MYR_KACHELN[(h >> 3) % 2] * 32, 0, 32, 32))
 				_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -2775,7 +2775,7 @@ func _zeichne_boden_neu() -> void:
 			_ci.draw_line(Vector2(0, y * zg), Vector2(Werte.SPALTEN * zg, y * zg), linie, 1.0)
 
 
-## 9.12. (Paul: „Rand links ausfransen“): Die Grenze der Gegnerzone ist keine gerade Kante mehr – die Myr-Erde greift
+## Vorgabe Paul: „Rand links ausfransen“ – Die Grenze der Gegnerzone ist keine gerade Kante mehr – die Myr-Erde greift
 ## in Zungen ins Gras, das Gras wächst in Büscheln in die Erde, davor ein paar lose Erdflecken. Nur Bild: die Zone bleibt
 ## feldgenau (x < ZONE_SPALTEN). Versatz höchstens ±0,45 Feld, damit man die Grenze weiter erkennt.
 func zonen_versatz(y: float) -> float:
@@ -2920,13 +2920,13 @@ func _zeichne_weg_neu(weg: Array[Vector2i], farbe: Color, laufend: bool, duenn: 
 	var punkte: PackedVector2Array = []
 	for z in weg:
 		punkte.append((Vector2(z) + Vector2(0.5, 0.5)) * Werte.ZELLE)
-	var breite := 14.0 if duenn else 27.0   # 25.11. (N5): Nebenweg halb so breit
+	var breite := 14.0 if duenn else 27.0   # Nebenweg halb so breit
 	_ci.draw_polyline(punkte, band, breite)
 	for p in punkte:
 		_ci.draw_circle(p, breite / 2.0, band)
 	var abstand := 32.0
 	var rest := fmod(_zeit * 20.0, abstand) if laufend else 0.0
-	var orte: PackedVector2Array = []   # 18.11.: Pfeile erst sammeln, dann in zwei Durchgängen zeichnen (siehe _chevrons)
+	var orte: PackedVector2Array = []   # Pfeile erst sammeln, dann in zwei Durchgängen zeichnen (siehe _chevrons)
 	var winkel: PackedFloat32Array = []
 	for i in punkte.size() - 1:
 		var a := punkte[i]
@@ -2942,7 +2942,7 @@ func _zeichne_weg_neu(weg: Array[Vector2i], farbe: Color, laufend: bool, duenn: 
 	_chevrons(orte, winkel, pfeil)   # Pfeile gleich groß: kleinere verschwinden in HD-2D
 
 
-## 18.11.: Leistung – das Pfeilmuster (das 16er-Muster der Stilprobe, je Pixel 1,5 Bildpunkte) liegt als kleines Bild vor;
+## Leistung – das Pfeilmuster (das 16er-Muster der Stilprobe, je Pixel 1,5 Bildpunkte) liegt als kleines Bild vor;
 ## vorher waren es 11 Rechtecke je Pfeil, bei langem Weg über 2000 Zeichenbefehle je Bild. Das 2×2-Feld an der Spitze war
 ## doppelt gedeckt (halbtransparent dunkler) und wird darum ein zweites Mal gezeichnet – in einem eigenen Durchgang nach
 ## allen Bildern, damit Bild und Rechteck sich nicht abwechseln (das bräche das Zusammenfassen der Zeichenaufrufe).
@@ -2984,14 +2984,14 @@ func _zeichne_wall(z: Vector2i, alpha: float) -> void:
 		_r(z, 36, 52, 4, 6, ERDE_DUNKEL * a)
 
 
-## 10.12. (Paul): Bild der Batterie je Pfad und Stufe (vom Spiel gesetzt; ältere Stände: Zahl 0–3).
+## Bild der Batterie je Pfad und Stufe (vom Spiel gesetzt; ältere Stände: Zahl 0–3).
 func batterie_bild_pfad(z: Vector2i) -> String:
 	var n: Variant = batterie_stufe_neu.get(z, "bat_0")
 	var name := "bat_%d" % clampi(int(n), 0, 3) if (n is int or n is float) else str(n)
 	return "batterie/%s.png" % name
 
 
-## 10.12. (Paul): Weltpunkt der Rohrmündung (neue 2D-Grafik) – wie _zeichne_batterie das Bild legt, Pixel ×2, gespiegelt nach Blick.
+## Weltpunkt der Rohrmündung (neue 2D-Grafik) – wie _zeichne_batterie das Bild legt, Pixel ×2, gespiegelt nach Blick.
 func batterie_muendung(z: Vector2i) -> Vector2:
 	var name := batterie_bild_pfad(z).get_file().get_basename()
 	var m: Vector2i = Werte.BATTERIE_MUENDUNG.get(name, Werte.BATTERIE_MUENDUNG_STANDARD)
@@ -3009,7 +3009,7 @@ func _zeichne_batterie(z: Vector2i, alpha: float) -> void:
 		var t: float = batterie_schuss.get(z, -1.0)
 		var quelle := Rect2(0, 0, 48, 48) if t < 0.0 else Rect2(mini(8, int(t / 0.7 * 9.0)) * 48, 48, 48, 48)
 		var links: bool = batterie_blick.get(z, false)
-		# 02.12. (Paul): mitten auf den zwei Feldern; ein Stand ohne zweites Feld rückt nur von der Pilotenfabrik weg
+		# mitten auf den zwei Feldern; ein Stand ohne zweites Feld rückt nur von der Pilotenfabrik weg
 		var partner: Vector2i = paar.get(z, vorschau_partner if alpha < 1.0 else KEINE)
 		var teil: Vector2i = batterie_teil.get(z, vorschau_teil if alpha < 1.0 else KEINE)
 		var ruck := 0.0
@@ -3055,7 +3055,7 @@ const FABRIK_BILDER := {"technogunner": "gun", "scharfschuetze": "sni", "plasmaw
 func fabrik_bild(z: Vector2i) -> String:
 	var typ: String = fabrik_typ.get(z, "")
 	if paar.has(z) or typ == "pilot":
-		var c := int(batterie_c.get(z, 0))   # 10.12. (Paul): Bodenpersonal baut die Pilotenfabrik aus (Funkmast, Drohnendeck, Schildsender)
+		var c := int(batterie_c.get(z, 0))   # Bodenpersonal baut die Pilotenfabrik aus (Funkmast, Drohnendeck, Schildsender)
 		return "gebaeude/fabrik_pilot_c%d.png" % mini(c, 3) if c > 0 else "gebaeude/fabrik_pilot.png"
 	if int(fabrik_stufe.get(z, 0)) >= 1 and FABRIK_BILDER.has(typ):
 		return "gebaeude/fabrik_%s.png" % FABRIK_BILDER[typ]
@@ -3136,7 +3136,7 @@ func _zeichne_start() -> void:
 		y += 32.0
 
 
-## 9.12. (Paul: ohne harte orange Linie): Schleier der Gegnerzone und ihre Grenze folgen dem ausgefransten Saum. Statt
+## Vorgabe Paul: ohne harte orange Linie – Schleier der Gegnerzone und ihre Grenze folgen dem ausgefransten Saum. Statt
 ## der 6-Pixel-Wand eine weiche Energienaht (breit und schwach, innen schmal und heller); mit Schild pulsiert sie
 ## kräftiger, ohne Schild flackern nur kurze Funken entlang der Naht.
 func _zeichne_start_saum(breite: float, hoehe: float) -> void:
@@ -3232,7 +3232,7 @@ func _zeichne_weg(weg: Array[Vector2i], farbe: Color, laufend: bool, duenn: bool
 	if Werte.grafik_neu:
 		_zeichne_weg_neu(weg, farbe, laufend, duenn)
 		return
-	var kante := 4.0 if duenn else 6.0   # 25.11. (N5): Nebenweg mit kleineren Punkten
+	var kante := 4.0 if duenn else 6.0   # Nebenweg mit kleineren Punkten
 	var abstand := 16.0
 	var versatz := fmod(_zeit * 24.0, abstand) if laufend else 0.0
 	var rest := versatz
@@ -3249,7 +3249,7 @@ func _zeichne_weg(weg: Array[Vector2i], farbe: Color, laufend: bool, duenn: bool
 		rest = d - laenge
 
 
-## 25.11. (N5): alter Weg in der Welle – nur Punkte, mit dunklem Rand (auf Gras und Erde lesbar), in beiden Grafiken.
+## alter Weg in der Welle – nur Punkte, mit dunklem Rand (auf Gras und Erde lesbar), in beiden Grafiken.
 func _zeichne_punkte(weg: Array[Vector2i], farbe: Color) -> void:
 	if weg.size() < 2:
 		return

@@ -7,9 +7,9 @@ extends CanvasLayer
 ##
 ## Benutzung: Ladebild.lade(get_tree()) statt get_tree().reload_current_scene(); main.gd ruft am Ende von _ready
 ## Ladebild.fertig().
-## 2.12. (Block L3): In den Brakk-Modus geht es hinter Schwarz (`schwarz`) – kein Titelbild, kein harter Schnitt. Es steht,
+## In den Brakk-Modus geht es hinter Schwarz (`schwarz`) – kein Titelbild, kein harter Schnitt. Es steht,
 ## bis Brakks Landung übernimmt (brakk_landung.gd ruft schwarz_weg).
-## 07.12. (UI Block P6): Aufbau wie die Web-Ladeseite (scripts/marke.gd): Grund #140a22 mit feinen Abtastzeilen, die Marke
+## Aufbau wie die Web-Ladeseite (scripts/marke.gd): Grund #140a22 mit feinen Abtastzeilen, die Marke
 ## hoch an ihrer festen Stelle, das Siegel füllt sich von unten, darunter Holo-Linie, Prozent und ein Tipp (je Laden einer,
 ## zufällig aus scripts/tipps.gd).
 
@@ -47,13 +47,13 @@ static func lade(tree: SceneTree, schwarz: bool = false) -> void:
 	tree.root.add_child(l)
 
 
-## 2.12.: Schwarz ohne Neuladen (die Szene passt schon, der Brakk-Modus startet gleich darin).
+## Schwarz ohne Neuladen (die Szene passt schon, der Brakk-Modus startet gleich darin).
 static func nur_schwarz(tree: SceneTree) -> void:
 	lade(tree, true)
 	_aktiv._phase = 1
 
 
-## 2.12.: Die Landung übernimmt (sie beginnt selbst im Schwarzen).
+## Die Landung übernimmt (sie beginnt selbst im Schwarzen).
 static func schwarz_weg() -> void:
 	if _aktiv != null and is_instance_valid(_aktiv) and _aktiv._schwarz and _aktiv._phase == 1:
 		_aktiv.queue_free()

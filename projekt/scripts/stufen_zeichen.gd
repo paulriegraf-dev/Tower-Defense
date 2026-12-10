@@ -1,6 +1,6 @@
 class_name StufenZeichen
 extends Node2D
-## 29.11. Stufen v2, Teil Lesbarkeit: alle Zeichen der neuen Wahlen, die Verbund-Linien, das Hervorheben beim Klick
+## Stufen v2, Teil Lesbarkeit: alle Zeichen der neuen Wahlen, die Verbund-Linien, das Hervorheben beim Klick
 ## (wie das Affendorf in Bloons). Gezeichnet in Bildschirmkoordinaten über der Welt
 ## (main.welt_zu_bild) – dadurch sieht es in Klassisch, Vogelperspektive und HD-2D gleich aus. Nur mit Experimenten.
 
@@ -76,7 +76,7 @@ func _gestrichelt(a: Vector2, b: Vector2, farbe: Color, breite: float = 2.0) -> 
 		d += 12.0
 
 
-## 1.12. (E6 Paket D): Zeichen als Pixel-Glyphen statt Vektorformen und Systemschrift – gleiche Pixelgröße wie die
+## Zeichen als Pixel-Glyphen statt Vektorformen und Systemschrift – gleiche Pixelgröße wie die
 ## Figuren (2 Weltpixel je Glyphenpixel, mit dem Maßstab der Stelle), 1 px dunkle Kontur (#150520) rundum.
 const KONTUR := Color("150520")
 const ZIFFERN := {
@@ -156,7 +156,7 @@ func _pixelring(p: Vector2, r: float, farbe: Color) -> void:
 		draw_rect(Rect2(q, Vector2(g, g)), farbe)
 
 
-## 30.11. (E3): Besatzung – die Figur ist im Turm unsichtbar; über dem Turm schwebt ihr Zeichen als Hologramm in der
+## Besatzung – die Figur ist im Turm unsichtbar; über dem Turm schwebt ihr Zeichen als Hologramm in der
 ## Kennfarbe der Stufe-2-Wahl (Pixel aus TruppenGrafik.ZEICHEN), mit Lichtkegel vom Turm und Zeilen-Flimmern.
 func _besatzung_zeichen(e: Einheit) -> void:
 	var sonst := Color(str(e.daten["schussfarbe"]))
@@ -199,7 +199,7 @@ static func verbund_farbe(wahl2: String) -> Color:
 func _draw() -> void:
 	if spiel == null or werk == null:
 		return
-	# 9.12. (Paul): Pfützen zeichnet jetzt effekte.gd am Boden (BodenFeuer) – nicht mehr hier über allem
+	# Pfützen zeichnet jetzt effekte.gd am Boden (BodenFeuer) – nicht mehr hier über allem
 	_hervorhebung()
 	_verbund_linien()
 	_gegner_zeichen()
@@ -207,7 +207,7 @@ func _draw() -> void:
 	_blitze()
 
 
-## 1.12. (E6, Paul): Plasmapfützen als Pixel-Lache ohne Kreislinie – Zellen auf dem Bildschirmraster innerhalb der
+## Plasmapfützen als Pixel-Lache ohne Kreislinie – Zellen auf dem Bildschirmraster innerhalb der
 ## (perspektivisch richtigen) Pfützenform, Glanz aus langsamem Rauschen, ausfransender Rand. Pink = Plasma, Eis = bremst.
 const PFUETZE_PINK := [Color("644170"), Color("b0479a"), Color("ff6ad5"), Color("eed7d1")]
 const PFUETZE_EIS := [Color("3f7c86"), Color("74b3bb"), Color("bfefff"), Color("e5e8e7")]
@@ -216,7 +216,7 @@ func _pfuetzen() -> void:
 	for p: Dictionary in werk.pfuetzen:
 		var rampe: Array = PFUETZE_EIS if bool(p["bremse"]) else PFUETZE_PINK
 		var a := clampf(float(p["rest"]) / 0.6, 0.0, 1.0)
-		var rand := _kreis(p["ort"], float(p.get("radius", Werte.PFUETZE_RADIUS)) * Werte.ZELLE, 20)   # 06.12.: Besatzung – größere Pfützen
+		var rand := _kreis(p["ort"], float(p.get("radius", Werte.PFUETZE_RADIUS)) * Werte.ZELLE, 20)   # Besatzung – größere Pfützen
 		var form := rand.slice(0, rand.size() - 1)
 		var mitte: Vector2 = _bild_wie(p["ort"], p["ort"])
 		var box := Rect2(form[0], Vector2.ZERO)
@@ -244,9 +244,9 @@ func _gegner_zeichen() -> void:
 		if not is_instance_valid(g) or g._tot or (g.v2z.is_empty() and g.betaeubt <= 0.0):
 			continue
 		if g.v2z.has("ionen"):
-			# 02.12. (Paul): kleiner und ruhiger – ein schmaler pinker Ring am Fuß, kein Puls, kein Schein
+			# kleiner und ruhiger – ein schmaler pinker Ring am Fuß, kein Puls, kein Schein
 			_pixelring(_ueber(g.position, -8.0), 9.0 * _s, Color(PINK, 0.7))
-		# 02.12. (Paul): Panzerknacker zeigt keine Splitter und kein „−3“ mehr über dem Gegner – das ist nur Rechnung,
+		# Panzerknacker zeigt keine Splitter und kein „−3“ mehr über dem Gegner – das ist nur Rechnung,
 		# man sieht es am Schaden.
 		if g.betaeubt > 0.0:
 			var oben := _ueber(g.position, 48.0)
@@ -270,7 +270,7 @@ func _truppen_zeichen() -> void:
 			"sperrfeuer":
 				if is_instance_valid(e.visier) and e.sf_n >= 1:
 					var plus := roundi(minf(Werte.SPERRFEUER_HOECHST, Werte.SPERRFEUER_JE * e.sf_n) * 100.0)
-					# 02.12. (Paul): keine große Prozentzahl mehr über der Truppe – nur das wachsende Glühen an der Mündung
+					# keine große Prozentzahl mehr über der Truppe – nur das wachsende Glühen an der Mündung
 					draw_circle(_ueber(e.position + Vector2(18.0 * richtung, -10.0), 0.0), (2.0 + plus / 12.0) * _s, Color(1.0, 0.85, 0.4, 0.7))
 			"ueberladung":
 				if is_instance_valid(e.visier) and e._abkling > 0.0 and e._abkling < 0.8:
@@ -289,7 +289,7 @@ func _truppen_zeichen() -> void:
 
 func _verbund_linien() -> void:
 	var kreuze := {}   # Turm -> true: je Turm ein gemeinsames Fadenkreuz
-	var gewaehlt := _gewaehlte_zelle()   # 02.12. (Paul): Linien nur, wenn Turm, Fabrik oder Truppe angewählt ist
+	var gewaehlt := _gewaehlte_zelle()   # Linien nur, wenn Turm, Fabrik oder Truppe angewählt ist
 	for e: Einheit in spiel.einheiten:
 		if not is_instance_valid(e) or not StufenV2.ist_verbund(e.wahl2):
 			continue
@@ -321,7 +321,7 @@ func _blitze() -> void:
 		var ort := _ueber(b["ort"], 8.0)
 		match str(b["art"]):
 			"doppel":
-				# 02.12. (Paul): kein „×2“ mehr – zwei kurz nacheinander aufblitzende Mündungsfeuer zeigen den Doppelschuss
+				# kein „×2“ mehr – zwei kurz nacheinander aufblitzende Mündungsfeuer zeigen den Doppelschuss
 				for i in 2:
 					var f := clampf((1.0 - a) * 2.0 - float(i) * 0.6, 0.0, 1.0)   # der zweite Blitz kommt etwas später
 					if f > 0.0 and f < 1.0:
@@ -352,7 +352,7 @@ func _feld_markieren(z: Vector2i, farbe: Color, stark: bool = false) -> void:
 	(hervorgehoben["felder"] as Array).append(z)
 
 
-## 02.12. (Paul): Wirkbereich eines Supportturms, solange er angewählt ist – zarte Fläche mit gestrichelter Kante.
+## Wirkbereich eines Supportturms, solange er angewählt ist – zarte Fläche mit gestrichelter Kante.
 func _wirkbereich(mitte: Vector2, radius: float, farbe: Color) -> void:
 	var rand := _kreis(mitte, radius, 48)
 	draw_colored_polygon(rand.slice(0, rand.size() - 1), Color(farbe, 0.09))
@@ -360,7 +360,7 @@ func _wirkbereich(mitte: Vector2, radius: float, farbe: Color) -> void:
 		draw_line(rand[i], rand[i + 1], Color(farbe, 0.7), 2.0)
 
 
-## 02.12. (Paul): Mini-Funkzeichen (Antenne mit zwei Bögen) über einer Truppe, die der angewählte Funkturm verstärkt.
+## Mini-Funkzeichen (Antenne mit zwei Bögen) über einer Truppe, die der angewählte Funkturm verstärkt.
 func _funk_zeichen(e: Einheit, farbe: Color) -> void:
 	var kopf := _ueber(e.position, 40.0 + 2.0 * sin(_t * 4.0))
 	_glyphe(kopf, ["#...#", ".#.#.", "..#..", "..#..", ".###."], farbe, _px(), Color.WHITE)
@@ -406,7 +406,7 @@ func _hebe_turm(t: Vector2i) -> void:
 	_feld_markieren(t, farbe, true)
 	if art == "funk":
 		var weite := float(k.turm_wert(t, "reichweite"))
-		_wirkbereich(m, weite * Werte.ZELLE, farbe)   # 02.12. (Paul): den Wirkbereich sehen
+		_wirkbereich(m, weite * Werte.ZELLE, farbe)   # den Wirkbereich sehen
 		for s: Vector2i in k.ausbau:
 			if k.ausbau[s] != Karte.STELLUNG:
 				continue
@@ -416,7 +416,7 @@ func _hebe_turm(t: Vector2i) -> void:
 				_verbinde(t, k.mitte(s), farbe)
 				var inhaber: Variant = k.posten.get(s)
 				if inhaber != null and is_instance_valid(inhaber) and inhaber.in_stellung():
-					_funk_zeichen(inhaber, farbe)   # 02.12. (Paul): kleines Funkzeichen über der verstärkten Truppe
+					_funk_zeichen(inhaber, farbe)   # kleines Funkzeichen über der verstärkten Truppe
 	elif art == "heil":
 		var weite_px := float(k.turm_wert(t, "reichweite")) * Werte.ZELLE
 		_wirkbereich(m, weite_px, farbe)

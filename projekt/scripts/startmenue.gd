@@ -7,7 +7,7 @@ class_name Startmenue extends CanvasLayer
 ##   Beenden
 ## Oben rechts das Profil (18.11.): Spitzname und Statistiken. Im Phantom-Modus rechts die Rangliste (online, Elo).
 ## Maus oder Tasten (↑ ↓ wählen, Enter bestätigt, Esc zurück). Gezeichnet im UI-Raster 640×360 (zweifach skaliert).
-## 26.11. (Paul, Ansatz „Ausblick“): Hintergrund ist eine kleine 3D-Bühne (startmenue.tscn, scripts/ui/menue_buehne.gd)
+## Hintergrund ist eine kleine 3D-Bühne (startmenue.tscn, scripts/ui/menue_buehne.gd)
 ## im eigenen SubViewport – Brakk und die Truppen auf dem Wall, Blick ins Tal. Hauptmenü: Logo groß oben links, Liste
 ## mit Symbolen rechts, Infofeld unten links (statt Kleinzeilen), oben rechts Symbolknöpfe (Profil, Übersicht,
 ## Einstellungen, Beenden; auch mit ← →). Unterseiten: schneller Schnitt in die dunkle Tusche-Szene, die Tafel blendet
@@ -18,7 +18,7 @@ signal gewaehlt(sandbox: bool)
 signal phantom_gewaehlt(art: String, pfad: String)
 signal tutorial_gewaehlt
 signal uebersicht_gewaehlt
-signal brakk_gewaehlt   # 18.11.: Brakk-Mode
+signal brakk_gewaehlt   # Brakk-Mode
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const LICHT := Color("7fe0ff")
@@ -27,21 +27,21 @@ const LISTE_X := 56.0              # Unterseiten: Liste links auf einer Tafel (2
 const LISTE_Y := 80.0
 const ZEILE_H := 20.0
 const BREITE := 300.0
-const HAUPT_X := 416.0             # 26.11.: Hauptmenü – Liste rechts mittig
+const HAUPT_X := 416.0             # Hauptmenü – Liste rechts mittig
 const HAUPT_Y := 118.0
 const HAUPT_B := 208.0
 const HAUPT_H := 26.0
-const INFO_X := 16.0               # 26.11.: Infofeld unten links (wächst nach oben)
+const INFO_X := 16.0               # Infofeld unten links (wächst nach oben)
 const INFO_UNTEN := 344.0
 const INFO_B := 300.0
 const TUSCHE := Color("c9b48a")    # Tafelstil „Platte“: Rahmen und Titel (passt zum Tusche-Ton der Bühne)
 const TUSCHE_HELL := Color("f0dcb0")
 const ALT_Y := 128.0               # altes Startmenü (Vergleich): Liste links mit Kleinzeilen
 const ALT_H := 24.0
-## 26.11.: Symbolknöpfe oben rechts im Hauptmenü: [id, Symbol, Name]
+## Symbolknöpfe oben rechts im Hauptmenü: [id, Symbol, Name]
 const KNOEPFE := [["profil", "kopf", "Profil"], ["uebersicht", "buch_offen", "Übersicht"], ["einstellungen", "zahnrad", "Einstellungen"], ["beenden", "tuer", "Beenden"]]
 const BUEHNE := preload("res://startmenue.tscn")
-## 26.11. (Paul, 20:22): Tafeln der Unterseiten = Hologramm aus Brakks Handschuh (nur im Startmenü).
+## Tafeln der Unterseiten = Hologramm aus Brakks Handschuh (nur im Startmenü).
 const SZENE := "res://assets/neu/menue/szene/"
 const HOLO := Color("8a5cff")          # Technoclan-Lila
 const HOLO_HELL := Color("c9a8ff")
@@ -51,7 +51,7 @@ const HOLO_STRAHL := 0.2               # … der Strahl wächst von der Handflä
 const HOLO_BREITE := 0.1               # … die Tafel entfaltet sich: erst die Breite …
 const HOLO_HOEHE := 0.1                # … dann die Höhe
 const HOLO_ZU := 0.3                   # Zurück: Tafel fällt in den Strahl, die Hand verglimmt
-## 18.11.: Adresse von Terrain Conquester für das Emblem unten rechts. Leer = Emblem ausgeblendet (TC noch nicht öffentlich).
+## Adresse von Terrain Conquester für das Emblem unten rechts. Leer = Emblem ausgeblendet (TC noch nicht öffentlich).
 const TC_ADRESSE := "https://paulriegraf-dev.github.io/Terrain-Conquester/"
 
 var spiel: Node                    # setzt main.gd
@@ -62,21 +62,21 @@ var _wahl := 0
 var _maus := Vector2(-100, -100)
 var _zeit := 0.0
 var _tutorial := false
-var _elitewellen := bool(Profil.einstellung("elitewellen", false))   # 9.12. (Paul): Spielen → „Elitewellen (Beta)“, Standard aus, bleibt gemerkt
-var _wahl_karte := "felsenpass"    # 18.11.: Karte auf der Seite „Herausforderungen“
-var _wahl_herausforderung := ""      # 18.11.: Herausforderung auf derselben Seite ("" = keine)
+var _elitewellen := bool(Profil.einstellung("elitewellen", false))   # Spielen → „Elitewellen (Beta)“, Standard aus, bleibt gemerkt
+var _wahl_karte := "felsenpass"    # Karte auf der Seite „Herausforderungen“
+var _wahl_herausforderung := ""      # Herausforderung auf derselben Seite ("" = keine)
 var _meldung := ""
-var _meldung_gold := false          # 23.11.: Hinweis statt Warnung (Phantom-Bericht)
-var _karte_profil := ""                # 24.11.: offene Spielerkarte (Profil-ID), "" = zu
+var _meldung_gold := false          # Hinweis statt Warnung (Phantom-Bericht)
+var _karte_profil := ""                # offene Spielerkarte (Profil-ID), "" = zu
 var _rang_treffer: Array = []        # [Rechteck, Profil-ID] der Ranglistenzeilen (Klick öffnet die Spielerkarte)
 var _bilanz_rect := Rect2()          # eigene Bilanz im Phantom-Menü (klickbar)
-var _funk: Funkfenster              # 23.11.: Sonde 7 im Phantom-Menü (Einführung)
+var _funk: Funkfenster              # Sonde 7 im Phantom-Menü (Einführung)
 var _eintraege: Array = []         # [Text, Aktion, Untertitel, Farbe]
 # Titelbild: nur beim ersten Öffnen nach Programmstart, eine Taste/ein Klick führt zur Liste.
-# 07.12. (UI Block P5): die echte Bühne stark weich, darüber die Marke hoch; nach „Start“ lässt Brakk die Unschärfe mit
+# die echte Bühne stark weich, darüber die Marke hoch; nach „Start“ lässt Brakk die Unschärfe mit
 # einer Abtastwelle von seiner Konsole verschwinden, die Marke setzt sich als Marke quer oben links (siehe „Titelbild“ unten).
 static var _titel_gesehen := false
-var _titel_tipp_start := randi() % 7   # 9.12.: Grundlagen-Tipp im Titelbild – mit welchem es beginnt
+var _titel_tipp_start := randi() % 7   # Grundlagen-Tipp im Titelbild – mit welchem es beginnt
 var _grund: ColorRect
 var _titel := false
 var _titel_klick := -1.0            # _echt beim Klick auf „Start“ (-1 = Titel wartet)
@@ -90,9 +90,9 @@ var _web_gemeldet := 0              # Web: Bilder bis zur Meldung an die Ladesei
 # Profil und Rangliste (18.11.)
 const TAFEL := Rect2(372, 60, 252, 276)
 var _eingabe: LineEdit              # unsichtbares Eingabefeld für den Spitznamen (gezeichnet wird selbst)
-var _code_modus := false            # 20.11.: das Eingabefeld nimmt gerade einen Entwicklercode auf (Einstellungen)
-var _code := ""                     # 20.11.: getippter Code, solange das Feld nicht aktiv ist
-## 01.12. (Block A1): Der Code hat keine Zeile mehr in den Einstellungen. 5 Klicks auf „Version N“ unten innerhalb von
+var _code_modus := false            # das Eingabefeld nimmt gerade einen Entwicklercode auf (Einstellungen)
+var _code := ""                     # getippter Code, solange das Feld nicht aktiv ist
+## Der Code hat keine Zeile mehr in den Einstellungen. 5 Klicks auf „Version N“ unten innerhalb von
 ## 3 s öffnen eine kleine Holo-Tafel mit Eingabefeld und „Einlösen“. Kein Hinweis darauf im Spiel.
 var _code_tafel := false
 var _code_tafel_ab := 0.0
@@ -102,7 +102,7 @@ const CODE_TAFEL := Rect2(210, 132, 220, 84)
 var _erststart := false             # erster Start: nach dem Namen fragen
 var _laedt := false                 # ein Online-Phantom wird gerade geladen
 var _online_stand := -1
-# 26.11.: Bühne und Bewegung
+# Bühne und Bewegung
 var _buehne: MenueBuehne
 var _buehne_vp: SubViewport
 var _buehne_bild: TextureRect
@@ -114,11 +114,11 @@ var _holo: Flaeche                  # Ebene unter der Oberfläche: Handschuh, St
 var _holo_box: StyleBoxTexture
 var _zu_rect := Rect2()             # Tafel, die gerade in den Strahl zurückfällt
 var _zu_seit := -10.0
-## 26.11. (Paul): zum Vergleichen zwischen neuem und altem Startmenü umschalten (Einstellungen oder [F2])
+## zum Vergleichen zwischen neuem und altem Startmenü umschalten (Einstellungen oder [F2])
 var _alt := false
-## 26.11. (Paul): Entwicklerschalter „Tafelstil: Platte / Hologramm“ – Standard Hologramm, die Platte bleibt zum Vergleich
+## Entwicklerschalter „Tafelstil: Platte / Hologramm“ – Standard Hologramm, die Platte bleibt zum Vergleich
 var _holo_stil := true
-## 27.11. (Paul): Ansicht „Klippe 2“ = Bühne Klippe, beim Öffnen bleibt Brakk links scharf, die Tafel steht rechts
+## Ansicht „Klippe 2“ = Bühne Klippe, beim Öffnen bleibt Brakk links scharf, die Tafel steht rechts
 var _projektion := false
 var _haupt_weg: Array = []          # Hauptmenü-Zeilen [Text, Rechteck, Farbe], die beim Öffnen ausblenden („Klippe 2“)
 const HAUPT_AUS := 0.2
@@ -140,25 +140,25 @@ class Flaeche extends Control:
 
 func _init() -> void:
 	layer = 100
-	process_mode = Node.PROCESS_MODE_ALWAYS   # 20.11.: die Übersicht pausiert das Spiel – das Menü muss sich trotzdem ausblenden (sonst „friert“ es ein)
-	# 19.11.: Hintergrund hinter der Menüfläche – mit sicheren Rändern (iPhone) ist sie etwas kleiner als das Bild
+	process_mode = Node.PROCESS_MODE_ALWAYS   # die Übersicht pausiert das Spiel – das Menü muss sich trotzdem ausblenden (sonst „friert“ es ein)
+	# Hintergrund hinter der Menüfläche – mit sicheren Rändern (iPhone) ist sie etwas kleiner als das Bild
 	_grund = ColorRect.new()
 	_grund.color = Color("0b0e14")
 	_grund.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_grund.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_grund)
-	# 26.11.: Bühne „Ausblick“ in einem eigenen SubViewport (eigene 3D-Welt) hinter der Menüfläche
+	# Bühne „Ausblick“ in einem eigenen SubViewport (eigene 3D-Welt) hinter der Menüfläche
 	_buehne_vp = SubViewport.new()
 	_buehne_vp.own_world_3d = true
 	_buehne_vp.size = Vector2i(1280, 720)
 	_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_buehne = BUEHNE.instantiate() as MenueBuehne
 	_buehne.einfach = Touch.ohne_maus()
-	var buehne := "klippe2"   # 30.11. (Paul): feste Ansicht „Klippe 2“ (Entwickler: Profil-Einstellung „buehne_dev“ überschreibt)
+	var buehne := "klippe2"   # feste Ansicht „Klippe 2“ (Entwickler: Profil-Einstellung „buehne_dev“ überschreibt)
 	if str(Profil.einstellung("buehne_dev", "")) != "":
 		buehne = str(Profil.einstellung("buehne_dev", ""))
 	_projektion = buehne == "klippe2"
-	_buehne.szene = buehne   # 30.11.: „Klippe 2“ hat eine eigene, gefüllte Bühne
+	_buehne.szene = buehne   # „Klippe 2“ hat eine eigene, gefüllte Bühne
 	_buehne_vp.add_child(_buehne)
 	add_child(_buehne_vp)
 	_buehne_bild = TextureRect.new()
@@ -169,7 +169,7 @@ func _init() -> void:
 	_buehne_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buehne_bild.material = _buehne.post
 	add_child(_buehne_bild)
-	_alt = false   # 30.11. (Paul): nur noch die Ansicht „Klippe 2“ – alte Ansichten bleiben im Code, sind aber abgeschaltet
+	_alt = false   # nur noch die Ansicht „Klippe 2“ – alte Ansichten bleiben im Code, sind aber abgeschaltet
 	_holo_stil = str(Profil.einstellung("tafelstil", "hologramm")) != "platte"
 	_holo = Flaeche.new()
 	_holo.size = Vector2(640, 360)
@@ -187,7 +187,7 @@ func _init() -> void:
 	_welt.eingabe = _maus_eingabe
 	add_child(_welt)
 	_zeige("haupt")
-	# 01.12. (A1): am PC fest HD-2D – eine gespeicherte Vogelperspektive/Klassisch wird beim Start auf HD-2D gesetzt
+	# am PC fest HD-2D – eine gespeicherte Vogelperspektive/Klassisch wird beim Start auf HD-2D gesetzt
 	if not Touch.ohne_maus() and Werte.grafik != "hd" and OS.get_environment("TD_GRAFIK") == "":
 		Werte.setze_grafik("hd")
 		Werte.speichere_einstellungen()
@@ -204,9 +204,9 @@ func _init() -> void:
 	_eingabe.context_menu_enabled = false
 	add_child(_eingabe)
 	Online.lade_listen()   # Phantom-Liste und Rangliste schon vorab holen
-	Online.erneut()   # 25.11.: nicht angekommene Läufe noch einmal melden
+	Online.erneut()   # nicht angekommene Läufe noch einmal melden
 	if Profil.phantom_frei():
-		Online.lade_bericht(str(Profil.einstellung("phantom_bericht_seit", "")))   # 23.11.: Phantom-Bericht (was seit dem letzten Besuch geschah)
+		Online.lade_bericht(str(Profil.einstellung("phantom_bericht_seit", "")))   # Phantom-Bericht (was seit dem letzten Besuch geschah)
 	if not _titel:
 		_frage_namen_beim_ersten_mal()
 
@@ -221,27 +221,27 @@ func _bild(pfad: String) -> Texture2D:
 # ------------------------------------------------------------------ Seiten
 
 func _zeige(seite: String) -> void:
-	_code_merken()   # 20.11.
+	_code_merken()
 	if _tippt():
 		_eingabe.release_focus()
 	if seite == "phantom":
 		Online.lade_listen()   # Rangliste auffrischen
 	if seite == "profil" and _seite != "profil" and _seite != "avatar":
-		_profil_brakk = false   # 01.12. (Block B2): das Profil öffnet in der Gesamtübersicht
+		_profil_brakk = false   # das Profil öffnet in der Gesamtübersicht
 	if seite == "haupt" and _seite != "haupt" and _seite != "anfuehrer":
-		_zu_rect = _tafel_rect()   # 26.11.: diese Tafel fällt gleich in den Strahl zurück
+		_zu_rect = _tafel_rect()   # diese Tafel fällt gleich in den Strahl zurück
 		_zu_seit = _echt
-	if seite != "haupt" and _seite == "haupt":   # 27.11.: „Klippe 2“ – die Hauptliste blendet aus
+	if seite != "haupt" and _seite == "haupt":   # „Klippe 2“ – die Hauptliste blendet aus
 		_haupt_weg = []
 		for i in _eintraege.size():
 			_haupt_weg.append([str(_eintraege[i][0]), _zeile(i), _eintraege[i][3]])
 	if is_inside_tree() and seite != _seite and (seite == "haupt" or _seite == "haupt"):
-		Ton.spiele(self, "ui-fenster-zu" if seite == "haupt" else "ui-fenster-auf")   # 2.12. (Block D2)
+		Ton.spiele(self, "ui-fenster-zu" if seite == "haupt" else "ui-fenster-auf")
 	_seite = seite
-	_seite_seit = _echt   # 26.11.: Tafel blendet ein, Banner fallen
+	_seite_seit = _echt   # Tafel blendet ein, Banner fallen
 	_knopf_wahl = -1
 	_zeile_t.clear()
-	_kartenbild_daten.clear()   # 18.11.: Karten können sich geändert haben (Import, Editor)
+	_kartenbild_daten.clear()   # Karten können sich geändert haben (Import, Editor)
 	_wahl = 0
 	_meldung = ""
 	_meldung_gold = false
@@ -257,42 +257,42 @@ func _baue() -> void:
 	_eintraege = []
 	match _seite:
 		"haupt":
-			# 26.11. (Paul): Kurztexte stehen im Infofeld; Einstellungen und Beenden sind Symbolknöpfe oben rechts
+			# Kurztexte stehen im Infofeld; Einstellungen und Beenden sind Symbolknöpfe oben rechts
 			var phantom_text := tr("Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an.")
 			_eintraege = [
-				# 18.11. (Paul): Reihenfolge nach Wichtigkeit
+				# Reihenfolge nach Wichtigkeit
 				["Spielen", _zeige.bind("spielen"), tr("Verteidige das HQ. 20 Runden."), LICHT],
-				["Phantom-Modus", _zeige.bind("phantom"), phantom_text + ("\n" + tr("Neuer Bericht: dein Phantom war im Einsatz.") if Online.bericht_text() != "" else ""), Stil.TEXT] if Profil.phantom_frei() else ["Phantom-Modus", _tafel_auf.bind("phantom"), phantom_text + "\n" + str(SPERR_TAFEL["phantom"]["bedingung"]), GESPERRT],   # 21.11. (Paul): erst nach einem Sieg
-				["Brakk-Modus", _zeige.bind("brakk"), tr("Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben."), Stil.TEXT] if Profil.brakk_modus_frei() else ["Brakk-Modus", _tafel_auf.bind("brakk"), tr("Der Krieg aus Brakks Augen.") + "\n" + str(SPERR_TAFEL["brakk"]["bedingung"]), GESPERRT],   # 20.11. (Schritt 5b): Unterseite Classic / Befehl 24; 21.11.: erst nach dem ersten Brakk
+				["Phantom-Modus", _zeige.bind("phantom"), phantom_text + ("\n" + tr("Neuer Bericht: dein Phantom war im Einsatz.") if Online.bericht_text() != "" else ""), Stil.TEXT] if Profil.phantom_frei() else ["Phantom-Modus", _tafel_auf.bind("phantom"), phantom_text + "\n" + str(SPERR_TAFEL["phantom"]["bedingung"]), GESPERRT],   # erst nach einem Sieg
+				["Brakk-Modus", _zeige.bind("brakk"), tr("Der Krieg aus Brakks Augen. Classic: 20 Runden. Befehl 24: allein überleben."), Stil.TEXT] if Profil.brakk_modus_frei() else ["Brakk-Modus", _tafel_auf.bind("brakk"), tr("Der Krieg aus Brakks Augen.") + "\n" + str(SPERR_TAFEL["brakk"]["bedingung"]), GESPERRT],   # Unterseite Classic / Befehl 24; 21.11.: erst nach dem ersten Brakk
 				["Sandbox", _zeige.bind("sandbox"), tr("Alles frei, nichts zählt. Oder bau ein eigenes Szenario."), Stil.TEXT],
 				["Herausforderungen", _zeige.bind("herausforderung"), tr("Andere Karten, Modifikatoren, fünf besondere Lagen."), Stil.TEXT],
 			]
-			# 26.11. (Paul): Tutorial im Hauptmenü bis zum ersten Sieg, danach unter Spielen als „Tutorial: an/aus“
+			# Tutorial im Hauptmenü bis zum ersten Sieg, danach unter Spielen als „Tutorial: an/aus“
 			if not Profil.phantom_frei():
 				_eintraege.insert(1, ["Tutorial", _tutorial_los, tr("Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."), Stil.TEXT])
 			if _alt:   # altes Startmenü (Vergleich): Einstellungen und Beenden stehen in der Liste
 				_eintraege.append(["Einstellungen", _zeige.bind("einstellungen"), "", Stil.TEXT])
 				_eintraege.append(["Beenden", _beenden, "", Stil.TEXT_BLASS])
-			# 18.11.: unterbrochene Partie (Seite neu geladen, Spiel geschlossen) ganz oben anbieten
+			# unterbrochene Partie (Seite neu geladen, Spiel geschlossen) ganz oben anbieten
 			var runde: int = spiel.zwischenstand_runde() if spiel != null else 0
 			if runde > 0:
-				_eintraege.push_front([tr("Fortsetzen") + " · " + tr("Runde %d") % runde, _fortsetzen, tr("Deine unterbrochene Partie") + (" " + tr("im Brakk-Modus") if bool(spiel.lies_zwischenstand().get("brakk_modus", false)) else "") + ".", KUPFER_HELL])   # 19.11.: auch Brakk-Modus
+				_eintraege.push_front([tr("Fortsetzen") + " · " + tr("Runde %d") % runde, _fortsetzen, tr("Deine unterbrochene Partie") + (" " + tr("im Brakk-Modus") if bool(spiel.lies_zwischenstand().get("brakk_modus", false)) else "") + ".", KUPFER_HELL])   # auch Brakk-Modus
 				_eintraege[1][3] = Stil.TEXT
 		"brakk":
-			# 20.11. (Schritt 5b): Classic = der bisherige Brakk-Modus, Befehl 24 = Order 24 (26.11.: ohne „Rogue“ im Namen)
+			# Classic = der bisherige Brakk-Modus, Befehl 24 = Order 24 (26.11.: ohne „Rogue“ im Namen)
 			_eintraege = [
 				["Classic", _brakk_mode, tr("20 Runden gegen die Myriaden in der Ego-Sicht."), LICHT],
-				["Befehl 24", _zeige.bind("rogue"), tr("Der Technoclan hat sich gegen Brakk gewandt: allein überleben."), KUPFER_HELL] if Profil.rogue_frei() else ["Befehl 24", _rogue_gesperrt, tr("Erst Classic gewinnen (Runde 20) – dann geht es weiter …"), GESPERRT],   # 20.11. (Paul)
+				["Befehl 24", _zeige.bind("rogue"), tr("Der Technoclan hat sich gegen Brakk gewandt: allein überleben."), KUPFER_HELL] if Profil.rogue_frei() else ["Befehl 24", _rogue_gesperrt, tr("Erst Classic gewinnen (Runde 20) – dann geht es weiter …"), GESPERRT],
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 			if Profil.rogue_frei():
-				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # 25.11. (Paul): statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
+				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
 			if BrakkBossarena.frei():
 				_eintraege.insert(_eintraege.size() - 1, ["Boss-Arena (Beta-Test)", _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
 		"bossarena":
 			_eintraege = BrakkBossarena.menue(_baue, _bossarena_los, _zeige.bind("brakk"))   # G2: Inhalt in brakk_bossarena.gd
 		"rogue":
-			# 20.11. (Schritt 5b): Order 24 mit Standardwerten oder eine eigene Rogue-Karte aus dem Editor
+			# Order 24 mit Standardwerten oder eine eigene Rogue-Karte aus dem Editor
 			_eintraege = [["Befehl 24 · Standardwerte", _rogue_los.bind(Werte.ORDER24_KARTE_NAME), _karten_text("szenario_order24"), LICHT]]
 			for kname: String in Werte.eigene_karten():
 				var rg: Variant = Werte.karten_daten(kname).get("regeln", {})
@@ -302,39 +302,39 @@ func _baue() -> void:
 				_eintraege.append(["Eigene Karte laden", _zeige.bind("rogue"), tr("Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern."), Stil.TEXT_BLASS])
 			_eintraege.append(["Zurück", _zeige.bind("brakk"), "", Stil.TEXT_BLASS])
 		"sandbox":
-			# 18.11.: Sandbox als Unterseite – spielen wie bisher oder eigene Karte bauen
+			# Sandbox als Unterseite – spielen wie bisher oder eigene Karte bauen
 			_eintraege = [
 				["Sandbox spielen", _starte.bind(true, "sandbox"), "unendlich Budget, alle Bauwerke ab Runde 1", LICHT],
 				["Szenario bauen", _szenario_bauen, "eigene Karte mit Gelände, Regeln und Wellen", Stil.TEXT],
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 		"herausforderung":
-			# 18.11.: weitere Karten und Herausforderungen – zählt nicht für Rangliste und Phantome (außer PaulLand ohne Herausforderung)
+			# weitere Karten und Herausforderungen – zählt nicht für Rangliste und Phantome (außer PaulLand ohne Herausforderung)
 			var haupt := _wahl_karte == "paulland" and _wahl_herausforderung == ""
-			var vorgabe := _karten_anfuehrer(_wahl_karte)   # 19.11.: Szenario gibt den Anführer vor
+			var vorgabe := _karten_anfuehrer(_wahl_karte)   # Szenario gibt den Anführer vor
 			_eintraege = [
 				["Los geht's", _herausforderung_los, ("wie „Spielen“ – zählt für Rangliste und Phantome" if haupt else "zählt nicht für Rangliste und Phantome") + (" · Anführer: " + Anfuehrer.name(vorgabe) if vorgabe != "" else ""), LICHT],
 				["Karte: " + _karten_titel(_wahl_karte), _naechste_karte, _karten_text(_wahl_karte), Stil.TEXT],
 				["Herausforderung: " + Werte.herausforderung_name(_wahl_herausforderung), _naechste_herausforderung, Werte.herausforderung_text(_wahl_herausforderung), Stil.TEXT],
-				["Szenarien", _zeige.bind("szenarien"), "fünf besondere Lagen (Belagert, Zange, Alarmstart …)", Stil.TEXT],   # 20.11. (Paul): unter Herausforderungen, nicht unter Spielen
+				["Szenarien", _zeige.bind("szenarien"), "fünf besondere Lagen (Belagert, Zange, Alarmstart …)", Stil.TEXT],   # unter Herausforderungen, nicht unter Spielen
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 		"anfuehrer":
-			# 19.11.: je Anführer ein Eintrag (gezeichnet als Kachel, siehe _male_anfuehrer), dazu „Zurück“
+			# je Anführer ein Eintrag (gezeichnet als Kachel, siehe _male_anfuehrer), dazu „Zurück“
 			for a: Dictionary in _af_liste():
 				_eintraege.append([str(a["name"]), _anfuehrer_gewaehlt.bind(str(a["id"])), "", Stil.TEXT, _af_schieben])
 			_eintraege.append(["Zurück", func() -> void: _zeige(_af_zurueck), "", Stil.TEXT_BLASS])
 		"spielen":
 			_eintraege = [
 				["Los geht's", _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else (" " + tr("Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome.") if _elitewellen else "")), LICHT],
-				# 9.12. (Paul): Elitewellen als Beta-Test zum Zuschalten (technisch die Herausforderung „elitewellen“)
+				# Elitewellen als Beta-Test zum Zuschalten (technisch die Herausforderung „elitewellen“)
 				[tr("Elitewellen (Beta)") + ": " + (tr("an") if _elitewellen else tr("aus")), _elitewellen_umschalten, tr("Beta-Test: vier Akte mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."), Stil.TEXT],
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
-			if Profil.phantom_frei():   # 26.11.: vor dem ersten Sieg steht das Tutorial im Hauptmenü
+			if Profil.phantom_frei():   # vor dem ersten Sieg steht das Tutorial im Hauptmenü
 				_eintraege.insert(1, [tr("Tutorial") + ": " + (tr("an") if _tutorial else tr("aus")), _tutorial_umschalten, tr("Sonde 7 zeigt dir alles. Am Ende geht es direkt ins echte Spiel."), Stil.TEXT])
 		"szenarien":
-			# 20.11. (Schritt 5): mitgelieferte Szenarien; rechts der Steckbrief der gewählten Karte
+			# mitgelieferte Szenarien; rechts der Steckbrief der gewählten Karte
 			for kname: String in Werte.SZENARIEN:
 				_eintraege.append([_karten_titel(kname), _szenario_los.bind(kname), "", Stil.TEXT])   # Beschreibung steht rechts im Steckbrief
 			_eintraege.append(["Zurück", _zeige.bind("herausforderung"), "", Stil.TEXT_BLASS])
@@ -345,15 +345,15 @@ func _baue() -> void:
 			var wo := " online" if on else ""
 			var staerkste := str(Profil.einstellung("phantom_wahl", "zufall")) == "staerkste"
 			_eintraege = [
-				["Angreifen · " + tr("%d online") % nv if on else "Angreifen", _phantom.bind("verteidigung"), "Greife den Bau eines anderen Spielers an · " + _anzahl(nv, "Phantom" + wo, "Phantome" + wo, "noch keine Phantome hinterlegt"), KUPFER_HELL],   # 26.11.: Anzahl rechts in der Zeile
+				["Angreifen · " + tr("%d online") % nv if on else "Angreifen", _phantom.bind("verteidigung"), "Greife den Bau eines anderen Spielers an · " + _anzahl(nv, "Phantom" + wo, "Phantome" + wo, "noch keine Phantome hinterlegt"), KUPFER_HELL],   # Anzahl rechts in der Zeile
 				["Verteidigen · " + tr("%d online") % na if on else "Verteidigen", _phantom.bind("angriff"), "Tritt gegen den Angriff eines anderen Spielers an · " + _anzahl(na, "Angriff" + wo, "Angriffe" + wo, "noch keine Angriffe hinterlegt"), LICHT],
 				["Gegner: " + ("Stärkste" if staerkste else "Zufall"), _wahl_umschalten, "die fünf Besten der Rangliste" if staerkste else "irgendein Phantom aus dem Pool", Stil.TEXT],
-				["So funktioniert's", _phantom_erklaeren, "Phantome, Elo und Rangliste in 20 Sekunden", Stil.TEXT_BLASS],   # 23.11.: „?“ der Einführung
+				["So funktioniert's", _phantom_erklaeren, "Phantome, Elo und Rangliste in 20 Sekunden", Stil.TEXT_BLASS],   # „?“ der Einführung
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],
 			]
 		"profil":
 			if _erststart:
-				# 21.11. (Paul): beim ersten Start Pflicht – kein „Später“; bestätigen per Knopf, Klick oder Enter
+				# beim ersten Start Pflicht – kein „Später“; bestätigen per Knopf, Klick oder Enter
 				_eintraege = [
 					["Name: " + _name_text(), _starte_eingabe, "bis 16 Zeichen · Buchstaben oder Ziffern", LICHT],
 					["Bestätigen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL],
@@ -363,15 +363,15 @@ func _baue() -> void:
 					["Name: " + _name_text(), _starte_eingabe, "Enter bestätigt · bis 16 Zeichen" if _tippt() else "zum Ändern klicken", LICHT],
 				]
 				if _tippt():
-					_eintraege.append(["Übernehmen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL])   # 21.11.
-				# 01.12. (Block B2): Ansicht und Held getrennt – „Ansicht“ wechselt nur zwischen Gesamtübersicht und
+					_eintraege.append(["Übernehmen", _bestaetige_namen, "oder Enter drücken", KUPFER_HELL])
+				# Ansicht und Held getrennt – „Ansicht“ wechselt nur zwischen Gesamtübersicht und
 				# Brakk-Modus, „Held“ (nur in der Brakk-Modus-Ansicht) nur zwischen den freigeschalteten Helden.
 				_eintraege.append([tr("Ansicht") + ": " + (tr("Brakk-Modus") if _profil_brakk else tr("Gesamtübersicht")), _profil_ansicht_umschalten,
 					tr("Gesamtübersicht oder Brakk-Modus"), Stil.TEXT, _profil_ansicht_umschalten])
 				if _profil_brakk:
 					_eintraege.append([tr("Held") + ": " + Anfuehrer.name(_profil_af), _profil_held, tr("Klick: weiter · Rechtsklick: zurück"), Stil.TEXT, _profil_held])
 				_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
-		"avatar":   # 30.11.: Avatar-Baukasten – Klick blättert vor, Rechtsklick zurück
+		"avatar":   # Avatar-Baukasten – Klick blättert vor, Rechtsklick zurück
 			_eintraege = []
 			for slot: String in ["kopf", "gesicht", "koerper"]:
 				var titel: String = {"kopf": "Kopf", "gesicht": "Gesicht", "koerper": "Körper"}[slot]
@@ -385,7 +385,7 @@ func _baue() -> void:
 				["HD-2D", _grafik_antwort.bind("hd"), "schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze", Stil.TEXT],
 			]
 		"einstellungen":
-			# 01.12. (Block A1): am PC fest HD-2D – „Grafik“ nur noch am Handy/Tablet (Vogelperspektive als Vorschlag);
+			# am PC fest HD-2D – „Grafik“ nur noch am Handy/Tablet (Vogelperspektive als Vorschlag);
 			# „Mauern“ ist fest Tech-Mauer; der Code hat keine Zeile mehr (5× auf „Version N“ öffnet die Code-Tafel).
 			_eintraege = []
 			if Touch.ohne_maus():
@@ -394,26 +394,26 @@ func _baue() -> void:
 			_eintraege.append(["Vollbild: " + ("an" if Werte.vollbild else "aus"), _vollbild, "auch mit [F11]", Stil.TEXT])
 			_eintraege.append(["Musik: " + _prozent_text(Werte.musik), _naechste_musik.bind(10), "Klick lauter, Rechtsklick leiser · auch ← →", Stil.TEXT, _naechste_musik])
 			_eintraege.append(["Geräusche: " + _prozent_text(Werte.toene), _naechste_toene.bind(10), "Schüsse nur nah herangezoomt · ← →", Stil.TEXT, _naechste_toene])
-			# 26.11. (Paul): Übersicht ist ein Symbolknopf im Hauptmenü; Steuerung und Sprache als Platzhalter; Code in einer Zeile
+			# Übersicht ist ein Symbolknopf im Hauptmenü; Steuerung und Sprache als Platzhalter; Code in einer Zeile
 			_eintraege.append([tr("Steuerung"), _tafel_auf.bind("steuerung"), tr("Tasten und Maus im Überblick."), Stil.TEXT])
-			if Profil.brakk_modus_frei() and not Touch.ohne_maus():   # 1.12. (Block C4): Brakk-HUD am PC
+			if Profil.brakk_modus_frei() and not Touch.ohne_maus():   # Brakk-HUD am PC
 				_eintraege.append([BrakkHolo.hud_text(), _brakk_hud, tr("Brakk-Modus: Leben, Fähigkeiten und Schaden unten als Konsole oder an Brakks Händen."), Stil.TEXT])
 			_eintraege.append([tr("Sprache") + ": " + tr("Deutsch"), _sprache, tr("Weitere Sprachen folgen."), Stil.TEXT])
-			# 26.11. (Paul): „Meistgesuchte zurücksetzen“ steht jetzt im Hangar (hangar.gd)
-			# 30.11. (Paul): Startmenü-/Tafelstil-/Bühnen-Umschalter entfernt – „Klippe 2“ mit Hologramm ist die Ansicht
+			# „Meistgesuchte zurücksetzen“ steht jetzt im Hangar (hangar.gd)
+			# Startmenü-/Tafelstil-/Bühnen-Umschalter entfernt – „Klippe 2“ mit Hologramm ist die Ansicht
 			_eintraege.append(["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS])
 	_wahl = clampi(_wahl, 0, _eintraege.size() - 1)
-	if _seite == "brakk":   # 22.11. (Paul): Brakk-Tutorial jederzeit wiederholen (brakk_tutorial.gd)
+	if _seite == "brakk":   # Brakk-Tutorial jederzeit wiederholen (brakk_tutorial.gd)
 		_eintraege.insert(1, ["Tutorial", func() -> void: BrakkTutorial.aus_menue(self), "Übungsgelände: alles ausprobieren, ohne Risiko – Hilfe am Lichtterminal", Stil.TEXT])
 
 
-## 26.11.: Hauptmenü → Tutorial (bis zum ersten Sieg): gleich los, mit Brakk.
+## Hauptmenü → Tutorial (bis zum ersten Sieg): gleich los, mit Brakk.
 func _tutorial_los() -> void:
 	_tutorial = true
 	_los()
 
 
-## 26.11. (Paul): zwischen neuem und altem Startmenü wechseln (zum Vergleichen); gemerkt im Profil.
+## zwischen neuem und altem Startmenü wechseln (zum Vergleichen); gemerkt im Profil.
 func _stil_umschalten() -> void:
 	_alt = not _alt
 	Profil.setze_einstellung("startmenue_alt", _alt)
@@ -424,7 +424,7 @@ func _stil_umschalten() -> void:
 	_wahl = clampi(w, 0, _eintraege.size() - 1)
 
 
-## 26.11. (Paul): Tafelstil Hologramm ↔ Platte (Entwicklerschalter, gemerkt im Profil).
+## Tafelstil Hologramm ↔ Platte (Entwicklerschalter, gemerkt im Profil).
 func _tafelstil_umschalten() -> void:
 	_holo_stil = not _holo_stil
 	Profil.setze_einstellung("tafelstil", "hologramm" if _holo_stil else "platte")
@@ -433,7 +433,7 @@ func _tafelstil_umschalten() -> void:
 	_wahl = clampi(w, 0, _eintraege.size() - 1)
 
 
-## 26.11. (Paul): Bühne reihum „Ausblick“ → „Klippe“ → „Klippe 2“ (27.11.) oder direkt `ziel` (Entwicklerschalter, gemerkt
+## Bühne reihum „Ausblick“ → „Klippe“ → „Klippe 2“ (27.11.) oder direkt `ziel` (Entwicklerschalter, gemerkt
 ## im Profil). Neu aufgebaut wird die Bühne nur zwischen Ausblick und Klippe – „Klippe 2“ ist dieselbe Klippe.
 func _buehne_umschalten(ziel: String = "") -> void:
 	var neu: String = ziel if ziel != "" else str({"ausblick": "klippe", "klippe": "klippe2"}.get(_buehne_name(), "ausblick"))
@@ -453,13 +453,13 @@ func _buehne_umschalten(ziel: String = "") -> void:
 	_wahl = clampi(w, 0, _eintraege.size() - 1)
 
 
-## 26.11.: Sprache – vorerst nur Deutsch (Platzhalter).
+## Sprache – vorerst nur Deutsch (Platzhalter).
 func _sprache() -> void:
 	_meldung = tr("Weitere Sprachen folgen.")
 	_meldung_gold = true
 
 
-## 18.11.: Kartenwahl auf der Seite „Herausforderungen“ (Titel und Beschreibung stehen in karten/<name>.json).
+## Kartenwahl auf der Seite „Herausforderungen“ (Titel und Beschreibung stehen in karten/<name>.json).
 static func _karten_titel(name: String) -> String:
 	var titel := str(Werte.karten_daten(name).get("name", name))
 	return titel + (" (eigene)" if Werte.ist_eigene_karte(name) else "")
@@ -470,7 +470,7 @@ static func _karten_text(name: String) -> String:
 
 
 func _naechste_herausforderung() -> void:
-	var schluessel: Array = Werte.HERAUSFORDERUNGEN.map(func(h: Array) -> String: return str(h[0])).filter(func(k: String) -> bool: return k != "elitewellen")   # 9.12.: Elitewellen stehen unter Spielen (Beta)
+	var schluessel: Array = Werte.HERAUSFORDERUNGEN.map(func(h: Array) -> String: return str(h[0])).filter(func(k: String) -> bool: return k != "elitewellen")   # Elitewellen stehen unter Spielen (Beta)
 	var i := schluessel.find(_wahl_herausforderung)
 	_wahl_herausforderung = str(schluessel[(i + 1) % schluessel.size()])
 	_baue()
@@ -478,16 +478,16 @@ func _naechste_herausforderung() -> void:
 
 func _naechste_karte() -> void:
 	var alle: Array[String] = Werte.KARTEN.duplicate()
-	alle.append_array(Werte.eigene_karten())   # 18.11.: eigene Szenarien aus dem Editor
+	alle.append_array(Werte.eigene_karten())   # eigene Szenarien aus dem Editor
 	var i := alle.find(_wahl_karte)
 	_wahl_karte = alle[(i + 1) % alle.size()]
-	# 18.11.: ein Szenario bringt seine Herausforderung mit (umstellen geht weiterhin)
+	# ein Szenario bringt seine Herausforderung mit (umstellen geht weiterhin)
 	var regeln: Variant = Werte.karten_daten(_wahl_karte).get("regeln", {})
 	_wahl_herausforderung = str((regeln as Dictionary).get("herausforderung", "")) if regeln is Dictionary else ""
 	_baue()
 
 
-## 18.11.: Szenario-Editor – baut die Szene neu auf (main.gd startet über naechster_start in den Editor).
+## Szenario-Editor – baut die Szene neu auf (main.gd startet über naechster_start in den Editor).
 func _szenario_bauen() -> void:
 	Werte.herausforderung = ""
 	spiel.herausforderung = ""
@@ -495,7 +495,7 @@ func _szenario_bauen() -> void:
 	Ladebild.lade(_welt.get_tree())
 
 
-## 18.11.: Eine exportierte Karte ins Fenster ziehen = importieren (PC und Browser). Danach steht sie in der Kartenwahl.
+## Eine exportierte Karte ins Fenster ziehen = importieren (PC und Browser). Danach steht sie in der Kartenwahl.
 func _dateien_fallen(pfade: PackedStringArray) -> void:
 	for p: String in pfade:
 		var grund: Array = []
@@ -517,13 +517,13 @@ static func _anzahl(n: int, eins: String, mehr: String, keins: String) -> String
 
 func _los() -> void:
 	if _tutorial:
-		Werte.setze_anfuehrer("brakk")   # 19.11.: das Tutorial läuft immer mit Brakk
+		Werte.setze_anfuehrer("brakk")   # das Tutorial läuft immer mit Brakk
 		_starte(true, "tutorial")
 		return
-	_zeige_anfuehrer("spielen", _starte.bind(true, "normal", "paulland", "elitewellen" if _elitewellen else ""))   # 19.11.: erst den Anführer wählen; 9.12.: Elitewellen (Beta)
+	_zeige_anfuehrer("spielen", _starte.bind(true, "normal", "paulland", "elitewellen" if _elitewellen else ""))   # erst den Anführer wählen; 9.12.: Elitewellen (Beta)
 
 
-## 19.11.: Herausforderungen → Los: gibt das Szenario den Anführer vor, gleich los, sonst erst wählen.
+## Herausforderungen → Los: gibt das Szenario den Anführer vor, gleich los, sonst erst wählen.
 func _herausforderung_los() -> void:
 	var start := _starte.bind(true, "normal", _wahl_karte, _wahl_herausforderung)
 	var vorgabe := _karten_anfuehrer(_wahl_karte)
@@ -534,7 +534,7 @@ func _herausforderung_los() -> void:
 	_zeige_anfuehrer("herausforderung", start)
 
 
-## 20.11.: Szenario starten – mit seiner Herausforderung; Anführer wie bei den Herausforderungen (vorgegeben oder Wahl).
+## Szenario starten – mit seiner Herausforderung; Anführer wie bei den Herausforderungen (vorgegeben oder Wahl).
 func _szenario_los(kname: String) -> void:
 	var regeln: Variant = Werte.karten_daten(kname).get("regeln", {})
 	var hf := str((regeln as Dictionary).get("herausforderung", "")) if regeln is Dictionary else ""
@@ -551,7 +551,7 @@ func _szenario_los(kname: String) -> void:
 static func _karten_anfuehrer(kname: String) -> String:
 	var regeln: Variant = Werte.karten_daten(kname).get("regeln", {})
 	if regeln is Dictionary and str((regeln as Dictionary).get("modus", "normal")) == "brakk":
-		return "brakk"   # 20.11.: Szenario im Brakk-Mode – Brakk ist der Anführer
+		return "brakk"   # Szenario im Brakk-Mode – Brakk ist der Anführer
 	var id := str((regeln as Dictionary).get("anfuehrer", "")) if regeln is Dictionary else ""
 	return Anfuehrer.gueltig(id) if id != "" else ""
 
@@ -565,10 +565,10 @@ const AF_H := 238.0
 const AF_ZURUECK := Rect2(20, 314, 110, 20)
 var _af_zurueck := "spielen"     # Seite, auf die „Zurück“ führt
 var _af_start: Callable          # startet die Partie, sobald ein Anführer gewählt ist
-var _af_ego := false             # 20.11.: Auswahl vor dem Brakk-Mode (nur Anführer mit Ego-Kit)
+var _af_ego := false             # Auswahl vor dem Brakk-Mode (nur Anführer mit Ego-Kit)
 
 
-## 20.11.: Anführer dieser Auswahl – vor dem Brakk-Mode nur die mit Ego-Kit (Werte.ANFUEHRER_EGO).
+## Anführer dieser Auswahl – vor dem Brakk-Mode nur die mit Ego-Kit (Werte.ANFUEHRER_EGO).
 func _af_liste() -> Array:
 	if not _af_ego:
 		return Anfuehrer.LISTE
@@ -600,18 +600,18 @@ func _zeige_anfuehrer(zurueck: String, start: Callable, ego: bool = false) -> vo
 
 
 func _af_kachel(i: int) -> Rect2:
-	var n := maxi(1, _af_liste().size())   # 20.11.: vor dem Brakk-Mode drei breitere Kacheln
-	var x0 := 56.0 if _projektion and _holo_stil and not _alt else 20.0   # 27.11.: „Klippe 2“ – links steht Brakk
+	var n := maxi(1, _af_liste().size())   # vor dem Brakk-Mode drei breitere Kacheln
+	var x0 := 56.0 if _projektion and _holo_stil and not _alt else 20.0   # „Klippe 2“ – links steht Brakk
 	var w := (620.0 - x0 - float(n - 1) * 8.0) / float(n)
 	return Rect2(roundf(x0 + i * (w + 8.0)), AF_Y, roundf(w), AF_H)
 
 
 func _anfuehrer_gewaehlt(id: String) -> void:
 	if _af_handy_gesperrt(id):
-		_meldung = "%s: Am Handy noch nicht spielbar." % Anfuehrer.name(id)   # 20.11.
+		_meldung = "%s: Am Handy noch nicht spielbar." % Anfuehrer.name(id)
 		return
 	if not _af_frei(id):
-		_meldung = tr("Dieser Held ist noch gesperrt") + " – %s." % Anfuehrer.freischalt_text(id)   # 9.12.: ohne Namen
+		_meldung = tr("Dieser Held ist noch gesperrt") + " – %s." % Anfuehrer.freischalt_text(id)   # ohne Namen
 		return
 	Werte.setze_anfuehrer(id)
 	Profil.setze_einstellung("anfuehrer_ego" if _af_ego else "anfuehrer", id)
@@ -627,14 +627,14 @@ func _af_schieben(d: int, _umlauf: bool) -> void:
 
 
 func _male_anfuehrer(ci: Control) -> void:
-	Stil.holo = not _alt   # 2.12. (Block K7): Titel und Namen in Brakk Holo
+	Stil.holo = not _alt   # Titel und Namen in Brakk Holo
 	Stil.schreibe(ci, Vector2(20, 30), "ANFÜHRER FÜR DEN BRAKK-MODUS" if _af_ego else "ANFÜHRER WÄHLEN", Stil.GROSS, LICHT)
 	Stil.holo = false
-	if _af_ego:   # 20.11.: vor dem Brakk-Mode
+	if _af_ego:   # vor dem Brakk-Mode
 		Stil.schreibe(ci, Vector2(20, 48), "Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System.", Stil.KLEIN, Stil.TEXT_BLASS)
 	else:
 		Stil.schreibe(ci, Vector2(20, 48), "Die Perks gelten ab Runde 1.", Stil.KLEIN, Stil.TEXT_BLASS)
-	# 26.11.: Lichtschächte von oben, in denen die Banner hängen
+	# Lichtschächte von oben, in denen die Banner hängen
 	var licht := 0.0 if _alt else UiBewegung.weich((_echt - _seite_seit) / 0.5)
 	if _alt:
 		ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.03, 0.04, 0.06, 0.72))
@@ -649,7 +649,7 @@ func _male_anfuehrer(ci: Control) -> void:
 	var an := _wahl == _af_liste().size()
 	if _alt:
 		Stil.platte(ci, zr, 3.0, Color(LICHT, 0.12) if an else Color(0.05, 0.06, 0.09, 0.85), LICHT if an else Stil.RAHMEN)
-	else:   # 9.12.: Holo-Knopf wie „Verstanden“
+	else:   # Holo-Knopf wie „Verstanden“
 		ci.draw_colored_polygon(Stil.holo_umriss(zr, 4.0), Color(0.04, 0.02, 0.1, 0.7))
 		Stil.holo_feld(ci, zr, an)
 		Stil.holo_doppelkante(ci, zr, HOLO_TEXT, 0.9 if an else 0.4)
@@ -678,7 +678,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		ci.draw_colored_polygon(tuch, Color(0.05, 0.06, 0.09, 0.94))
 		ci.draw_polyline(tuch + PackedVector2Array([tuch[0]]), rahmen, 1.0)
 	else:
-		# 26.11.: Banner fallen nacheinander von oben; Rahmen wie die Hologramm-Tafeln (Paul 20:22: statt Tuch)
+		# Banner fallen nacheinander von oben; Rahmen wie die Hologramm-Tafeln (Paul 20:22: statt Tuch)
 		r.position.y += UiBewegung.banner_fall(_echt - _seite_seit, i, 320.0)
 		_male_holo(ci, r, 1.0)
 		if an:
@@ -693,8 +693,8 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 	ci.draw_rect(Rect2(p.position + Vector2(4, 4), p.size - Vector2(8, 8)), Color(farbe, 0.08 if frei else 0.03))
 	for ecke: Vector2 in [Vector2(5, 5), Vector2(p.size.x - 7, 5), Vector2(5, p.size.y - 7), Vector2(p.size.x - 7, p.size.y - 7)]:
 		ci.draw_rect(Rect2(p.position + ecke, Vector2(2, 2)), Stil.RAHMEN_HELL)
-	# 20.11. (Paul): echtes Porträt, wo es eins gibt (Brakk) – 32er-Bild dreifach auf dem Schirm, die Initiale sonst
-	# 9.12. (Paul): gesperrt – verschlüsseltes Porträt (Anfuehrer.verdeckt), Name und Werte verborgen, nur das Thema
+	# echtes Porträt, wo es eins gibt (Brakk) – 32er-Bild dreifach auf dem Schirm, die Initiale sonst
+	# gesperrt – verschlüsseltes Porträt (Anfuehrer.verdeckt), Name und Werte verborgen, nur das Thema
 	var portraet: Texture2D = Anfuehrer.portraet(id) if frei else Anfuehrer.verdeckt(id)
 	if portraet != null:
 		var ps := Vector2(48, 48)
@@ -703,7 +703,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		if an and frei:
 			ci.draw_rect(Rect2(p.position + Vector2(2, 2), p.size - Vector2(4, 4)), farbe, false, 1.0)
 		if not frei:
-			Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)   # 21.11.: gesperrt – Fragezeichen über dem abgedunkelten Porträt
+			Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)   # gesperrt – Fragezeichen über dem abgedunkelten Porträt
 	elif frei:
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), str(a["initiale"]), 28, farbe)
 	else:
@@ -711,15 +711,15 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		ci.draw_rect(Rect2(p.position + Vector2(3, 3), p.size - Vector2(6, 6)), Color(0.02, 0.03, 0.05, 0.55))
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)
 	var y := p.end.y + (10.0 if _alt else 13.0)
-	Stil.holo = not _alt   # 2.12. (Block K7)
+	Stil.holo = not _alt
 	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper() if frei else "? ? ?", Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
 	Stil.holo = false
 	y += 10.0 if _alt else 15.0
 	if _af_handy_gesperrt(id):
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), "Am Handy noch nicht spielbar", Stil.KLEIN, Stil.WARN)   # 20.11.
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), "Am Handy noch nicht spielbar", Stil.KLEIN, Stil.WARN)
 		y += 10.0
 	elif not frei:
-		# 9.12. (Paul): nur das grobe Thema – Wesen und Spielstil –, die ganze Karte ist von einem Holo-Schloss abgeriegelt
+		# nur das grobe Thema – Wesen und Spielstil –, die ganze Karte ist von einem Holo-Schloss abgeriegelt
 		y += 8.0
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), tr("THEMA"), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
 		y += 4.0
@@ -729,7 +729,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		_male_holo_schloss(ci, r, Vector2(r.get_center().x, maxf(y + 46.0, r.end.y - 70.0)), Anfuehrer.freischalt_text(id), i)
 		return
 	if _af_ego:
-		# 20.11.: vor dem Brakk-Mode – drei Zeilen Kit aus Werte.ANFUEHRER_EGO statt Perks und Nachteilen
+		# vor dem Brakk-Mode – drei Zeilen Kit aus Werte.ANFUEHRER_EGO statt Perks und Nachteilen
 		Stil.schreibe(ci, Vector2(x, y + 3.0), "KIT", Stil.KLEIN, LICHT)
 		y += 9.0
 		for t: String in Werte.ANFUEHRER_EGO[id]["kit"]:
@@ -749,7 +749,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), "Ohne Rangliste und Phantome", Stil.KLEIN, KUPFER_HELL)
 
 
-## 9.12. (Paul: „die ganze Holokarte abgeriegelt, von einem Holo-Schloss umhüllt“): Sperrfeld über der Kachel – ein
+## Vorgabe Paul: „die ganze Holokarte abgeriegelt, von einem Holo-Schloss umhüllt“ – Sperrfeld über der Kachel – ein
 ## pulsierendes Punktgitter in Gold, eine goldene Hülle um den Umriss, zwei Sperrbänder mit Schrägstrichen und mittig ein
 ## Schloss in einem Sechseck, um das zwei Ringbögen kreisen. Darunter der Erfolg, der das Schloss öffnet.
 func _male_holo_schloss(ci: Control, r: Rect2, mitte: Vector2, bedingung: String, nr: int) -> void:
@@ -829,13 +829,13 @@ func _af_absatz(ci: Control, x: float, y: float, text: String, weite: float, far
 	return y + Stil.absatz_groesse(text, weite, Stil.KLEIN).y + 1.0
 
 
-## 18.11.: Brakk-Mode – am PC mit Maus und Tastatur, am Handy mit Touch-Steuerung (ego_touch.gd).
+## Brakk-Mode – am PC mit Maus und Tastatur, am Handy mit Touch-Steuerung (ego_touch.gd).
 func _brakk_mode() -> void:
-	_zeige_anfuehrer("brakk", _starte.bind(true, "brakk"), true)   # 20.11.: erst den Anführer wählen (Brakk, Irrtürmer, Sonde 7)
+	_zeige_anfuehrer("brakk", _starte.bind(true, "brakk"), true)   # erst den Anführer wählen (Brakk, Irrtürmer, Sonde 7)
 
 
-## 20.11. (Paul): Rogue ist gesperrt, bis Classic einmal gewonnen wurde.
-## 21.11. (Paul): gesperrte Modi im Hauptmenü – grau mit Schloss; ein Klick öffnet eine kleine Tafel mit Teaser
+## Rogue ist gesperrt, bis Classic einmal gewonnen wurde.
+## gesperrte Modi im Hauptmenü – grau mit Schloss; ein Klick öffnet eine kleine Tafel mit Teaser
 ## (Bild, zwei Sätze, Bedingung) und „Verstanden“. Sie rüttelt beim Öffnen kurz wie an einem Schloss.
 const GESPERRT := Color(0.42, 0.44, 0.5)
 const SPERR_TAFEL := {
@@ -843,7 +843,7 @@ const SPERR_TAFEL := {
 		"text": "Nimm selbst das Gewehr in die Hand – der Krieg aus Brakks Augen. In Classic hältst du 20 Runden in der Ego-Sicht, in Befehl 24 kämpfst du allein ums Überleben."},
 	"phantom": {"titel": "PHANTOM-MODUS", "bedingung": "Überstehe Runde 20",
 		"text": "Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an."},
-	# 26.11.: keine Sperre, nur eine Tafel (Platzhalter, bis die Tastenbelegung kommt)
+	# keine Sperre, nur eine Tafel (Platzhalter, bis die Tastenbelegung kommt)
 	"steuerung": {"titel": "STEUERUNG", "bedingung": "", "info": true,
 		"text": "Menü: Maus oder ↑ ↓ wählen, Enter bestätigt, Esc zurück. Im Spiel stehen alle Tasten in der Übersicht [I]. Eine eigene Belegung folgt."},
 }
@@ -867,7 +867,7 @@ func _tafel_auf(art: String) -> void:
 	_tafel = art
 	_tafel_ab = _zeit
 	if bool(SPERR_TAFEL[art].get("info", false)):
-		Ton.spiele(self, "ui-fenster-auf")   # 26.11.: Info-Tafel – kein Rütteln am Schloss
+		Ton.spiele(self, "ui-fenster-auf")   # Info-Tafel – kein Rütteln am Schloss
 		_tafel_ab = -10.0
 	else:
 		Ton.spiele(self, "ui-gesperrt", 0.0, 0.0, "hit-thud")
@@ -878,7 +878,7 @@ func _tafel_zu() -> void:
 	Ton.spiele(self, "ui-fenster-zu")
 
 
-## 9.12. (Paul: an Spiel- und Art-Stil angleichen): Sperr- und Info-Tafel als Holo-Insel wie die übrigen Tafeln – Bild
+## Vorgabe Paul: an Spiel- und Art-Stil angleichen – Sperr- und Info-Tafel als Holo-Insel wie die übrigen Tafeln – Bild
 ## in einem Holo-Feld mit Abtastzeilen (gesperrt leicht entsättigt), Titel in Brakk Holo, Bedingung als kupferne Pille
 ## mit Schloss, „Verstanden“ als Holo-Knopf. Rütteln am Schloss wie bisher.
 func _male_tafel(ci: Control) -> void:
@@ -900,7 +900,7 @@ func _male_tafel(ci: Control) -> void:
 	ci.draw_rect(bild, Color(0.05, 0.03, 0.12, 0.9))
 	var grau := Color(0.72, 0.72, 0.8) if not info else Color.WHITE
 	if info:
-		Stil.symbol(ci, "raster", bild.get_center(), 3.0, HOLO_TEXT)   # 26.11.: Platzhalter-Bild
+		Stil.symbol(ci, "raster", bild.get_center(), 3.0, HOLO_TEXT)   # Platzhalter-Bild
 	elif _tafel == "brakk":
 		var p: Texture2D = Anfuehrer.portraet("brakk")
 		if p != null:
@@ -932,7 +932,7 @@ func _male_tafel(ci: Control) -> void:
 	Stil.absatz(ci, Vector2(x, r.position.y + 46.0), str(d["text"]), weite, Stil.KLEIN, Color(HOLO_TEXT, 0.85))
 	var bedingung := str(d["bedingung"])
 	if _tafel == "phantom" and int(Profil.stat("beste_runde")) > 0:
-		bedingung += "\nBisher: Runde %d von %d" % [mini(int(Profil.stat("beste_runde")), Werte.LETZTE_RUNDE), Werte.LETZTE_RUNDE]   # 23.11. (Einführung A)
+		bedingung += "\nBisher: Runde %d von %d" % [mini(int(Profil.stat("beste_runde")), Werte.LETZTE_RUNDE), Werte.LETZTE_RUNDE]
 	if not info and bedingung != "":
 		var bh := Stil.absatz_groesse(bedingung, weite - 22.0, Stil.KLEIN).y + 8.0
 		var br := Rect2(x, bild.end.y - bh, weite, bh)
@@ -953,9 +953,9 @@ func _rogue_gesperrt() -> void:
 	_meldung = tr("Befehl 24 schaltest du frei, wenn du Classic bis Runde 20 gewinnst.")
 
 
-## 20.11. (Schritt 5b): Order 24 auf einer Rogue-Karte (Regelpaket modus "rogue" – main.gd startet dann Order24).
+## Order 24 auf einer Rogue-Karte (Regelpaket modus "rogue" – main.gd startet dann Order24).
 func _rogue_los(kname: String) -> void:
-	Werte.setze_anfuehrer("brakk")   # 20.11. (Paul): Befehl 24 gilt nur Brakk – keine Anführerwahl
+	Werte.setze_anfuehrer("brakk")   # Befehl 24 gilt nur Brakk – keine Anführerwahl
 	_starte(true, "normal", kname, "")
 
 
@@ -968,7 +968,7 @@ func _bossarena_los() -> void:
 ## Startet einen Modus. Gespielt wird auf der großen Karte (Paul 16.11.); nur aufgezeichnete Bauten (Phantom
 ## angreifen) bringen ihre eigene Kartengröße mit. Passt die Größe nicht, wird umgestellt und die Szene neu geladen –
 ## main.gd startet dann über naechster_start gleich in den Modus.
-## 18.11.: Ebenso die Karte – alles außer „Herausforderungen“ spielt auf der Hauptkarte PaulLand.
+## Ebenso die Karte – alles außer „Herausforderungen“ spielt auf der Hauptkarte PaulLand.
 ## Herausforderung: "" für alle anderen Modi – so bleibt keine aus einer früheren Partie hängen.
 func _starte(gross: bool, art: String, karte: String = "paulland", herausforderung: String = "") -> void:
 	Werte.herausforderung = herausforderung
@@ -978,10 +978,10 @@ func _starte(gross: bool, art: String, karte: String = "paulland", herausforderu
 		Werte.setze_karte(gross)
 		Werte.speichere_einstellungen()
 		spiel.naechster_start = art
-		Ladebild.lade(_welt.get_tree(), _in_ego(art))   # 17.11.: Ladebild statt eingefrorenem Bild; 2.12. (Block L3): Brakk-Modus hinter Schwarz
+		Ladebild.lade(_welt.get_tree(), _in_ego(art))   # Ladebild statt eingefrorenem Bild; 2.12. (Block L3): Brakk-Modus hinter Schwarz
 		return
 	if _in_ego(art):
-		Ladebild.nur_schwarz(_welt.get_tree())   # 2.12. (Block L3): aus dem Schwarzen landet Brakk
+		Ladebild.nur_schwarz(_welt.get_tree())   # aus dem Schwarzen landet Brakk
 	if art == "normal":
 		gewaehlt.emit(false)
 	elif art == "sandbox":
@@ -996,21 +996,21 @@ func _starte(gross: bool, art: String, karte: String = "paulland", herausforderu
 		phantom_gewaehlt.emit("angriff", art.trim_prefix("verteidigt:"))
 
 
-## 2.12. (Block L3): Startet `art` auf der eingestellten Karte in der Ego-Sicht (Classic, Befehl 24, Bossarena, Tutorial)?
+## Startet `art` auf der eingestellten Karte in der Ego-Sicht (Classic, Befehl 24, Bossarena, Tutorial)?
 func _in_ego(art: String) -> bool:
 	var regeln: Variant = Werte.karten_daten(Werte.karte_name).get("regeln", {})   # nicht Werte.modus(): das gilt erst nach dem Neuladen
 	return art == "brakk" or (art == "normal" and regeln is Dictionary and str((regeln as Dictionary).get("modus", "normal")) in ["brakk", "rogue"])
 
 
-## 18.11.: `spiel` steht erst jetzt fest – Liste neu aufbauen (für „Fortsetzen“) und einmal pro Programmstart melden,
+## `spiel` steht erst jetzt fest – Liste neu aufbauen (für „Fortsetzen“) und einmal pro Programmstart melden,
 ## dass eine Partie ohne Ende lief (Diagnose für die Abstürze am Handy).
 static var _unterbrochen_gemeldet := false
 
 func _ready() -> void:
 	for af: Dictionary in Anfuehrer.LISTE:
-		Anfuehrer.portraet(str(af["id"]))   # 21.11.: Porträts vorladen (sonst erscheint das Bild beim ersten Zeichnen weiß)
+		Anfuehrer.portraet(str(af["id"]))   # Porträts vorladen (sonst erscheint das Bild beim ersten Zeichnen weiß)
 	if not _welt.get_window().files_dropped.is_connected(_dateien_fallen):
-		_welt.get_window().files_dropped.connect(_dateien_fallen)   # 18.11.: Import eigener Karten
+		_welt.get_window().files_dropped.connect(_dateien_fallen)   # Import eigener Karten
 	BrakkBossarena.laeuft = false   # G2: im Menü läuft keine Bossarena mehr
 	if BrakkBossarena.menue_seite != "":
 		_zeige(BrakkBossarena.menue_seite)   # G2: „Anderer Boss“
@@ -1023,7 +1023,7 @@ func _ready() -> void:
 		_unterbrochen_gemeldet = true
 		print("Zwischenstand gefunden: Partie in Runde %d lief ohne Ende." % runde)
 		_meldung = "Die Seite wurde neu geladen – deine Partie kannst du fortsetzen." if OS.has_feature("web") else "Deine letzte Partie ist nicht beendet – du kannst sie fortsetzen."
-	# 19.11.: Diagnose – brach die letzte Sitzung ohne reguläres Ende ab? Einmal melden, mit Modus und Runde.
+	# Diagnose – brach die letzte Sitzung ohne reguläres Ende ab? Einmal melden, mit Modus und Runde.
 	var ab: Dictionary = spiel.abgebrochene_sitzung() if spiel != null else {}
 	if not ab.is_empty():
 		var wo := "%s, Runde %d (%s)" % [str(ab.get("modus", "?")), int(ab.get("runde", 0)), str(ab.get("abschnitt", "?"))]
@@ -1031,7 +1031,7 @@ func _ready() -> void:
 		_meldung = ("Die letzte Partie brach ohne Ende ab: %s – die Seite wurde neu geladen." if OS.has_feature("web") else "Die letzte Partie brach ohne Ende ab: %s.") % wo
 		if runde > 0:
 			_meldung += " Fortsetzen ganz oben."
-		# 19.11.: Abbruch und passender Zwischenstand – gleich fortsetzen (ein Tipp, am Handy ohnehin für den Ton nötig).
+		# Abbruch und passender Zwischenstand – gleich fortsetzen (ein Tipp, am Handy ohnehin für den Ton nötig).
 		# Schutz vor einer Absturzschleife: brach es schon zweimal kurz nach dem Fortsetzen ab, normal ins Startmenü.
 		if runde > 0:
 			if _auto_folge() >= 2:
@@ -1041,7 +1041,7 @@ func _ready() -> void:
 				_auto = runde
 				_auto_modus = str(ab.get("modus", ""))
 				_titel = false
-				_titel_aus()   # 07.12. (P5): kein Titelbild vor dem Fortsetzen-Bild
+				_titel_aus()   # kein Titelbild vor dem Fortsetzen-Bild
 
 
 # ------------------------------------------------------------------ Automatisch fortsetzen (19.11.)
@@ -1101,13 +1101,13 @@ func _male_auto(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, AUTO_KNOPF.get_center(), "Zum Hauptmenü", Stil.KLEIN, Stil.TEXT)
 
 
-## 18.11.: Zwischenstand laden – main.gd setzt ihn beim Neuaufbau der Szene hin.
+## Zwischenstand laden – main.gd setzt ihn beim Neuaufbau der Szene hin.
 func _fortsetzen() -> void:
-	var karte: String = str(spiel.lies_zwischenstand().get("karte", "paulland"))   # 18.11.: auf der Karte der Partie
+	var karte: String = str(spiel.lies_zwischenstand().get("karte", "paulland"))   # auf der Karte der Partie
 	if karte != Werte.karte_name:
 		Werte.karte_name = karte
 		Werte.speichere_einstellungen()
-	Werte.herausforderung = str(spiel.lies_zwischenstand().get("herausforderung", ""))   # 18.11.
+	Werte.herausforderung = str(spiel.lies_zwischenstand().get("herausforderung", ""))
 	spiel.naechster_start = "fortsetzen"
 	Ladebild.lade(_welt.get_tree())
 
@@ -1117,7 +1117,7 @@ func _tutorial_umschalten() -> void:
 	_baue()
 
 
-## 9.12. (Paul): Spielen → Elitewellen (Beta) an/aus (gemerkt im Profil).
+## Spielen → Elitewellen (Beta) an/aus (gemerkt im Profil).
 func _elitewellen_umschalten() -> void:
 	_elitewellen = not _elitewellen
 	Profil.setze_einstellung("elitewellen", _elitewellen)
@@ -1132,7 +1132,7 @@ func _phantom(art: String) -> void:
 	if _laedt:
 		return
 	var wie := str(Profil.einstellung("phantom_wahl", "zufall"))
-	# 25.11.: Lädt die Liste noch, kurz warten – sonst käme ein eingebautes Phantom, obwohl der Pool gleich da ist
+	# Lädt die Liste noch, kurz warten – sonst käme ein eingebautes Phantom, obwohl der Pool gleich da ist
 	if Online.zustand == "laedt":
 		_laedt = true
 		_meldung = "Phantom wird geladen …"
@@ -1140,7 +1140,7 @@ func _phantom(art: String) -> void:
 			await _welt.get_tree().process_frame
 		_laedt = false
 		_meldung = ""
-	# 18.11.: zuerst online (der aktuelle Pool aller Spieler), sonst die eingebauten Phantome
+	# zuerst online (der aktuelle Pool aller Spieler), sonst die eingebauten Phantome
 	if Online.bereit() and not (Online.listen[art] as Array).is_empty():
 		_laedt = true
 		_meldung = "Phantom wird geladen …"
@@ -1149,7 +1149,7 @@ func _phantom(art: String) -> void:
 		if pfad != "" and art == "verteidigung":
 			var ersatz: Array = []
 			var ohne: Array = [str(e["id"])]
-			for i in 6:   # 19.11.: der Angriff läuft immer bis Runde 20 – genug Ersatz holen (sonst springt der eingebaute Pool ein)
+			for i in 6:   # der Angriff läuft immer bis Runde 20 – genug Ersatz holen (sonst springt der eingebaute Pool ein)
 				var x := Online.waehle("verteidigung", "zufall", ohne)
 				if x.is_empty():
 					break
@@ -1179,7 +1179,7 @@ func _phantom(art: String) -> void:
 		_starte(true, "verteidigt:" + str(f["pfad"]))
 
 
-## 23.11. (Einführung C): erster Besuch im Phantom-Menü – Sonde 7 erklärt in drei Sätzen; „So funktioniert's“ ruft sie wieder auf.
+## erster Besuch im Phantom-Menü – Sonde 7 erklärt in drei Sätzen; „So funktioniert's“ ruft sie wieder auf.
 ## Danach, falls vorhanden, der Phantom-Bericht (G): was seit dem letzten Besuch mit deinen Phantomen geschah.
 func _phantom_einfuehrung() -> void:
 	var bt := Online.bericht_text()
@@ -1229,7 +1229,7 @@ func _name_text() -> String:
 	return Profil.name() if Profil.hat_namen() else "(noch keiner)"
 
 
-## 20.11.: Entwicklercode – dasselbe unsichtbare Eingabefeld wie beim Namen, Enter oder „Einlösen“ löst ein.
+## Entwicklercode – dasselbe unsichtbare Eingabefeld wie beim Namen, Enter oder „Einlösen“ löst ein.
 func _code_text() -> String:
 	if _tippt() and _code_modus:
 		return _eingabe.text + ("_" if fmod(_zeit, 1.0) < 0.55 else " ")
@@ -1265,11 +1265,11 @@ func _loese_code() -> void:
 	_code_merken()
 	if Profil.code_einloesen(_code):
 		_code = ""
-		_code_tafel = false   # 01.12.: eingelöst – die Tafel geht zu (die Einblendung meldet die Wirkung)
+		_code_tafel = false   # eingelöst – die Tafel geht zu (die Einblendung meldet die Wirkung)
 	_baue()
 
 
-## 01.12. (Block A1): Klick auf „Version N“ – der fünfte innerhalb von 3 s öffnet die Code-Tafel.
+## Klick auf „Version N“ – der fünfte innerhalb von 3 s öffnet die Code-Tafel.
 func _version_klick() -> void:
 	_version_klicks.append(_echt)
 	while not _version_klicks.is_empty() and _echt - _version_klicks[0] > 3.0:
@@ -1322,10 +1322,10 @@ func _male_code_tafel(ci: Control) -> void:
 func _starte_eingabe() -> void:
 	if _tippt():
 		return
-	_code_modus = false   # 20.11.
+	_code_modus = false
 	_eingabe.max_length = Profil.NAME_MAX
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
-		# 18.11. (Paul): am Handy öffnet das unsichtbare Feld keine Bildschirmtastatur – dort das Eingabefenster des Browsers
+		# am Handy öffnet das unsichtbare Feld keine Bildschirmtastatur – dort das Eingabefenster des Browsers
 		var alt := Profil.name() if Profil.hat_namen() else ""
 		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify("Dein Spitzname (bis %d Zeichen):" % Profil.NAME_MAX), JSON.stringify(alt)], true)
 		if antwort is String:
@@ -1359,11 +1359,11 @@ func _spaeter() -> void:
 	_zeige("grafik" if _grafik_frage_offen() else "haupt")
 
 
-## 18.11.: Handy/Tablet beim allerersten Start: Vogelperspektive vorschlagen. HD-2D braucht viel WebGL-Speicher –
+## Handy/Tablet beim allerersten Start: Vogelperspektive vorschlagen. HD-2D braucht viel WebGL-Speicher –
 ## der wahrscheinlichste Grund für die Abstürze am Handy. Gefragt wird einmal (Werte.grafik_gefragt).
 func _grafik_frage_offen() -> bool:
 	Werte.lade_einstellungen()
-	return Touch.ohne_maus() and not Werte.grafik_gefragt   # 01.12. (A1): nur Handy/Tablet, nicht Laptop mit Touchscreen
+	return Touch.ohne_maus() and not Werte.grafik_gefragt   # nur Handy/Tablet, nicht Laptop mit Touchscreen
 
 
 func _grafik_antwort(modus: String) -> void:
@@ -1374,7 +1374,7 @@ func _grafik_antwort(modus: String) -> void:
 
 
 func _frage_namen_beim_ersten_mal() -> void:
-	if Profil.hat_namen():   # 21.11.: Pflicht – auch wer früher „Später“ gewählt hat, wird jetzt gefragt
+	if Profil.hat_namen():   # Pflicht – auch wer früher „Später“ gewählt hat, wird jetzt gefragt
 		if _grafik_frage_offen():
 			_zeige("grafik")
 		return
@@ -1383,14 +1383,14 @@ func _frage_namen_beim_ersten_mal() -> void:
 	_starte_eingabe()
 
 
-## 18.11.: Emblem „Terrain Conquester“ unten rechts – Platzhalter aus Stil-Mitteln (Kupferschrift auf Metallplatte),
+## Emblem „Terrain Conquester“ unten rechts – Platzhalter aus Stil-Mitteln (Kupferschrift auf Metallplatte),
 ## bis das Logo kommt. Leuchtet beim Überfahren, ein Klick öffnet die Seite.
 func _tc_rect() -> Rect2:
 	var w := Stil.breite("Terrain Conquester", Stil.NORMAL) + 22.0
 	return Rect2(640.0 - 12.0 - w, 341.0, w, 14.0)   # unter den Tafeln (enden bei 336)
 
 
-## 26.11. (Paul): sichtbarer Umschalter im Hauptmenü, links neben dem Emblem – Alt · Ausblick · Klippe (zum Vergleichen).
+## sichtbarer Umschalter im Hauptmenü, links neben dem Emblem – Alt · Ausblick · Klippe (zum Vergleichen).
 const ANSICHTEN := [["alt", "Alt"], ["ausblick", "Ausblick"], ["klippe", "Klippe"], ["klippe2", "Klippe 2"]]
 
 
@@ -1403,7 +1403,7 @@ func _buehne_name() -> String:
 	return _buehne.szene
 
 
-## 27.11.: „Klippe 2“ mit Hologramm – schmale Unterseiten stehen rechts im weichen Bereich (links bleibt Brakk scharf).
+## „Klippe 2“ mit Hologramm – schmale Unterseiten stehen rechts im weichen Bereich (links bleibt Brakk scharf).
 func _rechts() -> bool:
 	return _projektion and _holo_stil and not _alt and _seite not in BREITE_SEITEN
 
@@ -1449,7 +1449,7 @@ func _male_tc_emblem(ci: Control) -> void:
 		return
 	var r := _tc_rect()
 	var an := r.has_point(_maus)
-	# 01.12. (Paul): Holo-Feld wie die übrige Oberfläche (statt Pixel-Metall in Kupfer – Kupfer heißt „Gegner“)
+	# Holo-Feld wie die übrige Oberfläche (statt Pixel-Metall in Kupfer – Kupfer heißt „Gegner“)
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 4.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_feld(ci, r, an)
 	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.8)
@@ -1468,11 +1468,11 @@ func _oeffne_tc() -> void:
 		OS.shell_open(TC_ADRESSE)
 
 
-## 18.11.: Profil-Statistik neu gegliedert – Dienstgrad, Kacheln, Abschnitte Verteidigung (Leuchtblau) und
+## Profil-Statistik neu gegliedert – Dienstgrad, Kacheln, Abschnitte Verteidigung (Leuchtblau) und
 ## Phantom-Modus (Kupfer). 01.12. (Block B2): weniger, aber klarere Zahlen, alles im Holo-Stil – Kacheln Partien,
 ## Siege, Spielzeit; Lieblinge ohne Kill-Zahl; Phantom-Modus mit Quoten statt Bestwerten.
 const DIENSTGRADE := [[0, "Rekrut"], [1, "Gefreiter"], [3, "Feldwebel"], [5, "Leutnant"], [10, "Hauptmann"], [20, "Oberst"], [40, "General"]]
-const SIGNAL_GELB := Color("f0c040")   # 01.12. (Block B2): STIL.md – Signalgelb nur für Ziel/Interaktion und die Rang-Pille
+const SIGNAL_GELB := Color("f0c040")   # STIL.md – Signalgelb nur für Ziel/Interaktion und die Rang-Pille
 const PROFIL_KACHEL_H := 34.0
 
 func _male_profil_tafel(ci: Control) -> void:
@@ -1507,7 +1507,7 @@ func _male_profil_tafel(ci: Control) -> void:
 	_male_erfolge(ci)
 
 
-## 01.12. (Block B2): Holo-Rahmen der rechten Profiltafel (Gesamtübersicht und Brakk-Modus).
+## Holo-Rahmen der rechten Profiltafel (Gesamtübersicht und Brakk-Modus).
 func _profil_rahmen(ci: Control) -> void:
 	ci.draw_colored_polygon(Stil.holo_umriss(TAFEL, 12.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_tafel(ci, TAFEL, UiBewegung.auf(_echt - _seite_seit), _echt, false)
@@ -1548,7 +1548,7 @@ func _profil_kacheln(ci: Control, x: float, rechts: float, y: float, kante: Colo
 	return y + ceilf(kacheln.size() / float(n)) * (h + 8.0) - 8.0
 
 
-## 01.12. (Block B2): Spielzeit „12 h 34 min“ bzw. „34 min“.
+## Spielzeit „12 h 34 min“ bzw. „34 min“.
 static func _spielzeit_text(sek: int) -> String:
 	var m := sek / 60
 	return "%d h %02d min" % [m / 60, m % 60] if m >= 60 else "%d min" % m
@@ -1561,7 +1561,7 @@ func _quote_text(z: Dictionary) -> String:
 	return "%d %%" % roundi(100.0 * float(z["siege"]) / float(z["duelle"]))
 
 
-## 25.11.: Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
+## Elo auf der Profilseite – vorläufige mit „?“ und Zähler statt der besten.
 func _elo_wert(z: Dictionary) -> String:
 	if not z["da"]:
 		return "–"
@@ -1576,7 +1576,7 @@ func _elo_zusatz(z: Dictionary) -> String:
 	return tr("beste %d") % z["elo_max"]
 
 
-## 01.12. (Block B2): Rang-Pille oben rechts in Signalgelb (Dienstgrad nach Siegen); Tooltip mit dem nächsten Rang.
+## Rang-Pille oben rechts in Signalgelb (Dienstgrad nach Siegen); Tooltip mit dem nächsten Rang.
 ## [Dienstgrad, nächster Eintrag aus DIENSTGRADE oder []].
 func _dienstgrad(siege: int) -> Array:
 	var grad := "Rekrut"
@@ -1616,7 +1616,7 @@ func _male_rang_pille(ci: Control, siege: int) -> void:
 	Stil.schreibe(ci, tr_.position + Vector2(7.0, 7.5), tipp, Stil.KLEIN, Stil.HOLO_TEXT)
 
 
-## 30.11.: Avatar-Baukasten – ein Teil weiter/zurück bzw. alles würfeln; danach die Seite neu aufbauen.
+## Avatar-Baukasten – ein Teil weiter/zurück bzw. alles würfeln; danach die Seite neu aufbauen.
 func _avatar_teil(slot: String, d: int) -> void:
 	if Profil.portrait() < Profil.AVATAR_CODE:
 		Profil.setze_portrait(Profil.AVATAR_CODE)   # von den alten Bildern auf den Baukasten wechseln
@@ -1629,12 +1629,12 @@ func _avatar_wuerfeln() -> void:
 	_baue()
 
 
-## 25.11.: Portrait-Auswahl rechts neben den Einträgen der Profilseite – ein Klick blättert weiter.
-## 01.12. (Block B2): 14 Pixel tiefer – in der Brakk-Modus-Ansicht steht in der dritten Zeile der Held.
+## Portrait-Auswahl rechts neben den Einträgen der Profilseite – ein Klick blättert weiter.
+## 14 Pixel tiefer – in der Brakk-Modus-Ansicht steht in der dritten Zeile der Held.
 const PORTRAIT_FELD := Rect2(306, 140, 48, 54)
 
 
-## 30.11.: auf der Avatar-Seite steht das Bild rechts neben der Tafel (sonst deckt es die Werte zu).
+## auf der Avatar-Seite steht das Bild rechts neben der Tafel (sonst deckt es die Werte zu).
 func _portrait_feld() -> Rect2:
 	if _seite == "avatar":
 		var t := _tafel_rect()
@@ -1645,7 +1645,7 @@ func _portrait_feld() -> Rect2:
 func _male_portrait_wahl(ci: Control) -> void:
 	var r := _portrait_feld()
 	var drueber := r.has_point(_maus)
-	# 01.12. (Block B2): Holo-Rahmen wie die Profiltafel (statt Metallplatte)
+	# Holo-Rahmen wie die Profiltafel (statt Metallplatte)
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 8.0), Color(0.04, 0.02, 0.1, 0.75))
 	Stil.holo_tafel(ci, r, 1.0, _echt, false)
 	if drueber:
@@ -1654,12 +1654,12 @@ func _male_portrait_wahl(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar"), Stil.KLEIN, Color.WHITE if drueber else Color(Stil.HOLO_TEXT, 0.6))
 
 
-## 18.11.: Zweite Tafel im Profil – Erfolge als Raster aus Symbolen. Nicht freigeschaltet grau, versteckte als „???“.
+## Zweite Tafel im Profil – Erfolge als Raster aus Symbolen. Nicht freigeschaltet grau, versteckte als „???“.
 ## Maus über einem Symbol: Name und Bedingung unten in der Tafel.
-## 02.12. (Block I3): Felder 32×32 für die Abzeichen (Motiv 24 UI-Pixel); breiter geht bei 9 Spalten nicht – rechts beginnt
+## Felder 32×32 für die Abzeichen (Motiv 24 UI-Pixel); breiter geht bei 9 Spalten nicht – rechts beginnt
 ## bei x = 372 die Profiltafel. Die Tafel wächst dafür nach unten (bis knapp über die Versionszeile).
 const ERFOLGE_TAFEL := Rect2(LISTE_X - 6.0, 200, 316, 146)
-const ERFOLGE_SPALTEN := 9   # 19.11.: 8 statt 7 Spalten; 01.12. (Block B2): 9 – inzwischen 25 Erfolge, die 25. ragte in den Text
+const ERFOLGE_SPALTEN := 9   # 8 statt 7 Spalten; 01.12. (Block B2): 9 – inzwischen 25 Erfolge, die 25. ragte in den Text
 
 func _erfolg_feld(i: int) -> Rect2:
 	var p := ERFOLGE_TAFEL.position + Vector2(6.0 + (i % ERFOLGE_SPALTEN) * 34.0, 22.0 + (i / ERFOLGE_SPALTEN) * 34.0)
@@ -1668,7 +1668,7 @@ func _erfolg_feld(i: int) -> Rect2:
 
 func _male_erfolge(ci: Control) -> void:
 	var r := ERFOLGE_TAFEL
-	# 01.12. (Block B2): Holo-Rahmen wie die Profiltafel; Symbole auf Holo-Feldern, verdiente mit Goldkante
+	# Holo-Rahmen wie die Profiltafel; Symbole auf Holo-Feldern, verdiente mit Goldkante
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_tafel(ci, r, 1.0, _echt, false)
 	Stil.holo = true
@@ -1681,40 +1681,40 @@ func _male_erfolge(ci: Control) -> void:
 		var f := _erfolg_feld(i)
 		var drueber := f.has_point(_maus)
 		Stil.holo_feld(ci, f, drueber, Stil.GOLD if an else Stil.HOLO, Stil.GOLD if an else Color(0, 0, 0, 0))
-		Erfolge.male_abzeichen(ci, e, f.get_center(), 1.0, 30.0, an, 24.0)   # 02.12. (Block I3): Abzeichen; ohne Bild das Bausymbol wie bisher
+		Erfolge.male_abzeichen(ci, e, f.get_center(), 1.0, 30.0, an, 24.0)   # Abzeichen; ohne Bild das Bausymbol wie bisher
 		if drueber:
 			if an or not bool(e["versteckt"]):
 				info = "%s – %s" % [e["name"], e["text"]]
 				if str(e.get("belohnung", "")) != "":
 					info += " · Belohnung: %s" % e["belohnung"]
 			else:
-				info = "??? – " + str(e.get("tipp", "ein versteckter Erfolg."))   # 20.11. (Paul): manche verraten eine Anspielung
+				info = "??? – " + str(e.get("tipp", "ein versteckter Erfolg."))   # manche verraten eine Anspielung
 	Stil.absatz(ci, Vector2(r.position.x + 12.0, r.end.y - 22.0), info, r.size.x - 24.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 
 
 ## Rangliste im Phantom-Menü: beste Angriffe und stärkste Verteidigungen (Elo). Ohne Verbindung der eingebaute Pool.
-## 22.11. (Paul, Grafik-Chat): neue Darstellung nach dem Prinzip der Star-Fox-Tafel – Konzept unverändert (eine Liste,
+## neue Darstellung nach dem Prinzip der Star-Fox-Tafel – Konzept unverändert (eine Liste,
 ## Elo-Reihenfolge, Punkte bzw. gehaltene Duelle + Elo). Reiter Angriff / Verteidigung statt zwei Abschnitten, feste
 ## Spalten mit dunklen Ziffernfeldern, die Spaltenfarbe trägt die Bedeutung (Name Cyan, Punkte Gold, Elo Kupfer),
 ## Anführer als Text hinter dem Namen, Top 10 und darunter der eigene Platz fest („DU“), auch außerhalb der Top 10.
 const SILBER := Color("c9d4e0")
 const RANG_ZEILE := 16.0
 const RANG_ZAHL := 10
-var _rang_reiter := "angriff"       # 22.11.: angriff | verteidigung
+var _rang_reiter := "angriff"       # angriff | verteidigung
 var _rang_zustand := ""            # letzter Stand von Online.zustand (Klang, wenn die Zeilen erscheinen)
-var _rang_ansicht := "spieler"      # 23.11. (Paul): spieler (Spieler-Elo) | phantome (Phantom-Elo)
+var _rang_ansicht := "spieler"      # spieler (Spieler-Elo) | phantome (Phantom-Elo)
 
 
 ## Reiterflächen (für Zeichnen und Klick): [art, Rechteck].
 func _rang_reiter_rects() -> Array:
 	var x := TAFEL.position.x + 12.0
 	var b := (TAFEL.size.x - 24.0 - 4.0) / 2.0
-	var y := TAFEL.position.y + 31.0   # 01.12. (Block B1): Platz für die Doppelkante
+	var y := TAFEL.position.y + 31.0   # Platz für die Doppelkante
 	return [["angriff", Rect2(x, y, b, 14.0)], ["verteidigung", Rect2(x + b + 4.0, y, b, 14.0)]]
 
 
-## 23.11.: Umschalter Spieler / Phantome oben neben dem Titel: [ansicht, Rechteck].
-## 01.12. (Block B1): Platz für die Doppelkante darüber; beginnt hinter dem Titel in der Holo-Schrift.
+## Umschalter Spieler / Phantome oben neben dem Titel: [ansicht, Rechteck].
+## Platz für die Doppelkante darüber; beginnt hinter dem Titel in der Holo-Schrift.
 func _rang_ansicht_rects() -> Array:
 	var b := 46.0
 	Stil.holo = true
@@ -1740,7 +1740,7 @@ func _rang_klick(p: Vector2) -> bool:
 				_rang_reiter = str(r[0])
 				Ton.spiele(_welt, "reiter", 0.0, 0.0, "ui-klick")
 			return true
-	# 24.11. (Paul): Klick auf eine Zeile öffnet die Spielerkarte; Klick auf die eigene Bilanz die eigene
+	# Klick auf eine Zeile öffnet die Spielerkarte; Klick auf die eigene Bilanz die eigene
 	for t: Array in _rang_treffer:
 		if (t[0] as Rect2).has_point(p):
 			_karte_profil = str(t[1])
@@ -1755,7 +1755,7 @@ func _rang_klick(p: Vector2) -> bool:
 
 func _male_rangliste(ci: Control) -> void:
 	_rang_treffer = []
-	# 01.12. (Block B1): Holo-Tafel statt Metallplatte; Reiter mit Doppelkante, Spaltenköpfe als Holo-Felder, Zeilen ohne
+	# Holo-Tafel statt Metallplatte; Reiter mit Doppelkante, Spaltenköpfe als Holo-Felder, Zeilen ohne
 	# Kästen mit feiner Trennlinie, eigene Zeile „DU“ als Holo-Feld. Spaltenfarben wie bisher (Gold Punkte, Kupfer Elo).
 	ci.draw_colored_polygon(Stil.holo_umriss(TAFEL, 12.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_tafel(ci, TAFEL, UiBewegung.auf(_echt - _seite_seit), _echt, false)
@@ -1776,7 +1776,7 @@ func _male_rangliste(ci: Control) -> void:
 	Stil.holo_feld(ci, pille, false, sf if gruen else Stil.HOLO, Color(sf, 0.8))
 	ci.draw_circle(pille.position + Vector2(8.0, 6.0), 2.0, Color(sf, 0.55 + 0.45 * absf(sin(_zeit * 3.0))) if gruen else Color(sf, 0.7))
 	Stil.schreibe(ci, pille.position + Vector2(13.0, 6.0), stand, Stil.KLEIN, sf)
-	# 23.11.: Umschalter Spieler / Phantome
+	# Umschalter Spieler / Phantome
 	for r: Array in _rang_ansicht_rects():
 		var rr: Rect2 = r[1]
 		var an := str(r[0]) == _rang_ansicht
@@ -1827,7 +1827,7 @@ func _male_rangliste(ci: Control) -> void:
 		var zr := Rect2(x, y + i * RANG_ZEILE, rechts - x, RANG_ZEILE - 2.0)
 		_rang_klickbar(ci, zr, str(alle[i][3]))
 		if _vorlaeufig_n(alle[i]) >= 0 and zr.has_point(_maus) and _karte_profil == "":
-			kopf_hinweis = tr("vorläufig – %d von %d Läufen") % [_vorlaeufig_n(alle[i]), Online.LISTE_AB]   # 25.11.
+			kopf_hinweis = tr("vorläufig – %d von %d Läufen") % [_vorlaeufig_n(alle[i]), Online.LISTE_AB]
 			kopf_rect = zr
 	# eigener Platz, fest unten
 	var unten := TAFEL.end.y - 12.0 - (RANG_ZEILE - 2.0)
@@ -1837,12 +1837,12 @@ func _male_rangliste(ci: Control) -> void:
 		_rang_zeile(ci, unten, sp, mein_platz, alle[mein_platz], true, farbe_art)   # eigene Zeile zeichnet ihr Holo-Feld selbst
 		_rang_klickbar(ci, du_r, mein)
 	else:
-		Stil.holo_feld(ci, du_r, false, Stil.HOLO, Color(LICHT, 0.8))   # 01.12. (Block B1): eigene Zeile als Holo-Feld
+		Stil.holo_feld(ci, du_r, false, Stil.HOLO, Color(LICHT, 0.8))   # eigene Zeile als Holo-Feld
 		_rang_klickbar(ci, du_r, mein)
 		Stil.schreibe(ci, Vector2(x + 7.0, du_r.get_center().y), "DU", Stil.NORMAL, LICHT)
 		Stil.schreibe(ci, Vector2(x + 26.0, du_r.get_center().y), _rang_du_text(), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	if kopf_hinweis != "":
-		# 23.11. (Einführung C): kleine Erklärung beim Darüberfahren – 01.12. (Block B1): als Holo-Feld
+		# kleine Erklärung beim Darüberfahren – 01.12. (Block B1): als Holo-Feld
 		var tb := minf(Stil.breite(kopf_hinweis, Stil.KLEIN) + 12.0, TAFEL.size.x - 24.0)
 		var tr := Rect2(clampf(kopf_rect.get_center().x - tb / 2.0, TAFEL.position.x + 8.0, TAFEL.end.x - tb - 8.0), kopf_rect.end.y + 3.0, tb, 14.0)
 		ci.draw_colored_polygon(Stil.holo_umriss(tr, 4.0), Color(0.04, 0.02, 0.1, 0.95))
@@ -1850,7 +1850,7 @@ func _male_rangliste(ci: Control) -> void:
 		Stil.schreibe_mittig(ci, tr.get_center(), kopf_hinweis, Stil.KLEIN, Stil.HOLO_TEXT)
 
 
-## 01.12. (Block B1): Reiter der Rangliste – Holo-Feld, gewählt mit Doppelkante in der Akzentfarbe und Linie unten.
+## Reiter der Rangliste – Holo-Feld, gewählt mit Doppelkante in der Akzentfarbe und Linie unten.
 func _rang_holo_reiter(ci: Control, r: Rect2, an: bool, drueber: bool, farbe: Color) -> void:
 	Stil.holo_feld(ci, r, an or drueber, Stil.HOLO, Color(farbe, 0.8) if an else Color(0, 0, 0, 0))
 	if an:
@@ -1858,13 +1858,13 @@ func _rang_holo_reiter(ci: Control, r: Rect2, an: bool, drueber: bool, farbe: Co
 		ci.draw_rect(Rect2(r.position.x + 4.0, r.end.y - 2.0, r.size.x - 8.0, 1.0), farbe)
 
 
-## 24.11.: Zeile der Rangliste klickbar machen (Spielerkarte); Hover hebt sie hervor. Eingebaute Pool-Phantome haben keine Karte.
+## Zeile der Rangliste klickbar machen (Spielerkarte); Hover hebt sie hervor. Eingebaute Pool-Phantome haben keine Karte.
 func _rang_klickbar(ci: Control, r: Rect2, profil: String) -> void:
 	if profil == "" or profil == "pool":
 		return
 	_rang_treffer.append([r, profil])
 	if r.has_point(_maus) and _karte_profil == "":
-		var k := Stil.holo_umriss(r, 3.0)   # 01.12. (Block B1): Holo-Kontur statt Rechteck
+		var k := Stil.holo_umriss(r, 3.0)   # Holo-Kontur statt Rechteck
 		k.append(k[0])
 		ci.draw_polyline(k, Color(Stil.HOLO_TEXT, 0.8), 1.0)
 
@@ -1882,14 +1882,14 @@ const _KOPF_HINWEISE := {
 
 ## Spalten: Name -> Vector2(x, breite).
 func _rang_spalten(x: float, rechts: float) -> Dictionary:
-	var elo_b := 34.0 if _rang_ansicht == "spieler" else 30.0   # 25.11.: Platz für das „?“ vorläufiger Elo
+	var elo_b := 34.0 if _rang_ansicht == "spieler" else 30.0   # Platz für das „?“ vorläufiger Elo
 	var wert_b := 42.0
 	var rang_b := 16.0
 	var elo_x := rechts - elo_b
 	var aus := {"rang": Vector2(x, rang_b), "elo": Vector2(elo_x, elo_b)}
 	var vor_elo := elo_x
 	if _rang_ansicht == "phantome" and Online.bereit():
-		var duell_b := 28.0   # 23.11.: Zahl der Duelle
+		var duell_b := 28.0   # Zahl der Duelle
 		vor_elo = elo_x - 3.0 - duell_b
 		aus["duelle"] = Vector2(vor_elo, duell_b)
 	var wert_x := vor_elo - 3.0 - wert_b
@@ -1900,11 +1900,11 @@ func _rang_spalten(x: float, rechts: float) -> Dictionary:
 
 
 ## Eine Zeile: Platzziffer, Name (+ Anführer), Wert (Gold) und Elo (Kupfer).
-## 01.12. (Block B1): ohne dunkle Kästen – feine Trennlinie darunter, die eigene Zeile als Holo-Feld.
+## ohne dunkle Kästen – feine Trennlinie darunter, die eigene Zeile als Holo-Feld.
 func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen: bool, farbe: Color) -> void:
 	var h := RANG_ZEILE - 2.0
 	var m := y + h * 0.5
-	var vorl := _vorlaeufig_n(z)   # 25.11.: vorläufige Zeilen gedämpft, ohne Medaille
+	var vorl := _vorlaeufig_n(z)   # vorläufige Zeilen gedämpft, ohne Medaille
 	var medaille: Color = [Stil.GOLD, SILBER, Stil.KUPFER][i] if i < 3 and vorl < 0 else Color(Stil.HOLO_TEXT, 0.6)
 	var rs: Vector2 = sp["rang"]
 	var es0: Vector2 = sp["elo"]
@@ -1926,7 +1926,7 @@ func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen:
 	if str(z[4]) != "":
 		zusatz = (zusatz + " · " if zusatz != "" else "") + str(z[4])
 	var versuche: Array = [zusatz]
-	if eigen and vorl >= 0:   # 25.11.: die eigene Zeile nennt den Stand – so ausführlich, wie Platz ist
+	if eigen and vorl >= 0:   # die eigene Zeile nennt den Stand – so ausführlich, wie Platz ist
 		versuche = [zusatz + " · " + Online.vorlaeufig_text(vorl), Online.vorlaeufig_text(vorl), "%d/%d" % [vorl, Online.LISTE_AB]]
 	var platz := nr.end.x - (nr.position.x + 5.0 + nw + 4.0) - 4.0
 	for t: String in versuche:
@@ -1937,7 +1937,7 @@ func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen:
 	var ws: Vector2 = sp["wert"]
 	var wr := Rect2(ws.x, y, ws.y, h)
 	_rang_ziffern(ci, wr, str(z[1]), Color(Stil.GOLD, 0.5) if vorl >= 0 else Stil.GOLD, 5)
-	# 23.11.: Duelle (Silber)
+	# Duelle (Silber)
 	if sp.has("duelle") and z.size() > 5:
 		var ds: Vector2 = sp["duelle"]
 		var dr := Rect2(ds.x, y, ds.y, h)
@@ -1948,7 +1948,7 @@ func _rang_zeile(ci: Control, y: float, sp: Dictionary, i: int, z: Array, eigen:
 	_rang_ziffern(ci, er, str(z[2]), Color(KUPFER_HELL, 0.55) if vorl >= 0 else KUPFER_HELL, 4)
 
 
-## 25.11.: Läufe einer vorläufigen Spielerzeile (z[5]), -1 = fester Rang oder Phantom-Zeile.
+## Läufe einer vorläufigen Spielerzeile (z[5]), -1 = fester Rang oder Phantom-Zeile.
 func _vorlaeufig_n(z: Array) -> int:
 	return int(z[5]) if _rang_ansicht == "spieler" and z.size() > 5 else -1
 
@@ -1971,7 +1971,7 @@ func _rang_ziffern(ci: Control, r: Rect2, text: String, farbe: Color, stellen: i
 func _ranglisten_zeilen(art: String) -> Array:
 	var aus: Array = []
 	if Online.bereit() and _rang_ansicht == "spieler":
-		# 25.11. (Paul): Spieler-Elo ab dem ersten Lauf; bis Online.LISTE_AB Läufe vorläufig („?“, z[5] = Läufe)
+		# Spieler-Elo ab dem ersten Lauf; bis Online.LISTE_AB Läufe vorläufig („?“, z[5] = Läufe)
 		for e: Dictionary in (Online.spieler_listen[art] as Array):
 			var n := int(e.get("spiele", 0))
 			if n < 1:
@@ -1982,7 +1982,7 @@ func _ranglisten_zeilen(art: String) -> Array:
 	if Online.bereit():
 		for e: Dictionary in (Online.listen[art] as Array):
 			if int(e.get("spiele", 0)) < Online.LISTE_AB:
-				continue   # 23.11.: Phantome erst ab LISTE_AB Duellen
+				continue   # Phantome erst ab LISTE_AB Duellen
 			var wert := ""
 			if art == "angriff":
 				wert = "%d" % int(e.get("wertung", 0))
@@ -2001,7 +2001,7 @@ func _ranglisten_zeilen(art: String) -> Array:
 	return aus
 
 
-## 23.11.: Text in der „DU“-Zeile, wenn man (noch) nicht in der Liste steht – mit dem Weg dorthin.
+## Text in der „DU“-Zeile, wenn man (noch) nicht in der Liste steht – mit dem Weg dorthin.
 func _rang_du_text() -> String:
 	var mein := Profil.id()
 	var spieler := _rang_ansicht == "spieler"
@@ -2010,7 +2010,7 @@ func _rang_du_text() -> String:
 		for e: Dictionary in ((Online.spieler_listen if spieler else Online.listen)[_rang_reiter] as Array):
 			if str(e.get("profil", "")) == mein:
 				beste = maxi(beste, int(e.get("spiele", 0)))
-		if not spieler and beste >= 0 and beste < Online.LISTE_AB:   # 25.11.: Spieler stehen sofort in der Liste
+		if not spieler and beste >= 0 and beste < Online.LISTE_AB:   # Spieler stehen sofort in der Liste
 			var rest := Online.LISTE_AB - beste
 			return "dein Phantom ist neu – noch %d %s bis zur Liste" % [rest, "Duell" if rest == 1 else "Duelle"]
 	if spieler:
@@ -2031,7 +2031,7 @@ func _vollbild() -> void:
 	_baue()
 
 
-## 1.12. (Block C4): Brakk-HUD Konsole ↔ an den Händen.
+## Brakk-HUD Konsole ↔ an den Händen.
 func _brakk_hud() -> void:
 	BrakkHolo.hud_wechseln()
 	_baue()
@@ -2066,11 +2066,11 @@ func _naechste_toene(d: int, umlauf: bool = true) -> void:
 
 # ------------------------------------------------------------------ Eingabe
 
-var maus_test := Vector2.INF   # 01.12. (Block B): Bildskripte setzen hier eine Mausposition (UI-Raster), ohne den echten Zeiger zu bewegen
+var maus_test := Vector2.INF   # Bildskripte setzen hier eine Mausposition (UI-Raster), ohne den echten Zeiger zu bewegen
 
 func _process(delta: float) -> void:
 	_zeit += delta
-	if _web_gemeldet >= 0:   # 07.12. (P3): das zweite Bild steht – die Web-Ladeseite blendet aus (web/shell.html)
+	if _web_gemeldet >= 0:   # das zweite Bild steht – die Web-Ladeseite blendet aus (web/shell.html)
 		_web_gemeldet += 1
 		if _web_gemeldet >= 2:
 			_web_gemeldet = -1
@@ -2080,7 +2080,7 @@ func _process(delta: float) -> void:
 	if Online.geaendert != _online_stand:
 		_online_stand = Online.geaendert
 		if _seite == "phantom" and Online.zustand == "online" and _rang_zustand == "laedt":
-			Ton.spiele(self, "rangliste_zeile", -6.0)   # 2.12. (Block D2): die Zeilen der Rangliste sind da
+			Ton.spiele(self, "rangliste_zeile", -6.0)   # die Zeilen der Rangliste sind da
 		_rang_zustand = Online.zustand
 		if not _laedt:
 			_baue()
@@ -2088,12 +2088,12 @@ func _process(delta: float) -> void:
 		_eintraege[0][0] = "Name: " + _name_text()
 	# Übersicht oder Hangar offen: das Menü wartet unsichtbar
 	_welt.visible = not is_instance_valid(_hangar) and not (spiel != null and spiel.get("_lexikon") != null and spiel._lexikon.visible)
-	SichererRand.einpassen(_welt, Stil.UI_SKALA)   # 19.11.: iPhone – sichere Ränder (am PC unverändert)
+	SichererRand.einpassen(_welt, Stil.UI_SKALA)   # iPhone – sichere Ränder (am PC unverändert)
 	_grund.visible = _welt.visible and SichererRand.faktor() < 1.0
 	_buehne_weiter(delta)
 
 
-## 26.11.: Bühne – so groß wie das Fenster (Handy/Tablet: halb), Abend oder Nacht, Hauptmenü oder Unterseite. Sie ruht,
+## Bühne – so groß wie das Fenster (Handy/Tablet: halb), Abend oder Nacht, Hauptmenü oder Unterseite. Sie ruht,
 ## solange Titelbild, Fortsetzen-Bild, Hangar oder Übersicht davor liegen. Das Spiel dahinter zeichnet dann kein 3D.
 const BEWEGT_SEK := 1.6      # so lange nach einem Seitenwechsel läuft alles mit voller Bildrate (Tafel, Kamera, Brakks Arm)
 var _ruhe_takt := 0.0
@@ -2103,16 +2103,16 @@ var _eingabe_seit := -10.0
 func _buehne_weiter(delta: float) -> void:
 	delta /= maxf(Engine.time_scale, 0.01)   # Echtzeit
 	_echt += delta
-	var an := _welt.visible and _auto == 0 and not _alt   # 07.12. (P5): auch im Titelbild (dort weich)
+	var an := _welt.visible and _auto == 0 and not _alt   # auch im Titelbild (dort weich)
 	_buehne_bild.visible = _welt.visible and not _alt
 	_holo.visible = _buehne_bild.visible
 	SichererRand.einpassen(_holo, Stil.UI_SKALA)
-	# 2.12. (Block R): In Ruhe genügen der langsamen Bühne und der Oberfläche 30 Bilder/s; beim Seitenwechsel, beim Überfahren
+	# In Ruhe genügen der langsamen Bühne und der Oberfläche 30 Bilder/s; beim Seitenwechsel, beim Überfahren
 	# und nach jeder Eingabe läuft alles mit voller Bildrate.
 	_ruhe_takt -= delta
 	_buehne_zeit += delta
 	var bewegt := _echt - _seite_seit < BEWEGT_SEK or _echt - _zu_seit < BEWEGT_SEK or _echt - _eingabe_seit < 0.4
-	bewegt = bewegt or (_titel and _titel_klick >= 0.0)   # 07.12. (P5): die Abtastwelle mit voller Bildrate
+	bewegt = bewegt or (_titel and _titel_klick >= 0.0)   # die Abtastwelle mit voller Bildrate
 	if bewegt or _ruhe_takt <= 0.0 or not an:
 		_ruhe_takt = 1.0 / 30.0 if _ruhe_takt < -0.05 else _ruhe_takt + 1.0 / 30.0
 		if bewegt:
@@ -2136,7 +2136,7 @@ func _buehne_weiter(delta: float) -> void:
 		_weich_b.size = (soll / 16).maxi(1)
 	_buehne.nacht_ziel = 1.0 if _seite == "phantom" else 0.0
 	_buehne.unter_ziel = 0.0 if _seite == "haupt" else 1.0
-	_buehne.projektion = _projektion and _holo_stil   # 27.11.: „Klippe 2“ (mit Platte: Vollbild weich wie bisher)
+	_buehne.projektion = _projektion and _holo_stil   # „Klippe 2“ (mit Platte: Vollbild weich wie bisher)
 	_buehne.breit = _seite in BREITE_SEITEN
 	# Inhalt blendet ein (nur Alpha): Unterseiten erst, wenn das Hologramm entfaltet ist; das Hauptmenü, während die
 	# Tafel in den Strahl zurückfällt
@@ -2152,13 +2152,13 @@ func _buehne_weiter(delta: float) -> void:
 		elif _echt - _zu_seit < HOLO_ZU + 0.1:
 			ab = HOLO_ZU * 0.5
 	if _seite == "haupt" and _echt - _titel_ende < TITEL_LISTE:
-		ab = 0.0   # 07.12. (P5): nach dem Titelbild, während Brakks Arm unten ankommt
+		ab = 0.0   # nach dem Titelbild, während Brakks Arm unten ankommt
 		dauer = TITEL_LISTE
 	_welt.modulate.a = 1.0 if _titel or _auto > 0 or _alt else UiBewegung.weich((t - ab) / dauer)
 	# Brakk: Arm hoch, solange eine Hologramm-Tafel offen ist (und während sie zurückfällt)
 	_buehne.arm_ziel = 1.0 if _holo_stil and (_seite != "haupt" or _echt - _zu_seit < HOLO_ZU) else 0.0
 	if _titel:
-		_titel_schritt()   # 07.12. (P5): Arm, Licht, Unschärfe und Welle des Titelbilds
+		_titel_schritt()   # Arm, Licht, Unschärfe und Welle des Titelbilds
 	elif _deck != null:
 		_titel_aus()   # Titel von außen beendet (Prüfskripte setzen _titel = false)
 	for i in _eintraege.size():
@@ -2166,25 +2166,25 @@ func _buehne_weiter(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	get_viewport().disable_3d = false   # 26.11.: das Spiel zeichnet wieder 3D
+	get_viewport().disable_3d = false   # das Spiel zeichnet wieder 3D
 
 
 func _zeile(i: int) -> Rect2:
-	if _seite == "anfuehrer":   # 19.11.: Kacheln statt Zeilen
+	if _seite == "anfuehrer":   # Kacheln statt Zeilen
 		return _af_kachel(i) if i < _af_liste().size() else AF_ZURUECK
 	if _alt:   # altes Startmenü: Liste links mit Kleinzeilen
 		return Rect2(LISTE_X, ALT_Y + i * ALT_H, BREITE, ALT_H - 4.0)
-	if _seite == "haupt":   # 26.11.: Hauptmenü rechts mittig
+	if _seite == "haupt":   # Hauptmenü rechts mittig
 		return Rect2(HAUPT_X, HAUPT_Y + i * HAUPT_H, HAUPT_B, HAUPT_H - 4.0)
 	return Rect2(_liste_x(), LISTE_Y + i * _zeile_h(), BREITE, _zeile_h() - 2.0)
 
 
-## 26.11.: Zeilenhöhe der Unterseiten – lange Listen (Einstellungen) rücken enger zusammen, damit die Tafel ins Bild passt.
+## Zeilenhöhe der Unterseiten – lange Listen (Einstellungen) rücken enger zusammen, damit die Tafel ins Bild passt.
 func _zeile_h() -> float:
 	return minf(ZEILE_H, floorf(266.0 / maxf(1.0, _eintraege.size())))
 
 
-## 26.11.: Symbolknöpfe oben rechts (nur im Hauptmenü).
+## Symbolknöpfe oben rechts (nur im Hauptmenü).
 func _knopf_rect(i: int) -> Rect2:
 	return Rect2(640.0 - 12.0 - (KNOEPFE.size() - i) * 24.0, 10.0, 20.0, 20.0)
 
@@ -2202,16 +2202,16 @@ func _knopf(id: String) -> void:
 			_beenden()
 
 
-## 19.11.: Esc / Rechtsklick – von der Anführerwahl zurück auf die Seite davor, sonst ins Hauptmenü.
+## Esc / Rechtsklick – von der Anführerwahl zurück auf die Seite davor, sonst ins Hauptmenü.
 func _zurueck() -> void:
 	_zeige(_af_zurueck if _seite == "anfuehrer" else "haupt")
 
 
 func _input(event: InputEvent) -> void:
-	_eingabe_seit = _echt   # 2.12. (Block R)
+	_eingabe_seit = _echt
 	if _welt.visible and event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
 			and _vollbild_rect.size.x > 0.0 and _vollbild_rect.has_point(_vollbild_maus()) and not Werte.vollbild:
-		Werte.setze_vollbild(true)   # 9.12. (Paul): Klick auf den Hinweis schaltet ins Vollbild
+		Werte.setze_vollbild(true)   # Klick auf den Hinweis schaltet ins Vollbild
 		_vollbild_rect = Rect2()
 		get_viewport().set_input_as_handled()
 		return
@@ -2219,16 +2219,16 @@ func _input(event: InputEvent) -> void:
 		return
 	if _karte_profil != "":
 		if not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_BACKSPACE]:
-			_karte_profil = ""   # 24.11.: Spielerkarte schließen
+			_karte_profil = ""   # Spielerkarte schließen
 			Ton.spiele(self, "ui-fenster-zu")
 		get_viewport().set_input_as_handled()
 		return
 	if _tafel != "":
 		if not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_BACKSPACE]:
-			_tafel_zu()   # 21.11.: Teaser-Tafel eines gesperrten Modus
+			_tafel_zu()   # Teaser-Tafel eines gesperrten Modus
 		get_viewport().set_input_as_handled()
 		return
-	if _code_tafel:   # 01.12. (A1): Code-Tafel – Tippen geht ins Eingabefeld, Enter löst ein, Esc schließt
+	if _code_tafel:   # Code-Tafel – Tippen geht ins Eingabefeld, Enter löst ein, Esc schließt
 		var kc: int = (event as InputEventKey).keycode
 		if kc == KEY_ESCAPE and not event.echo:
 			_code_tafel_zu()
@@ -2258,18 +2258,18 @@ func _input(event: InputEvent) -> void:
 	if _tippt():
 		if k in [KEY_ENTER, KEY_KP_ENTER]:
 			if _code_modus:
-				_loese_code()   # 20.11.
+				_loese_code()
 			else:
 				_bestaetige_namen()
 			get_viewport().set_input_as_handled()
 		elif k == KEY_ESCAPE:
 			if _code_modus:
-				_code_merken()   # 20.11.
+				_code_merken()
 				_baue()
 				get_viewport().set_input_as_handled()
 				return
 			if _erststart:
-				_meldung = "Bitte gib zuerst einen Namen ein."   # 21.11.: Pflicht beim ersten Start
+				_meldung = "Bitte gib zuerst einen Namen ein."   # Pflicht beim ersten Start
 				get_viewport().set_input_as_handled()
 				return
 			_eingabe.release_focus()
@@ -2279,14 +2279,14 @@ func _input(event: InputEvent) -> void:
 	if _laedt:
 		get_viewport().set_input_as_handled()
 		return
-	if false and k == KEY_F2 and not event.echo:   # 30.11.: Umschalter abgeschaltet (Klippe 2 ist die Ansicht)
+	if false and k == KEY_F2 and not event.echo:   # Umschalter abgeschaltet (Klippe 2 ist die Ansicht)
 		_klick()
-		_stil_umschalten()   # 26.11.: neues ↔ altes Startmenü
+		_stil_umschalten()   # neues ↔ altes Startmenü
 		get_viewport().set_input_as_handled()
 		return
 	if false and k == KEY_F3 and not event.echo and not _alt:
 		_klick()
-		_buehne_umschalten()   # 26.11.: Bühne Ausblick → Klippe → Klippe 2
+		_buehne_umschalten()   # Bühne Ausblick → Klippe → Klippe 2
 		get_viewport().set_input_as_handled()
 		return
 	match k:
@@ -2298,7 +2298,7 @@ func _input(event: InputEvent) -> void:
 			_wahl = posmod(_wahl + 1, _eintraege.size())
 		KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D:
 			if _seite == "haupt" and not _alt:
-				# 26.11.: ← → führen zu den Symbolknöpfen oben rechts (und zurück in die Liste)
+				# ← → führen zu den Symbolknöpfen oben rechts (und zurück in die Liste)
 				var d := -1 if k in [KEY_LEFT, KEY_A] else 1
 				_knopf_wahl = (KNOEPFE.size() - 1 if d < 0 else 0) if _knopf_wahl < 0 else _knopf_wahl + d
 				if _knopf_wahl >= KNOEPFE.size():
@@ -2315,8 +2315,8 @@ func _input(event: InputEvent) -> void:
 					_klick()
 					(_eintraege[_wahl][1] as Callable).call()
 		KEY_ESCAPE, KEY_BACKSPACE:
-			if _seite != "haupt" and not event.echo and not _erststart:   # 21.11.: beim ersten Start kein Weg am Namen vorbei
-				_zurueck()   # 19.11.
+			if _seite != "haupt" and not event.echo and not _erststart:   # beim ersten Start kein Weg am Namen vorbei
+				_zurueck()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -2329,7 +2329,7 @@ func _klick() -> void:
 
 func _maus_eingabe(event: InputEvent) -> void:
 	if _karte_profil != "":
-		# 24.11.: „Schließen“ oder ein Klick neben die Karte schließt sie
+		# „Schließen“ oder ein Klick neben die Karte schließt sie
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var pk := (event as InputEventMouseButton).position
 			if KARTE_KNOPF.has_point(pk) or not KARTE_R.has_point(pk) or event.button_index == MOUSE_BUTTON_RIGHT:
@@ -2337,13 +2337,13 @@ func _maus_eingabe(event: InputEvent) -> void:
 				Ton.spiele(self, "ui-fenster-zu")
 		return
 	if _tafel != "":
-		# 21.11.: „Verstanden“ oder ein Klick neben die Tafel schließt sie
+		# „Verstanden“ oder ein Klick neben die Tafel schließt sie
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var p := (event as InputEventMouseButton).position
 			if TAFEL_KNOPF.has_point(p) or not TAFEL_RECHT.has_point(p) or event.button_index == MOUSE_BUTTON_RIGHT:
 				_tafel_zu()
 		return
-	if _code_tafel:   # 01.12. (A1): Code-Tafel – Feld, „Einlösen“, „Schließen“; Klick daneben oder Rechtsklick schließt
+	if _code_tafel:   # Code-Tafel – Feld, „Einlösen“, „Schließen“; Klick daneben oder Rechtsklick schließt
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var pc := (event as InputEventMouseButton).position
 			if event.button_index == MOUSE_BUTTON_RIGHT or not CODE_TAFEL.has_point(pc) or _code_knopf(true).has_point(pc):
@@ -2387,27 +2387,27 @@ func _maus_eingabe(event: InputEvent) -> void:
 					_knopf_wahl = i
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT and VERSION_RECT.has_point((event as InputEventMouseButton).position):
-			_version_klick()   # 01.12. (A1): 5× in 3 s öffnet die Code-Tafel
+			_version_klick()   # 5× in 3 s öffnet die Code-Tafel
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT and _rang_klick((event as InputEventMouseButton).position):
-			return   # 22.11.: Reiter der Rangliste
+			return   # Reiter der Rangliste
 		if event.button_index == MOUSE_BUTTON_LEFT and (_seite == "profil" or _seite == "avatar") and not _erststart and _portrait_feld().has_point((event as InputEventMouseButton).position):
-			# 30.11. (Paul): wieder feste Bilder, ein Klick blättert weiter (Baukasten ruht, Code bleibt in profil.gd)
+			# wieder feste Bilder, ein Klick blättert weiter (Baukasten ruht, Code bleibt in profil.gd)
 			var p := Profil.portrait()
 			Profil.setze_portrait(0 if p >= Profil.AVATAR_CODE else p + 1)
 			Ton.klick(_welt)
 			return
-		if false and event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and _tafel == "" and _karte_profil == "":   # 30.11.: Umschalter abgeschaltet
+		if false and event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and _tafel == "" and _karte_profil == "":   # Umschalter abgeschaltet
 			var rs := _ansicht_rects()
 			for i in rs.size():
 				if (rs[i] as Rect2).has_point((event as InputEventMouseButton).position):
 					_klick()
-					_ansicht_setzen(str(ANSICHTEN[i][0]))   # 26.11.: Umschalter Alt · Ausblick · Klippe
+					_ansicht_setzen(str(ANSICHTEN[i][0]))   # Umschalter Alt · Ausblick · Klippe
 					return
 		if event.button_index == MOUSE_BUTTON_LEFT and _seite == "haupt" and not _alt:
 			for i in KNOEPFE.size():
 				if _knopf_rect(i).has_point((event as InputEventMouseButton).position):
-					_knopf(str(KNOEPFE[i][0]))   # 26.11.: Symbolknöpfe oben rechts
+					_knopf(str(KNOEPFE[i][0]))   # Symbolknöpfe oben rechts
 					return
 		if event.button_index == MOUSE_BUTTON_LEFT and _alt and _seite != "profil" and _seite != "anfuehrer" and _alt_profil_rect().has_point((event as InputEventMouseButton).position):
 			_klick()
@@ -2419,20 +2419,20 @@ func _maus_eingabe(event: InputEvent) -> void:
 			_oeffne_tc()
 			return
 		if _tippt() and _code_modus and event.button_index == MOUSE_BUTTON_LEFT:
-			_code_merken()   # 20.11.: Klick daneben behält den Code („Einlösen“ löst ihn dann ein)
+			_code_merken()   # Klick daneben behält den Code („Einlösen“ löst ihn dann ein)
 		elif _tippt() and event.button_index == MOUSE_BUTTON_LEFT and not _zeile(0).has_point((event as InputEventMouseButton).position):
 			_bestaetige_namen()   # Klick daneben übernimmt den Namen
 			if not _tippt():
 				return   # übernommen: der Klick ist damit verbraucht (sonst löst er auf der neuen Seite gleich etwas aus)
 		if event.button_index == MOUSE_BUTTON_RIGHT and _erststart:
-			return   # 21.11.: beim ersten Start führt kein Weg am Namen vorbei
+			return   # beim ersten Start führt kein Weg am Namen vorbei
 		if event.button_index == MOUSE_BUTTON_RIGHT and _seite != "haupt":
 			for i in _eintraege.size():
 				var e: Array = _eintraege[i]
 				if _zeile(i).has_point((event as InputEventMouseButton).position) and e.size() > 4 and _seite != "anfuehrer":
 					(e[4] as Callable).call(-10, true)   # Rechtsklick auf eine Lautstärke: leiser
 					return
-			_zurueck()   # 19.11.
+			_zurueck()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			for i in _eintraege.size():
 				if _zeile(i).has_point((event as InputEventMouseButton).position):
@@ -2444,26 +2444,26 @@ func _maus_eingabe(event: InputEvent) -> void:
 # ------------------------------------------------------------------ Zeichnen
 
 func _male(ci: Control) -> void:
-	_vollbild_rect = Rect2()   # 9.12.: nur, wo der Hinweis gerade gezeichnet wird, ist er anklickbar
+	_vollbild_rect = Rect2()   # nur, wo der Hinweis gerade gezeichnet wird, ist er anklickbar
 	if _auto > 0:
-		_male_auto(ci)   # 19.11.
+		_male_auto(ci)
 		return
 	if _titel:
 		_male_titel(ci)
 		return
 	if _alt:
-		_male_alt(ci)   # 26.11.: altes Startmenü zum Vergleich
+		_male_alt(ci)   # altes Startmenü zum Vergleich
 		return
-	# 26.11.: Hintergrund ist die Bühne (menue_buehne.gd) – hier nur die Oberfläche
-	if _seite == "anfuehrer":   # 19.11.: eigene Seite – 26.11.: hängende Banner über der dunklen Szene
+	# Hintergrund ist die Bühne (menue_buehne.gd) – hier nur die Oberfläche
+	if _seite == "anfuehrer":   # eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
 		Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 		_male_vollbild_hinweis(ci)
 		if _code_tafel:
-			_male_code_tafel(ci)   # 01.12. (A1)
+			_male_code_tafel(ci)
 		return
 	if _seite == "haupt":
-		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # 07.12. (UI P7): Marke quer statt szene/logo.png, schwebt sacht
+		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # Marke quer statt szene/logo.png, schwebt sacht
 		for i in _eintraege.size():
 			_male_hauptzeile(ci, i)
 		_male_knoepfe(ci)
@@ -2475,31 +2475,31 @@ func _male(ci: Control) -> void:
 	elif _seite == "herausforderung":
 		_male_kartenbild(ci, _wahl_karte)
 	elif _seite == "szenarien" and _wahl < Werte.SZENARIEN.size():
-		_male_kartenbild(ci, Werte.SZENARIEN[_wahl])   # 20.11.
+		_male_kartenbild(ci, Werte.SZENARIEN[_wahl])
 	elif _seite == "profil" and not _erststart:
 		if _profil_brakk:
-			_male_profil_brakk(ci)   # 19.11.
+			_male_profil_brakk(ci)
 		else:
 			_male_profil_tafel(ci)
-		_male_portrait_wahl(ci)   # 25.11.
+		_male_portrait_wahl(ci)
 	elif _seite == "avatar":
-		_male_portrait_wahl(ci)   # 30.11.: Baukasten – Vorschau an derselben Stelle
+		_male_portrait_wahl(ci)   # Baukasten – Vorschau an derselben Stelle
 	if _seite != "profil" or _erststart:
-		_male_info(ci)   # 26.11.: Infofeld unten links statt Kleinzeilen (im Profil liegen dort die Erfolge)
+		_male_info(ci)   # Infofeld unten links statt Kleinzeilen (im Profil liegen dort die Erfolge)
 	elif _meldung != "":
 		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
-	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # 19.11.: welcher Stand läuft (Handy)
+	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # welcher Stand läuft (Handy)
 	_male_vollbild_hinweis(ci)
 	if _tafel != "":
-		_male_tafel(ci)   # 21.11.
+		_male_tafel(ci)
 	if _karte_profil != "":
-		_male_spielerkarte(ci)   # 24.11.
+		_male_spielerkarte(ci)
 	if _code_tafel:
-		_male_code_tafel(ci)   # 01.12. (A1)
+		_male_code_tafel(ci)
 
 
-## 26.11. (Paul): das alte Startmenü zum Vergleich – Kaserne als Bild, Liste links mit Kleinzeilen, kleines Logo,
+## das alte Startmenü zum Vergleich – Kaserne als Bild, Liste links mit Kleinzeilen, kleines Logo,
 ## Profil-Schild oben rechts (Stand vor dem Umbau, siehe _vor_startmenue_2/). Inhalte und Aktionen sind dieselben.
 func _male_alt(ci: Control) -> void:
 	var hg := _bild("res://assets/neu/menue/kaserne.png")
@@ -2571,7 +2571,7 @@ func _alt_profil_rect() -> Rect2:
 	return Rect2(640.0 - 12.0 - w, 10.0, w, 18.0)
 
 
-## 26.11.: „Name: Wert“ bzw. „Name · Wert“ → [Name, Wert]; der Wert steht rechtsbündig in der Zeile.
+## „Name: Wert“ bzw. „Name · Wert“ → [Name, Wert]; der Wert steht rechtsbündig in der Zeile.
 static func _teile(text: String) -> PackedStringArray:
 	var i := text.find(": ")
 	if i > 0:
@@ -2582,7 +2582,7 @@ static func _teile(text: String) -> PackedStringArray:
 	return PackedStringArray([text, ""])
 
 
-## 26.11.: Symbol vor einem Eintrag des Hauptmenüs (Platzhalter aus Stil.SYMBOLE, die echten Symbole kommen am 30.11.).
+## Symbol vor einem Eintrag des Hauptmenüs (Platzhalter aus Stil.SYMBOLE, die echten Symbole kommen am 30.11.).
 static func _symbol_fuer(text: String) -> String:
 	for paar: Array in [["Fortsetzen", "play"], ["Spielen", "play"], ["Tutorial", "buch"], ["Phantom", "band"], ["Brakk", "brakk"],
 			["Sandbox", "fabrik"], ["Herausforderungen", "turm"]]:
@@ -2599,7 +2599,7 @@ func _male_hauptzeile(ci: Control, i: int) -> void:
 	var x := r.position.x + 6.0 * t
 	var cy := r.get_center().y
 	var gesperrt: bool = e[3] == GESPERRT
-	# 30.11. Variante A: die Hauptliste ist selbst Hologramm – keine Balken, nur Leuchtschrift auf weichem Dunkel.
+	# Variante A: die Hauptliste ist selbst Hologramm – keine Balken, nur Leuchtschrift auf weichem Dunkel.
 	_holo_grund(ci, Rect2(x - 4.0, r.position.y, r.size.x, r.size.y), 0.24, Color(0, 0, 0))
 	if t > 0.01:
 		var flackern := 0.92 + 0.08 * sin(_echt * 23.0 + float(i))
@@ -2611,10 +2611,10 @@ func _male_hauptzeile(ci: Control, i: int) -> void:
 	if not gesperrt and farbe == Stil.TEXT:
 		farbe = Color(HOLO_TEXT, 0.82).lerp(Color.WHITE, t)
 	var teile := _teile(str(e[0]))
-	# 30.11.: keine Symbole mehr vor den Hauptmenü-Zeilen (Paul); nur das Schloss bei gesperrten Einträgen bleibt.
+	# keine Symbole mehr vor den Hauptmenü-Zeilen (Paul); nur das Schloss bei gesperrten Einträgen bleibt.
 	if gesperrt:
 		Stil.symbol(ci, "schloss", Vector2(x + 9.0, cy), 1.0, GESPERRT)
-	Stil.holo = true   # 30.11.: Menüeinträge in der Hologramm-Schrift
+	Stil.holo = true   # Menüeinträge in der Hologramm-Schrift
 	Stil.schreibe(ci, Vector2(x + (22.0 if gesperrt else 8.0), cy), teile[0], Stil.GROSS, farbe)
 	Stil.holo = false
 	if teile[1] != "":
@@ -2623,7 +2623,7 @@ func _male_hauptzeile(ci: Control, i: int) -> void:
 		ci.draw_circle(Vector2(x + 16.0, r.position.y + 5.0), 2.5, KUPFER_HELL)   # Phantom-Bericht: Kupferpunkt
 
 
-## 30.11.: weicher Hologramm-Grund einer Zeile – links kräftig, nach rechts auslaufend (statt Balken).
+## weicher Hologramm-Grund einer Zeile – links kräftig, nach rechts auslaufend (statt Balken).
 func _holo_grund(ci: CanvasItem, r: Rect2, a: float, farbe: Color) -> void:
 	var c0 := Color(farbe, a)
 	var c1 := Color(farbe, 0.0)
@@ -2664,7 +2664,7 @@ func _male_unterseite(ci: Control) -> void:
 		var an := i == _wahl
 		var t := UiBewegung.weich(float(_zeile_t.get(i, 0.0)))
 		var gesperrt: bool = e[3] == GESPERRT
-		if t > 0.01:   # 30.11.: wie die Hauptliste – lila Schein nach rechts auslaufend, Linie darunter
+		if t > 0.01:   # wie die Hauptliste – lila Schein nach rechts auslaufend, Linie darunter
 			_holo_grund(ci, r, 0.3 * t, HOLO)
 			ci.draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x * t, 1.0), Color(HOLO_TEXT, 0.6 * t))
 			ci.draw_rect(Rect2(r.position, Vector2(2.0, r.size.y)), Color(HOLO_TEXT, t))
@@ -2675,7 +2675,7 @@ func _male_unterseite(ci: Control) -> void:
 			farbe = Color(HOLO_TEXT, 0.6)
 		if an and not gesperrt and farbe != LICHT and farbe != KUPFER_HELL:
 			farbe = Color.WHITE
-		var x := r.position.x + (22.0 if str(e[0]) == "Hangar" else 8.0) + 3.0 * t   # 02.12. (N7): unter „Befehl 24“ eingerückt
+		var x := r.position.x + (22.0 if str(e[0]) == "Hangar" else 8.0) + 3.0 * t   # unter „Befehl 24“ eingerückt
 		var cy := r.get_center().y
 		var rechts := r.end.x - 8.0
 		var teile := _teile(str(e[0]))
@@ -2694,14 +2694,14 @@ func _male_unterseite(ci: Control) -> void:
 func _male_holo_ebene(ci: Control) -> void:
 	var glimmen := 0.0
 	if _titel:
-		_buehne.hand_leuchten = _titel_licht   # 07.12. (P5): Titelbild
+		_buehne.hand_leuchten = _titel_licht   # Titelbild
 		return
 	if _seite == "haupt" and _echt - _titel_ende < TITEL_LISTE + 0.1:
-		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # 07.12. (P5): die Marke quer steht schon, während die Hauptliste einblendet
+		Marke.quer(ci, _quer_ort(), 1.0, _echt)   # die Marke quer steht schon, während die Hauptliste einblendet
 	if _auto > 0 or not _holo_stil:
 		_buehne.hand_leuchten = 0.0
 		return
-	# 30.11.: Ursprung ist das Mini-Hologramm über Brakks Konsole; die große Tafel ist „was er sieht“, vergrößert.
+	# Ursprung ist das Mini-Hologramm über Brakks Konsole; die große Tafel ist „was er sieht“, vergrößert.
 	var hand := _buehne.holo_bildpunkt() * Vector2(640.0, 360.0)
 	var t := _echt - _seite_seit
 	if _seite != "haupt":
@@ -2734,13 +2734,13 @@ func _male_holo_ebene(ci: Control) -> void:
 	_buehne.hand_leuchten = glimmen
 
 
-## 30.11.: Rechteck zwischen dem Mini-Hologramm (w = 0: winzig an der Hand) und der fertigen Tafel (w = 1).
+## Rechteck zwischen dem Mini-Hologramm (w = 0: winzig an der Hand) und der fertigen Tafel (w = 1).
 static func _aus_hand(hand: Vector2, r: Rect2, w: float) -> Rect2:
 	var klein := Rect2(hand - Vector2(6.0, 4.0), Vector2(12.0, 8.0))
 	return Rect2(klein.position.lerp(r.position, w), klein.size.lerp(r.size, w))
 
 
-## 27.11.: „Klippe 2“ – die Hauptliste blendet beim Öffnen einer Tafel aus und gleitet dabei leicht nach rechts.
+## „Klippe 2“ – die Hauptliste blendet beim Öffnen einer Tafel aus und gleitet dabei leicht nach rechts.
 func _male_haupt_weg(ci: Control, a: float) -> void:
 	for z: Array in _haupt_weg:
 		var r: Rect2 = z[1]
@@ -2786,17 +2786,17 @@ func _male_strahl(ci: Control, hand: Vector2, r: Rect2, s: float, staerke: float
 ## durchscheinender Verlauf mit Abtastzeilen, Doppelkante oben mit hellem Reiter, Schraffur-Striche, ein Anschlussknoten
 ## links (dort kommt der Strahl an) und ab und zu ein kurzer Bildfehler.
 func _male_holo(ci: Control, r: Rect2, alpha: float) -> void:
-	Stil.holo_tafel(ci, r, alpha, _echt)   # 01.12. (Block A): Rahmen liegt jetzt in ui_stil.gd (auch für Tafeln im Spiel)
+	Stil.holo_tafel(ci, r, alpha, _echt)   # Rahmen liegt jetzt in ui_stil.gd (auch für Tafeln im Spiel)
 
 
-## 30.11.: Anschlussknoten links an der Tafel – hier endet der Strahl.
+## Anschlussknoten links an der Tafel – hier endet der Strahl.
 static func _holo_knoten(r: Rect2) -> Vector2:
 	return Stil.holo_knoten(r)
 
 
 ## Symbolknöpfe oben rechts (Profil = Kopf, Übersicht = Buch, Einstellungen = Zahnrad, Beenden = Tür); beim
 ## Darüberfahren ein Tipp darunter.
-var _tipp_knopf := -1               # 01.12.: Knopf, dessen Tooltip gerade aufblendet
+var _tipp_knopf := -1               # Knopf, dessen Tooltip gerade aufblendet
 var _tipp_seit := 0.0
 const KNOPF_TIPP := {"profil": "Name, Statistik und Erfolge", "uebersicht": "Gegner, Truppen, Bauten, Regeln",
 	"einstellungen": "Vollbild, Ton, Steuerung, Sprache", "beenden": "Spiel schließen"}
@@ -2805,7 +2805,7 @@ func _male_knoepfe(ci: Control) -> void:
 	for i in KNOEPFE.size():
 		var r := _knopf_rect(i)
 		var an := i == _knopf_wahl
-		# 30.11. Variante A: Hologramm-Glyphen ohne Platte – weicher Lila-Schein, gewählt weiß mit Linie darunter.
+		# Variante A: Hologramm-Glyphen ohne Platte – weicher Lila-Schein, gewählt weiß mit Linie darunter.
 		ci.draw_circle(r.get_center(), 11.0, Color(HOLO, 0.2 if an else 0.08))
 		_glyphe(ci, str(KNOEPFE[i][0]), r.get_center(), Color.WHITE if an else Color(HOLO_TEXT, 0.85))
 		if an:
@@ -2814,7 +2814,7 @@ func _male_knoepfe(ci: Control) -> void:
 		var id := str(KNOEPFE[_knopf_wahl][0])
 		var name := tr(str(KNOEPFE[_knopf_wahl][2])) + (" · " + Profil.name() if id == "profil" else "")
 		var tipp := tr(str(KNOPF_TIPP[id]))
-		# 01.12. (Paul): Tooltip als kleine Holo-Tafel (statt Pixel-Metall) – Name in Brakk Holo, Tipp in VT323, eine
+		# Tooltip als kleine Holo-Tafel (statt Pixel-Metall) – Name in Brakk Holo, Tipp in VT323, eine
 		# feine Leitung vom Knopf zur Tafel; blendet in UiBewegung.AUF auf.
 		if _knopf_wahl != _tipp_knopf:
 			_tipp_knopf = _knopf_wahl
@@ -2837,7 +2837,7 @@ func _male_knoepfe(ci: Control) -> void:
 		Stil.schreibe(ci, tr_.position + Vector2(9, 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7 * auf))
 
 
-## 30.11.: Hologramm-Glyphen oben rechts (13×12 Pixel, von Hand gesetzt; Farbe kommt vom Aufrufer).
+## Hologramm-Glyphen oben rechts (13×12 Pixel, von Hand gesetzt; Farbe kommt vom Aufrufer).
 const GLYPHEN := {
 	"profil": ["....#####....", "...#######...", "...#######...", "...#######...", "...#######...", "....#####....",
 		".............", "..#########..", ".###########.", ".###########.", ".###########.", ".###########."],
@@ -2894,7 +2894,7 @@ func _male_info(ci: Control) -> void:
 	var r := Rect2(INFO_X, INFO_UNTEN - h, INFO_B, h)
 	var tafel := _tafel_rect()
 	if _rechts() and _seite != "haupt":
-		# 27.11.: „Klippe 2“ – Infofeld unter der Tafel rechts (links steht Brakk); lange Tafel: links oben neben ihr
+		# „Klippe 2“ – Infofeld unter der Tafel rechts (links steht Brakk); lange Tafel: links oben neben ihr
 		var hoehe := func(b: float) -> float: return ceilf(Stil.absatz_groesse(text, b - 16.0, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
 		var unten := _tc_rect().position.y - 4.0 if TC_ADRESSE != "" else INFO_UNTEN   # rechts unten liegt das Emblem
 		r = Rect2(tafel.position.x, unten - hoehe.call(tafel.size.x), tafel.size.x, hoehe.call(tafel.size.x))
@@ -2903,12 +2903,12 @@ func _male_info(ci: Control) -> void:
 			r = Rect2(INFO_X, tafel.position.y, b, hoehe.call(b))
 		weite = r.size.x - 16.0
 	elif not _alt and _seite != "haupt" and _seite != "anfuehrer" and tafel.end.y > r.position.y - 4.0:
-		# 26.11.: lange Tafel (Einstellungen) – das Infofeld steht oben rechts neben der Tafel
+		# lange Tafel (Einstellungen) – das Infofeld steht oben rechts neben der Tafel
 		r.position = Vector2(tafel.end.x + 10.0, tafel.position.y)
 		r.size.x = 640.0 - INFO_X - r.position.x
 		weite = r.size.x - 16.0
 		r.size.y = ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
-	# 01.12. (Block A6): Holo-Rahmen wie die Tafeln (statt Pixel-Metall), Titel in Brakk Holo, Text in VT323
+	# Holo-Rahmen wie die Tafeln (statt Pixel-Metall), Titel in Brakk Holo, Text in VT323
 	Stil.holo_tafel(ci, r, 1.0, _echt, false)
 	var y := r.position.y + 6.0
 	if titel != "":
@@ -2924,7 +2924,7 @@ func _male_info(ci: Control) -> void:
 		ci.draw_circle(Vector2(r.end.x - 10.0, r.position.y + 10.0), 2.5, KUPFER_HELL)
 
 
-## 24.11. (Paul): Zahlen eines Spielers für eine Seite aus den geladenen Online-Listen.
+## Zahlen eines Spielers für eine Seite aus den geladenen Online-Listen.
 ## da = false: noch keine Läufe (oder offline) – dann „–“ anzeigen.
 func _zahlen(profil: String, art: String) -> Dictionary:
 	var e: Dictionary = Online.spieler_daten(profil).get(art, {})
@@ -2932,17 +2932,17 @@ func _zahlen(profil: String, art: String) -> Dictionary:
 		return {"da": false, "elo": 1000, "elo_max": 1000, "spiele": 0, "siege": 0, "duelle": 0}
 	var elo := roundi(float(e.get("elo", 1000)))
 	return {"da": true, "elo": elo, "elo_max": maxi(elo, roundi(float(e.get("elo_max", elo)))), "spiele": int(e.get("spiele", 0)), "siege": int(e.get("siege", 0)),
-		"duelle": int(e.get("duelle", e.get("spiele", 0)))}   # 24.11. (72): spiele = Läufe, duelle = einzelne Verteidigungen/Angriffe
+		"duelle": int(e.get("duelle", e.get("spiele", 0)))}   # spiele = Läufe, duelle = einzelne Verteidigungen/Angriffe
 
 
 ## Kleine Bilanz im Phantom-Menü unter der Liste: beide Elo-Werte mit bester Elo und Zählern; Klick öffnet die eigene Karte.
 func _male_bilanz(ci: Control) -> void:
-	var r := Rect2(LISTE_X - 10.0, LISTE_Y + _eintraege.size() * _zeile_h() + 14.0, BREITE + 20.0, 52.0)   # 26.11.: unter der Tafel (unten links liegt das Infofeld)
+	var r := Rect2(LISTE_X - 10.0, LISTE_Y + _eintraege.size() * _zeile_h() + 14.0, BREITE + 20.0, 52.0)   # unter der Tafel (unten links liegt das Infofeld)
 	if _alt:
 		r = Rect2(LISTE_X, 290.0, BREITE, 52.0)   # altes Startmenü
 	_bilanz_rect = r
 	var an := r.has_point(_maus) and _karte_profil == ""
-	# 01.12. (Block B1): Holo-Rahmen; unter der Elo die Quote wie im Profil (Duelle gewonnen / gehalten)
+	# Holo-Rahmen; unter der Elo die Quote wie im Profil (Duelle gewonnen / gehalten)
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 10.0), Color(0.04, 0.02, 0.1, 0.7))
 	Stil.holo_tafel(ci, r, 1.0, _echt, false)
 	if an:
@@ -2962,7 +2962,7 @@ func _male_bilanz(ci: Control) -> void:
 		var x := r.position.x + 10.0 + i * (BREITE / 2.0)
 		Stil.schreibe(ci, Vector2(x, r.position.y + 20.0), "ANGRIFFS-ELO" if i == 0 else "VERTEIDIGUNGS-ELO", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 		if z["da"]:
-			var vorl := Online.vorlaeufig(int(z["spiele"]))   # 25.11.
+			var vorl := Online.vorlaeufig(int(z["spiele"]))
 			var elo_text := str(z["elo"]) + ("?" if vorl else "")
 			Stil.schreibe(ci, Vector2(x, r.position.y + 32.0), elo_text, Stil.GROSS, farbe)
 			Stil.schreibe(ci, Vector2(x + Stil.breite(elo_text, Stil.GROSS) + 6.0, r.position.y + 32.0), Online.vorlaeufig_text(int(z["spiele"])) if vorl else tr("beste %d") % z["elo_max"], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
@@ -2976,7 +2976,7 @@ const KARTE_R := Rect2(106, 52, 428, 252)
 const KARTE_KNOPF := Rect2(272, 276, 96, 20)
 
 
-## 24.11. (Paul): Spielerkarte – langfristige Bilanz eines Spielers (aus der Rangliste anklickbar, auch die eigene).
+## Spielerkarte – langfristige Bilanz eines Spielers (aus der Rangliste anklickbar, auch die eigene).
 ## Elo bleibt reine Leistung; die Zähler sind eine Aktivitätsstatistik.
 func _male_spielerkarte(ci: Control) -> void:
 	ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.03, 0.05, 0.72))
@@ -3009,7 +3009,7 @@ func _male_spielerkarte(ci: Control) -> void:
 		if not z["da"]:
 			Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y + 8.0), "noch kein Lauf", Stil.NORMAL, Stil.TEXT_BLASS)
 			continue
-		var vorl := Online.vorlaeufig(int(z["spiele"]))   # 25.11.
+		var vorl := Online.vorlaeufig(int(z["spiele"]))
 		var elo_text := str(z["elo"]) + ("?" if vorl else "")
 		Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y), elo_text, 28, Color.WHITE)
 		Stil.schreibe(ci, Vector2(sr.position.x + 10.0 + Stil.breite(elo_text, 28) + 6.0, y + 3.0), "SPIELER-ELO", Stil.KLEIN, Stil.TEXT_BLASS)
@@ -3019,7 +3019,7 @@ func _male_spielerkarte(ci: Control) -> void:
 			liste_text = ("Platz %d · " % platz if platz > 0 else "") + Online.vorlaeufig_text(int(z["spiele"]))
 		Stil.schreibe(ci, Vector2(sr.position.x + 10.0, y + 22.0), liste_text, Stil.KLEIN, Stil.GOLD if platz > 0 and not vorl else Stil.TEXT_BLASS)
 		y += 42.0
-		var quote := roundi(100.0 * float(z["siege"]) / float(maxi(int(z["duelle"]), 1)))   # 24.11. (72): geknackte Verteidigungen je angetroffene
+		var quote := roundi(100.0 * float(z["siege"]) / float(maxi(int(z["duelle"]), 1)))   # geknackte Verteidigungen je angetroffene
 		var zeilen: Array = [
 			["Beste Elo", str(z["elo_max"])],
 			["Angriffe" if i == 0 else "Verteidigungen", str(z["spiele"])],
@@ -3038,7 +3038,7 @@ func _male_spielerkarte(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), "Schließen", Stil.NORMAL, Color.WHITE if an else LICHT)
 
 
-## 18.11.: Steckbrief der gewählten Karte rechts neben der Liste. (Paul 18.11.: statt des Minikarten-Bilds –
+## Steckbrief der gewählten Karte rechts neben der Liste. (Paul 18.11.: statt des Minikarten-Bilds –
 ## das sah grob aus.) Titel und Beschreibung, Eckdaten als Kacheln, Gelände als Farbmarken, Regeln, Herausforderung.
 const KARTENBILD := Rect2(372, 128, 252, 170)
 const BILD_FARBEN := {"fels": Color("7a7064"), "wasser": Color("2b5d8a"), "anhoehe": Color("b9ad6a"), "sumpf": Color("3d4a2c"),
@@ -3053,17 +3053,17 @@ var _kartenbild_daten := {}   # Kartenname -> Daten (nicht jedes Bild die Datei 
 var _hangar: Hangar = null
 
 
-## 25.11. (Paul): Hangar des Technoclan über dem Menü (hangar.gd). Solange er offen ist, ruht das Menü darunter – es liest
+## Hangar des Technoclan über dem Menü (hangar.gd). Solange er offen ist, ruht das Menü darunter – es liest
 ## Tasten nur, solange es sichtbar ist.
 func _hangar_oeffnen() -> void:
 	_hangar = Hangar.new()
 	Ton.spiele(self, "ui-fenster-auf")
-	_hangar.zurueckgesetzt.connect(func() -> void: _meldung = tr("Die Meistgesuchten sind vergessen."))   # 26.11.: jetzt im Hangar
+	_hangar.zurueckgesetzt.connect(func() -> void: _meldung = tr("Die Meistgesuchten sind vergessen."))   # jetzt im Hangar
 	_welt.visible = false
 	add_child(_hangar)
 
 
-## 9.12. (Paul: „dringend dem Spiel- und Art-Stil angleichen“): Steckbrief als Holo-Tafel wie die Profil- und die
+## Vorgabe Paul: „dringend dem Spiel- und Art-Stil angleichen“ – Steckbrief als Holo-Tafel wie die Profil- und die
 ## Ranglistentafel rechts – Holo-Rahmen auf dunklem Grund, Titel in Brakk Holo, Spielart als Pillen (Ego-Sicht/Draufsicht,
 ## Anführer, Ziel), Eckdaten als Holo-Kacheln mit Doppelkante, Gelände und Herausforderung als Abschnitte. Er blendet
 ## nach der linken Tafel auf; beim Wechsel der Karte läuft eine Abtastlinie darüber.
@@ -3125,7 +3125,7 @@ func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messe
 	var ziel := str(regeln.get("ziel", "gegenangriff"))
 	if ziel != "gegenangriff":
 		pillen.append([tr("Ziel") + ": " + Werte.ziel_name(ziel), Stil.GOLD])
-	# 9.12. (Szenario-Bauer B4): eigene Karten mit Schwierigkeit und Autor, alle Szenarien mit Bestleistung
+	# eigene Karten mit Schwierigkeit und Autor, alle Szenarien mit Bestleistung
 	if Werte.ist_eigene_karte(kname):
 		pillen.append([tr("Schwierigkeit") + " %d/5" % int(SzenarioEditor.schaetze(k)[0]), HOLO_HELL])
 		if str(k.get("autor", "")) != "":
@@ -3227,7 +3227,7 @@ func _male_truppen(ci: Control) -> void:
 
 # ------------------------------------------------------------------ Titelbild
 
-## 07.12. (UI Block P5): Titelbild. Die echte Bühne läuft dahinter, stark weich und etwas dunkel: POST_SHADER der Bühne
+## Titelbild. Die echte Bühne läuft dahinter, stark weich und etwas dunkel: POST_SHADER der Bühne
 ## (`titel`) liest dafür `weich_bild` – die Bühne in zwei kleinen SubViewports auf 1/4 und 1/16 verkleinert (je ein exaktes
 ## 4×4-Mittel aus 4 linearen Abgriffen), im Shader mit einem 3×3-Zelt gelesen. Ganz weich rechnet er das scharfe Bild gar
 ## nicht (billiger als das Menü). Sie blendet aus #140a22 ein; darüber die Marke hoch an derselben Stelle wie Splash,
@@ -3440,14 +3440,14 @@ func _male_titel(ci: Control) -> void:
 		var puls := 0.6 + 0.4 * (0.5 + 0.5 * sin(_echt * 3.2))
 		var w := Stil.titel_breite(text, Stil.NORMAL)
 		Stil.titel(ci, Vector2(roundf(Marke.RASTER.x / 2.0 - w / 2.0), Marke.AUFFORDERUNG_Y), text, Stil.NORMAL, Color(Stil.HOLO_TEXT, auf * puls))
-		# 9.12. (Paul): beim Warten Grundlagen-Tipps (Vollbild, Einstellungen, Tutorial, Freischaltungen), alle 5 s ein anderer
+		# beim Warten Grundlagen-Tipps (Vollbild, Einstellungen, Tutorial, Freischaltungen), alle 5 s ein anderer
 		var nr := int(_echt / 5.0)
 		var tipp := tr(str(Tipps.GRUNDLAGEN[(nr + _titel_tipp_start) % Tipps.GRUNDLAGEN.size()]))
 		var ein := clampf(fmod(_echt, 5.0) / 0.4, 0.0, 1.0) * clampf((5.0 - fmod(_echt, 5.0)) / 0.4, 0.0, 1.0)
 		Stil.schreibe_mittig(ci, Vector2(Marke.RASTER.x / 2.0, Marke.AUFFORDERUNG_Y + 22.0), tipp, Stil.KLEIN, Color(Color("8b95a3"), auf * ein))
 
 
-## 9.12. (Paul: „im Fenster überlappen Schriften – auf Vollbild hinweisen“): Im Fenstermodus (nicht am Handy) unten
+## Vorgabe Paul: „im Fenster überlappen Schriften – auf Vollbild hinweisen“ – Im Fenstermodus (nicht am Handy) unten
 ## rechts ein kleiner Knopf-Hinweis „[F11] Vollbild“; ein Klick schaltet um.
 func _male_vollbild_hinweis(ci: Control) -> void:
 	if Werte.vollbild or Touch.ohne_maus() or DisplayServer.get_name() == "headless":
@@ -3506,13 +3506,13 @@ func _male_zeilen(ci: Control, tex: Texture2D, k: Vector2, quelle: Rect2, ziel: 
 
 # ------------------------------------------------------------------ Profil: Brakk-Mode (19.11.)
 
-## 19.11. (Paul): Abschnitt „Brakk-Mode“ im Profil – Siege, höchste Stufe, Lieblingsring, häufigster Titel und die
+## Abschnitt „Brakk-Mode“ im Profil – Siege, höchste Stufe, Lieblingsring, häufigster Titel und die
 ## Übersicht des letzten Siegs zum Nachschauen (BrakkSieg.male_bericht).
 var _profil_brakk := false
-var _profil_af := "brakk"        # 20.11.: welcher Anführer im Abschnitt Brakk-Mode gezeigt wird
+var _profil_af := "brakk"        # welcher Anführer im Abschnitt Brakk-Mode gezeigt wird
 
 
-## 01.12. (Block B2): „Ansicht“ wechselt nur Gesamtübersicht ↔ Brakk-Modus (Pfeiltasten und Rechtsklick ebenso).
+## „Ansicht“ wechselt nur Gesamtübersicht ↔ Brakk-Modus (Pfeiltasten und Rechtsklick ebenso).
 func _profil_ansicht_umschalten(_d: int = 0, _maus: bool = false) -> void:
 	Ton.spiele(self, "reiter")
 	_profil_brakk = not _profil_brakk
@@ -3521,7 +3521,7 @@ func _profil_ansicht_umschalten(_d: int = 0, _maus: bool = false) -> void:
 	_baue()
 
 
-## 01.12. (Block B2): „Held“ blättert durch die freigeschalteten Helden des Brakk-Modus (Klick/→ weiter, Rechtsklick/← zurück).
+## „Held“ blättert durch die freigeschalteten Helden des Brakk-Modus (Klick/→ weiter, Rechtsklick/← zurück).
 func _profil_held(d: int = 1, _maus: bool = false) -> void:
 	var ids := _profil_helden()
 	_profil_af = str(ids[posmod(ids.find(_profil_af) + (1 if d > 0 else -1), ids.size())])
@@ -3536,11 +3536,11 @@ func _profil_helden() -> Array:
 	return ids if not ids.is_empty() else ["brakk"]
 
 
-## 01.12. (Block B2): Brakk-Modus-Ansicht in derselben Holo-Tafel – Kacheln Siege, Lieblingsring, häufigster Titel,
+## Brakk-Modus-Ansicht in derselben Holo-Tafel – Kacheln Siege, Lieblingsring, häufigster Titel,
 ## darunter der letzte Sieg (Stufe, Spielzeit, Spielstil, Ringe, Höhepunkte). Den Schaden zeigt der Siegbericht.
 func _male_profil_brakk(ci: Control) -> void:
 	_profil_rahmen(ci)
-	var s := Profil.ego_s(_profil_af)   # 20.11.: je Anführer getrennt (Brakk: die alten Schlüssel)
+	var s := Profil.ego_s(_profil_af)   # je Anführer getrennt (Brakk: die alten Schlüssel)
 	var x := TAFEL.position.x + 12.0
 	var rechts := TAFEL.end.x - 12.0
 	var y := TAFEL.position.y + 12.0

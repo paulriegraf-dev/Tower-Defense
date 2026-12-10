@@ -1,6 +1,6 @@
 class_name RingBilder
 extends RefCounted
-## 18.11.: Brakk-Mode – Pixelbilder der Ringe (16×16), aus Zeichenrastern gebaut. Platzhalter bis zu den PixelLab-Bildern;
+## Brakk-Mode – Pixelbilder der Ringe (16×16), aus Zeichenrastern gebaut. Platzhalter bis zu den PixelLab-Bildern;
 ## jede Form folgt einem Entwurf von Paul (Auge in Klauen, Drache, Tech-Band, Blockturm, Pyramiden, Goldrüstung, Zielscheibe).
 ## Zeichen: . leer, o Umriss, m Metall, M Metall hell, d Metall dunkel, k schwarz, g Gold, G Gold hell, w weiß,
 ##          s Stein (Ringfarbe), S Stein hell, r Stein dunkel.
@@ -114,7 +114,7 @@ const RASTER := {
 		"..oggggggggggo..",
 		"...oooooooooo...",
 	],
-	"markierung": [   # 19.11.: Zielring – oranges Fadenkreuz in silberner Fassung
+	"markierung": [   # Zielring – oranges Fadenkreuz in silberner Fassung
 		"......oo........",
 		"....oossoo......",
 		"...osMsoSso.....",
@@ -132,7 +132,7 @@ const RASTER := {
 		"..ommmmmmmmmmo..",
 		"...oooooooooo...",
 	],
-	"bollwerk": [   # 19.11.: Wallring – blauer Mauerschild mit Zinnen
+	"bollwerk": [   # Wallring – blauer Mauerschild mit Zinnen
 		"..oo.oo.oo.oo...",
 		"..os.os.os.os...",
 		".ossossossosso..",
@@ -173,7 +173,7 @@ const RASTER := {
 static var _cache := {}
 
 
-## 1.12. (Block G2): Ringsymbole 24×24 aus PixelLab nach denselben Entwürfen (Form und Ringfarbe im Bild). Fehlt die
+## Ringsymbole 24×24 aus PixelLab nach denselben Entwürfen (Form und Ringfarbe im Bild). Fehlt die
 ## Datei, liefert `symbol` das alte 16×16-Raster (Rückfall). `bild` bleibt das Raster (Lexikon, 3D-Marken rechnen mit 16).
 const SYMBOL_PFAD := "res://assets/neu/ego/g/ring_%s.png"
 static var _symbole := {}
@@ -199,7 +199,7 @@ static func zeichne_liste(ci: CanvasItem, ring: String, mitte: Vector2, hell: fl
 	ci.draw_texture_rect(t, Rect2((mitte - Vector2(groesse, groesse) / 2.0).round(), Vector2(groesse, groesse)), false, Color(k, k, k, 1.0))
 
 
-## 1.12. (Block G2): Fassung als Finger-Overlay für den neuen Handschuh (7×6, per Hand gezeichnet; Band über den Finger,
+## Fassung als Finger-Overlay für den neuen Handschuh (7×6, per Hand gezeichnet; Band über den Finger,
 ## darüber die Form des Rings im Kleinen). Zeichen wie oben, dazu g/G Gold, w weiß, k schwarz.
 ## Zustände: 0 leuchtend (Stein hell, Glanzpunkt), 1 glimmend (Stein in Ringfarbe), 2 aus (Stein dunkel).
 const FINGER_MITTE := Vector2(3.5, 3.5)   # Mitte des Bands im Overlay

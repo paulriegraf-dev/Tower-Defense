@@ -1,6 +1,6 @@
 class_name StufenV2
 extends Node
-## 29.11. Stufen v2 (Proof of Concept): Wirkungen der Stufe-2-Wahlen, Verbund mit Formtürmen und die Stufe-3-Wahl
+## Stufen v2 (Proof of Concept): Wirkungen der Stufe-2-Wahlen, Verbund mit Formtürmen und die Stufe-3-Wahl
 ## „Besatzung“. Werte: werte.gd („29.11. Stufen v2, Platzhalter“), Zeichen: stufen_zeichen.gd.
 ## Alles hier greift nur, wenn Werte.v2(truppe) gilt – ohne Experimente wird nichts davon aufgerufen.
 
@@ -47,7 +47,7 @@ func raeume_auf() -> void:
 	blitze.clear()
 	angriff = {}
 	ion_ausnahme = 0
-	turm_zaehler.clear()   # 06.12.
+	turm_zaehler.clear()
 	turm_sf.clear()
 	turm_ziele.clear()
 
@@ -93,8 +93,8 @@ func faktor(g: Gegner) -> float:
 			break
 	if e == null:
 		return f
-	var turm_art := str(angriff.get("art", ""))   # 06.12.: Treffer eines besetzten Turms ("" = die Truppe selbst)
-	# 06.12.: Feuerleitung im Frostturm – Gebremste nehmen mehr von Stellungen in der Nähe
+	var turm_art := str(angriff.get("art", ""))   # Treffer eines besetzten Turms ("" = die Truppe selbst)
+	# Feuerleitung im Frostturm – Gebremste nehmen mehr von Stellungen in der Nähe
 	if turm_art == "" and e.in_stellung() and (g.gefroren > 0.0 or g.gebremst > 0.0 or g.eingefroren > 0.0) \
 			and _leitturm(e.posten_zelle, "feuerleitung", "frost") != Karte.KEINE:
 		f *= Werte.FEUERLEITUNG_FROST
@@ -133,7 +133,7 @@ func nach_treffer(g: Gegner) -> void:
 				_zaehle("panzerknacker")
 		"sperrfeuer":
 			if str(angriff.get("art", "")) == "lanze":
-				pass   # 06.12.: Lanzenturm zählt Strahlen auf das Hauptziel (lanze_sperrfeuer)
+				pass   # Lanzenturm zählt Strahlen auf das Hauptziel (lanze_sperrfeuer)
 			elif e.sf_ziel == g.get_instance_id():
 				e.sf_n += 1
 				_zaehle("sperrfeuer")
@@ -145,7 +145,7 @@ func nach_treffer(g: Gegner) -> void:
 				halte(g)
 		"kaliber":
 			if angriff.has("turm"):
-				# 06.12.: vom Turm aus – derselbe Gegner höchstens alle BESATZUNG_KALIBER_SPERRE Sekunden
+				# vom Turm aus – derselbe Gegner höchstens alle BESATZUNG_KALIBER_SPERRE Sekunden
 				if float(g.v2z.get("kaliber_sperre", 0.0)) <= 0.0 and stoss(g, karte.mitte(angriff["turm"])):
 					g.v2z["kaliber_sperre"] = Werte.BESATZUNG_KALIBER_SPERRE
 			else:
@@ -189,7 +189,7 @@ func halte(g: Gegner) -> bool:
 static func gegner_tick(g: Gegner, delta: float) -> void:
 	g.betaeubt = maxf(0.0, g.betaeubt - delta)
 	g.angehalten = maxf(0.0, g.angehalten - delta)
-	for k: String in ["stun_sperre", "halt_sperre", "kaliber_sperre", "sf_puls_t"]:   # 06.12.: Kaliber vom Turm, Sperrfeuer am Frostturm
+	for k: String in ["stun_sperre", "halt_sperre", "kaliber_sperre", "sf_puls_t"]:   # Kaliber vom Turm, Sperrfeuer am Frostturm
 		if g.v2z.has(k):
 			g.v2z[k] = float(g.v2z[k]) - delta
 			if float(g.v2z[k]) <= 0.0:
@@ -394,7 +394,7 @@ func lanzen_linie(z: Vector2i, von: Vector2, ende: Vector2, schaden: float) -> v
 		return
 	var richtung := (ende - von).normalized()
 	var weit := von.distance_to(ende)
-	# 9.12. (Paul: „nicht die ganze Map“): die Linie reicht nur bis kurz hinter den letzten getroffenen Gegner und liegt nur
+	# Vorgabe Paul: „nicht die ganze Map“ – die Linie reicht nur bis kurz hinter den letzten getroffenen Gegner und liegt nur
 	# auf begehbaren Feldern (nicht auf Wällen, Bauten oder hinter der Mauer im Leeren)
 	var bis := 0.0
 	for g: Gegner in spiel.gegner:
@@ -416,7 +416,7 @@ func lanzen_linie(z: Vector2i, von: Vector2, ende: Vector2, schaden: float) -> v
 func _lege_pfuetze(z: Vector2i, art: String, ort: Vector2, schaden: float, e: Einheit) -> void:
 	# Der Frostturm trifft ohne Schaden: seine Pfütze rechnet mit dem Schuss des Plasmawerfers
 	var grund := schaden if schaden > 0.0 else float(e.daten["schaden"])
-	var drin := e.im_turm() and Werte.stufen_aktiv()   # 06.12.: Plasmaleitung im Turm – größere, längere Pfützen
+	var drin := e.im_turm() and Werte.stufen_aktiv()   # Plasmaleitung im Turm – größere, längere Pfützen
 	pfuetzen.append({"ort": ort, "rest": Werte.BESATZUNG_PFUETZE_SEK if drin else Werte.PFUETZE_SEK, "dps": grund * Werte.PFUETZE_ANTEIL, "bremse": art == "frost",
 		"quelle": "turm:" + art, "turm": z, "tempo": float(karte.turm_wert(z, "bremse_tempo", 1.0)),
 		"radius": Werte.BESATZUNG_PFUETZE_RADIUS if drin else Werte.PFUETZE_RADIUS})
@@ -502,7 +502,7 @@ func _inhaber(z: Vector2i) -> Einheit:
 	if not tuerme.has(z):
 		return null
 	var e: Variant = tuerme[z]
-	# 30.11.: nicht vorher auf != null prüfen – ein gelöschtes Objekt zählt dabei wie null, und die Rückgabe bräche ab
+	# nicht vorher auf != null prüfen – ein gelöschtes Objekt zählt dabei wie null, und die Rückgabe bräche ab
 	if not is_instance_valid(e) or (e as Einheit).is_queued_for_deletion() or (e as Einheit).posten_zelle != z:
 		tuerme.erase(z)
 		return null
@@ -639,7 +639,7 @@ func beginne_turm(z: Vector2i, m: Dictionary, stun: bool) -> void:
 	angriff = {"e": m["e"], "stun": stun, "turm": z, "art": str(m["art"])}
 
 
-## 7.12. (Paul 7.12., S1): Treffer eines MG-Nests (Sonde 7) beginnen – die Stufe-2-Karte der Besatzung wirkt auf die
+## Treffer eines MG-Nests (Sonde 7) beginnen – die Stufe-2-Karte der Besatzung wirkt auf die
 ## Nest-Schüsse wie beim Geschützturm (Kaliber wirft vom Nest aus zurück, mit Sperre). Art "mg": keine Turm-Sonderfälle.
 func beginne_nest(z: Vector2i, e: Einheit, stun: bool) -> void:
 	angriff = {"e": e, "stun": stun, "turm": z, "art": "mg"}

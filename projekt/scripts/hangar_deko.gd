@@ -1,8 +1,8 @@
 class_name HangarDeko
 extends Node3D
-## 02.12. (Block N4, Paul): Leben im Hangar – Wandmonitore mit den Gesuchten, laufende Bodenlichter, gelegentliche Funken
+## Leben im Hangar – Wandmonitore mit den Gesuchten, laufende Bodenlichter, gelegentliche Funken
 ## und eine kleine Wartungsdrohne an der Rückwand. Alles steht hinter oder neben den Figuren; weiter() ruft hangar.gd auf.
-## 9.12. (Paul): ohne Drohne; Requisiten im Stil der Waffenschränke (Munitions-, Scharfschützen-, Kartenschrank, Rüstung –
+## ohne Drohne; Requisiten im Stil der Waffenschränke (Munitions-, Scharfschützen-, Kartenschrank, Rüstung –
 ## PixelLab), die Monitore zeigen die ganze Figur mit Namen statt eines Kopfausschnitts.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -30,8 +30,8 @@ var _t := 0.0
 func einrichten(p_hangar: Node) -> void:
 	hangar = p_hangar
 	hangar._requisit("werkbank", Vector3(-7.0, 0.0, -8.6), 0.029, false)
-	hangar._requisit("munition", Vector3(6.4, 0.0, -8.4), 0.032, false)        # 9.12.: statt Energiezellen
-	hangar._requisit("scharfschrank", Vector3(8.0, 0.0, -8.9), 0.032, true)    # 9.12.: statt Kiste mit Helm
+	hangar._requisit("munition", Vector3(6.4, 0.0, -8.4), 0.032, false)        # statt Energiezellen
+	hangar._requisit("scharfschrank", Vector3(8.0, 0.0, -8.9), 0.032, true)    # statt Kiste mit Helm
 	hangar._requisit("ruestung", Vector3(-8.4, 0.0, -9.0), 0.032, false)
 	hangar._requisit("staender", Vector3(-4.6, 0.0, -9.2), 0.032, false)
 	hangar._requisit("staender", Vector3(4.6, 0.0, -9.2), 0.032, true)
@@ -41,7 +41,7 @@ func einrichten(p_hangar: Node) -> void:
 			_lichter.append([punkt.material_override, i])
 	for ort: Vector3 in MONITORE:
 		_monitor(ort)
-	var tex: Texture2D = null   # 9.12. (Paul): keine Wartungsdrohne mehr
+	var tex: Texture2D = null   # keine Wartungsdrohne mehr
 	if tex != null:
 		_drohne = Sprite3D.new()
 		_drohne.texture = tex
@@ -116,7 +116,7 @@ func _monitor_weiter(m: Dictionary) -> void:
 		var k: Array = _koepfe[int(m["i"])]
 		s.texture = k[0]
 		s.region_rect = k[1]
-		var r: Rect2 = k[1]   # 9.12.: so groß, dass die ganze Figur über dem Namen Platz hat
+		var r: Rect2 = k[1]   # so groß, dass die ganze Figur über dem Namen Platz hat
 		s.pixel_size = minf((MONITOR.y - 0.5) / r.size.y, (MONITOR.x - 0.14) / r.size.x)
 		s.position = (m["ort"] as Vector3) + Vector3(0, 0.2, 0.12)
 		(m["text"] as Label3D).text = str(k[2])

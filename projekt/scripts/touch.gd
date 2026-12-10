@@ -42,13 +42,13 @@ static func noetig() -> bool:
 	return DisplayServer.is_touchscreen_available() or OS.has_feature("web_ios") or OS.has_feature("web_android")
 
 
-## 18.11.: Handy/Tablet ohne Maus und Tastatur (nicht ein Laptop mit Touchscreen) – dann bekommt der Brakk-Mode die
+## Handy/Tablet ohne Maus und Tastatur (nicht ein Laptop mit Touchscreen) – dann bekommt der Brakk-Mode die
 ## Touch-Steuerung (ego_touch.gd). TD_TOUCH simuliert das am PC.
 static func ohne_maus() -> bool:
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.get_environment("TD_TOUCH") != ""
 
 
-## 18.11.: Läuft die Ego-Sicht mit eigener Touch-Steuerung? Dann hält sich diese Ebene raus.
+## Läuft die Ego-Sicht mit eigener Touch-Steuerung? Dann hält sich diese Ebene raus.
 func _ego_an() -> bool:
 	return spiel != null and spiel.get("ego") != null
 
@@ -87,7 +87,7 @@ func _in_steuerung(p: Vector2) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if _ego_an():
-		return   # 18.11.: Brakk-Mode am Handy – ego_touch.gd steuert
+		return   # Brakk-Mode am Handy – ego_touch.gd steuert
 	# Brakk-Steuerung: Berührungen auf Joystick und Knöpfen gehen nicht ans Spiel (auch nicht als Klick)
 	if _brakk_an():
 		if event is InputEventScreenTouch:
@@ -148,7 +148,7 @@ func _input(event: InputEvent) -> void:
 			var jetzt := (p[0] as Vector2).distance_to(p[1])
 			var hd = spiel.get("hd") if spiel != null else null
 			if hd != null:
-				# 17.11.: zoomt mittig (die Kamera bleibt, wo sie ist) und gleichmäßig mit dem Fingerabstand
+				# zoomt mittig (die Kamera bleibt, wo sie ist) und gleichmäßig mit dem Fingerabstand
 				hd._tz = clampf(hd._tz + log(jetzt / _pinch_abstand) * PINCH_STAERKE, hd._z_min, 1.0)
 				_pinch_abstand = jetzt
 			else:
@@ -165,12 +165,12 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)
 	if _ego_an():
-		_lang_zeit = -1.0   # 18.11.: kein langes Drücken = Rechtsklick in der Ego-Sicht
+		_lang_zeit = -1.0   # kein langes Drücken = Rechtsklick in der Ego-Sicht
 	if _lang_zeit >= 0.0:
 		_lang_zeit += echt
 		if _lang_zeit >= LANG_SEK:
 			_lang_zeit = -1.0
-			# 18.11.: Auf einem Knopf der Oberfläche zeigt langes Drücken dessen Tipp; sonst wie bisher Rechtsklick.
+			# Auf einem Knopf der Oberfläche zeigt langes Drücken dessen Tipp; sonst wie bisher Rechtsklick.
 			var hud: Node = spiel.get("_hud") as Node if spiel != null else null
 			if hud != null and hud.has_method("touch_tipp") and hud.touch_tipp(_lang_pos):
 				_knopf_loslassen()
@@ -290,7 +290,7 @@ func _male_brakk() -> void:
 	c.draw_string(schrift, STICK + Vector2(-STICK_R, -STICK_R - 14), "Brakk", HORIZONTAL_ALIGNMENT_CENTER, STICK_R * 2.0, 22, Color("ffe9a8"))
 	for k: Array in KNOEPFE:
 		var m: Vector2 = k[2]
-		# 25.11. (N2): Klonmaschine lädt noch – Knopf grau, darunter der Rest
+		# Klonmaschine lädt noch – Knopf grau, darunter der Rest
 		var rest: String = spiel.kommandant.klon_anzeige() if k[0] == "R" and spiel.kommandant != null else ""
 		c.draw_circle(m, KNOPF_R, Color(0.03, 0.05, 0.08, 0.6))
 		c.draw_arc(m, KNOPF_R, 0.0, TAU, 40, Color("ffd34d") if rest == "" else Color("6b6b75"), 3.0)
@@ -316,7 +316,7 @@ func _rad(knopf: MouseButton, pos: Vector2) -> void:
 		Input.parse_input_event(e)
 
 
-## 18.11.: Nach dem Tipp-Zeigen den gedrückten Knopf weit draußen „loslassen“ – so löst er beim echten Loslassen
+## Nach dem Tipp-Zeigen den gedrückten Knopf weit draußen „loslassen“ – so löst er beim echten Loslassen
 ## nicht aus (sonst startete ein langes Drücken auf Start die Welle).
 func _knopf_loslassen() -> void:
 	var e := InputEventMouseButton.new()
@@ -353,7 +353,7 @@ func _male_hochkant() -> void:
 	_hochkant.draw_string(schrift, Vector2(0, m.y + 150), "Pauls TD Battler ist fürs Querformat gebaut.", HORIZONTAL_ALIGNMENT_CENTER, g.x, 40, Color("a79fb3"))
 
 
-## 17.11.: Vollbild. Android und iPad gehen beim ersten Tippen von selbst ins Vollbild (Skript in index.html).
+## Vollbild. Android und iPad gehen beim ersten Tippen von selbst ins Vollbild (Skript in index.html).
 ## Das iPhone erlaubt das Webseiten nicht – dort geht es nur als Web-App vom Home-Bildschirm; darauf einmal hinweisen.
 func _vollbild_hinweis() -> void:
 	if not OS.has_feature("web_ios") or spiel == null or not spiel.has_method("melde"):

@@ -31,7 +31,7 @@ func _physics_process(_takt: float) -> void:
 func _draw() -> void:
 	if Werte.grafik_hd:
 		return   # HD-2D: Bodenplatte und Laserfeld stehen in 3D (hd_ansicht.gd)
-	# 16.11.: Bodenplatte mit lila Rand, aus der ein Laserfeld emporsteigt
+	# Bodenplatte mit lila Rand, aus der ein Laserfeld emporsteigt
 	var puls := 0.5 + 0.5 * sin(_zeit * 4.0)
 	draw_rect(Rect2(Vector2(-26, 10), Vector2(52, 16)), Color("2a2038"))
 	draw_rect(Rect2(Vector2(-24, 12), Vector2(48, 2)), Color("c9a6ff"))

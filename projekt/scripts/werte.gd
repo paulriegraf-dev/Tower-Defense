@@ -8,7 +8,7 @@ const ZELLE: int = 64              # Kantenlänge eines Felds in Pixeln
 # Kartengröße (16.11.): "Normal" 20×10 wie bisher oder "Groß" 28×14 (Startmenü, gespeichert in user://einstellungen.cfg).
 # Alle Felder unten, die von der Größe abhängen, sind deshalb static var und werden in setze_karte() umgerechnet.
 # Auf der großen Karte schwenkt die Kamera auch in der 2D-Ansicht (kamera_2d.gd). Balance ist auf "Normal" abgestimmt.
-static var karte_gross := true   # 16.11.: nur noch die große Karte
+static var karte_gross := true   # nur noch die große Karte
 static var KARTE_FAKTOR := 1.0         # Verhältnis Breite groß/normal (für Abstände)
 static var SPALTEN: int = 20
 static var ZEILEN: int = 10
@@ -19,17 +19,17 @@ static var START_ZELLE := Vector2i(0, 4)    # HQ des Gegners; Mitte seiner Zone
 # Die linken Spalten gehören dem Gegner: dort kann nicht gebaut werden, Gegner kommen verteilt über die ganze Höhe heraus.
 # Bis zur letzten Runde liegt ein Schutzschild darüber: Was in der Zone steht, kann nicht beschossen werden.
 const ZONE_SPALTEN: int = 3
-const HQ_LEBEN: float = 1500.0   # 15.11.: vorher 2200 (Runde 20 war kaum zu gewinnen)
+const HQ_LEBEN: float = 1500.0   # vorher 2200 (Runde 20 war kaum zu gewinnen)
 static var ANGRIFFS_ZELLE := Vector2i(1, 4) # dorthin marschieren die eigenen Truppen in der letzten Runde (Feld vor dem HQ)
-## 18.11.: aus der Karte (Regelpaket „runden“: 10/15/20); ohne Angabe 20. Die letzte Runde ist immer der Gegenangriff.
+## aus der Karte (Regelpaket „runden“: 10/15/20); ohne Angabe 20. Die letzte Runde ist immer der Gegenangriff.
 static var LETZTE_RUNDE: int = 20      # ab dieser Runde: Gegenangriff. Gegner kommen ohne Ende, Sieg = HQ zerstört
 const STANDARD_RUNDEN: int = 20
-const ENDKAMPF_TRUPP_PAUSE: float = 2.0    # 18.11.: vorher 1,0 – weniger gebündelt; Sekunden zwischen zwei Trupps in der letzten Runde (sonst TRUPP_PAUSE)
-const ENDKAMPF_PAUSE: float = 6.0     # 15.11.: vorher 3 – Sekunden, bis in der letzten Runde die nächste Reihe Trupps beginnt
-## 25.11. (Paul, N7): jede Schleife des Gegenangriffs braucht länger – ENDKAMPF_PAUSE und ENDKAMPF_TRUPP_PAUSE wachsen je
+const ENDKAMPF_TRUPP_PAUSE: float = 2.0    # vorher 1,0 – weniger gebündelt; Sekunden zwischen zwei Trupps in der letzten Runde (sonst TRUPP_PAUSE)
+const ENDKAMPF_PAUSE: float = 6.0     # vorher 3 – Sekunden, bis in der letzten Runde die nächste Reihe Trupps beginnt
+## jede Schleife des Gegenangriffs braucht länger – ENDKAMPF_PAUSE und ENDKAMPF_TRUPP_PAUSE wachsen je
 ## Durchgang um diesen Anteil (Durchgang 1: ×1,0 · 2: ×1,25 · 3: ×1,5 · 4: ×1,75 …). Nicht im Brakk-Mode.
 const ENDKAMPF_PAUSE_ZUWACHS: float = 0.25
-const ENDKAMPF_LEBEN: float = 2.2      # 18.11.: vorher 2,6 (15.11.: 3,4) – Leben-Faktor der Gegner in der letzten Runde (sie kommen in Schleife)
+const ENDKAMPF_LEBEN: float = 2.2      # vorher 2,6 (15.11.: 3,4) – Leben-Faktor der Gegner in der letzten Runde (sie kommen in Schleife)
 const LEBEN_JE_RUNDE: float = 0.20     # so viel zäher werden die Gegner je Runde (Runde 19: ×4,6); Patch 16.11.: vorher 0,23 (×5,1)
 const GEGNER_GRUND_LEBEN: float = 10.0  # ab GRUND_LEBEN_AB_RUNDE bekommt jeder Gegner so viel Leben dazu, vor dem Rundenfaktor (gegen zu starken Flächenschaden; hilft vor allem den kleinen). 15.11.: 20 ab R1 war zu hart
 const GRUND_LEBEN_AB_RUNDE: int = 6
@@ -66,8 +66,8 @@ const WURF_MAUER_EXTRA: float = 15.0   # ab so viel Umweg wirft die Schleuder zu
 const NEBEL_SICHT: float = 2.5          # Phantom-Modus: so weit (Felder) sieht eine Einheit des Angreifers durch den Kriegsnebel
 const WURF_TASCHE_MIN_ERSPART: float = 3.0   # ein Taschenwurf muss den Gegnern mindestens so viele Schritte Weg ersparen (sonst landet er vor der Mauer)
 const WURF_CP_BONUS: float = 5.0       # Landefelder nahe einem Checkpoint, den der Gegner noch nicht hält, zählen so viel mehr
-const FUNK_PULS_SEK: float = 2.7      # 02.12. (Paul): so oft sendet ein Funkturm seine sichtbare Welle samt Klang (vorher 0,9 s – zu dominant); nur Optik
-## 3.12. (Paul, Wellen v2): Myriaden-Eliten im Normalmodus – Aussehen wie im Brakk-Modus classic (mache_elite, Elite-Blatt),
+const FUNK_PULS_SEK: float = 2.7      # so oft sendet ein Funkturm seine sichtbare Welle samt Klang (vorher 0,9 s – zu dominant); nur Optik
+## Myriaden-Eliten im Normalmodus – Aussehen wie im Brakk-Modus classic (mache_elite, Elite-Blatt),
 ## dazu je Gegnerart eine Fähigkeit mit Ankündigung und Konter. In diesen Runden ist der im Plan markierte Gegner die Elite.
 const ELITE_RUNDEN: Array[int] = [6, 10, 14, 18]
 const ELITE_PRAEMIE_MAL := 4.0
@@ -89,8 +89,8 @@ const RAMMBOCK_ANSAGE := 1.0
 const FELDLAZARETT_WEIT := 2.0         # Felder
 const FELDLAZARETT_ANTEIL := 0.4       # vom höchsten Leben
 const FELDLAZARETT_ANSAGE := 1.0
-const SPARFUCHS_ZINSEN: int = 40      # 03.12. (Paul): Erfolg „Sparfuchs“ – so viele Zinsen in einer Runde (mit Staffel gibt es keine „vollen“ Zinsen mehr)
-const WURF_STAU_SEK: float = 15.0      # 02.12. (Normalmodus-Chat): steht die Welle so lange nur noch auf Würfen, die nicht fliegen, laufen diese Trupps zu Fuß
+const SPARFUCHS_ZINSEN: int = 40      # Erfolg „Sparfuchs“ – so viele Zinsen in einer Runde (mit Staffel gibt es keine „vollen“ Zinsen mehr)
+const WURF_STAU_SEK: float = 15.0      # steht die Welle so lange nur noch auf Würfen, die nicht fliegen, laufen diese Trupps zu Fuß
 const WURF_BELAGERUNG_ABSTAND: float = 5.0  # dockt ein Belagerungsturm an, landet der nächste Wurf mindestens so weit (Felder) von ihm weg
 const WELLEN_VARIANTEN_AB: int = 99    # Varianten sind abgeschaltet: jede Runde hat jetzt einen festen Plan (WELLEN)
 
@@ -114,7 +114,7 @@ const ANDOCK_NAH: int = 3            # Belagerungsturm dockt am liebsten dort an
 const ENTERER_ABSTAND: float = 4.0     # Sekunden zwischen zwei Myr-Drohnen – sie kommen nach, solange der Turm steht
 const ENTERER_GLEICHZEITIG: int = 4    # mehr Myr-Drohnen eines Turms sind nie zugleich unterwegs
 const BELAGERUNG_SEK: float = 40.0     # so lange hält ein angedockter Belagerungsturm höchstens durch, dann rückt er vor (Brakk-Mode: zerfällt)
-## 25.11. (Paul, N6): beim Vorstoß bekommt er so viel seines Maximums dazu (höchstens bis 1 + Bonus mal sein Maximum)
+## beim Vorstoß bekommt er so viel seines Maximums dazu (höchstens bis 1 + Bonus mal sein Maximum)
 const BELAGERUNG_VORSTOSS_BONUS: float = 0.25
 const ENTERER_LEERLAUF_SEK: float = 3.0 # findet eine Myr-Drohne so lange kein Ziel auf dem Wall, springt sie ab
 const ENDKAMPF_ABSTAND: float = 1.5      # letzte Runde: erst wenn ein Gegner näher ist (Felder), bleiben vorrückende Truppen stehen
@@ -148,11 +148,11 @@ const SCHLEUDER := {
 	"angriff_dauer": 2.8,
 	"massstab": 1.1,
 	"leben": 250.0,
-	"reichweite": 9.0,    # 19.11.: vorher 7 – noch aus der Zeit der 20 Spalten breiten Karte
+	"reichweite": 9.0,    # vorher 7 – noch aus der Zeit der 20 Spalten breiten Karte
 	"abklingzeit": 6.0,
 	"flugzeit": 1.3,
 	"schaden_einheit": 35.0,
-	"schaden_haufen": 28.0,     # 19.11.: vorher 22 – Flächentreffer auf einen Haufen Bodentruppen (jede Truppe im Umkreis)
+	"schaden_haufen": 28.0,     # vorher 22 – Flächentreffer auf einen Haufen Bodentruppen (jede Truppe im Umkreis)
 	"schaden_fabrik": 60.0,
 }
 static var AUSGAENGE := {"": Vector2i(0, 4), "oben": Vector2i(1, 1), "unten": Vector2i(1, 8)}   # Phantom-Modus: hier kommt ein Trupp geschlossen aus der Zone
@@ -182,7 +182,7 @@ const STELLUNG_BAU_RUHE: float = 2.0   # während der Welle: Stellung nur bauen,
 # --- Tempo -------------------------------------------------------------
 const SPIELTEMPO: float = 0.7      # 1.0 = volle Geschwindigkeit; gilt für alles (Laufen, Schießen, Produktion)
 const SIM_SCHRITT: float = SPIELTEMPO / 60.0   # 9a: Spielsekunden je Simulationsschritt, bei jedem Tempo und jeder Bildrate gleich
-## 22.11. (Paul: Brakk-Mode ab Runde 11 clunky): Im Brakk-Mode (Tempo ×2) doppelt so lange Schritte statt doppelt so vieler –
+## Vorgabe Paul: Brakk-Mode ab Runde 11 clunky – Im Brakk-Mode (Tempo ×2) doppelt so lange Schritte statt doppelt so vieler –
 ## 60 Simulationsschritte je Sekunde wie im Normalmodus. Normalmodus und Labor: sim_mal = 1, also unverändert.
 const BRAKK_SIM_MAL: int = 2
 const BRAKK_MAX_SCHRITTE: int = 3   # so viele Schritte holt ein langsames Bild im Brakk-Mode höchstens nach (sonst schaukelt es sich auf)
@@ -191,18 +191,18 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 104   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.1"   # 10.12. (Paul): Name der Veröffentlichung, steht unten im Startmenü
-## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
+const VERSION: int = 105   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü
+## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
-const ONLINE_SEASON_BEREIT := true   # 1.12.: Migration live (Version 89)
-const BRAKK_TEMPO: float = 2.0     # 18.11.: Brakk-Mode läuft fest auf ×2 (nicht umschaltbar)
+const ONLINE_SEASON_BEREIT := true   # Migration live (Version 89)
+const BRAKK_TEMPO: float = 2.0     # Brakk-Mode läuft fest auf ×2 (nicht umschaltbar)
 const TRUPP_PAUSE: float = 3.0     # Sekunden zwischen zwei Trupps einer Welle
 
 # --- Wirtschaft --------------------------------------------------------
-## 18.11.: Startbudget und -leben kommen aus der Karte (Regelpaket); ohne Angabe gelten die Standardwerte.
-## 28.11.: „static var“ statt „const“ in diesem Block und weiter unten = ein Economy-Modell darf den Wert für das Labor
+## Startbudget und -leben kommen aus der Karte (Regelpaket); ohne Angabe gelten die Standardwerte.
+## „static var“ statt „const“ in diesem Block und weiter unten = ein Economy-Modell darf den Wert für das Labor
 ## überschreiben (MODELL_SCHLUESSEL, lade_modell). Die Zahlen hier bleiben der Standard; ohne Modell ändert sich nichts.
 static var STANDARD_BUDGET: int = 120
 const STANDARD_LEBEN: int = 15
@@ -222,8 +222,8 @@ static var KOSTEN_WALL: int = 10
 static var KOSTEN_STELLUNG: int = 25    # Ausbau eines Erdwalls: Platz für eine Einheit
 static var KOSTEN_TURM: int = 75        # Ausbau eines Erdwalls an einer Kreuzung
 const KOSTEN_TOR: int = 40         # Ausbau eines Erdwalls: Durchgang nur für eigene Truppen
-static var KOSTEN_BATTERIE: int = 250   # 10.12. (Paul): vorher 290 – die Grundbatterie ist schwächer, die Pfade machen sie aus. Railgun-Batterie samt angehängter Pilotenfabrik (drei Felder); feuert erst, wenn sie voll bemannt ist
-const KOSTEN_BATTERIE_PROZENT: float = 20.0  # 17.11.: jede weitere Batterie kostet so viel Prozent mehr als die vorige (290, 350, 420, 500 …)
+static var KOSTEN_BATTERIE: int = 250   # vorher 290 – die Grundbatterie ist schwächer, die Pfade machen sie aus. Railgun-Batterie samt angehängter Pilotenfabrik (drei Felder); feuert erst, wenn sie voll bemannt ist
+const KOSTEN_BATTERIE_PROZENT: float = 20.0  # jede weitere Batterie kostet so viel Prozent mehr als die vorige (290, 350, 420, 500 …)
 static var WAELLE_AB_WELLE: int = 2     # Runde 1: nur Fabriken, danach Erdwälle
 # Einkommen nach dem Muster von Bloons TD 6: Der feste Bonus am Rundenende ist der größere, planbare Teil,
 # Prämien für besiegte Gegner kommen obendrauf.
@@ -236,28 +236,28 @@ static var ZINS_STUFEN: int = 5         # höchstens so viele Schritte zählen (
 static var BONUS_ZUWACHS: int = 5       # ... plus so viel je Wellennummer
 const BONUS_MITTE_AB: int = 6      # ab dieser Runde wächst der Bonus schneller (Geld für Fabriken UND Upgrades)
 const BONUS_MITTE_ZUWACHS: int = 0 # ... um so viel je Runde zusätzlich (0 = aus; war 8, am 14.11. gestrichen: zu viel Geld zum Sparen)
-static var BONUS_EXTRA := {3: 2}       # 18.11.: Feinschliff je Runde – nach Runde 3 zwei mehr, damit Sparen (2 Fabriken, Stufe 1) in Runde 4 genau für Stufe 2 reicht
-# 28.11.: nur für Economy-Modelle – Standard „aus“.
+static var BONUS_EXTRA := {3: 2}       # Feinschliff je Runde – nach Runde 3 zwei mehr, damit Sparen (2 Fabriken, Stufe 1) in Runde 4 genau für Stufe 2 reicht
+# nur für Economy-Modelle – Standard „aus“.
 static var NACHSCHUB_WAELLE: int = 0                # so viele Erdwälle gratis zu Beginn jeder Bauphase ab WAELLE_AB_WELLE (Normalmodus)
 static var NACHSCHUB_STELLUNGEN: int = 0            # so viele Stellungen dazu (werden angespart)
 static var NACHSCHUB_WAELLE_VERFALLEN: bool = true  # ungenutzte Gratis-Wälle verfallen vor dem neuen Nachschub
 static var ZINS_AB_RUNDE: int = 1                   # davor keine Zinsen
 static var BONUS_SPAET_AB: int = 99                 # ab dieser Runde wächst der Rundenbonus ...
 static var BONUS_SPAET_ZUWACHS: int = 0             # ... um so viel je Runde zusätzlich
-static var BONUS_LISTE: Array[int] = []             # 29.11.: leer = Formel oben; sonst Rundenbonus je Runde 1–20 aus der Liste
-static var ZINS_STAFFEL: Array = []                 # 29.11.: leer = Zinsen oben; sonst [[Obergrenze, Satz], …] – jeder Block des Kontostands bringt seinen Satz
-static var ZINS_LECK_SPERRE: bool = false           # 29.11.: keine Zinsen in einer Runde, in der Leben verloren ging
-static var ZINS_CP_FAKTOR: bool = false             # 29.11.: ab CHECKPOINTS_AB_WELLE nur der Anteil der eigenen Checkpoints
-static var PRAEMIE_FAKTOR: float = 1.0              # 29.11. Stufen v2, Platzhalter: Faktor auf alle Kill-Prämien (0 = keine)
-static var PRAEMIE_AM_ENDE: bool = false            # 29.11. B2: Prämien werden in der Welle als Beute gesammelt und am Rundenende gezahlt
-static var BEUTE_ABZUG_JE_LEBEN: float = 0.0        # 29.11. B2: Anteil der Beute, den jedes in der Runde verlorene Leben kostet ...
+static var BONUS_LISTE: Array[int] = []             # leer = Formel oben; sonst Rundenbonus je Runde 1–20 aus der Liste
+static var ZINS_STAFFEL: Array = []                 # leer = Zinsen oben; sonst [[Obergrenze, Satz], …] – jeder Block des Kontostands bringt seinen Satz
+static var ZINS_LECK_SPERRE: bool = false           # keine Zinsen in einer Runde, in der Leben verloren ging
+static var ZINS_CP_FAKTOR: bool = false             # ab CHECKPOINTS_AB_WELLE nur der Anteil der eigenen Checkpoints
+static var PRAEMIE_FAKTOR: float = 1.0              # Stufen v2, Platzhalter: Faktor auf alle Kill-Prämien (0 = keine)
+static var PRAEMIE_AM_ENDE: bool = false            # Prämien werden in der Welle als Beute gesammelt und am Rundenende gezahlt
+static var BEUTE_ABZUG_JE_LEBEN: float = 0.0        # Anteil der Beute, den jedes in der Runde verlorene Leben kostet ...
 static var BEUTE_ABZUG_MAX: float = 0.0             # ... zusammen höchstens dieser Anteil
 
 # --- Gebäude -----------------------------------------------------------
 const LEBEN_WALL: float = 120.0
 const LEBEN_FABRIK: float = 300.0
 const PRODUKTION_SEK: float = 5.0  # Sekunden je Einheit
-## 25.11. (Paul, N3): Kleine Gegner (Myr-Drohnen) töteten frische Truppen, bevor sie einen Schuss abgaben. Frisch
+## Kleine Gegner (Myr-Drohnen) töteten frische Truppen, bevor sie einen Schuss abgaben. Frisch
 ## produzierte und im Feldlazarett aufgestandene Truppen sind darum so lange unverwundbar – längstens, bis ihr erster
 ## eigener Treffer sitzt. Nicht im Brakk-Mode, nicht für Klone und Brakk. Zu sehen ist davon nichts (2.12., Paul).
 const SPAWNSCHUTZ_SEK: float = 1.5
@@ -270,24 +270,24 @@ const FABRIK_EINHEITEN: Array[String] = ["technogunner", "scharfschuetze", "plas
 # Stufe 1: spezialisiert – bleibt bei ihrer Truppe und hält eine Truppe mehr.
 # Stufe 2: Wertepaket je Truppe (siehe STUFE_2).
 # Stufe 3: Sonderfähigkeit zur Wahl (siehe STUFE_3) – ändert, wie die Truppe kämpft.
-static var KOSTEN_STUFE: Array[int] = [125, 200, 450]   # 19.11. (Paul, gegen Fabrik-Spam): vorher 75/175/450 (14.11.: 50/150/400)      # Preis für Stufe 1, 2 und 3
-const KOSTEN_BATTERIE_STUFE: Array[int] = [100, 200, 450]   # 10.12. (Paul): Hauptpfad der Batterie (vorher feste Stufen 125/175/450)
-const KOSTEN_BATTERIE_NEBEN: Array[int] = [120, 240]        # 10.12. (Paul): Nebenpfad der Batterie bis Stufe 2 (wie beim PliPlop)
+static var KOSTEN_STUFE: Array[int] = [125, 200, 450]   # vorher 75/175/450 (14.11.: 50/150/400)      # Preis für Stufe 1, 2 und 3
+const KOSTEN_BATTERIE_STUFE: Array[int] = [100, 200, 450]   # Hauptpfad der Batterie (vorher feste Stufen 125/175/450)
+const KOSTEN_BATTERIE_NEBEN: Array[int] = [120, 240]        # Nebenpfad der Batterie bis Stufe 2 (wie beim PliPlop)
 const HAUPTLINIE_BIS: int = 2        # bis zu dieser Runde kommen alle Gegner über die Hauptlinie, nicht verteilt aus der ganzen Zone
-## 25.11. (Paul, N5): Anzeige der Gegnerwege (karte.gd). Nebenwege mit diesem Anteil der Deckkraft des Hauptwegs (in der
+## Anzeige der Gegnerwege (karte.gd). Nebenwege mit diesem Anteil der Deckkraft des Hauptwegs (in der
 ## Welle mindestens WEG_NEBEN_MIN, sonst kaum zu sehen); alte Wege der laufenden Welle als Punkte mit dieser Deckkraft.
 const WEG_NEBEN_ANTEIL: float = 0.45
 const WEG_NEBEN_MIN: float = 0.22
 const WEG_ALT_DECKKRAFT: float = 0.55
 const REPARATUR_SEK: float = 5.0     # so lange braucht ein Reservepilot, um ein ausgefallenes Gebäude oder einen lahmen Turm zu reparieren
-const HQ_WEGKOSTEN: float = 60.0              # 17.11.: so teuer ist ein HQ-Feld im Weg – niemand läuft mehr hindurch
+const HQ_WEGKOSTEN: float = 60.0              # so teuer ist ein HQ-Feld im Weg – niemand läuft mehr hindurch
 const STELLUNG_DECKUNG: float = 0.4          # Patch 16.11.: Truppen oben in einer Stellung nehmen so viel weniger Schaden
 # Patch 16.11. (Paul): Fahnenträger 190 → 160, Schildträger 150 → 135, Schwarmgeist 300 → 270 Leben (Werte unten bei den Gegnern)
 const AUFRAEUM_STEHT_SEK: float = 3.0         # Aufräumen am Rundenende: Truppen steigen nur für Gegner ab, die so lange feststehen ...
 const AUFRAEUM_OHNE_TREFFER_SEK: float = 8.0  # ... oder die so lange niemand mehr getroffen hat (außer Reichweite)
 const AUFRAEUM_JAEGER_JE_GEGNER: int = 2      # höchstens so viele Truppen steigen je solchem Gegner ab
 const AUFRAEUM_DRAUSSEN_SEK: float = 15.0     # ... und nur für Gegner, die schon so lange außerhalb der Zone unterwegs sind
-const AUFRAEUM_HOECHSTENS_GEGNER: int = 3     # 16.11. (Paul): aufgeräumt wird erst, wenn nur noch so wenige Gegner übrig sind –
+const AUFRAEUM_HOECHSTENS_GEGNER: int = 3     # aufgeräumt wird erst, wenn nur noch so wenige Gegner übrig sind –
 											  # vorher verließen alle schlagartig die Stellungen, obwohl noch ein Trupp unterwegs war
 const PATT_SEK: float = 8.0                   # kämpft ein Gegner so lange ungetroffen, rückt er zur Feldmitte (gegen endlose Wellen)
 const ABFANG_JE_FELD: int = 2        # höchstens so viele Bodentruppen fangen auf demselben Feld ab
@@ -341,21 +341,21 @@ const MARKIERUNG_ABKLING: float = 0.45       # Pause mal ...: feuert gut doppelt
 const BOLLWERK_LEBEN: float = 3.5
 const BOLLWERK_SCHADEN: float = 1.5
 const BOLLWERK_REICHWEITE: float = 0.95      # Felder: Nahkampf
-const FEUERTEAM_JE_MITSCHUETZE: float = 0.2  # 15.11.: vorher 0,12 – so viel kürzer wird die Pause je Mitschütze am selben Ziel
-const FEUERTEAM_HOECHST: float = 1.0 / 3.0   # 17.11.: höchstens ein Drittel der Pause = dreifaches Tempo (vorher halbe Pause); zählt Mitschützen je Kachel
-const FEUERTEAM_ANLAUF_JE_SCHUSS: float = 0.2   # 17.11.: Anlauf je Schuss mit Mitschützen (voll nach 5 Schüssen, etwa 4–5 Sekunden)
+const FEUERTEAM_JE_MITSCHUETZE: float = 0.2  # vorher 0,12 – so viel kürzer wird die Pause je Mitschütze am selben Ziel
+const FEUERTEAM_HOECHST: float = 1.0 / 3.0   # höchstens ein Drittel der Pause = dreifaches Tempo (vorher halbe Pause); zählt Mitschützen je Kachel
+const FEUERTEAM_ANLAUF_JE_SCHUSS: float = 0.2   # Anlauf je Schuss mit Mitschützen (voll nach 5 Schüssen, etwa 4–5 Sekunden)
 const FEUERTEAM_PAUSE_VERFALL: float = 2.5      # so lange ohne Schuss, dann ist der Anlauf weg
 const MINIGUN_JE_SCHUSS: float = 0.2         # Anlauf je Schuss (0..1); 15.11.: vorher 0,1 (voller Anlauf nach 5 statt 10 Schüssen)
 const MINIGUN_TREFFER_VERLUST: float = 0.5   # ein Treffer kostet nur diesen Anteil des Anlaufs (vorher alles); Rauch stoppt ihn weiter ganz
 const MINIGUN_SCHNELLSTE: float = 0.3        # bei vollem Anlauf nur noch dieser Anteil der Pause
-const MINIGUN_ABKLING: float = 0.6           # 15.11.: Grundpause der Minigun (die alte Gunner-Pause); der Gunner selbst feuert jetzt alle 1,4 s im Zweierstoß
-const MINIGUN_SCHADEN_FAKTOR: float = 0.86   # 15.11.: Minigun-Treffer = Schaden je Treffer × dies (8 / 9,3: wie vorher)
+const MINIGUN_ABKLING: float = 0.6           # Grundpause der Minigun (die alte Gunner-Pause); der Gunner selbst feuert jetzt alle 1,4 s im Zweierstoß
+const MINIGUN_SCHADEN_FAKTOR: float = 0.86   # Minigun-Treffer = Schaden je Treffer × dies (8 / 9,3: wie vorher)
 											 # Übergang: die Minigun zeigt nur den ersten Mündungsblitz, bis sie eine eigene Dauerfeuer-Animation hat
 const ABPRALLER_SPRUENGE: int = 2
 const ABPRALLER_WEITE: float = 2.5           # Felder bis zum nächsten Ziel
 const ABPRALLER_SCHADEN: float = 0.7         # jeder Sprung richtet so viel vom vorigen an
 const BRANDFELD_SEK: float = 3.0
-const BRANDFELD_SCHADEN: float = 0.25        # 15.11.: vorher 0,35 – Anteil des Schusses je Sekunde im Feuer
+const BRANDFELD_SCHADEN: float = 0.25        # vorher 0,35 – Anteil des Schusses je Sekunde im Feuer
 const PLASMAGEL_SEK: float = 3.0
 const PLASMAGEL_TEMPO: float = 0.45          # Gebremste laufen nur noch so schnell
 const PLASMAGEL_SCHADEN: float = 0.25
@@ -366,7 +366,7 @@ const PLASMAGEL_SCHADEN: float = 0.25
 ## Grundpaket. Stufe 3 bekommt als vierte Karte „Besatzung“. Die Wirkungen stehen in scripts/stufen_v2.gd.
 ## art: "ueberall" = am Boden und in der Stellung, "stellung" = nur in der Stellung, "verbund" = aus einer Stellung
 ## zusammen mit dem nächsten passenden Formturm höchstens VERBUND_FELDER entfernt (auch schräg).
-const STUFE_2_GRUND := {"leben": 1.15, "schaden": 1.10}   # 29.11. Stufen v2, Platzhalter
+const STUFE_2_GRUND := {"leben": 1.15, "schaden": 1.10}   # Stufen v2, Platzhalter
 const STUFE_2_GRUND_TEXT := "Dazu immer: +15 % Leben, +10 % Schaden."
 const STUFE_ART_NAMEN := {"ueberall": "überall", "stellung": "nur Stellung", "verbund": "Verbund (Stellung am Turm)"}
 const STUFE_2_WAHL := {
@@ -410,7 +410,7 @@ const STUFEN_PARTNER := {
 	"lafette": {"bollwerk": -1, "feuerteam": 1, "minigun": 1, "besatzung": 1},
 	"feuerleitung": {"feuerteam": 1, "minigun": 1, "besatzung": 1},
 	"rhythmus": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
-	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},   # 06.12.: im Frostturm gilt Kaliber nicht (BESATZUNG_KARTE_TURM)
+	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},   # im Frostturm gilt Kaliber nicht (BESATZUNG_KARTE_TURM)
 	"spaeher": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
 	"spaeher_turm": {"durchschuss": 1, "markierung": 1, "besatzung": 1},
 	"rueckstoss": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
@@ -418,7 +418,7 @@ const STUFEN_PARTNER := {
 	"ionisierung": {"brandfeld": 1, "abpraller": 1, "plasmagel": 1, "besatzung": 1},
 	"plasmaleitung": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
 }
-const VERBUND_FELDER: int = 2                 # 29.11. Stufen v2, Platzhalter (ab hier alle)
+const VERBUND_FELDER: int = 2                 # Stufen v2, Platzhalter (ab hier alle)
 const VERBUND_SCHIESSEND: Array[String] = ["geschuetz", "frost", "lanze"]   # Feuerleitung, Plasmaleitung
 const VERBUND_SPAEHER: Array[String] = ["geschuetz", "frost", "lanze", "funk"]
 const BESATZUNG_TUERME: Array[String] = ["geschuetz", "frost", "lanze"]
@@ -527,7 +527,7 @@ static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "", wahl
 	var d: Dictionary = (EINHEITEN[typ] as Dictionary).duplicate()
 	d["faehigkeit"] = faehigkeit if stufe >= 3 else ""
 	if stufe >= 2 and v2(typ):
-		_stufe_2_v2(d, typ, wahl2)   # 29.11. Stufen v2
+		_stufe_2_v2(d, typ, wahl2)   # Stufen v2
 	elif stufe >= 2 and STUFE_2.has(typ):
 		var paket: Dictionary = STUFE_2[typ]
 		for k: String in paket["plus"]:
@@ -540,11 +540,11 @@ static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "", wahl
 		d["leben"] = float(d["leben"]) * BOLLWERK_LEBEN
 		d["schaden"] = float(d["schaden"]) * BOLLWERK_SCHADEN
 		d["reichweite"] = BOLLWERK_REICHWEITE
-	if stufe >= 4:   # 20.11.: Elite (Fabrik-Stufe 4, Sonde 7)
+	if stufe >= 4:   # Elite (Fabrik-Stufe 4, Sonde 7)
 		d["leben"] = float(d["leben"]) * float(ELITE["leben"])
 		d["schaden"] = float(d["schaden"]) * float(ELITE["schaden"])
 		d["elite"] = true
-	# 18.11. (Stufe 1): Werte-Mods einer eigenen Karte
+	# Werte-Mods einer eigenen Karte
 	d["leben"] = float(d["leben"]) * mod_faktor("truppen_leben")
 	d["schaden"] = float(d["schaden"]) * mod_faktor("truppen_schaden")
 	if float(d["reichweite"]) > 0.0:
@@ -552,7 +552,7 @@ static func einheit_daten(typ: String, stufe: int, faehigkeit: String = "", wahl
 	return d
 
 
-## 29.11. Stufen v2: Grundpaket und die Werte der gewählten Karte (die übrigen Wirkungen: stufen_v2.gd).
+## Stufen v2: Grundpaket und die Werte der gewählten Karte (die übrigen Wirkungen: stufen_v2.gd).
 static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
 	d["leben"] = float(d["leben"]) * float(STUFE_2_GRUND["leben"])
 	d["schaden"] = float(d["schaden"]) * float(STUFE_2_GRUND["schaden"])
@@ -575,7 +575,7 @@ static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
 			d["abklingzeit"] = float(d["abklingzeit"]) * UEBERLADUNG_PAUSE
 
 
-# 10.12. (Paul): Ausbau der Batterie in drei Pfaden wie beim PliPlop – ein Hauptpfad bis Stufe 3 (KOSTEN_BATTERIE_STUFE),
+# Ausbau der Batterie in drei Pfaden wie beim PliPlop – ein Hauptpfad bis Stufe 3 (KOSTEN_BATTERIE_STUFE),
 # ein zweiter Pfad als Nebenpfad bis Stufe 2 (KOSTEN_BATTERIE_NEBEN), der dritte bleibt zu. Gekauft an der Pilotenfabrik:
 # fabriken[pz]["stufe"] = Stufe im Hauptpfad, ["faehigkeit"] = Hauptpfad, ["wahl2"] = Nebenpfad als „pfad:stufe“.
 # Die Pfade verändern denselben Schuss an verschiedenen Stellen und multiplizieren sich: Kaliber = wie stark ein Einschlag,
@@ -604,12 +604,12 @@ const BATTERIE_PFADE := {
 const BATTERIE_NEBEN_MAX := 2
 const BATTERIE_RAND_FAKTOR: float = 0.5      # Batterie-Einschlag: in der Mitte voller Schaden, zum Rand hin abfallend bis auf diesen Anteil (15.11.)
 const BATTERIE_RAUCH_SEK: float = 2.5        # alle so viele Sekunden bläst eine Batterie mit Schwerer Ladung eine Rauchwolke weg
-## 10.12. (Paul): Rohrmündung je Batterie-Bild (Pixel in der 48er-Zelle, Blick nach rechts) – dort sitzt das Mündungsfeuer,
+## Rohrmündung je Batterie-Bild (Pixel in der 48er-Zelle, Blick nach rechts) – dort sitzt das Mündungsfeuer,
 ## das über den Zellrand hinausreicht (Effekte.batterie_schuss). Fehlt ein Bild: BATTERIE_MUENDUNG_STANDARD.
 const BATTERIE_MUENDUNG := {"bat_0": Vector2i(46, 11), "bat_1": Vector2i(46, 11), "bat_2": Vector2i(47, 11), "bat_3": Vector2i(46, 12),
 	"bat_k1": Vector2i(47, 11), "bat_k2": Vector2i(37, 2), "bat_k3": Vector2i(47, 14), "bat_f1": Vector2i(47, 10), "bat_f2": Vector2i(46, 11), "bat_f3": Vector2i(29, 9)}
 const BATTERIE_MUENDUNG_STANDARD := Vector2i(46, 12)
-## 10.12. (Paul): Zahlen der Pfade (Platzhalter zum Testen).
+## Zahlen der Pfade (Platzhalter zum Testen).
 const BATTERIE_WERTE := {
 	"k1_schaden": 1.4, "k1_flaeche": 0.25,                       # Schwere Ladung: Schaden ×, Fläche + Felder
 	"k2_rand": 0.75,                                             # Von oben: Anteil am Rand (sonst BATTERIE_RAND_FAKTOR)
@@ -624,7 +624,7 @@ const BATTERIE_WERTE := {
 }
 
 
-## 10.12.: Alte Spielstände, Phantome und Protokolle kennen nur die festen Stufen 1–3 (Reservepilot, Schwere Ladung,
+## Alte Spielstände, Phantome und Protokolle kennen nur die festen Stufen 1–3 (Reservepilot, Schwere Ladung,
 ## Energieschild) – auf die Pfade umdeuten. Ändert `f` (Eintrag einer Pilotenfabrik) direkt.
 static func batterie_umdeuten(f: Dictionary) -> void:
 	if str(f.get("typ", f.get("einheit", ""))) != "pilot" or str(f.get("faehigkeit", "")) != "" or int(f.get("stufe", 0)) <= 0:
@@ -695,7 +695,7 @@ const TURMARTEN := {
 		"reichweite": 3.5, "schaden": 16.0, "abklingzeit": 0.9,
 		"text": "Schießt schnell auf ein Ziel. Der Allrounder."},
 	"frost": {"name": "Frostturm", "form": "Lange Ecke", "nachbarn": 4, "farbe": "bfefff",
-		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 1.5, "bremse_sek": 1.6, "bremse_tempo": 0.65,   # 15.11. gebufft (vorher 1,2 s auf 80 %)
+		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 1.5, "bremse_sek": 1.6, "bremse_tempo": 0.65,   # gebufft (vorher 1,2 s auf 80 %)
 		"text": "Kein Schaden, aber sein Frostpuls bremst alle Gegner in Reichweite und Sicht 1,6 Sekunden auf 65 % Tempo."},
 	"funk": {"name": "Funkturm", "form": "Kreuzung", "nachbarn": 4, "farbe": "ffd34d",
 		"reichweite": 2.5, "schaden": 0.0, "abklingzeit": 0.0, "feuer_faktor": 0.75,
@@ -706,36 +706,36 @@ const TURMARTEN := {
 	"lanze": {"name": "Lanzenturm", "form": "Klammer", "nachbarn": 4, "farbe": "ff8a3d",
 		"reichweite": 6.0, "schaden": 45.0, "abklingzeit": 4.0, "breite": 0.35,
 		"text": "Langsamer, schwerer Strahl: trifft alles in gerader Linie."},
-	# 20.11. (Paul, Nachtrag): Truppenturm – nur der Irrtürmer (Werte.truppenturm()), auf einem Erdwall mit genau zwei
+	# Truppenturm – nur der Irrtürmer (Werte.truppenturm()), auf einem Erdwall mit genau zwei
 	# Nachbarwällen, wenn keine andere Form passt (oder über die eigene Baukachel). 21.11. (Paul): Die Besatzung schießt
 	# aus dem Turm; heraus kommt sie nur zu einem bedrohten Checkpoint im Umkreis „ausfall_felder“. Hält bis zu „werkschutz“ Technogunner (Werkschutz), die
 	# nachkommen, wenn einer fällt (PRODUKTION_SEK / „nachschub“). Ab Turmstufe 2 kommen sie mit dem Wertepaket.
 	"truppen": {"name": "Truppenturm", "form": "Zwei Nachbarwälle", "nachbarn": 2, "farbe": "c9a6ff",
 		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 0.0, "werkschutz": 2, "nachschub": 1.0, "leben_mal": 1.0,
 		"ausfall_felder": 4.0, "ausfall_ruhe": 3.0,
-		"gunner": 1, "pilot": 1,   # 7.12. (Paul 7.12., I2): Besatzung im Normalmodus – Technogunner (= Läufe) und Pilot; „werkschutz“ gilt weiter im Brakk-Mode
+		"gunner": 1, "pilot": 1,   # Besatzung im Normalmodus – Technogunner (= Läufe) und Pilot; „werkschutz“ gilt weiter im Brakk-Mode
 		"text": "Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach."},
-	# 20.11. (Paul): PliPlop 3cK – nur der Irrtürmer (Werte.pliplop()), ohne Formvorschrift auf einem einzelnen Erdwall ohne
+	# PliPlop 3cK – nur der Irrtürmer (Werte.pliplop()), ohne Formvorschrift auf einem einzelnen Erdwall ohne
 	# Nachbarn, mehrere erlaubt. Ab Stufe 2 ein Pfad (Werte.PLIPLOP_TURM).
 	"pliplop": {"name": "PliPlop 3cK", "form": "Einzelwall", "nachbarn": 0, "farbe": "7fe0ff",
 		"reichweite": 2.0, "schaden": 8.0, "abklingzeit": 0.8,
 		"text": "Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, der erste für 100, jeder weitere doppelt so teuer, ohne Obergrenze. Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2."},
 }
 # Turmupgrades (Klick auf den Turm), wie bei den Fabriken: Stufe 2 fest, auf Stufe 3 eine von zwei Fähigkeiten.
-const FORMTUERME_ZAHL := 5   # 20.11. (Nachtrag): Baumeister und Formenlehre zählen die fünf Formtürme (ohne Truppenturm)
+const FORMTUERME_ZAHL := 5   # Baumeister und Formenlehre zählen die fünf Formtürme (ohne Truppenturm)
 static var KOSTEN_TURM_STUFE: Array[int] = [125, 300]   # Patch 17.11.: vorher 175/450 (Upgrades lohnten sich für den Schaden kaum)
 const TURM_STUFE_2 := {
-	"geschuetz": {"abklingzeit": 0.65, "reichweite": 4.0, "schaden": 22.0, "text": "Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder."},   # 19.11.: +6 Schaden (Paul: Stufe 2 zu schwach)
-	"frost": {"bremse_sek": 2.4, "bremse_tempo": 0.55, "text": "Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo."},   # 19.11.
-	"funk": {"reichweite": 3.5, "feuer_faktor": 0.7, "text": "Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller."},   # 19.11.
-	"lanze": {"schaden": 80.0, "text": "Stärkerer Strahl: 80 statt 45 Schaden."},   # 19.11.: vorher 65
-	"heil": {"heilung": 14.0, "text": "Heilt mehr: 14 statt 8 Leben."},   # 19.11.: vorher 12
-	"truppen": {"werkschutz": 3, "gunner": 2, "reichweite": 3.5, "text": "2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite."},   # 20.11. (Nachtrag); 7.12. (I2): „gunner“ 2
-	"pliplop": {"text": "Pfad wählen: Kampfgestell, Karussell oder Breitwalze."},   # 20.11. (Paul): Werte stehen in PLIPLOP_TURM (8.12.: neue Pfade)
+	"geschuetz": {"abklingzeit": 0.65, "reichweite": 4.0, "schaden": 22.0, "text": "Starke Kanone: 22 statt 16 Schaden, alle 0,65 statt 0,9 Sekunden, 4 statt 3,5 Felder."},   # +6 Schaden (Paul: Stufe 2 zu schwach)
+	"frost": {"bremse_sek": 2.4, "bremse_tempo": 0.55, "text": "Bremst länger und stärker: 2,4 statt 1,6 Sekunden, auf 55 statt 65 % Tempo."},
+	"funk": {"reichweite": 3.5, "feuer_faktor": 0.7, "text": "Größerer Umkreis (3,5 statt 2,5 Felder), Stellungen feuern 30 % statt 25 % schneller."},
+	"lanze": {"schaden": 80.0, "text": "Stärkerer Strahl: 80 statt 45 Schaden."},   # vorher 65
+	"heil": {"heilung": 14.0, "text": "Heilt mehr: 14 statt 8 Leben."},   # vorher 12
+	"truppen": {"werkschutz": 3, "gunner": 2, "reichweite": 3.5, "text": "2 Technogunner der Stufe 2 (2 Läufe, mehr Schaden), 3,5 Felder Reichweite."},   # „gunner“ 2
+	"pliplop": {"text": "Pfad wählen: Kampfgestell, Karussell oder Breitwalze."},   # Werte stehen in PLIPLOP_TURM (8.12.: neue Pfade)
 }
 const TURM_STUFE_3 := {
-	"pliplop": {},   # 20.11. (Paul): der PliPlop wählt seinen Pfad schon auf Stufe 2 (PLIPLOP_TURM)
-	"truppen": {   # 20.11. (Nachtrag): Truppenturm (Irrtürmer)
+	"pliplop": {},   # der PliPlop wählt seinen Pfad schon auf Stufe 2 (PLIPLOP_TURM)
+	"truppen": {   # Truppenturm (Irrtürmer)
 		"nachschub": {"name": "Schneller Nachschub", "nachschub": 2.0, "text": "Werkschutz kommt doppelt so schnell nach.",
 			"stark": "lange Gefechte, viele Verluste", "schwach": "nicht stärker, solange keiner fällt"},
 		"panzer": {"name": "Schwere Rüstung", "leben_mal": 1.6, "text": "Werkschutz hat beim Ausfall 60 % mehr Leben.",
@@ -744,7 +744,7 @@ const TURM_STUFE_3 := {
 	"geschuetz": {
 		"doppelschuss": {"name": "Doppelschuss", "ziele": 2, "text": "Trifft zwei Gegner zugleich.",
 			"stark": "gegen Rudel", "schwach": "nicht stärker gegen einzelne zähe Gegner"},
-		"schwer": {"name": "Schwere Munition", "schaden": 55.0, "abklingzeit": 1.1, "text": "55 statt 22 Schaden, dafür alle 1,1 Sekunden.",   # 19.11.: vorher 35 (sonst schwächer als Stufe 2)
+		"schwer": {"name": "Schwere Munition", "schaden": 55.0, "abklingzeit": 1.1, "text": "55 statt 22 Schaden, dafür alle 1,1 Sekunden.",   # vorher 35 (sonst schwächer als Stufe 2)
 			"stark": "gegen Belagerungsturm und Sphären", "schwach": "schwach gegen Hunderudel"},
 	},
 	"frost": {
@@ -783,7 +783,7 @@ const MAGNET := {
 # Seine Kuppel deckt den ganzen Ring samt Rand: Truppen darunter nehmen weniger Schaden, Steine der Schleuder und Rauch prallen ab.
 const KOSTEN_GENERATOR: int = 150
 const HOF_MIN: int = 2             # so viele Felder muss ein Hof mindestens haben (der Generator braucht zwei)
-const HOF_MAX: int = 36            # 19.11.: Zitadelle bis Stufe III (6×6 innen); größere eingeschlossene Flächen zählen nicht (vorher 12)
+const HOF_MAX: int = 36            # Zitadelle bis Stufe III (6×6 innen); größere eingeschlossene Flächen zählen nicht (vorher 12)
 ## Zitadelle (19.11., vorher „Hof“): Stufe nach Innenfläche – I bis 4 Felder (2×2), II bis 16 (4×4), III bis 36 (6×6).
 const ZITADELLE_STUFEN: Array[int] = [4, 16, 36]
 const ZITADELLE_III_AB_WELLE: int = 10   # Stufe III erst ab dieser Welle (sonst deckt die Kuppel zu früh zu viel Weg)
@@ -806,7 +806,7 @@ const TURM := {
 }
 
 # --- Anführer (19.11.) --------------------------------------------------------------------------
-## 19.11.: Schritt 2b – vier Anführer, einer wird vor der Partie gewählt (Liste und Texte: scripts/anfuehrer.gd).
+## vier Anführer, einer wird vor der Partie gewählt (Liste und Texte: scripts/anfuehrer.gd).
 ## Der laufende steht in `anfuehrer` (beim Partiestart gesetzt; Zwischenstand, Protokoll und Phantome tragen ihn mit).
 ## ANFUEHRER_STANDARD sind die Regeln wie bisher (= Brakk). ANFUEHRER_WERTE überschreibt je Anführer einzelne
 ## Schlüssel; was fehlt, gilt wie Standard. Die Haken im Spiel fragen nur die Funktionen unten ab – für Brakk
@@ -828,51 +828,51 @@ const ANFUEHRER_STANDARD := {
 	"startpaket_waelle": null,     # so viele Erdwälle gratis, sobald sie frei sind; Standard = STARTPAKET_WAELLE, siehe af()
 	"gesperrt": [],                # Bauwerke, die dieser Anführer nicht hat (Schlüssel wie main.gd BAUTEN, z. B. "generator")
 	"figur": "brakk",              # Figur auf Slot [8] ("" = folgt, Slot gesperrt); 7.12. (F1): "sonde7" / "irrtuermer" = FIGUREN
-	"truppen_fest": 0,             # 20.11.: jede Fabrik hält genau so viele Truppen, auch spezialisiert und im Gegenangriff (0 = wie gewohnt)
-	"fabrik_max_stufe": 3,         # 20.11.: höchste Fabrikstufe (4 = Elite, siehe ELITE)
-	"auftraege": false,            # 20.11.: Pauls Aufträge (scripts/auftraege.gd)
-	"mg_stellung": false,          # 20.11. (Nachtrag): Stellungen sind MG-Stellungen (MG_NEST)
-	"truppenturm": false,          # 20.11. (Nachtrag): Formturm „Truppenturm“ auf geraden Wällen (TURMARTEN.truppen)
-	"pliplop": false,              # 20.11. (Paul): PliPlop 3cK als Turm (Werte.PLIPLOP_TURM)
-	"nachschub_stellungen": null,  # 7.12. (Paul 7.12., S1): Gratis-Stellungen je Bauphase; Standard = NACHSCHUB_STELLUNGEN (Economy-Modell), siehe af()
-	"zins_staffel": null,          # 8.12. (Paul): eigene Zinsstaffel des Anführers [[Obergrenze, Satz], …] (null = die des Economy-Modells)
-	"namhafte": false,             # 7.12. (Paul 7.12., S2): Truppen werden namhaft, überleben die Runde, Elite nur mit Namhaftem (namhaft.gd)
-	"nachschub_waelle": null,      # 7.12. (Paul 7.12., I1): Gratis-Erdwälle je Bauphase; Standard = NACHSCHUB_WAELLE (Economy-Modell), siehe af()
-	"turmarten": [],               # 9.12. (Paul): nur diese Formtürme (Schlüssel aus TURMARTEN); leer = alle
+	"truppen_fest": 0,             # jede Fabrik hält genau so viele Truppen, auch spezialisiert und im Gegenangriff (0 = wie gewohnt)
+	"fabrik_max_stufe": 3,         # höchste Fabrikstufe (4 = Elite, siehe ELITE)
+	"auftraege": false,            # Pauls Aufträge (scripts/auftraege.gd)
+	"mg_stellung": false,          # Stellungen sind MG-Stellungen (MG_NEST)
+	"truppenturm": false,          # Formturm „Truppenturm“ auf geraden Wällen (TURMARTEN.truppen)
+	"pliplop": false,              # PliPlop 3cK als Turm (Werte.PLIPLOP_TURM)
+	"nachschub_stellungen": null,  # Gratis-Stellungen je Bauphase; Standard = NACHSCHUB_STELLUNGEN (Economy-Modell), siehe af()
+	"zins_staffel": null,          # eigene Zinsstaffel des Anführers [[Obergrenze, Satz], …] (null = die des Economy-Modells)
+	"namhafte": false,             # Truppen werden namhaft, überleben die Runde, Elite nur mit Namhaftem (namhaft.gd)
+	"nachschub_waelle": null,      # Gratis-Erdwälle je Bauphase; Standard = NACHSCHUB_WAELLE (Economy-Modell), siehe af()
+	"turmarten": [],               # nur diese Formtürme (Schlüssel aus TURMARTEN); leer = alle
 }
-## 20.11. (Paul): Perks der drei neuen Anführer. Brakk bleibt leer = alles wie bisher.
+## Perks der drei neuen Anführer. Brakk bleibt leer = alles wie bisher.
 const ANFUEHRER_WERTE := {
 	"brakk": {},
 	"irrtuermer": {"figur": "irrtuermer", "max_fabriken": 4, "turm_max_stufe": 4, "preis_turm_stufe": 0.75, "stuetze_legt_still": false,
-		"nachschub_waelle": 7, "startpaket_waelle_brakk": 12, "truppenturm": true, "pliplop": true},   # 7.12. (Paul 7.12., I1): 7 Erdwälle je Runde statt 12 Gratis-Wällen; die 12 bleiben nur im Brakk-Mode (unverändert). 9.12. (Paul): höchstens 4 Fabriken (vorher 3), Fabrik-Stufen ohne Aufschlag (vorher ×1,2)
+		"nachschub_waelle": 7, "startpaket_waelle_brakk": 12, "truppenturm": true, "pliplop": true},   # 7 Erdwälle je Runde statt 12 Gratis-Wällen; die 12 bleiben nur im Brakk-Mode (unverändert). 9.12. (Paul): höchstens 4 Fabriken (vorher 3), Fabrik-Stufen ohne Aufschlag (vorher ×1,2)
 	"sonde7": {"figur": "sonde7", "preis_fabrik": 0.5, "truppen_fest": 1, "preis_fabrik_stufe": 0.75, "fabrik_max_stufe": 4, "mg_stellung": true,
-		"turmarten": ["funk", "heil"], "gesperrt": ["generator"], "nachschub_stellungen": 0, "namhafte": true},   # 7.12. (Paul 7.12., S1): keine Gratis-Stellung; S2: namhafte Truppen. 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3 (vorher alle Türme bis Stufe 2)
+		"turmarten": ["funk", "heil"], "gesperrt": ["generator"], "nachschub_stellungen": 0, "namhafte": true},   # keine Gratis-Stellung; S2: namhafte Truppen. 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3 (vorher alle Türme bis Stufe 2)
 	"paul": {"figur": "paul", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 1.0, "start_leben": -5,
-		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL, "turm_max_stufe": 4, "fabrik_max_stufe": 4},   # 8.12. (Paul): Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel. 9.12. (Paul): alle Stufen der anderen Helden – Turm Stufe 4 (wie Irrtürmer) und Fabrik Stufe 4 / Elite (wie Sonde 7, ohne Namhafte), zum normalen Preis
+		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL, "turm_max_stufe": 4, "fabrik_max_stufe": 4},   # Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel. 9.12. (Paul): alle Stufen der anderen Helden – Turm Stufe 4 (wie Irrtürmer) und Fabrik Stufe 4 / Elite (wie Sonde 7, ohne Namhafte), zum normalen Preis
 }
-## 8.12. (Paul, „so what“): umgedrehte Staffel – je mehr auf dem Konto, desto höher der Satz (Platzhalter, nach
+## Vorgabe Paul: „so what“ – umgedrehte Staffel – je mehr auf dem Konto, desto höher der Satz (Platzhalter, nach
 ## Playtest anpassen). Dazu PAUL_ZINS_PLUS aus dem Perk „Zinseszins“ (paul.gd) auf jeden Satz.
 const PAUL_ZINS_STAFFEL := [[100, 0.02], [250, 0.05], [500, 0.08], [1000, 0.12], [999999, 0.16]]
 static var PAUL_ZINS_PLUS := 0.0
-## 8.12.: Goldene Munition – eigener Schaden +PAUL_GOLD_JE % je PAUL_GOLD_SCHRITT Gold beim Wellenstart, ohne Deckel.
+## Goldene Munition – eigener Schaden +PAUL_GOLD_JE % je PAUL_GOLD_SCHRITT Gold beim Wellenstart, ohne Deckel.
 const PAUL_GOLD_SCHRITT := 50
 const PAUL_GOLD_JE := 0.01
-## 8.12.: Horten wird bestraft – jeder Gegner, der durchkommt, plündert so viel vom Konto (zusätzlich zur Leck-Sperre).
+## Horten wird bestraft – jeder Gegner, der durchkommt, plündert so viel vom Konto (zusätzlich zur Leck-Sperre).
 const PAUL_PLUENDERUNG := 0.03
-## 8.12.: Paul-Marken je erfülltem Auftrag (nach Stufe) und Marken bis zur nächsten Beförderung (wächst je Stufe)
+## Paul-Marken je erfülltem Auftrag (nach Stufe) und Marken bis zur nächsten Beförderung (wächst je Stufe)
 const PAUL_MARKEN := [1, 2, 3, 5]
 const PAUL_BEFOERDERUNG := [3, 5, 7, 9, 11, 13, 15]
-## 8.12.: Draft – so viele Karten, so viele davon wählen (ab Runde PAUL_ZWEI_AB zwei), Neu mischen kostet.
+## Draft – so viele Karten, so viele davon wählen (ab Runde PAUL_ZWEI_AB zwei), Neu mischen kostet.
 const PAUL_KARTEN := 3
 const PAUL_ZWEI_AB := 10
 const PAUL_MISCHEN := [20, 10]          # Grundpreis + je Runde
-## 9.12.: Kettenwette – Lohn-Faktor nach Zahl der zusammenhängenden Akten (Index = Anzahl); Stränge ab Runde, Chance je Koffer.
+## Kettenwette – Lohn-Faktor nach Zahl der zusammenhängenden Akten (Index = Anzahl); Stränge ab Runde, Chance je Koffer.
 const PAUL_KETTE := [1.0, 1.0, 1.5, 2.0, 3.0]
 const PAUL_STRANG_AB := 4
 const PAUL_STRANG_CHANCE := 0.3
-## 8.12.: Reichtum koppelt an Seltenheit – ab so viel Budget mehr Schwer- bzw. Wahnsinn-Karten (Gewicht +gross).
+## Reichtum koppelt an Seltenheit – ab so viel Budget mehr Schwer- bzw. Wahnsinn-Karten (Gewicht +gross).
 const PAUL_REICH := [[600, 2, 0.5], [1200, 3, 1.5], [2500, 4, 3.0]]   # [ab Budget, Gewicht Schwer +, Gewicht Wahnsinn +]
-## 8.12.: Pauls Laden (Bauleiste [8], nach dem Kauf der Figur): Bauten auf Erdwällen, je einer.
+## Pauls Laden (Bauleiste [8], nach dem Kauf der Figur): Bauten auf Erdwällen, je einer.
 const PAUL_LADEN := {
 	"kapsel": {"name": "Kapselautomat", "preis": 120, "bild": "res://assets/neu/gebaeude/paul_kapselautomat.png",
 		"text": "Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten."},
@@ -885,7 +885,7 @@ const PAUL_LADEN := {
 	"maut": {"name": "Mautstelle", "preis": 110, "bild": "res://assets/neu/gebaeude/paul_maut.png",
 		"text": "Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache)."},
 }
-## 9.12.: Pauls Bauten steigen mit seinem Titel: Stufe 2 ab so vielen Beförderungen (Werkstudent), Stufe 3 (Teamleiter).
+## Pauls Bauten steigen mit seinem Titel: Stufe 2 ab so vielen Beförderungen (Werkstudent), Stufe 3 (Teamleiter).
 const PAUL_BAU_STUFEN := [2, 4]
 const PAUL_BAU_NAMEN := {"kapsel": ["Kapselautomat", "Kapselturm", "Gacha-Palast"], "kredit": ["Kredithai", "Pfandhaus", "Privatbank"],
 	"schwein": ["Sparschwein", "Tresor", "Bank"], "inkasso": ["Inkassobüro", "Inkasso-Kanzlei", "Gerichtsvollzieher"], "maut": ["Mautstelle", "Schranke", "Zollstation"]}
@@ -914,7 +914,7 @@ const PAUL_MAUT_SCHRANKE := [0, 10, 6]
 const PAUL_KREDIT := [[2.0, 1.5], [3.0, 1.45], [4.0, 1.4]]
 const PAUL_KREDIT_RUNDEN := 3
 const PAUL_KREDIT_STRAFE := 2
-## 9.12.: Outfit-Kombinationen – zwei Teile zusammen geben einen Zusatz.
+## Outfit-Kombinationen – zwei Teile zusammen geben einen Zusatz.
 const PAUL_KOMBIS := {
 	"bling": {"name": "Bling", "teile": ["goldkugeln", "zinseszins"], "text": "Goldene Munition zählt das Sparschwein mit."},
 	"bauloewe": {"name": "Baulöwe", "teile": ["schwarzarbeit", "grossbaustelle"], "text": "Jede Bauphase ein Glitzer-Staub."},
@@ -923,12 +923,12 @@ const PAUL_KOMBIS := {
 	"abzocker": {"name": "Abzocker", "teile": ["trinkgeld", "steuertrick"], "text": "Mautstelle kassiert doppelt."},
 	"vertreter": {"name": "Vertreter", "teile": ["werbedeal", "koffertraeger"], "text": "Neu mischen kostet die Hälfte."},
 }
-## 20.11.: Stufe 4 (nur mit passendem Anführer). Preise vor dem Faktor des Anführers.
+## Stufe 4 (nur mit passendem Anführer). Preise vor dem Faktor des Anführers.
 const KOSTEN_STUFE_4: int = 1065         # Fabrik Stufe 4: Elite-Truppe (Sonde 7) – 20.11. (Paul, Nachtrag): × 0,75 = 800 (vorher 600)
 const KOSTEN_TURM_STUFE_4: int = 800     # Turm Stufe 4 (Irrtürmer) – 20.11. (Paul, Nachtrag): × 0,75 = 600 (vorher 450)
 const ELITE := {"leben": 1.5, "schaden": 1.4, "groesse": 1.3, "farbe": Color(1.0, 0.86, 0.45)}   # Elite-Truppe: größer, golden – 20.11. (Paul, Nachtrag): +50 % Leben, +40 % Schaden (vorher ×2 / ×2)
 const TURM_STUFE_4 := {"schaden": 1.2, "reichweite": 0.5, "leben": 2.0}   # ×Schaden, +Reichweite, ×Leben gegen Drohnen – 20.11. (Paul, Nachtrag): +20 %, +0,5 (vorher ×1,5, +1); dazu beide Stufe-3-Fähigkeiten. 06.12.: „leben“ ersetzt durch TURM_LEBEN_STUFE
-## 06.12. (Paul, Patch-Liste P1): Leben eines Turms gegen Myr-Drohnen je Ausbaustufe (× TURM["leben"]); vorher nur Stufe 4 ×2.
+## Leben eines Turms gegen Myr-Drohnen je Ausbaustufe (× TURM["leben"]); vorher nur Stufe 4 ×2.
 ## Mit Besatzung zusätzlich × BESATZUNG_LEBEN. Platzhalter.
 const TURM_LEBEN_STUFE: Array[float] = [1.0, 1.5, 2.5, 3.5]
 
@@ -937,7 +937,7 @@ static func turm_leben_mal(stufe: int) -> float:
 	return TURM_LEBEN_STUFE[clampi(stufe, 1, TURM_LEBEN_STUFE.size()) - 1]
 
 
-## 7.12. (Paul 7.12., Block I1): Turm-Stufe 4 im Normalmodus (Irrtürmer; auch Sandbox und Phantom) = Wahl zwischen zwei
+## Turm-Stufe 4 im Normalmodus (Irrtürmer; auch Sandbox und Phantom) = Wahl zwischen zwei
 ## Verwandlungen je Turmart: A treibt die Funktion auf die Spitze, B macht den Turm zu etwas anderem. Ersetzt dort das
 ## Wertepaket TURM_STUFE_4 (das gilt weiter im Brakk-Mode und für Stufe-4-Türme ohne Wahl aus alten Ständen/Phantomen).
 ## Ein Eintrag überschreibt die Werte des Turms (Stufe 2 + gewählte Stufe-3-Fähigkeit) wie turm_wert sie liest;
@@ -995,7 +995,7 @@ const TURM_STUFE_4_WAHL := {
 			"stark": "Rudel im Umkreis", "schwach": "Eliten und Bosse kaum (1 %)",
 			"s3": "Feldlazarett bleibt, Instandsetzung entfällt"},
 	},
-	# 7.12. (Paul 7.12., Block I2): Truppenturm (scripts/truppenturm.gd)
+	# Truppenturm (scripts/truppenturm.gd)
 	"truppen": {
 		"kaserne": {"name": "Kaserne", "gunner": 5, "ausfall_felder": 6.0,
 			"text": "5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück.",
@@ -1007,13 +1007,13 @@ const TURM_STUFE_4_WAHL := {
 			"s3": "Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben"},
 	},
 }
-## 7.12. (Paul 7.12., I2): Stufe-4-Wandelturm – false = nur die Kaserne wählbar (Rückfall, falls der Koloss Ärger macht).
+## Stufe-4-Wandelturm – false = nur die Kaserne wählbar (Rückfall, falls der Koloss Ärger macht).
 const WANDELTURM_AN := true
-## 7.12. (Paul 7.12., I2): Truppenturm-Ausbau „Werkstatt-Pilot“ (ab Stufe 1, einmal je Turm). Der Pilot läuft über
+## Truppenturm-Ausbau „Werkstatt-Pilot“ (ab Stufe 1, einmal je Turm). Der Pilot läuft über
 ## zusammenhängende Erdwälle (nie über den Gegnerweg) zu Türmen bis „weite“ Felder: lahmgelegt → nach „reparatur_sek“
 ## wieder an, sonst heilt er Drohnenschaden („heilung“ je Sekunde). PLATZHALTER.
 const TRUPPENTURM_WERKSTATT := {"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0}
-## 8.12. (Paul: „Pilotenpfad ausbaufähig, nicht nur ein immer mögliches Upgrade“): drei Stufen, jede erst ab der
+## Vorgabe Paul: „Pilotenpfad ausbaufähig, nicht nur ein immer mögliches Upgrade“ – drei Stufen, jede erst ab der
 ## gleichen Turmstufe (Werkstatt 2 ab Turm-Stufe 2 …). Stufe 1 = TRUPPENTURM_WERKSTATT. Platzhalter.
 const TRUPPENTURM_WERKSTATT_STUFEN := [
 	{"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0, "name": "Werkstatt-Pilot",
@@ -1025,26 +1025,26 @@ const TRUPPENTURM_WERKSTATT_STUFEN := [
 ]
 
 
-## 7.12. (I2): Preis des Werkstatt-Piloten mit dem Faktor des Anführers (wie Turm-Stufen). 8.12.: je Werkstatt-Stufe.
+## Preis des Werkstatt-Piloten mit dem Faktor des Anführers (wie Turm-Stufen). 8.12.: je Werkstatt-Stufe.
 static func kosten_werkstatt(stufe: int = 1) -> int:
 	var p: Array[int] = [int(TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)]["kosten"])]
 	return _af_preise(p, "preis_turm_stufe")[0]
 
 
-## 8.12.: Wert der Werkstatt-Stufe `stufe` (1..3).
+## Wert der Werkstatt-Stufe `stufe` (1..3).
 static func werkstatt_wert(stufe: int, schluessel: String, vorgabe: Variant = null) -> Variant:
 	return (TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)] as Dictionary).get(schluessel, vorgabe)
-const STUFE_4_ANIM_SEK: float = 1.5      # 7.12. (Paul 7.12., I1): Verwandlung beim Kauf
+const STUFE_4_ANIM_SEK: float = 1.5      # Verwandlung beim Kauf
 const STUFE_4_ZEITLUPE_SEK: float = 0.6  # … kurze Zeitlupe (echte Sekunden; nicht im Labor/headless)
 const STUFE_4_ZEITLUPE_TEMPO: float = 0.35
 
 
-## 7.12. (Paul 7.12., I1): Eintrag einer Stufe-4-Verwandlung ({} = keine/unbekannt).
+## Eintrag einer Stufe-4-Verwandlung ({} = keine/unbekannt).
 static func stufe4_eintrag(art: String, wahl: String) -> Dictionary:
 	return (TURM_STUFE_4_WAHL.get(art, {}) as Dictionary).get(wahl, {})
 
 
-## 20.11. (Paul, Nachtrag): MG-Stellung (Sonde 7, Normalmodus) – jede Stellung ist ein MG-Nest. Sonst wie eine normale
+## MG-Stellung (Sonde 7, Normalmodus) – jede Stellung ist ein MG-Nest. Sonst wie eine normale
 ## Stellung (die Truppe darf sie verlassen). Werte und Ausbau: MG_NEST, MG_AUSBAU, MG_SONDER (weiter unten).
 
 
@@ -1056,12 +1056,12 @@ static func truppenturm() -> bool:
 	return bool(af("truppenturm"))
 
 
-## 20.11. (Paul): MG-Stellung ausbaubar (Sonde 7). Die Werte hängen am Nest, nicht an der Truppe: Wer darin sitzt, ist nur
+## MG-Stellung ausbaubar (Sonde 7). Die Werte hängen am Nest, nicht an der Truppe: Wer darin sitzt, ist nur
 ## Besatzung – billige, nicht ausgebaute Truppen reichen. Stufe 1 und 2 je eine von zwei Richtungen, Stufe 3 eine
 ## Sonderform, die aus den beiden vorher gewählten folgt (Vorbild: BTD6-Crosspaths, Kingdom-Rush-Gimmicks, DRG-Overclocks).
 const MG_NEST := {"schaden": 9.0, "abklingzeit": 0.55, "reichweite": 3.0, "farbe": "ffd34d"}   # Grund-Nest (Stufe 0)
 const KOSTEN_MG_STUFE: Array[int] = [50, 100, 225]
-const KOSTEN_MG_STELLUNG: int = 50   # 21.11. (Paul): die MG-Stellung selbst kostet 50 (normale Stellung: KOSTEN_STELLUNG)
+const KOSTEN_MG_STELLUNG: int = 50   # die MG-Stellung selbst kostet 50 (normale Stellung: KOSTEN_STELLUNG)
 
 
 static func kosten_stellung() -> int:
@@ -1101,7 +1101,7 @@ const MG_SONDER := {
 ## Nur Normalmodus, Sandbox und Phantom-Verteidigung (MgStellung.stoss_an()); Brakk-Mode und Phantom-Angriff schießen
 ## weiter mit MG_NEST / MG_AUSBAU / MG_SONDER wie bisher (die bleiben dafür unverändert). Je Nest: bereit → Stoß →
 ## Abkühlen → bereit. ALLE ZAHLEN PLATZHALTER (Paul 7.12.).
-## 7.12. (Paul 7.12., Block S2): Namhafte Truppen (nur Sonde 7 im Normalmodus, scripts/namhaft.gd) – alles Platzhalter.
+## Namhafte Truppen (nur Sonde 7 im Normalmodus, scripts/namhaft.gd) – alles Platzhalter.
 const NAMHAFT_MARKEN: int = 6               # so viele Marken (erlebte Verluste), dann wird die Truppe namhaft
 const NAMHAFT_MAX_GLEICHZEITIG: int = 3     # höchstens so viele namhafte leben gleichzeitig
 const NAMHAFT := {
@@ -1184,7 +1184,7 @@ static func mg_ausbau(stufe: int, stoss: bool = false) -> Dictionary:
 
 
 ## Werte eines MG-Nests auf Stufe `stufe` (0–3) mit den Wahlen `wahl` (Stufe 1, 2, 3).
-## 7.12. (S1): `stoss` = Stoß-Modus (MG_STOSS) – dann zusätzlich "stoss_sek", "kuehl_sek"; ohne bleibt alles wie bisher.
+## `stoss` = Stoß-Modus (MG_STOSS) – dann zusätzlich "stoss_sek", "kuehl_sek"; ohne bleibt alles wie bisher.
 static func mg_werte(stufe: int, wahl: Array, stoss: bool = false) -> Dictionary:
 	var d := {"schaden": float(MG_NEST["schaden"]), "abklingzeit": float(MG_NEST["abklingzeit"]), "reichweite": float(MG_NEST["reichweite"]),
 		"splitter": 0.0, "splitter_anteil": 0.0, "sonder": "", "s": {}}
@@ -1224,7 +1224,7 @@ static func mg_werte(stufe: int, wahl: Array, stoss: bool = false) -> Dictionary
 
 
 ## Die zwei Sonderformen, die nach den Wahlen auf Stufe 1 und 2 offenstehen.
-## 7.12. (S1): mit `stoss` überschreibt MG_SONDER_STOSS einzelne Felder (Kühlkreislauf, Texte).
+## mit `stoss` überschreibt MG_SONDER_STOSS einzelne Felder (Kühlkreislauf, Texte).
 static func mg_sonder_wahl(wahl: Array, stoss: bool = false) -> Dictionary:
 	if wahl.size() < 2:
 		return {}
@@ -1237,7 +1237,7 @@ static func mg_sonder_wahl(wahl: Array, stoss: bool = false) -> Dictionary:
 	return neu
 
 
-## 20.11. (Paul): Sonde 7 – die Spezialisierung entfällt, die erste Ausbaustufe führt gleich auf Stufe 2 (etwas teurer).
+## Sonde 7 – die Spezialisierung entfällt, die erste Ausbaustufe führt gleich auf Stufe 2 (etwas teurer).
 const SONDE7_DIREKT_FAKTOR := 1.25
 
 static func fabrik_direkt_stufe_2() -> bool:
@@ -1248,17 +1248,17 @@ static func preis_direkt_stufe_2() -> int:
 	return roundi(kosten_stufen()[1] * SONDE7_DIREKT_FAKTOR / 5.0) * 5
 
 
-## 20.11. (Paul): PliPlop 3cK als Turm im Normalmodus (Irrtürmer): ohne Formvorschrift auf einem einzelnen Erdwall ohne
+## PliPlop 3cK als Turm im Normalmodus (Irrtürmer): ohne Formvorschrift auf einem einzelnen Erdwall ohne
 ## Nachbarn. Stufe 2 = Pfad wählen, Stufe 3 und 4 verstärken den Pfad.
-## 8.12. (Paul, F2): rollender Kleinturm – steigend teuer (Preis aus pliplop_preis(); beim
+## rollender Kleinturm – steigend teuer (Preis aus pliplop_preis(); beim
 ## Abriss zählt, was dieser gekostet hat). Neue Pfade Kampfgestell (Angriff), Karussell (Truppe kopieren), Breitwalze
 ## (Halten); alte Schlüssel aus Spielständen und Phantomen deutet PLIPLOP_UMDEUTUNG um. Alle Werte Platzhalter.
-## 9.12. (Paul): kein Deckel mehr – der erste kostet KOSTEN_PLIPLOP, jeder weitere doppelt so viel wie der vorige
+## kein Deckel mehr – der erste kostet KOSTEN_PLIPLOP, jeder weitere doppelt so viel wie der vorige
 ## (100 / 200 / 400 / 800 …). Vorher höchstens drei zu 100 / 500 / 1200.
 const KOSTEN_PLIPLOP: int = 100
 const PLIPLOP_MAX := 0                   # 0 = unbegrenzt
 const KOSTEN_PLIPLOP_STUFE: Array[int] = [80, 160, 320]
-## 8.12. (Paul: „übergreifende Upgrades“): neben dem Hauptpfad (bis Stufe 3) ein zweiter Pfad bis Stufe 2 – der dritte
+## Vorgabe Paul: „übergreifende Upgrades“ – neben dem Hauptpfad (bis Stufe 3) ein zweiter Pfad bis Stufe 2 – der dritte
 ## bleibt zu. Der Nebenpfad bringt nur seine Fähigkeit mit (PLIPLOP_TURM.*.neben), keine Grundwerte (Schaden, Takt,
 ## Reichweite und Kanone kommen vom Hauptpfad). Preise Platzhalter.
 const KOSTEN_PLIPLOP_NEBEN: Array[int] = [120, 240]
@@ -1305,20 +1305,20 @@ const PLIPLOP_TURM := {
 }
 
 
-## 8.12. (F2): Pfadname des PliPlop-Turms – alte Schlüssel (Flak, Schockwelle, Nagler) auf die neuen umgedeutet.
+## Pfadname des PliPlop-Turms – alte Schlüssel (Flak, Schockwelle, Nagler) auf die neuen umgedeutet.
 static func pp_pfad(name: String) -> String:
 	return str(PLIPLOP_UMDEUTUNG.get(name, name))
 
 
-## 8.12. (F2): Preis des nächsten PliPlop, wenn schon `zahl` stehen (-1 = keiner mehr erlaubt).
-## 9.12. (Paul): verdoppelt sich je PliPlop auf dem Feld, ohne Obergrenze.
+## Preis des nächsten PliPlop, wenn schon `zahl` stehen (-1 = keiner mehr erlaubt).
+## verdoppelt sich je PliPlop auf dem Feld, ohne Obergrenze.
 static func pliplop_preis(zahl: int) -> int:
 	if PLIPLOP_MAX > 0 and zahl >= PLIPLOP_MAX:
 		return -1
 	return KOSTEN_PLIPLOP << clampi(zahl, 0, 20)
 
 
-## 9.12. (Paul): Darf der laufende Anführer diese Turmart bauen? (Sonde 7: nur Funk- und Heilturm)
+## Darf der laufende Anführer diese Turmart bauen? (Sonde 7: nur Funk- und Heilturm)
 static func turmart_erlaubt(art: String) -> bool:
 	var nur: Array = af("turmarten")
 	return nur.is_empty() or nur.has(art)
@@ -1336,7 +1336,7 @@ static func kosten_pliplop_neben() -> Array[int]:
 	return _af_preise(KOSTEN_PLIPLOP_NEBEN, "preis_turm_stufe")
 
 
-## 20.11. (Nachtrag): Texte zu Stufe 4 aus den Werten (Fabrikmenü, Meldungen, Anführer-Perks).
+## Texte zu Stufe 4 aus den Werten (Fabrikmenü, Meldungen, Anführer-Perks).
 static func turm4_text() -> String:
 	return "+%d %% Schaden, +%s Reichweite, beide Stufe-3-Fähigkeiten" % [roundi((float(TURM_STUFE_4["schaden"]) - 1.0) * 100.0), str(TURM_STUFE_4["reichweite"]).replace(".", ",")]
 
@@ -1351,7 +1351,7 @@ static func setze_anfuehrer(id: String) -> void:
 
 
 ## Wert des laufenden Anführers (sonst Standard).
-## 8.12. (Paul): im Brakk-Mode gelten für alle Helden Brakks Bauregeln (Truppen, Türme, Wälle, Fabriken, Kosten) –
+## im Brakk-Mode gelten für alle Helden Brakks Bauregeln (Truppen, Türme, Wälle, Fabriken, Kosten) –
 ## dort zählt das Helden-Kit, nicht der Bau. main setzt das beim Start des Brakk-Modes (und nimmt es sonst zurück).
 static var bau_wie_brakk := false
 
@@ -1360,19 +1360,19 @@ static func af(schluessel: String) -> Variant:
 	var eigen: Dictionary = {} if bau_wie_brakk else ANFUEHRER_WERTE.get(anfuehrer, {})
 	if eigen.has(schluessel):
 		return eigen[schluessel]
-	# 28.11.: diese beiden Standardwerte darf ein Economy-Modell ändern, darum nicht im konstanten Wörterbuch
+	# diese beiden Standardwerte darf ein Economy-Modell ändern, darum nicht im konstanten Wörterbuch
 	if schluessel == "zins_stufen":
 		return ZINS_STUFEN
 	if schluessel == "startpaket_waelle":
 		return STARTPAKET_WAELLE
-	if schluessel == "nachschub_stellungen":   # 7.12. (Paul 7.12., S1)
+	if schluessel == "nachschub_stellungen":
 		return NACHSCHUB_STELLUNGEN
-	if schluessel == "nachschub_waelle":   # 7.12. (Paul 7.12., I1)
+	if schluessel == "nachschub_waelle":
 		return NACHSCHUB_WAELLE
 	return ANFUEHRER_STANDARD[schluessel]
 
 
-## 7.12. (Paul 7.12., S1): Gratis-Stellungen je Bauphase (Nachschub) – Sonde 7 bekommt keine.
+## Gratis-Stellungen je Bauphase (Nachschub) – Sonde 7 bekommt keine.
 static func nachschub_stellungen() -> int:
 	return int(af("nachschub_stellungen"))
 
@@ -1403,7 +1403,7 @@ static func kosten_fabrik() -> int:
 static func kosten_stufen() -> Array[int]:
 	if fabrik_max_stufe() < 4:
 		return _af_preise(KOSTEN_STUFE, "preis_fabrik_stufe")
-	var mit_4: Array[int] = KOSTEN_STUFE.duplicate()   # 20.11.: Stufe 4 (Elite)
+	var mit_4: Array[int] = KOSTEN_STUFE.duplicate()   # Stufe 4 (Elite)
 	mit_4.append(KOSTEN_STUFE_4)
 	return _af_preise(mit_4, "preis_fabrik_stufe")
 
@@ -1411,7 +1411,7 @@ static func kosten_stufen() -> Array[int]:
 static func kosten_turm_stufen() -> Array[int]:
 	if turm_max_stufe() < 4:
 		return _af_preise(KOSTEN_TURM_STUFE, "preis_turm_stufe")
-	var mit_4: Array[int] = KOSTEN_TURM_STUFE.duplicate()   # 20.11.: Stufe 4 (Wertepaket)
+	var mit_4: Array[int] = KOSTEN_TURM_STUFE.duplicate()   # Stufe 4 (Wertepaket)
 	mit_4.append(KOSTEN_TURM_STUFE_4)
 	return _af_preise(mit_4, "preis_turm_stufe")
 
@@ -1461,14 +1461,14 @@ static func start_leben() -> int:
 	return maxi(1, START_LEBEN + int(af("start_leben")))
 
 
-## 7.12. (Paul 7.12., I1): `brakk_mode` – im Brakk-Mode behält der Irrtürmer sein altes Startpaket (startpaket_waelle_brakk).
+## `brakk_mode` – im Brakk-Mode behält der Irrtürmer sein altes Startpaket (startpaket_waelle_brakk).
 static func startpaket_waelle(brakk_mode: bool = false) -> int:
 	if brakk_mode and not bau_wie_brakk and (ANFUEHRER_WERTE.get(anfuehrer, {}) as Dictionary).has("startpaket_waelle_brakk"):
 		return int(ANFUEHRER_WERTE[anfuehrer]["startpaket_waelle_brakk"])
 	return int(af("startpaket_waelle"))
 
 
-## 7.12. (Paul 7.12., I1): Gratis-Erdwälle je Bauphase (main._nachschub) – Standard aus dem Economy-Modell, Irrtürmer 7.
+## Gratis-Erdwälle je Bauphase (main._nachschub) – Standard aus dem Economy-Modell, Irrtürmer 7.
 static func nachschub_waelle() -> int:
 	return int(af("nachschub_waelle"))
 
@@ -1482,7 +1482,7 @@ static func figur() -> String:
 
 
 # --- Anführer Ego (20.11.) ----------------------------------------------------------------------
-## 20.11.: Schritt 6b – Anführer im Brakk-Mode (Ego-Sicht). Gleicher Wert `anfuehrer` wie im Normalmodus, beim Start des
+## Anführer im Brakk-Mode (Ego-Sicht). Gleicher Wert `anfuehrer` wie im Normalmodus, beim Start des
 ## Brakk-Mode gesetzt. Hier stehen nur die Ego-Daten; Name, Initiale, Farbe und Freischalt-Erfolg kommen aus anfuehrer.gd.
 ## Die Anführer werden nur ausgetauscht: keine Perks aus dem Normalmodus. Ringe sind für alle das Build-System.
 ##   tasten: Taste -> Aktion. Tasten: links, rechts (Maus), Q, E, R, V, X, C, shift, leertaste. Die Steuerung liest
@@ -1498,12 +1498,12 @@ const ANFUEHRER_EGO := {
 			"C": "feld", "shift": "tumble", "leertaste": "sprung"},
 		"kit": ["Zwei Pistolen, Ladestrahl, Lichtsäule", "Lichttreppe, Anker, Rolle, Doppelsprung", "Ring-Signatur: Zeitlupe je Ring"]},
 	"irrtuermer": {"leben": 0.9, "tempo": 1.0,
-		"ab": {"tumble": 2, "hierher": 2, "hack": 3, "ueberladen": 4, "holotor": 6, "cockpit": 7},   # 7.12. (B3): Cockpit statt Aufsatz; 9.12. (Paul): Holotor statt Ringtausch
+		"ab": {"tumble": 2, "hierher": 2, "hack": 3, "ueberladen": 4, "holotor": 6, "cockpit": 7},   # Cockpit statt Aufsatz; 9.12. (Paul): Holotor statt Ringtausch
 		"tasten": {"links": "prellbolzen", "rechts": "hack", "Q": "ueberladen", "E": "treppe", "R": "cockpit", "V": "holotor", "X": "hierher",
 			"C": "feld", "shift": "tumble", "leertaste": "sprung"},
 		"kit": ["Prellbolzen und Hack auf Türme", "Begleitturm PliPlop rollt mit", "Ring-Signatur: zwei Ringsätze (je 4) + Verbund"]},
 	"sonde7": {"leben": 0.8, "tempo": 1.05,
-		"ab": {"schub": 2, "schild": 3, "teleport": 4, "schrot": 5, "schildpistole": 6, "luftschlag": 7},   # 7.12. (B1): Schild ab Stufe 3 wie vorher das Doppel-Lasergewehr
+		"ab": {"schub": 2, "schild": 3, "teleport": 4, "schrot": 5, "schildpistole": 6, "luftschlag": 7},   # Schild ab Stufe 3 wie vorher das Doppel-Lasergewehr
 		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "schildpistole",
 			"C": "feld", "shift": "schub", "leertaste": "schweben"},
 		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)", "Ring-Signatur: Maschinenpistole"]},
@@ -1514,32 +1514,32 @@ const EGO_AKTIONEN := {
 	"zeitlupe": "Zeitlupe", "saeule": "Lichtsäule", "feld": "Ringfeld (Bauphase)", "tumble": "Rolle", "sprung": "Springen",
 	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Zufallsturm)", "holotor": "Holotor",
 	"hierher": "Hierher! / Folgen",
-	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",   # 7.12. (B1)
+	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",
 	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "schub": "Schub", "schweben": "Schweben (halten)",
 }
 ## Reihenfolge der Tasten in Übersicht und Auswahl.
 const EGO_TASTEN: Array[String] = ["links", "rechts", "Q", "E", "R", "V", "X", "C", "shift", "leertaste"]
-## 7.12. (Block B1, Paul 7.12.): Größe der Ego-Bilder je Held (HeldWaffenbild) – Faktor auf den Waffen-Bildpunkt der
+## Größe der Ego-Bilder je Held (HeldWaffenbild) – Faktor auf den Waffen-Bildpunkt der
 ## Ego-Sicht, auf ganze Bildschirmpunkte gerundet. Sonde 7: MP und Schrotflinte groß und wuchtig, etwa so viel Bild wie
 ## Brakks zwei Pistolen zusammen. Platzhalter, Paul stellt nach.
-const EGO_HELD_MASSSTAB := {"sonde7": 0.95, "irrtuermer": 1.2}   # 8.12. (Paul): erst 1,15, dann „zu wuchtig, nimmt zu viel Raum“ – kleiner und tiefer (HeldWaffenbild.BILDER „unten“)
+const EGO_HELD_MASSSTAB := {"sonde7": 0.95, "irrtuermer": 1.2}   # erst 1,15, dann „zu wuchtig, nimmt zu viel Raum“ – kleiner und tiefer (HeldWaffenbild.BILDER „unten“)
 const EGO_TASTEN_NAME := {"links": "Linksklick", "rechts": "Rechtsklick", "shift": "Shift", "leertaste": "Leertaste"}
 
 
-## 20.11.: Irrtürmer – Mauern und Gefährte (scripts/ego_irrtuermer.gd, scripts/pliplop.gd). Felder in Feldern, Zeiten in
+## Irrtürmer – Mauern und Gefährte (scripts/ego_irrtuermer.gd, scripts/pliplop.gd). Felder in Feldern, Zeiten in
 ## Sekunden (Echtzeit). Schaden des Prellbolzens und des PliPlop wächst mit der Stufe wie Brakks (BrakkFortschritt.schaden_faktor).
 const IRRTUERMER := {
-	# 8.12. (Paul): Fingerpistole als Dreischuss – „salve“ Bolzen im Abstand „salve_takt“, dann „takt“ Pause (≈ 30 Schaden/s
+	# Fingerpistole als Dreischuss – „salve“ Bolzen im Abstand „salve_takt“, dann „takt“ Pause (≈ 30 Schaden/s
 	# wie vorher); [Q] Überladen: Dauerfeuer im Takt „dauerfeuer_takt“ (IRRTUERMER.ueberladen), abwechselnd aus beiden Fingern.
-	"bolzen": {"schaden": 10.0, "takt": 0.85, "salve": 3, "salve_takt": 0.08, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # 20.11. (Paul): Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
-		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # 8.12. (Paul, zweiter Blick): wieder das alte Tempo 0,42 s / 13 Schaden (0,6 / 18 fühlte sich zu träge an); platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
+	"bolzen": {"schaden": 10.0, "takt": 0.85, "salve": 3, "salve_takt": 0.08, "tempo": 15.0, "weite": 14.0, "abpraller": 2, "flaeche": 0.6,   # Schaden vorher 16 – Irrtürmer war in den Bot-Partien am stärksten
+		"stoss_naehe": 1.0, "stoss_radius": 1.6, "stoss": 1.2},   # wieder das alte Tempo 0,42 s / 13 Schaden (0,6 / 18 fühlte sich zu träge an); platzt er so nah am PliPlop, stößt er Nahkämpfer im Umkreis so weit weg
 	"hack": {"weite": 4.0, "tempo": 0.6, "mal": 1.0},   # Reichweite, Lauftempo beim Halten, Faktor auf den Schaden des gehackten Schusses
 	"ueberladen": {"sek": 6.0, "abkling": 15.0, "mal": 2.0, "dauerfeuer_takt": 0.13},
-	# 8.12. (Paul): Linksklick halten = geladener Fingerstrahl (Flächen-Laser): ab „ab“ s laden, voll nach „voll“ s;
+	# Linksklick halten = geladener Fingerstrahl (Flächen-Laser): ab „ab“ s laden, voll nach „voll“ s;
 	# Loslassen schießt einen Strahl durch alle Gegner der Linie (Breite „breite“ Felder) mit Explosion am Ende.
 	# Schaden wächst mit der Ladung (mindestens „min“-Anteil). Platzhalter.
 	"fingerstrahl": {"ab": 0.35, "min_laden": 0.2, "voll": 1.1, "min": 0.4, "schaden": 70.0, "breite": 0.45, "weite": 14.0, "flaeche": 1.2, "flaeche_schaden": 40.0, "abkling": 1.0},
-	# 7.12. (Block B3, Paul 7.12.): [R] Cockpit – einmal je Runde ein Zufallsturm (nie zweimal derselbe hintereinander),
+	# [R] Cockpit – einmal je Runde ein Zufallsturm (nie zweimal derselbe hintereinander),
 	# Irrtürmer steigt ein (steht still, dreht frei), „sek“ lang oder bis [R]; danach zerfällt der Turm. ALLES PLATZHALTER.
 	# schutz: % weniger Schaden; augen: Blickhöhe über der normalen (Felder); visier: Sichtfeld −Anteil (Shift);
 	# radar: Weite in Feldern. Schaden je Waffe × BrakkFortschritt.schaden_faktor × Ring-Schaden (wie Bolzen).
@@ -1572,46 +1572,46 @@ const PLIPLOP_PFADE := {
 }
 
 
-## 20.11.: Sonde 7 – Luft und Schützin (scripts/ego_sonde.gd). Felder in Feldern, Zeiten in Sekunden (Echtzeit).
+## Sonde 7 – Luft und Schützin (scripts/ego_sonde.gd). Felder in Feldern, Zeiten in Sekunden (Echtzeit).
 ## Schaden wächst mit der Stufe wie Brakks (BrakkFortschritt.schaden_faktor). Ring-Signatur: der aktive Ring (Mausrad)
 ## wirkt an der Maschinenpistole (Effekt und Schaden des Rings, Schweif in Ringfarbe); gerufene Waffen bekommen vom Ring
 ## nur ihr Geschossbild. Waffen: [Taste] ruft sie mit vollem Magazin, leer löst sie sich auf (dann Cooldown), dieselbe
 ## Taste steckt sie vorzeitig weg (Rest verfällt, Cooldown läuft).
-## 7.12. (Block B1, Paul 7.12.): Linksklick Maschinenpistole (statt Farblaser), Rechtsklick halten Laser auf ein Ziel
+## Linksklick Maschinenpistole (statt Farblaser), Rechtsklick halten Laser auf ein Ziel
 ## (statt Energiebündel/Zielerfassung), E Schild (statt Doppel-Lasergewehr). Neue Zahlen sind Platzhalter.
 const SONDE7 := {
 	"schweben": {"akku": 5.0, "laden": 4.0, "steigen": 2.6, "sinken": 1.4, "hoehe": 3.2, "doppel": 0.3},   # laden: leer → voll am Boden
 	"schub": {"felder": 3.0, "dauer": 0.25, "akku": 1.0, "abkling": 1.2},
-	"teleport": {"weite": 6.0, "abkling": 8.0, "mark_bonus": 1.2},   # 7.12. (B1, Paul 7.12.): mark_bonus – Zielring „markieren“ am Teleport
-	# 20.11. (Paul, Nachtrag): Laser – so viele Sekunden Dauerfeuer bis zur Überhitzung (ab Stufe „spaet_ab“ länger), dann
+	"teleport": {"weite": 6.0, "abkling": 8.0, "mark_bonus": 1.2},   # mark_bonus – Zielring „markieren“ am Teleport
+	# Laser – so viele Sekunden Dauerfeuer bis zur Überhitzung (ab Stufe „spaet_ab“ länger), dann
 	# „pause“ gesperrt; ohne Feuern kühlt es „kuehl“-mal so schnell ab, wie es sich aufheizt. 7.12. (B1): gilt für den Laser rechts.
 	"hitze": {"sek": 6.0, "sek_spaet": 8.0, "spaet_ab": 5, "pause": 1.5, "kuehl": 2.0},
-	# 7.12. (B1): Bezugsschaden der Ring-Wirkungen an Schub und Teleport (früher Schaden des Energiebündels).
+	# Bezugsschaden der Ring-Wirkungen an Schub und Teleport (früher Schaden des Energiebündels).
 	"hand": {"buendel_schaden": 34.0},
-	# 7.12. (Block B1, Paul 7.12.) Platzhalter: Maschinenpistole links – Schaden je Schuss, Takt (s), Streuung (Grad),
+	# Platzhalter: Maschinenpistole links – Schaden je Schuss, Takt (s), Streuung (Grad),
 	# Weite (Felder). Trägt den aktiven Ring (Effekt und „schaden“ der Ringstufe).
-	# 8.12. (Paul): mit Magazin – „magazin“ Schuss, dann „nachladen“ s (leer von selbst, [R] gibt es nicht: R ist der
+	# mit Magazin – „magazin“ Schuss, dann „nachladen“ s (leer von selbst, [R] gibt es nicht: R ist der
 	# Luftschlag). Schaden vorher 8: mit der Ladepause bleibt der Schaden je Sekunde über ein Magazin gleich (≈ 65).
 	"mp": {"schaden": 10.0, "takt": 0.12, "streuung": 1.5, "weite": 14.0, "magazin": 40, "nachladen": 1.4},
-	# 7.12. (Block B1, Paul 7.12.) Platzhalter: Laser rechts (halten) – setzt sich auf den ersten Gegner unter dem
+	# Platzhalter: Laser rechts (halten) – setzt sich auf den ersten Gegner unter dem
 	# Fadenkreuz und folgt ihm, solange er sichtbar ist; Hitze siehe „hitze“.
 	"laser": {"schaden": 7.0, "takt": 0.1, "weite": 12.0},
-	# 7.12. (Block B1, Paul 7.12.) Platzhalter: Schild [E] – Sonde 7 bekommt „sek“ lang einen Schild „selbst“ (fängt
+	# Platzhalter: Schild [E] – Sonde 7 bekommt „sek“ lang einen Schild „selbst“ (fängt
 	# Schaden zuerst ab), eigene Truppen bis „radius“ Felder einen Schild „truppen“; Abklingzeit „abkling“. Ringe:
 	# RING_SPELLS sonde7 „schild“ (Bruch-Blitz: „blitz_schaden“ je Gegner, Bruch-Bremse im Umkreis „bruch_radius“).
 	"schild": {"selbst": 120.0, "truppen": 40.0, "radius": 2.5, "sek": 5.0, "abkling": 14.0, "blitz_schaden": 20.0, "bruch_radius": 2.0},
-	# 8.12. (Paul): Waffen frei wechseln, sobald die Stufe erreicht ist (V Schrotflinte, X Schild und Pistole, dieselbe Taste
+	# Waffen frei wechseln, sobald die Stufe erreicht ist (V Schrotflinte, X Schild und Pistole, dieselbe Taste
 	# nochmal = zurück zur MP); zwischen zwei Wechseln „sek“ Abklingzeit, die neue Waffe hebt sich in „heben“ s und
 	# feuert erst dann. Jede Waffe hat ihr Magazin und lädt leer von selbst nach. Der Luftschlag (R) bleibt die Ulti: einmal je
 	# Runde, ohne Wechselsperre, danach die Waffe von vorher.
 	"wechsel": {"sek": 1.0, "heben": 0.3},
 	"schrot": {"magazin": 8, "schaden": 9.0, "kugeln": 8, "streuung": 14.0, "weite": 4.5, "takt": 0.7, "nachladen": 2.0},
-	# 8.12. (Paul): Schild und Pistole statt Sondengewehr – links ein Energieschild aus dem Arm, rechts eine Handpistole.
+	# Schild und Pistole statt Sondengewehr – links ein Energieschild aus dem Arm, rechts eine Handpistole.
 	# Rechtsklick halten: Schild hoch (fängt „schutz“ % des Schadens ab, solange Energie da ist; Sonde langsamer „tempo“),
 	# Energie lädt „laden“ je s nach „pause“ s ohne Treffer, gebrochen „sperre“ s. Shift: Schildstoß wie der Schildträger –
 	# Gegner im Kegel („weite“ Felder, „winkel“ Grad) nehmen „schaden“, werden „stoss“ Felder zurückgepresst und
 	# „betaeubt“ s festgehalten (Große und Eliten nur Schaden). Platzhalter.
-	# 9.12. (Paul: „Sonde 7 mehr Flächenschaden, die Pistole beim Schildtragen AOE-Kugeln“): jede Kugel platzt am Ziel oder
+	# Vorgabe Paul: „Sonde 7 mehr Flächenschaden, die Pistole beim Schildtragen AOE-Kugeln“ – jede Kugel platzt am Ziel oder
 	# an der Wand in einer kleinen Fläche (flaeche Felder, flaeche_anteil des Schadens an alle anderen darin)
 	"schildpistole": {"magazin": 12, "nachladen": 1.1, "schaden": 16.0, "takt": 0.26, "streuung": 0.8, "weite": 12.0, "flaeche": 0.9, "flaeche_anteil": 0.6,
 		"schild": {"energie": 160.0, "schutz": 70.0, "tempo": 0.6, "laden": 30.0, "pause": 1.2, "sperre": 2.5},
@@ -1620,11 +1620,11 @@ const SONDE7 := {
 	"sondenblick_bonus": 1.25,   # früher Sondengewehr (Rechtsklick): so gesehene Gegner nehmen von Truppen mehr Schaden – ohne Auslöser, bleibt für alte Stände
 }
 ## Welche Taste ruft welche Waffe (Reihenfolge = Anzeige); Belegung steht in ANFUEHRER_EGO.
-const SONDE7_WAFFEN: Array[String] = ["schrot", "schildpistole", "luftschlag"]   # 8.12. (Paul): Schild und Pistole statt Sondengewehr
+const SONDE7_WAFFEN: Array[String] = ["schrot", "schildpistole", "luftschlag"]   # Schild und Pistole statt Sondengewehr
 const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "luftschlag": "Luftschlag"}
 
 
-## 20.11. (Paul, Nachtrag): Ring-Wirkung je Fähigkeit („Spell“) – was der Ring an der Fähigkeit ändert. Es zählt der
+## Ring-Wirkung je Fähigkeit („Spell“) – was der Ring an der Fähigkeit ändert. Es zählt der
 ## aktive Ring beim Auslösen (Irrtürmer: aktiver Ring des Helden, Sonde 7: aktiver Ring). Höchstens eine Wirkung je Ring
 ## und Spell; fehlt ein Ring, hat er an diesem Spell keine Wirkung (lieber nichts als etwas Erzwungenes). Keine Dopplung
 ## mit dem Grundschuss: beim Irrtürmer wirken Markierung, Bremse, Brand und Sprung schon auf jeden Hack-Treffer (über
@@ -1633,7 +1633,7 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ## (Einheiten im Text, {w} = Wert auf der aktuellen Stufe); vorbild: woran es sich orientiert. Auch die Übersicht [I]
 ## liest diese Tabelle.
 const RING_SPELL_JE_STUFE := 0.25
-## 9.12. (Paul): Holotor des Irrtürmers ([V], ersetzt den Ringtausch) – HoloTore. Der aktive Ring der Hand beim Setzen
+## Holotor des Irrtürmers ([V], ersetzt den Ringtausch) – HoloTore. Der aktive Ring der Hand beim Setzen
 ## bestimmt Wirkung und Ziel: „gegner“ (wer durchläuft, bekommt einen Nachteil), „geschoss“ (Bolzen und PliPlop-Schüsse,
 ## die durchfliegen, werden stärker), „verbuendete“ (Irrtürmer, PliPlop, Truppen, die durchlaufen, bekommen einen Vorteil).
 ## Werte auf Ringstufe 1, je Stufe +RING_SPELL_JE_STUFE. Tore blockieren nichts und verschwinden nicht von selbst, nutzen
@@ -1691,7 +1691,7 @@ const RING_SPELLS := {
 			"markierung": {"art": "zielsuche", "wert": 0.0, "text": "Zielsuche: gehackte Schüsse gehen von selbst an den stärksten Gegner in Reichweite.", "vorbild": "Risk of Rain 2 (ATG-Rakete)"},
 		},
 		"ueberladen": {
-			# 9.12. (Paul: Ringvorschlag 2b): Brand und Durchschlag am Dauerfeuer
+			# Brand und Durchschlag am Dauerfeuer
 			"brandfeld": {"art": "brennende_bolzen", "wert": 20.0, "text": "Die Dauerfeuer-Bolzen setzen in Brand ({w} %/s).", "vorbild": "Binding of Isaac (Fire Mind)"},
 			"durchschuss": {"art": "durch_bolzen", "wert": 50.0, "text": "Die Dauerfeuer-Bolzen gehen durch einen Gegner ({w} % Schaden).", "vorbild": "Path of Exile (Pierce)"},
 			"laser": {"art": "hitzestoss", "wert": 200.0, "text": "Zum Schluss stößt der Turm eine Hitzewelle aus: {w} % Bolzenschaden im Umkreis von 1,5 Feldern.", "vorbild": "Hades (Gabe am Ende einer Wirkung)"},
@@ -1710,8 +1710,8 @@ const RING_SPELLS := {
 			"plasmagel": {"art": "ankunft_bremse", "wert": 2.5, "text": "Bei der Ankunft platzt eine Gelpfütze: Gegner im Umkreis von 1,5 Feldern {w} s gebremst.", "vorbild": "Hades (Dionysos)"},
 			"brandfeld": {"art": "ankunft_brand", "wert": 1.0, "text": "Bei der Ankunft brennt der Boden ({w} Feld Umkreis).", "vorbild": "Binding of Isaac (Brandspur)"},
 		},
-		"cockpit": {   # 7.12. (B3): vorher „aufsatz“ – gilt sinngemäß für das Cockpit
-			# 9.12. (Paul: Ringvorschlag 2b): Sprung, Brand, Gel
+		"cockpit": {   # vorher „aufsatz“ – gilt sinngemäß für das Cockpit
+			# Sprung, Brand, Gel
 			"abpraller": {"art": "sprung", "wert": 40.0, "text": "Treffer der Turmwaffen springen einmal weiter ({w} % Schaden).", "vorbild": "Risk of Rain 2 (Ukulele)"},
 			"brandfeld": {"art": "brand", "wert": 1.0, "text": "Mörser und Lanze hinterlassen Brandfelder ({w} Feld Umkreis).", "vorbild": "Worms (Napalm)"},
 			"plasmagel": {"art": "frost_lang", "wert": 100.0, "text": "Frostscheiben bremsen {w} % länger.", "vorbild": "Hades (Demeter)"},
@@ -1723,7 +1723,7 @@ const RING_SPELLS := {
 		},
 	},
 	"sonde7": {
-		# 9.12. (Paul: Ringvorschlag 2b): Düsen (Schweben, Landen)
+		# Düsen (Schweben, Landen)
 		"schweben": {
 			"bollwerk": {"art": "schutz_luft", "wert": 15.0, "text": "In der Luft {w} % weniger Schaden.", "vorbild": "Overwatch (Pharah)"},
 			"brandfeld": {"art": "lande_brand", "wert": 1.0, "text": "Beim Landen brennt der Boden ({w} Feld Umkreis).", "vorbild": "Overwatch (Pharah: Erschütterung)"},
@@ -1742,10 +1742,10 @@ const RING_SPELLS := {
 			"laser": {"art": "hitzestoss", "wert": 150.0, "text": "Der Abflugort explodiert: {w} % von 34 Schaden im Umkreis von 1,5 Feldern.", "vorbild": "Overwatch (Tracer: Rückblende-Bombe)"},
 			"bollwerk": {"art": "schutz_nach", "wert": 40.0, "text": "Nach dem Teleport 2 s {w} % weniger Schaden.", "vorbild": "Hades (Dash-Gabe)"},
 			"feuerteam": {"art": "abkling", "wert": 30.0, "text": "Abklingzeit {w} % kürzer.", "vorbild": "Overwatch-Perks"},
-			# 7.12. (B1, Paul 7.12.): vorher „erfassen“ fürs Doppel-Lasergewehr
+			# vorher „erfassen“ fürs Doppel-Lasergewehr
 			"markierung": {"art": "markieren", "wert": 4.0, "text": "Gegner am Ziel (2 Felder) sind {w} s markiert: +20 % Schaden.", "vorbild": "Overwatch (Soldier: Taktisches Visier)"},
 		},
-		# 7.12. (Block B1, Paul 7.12.): Schild [E] statt Doppel-Lasergewehr – Platzhalter nach Pauls Vorschlag.
+		# Schild [E] statt Doppel-Lasergewehr – Platzhalter nach Pauls Vorschlag.
 		"schild": {
 			"bollwerk": {"art": "schild_plus", "wert": 40.0, "text": "Schild {w} % stärker.", "vorbild": "Overwatch (Zarya: Barriere)"},
 			"plasmagel": {"art": "bruch_bremse", "wert": 2.0, "text": "Bricht der Schild, sind Gegner im Umkreis von 2 Feldern {w} s gebremst.", "vorbild": "Hades (Demeter)"},
@@ -1761,7 +1761,7 @@ const RING_SPELLS := {
 			"laser": {"art": "glut", "wert": 30.0, "text": "Glühende Schrote: Getroffene brennen nach – {w} % des Schadens über 3 s.", "vorbild": "Binding of Isaac (Fire Mind)"},
 			"durchschuss": {"art": "durch", "wert": 50.0, "text": "Kugeln treffen auch den Gegner dahinter ({w} % Schaden).", "vorbild": "Risk of Rain 2 (Durchschlag)"},
 		},
-		# 8.12. (Paul): Schild und Pistole statt Sondengewehr – Pistole, Schild und Schildstoß
+		# Schild und Pistole statt Sondengewehr – Pistole, Schild und Schildstoß
 		"schildpistole": {
 			"plasmagel": {"art": "bremse_treffer", "wert": 1.5, "text": "Pistolentreffer und Schildstoß bremsen {w} s.", "vorbild": "Hades (Demeter)"},
 			"laser": {"art": "glut", "wert": 30.0, "text": "Getroffene glühen nach: {w} % des Schadens über 3 s.", "vorbild": "Binding of Isaac (Fire Mind)"},
@@ -1772,7 +1772,7 @@ const RING_SPELLS := {
 			"markierung": {"art": "markieren", "wert": 4.0, "text": "Vom Schildstoß Getroffene sind {w} s markiert (+20 % Schaden).", "vorbild": "Overwatch (Soldier: Taktisches Visier)"},
 		},
 		"luftschlag": {
-			# 9.12. (Paul: Ringvorschlag 2b): Ziel, Durchschlag, Glutstrahl
+			# Ziel, Durchschlag, Glutstrahl
 			"markierung": {"art": "lenken", "wert": 1.5, "text": "Granaten lenken leicht auf markierte Gegner (bis {w} Felder).", "vorbild": "Risk of Rain 2 (ATG-Rakete)"},
 			"durchschuss": {"art": "durch_wall", "wert": 0.0, "text": "Granaten fliegen durch Erdwälle.", "vorbild": "Worms (Bohrrakete)"},
 			"laser": {"art": "flaeche", "wert": 25.0, "text": "Einschläge {w} % größer.", "vorbild": "Worms (Holy Hand Grenade)"},
@@ -1787,7 +1787,7 @@ const RING_SPELLS := {
 }
 
 
-## 9.12. (Paul: Ringvorschlag freigegeben, „machen wir so“) – 2a: Jeder Ring verändert den Grundangriff des Helden,
+## 2a: Jeder Ring verändert den Grundangriff des Helden,
 ## zusätzlich zu seiner Stufenwirkung auf jeden Treffer (wie Brakks Lichtsäule). Sonde 7: der aktive Ring (MP links,
 ## Laser rechts). Irrtürmer: alle Ringe seines Satzes (Dreischuss, Fingerstrahl), jeder auf seiner höchsten Stufe.
 ## Zahlen auf Ringstufe 1, je Stufe darüber +RING_SPELL_JE_STUFE (außer RING_GRUND_FEST); {schlüssel} im Text = Wert.
@@ -1842,7 +1842,7 @@ static func ring_grund_text(e: Dictionary, stufe: int) -> String:
 	return t
 
 
-## 9.12. (Paul: Ringvorschlag 2c/2d, „auch für Brakk – Prinzip anwenden“): Ringe im Satz wirken zusammen (RingSynergie).
+## Ringe im Satz wirken zusammen (RingSynergie).
 ##  - Familienbonus: zwei Ringe derselben Truppenfamilie (RINGE „truppe“) im Satz → ihre Stufenwirkung +10 %.
 ##  - Signatur: drei Ringe der Familie des Helden → eine eigene Wirkung (einmal je Held).
 ##  - Paare: zwei bestimmte Ringe im Satz, einer davon aktiv → die Paar-Wirkung.
@@ -1946,38 +1946,38 @@ static var grafik_hd := false      # 3D-Ansicht
 static var vollbild := not OS.has_feature("web")   # Vollbild ([F11] oder Startmenü), gespeichert; 21.11.: im Web aus bis zur Nutzergeste
 static var toene := 80              # Kampfgeräusche in Prozent (0 = aus), gespeichert
 static var musik := 40              # Musik in Prozent (0 = aus); 16.11.: Grundlautstärke 60 % leiser, gespeichert
-static var brakk_hud := "konsole"   # 1.12. (Block C4): Brakk-HUD am PC – "konsole" (Layout A) oder "haende" (Layout C), gespeichert
+static var brakk_hud := "konsole"   # Brakk-HUD am PC – "konsole" (Layout A) oder "haende" (Layout C), gespeichert
 static var wand_stil := "tech"     # HD-2D-Mauern: "tech" (Stilprobe), "block" (schlicht) oder "energie" – Taste [M] im Spiel
-static var grafik_gefragt := false # 18.11.: Touchgerät – beim ersten Start einmal nach der Grafik gefragt (HD-2D braucht viel WebGL-Speicher)
+static var grafik_gefragt := false # Touchgerät – beim ersten Start einmal nach der Grafik gefragt (HD-2D braucht viel WebGL-Speicher)
 const EINSTELLUNGEN := "user://einstellungen.cfg"
 const NEU := "res://assets/neu/"
 
 
 static func lade_einstellungen() -> void:
-	experimente_aus()   # 29.11.: Startmenü und neue Partie beginnen mit den alten Regeln (30.11.: der Standard kommt beim Partiestart)
+	experimente_aus()   # Startmenü und neue Partie beginnen mit den alten Regeln (30.11.: der Standard kommt beim Partiestart)
 	var c := ConfigFile.new()
 	if c.load(EINSTELLUNGEN) == OK:
 		grafik = str(c.get_value("grafik", "modus", "hd"))
-		wand_stil = "tech"   # 01.12. (Block A1): Mauerstil fest Tech-Mauer, die gespeicherte Wahl gilt nicht mehr
+		wand_stil = "tech"   # Mauerstil fest Tech-Mauer, die gespeicherte Wahl gilt nicht mehr
 		grafik_gefragt = bool(c.get_value("grafik", "touch_gefragt", false))
 		karte_gross = bool(c.get_value("karte", "gross", true))
 		karte_name = str(c.get_value("karte", "name", "paulland"))
-		if not OS.has_feature("web"):   # 21.11.: Web – Vollbild nur per Nutzergeste (Knopf/Taste), nie beim Laden
+		if not OS.has_feature("web"):   # Web – Vollbild nur per Nutzergeste (Knopf/Taste), nie beim Laden
 			vollbild = bool(c.get_value("grafik", "vollbild", true))
 		musik = clampi(int(c.get_value("ton", "musik_prozent", 40)), 0, 100)
 		toene = clampi(int(c.get_value("ton", "effekte_prozent", 80)), 0, 100)
-		brakk_hud = "haende" if str(c.get_value("brakk", "hud", "konsole")) == "haende" else "konsole"   # 1.12. (Block C4)
+		brakk_hud = "haende" if str(c.get_value("brakk", "hud", "konsole")) == "haende" else "konsole"
 	if OS.get_environment("TD_KARTE") != "":
 		karte_gross = OS.get_environment("TD_KARTE") == "gross"   # für Testläufe: normal oder gross
 	if OS.get_environment("TD_KARTE_NAME") != "":
 		karte_name = OS.get_environment("TD_KARTE_NAME")   # für Testläufe: paulland, felsenpass …
 	if OS.get_environment("TD_MODELL") != "":
-		lade_modell(OS.get_environment("TD_MODELL"))   # 28.11.: Economy-Modell fürs Balance-Labor (vor der Karte: Startgeld)
+		lade_modell(OS.get_environment("TD_MODELL"))   # Economy-Modell fürs Balance-Labor (vor der Karte: Startgeld)
 	if OS.get_environment("TD_STUFEN") != "":
-		stufen_vorgabe = stufen_liste(OS.get_environment("TD_STUFEN"))   # 29.11.: Balance-Labor, Option stufen=
-		stufen_vorgabe_gesetzt = true   # 30.11.: auch „keine“ = Stufen v2 aus
+		stufen_vorgabe = stufen_liste(OS.get_environment("TD_STUFEN"))   # Balance-Labor, Option stufen=
+		stufen_vorgabe_gesetzt = true   # auch „keine“ = Stufen v2 aus
 	setze_karte(karte_gross)
-	# 18.11.: Die große Karte kommt aus karten/<name>.json (Hauptkarte PaulLand); fehlt die Datei, gilt PaulLand.
+	# Die große Karte kommt aus karten/<name>.json (Hauptkarte PaulLand); fehlt die Datei, gilt PaulLand.
 	if karte_gross and not lade_karte(karte_name):
 		lade_karte("paulland")
 	if OS.get_environment("TD_GRAFIK") != "":
@@ -1991,7 +1991,7 @@ static func setze_vollbild(an: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if an else DisplayServer.WINDOW_MODE_WINDOWED)
-	# 21.11.: Web – Keyboard Lock (nur Chrome/Edge): ein kurzes Esc geht ans Spiel, erst langes Halten verlässt das Vollbild.
+	# Web – Keyboard Lock (nur Chrome/Edge): ein kurzes Esc geht ans Spiel, erst langes Halten verlässt das Vollbild.
 	# Nur nach einer Nutzergeste aufrufen (Knopf, Taste, Klick auf „Klicken zum Fortsetzen“) – nie beim Laden.
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("if (navigator.keyboard && navigator.keyboard.lock) { %s }" % \
@@ -2015,7 +2015,7 @@ static func speichere_einstellungen() -> void:
 	c.set_value("grafik", "vollbild", vollbild)
 	c.set_value("ton", "musik_prozent", musik)
 	c.set_value("ton", "effekte_prozent", toene)
-	c.set_value("brakk", "hud", brakk_hud)   # 1.12. (Block C4)
+	c.set_value("brakk", "hud", brakk_hud)
 	c.save(EINSTELLUNGEN)
 
 
@@ -2023,13 +2023,13 @@ static func speichere_einstellungen() -> void:
 ## Groß: dieselbe Anordnung, Zeilen ×13/9 gestreckt (HQ in der Mitte der Zone), Bereiche und Basis nach rechts mitgewachsen.
 static func setze_karte(gross: bool) -> void:
 	karte_gross = gross
-	GELAENDE = {}   # 18.11.: Gelände und vorgebaute Mauern kommen nur aus einer Karten-Datei (lade_karte)
+	GELAENDE = {}   # Gelände und vorgebaute Mauern kommen nur aus einer Karten-Datei (lade_karte)
 	BODEN = {}
 	MAUERN = []
 	MAUERN_FEST = []
 	KARTE_BASIS_FEST = false
 	KARTE_CP_FEST = false
-	_setze_regeln({})   # 18.11.: Standardregeln (Budget, Leben, 20 Runden), keine eigenen Wellen, nichts vorgebaut
+	_setze_regeln({})   # Standardregeln (Budget, Leben, 20 Runden), keine eigenen Wellen, nichts vorgebaut
 	if not gross:
 		SPALTEN = 20
 		ZEILEN = 10
@@ -2039,7 +2039,7 @@ static func setze_karte(gross: bool) -> void:
 		ZONENBAUTEN = _zonenbauten([2, 7, 7, 2, 2, 5, 7])
 		SCHLEUDER_PLAETZE = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3), Vector2i(1, 6), Vector2i(1, 7), Vector2i(1, 8), Vector2i(1, 9)]
 		AUSGAENGE = {"": Vector2i(0, 4), "oben": Vector2i(1, 1), "unten": Vector2i(1, 8)}
-		BASIS_ZELLE = Vector2i(18, 5)   # 16.11.: Basis 3×2 Felder, darum eine Spalte nach innen (vorher 19)
+		BASIS_ZELLE = Vector2i(18, 5)   # Basis 3×2 Felder, darum eine Spalte nach innen (vorher 19)
 		CHECKPOINT_BEREICHE = [Rect2i(4, 1, 7, 8), Rect2i(8, 1, 8, 8)]
 		CHECKPOINTS = [Vector2i(6, 4), Vector2i(13, 5)]
 		return
@@ -2053,16 +2053,16 @@ static func setze_karte(gross: bool) -> void:
 		Vector2i(1, 9), Vector2i(1, 10), Vector2i(1, 11), Vector2i(1, 12), Vector2i(1, 13)]
 	AUSGAENGE = {"": Vector2i(0, 6), "oben": Vector2i(1, 1), "unten": Vector2i(1, 12)}
 	BASIS_ZELLE = Vector2i(26, 7)
-	CHECKPOINT_BEREICHE = [Rect2i(6, 1, 9, 12), Rect2i(12, 1, 11, 12)]   # 17.11.: größer und überlappend
+	CHECKPOINT_BEREICHE = [Rect2i(6, 1, 9, 12), Rect2i(12, 1, 11, 12)]   # größer und überlappend
 	CHECKPOINTS = [Vector2i(8, 6), Vector2i(18, 7)]
 
 
 ## Zonenbauten mit den Zeilen `zeilen` (Reihenfolge wie in der Liste oben, Spalten und Wellen bleiben).
-## 18.11.: Karten als Daten. Eine Karte = karten/<name>.json mit Größe, HQ, Zonenbauten, Schleuderplätzen, Ausgängen
+## Karten als Daten. Eine Karte = karten/<name>.json mit Größe, HQ, Zonenbauten, Schleuderplätzen, Ausgängen
 ## (Phantom-Modus), Basis, Checkpoint-Bereichen, Gelände (Fels, Wasser) und vorgebauten Erdwällen.
 ## „paulland“ ist die Hauptkarte (dieselben Werte wie setze_karte(true)); nur auf ihr gibt es Phantome und Rangliste.
 const KARTEN: Array[String] = ["paulland", "felsenpass"]
-## 20.11. (Schritt 5): mitgelieferte Szenarien (karten/<name>.json) – Spielen → Szenarien, im Editor „Neu aus Vorlage“.
+## mitgelieferte Szenarien (karten/<name>.json) – Spielen → Szenarien, im Editor „Neu aus Vorlage“.
 ## Zählen nicht für Rangliste und Phantome (wie jede Karte außer PaulLand).
 const SZENARIEN: Array[String] = ["szenario_belagert", "szenario_zange", "szenario_alarmstart", "szenario_letzter_posten", "szenario_rueckeroberung"]
 static var karte_name := "paulland"
@@ -2071,17 +2071,17 @@ static var KARTE_BASIS_FEST := false        # Basis immer auf BASIS_ZELLE statt 
 static var KARTE_CP_FEST := false           # Checkpoints immer auf CHECKPOINTS statt zufällig
 static var GELAENDE: Dictionary = {}        # Feld -> "fels" (versperrt Weg, Bauen und Sicht) / "wasser" (Weg und Bauen)
 static var MAUERN: Array[Vector2i] = []     # vorgebaute Erdwälle: ausbaubar, nicht abreißbar
-## 20.11.: Eingänge (Karten-Datei „eingaenge“, 0–2 Randfelder, auch oben/unten/rechts): Gegner kommen nur dort heraus und
+## Eingänge (Karten-Datei „eingaenge“, 0–2 Randfelder, auch oben/unten/rechts): Gegner kommen nur dort heraus und
 ## teilen sich auf. Leer = wie bisher verteilt aus der ganzen Zone (PaulLand). Ein eingenommener Checkpoint geht weiter vor.
 const EINGAENGE_MAX: int = 2
 static var EINGAENGE: Array[Vector2i] = []
-## 20.11. (Schritt 5b, Zange): zweite Gegnerzone (Rechteck in Feldern, leer = keine) und ihre Ausgänge. Aus ihr kommt je Trupp
+## zweite Gegnerzone (Rechteck in Feldern, leer = keine) und ihre Ausgänge. Aus ihr kommt je Trupp
 ## die zweite Hälfte; sie läuft nur über Checkpoint 2, die Hälfte aus der linken Zone nur über Checkpoint 1.
 static var ZONE2 := Rect2i()
 static var ZONE2_AUSGAENGE: Array[Vector2i] = []
 static var MAUERN_FEST: Array[Vector2i] = []   # fertige Mauer für die Herausforderung „Mauern fest“
 
-## 18.11. (Etappe 2): Gelände mit Wirkung – begehbar, aber mit Regeln (nur auf eigenen Karten aus dem Szenario-Editor).
+## Gelände mit Wirkung – begehbar, aber mit Regeln (nur auf eigenen Karten aus dem Szenario-Editor).
 ## In der Karten-Datei je Art eine Liste von Feldern (Schlüssel wie in BODEN_ARTEN). Gilt auch für Brakk (18.11.).
 const BODEN_ARTEN: Array[String] = ["anhoehe", "sumpf", "bruecke", "ruine", "wald", "erz", "eis", "minen"]
 const BODEN_NAMEN := {"anhoehe": "Anhöhe", "sumpf": "Sumpf", "bruecke": "Brücke", "ruine": "Ruine", "wald": "Wald", "erz": "Erzader", "eis": "Eis", "minen": "Minenfeld"}
@@ -2098,14 +2098,14 @@ const MINE_SCHADEN: float = 40.0      # Minenfeld: der erste Gegner darauf nimmt
 static var BODEN: Dictionary = {}     # Feld -> Art aus BODEN_ARTEN
 
 
-## 18.11.: Herausforderungen (Startmenü → Herausforderungen). Zählen nicht für Rangliste und Phantome.
+## Herausforderungen (Startmenü → Herausforderungen). Zählen nicht für Rangliste und Phantome.
 ## [Schlüssel, Name, Beschreibung] – "" = keine. Die gewählte steht in `herausforderung` (nicht gespeichert).
 const HERAUSFORDERUNGEN: Array = [
 	["", "keine", "normale Regeln"],
 	["keine_fabriken", "Keine Fabriken", "Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort."],
 	["doppelt", "Doppelte Gegner, doppeltes Geld", "Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt."],
 	["mauern_fest", "Mauern fest", "Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen."],
-	["elitewellen", "Elitewellen", "Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."],   # 9.12. (Paul)
+	["elitewellen", "Elitewellen", "Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."],
 ]
 static var herausforderung := ""
 
@@ -2272,7 +2272,7 @@ static func herausforderung_text(schluessel: String) -> String:
 	return ""
 
 
-## 20.11. (Zange): liegt das Feld in der zweiten Gegnerzone?
+## liegt das Feld in der zweiten Gegnerzone?
 static func in_zone2(z: Vector2i) -> bool:
 	return ZONE2.size != Vector2i.ZERO and ZONE2.has_point(z)
 
@@ -2281,12 +2281,12 @@ static func ist_hauptkarte() -> bool:
 	return karte_gross and karte_name == "paulland"
 
 
-## 18.11.: Eigene Karten aus dem Szenario-Editor liegen in user://karten/<name>.json (Name beginnt mit "eigen_",
+## Eigene Karten aus dem Szenario-Editor liegen in user://karten/<name>.json (Name beginnt mit "eigen_",
 ## damit er nie mit einer mitgelieferten Karte zusammenfällt).
 const EIGENE_KARTEN := "user://karten/"
 static var KARTE_REGELN: Dictionary = {}    # Regelpaket der Karte (siehe _setze_regeln); leer = Standard
 static var KARTE_WELLEN: Dictionary = {}    # eigene Wellen: Runde (int) -> Trupps im Format von WELLEN
-## 20.11. (Schritt 5b): Wellen eines Szenarios aus dem Wellenpool: Runde (int) -> {"plan": Nummer in WELLEN, "name", "ansage",
+## Wellen eines Szenarios aus dem Wellenpool: Runde (int) -> {"plan": Nummer in WELLEN, "name", "ansage",
 ## "leben" (Leben-Faktor)}. Die Gegner kommen dann wie im normalen Spiel (verteilt), nicht geschlossen wie bei eigenen Wellen.
 static var KARTE_PLAN_WELLEN: Dictionary = {}
 static var KARTE_STAND: Dictionary = {}     # vorgebaute Türme/Fabriken im Format von Phantom._stand (leer = nichts)
@@ -2367,7 +2367,7 @@ static func lade_karte(name: String) -> bool:
 	return true
 
 
-## 18.11.: Stellt alle Kartenwerte aus einem Karten-Wörterbuch ein (Datei oder Entwurf im Szenario-Editor).
+## Stellt alle Kartenwerte aus einem Karten-Wörterbuch ein (Datei oder Entwurf im Szenario-Editor).
 static func uebernimm_karte(name: String, k: Dictionary) -> void:
 	karte_name = name
 	KARTE_TITEL = str(k.get("name", name))
@@ -2393,13 +2393,13 @@ static func uebernimm_karte(name: String, k: Dictionary) -> void:
 	for art: String in ["fels", "wasser"]:
 		for z: Vector2i in _felder(k.get(art, [])):
 			GELAENDE[z] = art
-	EINGAENGE = _felder(k.get("eingaenge", []))   # 20.11.: Eingänge der Gegner (leer = aus der ganzen Zone wie bisher)
+	EINGAENGE = _felder(k.get("eingaenge", []))   # Eingänge der Gegner (leer = aus der ganzen Zone wie bisher)
 	ZONE2 = Rect2i()
 	ZONE2_AUSGAENGE = []
 	var z2: Variant = k.get("zone2", {})
 	if z2 is Dictionary and ((z2 as Dictionary).get("rechteck", []) as Array).size() == 4:
 		var r: Array = (z2 as Dictionary)["rechteck"]
-		ZONE2 = Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3]))   # 20.11. (Zange): zweite Gegnerzone
+		ZONE2 = Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3]))   # zweite Gegnerzone
 		ZONE2_AUSGAENGE = _felder((z2 as Dictionary).get("ausgaenge", []))
 		if ZONE2_AUSGAENGE.is_empty():
 			ZONE2_AUSGAENGE = [ZONE2.position]
@@ -2412,7 +2412,7 @@ static func uebernimm_karte(name: String, k: Dictionary) -> void:
 				BODEN[z] = art
 
 
-## 18.11.: Regelpaket einer Karte (Szenario-Editor). `k` = ganze Karte; fehlt "regeln", gilt alles wie gewohnt.
+## Regelpaket einer Karte (Szenario-Editor). `k` = ganze Karte; fehlt "regeln", gilt alles wie gewohnt.
 ## regeln: {"start_budget", "start_leben", "runden" (10/15/20), "bauten" {Name: false = gesperrt}, "herausforderung", "einfuehrung"}
 ## wellen: {"<Runde>": [Trupps wie in WELLEN]}, stand: vorgebaute Türme/Fabriken im Format von Phantom._stand.
 static func _setze_regeln(k: Dictionary) -> void:
@@ -2422,7 +2422,7 @@ static func _setze_regeln(k: Dictionary) -> void:
 	START_LEBEN = clampi(int(KARTE_REGELN.get("start_leben", STANDARD_LEBEN)), 1, 999)
 	LETZTE_RUNDE = clampi(int(KARTE_REGELN.get("runden", STANDARD_RUNDEN)), 2, STANDARD_RUNDEN)
 	if ziel() == "endlos":
-		LETZTE_RUNDE = ENDLOS_RUNDEN   # 18.11.: endlos – es gibt keine letzte Runde
+		LETZTE_RUNDE = ENDLOS_RUNDEN   # endlos – es gibt keine letzte Runde
 	KARTE_WELLEN = {}
 	KARTE_PLAN_WELLEN = {}
 	var w: Variant = k.get("wellen", {})
@@ -2431,7 +2431,7 @@ static func _setze_regeln(k: Dictionary) -> void:
 			if w[nr] is Array and not (w[nr] as Array).is_empty():
 				KARTE_WELLEN[int(nr)] = (w[nr] as Array).duplicate(true)
 			elif w[nr] is Dictionary and WELLEN.has(int((w[nr] as Dictionary).get("plan", 0))):
-				KARTE_PLAN_WELLEN[int(nr)] = (w[nr] as Dictionary).duplicate(true)   # 20.11.: Welle aus dem Pool
+				KARTE_PLAN_WELLEN[int(nr)] = (w[nr] as Dictionary).duplicate(true)   # Welle aus dem Pool
 	var s: Variant = k.get("stand", {})
 	KARTE_STAND = (s as Dictionary).duplicate(true) if s is Dictionary else {}
 
@@ -2442,7 +2442,7 @@ static func baut_erlaubt(name: String) -> bool:
 	return not (b is Dictionary) or bool((b as Dictionary).get(name, true))
 
 
-## 18.11.: Grundgerüst einer neuen Karte der Größe spalten×zeilen für den Szenario-Editor: Zone (HQ, Zonenbauten,
+## Grundgerüst einer neuen Karte der Größe spalten×zeilen für den Szenario-Editor: Zone (HQ, Zonenbauten,
 ## Schleuderplätze, Ausgänge), Basis und Checkpoint-Bereiche aus der Größe berechnet. Bei 28×14 genau wie PaulLand.
 static func karten_vorlage(spalten: int, zeilen: int) -> Dictionary:
 	var mitte := floori(zeilen / 2.0) - 1                    # 14 -> 6, 10 -> 4, 16 -> 7
@@ -2481,7 +2481,7 @@ static func _laser_ab() -> int:
 	return LETZTE_RUNDE if ziel() == "gegenangriff" else ENDLOS_RUNDEN + 1
 
 
-## 18.11. (Stufe 2): Spielziel eines Szenarios (Regelpaket „ziel“). [Schlüssel, Name, Erklärung]
+## Spielziel eines Szenarios (Regelpaket „ziel“). [Schlüssel, Name, Erklärung]
 const ZIELE: Array = [
 	["gegenangriff", "Gegenangriff", "Standard: In der letzten Runde fällt der Schild – das HQ des Gegners muss fallen."],
 	["ueberleben", "Überleben", "Übersteh alle Runden – nach der letzten ist die Partie gewonnen (kein Gegenangriff)."],
@@ -2510,11 +2510,11 @@ static func ziel_text(schluessel: String) -> String:
 	return ""
 
 
-## 20.11. (Schritt 5): Startlage und Modus aus dem Regelpaket (fehlt ein Schlüssel, gilt das Gewohnte).
+## Startlage und Modus aus dem Regelpaket (fehlt ein Schlüssel, gilt das Gewohnte).
 ## regeln: {"modus": "normal"/"brakk", "einkommen": true/false, "mauer_leben": Prozent der vorgebauten Erdwälle,
 ##          "cp_feind": beide Checkpoints schon beim Gegner, "sofort": die erste Welle läuft gleich los}
 const MODI: Array = [["normal", "Normal"], ["brakk", "Brakk-Ego"]]
-## 20.11. (Schritt 5b, Alarmstart): nur die vollen, gut ausgebauten Formationen aus [H] (Nachschlag.PLAENE_GROSS)
+## nur die vollen, gut ausgebauten Formationen aus [H] (Nachschlag.PLAENE_GROSS)
 const ALARM_FORMATIONEN: Array[String] = ["2-kamm", "3-zitadelle", "7-kamm-mit-kern", "8-riegel-und-schlauch", "9-dicker-schlauch"]
 const ALARM_TRUPPEN: Array[String] = ["technogunner", "scharfschuetze", "plasmawerfer"]   # Fabriken reihum spezialisiert
 const STELLUNG_ABDECKUNG: float = 3.5   # so weit (Felder) zählt ein Wegfeld zur Abdeckung einer Stellung (Wahl der Felder)
@@ -2533,7 +2533,7 @@ static func bauzeit() -> int:
 	return maxi(0, int(KARTE_REGELN.get("bauzeit", 0)))
 
 
-## 18.11. (Stufe 1): Werte-Mods einer eigenen Karte (Regelpaket „mods“). Nur diese Schlüssel, je
+## Werte-Mods einer eigenen Karte (Regelpaket „mods“). Nur diese Schlüssel, je
 ## [Schlüssel, Name, Art ("%" = Prozent, "+" = dazu), Standard, kleinster, größter, Schritt]. Fehlt einer, gilt der Standard.
 const MODS: Array = [
 	["gegner_leben", "Gegner: Leben", "%", 100.0, 25.0, 400.0, 10.0],
@@ -2600,7 +2600,7 @@ static func _felder(liste: Array) -> Array[Vector2i]:
 
 
 static func _zonenbauten(zeilen: Array) -> Array:
-	var vorlage := [["schleuder", 1, 5], ["schleuder", 1, 8], ["wurf", 0, 10], ["wurf", 0, 14], ["laser", 2, _laser_ab()], ["laser", 2, _laser_ab()], ["laser", 2, _laser_ab()]]   # 18.11.: Laser in der letzten Runde der Karte
+	var vorlage := [["schleuder", 1, 5], ["schleuder", 1, 8], ["wurf", 0, 10], ["wurf", 0, 14], ["laser", 2, _laser_ab()], ["laser", 2, _laser_ab()], ["laser", 2, _laser_ab()]]   # Laser in der letzten Runde der Karte
 	var liste: Array = []
 	for i in vorlage.size():
 		liste.append({"art": vorlage[i][0], "zelle": Vector2i(vorlage[i][1], zeilen[i]), "ab_welle": vorlage[i][2]})
@@ -2621,11 +2621,11 @@ const NEU_BLAETTER := {
 	"res://assets/sprites/sanitaeter.png": {"blatt": "res://assets/neu/gegner/sani.png", "zelle": 36},
 	"res://assets/sprites/schwarmgeist.webp": {"blatt": "res://assets/neu/gegner/schwarm.png", "zelle": 40},
 	"res://assets/sprites/schleuder.webp": {"blatt": "res://assets/neu/gegner/schleuder.png", "zelle": 40},
-	"res://assets/sprites/laser.webp": {"blatt": "res://assets/neu/gegner/laser.png", "zelle": 40},   # 02.12. (UI Block O)
+	"res://assets/sprites/laser.webp": {"blatt": "res://assets/neu/gegner/laser.png", "zelle": 40},
 	"res://assets/sprites/brakk_klein.png": {"blatt": "res://assets/neu/truppen/brakk.png", "zelle": 48, "bilder": [9, 8, 17]},
 	"res://assets/sprites/batterie.png": {"blatt": "res://assets/neu/batterie/bat_0.png", "zelle": 48},
 }
-const NEU_WURF := "res://assets/neu/gegner/wurf.png"   # 02.12. (O4): eigenes Blatt der Wurf-Schleuder, Raster wie die Stein-Schleuder
+const NEU_WURF := "res://assets/neu/gegner/wurf.png"   # eigenes Blatt der Wurf-Schleuder, Raster wie die Stein-Schleuder
 const NEU_TRUPPEN := {"technogunner": "gun", "scharfschuetze": "sni", "plasmawerfer": "pla"}
 const NEU_STUFE_3 := {"bollwerk": "gun_bollwerk", "feuerteam": "gun_feuerteam", "minigun": "gun_minigun",
 	"durchschuss": "sni_durchschuss", "laser": "sni_laser", "markierung": "sni_markierung",
@@ -2674,7 +2674,7 @@ static func grafik_einheit(d: Dictionary, typ: String, stufe: int) -> Dictionary
 	n["zelle"] = 48
 	n["bilder"] = [1, 8, 9]
 	n["schuss_bilder"] = NEU_SCHUSS_VARIANTE.get(variante, NEU_SCHUSS_BILDER[kurz])
-	TruppenGrafik.einheit(n, stufe)   # 30.11.: Blatt je Stufe-2-Wahl, Kennfarbe der Stufe 3 (nur mit wahl2)
+	TruppenGrafik.einheit(n, stufe)   # Blatt je Stufe-2-Wahl, Kennfarbe der Stufe 3 (nur mit wahl2)
 	return n
 
 
@@ -2688,14 +2688,14 @@ const EINHEITEN := {
 		"zelle": 48,                # Pixel je Bild im Blatt
 		"bilder": [4, 8, 9],        # Bilder je Zeile
 		"angriff_dauer": 1.4,       # Sekunden (wird auf die Abklingzeit gekürzt)
-		"schuss_bilder": [1, 7],    # 15.11.: Feuerstoß mit zwei Mündungsblitzen – in diesen Bildern fällt je ein Treffer
+		"schuss_bilder": [1, 7],    # Feuerstoß mit zwei Mündungsblitzen – in diesen Bildern fällt je ein Treffer
 		"massstab": 2.0,
 		"schussfarbe": "7fe0ff",
 		"leben": 75.0,   # Patch 16.11.: vorher 60.0
 		"tempo": 1.6,
 		"reichweite": 3.0,
 		"schaden": 9.3,             # je Treffer; 15.11.: vorher 8 alle 0,6 s – jetzt 2 Treffer alle 1,4 s (gleicher Schaden je Sekunde)
-		"abklingzeit": 1.4,         # 15.11.: vorher 0,6 – die Animation kam nicht hinterher
+		"abklingzeit": 1.4,         # vorher 0,6 – die Animation kam nicht hinterher
 	},
 	"plasmawerfer": {
 		"name": "Plasmawerfer",
@@ -2703,7 +2703,7 @@ const EINHEITEN := {
 		"zelle": 48,
 		"bilder": [4, 8, 9],
 		"angriff_dauer": 1.4,
-		"schuss_bilder": [1, 6],    # 15.11.: zwei Plasmaschüsse je Angriff, wie in der Animation
+		"schuss_bilder": [1, 6],    # zwei Plasmaschüsse je Angriff, wie in der Animation
 		"massstab": 2.0,
 		"schussfarbe": "ff8ad8",
 		"leben": 85.0,   # Patch 16.11.: vorher 70.0
@@ -2736,7 +2736,7 @@ const EINHEITEN := {
 		"zelle": 48,
 		"bilder": [4, 8, 9],
 		"angriff_dauer": 1.4,
-		"schuss_bilder": [3],       # 15.11.: der Treffer fällt mit dem Strahl, nicht schon beim Anlegen
+		"schuss_bilder": [3],       # der Treffer fällt mit dem Strahl, nicht schon beim Anlegen
 		"massstab": 2.0,
 		"schussfarbe": "9dff8a",
 		"leben": 65.0,   # Patch 17.11.: vorher 55 (16.11.: 40)
@@ -2814,11 +2814,11 @@ const GEGNER := {
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 8,
 	},
 	"belagerung": {
-		"name": "Belagerungsturm", "kurz": "Bel.-Turm", "art": "entert Wälle", "rolle": "belagerung", "fernkampf": false, "gross": true,   # 19.11.: großer Gegner (Tumble-Schuss, Doppellanze)
+		"name": "Belagerungsturm", "kurz": "Bel.-Turm", "art": "entert Wälle", "rolle": "belagerung", "fernkampf": false, "gross": true,   # großer Gegner (Tumble-Schuss, Doppellanze)
 		"blatt": "res://assets/sprites/belagerungsturm.webp", "zelle": 64, "bilder": [9, 13, 17], "angriff_dauer": 2.6, "massstab": 1.4,
 		"panzerung": 4.0, "leben": 450.0, "tempo": 0.6, "reichweite": 0.0, "schaden": 0.0, "abklingzeit": 1.0,
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 15,
-		# 25.11. (Paul, N6): Phase 2 „Vorstoß“ – ausgebrannt rückt er im Nahkampf vor (Werte stimmt Paul nach)
+		# Phase 2 „Vorstoß“ – ausgebrannt rückt er im Nahkampf vor (Werte stimmt Paul nach)
 		"vorstoss_schaden": 18.0, "vorstoss_abklingzeit": 1.4, "vorstoss_reichweite": 1.1,
 	},
 	"enterer": {
@@ -2836,11 +2836,11 @@ const GEGNER := {
 	"sani": {
 		"name": "Sanitäter", "kurz": "Sani", "art": "heilt Gegner", "rolle": "sani", "fernkampf": false,
 		"blatt": "res://assets/sprites/sanitaeter.png", "zelle": 48, "bilder": [9, 13, 17], "angriff_dauer": 1.2, "massstab": 1.3,
-		"leben": 70.0, "tempo": 0.9, "reichweite": 2.5, "schaden": 0.0, "abklingzeit": 1.5, "heilung": 8.0,   # 3.12. (Paul): Tempo 1,1 → 0,9, er hält sich hinter der Spitze (gegner.gd _sani_bremse)
+		"leben": 70.0, "tempo": 0.9, "reichweite": 2.5, "schaden": 0.0, "abklingzeit": 1.5, "heilung": 8.0,   # Tempo 1,1 → 0,9, er hält sich hinter der Spitze (gegner.gd _sani_bremse)
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 10,
 	},
 	"schwarm": {
-		"name": "Schwarmgeist", "kurz": "Schwarm", "art": "zerfällt in Drohnen", "rolle": "schwarm", "fernkampf": false, "gross": true,   # 19.11.: großer Gegner – die Einheit mit der Krone
+		"name": "Schwarmgeist", "kurz": "Schwarm", "art": "zerfällt in Drohnen", "rolle": "schwarm", "fernkampf": false, "gross": true,   # großer Gegner – die Einheit mit der Krone
 		"blatt": "res://assets/sprites/schwarmgeist.webp", "zelle": 64, "bilder": [9, 13, 17], "angriff_dauer": 2.0, "massstab": 1.1,
 		"panzerung": 3.0, "leben": 270.0, "tempo": 0.8, "reichweite": 1.1, "schaden": 14.0, "abklingzeit": 1.2, "zerfall": 3,   # vorher 200 (14.11.)
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 12,
@@ -2860,10 +2860,10 @@ const KOMMANDANT := {
 	"kletter_abklingzeit": 3.0,
 	"cp_faktor": 4.0,             # holt verlorene Checkpoints so viel schneller zurück
 }
-## 25.11. (Paul): Klone jede Runde waren zu stark. Nach dem Einsatz der Klonmaschine ist sie erst in der dritten Runde
+## Klone jede Runde waren zu stark. Nach dem Einsatz der Klonmaschine ist sie erst in der dritten Runde
 ## danach wieder frei (in Runde 5 benutzt → ab Runde 8). Nur außerhalb des Brakk-Modes; dort wie bisher jede Runde.
 const KLON_ABKLINGZEIT_RUNDEN: int = 3
-## 7.12. (Paul 7.12., Block F1): Figuren von Sonde 7 und Irrtürmer auf Slot [8] im Normalmodus (Sandbox, Phantom-
+## Figuren von Sonde 7 und Irrtürmer auf Slot [8] im Normalmodus (Sandbox, Phantom-
 ## Verteidigung). Grundverhalten wie Brakk (Kommandant), die Fähigkeiten stecken in scripts/figur_sonde.gd bzw.
 ## scripts/figur_irrtuermer.gd. ALLE ZAHLEN SIND PLATZHALTER (Paul 7.12.). Felder in Feldern, Zeiten in Spielsekunden.
 ## Blatt: assets/neu/anfuehrer/<figur>.png (werkzeuge/figurblatt.gd), Zelle 56, Zeilen Stehen, Laufen, Angriff, Q, E, R.
@@ -2888,7 +2888,7 @@ const FIGUR_IRRTUERMER := {
 	"e": {"abkling": 6.0},   # PliPlop rufen und abstellen
 	"r": {"sek": 10.0, "takt": 2.0, "weite": 1.5, "groesse": 1.15},   # Großer Plop: alle PliPlops, einmal je Runde
 }
-## 8.12. (Paul): Paul als Figur, kostet nur PAUL_FIGUR_PREIS. 9.12. (Paul): kämpft jetzt (Münzschnipsen, Schmiergeld,
+## Paul als Figur, kostet nur PAUL_FIGUR_PREIS. 9.12. (Paul): kämpft jetzt (Münzschnipsen, Schmiergeld,
 ## Koffer-Wurf), langsamer (vorher 2,6 – bei Tempo ×3 kaum zu steuern), ruhiges Stehen (Blatt, keine Höhen-Atmung).
 ## "je_titel": Münzschaden je Beförderung. "bauzeit": so lange baut er einen Laden-Bau (Spielsekunden).
 const FIGUR_PAUL := {
@@ -2903,7 +2903,7 @@ const FIGUR_PAUL := {
 	"r": {},                                                     # Reality Shift (einmal je Partie)
 }
 const PAUL_FIGUR_PREIS := 150
-## 9.12. (Paul: „Eliten- und Bossankündigungen nicht blitzschnell, ruhig ein paar Sekunden mit Klang und Anzeige“):
+## Vorgabe Paul: „Eliten- und Bossankündigungen nicht blitzschnell, ruhig ein paar Sekunden mit Klang und Anzeige“
 ## so lange steht das Banner (echte Sekunden, mit „ACHTUNG“-Vorlauf).
 const ELITE_BANNER_SEK := 5.5
 const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul": FIGUR_PAUL}
@@ -2915,17 +2915,17 @@ const BRAKK_DURCHBRUCH_STARK := 1.5    # ... und macht so lange so viel mehr Sch
 const BRAKK_DURCHBRUCH_DAUER := 4.0
 const BRAKK_SPRUNG_SEK := 0.8          # Hunde: so lange aufgehalten, dann springen sie über die Truppe hinweg
 const BRAKK_SPRUNG_ABKLING := 4.0
-## 22.11. (Paul): Hunde-Sprung in Phasen (Auslösezeit, Abklingzeit, Reichweite und Schaden bleiben): Ducken – Flug – Erholung
+## Hunde-Sprung in Phasen (Auslösezeit, Abklingzeit, Reichweite und Schaden bleiben): Ducken – Flug – Erholung
 const BRAKK_SPRUNG_ANLAUF := 0.3       # Ducken vor dem Absprung (Telegrafieren; bricht ab, wenn die Truppe davor stirbt)
 const BRAKK_SPRUNG_FLUG := 0.35        # Parabel von Absprung- zu Landepunkt
 const BRAKK_SPRUNG_ERHOLUNG := 0.25    # nach der Landung: kein Angriff, kein Laufen
 const BRAKK_SPRUNG_HOEHE_PX := 28.0    # Scheitelhöhe im 2D (26–32 Bildpunkte)
 const BRAKK_SPRUNG_HOEHE_FELD := 1.0   # Scheitelhöhe in der Ego-Sicht (Felder)
 const BRAKK_SPRUNG_LANDESTAUCH := 0.12 # kurz gestaucht bei der Landung
-## 22.11. (Paul): Brakk-Mode Classic – die eigene Basis steht ganz im letzten Drittel (ihre linke Spalte ab diesem Anteil
+## Brakk-Mode Classic – die eigene Basis steht ganz im letzten Drittel (ihre linke Spalte ab diesem Anteil
 ## der Kartenbreite; PaulLand: Mitte in Spalte 20–26), damit die Gegner nicht zu schnell durchkommen.
 const BRAKK_BASIS_AB_ANTEIL := 2.0 / 3.0
-## 20.11. (Paul): Elite-Trupps in genau diesen Runden (vorher „ab Runde 3 jede Runde“ – kam auch in Runde 4). Ein Trupp
+## Elite-Trupps in genau diesen Runden (vorher „ab Runde 3 jede Runde“ – kam auch in Runde 4). Ein Trupp
 ## der Welle (nicht der erste) wird zur Elite, in Runde 20 nur im ersten Durchgang.
 const BRAKK_ELITE_RUNDEN: Array[int] = [8, 13, 19]
 const BRAKK_ELITE_LEBEN := 2.5
@@ -2933,9 +2933,9 @@ const BRAKK_ELITE_SCHADEN := 1.5
 const BRAKK_ELITE_FLAECHE := 0.9       # Felder: Elite-Treffer streifen Truppen in diesem Umkreis ...
 const BRAKK_ELITE_FLAECHE_ANTEIL := 0.4  # ... mit so viel vom Schaden
 const BRAKK_ELITE_PRAEMIE := 2.0
-## 21.11. (Paul): Rogue (Befehl 24) – Elitetrupps mit 200 % Leben (statt ELITE["leben"]); Classic bleibt bei BRAKK_ELITE_LEBEN.
+## Rogue (Befehl 24) – Elitetrupps mit 200 % Leben (statt ELITE["leben"]); Classic bleibt bei BRAKK_ELITE_LEBEN.
 const ROGUE_ELITE_LEBEN := 2.0
-## 22.11. (Paul): Nemesis-System in Befehl 24 (scripts/nemesis.gd) – Eliten sind Personen, werden geborgen statt zu sterben
+## Nemesis-System in Befehl 24 (scripts/nemesis.gd) – Eliten sind Personen, werden geborgen statt zu sterben
 ## und verdienen sich Namen. Alle Zeiten in echten Sekunden (wie im Regelpaket von Befehl 24).
 const NEMESIS_BEGEGNUNG_RUHE := 8.0      # so lange kein Schuss zwischen Einheit und Brakk = Begegnung vorbei
 const NEMESIS_BEGEGNUNGEN := 2           # Feldbeförderung: so viele Begegnungen überlebt …
@@ -2948,7 +2948,7 @@ const NEMESIS_GARANTIE_WELLE := 2        # bis zu dieser Elitewelle keine Feldbe
 const NEMESIS_ELITE_GRUNDZAHL := 3       # Elitetrupp: so viele Personen …
 const NEMESIS_ELITE_MAX := 5             # … mit weiteren Benannten höchstens so viele
 const NEMESIS_BERGUNG_SEK := 2.0         # kampfunfähig: so lange bis zum Beam in den Schild
-const NEMESIS_UNBELEHRBAR_AB := 3        # 25.11. (Paul): ab so vielen Bergungen der Zusatztitel „Unbelehrbar“ (ersetzt den Beinamen nicht)
+const NEMESIS_UNBELEHRBAR_AB := 3        # ab so vielen Bergungen der Zusatztitel „Unbelehrbar“ (ersetzt den Beinamen nicht)
 const NEMESIS_VERTRIEBEN_LEBEN := 0.85   # wer geborgen wurde, kommt mit so viel Leben zurück (−15 %)
 const NEMESIS_RANG_BONUS := 0.08         # je Rang so viel mehr Leben und Schaden
 const NEMESIS_RANG_MAX := 4
@@ -2965,16 +2965,16 @@ const NEMESIS_FERN := 9.0                # Beiname „Weitblick“: Treffer aus 
 const NEMESIS_NAH := 1.5                 # … „Tuchfühlung“: aus weniger als so vielen
 const NEMESIS_KNAPP := 0.15              # „Haaresbreite“: bei der Beförderung weniger Leben als dieser Anteil
 const NEMESIS_UMRISS := Color("ffb84d")  # Umriss der Benannten (mit Narben dunkler)
-## 25.11. (Paul): Look-Platzhalter der Benannten (nemesis_look.gd) – Akzentfarbe an Visier und Schulter, von Technoclan-Lila
+## Look-Platzhalter der Benannten (nemesis_look.gd) – Akzentfarbe an Visier und Schulter, von Technoclan-Lila
 ## bis Kupfer, und je Look ein Detail aus Code. „look“ 0–9 gehört zur Person und bleibt über die Läufe.
 const NEMESIS_LOOK_FARBEN: Array[Color] = [
 	Color("b46bff"), Color("ff6bd0"), Color("ff4d6d"), Color("ff8a3d"), Color("ffd23f"),
 	Color("9be34a"), Color("38d9c0"), Color("4da8ff"), Color("e8ecf5"), Color("c8743a"),
 ]
 const NEMESIS_LOOK_DETAILS: Array[String] = ["", "narbe", "antenne", "platte", "narbe", "antenne", "platte", "", "narbe", "antenne"]
-const NEMESIS_SCHILD_NAH := 8.0          # 22.11. (Paul): Namensschild voll (Dienstgrad, Name, Beiname) bis so viele Felder …
+const NEMESIS_SCHILD_NAH := 8.0          # Namensschild voll (Dienstgrad, Name, Beiname) bis so viele Felder …
 const NEMESIS_SCHILD_FERN := 14.0        # … nur der Eigenname bis so viele, dahinter keins (Fähigkeits-Ansagen immer)
-## 22.11. (Paul, Nemesis Teil 3): Fähigkeiten der Benannten – Startwerte (Sekunden echt, Felder; Schaden als Anteil des
+## Fähigkeiten der Benannten – Startwerte (Sekunden echt, Felder; Schaden als Anteil des
 ## Truppenschadens). Abklingzeit sinkt je Rang um NEMESIS_CD_JE_RANG, ab Rang NEMESIS_BEIDE_AB hat die Person beide.
 const NEMESIS_FAEHIGKEITEN := {
 	"unterdrueckung": {"cd": 12.0, "anlegen": 0.6, "dauer": 3.0, "takt": 0.15, "winkel": 14.0, "streuung": 3.0, "weite_plus": 2.0, "schaden": 0.5, "bremse": 0.7},
@@ -2984,15 +2984,15 @@ const NEMESIS_FAEHIGKEITEN := {
 	"sperrbrand": {"cd": 11.0, "warnung": 1.0, "radius": 1.0, "brand": 4.0, "vorlauf": 2.0, "dps": 0.6, "weite_plus": 2.0},
 	"ausraeuchern": {"cd": 12.0, "flug": 1.6, "radius": 1.2, "brand": 4.0, "dps": 0.6, "weite_plus": 3.0},
 }
-## 22.11. (Paul, Nemesis Teil 6): über Läufe hinweg (user://nemesis.json)
+## über Läufe hinweg (user://nemesis.json)
 const NEMESIS_LISTE_MAX := 6             # so viele Benannte hält die Liste (ein Neuer verdrängt den mit der schlechtesten Bilanz)
 const NEMESIS_LAUF_TRUPP := 3            # zu Beginn eines Laufs so viele aus der Liste als Elitetrupp
 const NEMESIS_HALTEN := 1.0              # endgültig ausschalten: so lange [E] am Kampfunfähigen halten, bei jedem Rang – 25.11. (Paul): vorher 1,5 bzw. ab Rang 3 2,5
 const NEMESIS_HALTEN_NAH := 1.3          # Felder: so nah muss Brakk an ihm stehen
-const NEMESIS_BEUTE_GOLD := 50           # 25.11. (Paul): Beute fürs Ausschalten – Gold, dazu eine Sprengladung (kein Ring mehr) …
+const NEMESIS_BEUTE_GOLD := 50           # Beute fürs Ausschalten – Gold, dazu eine Sprengladung (kein Ring mehr) …
 const NEMESIS_BEUTE_XP := 10             # … und diese Erfahrung (ein normaler Kill bringt unter 1)
 const NEMESIS_WIEDERSEHEN_SEK := 3.5     # Einblendung beim ersten Treffer auf einen Benannten im Lauf
-## 22.11. (Paul, Nemesis Teil 4): abgeschaute Angewohnheiten
+## abgeschaute Angewohnheiten
 const NEMESIS_GEWOHNHEIT_ZWEI_AB := 4    # ab diesem Rang zwei Angewohnheiten
 const NEMESIS_GEWOHNHEIT_MIN := 3        # Laufende: Brakks häufigste Angewohnheit zählt erst ab so vielen Malen (und über dem Schnitt)
 const NEMESIS_KNAPP_VERTRIEBEN := 0.3    # Begegnung mit weniger Leben überstanden = knapp vertrieben
@@ -3004,7 +3004,7 @@ const NEMESIS_FALLE_SCHADEN := 3.0       # … Schaden (× Truppenschaden) …
 const NEMESIS_FALLE_ABSTAND := 25.0      # … und so viele Sekunden bis zur nächsten Falle derselben Person
 const NEMESIS_DOPPELBLITZ := 0.35        # Doppelblitz: so viel später fällt der Schuss
 const NEMESIS_FRONTSCHILD := 0.25        # Frontschild: Anteil des Schadens von vorn
-## 22.11. (Paul, Nemesis Teil 5): Lernen (Sutton/Barto 2.4/2.6 – feste Schrittweite, UCB)
+## Lernen (Sutton/Barto 2.4/2.6 – feste Schrittweite, UCB)
 const NEMESIS_TAKTIKEN: Array[String] = ["direkt", "flanke", "hinterhalt", "sperrfeuer"]
 const NEMESIS_ALPHA := 0.2               # feste Schrittweite: Q ← Q + α (R − Q)
 const NEMESIS_UCB_C := 8.0               # UCB-Aufschlag c · √(ln t / N) (Belohnung in Prozentpunkten)
@@ -3019,7 +3019,7 @@ const NEMESIS_EROEFFNUNG := 6.0          # Zusammenspiel: so lange nach Markieru
 const NEMESIS_CD_JE_RANG := 0.1
 const NEMESIS_BEIDE_AB := 3
 const NEMESIS_FAEHIGKEIT_ABSTAND := 1.0  # so viele Sekunden zwischen zwei Fähigkeiten desselben Elitetrupps (nicht alles auf einmal)
-## 25.11. (Paul): Hologramm-Tafeln (nemesis_tafeln.gd)
+## Hologramm-Tafeln (nemesis_tafeln.gd)
 const NEMESIS_TAFEL_SEK := 2.5           # Elite-Auftritt: so lange steht die Tafel je Benanntem …
 const NEMESIS_TAFEL_PAUSE := NEMESIS_FAEHIGKEIT_ABSTAND   # … und so lange ist Pause bis zur nächsten
 const NEMESIS_ELITE_ZEILE_SEK := 6.0     # so lange steht „Elitetrupp“ in der Phasenzeile
@@ -3028,14 +3028,14 @@ const NEMESIS_LUPE_SEK := 0.6            # … dazu so lange Zeitlupe (echte Sek
 const NEMESIS_LUPE_TEMPO := 0.35         # … mit so viel vom Spieltempo …
 const NEMESIS_LUPE_ZOOM := 9.0           # … und, wenn er im Blick ist, ein Zoom-Ruck (Grad; die Zielrichtung bleibt)
 const NEMESIS_WINKEL_LEUCHTEN := 4       # so oft leuchtet der Rangwinkel über dem Kopf auf
-## 25.11. (Paul): Vertreibung und Bergung sichtbar – in den NEMESIS_BERGUNG_SEK wächst eine Lichtsäule von unten, die Figur
+## Vertreibung und Bergung sichtbar – in den NEMESIS_BERGUNG_SEK wächst eine Lichtsäule von unten, die Figur
 ## hebt ab und schrumpft; danach bleibt kurz Rauch.
 const NEMESIS_VERTRIEBEN_TAFEL_SEK := 2.0
 const NEMESIS_BEAM_HUB := 1.4            # so viele Felder hebt die Figur ab …
 const NEMESIS_BEAM_KLEIN := 0.45         # … und so klein wird sie dabei
 const NEMESIS_RAUCH_SEK := 3.0           # Rauchrest nach dem Beam
 const NEMESIS_HINWEIS_WEIT := 14.0       # bis so viele Felder steht der Ausschalten-Hinweis neben der Figur
-## 26.11. (Paul): der Herausforderer – ein Benannter allein gegen Brakk (nemesis_herausforderer.gd)
+## der Herausforderer – ein Benannter allein gegen Brakk (nemesis_herausforderer.gd)
 const HERAUSFORDERER_ZEITEN: Array[float] = [540.0, 840.0]   # Minute 9 und 14 auf der Überlebens-Uhr
 const HERAUSFORDERER_BEVORZUGT_RANG := 3   # bevorzugt: Brakkbrecher oder mindestens dieser Rang
 const SONDE_BOSS_CHANCE := 0.35           # C1: zu Minute 14 tritt mit dieser Chance Sonde 7 selbst an (statt eines Benannten)
@@ -3043,7 +3043,7 @@ const HERAUSFORDERER_ANSAGE_SEK := 10.0   # so lange vorher meldet sich Sonde 7
 const HERAUSFORDERER_ABSTAND := Vector2(10.0, 12.0)   # so weit vor Brakk kommt er an (Felder, von-bis)
 const HERAUSFORDERER_PAUSE_MAX := 90.0    # ohne Lichtwand ruht der Fahrplan höchstens so lange; dann kommen die Jagdtrupps zurück (F1: mit Lichtwand ruht er, bis sie fällt)
 const HERAUSFORDERER_SCHONFRIST := 5.0    # F1 (26.11., Paul): nach dem Duell so lange keine neue Welle
-const HERAUSFORDERER_TAFEL_SEK := 5.0   # 9.12. (Paul): Bossankündigung ruhiger (vorher 3,5)
+const HERAUSFORDERER_TAFEL_SEK := 5.0   # Bossankündigung ruhiger (vorher 3,5)
 const HERAUSFORDERER_MUSIK_DB := -80.0    # C1: die Musik ist während der Herausforderung aus (vorher -9); dafür die Erscheinungsmusik
 static var HERAUSFORDERER_LEBEN_MAL := 6.0     # sein Leben: so oft Brakks Maximalleben beim Auftritt
 static var HERAUSFORDERER_TREFFER_ANTEIL := 0.182   # jeder seiner Treffer: so viel von Brakks Maximalleben – der 6. fällt ihn (ohne Wallring)
@@ -3367,10 +3367,10 @@ const BOSS_SONDE_TEMPO_MAL := 1.25             # Tempo × …
 const BOSS_SONDE_LUFT_SEK := 6.0               # Akku: so lange schwebt sie …
 const BOSS_SONDE_BODEN_SEK := 2.0              # … dann so lange zwangsweise am Boden (ihr Fenster)
 const BOSS_SONDE_SCHWEBE := 1.6                # so hoch schwebt sie (Felder)
-const BOSS_SONDE_GRUND_TEMPO := 5.0            # 9.12.: so schnell folgt ihre Höhe einer Wallkante (Felder/s)
-const BOSS_SONDE_WALL_ABSTAND := 0.6           # 9.12.: in der Luft hält sie so viel Abstand zur Wallkrone daneben (Felder)
-const BOSS_SONDE_TREFFER_R := 0.7              # 9.12.: Trefferradius (vorher 0,55)
-const BOSS_SONDE_TREFFER_MITTE := 0.62         # 9.12.: Trefferhöhe über dem Fuß (Bildmitte; vorher 0,42 wie Truppen)
+const BOSS_SONDE_GRUND_TEMPO := 5.0            # so schnell folgt ihre Höhe einer Wallkante (Felder/s)
+const BOSS_SONDE_WALL_ABSTAND := 0.6           # in der Luft hält sie so viel Abstand zur Wallkrone daneben (Felder)
+const BOSS_SONDE_TREFFER_R := 0.7              # Trefferradius (vorher 0,55)
+const BOSS_SONDE_TREFFER_MITTE := 0.62         # Trefferhöhe über dem Fuß (Bildmitte; vorher 0,42 wie Truppen)
 const BOSS_SONDE_KRONE_SEK := 5.0              # so oft stößt sie sich von einer Wallkrone ab
 const BOSS_SONDE_MG_ANSAGE := 0.8              # MG-Markierung: „ANVISIERT“ so lange …
 const BOSS_SONDE_MG_ZAHL := Vector2i(3, 4)     # … dann so viele Lenkgeschosse …
@@ -3410,11 +3410,11 @@ const BOSS_SONDE_RUF_ANSAGE := 1.0             # Verstärkungsruf (Phase 2, einm
 const BOSS_SONDE_RUF_NACH := 4                 # … nach so vielen Angriffen in Phase 2 …
 const BOSS_SONDE_RUF_ZAHL := Vector2i(3, 4)    # … so viele Eliten beamen in den Platz …
 const BOSS_SONDE_RUF_MAX := 25.0               # … solange sie stehen (höchstens so lange), schwebt sie, schießt nicht und weicht nicht aus
-## 1.12. (Block C3, Paul): Brakks Pistolen teilen sich EINEN Hitzewert. Voll = beide gesperrt (EgoModus.HITZE_SPERRE).
+## Brakks Pistolen teilen sich EINEN Hitzewert. Voll = beide gesperrt (EgoModus.HITZE_SPERRE).
 ## Je Schuss die halbe Hitze, gekühlt wird je ruhender Pistole halb – wer im Wechsel feuert, kommt so weit wie vorher.
 ## false = vorher (jede Pistole eigene Hitze). static var, damit Messläufe beides vergleichen können.
 static var BRAKK_HITZE_GETEILT := true
-## 20.11.: Schritt 6c – Ausweichen (Classic und Rogue). Schüsse auf Brakk sind echte Geschosse (brakk_geschosse.gd); die
+## Ausweichen (Classic und Rogue). Schüsse auf Brakk sind echte Geschosse (brakk_geschosse.gd); die
 ## 2D-Logik für alle anderen Figuren bleibt. Tempo in Feldern je Sekunde Echtzeit (Brakk läuft 3), Radien in Feldern.
 const BRAKK_AUSWEICH_SCHADEN := {   # Schaden je Treffer auf Brakk – die Trefferquote sinkt, darum mehr (Paul 20.11.)
 	"technogunner": 1.5, "sphaere": 1.5, "plasmawerfer": 2.0, "scharfschuetze": 1.5,
@@ -3424,7 +3424,7 @@ const BRAKK_GESCHOSS := {
 	"laser": {"tempo": 14.0, "radius": 0.06, "dicke": 9.0},     # Technogunner
 	"sph": {"tempo": 11.0, "radius": 0.08, "dicke": 11.0},      # Battlesphäre (Classic)
 	"plasma": {"tempo": 4.5, "radius": 0.22, "dicke": 30.0, "einschlag": 0.6, "brand_sek": 2.0, "brand_anteil": 0.2},
-	# 26.11. (Paul): Herausforderer – aus 8 Feldern mindestens 0,9 s unterwegs (Salve 0,94 s, Kugel 1,6 s)
+	# Herausforderer – aus 8 Feldern mindestens 0,9 s unterwegs (Salve 0,94 s, Kugel 1,6 s)
 	"hf_salve": {"tempo": 8.5, "radius": 0.12, "dicke": 15.0},
 	"hf_bolzen": {"tempo": 8.5, "radius": 0.12, "dicke": 15.0},   # Boss-Präsenz 7: Salve des Scharfschützen (eigener Kopf, sonst wie hf_salve)
 	"hf_leucht": {"tempo": 8.5, "radius": 0.12, "dicke": 15.0},   # Boss-Präsenz 7: Technogunner – Leuchtspur-Kugel (Minigun, Salven, Ringe)
@@ -3449,16 +3449,16 @@ const EINSCHUSS_MAX := 0.5
 const EINSCHUSS_SEK := 2.0             # so lange ohne Sphärentreffer, dann ist das Feld wieder kalt
 ## Schildträger im Trupp mit Battlesphären (19.11.): bleibt so weit vor der nächsten Sphäre und läuft nicht davon.
 const SCHILD_VORSPRUNG := 0.8          # Felder
-# 25.11. (Paul): Spieler-Portraits für den Phantom-Modus (32×32). Der Index steht im Profil und in jedem Phantom –
+# Spieler-Portraits für den Phantom-Modus (32×32). Der Index steht im Profil und in jedem Phantom –
 # für neue Bilder nur die Dateien tauschen (oder hinten anhängen), die Reihenfolge bleibt.
 const PORTRAITS: Array[String] = ["res://portraits/portrait_0.png", "res://portraits/portrait_1.png",
 	"res://portraits/portrait_2.png", "res://portraits/portrait_3.png",
-	# 30.11.: 12 weitere im selben Stil (PixelLab, Stil der ersten vier) – Soldaten, Aliens, Roboter
+	# 12 weitere im selben Stil (PixelLab, Stil der ersten vier) – Soldaten, Aliens, Roboter
 	"res://portraits/portrait_4.png", "res://portraits/portrait_5.png", "res://portraits/portrait_6.png",
 	"res://portraits/portrait_7.png", "res://portraits/portrait_8.png", "res://portraits/portrait_9.png",
 	"res://portraits/portrait_10.png", "res://portraits/portrait_11.png", "res://portraits/portrait_12.png",
 	"res://portraits/portrait_13.png", "res://portraits/portrait_14.png", "res://portraits/portrait_15.png"]
-# 25.11. (Paul): Mehrere Sanitäter auf demselben Ziel – Anteil des Heilwerts für den 1., 2., 3. … nach Abstand zum Ziel
+# Mehrere Sanitäter auf demselben Ziel – Anteil des Heilwerts für den 1., 2., 3. … nach Abstand zum Ziel
 # (die nächsten zuerst). Der letzte Eintrag gilt für alle weiteren. Gilt in allen Modi.
 const SANITAETER_STAPEL: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.5, 0.25, 0.0]
 const FERNKAMPF_GEFECHT_TEMPO := 0.35   # Battlesphäre: solange sie schießt, läuft sie nur mit diesem Anteil ihres Tempos
@@ -3472,8 +3472,8 @@ const ABSTAND_HAERTE := 10.0             # wie schnell Überlappungen aufgelöst
 const ANKUNFT := 0.22                    # so nah (Felder) an einem Wegpunkt gilt ein Gegner als angekommen
 const VERSATZ := 0.33                    # Zielpunkte je Gegner bis zu so weit (Felder) neben der Feldmitte (vorher 0,24)
 const TRUPP_STAFFEL_SEK := 0.3        # ein Trupp aus der Zone geht als Kolonne los: alle so viele Sekunden einer (16.11.)
-const DICHT_STAFFEL_SEK := 0.1         # 3.12. (Paul, Wellen v2): "dicht": true – der Trupp läuft gemeinsam los
-const LOCKER_STAFFEL_SEK := 0.9       # 17.11.: lockere Formation ("locker": true im Trupp) – mit so viel Abstand gehen sie los (gegen Flächenschaden)
+const DICHT_STAFFEL_SEK := 0.1         # "dicht": true – der Trupp läuft gemeinsam los
+const LOCKER_STAFFEL_SEK := 0.9       # lockere Formation ("locker": true im Trupp) – mit so viel Abstand gehen sie los (gegen Flächenschaden)
 # Panzerung (17.11.): "panzerung" bei einem Gegner = so viel weniger Schaden je Treffer, aber höchstens die Hälfte weg.
 # Gilt nicht für Dauerschaden (Laser, Brandfeld). Große Treffer (Scharfschütze, Lanze, Batterie) merken sie kaum.
 const PANZERUNG_MIN_ANTEIL := 0.5
@@ -3531,7 +3531,7 @@ const WELLEN := {
 	7: {"name": "Kleiner Fahnensturm", "stufe": "Kombination", "trupps": [
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"], "pause": -2.0},
-		{"weg": "l", "typen": ["sphaere", "sphaere"]},   # 18.11. Balance: vorher 3 Sphären (Runde 7 war der häufigste frühe Abbruch), eine wandert nach Runde 8
+		{"weg": "l", "typen": ["sphaere", "sphaere"]},   # Balance: vorher 3 Sphären (Runde 7 war der häufigste frühe Abbruch), eine wandert nach Runde 8
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
 	]},
@@ -3584,7 +3584,7 @@ const WELLEN := {
 		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund"]},
 		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund", "hund", "hund"]},
-	]},   # 18.11.: Trupp „Schild + 2 Sphären“ nach Runde 14 verschoben (Runde 13 Spitze, Runde 14 Atempause zu tief)
+	]},   # Trupp „Schild + 2 Sphären“ nach Runde 14 verschoben (Runde 13 Spitze, Runde 14 Atempause zu tief)
 	14: {"name": "Lazarett", "stufe": "Einführung", "konst": "K4", "trupps": [
 		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "sani", "sphaere", "sphaere"], "elite": "sani"},
 		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"]},
@@ -3647,7 +3647,7 @@ const WELLEN := {
 		{"weg": "l", "typen": ["belagerung"]},
 		{"weg": "l", "typen": ["schild", "schild", "sani", "schwarm", "schwarm"]},
 	]},
-	# 25.11. (Paul, N7): Runde 20 war deutlich leichter als die Generalprobe (Preis 1295 statt 2025). Aufgestockt um einen
+	# Runde 20 war deutlich leichter als die Generalprobe (Preis 1295 statt 2025). Aufgestockt um einen
 	# Belagerungsturm, 6 Sphären und 3 Schwarmgeister auf 2015 – in jedem Durchgang, die Pausen wachsen dafür je Schleife
 	# (ENDKAMPF_PAUSE_ZUWACHS). „nicht_brakk“: das Brakk-Finale bleibt beim alten Stand (main.naechste_welle).
 	20: {"name": "Gegenangriff", "stufe": "Finale", "trupps": [
@@ -3673,37 +3673,37 @@ static func welle(nr: int, _variante: int = 0, _wurf_nr: int = -1) -> Dictionary
 	var w := welle_aus_plan(wellen_plan(nr), plan_runde(nr))
 	var p: Dictionary = KARTE_PLAN_WELLEN.get(nr, {})
 	if p.has("leben"):
-		w["leben_faktor"] = clampf(float(p["leben"]), 0.1, 20.0)   # 20.11.: das Szenario setzt die Zähigkeit selbst
+		w["leben_faktor"] = clampf(float(p["leben"]), 0.1, 20.0)   # das Szenario setzt die Zähigkeit selbst
 	return w
 
 
-## 20.11. (Schritt 5b): Zu welcher Runde des normalen Spiels gehört Runde `nr`? Bei einer Welle aus dem Pool die Nummer ihres
+## Zu welcher Runde des normalen Spiels gehört Runde `nr`? Bei einer Welle aus dem Pool die Nummer ihres
 ## Plans – danach richten sich Checkpoints, Schleudern, Wurf-Schleuder, Sprenger und Grund-Leben. Sonst `nr` selbst.
 static func plan_runde(nr: int) -> int:
 	var p: Dictionary = KARTE_PLAN_WELLEN.get(nr, {})
 	return maxi(nr, int(p.get("plan", nr))) if not p.is_empty() else nr
 
 
-## 20.11. (Schritt 5b): Ansage in der Bauphase vor Runde `nr`: Text der Szenario-Welle, sonst die neuen Gegner des normalen Spiels.
+## Ansage in der Bauphase vor Runde `nr`: Text der Szenario-Welle, sonst die neuen Gegner des normalen Spiels.
 static func ansage(nr: int) -> String:
 	if KARTE_PLAN_WELLEN.has(nr):
 		return str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", ""))
 	var text := str(NEUHEITEN.get(nr, ""))
-	if ELITE_ANSAGE.has(nr):   # 3.12.: Myriaden-Elite mit Ansage
+	if ELITE_ANSAGE.has(nr):   # Myriaden-Elite mit Ansage
 		text = (text + " " if text != "" else "") + str(ELITE_ANSAGE[nr])
 	return text
 
 
-## 18.11.: Entworfener Plan der Runde. Die letzte Runde der Karte ist immer der Gegenangriff (Plan 20), auch bei 10 oder 15 Runden.
+## Entworfener Plan der Runde. Die letzte Runde der Karte ist immer der Gegenangriff (Plan 20), auch bei 10 oder 15 Runden.
 static func wellen_plan(nr: int) -> Dictionary:
 	if KARTE_PLAN_WELLEN.has(nr):
 		var p: Dictionary = KARTE_PLAN_WELLEN[nr]
 		var plan: Dictionary = (WELLEN[int(p["plan"])] as Dictionary).duplicate()
 		if str(p.get("name", "")) != "":
-			plan["name"] = str(p["name"])   # 20.11.: das Szenario gibt der Welle einen eigenen Namen
+			plan["name"] = str(p["name"])   # das Szenario gibt der Welle einen eigenen Namen
 		return plan
 	if ziel() != "gegenangriff":
-		# 18.11.: ohne Gegenangriff keine Schleifen-Welle – nach Runde 19 kehren die späten Pläne 10–19 wieder
+		# ohne Gegenangriff keine Schleifen-Welle – nach Runde 19 kehren die späten Pläne 10–19 wieder
 		if nr <= STANDARD_RUNDEN - 1:
 			return WELLEN[clampi(nr, 1, STANDARD_RUNDEN - 1)]
 		return WELLEN[10 + (nr - STANDARD_RUNDEN) % 10]
@@ -3712,7 +3712,7 @@ static func wellen_plan(nr: int) -> Dictionary:
 	return WELLEN[clampi(nr, 1, STANDARD_RUNDEN)]
 
 
-## 9.12. (Szenario-Bauer B3): Wellenstil eines Szenarios (Regelpaket „wellenstil“) – ändert die Zusammensetzung der
+## Wellenstil eines Szenarios (Regelpaket „wellenstil“) – ändert die Zusammensetzung der
 ## entworfenen Wellen, nicht die Zahlen (die stellt die Härte). Eigene Wellen je Runde bleiben unberührt.
 ## [Schlüssel, Name, Text, Gewicht für die geschätzte Schwierigkeit]
 const WELLENSTILE: Array = [
@@ -3791,7 +3791,7 @@ static func wellenstil_anwenden(w: Dictionary, nr: int) -> Dictionary:
 	return d
 
 
-## 25.11. (N7): Plan ohne die Trupps, die `schluessel` tragen (z. B. „nicht_brakk“).
+## Plan ohne die Trupps, die `schluessel` tragen (z. B. „nicht_brakk“).
 static func plan_ohne(plan: Dictionary, schluessel: String) -> Dictionary:
 	var p := plan.duplicate()
 	p["trupps"] = (plan["trupps"] as Array).filter(func(t: Dictionary) -> bool: return not bool(t.get(schluessel, false)))
@@ -3806,12 +3806,12 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 	var ausgaenge: Array = []  # Phantom-Modus: wo der Trupp aus der Zone kommt
 	var jeder: Array = []      # nur in jedem n-ten Durchgang (letzte Runde)
 	var wurf: Array = []       # geworfen: je Trupp die Typen
-	var locker: Array = []     # 17.11.: lockere Formation je Trupp
-	var dicht: Array = []      # 3.12.: gemeinsam losgehen
-	var eliten: Array = []     # 3.12.: Typ, der in diesem Trupp als Elite kommt ("" = keiner)
+	var locker: Array = []     # lockere Formation je Trupp
+	var dicht: Array = []      # gemeinsam losgehen
+	var eliten: Array = []     # Typ, der in diesem Trupp als Elite kommt ("" = keiner)
 	var wurf_info: Array = []  # dazu: nach wie vielen Lauf-Trupps frühestens, und der Auslöser
 	var ohne_wurf := OS.get_environment("TD_OHNE_WURF") != ""   # nur für Testläufe
-	var start := 1.0           # 10.12. (Taktikplaner): Sekunde, ab der der erste Trupp zu Fuß erscheint
+	var start := 1.0           # Sekunde, ab der der erste Trupp zu Fuß erscheint
 	for t: Dictionary in plan["trupps"]:
 		var typen: Array = (t["typen"] as Array).duplicate()
 		if typen.is_empty():
@@ -3850,19 +3850,19 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 		"ausgaenge": ausgaenge,   # Phantom-Modus: Ausgang je Trupp ("" = Hauptlinie, "oben", "unten")
 		"jeder": jeder,
 		"locker": locker,
-		"dicht": dicht,           # 3.12.
-		"eliten": eliten,         # 3.12.
+		"dicht": dicht,
+		"eliten": eliten,
 		"konst": str(plan.get("konst", "")),
 		"wurf": wurf,
 		"wurf_info": wurf_info,
 		"wurf_frei": bool(plan.get("wurf_frei", false)),   # Phantom-Modus: die Wurf-Schleuder wartet am Rundenanfang nicht
-		"leben_faktor": snappedf(1.0 + LEBEN_JE_RUNDE * (mini(nr, LETZTE_RUNDE - 1) - 1), 0.1),   # 18.11.: Runde 20 erst wie 19; Endkampf setzt main.gd
+		"leben_faktor": snappedf(1.0 + LEBEN_JE_RUNDE * (mini(nr, LETZTE_RUNDE - 1) - 1), 0.1),   # Runde 20 erst wie 19; Endkampf setzt main.gd
 		"abstand": 0.7,            # Sekunden zwischen zwei Gegnern
-		"start": start,            # 10.12.: erster Trupp zu Fuß ab dieser Sekunde (Taktikplaner; sonst 1)
+		"start": start,            # erster Trupp zu Fuß ab dieser Sekunde (Taktikplaner; sonst 1)
 	}
 
 
-## 18.11. Balance: Gegenangriff und HQ wachsen mit der Rundenzahl der Karte. Bei 20 Runden genau ENDKAMPF_LEBEN und HQ_LEBEN;
+## Balance: Gegenangriff und HQ wachsen mit der Rundenzahl der Karte. Bei 20 Runden genau ENDKAMPF_LEBEN und HQ_LEBEN;
 ## bei 10/15 Runden im Verhältnis des Leben-Faktors der vorletzten Runde (10 Runden: ×1,2 statt ×2,2 und 850 HQ-Leben).
 static func endkampf_anteil() -> float:
 	return (1.0 + LEBEN_JE_RUNDE * (LETZTE_RUNDE - 2)) / (1.0 + LEBEN_JE_RUNDE * (STANDARD_RUNDEN - 2))
@@ -3870,13 +3870,13 @@ static func endkampf_anteil() -> float:
 
 static func endkampf_leben() -> float:
 	if KARTE_REGELN.has("endkampf_leben"):
-		return clampf(float(KARTE_REGELN["endkampf_leben"]), 0.1, 20.0)   # 20.11.: vom Szenario vorgegeben
+		return clampf(float(KARTE_REGELN["endkampf_leben"]), 0.1, 20.0)   # vom Szenario vorgegeben
 	return snappedf(ENDKAMPF_LEBEN * endkampf_anteil(), 0.1)
 
 
 static func hq_leben() -> float:
 	if KARTE_REGELN.has("hq_leben"):
-		return clampf(float(KARTE_REGELN["hq_leben"]), 50.0, 99999.0)   # 20.11.: vom Szenario vorgegeben
+		return clampf(float(KARTE_REGELN["hq_leben"]), 50.0, 99999.0)   # vom Szenario vorgegeben
 	return snappedf(HQ_LEBEN * endkampf_anteil(), 50.0)
 
 
@@ -3891,13 +3891,13 @@ static func zinsen(budget: int, nr: int) -> int:
 		return 0
 	var eigen: Variant = af("zins_staffel")
 	if eigen is Array:
-		return _staffel_zins(budget, eigen as Array, PAUL_ZINS_PLUS)   # 8.12. (Paul): eigene Staffel des Anführers
+		return _staffel_zins(budget, eigen as Array, PAUL_ZINS_PLUS)   # eigene Staffel des Anführers
 	if not ZINS_STAFFEL.is_empty():
 		return _staffel_zins(budget)
-	return mini(int(budget / float(ZINS_SCHRITT)), zins_stufen()) * ZINS_JE_SCHRITT   # 19.11.: Zinsdeckel je Anführer
+	return mini(int(budget / float(ZINS_SCHRITT)), zins_stufen()) * ZINS_JE_SCHRITT   # Zinsdeckel je Anführer
 
 
-## 29.11.: Gestaffelte Zinsen – für jeden Block des Kontostands sein Satz, die Summe abgerundet.
+## Gestaffelte Zinsen – für jeden Block des Kontostands sein Satz, die Summe abgerundet.
 static func _staffel_zins(budget: int, staffel: Array = [], plus: float = 0.0) -> int:
 	var summe := 0.0
 	var unten := 0
@@ -3908,7 +3908,7 @@ static func _staffel_zins(budget: int, staffel: Array = [], plus: float = 0.0) -
 	return floori(summe + 0.000001)   # 0,05 · 100 darf nicht als 4,999… enden
 
 
-## 29.11.: Was am Ende von Runde `nr` wirklich gezahlt wird – mit Leck-Sperre und Checkpoint-Anteil eines Modells.
+## Was am Ende von Runde `nr` wirklich gezahlt wird – mit Leck-Sperre und Checkpoint-Anteil eines Modells.
 ## `leck` = in dieser Runde ging ein Leben verloren; `eigene` / `alle` = Checkpoints am Rundenende. Ohne Modell = zinsen().
 static func zins_ende(budget: int, nr: int, leck: bool, eigene: int, alle: int) -> int:
 	if ZINS_LECK_SPERRE and leck:
@@ -3924,7 +3924,7 @@ static func zins_regeln_neu() -> bool:
 	return not ZINS_STAFFEL.is_empty() or ZINS_LECK_SPERRE or ZINS_CP_FAKTOR
 
 
-## 29.11. B2: Abrechnung der gesammelten Beute am Rundenende. `verloren` = in dieser Runde verlorene Leben.
+## Abrechnung der gesammelten Beute am Rundenende. `verloren` = in dieser Runde verlorene Leben.
 ## Ergebnis: {"zahlt": ausgezahlt (abgerundet), "abzug": nicht ausgezahlt, "prozent": Abzug in Prozent}.
 static func beute_abrechnung(gesammelt: int, verloren: int) -> Dictionary:
 	var anteil := clampf(minf(maxi(verloren, 0) * BEUTE_ABZUG_JE_LEBEN, BEUTE_ABZUG_MAX), 0.0, 1.0)
@@ -3949,15 +3949,15 @@ static func wellen_bonus(nr: int) -> int:
 ## dann ist es ein Experiment (experiment_aktiv()): kein Phantom, keine Rangliste, kein Profil, keine Erfolge.
 const STUFEN_TRUPPEN: Array[String] = ["technogunner", "scharfschuetze", "plasmawerfer"]
 const STUFEN_KURZ := {"tg": "technogunner", "sc": "scharfschuetze", "pw": "plasmawerfer"}
-const STANDARD_MODELL := "B2"   # 30.11.: Economy des Normalmodus (labor/modelle/B2.json)
+const STANDARD_MODELL := "B2"   # Economy des Normalmodus (labor/modelle/B2.json)
 static var STUFEN_V2 := {"technogunner": false, "scharfschuetze": false, "plasmawerfer": false}
 static var stufen_vorgabe: Array[String] = []
-static var stufen_vorgabe_gesetzt := false   # 30.11.: Labor/Test gibt stufen= vor (auch „keine“) – sonst gelten alle drei
+static var stufen_vorgabe_gesetzt := false   # Labor/Test gibt stufen= vor (auch „keine“) – sonst gelten alle drei
 static var _v2 := {}                 # in der laufenden Partie eingeschaltete Truppen
 static var _modell_vom_standard := false   # das Standardmodell hat experimente_ein() geladen (wird wieder zurückgenommen)
 static var _modell_stufen_gesetzt := false # das geladene Modell gibt STUFEN_V2 selbst vor
-static var _standard_partie := false       # 30.11.: die Partie läuft mit den Regeln des Normalmodus (Standard oder Abweichung)
-static var _abweichung := false            # 30.11.: … und weicht vom Standard ab (= Experiment)
+static var _standard_partie := false       # die Partie läuft mit den Regeln des Normalmodus (Standard oder Abweichung)
+static var _abweichung := false            # … und weicht vom Standard ab (= Experiment)
 
 
 ## Gilt die neue Stufen-Regel für diese Truppe in der laufenden Partie?
@@ -4023,7 +4023,7 @@ static func _weicht_ab() -> bool:
 	return modell_name != STANDARD_MODELL or _v2.size() != STUFEN_TRUPPEN.size()
 
 
-## 30.11.: Regeln der laufenden Partie für Zwischenstand, Bauprotokoll und Phantom ({"stufen": [], "modell": ""} = alte Regeln).
+## Regeln der laufenden Partie für Zwischenstand, Bauprotokoll und Phantom ({"stufen": [], "modell": ""} = alte Regeln).
 static func regeln_stand() -> Dictionary:
 	return {"stufen": _v2.keys(), "modell": modell_name}
 
@@ -4048,7 +4048,7 @@ static func experimente_herstellen(stand: Dictionary) -> void:
 	_abweichung = _standard_partie and _weicht_ab()
 
 
-## 30.11.: Phantom-Angriff – nur die Stufen-Regeln des aufgenommenen Baus, alte Economy, kein Experiment (der Angreifer
+## Phantom-Angriff – nur die Stufen-Regeln des aufgenommenen Baus, alte Economy, kein Experiment (der Angreifer
 ## hat sein festes Budget; Erfolge wie „Einbrecher“ zählen).
 static func stufen_herstellen(stufen: Array) -> void:
 	experimente_aus()
@@ -4106,7 +4106,7 @@ static func _lies_modell(name_oder_pfad: String) -> Dictionary:
 			"ZINS_STAFFEL":
 				wert = _modell_staffel(json.data[schluessel])
 			"STUFEN_V2":
-				wert = _modell_stufen(json.data[schluessel])   # 29.11.
+				wert = _modell_stufen(json.data[schluessel])
 			_:
 				wert = _modell_wert(json.data[schluessel], standard[schluessel])
 		if wert == null:
@@ -4184,7 +4184,7 @@ static func _modell_staffel(roh: Variant) -> Variant:
 	return aus
 
 
-## 29.11.: STUFEN_V2 einer Modell-Datei – nur bekannte Truppen mit true/false; was fehlt, bleibt aus.
+## STUFEN_V2 einer Modell-Datei – nur bekannte Truppen mit true/false; was fehlt, bleibt aus.
 static func _modell_stufen(roh: Variant) -> Variant:
 	if not (roh is Dictionary):
 		return null
@@ -4217,7 +4217,7 @@ static func lade_modell(name_oder_pfad: String) -> String:
 		var v: Variant = werte[n]
 		s.set(n, v.duplicate(true) if v is Array or v is Dictionary else v)
 	modell_name = modell_pfad(name_oder_pfad).get_file().get_basename()
-	_modell_stufen_gesetzt = werte.has("STUFEN_V2")   # 30.11.
+	_modell_stufen_gesetzt = werte.has("STUFEN_V2")
 	_modell_startgeld()
 	return ""
 

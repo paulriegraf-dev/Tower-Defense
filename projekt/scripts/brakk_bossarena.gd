@@ -79,7 +79,7 @@ static func ringe_der_wahl() -> Array:
 static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Array:
 	const TEXT := Color("e6e0d2")
 	const BLASS := Color("8d8698")
-	# 9.12. (Paul, Beta-Test): Brakk fest auf Stufe 6, eine Sprengladung, ohne Phase-2-Start und ohne erzwungenen Klon –
+	# Brakk fest auf Stufe 6, eine Sprengladung, ohne Phase-2-Start und ohne erzwungenen Klon –
 	# die Schalter dafür sind aus dem Menü genommen (die Felder bleiben für die Werkzeuge)
 	wahl["stufe"] = 6
 	wahl["ladungen"] = 1
@@ -120,7 +120,7 @@ func einrichten(p_o24: Order24) -> void:
 	spiel = o24.spiel
 	h = o24.herausforderer
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	o24.nemesis.nur_arena = true   # 27.11. (Paul): „nicht den Hangar verdrängen“ – beim Verlassen ist `laeuft` schon aus, speichern() schrieb sonst nur den Arena-Boss
+	o24.nemesis.nur_arena = true   # „nicht den Hangar verdrängen“ – beim Verlassen ist `laeuft` schon aus, speichern() schrieb sonst nur den Arena-Boss
 	BrakkBosswerte.laden()   # H-10: Order24.einrichten setzte alles auf Standard – jetzt die Änderungen der Arena
 	werte_tafel = BrakkBosswerte.new(self)
 	add_child(werte_tafel)
@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		return
 	_r_pruefen(echt)
 	if not o24.laeuft:
-		return   # 2.12. (Block L3): erst landet Brakk per Beam
+		return   # erst landet Brakk per Beam
 	match schritt:
 		"warten":
 			_aufstellen()
@@ -175,7 +175,7 @@ func _aufstellen() -> void:
 		f.lade({"stufe": int(wahl["stufe"]), "ringe": ringe, "ring_stufen": stufen}, k)
 		f.stufen_fest = true
 	o24.ladungen = int(wahl["ladungen"])
-	o24._terminal_erklaert = true   # 27.11. (Paul): keine Fluchtsperre – Q, E und R gehen sofort (sonst erst nach dem Myriaden-HQ)
+	o24._terminal_erklaert = true   # keine Fluchtsperre – Q, E und R gehen sofort (sonst erst nach dem Myriaden-HQ)
 	var nl := BrakkGebiete.rechteck("niemandsland")
 	var z := o24._freies_feld_bei(o24.karte.mitte(nl.get_center()), nl.get_center())
 	if spiel.ego != null:

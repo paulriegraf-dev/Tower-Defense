@@ -1,5 +1,5 @@
 class_name TruppenGrafik
-## 30.11. (Einheiten-Grafik E1b): Look der Truppen je Stufe-2-Wahl in der neuen Grafik (Kennfarben, STIL.md).
+## Look der Truppen je Stufe-2-Wahl in der neuen Grafik (Kennfarben, STIL.md).
 ## Gilt nur mit Stufen v2 (die Daten tragen dann `wahl2`). Ohne Wahl und wenn ein Bild fehlt, bleibt alles wie bisher.
 ## Aufgerufen aus werte.gd (grafik_einheit), einheit.gd (Stellung) und figur.gd (Textur, Wartebilder).
 
@@ -28,13 +28,13 @@ const STELLUNG := {
 		"rhythmus": "scharfschuetze_stellung_rhythmus", "kaliber": "scharfschuetze_stellung_kaliber",
 		"spaeher": "scharfschuetze_stellung_spaeher", "spaeher_turm": "scharfschuetze_stellung_spaeher_turm",
 		"markierung": "scharfschuetze_stellung_markierung",
-		"laser": "scharfschuetze_stellung_laser", "durchschuss": "scharfschuetze_stellung_durchschuss",   # 2.12. (Block Q)
+		"laser": "scharfschuetze_stellung_laser", "durchschuss": "scharfschuetze_stellung_durchschuss",
 	},
 	"plasmawerfer": {
 		"ueberladung": "plasmawerfer_stellung_ueberladung", "ionisierung": "plasmawerfer_stellung_ionisierung",
 		"rueckstoss": "plasmawerfer_stellung_rueckstoss", "plasmaleitung": "plasmawerfer_stellung_plasmaleitung",
 		"plasmagel": "plasmawerfer_stellung_plasmagel",
-		"brandfeld": "plasmawerfer_stellung_brandfeld", "abpraller": "plasmawerfer_stellung_abpraller",   # 2.12. (Block Q)
+		"brandfeld": "plasmawerfer_stellung_brandfeld", "abpraller": "plasmawerfer_stellung_abpraller",
 	},
 }
 
@@ -74,7 +74,7 @@ static func einheit(n: Dictionary, stufe: int) -> void:
 
 
 ## Stellungs-Haltung nach Stufe, Wahl und Fähigkeit; ohne Ausbau die bisherige `h` (Werte.NEU_HALTUNG).
-## 2.12. (Block Q, Paul): jede Stufe ist zu erkennen. Stufe 1 trägt eine Schulterplatte (`<typ>_stellung_1`), Stufe 3 ihr eigenes
+## jede Stufe ist zu erkennen. Stufe 1 trägt eine Schulterplatte (`<typ>_stellung_1`), Stufe 3 ihr eigenes
 ## Bild; hat sie keins (Besatzung), das der Stufe-2-Wahl. Ohne Wahl (Brakk-Modus) zeigt Stufe 2 die Schulterplatte.
 static func haltung(typ: String, h: Dictionary, stufe: int, faehigkeit: String, wahl: String) -> Dictionary:
 	if stufe < 1:
@@ -135,7 +135,7 @@ static func umfaerben(bild: Image, maske: Image, wahl: String) -> Image:
 	return b
 
 
-## 30.11. (E3): Besatzung – die Figur ist im Turm unsichtbar, darüber schwebt ihr Zeichen als Hologramm in der
+## Besatzung – die Figur ist im Turm unsichtbar, darüber schwebt ihr Zeichen als Hologramm in der
 ## Kennfarbe (gezeichnet in stufen_zeichen.gd). 13 × 12 Pixel, Blick nach rechts, # = Fläche.
 const ZEICHEN := {
 	"gun": [   # Technogunner: dicke Minigun vor dem Körper
@@ -162,7 +162,7 @@ static func kennton(wahl: String, ton: int, sonst: Color) -> Color:
 	return Color(str(KENNFARBE[wahl][ton])) if KENNFARBE.has(wahl) else sonst
 
 
-## 30.11. (E3): Leuchtstreifen am Sockel des Formturms in der Kennfarbe seiner Besatzung, solange sie drin ist.
+## Leuchtstreifen am Sockel des Formturms in der Kennfarbe seiner Besatzung, solange sie drin ist.
 ## Welche Pixel, sagt `tuerme/masken/<bild>_licht.png` (weiß = Streifen; ohne Maske bleibt der Turm, wie er ist).
 ## Einmal je Bild und Wahl umgefärbt. Aufgerufen aus turmbild.gd (_process).
 static var _turm_licht := {}

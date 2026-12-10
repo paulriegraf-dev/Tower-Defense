@@ -1,10 +1,10 @@
 class_name Tipps
 extends RefCounted
-## 07.12. (UI Block P6): Tipps für das Ladebild (ein Tipp je Ladevorgang) und die Web-Ladeseite (wechseln alle ~4 s).
+## Tipps für das Ladebild (ein Tipp je Ladevorgang) und die Web-Ladeseite (wechseln alle ~4 s).
 ## Eine Quelle: werkzeuge/marke_bauen.gd schreibt dieselbe Liste in web/shell.html. Je Tipp höchstens 70 Zeichen,
 ## keine Kombinations-Tipps („X passt gut zu Y“). Grundlage: die Texte der Übersicht [I] und der Brakk-Hilfe.
 
-## 9.12. (Paul): Grundlagen zuerst – Vollbild, Einstellungen, Tutorial, Freischaltungen. Ladebild und Titelbild ziehen sie
+## Grundlagen zuerst – Vollbild, Einstellungen, Tutorial, Freischaltungen. Ladebild und Titelbild ziehen sie
 ## bevorzugt (GRUNDLAGEN_ANTEIL), damit Neue sie früh sehen.
 const GRUNDLAGEN := [
 	"[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild lohnt sich.",

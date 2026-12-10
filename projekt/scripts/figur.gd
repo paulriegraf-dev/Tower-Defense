@@ -2,7 +2,7 @@ class_name Figur
 extends Sprite2D
 ## Animierte Figur aus einem Terrain-Conquester-Blatt:
 ## drei Zeilen (Stehen, Laufen, Angriff), quadratische Zellen, Blick nach rechts, Figur steht mittig unten.
-## 7.12. (Block F1): Figuren Sonde 7 / Irrtürmer haben dazu Zeilen für Q, E, R (einmal abspielen, dann zurück) und
+## Figuren Sonde 7 / Irrtürmer haben dazu Zeilen für Q, E, R (einmal abspielen, dann zurück) und
 ## eine gehaltene Schleife (Sonde 7: Düsen beim Schweben). Brakk und Truppen nutzen nur die ersten drei Zeilen.
 
 enum { STEHEN, LAUFEN, ANGRIFF, Q, E, R }
@@ -19,18 +19,18 @@ var _angriff_basis := 1.0         # Dauer laut Blatt; jeder Angriff wird höchst
 var _normal := {}                  # neue Grafik: Blatt für Stand und Laufen ...
 var _haltung := {}                 # ... und die Stellungs-Haltung (kniend bzw. liegend)
 var _in_haltung := false
-var _halte := -1                   # 7.12. (F1): gehaltene Schleife (Zeile) statt Stehen/Laufen; -1 = keine
-var atmen := 0.0                   # 7.12. (F1): leichtes Atmen im Stehen (Anteil der Höhe), 0 = aus
-var hoehe := 0.0                   # 7.12. (F1): so viele Bildpunkte über dem Boden (Schweben)
+var _halte := -1                   # gehaltene Schleife (Zeile) statt Stehen/Laufen; -1 = keine
+var atmen := 0.0                   # leichtes Atmen im Stehen (Anteil der Höhe), 0 = aus
+var hoehe := 0.0                   # so viele Bildpunkte über dem Boden (Schweben)
 var _fuss_y := 22.0
 var _gehoben := false
 var _massstab := 1.0
-var stehen_sek := 0.0              # 9.12. (Paul): eigene Dauer der Steh-Schleife in echter Zeit (0 = SCHLEIFE_SEK, mit Spieltempo)
+var stehen_sek := 0.0              # eigene Dauer der Steh-Schleife in echter Zeit (0 = SCHLEIFE_SEK, mit Spieltempo)
 
 
 func einrichten(daten: Dictionary) -> void:
 	daten = Werte.grafik_daten(daten)
-	texture = TruppenGrafik.textur(daten)   # 30.11.: wie load(blatt), Stufe 3 mit Kennfarbe am Helmkamm
+	texture = TruppenGrafik.textur(daten)   # wie load(blatt), Stufe 3 mit Kennfarbe am Helmkamm
 	_zelle = daten["zelle"]
 	_bilder = daten["bilder"]
 	_angriff_dauer = daten["angriff_dauer"]
@@ -81,7 +81,7 @@ func angriff(max_sek: float) -> void:
 	_zeit = 0.0
 
 
-## 7.12. (F1): Zeile `reihe` (Q, E oder R) einmal abspielen, `sek` lang; danach Stehen bzw. die gehaltene Schleife.
+## Zeile `reihe` (Q, E oder R) einmal abspielen, `sek` lang; danach Stehen bzw. die gehaltene Schleife.
 func einmal(reihe: int, sek: float) -> void:
 	if reihe >= _bilder.size():
 		return
@@ -91,7 +91,7 @@ func einmal(reihe: int, sek: float) -> void:
 	_zeit = 0.0
 
 
-## 7.12. (F1): Zeile `reihe` als Schleife halten (statt Stehen/Laufen), -1 = aufheben.
+## Zeile `reihe` als Schleife halten (statt Stehen/Laufen), -1 = aufheben.
 func halte(reihe: int) -> void:
 	_halte = reihe if reihe < _bilder.size() else -1
 	if _angriff_sek <= 0.0:
@@ -102,10 +102,10 @@ func halte(reihe: int) -> void:
 func _process(delta: float) -> void:
 	_zeit += delta
 	if hoehe != 0.0 or _gehoben:
-		position.y = _fuss_y - hoehe   # 7.12. (F1): Schweben
+		position.y = _fuss_y - hoehe   # Schweben
 		_gehoben = hoehe != 0.0
 	if atmen > 0.0:
-		scale.y = _massstab * (1.0 + atmen * sin(_zeit * TAU / 2.4)) if _reihe == STEHEN else _massstab   # 7.12. (F1)
+		scale.y = _massstab * (1.0 + atmen * sin(_zeit * TAU / 2.4)) if _reihe == STEHEN else _massstab
 	if _reihe == ANGRIFF or (_reihe >= Q and _angriff_sek > 0.0):
 		_angriff_sek -= delta
 		if _angriff_sek <= 0.0:
@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 			_zeige(mini(int(_zeit / _angriff_dauer * _bilder[_reihe]), _bilder[_reihe] - 1))
 			return
 	var n: int = _bilder[_reihe]
-	if _reihe == STEHEN and stehen_sek > 0.0:   # 9.12. (Paul): ruhig, auch bei Tempo ×3 (echte Zeit statt Spielzeit)
+	if _reihe == STEHEN and stehen_sek > 0.0:   # ruhig, auch bei Tempo ×3 (echte Zeit statt Spielzeit)
 		_zeige(int(Time.get_ticks_msec() / 1000.0 / stehen_sek * n) % n)
 		return
 	_zeige(int(_zeit / (SCHLEIFE_SEK[_reihe] if _reihe < SCHLEIFE_SEK.size() else 0.3) * n) % n)

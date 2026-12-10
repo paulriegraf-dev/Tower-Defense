@@ -60,7 +60,7 @@ static func _bild(tex: Texture2D, z: int) -> Texture2D:
 	img.convert(Image.FORMAT_RGBA8)
 	var punkte := _visier(img, z)
 	if punkte.size() < 8 and tex.resource_path.ends_with("_elite.png"):
-		# 1.12. (Paul): Elite ohne leuchtendes Visier (Plasmawerfer: silberne Glaskuppel) – die Kuppel liegt, wo das Grundblatt
+		# Elite ohne leuchtendes Visier (Plasmawerfer: silberne Glaskuppel) – die Kuppel liegt, wo das Grundblatt
 		# sein Visier hat (gleiches Raster); dort glüht sie, damit jeder Feind eine Kennung trägt
 		var grund_pfad := tex.resource_path.replace("_elite.png", ".png")
 		var grund := (load(grund_pfad) as Texture2D).get_image() if ResourceLoader.exists(grund_pfad) else null

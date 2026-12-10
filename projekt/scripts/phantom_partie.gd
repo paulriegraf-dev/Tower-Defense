@@ -21,8 +21,8 @@ var ersatz: Array = []                 # Angriff: Dateien weiterer Phantome, die
 var geknackt := 0                      # Angriff: so viele Verteidigungen sind schon gefallen
 var aktiv_pfad := ""                   # Angriff: Datei der Verteidigung, die gerade steht (auch ein Ersatz-Phantom)
 var angriff_pfad := ""                 # Verteidigung: Datei des Angriffs-Phantoms, gegen das es geht
-var angriff_fertig := false            # 19.11. (Paul): Angriff gewertet oder aufgegeben – nichts mehr buchen
-var funk: Funkfenster                  # 23.11.: Sonde 7 führt beim ersten Angriff durch den Taktikplaner
+var angriff_fertig := false            # Angriff gewertet oder aufgegeben – nichts mehr buchen
+var funk: Funkfenster                  # Sonde 7 führt beim ersten Angriff durch den Taktikplaner
 
 
 ## Normales Spiel, aber die Wellen kommen von einem Angriffs-Phantom (alle Runden aus einer Hand).
@@ -34,12 +34,12 @@ func starte_verteidigung(pfad: String) -> bool:
 		return false
 	spiel.phantom_modus = "verteidigung"
 	angriff_pfad = pfad
-	spiel._gegner_name = str(angriff_phantom.get("spieler", ""))   # 25.11.: für „Revanche gegen …“
-	Werte.setze_anfuehrer("brakk")   # 19.11.: gegen Angriffs-Phantome vorerst immer mit Brakk
+	spiel._gegner_name = str(angriff_phantom.get("spieler", ""))   # für „Revanche gegen …“
+	Werte.setze_anfuehrer("brakk")   # gegen Angriffs-Phantome vorerst immer mit Brakk
 	spiel._normales_spiel()
 	spiel._protokoll["gegen_angriff"] = pfad.get_file()
 	var wer := str(angriff_phantom.get("spieler", "einem Phantom"))
-	var ab := Phantom.start_runde(angriff_phantom)   # 25.11.: neue Angriffe beginnen in Runde 8
+	var ab := Phantom.start_runde(angriff_phantom)   # neue Angriffe beginnen in Runde 8
 	if ab > 1:
 		spiel.melde(tr("Du verteidigst gegen den Angriff von %s. Runden 1–%d sind Standardwellen, ab Runde %d greift das Phantom an – seine Welle steht dann oben in der Ansage.") % [wer, ab - 1, ab], 9.0)
 	else:
@@ -59,7 +59,7 @@ func banner(nr: int) -> String:
 	return "DIESE WELLE HAT %s GEPLANT" % wer
 
 
-## 25.11.: Für das HUD – wer steht gegenüber? {"name", "portrait"}, {} = niemand (kein Phantom-Lauf, oder noch Standardwellen).
+## Für das HUD – wer steht gegenüber? {"name", "portrait"}, {} = niemand (kein Phantom-Lauf, oder noch Standardwellen).
 func gegner_portrait() -> Dictionary:
 	var wer: Dictionary = {}
 	if spiel.phantom_modus == "angriff":
@@ -95,7 +95,7 @@ func starte_angriff(pfad: String) -> bool:
 	ersatz = []
 	aktiv_pfad = pfad
 	if not Online.ersatz_pfade.is_empty():
-		ersatz = Online.ersatz_pfade.duplicate()   # 18.11.: online gezogen (das Startmenü hat sie schon geladen)
+		ersatz = Online.ersatz_pfade.duplicate()   # online gezogen (das Startmenü hat sie schon geladen)
 		Online.ersatz_pfade = []
 	else:
 		var pool := Phantom.liste("verteidigung")
@@ -103,21 +103,21 @@ func starte_angriff(pfad: String) -> bool:
 		for f: Dictionary in pool:
 			if str(f["pfad"]).get_file() != pfad.get_file() and ersatz.size() < 2:
 				ersatz.append(f["pfad"])
-	spiel._gegner_name = str(phantom.get("spieler", ""))   # 25.11.: für „Revanche gegen …“
-	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # 19.11.: das Phantom verteidigt mit den Regeln seines Anführers
-	regeln_des_phantoms()   # 30.11.
+	spiel._gegner_name = str(phantom.get("spieler", ""))   # für „Revanche gegen …“
+	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # das Phantom verteidigt mit den Regeln seines Anführers
+	regeln_des_phantoms()
 	spiel.leben = Werte.start_leben()
 	spiel.setze_checkpoints(phantom["karte"]["checkpoints"])
-	spiel._setze_runde(mini(Phantom.ANGRIFF_AB_RUNDE, maxi(runden(), 1)))   # 25.11. (Paul): ab Runde 8, mit dem Bau von dann
-	spiel.nebel.frei_runde = spiel.welle   # 25.11.: „die Verteidigung steht dann schon“ – die erste Runde ohne Nebel, wie beim Ersatz-Phantom
+	spiel._setze_runde(mini(Phantom.ANGRIFF_AB_RUNDE, maxi(runden(), 1)))   # ab Runde 8, mit dem Bau von dann
+	spiel.nebel.frei_runde = spiel.welle   # „die Verteidigung steht dann schon“ – die erste Runde ohne Nebel, wie beim Ersatz-Phantom
 	lade_stand()
 	zeige_laufband()
-	_taktik_fuehrung.call_deferred()   # 23.11.: erster Angriff – Sonde 7 führt durch die erste Runde
+	_taktik_fuehrung.call_deferred()   # erster Angriff – Sonde 7 führt durch die erste Runde
 	spiel.melde("Angriff auf %s ab Runde %d: Plane jede Runde eine Welle im Taktikplaner. Ziel: die %d Leben der Verteidigung." % [str(phantom.get("spieler", "ein Phantom")), spiel.welle, spiel.leben], 8.0)
 	return true
 
 
-## 23.11. (Phantom-Einführung D): Beim allerersten Angriff führt Sonde 7 durch die erste Runde im Taktikplaner:
+## Beim allerersten Angriff führt Sonde 7 durch die erste Runde im Taktikplaner:
 ## Vorlage/Einheiten aufs Band, Kärtchen anfassen, Budget, Welle starten. Kein Zwang – „Weiter“ geht immer, „Später“ schließt.
 func _taktik_fuehrung() -> void:
 	if spiel.phantom_modus != "angriff" or bool(Profil.einstellung("pe_taktik", false)) or spiel.tutorial != null:
@@ -140,7 +140,7 @@ func _taktik_fuehrung() -> void:
 	], "TAKTIKPLANER")
 
 
-## 30.11.: Angriff – der Bau verteidigt mit den Stufen-Regeln seiner Aufnahme (Stufe-2-Karte, Besatzung; alte Phantome
+## Angriff – der Bau verteidigt mit den Stufen-Regeln seiner Aufnahme (Stufe-2-Karte, Besatzung; alte Phantome
 ## ohne „regeln“ mit den alten Stufen). Die Economy zählt hier nicht: der Angreifer hat sein festes Budget je Runde.
 func regeln_des_phantoms() -> void:
 	var r: Variant = phantom.get("regeln", {})
@@ -192,7 +192,7 @@ func runde_fertig(ist_geknackt: bool = false) -> void:
 	angriff_log.append({
 		"runde": welle,
 		"gegen_pfad": aktiv_pfad,
-		"staerke": snappedf(_staerke_jetzt(), 0.01),   # 19.11.: Gegnerstärke für die Wertung
+		"staerke": snappedf(_staerke_jetzt(), 0.01),   # Gegnerstärke für die Wertung
 		"geknackt": ist_geknackt,
 		"trupps": (plaene.get(welle, []) as Array).duplicate(true),
 		"punkte": Phantom.plan_preis(plaene.get(welle, [])),
@@ -206,7 +206,7 @@ func runde_fertig(ist_geknackt: bool = false) -> void:
 	spiel.melde("Runde %d: %d Leben genommen, die Verteidigung hat noch %d." % [welle, genommen, spiel.leben], 5.0)
 
 
-## 25.11.: So lange hält dein HQ in der letzten Runde schon dem Sturm stand (die Abwehrwelle davor zählt nicht).
+## So lange hält dein HQ in der letzten Runde schon dem Sturm stand (die Abwehrwelle davor zählt nicht).
 func hq_sekunden() -> float:
 	return spiel._kampf_sek - spiel._push_ab if spiel.endkampf and spiel._push_ab >= 0.0 else 0.0
 
@@ -216,7 +216,7 @@ func hq_sekunden() -> float:
 func gefallen() -> void:
 	var neu := {}
 	if not spiel.endkampf and spiel.welle < Werte.LETZTE_RUNDE:
-		# 19.11. (Paul): Der Angriff läuft immer bis Runde 20 – fällt eine Verteidigung, übernimmt die nächste.
+		# Der Angriff läuft immer bis Runde 20 – fällt eine Verteidigung, übernimmt die nächste.
 		# Erst die mitgebrachten (online gezogenen) Ersatz-Phantome, dann der eingebaute Pool; wer schon dran war,
 		# kommt erst wieder, wenn alle einmal dran waren.
 		for versuch in 2:
@@ -238,7 +238,7 @@ func gefallen() -> void:
 	_zeige_geknackt(neu)
 
 
-## 19.11.: Ersatz aus dem eingebauten Pool – zuerst die, die in diesem Angriff noch nicht dran waren
+## Ersatz aus dem eingebauten Pool – zuerst die, die in diesem Angriff noch nicht dran waren
 ## (`wiederholen` = auch die schon geknackten, nur nicht die aktuelle).
 func _ersatz_nachfuellen(wiederholen: bool) -> void:
 	var dran := {}
@@ -266,7 +266,7 @@ func _staerke_jetzt() -> float:
 	return 1.0
 
 
-## 19.11. (Paul): Angriff mittendrin aufgegeben (Knopf nach dem Knacken, Neustart oder Hauptmenü): keine Wertung,
+## Angriff mittendrin aufgegeben (Knopf nach dem Knacken, Neustart oder Hauptmenü): keine Wertung,
 ## nichts wird gespeichert oder hochgeladen – die Verteidigung, die gerade steht, bekommt den Sieg (Elo).
 func aufgeben() -> void:
 	if spiel.phantom_modus != "angriff" or angriff_fertig:
@@ -274,7 +274,7 @@ func aufgeben() -> void:
 	angriff_fertig = true
 	var vid := Online.id_von(aktiv_pfad)
 	if vid != "" and Online.aktiv():
-		Online.angriff_abgebrochen(vid)   # 23.11.: zählt auch für die Spieler-Elo; 24.11. (72): als ein Lauf
+		Online.angriff_abgebrochen(vid)   # zählt auch für die Spieler-Elo; 24.11. (72): als ein Lauf
 
 
 ## Angriff: Eine Verteidigung ist gefallen und ein Ersatz-Phantom steht bereit. Zwischenwertung zeigen (15.11.):
@@ -285,7 +285,7 @@ func _zeige_geknackt(neu: Dictionary) -> void:
 	Ton.spiele(spiel, "sieg")
 	var probe: Array = angriff_log.duplicate(true)
 	var wertung := Phantom.wertung(probe)
-	# 18.11.: Endtafel statt Textzeilen
+	# Endtafel statt Textzeilen
 	var genommen := 0
 	for e: Dictionary in probe:
 		genommen += int(e["leben_genommen"])
@@ -329,8 +329,8 @@ func _ersatz_uebernimmt(neu: Dictionary) -> void:
 	phantom = neu
 	aktiv_pfad = str(neu.get("_pfad", ""))
 	phantom.erase("_pfad")
-	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # 19.11.: Ersatz-Phantom mit seinem Anführer
-	regeln_des_phantoms()   # 30.11.
+	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))   # Ersatz-Phantom mit seinem Anführer
+	regeln_des_phantoms()
 	spiel.leben = Werte.start_leben()
 	spiel.setze_checkpoints(phantom["karte"]["checkpoints"])
 	var b: Array = phantom["karte"].get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y])
@@ -340,7 +340,7 @@ func _ersatz_uebernimmt(neu: Dictionary) -> void:
 	spiel._naechste_bauphase()
 	lade_stand()
 	zeige_laufband()
-	spiel._einblendung.banner("NEUER GEGNER", "%s übernimmt – volle %d Leben." % [str(phantom.get("spieler", "?")), spiel.leben], spiel._F_KUPFER_HELL)   # 18.11.
+	spiel._einblendung.banner("NEUER GEGNER", "%s übernimmt – volle %d Leben." % [str(phantom.get("spieler", "?")), spiel.leben], spiel._F_KUPFER_HELL)
 	spiel.melde("Verteidigung geknackt! Ein Ersatz-Phantom (%s) übernimmt ab Runde %d – neue Karte, volle %d Leben." % [str(phantom.get("spieler", "?")), spiel.welle, spiel.leben], 10.0)
 
 
@@ -359,13 +359,13 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		genommen += int(e["leben_genommen"])
 	var wertung := Phantom.wertung(angriff_log)
 	angriff_fertig = true
-	# 19.11. (Paul): Nur vollständige Angriffe (bis Runde 20) zählen für Rangliste, Profil und Online-Pool.
+	# Nur vollständige Angriffe (bis Runde 20) zählen für Rangliste, Profil und Online-Pool.
 	var vollstaendig := welle >= Werte.LETZTE_RUNDE
 	var daten := {
 		"format": 1, "art": "angriff", "spieler": Profil.name(), "profil": Profil.id(), "begonnen": Time.get_datetime_string_from_system(),
 		"gegen": str(phantom.get("quelle", "")),
-		"portrait": Profil.portrait(),   # 25.11.
-		"start_runde": int(angriff_log[0]["runde"]) if not angriff_log.is_empty() else welle,   # 25.11.: erste Runde dieses Angriffs
+		"portrait": Profil.portrait(),
+		"start_runde": int(angriff_log[0]["runde"]) if not angriff_log.is_empty() else welle,   # erste Runde dieses Angriffs
 		"ergebnis": {"ausgang": grund, "runde": welle, "leben_genommen": genommen, "punkte": punkte, "geknackt": geknackt + (1 if grund == "durchbruch" else 0),
 			"durchgaenge_runde_20": spiel._durchgang if endkampf else 0, "wertung": wertung["gesamt"]},
 		"runden": angriff_log,
@@ -375,10 +375,10 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		spiel.schlussbild.merke_export(daten, "angriff")
 		Profil.angriff_ende(int(wertung["gesamt"]), geknackt + (1 if grund == "durchbruch" else 0))
 	if geknackt + (1 if grund == "durchbruch" else 0) > 0:
-		spiel.erfolg("einbrecher")   # 18.11.
+		spiel.erfolg("einbrecher")
 	if pfad != "":
 		spiel._angriff_online.call_deferred(pfad, daten, int(wertung["gesamt"]))
-	# 18.11.: Endtafel statt Textzeilen
+	# Endtafel statt Textzeilen
 	var geknackt_gesamt := geknackt + (1 if grund == "durchbruch" else 0)
 	var titel := "DURCHBRUCH!"
 	var farbe: Color = spiel._F_KUPFER_HELL
@@ -417,7 +417,7 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		"knoepfe": spiel.schlussbild.revanche_knoepfe(spiel._F_KUPFER_HELL),
 	}
 	if pfad != "":
-		var elo: Dictionary = spiel._elo_platz("angriff")   # 23.11. (Einführung F): Elo-Änderung zählt auf der Tafel
+		var elo: Dictionary = spiel._elo_platz("angriff")   # Elo-Änderung zählt auf der Tafel
 		if not elo.is_empty():
 			tafel_conf["elo"] = elo
 	Ton.spiele(spiel, "niederlage" if grund == "hq" else "sieg")

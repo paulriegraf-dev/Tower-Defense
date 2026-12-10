@@ -1,6 +1,6 @@
 class_name HangarSonde
 extends Node3D
-## 9.12. (Paul): Auftritt von Sonde 7 im Hangar – einmal je Spielstart, nach der Schau. Das mittlere Tor hinter dem Podest
+## Auftritt von Sonde 7 im Hangar – einmal je Spielstart, nach der Schau. Das mittlere Tor hinter dem Podest
 ## fährt hoch, wer oben steht, tritt zur Seite, Sonde 7 schwebt aus dem Tor aufs Podest und landet; die Reihen davor
 ## salutieren (Salut-Bilder `<blatt>_salut.png`, PixelLab). Danach schließt das Tor, Sonde 7 bleibt oben stehen.
 ## Ein Klick oder eine Taste überspringt den Auftritt (Endstand sofort). hangar.gd ruft weiter() und zeichnet das Namensschild.

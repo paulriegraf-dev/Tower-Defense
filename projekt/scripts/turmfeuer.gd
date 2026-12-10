@@ -93,7 +93,7 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 			e.wach_ziel = cp
 			figuren.add_child(e)
 			e.start(spiel, karte, "technogunner", z, stufe, "")
-			e._schutz_rest = 0.0   # 25.11. (N3): rückt nur aus dem Turm aus, ist nicht frisch produziert
+			e._schutz_rest = 0.0   # rückt nur aus dem Turm aus, ist nicht frisch produziert
 			e.daten["name"] = "Werkschutz"
 			e.max_leben *= float(karte.turm_wert(z, "leben_mal", 1.0))
 			e.leben = e.max_leben
@@ -140,7 +140,7 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 		return
 	if turmbilder.has(z):
 		(turmbilder[z] as TurmBild).feuert(ziel.position)
-	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
+	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # neuer Geschützklang
 	spiel.schuss(von, ziel.position, Color(Werte.TURMARTEN["truppen"]["farbe"]))
 	ziel.nimm_schaden(float(d["schaden"]))
 	w["schuss"] = float(d["abklingzeit"]) / float(drin * maxi(1, (d.get("schuss_bilder", [0]) as Array).size()))   # jeder Mann schießt für sich: mehr Besatzung = dichteres Feuer
@@ -151,15 +151,15 @@ func tick(delta: float) -> void:
 		if not karte.turm_aktiv(z) or spiel.elitewellen.turm_still(z):
 			continue   # kein Turm, lahmgelegt oder ohne Stützen; 9.12. (E3): EMP
 		if spiel.turm_stufe4 != null and spiel.turm_stufe4.uebernimmt(z, delta):
-			continue   # 7.12. (Paul 7.12., I1): Stufe-4-Verwandlung, die ganz anders feuert (turm_stufe4.gd)
+			continue   # Stufe-4-Verwandlung, die ganz anders feuert (turm_stufe4.gd)
 		var art_name: String = karte.turm_art.get(z, "geschuetz")
 		if art_name == "funk":
 			# schießt nicht selbst (siehe funk_faktor in main.gd) – sendet nur sichtbar Funkwellen
 			var fw: float = funk_welle.get(z, 0.0) - delta
 			if fw <= 0.0:
-				fw = Werte.FUNK_PULS_SEK   # 02.12. (Paul): seltener und leiser als vorher (0,9 s)
+				fw = Werte.FUNK_PULS_SEK   # seltener und leiser als vorher (0,9 s)
 				Ton.am_ort(spiel, "funk", karte.mitte(z))
-				# 1.12. (Block E2): neue Grafik violetter Pixelring, der die Stellungen im Umkreis aufleuchten lässt
+				# neue Grafik violetter Pixelring, der die Stellungen im Umkreis aufleuchten lässt
 				var reich := float(karte.turm_wert(z, "reichweite"))
 				var stellungen: Array = []
 				if Werte.grafik_neu:
@@ -175,24 +175,24 @@ func tick(delta: float) -> void:
 			continue
 		if art_name == "truppen":
 			if spiel.truppenturm != null and spiel.truppenturm.an():
-				continue   # 7.12. (Paul 7.12., I2): Normalmodus – truppenturm.gd (Läufe, Werkstatt-Pilot, Wandelturm)
-			_truppenturm(z, delta)   # 20.11. (Nachtrag) / 21.11.: Besatzung schießt aus dem Turm, Ausfall nur zum Checkpoint
+				continue   # Normalmodus – truppenturm.gd (Läufe, Werkstatt-Pilot, Wandelturm)
+			_truppenturm(z, delta)   # Besatzung schießt aus dem Turm, Ausfall nur zum Checkpoint
 			continue
 		if art_name == "pliplop":
-			_pliplop_turm(z, delta)   # 20.11. (Paul): PliPlop 3cK (Irrtürmer)
+			_pliplop_turm(z, delta)   # PliPlop 3cK (Irrtürmer)
 			continue
 		var art: Dictionary = Werte.TURMARTEN[art_name]
 		spiel.schadensquelle = "turm:" + art_name
 		spiel.schuetze = null
 		spiel.schadensobjekt = z
-		# 06.12. (Paul, Patch-Liste P2): Besatzung – ihre Truppenart, Stufe-2-Karte und ihr Grundpaket gehen auf den Turm über
+		# Besatzung – ihre Truppenart, Stufe-2-Karte und ihr Grundpaket gehen auf den Turm über
 		var bm: Dictionary = spiel.stufenwerk.turm_mod(z) if spiel.stufenwerk != null else {}
 		var weite_felder := float(karte.turm_wert(z, "reichweite"))
 		if not bm.is_empty():
 			weite_felder = maxf(weite_felder + float(bm["reichweite"]), float(bm["weite_min"]))
 		var weite: float = weite_felder * Werte.ZELLE
 		if spiel.order24 != null:
-			weite += spiel.order24.turm_bonus() * Werte.ZELLE   # 20.11. (Paul): Befehl 24 – Brakk auf den Erdwällen wird weiter beschossen
+			weite += spiel.order24.turm_bonus() * Werte.ZELLE   # Befehl 24 – Brakk auf den Erdwällen wird weiter beschossen
 		var farbe := Color(art["farbe"])
 		var von := karte.mitte(z) + Vector2(0, -14)
 		spiel.schuss_herkunft = von
@@ -215,7 +215,7 @@ func tick(delta: float) -> void:
 				if not bm.is_empty():
 					spiel.stufenwerk.beende()
 				if n.size() > 2 and int(n[2]) > 1:
-					nachschuss[z] = [0.35, n[1], int(n[2]) - 1]   # 06.12.: Doppelstrahl und Rhythmus zugleich
+					nachschuss[z] = [0.35, n[1], int(n[2]) - 1]   # Doppelstrahl und Rhythmus zugleich
 				if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()
 		# Frost mit Schockfrost: eigener Takt, friert alle Gegner im Umkreis kurz ganz ein
 		var schock := float(karte.turm_wert(z, "schock_alle", 0.0))
@@ -229,17 +229,17 @@ func tick(delta: float) -> void:
 						getroffen.append(g)
 				if not getroffen.is_empty():
 					Ton.am_ort(spiel, "frost", von)
-					effekte.schockfrost(karte.mitte(z), weite, getroffen, float(karte.turm_wert(z, "schock_sek")))   # 1.12. (Block E1): Blitz + Eisplatten
-					if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
+					effekte.schockfrost(karte.mitte(z), weite, getroffen, float(karte.turm_wert(z, "schock_sek")))   # Blitz + Eisplatten
+					if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # Pulsbilder des Turms
 					t = schock
 				else:
 					t = 0.25
 			schock_takt[z] = t
-		var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
+		var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # Überladen (Irrtürmer)
 		if rest <= 0.0:
 			var durch: bool = karte.turm_wert(z, "durch_waelle", false)
 			var ziel: Gegner = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE if durch else z)   # Türme folgen derselben Sichtregel wie Stellungen
-			# 29.11. Stufen v2: Feuerleitung bzw. Späher für den Turm – der Turm übernimmt das Ziel seines Partners
+			# Stufen v2: Feuerleitung bzw. Späher für den Turm – der Turm übernimmt das Ziel seines Partners
 			var v2 := Werte.stufen_aktiv()
 			var fern: Gegner = null          # Ziel außerhalb der eigenen Reichweite oder Sicht (der Späher sieht es)
 			var strahl_weite := weite
@@ -254,7 +254,7 @@ func tick(delta: float) -> void:
 			if ziel != null:
 				var ziel_ort := ziel.position
 				rest = float(karte.turm_wert(z, "abklingzeit"))
-				var an := {"stun": false, "doppelt": false}   # 06.12.: Angriff des besetzten Turms (Späher, Rhythmus)
+				var an := {"stun": false, "doppelt": false}   # Angriff des besetzten Turms (Späher, Rhythmus)
 				if not bm.is_empty():
 					rest *= float(bm["pause"])
 					an = spiel.stufenwerk.turm_angriff(z, bm)
@@ -263,15 +263,15 @@ func tick(delta: float) -> void:
 					"frost":
 						# Frostpuls: alle Gegner in Reichweite und Sicht werden verlangsamt
 						Ton.am_ort(spiel, "frost", von)
-						effekte.welle(karte.mitte(z), weite, farbe, "frostpuls", 0.8)   # 1.12. (Block E1): Ring aus Eispixeln (klassisch wie bisher)
-						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
+						effekte.welle(karte.mitte(z), weite, farbe, "frostpuls", 0.8)   # Ring aus Eispixeln (klassisch wie bisher)
+						if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # Pulsbilder des Turms
 						var sproede := float(karte.turm_wert(z, "sproede", 0.0))
 						for g in gegner.duplicate():
 							if is_instance_valid(g) and not spiel._geschuetzt(g) and ((von.distance_to(g.position) <= weite and karte.sicht_von_wall(z, von, g.position)) or (fern != null and g == fern)):
 								var sek := float(karte.turm_wert(z, "bremse_sek"))
-								var bt := float(karte.turm_wert(z, "bremse_tempo"))   # 19.11.: Stufe 2 bremst stärker
+								var bt := float(karte.turm_wert(z, "bremse_tempo"))   # Stufe 2 bremst stärker
 								if not bm.is_empty():
-									# 06.12.: Besatzung im Frostturm – Bremsdauer (Grundpaket, Überladung, Rhythmus), Bremse und Kartenwirkung
+									# Besatzung im Frostturm – Bremsdauer (Grundpaket, Überladung, Rhythmus), Bremse und Kartenwirkung
 									sek *= float(bm["bremse_sek"]) * (Werte.BESATZUNG_RHYTHMUS_FROST_SEK if bool(an["doppelt"]) else 1.0)
 									if float(bm["bremse_tempo"]) >= 0.0:
 										bt = float(bm["bremse_tempo"])
@@ -287,7 +287,7 @@ func tick(delta: float) -> void:
 								if schaden > 0.0:
 									g.nimm_schaden(schaden)
 								if not bm.is_empty() and float(bm["frostbrand"]) > 0.0 and is_instance_valid(g) and not g._tot:
-									# 06.12.: Plasmawerfer im Frostturm – Frostbrand
+									# Plasmawerfer im Frostturm – Frostbrand
 									spiel.stufenwerk.beginne_turm(z, bm, false)
 									g.nimm_schaden(float(bm["frostbrand"]))
 									spiel.stufenwerk.beende()
@@ -295,7 +295,7 @@ func tick(delta: float) -> void:
 						if v2:
 							spiel.stufenwerk.turm_treffer(z, "frost", ziel_ort, schaden)
 					"lanze" when spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
-						# 20.11.: Schritt 6c – erst Aufglühen, dann der Strahl auf Brakks Stelle von davor
+						# erst Aufglühen, dann der Strahl auf Brakks Stelle von davor
 						spiel.brakk_geschosse.turm(z, von, "lanze", schaden, weite, float(karte.turm_wert(z, "breite")) * Werte.ZELLE, int(karte.turm_wert(z, "strahlen", 1)), spiel.schadensquelle)
 					"lanze":
 						Ton.am_ort(spiel, "lanze", von, "tc-arc")
@@ -304,7 +304,7 @@ func tick(delta: float) -> void:
 						var mal := 1.0
 						if not bm.is_empty():
 							if str(bm["wahl2"]) == "sperrfeuer":
-								mal = spiel.stufenwerk.lanze_sperrfeuer(z, ziel)   # 06.12.: dasselbe Hauptziel erneut getroffen
+								mal = spiel.stufenwerk.lanze_sperrfeuer(z, ziel)   # dasselbe Hauptziel erneut getroffen
 							spiel.stufenwerk.beginne_turm(z, bm, bool(an["stun"]))
 						_lanzenstrahl(von, ende, farbe, breite, schaden * mal, z, 0)
 						if not bm.is_empty():
@@ -316,19 +316,19 @@ func tick(delta: float) -> void:
 						if weitere > 0:
 							nachschuss[z] = [0.35, ende, weitere]
 					_ when spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
-						spiel.brakk_geschosse.turm(z, von, art_name, schaden, weite, Werte.BRAKK_TURM_BREITE * Werte.ZELLE, 1, spiel.schadensquelle)   # 20.11.: Schritt 6c
+						spiel.brakk_geschosse.turm(z, von, art_name, schaden, weite, Werte.BRAKK_TURM_BREITE * Werte.ZELLE, 1, spiel.schadensquelle)
 					_:
-						Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
-						var schussfarbe: Color = bm["farbe"] if not bm.is_empty() else farbe   # 06.12.: in der Farbe der Besatzung
+						Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # neuer Geschützklang
+						var schussfarbe: Color = bm["farbe"] if not bm.is_empty() else farbe   # in der Farbe der Besatzung
 						_turm_schuss(z, von, ziel.position, schussfarbe)
 						if not bm.is_empty():
 							spiel.stufenwerk.beginne_turm(z, bm, bool(an["stun"]))
 						ziel.nimm_schaden(schaden)
 						_streifen(z, bm, ziel_ort, schaden, ziel)
 						if spiel.ego != null and spiel.ego.kit != null and is_instance_valid(ziel):
-							spiel.ego.kit.turm_treffer(z, ziel, schaden)   # 9.12. (Ringsynergien): Irrtürmer – Turm-Verbund am PliPlop
+							spiel.ego.kit.turm_treffer(z, ziel, schaden)   # Irrtürmer – Turm-Verbund am PliPlop
 						if bool(an["doppelt"]):
-							# 06.12.: Rhythmus – der zweite Schuss folgt sofort (aufs nächste Ziel, wenn das erste gefallen ist)
+							# Rhythmus – der zweite Schuss folgt sofort (aufs nächste Ziel, wenn das erste gefallen ist)
 							var noch: Gegner = ziel if is_instance_valid(ziel) and not ziel._tot else spiel.gegner_in_reichweite(von, weite, false, z)
 							if noch != null:
 								var noch_ort := noch.position
@@ -372,14 +372,14 @@ func _turm_schuss(z: Vector2i, von: Vector2, nach: Vector2, farbe: Color, drehen
 		tb.feuert(nach)
 	var m: Array = tb.muendung()
 	var stufe := int(karte.turm_stufe.get(z, 1))
-	effekte.leuchtschuss(m[0], m[1], nach, 14.0, farbe, 0.09 + (m[0] as Vector2).distance_to(nach) / 4200.0, 10.0 + 3.0 * stufe)   # 06.12.: Farbe vom Aufrufer (Geschütz 7fe0ff, mit Besatzung deren Schussfarbe)
+	effekte.leuchtschuss(m[0], m[1], nach, 14.0, farbe, 0.09 + (m[0] as Vector2).distance_to(nach) / 4200.0, 10.0 + 3.0 * stufe)   # Farbe vom Aufrufer (Geschütz 7fe0ff, mit Besatzung deren Schussfarbe)
 	var art: String = karte.turm_art.get(z, "geschuetz")
-	effekte.fx("treffer_c", nach, 0.45 + 0.08 * stufe, nach.x < von.x, "turm:" + art)   # 1.12. (Block E6): Treffer in der Turmfarbe
+	effekte.fx("treffer_c", nach, 0.45 + 0.08 * stufe, nach.x < von.x, "turm:" + art)   # Treffer in der Turmfarbe
 	if art == "geschuetz":
-		effekte.splitter(nach, art)   # 1.12. (Block E6): kleiner Splitterring
+		effekte.splitter(nach, art)   # kleiner Splitterring
 
 
-## 06.12. (Patch-Liste P2): Plasmawerfer im Geschützturm – der Treffer streift alle anderen im Umkreis.
+## Plasmawerfer im Geschützturm – der Treffer streift alle anderen im Umkreis.
 func _streifen(z: Vector2i, bm: Dictionary, ort: Vector2, schaden: float, ausser: Gegner) -> void:
 	if bm.is_empty() or float(bm["splash"]) <= 0.0:
 		return
@@ -398,7 +398,7 @@ func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, sch
 	if z != Karte.KEINE and Werte.grafik_neu:
 		bild_von = spiel.bild_punkt(karte.mitte(z), TurmBild.lanze_kristall(karte, z, kristall))
 	if Werte.grafik_neu:
-		effekte.lanzenstrahl(bild_von, ende, 6.0)   # 1.12. (E6 C): Pixelstrahl in Waffenglut statt einer Linie
+		effekte.lanzenstrahl(bild_von, ende, 6.0)   # Pixelstrahl in Waffenglut statt einer Linie
 	else:
 		spiel.strahl(von, ende, farbe, 6.0)
 	var betroffen: Array = []
@@ -411,7 +411,7 @@ func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, sch
 	for g: Gegner in betroffen:
 		if is_instance_valid(g):
 			g.nimm_schaden(schaden * float(deckung.get(g, 1.0)))
-	# 18.11.: Erfolg „Aufgespießt“ – vier Gegner mit einem Strahl
+	# Erfolg „Aufgespießt“ – vier Gegner mit einem Strahl
 	var tote := 0
 	for g: Gegner in betroffen:
 		if is_instance_valid(g) and g._tot:
@@ -467,7 +467,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 				var vorher := float(spiel._instand_zeit.get(t, 0.0))
 				spiel._instand_zeit[t] = vorher + delta
 				if floorf(vorher / 0.35) != floorf(float(spiel._instand_zeit[t]) / 0.35):
-					effekte.funken(karte.mitte(t))   # 1.12. (Block E3): Schweißfunken während der Instandsetzung (nur neue Grafik)
+					effekte.funken(karte.mitte(t))   # Schweißfunken während der Instandsetzung (nur neue Grafik)
 				if float(spiel._instand_zeit[t]) >= instand:
 					effekte.funken(karte.mitte(t), 3.0)
 					spiel.objekt_zaehle(z, "instand", 1.0)
@@ -475,7 +475,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 					spiel._instand_zeit.erase(t)
 					effekte.flaeche(karte.mitte(t), Werte.ZELLE * 0.8, Color(art["farbe"]))
 					karte.queue_redraw()
-	var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
+	var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # Überladen (Irrtürmer)
 	if rest <= 0.0:
 		rest = float(art["abklingzeit"])
 		var m := karte.mitte(z)
@@ -485,17 +485,17 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 		for e in einheiten:
 			if is_instance_valid(e) and not e.in_batterie() and e.leben < e.max_leben and m.distance_to(e.position) <= weite:
 				if Time.get_ticks_msec() < int(e.get_meta("heilsperre_bis", 0)):
-					continue   # 7.12. (Ringe): Befehl 24 – brennt in Brakks Brandfeld (Brandring St. 3) bzw. Zeitlupe mit Brandring
+					continue   # Befehl 24 – brennt in Brakks Brandfeld (Brandring St. 3) bzw. Zeitlupe mit Brandring
 				var vorher_leben: float = e.leben
 				e.leben = minf(e.max_leben, e.leben + heilung)
 				spiel.objekt_zaehle(z, "heilung", e.leben - vorher_leben)
-				effekte.heilplus(e.position, Color(art["farbe"]))   # 1.12. (Block E3): neue Grafik als 3×5-Glyphe
-				effekte.welle(e.position, Werte.ZELLE * 0.45, Color(art["farbe"]), "heilfuss", 0.7)   # 02.12. (Paul): Aura direkt an der Truppe
+				effekte.heilplus(e.position, Color(art["farbe"]))   # neue Grafik als 3×5-Glyphe
+				effekte.welle(e.position, Werte.ZELLE * 0.45, Color(art["farbe"]), "heilfuss", 0.7)   # Aura direkt an der Truppe
 				e.queue_redraw()
 				geheilt = true
 		if geheilt:
-			Ton.am_ort(spiel, "heil", m)   # 02.12. (Paul): die große Heilwolke um den Turm ist weg – geheilt wird sichtbar an den Truppen
-		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # 30.11.: Pulsbilder des Turms
+			Ton.am_ort(spiel, "heil", m)   # die große Heilwolke um den Turm ist weg – geheilt wird sichtbar an den Truppen
+		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # Pulsbilder des Turms
 	abkling[z] = rest
 
 
@@ -503,7 +503,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 
 
 
-# 10.12. (Paul): Batterie-Pfade (Werte.BATTERIE_PFADE) – Kaliber, Feuerfolge, Bodenpersonal.
+# Batterie-Pfade (Werte.BATTERIE_PFADE) – Kaliber, Feuerfolge, Bodenpersonal.
 var bat_ladung: Dictionary = {}    # Ladesystem: Batterie -> vorgeladene Schüsse
 var bat_drohne: Dictionary = {}    # Spähdrohne: Batterie -> Bodenpunkt unter der Drohne
 var bat_furchen: Array = []        # Feuerwalze: [Punkt, Restsekunden, Radius]
@@ -515,7 +515,7 @@ func _bw(n: String) -> float:
 	return float(Werte.BATTERIE_WERTE[n])
 
 
-## 10.12.: Einschlag-Radius (Pixel) und Schaden der Batterie `z` nach ihren Pfaden.
+## Einschlag-Radius (Pixel) und Schaden der Batterie `z` nach ihren Pfaden.
 func batterie_radius(z: Vector2i) -> float:
 	var k: int = spiel.batterie_im(z, "kaliber")
 	var r := float(Werte.BATTERIE["flaeche"]) + (_bw("k1_flaeche") if k >= 1 else 0.0) + (_bw("k3_flaeche") if k >= 3 else 0.0)
@@ -570,7 +570,7 @@ func batterien(delta: float) -> void:
 		else:
 			bat_drohne.erase(z)
 		var takt := batterie_takt(z)
-		var rest: float = abkling.get(z, takt * 0.5) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
+		var rest: float = abkling.get(z, takt * 0.5) - delta * float(spiel.turm_takt(z))   # Überladen (Irrtürmer)
 		if rest <= 0.0 and voll:
 			var bestes := _batterie_ziel(z, von, weite, radius, drohne)
 			if bestes != null:
@@ -581,9 +581,9 @@ func batterien(delta: float) -> void:
 				karte.batterie_schuss[z] = 0.0
 				karte.batterie_blick[z] = bestes.position.x < von.x
 				var stil := ("k3" if k >= 3 else "k") if k >= 1 else ""
-				# 16.11.: sichtbarer Bolzen mit Zielkreuz; der Schaden kommt mit dem Einschlag (Effekte.BOLZEN_FLUG)
-				var muendung := karte.batterie_muendung(z) if Werte.grafik_neu and not Werte.grafik_hd else Vector2.INF   # 10.12.: Feuer an der Rohrspitze
-				effekte.batterie_schuss(von + karte.batterie_versatz(z), bestes.position, radius, stil, muendung)   # 02.12.: vom Bild aus, gemessen wird am Hauptfeld
+				# sichtbarer Bolzen mit Zielkreuz; der Schaden kommt mit dem Einschlag (Effekte.BOLZEN_FLUG)
+				var muendung := karte.batterie_muendung(z) if Werte.grafik_neu and not Werte.grafik_hd else Vector2.INF   # Feuer an der Rohrspitze
+				effekte.batterie_schuss(von + karte.batterie_versatz(z), bestes.position, radius, stil, muendung)   # vom Bild aus, gemessen wird am Hauptfeld
 				Ton.am_ort(spiel, "batterie", von, "tc-arc")
 				var kette: Array = _walzen_punkte(bestes) if f >= 3 else []
 				get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(
@@ -730,8 +730,8 @@ func _furchen_weiter(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ 20.11. (Paul): PliPlop 3cK als Turm (Irrtürmer)
-# 27.11. (Knoten-Umbau Paket B): aus main.gd hierher.
-# 8.12. (Paul, F2): rollender Kleinturm mit drei Pfaden (Werte.PLIPLOP_TURM): Kampfgestell (Doppellauf, Rammsporn,
+# aus main.gd hierher.
+# rollender Kleinturm mit drei Pfaden (Werte.PLIPLOP_TURM): Kampfgestell (Doppellauf, Rammsporn,
 # Raketenkapsel), Karussell (Holo-Reiter kopiert die nächste eigene Truppe), Breitwalze (hält Nahkämpfer, Zahnräder,
 # Kanone; eigenes Leben, fällt er, bis Rundenende K.o.). Umsetzen mit [E] der Figur: er rollt über freie Felder (Gegnerweg
 # nur, wenn es nicht anders geht) und schießt dabei nicht; erst bei Ankunft zieht er in den Daten um.
@@ -746,7 +746,7 @@ var _walzen: Array[Vector2i] = []    # Breitwalzen, die gerade halten (für Gegn
 
 
 ## Stufe 1 -> 2 wählt den Pfad, Stufe 3 und 4 verstärken ihn. Alte Pfadnamen (Protokolle) werden umgedeutet.
-## 8.12. (Paul): „neben:<pfad>“ kauft eine Stufe im Nebenpfad (bis PLIPLOP_NEBEN_MAX, nicht der Hauptpfad, erst wenn
+## „neben:<pfad>“ kauft eine Stufe im Nebenpfad (bis PLIPLOP_NEBEN_MAX, nicht der Hauptpfad, erst wenn
 ## der Hauptpfad gewählt ist; der dritte Pfad bleibt zu).
 func werte_pliplop_auf(z: Vector2i, pfad: String) -> bool:
 	if pfad.begins_with("neben:"):
@@ -893,7 +893,7 @@ func pp_runde_ende() -> void:
 func _pliplop_turm(z: Vector2i, delta: float) -> void:
 	if pp_rollt.has(z) or karte.pp_ko.has(z):
 		return   # rollt gerade (schießt nicht) oder liegt K.o.
-	var plop := karte.plop_rest > 0.0   # 7.12. (F1): Großer Plop des Irrtürmers – schneller und weiter
+	var plop := karte.plop_rest > 0.0   # Großer Plop des Irrtürmers – schneller und weiter
 	var takt := float(spiel.turm_takt(z)) * (float(Werte.FIGUR_IRRTUERMER["r"]["takt"]) if plop else 1.0)
 	var pfad := pp_pfad(z)
 	var werte := pp_werte(z)
@@ -1206,7 +1206,7 @@ func pp_umsetzen(alt: Vector2i, neu: Vector2i) -> bool:
 	var leben_alt: float = karte.leben.get(alt, 0.0)
 	var gepanzert := karte.panzer.has(alt)
 	var takt: Variant = abkling.get(alt)
-	var schild: Variant = karte.turm_schild.get(alt)   # 7.12. (Zusammenführung M1): Schild aus dem Entzugspuls (I1) zieht mit
+	var schild: Variant = karte.turm_schild.get(alt)   # Schild aus dem Entzugspuls (I1) zieht mit
 	var pl: Variant = pp_leben.get(alt)
 	if karte.inhalt(neu) == Karte.FREI:
 		var bezahlt: Variant = spiel._bezahlt.get(alt)

@@ -10,7 +10,7 @@ const KAMPF := 1   # wie main.gd Phase.KAMPF
 var spiel: Node
 
 
-## 20.11. (Schritt 5): Startlage aus dem Regelpaket – beschädigte Mauer der Karte, Checkpoints schon beim Gegner.
+## Startlage aus dem Regelpaket – beschädigte Mauer der Karte, Checkpoints schon beim Gegner.
 func startlage() -> void:
 	var anteil := clampf(float(Werte.KARTE_REGELN.get("mauer_leben", 100)) / 100.0, 0.05, 1.0)
 	if anteil < 1.0:
@@ -25,7 +25,7 @@ func startlage() -> void:
 		spiel.karte.queue_redraw()
 
 
-## 20.11. (Schritt 5b, Alarmstart): Regelpaket "formation" ("" = Zufall unter Werte.ALARM_FORMATIONEN, sonst der Name aus [H]).
+## Regelpaket "formation" ("" = Zufall unter Werte.ALARM_FORMATIONEN, sonst der Name aus [H]).
 ## Die Formation wird auf die Karte gelegt (Checkpoints und Basis wie im Plan), dazu "alarm_fabriken" Fabriken (Stufe 1,
 ## reihum spezialisiert) und "alarm_stellungen" Stellungen auf den Wallfeldern mit der größten Wegabdeckung. Danach sind
 ## "gesprengt" Erdwälle weg. Alles gehört zur Karte (nicht abreißbar). Nur auf Karten mit 28×14 (Größe der Pläne).
@@ -42,7 +42,7 @@ func alarmstart() -> void:
 	formation_aufbauen(name, clampi(int(r.get("alarm_fabriken", 6)), 0, 12), clampi(int(r.get("alarm_stellungen", 4)), 0, 12), clampi(int(r.get("gesprengt", 6)), 0, 40))
 
 
-## 20.11. (Schritt 5b): Formation `name` aus [H] (28×14) mit ihren Checkpoints hinstellen, dazu `anzahl` Fabriken (Stufe 1,
+## Formation `name` aus [H] (28×14) mit ihren Checkpoints hinstellen, dazu `anzahl` Fabriken (Stufe 1,
 ## reihum spezialisiert), `soll` Stellungen mit der größten Wegabdeckung und `weg_damit` gesprengte Erdwälle. Alles gehört
 ## zur Karte. Alarmstart und Order 24. Gibt die Stellungen zurück.
 func formation_aufbauen(name: String, anzahl: int, soll: int, weg_damit: int) -> Array[Vector2i]:
@@ -139,7 +139,7 @@ func formation_aufbauen(name: String, anzahl: int, soll: int, weg_damit: int) ->
 	return stellungen
 
 
-## 20.11. (Schritt 5b, Alarmstart): Regelpaket "trupp_unterwegs" (Typen) – dieser Trupp steht beim Start schon auf einem
+## Regelpaket "trupp_unterwegs" (Typen) – dieser Trupp steht beim Start schon auf einem
 ## Drittel des Gegnerwegs und läuft los, sobald die erste Welle beginnt.
 func trupp_unterwegs() -> void:
 	var typen: Variant = Werte.KARTE_REGELN.get("trupp_unterwegs", [])
@@ -165,7 +165,7 @@ func trupp_unterwegs() -> void:
 	spiel.melde("Ein Trupp ist schon durch die Linien – er steht mitten auf dem Weg!", 6.0)
 
 
-## 18.11.: Szenario mit vorgebauten Türmen/Fabriken (Werte.KARTE_STAND): hinstellen, nicht abreißbar (sonst gäbe der
+## Szenario mit vorgebauten Türmen/Fabriken (Werte.KARTE_STAND): hinstellen, nicht abreißbar (sonst gäbe der
 ## Abriss Geld für etwas, das nie bezahlt wurde). Liegt ein zufälliger Checkpoint darauf, wird er neu gewürfelt.
 func kartenbauten() -> void:
 	if Werte.KARTE_STAND.is_empty():
@@ -197,12 +197,12 @@ func markiere_kartenbauten() -> void:
 			spiel.karte.fest[z] = true
 
 
-## 18.11.: Einführungstext eines Szenarios zu Spielbeginn (Fenster mit „Los“).
+## Einführungstext eines Szenarios zu Spielbeginn (Fenster mit „Los“).
 func zeige_einfuehrung() -> void:
 	var text := str(Werte.KARTE_REGELN.get("einfuehrung", "")).strip_edges()
 	if text == "" or DisplayServer.get_name() == "headless":
 		return
 	if spiel.brakk_modus:
-		spiel.melde("%s: %s" % [Werte.KARTE_TITEL, text], 10.0)   # 20.11.: im Brakk-Mode kein zweites Fenster über der Einsatz-Tafel
+		spiel.melde("%s: %s" % [Werte.KARTE_TITEL, text], 10.0)   # im Brakk-Mode kein zweites Fenster über der Einsatz-Tafel
 		return
 	spiel.add_child(ModLeiste.Tafel.new(Werte.KARTE_TITEL, text, [["Los geht's", Callable()]]))

@@ -1,6 +1,6 @@
 class_name Marke
 extends RefCounted
-## 07.12. (UI Block P2): Marke des Spiels – Technoclan-Siegel (b4) und Schriftzug in „Brakk Holo Hoch“.
+## Marke des Spiels – Technoclan-Siegel (b4) und Schriftzug in „Brakk Holo Hoch“.
 ## Eine Quelle für den Namen: project.godot `application/config/name`, gelesen über ProjectSettings. Der Kurzname (Icons,
 ## Manifest, Homescreen) steht als Konstante daneben. Namensänderung: config/name (und ggf. KURZNAME) ändern, dann einmal
 ## `werkzeuge/marke_bauen.gd` laufen lassen (Splash, Bilder der Ladeseite, Icons, Manifest, Tipps in web/shell.html).

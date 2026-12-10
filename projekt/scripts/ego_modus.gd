@@ -24,7 +24,7 @@ const SICHTWINKEL := 78.0
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const LICHT := Color("7fe0ff")
 const SCHUSS := Color("8ff0ff")
-const LASER_LINKS := Color("c9a6ff")   # 18.11. (Paul): linke Pistole – violetter Laser (Technoclan), rechts Cyan
+const LASER_LINKS := Color("c9a6ff")   # linke Pistole – violetter Laser (Technoclan), rechts Cyan
 
 var spiel: Node
 var hd: HdAnsicht
@@ -35,7 +35,7 @@ var gier := 0.0                 # Blick nach links/rechts (Bogenmaß, 0 = Blick 
 var nick := -0.05               # Blick nach oben/unten
 var hoehe := 0.0                # Höhe der Füße über dem Boden (Felder)
 var steig := 0.0                # senkrechte Geschwindigkeit
-var _liegt := false             # 18.11.: Brakk-Mode – Brakk ist gefallen, die Kamera liegt am Boden
+var _liegt := false             # Brakk-Mode – Brakk ist gefallen, die Kamera liegt am Boden
 var _feuer := false
 var _takt := 0.0
 var _links_dran := false        # welche Pistole als Nächstes schießt
@@ -55,22 +55,22 @@ var _klettern := -1.0           # läuft: Sekunden seit Beginn (-1 = nein)
 var _kletter_von := Vector3.ZERO
 var _kletter_nach := Vector3.ZERO
 var _kletter_zelle := Karte.KEINE
-var _treppe_fuss := Vector3.ZERO  # 18.11.: Fußpunkt der Treppe am Boden
-var _abwaerts := false           # 18.11.: die Treppe führt gerade hinunter
+var _treppe_fuss := Vector3.ZERO  # Fußpunkt der Treppe am Boden
+var _abwaerts := false           # die Treppe führt gerade hinunter
 var _treppe_rest := 0.0
-const KLETTER_EINSTECKEN := 0.35   # 18.11.: länger – die Stufen bauen sich nacheinander auf, damit man die Treppe sieht
+const KLETTER_EINSTECKEN := 0.35   # länger – die Stufen bauen sich nacheinander auf, damit man die Treppe sieht
 const KLETTER_STEIGEN := 0.75
-var _kletter_dauer := KLETTER_STEIGEN   # 19.11. (Paul): eine lange Treppe geht Brakk im Lauftempo hinauf (wie auf der Lichtbrücke), nicht im Sprint
+var _kletter_dauer := KLETTER_STEIGEN   # eine lange Treppe geht Brakk im Lauftempo hinauf (wie auf der Lichtbrücke), nicht im Sprint
 const TREPPE_STUFEN := 6
 
 # Ring (linke Hand): 0 = Pistole, 1 = Ring vorne
 var _ring := 0.0
-# 18.11.: Schussgefühl (game-feel): Wackeln aus abklingendem „Trauma“, Rückstoß der Sicht, Sichtfeld-Puls, Trefferkreuz,
+# Schussgefühl (game-feel): Wackeln aus abklingendem „Trauma“, Rückstoß der Sicht, Sichtfeld-Puls, Trefferkreuz,
 # kurzes Einfrieren beim Kill. Alles in Echtzeit, damit es mit dem Spieltempo (0,7 … ×3) gleich wirkt.
 const TRAUMA_ABBAU := 1.6       # je Sekunde
 const WACKEL_WINKEL := 0.035    # Bogenmaß bei vollem Trauma
 const STOP_KILL := 0.07         # Sekunden Einfrieren beim Kill
-var _kills_seit_gefuehl := 0     # 22.11.: Kills seit dem letzten Treffergefühl (Mehrfach-Kill?)
+var _kills_seit_gefuehl := 0     # Kills seit dem letzten Treffergefühl (Mehrfach-Kill?)
 var _kill_gross := false         # … und ob ein großer Gegner dabei war
 var _letzter_stop_ms := -100000
 var _trauma := 0.0
@@ -81,23 +81,23 @@ var _kreuz := 0.0               # Trefferkreuz: Restzeit
 var _kreuz_kill := false
 var _stop_id := 0
 var _stop_vorher := -1.0        # Spieltempo vor dem Einfrieren (-1 = gerade kein Einfrieren)
-var _lupe_bis_ms := 0           # 25.11.: so lange läuft die Beförderungs-Zeitlupe
+var _lupe_bis_ms := 0           # so lange läuft die Beförderungs-Zeitlupe
 var _lupe_zoom_bis_ms := 0      # … und so lange steht ihr Zoom
 var _uhr_vorher := 0             # Zeitpunkt des letzten Bilds (µs) für die Echtzeit
-var _fang_soll := false          # 21.11.: Web – Mausfang ist angefordert (nur beim Übergang, nie jedes Bild neu)
-var _fang_warte := 0.0           # 21.11.: Web – so lange (Echtzeit) fehlt der angeforderte Mausfang schon
-const FANG_FRIST := 0.4          # 21.11.: Web – fehlt er länger, wartet die Tafel „Klicken zum Fortsetzen“
+var _fang_soll := false          # Web – Mausfang ist angefordert (nur beim Übergang, nie jedes Bild neu)
+var _fang_warte := 0.0           # Web – so lange (Echtzeit) fehlt der angeforderte Mausfang schon
+const FANG_FRIST := 0.4          # Web – fehlt er länger, wartet die Tafel „Klicken zum Fortsetzen“
 
 var _ebene: CanvasLayer
 var _bild: Control
 var _karte_klein: Control
 var _tex_pistole: Texture2D
-var _tex_pistole_links: Texture2D   # 18.11.: die linke Pistole sieht anders aus als die rechte
+var _tex_pistole_links: Texture2D   # die linke Pistole sieht anders aus als die rechte
 var _tex_ring: Texture2D
 var _strahlen: Array = []       # [MeshInstance3D, Rest]
 var _strahl_mat: StandardMaterial3D
 var _bau_strahl: MeshInstance3D
-# 18.11.: Brakk-Mode – Tumble und Ladestrahl
+# Brakk-Mode – Tumble und Ladestrahl
 const TUMBLE_FELDER := 3.0
 const TUMBLE_DAUER := 0.3
 const TUMBLE_ABKLING := 4.0
@@ -109,8 +109,8 @@ var _tumble := -1.0             # läuft: Sekunden seit Beginn (-1 = nein)
 var _tumble_r := Vector2.ZERO   # Richtung in der 2D-Logik (Einheitsvektor)
 var _tumble_seite := 0.0        # -1 links, 1 rechts: dorthin kippt die Sicht
 var _tumble_rest := 0.0
-var _tumble_schuss_bis := 0      # 19.11.: bis dahin (ms) ist der nächste Schuss der Tumble-Schuss
-# 19.11. (Paul): Bewegungsgefühl – Nachschwung nach der Rolle, Waffen-Sway, Seitneigung, Landungsdelle, Doppelsprung
+var _tumble_schuss_bis := 0      # bis dahin (ms) ist der nächste Schuss der Tumble-Schuss
+# Bewegungsgefühl – Nachschwung nach der Rolle, Waffen-Sway, Seitneigung, Landungsdelle, Doppelsprung
 const SCHWUNG_SEK := 1.0         # so lange läuft Brakk nach dem Tumble schneller …
 const SCHWUNG_MAL := 1.4         # … um so viel
 const SWAY_STAERKE := 0.06       # Bildpunkte der Waffe je Bildpunkt Mausbewegung
@@ -123,52 +123,52 @@ var _delle := 0.0                # Landungsdelle 0..1
 var _doppelt_genutzt := false    # Doppelsprung schon verbraucht (bis zur Landung)
 var _plattformen: Array = []     # Lichtplattformen des Doppelsprungs: [Node3D, Alter]
 var _lanze := -1.0              # lädt: Sekunden seit Beginn (-1 = nein)
-var _lade_voll_ms := -100000       # 19.11.: wann der Ladestrahl voll geladen war (Aufblitzen am Fadenkreuz)
+var _lade_voll_ms := -100000       # wann der Ladestrahl voll geladen war (Aufblitzen am Fadenkreuz)
 var _lanze_rest := 0.0
-var _wirbel := 0.0               # 18.11.: Wirbelring – Anlauf des Dauerfeuers 0..1
-var _brand_zaehler := 0           # 7.12. (Ringe): Pistolentreffer seit dem letzten Brandfeld (Brandring "brand_jeder")
-var _syn_schutz_bis := 0          # 9.12. (Ringsynergien): ms – bis dahin _syn_schutz weniger Schaden (Blitzschild)
+var _wirbel := 0.0               # Wirbelring – Anlauf des Dauerfeuers 0..1
+var _brand_zaehler := 0           # Pistolentreffer seit dem letzten Brandfeld (Brandring "brand_jeder")
+var _syn_schutz_bis := 0          # ms – bis dahin _syn_schutz weniger Schaden (Blitzschild)
 var _syn_schutz := 0.0
-var _kimme_zaehler := 0           # 9.12.: Brakks Signatur „Lichtkimme“ – Pistolentreffer seit dem letzten Doppeltreffer
-var _terminal: Control = null    # 18.11.: Lichtterminal (Ringe kaufen)
+var _kimme_zaehler := 0           # Brakks Signatur „Lichtkimme“ – Pistolentreffer seit dem letzten Doppeltreffer
+var _terminal: Control = null    # Lichtterminal (Ringe kaufen)
 var _knoepfe: Array = []         # [Rect2, Callable] – Schaltflächen im Terminal
-var _hand_zeigen := 0.0           # 18.11.: so lange (s) hebt Brakk die Ringhand (Mausrad, [C])
-var _ring_blitz := 0.0            # 18.11.: kurzes Aufblitzen des neu gewählten Rings
-# 18.11.: Touchpad – ein Wisch mit zwei Fingern schickt viele kleine Mausrad-Meldungen; erst eine volle Raste
+var _hand_zeigen := 0.0           # so lange (s) hebt Brakk die Ringhand (Mausrad, [C])
+var _ring_blitz := 0.0            # kurzes Aufblitzen des neu gewählten Rings
+# Touchpad – ein Wisch mit zwei Fingern schickt viele kleine Mausrad-Meldungen; erst eine volle Raste
 # (Summe der Anteile) wechselt den Ring, und höchstens alle RAD_PAUSE Sekunden.
 const RAD_PAUSE := 0.25
 var _rad_summe := 0.0
 var _rad_zuletzt := -10.0
-const COUNTDOWN := 45.0            # 18.11. (Paul): Brakk-Mode – so lange (echte Sekunden, 19.11.: vorher 30 Spielsekunden) dauert die Bauphase, dann kommt die Welle von selbst
+const COUNTDOWN := 45.0            # Brakk-Mode – so lange (echte Sekunden, 19.11.: vorher 30 Spielsekunden) dauert die Bauphase, dann kommt die Welle von selbst
 const COUNTDOWN_ERSTE := 45.0      # in Runde 1 etwas mehr Zeit
 var _countdown := -1.0           # läuft: Restzeit (-1 = keine Bauphase)
-# 18.11. (Paul): Überhitzen wie in Battlefront 2 – je Pistole eine Hitze 0..1; voll = kurz gesperrt
+# Überhitzen wie in Battlefront 2 – je Pistole eine Hitze 0..1; voll = kurz gesperrt
 const HITZE_JE_SCHUSS := 0.15
 const HITZE_KUEHLEN := 0.3        # je Sekunde, sobald die Pistole HITZE_PAUSE lang nicht geschossen hat
 const HITZE_PAUSE := 0.45
 const HITZE_SPERRE := 1.5         # Sekunden gesperrt nach dem Überhitzen
 var _hitze := [0.0, 0.0]
 var _gesperrt := [0.0, 0.0]       # Restzeit der Sperre je Pistole
-const ABKUEHL_TICK := 0.3         # 1.12. (Block C3): leises Ticken in der Sperre
+const ABKUEHL_TICK := 0.3         # leises Ticken in der Sperre
 var _abkuehl_tick := 0.0
 var _seit_schuss := [9.0, 9.0]
 var _feld_knoten := {}           # Ring -> Node3D seines Ringfelds
 var _vorschau: Node3D = null     # Vorschau des Ringfelds unter dem Fadenkreuz
 const FELD_WEITE := 12.0         # so weit (Felder) wirft der Ring sein Feld
-# 18.11.: Handy – Touch-Steuerung (ego_touch.gd). Liegt das Fadenkreuz auf einem Gegner, drückt Brakk selbst ab (Paul: zielen musst du), ohne Hitze.
-var ringwerk: BrakkRinge   # 27.11. (Knoten-Umbau 7b): Ringe, Lichtterminal, Ringfelder, Zeitlupe je Ring, Ringklinge (scripts/brakk_ringe.gd)
-var lichtwerk: BrakkLicht   # 27.11. (Knoten-Umbau 7c): Lichttreppe, Lichtbrücke, Lichtanker, Schwingen, Doppelsprung, Absprung (scripts/brakk_licht.gd)
-var anzeige: BrakkAnzeige   # 27.11. (Knoten-Umbau 7d): Oberfläche, Fähigkeiten-Leiste, Werte-Fenster (scripts/brakk_anzeige.gd)
-var wall: BrakkWall   # 7.12. (Ringe): Lichtkuppel der Säule und Notschild des Wallrings (scripts/brakk_wall.gd)
-var saeule: BrakkSaeule   # 27.11. (Knoten-Umbau 7a): Lichtsäule [X] und Zeitlupe [V] (scripts/brakk_saeule.gd)
-var hand: BrakkHandbild   # 1.12. (Block G2): Handschuh-Sheet mit Ankern, Ringe auf den Fingern (scripts/brakk_handbild.gd)
-var fx: BrakkFx   # 1.12. (Block G4): Pixel-Effekte für Schuss, Ladestrahl, Lichtbauten, Trefferblitz, Zeitlupe (scripts/brakk_fx.gd)
-var waffen: BrakkWaffenbild   # 1.12. (Block G3): Pistolen-Bilder mit Ankern, Bewegung der Hände, Lichtklinge (scripts/brakk_waffenbild.gd)
-var landung: BrakkLandung = null   # 2.12. (Block L3): Einstieg per Beam (scripts/brakk_landung.gd)
-var hilfe: BrakkHilfe = null       # 2.12. (Block L4): offenes Hilfe-Fenster (scripts/brakk_hilfe.gd)
-var kulisse: BrakkKulisse   # 2.12. (Block L1): Himmel und Panorama (scripts/brakk_kulisse.gd)
+# Handy – Touch-Steuerung (ego_touch.gd). Liegt das Fadenkreuz auf einem Gegner, drückt Brakk selbst ab (Paul: zielen musst du), ohne Hitze.
+var ringwerk: BrakkRinge   # Ringe, Lichtterminal, Ringfelder, Zeitlupe je Ring, Ringklinge (scripts/brakk_ringe.gd)
+var lichtwerk: BrakkLicht   # Lichttreppe, Lichtbrücke, Lichtanker, Schwingen, Doppelsprung, Absprung (scripts/brakk_licht.gd)
+var anzeige: BrakkAnzeige   # Oberfläche, Fähigkeiten-Leiste, Werte-Fenster (scripts/brakk_anzeige.gd)
+var wall: BrakkWall   # Lichtkuppel der Säule und Notschild des Wallrings (scripts/brakk_wall.gd)
+var saeule: BrakkSaeule   # Lichtsäule [X] und Zeitlupe [V] (scripts/brakk_saeule.gd)
+var hand: BrakkHandbild   # Handschuh-Sheet mit Ankern, Ringe auf den Fingern (scripts/brakk_handbild.gd)
+var fx: BrakkFx   # Pixel-Effekte für Schuss, Ladestrahl, Lichtbauten, Trefferblitz, Zeitlupe (scripts/brakk_fx.gd)
+var waffen: BrakkWaffenbild   # Pistolen-Bilder mit Ankern, Bewegung der Hände, Lichtklinge (scripts/brakk_waffenbild.gd)
+var landung: BrakkLandung = null   # Einstieg per Beam (scripts/brakk_landung.gd)
+var hilfe: BrakkHilfe = null       # offenes Hilfe-Fenster (scripts/brakk_hilfe.gd)
+var kulisse: BrakkKulisse   # Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
-var kit: EgoKit = null              # 20.11.: Schritt 6b – Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
+var kit: EgoKit = null              # Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
 var _auto_r := Vector3.ZERO
 const AUTO_RADIUS := 0.45        # so nah (Felder) muss die Blicklinie an der Gegnermitte vorbeigehen – etwas großzügiger als ein Schuss (0,34)
@@ -179,11 +179,11 @@ func _init() -> void:
 	ringwerk = BrakkRinge.new(self)
 	lichtwerk = BrakkLicht.new(self)
 	anzeige = BrakkAnzeige.new(self)
-	saeule = BrakkSaeule.new(self)   # 27.11.: vor allem anderen da, auch für Tests ohne starten()
-	hand = BrakkHandbild.new(self)   # 1.12. (Block G2)
-	waffen = BrakkWaffenbild.new(self)   # 1.12. (Block G3)
-	fx = BrakkFx.new(self)   # 1.12. (Block G4)
-	wall = BrakkWall.new(self)   # 7.12. (Ringe): Wallring – Lichtkuppel und Notschild
+	saeule = BrakkSaeule.new(self)   # vor allem anderen da, auch für Tests ohne starten()
+	hand = BrakkHandbild.new(self)
+	waffen = BrakkWaffenbild.new(self)
+	fx = BrakkFx.new(self)
+	wall = BrakkWall.new(self)   # Wallring – Lichtkuppel und Notschild
 
 
 func starten(p_spiel: Node) -> void:
@@ -192,7 +192,7 @@ func starten(p_spiel: Node) -> void:
 	karte = spiel.karte
 	brakk = spiel.kommandant
 	process_priority = 50          # nach der HD-Ansicht: die Kamera setzen wir zuletzt
-	process_mode = Node.PROCESS_MODE_ALWAYS   # 18.11.: auch in der Pause – dort gibt sie die Maus frei
+	process_mode = Node.PROCESS_MODE_ALWAYS   # auch in der Pause – dort gibt sie die Maus frei
 	hd.ego = self
 	brakk.ego = true
 	_alt_wh = hd.H
@@ -212,21 +212,21 @@ func starten(p_spiel: Node) -> void:
 	_strahl_mat.emission = SCHUSS
 	_strahl_mat.emission_energy_multiplier = 2.0
 	if spiel.brakk_modus and spiel.brakk_geschosse == null:
-		spiel.brakk_geschosse = BrakkGeschosse.new()   # 20.11.: Schritt 6c – Ausweichen
+		spiel.brakk_geschosse = BrakkGeschosse.new()   # Ausweichen
 		spiel.brakk_geschosse.einrichten(spiel)
 		spiel.add_child(spiel.brakk_geschosse)
 	if spiel.brakk_modus and brakk.fortschritt == null:
-		brakk.fortschritt = BrakkFortschritt.new(brakk)   # 18.11.: Stufen und Ringe für diese Partie
+		brakk.fortschritt = BrakkFortschritt.new(brakk)   # Stufen und Ringe für diese Partie
 		spiel.freie_waelle += BrakkFortschritt.FREIE_WAELLE
 		spiel.freie_stellungen += BrakkFortschritt.FREIE_STELLUNGEN
 	if brakk.fortschritt != null:
-		match brakk.fortschritt.anfuehrer:   # 20.11.: Schritt 6b – andere Anführer bringen ihr Kit mit (Brakk: keins)
+		match brakk.fortschritt.anfuehrer:   # andere Anführer bringen ihr Kit mit (Brakk: keins)
 			"irrtuermer":
 				kit = EgoIrrtuermer.new(self)
 			"sonde7":
 				kit = EgoSonde.new(self)
 	anzeige._baue_oberflaeche()
-	kulisse = BrakkKulisse.new(self)   # 2.12. (Block L1): Himmel und Panorama ringsum
+	kulisse = BrakkKulisse.new(self)   # Himmel und Panorama ringsum
 	hd.add_child(kulisse)
 	for n: String in ["_sandbox_leiste", "_zoom_grund"]:
 		var c: Variant = spiel.get(n)
@@ -237,11 +237,11 @@ func starten(p_spiel: Node) -> void:
 	_hud_klapp = spiel._hud.eingeklappt
 	spiel._hud.eingeklappt = true
 	if spiel.brakk_modus:
-		landung = BrakkLandung.new(self)   # 2.12. (Block L2/L3): Beam statt Einsatz-Tafel und Flug
+		landung = BrakkLandung.new(self)   # Beam statt Einsatz-Tafel und Flug
 		add_child(landung)
 		landung.starten()
 	if Touch.ohne_maus():
-		touch = EgoTouch.new(self)   # 18.11.: Handy – Stick, Wischen, Knöpfe
+		touch = EgoTouch.new(self)   # Handy – Stick, Wischen, Knöpfe
 		add_child(touch)
 		spiel.melde("Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen", 10.0)
 		return
@@ -253,11 +253,11 @@ func starten(p_spiel: Node) -> void:
 
 func beenden() -> void:
 	if kit != null:
-		kit.beenden()   # 20.11.
+		kit.beenden()
 	if saeule._zeitlupe > 0.0:
-		saeule._zeitlupe_aus()   # 18.11.: das Spieltempo nicht in der Zeitlupe hängen lassen
+		saeule._zeitlupe_aus()   # das Spieltempo nicht in der Zeitlupe hängen lassen
 	if _stop_vorher >= 0.0:
-		Engine.time_scale = _stop_vorher   # 18.11.: ein laufendes Einfrieren nicht hängen lassen
+		Engine.time_scale = _stop_vorher   # ein laufendes Einfrieren nicht hängen lassen
 		_stop_vorher = -1.0
 		_stop_id += 1
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -314,7 +314,7 @@ func beenden() -> void:
 	if is_instance_valid(spiel):
 		spiel.ego = null
 		if spiel.brakk_geschosse != null:
-			spiel.brakk_geschosse.queue_free()   # 20.11.: Schritt 6c
+			spiel.brakk_geschosse.queue_free()
 			spiel.brakk_geschosse = null
 	queue_free()
 
@@ -360,7 +360,7 @@ func _frei() -> bool:
 	## Darf die Ego-Sicht gerade Maus und Tasten haben? (Pause, Menüs, Alt gedrückt: nein)
 	if spiel.phase == 2:
 		return false
-	if spiel._hud != null and (spiel._hud.pausiert() or spiel._hud.wiedereinstieg_offen()):   # 21.11.: Tafel im Web
+	if spiel._hud != null and (spiel._hud.pausiert() or spiel._hud.wiedereinstieg_offen()):   # Tafel im Web
 		return false
 	if spiel._fabrikmenue != null and spiel._fabrikmenue.visible:
 		return false
@@ -371,46 +371,46 @@ func _frei() -> bool:
 	if _terminal != null and _terminal.visible:
 		return false
 	if spiel.order24 != null and spiel.order24.sperrt_steuerung():
-		return false   # 20.11.: Befehl 24 – Verrat-Sequenz läuft
+		return false   # Befehl 24 – Verrat-Sequenz läuft
 	if spiel.tutorial is BrakkTutorial and (spiel.tutorial as BrakkTutorial).braucht_maus():
-		return false   # 22.11.: Brakk-Tutorial – die Frage braucht die Maus
+		return false   # Brakk-Tutorial – die Frage braucht die Maus
 	return not Input.is_key_pressed(KEY_ALT)
 
 
-## 2.12. (Block L2): Landet Brakk gerade? Steuerung, Countdown und Verrat-Sequenz warten so lange.
+## Landet Brakk gerade? Steuerung, Countdown und Verrat-Sequenz warten so lange.
 func landet() -> bool:
 	return landung != null and landung.laeuft()
 
 
 func _input(event: InputEvent) -> void:
 	if _terminal != null and _terminal.visible:
-		# 21.11.: im Web nur mit [F] (dieselbe Taste wie zum Öffnen) – Esc zählt im Browser nicht als Nutzergeste,
+		# im Web nur mit [F] (dieselbe Taste wie zum Öffnen) – Esc zählt im Browser nicht als Nutzergeste,
 		# danach ließe sich die Maus nicht wieder fangen
 		var zu_tasten := [KEY_F] if OS.has_feature("web") else [KEY_ESCAPE, KEY_F]
 		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in zu_tasten:
-			ringwerk._terminal_zu()   # 18.11.: Lichtterminal schließen
+			ringwerk._terminal_zu()   # Lichtterminal schließen
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_H and (kit == null or spiel.tutorial is BrakkTutorial):
-			ringwerk.hilfe_auf()   # 2.12. (Block L4); 8.12.: im Übungsgelände für jeden Helden
+			ringwerk.hilfe_auf()   # im Übungsgelände für jeden Helden
 			get_viewport().set_input_as_handled()
 		elif OS.has_feature("web") and event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
-			spiel.melde("Lichtterminal schließen mit [F].", 2.5)   # 21.11.: das Pausenmenü läge unter dem Terminal
+			spiel.melde("Lichtterminal schließen mit [F].", 2.5)   # das Pausenmenü läge unter dem Terminal
 			get_viewport().set_input_as_handled()
 		return
 	if not _frei():
 		return
 	if touch != null and (event is InputEventMouseMotion or event is InputEventMouseButton):
-		return   # 18.11.: am Handy steuert ego_touch.gd – die nachgemachte Maus der Finger zählt hier nicht
+		return   # am Handy steuert ego_touch.gd – die nachgemachte Maus der Finger zählt hier nicht
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var m := event as InputEventMouseMotion
 		if saeule._saeule_dreht:
-			# 22.11.: Durchschlagring – bei gehaltenem Linksklick dreht die Maus die Linie, der Blick bleibt stehen
+			# Durchschlagring – bei gehaltenem Linksklick dreht die Maus die Linie, der Blick bleibt stehen
 			saeule._saeule_dir = saeule._saeule_dir.rotated(m.relative.x * BLICK * 2.0)
 			saeule._saeule_pix += absf(m.relative.x) + absf(m.relative.y)
 			return
 		gier -= m.relative.x * BLICK
 		nick = clampf(nick - m.relative.y * BLICK, -1.25, 1.25)
-		_sway = (_sway - m.relative * SWAY_STAERKE).limit_length(SWAY_MAX)   # 19.11.: Waffen hängen nach
+		_sway = (_sway - m.relative * SWAY_STAERKE).limit_length(SWAY_MAX)   # Waffen hängen nach
 		return
 	if event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
@@ -419,7 +419,7 @@ func _input(event: InputEvent) -> void:
 		if ringwerk._feld_zielt and b.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			if b.pressed:
 				if b.button_index == MOUSE_BUTTON_LEFT:
-					ringwerk._feld_bestaetigen()   # 19.11.: Ringfeld setzen
+					ringwerk._feld_bestaetigen()   # Ringfeld setzen
 				else:
 					ringwerk._feld_abbrechen()
 			get_viewport().set_input_as_handled()
@@ -428,11 +428,11 @@ func _input(event: InputEvent) -> void:
 			if saeule._saeule_zielt:
 				if saeule._saeule_ring == "durchschuss":
 					if b.pressed:
-						saeule._saeule_dreh_start()   # 22.11.: Marke festhalten, Maus dreht die Linie
+						saeule._saeule_dreh_start()   # Marke festhalten, Maus dreht die Linie
 					else:
 						saeule._saeule_dreh_ende()
 				elif b.pressed:
-					saeule._saeule_bestaetigen()   # 18.11.: Lichtsäule setzen
+					saeule._saeule_bestaetigen()   # Lichtsäule setzen
 				get_viewport().set_input_as_handled()
 				return
 			if spiel.werkzeug != Karte.FREI:
@@ -441,13 +441,13 @@ func _input(event: InputEvent) -> void:
 					spiel.melde("Zu weit weg – geh näher heran (höchstens %d Felder)." % int(BAU_REICHWEITE), 2.5)
 					get_viewport().set_input_as_handled()
 				return
-			_aktion("links", b.pressed)   # 20.11.: Belegung je Anführer (Brakk: Pistolen)
+			_aktion("links", b.pressed)   # Belegung je Anführer (Brakk: Pistolen)
 			get_viewport().set_input_as_handled()
 		elif b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN) and spiel.werkzeug == Karte.TURM and spiel.brakk_turmwahl_an():
-			spiel.brakk_turm_wechseln(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1)   # 8.12. (Paul): Turmart wählen
+			spiel.brakk_turm_wechseln(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1)   # Turmart wählen
 			get_viewport().set_input_as_handled()
 		elif b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-			ringwerk._rad(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1, b.factor if b.factor > 0.0 else 1.0)   # 18.11.
+			ringwerk._rad(-1 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1, b.factor if b.factor > 0.0 else 1.0)
 			get_viewport().set_input_as_handled()
 		elif b.button_index == MOUSE_BUTTON_RIGHT:
 			if saeule._saeule_zielt:
@@ -459,22 +459,22 @@ func _input(event: InputEvent) -> void:
 				if b.pressed:
 					spiel.werkzeug = Karte.FREI   # Werkzeug weglegen (kein Abriss in der Ego-Sicht)
 			else:
-				_aktion("rechts", b.pressed)   # 18.11.: Ladestrahl laden / abfeuern; 20.11.: Belegung je Anführer
+				_aktion("rechts", b.pressed)   # Ladestrahl laden / abfeuern; 20.11.: Belegung je Anführer
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if event.pressed and ringwerk._feld_zielt and kc == KEY_ESCAPE:
-			ringwerk._feld_abbrechen()   # 19.11.: Ringfeld nicht setzen
+			ringwerk._feld_abbrechen()   # Ringfeld nicht setzen
 			get_viewport().set_input_as_handled()
 			return
 		if kc == KEY_F and spiel.order24 != null and spiel.order24.ego_taste(self, "F", event.pressed):
-			get_viewport().set_input_as_handled()   # 20.11. (Paul): Befehl 24 – [F] gehalten an der Rückseite sabotiert die Fabrik
+			get_viewport().set_input_as_handled()   # Befehl 24 – [F] gehalten an der Rückseite sabotiert die Fabrik
 			return
 		if event.pressed and spiel.order24 != null and spiel.order24.ego_zahl(self, kc):
-			get_viewport().set_input_as_handled()   # 20.11.: Befehl 24, Überläufer – [1]–[7] Myriaden-Fabrik
+			get_viewport().set_input_as_handled()   # Befehl 24, Überläufer – [1]–[7] Myriaden-Fabrik
 			return
-		# 20.11.: Schritt 6b – Fähigkeiten und Bewegung über die Tastenbelegung des Anführers (Werte.ANFUEHRER_EGO)
+		# Fähigkeiten und Bewegung über die Tastenbelegung des Anführers (Werte.ANFUEHRER_EGO)
 		var taste := str(TASTEN.get(kc, ""))
 		if taste != "":
 			if _aktion(taste, event.pressed):
@@ -485,13 +485,13 @@ func _input(event: InputEvent) -> void:
 		match kc:
 			KEY_B:
 				if spiel.brakk_modus:
-					get_viewport().set_input_as_handled()   # 18.11. (Paul): keine Bauleiste im Brakk-Mode
+					get_viewport().set_input_as_handled()   # keine Bauleiste im Brakk-Mode
 			KEY_ENTER, KEY_KP_ENTER:
 				spiel.starte_welle()
 				get_viewport().set_input_as_handled()
 			KEY_Z:
 				if spiel.brakk_modus and spiel.order24 == null:
-					spiel.nimm_bau_zurueck()   # 22.11. (Paul): letztes Bauwerk der Bauphase zurücknehmen
+					spiel.nimm_bau_zurueck()   # letztes Bauwerk der Bauphase zurücknehmen
 					get_viewport().set_input_as_handled()
 			KEY_DELETE:
 				if spiel.brakk_modus and spiel.order24 == null and gebaeude_im_blick() != Karte.KEINE:
@@ -500,17 +500,17 @@ func _input(event: InputEvent) -> void:
 						spiel.melde(grund, 2.0)   # in der Welle gesperrt
 					get_viewport().set_input_as_handled()
 			KEY_F:
-				# 18.11. (Paul): Gebäude im Blick ausbauen – öffnet dasselbe Menü wie ein Klick in der Übersicht
+				# Gebäude im Blick ausbauen – öffnet dasselbe Menü wie ein Klick in der Übersicht
 				var z := gebaeude_im_blick()
-				if z != Karte.KEINE and spiel.werkzeug == Karte.FREI and spiel.order24 == null:   # 20.11.: in Befehl 24 gehören die Bauten dem Feind
+				if z != Karte.KEINE and spiel.werkzeug == Karte.FREI and spiel.order24 == null:   # in Befehl 24 gehören die Bauten dem Feind
 					spiel._oeffne_fabrikmenue(z)
 					get_viewport().set_input_as_handled()
 				elif (z == Karte.KEINE or spiel.order24 != null) and ringwerk._am_terminal():
-					ringwerk.am_terminal_f()   # 18.11.: Lichtterminal an der Basis
+					ringwerk.am_terminal_f()   # Lichtterminal an der Basis
 					get_viewport().set_input_as_handled()
 
 
-## 22.11. (Paul): Brakk-Mode – [Entf] auf das Gebäude im Blick halten (ABBAU_HALTEN s, Fortschrittsring), Loslassen bricht ab.
+## Brakk-Mode – [Entf] auf das Gebäude im Blick halten (ABBAU_HALTEN s, Fortschrittsring), Loslassen bricht ab.
 const ABBAU_HALTEN := 0.6
 var _abbau_t := 0.0
 var _abbau_z := Karte.KEINE
@@ -535,7 +535,7 @@ func _abbau_weiter(dt: float) -> void:
 		spiel.brakk_abbauen(z)
 
 
-## 18.11.: Eigenes Gebäude unter dem Fadenkreuz in Bau-Reichweite (Fabrik, Batterie, Turm, Schildgenerator), sonst KEINE.
+## Eigenes Gebäude unter dem Fadenkreuz in Bau-Reichweite (Fabrik, Batterie, Turm, Schildgenerator), sonst KEINE.
 ## Der Blick wird in kleinen Schritten abgetastet: das erste Feld mit einem Gebäude zählt.
 func gebaeude_im_blick() -> Vector2i:
 	var von := hd.kamera.global_position
@@ -557,7 +557,7 @@ func gebaeude_im_blick() -> Vector2i:
 func _ist_ausbaubar(z: Vector2i) -> bool:
 	var was: int = karte.inhalt(z)
 	if spiel.order24 != null and spiel.fabriken.has(z) and not karte.paar.has(z):
-		return false   # 22.11.: Befehl 24 – die Fabriken gehören dem Feind (Brakk-Mode: sonst öffnet [F] das Menü mit „Abbauen“)
+		return false   # Befehl 24 – die Fabriken gehören dem Feind (Brakk-Mode: sonst öffnet [F] das Menü mit „Abbauen“)
 	return spiel.fabriken.has(z) or was == Karte.BATTERIE or was == Karte.GENERATOR or karte.ausbau.get(z, Karte.FREI) == Karte.TURM
 
 
@@ -574,7 +574,7 @@ func _gebaeude_name(z: Vector2i) -> String:
 	return "Fabrik"
 
 
-## 20.11.: Schritt 6b – die Tasten des gemeinsamen Sockels; was sie tun, sagt die Belegung des Anführers.
+## die Tasten des gemeinsamen Sockels; was sie tun, sagt die Belegung des Anführers.
 const TASTEN := {KEY_Q: "Q", KEY_E: "E", KEY_R: "R", KEY_V: "V", KEY_X: "X", KEY_C: "C", KEY_SHIFT: "shift", KEY_SPACE: "leertaste"}
 
 
@@ -582,13 +582,13 @@ const TASTEN := {KEY_Q: "Q", KEY_E: "E", KEY_R: "R", KEY_V: "V", KEY_X: "X", KEY
 ## gemeinsamen Aktionen (Brakks Fähigkeiten, Bewegung, Ringfeld). true = erledigt.
 func _aktion(taste: String, gedrueckt: bool) -> bool:
 	if spiel.order24 != null and spiel.order24.ego_taste(self, taste, gedrueckt):
-		return true   # 20.11.: Befehl 24 – [C] Sprengladung, [E] Sabotage an der Fabrik-Rückseite (order24.gd)
+		return true   # Befehl 24 – [C] Sprengladung, [E] Sabotage an der Fabrik-Rückseite (order24.gd)
 	var was := str((Werte.ANFUEHRER_EGO[anfuehrer()]["tasten"] as Dictionary).get(taste, ""))
 	if was == "":
 		return false
 	if kit != null and brakk.fortschritt != null and not brakk.fortschritt.frei(was):
 		if gedrueckt:
-			_darf(was)   # 20.11. (Nachtrag): gesperrt bis zur Heldenstufe
+			_darf(was)   # gesperrt bis zur Heldenstufe
 		return true
 	if kit != null and kit.aktion(was, gedrueckt):
 		return true
@@ -602,7 +602,7 @@ func _brakk_aktion(was: String, gedrueckt: bool) -> bool:
 			_feuer = gedrueckt
 			return true
 		"lanze":
-			_lanze_taste(gedrueckt)   # 18.11.: Ladestrahl laden / abfeuern
+			_lanze_taste(gedrueckt)   # Ladestrahl laden / abfeuern
 			return true
 	if not gedrueckt:
 		return false
@@ -610,30 +610,30 @@ func _brakk_aktion(was: String, gedrueckt: bool) -> bool:
 		"saeule":
 			if not spiel.brakk_modus:
 				return false
-			saeule._saeule_x()   # 18.11.: Lichtsäule zielen / abbrechen
+			saeule._saeule_x()   # Lichtsäule zielen / abbrechen
 		"zeitlupe":
 			if not spiel.brakk_modus:
 				return false
-			saeule._zeitlupe_start()   # 18.11.: Zeitlupe
+			saeule._zeitlupe_start()   # Zeitlupe
 		"feld":
-			ringwerk._wirf_feld()   # 18.11.: Ringfeld werfen
+			ringwerk._wirf_feld()   # Ringfeld werfen
 		"tumble":
-			_tumble_start()   # 18.11.
+			_tumble_start()
 		"ulti":
 			if brakk.fortschritt == null:
 				return false
-			anzeige._ulti()   # 18.11.: im Brakk-Mode die Ulti
+			anzeige._ulti()   # im Brakk-Mode die Ulti
 		"anker":
 			if not spiel.brakk_modus:
 				return false
-			lichtwerk._anker_start()   # 18.11. (Paul): Lichtanker statt Sammeln – Brakk spielt allein
+			lichtwerk._anker_start()   # Lichtanker statt Sammeln – Brakk spielt allein
 		"sprung":
 			_leertaste()
 		"treppe":
-			# 18.11. (Paul): [E] wirft die Lichttreppe – hinauf auf den Wall vor Brakk bzw. hinunter (statt 2× Leertaste)
+			# [E] wirft die Lichttreppe – hinauf auf den Wall vor Brakk bzw. hinunter (statt 2× Leertaste)
 			if _klettern < 0.0:
 				if brakk.oben:
-					if not lichtwerk._versuche_bruecke():   # 18.11.: Blick auf einen anderen Wall – Lichtbrücke
+					if not lichtwerk._versuche_bruecke():   # Blick auf einen anderen Wall – Lichtbrücke
 						lichtwerk._versuche_absteigen(true)
 				else:
 					lichtwerk._versuche_klettern(true)
@@ -642,12 +642,12 @@ func _brakk_aktion(was: String, gedrueckt: bool) -> bool:
 	return true
 
 
-## 20.11.: Wer gerade spielt (ohne Brakk-Mode-Fortschritt immer Brakk).
+## Wer gerade spielt (ohne Brakk-Mode-Fortschritt immer Brakk).
 func anfuehrer() -> String:
 	return brakk.fortschritt.anfuehrer if brakk.fortschritt != null else "brakk"
 
 
-## 8.12. (Paul): Held wechseln, ohne neu zu starten (Übungsgelände: Lichtterminal → Hilfe, unten „Held“). Das alte Kit
+## Held wechseln, ohne neu zu starten (Übungsgelände: Lichtterminal → Hilfe, unten „Held“). Das alte Kit
 ## räumt auf (PliPlop, Strahlen, Klänge), das neue hängt sich ein; Ringe, Stufe und Leben-Anteil bleiben.
 func wechsle_anfuehrer(af: String) -> void:
 	var f := brakk.fortschritt
@@ -673,7 +673,7 @@ func wechsle_anfuehrer(af: String) -> void:
 	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 
 
-## 20.11.: Hat der Anführer diese Aktion auf irgendeiner Taste?
+## Hat der Anführer diese Aktion auf irgendeiner Taste?
 func hat_aktion(was: String) -> bool:
 	return (Werte.ANFUEHRER_EGO[anfuehrer()]["tasten"] as Dictionary).values().has(was)
 
@@ -699,16 +699,16 @@ func _leertaste() -> void:
 		steig = SPRUNG
 		_doppelt_genutzt = false
 		if spiel.order24 != null:
-			spiel.order24.brakk_bewegung("sprung")   # 26.11.: der Herausforderer schaut es sich ab
+			spiel.order24.brakk_bewegung("sprung")   # der Herausforderer schaut es sich ab
 		if lichtwerk._haken >= 0.0:
-			_flug = _lauf * SCHWING_MAL   # 19.11. (Paul): am Lichtanker schwingen
-	elif not _doppelt_genutzt and (brakk.fortschritt == null or brakk.fortschritt.frei("doppelsprung")):   # 19.11. (Paul): ab Stufe 2
-		lichtwerk._doppelsprung()   # 19.11. (Paul): in der Luft – Lichtplattform unter den Füßen
+			_flug = _lauf * SCHWING_MAL   # am Lichtanker schwingen
+	elif not _doppelt_genutzt and (brakk.fortschritt == null or brakk.fortschritt.frei("doppelsprung")):   # ab Stufe 2
+		lichtwerk._doppelsprung()   # in der Luft – Lichtplattform unter den Füßen
 
 
 # ------------------------------------------------------------------ Ablauf
 
-## 21.11.: Mausfang im Web. Der Browser erlaubt Pointer Lock nur direkt nach einer Nutzergeste (Klick, Taste – nicht Esc)
+## Mausfang im Web. Der Browser erlaubt Pointer Lock nur direkt nach einer Nutzergeste (Klick, Taste – nicht Esc)
 ## und nimmt ihn bei Esc selbst weg. Deshalb nur beim Übergang „frei“ anfordern (Folge einer Eingabe), nie jedes Bild neu.
 ## Kommt er nicht oder geht er verloren, hält das Spiel an und die Tafel „Klicken zum Fortsetzen“ wartet (hud.gd).
 func _mausfang_web(frei: bool, echt: float) -> void:
@@ -729,7 +729,7 @@ func _mausfang_web(frei: bool, echt: float) -> void:
 		spiel._hud.wiedereinstieg_zeigen()
 
 
-## 21.11.: Maus fangen – nur aus einer Nutzergeste heraus (Übergang nach Taste/Klick, Klick auf die Tafel).
+## Maus fangen – nur aus einer Nutzergeste heraus (Übergang nach Taste/Klick, Klick auf die Tafel).
 func fange_maus() -> void:
 	_fang_soll = true
 	_fang_warte = 0.0
@@ -739,25 +739,25 @@ func fange_maus() -> void:
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
-		# 18.11. (Paul): Pause-Menü – die Maus muss frei sein, das Fadenkreuz weg (_frei() ist in der Pause falsch).
+		# Pause-Menü – die Maus muss frei sein, das Fadenkreuz weg (_frei() ist in der Pause falsch).
 		# Die Ego-Sicht läuft dafür auch in der Pause weiter (process_mode ALWAYS in starten()).
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_fang_soll = false   # 21.11.: nach der Pause neu anfordern (Klick auf „Weiter“ oder die Tafel)
+		_fang_soll = false   # nach der Pause neu anfordern (Klick auf „Weiter“ oder die Tafel)
 		_uhr_vorher = 0
 		_bild.queue_redraw()
-		_karte_klein.queue_redraw()   # 19.11.: Übersicht / Pause – Minikarte ausblenden
+		_karte_klein.queue_redraw()   # Übersicht / Pause – Minikarte ausblenden
 		return
 	if _sieg_t >= 0.0:
-		_sieg_weiter()   # 19.11.: Sieg – Kameraflug und Übersicht
+		_sieg_weiter()   # Sieg – Kameraflug und Übersicht
 		return
 	if is_instance_valid(brakk) and brakk.gefallen and spiel.brakk_modus:
-		# 18.11. (Paul): Im Brakk-Mode bleibt die Ego-Sicht – die Kamera liegt am Boden, bis Brakk zur nächsten Runde aufsteht
+		# Im Brakk-Mode bleibt die Ego-Sicht – die Kamera liegt am Boden, bis Brakk zur nächsten Runde aufsteht
 		if not _liegt:
 			_liegt = true
 			_feuer = false
-			_respawn = BrakkFortschritt.RESPAWN_SEK   # 19.11. (Paul): kleiner Respawn-Timer, dann an der Basis
+			_respawn = BrakkFortschritt.RESPAWN_SEK   # kleiner Respawn-Timer, dann an der Basis
 			if kit != null:
-				kit.gefallen()   # 20.11.: z. B. der PliPlop fällt mit
+				kit.gefallen()   # z. B. der PliPlop fällt mit
 			if lichtwerk._haken >= 0.0:
 				lichtwerk._haken_los()
 			if saeule._zeitlupe > 0.0:
@@ -780,41 +780,41 @@ func _process(delta: float) -> void:
 			spiel.melde("Brakk ist gefallen – zurück in der Übersicht. Zur nächsten Runde steht er wieder.", 5.0)
 		beenden()
 		return
-	# 18.11.: Echtzeit direkt von der Uhr (das skalierte delta ist beim Einfrieren nicht verlässlich), höchstens 0,1 s je Bild
+	# Echtzeit direkt von der Uhr (das skalierte delta ist beim Einfrieren nicht verlässlich), höchstens 0,1 s je Bild
 	var uhr := Time.get_ticks_usec()
 	var echt := clampf((uhr - _uhr_vorher) / 1000000.0, 0.0, 0.1) if _uhr_vorher > 0 else delta
 	_uhr_vorher = uhr
 	var frei := _frei()
 	if OS.has_feature("web") and touch == null:
-		_mausfang_web(frei, echt)   # 21.11.
+		_mausfang_web(frei, echt)
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if frei and touch == null else Input.MOUSE_MODE_VISIBLE
 	if touch != null:
-		_auto_zielen()   # 18.11.: Handy – Brakk schießt selbst
+		_auto_zielen()   # Handy – Brakk schießt selbst
 		_feuer = frei and _auto_ziel != null and spiel.werkzeug == Karte.FREI and not saeule._saeule_zielt
 	_takt -= echt
-	# 18.11.: Schussgefühl abklingen lassen (Echtzeit)
+	# Schussgefühl abklingen lassen (Echtzeit)
 	_trauma = maxf(0.0, _trauma - TRAUMA_ABBAU * echt)
 	_wackel_t += echt * 30.0
 	_kick = lerpf(_kick, 0.0, 1.0 - exp(-12.0 * echt))
 	_fov_puls = move_toward(_fov_puls, 0.0, echt * 30.0)
 	if Time.get_ticks_msec() < _lupe_zoom_bis_ms:
-		_fov_puls = maxf(_fov_puls, Werte.NEMESIS_LUPE_ZOOM)   # 25.11.: Beförderung – der Zoom steht, solange die Zeitlupe läuft
+		_fov_puls = maxf(_fov_puls, Werte.NEMESIS_LUPE_ZOOM)   # Beförderung – der Zoom steht, solange die Zeitlupe läuft
 	_kreuz = maxf(0.0, _kreuz - echt)
 	if landung != null:
-		landung.weiter(echt)   # 2.12. (Block L3)
-	_fliessende_runden(echt)   # 18.11.; 19.11.: in Echtzeit (das Spiel läuft fest auf ×2)
+		landung.weiter(echt)
+	_fliessende_runden(echt)   # in Echtzeit (das Spiel läuft fest auf ×2)
 	_kuehlen(echt)
 	_treppe_rest -= echt
 	if brakk.fortschritt != null:
 		brakk.fortschritt.weiter(echt)
 		if spiel.phase == 1:
-			brakk.fortschritt.zaehle_zeit("kampf_sek", echt)   # 19.11.: Sieg-Übersicht
+			brakk.fortschritt.zaehle_zeit("kampf_sek", echt)   # Sieg-Übersicht
 			if brakk.oben:
 				brakk.fortschritt.zaehle_zeit("wall_sek", echt)
 			if brakk.fortschritt.aktiv() != "":
-				brakk.fortschritt.zaehle_zeit("aktiv_" + brakk.fortschritt.aktiv(), echt)   # 26.11.: welcher Ring wie lange aktiv war
-			brakk.fortschritt.protokoll.tick(spiel, brakk, brakk.fortschritt)   # 23.11.: Run-Protokoll
+				brakk.fortschritt.zaehle_zeit("aktiv_" + brakk.fortschritt.aktiv(), echt)   # welcher Ring wie lange aktiv war
+			brakk.fortschritt.protokoll.tick(spiel, brakk, brakk.fortschritt)   # Run-Protokoll
 	for i in 2:
 		_rueckstoss[i] = maxf(0.0, float(_rueckstoss[i]) - echt * 6.0)
 		_blitz[i] = maxf(0.0, float(_blitz[i]) - echt)
@@ -823,7 +823,7 @@ func _process(delta: float) -> void:
 	_ring_blitz = maxf(0.0, _ring_blitz - echt)
 	var ring_soll := 1.0 if (spiel.werkzeug != Karte.FREI or _klettern >= 0.0 or _hand_zeigen > 0.0 or lichtwerk._treppe_aufbau >= 0.0) else 0.0
 	if kit == null and touch == null and hand.da() and (saeule._saeule_zielt or saeule._saeule_ziel != Vector2.INF):
-		ring_soll = 1.0   # 1.12. (Block G2): Lichtsäule – die Hand zeigt (zielen) und ballt die Faust (Vorlauf), der Finger wirbelt
+		ring_soll = 1.0   # Lichtsäule – die Hand zeigt (zielen) und ballt die Faust (Vorlauf), der Finger wirbelt
 	_ring = move_toward(_ring, ring_soll, echt * 6.0)
 	_tumble_rest -= echt
 	_schwung = maxf(0.0, _schwung - echt)
@@ -835,7 +835,7 @@ func _process(delta: float) -> void:
 	if not _feuer:
 		_wirbel = maxf(0.0, _wirbel - echt * 1.5)
 	if _lanze >= 0.0:
-		# 19.11. (Paul): Aufladen spürbarer – das Bild zieht sich zusammen, zittert leicht, die Pistolen ziehen zurück;
+		# Aufladen spürbarer – das Bild zieht sich zusammen, zittert leicht, die Pistolen ziehen zurück;
 		# voll geladen: Klick und Aufblitzen (der Ladering am Fadenkreuz steht in _fadenkreuz)
 		var war_voll := _lanze >= LANZE_LADEN
 		_lanze += echt
@@ -852,40 +852,40 @@ func _process(delta: float) -> void:
 	if _klettern >= 0.0:
 		lichtwerk._kletter_weiter(echt)
 	elif lichtwerk._anker >= 0.0:
-		lichtwerk._anker_weiter(echt)   # 18.11.
+		lichtwerk._anker_weiter(echt)
 	elif lichtwerk._absprung >= 0.0:
-		lichtwerk._absprung_weiter(echt)   # 19.11.
+		lichtwerk._absprung_weiter(echt)
 	elif _tumble >= 0.0:
 		_tumble_weiter(echt)
 	else:
 		_gehen(echt if frei else 0.0)
-		if kit == null or not kit.vor_fallen(echt):   # 20.11.: z. B. Schweben (Sonde 7)
+		if kit == null or not kit.vor_fallen(echt):   # z. B. Schweben (Sonde 7)
 			_fallen(echt)
-		lichtwerk._flug_weiter(echt)   # 19.11.: Schwung aus Seil und Absprung
+		lichtwerk._flug_weiter(echt)   # Schwung aus Seil und Absprung
 	if lichtwerk._haken >= 0.0 and lichtwerk._anker < 0.0 and _klettern < 0.0:
-		lichtwerk._haken_weiter(echt)   # 19.11.: Lichtanker hängt
+		lichtwerk._haken_weiter(echt)   # Lichtanker hängt
 	if _feuer and frei and _takt <= 0.0 and _klettern < 0.0 and _lanze < 0.0 and not saeule._saeule_zielt and not ringwerk._feld_zielt:
 		if kit != null:
-			kit.schuss()   # 20.11.: Grundschuss des Anführers
+			kit.schuss()   # Grundschuss des Anführers
 		else:
 			_schiess()
 	if kit != null:
-		kit.weiter(echt, frei)   # 20.11.: Kit des Anführers
+		kit.weiter(echt, frei)   # Kit des Anführers
 	_kamera()
 	_brakk_verstecken()
 	_verstecke()
 	_strahlen_weiter(echt)
-	fx.weiter(echt)   # 1.12. (Block G4)
+	fx.weiter(echt)
 	lichtwerk._treppe_weiter()
 	_bau_strahl_weiter()
-	ringwerk._felder_weiter(echt)   # 18.11.: Ringfelder in 3D
+	ringwerk._felder_weiter(echt)   # Ringfelder in 3D
 	lichtwerk._bruecke_weiter(echt)
-	_treffer_merken(echt)   # 18.11.
+	_treffer_merken(echt)
 	saeule._saeule_weiter(echt)
 	wall.weiter(echt)
 	_abbau_weiter(echt)
 	saeule._zeitlupe_weiter(echt)
-	SichererRand.einpassen(_karte_klein)   # 19.11.: Minikarte nicht unter der Notch
+	SichererRand.einpassen(_karte_klein)   # Minikarte nicht unter der Notch
 	_bild.queue_redraw()
 	_karte_klein.queue_redraw()
 
@@ -905,7 +905,7 @@ func _gehen(dt: float) -> void:
 	if Input.is_physical_key_pressed(KEY_A):
 		r.x -= 1.0
 	if touch != null:
-		r += touch.stick()   # 18.11.: Handy-Stick (stufenlos)
+		r += touch.stick()   # Handy-Stick (stufenlos)
 	_geht = r != Vector2.ZERO and dt > 0.0
 	_lauf = Vector2.ZERO
 	_seit = lerpf(_seit, clampf(r.x, -1.0, 1.0) if _geht else 0.0, 1.0 - exp(-8.0 * dt)) if dt > 0.0 else _seit
@@ -913,13 +913,13 @@ func _gehen(dt: float) -> void:
 	if not _geht:
 		return
 	r = r.limit_length(1.0) if touch != null else r.normalized()
-	var schwung := lerpf(1.0, SCHWUNG_MAL, clampf(_schwung / 0.3, 0.0, 1.0)) if _schwung > 0.0 else 1.0   # 19.11.: Nachschwung, klingt zum Ende aus
-	var v := (_vorne() * r.y + _rechts() * r.x) * TEMPO * float(Werte.ANFUEHRER_EGO[anfuehrer()]["tempo"]) * (kit.tempo_faktor() if kit != null else 1.0) * schwung * dt   # 20.11.: Tempo je Anführer
+	var schwung := lerpf(1.0, SCHWUNG_MAL, clampf(_schwung / 0.3, 0.0, 1.0)) if _schwung > 0.0 else 1.0   # Nachschwung, klingt zum Ende aus
+	var v := (_vorne() * r.y + _rechts() * r.x) * TEMPO * float(Werte.ANFUEHRER_EGO[anfuehrer()]["tempo"]) * (kit.tempo_faktor() if kit != null else 1.0) * schwung * dt   # Tempo je Anführer
 	if spiel.order24 != null:
-		v *= spiel.order24.brakk_tempo_faktor()   # 22.11. (Nemesis Teil 3): im Kegel eines Unterdrückungsfeuers langsamer
-	_lauf = Vector2(v.x, v.z) / dt   # 19.11.: für Absprung und Schwingen
+		v *= spiel.order24.brakk_tempo_faktor()   # im Kegel eines Unterdrückungsfeuers langsamer
+	_lauf = Vector2(v.x, v.z) / dt   # für Absprung und Schwingen
 	var schritt := Vector2(v.x, v.z) * Werte.ZELLE
-	_luft_schritt(Vector2(schritt.x, 0.0))   # 19.11.: hoch genug in der Luft landet Brakk auf einem Wall
+	_luft_schritt(Vector2(schritt.x, 0.0))   # hoch genug in der Luft landet Brakk auf einem Wall
 	_luft_schritt(Vector2(0.0, schritt.y))
 	if hoehe <= _boden() + 0.001:
 		_gang += dt * 9.0
@@ -940,9 +940,9 @@ func _schritt(s: Vector2) -> void:
 			brakk.posten_zelle = z
 			return
 		if lichtwerk._auf_bruecke(z):
-			_setze_fuss(neu)   # 18.11.: auf der Lichtbrücke (der Posten bleibt das letzte Wallstück)
+			_setze_fuss(neu)   # auf der Lichtbrücke (der Posten bleibt das letzte Wallstück)
 			return
-		# 22.11. (Paul): Zu Fuß hält die Wallkante – herunter nur mit [E], [Q] oder einem Sprung (Leertaste). Sonde 7
+		# Zu Fuß hält die Wallkante – herunter nur mit [E], [Q] oder einem Sprung (Leertaste). Sonde 7
 		# (Schweben) ist ausgenommen.
 		if hoehe <= _boden() + 0.001 and steig <= 0.0 and not kit is EgoSonde:
 			return
@@ -988,7 +988,7 @@ func _fallen(dt: float) -> void:
 			if steig < -3.0:
 				_rueckstoss[0] = 0.5   # kleines Nachfedern beim Landen
 				_rueckstoss[1] = 0.5
-				_delle = clampf(-steig / 9.0, 0.3, 1.0)   # 19.11.: die Sicht federt kurz ein
+				_delle = clampf(-steig / 9.0, 0.3, 1.0)   # die Sicht federt kurz ein
 			_doppelt_genutzt = false
 			hoehe = b
 			steig = 0.0
@@ -1002,16 +1002,16 @@ func _kamera() -> void:
 	k.near = 0.05
 	var wippen := sin(_gang) * 0.025 if _geht and hoehe <= _boden() + 0.001 else 0.0
 	k.position = _fuss3d() + Vector3(0, AUGE + wippen, 0)
-	var tw := sin(clampf(_tumble / TUMBLE_DAUER, 0.0, 1.0) * PI) if _tumble >= 0.0 else 0.0   # 18.11.: Tumble – tief und gekippt
+	var tw := sin(clampf(_tumble / TUMBLE_DAUER, 0.0, 1.0) * PI) if _tumble >= 0.0 else 0.0   # Tumble – tief und gekippt
 	k.position.y -= 0.38 * tw
-	k.position.y -= 0.12 * sin(_delle * PI * 0.5)   # 19.11.: Landungsdelle
-	# 18.11.: Rückstoß hebt die Sicht kurz an, Wackeln aus Trauma² mit überlagerten Sinuswellen (kein Zittern)
+	k.position.y -= 0.12 * sin(_delle * PI * 0.5)   # Landungsdelle
+	# Rückstoß hebt die Sicht kurz an, Wackeln aus Trauma² mit überlagerten Sinuswellen (kein Zittern)
 	var w2 := _trauma * _trauma
 	k.rotation = Vector3(nick + _kick - 0.35 * tw + WACKEL_WINKEL * w2 * sin(_wackel_t * 1.7), gier + WACKEL_WINKEL * w2 * sin(_wackel_t * 2.3),
 		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * _seit)
 	k.fov = SICHTWINKEL - _fov_puls + lichtwerk._fov_weit
 	if kit != null:
-		var kk := kit.kamera()   # 7.12. (B3): z. B. Cockpit – höher sehen, Visier-Zoom
+		var kk := kit.kamera()   # z. B. Cockpit – höher sehen, Visier-Zoom
 		k.position.y += kk.x
 		k.fov -= kk.y
 	var w: float = spiel.effekte.wackeln
@@ -1060,8 +1060,8 @@ func _strahl_bis(von: Vector3, r: Vector3, weite: float, ohne: Vector2i = Karte.
 		var p := von + r * t
 		if p.y <= 0.0:
 			return t
-		if not spiel.endkampf and spiel.order24 == null and p.x < float(Werte.ZONE_SPALTEN):   # 20.11. (Paul): in Befehl 24 kein Schild am Myriaden-HQ
-			return t   # 18.11. (Paul): der Schild vor der Gegnerzone fängt den Schuss ab
+		if not spiel.endkampf and spiel.order24 == null and p.x < float(Werte.ZONE_SPALTEN):   # in Befehl 24 kein Schild am Myriaden-HQ
+			return t   # der Schild vor der Gegnerzone fängt den Schuss ab
 		var z := Vector2i(floori(p.x), floori(p.z))
 		if z != eigene and z != ohne:
 			if hd.ist_hoch(z) and p.y <= hd.H:
@@ -1073,7 +1073,7 @@ func _strahl_bis(von: Vector3, r: Vector3, weite: float, ohne: Vector2i = Karte.
 
 
 ## Punkt unter dem Fadenkreuz in der 2D-Logik (für Bauen, Q, R): Mauerkrone oder Boden.
-## 19.11. (Paul): Mit Stellung (und den anderen Ausbauten) in der Hand rastet das Ziel auf das nächste passende Feld ein.
+## Mit Stellung (und den anderen Ausbauten) in der Hand rastet das Ziel auf das nächste passende Feld ein.
 func ziel_welt(nur_boden: bool = false) -> Vector2:
 	var p := _ziel_roh(nur_boden)
 	if nur_boden or p.x < -9000.0 or not spiel._ist_ausbau(spiel.werkzeug):
@@ -1131,7 +1131,7 @@ func _in_reichweite(z: Vector2i) -> bool:
 
 # ------------------------------------------------------------------ Schießen
 
-## 18.11.: Handy – der vorderste sichtbare Gegner in Schussweite, auf dem das Fadenkreuz liegt (Blicklinie höchstens AUTO_RADIUS neben seiner Mitte).
+## Handy – der vorderste sichtbare Gegner in Schussweite, auf dem das Fadenkreuz liegt (Blicklinie höchstens AUTO_RADIUS neben seiner Mitte).
 func _auto_zielen() -> void:
 	_auto_ziel = null
 	if _liegt or not _frei():
@@ -1143,13 +1143,13 @@ func _auto_zielen() -> void:
 		if not is_instance_valid(g) or g._tot:
 			continue
 		if _ist_fabrik_ziel(g):
-			var tf := _fabrik_weite((g as Order24.TechnoZiel).zelle, von, blick, SCHUSS_WEITE)   # 25.11.: ganze Fläche
+			var tf := _fabrik_weite((g as Order24.TechnoZiel).zelle, von, blick, SCHUSS_WEITE)   # ganze Fläche
 			if tf > 0.0 and tf < bester:
 				bester = tf
 				_auto_ziel = g
 				_auto_r = blick
 			continue
-		var c := _ziel_mitte(g)   # 20.11.: Befehl 24 – Ziele können Höhe und Größe vorgeben
+		var c := _ziel_mitte(g)   # Befehl 24 – Ziele können Höhe und Größe vorgeben
 		var d := c - von
 		var weite := d.length()
 		if weite > SCHUSS_WEITE or weite < 0.1:
@@ -1165,11 +1165,11 @@ func _auto_zielen() -> void:
 		_auto_r = r
 
 
-## 20.11. (Paul): Trefferpunkt eines Ziels in 3D. Befehl-24-Ziele (Turmkern, Fabrik, HQ) geben über Metadaten Höhe und
+## Trefferpunkt eines Ziels in 3D. Befehl-24-Ziele (Turmkern, Fabrik, HQ) geben über Metadaten Höhe und
 ## Größe vor – der Turmkern sitzt oben im Turm und ist größer als eine Figur.
 func _ziel_mitte(g: Gegner) -> Vector3:
 	if g is Order24.TechnoZiel:
-		# 9.12. (Paul: Sonde 7 als Boss „kaum zu treffen“): schwebende Figur – Mitte jetzt aus ihrer eigenen, laufenden Höhe
+		# Vorgabe Paul: Sonde 7 als Boss „kaum zu treffen“ – schwebende Figur – Mitte jetzt aus ihrer eigenen, laufenden Höhe
 		# (die Zielliste wird nur alle paar Schritte gepflegt, die Höhe hinkte dort bis zu zwei Felder hinterher)
 		var e := (g as Order24.TechnoZiel).einheit
 		if e != null and is_instance_valid(e) and e.has_meta("grund_bezug"):
@@ -1181,7 +1181,7 @@ func _ziel_radius(g: Gegner, standard: float) -> float:
 	return maxf(standard, float(g.get_meta("treffer_radius", 0.0)))
 
 
-## 25.11. (Paul): Wo trifft der Strahl dieses Ziel? Abstand entlang des Strahls, -1 = vorbei. Figuren: Kugel um die
+## Wo trifft der Strahl dieses Ziel? Abstand entlang des Strahls, -1 = vorbei. Figuren: Kugel um die
 ## Zielmitte, vor `bis` (erste Mauer). Befehl-24-Fabriken: ihre ganze sichtbare Fläche (vorher hielt ihr eigenes Feld
 ## den Strahl vor dem Trefferpunkt auf, man traf sie fast nie).
 func _treffer_weite(g: Gegner, von: Vector3, r: Vector3, bis: float, weite: float, radius: float) -> float:
@@ -1242,15 +1242,15 @@ func _schuss_blick() -> Vector3:
 
 func _schiess() -> void:
 	if ringwerk._klinge_aktiv():
-		ringwerk._klinge_schlag()   # 19.11.: Zeitlupe mit Durchschlagring – Nahkampf statt Schuss
+		ringwerk._klinge_schlag()   # Zeitlupe mit Durchschlagring – Nahkampf statt Schuss
 		return
 	_takt = SCHUSS_TAKT * _takt_faktor()
-	_wirbel = minf(1.0, _wirbel + 0.08)   # 18.11.: Wirbelring – Dauerfeuer läuft an
+	_wirbel = minf(1.0, _wirbel + 0.08)   # Wirbelring – Dauerfeuer läuft an
 	var seite := 0 if _links_dran else 1
 	if _ring > 0.5:
 		seite = 1   # linke Hand trägt den Ring: nur rechts
 	if float(_gesperrt[seite]) > 0.0:
-		seite = 1 - seite   # 18.11.: überhitzt – die andere Pistole schießt
+		seite = 1 - seite   # überhitzt – die andere Pistole schießt
 		if float(_gesperrt[seite]) > 0.0 or (_ring > 0.5 and seite == 0):
 			_takt = 0.15
 			return   # beide heiß: nichts
@@ -1258,11 +1258,11 @@ func _schiess() -> void:
 	_heize(seite)
 	_rueckstoss[seite] = 1.0
 	_blitz[seite] = 0.06
-	waffen.schuss(seite)   # 1.12. (Block G3): Rückstoßbilder
+	waffen.schuss(seite)   # Rückstoßbilder
 	var von := hd.kamera.global_position
 	var r := _schuss_blick()
 	var bis := _strahl_bis(von, r, SCHUSS_WEITE)
-	# 18.11.: alle Gegner auf der Linie, nach Abstand – der Durchschlagring trifft bis zu drei davon
+	# alle Gegner auf der Linie, nach Abstand – der Durchschlagring trifft bis zu drei davon
 	var linie: Array = []
 	for g: Gegner in spiel.ego_gegner():
 		if not is_instance_valid(g) or g._tot:
@@ -1272,21 +1272,21 @@ func _schiess() -> void:
 			linie.append([t, g])
 	linie.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var f := brakk.fortschritt
-	var weitere: Array = f.brakk_wert("weitere", []) if f != null else []   # 19.11.: je Ringstufe (RINGE.brakk_stufen)
+	var weitere: Array = f.brakk_wert("weitere", []) if f != null else []   # je Ringstufe (RINGE.brakk_stufen)
 	var durch := not weitere.is_empty()
 	var getroffen: Array = linie.slice(0, 1 + weitere.size())
 	var ende := von + r * (bis if durch or getroffen.is_empty() else float(getroffen[0][0]))
-	var muendung := _muendung_welt(seite, von + _blick() * 0.5 + _rechts() * (0.16 if seite == 1 else -0.16) - Vector3(0, 0.14, 0))   # 1.12. (Block G3): aus der Mündung im Bild
+	var muendung := _muendung_welt(seite, von + _blick() * 0.5 + _rechts() * (0.16 if seite == 1 else -0.16) - Vector3(0, 0.14, 0))   # aus der Mündung im Bild
 	if fx.an():
-		fx.schuss(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS, (durch or getroffen.is_empty()) and bis < SCHUSS_WEITE - 0.01)   # 1.12. (Block G4): Leuchtgeschoss; G4b: Funken nur an der Wand (Gegner: Einschlag über _funke)
+		fx.schuss(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS, (durch or getroffen.is_empty()) and bis < SCHUSS_WEITE - 0.01)   # Leuchtgeschoss; G4b: Funken nur an der Wand (Gegner: Einschlag über _funke)
 	else:
 		_strahl(muendung, ende, LASER_LINKS if seite == 0 else SCHUSS)
-	var tumble := Time.get_ticks_msec() < _tumble_schuss_bis   # 19.11.: erster Schuss nach der Rolle
+	var tumble := Time.get_ticks_msec() < _tumble_schuss_bis   # erster Schuss nach der Rolle
 	if tumble:
 		_tumble_schuss_bis = 0
 		_tumble_schuss_bild(muendung, ende)
-	# 18.11.: Schuss – eigener PixelLab-Klang je Pistole (links A, rechts B), dazu Rückstoß und Sichtfeld-Puls
-	Ton.spiele(spiel, "brakk-schuss-a" if seite == 0 else "brakk-schuss-b")   # 18.11.: eigene Schussklänge je Pistole (PixelLab)
+	# Schuss – eigener PixelLab-Klang je Pistole (links A, rechts B), dazu Rückstoß und Sichtfeld-Puls
+	Ton.spiele(spiel, "brakk-schuss-a" if seite == 0 else "brakk-schuss-b")   # eigene Schussklänge je Pistole (PixelLab)
 	_kick += 0.022
 	_fov_puls = maxf(_fov_puls, 1.6)
 	_trauma = minf(1.0, _trauma + 0.08)
@@ -1298,22 +1298,22 @@ func _schiess() -> void:
 	var nr := 0
 	for e: Array in getroffen:
 		var g: Gegner = e[1]
-		var durch_anteil := 1.0 if nr == 0 else float(weitere[nr - 1])   # 19.11.: Anteil je weiterem Gegner aus der Tabelle
+		var durch_anteil := 1.0 if nr == 0 else float(weitere[nr - 1])   # Anteil je weiterem Gegner aus der Tabelle
 		nr += 1
 		if not is_instance_valid(g) or g._tot:
 			continue
 		if nr > 1 and g.markiert > 0.0 and RingSynergie.paar(f, "praezision"):
-			durch_anteil = 1.0   # 9.12. (Ringsynergien): Paar „Präzision“ – Markierte nehmen den Durchschuss voll
+			durch_anteil = 1.0   # Paar „Präzision“ – Markierte nehmen den Durchschuss voll
 		if _ist_fabrik_ziel(g):
-			_funke(von + r * (float(e[0]) - 0.08), 0.18)   # 25.11.: Trefferfunken knapp vor der Wand
-		spiel.brakk_quelle = "pistole" if nr == 1 else "ring"   # 19.11.: Schaden nach Quelle
+			_funke(von + r * (float(e[0]) - 0.08), 0.18)   # Trefferfunken knapp vor der Wand
+		spiel.brakk_quelle = "pistole" if nr == 1 else "ring"   # Schaden nach Quelle
 		var schaden := SCHUSS_SCHADEN * _schaden_faktor() * _gel_bonus(g) * durch_anteil * _selbst_faktor(g)
 		var tumble_ziel := tumble and nr == 1
 		if tumble_ziel:
 			spiel.brakk_quelle = "tumble"
 			schaden *= float(BrakkFortschritt.TUMBLE_SCHUSS["mal_gross" if BrakkFortschritt.gross(g) else "mal"])
 		if nr == 1 and RingSynergie.signatur(f):
-			# 9.12. (Ringsynergien): Signatur „Lichtkimme“ – jeder N-te Treffer doppelt und markiert
+			# Signatur „Lichtkimme“ – jeder N-te Treffer doppelt und markiert
 			var sig := RingSynergie.signatur_daten("brakk")
 			_kimme_zaehler += 1
 			if _kimme_zaehler >= int(sig["jeder"]):
@@ -1331,7 +1331,7 @@ func _schiess() -> void:
 			kill = true
 			_kill(g)
 			if tumble_ziel and BrakkFortschritt.gross(g):
-				_tumble_rest = 0.0   # 19.11.: großer Gegner gefallen – Rolle sofort wieder bereit
+				_tumble_rest = 0.0   # großer Gegner gefallen – Rolle sofort wieder bereit
 				spiel.melde("Großer Gegner gefallen – Rolle wieder bereit!", 2.0)
 				Ton.spiele(spiel, "ui-achievement", -6.0, 0.0, "alert")
 		if tumble_ziel:
@@ -1342,7 +1342,7 @@ func _schiess() -> void:
 	_treffer_gefuehl(von + r * float(getroffen[0][0]), kill)
 
 
-## 18.11.: Treffer (mittel) und Kill (groß) fühlbar machen.
+## Treffer (mittel) und Kill (groß) fühlbar machen.
 func _treffer_gefuehl(wo: Vector3, kill: bool) -> void:
 	_kreuz = 0.28 if kill else 0.14
 	_kreuz_kill = kill
@@ -1352,7 +1352,7 @@ func _treffer_gefuehl(wo: Vector3, kill: bool) -> void:
 		Ton.spiele(spiel, "hit-pboom", -12.0)   # tiefer Knall darunter (18.11.: leiser)
 		_trauma = minf(1.0, _trauma + 0.4)
 		_fov_puls = maxf(_fov_puls, 4.0)
-		# 22.11. (Paul: „ab Runde 11 clunky“): nur große Gegner oder Mehrfach-Kills, höchstens alle HITSTOP.abstand Sekunden
+		# Vorgabe Paul: „ab Runde 11 clunky“ – nur große Gegner oder Mehrfach-Kills, höchstens alle HITSTOP.abstand Sekunden
 		var stark := _kill_gross or _kills_seit_gefuehl >= int(BrakkFortschritt.HITSTOP["mehrfach"])
 		var jetzt := Time.get_ticks_msec()
 		if stark and jetzt - _letzter_stop_ms >= int(float(BrakkFortschritt.HITSTOP["abstand"]) * 1000.0):
@@ -1367,7 +1367,7 @@ func _treffer_gefuehl(wo: Vector3, kill: bool) -> void:
 
 func _funke(wo: Vector3, radius: float, farbe: Color = SCHUSS) -> void:
 	if fx.an():
-		fx._einschlag(wo, farbe, clampf(radius / 0.12, 0.8, 2.6))   # 1.12. (Block G4): Pixel-Blitz statt Kugel; 8.12.: Farbe je Held/Ring
+		fx._einschlag(wo, farbe, clampf(radius / 0.12, 0.8, 2.6))   # Pixel-Blitz statt Kugel; 8.12.: Farbe je Held/Ring
 		return
 	var f := MeshInstance3D.new()
 	var kugel := SphereMesh.new()
@@ -1380,7 +1380,7 @@ func _funke(wo: Vector3, radius: float, farbe: Color = SCHUSS) -> void:
 	_strahlen.append([f, 0.14])
 
 
-## 25.11. (Paul): Befehl 24 – Feldbeförderung: kurze Zeitlupe (nicht Brakks Fähigkeit, ohne Abklingzeit) und, wenn die
+## Befehl 24 – Feldbeförderung: kurze Zeitlupe (nicht Brakks Fähigkeit, ohne Abklingzeit) und, wenn die
 ## Einheit im Blick ist, ein Zoom-Ruck. Die Zielrichtung bleibt. Gibt zurück, ob sie im Blick war.
 func befoerderungs_lupe(e: Node2D) -> bool:
 	_einfrieren(Werte.NEMESIS_LUPE_SEK, Werte.NEMESIS_LUPE_TEMPO)
@@ -1392,7 +1392,7 @@ func befoerderungs_lupe(e: Node2D) -> bool:
 	return true
 
 
-## 26.11. (Paul): Befehl 24 – der Herausforderer geht zu Boden.
+## Befehl 24 – der Herausforderer geht zu Boden.
 func kurze_lupe(sek: float) -> void:
 	_einfrieren(sek, Werte.NEMESIS_LUPE_TEMPO)
 	_lupe_bis_ms = Time.get_ticks_msec() + int(sek * 1000.0)
@@ -1411,7 +1411,7 @@ func im_blick(e: Node2D) -> bool:
 
 
 ## Kurzes Einfrieren (Hit-Stop) in Echtzeit; nur der jüngste Aufruf stellt das Spieltempo wieder her.
-## 25.11.: `faktor` – Anteil des Spieltempos. Während der Beförderungs-Zeitlupe schneidet ein Hit-Stop sie nicht ab.
+## `faktor` – Anteil des Spieltempos. Während der Beförderungs-Zeitlupe schneidet ein Hit-Stop sie nicht ab.
 func _einfrieren(dauer: float, faktor: float = 0.05) -> void:
 	if faktor < Werte.NEMESIS_LUPE_TEMPO and Time.get_ticks_msec() < _lupe_bis_ms:
 		return
@@ -1426,7 +1426,7 @@ func _einfrieren(dauer: float, faktor: float = 0.05) -> void:
 		_stop_vorher = -1.0
 
 
-## 1.12. (Block G3): Startpunkt eines Schusses in 3D aus der Mündung im Pistolenbild (Bildschirmpunkt aus dem letzten
+## Startpunkt eines Schusses in 3D aus der Mündung im Pistolenbild (Bildschirmpunkt aus dem letzten
 ## Bild, 0,5 Felder vor der Kamera). Ohne neues Bild, am Handy oder bei anderen Anführern: `sonst`.
 func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
 	var p: Vector2 = waffen.muendung_bild[seite]
@@ -1435,7 +1435,7 @@ func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
 	return hd.kamera.project_position(p, 0.5)
 
 
-## 9.12. (Paul): Strahl einer Lichtgeste (Treppe, Holotor) – bei allen Helden wie bei Brakk.
+## Strahl einer Lichtgeste (Treppe, Holotor) – bei allen Helden wie bei Brakk.
 func _licht_strahl(a: Vector3, b: Vector3, farbe: Color) -> void:
 	if fx.licht_an():
 		fx.strahl(a, b, farbe)
@@ -1443,7 +1443,7 @@ func _licht_strahl(a: Vector3, b: Vector3, farbe: Color) -> void:
 		_strahl(a, b, farbe)
 
 
-## 9.12. (Paul): Startpunkt einer Lichtgeste in 3D – die Hand im Bild des Helden (Irrtürmer: linke Handfläche), sonst
+## Startpunkt einer Lichtgeste in 3D – die Hand im Bild des Helden (Irrtürmer: linke Handfläche), sonst
 ## wie bisher links unten vor der Kamera (Brakks Handschuh).
 func licht_hand3d() -> Vector3:
 	var std := hd.kamera.global_position + _blick() * 0.4 - _rechts() * 0.2 - Vector3(0, 0.18, 0)
@@ -1454,7 +1454,7 @@ func licht_hand3d() -> Vector3:
 
 func _strahl(a: Vector3, b: Vector3, farbe: Color = SCHUSS) -> void:
 	if fx.an():
-		fx.strahl(a, b, farbe)   # 2.12. (Block M1)
+		fx.strahl(a, b, farbe)
 		return
 	var mat := _strahl_mat.duplicate() as StandardMaterial3D
 	mat.albedo_color = Color(farbe, 0.9)
@@ -1497,10 +1497,10 @@ func _strahlen_weiter(dt: float) -> void:
 
 
 # ------------------------------------------------------------------ Klettern mit der Lichttreppe
-# 27.11. (Knoten-Umbau 7c): wohnt in scripts/brakk_licht.gd (`lichtwerk`).
+# wohnt in scripts/brakk_licht.gd (`lichtwerk`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
-## 18.11. (Paul): [E] wirft die Lichttreppe aus Abstand an den Erdwall im Blick (bis TREPPE_WEITE Felder). Sie steht
+## [E] wirft die Lichttreppe aus Abstand an den Erdwall im Blick (bis TREPPE_WEITE Felder). Sie steht
 ## TREPPE_HALTEN Sekunden; wer an ihren Fuß läuft, steigt hinauf. Steht Brakk schon davor, geht es gleich los.
 const TREPPE_WEITE := 5.0
 
@@ -1508,7 +1508,7 @@ const TREPPE_WEITE := 5.0
 const TREPPE_HALTEN := 8.0
 
 
-const TREPPE_LAENGER := 2         # 19.11.: so viele Felder darf die Treppe aus der Ferne länger werden
+const TREPPE_LAENGER := 2         # so viele Felder darf die Treppe aus der Ferne länger werden
 
 
 const TREPPE_AUFBAU := 0.45       # so lange springen die Stufen nacheinander auf
@@ -1548,10 +1548,10 @@ const BRUECKE_HALTEN := 10.0
 const BRUECKE_AUFBAU := 0.5
 
 
-const BRUECKE_ABKLING := 12.0     # 18.11. (Paul): eigene, längere Abklingzeit (die Treppe bleibt kurz)
+const BRUECKE_ABKLING := 12.0     # eigene, längere Abklingzeit (die Treppe bleibt kurz)
 
 
-## 19.11. (Paul): Leertaste in der Luft – der Ring wirft eine Lichtplattform unter Brakks Füße, er stößt sich ab.
+## Leertaste in der Luft – der Ring wirft eine Lichtplattform unter Brakks Füße, er stößt sich ab.
 ## Einmal je Sprung, wieder nach der Landung. Die Plattform springt auf (Überschwung), pulsiert kurz und verblasst.
 const DOPPEL_SPRUNG := 4.0       # Startgeschwindigkeit nach oben (der erste Sprung: SPRUNG)
 
@@ -1559,7 +1559,7 @@ const DOPPEL_SPRUNG := 4.0       # Startgeschwindigkeit nach oben (der erste Spr
 const PLATTFORM_SEK := 0.7
 
 
-## 19.11. (Paul): Oben auf dem Wall springen, in der Luft noch einmal springen – Brakk stößt sich von der Lichtplattform ab,
+## Oben auf dem Wall springen, in der Luft noch einmal springen – Brakk stößt sich von der Lichtplattform ab,
 ## fliegt in Laufrichtung (ohne Taste: Blickrichtung) hinunter und schlägt unten mit einer Druckwelle ein.
 const ABSPRUNG_WEITE := 4.0      # höchstens so viele Felder weit sucht er einen Landeplatz
 
@@ -1567,7 +1567,7 @@ const ABSPRUNG_WEITE := 4.0      # höchstens so viele Felder weit sucht er eine
 const DRUCK_RADIUS := 1.3        # Felder
 
 
-const DRUCK_SCHADEN := 30.0      # 19.11. (Paul): genervt (war 80) – wie die Säule mal Fähigkeitsschaden
+const DRUCK_SCHADEN := 30.0      # genervt (war 80) – wie die Säule mal Fähigkeitsschaden
 
 
 var _lauf := Vector2.ZERO        # Laufgeschwindigkeit (Felder/s, x und z) aus _gehen
@@ -1576,7 +1576,7 @@ var _lauf := Vector2.ZERO        # Laufgeschwindigkeit (Felder/s, x und z) aus _
 var _flug := Vector2.ZERO        # Schwung in der Luft (Felder/s), aus Seil oder Abschnellen – weg bei der Landung
 
 
-## 19.11. (Paul): Erstes [Q] wirft den Haken – er bleibt bis HAKEN_HALTEN hängen. Das Seil hält Brakk wie eine Leine
+## Erstes [Q] wirft den Haken – er bleibt bis HAKEN_HALTEN hängen. Das Seil hält Brakk wie eine Leine
 ## (weiter als das Seil kommt er nicht). In der Luft am straffen Seil wird er leichter und schwingt um den Haken:
 ## springt er im Laufen, nimmt er den Lauf als Schwung mit. Zweites [Q] zieht heran, nochmal springen schnellt ab.
 const HAKEN_HALTEN := 5.0
@@ -1596,7 +1596,7 @@ func _luft_schritt(s: Vector2) -> bool:
 	var vorher := _fuss2d()
 	var neu := vorher + s
 	if not brakk.oben and hoehe >= hd.H - 0.05 and not _passt_unten(neu):
-		# 21.11.: Die Körperkante stößt an, bevor die Mitte im Mauerfeld ist – die Kante vorn entscheidet, und die
+		# Die Körperkante stößt an, bevor die Mitte im Mauerfeld ist – die Kante vorn entscheidet, und die
 		# Mitte rückt aufs Mauerfeld (sonst bleibt man in der Luft an der Mauerfläche hängen)
 		var vorn := neu + s.normalized() * KOERPER * Werte.ZELLE * 1.05
 		var z := karte.zelle_bei(vorn)
@@ -1646,14 +1646,14 @@ func _bau_strahl_weiter() -> void:
 
 
 # ------------------------------------------------------------------ Oberfläche: Waffen, Fadenkreuz, Minikarte
-# 27.11. (Knoten-Umbau 7d): wohnt in scripts/brakk_anzeige.gd (`anzeige`).
+# wohnt in scripts/brakk_anzeige.gd (`anzeige`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
-## 18.11.: Waffen und Hand aus PixelLab (assets/neu/ego); fehlen die Bilder, die gezeichneten Platzhalter.
+## Waffen und Hand aus PixelLab (assets/neu/ego); fehlen die Bilder, die gezeichneten Platzhalter.
 const PISTOLE_BILD := "res://assets/neu/ego/pistole.png"
 
 
-const PISTOLE_RECHTS_BILD := "res://assets/neu/ego/pistole_rechts.png"   # 18.11. (Paul): rechte Pistole – Handkanone mit Augen-Linse (PixelLab, in Technoclan-Farben umgefärbt)
+const PISTOLE_RECHTS_BILD := "res://assets/neu/ego/pistole_rechts.png"   # rechte Pistole – Handkanone mit Augen-Linse (PixelLab, in Technoclan-Farben umgefärbt)
 
 
 const RINGHAND_BILD := "res://assets/neu/ego/ringhand.png"
@@ -1676,7 +1676,7 @@ func _muendungsblitz(p: Vector2, px: float, farbe: Color = SCHUSS) -> void:
 
 
 ## Kleine Pixelsymbole (Platzhalter bis zu den PixelLab-Bildern): # voll, + dunkler.
-## 20.11. (Nachtrag): auch für Irrtürmer und Sonde 7 – gleiche Leiste, gleiche Anordnung wie bei Brakk.
+## auch für Irrtürmer und Sonde 7 – gleiche Leiste, gleiche Anordnung wie bei Brakk.
 const GLYPHEN := {
 	"tumble": ["..##....", ".#..#.#.", "#....###", "#.....#.", ".#..#...", "..##....", "........"],
 	"anker": ["....###", ".....##", "....#.#", "...#...", "..#....", "##.....", "##....."],
@@ -1688,15 +1688,15 @@ const GLYPHEN := {
 	"hack": [".#...#.", "..#.#..", "#######", "#.+.+.#", "#######", "..#.#..", ".#...#."],
 	"ueberladen": ["....##.", "...##..", "..##...", ".######", "...##..", "..##...", ".##...."],
 	"hierher": ["...#...", "...#...", "...#...", "#.###.#", ".#####.", "..###..", "+++#+++"],
-	"holotor": ["#.....#", "#######", "#.#.#.#", "##.#.##", "#.#.#.#", "#######", "#.....#"],   # 9.12.: Holotor statt Ringtausch
+	"holotor": ["#.....#", "#######", "#.#.#.#", "##.#.##", "#.#.#.#", "#######", "#.....#"],   # Holotor statt Ringtausch
 	"cockpit": ["..###..", ".##+##.", "..###..", "...#...", "..###..", ".#####.", "#######"],
 	"hand_rechts": [".......", "..###..", ".#####.", ".##+##.", ".#####.", "..###..", "......."],
 	"schub": ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],
 	"teleport": [".#.#.#.", "#.....#", "...#...", "#.###.#", "...#...", "#.....#", ".#.#.#."],
-	"schild": [".#####.", "#.....#", "#.###.#", "#.###.#", ".#.#.#.", "..#.#..", "...#..."],   # 7.12. (B1): statt „doppellaser“
+	"schild": [".#####.", "#.....#", "#.###.#", "#.###.#", ".#.#.#.", "..#.#..", "...#..."],   # statt „doppellaser“
 	"schrot": ["....#..", "...#..#", "##.#...", "####..#", "##.#...", "...#..#", "....#.."],
 	"sondengewehr": ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."],
-	"schildpistole": ["###....", "#.#..##", "#.#.###", "###..#.", ".#...#.", ".....#.", "......."],   # 8.12.: Schild und Pistole
+	"schildpistole": ["###....", "#.#..##", "#.#.###", "###..#.", ".#...#.", ".....#.", "......."],   # Schild und Pistole
 	"luftschlag": ["#..#..#", "#..#..#", ".......", ".#..#..", ".#..#..", ".......", "#######"],
 }
 
@@ -1708,7 +1708,7 @@ const LEISTE_TASTEN: Array[String] = ["shift", "Q", "rechts", "R", "X", "V", "E"
 const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB"}
 
 
-## 19.11. (Paul): Klein und immer sichtbar unten links, als Werteliste wie in anderen Spielen (Name links, Zahl rechts):
+## Klein und immer sichtbar unten links, als Werteliste wie in anderen Spielen (Name links, Zahl rechts):
 ## Schaden, Schüsse/s, Schaden/s. Darunter klein in der Ringfarbe, was die Ringe dazugeben. Schmal genug, dass es links
 ## neben Brakks linker Waffe bleibt.
 ## Ändert sich ein Wert (Ringwechsel, Aufstieg), blinkt er kurz grün. Am Handy (unten links liegt der Stick) eine
@@ -1816,7 +1816,7 @@ func _schaden_faktor() -> float:
 	return brakk.fortschritt.schuss_schaden() if brakk.fortschritt != null else 1.0
 
 
-## 19.11. (Paul): Fähigkeiten (Lichtsäule, Ladestrahl) – nur der aktive Ring zählt, die Ringe stapeln sich nur für die Schüsse.
+## Fähigkeiten (Lichtsäule, Ladestrahl) – nur der aktive Ring zählt, die Ringe stapeln sich nur für die Schüsse.
 func _faehigkeit_faktor() -> float:
 	return brakk.fortschritt.faehigkeit_schaden() if brakk.fortschritt != null else 1.0
 
@@ -1826,11 +1826,11 @@ func _takt_faktor() -> float:
 	var f := brakk.fortschritt
 	if f == null:
 		return 1.0
-	var zl := 1.0 / float(BrakkFortschritt.ZEITLUPE_RING["laser"]["touch_takt"]) if touch != null and ringwerk._zl_aktiv("laser") else 1.0   # 19.11.: am Handy ohne Hitze – schneller
+	var zl := 1.0 / float(BrakkFortschritt.ZEITLUPE_RING["laser"]["touch_takt"]) if touch != null and ringwerk._zl_aktiv("laser") else 1.0   # am Handy ohne Hitze – schneller
 	return f.schuss_takt() * lerpf(1.0, 1.0 / float(f.brakk_wert("anlauf", 1.0)), _wirbel) * zl
 
 
-## 7.12. (Paul): Zielring – Brakks Pistolentreffer auf Ziele, die er selbst markiert hat (Markierung läuft noch),
+## Zielring – Brakks Pistolentreffer auf Ziele, die er selbst markiert hat (Markierung läuft noch),
 ## machen RINGE "selbst" mehr Schaden. In der Zeitlupe gilt dort schon der volle mark_bonus (Gegner/TechnoZiel.nimm_schaden).
 func _selbst_faktor(g: Gegner) -> float:
 	var f := brakk.fortschritt
@@ -1846,7 +1846,7 @@ func _ring_treffer(g: Gegner, schaden: float) -> void:
 		return
 	var mark_sek := float(f.brakk_wert("mark_sek", 0.0))
 	if mark_sek > 0.0 and not g._tot and (g.markiert <= 0.0 or g.markiert_brakk):
-		# 19.11. (Paul): Zielring – Treffer markieren, alle anderen Quellen richten mehr Schaden an
+		# Zielring – Treffer markieren, alle anderen Quellen richten mehr Schaden an
 		g.markiert = maxf(g.markiert, mark_sek)
 		g.markier_faktor = float(f.brakk_wert("mark_bonus", 1.0))
 		g.markiert_brakk = true
@@ -1854,16 +1854,16 @@ func _ring_treffer(g: Gegner, schaden: float) -> void:
 	if bremse > 0.0 and not g._tot:
 		g.gebremst = maxf(g.gebremst, bremse)
 	var vorher_q: String = spiel.brakk_quelle
-	spiel.brakk_quelle = "ring"   # 19.11.: Brand und Abpraller zählen als Ringeffekt
+	spiel.brakk_quelle = "ring"   # Brand und Abpraller zählen als Ringeffekt
 	var brand_jeder := int(f.brakk_wert("brand_jeder", 0))
 	if brand_jeder > 0:
-		# 7.12. (Paul): jeder N-te Pistolentreffer (auch Durchschlag) legt ein Brandfeld – Deckel in BrakkBrand
+		# jeder N-te Pistolentreffer (auch Durchschlag) legt ein Brandfeld – Deckel in BrakkBrand
 		_brand_zaehler += 1
 		if _brand_zaehler >= brand_jeder:
 			_brand_zaehler = 0
 			BrakkBrand.lege(spiel, g.position, Werte.ZELLE * 0.5, schaden * float(f.brakk_wert("brand_anteil", 0.2)), bool(f.brakk_wert("brand_heilsperre", false)))
 			if g.gebremst > 0.0 and RingSynergie.paar(f, "dampf"):
-				dampf(g.position, RingSynergie.paar_daten("brakk", "dampf"))   # 9.12. (Ringsynergien): Paar „Dampf“
+				dampf(g.position, RingSynergie.paar_daten("brakk", "dampf"))   # Paar „Dampf“
 	var spruenge := int(f.brakk_wert("spruenge", 0))
 	if spruenge > 0:
 		_brakk_sprung(g, spruenge, schaden * float(f.brakk_wert("sprung_anteil", 0.6)))
@@ -1872,7 +1872,7 @@ func _ring_treffer(g: Gegner, schaden: float) -> void:
 
 ## Ein Gegner fällt durch Brakks Schuss: Erfahrung (große Gegner mehr).
 func _kill(g: Gegner) -> void:
-	_kills_seit_gefuehl += 1   # 22.11.: für den gedrosselten Hit-Stop
+	_kills_seit_gefuehl += 1   # für den gedrosselten Hit-Stop
 	if BrakkFortschritt.gross(g):
 		_kill_gross = true
 	var f := brakk.fortschritt
@@ -1880,8 +1880,8 @@ func _kill(g: Gegner) -> void:
 		return
 	if f.frei("ulti") and spiel.welle >= f.ulti_ab_welle:
 		f.ulti_ladung = mini(f.ulti_ladung + 1, BrakkFortschritt.ULTI_KILLS)   # Kills vor der Freischaltung zählen nicht
-	# 18.11. (Paul): bei dreifacher Gegnerzahl nur die halbe Erfahrung je Kill (Bruchteile werden gesammelt)
-	f.kill_xp += float(BrakkFortschritt.XP_KILL + int(g.daten.get("praemie", 0)) / 5) * BrakkFortschritt.XP_KILL_ANTEIL * (spiel.order24.wf("kill_xp_prozent") / 100.0 if spiel.order24 != null else 1.0)   # 20.11. (Paul): Befehl 24 – Stufen nicht zu schnell
+	# bei dreifacher Gegnerzahl nur die halbe Erfahrung je Kill (Bruchteile werden gesammelt)
+	f.kill_xp += float(BrakkFortschritt.XP_KILL + int(g.daten.get("praemie", 0)) / 5) * BrakkFortschritt.XP_KILL_ANTEIL * (spiel.order24.wf("kill_xp_prozent") / 100.0 if spiel.order24 != null else 1.0)   # Befehl 24 – Stufen nicht zu schnell
 	var xp := floori(f.kill_xp)
 	f.kill_xp -= float(xp)
 	if xp > 0 and f.gib(xp, brakk) > 0:
@@ -1904,7 +1904,7 @@ func _brakk_leiste(g: Vector2) -> void:
 	Stil.schreibe_mittig(_bild, abz.get_center() + Vector2(0, 8), str(f.stufe), 22, Stil.GOLD)
 	# Leben
 	var anteil := clampf(brakk.leben / maxf(1.0, brakk.max_leben), 0.0, 1.0)
-	var lb := Rect2(x, y - 6.0, breite, 22.0)   # 18.11. (Paul): kräftiger, mit heller Spur des Verlusts
+	var lb := Rect2(x, y - 6.0, breite, 22.0)   # kräftiger, mit heller Spur des Verlusts
 	_bild.draw_rect(lb.grow(3.0), Color(0.04, 0.05, 0.08, 0.85))
 	if _leben_spur > brakk.leben:
 		_bild.draw_rect(Rect2(lb.position, Vector2(lb.size.x * clampf(_leben_spur / maxf(1.0, brakk.max_leben), 0.0, 1.0), lb.size.y)), Color(1.0, 0.9, 0.75, 0.85))
@@ -1965,15 +1965,15 @@ func _tumble_start() -> void:
 	r = r.normalized()
 	_tumble_seite = r.x
 	if spiel.order24 != null:
-		spiel.order24.brakk_bewegung("tumble", r)   # 26.11.
+		spiel.order24.brakk_bewegung("tumble", r)
 	var v := _vorne() * r.y + _rechts() * r.x
 	_tumble_r = Vector2(v.x, v.z).normalized()
 	_tumble = 0.0
-	_zaehle("rollen")   # 19.11.: Sieg-Übersicht
+	_zaehle("rollen")   # Sieg-Übersicht
 	_tumble_rest = TUMBLE_ABKLING
-	brakk.unverwundbar = Werte.BRAKK_TUMBLE_DURCHLASS   # 20.11.: Schritt 6c – 0,25 s (vorher 0,4), Geschosse gehen hindurch
+	brakk.unverwundbar = Werte.BRAKK_TUMBLE_DURCHLASS   # 0,25 s (vorher 0,4), Geschosse gehen hindurch
 	if spiel.order24 != null:
-		spiel.order24.brakk_gewohnheit("tumble")   # 22.11. (Nemesis Teil 4): zählt, wenn gerade etwas angeflogen kommt
+		spiel.order24.brakk_gewohnheit("tumble")   # zählt, wenn gerade etwas angeflogen kommt
 	_trauma = minf(1.0, _trauma + 0.15)
 	Ton.spiele(spiel, "hit-thud", -6.0)
 
@@ -1986,8 +1986,8 @@ func _tumble_weiter(dt: float) -> void:
 	_fallen(dt)
 	if _tumble >= TUMBLE_DAUER:
 		_tumble = -1.0
-		_schwung = SCHWUNG_SEK   # 19.11. (Paul): nach der Rolle kurz schneller
-		_tumble_schuss_bis = Time.get_ticks_msec() + int(float(BrakkFortschritt.TUMBLE_SCHUSS["fenster"]) * 1000.0)   # 19.11.: der nächste Schuss ist verstärkt
+		_schwung = SCHWUNG_SEK   # nach der Rolle kurz schneller
+		_tumble_schuss_bis = Time.get_ticks_msec() + int(float(BrakkFortschritt.TUMBLE_SCHUSS["fenster"]) * 1000.0)   # der nächste Schuss ist verstärkt
 		_rueckstoss[0] = 0.6
 		_rueckstoss[1] = 0.6
 
@@ -2008,7 +2008,7 @@ func _lanze_taste(gedrueckt: bool) -> void:
 			spiel.melde("Überhitzt – der Ladestrahl braucht beide Pistolen.", 1.5)
 			return
 		_lanze = 0.0
-		BrakkHandbild.klang(spiel, "ladestrahl_laden", "tc-arc", -8.0)   # 1.12. (Block G3): eigener Klang, sonst wie bisher
+		BrakkHandbild.klang(spiel, "ladestrahl_laden", "tc-arc", -8.0)   # eigener Klang, sonst wie bisher
 		return
 	if _lanze < 0.0:
 		return
@@ -2022,10 +2022,10 @@ func _lanze_taste(gedrueckt: bool) -> void:
 func _lanze_feuer() -> void:
 	_lanze_rest = LANZE_ABKLING
 	_zaehle("lanzen")
-	# 18.11.: die Lanze lässt die angestaute Hitze ab – je heißer, desto stärker (bis doppelt), danach sind beide kalt
-	var lanze_hitze := 1.0 + (float(_hitze[0]) if Werte.BRAKK_HITZE_GETEILT else (float(_hitze[0]) + float(_hitze[1])) / 2.0)   # 1.12. (Block C3): der eine gemeinsame Wert
+	# die Lanze lässt die angestaute Hitze ab – je heißer, desto stärker (bis doppelt), danach sind beide kalt
+	var lanze_hitze := 1.0 + (float(_hitze[0]) if Werte.BRAKK_HITZE_GETEILT else (float(_hitze[0]) + float(_hitze[1])) / 2.0)   # der eine gemeinsame Wert
 	if touch != null:
-		lanze_hitze = LANZE_TOUCH   # 18.11.: am Handy gibt es keine Hitze
+		lanze_hitze = LANZE_TOUCH   # am Handy gibt es keine Hitze
 	_hitze = [0.0, 0.0]
 	var von := hd.kamera.global_position
 	var r := _schuss_blick()
@@ -2034,7 +2034,7 @@ func _lanze_feuer() -> void:
 	var kills := 0
 	var treffer := 0
 	spiel.schadensquelle = "fabrik:-1,-1"
-	spiel.brakk_quelle = "lanze"   # 19.11.
+	spiel.brakk_quelle = "lanze"
 	spiel.schuss_herkunft = brakk.position
 	for g: Gegner in spiel.ego_gegner().duplicate():
 		if not is_instance_valid(g) or g._tot:
@@ -2044,8 +2044,8 @@ func _lanze_feuer() -> void:
 			continue
 		if _ist_fabrik_ziel(g):
 			_funke(von + r * (t - 0.08), 0.35)
-		# 19.11. (Paul): dazu ein Anteil des maximalen Lebens (große Gegner weniger) – trägt die Lanze ins späte Spiel
-		var grosser: bool = BrakkFortschritt.gross(g) or (spiel.order24 != null and spiel.order24.ist_herausforderer_ziel(g))   # 26.11.: der Herausforderer zählt als groß
+		# dazu ein Anteil des maximalen Lebens (große Gegner weniger) – trägt die Lanze ins späte Spiel
+		var grosser: bool = BrakkFortschritt.gross(g) or (spiel.order24 != null and spiel.order24.ist_herausforderer_ziel(g))   # der Herausforderer zählt als groß
 		var anteil := float(BrakkFortschritt.LANZE_ANTEIL["gross" if grosser else "normal"])
 		g.nimm_schaden(LANZE_SCHADEN * _faehigkeit_faktor() * lanze_hitze * _gel_bonus(g, true) + g.max_leben * anteil)
 		treffer += 1
@@ -2056,10 +2056,10 @@ func _lanze_feuer() -> void:
 	spiel.brakk_quelle = ""
 	spiel.schuss_herkunft = Vector2.INF
 	for seite: float in [-1.0, 1.0]:
-		var m := _muendung_welt(0 if seite < 0.0 else 1, von + r * 0.5 + _rechts() * 0.16 * seite - Vector3(0, 0.14, 0))   # 1.12. (Block G3)
+		var m := _muendung_welt(0 if seite < 0.0 else 1, von + r * 0.5 + _rechts() * 0.16 * seite - Vector3(0, 0.14, 0))
 		var lf := LASER_LINKS if seite < 0.0 else SCHUSS
 		if fx.an():
-			fx.lanze(m, ende, lf, _licht_farbe())   # 1.12. (Block G4): Kern, Saum in Ringfarbe, Funken
+			fx.lanze(m, ende, lf, _licht_farbe())   # Kern, Saum in Ringfarbe, Funken
 			continue
 		_strahl(m, ende, lf)
 		_strahl(m + Vector3(0, 0.02, 0), ende, lf)
@@ -2068,26 +2068,26 @@ func _lanze_feuer() -> void:
 	_rueckstoss[1] = 1.0
 	_blitz[0] = 0.1
 	_blitz[1] = 0.1
-	waffen.schuss(0)   # 1.12. (Block G3): beide Pistolen stoßen zurück
+	waffen.schuss(0)   # beide Pistolen stoßen zurück
 	waffen.schuss(1)
 	_kick += 0.08
 	_fov_puls = maxf(_fov_puls, 6.0)
 	_trauma = minf(1.0, _trauma + 0.5)
-	BrakkHandbild.klang(spiel, "ladestrahl_loesen", "tc-rail", -8.0)   # 1.12. (Block G3): eigener Klang, sonst wie bisher
+	BrakkHandbild.klang(spiel, "ladestrahl_loesen", "tc-rail", -8.0)   # eigener Klang, sonst wie bisher
 	if treffer > 0:
 		_treffer_gefuehl(ende, kills > 0)
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Fähigkeiten-Leiste (18.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Ringe und Lichtterminal (18.11.)
-# 27.11. (Knoten-Umbau 7b): wohnt in scripts/brakk_ringe.gd (`ringwerk`).
+# wohnt in scripts/brakk_ringe.gd (`ringwerk`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
 ## Ring zeichnen: sein Pixelbild (ring_bilder.gd, nach Pauls Entwürfen) mit Schein in der Ringfarbe.
 func _male_ring(ci: CanvasItem, m: Vector2, r: float, ring: String, hell: float = 1.0) -> void:
 	var farbe := _ring_farbe(ring)
 	ci.draw_circle(m, r * 1.5, Color(farbe, 0.2 * hell))
-	var tex := RingBilder.symbol(ring, farbe) if kit == null and touch == null else RingBilder.bild(ring, farbe)   # 1.12. (Block G2): neue Ringsymbole, nur Brakk am PC
+	var tex := RingBilder.symbol(ring, farbe) if kit == null and touch == null else RingBilder.bild(ring, farbe)   # neue Ringsymbole, nur Brakk am PC
 	var n := float(tex.get_width())
 	var gr := maxf(1.0, roundf(r * 2.4 / n)) * n if r * 2.4 >= n else r * 2.4   # ganzzahlig vergrößert (16er Raster bzw. 24er Bild)
 	ci.draw_texture_rect(tex, Rect2((m - Vector2(gr, gr) / 2.0).round(), Vector2(gr, gr)), false, Color(1, 1, 1, hell))
@@ -2097,10 +2097,10 @@ func _ring_farbe(ring: String) -> Color:
 	return Einheit.ABZEICHEN.get(ring, LICHT)
 
 
-## 18.11.: Ist eine Tafel offen (Übersicht, Pause, Terminal, Fabrikmenü)? Dann zeichnet die Ego-Sicht nichts darüber.
+## Ist eine Tafel offen (Übersicht, Pause, Terminal, Fabrikmenü)? Dann zeichnet die Ego-Sicht nichts darüber.
 func _hud_aus() -> bool:
 	if spiel.phase == 2:
-		return true   # 18.11. (Paul): Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber
+		return true   # Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber
 	if hilfe != null or (landung != null and landung.verdeckt()):
 		return true
 	if spiel._lexikon != null and spiel._lexikon.visible:
@@ -2124,12 +2124,12 @@ func _zaehle(was: String) -> void:
 func _fliessende_runden(dt: float) -> void:
 	if spiel.order24 != null:
 		_countdown = -1.0
-		return   # 20.11.: Befehl 24 – keine Wellen, die Uhr von Order24 zählt
+		return   # Befehl 24 – keine Wellen, die Uhr von Order24 zählt
 	if landet():
-		return   # 2.12. (Block L2): der Countdown wartet auf die Landung
+		return   # der Countdown wartet auf die Landung
 	if spiel.tutorial is BrakkTutorial:
 		_countdown = -1.0
-		return   # 22.11.: Übungsgelände – die Welle startet erst die Probewelle des Tutorials
+		return   # Übungsgelände – die Welle startet erst die Probewelle des Tutorials
 	if not spiel.brakk_modus or spiel.phase != 0:
 		_countdown = -1.0
 		return
@@ -2149,7 +2149,7 @@ func _countdown_anzeige(g: Vector2) -> void:
 		_order24_anzeige(g)
 		return
 	if anzeige.holo.aktiv() and spiel.order24 == null:
-		anzeige.holo.wellenfeld(g)   # 1.12. (Block C5): Runde, nächste Gegner und Countdown in einem Holo-Feld
+		anzeige.holo.wellenfeld(g)   # Runde, nächste Gegner und Countdown in einem Holo-Feld
 		return
 	if _countdown < 0.0:
 		return
@@ -2165,15 +2165,15 @@ func _countdown_anzeige(g: Vector2) -> void:
 	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), "[Enter] jetzt" if touch == null else "antippen: jetzt", 14, Stil.TEXT_BLASS)
 
 
-## 20.11. (Schritt 5b): Order 24 – Restzeit, Phase und Gold oben in der Mitte.
+## Order 24 – Restzeit, Phase und Gold oben in der Mitte.
 func _order24_anzeige(g: Vector2) -> void:
 	var o: Order24 = spiel.order24
-	var rest := ceili(o.uhr_sek())   # 20.11.: endlos – die Uhr zählt hoch
+	var rest := ceili(o.uhr_sek())   # endlos – die Uhr zählt hoch
 	var farbe := Stil.WARN if o.jagd else Stil.GOLD
 	var m := Vector2(g.x / 2.0, 116.0)
 	var r := Rect2(m.x - 170.0, m.y - 18.0, 340.0, 36.0)
 	if anzeige.holo.aktiv():
-		# 1.12. (Block C5): Uhr-Feld mit Phasen-Reiter, HQ-Einnahme und Kompassband (brakk_holo.gd)
+		# Uhr-Feld mit Phasen-Reiter, HQ-Einnahme und Kompassband (brakk_holo.gd)
 		var unten := anzeige.holo.uhrfeld(g)
 		if o.am_terminal(_fuss2d()) and (_terminal == null or not _terminal.visible):
 			Stil.schreibe_mittig(_bild, Vector2(m.x, unten + 8.0), "[F] Lichtterminal", 16, Stil.GOLD)
@@ -2182,24 +2182,24 @@ func _order24_anzeige(g: Vector2) -> void:
 	_bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
 	_bild.draw_rect(r, farbe, false, 2.0)
 	Stil.schreibe_mittig(_bild, m + Vector2(0, -2), "Befehl 24 · %d:%02d" % [rest / 60, rest % 60], 20, farbe)
-	_bild.draw_rect(Rect2(r.position + Vector2(4, r.size.y - 6), Vector2((r.size.x - 8.0) * o.balken_anteil(), 3)), farbe)   # 22.11. (Paul): bis zum nächsten Ereignis
-	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), o.phase_text(), 14, Stil.TEXT_BLASS)   # 22.11. (Paul): nur die Phase (Budget steht im HUD)
+	_bild.draw_rect(Rect2(r.position + Vector2(4, r.size.y - 6), Vector2((r.size.x - 8.0) * o.balken_anteil(), 3)), farbe)   # bis zum nächsten Ereignis
+	Stil.schreibe_mittig(_bild, m + Vector2(0, 30), o.phase_text(), 14, Stil.TEXT_BLASS)   # nur die Phase (Budget steht im HUD)
 	if o.am_terminal(_fuss2d()) and (_terminal == null or not _terminal.visible):
 		Stil.schreibe_mittig(_bild, m + Vector2(0, 52), "[F] Lichtterminal", 16, Stil.GOLD)
-	o.hud(_bild, g, self)   # 20.11.: Befehl 24 – Sprengladungen, In Deckung, Sabotage (order24.gd)
+	o.hud(_bild, g, self)   # Befehl 24 – Sprengladungen, In Deckung, Sabotage (order24.gd)
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Überhitzen (18.11.)
 
 func _heize(seite: int) -> void:
 	if touch != null:
-		return   # 18.11. (Paul): am Handy schießt Brakk selbst – kein Überhitzen
+		return   # am Handy schießt Brakk selbst – kein Überhitzen
 	if ringwerk._zl_aktiv("laser"):
-		return   # 19.11.: Zeitlupe mit Glutstrahlring – keine Überhitzung
+		return   # Zeitlupe mit Glutstrahlring – keine Überhitzung
 	var f := brakk.fortschritt
 	var mal := f.hitze_faktor() if f != null else 1.0
 	if f != null and _wirbel > 0.5 and RingSynergie.paar(f, "kaltlauf"):
-		mal *= float(RingSynergie.paar_daten("brakk", "kaltlauf")["heizen"])   # 9.12. (Ringsynergien): Paar „Kaltlauf“
+		mal *= float(RingSynergie.paar_daten("brakk", "kaltlauf")["heizen"])   # Paar „Kaltlauf“
 	if Werte.BRAKK_HITZE_GETEILT:
 		_heize_geteilt(seite, mal)
 		return
@@ -2211,10 +2211,10 @@ func _heize(seite: int) -> void:
 		_trauma = minf(1.0, _trauma + 0.12)
 		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
 		spiel.melde("Überhitzt! %s Pistole kühlt ab." % ("Linke" if seite == 0 else "Rechte"), 1.2)
-		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
+		_zaehle("ueberhitzt")   # Run-Protokoll
 
 
-## 1.12. (Block C3, Werte.BRAKK_HITZE_GETEILT): EIN Hitzewert für beide Pistolen (in _hitze[0] und _hitze[1] gleich,
+## EIN Hitzewert für beide Pistolen (in _hitze[0] und _hitze[1] gleich,
 ## damit Anzeige und Ladestrahl ihn wie vorher lesen). Je Schuss die halbe Hitze; voll = beide gesperrt.
 func _heize_geteilt(seite: int, mal: float) -> void:
 	var h := minf(1.0, float(_hitze[0]) + HITZE_JE_SCHUSS * 0.5 * mal)
@@ -2226,7 +2226,7 @@ func _heize_geteilt(seite: int, mal: float) -> void:
 		_trauma = minf(1.0, _trauma + 0.12)
 		Ton.spiele(spiel, "ueberhitzt", -2.0, 0.0, "tc-arc")   # Zischen
 		spiel.melde("Überhitzt! Beide Pistolen kühlen ab.", 1.2)
-		_zaehle("ueberhitzt")   # 23.11.: Run-Protokoll
+		_zaehle("ueberhitzt")   # Run-Protokoll
 
 
 ## Gemeinsame Hitze kühlt je ruhender Pistole (HITZE_PAUSE ohne Schuss) halb so schnell wie früher eine einzelne –
@@ -2291,7 +2291,7 @@ func _hitze_anzeige(m: Vector2, px: float) -> void:
 ## Was Fabriken im Feld eines Rings auf Stufe `st` bauen, kurz (für Terminal und Meldung).
 func _ring_fabrik_text(ring: String, st: int) -> String:
 	var truppe := str(BrakkFortschritt.RINGE[ring]["truppe"])
-	var name := str(Werte.EINHEITEN[truppe]["name"]) + (" −25 % Schaden" if ring == "plasmagel" else "")   # 19.11. (Paul): Gel-Feld gedämpft
+	var name := str(Werte.EINHEITEN[truppe]["name"]) + (" −25 % Schaden" if ring == "plasmagel" else "")   # Gel-Feld gedämpft
 	match st:
 		1:
 			return "%s (St. 1: +20 %% Leben)" % name
@@ -2303,10 +2303,10 @@ func _ring_fabrik_text(ring: String, st: int) -> String:
 
 # ------------------------------------------------------------------ Brakk-Mode: Lichtanker [Q] (18.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Lichtsäule [X] und Zeitlupe [V] (18.11.)
-# 27.11. (Knoten-Umbau 7a): Ablauf und Zustand in scripts/brakk_saeule.gd (`saeule`); hier bleiben die Zahlen (SAEULE_*,
+# Ablauf und Zustand in scripts/brakk_saeule.gd (`saeule`); hier bleiben die Zahlen (SAEULE_*,
 # ZEITLUPE_*) und die allgemeinen Helfer _einschlag, _brakk_sprung, _gel_bonus, _finger_wirbel, _licht_farbe.
 
-## 18.11. (Paul): [X] zielt (Marke folgt dem Fadenkreuz, solange schießt Brakk nicht), Linksklick bestätigt, [X] oder
+## [X] zielt (Marke folgt dem Fadenkreuz, solange schießt Brakk nicht), Linksklick bestätigt, [X] oder
 ## Rechtsklick bricht ab. Brakk wirbelt mit dem Finger, nach dem Vorlauf schlägt die Säule ein – Farbe und Art je
 ## aktivem Ring (ohne Ring: ein Einschlag mit Flächenschaden).
 const SAEULE_WEITE := 14.0
@@ -2323,7 +2323,7 @@ func _einschlag(p: Vector2, radius: float, schaden: float, wucht: float, quelle:
 		if is_instance_valid(g) and not g._tot and g.position.distance_to(p) <= radius and not spiel._geschuetzt(g):
 			getroffen.append(g)
 	spiel.schadensquelle = "fabrik:-1,-1"
-	spiel.brakk_quelle = quelle   # 19.11.
+	spiel.brakk_quelle = quelle
 	spiel.schuss_herkunft = Vector2.INF
 	for g: Gegner in getroffen:
 		if is_instance_valid(g) and not g._tot:
@@ -2333,7 +2333,7 @@ func _einschlag(p: Vector2, radius: float, schaden: float, wucht: float, quelle:
 	for g: Gegner in getroffen:
 		if is_instance_valid(g) and g._tot:
 			_kill(g)
-	var bild := saeule._neue_saeule(p, radius * 0.55, 0.45, radius, quelle == "absprung")   # 2.12. (Block M2): Absprung nur Ring und Druckwelle am Boden
+	var bild := saeule._neue_saeule(p, radius * 0.55, 0.45, radius, quelle == "absprung")   # Absprung nur Ring und Druckwelle am Boden
 	if bild != null and not getroffen.is_empty():
 		bild.puls()
 	_funke(_zu3d(p, 0.3), radius / Werte.ZELLE * 0.4)
@@ -2359,14 +2359,14 @@ func _brakk_sprung(erstes: Gegner, spruenge: int, schaden: float) -> void:
 		spiel.effekte.strahl(punkt, bester.position, Einheit.ABZEICHEN["abpraller"], 2.0)
 		spiel.flaechenschaden(bester.position, Werte.ZELLE * 0.4, schaden, Einheit.ABZEICHEN["abpraller"])
 		if i == 0:
-			_blitz_gesprungen(punkt)   # 9.12. (Ringsynergien): Paar „Blitzschild“
+			_blitz_gesprungen(punkt)   # Paar „Blitzschild“
 		if bester._tot:
 			_kill(bester)
 		getroffen.append(bester)
 		punkt = bester.position
 
 
-## 9.12. (Ringsynergien): ein Blitz ist gesprungen – Brakk: Paar „Blitzschild“ (kurz weniger Schaden), Helden: ihr Kit.
+## ein Blitz ist gesprungen – Brakk: Paar „Blitzschild“ (kurz weniger Schaden), Helden: ihr Kit.
 func _blitz_gesprungen(von: Vector2) -> void:
 	if kit != null:
 		kit.blitz_gesprungen(von)
@@ -2377,7 +2377,7 @@ func _blitz_gesprungen(von: Vector2) -> void:
 		syn_schutz_fuer(float(d["sek"]), float(d["schutz"]))
 
 
-## 9.12. (Ringsynergien): zusätzlicher Schutz aus Paaren (Kommandant.nimm_schaden).
+## zusätzlicher Schutz aus Paaren (Kommandant.nimm_schaden).
 func syn_schutz() -> float:
 	return _syn_schutz if Time.get_ticks_msec() < _syn_schutz_bis else 0.0
 
@@ -2389,7 +2389,7 @@ func syn_schutz_fuer(sek: float, anteil: float) -> void:
 	spiel.effekte.welle(brakk.position, Werte.ZELLE * 0.6, Einheit.ABZEICHEN.get("bollwerk", Color.WHITE), "heil", 0.4)
 
 
-## 9.12. (Ringsynergien): Dampfwolke – alle im Umkreis gebremst (Paar „Dampf“).
+## Dampfwolke – alle im Umkreis gebremst (Paar „Dampf“).
 func dampf(p: Vector2, d: Dictionary) -> void:
 	var r := float(d["radius"]) * Werte.ZELLE
 	spiel.effekte.welle(p, r, Color("e8f4ff"), "frost", 0.6)
@@ -2398,7 +2398,7 @@ func dampf(p: Vector2, d: Dictionary) -> void:
 			g.gebremst = maxf(g.gebremst, float(d["bremse"]))
 
 
-## 9.12. (Ringsynergien): Truppenbezug – Faktor auf die Feuerpause einer eigenen Truppe (Einheit, 1 = keiner).
+## Truppenbezug – Faktor auf die Feuerpause einer eigenen Truppe (Einheit, 1 = keiner).
 func truppen_takt(e: Einheit) -> float:
 	if kit != null:
 		return kit.truppen_takt(e)
@@ -2424,7 +2424,7 @@ func _finger_wirbel(rp: Vector2, wpx: float, auf: float) -> void:
 	if saeule._saeule_ziel == Vector2.INF and not saeule._saeule_zielt:
 		return
 	var f := 0.0 if saeule._saeule_zielt else clampf(saeule._saeule_t / SAEULE_VORLAUF, 0.0, 1.0)
-	var mitte := rp.round() + (hand.spitze() if kit == null and touch == null and hand.da() else FINGERSPITZE) * wpx   # 1.12. (Block G2): Anker des Handschuh-Bilds
+	var mitte := rp.round() + (hand.spitze() if kit == null and touch == null and hand.da() else FINGERSPITZE) * wpx   # Anker des Handschuh-Bilds
 	var w := Time.get_ticks_msec() / 1000.0 * (10.0 + 18.0 * f)
 	var r := (5.0 + 3.0 * f) * wpx
 	for i in 14:
@@ -2435,7 +2435,7 @@ func _finger_wirbel(rp: Vector2, wpx: float, auf: float) -> void:
 	_bild.draw_circle(mitte, (2.0 + 2.0 * f) * wpx, Color(saeule._saeule_farbe, 0.5 * auf))
 
 
-## 18.11. (Paul): Lichtbauten (Treppe, Brücke, Anker) leuchten in der Farbe des aktiven Rings, ohne Ring cyan.
+## Lichtbauten (Treppe, Brücke, Anker) leuchten in der Farbe des aktiven Rings, ohne Ring cyan.
 func _licht_farbe() -> Color:
 	var f := brakk.fortschritt
 	if f == null or f.aktiv() == "":
@@ -2468,7 +2468,7 @@ func _treffer_merken(dt: float) -> void:
 		var beste := INF
 		var bg: BrakkGeschosse = spiel.brakk_geschosse
 		if bg != null and Time.get_ticks_msec() - bg.treffer_ms < 250:
-			quelle = bg.treffer_von   # 20.11.: Schritt 6c – Randblitz in Richtung des echten Schützen
+			quelle = bg.treffer_von   # Randblitz in Richtung des echten Schützen
 			beste = -1.0
 		for g: Gegner in (spiel.ego_gegner() if quelle == Vector2.INF else []):
 			if is_instance_valid(g) and not g._tot:
@@ -2510,10 +2510,10 @@ func _gefahr_bild(g: Vector2) -> void:
 		_bild.draw_arc(m, r, rel - 0.32, rel + 0.32, 18, Color(1.0, 0.2, 0.2, 0.85 * a), 10.0)
 		_bild.draw_arc(m, r - 10.0, rel - 0.18, rel + 0.18, 12, Color(1.0, 0.55, 0.5, 0.6 * a), 4.0)
 		if fx.an():
-			fx.randblitz(g, rel, a)   # 1.12. (Block G4): Pixel-Winkel am Bildrand
+			fx.randblitz(g, rel, a)   # Pixel-Winkel am Bildrand
 
 
-## 22.11. (Paul): Ein Gegner ist in die eigene Basis eingedrungen – deutlich anzeigen, nicht nur die Lebenszahl:
+## Ein Gegner ist in die eigene Basis eingedrungen – deutlich anzeigen, nicht nur die Lebenszahl:
 ## orangener Rand, Banner oben, Alarmton und ein Pfeil am Bildrand in Richtung der Basis. Mehrere kurz
 ## hintereinander zählen im Banner hoch. Über Echtzeit (Zeitlupe und Tempo ändern die Anzeigedauer nicht).
 const EINBRUCH_SEK := 2.5
@@ -2606,7 +2606,7 @@ func _wurf_warnung() -> void:
 	_landung_hinweis()
 
 
-## 2.12. (BE2): Landet gleich etwas auf Brakk (Plasma, Wurf, Stein, Falle) und liegt der Landekreis unter dem Bild
+## Landet gleich etwas auf Brakk (Plasma, Wurf, Stein, Falle) und liegt der Landekreis unter dem Bild
 ## (an seinen Füßen), zeigt ein Bogen am unteren Bildrand mit „!“ die Gefahr – in der Farbe des Werfers, schneller
 ## pulsierend, je näher der Einschlag. Nur einer (der nächste Einschlag).
 func _landung_hinweis() -> void:
@@ -2638,7 +2638,7 @@ func _landung_hinweis() -> void:
 	Stil.schreibe_mittig(_bild, Vector2(m.x, m.y - r - 22.0), "!", 30, Color(f.lightened(0.2), puls))
 
 
-## 18.11.: Am Handy keine Tastennamen in Hinweisen – „[F] Lichtterminal“ wird „Lichtterminal“.
+## Am Handy keine Tastennamen in Hinweisen – „[F] Lichtterminal“ wird „Lichtterminal“.
 func _t(s: String) -> String:
 	if touch == null:
 		return s
@@ -2649,13 +2649,13 @@ func _t(s: String) -> String:
 # ------------------------------------------------------------------ Brakk-Mode: Werte-Fenster (19.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Tumble-Schuss (19.11.)
 
-## 19.11. (Paul): Eigener Mündungs- und Treffereffekt für den verstärkten ersten Schuss nach der Rolle: ein zweiter, goldener
+## Eigener Mündungs- und Treffereffekt für den verstärkten ersten Schuss nach der Rolle: ein zweiter, goldener
 ## Strahl, ein großer Funke an der Mündung, Wackeln und ein tiefer Klang; am Ziel ein goldener Ring.
 const TUMBLE_FARBE := Color("ffd166")
 
 func _tumble_schuss_bild(muendung: Vector3, ende: Vector3) -> void:
 	if fx.an():
-		fx.strahl(muendung, ende, TUMBLE_FARBE, 0.1, 0.2)   # 2.12. (Block M1): goldener Strahl; den Mündungsblitz zeichnet die Waffe (der Funke hier lag groß vor der Kamera)
+		fx.strahl(muendung, ende, TUMBLE_FARBE, 0.1, 0.2)   # goldener Strahl; den Mündungsblitz zeichnet die Waffe (der Funke hier lag groß vor der Kamera)
 	else:
 		_strahl(muendung + Vector3(0, 0.015, 0), ende, TUMBLE_FARBE)
 		_strahl(muendung - Vector3(0, 0.015, 0), ende, TUMBLE_FARBE.lightened(0.4))
@@ -2677,7 +2677,7 @@ func _tumble_treffer_bild(g: Gegner) -> void:
 # ------------------------------------------------------------------ Brakk-Mode: Zeitlupe je Ring (19.11.)
 # ------------------------------------------------------------------ Brakk-Mode: Sieg (19.11.)
 
-## 19.11. (Paul): Fällt das gegnerische HQ: kurz Zeitlupe, dann fährt die Kamera aus Brakks Augen nach oben über die
+## Fällt das gegnerische HQ: kurz Zeitlupe, dann fährt die Kamera aus Brakks Augen nach oben über die
 ## Verteidigung (Umkehrung des Einflugs), darüber „SIEG“, danach die Übersicht (BrakkSieg).
 const SIEG_LUPE := 1.2           # Sekunden Zeitlupe nach dem Fall
 const SIEG_FLUG := 3.0           # Sekunden Kameraflug
@@ -2686,7 +2686,7 @@ var _sieg_tafel: BrakkSieg = null
 var _sieg_bericht := {}
 
 
-## 20.11. (Paul): Classic gewonnen → „Weiterspielen …?“ – zurück aus Kameraflug und Übersicht in die Ego-Sicht (Befehl 24).
+## Classic gewonnen → „Weiterspielen …?“ – zurück aus Kameraflug und Übersicht in die Ego-Sicht (Befehl 24).
 func sieg_aufheben() -> void:
 	_sieg_t = -1.0
 	if _sieg_tafel != null:
@@ -2707,7 +2707,7 @@ func sieg(sekunden: float) -> void:
 	if brakk.fortschritt != null:
 		_sieg_bericht = brakk.fortschritt.sieg_bericht(spiel, sekunden)
 		Profil.brakk_sieg(_sieg_bericht)
-		spiel.brakk_bericht_merken(_sieg_bericht)   # 23.11.: Run-Protokoll
+		spiel.brakk_bericht_merken(_sieg_bericht)   # Run-Protokoll
 	Engine.time_scale = 0.15
 	_trauma = 0.6
 	Ton.spiele(spiel, "sieg", 0.0, 0.0, "alert")
@@ -2753,12 +2753,12 @@ func _sieg_bild(g: Vector2) -> void:
 	Stil.schreibe_mittig(_bild, Vector2.ZERO, "SIEG", 96, Stil.GOLD)
 	Stil.ebene = Transform2D.IDENTITY
 	_bild.draw_set_transform_matrix(Transform2D.IDENTITY)
-	Stil.schreibe_mittig(_bild, m + Vector2(0, 78), str(_sieg_bericht.get("unterzeile", "Das HQ der Myriaden ist gefallen.")), 24, Color(Stil.TEXT, x))   # 20.11.: Befehl 24 mit eigener Zeile
+	Stil.schreibe_mittig(_bild, m + Vector2(0, 78), str(_sieg_bericht.get("unterzeile", "Das HQ der Myriaden ist gefallen.")), 24, Color(Stil.TEXT, x))   # Befehl 24 mit eigener Zeile
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Respawn (19.11.)
 
-## 19.11. (Paul): Fällt Brakk, läuft ein kleiner Respawn-Timer (BrakkFortschritt.RESPAWN_SEK, Echtzeit), danach steht er an
+## Fällt Brakk, läuft ein kleiner Respawn-Timer (BrakkFortschritt.RESPAWN_SEK, Echtzeit), danach steht er an
 ## der Basis wieder auf – voll geheilt, mit einer Lichtplattform unter den Füßen. Endet die Welle vorher, steht er wie
 ## bisher zur nächsten Runde auf.
 var _respawn := 0.0
@@ -2779,7 +2779,7 @@ func _wieder_da() -> void:
 	Ton.spiele(spiel, "treppe", -4.0, 0.0, "alert")
 	spiel.melde("%s ist zurück – an der Basis." % Anfuehrer.name(anfuehrer()), 2.5)
 	if kit != null:
-		kit.wieder_da()   # 20.11.
+		kit.wieder_da()
 
 
 ## Großer Hinweis mit Countdown, solange Brakk liegt.

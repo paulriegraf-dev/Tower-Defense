@@ -1,6 +1,6 @@
 class_name NemesisLernen
 extends Node
-## 22.11. (Paul, Nemesis Teil 5): Lernen der Eliten in Befehl 24 (Sutton/Barto 2.4 und 2.6, einfach gehalten).
+## Lernen der Eliten in Befehl 24 (Sutton/Barto 2.4 und 2.6, einfach gehalten).
 ##  - Vor jeder Begegnung wählt jede Elite eine von vier Taktiken: direkt, Flanke, Hinterhalt (an Med-Kit, Ringterminal
 ##    oder der nächsten unzerstörten Fabrik warten), Sperrfeuer (Abstand halten, Brakk in Deckung zwingen). Wert je
 ##    Taktik = Brakk zugefügter Schaden minus eigener Schaden in der Begegnung (beides in Prozent des Lebens), nachgeführt

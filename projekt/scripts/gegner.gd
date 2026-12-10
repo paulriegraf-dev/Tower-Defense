@@ -22,11 +22,11 @@ var rolle := ""
 var daten: Dictionary
 var leben := 1.0
 var max_leben := 1.0
-var heilsperre_bis := 0            # 19.11.: Brakk-Mode, Zeitlupe mit Brandring – bis dahin (ms) heilt kein Sanitäter
+var heilsperre_bis := 0            # Brakk-Mode, Zeitlupe mit Brandring – bis dahin (ms) heilt kein Sanitäter
 var leben_faktor := 1.0
 
 var trupp: Array = []               # alle Mitglieder des eigenen Trupps (gemeinsame Liste)
-var locker := false                 # 17.11.: lockere Formation – hält mehr Abstand zu anderen Gegnern
+var locker := false                 # lockere Formation – hält mehr Abstand zu anderen Gegnern
 
 var _ziel := 0                      # nächstes Ziel auf der Route: Checkpoint Nummer _ziel, danach die Basis
 var _weg: Array[Vector2i] = []
@@ -49,20 +49,20 @@ var _auf_wall := false              # Myr-Drohne: läuft noch oben auf den Wäll
 var _wall_zelle := Karte.KEINE
 var _leerlauf := 0.0                # Myr-Drohne: Sekunden ohne Ziel auf dem Wall
 var _brut: Array = []               # Belagerungsturm: seine abgesetzten Myr-Drohnen
-var vorstoss := false               # 25.11. (N6): Belagerungsturm in Phase 2 – ausgebrannt, rückt im Nahkampf vor
+var vorstoss := false               # Belagerungsturm in Phase 2 – ausgebrannt, rückt im Nahkampf vor
 var _war_angedockt := false         # hat schon einmal angedockt (fällt dann sein Wall ohne neues Dock: Vorstoß)
 var geworfen := false               # von der Wurf-Schleuder hinter die vordere Front geworfen
 var markiert := 0.0                 # Sekunden: von einem Scharfschützen markiert, nimmt mehr Schaden
-var markier_faktor := Werte.MARKIERUNG_FAKTOR   # 19.11.: so viel mehr Schaden nimmt er markiert (Brakks Zielring: weniger)
-var markiert_brakk := false          # 19.11.: die Markierung kommt von Brakks Zielring – Brakks eigene Treffer zählen dann nicht mit
+var markier_faktor := Werte.MARKIERUNG_FAKTOR   # so viel mehr Schaden nimmt er markiert (Brakks Zielring: weniger)
+var markiert_brakk := false          # die Markierung kommt von Brakks Zielring – Brakks eigene Treffer zählen dann nicht mit
 var gebremst := 0.0                 # Sekunden: von Plasmagel verlangsamt
-var furche := 0.0                   # 10.12. (Paul): Sekunden – steht in der Furche einer Feuerwalze (Batterie), langsamer
-var sondenblick_bis := 0            # 20.11.: Brakk-Mode – von Sonde 7s Sondenblick gesehen bis dahin (ms): Truppen +25 %
-var frost_tempo := 1.0              # 19.11.: wie stark der letzte Frostpuls bremst (Stufe 2 stärker)
+var furche := 0.0                   # Sekunden – steht in der Furche einer Feuerwalze (Batterie), langsamer
+var sondenblick_bis := 0            # Brakk-Mode – von Sonde 7s Sondenblick gesehen bis dahin (ms): Truppen +25 %
+var frost_tempo := 1.0              # wie stark der letzte Frostpuls bremst (Stufe 2 stärker)
 var gefroren := 0.0                 # Sekunden: vom Frostturm verlangsamt (schwächer als Plasmagel)
 var eingefroren := 0.0              # Sekunden: Schockfrost – steht ganz still
 var sproede := 0.0                  # Sekunden: Sprödes Eis – nimmt mehr Schaden
-# 29.11. Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
+# Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
 var betaeubt := 0.0                 # Sekunden: Späher – steht still und tut nichts
 var angehalten := 0.0               # Sekunden: Lafette – bleibt stehen, kämpft weiter
 var v2z := {}                       # Panzer-Splitter, Ionen und Sperrfristen
@@ -71,19 +71,19 @@ var _panzer_blitz := 0.0   # Panzerung: Aufblitzen nach einem Treffer
 var wartet := false                 # gebündelt: wartet in der Zone, bis sein Trupp vollständig ist
 var warte_noch := 0.0               # gestaffelt: so viele Sekunden nach dem Losgehen der Schildträger
 var _im_gefecht := 0.0              # Fernkämpfer: schießt gerade -> läuft langsamer
-var _eingekeilt := 0.0             # 17.11.: so lange kommt er gerade an keiner Mauerkante vorbei
-var _letzte_frei := Karte.KEINE    # 17.11.: letztes freie Feld, auf dem er stand (Rettung, falls er doch in eine Mauer gerät)
+var _eingekeilt := 0.0             # so lange kommt er gerade an keiner Mauerkante vorbei
+var _letzte_frei := Karte.KEINE    # letztes freie Feld, auf dem er stand (Rettung, falls er doch in eine Mauer gerät)
 var ohne_treffer := 0.0           # Sekunden seit dem letzten Treffer (Aufräumen: niemand erreicht ihn mehr)
 var draussen := 0.0               # Sekunden außerhalb der Zone (16.11.: frisch Gestartete zählen beim Aufräumen nicht)
 var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt sein Schild)
-var ohne_cp := -1                   # 20.11. (Zange): diesen Checkpoint läuft er nicht an (-1 = alle)
+var ohne_cp := -1                   # diesen Checkpoint läuft er nicht an (-1 = alle)
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
-var rueckwaerts := 0.0              # 7.12. (Paul 7.12., I1): Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
-var _rueck_weg: Array[Vector2i] = []   # 7.12. (Paul 7.12., I1): Weg zurück (zum vorigen Checkpoint bzw. Startfeld)
+var rueckwaerts := 0.0              # Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
+var _rueck_weg: Array[Vector2i] = []   # Weg zurück (zum vorigen Checkpoint bzw. Startfeld)
 var _rueck_i := 1
 var _start_zelle := Vector2i.ZERO
-var faehigkeit := ""                 # 3.12. (Wellen v2): Myriaden-Elite im Normalmodus – "springer", "rammbock", "feldlazarett", "bohrer"
+var faehigkeit := ""                 # Myriaden-Elite im Normalmodus – "springer", "rammbock", "feldlazarett", "bohrer"
 var _f_phase := 0                    # 0 ruhig, 1 Ankündigung, 2 Ausführung
 var _f_t := 0.0
 var _f_abkling := 0.0
@@ -92,29 +92,29 @@ var _f_von := Vector2.ZERO
 var _f_ziel := Vector2.ZERO
 var _f_basis := Vector2.ONE
 var _f_y0 := 0.0
-var boss := false                   # 9.12. (Elitewellen): Boss eines Akts – kommt er durch, ist die Partie verloren
-var galopp_rest := 0                # 9.12. (Elitewellen, Hunde-Akt): so viele Sprünge über Erdwälle bleiben noch
-var _boss_takt := 0.0               # 9.12.: Sekunden bis zum nächsten Ruf des Spawner-Hunds
-var _boss_brut: Array = []          # 9.12.: die Hunde, die er gerufen hat (Obergrenze lebender)
-var _f_modus := ""                  # 9.12. (E2): Chefarzt – "lazarett" oder "beleben" in der laufenden Ansage
-var _bohr_wall := Karte.KEINE       # 9.12. (E2): Bohrmeister – Wall, den er gerade anbohrt
-var _beleben_liste: Array = []      # 9.12. (E2): Chefarzt – wen er gerade zurückholt ({typ, pos, ziel})
-var rausch := 0.0                   # 9.12. (E2): Sekunden schneller (Sprint hinter dem Wall; E3: Kriegsbanner)
+var boss := false                   # Boss eines Akts – kommt er durch, ist die Partie verloren
+var galopp_rest := 0                # so viele Sprünge über Erdwälle bleiben noch
+var _boss_takt := 0.0               # Sekunden bis zum nächsten Ruf des Spawner-Hunds
+var _boss_brut: Array = []          # die Hunde, die er gerufen hat (Obergrenze lebender)
+var _f_modus := ""                  # Chefarzt – "lazarett" oder "beleben" in der laufenden Ansage
+var _bohr_wall := Karte.KEINE       # Bohrmeister – Wall, den er gerade anbohrt
+var _beleben_liste: Array = []      # Chefarzt – wen er gerade zurückholt ({typ, pos, ziel})
+var rausch := 0.0                   # Sekunden schneller (Sprint hinter dem Wall; E3: Kriegsbanner)
 var rausch_faktor := 1.0
-var pi_ladungen := 0                # 9.12. (E2): Pionier – Ladungen übrig
+var pi_ladungen := 0                # Pionier – Ladungen übrig
 var _pi_abkling := 0.0
 var _pi_fabrik := false             # hat schon eine Fabrik lahmgelegt
 var _pi_zurueck := Vector2.INF      # weicht nach der Ladung hierhin zurück
-var fa_schild := 0.0                # 9.12. (E2): Feldarzt – Schild übrig
-var granate := ""                   # 9.12. (E3): Rauchwerfer – seine Granatsorte (Grenadier: wechselt)
+var fa_schild := 0.0                # Feldarzt – Schild übrig
+var granate := ""                   # Rauchwerfer – seine Granatsorte (Grenadier: wechselt)
 var _granate_nr := 0
-var _emp_ziel := Vector2.INF        # 9.12. (E3): Grenadier – wohin die EMP-Granate fliegt
-var teilt := 0                      # 9.12. (E4): Drohne der Schwarmmutter – zerfällt beim Tod in so viele kleine
-var _gedockt: Dictionary = {}       # 9.12. (E4): Festung – Wallstücke, an denen sie schon angedockt hat
+var _emp_ziel := Vector2.INF        # Grenadier – wohin die EMP-Granate fliegt
+var teilt := 0                      # Drohne der Schwarmmutter – zerfällt beim Tod in so viele kleine
+var _gedockt: Dictionary = {}       # Festung – Wallstücke, an denen sie schon angedockt hat
 var _dock_wall := Karte.KEINE
 var _fa_ruhe := 0.0                 # Sekunden ohne Treffer
-var elite_bild := false             # 1.12. (Block H2): eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
-const SPRENGER_TICK := 0.5          # 2.12. (Block D2): Sekunden zwischen zwei Ticks des Sprengers am Ziel
+var elite_bild := false             # eigenes Elite-Blatt statt Tönung und Krönchen (BrakkElitebild)
+const SPRENGER_TICK := 0.5          # Sekunden zwischen zwei Ticks des Sprengers am Ziel
 var _aufgehalten := 0.0             # so lange kämpft er schon gegen dieselbe Bodentruppe
 var _durchbruch := 0.0              # Sekunden: nach dem Durchbrechen stärker
 var _boden_frei := 0.0              # Sekunden: Bodentruppen halten ihn nicht auf (nach Sprung oder Durchbruch)
@@ -126,7 +126,7 @@ func start(p_spiel: Node, p_karte: Karte, p_typ: String, p_leben_faktor: float, 
 	karte = p_karte
 	typ = p_typ
 	_blickt_links = typ in BLICKT_LINKS
-	daten = Werte.gegner_daten(typ)   # 18.11.: mit den Werte-Mods einer eigenen Karte
+	daten = Werte.gegner_daten(typ)   # mit den Werte-Mods einer eigenen Karte
 	rolle = daten["rolle"]
 	leben_faktor = p_leben_faktor
 	var grund := Werte.GEGNER_GRUND_LEBEN if Werte.plan_runde(int(spiel.welle)) >= Werte.GRUND_LEBEN_AB_RUNDE else 0.0   # Grund-Leben erst ab Runde 6
@@ -159,15 +159,15 @@ func tempo() -> float:
 	elif rolle == "schild":
 		t *= _schild_gleichschritt()
 	elif rolle == "sani":
-		t *= _sani_bremse()   # 3.12. (Paul): hält sich hinter der Spitze seines Trupps
+		t *= _sani_bremse()   # hält sich hinter der Spitze seines Trupps
 	var r := t
 	if gebremst > 0.0:
 		r = t * Werte.PLASMAGEL_TEMPO
 	elif gefroren > 0.0:
 		r = t * (frost_tempo if frost_tempo < 1.0 else float(Werte.TURMARTEN["frost"]["bremse_tempo"]))
 	if furche > 0.0:
-		r *= float(Werte.BATTERIE_WERTE["f3_furche_tempo"])   # 10.12.: Feuerwalze – zerwühlter Boden
-	# 18.11. (Etappe 2): Sumpf bremst zusätzlich, zusammen aber nie unter SUMPF_MIN_TEMPO (schon Langsameres bleibt);
+		r *= float(Werte.BATTERIE_WERTE["f3_furche_tempo"])   # Feuerwalze – zerwühlter Boden
+	# Sumpf bremst zusätzlich, zusammen aber nie unter SUMPF_MIN_TEMPO (schon Langsameres bleibt);
 	# Eis beschleunigt
 	var s: float = karte.boden_tempo(position) if not _auf_wall else 1.0
 	if s < 1.0:
@@ -175,12 +175,12 @@ func tempo() -> float:
 	elif s > 1.0:
 		r *= s
 	if rausch > 0.0:
-		r *= rausch_faktor   # 9.12. (E2): Sprint hinter dem Wall; E3: Banner, Schlachtruf, Aufputsch
+		r *= rausch_faktor   # Sprint hinter dem Wall; E3: Banner, Schlachtruf, Aufputsch
 		r = minf(r, float(daten["tempo"]) * Werte.TEMPO_DECKEL)   # E3: Tempo-Deckel
 	return r
 
 
-## 19.11.: Ein Schildträger mit Battlesphären im Trupp läuft knapp vor ihnen: Ist er weiter als SCHILD_VORSPRUNG vor
+## Ein Schildträger mit Battlesphären im Trupp läuft knapp vor ihnen: Ist er weiter als SCHILD_VORSPRUNG vor
 ## der hintersten Sphäre, passt er sich ihrem (beim Schießen langsamen) Tempo an oder wartet. Hinter ihnen holt er auf.
 ## Brakk-Mode: Elite-Trupp – eingefärbt, größer, mehr Leben und Schaden, Treffer streifen Truppen in der Nähe.
 func mache_elite() -> void:
@@ -192,7 +192,7 @@ func mache_elite() -> void:
 	queue_redraw()
 
 
-## 9.12. (Elitewellen): Boss eines Akts – viel Leben, Panzerung, langsam, groß; eigene Fähigkeit "boss_<typ>".
+## Boss eines Akts – viel Leben, Panzerung, langsam, groß; eigene Fähigkeit "boss_<typ>".
 ## `beute`: Prämie (Grundbetrag wie daten["praemie"]; Anführer- und Geld-Faktoren kommen wie bei jedem Gegner dazu).
 func mache_boss(t: String, beute: int) -> void:
 	boss = true
@@ -232,7 +232,7 @@ func mache_boss(t: String, beute: int) -> void:
 	queue_redraw()
 
 
-## 9.12.: Ruf des Spawner-Hunds – neue Hunde an seiner Stelle (ohne Beute), höchstens SPAWNER_MAX_LEBEND zugleich.
+## Ruf des Spawner-Hunds – neue Hunde an seiner Stelle (ohne Beute), höchstens SPAWNER_MAX_LEBEND zugleich.
 func _boss_tick(delta: float) -> void:
 	_boss_takt -= delta
 	if _tot:
@@ -272,7 +272,7 @@ func _boss_tick(delta: float) -> void:
 		Ton.am_ort(spiel, "hund_bellen", position, "hit-thud")
 
 
-## 9.12. (Elitewellen): Der Boss ist gefallen – das Special des Akts erlischt (eine laufende Ausführung endet noch).
+## Der Boss ist gefallen – das Special des Akts erlischt (eine laufende Ausführung endet noch).
 func special_aus() -> void:
 	match faehigkeit:
 		"galopp":
@@ -298,7 +298,7 @@ func special_aus() -> void:
 	queue_redraw()
 
 
-## 9.12. (E2): Der Pionier hat seine Ladung gezündet – er lebt weiter, weicht zurück und braucht eine Weile für die nächste.
+## Der Pionier hat seine Ladung gezündet – er lebt weiter, weicht zurück und braucht eine Weile für die nächste.
 func pionier_gezuendet(ziel: Vector2i, an_fabrik: bool) -> void:
 	pi_ladungen -= 1
 	_pi_fabrik = _pi_fabrik or an_fabrik
@@ -322,7 +322,7 @@ func pionier_gezuendet(ziel: Vector2i, an_fabrik: bool) -> void:
 	queue_redraw()
 
 
-## 9.12.: Biss des Spawner-Hunds – Bodentruppen (nicht in Stellung) im Umkreis.
+## Biss des Spawner-Hunds – Bodentruppen (nicht in Stellung) im Umkreis.
 func _boss_biss_opfer() -> Array:
 	var aus: Array = []
 	var r := Werte.SPAWNER_BISS_RADIUS * Werte.ZELLE
@@ -341,7 +341,7 @@ func _boss_biss() -> void:
 	Ton.am_ort(spiel, "hit-thud", position)
 
 
-## 9.12. (E2): Sturmstoß des Walls – alles am Boden (nicht in Stellung) im Umkreis fliegt zurück, Hunde dahinter sprinten.
+## Sturmstoß des Walls – alles am Boden (nicht in Stellung) im Umkreis fliegt zurück, Hunde dahinter sprinten.
 func _wall_stoss() -> void:
 	var r := Werte.WALL_STOSS_WEIT * Werte.ZELLE
 	var n := 0
@@ -374,7 +374,7 @@ func _wall_stoss() -> void:
 		spiel.melde("Sturmstoß: %d Truppen zurückgeworfen!" % n, 3.0)
 
 
-## 9.12. (E2): Bohrmeister – ein Wall neben ihm, hinter dem sein Weg kürzer wird (wie der Galopp-Sprung, aber bis zu
+## Bohrmeister – ein Wall neben ihm, hinter dem sein Weg kürzer wird (wie der Galopp-Sprung, aber bis zu
 ## BOHR_TIEFE Wälle tief). Liefert den ersten Wall oder KEINE.
 func _bohr_ziel() -> Vector2i:
 	var hier := karte.zelle_bei(position)
@@ -432,7 +432,7 @@ func _bohr_sprengen() -> void:
 	spiel.melde("Der Bohrmeister hat %d Erdwälle gesprengt!" % felder.size(), 3.0)
 
 
-## 9.12. (E2): Chefarzt – wen holt er zurück? Die letzten Gefallenen in seiner Nähe, die vor ihm zuerst.
+## Chefarzt – wen holt er zurück? Die letzten Gefallenen in seiner Nähe, die vor ihm zuerst.
 func _beleben_wahl() -> Array:
 	var vor := _laufrichtung()
 	if vor == Vector2.ZERO:
@@ -467,7 +467,7 @@ func _beleben() -> void:
 		spiel.melde("Der Chefarzt holt %d Gefallene zurück!" % n, 3.0)
 
 
-## 9.12. (E3): Splitter der Sphäre – andere Bodentruppen (nicht in Stellung) um die getroffene.
+## Splitter der Sphäre – andere Bodentruppen (nicht in Stellung) um die getroffene.
 func _splitter(um: Vector2, menge: float, ausser: Einheit) -> void:
 	var r := Werte.SPLITTER_RADIUS * Werte.ZELLE
 	for e in spiel.einheiten:
@@ -476,14 +476,14 @@ func _splitter(um: Vector2, menge: float, ausser: Einheit) -> void:
 	spiel.effekte.welle(um, r, Color("ff7ad9"), "staub", 0.25)
 
 
-## 9.12. (E3): Splitter des Belagerers – Fabriken und Batterien neben dem getroffenen Gebäude.
+## Splitter des Belagerers – Fabriken und Batterien neben dem getroffenen Gebäude.
 func _splitter_bau(bau: Vector2i, menge: float) -> void:
 	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
 		karte.beschiesse(bau + n, menge * Werte.SPLITTER_ANTEIL)
 	spiel.effekte.welle(karte.mitte(bau), Werte.ZELLE * 1.2, Color("ff7ad9"), "staub", 0.3)
 
 
-## 9.12. (E3): Kontakt für das Kriegsbanner – Truppen nah dran, oder er steht vor einem versperrenden Wall.
+## Kontakt für das Kriegsbanner – Truppen nah dran, oder er steht vor einem versperrenden Wall.
 func _banner_kontakt() -> bool:
 	var hier := karte.zelle_bei(position)
 	if hier.x < Werte.ZONE_SPALTEN:
@@ -496,7 +496,7 @@ func _banner_kontakt() -> bool:
 	return steht() and draussen > 3.0
 
 
-## 9.12. (E3): Belagerer – Ziel der Marke: ein Turm in Reichweite, sonst eine Fabrik oder Batterie.
+## Belagerer – Ziel der Marke: ein Turm in Reichweite, sonst eine Fabrik oder Batterie.
 func _marke_ziel() -> Vector2i:
 	var weit := Werte.BELAGERER_WEIT * Werte.ZELLE
 	var bestes := Karte.KEINE
@@ -512,7 +512,7 @@ func _marke_ziel() -> Vector2i:
 	return karte.gebaeude_in_reichweite(position, weit)
 
 
-## 9.12. (E4): Festung – ein Wall neben ihr, dessen Stück eine Stellung oder einen Turm trägt und an dem sie noch nicht war.
+## Festung – ein Wall neben ihr, dessen Stück eine Stellung oder einen Turm trägt und an dem sie noch nicht war.
 func _dock_ziel() -> Vector2i:
 	var hier := karte.zelle_bei(position)
 	if hier.x < Werte.ZONE_SPALTEN:
@@ -527,7 +527,7 @@ func _dock_ziel() -> Vector2i:
 	return Karte.KEINE
 
 
-## 9.12. (E4): nächster Erdwall in `felder` Umkreis (Nachschub-Drohnen der Festung).
+## nächster Erdwall in `felder` Umkreis (Nachschub-Drohnen der Festung).
 func _naechster_wall(felder: int) -> Vector2i:
 	var hier := karte.zelle_bei(position)
 	var bestes := Karte.KEINE
@@ -547,7 +547,7 @@ func _naechster_wall(felder: int) -> Vector2i:
 func schaden_gegen(e: Einheit, grund: float) -> float:
 	var s := grund
 	if spiel.elitewellen.wirkt("aufputsch", position):
-		s *= Werte.AUFPUTSCH_SCHADEN   # 9.12. (E3): Aufputsch-Granate
+		s *= Werte.AUFPUTSCH_SCHADEN   # Aufputsch-Granate
 	if spiel.brakk_modus:
 		if not (e is Kommandant) and e.am_boden():
 			s *= Werte.BRAKK_BODEN_SCHADEN
@@ -712,7 +712,7 @@ func _schild_gleichschritt() -> float:
 	return faktor
 
 
-## 3.12. (Paul): Der Sanitäter sprintete vor und starb als Erster. Jetzt bleibt er mindestens ein Feld hinter dem
+## Der Sanitäter sprintete vor und starb als Erster. Jetzt bleibt er mindestens ein Feld hinter dem
 ## vordersten Kämpfer seines Trupps; ist er gleichauf oder vorn, wartet er fast ganz (0 = er steht). Ohne Trupp läuft er frei.
 func _sani_bremse() -> float:
 	if warte_noch > 0.0:
@@ -778,7 +778,7 @@ func _an_der_leine(langsam: float) -> bool:
 	return false
 
 
-## 1.12. (Block E5): Bekommt dieser Gegner gerade den Fahnen-Bonus? Dieselbe Bedingung wie in _tempo_ungebremst,
+## Bekommt dieser Gegner gerade den Fahnen-Bonus? Dieselbe Bedingung wie in _tempo_ungebremst,
 ## nur für die Optik (Kupfer-Schweif in effekte.gd).
 func im_fahnenbonus() -> bool:
 	if rolle == "fahne":
@@ -831,7 +831,7 @@ func plane_neu() -> void:
 	# Schon eingenommene Checkpoints muss niemand mehr ablaufen: direkt zum nächsten offenen.
 	# Der letzte Checkpoint ist Pflicht (14.11.): Zur Basis geht es immer über ihn, auch wenn er schon eingenommen ist.
 	if _ziel == ohne_cp:
-		_ziel += 1   # 20.11. (Zange): Checkpoint der anderen Hälfte auslassen
+		_ziel += 1   # Checkpoint der anderen Hälfte auslassen
 	if karte.cp_aktiv:
 		while _ziel < karte.checkpoints.size() - 1 and (karte.cp_feind[_ziel] or _ziel == ohne_cp):
 			_ziel += 1
@@ -844,7 +844,7 @@ func _physics_process(_takt: float) -> void:
 	var delta := Werte.sim_schritt()   # 9a: feste Schrittweite, unabhaengig von Tempo und Bildrate
 	if _tot or not spiel.im_kampf():
 		return
-	_abkling -= delta * (rausch_faktor if rausch > 0.0 else 1.0)   # 9.12. (E2/E3): Rausch – auch schneller zuschlagen
+	_abkling -= delta * (rausch_faktor if rausch > 0.0 else 1.0)   # Rausch – auch schneller zuschlagen
 	_treffer -= delta
 	if _panzer_blitz > 0.0:
 		_panzer_blitz -= delta
@@ -871,18 +871,18 @@ func _physics_process(_takt: float) -> void:
 		_sprite.bewegt(false)
 		return
 	if rausch > 0.0:
-		rausch -= delta   # 9.12. (E2)
+		rausch -= delta
 		if rausch <= 0.0:
 			rausch_faktor = 1.0
 	if faehigkeit == "feldarzt":
-		_fa_ruhe += delta   # 9.12. (E2): Schild erneuert sich nach FELDARZT_ERNEUERN s ohne Treffer
+		_fa_ruhe += delta   # Schild erneuert sich nach FELDARZT_ERNEUERN s ohne Treffer
 		if _fa_ruhe >= Werte.FELDARZT_ERNEUERN and fa_schild < Werte.FELDARZT_SCHILD:
 			fa_schild = Werte.FELDARZT_SCHILD
 			queue_redraw()
 	if faehigkeit != "" and _faehigkeit_weiter(delta):
-		return   # 3.12.: Elite-Fähigkeit läuft (Ankündigung oder Ausführung)
+		return   # Elite-Fähigkeit läuft (Ankündigung oder Ausführung)
 	if rueckwaerts > 0.0 and not _auf_wall:
-		rueckwaerts -= delta   # 7.12. (Paul 7.12., I1): Störsender
+		rueckwaerts -= delta   # Störsender
 		_rueckwaerts_schritt(delta)
 		if rueckwaerts <= 0.0:
 			plane_neu()   # wieder vorwärts, ab dem Feld, auf dem er jetzt steht
@@ -913,20 +913,20 @@ func _physics_process(_takt: float) -> void:
 			_sprite.modulate *= Color(1.25, 0.72, 0.45)   # Brakk-Mode: Elite – glühend rot-orange (Rückfall ohne Elite-Blatt)
 		queue_redraw()
 	if vorstoss:
-		# 25.11. (N6): Vorstoß – pulsierend rot getönt (Werte bis 1, damit es auch HD-2D zeigt), Lauflicht in _draw
+		# Vorstoß – pulsierend rot getönt (Werte bis 1, damit es auch HD-2D zeigt), Lauflicht in _draw
 		var p := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 180.0)
 		_sprite.modulate *= Color(1.0, 0.5 + 0.2 * p, 0.45 + 0.2 * p)
 		queue_redraw()
 	if _sp_phase != 0 and _sprung_weiter(delta):
-		return   # 22.11.: Hunde-Sprung läuft (Ducken, Flug, Erholung)
+		return   # Hunde-Sprung läuft (Ducken, Flug, Erholung)
 	if not v2z.is_empty() or betaeubt > 0.0 or angehalten > 0.0:
-		StufenV2.gegner_tick(self, delta)   # 29.11.
+		StufenV2.gegner_tick(self, delta)
 		if betaeubt > 0.0:
 			_sprite.bewegt(false)
 			return
 	var reichweite: float = daten["reichweite"] * Werte.ZELLE
 	if reichweite > 0.0:
-		reichweite += karte.anhoehe_bonus(karte.zelle_bei(position)) * Werte.ZELLE   # 18.11.: Anhöhe gilt auch für Gegner
+		reichweite += karte.anhoehe_bonus(karte.zelle_bei(position)) * Werte.ZELLE   # Anhöhe gilt auch für Gegner
 
 	# Energieschild einer Batterie im Weg: stehen bleiben und draufschlagen, bis er bricht.
 	if not _auf_wall:
@@ -958,7 +958,7 @@ func _physics_process(_takt: float) -> void:
 	if daten["fernkampf"]:
 		# Fernkämpfer schießen im Laufen und halten dafür nicht an.
 		# Ziele der Reihe nach: Truppen in Stellungen, dann Fabriken und Batterien, dann Bodentruppen
-		var nur_bau := faehigkeit == "boss_sphaere"   # 9.12. (E3): der Belagerer schießt nur auf Gebäude
+		var nur_bau := faehigkeit == "boss_sphaere"   # der Belagerer schießt nur auf Gebäude
 		var ziel: Einheit = null if nur_bau else spiel.fernziel(position, reichweite, 1)
 		var bau := Karte.KEINE
 		if ziel == null:
@@ -977,26 +977,26 @@ func _physics_process(_takt: float) -> void:
 			if typ == "sphaere":
 				Ton.am_ort(spiel, "sphaere", position)
 			if ziel != null and spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
-				# 20.11.: Schritt 6c – auf Brakk fliegt ein echtes Geschoss (ausweichbar)
-				spiel.brakk_geschosse.schiesse_vorblitz(self, "sph", position + Vector2(0, -6), 0.5, schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"]))), typ, "")   # 2.12. (BE2): mit Aufblitzen vorher
+				# auf Brakk fliegt ein echtes Geschoss (ausweichbar)
+				spiel.brakk_geschosse.schiesse_vorblitz(self, "sph", position + Vector2(0, -6), 0.5, schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"]))), typ, "")   # mit Aufblitzen vorher
 			elif ziel != null:
 				spiel.schuss(position + Vector2(0, -6), ziel.position, Color("ff7ad9"))
 				var s := schaden_gegen(ziel, float(daten.get("schaden_einheit", daten["schaden"])))
-				ziel.nimm_fernschaden(s)   # 18.11.: Fernschuss (Ruine deckt)
+				ziel.nimm_fernschaden(s)   # Fernschuss (Ruine deckt)
 				_elite_streif(ziel.position, s, ziel)
 				if faehigkeit == "splitter" and ziel.am_boden() and not ziel.in_stellung():
-					_splitter(ziel.position, s, ziel)   # 9.12. (E3)
+					_splitter(ziel.position, s, ziel)
 			else:
 				spiel.schuss(position + Vector2(0, -6), karte.mitte(bau), Color("ff7ad9"))
 				karte.beschiesse(bau, daten["schaden"])
 				if faehigkeit == "boss_sphaere":
-					_splitter_bau(bau, float(daten["schaden"]))   # 9.12. (E3): Belagerer – Splitter nur gegen Gebäude
+					_splitter_bau(bau, float(daten["schaden"]))   # Belagerer – Splitter nur gegen Gebäude
 	elif daten["schaden"] > 0.0:
 		var opfer: Einheit = null if _boden_frei > 0.0 else spiel.naechste_bodeneinheit(position, reichweite)
 		if opfer != null and spiel.brakk_modus and _durchkommen(opfer, delta):
 			opfer = null   # gesprungen oder durchgebrochen: weiter auf dem Weg
 		if opfer == null and _boden_frei <= 0.0 and spiel.turmfeuer != null and not spiel.turmfeuer._walzen.is_empty():
-			# 8.12. (Paul, F2): Breitwalze des Irrtürmers – Nahkämpfer bleiben an ihr hängen wie an einer Truppe
+			# Breitwalze des Irrtürmers – Nahkämpfer bleiben an ihr hängen wie an einer Truppe
 			var walze: Vector2i = spiel.turmfeuer.walze_bei(position, reichweite)
 			if walze != Karte.KEINE:
 				_sprite.bewegt(false)
@@ -1057,7 +1057,7 @@ func _physics_process(_takt: float) -> void:
 				_abkling = daten["abklingzeit"]
 				_sprite.angriff(daten["abklingzeit"])
 				spiel.schuss(position, karte.mitte(naechstes), Color("ff7ad9"))
-				# 25.11. (N6): der vorrückende Belagerungsturm ist kein zweiter Sprenger – gegen Wälle so schwach wie vorher
+				# der vorrückende Belagerungsturm ist kein zweiter Sprenger – gegen Wälle so schwach wie vorher
 				karte.schade(naechstes, maxf(0.0 if vorstoss else float(daten["schaden"]), 6.0))
 		return
 
@@ -1067,9 +1067,9 @@ func _physics_process(_takt: float) -> void:
 		_index += 1
 
 
-## 7.12. (Paul 7.12., I1): Störsender – ein Schritt zurück auf dem eigenen Weg (bis zum Feld, von dem er kam). Danach geht
+## Störsender – ein Schritt zurück auf dem eigenen Weg (bis zum Feld, von dem er kam). Danach geht
 ## es von dort normal weiter. Steht dort inzwischen ein Bauwerk, wartet er.
-## 7.12. (Paul 7.12., I1): Störsender – `sek` Sekunden zurück Richtung vorigen Checkpoint (bzw. Startfeld).
+## Störsender – `sek` Sekunden zurück Richtung vorigen Checkpoint (bzw. Startfeld).
 ## Eine Wegsuche je Treffer; danach plant er mit plane_neu() wieder vorwärts.
 func stoeren(sek: float) -> void:
 	if rueckwaerts <= 0.0:
@@ -1097,7 +1097,7 @@ func radius() -> float:
 ## Nah genug am Wegpunkt? Andere Gegner schieben ihn ein wenig – genau treffen muss er ihn nicht.
 func _angekommen(punkt: Vector2) -> bool:
 	var d := position.distance_to(punkt)
-	# 17.11.: Drängeln mehrere um denselben Punkt, schieben sie sich gegenseitig weg und kämen nie an. Wer nahe dran
+	# Drängeln mehrere um denselben Punkt, schieben sie sich gegenseitig weg und kämen nie an. Wer nahe dran
 	# feststeckt, gilt nach einer halben Sekunde als angekommen.
 	return d <= Werte.ANKUNFT * Werte.ZELLE or (d <= 0.6 * Werte.ZELLE and _stand > 0.5)
 
@@ -1111,7 +1111,7 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 		blick = (punkt - position).normalized()
 	var schritt := tempo() * Werte.ZELLE * delta
 	var neu := position.move_toward(punkt, schritt)
-	# 17.11.: Am Boden nie quer durch eine Mauer schneiden (Innenecken): sonst an der Kante entlanggleiten.
+	# Am Boden nie quer durch eine Mauer schneiden (Innenecken): sonst an der Kante entlanggleiten.
 	if not _auf_wall:
 		var hier := karte.zelle_bei(position)
 		var dort := karte.zelle_bei(neu)
@@ -1124,7 +1124,7 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 				neu = ny
 			else:
 				neu = position
-			# 17.11.: ganz eingekeilt (vom Abstandhalten auf ein Nebenfeld geschoben, Ziel schräg hinter Mauern):
+			# ganz eingekeilt (vom Abstandhalten auf ein Nebenfeld geschoben, Ziel schräg hinter Mauern):
 			# kurz warten, dann den Weg vom eigenen Feld aus neu berechnen. Auch Gleiten, das kaum vorankommt, zählt
 			# (Ziel gerade hinter der Mauer: der Schritt entlang der Kante ist 0).
 			if neu.distance_to(position) < schritt * 0.2:
@@ -1138,12 +1138,12 @@ func _laufe_zu(punkt: Vector2, delta: float) -> void:
 
 
 ## Sanitäter: alle paar Sekunden die Gegner im Umkreis heilen (sich selbst nicht).
-## 25.11. (Paul): Mehrere auf demselben Ziel stapeln abnehmend (Werte.SANITAETER_STAPEL), die nächsten zählen voll.
+## Mehrere auf demselben Ziel stapeln abnehmend (Werte.SANITAETER_STAPEL), die nächsten zählen voll.
 func _heile(reichweite: float) -> void:
 	if _abkling > 0.0:
 		return
 	if faehigkeit == "feldarzt":
-		reichweite = Werte.FELDARZT_WEIT * Werte.ZELLE   # 9.12. (E2)
+		reichweite = Werte.FELDARZT_WEIT * Werte.ZELLE
 	_abkling = float(daten["abklingzeit"])
 	var geheilt := false
 	var helfer: Array = spiel.gegner.filter(func(s) -> bool: return is_instance_valid(s) and s.rolle == "sani" and s.kann_heilen())
@@ -1195,7 +1195,7 @@ func _zum_wall(delta: float) -> bool:
 		_setze_truppen_ab(delta)
 		return true
 	if faehigkeit == "pionier":
-		# 9.12. (E2): Pionier – nach der Ladung zurückweichen, dann eine Weile wie ein normaler Gegner laufen
+		# Pionier – nach der Ladung zurückweichen, dann eine Weile wie ein normaler Gegner laufen
 		_pi_abkling -= delta
 		if _pi_zurueck != Vector2.INF:
 			_laufe_zu(_pi_zurueck, delta)
@@ -1238,7 +1238,7 @@ func _zum_wall(delta: float) -> bool:
 			_sonder_index = 1 if _sonderweg.size() > 0 and _sonderweg[0] == hier else 0
 	if _sonderziel == Karte.KEINE:
 		if rolle == "belagerung" and _war_angedockt and not spiel.brakk_modus:
-			_vorstoss_beginnen()   # 25.11. (N6): sein Wall ist gefallen und kein neues Dock erreichbar
+			_vorstoss_beginnen()   # sein Wall ist gefallen und kein neues Dock erreichbar
 		return false   # nichts Lohnendes: wie ein normaler Gegner zur Basis
 	if _sonder_index < _sonderweg.size():
 		var punkt := karte.mitte(_sonderweg[_sonder_index]) + _versatz
@@ -1257,7 +1257,7 @@ func _zum_wall(delta: float) -> bool:
 		if _zuendung < zuendzeit():
 			queue_redraw()
 			return true
-		var pionier := faehigkeit == "pionier"   # 9.12. (E2): überlebt seine Ladung
+		var pionier := faehigkeit == "pionier"   # überlebt seine Ladung
 		var ziel := _sonderziel
 		var an_fabrik := _ziel_ist_fabrik
 		_tot = not pionier
@@ -1277,7 +1277,7 @@ func _zum_wall(delta: float) -> bool:
 	return true
 
 
-## 9.12. (E2): Zündzeit des Sprengers – Pionier mit eigener Zündschnur (an einer Fabrik länger).
+## Zündzeit des Sprengers – Pionier mit eigener Zündschnur (an einer Fabrik länger).
 func zuendzeit() -> float:
 	if faehigkeit == "pionier":
 		return Werte.PIONIER_ZUENDUNG_FABRIK if _ziel_ist_fabrik else Werte.PIONIER_ZUENDUNG
@@ -1295,7 +1295,7 @@ func _setze_truppen_ab(delta: float) -> void:
 	_angedockt += delta
 	if _angedockt >= Werte.BELAGERUNG_SEK:
 		if not spiel.brakk_modus:
-			_vorstoss_beginnen()   # 25.11. (Paul, N6): ausgebrannt rückt er selbst vor
+			_vorstoss_beginnen()   # ausgebrannt rückt er selbst vor
 			return
 		# ausgebrannt: der Turm zerfällt (Brakk-Mode wie bisher)
 		_tot = true
@@ -1312,7 +1312,7 @@ func _setze_truppen_ab(delta: float) -> void:
 	spiel.turmtruppe_abgesetzt(self)
 
 
-## 25.11. (Paul, N6): Phase 2 „Vorstoß“ – der Belagerungsturm dockt ab und läuft den normalen Gegnerweg: nimmt
+## Phase 2 „Vorstoß“ – der Belagerungsturm dockt ab und läuft den normalen Gegnerweg: nimmt
 ## Checkpoints ein, schlägt eigene Truppen im Nahkampf, setzt keine Drohnen mehr ab. Leben: Rest + BELAGERUNG_VORSTOSS_BONUS
 ## seines Maximums, höchstens (1 + Bonus) × Maximum. Panzerung, Tempo und Prämie bleiben. Nicht im Brakk-Mode.
 func _vorstoss_beginnen() -> void:
@@ -1396,7 +1396,7 @@ func _wirf_rauch(reichweite: float) -> void:
 	if _abkling > 0.0:
 		return
 	if granate != "" or faehigkeit == "boss_rauch":
-		# 9.12. (E3): Granatgürtel – Sorte des Werfers (Grenadier: alle im Wechsel)
+		# Granatgürtel – Sorte des Werfers (Grenadier: alle im Wechsel)
 		var sorte := granate
 		if faehigkeit == "boss_rauch":
 			sorte = ["rauch", "gas", "kleber", "schall", "aufputsch"][_granate_nr % 5]
@@ -1437,22 +1437,22 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	# Panzerung (17.11.): je Treffer weniger Schaden, höchstens die Hälfte – nicht bei Dauerschaden
 	var panzer := float(daten.get("panzerung", 0.0))
 	if v2z.has("panzer"):
-		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # 29.11.: Panzerknacker
-	if panzer > 0.0 and not dauer and spiel.get("panzer_durch") != true:   # 10.12.: Batterie „Von oben“
+		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # Panzerknacker
+	if panzer > 0.0 and not dauer and spiel.get("panzer_durch") != true:   # Batterie „Von oben“
 		menge = maxf(menge - panzer, menge * Werte.PANZERUNG_MIN_ANTEIL)
 		_panzer_blitz = 0.12
 	var v2_an := Werte.stufen_aktiv()
 	if v2_an:
-		menge *= spiel.stufenwerk.faktor(self)   # 29.11.: Ionisierung, Sperrfeuer, Feuerleitung
+		menge *= spiel.stufenwerk.faktor(self)   # Ionisierung, Sperrfeuer, Feuerleitung
 	if spiel.get("paul") != null:
-		menge *= float(spiel.paul.faktor())   # 8.12. (Paul): Goldene Munition
-	if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):   # 19.11.: Zeitlupe mit Zielring – auch für Brakk
+		menge *= float(spiel.paul.faktor())   # Goldene Munition
+	if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):   # Zeitlupe mit Zielring – auch für Brakk
 		menge *= markier_faktor
 	if sproede > 0.0:
 		menge *= float(Werte.TURM_STUFE_3["frost"]["sproede"]["sproede"])
 	if sondenblick_bis > 0 and spiel.schadensquelle.begins_with("fabrik:") and spiel.schadensquelle != "fabrik:-1,-1" and Time.get_ticks_msec() < sondenblick_bis:
-		menge *= float(Werte.SONDE7["sondenblick_bonus"])   # 20.11.: Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
-	var von_hinten := false   # 18.11.: Erfolg „Von hinten“
+		menge *= float(Werte.SONDE7["sondenblick_bonus"])   # Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
+	var von_hinten := false   # Erfolg „Von hinten“
 	if rolle == "schild" and spiel.schuss_herkunft != Vector2.INF:
 		var zu: Vector2 = spiel.schuss_herkunft - position
 		if zu.length() > 4.0 and absf(blick.angle_to(zu)) <= deg_to_rad(Werte.SCHILD_FRONT_WINKEL):
@@ -1460,12 +1460,12 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		elif zu.length() > 4.0:
 			von_hinten = true
 	if spiel.schuss_herkunft != Vector2.INF and spiel.elitewellen.wirkt("schall", spiel.schuss_herkunft):
-		menge *= Werte.SCHALL_SCHADEN   # 9.12. (E3): der Schütze steht in einer Schall-Wolke
+		menge *= Werte.SCHALL_SCHADEN   # der Schütze steht in einer Schall-Wolke
 	ohne_treffer = 0.0
 	if faehigkeit == "feldarzt":
 		_fa_ruhe = 0.0
 		if fa_schild > 0.0:
-			var weg := minf(fa_schild, menge)   # 9.12. (E2): der Schild des Feldarztes schluckt zuerst
+			var weg := minf(fa_schild, menge)   # der Schild des Feldarztes schluckt zuerst
 			fa_schild -= weg
 			menge -= weg
 			queue_redraw()
@@ -1477,13 +1477,13 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	_treffer = 0.08
 	queue_redraw()
 	if v2_an:
-		spiel.stufenwerk.gebucht(wirksam)   # 29.11.
+		spiel.stufenwerk.gebucht(wirksam)
 	if spiel.schaden_horcher.is_valid():
-		spiel.schaden_horcher.call(self, wirksam)   # 29.11.: Balance-Labor hört mit; im Spiel leer
+		spiel.schaden_horcher.call(self, wirksam)   # Balance-Labor hört mit; im Spiel leer
 	spiel.zaehle_schaden(wirksam, leben <= 0.0)   # für die Schadensliste [Tab]
 	if leben <= 0.0:
 		_tot = true
-		# 18.11.: Erfolge – Sprenger während der Zündung, Schildträger von hinten (Klone zählen nicht)
+		# Erfolge – Sprenger während der Zündung, Schildträger von hinten (Klone zählen nicht)
 		if rolle == "sprenger" and _zuendung >= 0.0 and not klon:
 			spiel.erfolg("letzter_moment")
 		if von_hinten and not klon:
@@ -1493,10 +1493,10 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		if rolle == "schwarm":
 			spiel.zerfall(self)
 		if teilt > 0:
-			spiel.elitewellen.teilen(self)   # 9.12. (E4): Drohne der Schwarmmutter zerfällt in kleine
+			spiel.elitewellen.teilen(self)   # Drohne der Schwarmmutter zerfällt in kleine
 		spiel.gegner_besiegt(self)
 	elif v2_an and not dauer:
-		spiel.stufenwerk.nach_treffer(self)   # 29.11.: die Stufe-2-Wirkung des Schützen
+		spiel.stufenwerk.nach_treffer(self)   # die Stufe-2-Wirkung des Schützen
 
 
 ## Der Erdwall, den dieser Sprenger gerade anpeilt (KEINE, wenn er keinen hat).
@@ -1510,13 +1510,13 @@ func sprengt() -> Vector2i:
 func _faehigkeit_weiter(delta: float) -> bool:
 	_f_abkling -= delta
 	if boss:
-		_boss_tick(delta)   # 9.12.: der Ruf läuft unabhängig von Biss und Laufen
+		_boss_tick(delta)   # der Ruf läuft unabhängig von Biss und Laufen
 	if _f_phase == 0:
 		if _tot or _auf_wall or _f_abkling > 0.0 or betaeubt > 0.0 or eingefroren > 0.0:
 			return false
 		match faehigkeit:
 			"galopp":
-				# 9.12. (Elitewellen, Hunde-Akt): wie der Springer, aber über jeden Erdwall (auch mit Stellung/Turm), höchstens GALOPP_SPRUENGE-mal
+				# wie der Springer, aber über jeden Erdwall (auch mit Stellung/Turm), höchstens GALOPP_SPRUENGE-mal
 				if galopp_rest <= 0:
 					return false
 				var gz := _sprung_ziel(true)
@@ -1527,7 +1527,7 @@ func _faehigkeit_weiter(delta: float) -> bool:
 				_f_start(Werte.GALOPP_DUCKEN)
 				return true
 			"banner":
-				# 9.12. (E3): Kriegsbanner – beim ersten Kontakt einmal pflanzen
+				# Kriegsbanner – beim ersten Kontakt einmal pflanzen
 				if _f_genutzt or not _banner_kontakt():
 					_f_abkling = 0.25
 					return false
@@ -1809,7 +1809,7 @@ func _f_ende() -> void:
 
 ## Springer: ein Nachbarfeld ist ein blanker Erdwall (kein Ausbau, kein Turm) und dahinter ist frei – und von dort ist der
 ## Weg kürzer. Doppelwälle, Stellungen, Tore und Türme hält er nicht für überspringbar (das ist der Konter).
-## 9.12.: `jeder_wall` – Galopp: auch über Erdwälle mit Ausbau (Stellung, Tor, Turm); Doppelwälle bleiben der Konter.
+## `jeder_wall` – Galopp: auch über Erdwälle mit Ausbau (Stellung, Tor, Turm); Doppelwälle bleiben der Konter.
 func _sprung_ziel(jeder_wall := false) -> Vector2i:
 	var hier := karte.zelle_bei(position)
 	if hier.x < Werte.ZONE_SPALTEN or _weg.is_empty():
@@ -1900,7 +1900,7 @@ func _feldlazarett() -> void:
 
 func _draw() -> void:
 	if boss:
-		# 9.12. (Elitewellen): Boss – Name über dem Kopf, doppelter roter Ring am Fuß
+		# Boss – Name über dem Kopf, doppelter roter Ring am Fuß
 		var fb := ThemeDB.fallback_font
 		var bn := str(Werte.ELITE_AKTE.get(typ, {}).get("boss", "Boss")).to_upper()
 		var bb := fb.get_string_size(bn, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
@@ -1910,28 +1910,28 @@ func _draw() -> void:
 		draw_arc(Vector2(0, 8), 24.0, 0.0, TAU, 32, Color(1.0, 0.3, 0.4, 0.85 * pb), 3.0)
 		draw_arc(Vector2(0, 8), 30.0, 0.0, TAU, 32, Color(1.0, 0.55, 0.3, 0.4 * pb), 2.0)
 	if faehigkeit == "pionier" and pi_ladungen > 0:
-		# 9.12. (E2): Restladungen als orange Punkte unter dem Warnzeichen
+		# Restladungen als orange Punkte unter dem Warnzeichen
 		for i in pi_ladungen:
 			draw_circle(Vector2((i - (pi_ladungen - 1) * 0.5) * 7.0, -50), 2.5, Color("ff8a3a"))
 	if faehigkeit == "feldarzt" and fa_schild > 0.0:
-		# 9.12. (E2): Schild des Feldarztes – grünliche Blase, dünner je weniger übrig ist
+		# Schild des Feldarztes – grünliche Blase, dünner je weniger übrig ist
 		draw_arc(Vector2(0, -14), 24.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.7, 0.55), 1.0 + 2.0 * fa_schild / Werte.FELDARZT_SCHILD)
 	if granate != "":
-		# 9.12. (E3): Granatsorte als farbiger Punkt über dem Kopf
+		# Granatsorte als farbiger Punkt über dem Kopf
 		draw_circle(Vector2(0, -52), 4.0, Color(0, 0, 0, 0.6))
 		draw_circle(Vector2(0, -52), 3.0, Werte.GRANATE_FARBEN.get(granate, Color.WHITE))
 	if faehigkeit == "banner" and not _f_genutzt:
-		# 9.12. (E3): Banner noch nicht gepflanzt – Wimpel an der Fahne leuchtet
+		# Banner noch nicht gepflanzt – Wimpel an der Fahne leuchtet
 		draw_rect(Rect2(2, -84, 22, 14), Color(1.0, 0.85, 0.3, 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)), false, 2.0)
 	if faehigkeit == "rammbock_l" and not _f_genutzt:
-		# 9.12. (E2): Rammbock bereit – kleiner Keil über dem Kopf
+		# Rammbock bereit – kleiner Keil über dem Kopf
 		draw_colored_polygon(PackedVector2Array([Vector2(-5, -54), Vector2(5, -54), Vector2(0, -47)]), Color("ffb347"))
 	if faehigkeit == "galopp" and galopp_rest > 0:
-		# 9.12.: verbleibende Galopp-Sprünge als Punkte über dem Kopf
+		# verbleibende Galopp-Sprünge als Punkte über dem Kopf
 		for i in galopp_rest:
 			draw_circle(Vector2((i - (galopp_rest - 1) * 0.5) * 7.0, -50), 2.5, Color("ffd27a"))
 	if elite and faehigkeit != "":
-		# 3.12.: Name der Myriaden-Elite über dem Kopf, während der Ankündigung heller
+		# Name der Myriaden-Elite über dem Kopf, während der Ankündigung heller
 		var f := ThemeDB.fallback_font
 		var nm := str(Werte.ELITE_NAMEN.get(faehigkeit, ""))
 		var farbe := Color("ffd27a") if _f_phase == 0 else Color("ffffff")
@@ -1943,10 +1943,10 @@ func _draw() -> void:
 		draw_arc(Vector2(0, 8), 22.0, 0.0, TAU, 28, Color(1.0, 0.45, 0.15, 0.85 * p), 3.0)
 		draw_arc(Vector2(0, 8), 28.0, 0.0, TAU, 28, Color(1.0, 0.7, 0.2, 0.35 * p), 2.0)
 		var k := Vector2(0, -56)
-		if not elite_bild:   # 1.12. (Block H2): mit Elite-Blatt ohne Krönchen
+		if not elite_bild:   # mit Elite-Blatt ohne Krönchen
 			draw_colored_polygon(PackedVector2Array([k + Vector2(-9, 4), k + Vector2(-9, -4), k + Vector2(-4, 0), k + Vector2(0, -7), k + Vector2(4, 0), k + Vector2(9, -4), k + Vector2(9, 4)]), Color("ffb347"))
 	if vorstoss:
-		# 25.11. (N6): Vorstoß – rotes Lauflicht am Fuß
+		# Vorstoß – rotes Lauflicht am Fuß
 		var t := Time.get_ticks_msec() / 1000.0
 		for i in 8:
 			var a := t * 3.0 + i * TAU / 8.0

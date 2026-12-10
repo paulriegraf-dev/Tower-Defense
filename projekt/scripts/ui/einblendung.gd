@@ -18,7 +18,7 @@ var _banner_farbe := Stil.KUPFER
 var _banner_t := -1.0
 var _banner_sek := BANNER_SEK
 var _banner_warn := false
-var verdeckt := Callable()       # 9.12. (Paul): main.verdeckt – Übersicht/Einstellungen offen: nicht davor zeichnen        # 9.12. (Paul): Elite/Boss – mit Vorwarnung, Buchstabe für Buchstabe, länger stehen
+var verdeckt := Callable()       # main.verdeckt – Übersicht/Einstellungen offen: nicht davor zeichnen        # 9.12. (Paul): Elite/Boss – mit Vorwarnung, Buchstabe für Buchstabe, länger stehen
 
 
 func _init() -> void:
@@ -46,7 +46,7 @@ func banner(titel: String, unter: String, farbe: Color, sek: float = 0.0) -> voi
 
 func _process(delta: float) -> void:
 	if verdeckt.is_valid() and bool(verdeckt.call()):
-		visible = false   # 9.12. (Paul): wartet, bis Übersicht/Einstellungen zu sind
+		visible = false   # wartet, bis Übersicht/Einstellungen zu sind
 		return
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Tempo ×2
 	if _karte_t >= 0.0:
@@ -80,7 +80,7 @@ func _male_karte() -> void:
 	var a := ein * aus
 	var h := 22.0 + _posten.size() * 11.0 + 16.0
 	var r := Rect2(roundf(320.0 - KARTE_B / 2.0), roundf(KARTE_Y - 10.0 * (1.0 - ein)), KARTE_B, h)
-	Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, a)   # 02.12. (UI Block J8): Holo statt Metall
+	Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, a)   # Holo statt Metall
 	Stil.titel(self, Vector2(r.get_center().x - Stil.titel_breite(_titel, Stil.NORMAL) / 2.0, r.position.y + 10.0), _titel, Stil.NORMAL, Color(Color.WHITE, a))
 	var y := r.position.y + 23.0
 	var summe := 0
@@ -106,7 +106,7 @@ func _male_karte() -> void:
 func _male_banner() -> void:
 	var t := _banner_t
 	var vor := 0.0
-	if _banner_warn:   # 9.12. (Paul): erst blinkt „ACHTUNG“ mit Warnstreifen, dann zieht das Band auf
+	if _banner_warn:   # erst blinkt „ACHTUNG“ mit Warnstreifen, dann zieht das Band auf
 		vor = 0.9
 		if t < vor:
 			var blink := 1.0 if fmod(t, 0.3) < 0.18 else 0.35
@@ -125,7 +125,7 @@ func _male_banner() -> void:
 	var hoehe := 30.0 + (12.0 if _banner_unter != "" else 0.0)
 	var y := 128.0
 	var breite := 640.0 * ein
-	# 02.12. (UI Block J8): Holo-Band – dunkles Lila mit Abtastzeilen, Doppelkante in der Ereignisfarbe
+	# Holo-Band – dunkles Lila mit Abtastzeilen, Doppelkante in der Ereignisfarbe
 	draw_rect(Rect2(320.0 - breite / 2.0, y, breite, hoehe), Color(0.05, 0.025, 0.12, 0.84 * aus))
 	for i in int(hoehe / 3.0):
 		draw_rect(Rect2(320.0 - breite / 2.0, y + 2.0 + i * 3.0, breite, 1.0), Color(Stil.HOLO_HELL, 0.05 * aus))

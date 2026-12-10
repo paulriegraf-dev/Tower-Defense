@@ -1,6 +1,6 @@
 class_name Leistung
 extends CanvasLayer
-## 2.12. (Block R0): kleine Leistungs-Anzeige oben links – nur mit dem Entwicklercode „leistung“ (Einstellungen → Code;
+## kleine Leistungs-Anzeige oben links – nur mit dem Entwicklercode „leistung“ (Einstellungen → Code;
 ## noch einmal eingeben schaltet sie ab). Hängt an der Wurzel und überlebt den Szenenwechsel.
 ## Bilder/s und Bildzeiten sind selbst gemessen (Godots TIME_PROCESS ist nur der schlechteste Wert der letzten Sekunde).
 ## Aktualisiert wird der Text viermal je Sekunde; dazwischen zählt sie nur die Bildzeiten.

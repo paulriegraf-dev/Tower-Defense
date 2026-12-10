@@ -1,6 +1,6 @@
 class_name BodenFeuer
 extends Node2D
-## 2.12. (Block R): Flammenteppich und Plasmagel der neuen Grafik auf der Grafikkarte. Dieselbe Rechnung wie vorher in
+## Flammenteppich und Plasmagel der neuen Grafik auf der Grafikkarte. Dieselbe Rechnung wie vorher in
 ## effekte.gd (Zellen zu 4 Weltpixeln, Hitze 1 − Abstand/Radius, überlappende Felder verschmelzen, Flammenzungen über dem
 ## Rand, Waffenglut- bzw. Plasmagel-Rampe) – auf dem Prozessor kosteten 20 Brandfelder rund 50 ms je Bild.
 ## Je Feld ein Rechteck; jede Zelle zeichnet nur das erste Feld, das sie trifft, und summiert dabei alle Felder. Felder mit
@@ -133,7 +133,7 @@ var feuer := true
 var _felder: Array = []      # [Mitte, Radius, Deckkraft]
 
 
-## 9.12. (Paul: Bodeneffekte auf den Boden): `rampe` = 6 Farben dunkel → hell für Lachen (Plasmagel-Standard; Plasma-
+## Vorgabe Paul: Bodeneffekte auf den Boden – `rampe` = 6 Farben dunkel → hell für Lachen (Plasmagel-Standard; Plasma-
 ## und Eis-Pfützen der Plasmaleitung nehmen ihre eigenen).
 func _init(ist_feuer: bool, rampe: Array = []) -> void:
 	feuer = ist_feuer

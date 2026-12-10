@@ -1,6 +1,6 @@
 class_name HdKuppel
 extends RefCounted
-## 2.12. (Block BE3): Schildkuppel als halbe Kuppel im Raum (HD-2D und Ego-Sicht, alle Modi außer der Draufsicht [V];
+## Schildkuppel als halbe Kuppel im Raum (HD-2D und Ego-Sicht, alle Modi außer der Draufsicht [V];
 ## Paul 2.12.). Dieselben Waben, dasselbe Treffer-Flackern mit kleiner Welle und derselbe Bruch-Zerfall wie die
 ## 2D-Kuppel aus Block E (kuppel_waben.gd) – deren Listen (Treffer, Brüche) werden hier nur gelesen.
 ## Ein Shader, halb durchsichtig, von innen und außen sichtbar (cull_disabled), ein Durchgang ohne Tiefenpuffer-Tricks.

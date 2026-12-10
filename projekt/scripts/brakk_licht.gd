@@ -43,7 +43,7 @@ func _treppe_ziel() -> Array:
 				fuss = c
 	if fuss == Karte.KEINE:
 		return []
-	# 19.11. (Paul): aus der Ferne gesetzt wird die Treppe länger – ihr Fuß rückt (bis TREPPE_LAENGER Felder) auf Brakk zu
+	# aus der Ferne gesetzt wird die Treppe länger – ihr Fuß rückt (bis TREPPE_LAENGER Felder) auf Brakk zu
 	var n2 := fuss - z
 	var abstand := Vector2(z).distance_to(Vector2(ego.karte.zelle_bei(ego._fuss2d())))
 	for k in range(1, EgoModus.TREPPE_LAENGER + 1):
@@ -172,7 +172,7 @@ func _baue_treppe() -> void:
 		ego._treppe.queue_free()
 	ego._treppe = Node3D.new()
 	ego.hd.add_child(ego._treppe)
-	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
+	var lf := ego._licht_farbe()   # in der Farbe des aktiven Rings
 	var flaeche := ego.fx.licht(lf, 0.55, 1.8)
 	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0, true, false)
 	var gelaender := ego.fx.licht(lf, 0.8, 2.4, true, false)
@@ -249,7 +249,7 @@ func _treppe_weiter() -> void:
 			(stufen[i] as Node3D).scale = Vector3(lerpf(0.6, 1.0, x), maxf(0.01, s), lerpf(0.6, 1.0, x))
 		if _treppe_aufbau < EgoModus.TREPPE_AUFBAU:
 			var oben := ego._zu3d(ego.karte.mitte(ego._kletter_zelle), ego.hd.H)
-			var hand := ego.licht_hand3d()   # 9.12. (Paul): aus der Hand im Bild, bei allen Helden wie bei Brakk
+			var hand := ego.licht_hand3d()   # aus der Hand im Bild, bei allen Helden wie bei Brakk
 			ego._licht_strahl(hand, oben.lerp(ego._treppe_fuss, 1.0 - _treppe_aufbau / EgoModus.TREPPE_AUFBAU), ego._licht_farbe())
 		else:
 			_treppe_aufbau = -1.0
@@ -278,11 +278,11 @@ func _treppe_weiter() -> void:
 	for i in mats.size():
 		(mats[i] as StandardMaterial3D).albedo_color.a = float(grund[i]) * sicht
 	# an den Fuß gelaufen: hinauf
-	if _treppe_fuss2d != Vector2.INF and not ego.brakk.oben and _absprung < 0.0 and ego._fuss2d().distance_to(_treppe_fuss2d) <= Werte.ZELLE * 0.4:   # 19.11.: nicht mitten im Absprung
+	if _treppe_fuss2d != Vector2.INF and not ego.brakk.oben and _absprung < 0.0 and ego._fuss2d().distance_to(_treppe_fuss2d) <= Werte.ZELLE * 0.4:   # nicht mitten im Absprung
 		_steige_hinauf()
 
 
-## 20.11. (Paul): Befehl 24 – Q und E (Anker, Lichtbrücke; die Treppe über kletter_abklingzeit) laden langsamer, man ist eher eingekesselt.
+## Befehl 24 – Q und E (Anker, Lichtbrücke; die Treppe über kletter_abklingzeit) laden langsamer, man ist eher eingekesselt.
 func _mobil() -> float:
 	return ego.spiel.order24.wf("mobil_abkling") / 100.0 if ego.spiel.order24 != null else 1.0
 
@@ -316,7 +316,7 @@ func _anker_ziel() -> Array:
 
 func _anker_start() -> void:
 	if _haken >= 0.0:
-		_anker_ziehen()   # 19.11. (Paul): zweites [Q] zieht heran
+		_anker_ziehen()   # zweites [Q] zieht heran
 		return
 	if _anker >= 0.0 or ego._klettern >= 0.0 or ego._tumble >= 0.0 or _absprung >= 0.0 or not ego._darf("anker"):
 		return
@@ -327,7 +327,7 @@ func _anker_start() -> void:
 	if ziel.is_empty():
 		ego.spiel.melde("Kein Halt für den Lichtanker – auf eine Mauerkrone oder den Boden zielen (bis %d Felder)." % int(EgoModus.ANKER_WEITE), 2.0)
 		return
-	# 19.11. (Paul): der Haken bleibt hängen – [Q] noch einmal zieht heran, dazwischen laufen, springen, schwingen
+	# der Haken bleibt hängen – [Q] noch einmal zieht heran, dazwischen laufen, springen, schwingen
 	_haken = 0.0
 	ego._zaehle("anker")
 	_haken_p = ziel[0]
@@ -342,7 +342,7 @@ func _anker_start() -> void:
 		ego.spiel.melde("Lichtanker hängt: nochmal Anker ([Q]) zieht dich hin · laufen und springen = schwingen · in der Luft nochmal springen = abschnellen.", 4.0)
 	if _anker_seil == null:
 		if ego.fx.an():
-			_anker_seil = ego.fx.seil()   # 2.12. (Block M1): Lichtseil statt Kasten
+			_anker_seil = ego.fx.seil()   # Lichtseil statt Kasten
 		else:
 			_anker_seil = MeshInstance3D.new()
 			var box := BoxMesh.new()
@@ -357,7 +357,7 @@ func _anker_start() -> void:
 		_anker_haken.mesh = tor
 		_anker_haken.material_override = ego.fx.licht(Color("e8fbff"), 1.0, 3.5, false, false)
 		ego.hd.add_child(_anker_haken)
-	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
+	var lf := ego._licht_farbe()   # in der Farbe des aktiven Rings
 	for mi: MeshInstance3D in [_anker_seil, _anker_haken]:
 		var am := mi.material_override as StandardMaterial3D
 		if am == null:
@@ -453,7 +453,7 @@ func _versuche_bruecke() -> bool:
 	var b := ego._zu3d(ziel[2] as Vector2, ego.hd.H)
 	_bruecke = Node3D.new()
 	ego.hd.add_child(_bruecke)
-	var lf := ego._licht_farbe()   # 18.11. (Paul): in der Farbe des aktiven Rings
+	var lf := ego._licht_farbe()   # in der Farbe des aktiven Rings
 	var flaeche := ego.fx.licht(lf, 0.5, 1.8)
 	var kante := ego.fx.licht(lf.lightened(0.7), 0.95, 3.0, true, false)
 	var r := (b - a)
@@ -548,11 +548,11 @@ func _bruecke_weiter(dt: float) -> void:
 func _doppelsprung() -> void:
 	ego._zaehle("spruenge")
 	if ego.brakk.oben and _absprung_start():
-		return   # 19.11. (Paul): vom Wall hinunter, unten die Druckwelle
+		return   # vom Wall hinunter, unten die Druckwelle
 	ego._doppelt_genutzt = true
 	ego.steig = EgoModus.DOPPEL_SPRUNG
 	if _haken >= 0.0:
-		ego._flug *= EgoModus.ABSCHNELLEN_MAL   # 19.11.: am Seil – das Seil löst sich, der Schwung bleibt
+		ego._flug *= EgoModus.ABSCHNELLEN_MAL   # am Seil – das Seil löst sich, der Schwung bleibt
 		_haken_los()
 	_lichtplattform()
 

@@ -6,7 +6,7 @@ extends RefCounted
 ## (EgoModus.SAEULE_*, ZEITLUPE_*). Teil der Ego-Sicht wie EgoKit (`ego.saeule`, angelegt in EgoModus._init); Zugriff auf Brakk über `ego`.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
-const SAEULE_MARK_SEK := 6.0   # 7.12. (Paul): Lichtsäule mit aktivem Zielring – so lange ist alles Getroffene markiert
+const SAEULE_MARK_SEK := 6.0   # Lichtsäule mit aktivem Zielring – so lange ist alles Getroffene markiert
 
 var ego: EgoModus
 
@@ -33,7 +33,7 @@ var _saeule_form_ring := "?"
 var _einschlaege: Array = []     # noch ausstehende Einschläge: [Restzeit, Punkt, Radius, Schaden]
 var _wirbel_saeule: Array = []   # Wirbelring: [Punkt, Restzeit, Takt]
 var _saeulen: Array = []         # sichtbare Lichtsäulen: [BrakkSaeulenbild, 0.0, 0.0]; am Handy wie bisher [MeshInstance3D, Alter, Dauer]
-var _vorlauf_bild: BrakkSaeulenbild = null   # 2.12. (Block M2): Bodenring und wachsender Strahl bis zum Einschlag
+var _vorlauf_bild: BrakkSaeulenbild = null   # Bodenring und wachsender Strahl bis zum Einschlag
 var _wirbel_bild: BrakkSaeulenbild = null    # Wirbelring: die stehende Säule (pulst bei Treffern)
 var _zeitlupe := 0.0             # Restzeit (Echtzeit)
 var _zeitlupe_rest := 0.0
@@ -71,7 +71,7 @@ func _blick2d() -> Vector2:
 	return Vector2(ego._vorne().x, ego._vorne().z).normalized()
 
 
-## 22.11.: Durchschlagring – Linksklick gehalten fixiert die Marke, die Maus dreht die Linie, Loslassen setzt.
+## Durchschlagring – Linksklick gehalten fixiert die Marke, die Maus dreht die Linie, Loslassen setzt.
 func _saeule_dreh_start() -> void:
 	var p := ego.ziel_welt()
 	if p.x < -9000.0 or p.distance_to(ego._fuss2d()) > EgoModus.SAEULE_WEITE * Werte.ZELLE:
@@ -138,7 +138,7 @@ func _baue_saeule_marke() -> void:
 	_baue_saeule_form()
 
 
-## 22.11.: Einschlagpunkte je Ring [[Verzögerung, Punkt, Radius, Schaden]] – Vorschau und Einschlag rechnen hier gleich.
+## Einschlagpunkte je Ring [[Verzögerung, Punkt, Radius, Schaden]] – Vorschau und Einschlag rechnen hier gleich.
 func saeule_punkte(ring: String, p: Vector2, dir: Vector2) -> Array:
 	var r := EgoModus.SAEULE_RADIUS * Werte.ZELLE
 	var aus: Array = []
@@ -226,7 +226,7 @@ func _baue_saeule_form() -> void:
 			l.font_size = 48
 			l.modulate = _saeule_farbe.lightened(0.4)
 			l.no_depth_test = true
-			l.render_priority = 3   # 2.12. (Block M2): vor dem wachsenden Strahl
+			l.render_priority = 3   # vor dem wachsenden Strahl
 			l.outline_render_priority = 2
 			l.position = Vector3(0.0, 1.0, 0.0)
 			_saeule_form.add_child(l)
@@ -275,7 +275,7 @@ func _saeule_weiter(dt: float) -> void:
 	if _saeule_form != null:
 		_saeule_form.visible = neu or _saeule_marke.visible
 	if neu:
-		# 2.12. (Block M2): statt der blinkenden Marke baut sich der Bodenring auf, ein dünner Strahl wächst
+		# statt der blinkenden Marke baut sich der Bodenring auf, ein dünner Strahl wächst
 		if _vorlauf_bild == null:
 			var gross := _saeule_marke.scale.x
 			_vorlauf_bild = BrakkSaeulenbild.new()
@@ -312,7 +312,7 @@ func _saeule_ausloesen(p: Vector2) -> void:
 			_saeule_sprung(p, getroffen)
 		"brandfeld":   # Einschlag und ein großes Brandfeld
 			ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN * 0.7, 1.0)
-			ego.spiel.brakk_quelle = "saeule"   # 7.12. (Ringe): als Brakks Brandfeld gemerkt – brennt so in Befehl 24 auch den Technoclan
+			ego.spiel.brakk_quelle = "saeule"   # als Brakks Brandfeld gemerkt – brennt so in Befehl 24 auch den Technoclan
 			ego.spiel.lege_brand(p, r * 1.3, EgoModus.SAEULE_SCHADEN * 0.25)
 			ego.spiel.brakk_quelle = ""
 		"plasmagel":   # wenig Schaden, aber alle im Feld 4 s stark gebremst (und mit dem Gelring verwundbar)
@@ -320,10 +320,10 @@ func _saeule_ausloesen(p: Vector2) -> void:
 				if is_instance_valid(g) and not g._tot:
 					g.gebremst = maxf(g.gebremst, 4.0)
 			ego.spiel.effekte.gel(p, r * 1.2, 4.0)
-		"bollwerk":   # 7.12. (Paul): Einschlag und Lichtkuppel (BrakkWall)
+		"bollwerk":   # Einschlag und Lichtkuppel (BrakkWall)
 			ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0)
 			ego.wall.kuppel(p)
-		"markierung":   # 7.12. (Paul): alles Getroffene ist SAEULE_MARK_SEK markiert, mit dem Bonus der Stufe des aktiven Rings
+		"markierung":   # alles Getroffene ist SAEULE_MARK_SEK markiert, mit dem Bonus der Stufe des aktiven Rings
 			var bonus := float(ego.brakk.fortschritt.brakk_wert_aktiv("mark_bonus", BrakkFortschritt.RINGE["markierung"]["brakk_stufen"][0]["mark_bonus"])) if ego.brakk.fortschritt != null else 1.0
 			for g: Gegner in ego._einschlag(p, r, EgoModus.SAEULE_SCHADEN, 1.0):
 				if is_instance_valid(g) and not g._tot and (g.markiert <= 0.0 or g.markiert_brakk):
@@ -356,7 +356,7 @@ func _einschlaege_weiter(dt: float) -> void:
 			if is_instance_valid(g) and not g._tot and g.position.distance_to(p) <= EgoModus.SAEULE_RADIUS * Werte.ZELLE * 0.8 and not ego.spiel._geschuetzt(g):
 				g.nimm_schaden(EgoModus.SAEULE_SCHADEN * 0.12 * ego._faehigkeit_faktor() * ego._gel_bonus(g, true))
 				if is_instance_valid(_wirbel_bild):
-					_wirbel_bild.puls()   # 2.12. (Block M2)
+					_wirbel_bild.puls()
 				if g._tot:
 					ego._kill(g)
 		ego.spiel.schadensquelle = ""
@@ -393,7 +393,7 @@ func _saeule_sprung(p: Vector2, schon: Array) -> void:
 ## Sichtbare Säule mit Radius `radius`; `wirkung` = Radius des Bodenrings (0 = wie die Säule), beides in 2D-Punkten.
 ## `nur_boden`: nur Ring und Druckwelle. Gibt das Bild zurück (Puls bei Treffern), am Handy null.
 func _neue_saeule(p: Vector2, radius: float, dauer: float, wirkung: float = 0.0, nur_boden: bool = false) -> BrakkSaeulenbild:
-	if ego.fx.an():   # 2.12. (Block M2): wächst, Bänder und Glyphen, Funken (brakk_saeulenbild.gd)
+	if ego.fx.an():   # wächst, Bänder und Glyphen, Funken (brakk_saeulenbild.gd)
 		var b := BrakkSaeulenbild.new()
 		b.bauen(_saeule_farbe if not nur_boden else ego._licht_farbe(), maxf(radius, wirkung) / Werte.ZELLE, 0.0 if nur_boden else radius / Werte.ZELLE, dauer)
 		ego.hd.add_child(b)
@@ -435,7 +435,7 @@ func _saeulen_weiter(dt: float) -> void:
 	_saeulen = _saeulen.filter(func(s: Array) -> bool: return float(s[1]) < float(s[2]))
 
 
-## 19.11.: Sprungring – vom Treffer aus springt ein Blitz auf die nächsten Gegner (Anzahl und Anteil aus der Tabelle).
+## Sprungring – vom Treffer aus springt ein Blitz auf die nächsten Gegner (Anzahl und Anteil aus der Tabelle).
 
 func _zeitlupe_start() -> void:
 	if not ego._darf("zeitlupe") or _zeitlupe > 0.0:
@@ -446,7 +446,7 @@ func _zeitlupe_start() -> void:
 	_zeitlupe = EgoModus.ZEITLUPE_SEK
 	_zeitlupe_rest = EgoModus.ZEITLUPE_ABKLING
 	ego._zaehle("zeitlupen")
-	ego.ringwerk._zl_beginn()   # 19.11.: Zusatz je aktivem Ring
+	ego.ringwerk._zl_beginn()   # Zusatz je aktivem Ring
 	if ego._stop_vorher >= 0.0:
 		_zl_vorher = ego._stop_vorher
 		ego._stop_vorher = ego._stop_vorher * EgoModus.ZEITLUPE_TEMPO
@@ -458,7 +458,7 @@ func _zeitlupe_start() -> void:
 
 
 func _zeitlupe_weiter(echt: float) -> void:
-	ego.ringwerk._zl_weiter(echt)   # 19.11.
+	ego.ringwerk._zl_weiter(echt)
 	_zeitlupe_rest -= echt
 	if _zeitlupe <= 0.0:
 		return
@@ -468,7 +468,7 @@ func _zeitlupe_weiter(echt: float) -> void:
 
 
 func _zeitlupe_aus() -> void:
-	ego.ringwerk._zl_ende()   # 19.11.
+	ego.ringwerk._zl_ende()
 	_zeitlupe = 0.0
 	if ego._stop_vorher >= 0.0:
 		ego._stop_vorher = _zl_vorher   # ein laufender Hit-Stop stellt danach das normale Tempo her
@@ -482,7 +482,7 @@ func _zeitlupe_bild(g: Vector2) -> void:
 		return
 	var a := clampf(minf(_zeitlupe, EgoModus.ZEITLUPE_SEK - _zeitlupe) * 4.0, 0.0, 1.0)
 	if ego.fx.an():
-		ego.fx.lupe(a)   # 1.12. (Block G4): Shader – leichte Entsättigung und Lila-Rand statt blauer Fläche
+		ego.fx.lupe(a)   # Shader – leichte Entsättigung und Lila-Rand statt blauer Fläche
 		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), "ZEITLUPE %.1f s" % maxf(0.0, _zeitlupe), 18, Color(0.85, 0.75, 1.0, a))
 		return
 	ego._bild.draw_rect(Rect2(Vector2.ZERO, g), Color(0.3, 0.5, 1.0, 0.08 * a))
@@ -492,4 +492,4 @@ func _zeitlupe_bild(g: Vector2) -> void:
 	Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, 172.0), "ZEITLUPE %.1f s" % maxf(0.0, _zeitlupe), 18, Color(0.7, 0.85, 1.0, a))
 
 
-## 18.11. (Paul): Lichtsäule – Brakk wirbelt mit dem Zeigefinger: eine Lichtspur kreist um die Fingerspitze, immer schneller.
+## Lichtsäule – Brakk wirbelt mit dem Zeigefinger: eine Lichtspur kreist um die Fingerspitze, immer schneller.

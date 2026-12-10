@@ -1,6 +1,6 @@
 class_name BrakkSchildwache
 extends RefCounted
-## 26.11. (Paul, Prompt D2): Befehl 24 – die Besatzung der Fabriken im Schild steht nicht mehr nur herum.
+## Befehl 24 – die Besatzung der Fabriken im Schild steht nicht mehr nur herum.
 ##
 ##  - Streife: zu zweit auf einem Ring aus begehbaren Feldern am Schildrand (innen bis knapp außen) (der Vordermann läuft vor,
 ##    der zweite ein Feld dahinter). Wer Brakk in Reichweite sieht, bleibt stehen und schießt (einheit.gd) – auch durch

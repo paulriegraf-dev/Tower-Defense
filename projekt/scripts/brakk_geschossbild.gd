@@ -1,6 +1,6 @@
 class_name BrakkGeschossbild
 extends RefCounted
-## 2.12. (Block BE2): Bilder der Geschosse, die auf Brakk zufliegen – „man sieht es kommen“. Teil von
+## Bilder der Geschosse, die auf Brakk zufliegen – „man sieht es kommen“. Teil von
 ## brakk_geschosse.gd (`bg.bild`), nur Ego-Sicht/HD-2D. Logik, Treffer und Zeiten bleiben in brakk_geschosse.gd.
 ## - Kopf: Pixel-Billboard (Kontur, Saum, Hülle, heller Kern, Farben aus palette.png) und vier kleiner werdende
 ##   Glutpunkte als kurzer Schweif; nie kleiner als KOPF_MIN_PX Bildpunkte. Farbe nach Besitzer (SCHEMA).
@@ -43,7 +43,7 @@ const SCHEMA := {
 	"spur": [Color("000000"), Color("c87743"), Color("d2a866"), Color("ffffff")],
 	"bolzen": [Color("000000"), Color("c8322e"), Color("d0503a"), Color("ffffff")],
 }
-## 5.12. (Paul): auch der Plasmaball der normalen Plasmawerfer, die Würfe (Mörser, Wallsprenger, Brandwurf; laufen über
+## auch der Plasmaball der normalen Plasmawerfer, die Würfe (Mörser, Wallsprenger, Brandwurf; laufen über
 ## "plasma") und die schwere Kugel des Herausforderers – vorher die alte Leuchtkugel aus Code.
 const ART_SCHEMA := {"laser": "technoclan", "sph": "myriaden", "hf_salve": "gefahr", "hf_doppel": "technoclan", "hf_plasma": "plasma",
 	"plasma": "plasma", "hf_kugel": "gefahr", "hf_bolzen": "bolzen", "hf_leucht": "spur"}

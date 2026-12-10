@@ -1,6 +1,6 @@
 class_name BrakkWall
 extends RefCounted
-## 7.12. (Paul): Wallring – Lichtkuppel der Lichtsäule und Notschild (Stufe 3). Teil von ego_modus.gd (`ego.wall`).
+## Wallring – Lichtkuppel der Lichtsäule und Notschild (Stufe 3). Teil von ego_modus.gd (`ego.wall`).
 ##  - Lichtsäule mit aktivem Wallring: am Einschlag eine Lichtkuppel (KUPPEL_RADIUS Felder, RINGE bollwerk "kuppel_sek").
 ##    Steht Brakk darin, nimmt er KUPPEL_SCHUTZ weniger Schaden (mal dem Ringschutz). Gegner werden nicht aufgehalten.
 ##  - Notschild (RINGE bollwerk "notschild", Stufe 3): fällt Brakk durch einen Treffer unter NOTSCHILD_SCHWELLE seines
@@ -21,7 +21,7 @@ var kuppeln: Array = []              # [Mitte (2D), bis (ms), MeshInstance3D ode
 var schild_bis := 0                  # ms: bis dahin Notschild
 var schild_bereit_ab := 0            # ms: ab dann kann der Notschild wieder auslösen
 var _blase: MeshInstance3D = null
-var _leben_vorher := -1.0            # 7.12. (B1): Leben des Anführers vor dem Treffer (nur mit Kit, für dessen Schild)
+var _leben_vorher := -1.0            # Leben des Anführers vor dem Treffer (nur mit Kit, für dessen Schild)
 
 
 func _init(e: EgoModus) -> void:
@@ -67,7 +67,7 @@ func schaden_faktor(pos: Vector2) -> float:
 ## Kommandant.nimm_schaden, nach dem Abzug: Notschild auslösen?
 func nach_treffer(k: Kommandant) -> void:
 	if ego.kit != null and _leben_vorher >= 0.0:
-		ego.kit.nach_treffer(k, _leben_vorher - k.leben)   # 7.12. (B1): z. B. Schild der Sonde 7 fängt den Verlust ab
+		ego.kit.nach_treffer(k, _leben_vorher - k.leben)   # z. B. Schild der Sonde 7 fängt den Verlust ab
 		_leben_vorher = -1.0
 	var f := k.fortschritt
 	if f == null or not bool(f.brakk_wert("notschild", false)) or k.leben <= 0.0 or k.leben >= k.max_leben * NOTSCHILD_SCHWELLE:

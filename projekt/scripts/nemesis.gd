@@ -1,6 +1,6 @@
 class_name Nemesis
 extends Node
-## 22.11. (Paul): Nemesis-System für „Befehl 24“ (Brakk-Modus Rogue) – Eliten, die überleben und sich einen Namen verdienen.
+## Nemesis-System für „Befehl 24“ (Brakk-Modus Rogue) – Eliten, die überleben und sich einen Namen verdienen.
 ## Vorbild: das Nemesis-System aus Mittelerde: Mordors Schatten, in klein. Gilt nur in Befehl 24 (Kind von Order24).
 ##
 ## Teil 1+2 (22.11.):
@@ -17,7 +17,7 @@ extends Node
 ## Dienstgrad je Rang (Rang 0 = namenlos)
 const DIENSTGRADE: Array[String] = ["", "Gefreiter", "Hauptgefreiter", "Korporal", "Feldwebel"]
 
-## 22.11. (Paul: selbst erstellen) – 40 Eigennamen im Technoclan-Klang, kurz und hart, ein paar Werkstattwörter dabei.
+## Vorgabe Paul: selbst erstellen – 40 Eigennamen im Technoclan-Klang, kurz und hart, ein paar Werkstattwörter dabei.
 const EIGENNAMEN: Array[String] = [
 	"Vex", "Kord", "Taln", "Brix", "Oxa", "Zed", "Rusk", "Ferro", "Kalix", "Nox",
 	"Joss", "Volt", "Dekk", "Rho", "Pell", "Strax", "Ivo", "Tesk", "Morr", "Quill",
@@ -25,7 +25,7 @@ const EIGENNAMEN: Array[String] = [
 	"Tyr", "Mags", "Dross", "Kip", "Fenn", "Hask", "Bolzen", "Spule", "Ohm", "Diode",
 ]
 
-## 22.11. (Paul: selbst erstellen) – 20 Beinamen mit Auslöser. Zuerst die Tat (Bedingung der Beförderung) …
+## Vorgabe Paul: selbst erstellen – 20 Beinamen mit Auslöser. Zuerst die Tat (Bedingung der Beförderung) …
 const BEINAME_TAT := {
 	"zwei_begegnungen": "der Wiedergänger",   # zwei Begegnungen mit Brakk überlebt
 	"anteil": "Volltreffer",                  # ihm in einer Begegnung mehr als 25 % Leben genommen
@@ -53,7 +53,7 @@ const BEINAME_ZUSTAND := {
 	"knapp": "Haaresbreite",                  # bei der Beförderung fast tot (unter NEMESIS_KNAPP Leben)
 	"frueh": "Frühaufsteher",                 # schon vor der Jagd befördert (Flucht- oder Sabotagephase)
 }
-## 25.11. (Paul): Zusatztitel stehen neben dem Beinamen und ersetzen ihn nicht (eine Person kann mehrere tragen).
+## Zusatztitel stehen neben dem Beinamen und ersetzen ihn nicht (eine Person kann mehrere tragen).
 const TITEL_BEZWINGER := "Brakks Bezwinger"   # hat Brakk den letzten Treffer gegeben
 const TITEL_UNBELEHRBAR := "Unbelehrbar"      # nach NEMESIS_UNBELEHRBAR_AB Bergungen
 ## Bis zum 25.11. ersetzte dieser Beiname den alten – beim Laden wird daraus der Zusatztitel.
@@ -86,7 +86,7 @@ const TAT_STAERKE := {
 	"ladung": "sprengfest", "sprengung": "sprengfest", "sichtung": "verstaerkung", "letzter_treffer": "nerven", "garantie": "verstaerkung",
 }
 const TAT_SCHWAECHE := {"rest": "nerven_letzter", "sichtung": "nachtragend", "anteil": "nachtragend", "medkit": "nachladen"}
-## 26.11. (Paul): der Herausforderer – diesen Titel trägt immer nur einer (er führt im Hangar aufs Podest)
+## der Herausforderer – diesen Titel trägt immer nur einer (er führt im Hangar aufs Podest)
 const TITEL_HERAUSFORDERER := "Herausforderer"
 const TAT_TEXT := {
 	"zwei_begegnungen": "hat zwei Begegnungen mit Brakk überlebt",
@@ -119,10 +119,10 @@ var befoerderungen: Array = []      # dieses Laufs: je {"person": Dictionary, "g
 var feld_n := 0                     # Feldbeförderungen dieses Laufs (ohne letzten Treffer)
 var elitewellen := 0
 var erledigt_von: Dictionary = {}   # wer Brakk den letzten Treffer gab (Person; Deathscreen in Teil 7)
-var erledigt_info: Dictionary = {}  # 22.11. (Teil 7): Lage, Waffe, Begegnung, vorher namenlos/Rang
-var faehigkeiten: NemesisFaehigkeiten = null   # 22.11. (Teil 3): Fähigkeiten der Benannten
-var gewohnheiten: NemesisGewohnheiten = null   # 22.11. (Teil 4): abgeschaute Angewohnheiten
-var lernen: NemesisLernen = null               # 22.11. (Teil 5): Taktikwahl, Aufenthaltskarte, Spielstil
+var erledigt_info: Dictionary = {}  # Lage, Waffe, Begegnung, vorher namenlos/Rang
+var faehigkeiten: NemesisFaehigkeiten = null   # Fähigkeiten der Benannten
+var gewohnheiten: NemesisGewohnheiten = null   # abgeschaute Angewohnheiten
+var lernen: NemesisLernen = null               # Taktikwahl, Aufenthaltskarte, Spielstil
 var _datei_zaehler := {}            # aus nemesis.json: wie oft Brakk was tat (über Läufe)
 var _datei_gesehen := {}            # aus nemesis.json: schon erlebte Angewohnheiten (Lexikon)
 static var gesehen_lauf := {}       # in diesem Lauf erlebte Angewohnheiten (das Lexikon liest sie mit)
@@ -132,10 +132,10 @@ var _ladung_zeit := -99.0
 var _sichtungen := {}               # Trupp-Nr -> {"wer": Einheit, "bis": float}
 var _rueckzug := {}                 # Einheit-ID -> bis (Zeit)
 var _schilder := {}                 # Einheit-ID -> Label3D (Namensschild in der Ego-Sicht)
-var _beam_bilder := {}              # 25.11.: Einheit-ID -> Lichtsäule während der Bergung
+var _beam_bilder := {}              # Einheit-ID -> Lichtsäule während der Bergung
 var rauchreste := 0                 # Prüfung
 var _appell_gemeldet := false
-# 22.11. (Teil 6): über Läufe hinweg
+# über Läufe hinweg
 var erster_lauf := true             # noch keine nemesis.json mit den Drei vom Appell
 var versetzt: Array = []            # dieses Laufs von Neuen verdrängte Benannte
 var chronik_global: Array = []      # Ereignisse über alle Läufe (ausgeschaltet, versetzt)
@@ -147,19 +147,19 @@ var _gespeichert := false
 func einrichten(p_o24: Order24) -> void:
 	o24 = p_o24
 	spiel = o24.spiel
-	laden()   # 22.11. (Teil 6): die Benannten aus user://nemesis.json
+	laden()   # die Benannten aus user://nemesis.json
 	for p: Dictionary in personen:
 		p["lauf"] = _neuer_lauf(false)
 	_lauf_trupp_ziehen()
-	faehigkeiten = NemesisFaehigkeiten.new()   # 22.11. (Teil 3)
+	faehigkeiten = NemesisFaehigkeiten.new()
 	faehigkeiten.nem = self
 	add_child(faehigkeiten)
-	gewohnheiten = NemesisGewohnheiten.new()   # 22.11. (Teil 4)
+	gewohnheiten = NemesisGewohnheiten.new()
 	gewohnheiten.nem = self
 	gewohnheiten.zaehler = _datei_zaehler.duplicate()
 	gewohnheiten.gesehen = _datei_gesehen.duplicate()
 	add_child(gewohnheiten)
-	lernen = NemesisLernen.new()   # 22.11. (Teil 5)
+	lernen = NemesisLernen.new()
 	lernen.nem = self
 	add_child(lernen)
 
@@ -188,7 +188,7 @@ func neue_person(art: String, rang: int = 0, eigenname: String = "", beiname: St
 	return p
 
 
-## 25.11.: Look 0–9 für eine Person, die noch keinen hat – möglichst einen, den in `liste` noch keiner trägt. Ohne Zufall:
+## Look 0–9 für eine Person, die noch keinen hat – möglichst einen, den in `liste` noch keiner trägt. Ohne Zufall:
 ## dieselbe Liste ergibt dieselben Looks.
 static func look_geben(p: Dictionary, liste: Array) -> void:
 	var n := Werte.NEMESIS_LOOK_FARBEN.size()
@@ -268,7 +268,7 @@ func person_von(e: Einheit) -> Dictionary:
 	return p as Dictionary if p is Dictionary else {}
 
 
-## 26.11. (Paul): die Einheit, mit der Sonde 7 gerade selbst im Duell steht – sie hat keinen Datensatz und wird nie
+## die Einheit, mit der Sonde 7 gerade selbst im Duell steht – sie hat keinen Datensatz und wird nie
 ## befördert (sonst bekäme ein neuer Namenloser ihre Tat).
 func ist_sonde_einheit(e: Einheit) -> bool:
 	return e != null and o24 != null and o24.herausforderer != null and o24.herausforderer.ist_sonde() and o24.herausforderer.einheit == e
@@ -338,7 +338,7 @@ func appell(einheiten: Array) -> void:
 			p["appell"] = true
 			p["staerke"] = ["nerven", "zaeh", "sprengfest"][i]
 			p["schwaeche"] = ["nachtragend", "nachladen", "feuer"][i]
-			p["faehigkeit"] = ["unterdrueckung", "markierung", "sperrbrand"][i]   # 22.11. (Teil 3)
+			p["faehigkeit"] = ["unterdrueckung", "markierung", "sperrbrand"][i]
 			_chronik(p, "Beim Appell: hat auf Befehl 24 die Waffe auf Brakk gerichtet")
 		if i >= einheiten.size():
 			continue
@@ -393,7 +393,7 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 		aus.append(e)
 		var doppel := gewohnheiten.doppelgaenger(e, p, quellen[nr % quellen.size()]) if gewohnheiten != null else null
 		if doppel != null:
-			aus.append(doppel)   # 22.11. (Teil 4): Doppelgänger – flackert, kein Name
+			aus.append(doppel)   # Doppelgänger – flackert, kein Name
 		if str(p.get("staerke", "")) == "verstaerkung":
 			for j in 2:
 				aus.append(o24._neue_truppe("technogunner", quellen[nr % quellen.size()], 1))
@@ -406,12 +406,12 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 	for p: Dictionary in dabei:
 		if benannt(p):
 			namen_txt.append(voller_name(p))
-			_elite_tafel(p)   # 25.11.: je Benanntem eine Tafel, nacheinander
+			_elite_tafel(p)   # je Benanntem eine Tafel, nacheinander
 	print("NEMESIS Elitewelle %d: %d Personen (%s)" % [elitewellen, dabei.size(), ", ".join(namen_txt)])
 	return aus
 
 
-## 25.11. (Paul): Auftritt eines Benannten – Dienstgrad, Name und Beiname, darunter Truppenart und Fähigkeit, rechts
+## Auftritt eines Benannten – Dienstgrad, Name und Beiname, darunter Truppenart und Fähigkeit, rechts
 ## der Stand gegen Brakk.
 func _elite_tafel(p: Dictionary) -> void:
 	var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return NemesisFaehigkeiten.name_von(str(f))))
@@ -447,7 +447,7 @@ func _aus_trupp(e: Einheit) -> void:
 func einkleiden(e: Einheit, p: Dictionary) -> void:
 	_zuordnen(e, p)
 	if benannt(p) and str(p.get("faehigkeit", "")) == "":
-		p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), "", false)   # 22.11. (Teil 3): ältere Einträge ohne Fähigkeit
+		p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), "", false)   # ältere Einträge ohne Fähigkeit
 	var rang := int(p["rang"])
 	var leben_mal := 1.0 + Werte.NEMESIS_RANG_BONUS * rang
 	e.daten = e.daten.duplicate()
@@ -471,7 +471,7 @@ func einkleiden(e: Einheit, p: Dictionary) -> void:
 		e.set_meta("nemesis_umriss", umriss_farbe(p))
 	elif int(p.get("narbe", 0)) > 0:
 		e.set_meta("nemesis_umriss", umriss_farbe(p))
-	var ag := NemesisGewohnheiten.von_person(p)   # 22.11. (Teil 4)
+	var ag := NemesisGewohnheiten.von_person(p)
 	if ag.has("klettern"):
 		e.set_meta("wall_reichweite", Werte.NEMESIS_WALL_REICHWEITE)
 	if ag.has("fern"):
@@ -620,7 +620,7 @@ func _lage(e: Einheit) -> String:
 
 
 ## Brakk hat eine Einheit getroffen (Order24.treffer) – auch das gehört zur Begegnung.
-## 22.11. (Teil 5): Schaden, den die Einheit in der Begegnung genommen hat (für den Wert ihrer Taktik).
+## Schaden, den die Einheit in der Begegnung genommen hat (für den Wert ihrer Taktik).
 func erlitten(e: Einheit, menge: float) -> void:
 	if menge > 0.0 and is_instance_valid(e) and not e.kampfunfaehig:
 		var b := _beg(e)
@@ -630,11 +630,11 @@ func erlitten(e: Einheit, menge: float) -> void:
 func von_brakk(e: Einheit) -> void:
 	_beg(e)["zuletzt"] = zeit()
 	if lernen != null:
-		lernen.treffer_abstand(e)   # 26.11.: Brakks Lieblingsabstand
+		lernen.treffer_abstand(e)   # Brakks Lieblingsabstand
 	var p := person_von(e)
 	if benannt(p) and not bool((p["lauf"] as Dictionary).get("wiedersehen", false)):
 		(p["lauf"] as Dictionary)["wiedersehen"] = true
-		_wiedersehen(p)   # 22.11. (Teil 6): erster Treffer auf ihn in diesem Lauf
+		_wiedersehen(p)   # erster Treffer auf ihn in diesem Lauf
 
 
 ## Brakk ist gefallen – `id` gab den letzten Treffer: Beförderung (Rang 2) bzw. Rang +1 und „Brakks Bezwinger“.
@@ -644,9 +644,9 @@ func brakk_erledigt(id: int) -> void:
 		return
 	var e := o as Einheit
 	if ist_sonde_einheit(e):
-		return   # 26.11. (Paul): Sonde 7 – der Herausforderer trägt sie in brakk_faellt ein
+		return   # Sonde 7 – der Herausforderer trägt sie in brakk_faellt ein
 	var p := person_von(e)
-	# 22.11. (Teil 7): für den Deathscreen – wie, womit, die wievielte Begegnung, vorher namenlos?
+	# für den Deathscreen – wie, womit, die wievielte Begegnung, vorher namenlos?
 	erledigt_info = {"lage": _lage(e), "art": art_von(e), "namenlos": not benannt(p), "rang_vorher": int(p.get("rang", 0)),
 		"begegnung": int(p.get("begegnungen", 0)) + 1, "faehigkeit": faehigkeiten.letzte_von(e) if faehigkeiten != null else "", "gewohnheit": gewohnheiten.womit(e) if gewohnheiten != null else "", "taktik": lernen.taktik_von(e) if lernen != null else ""}
 	if benannt(p):
@@ -671,13 +671,13 @@ func brakk_erledigt(id: int) -> void:
 func medkit() -> void:
 	_medkit_zeit = zeit()
 	if gewohnheiten != null:
-		gewohnheiten.zaehle("medkit")   # 22.11. (Teil 4)
+		gewohnheiten.zaehle("medkit")
 
 
 func ladung() -> void:
 	_ladung_zeit = zeit()
 	if gewohnheiten != null:
-		gewohnheiten.zaehle("sprengen")   # 22.11. (Teil 4)
+		gewohnheiten.zaehle("sprengen")
 
 
 static var _schild_tex: Texture2D = null
@@ -719,7 +719,7 @@ func sprengung_ueberlebt(e: Einheit) -> void:
 ## Eliten schießen genauer (Anteil der Streuung).
 func genau(e: Einheit) -> float:
 	var g := Werte.NEMESIS_GENAU if not person_von(e).is_empty() or bool(e.daten.get("elite", false)) else 1.0
-	return g * (o24.taktik.streuung(e) if o24 != null and o24.taktik != null else 1.0)   # 26.11.: im Gehen etwas ungenauer
+	return g * (o24.taktik.streuung(e) if o24 != null and o24.taktik != null else 1.0)   # im Gehen etwas ungenauer
 
 
 # ------------------------------------------------------------------ Feldbeförderung
@@ -743,9 +743,9 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 	(p["lauf"] as Dictionary)["wiedersehen"] = true   # wer gerade befördert wurde, braucht keine Wiedersehens-Zeile
 	p["name"] = _eigenname()
 	p["beiname"] = _beiname(grund, lage, e)
-	p["tat"] = grund   # 25.11.: die Tat wird gemerkt (für spätere Titel und die Anzeige)
+	p["tat"] = grund   # die Tat wird gemerkt (für spätere Titel und die Anzeige)
 	_staerke_schwaeche(p, grund)
-	p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), lage if lage != "" else str(_lauf_von(e)["kontext"]), o24.in_deckung)   # 22.11. (Teil 3): passend zur Tat
+	p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), lage if lage != "" else str(_lauf_von(e)["kontext"]), o24.in_deckung)   # passend zur Tat
 	if not letzter:
 		feld_n += 1
 	befoerderungen.append({"person": p, "grund": grund, "zeit": zeit()})
@@ -765,7 +765,7 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 	if letzter:
 		_sonde(ruf)   # Brakk ist gefallen: die Beförderung zeigt der Deathscreen
 	else:
-		# 25.11. (Paul): sichtbar – Zeitlupe, Tafel mit der Tat, leuchtender Rangwinkel; Sonde 7 erst nach der Tafel
+		# sichtbar – Zeitlupe, Tafel mit der Tat, leuchtender Rangwinkel; Sonde 7 erst nach der Tafel
 		o24.tafeln.zeige({"art": "befoerderung", "titel": tr("Feldbeförderung: %s") % nm, "zeilen": [tat_satz(str(p["name"]), grund)],
 			"farbe": Werte.NEMESIS_UMRISS, "sek": Werte.NEMESIS_BEFOERDERUNG_SEK, "pause": 0.4, "danach": _sonde.bind(ruf)})
 		if spiel.ego != null:
@@ -994,22 +994,22 @@ func rettet(e: Einheit) -> bool:
 	(p["lauf"] as Dictionary)["bergungen"] = int((p["lauf"] as Dictionary).get("bergungen", 0)) + 1
 	var bil: Dictionary = p["bilanz"]
 	bil["brakk"] = int(bil["brakk"]) + 1
-	_beg(e)["erlitten"] = e.max_leben   # 22.11. (Teil 5): kampfunfähig = das ganze Leben verloren (für die Taktik)
+	_beg(e)["erlitten"] = e.max_leben   # kampfunfähig = das ganze Leben verloren (für die Taktik)
 	_begegnung_ende(e, false)
 	if benannt(p) and int(p["bergungen"]) >= Werte.NEMESIS_UNBELEHRBAR_AB and not hat_titel(p, TITEL_UNBELEHRBAR):
 		titel_geben(p, TITEL_UNBELEHRBAR)
 		_chronik(p, "%d. Bergung – Zusatztitel „%s“" % [int(p["bergungen"]), TITEL_UNBELEHRBAR])
 	_chronik(p, "von Brakk kampfunfähig geschossen (Bergung %d)" % int(p["bergungen"]))
 	if gewohnheiten != null:
-		gewohnheiten.abschauen(p, "kampfunfähig geschossen")   # 22.11. (Teil 4): kommt mit dem zurück, womit Brakk ihn besiegt hat
-	if benannt(p) and not (o24.herausforderer != null and o24.herausforderer.ist_er(e)):   # 25.11. (Paul): kurze Tafel statt der Meldungszeile; der Herausforderer hat eine eigene
+		gewohnheiten.abschauen(p, "kampfunfähig geschossen")   # kommt mit dem zurück, womit Brakk ihn besiegt hat
+	if benannt(p) and not (o24.herausforderer != null and o24.herausforderer.ist_er(e)):   # kurze Tafel statt der Meldungszeile; der Herausforderer hat eine eigene
 		o24.tafeln.zeige({"art": "vertrieben", "titel": tr("%s vertrieben (%d.)") % [voller_name(p), int(p["bergungen"])], "zeilen": [],
 			"farbe": Color("7fe0ff"), "sek": Werte.NEMESIS_VERTRIEBEN_TAFEL_SEK, "pause": 0.2})
 	kampfunfaehig.append({"einheit": e, "person": p, "bis": zeit() + Werte.NEMESIS_BERGUNG_SEK, "groesse": e._sprite.scale})
 	return true
 
 
-## 25.11. (Paul): der Vorlauf der Bergung – Lichtsäule von unten, die Figur hebt ab und schrumpft. Solange Brakk [E]
+## der Vorlauf der Bergung – Lichtsäule von unten, die Figur hebt ab und schrumpft. Solange Brakk [E]
 ## hält, wartet der Beam: die Figur bleibt unten.
 func _beam_pflegen() -> void:
 	var hd: HdAnsicht = spiel.hd if spiel != null else null
@@ -1068,7 +1068,7 @@ func _rauchrest(pos: Vector2) -> void:
 	rauchreste += 1
 
 
-## 25.11.: kampfunfähige Benannte für den Hinweis neben der Figur (ohne den, neben dem Brakk gerade steht).
+## kampfunfähige Benannte für den Hinweis neben der Figur (ohne den, neben dem Brakk gerade steht).
 func bergung_hinweise() -> Array:
 	var nah: Dictionary = _halten["eintrag"] if not _halten.is_empty() else _ausschalten_ziel()
 	var aus: Array = []
@@ -1093,7 +1093,7 @@ func _wegbeamen(e: Einheit, beam: bool = true) -> void:
 	if beam:
 		spiel.effekte.flaeche(pos, Werte.ZELLE * 0.6, Order24.TECHNO_FARBE)
 		Ton.am_ort(spiel, Befehl24Objekte.beam_klang(), pos)   # H6: Klang-Hook „beamen“ (bis die Datei da ist: tc-arc)
-		_rauchrest(pos)   # 25.11. (Paul)
+		_rauchrest(pos)
 	_aus_trupp(e)
 	var id := e.get_instance_id()
 	var p := person_von(e)
@@ -1128,7 +1128,7 @@ func marschziel(e: Einheit) -> Vector2i:
 	var um: Dictionary = faehigkeiten.umstellen.get(id, {}) if faehigkeiten != null else {}
 	if not um.is_empty():
 		if zeit() < float(um["bis"]) and hier != (um["ziel"] as Vector2i):
-			return o24._erreichbar_nahe(um["ziel"] as Vector2i, hier)   # 22.11. (Teil 3): Markierung – Stellungswechsel
+			return o24._erreichbar_nahe(um["ziel"] as Vector2i, hier)   # Markierung – Stellungswechsel
 		faehigkeiten.umstellen.erase(id)
 	match str(p.get("schwaeche", "")):
 		"feuer":
@@ -1163,10 +1163,10 @@ func marschziel(e: Einheit) -> Vector2i:
 				p["staerke_bekannt"] = true
 			else:
 				_rueckzug[id] = zeit() + Werte.NEMESIS_RUECKZUG_SEK
-	var gz := gewohnheiten.marschziel(e) if gewohnheiten != null else Karte.KEINE   # 22.11. (Teil 4)
+	var gz := gewohnheiten.marschziel(e) if gewohnheiten != null else Karte.KEINE
 	if gz != Karte.KEINE:
 		return gz
-	return lernen.marschziel(e) if lernen != null else Karte.KEINE   # 22.11. (Teil 5): Taktik, Fabrikwache, Formation
+	return lernen.marschziel(e) if lernen != null else Karte.KEINE   # Taktik, Fabrikwache, Formation
 
 
 ## Eine Schwäche zeigt sich – sieht Brakk es (nah genug, freie Sicht), steht sie ab jetzt auf der Tafel.
@@ -1188,12 +1188,12 @@ func _physics_process(_takt: float) -> void:
 	if o24 == null or not o24.laeuft or o24.vorbei:
 		return
 	var t := zeit()
-	_halten_weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)   # 22.11. (Teil 6): [E] am Kampfunfähigen – der Beam wartet; 22.11.: sim_schritt(), im Brakk-Mode doppelt so lange Schritte
+	_halten_weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)   # [E] am Kampfunfähigen – der Beam wartet; 22.11.: sim_schritt(), im Brakk-Mode doppelt so lange Schritte
 	if gewohnheiten != null:
-		gewohnheiten.weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)   # 22.11. (Teil 4)
+		gewohnheiten.weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)
 		gesehen_lauf = gewohnheiten.gesehen
 	if lernen != null:
-		lernen.weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)   # 22.11. (Teil 5): Aufenthaltskarte, Spielstil
+		lernen.weiter(Werte.sim_schritt() / Werte.BRAKK_TEMPO)   # Aufenthaltskarte, Spielstil
 	# Bergung nach NEMESIS_BERGUNG_SEK
 	for k: Dictionary in kampfunfaehig.duplicate():
 		var e: Variant = k["einheit"]
@@ -1227,11 +1227,11 @@ func _begegnung_ende(e: Einheit, ueberlebt: bool) -> void:
 		var pl: Dictionary = p["lauf"]
 		pl["begegnungen"] = int(pl["begegnungen"]) + 1
 		if lernen != null:
-			lernen.begegnung_ende(e, p, b)   # 22.11. (Teil 5): Wert der Taktik nachführen, nächste wählen
+			lernen.begegnung_ende(e, p, b)   # Wert der Taktik nachführen, nächste wählen
 	if not ueberlebt:
 		return
 	if benannt(p) and gewohnheiten != null and e.leben < e.max_leben * Werte.NEMESIS_KNAPP_VERTRIEBEN:
-		gewohnheiten.abschauen(p, "knapp vertrieben")   # 22.11. (Teil 4)
+		gewohnheiten.abschauen(p, "knapp vertrieben")
 	var l := _lauf_von(e)
 	l["ueberlebt"] = int(l["ueberlebt"]) + 1
 	var nr := int(b["trupp"])
@@ -1246,7 +1246,7 @@ func _begegnung_ende(e: Einheit, ueberlebt: bool) -> void:
 
 ## Lauf vorbei: Rang +1 für mehr als NEMESIS_LAUF_ANTEIL eines Lebensbalkens oder einen Lauf ohne Bergung (höchstens ein
 ## Rang je Lauf, Deckel NEMESIS_RANG_MAX). Namenlose dieses Laufs fallen aus der Liste.
-## 22.11. (Teil 6): danach verdrängen Neue bei voller Liste den mit der schlechtesten Bilanz, und die Liste wird
+## danach verdrängen Neue bei voller Liste den mit der schlechtesten Bilanz, und die Liste wird
 ## gespeichert. `abbruch` (Partie verlassen): kein Rangaufstieg, gespeichert wird trotzdem.
 func lauf_ende(abbruch: bool = false) -> void:
 	if _gespeichert:
@@ -1272,7 +1272,7 @@ func lauf_ende(abbruch: bool = false) -> void:
 			_chronik(p, "Rang %d: %s" % [int(p["rang"]), grund])
 	personen = personen.filter(func(p: Dictionary) -> bool: return benannt(p))
 	if gewohnheiten != null:
-		gewohnheiten.lauf_ende()   # 22.11. (Teil 4): wer keine hat, übernimmt Brakks häufigste
+		gewohnheiten.lauf_ende()   # wer keine hat, übernimmt Brakks häufigste
 	_verdraengen()
 	speichern()
 
@@ -1280,7 +1280,7 @@ func lauf_ende(abbruch: bool = false) -> void:
 ## Volle Liste: der Benannte mit der schlechtesten Bilanz (seine Siege minus Bergungen; dann niedrigerer Rang) wird
 ## „versetzt“ – Neue dieses Laufs sind davor geschützt, solange es Alte gibt.
 func _verdraengen() -> void:
-	var neue := personen.filter(func(p: Dictionary) -> bool: return bool((p.get("lauf", {}) as Dictionary).get("neu", false)))   # 25.11.: wer nachrückt
+	var neue := personen.filter(func(p: Dictionary) -> bool: return bool((p.get("lauf", {}) as Dictionary).get("neu", false)))   # wer nachrückt
 	var nachgerueckt := 0
 	while personen.size() > Werte.NEMESIS_LISTE_MAX:
 		var alte :=personen.filter(func(p: Dictionary) -> bool: return not bool((p.get("lauf", {}) as Dictionary).get("neu", false)))
@@ -1314,7 +1314,7 @@ static func _guete(p: Dictionary) -> float:
 
 const VERSION := 1
 static var datei := "user://nemesis.json"   # Tests setzen eine eigene Datei
-var nur_arena := false              # 27.11. (Paul): Partie der Bossarena – schreibt nemesis.json nie, auch nicht beim Verlassen (der Hangar bleibt)
+var nur_arena := false              # Partie der Bossarena – schreibt nemesis.json nie, auch nicht beim Verlassen (der Hangar bleibt)
 ## gespeicherte Felder je Person und ihr Standard (fehlt ein Feld in einer alten Datei, gilt der Standard)
 const FELDER := {
 	"id": 0, "art": "technogunner", "rang": 1, "name": "?", "beiname": "", "titel": [], "tat": "", "faehigkeit": "", "angewohnheit": "",
@@ -1459,14 +1459,14 @@ static func gesehen_gesamt() -> Dictionary:
 	return aus
 
 
-## 25.11.: das Bild einer Person für die Chronik – damit der Hangar Versetzte und Ausgeschaltete noch zeigen kann.
+## das Bild einer Person für die Chronik – damit der Hangar Versetzte und Ausgeschaltete noch zeigen kann.
 static func abbild(p: Dictionary) -> Dictionary:
 	return {"name": str(p.get("name", "")), "beiname": str(p.get("beiname", "")), "rang": int(p.get("rang", 1)), "art": str(p.get("art", "")),
 		"look": int(p.get("look", -1)), "titel": (p.get("titel", []) as Array).duplicate() if p.get("titel", []) is Array else []}
 
 
 ## Versetzte und Ausgeschaltete aller Läufe, die neuesten zuerst: je {"was", "datum", "person"}. Einträge von vor dem
-## 25.11. bestehen nur aus einem Satz – dann ist nur der Name bekannt (person["bekannt"] = false).
+## bestehen nur aus einem Satz – dann ist nur der Name bekannt (person["bekannt"] = false).
 static func ehemalige() -> Array:
 	var d := _datei_lesen()
 	var liste: Array = d.get("chronik", []) as Array if d.get("chronik", []) is Array else []
@@ -1607,7 +1607,7 @@ func _ausschalten_ziel() -> Dictionary:
 
 
 func halte_zeit(_p: Dictionary) -> float:
-	return Werte.NEMESIS_HALTEN   # 25.11. (Paul): bei jedem Rang gleich
+	return Werte.NEMESIS_HALTEN   # bei jedem Rang gleich
 
 
 ## Halten läuft: Brakk muss dranbleiben; der Beam wartet so lange. Voll → endgültig ausgeschaltet.
@@ -1638,7 +1638,7 @@ func ausschalten_hinweis() -> Dictionary:
 		"farbe": umriss_farbe(p), "anteil": float(_halten["t"]) / halte_zeit(p) if not _halten.is_empty() else -1.0}
 
 
-## 25.11. (Paul): Beute fürs endgültige Ausschalten – Gold, eine Sprengladung ins Gepäck (bis spreng_max; im
+## Beute fürs endgültige Ausschalten – Gold, eine Sprengladung ins Gepäck (bis spreng_max; im
 ## Überläufer-Verlauf gibt es keine) und Erfahrung. Kein Ring mehr.
 func _belohnung() -> String:
 	var beute := o24.gold(Werte.NEMESIS_BEUTE_GOLD)   # F4 (26.11., Paul): gold_faktor
@@ -1681,7 +1681,7 @@ func ausschalten(k: Dictionary) -> void:
 
 
 ## Ring als Beute – passend zu seiner Truppenart: neuer Ring (Finger frei) oder eine Stufe mehr; sonst Gold.
-## 25.11. (Paul): in Befehl 24 ungenutzt, bleibt für später.
+## in Befehl 24 ungenutzt, bleibt für später.
 func _beute(art: String) -> String:
 	var kd: Kommandant = spiel.kommandant
 	if kd == null or kd.fortschritt == null:
@@ -1749,7 +1749,7 @@ const TOD_ZEILEN := {
 		"Die Beförderung widme ich Ihnen, Kommandant.",
 		"Ein Name. Endlich. Danke für die Hilfe.",
 	],
-	"sonde": [   # 26.11. (Paul): Sonde 7 selbst hat Brakk im Duell erledigt
+	"sonde": [   # Sonde 7 selbst hat Brakk im Duell erledigt
 		"Befehl 24 gilt auch für Sie, Kommandant. Ich habe ihn nur selbst ausgeführt.",
 		"Ich habe Ihnen jeden Weg angesagt. Diesen hier habe ich Ihnen verschwiegen.",
 		"Kein Soldat, keine Kartei, kein Name an der Wand. Nur ich, Kommandant.",
@@ -1789,7 +1789,7 @@ func tod_bericht() -> Dictionary:
 		"duell": bool(i.get("duell", false)),
 		"aufstieg": "" if bool(i.get("namenlos", false)) or int(p["rang"]) <= int(i.get("rang_vorher", 0)) else "Aufstieg: %s → %s" % [DIENSTGRADE[int(i.get("rang_vorher", 0))], dienstgrad(p)],
 	}
-	if bool(p.get("sonde", false)):   # 26.11. (Paul): Sonde 7 selbst – kein Soldat, kein Dienstgrad, nichts gespeichert
+	if bool(p.get("sonde", false)):   # Sonde 7 selbst – kein Soldat, kein Dienstgrad, nichts gespeichert
 		aus["art"] = TITEL_KOMMANDANTIN
 		aus["dienstgrad"] = "–"
 		aus["bilanz"] = "Stand 1 : 0 für sie"
@@ -1812,7 +1812,7 @@ func lauf_liste() -> Array:
 	for p: Dictionary in ausgeschaltet:
 		aus.append([name_mit_titel(p), "ausgeschaltet", ""])
 	for p: Dictionary in versetzt:
-		aus.append([name_mit_titel(p), "versetzt", str(p.get("nachfolger", ""))])   # 22.11. (Teil 6): von einem Neuen verdrängt
+		aus.append([name_mit_titel(p), "versetzt", str(p.get("nachfolger", ""))])   # von einem Neuen verdrängt
 	return aus
 
 
@@ -1852,7 +1852,7 @@ func _exit_tree() -> void:
 
 
 ## Namensschilder in der Ego-Sicht (rein optisch, im Bildtakt).
-## 22.11. (Paul: „die Namen sind zu groß“, sie überlappten zu Textbrei): kleiner; nah (NEMESIS_SCHILD_NAH) Dienstgrad +
+## Vorgabe Paul: „die Namen sind zu groß“, sie überlappten zu Textbrei – kleiner; nah (NEMESIS_SCHILD_NAH) Dienstgrad +
 ## Name und darunter der Beiname (und Titel), weiter weg nur der Eigenname, ab NEMESIS_SCHILD_FERN nichts. Eine
 ## laufende Fähigkeit wird immer angesagt. Stehen Benannte dicht beieinander, rücken ihre Schilder in der Höhe auseinander.
 func _process(_delta: float) -> void:
@@ -1886,7 +1886,7 @@ func _process(_delta: float) -> void:
 			if not benannt(p) or not is_instance_valid(e) or not (e as Einheit).is_visible_in_tree():
 				continue
 			var u := e as Einheit
-			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # 22.11. (Teil 4): Frontschild immer zur Blickrichtung
+			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # Frontschild immer zur Blickrichtung
 			if fs != null:
 				fs.offset.x = -12.0 if u._sprite.flip_h else 6.0
 			var d := u.position.distance_to(k.position) / Werte.ZELLE if k != null else 0.0
@@ -1913,13 +1913,13 @@ func _process(_delta: float) -> void:
 				if str(p["beiname"]) != "":
 					text += "\n‚%s‘" % str(p["beiname"])
 					if titel_text(p) != "":
-						text += " · " + titel_text(p)   # 25.11.: Zusatztitel neben dem Beinamen
+						text += " · " + titel_text(p)   # Zusatztitel neben dem Beinamen
 				elif titel_text(p) != "":
 					text += "\n" + titel_text(p)
 			elif d <= Werte.NEMESIS_SCHILD_FERN:
 				text = str(p["name"])
 			if ansage != "":
-				text += ("\n" if text != "" else "") + ansage   # 22.11. (Teil 3): Fähigkeit angekündigt bzw. läuft
+				text += ("\n" if text != "" else "") + ansage   # Fähigkeit angekündigt bzw. läuft
 			if schild.text != text:
 				schild.text = text
 			schild.modulate = umriss_farbe(p).lightened(0.25)

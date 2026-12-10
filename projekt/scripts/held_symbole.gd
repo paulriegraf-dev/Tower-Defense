@@ -1,6 +1,6 @@
 class_name HeldSymbole
 extends RefCounted
-## 7.12. (Block B1, Paul): Fähigkeitssymbole von Sonde 7 und Irrtürmer – Satz „eckig“ wie BrakkSymbole (Sechseckrahmen,
+## Fähigkeitssymbole von Sonde 7 und Irrtürmer – Satz „eckig“ wie BrakkSymbole (Sechseckrahmen,
 ## 32×32). Bild: `assets/neu/ego/g/symbole_helden.png`, 22 Felder in der Reihenfolge von ARTEN. Zuordnung über den
 ## Aktionsnamen der Belegung (Werte.ANFUEHRER_EGO) in ZU; gemeinsame Aktionen (Rolle, Sprung, Treppe, Ringfeld) nehmen
 ## Brakks Symbole. Dazu je Aktion eine 13×12-Glyphe im Holo-Stil wie BrakkSymbole.GLYPHEN (kleine Leiste an der Hand,
@@ -10,7 +10,7 @@ const PFAD := "res://assets/neu/ego/g/symbole_helden.png"
 const ZELLE := 32
 const ARTEN := ["s_mp", "s_laser", "s_teleport", "s_schild", "s_schrot", "s_sondengewehr", "s_luftschlag", "s_schub",
 	"s_schweben", "s_granatwerfer", "s_heilpuls", "i_fingerpistole", "i_hack", "i_ueberladen", "i_cockpit", "i_holotor",
-	"i_hierher", "i_pliplop_rufen", "i_grosser_plop", "s_schildpistole", "i_verbund", "i_pliplop"]   # 8.12.: Feld 20 Schild + Pistole, 21 Verbund, 22 PliPlop (Feld 7 Luftschlag neu)
+	"i_hierher", "i_pliplop_rufen", "i_grosser_plop", "s_schildpistole", "i_verbund", "i_pliplop"]   # Feld 20 Schild + Pistole, 21 Verbund, 22 PliPlop (Feld 7 Luftschlag neu)
 ## Aktion -> Feld (Aufsatz [R] nimmt bis B3 schon das Cockpit-Symbol: das Cockpit ersetzt ihn auf derselben Taste).
 const ZU := {
 	"hand_links": "s_mp", "hand_rechts": "s_laser", "teleport": "s_teleport", "schild": "s_schild", "schrot": "s_schrot",
@@ -87,7 +87,7 @@ const GLYPHEN := {
 	"sondengewehr": [".............", "...####......", "...####......", "#############", "#############", ".###..#......",
 		".##...#......", "##...........", "##...........", ".............", "......+++++++", "............."],
 	"schildpistole": ["#####........", "#+++#........", "#+++#...####.", "#+++#..#####.", "#+++#...##...", ".#+#....##...",
-		"..#.....#....", ".............", ".............", ".............", "......+++++++", "............."],   # 8.12.: Schild und Pistole
+		"..#.....#....", ".............", ".............", ".............", "......+++++++", "............."],   # Schild und Pistole
 	"luftschlag": ["......#......", "......#......", "#############", "..#########..", "......#......", ".....###.....",
 		".............", "..+...+...+..", "..#...#...#..", "..#...#...#..", ".............", "............."],
 	"schub": [".............", "..#....#.....", "...#....#....", "....#....#...", ".....#....#..", "......#....#.",
@@ -103,7 +103,7 @@ const GLYPHEN := {
 	"cockpit": ["....####.....", "...######....", "...######+++.", "...######....", "....####.....", "...######....",
 		"..########...", "..##....##...", ".##......##..", "##........##.", ".............", "............."],
 	"holotor": ["##.........##", "##+++++++++##", "##+.+.+.+.+##", "##.+.+.+.+.##", "##+.+.+.+.+##", "##.+.+.+.+.##",
-		"##+.+.+.+.+##", "##.+.+.+.+.##", "##+++++++++##", "##.........##", "##.........##", "#############"],   # 9.12.: Holotor statt Ringtausch
+		"##+.+.+.+.+##", "##.+.+.+.+.##", "##+++++++++##", "##.........##", "##.........##", "#############"],   # Holotor statt Ringtausch
 	"hierher": ["....#####....", "...#######...", "..###...###..", "..###...###..", "...#######...", "....#####....",
 		".....###.....", "......#......", ".............", "...+++++++...", ".............", "............."],
 }

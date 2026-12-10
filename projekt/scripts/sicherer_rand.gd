@@ -1,5 +1,5 @@
 class_name SichererRand
-## 19.11.: Sichere Ränder (iPhone im Querformat: Notch seitlich, Home-Balken unten). Die Web-App läuft mit
+## Sichere Ränder (iPhone im Querformat: Notch seitlich, Home-Balken unten). Die Web-App läuft mit
 ## viewport-fit=cover bis an den Rand; HUD, Ego-Oberfläche, Touch-Knöpfe und Startmenü werden in die sichere Fläche
 ## eingepasst (gleichmäßig etwas kleiner, mittig). Am PC sind alle Ränder 0 – dort ändert sich nichts.
 ## Gerechnet wird in der festen Spielfläche 1280×720 (stretch canvas_items, aspect keep): Was in die schwarzen Balken
@@ -20,7 +20,7 @@ static func raender() -> Vector4:
 	if n == _bild:
 		return _raender
 	_bild = n
-	var ms := Time.get_ticks_msec()   # 2.12. (Block R): Umgebung und Fenstergröße höchstens fünfmal je Sekunde fragen (~0,07 ms je Aufruf)
+	var ms := Time.get_ticks_msec()   # Umgebung und Fenstergröße höchstens fünfmal je Sekunde fragen (~0,07 ms je Aufruf)
 	if ms < _wieder_ms:
 		return _raender
 	_wieder_ms = ms + 200

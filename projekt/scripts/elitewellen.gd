@@ -1,6 +1,6 @@
 class_name EliteWellen
 extends Node
-## 9.12. (Paul): Elitewellen – wählbar als Herausforderung „elitewellen“ (Werte.HERAUSFORDERUNGEN).
+## Elitewellen – wählbar als Herausforderung „elitewellen“ (Werte.HERAUSFORDERUNGEN).
 ## Vier Akte (R3–6, 7–10, 11–14, 15–18) mit je einer Elite-Gegnerart, gezogen Akt für Akt aus Pools (Werte.ELITE_POOLS),
 ## kein Typ zweimal. Die feste Welle v2 bleibt die Grundlage, der Akt legt sich darüber:
 ##   1. alle Gegner des Akt-Typs bekommen das Special (Runden 1–3 immer; in der Boss-Runde, bis der Boss fällt),
@@ -489,7 +489,7 @@ func _spawne_boss() -> void:
 	boss = g
 	var info: Dictionary = Werte.ELITE_AKTE.get(_boss_typ, {})
 	spiel.melde("%s greift an – kommt er durch, ist die Partie verloren!" % str(info.get("boss", _boss_typ)), 5.0)
-	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")   # 9.12. (Paul): eigener Boss-Klang
+	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")   # eigener Boss-Klang
 
 
 ## Der Boss ist gefallen: Special erlischt für den Rest der Runde.
@@ -1059,10 +1059,10 @@ func _ansagen(runde: int) -> void:
 	var p := maxi(1, akt_von(runde))
 	if boss_runde(runde):
 		spiel._einblendung.banner("BOSS: %s" % str(info["boss"]).to_upper(), str(info["boss_text"]) + " Kommt er durch, ist die Partie verloren.", Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
-		Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # 9.12. (Paul): Ansage mit Vorlauf, eigener Klang
+		Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 	else:
 		spiel._einblendung.banner("AKT %d: %s" % [p, str(info["name"]).to_upper()], "%s – %s" % [info["special_name"], info["special_text"]], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
-		Ton.spiele(spiel, "elite_ankuendigung", -2.0, 0.0, "boss_auftritt")   # 9.12. (Paul): Ansage mit Vorlauf, eigener Klang
+		Ton.spiele(spiel, "elite_ankuendigung", -2.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 
 
 ## Text für die Ansage der Bauphase (HUD „Neu“): Akt, Special, Variante bzw. Boss.

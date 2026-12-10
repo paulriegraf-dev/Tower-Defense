@@ -11,7 +11,7 @@ const N4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Ve
 static func _denke_dazu(k: Karte, dazu: Array) -> void:
 	var a := k._astar_gegner["hund"] as AStarGrid2D
 	for z: Vector2i in dazu:
-		if k.in_karte(z):   # 29.11.: Felder außerhalb der Karte kennt die Wegsuche nicht („Point (19,-1) out of bounds“)
+		if k.in_karte(z):   # Felder außerhalb der Karte kennt die Wegsuche nicht („Point (19,-1) out of bounds“)
 			a.set_point_weight_scale(z, k._gewicht("hund", Karte.WALL))
 
 

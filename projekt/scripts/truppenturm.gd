@@ -1,6 +1,6 @@
 class_name Truppenturm
 extends Node2D
-## 7.12. (Paul 7.12., Block I2): Truppenturm im Normalmodus (Irrtürmer; auch Sandbox und Phantom-Verteidigung).
+## Truppenturm im Normalmodus (Irrtürmer; auch Sandbox und Phantom-Verteidigung).
 ## Kindknoten von main.gd (`spiel.truppenturm`), main ruft je Kampftakt `tick`, am Rundenende `runde_ende`.
 ## Im Brakk-Mode und in Befehl 24 bleibt alles beim alten Werkschutz (turmfeuer.gd `_truppenturm`).
 ##   - Besatzung: „gunner“ Technogunner (Stufe 1: 1, Stufe 2: 2, Kaserne: 5) und „pilot“ 1 Pilot (kämpft nicht).
@@ -50,7 +50,7 @@ func _neu() -> Dictionary:
 	return {"drin": 0, "einheiten": [], "timer": 0.0, "ruhe": 0.0, "schuss": 0.0,
 		"pilot": "drin", "pilot_e": null, "pilot_timer": 0.0, "pilot_weg": [], "pilot_i": 0, "rep": Karte.KEINE, "rep_zeit": 0.0, "pilot_suche": 0.0,
 		"koloss": null, "k": "", "k_weg": [], "k_i": 0, "k_ziel": Karte.KEINE, "k_ruhe": 0.0,
-		"anim": "", "anim_t": 0.0, "anim_von": Vector2.ZERO, "anim_nach": Vector2.ZERO}   # 8.12.: Verwandlung raus/rein
+		"anim": "", "anim_t": 0.0, "anim_von": Vector2.ZERO, "anim_nach": Vector2.ZERO}   # Verwandlung raus/rein
 
 
 ## Plätze für Technogunner (= Läufe) im Turm auf `z`.
@@ -246,9 +246,9 @@ func _salve(z: Vector2i, w: Dictionary, delta: float, von: Vector2, von_wall: Ve
 		(spiel.turmbilder[z] as TurmBild).feuert((ziele[0] as Gegner).position)
 	elif von_wall == Karte.KEINE and tuerme.has(z) and _lebt(tuerme[z]["koloss"]) and _koloss_blatt():
 		var kk: Einheit = tuerme[z]["koloss"]
-		kk._sprite.angriff(0.3)   # 8.12.: Rückstoßbilder des Wandelturms
+		kk._sprite.angriff(0.3)   # Rückstoßbilder des Wandelturms
 		kk._sprite.flip_h = (ziele[0] as Gegner).position.x < kk.position.x
-	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # 9.12. (Paul): neuer Geschützklang
+	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # neuer Geschützklang
 	var farbe := Color(Werte.TURMARTEN["truppen"]["farbe"])
 	for i in laeufe:
 		var g: Gegner = ziele[i % ziele.size()]
@@ -285,7 +285,7 @@ func _ziele(von: Vector2, weite: float, von_wall: Vector2i) -> Array:
 # ---------------------------------------------------------------- Werkstatt-Pilot
 
 ## Kauf des Ausbaus „Werkstatt-Pilot“ (Turmmenü). Einmal je Turm, ab Stufe 1, nur zwischen den Wellen.
-## 8.12. (Paul): Werkstatt-Stufe des Turms (0 = keine, 1..3).
+## Werkstatt-Stufe des Turms (0 = keine, 1..3).
 func werkstatt_stufe(z: Vector2i) -> int:
 	if not karte.turm_werkstatt.has(z):
 		return 0
@@ -437,7 +437,7 @@ func _heim(w: Dictionary) -> Vector2i:
 	return Karte.KEINE
 
 
-## 8.12. (Paul): Werkstatt 3 „Überholung“ – der reparierte bzw. geheilte Turm feuert eine Weile schneller.
+## Werkstatt 3 „Überholung“ – der reparierte bzw. geheilte Turm feuert eine Weile schneller.
 func _ueberhole(z: Vector2i, t: Vector2i) -> void:
 	if werkstatt_stufe(z) < 3:
 		return
@@ -533,10 +533,10 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	e.daten["name"] = tr("Wandelturm")
 	e.max_leben = karte.turm_leben(z) * float(karte.turm_wert(z, "leben_mal", 1.0))
 	e.leben = e.max_leben
-	e.position = karte.mitte(z) + Vector2(0, -10)   # 8.12. (Paul): steht erst oben auf dem Wall, springt dann hinunter
+	e.position = karte.mitte(z) + Vector2(0, -10)   # steht erst oben auf dem Wall, springt dann hinunter
 	e._punkte.clear()
 	if _koloss_blatt():
-		# 8.12. (Paul): Pixel-Blatt (PixelLab aus dem Turmbild: der Turm auf zwei Beinen) – Stehen, Laufen, Feuern; klein wie
+		# Pixel-Blatt (PixelLab aus dem Turmbild: der Turm auf zwei Beinen) – Stehen, Laufen, Feuern; klein wie
 		# vorher. Als Sprite2D sieht man ihn auch in HD-2D.
 		e._sprite.einrichten(KOLOSS_DATEN)
 		e._sprite.visible = true
@@ -550,7 +550,7 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	w["k_i"] = 0
 	w["k_ziel"] = cp
 	w["k_ruhe"] = 0.0
-	# 8.12. (Paul: „glatter“): Verwandlung statt Verschwinden – der Turm zieht sich zusammen, der Wandelturm wächst aus ihm
+	# Vorgabe Paul: „glatter“ – Verwandlung statt Verschwinden – der Turm zieht sich zusammen, der Wandelturm wächst aus ihm
 	# heraus und springt im Bogen vom Wall auf das freie Feld (VERWANDLUNG_SEK); erst dann ist der Turm weg
 	w["anim"] = "raus"
 	w["anim_t"] = 0.0
@@ -631,7 +631,7 @@ func _koloss(z: Vector2i, w: Dictionary, delta: float) -> void:
 	_salve(z, w, delta, k.position + Vector2(0, -20), Karte.KEINE)
 
 
-## 8.12. (Paul): Verwandlung abspielen – „raus“: Turmbild schrumpft und blitzt, der Wandelturm wächst und springt im Bogen
+## Verwandlung abspielen – „raus“: Turmbild schrumpft und blitzt, der Wandelturm wächst und springt im Bogen
 ## vom Wall; „rein“: er springt zurück auf den Wall und der Turm entfaltet sich wieder.
 func _verwandlung(z: Vector2i, w: Dictionary, delta: float) -> void:
 	var k: Einheit = w["koloss"]
@@ -664,7 +664,7 @@ func _verwandlung(z: Vector2i, w: Dictionary, delta: float) -> void:
 
 
 func _koloss_zurueck(z: Vector2i, w: Dictionary) -> void:
-	# 8.12.: erst zurück auf den Wall springen (Verwandlung „rein“), dann aufräumen
+	# erst zurück auf den Wall springen (Verwandlung „rein“), dann aufräumen
 	var k0: Einheit = w["koloss"]
 	w["anim"] = "rein"
 	w["anim_t"] = 0.0
@@ -705,7 +705,7 @@ func _aufloesen(z: Vector2i) -> void:
 	if spiel.turmbilder.has(z):
 		var b: Node2D = spiel.turmbilder[z]
 		b.visible = true
-		b.scale = Vector2.ONE   # 8.12.: mitten in der Verwandlung aufgeräumt
+		b.scale = Vector2.ONE   # mitten in der Verwandlung aufgeräumt
 		b.modulate = Color.WHITE
 
 
@@ -757,7 +757,7 @@ func _zeichne_koloss(k: Einheit, laeufe: int, groesse: float = 1.0) -> void:
 	draw_rect(leib.grow(1.0), F_DUNKEL)
 	draw_rect(leib, farbe.darkened(0.25))
 	draw_rect(Rect2(leib.position, Vector2(26, 5)), farbe)
-	# 8.12. (Paul): die Besatzung sieht man – je Gunner ein Helm im Sichtfenster
+	# die Besatzung sieht man – je Gunner ein Helm im Sichtfenster
 	var fenster := Rect2(p + Vector2(-10, -28), Vector2(20, 7))
 	draw_rect(fenster, F_DUNKEL)
 	for i in laeufe:

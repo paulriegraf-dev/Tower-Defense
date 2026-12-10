@@ -1,12 +1,12 @@
 class_name FigurIrrtuermer
 extends FigurKit
-## 7.12. (Paul 7.12., Block F1): Irrtürmer als Figur im Normalmodus. Werte (Platzhalter): Werte.FIGUR_IRRTUERMER.
+## Irrtürmer als Figur im Normalmodus. Werte (Platzhalter): Werte.FIGUR_IRRTUERMER.
 ##   Normalwaffe Fingerpistole: lila Energietropfen mit Cyan-Kern.
 ##   [Q] Überladung: kurz aufladen (steht still, schießt nicht), danach eine Zeit lang doppelte Schussrate.
 ##   [E] PliPlop rufen: der nächste PliPlop 3cK des Spielers (Turm auf einem Einzelwall) kommt; Klick auf eine erlaubte
 ##       Zelle stellt ihn dort ab (nach den Bauregeln des PliPlop: freies Feld ohne Nachbarwall – der Erdwall zieht mit –
 ##       oder ein einzelner Erdwall). Rechtsklick oder nochmal [E] bricht ab. Ohne PliPlop gesperrt.
-##       8.12. (F2): er rollt über freie Felder hin (Turmfeuer.pp_rolle_los) und zieht erst bei Ankunft um.
+##       er rollt über freie Felder hin (Turmfeuer.pp_rolle_los) und zieht erst bei Ankunft um.
 ##   [R] Großer Plop (einmal je Runde): alle PliPlops eine Zeit lang verwandelt – schneller, weiter, größer, leuchten
 ##       (Karte.plop_rest; turmfeuer.gd und turmbild.gd lesen ihn).
 
@@ -53,7 +53,7 @@ func schuss(ziel: Gegner) -> void:
 		_finger = not _finger
 		if _finger:
 			von += Vector2(-2.0 * float(d["muendung"].x) * (-1.0 if k._sprite.flip_h else 1.0), 0)   # zweiter Finger: andere Hand
-	Ton.am_ort(spiel, "irr_fingerpistole", k.position, "tc-pistol")   # 9.12.: eigene Klänge statt tc-* (wie im Brakk-Modus)
+	Ton.am_ort(spiel, "irr_fingerpistole", k.position, "tc-pistol")   # eigene Klänge statt tc-* (wie im Brakk-Modus)
 	var dauer := 0.08 + von.distance_to(ziel.position) / 1800.0
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, TROPFEN, dauer, 7.0)
 	spiel.effekte.leuchtschuss(von, 0.0, ziel.position + Vector2(0, -10), 0.0, KERN, dauer, 3.0)
@@ -114,7 +114,7 @@ func klick(z: Vector2i) -> String:
 	var grund := pp_grund(alt, z)
 	if grund != "":
 		return grund
-	if not spiel.turmfeuer.pp_rolle_los(alt, z):   # 8.12. (F2): rollt hin, schießt unterwegs nicht
+	if not spiel.turmfeuer.pp_rolle_los(alt, z):   # rollt hin, schießt unterwegs nicht
 		return tr("Der PliPlop rollt schon.")
 	pp_wahl = Karte.KEINE
 	e_rest = float(d["e"]["abkling"])
@@ -142,7 +142,7 @@ func naechster_pliplop() -> Vector2i:
 	var beste := Karte.KEINE
 	for z in pliplops():
 		if spiel.turmfeuer != null and spiel.turmfeuer.pp_rollt.has(z):
-			continue   # 8.12. (F2): rollt schon – den nächsten nehmen
+			continue   # rollt schon – den nächsten nehmen
 		if beste == Karte.KEINE or k.position.distance_to(karte.mitte(z)) < k.position.distance_to(karte.mitte(beste)):
 			beste = z
 	return beste

@@ -1,6 +1,6 @@
 class_name BrakkHilfe
 extends CanvasLayer
-## 2.12. (Block L2/L4, Paul): Hilfe-Fenster des Brakk-Modus – eine Holo-Tafel mit Kapiteln (Steuerung, Bewegung, Bauen,
+## Hilfe-Fenster des Brakk-Modus – eine Holo-Tafel mit Kapiteln (Steuerung, Bewegung, Bauen,
 ## Ringe, Fähigkeiten, Fabriken und Ringfeld, Befehl 24). Sonde 7 tippt die Texte Buchstabe für Buchstabe
 ## (`visible_characters`); „Alles erklären“ spielt die Kapitel nacheinander ab. Jederzeit schließbar.
 ##  - Am Lichtterminal: Reiter „Ringe | Hilfe“ ([H]); im Übungsgelände öffnet [F] gleich die Hilfe.
@@ -18,7 +18,7 @@ const FUSS := 44.0                       # Höhe des Streifens unten im Übungsg
 const TIPPEN := 55.0                     # Zeichen je Sekunde (wie tutorial.gd)
 const LESEN := 2.5                       # „Alles erklären“: so lange steht ein fertiger Text …
 const LESEN_JE_ZEICHEN := 0.012          # … und je Zeichen etwas länger
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (im 48er-Feld genau halb = das 48er-Porträt)
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # neues Porträt (im 48er-Feld genau halb = das 48er-Porträt)
 
 var spiel: Node
 var ego: EgoModus
@@ -110,7 +110,7 @@ func _uebung() -> BrakkTutorial:
 	return spiel.tutorial as BrakkTutorial if spiel.tutorial is BrakkTutorial else null
 
 
-## 8.12. (Paul): Held wechseln – die Kapitel folgen (Brakks Fähigkeiten nur bei Brakk).
+## Held wechseln – die Kapitel folgen (Brakks Fähigkeiten nur bei Brakk).
 func _held(af: String) -> void:
 	ego.wechsle_anfuehrer(af)
 	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
@@ -152,7 +152,7 @@ func _process(delta: float) -> void:
 		_gezeigt += TIPPEN * echt
 		var vorher := _text.visible_characters
 		_text.visible_characters = mini(int(_gezeigt), _text.text.length())
-		Ton.tippe(self, _text.text, vorher, _text.visible_characters)   # 2.12. (Block D2)
+		Ton.tippe(self, _text.text, vorher, _text.visible_characters)
 	elif alles:
 		_fertig_seit += echt
 		if _fertig_seit >= LESEN + LESEN_JE_ZEICHEN * _text.text.length():
@@ -269,7 +269,7 @@ func _male() -> void:
 	_knoepfe.clear()
 	var r := Rect2(_o, GROESSE)
 	ci.draw_rect(Rect2(Vector2.ZERO, ci.size), Color(0.02, 0.01, 0.05, 0.55))
-	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.93))   # 9.12.: dichter – Hinweise darunter schienen durch den Text
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.93))   # dichter – Hinweise darunter schienen durch den Text
 	Stil.holo_tafel(ci, r, 1.0, _zeit, false)
 	# Kopf: Titel, Reiter, Schließen
 	_titel(_o + Vector2(18, 17), tr("LICHTTERMINAL") if am_terminal else tr("HILFE"), Stil.GROSS, Stil.HOLO_HELL)
@@ -330,7 +330,7 @@ func _male_spielplatz() -> void:
 	var y := _o.y + GROESSE.y - FUSS
 	_flaeche.draw_rect(Rect2(_o.x + 14.0, y, GROESSE.x - 28.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	_titel(Vector2(_o.x + 18.0, y + 10.0), tr("ÜBUNGSGELÄNDE"), Stil.KLEIN, Color(Stil.HOLO_HELL, 0.8))
-	# 8.12. (Paul): Held wählen – zum Üben mit Sonde 7 und Irrtürmer (Ringe und Stufe bleiben)
+	# Held wählen – zum Üben mit Sonde 7 und Irrtürmer (Ringe und Stufe bleiben)
 	Stil.schreibe(_flaeche, Vector2(_o.x + 150.0, y + 10.0), tr("Held:"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
 	var hx := _o.x + 178.0
 	for af: String in ["brakk", "sonde7", "irrtuermer"]:
@@ -355,7 +355,7 @@ const TEXT_TOUCH := {
 
 ## Die Kapitel: {"name" (Liste), "titel", "tasten": [[[Kappen], Text], …], "text"}. `brakk`: mit seinen Fähigkeiten
 ## (Irrtürmer und Sonde 7 haben eigene – die stehen in der Übersicht). `touch`: ohne Tastennamen.
-## 8.12.: `af` = Held (Sonde 7 / Irrtürmer bekommen ihr eigenes Kapitel „Steuerung“ statt Brakks Pistolen).
+## `af` = Held (Sonde 7 / Irrtürmer bekommen ihr eigenes Kapitel „Steuerung“ statt Brakks Pistolen).
 static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Array:
 	var ab := BrakkFortschritt.AB
 	var t := func(s: String) -> String: return TranslationServer.translate(s)
@@ -369,12 +369,12 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 				[["Enter"], t.call("Welle jetzt starten")], [["I"], t.call("Übersicht")], [["Tab"], t.call("Schaden je Quelle")], [["Alt"], t.call("Maus frei")]]),
 			"text": t.call("Die Pistolen feuern im Wechsel und werden heiß. Überhitzt eine, ist sie kurz gesperrt. Kurze Salven halten dich im Feuer.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf – in Befehl 24 nicht.")},
 	]
-	if af == "sonde7" and not touch:   # 8.12. (Paul): Steuerung von Sonde 7
+	if af == "sonde7" and not touch:   # Steuerung von Sonde 7
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("MP (Magazin 40)")], [["RMB"], t.call("halten: Laser")],
 			[["Leer"], t.call("halten: schweben")], [["Shift"], t.call("Schub (mit Schild: Stoß)")], [["Q"], t.call("Teleport")], [["E"], t.call("Schild")],
 			[["V", "X", "R"], t.call("Schrot, Schildpistole, Luftschlag")], [["Rad"], t.call("aktiver Ring")], [["F"], t.call("ausbauen, Lichtterminal")], [["Enter"], t.call("Welle jetzt starten")]]
 		aus[0]["text"] = t.call("Die MP hat 40 Schuss; leer lädt sie von selbst nach. Der Laser bleibt an seinem Ziel und wird heiß. In der Luft sehen dich nur Fernkämpfer – der Akku lädt am Boden.\n\nDie Ringe sitzen in deiner Rüstung: Beim Wechsel mit dem Mausrad zeigt der Handschuh den aktiven Ring als Hologramm.")
-	elif af == "irrtuermer" and not touch:   # 8.12. (Paul): Steuerung des Irrtürmers
+	elif af == "irrtuermer" and not touch:   # Steuerung des Irrtürmers
 		aus[0]["tasten"] = [[["W", "A", "S", "D"], t.call("laufen")], [["Maus"], t.call("umsehen, zielen")], [["Klick"], t.call("Fingerpistole")], [["RMB"], t.call("halten: hacken")],
 			[["Leer"], t.call("springen")], [["Shift"], t.call("Rolle")], [["Q"], t.call("Überladen")], [["E"], t.call("Lichttreppe")],
 			[["X"], t.call("PliPlop: Hierher!")], [["V"], t.call("Holotor")], [["R"], t.call("Cockpit")], [["Rad"], t.call("Ring des Helden")]]

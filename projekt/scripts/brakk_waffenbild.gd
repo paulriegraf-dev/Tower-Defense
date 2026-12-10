@@ -1,6 +1,6 @@
 class_name BrakkWaffenbild
 extends RefCounted
-## 1.12. (Block G3): Brakks Pistolen und die Lichtklinge nach dem neuen Brakk-Design (PixelLab, `assets/neu/ego/g/`).
+## Brakks Pistolen und die Lichtklinge nach dem neuen Brakk-Design (PixelLab, `assets/neu/ego/g/`).
 ## Je Pistole ein Streifen aus 9 Bildern zu 64×96: 0 Ruhe · 1–4 Rückstoß · 5–7 Laden (Ladestrahl) · 8 Überhitzt.
 ## Die linke Pistole wird wie bisher gespiegelt gezeichnet. Jede Pistole bringt ihre Anker mit (Mündung, Laufspitze
 ## für das Ladelicht, Handkante für Leben/EXP bzw. Schaden/s im Layout „an den Händen“, Glyphen-Anker), die
@@ -29,7 +29,7 @@ const ANKER := {
 ## Lichtklinge: 0–2 Ziehen, 3–4 Halten, 5–8 Schlag (Bild 3, gedreht). Griff = Drehpunkt beim Schlag.
 const KLINGE_GRIFF := Vector2(44, 62)
 
-## 2.12. (Block Q, Paul: „Arme abgeschnitten“): Die Bilder enden rechts bei x = 57 und unten bei y = 89 mitten im Unterarm.
+## Vorgabe Paul: „Arme abgeschnitten“ – Die Bilder enden rechts bei x = 57 und unten bei y = 89 mitten im Unterarm.
 ## Der Ärmel läuft deshalb als eigenes Bild schräg aus dem Bildschirm. Je Waffe: Oberkante an der Schnittkante, Dicke
 ## (senkrecht), Farben quer über den Arm [bis Anteil, Farbe] – aus den Bildern abgelesen.
 const ARM_ECKE := Vector2(57, 89)
@@ -143,7 +143,7 @@ func arm_zeichnen(s: String, o: Vector2, px: float) -> void:
 	ego._bild.draw_texture_rect(_arme[s], Rect2(o + ARM_URSPRUNG * px, Vector2(ARM_GROESSE) * px), false)
 
 
-## 2.12. (Block Q): Ladestrahl lädt – Licht hinter der Laufspitze aus Waffen-Bildpunkten (vorher ein runder Fleck davor):
+## Ladestrahl lädt – Licht hinter der Laufspitze aus Waffen-Bildpunkten (vorher ein runder Fleck davor):
 ## Funken strömen hinein, der Kern wächst, voll geladen strahlt ein Stern.
 func ladelicht(m: Vector2, px: float, glut: float, farbe: Color) -> void:
 	var ci := ego._bild
@@ -168,7 +168,7 @@ func ladelicht(m: Vector2, px: float, glut: float, farbe: Color) -> void:
 				ci.draw_rect(Rect2(m + (s * i - Vector2(0.5, 0.5)) * px, Vector2(px, px)), Color(farbe.lightened(0.5), 1.0 - (i - 3) / 7.0))
 
 
-## 2.12. (Block Q, Paul: „Teil der Waffe, nicht angeklebt“): Die Leuchtteile der Waffe SIND die Hitzeanzeige. Linse,
+## Vorgabe Paul: „Teil der Waffe, nicht angeklebt“ – Die Leuchtteile der Waffe SIND die Hitzeanzeige. Linse,
 ## Lichtschlitze und Trommel färben sich von unten nach oben um (blau → lila → orange → rot), ab der Hälfte glüht dazu der
 ## Lauf. Gesperrt pulst alles rot, sinkt mit der Sperre zurück, und an der Spitze steigt Dampf auf.
 func hitze_zeichnen(rechts: bool, ziel: Rect2, quelle: Rect2, px: float, h: float, gesperrt: bool) -> void:
@@ -261,7 +261,7 @@ func anker(rechts: bool, was: String) -> Variant:
 ## Welches Bild zeigt die Pistole gerade?
 func bild(seite: int, glut: float, heiss: bool) -> int:
 	if heiss:
-		return HEISS if seite == 1 else LADEN + 2   # 2.12. (Block Q): links ohne die aufgesetzten Flämmchen
+		return HEISS if seite == 1 else LADEN + 2   # links ohne die aufgesetzten Flämmchen
 	if glut > 0.0:
 		return LADEN + mini(2, int(glut * 3.0))
 	var t := float(Time.get_ticks_msec() - int(schuss_ms[seite])) / 1000.0

@@ -25,7 +25,7 @@ const BILDER := {
 	"funk": ["tuerme/funk.png", Vector2(31, 61)],
 }
 
-## 30.11. (Einheiten-Grafik E3): animiertes Blatt je Turmart – Zeilen Stufe 1, 2, 3a, 3b (Reihenfolge `s3`),
+## animiertes Blatt je Turmart – Zeilen Stufe 1, 2, 3a, 3b (Reihenfolge `s3`),
 ## Spalten 4 Ruhebilder + 4 Pulsbilder, Zelle 64. Fehlt das Blatt, gilt BILDER (Standbild, Stufen als Punkte).
 const BLAETTER := {
 	"frost": {"blatt": "tuerme/frost_v2.png", "anker": Vector2(30, 59), "s3": ["schockfrost", "sproede"]},
@@ -39,7 +39,7 @@ const PULS_SEK := 0.08   # je Pulsbild (nach `puls()` bzw. `feuert()`)
 const SCHILD_BLATT := "tuerme/schild_v2.png"
 
 
-## 30.11. (E3): Bild und Ausschnitt des Schildgenerators auf `z` (karte.gd und hd_ansicht.gd zeichnen ihn).
+## Bild und Ausschnitt des Schildgenerators auf `z` (karte.gd und hd_ansicht.gd zeichnen ihn).
 static func schild_bild(k: Karte) -> Texture2D:
 	return k.neu_bild(SCHILD_BLATT if ResourceLoader.exists(Werte.NEU + SCHILD_BLATT) else "tuerme/schild.png")
 
@@ -49,7 +49,7 @@ static func schild_quelle(z: Vector2i) -> Rect2:
 		return Rect2(0, 0, 64, 64)
 	return Rect2(posmod(int(Time.get_ticks_msec() / 1000.0 / RUHE_SEK) + z.x * 3 + z.y * 5, 4) * 64, 0, 64, 64)
 
-## 21.11. (Paul): Bildmaßstab je Turmart (Standard 2) – Truppenturm 70 %, PliPlop 75 %
+## Bildmaßstab je Turmart (Standard 2) – Truppenturm 70 %, PliPlop 75 %
 const MASSSTAB := {"truppen": 1.4, "pliplop": 1.5}
 
 static func massstab(art: String) -> float:
@@ -62,13 +62,13 @@ var blick := 0         # Zeile im Gefechtsturm-Blatt
 var schuss := -1.0     # Sekunden seit dem letzten Schuss (< 0 = Ruhe)
 var _beiwerk_stand := 0
 var _bild: Sprite2D    # das Turmbild selbst (Sprite, damit die HD-2D-Ansicht es übernehmen kann)
-var _krone: Sprite2D = null    # 20.11. (Nachtrag): Stufe 4 – goldene Krone …
+var _krone: Sprite2D = null    # Stufe 4 – goldene Krone …
 var _zusatz: Sprite2D = null   # … und eine Zusatzform je Turmart (Platzhalter.turm4_zusatz)
-var _punkte: Sprite2D = null   # 20.11. (Nachtrag): Truppenturm – Werkschutz-Punkte (auch in HD-2D)
-var tf: Turmfeuer = null       # 8.12. (F2): PliPlop – Rollen, Reiter, Treffer (main setzt es)
-var _pp_aufsatz: Sprite2D = null   # 8.12. (F2): Aufsätze je Pfad (PliplopBild) …
+var _punkte: Sprite2D = null   # Truppenturm – Werkschutz-Punkte (auch in HD-2D)
+var tf: Turmfeuer = null       # PliPlop – Rollen, Reiter, Treffer (main setzt es)
+var _pp_aufsatz: Sprite2D = null   # Aufsätze je Pfad (PliplopBild) …
 var _pp_gesicht: Sprite2D = null   # … Gesicht auf dem Display …
-var _pp_aufsatz2: Sprite2D = null   # 8.12. (Paul): Aufsätze des Nebenpfads
+var _pp_aufsatz2: Sprite2D = null   # Aufsätze des Nebenpfads
 var _pp_reiter: Array[Sprite2D] = []   # … und die Holo-Reiter des Karussells
 
 
@@ -81,7 +81,7 @@ func feuert(ziel: Vector2) -> void:
 	schuss = 0.0
 
 
-## 30.11. (E3): Turm ohne Richtung (Frost, Heil …) pulst einmal – die Pulsbilder seines Blatts.
+## Turm ohne Richtung (Frost, Heil …) pulst einmal – die Pulsbilder seines Blatts.
 func puls() -> void:
 	schuss = 0.0
 
@@ -100,29 +100,29 @@ func _process(delta: float) -> void:
 		if schuss >= GEF_SCHUSS_SEK:
 			schuss = -1.0
 	var b := bild_info(karte, zelle, blick, schuss, 1.0)
-	var pp := str(karte.turm_art.get(zelle, "")) == "pliplop" and Platzhalter.pp_neu()   # 8.12. (F2)
+	var pp := str(karte.turm_art.get(zelle, "")) == "pliplop" and Platzhalter.pp_neu()
 	if pp:
 		b = _pp_zustand(b)
 	var ms := massstab(str(karte.turm_art.get(zelle, "")))
-	var plop := karte.plop_rest > 0.0 and str(karte.turm_art.get(zelle, "")) == "pliplop"   # 7.12. (F1): Großer Plop
+	var plop := karte.plop_rest > 0.0 and str(karte.turm_art.get(zelle, "")) == "pliplop"   # Großer Plop
 	if plop:
 		ms *= float(Werte.FIGUR_IRRTUERMER["r"]["groesse"])
 	_bild.scale = Vector2(ms, ms)
-	_bild.texture = TruppenGrafik.turm_licht(b["bild"], karte, zelle)   # 30.11.: Besatzung
+	_bild.texture = TruppenGrafik.turm_licht(b["bild"], karte, zelle)   # Besatzung
 	_bild.region_rect = b["quelle"]
 	_bild.offset = -(b["anker"] as Vector2)
-	_bild.modulate = b["farbe"] if not plop else (b["farbe"] as Color).lightened(0.25 + 0.15 * sin(Time.get_ticks_msec() / 90.0))   # 7.12. (F1): Freude-Leuchten
+	_bild.modulate = b["farbe"] if not plop else (b["farbe"] as Color).lightened(0.25 + 0.15 * sin(Time.get_ticks_msec() / 90.0))   # Freude-Leuchten
 	_stufe4(b)
 	if pp or _pp_aufsatz != null:
 		_pp_beiwerk(b, ms, pp)
 	_werkschutz_punkte()
-	var stand := [karte.turm_art.get(zelle), karte.turm_stufe.get(zelle), karte.turm_aktiv(zelle)].hash()   # 2.12. (Block R)
+	var stand := [karte.turm_art.get(zelle), karte.turm_stufe.get(zelle), karte.turm_aktiv(zelle)].hash()
 	if stand != _beiwerk_stand:
 		_beiwerk_stand = stand
 		queue_redraw()
 
 
-## 8.12. (Paul, F2): PliPlop – rollt er ([E] der Figur), fährt das Bild den Rollweg entlang (Blatt „rollen“, Richtung
+## PliPlop – rollt er ([E] der Figur), fährt das Bild den Rollweg entlang (Blatt „rollen“, Richtung
 ## der Fahrt); liegt die Breitwalze K.o., ist er grau.
 func _pp_zustand(b: Dictionary) -> Dictionary:
 	var ort := karte.mitte(zelle) + Vector2(0, 24)
@@ -145,7 +145,7 @@ func _pp_zustand(b: Dictionary) -> Dictionary:
 	return b
 
 
-## 8.12. (F2): Aufsätze, Gesicht und Holo-Reiter über dem Grundbild (Sprite2D, damit HD-2D sie zeigt).
+## Aufsätze, Gesicht und Holo-Reiter über dem Grundbild (Sprite2D, damit HD-2D sie zeigt).
 func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 	if _pp_aufsatz == null:
 		_pp_aufsatz = _pp_sprite()
@@ -164,7 +164,7 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 		sp.scale = Vector2(ms, ms)
 		sp.offset = off
 		sp.modulate = Color(1, 1, 1, farbe.a)
-	# 9.12.: hat der Pfad ein eigenes Blatt (PixelLab, 8 Richtungen), trägt das Bild die Aufsätze schon selbst
+	# hat der Pfad ein eigenes Blatt (PixelLab, 8 Richtungen), trägt das Bild die Aufsätze schon selbst
 	_pp_aufsatz.texture = PliplopBild.aufsatz(pfad, stufe) if an and not Platzhalter.pp_eigenes_blatt(pfad, stufe) else null
 	_pp_aufsatz.visible = _pp_aufsatz.texture != null
 	var neben: Dictionary = karte.pp_neben.get(zelle, {})
@@ -179,10 +179,10 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 	elif (tf != null and jetzt - int(tf.pp_treffer_ms.get(zelle, -100000)) < 180) or (jetzt + zelle.x * 977) % 4200 < 130:
 		ausdruck = "blinzeln"   # bei Treffer und ab und zu
 	var zeile := int((b["quelle"] as Rect2).position.y / Platzhalter.PP_NEU_ZELLE)
-	# 9.12. (Paul): auch auf den Pfadblättern das Gesicht aus Code (Ausdruck je Pfad, Blinzeln, Freude, K.o.)
+	# auch auf den Pfadblättern das Gesicht aus Code (Ausdruck je Pfad, Blinzeln, Freude, K.o.)
 	if not an:
 		_pp_gesicht.texture = null
-	elif Platzhalter.pp_eigenes_blatt(pfad, stufe):   # 9.12.: Pfadblatt – Display je Bild eingemessen
+	elif Platzhalter.pp_eigenes_blatt(pfad, stufe):   # Pfadblatt – Display je Bild eingemessen
 		var q: Rect2 = b["quelle"]
 		_pp_gesicht.texture = PliplopBild.gesicht_blatt(str(b.get("pp_blatt", "")).get_file().get_basename(), zeile, int(q.position.x / Platzhalter.PP_NEU_ZELLE), ausdruck)
 	else:
@@ -220,7 +220,7 @@ func _pp_sprite() -> Sprite2D:
 	return sp
 
 
-## 20.11. (Paul, Nachtrag): Stufe-4-Formturm (Irrtürmer) – Krone über dem Turm und eine goldene Zusatzform je Turmart.
+## Stufe-4-Formturm (Irrtürmer) – Krone über dem Turm und eine goldene Zusatzform je Turmart.
 ## Beide sind Sprite2D, also auch in der HD-2D-Ansicht zu sehen; der goldene Rahmen am Boden kommt aus _beiwerk.
 func _stufe4(b: Dictionary) -> void:
 	var st4 := int(karte.turm_stufe.get(zelle, 1)) >= 4
@@ -235,10 +235,10 @@ func _stufe4(b: Dictionary) -> void:
 	if _krone == null:
 		return
 	_krone.visible = st4
-	_zusatz.visible = st4 and str(karte.turm_art.get(zelle, "")) != "pliplop"   # 8.12. (F2): der PliPlop trägt seine Pfad-Aufsätze
+	_zusatz.visible = st4 and str(karte.turm_art.get(zelle, "")) != "pliplop"   # der PliPlop trägt seine Pfad-Aufsätze
 	var oben := (b["anker"] as Vector2).y   # Bildpixel vom Fußpunkt bis zur Oberkante (das Bild ist zweifach skaliert)
 	if str(karte.turm_art.get(zelle, "")) == "pliplop":
-		# 8.12. (F2): PliPlop ist 1,5-fach skaliert und sein Blatt hat oben leere Zeilen – Krone direkt über die Aufsätze
+		# PliPlop ist 1,5-fach skaliert und sein Blatt hat oben leere Zeilen – Krone direkt über die Aufsätze
 		oben = (oben - 2.0) * massstab("pliplop") / 2.0
 		if tf != null and not (tf.pp_reiter.get(zelle, []) as Array).is_empty():
 			oben += 24.0   # über den Holo-Reitern
@@ -246,7 +246,7 @@ func _stufe4(b: Dictionary) -> void:
 	_zusatz.offset = Vector2(6, -oben * 0.7)
 
 
-## 20.11. (Paul, Nachtrag): Truppenturm – so viele Punkte über dem Tor, wie Werkschutz-Truppen gerade leben (von höchstens).
+## Truppenturm – so viele Punkte über dem Tor, wie Werkschutz-Truppen gerade leben (von höchstens).
 func _werkschutz_punkte() -> void:
 	if str(karte.turm_art.get(zelle, "")) != "truppen":
 		if _punkte != null:
@@ -257,8 +257,8 @@ func _werkschutz_punkte() -> void:
 		_punkte.centered = false
 		_punkte.scale = Vector2(2, 2)
 		add_child(_punkte)
-	var max_n := int(karte.werkschutz_max.get(zelle, karte.turm_wert(zelle, "werkschutz", 2)))   # 7.12. (I2): im Normalmodus Gunner-Plätze
-	var n := mini(max_n, int(karte.werkschutz_zahl.get(zelle, max_n)))   # 21.11.: Punkte = Besatzung im Turm (frisch gebaut: voll)
+	var max_n := int(karte.werkschutz_max.get(zelle, karte.turm_wert(zelle, "werkschutz", 2)))   # im Normalmodus Gunner-Plätze
+	var n := mini(max_n, int(karte.werkschutz_zahl.get(zelle, max_n)))   # Punkte = Besatzung im Turm (frisch gebaut: voll)
 	_punkte.visible = true
 	_punkte.texture = Platzhalter.punkte(n, max_n)
 	_punkte.offset = Vector2(-float(max_n * 5 + 1) / 2.0, -(61.0 * massstab("truppen") / 2.0 if ResourceLoader.exists(Werte.NEU + "tuerme/truppen.png") else Platzhalter.TT_ANKER.y) - 7.0)
@@ -268,7 +268,7 @@ func _draw() -> void:
 	_beiwerk(self, karte, zelle, Vector2.ZERO, 1.0, true)
 
 
-## 9.12. (Paul: Laser aus dem Laserkristall): Mitte des Kristalls im Lanzen-Blatt (64er Feld) je Zeile – Stufe 1, 2,
+## Vorgabe Paul: Laser aus dem Laserkristall – Mitte des Kristalls im Lanzen-Blatt (64er Feld) je Zeile – Stufe 1, 2,
 ## Durchschlag, Doppelstrahl (zwei Kristalle). Gemessen an den hellen Glutpunkten des Blatts.
 const LANZE_KRISTALL := [[Vector2(29, 10)], [Vector2(29.4, 11.5)], [Vector2(30, 12.6)], [Vector2(24.3, 8.3), Vector2(34.8, 8.3)]]
 
@@ -302,8 +302,8 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 	var faehigkeit := str(k.turm_faehigkeit.get(z, ""))
 	var aktiv := alpha < 1.0 or k.turm_aktiv(z)
 	var b := {"farbe": Color(1, 1, 1, alpha) if aktiv else Color(0.45, 0.45, 0.52, alpha), "quelle": Rect2(0, 0, 64, 64)}
-	if art == "truppen":   # 20.11. (Nachtrag): Truppenturm (Irrtürmer), Platzhalter aus Code
-		if ResourceLoader.exists(Werte.NEU + "tuerme/truppen.png"):   # 21.11. (Paul): PixelLab-Bild
+	if art == "truppen":   # Truppenturm (Irrtürmer), Platzhalter aus Code
+		if ResourceLoader.exists(Werte.NEU + "tuerme/truppen.png"):   # PixelLab-Bild
 			b["bild"] = k.neu_bild("tuerme/truppen.png")
 			b["anker"] = Vector2(32, 61)
 			return b
@@ -311,13 +311,13 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		b["anker"] = Platzhalter.TT_ANKER
 		b["quelle"] = Rect2(Vector2.ZERO, Vector2(Platzhalter.TT_GROESSE))
 		return b
-	if art == "pliplop":   # 20.11. (Paul): PliPlop 3cK als Turm, Platzhalter aus Code, Aufsatz je Pfad, 8 Richtungen
+	if art == "pliplop":   # PliPlop 3cK als Turm, Platzhalter aus Code, Aufsatz je Pfad, 8 Richtungen
 		var ring := str(Werte.PLIPLOP_TURM.get(faehigkeit, {}).get("ring", ""))
-		var pfad_farbe := str(Werte.PLIPLOP_TURM.get(Werte.pp_pfad(faehigkeit), {}).get("farbe", ""))   # 8.12. (F2)
+		var pfad_farbe := str(Werte.PLIPLOP_TURM.get(Werte.pp_pfad(faehigkeit), {}).get("farbe", ""))
 		if Platzhalter.pp_neu():
-			# 8.12. (Paul): neuer PliPlop – abgestellt (Stützen aus), beim Schuss das Schussbild; Pfad leicht in seiner Ringfarbe
+			# neuer PliPlop – abgestellt (Stützen aus), beim Schuss das Schussbild; Pfad leicht in seiner Ringfarbe
 			var schuss := p_schuss >= 0.0 and p_schuss < 0.35
-			b["pp_blatt"] = Platzhalter.pp_blatt("schuss" if schuss else "stuetzen", Werte.pp_pfad(faehigkeit), stufe)   # 9.12.: Blatt je Pfad
+			b["pp_blatt"] = Platzhalter.pp_blatt("schuss" if schuss else "stuetzen", Werte.pp_pfad(faehigkeit), stufe)   # Blatt je Pfad
 			b["bild"] = k.neu_bild(b["pp_blatt"])
 			b["anker"] = Platzhalter.PP_NEU_ANKER
 			var nr := mini(6, int(p_schuss / 0.05)) if schuss else 6
@@ -337,7 +337,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 			bildname = "lan_doppel" if faehigkeit == "doppelstrahl" else "lan_durchschlag"
 		b["bild"] = k.neu_bild(BILDER[bildname][0])
 		b["anker"] = BILDER[bildname][1]
-	elif _hat_blatt(art):   # 30.11. (E3): Stufenbild + Ruhe-/Pulsanimation
+	elif _hat_blatt(art):   # Stufenbild + Ruhe-/Pulsanimation
 		var t: Dictionary = BLAETTER[art]
 		var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else 2 + maxi(0, (t["s3"] as Array).find(faehigkeit)))
 		var spalte := 4 + int(p_schuss / PULS_SEK) if p_schuss >= 0.0 and p_schuss < PULS_SEK * 4.0 \
@@ -355,7 +355,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 			var r := 0 if stufe == 2 else (1 if faehigkeit == "doppelschuss" else 2)
 			var f := -1 if p_schuss < 0.0 else int(p_schuss / GEF_STUFE_BILD_SEK)
 			if f >= 0 and f < 4:
-				# 16.11.: Schussbilder mit Mündungsblitz und Rückstoß (assets/neu/tuerme/gef_stufen_schuss.png)
+				# Schussbilder mit Mündungsblitz und Rückstoß (assets/neu/tuerme/gef_stufen_schuss.png)
 				b["bild"] = k.neu_bild("tuerme/gef_stufen_schuss.png")
 				b["quelle"] = Rect2(p_blick * 68, (r * 4 + f) * 68, 68, 68)
 			else:
@@ -386,10 +386,10 @@ static func _beiwerk(ci: CanvasItem, k: Karte, z: Vector2i, fuss: Vector2, alpha
 	var art: String = k.turm_art.get(z, k.turm_form(z))
 	var stufe := int(k.turm_stufe.get(z, 1))
 	ci.draw_rect(Rect2(fuss + Vector2(-26, -6), Vector2(52, 10)), Color(0, 0, 0, 0.22 * alpha))
-	if art != "geschuetz" and art != "lanze" and art != "" and not _hat_blatt(art):   # 30.11.: Blätter zeigen die Stufe selbst
+	if art != "geschuetz" and art != "lanze" and art != "" and not _hat_blatt(art):   # Blätter zeigen die Stufe selbst
 		for i in stufe - 1:
 			ci.draw_rect(Rect2(fuss + Vector2(-11 + i * 12, -2), Vector2(8, 6)), Color("ffd34d") * Color(1, 1, 1, alpha))
-	if stufe >= 4:   # 20.11. (Nachtrag): Stufe 4 – goldener Rahmen am Boden
+	if stufe >= 4:   # Stufe 4 – goldener Rahmen am Boden
 		ci.draw_rect(Rect2(fuss + Vector2(-28, -8), Vector2(56, 14)), Color("ffd34d") * Color(1, 1, 1, alpha), false, 2.0)
 	if mit_kreuz and not k.turm_aktiv(z):
 		var m := fuss + Vector2(0, -40)

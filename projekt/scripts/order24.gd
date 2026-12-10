@@ -1,6 +1,6 @@
 class_name Order24
 extends Node
-## 20.11. (Schritt 5b): Order 24 – Brakk-Mode „Rogue“. Der Technoclan hat sich gegen Brakk gewandt: Brakk ist allein auf der
+## Order 24 – Brakk-Mode „Rogue“. Der Technoclan hat sich gegen Brakk gewandt: Brakk ist allein auf der
 ## Karte, die Technoclan-Verteidigung (Truppen, Stellungen, Türme, Batterien) ist der Gegner. Ziel: eine Zeit lang überstehen.
 ##
 ## So funktioniert es, ohne die Verteidigung neu zu schreiben:
@@ -13,7 +13,7 @@ extends Node
 ##    Myriaden-HQ. Nach der Einnahme steht dort ein zweites Technoclan-HQ mit Schild und zwei Fabriken.
 ## Alle Zahlen kommen aus dem Regelpaket der Karte (Schlüssel siehe STANDARD), der Editor stellt sie ein.
 ##
-## 20.11. (Paul, Ergänzung „Befehl 24“) – Regeln nur in diesem Modus:
+## Regeln nur in diesem Modus:
 ##  - Sichtlinie: Eine Stellung sieht nur über ihr eigenes Feld hinaus (karte.sicht_eigenes_feld). „In Deckung“, solange
 ##    keine Stellung Brakk sieht.
 ##  - Erdwälle nehmen von Schüssen keinen Schaden; nur Sprengladungen ([C], 3 s Zünder) räumen sie weg. Ladungen lassen
@@ -24,13 +24,13 @@ extends Node
 ##    Pilot aus der Batterie repariert Sabotagen.
 
 const STANDARD := {
-	# 20.11. (Paul, Ergänzung Befehl 24): Ablauf Flucht → Sabotage → Jagd → Vorstoß, alle Zeiten in echten Sekunden
+	# Ablauf Flucht → Sabotage → Jagd → Vorstoß, alle Zeiten in echten Sekunden
 	"ueberleben_sek": 0,        # 0 = endlos (Paul, 20.11.: kein Sieg nach Zeit – die Wertung ist, wie lange Brakk durchhält); sonst Sieg nach so vielen Sekunden
 	"geheim_ab": 900,           # hält Brakk das Myriaden-HQ bis hierhin, beginnt der geheime Verlauf „Überläufer“ (0 = aus)   # 20.11. (Paul): doch wieder ab 15:00
 	"myr_takt": 30,             # Überläufer: Wellenzyklus der Myriaden-Fabriken
 	"myr_wert": 60,             # Wert der Einheiten je Fabrik und Zyklus (Hund 10 → 6 Hunde, Fahne 75 → 1)
 	"myr_bau_mal": 4,           # (alt: Baupreis = Einheitenpreis × so viel – seit dem Ringfeld-Umbau unbenutzt)
-	"myr_fabrik_preis": 100,    # 20.11. (Paul): es gibt nur noch EINE Myriaden-Fabrik zu diesem Preis – was sie baut, bestimmt das Ringfeld
+	"myr_fabrik_preis": 100,    # es gibt nur noch EINE Myriaden-Fabrik zu diesem Preis – was sie baut, bestimmt das Ringfeld
 	"myr_ohne_ring": 50,        # Prozent des Werts, solange die Fabrik in keinem Ringfeld steht (dann Hunde)
 	"myr_ring_stufe": 30,       # Prozent mehr Wert je Ringstufe über 1 (Stufe 3: +60 %)
 	"myr_kosten_anteil": 40,    # Prozent des Einheitenpreises kostet die Produktion je Zyklus
@@ -47,7 +47,7 @@ const STANDARD := {
 	"sicht_verlust": 8,         # so lange aus der Sicht, dann sucht der Trupp …
 	"such_sek": 20,             # … so lange um den letzten Punkt, dann wieder Streife
 	"welle_takt": 45,           # in der Jagd alle so viele Sekunden ein neuer Trupp aus den Schild-Fabriken – F4 (26.11., Paul): 45 statt 60 (Gegnerfrequenz +25 %)
-	"welle_takt_min": 19,       # 20.11. (Paul): 25 statt 40 s; F4 (26.11.): 19 statt 25 – Eskalation – der Takt sinkt bis hierhin …
+	"welle_takt_min": 19,       # 25 statt 40 s; F4 (26.11.): 19 statt 25 – Eskalation – der Takt sinkt bis hierhin …
 	"eskalation_sek": 600,      # … über so viele Sekunden ab Jagdbeginn
 	"welle_wachsen_sek": 120,   # alle so viele Sekunden ein Mann mehr je Welle
 	"stufe2_ab": 300,           # ab hier kommen Wellen auf Fabrik-Stufe 2 …
@@ -64,7 +64,7 @@ const STANDARD := {
 	"welle_groesse": 8,         # so groß (dazu +1 je welle_wachsen_sek)   # 20.11. (Paul): +2
 	"welle_minus_je_fabrik": 0, # so viele Mann weniger je zerstörter Fabrik draußen, dauerhaft – 26.11. (Paul): 0 (vorher 1); die Fabriken geben dafür Ringe als Beute, die Wellen bleiben planbar
 	"elite_jede": 2,            # jede so vielte Welle ein Elitetrupp aus genau drei
-	# 26.11. (Paul): Angriffstaktiken der Jagdwellen (brakk_jagdtaktik.gd)
+	# Angriffstaktiken der Jagdwellen (brakk_jagdtaktik.gd)
 	"taktik_an": true,          # false = altes Verhalten (jagen nur bei Sicht oder Meldung), für Vergleiche
 	"ortung_takt": 15,          # Funkortung: so oft kennt eine Welle Brakks Ort neu …
 	"ortung_ungenau": 3,        # … bis zu so viele Felder daneben
@@ -85,39 +85,39 @@ const STANDARD := {
 	"vorstoss": true,           # Technoclan darf das Myriaden-HQ einnehmen
 	"vorstoss_start": 480,      # ab dann marschiert ein Jagdtrupp darauf
 	"vorstoss_sek": 20,         # so lange muss er es halten – 26.11. (Paul): 20 statt 30, dafür sichtbarer Einnahme-Ring
-	"vorstoss_rueckgang": 0.35, # 26.11. (Paul): ohne Truppen am HQ sinkt der Ring mit so viel × Fülltempo
+	"vorstoss_rueckgang": 0.35, # ohne Truppen am HQ sinkt der Ring mit so viel × Fülltempo
 	"brakk_schaden": 45,        # Prozent: so viel Schaden der Verteidigung kommt bei Brakk an – 20.11. (Paul): 45 statt 25, Sabotieren war ohne Gefahr
 	"sabotage_schaden": 150,    # Prozent: Schaden an Brakk, solange er sabotiert (ungeschützt an der Fabrik)
-	"hq_aggro_radius": 10,      # 20.11. (Paul): Felder um den Schild des Technoclan-HQ, in denen die KI aggressiver wird …
+	"hq_aggro_radius": 10,      # Felder um den Schild des Technoclan-HQ, in denen die KI aggressiver wird …
 	"hq_aggro_schaden": 50,     # … bis zu so viel Prozent mehr Schaden an Brakk direkt am Schild; ab halber Nähe rücken auch die Verteidiger aus
 	"medkit_takt": 60,          # Med-Kit am Myriaden-HQ liegt so oft wieder, nach dessen Fall so oft eins verstreut
-	"heilturm_prozent": 1,      # 20.11. (Paul): Heilturm am Myriaden-HQ – so viel Prozent von Brakks Leben je Sekunde (E5, 26.11.: 1 statt 2, das HQ ist nicht mehr der einzige Ort zum Heilen) …
+	"heilturm_prozent": 1,      # Heilturm am Myriaden-HQ – so viel Prozent von Brakks Leben je Sekunde (E5, 26.11.: 1 statt 2, das HQ ist nicht mehr der einzige Ort zum Heilen) …
 	"heilturm_radius": 2,       # … in so vielen Feldern Umkreis, solange kein Technoclan in 3 Feldern ist
 	"medkit_heilung": 15,       # Prozent von Brakks Leben – 20.11. (Paul): deutlich weniger (vorher 40)
 	"fabriken_aussen": 4,       # Lager über die Karte verteilt (Fabrik, Stellungen, Turm)
 	"fabriken_innen": 3,        # im Schild, für Brakk nicht erreichbar
-	"stufe_innen": 2,           # 20.11. (Paul): Fabriken im Schild ausgebaut wie im normalen Spiel
+	"stufe_innen": 2,           # Fabriken im Schild ausgebaut wie im normalen Spiel
 	"besatzung_innen": 3,       # so viele Truppen hält jede Fabrik im Schild zur Verteidigung
-	"ausfall_sicht": 8,         # 26.11. (Paul): sieht die Schildbesatzung (Streife zu zweit) Brakk so nah, macht ein Paar einen Ausfall …
+	"ausfall_sicht": 8,         # sieht die Schildbesatzung (Streife zu zweit) Brakk so nah, macht ein Paar einen Ausfall …
 	"ausfall_sek": 15,          # … höchstens so lange, dann zurück in den Schild …
 	"ausfall_pause": 20,        # … und erst danach der nächste (je Schild höchstens einer zugleich)
-	"abstand_min": 0.6,         # 26.11. (Paul): Felder – so weit halten Technoclan-Truppen am Boden mindestens auseinander
-	"praemie_kill": 7,          # 20.11. (Paul): Kopfgeld je Kill (Elite ×3) – 7 statt 12, sonst kommen die Ringe zu schnell
+	"abstand_min": 0.6,         # Felder – so weit halten Technoclan-Truppen am Boden mindestens auseinander
+	"praemie_kill": 7,          # Kopfgeld je Kill (Elite ×3) – 7 statt 12, sonst kommen die Ringe zu schnell
 	"kill_stufe": 2,            # … je so vielen Kills an derselben Stellung (am Boden: derselben Fabrik) sinkt es um 1 …
 	"kill_frist": 30,           # … und ist nach so vielen Sekunden ohne Kill dort wieder voll (gegen stumpfes Abfarmen)
-	"praemie_fabrik": 200,      # 20.11. (Paul): wenig Geld, dafür Erfahrung
+	"praemie_fabrik": 200,      # wenig Geld, dafür Erfahrung
 	"gold_faktor": 0.8,         # F4 (26.11., Paul): jedes Gold-Einkommen × so viel (Kills, Fabriken, Sabotage, Beute-Gold, Kopfgeld beim Ausschalten, geheimes Einkommen; vorher 1,0); Erfahrung bleibt
 	"praemie_stellung": 0,
 	"praemie_wall": 0,
 	"xp_fabrik": 25,            # Erfahrung für Brakk: zerstörte Fabrik …
 	"xp_sabotage": 12,          # … sabotierte Fabrik
-	"xp_kill": 0,               # 20.11. (Paul): zusätzliche Erfahrung je Kill (Elite ×3) – 0: Stufe 8 nach 3:32 war viel zu schnell
+	"xp_kill": 0,               # zusätzliche Erfahrung je Kill (Elite ×3) – 0: Stufe 8 nach 3:32 war viel zu schnell
 	"kill_xp_prozent": 88,      # Prozent der normalen Kill-Erfahrung – 25.11. (Paul): +10 % (vorher 80)
 	"truppen_leben": 90,        # Prozent: Leben der Technoclan-Truppen – 20.11. (Paul): 90 statt 70, Brakk wird mit mehr Ringen stärker
 	"turm_wall_bonus": 2,       # Felder mehr Reichweite der Türme, solange Brakk auf den Erdwällen läuft
 	"karte": "",                # "" = Zufall unter den Formationen aus [H], sonst eine Formation oder "phantom" (Verteidigungs-Phantom)
 	"gebiete": false,           # E (26.11.): große Karte mit Gebieten und Zufluchten (setzt die Karte befehl24_gross)
-	# 20.11. (Paul, Ergänzung Befehl 24): Regeln nur in diesem Modus
+	# Regeln nur in diesem Modus
 	"stellungen_je_fabrik": 4,  # Stellungen um jede Fabrik außerhalb des Schilds
 	"patrouille": 2,            # so viele Truppen je Fabrik außerhalb gehen Streife
 	"produktion_sek": 12,       # Produktionszyklus: so oft liefert eine Fabrik Ersatz (normal 5)
@@ -137,16 +137,16 @@ const STANDARD := {
 	"spreng_drop_elite": 50,    # Prozent: gefallene Elite lässt eine Sprengladung fallen – 26.11. (Paul): 50 statt immer
 	"spreng_max": 3,            # höchstens so viele im Gepäck
 	"spreng_zuender": 3,        # Sekunden Zünder
-	"ladung_liegt_sek": 20,     # 26.11. (Paul): eine gefallene Sprengladung liegt so lange, dann blendet sie aus …
+	"ladung_liegt_sek": 20,     # eine gefallene Sprengladung liegt so lange, dann blendet sie aus …
 	"ladung_liegt_max": 4,      # … und höchstens so viele liegen zugleich (die älteste verschwindet)
-	"mobil_abkling": 125,       # 20.11. (Paul): Prozent Abklingzeit von Q und E (Anker, Lichttreppe, Lichtbrücke) – eher eingekesselt
-	"geschoss_tempo": 75,       # 20.11. (Paul): Prozent Tempo von Laser und Battlesphären-Schüssen auf Brakk (Plasma bleibt) – reagierbar bei vielen Schützen
-	"herausforderer": true,     # 26.11. (Paul): zu Minute 9 und 14 tritt ein Benannter allein an (nemesis_herausforderer.gd)
+	"mobil_abkling": 125,       # Prozent Abklingzeit von Q und E (Anker, Lichttreppe, Lichtbrücke) – eher eingekesselt
+	"geschoss_tempo": 75,       # Prozent Tempo von Laser und Battlesphären-Schüssen auf Brakk (Plasma bleibt) – reagierbar bei vielen Schützen
+	"herausforderer": true,     # zu Minute 9 und 14 tritt ein Benannter allein an (nemesis_herausforderer.gd)
 }
 const SCHILD_RADIUS := 3.2       # Felder um das Technoclan-HQ, in die Brakk nicht hineinkommt
-const WEITER_START_ABSTAND := 7.0   # 27.11. (Paul): Felder – nach dem Classic-Sieg startet Brakk möglichst so weit von jeder Fabrik
+const WEITER_START_ABSTAND := 7.0   # Felder – nach dem Classic-Sieg startet Brakk möglichst so weit von jeder Fabrik
 const SICHT_JAEGER := 7.0        # Felder: so weit sieht ein Jäger Brakk (mit freier Sicht)
-# 23.11. (Paul): Zange – Jagdtrupps kommen über eigene Seiten und schlagen gleichzeitig zu; im Angriff fächern sie auf,
+# Zange – Jagdtrupps kommen über eigene Seiten und schlagen gleichzeitig zu; im Angriff fächern sie auf,
 # und wer am Ziel keine Sicht hat, sucht sich ein Schussfeld.
 const ZANGE_AB := 7.0            # Felder: ist ein Trupp weiter weg, marschiert er erst zu einem eigenen Anmarschpunkt
 const ZANGE_ABSTAND := 5         # Felder: so weit von Brakks letztem Ort liegt der Anmarschpunkt
@@ -159,25 +159,25 @@ const WEG_STRAFE := 6.0          # Wegkosten auf Feldern, die schon ein anderer 
 const FAECHER_RADIUS := 1.6      # Felder: so weit vor Brakk verteilen sich die Mitglieder im Halbkreis
 const SCHUSSFELD_SEK := 2.0      # so lange ohne Sicht am Ziel, dann sucht ein Jäger ein Feld mit Sicht
 const SCHUSSFELD_WEITE := 5      # Felder: so weit sucht er
-const OHNE_FAEHIGKEIT := "laser"          # 25.11. (Paul): kein Laserstrahl-Scharfschütze in Befehl 24 – nicht ausweichbar
+const OHNE_FAEHIGKEIT := "laser"          # kein Laserstrahl-Scharfschütze in Befehl 24 – nicht ausweichbar
 const FAEHIGKEIT_ERSATZ := "durchschuss"  # … geladene Laser-Fabriken und -Truppen bekommen stattdessen diese
 const BAU_SCHADEN := 0.6         # Brakks Schüsse auf Gebäude wirken mit diesem Anteil
-const LANZE_FABRIK := 0.10       # 20.11.: der Ladestrahl nimmt einer Fabrik mindestens 10 % ihres Lebens
-const ELITE_TON := "elite_ankuendigung"   # 2.12. (Block D2): vorher tc-grenade als Platzhalter; 9.12. (Paul): eigener Klang statt boss_auftritt
+const LANZE_FABRIK := 0.10       # der Ladestrahl nimmt einer Fabrik mindestens 10 % ihres Lebens
+const ELITE_TON := "elite_ankuendigung"   # vorher tc-grenade als Platzhalter; 9.12. (Paul): eigener Klang statt boss_auftritt
 const ELITE_TON_DB := 0.0
-const LAGER_RADIUS := 3         # 25.11.: Felder – so weit liegen die Stellungen eines Lagers höchstens von seiner Fabrik
-const FABRIK_BALKEN_SEK := 4.0  # 25.11. (Paul): Lebensbalken über einer angeschossenen Fabrik – so lange nach dem letzten Treffer
-const BEUTE_NAH := 0.7           # 25.11.: Felder – so nah muss Brakk an der Beute einer Fabrik sein
-const BEUTE_GOLD_ANTEIL := 0.5   # 25.11. (Paul): trägt Brakk alle Ringarten, liegt Gold: dieser Anteil von praemie_fabrik
+const LAGER_RADIUS := 3         # Felder – so weit liegen die Stellungen eines Lagers höchstens von seiner Fabrik
+const FABRIK_BALKEN_SEK := 4.0  # Lebensbalken über einer angeschossenen Fabrik – so lange nach dem letzten Treffer
+const BEUTE_NAH := 0.7           # Felder – so nah muss Brakk an der Beute einer Fabrik sein
+const BEUTE_GOLD_ANTEIL := 0.5   # trägt Brakk alle Ringarten, liegt Gold: dieser Anteil von praemie_fabrik
 const BEUTE_GOLD_FARBE := Color("ffd66b")
-const LADUNG_REICHWEITE := 1.8   # 20.11.: Felder – so weit vor Brakk darf der Erdwall für die Sprengladung liegen
-const LADUNG_SCHADEN := 120.0    # 20.11.: Truppen dicht an der Sprengung
-const LADUNG_AUSBLENDEN := 0.8   # 26.11.: Sekunden – so lange blendet eine liegende Sprengladung vor dem Verschwinden aus
-const ALARM_SEK := 20.0          # 20.11.: so lange bleiben alarmierte Truppen an der Fabrik
-const BRAKK_NAH := 5.0            # 20.11. (Paul): Felder – so nah an Brakk geht keine Truppe in eine Stellung
+const LADUNG_REICHWEITE := 1.8   # Felder – so weit vor Brakk darf der Erdwall für die Sprengladung liegen
+const LADUNG_SCHADEN := 120.0    # Truppen dicht an der Sprengung
+const LADUNG_AUSBLENDEN := 0.8   # Sekunden – so lange blendet eine liegende Sprengladung vor dem Verschwinden aus
+const ALARM_SEK := 20.0          # so lange bleiben alarmierte Truppen an der Fabrik
+const BRAKK_NAH := 5.0            # Felder – so nah an Brakk geht keine Truppe in eine Stellung
 const TECHNO_FARBE := Color("b46cff")
-const ABSTAND_SCHUB := 2.0        # 26.11.: Felder je Sekunde – so schnell schiebt der Mindestabstand höchstens
-const VORSTOSS_BRAKK_NAH := 3.0   # 26.11. (Paul): Felder – steht Brakk so nah am Myriaden-HQ, füllt sich der Einnahme-Ring …
+const ABSTAND_SCHUB := 2.0        # Felder je Sekunde – so schnell schiebt der Mindestabstand höchstens
+const VORSTOSS_BRAKK_NAH := 3.0   # Felder – steht Brakk so nah am Myriaden-HQ, füllt sich der Einnahme-Ring …
 const VORSTOSS_BRAKK_TEMPO := 0.5 # … nur mit diesem Anteil des Tempos
 const VORSTOSS_RING_HOEHE := 3.0  # 3D-Höhe des Einnahme-Rings über dem HQ
 
@@ -191,39 +191,39 @@ var vorbei := false
 var brakk_ziel: BrakkZiel = null
 var _ziele := {}                 # Schlüssel (Einheit-ID oder "z:x,y") -> TechnoZiel
 var _ziel_takt := 0.0
-var trupps: Array = []           # 20.11.: Jagdtrupps {"mitglieder", "modus" (jagd/suche/streife/vorstoss), "zuletzt", "gesehen", "suche_bis", "mitte"}
+var trupps: Array = []           # Jagdtrupps {"mitglieder", "modus" (jagd/suche/streife/vorstoss), "zuletzt", "gesehen", "suche_bis", "mitte"}
 var jaeger := {}                 # Einheit-ID -> Nummer des Trupps
 var bekannt := Karte.KEINE       # Brakks letzter bekannter Ort …
 var bekannt_zeit := -99.0        # … und wann
 var wellen := 0
 var _naechste_welle := 0.0
-var beutewerk: BefehlBeute   # 27.11. (Knoten-Umbau 7e): Beute aus zerstörten Fabriken (scripts/befehl24_beute.gd)
-var zangenwerk: BefehlZange   # 27.11. (Knoten-Umbau 7e): Zange der Jagdtrupps (scripts/befehl24_zange.gd)
-var ueberlaeufer: BefehlUeberlaeufer   # 27.11. (Knoten-Umbau 7e): Überläufer – geheimer Verlauf (scripts/befehl24_ueberlaeufer.gd)
-var taktik: BrakkJagdtaktik = null   # 26.11.: Angriffstaktiken der Jagdwellen
-var schildwache: BrakkSchildwache = null   # 26.11. (Paul): Streife und Ausfall der Schildbesatzung
+var beutewerk: BefehlBeute   # Beute aus zerstörten Fabriken (scripts/befehl24_beute.gd)
+var zangenwerk: BefehlZange   # Zange der Jagdtrupps (scripts/befehl24_zange.gd)
+var ueberlaeufer: BefehlUeberlaeufer   # Überläufer – geheimer Verlauf (scripts/befehl24_ueberlaeufer.gd)
+var taktik: BrakkJagdtaktik = null   # Angriffstaktiken der Jagdwellen
+var schildwache: BrakkSchildwache = null   # Streife und Ausfall der Schildbesatzung
 var zuflucht: BrakkZuflucht = null    # E4 (26.11., Paul): Zufluchtsorte der großen Karte (nur mit Regel gebiete)
-var tafeln := NemesisTafeln.new()   # 25.11.: Hologramm-Tafeln (Elite-Auftritt, Beförderung, Vertreibung, Wiedersehen)
+var tafeln := NemesisTafeln.new()   # Hologramm-Tafeln (Elite-Auftritt, Beförderung, Vertreibung, Wiedersehen)
 var _elite_zeile_bis := -1.0     # so lange steht „Elitetrupp“ in der Phasenzeile
 var _vorstoss_wahl := 0.0
 var _suchziel := {}              # Einheit-ID -> {"z", "bis"} beim Suchen
 var _flucht_gemeldet := false
 var _phase_vorher := ""
 var _terminal_erklaert := false
-var heilturm := Karte.KEINE       # 20.11. (Paul): Heilturm am Myriaden-HQ (Platzhalter am Boden)
+var heilturm := Karte.KEINE       # Heilturm am Myriaden-HQ (Platzhalter am Boden)
 var heilt := false               # heilt gerade
 var _heil3d: Node3D = null
 var _lichtmenue_bis := -1.0       # Überläufer: kleines Lichtmenü mit dem Neuen (bis zu dieser Zeit)
 var _takt := 0.0
 var _druck_naechster := 0.0
-var geheim := false              # 20.11. (Paul): geheimer Verlauf „Überläufer“ läuft
+var geheim := false              # geheimer Verlauf „Überläufer“ läuft
 var _lager_naechst := 0.0
 var _tore_naechst := 0.0
 var tore_gesetzt := 0
 var tor_versuche := 0             # Prüfung: so oft wurde nach einem Tor gesucht
 var _brakk_ahnt := false
-var _sonde_hq_gemeldet := false   # 26.11.: Sonde 7 bei 50 % Einnahme
-var _ring3d: Sprite3D = null      # 26.11.: Einnahme-Ring über dem Myriaden-HQ
+var _sonde_hq_gemeldet := false   # Sonde 7 bei 50 % Einnahme
+var _ring3d: Sprite3D = null      # Einnahme-Ring über dem Myriaden-HQ
 var _ring_prozent := -1
 var funk: Verrat24 = null         # Funkspruch im Spiel (Steuerung frei)
 var vorstoss_anteil := 0.0       # 0..1 Einnahme des Myriaden-HQ
@@ -236,16 +236,15 @@ var sabotage := {"fabriken": 0, "stellungen": 0, "waelle": 0, "truppen": 0, "gel
 var log_wege: Array = []         # für die Prüfung: je Gruppe die Felder ihres Wegs
 var schaden_an_brakk := {}       # Quelle (spiel.schadensquelle, gekürzt auf die Art) -> Schaden an Brakk (Balance)
 var _knoten3d: Array = []
-var _terminal_ring: MeshInstance3D = null   # 20.11. (Nachtrag): Ring über dem Ringterminal
+var _terminal_ring: MeshInstance3D = null   # Ring über dem Ringterminal
 var _terminal_mat: StandardMaterial3D = null
 var _schild3d: Array = []
-# 20.11. (Ergänzung Befehl 24)
 var in_deckung := true           # keine Stellung sieht Brakk
 var deckung_sek := 0.0           # Zeit in Deckung (Spielstil)
 var ladungen := 0                # Sprengladungen im Gepäck
 var ladungen_boden: Array = []   # je {"pos": Vector2, "knoten": Node3D}
 var zuender: Array = []          # je {"zelle": Vector2i, "rest": float, "knoten": Node3D}
-var beute_boden: Array = []      # 25.11.: aus zerstörten Fabriken, je {"pos": Vector2, "ring": String ("" = Gold), "knoten": Node3D, "hinweis": float}
+var beute_boden: Array = []      # aus zerstörten Fabriken, je {"pos": Vector2, "ring": String ("" = Gold), "knoten": Node3D, "hinweis": float}
 var gesprengt := {}              # Wallfeld -> {"ausbau": int, "stufe": int, "faehigkeit": String, "rest": float}
 var kern := {}                   # Turmfeld -> Leben des Kerns
 var kern_aus := {}               # Turmfeld -> Sekunden bis er wieder läuft
@@ -254,8 +253,8 @@ var rueckseite := {}             # Fabrik außerhalb -> Feld an ihrer Rückseite
 var routen := {}                 # Fabrik außerhalb -> Streifenweg (Felder)
 var _streife := {}               # Einheit-ID -> Index im Streifenweg
 var lahm := {}                   # sabotierte Fabrik -> Sekunden, bis sie von selbst wieder läuft
-var _lager_namen := {}           # 25.11.: Fabrik draußen -> „Lager A“ …
-var _rauch3d := {}               # 25.11.: sabotierte Fabrik -> Rauchsäule und dunkle Leuchtleiste
+var _lager_namen := {}           # Fabrik draußen -> „Lager A“ …
+var _rauch3d := {}               # sabotierte Fabrik -> Rauchsäule und dunkle Leuchtleiste
 var truemmer: Array[Vector2i] = []
 var alarm := {}                  # Einheit-ID -> {"ziel": Vector2i, "bis": float}
 var _alarm_zuletzt := {}         # Fabrik -> Zeitpunkt des letzten Alarms
@@ -269,31 +268,31 @@ var _schnellstart := false       # Besatzung der Fabriken steht gleich zu Beginn
 var kills := 0
 var verrat_ueberspringen := false   # Test: ohne Verrat-Sequenz
 var arena: BrakkBossarena = null   # G2 (27.11., Paul): Bossarena – nur der Kampfplatz, kein Lauf
-var weiter := false                # 20.11. (Paul): nach dem Classic-Sieg weitergespielt – die eigene Verteidigung ist der Gegner
+var weiter := false                # nach dem Classic-Sieg weitergespielt – die eigene Verteidigung ist der Gegner
 static var test_werte := {}       # Tests: überschreiben das Regelpaket (main lädt die Karte beim Start neu)
-var verrat: Verrat24 = null       # 20.11.: läuft gerade die Verrat-Sequenz?
+var verrat: Verrat24 = null       # läuft gerade die Verrat-Sequenz?
 var verrat_fertig := false
 var _verraeter: Array = []        # die drei Technogunner der Sequenz
 var schild_auf := 1.0             # 0..1 Kuppel des Schilds (schließt sich in der Sequenz)
-var nemesis: Nemesis = null       # 22.11. (Paul): Nemesis-System – Eliten sind Personen (scripts/nemesis.gd)
-var herausforderer: NemesisHerausforderer = null   # 26.11.: der Boss zu Minute 9 und 14
+var nemesis: Nemesis = null       # Nemesis-System – Eliten sind Personen (scripts/nemesis.gd)
+var herausforderer: NemesisHerausforderer = null   # der Boss zu Minute 9 und 14
 var plan_pause := 0.0             # so lange ruhte der Fahrplan schon (Herausforderung)
 var _war_gesperrt := false        # F1: ruhte der Fahrplan im letzten Bild (danach die Schonfrist)
-var sichter: Einheit = null       # 22.11.: Stellung, die Brakk zuletzt gesehen hat (Nemesis: Sichtung)
-var markiert_bis := -1.0          # 22.11. (Nemesis Teil 3): bis hier kennen alle Trupps Brakks Ort (Markierung)
-var _zange := {}                 # 23.11.: {"ziel": Vector2i, "erst_bereit": float, "los": bool}
-var _ohne_sicht := {}            # 23.11.: Einheit-ID -> Zeit, seit der sie am Ziel nichts sieht
-var _schussfeld := {}            # 23.11.: Einheit-ID -> {"z", "bis"}
+var sichter: Einheit = null       # Stellung, die Brakk zuletzt gesehen hat (Nemesis: Sichtung)
+var markiert_bis := -1.0          # bis hier kennen alle Trupps Brakks Ort (Markierung)
+var _zange := {}                 # {"ziel": Vector2i, "erst_bereit": float, "los": bool}
+var _ohne_sicht := {}            # Einheit-ID -> Zeit, seit der sie am Ziel nichts sieht
+var _schussfeld := {}            # Einheit-ID -> {"z", "bis"}
 
 
-## 27.11. (Knoten-Umbau 7e): Teile von Befehl 24, angelegt bevor das Spiel startet (auch für Tests ohne starten()).
+## Teile von Befehl 24, angelegt bevor das Spiel startet (auch für Tests ohne starten()).
 func _init() -> void:
 	beutewerk = BefehlBeute.new(self)
 	zangenwerk = BefehlZange.new(self)
 	ueberlaeufer = BefehlUeberlaeufer.new(self)
 
 
-## 22.11. (Nemesis Teil 4): Brakk tut etwas, das sich die Benannten abschauen können (Tumble, Klonmaschine …).
+## Brakk tut etwas, das sich die Benannten abschauen können (Tumble, Klonmaschine …).
 func brakk_gewohnheit(a: String) -> void:
 	if nemesis == null or nemesis.gewohnheiten == null or not laeuft:
 		return
@@ -303,15 +302,15 @@ func brakk_gewohnheit(a: String) -> void:
 		nemesis.gewohnheiten.zaehle(a)
 
 
-## 22.11. (Nemesis Teil 5): Elite im Gehen schießen lassen (direkt und Flanke rücken nach, Sperrfeuer weicht zurück).
+## Elite im Gehen schießen lassen (direkt und Flanke rücken nach, Sperrfeuer weicht zurück).
 func drueckt(e: Einheit) -> bool:
-	return (nemesis != null and nemesis.lernen != null and nemesis.lernen.drueckt(e)) or (taktik != null and taktik.drueckt(e)) or (schildwache != null and schildwache.drueckt(e))   # 26.11.: Sturm schießt im Gehen; Rückweg nach dem Ausfall
+	return (nemesis != null and nemesis.lernen != null and nemesis.lernen.drueckt(e)) or (taktik != null and taktik.drueckt(e)) or (schildwache != null and schildwache.drueckt(e))   # Sturm schießt im Gehen; Rückweg nach dem Ausfall
 
 
-## 22.11. (Nemesis Teil 3): Brakks Lauftempo (Ego-Sicht) – im Kegel eines Unterdrückungsfeuers langsamer.
+## Brakks Lauftempo (Ego-Sicht) – im Kegel eines Unterdrückungsfeuers langsamer.
 func brakk_tempo_faktor() -> float:
 	var mal := nemesis.faehigkeiten.tempo_faktor() if nemesis != null and nemesis.faehigkeiten != null else 1.0
-	return mal * (herausforderer.brakk_bremse() if herausforderer != null else 1.0)   # 26.11.: Vergeltung mit dem Gelring
+	return mal * (herausforderer.brakk_bremse() if herausforderer != null else 1.0)   # Vergeltung mit dem Gelring
 
 
 func w(schluessel: String) -> Variant:
@@ -351,8 +350,8 @@ func einrichten(p_spiel: Node) -> void:
 	_ohne_laser()
 	_lager_benennen()
 	Werte.KARTE_REGELN["bauten"] = sperren
-	karte.sicht_eigenes_feld = true   # 20.11.: Stellungen sehen nur über ihr eigenes Feld hinaus
-	karte.ziel_wall_sichtbar = true   # 20.11. (Paul): Bodentruppen sehen (und treffen) Brakk auch oben auf einem Erdwall
+	karte.sicht_eigenes_feld = true   # Stellungen sehen nur über ihr eigenes Feld hinaus
+	karte.ziel_wall_sichtbar = true   # Bodentruppen sehen (und treffen) Brakk auch oben auf einem Erdwall
 	brakk_ziel = BrakkZiel.new()
 	brakk_ziel.o24 = self
 	brakk_ziel.spiel = spiel
@@ -386,9 +385,9 @@ func _karte_aufbauen() -> void:
 		return
 	var wahl := str(w("karte"))
 	var formationen: Array[String] = BrakkGebiete.formationen_b24() if bool(w("gebiete")) else Werte.ALARM_FORMATIONEN   # E3: die _b24-Fassungen
-	var phantome: Array = Phantom.liste("verteidigung", false, 0) if Werte.SPALTEN == 28 else []   # 30.11.: Season 0 (alte Regeln) – Befehl 24 bleibt, wie er war
+	var phantome: Array = Phantom.liste("verteidigung", false, 0) if Werte.SPALTEN == 28 else []   # Season 0 (alte Regeln) – Befehl 24 bleibt, wie er war
 	if wahl == "":
-		wahl = formationen.pick_random()   # 20.11. (Paul): eine Formation aus [H] wie in Runde 20 (Phantom nur, wenn gewählt)
+		wahl = formationen.pick_random()   # eine Formation aus [H] wie in Runde 20 (Phantom nur, wenn gewählt)
 	var stellungen: Array[Vector2i] = []
 	var phantom_ok := false
 	if wahl.begins_with("phantom") and not phantome.is_empty():
@@ -417,7 +416,7 @@ func _karte_aufbauen() -> void:
 				return
 			zuflucht = BrakkZuflucht.new(self, form["zufluchten"])
 		else:
-			stellungen = spiel.partie_start.formation_aufbauen(wahl, 0, 0, 0)   # 20.11.: Fabriken und Stellungen setzt Order24 (Lager)
+			stellungen = spiel.partie_start.formation_aufbauen(wahl, 0, 0, 0)   # Fabriken und Stellungen setzt Order24 (Lager)
 	print("ORDER24 Karte: %s" % wahl)
 	# Schild um das HQ, darin Fabriken (20.11., Paul: mindestens drei, ausgebaut wie im normalen Spiel)
 	var basis_mitte: Vector2 = karte.mitte(karte.basis) + Vector2(0, -Werte.ZELLE * 0.5)
@@ -446,7 +445,7 @@ func _karte_aufbauen() -> void:
 		if karte.ist_bebaubar(b_feld) and karte.ist_bebaubar(spiel.partner_feld(b_feld)) and spiel.baue(b_feld, Karte.BATTERIE, true):
 			_batterie_ausbauen(b_feld)
 			break
-	# 20.11. (Paul): Lager auf der Karte verteilt – je eine Fabrik mit Stellungen und Türmen als Abwehr
+	# Lager auf der Karte verteilt – je eine Fabrik mit Stellungen und Türmen als Abwehr
 	if not phantom_ok:
 		_lager_verteilen()
 	# Stellungen ringsum jede Fabrik außerhalb (2 Felder entfernt, reicht der Platz nicht, 3); Leben, Rückseite, Streifenweg
@@ -483,7 +482,7 @@ func _karte_aufbauen() -> void:
 	print("ORDER24 Fabriken %d (im Schild %d) · Stellungen %d · Türme %d (Heiltürme %d) · Batterie %s" % [spiel.fabriken.size(), innen, _zaehle_ausbau(Karte.STELLUNG), _zaehle_ausbau(Karte.TURM), karte.turm_art.values().count("heil"), str(b_feld)])
 
 
-## 10.12. (Paul): Die Grundbatterie ist seit den Batterie-Pfaden schwächer – in Befehl 24 kommt sie fest ausgebaut:
+## Die Grundbatterie ist seit den Batterie-Pfaden schwächer – in Befehl 24 kommt sie fest ausgebaut:
 ## Hauptpfad Kaliber Stufe 2 (Schwere Ladung, Von oben), Nebenpfad Feuerfolge 1 (Schnelllader).
 func _batterie_ausbauen(b: Vector2i) -> void:
 	var pz: Vector2i = karte.paar.get(b, Karte.KEINE)
@@ -508,12 +507,12 @@ func _arena_karte() -> void:
 	print("ORDER24 Bossarena: nur Wälle (%d)" % karte.feld.size())
 
 
-## 25.11. (Paul): Welche Stufe-3-Fähigkeiten eine Truppenart in Befehl 24 haben darf (ohne OHNE_FAEHIGKEIT).
+## Welche Stufe-3-Fähigkeiten eine Truppenart in Befehl 24 haben darf (ohne OHNE_FAEHIGKEIT).
 static func faehigkeiten_stufe3(typ: String) -> Array:
 	return (Werte.STUFE_3.get(typ, {}) as Dictionary).keys().filter(func(f: String) -> bool: return f != OHNE_FAEHIGKEIT)
 
 
-## 25.11. (Paul): Geladene Karten (Verteidigungs-Phantom, Weiterspielen nach Classic) bringen eigene Fähigkeiten mit –
+## Geladene Karten (Verteidigungs-Phantom, Weiterspielen nach Classic) bringen eigene Fähigkeiten mit –
 ## Fabriken und schon stehende Truppen mit OHNE_FAEHIGKEIT bekommen FAEHIGKEIT_ERSATZ.
 func _ohne_laser() -> void:
 	for z: Vector2i in spiel.fabriken:
@@ -527,7 +526,7 @@ func _ohne_laser() -> void:
 			e.faehigkeit = FAEHIGKEIT_ERSATZ
 
 
-## 20.11. (Paul): Weiterspielen nach dem Classic-Sieg – nichts neu bauen: die Verteidigung des Spielers ist die Karte.
+## Weiterspielen nach dem Classic-Sieg – nichts neu bauen: die Verteidigung des Spielers ist die Karte.
 ## Schild ums HQ; fehlen Fabriken darin, kommen welche dazu (von dort kommen die Jagdwellen). Alle Fabriken draußen sind
 ## Lager (Leben, Sabotage, Streife), alle Türme haben einen Kern. Wege aus Taschen werden geöffnet, die Zuflucht liegt am
 ## Myriaden-HQ.
@@ -570,7 +569,7 @@ func _karte_uebernehmen() -> void:
 	print("ORDER24 Übernahme der eigenen Verteidigung: Fabriken %d (im Schild %d) · Stellungen %d · Türme %d" % [spiel.fabriken.size(), innen, _zaehle_ausbau(Karte.STELLUNG), kern.size()])
 
 
-## 20.11. (Paul): Schockimpuls in der Verrat-Sequenz nach dem Classic-Sieg – Brakk verliert Erfahrung und Ringe und
+## Schockimpuls in der Verrat-Sequenz nach dem Classic-Sieg – Brakk verliert Erfahrung und Ringe und
 ## fängt auf der Startstufe von Befehl 24 neu an (Regelpaket brakk_stufe, sonst 4). Ringfelder der Fabriken erlöschen.
 func _schock() -> void:
 	var k: Kommandant = spiel.kommandant
@@ -591,7 +590,7 @@ func _schock() -> void:
 	print("ORDER24 Schock: Stufe %d → %d, %d Ringe weg" % [vorher, k.fortschritt.stufe, ringe])
 
 
-## 20.11.: Fabrik direkt auf die Karte (ohne Bauregeln und Wegprüfung – im Aufbau gilt der Gegnerweg nicht).
+## Fabrik direkt auf die Karte (ohne Bauregeln und Wegprüfung – im Aufbau gilt der Gegnerweg nicht).
 func _setze_fabrik(z: Vector2i, typ: String, stufe: int) -> bool:
 	if not karte.ist_bebaubar(z) or karte.ist_basis(z):
 		return false
@@ -655,7 +654,7 @@ func gebiet_zaehlen(art: String, menge: float) -> void:
 		f.protokoll.ereignis(spiel, "kill" if art == "kills" else "treffer", {"gebiet": g})
 
 
-## 20.11. (Paul): `fabriken_aussen` Lager über die Karte verteilt – zwischen Myriaden-Zone und Schild, abwechselnd oben,
+## `fabriken_aussen` Lager über die Karte verteilt – zwischen Myriaden-Zone und Schild, abwechselnd oben,
 ## unten und in der Mitte, mindestens 4 Felder auseinander.
 func _lager_verteilen() -> void:
 	if bool(w("gebiete")):
@@ -688,7 +687,7 @@ func _lager_verteilen() -> void:
 			_setze_fabrik(bestes, Werte.ALARM_TRUPPEN[i % Werte.ALARM_TRUPPEN.size()], 1)
 
 
-## 20.11. (Paul): Turm am Lager – ein T-Stück aus vier Erdwällen 2–3 Felder neben der Fabrik, darauf ein Geschützturm.
+## Turm am Lager – ein T-Stück aus vier Erdwällen 2–3 Felder neben der Fabrik, darauf ein Geschützturm.
 func _lager_turm(f: Vector2i) -> void:
 	var arme: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for r: int in [2, 3]:
@@ -725,7 +724,7 @@ func _lager_turm(f: Vector2i) -> void:
 				return
 
 
-## 20.11. (Paul): Die KI darf sich nicht selbst einmauern – vom Schild führen mindestens drei Wege hinaus (nach oben, zur
+## Die KI darf sich nicht selbst einmauern – vom Schild führen mindestens drei Wege hinaus (nach oben, zur
 ## Mitte und nach unten Richtung Myriaden-Zone). Blanke Erdwälle auf dem günstigsten Weg werden entfernt; schon benutzte
 ## Felder kosten mehr, damit die Wege verschieden laufen. Ein kleines Labyrinth bleibt.
 func _wege_freimachen() -> void:
@@ -741,7 +740,7 @@ func _wege_freimachen() -> void:
 	for ziel_y: float in [0.15, 0.5, 0.85]:
 		var ziel := Vector2i(Werte.ZONE_SPALTEN + 1, clampi(roundi(float(Werte.ZEILEN - 1) * ziel_y), 1, Werte.ZEILEN - 2))
 		geoeffnet += _oeffne_weg(schild, ziel, extra)
-	# 20.11. (Paul): auch jedes Lager hat einen Weg zum Schild (sonst stehen seine Truppen in einer Tasche fest)
+	# auch jedes Lager hat einen Weg zum Schild (sonst stehen seine Truppen in einer Tasche fest)
 	if not schild.is_empty():
 		for f: Vector2i in fabrik_hp:
 			var raus: Array[Vector2i] = []
@@ -854,7 +853,7 @@ func _zaehle_ausbau(typ: int) -> int:
 	return n
 
 
-## 20.11.: Formtürme auf Erdwällen der Formation, die schon eine Form bilden (Geschütz, Lanze, Frost), dazu Heiltürme mit
+## Formtürme auf Erdwällen der Formation, die schon eine Form bilden (Geschütz, Lanze, Frost), dazu Heiltürme mit
 ## Instandsetzung – bis insgesamt `tuerme` bzw. `heiltuerme` stehen (eine Phantom-Verteidigung bringt eigene mit). Außerhalb des
 ## Schilds, mindestens 4 Felder auseinander, bevorzugt nahe den Fabriken draußen. Alle Türme bekommen einen Kern.
 func _tuerme_setzen() -> void:
@@ -975,7 +974,7 @@ func _heil_treppe(gesetzt: Array[Vector2i], heil: int) -> int:
 	return heil
 
 
-## 20.11.: Rückseite einer Fabrik = freies Nachbarfeld, möglichst zum Technoclan-HQ hin (dort wird sabotiert).
+## Rückseite einer Fabrik = freies Nachbarfeld, möglichst zum Technoclan-HQ hin (dort wird sabotiert).
 func _rueck_feld(z: Vector2i) -> Vector2i:
 	var zum_hq := Vector2(karte.basis - z).normalized()
 	var bestes := Karte.KEINE
@@ -991,7 +990,7 @@ func _rueck_feld(z: Vector2i) -> Vector2i:
 	return bestes
 
 
-## 20.11.: Streifenweg um eine Fabrik: vier erreichbare Felder etwa 3 Felder entfernt (Ecken eines Quadrats).
+## Streifenweg um eine Fabrik: vier erreichbare Felder etwa 3 Felder entfernt (Ecken eines Quadrats).
 func _streifenweg(z: Vector2i) -> Array[Vector2i]:
 	var weg: Array[Vector2i] = []
 	for ecke: Vector2i in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(3, 3), Vector2i(-3, 3)]:
@@ -1025,9 +1024,9 @@ func _im_schild(p: Vector2) -> bool:
 	return false
 
 
-## 20.11. (Verrat): Brakk startet am Technoclan-HQ – vor dem Schild auf der Seite zum Myriaden-HQ, mit Platz für die drei
+## Brakk startet am Technoclan-HQ – vor dem Schild auf der Seite zum Myriaden-HQ, mit Platz für die drei
 ## Technogunner zwischen ihm und dem Schild. Findet sich nichts, gilt das freie Feld vor dem Myriaden-HQ.
-## 27.11. (Paul): Nach dem Classic-Sieg (weiter) steht dort die eigene Verteidigung – dann zuerst Plätze mit möglichst
+## Nach dem Classic-Sieg (weiter) steht dort die eigene Verteidigung – dann zuerst Plätze mit möglichst
 ## wenigen Fabriken im Umkreis von WEITER_START_ABSTAND (sonst fiel Brakk neben seiner alten Frontreihe in Sekunden).
 func brakk_start() -> Vector2i:
 	var m := schild_mitten[0] if not schild_mitten.is_empty() else karte.mitte(karte.basis)
@@ -1054,7 +1053,7 @@ func brakk_start() -> Vector2i:
 	return kandidaten[0][1] if not kandidaten.is_empty() else _start_vor_myriaden()
 
 
-## 20.11. (Paul): Wo die drei Technogunner der Verrat-Sequenz stehen – in Reihe zwischen Brakk (`p`) und dem Schild.
+## Wo die drei Technogunner der Verrat-Sequenz stehen – in Reihe zwischen Brakk (`p`) und dem Schild.
 func _verraeter_pos(p: Vector2) -> Array[Vector2]:
 	var m := schild_mitten[0] if not schild_mitten.is_empty() else karte.mitte(karte.basis)
 	var zum_hq := (m - p).normalized()
@@ -1065,7 +1064,7 @@ func _verraeter_pos(p: Vector2) -> Array[Vector2]:
 	return aus
 
 
-## 20.11. (Paul): Klare Sicht am Start – die drei Technogunner stehen frei, kein Erdwall zwischen Brakk, ihnen und dem HQ.
+## Klare Sicht am Start – die drei Technogunner stehen frei, kein Erdwall zwischen Brakk, ihnen und dem HQ.
 func _klare_sicht(p: Vector2) -> bool:
 	var m := schild_mitten[0] if not schild_mitten.is_empty() else karte.mitte(karte.basis)
 	for q: Vector2 in _verraeter_pos(p):
@@ -1119,11 +1118,11 @@ func starten() -> void:
 	var k: Kommandant = spiel.kommandant
 	if k != null:
 		k.daten = k.daten.duplicate()
-		k.daten["kletter_abklingzeit"] = float(k.daten["kletter_abklingzeit"]) * wf("mobil_abkling") / 100.0   # 20.11. (Paul): Lichttreppe langsamer
+		k.daten["kletter_abklingzeit"] = float(k.daten["kletter_abklingzeit"]) * wf("mobil_abkling") / 100.0   # Lichttreppe langsamer
 	_schnellstart = true
 	if not spiel.gegner.has(brakk_ziel):
 		spiel.gegner.append(brakk_ziel)
-	nemesis.appell([])   # 22.11.: die Drei vom Appell gibt es auch ohne Sequenz (übersprungen, Test)
+	nemesis.appell([])   # die Drei vom Appell gibt es auch ohne Sequenz (übersprungen, Test)
 	spiel.melde("Befehl 24: Der Technoclan hat sich gegen dich gewandt. Übersteh %d Minuten." % roundi(wf("ueberleben_sek") / 60.0), 10.0)
 
 
@@ -1146,14 +1145,14 @@ func _verrat_beginnen() -> void:
 		e.position = q
 		e._sprite.flip_h = m.x < e.position.x   # Blick zum HQ, Rücken zu Brakk
 		_verraeter.append(e)
-	nemesis.appell(_verraeter)   # 22.11. (Paul): die Drei vom Appell sind von Anfang an Personen mit Namen
+	nemesis.appell(_verraeter)   # die Drei vom Appell sind von Anfang an Personen mit Namen
 	schild_auf = 0.0
 	var ego: EgoModus = spiel.ego
 	ego.gier = atan2(-zum_hq.x, -zum_hq.y)   # Blick zum HQ (gier 0 = Norden)
 	ego.nick = -0.08
 	verrat = Verrat24.new()
 	if weiter:
-		verrat.zeilen = Verrat24.ZEILEN_WEITER   # 20.11. (Paul): nach dem Sieg – mit Schockimpuls
+		verrat.zeilen = Verrat24.ZEILEN_WEITER   # nach dem Sieg – mit Schockimpuls
 	add_child(verrat)
 	verrat.ereignis.connect(_verrat_ereignis)
 	verrat.fertig.connect(_verrat_ende)
@@ -1198,11 +1197,11 @@ func _verrat_ende() -> void:
 	for e: Einheit in _verraeter:
 		if is_instance_valid(e):
 			e.zustand = Einheit.Zustand.BODEN
-	nemesis.appell_abtreten(_verraeter)   # 22.11. (Paul): Beam in den Schild – sie rüsten um und kommen mit dem ersten Elitetrupp
+	nemesis.appell_abtreten(_verraeter)   # Beam in den Schild – sie rüsten um und kommen mit dem ersten Elitetrupp
 	_verraeter.clear()
 	schild_auf = 1.0
 	verrat_fertig = true
-	spiel.erfolg("befehl24")   # 20.11. (Paul): Erfolg – die Flucht beginnt
+	spiel.erfolg("befehl24")   # Erfolg – die Flucht beginnt
 	if verrat != null:
 		verrat.queue_free()
 	verrat = null
@@ -1234,7 +1233,7 @@ func _process(delta: float) -> void:
 			starten()
 			spiel.starte_welle(true)   # Kampf ohne Myriaden-Welle: die Fabriken produzieren, die Uhr läuft
 		elif verrat == null:
-			_verrat_beginnen()   # 20.11.: erst die Verrat-Sequenz, die Uhr startet danach
+			_verrat_beginnen()   # erst die Verrat-Sequenz, die Uhr startet danach
 	if verrat != null:
 		_3d_pflegen()
 	if not laeuft or vorbei or spiel.phase != 1:
@@ -1275,7 +1274,7 @@ func _process(delta: float) -> void:
 	_takt -= echt
 	if _takt <= 0.0:
 		_takt = 1.0
-		_ablauf(k)   # 20.11.: Phasen, Jagdtrupps, Wellen, Vorstoß
+		_ablauf(k)   # Phasen, Jagdtrupps, Wellen, Vorstoß
 	if jagd:
 		if phase() == "vorstoss" and not hq_eingenommen and not herausforderer.sperrt():
 			_vorstoss(echt)
@@ -1285,7 +1284,7 @@ func _process(delta: float) -> void:
 	_3d_pflegen()
 	if wf("ueberleben_sek") > 0.0 and zeit >= wf("ueberleben_sek") and not geheim:
 		_ende(true)
-	# 20.11. (Paul): hält Brakk das Myriaden-HQ bis geheim_ab, beginnt der geheime Verlauf
+	# hält Brakk das Myriaden-HQ bis geheim_ab, beginnt der geheime Verlauf
 	if not geheim and wf("geheim_ab") > 0.0 and plan_zeit() >= wf("geheim_ab") and not hq_eingenommen and not herausforderer.laeuft():
 		ueberlaeufer._geheim_starten()
 	if geheim:
@@ -1296,7 +1295,7 @@ func _process(delta: float) -> void:
 func _schild_halten(k: Kommandant) -> void:
 	for i in schild_mitten.size():
 		if i == 0 and hq_schild_aus:
-			continue   # 20.11.: Überläufer – Schild des Technoclan-HQ gefallen
+			continue   # Überläufer – Schild des Technoclan-HQ gefallen
 		var m: Vector2 = schild_mitten[i]
 		var r := SCHILD_RADIUS * Werte.ZELLE
 		var d := k.position - m
@@ -1309,24 +1308,24 @@ func restzeit() -> float:
 	return maxf(0.0, wf("ueberleben_sek") - zeit)
 
 
-## 20.11.: Uhr oben – endlos (ueberleben_sek 0) zählt sie die überstandene Zeit hoch, sonst herunter.
+## Uhr oben – endlos (ueberleben_sek 0) zählt sie die überstandene Zeit hoch, sonst herunter.
 func uhr_sek() -> float:
 	return zeit if wf("ueberleben_sek") <= 0.0 else restzeit()
 
 
 # ------------------------------------------------------------------ Truppen der Fabriken (20.11.)
 
-## 20.11.: So viele Truppen hält eine Fabrik am Leben (-1 = wie im normalen Spiel). Draußen Stellungen plus Streife, im Schild
+## So viele Truppen hält eine Fabrik am Leben (-1 = wie im normalen Spiel). Draußen Stellungen plus Streife, im Schild
 ## keine (von dort kommen nur die Jagdtrupps), die Pilotenfabrik der Batterie wie immer.
 func truppen_limit(z: Vector2i) -> int:
 	if not spiel.fabriken.has(z) or str(spiel.fabriken[z]["typ"]) == "pilot":
 		return -1
 	if not fabrik_hp.has(z):
-		return int(w("besatzung_innen"))   # 20.11. (Paul): Verteidiger im Schild
+		return int(w("besatzung_innen"))   # Verteidiger im Schild
 	return _lager_stellungen(z) + _lager_streife(z)   # E: auf der großen Karte je Gebiet
 
 
-## 26.11. (Paul): Mindestabstand – Technoclan-Truppen am Boden halten in jedem Zustand abstand_min Felder zueinander
+## Mindestabstand – Technoclan-Truppen am Boden halten in jedem Zustand abstand_min Felder zueinander
 ## (Trennkraft wie bei Boids, ohne den Weg zu ändern; Stellungen ausgenommen). Nachbarn über Feld-Eimer statt aller Paare.
 ## Ursache der Stapel: Streife und Ersatz eines Lagers laufen dieselben vier Eckfelder ab und stehen auf der Feldmitte, nur
 ## ±10 px Zufallsversatz auseinander; Alarm-Ziele (_freies_feld_nahe) fallen oft auf dasselbe Feld.
@@ -1373,14 +1372,14 @@ func _abstand_halten(echt: float) -> void:
 			u._punkte.clear()
 
 
-## 20.11.: Truppe einer Fabrik im Schild (Verteidiger der Basis, keine Jäger aus der Besatzung).
+## Truppe einer Fabrik im Schild (Verteidiger der Basis, keine Jäger aus der Besatzung).
 func _ist_innen(e: Einheit) -> bool:
 	return spiel.fabriken.has(e.fabrik_zelle) and not fabrik_hp.has(e.fabrik_zelle) and str(spiel.fabriken[e.fabrik_zelle]["typ"]) != "pilot"
 
 
-## 20.11. (Paul): Jede neue Technoclan-Truppe in Befehl 24 ist schwächer (truppen_leben), es gibt dafür mehr Fabriken.
+## Jede neue Technoclan-Truppe in Befehl 24 ist schwächer (truppen_leben), es gibt dafür mehr Fabriken.
 func neue_einheit(e: Einheit) -> void:
-	var minuten := plan_zeit() / 60.0   # 20.11. (Paul): Eskalation – nicht nur Leben, auch Schaden und Tempo wachsen mit der Zeit
+	var minuten := plan_zeit() / 60.0   # Eskalation – nicht nur Leben, auch Schaden und Tempo wachsen mit der Zeit
 	e.max_leben *= wf("truppen_leben") / 100.0 * (1.0 + wf("leben_je_min") / 100.0 * minuten)
 	e.leben = e.max_leben
 	e.daten = e.daten.duplicate()
@@ -1389,13 +1388,13 @@ func neue_einheit(e: Einheit) -> void:
 	Befehl24Feindbild.anziehen(e)   # H4 (1.12., Paul): Feind-Kennung – das Visier glüht
 
 
-## 20.11. (Paul): Läuft Brakk auf den Erdwällen, reichen die Türme weiter (und er ist ihr einziges Ziel).
+## Läuft Brakk auf den Erdwällen, reichen die Türme weiter (und er ist ihr einziges Ziel).
 func turm_bonus() -> float:
 	var k: Kommandant = spiel.kommandant
 	return wf("turm_wall_bonus") if laeuft and k != null and k.oben else 0.0
 
 
-## 20.11.: Produktionszyklus – zu Beginn steht die Besatzung sofort (Schnellstart), danach Ersatz alle produktion_sek.
+## Produktionszyklus – zu Beginn steht die Besatzung sofort (Schnellstart), danach Ersatz alle produktion_sek.
 func produktion_sek() -> float:
 	return 0.01 if _schnellstart else maxf(0.5, wf("produktion_sek"))
 
@@ -1407,16 +1406,16 @@ func _schnellstart_pruefen() -> void:
 	_schnellstart = false
 
 
-## 20.11.: Eine Technoclan-Truppe ist gefallen (main.einheit_gefallen): vielleicht bleibt eine Sprengladung liegen.
+## Eine Technoclan-Truppe ist gefallen (main.einheit_gefallen): vielleicht bleibt eine Sprengladung liegen.
 func gefallen(e: Einheit) -> void:
 	if e.ist_pilot or not laeuft:
 		return
-	var chance := wf("spreng_drop_elite") if bool(e.daten.get("elite", false)) else wf("spreng_drop")   # 26.11. (Paul): Elite 50 % statt immer
+	var chance := wf("spreng_drop_elite") if bool(e.daten.get("elite", false)) else wf("spreng_drop")   # Elite 50 % statt immer
 	if randf() * 100.0 < chance:
 		ladung_fallen_lassen(e.position)
 
 
-## 26.11. (Paul): Sprengladung fällt zu Boden. Sie liegt ladung_liegt_sek; liegen schon ladung_liegt_max gefallene,
+## Sprengladung fällt zu Boden. Sie liegt ladung_liegt_sek; liegen schon ladung_liegt_max gefallene,
 ## verschwindet die älteste sofort. Die Ladung am Myriaden-HQ („bleibt“) zählt nicht mit und verschwindet nicht.
 func ladung_fallen_lassen(p: Vector2) -> void:
 	var gefallen := ladungen_boden.filter(func(l: Dictionary) -> bool: return not bool(l.get("bleibt", false)))
@@ -1445,7 +1444,7 @@ func _deckung_pruefen(k: Kommandant) -> void:
 			continue
 		if e.position.distance_to(k.position) <= e.reichweite_jetzt() * Werte.ZELLE and karte.sicht_von_wall(e.posten_zelle, e.position, k.position):
 			in_deckung = false
-			sichter = e   # 22.11.: Nemesis – wer ihn gesichtet hat
+			sichter = e   # Nemesis – wer ihn gesichtet hat
 			return
 
 
@@ -1455,7 +1454,7 @@ func ego_ziele() -> Array:
 	var aus: Array = []
 	for t: TechnoZiel in _ziele.values():
 		if not t._tot:
-			t.ablauf()   # 7.12. (Ringe): Markierung und Bremse laufen ab
+			t.ablauf()   # Markierung und Bremse laufen ab
 			aus.append(t)
 	return aus
 
@@ -1465,7 +1464,7 @@ func _ziele_pflegen() -> void:
 	var bp: Vector2 = spiel.kommandant.position
 	for e in spiel.einheiten:
 		if not is_instance_valid(e) or e == spiel.kommandant or not (e as Einheit).visible or (e as Einheit).in_batterie() or (e as Einheit).kampfunfaehig:
-			continue   # 22.11.: kampfunfähige Personen sind kein Ziel mehr
+			continue   # kampfunfähige Personen sind kein Ziel mehr
 		var schl := "e%d" % e.get_instance_id()
 		noch[schl] = true
 		var t: TechnoZiel = _ziele.get(schl, null)
@@ -1479,9 +1478,9 @@ func _ziele_pflegen() -> void:
 		if herausforderer != null and herausforderer.ist_er(e):
 			t.set_meta("treffer_hoehe", float((e as Einheit).get_meta("treffer_mitte", 0.42)) + float((e as Einheit).get_meta("hebt_ab", 0.0)))   # C3: Sonde 7 schwebt – Brakk trifft sie dort
 			if (e as Einheit).has_meta("treffer_radius"):
-				t.set_meta("treffer_radius", float((e as Einheit).get_meta("treffer_radius")))   # 8.12.: Sonde 7 als Figur – größere Trefferfläche
+				t.set_meta("treffer_radius", float((e as Einheit).get_meta("treffer_radius")))   # Sonde 7 als Figur – größere Trefferfläche
 		t.art = "stellung" if (e as Einheit).in_stellung() else "truppe"
-	# 20.11.: Fabriken außerhalb (Leben fabrik_leben) und Turmkerne; Erdwälle sind kein Ziel mehr (nur Sprengladungen)
+	# Fabriken außerhalb (Leben fabrik_leben) und Turmkerne; Erdwälle sind kein Ziel mehr (nur Sprengladungen)
 	for z: Vector2i in fabrik_hp:
 		var p := karte.mitte(z)
 		if karte.inhalt(z) != Karte.FABRIK or p.distance_to(bp) > 14.0 * Werte.ZELLE:
@@ -1509,11 +1508,11 @@ func _ziele_pflegen() -> void:
 			t.zelle = z
 			t.art = "kern"
 		t.position = karte.mitte(z)
-		t.set_meta("treffer_hoehe", 0.9)   # 20.11. (Paul): der Kern sitzt oben im Turm und ist gut zu treffen
+		t.set_meta("treffer_hoehe", 0.9)   # der Kern sitzt oben im Turm und ist gut zu treffen
 		t.set_meta("treffer_radius", 0.6)
 		t.leben = float(kern[z])
 		t.max_leben = wf("kern_leben")
-	# 20.11.: Überläufer – ohne Schild ist das Technoclan-HQ ein Ziel für Brakks Waffen
+	# Überläufer – ohne Schild ist das Technoclan-HQ ein Ziel für Brakks Waffen
 	if geheim and hq_schild_aus and tc_hq_leben > 0.0:
 		noch["hq"] = true
 		var th: TechnoZiel = _ziele.get("hq", null)
@@ -1531,11 +1530,11 @@ func _ziele_pflegen() -> void:
 			var t: TechnoZiel = _ziele[schl]
 			t._tot = true
 			if is_instance_valid(t.einheit):
-				t.einheit.remove_meta("brakk_gebremst")   # 7.12. (Ringe)
+				t.einheit.remove_meta("brakk_gebremst")
 			_ziele.erase(schl)
 			t.free()
 	for t: TechnoZiel in _ziele.values():
-		t.ablauf()   # 7.12. (Ringe): auch wenn Brakk gerade nicht zielt
+		t.ablauf()   # auch wenn Brakk gerade nicht zielt
 
 
 func _neues_ziel(schl: String) -> TechnoZiel:
@@ -1551,7 +1550,7 @@ func _neues_ziel(schl: String) -> TechnoZiel:
 	return t
 
 
-## 26.11.: Ego-Sicht – Brakk springt oder tumbelt (der Herausforderer schaut es sich ab).
+## Ego-Sicht – Brakk springt oder tumbelt (der Herausforderer schaut es sich ab).
 func brakk_bewegung(art: String, r: Vector2 = Vector2.ZERO) -> void:
 	if laeuft and not vorbei and nemesis != null and nemesis.lernen != null:
 		nemesis.lernen.bewegung(art, r)
@@ -1586,7 +1585,7 @@ func lichtwand_schnitt(a: Vector2, b: Vector2) -> Vector2:
 	return herausforderer.kampfplatz.schnitt(a, b) if herausforderer != null else Vector2.INF
 
 
-## 26.11.: Ist dieses Ziel der Herausforderer? (Der Ladestrahl nimmt ihm so viel wie einem großen Gegner.)
+## Ist dieses Ziel der Herausforderer? (Der Ladestrahl nimmt ihm so viel wie einem großen Gegner.)
 func ist_herausforderer_ziel(g: Gegner) -> bool:
 	return g is TechnoZiel and herausforderer != null and herausforderer.ist_er((g as TechnoZiel).einheit)
 
@@ -1599,36 +1598,36 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 			return
 		var e: Einheit = t.einheit
 		if e.kampfunfaehig:
-			t._tot = true   # 22.11.: Nemesis – liegt schon am Boden (zählt nicht noch einmal als Kill)
+			t._tot = true   # Nemesis – liegt schon am Boden (zählt nicht noch einmal als Kill)
 			return
-		nemesis.von_brakk(e)   # 22.11.: Begegnung läuft
-		nemesis.faehigkeiten.von_brakk(e, str(spiel.brakk_quelle) == "lanze")   # 22.11. (Teil 3): Ladestrahl stoppt den Sturmlauf
+		nemesis.von_brakk(e)   # Begegnung läuft
+		nemesis.faehigkeiten.von_brakk(e, str(spiel.brakk_quelle) == "lanze")   # Ladestrahl stoppt den Sturmlauf
 		if str(spiel.brakk_quelle) == "lanze":
-			nemesis.gewohnheiten.fernschuss(e)   # 22.11. (Teil 4): Kampf aus der Ferne zählt
-		menge *= nemesis.gewohnheiten.schild_faktor(e)   # 22.11. (Teil 4): Frontschild – von vorn nur 25 %
+			nemesis.gewohnheiten.fernschuss(e)   # Kampf aus der Ferne zählt
+		menge *= nemesis.gewohnheiten.schild_faktor(e)   # Frontschild – von vorn nur 25 %
 		if herausforderer.ist_er(e):
-			menge *= herausforderer.schutz_faktor()   # 26.11.: Vergeltung mit dem Wallring
+			menge *= herausforderer.schutz_faktor()   # Vergeltung mit dem Wallring
 			if herausforderer.typ != null:
 				menge = herausforderer.typ.vor_treffer(menge)   # C3: Sonde 7 – Heil-Impuls brechen, geborgen statt gefallen
 			herausforderer.zaehle_boss_schaden(menge)   # G2: Zählung (Fenster genutzt)
 		var war_stellung := e.in_stellung()
 		var kg_ort := ("s:%s" % str(e.posten_zelle)) if war_stellung else ("f:%s" % str(e.fabrik_zelle))
 		var elite := bool(e.daten.get("elite", false))
-		_alarm_auf_brakk(spiel.kommandant)   # 20.11. (Paul): wer angegriffen wird, ruft Hilfe
+		_alarm_auf_brakk(spiel.kommandant)   # wer angegriffen wird, ruft Hilfe
 		var vor := e.leben
 		e.nimm_schaden(menge)
-		nemesis.erlitten(e, vor - maxf(e.leben, 0.0))   # 22.11. (Teil 5): eigener Schaden in der Begegnung
+		nemesis.erlitten(e, vor - maxf(e.leben, 0.0))   # eigener Schaden in der Begegnung
 		t.leben = e.leben
 		if e.leben <= 0.0 or not is_instance_valid(e):
-			nemesis.lernen.kill()   # 22.11. (Teil 5): Aufenthaltskarte – von hier aus hat Brakk getötet
+			nemesis.lernen.kill()   # Aufenthaltskarte – von hier aus hat Brakk getötet
 			t._tot = true
 			sabotage["truppen"] = int(sabotage["truppen"]) + 1
 			kills += 1
 			gebiet_zaehlen("kills", 1.0)   # E: wo Brakk stand
-			beutewerk._kopfgeld(kg_ort, 3 if elite else 1)   # 20.11. (Paul): Elite bringt dreifaches Kopfgeld
+			beutewerk._kopfgeld(kg_ort, 3 if elite else 1)   # Elite bringt dreifaches Kopfgeld
 			var kk: Kommandant = spiel.kommandant
 			if kk != null and kk.fortschritt != null and int(w("xp_kill")) > 0:
-				kk.fortschritt.gib(int(w("xp_kill")) * (3 if elite else 1), kk)   # 20.11. (Paul): mehr Erfahrung je Kill
+				kk.fortschritt.gib(int(w("xp_kill")) * (3 if elite else 1), kk)   # mehr Erfahrung je Kill
 			if war_stellung and int(w("praemie_stellung")) > 0:
 				beutewerk._praemie("stellungen", int(w("praemie_stellung")), "Stellung geleert")
 			elif war_stellung:
@@ -1648,14 +1647,14 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 	if t.art == "fabrik":
 		var schaden := menge * BAU_SCHADEN
 		if str(spiel.brakk_quelle) == "lanze":
-			schaden = maxf(schaden, wf("fabrik_leben") * LANZE_FABRIK)   # 20.11.: der Ladestrahl zählt mit 10 % Max-Leben
+			schaden = maxf(schaden, wf("fabrik_leben") * LANZE_FABRIK)   # der Ladestrahl zählt mit 10 % Max-Leben
 		fabrik_treffer(z, schaden)
 		t.leben = float(fabrik_hp.get(z, 0.0))
 		if not fabrik_hp.has(z):
 			t._tot = true
 
 
-## 20.11.: Schaden an einer Fabrik außerhalb; leer = Trümmer (kommt nicht wieder).
+## Schaden an einer Fabrik außerhalb; leer = Trümmer (kommt nicht wieder).
 func fabrik_treffer(z: Vector2i, schaden: float) -> void:
 	if not fabrik_hp.has(z) or karte.inhalt(z) != Karte.FABRIK:
 		return
@@ -1683,7 +1682,7 @@ func fabrik_treffer(z: Vector2i, schaden: float) -> void:
 
 
 # ------------------------------------------------------------------ Beute aus zerstörten Fabriken (25.11., Paul)
-# 27.11. (Knoten-Umbau 7e): wohnt in scripts/befehl24_beute.gd (`beutewerk`).
+# wohnt in scripts/befehl24_beute.gd (`beutewerk`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
 ## Ringarten, die als Beute infrage kommen: Brakk trägt sie nicht, und sie liegt noch nirgends.
@@ -1703,7 +1702,7 @@ func beute_legen(z: Vector2i) -> void:
 	Ton.spiele(spiel, "ui-achievement", -4.0, 0.0, "alert")
 
 
-## 26.11. (Paul): Der Herausforderer lässt sofort einen Ring fallen – eine neue Art. Trägt Brakk schon so viele Ringe,
+## Der Herausforderer lässt sofort einen Ring fallen – eine neue Art. Trägt Brakk schon so viele Ringe,
 ## wie er je tragen kann, ist es eine Stufe für einen davon (das gibt es nur hier). Sind alle auf der höchsten: Gold.
 func beute_legen_herausforderer(pos: Vector2) -> void:
 	var ort := pos
@@ -1753,7 +1752,7 @@ func gold(betrag: int) -> int:
 func flaeche(mitte: Vector2, radius: float, schaden: float) -> void:
 	for t: TechnoZiel in ego_ziele():
 		if mitte.distance_to(t.position) <= radius:
-			t.nimm_schaden(schaden)   # 7.12. (Ringe): über das Ziel – die Markierung zählt wie bei Gegnern
+			t.nimm_schaden(schaden)   # über das Ziel – die Markierung zählt wie bei Gegnern
 
 
 # ------------------------------------------------------------------ Türme: Kern und Stütze (20.11.)
@@ -1768,7 +1767,7 @@ func kern_treffer(z: Vector2i, menge: float) -> void:
 	kern[z] = 0.0
 	karte.turm_schaden[z] = 1.0e9
 	kern_aus[z] = 0.0
-	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})   # 20.11. (Paul): der Pilot repariert ihn, er kommt nicht von selbst wieder
+	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})   # der Pilot repariert ihn, er kommt nicht von selbst wieder
 	karte.queue_redraw()
 	spiel.melde("Turmkern zerschossen – der Turm schweigt, bis ein Pilot ihn repariert.", 2.5)
 	print("ORDER24 Turmkern %s leer bei %.0f s" % [str(z), zeit])
@@ -1799,7 +1798,7 @@ func _instand_nah(z: Vector2i) -> bool:
 func _ladungen_pflegen(k: Kommandant, echt: float) -> void:
 	for l: Dictionary in ladungen_boden.duplicate():
 		if l.has("bis") and zeit >= float(l["bis"]):
-			_ladung_weg(l)   # 26.11. (Paul): liegt nach ladung_liegt_sek nicht mehr
+			_ladung_weg(l)   # liegt nach ladung_liegt_sek nicht mehr
 			continue
 		if ladungen < int(w("spreng_max")) and k.position.distance_to(l["pos"] as Vector2) <= 0.7 * Werte.ZELLE:
 			ladungen += 1
@@ -1833,7 +1832,7 @@ func ladung_setzen(z: Vector2i) -> String:
 		if zu["zelle"] == z:
 			return "Hier tickt schon eine Ladung."
 	ladungen -= 1
-	nemesis.ladung()   # 22.11.: Treffer gleich danach = „unterbrochen“
+	nemesis.ladung()   # Treffer gleich danach = „unterbrochen“
 	zuender.append({"zelle": z, "rest": wf("spreng_zuender"), "knoten": null})
 	spiel.melde("Sprengladung gesetzt – %d s!" % int(w("spreng_zuender")), 2.0)
 	Ton.spiele(spiel, "sprengladung_an", 0.0, 0.0, "ui-klick")
@@ -1876,18 +1875,18 @@ func sprengen(z: Vector2i) -> void:
 	spiel.schadensquelle = "fabrik:-1,-1"
 	for x in spiel.einheiten.duplicate():
 		if is_instance_valid(x) and x != spiel.kommandant and (x as Einheit).position.distance_to(p) <= 1.3 * Werte.ZELLE and not (x as Einheit).kampfunfaehig:
-			(x as Einheit).nimm_schaden(LADUNG_SCHADEN * nemesis.spreng_faktor(x as Einheit))   # 22.11.: Nemesis – sprengfest
+			(x as Einheit).nimm_schaden(LADUNG_SCHADEN * nemesis.spreng_faktor(x as Einheit))   # Nemesis – sprengfest
 			if not is_instance_valid(x) or (x as Einheit).leben <= 0.0:
 				kills += 1
 				gebiet_zaehlen("kills", 1.0)   # E: wo Brakk stand
 				sabotage["truppen"] = int(sabotage["truppen"]) + 1
 			else:
-				nemesis.sprengung_ueberlebt(x as Einheit)   # 22.11.: Feldbeförderung „Taubes Ohr“
+				nemesis.sprengung_ueberlebt(x as Einheit)   # Feldbeförderung „Taubes Ohr“
 	spiel.schadensquelle = ""
 	spiel.effekte.flaeche(p, Werte.ZELLE * 1.3, Color("ff9a3d"))
 	if Werte.grafik_neu:
 		spiel.effekte.fx("g_tod", p + Vector2(0, 16), 1.0)
-	Ton.spiele(spiel, "sprengladung_zuenden", 9.0, 0.0, "hit-boom")   # 20.11. (Paul): Sprengung mit Knall …
+	Ton.spiele(spiel, "sprengladung_zuenden", 9.0, 0.0, "hit-boom")   # Sprengung mit Knall …
 	Ton.spiele(spiel, "tf-stone", 4.0)   # … und Geröll
 	_explosion3d(z)
 	if spiel.ego != null:
@@ -1929,7 +1928,7 @@ func sabotage_abbruch(grund: String) -> void:
 func _fabriken_pflegen(k: Kommandant, echt: float) -> void:
 	if not sabo.is_empty():
 		var z: Vector2i = sabo["zelle"]
-		# 20.11. (Paul): Treffer brechen die Sabotage nicht mehr ab – riskant, aber möglich. Solange Brakk dran ist,
+		# Treffer brechen die Sabotage nicht mehr ab – riskant, aber möglich. Solange Brakk dran ist,
 		# stockt die Produktion dieser Fabrik (kein Ersatz rückt nach).
 		if spiel.fabriken.has(z):
 			spiel.fabriken[z]["timer"] = 0.0
@@ -1956,20 +1955,20 @@ func _fabriken_pflegen(k: Kommandant, echt: float) -> void:
 
 ## Fabrik sabotiert: sabotage_lahm Sekunden kein Ersatz; pilot_verzug Sekunden später macht sich ein Pilot auf den Weg.
 func sabotieren(z: Vector2i) -> void:
-	brakk_gewohnheit("sabotage")   # 22.11. (Nemesis Teil 4)
+	brakk_gewohnheit("sabotage")
 	karte.ausgefallen[z] = true
 	karte.fortschritt.erase(z)
 	lahm[z] = wf("sabotage_lahm")
 	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})
 	beutewerk._praemie("sabotiert", int(w("praemie_sabotage")), ("Fabrik sabotiert (%d s lahm)" % int(w("sabotage_lahm")) if wf("sabotage_lahm") > 0.0 else "Fabrik sabotiert – lahm, bis ein Pilot sie repariert"), int(w("xp_sabotage")))
 	if spiel.get("_einblendung") != null:
-		spiel._einblendung.banner("FABRIK LAHMGELEGT", "%s: kein Nachschub" % lager_name(z), Color("ffb03a"))   # 25.11. (Paul)
+		spiel._einblendung.banner("FABRIK LAHMGELEGT", "%s: kein Nachschub" % lager_name(z), Color("ffb03a"))
 	Ton.spiele(spiel, "schild_bruch", -4.0, 0.0, "tc-arc")
 	karte.queue_redraw()
 	print("ORDER24 Fabrik %s sabotiert bei %.0f s" % [str(z), zeit])
 
 
-## 25.11. (Paul): Name eines Lagers (Fabrik außerhalb): „Lager A“, „Lager B“ … in der Reihenfolge der Vergabe.
+## Name eines Lagers (Fabrik außerhalb): „Lager A“, „Lager B“ … in der Reihenfolge der Vergabe.
 func lager_name(z: Vector2i) -> String:
 	if not _lager_namen.has(z):
 		_lager_namen[z] = "Lager %s" % char(65 + _lager_namen.size() % 26)
@@ -2025,7 +2024,7 @@ func _alarm(z: Vector2i) -> void:
 		print("ORDER24 Alarm an %s: %d Truppen" % [str(z), n])
 
 
-## 20.11. (Paul): Druck – Truppen am Boden im Umkreis (alarm_radius × 1,5) laufen zu Brakks Ort (höchstens alle 5 s).
+## Druck – Truppen am Boden im Umkreis (alarm_radius × 1,5) laufen zu Brakks Ort (höchstens alle 5 s).
 ## Jäger, Pilot, Begleiter und die Verteidiger im Schild bleiben bei ihrer Aufgabe.
 func _alarm_auf_brakk(k: Kommandant) -> void:
 	if k == null or zeit < _druck_naechster or herausforderer.sperrt():
@@ -2073,7 +2072,7 @@ func _neue_truppe(typ: String, von: Vector2i, stufe: int, faehigkeit: String = "
 	var e := Einheit.new()
 	spiel.figuren.add_child(e)
 	e.start(spiel, karte, typ, von, stufe, faehigkeit)
-	if stufe >= 4:   # 21.11. (Paul): Elitetrupp – 200 % Leben statt des Elite-Aufschlags der Fabrik-Stufe 4
+	if stufe >= 4:   # Elitetrupp – 200 % Leben statt des Elite-Aufschlags der Fabrik-Stufe 4
 		e.max_leben *= Werte.ROGUE_ELITE_LEBEN / float(Werte.ELITE["leben"])
 		e.leben = e.max_leben
 	neue_einheit(e)
@@ -2086,11 +2085,11 @@ func reparaturziel(p: Einheit) -> Dictionary:
 	if p != pilot or pilot_auftraege.is_empty():
 		return {}
 	if zeit < float((pilot_auftraege[0] as Dictionary)["ab"]):
-		return {}   # 20.11.: auch ein Pilot, der schon draußen ist, wartet pilot_verzug ab
+		return {}   # auch ein Pilot, der schon draußen ist, wartet pilot_verzug ab
 	var z: Vector2i = (pilot_auftraege[0] as Dictionary)["z"]
 	var neben: Vector2i = rueckseite.get(z, Karte.KEINE)
 	if neben == Karte.KEINE:
-		# 20.11.: Turm – das nächste freie Feld daneben, das der Pilot zu Fuß erreicht
+		# Turm – das nächste freie Feld daneben, das der Pilot zu Fuß erreicht
 		var hier := karte.zelle_bei(p.position)
 		var beste := 1 << 20
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
@@ -2111,10 +2110,10 @@ func reparaturziel(p: Einheit) -> Dictionary:
 ## Darf diese Truppe in eine Stellung? Jäger, Pilot und Begleiter nie.
 func darf_in_stellung(e: Einheit) -> bool:
 	if nemesis != null and nemesis.gewohnheiten != null and nemesis.gewohnheiten.darf_auf_wall(e):
-		return true   # 22.11. (Nemesis Teil 4): der Mauerkletterer steigt auf einen Erdwall – auch als Jäger, auch nah an Brakk
+		return true   # der Mauerkletterer steigt auf einen Erdwall – auch als Jäger, auch nah an Brakk
 	var k: Kommandant = spiel.kommandant
 	if laeuft and k != null and not k.gefallen and e.position.distance_to(k.position) <= BRAKK_NAH * Werte.ZELLE:
-		return false   # 20.11. (Paul): ist Brakk nah, bleibt die Truppe unten und kämpft (wie sonst auch) statt in die Stellung zu laufen
+		return false   # ist Brakk nah, bleibt die Truppe unten und kämpft (wie sonst auch) statt in die Stellung zu laufen
 	return not jaeger.has(e.get_instance_id()) and e != pilot and not eskorte.has(e) and not _ist_innen(e)
 
 
@@ -2124,27 +2123,27 @@ func marschziel(e: Einheit) -> Vector2i:
 	if eskorte.has(e):
 		return karte.zelle_bei(pilot.position) if is_instance_valid(pilot) else Karte.KEINE
 	var id := e.get_instance_id()
-	var nz := nemesis.marschziel(e)   # 22.11.: Nemesis – Schwächen und Rückzug gehen vor
+	var nz := nemesis.marschziel(e)   # Nemesis – Schwächen und Rückzug gehen vor
 	if nz != Karte.KEINE:
 		return nz
 	if herausforderer.sperrt() and (jaeger.has(id) or alarm.has(id)):
-		return _erreichbar_nahe(e.fabrik_zelle, karte.zelle_bei(e.position))   # 26.11.: die Jagdtrupps ziehen sich zurück
+		return _erreichbar_nahe(e.fabrik_zelle, karte.zelle_bei(e.position))   # die Jagdtrupps ziehen sich zurück
 	var tnr := int(jaeger.get(id, -1))
 	if tnr >= 0 and tnr < trupps.size() and (trupps[tnr] as Dictionary).has("taktik") and taktik.an():
-		return _trupp_ziel(e, trupps[tnr] as Dictionary)   # 26.11.: Taktik geht vor dem Alarm (der Hinterhalt bleibt liegen)
+		return _trupp_ziel(e, trupps[tnr] as Dictionary)   # Taktik geht vor dem Alarm (der Hinterhalt bleibt liegen)
 	if alarm.has(id):
 		return (alarm[id] as Dictionary)["ziel"]
 	var nr := int(jaeger.get(id, -1))
 	if nr >= 0 and nr < trupps.size():
 		return _trupp_ziel(e, trupps[nr] as Dictionary)
 	if _ist_innen(e):
-		return schildwache.ziel(e) if schildwache != null else Karte.KEINE   # 26.11. (Paul): Streife zu zweit im Schild, Ausfall bei Sicht
+		return schildwache.ziel(e) if schildwache != null else Karte.KEINE   # Streife zu zweit im Schild, Ausfall bei Sicht
 	if phase() == "flucht":
 		return Karte.KEINE
 	return _streifenziel(e)
 
 
-## 20.11.: Streife – reihum die Felder des Streifenwegs der eigenen Fabrik (ohne eigene: der nächsten Fabrik draußen).
+## Streife – reihum die Felder des Streifenwegs der eigenen Fabrik (ohne eigene: der nächsten Fabrik draußen).
 func _streifenziel(e: Einheit) -> Vector2i:
 	var weg: Array = routen.get(e.fabrik_zelle, [])
 	if weg.is_empty():
@@ -2178,7 +2177,7 @@ func phase_bei(t: float, zerstoert: int) -> String:
 	return "sabotage"
 
 
-## 26.11. (Paul): die Uhr des Technoclan. Sie steht, solange ein Herausforderer allein kämpft – die Überlebens-Uhr (zeit)
+## die Uhr des Technoclan. Sie steht, solange ein Herausforderer allein kämpft – die Überlebens-Uhr (zeit)
 ## läuft weiter. Alles, was mit der Zeit kommt oder stärker wird, richtet sich nach dieser.
 func plan_zeit() -> float:
 	return zeit - plan_pause
@@ -2210,20 +2209,20 @@ func phase() -> String:
 	return p
 
 
-## 22.11. (Paul): unter der Uhr nur noch die Phase – wann es weitergeht, zeigt der Balken (balken_anteil).
-## 25.11. (Paul): kommt ein Elitetrupp, steht kurz „Elitetrupp“ dabei.
+## unter der Uhr nur noch die Phase – wann es weitergeht, zeigt der Balken (balken_anteil).
+## kommt ein Elitetrupp, steht kurz „Elitetrupp“ dabei.
 func phase_text() -> String:
 	if herausforderer != null and herausforderer.laeuft():
 		return tr("Herausforderung")
-	var hq := " · " + tr("HQ %d %%") % floori(100.0 * vorstoss_anteil) if einnahme_sichtbar() else ""   # 26.11. (Paul): Einnahme-Ring
+	var hq := " · " + tr("HQ %d %%") % floori(100.0 * vorstoss_anteil) if einnahme_sichtbar() else ""   # Einnahme-Ring
 	if zeit < _elite_zeile_bis:
 		return _phase_name() + hq + " · " + tr("Elitetrupp")
 	if taktik != null and zeit < taktik.zeile_bis:
-		return _phase_name() + hq + " · " + taktik.zeile   # 26.11.: Taktik der Jagdwelle
+		return _phase_name() + hq + " · " + taktik.zeile   # Taktik der Jagdwelle
 	return _phase_name() + hq
 
 
-## 26.11. (Paul): Einnahme des Myriaden-HQ läuft (Ring über dem HQ und „HQ 45 %“ in der Phasenzeile) – bis voll oder 0.
+## Einnahme des Myriaden-HQ läuft (Ring über dem HQ und „HQ 45 %“ in der Phasenzeile) – bis voll oder 0.
 func einnahme_sichtbar() -> bool:
 	return vorstoss_anteil > 0.0 and vorstoss_anteil < 1.0 and not hq_eingenommen and not ueberlaeufer.myr_hq_besetzt
 
@@ -2236,11 +2235,11 @@ func _phase_name() -> String:
 			return "Sabotage"
 	if geheim:
 		return "Überläufer"
-	# 20.11. (Paul): der Vorstoß aufs Myriaden-HQ bleibt geheim – angezeigt wird nur die Jagd
+	# der Vorstoß aufs Myriaden-HQ bleibt geheim – angezeigt wird nur die Jagd
 	return "Jagd · Myriaden-HQ gefallen" if hq_eingenommen else "Jagd"
 
 
-## 22.11. (Paul): Balken unter der Uhr – läuft bis zum nächsten Ereignis: in Flucht und Sabotage bis zum Jagdbeginn,
+## Balken unter der Uhr – läuft bis zum nächsten Ereignis: in Flucht und Sabotage bis zum Jagdbeginn,
 ## in der Jagd bis zur nächsten Welle aus dem Schild, im Überläufer-Verlauf bis zur nächsten Myriaden-Welle.
 func balken_anteil() -> float:
 	if geheim:
@@ -2272,12 +2271,12 @@ func _ablauf(k: Kommandant) -> void:
 		elif p == "vorstoss" and not jagd:
 			_jagd_eroeffnen(k)   # der Vorstoß selbst wird nicht angesagt
 	if herausforderer.sperrt():
-		return   # 26.11. (Paul): Herausforderung – keine Wellen, keine Trupps zu Brakk, kein Vorstoß
+		return   # Herausforderung – keine Wellen, keine Trupps zu Brakk, kein Vorstoß
 	_hq_aggro(k)
 	if schildwache != null:
-		schildwache.weiter(k)   # 26.11. (Paul): Schildbesatzung – Paare, Ausfall
+		schildwache.weiter(k)   # Schildbesatzung – Paare, Ausfall
 	if not jagd and not in_deckung:
-		_alarm_auf_brakk(k)   # 20.11. (Paul): schon vor der Jagd Druck – wer ihn sieht, ruft die Truppen in der Nähe
+		_alarm_auf_brakk(k)   # schon vor der Jagd Druck – wer ihn sieht, ruft die Truppen in der Nähe
 	if not jagd:
 		return
 	_bekannt_pflegen(k)
@@ -2290,7 +2289,7 @@ func _ablauf(k: Kommandant) -> void:
 		_vorstoss_waehlen()
 
 
-## 20.11. (Paul): 0..1 – wie nah Brakk am Schild des Technoclan-HQ ist (1 = direkt am Schild, 0 = weiter als hq_aggro_radius).
+## 0..1 – wie nah Brakk am Schild des Technoclan-HQ ist (1 = direkt am Schild, 0 = weiter als hq_aggro_radius).
 func hq_naehe() -> float:
 	var k: Kommandant = spiel.kommandant
 	if k == null or schild_mitten.is_empty():
@@ -2299,7 +2298,7 @@ func hq_naehe() -> float:
 	return clampf(1.0 - d / maxf(1.0, wf("hq_aggro_radius")), 0.0, 1.0)
 
 
-## 20.11. (Paul): Kommt Brakk dem Technoclan-HQ nahe, weiß die ganze Basis, wo er ist: alle Trupps in der Nähe jagen ihn,
+## Kommt Brakk dem Technoclan-HQ nahe, weiß die ganze Basis, wo er ist: alle Trupps in der Nähe jagen ihn,
 ## ab halber Nähe rücken auch die Verteidiger aus dem Schild aus.
 func _hq_aggro(k: Kommandant) -> void:
 	var n := hq_naehe()
@@ -2321,7 +2320,7 @@ func _hq_aggro(k: Kommandant) -> void:
 
 ## Brakk gesehen: von einer Stellung (nicht in Deckung) oder von einem Jäger in Sichtweite – dann ist sein Ort bekannt.
 func _bekannt_pflegen(k: Kommandant) -> void:
-	if not in_deckung or zeit < markiert_bis:   # 22.11.: Markierung – Ort bekannt, auch hinter Wällen
+	if not in_deckung or zeit < markiert_bis:   # Markierung – Ort bekannt, auch hinter Wällen
 		bekannt = karte.zelle_bei(k.position)
 		bekannt_zeit = zeit
 
@@ -2356,7 +2355,7 @@ func _jagd_eroeffnen(k: Kommandant) -> void:
 	zangenwerk._wege_loggen()
 
 
-## 23.11.: In Trupps zu trupp_min..trupp_max teilen (der Rest geht im letzten Trupp mit, wenn er sonst zu klein wäre).
+## In Trupps zu trupp_min..trupp_max teilen (der Rest geht im letzten Trupp mit, wenn er sonst zu klein wäre).
 func _aufteilen(liste: Array) -> Array:
 	var aus: Array = []
 	var groesse := clampi(roundi((wf("trupp_min") + wf("trupp_max")) / 2.0), 1, 12)
@@ -2390,12 +2389,12 @@ func _jagdwelle() -> void:
 		return
 	wellen += 1
 	var elite := int(w("elite_jede")) > 0 and wellen % int(w("elite_jede")) == 0
-	var wachsen := floori(maxf(0.0, plan_zeit() - wf("jagd_start")) / maxf(10.0, wf("welle_wachsen_sek")))   # 20.11. (Paul): Eskalation
+	var wachsen := floori(maxf(0.0, plan_zeit() - wf("jagd_start")) / maxf(10.0, wf("welle_wachsen_sek")))   # Eskalation
 	var n := 3 if elite else maxi(1, int(w("welle_groesse")) + wachsen - floori(float(sabotage["fabriken"]) * wf("welle_minus_je_fabrik")))
 	var stufe := 4 if elite else (3 if plan_zeit() >= wf("faehigkeit_ab") else (2 if plan_zeit() >= wf("stufe2_ab") else 1))
 	var neu: Array = []
 	if elite:
-		neu = nemesis.elitetrupp(quellen)   # 22.11. (Paul): der Elitetrupp sind Personen (Benannte zuerst, bis zu fünf)
+		neu = nemesis.elitetrupp(quellen)   # der Elitetrupp sind Personen (Benannte zuerst, bis zu fünf)
 		n = 0
 		_elite_ton()
 		_elite_zeile_bis = zeit + Werte.NEMESIS_ELITE_ZEILE_SEK
@@ -2413,19 +2412,19 @@ func _jagdwelle() -> void:
 	if elite:
 		_neuer_trupp(neu, "jagd")
 	elif taktik != null and taktik.an() and spiel.kommandant != null:
-		anzahl = taktik.welle(neu, wellen)   # 26.11. (Paul): Funkortung und Angriffstaktik
+		anzahl = taktik.welle(neu, wellen)   # Funkortung und Angriffstaktik
 	else:
 		anzahl = 0
-		for teil: Array in _aufteilen(neu):   # 23.11. (Paul): mehrere kleine Trupps statt eines großen Pulks
+		for teil: Array in _aufteilen(neu):   # mehrere kleine Trupps statt eines großen Pulks
 			_neuer_trupp(teil, "jagd")
 			anzahl += 1
 	spiel.melde(("Ein Elitetrupp verlässt den Schild (%d)." % n) if elite else ("Jagdtrupps verlassen den Schild (%d in %d Trupps)." % [n, anzahl] if anzahl > 1 else "Ein Jagdtrupp verlässt den Schild (%d)." % n), 3.0)
 	if spiel.has_method("befehl24_protokoll"):
-		spiel.befehl24_protokoll("welle", {"welle": wellen, "n": n, "elite": elite, "trupps": anzahl, "stufe": stufe, "taktik": taktik.letzte if not elite and taktik != null and taktik.an() else ""})   # 23.11.; 26.11.: Taktik
+		spiel.befehl24_protokoll("welle", {"welle": wellen, "n": n, "elite": elite, "trupps": anzahl, "stufe": stufe, "taktik": taktik.letzte if not elite and taktik != null and taktik.an() else ""})   # Taktik
 	print("ORDER24 Welle %d bei %.0f s: %d%s · Stufe %d · Takt %.0f s" % [wellen, zeit, n, " Elite" if elite else "", stufe, welle_takt_jetzt()])
 
 
-## 25.11. (Paul): Der Elitetrupp meldet sich beim Erscheinen mit genau einem eigenen Ton. Er soll nicht in der
+## Der Elitetrupp meldet sich beim Erscheinen mit genau einem eigenen Ton. Er soll nicht in der
 ## Stimmengrenze (Ton.STIMMEN) des Gefechts untergehen – dafür macht er sich einen Platz frei.
 func _elite_ton() -> void:
 	while Ton._stimmen.size() >= Ton.STIMMEN:
@@ -2440,11 +2439,11 @@ func _trupps_lenken(k: Kommandant) -> void:
 	for t: Dictionary in trupps:
 		t["mitglieder"] = (t["mitglieder"] as Array).filter(func(x: Variant) -> bool: return is_instance_valid(x))
 		if (t["mitglieder"] as Array).is_empty() and t.has("taktik"):
-			taktik.ende(t)   # 26.11.: Bilanz des Trupps ins Protokoll
+			taktik.ende(t)   # Bilanz des Trupps ins Protokoll
 		if (t["mitglieder"] as Array).is_empty() or str(t["modus"]) == "vorstoss":
 			continue
 		var sieht := false
-		var erster: Einheit = null   # 22.11.: Nemesis – wer ihn für den Trupp aufdeckt
+		var erster: Einheit = null   # Nemesis – wer ihn für den Trupp aufdeckt
 		var schwerpunkt := Vector2.ZERO
 		for e: Variant in t["mitglieder"]:
 			var p: Vector2 = (e as Node2D).position
@@ -2456,7 +2455,7 @@ func _trupps_lenken(k: Kommandant) -> void:
 		schwerpunkt /= float((t["mitglieder"] as Array).size())
 		t["mitte"] = schwerpunkt
 		if zeit < markiert_bis and str(t["modus"]) != "jagd":
-			sieht = true   # 22.11. (Nemesis Teil 3): markiert – alle Trupps kennen Brakks Ort
+			sieht = true   # markiert – alle Trupps kennen Brakks Ort
 		if sieht:
 			if str(t["modus"]) != "jagd":
 				nemesis.sichtung(erster, trupps.find(t))
@@ -2472,10 +2471,10 @@ func _trupps_lenken(k: Kommandant) -> void:
 			t["gesehen"] = zeit
 			t["modus"] = "jagd"
 		if t.has("taktik") and taktik.an():
-			taktik.lenken(t, sieht, k)   # 26.11.: Funkortung, Auslöser, Übergänge
+			taktik.lenken(t, sieht, k)   # Funkortung, Auslöser, Übergänge
 			t["ziel_ok"] = _erreichbar_nahe(t["zuletzt"] as Vector2i, karte.zelle_bei(((t["mitglieder"] as Array)[0] as Node2D).position))
 			continue
-		# 20.11.: Ziel, das die Truppen zu Fuß erreichen (Brakk oben auf einem Wall oder in einer Tasche: das nächste Feld daneben)
+		# Ziel, das die Truppen zu Fuß erreichen (Brakk oben auf einem Wall oder in einer Tasche: das nächste Feld daneben)
 		t["ziel_ok"] = _erreichbar_nahe(t["zuletzt"] as Vector2i, karte.zelle_bei(((t["mitglieder"] as Array)[0] as Node2D).position))
 		match str(t["modus"]):
 			"jagd":
@@ -2489,7 +2488,7 @@ func _trupps_lenken(k: Kommandant) -> void:
 			t.erase("anflug")
 			t.erase("zu")
 		elif sieht and erster != null and erster.position.distance_to(k.position) <= ZANGE_NAH * Werte.ZELLE:
-			t["zu"] = true   # 23.11.: so nah dran – nicht mehr auf die anderen warten
+			t["zu"] = true   # so nah dran – nicht mehr auf die anderen warten
 	zangenwerk._zange_pflegen(k)
 
 
@@ -2504,7 +2503,7 @@ func _trupp_ziel(e: Einheit, t: Dictionary) -> Vector2i:
 		"suche":
 			var nz := nemesis.lernen.suchziel(e, t) if nemesis != null and nemesis.lernen != null else Karte.KEINE
 			if nz != Karte.KEINE:
-				return nz   # 22.11. (Nemesis Teil 5): Eliten suchen an Brakks häufigsten Orten
+				return nz   # Eliten suchen an Brakks häufigsten Orten
 			var id := e.get_instance_id()
 			var s: Dictionary = _suchziel.get(id, {})
 			if s.is_empty() or zeit >= float(s["bis"]) or karte.zelle_bei(e.position) == (s["z"] as Vector2i):
@@ -2512,17 +2511,17 @@ func _trupp_ziel(e: Einheit, t: Dictionary) -> Vector2i:
 				_suchziel[id] = s
 			return s["z"]
 	if t.has("taktik") and taktik.an():
-		var tz := taktik.ziel(e, t)   # 26.11.: Feuerschutz, Hinterhalt
+		var tz := taktik.ziel(e, t)   # Feuerschutz, Hinterhalt
 		if tz != Karte.KEINE:
 			return tz
 	return zangenwerk._jagd_ziel(e, t)
 
 
 # ------------------------------------------------------------------ Zange (23.11.)
-# 27.11. (Knoten-Umbau 7e): wohnt in scripts/befehl24_zange.gd (`zangenwerk`).
+# wohnt in scripts/befehl24_zange.gd (`zangenwerk`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
-## 26.11.: Feld, von dem aus eine Truppe ihren Weg sucht – steht sie noch in der Fabrik (nicht begehbar), deren Ausgang.
+## Feld, von dem aus eine Truppe ihren Weg sucht – steht sie noch in der Fabrik (nicht begehbar), deren Ausgang.
 func startfeld(p: Vector2) -> Vector2i:
 	var z := karte.zelle_bei(p)
 	if karte.ist_begehbar(z):
@@ -2532,7 +2531,7 @@ func startfeld(p: Vector2) -> Vector2i:
 	return z
 
 
-## 20.11.: `ziel` selbst, wenn es von `von` zu Fuß erreichbar ist – sonst das nächste erreichbare Feld bis 4 Felder daneben.
+## `ziel` selbst, wenn es von `von` zu Fuß erreichbar ist – sonst das nächste erreichbare Feld bis 4 Felder daneben.
 func _erreichbar_nahe(ziel: Vector2i, von: Vector2i) -> Vector2i:
 	if von == ziel or not karte.einheiten_weg(von, ziel).is_empty():
 		return ziel
@@ -2717,13 +2716,13 @@ func _vorstoss(echt: float) -> void:
 				da += 1
 	if da > 0:
 		if not _brakk_ahnt:
-			_brakk_ahnt = true   # 20.11. (Paul): Brakk merkt, dass am Myriaden-HQ etwas vorgeht
+			_brakk_ahnt = true   # Brakk merkt, dass am Myriaden-HQ etwas vorgeht
 			ueberlaeufer.funken([["BRAKK", "Moment … was treiben die da am Myriaden-HQ?", ""], ["BRAKK", "Nehmen die es ein, ist meine letzte Zuflucht weg. Das lasse ich nicht zu.", ""]])
 			print("ORDER24 Brakk ahnt den Vorstoß bei %.0f s" % zeit)
 		var tempo := 1.0 / maxf(1.0, wf("vorstoss_sek"))
 		var k: Kommandant = spiel.kommandant
 		if k != null and not k.gefallen and k.position.distance_to(hq) <= VORSTOSS_BRAKK_NAH * Werte.ZELLE:
-			tempo *= VORSTOSS_BRAKK_TEMPO   # 26.11. (Paul): Brakk am HQ drosselt die Einnahme
+			tempo *= VORSTOSS_BRAKK_TEMPO   # Brakk am HQ drosselt die Einnahme
 		vorstoss_anteil = minf(1.0, vorstoss_anteil + echt * tempo)
 		if vorstoss_anteil >= 0.5 and not _sonde_hq_gemeldet:
 			_sonde_hq_gemeldet = true
@@ -2785,7 +2784,7 @@ func _terminal_feld(z: Vector2i) -> bool:
 ## Am Myriaden-HQ: Ringterminal (2×2) möglichst nah am HQ, ein Med-Kit und eine Sprengladung daneben.
 func _zuflucht_legen() -> void:
 	var hq := karte.mitte(Werte.ANGRIFFS_ZELLE) + Vector2(Werte.ZELLE * 1.0, 0)
-	# 20.11. (Paul): das Lichtterminal steckt im Myriaden-HQ selbst (wie früher am Technoclan-HQ) – keine eigene Plattform
+	# das Lichtterminal steckt im Myriaden-HQ selbst (wie früher am Technoclan-HQ) – keine eigene Plattform
 	terminal = Karte.KEINE
 	var frei: Array[Vector2i] = []
 	for y in range(1, Werte.ZEILEN - 1):
@@ -2797,8 +2796,8 @@ func _zuflucht_legen() -> void:
 	if frei.size() > 0:
 		medkits.append({"zelle": frei[0], "da": true, "knoten": null, "hq": true})
 	if frei.size() > 1:
-		ladungen_boden.append({"pos": karte.mitte(frei[1]), "knoten": null, "bleibt": true})   # 26.11.: wartet auf Brakk, verfällt nicht
-	# 20.11. (Paul): der Heilturm steht in der Myriaden-Zone (innerhalb ihres Schilds), nah am HQ – nicht am Rand
+		ladungen_boden.append({"pos": karte.mitte(frei[1]), "knoten": null, "bleibt": true})   # wartet auf Brakk, verfällt nicht
+	# der Heilturm steht in der Myriaden-Zone (innerhalb ihres Schilds), nah am HQ – nicht am Rand
 	var zone_beste := INF
 	for y in range(1, Werte.ZEILEN - 1):
 		for x in Werte.ZONE_SPALTEN:
@@ -2847,17 +2846,17 @@ func _medkits_pflegen(k: Kommandant, echt: float) -> void:
 	for m: Dictionary in medkits:
 		if bool(m["da"]) and k.leben < k.max_leben and k.position.distance_to(karte.mitte(m["zelle"] as Vector2i)) <= 0.7 * Werte.ZELLE:
 			m["da"] = false
-			nemesis.medkit()   # 22.11.: Treffer gleich danach = „am Med-Kit erwischt“
+			nemesis.medkit()   # Treffer gleich danach = „am Med-Kit erwischt“
 			k.leben = minf(k.max_leben, k.leben + k.max_leben * wf("medkit_heilung") / 100.0)
 			spiel.melde("Med-Kit: +%d %% Leben" % int(w("medkit_heilung")), 2.0)
 			Ton.spiele(spiel, "medkit", 0.0, 0.0, "ui-klick")
 	if not _terminal_erklaert and k.position.distance_to(hq_mitte()) <= 3.5 * Werte.ZELLE:
-		_terminal_erklaert = true   # 20.11. (Paul): Ankunft an der Zuflucht
+		_terminal_erklaert = true   # Ankunft an der Zuflucht
 		ueberlaeufer.funken([
 			["BRAKK", "Das Lichtterminal im Myriaden-HQ läuft noch – gerade so. Mit Gold hole ich mir hier Ringe: [F] am HQ.", ""],
 			["BRAKK", "Und der Heilturm daneben hat auch noch nicht den Geist aufgegeben. Hier kann ich kurz durchatmen.", ""],
 		])
-	# 20.11. (Paul): Heilturm – heilt Brakk im Umkreis, solange kein Technoclan in der Nähe ist
+	# Heilturm – heilt Brakk im Umkreis, solange kein Technoclan in der Nähe ist
 	heilt = false
 	if heilturm != Karte.KEINE and not hq_eingenommen and not ueberlaeufer.myr_hq_besetzt and k.leben < k.max_leben:
 		if k.position.distance_to(karte.mitte(heilturm)) <= wf("heilturm_radius") * Werte.ZELLE and not ueberlaeufer._technoclan_nah(k.position, 3.0):
@@ -2870,7 +2869,7 @@ func _medkits_pflegen(k: Kommandant, echt: float) -> void:
 func am_terminal(fuss: Vector2) -> bool:
 	if hq_eingenommen or ueberlaeufer.myr_hq_besetzt:
 		return false
-	return fuss.distance_to(hq_mitte()) <= 2.5 * Werte.ZELLE   # 20.11. (Paul): am Myriaden-HQ selbst
+	return fuss.distance_to(hq_mitte()) <= 2.5 * Werte.ZELLE   # am Myriaden-HQ selbst
 
 
 ## Mitte des Myriaden-HQ (Lichtterminal, Ankunft).
@@ -2881,13 +2880,13 @@ func hq_mitte() -> Vector2:
 
 
 # ------------------------------------------------------------------ Überläufer – geheimer Verlauf (20.11., Paul)
-# 27.11. (Knoten-Umbau 7e): wohnt in scripts/befehl24_ueberlaeufer.gd (`ueberlaeufer`).
+# wohnt in scripts/befehl24_ueberlaeufer.gd (`ueberlaeufer`).
 # Hier bleiben, weil Kits, Touch, Lexikon oder Tests sie direkt nutzen:
 
 const MYR_TYPEN: Array[String] = ["hund", "sphaere", "schild", "sprenger", "rauch", "sani", "fahne"]
 
 
-## 20.11. (Paul): Welche Myriaden-Einheit eine Fabrik im Feld des Rings baut. Wie viele je Zyklus, folgt aus dem Preis der
+## Welche Myriaden-Einheit eine Fabrik im Feld des Rings baut. Wie viele je Zyklus, folgt aus dem Preis der
 ## Einheit (Phantom.PREISE): myr_wert 60 → 6 Hunde, aber nur alle drei Zyklen ein Belagerungsturm.
 const MYR_RING := {
 	"feuerteam": "hund",         # Taktring: viele, schnell
@@ -2920,13 +2919,13 @@ var tc_hq_leben := 0.0
 var geheim_sieg := false
 
 
-const CP_HALTEN_SEK := 3.0        # 26.11. (Paul): so lange [F] am Checkpoint halten
+const CP_HALTEN_SEK := 3.0        # so lange [F] am Checkpoint halten
 
 
 const CP_FARBE := Color("ff9a3d") # Orange wie die Myriaden-Flagge am Checkpoint
 
 
-## 26.11. (Paul): Checkpoint, den Brakk im Überläufer-Verlauf gerade mit [F] einnehmen kann (-1 = keiner in 1 Feld).
+## Checkpoint, den Brakk im Überläufer-Verlauf gerade mit [F] einnehmen kann (-1 = keiner in 1 Feld).
 func cp_vor_brakk(k: Kommandant) -> int:
 	if not geheim or k == null or k.gefallen:
 		return -1
@@ -3002,7 +3001,7 @@ func gegner_am_ziel(g: Gegner) -> bool:
 
 ## Aus ego_modus._aktion: [C] ist in Befehl 24 nur die Sprengladung (Brakk baut nicht), [F] an der Rückseite einer Fabrik
 ## sabotiert (gehalten; 20.11., Paul: vorher [E] – das war zugleich die Lichttreppe). true = erledigt.
-## 21.11. (Paul): Fluchtphase – vom Ende der Verrat-Sequenz bis zur Ankunft am Myriaden-HQ (Funkspruch dort) sind
+## Fluchtphase – vom Ende der Verrat-Sequenz bis zur Ankunft am Myriaden-HQ (Funkspruch dort) sind
 ## Q, E und R gesperrt; nur Laufen, Springen und Tumble. Verfolgung und Beschuss bleiben dabei unverändert.
 const FLUCHT_GESPERRT: Array[String] = ["Q", "E", "R"]
 
@@ -3019,11 +3018,11 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 			spiel.melde("Weg hier! Erst zum Myriaden-HQ im Westen.", 1.5)
 		return true
 	if taste == "E" and nemesis != null and nemesis.ausschalten_taste(gedrueckt):
-		return true   # 22.11. (Nemesis Teil 6): [E] halten am kampfunfähigen Benannten – endgültig ausschalten
+		return true   # [E] halten am kampfunfähigen Benannten – endgültig ausschalten
 	match taste:
 		"C":
 			if geheim:
-				return false   # 20.11. (Paul): Überläufer – [C] wirft wieder das Ringfeld (ego_modus), die Sprengladung entfällt
+				return false   # Überläufer – [C] wirft wieder das Ringfeld (ego_modus), die Sprengladung entfällt
 			if gedrueckt:
 				var v: Vector3 = ego._vorne()
 				var grund := ladung_setzen(wall_fuer_ladung(ego._fuss2d(), ego.ziel_welt(), Vector2(v.x, v.z)))
@@ -3032,7 +3031,7 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 			return true
 		"F":
 			if geheim and gedrueckt and cp_vor_brakk(spiel.kommandant) >= 0:
-				ueberlaeufer._cp_f = true   # 26.11. (Paul): Checkpoint für die Myriaden einnehmen
+				ueberlaeufer._cp_f = true   # Checkpoint für die Myriaden einnehmen
 				return true
 			if not gedrueckt and ueberlaeufer._cp_f:
 				ueberlaeufer._cp_f = false
@@ -3046,7 +3045,7 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 	return false
 
 
-## 20.11. (Paul): Überläufer – kleines Lichtmenü, das nach dem Schwarm-Funk zeigt, was jetzt neu geht (25 s).
+## Überläufer – kleines Lichtmenü, das nach dem Schwarm-Funk zeigt, was jetzt neu geht (25 s).
 func _male_lichtmenue(bild: Control, g: Vector2, Stil: GDScript) -> void:
 	var zeilen: Array = [
 		["[1]", "Myriaden-Fabrik bauen (%d) – nur in der Zone am Myriaden-HQ" % ueberlaeufer.myr_preis()],
@@ -3067,7 +3066,7 @@ func _male_lichtmenue(bild: Control, g: Vector2, Stil: GDScript) -> void:
 
 
 ## Anzeige unter der Uhr: Sprengladungen, „In Deckung“, Sabotage-Fortschritt und Hinweise.
-## 25.11. (Paul): Wird ein Benannter geborgen und steht Brakk noch nicht bei ihm, steht der Ausschalten-Hinweis groß
+## Wird ein Benannter geborgen und steht Brakk noch nicht bei ihm, steht der Ausschalten-Hinweis groß
 ## neben der Figur – mit der Zeit, die noch bleibt. (Steht er bei ihm, gilt der Hinweis mit Ring in der Bildmitte.)
 func _male_bergungen(bild: Control, g: Vector2, ego: EgoModus, Stil: GDScript) -> void:
 	if nemesis == null or spiel.hd == null or spiel.hd.kamera == null or spiel.kommandant == null:
@@ -3095,7 +3094,7 @@ func _male_bergungen(bild: Control, g: Vector2, ego: EgoModus, Stil: GDScript) -
 func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	var Stil := preload("res://scripts/ui/ui_stil.gd")
 	if geheim:
-		# 20.11.: Überläufer – Bauliste der Myriaden-Fabriken links
+		# Überläufer – Bauliste der Myriaden-Fabriken links
 		var by := roundf(g.y * 0.3)
 		Stil.schreibe(bild, Vector2(24, by), "MYRIADEN · Zone links", 14, MYR_FARBE)
 		Stil.schreibe(bild, Vector2(24, by + 18.0), "[1] Fabrik  %d   (%d stehen)" % [ueberlaeufer.myr_preis(), myr_fabriken.size()], 14, Stil.TEXT if spiel.budget >= ueberlaeufer.myr_preis() else Stil.TEXT_BLASS)
@@ -3119,8 +3118,8 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	# Sprengladungen: Kästchen links unten über der Lebensanzeige
 	var lx := 24.0
 	var ly := g.y - 128.0
-	var kaestchen := not geheim and not ego.anzeige.holo.aktiv()   # 1.12. (Block C5): im Holo-HUD als [C]-Feld (brakk_holo.gd)
-	if kaestchen:   # 20.11. (Paul): im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
+	var kaestchen := not geheim and not ego.anzeige.holo.aktiv()   # im Holo-HUD als [C]-Feld (brakk_holo.gd)
+	if kaestchen:   # im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
 		Stil.schreibe(bild, Vector2(lx, ly - 10.0), "SPRENGLADUNGEN [C]", 13, Stil.TEXT_BLASS)
 	for i in (int(w("spreng_max")) if kaestchen else 0):
 		var r := Rect2(lx + i * 26.0, ly, 20.0, 14.0)
@@ -3137,7 +3136,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 		pts.append(pts[0])
 		bild.draw_polyline(pts, Color("6ee6ff"), 2.0)
 		Stil.schreibe(bild, s + Vector2(16, 0), "In Deckung", 16, Color("6ee6ff"))
-	# 22.11. (Nemesis Teil 3): markiert (alle Trupps kennen deinen Ort) bzw. im Feuerkegel (langsamer)
+	# markiert (alle Trupps kennen deinen Ort) bzw. im Feuerkegel (langsamer)
 	if zeit < markiert_bis:
 		var blink := 0.6 + 0.4 * sin(zeit * 10.0)
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), "MARKIERT – alle Trupps wissen, wo du bist (%d s)" % ceili(markiert_bis - zeit), 16, Color(Color("ffa21c"), blink))
@@ -3145,10 +3144,10 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	if nemesis != null and nemesis.faehigkeiten != null and nemesis.faehigkeiten.tempo_faktor() < 1.0:
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), "Unterdrückungsfeuer – raus aus dem Kegel!", 16, Color("ff9a3d"))
 		y += 20.0
-	# 22.11. (Nemesis Teil 6): [E] halten am Kampfunfähigen – Hinweis bzw. Fortschritt
+	# [E] halten am Kampfunfähigen – Hinweis bzw. Fortschritt
 	var aus: Dictionary = nemesis.ausschalten_hinweis() if nemesis != null else {}
 	if not aus.is_empty():
-		# 25.11. (Paul): groß unter dem Fadenkreuz, Fortschrittsring darum, in der Farbe der Benannten
+		# groß unter dem Fadenkreuz, Fortschrittsring darum, in der Farbe der Benannten
 		var farbe: Color = (aus["farbe"] as Color).lightened(0.2)
 		var mitte := g / 2.0
 		var anteil := clampf(float(aus["anteil"]), 0.0, 1.0)
@@ -3164,7 +3163,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 			var ort := mitte + Vector2(0, float(zeile[1]))
 			Stil.schreibe_mittig(bild, ort + Vector2(2, 2), str(zeile[0]), int(zeile[2]), Color(0, 0, 0, 0.85))
 			Stil.schreibe_mittig(bild, ort, str(zeile[0]), int(zeile[2]), farbe)
-	# 25.11. (Paul): Hologramm-Tafeln – Elite-Auftritt, Feldbeförderung, Vertreibung, Wiedersehen (das Spiel läuft weiter)
+	# Hologramm-Tafeln – Elite-Auftritt, Feldbeförderung, Vertreibung, Wiedersehen (das Spiel läuft weiter)
 	y += tafeln.male(bild, m.x, y)
 	_male_bergungen(bild, g, ego, Stil)
 	if herausforderer != null and herausforderer.ansage_jetzt() != "":
@@ -3225,7 +3224,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 		bild.draw_rect(r, Color("ff5a6e"), false, 1.5)
 		Stil.schreibe_mittig(bild, r.get_center() + Vector2(0, -1), "Sabotage – [F] halten", 14, Color.WHITE)
 		y += 24.0
-	elif cp_vor_brakk(k) >= 0:   # 26.11. (Paul): Überläufer – Checkpoint mit [F] einnehmen
+	elif cp_vor_brakk(k) >= 0:   # Überläufer – Checkpoint mit [F] einnehmen
 		var i := cp_vor_brakk(k)
 		if ueberlaeufer._technoclan_nah(karte.mitte(karte.checkpoints[i]), 2.0):
 			Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Technoclan am Checkpoint – erst freikämpfen"), 16, Color("ff9a3d"))
@@ -3257,7 +3256,7 @@ func _3d_pflegen() -> void:
 		return
 	if _knoten3d.is_empty():
 		if terminal != Karte.KEINE:
-			# 20.11. (Paul, Nachtrag): Ringterminal – 2×2-Sockel in Magenta, darüber ein stehender goldener Ring, der sich dreht
+			# Ringterminal – 2×2-Sockel in Magenta, darüber ein stehender goldener Ring, der sich dreht
 			# und heller leuchtet, je näher der Anführer kommt
 			var mitte := Vector3(float(terminal.x) + 1.0, 0.0, float(terminal.y) + 1.0)
 			var konsole := Befehl24Objekte.terminal(hd, mitte)   # H6 (1.12.): Konsole mit Ringleuchte als Bild; fehlt es, die Kästen
@@ -3289,7 +3288,7 @@ func _3d_pflegen() -> void:
 				hd.add_child(stein)
 				_knoten3d.append(stein)
 	for m: Dictionary in medkits:
-		if m["knoten"] == null:   # 20.11.: auch später verstreute Med-Kits; Med-Kit – weißes Paket mit rotem Kreuz, Schatten, pulsiert
+		if m["knoten"] == null:   # auch später verstreute Med-Kits; Med-Kit – weißes Paket mit rotem Kreuz, Schatten, pulsiert
 			var z: Vector2i = m["zelle"]
 			var kn := Node3D.new()
 			hd.add_child(kn)
@@ -3347,16 +3346,16 @@ func _3d_pflegen() -> void:
 		hd.add_child(mi)
 		_schild3d.append(mi)
 	if not _schild3d.is_empty():
-		(_schild3d[0] as Node3D).scale = Vector3.ONE * maxf(0.001, schild_auf)   # 20.11.: Verrat – der Schild schließt sich
+		(_schild3d[0] as Node3D).scale = Vector3.ONE * maxf(0.001, schild_auf)   # Verrat – der Schild schließt sich
 		(_schild3d[0] as Node3D).visible = not hq_schild_aus
 	ueberlaeufer._myr_3d(hd)
-	# 20.11. (Paul): Heilturm am Myriaden-HQ – der echte Heilturm am Boden, pulsiert beim Heilen
+	# Heilturm am Myriaden-HQ – der echte Heilturm am Boden, pulsiert beim Heilen
 	if heilturm != Karte.KEINE:
 		if _heil3d == null:
 			_heil3d = Node3D.new()
 			hd.add_child(_heil3d)
 			_heil3d.position = Vector3(float(heilturm.x) + 0.5, 0.0, float(heilturm.y) + 0.5)
-			# 20.11. (Paul): der echte Heilturm (Bild aus TurmBild), am Boden aufgestellt
+			# der echte Heilturm (Bild aus TurmBild), am Boden aufgestellt
 			var s := Sprite3D.new()
 			s.texture = load(Werte.NEU + "tuerme/heil.png")
 			s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -3370,7 +3369,7 @@ func _3d_pflegen() -> void:
 		var sp := _heil3d.get_child(0) as Sprite3D
 		if sp != null:
 			sp.modulate = Color(0.75, 1.0, 0.8).lerp(Color.WHITE, 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 120.0)) if heilt else Color.WHITE   # pulsiert beim Heilen
-	# 20.11. (Paul): Rückseiten der Fabriken draußen sichtbar machen – dort sabotiert [F]
+	# Rückseiten der Fabriken draußen sichtbar machen – dort sabotiert [F]
 	for z: Vector2i in rueckseite:
 		var r: Vector2i = rueckseite[z]
 		if r == Karte.KEINE:
@@ -3380,7 +3379,7 @@ func _3d_pflegen() -> void:
 		var rm: MeshInstance3D = _rueck3d[z]
 		rm.visible = fabrik_hp.has(z) and not lahm.has(z)
 		rm.transparency = 0.45 + 0.35 * sin(float(Time.get_ticks_msec()) / 300.0)
-	# 20.11.: Sprengladungen am Boden (rot-gelbe Kästen), tickende Ladungen auf dem Wall (blinken), Trümmer, qualmende Türme
+	# Sprengladungen am Boden (rot-gelbe Kästen), tickende Ladungen auf dem Wall (blinken), Trümmer, qualmende Türme
 	# t_ms von oben
 	for l: Dictionary in ladungen_boden:
 		if l["knoten"] == null:
@@ -3393,7 +3392,7 @@ func _3d_pflegen() -> void:
 				_kasten3d(kn, Vector3(0.32, 0.04, 0.06), Color("ffe14d"), Vector3(0, 0.19, 0))
 			l["knoten"] = kn
 		(l["knoten"] as Node3D).rotation.y = float(t_ms % 4000) / 4000.0 * TAU
-		if l.has("bis"):   # 26.11. (Paul): in der letzten LADUNG_AUSBLENDEN-Sekunde ausblenden
+		if l.has("bis"):   # in der letzten LADUNG_AUSBLENDEN-Sekunde ausblenden
 			var a := clampf((float(l["bis"]) - zeit) / LADUNG_AUSBLENDEN, 0.0, 1.0)
 			for m: Node in (l["knoten"] as Node3D).get_children():
 				if m is GeometryInstance3D:
@@ -3428,12 +3427,12 @@ func _3d_pflegen() -> void:
 
 
 var _truemmer3d: Array = []
-var _fabrik_getroffen := {}      # 25.11.: Fabrik -> Zeit des letzten Treffers
-var _fabrik_balken := {}         # 25.11.: Fabrik -> [Grund, Füllung]
+var _fabrik_getroffen := {}      # Fabrik -> Zeit des letzten Treffers
+var _fabrik_balken := {}         # Fabrik -> [Grund, Füllung]
 var _balken_bild: ImageTexture = null
 
 
-## 25.11. (Paul): Lebensbalken über einer beschädigten Fabrik, im Stil der Truppenbalken (HdAnsicht._lebensbalken);
+## Lebensbalken über einer beschädigten Fabrik, im Stil der Truppenbalken (HdAnsicht._lebensbalken);
 ## FABRIK_BALKEN_SEK nach dem letzten Treffer blendet er aus.
 func _fabrik_balken_pflegen(hd: HdAnsicht) -> void:
 	for z: Vector2i in _fabrik_getroffen.keys():
@@ -3479,7 +3478,7 @@ func _fabrik_balken_pflegen(hd: HdAnsicht) -> void:
 		fuell.region_rect = Rect2(0, 0, maxf(1.0, 38.0 * anteil), 2)
 		fuell.offset = Vector2(-19, 1)
 
-var _rueck3d := {}               # 20.11. (Paul): Fabrik -> roter Streifen an ihrer Rückseite (hier [F] halten)
+var _rueck3d := {}               # Fabrik -> roter Streifen an ihrer Rückseite (hier [F] halten)
 var _qualm3d := {}
 
 
@@ -3525,22 +3524,22 @@ func _kasten3d(eltern: Node3D, groesse: Vector3, farbe: Color, pos: Vector3) -> 
 
 # ------------------------------------------------------------------ Ende
 
-## 20.11. (Paul): 15 Minuten überlebt → Sieg (Kameraflug der Ego-Sicht, dann die Übersicht); Brakk fällt → dieselbe Übersicht
+## 15 Minuten überlebt → Sieg (Kameraflug der Ego-Sicht, dann die Übersicht); Brakk fällt → dieselbe Übersicht
 ## als Wertung. Darin Minuten, zerstörte Fabriken, Kills, Ringe und der Spielstil-Titel (Saboteur / Geist / Berserker).
 func _ende(sieg: bool) -> void:
 	if vorbei:
 		return
 	vorbei = true
 	sabo = {}
-	herausforderer.brakk_faellt()   # 26.11.: stand er noch, hat er das Duell gewonnen
+	herausforderer.brakk_faellt()   # stand er noch, hat er das Duell gewonnen
 	if arena != null:
 		arena.brakk_gefallen()   # G2: Bossarena – keine Wertung, kein Bericht, nichts gespeichert
 		return
 	for t: Dictionary in trupps:
-		taktik.ende(t)   # 26.11.: Bilanz der Trupps, die noch stehen
-	nemesis.lauf_ende()   # 22.11.: Rang +1 für die, die Brakk hart zugesetzt oder ohne Bergung überstanden haben
+		taktik.ende(t)   # Bilanz der Trupps, die noch stehen
+	nemesis.lauf_ende()   # Rang +1 für die, die Brakk hart zugesetzt oder ohne Bergung überstanden haben
 	print("ORDER24 Ende: %s nach %.0f s · Sabotage %s · Kills %d · Deckung %d %% · Schaden an Brakk %s" % ["Sieg" if sieg else "Niederlage", zeit, str(sabotage), kills, roundi(100.0 * deckung_sek / maxf(1.0, zeit)), str(schaden_an_brakk)])
-	spiel.befehl24_protokoll("ende", {"sieg": sieg, "sabotage": sabotage.duplicate(), "kills": kills, "wellen": wellen, "deckung_prozent": roundi(100.0 * deckung_sek / maxf(1.0, zeit))})   # 23.11.
+	spiel.befehl24_protokoll("ende", {"sieg": sieg, "sabotage": sabotage.duplicate(), "kills": kills, "wellen": wellen, "deckung_prozent": roundi(100.0 * deckung_sek / maxf(1.0, zeit))})
 	spiel.phase = 2
 	spiel.loesche_sitzung()
 	if sieg and spiel.ego != null:
@@ -3588,7 +3587,7 @@ func bericht(sieg: bool) -> Dictionary:
 	b["max_leben"] = int(k.max_leben) if k != null else 0
 	var an: Dictionary = b.get("anteile", {})
 	b["anteile"] = {"brakk": float(an.get("brakk", 0.0)), "truppen": 0.0, "tuerme": 0.0}   # Truppen und Türme sind hier der Gegner
-	b["ohne_anteile"] = true   # 20.11. (Paul): die Anteile-Balken braucht es hier nicht
+	b["ohne_anteile"] = true   # die Anteile-Balken braucht es hier nicht
 	b["hoehepunkte"] = [
 		["Überlebt", _uhr(zeit) if wf("ueberleben_sek") <= 0.0 else "%s von %s" % [_uhr(zeit), _uhr(wf("ueberleben_sek"))]],
 		["Fabriken zerstört / sabotiert", "%d / %d" % [int(sabotage["fabriken"]), int(sabotage["sabotiert"])]],
@@ -3599,10 +3598,10 @@ func bericht(sieg: bool) -> Dictionary:
 	if geheim:
 		(b["hoehepunkte"] as Array).append(["Überläufer: Myriaden-Fabriken", str(myr_fabriken.size())])
 	if herausforderer != null and (not herausforderer.zeiten.is_empty() or not herausforderer.ergebnisse.is_empty()):
-		b["herausforderer"] = herausforderer.ergebnisse.duplicate()   # 26.11.: je Duell [Name, Ausgang]; leer = nicht gestellt
+		b["herausforderer"] = herausforderer.ergebnisse.duplicate()   # je Duell [Name, Ausgang]; leer = nicht gestellt
 		b["sonde"] = herausforderer.sonde_vertrieben   # C3: Sonde 7 steht im Hangar auf dem Podest
 	if nemesis != null:
-		b["nemesis"] = nemesis.lauf_liste()   # 22.11. (Teil 7): Feldbeförderungen, Vertriebene, Ausgeschaltete
+		b["nemesis"] = nemesis.lauf_liste()   # Feldbeförderungen, Vertriebene, Ausgeschaltete
 		b["aufstiege"] = nemesis.aufstiege()   # C1: im Hangar treten sie vor
 		if not sieg:
 			b["nemesis_tod"] = nemesis.tod_bericht()   # Deathscreen „Erledigt von …“ (leer: kein Soldat – bisheriger Schluss)
@@ -3636,10 +3635,10 @@ class BrakkZiel extends Gegner:
 		var k: Kommandant = spiel.kommandant
 		if k != null and not k.gefallen:
 			var quelle := str(spiel.schadensquelle).get_slice(":", 0)
-			var anteil := o24.wf("brakk_schaden") / 100.0 * (o24.wf("sabotage_schaden") / 100.0 if not o24.sabo.is_empty() else 1.0)   # 20.11. (Paul): beim Sabotieren verwundbarer
-			anteil *= 1.0 + o24.wf("hq_aggro_schaden") / 100.0 * o24.hq_naehe()   # 20.11. (Paul): je näher am Technoclan-HQ, desto gefährlicher
+			var anteil := o24.wf("brakk_schaden") / 100.0 * (o24.wf("sabotage_schaden") / 100.0 if not o24.sabo.is_empty() else 1.0)   # beim Sabotieren verwundbarer
+			anteil *= 1.0 + o24.wf("hq_aggro_schaden") / 100.0 * o24.hq_naehe()   # je näher am Technoclan-HQ, desto gefährlicher
 			if quelle.begins_with("herausforderer"):
-				anteil = 1.0   # 26.11. (Paul): seine Treffer sind fest – keine Regeln der Verteidigung
+				anteil = 1.0   # seine Treffer sind fest – keine Regeln der Verteidigung
 				if o24.herausforderer != null:
 					anteil *= o24.herausforderer.treffer_mal(menge)   # Vergeltung mit einem Ring
 			o24.schaden_an_brakk[quelle] = float(o24.schaden_an_brakk.get(quelle, 0.0)) + menge * anteil
@@ -3648,7 +3647,7 @@ class BrakkZiel extends Gegner:
 			o24.gebiet_zaehlen("schaden", menge * anteil)   # E: je Gebiet
 			var vor := k.leben
 			k.nimm_schaden(menge * anteil)
-			# 22.11. (Paul): Nemesis – der Schütze steht hinter „#“ in der Quelle (Einheit._auf_brakk)
+			# Nemesis – der Schütze steht hinter „#“ in der Quelle (Einheit._auf_brakk)
 			var q := str(spiel.schadensquelle)
 			if o24.nemesis != null and q.contains("#"):
 				var id := int(q.get_slice("#", 1))
@@ -3676,12 +3675,12 @@ class TechnoZiel extends Gegner:
 
 	func nimm_schaden(menge: float, _dauer: bool = false) -> void:
 		if not _tot:
-			# 7.12. (Ringe): Markierung des Zielrings wie in Gegner.nimm_schaden (Brakks eigene Treffer nur in der Zeitlupe)
+			# Markierung des Zielrings wie in Gegner.nimm_schaden (Brakks eigene Treffer nur in der Zeitlupe)
 			if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):
 				menge *= markier_faktor
 			o24.treffer(self, menge)
 
-	## 7.12. (Ringe): Das Ziel steht nicht im Baum – Markierung und Bremse laufen hier ab, im selben Maß wie bei einem
+	## Das Ziel steht nicht im Baum – Markierung und Bremse laufen hier ab, im selben Maß wie bei einem
 	## Gegner (je Physikschritt Werte.sim_schritt()). Die Bremse geht als Meta „brakk_gebremst“ an die Einheit (Einheit._gehe).
 	func ablauf() -> void:
 		var jetzt := Time.get_ticks_msec()

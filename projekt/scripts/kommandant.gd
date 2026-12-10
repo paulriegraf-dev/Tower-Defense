@@ -1,11 +1,11 @@
 class_name Kommandant
 extends Einheit
-var touch_richtung := Vector2.ZERO   # 17.11.: Joystick am Handy, -1..1
-var ego := false                     # 18.11.: Ego-Sicht – der Spieler steuert und schießt selbst (ego_modus.gd)
-var fortschritt: BrakkFortschritt = null   # 18.11.: Brakk-Mode – Stufen, Ringe, Ulti (brakk_fortschritt.gd)
-var unverwundbar := 0.0              # 18.11.: Brakk-Mode – Tumble: so lange (Sekunden) prallt alles ab
-var luft := false                    # 20.11.: Brakk-Mode – Sonde 7 schwebt (setzt ego_sonde.gd); 7.12. (F1): auch FigurSonde
-var kit: FigurKit = null             # 7.12. (Paul 7.12., F1): Fähigkeiten der Figur Sonde 7 / Irrtürmer (null = Brakk, alles wie bisher)
+var touch_richtung := Vector2.ZERO   # Joystick am Handy, -1..1
+var ego := false                     # Ego-Sicht – der Spieler steuert und schießt selbst (ego_modus.gd)
+var fortschritt: BrakkFortschritt = null   # Brakk-Mode – Stufen, Ringe, Ulti (brakk_fortschritt.gd)
+var unverwundbar := 0.0              # Brakk-Mode – Tumble: so lange (Sekunden) prallt alles ab
+var luft := false                    # Brakk-Mode – Sonde 7 schwebt (setzt ego_sonde.gd); 7.12. (F1): auch FigurSonde
+var kit: FigurKit = null             # Fähigkeiten der Figur Sonde 7 / Irrtürmer (null = Brakk, alles wie bisher)
 ## Kommandant Brakk: einmal pro Partie. Angeklickt mit WASD gesteuert, sonst handelt er selbst (16.11.):
 ##   im Kampf geht er auf Gegner nahe seinem Posten los, ohne Gegner kehrt er zum Posten zurück (wo man ihn zuletzt hingestellt hat).
 ## Schießt von selbst auf den vordersten Gegner.
@@ -21,7 +21,7 @@ var gefallen := false
 var gesammelt: Array = []
 var q_rest := 0.0
 var e_rest := 0.0
-var klon_rest := 0                  # 25.11. (Paul, N2): Runden, bis die Klonmaschine wieder bereit ist (0 = bereit)
+var klon_rest := 0                  # Runden, bis die Klonmaschine wieder bereit ist (0 = bereit)
 ## Gesperrt? Setzen: true = gerade benutzt (volle Abklingzeit), false = sofort wieder bereit (Brakk-Tutorial).
 var klon_genutzt: bool:
 	get:
@@ -38,7 +38,7 @@ const JAGD_FELDER := 3.5           # so weit (Felder) vom Posten geht er selbst 
 func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur: String = "brakk") -> void:
 	spiel = p_spiel
 	karte = p_karte
-	daten = Werte.KOMMANDANT.duplicate() if not Werte.FIGUREN.has(figur) else (Werte.FIGUREN[figur] as Dictionary).duplicate(true)   # 7.12. (F1)
+	daten = Werte.KOMMANDANT.duplicate() if not Werte.FIGUREN.has(figur) else (Werte.FIGUREN[figur] as Dictionary).duplicate(true)
 	faehigkeit = ""
 	max_leben = float(daten["leben"])
 	leben = max_leben
@@ -49,20 +49,20 @@ func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur
 	add_child(_sprite)
 	_sprite.einrichten(daten)
 	if figur == "sonde7":
-		kit = FigurSonde.new(self, figur)   # 7.12. (F1)
+		kit = FigurSonde.new(self, figur)
 	elif figur == "irrtuermer":
 		kit = FigurIrrtuermer.new(self, figur)
 	elif figur == "paul":
-		kit = FigurPaul.new(self, figur)   # 8.12. (Paul)
+		kit = FigurPaul.new(self, figur)
 	if kit != null:
 		_sprite.atmen = float(daten.get("atmen", 0.0))
-		_sprite.stehen_sek = float(daten.get("stehen_sek", 0.0))   # 9.12. (Paul)
+		_sprite.stehen_sek = float(daten.get("stehen_sek", 0.0))
 
 
 func _physics_process(_takt: float) -> void:
 	var delta := Werte.sim_schritt()   # 9a: feste Schrittweite, unabhaengig von Tempo und Bildrate
 	if fortschritt != null:
-		fortschritt.wirke(spiel)   # 18.11.: Ringfelder auch, wenn Brakk gefallen ist
+		fortschritt.wirke(spiel)   # Ringfelder auch, wenn Brakk gefallen ist
 	if gefallen:
 		return
 	_abkling -= delta
@@ -71,7 +71,7 @@ func _physics_process(_takt: float) -> void:
 	unverwundbar -= delta
 	e_rest -= delta
 	if kit != null:
-		kit.weiter(delta)   # 7.12. (F1)
+		kit.weiter(delta)
 	gesammelt = gesammelt.filter(func(e): return is_instance_valid(e) and e.folge == self)
 	if oben and karte.inhalt(posten_zelle) != Karte.WALL:
 		_runter(true)   # der Wall unter ihm ist gefallen
@@ -86,19 +86,19 @@ func _physics_process(_takt: float) -> void:
 			r.y -= 1.0
 		if Input.is_physical_key_pressed(KEY_S):
 			r.y += 1.0
-		r += touch_richtung   # 17.11.: Joystick am Handy (touch.gd)
+		r += touch_richtung   # Joystick am Handy (touch.gd)
 	if anker == Vector2.INF:
 		anker = position
 	if kit != null and kit.steht_still():
-		r = Vector2.ZERO   # 7.12. (F1): Irrtürmer lädt die Überladung auf
+		r = Vector2.ZERO   # Irrtürmer lädt die Überladung auf
 	var gesteuert := r != Vector2.ZERO
 	if not gesteuert and not ego and not spiel.kommandant_gewaehlt() and (am_boden() or (kit != null and luft)) and _angriff_t < 0.0:
 		r = _selbst()
-		if kit is FigurPaul and spiel.im_kampf():   # 8.12. (Paul): ohne Steuerung zur nächsten Münze
+		if kit is FigurPaul and spiel.im_kampf():   # ohne Steuerung zur nächsten Münze
 			var m: Vector2 = (kit as FigurPaul).ziel_selbst()
 			if m != Vector2.INF and m.distance_to(position) > 3.0:
 				r = (m - position).normalized()
-	if not gesteuert and kit is FigurPaul:   # 9.12. (Paul): Paul läuft selbst zu seinem Bauplatz (Pauls Laden)
+	if not gesteuert and kit is FigurPaul:   # Paul läuft selbst zu seinem Bauplatz (Pauls Laden)
 		var br: Vector2 = (kit as FigurPaul).bau_richtung()
 		if br != Vector2.INF:
 			r = br
@@ -107,7 +107,7 @@ func _physics_process(_takt: float) -> void:
 	if r != Vector2.ZERO:
 		var schritt := r.normalized() * float(daten["tempo"]) * Werte.ZELLE * delta
 		if not oben:
-			schritt *= karte.boden_tempo(position)   # 18.11.: Sumpf bremst, Eis beschleunigt (eigene Karten)
+			schritt *= karte.boden_tempo(position)   # Sumpf bremst, Eis beschleunigt (eigene Karten)
 		if absf(r.x) > 0.0:
 			_sprite.flip_h = r.x < 0.0
 		_versuche(Vector2(schritt.x, 0.0))
@@ -117,7 +117,7 @@ func _physics_process(_takt: float) -> void:
 	# Schießen: im Kampf auf den vordersten Gegner in Reichweite
 	if spiel.im_kampf() and not ego:
 		if kit != null:
-			kit.feuern(delta)   # 7.12. (F1): Normalwaffe der Figur
+			kit.feuern(delta)   # Normalwaffe der Figur
 		else:
 			_angriff(delta)
 	queue_redraw()
@@ -139,7 +139,7 @@ func _selbst() -> Vector2:
 		ziel = anker
 	var hier := karte.zelle_bei(position)
 	var dort := karte.zelle_bei(ziel)
-	if hier != dort and not (kit != null and luft):   # 7.12. (F1): schwebend geradewegs über die Wälle
+	if hier != dort and not (kit != null and luft):   # schwebend geradewegs über die Wälle
 		var weg := karte.einheiten_weg(hier, dort)
 		if weg.size() >= 2:
 			ziel = karte.mitte(weg[1])
@@ -176,7 +176,7 @@ func _angriff(delta: float) -> void:
 			if _sprite.flip_h:
 				m.x = -m.x
 			spiel.schadensquelle = "fabrik:-1,-1"
-			spiel.schuetze = null   # 18.11.: Brakk zählt nicht als Wachposten-Truppe
+			spiel.schuetze = null   # Brakk zählt nicht als Wachposten-Truppe
 			spiel.schuss_herkunft = position
 			Ton.am_ort(spiel, "tc-pistol", position)
 			spiel.strahl(position + m, _angriff_ziel.position, Color(daten["schussfarbe"]), 3.0)
@@ -194,7 +194,7 @@ func _versuche(schritt: Vector2) -> void:
 	var z := karte.zelle_bei(fuss)
 	var ok := karte.inhalt(z) == Karte.WALL if oben else karte.ist_begehbar(z)
 	if not ok and kit != null and luft:
-		ok = karte.inhalt(z) == Karte.WALL   # 7.12. (F1): Sonde 7 schwebt über Erdwälle
+		ok = karte.inhalt(z) == Karte.WALL   # Sonde 7 schwebt über Erdwälle
 	if ok and karte.in_karte(z):
 		position = neu
 		if oben and z != posten_zelle:
@@ -202,7 +202,7 @@ func _versuche(schritt: Vector2) -> void:
 
 
 func reichweite_jetzt() -> float:
-	return float(daten["reichweite"]) + (float(daten["wall_bonus"]) if oben else 0.0) + _hoehe()   # 18.11.: Anhöhe
+	return float(daten["reichweite"]) + (float(daten["wall_bonus"]) if oben else 0.0) + _hoehe()   # Anhöhe
 
 
 func am_boden() -> bool:
@@ -213,7 +213,7 @@ func bodentruppe() -> bool:
 	return am_boden()
 
 
-## 20.11.: in der Luft (Sonde 7 schwebt) zielen Fernkämpfer auf sie wie auf eine Stellung – Nahkämpfer erreichen sie nicht.
+## in der Luft (Sonde 7 schwebt) zielen Fernkämpfer auf sie wie auf eine Stellung – Nahkämpfer erreichen sie nicht.
 func in_stellung() -> bool:
 	return not gefallen and (oben or luft)
 
@@ -223,7 +223,7 @@ func in_stellung() -> bool:
 ## [Q]: sammeln – oder, wenn schon gesammelt, losschlagen auf `punkt`.
 func taste_q(punkt: Vector2) -> String:
 	if kit != null:
-		return kit.taste("q", punkt)   # 7.12. (F1)
+		return kit.taste("q", punkt)
 	if gefallen:
 		return ""
 	if not gesammelt.is_empty():
@@ -256,7 +256,7 @@ func taste_q(punkt: Vector2) -> String:
 ## [E]: auf einen angrenzenden Erdwall klettern oder herunter.
 func taste_e(punkt: Vector2) -> String:
 	if kit != null:
-		return kit.taste("e", punkt)   # 7.12. (F1)
+		return kit.taste("e", punkt)
 	if gefallen:
 		return ""
 	if e_rest > 0.0:
@@ -305,12 +305,12 @@ func nimm_schaden(menge: float) -> void:
 	if gefallen or unverwundbar > 0.0:
 		return
 	if fortschritt != null:
-		menge *= 1.0 - float(fortschritt.brakk_wert("schutz", 0.0))   # 19.11.: Wallring
+		menge *= 1.0 - float(fortschritt.brakk_wert("schutz", 0.0))   # Wallring
 		if spiel.ego != null and spiel.ego.kit != null:
-			menge *= 1.0 - spiel.ego.kit.schutz()   # 20.11. (Nachtrag): Ring-Wirkung an einem Spell (Wallring)
+			menge *= 1.0 - spiel.ego.kit.schutz()   # Ring-Wirkung an einem Spell (Wallring)
 		if spiel.ego != null:
-			menge *= 1.0 - spiel.ego.syn_schutz()   # 9.12. (Ringsynergien): Paar „Blitzschild“
-			menge *= spiel.ego.wall.schaden_faktor(position)   # 7.12. (Ringe): Lichtkuppel des Wallrings, Notschild (brakk_wall.gd)
+			menge *= 1.0 - spiel.ego.syn_schutz()   # Paar „Blitzschild“
+			menge *= spiel.ego.wall.schaden_faktor(position)   # Lichtkuppel des Wallrings, Notschild (brakk_wall.gd)
 			if menge <= 0.0:
 				return
 	var f: float = spiel.schild_faktor(position)
@@ -320,12 +320,12 @@ func nimm_schaden(menge: float) -> void:
 	leben -= menge
 	_treffer = 0.08
 	if fortschritt != null and spiel.ego != null:
-		spiel.ego.wall.nach_treffer(self)   # 7.12. (Ringe): Wallring St. 3 – unter 30 % Leben der Notschild
+		spiel.ego.wall.nach_treffer(self)   # Wallring St. 3 – unter 30 % Leben der Notschild
 	if leben <= 0.0:
 		faellt()
 
 
-## 7.12. (F1): [R] der Figur (Brakks Klonmaschine bleibt in main.stelle_klonmaschine).
+## [R] der Figur (Brakks Klonmaschine bleibt in main.stelle_klonmaschine).
 func taste_r(punkt: Vector2) -> String:
 	return kit.taste("r", punkt) if kit != null else ""
 
@@ -333,21 +333,21 @@ func taste_r(punkt: Vector2) -> String:
 func faellt() -> void:
 	gefallen = true
 	if kit != null:
-		kit.faellt()   # 7.12. (F1)
+		kit.faellt()
 	if spiel.has_method("brakk_ereignis"):
-		spiel.brakk_ereignis("brakk_tod")   # 23.11.: Run-Protokoll
+		spiel.brakk_ereignis("brakk_tod")   # Run-Protokoll
 	visible = false
 	for e in gesammelt:
 		if is_instance_valid(e):
 			e.folge = null
 	gesammelt.clear()
 	if kit != null:
-		spiel.melde(tr("%s ist gefallen – zur nächsten Runde wieder bereit.") % str(daten["name"]), 4.0)   # 7.12. (F1)
+		spiel.melde(tr("%s ist gefallen – zur nächsten Runde wieder bereit.") % str(daten["name"]), 4.0)
 	elif not spiel.brakk_modus:
 		spiel.melde("Brakk ist gefallen – zur nächsten Runde steht er wieder bereit.", 4.0)   # im Brakk-Mode meldet die Ego-Sicht den Respawn
 
 
-## 19.11. (Paul): Brakk-Mode – nach dem Respawn-Timer an der Basis wieder aufstehen, voll geheilt.
+## Brakk-Mode – nach dem Respawn-Timer an der Basis wieder aufstehen, voll geheilt.
 func aufstehen(z: Vector2i) -> void:
 	gefallen = false
 	visible = true
@@ -359,13 +359,13 @@ func aufstehen(z: Vector2i) -> void:
 	leben = max_leben
 
 
-## 8.12. (Paul): Brakks Fähigkeiten wie bei den Figuren von Sonde 7 und Irrtürmer: [Taste, Rest ("" = bereit)].
+## Brakks Fähigkeiten wie bei den Figuren von Sonde 7 und Irrtürmer: [Taste, Rest ("" = bereit)].
 func _brakk_anzeige() -> Array:
 	var r := "%d R." % klon_rest if klon_rest > 0 else ""   # Runden, bis die Klonmaschine wieder bereit ist
 	return [["Q", "" if q_rest <= 0.0 else "%d" % ceili(q_rest)], ["E", "" if e_rest <= 0.0 else "%d" % ceili(e_rest)], ["R", r]]
 
 
-## 25.11. (N2): "" = Klonmaschine bereit (oder Brakk-Mode: dort bleibt die Anzeige wie bisher), sonst der Rest.
+## "" = Klonmaschine bereit (oder Brakk-Mode: dort bleibt die Anzeige wie bisher), sonst der Rest.
 func klon_anzeige() -> String:
 	if spiel.brakk_modus or klon_rest <= 0:
 		return ""
@@ -382,16 +382,16 @@ func neue_runde() -> void:
 		position = karte.mitte(aufstellung)
 	zustand = Zustand.AUF_POSTEN if oben else Zustand.BODEN
 	if fortschritt != null:
-		fortschritt.gib(BrakkFortschritt.XP_WELLE, self)   # 18.11.: Brakk-Mode – Erfahrung für die abgewehrte Welle
-		spiel.freie_waelle += BrakkFortschritt.FREIE_WAELLE   # 18.11. (Paul): jede Runde Erdwälle gratis (8.12.: 3)
-		spiel.freie_stellungen += BrakkFortschritt.FREIE_STELLUNGEN   # 19.11. (Paul): und eine Stellung
+		fortschritt.gib(BrakkFortschritt.XP_WELLE, self)   # Brakk-Mode – Erfahrung für die abgewehrte Welle
+		spiel.freie_waelle += BrakkFortschritt.FREIE_WAELLE   # jede Runde Erdwälle gratis (8.12.: 3)
+		spiel.freie_stellungen += BrakkFortschritt.FREIE_STELLUNGEN   # und eine Stellung
 	leben = max_leben
 	gesammelt.clear()
-	klon_rest = 0 if spiel.brakk_modus else maxi(0, klon_rest - 1)   # 25.11. (N2); Brakk-Mode wie bisher jede Runde frei
+	klon_rest = 0 if spiel.brakk_modus else maxi(0, klon_rest - 1)   # Brakk-Mode wie bisher jede Runde frei
 	q_rest = 0.0
 	e_rest = 0.0
 	if kit != null:
-		kit.neue_runde()   # 7.12. (F1)
+		kit.neue_runde()
 
 
 func _draw() -> void:
@@ -402,15 +402,15 @@ func _draw() -> void:
 	if not gesammelt.is_empty():
 		draw_arc(Vector2.ZERO, float(daten["sammel_radius"]) * Werte.ZELLE, 0.0, TAU, 64, Color(0.79, 0.65, 1.0, 0.35), 1.5)
 	if kit != null:
-		kit.zeichne(self)   # 7.12. (F1)
+		kit.zeichne(self)
 	if ausgewaehlt and spiel.ego == null:
-		_zeichne_faehigkeiten()   # 8.12. (Paul): auch Brakk (Q Sammeln/Losschlagen, E Klettern, R Klonmaschine)
+		_zeichne_faehigkeiten()   # auch Brakk (Q Sammeln/Losschlagen, E Klettern, R Klonmaschine)
 	if leben < max_leben:
 		draw_rect(Rect2(-18, -64, 36, 6), Color(0, 0, 0, 0.7))
 		draw_rect(Rect2(-16, -62, 32.0 * clampf(leben / max_leben, 0.0, 1.0), 2), Color("ffd34d"))
 
 
-## 7.12. (F1): Fähigkeitsanzeige der Figur über dem Kopf, solange sie angeklickt ist: Q/E/R mit Restzeit, grau = lädt.
+## Fähigkeitsanzeige der Figur über dem Kopf, solange sie angeklickt ist: Q/E/R mit Restzeit, grau = lädt.
 func _zeichne_faehigkeiten() -> void:
 	var schrift := ThemeDB.fallback_font
 	var liste: Array = kit.anzeige() if kit != null else _brakk_anzeige()

@@ -1,6 +1,6 @@
 class_name Namhaft
 extends Node
-## 7.12. (Paul 7.12., Block S2): Namhafte Truppen – nur Anführer Sonde 7 im Normalmodus (Werte.af("namhafte")).
+## Namhafte Truppen – nur Anführer Sonde 7 im Normalmodus (Werte.af("namhafte")).
 ## Truppen sammeln Marken (erlebte Verluste in der Nähe) und werden ab NAMHAFT_MARKEN namhaft (Name aus
 ## Nemesis.EIGENNAMEN), kämpfen draußen besser (Frontbuff), überleben die Runde und marschieren zum HQ zurück.
 ## Elite (Fabrik-Stufe 4) gibt es nur für eine Fabrik mit namhafter Truppe; Elite-Fähigkeiten nur außerhalb des Nests.

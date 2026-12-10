@@ -44,7 +44,7 @@ func aktiv() -> bool:
 	return ego.kit == null and ego.touch == null and ego.brakk != null and ego.brakk.fortschritt != null
 
 
-## 1.12. (Block C4): Einstellung „HUD: Konsole / an den Händen“ (Werte.brakk_hud, gespeichert).
+## Einstellung „HUD: Konsole / an den Händen“ (Werte.brakk_hud, gespeichert).
 static func hud_text() -> String:
 	return TranslationServer.translate("HUD") + ": " + TranslationServer.translate("an den Händen" if Werte.brakk_hud == "haende" else "Konsole")
 
@@ -200,7 +200,7 @@ func slot_y(g: Vector2) -> float:
 func konsole(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
 	var k := konsole_rect(g)
-	var l := leiste_rect(g, ego.anzeige._leiste_eintraege().size())   # 2.12. (Block Q): so breit wie die Kästchen (mit [C] sind es acht)
+	var l := leiste_rect(g, ego.anzeige._leiste_eintraege().size())   # so breit wie die Kästchen (mit [C] sind es acht)
 	tafel(l)
 	tafel(k)
 	# Verbindung: zwei Anschlussknoten mit Leitung zwischen den Feldern
@@ -217,7 +217,7 @@ func konsole(g: Vector2) -> void:
 	var anteil := clampf(ego.brakk.leben / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0)
 	var wenig := anteil <= WENIG_LEBEN
 	var x0 := st.end.x + 12.0
-	# 2.12. (Block Q, Paul): zehn schräge Stücke statt einer flachen Fläche; die Zahl steht daneben im freien Feld
+	# zehn schräge Stücke statt einer flachen Fläche; die Zahl steht daneben im freien Feld
 	var zahl := Rect2(k.end.x - 14.0 - 92.0, k.position.y + 8.0, 92.0, 24.0)
 	var lb := Rect2(x0, zahl.position.y, zahl.position.x - 8.0 - x0, zahl.size.y)
 	var lf := LEBEN
@@ -532,7 +532,7 @@ func _gegner_im_blick() -> Node2D:
 ## Befehl 24: Brakk zielt auf Stellvertreter (Order24.TechnoZiel) – gemeint ist die Einheit dahinter.
 func _echt(e: Node) -> Node:
 	if e is Order24.TechnoZiel:
-		var ein: Variant = (e as Order24.TechnoZiel).get("einheit")   # 5.12.: kann schon freigegeben sein – erst prüfen
+		var ein: Variant = (e as Order24.TechnoZiel).get("einheit")   # kann schon freigegeben sein – erst prüfen
 		return ein as Node if is_instance_valid(ein) else null
 	return e
 
@@ -609,7 +609,7 @@ func ladungen_feld(g: Vector2) -> void:
 	var o = ego.spiel.order24
 	if o == null or bool(o.geheim):
 		return
-	# 2.12. (Block M3): Kästchen wie in der Leiste, der Zähler steht rechts daneben im Feld (nicht mehr über dem Rahmen)
+	# Kästchen wie in der Leiste, der Zähler steht rechts daneben im Feld (nicht mehr über dem Rahmen)
 	var l := leiste_rect(g, 7)
 	tafel(Rect2(l.end.x + 6.0, l.position.y, 7.0 + SLOT + LADUNG_ZAHL, l.size.y))
 	_ladung_kaestchen(Rect2(l.end.x + 13.0, slot_y(g), SLOT, SLOT), int(o.ladungen), int(o.w("spreng_max")))
@@ -670,7 +670,7 @@ func _phasen_reiter(uhr: Rect2) -> void:
 		art = "jagd"
 	else:
 		var ph := str(o.phase())
-		name = str(o._phase_name()).get_slice(" · ", 0)   # 2.12. (Paul): nur der Kurzname – der ganze Satz steht unter der Uhr und lief hier in die Zeit rechts
+		name = str(o._phase_name()).get_slice(" · ", 0)   # nur der Kurzname – der ganze Satz steht unter der Uhr und lief hier in die Zeit rechts
 		art = ph
 		if ph == "flucht":
 			naechste = tr_("Sabotage")
@@ -789,7 +789,7 @@ var _waffe_groesse := Vector2(192, 288)
 
 
 ## Von BrakkAnzeige._male_bild: wo die Pistolen gerade stehen (mit Gang, Sway, Rückstoß), wie in _waffe gedreht.
-## 1.12. (Block G3): `w_r`/`w_l` = zusätzliche Drehung der Hände (Rollen beim Laufen, Tumble), damit die Anzeigen mitgehen.
+## `w_r`/`w_l` = zusätzliche Drehung der Hände (Rollen beim Laufen, Tumble), damit die Anzeigen mitgehen.
 func haende_merken(r_pos: Vector2, l_pos: Vector2, ts: Vector2, wpx: float, neigung: float, w_r: float = 0.0, w_l: float = 0.0) -> void:
 	_waffe_px = wpx
 	_waffe_groesse = ts
@@ -797,7 +797,7 @@ func haende_merken(r_pos: Vector2, l_pos: Vector2, ts: Vector2, wpx: float, neig
 	_xf_links = Transform2D(neigung + w_l, Vector2(-1.0, 1.0), 0.0, l_pos.round() + Vector2(ts.x / 2.0, ts.y))
 
 
-## 1.12. (Block G3): Anker der Hand-Anzeigen aus dem neuen Pistolenbild (BrakkWaffenbild.ANKER), sonst die alten Werte.
+## Anker der Hand-Anzeigen aus dem neuen Pistolenbild (BrakkWaffenbild.ANKER), sonst die alten Werte.
 func _anker_hand(was: String) -> Variant:
 	var w := ego.waffen
 	if ego.touch == null and w.da():
@@ -875,7 +875,7 @@ func glyphen(liste: Array, flucht: bool) -> void:
 	var anker := _hand(false, _anker_hand("glyphen"))
 	var o := (anker + Vector2(-60.0, -42.0)).round()
 	o.x = maxf(o.x, 240.0)   # nicht in die Bauliste
-	var neu_sym := ego.kit == null and ego.touch == null and BrakkSymbole.textur() != null   # 1.12. (Block G6): 13×12-Glyphen
+	var neu_sym := ego.kit == null and ego.touch == null and BrakkSymbole.textur() != null   # 13×12-Glyphen
 	var gs := 30.0 if neu_sym else GLYPHE
 	if neu_sym:
 		o.y -= 4.0

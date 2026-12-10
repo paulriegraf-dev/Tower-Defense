@@ -17,7 +17,7 @@ extends Node3D
 ## Partikel: Blätter, Funken, Rauch. Alle 6–10 s eine kleine Bewegung auf der Plattform (eine Truppe wechselt den Stand).
 ## Zustände: `nacht_ziel` 0 = Abend, 1 = Nacht (Phantom-Menü: dunkelblau, Leuchtstreifen, Mündungsfeuer, Sterne);
 ## `unter_ziel` 1 = eine Unterseite ist offen (Tusche-Ton, Kamera rückt vor, weicher; mit `projektion` – Ansicht „Klippe 2“,
-## 27.11. – bleibt das linke Drittel mit Brakk scharf und hell, die Kamera zoomt auf ihn, nur rechts wird es dunkler und
+## bleibt das linke Drittel mit Brakk scharf und hell, die Kamera zoomt auf ihn, nur rechts wird es dunkler und
 ## weicher; `breit` = große Unterseite: Brakk steht klein am linken Rand); `arm_ziel` 1 = Brakk hebt den
 ## linken Arm (Hologramm-Tafeln, startmenue.gd), `hand_leuchten` 0..1 = sein Handschuh leuchtet, `hand_bildpunkt()` sagt,
 ## wo die Handfläche im Bild ist.
@@ -47,11 +47,11 @@ const SCHUSS_WEITE := 9.0
 const VT_GROESSE := 1.8          # Maßstab der kleinen Verteidigung (sie steht weit hinten)
 ## Brakk (brakk.png): Bilder 0–8 Ruhe, 9–10 Arm heben (10 = Pose 4, Arm an der Konsole; bleibt, solange eine Tafel offen
 ## ist), 11–12 unbenutzt.
-const BRAKK_RUHE_FPS := 2.6      # 2.12. (Block Q1): eine Ruhe-Schleife ≈ 3,4 s
+const BRAKK_RUHE_FPS := 2.6      # eine Ruhe-Schleife ≈ 3,4 s
 const BRAKK_HEBEN := [9, 10]
 const BRAKK_HEBEN_STUFEN := 48   # so fein wird zwischen den Bildern überblendet (8.12.: vorher 24, jetzt mehr Bilder)
 const ARM_SEK := 0.6             # so lange hebt Brakk den Arm (2.12.: vorher 0,15)
-## 8.12. (Paul: „abgehackt“ beim Senken): Zwischenbilder des Arms (brakk_senken.png, PixelLab, 5 × 96 px: von der Konsole
+## Vorgabe Paul: „abgehackt“ beim Senken – Zwischenbilder des Arms (brakk_senken.png, PixelLab, 5 × 96 px: von der Konsole
 ## hinunter bis kurz vor die Ruhe) – sie stehen zwischen Ruhebild und Pose 4, überblendet wird nur noch zwischen
 ## Nachbarbildern. Senken langsamer als Heben und weich auslaufend.
 const ARM_SEK_AB := 1.0
@@ -111,7 +111,7 @@ const K2_TAL_WEITE := 200.0
 const K2_VT_GRUND_ANKER := Vector2(200.0, 112.0)
 const K2_HQ_GRUND_ANKER := Vector2(178.0, 62.0)
 const K2_HQ_GROSS := 0.6
-const K2_GRUND_EBENEN := false   # 30.11., Paul: keine aufgelegten Grund-Platten – der Grund ist im Tal-Bild gemalt
+const K2_GRUND_EBENEN := false   # Vorgabe Paul: keine aufgelegten Grund-Platten – der Grund ist im Tal-Bild gemalt
 ## Tiefenschärfe mit tal.png (Wandering-Sword-Stil): scharf nur die Plattform vorn (Ellipse um Brakk), alles dahinter –
 ## Tal, Verteidigung, Myriaden, HQ – gleich weich, damit nichts aufgeklebt wirkt. K2_WEICH: 0 scharf, ~1 halb, ~2,4 weich.
 const K2_WEICH := 1.0
@@ -190,12 +190,12 @@ var _hand: Vector3
 var _hand_licht: OmniLight3D
 var _hand_mat: StandardMaterial3D
 var _hand_kugel: MeshInstance3D
-var _mini_holo: Sprite3D          # 30.11.: kleines Hologramm über Brakks Konsole (Pose 4) – „was er sieht“
-var _konsole_lila: Sprite3D       # 30.11.: die Konsole am Unterarm leuchtet lila statt cyan, solange die Tafel offen ist
+var _mini_holo: Sprite3D          # kleines Hologramm über Brakks Konsole (Pose 4) – „was er sieht“
+var _konsole_lila: Sprite3D       # die Konsole am Unterarm leuchtet lila statt cyan, solange die Tafel offen ist
 var _mini_t := 0.0                # 0..1 aufgeploppt
 var _brakk: Dictionary = {}
 var _arm := 0.0
-var _arm_bilder: Array = []    # 2.12.: Bilder des Arms (Image): Zwischenbild 9 (nur, wenn es von 10 abweicht), Pose 4
+var _arm_bilder: Array = []    # Bilder des Arms (Image): Zwischenbild 9 (nur, wenn es von 10 abweicht), Pose 4
 var _arm_blatt: Image
 var _arm_tex: ImageTexture     # … und die Überblendung dazwischen
 var _arm_stand := -1
@@ -244,7 +244,7 @@ func _ready() -> void:
 		post.set_shader_parameter("fokus_r", Vector2(0.24, 0.3))
 		post.set_shader_parameter("klar", Vector2(0.74, 0.25))
 		post.set_shader_parameter("klar_r", Vector2(0.2, 0.09))
-		if szene == "klippe2":   # 30.11., Paul: die Bildmitte bleibt scharf – weich nur der Himmel oben und der Vordergrund unten
+		if szene == "klippe2":   # Vorgabe Paul: die Bildmitte bleibt scharf – weich nur der Himmel oben und der Vordergrund unten
 			post.set_shader_parameter("tiefe", 0.0)
 			post.set_shader_parameter("scharf_oben", 0.27)
 			post.set_shader_parameter("oben", 1.3)
@@ -252,7 +252,7 @@ func _ready() -> void:
 			post.set_shader_parameter("unten", 1.2)
 	kamera = Camera3D.new()
 	kamera.near = 0.2
-	kamera.far = 1600.0   # 30.11.: bei 300 schnitt die Fernebene die Bergkette ab, sobald die Kamera (Phantom) schwenkt
+	kamera.far = 1600.0   # bei 300 schnitt die Fernebene die Bergkette ab, sobald die Kamera (Phantom) schwenkt
 	add_child(kamera)
 	kamera.make_current()
 	var umwelt := WorldEnvironment.new()
@@ -336,7 +336,7 @@ func hand_bildpunkt() -> Vector2:
 	return kamera.unproject_position(_hand) / g
 
 
-## 07.12. (UI Block P5): Mitte von Brakks Figur im Bild (Anteile 0..1) – dort wird es im Titelbild zuerst scharf.
+## Mitte von Brakks Figur im Bild (Anteile 0..1) – dort wird es im Titelbild zuerst scharf.
 func brakk_bildpunkt() -> Vector2:
 	var g := Vector2(get_viewport().size)
 	if _brakk.is_empty() or g.x <= 0.0:
@@ -418,12 +418,12 @@ func _baue_klippe2() -> void:
 				fuss.z + float(s[3]) * K2_GROESSE, s[4], s[5])
 		_vorsprung(fuss)
 	var bt96 := _tex("brakk.png")
-	_neu_brakk = bt96 != null and bt96.get_height() >= 96   # 30.11.: Menü-Brakk (96 px, blickt nach rechts – nicht spiegeln)
+	_neu_brakk = bt96 != null and bt96.get_height() >= 96   # Menü-Brakk (96 px, blickt nach rechts – nicht spiegeln)
 	if _neu_brakk:   # steht im Gras: Fuß etwas tiefer, kein Tellerschatten, davor ein paar Halme
 		_brakk = _figur("brakk.png", fuss + Vector3(0, -0.22, 0.15), 1.2 * g * 1.7, false, "brakk")
 	else:
 		_brakk = _figur("brakk.png", fuss, 1.2 * g, true, "brakk")
-	if not _neu_brakk:   # 30.11., Paul: die drei Truppen vorerst weg (Menüfiguren kommen später)
+	if not _neu_brakk:   # Vorgabe Paul: die drei Truppen vorerst weg (Menüfiguren kommen später)
 		var a := K2_GROESSE * 1.1   # Abstände: die Figuren rücken zusammen (größer, aber auf derselben Plattform)
 		_figur("truppe_gun.png", fuss + Vector3(-1.4, 0, -0.5) * a, 1.8 * g, false, "truppe")
 		_figur("truppe_pla.png", fuss + Vector3(-2.6, 0, 0.45) * a, 1.8 * g, false, "truppe")
@@ -439,7 +439,7 @@ func _baue_klippe2() -> void:
 	if _tal:
 		_wolken_bauen()
 		_gluehen_bauen(fuss)
-	if not _tal:   # 30.11.: ohne die gelben Funken (Paul)
+	if not _tal:   # ohne die gelben Funken (Paul)
 		var f := _partikel(fuss + Vector3(-4.0, 1.0, -1.0), Vector3(0.2, 0.1, 0.2), Color(1.6, 0.9, 0.4), 6 if einfach else 14, 1.1, Vector3(0.3, 1.6, 0), 0.05)
 		f.gravity = Vector3(0, -2.2, 0)
 
@@ -723,7 +723,7 @@ func _k2_linie(stuetzen: Array) -> Array:
 ## klippe2: HQ, Weg mit zwei Knicken, ausgebaute Verteidigung (vordere Wall-Linie mit Tor und vier Stellungen, dahinter
 ## zwei Formtürme und eine Batterie), Rauch; der Weg der Durchbrecher führt durchs Tor hinab auf die vordere Terrasse.
 func _kampf2_bauen() -> void:
-	if _tal:   # 30.11.: HQ größer auf eigenem Grund (hq_grund.png, Myriaden-Lager auf dem Tafelberg)
+	if _tal:   # HQ größer auf eigenem Grund (hq_grund.png, Myriaden-Lager auf dem Tafelberg)
 		var hq_ort := _k2_ort(K2_HQ)
 		_hq_fuss = hq_ort
 		var m0 := _mass
@@ -1005,7 +1005,7 @@ func _gruppen2() -> void:
 			var d := sqrt(zufall.randf()) * 0.85
 			orte.append([Vector3(m.x + cos(w) * d * r.x, r.y, m.z + sin(w) * d * r.z), zufall.randi_range(3, 6)])
 	var zunge := Rect2(0.38, 0.3, 0.42, 0.3)   # klippe2 mit Tal: Zunge und HQ bleiben frei
-	# 30.11.: mit Tal nur noch wenige, kleine Haine auf dem ebenen Talboden (0,30–0,60 Bildhöhe); die gemalten
+	# mit Tal nur noch wenige, kleine Haine auf dem ebenen Talboden (0,30–0,60 Bildhöhe); die gemalten
 	# Terrassen unten rechts bleiben frei – dort schwebten die Bäume auf den Felswänden.
 	for i in (14 if _tal else 40):   # Gruppen im Tal (nur, wo man den Boden sieht)
 		var sp := Vector2(zufall.randf_range(0.28, 1.0), zufall.randf_range(0.3 if _tal else 0.42, 0.6 if _tal else 0.98))
@@ -1138,10 +1138,10 @@ func _hand_bauen() -> void:
 	add_child(hm)
 	_hand_kugel = hm
 	if _neu_brakk:
-		_hand_kugel.visible = false   # 30.11.: kein lila Punkt mehr; stattdessen Konsole + Mini-Hologramm
+		_hand_kugel.visible = false   # kein lila Punkt mehr; stattdessen Konsole + Mini-Hologramm
 		var h := 1.2 * K2_GROESSE * K2_FIGUR * 1.7
 		var px := h / 96.0   # ein Figurenpixel
-		# 30.11.: kein aufgesetzter Block – die cyanfarbenen Pixel der Konsole aus Brakks eigenem Bild, lila umgefärbt,
+		# kein aufgesetzter Block – die cyanfarbenen Pixel der Konsole aus Brakks eigenem Bild, lila umgefärbt,
 		# liegen deckungsgleich über der Figur (gleiche Größe, gleicher Versatz)
 		var bs := _brakk["b"] as Sprite3D
 		_konsole_lila = _sprite(_konsole_bild(), Rect2(0, 0, 96, 96), _brakk["fuss"], bs.pixel_size)
@@ -1308,7 +1308,7 @@ func _himmel_und_berge() -> void:
 	q.rotate_object_local(Vector3.UP, PI)
 	# Berge: zwei Lagen zu je fünf Bildern, die hintere blasser; Fuß auf der Linie BERGE_SCHIRM, über die ganze Breite
 	var tex := _tex("berge.png")
-	if szene == "klippe2" and tex.get_width() >= 700:   # 30.11.: eine breite Bergkette, zwei Lagen (hinten blass, vorn versetzt)
+	if szene == "klippe2" and tex.get_width() >= 700:   # eine breite Bergkette, zwei Lagen (hinten blass, vorn versetzt)
 		for i in 2:
 			var b := Sprite3D.new()
 			b.texture = tex
@@ -1323,12 +1323,12 @@ func _himmel_und_berge() -> void:
 			b.modulate = Color(0.72, 0.74, 0.86) if i == 0 else Color(0.92, 0.9, 0.98)
 			b.flip_h = i == 1
 			b.render_priority = -2 + i
-			# 30.11.: die Bildebene steht quer zur Blickrichtung (wie der Himmel). Vorher lag sie in der Welt-XY-Ebene,
+			# die Bildebene steht quer zur Blickrichtung (wie der Himmel). Vorher lag sie in der Welt-XY-Ebene,
 			# lief nach rechts schräg hinter die Himmelsfläche und wurde dort verdeckt – das war das „Abbrechen“.
 			b.basis = Basis.looking_at(vorn, Vector3.UP)
 			_berge.append(b)
 			add_child(b)
-			# 30.11.: rechts hörte die Kette auf – je Lage eine gespiegelte Fortsetzung direkt anschließend (Ränder sind gespiegelt, kein Sprung)
+			# rechts hörte die Kette auf – je Lage eine gespiegelte Fortsetzung direkt anschließend (Ränder sind gespiegelt, kein Sprung)
 			var f := b.duplicate() as Sprite3D
 			f.position = b.position + vorn.cross(Vector3.UP).normalized() * (breite * 0.985)
 			f.flip_h = not b.flip_h
@@ -1438,7 +1438,7 @@ func _silhouette(c: Vector3, breite: float, tiefe: float, hoehe: float) -> void:
 	_kanten.append(km)
 
 
-## 30.11.: Bild für Konsole (lila Leuchtpixel) bzw. Mini-Hologramm (Rahmen, drei Zeilen, Abtastzeilen) – gezeichnet in Figurenpixeln.
+## Bild für Konsole (lila Leuchtpixel) bzw. Mini-Hologramm (Rahmen, drei Zeilen, Abtastzeilen) – gezeichnet in Figurenpixeln.
 func _mini_bild(w: int, h: int, konsole: bool) -> ImageTexture:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var lila := Color("8a5cff")
@@ -1464,7 +1464,7 @@ func _mini_bild(w: int, h: int, konsole: bool) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## 30.11.: Konsole lila – nimmt Bild 10 (Pose 4) aus brakk.png und behält nur die Cyan-Pixel am Unterarm, lila gefärbt.
+## Konsole lila – nimmt Bild 10 (Pose 4) aus brakk.png und behält nur die Cyan-Pixel am Unterarm, lila gefärbt.
 func _konsole_bild() -> ImageTexture:
 	var quelle := _tex("brakk.png").get_image()
 	if quelle.is_compressed():
@@ -1479,7 +1479,7 @@ func _konsole_bild() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## 30.11.: Bildpunkt (0..1) des Mini-Hologramms – von dort wächst die große Tafel.
+## Bildpunkt (0..1) des Mini-Hologramms – von dort wächst die große Tafel.
 func holo_bildpunkt() -> Vector2:
 	if _mini_holo == null:
 		return hand_bildpunkt()
@@ -1839,7 +1839,7 @@ func _weiter(delta: float) -> void:
 	_hand_mat.emission_energy_multiplier = hand_leuchten * 6.0
 	_hand_mat.albedo_color.a = clampf(hand_leuchten * 3.0, 0.0, 1.0)   # aus = unsichtbar
 	if _mini_holo != null:
-		var pose4 := _arm >= 1.0   # 2.12.: erst, wenn der Arm oben ist
+		var pose4 := _arm >= 1.0   # erst, wenn der Arm oben ist
 		_mini_t = UiBewegung.naeher(_mini_t, 1.0 if hand_leuchten > 0.05 and pose4 else 0.0, delta, 0.12)
 		var pop := UiBewegung.weich(_mini_t)
 		var flackern := 0.86 + 0.14 * sin(_zeit * 19.0) * sin(_zeit * 6.1)
@@ -1891,7 +1891,7 @@ func _figuren_weiter(delta: float) -> void:
 	if _regung_in <= 0.0 and not _figuren.is_empty():
 		_regung_in = randf_range(10.0, 16.0) if _neu_brakk else randf_range(6.0, 10.0)
 		var wer: Dictionary = _figuren[randi() % _figuren.size()]
-		if wer["art"] != "brakk":   # 2.12. (Block Q1): Brakk bleibt ruhig stehen
+		if wer["art"] != "brakk":   # Brakk bleibt ruhig stehen
 			wer["regung"] = 1.4
 	_arm = UiBewegung.naeher(_arm, arm_ziel, delta, ARM_SEK if arm_ziel > _arm else ARM_SEK_AB)
 	for f: Dictionary in _figuren:
@@ -1920,7 +1920,7 @@ func _figuren_weiter(delta: float) -> void:
 			b.position = (f["fuss"] as Vector3) + Vector3(0.0, hop, 0.0)
 
 
-## 2.12. (Block Q1): Arm auf halbem Weg – Ruhebild → Zwischenbild → Pose 4 nach Anteil überblendet, weich an- und
+## Arm auf halbem Weg – Ruhebild → Zwischenbild → Pose 4 nach Anteil überblendet, weich an- und
 ## auslaufend. Das Bild wird gemischt statt zweimal übereinander gezeichnet: Der Körper bleibt deckend, nur der Arm blendet.
 ## Bild 9 gleicht derzeit Bild 10 (dann geht es direkt in Pose 4); ein eigenes Zwischenbild dort wird von selbst benutzt.
 func _arm_blende(f: Dictionary, ruhe: int) -> void:
@@ -1936,7 +1936,7 @@ func _arm_blende(f: Dictionary, ruhe: int) -> void:
 			_arm_bilder.append(_arm_blatt.get_region(Rect2i(i * z, 0, z, z)))
 		if (_arm_bilder[0] as Image).get_data() == (_arm_bilder[1] as Image).get_data():
 			_arm_bilder.remove_at(0)
-		var senken := _tex(BRAKK_SENKEN)   # 8.12.: Zwischenbilder (Ruhe-nah zuerst) vor Pose 4
+		var senken := _tex(BRAKK_SENKEN)   # Zwischenbilder (Ruhe-nah zuerst) vor Pose 4
 		if senken != null:
 			var sb := senken.get_image()
 			if sb.is_compressed():
@@ -2111,7 +2111,7 @@ func _pfad_laenge() -> float:
 	return l
 
 
-## 02.12. (Paul, O3): weich sterben – Treffer-Blitz, die Figur kippt um ihre Füße auf die Seite, Kupferfunken und ein
+## weich sterben – Treffer-Blitz, die Figur kippt um ihre Füße auf die Seite, Kupferfunken und ein
 ## Rauchwölkchen, das Wrack bleibt rußig liegen und blendet aus.
 const TOD_BLITZ := 0.12
 const TOD_KIPP := 0.75       # bis hierhin liegt sie

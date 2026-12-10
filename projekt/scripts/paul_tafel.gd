@@ -1,6 +1,6 @@
 class_name PaulTafel
 extends CanvasLayer
-## 8.12. (Paul): Oberfläche des Anführers Paul – alles im Code gezeichnet (UI-Raster 640×360, doppelt skaliert wie das
+## Oberfläche des Anführers Paul – alles im Code gezeichnet (UI-Raster 640×360, doppelt skaliert wie das
 ## HUD). Teile:
 ##  Koffer   9.12.: Zu Beginn der Bauphase wirft Paul seinen Aktenkoffer (von seinem Platz [8] in der Bauleiste) auf
 ##           den Bildschirm: er dreht sich heran, schlägt auf (Ruck, Staub), der Deckel klappt auf, die Akten gleiten
@@ -23,8 +23,8 @@ const T_FLUG := 0.56                     # Wurf: Koffer fliegt heran (9.12., Pau
 const T_LAND := 0.78                     # Aufschlag federt aus
 const T_AUF := 1.08                      # Deckel ist offen, Akten kommen
 const T_ZU := 0.6                        # Schließen: Akten zurück, Deckel zu, Koffer fällt weg
-const KOFFER_VERZUG := 1.2               # 9.12. (Paul): so lange nach dem Rundenende, bis Paul den Koffer wirft
-const PERK_VERZUG := 0.9                 # 9.12. (Paul): Pause vor der Beförderung (die Stempelkarte leuchtet erst auf)
+const KOFFER_VERZUG := 1.2               # so lange nach dem Rundenende, bis Paul den Koffer wirft
+const PERK_VERZUG := 0.9                 # Pause vor der Beförderung (die Stempelkarte leuchtet erst auf)
 const WURF_START := Vector2(428, 336)    # Pauls Platz [8] in der Bauleiste
 const TINTE := Color("1b1a28")
 const PERK_GOLD := Color("ffd66b")
@@ -59,7 +59,7 @@ var _zu_t := -1.0                    # läuft: Koffer schließt sich und fällt 
 var _ruck := 0.0                     # Aufschlag-Ruck
 var _blitz := 0.0
 var _stufe_an: Array = []            # angenommene Akte: [Rect2, rest, i, stufe, genommen]
-var _kette_t := -1.0                 # 9.12. (Paul): Kettenwette – seit dem letzten Einhaken (Animation)
+var _kette_t := -1.0                 # Kettenwette – seit dem letzten Einhaken (Animation)
 var _gezeigt := -1                   # Marken insgesamt, wie die Stempelkarte sie zeigt (läuft den echten nach)
 var _markenflug: Array = []          # [von, rest, ziel_index] – Briefmarke fliegt auf die Karte
 var _flug_takt := 0.0
@@ -78,7 +78,7 @@ var _pille: Control                # Klickfläche des Hinweises „Koffer wartet
 
 func _ready() -> void:
 	layer = 90
-	process_mode = Node.PROCESS_MODE_ALWAYS   # 9.12.: auch bei Pause, damit die Tafel sich hinter der Übersicht [I] versteckt
+	process_mode = Node.PROCESS_MODE_ALWAYS   # auch bei Pause, damit die Tafel sich hinter der Übersicht [I] versteckt
 	var ordner := "res://assets/neu/anfuehrer/paul_koffer/"
 	_koffer_zu = load(ordner + "zu.png") if ResourceLoader.exists(ordner + "zu.png") else null
 	_koffer_offen = load(ordner + "offen.png") if ResourceLoader.exists(ordner + "offen.png") else null
@@ -148,7 +148,7 @@ func koffer_auf(wurf: bool = false) -> void:
 	_wurf = wurf
 	_zu_t = -1.0
 	if wurf:
-		_t = -KOFFER_VERZUG   # 9.12. (Paul): erst kurz durchatmen – der letzte Durchbruch soll noch zu sehen sein
+		_t = -KOFFER_VERZUG   # erst kurz durchatmen – der letzte Durchbruch soll noch zu sehen sein
 	else:
 		Ton.spiele(paul.spiel, "paul_koffer_auf", 0.0, 0.0, "ui-fenster-auf")
 
@@ -202,7 +202,7 @@ func perks_auf(vorlauf: bool = true) -> void:
 	if paul.perk_angebot.is_empty():
 		return
 	_auf("perks")
-	_t = -PERK_VERZUG if vorlauf else 0.0   # 9.12. (Paul): ruhiger Übergang – die volle Stempelkarte leuchtet erst auf
+	_t = -PERK_VERZUG if vorlauf else 0.0   # ruhiger Übergang – die volle Stempelkarte leuchtet erst auf
 	_karte_von = _karte_rect()
 	_perk_funken = false
 
@@ -247,7 +247,7 @@ func _process(delta: float) -> void:
 	visible = not (paul != null and paul.spiel != null and paul.spiel.verdeckt())   # Übersicht/Einstellungen lägen sonst unter Pauls Tafel (9.12.: auch die Einstellungen)
 	if get_tree().paused:
 		return
-	delta *= Werte.SPIELTEMPO / maxf(Engine.time_scale, 0.01)   # 9.12. (Paul): in echter Zeit – bei Tempo ×3 lief alles dreimal so schnell
+	delta *= Werte.SPIELTEMPO / maxf(Engine.time_scale, 0.01)   # in echter Zeit – bei Tempo ×3 lief alles dreimal so schnell
 	_t += delta
 	_zeit += delta
 	for p: Array in _teilchen:
@@ -429,7 +429,7 @@ func _male_koffer_bild(ci: Control) -> void:
 
 func _male_koffer(ci: Control) -> void:
 	if _t < 0.0:
-		return   # 9.12.: Paul holt noch aus
+		return   # Paul holt noch aus
 	_male_koffer_bild(ci)
 	if _blitz > 0.0:
 		ci.draw_rect(Rect2(Vector2.ZERO, Vector2(640, 360)), Color(1, 0.95, 0.85, _blitz * 0.35))
@@ -466,7 +466,7 @@ func _male_angenommen(ci: Control) -> void:
 		_abdruck(ci, "angenommen", r.get_center() + Vector2(0, -6), -0.2, 2.0, Color("c8322e", k), lerpf(1.8, 1.0, k), tr("ANGENOMMEN"))
 
 
-## 9.12. (Paul: „extra Animation, wie die Akten sich aneinanderreihen“): Kettenwette als Reihe kleiner Akten unter der
+## Vorgabe Paul: „extra Animation, wie die Akten sich aneinanderreihen“ – Kettenwette als Reihe kleiner Akten unter der
 ## Überschrift – genommene liegen da, freie Plätze sind gestrichelt, Kettenglieder verbinden sie. Wird eine Akte genommen,
 ## fällt sie in ihren Platz, die Klammer schnappt zu und die Quote springt mit einem Stempel auf den neuen Wert.
 func _male_kette(ci: Control, a: float, liste: Array) -> void:
@@ -528,7 +528,7 @@ func _male_kette(ci: Control, a: float, liste: Array) -> void:
 	Stil.schreibe_mittig(ci, qm + Vector2(0, 16), tr("wenn alle %d klappen") % glieder, Stil.KLEIN, Color(Stil.HOLO_TEXT, a))
 
 
-## 9.12.: Zeile unter der Überschrift: laufende Kettenwette (Faktor für alle Akten, die es dann sind) und ein Strang-
+## Zeile unter der Überschrift: laufende Kettenwette (Faktor für alle Akten, die es dann sind) und ein Strang-
 ## Kapitel, das ohne Wahl beiliegt.
 func _male_koffer_info(ci: Control, a: float) -> void:
 	var teile: Array = []
@@ -546,7 +546,7 @@ func _male_koffer_info(ci: Control, a: float) -> void:
 	Stil.schreibe_mittig(ci, Vector2(320, 81), "  ·  ".join(PackedStringArray(teile)), Stil.KLEIN, Color(PERK_GOLD, a))
 
 
-## 9.12.: Strang-Band oben über die Akte (über dem Reiter): Name und Kapitel.
+## Strang-Band oben über die Akte (über dem Reiter): Name und Kapitel.
 func _male_strang_band(ci: Control, r: Rect2, lauf: Dictionary) -> void:
 	var st: Dictionary = Auftraege.STRAENGE.get(str(lauf["strang"]), {})
 	if st.is_empty():
@@ -716,7 +716,7 @@ func _nehmen(i: int, r: Rect2, st: int) -> void:
 
 func _annehmen(i: int, r: Rect2, st: int) -> void:
 	var kette: bool = bool((paul.spiel.auftrag as Dictionary).get("kette", false)) and not (paul.angebot[i] as Dictionary).has("strang")
-	if kette:   # 9.12. (Paul): die Akte hakt sich in die Kette ein (Klammer, Quote springt)
+	if kette:   # die Akte hakt sich in die Kette ein (Klammer, Quote springt)
 		_kette_t = 0.0
 		Ton.spiele(paul.spiel, "paul_klammer", 0.0, 0.0, "ui-klick")
 	else:
@@ -734,7 +734,7 @@ func _annehmen(i: int, r: Rect2, st: int) -> void:
 ## schrumpft weg und die drei Outfit-Karten werden ausgeteilt. Auf jeder schwebt das Teil auf einem Sockel.
 func _male_perks(ci: Control) -> void:
 	var neu := paul.stufe - paul.perk_offen + 1
-	if _t < 0.0:   # 9.12. (Paul): Vorlauf – die Stempelkarte unten links leuchtet auf, dann geht es los
+	if _t < 0.0:   # Vorlauf – die Stempelkarte unten links leuchtet auf, dann geht es los
 		var r := _karte_von if _karte_von.size.x > 0.0 else _karte_rect()
 		var puls := 0.5 + 0.5 * sin(_zeit * 9.0)
 		var an := clampf(1.0 + _t / PERK_VERZUG * 1.0, 0.0, 1.0)
@@ -803,7 +803,7 @@ func _male_karte_flug(ci: Control, neu: int) -> void:
 		for i in 40:
 			_funke(mitte, PERK_GOLD, 130.0)
 		Ton.spiele(paul.spiel, "paul_stempel", 0.0, 0.0, "hit-thud")
-		Ton.spiele(paul.spiel, "paul_befoerderung", 0.0, 0.0, "ui-achievement")   # 9.12. (Paul): ruhiger Klang statt der Tröte
+		Ton.spiele(paul.spiel, "paul_befoerderung", 0.0, 0.0, "ui-achievement")   # ruhiger Klang statt der Tröte
 	mitte += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 3.0 * _ruck
 	Stil.ebene = Transform2D(0.0, Vector2(sk, sk), 0.0, mitte) * Transform2D(0.0, -g / 2.0)
 	ci.draw_set_transform_matrix(Stil.ebene)
@@ -859,12 +859,12 @@ func _male_perk_karte(ci: Control, i: int, id: String, k: float) -> void:
 	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y + 11), tr(str(PaulModus.TEIL_NAMEN.get(id, ""))), Stil.KLEIN, Color("b08fb0"))
 	ci.draw_line(Vector2(r.position.x + 10, y + 19), Vector2(r.end.x - 10, y + 19), Color("4a3150"))
 	Stil.absatz(ci, Vector2(r.position.x + 8, y + 24), tr(str(p["text"])), r.size.x - 16, Stil.KLEIN, Stil.TEXT)
-	if zahl > 0:   # 9.12. (Paul): sagt genau, was die nächste Stufe bringt (vorher „trägt er schon – stärker“)
+	if zahl > 0:   # sagt genau, was die nächste Stufe bringt (vorher „trägt er schon – stärker“)
 		var st := paul.stufen_text(id, zahl + 1)
 		var hs := Stil.absatz_groesse(st, r.size.x - 16, Stil.KLEIN).y
 		ci.draw_rect(Rect2(Vector2(r.position.x + 5, r.end.y - hs - 9), Vector2(r.size.x - 10, hs + 4)), Color(PERK_GOLD, 0.12))
 		Stil.absatz(ci, Vector2(r.position.x + 8, r.end.y - hs - 7), st, r.size.x - 16, Stil.KLEIN, PERK_GOLD)
-	# 9.12. (Paul): Outfit-Kombinationen werden nicht verraten – der Spieler entdeckt sie (Übersicht [I] erklärt sie)
+	# Outfit-Kombinationen werden nicht verraten – der Spieler entdeckt sie (Übersicht [I] erklärt sie)
 	_knoepfe.append([r, func() -> void:
 		for n in 40:
 			_funke(tm, PERK_GOLD, 100.0)
@@ -933,7 +933,7 @@ func _male_tipp(ci: Control, id: String, unter: Vector2) -> void:
 	var text := tr(str(p["text"]))
 	if zahl > 1:
 		text = paul.stufen_text(id, zahl)
-	for kb: Array in PaulModus.kombis_mit(id):   # 9.12. (Paul): nur, was schon läuft – der Rest wird entdeckt
+	for kb: Array in PaulModus.kombis_mit(id):   # nur, was schon läuft – der Rest wird entdeckt
 		var kd: Dictionary = Werte.PAUL_KOMBIS[str(kb[0])]
 		if paul.kombi(str(kb[0])):
 			text += "\n" + tr("Kombi %s: %s") % [tr(str(kd["name"])), tr(str(kd["text"]))]
@@ -1051,7 +1051,7 @@ func _male_bau(ci: Control) -> void:
 
 
 ## Kleiner Hinweis, solange Koffer oder Beförderung warten.
-## 9.12. (Paul: „K und Neu mischen schöner“): Lederanhänger mit Mini-Koffer statt der Holo-Pille, wippt leicht.
+## Vorgabe Paul: „K und Neu mischen schöner“ – Lederanhänger mit Mini-Koffer statt der Holo-Pille, wippt leicht.
 func _male_erinnerung(ci: Control) -> void:
 	var r := Rect2(Vector2(240, 50 + roundf(sin(_zeit * 3.0))), Vector2(160, 16))
 	var t := tr("Koffer wartet  [K]") if not paul.angebot.is_empty() else tr("Beförderung wartet  [K]")
@@ -1117,7 +1117,7 @@ func _anhaenger(ci: Control, r: Rect2, text: String, aktion: Callable) -> void:
 	_knoepfe.append([r, aktion])
 
 
-## 9.12.: Stempelkarte unten links statt der Marken-Leiste: „Paul · Titel“, je nötiger Marke ein Feld, gesammelte
+## Stempelkarte unten links statt der Marken-Leiste: „Paul · Titel“, je nötiger Marke ein Feld, gesammelte
 ## Marken als Briefmarken. Neue Marken fliegen vom ERLEDIGT-Stempel einzeln auf die Karte; ist sie voll, leuchtet sie.
 ## Darunter Goldene Munition.
 func _marken_takt(delta: float) -> void:

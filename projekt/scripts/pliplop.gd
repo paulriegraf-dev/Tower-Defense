@@ -1,6 +1,6 @@
 class_name PliPlop
 extends Node2D
-## 20.11.: Schritt 6b – PliPlop 3cK, der rollende Begleitturm des Irrtürmers im Brakk-Mode. Ab Runde 1 gratis dabei,
+## PliPlop 3cK, der rollende Begleitturm des Irrtürmers im Brakk-Mode. Ab Runde 1 gratis dabei,
 ## rollt von selbst hinter dem Irrtürmer her (Abstand Werte.IRRTUERMER.pliplop.abstand) oder bleibt nach [X] an einem Punkt.
 ## Er schießt den Pfad des Rings, den er trägt (Werte.PLIPLOP_PFADE); die Schüsse selbst feuert das Kit (EgoIrrtuermer).
 ## Eigenes Leben (Anteil vom Irrtürmer). Nahkämpfer neben ihm schaden ihm; fällt er, steht er nach „respawn“ Sekunden
@@ -8,7 +8,7 @@ extends Node2D
 ## Bild (Platzhalter aus Code, 20.11. Nachtrag): Kugel auf Rad mit kurzem Lauf, je Pfad eigener Aufsatz (Platzhalter.pliplop),
 ## 8 Blickrichtungen, leicht in der Ringfarbe getönt.
 ## Läuft im Takt des Kits (Echtzeit), nicht in eigenem _process. Die HD-Ansicht zeigt das Sprite2D wie jede Figur.
-## 8.12. (Paul): neues Aussehen wie im Normalmodus (PixelLab, `assets/neu/tuerme/pliplop/pliplop_*.png`): je Blatt
+## neues Aussehen wie im Normalmodus (PixelLab, `assets/neu/tuerme/pliplop/pliplop_*.png`): je Blatt
 ## 8 Zeilen (Blickrichtungen S, SE, E, NE, N, NW, W, SW) × 7 Bilder zu 64 px – rollen (fährt), schuss (kurz nach einem
 ## Schuss), stuetzen (steht am Haltepunkt von [X]). Fehlen sie, der alte Platzhalter.
 const NEU_ZELLE := 64
@@ -20,7 +20,7 @@ const NEU_FPS := 10.0
 
 const BILD_ZELLE := Platzhalter.PP_ZELLE
 const ANKER := Platzhalter.PP_ANKER
-const MASSSTAB := 1.0   # 21.11.: PixelLab-Bild (68er-Feld), vorher 1,6 beim 40er-Platzhalter
+const MASSSTAB := 1.0   # PixelLab-Bild (68er-Feld), vorher 1,6 beim 40er-Platzhalter
 const ZEILE := Platzhalter.PP_ZEILE
 const RICHTUNGEN := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]   # gegen den Uhrzeigersinn ab „zur Kamera“
 
@@ -37,9 +37,9 @@ var angedockt := false           # Aufsatz läuft: sitzt am Arm, unsichtbar
 var ueberladen_bis := 0          # [Q] Überladen: bis dahin (ms) doppelt so schnell
 var blick := Vector2.DOWN        # Blickrichtung (2D)
 var _sprite: Sprite2D
-var _neu := false                # 8.12.: neue Blätter da
+var _neu := false                # neue Blätter da
 var _rollt := false              # in diesem Bild gefahren
-var schuss_ms := -100000         # 8.12.: letzter Schuss (Bild „schuss“)
+var schuss_ms := -100000         # letzter Schuss (Bild „schuss“)
 static var _blaetter := {}
 
 
@@ -109,7 +109,7 @@ func kommt_zurueck(p: Vector2) -> void:
 func nimm_schaden(menge: float) -> void:
 	if gefallen or angedockt:
 		return
-	var schutz := minf(0.9, float(kit.pfad().get("schutz", 0.0)) + kit.pp_hier_w("pp_schutz") / 100.0 + kit.tor.pp_schutz())   # 9.12.: Bollwerk-Holotor   # Prellschild (Wallring); 20.11. (Nachtrag): eingegraben am Haltepunkt
+	var schutz := minf(0.9, float(kit.pfad().get("schutz", 0.0)) + kit.pp_hier_w("pp_schutz") / 100.0 + kit.tor.pp_schutz())   # Bollwerk-Holotor   # Prellschild (Wallring); 20.11. (Nachtrag): eingegraben am Haltepunkt
 	leben -= menge * (1.0 - schutz)
 	if leben <= 0.0:
 		faellt(false)
@@ -201,7 +201,7 @@ func _bild_waehlen(kamera: Vector2) -> void:
 	var w := wrapf(zur_kamera.angle_to(blick), 0.0, TAU)
 	var i := roundi(w / (TAU / 8.0)) % 8
 	if _neu:
-		# 8.12.: Zeilen der neuen Blätter in RICHTUNGEN-Reihenfolge; schießt er gerade, das Schussbild, am Haltepunkt
+		# Zeilen der neuen Blätter in RICHTUNGEN-Reihenfolge; schießt er gerade, das Schussbild, am Haltepunkt
 		# stützt er sich ab, sonst rollt er (im Stand Bild 0)
 		var art := "rollen"
 		var nr := 0
@@ -221,7 +221,7 @@ func _bild_waehlen(kamera: Vector2) -> void:
 	else:
 		var zeile := int(ZEILE[RICHTUNGEN[i]])
 		_sprite.region_rect = Rect2(0, zeile * BILD_ZELLE, BILD_ZELLE, BILD_ZELLE)
-		var tex := Platzhalter.pliplop(kit.pp_ring())   # 20.11. (Nachtrag): Aufsatz je Pfad
+		var tex := Platzhalter.pliplop(kit.pp_ring())   # Aufsatz je Pfad
 		if _sprite.texture != tex:
 			_sprite.texture = tex
 	var farbe: Color = kit.pp_farbe()

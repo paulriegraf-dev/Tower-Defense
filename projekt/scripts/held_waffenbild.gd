@@ -1,6 +1,6 @@
 class_name HeldWaffenbild
 extends RefCounted
-## 7.12. (Block B1, Paul): Ego-Bilder der Anführer Sonde 7 und Irrtürmer im Brakk-Mode – nach dem Muster von
+## Ego-Bilder der Anführer Sonde 7 und Irrtürmer im Brakk-Mode – nach dem Muster von
 ## BrakkWaffenbild. Je Bild ein Streifen gleich großer Zellen (BILDER), dazu die Anker (Mündung, Griff = Drehpunkt,
 ## Handkanten) in Bildpunkten der Zelle. Bewegung per Code wie bei Brakk: Laufen wippt, in der Luft sinken die Hände,
 ## Tumble schwingt mit, Schuss = Hochreißen (Drehung um den Griff) und kleiner Bildstoß.
@@ -18,62 +18,62 @@ const PAD := 48
 ## innen: so viele Schritte gegen die Armrichtung holt die Farbe, wenn der Randpunkt Kontur einer Schnittkante ist.
 const BILDER := {
 	# 0 Ruhe · 1 Schuss mit Mündungsblitz · 2–4 Rückstoß · 5–7 Nachladen (Zelle leer, Schacht leer, neue Zelle) · 8 Laser
-	# 8.12. (Paul): neue Haltung im Boomer-Shooter-Stil – rechts unten, Mündung zur Bildmitte (vorher quer, mp_alt.png)
-	# 8.12. (Paul, zweiter Blick): „fuellung“ = Energiezelle im Bild (Bereich); sie leert sich sichtbar mit dem Magazin
-	# 8.12. (Paul: „Design zu einfach“): neue MP im Stil der Vanu-Waffen (dunkel, kantig, Cyan-Lichtleisten, Energiekern;
+	# neue Haltung im Boomer-Shooter-Stil – rechts unten, Mündung zur Bildmitte (vorher quer, mp_alt.png)
+	# „fuellung“ = Energiezelle im Bild (Bereich); sie leert sich sichtbar mit dem Magazin
+	# Vorgabe Paul: „Design zu einfach“ – neue MP im Stil der Vanu-Waffen (dunkel, kantig, Cyan-Lichtleisten, Energiekern;
 	# PixelLab aus der alten, alte als mp_v1.png). „fuellung“ = die Lichtschlitze am Lauf: sie erlöschen mit dem Magazin.
 	"mp": {"pfad": "res://assets/neu/ego/sonde/mp.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 112, "fuellung": Rect2i(20, 14, 76, 50),
 		"anker": {"muendung": Vector2(22, 22), "griff": Vector2(92, 100), "hand": Vector2(30, 80), "dps": Vector2(110, 104)},
 		"aermel": [["links", 108, 127, Vector2(-0.8, 1.0), 0, 0], ["unten", 0, 40, Vector2(-0.8, 1.0), 0, 120],
 			["unten", 104, 127, Vector2(0.5, 1.0), 0, 120], ["rechts", 100, 127, Vector2(0.5, 1.0), 0, 0]]},
-	# 8.12. (Paul): linker Handschuh von Sonde 7 – hebt sich beim Ringwechsel, aus dem Emitter steigt der Holo-Ring
+	# linker Handschuh von Sonde 7 – hebt sich beim Ringwechsel, aus dem Emitter steigt der Holo-Ring
 	"hand_holo": {"pfad": "res://assets/neu/ego/sonde/hand_holo.png", "zelle": 128, "n": 1, "mitte_x": 0.32, "unten": 119,
 		"anker": {"emitter": Vector2(33, 75), "holo": Vector2(42, 34), "griff": Vector2(30, 110)},
-		# 8.12. (Paul: „linker Arm beim Schild heben unsauber, abgeschnitten“): der Unterarm endet links senkrecht
+		# Vorgabe Paul: „linker Arm beim Schild heben unsauber, abgeschnitten“ – der Unterarm endet links senkrecht
 		# (x 8, Zeilen 90–118) – auch diese Kante schräg nach links unten verlängern
 		"aermel": [["unten", 4, 80, Vector2(-0.6, 1.0), 2, 100], ["links", 88, 119, Vector2(-1.0, 0.75), 2, 0]]},
 	# 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Nachladen · 8 Rauch
-	# 8.12. (Paul): Schrot, Sondengewehr und Luftschlag neu im Stil der MP (rechts unten, Mündung zur Mitte; alte als *_alt.png)
+	# Schrot, Sondengewehr und Luftschlag neu im Stil der MP (rechts unten, Mündung zur Mitte; alte als *_alt.png)
 	"schrot": {"pfad": "res://assets/neu/ego/sonde/schrot.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 98,
 		"anker": {"muendung": Vector2(26, 28), "griff": Vector2(88, 96), "hand": Vector2(40, 80), "dps": Vector2(110, 104)},
 		"aermel": [["unten", 10, 58, Vector2(-0.8, 1.0), 2, 95], ["unten", 90, 125, Vector2(0.5, 1.0), 2, 95]]},
-	# 8.12. (dritte Runde, Paul: „ausgefallener, nicht zu realistisch, zwei Varianten“): gleiche Haltung, PixelLab –
+	# Vorgabe Paul: „ausgefallener, nicht zu realistisch, zwei Varianten“ – gleiche Haltung, PixelLab –
 	# Paul wählte den rotierenden Energiekern mit vier Läufen (nicht den Nadelwerfer). Welches Bild gilt:
 	# EgoSonde.SCHROT_BILD. 5–7 Nachladen: die Leuchtteile erlöschen und laufen von unten wieder voll.
 	"schrot_kern": {"pfad": "res://assets/neu/ego/sonde/schrot_kern.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 98,
 		"anker": {"muendung": Vector2(18, 26), "griff": Vector2(88, 96), "hand": Vector2(40, 80), "dps": Vector2(110, 104), "kern": Vector2(63, 53)},
 		"aermel": [["unten", 10, 58, Vector2(-0.8, 1.0), 2, 95], ["unten", 90, 125, Vector2(0.5, 1.0), 2, 95]]},
-	# 7.12. (B2): 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Kern lädt auf · 8 voll geladen
+	# 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Kern lädt auf · 8 voll geladen
 	"sondengewehr": {"pfad": "res://assets/neu/ego/sonde/sondengewehr.png", "zelle": 128, "n": 9, "mitte_x": 0.66, "unten": 117,
 		"anker": {"muendung": Vector2(8, 19), "griff": Vector2(92, 100), "hand": Vector2(40, 85), "dps": Vector2(110, 108)},
 		"aermel": [["unten", 4, 58, Vector2(-0.8, 1.0), 2, 100], ["unten", 86, 127, Vector2(0.5, 1.0), 2, 100],
 			["rechts", 100, 127, Vector2(0.5, 1.0), 0, 0]]},
-	# 7.12. (B2): 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Trommel lädt · 8 bereit
-	# 8.12. (Paul: „darf beidhändig sein, die Ausrichtung war das Problem“): beidhändiger Trommelwerfer in der Haltung der MP
+	# 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Trommel lädt · 8 bereit
+	# Vorgabe Paul: „darf beidhändig sein, die Ausrichtung war das Problem“ – beidhändiger Trommelwerfer in der Haltung der MP
 	# (Rohr nach vorn zur Bildmitte; PixelLab aus der neuen MP; Vorgänger luftschlag_v2.png und luftschlag_seite.png).
 	# 0 Ruhe · 1 Schuss · 2–4 Rückstoß · 5–7 Trommel lädt (Zellen glimmen auf) · 8 bereit
 	"luftschlag": {"pfad": "res://assets/neu/ego/sonde/luftschlag.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 112,
 		"anker": {"muendung": Vector2(16, 18), "griff": Vector2(92, 100), "hand": Vector2(30, 80), "dps": Vector2(110, 104)},
 		"aermel": [["links", 118, 127, Vector2(-0.8, 1.0), 0, 0], ["unten", 0, 39, Vector2(-0.8, 1.0), 0, 120],
 			["unten", 105, 127, Vector2(0.5, 1.0), 0, 120], ["rechts", 106, 127, Vector2(0.5, 1.0), 0, 0]]},
-	# 8.12. (Paul: „Schild halten wie auf den Bildern“): linker Unterarm mit großem Energieschild (Rahmen dunkel-violett,
+	# Vorgabe Paul: „Schild halten wie auf den Bildern“ – linker Unterarm mit großem Energieschild (Rahmen dunkel-violett,
 	# Cyan-Kern, hellblaue Energiefläche; PixelLab aus dem Handschuh). Ein Bild; Heben, Größe und Treffer aus Code.
-	# 8.12. (Paul: „links wie eine Falte“, dann „Stil wie vorher, als Projektion aus dem Unterarm“): flacher, eckiger
+	# Vorgabe Paul: „links wie eine Falte“, dann „Stil wie vorher, als Projektion aus dem Unterarm“ – flacher, eckiger
 	# Energieschild mit Panzerplatten am Rand, vom Emitter am Unterarm projiziert (PixelLab, 192er Zelle)
 	"schild": {"pfad": "res://assets/neu/ego/sonde/schild.png", "zelle": 192, "n": 1, "mitte_x": 0.24, "unten": 186,
 		"anker": {"griff": Vector2(50, 118), "mitte": Vector2(100, 90), "emitter": Vector2(68, 108)},
 		"aermel": [["links", 148, 191, Vector2(-0.9, 1.0), 2, 0], ["unten", 0, 36, Vector2(-0.9, 1.0), 2, 160]]},
-	# 8.12. (Paul): Handpistole von Sonde 7 (Schild und Pistole; PixelLab aus dem MP-Bild): 0 Ruhe · 1 Schuss ·
+	# Handpistole von Sonde 7 (Schild und Pistole; PixelLab aus dem MP-Bild): 0 Ruhe · 1 Schuss ·
 	# 2–4 Rückstoß · 5–7 Nachladen (sackt weg) · 8 Ruhe
 	"pistole": {"pfad": "res://assets/neu/ego/sonde/pistole.png", "zelle": 128, "n": 9, "mitte_x": 0.7, "unten": 116,
-		"anker": {"muendung": Vector2(54, 44), "griff": Vector2(84, 98), "hand": Vector2(76, 100), "dps": Vector2(110, 112)},   # 8.12.: neues Design (alte als pistole_v1.png)
+		"anker": {"muendung": Vector2(54, 44), "griff": Vector2(84, 98), "hand": Vector2(76, 100), "dps": Vector2(110, 112)},   # neues Design (alte als pistole_v1.png)
 		"aermel": [["unten", 84, 127, Vector2(0.6, 1.0), 2, 100], ["rechts", 96, 127, Vector2(0.6, 1.0), 0, 0]]},
 	# 0 Ruhe · 1 Schuss-Stern · 2–4 Rückstoß · 5–8 Aufladen (Schaltkreise glühen bis weiß)
-	# 8.12. (Paul): nur noch der rechte Arm (kommt von rechts unten, zeigt zur Mitte); die linke Hand ist eigenes Bild
-	"finger": {"pfad": "res://assets/neu/ego/irrtuermer/finger.png", "zelle": 128, "n": 9, "mitte_x": 0.73, "unten": 106,   # 8.12. (Paul: „Arm wirkt sehr lang“): tiefer und weiter rechts
+	# nur noch der rechte Arm (kommt von rechts unten, zeigt zur Mitte); die linke Hand ist eigenes Bild
+	"finger": {"pfad": "res://assets/neu/ego/irrtuermer/finger.png", "zelle": 128, "n": 9, "mitte_x": 0.73, "unten": 106,   # Vorgabe Paul: „Arm wirkt sehr lang“ – tiefer und weiter rechts
 		"anker": {"muendung": Vector2(52, 33), "griff": Vector2(92, 92), "hand": Vector2(62, 62), "dps": Vector2(110, 110)},
 		"aermel": [["unten", 70, 121, Vector2(0.75, 1.0), 2, 90], ["rechts", 78, 121, Vector2(0.75, 1.0), 2, 0]]},
-	# 8.12. (Paul): linke Hand mit Armband – vier Fassungen = Held-Satz (Ringe), hebt sich beim Ringwechsel und beim Hack
+	# linke Hand mit Armband – vier Fassungen = Held-Satz (Ringe), hebt sich beim Ringwechsel und beim Hack
 	"hand_links": {"pfad": "res://assets/neu/ego/irrtuermer/hand_links.png", "zelle": 128, "n": 1, "mitte_x": 0.27, "unten": 121,
 		"anker": {"s0": Vector2(33.5, 72.5), "s1": Vector2(37.5, 73.5), "s2": Vector2(41.5, 75.5), "s3": Vector2(44.5, 77.0),
 			"holo": Vector2(50, 18), "handflaeche": Vector2(50, 48), "griff": Vector2(30, 110)},
@@ -82,7 +82,7 @@ const BILDER := {
 	"doppel": {"pfad": "res://assets/neu/ego/irrtuermer/doppel.png", "zelle": 96, "n": 1, "mitte_x": 0.6, "unten": 88,
 		"anker": {"muendung": Vector2(43, 33), "muendung2": Vector2(60, 23), "griff": Vector2(48, 60), "hand": Vector2(12, 84), "dps": Vector2(84, 84)},
 		"aermel": [["unten", 4, 40, Vector2(-0.8, 1.0), 2, 80], ["unten", 56, 94, Vector2(0.5, 1.0), 2, 80]]},
-	# 8.12. (Paul: „links bei Q die reguläre Hand“): linke Hautfinger-Hand aus „doppel“ (gleiche Lage), mit Armband
+	# Vorgabe Paul: „links bei Q die reguläre Hand“ – linke Hautfinger-Hand aus „doppel“ (gleiche Lage), mit Armband
 	"finger_links": {"pfad": "res://assets/neu/ego/irrtuermer/finger_links.png", "zelle": 96, "n": 1, "mitte_x": 0.4, "unten": 90,
 		"anker": {"muendung": Vector2(43, 31), "griff": Vector2(20, 80)},
 		"aermel": [["unten", 4, 40, Vector2(-0.8, 1.0), 2, 80]]},
@@ -180,7 +180,7 @@ static func _aermel(img: Image, src: Image, feld: Rect2i, a: Array) -> void:
 					if src.get_pixel(feld.position.x + k, y).a > 0.0:
 						starts.append(Vector2i(k, y))
 						break
-			# 8.12. (Paul: „rechter Arm vollständig“): äußerster Bildpunkt der Zeile, nicht nur am Zellrand – endet der Arm
+			# Vorgabe Paul: „rechter Arm vollständig“ – äußerster Bildpunkt der Zeile, nicht nur am Zellrand – endet der Arm
 			# ein paar Bildpunkte vor dem Rand mit einer senkrechten Schnittkante, wird auch die verlängert
 			"links":
 				for x in range(0, 16):
@@ -270,7 +270,7 @@ func zeichne(name: String, nr: int, g: Vector2, p: float, r: float, extra: Vecto
 	var versatz: Vector2 = bew[0]
 	var winkel: float = bew[1]
 	var mx := float(d["mitte_x"])
-	if spiegel:   # 8.12. (Paul): gespiegelt = dieselbe Hand auf der anderen Seite (Irrtürmers zweite Fingerpistole)
+	if spiegel:   # gespiegelt = dieselbe Hand auf der anderen Seite (Irrtürmers zweite Fingerpistole)
 		mx = 1.0 - mx
 		versatz.x = -versatz.x
 		winkel = -winkel
@@ -290,7 +290,7 @@ func zeichne(name: String, nr: int, g: Vector2, p: float, r: float, extra: Vecto
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 8.12. (Paul): Energiezelle des zuletzt gezeichneten Bilds leeren – von oben her `1 - anteil` der Zellpunkte dunkel.
+## Energiezelle des zuletzt gezeichneten Bilds leeren – von oben her `1 - anteil` der Zellpunkte dunkel.
 func fuellung(nr: int, anteil: float, leer: Color) -> void:
 	if _letzt.is_empty():
 		return
@@ -312,7 +312,7 @@ func fuellung(nr: int, anteil: float, leer: Color) -> void:
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 8.12. (Paul: Überhitzung in der Waffe): alle Zellpunkte des zuletzt gezeichneten Bilds in `farbe` übermalen.
+## Vorgabe Paul: Überhitzung in der Waffe – alle Zellpunkte des zuletzt gezeichneten Bilds in `farbe` übermalen.
 func zelle_faerben(nr: int, farbe: Color) -> void:
 	if _letzt.is_empty() or farbe.a <= 0.01:
 		return

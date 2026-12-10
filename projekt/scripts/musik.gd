@@ -3,7 +3,7 @@ class_name Musik
 ##   Musik.spiele(baum, "menue") / "ingame" – blendet weich über, ein schon laufendes Stück startet nicht neu.
 ## Die Stücke sind Schleifen aus PixelLab (MP3): das Intro läuft einmal, dann wiederholt sich der Teil zwischen
 ## "start" und "ende" nahtlos (bei "ende" springt der Spieler zurück auf "start"), der Schluss erklingt nie.
-## 2.12. (Block Q4): Die Schleife macht der Mischer selbst (`_schleife`: AudioStreamMP3 mit loop, loop_offset und einer
+## Die Schleife macht der Mischer selbst (`_schleife`: AudioStreamMP3 mit loop, loop_offset und einer
 ## „Beat“-Länge bis "ende") – auf den Punkt genau, mit kurzer Überblendung und unabhängig von der Bildrate. Vorher sprang
 ## _process mit seek(): Der Schlag klang kurz an, dann gut 20 ms Stille, dann noch einmal. Der Sprung in _process bleibt
 ## als Netz für den Browser, der die Datei am Stück abspielt und diese Schleife nicht kennt.
@@ -14,9 +14,9 @@ class_name Musik
 const STUECKE := {
 	"menue": {"pfad": "res://assets/Musik/td-battler-menue-take-2-loop.mp3", "db": -13.0, "start": 46.092, "ende": 132.48},
 	"ingame": {"pfad": "res://assets/Musik/td-battler-ingame-lebendig-take-2-loop-take-2.mp3", "db": -19.0, "start": 46.417, "ende": 90.27},
-	# 9.12. (Paul): Bosskampf im Brakk-Modus (Befehl 24, Herausforderer und Bossarena) – spielt nemesis_herausforderer.gd
+	# Bosskampf im Brakk-Modus (Befehl 24, Herausforderer und Bossarena) – spielt nemesis_herausforderer.gd
 	# (Drohne) selbst, nicht über spiele(); PixelLab-Schleife, Marken laut PixelLab
-	"boss": {"pfad": "res://assets/Musik/td-brakk-bosskampf-loop.mp3", "db": -15.0, "start": 43.305, "ende": 136.902},   # 9.12. (Paul): Fassung B
+	"boss": {"pfad": "res://assets/Musik/td-brakk-bosskampf-loop.mp3", "db": -15.0, "start": 43.305, "ende": 136.902},   # Fassung B
 }
 const BLENDE_SEK := 1.5
 
@@ -100,7 +100,7 @@ static func lautstaerke(_baum: SceneTree) -> void:
 		_s.volume_db = float(STUECKE[_aktuell]["db"]) + prozent_db(Werte.musik) + _duell_db
 
 
-## 26.11. (Paul): Befehl 24 – Herausforderung: die Musik wird dünner.
+## Befehl 24 – Herausforderung: die Musik wird dünner.
 static var _duell_db := 0.0
 
 static func duell(baum: SceneTree, an: bool) -> void:

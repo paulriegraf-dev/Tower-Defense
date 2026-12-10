@@ -12,7 +12,7 @@ const UNTERORDNER := {"verteidigung": "Verteidiger", "angriff": "Angreifer"}
 ## hochgezählt – ältere Dateien werden dann weder gezählt noch gezogen, egal ob im Pool oder im Benutzerordner.
 ## Dateien ohne Eintrag gelten als Version 1.
 const PHANTOM_VERSION: int = 2
-## 30.11. (Paul): Season. Season 0 = alte Regeln (bis Version 88), Season 1 = Standard B2 + Stufen v2. Pool, Rangliste
+## Season. Season 0 = alte Regeln (bis Version 88), Season 1 = Standard B2 + Stufen v2. Pool, Rangliste
 ## und Elo gelten nur innerhalb einer Season; Dateien ohne Eintrag sind Season 0 und werden nicht mehr gezogen (sie
 ## bleiben liegen = Archiv). Online zählt die Season erst, wenn die Datenbank sie kennt (Werte.ONLINE_SEASON_BEREIT).
 const SEASON: int = 1
@@ -30,13 +30,13 @@ static func ordner(art: String) -> Array:
 		liste_.append(w + "/" + str(UNTERORDNER[art]))
 	return liste_
 # Startwerte, falls „Phantom Dateien/preise.json“ fehlt. Anker: Hund = 10.
-## 18.11. Balance: Schild 45 → 70, Schwarm 70 → 110, Belagerung 150 → 180, Fahne 60 → 75 (in den Angriffs-Phantomen
+## Balance: Schild 45 → 70, Schwarm 70 → 110, Belagerung 150 → 180, Fahne 60 → 75 (in den Angriffs-Phantomen
 ## liefen Schildträger ab Runde 3, 8 Schwarmgeister oder 10–16 Fahnenträger je Runde – zu viel Wirkung je Budget).
 const PREISE := {"hund": 10, "sphaere": 35, "fahne": 75, "sprenger": 55, "rauch": 50, "belagerung": 180, "schild": 70, "sani": 50, "schwarm": 110}
-## 25.11. (Paul): Der Angriff beginnt in dieser Runde – davor passiert zu wenig, und kürzere Läufe bringen mehr Läufe.
+## Der Angriff beginnt in dieser Runde – davor passiert zu wenig, und kürzere Läufe bringen mehr Läufe.
 ## Die Budgets der Runden davor verfallen. Verteidiger- und Normalmodus spielen weiter ab Runde 1.
 const ANGRIFF_AB_RUNDE := 8
-## 25.11. (Paul): Patt in Runde 20 – so viele Sekunden Echtzeit ohne Treffer am HQ und ohne genommenes Leben, dann
+## Patt in Runde 20 – so viele Sekunden Echtzeit ohne Treffer am HQ und ohne genommenes Leben, dann
 ## gilt die Verteidigung als gehalten. Ab PATT_WARNUNG_SEK vorher läuft sichtbar ein Countdown.
 const PATT_SEK := 60.0
 const PATT_WARNUNG_SEK := 15.0
@@ -48,7 +48,7 @@ const TYPEN: Array[String] = ["hund", "sphaere", "fahne", "sprenger", "rauch", "
 static var _preise: Dictionary = {}
 static var _wurf: int = -1
 
-## 25.11. (Paul): Revanche gegen dasselbe Phantom – höchstens so oft je Phantom und Sitzung. Der Zähler lebt nur im
+## Revanche gegen dasselbe Phantom – höchstens so oft je Phantom und Sitzung. Der Zähler lebt nur im
 ## Speicher (statisch: übersteht den Szenenwechsel, ein Neustart des Spiels setzt ihn zurück).
 const REVANCHEN_JE_PHANTOM := 2
 static var revanchen: Dictionary = {}   # Phantom (Dateiname ohne Endung, bei Online-Phantomen die ID) -> verbraucht
@@ -122,7 +122,7 @@ static func budget(nr: int) -> int:
 ## (Trupps, die in der letzten Runde nur in jedem n-ten Durchgang kommen, zählen anteilig.)
 static func _wellen_preis(nr: int) -> int:
 	var summe := 0
-	for t: Dictionary in Werte.wellen_plan(nr)["trupps"]:   # 18.11.: letzte Runde = Gegenangriff
+	for t: Dictionary in Werte.wellen_plan(nr)["trupps"]:   # letzte Runde = Gegenangriff
 		# Trupps, die in der letzten Runde nur in jedem n-ten Durchgang kommen, zählen anteilig (ein Drittel je Durchgang)
 		summe += roundi(trupp_preis(t) / float(maxi(1, int(t.get("jeder", 1)))))
 	return summe
@@ -132,8 +132,8 @@ static func _wellen_preis(nr: int) -> int:
 const PUNKTE_JE_LEBEN: int = 100        # je genommenes Leben ...
 const SPAR_FAKTOR: float = 1.0          # ... mal (1 + Anteil des nicht genutzten Budgets): wer mit halbem Budget trifft, bekommt das 1,5-Fache
 const PUNKTE_GEKNACKT: int = 1000       # je Verteidigung, die fällt
-const PUNKTE_FRUEH: int = 0             # 19.11.: gestrichen (war 50 je Runde vor Runde 20) – frühes Knacken lohnt sich schon durch den nächsten Gegner
-## 19.11. (Paul): Punkte gegen eine Verteidigung zählen nach ihrer Stärke (Elo): (Elo / 1000)², begrenzt auf 0,5 bis 2.
+const PUNKTE_FRUEH: int = 0             # gestrichen (war 50 je Runde vor Runde 20) – frühes Knacken lohnt sich schon durch den nächsten Gegner
+## Punkte gegen eine Verteidigung zählen nach ihrer Stärke (Elo): (Elo / 1000)², begrenzt auf 0,5 bis 2.
 ## Gegen schwache Bauten gibt es weniger, gegen starke mehr. Ohne Elo (offline) zählt ×1.
 const STAERKE_MIN: float = 0.5
 const STAERKE_MAX: float = 2.0
@@ -166,7 +166,7 @@ static func wertung(runden: Array) -> Dictionary:
 			gefallen += 1
 			geknackt += roundi((PUNKTE_GEKNACKT + PUNKTE_FRUEH * maxi(0, Werte.LETZTE_RUNDE - int(r["runde"]))) * f)
 		if int(r["runde"]) >= Werte.LETZTE_RUNDE:
-			runde20 += roundi(float(r.get("hq_sekunden", r.get("sekunden", 0.0))) * PUNKTE_JE_SEKUNDE_20)   # 25.11.: ab dem Sturm
+			runde20 += roundi(float(r.get("hq_sekunden", r.get("sekunden", 0.0))) * PUNKTE_JE_SEKUNDE_20)   # ab dem Sturm
 	var zeilen: PackedStringArray = []
 	zeilen.append("%d Leben genommen: %d" % [genommen, leben])
 	if gefallen > 0:
@@ -187,7 +187,7 @@ const V_PUNKTE_SIEG: int = 1500         # das HQ des Angreifers zerstört
 
 
 ## Wertung des Verteidigers: {"gesamt", "zeilen"}. `runden` = überstandene Runden, `leben` = am Ende übrig.
-## 25.11.: `hq_zerstoert` false = durch Patt gehalten (Runden und Leben zählen, der Bonus fürs zerstörte HQ nicht).
+## `hq_zerstoert` false = durch Patt gehalten (Runden und Leben zählen, der Bonus fürs zerstörte HQ nicht).
 static func verteidigungs_wertung(runden: int, leben: int, sieg: bool, hq_zerstoert: bool = true) -> Dictionary:
 	var r := maxi(0, runden) * V_PUNKTE_JE_RUNDE
 	var l := maxi(0, leben) * V_PUNKTE_JE_LEBEN if sieg else 0
@@ -201,7 +201,7 @@ static func verteidigungs_wertung(runden: int, leben: int, sieg: bool, hq_zersto
 
 
 ## Elo-Ergebnis für den Angreifer gegen eine Verteidigung: Anteil der genommenen Leben, geknackt = 1.
-## 23.11. (Paul): Ergebnis für den Angreifer, 0..1 (Elo, `duell_melden` online).
+## Ergebnis für den Angreifer, 0..1 (Elo, `duell_melden` online).
 ##   geknackt vor Runde 20: 0,85–1,0 – je früher, desto mehr (die Runden, die die Verteidigung gehalten hat, zählen mild)
 ##   erst in Runde 20 gefallen (Jagd aufs HQ): DUELL_RUNDE20 – sie hat das reguläre Spiel gehalten
 ##   nicht geknackt: genommene Leben × DUELL_LEBEN (höchstens knapp unter Runde 20)
@@ -229,7 +229,7 @@ static func duell_ergebnis(leben_genommen: int, geknackt: bool, runde: int = 0, 
 	return s
 
 
-## 25.11.: Erste aufgezeichnete Runde eines Angriffs-Phantoms – neue beginnen in Runde 8, ältere in Runde 1.
+## Erste aufgezeichnete Runde eines Angriffs-Phantoms – neue beginnen in Runde 8, ältere in Runde 1.
 static func start_runde(daten: Dictionary) -> int:
 	var erste := 0
 	for r: Dictionary in daten.get("runden", []):
@@ -239,7 +239,7 @@ static func start_runde(daten: Dictionary) -> int:
 	return maxi(erste, 1)
 
 
-## 24.11. (Paul, Version 72): Ergebnis eines Angriffs gegen EINE Verteidigung für die Spieler-Angriffs-Elo – ohne weiche
+## Ergebnis eines Angriffs gegen EINE Verteidigung für die Spieler-Angriffs-Elo – ohne weiche
 ## Faktoren (kein Früh-Bonus, keine Dämpfung bei Ersatz-Phantomen): geknackt vor Runde 20 = 1,0 · erst in Runde 20 gefallen
 ## = 0,75 · nicht geknackt = 0,7 × genommene Leben / 15. (Die Phantom-Elo rechnet weiter mit `duell_ergebnis`.)
 static func spieler_ergebnis(leben_genommen: int, geknackt: bool, runde: int = 0) -> float:
@@ -249,7 +249,7 @@ static func spieler_ergebnis(leben_genommen: int, geknackt: bool, runde: int = 0
 
 
 ## Alle Phantome einer Art ("verteidigung" oder "angriff"), neueste zuerst: [{"pfad", "titel"}].
-## 30.11.: nur die laufende Season; `aus_season` >= 0 wählt eine andere (Befehl 24 baut seine Karte weiter aus Season 0).
+## nur die laufende Season; `aus_season` >= 0 wählt eine andere (Befehl 24 baut seine Karte weiter aus Season 0).
 static func liste(art: String, alle_groessen: bool = false, aus_season: int = -1) -> Array:
 	var funde: Array = []
 	var gesehen := {}
@@ -266,7 +266,7 @@ static func liste(art: String, alle_groessen: bool = false, aus_season: int = -1
 			if int(daten.get("phantom_version", 1)) < PHANTOM_VERSION:
 				continue   # veraltet
 			if season(daten) != (SEASON if aus_season < 0 else aus_season):
-				continue   # 30.11.: andere Season (alte Regeln) – bleibt als Archiv liegen
+				continue   # andere Season (alte Regeln) – bleibt als Archiv liegen
 			# Verteidigungs-Phantome sind ein Bau auf einer bestimmten Kartengröße: nur passende ziehen
 			var spalten := int((daten.get("karte", {}) as Dictionary).get("spalten", 20))
 			if art == "verteidigung" and spalten != Werte.SPALTEN and not alle_groessen:
@@ -299,7 +299,7 @@ static func lade(pfad: String) -> Dictionary:
 static func speichere(art: String, daten: Dictionary) -> String:
 	daten["phantom_version"] = PHANTOM_VERSION
 	if not daten.has("season"):
-		daten["season"] = SEASON   # 30.11.: Angriffe entstehen immer in der laufenden Season
+		daten["season"] = SEASON   # Angriffe entstehen immer in der laufenden Season
 	var name := "%s-%s.json" % [art, Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")]
 	for o: String in ordner(art):
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(o))
@@ -315,7 +315,7 @@ static func speichere(art: String, daten: Dictionary) -> String:
 ## Dauerschaden steckt nicht drin – der Bau steht jede Runde so, wie er geplant war.
 static func aus_partie(partie: Dictionary, quelle: String = "") -> Dictionary:
 	if partie.has("experiment"):
-		return {}   # 29.11.: Partien mit Experiment-Regeln werden nie zum Phantom
+		return {}   # Partien mit Experiment-Regeln werden nie zum Phantom
 	var zellen := {}     # Vector2i -> {"typ", ...}
 	var schilde := {}    # Batterie -> [Erdwall, Erdwall]
 	var runden: Array = []
@@ -341,9 +341,9 @@ static func aus_partie(partie: Dictionary, quelle: String = "") -> Dictionary:
 	var letzte: Dictionary = runden[runden.size() - 1]
 	return {
 		"format": 1, "phantom_version": PHANTOM_VERSION, "art": "verteidigung", "quelle": quelle, "begonnen": str(partie.get("begonnen", "")), "spieler": Profil.name(), "profil": Profil.id(),
-		"portrait": Profil.portrait(),   # 25.11.
-		"anfuehrer": str(partie.get("anfuehrer", "brakk")),   # 19.11.: das Phantom verteidigt mit den Regeln seines Anführers
-		# 30.11.: Regeln der Aufnahme (Stufen v2, Modell) – nachgespielt wird damit. Alte Partien ohne Regeln = Season 0.
+		"portrait": Profil.portrait(),
+		"anfuehrer": str(partie.get("anfuehrer", "brakk")),   # das Phantom verteidigt mit den Regeln seines Anführers
+		# Regeln der Aufnahme (Stufen v2, Modell) – nachgespielt wird damit. Alte Partien ohne Regeln = Season 0.
 		"regeln": partie.get("regeln", {}), "season": SEASON if partie.get("regeln") is Dictionary else 0,
 		"karte": {"spalten": Werte.SPALTEN, "zeilen": Werte.ZEILEN, "checkpoints": partie.get("checkpoints", []), "basis": partie.get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y])},
 		"ergebnis": {"ausgang": letzte["original"]["ausgang"], "runde": letzte["runde"], "leben": letzte["original"]["leben"]},
@@ -364,7 +364,7 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 					zellen[z] = {"typ": "wall"}
 				zellen[z]["ausbau"] = typ
 				if typ == "turm":
-					zellen[z]["art"] = str(a.get("art", ""))   # 25.11. (N1): ältere Protokolle ohne Turmart: ""
+					zellen[z]["art"] = str(a.get("art", ""))   # ältere Protokolle ohne Turmart: ""
 				if typ == "magnet":
 					zellen[z]["richtung"] = [int(a.get("rx", 1)), int(a.get("ry", 0))]
 			elif typ == "wall":
@@ -380,7 +380,7 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				var pz := Vector2i(int(a["px"]), int(a["py"]))
 				zellen[z] = {"typ": "batterie", "partner": pz}
 				zellen[pz] = {"typ": "fabrik", "einheit": "pilot", "stufe": 0, "partner": z}
-				if a.has("tx"):   # 02.12.: zweites Batteriefeld (ältere Protokolle ohne)
+				if a.has("tx"):   # zweites Batteriefeld (ältere Protokolle ohne)
 					zellen[z]["teil"] = Vector2i(int(a["tx"]), int(a["ty"]))
 		"abriss":
 			if zellen.has(z):
@@ -399,21 +399,21 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				if str(a.get("faehigkeit", "")) != "":
 					zellen[z]["faehigkeit"] = str(a["faehigkeit"])
 				if str(a.get("wahl2", "")) != "":
-					zellen[z]["wahl2"] = str(a["wahl2"])   # 30.11.: Stufe-2-Karte (Stufen v2)
+					zellen[z]["wahl2"] = str(a["wahl2"])   # Stufe-2-Karte (Stufen v2)
 				if str(a.get("stufe4", "")) != "":
-					zellen[z]["stufe4"] = str(a["stufe4"])   # 7.12. (Paul 7.12., I1): Turm-Stufe-4-Verwandlung
+					zellen[z]["stufe4"] = str(a["stufe4"])   # Turm-Stufe-4-Verwandlung
 				if str(a.get("neben", "")) != "":
-					zellen[z]["pp_neben"] = "%s:%d" % [str(a["neben"]), int(a.get("neben_stufe", 1))]   # 8.12. (Paul): PliPlop-Nebenpfad
-		"werkstatt":   # 7.12. (Paul 7.12., I2): Truppenturm-Ausbau „Werkstatt-Pilot“
+					zellen[z]["pp_neben"] = "%s:%d" % [str(a["neben"]), int(a.get("neben_stufe", 1))]   # PliPlop-Nebenpfad
+		"werkstatt":   # Truppenturm-Ausbau „Werkstatt-Pilot“
 			if zellen.has(z):
-				zellen[z]["werkstatt"] = int(a.get("stufe", int(zellen[z].get("werkstatt", 0)) + 1))   # 8.12.: Werkstatt-Stufe
+				zellen[z]["werkstatt"] = int(a.get("stufe", int(zellen[z].get("werkstatt", 0)) + 1))   # Werkstatt-Stufe
 		"schild":
-			if a.has("x2"):   # 16.11.: Schild von Erdwall zu Erdwall
+			if a.has("x2"):   # Schild von Erdwall zu Erdwall
 				schilde[Vector2i(int(a["bx"]), int(a["by"]))] = [z, Vector2i(int(a["x2"]), int(a["y2"]))]
 		"ziel":
 			if zellen.has(z):
 				zellen[z]["ziel"] = str(a["modus"])
-		"figur":   # 7.12. (F1): die Figur Irrtürmer stellt einen PliPlop um; die übrigen Fähigkeiten ändern den Bau nicht
+		"figur":   # die Figur Irrtürmer stellt einen PliPlop um; die übrigen Fähigkeiten ändern den Bau nicht
 			var v := Vector2i(int(a.get("vx", -1)), int(a.get("vy", -1)))
 			if str(a.get("taste", "")) == "pp" and zellen.has(v):
 				if not zellen.has(z):
@@ -433,7 +433,7 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 				else:
 					liste.append(s)
 				zellen[z]["stellungen"] = liste
-		"turmzuweisung":   # 30.11.: Pfeil einer Besatzungs-Fabrik auf einen Formturm (an/aus wie in StufenV2.schalte_turm)
+		"turmzuweisung":   # Pfeil einer Besatzungs-Fabrik auf einen Formturm (an/aus wie in StufenV2.schalte_turm)
 			if zellen.has(z):
 				var tl: Array = zellen[z].get("tuerme", [])
 				var t := [int(a["sx"]), int(a["sy"])]
@@ -457,23 +457,23 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 			"wall":
 				waelle.append([z.x, z.y, str(c.get("ausbau", "")), bool(c.get("panzer", false)), c.get("richtung", []), int(c.get("stufe", 1)), str(c.get("faehigkeit", ""))])
 				if str(c.get("ausbau", "")) == "turm" and str(c.get("art", "")) != "":
-					(waelle[waelle.size() - 1] as Array).append(str(c["art"]))   # 25.11. (N1): Feld 8 = Turmart
+					(waelle[waelle.size() - 1] as Array).append(str(c["art"]))   # Feld 8 = Turmart
 				if str(c.get("ausbau", "")) == "turm" and str(c.get("stufe4", "")) != "":
 					if (waelle[waelle.size() - 1] as Array).size() < 8:
 						(waelle[waelle.size() - 1] as Array).append("")   # Feld 8 frei lassen (Turmart unbekannt)
-					(waelle[waelle.size() - 1] as Array).append(str(c["stufe4"]))   # 7.12. (I1): Feld 9 = Stufe-4-Verwandlung
+					(waelle[waelle.size() - 1] as Array).append(str(c["stufe4"]))   # Feld 9 = Stufe-4-Verwandlung
 				if str(c.get("ausbau", "")) == "turm" and bool(c.get("werkstatt", false)):
 					var wl: Array = waelle[waelle.size() - 1]
 					while wl.size() < 9:
 						wl.append("")   # Felder 8 und 9 frei lassen
-					wl.append(int(c["werkstatt"]) if not (c["werkstatt"] is bool) else 1)   # 7.12. (I2): Feld 10 = Werkstatt-Pilot (8.12.: Stufe)
+					wl.append(int(c["werkstatt"]) if not (c["werkstatt"] is bool) else 1)   # Feld 10 = Werkstatt-Pilot (8.12.: Stufe)
 				if str(c.get("ausbau", "")) == "turm" and (str(c.get("pp_neben", "")) != "" or int(c.get("pp_preis", 0)) > 0):
 					var wp: Array = waelle[waelle.size() - 1]
 					while wp.size() < 9:
 						wp.append("")
 					if wp.size() < 10:
 						wp.append(false)
-					wp.append(str(c.get("pp_neben", "")))   # 8.12. (Paul): Feld 11 = PliPlop-Nebenpfad
+					wp.append(str(c.get("pp_neben", "")))   # Feld 11 = PliPlop-Nebenpfad
 					wp.append(int(c.get("pp_preis", 0)))     # Feld 12 = Preis des PliPlop
 			"fabrik":
 				var f := {"x": z.x, "y": z.y, "einheit": c["einheit"], "stufe": c["stufe"]}
@@ -483,7 +483,7 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 					f["ziel"] = c["ziel"]
 				if c.has("stellungen"):
 					f["stellungen"] = c["stellungen"]
-				for schluessel: String in ["wahl2", "tuerme"]:   # 29.11. Stufen v2 (30.11.: auch im Phantom)
+				for schluessel: String in ["wahl2", "tuerme"]:   # Stufen v2 (30.11.: auch im Phantom)
 					if c.has(schluessel):
 						f[schluessel] = c[schluessel]
 				if c.has("partner"):

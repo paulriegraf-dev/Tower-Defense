@@ -1,6 +1,6 @@
 class_name Stapel
 extends Node3D
-## 1.12. (Einheiten-Grafik E5, Teil A): Scheiben-Stapel („Sprite Stacking“) für den Brakk-Modus. Aus einem Blatt mit N
+## Scheiben-Stapel („Sprite Stacking“) für den Brakk-Modus. Aus einem Blatt mit N
 ## Scheiben (je Scheibe ein 2D-Bild von oben, links die unterste, rechts die oberste) wird ein frei um die Hochachse
 ## drehbares Objekt: N waagerechte Quads übereinander, Abstand `abstand` Felder, dazwischen `UNTER` Zwischenlagen
 ## derselben Scheibe, damit aus der Nähe keine Lücken entstehen.

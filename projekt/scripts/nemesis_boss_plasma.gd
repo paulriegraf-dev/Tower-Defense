@@ -330,7 +330,7 @@ func klon_abpraller(x: Einheit) -> void:
 			bg.spaeter(_bg(Werte.BOSS_PLASMA_PRALL_TAKT * i), _klon_prall_schuss.bind(x.get_instance_id()))
 
 
-## 27.11. (Hauptchat-Befund): an die Instanz-ID gebunden – der verzögerte Schuss darf den Klon nicht mehr anfassen, wenn er
+## an die Instanz-ID gebunden – der verzögerte Schuss darf den Klon nicht mehr anfassen, wenn er
 ## inzwischen weggebeamt ist (vorher „previously freed“ beim Aufruf).
 func _klon_prall_schuss(id: int) -> void:
 	var k := _brakk()

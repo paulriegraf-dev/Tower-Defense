@@ -28,7 +28,7 @@ var _wand_in := 0.0
 var _bilder := {}               # instance_id eines Sprite2D -> Sprite3D
 var _umrisse := {}              # instance_id -> Sprite3D: Umriss, der durch Wände scheint (wie in der Stilprobe)
 var _umriss_shader: Shader
-var _umriss_shader_immer: Shader   # 22.11.: Befehl 24 – Umriss der Benannten (immer sichtbar)
+var _umriss_shader_immer: Shader   # Befehl 24 – Umriss der Benannten (immer sichtbar)
 var _umriss_mat := {}           # Farbe (html) -> ShaderMaterial je Textur
 var umriss_an := true
 var _balken := {}               # instance_id -> [Hintergrund, Füllung] (Lebensbalken über der Figur)
@@ -36,7 +36,7 @@ var _punkte := {}               # H7a (1.12.): instance_id -> Sprite3D: Punkt st
 var _verdeckt: Array = []       # H7a: verdeckte Figuren dieses Bilds als [Abstand zur Kamera, instance_id]
 var _umriss_nah := {}           # H7a: die nächsten davon (aus dem letzten Bild) – nur sie bekommen den Umriss
 var _weiss: ImageTexture
-var ego: Node = null           # 18.11.: Ego-Sicht (ego_modus.gd) aktiv – sie führt dann die Kamera
+var ego: Node = null           # Ego-Sicht (ego_modus.gd) aktiv – sie führt dann die Kamera
 var _decke_mat: StandardMaterial3D
 
 # Kamera: z = Zoom 0 (weit) .. 1 (nah); cx, cz = Blickpunkt in Feldern
@@ -156,7 +156,7 @@ func einrichten(p_spiel: Node) -> void:
 
 func _exit_tree() -> void:
 	if karte != null:
-		karte.waben_raum = false   # 2.12. (BE3): ohne HD-Ansicht wieder die 2D-Kuppel
+		karte.waben_raum = false   # ohne HD-Ansicht wieder die 2D-Kuppel
 	if is_instance_valid(_vignette_ebene):
 		_vignette_ebene.queue_free()
 	# zurück auf die normale 2D-Ansicht (das Hauptfenster bleibt beim Szenenwechsel bestehen)
@@ -205,7 +205,7 @@ func _flaeche(groesse: Vector2, mat: Material) -> MeshInstance3D:
 
 var _vp_netz := 0.0
 
-## 2.12. (Block R2): „Leistung sparen“ – nur im Browser. Braucht ein Bild 3 s lang im Schnitt über 25 ms, gehen Glühen und
+## „Leistung sparen“ – nur im Browser. Braucht ein Bild 3 s lang im Schnitt über 25 ms, gehen Glühen und
 ## Tilt-Shift (liest jedes Bild das ganze Bild zurück) aus und bleiben es bis zum Neuladen der Seite; die Ränder bleiben
 ## dunkel wie am Handy. Am PC außerhalb des Browsers ändert sich nie etwas. Zum Ansehen: TD_SPAREN=1.
 const SPAREN_MS := 25.0
@@ -235,7 +235,7 @@ func _sparen_an() -> void:
 		_vignette_ebene.queue_free()
 	_vignette()
 
-## 2.12. (Block R): Wird dieses Teil neu gezeichnet, muss auch das Bild seiner Schicht neu. Das Signal kommt vor dem Rendern
+## Wird dieses Teil neu gezeichnet, muss auch das Bild seiner Schicht neu. Das Signal kommt vor dem Rendern
 ## desselben Bilds.
 func _beobachte(n: CanvasItem) -> void:
 	if not n.draw.is_connected(_schicht_neu):
@@ -284,8 +284,8 @@ func _bei_neuem_knoten(n: Node) -> void:
 
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Kamera unabhängig vom Spieltempo
-	# 27.11. (Web-Leistung): Boden und Decke nicht zeichnen, solange das Startmenü davor liegt (es schaltet dann das 3D ab)
-	# 2.12. (Block R): nur zeichnen, wenn sich etwas geändert hat – jedes neu gezeichnete Teil der beiden Schichten meldet sich
+	# Boden und Decke nicht zeichnen, solange das Startmenü davor liegt (es schaltet dann das 3D ab)
+	# nur zeichnen, wenn sich etwas geändert hat – jedes neu gezeichnete Teil der beiden Schichten meldet sich
 	# (_beobachte). Laufen Truppen oder Gegner herum, bewegt sich ständig etwas; sonst viermal je Sekunde als Netz.
 	_vp_netz -= echt
 	# Die Formations-Vorschau (VorschauSpiel) kennt keine Phase: Dort läuft immer etwas.
@@ -314,9 +314,9 @@ func _process(delta: float) -> void:
 	_schilde_weiter()
 	if _kuppel == null:
 		_kuppel = HdKuppel.new(self)
-	_kuppel.weiter()   # 2.12. (BE3): Schildkuppel als Halbkugel im Raum
+	_kuppel.weiter()   # Schildkuppel als Halbkugel im Raum
 	_wuerfe_weiter()
-	_drohnen_weiter()   # 10.12. (Paul): Spähdrohnen der Batterien schweben
+	_drohnen_weiter()   # Spähdrohnen der Batterien schweben
 	_leucht_weiter()
 	_bauvorschau()
 	_zuschauer_weiter(echt)
@@ -332,12 +332,12 @@ func _hoch(z: Vector2i) -> bool:
 	return ist_hoch(z) and not _mg_flach(z) and not karte.pp_flach(z)
 
 
-## 21.11. (Paul): MG-Nest (Sonde 7) steht als eigener Turm auf dem Boden – kein Mauerblock, keine Brüstung darunter.
+## MG-Nest (Sonde 7) steht als eigener Turm auf dem Boden – kein Mauerblock, keine Brüstung darunter.
 func _mg_flach(z: Vector2i) -> bool:
 	return Werte.mg_stellung() and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG
 
 
-## 18.11.: Leere (ganz durchsichtige) Zeilen am unteren Rand eines Bildausschnitts – zwischengespeichert je Bild und Ausschnitt.
+## Leere (ganz durchsichtige) Zeilen am unteren Rand eines Bildausschnitts – zwischengespeichert je Bild und Ausschnitt.
 var _leer_cache := {}
 
 func _leer_unten(tex: Texture2D, r: Rect2) -> int:
@@ -365,7 +365,7 @@ func _leer_unten(tex: Texture2D, r: Rect2) -> int:
 	return leer
 
 
-## 9.12. (Paul: Waffenhöhe je Einheitentyp, Besatzung im Turm): Mündung einer Figur, wie sie gerade zu sehen ist – aus
+## Vorgabe Paul: Waffenhöhe je Einheitentyp, Besatzung im Turm – Mündung einer Figur, wie sie gerade zu sehen ist – aus
 ## ihrem Sprite3D (Bild, Größe, Spiegelung, Turmplatz der Besatzung) statt einer festen Höhe für alle Typen. Die Mündung
 ## im Bild ist die vorderste deckende Spalte im Waffenbereich (15–80 % der Bildhöhe von oben), ihre Höhe die Mitte der
 ## deckenden Punkte dort. Ergebnis auf der Deckschicht (wie deck_punkt), Vector2.INF, wenn es kein sichtbares Bild gibt.
@@ -425,7 +425,7 @@ func _muendung_im_bild(tex: Texture2D, r: Rect2) -> Vector2:
 	return ergebnis
 
 
-## 1.12. (Block H): wie _leer_unten, aber die leeren Zeilen am oberen Rand (für den Lebensbalken in der Ego-Sicht).
+## wie _leer_unten, aber die leeren Zeilen am oberen Rand (für den Lebensbalken in der Ego-Sicht).
 func _leer_oben(tex: Texture2D, r: Rect2) -> int:
 	var schluessel := "o%d|%s" % [tex.get_instance_id(), r]
 	if _leer_cache.has(schluessel):
@@ -507,7 +507,7 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	var sichtbar := s.is_visible_in_tree() and s.texture != null
 	b.visible = sichtbar
 	if not sichtbar:
-		# 21.11.: versteckte Figur (Besatzung im MG-Nest) – auch Umriss und Lebensbalken ausblenden
+		# versteckte Figur (Besatzung im MG-Nest) – auch Umriss und Lebensbalken ausblenden
 		if _umrisse.has(id):
 			(_umrisse[id] as Sprite3D).visible = false
 		for n: Node in _balken.get(id, []):
@@ -515,7 +515,7 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		if _punkte.has(id):
 			(_punkte[id] as Sprite3D).visible = false
 		return
-	# 18.11.: Leistung – jede Eigenschaft nur setzen, wenn sie sich ändert: Sprite3D baut bei flip_h, modulate, pixel_size,
+	# Leistung – jede Eigenschaft nur setzen, wenn sie sich ändert: Sprite3D baut bei flip_h, modulate, pixel_size,
 	# offset oder billboard sonst in jedem Bild sein Netz neu (bei allen Figuren). Ergebnis wie vorher.
 	if b.texture != s.texture:
 		b.texture = s.texture
@@ -548,28 +548,28 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	var traeger: Node2D = eltern as Node2D if eltern is Node2D else s
 	var hoehe := H if _hoch(karte.zelle_bei(traeger.global_position)) else 0.0
 	var ort := _welt_3d(s.global_position, hoehe + 0.002)
-	# 18.11.: Ego-Sicht – aus Augenhöhe schwebten die Figuren: Das Bild drehte sich ganz zur Kamera, sein Fuß lag 22 px
+	# Ego-Sicht – aus Augenhöhe schwebten die Figuren: Das Bild drehte sich ganz zur Kamera, sein Fuß lag 22 px
 	# südlich (für die Schrägsicht) und unten sind oft leere Zeilen. Hier stehen sie aufrecht auf ihrem echten Fußpunkt
 	# (dort liegt auch der Schatten), ohne leere Zeilen. Die Draufsicht bleibt wie sie ist.
 	var billboard := BaseMaterial3D.BILLBOARD_ENABLED
 	if ego == null and traeger is Einheit and (traeger as Einheit).im_turm():
-		# 29.11. Stufen v2: Besatzung – seitlich oben am Turm, etwas vor dessen Bild (sonst verdeckt er sie)
+		# Stufen v2: Besatzung – seitlich oben am Turm, etwas vor dessen Bild (sonst verdeckt er sie)
 		ort = _welt_3d(traeger.global_position + Vector2(14, 12), hoehe + Werte.BESATZUNG_HOEHE_HD)
 	if ego != null:
 		billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		if traeger is Gegner or traeger is Einheit:
 			ort = _welt_3d(traeger.global_position, hoehe + 0.002)
 			if traeger is Gegner:
-				# 22.11.: der Hunde-Sprung hebt das Billboard ab (die Sprite-Position y zählt hier nicht, nur die Trägerposition)
+				# der Hunde-Sprung hebt das Billboard ab (die Sprite-Position y zählt hier nicht, nur die Trägerposition)
 				ort.y += (traeger as Gegner).sprung_hoch * Werte.BRAKK_SPRUNG_HOEHE_FELD
 			elif traeger.has_meta("hebt_ab"):
 				if traeger.has_meta("grund_bezug"):
-					ort.y = float(traeger.get_meta("grund_bezug")) + 0.002   # 9.12.: Sonde-7-Boss – Höhe gegen die Krone, mit der sie gerechnet wurde
-				ort.y += float(traeger.get_meta("hebt_ab"))   # 25.11. (Paul): Befehl 24 – beim Bergungs-Beam hebt die Figur ab
+					ort.y = float(traeger.get_meta("grund_bezug")) + 0.002   # Sonde-7-Boss – Höhe gegen die Krone, mit der sie gerechnet wurde
+				ort.y += float(traeger.get_meta("hebt_ab"))   # Befehl 24 – beim Bergungs-Beam hebt die Figur ab
 			if traeger.has_meta("rueckstoss"):
 				ort += _welt_3d(traeger.global_position + Vector2(traeger.get_meta("rueckstoss")), 0.0) - _welt_3d(traeger.global_position, 0.0)   # Boss-Präsenz 2: Rückstoß (nur Bild)
 		if traeger.has_meta("leer_unten_fest") and traeger is Einheit and s == (traeger as Einheit)._sprite:
-			versatz.y -= float(traeger.get_meta("leer_unten_fest"))   # 9.12.: Sonde-7-Boss – fester Fußpunkt (kein Wippen je Bild)
+			versatz.y -= float(traeger.get_meta("leer_unten_fest"))   # Sonde-7-Boss – fester Fußpunkt (kein Wippen je Bild)
 		else:
 			versatz.y -= _leer_unten(s.texture, s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size()))
 	if b.offset != versatz:
@@ -591,7 +591,7 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		b.basis = Basis.from_scale(stauch)
 	b.set_meta("turm", traeger is TurmBild)
 	if ego != null and traeger is Einheit and s != (traeger as Einheit)._sprite:
-		# 1.12. (Block H): Ego-Sicht – Nebenbilder einer Truppe (Rangwinkel der Benannten) tragen keinen eigenen zweiten Balken
+		# Ego-Sicht – Nebenbilder einer Truppe (Rangwinkel der Benannten) tragen keinen eigenen zweiten Balken
 		for n: Node in _balken.get(id, []):
 			n.visible = false
 	else:
@@ -605,7 +605,7 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		breite_px = Werte.BOSS_TELEGRAPH_UMRISS_PX
 		immer = true
 	elif traeger is Einheit and traeger.has_meta("nemesis_umriss") and s == (traeger as Einheit)._sprite:
-		farbe = traeger.get_meta("nemesis_umriss")   # 22.11. (Paul): Befehl 24 – Benannte immer mit farbigem Umriss (Narben dunkler)
+		farbe = traeger.get_meta("nemesis_umriss")   # Befehl 24 – Benannte immer mit farbigem Umriss (Narben dunkler)
 		immer = true
 	elif umriss_an and hoehe == 0.0 and _hinter_wall(traeger.global_position):
 		# nur hinter einem Erdwall (16.11.: sonst lenkt das Rot ab – Bäume, Kulisse und Bauten lösen keinen Umriss aus)
@@ -740,7 +740,7 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 	var anteil := clampf(float(traeger.get("leben")) / maxf(float(traeger.get("max_leben")), 0.001), 0.0, 1.0)
 	var hoehe_px := (groesse.y * b.pixel_size) * 40.0 + 2.0   # über dem Bild, in Balken-Pixeln
 	if ego != null:
-		# 1.12. (Paul, Block H): Ego-Sicht – knapp über dem Kopf (oberste gefüllte Zeile), nicht über der ganzen Blattzelle:
+		# Ego-Sicht – knapp über dem Kopf (oberste gefüllte Zeile), nicht über der ganzen Blattzelle:
 		# in Befehl 24 stand der Balken sonst so hoch, dass er zu einer Figur weiter hinten zu gehören schien
 		var r := b.region_rect if b.region_enabled else Rect2(Vector2.ZERO, b.texture.get_size())
 		hoehe_px = (b.offset.y + groesse.y - _leer_oben(b.texture, r)) * b.pixel_size * b.scale.y * 40.0 + 2.0
@@ -751,10 +751,10 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 	# Lesbarkeit (16.11.): kurze Balken – kleine Einheiten 16, große 26 Pixel breit (vorher 32: im Pulk ein Balkenteppich)
 	var gross: bool = traeger is Gegner and (traeger as Gegner).typ in ["belagerung", "schwarm", "schild", "sphaere"]
 	var breite := 26.0 if gross else 16.0
-	# 18.11.: Leistung – nur bei Änderung setzen (Sprite3D baut sonst in jedem Bild sein Netz neu)
+	# Leistung – nur bei Änderung setzen (Sprite3D baut sonst in jedem Bild sein Netz neu)
 	var rahmen := Rect2(0, 0, breite + 2.0, 4)
 	var fuellung := Rect2(0, 0, maxf(1.0, breite * anteil), 2)
-	# 1.12. (Paul, Block H): in Befehl 24 sind die Technoclan-Truppen Brakks Gegner – roter Balken wie beim roten Umriss (H4)
+	# in Befehl 24 sind die Technoclan-Truppen Brakks Gegner – roter Balken wie beim roten Umriss (H4)
 	var feind := traeger is Gegner or (ego != null and traeger is Einheit and not traeger is Kommandant and spiel.get("order24") != null)
 	var fuell_farbe := Color("ff5a4d") if feind else Color("7fe0ff")
 	var grund_versatz := Vector2(-(breite + 2.0) / 2.0, hoehe_px)
@@ -783,7 +783,7 @@ func _umriss_material(tex: Texture2D, farbe: Color, immer: bool = false, breite_
 	if _umriss_mat.has(schluessel):
 		return _umriss_mat[schluessel]
 	if immer:
-		# 22.11. (Paul): Befehl 24 – Umriss der Benannten, immer sichtbar (normaler Tiefentest). Boss-Präsenz 1b (7.12.):
+		# Befehl 24 – Umriss der Benannten, immer sichtbar (normaler Tiefentest). Boss-Präsenz 1b (7.12.):
 		# fest `breite` Bildschirmpunkte breit (bei 1080 Zeilen) statt eines Bildpunkts des Blatts – wächst nicht mit dem Billboard.
 		# `frei` = 1: die Lage des Sprite3D bleibt stehen (vorgebeugter Boss), sonst zur Kamera gedreht.
 		if _umriss_shader_immer == null:
@@ -883,7 +883,7 @@ func _tuerme_durchsichtig() -> void:
 
 ## Batterien und Schildgeneratoren stehen als Sprite3D auf ihrem Feld (die Karte zeichnet in HD-2D nur Sockel und Zähler).
 var _bauten := {}   # Zelle -> Sprite3D
-## 02.12. (Paul): die Batterie soll ganz zu sehen sein. Sie steht mitten auf ihren zwei Feldern. Liegt die Pilotenfabrik
+## die Batterie soll ganz zu sehen sein. Sie steht mitten auf ihren zwei Feldern. Liegt die Pilotenfabrik
 ## südlich davor, rückt das Bild etwas nach hinten, und die Fabrik ist kleiner. Stände ohne zweites Feld (ältere Phantome):
 ## Das Bild rückt nur von der Fabrik weg. In der Ego-Sicht zählt allein die Mitte der zwei Felder.
 const PILOT_MASSSTAB := 1.25
@@ -926,11 +926,11 @@ func _bauten_bilder() -> void:
 			b.flip_h = false
 			b.pixel_size = (_pilot_massstab(z, karte.paar[z], karte.batterie_teil.get(karte.paar[z], Karte.KEINE)) if karte.paar.has(z) else FABRIK_MASSSTAB) / Werte.ZELLE
 			b.offset = Vector2(-32, -(64 - 57))
-			# 18.11.: in der Ego-Sicht mittig und aufrecht auf dem Sockel (von schräg oben passt der Südrand besser)
+			# in der Ego-Sicht mittig und aufrecht auf dem Sockel (von schräg oben passt der Südrand besser)
 			b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null else BaseMaterial3D.BILLBOARD_ENABLED
 			_fabrik_einsetzen(z, b, _welt_3d(m + (Vector2(0, 4) if ego != null else Vector2(0, 26)), FABRIK_SOCKEL + 0.01))
 		elif typ == Karte.BATTERIE:
-			b.texture = karte.neu_bild(karte.batterie_bild_pfad(z))   # 10.12.: Bild je Pfad
+			b.texture = karte.neu_bild(karte.batterie_bild_pfad(z))   # Bild je Pfad
 			var t: float = karte.batterie_schuss.get(z, -1.0)
 			b.region_rect = Rect2(0, 0, 48, 48) if t < 0.0 else Rect2(mini(8, int(t / 0.7 * 9.0)) * 48, 48, 48, 48)
 			b.flip_h = karte.batterie_blick.get(z, false)
@@ -938,7 +938,7 @@ func _bauten_bilder() -> void:
 			b.offset = Vector2(-24, -2)
 			b.position = _welt_3d(m + Vector2(0, 16) + _batterie_ruck(z, karte.paar.get(z, Karte.KEINE), karte.batterie_teil.get(z, Karte.KEINE)), 0.002)
 		else:
-			b.texture = TurmBild.schild_bild(karte)   # 30.11.: Kern pulst
+			b.texture = TurmBild.schild_bild(karte)   # Kern pulst
 			b.region_rect = TurmBild.schild_quelle(z)
 			b.pixel_size = 2.0 / Werte.ZELLE
 			b.offset = Vector2(-31, -2)
@@ -960,7 +960,7 @@ func _bauten_bilder() -> void:
 		b.modulate = Color.WHITE
 		b.flip_h = false
 		if extra[z] == "basis":
-			# 16.11.: große Technoclan-Festung (128 px), Gegenstück zur Maschinen-Kuppel der Myriaden
+			# große Technoclan-Festung (128 px), Gegenstück zur Maschinen-Kuppel der Myriaden
 			b.texture = karte.neu_bild("gebaeude/basis_gross.png")
 			b.region_rect = Rect2(0, 0, 128, 128)
 			b.pixel_size = 1.7 / Werte.ZELLE
@@ -1046,7 +1046,7 @@ func _bauvorschau() -> void:
 			_brustwehr_geist.visible = true
 			_brustwehr_geist.position = Vector3(z.x + 0.5, H + 0.17, z.y + 0.9)
 	var m := karte.mitte(z)
-	if ego != null and not _geist_block.visible:   # 2.12. (Block Q): das Zielfeld leuchtet am Boden
+	if ego != null and not _geist_block.visible:   # das Zielfeld leuchtet am Boden
 		_geist_block.visible = true
 		(_geist_block.mesh as BoxMesh).size = Vector3(0.94, 0.04, 0.94)
 		_geist_block.position = Vector3(z.x + 0.5, (H if _hoch(z) else 0.0) + 0.03, z.y + 0.5)
@@ -1094,7 +1094,7 @@ func _geist_fabrik(g: Sprite3D, z: Vector2i, bild: String) -> void:
 	g.region_rect = Rect2(0, 0, 64, 64)
 	g.pixel_size = FABRIK_MASSSTAB / Werte.ZELLE
 	g.offset = Vector2(-32, -(64 - 57))
-	# 2.12. (Block Q, Paul): in der Ego-Sicht genau da, wo die Fabrik danach steht (_bauten_bilder) – sonst rutscht das Bild je
+	# in der Ego-Sicht genau da, wo die Fabrik danach steht (_bauten_bilder) – sonst rutscht das Bild je
 	# nach Blickrichtung neben das Feld
 	g.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null else BaseMaterial3D.BILLBOARD_ENABLED
 	g.position = _welt_3d(karte.mitte(z) + (Vector2(0, 4) if ego != null else Vector2(0, 26)), FABRIK_SOCKEL + 0.01 if ego != null else 0.05)
@@ -1137,10 +1137,10 @@ func _wand_materialien() -> void:
 	_mats["front"] = licht.call(_farbmaterial(Color.WHITE))
 	(_mats["front"] as StandardMaterial3D).albedo_texture = karte.neu_bild(WandGrafik.pfad("front3d"))
 	(_mats["front"] as StandardMaterial3D).albedo_color = WandGrafik.toenung(false)
-	_mats["front_hell"] = licht.call(_farbmaterial(Color.WHITE))   # 1.12. (E4): Stellung – Leuchtband heller
+	_mats["front_hell"] = licht.call(_farbmaterial(Color.WHITE))   # Stellung – Leuchtband heller
 	(_mats["front_hell"] as StandardMaterial3D).albedo_texture = WandGrafik.hell(karte.neu_bild(WandGrafik.pfad("front3d")))
 	(_mats["front_hell"] as StandardMaterial3D).albedo_color = WandGrafik.toenung(false)
-	# 9.12. (Paul: Technomauer Stil A): Varianten je Seite, Licht- und Pfeilerstücke, Stellungsfront, Wallpanzer (Stil E)
+	# Vorgabe Paul: Technomauer Stil A – Varianten je Seite, Licht- und Pfeilerstücke, Stellungsfront, Wallpanzer (Stil E)
 	for paar: Array in [["front_1", "front3d_1"], ["front_2", "front3d_2"], ["front_licht2", "front3d_licht2"], ["front_pfeiler", "front3d_pfeiler"],
 			["seite_1", "seite3d_1"], ["seite_2", "seite3d_2"], ["seite_pfeiler", "seite3d_pfeiler"], ["panzer_front", "panzer_front"], ["panzer_seite", "panzer_seite"]]:
 		var bild: String = paar[1]
@@ -1167,7 +1167,7 @@ func _wand_materialien() -> void:
 	_mats["feld"] = feld
 
 
-## 17.11. (Paul: das erste Platzieren hing 4–5 s): Der Kompatibilitäts-Renderer übersetzt Shader erst, wenn etwas
+## Vorgabe Paul: das erste Platzieren hing 4–5 s – Der Kompatibilitäts-Renderer übersetzt Shader erst, wenn etwas
 ## zum ersten Mal gezeichnet wird – bei der ersten Mauer, Fabrik oder Vorschau. Deshalb wird gleich beim Start einmal
 ## alles gezeichnet, was später auftaucht (Mauerteile in allen Stilen, Fabrikblock, Vorschau, Gebäudebilder,
 ## Leuchtgeschosse), ein paar Bilder lang mitten auf der Karte, und danach wieder entfernt. Im Startmenü liegt das
@@ -1194,7 +1194,7 @@ func _vorwaermen() -> void:
 		var st: SurfaceTool = _flaechen[name]
 		st.generate_normals()
 		st.commit(mesh)
-		if mesh.get_surface_count() > i:   # 9.12.: eine leere Fläche ergibt keine Oberfläche
+		if mesh.get_surface_count() > i:   # eine leere Fläche ergibt keine Oberfläche
 			mesh.surface_set_material(i, _mats[name])
 			i += 1
 	_flaechen = alt
@@ -1227,7 +1227,7 @@ func _vorwaermen() -> void:
 		g.visible = true
 	# ein Leuchtgeschoss (eigenes Material mit additiver Mischung)
 	spiel.effekte.leuchtschuss(karte.mitte(z), 40.0, karte.mitte(z + Vector2i(2, 0)), 10.0, Color("7fe0ff"), 0.3, 12.0)
-	# 2.12. (Block R4): Shader für Flammenteppich und Plasmagel (bodenfeuer.gd), fast durchsichtig
+	# Shader für Flammenteppich und Plasmagel (bodenfeuer.gd), fast durchsichtig
 	spiel.effekte.brand(karte.mitte(z), 8.0, 0.05)
 	spiel.effekte.gel(karte.mitte(z), 8.0, 0.05)
 	_warm_bilder = 4
@@ -1280,7 +1280,7 @@ func einzel_mesh(z: Vector2i, art: String) -> ArrayMesh:
 		var st: SurfaceTool = _flaechen[name]
 		st.generate_normals()
 		st.commit(mesh)
-		if mesh.get_surface_count() > i:   # 9.12.: eine leere Fläche ergibt keine Oberfläche
+		if mesh.get_surface_count() > i:   # eine leere Fläche ergibt keine Oberfläche
 			mesh.surface_set_material(i, _mats[name])
 			i += 1
 	_flaechen = alt
@@ -1303,7 +1303,7 @@ func _baue_waende() -> void:
 		if aus == Karte.TOR:
 			_tor(z)
 			continue
-		if _mg_flach(z) or karte.pp_flach(z):   # 9.12. (Paul): PliPlop steht auf dem Boden, kein Mauerblock darunter
+		if _mg_flach(z) or karte.pp_flach(z):   # PliPlop steht auf dem Boden, kein Mauerblock darunter
 			continue
 		var massiv := aus == Karte.STELLUNG or aus == Karte.TURM or karte.stuetze_von.has(z)
 		if stil == "energie" and not massiv:
@@ -1313,12 +1313,12 @@ func _baue_waende() -> void:
 		if aus == Karte.STELLUNG:
 			_bruestung(z)
 		if karte.panzer.has(z) and not WandGrafik.da("panzer_front"):
-			_wallpanzer(z)   # 9.12.: mit Stil E trägt die Mauer selbst die Hex-Panzerung
-	# 18.11.: Felsen aus der Karten-Datei als unregelmäßige Steinklötze (Wasser liegt nur als Boden)
+			_wallpanzer(z)   # mit Stil E trägt die Mauer selbst die Hex-Panzerung
+	# Felsen aus der Karten-Datei als unregelmäßige Steinklötze (Wasser liegt nur als Boden)
 	for z: Vector2i in karte.gelaende:
 		if karte.gelaende[z] == "fels":
 			_fels(z)
-	# 18.11. (Etappe 2): Gelände mit Wirkung – Anhöhe als flacher Hügel, Wald mit Bäumen, Ruine mit Mauerresten
+	# Gelände mit Wirkung – Anhöhe als flacher Hügel, Wald mit Bäumen, Ruine mit Mauerresten
 	for z: Vector2i in karte.boden:
 		match str(karte.boden[z]):
 			"anhoehe":
@@ -1333,7 +1333,7 @@ func _baue_waende() -> void:
 		var st: SurfaceTool = _flaechen[name]
 		st.generate_normals()
 		st.commit(mesh)
-		if mesh.get_surface_count() > i:   # 9.12.: eine leere Fläche ergibt keine Oberfläche
+		if mesh.get_surface_count() > i:   # eine leere Fläche ergibt keine Oberfläche
 			mesh.surface_set_material(i, _mats[name])
 			i += 1
 	_waende.mesh = mesh
@@ -1378,7 +1378,7 @@ func _mauer(z: Vector2i, schlicht: bool, allein := false) -> void:
 	var iz1 := z1 - (0.0 if s else f)
 	_oben_viereck(ix0, ix1, iz0, iz1, H)
 	var uv4 := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-	var panz := karte.panzer.has(z) and WandGrafik.da("panzer_front")   # 9.12.: Wallpanzer im Stil E
+	var panz := karte.panzer.has(z) and WandGrafik.da("panzer_front")   # Wallpanzer im Stil E
 	var seite_name := "seite"
 	if panz:
 		seite_name = "panzer_seite"
@@ -1387,7 +1387,7 @@ func _mauer(z: Vector2i, schlicht: bool, allein := false) -> void:
 	# erst bei Bedarf anlegen: eine leere Fläche ergäbe beim Zusammenbau keine Oberfläche (Materialindex verrutscht)
 	var seite: SurfaceTool = _st(seite_name) if (not n or not w or not o) else null
 	if not s:
-		var front := "front_hell" if karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG else _front_variante(z, w, o)   # 1.12. (E4); 9.12. Varianten
+		var front := "front_hell" if karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG else _front_variante(z, w, o)   # Varianten
 		if panz:
 			front = "panzer_front"
 		_viereck(_st(front), [Vector3(x0, hk, z1), Vector3(x1, hk, z1), Vector3(x1, 0, z1), Vector3(x0, 0, z1)], uv4)
@@ -1412,7 +1412,7 @@ func _mauer(z: Vector2i, schlicht: bool, allein := false) -> void:
 			Vector3(x1 + k + 0.06, 0.006, z1 + k + 0.1), Vector3(x0 - k + 0.06, 0.006, z1 + k + 0.1)])
 
 
-## 9.12. (Paul: „Reihen als Bauwerk“): Front eines Mauerstücks – an Enden einer Reihe ein Pfeiler, sonst jedes dritte
+## Vorgabe Paul: „Reihen als Bauwerk“ – Front eines Mauerstücks – an Enden einer Reihe ein Pfeiler, sonst jedes dritte
 ## Stück (ab dem linken Ende gezählt) ein Lichtstück, dazwischen schlichte Paneele (zufällig, aber fest je Feld).
 func _front_variante(z: Vector2i, w: bool, o: bool) -> String:
 	if not WandGrafik.da("front3d_1"):
@@ -1429,7 +1429,7 @@ func _front_variante(z: Vector2i, w: bool, o: bool) -> String:
 	return ["front_1", "front_1", "front_2"][posmod(hash(z * 3 + Vector2i(7, 1)), 3)]
 
 
-## 18.11.: Felsbrocken – ein breiter Sockel und ein kleinerer, versetzter Stein darauf (je Feld anders, aus dem Hash).
+## Felsbrocken – ein breiter Sockel und ein kleinerer, versetzter Stein darauf (je Feld anders, aus dem Hash).
 func _fels(z: Vector2i) -> void:
 	var h := hash(z)
 	var x0 := float(z.x)
@@ -1442,7 +1442,7 @@ func _fels(z: Vector2i) -> void:
 	_klotz("farbe", x0 + 0.15 + dx, x0 + 0.65 + dx, hoch, hoch + H * 0.35, z0 + 0.15 + dz, z0 + 0.65 + dz, stein.lightened(0.12))
 
 
-## 18.11.: Anhöhe – flache Kuppe in zwei Stufen (niedrig, damit Figuren darauf nicht versinken).
+## Anhöhe – flache Kuppe in zwei Stufen (niedrig, damit Figuren darauf nicht versinken).
 func _huegel(z: Vector2i) -> void:
 	var x0 := float(z.x)
 	var z0 := float(z.y)
@@ -1451,7 +1451,7 @@ func _huegel(z: Vector2i) -> void:
 	_klotz("farbe", x0 + 0.12, x0 + 0.88, 0.05, 0.09, z0 + 0.12, z0 + 0.88, erde.lightened(0.12))
 
 
-## 18.11.: Wald – zwei bis drei Blockbäume je Feld (Stamm und zwei Kronen).
+## Wald – zwei bis drei Blockbäume je Feld (Stamm und zwei Kronen).
 func _baeume(z: Vector2i) -> void:
 	var h := hash(z)
 	var stamm := Color("5a3d24")
@@ -1465,7 +1465,7 @@ func _baeume(z: Vector2i) -> void:
 		_klotz("farbe", bx + 0.02, bx + 0.2, hoch * 0.8, hoch, bz + 0.02, bz + 0.2, krone.lightened(0.15))
 
 
-## 18.11.: Ruine – niedrige, zerbrochene Mauerreste.
+## Ruine – niedrige, zerbrochene Mauerreste.
 func _ruinenreste(z: Vector2i) -> void:
 	var h := hash(z)
 	var stein := Color("8d8a96")
@@ -1623,7 +1623,7 @@ func _fabrik_block(z: Vector2i) -> void:
 ## Geworfene Steine, Einheiten und Granaten (16.11.): fliegen als Sprite3D in echter Höhe und überschlagen sich;
 ## Schatten, Staub und Splitter zeichnet effekte.gd am Boden.
 var _wurf_bilder: Array = []
-var _drohnen_bilder: Array = []   # 10.12.: Sprite3D je Spähdrohne
+var _drohnen_bilder: Array = []   # Sprite3D je Spähdrohne
 var _drohne_tex: Texture2D
 
 ## Leuchtgeschosse (Gefechtsturm, Batterie, 16.11.): ein heller Kopf und ein Schweif aus kleiner werdenden Glühpunkten,
@@ -1689,7 +1689,7 @@ func _leucht_weiter() -> void:
 			b.modulate = Color(1.0, 1.0, 1.0, 1.0) if s == 0 else Color(farbe, 1.0 - s * 0.09)
 
 
-## 10.12. (Paul): Spähdrohne der Batterie (Pfad Bodenpersonal) – in HD-2D als aufrechtes Bild in der Luft statt flach auf
+## Spähdrohne der Batterie (Pfad Bodenpersonal) – in HD-2D als aufrechtes Bild in der Luft statt flach auf
 ## dem Boden; Schatten und Sichtkreis zeichnet Effekte weiter am Boden. Rotoren als Bildfolge (32 px je Bild).
 func _drohnen_weiter() -> void:
 	var liste: Array = spiel.effekte.bat_drohnen
@@ -1757,7 +1757,7 @@ func _wuerfe_weiter() -> void:
 ## Energieschild der Batterie (16.11.): senkrechte Energiewand zwischen den Innenseiten zweier Erdwälle,
 ## so hoch wie die Mauer. Waagrechte Lichtlinien wandern, oben blendet sie aus; je weniger Leben, desto schwächer und flackernder.
 var _schild_waende: Array = []   # MeshInstance3D je Schild
-var _kuppel: HdKuppel = null      # 2.12. (BE3): Schildkuppel als Halbkugel (hd_kuppel.gd)
+var _kuppel: HdKuppel = null      # Schildkuppel als Halbkugel (hd_kuppel.gd)
 var _schild_shader: Shader
 
 func _schilde_weiter() -> void:
@@ -1973,7 +1973,7 @@ void fragment() {
 }
 """
 	if Touch.ohne_maus() or sparen:
-		# 18.11.: Leistung am Handy/Tablet – ohne Tilt-Shift und Farbstimmung. Die liest jedes Bild das ganze Bild zurück und
+		# Leistung am Handy/Tablet – ohne Tilt-Shift und Farbstimmung. Die liest jedes Bild das ganze Bild zurück und
 		# zeichnet es weich (am PC ~0,3 ms GPU bei 1080p, am Handy bei voller Pixeldichte ein Vielfaches). Die Ränder werden
 		# weiter abgedunkelt – als einfache Überblendung, das ergibt dieselbe Mischung wie mix() oben.
 		sh.code = """
@@ -2018,7 +2018,7 @@ func _kulisse() -> void:
 	# Nah: das gemalte Umland als Gelände mit Höhen (hinten ein Hang, an den Seiten Hügel, vorn eine flache Böschung)
 	_plan = _plane_stuecke(r)   # vorher: große Stücke bekommen ebenen Grund (gelaende_hoehe); 9.12.: Felsen bekommen ihr Bett im Umland
 	var umland_mat := _farbmaterial(Color.WHITE)
-	umland_mat.albedo_texture = ImageTexture.create_from_image(_umland_bild_gemerkt())   # 27.11.: Web – aus dem Zwischenspeicher
+	umland_mat.albedo_texture = ImageTexture.create_from_image(_umland_bild_gemerkt())   # Web – aus dem Zwischenspeicher
 	umland_mat.vertex_color_use_as_albedo = true
 	var gelaende := MeshInstance3D.new()
 	gelaende.mesh = _gelaende_netz()
@@ -2106,7 +2106,7 @@ const TRIB_MASSSTAB := 1.4    # Bildpunkt-Größe von Tribüne und Helden darauf
 const TRIB_PLAETZE := [Vector2(72, 40), Vector2(124, 62), Vector2(52, 52), Vector2(100, 73), Vector2(80, 86)]
 var _tribuene_ort := Vector3.INF
 var _tribuene_bild: Sprite3D = null
-var _tribuene_weg := false   # 9.12. (Paul): im Brakk-Modus keine Zuschauertribüne (samt Helden darauf)
+var _tribuene_weg := false   # im Brakk-Modus keine Zuschauertribüne (samt Helden darauf)
 
 
 func _brakk_kulisse() -> bool:
@@ -2355,7 +2355,7 @@ func _plane_stuecke(r: RandomNumberGenerator) -> Array:
 		["wrack", sw * 0.46, -2.4, 2.0, 114, 1.8], ["wrack", sw + 2.4, zh + 2.2, 1.6, 114, 1.4],
 	]
 	# Felsen an der Vorder- und Hinterkante: so sieht man den Rand des Spielfelds.
-	# 9.12. (Paul: „nicht so symmetrisch und verschieden groß“): Gruppen aus 1–3 Brocken mit großen und kleinen,
+	# Vorgabe Paul: „nicht so symmetrisch und verschieden groß“ – Gruppen aus 1–3 Brocken mit großen und kleinen,
 	# unregelmäßige Lücken, leicht vor- und zurückversetzt.
 	for hinten: bool in [false, true]:
 		x = 2.5 + r.randf_range(0.0, 2.5)
@@ -2367,7 +2367,7 @@ func _plane_stuecke(r: RandomNumberGenerator) -> Array:
 				var tz := zh + clampf(kante_vorn(gx) + r.randf_range(0.12, 0.28), 0.1, 0.45) if not hinten else -r.randf_range(0.6, 1.3)
 				if k > 0:
 					tz += r.randf_range(-0.08, 0.12)   # vorn auf dem flachen Rand vor der Böschung, nicht auf dem Hang
-				liste.append(["felsen", gx, tz, gross, 55, 0.9])   # 9.12.: Fuß 4 Zeilen tiefer – steckt im Boden
+				liste.append(["felsen", gx, tz, gross, 55, 0.9])   # Fuß 4 Zeilen tiefer – steckt im Boden
 				gx += r.randf_range(0.7, 1.2) * (1.0 if r.randf() < 0.6 else -1.0) * (gross + 0.3)
 			x += r.randf_range(2.5, 6.5) if not hinten else r.randf_range(3.0, 7.0)
 	# Holztribüne für die Helden (16.11.): oben am Hang, auf eingeebnetem Grund
@@ -2421,7 +2421,7 @@ func _kulissenstuecke(r: RandomNumberGenerator) -> Array:
 func gelaende_hoehe(x: float, z: float) -> float:
 	var roh := _gelaende_roh(x, z)
 	if _abseits(x, z) <= 0.0:
-		return roh   # 9.12. (Paul: grüner Fleck im Myr-Gebiet): ebener Grund unter großen Stücken darf nie übers Spielfeld ragen
+		return roh   # Vorgabe Paul: grüner Fleck im Myr-Gebiet – ebener Grund unter großen Stücken darf nie übers Spielfeld ragen
 	for e: Array in _ebenen:
 		var a := Vector2(x - e[0], z - e[1]).length()
 		if a < e[2] * 1.6:
@@ -2429,7 +2429,7 @@ func gelaende_hoehe(x: float, z: float) -> float:
 	return roh
 
 
-## 9.12.: Wie weit hinter dem unteren Spielfeldrand die Böschung beginnt (in Feldern, -0,3 … +0,35), entlang x wellig.
+## Wie weit hinter dem unteren Spielfeldrand die Böschung beginnt (in Feldern, -0,3 … +0,35), entlang x wellig.
 var _kanten_rauschen: FastNoiseLite
 
 func kante_vorn(x: float) -> float:
@@ -2511,7 +2511,7 @@ func _abseits(x: float, z: float) -> float:
 	return sqrt(dx * dx + dz * dz)
 
 
-## 27.11. (Web-Ladezeit): Das Umland-Bild hängt nur von Kartengröße, Zonenbreite und Kacheln ab und kostet beim Start
+## Das Umland-Bild hängt nur von Kartengröße, Zonenbreite und Kacheln ab und kostet beim Start
 ## über eine Sekunde. Im exportierten Spiel (Web/Desktop) wird es deshalb einmal je Spielversion in user:// gemerkt und danach
 ## nur noch gelesen. Im Editor wird immer neu gemalt (dort zählt jede Änderung am Code sofort).
 const UMLAND_ORDNER := "user://zwischenspeicher"
@@ -2624,7 +2624,7 @@ func _umland_bild() -> Image:
 	bild.blit_rect_mask(erde, m_erde, ganz, Vector2i.ZERO)
 	# Flecken wie auf der Karte (gleiches Rauschen, Karten-Koordinaten): nah fein, weiter draußen gröber
 	var fein := Image.create(bw / 2, bh / 2, false, Image.FORMAT_RGBA8)
-	# 27.11. (Web-Ladezeit): nur der Ring 0 < Abstand <= 3 Felder um die Karte wird gemalt – vorher lief die Schleife über alle
+	# nur der Ring 0 < Abstand <= 3 Felder um die Karte wird gemalt – vorher lief die Schleife über alle
 	# 600 000 Punkte (≈ 0,5 s beim Start). Gleiches Ergebnis: außerhalb des Rahmens ist der Abstand > 3, die Karte selbst hat 0.
 	var p_min := maxi(0, (m - 3) * 16)
 	var px_max := mini(bw / 2 - 1, (m + Werte.SPALTEN + 3) * 16 - 1)
@@ -2680,7 +2680,7 @@ func _umland_bild() -> Image:
 	return bild
 
 
-## 9.12. (Paul: Felsen nicht wie aufgeklebt): unter jedem Felsen der Felsreihe ein Bett im Umland – dunklere, gerasterte
+## Vorgabe Paul: Felsen nicht wie aufgeklebt – unter jedem Felsen der Felsreihe ein Bett im Umland – dunklere, gerasterte
 ## Erde mit Kontaktschatten und Grasbüscheln an den Seiten, damit der Brocken im Boden steckt statt auf ihm zu stehen.
 func _felsbetten(bild: Image, blatt: Image, m: int) -> void:
 	const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -2890,7 +2890,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			var richtung := 1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
-			# 16.11. (Paul): weniger empfindlich – feine Räder/Touchpads schicken viele kleine Schritte (factor < 1),
+			# weniger empfindlich – feine Räder/Touchpads schicken viele kleine Schritte (factor < 1),
 			# und je Bild zählt höchstens ein Rastschritt, damit ein leichtes Drehen nicht gleich ganz hineinzoomt.
 			var schritt := 0.035 * clampf(mb.factor if mb.factor > 0.0 else 1.0, 0.15, 1.0)
 			var frame := Engine.get_process_frames()
@@ -2909,7 +2909,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _zieht:
 		_schwenke((event as InputEventMouseMotion).relative)
 		get_viewport().set_input_as_handled()
-	# 01.12. (Block A1): Taste [M] (Mauerstil) abgeschaltet – fest Tech-Mauer (Werte.wand_stil)
+	# Taste [M] (Mauerstil) abgeschaltet – fest Tech-Mauer (Werte.wand_stil)
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_U:
 		umriss_an = not umriss_an
 		spiel.melde("Umrisse hinter Wällen: " + ("an" if umriss_an else "aus"), 1.5)
@@ -2969,7 +2969,7 @@ func bau_unter_maus() -> Vector2i:
 
 
 ## Weltpunkt der 2D-Logik -> Bildschirmpunkt (für Menüs und Hinweise an Feldern).
-## 9.12. (Paul: Schüsse aus der Mündung bzw. dem Laserkristall): Punkt in der Deckschicht (Effekte liegen dort flach auf
+## Vorgabe Paul: Schüsse aus der Mündung bzw. dem Laserkristall – Punkt in der Deckschicht (Effekte liegen dort flach auf
 ## y = 0,02 und werden über allem gezeichnet), der genau dort erscheint, wo am Bild einer Figur mit Fuß `fuss` der
 ## Bildpunkt `versatz` liegt (Weltpixel wie im 2D-Bild: x nach rechts, y nach oben negativ). Steht der Fuß auf einem Wall,
 ## zählt dessen Höhe mit. Ohne Kamera: fuss + versatz.

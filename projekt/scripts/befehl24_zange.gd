@@ -89,7 +89,7 @@ func _schussfeld_suchen(von: Vector2i, punkt: Vector2, reichweite: float) -> Vec
 
 ## Einmal je Bild: Anmarschpunkte verteilen, Bereitschaft prüfen, gemeinsam zuschlagen.
 func _zange_pflegen(k: Kommandant) -> void:
-	var jagende: Array = o24.trupps.filter(func(x: Dictionary) -> bool: return str(x["modus"]) == "jagd" and not (x["mitglieder"] as Array).is_empty() and str(x.get("taktik", "")) in ["", "zange"])   # 26.11.: Sturm, Feuerschutz, Hinterhalt gehen eigene Wege
+	var jagende: Array = o24.trupps.filter(func(x: Dictionary) -> bool: return str(x["modus"]) == "jagd" and not (x["mitglieder"] as Array).is_empty() and str(x.get("taktik", "")) in ["", "zange"])   # Sturm, Feuerschutz, Hinterhalt gehen eigene Wege
 	if jagende.is_empty():
 		o24._zange = {}
 		return
@@ -97,7 +97,7 @@ func _zange_pflegen(k: Kommandant) -> void:
 	if ziel == Karte.KEINE or o24.zeit - o24.bekannt_zeit > o24.wf("ortung_takt"):
 		for t: Dictionary in jagende:
 			if str(t.get("taktik", "")) == "zange":
-				ziel = t["zuletzt"]   # 26.11.: niemand sieht ihn – die Zange zielt auf die Funkortung
+				ziel = t["zuletzt"]   # niemand sieht ihn – die Zange zielt auf die Funkortung
 				break
 	if ziel == Karte.KEINE:
 		return
@@ -122,7 +122,7 @@ func _zange_pflegen(k: Kommandant) -> void:
 		if bool(o24._zange["los"]) or mitte.distance_to(ziel_p) <= Order24.ZANGE_AB * Werte.ZELLE:
 			t["zu"] = true   # schon nah dran oder die Zange läuft schon: direkt angreifen
 			continue
-		var start := o24.startfeld(((t["mitglieder"] as Array)[0] as Node2D).position)   # 26.11.: frisch aus der Fabrik: ab ihrem Ausgang
+		var start := o24.startfeld(((t["mitglieder"] as Array)[0] as Node2D).position)   # frisch aus der Fabrik: ab ihrem Ausgang
 		var a := _anflug_planen(start, ziel, (mitte - ziel_p).angle(), seiten, belegt)
 		if a.is_empty():
 			t["zu"] = true

@@ -1,6 +1,6 @@
 class_name BeuteZahlen
 extends Node2D
-## 29.11. B2: das kleine, verblassende „+n“ über besiegten Gegnern, wenn Prämien erst am Rundenende gezahlt werden.
+## das kleine, verblassende „+n“ über besiegten Gegnern, wenn Prämien erst am Rundenende gezahlt werden.
 ## Gezeichnet in Bildschirmkoordinaten über der Welt (main.welt_zu_bild) – in allen Grafikmodi gleich.
 
 const DAUER := 0.9       # Sekunden, unabhängig vom Spieltempo
@@ -19,7 +19,7 @@ func richte_ein(s: Node) -> void:
 	ebene.add_child(self)
 
 
-const ZEIGEN := false   # 02.12. (Paul): die Summe im HUD reicht – keine Zahlen mehr über besiegten Gegnern
+const ZEIGEN := false   # die Summe im HUD reicht – keine Zahlen mehr über besiegten Gegnern
 
 func zeige(ort: Vector2, betrag: int) -> void:
 	if not ZEIGEN:

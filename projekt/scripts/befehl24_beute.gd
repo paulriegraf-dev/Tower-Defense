@@ -78,7 +78,7 @@ func _beute_bild_weg(b: Dictionary) -> void:
 	b["knoten"] = null
 
 
-## 25.11. (Paul): Eine sabotierte Fabrik sieht man an: Rauchsäule aus dem Dach, die Leuchtleiste am Sockel ist aus
+## Eine sabotierte Fabrik sieht man an: Rauchsäule aus dem Dach, die Leuchtleiste am Sockel ist aus
 ## (abgedunkelt ist ihr Bild schon durch HdAnsicht, ein laufendes Förderband hat es nicht) – bis zur Reparatur.
 func _sabotage_3d(hd: HdAnsicht) -> void:
 	var t := float(Time.get_ticks_msec()) / 1000.0
@@ -114,7 +114,7 @@ func _sabotage_3d(hd: HdAnsicht) -> void:
 			(q.material_override as StandardMaterial3D).albedo_color.a = 0.9 * (1.0 - 0.8 * a)
 
 
-## 26.11. (Paul): Einnahme-Ring über dem Myriaden-HQ – Billboard in Technoclan-Lila, füllt sich im Uhrzeigersinn
+## Einnahme-Ring über dem Myriaden-HQ – Billboard in Technoclan-Lila, füllt sich im Uhrzeigersinn
 ## (von oben). Das Bild wird nur neu gemalt, wenn sich der Prozentwert ändert.
 func _einnahme_3d(hd: HdAnsicht) -> void:
 	var zeigen := o24.einnahme_sichtbar()
@@ -162,7 +162,7 @@ func _beute_3d(hd: HdAnsicht) -> void:
 				oben = o24._kasten3d(kn, Vector3(0.28, 0.28, 0.28), farbe, Vector3(0, 0.75, 0))
 			else:
 				var s := Sprite3D.new()
-				s.texture = RingBilder.symbol(ring, farbe)   # 2.12. (Block Q)
+				s.texture = RingBilder.symbol(ring, farbe)
 				s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 				s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				s.shaded = false
@@ -179,7 +179,7 @@ func _beute_3d(hd: HdAnsicht) -> void:
 
 var _kopfgeld_merk := {}   # Ort ("s:<Stellung>" / "f:<Fabrik>") -> [Kills in Folge, Zeit des letzten Kills]
 
-## 20.11. (Paul): Kopfgeld je Kill. An derselben Stellung (am Boden: Truppen derselben Fabrik) sinkt es je kill_stufe Kills
+## Kopfgeld je Kill. An derselben Stellung (am Boden: Truppen derselben Fabrik) sinkt es je kill_stufe Kills
 ## um 1; nach kill_frist Sekunden ohne Kill dort ist es wieder voll.
 func _kopfgeld(ort: String, mal: int = 1) -> void:
 	var voll := int(o24.w("praemie_kill"))
@@ -188,7 +188,7 @@ func _kopfgeld(ort: String, mal: int = 1) -> void:
 	var m: Array = _kopfgeld_merk.get(ort, [0, -999.0])
 	var n := int(m[0]) if o24.zeit - float(m[1]) < o24.wf("kill_frist") else 0
 	if ort.begins_with("f:"):
-		n = 0   # 20.11. (Paul): Truppen am Boden bringen immer das volle Kopfgeld – nur Stellungen nutzen sich ab
+		n = 0   # Truppen am Boden bringen immer das volle Kopfgeld – nur Stellungen nutzen sich ab
 	var betrag := o24.gold(maxi(0, voll - int(n / maxf(1.0, o24.wf("kill_stufe")))) * mal)   # F4: gold_faktor
 	_kopfgeld_merk[ort] = [n + 1, o24.zeit]
 	if betrag > 0:
@@ -206,7 +206,7 @@ func _praemie(was: String, betrag: int, text: String, xp: int = 0) -> void:
 	o24.spiel.budget += betrag
 	var k: Kommandant = o24.spiel.kommandant
 	if xp > 0 and k != null and k.fortschritt != null:
-		k.fortschritt.gib(xp, k)   # 20.11. (Paul): eher Erfahrung als Geld
+		k.fortschritt.gib(xp, k)   # eher Erfahrung als Geld
 	var teile: PackedStringArray = []
 	if betrag > 0:
 		teile.append("+%d" % betrag)

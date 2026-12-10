@@ -1,6 +1,6 @@
 class_name NemesisGewohnheiten
 extends Node
-## 22.11. (Paul, Nemesis Teil 4): Abgeschaute Angewohnheiten („Gelernt von dir“) in Befehl 24.
+## Abgeschaute Angewohnheiten („Gelernt von dir“) in Befehl 24.
 ## Das Spiel zählt je Lauf und über die Läufe (nemesis.json), was Brakk oft tut. Wird ein Benannter kampfunfähig
 ## geschossen oder knapp vertrieben, während Brakk eine Angewohnheit gerade nutzt, kommt er bei der nächsten Elitewelle
 ## mit genau dieser zurück. Hat er keine und Brakk nutzt eine überdurchschnittlich oft, übernimmt er spätestens zum
@@ -181,9 +181,9 @@ func weiter(dt: float) -> void:
 			continue
 		var e := o as Einheit
 		if nem.o24.herausforderer != null and nem.o24.herausforderer.ist_er(e) and not e.has_meta("wut"):
-			continue   # 26.11.: seine Angewohnheiten erst ab halbem Leben
+			continue   # seine Angewohnheiten erst ab halbem Leben
 		if nem.o24.herausforderer != null and nem.o24.herausforderer.sperrt() and not e.in_stellung() and not nem.o24.herausforderer.ist_er(e):
-			continue   # 26.11.: in der Herausforderung ruht am Boden alles andere
+			continue   # in der Herausforderung ruht am Boden alles andere
 		var p: Dictionary = nem._person_von[id]
 		var ag := von_person(p)
 		if ag.is_empty():
@@ -253,7 +253,7 @@ func darf_auf_wall(e: Einheit) -> bool:
 
 ## Treffer von Brakk: Frontschild – von vorn nur 25 %.
 func schild_faktor(e: Einheit) -> float:
-	if not hat(e, "fern") or (e.has_meta("herausforderer") and not e.has_meta("wut")):   # 26.11.: beim Herausforderer erst ab halbem Leben
+	if not hat(e, "fern") or (e.has_meta("herausforderer") and not e.has_meta("wut")):   # beim Herausforderer erst ab halbem Leben
 		return 1.0
 	var k: Kommandant = nem.spiel.kommandant
 	if k == null:

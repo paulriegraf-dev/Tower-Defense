@@ -36,8 +36,8 @@ const KNOEPFE := [
 	["ring", Vector2(1092, 222), 32.0, "", "Ring"],
 	["feld", Vector2(990, 222), 30.0, "", "Feld"],
 	["aktion", Vector2(820, 560), 46.0, "", ""],
-	["sprung", Vector2(905, 455), 40.0, "", "Sprung"],   # 19.11. (Paul): Sprung, zweimal = Doppelsprung, vom Wall = Absprung
-	["weg", Vector2(688, 524), 36.0, "", "Weglegen"],   # 19.11. (Paul): Bauwerk weglegen / Ringfeld abbrechen
+	["sprung", Vector2(905, 455), 40.0, "", "Sprung"],   # Sprung, zweimal = Doppelsprung, vom Wall = Absprung
+	["weg", Vector2(688, 524), 36.0, "", "Weglegen"],   # Bauwerk weglegen / Ringfeld abbrechen
 	["bauliste", Vector2(54, 140), 30.0, "", "Bauen"],
 ]
 
@@ -49,7 +49,7 @@ var _stick_finger := -1
 var _stick_mitte := STICK_RUHE
 var _stick_aus := Vector2.ZERO        # -1..1, y nach oben = vorwärts
 var _blick_finger := -1
-var _letzte := {}                      # 18.11. (Paul): Finger -> letzte Position; die Bewegung je Finger selbst ausrechnen
+var _letzte := {}                      # Finger -> letzte Position; die Bewegung je Finger selbst ausrechnen
 const SPRUNG_MAX := 90.0               # größere Sprünge in einem Bild sind Messfehler (anderer Finger) – verwerfen
 var _knopf: Dictionary = {}           # Finger -> {id, start, pos, gezogen}
 var _maus_meins := false              # nachgemachte Maus eines eigenen Fingers: nicht ans Spiel
@@ -87,7 +87,7 @@ func _frei() -> bool:
 func _gehoert_mir(p: Vector2) -> bool:
 	if not _frei():
 		return false
-	var g := SichererRand.nach_aussen(p)   # 19.11.: p liegt in der sicheren Fläche, die HUD-Knöpfe im Bild
+	var g := SichererRand.nach_aussen(p)   # p liegt in der sicheren Fläche, die HUD-Knöpfe im Bild
 	for b: Node in spiel._hud.find_children("*", "BaseButton", true, false):
 		var c := b as Control
 		if c.is_visible_in_tree() and c.get_global_rect().has_point(g):
@@ -96,7 +96,7 @@ func _gehoert_mir(p: Vector2) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	# 19.11. (Paul): Fabrikmenü am Handy – ein Tipp neben die Tafel schließt sie (vorher öffnete das Spiel sie unter dem
+	# Fabrikmenü am Handy – ein Tipp neben die Tafel schließt sie (vorher öffnete das Spiel sie unter dem
 	# Fadenkreuz sofort wieder, Blick und Stick hingen). Der Tipp zählt danach gleich für Stick und Blick.
 	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
 		var wo: Vector2 = (event as InputEventMouseButton).position if event is InputEventMouseButton else (event as InputEventScreenTouch).position
@@ -121,7 +121,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		var tp := SichererRand.nach_innen(t.position)   # 19.11.: Knöpfe liegen in der sicheren Fläche
+		var tp := SichererRand.nach_innen(t.position)   # Knöpfe liegen in der sicheren Fläche
 		if t.pressed:
 			_letzte[t.index] = tp
 			if _druck(t.index, tp):
@@ -132,7 +132,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
 		var d := event as InputEventScreenDrag
-		# 18.11. (Paul): Nicht `d.relative` nehmen – im Browser bezieht es sich mit zwei Fingern teils auf den anderen
+		# Nicht `d.relative` nehmen – im Browser bezieht es sich mit zwei Fingern teils auf den anderen
 		# Finger, dann springt der Blick. Jeder Finger rechnet seine Bewegung aus seiner eigenen letzten Position.
 		var dp := SichererRand.nach_innen(d.position)
 		var vorher: Vector2 = _letzte.get(d.index, dp)
@@ -166,7 +166,7 @@ func _druck(f: int, p: Vector2) -> bool:
 				spiel.werkzeug = Karte.FREI
 			return true
 		if id == "sprung":
-			ego._leertaste()   # 19.11.: sofort beim Antippen
+			ego._leertaste()   # sofort beim Antippen
 			return true
 		_knopf[f] = {"id": id, "start": p, "pos": p, "gezogen": false}
 		if id == "lanze":
@@ -186,7 +186,7 @@ func _druck(f: int, p: Vector2) -> bool:
 		_stick_aus = Vector2.ZERO
 		return true
 	if _blick_finger < 0 and p.x >= STICK_ZONE_X:
-		_blick_finger = f   # 18.11. (Paul): links laufen, rechts schauen – getrennte Hälften
+		_blick_finger = f   # links laufen, rechts schauen – getrennte Hälften
 		return true
 	return true
 
@@ -271,7 +271,7 @@ func _sichtbar(id: String) -> bool:
 		"weg":
 			return spiel.werkzeug != Karte.FREI or ego.ringwerk._feld_zielt
 		"bauliste":
-			return not spiel._hud.schadensliste.visible and (spiel.phase == 0 or spiel.werkzeug != Karte.FREI or bau_offen)   # 19.11.: nicht über der Schadensliste
+			return not spiel._hud.schadensliste.visible and (spiel.phase == 0 or spiel.werkzeug != Karte.FREI or bau_offen)   # nicht über der Schadensliste
 	return true
 
 
@@ -285,11 +285,11 @@ func _knopf_bei(p: Vector2) -> String:
 
 func _aktion_text() -> String:
 	if ego.ringwerk._feld_zielt:
-		return "Setzen"   # 19.11.: Ringfeld bestätigen
+		return "Setzen"   # Ringfeld bestätigen
 	if spiel.werkzeug != Karte.FREI:
 		return "Bauen"
 	if ego.gebaeude_im_blick() != Karte.KEINE:
-		return "Truppe" if spiel.brakk_modus else "Ausbauen"   # 19.11.: im Brakk-Mode gibt es nur die Truppenwahl
+		return "Truppe" if spiel.brakk_modus else "Ausbauen"   # im Brakk-Mode gibt es nur die Truppenwahl
 	if ego.ringwerk._am_terminal():
 		return "Ringe"
 	return ""
@@ -313,7 +313,7 @@ func _bau_eintrag_bei(p: Vector2) -> int:
 	return -1
 
 
-## 21.11.: Befehl 24, Flucht – die Knöpfe für Q/E/R (Anker, Ulti, Lichttreppe) sind gesperrt.
+## Befehl 24, Flucht – die Knöpfe für Q/E/R (Anker, Ulti, Lichttreppe) sind gesperrt.
 func _flucht_gesperrt(id: String) -> bool:
 	if id in ["anker", "ulti", "treppe"] and spiel.order24 != null and spiel.order24.flucht_sperre():
 		spiel.melde("Weg hier! Erst zum Myriaden-HQ im Westen.", 1.5)
@@ -433,8 +433,8 @@ func male(ci: Control) -> void:
 	var zid := zielt()
 	if zid != "":
 		_male_vorschau(ci, zid)
-	_male_bau_hinweis(ci)   # 19.11.
-	# 19.11.: ab hier in der sicheren Fläche (iPhone: Notch, Home-Balken); Eingaben rechnet _input mit nach_innen um
+	_male_bau_hinweis(ci)
+	# ab hier in der sicheren Fläche (iPhone: Notch, Home-Balken); Eingaben rechnet _input mit nach_innen um
 	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.versatz())
 	Stil.ebene = t
 	ci.draw_set_transform_matrix(t)
@@ -457,7 +457,7 @@ func male(ci: Control) -> void:
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## 19.11. (Paul): Bauen am Handy deutlicher – unter dem Fadenkreuz steht, was der Knopf „Bauen“ jetzt tut: grün „Erdwall
+## Bauen am Handy deutlicher – unter dem Fadenkreuz steht, was der Knopf „Bauen“ jetzt tut: grün „Erdwall
 ## hier bauen“ oder rot, warum nicht (Stellungen rasten dabei auf den nächsten passenden Wall ein).
 func _male_bau_hinweis(ci: Control) -> void:
 	if spiel.werkzeug == Karte.FREI or ego.ringwerk._feld_zielt:
@@ -530,7 +530,7 @@ func _male_vorschau(ci: Control, id: String) -> void:
 				else:
 					fehlt = "Auf einen Erdwall zielen (bis %d Felder)" % int(EgoModus.TREPPE_WEITE)
 		"anker":
-			var a := [ego.lichtwerk._haken_p, Karte.KEINE] if ego.lichtwerk._haken >= 0.0 else ego.lichtwerk._anker_ziel()   # 19.11.: hängt er, zeigt der Knopf zum Haken
+			var a := [ego.lichtwerk._haken_p, Karte.KEINE] if ego.lichtwerk._haken >= 0.0 else ego.lichtwerk._anker_ziel()   # hängt er, zeigt der Knopf zum Haken
 			if not a.is_empty():
 				ziel = a[0]
 				name = "Lichtanker"

@@ -10,12 +10,12 @@ const ZEILE := 0.12              # markierte Zeile rückt ein
 const BANNER_FALL := 0.35        # ein Anführer-Banner fällt von oben …
 const BANNER_VERSATZ := 0.07     # … das nächste etwas später
 const ABBLENDE := 0.6            # Start eines Modus: aus Schwarz in die neue Sicht
-# 01.12. (Block A): Grundbewegungen der Holo-Tafeln – nichts länger als 0,25 s; Eingaben laufen währenddessen weiter.
+# Grundbewegungen der Holo-Tafeln – nichts länger als 0,25 s; Eingaben laufen währenddessen weiter.
 const AUF := 0.18                # Tafel/Fenster geht auf
 const ZU := 0.12                 # … geht zu
 const DRUCK := 0.1               # Knopf eingedrückt
 const PULS := 1.6                # ruhiger Puls (Periode), z. B. Spitzenreiter
-const SCHWER := 0.35             # 02.12. (Block I): schwerer Fall mit Nachfedern (z. B. Erfolgs-Einblendung)
+const SCHWER := 0.35             # schwerer Fall mit Nachfedern (z. B. Erfolgs-Einblendung)
 
 
 ## Weich ab 0 und weich in 1 (smoothstep).
@@ -24,22 +24,22 @@ static func weich(t: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
 
-## 01.12.: Tafel geht auf – 0 → 1 in AUF Sekunden; `t` = Sekunden seit dem Öffnen.
+## Tafel geht auf – 0 → 1 in AUF Sekunden; `t` = Sekunden seit dem Öffnen.
 static func auf(t: float) -> float:
 	return weich(t / AUF)
 
 
-## 01.12.: Tafel geht zu – 1 → 0 in ZU Sekunden; `t` = Sekunden seit dem Schließen.
+## Tafel geht zu – 1 → 0 in ZU Sekunden; `t` = Sekunden seit dem Schließen.
 static func zu(t: float) -> float:
 	return 1.0 - weich(t / ZU)
 
 
-## 01.12.: Knopfdruck – 0 → 1 → 0 in DRUCK Sekunden (für einen kurzen Einzug); `t` = Sekunden seit dem Druck.
+## Knopfdruck – 0 → 1 → 0 in DRUCK Sekunden (für einen kurzen Einzug); `t` = Sekunden seit dem Druck.
 static func druck(t: float) -> float:
 	return sin(clampf(t / DRUCK, 0.0, 1.0) * PI)
 
 
-## 02.12. (Block I): schwerer Fall 0 → 1 in SCHWER Sekunden: beschleunigt hinein (60 % der Zeit), schießt kurz über 1
+## schwerer Fall 0 → 1 in SCHWER Sekunden: beschleunigt hinein (60 % der Zeit), schießt kurz über 1
 ## hinaus und federt zurück; danach genau 1. `t` = Sekunden seit dem Start.
 static func schwer(t: float) -> float:
 	var f := clampf(t / SCHWER, 0.0, 1.0)
@@ -49,7 +49,7 @@ static func schwer(t: float) -> float:
 	return 1.0 + sin(d * TAU) * 0.12 * pow(1.0 - d, 2.0)
 
 
-## 01.12.: ruhiger Puls 0..1; `zeit` = laufende Sekunden.
+## ruhiger Puls 0..1; `zeit` = laufende Sekunden.
 static func puls(zeit: float) -> float:
 	return 0.5 + 0.5 * sin(zeit * TAU / PULS)
 

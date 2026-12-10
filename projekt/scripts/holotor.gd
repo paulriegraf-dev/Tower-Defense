@@ -1,6 +1,6 @@
 class_name HoloTore
 extends RefCounted
-## 9.12. (Paul): Holotor des Irrtürmers im Brakk-Modus – ersetzt den Ringtausch auf [V].
+## Holotor des Irrtürmers im Brakk-Modus – ersetzt den Ringtausch auf [V].
 ##
 ## [V] zieht ein Holotor in die Lücke zwischen zwei Erdwällen (1–3 Felder, gerade Linie) unter dem Fadenkreuz. Der aktive
 ## Ring der Hand beim Setzen bestimmt die Wirkung (Werte.HOLOTOR „ringe“) und WEN sie trifft:
@@ -13,7 +13,7 @@ extends RefCounted
 ## oder Treffer zusammenkommen. Dasselbe Ring-Tor zweimal stapelt nicht (frischt nur auf).
 
 const HOEHE := 1.15                 # Felder: so hoch ist das Lichtfeld (Bolzen darüber fliegen vorbei)
-const AUFBAU := 0.45                # 9.12. (Paul: wie Brakks Treppe): so lange baut sich das Tor auf, Strahl aus der Hand
+const AUFBAU := 0.45                # Vorgabe Paul: wie Brakks Treppe – so lange baut sich das Tor auf, Strahl aus der Hand
 
 var kit: EgoIrrtuermer
 var tore: Array = []                # {id, ring, st, zellen: Array[Vector2i], a: Vector2, b: Vector2, mitte, wand: [Vector2i, Vector2i], ladung, knoten, feld}
@@ -21,7 +21,7 @@ var abkling := 0.0
 var _naechste_id := 1
 var _verb: Dictionary = {}          # "held"/"pp" -> {ring -> [bis ms, tor id]}: Zustände der Verbündeten
 var gesetzt := 0                    # Prüfung: so viele Tore wurden gesetzt
-var _vorschau: Node3D = null        # 9.12.: Umriss des Tors unter dem Fadenkreuz
+var _vorschau: Node3D = null        # Umriss des Tors unter dem Fadenkreuz
 var _vorschau_schl := ""
 var _ziel_bild := -1                # je Bild nur einmal zielen
 var _ziel_l := {}
@@ -127,7 +127,7 @@ func setzen() -> String:
 	return setzen_bei((l["zellen"] as Array)[0], ring)
 
 
-## 9.12. (Paul: genau wie Brakks Treppe): Lücke unter dem Fadenkreuz – der Blickstrahl trifft den Boden in der Lücke
+## Vorgabe Paul: genau wie Brakks Treppe – Lücke unter dem Fadenkreuz – der Blickstrahl trifft den Boden in der Lücke
 ## oder die Wand daneben (dann zählt das Feld davor). Höchstens HOLOTOR „weite“ Felder weit. {} = keine.
 func ziel() -> Dictionary:
 	var bild := Engine.get_process_frames()
@@ -226,7 +226,7 @@ func _baue_bild(t: Dictionary) -> void:
 	var q := BoxMesh.new()
 	q.size = Vector3(laenge, HOEHE, 0.03)
 	feld.mesh = q
-	feld.material_override = ego.fx.licht(farbe, 0.28, 1.6)   # 9.12. (Paul): Lichtkante wie Brakks Treppe
+	feld.material_override = ego.fx.licht(farbe, 0.28, 1.6)   # Lichtkante wie Brakks Treppe
 	feld.position.y = HOEHE * 0.5
 	feld.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	kn.add_child(feld)
@@ -254,7 +254,7 @@ func _baue_bild(t: Dictionary) -> void:
 	kn.scale = Vector3(1.0, 0.01, 1.0)
 
 
-## 9.12. (Paul: wie Brakks Treppe): Aufbau – das Tor springt von unten mit Überschwung auf, ein Lichtstrahl aus der
+## Vorgabe Paul: wie Brakks Treppe – Aufbau – das Tor springt von unten mit Überschwung auf, ein Lichtstrahl aus der
 ## Hand fährt dabei von Wall zu Wall.
 func _aufbau_weiter(t: Dictionary, dt: float) -> void:
 	var a := float(t.get("aufbau", -1.0))
@@ -286,7 +286,7 @@ func aufbau_an() -> bool:
 	return false
 
 
-## 9.12.: Umriss des Tors unter dem Fadenkreuz (nur Kanten, blass), solange [V] bereit ist und ein Ring an der Hand.
+## Umriss des Tors unter dem Fadenkreuz (nur Kanten, blass), solange [V] bereit ist und ein Ring an der Hand.
 func _vorschau_weiter() -> void:
 	var ego := kit.ego
 	var ring := kit.hand_ring()

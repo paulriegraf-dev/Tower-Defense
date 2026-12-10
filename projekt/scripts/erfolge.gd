@@ -23,7 +23,7 @@ const LISTE: Array[Dictionary] = [
 	{"id": "fester_platz", "name": "Fester Platz", "text": "Eine Stellung per Pfeil einer Fabrik zugewiesen.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
 	{"id": "sparfuchs", "name": "Sparfuchs", "text": "In einer Runde mindestens 40 Zinsen kassiert.", "symbol": "muenze", "versteckt": false, "belohnung": ""},
 	{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Einen Gegner durch die Klonmaschine geschickt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
-	## 21.11. (Paul): schaltet den Brakk-Mode im Startmenü frei (Profil.brakk_modus_frei); der Phantom-Modus hängt an „gegenangriff“
+	## schaltet den Brakk-Mode im Startmenü frei (Profil.brakk_modus_frei); der Phantom-Modus hängt an „gegenangriff“
 	{"id": "aufgestellt", "name": "Zur Stelle", "text": "Brakk einmal in einer Partie aufgestellt – der Brakk-Modus ist frei.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
 	{"id": "kommandant", "name": "Kommandant", "text": "Brakk hat insgesamt 50 Gegner erledigt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
 	{"id": "gegenangriff", "name": "Gegenangriff", "text": "Das HQ des Gegners in Runde 20 zerstört.", "symbol": "play", "versteckt": false, "belohnung": ""},
@@ -33,17 +33,17 @@ const LISTE: Array[Dictionary] = [
 	{"id": "von_hinten", "name": "Von hinten", "text": "Einen Schildträger mit einem Treffer von hinten erledigt.", "symbol": "tor", "versteckt": true, "belohnung": ""},
 	{"id": "unberuehrt", "name": "Unberührt", "text": "In Runde 20 kein Leben verloren und gewonnen.", "symbol": "herz", "versteckt": true, "belohnung": ""},
 	{"id": "ohne_fabrik", "name": "Ohne Nachschub", "text": "Gewonnen, ohne eine Fabrik zu bauen (Batterien zählen nicht).", "symbol": "fabrik", "versteckt": true, "belohnung": ""},
-	## 19.11.: drei Erfolge, die später Anführer freischalten (Schritt 2b)
+	## drei Erfolge, die später Anführer freischalten (Schritt 2b)
 	{"id": "baumeister", "name": "Baumeister", "text": "In einer Partie alle fünf Formtürme gebaut, einen davon auf Stufe 3.", "symbol": "turm", "versteckt": false, "belohnung": ""},
 	{"id": "ausbilder", "name": "Ausbilder", "text": "Tutorial abgeschlossen und mit mindestens 6 Fabriken gewonnen, eine davon auf Stufe 3.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
 	{"id": "deutscher_sparer", "name": "Deutscher Sparer", "text": "Eine Runde mit mindestens 1250 Budget begonnen und sie ohne Lebensverlust überstanden.", "symbol": "muenze", "versteckt": true, "belohnung": ""},
-	## 20.11. (Paul): Befehl 24 (Brakk-Mode Rogue) – versteckt, gesperrt steht statt der Bedingung eine Anspielung („tipp“)
+	## Befehl 24 (Brakk-Mode Rogue) – versteckt, gesperrt steht statt der Bedingung eine Anspielung („tipp“)
 	{"id": "befehl24", "name": "Befehl 24", "text": "Vom eigenen Rat zum Verräter erklärt – und die Flucht angetreten (Brakk-Modus).", "symbol": "brakk", "versteckt": true, "belohnung": "",
 		"tipp": "Wer zu oft gewinnt, wird dem Rat unheimlich …"},
 	{"id": "ueberlaeufer", "name": "Der Feind meines Feindes", "text": "Mit den Myriaden das Technoclan-HQ zerstört – das geheime Ende von Befehl 24.", "symbol": "raster", "versteckt": true, "belohnung": "",
 		"tipp": "1110000 100 010010 1000 1011101010110 01 001"},
 ]
-## 19.11.: Schwellen der neuen Erfolge
+## Schwellen der neuen Erfolge
 const AUSBILDER_FABRIKEN := 6        # so viele Fabriken beim Sieg (Pilotenfabriken zählen nicht)
 const SPARER_BUDGET := 1250          # mit so viel Budget eine Runde beginnen und sie ohne Lebensverlust überstehen (8.12., Paul; vorher 1000 + Sieg)
 
@@ -81,7 +81,7 @@ static func melde(id: String) -> void:
 	_zeige(e)
 
 
-## 20.11.: Dieselbe Einblendung für andere Rückmeldungen (Entwicklercodes): eigener Titel statt „Erfolg: …“.
+## Dieselbe Einblendung für andere Rückmeldungen (Entwicklercodes): eigener Titel statt „Erfolg: …“.
 static func einblendung(titel: String, text: String, symbol: String) -> void:
 	_zeige({"titel": titel, "text": text, "symbol": symbol})
 
@@ -131,11 +131,11 @@ func _male() -> void:
 	if _seit < 0.0 or _schlange.is_empty():
 		return
 	var e: Dictionary = _schlange[0]
-	# 02.12. (Block I): schmale Holo-Tafel, fällt schwer von oben ein und federt nach; am Ende kurz hoch und weg
+	# schmale Holo-Tafel, fällt schwer von oben ein und federt nach; am Ende kurz hoch und weg
 	var fall := UiBewegung.schwer(_seit)
 	var weg := UiBewegung.zu(_seit - (ANZEIGE_SEK - UiBewegung.ZU))
 	var a := minf(clampf(_seit / 0.1, 0.0, 1.0), weg)
-	var titel := str(e["titel"]) if e.has("titel") else "Erfolg: " + str(e["name"])   # 20.11.: auch Codes
+	var titel := str(e["titel"]) if e.has("titel") else "Erfolg: " + str(e["name"])   # auch Codes
 	var text := str(e["text"])
 	Stil.holo = true
 	var tw := Stil.breite(titel, Stil.NORMAL)
@@ -150,12 +150,12 @@ func _male() -> void:
 	_flaeche.draw_polyline(u, Color(Stil.GOLD, 0.8 * a), 1.0)   # Gold = Erfolge
 	male_abzeichen(_flaeche, e, Vector2(r.position.x + 22.0, r.get_center().y), a, 32.0)
 	Stil.holo = true
-	Stil.schreibe(_flaeche, Vector2(r.position.x + 44.0, r.position.y + (13.0 if text != "" else 20.0)), titel, Stil.NORMAL, Color(Stil.GOLD, a))   # 20.11.: ohne zweite Zeile mittig
+	Stil.schreibe(_flaeche, Vector2(r.position.x + 44.0, r.position.y + (13.0 if text != "" else 20.0)), titel, Stil.NORMAL, Color(Stil.GOLD, a))   # ohne zweite Zeile mittig
 	Stil.holo = false
 	Stil.schreibe(_flaeche, Vector2(r.position.x + 44.0, r.position.y + 28.0), text, Stil.KLEIN, Color(Stil.TEXT, a))
 
 
-## 02.12. (Block I3): Abzeichen je Erfolg – Motiv als Bild (PixelLab, Palette + Gold-Rampe) in zwei Fassungen:
+## Abzeichen je Erfolg – Motiv als Bild (PixelLab, Palette + Gold-Rampe) in zwei Fassungen:
 ## <id>.png 48 px (für das 64er-Abzeichen) und <id>_24.png (für das 32er), „unbekannt“ für gesperrte versteckte Erfolge.
 const ABZEICHEN_PFAD := "res://assets/neu/ui/abzeichen/%s%s.png"
 static var _abzeichen := {}
@@ -168,7 +168,7 @@ static func abzeichen_bild(id: String, klein: bool) -> Texture2D:
 	return _abzeichen[pfad]
 
 
-## 02.12. (Block I3): Abzeichen eines Erfolgs um `mitte` – Sechseck mit Holo-Rand (Code), darin das Motiv; `hoehe` in
+## Abzeichen eines Erfolgs um `mitte` – Sechseck mit Holo-Rand (Code), darin das Motiv; `hoehe` in
 ## UI-Pixeln (Einblendung 32, Profil 30 mit Motiv 24), `motiv` = Motivgröße in UI-Pixeln (0 = 3/4 der Höhe), `an` = freigeschaltet (sonst gedämpft, versteckte zeigen das „?“).
 ## Das Motiv wird in ganzen Bildschirmpixeln je Bildpunkt gezeichnet (scharf). Fehlt das Bild: das alte Bausymbol.
 static func male_abzeichen(ci: CanvasItem, e: Dictionary, mitte: Vector2, a: float = 1.0, hoehe: float = 32.0, an: bool = true, motiv: float = 0.0) -> void:
@@ -177,7 +177,7 @@ static func male_abzeichen(ci: CanvasItem, e: Dictionary, mitte: Vector2, a: flo
 	var platz := (motiv if motiv > 0.0 else hoehe * 0.75) * sk   # Bildschirmpixel fürs Motiv; die Fassung, die in ganzen Pixeln am größten passt
 	var gross := 48.0 * floorf(platz / 48.0) >= 24.0 * floorf(platz / 24.0)
 	var tex := abzeichen_bild("unbekannt" if verborgen else str(e.get("id", "")), not gross)
-	if tex == null and not verborgen and str(e.get("symbol", "")) == "brakk":   # 2.12. (Block Q3): Einblendungen ohne Abzeichen – Brakks Porträt statt des Sterns
+	if tex == null and not verborgen and str(e.get("symbol", "")) == "brakk":   # Einblendungen ohne Abzeichen – Brakks Porträt statt des Sterns
 		tex = load(Werte.NEU + "ui/brakk_frei.png")
 	if tex == null:   # Rückfall: Bausymbol wie bisher
 		if verborgen:

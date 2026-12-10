@@ -3,7 +3,7 @@ extends Node
 ## MG-Stellung (20.11. Paul, Sonde 7; 27.11. Knoten-Umbau Paket B – vorher in main.gd): Das Nest schießt mit seinen
 ## eigenen Werten (Werte.MG_NEST, MG_AUSBAU, MG_SONDER); die Truppe darin ist nur Besatzung. Leuchtspur, Ladeschuss,
 ## Hülsenregen, Railgun, Sperrfeuer, Splittergurt, Ausbau. Regeln unverändert. Kindknoten von main.gd
-## 7.12. (Paul 7.12., S1): im Normalmodus (stoss_an) Feuerstoß und Abkühlen, Besatzung bringt Truppenart und Karte mit.
+## im Normalmodus (stoss_an) Feuerstoß und Abkühlen, Besatzung bringt Truppenart und Karte mit.
 ## (`spiel.mg_stellung`); main leitet mg_werte, mg_reichweite, mg_feuer, mg_huelsen_punkte hierher weiter
 ## (die rufen Einheit, Fabrikmenü und Effekte auf).
 
@@ -25,7 +25,7 @@ var ladung: Dictionary = {}          # Nest -> Spielzeit des letzten Ladeschusse
 var huelsen: Array = []   # [Position, Restzeit, Nest] – Hülsenregen
 
 
-## 7.12. (Paul 7.12., Block S1): Feuerstoß und Abkühlen – nur Normalmodus, Sandbox und Phantom-Verteidigung.
+## Feuerstoß und Abkühlen – nur Normalmodus, Sandbox und Phantom-Verteidigung.
 ## Im Brakk-Mode (auch mit Sonde 7) und im Phantom-Angriff schießt das Nest wie bisher (alter Pfad unten unverändert).
 func stoss_an() -> bool:
 	return Werte.mg_stellung() and not bool(spiel.brakk_modus) and str(spiel.phantom_modus) != "angriff"
@@ -42,7 +42,7 @@ func reichweite(z: Vector2i) -> float:
 	if stoss_an():
 		var e := besatzung(z)
 		if e != null:
-			plus = float(besatzung_mod(e)["reichweite"])   # 7.12. (S1): Scharfschütze, Lafette, Späher, Rückstoßdüse
+			plus = float(besatzung_mod(e)["reichweite"])   # Scharfschütze, Lafette, Späher, Rückstoßdüse
 	return maxf(0.5, float(w["reichweite"]) + plus + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + Werte.mod("truppen_reichweite"))
 
 
@@ -411,7 +411,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	if not is_instance_valid(ziel):
 		return 0.0
 	if stoss_an():
-		return _feuer_stoss(e, ziel, z)   # 7.12. (S1)
+		return _feuer_stoss(e, ziel, z)
 	var w := werte(z)
 	var sonder := str(w["sonder"])
 	var g_ziel: Gegner = ziel as Gegner
@@ -428,7 +428,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	var schaden := float(w["schaden"]) * Werte.mod_faktor("truppen_schaden")
 	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten), e.position)
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
-		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # 2.12. (BE2): mit Aufblitzen vorher
+		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # mit Aufblitzen vorher
 		return pause
 	_treffe(e, ziel, z, w, schaden, farbe, von, true)
 	return pause
@@ -600,7 +600,7 @@ func werte_auf(z: Vector2i, wahl: String) -> bool:
 	if stufe >= 3:
 		return false
 	var alt: Array = karte.mg_wahl.get(z, [])
-	var moeglich: Dictionary = Werte.mg_ausbau(stufe, stoss_an()) if stufe < 2 else Werte.mg_sonder_wahl(alt, stoss_an())   # 7.12. (S1): gleiche Schlüssel, Texte je Modus
+	var moeglich: Dictionary = Werte.mg_ausbau(stufe, stoss_an()) if stufe < 2 else Werte.mg_sonder_wahl(alt, stoss_an())   # gleiche Schlüssel, Texte je Modus
 	if not moeglich.has(wahl):
 		return false
 	var preis: int = Werte.KOSTEN_MG_STUFE[stufe]

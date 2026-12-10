@@ -1,54 +1,54 @@
 class_name BrakkFortschritt
 extends RefCounted
-## 18.11.: Brakk-Mode – Brakks Fortschritt in einer Partie: Erfahrung und Stufen (1–10), freigeschaltete Fähigkeiten.
+## Brakk-Mode – Brakks Fortschritt in einer Partie: Erfahrung und Stufen (1–10), freigeschaltete Fähigkeiten.
 ## Hängt am Kommandanten (überlebt also einen Fall und das Neuaufbauen der Ego-Sicht).
 
 const STUFE_HOECHST := 10
 const ERFAHRUNG_BIS := [0, 12, 30, 55, 90, 135, 190, 255, 330, 420]   # Gesamterfahrung, ab der Stufe 1..10 gilt
 const XP_KILL := 1
 const XP_WELLE := 10
-const XP_KILL_ANTEIL := 0.5          # 18.11. (Paul): Kills geben nur die halbe Erfahrung (dreimal so viele Gegner)
-const XP_MAL := 1.15                  # 19.11. (Paul): Brakk bekommt 15 % mehr Erfahrung (Kills und Wellen)
-const SCHADEN_START := 1.85            # 19.11. (Paul, Bot-Partien): Brakk ist die Hauptfigur – etwa 26 je Schuss, ein Hund fällt anfangs mit 2 Schüssen (vorher 1,7) …
+const XP_KILL_ANTEIL := 0.5          # Kills geben nur die halbe Erfahrung (dreimal so viele Gegner)
+const XP_MAL := 1.15                  # Brakk bekommt 15 % mehr Erfahrung (Kills und Wellen)
+const SCHADEN_START := 1.85            # Brakk ist die Hauptfigur – etwa 26 je Schuss, ein Hund fällt anfangs mit 2 Schüssen (vorher 1,7) …
 const SCHADEN_JE_STUFE := 0.10        # … und je Stufe 10 % stärker (Platz nach oben für Ringe und Stufen)
 const LEBEN_JE_STUFE := 30.0          # +30 Leben je Stufe über 1
 ## Freischaltungen: Fähigkeit -> Stufe
 const AB := {"tumble": 2, "doppelsprung": 2, "anker": 3, "lanze": 4, "saeule": 6, "ulti": 7, "zeitlupe": 8}
 const NAMEN := {"doppelsprung": "Doppelsprung [2× Leertaste]", "saeule": "Lichtsäule [X]", "zeitlupe": "Zeitlupe [V]", "tumble": "Tumble [Shift]", "anker": "Lichtanker [Q]", "lanze": "Ladestrahl [Rechtsklick]", "ulti": "Klonmaschine [R]"}
-const FREIE_WAELLE := 3               # 18.11. (Paul): so viele Erdwälle bekommt Brakk jede Runde geschenkt; 8.12. (Paul): 5 → 3
-const FREIE_STELLUNGEN := 1           # 19.11. (Paul): … und so viele Stellungen
+const FREIE_WAELLE := 3               # so viele Erdwälle bekommt Brakk jede Runde geschenkt; 8.12. (Paul): 5 → 3
+const FREIE_STELLUNGEN := 1           # … und so viele Stellungen
 const ULTI_KILLS := 30               # so viele eigene Kills lädt die Ulti (Klonmaschine) auf
-## 19.11. (Paul): Brakks Schaden nach Quelle (Werte-Fenster, [Tab], Sieg-Übersicht). Reihenfolge = Anzeige.
+## Brakks Schaden nach Quelle (Werte-Fenster, [Tab], Sieg-Übersicht). Reihenfolge = Anzeige.
 const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "Ladestrahl", "saeule": "Lichtsäule", "ring": "Ringeffekte",
 	"zeitlupe": "Zeitlupe", "klinge": "Ringklinge", "absprung": "Absprung", "sonst": "Sonstiges",
-	## 20.11.: Schritt 6b – Quellen der neuen Anführer (Irrtürmer, Sonde 7 je Waffe)
+	## Quellen der neuen Anführer (Irrtürmer, Sonde 7 je Waffe)
 	"prellbolzen": "Prellbolzen", "fingerstrahl": "Fingerstrahl", "pliplop": "PliPlop", "hack": "Hack", "cockpit": "Cockpit", "verbund": "Verbund",
-	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # 7.12. (B1): statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
-	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag"}   # 8.12.: statt Sondengewehr
-## 20.11.: welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
+	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
+	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag"}   # statt Sondengewehr
+## welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
 	"irrtuermer": ["prellbolzen", "fingerstrahl", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
 	"sonde7": ["mp", "laser_hand", "schild", "schrot", "schildpistole", "schildstoss", "luftschlag", "ring", "sonst"],
 }
-## 7.12. (Block B1): umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
+## umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
 ## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur
 ## neuen Hauptwaffe (MP), die Zielerfassung zum Laser, das Doppel-Lasergewehr zum Schild auf derselben Taste.
-const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit", "sondengewehr": "schildpistole"}   # 8.12.: Sondengewehr → Schild und Pistole   # 7.12. (B3): Aufsatz → Cockpit
+const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit", "sondengewehr": "schildpistole"}   # Sondengewehr → Schild und Pistole   # 7.12. (B3): Aufsatz → Cockpit
 const ZAEHLER_ALT := {"waffe_doppellaser": "schild", "erfassungen": "laser", "aufsatz": "cockpit"}
 const GEMESSEN_SEK := 5.0             # „Schaden der letzten 5 Sekunden“ im Werte-Fenster
-## 19.11. (Paul): Der erste Schuss nach der Rolle (innerhalb „fenster“ Sekunden) ist verstärkt; tötet er einen großen
+## Der erste Schuss nach der Rolle (innerhalb „fenster“ Sekunden) ist verstärkt; tötet er einen großen
 ## Gegner (Werte.GEGNER "gross"), ist die Rolle sofort wieder bereit.
-## 19.11. (Paul): Fällt Brakk, steht er nach so vielen Sekunden (Echtzeit) an der Basis wieder auf – nicht erst zur nächsten Runde.
+## Fällt Brakk, steht er nach so vielen Sekunden (Echtzeit) an der Basis wieder auf – nicht erst zur nächsten Runde.
 const RESPAWN_SEK := 10.0
 const TUMBLE_SCHUSS := {"fenster": 2.0, "mal": 2.0, "mal_gross": 3.0}
-## 22.11. (Paul: „ab Runde 11 clunky“): Hit-Stop beim Kill nur bei großen Gegnern oder Mehrfach-Kills (ab „mehrfach“ Kills mit
+## Vorgabe Paul: „ab Runde 11 clunky“ – Hit-Stop beim Kill nur bei großen Gegnern oder Mehrfach-Kills (ab „mehrfach“ Kills mit
 ## einem Treffer) und höchstens alle „abstand“ Sekunden – vorher fror jeder Kill das Spiel 70 ms ein, bei 50+ Gegnern ständig.
 const HITSTOP := {"abstand": 0.5, "mehrfach": 2}
-## 19.11. (Paul): Ladestrahl fürs späte Spiel – zusätzlich zum Schaden nimmt sie jedem Getroffenen diesen Anteil seines
+## Ladestrahl fürs späte Spiel – zusätzlich zum Schaden nimmt sie jedem Getroffenen diesen Anteil seines
 ## maximalen Lebens (große Gegner weniger). Ohne Ringeffekte.
 const LANZE_ANTEIL := {"normal": 0.10, "gross": 0.05}
-## 19.11. (Paul): Zeitlupe [V] – Zusatz je aktivem Ring (beim Auslösen festgelegt). Felder in Feldern, Zeiten in Sekunden.
+## Zeitlupe [V] – Zusatz je aktivem Ring (beim Auslösen festgelegt). Felder in Feldern, Zeiten in Sekunden.
 const ZEITLUPE_RING := {
 	"bollwerk": {"radius": 6.0, "schild": 0.30, "sek": 10.0},          # danach: Schild für Truppen im Umkreis (Anteil ihres Lebens)
 	"plasmagel": {"radius": 8.0, "heilung": 0.08},                     # währenddessen: Truppen heilen je Sekunde (Anteil des Lebens)
@@ -64,12 +64,12 @@ const ZEITLUPE_RING := {
 
 static func gross(g: Gegner) -> bool:
 	return bool(g.daten.get("gross", false))
-## 18.11. (Paul): Ringe für die linke Hand – am Lichtterminal der Basis gekauft und ausgebaut (Budget).
+## Ringe für die linke Hand – am Lichtterminal der Basis gekauft und ausgebaut (Budget).
 ##   Ringfeld ([C] in der Bauphase): Fabriken darin bauen die Truppe des Rings auf seiner Stufe
 ##   (Stufe 1: spezialisiert, 2: Wertepaket, 3: die Fähigkeit). Im Kampf liegen die Felder fest.
 ##   Aktiver Ring (Mausrad, jederzeit): gibt Brakks Pistolen seinen Effekt – immer nur einer.
 ## Farben = Abzeichen der Fähigkeit.
-## 19.11. (Paul): `brakk_stufen` – was der Ring Brakk auf Ringstufe 1 / 2 / 3 gibt (Stufe 3 = früherer Vollwert).
+## `brakk_stufen` – was der Ring Brakk auf Ringstufe 1 / 2 / 3 gibt (Stufe 3 = früherer Vollwert).
 ## Ring und Feld passen zusammen: der Ring gibt Brakk dieselbe Wirkung, die das Feld als Truppe baut.
 const RINGE := {
 	"durchschuss": {"saeule_kurz": "5er-Linie", "name": "Durchschlagring", "truppe": "scharfschuetze", "saeule": "Linie über 5 Felder in Blickrichtung (Linksklick halten und Maus bewegen dreht sie)", "brakk_stufen": [
@@ -80,8 +80,8 @@ const RINGE := {
 		{"schaden": 1.2, "text": "+20 % Schaden"},
 		{"schaden": 1.3, "text": "+30 % Schaden"},
 		{"schaden": 1.4, "text": "+40 % Schaden"}]},
-	"markierung": {"saeule_kurz": "markiert 6 s", "name": "Zielring", "truppe": "scharfschuetze", "saeule": "Einschlag – alles Getroffene ist 6 s markiert (Bonus der Ringstufe)", "brakk_stufen": [   # 19.11. (Paul): neu
-		# 7.12. (Paul): "selbst" – Brakks eigene Pistolentreffer auf von ihm Markierte (nicht Säule/Ladestrahl, nicht in der Zeitlupe)
+	"markierung": {"saeule_kurz": "markiert 6 s", "name": "Zielring", "truppe": "scharfschuetze", "saeule": "Einschlag – alles Getroffene ist 6 s markiert (Bonus der Ringstufe)", "brakk_stufen": [   # neu
+		# "selbst" – Brakks eigene Pistolentreffer auf von ihm Markierte (nicht Säule/Ladestrahl, nicht in der Zeitlupe)
 		{"mark_bonus": 1.15, "mark_sek": 3.0, "selbst": 1.10, "text": "markiert 3 s: andere +15 %, deine Treffer +10 %"},
 		{"mark_bonus": 1.25, "mark_sek": 3.0, "selbst": 1.15, "text": "markiert 3 s: andere +25 %, deine Treffer +15 %"},
 		{"mark_bonus": 1.35, "mark_sek": 3.0, "selbst": 1.20, "text": "markiert 3 s: andere +35 %, deine Treffer +20 %"}]},
@@ -93,8 +93,8 @@ const RINGE := {
 		{"anlauf": 1.3, "text": "Dauerfeuer läuft an bis 1,3×"},
 		{"anlauf": 1.45, "text": "Dauerfeuer läuft an bis 1,45×"},
 		{"anlauf": 1.6, "text": "Dauerfeuer läuft an bis 1,6×"}]},
-	"bollwerk": {"saeule_kurz": "Lichtkuppel", "name": "Wallring", "truppe": "technogunner", "saeule": "Einschlag und eine Lichtkuppel (2 Felder, 3 / 4 / 5 s): darin nimmt Brakk 40 % weniger Schaden", "brakk_stufen": [   # 19.11. (Paul): neu
-		# 7.12. (Paul): kuppel_sek – Lichtkuppel der Säule (BrakkWall); Stufe 3 notschild – unter 30 % Leben 2 s kein Schaden, 45 s Abklingzeit
+	"bollwerk": {"saeule_kurz": "Lichtkuppel", "name": "Wallring", "truppe": "technogunner", "saeule": "Einschlag und eine Lichtkuppel (2 Felder, 3 / 4 / 5 s): darin nimmt Brakk 40 % weniger Schaden", "brakk_stufen": [   # neu
+		# kuppel_sek – Lichtkuppel der Säule (BrakkWall); Stufe 3 notschild – unter 30 % Leben 2 s kein Schaden, 45 s Abklingzeit
 		{"schutz": 0.10, "kuppel_sek": 3.0, "text": "10 % weniger Schaden · Säule: Lichtkuppel 3 s"},
 		{"schutz": 0.15, "kuppel_sek": 4.0, "text": "15 % weniger Schaden · Säule: Lichtkuppel 4 s"},
 		{"schutz": 0.20, "kuppel_sek": 5.0, "notschild": true, "text": "20 % weniger Schaden · Kuppel 5 s · Notschild unter 30 %"}]},
@@ -103,7 +103,7 @@ const RINGE := {
 		{"spruenge": 1, "sprung_anteil": 0.6, "text": "1 Sprung mit 60 % Schaden"},
 		{"spruenge": 2, "sprung_anteil": 0.6, "text": "2 Sprünge mit 60 % Schaden"}]},
 	"brandfeld": {"saeule_kurz": "+ Brandfeld", "name": "Brandring", "truppe": "plasmawerfer", "saeule": "Einschlag und ein Brandfeld (30 % größer als der Einschlag)", "brakk_stufen": [
-		# 7.12. (Paul): jeder N-te Pistolentreffer (auch Durchschlag) legt am Ziel ein Brandfeld, brand_anteil des Treffers je Sekunde
+		# jeder N-te Pistolentreffer (auch Durchschlag) legt am Ziel ein Brandfeld, brand_anteil des Treffers je Sekunde
 		# (BrakkBrand: höchstens 2 je Ziel, 12 insgesamt); Stufe 3: Brennende werden nicht geheilt
 		{"brand_jeder": 4, "brand_anteil": 0.20, "text": "jeder 4. Treffer setzt in Brand · 20 %/s"},
 		{"brand_jeder": 3, "brand_anteil": 0.20, "text": "jeder 3. Treffer setzt in Brand · 20 %/s"},
@@ -116,7 +116,7 @@ const RINGE := {
 const RING_PREISE := [175, 300, 450]   # Kauf (Stufe 1), Stufe 2, Stufe 3 – 19.11. (Paul): vorher 200 / 250 / 500
 const RING_ZURUECK := 0.75           # Verkaufen: so viel vom Bezahlten zurück (in derselben Bauphase gekauft: alles)
 const FINGER_AB := [1, 3, 5, 7, 9]    # ab diesen Stufen ist je ein Finger mehr frei
-const FELD_GROESSE := 2               # 19.11. (Paul): Ringfeld = festes 2×2-Felder-Rechteck (höchstens 4 Fabriken), für alle Ringe gleich
+const FELD_GROESSE := 2               # Ringfeld = festes 2×2-Felder-Rechteck (höchstens 4 Fabriken), für alle Ringe gleich
 const WECHSEL_SEK := 0.6               # Ring wechseln: so lange schüttelt Brakk die Hand, erst dann wirkt der neue Ring
 
 var erfahrung := 0
@@ -135,23 +135,23 @@ var _gekauft_in := {}                  # Ring -> Runde des Kaufs (volle Erstattu
 var felder := {}                       # Ring -> linke obere Zelle seines 2×2-Felds (Vector2i), in der Bauphase gesetzt
 var gewaehlt := 0                      # Index des aktiven Rings (Mausrad)
 var wechsel_rest := 0.0                # Ring wird gerade gewechselt: so lange wirkt keiner
-var schaden_quellen := {}               # 19.11.: Quelle -> Schaden über die Partie
-var schaden_runden := {}               # 19.11.: "Runde" -> {Quelle -> Schaden}
-var kills_runden := {}                 # 19.11.: "Runde" -> eigene Kills
+var schaden_quellen := {}               # Quelle -> Schaden über die Partie
+var schaden_runden := {}               # "Runde" -> {Quelle -> Schaden}
+var kills_runden := {}                 # "Runde" -> eigene Kills
 var _gemessen: Array = []              # [Zeit ms, Schaden] der letzten GEMESSEN_SEK
-var anfuehrer := "brakk"               # 20.11.: wer im Brakk-Mode spielt (Werte.ANFUEHRER_EGO)
+var anfuehrer := "brakk"               # wer im Brakk-Mode spielt (Werte.ANFUEHRER_EGO)
 
 
-var alle_frei := false                # 20.11. (Schritt 5b): Szenario gibt alle Fähigkeiten frei (unabhängig von der Stufe)
-var stufen_fest := false              # 20.11. (Schritt 5b): Szenario ohne Stufenaufstieg (keine Erfahrung)
+var alle_frei := false                # Szenario gibt alle Fähigkeiten frei (unabhängig von der Stufe)
+var stufen_fest := false              # Szenario ohne Stufenaufstieg (keine Erfahrung)
 
 
 func _init(brakk: Kommandant) -> void:
 	anfuehrer = Werte.anfuehrer if Werte.ego_hat(Werte.anfuehrer) else "brakk"
-	basis_leben = brakk.max_leben * float(Werte.ego_af("leben"))   # 20.11.: Leben je Anführer (Brakk 1,0)
+	basis_leben = brakk.max_leben * float(Werte.ego_af("leben"))   # Leben je Anführer (Brakk 1,0)
 	brakk.max_leben = basis_leben
 	brakk.leben = minf(brakk.leben, basis_leben)
-	# 20.11. (Schritt 5b): Startstufe und Stufenregel aus dem Regelpaket der Karte (Belagert: Stufe 5, alles frei, keine Stufen)
+	# Startstufe und Stufenregel aus dem Regelpaket der Karte (Belagert: Stufe 5, alles frei, keine Stufen)
 	var r: Dictionary = Werte.KARTE_REGELN
 	alle_frei = bool(r.get("brakk_alle_faehigkeiten", false))
 	stufen_fest = not bool(r.get("brakk_stufen", true))
@@ -166,11 +166,11 @@ func _init(brakk: Kommandant) -> void:
 ## Ab der Stufe in ab_tabelle (nicht genannt = von Anfang an).
 func frei(was: String) -> bool:
 	if alle_frei:
-		return true   # 20.11. (Schritt 5b): Szenario gibt alle Fähigkeiten frei (Nachtrag: für jeden Anführer)
-	return stufe >= int(ab_tabelle(anfuehrer).get(was, 1))   # 20.11. (Nachtrag): jeder Anführer über seine Stufen
+		return true   # Szenario gibt alle Fähigkeiten frei (Nachtrag: für jeden Anführer)
+	return stufe >= int(ab_tabelle(anfuehrer).get(was, 1))   # jeder Anführer über seine Stufen
 
 
-## 20.11. (Nachtrag): Freischaltstufen je Anführer – Brakk AB, sonst Werte.ANFUEHRER_EGO[…]["ab"].
+## Freischaltstufen je Anführer – Brakk AB, sonst Werte.ANFUEHRER_EGO[…]["ab"].
 static func ab_tabelle(af: String) -> Dictionary:
 	if af == "brakk" or not Werte.ANFUEHRER_EGO.has(af):
 		return AB
@@ -188,12 +188,12 @@ static func faehigkeit_name(af: String, was: String) -> String:
 	return str(Werte.EGO_AKTIONEN.get(was, was)) + (" [%s]" % taste if taste != "" else "")
 
 
-## 20.11.: Quellen, die für diesen Anführer gezeigt werden.
+## Quellen, die für diesen Anführer gezeigt werden.
 static func quellen(af: String) -> Array:
 	return QUELLEN_JE.get(af, QUELLEN_JE["brakk"])
 
 
-## 7.12. (Block B1): Schlüssel nach `alt` umbenennen (Werte zusammengezählt); Brakks Schlüssel bleiben, wie sie sind.
+## Schlüssel nach `alt` umbenennen (Werte zusammengezählt); Brakks Schlüssel bleiben, wie sie sind.
 static func umbenannt(d: Dictionary, alt: Dictionary = QUELLE_ALT) -> Dictionary:
 	var aus := {}
 	for k: Variant in d:
@@ -222,8 +222,8 @@ func anteil() -> float:
 ## Erfahrung dazu; steigt Brakk auf, wächst sein Leben (und er wird um den Zuwachs geheilt). Gibt die Zahl der Aufstiege zurück.
 func gib(xp: int, brakk: Kommandant) -> int:
 	if stufen_fest:
-		return 0   # 20.11.: Szenario ohne Stufen
-	# 19.11. (Paul): +15 % Erfahrung (Bruchteile werden gesammelt)
+		return 0   # Szenario ohne Stufen
+	# +15 % Erfahrung (Bruchteile werden gesammelt)
 	var roh := float(xp) * XP_MAL + _xp_rest
 	var ganz := floori(roh)
 	_xp_rest = roh - float(ganz)
@@ -234,7 +234,7 @@ func gib(xp: int, brakk: Kommandant) -> int:
 		auf += 1
 	if auf > 0:
 		neu_frei.clear()
-		var ab := ab_tabelle(anfuehrer)   # 20.11. (Nachtrag): Freischaltungen für jeden Anführer
+		var ab := ab_tabelle(anfuehrer)   # Freischaltungen für jeden Anführer
 		for k: String in ab:
 			if int(ab[k]) > stufe - auf and int(ab[k]) <= stufe:
 				neu_frei.append(k)
@@ -283,7 +283,7 @@ func ulti_rest(welle: int) -> float:
 ## Freie Finger (Ringplätze) auf der aktuellen Stufe.
 func finger() -> int:
 	if anfuehrer == "irrtuermer":
-		return SATZ_MAX   # 20.11. (Nachtrag): Satz des Helden
+		return SATZ_MAX   # Satz des Helden
 	var n := 0
 	for ab: int in FINGER_AB:
 		if stufe >= ab:
@@ -296,7 +296,7 @@ func hat(ring: String) -> bool:
 
 
 func ring_stufe(ring: String) -> int:
-	if irr():   # 20.11. (Nachtrag): höchste Stufe dieses Rings im Held-Satz (für das Feld)
+	if irr():   # höchste Stufe dieses Rings im Held-Satz (für das Feld)
 		var best := 0
 		for i in ringe.size():
 			if ringe[i] == ring:
@@ -315,7 +315,7 @@ func aktiv() -> String:
 ## Kaufen (Stufe 1) oder die nächste Stufe: "" = geklappt, sonst der Grund.
 func kaufe(ring: String, spiel: Node) -> String:
 	if irr():
-		return kaufe_in("held", ring, spiel)   # 20.11. (Nachtrag): Irrtürmer – neuer Ring in den Held-Satz
+		return kaufe_in("held", ring, spiel)   # Irrtürmer – neuer Ring in den Held-Satz
 	var st := ring_stufe(ring)
 	if st >= RING_PREISE.size():
 		return "Der Ring ist schon auf Stufe 3."
@@ -330,11 +330,11 @@ func kaufe(ring: String, spiel: Node) -> String:
 		_gekauft_in[ring] = int(spiel.welle)
 	ring_stufen[ring] = st + 1
 	_bezahlt[ring] = int(_bezahlt.get(ring, 0)) + preis
-	protokoll.ring("kauf" if st == 0 else "stufe", ring, {"stufe": st + 1, "preis": preis})   # 23.11.
+	protokoll.ring("kauf" if st == 0 else "stufe", ring, {"stufe": st + 1, "preis": preis})
 	return ""
 
 
-## 26.11. (Paul): Geschenkte Stufe vom Herausforderer – auch sie bringt beim Verkaufen kein Gold (zurück kommt nur
+## Geschenkte Stufe vom Herausforderer – auch sie bringt beim Verkaufen kein Gold (zurück kommt nur
 ## selbst Bezahltes).
 func schenke_stufe(ring: String, spiel: Node) -> String:
 	if ring_stufe(ring) <= 0:
@@ -346,7 +346,7 @@ func schenke_stufe(ring: String, spiel: Node) -> String:
 	return ""
 
 
-## 25.11. (Paul): Geschenkter neuer Ring (Befehl 24: Beute aus einer Fabrik). Er kostet nichts und bringt beim Verkaufen
+## Geschenkter neuer Ring (Befehl 24: Beute aus einer Fabrik). Er kostet nichts und bringt beim Verkaufen
 ## kein Gold; wer ihn aufwertet, bekommt nur die selbst bezahlten Stufen zurück. "" = geklappt, sonst der Grund.
 func schenke(ring: String, spiel: Node) -> String:
 	if ring_stufe(ring) > 0:
@@ -371,8 +371,8 @@ func verkaufe(ring: String, spiel: Node) -> void:
 		return
 	var zurueck := erstattung(ring, int(spiel.welle))
 	spiel.budget += zurueck
-	protokoll.ring("verkauf", ring, {"stufe": ring_stufe(ring), "erstattung": zurueck})   # 23.11.
-	while ringe.has(ring):   # 20.11.: der Irrtürmer verkauft je Satz und Stelle (verkaufe_in)
+	protokoll.ring("verkauf", ring, {"stufe": ring_stufe(ring), "erstattung": zurueck})
+	while ringe.has(ring):   # der Irrtürmer verkauft je Satz und Stelle (verkaufe_in)
 		ringe.erase(ring)
 	ring_stufen.erase(ring)
 	_bezahlt.erase(ring)
@@ -385,7 +385,7 @@ func verkaufe(ring: String, spiel: Node) -> void:
 func setze_feld(ring: String, ecke: Vector2i) -> void:
 	felder.erase(ring)
 	felder[ring] = ecke
-	protokoll.ring("feld", ring, {"x": ecke.x, "y": ecke.y})   # 23.11.
+	protokoll.ring("feld", ring, {"x": ecke.x, "y": ecke.y})
 
 
 ## Liegt die Zelle `z` im 2×2-Feld mit der linken oberen Zelle `ecke`?
@@ -393,20 +393,20 @@ static func im_feld(z: Vector2i, ecke: Vector2i) -> bool:
 	return z.x >= ecke.x and z.x < ecke.x + FELD_GROESSE and z.y >= ecke.y and z.y < ecke.y + FELD_GROESSE
 
 
-## 19.11. (Paul): Ringe stapeln – für Brakks Schüsse (Autoattacke) wirken ALLE getragenen Ringe zugleich, jeder auf seiner
+## Ringe stapeln – für Brakks Schüsse (Autoattacke) wirken ALLE getragenen Ringe zugleich, jeder auf seiner
 ## Stufe (Tabelle `brakk_stufen` in RINGE). Jeder Wert gehört genau einem Ring; `std`, wenn keiner ihn hat.
 func brakk_wert(schluessel: String, std: Variant) -> Variant:
 	if irr():
-		return satz_wert("held", schluessel, std)   # 20.11. (Nachtrag): alle Ringe des Held-Satzes, mehrfache addiert
+		return satz_wert("held", schluessel, std)   # alle Ringe des Held-Satzes, mehrfache addiert
 	for r: String in ringe:
 		var st := clampi(ring_stufe(r), 1, 3)
 		var d: Dictionary = RINGE[r]["brakk_stufen"][st - 1]
 		if d.has(schluessel):
-			return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r))   # 9.12.: Familienbonus
+			return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r))   # Familienbonus
 	return std
 
 
-## 9.12. (Paul: Ringvorschlag 2c): Familienbonus – die Stufenwirkung um `mal` stärker. Faktoren um 1 (Schaden, Bonus,
+## Familienbonus – die Stufenwirkung um `mal` stärker. Faktoren um 1 (Schaden, Bonus,
 ## Anlauf) wachsen um ihren Anteil über 1, Takt wird entsprechend kürzer, Sekunden und Anteile wachsen, Anteile der
 ## Durchschüsse höchstens 1; Zahlen (Sprünge, jeder N-te) und Schalter bleiben.
 static func verstaerkt(schluessel: String, wert: Variant, mal: float) -> Variant:
@@ -432,9 +432,9 @@ func brakk_wert_aktiv(schluessel: String, std: Variant) -> Variant:
 	var r := aktiv()
 	if r == "":
 		return std
-	var st := clampi(satz_aktiv_stufe("held") if irr() else ring_stufe(r), 1, 3)   # 20.11. (Nachtrag): Irrtürmer – Stufe dieser Kopie
+	var st := clampi(satz_aktiv_stufe("held") if irr() else ring_stufe(r), 1, 3)   # Irrtürmer – Stufe dieser Kopie
 	var d: Dictionary = RINGE[r]["brakk_stufen"][st - 1]
-	return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r)) if d.has(schluessel) else std   # 9.12.: Familienbonus
+	return verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r)) if d.has(schluessel) else std   # Familienbonus
 
 
 ## Was der Ring Brakk auf Stufe `st` gibt (für das Terminal).
@@ -442,7 +442,7 @@ static func brakk_text(ring: String, st: int) -> String:
 	return str(RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]["text"])
 
 
-## 8.12. (Paul: „bei den Helden nicht über Hitze, sondern Munition und Co“): dieselben Werte, beim Helden beschrieben.
+## Vorgabe Paul: „bei den Helden nicht über Hitze, sondern Munition und Co“ – dieselben Werte, beim Helden beschrieben.
 ## Sonde 7: Taktring macht die MP schneller und lädt schneller nach, Wirbelring lässt das MP-Dauerfeuer anlaufen.
 ## Irrtürmer: Taktring verkürzt Salventakt und -pause, Wirbelring lässt gehaltene Salven schneller aufeinander folgen.
 static func held_text(ring: String, st: int, af: String) -> String:
@@ -474,12 +474,12 @@ func schuss_takt() -> float:
 
 ## Überhitzen (ego_modus.gd): Wirbelring – Schüsse heizen weniger; Taktring – kühlt schneller.
 func hitze_faktor() -> float:
-	# 18.11. (Schießstand): Taktring 0,6, Wirbelring 0,7 – 19.11.: getragen genügt, beide zusammen stapeln
+	# Taktring 0,6, Wirbelring 0,7 – 19.11.: getragen genügt, beide zusammen stapeln
 	return (0.6 if hat("feuerteam") else 1.0) * (0.7 if hat("minigun") else 1.0)
 
 
 func kuehl_faktor() -> float:
-	return 1.8 if hat("feuerteam") else 1.0   # 18.11. (Schießstand): vorher 1,5; 19.11.: getragen genügt
+	return 1.8 if hat("feuerteam") else 1.0   # vorher 1,5; 19.11.: getragen genügt
 
 
 ## Jedes Bild (vom Kommandanten): in der Bauphase bauen Fabriken in einem Ringfeld die Truppe des Rings auf seiner Stufe.
@@ -520,7 +520,7 @@ func wirke(spiel: Node) -> void:
 		k.fabrik_stufe[z] = int(fab["stufe"])
 
 
-## 19.11.: Zwischenstand im Brakk-Mode (Seite am Handy neu geladen) – Stufe, Erfahrung, Ringe mit Stufen und Feldern.
+## Zwischenstand im Brakk-Mode (Seite am Handy neu geladen) – Stufe, Erfahrung, Ringe mit Stufen und Feldern.
 func speichern() -> Dictionary:
 	var f := {}
 	for ring: String in felder:
@@ -528,7 +528,7 @@ func speichern() -> Dictionary:
 		f[ring] = [e.x, e.y]
 	return {"erfahrung": erfahrung, "stufe": stufe, "xp_rest": _xp_rest, "kill_xp": kill_xp, "ulti_ladung": ulti_ladung,
 		"ulti_ab_welle": ulti_ab_welle, "ringe": Array(ringe), "ring_stufen": ring_stufen, "bezahlt": _bezahlt,
-		"gekauft_in": _gekauft_in, "felder": f, "gewaehlt": gewaehlt, "schaden_quellen": schaden_quellen, "schaden_runden": schaden_runden, "kills_runden": kills_runden, "zaehler": zaehler, "saetze": saetze_speichern()}   # 20.11. (Nachtrag): Irrtürmer-Sätze
+		"gekauft_in": _gekauft_in, "felder": f, "gewaehlt": gewaehlt, "schaden_quellen": schaden_quellen, "schaden_runden": schaden_runden, "kills_runden": kills_runden, "zaehler": zaehler, "saetze": saetze_speichern()}   # Irrtürmer-Sätze
 
 
 func lade(d: Dictionary, brakk: Kommandant) -> void:
@@ -558,8 +558,8 @@ func lade(d: Dictionary, brakk: Kommandant) -> void:
 			var e: Array = fe[r]
 			felder[r] = Vector2i(int(e[0]), int(e[1]))
 	gewaehlt = clampi(int(d.get("gewaehlt", 0)), 0, maxi(0, ringe.size() - 1))
-	saetze_laden(d.get("saetze", {}))   # 20.11. (Nachtrag): Irrtürmer – Stufen je Kopie und PliPlop-Satz
-	schaden_quellen = umbenannt(d.get("schaden_quellen", {}))   # 19.11.; 7.12. (B1): alte Schlüssel der Sonde 7
+	saetze_laden(d.get("saetze", {}))   # Irrtürmer – Stufen je Kopie und PliPlop-Satz
+	schaden_quellen = umbenannt(d.get("schaden_quellen", {}))   # alte Schlüssel der Sonde 7
 	schaden_runden = d.get("schaden_runden", {})
 	for r: Variant in schaden_runden:
 		if schaden_runden[r] is Dictionary:
@@ -570,7 +570,7 @@ func lade(d: Dictionary, brakk: Kommandant) -> void:
 	brakk.leben = brakk.max_leben
 
 
-## 19.11.: Ein Treffer Brakks (vom Spiel mit dem tatsächlich abgezogenen Schaden gemeldet).
+## Ein Treffer Brakks (vom Spiel mit dem tatsächlich abgezogenen Schaden gemeldet).
 func zaehle_quelle(quelle: String, menge: float, getoetet: bool, welle: int) -> void:
 	var q := quelle if QUELLEN.has(quelle) else "sonst"
 	schaden_quellen[q] = float(schaden_quellen.get(q, 0.0)) + menge
@@ -603,7 +603,7 @@ func schaden_gesamt() -> float:
 	return s
 
 
-## 19.11.: Was die Zeitlupe mit diesem Ring als aktivem zusätzlich tut – aus ZEITLUPE_RING erzeugt (Übersicht, Terminal).
+## Was die Zeitlupe mit diesem Ring als aktivem zusätzlich tut – aus ZEITLUPE_RING erzeugt (Übersicht, Terminal).
 static func zeitlupe_text(ring: String) -> String:
 	var z: Dictionary = ZEITLUPE_RING.get(ring, {})
 	match ring:
@@ -635,7 +635,7 @@ static func _zahl(v: Variant) -> String:
 
 # ------------------------------------------------------------------ Sieg-Übersicht (19.11.)
 
-## 19.11. (Paul): Titel für den Spielstil – der erste zutreffende gilt. [Titel, Kennzahl, Schwelle, Erklärung].
+## Titel für den Spielstil – der erste zutreffende gilt. [Titel, Kennzahl, Schwelle, Erklärung].
 ## Kennzahlen: faehigkeit_anteil (Lanze, Säule, Zeitlupe, Klinge, Absprung an Brakks Schaden), bewegung_je_runde (Rollen,
 ## Anker, Doppelsprünge je Runde), wall_anteil (Kampfzeit oben auf Wällen), bau_anteil (Truppen und Türme am
 ## Gesamtschaden), brakk_anteil (Brakk am Gesamtschaden).
@@ -647,7 +647,7 @@ const TITEL := [
 	["Frontkämpfer", "brakk_anteil", 0.60, "Brakk selbst machte den meisten Schaden"],
 	["Allrounder", "", 0.0, "von allem etwas"],
 ]
-## 20.11.: Titel-Regeln je Anführer (gleicher Aufbau wie TITEL; die Kennzahlen stehen in sieg_bericht).
+## Titel-Regeln je Anführer (gleicher Aufbau wie TITEL; die Kennzahlen stehen in sieg_bericht).
 ## Zusätzliche Kennzahlen: anteil_<Quelle> (Anteil am eigenen Schaden, Quellen wie QUELLEN), verbund_je_runde,
 ## luft_anteil (Kampfzeit in der Luft).
 const TITEL_JE := {
@@ -661,15 +661,15 @@ const TITEL_JE := {
 		["Allrounder", "", 0.0, "von allem etwas"],
 	],
 	"sonde7": [
-		["Schildwall", "anteil_schildpistole", 0.25, "ein Viertel deines Schadens mit Schild und Pistole"],   # 8.12.: statt „Scharfschützin“ (Sondengewehr)
+		["Schildwall", "anteil_schildpistole", 0.25, "ein Viertel deines Schadens mit Schild und Pistole"],   # statt „Scharfschützin“ (Sondengewehr)
 		["Luftschlägerin", "anteil_luftschlag", 0.25, "ein Viertel deines Schadens aus Luftschlägen"],
 		["Kommandantin", "bau_anteil", 0.60, "Truppen und Türme machten den meisten Schaden"],
 		["Himmelsläuferin", "luft_anteil", 0.35, "mehr als ein Drittel der Kämpfe in der Luft"],
 		["Allrounderin", "", 0.0, "von allem etwas"],
 	],
 }
-var protokoll := BrakkProtokoll.new()  # 23.11.: Run-Protokoll je Runde (brakk_protokoll.gd)
-var zaehler := {}                      # 19.11.: rollen, anker, spruenge, saeulen, lanzen, zeitlupen, wall_sek, kampf_sek
+var protokoll := BrakkProtokoll.new()  # Run-Protokoll je Runde (brakk_protokoll.gd)
+var zaehler := {}                      # rollen, anker, spruenge, saeulen, lanzen, zeitlupen, wall_sek, kampf_sek
 
 
 func zaehle_zeit(was: String, sek: float) -> void:
@@ -701,13 +701,13 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 		"bau_anteil": (truppen + tuerme) / gesamt,
 		"brakk_anteil": brakk / gesamt,
 	}
-	# 20.11.: Kennzahlen der anderen Anführer – Anteil je Quelle am eigenen Schaden, Verbund je Runde, Zeit in der Luft
+	# Kennzahlen der anderen Anführer – Anteil je Quelle am eigenen Schaden, Verbund je Runde, Zeit in der Luft
 	var eigen := maxf(1.0, schaden_gesamt())
 	for q: String in QUELLEN:
 		kennzahlen["anteil_" + q] = float(schaden_quellen.get(q, 0.0)) / eigen
 	kennzahlen["verbund_je_runde"] = float(int(zaehler.get("verbund", 0))) / float(runden)
 	kennzahlen["luft_anteil"] = float(zaehler.get("luft_sek", 0.0)) / maxf(1.0, float(zaehler.get("kampf_sek", 0.0)))
-	var regeln: Array = TITEL_JE.get(anfuehrer, TITEL)   # 20.11.: Titel je Anführer
+	var regeln: Array = TITEL_JE.get(anfuehrer, TITEL)   # Titel je Anführer
 	var titel: Array = regeln[regeln.size() - 1]
 	for t: Array in regeln:
 		if str(t[1]) == "" or float(kennzahlen.get(t[1], 0.0)) >= float(t[2]):
@@ -719,12 +719,12 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 		if int(kills_runden[r]) > beste_kills:
 			beste_kills = int(kills_runden[r])
 			beste_runde = int(r)
-	# 20.11.: Höhepunkte je Anführer (Brakk wie bisher)
+	# Höhepunkte je Anführer (Brakk wie bisher)
 	var hoehepunkte: Array = [["Meiste Kills in einer Runde", "%d (Runde %d)" % [beste_kills, beste_runde] if beste_kills > 0 else "–"]]
 	match anfuehrer:
 		"irrtuermer":
 			hoehepunkte.append(["Verbund-Treffer", str(int(zaehler.get("verbund", 0)))])
-			hoehepunkte.append(["Cockpits", str(int(zaehler.get("cockpit", 0)))])   # 7.12. (B3)
+			hoehepunkte.append(["Cockpits", str(int(zaehler.get("cockpit", 0)))])
 		"sonde7":
 			hoehepunkte.append(["Teleports", str(int(zaehler.get("teleport", 0)))])
 			hoehepunkte.append(["Zeit in der Luft", "%d s" % roundi(float(zaehler.get("luft_sek", 0.0)))])
@@ -746,7 +746,7 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 
 # ------------------------------------------------------------------ Irrtürmer: zwei Ringsätze (20.11., Nachtrag)
 
-## 20.11. (Paul, Nachtrag): Irrtürmer und PliPlop tragen je bis zu SATZ_MAX Ringe – zwei getrennte Sätze. Jeder Ring wird
+## Irrtürmer und PliPlop tragen je bis zu SATZ_MAX Ringe – zwei getrennte Sätze. Jeder Ring wird
 ## einzeln gekauft und ausgebaut (Preise wie bei Brakk, RING_PREISE); derselbe Ring darf mehrfach im Satz stecken, jede
 ## Kopie hat ihre eigene Stufe. Der Held-Satz ist `ringe` (Mausrad wählt den aktiven, [C] setzt dessen Feld wie bei Brakk),
 ## der PliPlop-Satz `pp_ringe` (aktiver Ring = Pfad). Alle Ringe eines Satzes wirken zugleich; mehrfach getragene Werte
@@ -760,7 +760,7 @@ const SATZ_MAX := 4
 ## Schutz höchstens SCHUTZ_MAX.
 const RING_STAPEL := {"schaden": "plus", "takt": "tempo", "mark_bonus": "plus", "mark_sek": "max", "bremse": "summe",
 	"gel_bonus": "plus", "brand_takt": "teilen", "spruenge": "summe", "sprung_anteil": "max", "weitere": "anhaengen",
-	"anlauf": "plus", "schutz": "summe", "selbst": "max", "brand_jeder": "min", "brand_anteil": "max"}   # 7.12. (Ringe): neue Schlüssel
+	"anlauf": "plus", "schutz": "summe", "selbst": "max", "brand_jeder": "min", "brand_anteil": "max"}   # neue Schlüssel
 const SCHUTZ_MAX := 0.6
 var held_st: Array[int] = []           # Stufe je Ring im Held-Satz (gleiche Reihenfolge wie `ringe`)
 var held_bez: Array[int] = []          # bezahlt je Ring
@@ -819,7 +819,7 @@ func kaufe_in(name: String, ring: String, spiel: Node) -> String:
 	(s[1] as Array).append(1)
 	(s[2] as Array).append(preis)
 	(s[3] as Array).append(int(spiel.welle))
-	protokoll.ring("kauf", ring, {"stufe": 1, "preis": preis, "satz": name})   # 23.11.
+	protokoll.ring("kauf", ring, {"stufe": 1, "preis": preis, "satz": name})
 	return ""
 
 
@@ -837,7 +837,7 @@ func baue_aus(name: String, i: int, spiel: Node) -> String:
 	spiel.budget -= preis
 	(s[1] as Array)[i] = st + 1
 	(s[2] as Array)[i] = int((s[2] as Array)[i]) + preis
-	protokoll.ring("stufe", str((s[0] as Array)[i]), {"stufe": st + 1, "preis": preis, "satz": name})   # 23.11.
+	protokoll.ring("stufe", str((s[0] as Array)[i]), {"stufe": st + 1, "preis": preis, "satz": name})
 	return ""
 
 
@@ -854,7 +854,7 @@ func verkaufe_in(name: String, i: int, spiel: Node) -> void:
 	var zurueck := satz_erstattung(name, i, int(spiel.welle))
 	spiel.budget += zurueck
 	var ring := str((s[0] as Array)[i])
-	protokoll.ring("verkauf", ring, {"stufe": int((s[1] as Array)[i]), "erstattung": zurueck, "satz": name})   # 23.11.
+	protokoll.ring("verkauf", ring, {"stufe": int((s[1] as Array)[i]), "erstattung": zurueck, "satz": name})
 	for a: Array in s:
 		a.remove_at(i)
 	if name == "held":
@@ -910,7 +910,7 @@ func satz_wert(name: String, schluessel: String, std: Variant) -> Variant:
 		var r := str((s[0] as Array)[i])
 		var d: Dictionary = RINGE[r]["brakk_stufen"][clampi(int((s[1] as Array)[i]), 1, 3) - 1]
 		if d.has(schluessel):
-			werte.append(verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r, name)))   # 9.12.: Familienbonus
+			werte.append(verstaerkt(schluessel, d[schluessel], RingSynergie.familien_mal(self, r, name)))   # Familienbonus
 	return stapeln(schluessel, werte, std)
 
 
@@ -946,7 +946,7 @@ static func stapeln(schluessel: String, werte: Array, std: Variant) -> Variant:
 			for w: Variant in werte:
 				l.append_array(w as Array)
 			return l
-		"min":   # 7.12. (Ringe): brand_jeder – der häufigste Brand zählt
+		"min":   # brand_jeder – der häufigste Brand zählt
 			var mn: Variant = werte[0]
 			for w: Variant in werte:
 				if float(w) < float(mn):
@@ -959,7 +959,7 @@ static func stapeln(schluessel: String, werte: Array, std: Variant) -> Variant:
 	return mx
 
 
-## 8.12. (Paul): Held im Übungsgelände wechseln – Ringe bleiben (Stufen in die Form des neuen Helden übertragen), das
+## Held im Übungsgelände wechseln – Ringe bleiben (Stufen in die Form des neuen Helden übertragen), das
 ## Leben folgt dem Leben-Faktor des neuen Helden (Anteil bleibt). `faktor_alt` = Werte.ego_af("leben") des alten Helden,
 ## Werte.anfuehrer steht schon auf dem neuen.
 func wechsle_anfuehrer(af: String, brakk: Kommandant, faktor_alt: float) -> void:

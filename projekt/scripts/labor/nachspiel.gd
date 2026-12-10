@@ -102,10 +102,10 @@ func _zug(bot: BotApi, a: Dictionary) -> void:
 			r = bot.aufwerten(z, str(a.get("wahl", "")))
 		"zuweisung":
 			r = bot.zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
-		"turmzuweisung":   # 29.11. Stufen v2: Pfeil auf einen Formturm
+		"turmzuweisung":   # Stufen v2: Pfeil auf einen Formturm
 			var gesetzt: bool = bot.spiel.schalte_turm_zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
 			r = {"ok": gesetzt, "grund": "" if gesetzt else bot.spiel._meldung}
-		"werkstatt":   # 7.12. (Paul 7.12., I2): Truppenturm-Ausbau „Werkstatt-Pilot“
+		"werkstatt":   # Truppenturm-Ausbau „Werkstatt-Pilot“
 			var gekauft: bool = bot.spiel.truppenturm.kaufe_werkstatt(z)
 			r = {"ok": gekauft, "grund": "" if gekauft else bot.spiel._meldung}
 		"ziel":
@@ -115,7 +115,7 @@ func _zug(bot: BotApi, a: Dictionary) -> void:
 		"klon":
 			bot.spiel.stelle_klonmaschine(z)
 			r = {"ok": true, "grund": ""}
-		"figur":   # 7.12. (F1): Fähigkeiten der Figur Sonde 7 / Irrtürmer
+		"figur":   # Fähigkeiten der Figur Sonde 7 / Irrtürmer
 			var k: Kommandant = bot.spiel.kommandant
 			if k != null and k.kit != null and str(a["taste"]) == "pp":
 				r = {"ok": k.kit.stelle_pliplop(Vector2i(int(a["vx"]), int(a["vy"])), z), "grund": "PliPlop nicht umgestellt"}

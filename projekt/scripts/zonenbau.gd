@@ -36,7 +36,7 @@ func start(p_spiel: Node, p_karte: Karte, p_art: String, p_zelle: Vector2i) -> v
 			if Werte.grafik_neu:
 				# Neue Grafik: Myr-Bau als Bild (Pixel ×2 wie die Truppen)
 				var bild := Sprite2D.new()
-				# 16.11.: kupferne Maschinen-Kuppel (128 px) im Stil der Schwarmbauten; in HD-2D größer
+				# kupferne Maschinen-Kuppel (128 px) im Stil der Schwarmbauten; in HD-2D größer
 				bild.texture = load(Werte.NEU + "gebaeude/myr_hq_gross.png")
 				bild.centered = false
 				bild.offset = -Vector2(58, 108)
@@ -51,7 +51,7 @@ func start(p_spiel: Node, p_karte: Karte, p_art: String, p_zelle: Vector2i) -> v
 			_abkling = Werte.SCHLEUDER["abklingzeit"] * 0.5
 			_umzug_in = Werte.SCHLEUDER_UMZUG_SEK
 			_figur(Werte.wurf_figur() if art == "wurf" else Werte.SCHLEUDER)
-			if art == "wurf" and not Werte.grafik_neu:   # 02.12. (O4): neue Grafik hat ein eigenes Blatt
+			if art == "wurf" and not Werte.grafik_neu:   # neue Grafik hat ein eigenes Blatt
 				_sprite.modulate = Werte.WURF_FARBE
 	leben = max_leben
 
@@ -95,7 +95,7 @@ func _physics_process(_takt: float) -> void:
 			if ziel == null:
 				_abkling = 0.5
 				return
-			_abkling = Werte.SCHLEUDER["abklingzeit"] * (0.5 if spiel.brakk_modus else 1.0)   # 18.11. (Paul): Brakk-Mode – doppelt so viele Würfe
+			_abkling = Werte.SCHLEUDER["abklingzeit"] * (0.5 if spiel.brakk_modus else 1.0)   # Brakk-Mode – doppelt so viele Würfe
 			_sprite.angriff(Werte.SCHLEUDER_ABWURF * 2.0)   # Arm holt aus und schlägt vor; der Stein löst sich zur Hälfte
 			get_tree().create_timer(Werte.SCHLEUDER_ABWURF, true, true).timeout.connect(ruck)
 			spiel.wurf(self, ziel)
@@ -109,8 +109,8 @@ func _physics_process(_takt: float) -> void:
 			Ton.am_ort(spiel, "laser", position)
 			spiel.schuss(position + Vector2(20, -24), opfer.position, Color("ff3ad0"))
 			if spiel.brakk_modus and opfer is Kommandant and spiel.brakk_geschosse != null:
-				spiel.brakk_geschosse.strahl_myr(position + Vector2(20, -24), opfer.position)   # 2.12. (BE2): in der Ego-Sicht sichtbar
-			opfer.nimm_fernschaden(Werte.LASER["schaden"])   # 18.11.: Fernschuss (Ruine deckt)
+				spiel.brakk_geschosse.strahl_myr(position + Vector2(20, -24), opfer.position)   # in der Ego-Sicht sichtbar
+			opfer.nimm_fernschaden(Werte.LASER["schaden"])   # Fernschuss (Ruine deckt)
 
 
 ## Auf ein anderes Feld der Zone wechseln: sofort (zwischen den Runden) oder hinfahren (in der Runde).
@@ -195,7 +195,7 @@ func _pruefe_bedroht() -> void:
 	for z: Vector2i in karte.feld:
 		var typ: int = karte.feld[z]
 		var ziel: bool = typ == Karte.FABRIK or typ == Karte.BATTERIE or (typ == Karte.WALL and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG)
-		var w2: float = weite + (spiel.elitewellen.schleuder_fabrik_plus() * Werte.ZELLE if typ == Karte.FABRIK else 0.0)   # 9.12. (E2)
+		var w2: float = weite + (spiel.elitewellen.schleuder_fabrik_plus() * Werte.ZELLE if typ == Karte.FABRIK else 0.0)
 		if ziel and position.distance_to(karte.mitte(z)) <= w2 and not karte.in_kuppel(karte.mitte(z)):
 			bedroht.append(z)
 	bedroht_vorschau = false
@@ -222,7 +222,7 @@ func _male_reichweite(farbe: Color) -> void:
 		draw_arc(Vector2.ZERO, r + 16.0, w, w + 0.12, 4, Color(f, 0.8), 7.0)
 	var plus: float = spiel.elitewellen.schleuder_fabrik_plus() * Werte.ZELLE
 	if plus > 0.0:
-		# 9.12. (E2): Sprenger-Akt – größere Reichweite auf Fabriken: gestrichelter zweiter Ring mit Fabrik-Zeichen
+		# Sprenger-Akt – größere Reichweite auf Fabriken: gestrichelter zweiter Ring mit Fabrik-Zeichen
 		for i in 48:
 			var w2 := TAU * i / 48.0 - _zeit * 0.2
 			draw_arc(Vector2.ZERO, r + plus, w2, w2 + 0.07, 4, Color(1.0, 0.55, 0.2, 0.75 + 0.25 * puls), 4.0)

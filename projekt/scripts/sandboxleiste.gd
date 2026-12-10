@@ -27,7 +27,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	_maus = get_local_mouse_position()
-	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 3) * ZEILE + 63.0 + 26.0   # 8.12.: + Anführer; 9.12.: + Elite
+	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 3) * ZEILE + 63.0 + 26.0   # + Anführer; 9.12.: + Elite
 	size = Vector2(W, h)
 	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA, 36.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
 	queue_redraw()
@@ -74,7 +74,7 @@ func _draw() -> void:
 	y += 3.0
 	_zeile(y, "", "Truppen je Fabrik", str(spiel.truppen_limit(Karte.KEINE)), false, func(d: int): spiel.sandbox_truppen = clampi(spiel.sandbox_truppen + _schritt(d), -2, 9))
 	y += ZEILE + 3.0
-	# 9.12. (Paul): Elitewellen – Akt-Typ und Form (V1–V3, Boss) für die nächste Welle; der Boss kommt mit
+	# Elitewellen – Akt-Typ und Form (V1–V3, Boss) für die nächste Welle; der Boss kommt mit
 	_zeile(y, "", "Elite: " + spiel.elitewellen.sandbox_text(), "", spiel.elitewellen.sandbox_typ != "", func(d: int): spiel.elitewellen.sandbox_weiter(d))
 	y += ZEILE + 3.0
 	# Basis
@@ -101,7 +101,7 @@ func _draw() -> void:
 	_chip(wr, "Welle wie im Spiel", spiel.sandbox_gegner.is_empty())
 	_knoepfe.append([wr, func(): spiel.sandbox_gegner = {}])
 	y += 15.0
-	# 8.12. (Paul): Anführer wechseln (Perks sofort; die Figur auf dem Feld wird ausgetauscht)
+	# Anführer wechseln (Perks sofort; die Figur auf dem Feld wird ausgetauscht)
 	self.draw_rect(Rect2(6, y - 2.0, W - 12.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	Stil.schreibe(self, Vector2(8, y + 4.0), "Anführer", Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
 	y += 9.0

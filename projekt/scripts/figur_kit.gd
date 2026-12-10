@@ -1,6 +1,6 @@
 class_name FigurKit
 extends RefCounted
-## 7.12. (Paul 7.12., Block F1): Fähigkeiten einer Figur auf Slot [8] außer Brakk (Normalmodus, Sandbox, Phantom-
+## Fähigkeiten einer Figur auf Slot [8] außer Brakk (Normalmodus, Sandbox, Phantom-
 ## Verteidigung). Der Kommandant bleibt die Basis (Steuern, Posten, Zurückkehren, Fallen und Aufstehen); er fragt das Kit
 ## nach der Normalwaffe und nach Q/E/R. Brakk hat kein Kit – bei ihm läuft alles wie bisher.
 ## Kits: FigurSonde (scripts/figur_sonde.gd), FigurIrrtuermer (scripts/figur_irrtuermer.gd). Werte: Werte.FIGUREN.

@@ -1,6 +1,6 @@
 class_name KuppelWaben
 extends RefCounted
-## 1.12. (Block E4): Schildkuppel des Generators in der neuen Grafik – Kuppel mit Sechseck-Waben (Pixelraster, Palette
+## Schildkuppel des Generators in der neuen Grafik – Kuppel mit Sechseck-Waben (Pixelraster, Palette
 ## aus STIL.md), Treffer lassen nur die getroffene Wabe flackern und schicken eine kleine Welle vom Trefferpunkt aus,
 ## beim Bruch zerfallen die Waben nach außen (0,4 s). 2D-Fassung; Block F baut daraus den Shader für HD-2D/Ego.
 ## Gehört zu karte.gd (`karte.waben`), die Kuppeln selbst (`karte.kuppeln`) und ihre Regeln bleiben dort.

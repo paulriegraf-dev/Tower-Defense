@@ -1,6 +1,6 @@
 class_name BrakkGeschosse
 extends Node
-## 20.11.: Schritt 6c – Ausweichen im Brakk-Mode (Classic und Rogue).
+## Ausweichen im Brakk-Mode (Classic und Rogue).
 ## Schüsse auf Brakk fliegen hier als echte Geschosse mit Tempo, Richtung und Trefferbereich; Brakks Trefferbereich ist
 ## der Rumpf (Werte.BRAKK_RUMPF). Verfehlt ein Geschoss, fliegt es weiter und schlägt in der nächsten Mauer oder am Ende
 ## seiner Bahn sichtbar ein. Ohne Flugzeit wird telegrafiert: Scharfschütze mit rotem Zielstrahl, Geschütz- und
@@ -23,8 +23,8 @@ var geschosse: Array = []      # fliegende Geschosse (Dictionary)
 var zielstrahlen: Array = []   # Scharfschützen, die gerade zielen
 var gluehen: Array = []        # Türme, die gerade aufglühen
 var braende: Array = []        # Brandflächen des Plasmas: {"mitte", "r", "rest", "dps", "quelle"}
-var wuerfe: Array = []         # 22.11. (Nemesis Teil 3): Würfe auf eine Stelle (Sperrbrand, Ausräuchern)
-var spaeter_liste: Array = []  # 22.11. (Nemesis Teil 4): {"t", "was": Callable} – verzögerte Schüsse (Doppelblitz)
+var wuerfe: Array = []         # Würfe auf eine Stelle (Sperrbrand, Ausräuchern)
+var spaeter_liste: Array = []  # {"t", "was": Callable} – verzögerte Schüsse (Doppelblitz)
 var treffer_von := Vector2.INF # woher der letzte Treffer kam (für den Randblitz der Ego-Sicht) …
 var treffer_ms := -100000      # … und wann (ms)
 var abgefeuert := 0            # Zähler für den Test
@@ -34,7 +34,7 @@ var verglueht := 0               # J-3: Prüfung – so viele Geschosse sind am 
 
 var _knoten: Array = []        # 3D-Bilder: [Node3D, Restzeit, Dauer, Art]
 var _mat: StandardMaterial3D = null
-var bild: BrakkGeschossbild     # 2.12. (BE2): Köpfe, Aufblitzen, Einschläge (Teil-Datei)
+var bild: BrakkGeschossbild     # Köpfe, Aufblitzen, Einschläge (Teil-Datei)
 var _stein_schatten: Array = [] # BE2: Bodenschatten der Schleudersteine, die auf Brakk fliegen (wiederverwendet)
 const VORBLITZ_SEK := 0.25      # BE2 (Paul 2.12.): Sphäre und Technogunner blitzen so lange vor dem Schuss auf
 const SCHATTEN_MAX := 8         # BE2: Bodenschatten unter Würfen und Plasmabällen gleichzeitig
@@ -79,18 +79,18 @@ func ist_brakk(ziel: Variant) -> bool:
 
 # ------------------------------------------------------------------ Abfeuern
 
-## 20.11. (Paul): In Befehl 24 fliegen Laser und Battlesphären-Schüsse langsamer (Regelpaket geschoss_tempo), damit man
+## In Befehl 24 fliegen Laser und Battlesphären-Schüsse langsamer (Regelpaket geschoss_tempo), damit man
 ## gegen viele Schützen zugleich noch reagieren kann. Plasma bleibt (ist schon gut lesbar). Classic unverändert.
 func _tempo_mal(art: String) -> float:
-	if spiel == null or spiel.order24 == null or art == "plasma" or art.begins_with("hf_"):   # 26.11.: Herausforderer – feste Flugzeiten
+	if spiel == null or spiel.order24 == null or art == "plasma" or art.begins_with("hf_"):   # Herausforderer – feste Flugzeiten
 		return 1.0
 	return spiel.order24.wf("geschoss_tempo") / 100.0
 
 
 ## Fliegendes Geschoss (`art`: laser, sph, plasma) von `von` (Mündungshöhe `von_h` in Feldern) auf Brakk.
 ## `typ` bestimmt den Schadensfaktor (Werte.BRAKK_AUSWEICH_SCHADEN), `quelle` die Schadensquelle (Statistik).
-## 22.11.: `genau` – Anteil der Streuung (Nemesis: Eliten treffen sicherer), sonst 1.
-## 22.11. (Nemesis Teil 3): `punkt` – auf diese Stelle statt auf Brakk (Unterdrückungsfeuer im Kegel; ohne Vorhalt und Streuung).
+## `genau` – Anteil der Streuung (Nemesis: Eliten treffen sicherer), sonst 1.
+## `punkt` – auf diese Stelle statt auf Brakk (Unterdrückungsfeuer im Kegel; ohne Vorhalt und Streuung).
 func schiesse(art: String, von: Vector2, von_h: float, schaden: float, typ: String, quelle: String, genau: float = 1.0, punkt: Vector2 = Vector2.INF) -> void:
 	var z := _ziel()
 	if z.is_empty() or _zuflucht_sperrt(von, false):   # E4: Stellungen sehen Brakk in der Zuflucht nicht
@@ -135,7 +135,7 @@ func schiesse(art: String, von: Vector2, von_h: float, schaden: float, typ: Stri
 	geschosse.append(g)
 
 
-## 2.12. (BE2, Paul): Schuss mit Ansage – der Mündungsstern blitzt VORBLITZ_SEK vorher in der Farbe des Besitzers auf,
+## Schuss mit Ansage – der Mündungsstern blitzt VORBLITZ_SEK vorher in der Farbe des Besitzers auf,
 ## dann fliegt das Geschoss (gezielt auf Brakks Stelle beim Abschuss). Battlesphäre (classic) und Technogunner/MG.
 ## `wer` = der Schütze: fällt er in der Ansage, fällt auch der Schuss aus.
 func schiesse_vorblitz(wer: Node, art: String, von: Vector2, von_h: float, schaden: float, typ: String, quelle: String, genau: float = 1.0) -> void:
@@ -157,7 +157,7 @@ func _nach_vorblitz(wer: Variant, art: String, von: Vector2, von_h: float, schad
 	schiesse(art, von, von_h, schaden, typ, quelle, genau)
 
 
-## 2.12. (BE2): Myr-Laserturm (Zonenbau „laser“) trifft Brakk ohne Flugzeit – bisher nur als 2D-Linie am Boden,
+## Myr-Laserturm (Zonenbau „laser“) trifft Brakk ohne Flugzeit – bisher nur als 2D-Linie am Boden,
 ## aus der Ego-Sicht unsichtbar. Jetzt Mündungsstern und ein Kupfer-Strahl mit hellem Kern in 3D (nur Bild).
 func strahl_myr(von: Vector2, nach: Vector2) -> void:
 	if _hd() == null:
@@ -169,7 +169,7 @@ func strahl_myr(von: Vector2, nach: Vector2) -> void:
 	_kern(_balken(a, b, Color("eed7d1"), 0.025, 0.16))
 
 
-## 2.12. (BE2): Leuchtspur (Minigun des Gunner-Bosses) – Linie wie bisher, dazu läuft ein heller Kopf entlang.
+## Leuchtspur (Minigun des Gunner-Bosses) – Linie wie bisher, dazu läuft ein heller Kopf entlang.
 func leuchtspur(a: Vector3, b: Vector3, farbe: Color, dicke: float, dauer: float) -> void:
 	_balken(a, b, farbe, dicke, dauer)
 	if bild != null:
@@ -177,7 +177,7 @@ func leuchtspur(a: Vector3, b: Vector3, farbe: Color, dicke: float, dauer: float
 
 
 ## Scharfschütze: 0,6 s roter Zielstrahl in fester Richtung, dann Hitscan entlang der Linie.
-## 22.11. (Nemesis Teil 3): eigene Ladezeit `sek`, Breite (`breite_mal`), Farbe (Durchschuss hell und dick, Markierung
+## eigene Ladezeit `sek`, Breite (`breite_mal`), Farbe (Durchschuss hell und dick, Markierung
 ## orange) und `bei_treffer` (wird mit dem Trefferpunkt gerufen).
 func scharf(wer: Node2D, von: Vector2, von_h: float, weite: float, schaden: float, quelle: String, sek: float = Werte.BRAKK_SCHARF_ZIEL_SEK,
 		breite_mal: float = 1.0, farbe: Color = Color(1.0, 0.12, 0.1), bei_treffer: Callable = Callable()) -> void:
@@ -194,7 +194,7 @@ func scharf(wer: Node2D, von: Vector2, von_h: float, weite: float, schaden: floa
 		"quelle": quelle, "ziel_h": float(z.get("fuss", 0.0)) + 0.5, "bild": null, "sek": sek, "breite_mal": breite_mal, "farbe": farbe, "bei_treffer": bei_treffer})
 
 
-## 22.11. (Nemesis Teil 3): Wurf auf eine Stelle – Sperrbrand (flach, kurz) und Ausräuchern (hoher Bogen über einen Wall,
+## Wurf auf eine Stelle – Sperrbrand (flach, kurz) und Ausräuchern (hoher Bogen über einen Wall,
 ## langsam, mit Schatten am Boden). Vorwarnkreis für die ganze Flugzeit; beim Aufschlag Schaden im Umkreis (nicht im
 ## Sprung, nicht im Tumble) und ein Brandfeld für `brand_sek`.
 func wurf(von: Vector2, punkt: Vector2, flug: float, radius: float, brand_sek: float, dps: float, schaden: float, quelle: String, hoch: bool, ring_h: float = 0.04) -> void:
@@ -211,14 +211,14 @@ func wurf(von: Vector2, punkt: Vector2, flug: float, radius: float, brand_sek: f
 		spiel.effekte.warnung(punkt, flug * Werte.BRAKK_TEMPO)
 		_ring(_zu3d(punkt, ring_h), radius / Werte.ZELLE, _farbe("plasma"), flug)   # J-1: auf der Krone in Kronenhöhe
 		w["bild"] = _geschoss_bild("plasma", float((Werte.BRAKK_GESCHOSS["plasma"] as Dictionary)["dicke"]) * (1.4 if hoch else 1.0))
-		if w["bild"] != null and (w["bild"] as Node).has_meta("neu") and hoch:   # 5.12.: hoher Wurf etwas größer (wie vorher × 1,4)
+		if w["bild"] != null and (w["bild"] as Node).has_meta("neu") and hoch:   # hoher Wurf etwas größer (wie vorher × 1,4)
 			(w["bild"] as Node).set_meta("groesse", float((w["bild"] as Node).get_meta("groesse", 0.28)) * 1.4)
 		w["schatten"] = _schatten_bild()   # BE2: auch flache Würfe werfen einen Bodenschatten
 	wuerfe.append(w)
 
 
-## 22.11. (Nemesis Teil 4): Sprengfalle des Fallenstellers – liegt still, blinkt `zuender` Sekunden, dann Knall.
-## 25.11. (Paul): beim Legen ein einziger Ton. Vorher piepte sie mit dem Menü-Klick (in 3 s 19-mal) – klang nach Menü.
+## Sprengfalle des Fallenstellers – liegt still, blinkt `zuender` Sekunden, dann Knall.
+## beim Legen ein einziger Ton. Vorher piepte sie mit dem Menü-Klick (in 3 s 19-mal) – klang nach Menü.
 func falle(punkt: Vector2, zuender: float, radius: float, schaden: float, quelle: String) -> void:
 	abgefeuert += 1
 	var w := {"von": punkt, "nach": punkt, "t": 0.0, "flug": zuender, "r": radius, "brand": 0.0, "dps": 0.0, "schaden": schaden,
@@ -240,7 +240,7 @@ func falle(punkt: Vector2, zuender: float, radius: float, schaden: float, quelle
 	wuerfe.append(w)
 
 
-## 22.11. (Nemesis Teil 4): etwas nach `sek` echten Sekunden ausführen (Doppelblitz: Schuss nach dem Tumble-Fenster).
+## etwas nach `sek` echten Sekunden ausführen (Doppelblitz: Schuss nach dem Tumble-Fenster).
 func spaeter(sek: float, was: Callable) -> void:
 	spaeter_liste.append({"t": sek, "was": was})
 
@@ -320,7 +320,7 @@ func weiter(dt: float) -> void:
 				_kern(_balken(sa, sb, Color.WHITE, 0.018 * bm, 0.14 * bm))
 			var cb: Variant = s.get("bei_treffer", Callable())
 			if tp != Vector2.INF and cb is Callable and (cb as Callable).is_valid():
-				(cb as Callable).call(tp)   # 22.11.: Nemesis – Markierung nach einem Treffer
+				(cb as Callable).call(tp)   # Nemesis – Markierung nach einem Treffer
 			continue
 		_zielstrahl_bild(s)
 		noch.append(s)
@@ -369,7 +369,7 @@ func weiter(dt: float) -> void:
 	_stein_schatten_weiter()
 
 
-## 22.11. (Nemesis Teil 3): Wurf schlägt auf – Schaden im Umkreis, dann Brandfeld.
+## Wurf schlägt auf – Schaden im Umkreis, dann Brandfeld.
 func _wurf_landet(w: Dictionary, z: Dictionary) -> void:
 	_bild_weg(w)
 	if w.get("schatten") != null and is_instance_valid(w["schatten"]):
@@ -401,7 +401,7 @@ func _wurf_bild(w: Dictionary) -> void:
 	var p := (w["von"] as Vector2).lerp(w["nach"] as Vector2, a)
 	var h := _wurf_h(w, a)
 	if w.get("bild") != null and is_instance_valid(w["bild"]) and (w["bild"] as Node).has_meta("neu"):
-		# 5.12. (Paul): neuer Pixel-Kopf; der Schweif folgt dem Bogen (frühere Lagen derselben Flugbahn)
+		# neuer Pixel-Kopf; der Schweif folgt dem Bogen (frühere Lagen derselben Flugbahn)
 		var punkte: Array = []
 		var schritt := BrakkGeschossbild.SCHWEIF_ABSTAND * Werte.ZELLE / maxf(1.0, (w["von"] as Vector2).distance_to(w["nach"] as Vector2))
 		for i in BrakkGeschossbild.SCHWEIF + 1:
@@ -466,7 +466,7 @@ func _geschoss_weiter(g: Dictionary, dt: float, z: Dictionary) -> bool:
 			if g.has("bei_treffer"):
 				(g["bei_treffer"] as Callable).call(float(g["schaden"]))   # Boss-Präsenz 5: der Schütze zählt mit (Minigun)
 			_einschlag_bild(p, _hoehe(g, von.distance_to(p)), g, true)
-			if g.has("gruppe"):   # 26.11.: die Salve des Herausforderers trifft nur einmal (I-3: höchstens „gruppe_max“-mal)
+			if g.has("gruppe"):   # die Salve des Herausforderers trifft nur einmal (I-3: höchstens „gruppe_max“-mal)
 				var schon := int(gruppen_treffer.get(g["gruppe"], 0)) + 1
 				gruppen_treffer[g["gruppe"]] = schon
 				if schon >= int(g.get("gruppe_max", 1)):
@@ -601,7 +601,7 @@ func _plasma_landet(g: Dictionary, wo: Vector2, z: Dictionary, flaeche: bool) ->
 			and (z["pos"] as Vector2).distance_to(wo) <= radius + Werte.BRAKK_RUMPF * Werte.ZELLE:
 		getroffen += 1
 		_treffe_brakk(float(g["schaden"]), str(g["typ"]), str(g["quelle"]), g["von"], true)
-	var brand_sek := float(g.get("brand_sek", w["brand_sek"]))   # 26.11.: der Brandring gibt auch der Kugel Feuer
+	var brand_sek := float(g.get("brand_sek", w["brand_sek"]))   # der Brandring gibt auch der Kugel Feuer
 	if brand_sek > 0.0:   # die schwere Kugel des Herausforderers hinterlässt sonst nichts
 		braende.append({"mitte": wo, "r": radius, "rest": brand_sek, "dps": float(g["schaden"]) * float(g.get("brand_anteil", w["brand_anteil"])), "quelle": g["quelle"]})
 	if g.has("danach"):

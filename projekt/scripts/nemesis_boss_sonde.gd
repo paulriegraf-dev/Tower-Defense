@@ -13,18 +13,18 @@ extends NemesisBoss
 ##    Sturzfeuer mit sechs Schüssen und wanderndem Kegel, Verstärkungsruf als letzter der Reihe (einmal: 3–4 Eliten; solange
 ##    sie stehen, schwebt sie, schießt nicht und weicht nicht aus).
 
-const BILD := "res://assets/sprites/tutorial/sonde7_boss.png"   # 7.12. (Paul): das alte Sonde-Bild als Figur (sonde7.png ist jetzt das Porträt); später die neue Spielfigur aus Block F1
+const BILD := "res://assets/sprites/tutorial/sonde7_boss.png"   # das alte Sonde-Bild als Figur (sonde7.png ist jetzt das Porträt); später die neue Spielfigur aus Block F1
 const ROT := Color("ff3b3b")
 const CYAN := Color("6ee6ff")
 const GRUEN := Color("7dff6a")
 
 var bild: Sprite2D = null
-var sbild := SondeBossBild.new()   # 8.12. (Paul): eigenes Boss-Blatt im aktuellen Design (Seite + Front, Schweben/Flug)
+var sbild := SondeBossBild.new()   # eigenes Boss-Blatt im aktuellen Design (Seite + Front, Schweben/Flug)
 var _akku := 0.0                 # läuft in der Luft hoch, am Boden zurück
 var am_boden := false
 var _boden_rest := 0.0
 var _hoehe := 0.0                # gerade (zum Steigen und Sinken)
-var _boden_glatt := 0.0          # 9.12.: Grund unter ihr (Boden 0 / Wallkrone H), weich nachgeführt – kein Sprung über Wallkanten
+var _boden_glatt := 0.0          # Grund unter ihr (Boden 0 / Wallkrone H), weich nachgeführt – kein Sprung über Wallkanten
 var phase2 := false
 var _p2_angriffe := 0
 var heil_genutzt := false
@@ -61,13 +61,13 @@ func einrichten_figur(e: Einheit) -> void:
 	var schild := e.get_node_or_null("Frontschild") as CanvasItem
 	if schild != null:
 		schild.visible = false
-	# 8.12. (Paul, Nachmittag): Boss-Blätter im aktuellen Design mit Schweben, Flug, Abheben/Landen und den Moves
+	# Boss-Blätter im aktuellen Design mit Schweben, Flug, Abheben/Landen und den Moves
 	# (nemesis_sonde_bild.gd); fehlen sie, die Spielfigur aus Block F1 wie bisher.
 	if sbild.anziehen(self, e):
-		e.set_meta("treffer_radius", Werte.BOSS_SONDE_TREFFER_R)   # 9.12.: etwas breiter (Figur samt Düsen)
+		e.set_meta("treffer_radius", Werte.BOSS_SONDE_TREFFER_R)   # etwas breiter (Figur samt Düsen)
 		e.set_meta("treffer_mitte", Werte.BOSS_SONDE_TREFFER_MITTE)
 		return
-	# 8.12. (Paul: „nicht nur der komische Platzhalter-Kopf“): die Spielfigur aus Block F1 (Blatt mit Stehen, Laufen, Angriff,
+	# Vorgabe Paul: „nicht nur der komische Platzhalter-Kopf“ – die Spielfigur aus Block F1 (Blatt mit Stehen, Laufen, Angriff,
 	# Q/E/R), etwas größer als eine Truppe; vorher das alte Porträt als schwebendes Bild. Treffer: Mitte in Schwebehöhe
 	# und ein größerer Trefferradius (order24._ziele_pflegen, EgoModus._ziel_mitte/_ziel_radius).
 	if Werte.FIGUREN.has("sonde7") and ResourceLoader.exists(str(Werte.FIGUREN["sonde7"]["blatt"])):
@@ -91,7 +91,7 @@ func einrichten_figur(e: Einheit) -> void:
 func schwebe() -> float:
 	var grund := _grund_hier()
 	if h != null and h.einheit != null and is_instance_valid(h.einheit):
-		h.einheit.set_meta("grund_bezug", grund)   # 9.12.: gegen diese Krone zählt „hebt_ab“ (HdAnsicht, EgoModus) – kein Bild Versatz an Wallkanten
+		h.einheit.set_meta("grund_bezug", grund)   # gegen diese Krone zählt „hebt_ab“ (HdAnsicht, EgoModus) – kein Bild Versatz an Wallkanten
 	return maxf(0.0, _boden_glatt + _hoehe - grund)
 
 
@@ -390,7 +390,7 @@ func _sturz_schuss(mitte: Vector2, k: Kommandant, letzter: bool) -> void:
 	var e := h.einheit
 	var r := Werte.BOSS_SONDE_STURZ_KEGEL * 0.5 * Werte.ZELLE
 	var oben := bg._zu3d(e.position, hoehe_welt() + 0.6)
-	# 8.12. (Paul: Schüsse an ihr Kit anpassen): Granatwerfer statt Schrotkörner – eine Granate in den Kegel, Einschlag
+	# Vorgabe Paul: Schüsse an ihr Kit anpassen – Granatwerfer statt Schrotkörner – eine Granate in den Kegel, Einschlag
 	# mit cyanem Blitz und Splittern (Wirkung und Treffer unverändert)
 	var ein := mitte + Vector2.RIGHT.rotated(randf() * TAU) * randf() * r * 0.5
 	bg._balken(oben, bg._zu3d(ein, 0.05), Color("70d0da"), 0.05, _bg(0.12))
@@ -500,12 +500,12 @@ func immer(dt: float, k: Kommandant) -> void:
 				akku_protokoll.append([_uhr, "boden"])
 		var sturz := str(h.angriff.get("art", "")) == "sturz" and str(h.angriff.get("teil", "")) == "typ"
 		if not sturz:
-			# 9.12.: weich (schnell in der Mitte, sanft am Ende) statt gleichförmig – die Landung setzt sauber auf
+			# weich (schnell in der Mitte, sanft am Ende) statt gleichförmig – die Landung setzt sauber auf
 			var soll := 0.0 if am_boden else Werte.BOSS_SONDE_SCHWEBE
 			_hoehe = move_toward(_hoehe, soll, dt * maxf(0.8, 3.2 * minf(1.0, absf(soll - _hoehe) / 0.6)))
 	_boden_glatt = move_toward(_boden_glatt, _grund_soll(), dt * Werte.BOSS_SONDE_GRUND_TEMPO)
 	if h._aktion.is_empty() or h.greift_an():
-		e.set_meta("hebt_ab", schwebe())   # 9.12.: auch wenn ein Sprung auf den Angriff wartet (sonst blieb die alte Höhe stehen)
+		e.set_meta("hebt_ab", schwebe())   # auch wenn ein Sprung auf den Angriff wartet (sonst blieb die alte Höhe stehen)
 	if bild != null:
 		bild.modulate = e._sprite.modulate   # rotes Aufleuchten der Ansage
 		bild.flip_h = e._sprite.flip_h
@@ -530,7 +530,7 @@ func immer(dt: float, k: Kommandant) -> void:
 	if _danach_sturz and not h.greift_an():
 		h._bis_angriff = 0.0   # nach dem Schrotstoß gleich das Sturzfeuer
 	_scheuch_weiter(dt, k)
-	sbild.weiter(dt, k)   # 8.12.: Bild (Zeile, Blatt, Blick)
+	sbild.weiter(dt, k)   # Bild (Zeile, Blatt, Blick)
 	lenk = lenk.filter(func(g: Dictionary) -> bool: return bg.geschosse.has(g))
 
 
@@ -597,7 +597,7 @@ func ende() -> void:
 	_stoss = {}
 	var e := h.einheit
 	if e != null and is_instance_valid(e) and e.kampfunfaehig:
-		sbild.bergung()   # 8.12.: auf die Knie, bis der Beam sie holt
+		sbild.bergung()   # auf die Knie, bis der Beam sie holt
 		e.get_tree().create_timer(Werte.HERAUSFORDERER_ENDE_LUPE_SEK + 0.4, true, false, true).timeout.connect(func() -> void:
 			if is_instance_valid(e):
 				h.nem._wegbeamen(e, true))

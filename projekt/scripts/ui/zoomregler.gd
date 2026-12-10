@@ -1,6 +1,6 @@
 class_name Zoomregler
 extends Control
-## 01.12. (Block A5): Zoomregler rechts am Rand, selbst gezeichnet im UI-Raster (1 UI-Pixel = 2 Bildschirmpixel bei 720p,
+## Zoomregler rechts am Rand, selbst gezeichnet im UI-Raster (1 UI-Pixel = 2 Bildschirmpixel bei 720p,
 ## 3 bei 1080p – nur ganze Pixel, keine geglätteten Kanten). Ersetzt den VSlider mit Theme-Standard (wirkte unscharf).
 ## Oben „V“ (Draufsicht/schräg, nur HD-2D), dann „+“, die Holo-Schiene mit dem Sechseck-Griff, unten „−“.
 ## Verhalten wie vorher: oben = nah, unten = ganze Karte; Ziehen, Klick auf die Schiene, Mausrad über dem Regler.

@@ -1,6 +1,6 @@
 class_name BrakkSieg
 extends Control
-## 19.11. (Paul): Sieg im Brakk-Mode – die Übersicht nach dem Kameraflug: Stufe, Spielzeit, Leben · Titel für den Spielstil ·
+## Sieg im Brakk-Mode – die Übersicht nach dem Kameraflug: Stufe, Spielzeit, Leben · Titel für den Spielstil ·
 ## Ringe mit Stufe · Balken Brakk / Truppen / Türme und Brakks Schaden je Quelle · drei Höhepunkte. Zwei Knöpfe: Nochmal,
 ## Hauptmenü. `male_bericht` zeichnet denselben Bericht auch im Profil (letzter Sieg zum Nachschauen).
 ## Gezeichnet im UI-Raster 640×360 wie die übrige Oberfläche, eingepasst in die sicheren Ränder.
@@ -9,11 +9,11 @@ const Stil := preload("res://scripts/ui/ui_stil.gd")
 const TAFEL := Rect2(120, 34, 400, 292)
 const KNOPF_NOCHMAL := Rect2(196, 298, 116, 20)
 const KNOPF_MENUE := Rect2(328, 298, 116, 20)
-const KNOPF_WEITER := Rect2(240, 332, 160, 20)   # 20.11. (Paul): nach dem Classic-Sieg – weiter in Befehl 24
-## 25.11. (Paul): Befehl 24 – drei Knöpfe mit „Zum Hangar“ in der Mitte
+const KNOPF_WEITER := Rect2(240, 332, 160, 20)   # nach dem Classic-Sieg – weiter in Befehl 24
+## Befehl 24 – drei Knöpfe mit „Zum Hangar“ in der Mitte
 const KNOPF_DREI: Array[Rect2] = [Rect2(132, 298, 116, 20), Rect2(262, 298, 116, 20), Rect2(392, 298, 116, 20)]
 const ERKLAER := Rect2(130, 214, 184, 78)   # Erklärung zur gewählten Zeile, unten in der linken Spalte
-## 02.12. (Block I): rechts neben dem Sieg-Bericht steht Brakk groß im Bild; die Tafel rückt dafür nach links.
+## rechts neben dem Sieg-Bericht steht Brakk groß im Bild; die Tafel rückt dafür nach links.
 ## Bild: freigestellte Kopie von assets/neu/brakk_neu/brakk_final_v1.png (jener Ordner hat .gdignore).
 const BRAKK_BILD := "res://assets/neu/ui/brakk_sieg.png"
 const BILD_VERSATZ := 84.0
@@ -25,23 +25,23 @@ var _t := 0.0
 var _maus := Vector2(-100, -100)
 var _marken: Array = []     # Zeilen „Eliten dieses Laufs“: je [Rect2, Überschrift, Erklärung]
 var _zeile := -1            # angeklickte bzw. angetippte Zeile
-var _tod_gesehen := false   # 22.11. (Nemesis, Teil 7): erst der Deathscreen „Erledigt von …“, dann der Bericht
-var _druck_r := Rect2()     # 02.12. (Block I): zuletzt gedrückter Knopf (kurzer Einzug „druck“)
+var _tod_gesehen := false   # erst der Deathscreen „Erledigt von …“, dann der Bericht
+var _druck_r := Rect2()     # zuletzt gedrückter Knopf (kurzer Einzug „druck“)
 var _druck_t := -1.0
 var _brakk_tex: Texture2D = null
 
 
-## 22.11.: Deathscreen zeigen? (Befehl 24: Brakk fiel durch einen Soldaten – sonst gleich der Bericht wie bisher)
+## Deathscreen zeigen? (Befehl 24: Brakk fiel durch einen Soldaten – sonst gleich der Bericht wie bisher)
 func _tod_seite() -> bool:
 	return not _tod_gesehen and not (bericht.get("nemesis_tod", {}) as Dictionary).is_empty()
 
 
-## 02.12. (Block I): Bericht nach einer Niederlage (Befehl 24 „GEFALLEN …“) – Tafel in Rot, ohne Siegerbild.
+## Bericht nach einer Niederlage (Befehl 24 „GEFALLEN …“) – Tafel in Rot, ohne Siegerbild.
 func _niederlage() -> bool:
 	return bericht.has("nemesis_tod") or str(bericht.get("kopf", "")).begins_with("GEFALLEN")
 
 
-## 02.12. (Block I): Brakk-Standbild rechts – nur beim Sieg mit Brakk als Anführer.
+## Brakk-Standbild rechts – nur beim Sieg mit Brakk als Anführer.
 func _mit_bild() -> bool:
 	if _tod_seite() or _niederlage() or str(bericht.get("anfuehrer", "brakk")) != "brakk":
 		return false
@@ -108,7 +108,7 @@ func knoepfe() -> Array:
 	return [[_ort(KNOPF_NOCHMAL), "Nochmal", "nochmal"], [_ort(KNOPF_MENUE), "Hauptmenü", "menue"]]
 
 
-## 02.12. (Block I): Knopf merkt sich den Druck (die Aktion läuft sofort, der Einzug ist nur zu sehen).
+## Knopf merkt sich den Druck (die Aktion läuft sofort, der Einzug ist nur zu sehen).
 func _gedrueckt(r: Rect2) -> void:
 	Ton.klick(self)
 	_druck_r = r
@@ -129,7 +129,7 @@ func zeile_bei(p: Vector2) -> int:
 	return -1
 
 
-## 26.11.: die Zeilen zum Herausforderer: je [Name, Ausgang, Erklärung]; ohne Duell „nicht gestellt“.
+## die Zeilen zum Herausforderer: je [Name, Ausgang, Erklärung]; ohne Duell „nicht gestellt“.
 static func herausforderer_zeilen(ergebnisse: Array) -> Array:
 	var aus: Array = []
 	for e: Array in ergebnisse:
@@ -142,7 +142,7 @@ static func herausforderer_zeilen(ergebnisse: Array) -> Array:
 	return aus
 
 
-## 25.11. (Paul): Was eine Zeile bei „Eliten dieses Laufs“ bedeutet: [Überschrift, Erklärung].
+## Was eine Zeile bei „Eliten dieses Laufs“ bedeutet: [Überschrift, Erklärung].
 static func erklaerung(zeile: Array) -> Array:
 	var wer := str(zeile[0])
 	match str(zeile[1]):
@@ -172,22 +172,22 @@ func _draw() -> void:
 		_male_brakk(Rect2(tafel.end.x + 6.0, 0.0, 634.0 - tafel.end.x, 360.0))
 	_auf_an()
 	_holo_tafel(tafel, ROT_TOD if rot else Stil.LEUCHT, ROT_TOD if rot else Stil.HOLO, false)
-	var af := str(bericht.get("anfuehrer", "brakk"))   # 20.11.: der Anführer steht mit drauf (Brakk wie bisher)
+	var af := str(bericht.get("anfuehrer", "brakk"))   # der Anführer steht mit drauf (Brakk wie bisher)
 	Stil.holo = true
-	Stil.schreibe_mittig(self, Vector2(tafel.get_center().x, tafel.position.y + 16.0), str(bericht.get("kopf", "SIEG")) + ("" if af == "brakk" else " · " + Anfuehrer.name(af).to_upper()), Stil.GROSS, ROT_TOD if rot else Stil.GOLD)   # 20.11.: Kopf aus dem Bericht (Befehl 24: Überstanden / Gefallen)
+	Stil.schreibe_mittig(self, Vector2(tafel.get_center().x, tafel.position.y + 16.0), str(bericht.get("kopf", "SIEG")) + ("" if af == "brakk" else " · " + Anfuehrer.name(af).to_upper()), Stil.GROSS, ROT_TOD if rot else Stil.GOLD)   # Kopf aus dem Bericht (Befehl 24: Überstanden / Gefallen)
 	Stil.holo = false
 	_marken.clear()
 	male_bericht(self, Rect2(tafel.position + Vector2(10, 28), TAFEL.size - Vector2(20, 64)), bericht, false, _marken)
 	_male_erklaerung()
 	var alle := knoepfe()
 	if bool(bericht.get("weiter", false)):
-		alle.append([_ort(KNOPF_WEITER), "Weiterspielen …?", "weiter"])   # 20.11. (Paul)
+		alle.append([_ort(KNOPF_WEITER), "Weiterspielen …?", "weiter"])
 	for k: Array in alle:
 		_knopf(k[0] as Rect2, str(k[1]), Stil.HOLO)
 	_auf_aus()
 
 
-## 02.12. (Block I): Tafel geht mit „auf“ vom Bildmittelpunkt aus auf (breit und flach → voll); Texte wandern über
+## Tafel geht mit „auf“ vom Bildmittelpunkt aus auf (breit und flach → voll); Texte wandern über
 ## Stil.ebene mit. Nach dem Aufgehen ist die Verschiebung null, Klickflächen bleiben also, wo sie gezeichnet sind.
 func _auf_an() -> void:
 	var e := UiBewegung.auf(_t)
@@ -201,7 +201,7 @@ func _auf_aus() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## 02.12. (Block I): dunkler Grund (lesbar über der Szene), Holo-Tafel in `farbe`, Rahmen in `rahmen`.
+## dunkler Grund (lesbar über der Szene), Holo-Tafel in `farbe`, Rahmen in `rahmen`.
 func _holo_tafel(r: Rect2, rahmen: Color, farbe: Color, ruhig: bool) -> void:
 	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)
 	draw_colored_polygon(Stil.holo_umriss(r, c), Color(0.03, 0.02, 0.07, 0.66))
@@ -212,7 +212,7 @@ func _holo_tafel(r: Rect2, rahmen: Color, farbe: Color, ruhig: bool) -> void:
 		draw_polyline(g, Color(rahmen, [0.9, 0.35, 0.12][i]), 1.0)
 
 
-## 02.12. (Block I): Holo-Feld als Knopf; unter der Maus hell, beim Druck kurz eingezogen.
+## Holo-Feld als Knopf; unter der Maus hell, beim Druck kurz eingezogen.
 func _knopf(r: Rect2, text: String, farbe: Color) -> void:
 	var an := r.has_point(_maus)
 	var d := UiBewegung.druck(_t - _druck_t) if _druck_t >= 0.0 and _druck_r == r else 0.0
@@ -221,7 +221,7 @@ func _knopf(r: Rect2, text: String, farbe: Color) -> void:
 	Stil.schreibe_mittig(self, rr.get_center(), text, Stil.NORMAL, Stil.HOLO_TEXT if an else Stil.TEXT)
 
 
-## 02.12. (Block I): Brakk als großes Standbild in `bereich` (rechts neben der Tafel), leicht ins Holo-Lila getönt, auf
+## Brakk als großes Standbild in `bereich` (rechts neben der Tafel), leicht ins Holo-Lila getönt, auf
 ## einem Projektor-Schein; blendet nach der Tafel ein. 1 Bildpunkt = 1 UI-Pixel (scharf in jeder Auflösung).
 func _male_brakk(bereich: Rect2) -> void:
 	var a := clampf((_t - 0.15) / 0.4, 0.0, 1.0)
@@ -242,7 +242,7 @@ func _male_brakk(bereich: Rect2) -> void:
 	Stil.bild(self, _brakk_tex, mitte, maxi(1, roundi(Stil.skala())), Color(0.86, 0.8, 1.0, a))
 
 
-## 25.11. (Paul): die Erklärung zur Zeile unter der Maus bzw. zur angetippten.
+## die Erklärung zur Zeile unter der Maus bzw. zur angetippten.
 func _male_erklaerung() -> void:
 	if _marken.is_empty():
 		return
@@ -264,11 +264,11 @@ func _male_erklaerung() -> void:
 	Stil.absatz(self, Vector2(x, y), str(m[2]), weite, Stil.KLEIN, Stil.TEXT)
 
 
-## 22.11. (Paul, Nemesis Teil 7): Deathscreen – groß „Erledigt von <Dienstgrad Name ‚Beiname‘>“ mit Truppenart, Rang, die
+## Deathscreen – groß „Erledigt von <Dienstgrad Name ‚Beiname‘>“ mit Truppenart, Rang, die
 ## wievielte Begegnung, Bilanz, womit er Brakk erwischt hat, und einer Zeile von ihm (Hologramm). War er namenlos:
 ## „… wird befördert zu <Name>“ mit der Tat als Begründung.
 func _male_tod(d: Dictionary) -> void:
-	_holo_tafel(TAFEL, ROT_TOD, ROT_TOD, true)   # 02.12. (Block I): Holo-Tafel in Rot, ruhig (ohne Flimmern und Bildfehler)
+	_holo_tafel(TAFEL, ROT_TOD, ROT_TOD, true)   # Holo-Tafel in Rot, ruhig (ohne Flimmern und Bildfehler)
 	var mx := TAFEL.get_center().x
 	var y := TAFEL.position.y + 16.0
 	Stil.holo = true
@@ -343,7 +343,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 		Stil.schreibe(ci, r.position + Vector2(4, 8), "Noch kein Sieg im Brakk-Modus.", Stil.NORMAL, Stil.TEXT_BLASS)
 		return
 	var links := r.position.x
-	var af := str(b.get("anfuehrer", "brakk"))   # 20.11.: Quellen und Namen je Anführer
+	var af := str(b.get("anfuehrer", "brakk"))   # Quellen und Namen je Anführer
 	var mitte := r.position.x + r.size.x * 0.5
 	var y := r.position.y + 6.0
 	# Kennzahlen als drei Kacheln
@@ -352,7 +352,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 	var kb := (r.size.x - 8.0) / 3.0
 	for i in kacheln.size():
 		var kr := Rect2(roundf(links + i * (kb + 4.0)), y - 4.0, roundf(kb), 26.0)
-		Stil.holo_feld(ci, kr, false, Stil.HOLO, Color(kacheln[i][2], 0.7))   # 02.12. (Block I): Holo-Feld statt Platte
+		Stil.holo_feld(ci, kr, false, Stil.HOLO, Color(kacheln[i][2], 0.7))   # Holo-Feld statt Platte
 		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 10.0), kacheln[i][1], Stil.GROSS, kacheln[i][2])
 		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 21.0), kacheln[i][0], Stil.KLEIN, Stil.TEXT_BLASS)
 	y += 32.0
@@ -390,7 +390,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 	var by := r.position.y + 38.0
 	var an: Dictionary = b.get("anteile", {})
 	var gesamt := maxf(1.0, float(an.get("brakk", 0.0)) + float(an.get("truppen", 0.0)) + float(an.get("tuerme", 0.0)))
-	var ohne := bool(b.get("ohne_anteile", false))   # 20.11. (Paul): Befehl 24 – keine Anteile (Truppen und Türme sind dort der Gegner)
+	var ohne := bool(b.get("ohne_anteile", false))   # Befehl 24 – keine Anteile (Truppen und Türme sind dort der Gegner)
 	if not ohne:
 		Stil.schreibe(ci, Vector2(bx, by), "Schaden der Partie", Stil.KLEIN, Stil.LEUCHT)
 		by += 11.0
@@ -405,7 +405,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 	by += 4.0
 	Stil.schreibe(ci, Vector2(bx, by), "Brakks Schaden je Quelle" if af == "brakk" else "Schaden je Quelle · " + Anfuehrer.name(af), Stil.KLEIN, Stil.LEUCHT)
 	by += 11.0
-	var q: Dictionary = BrakkFortschritt.umbenannt(b.get("quellen", {}))   # 7.12. (B1): alte Siegberichte der Sonde 7
+	var q: Dictionary = BrakkFortschritt.umbenannt(b.get("quellen", {}))   # alte Siegberichte der Sonde 7
 	var brakk := 0.0
 	var spitze := 1.0
 	for k: String in q:
@@ -426,7 +426,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 		ci.draw_rect(Rect2(bx + 64.0, by - 2.0, bw - 88.0, 4.0), Color(1, 1, 1, 0.06))
 		ci.draw_rect(Rect2(bx + 64.0, by - 2.0, (bw - 88.0) * v / spitze, 4.0), Color(Stil.GOLD, 0.6))
 		by += 10.0
-	# 26.11. (Paul): der Herausforderer – über der Elitenliste, eine Zeile je Duell
+	# der Herausforderer – über der Elitenliste, eine Zeile je Duell
 	if b.has("herausforderer") and not kompakt:
 		by += 6.0
 		for zeile: Array in herausforderer_zeilen(b["herausforderer"] as Array):
@@ -442,7 +442,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 			Stil.schreibe(ci, Vector2(bx + 66.0, by), wer, Stil.KLEIN, Stil.TEXT)
 			marken.append([Rect2(bx - 2.0, by - 5.0, bw + 4.0, 10.0), str(zeile[0]) if str(zeile[0]) != "" else "Herausforderer", str(zeile[2])])
 			by += 10.0
-	# 22.11. (Paul, Nemesis Teil 7): Befehl 24 – Feldbeförderungen dieses Laufs, vertriebene und ausgeschaltete Benannte
+	# Befehl 24 – Feldbeförderungen dieses Laufs, vertriebene und ausgeschaltete Benannte
 	var nem: Array = b.get("nemesis", [])
 	if not nem.is_empty():
 		by += 6.0
@@ -465,7 +465,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 			Stil.schreibe(ci, Vector2(bx + 48.0, by), nm, Stil.KLEIN, Stil.TEXT)
 			by += 10.0
 			gezeigt_n += 1
-			if str(zeile[1]) == "versetzt" and str(zeile[2]) != "" and not kompakt:   # 25.11. (Paul): wer nachrückt, als Satz
+			if str(zeile[1]) == "versetzt" and str(zeile[2]) != "" and not kompakt:   # wer nachrückt, als Satz
 				var satz := Nemesis.versetzt_satz(str(zeile[0]), str(zeile[2]))
 				var hoch := Stil.absatz_groesse(satz, bw - 6.0, Stil.KLEIN).y
 				if by + hoch <= r.end.y + 4.0:

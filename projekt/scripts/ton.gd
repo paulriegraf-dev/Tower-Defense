@@ -7,11 +7,11 @@ class_name Ton
 ##   - höchstens 2 gleiche Klänge zugleich, 0,09 s Abstand, insgesamt höchstens 8 Stimmen; Tonhöhe schwankt leicht.
 ## Lautstärke über Werte.toene in Prozent (Einstellungen, 10er-Schritte).
 
-const ZOOM_AB := 0.0   # 16.11. (Paul): auf jeder Zoomstufe hörbar – leiser, je weiter weg (Lautstärke in den Einstellungen)
+const ZOOM_AB := 0.0   # auf jeder Zoomstufe hörbar – leiser, je weiter weg (Lautstärke in den Einstellungen)
 const GLEICHE := 2
 const ABSTAND := 0.09
 const STIMMEN := 8
-const EGO_HOERWEITE := 12.0   # 20.11. (Paul): Felder – so weit hört Brakk Schüsse in der Ego-Sicht
+const EGO_HOERWEITE := 12.0   # Felder – so weit hört Brakk Schüsse in der Ego-Sicht
 const EGO_NAH_DB := 1.0       # direkt neben ihm
 const EGO_FERN_DB := -12.0    # am Rand der Hörweite
 const EGO_ROGUE_DB := 3.0     # Befehl 24: Angriffe der Verteidiger noch deutlicher
@@ -20,9 +20,9 @@ const PEGEL := {
 	"tc-rail": -12.0, "tc-plasma": -4.0, "tc-blaster": -6.0, "tc-grenade": -6.0, "tc-pistol": -4.0, "tc-heavy": -10.0,
 	"tc-arc": -8.0, "myr-launch": -6.0, "hit-boom": -9.0, "hit-pboom": -6.0, "hit-thud": -4.0, "death-myr": -6.0,
 	"death-tc": -3.0, "tf-earth": -8.0, "tf-stone": -6.0, "alert": -4.0, "ui-klick": -6.0,
-	# 18.11.: Brakk-Mode (Ego-Sicht), mit PixelLab erzeugt (WAV)
-	"brakk-schuss-a": -17.0, "brakk-schuss-b": -17.0, "brakk-treffer": -12.0, "brakk-kill": -9.0,   # 18.11. (Paul): Waffen deutlich leiser, damit die übrigen Klänge hörbar bleiben
-	# 2.12. (Block D2): eigene Klänge (PixelLab). Die Dateien sind alle auf −3 dBFS gebracht und damit 10–25 dB lauter als
+	# Brakk-Mode (Ego-Sicht), mit PixelLab erzeugt (WAV)
+	"brakk-schuss-a": -17.0, "brakk-schuss-b": -17.0, "brakk-treffer": -12.0, "brakk-kill": -9.0,   # Waffen deutlich leiser, damit die übrigen Klänge hörbar bleiben
+	# eigene Klänge (PixelLab). Die Dateien sind alle auf −3 dBFS gebracht und damit 10–25 dB lauter als
 	# die alten – die Pegel gleichen das aus (gemessen, siehe Bericht block-d2.md).
 	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
 	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
@@ -30,45 +30,45 @@ const PEGEL := {
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
 	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
 	"minigun": -27.0, "laser": -30.5,
-	# 02.12. (Paul): Funkturm −5,5 dB (und nur noch alle 2,7 s), Fahnenträger −3 dB, Frostturm −3 dB, Heilturm −4 dB
+	# Funkturm −5,5 dB (und nur noch alle 2,7 s), Fahnenträger −3 dB, Frostturm −3 dB, Heilturm −4 dB
 	"hund_biss": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -29.0, "sprenger_ticken": -25.0,
 	"zeitlupe": -11.5, "klinge": -12.5, "ladestrahl_laden": -9.0, "ladestrahl_loesen": -1.0, "saeule": -12.5, "anker": -11.5, "treppe": -11.0,
 	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
-	# 7.12. (Block B2): Sonde 7, Irrtürmer, PliPlop, Cockpit (Paul, WAV, auf −3 dBFS gebracht). Pegel = Ziel „wirkt“ minus
+	# Sonde 7, Irrtürmer, PliPlop, Cockpit (Paul, WAV, auf −3 dBFS gebracht). Pegel = Ziel „wirkt“ minus
 	# gemessene Lautheit (lautester 400-ms-Moment, wie D2); Ziele im Bericht Bericht-B2. Schleifen leise.
 	"sonde_mp_schuss": -12.0, "sonde_mp_salve": -15.5, "sonde_laser_schleife": -25.5, "sonde_schrot": -15.0, "sonde_sondengewehr": -15.0,
 	"sonde_granatwerfer": -13.0, "sonde_granate_einschlag": -15.5, "sonde_schild_auf": -19.5, "sonde_schweben_schleife": -24.0,
 	"sonde_teleport": -18.0, "sonde_schub": -18.5, "sonde_heilpuls": -18.5,
-	# 8.12. (Paul: „viel zu zahm“ / „zu weich“): MP und Fingerpistole neu und härter (PixelLab; alte als *_alt.wav), je
+	# Vorgabe Paul: „viel zu zahm“ / „zu weich“ – MP und Fingerpistole neu und härter (PixelLab; alte als *_alt.wav), je
 	# Pegel so gesetzt, dass sie rund 3 dB kräftiger wirken als vorher; Nachladen der MP (Magazin) neu
 	"sonde_mp_nachladen": -16.0,
 	"irr_fingerpistole": -15.0, "irr_hack_schleife": -27.0, "irr_ueberladung": -14.0, "irr_schnipp_plop": -7.5, "irr_grosser_plop": -17.0,
 	"pliplop_rollen": -24.0, "pliplop_schuss": -17.0, "pliplop_stuetzen": -19.0,
 	"cockpit_einstieg": -9.5, "cockpit_frost_disk": -17.5, "cockpit_geschuetz_schuss": -17.0, "cockpit_lanze_strahl": -15.5,
 	"cockpit_moerser_abschuss": -17.0, "cockpit_moerser_einschlag": -15.5, "cockpit_turm_zerfall": -17.5,
-	# 8.12. (Paul: „Klänge der Ulti zum Angriffstempo“): gekürzte Einzelschüsse – die langen Dateien (1,5 s beim Geschütz)
+	# Vorgabe Paul: „Klänge der Ulti zum Angriffstempo“ – gekürzte Einzelschüsse – die langen Dateien (1,5 s beim Geschütz)
 	# liefen bei 0,1 s Takt zu einem Brei ineinander
-	# 8.12. (dritte Runde, Paul: „R intensivieren, Fingergun/Hierher anpassen, MP härter wie Klon-Blaster“): PixelLab neu,
+	# Vorgabe Paul: „R intensivieren, Fingergun/Hierher anpassen, MP härter wie Klon-Blaster“ – PixelLab neu,
 	# vorne Stille gekürzt, −3 dBFS; MP, Fingerpistole, Cockpit rund 2–3 dB kräftiger (alte im Git-Verlauf)
 	"cockpit_geschuetz_kurz": -14.0, "cockpit_frost_kurz": -17.5, "cockpit_moerser_kurz": -17.0, "cockpit_lanze_kurz": -15.5,
-	# 9.12. (Paul: „doppelte Klänge durch eigene ersetzen, Schüsse modern“): PixelLab, Stereo, −3 dBFS; Pegel = Ziel „wirkt“
+	# Vorgabe Paul: „doppelte Klänge durch eigene ersetzen, Schüsse modern“ – PixelLab, Stereo, −3 dBFS; Pegel = Ziel „wirkt“
 	# minus Lautheit (lautester 400-ms-Moment). Verteidiger je rund 1,5 dB kräftiger als die alten tc-*-Klänge
 	# (alte bleiben als Ersatz in assets/ton), Pauls Koffer/Stempel etwa so laut wie die UI-Ereignisse.
 	"paul_koffer_landet": -6.5, "paul_koffer_auf": -0.5, "paul_akten": -3.0, "paul_stempel": -4.0, "paul_marke": -5.5,
 	"paul_befoerderung": -17.0, "paul_kapsel": -8.0, "paul_muenzen": -10.0, "paul_glitzer": -4.0, "paul_kasse": -9.5,
 	"paul_schnipp": -15.5, "paul_schmiergeld": -7.0, "paul_muenzregen": -7.0, "paul_klammer": -3.0,
-	# 9.12. (Paul: „die schießen viel – nicht überlappend, nicht anstrengend“): Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
+	# Vorgabe Paul: „die schießen viel – nicht überlappend, nicht anstrengend“ – Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
 	# Tiefpass 9,5 kHz), Pegel 1 dB unter den alten tc-*; Abstand und Höchstzahl gleichzeitig in ABSTAND_JE / GLEICHE_JE
 	"turm_geschuetz": -18.0, "truppe_blaster": -33.5, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
-	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # 9.12. (Paul): Elite = Kandidat B, Boss = A
+	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # Elite = Kandidat B, Boss = A
 }
-## 7.12. (Block B2): eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
-const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # 7.12. (B3): Cockpit-Dauerfeuer
-	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1}   # 9.12.: Verteidiger-Schüsse
+## eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
+const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # Cockpit-Dauerfeuer
+	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1}   # Verteidiger-Schüsse
 const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3,
 	"turm_geschuetz": 2, "truppe_blaster": 3, "truppe_rail": 2, "truppe_plasma": 2, "truppe_granate": 2}
-## 2.12. (Block Q2): eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
+## eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
 const TONHOEHE := {"reiter": 0.75}
 const TONHOEHE_STREUUNG := 0.02
 ## Klingt auch, wenn alle Stimmen belegt sind. 2.12. (Block D2): dazu die Klänge, die an die Stelle von „alert“ traten.
@@ -88,7 +88,7 @@ static func _jetzt() -> float:
 static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void:
 	if spiel == null or not spiel.is_inside_tree():
 		return
-	# 20.11. (Paul): Ego-Sicht – nach Abstand zu Brakk statt nach dem Bild: auch Schüsse von hinten und der Seite sind zu
+	# Ego-Sicht – nach Abstand zu Brakk statt nach dem Bild: auch Schüsse von hinten und der Seite sind zu
 	# hören, nah deutlich lauter, mit Richtung (links/rechts). In Befehl 24 noch etwas kräftiger.
 	var ego: Variant = spiel.get("ego")
 	var kom: Variant = spiel.get("kommandant")
@@ -114,7 +114,7 @@ static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void
 
 
 ## Meldung (Wellenstart, Bauen …): klingt immer. Fehlt die Datei zu `art`, klingt `ersatz`; fehlt auch die, bleibt es still.
-## 7.12. (B2): `ab` = Startstelle in Sekunden (nur für `art` selbst, der Ersatz beginnt vorn).
+## `ab` = Startstelle in Sekunden (nur für `art` selbst, der Ersatz beginnt vorn).
 static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "", ab := 0.0) -> void:
 	if Werte.toene <= 0 or spiel == null or not spiel.is_inside_tree():
 		return
@@ -147,22 +147,22 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.finished.connect(s.queue_free)
 	if ab > 0.0:
-		s.tree_entered.connect(s.play.bind(ab))   # 7.12. (B2)
+		s.tree_entered.connect(s.play.bind(ab))
 	else:
 		s.autoplay = true
-	spiel.get_tree().root.add_child.call_deferred(s)   # 2.12.: auch, während die Szene noch aufgebaut wird (z. B. Tutorial-Frage beim Start)
+	spiel.get_tree().root.add_child.call_deferred(s)   # auch, während die Szene noch aufgebaut wird (z. B. Tutorial-Frage beim Start)
 	var ende := t + _laenge(art) - ab
 	liste.append(ende)
 	_laeuft[art] = liste
 	_stimmen.append(ende)
 
 
-## 7.12. (Block B2): Gibt es die Datei zu `art`?
+## Gibt es die Datei zu `art`?
 static func da(art: String) -> bool:
 	return _strom(art) != null
 
 
-## 7.12. (Block B2): gehaltener Klang (Schleifen wie Laser, Schweben, Hack; auch ein Einzelklang, der abbrechen soll).
+## gehaltener Klang (Schleifen wie Laser, Schweben, Hack; auch ein Einzelklang, der abbrechen soll).
 ## Jedes Bild (oder bei Beginn/Ende) mit `an` aufrufen: wird `an` wahr, startet er (ab `ab` Sekunden), wird es falsch,
 ## endet er sofort. Schleifen laufen nahtlos (Import „Forward“), ein Einzelklang einmal. `kennung` trennt zwei Rollen
 ## desselben Klangs. Ohne Datei bleibt es still (Rückfall regelt der Aufrufer). Pausiert mit dem Spiel.
@@ -207,12 +207,12 @@ static func _strom(art: String) -> AudioStream:
 	if not _stroeme.has(art):
 		var pfad := "res://assets/ton/%s.ogg" % art
 		if not ResourceLoader.exists(pfad):
-			pfad = "res://assets/ton/%s.wav" % art   # 18.11.: auch WAV (PixelLab-Klänge)
+			pfad = "res://assets/ton/%s.wav" % art   # auch WAV (PixelLab-Klänge)
 		_stroeme[art] = load(pfad) if ResourceLoader.exists(pfad) else null
 	return _stroeme[art]
 
 
-## 2.12. (Block D2): `art`, wenn es die Datei gibt, sonst `ersatz`, sonst "". Je fehlendem Namen eine Warnung (nur Editor/Debug).
+## `art`, wenn es die Datei gibt, sonst `ersatz`, sonst "". Je fehlendem Namen eine Warnung (nur Editor/Debug).
 static var _fehlt := {}
 static func _vorhanden(art: String, ersatz := "") -> String:
 	if _strom(art) != null:
@@ -233,7 +233,7 @@ static func _laenge(art: String) -> float:
 static func fuer_truppe(daten: Dictionary) -> String:
 	var b := str(daten.get("blatt", ""))
 	if "scharfschuetze" in b:
-		return _vorhanden("truppe_rail", "tc-rail")   # 9.12. (Paul): neue, modernere Schüsse (alte tc-* als Ersatz)
+		return _vorhanden("truppe_rail", "tc-rail")   # neue, modernere Schüsse (alte tc-* als Ersatz)
 	if "plasmawerfer" in b:
 		return _vorhanden("truppe_plasma", "tc-plasma")
 	if "technogunner" in b:
@@ -259,7 +259,7 @@ static var _hover_maus := Vector2(-1, -1)
 
 
 ## Knopf-Klick. Erst nach der Aktion: Was sie selbst an UI-Klang spielt, geht vor. `spiel` darf dabei verschwinden.
-## 2.12. (Block Q2, Paul): wieder der alte Klang; „ui-klick-neu“ bleibt für die direkten Aufrufe (Countdown, Säule …).
+## wieder der alte Klang; „ui-klick-neu“ bleibt für die direkten Aufrufe (Countdown, Säule …).
 static func klick(spiel: Node, db := 0.0) -> void:
 	if spiel != null and spiel.is_inside_tree():
 		spiele.call_deferred(spiel.get_tree().root, "ui-klick", db)
@@ -299,7 +299,7 @@ static func _neuer_knoten(n: Node) -> void:
 
 
 static func _knopf_drueber(b: BaseButton) -> void:
-	if not b.disabled and not b is Fabrikmenue.Feld:   # 2.12. (Block Q, Paul): im Fabrik- und Turmmenü kein Überfahr-Klang
+	if not b.disabled and not b is Fabrikmenue.Feld:   # im Fabrik- und Turmmenü kein Überfahr-Klang
 		drueber(b)
 
 

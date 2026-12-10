@@ -53,7 +53,7 @@ func zeige(neu: Dictionary) -> void:
 	queue_redraw()
 
 
-## 23.11.: Ergebnis der Elo-Anzeige nachtragen (kommt erst, wenn die Datenbank geantwortet hat).
+## Ergebnis der Elo-Anzeige nachtragen (kommt erst, wenn die Datenbank geantwortet hat).
 func elo_setze(vorher: int, nachher: int, hinweis: String = "") -> void:
 	var d: Dictionary = conf.get("elo", {})
 	if d.is_empty():
@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	if visible:
 		var vorher := _t
 		_t += delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Spieltempo ×2
-		if _elo_t0 >= 0.0 and vorher < _elo_t0 and _t >= _elo_t0:   # 2.12. (Block D2): die Elo-Zahl beginnt zu zählen
+		if _elo_t0 >= 0.0 and vorher < _elo_t0 and _t >= _elo_t0:   # die Elo-Zahl beginnt zu zählen
 			var plus := int(conf["elo"]["nachher"]) - int(conf["elo"]["vorher"])
 			if plus != 0:
 				Ton.spiele(self, "elo_hoch" if plus > 0 else "elo_runter")
@@ -91,7 +91,7 @@ func _draw() -> void:
 	_messen = true
 	var hoehe := _inhalt(0.0)
 	_messen = false
-	# 02.12. (Block I): Holo-Tafel, geht mit „auf“ vom Bildmittelpunkt aus auf (breit und flach → voll)
+	# Holo-Tafel, geht mit „auf“ vom Bildmittelpunkt aus auf (breit und flach → voll)
 	var ein := UiBewegung.auf(_t - 0.1)
 	_a = ein
 	if ein <= 0.0:
@@ -110,7 +110,7 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## 02.12. (Block I): dunkler Grund (Text bleibt über der Szene lesbar), Holo-Tafel, Rahmen in der Ausgangsfarbe
+## dunkler Grund (Text bleibt über der Szene lesbar), Holo-Tafel, Rahmen in der Ausgangsfarbe
 ## (Sieg Cyan, Niederlage Rot, Phantom Kupfer – kommt aus conf „rahmen“).
 func _male_tafel(r: Rect2, rahmen: Color, a: float) -> void:
 	var c := minf(12.0, minf(r.size.x, r.size.y) * 0.25)   # Schräge wie in Stil.holo_tafel

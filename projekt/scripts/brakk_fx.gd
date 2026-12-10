@@ -1,6 +1,6 @@
 class_name BrakkFx
 extends RefCounted
-## 1.12. (Block G4): Brakks Geschosse und Fähigkeiten als Pixel-Effekte (Code, keine Bilddateien). Nur Brakk am PC;
+## Brakks Geschosse und Fähigkeiten als Pixel-Effekte (Code, keine Bilddateien). Nur Brakk am PC;
 ## Irrtürmer, Sonde 7 und das Handy behalten die alten Effekte. Die Geschosse der GEGNER (brakk_geschosse.gd) bleiben.
 ## - Pistolenschuss: Leuchtgeschoss (Pixel-Bolzen) mit Schweif in Waffenfarbe, dazu ein Pixel-Blitz am Einschlag
 ## - Ladestrahl: weißer Kern + Saum in Ringfarbe + Funken entlang der Linie (Streifen, die zur Kamera stehen)
@@ -52,7 +52,7 @@ func an() -> bool:
 	return ego.kit == null and ego.touch == null and ego.hd != null
 
 
-## 9.12. (Paul: „Treppen wie bei Brakk“): Lichtbauten (Treppe, Brücke, Plattform, Holotor) und ihr Strahl aus der Hand
+## Vorgabe Paul: „Treppen wie bei Brakk“ – Lichtbauten (Treppe, Brücke, Plattform, Holotor) und ihr Strahl aus der Hand
 ## sehen bei allen Helden aus wie bei Brakk (Pixel-Lichtkante, Strahl mit hellem Kern) – nicht nur ohne Kit.
 func licht_an() -> bool:
 	return ego.touch == null and ego.hd != null
@@ -263,7 +263,7 @@ func _richte(mi: MeshInstance3D, a: Vector3, b: Vector3, breite: float) -> void:
 # ------------------------------------------------------------------ Pistolenschuss
 
 ## Leuchtgeschoss von der Mündung zum Ziel, mit Schweif; Pixel-Blitz am Einschlag (wenn `trifft`).
-## 7.12. (B1): `kern` = eigene Farbe des Kopfs (Sonde 7: Kern weiß, Schweif lila); ohne (Alpha 0) wie bisher.
+## `kern` = eigene Farbe des Kopfs (Sonde 7: Kern weiß, Schweif lila); ohne (Alpha 0) wie bisher.
 func schuss(a: Vector3, b: Vector3, farbe: Color, trifft: bool = true, kern: Color = Color(0, 0, 0, 0)) -> void:
 	var lang := a.distance_to(b)
 	var flug := clampf(lang / SCHUSS_TEMPO, 0.05, 0.2)
@@ -322,7 +322,7 @@ func lanze(a: Vector3, b: Vector3, farbe: Color, ring: Color) -> void:
 		_einschlag(b, ring, 2.2)
 
 
-## 2.12. (Block M1): dünner Strahl (Treppenwurf, Blitzsprung, Tumble-Schuss) – Kern und Saum statt Kasten mit Kugel.
+## dünner Strahl (Treppenwurf, Blitzsprung, Tumble-Schuss) – Kern und Saum statt Kasten mit Kugel.
 func strahl(a: Vector3, b: Vector3, farbe: Color, breite: float = 0.045, dauer: float = 0.12) -> void:
 	for teil: Array in [[Color(farbe, 0.8), breite], [Color(farbe.lightened(0.7), 1.0), breite * 0.4]]:
 		var q := _quad(_streifen(), teil[0], Vector2(1, 1), false)
@@ -332,7 +332,7 @@ func strahl(a: Vector3, b: Vector3, farbe: Color, breite: float = 0.045, dauer: 
 
 # ------------------------------------------------------------------ Lichtanker: Seil
 
-## 2.12. (Block M1): Lichtseil aus zwei umeinander laufenden Strängen, Lichtpunkte ziehen zum Haken. Vorher ein Kasten,
+## Lichtseil aus zwei umeinander laufenden Strängen, Lichtpunkte ziehen zum Haken. Vorher ein Kasten,
 ## der dicht vor der Kamera begann und als flacher Keil in Ringfarbe im Bild stand.
 func seil() -> MeshInstance3D:
 	var q := _quad(null, Color.WHITE, Vector2(1, 1), false)
@@ -430,7 +430,7 @@ void fragment() {
 """
 
 
-## 2.12. (Block M1): Flächen der Lichtbauten (Stufen, Planken, Plattform).
+## Flächen der Lichtbauten (Stufen, Planken, Plattform).
 const FLAECHEN_CODE := """
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;

@@ -9,7 +9,7 @@ const BILD := Vector2(1280, 720)
 const KARTE_SICHT := Vector2(1280, 640)   # zwischen oberer und unterer Leiste
 
 var spiel: Node
-var sicht := KARTE_SICHT       # 18.11.: sichtbarer Kartenbereich in Bildpixeln (der Szenario-Editor zieht links seine Leiste ab)
+var sicht := KARTE_SICHT       # sichtbarer Kartenbereich in Bildpixeln (der Szenario-Editor zieht links seine Leiste ab)
 var sicht_links := 0.0         # ... und dort beginnt er
 var _ziel_zoom := 1.0
 const NAH := 1.5
@@ -106,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT and _links_start != Vector2.INF:
-		var frei: bool = spiel.werkzeug == Karte.FREI and spiel._zieh_von == Karte.KEINE and spiel.szenario_editor == null   # 18.11.: im Editor malt die linke Taste
+		var frei: bool = spiel.werkzeug == Karte.FREI and spiel._zieh_von == Karte.KEINE and spiel.szenario_editor == null   # im Editor malt die linke Taste
 		if frei and not _links_zieht and (event as InputEventMouseMotion).position.distance_to(_links_start) > 6.0:
 			_links_zieht = true
 		if _links_zieht:
@@ -117,7 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 			# zur Maus hin zoomen: der Weltpunkt unter der Maus bleibt stehen
-			var schritt := (0.12 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -0.12) * clampf(mb.factor if mb.factor > 0.0 else 1.0, 0.15, 1.0)   # 16.11.: weniger empfindlich
+			var schritt := (0.12 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -0.12) * clampf(mb.factor if mb.factor > 0.0 else 1.0, 0.15, 1.0)   # weniger empfindlich
 			var vorher := get_global_mouse_position()
 			setze_zoom_anteil(clampf(zoom_anteil() + schritt, 0.0, 1.0))
 			if schritt > 0.0:

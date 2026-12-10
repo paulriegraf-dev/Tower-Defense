@@ -26,7 +26,7 @@ static func anvisiert(ego: Node) -> Node:
 	for g: Variant in e.spiel.ego_gegner():
 		if not is_instance_valid(g) or not g is Gegner or (g as Gegner).get("_tot") == true:
 			continue
-		# 5.12. (Paul, Absturz): Der Stellvertreter (TechnoZiel) kann eine schon freigegebene Einheit tragen –
+		# Der Stellvertreter (TechnoZiel) kann eine schon freigegebene Einheit tragen –
 		# erst prüfen, dann zuweisen („Trying to assign invalid previously freed instance“).
 		var wer: Variant = g
 		if g is Order24.TechnoZiel:

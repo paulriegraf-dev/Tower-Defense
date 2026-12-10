@@ -9,9 +9,9 @@ extends RefCounted
 ## Regel-Felder: "tu" (Aktion), "ab"/"bis" (Runden), "max" (Anzahl), "reserve" (so viel Geld bleibt übrig).
 ## Aktionen: fabrik, waelle, stellung, turm (arten), stufe (art, zu = Zielstufe), batterie, form (shape, arten), pliplop,
 ## truppenturm, mg_stufe, brakk.
-## 28.11.: "nur_gratis" (waelle: nur solange der Wall nichts kostet), "nach_brakk" (Regel erst, wenn Brakk gekauft ist);
+## "nur_gratis" (waelle: nur solange der Wall nichts kostet), "nach_brakk" (Regel erst, wenn Brakk gekauft ist);
 ## Kaufplan-Feld "rest_nach_brakk": auch der Auffang unten wartet auf Brakk.
-## 29.11.: Reaktionsregeln "leck", "sprenger", "konter", "fabrik_bedraengt" (reaktionen.gd) laufen je Bauphase einmal vor
+## Reaktionsregeln "leck", "sprenger", "konter", "fabrik_bedraengt" (reaktionen.gd) laufen je Bauphase einmal vor
 ## allen anderen. Eine Wallform mit "stufen" (stufen.gd) wächst: Gratis-Wälle aller fälligen Stufen sofort, bezahlte
 ## Wälle, Panzer und Formtürme dort, wo "waelle" in der Regelliste steht (ohne "je_runde"; "reserve" der Regel gilt).
 ##

@@ -1,6 +1,6 @@
 class_name RingSynergie
 extends RefCounted
-## 9.12. (Paul: Ringvorschlag 2c/2d freigegeben, „auch für Brakk – Prinzip anwenden“): Ringe im Satz wirken zusammen.
+## Ringe im Satz wirken zusammen.
 ## Werte und Texte in Werte.RING_SYNERGIE. Satz = getragene Ringe (Brakk, Sonde 7) bzw. Held-Satz des Irrtürmers;
 ## aktiv = aktiver Ring (Mausrad) bzw. aktiver Ring des Held-Satzes.
 ##  - Familienbonus (familien_mal): zwei verschiedene Ringe derselben Truppenfamilie → ihre Stufenwirkung +10 %

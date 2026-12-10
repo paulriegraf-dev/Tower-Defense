@@ -27,7 +27,7 @@ var _myr_rueck := 0.0
 var _myr_uhr := 0.0
 var cp_gehalten := 0.0
 var _cp_brakk: Array[float] = [0.0, 0.0]
-var _cp_f := false                # 26.11. (Paul): [F] am Checkpoint gehalten
+var _cp_f := false                # [F] am Checkpoint gehalten
 var _cp_takt := 0.0
 
 
@@ -71,7 +71,7 @@ func _geheim_starten() -> void:
 	_myr_uhr = 0.0
 	o24.spiel._einblendung.banner("ÜBERLÄUFER", "Brakk führt jetzt die Myriaden", Order24.MYR_FARBE)
 	Ton.spiele(o24.spiel, "wellenstart", 0.0, 0.0, "alert")
-	# 20.11. (Paul): Der Schwarm meldet sich – Brakk versteht, was möglich ist; danach das Lichtmenü mit dem Neuen
+	# Der Schwarm meldet sich – Brakk versteht, was möglich ist; danach das Lichtmenü mit dem Neuen
 	funken([
 		["MYRIADEN-SCHWARM", "1110000 100 010010 1000 1011101010110 01 001", ""],
 		["MYRIADEN-SCHWARM", "0110 1 0011100 10 111 · 1000110 0 1101", ""],
@@ -158,7 +158,7 @@ func _rueckholer(cp: Vector2i) -> void:
 		o24.alarm[(e as Node).get_instance_id()] = {"ziel": cp, "bis": o24.zeit + 15.0}
 
 
-## 20.11. (Paul): Ring, in dessen Feld die Myriaden-Fabrik `z` steht ("" = keins; das zuletzt gesetzte Feld gewinnt).
+## Ring, in dessen Feld die Myriaden-Fabrik `z` steht ("" = keins; das zuletzt gesetzte Feld gewinnt).
 func myr_ring(z: Vector2i) -> String:
 	var k: Kommandant = o24.spiel.kommandant
 	if k == null or k.fortschritt == null:
@@ -210,7 +210,7 @@ func _myr_welle() -> void:
 			var g: Gegner = o24.spiel._neuer_gegner(typ, z, 0)
 			g.position += Vector2(randf_range(-8, 8), randf_range(-8, 8))
 		los += n
-		fab["tor_bis"] = o24.zeit + 0.8   # 7.12.: Brutschmiede – Tor kurz offen, Dampf
+		fab["tor_bis"] = o24.zeit + 0.8   # Brutschmiede – Tor kurz offen, Dampf
 		if o24.spiel.hd != null:
 			o24.spiel.effekte.fx("rauch", o24.karte.mitte(z) + Vector2(0, 10), 0.2)
 	if los > 0:
@@ -218,7 +218,7 @@ func _myr_welle() -> void:
 
 
 func myr_preis(_typ: String = "") -> int:
-	return int(o24.w("myr_fabrik_preis"))   # 20.11. (Paul): eine Fabrik, ein Preis
+	return int(o24.w("myr_fabrik_preis"))   # eine Fabrik, ein Preis
 
 
 func _tc_hq_treffer(menge: float) -> void:
@@ -228,12 +228,12 @@ func _tc_hq_treffer(menge: float) -> void:
 	if o24.tc_hq_leben <= 0.0:
 		o24.tc_hq_leben = 0.0
 		o24.geheim_sieg = true
-		o24.spiel.erfolg("ueberlaeufer")   # 20.11. (Paul): Erfolg – geheimes Ende
+		o24.spiel.erfolg("ueberlaeufer")   # Erfolg – geheimes Ende
 		print("ORDER24 Technoclan-HQ zerstört bei %.0f s – geheimes Ende" % o24.zeit)
 		o24._ende(true)
 
 
-## 7.12. (Paul): Brutschmiede – ein Bild für alle Fabriken (Befehl24Objekte.myr_schmiede); Ringfarbe, Stufenringe und
+## Brutschmiede – ein Bild für alle Fabriken (Befehl24Objekte.myr_schmiede); Ringfarbe, Stufenringe und
 ## Symbol folgen dem Ringfeld, der Kern füllt sich mit der Uhr des Überläufers, stillgelegt solange das HQ besetzt ist.
 func _myr_3d(hd: HdAnsicht) -> void:
 	if not Befehl24Objekte.schmiede_da():
@@ -268,7 +268,7 @@ func _myr_kasten(hd: HdAnsicht) -> void:
 		if f["knoten"] != null and str(f.get("gezeigt", typ_jetzt)) == typ_jetzt:
 			continue
 		if f["knoten"] != null:
-			# 20.11. (Paul): das Ringfeld hat die Fabrik umgestellt – Platzhalter mit der neuen Einheit
+			# das Ringfeld hat die Fabrik umgestellt – Platzhalter mit der neuen Einheit
 			o24._knoten3d.erase(f["knoten"])
 			(f["knoten"] as Node3D).queue_free()
 		f["gezeigt"] = typ_jetzt

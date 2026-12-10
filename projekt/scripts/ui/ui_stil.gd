@@ -27,7 +27,7 @@ const RASTER := 25        # VT323 ist auf 25 Schriftpixel je Geviert gezeichnet:
 const UI_SKALA := 2.0     # die Wurzel der Oberfläche ist zweifach skaliert (hud.gd)
 static var _schrift: Font = null
 
-## 30.11.: Hologramm-Schrift des Startmenüs (eigene PixelLab-Schrift, 24 Schriftpixel je Geviert). Solange `holo` an ist,
+## Hologramm-Schrift des Startmenüs (eigene PixelLab-Schrift, 24 Schriftpixel je Geviert). Solange `holo` an ist,
 ## schreiben schreibe()/breite() mit ihr; fehlende Zeichen kommen aus VT323.
 const HOLO_PFAD := "res://assets/fonts/brakk_holo_hoch.ttf"
 const HOLO_RASTER := 24
@@ -77,7 +77,7 @@ static func schrift() -> Font:
 
 
 ## Bildschirmpixel je UI-Pixel (bei 1920×1080: 1,5 vom Fenster mal 2 von der Oberfläche = 3).
-## 19.11.: Zusatz-Maßstab für eine Fläche, die über UI_SKALA hinaus vergrößert ist (z. B. die [Tab]-Liste am Handy) – nur
+## Zusatz-Maßstab für eine Fläche, die über UI_SKALA hinaus vergrößert ist (z. B. die [Tab]-Liste am Handy) – nur
 ## während deren Zeichnen gesetzt, damit die Schrift in der echten Größe gerendert wird (scharf statt gestreckt).
 static var zusatz := 1.0
 
@@ -93,7 +93,7 @@ static func skala() -> float:
 
 
 ## Schriftgröße in Bildschirmpixeln: das nächste Vielfache von 25 (mindestens 25).
-## 18.11.: Weicht das Raster mehr als 20 % ab (z. B. 720p/768p-Laptops, kleine Fenster, 1440p), lieber die echte Größe –
+## Weicht das Raster mehr als 20 % ab (z. B. 720p/768p-Laptops, kleine Fenster, 1440p), lieber die echte Größe –
 ## sonst läuft Text über seinen Platz hinaus.
 static func _roh(groesse: int) -> int:
 	var ideal := groesse * skala()
@@ -104,7 +104,7 @@ static func _roh(groesse: int) -> int:
 	return raster
 
 
-## 18.11.: Außerhalb des 25er-Rasters geglättet zeichnen – ungeglättet verlieren die Buchstaben Pixel („T“ wird zu „B“).
+## Außerhalb des 25er-Rasters geglättet zeichnen – ungeglättet verlieren die Buchstaben Pixel („T“ wird zu „B“).
 static var _schrift_weich: Font = null
 static func schrift_fuer(roh: int) -> Font:
 	if holo or roh % RASTER == 0 or not (schrift() is FontFile):
@@ -121,12 +121,12 @@ static func breite(text: String, groesse: int) -> float:
 	return schrift_fuer(_roh(groesse)).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _roh(groesse)).x / skala()
 
 
-## 19.11.: Äußere Zeichen-Verschiebung (sichere Ränder am iPhone): Wer mit draw_set_transform_matrix(ebene) zeichnet,
+## Äußere Zeichen-Verschiebung (sichere Ränder am iPhone): Wer mit draw_set_transform_matrix(ebene) zeichnet,
 ## setzt sie hier, damit Texte mitwandern. Sonst Identität.
 static var ebene := Transform2D.IDENTITY
 
 
-## 9.12.: Prüfwerkzeug (werkzeuge/terminaltest.gd) – solange ein Array, merkt schreibe()/absatz() je Text
+## Prüfwerkzeug (werkzeuge/terminaltest.gd) – solange ein Array, merkt schreibe()/absatz() je Text
 ## [CanvasItem-ID, Text, Rect2 (sichtbare Zeilenhöhe), Größe].
 static var protokoll: Variant = null
 
@@ -164,7 +164,7 @@ static func absatz(ci: CanvasItem, oben_links: Vector2, text: String, weite: flo
 	ci.draw_set_transform_matrix(ebene)
 
 
-## 9.12. (Paul: Lichtterminal – nichts zu lang): größte Schrift von `groesse` bis `kleinste`, mit der `text` in `weite`
+## Vorgabe Paul: Lichtterminal – nichts zu lang – größte Schrift von `groesse` bis `kleinste`, mit der `text` in `weite`
 ## passt; [Größe, Text] – passt es auch so nicht, wird der Text mit „…“ gekürzt.
 static func passend(text: String, weite: float, groesse: int, kleinste: int = 12) -> Array:
 	for gr in range(groesse, kleinste - 1, -1):
@@ -239,7 +239,7 @@ static func sechseck(m: Vector2, w: float, h: float) -> PackedVector2Array:
 		m + Vector2(0, h / 2.0), m + Vector2(-w / 2.0, h / 4.0), m + Vector2(-w / 2.0, -h / 4.0)])
 
 
-## 01.12. (Block A): Hologramm-Sprache für alles, was „aus Brakks Sicht“ eingeblendet wird (Startmenü, Tafeln, Fenster
+## Hologramm-Sprache für alles, was „aus Brakks Sicht“ eingeblendet wird (Startmenü, Tafeln, Fenster
 ## im Spiel): durchscheinendes Lila mit Abtastzeilen, abgeschrägte Ecken, helle Eckpunkte, Reiter mit Doppelkante,
 ## Anschlussknoten, ab und zu ein kurzer Bildfehler. Vorher nur im Startmenü (startmenue.gd _male_holo).
 const HOLO := Color("8a5cff")          # Technoclan-Lila
@@ -257,7 +257,7 @@ static func holo_umriss(r: Rect2, c: float) -> PackedVector2Array:
 
 ## Hologramm-Tafel (30.11. im Startmenü entstanden, Vorbild Sci-Fi-HUD-Rahmen). `zeit` in Sekunden (Echtzeit) treibt
 ## Flimmern, Streifen und Bildfehler; `knoten` zeichnet links den Anschlussknoten (dort kommt im Menü der Strahl an).
-## 02.12. (Block I): `farbe` färbt die ganze Tafel um (z. B. Rot für „Gefallen“; Lila bleibt wie bisher), `ruhig` lässt
+## `farbe` färbt die ganze Tafel um (z. B. Rot für „Gefallen“; Lila bleibt wie bisher), `ruhig` lässt
 ## Flimmern, wandernden Streifen und Bildfehler weg.
 static func holo_tafel(ci: CanvasItem, r: Rect2, alpha: float, zeit: float, knoten: bool = true, farbe: Color = HOLO, ruhig: bool = false) -> void:
 	if r.size.x < 6.0 or r.size.y < 6.0:
@@ -340,7 +340,7 @@ static func holo_knoten(r: Rect2) -> Vector2:
 	return Vector2(r.position.x - 9.0, r.position.y + minf(r.size.y * 0.5, 40.0)).round()
 
 
-## 01.12. (Block A): kleines Holo-Feld (Wert, Eingabe, Knopf) – lila Grund, feine Kante, Schräge oben links und unten
+## kleines Holo-Feld (Wert, Eingabe, Knopf) – lila Grund, feine Kante, Schräge oben links und unten
 ## rechts, heller Eckpunkt. `an` = markiert/unter der Maus (heller). 01.12. (Block B): `kante` färbt die Kante
 ## (z. B. Signalgelb für die Rang-Pille); ohne Angabe Lila/Cyan wie bisher.
 static func holo_feld(ci: CanvasItem, r: Rect2, an: bool = false, farbe: Color = HOLO, kante: Color = Color(0, 0, 0, 0)) -> void:
@@ -356,14 +356,14 @@ static func holo_feld(ci: CanvasItem, r: Rect2, an: bool = false, farbe: Color =
 	ci.draw_rect(Rect2(r.position.x + c - 1.0, r.position.y - 1.0, 2.0, 2.0), Color(Color.WHITE, 0.9 if an else 0.5))
 
 
-## 01.12. (Block B): Doppelkante über einem Holo-Feld (Reiter, Kachel) in der Akzentfarbe – lange Linie dicht über der
+## Doppelkante über einem Holo-Feld (Reiter, Kachel) in der Akzentfarbe – lange Linie dicht über der
 ## Kante, kurze darüber. Braucht 5 UI-Pixel Platz über dem Feld.
 static func holo_doppelkante(ci: CanvasItem, r: Rect2, farbe: Color, alpha: float = 1.0) -> void:
 	ci.draw_rect(Rect2(r.position.x + 5.0, r.position.y - 3.0, r.size.x - 10.0, 1.0), Color(farbe, 0.9 * alpha))
 	ci.draw_rect(Rect2(r.position.x + 8.0, r.position.y - 5.0, roundf(r.size.x * 0.4), 1.0), Color(farbe, 0.5 * alpha))
 
 
-## 02.12. (Block J): Text in der Holo-Schrift („Brakk Holo Hoch“, für Titel, Namen und Menüeinträge); gibt die Breite zurück.
+## Text in der Holo-Schrift („Brakk Holo Hoch“, für Titel, Namen und Menüeinträge); gibt die Breite zurück.
 static func titel(ci: CanvasItem, links_mitte: Vector2, text: String, groesse: int, farbe: Color) -> float:
 	holo = true
 	var w := schreibe(ci, links_mitte, text, groesse, farbe)
@@ -378,7 +378,7 @@ static func titel_breite(text: String, groesse: int) -> float:
 	return w
 
 
-## 02.12. (Block J): Holo-Tafel mit dunklem Grund – für alles, was über dem hellen Spielfeld steht.
+## Holo-Tafel mit dunklem Grund – für alles, was über dem hellen Spielfeld steht.
 static func holo_insel(ci: CanvasItem, r: Rect2, zeit: float, alpha: float = 1.0, farbe: Color = HOLO, ruhig: bool = false) -> void:
 	if r.size.x < 6.0 or r.size.y < 6.0:
 		return
@@ -386,7 +386,7 @@ static func holo_insel(ci: CanvasItem, r: Rect2, zeit: float, alpha: float = 1.0
 	holo_tafel(ci, r, alpha, zeit, false, farbe, ruhig)
 
 
-## 02.12. (Block J): kleine Holo-Pille mit dunklem Grund (Meldung, Hinweis am Feld) in der Farbe ihrer Aussage.
+## kleine Holo-Pille mit dunklem Grund (Meldung, Hinweis am Feld) in der Farbe ihrer Aussage.
 static func holo_pille(ci: CanvasItem, r: Rect2, farbe: Color, alpha: float = 1.0) -> void:
 	if r.size.x < 6.0 or r.size.y < 6.0:
 		return
@@ -394,7 +394,7 @@ static func holo_pille(ci: CanvasItem, r: Rect2, farbe: Color, alpha: float = 1.
 	holo_feld(ci, r, false, farbe, Color(farbe, 0.9 * alpha))
 
 
-## 02.12. (Block J): handgesetzte Glyphe ('#' = Farbe), ein UI-Pixel je Zeichen, um `mitte` auf ganze Pixel gelegt.
+## handgesetzte Glyphe ('#' = Farbe), ein UI-Pixel je Zeichen, um `mitte` auf ganze Pixel gelegt.
 static func glyphe(ci: CanvasItem, zeilen: Array, mitte: Vector2, farbe: Color) -> void:
 	var o := (mitte - Vector2((zeilen[0] as String).length(), zeilen.size()) / 2.0).floor()
 	for y in zeilen.size():
@@ -532,7 +532,7 @@ const SYMBOLE := {
 		".....",
 		"#####",
 	],
-	"schloss": [   # 21.11.: gesperrter Modus im Startmenü
+	"schloss": [   # gesperrter Modus im Startmenü
 		"..###..",
 		".#...#.",
 		".#...#.",
@@ -548,7 +548,7 @@ const SYMBOLE := {
 		"###..",
 		"#....",
 	],
-	# 26.11.: Symbolknöpfe im Startmenü (Platzhalter bis zum 30.11.)
+	# Symbolknöpfe im Startmenü (Platzhalter bis zum 30.11.)
 	"kopf": [
 		"...###...",
 		"..#####..",

@@ -1,5 +1,5 @@
 class_name TurmScheiben
-## 1.12. (Einheiten-Grafik E5, Teil B, Probe): Scheibenblätter der Formtürme für den Scheiben-Stapel (scripts/grafik/stapel.gd),
+## Scheibenblätter der Formtürme für den Scheiben-Stapel (scripts/grafik/stapel.gd),
 ## per Code aus dem Normalmodus-Design gebaut – gleiche Pixelgröße wie das 2D-Bild (1 Scheibenpixel = 2 Weltpixel =
 ## 1/32 Feld, Maßstab 2 von turmbild.gd), gleiche Farben wie `tuerme/gef_frames.png`, kein zweites Raster.
 ## Bisher nur der Geschützturm: Sockel (Trommel mit Lichtern und Ringkranz) steht fest, der Kopf (Hals, Kasten mit

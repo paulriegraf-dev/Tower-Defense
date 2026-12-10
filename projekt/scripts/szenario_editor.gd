@@ -1,6 +1,6 @@
 class_name SzenarioEditor
 extends Node
-## 18.11.: Szenario-Editor (Startmenü → Sandbox → Szenario bauen). Läuft in main.gd als eigener Modus in der Draufsicht,
+## Szenario-Editor (Startmenü → Sandbox → Szenario bauen). Läuft in main.gd als eigener Modus in der Draufsicht,
 ## ohne Wellen. 9.12. (Paul: Bauer verschlanken, B1–B4): Links die Holo-Leiste mit fünf Schritten – Spielart, Karte,
 ## Regeln, Wellen, Fertig – und einer festen Fußleiste (Prüf-Ampel, Rückgängig, Testen, Speichern). Härte-Stufen statt
 ## Zahlenwand (Feintuning aufklappbar), Wellenstil, Testen ab Runde X, Wirkungs-Überlagerung, Vorschaubild,
@@ -15,10 +15,10 @@ extends Node
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const GROESSEN := [[20, 10], [28, 14], [36, 16]]
-const RUNDEN := [8, 10, 15, 20]   # 20.11.: 8 für kurze Szenarien (Belagert)
+const RUNDEN := [8, 10, 15, 20]   # 8 für kurze Szenarien (Belagert)
 const WERKZEUGE := [["fels", "Fels"], ["wasser", "Wasser"], ["wall", "Erdwall"], ["fest", "Mauer fest"],
 	["turm", "Turm"], ["fabrik", "Fabrik"], ["basis", "Basis"], ["cp0", "Checkpoint 1"], ["cp1", "Checkpoint 2"], ["eingang", "Eingang"]]
-## 18.11. (Etappe 2): Gelände mit Wirkung – begehbar, mit Regeln (Werte, Abschnitt „Gelände mit Wirkung“)
+## Gelände mit Wirkung – begehbar, mit Regeln (Werte, Abschnitt „Gelände mit Wirkung“)
 const BODEN_WERKZEUGE := [["anhoehe", "Anhöhe"], ["sumpf", "Sumpf"], ["bruecke", "Brücke"], ["ruine", "Ruine"], ["wald", "Wald"], ["erz", "Erzader"], ["eis", "Eis"], ["minen", "Minenfeld"]]
 const ZIEHEN := ["fels", "wasser", "wall", "fest", "anhoehe", "sumpf", "bruecke", "ruine", "wald", "erz", "eis", "minen"]   # diese Werkzeuge malen beim Ziehen weiter
 const RUECKGAENGIG_MAX := 60
@@ -48,9 +48,9 @@ const FEST_FARBE := Color("b07cff")
 
 static var entwurf: Dictionary = {}     # die Karte, an der gerade gebaut wird
 static var datei := ""                   # Name unter user://karten/ (ohne .json); "" = noch nie gespeichert
-static var letzter_reiter := "spielart"   # 20.11. (Schritt 5b): der Editor öffnet im zuletzt benutzten Reiter; 9.12.: Schritte
-static var test_runde := 1               # 9.12. (B3): „Testen ab Runde X“ (main._normales_spiel springt dorthin)
-static var letzter_test: Dictionary = {} # 9.12. (B4): Ergebnis des letzten Tests {sieg, runde, leben, max_leben}
+static var letzter_reiter := "spielart"   # der Editor öffnet im zuletzt benutzten Reiter; 9.12.: Schritte
+static var test_runde := 1               # „Testen ab Runde X“ (main._normales_spiel springt dorthin)
+static var letzter_test: Dictionary = {} # Ergebnis des letzten Tests {sieg, runde, leben, max_leben}
 static var testet := false               # läuft gerade „Szenario testen“? Dann führt „Hauptmenü“ zurück in den Editor
 
 var spiel: Node
@@ -58,7 +58,7 @@ var _leiste: ModLeiste
 var _ebene: CanvasLayer
 var _marken: Marken
 var _reiter := "karte"
-var _sz_ansicht := "vorlagen"           # 20.11. (Schritt 5b): Reiter Szenarien – vorlagen / eigene / schrauben
+var _sz_ansicht := "vorlagen"           # Reiter Szenarien – vorlagen / eigene / schrauben
 var _werkzeug := "fels"
 var _strich := 0                         # 1 = malt, -1 = radiert, 0 = nichts
 var _letzte := Karte.KEINE
@@ -72,16 +72,16 @@ var _ok := false
 var _runde := 1
 var _plaene: Dictionary = {}             # Runde -> Trupps (der Taktikplaner bearbeitet diese Listen direkt)
 var _text_ebene: CanvasLayer = null
-var _text_uebernehmen: Callable          # 18.11.: „Fertig“ des offenen Textfensters (auch Strg+Enter)
-var _symmetrie := false                  # 18.11.: Symmetrie-Pinsel – malt gespiegelt an der Mittelzeile mit
-var _rueckgaengig: Array[String] = []    # 18.11.: frühere Stände des Entwurfs (JSON), der letzte = vor dem letzten Schritt
-var _live := true                        # 9.12. (B1): nach einer Änderung die Wege neu prüfen (Ampel, rote Felder)
-var _boden_offen := false                # 9.12. (B1): Werkzeuge „Gelände mit Wirkung“ aufgeklappt
-var _feintuning := false                 # 9.12. (B2): Zahlen unter „Härte“ aufgeklappt
-var _ueberlagerung := false              # 9.12. (B3): Wirkungen der Felder auf der Karte zeigen
-var _gespeichert_stand := ""             # 9.12. (B4): JSON beim letzten Speichern (ungespeichert = anders)
+var _text_uebernehmen: Callable          # „Fertig“ des offenen Textfensters (auch Strg+Enter)
+var _symmetrie := false                  # Symmetrie-Pinsel – malt gespiegelt an der Mittelzeile mit
+var _rueckgaengig: Array[String] = []    # frühere Stände des Entwurfs (JSON), der letzte = vor dem letzten Schritt
+var _live := true                        # nach einer Änderung die Wege neu prüfen (Ampel, rote Felder)
+var _boden_offen := false                # Werkzeuge „Gelände mit Wirkung“ aufgeklappt
+var _feintuning := false                 # Zahlen unter „Härte“ aufgeklappt
+var _ueberlagerung := false              # Wirkungen der Felder auf der Karte zeigen
+var _gespeichert_stand := ""             # JSON beim letzten Speichern (ungespeichert = anders)
 var _stand_merken := false
-var _leiste_zu := false                  # 9.12.: Leiste eingeklappt – die Karte bekommt die ganze Breite ([Tab])
+var _leiste_zu := false                  # Leiste eingeklappt – die Karte bekommt die ganze Breite ([Tab])
 var _werkbank: Werkbank
 var _status: Statuszeile
 var _aufklapper: Aufklapper
@@ -92,7 +92,7 @@ var _aufklapper: Aufklapper
 static func neuer_entwurf(spalten: int = 28, zeilen: int = 14) -> Dictionary:
 	var d := Werte.karten_vorlage(spalten, zeilen)
 	d["regeln"] = {"start_budget": Werte.STANDARD_BUDGET, "start_leben": Werte.STANDARD_LEBEN, "runden": Werte.STANDARD_RUNDEN,
-		"bauten": {}, "herausforderung": "", "einfuehrung": "", "anfuehrer": ""}   # 19.11.: anfuehrer "" = frei wählbar
+		"bauten": {}, "herausforderung": "", "einfuehrung": "", "anfuehrer": ""}   # anfuehrer "" = frei wählbar
 	d["wellen"] = {}
 	d["stand"] = {}
 	return d
@@ -107,7 +107,7 @@ static func uebernimm() -> void:
 	Werte.KARTE_STAND = {}   # vorgebaute Türme/Fabriken stellt der Editor selbst hin (_setze_stand)
 	Werte.KARTE_BASIS_FEST = true
 	Werte.KARTE_CP_FEST = true
-	# 18.11.: der Editor arbeitet in der Draufsicht. Nur die Schalter umstellen, nicht Werte.grafik – sonst würde
+	# der Editor arbeitet in der Draufsicht. Nur die Schalter umstellen, nicht Werte.grafik – sonst würde
 	# die nächste gespeicherte Einstellung (z. B. bei „Szenario testen“) HD-2D dauerhaft abschalten.
 	if Werte.grafik_hd:
 		Werte.grafik_hd = false
@@ -193,7 +193,7 @@ func einrichten(s: Node) -> void:
 	add_child(_ebene)
 	_leiste = ModLeiste.new()
 	_leiste.inhalt = _baue_leiste
-	_leiste.vor_klick = _merke_stand   # 18.11.: jeder Klick in der Leiste ist ein Schritt für „Rückgängig“
+	_leiste.vor_klick = _merke_stand   # jeder Klick in der Leiste ist ein Schritt für „Rückgängig“
 	_leiste.breite = LEISTE_B
 	_leiste.fuss = _baue_fuss
 	_reiter = letzter_reiter if SCHRITTE.any(func(e: Array) -> bool: return e[0] == letzter_reiter) else "spielart"
@@ -206,7 +206,7 @@ func einrichten(s: Node) -> void:
 	_marken.ed = self
 	_marken.z_index = 50
 	spiel.add_child(_marken)
-	# 9.12. (Paul: Kartenfläche rechts gestalten): Werkbank hinter der Karte (Bauplan-Raster, Rahmen, Koordinaten),
+	# Vorgabe Paul: Kartenfläche rechts gestalten – Werkbank hinter der Karte (Bauplan-Raster, Rahmen, Koordinaten),
 	# Statuszeile unter der Karte, Knopf zum Aufklappen der Leiste
 	_werkbank = Werkbank.new()
 	_werkbank.ed = self
@@ -222,7 +222,7 @@ func einrichten(s: Node) -> void:
 	lb.ohne_budget = true
 	lb.visible = false
 	spiel.get_window().files_dropped.connect(_dateien_fallen)
-	_stand_merken = datei != ""   # 9.12. (B4): im ersten Bild den geladenen Stand als „gespeichert“ merken
+	_stand_merken = datei != ""   # im ersten Bild den geladenen Stand als „gespeichert“ merken
 	spiel.melde("Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.", 8.0)
 
 
@@ -238,8 +238,8 @@ func _process(_delta: float) -> void:
 	var lb: Laufband = spiel._laufband
 	if _reiter != "wellen" and lb.visible:
 		lb.visible = false
-	lb.fenster_links = 8.0 if _leiste_zu else LEISTE_B + 10.0   # 10.12.: Fenster des Taktikplaners nicht unter der Leiste
-	_leiste.unten = (Laufband.HOEHE - Laufband.RAHMEN_R.position.y + 4.0) if lb.visible else 6.0   # 9.12. (B1): der Taktikplaner unten bleibt frei
+	lb.fenster_links = 8.0 if _leiste_zu else LEISTE_B + 10.0   # Fenster des Taktikplaners nicht unter der Leiste
+	_leiste.unten = (Laufband.HOEHE - Laufband.RAHMEN_R.position.y + 4.0) if lb.visible else 6.0   # der Taktikplaner unten bleibt frei
 	_leiste.visible = _text_ebene == null and not _leiste_zu
 	if _stand_merken:
 		_stand_merken = false
@@ -247,7 +247,7 @@ func _process(_delta: float) -> void:
 		_gespeichert_stand = JSON.stringify(entwurf)
 	if _live and _strich == 0:
 		_live = false
-		pruefe(false)   # 9.12. (B1): Ampel und rote Felder immer aktuell (nicht erst auf Knopfdruck)
+		pruefe(false)   # Ampel und rote Felder immer aktuell (nicht erst auf Knopfdruck)
 
 
 ## Die Karte neben der Leiste (oder eingeklappt: über die ganze Breite) einpassen. Oben bleibt Platz für die Meldung,
@@ -274,13 +274,13 @@ func _leiste_umschalten() -> void:
 const LEISTE_B := 220.0
 const SCHRITTE := [["spielart", "Spielart"], ["karte", "Karte"], ["regeln", "Regeln"], ["wellen", "Wellen"], ["fertig", "Fertig"]]
 const VORLAGEN_EXTRA := ["szenario_order24"]   # neben Werte.SZENARIEN (die stehen auch im Startmenü)
-## 9.12. (B1): Werkzeuge in Gruppen, mit Farbmarke wie auf der Karte
+## Werkzeuge in Gruppen, mit Farbmarke wie auf der Karte
 const WEG_WERKZEUGE := [["basis", "Basis", Color("7fe0ff")], ["cp0", "Checkpoint 1", Color("ffd34d")], ["cp1", "Checkpoint 2", Color("7fe0ff")], ["eingang", "Eingang", Color("e08a4f")]]
 const GELAENDE_WERKZEUGE := [["fels", "Fels", Color("7a7064")], ["wasser", "Wasser", Color("2b5d8a")]]
 const BAU_WERKZEUGE := [["wall", "Erdwall", Color("8d9cb0")], ["fest", "Mauer fest", Color("b07cff")], ["turm", "Turm", Color("8a5cff")], ["fabrik", "Fabrik", Color("c9a8ff")]]
 const BODEN_FARBEN := {"anhoehe": Color("b9ad6a"), "sumpf": Color("3d4a2c"), "bruecke": Color("8a6239"), "ruine": Color("8d8a96"), "wald": Color("244a26"),
 	"erz": Color("c98a3d"), "eis": Color("cfe9f5"), "minen": Color("6b3b3b")}
-## 9.12. (B1): Spielarten (Regelpaket „modus“)
+## Spielarten (Regelpaket „modus“)
 const SPIELARTEN := [["normal", "Verteidigung", "Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.", "res://assets/neu/ui/bau_turm.png"],
 	["brakk", "Brakk-Modus", "Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.", "res://assets/neu/ui/brakk_frei.png"],
 	["rogue", "Befehl 24", "Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).", "res://assets/neu/befehl24/befehl.png"]]
@@ -312,7 +312,7 @@ func _baue_leiste(l: ModLeiste) -> void:
 			_leiste_fertig(l)
 
 
-## 9.12. (B1): feste Fußleiste – Ampel (Klick: zur Karte, erstes Problem als Meldung), Rückgängig, Testen, Speichern.
+## feste Fußleiste – Ampel (Klick: zur Karte, erstes Problem als Meldung), Rückgängig, Testen, Speichern.
 func _baue_fuss(l: ModLeiste) -> void:
 	var probleme := _wege_meldungen()
 	l.ampel(probleme.is_empty(), tr("Spielbar: alle Wege führen zur Basis") if probleme.is_empty() else (tr("1 Problem") if probleme.size() == 1 else tr("%d Probleme") % probleme.size()) + " – " + tr("zeigen"), func() -> void:
@@ -457,7 +457,7 @@ func _leiste_regeln(l: ModLeiste) -> void:
 	l.chips(zeiten, int(r.get("bauzeit", 0)), func(sek: int) -> void:
 		r["bauzeit"] = sek
 		_geaendert())
-	_leiste_haerte(l)   # 9.12. (B2): gleich nach dem Ziel – die wichtigste Stellschraube nach der Spielart
+	_leiste_haerte(l)   # gleich nach dem Ziel – die wichtigste Stellschraube nach der Spielart
 	l.abschnitt(tr("Start"))
 	l.zeile(tr("Startbudget"), str(int(r.get("start_budget", Werte.STANDARD_BUDGET))), func(d: int) -> void:
 		r["start_budget"] = clampi(int(r.get("start_budget", Werte.STANDARD_BUDGET)) + ModLeiste.schritt(d) * 10, 0, 99990)
@@ -516,7 +516,7 @@ func _leiste_regeln(l: ModLeiste) -> void:
 		_geaendert())
 
 
-## 9.12. (B2): Härte – eine Stufe stellt die Gegner- und Geld-Werte (bzw. Befehl 24: Jagd und Eskalation) auf einmal.
+## Härte – eine Stufe stellt die Gegner- und Geld-Werte (bzw. Befehl 24: Jagd und Eskalation) auf einmal.
 ## Darunter klappt „Feintuning“ die einzelnen Zahlen auf (Werte-Mods, Stellschrauben der Vorlage).
 const HAERTE := [["leicht", "Leicht"], ["normal", "Normal"], ["hart", "Hart"], ["albtraum", "Albtraum"]]
 const HAERTE_MODS := {
@@ -712,7 +712,7 @@ func _leiste_fertig(l: ModLeiste) -> void:
 	_zeige_pruefung(l)
 
 
-## 9.12. (B1): Farbe und Kurztext des gewählten Werkzeugs (Zeiger auf der Karte).
+## Farbe und Kurztext des gewählten Werkzeugs (Zeiger auf der Karte).
 func _werkzeug_farbe() -> Color:
 	for liste: Array in [WEG_WERKZEUGE, GELAENDE_WERKZEUGE, BAU_WERKZEUGE]:
 		for e: Array in liste:
@@ -735,7 +735,7 @@ func _werkzeug_kurz() -> String:
 	return name + (" – " + kurz.left(40) if kurz != "" else "") + "  ·  " + tr("Rechtsklick radiert")
 
 
-## 9.12. (B4): Schwierigkeit 1–5 aus Geld, Leben, Härte, Herausforderung, Wellenstil und Startlage (nur eine Schätzung –
+## Schwierigkeit 1–5 aus Geld, Leben, Härte, Herausforderung, Wellenstil und Startlage (nur eine Schätzung –
 ## der Test ist der bessere Beleg). Gibt [Sterne, Gründe] zurück.
 static func schaetze(k: Dictionary) -> Array:
 	var r: Dictionary = k.get("regeln", {}) if k.get("regeln", {}) is Dictionary else {}
@@ -803,7 +803,7 @@ static func schaetze(k: Dictionary) -> Array:
 	return [clampi(roundi(p), 1, 5), gruende]
 
 
-## 9.12. (B4): Vorschaubild einer eigenen Karte (user://karten/<name>.png, beim Speichern aufgenommen) oder null.
+## Vorschaubild einer eigenen Karte (user://karten/<name>.png, beim Speichern aufgenommen) oder null.
 static var _vorschauen := {}
 
 static func vorschau(kname: String) -> Texture2D:
@@ -875,7 +875,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 		if not (r.get("order24", {}) is Dictionary):
 			r["order24"] = {}
 		var o: Dictionary = r["order24"]
-		l.abschnitt("Befehl 24 – Ablauf")   # 20.11.: Flucht → Sabotage → Jagd → Vorstoß
+		l.abschnitt("Befehl 24 – Ablauf")   # Flucht → Sabotage → Jagd → Vorstoß
 		_zahl(l, o, "ueberleben_sek", "Überleben (s)", 30, 60, 3600, Order24.STANDARD)
 		_zahl(l, o, "flucht_sek", "Flucht bis (s)", 10, 0, 600, Order24.STANDARD)
 		_zahl(l, o, "jagd_start", "Jagd ab (s)", 10, 0, 1800, Order24.STANDARD)
@@ -909,7 +909,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 		l.abschnitt("Befehl 24 – Überläufer")
 		_zahl(l, o, "myr_takt", "Myriaden-Welle alle (s)", 5, 5, 300, Order24.STANDARD)
 		_zahl(l, o, "myr_wert", "Wert je Fabrik und Welle", 10, 10, 1000, Order24.STANDARD)
-		_zahl(l, o, "myr_fabrik_preis", "Preis der Myriaden-Fabrik", 10, 10, 2000, Order24.STANDARD)   # 20.11. (Paul): eine Fabrik, das Ringfeld bestimmt die Einheit
+		_zahl(l, o, "myr_fabrik_preis", "Preis der Myriaden-Fabrik", 10, 10, 2000, Order24.STANDARD)   # eine Fabrik, das Ringfeld bestimmt die Einheit
 		_zahl(l, o, "myr_ohne_ring", "Wert ohne Ringfeld (%)", 10, 0, 100, Order24.STANDARD)
 		_zahl(l, o, "myr_ring_stufe", "Mehr Wert je Ringstufe (%)", 5, 0, 200, Order24.STANDARD)
 		_zahl(l, o, "myr_kosten_anteil", "Produktionskosten (%)", 5, 0, 200, Order24.STANDARD)
@@ -946,12 +946,12 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "heilturm_radius", "Heilturm-Umkreis (Felder)", 1, 1, 6, Order24.STANDARD)
 		_zahl(l, o, "praemie_fabrik", "Prämie Fabrik", 10, 0, 999, Order24.STANDARD)
 		_zahl(l, o, "praemie_stellung", "Prämie Stellung", 5, 0, 999, Order24.STANDARD)
-		_zahl(l, o, "praemie_kill", "Kopfgeld je Kill", 1, 0, 99, Order24.STANDARD)   # 20.11. (Paul)
+		_zahl(l, o, "praemie_kill", "Kopfgeld je Kill", 1, 0, 99, Order24.STANDARD)
 		_zahl(l, o, "kill_frist", "Kopfgeld wieder voll (s)", 5, 5, 300, Order24.STANDARD)
 		_zahl(l, o, "praemie_wall", "Prämie Erdwall", 5, 0, 999, Order24.STANDARD)
 		_zahl(l, o, "praemie_sabotage", "Prämie Sabotage", 5, 0, 999, Order24.STANDARD)
 		l.text("Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark.")
-		# 20.11. (Ergänzung Befehl 24): Regeln für Fabriken, Türme und Sprengladungen
+		# Regeln für Fabriken, Türme und Sprengladungen
 		l.abschnitt("Befehl 24 – Fabriken und Türme")
 		_zahl(l, o, "stellungen_je_fabrik", "Stellungen je Fabrik", 1, 0, 8, Order24.STANDARD)
 		_zahl(l, o, "patrouille", "Streife je Fabrik", 1, 0, 6, Order24.STANDARD)
@@ -1053,7 +1053,7 @@ func _zeige_pruefung(l: ModLeiste) -> void:
 		l.text(m, FEHLER_FARBE)
 
 
-## 9.12. (B1): Wege-Probleme der letzten Prüfung (ohne den fehlenden Namen – der zählt erst beim Speichern).
+## Wege-Probleme der letzten Prüfung (ohne den fehlenden Namen – der zählt erst beim Speichern).
 func _wege_meldungen() -> PackedStringArray:
 	var aus: PackedStringArray = []
 	for m: String in _meldungen:
@@ -1109,7 +1109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_male_linie(z)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_TAB:
-		_leiste_umschalten()   # 9.12.: Leiste ein-/ausklappen
+		_leiste_umschalten()   # Leiste ein-/ausklappen
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_Z and (event as InputEventKey).is_command_or_control_pressed():
 		_zuruck()
@@ -1118,11 +1118,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spiel._laufband.visible:
 			spiel._laufband.visible = false
 		else:
-			_hauptmenue()   # 18.11. (Paul): Esc öffnet das Menü – leichter aus dem Editor heraus
+			_hauptmenue()   # Esc öffnet das Menü – leichter aus dem Editor heraus
 		get_viewport().set_input_as_handled()
 
 
-## 18.11.: Beim schnellen Ziehen liegen zwischen zwei Mausmeldungen mehrere Felder – alle dazwischen mitmalen.
+## Beim schnellen Ziehen liegen zwischen zwei Mausmeldungen mehrere Felder – alle dazwischen mitmalen.
 func _male_linie(bis: Vector2i) -> void:
 	if _letzte == Karte.KEINE or _letzte == bis:
 		_male(bis)
@@ -1133,7 +1133,7 @@ func _male_linie(bis: Vector2i) -> void:
 		_male(Vector2i((Vector2(von).lerp(Vector2(bis), float(i) / n)).round()))
 
 
-## 18.11.: Ein Feld malen – mit Symmetrie-Pinsel auch das gespiegelte (nur die Malwerkzeuge, nicht Basis/Checkpoints).
+## Ein Feld malen – mit Symmetrie-Pinsel auch das gespiegelte (nur die Malwerkzeuge, nicht Basis/Checkpoints).
 func _male(z: Vector2i) -> void:
 	if z == _letzte or not spiel.karte.in_karte(z):
 		return
@@ -1148,7 +1148,7 @@ func _male(z: Vector2i) -> void:
 func _male_feld(z: Vector2i) -> void:
 	var karte: Karte = spiel.karte
 	if _werkzeug == "eingang" or (_strich == -1 and Werte.EINGAENGE.has(z)):
-		_setze_eingang(z, _strich == 1)   # 20.11.: auch am linken Rand der Zone
+		_setze_eingang(z, _strich == 1)   # auch am linken Rand der Zone
 		return
 	if z.x < Werte.ZONE_SPALTEN:
 		spiel.melde("In der Zone des Gegners (links) liegt nichts – dort stehen HQ und Schleudern.", 3.0)
@@ -1248,7 +1248,7 @@ func _male_feld(z: Vector2i) -> void:
 	_geaendert()
 
 
-## 20.11.: Eingang setzen (nur Randfelder, frei von Fels/Wasser/Bauten; ein dritter ersetzt den ältesten) oder entfernen.
+## Eingang setzen (nur Randfelder, frei von Fels/Wasser/Bauten; ein dritter ersetzt den ältesten) oder entfernen.
 func _setze_eingang(z: Vector2i, setzen: bool) -> void:
 	var karte: Karte = spiel.karte
 	var liste: Array[Vector2i] = Werte.EINGAENGE.duplicate()
@@ -1325,7 +1325,7 @@ func _setze_bereich(i: int, a: Vector2i, b: Vector2i) -> void:
 
 
 func _geaendert() -> void:
-	_live = true   # 9.12. (B1): im nächsten Bild neu prüfen (Ampel, rote Felder)
+	_live = true   # im nächsten Bild neu prüfen (Ampel, rote Felder)
 
 
 # ------------------------------------------------------------ Rückgängig (18.11.)
@@ -1359,7 +1359,7 @@ func _zuruck() -> void:
 func _stelle_her(d: Dictionary) -> void:
 	var karte: Karte = spiel.karte
 	entwurf = d
-	Werte.EINGAENGE = Werte._felder(d.get("eingaenge", []))   # 20.11.
+	Werte.EINGAENGE = Werte._felder(d.get("eingaenge", []))
 	for z: Vector2i in karte.gelaende.keys():
 		karte.setze_gelaende(z, "")
 	for z: Vector2i in karte.boden.keys():
@@ -1440,7 +1440,7 @@ func _sammle() -> void:
 	if alt is Dictionary:
 		for nr: Variant in alt:
 			if (alt as Dictionary)[nr] is Dictionary:
-				wellen[str(nr)] = ((alt as Dictionary)[nr] as Dictionary).duplicate(true)   # 20.11.: Pool-Wellen bleiben
+				wellen[str(nr)] = ((alt as Dictionary)[nr] as Dictionary).duplicate(true)   # Pool-Wellen bleiben
 	for nr: int in _plaene:
 		if not (_plaene[nr] as Array).is_empty() and nr <= int(entwurf["regeln"].get("runden", Werte.STANDARD_RUNDEN)):
 			wellen[str(nr)] = (_plaene[nr] as Array).duplicate(true)
@@ -1497,7 +1497,7 @@ func pruefe(mit_name: bool = true) -> bool:
 		var stueck := _erreichbar(s)
 		var wo := " (mit „Mauern fest“)" if mit_fest else ""
 		var vorher := _meldungen.size()
-		# 20.11.: jeder Eingang braucht einen eigenen Weg zur Basis (und liegt nicht auf Fels, Wasser oder einer Mauer)
+		# jeder Eingang braucht einen eigenen Weg zur Basis (und liegt nicht auf Fels, Wasser oder einer Mauer)
 		for e in Werte.EINGAENGE.size():
 			var ez := Werte.EINGAENGE[e]
 			var einzeln: Array[Vector2i] = [ez]
@@ -1556,7 +1556,7 @@ func pruefe(mit_name: bool = true) -> bool:
 
 
 ## Alle Felder, die von einem der drei Startpunkte am Zonenrand erreichbar sind (vier Richtungen, `sperre` gesperrt).
-## 20.11.: Mit Eingängen starten die Gegner nur dort (`starts` = andere Startpunkte, z. B. ein einzelner Eingang).
+## Mit Eingängen starten die Gegner nur dort (`starts` = andere Startpunkte, z. B. ein einzelner Eingang).
 func _erreichbar(sperre: Dictionary, starts: Array[Vector2i] = []) -> Dictionary:
 	var stueck := {}
 	var offen: Array[Vector2i] = [Vector2i(0, 1), Werte.START_ZELLE, Vector2i(0, Werte.ZEILEN - 2)]
@@ -1594,18 +1594,18 @@ func _speichern(still: bool = false) -> bool:
 	if datei == "":
 		datei = freier_name(str(entwurf["name"]))
 	if str(entwurf.get("autor", "")) == "" and Profil.name() != "":
-		entwurf["autor"] = Profil.name()   # 9.12. (B4)
+		entwurf["autor"] = Profil.name()
 	if not speichere_datei(datei, entwurf):
 		spiel.melde("Speichern ging nicht.", 5.0)
 		return false
 	_gespeichert_stand = JSON.stringify(entwurf)
-	_vorschaubild_aufnehmen(datei)   # 9.12. (B4)
+	_vorschaubild_aufnehmen(datei)
 	if not still:
 		spiel.melde("Gespeichert: %s – steht jetzt unter „Herausforderungen“ in der Kartenwahl." % str(entwurf["name"]), 5.0)
 	return true
 
 
-## 9.12. (B4): Vorschaubild – die Karte, wie sie gerade im Editor zu sehen ist (ohne Marken), auf 192 Bildpunkte Breite.
+## Vorschaubild – die Karte, wie sie gerade im Editor zu sehen ist (ohne Marken), auf 192 Bildpunkte Breite.
 func _vorschaubild_aufnehmen(kname: String) -> void:
 	if DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
@@ -1637,7 +1637,7 @@ func _testen() -> void:
 	Werte.karte_name = datei
 	Werte.speichere_einstellungen()
 	Werte.herausforderung = str(entwurf["regeln"].get("herausforderung", ""))
-	Werte.setze_anfuehrer(str(entwurf["regeln"].get("anfuehrer", "")))   # 19.11.: vorgegeben, sonst Brakk
+	Werte.setze_anfuehrer(str(entwurf["regeln"].get("anfuehrer", "")))   # vorgegeben, sonst Brakk
 	spiel.naechster_start = "normal"
 	Ladebild.lade(spiel.get_tree())
 
@@ -1711,7 +1711,7 @@ func _frage_loeschen(kname: String) -> void:
 func _loesche(kname: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".json"))
 	if FileAccess.file_exists(Werte.EIGENE_KARTEN + kname + ".png"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".png"))   # 9.12. (B4)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".png"))
 	if datei == kname:
 		datei = ""
 	spiel.melde("Gelöscht.", 3.0)
@@ -1725,7 +1725,7 @@ func _frage_neu() -> void:
 			_neu_aufbauen()], ["Abbrechen", Callable()]]))
 
 
-## 20.11.: Ein mitgeliefertes Szenario als Vorlage öffnen (nicht gespeichert – „Speichern“ legt eine eigene Karte an).
+## Ein mitgeliefertes Szenario als Vorlage öffnen (nicht gespeichert – „Speichern“ legt eine eigene Karte an).
 func _frage_vorlage(kname: String) -> void:
 	var titel := str(Werte.karten_daten(kname).get("name", kname))
 	spiel.add_child(ModLeiste.Tafel.new("Neu aus Vorlage", "„%s“ als Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren." % titel,
@@ -1793,7 +1793,7 @@ func _zeige_plan() -> void:
 	spiel.welle = _runde
 	var lb: Laufband = spiel._laufband
 	lb.visible = true
-	lb.brakk = _modus() == "brakk"   # 10.12.: im Brakk-Modus kommen die Trupps gebündelt und dichter
+	lb.brakk = _modus() == "brakk"   # im Brakk-Modus kommen die Trupps gebündelt und dichter
 	lb.zeige(_plaene[_runde])
 
 
@@ -1815,12 +1815,12 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	_text_ebene.add_child(grund)
 	var tafel := PanelContainer.new()
 	var kasten := StyleBoxFlat.new()
-	kasten.bg_color = Color(0.07, 0.04, 0.16, 0.97)   # 9.12. (B1): Holo-Farben
+	kasten.bg_color = Color(0.07, 0.04, 0.16, 0.97)   # Holo-Farben
 	kasten.border_color = Stil.HOLO_HELL
 	kasten.set_border_width_all(3)
 	kasten.set_content_margin_all(18)
 	tafel.add_theme_stylebox_override("panel", kasten)
-	# 18.11.: mittig in der Bildfläche (1280×720) – vorher rutschte das Fenster nach rechts aus dem Bild
+	# mittig in der Bildfläche (1280×720) – vorher rutschte das Fenster nach rechts aus dem Bild
 	var mitte := CenterContainer.new()
 	mitte.set_anchors_preset(Control.PRESET_FULL_RECT)
 	grund.add_child(mitte)
@@ -1878,7 +1878,7 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	feld.grab_focus.call_deferred()
 
 
-## 18.11.: Esc bricht das Textfenster ab, Strg+Enter übernimmt (im mehrzeiligen Feld ist Enter ein Zeilenumbruch).
+## Esc bricht das Textfenster ab, Strg+Enter übernimmt (im mehrzeiligen Feld ist Enter ein Zeilenumbruch).
 func _input(event: InputEvent) -> void:
 	if _text_ebene == null or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -1924,7 +1924,7 @@ class Meldung extends Control:
 		var text := str(spiel._meldung)
 		var g := Stil.absatz_groesse(text, w - 12.0, Stil.KLEIN)
 		var r := Rect2(640.0 - 6.0 - w, 6.0, w, g.y + 10.0)
-		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)   # 9.12. (B1): Holo wie die Leiste
+		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)   # Holo wie die Leiste
 		Stil.absatz(self, r.position + Vector2(7, 5), text, w - 14.0, Stil.KLEIN, Stil.HOLO_TEXT)
 
 
@@ -1958,7 +1958,7 @@ class Marken extends Node2D:
 			var a := Vector2i(mini(ed._bereich_von.x, ed._bereich_bis.x), mini(ed._bereich_von.y, ed._bereich_bis.y))
 			var e := Vector2i(maxi(ed._bereich_von.x, ed._bereich_bis.x), maxi(ed._bereich_von.y, ed._bereich_bis.y))
 			draw_rect(Rect2(karte.mitte(a) - Vector2(zz, zz) / 2.0, Vector2(e - a + Vector2i.ONE) * zz), Color(1, 1, 1, 0.25))
-		# 20.11.: Eingänge
+		# Eingänge
 		for i in Werte.EINGAENGE.size():
 			var em := karte.mitte(Werte.EINGAENGE[i])
 			var er := Rect2(em - Vector2(zz, zz) / 2.0, Vector2(zz, zz)).grow(-4.0)
@@ -1975,7 +1975,7 @@ class Marken extends Node2D:
 			var r := Rect2(karte.mitte(z) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
 			draw_rect(r, Color(FEHLER_FARBE, puls * 0.6))
 			draw_rect(r.grow(-2.0), FEHLER_FARBE, false, 3.0)
-		# 9.12. (B3): Wirkungen der Felder als Überlagerung (Kürzel je Gelände, Schraffur = nicht bebaubar)
+		# Wirkungen der Felder als Überlagerung (Kürzel je Gelände, Schraffur = nicht bebaubar)
 		if ed._ueberlagerung:
 			for z: Vector2i in karte.boden:
 				var art := str(karte.boden[z])
@@ -1997,7 +1997,7 @@ class Marken extends Node2D:
 			var zr := Rect2(karte.mitte(mz) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
 			draw_rect(zr, Color(wf, 0.22))
 			draw_rect(zr, Color(wf.lightened(0.3), 0.95), false, 2.0)
-			# 9.12.: Name und Wirkung stehen jetzt in der Statuszeile unter der Karte (die Karte bleibt frei)
+			# Name und Wirkung stehen jetzt in der Statuszeile unter der Karte (die Karte bleibt frei)
 
 
 # ------------------------------------------------------------ Werkbank, Statuszeile, Aufklapper (9.12.)

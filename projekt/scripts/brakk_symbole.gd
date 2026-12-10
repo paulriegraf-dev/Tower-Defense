@@ -1,6 +1,6 @@
 class_name BrakkSymbole
 extends RefCounted
-## 1.12. (Block G5/G6): Fähigkeits- und Ringsymbole Brakks in zwei Formen zum Vergleich – Satz „eckig“ (Sechseck wie
+## Fähigkeits- und Ringsymbole Brakks in zwei Formen zum Vergleich – Satz „eckig“ (Sechseck wie
 ## die Bauleiste) und Satz „rund“ (Kreis mit Holo-Rand). Bilder: `assets/neu/ego/g/symbole_<satz>.png`, 10 Felder zu
 ## 32×32 (Piktogramme aus PixelLab in den Rahmen gesetzt, eine Palette für beide Sätze): tumble, anker, lanze, ulti,
 ## saeule, zeitlupe, treppe, ringfeld, sprung, leerer Rahmen (für die Ringe). Dazu je Fähigkeit eine 13×12-Glyphe (per
@@ -68,7 +68,7 @@ const GLYPHEN := {
 }
 
 
-## 2.12. (Block M3): Sprengladung aus H6 (assets/neu/befehl24/ladung_wand.png) als kleines Abbild im leeren Rahmen des
+## Sprengladung aus H6 (assets/neu/befehl24/ladung_wand.png) als kleines Abbild im leeren Rahmen des
 ## Satzes: rote Zündleuchte, Metallkörper, Dorn.
 const LADUNG := ["....RRR....", "...RHRRR...", "...RRRRR...", ".K..RRR..K.", ".K.DDDDD.K.", ".KDLLLLLDK.", "..DGGGGGD..", "..DGGDGGDO.",
 	"..DGGGGGDO.", "..DDDDDDD..", "...DGLGD...", "...DGGGD...", "...DDDDD...", "....DDD....", ".....D....."]
@@ -80,7 +80,7 @@ static func zeichne_ladung(ci: CanvasItem, mitte: Vector2, k: float, farbe: Colo
 	_im_rahmen(ci, LADUNG, LADUNG_FARBEN, Vector2(10, 8), mitte, k, farbe)
 
 
-## 2.12. (Block Q3): „Steuerung“ (Übersicht [I]) – Tastenblock und Maus im leeren Rahmen, Farben wie die übrigen Symbole.
+## „Steuerung“ (Übersicht [I]) – Tastenblock und Maus im leeren Rahmen, Farben wie die übrigen Symbole.
 const STEUERUNG := ["..............KKKK..", "....KKKKK....KWKKWK.", "....KWWWK...KCCKKCCK", "....KCCCK...KCCKKCCK", "....KTTTK...KTTTTTTK", "KKKKKKKKKKKKKCCCCCCK",
 	"KWWWKWWWKWWWKCCCCCCK", "KCCCKCCCKCCCKCCCCCCK", "KTTTKTTTKTTTKTCCCCTK", "KKKKKKKKKKKKKKTTTTK.", "..............KKKK.."]
 const STEUERUNG_FARBEN := {"K": Color.BLACK, "W": Color.WHITE, "C": Color("70d0da"), "T": Color("3f7c86")}

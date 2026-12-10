@@ -1,6 +1,6 @@
 class_name BrakkKulisse
 extends Node3D
-## 2.12. (Block L1, Paul): Himmel und Kulisse der Ego-Sicht – gemalter Himmel (Verlauf, Sonne oder Mond mit Sternen,
+## Himmel und Kulisse der Ego-Sicht – gemalter Himmel (Verlauf, Sonne oder Mond mit Sternen,
 ## ziehende Wolken) und drei Panorama-Lagen hintereinander (Bergkette, bewaldete Hügel, nahe Baumlinie).
 ## Hängt an der HD-Ansicht, solange die Ego-Sicht läuft (ego_modus.gd); danach ist dort alles wie vorher. Die Draufsicht
 ## des Normalmodus kennt diese Datei nicht.

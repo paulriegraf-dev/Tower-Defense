@@ -29,9 +29,9 @@ func _process(_delta: float) -> void:
 	_tab_vorher = tab
 	var an: bool = per_knopf and spiel._menue == null
 	if spiel.get("order24") != null and spiel.order24 != null and not spiel.order24.geheim:
-		an = false   # 20.11. (Paul): Befehl 24 – keine Schadensliste (erst im geheimen Verlauf wieder)
+		an = false   # Befehl 24 – keine Schadensliste (erst im geheimen Verlauf wieder)
 	if spiel.brakk_modus and spiel.get("ego") != null and spiel.ego != null and spiel.ego.anzeige.holo.aktiv():
-		an = false   # 1.12. (Block C5, Paul): Brakk-HUD – [Tab] blendet stattdessen das Schadensfeld ein (brakk_holo.gd)
+		an = false   # Brakk-HUD – [Tab] blendet stattdessen das Schadensfeld ein (brakk_holo.gd)
 	var handy: bool = spiel.brakk_modus and spiel.get("ego") != null and spiel.ego != null and spiel.ego.touch != null
 	scale = Vector2.ONE * Stil.UI_SKALA * (B_HANDY if handy else 1.0)
 	if an != visible:
@@ -42,7 +42,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	if spiel.brakk_modus and spiel.kommandant != null and spiel.kommandant.fortschritt != null:
-		_male_brakk()   # 19.11.
+		_male_brakk()
 		return
 	var eintraege: Array = []   # [Quelle, Eintrag]
 	for q: String in spiel.runde_stats:
@@ -54,7 +54,7 @@ func _draw() -> void:
 	var hoehe := 28.0 + n * ZEILE + 5.0
 	var o := Vector2(20, roundf((Werte.KARTE_OBEN + 64) / 2.0))
 	var zeit := Time.get_ticks_msec() / 1000.0
-	# 01.12. (Block A4): Holo-Rahmen statt Metallplatte – das Fenster ist „aus Brakks Sicht“ eingeblendet
+	# Holo-Rahmen statt Metallplatte – das Fenster ist „aus Brakks Sicht“ eingeblendet
 	draw_colored_polygon(Stil.holo_umriss(Rect2(o, Vector2(BREITE, hoehe)), 12.0), Color(0.04, 0.02, 0.1, 0.55))
 	Stil.holo_tafel(self, Rect2(o, Vector2(BREITE, hoehe)), 1.0, zeit, false)
 	var gesamt := 0.0
@@ -92,7 +92,7 @@ func _draw() -> void:
 		_leuchtstreifen(Rect2(bx, y + 7, laenge, 6), farbe, 1.0 + (0.35 * puls if i == 0 else 0.0))
 
 
-## 01.12. (Block A4): Farbe des Balkens – Truppen in der Kennfarbe ihrer Stufe-2-Wahl (TruppenGrafik.KENNFARBE),
+## Farbe des Balkens – Truppen in der Kennfarbe ihrer Stufe-2-Wahl (TruppenGrafik.KENNFARBE),
 ## Türme in ihrer Turmfarbe (TURMARTEN.farbe), sonst (ohne Wahl, Brakk, Batterie) Lila.
 func _balkenfarbe(quelle: String, e: Dictionary) -> Color:
 	if quelle.begins_with("turm:"):
@@ -107,7 +107,7 @@ func _balkenfarbe(quelle: String, e: Dictionary) -> Color:
 	return Stil.HOLO_HELL
 
 
-## 01.12. (Block A4): Leuchtstreifen – schwache Spur über die volle Länge, Füllung mit heller Oberkante und weißem
+## Leuchtstreifen – schwache Spur über die volle Länge, Füllung mit heller Oberkante und weißem
 ## Kopf; `hell` > 1 lässt ihn aufleuchten (Spitzenreiter).
 func _leuchtstreifen(r: Rect2, farbe: Color, hell: float = 1.0) -> void:
 	draw_rect(Rect2(r.position, Vector2(BALKEN_MAX, r.size.y)), Color(Stil.HOLO, 0.12))
@@ -131,13 +131,13 @@ func _bild(e: Dictionary, ecke: Vector2) -> void:
 		draw_rect(Rect2(ecke + Vector2(5, 5), Vector2(8, 8)), farbe)
 
 
-## 19.11. (Paul): [Tab] im Brakk-Mode – dezent am linken Rand, damit man es offen lassen mag: Brakk mit seinem Anteil
+## [Tab] im Brakk-Mode – dezent am linken Rand, damit man es offen lassen mag: Brakk mit seinem Anteil
 ## am Schaden der Runde und Balken je Quelle (die stärksten vier), darunter klein die stärksten drei Truppen und Türme.
 const B_BREITE := 120.0
 const B_ZEILE := 8.0
 const B_QUELLEN := 4
 const B_ANDERE := 3
-const B_HANDY := 1.6      # 19.11. (Paul): am Handy größer (die Bauliste ist dort ohnehin weg, solange die Liste offen ist)
+const B_HANDY := 1.6      # am Handy größer (die Bauliste ist dort ohnehin weg, solange die Liste offen ist)
 
 
 ## Text auf eine Breite kürzen (mit „…“).
@@ -150,7 +150,7 @@ func _kurz(text: String, weite: float) -> String:
 
 
 func _male_brakk() -> void:
-	Stil.zusatz = scale.x / Stil.UI_SKALA   # 19.11.: am Handy größer – Schrift in echter Größe
+	Stil.zusatz = scale.x / Stil.UI_SKALA   # am Handy größer – Schrift in echter Größe
 	_male_brakk_inhalt()
 	Stil.zusatz = 1.0
 
@@ -173,14 +173,14 @@ func _male_brakk_inhalt() -> void:
 	andere.sort_custom(func(a, b): return float(a["schaden"]) > float(b["schaden"]))
 	andere = andere.slice(0, B_ANDERE)
 	var liste: Array = []
-	for q: String in BrakkFortschritt.quellen(f.anfuehrer):   # 20.11.: Quellen je Anführer
+	for q: String in BrakkFortschritt.quellen(f.anfuehrer):   # Quellen je Anführer
 		if float(quellen.get(q, 0.0)) > 0.0:
 			liste.append([q, float(quellen[q])])
 	liste.sort_custom(func(a, b): return float(a[1]) > float(b[1]))
 	liste = liste.slice(0, B_QUELLEN)
 	var hoehe := 9.0 + 12.0 + 9.0 + maxi(liste.size(), 1) * B_ZEILE + (5.0 + andere.size() * B_ZEILE if not andere.is_empty() else 0.0) + 4.0
 	var o := Vector2(6.0, 46.0)   # links unter der Statusleiste; die Bauliste der Ego-Sicht rückt darunter
-	# 01.12. (Block A4): Holo-Rahmen (dezent), Brakk in Weiß/Lila statt Gold (Gold = Geld)
+	# Holo-Rahmen (dezent), Brakk in Weiß/Lila statt Gold (Gold = Geld)
 	draw_colored_polygon(Stil.holo_umriss(Rect2(o, Vector2(B_BREITE, hoehe)), 6.0), Color(0.04, 0.02, 0.1, 0.5))
 	Stil.holo_tafel(self, Rect2(o, Vector2(B_BREITE, hoehe)), 0.75, Time.get_ticks_msec() / 1000.0, false)
 	var rechts := o.x + B_BREITE - 5.0
@@ -189,7 +189,7 @@ func _male_brakk_inhalt() -> void:
 	Stil.schreibe(self, Vector2(rechts - Stil.breite(summe, Stil.KLEIN), o.y + 6), summe, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	# Brakk: erste Zeile sein Schaden je Sekunde (gemessen), darunter sein Anteil an der Runde
 	var y := o.y + 11.0
-	Stil.schreibe(self, Vector2(o.x + 6, y + 5), "Brakk" if f.anfuehrer == "brakk" else _kurz(Anfuehrer.name(f.anfuehrer), 30.0), Stil.NORMAL, Color.WHITE)   # 20.11.
+	Stil.schreibe(self, Vector2(o.x + 6, y + 5), "Brakk" if f.anfuehrer == "brakk" else _kurz(Anfuehrer.name(f.anfuehrer), 30.0), Stil.NORMAL, Color.WHITE)
 	var dps := "%d Schaden/s" % roundi(f.dps_gemessen())
 	Stil.schreibe(self, Vector2(rechts - Stil.breite(dps, Stil.NORMAL), y + 5), dps, Stil.NORMAL, Color.WHITE)
 	y += 9.0

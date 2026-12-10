@@ -6,7 +6,7 @@ extends CanvasLayer
 ## die Partie normal weiter, mit dem Rest-Budget, aber mindestens dem Startbudget.
 ## Beim Start des normalen Spiels fragt Sonde 7 zuerst, ob man das Tutorial möchte.
 ##
-## 25.11. (Paul, N4) – drei Arten von Schritten (statt „Weiter“ überall wie am 22.11.):
+## drei Arten von Schritten (statt „Weiter“ überall wie am 22.11.):
 ##   Aktion     („fertig“): kein „Weiter“; geht von selbst weiter, sobald die Bedingung erfüllt ist.
 ##   Warten     („fertig“, ohne eigenen Handgriff): kein „Weiter“; wartet, bis die Welle vorbei ist (Bauphase).
 ##   Erklärung  (ohne „fertig“): „Weiter“.
@@ -52,7 +52,7 @@ extends CanvasLayer
 const BAU := 0                    # main.gd Phase.BAU
 const KAMPF := 1                  # main.gd Phase.KAMPF
 const TIPP_TEMPO := 55.0          # Zeichen je Sekunde
-## 07.12. (Paul): Funkfenster in der Hologramm-Sprache der Oberfläche (ui_stil.gd: Lila, Schrägen, Abtastzeilen)
+## Funkfenster in der Hologramm-Sprache der Oberfläche (ui_stil.gd: Lila, Schrägen, Abtastzeilen)
 ## statt der glatten Cyan-Platte. Das Ziel eines Schritts zeigen Zielklammern, eine Leitung vom Funkfenster und ein
 ## kurz abgedunkelter Rest des Bildschirms (vorher: pulsierender Kasten mit Pfeil).
 const HOLO := Color("8a5cff")          # = Stil.HOLO
@@ -61,10 +61,10 @@ const HOLO_TEXT := Color("c8f4ff")
 const ZIEL_EINRASTEN := 0.45           # so lange fliegen die Zielklammern auf das Ziel zu (Sekunden, Echtzeit)
 const ZIEL_DUNKEL_START := 0.42        # Abdunkeln außerhalb des Ziels beim Erscheinen ...
 const ZIEL_DUNKEL_RUHE := 0.16         # ... und danach
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # 7.12. (Paul): neues Porträt (das 48er doppelt; altes als sonde7_alt.png)
+const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # neues Porträt (das 48er doppelt; altes als sonde7_alt.png)
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 # Lichter im 96er-Porträt (wie in Terrain-Conquester): leuchten, solange Sonde 7 spricht
-# 7.12. (Paul): neues Porträt – die Lichter sitzen auf dem T-Visier (Balken links/rechts, Steg), vorher auf den alten Linsen
+# neues Porträt – die Lichter sitzen auf dem T-Visier (Balken links/rechts, Steg), vorher auf den alten Linsen
 const LICHTER := [[50, 38, 4, Color("6cecfe")], [64, 38, 4, Color("6cecfe")], [60, 50, 4, Color("6cecfe")]]
 # Feste Karte fürs Tutorial, damit die gezeigten Felder immer passen
 const TUT_CHECKPOINTS := [[7, 3], [13, 6]]
@@ -78,11 +78,11 @@ var _zeit := 0.0
 var _merk: Dictionary = {}
 var _frage := true                # zuerst: Tutorial ja oder nein?
 var _aus := false
-var _zurueck := -1                # 25.11. (N4): nach einem Rücksprung geht es bei diesem Schritt weiter
+var _zurueck := -1                # nach einem Rücksprung geht es bei diesem Schritt weiter
 var _w0 := -1                     # Erdwälle vor dem Erdwall-Schritt (für dessen Bedingung)
 var _gefuehrt := false            # Sperren gelten nur hier (BrakkTutorial erbt von dieser Klasse, hat aber eigene Regeln)
-var _end_frage := false           # 27.11.: Tafel „Weiter ins echte Spiel?“ ist offen
-var _ziel_seit := 0.0             # 07.12.: Echtzeit seit Beginn des Schritts (Zielklammern, Abdunkeln)
+var _end_frage := false           # Tafel „Weiter ins echte Spiel?“ ist offen
+var _ziel_seit := 0.0             # Echtzeit seit Beginn des Schritts (Zielklammern, Abdunkeln)
 const GESPERRT := "Später im Tutorial."
 
 var _wurzel: Control
@@ -133,7 +133,7 @@ func _ready() -> void:
 	_wurzel.add_child(_hinweis)
 
 	_box = PanelContainer.new()
-	var leer := StyleBoxEmpty.new()   # 07.12.: die Holo-Tafel malt _male_box
+	var leer := StyleBoxEmpty.new()   # die Holo-Tafel malt _male_box
 	leer.content_margin_left = 18
 	leer.content_margin_right = 16
 	leer.content_margin_top = 14
@@ -215,7 +215,7 @@ func _knopf(eltern: Control, text: String, hell: bool) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	_schrift(b, 18)
-	# 07.12.: Holo-Feld (Schräge oben links und unten rechts, lila Grund, helle Kante) – wie im Brakk-Tutorial
+	# Holo-Feld (Schräge oben links und unten rechts, lila Grund, helle Kante) – wie im Brakk-Tutorial
 	for zustand: String in ["normal", "hover", "pressed"]:
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(HOLO, (0.75 if hell else 0.16) + (0.2 if zustand != "normal" else 0.0))
@@ -235,7 +235,7 @@ func _knopf(eltern: Control, text: String, hell: bool) -> Button:
 	return b
 
 
-## 07.12.: Titelzeile in der Holo-Schrift des Startmenüs (Brakk Holo Hoch, geglättet wie VT323 bei Labels).
+## Titelzeile in der Holo-Schrift des Startmenüs (Brakk Holo Hoch, geglättet wie VT323 bei Labels).
 func _holo_schrift(c: Control, groesse: int) -> void:
 	var f: Variant = load(Stil.HOLO_PFAD) if ResourceLoader.exists(Stil.HOLO_PFAD) else null
 	if f is FontFile:
@@ -248,7 +248,7 @@ func _holo_schrift(c: Control, groesse: int) -> void:
 		_schrift(c, groesse - 6)
 
 
-## 07.12.: Funkfenster als Holo-Tafel mit dunklem Grund (vorher nur im Brakk-Tutorial).
+## Funkfenster als Holo-Tafel mit dunklem Grund (vorher nur im Brakk-Tutorial).
 func _male_box() -> void:
 	var r := Rect2(Vector2.ZERO, _box.size)
 	_box.draw_colored_polygon(Stil.holo_umriss(r, 12.0), Color(0.04, 0.02, 0.1, 0.82))
@@ -259,7 +259,7 @@ func _male_box() -> void:
 
 func _zeige_frage() -> void:
 	_frage = true
-	Ton.spiele(self, "funkspruch")   # 2.12. (Block D2): Beginn des Funkspruchs, danach je Schritt ui-dialog-pop
+	Ton.spiele(self, "funkspruch")   # Beginn des Funkspruchs, danach je Schritt ui-dialog-pop
 	_setze_text("Kommandant, hier Sonde 7 von der Leitstelle. Die Myriaden rücken an. Soll ich dir in einer echten Partie Schritt für Schritt zeigen, wie du dich verteidigst? Danach spielst du einfach weiter.")
 	_fortschritt.text = ""
 	_hinweis.text = ""
@@ -292,19 +292,19 @@ func _weiter() -> void:
 
 func _naechster() -> void:
 	if _zurueck >= 0:
-		# 25.11. (N4): Rücksprung erledigt – zurück zu dem Schritt, bei dem er ausgelöst wurde
+		# Rücksprung erledigt – zurück zu dem Schritt, bei dem er ausgelöst wurde
 		var ziel := _zurueck
 		_zurueck = -1
 		_zeige(ziel)
 		return
 	if _index >= _schritte.size() - 1:
-		Profil.setze_einstellung("tutorial_fertig", true)   # 19.11.: bis zum Ende durchgespielt (Erfolg „Ausbilder“)
+		Profil.setze_einstellung("tutorial_fertig", true)   # bis zum Ende durchgespielt (Erfolg „Ausbilder“)
 		_frage_ende()
 		return
 	_zeige(_index + 1)
 
 
-## 27.11. (Paul): Am Ende fragt eine Tafel, ob es ins echte Spiel weitergeht (Ja = Partie läuft ohne Sonde 7 weiter)
+## Am Ende fragt eine Tafel, ob es ins echte Spiel weitergeht (Ja = Partie läuft ohne Sonde 7 weiter)
 ## oder ins Hauptmenü (wie „Abbrechen“). Esc = Ja, damit niemand aus Versehen die Partie verliert. Das Tutorial bleibt
 ## aktiv, solange die Tafel offen ist – die nächste Welle startet also nicht.
 func _frage_ende() -> void:
@@ -338,11 +338,11 @@ func _zeige(i: int, vorweg: String = "") -> void:
 	if s.has("start"):
 		(s["start"] as Callable).call()
 	if s.has("budget"):
-		spiel.budget = int((s["budget"] as Callable).call())   # 25.11. (N4): genau der Preis der Übung, Rest verfällt
+		spiel.budget = int((s["budget"] as Callable).call())   # genau der Preis der Übung, Rest verfällt
 	if spiel.werkzeug != Karte.FREI and sperrt_bau(spiel.werkzeug) != "":
 		spiel.werkzeug = Karte.FREI   # das Werkzeug des vorigen Schritts ablegen
 	_setze_text((vorweg + " " if vorweg != "" else "") + str(s["text"]))
-	# 25.11. (Paul, N4): „Weiter“ nur bei Erklärungen. Aktionen und Warten gehen von selbst weiter (das „Weiter“
+	# „Weiter“ nur bei Erklärungen. Aktionen und Warten gehen von selbst weiter (das „Weiter“
 	# vom 22.11. ließ den Wellenstart überspringen – danach hing das Tutorial).
 	_btn_weiter.visible = not s.has("fertig")
 	_btn_skip.visible = false
@@ -358,14 +358,14 @@ func beenden() -> void:
 		return
 	_aus = true
 	if spiel != null and not _frage:
-		spiel.budget = maxi(spiel.budget, Werte.START_BUDGET)   # 25.11. (N4): mindestens das Startbudget für die Partie danach
+		spiel.budget = maxi(spiel.budget, Werte.START_BUDGET)   # mindestens das Startbudget für die Partie danach
 		spiel.melde("Tutorial beendet – die Partie läuft normal weiter. [I] Übersicht und [H] Formationen helfen jederzeit.", 6.0)
 	if spiel != null:
 		spiel.tutorial = null
 	queue_free()
 
 
-## 22.11.: Übersicht öffnen/schließen über ihr Signal mitschreiben (in _merk – gilt für den laufenden Schritt).
+## Übersicht öffnen/schließen über ihr Signal mitschreiben (in _merk – gilt für den laufenden Schritt).
 func _lexikon_beobachten() -> void:
 	var lx: CanvasItem = spiel.get("_lexikon")
 	if lx == null:
@@ -396,12 +396,12 @@ func sperrt_welle() -> bool:
 	return not (_index >= 0 and _index < _schritte.size() and bool((_schritte[_index] as Dictionary).get("welle", false)))
 
 
-## 25.11. (N4): Start-Knopf grau? Nur im Normal-Tutorial, und nur wenn die Welle gerade nicht starten darf.
+## Start-Knopf grau? Nur im Normal-Tutorial, und nur wenn die Welle gerade nicht starten darf.
 func sperrt_start() -> bool:
 	return _gefuehrt and sperrt_welle()
 
 
-## 25.11. (N4): Grund, warum das Werkzeug `typ` gerade gesperrt ist ("" = der Schritt erlaubt es).
+## Grund, warum das Werkzeug `typ` gerade gesperrt ist ("" = der Schritt erlaubt es).
 func sperrt_bau(typ: int) -> String:
 	if _aus or not _gefuehrt:
 		return ""
@@ -410,7 +410,7 @@ func sperrt_bau(typ: int) -> String:
 	return "" if typ in ((_schritte[_index] as Dictionary).get("werkzeuge", []) as Array) else tr(GESPERRT)
 
 
-## 25.11. (N4): Grund, warum Aufwerten (Fabrik, Turm, Batterie) gerade gesperrt ist ("" = erlaubt).
+## Grund, warum Aufwerten (Fabrik, Turm, Batterie) gerade gesperrt ist ("" = erlaubt).
 func sperrt_aufwerten() -> String:
 	if _aus or not _gefuehrt:
 		return ""
@@ -419,7 +419,7 @@ func sperrt_aufwerten() -> String:
 	return tr(GESPERRT)
 
 
-## 25.11. (N4): Ist in der Bauphase etwas weg, das ein schon erledigter Schritt hergestellt hat? Dann dorthin zurück.
+## Ist in der Bauphase etwas weg, das ein schon erledigter Schritt hergestellt hat? Dann dorthin zurück.
 func _pruefe_rueck() -> bool:
 	if spiel.phase != BAU:
 		return false
@@ -446,10 +446,10 @@ func _box_klick(ev: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if _aus:
 		return
-	visible = not spiel.verdeckt()   # 9.12. (Paul): nicht vor Übersicht [I] und Einstellungen
+	visible = not spiel.verdeckt()   # nicht vor Übersicht [I] und Einstellungen
 	if _end_frage:
 		if not (spiel._bestaetigung as Control).visible:
-			beenden()   # 27.11.: Tafel anders geschlossen – wie Ja
+			beenden()   # Tafel anders geschlossen – wie Ja
 		return
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Tippen und Blinken laufen unabhängig vom Spieltempo
 	_zeit += echt
@@ -458,7 +458,7 @@ func _process(delta: float) -> void:
 		_gezeigt += TIPP_TEMPO * echt
 	var vorher := _text.visible_characters
 	_text.visible_characters = -1 if _gezeigt >= _text.text.length() else int(_gezeigt)
-	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)   # 2.12. (Block D2)
+	Ton.tippe(self, _text.atr(_text.text), vorher, _text.visible_characters)
 	if not _frage and _index >= 0:
 		if _pruefe_rueck():
 			return
@@ -491,7 +491,7 @@ func _lege_box() -> void:
 	if ziel.size == Vector2.ZERO:
 		_hinweis.position = _box.position + (Vector2(16, groesse.y + 8) if y < 100.0 else Vector2(16, -hs.y - 8))
 		return
-	# 07.12.: die Anweisung steht am Ziel – darunter, sonst darüber; nie auf dem Funkfenster
+	# die Anweisung steht am Ziel – darunter, sonst darüber; nie auf dem Funkfenster
 	var kasten := Rect2(_box.position, groesse).grow(6.0)
 	var hp := Vector2(ziel.get_center().x - hs.x / 2.0, ziel.end.y + 16.0)
 	if hp.y + hs.y > 712.0 or kasten.intersects(Rect2(hp, hs)):
@@ -541,7 +541,7 @@ func _zeichne_ziel() -> void:
 		_zeichner.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color.WHITE, a))
 
 
-## 07.12.: Leiterbahn von der nächsten Kante des Funkfensters zum Ziel – waagerecht/senkrecht mit einem Knick, ein
+## Leiterbahn von der nächsten Kante des Funkfensters zum Ziel – waagerecht/senkrecht mit einem Knick, ein
 ## Lichtpunkt läuft darauf zum Ziel. `anteil` (0..1) = wie weit sie schon gezeichnet ist.
 func _zeichne_leitung(loch: Rect2, anteil: float) -> void:
 	var kasten := Rect2(_box.position, _box.size)
@@ -677,7 +677,7 @@ func _zweite_fabrik() -> Vector2i:
 	return Karte.KEINE
 
 
-## 25.11. (N4): Baut eine Fabrik etwas anderes als Technogunner?
+## Baut eine Fabrik etwas anderes als Technogunner?
 func _gemischt() -> bool:
 	for z: Vector2i in spiel.fabriken:
 		if not str(spiel.fabriken[z].get("typ", "")) in ["technogunner", "pilot"]:
@@ -685,7 +685,7 @@ func _gemischt() -> bool:
 	return false
 
 
-## 25.11. (N4): Steht eine Fabrik auf Stufe 1 oder höher?
+## Steht eine Fabrik auf Stufe 1 oder höher?
 func _ausgebaut() -> bool:
 	for z: Vector2i in spiel.fabriken:
 		if int(spiel.fabriken[z].get("stufe", 0)) >= 1:
@@ -753,7 +753,7 @@ func _fabrikplatz() -> Vector2i:
 
 func _baue_schritte() -> Array:
 	var p: Node = spiel
-	_gefuehrt = true   # 25.11. (N4): nur das Normal-Tutorial (BrakkTutorial hat seine eigenen Schritte)
+	_gefuehrt = true   # nur das Normal-Tutorial (BrakkTutorial hat seine eigenen Schritte)
 	return [
 		# --- Spielprinzip
 		{"id": "prinzip", "thema": "Spielprinzip", "text": "So läuft es: Links liegt die Zone der Myriaden, geschützt von ihrem Schild. Von dort ziehen ihre Trupps zu deiner Basis rechts. Jeder Gegner, der sie erreicht, kostet dich ein Leben – du hast 15.",
@@ -826,7 +826,7 @@ func _baue_schritte() -> Array:
 			"hinweis": "Linksklick auf eine Truppe",
 			"fertig": func(): return p.phase == BAU and p.welle >= 3},
 		# --- Formtürme
-		# 18.11. (Paul): Die Turmformen zeigt das Turm-Werkzeug [4], nicht die Formationen [H].
+		# Die Turmformen zeigt das Turm-Werkzeug [4], nicht die Formationen [H].
 		{"id": "turm_waehlen", "thema": "Türme", "text": "Türme entstehen aus der Form deiner Erdwälle. Welche Form welchen Turm trägt, siehst du, sobald du das Turm-Werkzeug wählst. Drück 4.",
 			"hinweis": "Taste 4 · Turm",
 			"ziel": func(): return _knopf_von(Karte.TURM),
@@ -872,7 +872,7 @@ func _baue_schritte() -> Array:
 		# --- Checkpoints und Gegner
 		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",
 			"ziel": func(): return _feld(p.karte.checkpoints[1], 0.6)},
-		# 22.11. (Paul): Die Übersicht hält das Spiel an, solange sie offen ist (19.11.) – dann läuft auch die Abfrage hier
+		# Die Übersicht hält das Spiel an, solange sie offen ist (19.11.) – dann läuft auch die Abfrage hier
 		# nicht und sah die offene Übersicht nie: Der Schritt hing. Jetzt meldet das Signal visibility_changed (kommt auch
 		# in der Pause) das Öffnen und Schließen; erledigt ist der Schritt nach einmal auf und wieder zu.
 		{"id": "uebersicht", "text": "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder.",

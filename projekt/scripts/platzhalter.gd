@@ -1,6 +1,6 @@
 class_name Platzhalter
 extends RefCounted
-## 20.11. (Paul, Nachtrag): Platzhalter-Bilder aus Code, bis es PixelLab-Bilder gibt – klar unterscheidbare Silhouetten in
+## Platzhalter-Bilder aus Code, bis es PixelLab-Bilder gibt – klar unterscheidbare Silhouetten in
 ## Technoclan-Lila/Cyan, jede mit eigener Form. Alle als Textur für ein Sprite2D unter den Figuren: die HD-2D-Ansicht
 ## spiegelt jedes solche Sprite als Sprite3D (hd_ansicht.gd), also sind sie dort genauso zu sehen.
 ##   PliPlop 3cK: Kugel auf Rad mit kurzem Lauf, je Pfad eigener Aufsatz (8 Blickrichtungen untereinander).
@@ -20,13 +20,13 @@ const METALL_HELL := Color("8a93a6")
 
 const PP_ZELLE := 68                     # PliPlop: Kantenlänge eines Bilds (Pixel) – 21.11.: PixelLab-Bilder (vorher 40, aus Code)
 const PP_ANKER := Vector2(34, 58)        # Fußpunkt im Bild
-## 21.11. (Paul): echte Bilder (PixelLab, 8 Richtungen, Zeilen wie PP_ZEILE) – je Pfad ein Blatt mit Aufsatz
+## echte Bilder (PixelLab, 8 Richtungen, Zeilen wie PP_ZEILE) – je Pfad ein Blatt mit Aufsatz
 const PP_BLAETTER := {"": "grund", "flak": "flak", "schock": "schock", "nagler": "nagler"}
 const PP_ART_BLATT := {"flaeche": "flak", "mehr": "flak", "welle": "schock", "einzel": "nagler", "linie": "nagler", "sprung": "nagler"}
 const PP_RING_BLATT := {"laser": "flak", "plasmagel": "schock", "markierung": "nagler"}
 const PP_ZEILE := {"S": 0, "E": 1, "N": 2, "W": 3, "SE": 4, "NE": 5, "NW": 6, "SW": 7}   # wie beim Gefechtsturm
 
-## 8.12. (Paul): neuer PliPlop (PixelLab, wie Brakk-Mode) – je Blatt 8 Zeilen (S, SE, E, NE, N, NW, W, SW) × 7 Bilder zu
+## neuer PliPlop (PixelLab, wie Brakk-Mode) – je Blatt 8 Zeilen (S, SE, E, NE, N, NW, W, SW) × 7 Bilder zu
 ## 64 px: rollen, schuss, stuetzen (Bild 6 = abgestellt). Fehlen sie, die alten Blätter je Pfad.
 const PP_NEU := "res://assets/neu/tuerme/pliplop/pliplop_%s.png"
 const PP_NEU_ZELLE := 64
@@ -40,7 +40,7 @@ static func pp_neu() -> bool:
 	return ResourceLoader.exists(PP_NEU % "stuetzen")
 
 
-## 9.12. (Paul: „PliPlop mit seinen Ansichten machen“): eigenes Blatt je Pfad und Pfadstufe (PixelLab, 8 Richtungen ×
+## Vorgabe Paul: „PliPlop mit seinen Ansichten machen“ – eigenes Blatt je Pfad und Pfadstufe (PixelLab, 8 Richtungen ×
 ## 7 Bilder wie das Grundblatt) – `art` rollen / schuss / stuetzen, `turm_stufe` 2..4 = Pfadstufe 1..3. Fehlt es, das
 ## Grundblatt (dann legt TurmBild die Aufsätze aus Code darüber). Pfad relativ zu Werte.NEU.
 static func pp_blatt(art: String, pfad: String, turm_stufe: int) -> String:
@@ -116,13 +116,13 @@ static func _umriss(img: Image) -> void:
 static func pliplop(ring: String) -> Texture2D:
 	var schluessel := "pp:" + ring
 	if not _cache.has(schluessel):
-		# 21.11. (Paul): PixelLab-Blatt – Pfad aus dem Ring (Turm im Normalmodus) bzw. aus der Art des Pfads (Gefährte)
+		# PixelLab-Blatt – Pfad aus dem Ring (Turm im Normalmodus) bzw. aus der Art des Pfads (Gefährte)
 		var blatt := "grund"
 		if ring != "":
 			blatt = str(PP_RING_BLATT.get(ring, PP_ART_BLATT.get(str((Werte.PLIPLOP_PFADE.get(ring, {}) as Dictionary).get("art", "")), "grund")))
 		var pfad := "res://assets/neu/tuerme/pliplop_%s.png" % blatt
 		if pp_neu():
-			# 8.12.: neues Aussehen für alle Pfade – abgestellt (stuetzen, Bild 6) in die alte Form (68er-Feld, Zeilen PP_ZEILE)
+			# neues Aussehen für alle Pfade – abgestellt (stuetzen, Bild 6) in die alte Form (68er-Feld, Zeilen PP_ZEILE)
 			var quelle := (load(PP_NEU % "stuetzen") as Texture2D).get_image()
 			if quelle.is_compressed():
 				quelle.decompress()

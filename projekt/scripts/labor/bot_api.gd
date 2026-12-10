@@ -27,7 +27,7 @@ var ausgaben := {}
 ## Gelungene Käufe und Ausbauten seit dem letzten Abholen – auch die gratis (Nachschub), die in „ausgaben“ fehlen.
 var zuege := 0
 var samen := 0
-## 29.11. Stufen v2: je Truppe die Karten dieser Partie, {"technogunner": {"2": "lafette", "3": "minigun"}} – gewürfelt
+## Stufen v2: je Truppe die Karten dieser Partie, {"technogunner": {"2": "lafette", "3": "minigun"}} – gewürfelt
 ## aus dem Samen, festgelegt beim ersten Kauf.
 var stufen_wahl := {}
 
@@ -171,7 +171,7 @@ func aufwerten(z: Vector2i, wahl: String = "") -> Dictionary:
 	var art := "stufe:" + _bauwerksart(z)
 	var geld_vorher: int = spiel.budget
 	spiel._meldung = ""
-	# 29.11. Stufen v2: welche Stufe wird gekauft? Fehlt die Karte (Kaufplan oder Aufzeichnung von früher) oder passt sie
+	# Stufen v2: welche Stufe wird gekauft? Fehlt die Karte (Kaufplan oder Aufzeichnung von früher) oder passt sie
 	# nicht, gilt die dieser Partie.
 	var karte_nr := _karten_stufe(z)
 	var typ := str(spiel.fabriken.get(z, {}).get("typ", ""))
@@ -189,7 +189,7 @@ func aufwerten(z: Vector2i, wahl: String = "") -> Dictionary:
 	return _antwort(ok, spiel._meldung if spiel._meldung != "" else "keine weitere Stufe oder Wahl ungültig", {"kosten": geld_vorher - spiel.budget} if ok else {})
 
 
-## 29.11.: Ist der nächste Ausbau der Fabrik auf `z` eine Wahl aus vier Karten? "2", "3" oder "" (nein).
+## Ist der nächste Ausbau der Fabrik auf `z` eine Wahl aus vier Karten? "2", "3" oder "" (nein).
 func _karten_stufe(z: Vector2i) -> String:
 	if not spiel.fabriken.has(z) or spiel.karte.paar.has(z) or not Werte.v2(str(spiel.fabriken[z]["typ"])):
 		return ""
@@ -381,7 +381,7 @@ func ausbau_wahlen() -> Array:
 		var stufe := int(f.get("stufe", 0))
 		if k.paar.has(z):
 			if stufe < Werte.KOSTEN_BATTERIE_STUFE.size() and geld >= Werte.KOSTEN_BATTERIE_STUFE[stufe]:
-				aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": ""})   # 10.12.: Hauptpfad (ohne Wahl: Kaliber)
+				aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": ""})   # Hauptpfad (ohne Wahl: Kaliber)
 			var nst: int = spiel.batterie_neben_stufe(z)
 			if stufe >= 1 and nst < Werte.BATTERIE_NEBEN_MAX and geld >= Werte.KOSTEN_BATTERIE_NEBEN[nst]:
 				for pf: String in Werte.BATTERIE_PFADE:
@@ -403,7 +403,7 @@ func ausbau_wahlen() -> Array:
 		var wahlen: Array = (Werte.STUFE_3[f["typ"]] as Dictionary).keys() if stufe == 2 else [""]
 		var karte_nr := _karten_stufe(z)
 		if karte_nr != "":
-			wahlen = [stufen_karte(z, str(f["typ"]), karte_nr)]   # 29.11.: je Partie eine der vier Karten
+			wahlen = [stufen_karte(z, str(f["typ"]), karte_nr)]   # je Partie eine der vier Karten
 		for w in wahlen:
 			aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 	for z: Vector2i in k.ausbau:
@@ -419,7 +419,7 @@ func ausbau_wahlen() -> Array:
 			elif stufe < Werte.turm_max_stufe() and geld >= Werte.kosten_turm_stufen()[stufe - 1]:
 				var wahlen: Array = (Werte.TURM_STUFE_3[ta] as Dictionary).keys() if stufe == 2 else [""]
 				if stufe == 3 and spiel.stufe4_wahl_an(ta):
-					wahlen = (Werte.TURM_STUFE_4_WAHL[ta] as Dictionary).keys()   # 7.12. (Paul 7.12., I1): Stufe-4-Verwandlung
+					wahlen = (Werte.TURM_STUFE_4_WAHL[ta] as Dictionary).keys()   # Stufe-4-Verwandlung
 				for w in wahlen:
 					aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 		elif art == Karte.STELLUNG and Werte.mg_stellung():
@@ -467,7 +467,7 @@ func sichern() -> Dictionary:
 	var brakk := {}
 	if spiel.kommandant != null:
 		brakk = {"aufstellung": spiel.kommandant.aufstellung, "index": spiel.kommandant.get_index(), "position": spiel.kommandant.position, "werte": _felder(spiel.kommandant)}
-	# 7.12. (Paul 7.12., S2): Sonde 7 – überlebende Truppen stehen in der Bauphase am HQ (scripts/namhaft.gd).
+	# Sonde 7 – überlebende Truppen stehen in der Bauphase am HQ (scripts/namhaft.gd).
 	# Die Fabriken ohne ihre Truppenliste (die Liste zeigt auf lebende Knoten) und je Truppe ihre Daten.
 	var fabriken := {}
 	for z: Vector2i in spiel.fabriken:
@@ -514,14 +514,14 @@ func laden(stand: Dictionary) -> void:
 	spiel.hq = null
 	spiel.kommandant = null
 	spiel.einheiten.clear()
-	spiel.stufenwerk.raeume_auf()   # 29.11.
+	spiel.stufenwerk.raeume_auf()
 	# 2) Datenfelder
 	var vorher: Dictionary = k.feld.duplicate()
 	var ausbau_vorher: Dictionary = k.ausbau.duplicate()
 	_setze_felder(k, stand["karte"])
 	_setze_felder(spiel, stand["main"])
 	if stand.has("fabriken"):
-		spiel.fabriken = (stand["fabriken"] as Dictionary).duplicate(true)   # 7.12. (S2): mit überlebenden Truppen fehlt main.fabriken
+		spiel.fabriken = (stand["fabriken"] as Dictionary).duplicate(true)   # mit überlebenden Truppen fehlt main.fabriken
 	spiel.namhaft._marsch.clear()
 	spiel.namhaft.gefallene = (stand.get("gefallene", []) as Array).duplicate(true)
 	# Wegsuche: Felder, deren Inhalt sich geändert haben kann (Fels und Wasser bleiben, wie sie sind)
@@ -556,7 +556,7 @@ func laden(stand: Dictionary) -> void:
 			if bool(zb["hq"]):
 				spiel.hq = b
 		elif kn.has("truppe"):
-			# 7.12. (S2): überlebende Truppe der Sonde 7 – neu anlegen, Daten, Merker und Lage wie gesichert
+			# überlebende Truppe der Sonde 7 – neu anlegen, Daten, Merker und Lage wie gesichert
 			var t: Dictionary = kn["truppe"]
 			var fz: Vector2i = t["fabrik"]
 			var f: Dictionary = spiel.fabriken[fz]
@@ -623,7 +623,7 @@ static func unterschiede(a: Dictionary, b: Dictionary) -> Array:
 					aus.append("zonen[%d].%s" % [i, name])
 	if var_to_str(a["brakk"]) != var_to_str(b["brakk"]):
 		aus.append("brakk")
-	for teil: String in ["fabriken", "gefallene"]:   # 7.12. (S2)
+	for teil: String in ["fabriken", "gefallene"]:
 		if var_to_str(a.get(teil)) != var_to_str(b.get(teil)):
 			aus.append(teil)
 	var ta: Array = a.get("truppen", [])

@@ -1,6 +1,6 @@
 class_name TurmStufe4
 extends Node2D
-## 7.12. (Paul 7.12., Block I1): Turm-Stufe 4 im Normalmodus – die zehn Verwandlungen (Werte.TURM_STUFE_4_WAHL).
+## Turm-Stufe 4 im Normalmodus – die zehn Verwandlungen (Werte.TURM_STUFE_4_WAHL).
 ## Kindknoten von main.gd (`spiel.turm_stufe4`). Gewählt wird beim Kauf (main.werte_turm_auf), gespeichert in
 ## Karte.turm_stufe4. Nur dort, wo ein Turm eine Verwandlung trägt, ändert sich etwas: Brakk-Mode, Tutorial und alte
 ## Stufe-4-Türme ohne Wahl laufen wie bisher.

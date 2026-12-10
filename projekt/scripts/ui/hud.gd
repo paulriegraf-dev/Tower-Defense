@@ -28,19 +28,19 @@ const KACHELN := [
 	[Karte.PANZER, "panzer", "7", "Wallpanzer"],
 	[Karte.KOMMANDANT, "brakk", "8", "Brakk"],
 ]
-## 21.11. (Paul): Zusatzkacheln je Anführer – Turm-Werkzeug mit festem Ziel: [Turmart, Symbol, Taste, Name, Tipp]
+## Zusatzkacheln je Anführer – Turm-Werkzeug mit festem Ziel: [Turmart, Symbol, Taste, Name, Tipp]
 const WUNSCH_KACHELN := [
 	["pliplop", "pliplop", "9", "PliPlop 3cK", "Klick auf ein freies Feld: Einzelwall und PliPlop in einem. Steht allein, mehrere erlaubt."],
 	["truppen", "truppenturm", "0", "Truppenturm", "Auf einen Erdwall mit zwei freien Nachbarwällen (in einer Mauer oder an einer Ecke)."],
 ]
-const WUNSCH_IN_LEISTE := false   # 8.12. (Paul): PliPlop und Truppenturm nur noch in der [4]-Tafel
+const WUNSCH_IN_LEISTE := false   # PliPlop und Truppenturm nur noch in der [4]-Tafel
 const KACHEL_B := 28.0
 const KACHEL_H := 40.0
 const KACHEL_ABSTAND := 3.0
-## 18.11.: Auf Touchgeräten sind die Kacheln so groß gezeichnet (28 UI-Pixel ≈ 5 mm am Handy, Ziel ≥ 9 mm).
+## Auf Touchgeräten sind die Kacheln so groß gezeichnet (28 UI-Pixel ≈ 5 mm am Handy, Ziel ≥ 9 mm).
 const KACHEL_TOUCH := 1.75
 var _kachel_faktor := 1.0
-## 18.11.: Touch – langes Drücken zeigt den Tipp des Knopfs unter dem Finger (es gibt kein Überfahren mit der Maus).
+## Touch – langes Drücken zeigt den Tipp des Knopfs unter dem Finger (es gibt kein Überfahren mit der Maus).
 var _touch_tipp: Control = null
 var _touch_tipp_bis := 0.0
 
@@ -48,7 +48,7 @@ var spiel: Node
 var schadensliste: Control         # setzt main.gd (Knopf oben rechts zeigt sie wie [Tab])
 var wurzel: Control
 var kacheln: Dictionary = {}       # Werkzeug -> Kachel
-var wunsch_kacheln: Array = []     # 21.11. (Paul): Zusatzkacheln (Kachel, art = Turmart)
+var wunsch_kacheln: Array = []     # Zusatzkacheln (Kachel, art = Turmart)
 var start: Emblem
 var tempo: Emblem
 var menue: Emblem
@@ -56,10 +56,10 @@ var weg_grund: Control             # Weganzeige (main.gd setzt Text und Sichtbar
 var weg_text: Label
 
 var _status: Malflaeche
-var _gegenueber: Malflaeche        # 25.11.: Portrait und Name des Phantom-Gegners
+var _gegenueber: Malflaeche        # Portrait und Name des Phantom-Gegners
 var _gegenueber_info: Dictionary = {}
 var _welle: Malflaeche
-var _auftraege: Malflaeche          # 20.11. (Paul): Liste der laufenden Aufträge
+var _auftraege: Malflaeche          # Liste der laufenden Aufträge
 var _auftrag_zeilen: Array = []
 const AUFTRAG_BREITE := 172.0
 var _konsole: Malflaeche
@@ -84,7 +84,7 @@ const ZITADELLE := {
 const SCHILD_FARBE := Color("b48cff")
 
 
-## 21.11. (Paul): Kärtchen der Turmformen – beim Irrtürmer zusätzlich PliPlop und Truppenturm (Klick = dieser Turm
+## Kärtchen der Turmformen – beim Irrtürmer zusätzlich PliPlop und Truppenturm (Klick = dieser Turm
 ## wird gebaut, wie die Kacheln [9] und [0]).
 static func formen_liste() -> Array:
 	var l: Array = TURM_FORMEN.duplicate()
@@ -92,7 +92,7 @@ static func formen_liste() -> Array:
 		l.append(["pliplop", ["...", ".T.", "..."]])
 	if Werte.truppenturm():
 		l.append(["truppen", ["...", "#T#", "..."]])
-	return l.filter(func(f: Array) -> bool: return Werte.turmart_erlaubt(str(f[0])))   # 9.12. (Paul): Sonde 7 nur Funk und Heil
+	return l.filter(func(f: Array) -> bool: return Werte.turmart_erlaubt(str(f[0])))   # Sonde 7 nur Funk und Heil
 
 
 ## Name, Formname und Farbe eines Kärtchens.
@@ -105,7 +105,7 @@ static func _form_info(art: String) -> Array:
 	var form: String = {"pliplop": "Freies Feld", "truppen": "In der Mauer"}.get(art, str(d["form"]))
 	return [kurz, form, Color(str(d["farbe"])), str(d["name"])]
 var _tipp_oben: Malflaeche
-## 02.12. (Block J1): Glyphen der Knöpfe oben rechts (13×12, von Hand gesetzt; Übersicht = Buch wie im Startmenü).
+## Glyphen der Knöpfe oben rechts (13×12, von Hand gesetzt; Übersicht = Buch wie im Startmenü).
 const GLYPHEN := {
 	"balken": ["#.###########", "#.###########", "#............", "#.########...", "#.########...", "#............",
 		"#.######.....", "#.######.....", "#............", "#.###........", "#.###........", "#............"],
@@ -135,7 +135,7 @@ var _war_kampf := false
 var _leben := 0
 var _budget_text := ""
 var _zins := 0
-var _beute_text := ""              # 29.11. B2: gesammelte Beute der laufenden Welle
+var _beute_text := ""              # gesammelte Beute der laufenden Welle
 var _angreifer := false
 var _bauphase := true
 var _runde_text := ""
@@ -143,10 +143,10 @@ var _welle_zeile := ""             # Text statt Gegnerbildern (Endkampf, laufend
 var _gruppen: Array = []           # [Typ, Anzahl]
 var _welle_zusatz := ""            # Leben-Faktor, Wurf
 var _neu_text := ""
-var _akte: Control                 # 9.12. (Elitewellen, E-UI): Rundenleiste unter der Welleninsel
+var _akte: Control                 # Rundenleiste unter der Welleninsel
 var _akte_stand: Dictionary = {}
 var _akte_klein := false           # eingeklappt: nur die Striche (9.12. abends: Leiste steckt jetzt in der Welleninsel)
-var _welle_marke := ""             # 9.12. (Paul): „ELITE“ / „BOSS“ hinter „Runde n/20“ (statt interner Namen)
+var _welle_marke := ""             # „ELITE“ / „BOSS“ hinter „Runde n/20“ (statt interner Namen)
 var _welle_marke_typ := ""         # Gegner der Elite/des Bosses (kleines Bild vor der Marke)
 var _tipp_titel := ""
 var _tipp_text := ""
@@ -154,17 +154,17 @@ var _tipp_warnung := false
 var _tipp_oben_titel := ""
 var _tipp_oben_text := ""
 var _tipp_oben_x := 0.0            # Mitte des Knopfs, zu dem der Tipp gehört; < 0 = mittig unter der Welle
-var _fehler := false               # 02.12. (Block J): kurzer Holo-Bildfehler (alle 3,7 s) – nur dann zeichnen die Inseln neu
+var _fehler := false               # kurzer Holo-Bildfehler (alle 3,7 s) – nur dann zeichnen die Inseln neu
 var _auf_seit := {}                # Fläche -> seit wann sie offen ist (Aufblenden)
 var _form_unter := -1              # Kärtchen der Turmformen unter der Maus
 var _blaetter := {}
 var _zuweis: Control
 var _start_bild: Texture2D
-var _metall: Texture2D            # 9.12. abends: Konsole – gebürstetes Metall (PixelLab)
-var _gitter: Texture2D            # 9.12. abends: Lüftungsgitter an der rechten Schulter (PixelLab)
-var _lampe_gruen: Texture2D       # 9.12. abends: Statuslampe (PixelLab; rot = umgefärbt auf Palettenfarben)
+var _metall: Texture2D            # abends: Konsole – gebürstetes Metall (PixelLab)
+var _gitter: Texture2D            # abends: Lüftungsgitter an der rechten Schulter (PixelLab)
+var _lampe_gruen: Texture2D       # abends: Statuslampe (PixelLab; rot = umgefärbt auf Palettenfarben)
 var _lampe_rot: Texture2D
-var _monitor_rahmen: Texture2D    # 9.12. abends: Rahmen des Radar-Monitors (PixelLab, Bildschirm durchsichtig)
+var _monitor_rahmen: Texture2D    # abends: Rahmen des Radar-Monitors (PixelLab, Bildschirm durchsichtig)
 var _start_laeuft: Texture2D
 
 
@@ -189,8 +189,8 @@ class Kachel extends Button:
 	var preis_farbe := Color.WHITE
 	var gewaehlt := false
 	var bild: Texture2D        # Bausymbol (assets/neu/ui/bau_*.png, PixelLab 16.11.); ohne Bild das gezeichnete Symbol
-	var portraet: Texture2D    # 8.12. (Paul): Held in Slot [8] – Porträt sauber ins Sechseck gesetzt (statt bild)
-	# 9.12. abends (Paul: Bauleiste „zu wenig, billig, effektlos“): Zustände mit Bewegung
+	var portraet: Texture2D    # Held in Slot [8] – Porträt sauber ins Sechseck gesetzt (statt bild)
+	# abends (Paul: Bauleiste „zu wenig, billig, effektlos“): Zustände mit Bewegung
 	var frei_seit := -10.0     # eben freigeschaltet → kurzer Scan-Schimmer
 	var leistbar := true       # Budget reicht (sonst entsättigt, Preis rot)
 	var leistbar_seit := -10.0 # Budget reicht neu → Sockel leuchtet kurz golden
@@ -204,7 +204,7 @@ class Kachel extends Button:
 		var t := _t()
 		return gewaehlt or (is_hovered() and not disabled) or t - frei_seit < 1.0 or t - leistbar_seit < 0.8 or t - gedrueckt_seit < 0.3 or button_pressed or is_pressed()
 
-	var gedrueckt_seit := -10.0   # 10.12. (Paul: „mehr wie Knöpfe“): Klick oder Zifferntaste – Kappe sackt ein und federt zurück
+	var gedrueckt_seit := -10.0   # Vorgabe Paul: „mehr wie Knöpfe“ – Klick oder Zifferntaste – Kappe sackt ein und federt zurück
 
 	func _ready() -> void:
 		button_down.connect(drueck)
@@ -263,7 +263,7 @@ class Kachel extends Button:
 				ton_p = Color(0.42, 0.44, 0.5)
 			elif gewaehlt:
 				ton_p = Color(1.1, 1.15, 1.2)
-			# 8.12. (Paul: „Porträts glatt machen“): das Porträt füllt das innere Sechseck, an dessen Kante beschnitten –
+			# Vorgabe Paul: „Porträts glatt machen“ – das Porträt füllt das innere Sechseck, an dessen Kante beschnitten –
 			# vergrößert und gefiltert (Mipmaps), damit keine ungleich großen Pixel und kein überstehendes Quadrat entstehen
 			var ecken := Stil.sechseck(m, 23.0, 27.0)
 			var uv := PackedVector2Array()
@@ -361,7 +361,7 @@ class Emblem extends Button:
 		draw_colored_polygon(Stil.fase(r, e), rand)
 		draw_colored_polygon(Stil.fase(r.grow(-1.0), e - 0.4), Stil.METALL)
 		draw_colored_polygon(Stil.fase(r.grow(-2.0), e - 0.8), Stil.METALL_DUNKEL if not disabled else Stil.METALL_TIEF)
-		# 9.12. abends: gleiches Material wie die Konsole – Lichtkante oben links, Schattenkante unten rechts
+		# abends: gleiches Material wie die Konsole – Lichtkante oben links, Schattenkante unten rechts
 		var f := Stil.fase(r.grow(-1.0), e - 0.4)
 		if f.size() >= 8:
 			draw_polyline(PackedVector2Array([f[6], f[7], f[0], f[1]]), Color(Stil.RAHMEN_HELL, 0.75 if not disabled else 0.3), 1.0)
@@ -396,20 +396,20 @@ func _ready() -> void:
 	add_child(wurzel)
 
 	_status = _flaeche(_male_status)
-	_gegenueber = _flaeche(_male_gegenueber)   # 25.11.: Phantom-Modus
+	_gegenueber = _flaeche(_male_gegenueber)   # Phantom-Modus
 	_gegenueber.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_welle = _flaeche(_male_welle)
-	_akte = _flaeche(_male_akte)   # 9.12. (Elitewellen): Rundenleiste mit Akten und Bossen
+	_akte = _flaeche(_male_akte)   # Rundenleiste mit Akten und Bossen
 	_akte.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_akte.mouse_filter = Control.MOUSE_FILTER_STOP
 	_akte.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_akte_klein = not _akte_klein
 			_akte.accept_event())
-	_auftraege = _flaeche(_male_auftraege)   # 20.11. (Paul): Pauls Aufträge, oben links unter Leben und Budget
+	_auftraege = _flaeche(_male_auftraege)   # Pauls Aufträge, oben links unter Leben und Budget
 	_tipp_oben = _flaeche(_male_tipp_oben)
 	_konsole = _flaeche(_male_konsole)
-	_konsole.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # 9.12. abends: Metall gekachelt
+	_konsole.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # abends: Metall gekachelt
 	_konsole.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if ResourceLoader.exists("res://assets/neu/ui/konsole_metall.png"):
 		_metall = load("res://assets/neu/ui/konsole_metall.png")
@@ -445,7 +445,7 @@ func _ready() -> void:
 	tempo.set_meta("tipp", "Tempo [F]")
 
 	# oben rechts: Übersicht, Formationen, Schadensliste – abgesetzt das Hauptmenü
-	# 02.12. (Block J1): Holo-Glyphen ohne Platte wie im Startmenü
+	# Holo-Glyphen ohne Platte wie im Startmenü
 	var x := BREITE - RAND - KNOPF_G
 	menue = _glyphenknopf(x, pause_an, "menue", "Menü [P]" if OS.has_feature("web") else "Menü [Esc]", "Pause, Neustart, Einstellungen")
 	x -= 8.0
@@ -474,7 +474,7 @@ func _ready() -> void:
 	weg_grund.visible = false
 
 	_baue_pause()
-	_baue_wiedereinstieg()   # 21.11.
+	_baue_wiedereinstieg()
 
 
 
@@ -501,16 +501,16 @@ func baue_kacheln() -> void:
 		k.pressed.connect(spiel.waehle.bind(k.typ))
 		_konsole.add_child(k)
 		kacheln[k.typ] = k
-	# 21.11. (Paul): Sonde 7 – die Stellung ist ein MG-Nest (eigenes Symbol und Name)
+	# Sonde 7 – die Stellung ist ein MG-Nest (eigenes Symbol und Name)
 	if Werte.mg_stellung() and kacheln.has(Karte.STELLUNG):
 		var ks: Kachel = kacheln[Karte.STELLUNG]
 		ks.name_text = "MG-Nest"
 		if ResourceLoader.exists("res://assets/neu/ui/bau_mg_nest.png"):
 			ks.bild = load("res://assets/neu/ui/bau_mg_nest.png")
-	# 7.12. (Paul 7.12., F1): Slot [8] mit der Figur des Anführers – Name der Figur, Symbol vorerst wie Brakk
+	# Slot [8] mit der Figur des Anführers – Name der Figur, Symbol vorerst wie Brakk
 	if Werte.FIGUREN.has(Werte.figur()) and kacheln.has(Karte.KOMMANDANT):
 		(kacheln[Karte.KOMMANDANT] as Kachel).name_text = str(Werte.FIGUREN[Werte.figur()]["name"])
-		var fb := "res://assets/neu/ui/bau_%s.png" % Werte.figur()   # 8.12. (Paul): eigenes Kachelbild (aus dem Porträt)
+		var fb := "res://assets/neu/ui/bau_%s.png" % Werte.figur()   # eigenes Kachelbild (aus dem Porträt)
 		if ResourceLoader.exists(fb):
 			(kacheln[Karte.KOMMANDANT] as Kachel).bild = load(fb)
 	if kacheln.has(Karte.KOMMANDANT):
@@ -518,7 +518,7 @@ func baue_kacheln() -> void:
 		kk.portraet = portraet_glatt(Werte.figur())
 		if kk.portraet != null:
 			kk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	# 21.11. (Paul): Irrtürmer – eigene Kacheln für PliPlop und Truppenturm. 8.12. (Paul): nicht mehr extra in der Leiste –
+	# Irrtürmer – eigene Kacheln für PliPlop und Truppenturm. 8.12. (Paul): nicht mehr extra in der Leiste –
 	# beide stehen in der Formen-Tafel von [4] bei den anderen Türmen (dort mit Preis); [9] und [0] wählen sie weiter direkt.
 	for eintrag: Array in (WUNSCH_KACHELN if WUNSCH_IN_LEISTE else []):
 		if (eintrag[0] == "pliplop" and not Werte.pliplop()) or (eintrag[0] == "truppen" and not Werte.truppenturm()):
@@ -542,7 +542,7 @@ func baue_kacheln() -> void:
 static var _portraets := {}
 
 
-## 8.12. (Paul): Porträt eines Helden für die Kachel – viermal vergrößert (scharfe Pixel) und mit Mipmaps, damit es
+## Porträt eines Helden für die Kachel – viermal vergrößert (scharfe Pixel) und mit Mipmaps, damit es
 ## gefiltert verkleinert glatt aussieht, egal bei welcher Bildschirmgröße. null = kein Porträt.
 static func portraet_glatt(held: String) -> Texture2D:
 	if _portraets.has(held):
@@ -581,7 +581,7 @@ func _emblem(groesse: Vector2, aktion: Callable, malen: Callable) -> Emblem:
 	return b
 
 
-## 02.12. (Block J1): Glyphenknopf oben rechts – ohne Platte, zeichnet sich ganz über _male_glyphe.
+## Glyphenknopf oben rechts – ohne Platte, zeichnet sich ganz über _male_glyphe.
 func _glyphenknopf(x: float, aktion: Callable, art: String, name_text: String, tipp: String) -> Emblem:
 	var zeilen: Array = GLYPHEN.get(art, Startmenue.GLYPHEN["uebersicht"])
 	var b := _emblem(Vector2(KNOPF_G, KNOPF_G), aktion, _male_glyphe.bind(zeilen, Stil.KUPFER if art == "band" else Stil.HOLO))
@@ -603,18 +603,18 @@ func aktualisiere(_delta: float) -> void:
 	_leben = s.leben
 	_budget_text = "∞" if s.sandbox else str(s.budget)
 	_zins = s.zins_jetzt()
-	_beute_text = tr("Beute %d") % s.beute if Werte.PRAEMIE_AM_ENDE and not _bauphase else ""   # 29.11. B2: Zähler in der Welle
-	if not _bauphase and not s.sandbox:   # 9.12. (Paul): auch in der Welle sehen, was an Zinsen kommt (und dass ein Leck sie kostet)
+	_beute_text = tr("Beute %d") % s.beute if Werte.PRAEMIE_AM_ENDE and not _bauphase else ""   # Zähler in der Welle
+	if not _bauphase and not s.sandbox:   # auch in der Welle sehen, was an Zinsen kommt (und dass ein Leck sie kostet)
 		_beute_text += ("  ·  " if _beute_text != "" else "") + (tr("Zinsen +%d") % _zins if _zins > 0 or s.leben >= s._leben_vor_runde else tr("Zinsen weg (Leck)"))
-	_gegenueber_info = s.phantom_partie.gegner_portrait()   # 25.11.
+	_gegenueber_info = s.phantom_partie.gegner_portrait()
 	_gegenueber.visible = not _gegenueber_info.is_empty()
 
 	# --- Welle
-	_runde_text = ("Runde %d · endlos" % s.welle) if Werte.ziel() == "endlos" else ("Runde %d/%d" % [s.welle, Werte.LETZTE_RUNDE])   # 18.11.
+	_runde_text = ("Runde %d · endlos" % s.welle) if Werte.ziel() == "endlos" else ("Runde %d/%d" % [s.welle, Werte.LETZTE_RUNDE])
 	if phase == BAU and float(s.bauzeit_rest) >= 0.0:
-		_runde_text += "  ·  Bauzeit %d s" % ceili(float(s.bauzeit_rest))   # 18.11.: Bauzeit-Limit
-	# 9.12. (Paul): Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
-	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # 20.11.: Pauls Aufträge
+		_runde_text += "  ·  Bauzeit %d s" % ceili(float(s.bauzeit_rest))   # Bauzeit-Limit
+	# Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
+	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # Pauls Aufträge
 	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler])
 	_welle_zeile = ""
 	_welle_zusatz = ""
@@ -628,13 +628,13 @@ func aktualisiere(_delta: float) -> void:
 			_welle_zeile = "Zerstöre das HQ: %d/%d" % [hq_leben, int(Werte.hq_leben())]
 		var rest: float = s.patt_rest()
 		if rest >= 0.0 and rest <= Phantom.PATT_WARNUNG_SEK:
-			_welle_zusatz = tr("Patt in %d s") % ceili(rest)   # 25.11.
+			_welle_zusatz = tr("Patt in %d s") % ceili(rest)
 	elif phase == KAMPF:
 		w = s._welle
 		_runde_text += "  ·  noch %d" % (s._noch_offen() + s.gegner.size())
 	else:
 		w = s.naechste_welle()
-	# 9.12. (Paul): erkennbar bleiben soll, ob Eliten oder ein Boss kommen
+	# erkennbar bleiben soll, ob Eliten oder ein Boss kommen
 	_welle_marke = ""
 	_welle_marke_typ = ""
 	if not s.endkampf and s.phantom_modus == "":
@@ -658,8 +658,8 @@ func aktualisiere(_delta: float) -> void:
 	# Ansage: neue Gegner (normales Spiel) bzw. der Plan des Angreifers (Phantom-Verteidigung)
 	_neu_text = ""
 	if _bauphase and s.phantom_modus == "":
-		_neu_text = Werte.ansage(s.welle)   # 20.11.: Szenario-Wellen bringen ihre eigene Ansage
-		var akt_text: String = s.elitewellen.ansage(s.welle)   # 9.12. (Elitewellen): Akt bzw. Boss der kommenden Runde
+		_neu_text = Werte.ansage(s.welle)   # Szenario-Wellen bringen ihre eigene Ansage
+		var akt_text: String = s.elitewellen.ansage(s.welle)   # Akt bzw. Boss der kommenden Runde
 		if akt_text != "":
 			_neu_text = akt_text + ("\n" + _neu_text if _neu_text != "" else "")
 	elif _bauphase and s.phantom_modus == "verteidigung" and not s.phantom_partie.trupps(s.welle).is_empty():
@@ -669,15 +669,15 @@ func aktualisiere(_delta: float) -> void:
 	_aktualisiere_oben_rechts()
 	_aktualisiere_tipps()
 	_ordne_an()
-	SichererRand.einpassen(wurzel, 2.0)   # 19.11.: iPhone – nicht unter Notch und Home-Balken (am PC unverändert)
-	# 18.11.: Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
+	SichererRand.einpassen(wurzel, 2.0)   # iPhone – nicht unter Notch und Home-Balken (am PC unverändert)
+	# Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
 	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text, _fehler])
 	_bei_aenderung(_gegenueber, [_gegenueber_info, _fehler])
 	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler, _akte_stand, _welle_marke, _welle_marke_typ])
 	if _welle_marke != "":
-		_welle.queue_redraw()   # 9.12.: die ELITE/BOSS-Marke pulsiert
+		_welle.queue_redraw()   # die ELITE/BOSS-Marke pulsiert
 	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung, _fehler])
 	for f: Control in [_tipp, _tipp_oben, _formen]:
 		_blende_auf(f)
@@ -685,12 +685,12 @@ func aktualisiere(_delta: float) -> void:
 		_tipp_oben.queue_redraw()
 	_bei_aenderung(weg_grund, [weg_text.text])
 	if s.order24 != null:
-		_welle.visible = false   # 20.11. (Paul): Befehl 24 – Runde und Gegnerweg gibt es hier nicht
+		_welle.visible = false   # Befehl 24 – Runde und Gegnerweg gibt es hier nicht
 		weg_grund.visible = false
 	if s.brakk_modus:
-		weg_grund.visible = false   # 1.12. (Block C1): keine Weganzeige im Brakk-Modus (main.gd rechnet weiter – weg_info fürs Protokoll)
+		weg_grund.visible = false   # keine Weganzeige im Brakk-Modus (main.gd rechnet weiter – weg_info fürs Protokoll)
 		if s.ego != null and s.ego.anzeige.holo.aktiv():
-			_welle.visible = false   # 1.12. (Block C5): Runde und Basis stehen in Holo-Feldern der Ego-Sicht (brakk_holo.gd)
+			_welle.visible = false   # Runde und Basis stehen in Holo-Feldern der Ego-Sicht (brakk_holo.gd)
 			_status.visible = false
 	for f: Control in [_konsole, _zuweis, _warnung, _formen]:
 		f.queue_redraw()
@@ -703,7 +703,7 @@ func aktualisiere(_delta: float) -> void:
 		_bei_aenderung(b, [b.disabled, b.leuchtet, b.warnt])
 
 
-## 02.12. (Block J): Tafel blendet beim Erscheinen auf (nur Deckkraft – die Lage steht sofort).
+## Tafel blendet beim Erscheinen auf (nur Deckkraft – die Lage steht sofort).
 func _blende_auf(f: Control) -> void:
 	if not f.visible:
 		_auf_seit.erase(f)
@@ -713,7 +713,7 @@ func _blende_auf(f: Control) -> void:
 	f.modulate.a = UiBewegung.auf(_jetzt() - float(_auf_seit[f]))
 
 
-## 18.11.: Leistung – Fläche nur neu zeichnen, wenn sich geändert hat, was sie zeigt (`stand`).
+## Leistung – Fläche nur neu zeichnen, wenn sich geändert hat, was sie zeigt (`stand`).
 func _bei_aenderung(c: CanvasItem, stand: Array) -> void:
 	if not c.has_meta("stand") or c.get_meta("stand") != stand:
 		c.set_meta("stand", stand)
@@ -723,11 +723,11 @@ func _bei_aenderung(c: CanvasItem, stand: Array) -> void:
 func _aktualisiere_kacheln() -> void:
 	var s := spiel
 	var phase: int = s.phase
-	var ab_welle_2: bool = s.alles_frei()   # 18.11.: in manchen Herausforderungen alles ab Runde 1
+	var ab_welle_2: bool = s.alles_frei()   # in manchen Herausforderungen alles ab Runde 1
 	for typ: int in kacheln:
 		var k: Kachel = kacheln[typ]
 		k.visible = not _angreifer
-		var aus: bool = (phase != BAU and not (phase == KAMPF and s.darf_in_welle(typ))) or (typ != Karte.FABRIK and not ab_welle_2) or _angreifer or s.herausforderung_sperrt(typ) != ""   # 18.11.: von der Herausforderung gesperrt
+		var aus: bool = (phase != BAU and not (phase == KAMPF and s.darf_in_welle(typ))) or (typ != Karte.FABRIK and not ab_welle_2) or _angreifer or s.herausforderung_sperrt(typ) != ""   # von der Herausforderung gesperrt
 		var preis: int = s.kosten(typ)
 		k.preis = str(preis)
 		k.preis_farbe = Stil.GOLD if s.budget >= preis else Stil.WARN
@@ -735,39 +735,39 @@ func _aktualisiere_kacheln() -> void:
 			k.preis = "×%d" % s.freie_waelle
 			k.preis_farbe = Stil.LEUCHT
 		if typ == Karte.TURM:
-			k.preis = ""   # 17.11.: Türme und Generator kosten verschieden – kein Preis an der Kachel
-		if typ == Karte.KOMMANDANT and Werte.figur() != "brakk" and not Werte.FIGUREN.has(Werte.figur()):   # 7.12. (F1): Sonde 7 / Irrtürmer haben ihre Figur
-			k.preis = "folgt"   # 19.11.: Figur des Anführers kommt in Schritt 2c – Slot [8] bis dahin gesperrt
+			k.preis = ""   # Türme und Generator kosten verschieden – kein Preis an der Kachel
+		if typ == Karte.KOMMANDANT and Werte.figur() != "brakk" and not Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 / Irrtürmer haben ihre Figur
+			k.preis = "folgt"   # Figur des Anführers kommt in Schritt 2c – Slot [8] bis dahin gesperrt
 			k.preis_farbe = Stil.TEXT_BLASS
 			aus = true
 		elif typ == Karte.KOMMANDANT and s.kommandant != null and s.paul != null and s.paul.figur() != null:
-			k.preis = tr("Laden")   # 9.12. (Paul): Pauls Bild öffnet den Laden (nur in der Bauphase)
+			k.preis = tr("Laden")   # Pauls Bild öffnet den Laden (nur in der Bauphase)
 			k.preis_farbe = Stil.GOLD
 			aus = phase != BAU
 		elif typ == Karte.KOMMANDANT and s.kommandant != null:
-			k.preis = "im Feld" if s.kommandant.klon_anzeige() == "" else tr("R in %d") % s.kommandant.klon_rest   # 25.11. (N2): Klonmaschine lädt
+			k.preis = "im Feld" if s.kommandant.klon_anzeige() == "" else tr("R in %d") % s.kommandant.klon_rest   # Klonmaschine lädt
 			k.preis_farbe = Stil.TEXT_BLASS
 			aus = true
 		if typ != Karte.FABRIK and not ab_welle_2:
 			k.preis_farbe = Stil.TEXT_BLASS   # noch nicht freigeschaltet
 		if s.tutorial != null and s.tutorial.sperrt_bau(typ) != "":
-			aus = true   # 25.11. (N4): das Tutorial braucht gerade ein anderes Werkzeug
+			aus = true   # das Tutorial braucht gerade ein anderes Werkzeug
 		if k.disabled and not aus and k.has_meta("stand"):
-			k.frei_seit = _jetzt()   # 9.12. abends: eben frei geworden – Schimmer
+			k.frei_seit = _jetzt()   # abends: eben frei geworden – Schimmer
 		var reicht: bool = s.budget >= preis or (typ == Karte.WALL and s.freie_waelle > 0)
 		if reicht and not k.leistbar and not aus:
 			k.leistbar_seit = _jetzt()   # Budget reicht neu – goldener Puls
 		k.leistbar = reicht
 		k.disabled = aus
 		var war_gewaehlt := k.gewaehlt
-		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # 25.11. (N1): Formtürme haben keine eigene Kachel
+		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # Formtürme haben keine eigene Kachel
 		if k.gewaehlt and not war_gewaehlt and Kachel._t() - k.gedrueckt_seit > 0.3:
-			k.drueck()   # 10.12.: auch über die Zifferntaste sackt die Kachel ein
-		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])   # 18.11.: nur bei Änderung
+			k.drueck()   # auch über die Zifferntaste sackt die Kachel ein
+		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])   # nur bei Änderung
 		if k.animiert():
 			k.queue_redraw()
-	for k: Kachel in wunsch_kacheln:   # 21.11. (Paul): PliPlop / Truppenturm
-		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # 8.12. (F2): steigender Preis; 9.12.: verdoppelt sich, ohne Deckel
+	for k: Kachel in wunsch_kacheln:   # PliPlop / Truppenturm
+		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # steigender Preis; 9.12.: verdoppelt sich, ohne Deckel
 		var voll := preis < 0
 		k.visible = not _angreifer
 		k.preis = tr("max") if voll else str(preis)
@@ -781,10 +781,10 @@ func _aktualisiere_kacheln() -> void:
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])
 		if k.animiert():
 			k.queue_redraw()
-	start.disabled = phase != BAU or (s.tutorial != null and s.tutorial.sperrt_start())   # 25.11. (N4): Start nur im Schritt „Welle starten“
+	start.disabled = phase != BAU or (s.tutorial != null and s.tutorial.sperrt_start())   # Start nur im Schritt „Welle starten“
 	start.leuchtet = phase == BAU
-	start.visible = not bool(s.get("brakk_modus"))   # 1.12. (Block C1): Brakk-Modus – Countdown und [Enter] starten die Welle
-	tempo.visible = not bool(s.get("brakk_modus"))   # 19.11. (Paul): der Brakk-Mode läuft fest auf ×2 – der Knopf bringt dort nichts
+	start.visible = not bool(s.get("brakk_modus"))   # Brakk-Modus – Countdown und [Enter] starten die Welle
+	tempo.visible = not bool(s.get("brakk_modus"))   # der Brakk-Mode läuft fest auf ×2 – der Knopf bringt dort nichts
 	_konsole_tief = move_toward(_konsole_tief, 3.0 if phase == KAMPF and not s.endkampf else 0.0, 1.0)
 	_klapp_anteil = move_toward(_klapp_anteil, 1.0 if eingeklappt else 0.0, 0.12)
 	if phase == KAMPF and not _war_kampf:
@@ -821,11 +821,11 @@ func _aktualisiere_tipps() -> void:
 			_tipp_oben_text = tr(str(b.get_meta("tipp", "")))
 			_tipp_oben_x = b.position.x + b.size.x / 2.0
 	if _welle.visible and not _akte_stand.is_empty() and _welle.get_global_rect().has_point(_welle.get_global_mouse_position()):
-		_tipp_oben_titel = tr("Eliten und Bosse")   # 9.12. abends: statt der zweiten Insel
+		_tipp_oben_titel = tr("Eliten und Bosse")   # abends: statt der zweiten Insel
 		_tipp_oben_text = _welle_tipp()
 		_tipp_oben_x = -1.0
 	if _status.visible and not _angreifer and _status.get_global_rect().has_point(_status.get_global_mouse_position()):
-		_tipp_oben_titel = tr("Zinsen am Rundenende")   # 9.12. (Paul): erklären, woher die Zahl kommt
+		_tipp_oben_titel = tr("Zinsen am Rundenende")   # erklären, woher die Zahl kommt
 		_tipp_oben_text = spiel.zins_erklaerung()
 		_tipp_oben_x = _status.position.x + _status.size.x / 2.0
 	if _neu.visible and _drueber(_neu):
@@ -855,7 +855,7 @@ func _aktualisiere_tipps() -> void:
 	elif kacheln.has(titel_typ) and _tipp_text != "" and spiel._meldung_zeit <= 0.0:
 		var k: Kachel = kacheln[titel_typ]
 		_tipp_titel = "%s  [%s]" % [k.name_text, k.taste]
-	# 21.11. (Paul): Zusatzkacheln – unter der Maus oder gewählt: eigener Titel, unter der Maus auch der eigene Tipp
+	# Zusatzkacheln – unter der Maus oder gewählt: eigener Titel, unter der Maus auch der eigene Tipp
 	for k: Kachel in wunsch_kacheln:
 		if _drueber(k) and spiel._meldung_zeit <= 0.0:
 			_tipp_titel = "%s  [%s]" % [k.name_text, k.taste]
@@ -871,7 +871,7 @@ func _drueber(b: BaseButton) -> bool:
 	return b.is_hovered() or b == _touch_tipp
 
 
-## 18.11.: Von touch.gd beim langen Drücken (Position im Bild). Liegt dort eine Kachel oder ein Emblem, zeigt sie
+## Von touch.gd beim langen Drücken (Position im Bild). Liegt dort eine Kachel oder ein Emblem, zeigt sie
 ## 4 s ihren Tipp, und touch.gd macht keinen Rechtsklick daraus. true = Tipp gezeigt.
 func touch_tipp(bei: Vector2) -> bool:
 	var knoepfe: Array[Control] = [start, tempo, menue, _neu]
@@ -892,7 +892,7 @@ func touch_tipp(bei: Vector2) -> bool:
 	return false
 
 
-## 29.11.: Ein Punkt je Zinsschritt – bei gestaffelten Zinsen (Economy-Modell) gibt es keine Schritte, nur die Zahl.
+## Ein Punkt je Zinsschritt – bei gestaffelten Zinsen (Economy-Modell) gibt es keine Schritte, nur die Zahl.
 func _zins_punkte() -> int:
 	return Werte.zins_stufen() if Werte.ZINS_STAFFEL.is_empty() else 0
 
@@ -904,14 +904,14 @@ func _ordne_an() -> void:
 	if not _angreifer:
 		w += 14.0 + Stil.breite(_budget_text, Stil.GROSS) + 8.0
 		if _bauphase:
-			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite(tr("Zinsen +%d") % _zins, Stil.NORMAL) + 4.0   # 19.11.: Zinsdeckel je Anführer; 9.12.: mit Wort
+			w += _zins_punkte() * 6.0 + 4.0 + Stil.breite(tr("Zinsen +%d") % _zins, Stil.NORMAL) + 4.0   # Zinsdeckel je Anführer; 9.12.: mit Wort
 		elif _beute_text != "":
 			w += Stil.breite(_beute_text, Stil.NORMAL) + 4.0
 	else:
 		w += Stil.breite("Verteidigung", Stil.NORMAL) + 6.0
 	_status.position = Vector2(RAND, RAND)
 	_status.size = Vector2(ceilf(w), 24.0)
-	# 20.11. (Paul): Pauls Aufträge darunter – je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
+	# Pauls Aufträge darunter – je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
 	_auftraege.visible = not _auftrag_zeilen.is_empty()
 	if _auftraege.visible:
 		var ah := 6.0
@@ -936,8 +936,8 @@ func _ordne_an() -> void:
 	_welle.size = Vector2(ww, (36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0) + (8.0 if leiste_b > 0.0 else 0.0))
 	_welle.position = Vector2(roundf((BREITE - ww) / 2.0), RAND)
 	_neu.position = Vector2(_welle.position.x + ww + 5.0, RAND + 2.0)
-	_akte.visible = false   # 9.12. abends (Paul): keine zweite Insel mehr – die Rundenleiste steckt unten in der Welleninsel
-	# 25.11.: Phantom-Gegner rechts neben Leben/Budget; wird es dort eng, unter die Zeile „Gegnerweg“
+	_akte.visible = false   # abends (Paul): keine zweite Insel mehr – die Rundenleiste steckt unten in der Welleninsel
+	# Phantom-Gegner rechts neben Leben/Budget; wird es dort eng, unter die Zeile „Gegnerweg“
 	if _gegenueber.visible:
 		var gb := ceilf(maxf(38.0, Stil.breite(str(_gegenueber_info["name"]), Stil.KLEIN) + 14.0))
 		_gegenueber.size = Vector2(gb, 48.0)
@@ -950,12 +950,12 @@ func _ordne_an() -> void:
 		var g := Stil.absatz_groesse(_tipp_oben_text, 200.0, Stil.KLEIN)
 		_tipp_oben.size = Vector2(ceilf(maxf(g.x, Stil.titel_breite(_tipp_oben_titel, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
 		if _tipp_oben_x < 0.0:
-			var unter_welle := _akte.position.y + _akte.size.y if _akte.visible else _welle.position.y + _welle.size.y   # 9.12.: unter der Rundenleiste
+			var unter_welle := _akte.position.y + _akte.size.y if _akte.visible else _welle.position.y + _welle.size.y   # unter der Rundenleiste
 			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), unter_welle + 7.0)
 		else:
 			_tipp_oben.position = Vector2(roundf(minf(_tipp_oben_x - _tipp_oben.size.x / 2.0, BREITE - RAND - _tipp_oben.size.x)), RAND + KNOPF_G + 8.0)
 			if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv():
-				_tipp_oben.position.x = minf(_tipp_oben.position.x, 518.0 - _tipp_oben.size.x)   # 02.12.: links neben der Minikarte der Ego-Sicht (die liegt darüber)
+				_tipp_oben.position.x = minf(_tipp_oben.position.x, 518.0 - _tipp_oben.size.x)   # links neben der Minikarte der Ego-Sicht (die liegt darüber)
 	_tipp_oben.visible = _tipp_oben_text != ""
 
 	# unten Mitte: Konsole
@@ -963,17 +963,17 @@ func _ordne_an() -> void:
 	var f := _kachel_faktor
 	var reihe := n * KACHEL_B * f + (n - 1) * KACHEL_ABSTAND
 	var kw := reihe + 2.0 * SCHULTER
-	var kh := 54.0 + roundf(KACHEL_H * (f - 1.0))   # 10.12.: 4 höher – Kacheln stoßen nicht mehr an die Kante oben
+	var kh := 54.0 + roundf(KACHEL_H * (f - 1.0))   # 4 höher – Kacheln stoßen nicht mehr an die Kante oben
 	var kx := roundf((BREITE - kw) / 2.0)
 	if f > 1.0:
-		kx = minf(kx, tempo.position.x - 4.0 - kw)   # 18.11.: breite Touch-Leiste rückt links neben Tempo und Start
+		kx = minf(kx, tempo.position.x - 4.0 - kw)   # breite Touch-Leiste rückt links neben Tempo und Start
 	_konsole.size = Vector2(kw, kh)
 	_konsole.position = Vector2(kx, HOEHE - kh + roundf(_konsole_tief + _klapp_anteil * (kh - 6.0)))
 	var klapp_w := 18.0 if not eingeklappt else Stil.breite("Bauleiste [B]", Stil.KLEIN) + 18.0
 	_klapp.size = Vector2(roundf(klapp_w), 9)
 	_klapp.position = Vector2(roundf(kx + (kw - klapp_w) / 2.0), _konsole.position.y - 6.0)
 	_klapp.visible = _konsole.visible
-	_konsole.visible = not _angreifer and not spiel.brakk_modus   # 18.11. (Paul): im Brakk-Mode keine Bauleiste (links steht die Ego-Liste)
+	_konsole.visible = not _angreifer and not spiel.brakk_modus   # im Brakk-Mode keine Bauleiste (links steht die Ego-Liste)
 	var i := 0
 	for eintrag: Array in KACHELN:
 		var k: Kachel = kacheln[eintrag[0]]
@@ -988,17 +988,17 @@ func _ordne_an() -> void:
 		var g := Stil.absatz_groesse(_tipp_text, 220.0, Stil.KLEIN)
 		var th := ceilf(g.y) + (24.0 if _tipp_titel != "" else 10.0)
 		_tipp.size = Vector2(ceilf(maxf(g.x, Stil.titel_breite(_tipp_titel, Stil.NORMAL))) + 20.0, th)
-		var unten := _konsole.position.y - 10.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # 18.11.: Brakk-Mode – ganz unten, unter Brakks Leisten
+		var unten := _konsole.position.y - 10.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # Brakk-Mode – ganz unten, unter Brakks Leisten
 		if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv() and not spiel.ego.anzeige.holo.haende():
-			unten = HOEHE - 66.0   # 1.12. (Block C2): über der Holo-Konsole (Leben und Fähigkeiten unten Mitte)
+			unten = HOEHE - 66.0   # über der Holo-Konsole (Leben und Fähigkeiten unten Mitte)
 		_tipp.position = Vector2(roundf((BREITE - _tipp.size.x) / 2.0), unten - th)
 	_tipp.visible = _tipp_text != ""
 
 	# Turmformen über der Tafel, solange das Turm-Werkzeug gewählt ist
-	# 17.11. (Paul): Ist eine Turmart gewählt, verschwinden die Kärtchen, damit man das Feld sieht. Nochmal [4] = neu wählen.
+	# Ist eine Turmart gewählt, verschwinden die Kärtchen, damit man das Feld sieht. Nochmal [4] = neu wählen.
 	_formen.visible = _bauphase and _konsole.visible and not eingeklappt and spiel.werkzeug == Karte.TURM and formvorlage == ""
 	if spiel.werkzeug != Karte.TURM:
-		formvorlage = ""   # 17.11.: Vorlage nur, solange man gerade einen Turm ausgesucht hat
+		formvorlage = ""   # Vorlage nur, solange man gerade einen Turm ausgesucht hat
 	if _formen.visible:
 		_formen.size = Vector2(formen_liste().size() * FORM_SCHRITT - 3.0 + 10.0, 82.0)
 		var oben := (_tipp.position.y if _tipp.visible else _konsole.position.y - 4.0) - 6.0
@@ -1023,7 +1023,7 @@ func _male_formvorlage() -> void:
 	var z: Vector2i = k.zelle_bei(spiel.maus_welt())
 	if not k.in_karte(z):
 		return
-	var wunsch_hier: bool = str(spiel.turm_wunsch) == formvorlage and k.inhalt(z) == Karte.WALL   # 25.11. (N1)
+	var wunsch_hier: bool = str(spiel.turm_wunsch) == formvorlage and k.inhalt(z) == Karte.WALL
 	if wunsch_hier and k.ausbau_hindernis(z, Karte.TURM) == "":
 		return   # die gewählte Turmart passt hier: die Stützen-Vorschau zeigt die belegten Erdwälle
 	var info := _form_info(formvorlage)
@@ -1033,7 +1033,7 @@ func _male_formvorlage() -> void:
 	var halb := maxf(8.0, absf(nachbar.x - mitte.x) * 0.42)
 	var zitadelle := formvorlage.begins_with("schild")
 	if zitadelle and k.ist_frei(z) and not k.hof_von(z).is_empty():
-		# 19.11.: Die Maus steht schon in einer fertigen Zitadelle – deren Innenfeld zeigen statt einer Vorlage
+		# Die Maus steht schon in einer fertigen Zitadelle – deren Innenfeld zeigen statt einer Vorlage
 		var hof: Array = k.hof_von(z)
 		var hoch := mitte.y
 		for c: Vector2i in hof:
@@ -1093,7 +1093,7 @@ func _male_formvorlage() -> void:
 	_hinweis_pille(Vector2(mitte.x, oben - halb), text, ton)
 
 
-## 02.12. (Block J3): Was ist mit einem Wallfeld der Vorlage? "steht" · "fehlt" · "vergeben" (stützt schon einen anderen
+## Was ist mit einem Wallfeld der Vorlage? "steht" · "fehlt" · "vergeben" (stützt schon einen anderen
 ## Turm oder trägt einen) · "falsch" (bebaut, nicht bebaubar, außerhalb). Für die Zitadelle zählt jeder Erdwall.
 func _form_feld(f: Vector2i, turm: Vector2i, zitadelle: bool) -> String:
 	var k: Karte = spiel.karte
@@ -1110,7 +1110,7 @@ func _geist_rect(p: Vector2, halb: float) -> Rect2:
 	return Rect2(p.snappedf(2.0) - g, g * 2.0)
 
 
-## 02.12. (Block J3): dünne Kontur mit abgeschrägten Ecken und hellen Eckpunkten, wandernde Abtastzeile; `voll` = Füllung.
+## dünne Kontur mit abgeschrägten Ecken und hellen Eckpunkten, wandernde Abtastzeile; `voll` = Füllung.
 func _geist(p: Vector2, halb: float, farbe: Color, voll: float, kante: Color = Color(0, 0, 0, 0)) -> void:
 	var r := _geist_rect(p, halb)
 	var u := Stil.holo_umriss(r, 8.0)
@@ -1131,7 +1131,7 @@ func _geist_rot(p: Vector2, halb: float) -> void:
 	_geist(p, halb, Stil.ROT, 0.18 + 0.3 * UiBewegung.puls(_jetzt() * 1.6))
 
 
-## 02.12. (Block J3): Hinweis am Feld als Holo-Pille; `spitze` (Raster 1280×720) ist die Oberkante dessen, worauf sie zeigt.
+## Hinweis am Feld als Holo-Pille; `spitze` (Raster 1280×720) ist die Oberkante dessen, worauf sie zeigt.
 func _hinweis_pille(spitze: Vector2, text: String, farbe: Color) -> void:
 	var w := ceilf(Stil.breite(text, Stil.KLEIN)) + 14.0
 	var m := (spitze / 2.0).round()
@@ -1146,7 +1146,7 @@ func _hinweis_pille(spitze: Vector2, text: String, farbe: Color) -> void:
 	_warnung.draw_set_transform_matrix(Stil.ebene)
 
 
-## 19.11. (Paul: „klarer machen, dass die Felder nach dem Bau nicht mehr für andere Türme gelten“): Mit dem
+## Vorgabe Paul: „klarer machen, dass die Felder nach dem Bau nicht mehr für andere Türme gelten“ – Mit dem
 ## Turm-Werkzeug [4] bekommen vergebene Erdwälle die Farbe ihres Turms, eine Schraffur und eine Linie zum Turm.
 ## Über einem freien Erdwall zeigt die Vorschau genau die Wälle, die der neue Turm belegen würde.
 func _male_turm_stuetzen() -> void:
@@ -1177,7 +1177,7 @@ func _male_turm_stuetzen() -> void:
 		return
 	var art := k.turm_form(z)
 	if art == "":
-		if str(spiel.turm_wunsch) != "":   # 25.11. (N1): sagen, was der gewählten Turmart fehlt
+		if str(spiel.turm_wunsch) != "":   # sagen, was der gewählten Turmart fehlt
 			_hinweis_pille(pz - Vector2(0, halb), spiel.wunsch_hindernis(z), Stil.ROT)
 			return
 		_hinweis_pille(pz - Vector2(0, halb), "Keine Turmform – [4]-Leiste zeigt die Formen", Stil.HOLO_HELL)
@@ -1222,19 +1222,19 @@ func _formen_klick(event: InputEvent) -> void:
 			Ton.klick(self)
 			var art: String = liste[i][0]
 			if art in ["pliplop", "truppen"]:
-				# 21.11. (Paul): eigener Turm des Irrtürmers – ein Klick wählt ihn zum Bauen (nochmal = abwählen)
+				# eigener Turm des Irrtürmers – ein Klick wählt ihn zum Bauen (nochmal = abwählen)
 				formvorlage = ""
 				spiel.turm_wunsch = "" if spiel.turm_wunsch == art else art
 				_formen.accept_event()
 				return
 			spiel.turm_wunsch = ""
 			if art == "schild":
-				# 19.11.: Zitadelle – I → II → III → aus
+				# Zitadelle – I → II → III → aus
 				var folge := {"": "schild", "schild": "schild2", "schild2": "schild3", "schild3": ""}
 				formvorlage = str(folge.get(formvorlage, "schild")) if formvorlage == "" or formvorlage.begins_with("schild") else "schild"
 			else:
 				formvorlage = "" if formvorlage == art else art
-				spiel.turm_wunsch = formvorlage   # 25.11. (Paul, N1): die angeklickte Turmart wird auch gebaut
+				spiel.turm_wunsch = formvorlage   # die angeklickte Turmart wird auch gebaut
 		_formen.accept_event()
 
 
@@ -1279,7 +1279,7 @@ func formvorlage_felder(art: String, z: Vector2i) -> Array:
 
 
 func _male_formen(ci: Control) -> void:
-	# 02.12. (Block J2): Holo-Tafel, die Vorlagen als Leuchtraster; der Satz zu den Schraffuren steht im Tooltip
+	# Holo-Tafel, die Vorlagen als Leuchtraster; der Satz zu den Schraffuren steht im Tooltip
 	Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt())
 	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 10.0), tr("Klick = Vorlage an der Maus"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.8))
 	var unter := ""
@@ -1301,7 +1301,7 @@ func _male_formen(ci: Control) -> void:
 		var r := Rect2(Vector2(5.0 + i * FORM_SCHRITT, 20.0), Vector2(56, 57))
 		var an := art == unter or art == formvorlage or (unter == "schild" and art.begins_with("schild"))
 		if art in ["pliplop", "truppen"] or spiel.turm_wunsch != "":
-			an = art == spiel.turm_wunsch   # 21.11.: gewählter Irrtürmer-Turm
+			an = art == spiel.turm_wunsch   # gewählter Irrtürmer-Turm
 		var drueber := i == _form_unter
 		Stil.holo_feld(ci, r, an or drueber, Stil.HOLO, Color(farbe, 0.9) if an or drueber else Color(0, 0, 0, 0))
 		var spalten := (raster[0] as String).length()
@@ -1326,7 +1326,7 @@ func _male_formen(ci: Control) -> void:
 		var nx := r.get_center().x - Stil.titel_breite(info[0], Stil.KLEIN) / 2.0
 		Stil.titel(ci, Vector2(nx, r.end.y - 16.0), info[0], Stil.KLEIN, farbe if an or drueber else Color.WHITE)
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 7.0), info[1], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.65))
-		# 8.12. (Paul): Preis je Turm oben rechts am Kärtchen (nicht alle kosten gleich viel)
+		# Preis je Turm oben rechts am Kärtchen (nicht alle kosten gleich viel)
 		var preis := _form_preis(art)
 		if preis != "":
 			var leisten: bool = preis == "max" or spiel.budget >= int(preis)
@@ -1335,7 +1335,7 @@ func _male_formen(ci: Control) -> void:
 		_male_form_tipp(ci, str(liste[_form_unter][0]))
 
 
-## 8.12. (Paul): Preis einer Form in der Tafel ("" = keiner, "max" = Grenze erreicht).
+## Preis einer Form in der Tafel ("" = keiner, "max" = Grenze erreicht).
 func _form_preis(art: String) -> String:
 	if art == "pliplop":
 		var pp := Werte.pliplop_preis(spiel.pliplop_zahl())
@@ -1345,7 +1345,7 @@ func _form_preis(art: String) -> String:
 	return str(spiel.kosten(Karte.TURM))
 
 
-## 02.12. (Block J2): Tooltip über dem Kärtchen – Name, was die Form braucht, und was die Schraffur heißt.
+## Tooltip über dem Kärtchen – Name, was die Form braucht, und was die Schraffur heißt.
 func _male_form_tipp(ci: Control, art: String) -> void:
 	var info := _form_info(art)
 	var text := ""
@@ -1371,16 +1371,16 @@ func _male_form_tipp(ci: Control, art: String) -> void:
 	_male_tafel_tipp(ci, r, name, text, info[2])
 
 
-## 02.12. (Block J): Grund einer festen Insel. Ruhig, bis auf den kurzen Bildfehler – so muss sie nicht in jedem Bild neu.
+## Grund einer festen Insel. Ruhig, bis auf den kurzen Bildfehler – so muss sie nicht in jedem Bild neu.
 func _insel(ci: Control, farbe: Color = Stil.HOLO) -> void:
 	Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt(), 1.0, farbe, not _fehler)
 
 
-## 25.11.: Portrait 32×32 mit Spielername darunter.
+## Portrait 32×32 mit Spielername darunter.
 func _male_gegenueber(ci: Control) -> void:
 	if _gegenueber_info.is_empty():
 		return
-	_insel(ci, Stil.KUPFER)   # 02.12. (Block J8): Kupfer = Gegner
+	_insel(ci, Stil.KUPFER)   # Kupfer = Gegner
 	var x := roundf((ci.size.x - 32.0) / 2.0)
 	ci.draw_texture_rect(Profil.portrait_bild(int(_gegenueber_info["portrait"])), Rect2(x, 4.0, 32.0, 32.0), false)
 	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 41.0), str(_gegenueber_info["name"]), Stil.KLEIN, Color.WHITE)
@@ -1402,7 +1402,7 @@ func _male_status(ci: Control) -> void:
 	x += Stil.schreibe(ci, Vector2(x, y), _budget_text, Stil.GROSS, Stil.GOLD) + 8.0
 	if not _bauphase:
 		if _beute_text != "":
-			Stil.schreibe(ci, Vector2(x, y), _beute_text, Stil.NORMAL, Stil.KUPFER)   # 29.11. B2
+			Stil.schreibe(ci, Vector2(x, y), _beute_text, Stil.NORMAL, Stil.KUPFER)
 		return
 	for i in _zins_punkte():
 		var r := Rect2(Vector2(x + i * 6.0, y - 2.5), Vector2(5, 5))
@@ -1412,14 +1412,14 @@ func _male_status(ci: Control) -> void:
 		else:
 			ci.draw_rect(r.grow(-1.0), Color(0.07, 0.04, 0.18))
 	x += _zins_punkte() * 6.0 + 4.0
-	Stil.schreibe(ci, Vector2(x, y), tr("Zinsen +%d") % _zins, Stil.NORMAL, Stil.GOLD)   # 9.12. (Paul): „+27“ allein war nicht klar
+	Stil.schreibe(ci, Vector2(x, y), tr("Zinsen +%d") % _zins, Stil.NORMAL, Stil.GOLD)   # „+27“ allein war nicht klar
 
 
 func _auftrag_text(z: Dictionary) -> String:
 	return "%s  →  %s" % [z["text"], z["lohn"]]
 
 
-## 20.11. (Paul): Pauls Aufträge. Farbe der Marke = Stufe, Haken/Kreuz = Ergebnis, „bereit“ = Bedingung zum Wellenstart steht.
+## Pauls Aufträge. Farbe der Marke = Stufe, Haken/Kreuz = Ergebnis, „bereit“ = Bedingung zum Wellenstart steht.
 func _male_auftraege(ci: Control) -> void:
 	_insel(ci)
 	var y := 6.0
@@ -1470,7 +1470,7 @@ func _male_welle(ci: Control) -> void:
 		_male_leiste(ci, Vector2(roundf((ci.size.x - _leiste_breite()) / 2.0), ci.size.y - 8.0))
 	var y := 26.0
 	if _welle_zeile != "":
-		var zb := Stil.breite(_welle_zusatz, Stil.KLEIN) + 8.0 if _welle_zusatz != "" else 0.0   # 25.11.: Patt-Countdown
+		var zb := Stil.breite(_welle_zusatz, Stil.KLEIN) + 8.0 if _welle_zusatz != "" else 0.0   # Patt-Countdown
 		Stil.schreibe_mittig(ci, Vector2((ci.size.x - zb) / 2.0, y), _welle_zeile, Stil.NORMAL, Stil.KUPFER)
 		if zb > 0.0:
 			Stil.schreibe(ci, Vector2((ci.size.x - zb) / 2.0 + Stil.breite(_welle_zeile, Stil.NORMAL) / 2.0 + 8.0, y + 1.0), _welle_zusatz, Stil.KLEIN, Stil.GOLD)
@@ -1489,12 +1489,12 @@ func _male_welle(ci: Control) -> void:
 		Stil.schreibe(ci, Vector2(x, y + 2.0), _welle_zusatz, Stil.KLEIN, Stil.KUPFER)
 
 
-const AKTE_STRICH := 9.0   # 9.12.: Breite je Runde in der Rundenleiste (UI-Pixel)
-const LEISTE_STRICH := 6.0  # 9.12. abends: je Runde in der schmalen Leiste unten in der Welleninsel
+const AKTE_STRICH := 9.0   # Breite je Runde in der Rundenleiste (UI-Pixel)
+const LEISTE_STRICH := 6.0  # abends: je Runde in der schmalen Leiste unten in der Welleninsel
 const LEISTE_LUECKE := 3.0  # zusätzlicher Abstand zwischen zwei Akten
 
 
-## 9.12. abends (Paul: „doppelte Aneinanderreihung nimmt zu viel Platz ein“): Rundenleiste als eine schmale Zeile unten in
+## abends (Paul: „doppelte Aneinanderreihung nimmt zu viel Platz ein“): Rundenleiste als eine schmale Zeile unten in
 ## der Welleninsel – ein Strich je Runde, Boss-Runden rot mit Goldpunkt, die aktuelle hell und höher, zwischen Akten eine
 ## kleine Lücke. Die Akte selbst zeigt der Tipp beim Drüberfahren (_welle_tipp).
 func _leiste_breite() -> float:
@@ -1568,7 +1568,7 @@ func _welle_tipp() -> String:
 		zeilen.append(tr("Runde %d–%d: Eliten – %s, Boss in Runde %d") % [von, bis, wer, bis] if (_akte_stand["bosse"] as Array).has(bis) else tr("Runde %d–%d: Eliten – %s") % [von, bis, wer])
 	return "\n".join(zeilen)
 
-## 9.12. (Elitewellen, E-UI): Rundenleiste – ein Strich je Runde (vergangen gedimmt, aktuell hell), Boss-Runden mit
+## Rundenleiste – ein Strich je Runde (vergangen gedimmt, aktuell hell), Boss-Runden mit
 ## Krone, darunter je Akt eine Klammer mit dem Gegnerbild (nur aufgedeckte Akte; künftige „?“). Klick klappt ein.
 func _male_akte(ci: Control) -> void:
 	_insel(ci)
@@ -1647,7 +1647,7 @@ func _male_tipp_oben(ci: Control) -> void:
 	_male_tafel_tipp(ci, Rect2(Vector2.ZERO, ci.size), _tipp_oben_titel, _tipp_oben_text, Color.WHITE)
 
 
-## 02.12. (Block J): Tooltip-Tafel – Name in Brakk Holo, Text in VT323.
+## Tooltip-Tafel – Name in Brakk Holo, Text in VT323.
 func _male_tafel_tipp(ci: Control, r: Rect2, titel: String, text: String, farbe: Color) -> void:
 	Stil.holo_insel(ci, r, _jetzt())
 	Stil.titel(ci, r.position + Vector2(9, 10), titel, Stil.NORMAL, farbe)
@@ -1684,7 +1684,7 @@ func _male_konsole(ci: Control) -> void:
 	# Sockel mit schrägen Schultern, der aus dem unteren Bildrand wächst
 	var aussen := PackedVector2Array([Vector2(0, h), Vector2(14, 16), Vector2(36, 4), Vector2(w - 36, 4), Vector2(w - 14, 16), Vector2(w, h)])
 	var innen := PackedVector2Array([Vector2(3, h), Vector2(16, 17), Vector2(37, 6), Vector2(w - 37, 6), Vector2(w - 16, 17), Vector2(w - 3, h)])
-	# 9.12. abends (Paul: „Farbe gut, aber zu wenig, billig, effektlos“): Material, Tiefe, Licht und Zustände
+	# abends (Paul: „Farbe gut, aber zu wenig, billig, effektlos“): Material, Tiefe, Licht und Zustände
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(-2, h), Vector2(13, 14), Vector2(35, 2), Vector2(w - 35, 2), Vector2(w - 13, 14), Vector2(w + 2, h)]), Color(0, 0, 0, 0.35))   # weicher Schatten nach außen
 	ci.draw_colored_polygon(aussen, Stil.RAHMEN)
 	if _metall != null:   # gebürstetes Metall (PixelLab-Textur, gekachelt)
@@ -1725,7 +1725,7 @@ func _male_konsole(ci: Control) -> void:
 		_male_kabel(ci, w, h, t)
 
 
-## 9.12. abends: Nietkopf 4×4 – runde Ecken, Glanz oben links, Schatten unten rechts (zu klein für PixelLab, das erst ab 16 px malt).
+## abends: Nietkopf 4×4 – runde Ecken, Glanz oben links, Schatten unten rechts (zu klein für PixelLab, das erst ab 16 px malt).
 func _niete(ci: Control, p: Vector2) -> void:
 	ci.draw_rect(Rect2(p + Vector2(1, 0), Vector2(2, 4)), Color("4e6571"))
 	ci.draw_rect(Rect2(p + Vector2(0, 1), Vector2(4, 2)), Color("4e6571"))
@@ -1737,7 +1737,7 @@ func _niete(ci: Control, p: Vector2) -> void:
 	ci.draw_rect(Rect2(p + Vector2(1, 4), Vector2(2, 1)), Color(0, 0, 0, 0.4))
 
 
-## 9.12. abends: dunkle, eingelassene Wanne hinter den Kacheln – die Kacheln sitzen darin, statt auf der Fläche zu kleben.
+## abends: dunkle, eingelassene Wanne hinter den Kacheln – die Kacheln sitzen darin, statt auf der Fläche zu kleben.
 func _male_wanne(ci: Control) -> void:
 	var r := Rect2()
 	for k: Kachel in kacheln.values() + wunsch_kacheln:
@@ -1781,7 +1781,7 @@ func _male_monitor(ci: Control, r: Rect2, t: float) -> void:
 		ci.draw_arc(m, rad, 0.0, TAU, 24, Stil.LEUCHT.darkened(0.55), 1.0)
 		ci.draw_arc(m, rad * 0.5, 0.0, TAU, 16, Stil.LEUCHT.darkened(0.7), 1.0)
 		var winkel := t * (2.0 if _bauphase else 4.5)
-		for j in 7:   # 9.12. abends: Nachleuchten hinter dem Strahl
+		for j in 7:   # abends: Nachleuchten hinter dem Strahl
 			var wj := winkel - j * 0.12
 			ci.draw_line(m, m + Vector2(cos(wj), sin(wj)) * rad, Color(Stil.LEUCHT, 0.55 * (1.0 - j / 7.0) if j > 0 else 1.0), 1.0)
 		# Punkte: so viele wie Gegnergruppen der (nächsten) Welle, sie leuchten auf, wenn der Strahl sie streift
@@ -1798,7 +1798,7 @@ func _male_monitor(ci: Control, r: Rect2, t: float) -> void:
 	while y < schirm.end.y:
 		ci.draw_rect(Rect2(Vector2(schirm.position.x, y), Vector2(schirm.size.x, 0.5)), Color(0, 0, 0, 0.35))
 		y += 1.5
-	# 9.12. abends: Glas – schräger Reflex oben links, Lichtkante am Rahmen
+	# abends: Glas – schräger Reflex oben links, Lichtkante am Rahmen
 	ci.draw_colored_polygon(PackedVector2Array([schirm.position, schirm.position + Vector2(9, 0), schirm.position + Vector2(0, 7)]), Color(1, 1, 1, 0.08))
 	ci.draw_line(schirm.position + Vector2(11, 0), schirm.position + Vector2(0, 10), Color(1, 1, 1, 0.07), 1.0)
 	if _monitor_rahmen != null:
@@ -1811,7 +1811,7 @@ func _male_monitor(ci: Control, r: Rect2, t: float) -> void:
 func _male_lauflicht(ci: Control, w: float, t: float) -> void:
 	var x0 := 40.0
 	var lang := w - 80.0
-	ci.draw_rect(Rect2(Vector2(x0, 6), Vector2(lang, 1)), Stil.LEUCHT.darkened(0.2 if _bauphase else 0.65))   # 9.12. abends: Leitung wieder kräftig, der Puls läuft heller darüber
+	ci.draw_rect(Rect2(Vector2(x0, 6), Vector2(lang, 1)), Stil.LEUCHT.darkened(0.2 if _bauphase else 0.65))   # abends: Leitung wieder kräftig, der Puls läuft heller darüber
 	var start_puls := t - _kampf_seit < 1.6
 	var pulse: Array = []
 	if start_puls:
@@ -1850,7 +1850,7 @@ func _male_tipp(ci: Control) -> void:
 	var r := Rect2(Vector2.ZERO, ci.size)
 	var meldung: bool = spiel._meldung_zeit > 0.0 and _tipp_text == spiel._meldung
 	if meldung or _tipp_warnung or _tipp_titel == "":
-		# 02.12. (Block J7): Meldezeile als Holo-Pille, Farbe nach der Art (18.11.: Geld, Ereignis)
+		# Meldezeile als Holo-Pille, Farbe nach der Art (18.11.: Geld, Ereignis)
 		var farbe: Color = {"geld": Stil.GOLD, "ereignis": Stil.LEUCHT, "warnung": Stil.ROT}.get(
 			"warnung" if _tipp_warnung else (_meldungs_art(_tipp_text, str(spiel._meldung_art)) if meldung else ""), Stil.HOLO_HELL)
 		Stil.holo_pille(ci, r, farbe)
@@ -1862,7 +1862,7 @@ func _male_tipp(ci: Control) -> void:
 	Stil.absatz(ci, Vector2(11, 18), _tipp_text, 220.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.9))
 
 
-## 02.12. (Block J7): main.melde kennt nur „geld“ und „ereignis“ – schlechte Nachrichten und Absagen erkennt die Anzeige am
+## main.melde kennt nur „geld“ und „ereignis“ – schlechte Nachrichten und Absagen erkennt die Anzeige am
 ## Text und färbt sie rot.
 const ABSAGEN := ["Nicht genug", "Kein ", "Hier ist kein", "Dort ", "Zu weit"]
 const SCHLECHT := ["verloren!", "verloren und", "wurde zerstört", "gesprengt", "ausgefallen –", "lahmgelegt"]
@@ -1888,7 +1888,7 @@ func _male_start(ci: Control) -> void:
 			var puls := 0.92 + 0.08 * sin(_jetzt() * 3.0)
 			if (ci as Emblem).is_hovered():
 				puls = 1.15
-			if _bauphase:   # 9.12. abends: in der Bauphase atmet ein Leuchtring nach außen – „hier geht's los“
+			if _bauphase:   # abends: in der Bauphase atmet ein Leuchtring nach außen – „hier geht's los“
 				var k := fmod(_jetzt() / 1.8, 1.0)
 				var rad := minf(ci.size.x, ci.size.y) * 0.5
 				ci.draw_arc(m, rad * (0.78 + k * 0.32), 0.0, TAU, 8, Color(Stil.LEUCHT, 0.5 * (1.0 - k)), 2.0)
@@ -1920,7 +1920,7 @@ func _male_tempo(ci: Control) -> void:
 
 
 func _male_glyphe(ci: Control, zeilen: Array, akzent: Color) -> void:
-	# 02.12. (Block J1): weicher Schein, Glyphe, unter der Maus weiß mit Linie darunter; eingeschaltet bleibt beides an
+	# weicher Schein, Glyphe, unter der Maus weiß mit Linie darunter; eingeschaltet bleibt beides an
 	var b := ci as Emblem
 	var drueber := b.is_hovered() and not b.disabled
 	var an := b.leuchtet or drueber
@@ -1954,7 +1954,7 @@ func _schadensliste_klick() -> void:
 ## Knopf oben rechts oder [Esc]: Das Spiel hält an, in der Mitte erscheint das Menü – Weiter, Neustart, Einstellungen,
 ## Hauptmenü. Die Oberfläche läuft weiter (process_mode ALWAYS), das Spiel steht (get_tree().paused).
 
-## 02.12. (Block J6): Eintrag des Pausenmenüs als Leuchtschrift ohne Kasten (wie Hauptliste und Einstellungen im
+## Eintrag des Pausenmenüs als Leuchtschrift ohne Kasten (wie Hauptliste und Einstellungen im
 ## Startmenü): Name in Brakk Holo, Wert rechts in VT323; unter der Maus Lila-Schein, Linie darunter und Einzug.
 class Tafelknopf extends Button:
 	const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -2000,8 +2000,8 @@ var _pause_tafel: Malflaeche
 var _pause_titel := "Pause"
 var _pause_knoepfe: Array[Tafelknopf] = []
 var _einstellungen := false
-var _code_feld: LineEdit   # 20.11.: unsichtbares Eingabefeld für Entwicklercodes (Einstellungen), gezeichnet wird der Knopf
-# 19.11. (Paul, Handy: Run mitten in der Runde verloren): Das Pause-Menü geht im Kampf von selbst auf, wenn die Seite den
+var _code_feld: LineEdit   # unsichtbares Eingabefeld für Entwicklercodes (Einstellungen), gezeichnet wird der Knopf
+# Das Pause-Menü geht im Kampf von selbst auf, wenn die Seite den
 # Fokus verliert – ein Tipp, der gerade unterwegs war, traf dann „Hauptmenü“ oder „Neustart“. Deshalb: kurze Sperre nach
 # dem Aufgehen, und beide Knöpfe fragen nach (zweiter Tipp innerhalb weniger Sekunden).
 const PAUSE_BREITE := 190.0        # Zeilen des Pausenmenüs
@@ -2024,13 +2024,13 @@ func _baue_pause() -> void:
 	_pause_tafel = Malflaeche.new()
 	_pause_tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pause_tafel.malen = func(ci: Control):
-		# 02.12. (Block J6): Holo-Tafel mit Überschrift als Leuchtzeile, wie die Einstellungen im Startmenü
+		# Holo-Tafel mit Überschrift als Leuchtzeile, wie die Einstellungen im Startmenü
 		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), _jetzt())
 		var tw := Stil.titel(ci, Vector2(PAUSE_RAND, 18.0), tr(_pause_titel).to_upper(), Stil.GROSS, Color.WHITE)
 		ci.draw_rect(Rect2(PAUSE_RAND, 27.0, ceilf(tw) + 20.0, 1.0), Color(Stil.HOLO_TEXT, 0.9))
 		ci.draw_rect(Rect2(PAUSE_RAND, 28.0, ceilf(tw) + 20.0, 2.0), Color(Stil.HOLO_HELL, 0.25))
 	_pause.add_child(_pause_tafel)
-	_code_feld = LineEdit.new()   # 20.11.
+	_code_feld = LineEdit.new()
 	_code_feld.max_length = 32
 	_code_feld.modulate = Color(1, 1, 1, 0)
 	_code_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2090,7 +2090,7 @@ func pause_an() -> void:
 	if _pause.visible:
 		return
 	if wiedereinstieg_offen():
-		_wieder.visible = false   # 21.11.: das Pausenmenü übernimmt („Weiter“ per Klick fängt Maus und Vollbild)
+		_wieder.visible = false   # das Pausenmenü übernimmt („Weiter“ per Klick fängt Maus und Vollbild)
 		get_tree().paused = _wieder_war_pausiert
 	_pause.visible = true
 	Ton.spiele(self, "ui-fenster-auf")
@@ -2101,12 +2101,12 @@ func pause_an() -> void:
 	if spiel.get("_zoom_grund") != null:
 		spiel._zoom_grund.visible = false   # das Spiel steht: main blendet ihn erst danach wieder ein
 	if spiel.get("_laufband") != null and spiel._laufband.visible:
-		spiel._laufband.visible = false   # 18.11.: Taktikplaner nicht über dem Pause-Menü; main holt ihn danach zurück
+		spiel._laufband.visible = false   # Taktikplaner nicht über dem Pause-Menü; main holt ihn danach zurück
 		spiel._laufband_vor_pause = true
 	_hauptseite()
 
 
-## 18.11.: Fenster verliert den Fokus (Alt+Tab, anderer Browser-Tab, Handy: App im Hintergrund) → im Kampf pausieren.
+## Fenster verliert den Fokus (Alt+Tab, anderer Browser-Tab, Handy: App im Hintergrund) → im Kampf pausieren.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if _pause != null and spiel != null and spiel.phase == KAMPF:
@@ -2114,16 +2114,16 @@ func _notification(what: int) -> void:
 
 
 func pause_aus() -> void:
-	_code_feld.release_focus()   # 20.11.
+	_code_feld.release_focus()
 	if _pause.visible:
 		Ton.spiele(self, "ui-fenster-zu")
 	_pause.visible = false
 	get_tree().paused = false
 	if _voll_zurueck:
-		wiedereinstieg_zeigen()   # 21.11.: Vollbild ging in der Pause verloren – erst ein Klick holt es zurück
+		wiedereinstieg_zeigen()   # Vollbild ging in der Pause verloren – erst ein Klick holt es zurück
 
 
-## 21.11.: „Weiter“ per Klick ist eine Nutzergeste – ein im Web verlorenes Vollbild kommt gleich mit zurück.
+## „Weiter“ per Klick ist eine Nutzergeste – ein im Web verlorenes Vollbild kommt gleich mit zurück.
 func _weiter() -> void:
 	if _voll_zurueck:
 		_voll_zurueck = false
@@ -2164,7 +2164,7 @@ func _baue_wiedereinstieg() -> void:
 	tafel.size = Vector2(maxf(Stil.titel_breite(titel, Stil.GROSS), Stil.breite(zeile, Stil.KLEIN)) + 30.0, 52.0).round()
 	tafel.position = ((Vector2(BREITE, HOEHE) - tafel.size) / 2.0).round()
 	tafel.malen = func(ci: Control):
-		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), 0.0, 1.0, Stil.HOLO, true)   # 02.12. (Block J)
+		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), 0.0, 1.0, Stil.HOLO, true)
 		Stil.titel(ci, Vector2((ci.size.x - Stil.titel_breite(titel, Stil.GROSS)) / 2.0, 19.0), titel, Stil.GROSS, Color.WHITE)
 		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 37.0), zeile, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 	_wieder.add_child(tafel)
@@ -2198,7 +2198,7 @@ func _wiedereinstieg_klick(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if pausiert():   # 02.12. (Block J6): Tafel blendet auf, Streifen und Bildfehler laufen weiter
+	if pausiert():   # Tafel blendet auf, Streifen und Bildfehler laufen weiter
 		_pause.modulate.a = UiBewegung.auf((Time.get_ticks_msec() - _pause_seit_ms) / 1000.0)
 		_pause_tafel.queue_redraw()
 	if not OS.has_feature("web") or _wieder == null:
@@ -2222,18 +2222,18 @@ func _process(_delta: float) -> void:
 
 func _hauptseite() -> void:
 	if _code_feld != null:
-		_code_feld.release_focus()   # 20.11.
+		_code_feld.release_focus()
 	if _einstellungen:
 		Ton.spiele(self, "ui-fenster-zu")
 	_einstellungen = false
 	_pause_titel = "Pause"
 	var neu := "Nochmal angreifen" if spiel.phantom_modus == "angriff" else "Neustart"
 	var fragt := Time.get_ticks_msec() - _sicher_ms <= SICHER_FRIST_MS
-	_pause_zeige(BrakkHilfe.pause_eintraege(spiel, [   # 2.12. (Block L2): im Brakk-Modus mit „Steuerung“
+	_pause_zeige(BrakkHilfe.pause_eintraege(spiel, [   # im Brakk-Modus mit „Steuerung“
 		["Weiter", _weiter],
 		["Sicher? Nochmal tippen" if fragt and _sicher_was == "neustart" else neu, _nachfragen.bind("neustart")],
 		["Einstellungen", _einstellungsseite],
-		["Sicher? Nochmal tippen" if fragt and _sicher_was == "menue" else ("Zurück in den Editor" if SzenarioEditor.testet else "Hauptmenü"), _nachfragen.bind("menue")],   # 20.11.: beim Szenario-Test ausdrücklich
+		["Sicher? Nochmal tippen" if fragt and _sicher_was == "menue" else ("Zurück in den Editor" if SzenarioEditor.testet else "Hauptmenü"), _nachfragen.bind("menue")],   # beim Szenario-Test ausdrücklich
 	]))
 
 
@@ -2270,18 +2270,18 @@ func _einstellungsseite() -> void:
 			_einstellungsseite()) if spiel.hd != null else null],
 		["Musik: %s" % _prozent(Werte.musik), func(): _lautstaerke("musik", 10), func(): _lautstaerke("musik", -10)],
 		["Geräusche: %s" % _prozent(Werte.toene), func(): _lautstaerke("toene", 10), func(): _lautstaerke("toene", -10)],
-		["Code: " + (_code_feld.text + "_" if _code_feld.has_focus() else (_code_feld.text if _code_feld.text != "" else "–")), _code_tippen],   # 20.11.: Entwicklercodes
+		["Code: " + (_code_feld.text + "_" if _code_feld.has_focus() else (_code_feld.text if _code_feld.text != "" else "–")), _code_tippen],   # Entwicklercodes
 		["Einlösen", _loese_code],
 		["Zurück", _hauptseite],
 	]
 	if spiel.brakk_modus and spiel.ego != null and spiel.ego.kit == null and spiel.ego.touch == null:
-		zeilen.insert(4, [BrakkHolo.hud_text(), func():   # 1.12. (Block C4): Brakk-HUD Konsole ↔ an den Händen
+		zeilen.insert(4, [BrakkHolo.hud_text(), func():   # Brakk-HUD Konsole ↔ an den Händen
 			BrakkHolo.hud_wechseln()
 			_einstellungsseite()])
 	_pause_zeige(zeilen)
 
 
-## 20.11.: Entwicklercode – Knopf „Code“ aktiviert das Eingabefeld (am Handy das Eingabefenster des Browsers).
+## Entwicklercode – Knopf „Code“ aktiviert das Eingabefeld (am Handy das Eingabefenster des Browsers).
 func _code_tippen() -> void:
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
 		var antwort: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify("Code:"), JSON.stringify(_code_feld.text)], true)

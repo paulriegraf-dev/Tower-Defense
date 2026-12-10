@@ -1,6 +1,6 @@
 class_name SondeBossBild
 extends RefCounted
-## 8.12. (Paul): Sonde 7 als Boss im aktuellen Design (PixelLab „Sonde 7 Boss 8R“, Zellen 80 px). Zwei Blätter mit
+## Sonde 7 als Boss im aktuellen Design (PixelLab „Sonde 7 Boss 8R“, Zellen 80 px). Zwei Blätter mit
 ## gleichen Zeilen: `sonde_boss.png` (Seite, Blick nach rechts) und `sonde_boss_front.png` (von vorn). Diese Klasse
 ## steuert das Bild selbst (Figur._process ist aus): welche Zeile, welches Blatt, Blick. Die Höhe (Schweben) kommt
 ## weiter über die Meta „hebt_ab“ aus NemesisBossSonde.schwebe(); die Schwebe-Zeilen zeigen dazu die Düsenflammen.
@@ -14,7 +14,7 @@ const BILDER: Array[int] = [1, 9, 11, 9, 9, 9, 11, 11, 9, 9, 9, 11, 9, 9]
 const TAKT := 12.0                   # Bilder je Sekunde in Schleifen
 const WECHSEL_SEK := 0.45            # Abheben / Landen einmal so lang
 const HOCH_AB := 0.3                 # ab dieser Höhe (Felder) gilt sie als in der Luft
-const LANDE_AB := 0.55               # 9.12.: darunter (beim Sinken) beginnt die Landung
+const LANDE_AB := 0.55               # darunter (beim Sinken) beginnt die Landung
 
 var typ: NemesisBossSonde = null
 var _seite: Texture2D = null
@@ -26,7 +26,7 @@ var _einmal_sek := 1.0
 var _halten := false                 # nach dem Durchlauf auf dem letzten Bild stehen bleiben (Bergung)
 var _hoch := false
 var _h_alt := 0.0
-const FUSS_LEER := 14                # 9.12.: leere Zeilen unter den Füßen – in allen Zeilen gleich (die Zellen sind ausgerichtet)
+const FUSS_LEER := 14                # leere Zeilen unter den Füßen – in allen Zeilen gleich (die Zellen sind ausgerichtet)
 var _alt := Vector2.INF
 var front := false                   # Prüfung: gerade das Front-Blatt
 var zeile_jetzt := -1                # Prüfung
@@ -49,10 +49,10 @@ func anziehen(p_typ: NemesisBossSonde, e: Einheit) -> bool:
 	e._sprite.einrichten(d)
 	e._sprite.visible = true
 	e._sprite.set_process(false)   # das Bild steuert weiter() (Zeilen, Blatt, Blick)
-	# 9.12. (Paul: „verschwindet im Boden“): Auf einer Wallkrone gilt sie als „auf Posten“ – Figur.haltung() tauschte dann
+	# Vorgabe Paul: „verschwindet im Boden“ – Auf einer Wallkrone gilt sie als „auf Posten“ – Figur.haltung() tauschte dann
 	# auf das 48-px-Stellungsblatt und ließ den Versatz dort; das Boss-Blatt stand danach eine Zelle (0,9 Felder) zu tief.
 	e._sprite.set("_haltung", {})
-	# 9.12. (Paul: „wobbelt extrem“): fester Fußpunkt statt je Bild abgeschnittener Leerzeilen – die Schwebe-Bilder haben
+	# Vorgabe Paul: „wobbelt extrem“ – fester Fußpunkt statt je Bild abgeschnittener Leerzeilen – die Schwebe-Bilder haben
 	# unten die Düsenflammen unterschiedlich lang, das Bild sprang dadurch je Bild bis zu 0,4 Felder auf und ab.
 	e.set_meta("leer_unten_fest", FUSS_LEER)
 	_zeige(STEHEN, 0)
@@ -72,7 +72,7 @@ func weiter(dt: float, k: Kommandant) -> void:
 		_blick(e, k, Vector2.ZERO)
 		_zeige(BERGUNG, BILDER[BERGUNG] - 1)
 		return
-	# 9.12. (Paul: „Animation in den Boden nicht sauber“): Abheben gleich beim ersten Steigen, Landen schon im letzten
+	# Vorgabe Paul: „Animation in den Boden nicht sauber“ – Abheben gleich beim ersten Steigen, Landen schon im letzten
 	# halben Feld des Sinkens (vorher erst unter 0,3 Feldern – sie stand dann noch fast eine halbe Sekunde in der Landung).
 	var steigt := typ._hoehe > _h_alt + 0.0005
 	var sinkt := typ._hoehe < _h_alt - 0.0005
@@ -162,4 +162,4 @@ func _zeige(zeile: int, bild: int) -> void:
 	var s: Figur = typ.h.einheit._sprite
 	zeile_jetzt = zeile
 	if s.offset != Vector2(-ZELLE / 2.0, -ZELLE):
-		s.offset = Vector2(-ZELLE / 2.0, -ZELLE)   # 9.12.: Sicherung (siehe anziehen)	s.region_rect = Rect2(bild * ZELLE, zeile * ZELLE, ZELLE, ZELLE)
+		s.offset = Vector2(-ZELLE / 2.0, -ZELLE)   # Sicherung (siehe anziehen)	s.region_rect = Rect2(bild * ZELLE, zeile * ZELLE, ZELLE, ZELLE)

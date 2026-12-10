@@ -1,6 +1,6 @@
 class_name BrakkProtokoll
 extends RefCounted
-## 23.11. (Paul): Run-Protokoll für den Brakk-Mode. Hängt je Runde einen Block "brakk" an den Runden-Eintrag des
+## Run-Protokoll für den Brakk-Mode. Hängt je Runde einen Block "brakk" an den Runden-Eintrag des
 ## normalen Bauprotokolls (partien/partie-*.json): Ringkäufe und Ringfelder der Bauphase, Brakks Schaden je Quelle,
 ## Kills, Zähler (Rollen, Sprünge, Säulen …) als Differenz zur Vorrunde, Anteile Brakk/Truppen/Türme, Schaden je
 ## Fabrik, Gegnerweg, niedrigstes Leben, Tode, Ereignisse (Checkpoints, Sprengungen) und jede Sekunde Brakks Lage

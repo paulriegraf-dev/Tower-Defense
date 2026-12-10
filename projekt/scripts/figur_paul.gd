@@ -1,7 +1,7 @@
 class_name FigurPaul
 extends FigurKit
-## 8.12. (Paul, „so what“): Paul als Figur im Normalmodus. Werte: Werte.FIGUR_PAUL. Kostet nur PAUL_FIGUR_PREIS.
-## 9.12. (Paul): Paul kämpft – vorher hatte er keine Waffe und war „langweilig“.
+## Vorgabe Paul: „so what“ – Paul als Figur im Normalmodus. Werte: Werte.FIGUR_PAUL. Kostet nur PAUL_FIGUR_PREIS.
+## Paul kämpft – vorher hatte er keine Waffe und war „langweilig“.
 ##   Normalwaffe Münzschnipsen: schnipst Goldmünzen. Goldene Munition wirkt auch auf sie, jede Beförderung +15 %.
 ##   Passiv Kleingeld: besiegte Gegner lassen eine Münze liegen (paul.gd), Paul hebt sie im Vorbeigehen auf.
 ##   [Q] Schmiergeld: Gegner im Umkreis werden bestochen und bleiben stehen (keine Eliten, keine Großen). Kostet einen

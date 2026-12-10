@@ -1,6 +1,6 @@
 class_name BrakkLandung
 extends CanvasLayer
-## 2.12. (Block L2/L3, Paul): Einstieg in den Brakk-Modus ohne Einsatz-Tafel und ohne Kameraflug – aus dem Schwarzen
+## Einstieg in den Brakk-Modus ohne Einsatz-Tafel und ohne Kameraflug – aus dem Schwarzen
 ## steht Brakk an seinem Startpunkt im Beam: Lichtsäule von oben, Funken, kurzer Schein, dann federt er ein.
 ## Funken und Klang sind die der Bergung (Befehl24Objekte.funken / beam_klang); die Säule steht um Brakks Augen und ist
 ## deshalb eine eigene Wand aus Lichtstreifen.

@@ -10,7 +10,7 @@ extends Control
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const RAHMEN_R := Rect2(8, 8, 624, 344)
-## 01.12. (Block A3, Prototyp): links die Holo-Reiterleiste, rechts die Vorschau aus der echten Spielgrafik
+## links die Holo-Reiterleiste, rechts die Vorschau aus der echten Spielgrafik
 ## (FormationVorschau, 2:1 wie die Karte), darunter Stark/Anfällig und die Kennzahlen als Holo-Felder.
 const LEISTE := Rect2(14, 38, 136, 306)
 const REITER_SCHRITT := 34.0
@@ -201,11 +201,11 @@ var _maus := Vector2(-100, -100)
 var _zeit := 0.0
 var _namen: Array = []
 var _wege := {}                # Plan -> Weg der Gegner (einmal berechnet)
-var _angepasst := {}           # 17.11.: Plan -> an die laufende Partie angepasster Plan (Checkpoints und Basis von dort)
+var _angepasst := {}           # Plan -> an die laufende Partie angepasster Plan (Checkpoints und Basis von dort)
 var _basis := BASIS
 var _aktiv := false            # passen die Pläne gerade zur Karte der laufenden Partie?
-var _vorschau: FormationVorschau = null   # 01.12. (A3): entsteht beim ersten Öffnen
-var _wahl_seit := -10.0        # 01.12.: seit wann der Reiter gewählt ist (Einblenden der Vorschau)
+var _vorschau: FormationVorschau = null   # entsteht beim ersten Öffnen
+var _wahl_seit := -10.0        # seit wann der Reiter gewählt ist (Einblenden der Vorschau)
 
 
 func _ready() -> void:
@@ -227,7 +227,7 @@ func umschalten() -> void:
 	queue_redraw()
 
 
-## 17.11. (Paul): Die Vorschläge zeigen die Karte der laufenden Partie – mit ihren Checkpoints und ihrer Basis.
+## Die Vorschläge zeigen die Karte der laufenden Partie – mit ihren Checkpoints und ihrer Basis.
 ## Jeder Plan wird so gelegt (normal oder oben/unten gespiegelt), dass seine Checkpoints möglichst nah an den echten
 ## liegen; dann stehen Checkpoints und Basis genau dort, wo sie im Spiel sind, und Weg und Zahlen werden neu berechnet.
 func _passe_an() -> void:
@@ -325,14 +325,14 @@ func _gui_input(event: InputEvent) -> void:
 				return
 
 
-## 01.12. (Block A3): links eine Holo-Reiterleiste mit den neun Namen.
+## links eine Holo-Reiterleiste mit den neun Namen.
 func _reiter_recht(i: int) -> Rect2:
 	return Rect2(LEISTE.position + Vector2(0, i * REITER_SCHRITT), Vector2(LEISTE.size.x, REITER_SCHRITT - 3.0))
 
 
 # ------------------------------------------------------------------ Vorschau (echte Spielgrafik)
 
-## 01.12. (Block A3): Die Vorschau entsteht beim ersten Öffnen und läuft nur, solange [H] offen ist. Am Handy/Tablet
+## Die Vorschau entsteht beim ersten Öffnen und läuft nur, solange [H] offen ist. Am Handy/Tablet
 ## (ohne Maus) und ohne neue Grafik bleibt die Skizze – eine zweite HD-2D-Ansicht wäre dort zu schwer.
 func _sichtbar_geaendert() -> void:
 	Ton.spiele(self, "ui-fenster-auf" if visible else "ui-fenster-zu")

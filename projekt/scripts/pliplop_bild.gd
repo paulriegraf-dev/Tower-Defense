@@ -1,6 +1,6 @@
 class_name PliplopBild
 extends RefCounted
-## 8.12. (Paul, F2): Beiwerk des PliPlop-Turms aus Code – Gesicht auf dem Display (Cyan auf Dunkel) und die Aufsätze je
+## Beiwerk des PliPlop-Turms aus Code – Gesicht auf dem Display (Cyan auf Dunkel) und die Aufsätze je
 ## Pfad und Stufe. Beides sind Bilder im 64er-Feld des PliPlop-Blatts (gleicher Fußpunkt Platzhalter.PP_NEU_ANKER), damit
 ## TurmBild sie als Sprite2D über das Grundbild legen kann (auch in der HD-2D-Ansicht). Eigene Bilder je Richtung folgen
 ## nach Pauls Spieltest.
@@ -65,7 +65,7 @@ static func gesicht(name: String, zeile: int) -> Texture2D:
 	return _cache[key]
 
 
-## 9.12. (Paul): Gesicht auf einem Pfadblatt – Display je Bild eingemessen (`werkzeuge/pliplop_display.py`:
+## Gesicht auf einem Pfadblatt – Display je Bild eingemessen (`werkzeuge/pliplop_display.py`:
 ## Maske `pliplop_display.png` + Rechtecke `pliplop_display.json`). Das Display wird dunkel übermalt (das Gesicht im
 ## Bild verschwindet), das Muster sitzt mittig im Rechteck und nur auf Display-Pixeln (Kanone davor bleibt davor).
 ## null = Bild ohne Display (andere Richtung, verdeckt).
@@ -172,7 +172,7 @@ static func aufsatz(pfad: String, stufe: int, neben: bool = false) -> Texture2D:
 	return _cache[key]
 
 
-## 8.12. (Paul: „Aufsätze anpassen“): Nebenpfad an eigener Stelle, damit er nicht über dem Hauptpfad liegt – Doppellauf
+## Vorgabe Paul: „Aufsätze anpassen“ – Nebenpfad an eigener Stelle, damit er nicht über dem Hauptpfad liegt – Doppellauf
 ## als Seitenläufe rechts am Kopf, Holo-Reiter-Sockel als Ring um die Hüfte, Breitwalze als Achse unten. `p` = 1..2.
 static func _neben_aufsatz(pfad: String, p: int) -> Texture2D:
 	var key := "n|%s|%d" % [pfad, p]

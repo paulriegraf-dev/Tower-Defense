@@ -1,6 +1,6 @@
 class_name BrakkHandbild
 extends RefCounted
-## 1.12. (Block G2): Brakks linke Hand als Handschuh nach dem neuen Brakk-Design (PixelLab, `assets/neu/ego/g/handschuh.png`,
+## Brakks linke Hand als Handschuh nach dem neuen Brakk-Design (PixelLab, `assets/neu/ego/g/handschuh.png`,
 ## 64×96 je Bild, 6 Spalten × 5 Zeilen). Zeilen = Zustände, jedes Bild bringt seine Ankerpunkte mit (Ringe je Finger,
 ## Lichtpunkt, Fingerspitze). Die Ringe sitzen als kleine Fassungen (RingBilder.finger) auf den Fingern: der aktive
 ## leuchtet, die übrigen glimmen; beim Ringwechsel verglimmt der alte und der neue leuchtet mit Lichtkreis und Funken auf.

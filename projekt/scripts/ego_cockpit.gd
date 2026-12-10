@@ -1,6 +1,6 @@
 class_name EgoCockpit
 extends RefCounted
-## 7.12. (Block B3, Paul 7.12.): [R] Cockpit des Irrtürmers – ersetzt den Aufsatz. Einmal je Runde entsteht an seinem Fuß
+## [R] Cockpit des Irrtürmers – ersetzt den Aufsatz. Einmal je Runde entsteht an seinem Fuß
 ## ein Zufallsturm (Geschütz, Lanze, Frost, Mörser; nie zweimal derselbe hintereinander), er steigt ein: steht still,
 ## dreht frei, sieht etwas höher. Nach Werte.IRRTUERMER.cockpit.sek oder [R] steigt er aus, der Turm zerfällt sofort.
 ## Im Cockpit 50 % weniger Schaden; Treffer zeigen Risse in der Scheibe. Shift halten = Visier (Rahmen blasst aus, Zoom).
@@ -353,7 +353,7 @@ func _treffe(g: Gegner, schaden: float, gefuehl: bool = true) -> bool:
 	var wo := _mitte3d(g)
 	kit.treffer(g, schaden * _sf(), "cockpit", "hand")
 	getroffen += 1
-	var sp := _rw("sprung")   # 9.12. (Ringvorschlag 2b): Sprungring – Treffer springen einmal weiter
+	var sp := _rw("sprung")   # Sprungring – Treffer springen einmal weiter
 	if sp > 0.0 and is_instance_valid(g) and not g._tot:
 		kit.kette(g, 1, schaden * _sf() * sp / 100.0)
 	var kill := not is_instance_valid(g) or g._tot
@@ -420,10 +420,10 @@ func _geschuetz(schwer: bool) -> void:
 	if schwer:
 		_geschossen(2.5)
 		ego._fov_puls = maxf(ego._fov_puls, 2.0)
-		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", 0.0)   # 8.12.: kurzer Einzelschuss im Takt der Salve
+		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", 0.0)   # kurzer Einzelschuss im Takt der Salve
 	else:
 		_geschossen(0.5)
-		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", -6.0)   # 8.12.: kurz – Dauerfeuer alle 0,1 s
+		kit.klang("cockpit_geschuetz_kurz", "brakk-schuss-b", -6.0)   # kurz – Dauerfeuer alle 0,1 s
 
 
 # ------------------------------------------------------------------ Lanze
@@ -472,7 +472,7 @@ func _durchschlag() -> void:
 	for g: Gegner in _auf_linie(von, r, weite, 0.6):
 		_treffe(g, float(d["durch_schaden"]))
 	if _rw("brand") > 0.0:
-		for k in 3:   # 9.12.: Brandring – Brandfelder entlang der Lanze
+		for k in 3:   # Brandring – Brandfelder entlang der Lanze
 			kit.brand_bei(ego._zu2d(von + r * weite * (0.35 + 0.3 * k)), _rw("brand") * 0.6, float(d["durch_schaden"]) * _sf() * 0.05)
 	_geschossen(5.0)
 	ego._fov_puls = maxf(ego._fov_puls, 8.0)
@@ -572,7 +572,7 @@ func _scheibe_weiter(gs: Dictionary, echt: float) -> bool:
 				_frost_platzt(p)
 				return true
 			schon[g] = true
-			g.gefroren = maxf(g.gefroren, float(d["bremse_sek"]) * (1.0 + _rw("frost_lang") / 100.0))   # 9.12.: Gelring – länger
+			g.gefroren = maxf(g.gefroren, float(d["bremse_sek"]) * (1.0 + _rw("frost_lang") / 100.0))   # Gelring – länger
 			g.frost_tempo = float(d["bremse"])
 			_treffe(g, float(d["schaden"]))
 			ego.spiel.effekte.welle(g.position, Werte.ZELLE * 0.4, FROST, "frost", 0.3)   # Splitter
@@ -647,7 +647,7 @@ func _einschlag(p3: Vector3) -> void:
 			_treffe(g, float(d["schaden"]), false)
 	ego.spiel.effekte.flaeche(p, r, CYAN)
 	if _rw("brand") > 0.0:
-		kit.brand_bei(p, _rw("brand"), float(d["schaden"]) * _sf() * 0.2)   # 9.12.: Brandring – Brandfeld am Einschlag
+		kit.brand_bei(p, _rw("brand"), float(d["schaden"]) * _sf() * 0.2)   # Brandring – Brandfeld am Einschlag
 	ego.spiel.effekte.rauch(p, r * 0.8, 1.4)   # Staubpilz
 	ego.spiel.effekte.welle(p, r, Color("9a9aa6"), "funk", 0.5)
 	ego._funke(p3 + Vector3(0, 0.2, 0), 0.25)

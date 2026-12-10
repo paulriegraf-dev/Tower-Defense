@@ -69,7 +69,7 @@ static func aus_menue(menue: Node) -> void:
 func _ready() -> void:
 	super()
 	_name.text = "SONDE 7 · ÜBUNGSGELÄNDE"
-	# 2.12.: Holo-Tafel – seit 07.12. in Tutorial selbst (_male_box, _knopf)
+	# Holo-Tafel – seit 07.12. in Tutorial selbst (_male_box, _knopf)
 	_btn_nein.text = "Später"
 	_btn_ablehnen = _knopf(_btn_nein.get_parent(), "Nein, danke", false)
 	_btn_nein.get_parent().move_child(_btn_ablehnen, _btn_nein.get_index())
@@ -119,7 +119,7 @@ func _starte() -> void:
 	_wurzel.visible = false   # erst landen, dann spricht Sonde 7
 	Profil.setze_einstellung(MERKER, "gespielt")
 	spiel._protokoll["brakk_tutorial"] = true
-	spiel._protokoll["sandbox_sprung"] = true   # 2.12.: hier zählen keine Erfolge
+	spiel._protokoll["sandbox_sprung"] = true   # hier zählen keine Erfolge
 	spiel.budget = UEBUNG_BUDGET
 	_setze_stufen()
 	_baue_parkour()
@@ -213,7 +213,7 @@ func _funk_weiter(echt: float) -> void:
 		"spricht":
 			if _gezeigt >= _text.text.length():
 				_funk_rest -= echt
-			if _funk_rest <= 0.0 or ego._hud_aus():   # 9.12.: Terminal/Hilfe auf – der Funkspruch lag darüber
+			if _funk_rest <= 0.0 or ego._hud_aus():   # Terminal/Hilfe auf – der Funkspruch lag darüber
 				_funk_rest = 0.0
 				funk = "vorbei"
 				_wurzel.visible = false
@@ -324,7 +324,7 @@ func _baue_parkour() -> void:
 			var a := b + Vector2i(dx, dy)
 			if not _parkour_passt(a):
 				continue
-			var d := Vector2(dx, dy).length() + (100.0 if absi(dy) <= 2 else 0.0)   # 2.12.: nicht quer vor Brakks erstem Blick
+			var d := Vector2(dx, dy).length() + (100.0 if absi(dy) <= 2 else 0.0)   # nicht quer vor Brakks erstem Blick
 			if d < beste:
 				beste = d
 				_platz = a
@@ -416,7 +416,7 @@ func _stelle_ziel(typ: String, z: Vector2i) -> void:
 
 
 # ------------------------------------------------------------------ Zielscheiben (Bild wie ein Schießstand)
-## 22.11. (Paul, Bildvorschlag Schießstand): Statt Myriaden stehen runde Zielscheiben auf einem Ständer da. 2.12. (Block Q,
+## Statt Myriaden stehen runde Zielscheiben auf einem Ständer da. 2.12. (Block Q,
 ## Paul): im Stil des Technoclans – Metallrahmen mit violetten Klammern, darin Holo-Ringe und ein glühender Kern. Der Gegner bleibt als Trefferziel (unsichtbar; die HD-Ansicht spiegelt nur sichtbare Figuren),
 ## Trefferhöhe und -radius kommen über seine Metadaten (ego_modus.gd _ziel_mitte/_ziel_radius). Treffer lassen die
 ## Scheibe aufblitzen, eine gefallene klappt weg; die Meldung zählt mit („Treffer 2 / 3“).

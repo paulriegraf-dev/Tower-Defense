@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 	visible = Werte.grafik_neu
 	if not visible or get_viewport().disable_3d:
 		return
-	# 2.12. (Block R): ohne Truppen und Gegner steht alles – dann nur bei neuem Turm und viermal je Sekunde
+	# ohne Truppen und Gegner steht alles – dann nur bei neuem Turm und viermal je Sekunde
 	_netz -= delta / maxf(Engine.time_scale, 0.01)
 	if spiel.einheiten.is_empty() and spiel.gegner.is_empty() and spiel.turmbilder.size() == _tuerme and _netz > 0.0:
 		return
@@ -38,7 +38,7 @@ func _draw() -> void:
 		if not is_instance_valid(g) or not g.visible:
 			continue
 		var gr := 22.0 if g.typ == "belagerung" else (16.0 if g.typ == "sphaere" else 12.0)
-		_fleck((g as Node2D).position - oben, gr * (1.0 - 0.4 * g.sprung_hoch), FARBE_GEGNER)   # 22.11.: im Sprung schrumpft der Schatten am Boden
+		_fleck((g as Node2D).position - oben, gr * (1.0 - 0.4 * g.sprung_hoch), FARBE_GEGNER)   # im Sprung schrumpft der Schatten am Boden
 	for t in spiel.turmbilder.values():
 		if is_instance_valid(t):
 			_fleck((t as Node2D).position - oben + Vector2(0, -4), 24.0, FARBE)

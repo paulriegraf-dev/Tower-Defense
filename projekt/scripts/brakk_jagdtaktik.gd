@@ -1,6 +1,6 @@
 class_name BrakkJagdtaktik
 extends RefCounted
-## 26.11. (Paul): Befehl 24 – Angriffstaktiken der Jagdwellen. Jede normale Welle kennt Brakks ungefähren Ort
+## Befehl 24 – Angriffstaktiken der Jagdwellen. Jede normale Welle kennt Brakks ungefähren Ort
 ## (Funkortung, ortung_ungenau Felder daneben, alle ortung_takt s neu – wer ihn sieht, nimmt die echte Stelle) und
 ## greift mit einer von vier Taktiken an. Die Namen sind die der Nemesis-Taktiken (Werte.NEMESIS_TAKTIKEN):
 ##   Sturm (direkt)        – lockere Linie auf ihn zu, schießt im Gehen, kein Rückzug.

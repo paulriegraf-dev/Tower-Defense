@@ -1,6 +1,6 @@
 class_name BrakkSaeulenbild
 extends Node3D
-## 2.12. (Block M2): Bild der Lichtsäule [X] – nur Darstellung, Schaden und Zeiten stehen in brakk_saeule.gd.
+## Bild der Lichtsäule [X] – nur Darstellung, Schaden und Zeiten stehen in brakk_saeule.gd.
 ## Vorlauf: der Bodenring baut sich auf (Bogen schließt sich, Glyphen erscheinen), ein dünner Strahl wächst.
 ## Einschlag: die Säule schießt hoch, Lichtbänder und kleine Glyphen ziehen hinauf, bei Treffern pulst sie; am Ende
 ## zerfällt sie in Funken. Alles Shader und ein MultiMesh, Farbe von außen (aktiver Ring; Vergeltung der Bosse: Rot).

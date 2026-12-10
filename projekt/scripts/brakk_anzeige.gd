@@ -8,7 +8,7 @@ extends RefCounted
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
 var ego: EgoModus
-var holo: BrakkHolo   # 1.12. (Block C): Holo-HUD, nur Brakk am PC (scripts/brakk_holo.gd)
+var holo: BrakkHolo   # Holo-HUD, nur Brakk am PC (scripts/brakk_holo.gd)
 
 
 func _init(e: EgoModus) -> void:
@@ -16,14 +16,14 @@ func _init(e: EgoModus) -> void:
 	holo = BrakkHolo.new(e)
 
 
-var _muendung_rechts := Vector2(-1, -1)   # 18.11.: Mündung der rechten Pistole, falls anders (-1 = wie links)
+var _muendung_rechts := Vector2(-1, -1)   # Mündung der rechten Pistole, falls anders (-1 = wie links)
 var _waffen_teiler := 150.0         # Bildhöhe / Teiler = Bildschirmpunkte je Waffen-Bildpunkt
 var _neigung := EgoModus.NEIGUNG
 
 func _baue_oberflaeche() -> void:
 	if ResourceLoader.exists(EgoModus.PISTOLE_BILD):
 		ego._tex_pistole = load(EgoModus.PISTOLE_BILD)
-		ego._tex_pistole_links = ego._tex_pistole   # 18.11. (Paul): links das Original in Technoclan-Farben
+		ego._tex_pistole_links = ego._tex_pistole   # links das Original in Technoclan-Farben
 		ego._muendung = Vector2(11, 11)   # leuchtender Emitter oben links
 		if ResourceLoader.exists(EgoModus.PISTOLE_RECHTS_BILD):
 			ego._tex_pistole = load(EgoModus.PISTOLE_RECHTS_BILD)
@@ -32,7 +32,7 @@ func _baue_oberflaeche() -> void:
 		_neigung = 0.0                # schon schräg zur Bildmitte gezeichnet
 	else:
 		ego._tex_pistole = ImageTexture.create_from_image(ego._male_pistole())
-		ego._tex_pistole_links = ego._tex_pistole   # 18.11. (Paul): links das Original in Technoclan-Farben
+		ego._tex_pistole_links = ego._tex_pistole   # links das Original in Technoclan-Farben
 	if ResourceLoader.exists(EgoModus.RINGHAND_BILD):
 		ego._tex_ring = load(EgoModus.RINGHAND_BILD)
 		ego._ring_licht = Vector2(22, 5)  # Holoscheibe über den Knöcheln
@@ -62,7 +62,7 @@ func _baue_oberflaeche() -> void:
 	ego._ebene.add_child(ego._karte_klein)
 
 
-## 2.12. (Block R): Im Holo-HUD „Konsole“ (Brakk am PC) liegen Waffen und Fadenkreuz wie bisher auf `ego._bild` und kommen jedes
+## Im Holo-HUD „Konsole“ (Brakk am PC) liegen Waffen und Fadenkreuz wie bisher auf `ego._bild` und kommen jedes
 ## Bild; die Leisten und Felder haben eigene Flächen darüber und zeichnen sich mit 30 Bildern/s (sie kosteten je Bild mehr als die
 ## Waffen). Reihenfolge wie vorher: Leisten – Klinge, Warnungen, Zeitlupe (jedes Bild) – Fähigkeiten und Ringe. In allen anderen
 ## Fällen (an den Händen, Handy, andere Anführer) zeichnet `_male_bild` alles selbst.
@@ -99,41 +99,41 @@ func _male_lage(c: Control, malen: Callable) -> void:
 func _male_bild() -> void:
 	_lagen_pflegen()
 	if ego._sieg_t >= 0.0:
-		ego._sieg_bild(ego._bild.get_viewport_rect().size)   # 19.11.
+		ego._sieg_bild(ego._bild.get_viewport_rect().size)
 		return
 	if ego._hud_aus():
-		return   # 18.11. (Paul): Übersicht, Pause, Menüs – nur die Tafel, keine Waffen und Leisten davor
+		return   # Übersicht, Pause, Menüs – nur die Tafel, keine Waffen und Leisten davor
 	var g := ego._bild.get_viewport_rect().size
 	var px := maxf(2.0, floorf(g.y / 150.0))          # Bildpunkt für Fadenkreuz und Anzeigen
-	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))   # 18.11.: ein Bildpunkt der Waffe in Bildschirmpunkten
+	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))   # ein Bildpunkt der Waffe in Bildschirmpunkten
 	var ts := Vector2(ego._tex_pistole.get_size()) * wpx
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
 	if ego.kit != null:
-		ego.kit.male_waffen(g, wpx)   # 20.11.: Waffen des Anführers statt Brakks Pistolen
+		ego.kit.male_waffen(g, wpx)   # Waffen des Anführers statt Brakks Pistolen
 	else:
-		# 1.12. (Block G3): neue Pistolen (nur Brakk am PC) – Bewegung je Hand aus ego.waffen (Rollen, Luft, Tumble, Laden)
+		# neue Pistolen (nur Brakk am PC) – Bewegung je Hand aus ego.waffen (Rollen, Luft, Tumble, Laden)
 		var neu := ego.touch == null and ego.waffen.da()
 		var bew_r: Array = ego.waffen.bewegung(1) if neu else [Vector2.ZERO, 0.0]
 		var bew_l: Array = ego.waffen.bewegung(0) if neu else [Vector2.ZERO, 0.0]
 		var bv_l: Vector2 = bew_l[0]
 		# rechte Pistole
 		var r_rueck := float(ego._rueckstoss[1])
-		var r_pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 12.0 * wpx) + wipp + Vector2(r_rueck * 2.0, r_rueck * 6.0) * wpx + (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx   # 19.11.: Sway und Landungsdelle
+		var r_pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 12.0 * wpx) + wipp + Vector2(r_rueck * 2.0, r_rueck * 6.0) * wpx + (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx   # Sway und Landungsdelle
 		r_pos += (bew_r[0] as Vector2) * wpx
-		r_pos.y += ts.y * 1.1 * ego.ringwerk._klinge_auf   # 19.11.: Ringklinge – die rechte Pistole steckt weg
+		r_pos.y += ts.y * 1.1 * ego.ringwerk._klinge_auf   # Ringklinge – die rechte Pistole steckt weg
 		_waffe(ego._tex_pistole, r_pos, ts, -_neigung + float(bew_r[1]), float(ego._blitz[1]) > 0.0, wpx, false, ego._glut(), float(ego._gesperrt[1]) > 0.0, 1 if neu else -1)
 		# linke Hand: Pistole (gespiegelt) oder Ring – beim Wechsel taucht die eine ab und die andere auf
 		var l_rueck := float(ego._rueckstoss[0])
 		var ab := clampf(ego._ring * 2.0, 0.0, 1.0)              # Pistole sinkt
 		var auf := clampf(ego._ring * 2.0 - 1.0, 0.0, 1.0)       # Ring kommt
 		var l_basis := Vector2(g.x * 0.20 - ts.x * 0.5, g.y - ts.y + 12.0 * wpx) + Vector2(-wipp.x, wipp.y) + (ego._sway * 0.8 + Vector2(0, 7.0 * ego._delle)) * wpx + Vector2(-bv_l.x, bv_l.y) * wpx
-		# 1.12. (Block C4): Lage beider Hände für das HUD „an den Händen“ (links ohne das Absinken beim Ringwechsel)
+		# Lage beider Hände für das HUD „an den Händen“ (links ohne das Absinken beim Ringwechsel)
 		holo.haende_merken(r_pos, l_basis + Vector2(-l_rueck * 2.0, l_rueck * 6.0) * wpx, ts, wpx, _neigung, float(bew_r[1]), -float(bew_l[1]))
 		if ab < 1.0:
 			var lp := l_basis + Vector2(-l_rueck * 2.0, l_rueck * 6.0) * wpx + Vector2(0, ab * ts.y)
 			_waffe(ego._tex_pistole_links, lp, ts, _neigung - float(bew_l[1]), float(ego._blitz[0]) > 0.0, wpx, true, ego._glut(), float(ego._gesperrt[0]) > 0.0, 0 if neu else -1)
 		if auf > 0.0 and ego.touch == null and ego.hand.da():
-			# 1.12. (Block G2): Handschuh nach dem neuen Brakk-Design, Zustand je Fähigkeit, Ringe auf den Fingern
+			# Handschuh nach dem neuen Brakk-Design, Zustand je Fähigkeit, Ringe auf den Fingern
 			var hs := BrakkHandbild.ZELLE * wpx
 			var hp := Vector2(g.x * 0.22 - hs.x * 0.5, g.y - hs.y + 6.0 * wpx) + Vector2(-wipp.x, wipp.y) + (ego._sway * 0.8 + Vector2(0, 7.0 * ego._delle)) * wpx + Vector2(0, (1.0 - auf) * hs.y)
 			if ego.brakk.fortschritt != null and ego.brakk.fortschritt.wechsel_rest > 0.0:
@@ -149,7 +149,7 @@ func _male_bild() -> void:
 				var tw := Time.get_ticks_msec() / 1000.0 * 9.0
 				rp += Vector2(cos(tw), sin(tw)) * 2.0 * wpx   # die Hand kreist mit
 			if ego.brakk.fortschritt != null and ego.brakk.fortschritt.wechsel_rest > 0.0:
-				# 18.11. (Paul): Ringwechsel – die Hand rüttelt kurz (abklingend), solange schießt nur rechts
+				# Ringwechsel – die Hand rüttelt kurz (abklingend), solange schießt nur rechts
 				var w := ego.brakk.fortschritt.wechsel_rest / BrakkFortschritt.WECHSEL_SEK
 				var tt := Time.get_ticks_msec() / 1000.0
 				rp += Vector2(sin(tt * 47.0) * 3.0, cos(tt * 39.0) * 2.0 - 4.0 * w) * wpx * w
@@ -159,16 +159,16 @@ func _male_bild() -> void:
 			var mitte := rp + ego._ring_licht * wpx
 			ego._bild.draw_circle(mitte, 5.0 * wpx, Color(EgoModus.LICHT, 0.18 * puls * auf))
 			ego._bild.draw_circle(mitte, 2.5 * wpx, Color(EgoModus.LICHT, 0.35 * puls * auf))
-			ego.ringwerk._ringe_auf_hand(rp, wpx, auf)   # 18.11.
-			ego._finger_wirbel(rp, wpx, auf)   # 18.11.: Lichtsäule
-	if ego._frei():   # 18.11.: bei offenem Menü kein Fadenkreuz und kein Hinweis darüber
+			ego.ringwerk._ringe_auf_hand(rp, wpx, auf)
+			ego._finger_wirbel(rp, wpx, auf)   # Lichtsäule
+	if ego._frei():   # bei offenem Menü kein Fadenkreuz und kein Hinweis darüber
 		_fadenkreuz(g, px)
 	if _geteilt():
 		return
 	_male_leisten()
 	_male_darueber()
 	if ego.touch != null:
-		ego.touch.male(ego._bild)   # 18.11.: Handy – Stick und Knöpfe statt Leisten
+		ego.touch.male(ego._bild)   # Handy – Stick und Knöpfe statt Leisten
 		return
 	_male_faehigkeiten()
 
@@ -176,8 +176,8 @@ func _male_bild() -> void:
 ## Leisten und Felder unter der Klinge.
 func _male_leisten() -> void:
 	var g := ego._bild.get_viewport_rect().size
-	_rand_an()   # 19.11.: Leisten in die sichere Fläche (iPhone: Notch, Home-Balken) – Fadenkreuz und Waffen nicht
-	# 19.11.: Die [Tab]-Liste ist im Brakk-Mode klein und darf offen bleiben – am PC rückt die Bauliste darunter,
+	_rand_an()   # Leisten in die sichere Fläche (iPhone: Notch, Home-Balken) – Fadenkreuz und Waffen nicht
+	# Die [Tab]-Liste ist im Brakk-Mode klein und darf offen bleiben – am PC rückt die Bauliste darunter,
 	# am Handy (wenig Platz) bleibt sie solange weg.
 	var liste_offen: bool = ego.spiel._hud != null and ego.spiel._hud.schadensliste != null and ego.spiel._hud.schadensliste.visible
 	if ego.touch == null or (ego.touch.bau_offen and not liste_offen):
@@ -186,23 +186,23 @@ func _male_leisten() -> void:
 	if ego._klettern >= 0.0:
 		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, g.y * 0.62), "Lichttreppe", 18, EgoModus.LICHT)
 	if holo.aktiv() and holo.haende():
-		# 1.12. (Block C4): Layout C „an den Händen“ – Leben/EXP/Stufe an der linken Hand, Schaden/s am rechten Handgelenk
+		# Layout C „an den Händen“ – Leben/EXP/Stufe an der linken Hand, Schaden/s am rechten Handgelenk
 		holo.haende_zeichnen(g)
-		holo.lage(g)   # 1.12. (Block C5)
+		holo.lage(g)
 		if _schadensfeld_an():
 			holo.schadensfeld(g, g.y - 10.0 - (172.0 if ego.spiel.order24 != null else 120.0))   # B24: über Sprengladungen und Deckung
 	elif holo.aktiv():
-		# 1.12. (Block C2): Layout A „Konsole“ – Leben/EXP/Stufe unten Mitte, Schaden/s und Schadensfeld unten links
+		# Layout A „Konsole“ – Leben/EXP/Stufe unten Mitte, Schaden/s und Schadensfeld unten links
 		holo.konsole(g)
-		holo.ladungen_feld(g)   # 1.12. (Block C5): Befehl 24 – [C]-Feld
-		holo.lage(g)   # 1.12. (Block C5)
+		holo.ladungen_feld(g)   # Befehl 24 – [C]-Feld
+		holo.lage(g)
 		var d := holo.dps(g)
 		if _schadensfeld_an():
 			holo.schadensfeld(g, d.position.y - 10.0 - (86.0 if ego.spiel.order24 != null else 0.0))   # B24: über Sprengladungen und Deckung
 	else:
-		ego._brakk_leiste(g)   # 18.11.: Leben, Stufe, Erfahrung
-		_werte_fenster(g)   # 19.11.
-	ego._countdown_anzeige(g)   # 18.11.: nächste Welle
+		ego._brakk_leiste(g)   # Leben, Stufe, Erfahrung
+		_werte_fenster(g)
+	ego._countdown_anzeige(g)   # nächste Welle
 	_rand_aus()
 
 
@@ -210,15 +210,15 @@ func _male_leisten() -> void:
 func _male_darueber() -> void:
 	var g := ego._bild.get_viewport_rect().size
 	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))
-	ego.ringwerk._klinge_bild(g, wpx)   # 19.11.: Ringklinge über den Leisten (nur während der Zeitlupe mit Durchschlagring)
-	ego._respawn_bild(g)   # 19.11.: Countdown, solange Brakk liegt
+	ego.ringwerk._klinge_bild(g, wpx)   # Ringklinge über den Leisten (nur während der Zeitlupe mit Durchschlagring)
+	ego._respawn_bild(g)   # Countdown, solange Brakk liegt
 	ego.saeule._zeitlupe_bild(g)
 	if ego.kit != null:
-		ego.kit.male_oben(g)   # 20.11.
+		ego.kit.male_oben(g)
 	if ego.brakk.fortschritt != null:
-		ego._wurf_warnung()   # 18.11.: Steine auf Brakk
+		ego._wurf_warnung()   # Steine auf Brakk
 		ego._gefahr_bild(g)
-	ego._einbruch_bild(g)   # 22.11.
+	ego._einbruch_bild(g)
 
 
 ## Fähigkeiten und Ringe, ganz oben.
@@ -226,17 +226,17 @@ func _male_faehigkeiten() -> void:
 	var g := ego._bild.get_viewport_rect().size
 	_rand_an()
 	if holo.aktiv() and holo.haende():
-		holo.glyphen(_leiste_eintraege(), ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre())   # 1.12. (Block C4): über der linken Hand
+		holo.glyphen(_leiste_eintraege(), ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre())   # über der linken Hand
 	else:
-		_faehigkeiten(g)   # 18.11.: Symbole mit Abklingzeit (20.11., Nachtrag: für jeden Anführer dieselbe Leiste)
+		_faehigkeiten(g)   # Symbole mit Abklingzeit (20.11., Nachtrag: für jeden Anführer dieselbe Leiste)
 	if ego.kit != null:
-		ego.kit.male_leisten(g)   # 20.11.: Ringe und Zustand des Anführers
+		ego.kit.male_leisten(g)   # Ringe und Zustand des Anführers
 	else:
-		ego.ringwerk._ringleiste(g)   # 18.11.: getragene Ringe
+		ego.ringwerk._ringleiste(g)   # getragene Ringe
 	_rand_aus()
 
 
-## 19.11.: Zeichnen in der sicheren Fläche an/aus (am PC Identität). Texte über Stil.ebene mit.
+## Zeichnen in der sicheren Fläche an/aus (am PC Identität). Texte über Stil.ebene mit.
 func _rand_an() -> void:
 	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.versatz())
 	Stil.ebene = t
@@ -249,10 +249,10 @@ func _rand_aus() -> void:
 
 
 ## Eine Pistole zeichnen: um ihre untere Mitte geneigt, links gespiegelt; Mündungsblitz an der Spitze.
-## 1.12. (Block G3): `seite` 0/1 = neues Pistolenbild aus ego.waffen (Bild je Zustand, Anker aus der Tabelle,
+## `seite` 0/1 = neues Pistolenbild aus ego.waffen (Bild je Zustand, Anker aus der Tabelle,
 ## Hochreißen beim Schuss, Mündungslicht auf der Hand, Glut in Ringfarbe); -1 = altes Bild wie bisher.
 func _waffe(tex: Texture2D, pos: Vector2, ts: Vector2, winkel: float, blitz: bool, px: float, spiegeln: bool, glut: float = 0.0, heiss: bool = false, seite: int = -1) -> void:
-	var mund := ego._muendung if spiegeln or _muendung_rechts.x < 0.0 else _muendung_rechts   # 18.11.: die rechte Handkanone hat ihre Linse woanders
+	var mund := ego._muendung if spiegeln or _muendung_rechts.x < 0.0 else _muendung_rechts   # die rechte Handkanone hat ihre Linse woanders
 	var wb := ego.waffen
 	if seite >= 0:
 		mund = wb.anker(seite == 1, "muendung")
@@ -262,7 +262,7 @@ func _waffe(tex: Texture2D, pos: Vector2, ts: Vector2, winkel: float, blitz: boo
 	if seite >= 0:
 		var quelle := Rect2(Vector2(wb.bild(seite, glut, heiss) * BrakkWaffenbild.ZELLE.x, 0), BrakkWaffenbild.ZELLE)
 		var ziel := Rect2(Vector2(-ts.x / 2.0, -ts.y), ts)
-		wb.arm_zeichnen("rechts" if seite == 1 else "links", ziel.position, px)   # 2.12. (Block Q): Unterarm bis aus dem Bild
+		wb.arm_zeichnen("rechts" if seite == 1 else "links", ziel.position, px)   # Unterarm bis aus dem Bild
 		if glut > 0.0:
 			wb.ladelicht(ziel.position + (wb.anker(seite == 1, "spitze") as Vector2) * px, px, glut, ego._licht_farbe())   # hinter der Laufspitze
 		ego._bild.draw_texture_rect_region(wb.textur(seite == 1), ziel, quelle)
@@ -284,11 +284,11 @@ func _waffe(tex: Texture2D, pos: Vector2, ts: Vector2, winkel: float, blitz: boo
 	else:
 		ego._bild.draw_texture_rect(tex, Rect2(Vector2(-ts.x / 2.0, -ts.y), ts), false)
 	if blitz:
-		# 18.11.: an der echten Laufmündung des Bilds (Platzhalter: oben Mitte)
+		# an der echten Laufmündung des Bilds (Platzhalter: oben Mitte)
 		var m := mund if mund.x >= 0.0 else Vector2(ts.x / 2.0 / px - 1.0, 1.0)
 		ego._muendungsblitz(Vector2(-ts.x / 2.0, -ts.y) + m * px, px, EgoModus.LASER_LINKS if spiegeln else EgoModus.SCHUSS)
-	if heiss and seite < 0:   # 2.12. (Block Q): neue Pistolen glühen selbst (hitze_zeichnen)
-		# 18.11.: überhitzt – Mündung glüht rot, Dampf steigt auf
+	if heiss and seite < 0:   # neue Pistolen glühen selbst (hitze_zeichnen)
+		# überhitzt – Mündung glüht rot, Dampf steigt auf
 		var mh := mund if mund.x >= 0.0 else Vector2(ts.x / 2.0 / px - 1.0, 1.0)
 		var ph := Vector2(-ts.x / 2.0, -ts.y) + mh * px
 		var puls := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 70.0)
@@ -298,15 +298,15 @@ func _waffe(tex: Texture2D, pos: Vector2, ts: Vector2, winkel: float, blitz: boo
 		for k in 4:
 			var a := fmod(t * 1.3 + k * 0.25, 1.0)
 			ego._bild.draw_rect(Rect2(ph + Vector2(sin(t * 3.0 + k) * 3.0, -a * 18.0) * px, Vector2(2, 2) * px), Color(0.85, 0.85, 0.9, 0.5 * (1.0 - a)))
-	if glut > 0.0 and seite < 0:   # 2.12. (Block Q): neue Pistolen: BrakkWaffenbild.ladelicht
-		# 18.11.: Ladestrahl lädt – die Mündung glüht an, voll geladen flackert sie weiß
+	if glut > 0.0 and seite < 0:   # neue Pistolen: BrakkWaffenbild.ladelicht
+		# Ladestrahl lädt – die Mündung glüht an, voll geladen flackert sie weiß
 		var mg := mund if mund.x >= 0.0 else Vector2(ts.x / 2.0 / px - 1.0, 1.0)
 		var p := Vector2(-ts.x / 2.0, -ts.y) + mg * px
 		var voll := glut >= 1.0
 		var gf := EgoModus.SCHUSS
 		ego._bild.draw_circle(p, (3.0 + 6.0 * glut) * px, Color(gf, 0.25 * glut))
 		ego._bild.draw_circle(p, (1.5 + 3.0 * glut) * px, Color.WHITE if voll and Time.get_ticks_msec() % 160 < 80 else Color(gf, 0.8))
-		# 19.11.: Lichtfunken strömen zur Mündung, je voller, desto dichter
+		# Lichtfunken strömen zur Mündung, je voller, desto dichter
 		var tt := Time.get_ticks_msec() / 1000.0
 		for k in 6:
 			var a := fmod(tt * 2.2 + k / 6.0, 1.0)
@@ -316,14 +316,14 @@ func _waffe(tex: Texture2D, pos: Vector2, ts: Vector2, winkel: float, blitz: boo
 	ego._bild.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 1.12. (Block C2): Steht links die Bauliste? (Befehl 24 nie, im Kampf nur mit Werkzeug in der Hand)
+## Steht links die Bauliste? (Befehl 24 nie, im Kampf nur mit Werkzeug in der Hand)
 func _bauliste_an() -> bool:
 	if ego.spiel.order24 != null:
-		return false   # 20.11.: Befehl 24 – Brakk baut nicht
+		return false   # Befehl 24 – Brakk baut nicht
 	return not (ego.spiel.phase != 0 and ego.spiel.werkzeug == Karte.FREI)   # im Kampf freie Sicht
 
 
-## 1.12. (Block C5, Paul): Schadensfeld im Holo-HUD – im Kampf und in Befehl 24 von selbst, sonst mit [Tab] (oder dem
+## Schadensfeld im Holo-HUD – im Kampf und in Befehl 24 von selbst, sonst mit [Tab] (oder dem
 ## Knopf oben rechts), auch in der Bauphase; die [Tab]-Liste zeichnet im Holo-HUD nicht.
 func _schadensfeld_an() -> bool:
 	return not _bauliste_an() or _tab_an()
@@ -347,12 +347,12 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 	if unter_liste:
 		oben = maxf(oben, 282.0)   # unter der [Tab]-Liste (links oben)
 	if holo.aktiv() and _tab_an():
-		oben = minf(oben, 170.0)   # 1.12. (Block C5): über dem Schadensfeld unten links
+		oben = minf(oben, 170.0)   # über dem Schadensfeld unten links
 	var x := 14.0
 	var hinter := Rect2(x - 6.0, oben - 8.0, breite + 12.0, zeile * eintraege.size() + 16.0)
 	var neu := holo.aktiv()
 	if neu:
-		holo.tafel(hinter, "rechts")   # 1.12. (Block C2)
+		holo.tafel(hinter, "rechts")
 	else:
 		ego._bild.draw_rect(hinter, Color(0.04, 0.05, 0.08, 0.55))
 	var bau: bool = ego.spiel.phase == 0 or ego.spiel.endkampf
@@ -374,11 +374,11 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 		Stil.schreibe(ego._bild, Vector2(r.position.x + 32.0, m), str(k[3]), 18, farbe)
 		var p := "" if typ == Karte.TURM else str(preis)
 		if typ == Karte.TURM and ego.spiel.brakk_turmwahl_an():
-			p = _turm_kurz(ego.spiel.brakk_turm_wahl)   # 8.12. (Paul): gewählte Turmart statt „die Form entscheidet“
+			p = _turm_kurz(ego.spiel.brakk_turm_wahl)   # gewählte Turmart statt „die Form entscheidet“
 		if typ == Karte.WALL and ego.spiel.freie_waelle > 0:
 			p = "×%d" % ego.spiel.freie_waelle
 		if typ == Karte.STELLUNG and ego.spiel.freie_stellungen > 0:
-			p = "×%d" % ego.spiel.freie_stellungen   # 19.11.: gratis Stellung
+			p = "×%d" % ego.spiel.freie_stellungen   # gratis Stellung
 		var pf := Stil.GOLD if ego.spiel.budget >= preis else Stil.WARN
 		Stil.schreibe(ego._bild, Vector2(r.end.x - 8.0 - Stil.breite(p, 18), m), p, 18, pf if geht else Stil.TEXT_BLASS)
 	Stil.schreibe(ego._bild, Vector2(x, hinter.end.y + 14.0), "Rechtsklick: weglegen" if ego.touch == null else "nochmal tippen: weglegen", 16, Stil.TEXT_BLASS)
@@ -390,7 +390,7 @@ func _bauliste(g: Vector2, unter_liste: bool = false) -> void:
 		_turm_wahl_liste(Vector2(x + breite + 18.0, oben + i_turm * zeile - 8.0), neu)
 
 
-## 8.12. (Paul): Brakk-Modus – Turmwahl neben der Bauliste: alle Turmarten mit ihrer Form, die gewählte hell;
+## Brakk-Modus – Turmwahl neben der Bauliste: alle Turmarten mit ihrer Form, die gewählte hell;
 ## das Mausrad wechselt (EgoModus), gebaut wird nur sie.
 static func _turm_kurz(art: String) -> String:
 	return {"geschuetz": "Geschütz", "funk": "Funk", "frost": "Frost", "lanze": "Lanze", "heil": "Heil", "generator": "Generator",
@@ -436,7 +436,7 @@ func _turm_wahl_liste(lo: Vector2, neu: bool) -> void:
 
 func _fadenkreuz(g: Vector2, px: float) -> void:
 	var m := (g / 2.0).round()
-	# 19.11. (Paul): Ladering um das Fadenkreuz – füllt sich beim Aufladen, voll geladen blitzt er auf und pulsiert weiß
+	# Ladering um das Fadenkreuz – füllt sich beim Aufladen, voll geladen blitzt er auf und pulsiert weiß
 	var ladung := ego._glut()
 	if ladung > 0.0:
 		var rr := 13.0 * px
@@ -450,9 +450,9 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 			Stil.schreibe_mittig(ego._bild, m - Vector2(0, rr + 6.0 * px), "loslassen", 16, Color.WHITE)
 	if ego.ringwerk._feld_zielt and ego.brakk.fortschritt != null and not ego.brakk.fortschritt.ringe.is_empty():
 		var fr := ego.brakk.fortschritt.ringe[clampi(ego.brakk.fortschritt.gewaehlt, 0, ego.brakk.fortschritt.ringe.size() - 1)]
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), ("%s-Feld: %d/4 Fabriken · „Setzen“ tippen · „Abbruch“" if ego.touch != null else "%s-Feld: %d/4 Fabriken · [C] / Linksklick setzen · Rechtsklick / Esc abbrechen") % [str(BrakkFortschritt.RINGE[fr]["name"]), ego.ringwerk._feld_fabriken(ego.ringwerk._feld_ecke).size()], 18, ego._ring_farbe(fr))   # 19.11.
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), ("%s-Feld: %d/4 Fabriken · „Setzen“ tippen · „Abbruch“" if ego.touch != null else "%s-Feld: %d/4 Fabriken · [C] / Linksklick setzen · Rechtsklick / Esc abbrechen") % [str(BrakkFortschritt.RINGE[fr]["name"]), ego.ringwerk._feld_fabriken(ego.ringwerk._feld_ecke).size()], 18, ego._ring_farbe(fr))
 	if ego.saeule._saeule_zielt:
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), "Linksklick: Lichtsäule setzen · [X] / Rechtsklick: abbrechen", 18, ego.saeule._saeule_farbe)   # 18.11.
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 26.0 * px), "Linksklick: Lichtsäule setzen · [X] / Rechtsklick: abbrechen", 18, ego.saeule._saeule_farbe)
 	if ego.spiel.werkzeug != Karte.FREI:
 		var ziel := ego.ziel_welt()
 		var nah := ziel.x > -9000.0 and ego._in_reichweite(ego.karte.zelle_bei(ziel))
@@ -462,7 +462,7 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 		if not nah:
 			Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px), "zu weit", 18, f)
 		elif ego.spiel.werkzeug == Karte.TURM and ego.spiel.brakk_turmwahl_an():
-			# 8.12. (Paul): welche Turmart gebaut wird und ob die Wallform dafür passt
+			# welche Turmart gebaut wird und ob die Wallform dafür passt
 			var z := ego.karte.zelle_bei(ziel)
 			var grund: String = ego.spiel.bau_hindernis(z, Karte.TURM)
 			var name: String = ego.spiel.brakk_turm_name(ego.spiel.brakk_turm_wahl)
@@ -471,27 +471,27 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 				Stil.schreibe_mittig(ego._bild, m + Vector2(0, s + 10.0 * px + 20.0), grund, 15, Stil.WARN)
 		return
 	if ego.kit == null and not holo.aktiv():
-		ego._hitze_anzeige(m, px)   # 18.11.; 20.11.: andere Anführer zeigen ihre eigene Hitze; 2.12. (Block Q): Holo-HUD – die Waffe selbst zeigt sie
-	var treppe_an := ego.hat_aktion("treppe")   # 20.11.: nur wer die Lichttreppe hat
-	var gb := ego.gebaeude_im_blick()   # 18.11.: Hinweis zum Ausbauen
+		ego._hitze_anzeige(m, px)   # andere Anführer zeigen ihre eigene Hitze; 2.12. (Block Q): Holo-HUD – die Waffe selbst zeigt sie
+	var treppe_an := ego.hat_aktion("treppe")   # nur wer die Lichttreppe hat
+	var gb := ego.gebaeude_im_blick()   # Hinweis zum Ausbauen
 	if gb != Karte.KEINE:
 		var gb_text := "[F] %s ausbauen" % ego._gebaeude_name(gb)
 		if ego.spiel.brakk_modus and ego.spiel.order24 == null:
-			gb_text = "[F] %s · [Entf] halten: abbauen · [Z] zurück" % ego._gebaeude_name(gb)   # 22.11.
+			gb_text = "[F] %s · [Entf] halten: abbauen · [Z] zurück" % ego._gebaeude_name(gb)
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(gb_text), 18, EgoModus.LICHT)
 		if holo.aktiv():
-			holo.fabrik_info(m + Vector2(0, 12.0 * px + 18.0), gb)   # 1.12. (Block C5): Truppe und Takt der Fabrik
+			holo.fabrik_info(m + Vector2(0, 12.0 * px + 18.0), gb)   # Truppe und Takt der Fabrik
 		if ego._abbau_t > 0.0:
 			ego._bild.draw_arc(m, 11.0 * px, -PI / 2.0, -PI / 2.0 + TAU * clampf(ego._abbau_t / EgoModus.ABBAU_HALTEN, 0.0, 1.0), 32, Stil.WARN, 2.0 * px)   # Fortschrittsring
 	elif treppe_an and not ego.brakk.oben and ego._klettern < 0.0 and ego.brakk.e_rest <= 0.0 and not ego.lichtwerk._treppe_ziel().is_empty():
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe"), 18, EgoModus.LICHT)   # 18.11.
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe"), 18, EgoModus.LICHT)
 	elif treppe_an and ego.brakk.oben and ego._klettern < 0.0 and ego.lichtwerk._bruecke == null and not ego.lichtwerk._bruecke_ziel().is_empty():
 		var bt := "[E] Lichtbrücke" if ego.lichtwerk._bruecke_cd <= 0.0 else "Lichtbrücke in %.0f s" % ceilf(ego.lichtwerk._bruecke_cd)
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(bt), 18, EgoModus.LICHT if ego.lichtwerk._bruecke_cd <= 0.0 else Stil.TEXT_BLASS)   # 18.11.
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(bt), 18, EgoModus.LICHT if ego.lichtwerk._bruecke_cd <= 0.0 else Stil.TEXT_BLASS)
 	elif treppe_an and ego.brakk.oben and ego._klettern < 0.0 and ego.lichtwerk._bruecke == null and ego.brakk.e_rest <= 0.0:
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe hinunter"), 18, EgoModus.LICHT)   # 19.11.: statt der Vorschau-Bahn nur der Hinweis
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[E] Lichttreppe hinunter"), 18, EgoModus.LICHT)   # statt der Vorschau-Bahn nur der Hinweis
 	elif ego.kit != null and ego.kit.hinweis() != "":
-		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego.kit.hinweis(), 18, EgoModus.LICHT)   # 20.11.
+		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego.kit.hinweis(), 18, EgoModus.LICHT)
 	elif ego.ringwerk._am_terminal():
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t("[F] Lichtterminal – " + ("Hilfe und Ringe" if ego.spiel.tutorial is BrakkTutorial else "Ringe kaufen")), 18, EgoModus.LICHT)
 	var l := 3.0 * px
@@ -503,8 +503,8 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 	ego._bild.draw_rect(Rect2(m.x - d / 2.0, m.y - lucke - l, d, l), farbe)
 	ego._bild.draw_rect(Rect2(m.x - d / 2.0, m.y + lucke, d, l), farbe)
 	if holo.aktiv():
-		holo.sabotage_ring(m, px)   # 1.12. (Block C5): Befehl 24 – [F] halten
-	# 18.11.: Trefferkreuz – weiß bei Treffer, rot und größer beim Kill
+		holo.sabotage_ring(m, px)   # Befehl 24 – [F] halten
+	# Trefferkreuz – weiß bei Treffer, rot und größer beim Kill
 	if ego._kreuz > 0.0:
 		var kf := Color("ff4a5a") if ego._kreuz_kill else Color.WHITE
 		kf.a = clampf(ego._kreuz / 0.12, 0.0, 1.0)
@@ -525,7 +525,7 @@ func _male_minikarte() -> void:
 	var ci := ego._karte_klein
 	var neu := holo.aktiv()
 	if neu:
-		holo.tafel(Rect2(o - Vector2(8, 8), gross + Vector2(16, 16)), "links", 1.0, ci)   # 1.12. (Block C2)
+		holo.tafel(Rect2(o - Vector2(8, 8), gross + Vector2(16, 16)), "links", 1.0, ci)
 		ci.draw_rect(Rect2(o - Vector2(1, 1), gross + Vector2(2, 2)), Color(0.03, 0.02, 0.08, 0.85))
 	else:
 		ci.draw_rect(Rect2(o - Vector2(4, 4), gross + Vector2(8, 8)), Color(0.04, 0.05, 0.08, 0.95))
@@ -544,7 +544,7 @@ func _male_minikarte() -> void:
 		ci.draw_rect(Rect2(o + Vector2(ego.karte.basis) * zelle, Vector2(zelle, zelle)), EgoModus.LICHT)
 	if ego.spiel.order24 != null:
 		ego.spiel.order24.minikarte(ci, o, zelle)   # E4 (26.11.): Felsen und Zufluchten
-	var unter := holo.minikarte_zusatz(ci, o, zelle, gross) if neu else 0.0   # 1.12. (Block C5): CP, Ringfelder, Med-Kits
+	var unter := holo.minikarte_zusatz(ci, o, zelle, gross) if neu else 0.0   # CP, Ringfelder, Med-Kits
 	var k := zelle / float(Werte.ZELLE)
 	for gg: Gegner in ego.spiel.ego_gegner():
 		if is_instance_valid(gg) and not gg._tot:
@@ -581,17 +581,17 @@ func _glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> void:
 
 
 ## Über der Lebensleiste: je Fähigkeit ein Kästchen mit Taste; Abklingzeit als dunkle Füllung, gesperrt grau mit Stufe.
-## 20.11. (Nachtrag): bei Irrtürmer und Sonde 7 liefert das Kit je Aktion [Rest 0..1, Text darüber, läuft gerade].
+## bei Irrtürmer und Sonde 7 liefert das Kit je Aktion [Rest 0..1, Text darüber, läuft gerade].
 func _faehigkeiten(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
 	if f == null:
 		return
 	var liste := _leiste_eintraege()
-	var flucht: bool = ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre()   # 21.11.: Befehl 24 – Q/E/R gesperrt bis zum Myriaden-HQ
+	var flucht: bool = ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre()   # Befehl 24 – Q/E/R gesperrt bis zum Myriaden-HQ
 	_faehigkeiten_kaestchen(g, f, liste, flucht)
 
 
-## 1.12. (Block C4): Einträge der Fähigkeiten-Leiste [Art, Taste, Rest 0..1, Text darüber, läuft gerade] – für die
+## Einträge der Fähigkeiten-Leiste [Art, Taste, Rest 0..1, Text darüber, läuft gerade] – für die
 ## Leiste (Konsole) und die Glyphen an der Hand.
 func _leiste_eintraege() -> Array:
 	var liste: Array = []
@@ -622,7 +622,7 @@ func _leiste_eintraege() -> Array:
 
 
 func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, flucht: bool) -> void:
-	var neu := holo.aktiv()   # 1.12. (Block C2): Kästchen im Fähigkeiten-Feld über der Konsole
+	var neu := holo.aktiv()   # Kästchen im Fähigkeiten-Feld über der Konsole
 	var s := BrakkHolo.SLOT if neu else 46.0
 	var abst := BrakkHolo.SLOT_ABSTAND if neu else 10.0
 	var breite := liste.size() * s + (liste.size() - 1) * abst
@@ -649,16 +649,16 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 			farbe = an_farbe
 			ego._bild.draw_rect(r, Color(an_farbe, 0.18))
 		if neu and ego.kit == null and ego.touch == null and BrakkSymbole.hat(art):
-			# 1.12. (Block G6): Brakks Symbol (gewählter Satz), getönt nach Zustand
+			# Brakks Symbol (gewählter Satz), getönt nach Zustand
 			var ton := Color.WHITE if offen and rest <= 0.0 else (Color(0.72, 0.72, 0.8) if offen else Color(0.4, 0.4, 0.46, 0.85))
 			if an:
 				ton = an_farbe.lightened(0.5)
 			BrakkSymbole.zeichne(ego._bild, art, r.get_center() - Vector2(0, 4), 1.0, ton)
 		elif ego.kit != null and ego.touch == null and HeldSymbole.zeichne(ego._bild, art, r.get_center() - Vector2(0, 4), 1.0,
 				(an_farbe.lightened(0.5) if an else (Color.WHITE if offen and rest <= 0.0 else (Color(0.72, 0.72, 0.8) if offen else Color(0.4, 0.4, 0.46, 0.85))))):
-			pass   # 7.12. (Block B1): Symbole von Sonde 7 und Irrtürmer (symbole_helden.png), getönt wie Brakks
+			pass   # Symbole von Sonde 7 und Irrtürmer (symbole_helden.png), getönt wie Brakks
 		elif ego.kit != null and HeldSymbole.glyphe(ego._bild, art, r.get_center() - Vector2(0, 4), 3.0, farbe):
-			pass   # 7.12. (B1): ohne Bild die 13×12-Glyphe
+			pass   # ohne Bild die 13×12-Glyphe
 		else:
 			_glyphe(art, r.get_center() - Vector2(0, 4), 4.0, farbe)
 		if offen and rest > 0.0:
@@ -667,7 +667,7 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 			ego._bild.draw_rect(r, farbe if offen else Color(0.3, 0.32, 0.36), false, 2.0)
 		if art == "ulti" and offen and rest > 0.0:
 			var txt := "%d/%d" % [f.ulti_ladung, BrakkFortschritt.ULTI_KILLS] if ego.spiel.welle >= f.ulti_ab_welle else "ab R.%d" % f.ulti_ab_welle
-			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - (15.0 if neu else 9.0)), txt, 14, Color("c9a6ff"))   # 2.12.: über der Holo-Leiste
+			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - (15.0 if neu else 9.0)), txt, 14, Color("c9a6ff"))   # über der Holo-Leiste
 		elif offen and str(e[3]) != "":
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.position.y - 9.0), str(e[3]), 14, an_farbe if an else Stil.TEXT_BLASS)
 		if offen:
@@ -675,7 +675,7 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 		else:
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), "St.%d" % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 14, Stil.TEXT_BLASS)
 		if flucht and str(e[1]) in Order24.FLUCHT_GESPERRT:
-			ego._bild.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))   # 21.11.: in der Flucht gedimmt
+			ego._bild.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))   # in der Flucht gedimmt
 	if flucht:
 		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, y - 26.0), "Weg hier!", 18, Color("ff8a6a"))
 
@@ -713,7 +713,7 @@ func _prozent(faktor: float) -> String:
 ## {"zeilen": [[Schlüssel, Name, Zahl, [[Bonus, Farbe], …]], …], "zusatz": [[Text, Farbe, Ring], …]} (1.12.: Ring für die [Alt]-Ansicht im Holo-HUD)
 func _werte_zeilen() -> Dictionary:
 	if ego.kit != null:
-		return ego.kit.werte_zeilen()   # 20.11.: Werte-Fenster des Anführers
+		return ego.kit.werte_zeilen()   # Werte-Fenster des Anführers
 	var f := ego.brakk.fortschritt
 	var schuss := EgoModus.SCHUSS_SCHADEN * f.schuss_schaden()
 	var her: Array = []
@@ -735,7 +735,7 @@ func _werte_zeilen() -> Dictionary:
 		if d.has("gel_bonus"):
 			zusatz.append(["Gebremste " + _prozent(float(d["gel_bonus"])), farbe, r])
 		if d.has("brand_jeder"):
-			zusatz.append(["Brand jeder %d. Treffer" % int(d["brand_jeder"]), farbe, r])   # 7.12. (Ringe)
+			zusatz.append(["Brand jeder %d. Treffer" % int(d["brand_jeder"]), farbe, r])
 		if d.has("spruenge"):
 			zusatz.append(["Sprung %d× %d %%" % [int(d["spruenge"]), roundi(float(d["sprung_anteil"]) * 100.0)], farbe, r])
 		if d.has("schutz"):
