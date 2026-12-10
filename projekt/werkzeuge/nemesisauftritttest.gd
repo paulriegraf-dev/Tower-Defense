@@ -265,7 +265,7 @@ func _punkt3_ende() -> void:
 	pruefe(n.versetzt.size() == 1 and not zeile.is_empty() and str(zeile[2]).contains("Frisch"), "versetzt mit Nachfolger")
 	if not zeile.is_empty():
 		var satz := Nemesis.versetzt_satz(str(zeile[0]), str(zeile[2]))
-		pruefe(satz == "Hauptgefreiter Alt0 ‚der Rest‘ versetzt – Gefreiter Frisch ‚der Neue‘ nimmt seinen Platz in der Liste", satz)
+		pruefe(satz == "Hauptgefreiter Alt0 ‚der Rest‘ degradiert – Gefreiter Frisch ‚der Neue‘ nimmt seinen Platz in der Liste", satz)
 
 
 # ------------------------------------------------------------------ Punkt 7: der Bericht erklärt sich
@@ -301,7 +301,7 @@ func _punkt7_ende() -> void:
 	pruefe(not zeilen.is_empty() and not tafel._marken.is_empty(), "Zeilen bei „Eliten dieses Laufs“ sind wählbar (%d von %d gezeigt)" % [tafel._marken.size(), zeilen.size()])
 	for art: String in ["befoerdert", "vertrieben", "ausgeschaltet", "versetzt"]:
 		var e := BrakkSieg.erklaerung(["Gefreiter Test", art, "hat Brakk am Med-Kit erwischt" if art == "befoerdert" else ""])
-		pruefe(str(e[1]).to_lower().begins_with({"befoerdert": "befördert", "vertrieben": "vertrieben", "ausgeschaltet": "ausgeschaltet", "versetzt": "versetzt"}[art]), "Erklärung %s: %s" % [art, str(e[1])])
+		pruefe(str(e[1]).to_lower().begins_with({"befoerdert": "befördert", "vertrieben": "vertrieben", "ausgeschaltet": "ausgeschaltet", "versetzt": "degradiert"}[art]), "Erklärung %s: %s" % [art, str(e[1])])
 	if not tafel._marken.is_empty():
 		var klick := InputEventMouseButton.new()
 		klick.button_index = MOUSE_BUTTON_LEFT

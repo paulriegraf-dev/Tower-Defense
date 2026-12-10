@@ -191,7 +191,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 103   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (steht unten im Startmenü)
+const VERSION: int = 104   # 19.11.: Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.1"   # 10.12. (Paul): Name der Veröffentlichung, steht unten im Startmenü
 ## 30.11. (Paul): Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -221,7 +222,7 @@ static var KOSTEN_WALL: int = 10
 static var KOSTEN_STELLUNG: int = 25    # Ausbau eines Erdwalls: Platz für eine Einheit
 static var KOSTEN_TURM: int = 75        # Ausbau eines Erdwalls an einer Kreuzung
 const KOSTEN_TOR: int = 40         # Ausbau eines Erdwalls: Durchgang nur für eigene Truppen
-static var KOSTEN_BATTERIE: int = 290   # Railgun-Batterie samt angehängter Pilotenfabrik (drei Felder); feuert erst, wenn sie voll bemannt ist
+static var KOSTEN_BATTERIE: int = 250   # 10.12. (Paul): vorher 290 – die Grundbatterie ist schwächer, die Pfade machen sie aus. Railgun-Batterie samt angehängter Pilotenfabrik (drei Felder); feuert erst, wenn sie voll bemannt ist
 const KOSTEN_BATTERIE_PROZENT: float = 20.0  # 17.11.: jede weitere Batterie kostet so viel Prozent mehr als die vorige (290, 350, 420, 500 …)
 static var WAELLE_AB_WELLE: int = 2     # Runde 1: nur Fabriken, danach Erdwälle
 # Einkommen nach dem Muster von Bloons TD 6: Der feste Bonus am Rundenende ist der größere, planbare Teil,
@@ -270,7 +271,8 @@ const FABRIK_EINHEITEN: Array[String] = ["technogunner", "scharfschuetze", "plas
 # Stufe 2: Wertepaket je Truppe (siehe STUFE_2).
 # Stufe 3: Sonderfähigkeit zur Wahl (siehe STUFE_3) – ändert, wie die Truppe kämpft.
 static var KOSTEN_STUFE: Array[int] = [125, 200, 450]   # 19.11. (Paul, gegen Fabrik-Spam): vorher 75/175/450 (14.11.: 50/150/400)      # Preis für Stufe 1, 2 und 3
-const KOSTEN_BATTERIE_STUFE: Array[int] = [125, 175, 450]   # vorher 100/150/400 (14.11. erhöht)   # dasselbe für die Batterie
+const KOSTEN_BATTERIE_STUFE: Array[int] = [100, 200, 450]   # 10.12. (Paul): Hauptpfad der Batterie (vorher feste Stufen 125/175/450)
+const KOSTEN_BATTERIE_NEBEN: Array[int] = [120, 240]        # 10.12. (Paul): Nebenpfad der Batterie bis Stufe 2 (wie beim PliPlop)
 const HAUPTLINIE_BIS: int = 2        # bis zu dieser Runde kommen alle Gegner über die Hauptlinie, nicht verteilt aus der ganzen Zone
 ## 25.11. (Paul, N5): Anzeige der Gegnerwege (karte.gd). Nebenwege mit diesem Anteil der Deckkraft des Hauptwegs (in der
 ## Welle mindestens WEG_NEBEN_MIN, sonst kaum zu sehen); alte Wege der laufenden Welle als Punkte mit dieser Deckkraft.
@@ -573,16 +575,73 @@ static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
 			d["abklingzeit"] = float(d["abklingzeit"]) * UEBERLADUNG_PAUSE
 
 
-# Ausbaustufen der Batterie (gekauft über ihre Pilotenfabrik, Preise wie KOSTEN_STUFE).
-const BATTERIE_STUFEN := [
-	{"name": "Reservepilot", "text": "Ein vierter Pilot rückt nach, wenn einer fehlt. Sonst repariert er ausgefallene Fabriken, Batterien und Türme (5 Sekunden)."},
-	{"name": "Schwere Ladung", "text": "Mehr Schaden und Reichweite. Die Druckwelle bläst außerdem Rauchwolken in Reichweite weg."},
-	{"name": "Energieschild", "text": "Spannt einen Energiestrahl von einem Erdwall zum nächsten, den Gegner erst zerschlagen müssen. Je länger, desto schwächer; zwischen den Runden lädt er sich auf."},
-]
-const BATTERIE_ST2_SCHADEN: float = 1.3      # Schaden mal ... ab Stufe 2
+# 10.12. (Paul): Ausbau der Batterie in drei Pfaden wie beim PliPlop – ein Hauptpfad bis Stufe 3 (KOSTEN_BATTERIE_STUFE),
+# ein zweiter Pfad als Nebenpfad bis Stufe 2 (KOSTEN_BATTERIE_NEBEN), der dritte bleibt zu. Gekauft an der Pilotenfabrik:
+# fabriken[pz]["stufe"] = Stufe im Hauptpfad, ["faehigkeit"] = Hauptpfad, ["wahl2"] = Nebenpfad als „pfad:stufe“.
+# Die Pfade verändern denselben Schuss an verschiedenen Stellen und multiplizieren sich: Kaliber = wie stark ein Einschlag,
+# Feuerfolge = wie viele Einschläge, Bodenpersonal = was jeder Einschlag zusätzlich auslöst (und Unterstützung).
+# Ein Nebenpfad gibt dieselben Stufen 1 und 2 wie der Hauptpfad.
+const BATTERIE_PFADE := {
+	"kaliber": {"name": "Kaliber", "farbe": "ff9a3c", "text": "Stärkere Einschläge.", "stark": "Panzer, Gruppen", "schwach": "Verstreute",
+		"stufen": [
+			{"name": "Schwere Ladung", "text": "+40 % Schaden, größere Fläche, bläst Rauch weg."},
+			{"name": "Von oben", "text": "Ignoriert Panzer und Frontschild."},
+			{"name": "Schwerstes Kaliber", "text": "Schaden ×1,8, größere Fläche, betäubt kurz."},
+		]},
+	"feuerfolge": {"name": "Feuerfolge", "farbe": "7fe0ff", "text": "Mehr Einschläge.", "stark": "Viele Trupps, lange Gänge", "schwach": "Einzelziele",
+		"stufen": [
+			{"name": "Schnelllader", "text": "25 % schneller."},
+			{"name": "Ladesystem", "text": "Lädt 3 Schüsse vor, Salve bei Kontakt."},
+			{"name": "Feuerwalze", "text": "3 Nachschläge den Weg entlang, Furche bremst."},
+		]},
+	"bodenpersonal": {"name": "Bodenpersonal", "farbe": "c8a8ff", "text": "Die Piloten unterstützen.", "stark": "Mit Türmen und Truppen", "schwach": "Allein",
+		"stufen": [
+			{"name": "Funker", "text": "Markiert: +15 % Schaden von allen. Reservepilot."},
+			{"name": "Spähdrohne", "text": "Drohne späht bis 4 Felder voraus."},
+			{"name": "Schildtrupp", "text": "Energieschild, lädt in der Welle nach."},
+		]},
+}
+const BATTERIE_NEBEN_MAX := 2
 const BATTERIE_RAND_FAKTOR: float = 0.5      # Batterie-Einschlag: in der Mitte voller Schaden, zum Rand hin abfallend bis auf diesen Anteil (15.11.)
-const BATTERIE_ST2_REICHWEITE: float = 1.5   # Felder mehr Reichweite ab Stufe 2
-const BATTERIE_RAUCH_SEK: float = 2.5        # alle so viele Sekunden bläst eine Stufe-2-Batterie eine Rauchwolke weg
+const BATTERIE_RAUCH_SEK: float = 2.5        # alle so viele Sekunden bläst eine Batterie mit Schwerer Ladung eine Rauchwolke weg
+## 10.12. (Paul): Rohrmündung je Batterie-Bild (Pixel in der 48er-Zelle, Blick nach rechts) – dort sitzt das Mündungsfeuer,
+## das über den Zellrand hinausreicht (Effekte.batterie_schuss). Fehlt ein Bild: BATTERIE_MUENDUNG_STANDARD.
+const BATTERIE_MUENDUNG := {"bat_0": Vector2i(46, 11), "bat_1": Vector2i(46, 11), "bat_2": Vector2i(47, 11), "bat_3": Vector2i(46, 12),
+	"bat_k1": Vector2i(47, 11), "bat_k2": Vector2i(37, 2), "bat_k3": Vector2i(47, 14), "bat_f1": Vector2i(47, 10), "bat_f2": Vector2i(46, 11), "bat_f3": Vector2i(29, 9)}
+const BATTERIE_MUENDUNG_STANDARD := Vector2i(46, 12)
+## 10.12. (Paul): Zahlen der Pfade (Platzhalter zum Testen).
+const BATTERIE_WERTE := {
+	"k1_schaden": 1.4, "k1_flaeche": 0.25,                       # Schwere Ladung: Schaden ×, Fläche + Felder
+	"k2_rand": 0.75,                                             # Von oben: Anteil am Rand (sonst BATTERIE_RAND_FAKTOR)
+	"k3_schaden": 1.8, "k3_flaeche": 0.4, "k3_betaeubt": 0.4, "k3_sperre": 2.0,   # Schwerstes Kaliber
+	"f1_takt": 0.75,                                             # Schnelllader: Abklingzeit ×
+	"f2_takt": 0.9, "f2_ladungen": 3, "f2_abstand": 0.3,         # Ladesystem: Abklingzeit ×, Vorrat, Abstand der Salve (s)
+	"f3_nach": 3, "f3_anteil": 0.6, "f3_radius": 0.85, "f3_takt": 0.15,   # Feuerwalze: Nachschläge, Schaden-/Radiusanteil, Abstand (s)
+	"f3_furche_sek": 4.0, "f3_furche_tempo": 0.7, "f3_furche_radius": 0.55,   # Furche: Dauer, Tempo darauf, Radius (Felder)
+	"c1_mark_sek": 3.0, "c1_mark": 1.15,                         # Funker: Markierung
+	"c2_weite": 4.0, "c2_sicht": 3.0, "c2_tempo": 3.5,           # Spähdrohne: Felder vor der Reichweite, Sichtradius, Flugtempo (Felder/s)
+	"c3_laden": 0.02,                                            # Schildtrupp: Anteil des Schilds je Sekunde in der Welle
+}
+
+
+## 10.12.: Alte Spielstände, Phantome und Protokolle kennen nur die festen Stufen 1–3 (Reservepilot, Schwere Ladung,
+## Energieschild) – auf die Pfade umdeuten. Ändert `f` (Eintrag einer Pilotenfabrik) direkt.
+static func batterie_umdeuten(f: Dictionary) -> void:
+	if str(f.get("typ", f.get("einheit", ""))) != "pilot" or str(f.get("faehigkeit", "")) != "" or int(f.get("stufe", 0)) <= 0:
+		return
+	match int(f["stufe"]):
+		1:
+			f["faehigkeit"] = "bodenpersonal"
+		2:
+			f["stufe"] = 1
+			f["faehigkeit"] = "kaliber"
+			f["wahl2"] = "bodenpersonal:1"
+		_:
+			f["stufe"] = 3
+			f["faehigkeit"] = "bodenpersonal"
+			f["wahl2"] = "kaliber:1"
+
+
 const SCHILD_LEBEN: float = 450.0            # so viel hält ein Energieschild über ein Feld aus (Engstelle)
 const SCHILD_LAENGE_ABZUG: float = 0.25      # jedes weitere Feld: Schild hält insgesamt weniger aus (450 / (1 + 0,25 · (Felder − 1)))
 
@@ -602,9 +661,9 @@ const BATTERIE := {
 	"plaetze": 3,
 	"leben": 300.0,
 	"reichweite": 8.0,          # weit, über Wälle hinweg
-	"flaeche": 1.2,             # Radius des Einschlags in Feldern (15.11.: vorher 1,5)
-	"schaden": 65.0,            # vorher 45 (14.11.: Batterie für ihren Preis gestärkt)
-	"abklingzeit": 4.1,         # Patch 17.11.: 15 % seltener (vorher 3,5; davor 4)
+	"flaeche": 0.8,             # Radius des Einschlags in Feldern (15.11.: vorher 1,5; 10.12. (Paul): 1,2 → 0,8, die Pfade machen sie aus)
+	"schaden": 40.0,            # vorher 45 (14.11.: 65; 10.12. (Paul): 40 – Kaliber ist der Standardpfad)
+	"abklingzeit": 5.0,         # Patch 17.11.: 15 % seltener (vorher 3,5; davor 4); 10.12. (Paul): 4,1 → 5,0
 }
 
 # --- Weg zur Stellung ------------------------------------------------------
@@ -3653,6 +3712,85 @@ static func wellen_plan(nr: int) -> Dictionary:
 	return WELLEN[clampi(nr, 1, STANDARD_RUNDEN)]
 
 
+## 9.12. (Szenario-Bauer B3): Wellenstil eines Szenarios (Regelpaket „wellenstil“) – ändert die Zusammensetzung der
+## entworfenen Wellen, nicht die Zahlen (die stellt die Härte). Eigene Wellen je Runde bleiben unberührt.
+## [Schlüssel, Name, Text, Gewicht für die geschätzte Schwierigkeit]
+const WELLENSTILE: Array = [
+	["", "Wie im Spiel", "Die entworfenen Wellen des normalen Spiels.", 0.0],
+	["schwaerme", "Schwärme", "Mehr, aber leichtere Gegner: jeder Trupp bekommt Hunde dazu, alle etwas weniger Leben.", 0.3],
+	["gepanzert", "Gepanzert", "Jeder dritte Gegner kommt als Schildträger, alle etwas zäher.", 0.5],
+	["belagerung", "Belagerung", "Sprenger in jedem Trupp, ab Runde 4 jede vierte Runde ein Belagerungsturm.", 0.5],
+	["steigend", "Steigend", "Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp.", 0.5],
+]
+
+
+static func _wellenstil_eintrag(schluessel: String) -> Array:
+	for st: Array in WELLENSTILE:
+		if st[0] == schluessel:
+			return st
+	return WELLENSTILE[0]
+
+
+static func wellenstil_name(schluessel: String) -> String:
+	return str(_wellenstil_eintrag(schluessel)[1])
+
+
+static func wellenstil_text(schluessel: String) -> String:
+	return str(_wellenstil_eintrag(schluessel)[2])
+
+
+static func wellenstil_gewicht(schluessel: String) -> float:
+	return float(_wellenstil_eintrag(schluessel)[3])
+
+
+## Welle (Format von welle_aus_plan) im Wellenstil der Karte; ohne Stil unverändert.
+static func wellenstil_anwenden(w: Dictionary, nr: int) -> Dictionary:
+	var stil := str(KARTE_REGELN.get("wellenstil", ""))
+	if stil == "" or not w.has("trupps"):
+		return w
+	var d: Dictionary = w.duplicate(true)
+	var trupps: Array = d["trupps"]
+	var lf := float(d.get("leben_faktor", 1.0))
+	match stil:
+		"schwaerme":
+			for t: Array in trupps:
+				for i in maxi(1, t.size() / 2):
+					t.append("hund")
+			lf *= 0.85
+		"gepanzert":
+			for t: Array in trupps:
+				for i in t.size():
+					if i % 3 == 2 and str(t[i]) not in ["belagerung", "schild"]:
+						t[i] = "schild"
+			lf *= 1.1
+		"belagerung":
+			for t: Array in trupps:
+				t.append("sprenger")
+			if nr >= 4 and nr % 4 == 0 and not trupps.is_empty():
+				(trupps[0] as Array).append("belagerung")
+		"steigend":
+			lf *= 0.8 + 0.03 * float(nr - 1)
+			if nr % 5 == 0:
+				for t: Array in trupps:
+					if not t.is_empty():
+						t.append(t[0])
+	d["leben_faktor"] = snappedf(lf, 0.05)
+	# Gruppen (Anzeige der nächsten Welle) aus den Trupps neu zählen
+	var anzahl := {}
+	for t: Array in trupps:
+		for typ: Variant in t:
+			anzahl[str(typ)] = int(anzahl.get(str(typ), 0)) + 1
+	for t: Array in d.get("wurf", []):
+		for typ: Variant in t:
+			anzahl[str(typ)] = int(anzahl.get(str(typ), 0)) + 1
+	var gruppen: Array = []
+	for typ: String in ["hund", "sphaere", "fahne", "sprenger", "rauch", "belagerung", "schild", "sani", "schwarm"]:
+		if anzahl.has(typ):
+			gruppen.append({"typ": typ, "anzahl": anzahl[typ]})
+	d["gruppen"] = gruppen
+	return d
+
+
 ## 25.11. (N7): Plan ohne die Trupps, die `schluessel` tragen (z. B. „nicht_brakk“).
 static func plan_ohne(plan: Dictionary, schluessel: String) -> Dictionary:
 	var p := plan.duplicate()
@@ -3673,6 +3811,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 	var eliten: Array = []     # 3.12.: Typ, der in diesem Trupp als Elite kommt ("" = keiner)
 	var wurf_info: Array = []  # dazu: nach wie vielen Lauf-Trupps frühestens, und der Auslöser
 	var ohne_wurf := OS.get_environment("TD_OHNE_WURF") != ""   # nur für Testläufe
+	var start := 1.0           # 10.12. (Taktikplaner): Sekunde, ab der der erste Trupp zu Fuß erscheint
 	for t: Dictionary in plan["trupps"]:
 		var typen: Array = (t["typen"] as Array).duplicate()
 		if typen.is_empty():
@@ -3690,6 +3829,8 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 				info["ziel"] = t["ziel"]   # Phantom-Modus: der Angreifer hat das Landefeld selbst gewählt
 			wurf_info.append(info)
 		else:
+			if trupps.is_empty() and t.has("start"):
+				start = maxf(0.0, float(t["start"]))
 			trupps.append(typen)
 			pausen.append(float(t.get("pause", 0.0)))
 			ausgaenge.append(str(t.get("ausgang", "")))
@@ -3717,6 +3858,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 		"wurf_frei": bool(plan.get("wurf_frei", false)),   # Phantom-Modus: die Wurf-Schleuder wartet am Rundenanfang nicht
 		"leben_faktor": snappedf(1.0 + LEBEN_JE_RUNDE * (mini(nr, LETZTE_RUNDE - 1) - 1), 0.1),   # 18.11.: Runde 20 erst wie 19; Endkampf setzt main.gd
 		"abstand": 0.7,            # Sekunden zwischen zwei Gegnern
+		"start": start,            # 10.12.: erster Trupp zu Fuß ab dieser Sekunde (Taktikplaner; sonst 1)
 	}
 
 

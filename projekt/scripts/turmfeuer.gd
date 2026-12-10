@@ -503,16 +503,59 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 
 
 
+# 10.12. (Paul): Batterie-Pfade (Werte.BATTERIE_PFADE) – Kaliber, Feuerfolge, Bodenpersonal.
+var bat_ladung: Dictionary = {}    # Ladesystem: Batterie -> vorgeladene Schüsse
+var bat_drohne: Dictionary = {}    # Spähdrohne: Batterie -> Bodenpunkt unter der Drohne
+var bat_furchen: Array = []        # Feuerwalze: [Punkt, Restsekunden, Radius]
+var _bat_welle := -1
+var _bat_uhr := 0.0                # Spielzeit für die Betäubungssperre (Schwerstes Kaliber)
+
+
+func _bw(n: String) -> float:
+	return float(Werte.BATTERIE_WERTE[n])
+
+
+## 10.12.: Einschlag-Radius (Pixel) und Schaden der Batterie `z` nach ihren Pfaden.
+func batterie_radius(z: Vector2i) -> float:
+	var k: int = spiel.batterie_im(z, "kaliber")
+	var r := float(Werte.BATTERIE["flaeche"]) + (_bw("k1_flaeche") if k >= 1 else 0.0) + (_bw("k3_flaeche") if k >= 3 else 0.0)
+	return r * Werte.ZELLE
+
+
+func batterie_schaden(z: Vector2i) -> float:
+	var k: int = spiel.batterie_im(z, "kaliber")
+	return float(Werte.BATTERIE["schaden"]) * (_bw("k1_schaden") if k >= 1 else 1.0) * (_bw("k3_schaden") if k >= 3 else 1.0)
+
+
+func batterie_takt(z: Vector2i) -> float:
+	var f: int = spiel.batterie_im(z, "feuerfolge")
+	return float(Werte.BATTERIE["abklingzeit"]) * (_bw("f1_takt") if f >= 1 else 1.0) * (_bw("f2_takt") if f >= 2 else 1.0)
+
+
 func batterien(delta: float) -> void:
 	spiel.schuss_herkunft = Vector2.INF
-	var radius: float = Werte.BATTERIE["flaeche"] * Werte.ZELLE
+	_bat_uhr += delta
+	var neue_welle := _bat_welle != int(spiel.welle)
+	_bat_welle = int(spiel.welle)
+	_furchen_weiter(delta)
+	var drohnen: Array = []
 	for z: Vector2i in karte.feld:
-		if karte.feld[z] != Karte.BATTERIE or karte.ausgefallen.has(z):
+		if karte.feld[z] != Karte.BATTERIE:
 			continue
-		var stufe: int = spiel.batterie_stufe(z)
+		var k: int = spiel.batterie_im(z, "kaliber")
+		var f: int = spiel.batterie_im(z, "feuerfolge")
+		var c: int = spiel.batterie_im(z, "bodenpersonal")
+		karte.batterie_stufe_neu[z] = spiel.batterie_bild(z)
+		if f >= 2 and neue_welle:
+			bat_ladung[z] = int(_bw("f2_ladungen"))   # Ladesystem: zu Beginn jeder Welle voll
+		if karte.ausgefallen.has(z):
+			bat_drohne.erase(z)
+			continue
+		var radius := batterie_radius(z)
 		var weite: float = spiel.batterie_reichweite(z)
-		karte.batterie_stufe_neu[z] = stufe
-		if stufe >= 2 and karte.besatzung_drin(z) >= int(Werte.BATTERIE["plaetze"]):
+		var voll := karte.besatzung_drin(z) >= int(Werte.BATTERIE["plaetze"])
+		var von := karte.mitte(z) + Vector2(0, -20)
+		if k >= 1 and voll:
 			# Schwere Ladung: nebenbei Rauch in Reichweite wegblasen
 			spiel._rauch_abkling[z] = float(spiel._rauch_abkling.get(z, 0.0)) - delta
 			if spiel._rauch_abkling[z] <= 0.0:
@@ -520,49 +563,167 @@ func batterien(delta: float) -> void:
 				if wolke != null:
 					spiel._rauch_abkling[z] = Werte.BATTERIE_RAUCH_SEK
 					spiel.schuss(karte.mitte(z) + karte.batterie_versatz(z) + Vector2(0, -20), wolke, Color("d8f6ff"))
-		var rest: float = abkling.get(z, Werte.BATTERIE["abklingzeit"] * 0.5) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
-		if rest <= 0.0 and karte.besatzung_drin(z) >= int(Werte.BATTERIE["plaetze"]):
-			var von := karte.mitte(z) + Vector2(0, -20)
-			var bestes: Gegner = null
-			var meiste := 0
-			# Zielwahl im Batteriemenü (an der Pilotenfabrik): "dichteste" Gruppe (Standard) oder wie bei Truppen Erste/Letzte/Stärkste
-			var modus := str(fabriken.get(karte.paar.get(z, z), {}).get("ziel", "dichteste"))
-			if modus != "dichteste":
-				bestes = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE, modus)
-			for g in (gegner if modus == "dichteste" else []):
-				if spiel._geschuetzt(g) or von.distance_to(g.position) > weite:
-					continue
-				var n := 0
-				for h in gegner:
-					if g.position.distance_to(h.position) <= radius:
-						n += 1
-				if g.rolle == "schild":
-					n += 1000   # Provokation: ein Schildträger in Reichweite geht vor
-				if n > meiste:
-					meiste = n
-					bestes = g
+		var drohne := Vector2.INF
+		if c >= 2:
+			drohne = _drohne_weiter(z, von, weite, delta, voll)
+			drohnen.append([drohne, z.x * 1.7 + z.y])
+		else:
+			bat_drohne.erase(z)
+		var takt := batterie_takt(z)
+		var rest: float = abkling.get(z, takt * 0.5) - delta * float(spiel.turm_takt(z))   # 20.11.: Überladen (Irrtürmer)
+		if rest <= 0.0 and voll:
+			var bestes := _batterie_ziel(z, von, weite, radius, drohne)
 			if bestes != null:
-				rest = Werte.BATTERIE["abklingzeit"]
+				rest = takt
+				if f >= 2 and int(bat_ladung.get(z, 0)) > 0:
+					bat_ladung[z] = int(bat_ladung[z]) - 1
+					rest = _bw("f2_abstand")   # Ladesystem: der Vorrat geht kurz hintereinander raus
 				karte.batterie_schuss[z] = 0.0
 				karte.batterie_blick[z] = bestes.position.x < von.x
+				var stil := ("k3" if k >= 3 else "k") if k >= 1 else ""
 				# 16.11.: sichtbarer Bolzen mit Zielkreuz; der Schaden kommt mit dem Einschlag (Effekte.BOLZEN_FLUG)
-				effekte.batterie_schuss(von + karte.batterie_versatz(z), bestes.position, radius)   # 02.12.: vom Bild aus, gemessen wird am Hauptfeld
+				var muendung := karte.batterie_muendung(z) if Werte.grafik_neu and not Werte.grafik_hd else Vector2.INF   # 10.12.: Feuer an der Rohrspitze
+				effekte.batterie_schuss(von + karte.batterie_versatz(z), bestes.position, radius, stil, muendung)   # 02.12.: vom Bild aus, gemessen wird am Hauptfeld
 				Ton.am_ort(spiel, "batterie", von, "tc-arc")
-				var ziel_punkt := bestes.position
-				var schaden := float(Werte.BATTERIE["schaden"]) * (Werte.BATTERIE_ST2_SCHADEN if stufe >= 2 else 1.0)
-				get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(_batterie_einschlag.bind(z, von, ziel_punkt, radius, schaden))
+				var kette: Array = _walzen_punkte(bestes) if f >= 3 else []
+				get_tree().create_timer(Effekte.BOLZEN_FLUG, false, true).timeout.connect(
+					_batterie_einschlag.bind(z, von, bestes.position, radius, batterie_schaden(z), kette))
+			elif f >= 2 and int(bat_ladung.get(z, 0)) < int(_bw("f2_ladungen")):
+				bat_ladung[z] = int(bat_ladung.get(z, 0)) + 1   # Ladesystem: ohne Ziel wird vorgeladen
+				rest = takt
 		abkling[z] = maxf(rest, 0.0) if rest <= 0.0 else rest
+	effekte.bat_drohnen = drohnen
 
 
-func _batterie_einschlag(z: Vector2i, von: Vector2, punkt: Vector2, radius: float, schaden: float) -> void:
+## Ziel der Batterie: die dichteste Gruppe (Standard) oder wie bei Truppen Erste/Letzte/Stärkste – in Reichweite oder,
+## mit Spähdrohne, im Sichtkreis der Drohne.
+func _batterie_ziel(z: Vector2i, von: Vector2, weite: float, radius: float, drohne: Vector2) -> Gegner:
+	var sicht := _bw("c2_sicht") * Werte.ZELLE
+	var modus := str(fabriken.get(karte.paar.get(z, z), {}).get("ziel", "dichteste"))
+	if modus != "dichteste":
+		var g: Gegner = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE, modus)
+		if g == null and drohne != Vector2.INF:
+			g = spiel.gegner_in_reichweite(drohne, sicht, false, Karte.KEINE, modus)
+		return g
+	var bestes: Gegner = null
+	var meiste := 0
+	for g in gegner:
+		if spiel._geschuetzt(g):
+			continue
+		if von.distance_to(g.position) > weite and (drohne == Vector2.INF or drohne.distance_to(g.position) > sicht):
+			continue
+		var n := 0
+		for h in gegner:
+			if g.position.distance_to(h.position) <= radius:
+				n += 1
+		if g.rolle == "schild":
+			n += 1000   # Provokation: ein Schildträger in Reichweite geht vor
+		if n > meiste:
+			meiste = n
+			bestes = g
+	return bestes
+
+
+## Spähdrohne: fliegt über den vordersten Gegner bis c2_weite Felder vor die Reichweite, sonst zurück zur Batterie.
+func _drohne_weiter(z: Vector2i, von: Vector2, weite: float, delta: float, voll: bool) -> Vector2:
+	var pos: Vector2 = bat_drohne.get(z, karte.mitte(z))
+	var ziel := karte.mitte(z)
+	if voll and spiel.phase == KAMPF:
+		var grenze := weite + _bw("c2_weite") * Werte.ZELLE
+		var spitze: Gegner = null
+		var kleinster := 1 << 20
+		for g in gegner:
+			if spiel._geschuetzt(g) or von.distance_to(g.position) > grenze:
+				continue
+			var r: int = g.rest_weg()
+			if r < kleinster:
+				kleinster = r
+				spitze = g
+		if spitze != null:
+			ziel = spitze.position
+	pos = pos.move_toward(ziel, _bw("c2_tempo") * Werte.ZELLE * delta)
+	bat_drohne[z] = pos
+	return pos
+
+
+## Feuerwalze: Punkte den Weg des Ziels entlang zurück (ein Feld Abstand, auch um Ecken); ohne Weg geradeaus nach hinten.
+func _walzen_punkte(g: Gegner) -> Array:
+	var aus: Array = []
+	var n := int(_bw("f3_nach"))
+	var weg: Array = g._weg
+	var i: int = g._index - 1
+	var letzt := g.position
+	while aus.size() < n and i >= 0 and i < weg.size():
+		var p := karte.mitte(weg[i])
+		if p.distance_to(letzt) >= Werte.ZELLE * 0.7:
+			aus.append(p)
+			letzt = p
+		i -= 1
+	var rueck := -g.blick.normalized() if g.blick != Vector2.ZERO else Vector2.LEFT
+	while aus.size() < n:
+		letzt += rueck * Werte.ZELLE
+		aus.append(letzt)
+	return aus
+
+
+func _batterie_einschlag(z: Vector2i, von: Vector2, punkt: Vector2, radius: float, schaden: float, kette: Array = [], _nachschlag := false) -> void:
 	if spiel.phase != KAMPF:
 		return
+	var k: int = spiel.batterie_im(z, "kaliber")
+	var f: int = spiel.batterie_im(z, "feuerfolge")
+	var c: int = spiel.batterie_im(z, "bodenpersonal")
 	Ton.am_ort(spiel, "hit-pboom", punkt)
 	spiel.schadensquelle = "batterie:%d,%d" % [z.x, z.y]
 	spiel.schuetze = null
-	spiel.schuss_herkunft = von   # der Frontschild fängt auch die Batterie ab, wenn sie von vorn kommt
-	spiel.flaechenschaden(punkt, radius, schaden, Color("7fe0ff"), Werte.BATTERIE_RAND_FAKTOR, false)
+	# der Frontschild fängt auch die Batterie ab, wenn sie von vorn kommt – außer mit „Von oben“ (10.12.)
+	spiel.schuss_herkunft = Vector2.INF if k >= 2 else von
+	spiel.panzer_durch = k >= 2
+	var getroffen: Array = []
+	for g in gegner:
+		if is_instance_valid(g) and not spiel._geschuetzt(g) and punkt.distance_to(g.position) <= radius:
+			getroffen.append(g)
+	spiel.flaechenschaden(punkt, radius, schaden, Color("7fe0ff"), _bw("k2_rand") if k >= 2 else Werte.BATTERIE_RAND_FAKTOR, false)
 	spiel.schuss_herkunft = Vector2.INF
+	spiel.panzer_durch = false
+	for g: Gegner in getroffen:
+		if not is_instance_valid(g) or g.leben <= 0.0:
+			continue
+		if c >= 1:   # Funker: markiert
+			var vorher := g.markier_faktor if g.markiert > 0.0 else 1.0
+			g.markier_faktor = maxf(vorher, _bw("c1_mark"))
+			g.markiert = maxf(g.markiert, _bw("c1_mark_sek"))
+		if k >= 3 and float(g.get_meta("bat_sperre", -1.0)) <= _bat_uhr:   # Schwerstes Kaliber: kurz betäubt
+			var gross := bool(g.daten.get("gross", false)) or g.boss or g.elite
+			g.betaeubt = maxf(g.betaeubt, _bw("k3_betaeubt") * (0.5 if gross else 1.0))
+			g.set_meta("bat_sperre", _bat_uhr + _bw("k3_sperre"))
+	if f >= 3:   # Feuerwalze: Furche und Nachschläge den Weg entlang
+		_furche(punkt, radius)
+		for i in kette.size():
+			var p: Vector2 = kette[i]
+			var t := _bw("f3_takt") * float(i + 1)
+			get_tree().create_timer(t, false, true).timeout.connect(effekte.bat_nachschlag.bind(p, radius * _bw("f3_radius")))
+			get_tree().create_timer(t + Effekte.NACHSCHLAG_FLUG, false, true).timeout.connect(
+				_batterie_einschlag.bind(z, von, p, radius * _bw("f3_radius"), schaden * _bw("f3_anteil"), [], true))
+
+
+func _furche(punkt: Vector2, radius: float) -> void:
+	if bat_furchen.size() >= 40:
+		bat_furchen.pop_front()
+	bat_furchen.append([punkt, _bw("f3_furche_sek"), maxf(radius * 0.7, _bw("f3_furche_radius") * Werte.ZELLE)])
+
+
+func _furchen_weiter(delta: float) -> void:
+	var bild: Array = []
+	for fu: Array in bat_furchen:
+		fu[1] = float(fu[1]) - delta
+		if float(fu[1]) <= 0.0:
+			continue
+		for g in gegner:
+			if (fu[0] as Vector2).distance_to(g.position) <= float(fu[2]):
+				g.furche = maxf(g.furche, 0.15)
+		bild.append([fu[0], float(fu[1]) / _bw("f3_furche_sek"), fu[2]])
+	bat_furchen = bat_furchen.filter(func(fu: Array) -> bool: return float(fu[1]) > 0.0)
+	effekte.bat_furchen = bild
 
 
 ## Schaden an allen Gegnern im Umkreis, mit einem kurzen Ring als Zeichen.

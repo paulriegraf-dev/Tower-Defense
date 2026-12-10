@@ -42,8 +42,6 @@ func _initialize() -> void:
 	BrakkBossarena.laeuft = true
 	BrakkBossarena.wahl = {"boss": str(ARTEN[art]), "stufe": 6, "ringe": "standard", "frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]],
 		"ladungen": 2, "phase2": false}
-	if lang:
-		BrakkBossarena.wahl["klon"] = true   # I-8: im langen Lauf mit Klon (auch er hält „ein Bodeneffekt“)
 	# Menüseite: Einträge, Umschalten (Boss weiter, Ringe „frei“ zeigt sechs Zeilen mehr), danach wie vorher
 	var leer := func() -> void: pass
 	var n_vorher := BrakkBossarena.menue(leer, leer, leer).size()
@@ -53,7 +51,13 @@ func _initialize() -> void:
 	var n_frei := BrakkBossarena.menue(leer, leer, leer).size()
 	BrakkBossarena.wahl["boss"] = str(ARTEN[art])
 	BrakkBossarena.wahl["ringe"] = "standard"
-	pruefe(n_vorher == 8 and n_frei == 14 and boss_weiter != str(ARTEN[art]), "Menü: %d Einträge, mit freien Ringen %d, Boss schaltet auf %s" % [n_vorher, n_frei, boss_weiter])
+	# 9.12. (Beta-Test): das Menü setzt Stufe 6, eine Ladung, ohne Phase-2-Start und Klon – der Test stellt seine Werte danach
+	pruefe(int(BrakkBossarena.wahl["stufe"]) == 6 and int(BrakkBossarena.wahl["ladungen"]) == 1 and not bool(BrakkBossarena.wahl["klon"]),
+		"Menü setzt Stufe 6, eine Ladung, keinen Klon")
+	BrakkBossarena.wahl["ladungen"] = 2
+	if lang:
+		BrakkBossarena.wahl["klon"] = true   # I-8: im langen Lauf mit Klon (auch er hält „ein Bodeneffekt“)
+	pruefe(n_vorher == 4 and n_frei == 10 and boss_weiter != str(ARTEN[art]), "Menü: %d Einträge, mit freien Ringen %d, Boss schaltet auf %s" % [n_vorher, n_frei, boss_weiter])
 	var main_skript: GDScript = load("res://scripts/main.gd")
 	main_skript.set("naechster_start", "normal")
 	spiel = load("res://main.tscn").instantiate()

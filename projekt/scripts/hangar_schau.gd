@@ -114,7 +114,7 @@ func einrichten(p_hangar: Node, aend: Dictionary) -> void:
 		(f["knoten"] as Node3D).scale = Vector3.ONE
 		f["ziel"] = platz
 		f["ton"] = Color.WHITE
-		schritte.append({"art": "weg", "f": f, "text": hangar.tr("VERSETZT") if str(e["was"]) == "versetzt" else hangar.tr("AUSGESCHALTET")})
+		schritte.append({"art": "weg", "f": f, "text": hangar.tr("DEGRADIERT") if str(e["was"]) == "versetzt" else hangar.tr("AUSGESCHALTET")})
 	for f: Dictionary in hangar.figuren:
 		if str(f["was"]) == "aktiv" and (aend["neu"] as Array).has(int((f["p"] as Dictionary).get("id", -1))):
 			f["auftauchen"] = 0.0

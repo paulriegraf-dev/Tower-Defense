@@ -2,6 +2,8 @@ class_name HangarDeko
 extends Node3D
 ## 02.12. (Block N4, Paul): Leben im Hangar – Wandmonitore mit den Gesuchten, laufende Bodenlichter, gelegentliche Funken
 ## und eine kleine Wartungsdrohne an der Rückwand. Alles steht hinter oder neben den Figuren; weiter() ruft hangar.gd auf.
+## 9.12. (Paul): ohne Drohne; Requisiten im Stil der Waffenschränke (Munitions-, Scharfschützen-, Kartenschrank, Rüstung –
+## PixelLab), die Monitore zeigen die ganze Figur mit Namen statt eines Kopfausschnitts.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const MONITORE: Array[Vector3] = [Vector3(-3.5, 4.75, -9.72), Vector3(3.5, 4.75, -9.72)]
@@ -28,15 +30,18 @@ var _t := 0.0
 func einrichten(p_hangar: Node) -> void:
 	hangar = p_hangar
 	hangar._requisit("werkbank", Vector3(-7.0, 0.0, -8.6), 0.029, false)
-	hangar._requisit("zellen", Vector3(6.7, 0.0, -8.4), 0.027, false)
-	hangar._requisit("kisten_b", Vector3(8.5, 0.0, -8.9), 0.027, false)
+	hangar._requisit("munition", Vector3(6.4, 0.0, -8.4), 0.032, false)        # 9.12.: statt Energiezellen
+	hangar._requisit("scharfschrank", Vector3(8.0, 0.0, -8.9), 0.032, true)    # 9.12.: statt Kiste mit Helm
+	hangar._requisit("ruestung", Vector3(-8.4, 0.0, -9.0), 0.032, false)
+	hangar._requisit("staender", Vector3(-4.6, 0.0, -9.2), 0.032, false)
+	hangar._requisit("staender", Vector3(4.6, 0.0, -9.2), 0.032, true)
 	for seite: float in [-1.0, 1.0]:
 		for i in LICHTER:
 			var punkt: MeshInstance3D = hangar._kasten(Vector3(0.14, 0.03, 0.3), Color("3f7c86"), Vector3(5.98 * seite, 0.03, 4.4 - i * 1.05))
 			_lichter.append([punkt.material_override, i])
 	for ort: Vector3 in MONITORE:
 		_monitor(ort)
-	var tex: Texture2D = hangar._teil("drohne")
+	var tex: Texture2D = null   # 9.12. (Paul): keine Wartungsdrohne mehr
 	if tex != null:
 		_drohne = Sprite3D.new()
 		_drohne.texture = tex
@@ -73,15 +78,14 @@ func _monitor(ort: Vector3) -> void:
 	_monitore.append({"bild": s, "text": l, "zeile": zeile, "ort": ort, "ab": -1.0, "i": _monitore.size() - 1})
 
 
-## Die Gesichter für die Monitore (oberer Teil des Standbilds jeder Figur im Dienst).
+## Die Figuren für die Monitore – 9.12. (Paul): der ganze Körper (Standbild), nicht nur der Kopf.
 func besetzen(figuren: Array) -> void:
 	_koepfe.clear()
 	for f: Dictionary in figuren:
 		if str(f["was"]) != "aktiv" or bool((f["p"] as Dictionary).get("sonde", false)):
 			continue
 		var b: Rect2i = f["benutzt"]
-		var seite := mini(26, b.size.y)
-		_koepfe.append([f["blatt"], Rect2(maxi(0, b.get_center().x - seite / 2), maxi(0, b.position.y - 1), seite, seite), str((f["p"] as Dictionary).get("name", ""))])
+		_koepfe.append([f["blatt"], Rect2(b.position.x - 1, b.position.y - 1, b.size.x + 2, b.size.y + 2), str((f["p"] as Dictionary).get("name", ""))])
 
 
 func weiter(dt: float) -> void:
@@ -112,6 +116,9 @@ func _monitor_weiter(m: Dictionary) -> void:
 		var k: Array = _koepfe[int(m["i"])]
 		s.texture = k[0]
 		s.region_rect = k[1]
+		var r: Rect2 = k[1]   # 9.12.: so groß, dass die ganze Figur über dem Namen Platz hat
+		s.pixel_size = minf((MONITOR.y - 0.5) / r.size.y, (MONITOR.x - 0.14) / r.size.x)
+		s.position = (m["ort"] as Vector3) + Vector3(0, 0.2, 0.12)
 		(m["text"] as Label3D).text = str(k[2])
 	var seit := _t - float(m["ab"])
 	s.visible = seit > 0.12 and fposmod(seit, 2.3) > 0.05   # Umschalten und kurzer Bildfehler

@@ -145,7 +145,9 @@ var _welle_zusatz := ""            # Leben-Faktor, Wurf
 var _neu_text := ""
 var _akte: Control                 # 9.12. (Elitewellen, E-UI): Rundenleiste unter der Welleninsel
 var _akte_stand: Dictionary = {}
-var _akte_klein := false           # eingeklappt: nur die Striche
+var _akte_klein := false           # eingeklappt: nur die Striche (9.12. abends: Leiste steckt jetzt in der Welleninsel)
+var _welle_marke := ""             # 9.12. (Paul): „ELITE“ / „BOSS“ hinter „Runde n/20“ (statt interner Namen)
+var _welle_marke_typ := ""         # Gegner der Elite/des Bosses (kleines Bild vor der Marke)
 var _tipp_titel := ""
 var _tipp_text := ""
 var _tipp_warnung := false
@@ -158,6 +160,11 @@ var _form_unter := -1              # Kärtchen der Turmformen unter der Maus
 var _blaetter := {}
 var _zuweis: Control
 var _start_bild: Texture2D
+var _metall: Texture2D            # 9.12. abends: Konsole – gebürstetes Metall (PixelLab)
+var _gitter: Texture2D            # 9.12. abends: Lüftungsgitter an der rechten Schulter (PixelLab)
+var _lampe_gruen: Texture2D       # 9.12. abends: Statuslampe (PixelLab; rot = umgefärbt auf Palettenfarben)
+var _lampe_rot: Texture2D
+var _monitor_rahmen: Texture2D    # 9.12. abends: Rahmen des Radar-Monitors (PixelLab, Bildschirm durchsichtig)
 var _start_laeuft: Texture2D
 
 
@@ -183,15 +190,68 @@ class Kachel extends Button:
 	var gewaehlt := false
 	var bild: Texture2D        # Bausymbol (assets/neu/ui/bau_*.png, PixelLab 16.11.); ohne Bild das gezeichnete Symbol
 	var portraet: Texture2D    # 8.12. (Paul): Held in Slot [8] – Porträt sauber ins Sechseck gesetzt (statt bild)
+	# 9.12. abends (Paul: Bauleiste „zu wenig, billig, effektlos“): Zustände mit Bewegung
+	var frei_seit := -10.0     # eben freigeschaltet → kurzer Scan-Schimmer
+	var leistbar := true       # Budget reicht (sonst entsättigt, Preis rot)
+	var leistbar_seit := -10.0 # Budget reicht neu → Sockel leuchtet kurz golden
+	static var _plakette: StyleBoxTexture = null
+
+	static func _t() -> float:
+		return Time.get_ticks_msec() / 1000.0
+
+	## Läuft gerade eine Animation (HUD zeichnet die Kachel dann in jedem Bild neu)?
+	func animiert() -> bool:
+		var t := _t()
+		return gewaehlt or (is_hovered() and not disabled) or t - frei_seit < 1.0 or t - leistbar_seit < 0.8 or t - gedrueckt_seit < 0.3 or button_pressed or is_pressed()
+
+	var gedrueckt_seit := -10.0   # 10.12. (Paul: „mehr wie Knöpfe“): Klick oder Zifferntaste – Kappe sackt ein und federt zurück
+
+	func _ready() -> void:
+		button_down.connect(drueck)
+
+	func drueck() -> void:
+		gedrueckt_seit = _t()
+		queue_redraw()
+
+	## Wie tief die Kappe steht: −1 Maus darüber (gehoben), +1 gewählt (eingerastet), +2 beim Drücken, dann federt sie zurück.
+	func _tiefe(t: float) -> float:
+		var ruhe := 1.0 if gewaehlt else (-1.0 if is_hovered() and not disabled else 0.0)
+		if is_pressed() and not disabled:
+			return 2.0
+		var d := t - gedrueckt_seit
+		if d < 0.3:
+			return lerpf(2.0, ruhe, clampf((d - 0.06) / 0.24, 0.0, 1.0))
+		return ruhe
 
 	func _draw() -> void:
+		var t := _t()
 		var drueber := is_hovered() and not disabled
-		var hoch := -3.0 if gewaehlt else (-1.0 if drueber else 0.0)
-		var m := Vector2(size.x / 2.0, 16.0 + hoch)
+		var hoch := roundf(_tiefe(t))
+		var boden := Vector2(size.x / 2.0, 18.0)       # Sockel in der Wanne – bleibt stehen
+		var m := Vector2(size.x / 2.0, 16.0 + hoch)    # Kappe – bewegt sich
 		var rand := Stil.LEUCHT if gewaehlt else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN)
+		draw_colored_polygon(Stil.sechseck(boden + Vector2(0, 1), 28.0, 32.0), Color(0, 0, 0, 0.5 if not disabled else 0.3))   # Schatten
+		if drueber or gewaehlt:   # Glühen um den Ring (knapp, damit es nicht an die Kante der Konsole stößt)
+			var g := 0.22 + (0.12 * sin(t * 5.0) if gewaehlt else 0.0)
+			draw_colored_polygon(Stil.sechseck(m, 31.0, 35.0), Color(Stil.LEUCHT, g))
+		if t - leistbar_seit < 0.8 and not disabled:   # Budget reicht neu: goldener Puls
+			var k := 1.0 - (t - leistbar_seit) / 0.8
+			draw_colored_polygon(Stil.sechseck(m, 29.0 + (1.0 - k) * 6.0, 33.0 + (1.0 - k) * 6.0), Color(Stil.GOLD, 0.45 * k))
+		# Tastenkörper: Kappe bis zum Sockel hinunter (je tiefer gedrückt, desto weniger Körper sichtbar)
+		var koerper := rand.darkened(0.55)
+		var y := boden.y
+		while y > m.y:
+			draw_colored_polygon(Stil.sechseck(Vector2(m.x, y), 28.0, 32.0), koerper)
+			y -= 1.0
 		draw_colored_polygon(Stil.sechseck(m, 28.0, 32.0), rand)
 		draw_colored_polygon(Stil.sechseck(m, 25.0, 29.0), Stil.METALL)
 		draw_colored_polygon(Stil.sechseck(m, 23.0, 27.0), Stil.METALL_DUNKEL if not disabled else Stil.METALL_TIEF)
+		# Lichtkante oben links am Ring (Material statt flacher Fläche)
+		var e := Stil.sechseck(m, 25.0, 29.0)
+		draw_line(e[5], e[0], Color(Stil.RAHMEN_HELL, 0.8 if not disabled else 0.3), 1.0)
+		draw_line(e[0], e[1], Color(Stil.RAHMEN_HELL, 0.45 if not disabled else 0.15), 1.0)
+		draw_line(e[2], e[3], Color(0, 0, 0, 0.5), 1.0)
+		draw_line(e[3], e[4], Color(0, 0, 0, 0.5), 1.0)
 		var farbe := Stil.TEXT
 		if gewaehlt:
 			farbe = Stil.LEUCHT
@@ -219,12 +279,59 @@ class Kachel extends Button:
 				ton = Color(0.42, 0.44, 0.5)
 			elif gewaehlt:
 				ton = Color(1.1, 1.15, 1.2)
+			elif not leistbar:
+				ton = Color(0.62, 0.62, 0.68)   # zu teuer: gedämpft
 			Stil.bild(self, bild, m, 2, ton)
 		else:
 			Stil.symbol(self, art, m + Vector2(0, 1), 2.0, farbe)
-		Stil.schreibe(self, Vector2(1.0, 5.0 + hoch), taste, Stil.KLEIN, Stil.LEUCHT if not disabled else Stil.TEXT_BLASS.darkened(0.3))
-		if preis != "":
-			Stil.preisschild(self, Vector2(size.x / 2.0, 34.0 + hoch), preis, preis_farbe)
+		if t - frei_seit < 1.0:   # eben freigeschaltet: Scan-Schimmer läuft von oben nach unten durchs Sechseck
+			var k := (t - frei_seit) / 1.0
+			var sy := m.y - 14.0 + k * 28.0
+			var halb := 12.5 * (1.0 - absf(sy - m.y) / 14.0) + 2.0
+			draw_rect(Rect2(Vector2(m.x - halb, sy - 1.0), Vector2(halb * 2.0, 2.0)), Color(Stil.LEUCHT.lightened(0.4), 0.8 * (1.0 - k)))
+			draw_colored_polygon(Stil.sechseck(m, 23.0, 27.0), Color(Stil.LEUCHT, 0.18 * (1.0 - k)))
+		if gewaehlt:   # Eckklammern, die atmen (bleiben unterhalb der Konsolenkante)
+			var o := 16.0 + sin(t * 4.0) * 1.0
+			for sx: float in [-1.0, 1.0]:
+				for sy: float in [-1.0, 1.0]:
+					var c := m + Vector2(sx * (o - 2.0), sy * o)
+					draw_rect(Rect2(c - Vector2(0 if sx < 0 else 3, 0), Vector2(4, 1)), Stil.LEUCHT)
+					draw_rect(Rect2(c - Vector2(0, 0 if sy < 0 else 3), Vector2(1, 4)), Stil.LEUCHT)
+		if preis != "":   # Plakette am Sockel angedockt: Halterung zur Kappe, bewegt sich nicht mit
+			var hx := size.x / 2.0
+			draw_rect(Rect2(Vector2(hx - 4.0, 30.0), Vector2(8, 4)), Stil.METALL_TIEF)
+			draw_rect(Rect2(Vector2(hx - 3.0, 30.0), Vector2(1, 4)), Stil.RAHMEN)
+			draw_rect(Rect2(Vector2(hx + 2.0, 30.0), Vector2(1, 4)), Stil.RAHMEN)
+			_preis_plakette(Vector2(hx, 35.0))
+		# Ziffer eingraviert: kleines vertieftes Feld oben links am Sockel
+		var fr := Rect2(Vector2(0, 1), Vector2(7, 8))
+		draw_rect(fr, Stil.METALL_TIEF)
+		draw_rect(Rect2(fr.position, Vector2(fr.size.x, 1)), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(Vector2(fr.position.x, fr.end.y - 1.0), Vector2(fr.size.x, 1)), Color(Stil.RAHMEN, 0.8))
+		Stil.schreibe_mittig(self, fr.get_center() + Vector2(0, -0.5), taste, Stil.KLEIN, Stil.LEUCHT if not disabled else Stil.TEXT_BLASS.darkened(0.3))
+
+	## Preis auf einer Metall-Plakette (PixelLab, assets/neu/ui/preis_plakette.png, als 9-Teil gestreckt); Anzahl „×n“ als
+	## leuchtende LED-Ziffer.
+	func _preis_plakette(mitte: Vector2) -> void:
+		if _plakette == null:
+			_plakette = StyleBoxTexture.new()
+			if ResourceLoader.exists("res://assets/neu/ui/preis_plakette.png"):
+				_plakette.texture = load("res://assets/neu/ui/preis_plakette.png")
+				_plakette.texture_margin_left = 7
+				_plakette.texture_margin_right = 7
+				_plakette.texture_margin_top = 6
+				_plakette.texture_margin_bottom = 6
+				_plakette.modulate_color = Color(0.78, 0.8, 0.86)   # Fläche etwas dunkler: Gold liest sich besser
+		if _plakette.texture == null:
+			Stil.preisschild(self, mitte, preis, preis_farbe)
+			return
+		var w := Stil.breite(preis, Stil.KLEIN) + 18.0   # Platz für die Nieten links und rechts
+		var r := Rect2(Vector2(roundf(mitte.x - w / 2.0), roundf(mitte.y - 8.0)), Vector2(roundf(w), 16.0))   # Bild hat 3 px Rand oben/unten
+		draw_style_box(_plakette, r)
+		var led := preis.begins_with("×")
+		if led:   # LED: leichter Schein hinter der Ziffer
+			draw_rect(Rect2(r.get_center() - Vector2(w / 2.0 - 7.0, 3.0), Vector2(w - 14.0, 6.0)), Color(preis_farbe, 0.18))
+		Stil.schreibe_mittig(self, r.get_center() + Vector2(0, -0.5), preis, Stil.KLEIN, preis_farbe)
 
 
 ## Achteckiges Emblem (Start, Tempo, Knöpfe oben rechts).
@@ -254,6 +361,11 @@ class Emblem extends Button:
 		draw_colored_polygon(Stil.fase(r, e), rand)
 		draw_colored_polygon(Stil.fase(r.grow(-1.0), e - 0.4), Stil.METALL)
 		draw_colored_polygon(Stil.fase(r.grow(-2.0), e - 0.8), Stil.METALL_DUNKEL if not disabled else Stil.METALL_TIEF)
+		# 9.12. abends: gleiches Material wie die Konsole – Lichtkante oben links, Schattenkante unten rechts
+		var f := Stil.fase(r.grow(-1.0), e - 0.4)
+		if f.size() >= 8:
+			draw_polyline(PackedVector2Array([f[6], f[7], f[0], f[1]]), Color(Stil.RAHMEN_HELL, 0.75 if not disabled else 0.3), 1.0)
+			draw_polyline(PackedVector2Array([f[2], f[3], f[4], f[5]]), Color(0, 0, 0, 0.45), 1.0)
 		if malen.is_valid():
 			malen.call(self)
 
@@ -297,6 +409,17 @@ func _ready() -> void:
 	_auftraege = _flaeche(_male_auftraege)   # 20.11. (Paul): Pauls Aufträge, oben links unter Leben und Budget
 	_tipp_oben = _flaeche(_male_tipp_oben)
 	_konsole = _flaeche(_male_konsole)
+	_konsole.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # 9.12. abends: Metall gekachelt
+	_konsole.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if ResourceLoader.exists("res://assets/neu/ui/konsole_metall.png"):
+		_metall = load("res://assets/neu/ui/konsole_metall.png")
+	if ResourceLoader.exists("res://assets/neu/ui/konsole_gitter.png"):
+		_gitter = load("res://assets/neu/ui/konsole_gitter.png")
+	if ResourceLoader.exists("res://assets/neu/ui/konsole_lampe_gruen.png"):
+		_lampe_gruen = load("res://assets/neu/ui/konsole_lampe_gruen.png")
+		_lampe_rot = load("res://assets/neu/ui/konsole_lampe_rot.png")
+	if ResourceLoader.exists("res://assets/neu/ui/konsole_monitor.png"):
+		_monitor_rahmen = load("res://assets/neu/ui/konsole_monitor.png")
 	_tipp = _flaeche(_male_tipp)
 	_formen = _flaeche(_male_formen)
 	_formen.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -490,8 +613,7 @@ func aktualisiere(_delta: float) -> void:
 	_runde_text = ("Runde %d · endlos" % s.welle) if Werte.ziel() == "endlos" else ("Runde %d/%d" % [s.welle, Werte.LETZTE_RUNDE])   # 18.11.
 	if phase == BAU and float(s.bauzeit_rest) >= 0.0:
 		_runde_text += "  ·  Bauzeit %d s" % ceili(float(s.bauzeit_rest))   # 18.11.: Bauzeit-Limit
-	if s.herausforderung != "":
-		_runde_text += "  ·  " + Werte.herausforderung_name(s.herausforderung)   # 18.11.
+	# 9.12. (Paul): Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
 	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # 20.11.: Pauls Aufträge
 	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler])
 	_welle_zeile = ""
@@ -512,7 +634,19 @@ func aktualisiere(_delta: float) -> void:
 		_runde_text += "  ·  noch %d" % (s._noch_offen() + s.gegner.size())
 	else:
 		w = s.naechste_welle()
-		_runde_text += "  ·  " + str(w.get("name", "Nächste"))
+	# 9.12. (Paul): erkennbar bleiben soll, ob Eliten oder ein Boss kommen
+	_welle_marke = ""
+	_welle_marke_typ = ""
+	if not s.endkampf and s.phantom_modus == "":
+		var ew_typ: String = s.elitewellen.typ_der_runde(s.welle)
+		if ew_typ != "":
+			_welle_marke = "BOSS" if s.elitewellen.boss_runde(s.welle) else "ELITE"
+			_welle_marke_typ = ew_typ
+		else:
+			var el: Array = (w.get("eliten", []) as Array).filter(func(e: Variant) -> bool: return str(e) != "")
+			if not el.is_empty():   # je Trupp ein Eintrag, "" = ohne Elite
+				_welle_marke = "ELITE"
+				_welle_marke_typ = str(el[0]) if Werte.GEGNER.has(str(el[0])) else ""
 	if not w.is_empty():
 		for g: Dictionary in w.get("gruppen", []):
 			_gruppen.append([str(g["typ"]), int(g["anzahl"])])
@@ -541,8 +675,9 @@ func aktualisiere(_delta: float) -> void:
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
 	_bei_aenderung(_status, [_leben, _budget_text, _zins, _angreifer, _bauphase, _beute_text, _fehler])
 	_bei_aenderung(_gegenueber, [_gegenueber_info, _fehler])
-	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler])
-	_bei_aenderung(_akte, [_akte_stand, _akte_klein, _fehler])
+	_bei_aenderung(_welle, [_runde_text, _welle_zeile, _gruppen, _welle_zusatz, _fehler, _akte_stand, _welle_marke, _welle_marke_typ])
+	if _welle_marke != "":
+		_welle.queue_redraw()   # 9.12.: die ELITE/BOSS-Marke pulsiert
 	_bei_aenderung(_tipp, [_tipp_titel, _tipp_text, _tipp_warnung, s._meldung_art, s._meldung_zeit > 0.0, s._meldung, _fehler])
 	for f: Control in [_tipp, _tipp_oben, _formen]:
 		_blende_auf(f)
@@ -617,9 +752,20 @@ func _aktualisiere_kacheln() -> void:
 			k.preis_farbe = Stil.TEXT_BLASS   # noch nicht freigeschaltet
 		if s.tutorial != null and s.tutorial.sperrt_bau(typ) != "":
 			aus = true   # 25.11. (N4): das Tutorial braucht gerade ein anderes Werkzeug
+		if k.disabled and not aus and k.has_meta("stand"):
+			k.frei_seit = _jetzt()   # 9.12. abends: eben frei geworden – Schimmer
+		var reicht: bool = s.budget >= preis or (typ == Karte.WALL and s.freie_waelle > 0)
+		if reicht and not k.leistbar and not aus:
+			k.leistbar_seit = _jetzt()   # Budget reicht neu – goldener Puls
+		k.leistbar = reicht
 		k.disabled = aus
+		var war_gewaehlt := k.gewaehlt
 		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # 25.11. (N1): Formtürme haben keine eigene Kachel
-		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])   # 18.11.: nur bei Änderung
+		if k.gewaehlt and not war_gewaehlt and Kachel._t() - k.gedrueckt_seit > 0.3:
+			k.drueck()   # 10.12.: auch über die Zifferntaste sackt die Kachel ein
+		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])   # 18.11.: nur bei Änderung
+		if k.animiert():
+			k.queue_redraw()
 	for k: Kachel in wunsch_kacheln:   # 21.11. (Paul): PliPlop / Truppenturm
 		var preis: int = Werte.pliplop_preis(s.pliplop_zahl()) if k.art == "pliplop" else Werte.KOSTEN_TURM   # 8.12. (F2): steigender Preis; 9.12.: verdoppelt sich, ohne Deckel
 		var voll := preis < 0
@@ -627,8 +773,14 @@ func _aktualisiere_kacheln() -> void:
 		k.preis = tr("max") if voll else str(preis)
 		k.preis_farbe = (Stil.GOLD if s.budget >= preis and not voll else Stil.WARN) if ab_welle_2 else Stil.TEXT_BLASS
 		k.disabled = voll or (phase != BAU and not (phase == KAMPF and s.darf_in_welle(Karte.TURM))) or not ab_welle_2 or _angreifer or s.herausforderung_sperrt(Karte.TURM) != "" or (s.tutorial != null and s.tutorial.sperrt_bau(Karte.TURM) != "")
+		var war_gewaehlt := k.gewaehlt
 		k.gewaehlt = s.werkzeug == Karte.TURM and str(s.turm_wunsch) == k.art
-		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt])
+		if k.gewaehlt and not war_gewaehlt and Kachel._t() - k.gedrueckt_seit > 0.3:
+			k.drueck()
+		k.leistbar = s.budget >= preis and not voll
+		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])
+		if k.animiert():
+			k.queue_redraw()
 	start.disabled = phase != BAU or (s.tutorial != null and s.tutorial.sperrt_start())   # 25.11. (N4): Start nur im Schritt „Welle starten“
 	start.leuchtet = phase == BAU
 	start.visible = not bool(s.get("brakk_modus"))   # 1.12. (Block C1): Brakk-Modus – Countdown und [Enter] starten die Welle
@@ -668,6 +820,10 @@ func _aktualisiere_tipps() -> void:
 			_tipp_oben_titel = tr(str(b.get_meta("titel", "")))
 			_tipp_oben_text = tr(str(b.get_meta("tipp", "")))
 			_tipp_oben_x = b.position.x + b.size.x / 2.0
+	if _welle.visible and not _akte_stand.is_empty() and _welle.get_global_rect().has_point(_welle.get_global_mouse_position()):
+		_tipp_oben_titel = tr("Eliten und Bosse")   # 9.12. abends: statt der zweiten Insel
+		_tipp_oben_text = _welle_tipp()
+		_tipp_oben_x = -1.0
 	if _status.visible and not _angreifer and _status.get_global_rect().has_point(_status.get_global_mouse_position()):
 		_tipp_oben_titel = tr("Zinsen am Rundenende")   # 9.12. (Paul): erklären, woher die Zahl kommt
 		_tipp_oben_text = spiel.zins_erklaerung()
@@ -773,18 +929,14 @@ func _ordne_an() -> void:
 			zeile2 += 16.0 + Stil.breite("×%d" % g[1], Stil.NORMAL) + 6.0
 		if _welle_zusatz != "":
 			zeile2 += Stil.breite(_welle_zusatz, Stil.KLEIN) + 4.0
-	var ww := ceilf(maxf(Stil.breite(_runde_text, Stil.NORMAL), zeile2) + 16.0)
-	_welle.size = Vector2(ww, 36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0)
+	var zeile1 := Stil.breite(_runde_text, Stil.NORMAL) + (_marke_breite() + 8.0 if _welle_marke != "" else 0.0)
+	_akte_stand = spiel.elitewellen.leiste() if _welle.visible else {}
+	var leiste_b := _leiste_breite()
+	var ww := ceilf(maxf(maxf(zeile1, zeile2), leiste_b) + 16.0)
+	_welle.size = Vector2(ww, (36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0) + (8.0 if leiste_b > 0.0 else 0.0))
 	_welle.position = Vector2(roundf((BREITE - ww) / 2.0), RAND)
 	_neu.position = Vector2(_welle.position.x + ww + 5.0, RAND + 2.0)
-	# 9.12. (Elitewellen): Rundenleiste unter der Welleninsel
-	_akte_stand = spiel.elitewellen.leiste() if _welle.visible else {}
-	_akte.visible = not _akte_stand.is_empty()
-	if _akte.visible:
-		var runden := int(_akte_stand["runden"])
-		var aw := runden * AKTE_STRICH + 12.0
-		_akte.size = Vector2(aw, 12.0 if _akte_klein else 25.0)
-		_akte.position = Vector2(roundf((BREITE - aw) / 2.0), _welle.position.y + _welle.size.y + 3.0)
+	_akte.visible = false   # 9.12. abends (Paul): keine zweite Insel mehr – die Rundenleiste steckt unten in der Welleninsel
 	# 25.11.: Phantom-Gegner rechts neben Leben/Budget; wird es dort eng, unter die Zeile „Gegnerweg“
 	if _gegenueber.visible:
 		var gb := ceilf(maxf(38.0, Stil.breite(str(_gegenueber_info["name"]), Stil.KLEIN) + 14.0))
@@ -811,7 +963,7 @@ func _ordne_an() -> void:
 	var f := _kachel_faktor
 	var reihe := n * KACHEL_B * f + (n - 1) * KACHEL_ABSTAND
 	var kw := reihe + 2.0 * SCHULTER
-	var kh := 50.0 + roundf(KACHEL_H * (f - 1.0))
+	var kh := 54.0 + roundf(KACHEL_H * (f - 1.0))   # 10.12.: 4 höher – Kacheln stoßen nicht mehr an die Kante oben
 	var kx := roundf((BREITE - kw) / 2.0)
 	if f > 1.0:
 		kx = minf(kx, tempo.position.x - 4.0 - kw)   # 18.11.: breite Touch-Leiste rückt links neben Tempo und Start
@@ -825,10 +977,10 @@ func _ordne_an() -> void:
 	var i := 0
 	for eintrag: Array in KACHELN:
 		var k: Kachel = kacheln[eintrag[0]]
-		k.position = Vector2(SCHULTER + i * (KACHEL_B * f + KACHEL_ABSTAND), 8.0)
+		k.position = Vector2(SCHULTER + i * (KACHEL_B * f + KACHEL_ABSTAND), 12.0)
 		i += 1
 	for k: Kachel in wunsch_kacheln:
-		k.position = Vector2(SCHULTER + i * (KACHEL_B * f + KACHEL_ABSTAND), 8.0)
+		k.position = Vector2(SCHULTER + i * (KACHEL_B * f + KACHEL_ABSTAND), 12.0)
 		i += 1
 
 	# Tafel über der Konsole
@@ -1309,7 +1461,13 @@ func _male_welle(ci: Control) -> void:
 	_insel(ci)
 	if ci.size.y > 24.0:   # kupferne Linie: darunter geht es um die Gegner
 		ci.draw_rect(Rect2(Vector2(12, 17), Vector2(ci.size.x - 24.0, 1)), Color(Stil.KUPFER, 0.55))
-	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 10.0), _runde_text, Stil.NORMAL, Color.WHITE)
+	var kopf_b := Stil.breite(_runde_text, Stil.NORMAL) + (_marke_breite() + 8.0 if _welle_marke != "" else 0.0)
+	var tx := roundf((ci.size.x - kopf_b) / 2.0)
+	Stil.schreibe(ci, Vector2(tx, 10.0), _runde_text, Stil.NORMAL, Color.WHITE)
+	if _welle_marke != "":
+		_male_marke(ci, Vector2(tx + Stil.breite(_runde_text, Stil.NORMAL) + 8.0, 3.0))
+	if not _akte_stand.is_empty():
+		_male_leiste(ci, Vector2(roundf((ci.size.x - _leiste_breite()) / 2.0), ci.size.y - 8.0))
 	var y := 26.0
 	if _welle_zeile != "":
 		var zb := Stil.breite(_welle_zusatz, Stil.KLEIN) + 8.0 if _welle_zusatz != "" else 0.0   # 25.11.: Patt-Countdown
@@ -1332,6 +1490,83 @@ func _male_welle(ci: Control) -> void:
 
 
 const AKTE_STRICH := 9.0   # 9.12.: Breite je Runde in der Rundenleiste (UI-Pixel)
+const LEISTE_STRICH := 6.0  # 9.12. abends: je Runde in der schmalen Leiste unten in der Welleninsel
+const LEISTE_LUECKE := 3.0  # zusätzlicher Abstand zwischen zwei Akten
+
+
+## 9.12. abends (Paul: „doppelte Aneinanderreihung nimmt zu viel Platz ein“): Rundenleiste als eine schmale Zeile unten in
+## der Welleninsel – ein Strich je Runde, Boss-Runden rot mit Goldpunkt, die aktuelle hell und höher, zwischen Akten eine
+## kleine Lücke. Die Akte selbst zeigt der Tipp beim Drüberfahren (_welle_tipp).
+func _leiste_breite() -> float:
+	if _akte_stand.is_empty():
+		return 0.0
+	return int(_akte_stand["runden"]) * LEISTE_STRICH + (_akte_stand["akte"] as Array).size() * LEISTE_LUECKE
+
+
+func _leiste_x(r: int) -> float:
+	var x := (r - 1) * LEISTE_STRICH
+	for a: Dictionary in _akte_stand["akte"]:
+		if r >= int(a["start"]):
+			x += LEISTE_LUECKE
+	return x
+
+
+func _male_leiste(ci: Control, o: Vector2) -> void:
+	var runden := int(_akte_stand["runden"])
+	var jetzt := int(_akte_stand["aktuell"])
+	var bosse: Array = _akte_stand["bosse"]
+	var im_akt := {}
+	for a: Dictionary in _akte_stand["akte"]:
+		for r in range(int(a["start"]), int(a["start"]) + int(a["laenge"])):
+			im_akt[r] = true
+	for r in range(1, runden + 1):
+		var x := o.x + _leiste_x(r)
+		var boss: bool = bosse.has(r)
+		var f := Color(Stil.HOLO_TEXT, 0.22 if not im_akt.has(r) else 0.4)
+		if r < jetzt:
+			f = Color(Stil.HOLO_TEXT, 0.55)
+		if im_akt.has(r) and r >= jetzt:
+			f = Color(Stil.KUPFER, 0.75)
+		if boss:
+			f = Color(1.0, 0.35, 0.42, 0.45 if r < jetzt else 1.0)
+		if r == jetzt:
+			f = Color.WHITE
+		var h := 4.0 if r == jetzt else 2.0
+		ci.draw_rect(Rect2(x + 1.0, o.y + 3.0 - h, LEISTE_STRICH - 2.0, h), f)
+		if boss and r >= jetzt:
+			ci.draw_rect(Rect2(x + LEISTE_STRICH / 2.0 - 1.0, o.y - 2.0, 2.0, 2.0), Color("ffb347"))
+
+
+func _marke_breite() -> float:
+	return Stil.breite(tr(_welle_marke), Stil.KLEIN) + 10.0 + (14.0 if _welle_marke_typ != "" else 0.0)
+
+
+## Marke „ELITE“ (orange) oder „BOSS“ (rot) mit kleinem Gegnerbild.
+func _male_marke(ci: Control, p: Vector2) -> void:
+	var farbe := Color("ff4d6d") if _welle_marke == "BOSS" else Color("ff8a3a")
+	var r := Rect2(p, Vector2(_marke_breite(), 13.0))
+	var puls := 0.55 + 0.25 * sin(_jetzt() * 4.0)
+	ci.draw_rect(r, Color(farbe, 0.18))
+	ci.draw_rect(r, Color(farbe, puls), false, 1.0)
+	var x := r.position.x + 5.0
+	if _welle_marke_typ != "":
+		_gegner_bild(ci, _welle_marke_typ, Rect2(Vector2(x - 1.0, r.position.y), Vector2(13, 13)))
+		x += 14.0
+	Stil.schreibe(ci, Vector2(x, r.get_center().y), tr(_welle_marke), Stil.KLEIN, farbe.lightened(0.2))
+
+
+## Tipp beim Drüberfahren: welche Eliten in welchen Runden (nur aufgedeckte, künftige als „?“).
+func _welle_tipp() -> String:
+	if _akte_stand.is_empty():
+		return ""
+	var zeilen: Array = []
+	for a: Dictionary in _akte_stand["akte"]:
+		var von := int(a["start"])
+		var bis := von + int(a["laenge"]) - 1
+		var typ := str(a["typ"])
+		var wer := tr("noch unbekannt") if typ == "" else tr(str(Werte.GEGNER[typ].get("name", typ))) if Werte.GEGNER.has(typ) else typ
+		zeilen.append(tr("Runde %d–%d: Eliten – %s, Boss in Runde %d") % [von, bis, wer, bis] if (_akte_stand["bosse"] as Array).has(bis) else tr("Runde %d–%d: Eliten – %s") % [von, bis, wer])
+	return "\n".join(zeilen)
 
 ## 9.12. (Elitewellen, E-UI): Rundenleiste – ein Strich je Runde (vergangen gedimmt, aktuell hell), Boss-Runden mit
 ## Krone, darunter je Akt eine Klammer mit dem Gegnerbild (nur aufgedeckte Akte; künftige „?“). Klick klappt ein.
@@ -1449,29 +1684,92 @@ func _male_konsole(ci: Control) -> void:
 	# Sockel mit schrägen Schultern, der aus dem unteren Bildrand wächst
 	var aussen := PackedVector2Array([Vector2(0, h), Vector2(14, 16), Vector2(36, 4), Vector2(w - 36, 4), Vector2(w - 14, 16), Vector2(w, h)])
 	var innen := PackedVector2Array([Vector2(3, h), Vector2(16, 17), Vector2(37, 6), Vector2(w - 37, 6), Vector2(w - 16, 17), Vector2(w - 3, h)])
+	# 9.12. abends (Paul: „Farbe gut, aber zu wenig, billig, effektlos“): Material, Tiefe, Licht und Zustände
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(-2, h), Vector2(13, 14), Vector2(35, 2), Vector2(w - 35, 2), Vector2(w - 13, 14), Vector2(w + 2, h)]), Color(0, 0, 0, 0.35))   # weicher Schatten nach außen
 	ci.draw_colored_polygon(aussen, Stil.RAHMEN)
-	ci.draw_colored_polygon(innen, Stil.METALL_DUNKEL)
-	# Leuchtlinie oben (im Kampf gedimmt)
-	var licht := Stil.LEUCHT if _bauphase else Stil.LEUCHT.darkened(0.6)
-	if entwurf == "b":
-		_male_lauflicht(ci, w, t)
+	if _metall != null:   # gebürstetes Metall (PixelLab-Textur, gekachelt)
+		var uv := PackedVector2Array()
+		for q: Vector2 in innen:
+			uv.append(q / _metall.get_size())
+		ci.draw_colored_polygon(innen, Color.WHITE, uv, _metall)
 	else:
-		ci.draw_rect(Rect2(Vector2(40, 6), Vector2(w - 80, 1)), licht)
-	# Nieten an den Schultern
-	for p: Vector2 in [Vector2(9, h - 6), Vector2(w - 10, h - 6)]:
-		ci.draw_rect(Rect2(p, Vector2(1, 1)), Stil.RAHMEN_HELL)
+		ci.draw_colored_polygon(innen, Stil.METALL_DUNKEL)
+	# Fase: Lichtkante oben, Schattenkante an den Schultern
+	ci.draw_line(Vector2(37, 6), Vector2(w - 37, 6), Color(Stil.RAHMEN_HELL, 0.9), 1.0)
+	ci.draw_line(Vector2(16, 17), Vector2(37, 6), Color(Stil.RAHMEN_HELL, 0.55), 1.0)
+	ci.draw_line(Vector2(w - 37, 6), Vector2(w - 16, 17), Color(0, 0, 0, 0.45), 1.0)
+	ci.draw_rect(Rect2(Vector2(38, 7), Vector2(w - 76, 1)), Color(0, 0, 0, 0.35))
+	_male_wanne(ci)
+	# Leuchtlinie oben: Energieleitung mit wanderndem Lichtpuls (im Kampf gedimmt, beim Wellenstart rasen drei Pulse)
+	_male_lauflicht(ci, w, t)
+	# Nieten (runder Kopf, `_niete`) an Schultern und Ecken
+	for p: Vector2 in [Vector2(8, h - 7), Vector2(w - 10, h - 7), Vector2(40, 9), Vector2(w - 42, 9), Vector2(19, h - 7)]:
+		_niete(ci, p)
+	# rechte Schulter: Lüftungsgitter (PixelLab) und Statuslampe – grün in der Bauphase, rot pulsierend im Kampf
+	if _gitter != null:
+		Stil.bild(ci, _gitter, Vector2(w - 25, h - 10), 2)
+	var lampe := Vector2(w - 28, h - 28)
+	var an := Color("8fa858") if _bauphase else Color("d0503a")
+	var puls := 0.85 + 0.15 * sin(t * 1.5) if _bauphase else 0.5 + 0.5 * absf(sin(t * 3.0))
+	ci.draw_circle(lampe, 9.0, Color(an, 0.10 * puls))   # Schein auf dem Metall
+	ci.draw_circle(lampe, 7.0, Color(an, 0.12 * puls))
+	var lampe_bild := _lampe_gruen if _bauphase else _lampe_rot
+	if lampe_bild != null:
+		Stil.bild(ci, lampe_bild, lampe, 2, Color(1, 1, 1).lerp(Color(0.6, 0.6, 0.65), 1.0 - puls))
+	else:
+		ci.draw_circle(lampe, 2.0, Stil.METALL_TIEF)
+		ci.draw_circle(lampe, 1.5, Color(an, puls))
 	if entwurf == "a":
-		_male_monitor(ci, Rect2(Vector2(13, 15), Vector2(28, 26)), t)
+		_male_monitor(ci, Rect2(Vector2(13, 18), Vector2(28, 26)), t)
 	else:
 		_male_kabel(ci, w, h, t)
+
+
+## 9.12. abends: Nietkopf 4×4 – runde Ecken, Glanz oben links, Schatten unten rechts (zu klein für PixelLab, das erst ab 16 px malt).
+func _niete(ci: Control, p: Vector2) -> void:
+	ci.draw_rect(Rect2(p + Vector2(1, 0), Vector2(2, 4)), Color("4e6571"))
+	ci.draw_rect(Rect2(p + Vector2(0, 1), Vector2(4, 2)), Color("4e6571"))
+	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(1, 1)), Color("b8c0c6"))   # Glanz
+	ci.draw_rect(Rect2(p + Vector2(2, 1), Vector2(1, 1)), Color("8a949f"))
+	ci.draw_rect(Rect2(p + Vector2(1, 2), Vector2(1, 1)), Color("8a949f"))
+	ci.draw_rect(Rect2(p + Vector2(3, 2), Vector2(1, 1)), Color("333e48"))   # Schatten
+	ci.draw_rect(Rect2(p + Vector2(1, 3), Vector2(2, 1)), Color("333e48"))
+	ci.draw_rect(Rect2(p + Vector2(1, 4), Vector2(2, 1)), Color(0, 0, 0, 0.4))
+
+
+## 9.12. abends: dunkle, eingelassene Wanne hinter den Kacheln – die Kacheln sitzen darin, statt auf der Fläche zu kleben.
+func _male_wanne(ci: Control) -> void:
+	var r := Rect2()
+	for k: Kachel in kacheln.values() + wunsch_kacheln:
+		if not k.visible:
+			continue
+		var kr := Rect2(k.position + Vector2(0, -1.0), Vector2(k.size.x, 42.0) * k.scale)   # Kacheln sind Kinder der Konsole
+		r = kr if r.size.x <= 0.0 else r.merge(kr)
+	if r.size.x <= 0.0:
+		return
+	r = r.grow_individual(4.0, 1.0, 4.0, 2.0)
+	if _metall != null:   # gleiches gebürstetes Metall wie die Schultern, nur tiefer und dunkler (Paul: auch die Fläche unter den Kacheln)
+		ci.draw_texture_rect(_metall, r, true, Color(0.62, 0.64, 0.72))
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), Color(0, 0, 0, 0.25))   # oben tiefer im Schatten
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color(0, 0, 0, 0.25))
+	else:
+		ci.draw_rect(r, Color(Stil.METALL_TIEF, 0.85))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(0, 0, 0, 0.6))                       # Innenschatten oben
+	ci.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(1, r.size.y - 1)), Color(0, 0, 0, 0.35))
+	ci.draw_rect(Rect2(Vector2(r.position.x, r.end.y - 1.0), Vector2(r.size.x, 1)), Color(Stil.RAHMEN, 0.7))   # Lichtkante unten
+	ci.draw_rect(Rect2(Vector2(r.end.x - 1.0, r.position.y + 1.0), Vector2(1, r.size.y - 1)), Color(Stil.RAHMEN, 0.4))
 
 
 ## Entwurf a: kleiner Bildschirm auf der linken Schulter – zeigt das Bauwerk unter der Maus bzw. das gewählte, sonst Radar.
 var _monitor_typ := Karte.FREI
 
 func _male_monitor(ci: Control, r: Rect2, t: float) -> void:
-	ci.draw_rect(r, Stil.RAHMEN)
 	var schirm := r.grow(-2.0)
+	if _monitor_rahmen != null:   # PixelLab-Rahmen (27×27, Bildschirm 17×17 ab 5/5) – Inhalt darunter, Rahmen obendrauf
+		r = Rect2(r.position + Vector2(0, -1), _monitor_rahmen.get_size())
+		schirm = Rect2(r.position + Vector2(5, 5), Vector2(17, 17))
+	else:
+		ci.draw_rect(r, Stil.RAHMEN)
 	ci.draw_rect(schirm, Color("0b1a20"))
 	var m := schirm.get_center()
 	if kacheln.has(_monitor_typ) and (kacheln[_monitor_typ] as Kachel).bild != null:
@@ -1479,27 +1777,41 @@ func _male_monitor(ci: Control, r: Rect2, t: float) -> void:
 		Stil.bild(ci, (kacheln[_monitor_typ] as Kachel).bild, m, 2, Color(0.8 * flimmern, 1.05 * flimmern, 1.1 * flimmern))
 	else:
 		# Radar: Kreis, umlaufender Strahl, ein paar Punkte (im Kampf schneller)
-		var rad := 9.0
+		var rad := minf(9.0, schirm.size.x / 2.0 - 1.0)
 		ci.draw_arc(m, rad, 0.0, TAU, 24, Stil.LEUCHT.darkened(0.55), 1.0)
 		ci.draw_arc(m, rad * 0.5, 0.0, TAU, 16, Stil.LEUCHT.darkened(0.7), 1.0)
 		var winkel := t * (2.0 if _bauphase else 4.5)
-		ci.draw_line(m, m + Vector2(cos(winkel), sin(winkel)) * rad, Stil.LEUCHT, 1.0)
-		for i in 3:
-			var a := float(i) * 2.1 + 0.6
+		for j in 7:   # 9.12. abends: Nachleuchten hinter dem Strahl
+			var wj := winkel - j * 0.12
+			ci.draw_line(m, m + Vector2(cos(wj), sin(wj)) * rad, Color(Stil.LEUCHT, 0.55 * (1.0 - j / 7.0) if j > 0 else 1.0), 1.0)
+		# Punkte: so viele wie Gegnergruppen der (nächsten) Welle, sie leuchten auf, wenn der Strahl sie streift
+		var punkte := clampi(_gruppen.size() * 2, 3, 9)
+		for i in punkte:
+			var a := float(i) * 2.399 + 0.6
 			var hell := clampf(1.0 - fposmod(winkel - a, TAU) / 2.5, 0.0, 1.0)
-			ci.draw_rect(Rect2(m + Vector2(cos(a), sin(a)) * rad * (0.4 + i * 0.2) - Vector2(0.5, 0.5), Vector2(1, 1)), Color(Stil.KUPFER, hell))
+			var q := m + Vector2(cos(a), sin(a)) * rad * (0.3 + fmod(i * 0.37, 0.65))
+			ci.draw_rect(Rect2(q - Vector2(0.5, 0.5), Vector2(1, 1)), Color(Stil.KUPFER, 0.15 + hell * 0.85))
+			if hell > 0.8:
+				ci.draw_rect(Rect2(q - Vector2(1.5, 1.5), Vector2(3, 3)), Color(Stil.KUPFER, 0.25))
 	# Abtastlinien
 	var y := schirm.position.y
 	while y < schirm.end.y:
 		ci.draw_rect(Rect2(Vector2(schirm.position.x, y), Vector2(schirm.size.x, 0.5)), Color(0, 0, 0, 0.35))
 		y += 1.5
+	# 9.12. abends: Glas – schräger Reflex oben links, Lichtkante am Rahmen
+	ci.draw_colored_polygon(PackedVector2Array([schirm.position, schirm.position + Vector2(9, 0), schirm.position + Vector2(0, 7)]), Color(1, 1, 1, 0.08))
+	ci.draw_line(schirm.position + Vector2(11, 0), schirm.position + Vector2(0, 10), Color(1, 1, 1, 0.07), 1.0)
+	if _monitor_rahmen != null:
+		ci.draw_texture(_monitor_rahmen, r.position)
+	else:
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(Stil.RAHMEN_HELL, 0.8))
 
 
 ## Entwurf b: Lichtpuls läuft über die Leuchtleiste; beim Wellenstart rasen drei Pulse zum Start-Emblem.
 func _male_lauflicht(ci: Control, w: float, t: float) -> void:
 	var x0 := 40.0
 	var lang := w - 80.0
-	ci.draw_rect(Rect2(Vector2(x0, 6), Vector2(lang, 1)), Stil.LEUCHT.darkened(0.55 if _bauphase else 0.75))
+	ci.draw_rect(Rect2(Vector2(x0, 6), Vector2(lang, 1)), Stil.LEUCHT.darkened(0.2 if _bauphase else 0.65))   # 9.12. abends: Leitung wieder kräftig, der Puls läuft heller darüber
 	var start_puls := t - _kampf_seit < 1.6
 	var pulse: Array = []
 	if start_puls:
@@ -1509,9 +1821,10 @@ func _male_lauflicht(ci: Control, w: float, t: float) -> void:
 		pulse.append(fmod(t / 2.6, 1.0))
 	for f: float in pulse:
 		var x := x0 + f * lang
-		for k in 6:
-			var hell := 1.0 - k / 6.0
-			ci.draw_rect(Rect2(Vector2(x - k * 2.0, 6), Vector2(2, 1)), Color(Stil.LEUCHT.lightened(0.3), hell))
+		ci.draw_rect(Rect2(Vector2(x - 14.0, 5), Vector2(16, 3)), Color(Stil.LEUCHT, 0.18))   # Schein
+		for k in 8:
+			var hell := 1.0 - k / 8.0
+			ci.draw_rect(Rect2(Vector2(x - k * 2.0, 6), Vector2(2, 1)), Color(Stil.LEUCHT.lightened(0.6), hell))
 
 
 ## Entwurf b: zwei Kabel von der rechten Schulter am Boden entlang zum Start-Emblem, mit wanderndem Lichtpunkt.
@@ -1575,6 +1888,11 @@ func _male_start(ci: Control) -> void:
 			var puls := 0.92 + 0.08 * sin(_jetzt() * 3.0)
 			if (ci as Emblem).is_hovered():
 				puls = 1.15
+			if _bauphase:   # 9.12. abends: in der Bauphase atmet ein Leuchtring nach außen – „hier geht's los“
+				var k := fmod(_jetzt() / 1.8, 1.0)
+				var rad := minf(ci.size.x, ci.size.y) * 0.5
+				ci.draw_arc(m, rad * (0.78 + k * 0.32), 0.0, TAU, 8, Color(Stil.LEUCHT, 0.5 * (1.0 - k)), 2.0)
+				ci.draw_arc(m, rad * 0.9, 0.0, TAU, 8, Color(Stil.LEUCHT, 0.08 + 0.06 * sin(_jetzt() * 3.0)), 4.0)
 			Stil.bild(ci, _start_bild, m, 3, Color(puls, puls, puls))
 		else:
 			Stil.bild(ci, _start_laeuft if _start_laeuft != null else _start_bild, m, 3, Color(1, 1, 1) if _start_laeuft != null else Color(0.45, 0.45, 0.5))

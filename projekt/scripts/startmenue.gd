@@ -288,7 +288,7 @@ func _baue() -> void:
 			if Profil.rogue_frei():
 				_eintraege.insert(2, ["Hangar", _hangar_oeffnen, tr("Deine Jäger aus Befehl 24"), KUPFER_HELL])   # 25.11. (Paul): statt der Liste „Meistgesuchte“; 02.12. (N7): gehört zu Befehl 24 (eingerückt, gleiche Farbe)
 			if BrakkBossarena.frei():
-				_eintraege.insert(_eintraege.size() - 1, ["Bossarena", _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
+				_eintraege.insert(_eintraege.size() - 1, ["Boss-Arena (Beta-Test)", _zeige.bind("bossarena"), tr("Testmodus: ein Boss, direkt im Kampfplatz"), Stil.TEXT])   # G2 (27.11., Paul): nur mit Entwicklercode
 		"bossarena":
 			_eintraege = BrakkBossarena.menue(_baue, _bossarena_los, _zeige.bind("brakk"))   # G2: Inhalt in brakk_bossarena.gd
 		"rogue":
@@ -611,7 +611,7 @@ func _anfuehrer_gewaehlt(id: String) -> void:
 		_meldung = "%s: Am Handy noch nicht spielbar." % Anfuehrer.name(id)   # 20.11.
 		return
 	if not _af_frei(id):
-		_meldung = "%s ist noch gesperrt – %s." % [Anfuehrer.name(id), Anfuehrer.freischalt_text(id)]
+		_meldung = tr("Dieser Held ist noch gesperrt") + " – %s." % Anfuehrer.freischalt_text(id)   # 9.12.: ohne Namen
 		return
 	Werte.setze_anfuehrer(id)
 	Profil.setze_einstellung("anfuehrer_ego" if _af_ego else "anfuehrer", id)
@@ -647,8 +647,15 @@ func _male_anfuehrer(ci: Control) -> void:
 		_male_af_kachel(ci, i, _af_liste()[i])
 	var zr := AF_ZURUECK
 	var an := _wahl == _af_liste().size()
-	Stil.platte(ci, zr, 3.0, Color(LICHT, 0.12) if an else Color(0.05, 0.06, 0.09, 0.85), LICHT if an else Stil.RAHMEN)
-	Stil.schreibe_mittig(ci, zr.get_center(), "Zurück", Stil.NORMAL, Color.WHITE if an else Stil.TEXT_BLASS)
+	if _alt:
+		Stil.platte(ci, zr, 3.0, Color(LICHT, 0.12) if an else Color(0.05, 0.06, 0.09, 0.85), LICHT if an else Stil.RAHMEN)
+	else:   # 9.12.: Holo-Knopf wie „Verstanden“
+		ci.draw_colored_polygon(Stil.holo_umriss(zr, 4.0), Color(0.04, 0.02, 0.1, 0.7))
+		Stil.holo_feld(ci, zr, an)
+		Stil.holo_doppelkante(ci, zr, HOLO_TEXT, 0.9 if an else 0.4)
+	Stil.holo = not _alt
+	Stil.schreibe_mittig(ci, zr.get_center(), tr("Zurück"), Stil.NORMAL, Color.WHITE if an else Color(HOLO_TEXT, 0.75))
+	Stil.holo = false
 	if _meldung != "":
 		Stil.absatz(ci, Vector2(144, 318), _meldung, 476.0, Stil.KLEIN, Stil.WARN)
 
@@ -687,11 +694,12 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 	for ecke: Vector2 in [Vector2(5, 5), Vector2(p.size.x - 7, 5), Vector2(5, p.size.y - 7), Vector2(p.size.x - 7, p.size.y - 7)]:
 		ci.draw_rect(Rect2(p.position + ecke, Vector2(2, 2)), Stil.RAHMEN_HELL)
 	# 20.11. (Paul): echtes Porträt, wo es eins gibt (Brakk) – 32er-Bild dreifach auf dem Schirm, die Initiale sonst
-	var portraet: Texture2D = Anfuehrer.portraet(id)
+	# 9.12. (Paul): gesperrt – verschlüsseltes Porträt (Anfuehrer.verdeckt), Name und Werte verborgen, nur das Thema
+	var portraet: Texture2D = Anfuehrer.portraet(id) if frei else Anfuehrer.verdeckt(id)
 	if portraet != null:
 		var ps := Vector2(48, 48)
-		ci.draw_rect(Rect2(p.position + Vector2(4, 4), p.size - Vector2(8, 8)), Color(farbe, 0.16))
-		ci.draw_texture_rect(portraet, Rect2((p.get_center() - ps / 2.0).round(), ps), false, Color.WHITE if frei else Color(0.25, 0.27, 0.32))
+		ci.draw_rect(Rect2(p.position + Vector2(4, 4), p.size - Vector2(8, 8)), Color(farbe, 0.16) if frei else Color(HOLO, 0.12))
+		ci.draw_texture_rect(portraet, Rect2((p.get_center() - ps / 2.0).round(), ps), false)
 		if an and frei:
 			ci.draw_rect(Rect2(p.position + Vector2(2, 2), p.size - Vector2(4, 4)), farbe, false, 1.0)
 		if not frei:
@@ -704,15 +712,22 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		Stil.schreibe_mittig(ci, p.get_center() + Vector2(0, 1), "?", 28, Stil.TEXT)
 	var y := p.end.y + (10.0 if _alt else 13.0)
 	Stil.holo = not _alt   # 2.12. (Block K7)
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper(), Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), str(a["name"]).to_upper() if frei else "? ? ?", Stil.NORMAL if _alt else Stil.GROSS, farbe if frei else Stil.TEXT_BLASS)
 	Stil.holo = false
 	y += 10.0 if _alt else 15.0
 	if _af_handy_gesperrt(id):
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), "Am Handy noch nicht spielbar", Stil.KLEIN, Stil.WARN)   # 20.11.
 		y += 10.0
 	elif not frei:
-		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), Anfuehrer.freischalt_text(id), Stil.KLEIN, Stil.GOLD)
-		y += 10.0
+		# 9.12. (Paul): nur das grobe Thema – Wesen und Spielstil –, die ganze Karte ist von einem Holo-Schloss abgeriegelt
+		y += 8.0
+		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), tr("THEMA"), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
+		y += 4.0
+		for zeile: String in _zeilen_mittig(Anfuehrer.thema(id), weite):
+			y += 10.0
+			Stil.schreibe_mittig(ci, Vector2(r.get_center().x, y), zeile, Stil.NORMAL, HOLO_TEXT)
+		_male_holo_schloss(ci, r, Vector2(r.get_center().x, maxf(y + 46.0, r.end.y - 70.0)), Anfuehrer.freischalt_text(id), i)
+		return
 	if _af_ego:
 		# 20.11.: vor dem Brakk-Mode – drei Zeilen Kit aus Werte.ANFUEHRER_EGO statt Perks und Nachteilen
 		Stil.schreibe(ci, Vector2(x, y + 3.0), "KIT", Stil.KLEIN, LICHT)
@@ -732,6 +747,80 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		y = _af_absatz(ci, x, y, "– " + t, weite, Stil.TEXT_BLASS)
 	if not bool(a["rangliste"]):
 		Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 9.0), "Ohne Rangliste und Phantome", Stil.KLEIN, KUPFER_HELL)
+
+
+## 9.12. (Paul: „die ganze Holokarte abgeriegelt, von einem Holo-Schloss umhüllt“): Sperrfeld über der Kachel – ein
+## pulsierendes Punktgitter in Gold, eine goldene Hülle um den Umriss, zwei Sperrbänder mit Schrägstrichen und mittig ein
+## Schloss in einem Sechseck, um das zwei Ringbögen kreisen. Darunter der Erfolg, der das Schloss öffnet.
+func _male_holo_schloss(ci: Control, r: Rect2, mitte: Vector2, bedingung: String, nr: int) -> void:
+	var gold := Stil.GOLD
+	var puls := 0.5 + 0.5 * sin(_echt * 2.2 + nr * 1.3)
+	var u := Stil.holo_umriss(r, 12.0)
+	ci.draw_colored_polygon(u, Color(0.06, 0.03, 0.0, 0.16))
+	# Punktgitter (versetzte Reihen = Wabenmuster), innerhalb der Schrägen
+	var yy := r.position.y + 6.0
+	var reihe := 0
+	while yy < r.end.y - 4.0:
+		var xx := r.position.x + 5.0 + (4.0 if reihe % 2 == 1 else 0.0)
+		while xx < r.end.x - 4.0:
+			var innen := (xx - r.position.x) + (yy - r.position.y) > 12.0 and (r.end.x - xx) + (r.end.y - yy) > 12.0
+			if innen:
+				var welle := 0.5 + 0.5 * sin(_echt * 3.0 - (yy - r.position.y) * 0.06 + nr)
+				ci.draw_rect(Rect2(xx, yy, 1.0, 1.0), Color(gold, 0.10 + 0.16 * welle))
+			xx += 8.0
+		yy += 7.0
+		reihe += 1
+	# goldene Hülle um den Umriss
+	var k := u.duplicate()
+	k.append(u[0])
+	ci.draw_polyline(k, Color(gold, 0.35 + 0.3 * puls), 1.0)
+	var g := PackedVector2Array()
+	for q: Vector2 in u:
+		g.append(q + (q - r.get_center()).sign() * 2.0)
+	g.append(g[0])
+	ci.draw_polyline(g, Color(gold, 0.12 + 0.1 * puls), 1.0)
+	# zwei Sperrbänder quer über die Kachel
+	for by: float in [mitte.y - 22.0, mitte.y + 16.0]:
+		var band := Rect2(r.position.x + 3.0, by, r.size.x - 6.0, 5.0)
+		ci.draw_rect(band, Color(0.08, 0.05, 0.0, 0.55))
+		var sx := band.position.x + fposmod(_echt * 10.0, 8.0) - 8.0
+		while sx < band.end.x:
+			var a := maxf(sx, band.position.x)
+			var b := minf(sx + 4.0, band.end.x)
+			if b > a:
+				ci.draw_line(Vector2(a, band.end.y), Vector2(minf(a + 4.0, band.end.x), band.position.y), Color(gold, 0.55), 1.0)
+			sx += 8.0
+		ci.draw_rect(Rect2(band.position.x, band.position.y, band.size.x, 1.0), Color(gold, 0.7))
+		ci.draw_rect(Rect2(band.position.x, band.end.y - 1.0, band.size.x, 1.0), Color(gold, 0.7))
+	# Schloss im Sechseck, zwei kreisende Ringbögen
+	var hx := Stil.sechseck(mitte, 34.0, 30.0)
+	ci.draw_colored_polygon(hx, Color(0.07, 0.04, 0.0, 0.92))
+	var hk := hx.duplicate()
+	hk.append(hx[0])
+	ci.draw_polyline(hk, Color(gold, 0.85), 1.0)
+	var w := _echt * 1.6 + nr
+	ci.draw_arc(mitte, 22.0, w, w + 1.6, 16, Color(gold, 0.55 + 0.3 * puls), 1.0)
+	ci.draw_arc(mitte, 22.0, w + PI, w + PI + 1.6, 16, Color(gold, 0.55 + 0.3 * puls), 1.0)
+	ci.draw_arc(mitte, 25.0, -w * 0.7, -w * 0.7 + 0.9, 12, Color(gold, 0.3), 1.0)
+	Stil.symbol(ci, "schloss", mitte, 2.0, gold.lightened(0.15 + 0.2 * puls))
+	# Erfolg darunter
+	Stil.schreibe_mittig(ci, Vector2(mitte.x, mitte.y + 32.0), bedingung, Stil.KLEIN, gold)
+
+
+## Text in Zeilen für mittige Schrift (NORMAL) umbrechen.
+func _zeilen_mittig(text: String, weite: float) -> Array[String]:
+	var zeilen: Array[String] = []
+	var z := ""
+	for wort: String in text.split(" "):
+		var neu := wort if z == "" else z + " " + wort
+		if Stil.breite(neu, Stil.NORMAL) > weite and z != "":
+			zeilen.append(z)
+			z = wort
+		else:
+			z = neu
+	if z != "":
+		zeilen.append(z)
+	return zeilen
 
 
 ## Absatz in einer Kachel; gibt das y darunter zurück.
@@ -789,24 +878,33 @@ func _tafel_zu() -> void:
 	Ton.spiele(self, "ui-fenster-zu")
 
 
+## 9.12. (Paul: an Spiel- und Art-Stil angleichen): Sperr- und Info-Tafel als Holo-Insel wie die übrigen Tafeln – Bild
+## in einem Holo-Feld mit Abtastzeilen (gesperrt leicht entsättigt), Titel in Brakk Holo, Bedingung als kupferne Pille
+## mit Schloss, „Verstanden“ als Holo-Knopf. Rütteln am Schloss wie bisher.
 func _male_tafel(ci: Control) -> void:
 	var d: Dictionary = SPERR_TAFEL[_tafel]
 	var t := _zeit - _tafel_ab
 	var wackeln := Vector2(roundf(sin(t * 70.0) * 4.0 * maxf(0.0, 1.0 - t / 0.35)), 0.0)   # Rütteln am Schloss
-	ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.03, 0.05, 0.7))
-	var r := Rect2(TAFEL_RECHT.position + wackeln, TAFEL_RECHT.size)
-	Stil.platte(ci, r, 6.0, Color(0.05, 0.06, 0.09, 0.96), Stil.RAHMEN)
-	ci.draw_rect(Rect2(r.position.x + 12.0, r.position.y + 3.0, 60.0, 1.0), LICHT)
-	# Bild links
-	var bild := Rect2(r.position + Vector2(12, 14), Vector2(96, 96))
-	ci.draw_rect(bild, Color(0.08, 0.1, 0.14))
 	var info := bool(d.get("info", false))
+	var auf := UiBewegung.auf(maxf(t, 0.0) * 1.5) if not info else 1.0
+	ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.01, 0.05, 0.62))
+	var r := Rect2(TAFEL_RECHT.position + wackeln, TAFEL_RECHT.size)
+	Stil.holo_insel(ci, r, _echt, maxf(auf, 0.3))
+	# Kopfzeile: Art der Tafel klein, rechts das Schloss
+	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 12.0), tr("INFO") if info else tr("GESPERRT"), Stil.KLEIN, Color(HOLO_TEXT, 0.55) if info else KUPFER_HELL)
+	if not info:
+		Stil.symbol(ci, "schloss", Vector2(r.end.x - 18.0, r.position.y + 12.0), 1.0, KUPFER_HELL)
+	# Bild links in einem Holo-Feld
+	var bild := Rect2(r.position + Vector2(14, 22), Vector2(88, 88))
+	Stil.holo_feld(ci, bild.grow(2.0), false)
+	ci.draw_rect(bild, Color(0.05, 0.03, 0.12, 0.9))
+	var grau := Color(0.72, 0.72, 0.8) if not info else Color.WHITE
 	if info:
-		Stil.symbol(ci, "raster", bild.get_center(), 3.0, LICHT)   # 26.11.: Platzhalter-Bild
+		Stil.symbol(ci, "raster", bild.get_center(), 3.0, HOLO_TEXT)   # 26.11.: Platzhalter-Bild
 	elif _tafel == "brakk":
 		var p: Texture2D = Anfuehrer.portraet("brakk")
 		if p != null:
-			ci.draw_texture_rect(p, bild, false)
+			ci.draw_texture_rect(p, bild, false, grau)
 	else:
 		var px := 8.0
 		var o := bild.position + (bild.size - Vector2(PHANTOM_BAU[0].length(), PHANTOM_BAU.size()) * px) / 2.0
@@ -819,23 +917,36 @@ func _male_tafel(ci: Control) -> void:
 				var zr := Rect2(o + Vector2(x, y) * px, Vector2(px - 1.0, px - 1.0))
 				ci.draw_rect(zr, Color(geist, 0.22 if c == "#" else 0.45))
 				ci.draw_rect(zr, Color(geist, 0.6), false, 1.0)
-	ci.draw_rect(bild, Stil.RAHMEN, false, 1.0)
+	var sy := bild.position.y + 1.0
+	while sy < bild.end.y:   # Abtastzeilen über dem Bild: es ist eine Übertragung
+		ci.draw_rect(Rect2(bild.position.x, sy, bild.size.x, 1.0), Color(0.04, 0.02, 0.1, 0.22))
+		sy += 3.0
+	var band := bild.position.y + fposmod(_echt * 30.0, bild.size.y)
+	ci.draw_rect(Rect2(bild.position.x, band, bild.size.x, 2.0), Color(HOLO_HELL, 0.12))
 	# Text rechts
-	var x := bild.end.x + 12.0
-	var weite := r.end.x - 12.0 - x
-	Stil.schreibe(ci, Vector2(x, r.position.y + 20.0), str(d["titel"]), Stil.GROSS, LICHT)
-	Stil.absatz(ci, Vector2(x, r.position.y + 34.0), str(d["text"]), weite, Stil.KLEIN, Stil.TEXT)
-	if not info:
-		Stil.symbol(ci, "schloss", Vector2(x + 4.0, r.position.y + 100.0), 1.0, KUPFER_HELL)
+	var x := bild.end.x + 14.0
+	var weite := r.end.x - 14.0 - x
+	var tw := Stil.titel(ci, Vector2(x, r.position.y + 30.0), str(d["titel"]), Stil.GROSS, Color.WHITE)
+	ci.draw_rect(Rect2(x, r.position.y + 38.0, minf(tw + 14.0, weite), 1.0), Color(HOLO_TEXT, 0.9))
+	ci.draw_rect(Rect2(x, r.position.y + 39.0, minf(tw + 14.0, weite), 2.0), Color(HOLO_HELL, 0.25))
+	Stil.absatz(ci, Vector2(x, r.position.y + 46.0), str(d["text"]), weite, Stil.KLEIN, Color(HOLO_TEXT, 0.85))
 	var bedingung := str(d["bedingung"])
 	if _tafel == "phantom" and int(Profil.stat("beste_runde")) > 0:
 		bedingung += "\nBisher: Runde %d von %d" % [mini(int(Profil.stat("beste_runde")), Werte.LETZTE_RUNDE), Werte.LETZTE_RUNDE]   # 23.11. (Einführung A)
-	Stil.absatz(ci, Vector2(x + 13.0, r.position.y + 96.0), bedingung, weite - 13.0, Stil.KLEIN, KUPFER_HELL)
+	if not info and bedingung != "":
+		var bh := Stil.absatz_groesse(bedingung, weite - 22.0, Stil.KLEIN).y + 8.0
+		var br := Rect2(x, bild.end.y - bh, weite, bh)
+		Stil.holo_pille(ci, br, KUPFER_HELL)
+		Stil.symbol(ci, "schloss", Vector2(br.position.x + 9.0, br.position.y + 9.0), 1.0, KUPFER_HELL)
+		Stil.absatz(ci, Vector2(br.position.x + 18.0, br.position.y + 4.0), bedingung, weite - 22.0, Stil.KLEIN, KUPFER_HELL.lightened(0.2))
 	# Knopf
 	var k := Rect2(TAFEL_KNOPF.position + wackeln, TAFEL_KNOPF.size)
 	var an := k.has_point(_maus)
-	Stil.platte(ci, k, 3.0, Color(LICHT, 0.2 if an else 0.1), LICHT)
-	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), "Verstanden", Stil.NORMAL, Color.WHITE if an else LICHT)
+	Stil.holo_feld(ci, k, an)
+	Stil.holo_doppelkante(ci, k, HOLO_TEXT, 0.9 if an else 0.5)
+	Stil.holo = true
+	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), tr("Verstanden"), Stil.NORMAL, Color.WHITE if an else HOLO_TEXT)
+	Stil.holo = false
 
 
 func _rogue_gesperrt() -> void:
@@ -2346,7 +2457,7 @@ func _male(ci: Control) -> void:
 	# 26.11.: Hintergrund ist die Bühne (menue_buehne.gd) – hier nur die Oberfläche
 	if _seite == "anfuehrer":   # 19.11.: eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
-		Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 		_male_vollbild_hinweis(ci)
 		if _code_tafel:
 			_male_code_tafel(ci)   # 01.12. (A1)
@@ -2378,7 +2489,7 @@ func _male(ci: Control) -> void:
 	elif _meldung != "":
 		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
-	Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # 19.11.: welcher Stand läuft (Handy)
+	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # 19.11.: welcher Stand läuft (Handy)
 	_male_vollbild_hinweis(ci)
 	if _tafel != "":
 		_male_tafel(ci)   # 21.11.
@@ -2398,7 +2509,7 @@ func _male_alt(ci: Control) -> void:
 		ci.draw_rect(Rect2(0, 0, 640, 360), Color("10141c"))
 	if _seite == "anfuehrer":
 		_male_anfuehrer(ci)
-		Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 		return
 	for k in 40:   # links abdunkeln, damit die Liste gut lesbar ist
 		ci.draw_rect(Rect2(k * 8.0, 0, 8, 360), Color(0.03, 0.04, 0.06, 0.8 * (1.0 - k / 40.0)))
@@ -2448,7 +2559,7 @@ func _male_alt(ci: Control) -> void:
 		Stil.symbol(ci, "brakk", Vector2(r.position.x + 11.0, r.get_center().y), 1.0, LICHT)
 		Stil.schreibe(ci, Vector2(r.position.x + 21.0, r.get_center().y), Profil.name(), Stil.NORMAL, Color.WHITE if an else Stil.TEXT)
 	_male_tc_emblem(ci)
-	Stil.schreibe_mittig(ci, Vector2(320, 353), "Version %d" % Werte.VERSION, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 	if _tafel != "":
 		_male_tafel(ci)
 	if _karte_profil != "":
@@ -2523,7 +2634,7 @@ func _holo_grund(ci: CanvasItem, r: Rect2, a: float, farbe: Color) -> void:
 ## Unterseite: Tafel links mit Titel; Zeilen ohne Kleinzeile, Werte rechtsbündig.
 const SEITEN_TITEL := {"spielen": "Spielen", "phantom": "Phantom-Modus", "einstellungen": "Einstellungen", "profil": "Dein Profil",
 	"grafik": "Grafik für dein Gerät", "herausforderung": "Herausforderungen", "sandbox": "Sandbox", "szenarien": "Szenarien",
-	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Bossarena", "avatar": "Dein Avatar"}
+	"brakk": "Brakk-Modus", "rogue": "Befehl 24", "bossarena": "Boss-Arena (Beta-Test)", "avatar": "Dein Avatar"}
 
 ## Rechteck der Hologramm-Tafel einer Unterseite (nach der Zahl der Einträge).
 func _tafel_rect() -> Rect2:
@@ -2952,90 +3063,145 @@ func _hangar_oeffnen() -> void:
 	add_child(_hangar)
 
 
+## 9.12. (Paul: „dringend dem Spiel- und Art-Stil angleichen“): Steckbrief als Holo-Tafel wie die Profil- und die
+## Ranglistentafel rechts – Holo-Rahmen auf dunklem Grund, Titel in Brakk Holo, Spielart als Pillen (Ego-Sicht/Draufsicht,
+## Anführer, Ziel), Eckdaten als Holo-Kacheln mit Doppelkante, Gelände und Herausforderung als Abschnitte. Er blendet
+## nach der linken Tafel auf; beim Wechsel der Karte läuft eine Abtastlinie darüber.
+var _steckbrief_karte := ""
+var _steckbrief_seit := -10.0
+
 func _male_kartenbild(ci: Control, kname: String) -> void:
 	if not _kartenbild_daten.has(kname):
 		_kartenbild_daten[kname] = Werte.karten_daten(kname)
 	var k: Dictionary = _kartenbild_daten[kname]
 	if k.is_empty():
 		return
+	if kname != _steckbrief_karte:
+		_steckbrief_karte = kname
+		_steckbrief_seit = _echt
+	# Höhe nach dem Inhalt (erst messen, dann zeichnen), höchstens so hoch wie die Profiltafel
+	var h := minf(TAFEL.size.y, _steckbrief(ci, k, kname, TAFEL, true) - TAFEL.position.y + 12.0)
+	var rahmen := Rect2(TAFEL.position, Vector2(TAFEL.size.x, h))
+	var auf := UiBewegung.auf(_echt - _seite_seit - 0.25)   # nach der linken Tafel
+	ci.draw_colored_polygon(Stil.holo_umriss(rahmen, 12.0), Color(0.04, 0.02, 0.1, 0.72 * auf))
+	Stil.holo_tafel(ci, rahmen, auf, _echt, false)
+	if auf < 0.98:
+		return
+	_steckbrief(ci, k, kname, rahmen, false)
+	# Kartenwechsel: eine Abtastlinie läuft einmal über die Tafel
+	var ts := (_echt - _steckbrief_seit) / 0.3
+	if ts < 1.0:
+		var sy := rahmen.position.y + rahmen.size.y * ts
+		ci.draw_rect(Rect2(rahmen.position.x + 2.0, sy - 1.0, rahmen.size.x - 4.0, 2.0), Color(HOLO_HELL, 0.4))
+		ci.draw_rect(Rect2(rahmen.position.x + 2.0, sy - 9.0, rahmen.size.x - 4.0, 8.0), Color(HOLO_HELL, 0.08))
+
+
+## Inhalt des Steckbriefs; `messen` = nur das y unter dem Inhalt ausrechnen, nichts zeichnen.
+func _steckbrief(ci: Control, k: Dictionary, kname: String, rahmen: Rect2, messen: bool) -> float:
 	var r_: Variant = k.get("regeln", {})
 	var regeln: Dictionary = r_ if r_ is Dictionary else {}
-	var x := KARTENBILD.position.x + 12.0
-	var rechts := KARTENBILD.end.x - 12.0
+	var x := rahmen.position.x + 12.0
+	var rechts := rahmen.end.x - 12.0
 	var weite := rechts - x
+	var y := rahmen.position.y + 14.0
+	# Kopf: Art (Karte / Szenario / eigene) klein, darunter der Name in Brakk Holo mit Leuchtlinie
+	var art := "SZENARIO" if Werte.SZENARIEN.has(kname) else ("EIGENE KARTE" if Werte.ist_eigene_karte(kname) else "KARTE")
+	if not messen:
+		Stil.schreibe(ci, Vector2(x, y), tr(art), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
+	y += 12.0
+	if not messen:
+		var titel := str(k.get("name", kname)).to_upper()
+		var tw := Stil.titel(ci, Vector2(x, y), titel, Stil.GROSS if Stil.titel_breite(titel, Stil.GROSS) <= weite else Stil.NORMAL, Color.WHITE)
+		ci.draw_rect(Rect2(x, y + 8.0, minf(tw + 16.0, weite), 1.0), Color(HOLO_TEXT, 0.9))
+		ci.draw_rect(Rect2(x, y + 9.0, minf(tw + 16.0, weite), 2.0), Color(HOLO_HELL, 0.25))
+	y += 18.0
+	# Spielart als Pillen: Sicht, Anführer (falls vorgegeben), Ziel (falls nicht Standard)
+	var modus := str(regeln.get("modus", "normal"))
+	var pillen: Array = []   # [Text, Farbe]
+	pillen.append([tr("Ego-Sicht · Brakk-Modus") if modus == "brakk" else (tr("Ego-Sicht · Befehl 24") if modus == "rogue" else tr("Draufsicht · Verteidigung")), LICHT if modus == "normal" else KUPFER_HELL])
+	var vorgabe := _karten_anfuehrer(kname)
+	if vorgabe != "" and modus == "normal":
+		pillen.append([tr("Anführer") + ": " + Anfuehrer.name(vorgabe), HOLO_HELL])
+	var ziel := str(regeln.get("ziel", "gegenangriff"))
+	if ziel != "gegenangriff":
+		pillen.append([tr("Ziel") + ": " + Werte.ziel_name(ziel), Stil.GOLD])
+	# 9.12. (Szenario-Bauer B4): eigene Karten mit Schwierigkeit und Autor, alle Szenarien mit Bestleistung
+	if Werte.ist_eigene_karte(kname):
+		pillen.append([tr("Schwierigkeit") + " %d/5" % int(SzenarioEditor.schaetze(k)[0]), HOLO_HELL])
+		if str(k.get("autor", "")) != "":
+			pillen.append([tr("von") + " " + str(k["autor"]), HOLO_HELL])
+	var medaille := int(Profil.einstellung("medaille:" + kname, 0))
+	if medaille > 0:
+		pillen.append([tr("Bestes") + ": " + ["Bronze", "Silber", "Gold"][medaille - 1], [Color("d08a52"), Color("c8d2dc"), Stil.GOLD][medaille - 1]])
+	var rekord := int(Profil.einstellung("rekord:" + kname, 0))
+	if rekord > 0:
+		pillen.append([tr("Rekord: Runde %d") % rekord, Stil.GOLD])
+	var px := x
+	for pl: Array in pillen:
+		var pw := Stil.breite(str(pl[0]), Stil.KLEIN) + 10.0
+		if px + pw > rechts and px > x:
+			px = x
+			y += 14.0
+		if not messen:
+			Stil.holo_pille(ci, Rect2(px, y - 5.0, pw, 11.0), pl[1])
+			Stil.schreibe(ci, Vector2(px + 5.0, y), str(pl[0]), Stil.KLEIN, Color(pl[1]).lightened(0.3))
+		px += pw + 4.0
+	y += 12.0
 	var beschreibung := str(k.get("beschreibung", ""))
-	var h_text := Stil.absatz_groesse(beschreibung, weite, Stil.KLEIN).y if beschreibung != "" else 0.0
-	var hf := Werte.herausforderung_text(_wahl_herausforderung) if _wahl_herausforderung != "" else ""
-	var h_hf := Stil.absatz_groesse(hf, weite - 12.0, Stil.KLEIN).y + 22.0 if hf != "" else 0.0
-	# Gelände vorab in Zeilen legen (für die Höhe der Tafel)
-	var g0 := x + Stil.breite("GELÄNDE", Stil.KLEIN) + 8.0
-	var marken: Array = []   # [Art, Name, x, Zeile]
-	var mx := g0
-	var zeile := 0
-	for art: String in GELAENDE_NAMEN:
-		if (k.get(art, []) as Array).is_empty():
+	if beschreibung != "":
+		if not messen:
+			Stil.absatz(ci, Vector2(x, y), beschreibung, weite, Stil.KLEIN, Color(HOLO_TEXT, 0.78))
+		y += Stil.absatz_groesse(beschreibung, weite, Stil.KLEIN).y
+	y += 10.0
+	# Eckdaten als Holo-Kacheln
+	if messen:
+		y += PROFIL_KACHEL_H
+	else:
+		y = _profil_kacheln(ci, x, rechts, y, Stil.HOLO_HELL, [
+			["GRÖSSE", "%d×%d" % [int(k["spalten"]), int(k["zeilen"])], Color.WHITE],
+			["RUNDEN", str(int(regeln.get("runden", Werte.STANDARD_RUNDEN))), LICHT],
+			["BUDGET", str(int(regeln.get("start_budget", Werte.STANDARD_BUDGET))), Stil.GOLD],
+			["LEBEN", str(int(regeln.get("start_leben", Werte.STANDARD_LEBEN))), Stil.ROT]])
+	# Gelände: Farbmarken in einer Holo-Zeile
+	y = (y + 10.0 + 13.0 if messen else _profil_abschnitt(ci, x, rechts, y + 10.0, tr("Gelände"), LICHT)) + 2.0
+	var mx := x
+	var leer := true
+	for g_art: String in GELAENDE_NAMEN:
+		if (k.get(g_art, []) as Array).is_empty():
 			continue
-		var n: String = GELAENDE_NAMEN[art]
+		leer = false
+		var n: String = GELAENDE_NAMEN[g_art]
 		var bw := 9.0 + Stil.breite(n, Stil.KLEIN) + 8.0
 		if mx + bw > rechts + 8.0:
-			mx = g0
-			zeile += 1
-		marken.append([art, n, mx, zeile])
+			mx = x
+			y += 11.0
+		if not messen:
+			ci.draw_rect(Rect2(mx, y - 3.0, 6.0, 6.0), BILD_FARBEN[g_art])
+			ci.draw_rect(Rect2(mx - 1.0, y - 4.0, 8.0, 8.0), Color(HOLO_HELL, 0.5), false, 1.0)
+			Stil.schreibe(ci, Vector2(mx + 9.0, y), n, Stil.KLEIN, HOLO_TEXT)
 		mx += bw
-	var hoehe := 30.0 + h_text + 6.0 + 40.0 + 18.0 + zeile * 12.0 + 16.0 + h_hf + 8.0
-	var rahmen := Rect2(KARTENBILD.position, Vector2(KARTENBILD.size.x, hoehe))
-	Stil.platte(ci, rahmen, 6.0, Color(0.05, 0.06, 0.09, 0.9), Stil.RAHMEN)
-	ci.draw_rect(Rect2(x, rahmen.position.y + 3.0, 60.0, 1.0), LICHT)
-	var y := rahmen.position.y + 13.0
-	Stil.schreibe(ci, Vector2(x, y), str(k.get("name", kname)).to_upper(), Stil.GROSS, LICHT)
-	if Werte.ist_eigene_karte(kname):
-		var ew := Stil.breite("EIGENE", Stil.KLEIN) + 8.0
-		Stil.platte(ci, Rect2(rechts - ew, y - 6.0, ew, 12.0), 2.0, Color(KUPFER_HELL, 0.12), KUPFER_HELL)
-		Stil.schreibe(ci, Vector2(rechts - ew + 4.0, y), "EIGENE", Stil.KLEIN, KUPFER_HELL)
-	y += 12.0
-	if beschreibung != "":
-		Stil.absatz(ci, Vector2(x, y), beschreibung, weite, Stil.KLEIN, Stil.TEXT_BLASS)
-		y += h_text
-	y += 6.0
-	# Eckdaten als Kacheln
-	var kacheln := [
-		["GRÖSSE", "%d×%d" % [int(k["spalten"]), int(k["zeilen"])], Stil.TEXT],
-		["RUNDEN", str(int(regeln.get("runden", Werte.STANDARD_RUNDEN))), LICHT],
-		["BUDGET", str(int(regeln.get("start_budget", Werte.STANDARD_BUDGET))), Stil.GOLD],
-		["LEBEN", str(int(regeln.get("start_leben", Werte.STANDARD_LEBEN))), Stil.ROT]]
-	var kb := (weite - 9.0) / 4.0
-	for i in kacheln.size():
-		var kr := Rect2(roundf(x + i * (kb + 3.0)), y, roundf(kb), 34.0)
-		Stil.platte(ci, kr, 2.0, Stil.METALL_TIEF, Stil.RAHMEN)
-		ci.draw_rect(Rect2(kr.position.x + 3.0, kr.position.y + 2.0, kr.size.x - 6.0, 1.0), Color(kacheln[i][2], 0.6))
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 13.0), kacheln[i][1], Stil.GROSS, kacheln[i][2])
-		Stil.schreibe_mittig(ci, Vector2(kr.get_center().x, kr.position.y + 26.0), kacheln[i][0], Stil.KLEIN, Stil.TEXT_BLASS)
-	y += 40.0
-	# Gelände: Farbmarken für alles, was auf der Karte liegt (bis zwei Zeilen)
-	Stil.schreibe(ci, Vector2(x, y + 4.0), "GELÄNDE", Stil.KLEIN, Stil.TEXT_BLASS)
-	for m: Array in marken:
-		var my := y + 4.0 + int(m[3]) * 12.0
-		ci.draw_rect(Rect2(float(m[2]), my - 3.0, 6.0, 6.0), BILD_FARBEN[m[0]])
-		ci.draw_rect(Rect2(float(m[2]), my - 3.0, 6.0, 6.0), Color(0, 0, 0, 0.5), false, 1.0)
-		Stil.schreibe(ci, Vector2(float(m[2]) + 9.0, my), str(m[1]), Stil.KLEIN, Stil.TEXT)
-	if marken.is_empty():
-		Stil.schreibe(ci, Vector2(g0, y + 4.0), "freies Feld", Stil.KLEIN, Stil.TEXT)
-	y += 18.0 + zeile * 12.0
-	# Regeln als Zeile
-	var ziel := str(regeln.get("ziel", "gegenangriff"))
-	var teile: Array[String] = []
-	if ziel != "gegenangriff":
-		teile.append("Ziel: " + Werte.ziel_name(ziel))
-	teile.append("Basis fest" if bool(k.get("basis_fest", false)) else "Basis zufällig")
-	teile.append("Checkpoints fest" if bool(k.get("checkpoints_fest", false)) else "Checkpoints gewürfelt")
-	Stil.schreibe(ci, Vector2(x, y), " · ".join(teile), Stil.KLEIN, Stil.TEXT_BLASS)
-	y += 12.0
-	# Gewählte Herausforderung als kupferner Kasten
-	if hf != "":
-		var hr := Rect2(x, y, weite, h_hf - 4.0)
-		Stil.platte(ci, hr, 3.0, Color(KUPFER_HELL, 0.08), Color(KUPFER_HELL, 0.7))
-		Stil.schreibe(ci, Vector2(x + 6.0, y + 8.0), Werte.herausforderung_name(_wahl_herausforderung).to_upper(), Stil.KLEIN, KUPFER_HELL)
-		Stil.absatz(ci, Vector2(x + 6.0, y + 14.0), hf, weite - 12.0, Stil.KLEIN, Stil.TEXT)
+	if leer and not messen:
+		Stil.schreibe(ci, Vector2(x, y), tr("freies Feld"), Stil.KLEIN, HOLO_TEXT)
+	y += 11.0
+	if not messen:
+		var teile: Array[String] = []
+		teile.append(tr("Basis fest") if bool(k.get("basis_fest", false)) else tr("Basis zufällig"))
+		teile.append(tr("Checkpoints fest") if bool(k.get("checkpoints_fest", false)) else tr("Checkpoints gewürfelt"))
+		Stil.schreibe(ci, Vector2(x, y), " · ".join(teile), Stil.KLEIN, Color(HOLO_TEXT, 0.55))
+	y += 8.0
+	# Herausforderung: auf der Seite gewählt, sonst die des Szenarios
+	var hf_id := _wahl_herausforderung if _seite == "herausforderung" else str(regeln.get("herausforderung", ""))
+	if hf_id != "":
+		y = y + 8.0 + 13.0 if messen else _profil_abschnitt(ci, x, rechts, y + 8.0, tr("Herausforderung"), KUPFER_HELL)
+		var hf := Werte.herausforderung_text(hf_id)
+		var hh := Stil.absatz_groesse(hf, weite - 12.0, Stil.KLEIN).y + 18.0
+		if not messen:
+			var hr := Rect2(x, y - 2.0, weite, hh)
+			Stil.holo_feld(ci, hr, false, KUPFER_HELL, Color(KUPFER_HELL, 0.7))
+			Stil.titel(ci, Vector2(x + 6.0, y + 5.0), Werte.herausforderung_name(hf_id).to_upper(), Stil.NORMAL, KUPFER_HELL)
+			Stil.absatz(ci, Vector2(x + 6.0, y + 11.0), hf, weite - 12.0, Stil.KLEIN, HOLO_TEXT)
+		y += hh - 2.0
+	return y
 
 
 ## Die drei Technoclan-Truppen posieren rechts auf der Bühne (Standbilder, leicht atmend).

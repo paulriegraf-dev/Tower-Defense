@@ -682,7 +682,7 @@ func _baue_fabrik() -> void:
 	var preise: Array[int] = Werte.KOSTEN_BATTERIE_STUFE if f["typ"] == "pilot" else Werte.kosten_stufen()   # 19.11.: je Anführer
 	var naechste := stufe < preise.size()
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe]
-	var stand := "%s|%d|%s|%s|%s|%s|%d|%d|%s|%s|%d" % [f["typ"], stufe, bauphase, kann_zahlen, spiel.schilde.size(), f.get("ziel", "erste"), spiel.zugewiesen(zelle).size(), spiel.budget / 25,
+	var stand := "%s|%d|%s|%s|%s|%s|%d|%d|%s|%s|%d" % [f["typ"], stufe, bauphase, kann_zahlen, spiel.schilde.size(), f.get("ziel", "erste"), spiel.zugewiesen(zelle).size(), spiel.budget / 20,
 		f.get("wahl2", ""), f.get("faehigkeit", ""), spiel.stufenwerk.zugewiesene_tuerme(zelle).size()]
 	stand += spiel.namhaft.stand(zelle)   # 7.12. (Paul 7.12., S2): Marken und Name
 	if stand == _stand:
@@ -964,9 +964,20 @@ func _baue_pliplop() -> void:
 	_fertig()
 
 
-## Batterie mit Pilotenfabrik: feste Stufen statt Truppenwahl.
-func _baue_batterie(stufe: int, bauphase: bool, naechste: bool, kann_zahlen: bool) -> void:
-	_kopf("Batterie", "Stufe %d" % stufe)
+## Batterie mit Pilotenfabrik. 10.12. (Paul): drei Pfade wie beim PliPlop – erst den Hauptpfad wählen (bis Stufe 3),
+## danach ein zweiter Pfad als Nebenpfad bis Stufe 2; der dritte bleibt zu.
+func _baue_batterie(stufe: int, bauphase: bool, _naechste: bool, _kann_zahlen: bool) -> void:
+	var pfad: String = spiel.batterie_pfad(zelle)
+	var np: String = spiel.batterie_neben(zelle)
+	var nst: int = spiel.batterie_neben_stufe(zelle)
+	var p: Dictionary = Werte.BATTERIE_PFADE.get(pfad, {})
+	if stufe == 0:
+		BREITE = BREITE_DREI   # drei Pfade zur Wahl
+	_kopf("Batterie", "%s %d" % [p["name"], stufe] if not p.is_empty() else "Grundbatterie")
+	var tf: Turmfeuer = spiel.turmfeuer
+	var b: Vector2i = spiel.karte.paar.get(zelle, zelle)
+	_zeile("Schaden %s alle %s s · Fläche %s · Reichweite %s" % [_z(tf.batterie_schaden(b)), _z(tf.batterie_takt(b)),
+		_z(tf.batterie_radius(b) / Werte.ZELLE), _z(spiel.batterie_reichweite(b) / Werte.ZELLE)], Stil.KLEIN, BLASS)
 	_zeile("%d Piloten, %d bemannen sie" % [spiel.truppen_limit(zelle), int(Werte.BATTERIE["plaetze"])], Stil.KLEIN, BLASS)
 	_stats_zeile()
 	var ziel := str(spiel.fabriken.get(zelle, {}).get("ziel", "dichteste"))
@@ -974,22 +985,57 @@ func _baue_batterie(stufe: int, bauphase: bool, naechste: bool, kann_zahlen: boo
 	for m: Array in [["dichteste", "Gruppe"], ["erste", "Erste"], ["letzte", "Letzte"], ["staerkste", "Stärkste"]]:
 		zw.append([m[1], ziel == m[0], spiel.setze_zielmodus.bind(zelle, m[0])])
 	_chips("Ziel", zw)
-	var namen: Array = ["Basis"]
-	for s: Dictionary in Werte.BATTERIE_STUFEN:
-		namen.append(str(s["name"]).split(" ")[-1])
-	_pfad(namen, stufe + 1)
-	if naechste:
-		var s: Dictionary = Werte.BATTERIE_STUFEN[stufe]
-		_upgrade_knopf = _karte_breit("Stufe %d: %s" % [stufe + 1, s["name"]], Werte.KOSTEN_BATTERIE_STUFE[stufe], s["text"],
-			spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
-		if not bauphase:
-			_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
+	var preise: Array[int] = Werte.KOSTEN_BATTERIE_STUFE
+	var npreise: Array[int] = Werte.KOSTEN_BATTERIE_NEBEN
+	if stufe == 0:
+		_pfad(["Grund", "Pfad wählen", "Stufe 2", "Stufe 3"], 1)
+		var wahl := {}
+		for name: String in Werte.BATTERIE_PFADE:
+			var e: Dictionary = Werte.BATTERIE_PFADE[name]
+			var s1: Dictionary = e["stufen"][0]
+			wahl[name] = {"name": str(e["name"]), "text": "%s: %s" % [s1["name"], s1["text"]], "stark": e["stark"], "schwach": e["schwach"]}
+		var kann: bool = spiel.budget >= preise[0]
+		_faehigkeiten(wahl, preise[0], spiel.werte_auf, kann, not bauphase or not kann)
 	else:
+		var namen: Array = ["Grund"]
+		for st: Dictionary in p["stufen"]:
+			namen.append(str(st["name"]))
+		_pfad(namen, stufe + 1)
+		for i in stufe:
+			_zeile("%d %s: %s" % [i + 1, p["stufen"][i]["name"], p["stufen"][i]["text"]], Stil.KLEIN, Stil.GOLD if i == 2 else Stil.LEUCHT)
+		if stufe < preise.size():
+			var st: Dictionary = p["stufen"][stufe]
+			var kann: bool = spiel.budget >= preise[stufe]
+			_upgrade_knopf = _karte_breit("%s %d: %s" % [p["name"], stufe + 1, st["name"]], preise[stufe], st["text"],
+				spiel.werte_auf.bind(zelle, pfad), kann, not bauphase or not kann)
+		# Nebenpfad bis Stufe 2, der dritte Pfad bleibt zu
+		if nst > 0:
+			var ne: Dictionary = Werte.BATTERIE_PFADE[np]
+			var nn: Array = []
+			for i in nst:
+				nn.append(str(ne["stufen"][i]["name"]))
+			_zeile("Nebenpfad %s %d (%s): %s" % [ne["name"], nst, ", ".join(nn), ne["stufen"][nst - 1]["text"]], Stil.KLEIN, Stil.LEUCHT)
+		if nst < Werte.BATTERIE_NEBEN_MAX:
+			var kann_n: bool = spiel.budget >= npreise[nst]
+			for name: String in Werte.BATTERIE_PFADE:
+				if name == pfad or (nst > 0 and name != np):
+					continue
+				var e: Dictionary = Werte.BATTERIE_PFADE[name]
+				var st: Dictionary = e["stufen"][nst]
+				_karte_breit("Nebenpfad %s %d: %s" % [e["name"], nst + 1, st["name"]], npreise[nst], st["text"],
+					spiel.werte_auf.bind(zelle, "neben:" + name), kann_n, not bauphase or not kann_n)
+	if spiel.batterie_im(zelle, "bodenpersonal") >= 3:
 		var hat: bool = spiel.schilde.has(spiel.karte.paar[zelle])
-		var b := _karte_breit("Schild %s" % ("neu ziehen" if hat else "ziehen"), 0,
+		var knopf := _karte_breit("Schild %s" % ("neu ziehen" if hat else "ziehen"), 0,
 			"Von Erdwall zu Erdwall, gerade. Steht nur, solange die Batterie voll bemannt und nicht ausgefallen ist.",
 			spiel.waehle_schildfeld.bind(zelle), true, not bauphase)
-		_truppen_knoepfe.append(b)
+		_truppen_knoepfe.append(knopf)
+	if not bauphase and (stufe < preise.size() or nst < Werte.BATTERIE_NEBEN_MAX):
+		_zeile("Ausbauen geht nur zwischen den Wellen.", Stil.KLEIN, BLASS)
+
+
+static func _z(x: float) -> String:
+	return str(snappedf(x, 0.1)).replace(".", ",")
 
 
 # ------------------------------------------------------------------ Lage und Zeichnen

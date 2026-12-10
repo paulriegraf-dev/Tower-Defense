@@ -153,7 +153,7 @@ static func erklaerung(zeile: Array) -> Array:
 		"ausgeschaltet":
 			return [wer, "Ausgeschaltet: mit [E] erledigt, bevor die Bergung kam – er ist für immer von der Liste."]
 		"versetzt":
-			return [wer, "Versetzt: Die Liste fasst höchstens %d Namen. Wer die schlechteste Bilanz gegen dich hat, macht einem Neuen Platz." % Werte.NEMESIS_LISTE_MAX]
+			return [wer, "Degradiert: Die Liste fasst höchstens %d Namen. Wer die schlechteste Bilanz gegen dich hat, macht einem Neuen Platz." % Werte.NEMESIS_LISTE_MAX]
 	return [wer, ""]
 
 
@@ -448,7 +448,7 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 		by += 6.0
 		Stil.schreibe(ci, Vector2(bx, by), "Eliten dieses Laufs", Stil.KLEIN, Stil.LEUCHT)
 		by += 11.0
-		const MARKE := {"befoerdert": ["Befördert", Color("ffb84d")], "vertrieben": ["Vertrieben", Color("7fe0ff")], "ausgeschaltet": ["Ausgeschaltet", Color("ff5a6e")], "versetzt": ["Versetzt", Color("8b95a3")]}
+		const MARKE := {"befoerdert": ["Befördert", Color("ffb84d")], "vertrieben": ["Vertrieben", Color("7fe0ff")], "ausgeschaltet": ["Ausgeschaltet", Color("ff5a6e")], "versetzt": ["Degradiert", Color("8b95a3")]}
 		var gezeigt_n := 0
 		for zeile: Array in nem:
 			if by > r.end.y - 4.0 or (kompakt and gezeigt_n >= 3):

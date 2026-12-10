@@ -22,9 +22,12 @@ static func bild(blatt: Texture2D, zelle: int, look: int) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
+	# 9.12. (Paul: „weißer Strich im Gesicht, bewegt sich stark“): die Narbe sitzt in jedem Bild an derselben Stelle des
+	# Kopfes – Lage einmal im ersten Bild bestimmen (gegen den Kopf-Anker), nicht je Bild aus dem Visier neu raten
+	var narbe := {}
 	for y in range(0, img.get_height() - zelle + 1, zelle):
 		for x in range(0, img.get_width() - zelle + 1, zelle):
-			_male_zelle(img, Rect2i(x, y, zelle, zelle), Werte.NEMESIS_LOOK_FARBEN[look], str(Werte.NEMESIS_LOOK_DETAILS[look]))
+			_male_zelle(img, Rect2i(x, y, zelle, zelle), Werte.NEMESIS_LOOK_FARBEN[look], str(Werte.NEMESIS_LOOK_DETAILS[look]), narbe)
 	var aus := ImageTexture.create_from_image(img)
 	_cache[k] = aus
 	return aus
@@ -52,7 +55,19 @@ static func _ist_visier(c: Color) -> bool:
 	return c.a > 0.5 and c.s > 0.3 and c.v > 0.55 and c.h > 0.22 and c.h < 0.56
 
 
-static func _male_zelle(img: Image, z: Rect2i, farbe: Color, detail: String) -> void:
+## Kopf-Anker einer Zelle: Mitte der obersten zwei Zeilen der Figur (folgt Atmen und Schritt, nicht dem Visier-Raten).
+static func _kopf(img: Image, u: Rect2i) -> Vector2i:
+	var summe := 0
+	var n := 0
+	for y in range(u.position.y, mini(u.position.y + 2, u.end.y)):
+		for x in range(u.position.x, u.end.x):
+			if img.get_pixel(x, y).a > 0.5:
+				summe += x
+				n += 1
+	return Vector2i(summe / maxi(n, 1), u.position.y)
+
+
+static func _male_zelle(img: Image, z: Rect2i, farbe: Color, detail: String, narbe: Dictionary = {}) -> void:
 	var teil := img.get_region(z)
 	var u := teil.get_used_rect()
 	if u.size.x < 6 or u.size.y < 6:
@@ -96,12 +111,18 @@ static func _male_zelle(img: Image, z: Rect2i, farbe: Color, detail: String) -> 
 				_ueber(img, z, x - 2, u.position.y - 6, farbe.lightened(0.3), false)
 				_ueber(img, z, x - 1, u.position.y - 6, farbe.lightened(0.3), false)
 				break
-	elif detail == "narbe" and gefunden:   # heller Riss schräg über das Visier
-		var n := clampi(maxi(visier.size.x, visier.size.y), 4, 6)
-		var start := visier.position + visier.size / 2 - Vector2i(n / 2, n / 2)
-		for i in n:
-			_ueber(img, z, start.x + i, start.y + i, Color("ffd9c4"), true)
-			_ueber(img, z, start.x + i - 1, start.y + i, Color("5a1f28"), true)
+	elif detail == "narbe":   # Riss schräg über das Visier – 9.12.: fest am Kopf, kürzer und gedämpft
+		var kopf := _kopf(img, u)
+		if not narbe.has("ab"):
+			if not gefunden:
+				return
+			var n0 := clampi(maxi(visier.size.x, visier.size.y), 3, 4)
+			narbe["ab"] = visier.position + visier.size / 2 - Vector2i(n0 / 2, n0 / 2) - kopf
+			narbe["n"] = n0
+		var start: Vector2i = kopf + narbe["ab"]
+		for i in int(narbe["n"]):
+			_ueber(img, z, start.x + i, start.y + i, Color("c9a99a"), true)
+			_ueber(img, z, start.x + i - 1, start.y + i, Color("4a1a24"), true)
 
 
 ## Punkt setzen, nie über die Zelle hinaus; `nur_figur`: nur wo schon etwas ist.

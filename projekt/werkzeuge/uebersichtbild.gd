@@ -82,6 +82,10 @@ func _plan_menue() -> void:
 	_lexikon_bild(1, 0, 6, "uebersicht_1_truppen_stufe3")
 	_lexikon_bild(1, 3, 1, "uebersicht_1_kommandant_brakk")
 	_lexikon_bild(2, 4, 0, "uebersicht_2_geschuetzturm")
+	_lexikon_bild_name(2, "Batterie", "uebersicht_2_batterie")   # 10.12.: Batterie-Pfade
+	for kn in [1, 2]:
+		auftraege.append(["uebersicht_2_batterie_pfad%d" % kn, func() -> void:
+			s._lexikon._knoten["Batterie"] = kn])
 	_lexikon_bild(3, 1, -1, "uebersicht_3_verhalten")
 	_lexikon_bild(5, 1, -1, "uebersicht_5_brakk_zweite")
 	auftraege.append(["", func() -> void:

@@ -81,6 +81,9 @@ const ABZEICHEN := {
 func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe: int = 0, p_faehigkeit: String = "", p_wahl2: String = "") -> void:
 	ausbaustufe = 0 if typ == "pilot" else stufe
 	ist_pilot = typ == "pilot"
+	if ist_pilot:
+		p_faehigkeit = ""   # 10.12.: an der Pilotenfabrik stehen dort die Batterie-Pfade, nicht die Fähigkeit der Figur
+		p_wahl2 = ""
 	truppe_typ = typ
 	spiel = p_spiel
 	karte = p_karte

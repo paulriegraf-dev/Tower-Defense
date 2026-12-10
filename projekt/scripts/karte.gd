@@ -30,7 +30,8 @@ var turm_schild: Dictionary = {}   # 7.12. (I1): Entzugspuls – Turm-Zelle -> S
 var mg_stufe: Dictionary = {}     # 20.11. (Paul): MG-Stellung (Sonde 7) – Stellungs-Zelle -> Ausbaustufe 1–3 (fehlt = 0)
 var mg_wahl: Dictionary = {}      # 20.11. (Paul): MG-Stellung – Stellungs-Zelle -> [Wahl Stufe 1, Stufe 2, Stufe 3]
 # Neue Grafik (16.11.): Stufe, letzter Schuss und Blickrichtung je Batterie (vom Spiel gesetzt)
-var batterie_stufe_neu: Dictionary = {}
+var batterie_stufe_neu: Dictionary = {}   # 10.12.: Batterie-Zelle -> Bildname (assets/neu/batterie/<name>.png), vorher Stufe 0–3
+var batterie_c: Dictionary = {}           # 10.12. (Paul): Pilotenfabrik -> Stufe im Pfad Bodenpersonal (ihr Bild)
 var batterie_schuss: Dictionary = {}   # Batterie-Zelle -> Sekunden seit dem Schuss (fehlt = Ruhe)
 var batterie_blick: Dictionary = {}    # Batterie-Zelle -> true = nach links
 var _neu_bilder: Dictionary = {}
@@ -224,7 +225,7 @@ func _process(delta: float) -> void:
 	if mitte_stand != _mitte_stand or netz or (puls and (schild or cp_feind.has(true))):
 		_mitte_stand = mitte_stand
 		_mitte.queue_redraw()
-	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_stufe4, turm_werkstatt, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu,
+	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_stufe4, turm_werkstatt, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu, batterie_c,
 		batterie_blick, magnet_richtung, ausgefallen, pfad, sprengziele_aktiv, _sicht_blind, auswahl, zuweis_fabrik, zuweis_ziele, zuweis_zug, zuweis_einrast,
 		vorschau_zelle, vorschau_typ, vorschau_ok, vorschau_pfad, vorschau_partner, vorschau_teil, vorschau_richtung, kuppeln, waben_raum, Werte.grafik_neu, Werte.grafik_hd].hash()
 	if haupt_stand != _haupt_stand or netz or not batterie_schuss.is_empty() or (puls and _haupt_pulst()):
@@ -2497,7 +2498,128 @@ const FELS := Color("4a423b")
 const FELS_HELL := Color("7a7064")
 const FELS_LICHT := Color("9a8f80")
 
+## 9.12. (Paul: Gelände visuell überarbeiten): Pixel-Kacheln aus PixelLab (assets/neu/terrain/gelaende/<art>_<n>.png,
+## 32 px im Stil der Grasfliesen) statt flacher Farbflächen – je Feld eine Variante, zufällig gespiegelt, etwas größer als
+## das Feld gezeichnet (die Nähte überlappen). An Seiten zu anderem Boden franst das Gras in die Fläche hinein, so liegen
+## die Flecken im Gras statt als Quadrate darauf. Brücken drehen sich nach ihrer Richtung.
+const GELAENDE_VARIANTEN := {"sumpf": 2, "anhoehe": 2, "ruine": 2, "wald": 2, "eis": 2, "minen": 2, "erz": 2, "wasser": 4, "fels": 2, "bruecke": 4}
+var _gelaende_bilder := {}   # Art -> Array[Texture2D]
+
+func _gelaende_bild(art: String, z: Vector2i) -> Texture2D:
+	if not _gelaende_bilder.has(art):
+		var liste: Array = []
+		for i in int(GELAENDE_VARIANTEN.get(art, 0)):
+			var pfad := "terrain/gelaende/%s_%d.png" % [art, i]
+			if ResourceLoader.exists(Werte.NEU + pfad):
+				liste.append(neu_bild(pfad))
+		_gelaende_bilder[art] = liste
+	var l: Array = _gelaende_bilder[art]
+	if l.is_empty():
+		return null
+	return l[posmod(hash(z * 31 + Vector2i(17, 5)), l.size())]
+
+
+## Art eines Felds für die Säume (Gelände vor Boden; Brücke zählt als Wasser).
+func _flaeche_art(z: Vector2i) -> String:
+	if gelaende.has(z):
+		return str(gelaende[z])
+	var b := str(boden.get(z, ""))
+	return "wasser" if b == "bruecke" else b
+
+
+## Eine Kachel über das Feld, 4 px überstehend, gespiegelt nach dem Hash.
+func _zeichne_kachel(z: Vector2i, tex: Texture2D, drehung: float = 0.0) -> void:
+	var zg := float(Werte.ZELLE)
+	var h := hash(z * 13 + Vector2i(29, 3))
+	var mitte := (Vector2(z) + Vector2(0.5, 0.5)) * zg
+	var flip := Vector2(-1.0 if h % 2 == 0 else 1.0, -1.0 if (h >> 1) % 3 == 0 and drehung == 0.0 else 1.0)
+	# nur zu gleichartigen Nachbarn überstehen (an offenen Seiten endet die Kachel am Feldrand, dort franst das Gras)
+	var art := _flaeche_art(z)
+	var l := 4.0 if _flaeche_art(z + Vector2i.LEFT) == art else 0.0
+	var r := 4.0 if _flaeche_art(z + Vector2i.RIGHT) == art else 0.0
+	var o := 4.0 if _flaeche_art(z + Vector2i.UP) == art else 0.0
+	var u := 4.0 if _flaeche_art(z + Vector2i.DOWN) == art else 0.0
+	if flip.x < 0.0:
+		var t := l
+		l = r
+		r = t
+	if flip.y < 0.0:
+		var t := o
+		o = u
+		u = t
+	_ci.draw_set_transform(mitte, drehung, flip)
+	_ci.draw_texture_rect(tex, Rect2(-zg / 2.0 - l, -zg / 2.0 - o, zg + l + r, zg + o + u), false)
+	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Gras franst an offenen Seiten in die Fläche hinein (dieselben Graspixel wie darunter, in Stufen von 4 px).
+func _zeichne_saum(z: Vector2i, art: String, blatt: Texture2D) -> void:
+	var zg := float(Werte.ZELLE)
+	var o := Vector2(z) * zg
+	for n: Vector2i in NACHBARN:
+		var nb := z + n
+		if _flaeche_art(nb) == art or not in_karte(nb):
+			continue
+		if nb.x < Werte.ZONE_SPALTEN:
+			continue   # in der Zone liegt Myr-Erde, kein Gras
+		var hn := hash(nb * 7 + Vector2i(3, 11))
+		var quelle := Vector2(BODEN_GRAS[(hn >> 3) % BODEN_GRAS.size()] * 32, 0)
+		var t := 0.0
+		while t < zg:
+			var hh := hash(Vector3i(z.x * 2 + n.x, z.y * 2 + n.y, int(t)))
+			var d := 3.0 + float(hh % 9)
+			var r: Rect2
+			match n:
+				Vector2i.UP: r = Rect2(t, 0, 4, d)
+				Vector2i.DOWN: r = Rect2(t, zg - d, 4, d)
+				Vector2i.LEFT: r = Rect2(0, t, d, 4)
+				_: r = Rect2(zg - d, t, d, 4)
+			_ci.draw_texture_rect_region(blatt, Rect2(o + r.position, r.size), Rect2(quelle + r.position / 2.0, r.size / 2.0))
+			t += 4.0
+		# feine dunkle Kante innen (Boden liegt etwas tiefer als das Gras)
+		var k: Rect2
+		match n:
+			Vector2i.UP: k = Rect2(0, 3, zg, 1)
+			Vector2i.DOWN: k = Rect2(0, zg - 4, zg, 1)
+			Vector2i.LEFT: k = Rect2(3, 0, 1, zg)
+			_: k = Rect2(zg - 4, 0, 1, zg)
+		_r(z, k.position.x, k.position.y, k.size.x, k.size.y, Color(0, 0, 0, 0.12))
+
+
+func _zeichne_gelaende_neu() -> void:
+	var blatt := neu_bild("terrain/SHEET2.png")
+	var felder: Array = gelaende.keys() + boden.keys()
+	felder.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var gesehen := {}
+	for z: Vector2i in felder:
+		if gesehen.has(z):
+			continue
+		gesehen[z] = true
+		var art := _flaeche_art(z)
+		var tex := _gelaende_bild(art, z)
+		if tex != null:
+			_zeichne_kachel(z, tex)
+	# Säume erst, wenn alle Kacheln liegen (sonst überdeckt die überstehende Nachbarkachel den Saum)
+	for z: Vector2i in gesehen:
+		_zeichne_saum(z, _flaeche_art(z), blatt)
+	# Brücken über dem Wasser, nach ihrer Richtung gedreht (Planken quer zum Weg)
+	for z: Vector2i in boden:
+		if str(boden[z]) != "bruecke":
+			continue
+		var tex := _gelaende_bild("bruecke", z)
+		if tex == null:
+			continue
+		var waagrecht: bool = boden.get(z + Vector2i.LEFT, "") == "bruecke" or boden.get(z + Vector2i.RIGHT, "") == "bruecke"
+		var zg := float(Werte.ZELLE)
+		_ci.draw_set_transform((Vector2(z) + Vector2(0.5, 0.5)) * zg, 0.0 if waagrecht else PI / 2.0, Vector2.ONE)
+		_ci.draw_texture_rect(tex, Rect2(-zg / 2.0, -zg / 2.0, zg, zg), false)
+		_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _zeichne_gelaende() -> void:
+	if Werte.grafik_neu and _gelaende_bild("sumpf", Vector2i.ZERO) != null:
+		_zeichne_gelaende_neu()
+		return
 	for z: Vector2i in gelaende:
 		var h := hash(z)
 		if gelaende[z] == "wasser":
@@ -2534,6 +2656,8 @@ const ERZ := Color("c98a3d")
 const EIS := Color("cfe9f5")
 
 func _zeichne_boden_wirkung() -> void:
+	if Werte.grafik_neu and _gelaende_bild("sumpf", Vector2i.ZERO) != null:
+		return   # 9.12.: schon in _zeichne_gelaende_neu gezeichnet
 	for z: Vector2i in boden:
 		var h := hash(z)
 		match str(boden[z]):
@@ -2860,12 +2984,28 @@ func _zeichne_wall(z: Vector2i, alpha: float) -> void:
 		_r(z, 36, 52, 4, 6, ERDE_DUNKEL * a)
 
 
+## 10.12. (Paul): Bild der Batterie je Pfad und Stufe (vom Spiel gesetzt; ältere Stände: Zahl 0–3).
+func batterie_bild_pfad(z: Vector2i) -> String:
+	var n: Variant = batterie_stufe_neu.get(z, "bat_0")
+	var name := "bat_%d" % clampi(int(n), 0, 3) if (n is int or n is float) else str(n)
+	return "batterie/%s.png" % name
+
+
+## 10.12. (Paul): Weltpunkt der Rohrmündung (neue 2D-Grafik) – wie _zeichne_batterie das Bild legt, Pixel ×2, gespiegelt nach Blick.
+func batterie_muendung(z: Vector2i) -> Vector2:
+	var name := batterie_bild_pfad(z).get_file().get_basename()
+	var m: Vector2i = Werte.BATTERIE_MUENDUNG.get(name, Werte.BATTERIE_MUENDUNG_STANDARD)
+	var ruck: float = Werte.ZELLE * 0.5 * (batterie_teil[z].x - z.x) if batterie_teil.has(z) else (10.0 * (z.x - (paar[z] as Vector2i).x) if paar.has(z) else 0.0)
+	var s := -1.0 if batterie_blick.get(z, false) else 1.0
+	return Vector2(z) * Werte.ZELLE + Vector2(32.0 + ruck + s * (-48.0 + 2.0 * m.x + 1.0), -32.0 + 2.0 * m.y + 1.0)
+
+
 ## Railgun-Batterie: Sockel, Geschütz aus dem Terrain-Conquester-Blatt und ein Zähler der Besatzung.
 func _zeichne_batterie(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
 	if Werte.grafik_neu:
 		# Batterie im Stil der Truppen (Pixel ×2): Bild je Ausbaustufe, beim Schuss die Schuss-Animation
-		var bild := neu_bild("batterie/bat_%d.png" % clampi(int(batterie_stufe_neu.get(z, 0)), 0, 3))
+		var bild := neu_bild(batterie_bild_pfad(z))
 		var t: float = batterie_schuss.get(z, -1.0)
 		var quelle := Rect2(0, 0, 48, 48) if t < 0.0 else Rect2(mini(8, int(t / 0.7 * 9.0)) * 48, 48, 48, 48)
 		var links: bool = batterie_blick.get(z, false)
@@ -2915,7 +3055,8 @@ const FABRIK_BILDER := {"technogunner": "gun", "scharfschuetze": "sni", "plasmaw
 func fabrik_bild(z: Vector2i) -> String:
 	var typ: String = fabrik_typ.get(z, "")
 	if paar.has(z) or typ == "pilot":
-		return "gebaeude/fabrik_pilot.png"
+		var c := int(batterie_c.get(z, 0))   # 10.12. (Paul): Bodenpersonal baut die Pilotenfabrik aus (Funkmast, Drohnendeck, Schildsender)
+		return "gebaeude/fabrik_pilot_c%d.png" % mini(c, 3) if c > 0 else "gebaeude/fabrik_pilot.png"
 	if int(fabrik_stufe.get(z, 0)) >= 1 and FABRIK_BILDER.has(typ):
 		return "gebaeude/fabrik_%s.png" % FABRIK_BILDER[typ]
 	return "gebaeude/fabrik_grund.png"

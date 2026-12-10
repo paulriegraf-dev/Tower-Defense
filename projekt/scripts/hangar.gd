@@ -4,7 +4,10 @@ extends CanvasLayer
 ## Armee-Ansicht aus „Mordors Schatten“. Vorn Rang 1, dahinter Rang 2 und 3; Rang 4 und der Herausforderer (hat noch
 ## keiner den Titel: der mit der besten Bilanz) stehen auf dem Podest. Versetzte stehen grau am Rand, Ausgeschaltete sind ein leerer
 ## Platz mit Namensschild. Klick oder Pfeiltasten wählen: Die Figur tritt vor, die Kamera fährt heran, rechts die Karte.
-## Erreichbar aus dem Startmenü und aus dem Bericht. Liest nur – kein Spielzustand wird verändert. Sonde 7 steht hier nie.
+## Erreichbar aus dem Startmenü und aus dem Bericht. Liest nur – kein Spielzustand wird verändert.
+## 9.12. (Paul): Sonde 7 tritt einmal je Spielstart auf (hangar_sonde.gd) – das Tor hinter dem Podest öffnet sich, sie
+## landet oben, die Reihen salutieren. Degradierte (intern „versetzt“) stehen grau am Rand; ein Klick zeigt ihr Infofenster
+## direkt über ihnen, ohne Kamerafahrt. Requisiten im Stil der Waffenschränke (PixelLab), keine Wartungsdrohne mehr.
 ## 02.12. (Block N, Paul): Teile in eigenen Dateien – hangar_tafeln.gd (Steckbrief, Akten, Namen, Stempel), hangar_deko.gd
 ## (Monitore, Bodenlichter, Funken, Drohne), hangar_schau.gd (was sich seit dem letzten Besuch geändert hat). Den Knopf
 ## „Meistgesuchte zurücksetzen“ gibt es nicht mehr (vergessen() bleibt ohne Knopf).
@@ -48,6 +51,8 @@ var gaeste: Array = []         # 02.12. (N5): Figuren der Schau, die nicht in de
 var aufstiege: Dictionary = {} # vor dem Öffnen gesetzt (Bericht): Personen-ID -> „befördert“ / „Rang 2 → 3“
 var schau := HangarSchau.new()
 var deko: HangarDeko = null
+var sonde: HangarSonde = null    # 9.12.: Auftritt von Sonde 7
+var tor_mitte: MeshInstance3D = null
 var tafeln: HangarTafeln = null
 var akten_offen := false
 var gewaehlt := -1
@@ -108,6 +113,9 @@ func _ready() -> void:
 	var ehemalige := Nemesis.ehemalige()
 	_besetzen(personen, ehemalige)
 	deko.besetzen(figuren)
+	sonde = HangarSonde.new()
+	_welt.add_child(sonde)
+	sonde.einrichten(self, tor_mitte)
 	schau.einrichten(self, HangarSchau.aenderungen(personen, ehemalige, HangarSchau.stand_lesen(), aufstiege))
 	HangarSchau.stand_schreiben(personen)   # gezeigt wird jede Änderung nur einmal
 	_kamera_stellen(1.0)
@@ -211,17 +219,35 @@ func _raum() -> void:
 	_kasten(Vector3(12.6, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.3, 0.1))
 	_kasten_bild(Vector3(12.0, 0.6, 2.2), Color("221a31"), Vector3(0, 0.3, -3.5), stufe, Vector3.ONE * 1.1, Color(0.7, 0.66, 0.78))
 	_kasten(Vector3(12.0, 0.04, 0.06), Color(LILA, 1.0).darkened(0.25), Vector3(0, 0.6, -2.4))
+	# 9.12. (Paul): Vorstufen zum Podest – zwei schmale Absätze im Wandstil, jede Kante mit Lichtleiste (cyan wie die
+	# Waffenschränke) und kleinen Warnlichtern; Stirnseiten der unteren Stufen ebenfalls im Wandstil
+	var cyan := Color("6fe3f0")
+	for st: Array in [[12.6, 0.3, 0.1], [12.0, 0.6, -2.4]]:   # Breite, Höhe, Vorderkante z der unteren Stufen
+		_kasten_bild(Vector3(float(st[0]), float(st[1]) - 0.06, 0.04), Color("241b36"), Vector3(0, (float(st[1]) - 0.06) / 2.0, float(st[2]) + 0.02), wand, Vector3.ONE * 1.2, Color(0.62, 0.58, 0.7), Vector3(-float(st[0]) / 2.0, 0.0, 0.0))
+		_kasten(Vector3(float(st[0]) - 0.4, 0.035, 0.03), Color(cyan, 1.0).darkened(0.25), Vector3(0, float(st[1]) - 0.1, float(st[2]) + 0.05))
+	for st: Array in [[8.1, 1.15, -4.75], [8.25, 1.75, -5.05]]:   # Breite, Höhe, Mitte z der Vorstufen (je 0,3 tief)
+		_kasten_bild(Vector3(float(st[0]), float(st[1]), 0.3), Color("251c38"), Vector3(0, float(st[1]) / 2.0, float(st[2])), wand, Vector3.ONE * 1.4, Color(0.72, 0.68, 0.8), Vector3(-float(st[0]) / 2.0, 0.0, 0.0))
+		_kasten(Vector3(float(st[0]), 0.05, 0.05), LILA.darkened(0.1), Vector3(0, float(st[1]), float(st[2]) + 0.15))
+		_kasten(Vector3(float(st[0]) - 0.6, 0.04, 0.03), cyan, Vector3(0, float(st[1]) - 0.12, float(st[2]) + 0.16))
+		for seite: float in [-1.0, 1.0]:
+			_kasten(Vector3(0.09, 0.09, 0.03), Color("ff9a3a"), Vector3((float(st[0]) / 2.0 - 0.18) * seite, float(st[1]) - 0.3, float(st[2]) + 0.16))
 	# Podest
 	_kasten_bild(Vector3(8.4, 2.35, 2.4), Color("2a2040"), Vector3(0, 1.175, -6.4), wand, Vector3(2.35, 2.35, 2.35), Color(0.78, 0.74, 0.86), Vector3(-4.2, 0.0, 0.0))
+	_kasten(Vector3(7.6, 0.05, 0.04), cyan, Vector3(0, 2.22, -5.18))   # Lichtleiste unter der Podestkante
 	_kasten(Vector3(8.4, 0.08, 0.08), LILA, Vector3(0, 2.35, -5.2))
 	for seite: float in [-1.0, 1.0]:
 		_kasten(Vector3(0.08, 2.35, 0.08), LILA.darkened(0.2), Vector3(4.2 * seite, 1.175, -5.2))
 		_kasten(Vector3(0.5, 1.2, 0.04), LILA.darkened(0.55), Vector3(2.6 * seite, 1.3, -5.18))   # Banner am Podest
+		for i in 3:   # 9.12.: Lichtsäulen an den Podestecken
+			_kasten(Vector3(0.06, 0.5, 0.06), cyan.darkened(0.15 * i), Vector3(4.32 * seite, 0.45 + i * 0.7, -5.12))
 	# Rückwand mit drei Toren
 	_kasten_bild(Vector3(30.0, 9.0, 0.3), Color("120e1c"), Vector3(0, 4.5, -10.0), wand, Vector3.ONE * 3.0, Color(0.55, 0.52, 0.62))
 	var tor := _teil("tor")
+	_kasten(Vector3(5.0, 5.2, 0.06), Color("07040d"), Vector3(0.0, 2.6, -9.9))   # 9.12.: dunkle Halle hinter dem mittleren Tor
 	for x: float in [-7.0, 0.0, 7.0]:
-		_kasten_bild(Vector3(5.2, 5.2, 0.1), Color("1d1630"), Vector3(x, 2.6, -9.8), tor, Vector3.ONE * 5.2, Color(0.72, 0.68, 0.8), Vector3(x - 2.6, 0.0, 0.0))
+		var torbild := _kasten_bild(Vector3(5.2, 5.2, 0.1), Color("1d1630"), Vector3(x, 2.6, -9.8), tor, Vector3.ONE * 5.2, Color(0.72, 0.68, 0.8), Vector3(x - 2.6, 0.0, 0.0))
+		if x == 0.0:
+			tor_mitte = torbild   # 9.12.: fährt beim Auftritt von Sonde 7 hoch
 		for i in (0 if tor != null else 6):   # das Torbild hat seine Lamellen selbst
 			_kasten(Vector3(5.0, 0.05, 0.05), Color("2c2247"), Vector3(x, 0.7 + i * 0.8, -9.72))
 		_kasten(Vector3(5.4, 0.12, 0.1), LILA.darkened(0.15), Vector3(x, 5.3, -9.72))
@@ -253,8 +279,8 @@ func _raum() -> void:
 	for seite: float in [-1.0, 1.0]:
 		_requisit("staender", Vector3(7.95 * seite, 0.0, -2.25), 0.034, seite > 0.0)
 		_requisit("staender", Vector3(7.95 * seite, 0.0, -5.75), 0.034, seite > 0.0)
-		_requisit("monitor", Vector3(5.3 * seite, 0.0, -6.7), 0.026, seite > 0.0)
-		_requisit("kisten", Vector3(7.2 * seite, 0.0, 3.0), 0.03, seite > 0.0)
+		_requisit("kartenschrank", Vector3(5.3 * seite, 0.0, -6.7), 0.03, seite > 0.0)   # 9.12.: statt Fernseher
+		_requisit("ruestung", Vector3(7.2 * seite, 0.0, 3.0), 0.032, seite > 0.0)       # 9.12.: Rüstungsschrank statt Kistenstapel
 
 
 # ------------------------------------------------------------------ Besetzung
@@ -338,6 +364,9 @@ static func blatt_von(p: Dictionary) -> Dictionary:
 	var stehen := pfad.get_basename() + "_stehen.png"
 	if ResourceLoader.exists(stehen):
 		aus["stehen"] = NemesisLook.bild(load(stehen) as Texture2D, zelle, look)
+	var salut := pfad.get_basename() + "_salut.png"   # 9.12.: Salut-Bild (PixelLab), wenn Sonde 7 auftritt
+	if ResourceLoader.exists(salut):
+		aus["salut"] = NemesisLook.bild(load(salut) as Texture2D, zelle, look)
 	return aus
 
 
@@ -357,6 +386,7 @@ func _figur(p: Dictionary, was: String, datum: String, reihe: int, ort: Vector3)
 	f["lauf"] = int(bild.get("lauf", 0))
 	f["stand"] = int(bild.get("stand", 1))
 	f["stehen"] = bild.get("stehen") if was == "aktiv" else null
+	f["salut"] = bild.get("salut") if was == "aktiv" else null
 	if f["stehen"] != null:   # im Stehen kann etwas (Antenne) höher ragen
 		var oben := (f["stehen"] as Texture2D).get_image().get_region(Rect2i(0, 0, zelle, zelle)).get_used_rect().position.y
 		benutzt = Rect2i(benutzt.position.x, mini(oben, benutzt.position.y), benutzt.size.x, benutzt.end.y - mini(oben, benutzt.position.y))
@@ -423,7 +453,7 @@ func waehle(i: int) -> void:
 		var f: Dictionary = figuren[i]
 		f["ziel"] = (f["ort"] as Vector3) + Vector3(0, 0, SCHRITTE)
 		if str(f["was"]) == "versetzt":
-			f["ziel"] = Vector3((f["ort"] as Vector3).x, 0.0, 0.8)   # vor die Stufen, die sonst die Beine verdecken
+			f["ziel"] = f["ort"]   # 9.12. (Paul): Degradierte treten nicht vor, die Kamera bleibt – das Infofenster steht über ihnen
 		Ton.spiele(self, "ui-fenster-auf", 0.0, 0.0, "ui-klick")
 		tafeln.karte_auf()
 	else:
@@ -439,7 +469,7 @@ func _sicht() -> void:
 	for i in figuren.size():
 		var f: Dictionary = figuren[i]
 		var knoten: Node3D = f["knoten"]
-		var vorn := gewaehlt >= 0 and i != gewaehlt and (f["ort"] as Vector3).z > (figuren[gewaehlt]["ziel"] as Vector3).z - 1.0
+		var vorn := gewaehlt >= 0 and i != gewaehlt and not _nah_nicht() and (f["ort"] as Vector3).z > (figuren[gewaehlt]["ziel"] as Vector3).z - 1.0
 		knoten.visible = not vorn
 		var s: Sprite3D = f["sprite"]
 		if s != null:
@@ -447,9 +477,14 @@ func _sicht() -> void:
 			s.modulate = grund if gewaehlt < 0 or i == gewaehlt else grund.darkened(0.55)
 
 
+## 9.12.: Gewählt ist ein Degradierter – keine Nahaufnahme, keine Kamerafahrt.
+func _nah_nicht() -> bool:
+	return gewaehlt >= 0 and str((figuren[gewaehlt] as Dictionary)["was"]) == "versetzt"
+
+
 ## Wohin die Kamera will: [Ort, Blickpunkt] – Übersicht oder nah an der gewählten Figur.
 func _kamera_ziel() -> Array:
-	if gewaehlt < 0:
+	if gewaehlt < 0 or _nah_nicht():
 		return [KAMERA, BLICK]
 	var z: Vector3 = (figuren[gewaehlt] as Dictionary)["ziel"]
 	return [z + NAH, z + NAH_BLICK]
@@ -476,7 +511,7 @@ func _bild_stellen(f: Dictionary, anteil: float) -> void:
 	var natur := PIXEL * knoten.scale.x * je_einheit
 	var ui_pixel := Stil.UI_SKALA * _st
 	var mal := maxf(1.0, roundf(natur))
-	if gewaehlt >= 0 and f == figuren[gewaehlt]:
+	if gewaehlt >= 0 and f == figuren[gewaehlt] and not _nah_nicht():
 		mal = maxf(1.0, floorf(NAH_MAL * ui_pixel + 0.01))
 	s.pixel_size = lerpf(s.pixel_size, PIXEL * mal / maxf(natur, 0.001), anteil)
 	if absf(s.pixel_size * natur / PIXEL - mal) < 0.01:
@@ -495,7 +530,7 @@ func _bild_stellen(f: Dictionary, anteil: float) -> void:
 	m.set_shader_parameter("mitte", s.offset * s.pixel_size)
 	m.set_shader_parameter("ton", s.modulate)
 	m.set_shader_parameter("rand", Color(RAND_FARBE, 0.95 if gewaehlt >= 0 and f == figuren[gewaehlt] else (0.5 if gewaehlt < 0 and str(f["was"]) == "aktiv" else 0.12)))
-	m.set_shader_parameter("weit", maxf(1.0, roundf(ui_pixel if gewaehlt >= 0 else ui_pixel * 0.5)) / mal)
+	m.set_shader_parameter("weit", maxf(1.0, roundf(ui_pixel if gewaehlt >= 0 and not _nah_nicht() else ui_pixel * 0.5)) / mal)
 	m.set_shader_parameter("auftauchen", float(f["auftauchen"]))
 	m.set_shader_parameter("weiss", float(f["weiss"]))
 
@@ -523,6 +558,12 @@ func _process(delta: float) -> void:
 			s.region_rect = Rect2(0, 0, z, z)
 			continue
 		var stehen: Texture2D = f.get("stehen")
+		if bool(f.get("salutiert", false)) and f.get("salut") != null and not geht:   # 9.12.: Salut für Sonde 7
+			s.texture = f["salut"]
+			s.region_rect = Rect2(0, 0, z, z)
+			s.scale = Vector3.ONE
+			s.flip_h = bool(f["blickt"])
+			continue
 		if geht:
 			s.texture = f["blatt"]
 			s.region_rect = Rect2((int(_t * LAUF_BPS) % lauf) * z, z, z, z)
@@ -549,6 +590,10 @@ func _process(delta: float) -> void:
 			s.flip_h = bool(f["blickt"])
 	schau.weiter(echt)
 	deko.weiter(echt)
+	if sonde != null:
+		if sonde.soll() and not schau.laeuft() and gewaehlt < 0 and not akten_offen:
+			sonde.start()
+		sonde.weiter(echt)
 	_kamera_stellen(1.0 if _sofort else w)
 	var dran := schau.figur()
 	for f: Dictionary in figuren + gaeste:
@@ -557,6 +602,25 @@ func _process(delta: float) -> void:
 			(f["sprite"] as Sprite3D).modulate = ton if dran.is_empty() or f == dran or str(f["was"]) == "ausgeschaltet" else ton.darkened(0.45)
 		_bild_stellen(f, 1.0 if _sofort else w)
 	_ui.queue_redraw()
+
+
+## 9.12.: Sonde 7 kommt – wer auf dem Podest steht, tritt zur Seite (die Mitte wird frei).
+func sonde_platz() -> void:
+	var oben: Array = figuren.filter(func(f: Dictionary) -> bool: return int(f["reihe"]) == 4)
+	oben.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["ort"] as Vector3).x < (b["ort"] as Vector3).x)
+	var links := ceili(oben.size() / 2.0)
+	for i in oben.size():   # an die Ränder des Podests: links von außen nach innen, rechts ebenso
+		var f: Dictionary = oben[i]
+		var o: Vector3 = f["ort"]
+		var x := -3.4 + 1.25 * i if i < links else 3.4 - 1.25 * (oben.size() - 1 - i)
+		f["ort"] = Vector3(x, o.y, o.z)
+		f["ziel"] = f["ort"]
+
+
+## 9.12.: Die Reihen vor dem Podest salutieren (an/aus).
+func sonde_salut(an: bool) -> void:
+	for f: Dictionary in figuren:
+		f["salutiert"] = an and int(f["reihe"]) in [1, 2, 3]
 
 
 ## Beam wie in Befehl 24: Lichtsäule, aufsteigende Pixelfunken und der Klang „beamen“ (befehl24_objekte.gd).
@@ -622,6 +686,9 @@ func _ui_punkt(punkt: Vector2) -> Vector2:
 
 
 func klick(punkt: Vector2) -> void:
+	if sonde != null and sonde.laeuft():
+		sonde.ueberspringen()   # 9.12.: Klick überspringt den Auftritt von Sonde 7
+		return
 	var u := _ui_punkt(punkt)
 	if ZURUECK.has_point(u):
 		zu()
@@ -676,6 +743,9 @@ func _eingabe(ereignis: InputEvent) -> void:
 ## Pfeile: links/rechts die nächste Figur, hoch/runter die Reihe dahinter bzw. davor. Tab: Akten. Esc: erst abwählen bzw.
 ## Akten zu, dann zurück.
 func taste(code: int) -> void:
+	if sonde != null and sonde.laeuft():
+		sonde.ueberspringen()   # 9.12.: jede Taste überspringt den Auftritt
+		return
 	if code == KEY_TAB:
 		akten(not akten_offen)
 		return
@@ -756,12 +826,20 @@ func _male() -> void:
 	if gewaehlt < 0 and not akten_offen:
 		tafeln.namen()
 		tafeln.stempel()
+		if sonde != null and sonde.steht():   # 9.12.: Namensschild von Sonde 7
+			var ort := sonde.bild.global_position + Vector3(0, 3.1, 0)
+			if not kamera.is_position_behind(ort):
+				var k := _ui_punkt(kamera.unproject_position(ort) * _halter.scale)
+				tafeln.schattenschrift(Vector2(k.x, k.y - 4.0), tr("Oberkommando"), Stil.KLEIN, Color("c8a8ff"))
+				tafeln.schattenschrift(Vector2(k.x, k.y - 13.0), "SONDE 7", Stil.NORMAL, Color("e8dcff"))
 	if akten_offen:
 		tafeln.akten()
 	tafeln.knopf(ZURUECK, tr("Zurück"), ZURUECK.has_point(_maus))
 	tafeln.knopf(AKTEN, tr("Akten"), AKTEN.has_point(_maus) or akten_offen)
 	var hilfe := tr("Figur anklicken oder mit den Pfeiltasten wählen · Esc zurück")
-	if akten_offen:
+	if sonde != null and sonde.laeuft():
+		hilfe = tr("Klick: überspringen")
+	elif akten_offen:
 		hilfe = tr("Blatt anklicken oder ↑ ↓ · Esc zurück")
 	elif schau.laeuft():
 		hilfe = tr("Klick: überspringen")

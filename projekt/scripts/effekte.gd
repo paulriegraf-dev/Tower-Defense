@@ -19,6 +19,11 @@ var leucht: Array = []
 const BOLZEN_FLUG := 0.16   # Sekunden vom Abschuss bis zum Einschlag
 const BOLZEN_ZIEL := 0.5    # so lange steht das Zielkreuz am Einschlagort (vor und nach dem Einschlag)
 const BATTERIE_FARBE := Color("7fe0ff")
+const KALIBER_FARBE := Color("ffb46a")   # 10.12. (Paul): Batterie-Pfad Kaliber – schwere Ladung glüht orange
+const NACHSCHLAG_FLUG := 0.14            # 10.12.: Feuerwalze – so lange fällt ein Nachschlag von oben
+var bat_drohnen: Array = []   # 10.12.: [Bodenpunkt, Phase] – Spähdrohnen der Batterien (vom Spiel jedes Bild gesetzt)
+var bat_furchen: Array = []   # 10.12.: [Punkt, Rest 0..1, Radius] – Furchen der Feuerwalze (vom Spiel jedes Bild gesetzt)
+var _drohne_tex: Texture2D
 
 
 func linie(von: Vector2, nach: Vector2, farbe: Color) -> void:
@@ -1037,7 +1042,7 @@ func ruhe() -> bool:
 	var sp := get_parent()
 	if sp == null or sp.get("phase") != 0:
 		return false
-	for liste: Array in [_splitter, _ringe, _pluse, _warnungen, _linien, _wuerfe, _wolken, _spuren, _strahlen, _lanzen, _bolzen, leucht, _braende, _gele, _platten, _fx, _geschosse]:
+	for liste: Array in [_splitter, _ringe, _pluse, _warnungen, _linien, _wuerfe, _wolken, _spuren, _strahlen, _lanzen, _bolzen, leucht, _braende, _gele, _platten, _fx, _geschosse, bat_drohnen]:
 		if not liste.is_empty():
 			return false
 	return true
@@ -1050,9 +1055,31 @@ func spur(punkt: Vector2, dauer: float) -> void:
 
 ## Railgun-Batterie (16.11.): Mündungsblitz, ein heller Bolzen mit Schweif fliegt zum Ziel, dort steht ein Zielkreuz
 ## mit dem echten Wirkungsradius; beim Einschlag Lichtscheibe, Druckring in Trefferweite, Funken und ein kurzes Beben.
-func batterie_schuss(von: Vector2, nach: Vector2, radius: float) -> void:
-	_bolzen.append([von, nach, 0.0, radius])
-	leuchtschuss(von, 46.0, nach, 8.0, BATTERIE_FARBE, BOLZEN_FLUG, 22.0)
+## 10.12. (Paul): `stil` je Pfad – "" Railgun-Bolzen, "k"/"k3" schwere Ladung (dicker, glüht orange, größerer Einschlag),
+## "nach" Nachschlag der Feuerwalze (fällt von oben, siehe bat_nachschlag).
+## `muendung` (10.12., neue 2D-Grafik): Weltpunkt der Rohrmündung – Bolzen und Mündungsfeuer starten dort, das Feuer
+## reicht über den Rand des Batterie-Bilds hinaus (INF = wie bisher über der Batterie).
+func batterie_schuss(von: Vector2, nach: Vector2, radius: float, stil: String = "", muendung: Vector2 = Vector2.INF) -> void:
+	var h := 46.0
+	if muendung != Vector2.INF and not Werte.grafik_hd:
+		von = muendung
+		h = 0.0
+		var links := nach.x < von.x
+		fx("muendung", von, 0.75 if stil == "k3" else 0.6, links, "glut" if stil.begins_with("k") else "")
+	_bolzen.append([von, nach, 0.0, radius, stil])
+	match stil:
+		"k":
+			leuchtschuss(von, h, nach, 8.0, KALIBER_FARBE, BOLZEN_FLUG, 28.0)
+		"k3":
+			leuchtschuss(von, h + 6.0 if h > 0.0 else 0.0, nach, 8.0, KALIBER_FARBE, BOLZEN_FLUG, 36.0)
+		_:
+			leuchtschuss(von, h, nach, 8.0, BATTERIE_FARBE, BOLZEN_FLUG, 22.0)
+
+
+## 10.12. (Paul): Feuerwalze – ein Nachschlag fällt senkrecht auf `p` (Einschlag nach NACHSCHLAG_FLUG).
+func bat_nachschlag(p: Vector2, radius: float) -> void:
+	_bolzen.append([p, p, BOLZEN_FLUG - NACHSCHLAG_FLUG, radius, "nach"])
+	leuchtschuss(p, 190.0, p, 0.0, BATTERIE_FARBE, NACHSCHLAG_FLUG, 14.0)
 
 
 ## Leuchtgeschoss von `von` (Höhe `von_h` über dem Boden) nach `nach` (Höhe `nach_h`) in `dauer` Sekunden.
@@ -1069,8 +1096,20 @@ static func leucht_lage(l: Array, t: float) -> Array:
 func _bolzen_einschlag(b: Array) -> void:
 	var m: Vector2 = b[1]
 	var r: float = b[3] * (1.2 if Werte.grafik_neu else 1.0)   # 1.12. (Block E6): neue Grafik größer
-	welle(m, r, BATTERIE_FARBE, "batterie", 0.55)
+	var stil: String = str(b[4]) if b.size() > 4 else ""
+	var schwer := stil.begins_with("k")
+	welle(m, r, KALIBER_FARBE if schwer else BATTERIE_FARBE, "batterie", 0.55)
 	welle(m, b[3] * 0.55, Color.WHITE, "", 0.25)
+	# 10.12. (Paul): Einschlagbilder je Pfad (PixelFX-Blätter, wenn vorhanden)
+	if Werte.grafik_neu and schwer and FX.has("bat_schwer"):
+		fx("bat_schwer", m, r / 60.0 * (1.25 if stil == "k3" else 1.0))
+		wackeln = maxf(wackeln, 5.0 if stil == "k3" else 4.0)
+	elif Werte.grafik_neu and stil == "nach" and FX.has("bat_klein"):
+		fx("bat_klein", m, r / 50.0)
+		wackeln = maxf(wackeln, 1.5)
+		return
+	elif Werte.grafik_neu and stil == "" and FX.has("bat_klein"):
+		fx("bat_klein", m, r / 50.0)
 	if Werte.grafik_neu:
 		_obergrenze("druckring")
 		_ringe.append([m, r * 1.3, BATTERIE_FARBE, 0.0, 0.4, "druckring"])   # Druckring über den Wirkungsradius hinaus
@@ -1146,6 +1185,58 @@ func _zeichne_lanzen() -> void:
 			draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color("e8945a") if z < 0.4 else Color("eed7d1"), k))
 
 
+## 10.12. (Paul): Spähdrohne der Batterie (Pfad Bodenpersonal) – schwebt über ihrem Bodenpunkt, Schatten darunter,
+## violetter Sichtkreis (so weit darf die Batterie um sie herum schießen).
+func _zeichne_drohnen() -> void:
+	if bat_drohnen.is_empty():
+		return
+	if _drohne_tex == null and ResourceLoader.exists(Werte.NEU + "batterie/drohne.png"):
+		_drohne_tex = load(Werte.NEU + "batterie/drohne.png")
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	var sicht := float(Werte.BATTERIE_WERTE["c2_sicht"]) * Werte.ZELLE
+	for d: Array in bat_drohnen:
+		var p: Vector2 = d[0]
+		var bob := sin(jetzt * 3.0 + float(d[1])) * 3.0
+		draw_arc(p, sicht, 0.0, TAU, 48, Color(Color("c8a8ff"), 0.22), 2.0)
+		draw_set_transform(p, 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 12.0, Color(0, 0, 0, 0.28))
+		draw_set_transform(Vector2.ZERO)
+		if Werte.grafik_hd:
+			continue   # HD-2D: die Drohne selbst schwebt als Sprite3D (hd_ansicht._drohnen_weiter)
+		# Suchkegel nach unten
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -50 + bob), p + Vector2(-16, -2), p + Vector2(16, -2)]), Color(Color("c8a8ff"), 0.14))
+		var oben := (p + Vector2(0, -54.0 + bob)).round()
+		if _drohne_tex != null:   # Blatt: Bilder à 32 px nebeneinander (Rotoren)
+			var n := maxi(1, _drohne_tex.get_width() / 32)
+			var q := Rect2((int(jetzt * 12.0 + float(d[1])) % n) * 32, 0, 32, _drohne_tex.get_height())
+			var g := q.size * 2.0
+			draw_texture_rect_region(_drohne_tex, Rect2(oben - g / 2.0, g), q)
+		else:
+			draw_rect(Rect2(oben - Vector2(10, 4), Vector2(20, 8)), Color("4a3a5e"))
+			draw_rect(Rect2(oben - Vector2(14, 6), Vector2(6, 2)), Color("c8a8ff"))
+			draw_rect(Rect2(oben + Vector2(8, -6), Vector2(6, 2)), Color("c8a8ff"))
+			draw_rect(Rect2(oben - Vector2(2, -2), Vector2(4, 2)), Color("7fe0ff"))
+
+
+## 10.12. (Paul): Furche der Feuerwalze – aufgewühlte dunkle Erde mit verglühenden Funken, in 2-px-Pixeln.
+func _male_furchen() -> void:
+	for fu: Array in bat_furchen:
+		var m: Vector2 = fu[0]
+		var a := clampf(float(fu[1]), 0.0, 1.0)
+		var r: float = fu[2]
+		var k := minf(1.0, a * 2.5)
+		_boden.draw_set_transform(m, 0.0, Vector2(1.0, 0.6))
+		_boden.draw_circle(Vector2.ZERO, r, Color(Color("2a1c18"), 0.55 * k))
+		_boden.draw_circle(Vector2.ZERO, r * 0.65, Color(Color("1a1210"), 0.6 * k))
+		_boden.draw_set_transform(Vector2.ZERO)
+		for i in 10:
+			var z := fposmod(sin(float(i) * 12.9898 + m.x * 0.021 + m.y * 0.013) * 43758.5, 1.0)
+			var w := TAU * (float(i) + z) / 10.0
+			var p := (m + Vector2(cos(w), sin(w) * 0.6) * r * (0.35 + 0.6 * z)).round()
+			var glut := Color("ffb46a") if z < 0.5 else Color("7fe0ff")
+			_boden.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(Color("4a3226") if z > 0.7 else glut, (0.9 if z > 0.7 else 0.8 * a) * k))
+
+
 # ------------------------------------------------------------ Bodeneffekte (17.11. abends)
 ## Brandfeld, Plasmagel und der Bodenrand der Rauchwolke liegen auf dem Boden: Sie werden in eine eigene Ebene gezeichnet,
 ## die in HD-2D zur Karte gehört (also unter Mauern und Figuren liegt, statt in der Luft über allem). Felder mit Erdwall
@@ -1205,6 +1296,7 @@ func _boden_pflegen() -> void:
 
 func _male_boden() -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
+	_male_furchen()
 	if Werte.grafik_neu:
 		_male_eis()   # Block E1: Eisrest und Eisplatten unter den Gegnern
 		_male_fahnenspur()   # Block E5: Kupfer-Spur des Fahnenträgers und Schweif der Gegner im Bonus
@@ -1448,6 +1540,7 @@ func _draw() -> void:
 	_zeichne_schilde()
 	_zeichne_ringe()
 	_zeichne_bolzen()
+	_zeichne_drohnen()
 	if not Werte.grafik_hd:
 		for l in leucht:
 			var t: float = l[5] / l[6]
@@ -1539,6 +1632,8 @@ const FX := {
 	"heil": ["heil", 256, 136, 45, 5, 128, 104, 15, false, 0],
 	"rauch": ["rauch", 130, 88, 61, 7, 65, 78, 12, false, 0, 2],
 	"staub": ["staub", 128, 88, 28, 5, 64, 72, 30, false, 0],   # 1.12. (Block E6): pixelfx impacts/blunt-hit in Erdtönen, auf palette.png reduziert
+	"bat_schwer": ["bat_schwer", 72, 64, 16, 4, 36, 52, 24, false, 0],   # 10.12. (Paul): Batterie Kaliber – Feuerball, Druckring, Splitter, Rauch
+	"bat_klein": ["bat_klein", 48, 44, 12, 4, 24, 36, 24, false, 0],     # 10.12.: Batterie – Railgun-Einschlag und Nachschlag der Feuerwalze
 }
 var _fx_blaetter := {}
 var _fx: Array = []        # {"n", "pos", "t", "gr", "flip", "rot"} – einmalige Effekte

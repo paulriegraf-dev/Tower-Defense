@@ -70,7 +70,7 @@ func ist_erdwall(z: Vector2i) -> bool:
 
 ## Setzt den Schild der Batterie `b` von Erdwall `a` nach Erdwall `e`. Gibt "" zurück, wenn es geklappt hat, sonst den Grund.
 func setze(b: Vector2i, a: Vector2i, e: Vector2i) -> String:
-	if spiel.batterie_stufe(b) < 3:
+	if spiel.batterie_im(b, "bodenpersonal") < 3:   # 10.12. (Paul): Schildtrupp = Bodenpersonal Stufe 3
 		return "Diese Batterie hat keinen Energieschild."
 	var grund := schild_grund(a, e)
 	if grund != "":
@@ -98,7 +98,7 @@ func _aktiv(b: Vector2i) -> bool:
 		return false
 	var s: Dictionary = spiel.schilde[b]
 	return s["leben"] > 0.0 and not karte.ausgefallen.has(b) and _steht(s) \
-		and spiel.batterie_stufe(b) >= 3 and karte.besatzung_drin(b) >= int(Werte.BATTERIE["plaetze"])
+		and spiel.batterie_im(b, "bodenpersonal") >= 3 and karte.besatzung_drin(b) >= int(Werte.BATTERIE["plaetze"])
 
 
 ## Stehen beide Erdwälle noch und ist dazwischen alles frei?
@@ -132,7 +132,7 @@ func schade(b: Vector2i, menge: float) -> void:
 		spiel.melde("Ein Energieschild ist zusammengebrochen – er lädt sich bis zur nächsten Runde wieder auf.", 4.0)
 
 
-func pflege() -> void:
+func pflege(schritt: float = 0.0) -> void:   # 10.12.: `schritt` > 0 nur aus der Kampf-Simulation (Nachladen)
 	var liste: Array = []
 	for b: Vector2i in spiel.schilde.keys():
 		if karte.inhalt(b) != Karte.BATTERIE:
@@ -140,6 +140,10 @@ func pflege() -> void:
 			continue
 		if spiel.phase == BAU:
 			spiel.schilde[b]["leben"] = spiel.schilde[b]["max"]
+		elif schritt > 0.0 and spiel.phase == KAMPF and not karte.ausgefallen.has(b) and karte.besatzung_drin(b) >= int(Werte.BATTERIE["plaetze"]):
+			# 10.12. (Paul): Schildtrupp – die Piloten laden ihn auch in der Welle nach (auch einen zusammengebrochenen)
+			var s0: Dictionary = spiel.schilde[b]
+			s0["leben"] = minf(float(s0["max"]), float(s0["leben"]) + float(s0["max"]) * float(Werte.BATTERIE_WERTE["c3_laden"]) * schritt)
 		var s: Dictionary = spiel.schilde[b]
 		# In der Bauphase als Vorschau zeigen, in der Welle nur, solange er wirklich steht
 		var aktiv := _aktiv(b) if spiel.phase == KAMPF else _steht(s)

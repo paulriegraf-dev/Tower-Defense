@@ -17,7 +17,7 @@ const FABRIK_FARBE := Color(0.42, 0.4, 0.48)
 const SEITEN := ["oben", "unten", "links", "rechts"]
 ## Was die Karte je Feld weiß (gemerkt und zurückgeschrieben; Truppen auf Posten gehören nicht dazu)
 const KARTE_SPEICHER := ["feld", "fest", "leben", "ausbau", "turm_art", "werkschutz_zahl", "turm_stufe", "turm_faehigkeit",
-	"mg_stufe", "mg_wahl", "batterie_stufe_neu", "batterie_schuss", "batterie_blick", "generator_paar", "magnet_richtung",
+	"mg_stufe", "mg_wahl", "batterie_stufe_neu", "batterie_c", "batterie_schuss", "batterie_blick", "generator_paar", "magnet_richtung",
 	"panzer", "stuetzen", "stuetze_von", "turm_schaden", "fabrik_typ", "fabrik_stufe", "paar", "batterie_teil", "teil_von", "ausgefallen", "fortschritt"]
 ## … und Befehl 24 je Feld (Fabriken draußen, Sabotage, Turmkerne, gesprengte Wälle, die nachgebaut werden)
 const O24_SPEICHER := ["gesprengt", "kern", "kern_aus", "fabrik_hp", "rueckseite", "routen", "lahm", "_lager_namen", "_alarm_zuletzt"]

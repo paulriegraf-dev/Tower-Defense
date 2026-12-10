@@ -12,20 +12,20 @@ extends RefCounted
 ## Spiel. Brakk steht ausdrücklich für den Grundmodus.
 
 const LISTE: Array[Dictionary] = [
-	{"id": "brakk", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 8.12. (Paul): modernisiert im Stil von Irrtürmer und Sonde 7 (PixelLab, 48 px; vorheriges als portraet_brakk_alt.png)
+	{"id": "brakk", "thema": "Der Grundmodus", "name": "Brakk", "initiale": "B", "farbe": Color("7fe0ff"), "portraet": "res://assets/neu/ui/portraet_brakk.png",   # 8.12. (Paul): modernisiert im Stil von Irrtürmer und Sonde 7 (PixelLab, 48 px; vorheriges als portraet_brakk_alt.png)
 		"kurz": "Kommandant des Technoclans – der Grundmodus.",
 		"perks": ["Figur Brakk mit Klonmaschine", "Alle Bauwerke, alle Türme", "Fabriken und Türme bis Stufe 3", "Gratis-Wälle, -Stellung je Runde", "Das Spiel ohne Sonderregeln"],
 		"nachteile": ["Keine: der Allrounder"],
 		"genauer": ["Die Figur Brakk gibt es einmal je Partie."],
 		"erfolg": "", "rangliste": true},
-	{"id": "irrtuermer", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_irrtuermer_alt.png)
+	{"id": "irrtuermer", "thema": "Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_irrtuermer_alt.png)
 		"kurz": "Ingenieur, der auf Türme setzt.",
 		"perks": ["Figur Irrtürmer", "Stufe 4: Turm verwandeln", "Truppenturm und PliPlop 3cK", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "7 Erdwälle je Runde"],   # 7.12. (Paul 7.12., I1); 9.12.: ohne Preise
 		"nachteile": ["Höchstens 4 Fabriken"],   # 9.12. (Paul): 4 statt 3, Fabrik-Stufen ohne Aufschlag
 		"genauer": ["Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop.",
 			"Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.", "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze."],   # 7.12. (Paul 7.12., I1)
 		"erfolg": "baumeister", "rangliste": true},
-	{"id": "sonde7", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_sonde7_alt.png)
+	{"id": "sonde7", "thema": "Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # 7.12. (Paul): neues Porträt (48 px; altes als portraet_sonde7_alt.png)
 		"kurz": "Setzt auf Infanterie und MG-Nester.",
 		"perks": ["Figur Sonde 7", "Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2", "Fabrik-Stufen 25 % billiger", "MG-Stellung mit Ausbau", "Elite-Truppen auf Stufe 4"],   # 9.12.: ohne Preise
 		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme: nur Funk und Heil (Stufe 3)", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # 7.12. (Paul 7.12., S1); 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3
@@ -38,7 +38,7 @@ const LISTE: Array[Dictionary] = [
 			"Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).",
 			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
 		"erfolg": "ausbilder", "rangliste": true},
-	{"id": "paul", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
+	{"id": "paul", "thema": "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 30.11. (Paul): lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
 		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
 		"perks": ["Figur Paul", "Aufträge und Beförderungen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten", "Türme und Fabriken bis Stufe 4"],   # 9.12.: ohne Preise und Zusätze; 9.12. (Paul): Stufe 4, höchstens 9 Zeilen (sonst überlappt die Fußzeile)
 		"nachteile": ["10 statt 15 Leben", "Durchbruch: −3 % Budget", "Deals mit Haken strafen"],
@@ -64,6 +64,42 @@ static func portraet(id: String) -> Texture2D:
 		var pfad := str(eintrag(id).get("portraet", ""))
 		_portraets[id] = load(pfad) if pfad != "" and ResourceLoader.exists(pfad) else null
 	return _portraets[id]
+
+
+## 9.12. (Paul: gesperrte Helden neugierig machen, nicht alles zeigen): verschlüsseltes Porträt – grob verpixelt (6×6),
+## entsättigt, abgedunkelt und lila getönt, mit Abtastzeilen. Man ahnt eine Gestalt, erkennt aber niemanden.
+static var _verdeckt := {}
+
+static func verdeckt(id: String) -> Texture2D:
+	if _verdeckt.has(id):
+		return _verdeckt[id]
+	var p := portraet(id)
+	var tex: Texture2D = null
+	if p != null:
+		var b := p.get_image()
+		if b.is_compressed():
+			b.decompress()
+		b.convert(Image.FORMAT_RGBA8)
+		var w := b.get_width()
+		var h := b.get_height()
+		b.resize(6, 6, Image.INTERPOLATE_BILINEAR)
+		b.resize(w, h, Image.INTERPOLATE_NEAREST)
+		for y in h:
+			for x in w:
+				var c := b.get_pixel(x, y)
+				var l := c.get_luminance() * 0.45
+				var f := Color(0.16 + l * 0.6, 0.1 + l * 0.5, 0.3 + l * 0.9, c.a)
+				if y % 3 == 0:
+					f = f.darkened(0.35)
+				b.set_pixel(x, y, f)
+		tex = ImageTexture.create_from_image(b)
+	_verdeckt[id] = tex
+	return tex
+
+
+## Grobes Thema eines Helden (für gesperrte: statt Perks und Nachteilen).
+static func thema(id: String) -> String:
+	return str(eintrag(id).get("thema", ""))
 
 
 static func eintrag(id: String) -> Dictionary:

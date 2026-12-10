@@ -56,6 +56,7 @@ var markiert := 0.0                 # Sekunden: von einem Scharfschützen markie
 var markier_faktor := Werte.MARKIERUNG_FAKTOR   # 19.11.: so viel mehr Schaden nimmt er markiert (Brakks Zielring: weniger)
 var markiert_brakk := false          # 19.11.: die Markierung kommt von Brakks Zielring – Brakks eigene Treffer zählen dann nicht mit
 var gebremst := 0.0                 # Sekunden: von Plasmagel verlangsamt
+var furche := 0.0                   # 10.12. (Paul): Sekunden – steht in der Furche einer Feuerwalze (Batterie), langsamer
 var sondenblick_bis := 0            # 20.11.: Brakk-Mode – von Sonde 7s Sondenblick gesehen bis dahin (ms): Truppen +25 %
 var frost_tempo := 1.0              # 19.11.: wie stark der letzte Frostpuls bremst (Stufe 2 stärker)
 var gefroren := 0.0                 # Sekunden: vom Frostturm verlangsamt (schwächer als Plasmagel)
@@ -164,6 +165,8 @@ func tempo() -> float:
 		r = t * Werte.PLASMAGEL_TEMPO
 	elif gefroren > 0.0:
 		r = t * (frost_tempo if frost_tempo < 1.0 else float(Werte.TURMARTEN["frost"]["bremse_tempo"]))
+	if furche > 0.0:
+		r *= float(Werte.BATTERIE_WERTE["f3_furche_tempo"])   # 10.12.: Feuerwalze – zerwühlter Boden
 	# 18.11. (Etappe 2): Sumpf bremst zusätzlich, zusammen aber nie unter SUMPF_MIN_TEMPO (schon Langsameres bleibt);
 	# Eis beschleunigt
 	var s: float = karte.boden_tempo(position) if not _auf_wall else 1.0
@@ -896,6 +899,7 @@ func _physics_process(_takt: float) -> void:
 		_stand_pos = position
 	if rolle == "sprenger":
 		queue_redraw()   # Warnzeichen blinkt
+	furche -= delta
 	if markiert > 0.0 or gebremst > 0.0 or gefroren > 0.0 or eingefroren > 0.0 or sproede > 0.0:
 		markiert -= delta
 		gebremst -= delta
@@ -1434,7 +1438,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	var panzer := float(daten.get("panzerung", 0.0))
 	if v2z.has("panzer"):
 		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # 29.11.: Panzerknacker
-	if panzer > 0.0 and not dauer:
+	if panzer > 0.0 and not dauer and spiel.get("panzer_durch") != true:   # 10.12.: Batterie „Von oben“
 		menge = maxf(menge - panzer, menge * Werte.PANZERUNG_MIN_ANTEIL)
 		_panzer_blitz = 0.12
 	var v2_an := Werte.stufen_aktiv()

@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Version 1.01** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.1** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -80,13 +80,16 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
 
-**Zuletzt dazugekommen:**
+**Neu in Patch 1.1:**
 
 - Paul als kämpfender Held: Münzschnipsen, Schmiergeld, Koffer-Wurf; seinen Laden baut er selbst
 - Elitewellen (Beta) mit Akten, Elite- und Bossrunden, Rundenanzeige mit Elite- und Boss-Marke
 - Neue Bauleiste aus Metall, mit Knopfgefühl, Statuslampe und Radar
-- Startmenü und Anführerwahl im Holo-Stil
-- Boss-Arena (Beta) im Brakk-Modus
+- Startmenü und Anführerwahl im Holo-Stil, gesperrte Helden verschlüsselt
+- Batterie mit drei Ausbaupfaden (Kaliber, Feuerfolge, Bodenpersonal) und neuen Schussanimationen
+- Neuer Taktikplaner für eigene Angriffswellen: Echtzeit-Achse, Sammeln und Abmarsch
+- Szenario-Bauer in fünf Schritten: Härte, Wellenstil, Test ab einer Runde, Vorschau, Medaillen
+- Boss-Arena (Beta) und Hangar im Brakk-Modus
 - Neue Klänge für Türme, Truppen, Eliten und Bosse, eigene Bosskampf-Musik
 
 ---

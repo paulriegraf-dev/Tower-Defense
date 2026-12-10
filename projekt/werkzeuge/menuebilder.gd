@@ -172,7 +172,8 @@ func _vorbereiten() -> void:
 		["turm_stufe2", zt, func() -> void: _turm_auf(zt, "geschuetz", 2, "", 900), "", 0],
 		["turm_fertig", zt, func() -> void: _turm_auf(zt, "geschuetz", 3, turm3, 900), "", -1],
 		["batterie_stufe0", pilot, func() -> void: _fabrik_auf(pilot, "pilot", 0, "", "", 900), "", -1],
-		["batterie_fertig", pilot, func() -> void: _fabrik_auf(pilot, "pilot", Werte.KOSTEN_BATTERIE_STUFE.size(), "", "", 900), "", -1],
+		["batterie_kaliber1", pilot, func() -> void: _fabrik_auf(pilot, "pilot", 1, "", "kaliber", 900), "", -1],   # 10.12.: Batterie-Pfade
+		["batterie_fertig", pilot, func() -> void: _fabrik_auf(pilot, "pilot", Werte.KOSTEN_BATTERIE_STUFE.size(), "feuerfolge:2", "kaliber", 900), "", -1],
 		["generator", zg, func() -> void: s.budget = 900, "", -1],
 		["fabrik_welle", zf, func() -> void: _in_welle(zf), "", -1]]
 

@@ -1299,9 +1299,9 @@ func _verdraengen() -> void:
 		chronik_global.append({"datum": Time.get_date_string_from_system(), "text": "%s versetzt" % voller_name(schlecht), "person": abbild(schlecht)})
 
 
-## „<Alt> versetzt – <Neu> nimmt seinen Platz in der Liste“
+## „<Alt> degradiert – <Neu> nimmt seinen Platz in der Liste“ (9.12.: angezeigt „degradiert“, intern weiter „versetzt“)
 static func versetzt_satz(alt: String, neu: String) -> String:
-	return "%s versetzt – %s nimmt seinen Platz in der Liste" % [alt, neu]
+	return "%s degradiert – %s nimmt seinen Platz in der Liste" % [alt, neu]
 
 
 ## Bilanz für die Liste: Siege über Brakk zählen, Bergungen kosten; bei Gleichstand der höhere Rang.

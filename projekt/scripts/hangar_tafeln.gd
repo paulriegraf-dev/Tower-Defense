@@ -106,7 +106,7 @@ func namen() -> void:
 		var p: Dictionary = f["p"]
 		var aktiv: bool = str(f["was"]) != "versetzt" or f == dran or f["ziel"] != f["ort"]   # wer gleich abgeht, trägt noch seinen vollen Namen
 		var oben := "%s %s" % [Nemesis.dienstgrad(p), str(p.get("name", "?"))] if aktiv else str(p.get("name", "?"))
-		var unten := ("‚%s‘" % str(p.get("beiname", "")) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("versetzt")
+		var unten := ("‚%s‘" % str(p.get("beiname", "")) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # 9.12. (Paul): statt „versetzt“
 		var farbe := Nemesis.umriss_farbe(p).lightened(0.35) if aktiv else Color("9aa0b0")
 		var y := kopf.y - 5.0
 		if unten != "":
@@ -170,10 +170,56 @@ func karte_auf() -> void:
 
 
 func karte_rect() -> Rect2:
+	if hangar.gewaehlt >= 0 and str((hangar.figuren[hangar.gewaehlt] as Dictionary)["was"]) == "versetzt":
+		return _klein_rect(hangar.figuren[hangar.gewaehlt] as Dictionary)
 	return Rect2(KARTE_X, KARTE_Y, KARTE_B, _karte_h)
 
 
+## 9.12. (Paul): Infofenster eines Degradierten – klein, direkt über ihm (keine Kamerafahrt, keine große Karte).
+const KLEIN_B := 150.0
+var _klein_h := 60.0
+
+
+func _klein_rect(f: Dictionary) -> Rect2:
+	var kopf: Vector2 = hangar.ui_ort(f, 1.0)
+	var x := clampf(kopf.x - KLEIN_B / 2.0, 8.0, 632.0 - KLEIN_B)
+	var y := clampf(kopf.y - 6.0 - _klein_h, 30.0, 322.0 - _klein_h)
+	return Rect2(roundf(x), roundf(y), KLEIN_B, _klein_h)
+
+
+func _karte_klein(f: Dictionary) -> void:
+	var auf := 1.0 if hangar._sofort else UiBewegung.auf(hangar._t - _karte_seit)
+	var r := _klein_rect(f)
+	_tafel(r, auf)
+	hilfe_rects.clear()
+	if auf < 1.0:
+		return
+	var p: Dictionary = f["p"]
+	var x := r.position.x + 9.0
+	var weite := r.size.x - 18.0
+	var y := r.position.y + 10.0
+	_holo(Vector2(x, y), tr_("DEGRADIERT"), Stil.KLEIN, Color("9aa0b0"))
+	if str(f["datum"]) != "":
+		var d := datum_kurz(str(f["datum"]))
+		Stil.schreibe(ci, Vector2(r.end.x - 9.0 - Stil.breite(d, Stil.KLEIN), y), d, Stil.KLEIN, BLASS)
+	y += 12.0
+	_holo(Vector2(x, y), kuerzen(str(p.get("name", "?")).to_upper(), weite, Stil.NORMAL), Stil.NORMAL, GELB)
+	y += 11.0
+	Stil.schreibe(ci, Vector2(x, y), "%s · %s" % [Nemesis.dienstgrad(p), tr_("Rang %d") % int(p.get("rang", 1))], Stil.KLEIN, Stil.HOLO_TEXT)
+	y += 10.0
+	Stil.schreibe(ci, Vector2(x, y), kuerzen(tr_("Bilanz") + ": " + Nemesis.bilanz_text(p), weite, Stil.KLEIN), Stil.KLEIN, Color.WHITE)
+	y += 6.0
+	var text := tr_("Ein Neuer hat seinen Platz in der Liste.")
+	Stil.absatz(ci, Vector2(x, y), text, weite, Stil.KLEIN, BLASS)
+	y += Stil.absatz_groesse(text, weite, Stil.KLEIN).y + 2.0
+	y = _pillen(p, Vector2(x, y), weite)
+	_klein_h = ceilf(y + 6.0 - r.position.y)
+
+
 func karte(f: Dictionary) -> void:
+	if str(f["was"]) == "versetzt":
+		_karte_klein(f)   # 9.12.
+		return
 	var auf := 1.0 if hangar._sofort else UiBewegung.auf(hangar._t - _karte_seit)
 	var r := karte_rect()
 	r.size.y = roundf(r.size.y * lerpf(0.35, 1.0, auf))
@@ -186,7 +232,7 @@ func karte(f: Dictionary) -> void:
 	var x := r.position.x + 14.0
 	var weite := r.size.x - 26.0
 	var y := r.position.y + 13.0
-	var kopf := tr_("VERSETZT")
+	var kopf := tr_("DEGRADIERT")
 	if aktiv:
 		kopf = tr_("NEU GESUCHT") if bool(f.get("neu", false)) else tr_("GESUCHT")
 	_holo(Vector2(x, y), kopf, Stil.NORMAL, ROT if aktiv else Color("9aa0b0"))
@@ -336,6 +382,7 @@ static func chronik_kurz(chronik: Array) -> Array:
 			e["text"] = TranslationServer.translate("von dir kampfunfähig geschossen")
 		elif str(e["art"]) == "gelernt":
 			e["text"] = TranslationServer.translate("von dir abgeschaut: %s") % str(e["text"]).get_slice(": ", 1)
+		e["text"] = str(e["text"]).replace(" versetzt", " degradiert")   # 9.12. (Paul): angezeigt „degradiert“, gespeichert bleibt „versetzt“
 		if n > 1:
 			e["text"] = "%d× %s" % [n, str(e["text"])]
 	return aus

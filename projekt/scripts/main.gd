@@ -350,6 +350,14 @@ func _normales_spiel(mit_nachschub: bool = true) -> void:
 	partie_start.zeige_einfuehrung()
 	if mit_nachschub:
 		_nachschub()   # 28.11.: Runde 1, falls ein Economy-Modell ihn ab dort gibt
+	if SzenarioEditor.testet and SzenarioEditor.test_runde > 1 and Werte.modus() != "rogue":
+		# 9.12. (Szenario-Bauer B3): „Testen ab Runde X“ – dorthin springen, mit dem Geld der Runden davor
+		var nr := mini(SzenarioEditor.test_runde, Werte.LETZTE_RUNDE)
+		for r_ in range(1, nr):
+			budget += einkommen(Werte.wellen_bonus(r_))
+		_setze_runde(nr)
+		_protokoll["sandbox_sprung"] = true
+		melde(tr("Test ab Runde %d.") % nr, 4.0)
 	_starte_bauzeit()   # 18.11.: auch schon in Runde 1
 	if bool(Werte.KARTE_REGELN.get("sofort", false)) and phantom_modus == "":
 		starte_welle.call_deferred(true)   # 20.11.: Alarmstart – die erste Welle läuft gleich
@@ -462,6 +470,11 @@ func _setze_stand(stand: Dictionary) -> void:
 			fabriken[z]["ziel"] = str(f["ziel"])
 		if f.has("wahl2"):
 			fabriken[z]["wahl2"] = str(f["wahl2"])   # 29.11. Stufen v2
+		if str(f["einheit"]) == "pilot":
+			Werte.batterie_umdeuten(fabriken[z])   # 10.12. (Paul): alte feste Batterie-Stufen → Pfade
+			karte.fabrik_stufe.erase(z)
+			if int(fabriken[z]["stufe"]) > 0:
+				karte.fabrik_stufe[z] = int(fabriken[z]["stufe"])
 		for schluessel: String in ["stellungen", "tuerme"]:
 			if f.has(schluessel):
 				var liste: Array = []
@@ -1673,6 +1686,7 @@ var _zieh_von := Karte.KEINE   # Fabrik, von der gerade ein Zuweisungspfeil gezo
 var _wall_letzte := Karte.KEINE   # letztes Feld beim Wall-Ziehen (Lücken dazwischen werden aufgefüllt)
 var kommandant: Kommandant = null   # Brakk, einmal pro Partie
 var klonmaschine: Klonmaschine = null
+var panzer_durch := false   # 10.12. (Paul): Batterie „Von oben“ – der laufende Treffer ignoriert Panzerung
 var schuss_herkunft := Vector2.INF   # woher der gerade ausgeteilte Schaden kommt (Schildträger); INF = Fläche/unbekannt
 var _trupp_zelle := Vector2i.ZERO   # Startfeld des Trupps, der gerade entsteht
 
@@ -1817,7 +1831,7 @@ func _physics_process(_takt: float) -> void:
 	schuss_herkunft = Vector2.INF
 	schadensquelle = ""
 	schuetze = null
-	energieschild.pflege()
+	energieschild.pflege(delta)   # 10.12.: mit Schritt – der Schildtrupp lädt nach
 	_kampf_tick += 1
 	_abstand_halten(delta)
 
@@ -2674,7 +2688,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 				break
 	if variante > 0 or welle >= Werte.WELLEN_VARIANTEN_AB:
 		_runden_eintrag()["variante"] = variante
-	_spawn_in = 1.0
+	_spawn_in = float(_welle.get("start", 1.0))   # 10.12. (Taktikplaner): der erste Trupp darf später kommen
 	_start_zelle = karte.start_zelle() if karte.start_index() >= 0 else Werte.START_ZELLE   # 20.11.: Eingänge wählt _spawn_zelle reihum
 	_erstes_ziel = karte.erstes_ziel()
 	elitewellen.runde_beginnt(welle)   # 9.12.: Akt-Ansage, Boss und Salven
@@ -2759,6 +2773,8 @@ func naechste_welle() -> Dictionary:
 	if Werte.KARTE_WELLEN.has(welle):
 		# 18.11.: Szenario mit eigener Welle für diese Runde (Taktikplaner im Szenario-Editor); sonst die entworfene
 		w = Werte.welle_aus_plan({"name": "Welle des Szenarios", "trupps": Werte.KARTE_WELLEN[welle], "wurf_frei": true}, welle)
+	elif not endkampf:
+		w = Werte.wellenstil_anwenden(w, welle)   # 9.12. (Szenario-Bauer B3): Wellenstil des Szenarios
 	if elitewellen != null and not Werte.KARTE_WELLEN.has(welle) and elitewellen.typ_der_runde(welle) != "":
 		# 9.12. (Paul): Elitewellen – die feste Welle bleibt, die Zusatztrupps des Akts kommen obendrauf
 		var lf_e: float = w["leben_faktor"]
@@ -3672,6 +3688,7 @@ func _gewonnen() -> void:
 	for r: Dictionary in _protokoll.get("runden", []):
 		sek += float((r.get("ergebnis", {}) as Dictionary).get("sekunden", 0.0))
 	var vw := _partie_ins_profil(true)
+	_szenario_ergebnis(true)   # 9.12. (Szenario-Bauer B4): Medaille bzw. Testergebnis
 	if brakk_modus and ego != null:
 		ego.sieg(sek)   # 19.11.: Brakk-Mode – eigener Abspann und Übersicht
 		if order24 == null and not sandbox and phantom_modus == "":
@@ -3680,6 +3697,30 @@ func _gewonnen() -> void:
 		return
 	schlussbild.zeige_sieg({"welle": welle, "leben": leben, "max_leben": Werte.START_LEBEN, "besiegt": besiegt,
 		"sekunden": sek, "phantom": als_phantom, "wertung": vw}, als_phantom)
+
+
+## 9.12. (Szenario-Bauer B4): Ende einer Partie auf einer eigenen Karte oder einem Szenario. Im Test nur das Ergebnis
+## für den Editor; sonst die Medaille (Gold: kein Leck, Silber: mindestens 2/3 der Leben, Bronze: geschafft) bzw. bei
+## „Endlos“ die Rekordrunde – im Profil, das Startmenü zeigt sie im Steckbrief.
+func _szenario_ergebnis(sieg: bool) -> void:
+	if sandbox or phantom_modus != "" or Werte.ist_hauptkarte():
+		return
+	if SzenarioEditor.testet:
+		SzenarioEditor.letzter_test = {"sieg": sieg, "runde": welle, "leben": leben, "max_leben": Werte.START_LEBEN}
+		return
+	if _protokoll.has("sandbox_sprung"):
+		return
+	var kname := Werte.karte_name
+	if Werte.ziel() == "endlos":
+		if welle > int(Profil.einstellung("rekord:" + kname, 0)):
+			Profil.setze_einstellung("rekord:" + kname, welle)
+		return
+	if not sieg or not bool(Werte.KARTE_REGELN.get("medaillen", true)):
+		return
+	var m := 3 if leben >= Werte.START_LEBEN else (2 if leben * 3 >= Werte.START_LEBEN * 2 else 1)
+	if m > int(Profil.einstellung("medaille:" + kname, 0)):
+		Profil.setze_einstellung("medaille:" + kname, m)
+		melde(tr("Neue Bestleistung: %s-Medaille.") % ["Bronze", "Silber", "Gold"][m - 1], 6.0)
 
 
 ## Ziel einer Schleuder: die nächste Truppe in einer Stellung, sonst die nächste Fabrik (als Zelle).
@@ -3890,7 +3931,17 @@ func _turmbilder_abgleichen() -> void:
 	_mg_bilder_abgleichen()   # 20.11. (Nachtrag)
 	for z: Vector2i in karte.feld:
 		if karte.feld[z] == Karte.BATTERIE:
-			karte.batterie_stufe_neu[z] = batterie_stufe(z)
+			karte.batterie_stufe_neu[z] = batterie_bild(z)   # 10.12.: Bildname je Pfad und Stufe
+			karte.batterie_c[karte.paar.get(z, z)] = batterie_im(z, "bodenpersonal")   # 10.12.: Pilotenfabrik zeigt das Bodenpersonal
+	if phase != Phase.KAMPF:   # 10.12. (Paul): außerhalb der Welle parkt die Spähdrohne über ihrer Pilotenfabrik, Furchen sind weg
+		var parken: Array = []
+		for z: Vector2i in karte.feld:
+			if karte.feld[z] == Karte.BATTERIE and batterie_im(z, "bodenpersonal") >= 2:
+				parken.append([karte.mitte(karte.paar.get(z, z)) + Vector2(0, -6), z.x * 1.7 + z.y])
+		effekte.bat_drohnen = parken
+		turmfeuer.bat_drohne.clear()
+		turmfeuer.bat_furchen.clear()
+		effekte.bat_furchen = []
 
 
 ## 20.11. (Paul, Nachtrag): MG-Stellung (Sonde 7) – Lauf mit Munitionsgurt auf jeder Stellung (2D und HD-2D).
@@ -4589,6 +4640,7 @@ func _verloren() -> void:
 	for n: int in _profil_kills.values():
 		besiegt += n
 	var vw := _partie_ins_profil(false)
+	_szenario_ergebnis(false)   # 9.12. (Szenario-Bauer B4)
 	schlussbild.zeige_niederlage(vw, rekord, besiegt)
 	if phantom_modus == "verteidigung":
 		_verteidigung_online.call_deferred("", {})
@@ -4724,8 +4776,8 @@ func truppen_limit(z: Vector2i) -> int:
 		return order24.truppen_limit(z)   # 20.11.: Befehl 24 – Stellungen plus Streife, im Schild keine
 	var stufe := int(fabriken[z].get("stufe", 0)) if fabriken.has(z) else 0
 	if fabriken.has(z) and fabriken[z]["typ"] == "pilot":
-		# Pilotenfabrik: immer genug für die Batterie, mit Stufe 1 ein Reservepilot dazu
-		return int(Werte.BATTERIE["plaetze"]) + (1 if stufe >= 1 else 0)
+		# Pilotenfabrik: immer genug für die Batterie, mit Bodenpersonal (Funker) ein Reservepilot dazu
+		return int(Werte.BATTERIE["plaetze"]) + (1 if batterie_im(z, "bodenpersonal") >= 1 else 0)   # 10.12.: Funker (auch als Nebenpfad)
 	if Werte.truppen_fest() > 0:
 		return Werte.truppen_fest()   # 20.11.: Sonde 7 – je Fabrik genau eine Truppe, auch spezialisiert
 	var n :=(Werte.MAX_JE_FABRIK_ENDKAMPF if endkampf else Werte.MAX_JE_FABRIK) + sandbox_truppen + int(Werte.mod("fabrik_truppen")) + Werte.truppen_je_fabrik()   # 18.11.: Werte-Mod; 19.11.: je Anführer
@@ -5026,6 +5078,10 @@ func erstattung(z: Vector2i) -> int:
 		for i in maxi(0, int(karte.mg_stufe.get(z, 0)) - int(frisch_stufen.get("stufen_n", 0))):
 			alt += Werte.KOSTEN_MG_STUFE[i]   # 20.11. (Paul): MG-Stellung
 	if fabriken.has(stufenfeld):
+		if paar:   # 10.12. (Paul): Nebenpfad der Batterie
+			Werte.batterie_umdeuten(fabriken[stufenfeld])
+			for i in maxi(0, batterie_neben_stufe(stufenfeld) - int(frisch_stufen.get("neben_n", 0))):
+				alt += Werte.KOSTEN_BATTERIE_NEBEN[i]
 		var preise: Array[int] = Werte.KOSTEN_BATTERIE_STUFE if paar else Werte.kosten_stufen()
 		var n_alt := maxi(0, int((fabriken[stufenfeld].get("ring_vorher", fabriken[stufenfeld]) as Dictionary).get("stufe", 0)) - int(frisch_stufen.get("stufen_n", 0)))   # 18.11.: Brakk-Ring – nur die bezahlte Stufe
 		for i in n_alt:
@@ -5261,7 +5317,7 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	if not ausbau_moeglich() or not fabriken.has(z):
 		return false
 	if karte.paar.has(z):
-		return _werte_batterie_auf(z)
+		return _werte_batterie_auf(z, faehigkeit)
 	var stufe := int(fabriken[z].get("stufe", 0))
 	var preise: Array[int] = Werte.kosten_stufen()   # 19.11.: Preise je Anführer
 	if stufe >= preise.size():
@@ -5374,34 +5430,134 @@ func stufe4_wahl_an(art: String) -> bool:
 	return Werte.turm_max_stufe() >= 4 and not brakk_modus and order24 == null and Werte.TURM_STUFE_4_WAHL.has(art)
 
 
-## Batterie ausbauen: gekauft wird an ihrer Pilotenfabrik `pz`, die Stufen sind fest (Reservepilot, Schwere Ladung, Energieschild).
-func _werte_batterie_auf(pz: Vector2i) -> bool:
-	var stufe := int(fabriken[pz].get("stufe", 0))
-	if stufe >= Werte.BATTERIE_STUFEN.size():
+## Batterie ausbauen: gekauft wird an ihrer Pilotenfabrik `pz`. 10.12. (Paul): drei Pfade wie beim PliPlop (Werte.BATTERIE_PFADE) –
+## `wahl` = Pfad (Hauptpfad: beim ersten Kauf wählen, danach nur noch er) oder „neben:<pfad>“ (Nebenpfad bis Stufe 2,
+## erst wenn ein Hauptpfad gewählt ist; der dritte Pfad bleibt zu). Leer = nächste Stufe im Hauptpfad.
+func _werte_batterie_auf(pz: Vector2i, wahl: String = "") -> bool:
+	var f: Dictionary = fabriken[pz]
+	Werte.batterie_umdeuten(f)
+	var haupt := str(f.get("faehigkeit", ""))
+	var stufe := int(f.get("stufe", 0))
+	if wahl.begins_with("neben:"):
+		return _batterie_neben_auf(pz, wahl.substr(6))
+	if stufe > 0:
+		wahl = haupt
+	elif wahl == "":
+		wahl = "kaliber"   # ohne Wahl (Bot, alte Aufzeichnung): der Standardpfad
+	if stufe >= Werte.KOSTEN_BATTERIE_STUFE.size() or not Werte.BATTERIE_PFADE.has(wahl):
 		return false
-	if budget < Werte.KOSTEN_BATTERIE_STUFE[stufe]:
+	if stufe == 0 and batterie_neben(pz) == wahl:
+		return false
+	var preis: int = Werte.KOSTEN_BATTERIE_STUFE[stufe]
+	if budget < preis:
 		melde("Nicht genug Budget.")
 		return false
-	_merke_bezahlt(pz, "stufen", Werte.KOSTEN_BATTERIE_STUFE[stufe])
-	budget -= Werte.KOSTEN_BATTERIE_STUFE[stufe]
-	fabriken[pz]["stufe"] = stufe + 1
+	_merke_bezahlt(pz, "stufen", preis)
+	budget -= preis
+	f["stufe"] = stufe + 1
+	f["faehigkeit"] = wahl
 	karte.fabrik_stufe[pz] = stufe + 1
 	karte.fabrik_stufe[karte.paar[pz]] = stufe + 1
-	_notiere({"a": "upgrade", "x": pz.x, "y": pz.y, "stufe": stufe + 1})
-	var s: Dictionary = Werte.BATTERIE_STUFEN[stufe]
-	melde("Batterie Stufe %d – %s: %s" % [stufe + 1, s["name"], s["text"]], 6.0)
-	if stufe + 1 == 3:
+	_notiere({"a": "upgrade", "x": pz.x, "y": pz.y, "stufe": stufe + 1, "faehigkeit": wahl, "wahl": wahl, "wahl2": str(f.get("wahl2", ""))})
+	Auftraege.zaehle(auftrag, "upgrade")
+	var p: Dictionary = Werte.BATTERIE_PFADE[wahl]
+	var st: Dictionary = p["stufen"][stufe]
+	melde("Batterie · %s %d – %s: %s" % [p["name"], stufe + 1, st["name"], st["text"]], 6.0)
+	if batterie_im(pz, "bodenpersonal") >= 3 and not schilde.has(karte.paar[pz]):
 		waehle_schildfeld(pz)
 	return true
 
 
+func _batterie_neben_auf(pz: Vector2i, pfad: String) -> bool:
+	var f: Dictionary = fabriken[pz]
+	var haupt := str(f.get("faehigkeit", ""))
+	if int(f.get("stufe", 0)) < 1 or haupt == "" or pfad == haupt or not Werte.BATTERIE_PFADE.has(pfad):
+		return false
+	var jetzt := batterie_neben_stufe(pz)
+	if (jetzt > 0 and batterie_neben(pz) != pfad) or jetzt >= Werte.BATTERIE_NEBEN_MAX:
+		melde(tr("Nur ein Nebenpfad, höchstens bis Stufe %d.") % Werte.BATTERIE_NEBEN_MAX)
+		return false
+	var preis: int = Werte.KOSTEN_BATTERIE_NEBEN[jetzt]
+	if budget < preis:
+		melde("Nicht genug Budget.")
+		return false
+	_merke_bezahlt(pz, "neben", preis)
+	budget -= preis
+	f["wahl2"] = "%s:%d" % [pfad, jetzt + 1]
+	_notiere({"a": "upgrade", "x": pz.x, "y": pz.y, "stufe": int(f.get("stufe", 0)), "faehigkeit": haupt, "wahl": "neben:" + pfad, "wahl2": str(f["wahl2"])})
+	Auftraege.zaehle(auftrag, "upgrade")
+	var p: Dictionary = Werte.BATTERIE_PFADE[pfad]
+	var st: Dictionary = p["stufen"][jetzt]
+	melde("Batterie · Nebenpfad %s %d – %s: %s" % [p["name"], jetzt + 1, st["name"], st["text"]], 6.0)
+	return true
+
+
+## Pilotenfabrik zu einer Batterie oder Pilotenfabrik (die Stufen hängen an der Pilotenfabrik).
+func _pilotenfabrik(z: Vector2i) -> Vector2i:
+	if fabriken.has(z) and str(fabriken[z].get("typ", "")) == "pilot":
+		return z
+	var pz: Vector2i = karte.paar.get(z, Karte.KEINE)
+	return pz if fabriken.has(pz) else Karte.KEINE
+
+
+## Stufe im Hauptpfad (0 = Grundbatterie).
 func batterie_stufe(b: Vector2i) -> int:
-	var pz: Vector2i = karte.paar.get(b, Karte.KEINE)
-	return int(fabriken[pz].get("stufe", 0)) if fabriken.has(pz) else 0
+	var pz := _pilotenfabrik(b)
+	if pz == Karte.KEINE:
+		return 0
+	Werte.batterie_umdeuten(fabriken[pz])
+	return int(fabriken[pz].get("stufe", 0))
 
 
-func batterie_reichweite(b: Vector2i) -> float:
-	return (float(Werte.BATTERIE["reichweite"]) + (Werte.BATTERIE_ST2_REICHWEITE if batterie_stufe(b) >= 2 else 0.0)) * Werte.ZELLE
+## 10.12.: Hauptpfad („kaliber“, „feuerfolge“, „bodenpersonal“ oder "").
+func batterie_pfad(b: Vector2i) -> String:
+	var pz := _pilotenfabrik(b)
+	if pz == Karte.KEINE:
+		return ""
+	Werte.batterie_umdeuten(fabriken[pz])
+	return str(fabriken[pz].get("faehigkeit", "")) if int(fabriken[pz].get("stufe", 0)) > 0 else ""
+
+
+func batterie_neben(b: Vector2i) -> String:
+	var pz := _pilotenfabrik(b)
+	if pz == Karte.KEINE:
+		return ""
+	Werte.batterie_umdeuten(fabriken[pz])
+	return str(fabriken[pz].get("wahl2", "")).get_slice(":", 0)
+
+
+func batterie_neben_stufe(b: Vector2i) -> int:
+	var pz := _pilotenfabrik(b)
+	if pz == Karte.KEINE:
+		return 0
+	var w := str(fabriken[pz].get("wahl2", ""))
+	return clampi(int(w.get_slice(":", 1)), 0, Werte.BATTERIE_NEBEN_MAX) if w.contains(":") else 0
+
+
+## 10.12.: Stufe der Batterie im Pfad `pfad` (0 = nicht gewählt; Hauptpfad 1..3, Nebenpfad 1..2).
+func batterie_im(b: Vector2i, pfad: String) -> int:
+	if batterie_pfad(b) == pfad:
+		return batterie_stufe(b)
+	if batterie_neben(b) == pfad:
+		return batterie_neben_stufe(b)
+	return 0
+
+
+## 10.12.: Bild der Batterie (assets/neu/batterie/<name>.png) nach Hauptpfad und Stufe.
+func batterie_bild(b: Vector2i) -> String:
+	var st := batterie_stufe(b)
+	match batterie_pfad(b):
+		"kaliber":
+			return "bat_k%d" % st
+		"feuerfolge":
+			return "bat_f%d" % st
+		"bodenpersonal":
+			return "bat_3" if st >= 3 else "bat_1"
+	return "bat_0"
+
+
+func batterie_reichweite(_b: Vector2i) -> float:
+	return float(Werte.BATTERIE["reichweite"]) * Werte.ZELLE
 
 
 # ------------------------------------------------------------ Energieschild

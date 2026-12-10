@@ -756,8 +756,9 @@ func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
 			return {"tex": Platzhalter.pliplop(ring), "zelle": Vector2(Platzhalter.PP_ZELLE, Platzhalter.PP_ZELLE), "reihe": 0, "n": 1}
 	return _einzel(n + art + ".png", Vector2(64, 64))
 
-func _batterie_bild(stufe: int) -> Dictionary:
-	return {"tex": _lade(Werte.NEU + "batterie/bat_%d.png" % stufe), "zelle": Vector2(48, 48), "reihe": 1, "n": 9, "karte_reihe": 0, "rand": 0.8}
+func _batterie_bild(stufe: Variant) -> Dictionary:   # 10.12.: Zahl (alte Stufe) oder Bildname
+	var name := "bat_%d" % int(stufe) if (stufe is int) else str(stufe)
+	return {"tex": _lade(Werte.NEU + "batterie/%s.png" % name), "zelle": Vector2(48, 48), "reihe": 1, "n": 9, "karte_reihe": 0, "rand": 0.8}
 
 
 func _wurf_bild() -> Dictionary:
@@ -1131,16 +1132,18 @@ func _batteriekarte() -> Dictionary:
 	var pfad: Array = [{"kurz": "Grund", "bild": _batterie_bild(0), "abschnitte": [["Was sie macht", Stil.LEUCHT, [
 		"Schießt weit, über Erdwälle hinweg und mit Flächenschaden.",
 		"Feuert nur, solange alle %d Plätze mit Piloten besetzt sind." % b["plaetze"],
-		"Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik."]]]}]
-	for i in W.BATTERIE_STUFEN.size():
-		var s: Dictionary = W.BATTERIE_STUFEN[i]
-		var zeilen: Array = [s["text"]]
-		if i == 2:
-			zeilen.append("Hält aus: 1 Feld %d, 2 Felder %d, 3 Felder %d, 5 Felder %d." % [
-				roundi(W.schild_leben(1)), roundi(W.schild_leben(2)), roundi(W.schild_leben(3)), roundi(W.schild_leben(5))])
-			zeilen.append("+ Engstellen, Zeitgewinn für Stellungen und Türme")
-			zeilen.append("– breite Lücken; fällt einer der Erdwälle, ist der Schild weg")
-		pfad.append({"kurz": "St. %d" % (i + 1), "bild": _batterie_bild(i + 1), "abschnitte": [["Stufe %d · %s · %d Budget" % [i + 1, s["name"], W.KOSTEN_BATTERIE_STUFE[i]], Stil.GOLD, zeilen]]})
+		"Belegt mit ihrer Pilotenfabrik drei Felder ([T] dreht). Ausgebaut wird über die Pilotenfabrik.",
+		"Ausbau: ein Hauptpfad bis Stufe 3, ein zweiter Pfad bis Stufe 2 (%d / %d)." % [W.KOSTEN_BATTERIE_NEBEN[0], W.KOSTEN_BATTERIE_NEBEN[1]]]]]}]
+	# 10.12. (Paul): drei Pfade wie beim PliPlop – je Pfad ein Knoten, Texte kurz
+	var bild_von := {"kaliber": "bat_k3", "feuerfolge": "bat_f3", "bodenpersonal": "bat_3"}
+	for name: String in W.BATTERIE_PFADE:
+		var e: Dictionary = W.BATTERIE_PFADE[name]
+		var zeilen: Array = []
+		for i in (e["stufen"] as Array).size():
+			var st: Dictionary = e["stufen"][i]
+			zeilen.append("%d · %s (%d): %s" % [i + 1, st["name"], W.KOSTEN_BATTERIE_STUFE[i], st["text"]])
+		zeilen.append("+ %s  – %s" % [e["stark"], e["schwach"]])
+		pfad.append({"kurz": {"kaliber": "Kaliber", "feuerfolge": "Folge", "bodenpersonal": "Piloten"}[name], "bild": _batterie_bild(bild_von[name]), "abschnitte": [[str(e["name"]), Color(str(e["farbe"])), zeilen]]})
 	return {"name": "Batterie", "unter": "Railgun mit Pilotenfabrik", "marke": "%d · [5]" % W.KOSTEN_BATTERIE, "bild": _batterie_bild(0), "werte": w, "pfad": pfad}
 
 
@@ -1317,7 +1320,7 @@ func _baue_daten() -> void:
 		"abschnitte": [["Was er macht", Stil.LEUCHT, [
 			"Kämpft nicht. Kommt aus der Pilotenfabrik der Batterie.",
 			"Bemannt die nächste Batterie mit freiem Platz und wartet sonst an der Fabrik.",
-			"Reservepilot (Batterie Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je %s s." % _z(W.REPARATUR_SEK)]]]})
+			"Reservepilot (Batterie, Bodenpersonal ab Stufe 1): rückt nach, wenn einer fehlt. Sonst repariert er Fabriken, Batterien und Türme in je %s s." % _z(W.REPARATUR_SEK)]]]})
 
 	var ui := Werte.NEU + "ui/"
 	var bauten: Array = [
@@ -1574,6 +1577,13 @@ func _anfuehrer_karten() -> Array:
 	for a: Dictionary in Anfuehrer.LISTE:
 		var id := str(a["id"])
 		var frei := Anfuehrer.frei(id)
+		if not frei:
+			# 9.12. (Paul): gesperrter Held – verschlüsseltes Porträt, nur das grobe Thema und wie man ihn freischaltet
+			var vt := Anfuehrer.verdeckt(id)
+			karten.append({"name": "Anführer ???", "unter": Anfuehrer.thema(id), "marke": "gesperrt", "marke_farbe": Stil.TEXT_BLASS,
+				"bild": {"tex": vt, "zelle": vt.get_size(), "reihe": 0, "n": 1} if vt != null else {"symbol": "buch", "farbe": Stil.TEXT_BLASS},
+				"werte": [], "abschnitte": [["Freischalten", Stil.GOLD, [Anfuehrer.freischalt_text(id)]]]})
+			continue
 		var abschnitte: Array = [["Perks", Stil.LEUCHT, a["perks"]], ["Nachteile", Stil.WARN, a["nachteile"]]]
 		if not (a["genauer"] as Array).is_empty():
 			abschnitte.append(["Im Einzelnen", Stil.LEUCHT, a["genauer"]])   # 2.12. (Block K7): Zahlen, die in der Anführerwahl keinen Platz haben

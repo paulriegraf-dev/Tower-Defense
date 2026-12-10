@@ -380,8 +380,13 @@ func ausbau_wahlen() -> Array:
 		var f: Dictionary = spiel.fabriken[z]
 		var stufe := int(f.get("stufe", 0))
 		if k.paar.has(z):
-			if stufe < Werte.BATTERIE_STUFEN.size() and geld >= Werte.KOSTEN_BATTERIE_STUFE[stufe]:
-				aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": ""})
+			if stufe < Werte.KOSTEN_BATTERIE_STUFE.size() and geld >= Werte.KOSTEN_BATTERIE_STUFE[stufe]:
+				aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": ""})   # 10.12.: Hauptpfad (ohne Wahl: Kaliber)
+			var nst: int = spiel.batterie_neben_stufe(z)
+			if stufe >= 1 and nst < Werte.BATTERIE_NEBEN_MAX and geld >= Werte.KOSTEN_BATTERIE_NEBEN[nst]:
+				for pf: String in Werte.BATTERIE_PFADE:
+					if pf != spiel.batterie_pfad(z) and (nst == 0 or pf == spiel.batterie_neben(z)):
+						aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": "neben:" + pf})
 			continue
 		if stufe == 0 and str(f["typ"]) in Werte.FABRIK_EINHEITEN:
 			for e: String in Werte.FABRIK_EINHEITEN:

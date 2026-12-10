@@ -1,7 +1,10 @@
 class_name SzenarioEditor
 extends Node
 ## 18.11.: Szenario-Editor (Startmenü → Sandbox → Szenario bauen). Läuft in main.gd als eigener Modus in der Draufsicht,
-## ohne Wellen. Links das Mod-HUD (ModLeiste) mit vier Reitern:
+## ohne Wellen. 9.12. (Paul: Bauer verschlanken, B1–B4): Links die Holo-Leiste mit fünf Schritten – Spielart, Karte,
+## Regeln, Wellen, Fertig – und einer festen Fußleiste (Prüf-Ampel, Rückgängig, Testen, Speichern). Härte-Stufen statt
+## Zahlenwand (Feintuning aufklappbar), Wellenstil, Testen ab Runde X, Wirkungs-Überlagerung, Vorschaubild,
+## geschätzte Schwierigkeit, Medaillen und Autor. Frühere Fassung (18.–20.11.) mit sechs Reitern:
 ##   Karte   – malen per Klick und Ziehen (Rechtsklick radiert): Fels, Wasser, Erdwall (vorgebaut), Mauer für
 ##             „Mauern fest“, Turm/Fabrik (vorgebaut), Basis, Checkpoint 1/2 (fest oder Bereich), Kartengröße.
 ##   Regeln  – Name, Beschreibung, Einführung, Startbudget, Startleben, Runden, erlaubte Bauten, Herausforderung.
@@ -45,7 +48,9 @@ const FEST_FARBE := Color("b07cff")
 
 static var entwurf: Dictionary = {}     # die Karte, an der gerade gebaut wird
 static var datei := ""                   # Name unter user://karten/ (ohne .json); "" = noch nie gespeichert
-static var letzter_reiter := "szenarien"   # 20.11. (Schritt 5b): der Editor öffnet im zuletzt benutzten Reiter (anfangs „Szenarien“)
+static var letzter_reiter := "spielart"   # 20.11. (Schritt 5b): der Editor öffnet im zuletzt benutzten Reiter; 9.12.: Schritte
+static var test_runde := 1               # 9.12. (B3): „Testen ab Runde X“ (main._normales_spiel springt dorthin)
+static var letzter_test: Dictionary = {} # 9.12. (B4): Ergebnis des letzten Tests {sieg, runde, leben, max_leben}
 static var testet := false               # läuft gerade „Szenario testen“? Dann führt „Hauptmenü“ zurück in den Editor
 
 var spiel: Node
@@ -70,6 +75,16 @@ var _text_ebene: CanvasLayer = null
 var _text_uebernehmen: Callable          # 18.11.: „Fertig“ des offenen Textfensters (auch Strg+Enter)
 var _symmetrie := false                  # 18.11.: Symmetrie-Pinsel – malt gespiegelt an der Mittelzeile mit
 var _rueckgaengig: Array[String] = []    # 18.11.: frühere Stände des Entwurfs (JSON), der letzte = vor dem letzten Schritt
+var _live := true                        # 9.12. (B1): nach einer Änderung die Wege neu prüfen (Ampel, rote Felder)
+var _boden_offen := false                # 9.12. (B1): Werkzeuge „Gelände mit Wirkung“ aufgeklappt
+var _feintuning := false                 # 9.12. (B2): Zahlen unter „Härte“ aufgeklappt
+var _ueberlagerung := false              # 9.12. (B3): Wirkungen der Felder auf der Karte zeigen
+var _gespeichert_stand := ""             # 9.12. (B4): JSON beim letzten Speichern (ungespeichert = anders)
+var _stand_merken := false
+var _leiste_zu := false                  # 9.12.: Leiste eingeklappt – die Karte bekommt die ganze Breite ([Tab])
+var _werkbank: Werkbank
+var _status: Statuszeile
+var _aufklapper: Aufklapper
 
 
 # ------------------------------------------------------------ Entwurf (statisch, überlebt den Szenenwechsel)
@@ -179,8 +194,9 @@ func einrichten(s: Node) -> void:
 	_leiste = ModLeiste.new()
 	_leiste.inhalt = _baue_leiste
 	_leiste.vor_klick = _merke_stand   # 18.11.: jeder Klick in der Leiste ist ein Schritt für „Rückgängig“
-	_leiste.breite = 156.0
-	_reiter = letzter_reiter
+	_leiste.breite = LEISTE_B
+	_leiste.fuss = _baue_fuss
+	_reiter = letzter_reiter if SCHRITTE.any(func(e: Array) -> bool: return e[0] == letzter_reiter) else "spielart"
 	_leiste.oben = 6.0
 	_ebene.add_child(_leiste)
 	var streifen := Meldung.new()
@@ -190,11 +206,24 @@ func einrichten(s: Node) -> void:
 	_marken.ed = self
 	_marken.z_index = 50
 	spiel.add_child(_marken)
+	# 9.12. (Paul: Kartenfläche rechts gestalten): Werkbank hinter der Karte (Bauplan-Raster, Rahmen, Koordinaten),
+	# Statuszeile unter der Karte, Knopf zum Aufklappen der Leiste
+	_werkbank = Werkbank.new()
+	_werkbank.ed = self
+	_werkbank.z_index = -100
+	spiel.add_child(_werkbank)
+	_status = Statuszeile.new()
+	_status.ed = self
+	_ebene.add_child(_status)
+	_aufklapper = Aufklapper.new()
+	_aufklapper.ed = self
+	_ebene.add_child(_aufklapper)
 	var lb: Laufband = spiel._laufband
 	lb.ohne_budget = true
 	lb.visible = false
 	spiel.get_window().files_dropped.connect(_dateien_fallen)
-	spiel.melde("Szenario-Editor: links Werkzeug wählen, auf der Karte malen (Rechtsklick radiert). Mausrad/Pfeiltasten: Karte schwenken.", 8.0)
+	_stand_merken = datei != ""   # 9.12. (B4): im ersten Bild den geladenen Stand als „gespeichert“ merken
+	spiel.melde("Szenario-Bauer: links Schritt für Schritt – 1 Spielart, 2 Karte malen (Rechtsklick radiert), 3 Regeln, 4 Wellen, 5 Fertig. Mausrad über der Leiste blättert.", 8.0)
 
 
 func _exit_tree() -> void:
@@ -205,92 +234,262 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	var kam: Kamera2D = spiel.kamera_2d
 	if kam != null and kam.sicht_links == 0.0:
-		# Die Leiste links verdeckt einen Streifen: die Karte daneben einpassen (ganze Karte)
-		kam.sicht_links = (_leiste.breite + 10.0) * Stil.UI_SKALA
-		kam.sicht = Vector2(1280.0 - kam.sicht_links - 56.0, 700.0)   # rechts bleibt der Zoom-Regler frei
-		kam._ziel_zoom = kam._ganz()
-		kam.zoom = Vector2.ONE * kam._ziel_zoom
+		_kamera_einpassen(true)
 	var lb: Laufband = spiel._laufband
 	if _reiter != "wellen" and lb.visible:
 		lb.visible = false
-	_leiste.visible = _text_ebene == null
+	lb.fenster_links = 8.0 if _leiste_zu else LEISTE_B + 10.0   # 10.12.: Fenster des Taktikplaners nicht unter der Leiste
+	_leiste.unten = (Laufband.HOEHE - Laufband.RAHMEN_R.position.y + 4.0) if lb.visible else 6.0   # 9.12. (B1): der Taktikplaner unten bleibt frei
+	_leiste.visible = _text_ebene == null and not _leiste_zu
+	if _stand_merken:
+		_stand_merken = false
+		_sammle()
+		_gespeichert_stand = JSON.stringify(entwurf)
+	if _live and _strich == 0:
+		_live = false
+		pruefe(false)   # 9.12. (B1): Ampel und rote Felder immer aktuell (nicht erst auf Knopfdruck)
+
+
+## Die Karte neben der Leiste (oder eingeklappt: über die ganze Breite) einpassen. Oben bleibt Platz für die Meldung,
+## unten für die Statuszeile, rechts für den Zoom-Regler.
+func _kamera_einpassen(sofort: bool = false) -> void:
+	var kam: Kamera2D = spiel.kamera_2d
+	if kam == null:
+		return
+	kam.sicht_links = 40.0 if _leiste_zu else (LEISTE_B + 14.0) * Stil.UI_SKALA
+	kam.sicht = Vector2(1280.0 - kam.sicht_links - 72.0, 540.0)   # oben Meldung und Spaltennummern, unten die Statuszeile
+	kam._ziel_zoom = kam._ganz()
+	if sofort:
+		kam.zoom = Vector2.ONE * kam._ziel_zoom
+
+
+func _leiste_umschalten() -> void:
+	_leiste_zu = not _leiste_zu
+	Ton.spiele(self, "ui-fenster-zu" if _leiste_zu else "ui-fenster-auf")
+	_kamera_einpassen()
 
 
 # ------------------------------------------------------------ Leiste
 
+const LEISTE_B := 220.0
+const SCHRITTE := [["spielart", "Spielart"], ["karte", "Karte"], ["regeln", "Regeln"], ["wellen", "Wellen"], ["fertig", "Fertig"]]
+const VORLAGEN_EXTRA := ["szenario_order24"]   # neben Werte.SZENARIEN (die stehen auch im Startmenü)
+## 9.12. (B1): Werkzeuge in Gruppen, mit Farbmarke wie auf der Karte
+const WEG_WERKZEUGE := [["basis", "Basis", Color("7fe0ff")], ["cp0", "Checkpoint 1", Color("ffd34d")], ["cp1", "Checkpoint 2", Color("7fe0ff")], ["eingang", "Eingang", Color("e08a4f")]]
+const GELAENDE_WERKZEUGE := [["fels", "Fels", Color("7a7064")], ["wasser", "Wasser", Color("2b5d8a")]]
+const BAU_WERKZEUGE := [["wall", "Erdwall", Color("8d9cb0")], ["fest", "Mauer fest", Color("b07cff")], ["turm", "Turm", Color("8a5cff")], ["fabrik", "Fabrik", Color("c9a8ff")]]
+const BODEN_FARBEN := {"anhoehe": Color("b9ad6a"), "sumpf": Color("3d4a2c"), "bruecke": Color("8a6239"), "ruine": Color("8d8a96"), "wald": Color("244a26"),
+	"erz": Color("c98a3d"), "eis": Color("cfe9f5"), "minen": Color("6b3b3b")}
+## 9.12. (B1): Spielarten (Regelpaket „modus“)
+const SPIELARTEN := [["normal", "Verteidigung", "Draufsicht wie „Spielen“: Fabriken, Türme, Wälle – halte die Runden.", "res://assets/neu/ui/bau_turm.png"],
+	["brakk", "Brakk-Modus", "Ego-Sicht: du spielst Brakk selbst, Runde für Runde gegen gebündelte Trupps.", "res://assets/neu/ui/brakk_frei.png"],
+	["rogue", "Befehl 24", "Ego-Sicht: allein gegen den Technoclan überleben (baut auf der Vorlage Befehl 24 auf).", "res://assets/neu/befehl24/befehl.png"]]
+
+
 func _baue_leiste(l: ModLeiste) -> void:
-	l.breite = 236.0 if _reiter == "szenarien" else 176.0   # 20.11.: sechs Reiter; die Kacheln brauchen Platz
-	l.kopf("Szenario: " + str(entwurf.get("name", "")).left(26))
-	l.reiter([["szenarien", "Szenarien"], ["karte", "Karte"], ["regeln", "Regeln"], ["mods", "Mods"], ["wellen", "Wellen"], ["datei", "Datei"]], _reiter, _zeige_reiter)
+	l.breite = LEISTE_B
+	l.kopf("Szenario-Bauer · " + str(entwurf.get("name", "")).left(20), _leiste_umschalten)
+	var schritte: Array = []
+	for e: Array in SCHRITTE:
+		var fertig := false
+		match e[0]:
+			"karte":
+				fertig = _ok_wege()
+			"fertig":
+				fertig = datei != "" and not _ungespeichert()
+		schritte.append([e[0], e[1], fertig])
+	l.reiter(schritte, _reiter, _zeige_reiter)
 	match _reiter:
-		"szenarien":
-			_leiste_szenarien(l)
+		"spielart":
+			_leiste_spielart(l)
 		"karte":
 			_leiste_karte(l)
 		"regeln":
 			_leiste_regeln(l)
-		"mods":
-			_leiste_mods(l)
 		"wellen":
 			_leiste_wellen(l)
-		"datei":
-			_leiste_datei(l)
+		"fertig":
+			_leiste_fertig(l)
+
+
+## 9.12. (B1): feste Fußleiste – Ampel (Klick: zur Karte, erstes Problem als Meldung), Rückgängig, Testen, Speichern.
+func _baue_fuss(l: ModLeiste) -> void:
+	var probleme := _wege_meldungen()
+	l.ampel(probleme.is_empty(), tr("Spielbar: alle Wege führen zur Basis") if probleme.is_empty() else (tr("1 Problem") if probleme.size() == 1 else tr("%d Probleme") % probleme.size()) + " – " + tr("zeigen"), func() -> void:
+		if not probleme.is_empty():
+			_zeige_reiter("karte")
+			spiel.melde(probleme[0], 6.0))
+	l.knoepfe([[tr("Rückgängig"), _zuruck, Stil.LEUCHT if not _rueckgaengig.is_empty() else Stil.TEXT_BLASS], [tr("Testen"), _testen, Stil.GOLD], [tr("Speichern") + ("*" if _ungespeichert() else ""), _speichern]])
 
 
 func _zeige_reiter(r: String) -> void:
 	Ton.spiele(self, "reiter")
 	_reiter = r
 	letzter_reiter = r
-	if r == "wellen":
+	if r == "wellen" and _modus() != "rogue":
 		_zeige_plan()
 
 
+func _modus() -> String:
+	return str(entwurf["regeln"].get("modus", "normal"))
+
+
+# ------------------------------------------------------------ Schritt 1: Spielart (9.12., B1)
+
+func _leiste_spielart(l: ModLeiste) -> void:
+	l.abschnitt(tr("Was willst du bauen?"))
+	var m := _modus()
+	for sa: Array in SPIELARTEN:
+		l.wahl(str(sa[1]), str(sa[2]), str(sa[3]), m == sa[0], _setze_spielart.bind(str(sa[0])), LICHT_FARBE if sa[0] == "normal" else Stil.KUPFER)
+	if m != "rogue":
+		l.abschnitt(tr("Kartengröße"))
+		var liste: Array = []
+		for g: Array in GROESSEN:
+			liste.append(["%dx%d" % g, "%d×%d" % g])
+		l.chips(liste, "%dx%d" % [Werte.SPALTEN, Werte.ZEILEN], _frage_groesse)
+	l.abschnitt(tr("Anfangen"))
+	l.knopf(tr("Leere Karte"), _frage_neu)
+	var vorlagen: Array = []
+	for kn: String in Werte.SZENARIEN + VORLAGEN_EXTRA:
+		var k := Werte.karten_daten(kn)
+		var km := str((k.get("regeln", {}) as Dictionary).get("modus", "normal")) if k.get("regeln", {}) is Dictionary else "normal"
+		if km == m or (m == "normal" and km == ""):
+			vorlagen.append(kn)
+	if not vorlagen.is_empty():
+		l.text(tr("Oder eine Vorlage – sie öffnet sich als neues eigenes Szenario:"))
+		for kn: String in vorlagen:
+			var k := Werte.karten_daten(kn)
+			l.kachel(str(k.get("name", kn)), _satz(k), kurzzeilen(k), _frage_vorlage.bind(kn))
+	var eigene := Werte.eigene_karten()
+	if not eigene.is_empty():
+		l.abschnitt(tr("Weiterbauen"), Stil.GOLD)
+		l.text(tr("Klick lädt · Rechtsklick löscht"))
+		for kn: String in eigene:
+			var k := Werte.karten_daten(kn)
+			l.kachel(str(k.get("name", kn)), _satz(k), kurzzeilen(k), _frage_laden.bind(kn), kn == datei, vorschau(kn), _frage_loeschen.bind(kn))
+	l.text(tr("Import: eine exportierte .json-Datei ins Fenster ziehen."))
+
+
+const LICHT_FARBE := Color("7fe0ff")
+
+
+## Spielart wechseln: Verteidigung und Brakk-Modus nur über das Regelpaket; Befehl 24 baut auf seiner Vorlage auf.
+func _setze_spielart(m: String) -> void:
+	var r: Dictionary = entwurf["regeln"]
+	if m == _modus():
+		return
+	if m == "rogue":
+		spiel.add_child(ModLeiste.Tafel.new(tr("Befehl 24"), tr("Befehl 24 baut auf seiner Vorlage auf (Technoclan-Lager, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."),
+			[[tr("Öffnen"), func() -> void:
+				_oeffne(VORLAGEN_EXTRA[0])
+				datei = ""
+				entwurf["name"] = str(entwurf.get("name", "Befehl 24")) + " (eigene)"], [tr("Abbrechen"), Callable()]]))
+		return
+	r["modus"] = m
+	r.erase("order24")
+	if m == "brakk":
+		r["anfuehrer"] = ""   # im Brakk-Modus spielt man Brakk (oder einen Helden mit Ego-Kit aus dem Startmenü)
+	_geaendert()
+
+
+# ------------------------------------------------------------ Schritt 2: Karte
+
 func _leiste_karte(l: ModLeiste) -> void:
-	l.abschnitt("Werkzeug (Rechtsklick radiert)")
-	l.chips(WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
-	l.abschnitt("Gelände mit Wirkung")
-	l.chips(BODEN_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
-	l.text(str(TIPPS.get(_werkzeug, "")))
-	l.schalter("Symmetrie-Pinsel (oben = unten)", _symmetrie, func() -> void: _symmetrie = not _symmetrie)
-	l.knopf("Rückgängig [Strg+Z]" + ("" if not _rueckgaengig.is_empty() else " – nichts da"), _zuruck, Stil.TEXT if not _rueckgaengig.is_empty() else Stil.TEXT_BLASS)
-	l.trenner()
-	l.abschnitt("Basis")
-	l.chips([[true, "fest"], [false, "zufällig"]], bool(entwurf.get("basis_fest", false)), func(f: bool) -> void:
+	l.abschnitt(tr("Wege und Ziele"))
+	l.chips(WEG_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
+	l.chips([[true, "Basis fest"], [false, "Basis zufällig"]], bool(entwurf.get("basis_fest", false)), func(f: bool) -> void:
 		entwurf["basis_fest"] = f
 		_geaendert())
-	l.abschnitt("Checkpoints")
-	l.chips([[true, "fest"], [false, "Bereich"]], bool(entwurf.get("checkpoints_fest", false)), func(f: bool) -> void:
+	l.chips([[true, "Checkpoints fest"], [false, "Checkpoint-Bereich"]], bool(entwurf.get("checkpoints_fest", false)), func(f: bool) -> void:
 		entwurf["checkpoints_fest"] = f
 		_geaendert())
+	l.abschnitt(tr("Gelände"))
+	l.chips(GELAENDE_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w)
+	if l.klappe(tr("Gelände mit Wirkung"), _boden_offen or BODEN_FARBEN.has(_werkzeug), func() -> void: _boden_offen = not _boden_offen):
+		var bw: Array = []
+		for b: Array in BODEN_WERKZEUGE:
+			bw.append([b[0], b[1], BODEN_FARBEN.get(b[0], Color.WHITE)])
+		l.chips(bw, _werkzeug, func(w: String) -> void: _werkzeug = w)
+	l.abschnitt(tr("Vorgebaut"))
+	var aus: Array = [] if str(entwurf["regeln"].get("herausforderung", "")) == "mauern_fest" else ["fest"]
+	l.chips(BAU_WERKZEUGE, _werkzeug, func(w: String) -> void: _werkzeug = w, Callable(), aus)
+	l.text(str(TIPPS.get(_werkzeug, "")) + (" " + tr("(Wirkt nur mit der Herausforderung „Mauern fest“ – Schritt 3.)") if _werkzeug == "fest" and not aus.is_empty() else ""), Stil.TEXT)
 	l.trenner()
-	l.abschnitt("Kartengröße")
-	var liste: Array = []
-	for g: Array in GROESSEN:
-		liste.append(["%dx%d" % g, "%d×%d" % g])
-	l.chips(liste, "%dx%d" % [Werte.SPALTEN, Werte.ZEILEN], _frage_groesse)
-	_zeige_pruefung(l)
+	l.schalter(tr("Symmetrie-Pinsel (oben = unten)"), _symmetrie, func() -> void: _symmetrie = not _symmetrie)
+	l.schalter(tr("Wirkungen auf der Karte zeigen"), _ueberlagerung, func() -> void: _ueberlagerung = not _ueberlagerung)
+	var probleme := _wege_meldungen()
+	if not probleme.is_empty():
+		l.abschnitt(tr("Probleme"), FEHLER_FARBE)
+		for i in mini(3, probleme.size()):
+			l.text(probleme[i], FEHLER_FARBE)
 
+
+# ------------------------------------------------------------ Schritt 3: Regeln (B1: vier Blöcke, B2: Härte)
 
 func _leiste_regeln(l: ModLeiste) -> void:
 	var r: Dictionary = entwurf["regeln"]
-	l.knopf("Name: " + str(entwurf.get("name", "")).left(22), _bearbeite_text.bind("name", "Name des Szenarios", false))
-	l.knopf("Beschreibung …", _bearbeite_text.bind("beschreibung", "Beschreibung (steht in der Kartenwahl)", true))
-	l.knopf("Einführung …", _bearbeite_text.bind("einfuehrung", "Einführung (erscheint zu Spielbeginn)", true))
-	l.trenner()
-	l.zeile("Startbudget", str(int(r.get("start_budget", Werte.STANDARD_BUDGET))), func(d: int) -> void:
+	if _modus() == "rogue":
+		l.abschnitt(tr("Ziel"))
+		l.text(tr("Befehl 24: Brakk muss allein überleben. Dauer und Jagd stehen unter Härte bzw. Feintuning."), Stil.TEXT)
+		l.abschnitt(tr("Start"))
+		_zahl(l, r, "start_budget", "Gold zu Beginn", 50, 0, 99990, {"start_budget": 0})
+		_leiste_haerte(l)
+		return
+	l.abschnitt(tr("Ziel und Ablauf"))
+	var ziele: Array = []
+	for z: Array in Werte.ZIELE:
+		ziele.append([z[0], z[1]])
+	var ziel := str(r.get("ziel", "gegenangriff"))
+	l.chips(ziele, ziel, func(z: String) -> void:
+		r["ziel"] = z
+		_geaendert())
+	l.text(Werte.ziel_text(ziel))
+	if ziel != "endlos":
+		var runden: Array = []
+		for n: int in RUNDEN:
+			runden.append([n, "%d Runden" % n])
+		l.chips(runden, int(r.get("runden", Werte.STANDARD_RUNDEN)), func(n: int) -> void:
+			r["runden"] = n
+			_geaendert())
+	var zeiten: Array = []
+	for sek: int in Werte.BAUZEITEN:
+		zeiten.append([sek, "Bauzeit frei" if sek == 0 else "%d s Bauzeit" % sek])
+	l.chips(zeiten, int(r.get("bauzeit", 0)), func(sek: int) -> void:
+		r["bauzeit"] = sek
+		_geaendert())
+	_leiste_haerte(l)   # 9.12. (B2): gleich nach dem Ziel – die wichtigste Stellschraube nach der Spielart
+	l.abschnitt(tr("Start"))
+	l.zeile(tr("Startbudget"), str(int(r.get("start_budget", Werte.STANDARD_BUDGET))), func(d: int) -> void:
 		r["start_budget"] = clampi(int(r.get("start_budget", Werte.STANDARD_BUDGET)) + ModLeiste.schritt(d) * 10, 0, 99990)
 		_geaendert(), int(r.get("start_budget", Werte.STANDARD_BUDGET)) != Werte.STANDARD_BUDGET)
-	l.zeile("Startleben", str(int(r.get("start_leben", Werte.STANDARD_LEBEN))), func(d: int) -> void:
+	l.zeile(tr("Startleben"), str(int(r.get("start_leben", Werte.STANDARD_LEBEN))), func(d: int) -> void:
 		r["start_leben"] = clampi(int(r.get("start_leben", Werte.STANDARD_LEBEN)) + ModLeiste.schritt(d), 1, 999)
 		_geaendert(), int(r.get("start_leben", Werte.STANDARD_LEBEN)) != Werte.STANDARD_LEBEN)
-	l.abschnitt("Runden (die letzte = Gegenangriff)")
-	var runden: Array = []
-	for n: int in RUNDEN:
-		runden.append([n, str(n)])
-	l.chips(runden, int(r.get("runden", Werte.STANDARD_RUNDEN)), func(n: int) -> void:
-		r["runden"] = n
+	l.schalter(tr("Einkommen (Bonus, Zinsen, Prämien)"), bool(r.get("einkommen", true)), func() -> void:
+		r["einkommen"] = not bool(r.get("einkommen", true))
 		_geaendert())
-	l.abschnitt("Erlaubte Bauten (Klick schaltet)")
+	l.schalter(tr("Checkpoints schon beim Gegner"), bool(r.get("cp_feind", false)), func() -> void:
+		r["cp_feind"] = not bool(r.get("cp_feind", false))
+		_geaendert())
+	l.schalter(tr("Erste Welle läuft sofort"), bool(r.get("sofort", false)), func() -> void:
+		r["sofort"] = not bool(r.get("sofort", false))
+		_geaendert())
+	var stufen: Array = []
+	for pz: int in Werte.MAUER_LEBEN_STUFEN:
+		stufen.append([pz, "Wälle %d %%" % pz])
+	l.chips(stufen, int(r.get("mauer_leben", 100)), func(pz: int) -> void:
+		r["mauer_leben"] = pz
+		_geaendert())
+	l.abschnitt(tr("Erlaubt"))
+	if _modus() == "normal":
+		var af: Array = [["", "Anführer frei"]]
+		for a: Dictionary in Anfuehrer.LISTE:
+			af.append([a["id"], a["name"]])
+		l.chips(af, str(r.get("anfuehrer", "")), func(id: String) -> void:
+			r["anfuehrer"] = id
+			_geaendert())
+	else:
+		l.text(tr("Im Brakk-Modus spielt man Brakk (oder einen Helden mit Ego-Kit) selbst."))
 	var bauten: Array = []
 	var an: Array = []
 	var gesperrt: Dictionary = r.get("bauten", {})
@@ -299,6 +498,7 @@ func _leiste_regeln(l: ModLeiste) -> void:
 		bauten.append([e[0], e[1]])
 		if bool(gesperrt.get(e[0], true)):
 			an.append(e[0])
+	l.text(tr("Bauten (Klick schaltet):"))
 	l.chips(bauten, an, func(schl: String) -> void:
 		var b: Dictionary = r.get("bauten", {})
 		if bool(b.get(schl, true)):
@@ -307,98 +507,162 @@ func _leiste_regeln(l: ModLeiste) -> void:
 			b.erase(schl)
 		r["bauten"] = b
 		_geaendert())
-	l.abschnitt("Herausforderung (voreingestellt)")
+	l.text(tr("Herausforderung:"))
 	var hf: Array = []
 	for h: Array in Werte.HERAUSFORDERUNGEN:
 		hf.append([h[0], h[1]])
 	l.chips(hf, str(r.get("herausforderung", "")), func(h: String) -> void:
 		r["herausforderung"] = h
 		_geaendert())
-	# 19.11.: Anführer vorgeben (Regelpaket „anfuehrer“, leer = frei wählbar)
-	l.abschnitt("Anführer")
-	var af: Array = [["", "frei"]]
-	for a: Dictionary in Anfuehrer.LISTE:
-		af.append([a["id"], a["name"]])
-	l.chips(af, str(r.get("anfuehrer", "")), func(id: String) -> void:
-		r["anfuehrer"] = id
-		_geaendert())
-	# 20.11. (Schritt 5): Modus und Startlage
-	l.abschnitt("Modus")
-	l.chips(Werte.MODI, str(r.get("modus", "normal")), func(m: String) -> void:
-		r["modus"] = m
-		_geaendert())
-	l.abschnitt("Startlage")
-	l.schalter("Einkommen (Bonus, Zinsen, Prämien)", bool(r.get("einkommen", true)), func() -> void:
-		r["einkommen"] = not bool(r.get("einkommen", true))
-		_geaendert())
-	l.schalter("Checkpoints schon beim Gegner", bool(r.get("cp_feind", false)), func() -> void:
-		r["cp_feind"] = not bool(r.get("cp_feind", false))
-		_geaendert())
-	l.schalter("Erste Welle läuft sofort", bool(r.get("sofort", false)), func() -> void:
-		r["sofort"] = not bool(r.get("sofort", false))
-		_geaendert())
-	l.abschnitt("Erdwälle der Karte (Leben in Runde 1)")
-	var stufen: Array = []
-	for p: int in Werte.MAUER_LEBEN_STUFEN:
-		stufen.append([p, "%d %%" % p])
-	l.chips(stufen, int(r.get("mauer_leben", 100)), func(p: int) -> void:
-		r["mauer_leben"] = p
-		_geaendert())
 
 
-## 18.11. (Stufe 1 und 2): Spielziel, Bauzeit und Werte-Mods (Werte.ZIELE, Werte.BAUZEITEN, Werte.MODS).
-func _leiste_mods(l: ModLeiste) -> void:
+## 9.12. (B2): Härte – eine Stufe stellt die Gegner- und Geld-Werte (bzw. Befehl 24: Jagd und Eskalation) auf einmal.
+## Darunter klappt „Feintuning“ die einzelnen Zahlen auf (Werte-Mods, Stellschrauben der Vorlage).
+const HAERTE := [["leicht", "Leicht"], ["normal", "Normal"], ["hart", "Hart"], ["albtraum", "Albtraum"]]
+const HAERTE_MODS := {
+	"leicht": {"gegner_leben": 80.0, "gegner_schaden": 80.0, "einkommen": 120.0},
+	"normal": {},
+	"hart": {"gegner_leben": 130.0, "gegner_tempo": 110.0, "gegner_schaden": 120.0, "einkommen": 90.0},
+	"albtraum": {"gegner_leben": 170.0, "gegner_tempo": 120.0, "gegner_schaden": 150.0, "einkommen": 80.0},
+}
+const HAERTE_MOD_SCHLUESSEL := ["gegner_leben", "gegner_tempo", "gegner_schaden", "einkommen"]
+## Befehl 24: Faktoren auf die Standardwerte (Zeiten länger = leichter, Stärke je Minute, Schaden an Brakk)
+const HAERTE_ROGUE := {
+	"leicht": {"jagd_start": 1.5, "welle_takt": 1.3, "staerke_je_min": 0.6, "leben_je_min": 0.6, "brakk_schaden": 0.75},
+	"normal": {},
+	"hart": {"jagd_start": 0.7, "welle_takt": 0.8, "staerke_je_min": 1.4, "leben_je_min": 1.4, "brakk_schaden": 1.25},
+	"albtraum": {"jagd_start": 0.5, "welle_takt": 0.6, "staerke_je_min": 1.8, "leben_je_min": 1.8, "brakk_schaden": 1.5},
+}
+const HAERTE_ROGUE_SCHLUESSEL := ["jagd_start", "welle_takt", "staerke_je_min", "leben_je_min", "brakk_schaden"]
+const HAERTE_TEXT := {"leicht": "Gegner schwächer, mehr Geld – zum Ausprobieren.", "normal": "Wie im normalen Spiel.",
+	"hart": "Zähere, schnellere Gegner und weniger Geld.", "albtraum": "Für Könner: deutlich zähere Gegner, knappes Geld.",
+	"eigene": "Eigene Werte (im Feintuning verstellt)."}
+
+
+func _leiste_haerte(l: ModLeiste) -> void:
+	l.abschnitt(tr("Härte"), Stil.GOLD)
+	var h := haerte_von(entwurf)
+	l.chips(HAERTE, h, _setze_haerte)
+	l.text(tr(str(HAERTE_TEXT.get(h, ""))))
+	if l.klappe(tr("Feintuning (alle Zahlen)"), _feintuning, func() -> void: _feintuning = not _feintuning):
+		if _modus() != "rogue":
+			_feintuning_mods(l)
+		_stellschrauben(l)
+
+
+## Welche Stufe passt zu den Werten des Entwurfs? „eigene“, wenn keine genau passt.
+static func haerte_von(k: Dictionary) -> String:
+	var r: Dictionary = k.get("regeln", {}) if k.get("regeln", {}) is Dictionary else {}
+	if str(r.get("modus", "")) == "rogue":
+		var o: Dictionary = r.get("order24", {}) if r.get("order24", {}) is Dictionary else {}
+		for stufe: String in HAERTE_ROGUE:
+			var passt := true
+			for schl: String in HAERTE_ROGUE_SCHLUESSEL:
+				var soll := _rogue_wert(schl, float((HAERTE_ROGUE[stufe] as Dictionary).get(schl, 1.0)))
+				if absf(float(o.get(schl, Order24.STANDARD[schl])) - soll) > 0.01:
+					passt = false
+			if passt:
+				return stufe
+		return "eigene"
+	var mods: Dictionary = r.get("mods", {}) if r.get("mods", {}) is Dictionary else {}
+	for stufe: String in HAERTE_MODS:
+		var passt := true
+		for schl: String in HAERTE_MOD_SCHLUESSEL:
+			var soll := float((HAERTE_MODS[stufe] as Dictionary).get(schl, 100.0))
+			if absf(float(mods.get(schl, 100.0)) - soll) > 0.01:
+				passt = false
+		if passt:
+			return stufe
+	return "eigene"
+
+
+static func _rogue_wert(schl: String, faktor: float) -> float:
+	var std := float(Order24.STANDARD[schl])
+	var v := std * faktor
+	return float(roundi(v)) if typeof(Order24.STANDARD[schl]) == TYPE_INT else snappedf(v, 0.01)
+
+
+func _setze_haerte(stufe: String) -> void:
 	var r: Dictionary = entwurf["regeln"]
-	l.abschnitt("Spielziel")
-	var ziele: Array = []
-	for z: Array in Werte.ZIELE:
-		ziele.append([z[0], z[1]])
-	var ziel := str(r.get("ziel", "gegenangriff"))
-	l.chips(ziele, ziel, func(z: String) -> void:
-		r["ziel"] = z
-		_geaendert())
-	l.text(Werte.ziel_text(ziel) + (" Die Rundenzahl (Regeln) gilt hier nicht." if ziel == "endlos" else ""))
-	l.abschnitt("Bauzeit je Runde (danach startet die Welle)")
-	var zeiten: Array = []
-	for s: int in Werte.BAUZEITEN:
-		zeiten.append([s, "unbegrenzt" if s == 0 else "%d s" % s])
-	l.chips(zeiten, int(r.get("bauzeit", 0)), func(s: int) -> void:
-		r["bauzeit"] = s
-		_geaendert())
-	l.trenner()
-	l.abschnitt("Werte (Umschalt+Klick = 5 Schritte)")
+	if _modus() == "rogue":
+		if not (r.get("order24", {}) is Dictionary):
+			r["order24"] = {}
+		var o: Dictionary = r["order24"]
+		for schl: String in HAERTE_ROGUE_SCHLUESSEL:
+			var f := float((HAERTE_ROGUE[stufe] as Dictionary).get(schl, 1.0))
+			if is_equal_approx(f, 1.0):
+				o.erase(schl)
+			else:
+				o[schl] = _rogue_wert(schl, f)
+	else:
+		var mods: Dictionary = r.get("mods", {}) if r.get("mods", {}) is Dictionary else {}
+		for schl: String in HAERTE_MOD_SCHLUESSEL:
+			mods.erase(schl)
+		for schl: String in (HAERTE_MODS[stufe] as Dictionary):
+			mods[schl] = float(HAERTE_MODS[stufe][schl])
+		if mods.is_empty():
+			r.erase("mods")
+		else:
+			r["mods"] = mods
+	_geaendert()
+
+
+## Die Werte-Mods einzeln (früher Reiter „Mods“).
+func _feintuning_mods(l: ModLeiste) -> void:
+	var r: Dictionary = entwurf["regeln"]
+	l.text(tr("Umschalt+Klick = 5 Schritte"))
 	var mods: Dictionary = r.get("mods", {})
 	for m: Array in Werte.MODS:
 		var schl: String = m[0]
 		var wert: float = float(mods.get(schl, m[3]))
 		var text := ("%d %%" % roundi(wert)) if m[2] == "%" else (("+" if wert >= 0.0 else "") + ("%s" % wert).trim_suffix(".0"))
 		l.zeile(str(m[1]), text, func(d: int) -> void:
-			var neu := clampf(float(mods.get(schl, m[3])) + ModLeiste.schritt(d) * float(m[6]), float(m[4]), float(m[5]))
+			var mm: Dictionary = r.get("mods", {})
+			var neu := clampf(float(mm.get(schl, m[3])) + ModLeiste.schritt(d) * float(m[6]), float(m[4]), float(m[5]))
 			if is_equal_approx(neu, float(m[3])):
-				mods.erase(schl)
+				mm.erase(schl)
 			else:
-				mods[schl] = neu
-			r["mods"] = mods
+				mm[schl] = neu
+			r["mods"] = mm
 			_geaendert(), not is_equal_approx(wert, float(m[3])))
-	l.knopf("Alle Werte zurücksetzen", func() -> void:
+	l.knopf(tr("Alle Werte zurücksetzen"), func() -> void:
 		r.erase("mods")
 		_geaendert(), Stil.TEXT_BLASS)
 
 
+# ------------------------------------------------------------ Schritt 4: Wellen (B3: Wellenstil)
+
 func _leiste_wellen(l: ModLeiste) -> void:
-	var letzte := int(entwurf["regeln"].get("runden", Werte.STANDARD_RUNDEN))
+	if _modus() == "rogue":
+		l.text(tr("Befehl 24 hat keine Runden: Jagdtrupps, Wellentakt und Eskalation stehen unter Regeln → Härte → Feintuning."), Stil.TEXT)
+		return
+	var r: Dictionary = entwurf["regeln"]
+	l.abschnitt(tr("Wellenstil"))
+	var stile: Array = []
+	for st: Array in Werte.WELLENSTILE:
+		stile.append([st[0], st[1]])
+	var stil := str(r.get("wellenstil", ""))
+	l.chips(stile, stil, func(st: String) -> void:
+		if st == "":
+			r.erase("wellenstil")
+		else:
+			r["wellenstil"] = st
+		_geaendert())
+	l.text(Werte.wellenstil_text(stil) + (" " + tr("Im Brakk-Modus kommen die Trupps zusätzlich gebündelt.") if _modus() == "brakk" else ""), Stil.TEXT)
+	l.abschnitt(tr("Eigene Wellen je Runde"))
+	var letzte := int(r.get("runden", Werte.STANDARD_RUNDEN))
 	_runde = clampi(_runde, 1, letzte)
-	l.zeile("Runde", "%d/%d" % [_runde, letzte], func(d: int) -> void:
+	l.zeile(tr("Runde"), "%d/%d" % [_runde, letzte], func(d: int) -> void:
 		_runde = clampi(_runde + ModLeiste.schritt(d), 1, letzte)
 		_zeige_plan(), _plaene.has(_runde) and not (_plaene[_runde] as Array).is_empty())
 	var eigen: bool = _plaene.has(_runde) and not (_plaene[_runde] as Array).is_empty()
 	if eigen:
-		l.text("Eigene Welle: " + Phantom.plan_text(_plaene[_runde]), Stil.TEXT)
+		l.text(tr("Eigene Welle:") + " " + Phantom.plan_text(_plaene[_runde]), Stil.TEXT)
 	else:
-		l.text("Ohne eigenen Plan: entworfene Welle „%s“." % str(Werte.wellen_plan(_runde)["name"]))
-	if _runde == letzte:
-		l.text("Letzte Runde: Nach der Welle fällt der Schild – Gegenangriff, die Welle läuft in Schleife.", Stil.KUPFER)
-	l.knoepfe([["Planer zeigen", _zeige_plan], ["Plan löschen", _loesche_plan, Stil.WARN]])
+		l.text(tr("Ohne eigenen Plan: entworfene Welle „%s“ mit dem Wellenstil.") % str(Werte.wellen_plan(_runde)["name"]))
+	if _runde == letzte and str(r.get("ziel", "gegenangriff")) == "gegenangriff":
+		l.text(tr("Letzte Runde: Nach der Welle fällt der Schild – Gegenangriff, die Welle läuft in Schleife."), Stil.KUPFER)
+	l.knoepfe([[tr("Planer zeigen"), _zeige_plan], [tr("Plan löschen"), _loesche_plan, Stil.WARN]])
 	var mit: Array = []
 	for nr: int in _plaene:
 		if not (_plaene[nr] as Array).is_empty():
@@ -407,33 +671,153 @@ func _leiste_wellen(l: ModLeiste) -> void:
 	var mit_text := PackedStringArray()
 	for nr: int in mit:
 		mit_text.append(str(nr))
-	l.text("Runden mit eigenem Plan: " + (", ".join(mit_text) if not mit.is_empty() else "keine"))
-	l.text("Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle. Würfe zielen selbst.")
+	l.text(tr("Runden mit eigenem Plan:") + " " + (", ".join(mit_text) if not mit.is_empty() else tr("keine")) + " · " + tr("eigene Runden haben Vorrang vor dem Stil."))
+	l.text(tr("Im Planer: Einheit unten anklicken = in den Trupp, Kärtchen ziehen = Pause, „Vorlage“ = entworfene Welle."))
 
 
-# ------------------------------------------------------------ Reiter Szenarien (20.11., Schritt 5b)
+# ------------------------------------------------------------ Schritt 5: Fertig (B4)
 
-const VORLAGEN_EXTRA := ["szenario_order24"]   # neben Werte.SZENARIEN (die stehen auch im Startmenü)
+func _leiste_fertig(l: ModLeiste) -> void:
+	var r: Dictionary = entwurf["regeln"]
+	l.abschnitt(tr("Name und Texte"))
+	l.knopf(tr("Name:") + " " + str(entwurf.get("name", "")).left(26), _bearbeite_text.bind("name", "Name des Szenarios", false))
+	l.knoepfe([[tr("Beschreibung"), _bearbeite_text.bind("beschreibung", "Beschreibung (steht in der Kartenwahl)", true)], [tr("Einführung"), _bearbeite_text.bind("einfuehrung", "Einführung (Funkspruch zu Spielbeginn)", true)]])
+	l.abschnitt(tr("Einschätzung"))
+	var s := schaetze(entwurf)
+	l.sterne(tr("Schwierigkeit (geschätzt)"), int(s[0]), 5, " · ".join(s[1]) if not (s[1] as Array).is_empty() else tr("wie das normale Spiel"))
+	if not letzter_test.is_empty():
+		l.text(tr("Letzter Test:") + " " + (tr("geschafft") if bool(letzter_test.get("sieg", false)) else tr("verloren in Runde %d") % int(letzter_test.get("runde", 0)))
+			+ (" · " + tr("%d/%d Leben übrig") % [int(letzter_test.get("leben", 0)), int(letzter_test.get("max_leben", 0))] if bool(letzter_test.get("sieg", false)) else ""), Stil.TEXT)
+	if str(r.get("ziel", "gegenangriff")) != "endlos" and _modus() != "rogue":
+		l.schalter(tr("Medaillen (Gold: kein Leck · Silber: 2/3 Leben)"), bool(r.get("medaillen", true)), func() -> void:
+			r["medaillen"] = not bool(r.get("medaillen", true))
+			_geaendert())
+	l.abschnitt(tr("Testen"))
+	if _modus() != "rogue":
+		var letzte := int(r.get("runden", Werte.STANDARD_RUNDEN)) if str(r.get("ziel", "")) != "endlos" else 30
+		test_runde = clampi(test_runde, 1, letzte)
+		l.zeile(tr("Testen ab Runde"), str(test_runde), func(d: int) -> void: test_runde = clampi(test_runde + ModLeiste.schritt(d), 1, letzte), test_runde > 1)
+		if test_runde > 1:
+			l.text(tr("Ab Runde %d mit dem Geld der Runden davor (Startbudget plus Rundenbonus) – zählt nicht für Medaillen.") % test_runde)
+	l.knopf(tr("Szenario testen"), _testen, Stil.GOLD)
+	l.abschnitt(tr("Datei"))
+	var pv := vorschau(datei) if datei != "" else null
+	if pv != null:
+		l.bild(pv, 60.0)
+	l.text((tr("Gespeichert als") + " " + datei + (" · " + tr("ungespeicherte Änderungen") if _ungespeichert() else "")) if datei != "" else tr("Noch nicht gespeichert – Speichern legt es unter „Herausforderungen“ ab."))
+	if str(entwurf.get("autor", "")) != "":
+		l.text(tr("Autor:") + " " + str(entwurf["autor"]))
+	l.knoepfe([[tr("Speichern"), _speichern], [tr("Exportieren"), _exportieren]])
+	l.knoepfe([[tr("Neu"), _frage_neu, Stil.WARN], [tr("Hauptmenü"), _hauptmenue, Stil.TEXT_BLASS]])
+	_zeige_pruefung(l)
 
 
-func _leiste_szenarien(l: ModLeiste) -> void:
-	l.chips([["vorlagen", "Neu aus Vorlage"], ["eigene", "Eigene"], ["schrauben", "Stellschrauben"]], _sz_ansicht, func(a: String) -> void:
-		_sz_ansicht = a)
-	match _sz_ansicht:
-		"vorlagen":
-			l.text("Klick öffnet die Vorlage als neues eigenes Szenario (Speichern legt es an).")
-			for kn: String in Werte.SZENARIEN + VORLAGEN_EXTRA:
-				var k := Werte.karten_daten(kn)
-				l.kachel(str(k.get("name", kn)), _satz(k), kurzzeilen(k), _frage_vorlage.bind(kn))
-		"eigene":
-			var eigene := Werte.eigene_karten()
-			if eigene.is_empty():
-				l.text("Noch keine eigenen Szenarien – „Neu aus Vorlage“ öffnen und im Reiter Datei speichern.")
-			for kn: String in eigene:
-				var k := Werte.karten_daten(kn)
-				l.kachel(str(k.get("name", kn)), _satz(k), kurzzeilen(k), _frage_laden.bind(kn), kn == datei)
-		"schrauben":
-			_stellschrauben(l)
+## 9.12. (B1): Farbe und Kurztext des gewählten Werkzeugs (Zeiger auf der Karte).
+func _werkzeug_farbe() -> Color:
+	for liste: Array in [WEG_WERKZEUGE, GELAENDE_WERKZEUGE, BAU_WERKZEUGE]:
+		for e: Array in liste:
+			if e[0] == _werkzeug:
+				return e[2]
+	return BODEN_FARBEN.get(_werkzeug, Color.WHITE)
+
+
+func _werkzeug_kurz() -> String:
+	var name := _werkzeug
+	for e: Array in WERKZEUGE + BODEN_WERKZEUGE:
+		if e[0] == _werkzeug:
+			name = str(e[1])
+	var tipp := str(TIPPS.get(_werkzeug, ""))
+	var punkt := tipp.find(": ")
+	var kurz := tipp.substr(punkt + 2) if punkt > 0 else ""
+	var ende := kurz.find(".")
+	if ende > 0:
+		kurz = kurz.left(ende)
+	return name + (" – " + kurz.left(40) if kurz != "" else "") + "  ·  " + tr("Rechtsklick radiert")
+
+
+## 9.12. (B4): Schwierigkeit 1–5 aus Geld, Leben, Härte, Herausforderung, Wellenstil und Startlage (nur eine Schätzung –
+## der Test ist der bessere Beleg). Gibt [Sterne, Gründe] zurück.
+static func schaetze(k: Dictionary) -> Array:
+	var r: Dictionary = k.get("regeln", {}) if k.get("regeln", {}) is Dictionary else {}
+	var p := 3.0
+	var gruende: Array[String] = []
+	if str(r.get("modus", "")) == "rogue":
+		var hr := haerte_von(k)
+		p = {"leicht": 2.0, "normal": 3.0, "hart": 4.0, "albtraum": 5.0}.get(hr, 3.0)
+		return [clampi(roundi(p), 1, 5), ["Härte " + hr] if hr != "normal" else []]
+	var budget := float(r.get("start_budget", Werte.STANDARD_BUDGET))
+	if budget < Werte.STANDARD_BUDGET * 0.7:
+		p += 0.5
+		gruende.append("wenig Startgeld")
+	elif budget > Werte.STANDARD_BUDGET * 3.0:
+		p -= 0.5
+		gruende.append("viel Startgeld")
+	var leben := float(r.get("start_leben", Werte.STANDARD_LEBEN))
+	if leben < Werte.STANDARD_LEBEN * 0.67:
+		p += 0.5
+		gruende.append("wenig Leben")
+	elif leben > Werte.STANDARD_LEBEN * 1.6:
+		p -= 0.5
+		gruende.append("viele Leben")
+	if not bool(r.get("einkommen", true)):
+		p += 1.0
+		gruende.append("kein Einkommen")
+	var mods: Dictionary = r.get("mods", {}) if r.get("mods", {}) is Dictionary else {}
+	var gegner := (float(mods.get("gegner_leben", 100.0)) + float(mods.get("gegner_schaden", 100.0)) + float(mods.get("gegner_tempo", 100.0))) / 300.0
+	var eigen := (float(mods.get("truppen_schaden", 100.0)) + float(mods.get("turm_schaden", 100.0)) + float(mods.get("truppen_leben", 100.0))) / 300.0
+	var verh := gegner / maxf(0.25, eigen) * (100.0 / maxf(10.0, float(mods.get("einkommen", 100.0)))) ** 0.5
+	if verh > 1.05 or verh < 0.95:
+		p += clampf((verh - 1.0) * 3.0, -1.5, 2.0)
+		gruende.append("Gegner zäher" if verh > 1.0 else "Gegner schwächer")
+	var gesperrt := 0
+	var b: Variant = r.get("bauten", {})
+	if b is Dictionary:
+		for schl: Variant in b:
+			if not bool((b as Dictionary)[schl]):
+				gesperrt += 1
+	if gesperrt >= 2:
+		p += 0.5
+		gruende.append("%d Bauten gesperrt" % gesperrt)
+	var hf := str(r.get("herausforderung", ""))
+	if hf in ["doppelt", "keine_fabriken"]:
+		p += 0.5
+		gruende.append(Werte.herausforderung_name(hf))
+	elif hf == "elitewellen":
+		p += 1.0
+		gruende.append("Elitewellen")
+	var stil := str(r.get("wellenstil", ""))
+	if stil != "":
+		p += float(Werte.wellenstil_gewicht(stil))
+		gruende.append("Wellen: " + Werte.wellenstil_name(stil))
+	if bool(r.get("cp_feind", false)):
+		p += 0.5
+		gruende.append("Checkpoints beim Gegner")
+	if int(r.get("mauer_leben", 100)) <= 50:
+		p += 0.3
+	if int(r.get("bauzeit", 0)) in [30]:
+		p += 0.5
+		gruende.append("kurze Bauzeit")
+	if str(r.get("modus", "")) == "brakk":
+		p += 0.5
+		gruende.append("Brakk-Modus")
+	return [clampi(roundi(p), 1, 5), gruende]
+
+
+## 9.12. (B4): Vorschaubild einer eigenen Karte (user://karten/<name>.png, beim Speichern aufgenommen) oder null.
+static var _vorschauen := {}
+
+static func vorschau(kname: String) -> Texture2D:
+	var pfad := Werte.EIGENE_KARTEN + kname + ".png"
+	if not FileAccess.file_exists(pfad):
+		return null
+	var t := FileAccess.get_modified_time(pfad)
+	var alt: Array = _vorschauen.get(kname, [])
+	if not alt.is_empty() and int(alt[0]) == t:
+		return alt[1]
+	var img := Image.load_from_file(ProjectSettings.globalize_path(pfad))
+	var tex: Texture2D = ImageTexture.create_from_image(img) if img != null else null
+	_vorschauen[kname] = [t, tex]
+	return tex
 
 
 ## Erster Satz der Beschreibung.
@@ -661,38 +1045,32 @@ func _zahl_f(l: ModLeiste, d: Dictionary, schl: String, beschr: String, schritt:
 		_geaendert())
 
 
-func _leiste_datei(l: ModLeiste) -> void:
-
-	l.knoepfe([["Prüfen", _pruefe_knopf], ["Speichern", _speichern]])
-	l.knoepfe([["Szenario testen", _testen, Stil.GOLD]])
-	l.text(("Datei: " + datei) if datei != "" else "Noch nicht gespeichert.")
-	l.knoepfe([["Exportieren", _exportieren], ["Neu", _frage_neu, Stil.WARN]])
-	l.text("Import: eine exportierte .json-Datei ins Fenster ziehen.")
-	# 20.11. (Schritt 5b): die Vorlagen stehen als Karten im Reiter Szenarien
-	l.knopf("Neu aus Vorlage → Szenarien", func() -> void:
-		_zeige_reiter("szenarien")
-		_sz_ansicht = "vorlagen")
-	var eigene := Werte.eigene_karten()
-	if not eigene.is_empty():
-		l.abschnitt("Laden (Rechtsklick löscht)")
-		var liste: Array = []
-		for kn: String in eigene:
-			liste.append([kn, str(Werte.karten_daten(kn).get("name", kn)).left(16)])
-		l.chips(liste, datei, _frage_laden, _frage_loeschen)
-	l.trenner()
-	l.knopf("Hauptmenü", _hauptmenue, Stil.TEXT_BLASS)
-	_zeige_pruefung(l)
-
-
 func _zeige_pruefung(l: ModLeiste) -> void:
-	if not _geprueft:
+	if _ok:
 		return
 	l.trenner()
-	if _ok:
-		l.text("Prüfung bestanden: Alle Wege führen durch die Checkpoints zur Basis.", Color("8fe08f"))
-	else:
-		for m: String in _meldungen:
-			l.text(m, FEHLER_FARBE)
+	for m: String in _meldungen:
+		l.text(m, FEHLER_FARBE)
+
+
+## 9.12. (B1): Wege-Probleme der letzten Prüfung (ohne den fehlenden Namen – der zählt erst beim Speichern).
+func _wege_meldungen() -> PackedStringArray:
+	var aus: PackedStringArray = []
+	for m: String in _meldungen:
+		if not m.begins_with("Das Szenario braucht einen Namen"):
+			aus.append(m)
+	return aus
+
+
+func _ok_wege() -> bool:
+	return _geprueft and _wege_meldungen().is_empty()
+
+
+func _ungespeichert() -> bool:
+	if datei == "":
+		return true
+	_sammle()
+	return JSON.stringify(entwurf) != _gespeichert_stand
 
 
 # ------------------------------------------------------------ Malen
@@ -729,6 +1107,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_bereich_bis = z
 		elif _strich == -1 or ZIEHEN.has(_werkzeug):
 			_male_linie(z)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_TAB:
+		_leiste_umschalten()   # 9.12.: Leiste ein-/ausklappen
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_Z and (event as InputEventKey).is_command_or_control_pressed():
 		_zuruck()
@@ -944,8 +1325,7 @@ func _setze_bereich(i: int, a: Vector2i, b: Vector2i) -> void:
 
 
 func _geaendert() -> void:
-	_geprueft = false
-	_fehler.clear()
+	_live = true   # 9.12. (B1): im nächsten Bild neu prüfen (Ampel, rote Felder)
 
 
 # ------------------------------------------------------------ Rückgängig (18.11.)
@@ -1078,7 +1458,7 @@ static func _sortiert(felder: Array) -> Array:
 ## Wälle einzureißen (Fels, Wasser, Erdwälle und Fabriken der Karte sperren). Auf einem Raster mit Wegen in vier
 ## Richtungen heißt das: Start, Checkpoints und Basis liegen im selben zusammenhängenden Stück. Mit Mauer für
 ## „Mauern fest“ wird zusätzlich auch mit dieser Mauer geprüft. Fehlerfelder werden rot.
-func pruefe() -> bool:
+func pruefe(mit_name: bool = true) -> bool:
 	_sammle()
 	_fehler.clear()
 	_meldungen = []
@@ -1168,8 +1548,8 @@ func pruefe() -> bool:
 					neu.append(_meldungen[i])
 			_meldungen = _meldungen.slice(0, vorher)
 			_meldungen.append_array(neu)
-	if _meldungen.is_empty() and str(entwurf.get("name", "")).strip_edges() == "":
-		_meldungen.append("Das Szenario braucht einen Namen (Reiter Regeln).")
+	if mit_name and _meldungen.is_empty() and str(entwurf.get("name", "")).strip_edges() == "":
+		_meldungen.append("Das Szenario braucht einen Namen (Schritt 5 · Fertig).")
 	_geprueft = true
 	_ok = _meldungen.is_empty()
 	return _ok
@@ -1209,16 +1589,44 @@ func _pruefe_knopf() -> void:
 func _speichern(still: bool = false) -> bool:
 	if not pruefe():
 		spiel.melde("Nicht gespeichert: " + _meldungen[0], 6.0)
-		_reiter = "datei"
+		_reiter = "karte" if not _wege_meldungen().is_empty() else "fertig"
 		return false
 	if datei == "":
 		datei = freier_name(str(entwurf["name"]))
+	if str(entwurf.get("autor", "")) == "" and Profil.name() != "":
+		entwurf["autor"] = Profil.name()   # 9.12. (B4)
 	if not speichere_datei(datei, entwurf):
 		spiel.melde("Speichern ging nicht.", 5.0)
 		return false
+	_gespeichert_stand = JSON.stringify(entwurf)
+	_vorschaubild_aufnehmen(datei)   # 9.12. (B4)
 	if not still:
 		spiel.melde("Gespeichert: %s – steht jetzt unter „Herausforderungen“ in der Kartenwahl." % str(entwurf["name"]), 5.0)
 	return true
+
+
+## 9.12. (B4): Vorschaubild – die Karte, wie sie gerade im Editor zu sehen ist (ohne Marken), auf 192 Bildpunkte Breite.
+func _vorschaubild_aufnehmen(kname: String) -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var marken_an := _marken.visible
+	_marken.visible = false
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(self):
+		return
+	_marken.visible = marken_an
+	var vp := get_viewport()
+	var img := vp.get_texture().get_image()
+	var t := vp.get_canvas_transform() * (spiel.karte as Node2D).get_global_transform()
+	var a := t * Vector2.ZERO
+	var b := t * Vector2(Werte.SPALTEN * Werte.ZELLE, Werte.ZEILEN * Werte.ZELLE)
+	var r := Rect2i(Rect2(a, b - a).abs()).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if r.size.x < 16 or r.size.y < 8:
+		return
+	var teil := img.get_region(r)
+	teil.resize(192, maxi(8, roundi(192.0 * r.size.y / r.size.x)), Image.INTERPOLATE_BILINEAR)
+	teil.save_png(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".png"))
+	_vorschauen.erase(kname)
 
 
 func _testen() -> void:
@@ -1268,6 +1676,7 @@ func _dateien_fallen(pfade: PackedStringArray) -> void:
 
 func _oeffne(kname: String) -> void:
 	var d := Werte.karten_daten(kname)
+	letzter_test = {}
 	if d.is_empty():
 		spiel.melde("Diese Karte lässt sich nicht laden.", 4.0)
 		return
@@ -1301,6 +1710,8 @@ func _frage_loeschen(kname: String) -> void:
 
 func _loesche(kname: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".json"))
+	if FileAccess.file_exists(Werte.EIGENE_KARTEN + kname + ".png"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Werte.EIGENE_KARTEN + kname + ".png"))   # 9.12. (B4)
 	if datei == kname:
 		datei = ""
 	spiel.melde("Gelöscht.", 3.0)
@@ -1382,6 +1793,7 @@ func _zeige_plan() -> void:
 	spiel.welle = _runde
 	var lb: Laufband = spiel._laufband
 	lb.visible = true
+	lb.brakk = _modus() == "brakk"   # 10.12.: im Brakk-Modus kommen die Trupps gebündelt und dichter
 	lb.zeige(_plaene[_runde])
 
 
@@ -1403,8 +1815,8 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	_text_ebene.add_child(grund)
 	var tafel := PanelContainer.new()
 	var kasten := StyleBoxFlat.new()
-	kasten.bg_color = Stil.METALL_DUNKEL
-	kasten.border_color = Stil.LEUCHT.darkened(0.2)
+	kasten.bg_color = Color(0.07, 0.04, 0.16, 0.97)   # 9.12. (B1): Holo-Farben
+	kasten.border_color = Stil.HOLO_HELL
 	kasten.set_border_width_all(3)
 	kasten.set_content_margin_all(18)
 	tafel.add_theme_stylebox_override("panel", kasten)
@@ -1420,7 +1832,7 @@ func _bearbeite_text(schluessel: String, titel: String, mehrzeilig: bool) -> voi
 	kopf.text = titel
 	kopf.add_theme_font_override("font", Stil.schrift())
 	kopf.add_theme_font_size_override("font_size", 34)
-	kopf.add_theme_color_override("font_color", Stil.LEUCHT)
+	kopf.add_theme_color_override("font_color", Stil.HOLO_TEXT)
 	spalte.add_child(kopf)
 	var feld: Control
 	if mehrzeilig:
@@ -1511,9 +1923,9 @@ class Meldung extends Control:
 		var w := 300.0
 		var text := str(spiel._meldung)
 		var g := Stil.absatz_groesse(text, w - 12.0, Stil.KLEIN)
-		var r := Rect2(640.0 - 6.0 - w, 6.0, w, g.y + 8.0)
-		Stil.platte(self, r, 3.0, Stil.METALL_DUNKEL, Stil.LEUCHT.darkened(0.3))
-		Stil.absatz(self, r.position + Vector2(6, 4), text, w - 12.0, Stil.KLEIN, Stil.TEXT)
+		var r := Rect2(640.0 - 6.0 - w, 6.0, w, g.y + 10.0)
+		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)   # 9.12. (B1): Holo wie die Leiste
+		Stil.absatz(self, r.position + Vector2(7, 5), text, w - 14.0, Stil.KLEIN, Stil.HOLO_TEXT)
 
 
 # ------------------------------------------------------------ Marken auf der Karte
@@ -1521,6 +1933,7 @@ class Meldung extends Control:
 ## Zeichnet über der Karte: Mauer für „Mauern fest“, Checkpoint-Bereiche, Basis fest/zufällig, Fehlerfelder, Zeiger.
 class Marken extends Node2D:
 	var ed: SzenarioEditor
+	const KUERZEL := {"anhoehe": "+1", "sumpf": "70%", "bruecke": "Br", "ruine": "-25%", "wald": "Sicht", "erz": "+10", "eis": "125%", "minen": "Mine"}
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -1562,7 +1975,139 @@ class Marken extends Node2D:
 			var r := Rect2(karte.mitte(z) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
 			draw_rect(r, Color(FEHLER_FARBE, puls * 0.6))
 			draw_rect(r.grow(-2.0), FEHLER_FARBE, false, 3.0)
-		# Zeiger
+		# 9.12. (B3): Wirkungen der Felder als Überlagerung (Kürzel je Gelände, Schraffur = nicht bebaubar)
+		if ed._ueberlagerung:
+			for z: Vector2i in karte.boden:
+				var art := str(karte.boden[z])
+				var r := Rect2(karte.mitte(z) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
+				var f: Color = BODEN_FARBEN.get(art, Color.WHITE)
+				draw_rect(r.grow(-3.0), Color(f.lightened(0.3), 0.9), false, 2.0)
+				if art in ["sumpf", "bruecke", "wald", "minen"]:
+					for k in 4:
+						draw_line(r.position + Vector2(k * 16.0, 64.0), r.position + Vector2(k * 16.0 + 16.0, 48.0), Color(0, 0, 0, 0.35), 2.0)
+				draw_string(schrift, r.position + Vector2(0, 40), str(KUERZEL.get(art, "")), HORIZONTAL_ALIGNMENT_CENTER, zz, 20, Color.WHITE)
+			for z: Vector2i in karte.gelaende:
+				var r := Rect2(karte.mitte(z) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
+				for k in 4:
+					draw_line(r.position + Vector2(k * 16.0, 64.0), r.position + Vector2(k * 16.0 + 16.0, 48.0), Color(0, 0, 0, 0.3), 2.0)
+		# Zeiger – 9.12. (B1): in der Farbe des Werkzeugs, daneben Name und Wirkung (vorher sehen, was der Klick tut)
 		var mz: Vector2i = karte.zelle_bei(ed.spiel.maus_welt(true))
-		if karte.in_karte(mz) and ed._text_ebene == null:
-			draw_rect(Rect2(karte.mitte(mz) - Vector2(zz, zz) / 2.0, Vector2(zz, zz)), Color(1, 1, 1, 0.8), false, 2.0)
+		if karte.in_karte(mz) and ed._text_ebene == null and not ed._leiste.ueber(ed.get_viewport().get_mouse_position()):
+			var wf := ed._werkzeug_farbe()
+			var zr := Rect2(karte.mitte(mz) - Vector2(zz, zz) / 2.0, Vector2(zz, zz))
+			draw_rect(zr, Color(wf, 0.22))
+			draw_rect(zr, Color(wf.lightened(0.3), 0.95), false, 2.0)
+			# 9.12.: Name und Wirkung stehen jetzt in der Statuszeile unter der Karte (die Karte bleibt frei)
+
+
+# ------------------------------------------------------------ Werkbank, Statuszeile, Aufklapper (9.12.)
+
+## Hinter der Karte: Bauplan-Fläche mit feinem Raster, Holo-Rahmen mit Eckwinkeln und Spalten-/Zeilennummern – die
+## schwarze Leere um die Karte wird zur Werkbank, und man trifft beim Malen das richtige Feld.
+class Werkbank extends Node2D:
+	var ed: SzenarioEditor
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var zz := float(Werte.ZELLE)
+		var o := Vector2(0, Werte.KARTE_OBEN)
+		var g := Vector2(Werte.SPALTEN, Werte.ZEILEN) * zz
+		var rand := 8.0 * zz
+		var flaeche := Rect2(o - Vector2(rand, rand), g + Vector2(rand, rand) * 2.0)
+		draw_rect(flaeche, Color(0.045, 0.03, 0.09))
+		var x := flaeche.position.x
+		var i := 0
+		while x <= flaeche.end.x:
+			draw_line(Vector2(x, flaeche.position.y), Vector2(x, flaeche.end.y), Color(Stil.HOLO_HELL, 0.09 if i % 4 == 0 else 0.035), 2.0)
+			x += zz
+			i += 1
+		var y := flaeche.position.y
+		i = 0
+		while y <= flaeche.end.y:
+			draw_line(Vector2(flaeche.position.x, y), Vector2(flaeche.end.x, y), Color(Stil.HOLO_HELL, 0.09 if i % 4 == 0 else 0.035), 2.0)
+			y += zz
+			i += 1
+		# Schein und Rahmen um die Karte
+		var k := Rect2(o, g)
+		for s_ in 4:
+			draw_rect(k.grow(6.0 + s_ * 8.0), Color(Stil.HOLO, 0.06 - s_ * 0.012), false, 8.0)
+		draw_rect(k.grow(4.0), Color(Stil.HOLO_TEXT, 0.55), false, 3.0)
+		var w := 2.5 * zz
+		for ecke: Vector2 in [k.position, Vector2(k.end.x, k.position.y), k.end, Vector2(k.position.x, k.end.y)]:
+			var sx := 1.0 if ecke.x <= k.position.x else -1.0
+			var sy := 1.0 if ecke.y <= k.position.y else -1.0
+			var p := ecke + Vector2(-sx, -sy) * 14.0
+			draw_line(p, p + Vector2(sx * w, 0), Stil.HOLO_TEXT, 6.0)
+			draw_line(p, p + Vector2(0, sy * w), Stil.HOLO_TEXT, 6.0)
+		# Spalten oben, Zeilen links (1-basiert, jede zweite hell)
+		var schrift := ThemeDB.fallback_font
+		for c in Werte.SPALTEN:
+			var f := Color(Stil.HOLO_TEXT, 0.75 if c % 2 == 0 else 0.4)
+			draw_string(schrift, Vector2(o.x + c * zz, o.y - 22.0), str(c + 1), HORIZONTAL_ALIGNMENT_CENTER, zz, 26, f)
+		for r in Werte.ZEILEN:
+			var f := Color(Stil.HOLO_TEXT, 0.75 if r % 2 == 0 else 0.4)
+			draw_string(schrift, Vector2(o.x - zz - 18.0, o.y + r * zz + zz * 0.62), str(r + 1), HORIZONTAL_ALIGNMENT_RIGHT, zz, 26, f)
+
+
+## Unter der Karte: Feld unter der Maus, Werkzeug mit Wirkung, Länge des Gegnerwegs, Tastenhinweise.
+class Statuszeile extends Control:
+	var ed: SzenarioEditor
+
+	func _ready() -> void:
+		scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(_delta: float) -> void:
+		visible = ed._text_ebene == null and not ed.spiel._laufband.visible
+		queue_redraw()
+
+	func _draw() -> void:
+		var karte: Karte = ed.spiel.karte
+		var links := (40.0 if ed._leiste_zu else LEISTE_B + 14.0)
+		var r := Rect2(links, 360.0 - 22.0, 640.0 - 36.0 - links, 15.0)
+		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)
+		var mz: Vector2i = karte.zelle_bei(ed.spiel.maus_welt(true))
+		var feld := ("Feld %d/%d" % [mz.x + 1, mz.y + 1]) if karte.in_karte(mz) else "–"
+		var wf := ed._werkzeug_farbe()
+		var x := r.position.x + 8.0
+		Stil.schreibe(self, Vector2(x, r.get_center().y), feld, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
+		x += 50.0
+		draw_rect(Rect2(x, r.get_center().y - 2.5, 5.0, 5.0), wf)
+		x += 8.0
+		var w := Stil.schreibe(self, Vector2(x, r.get_center().y), ed._werkzeug_kurz().split("  ·  ")[0], Stil.KLEIN, Color.WHITE)
+		x += w + 10.0
+		var rechts_text := ("Gegnerweg %d Felder · [Tab] Leiste · Rechtsklick radiert" if ed._leiste_zu else "Weg %d Felder · [Tab] Leiste") % karte.pfad.size()
+		var rw := Stil.breite(rechts_text, Stil.KLEIN)
+		if x + rw < r.end.x - 8.0:
+			Stil.schreibe(self, Vector2(r.end.x - 8.0 - rw, r.get_center().y), rechts_text, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+
+
+## Eingeklappte Leiste: kleiner Holo-Knopf oben links zum Aufklappen.
+class Aufklapper extends Control:
+	var ed: SzenarioEditor
+
+	func _ready() -> void:
+		scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+		position = Vector2(6, 6) * Stil.UI_SKALA
+		size = Vector2(16, 44)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _process(_delta: float) -> void:
+		visible = ed._leiste_zu and ed._text_ebene == null
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			ed._leiste_umschalten()
+			accept_event()
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		var drueber := r.has_point(get_local_mouse_position())
+		Stil.holo_insel(self, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.HOLO, true)
+		var m := Vector2(8, 12)
+		draw_colored_polygon(PackedVector2Array([m + Vector2(-2, -3), m + Vector2(-2, 3), m + Vector2(2, 0)]), Color.WHITE if drueber else Stil.HOLO_TEXT)
+		for i in 3:
+			Stil.schreibe_mittig(self, Vector2(8, 22 + i * 8), "TAB"[i], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))

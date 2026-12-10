@@ -1,25 +1,35 @@
 class_name Laufband
 extends Control
-## Taktikplaner des Angreifers im Phantom-Modus (16.11.2026, neuer Stil, Kupfer = Seite der Myriaden):
+## Taktikplaner des Angreifers (Phantom-Modus und Szenario-Bauer; 16.11.2026, 10.12. neu gebaut, Kupfer = Seite der Myriaden):
 ##   unten     Angriffskonsole: neun Einheiten als Sechseck-Kacheln (Preisschild, Taste 1–9), links ein Monitor mit
 ##             dem Budget. Klick = in den gewählten Trupp, Ziehen aufs Band = neuer Trupp an dieser Stelle.
-##   darüber   das Band: die Welle maßstäblich, oben die Würfe auf ihrer Sekunde, unten die Trupps zu Fuß (Breite =
-##             Dauer, Lücke = Pause). Kärtchen zeigen die Einheiten als kleine Figuren und lassen sich verschieben;
-##             zwischen den Spuren ziehen = zu Fuß / Wurf.
-##   Fenster   über dem gewählten Kärtchen: Einheiten −/+, Start ±1 s, Ausgang bzw. Auslöser und Ziel, Löschen.
+##   darüber   das Band, maßstäblich und in ECHTZEIT beim gewählten Spieltempo (×1/×2/×3, Kopf rechts):
+##               Wurf     die Würfe auf ihrer Sekunde
+##               zu Fuß   die Trupps als Kärtchen mit Nummer; darunter ein Zeitstrich: voll = Sammeln (einer nach dem
+##                        anderen erscheint in der Zone), hell = Abmarsch (die Kolonne geht gestaffelt los)
+##               an CP    wann der Trupp am ersten Ziel ankommt (Spitze bis Ende, aus Weglänge und Tempo des
+##                        langsamsten Mitglieds); wer dabei einen früheren Trupp überholt, leuchtet gold
+##             Kärtchen lassen sich verschieben (auch der erste Trupp – er muss nicht mehr in Sekunde 1 kommen),
+##             ←/→ schieben den gewählten Trupp, zwischen den Spuren ziehen = zu Fuß / Wurf.
+##   Fenster   über dem gewählten Kärtchen: Einheiten −/+, Start ±1 s, Ausgang bzw. Auslöser und Ziel, Formation, Löschen.
 ## Gezeichnet im UI-Raster 640×360 (zweifach skaliert) mit ui_stil.gd. Gespeichert wird der Plan im Format von
-## Werte.WELLEN: {"weg", "typen", "pause", "wenn", "ziel", "zeit"} je Trupp. Alte Fassung: _vor_laufband/laufband.gd.
+## Werte.WELLEN: {"weg", "typen", "pause", "wenn", "ziel", "zeit", "ausgang", "dicht", "locker"} je Trupp; der erste
+## Trupp zu Fuß trägt dazu "start" (Spielsekunde, ab der er erscheint – fehlt sie, Sekunde 1 wie bisher).
+## Intern rechnet alles in Spielsekunden; angezeigt wird Echtzeit = Spielsekunden / (SPIELTEMPO × Tempo).
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HOEHE := 360.0
-const RAHMEN_R := Rect2(8, 226, 624, 80)       # das Band
+const RAHMEN_R := Rect2(8, 196, 624, 110)      # das Band
 const BAND_X := 56.0
 const BAND_B := 566.0
-const WURF_Y := 241.0
-const WURF_H := 20.0
-const FUSS_Y := 263.0
-const FUSS_H := 26.0
-const ACHSE_Y := 291.0
+const KOPF_Y := 205.0                          # Mitte der Kopfzeile
+const WURF_Y := 216.0
+const WURF_H := 18.0
+const FUSS_Y := 237.0
+const FUSS_H := 31.0
+const ANKUNFT_Y := 271.0
+const ANKUNFT_H := 15.0
+const ACHSE_Y := 289.0
 const KONSOLE_R := Rect2(138, 310, 364, 50)
 const SCHULTER := 44.0
 const KACHEL_B := 28.0
@@ -27,22 +37,36 @@ const KACHEL_ABSTAND := 3.0
 const AUSLOESER := {"": "auf Zeit", "dock": "wenn angedockt", "drohnen": "nach 2 Drohnen"}
 const AUSLOESER_KURZ := {"": "", "dock": "Dock", "drohnen": "2 Dr."}
 const AUSGANG := {"oben": "oben", "": "Mitte", "unten": "unten"}
+const FORMATION := {"": "Kolonne", "dicht": "dicht", "locker": "locker"}
 const PAUSE_MIN := -2.4       # kürzer geht es nicht: zwei Trupps brauchen 0,6 s Abstand
 const PAUSE_MAX := 60.0
-const RASTER := 0.5           # Kärtchen rasten auf halbe Sekunden ein
-const ERSTER_START := 1.0     # der erste Trupp zu Fuß kommt immer nach einer Sekunde
-const FIGUR_H := 18.0          # Höhe der kleinen Figuren auf den Kärtchen
+const RASTER := 0.5           # Kärtchen rasten auf halbe Sekunden (Echtzeit) ein
+const ERSTER_START := 1.0     # ohne "start" kommt der erste Trupp zu Fuß nach einer Sekunde (wie im Spiel)
+const FIGUR_H := 17.0          # Höhe der kleinen Figuren auf den Kärtchen
 const LICHT := Color("ffb070")   # Leuchtfarbe der Angreiferseite (helles Kupfer)
 const WURF_GRUND := Color("3a2618")
+const TEMPI := [1.0, 2.0, 3.0]
+# Brakk-Modus (Szenario mit Spielart Brakk): so bündelt und taktet main.gd die Trupps (BRAKK_GEGNER_MAL usw.)
+const BRAKK_MAL := 1.98
+const BRAKK_ABSTAND := 0.5
+const BRAKK_PAUSE := 0.6
+const BRAKK_PAUSE_MIN := 0.4
 
 var spiel: Node
 var plan: Array = []
 var gewaehlt := -1
+var brakk := false              # 10.12.: Szenario im Brakk-Modus – Trupps kommen gebündelt und dichter
 var _rechtecke: Array = []      # je Trupp sein Kärtchen auf dem Band
-var _zeiten: Array = []         # je Trupp [Start, Dauer] in Sekunden
+var _zeiten: Array = []         # je Trupp [Start, Sammeln] in Spielsekunden
+var _los: Array = []            # je Trupp [erster, letzter] geht los (Spielsekunden)
+var _ank: Array = []            # je Trupp [Spitze, Ende] am ersten Ziel (Spielsekunden; Wurf: Landung)
+var _nummer: Array = []         # je Trupp seine Nummer (zu Fuß 1, 2, … nach Startzeit; Wurf: Wurfnummer)
+var _ueberholt: Array = []      # je Trupp: überholt er unterwegs einen früheren? (Nummer des überholten, sonst 0)
 var _spaet: Array = []          # je Trupp: Wurf kommt später als gewollt (Schleuder lädt noch)
-var _pps := 12.0                # UI-Pixel je Sekunde
+var _weg_l := {}                # Ausgang -> Weglänge bis zum ersten Ziel (Felder)
+var _pps := 12.0                # UI-Pixel je Spielsekunde
 var _pps_fest := 0.0            # beim Ziehen bleibt der Maßstab stehen
+var _kopf_n := 0                # so viele Knöpfe gehören zum Kopf des Bands (danach die des Fensters)
 # Ziehen eines Kärtchens
 var _zieht := -1                # Index des gezogenen Trupps
 var _zieh_dx := 0.0             # Abstand Maus – linke Kante beim Anfassen
@@ -56,7 +80,7 @@ var _typ_start := Vector2.ZERO
 var _band: Flaeche
 var _konsole: Flaeche
 var _fenster: Flaeche
-var _knoepfe: Array = []        # [Rechteck (Wurzel), Aktion, Text, an, aus] – Knöpfe im Fenster und im Kopf des Bands
+var _knoepfe: Array = []        # [Rechteck (Wurzel), Aktion, Text, an, aus] – Knöpfe im Kopf des Bands und im Fenster
 var _figuren := {}              # Gegnertyp -> {"tex", "zelle", "spiegeln"}
 
 
@@ -121,10 +145,12 @@ func zeige(neuer_plan: Array) -> void:
 	gewaehlt = -1
 	_zieht = -1
 	_zieht_typ = ""
+	_weg_l.clear()
 	_neu()
 
 
 var ohne_budget := false        # 18.11.: Szenario-Editor – Wellen ohne Budgetgrenze planen
+var fenster_links := 8.0        # 10.12.: Szenario-Bauer – das Fenster bleibt rechts der Leiste
 
 
 func budget() -> int:
@@ -162,8 +188,127 @@ func _ist_wurf(i: int) -> bool:
 	return plan[i]["weg"] == "w"
 
 
-func _raste(sek: float) -> float:
-	return snappedf(sek, RASTER)
+# ------------------------------------------------------------ Zeit: Spiel und Echtzeit
+
+## Gewähltes Spieltempo der Anzeige (×1, ×2, ×3); gemerkt im Profil, anfangs ×2 (so spielen die meisten).
+func tempo() -> float:
+	return float(Profil.einstellung("planer_tempo", 2.0))
+
+
+func _setze_tempo(t: float) -> void:
+	Profil.setze_einstellung("planer_tempo", t)
+	_neu()
+
+
+## Spielsekunden je Sekunde Echtzeit beim gewählten Tempo.
+func _tf() -> float:
+	return Werte.SPIELTEMPO * tempo()
+
+
+## Spielsekunden -> angezeigte Sekunden (Echtzeit) als Text mit Komma.
+func _echt(spiel_sek: float, stellen: int = 1) -> String:
+	return (("%." + str(stellen) + "f") % (spiel_sek / _tf())).replace(".", ",")
+
+
+## Auf das Raster der Anzeige einrasten (halbe Sekunde Echtzeit), Ergebnis in Spielsekunden.
+func _raste(spiel_sek: float) -> float:
+	return snappedf(snappedf(spiel_sek / _tf(), RASTER) * _tf(), 0.01)
+
+
+# ------------------------------------------------------------ Ablauf eines Trupps (wie main._spawn_tick)
+
+## So viele Gegner erscheinen wirklich (Brakk-Modus: gebündelt).
+func _anzahl(typen: Array) -> int:
+	var n := maxi(1, typen.size())
+	return maxi(1, roundi(n * BRAKK_MAL)) if brakk else n
+
+
+## Sekunden zwischen zwei Gegnern beim Erscheinen.
+func _abstand() -> float:
+	return 0.7 * (BRAKK_ABSTAND if brakk else 1.0)
+
+
+## Sammeln: vom ersten bis zum letzten Gegner des Trupps (Spielsekunden).
+func _sammeln(typen: Array) -> float:
+	return (_anzahl(typen) - 1) * _abstand()
+
+
+## Spielsekunden vom vollständigen Trupp bis zum Erscheinen des ersten Gegners des nächsten (Pause aus dem Plan).
+func _luecke(pause: float) -> float:
+	var g := maxf(Werte.TRUPP_PAUSE + pause, 0.6)
+	return maxf(g * BRAKK_PAUSE, BRAKK_PAUSE_MIN) if brakk else g
+
+
+## Umkehrung von _luecke: welche Pause ergibt diese Lücke?
+func _pause_fuer(luecke: float) -> float:
+	var g := luecke / BRAKK_PAUSE if brakk else luecke
+	return clampf(snappedf(g - Werte.TRUPP_PAUSE, 0.1), PAUSE_MIN, PAUSE_MAX)
+
+
+## Abmarsch nach dem Sammeln: [erster geht, letzter geht] relativ zum vollständigen Trupp (Spielsekunden).
+func _abmarsch(trupp: Dictionary) -> Vector2:
+	var typen: Array = trupp["typen"]
+	var staffel := Werte.TRUPP_STAFFEL_SEK
+	if bool(trupp.get("locker", false)):
+		staffel = Werte.LOCKER_STAFFEL_SEK
+	elif bool(trupp.get("dicht", false)):
+		staffel = Werte.DICHT_STAFFEL_SEK
+	if brakk:
+		staffel *= BRAKK_ABSTAND
+	var schild := typen.has("schild")
+	var rest := 0
+	for typ: String in typen:
+		if typ != "schild":
+			rest += 1
+	rest = _anzahl(range(rest)) if rest > 0 else 0
+	var vorlauf := Werte.SCHILD_VORLAUF_SEK if schild else 0.0
+	if rest == 0:
+		return Vector2.ZERO
+	return Vector2(0.0, vorlauf + (rest - 1) * staffel)
+
+
+## Tempo des Trupps unterwegs (Felder je Spielsekunde): das langsamste Mitglied, mit Fahnenträger schneller.
+static func trupp_tempo(typen: Array) -> float:
+	var t := INF
+	var fahne := false
+	for typ: String in typen:
+		if typ == "fahne":
+			fahne = true
+		else:
+			t = minf(t, float(Werte.GEGNER[typ]["tempo"]))
+	if t == INF:
+		return float(Werte.GEGNER["fahne"]["tempo"])
+	return t * Werte.FAHNE_BONUS if fahne else t
+
+
+## Name des ersten Ziels der Welle für die Spur „an …“.
+func ziel_name() -> String:
+	var k: Karte = spiel.karte
+	if k == null:
+		return "Ziel"
+	var z := k.erstes_ziel()
+	return "CP%d" % (z + 1) if z < k.checkpoints.size() else "Basis"
+
+
+## Weglänge (Felder) vom Startfeld bis zum ersten Ziel; Ausgang oben/unten nimmt den Nebenweg, falls es ihn gibt.
+func weg_laenge(ausgang: String = "") -> float:
+	if _weg_l.has(ausgang):
+		return _weg_l[ausgang]
+	var k: Karte = spiel.karte
+	var l := 0.0
+	if k != null:
+		var weg: Array = k.pfad
+		if ausgang == "oben" and k.neben_pfade.size() >= 1 and not (k.neben_pfade[0] as Array).is_empty():
+			weg = k.neben_pfade[0]
+		elif ausgang == "unten" and k.neben_pfade.size() >= 2 and not (k.neben_pfade[1] as Array).is_empty():
+			weg = k.neben_pfade[1]
+		var ziel := k.ziel_zelle(k.erstes_ziel())
+		for i in range(1, weg.size()):
+			l += Vector2(weg[i] - weg[i - 1]).length()
+			if weg[i] == ziel:
+				break
+	_weg_l[ausgang] = l
+	return l
 
 
 # ------------------------------------------------------------ Bearbeiten
@@ -192,18 +337,26 @@ func _hindernis(trupp: Dictionary, typ: String) -> bool:
 
 
 ## Eine Einheit in den Trupp `i` legen (-1 = in den gewählten; gibt es keinen, entsteht ein neuer am Ende).
+## Die anderen Trupps behalten ihre Startzeit (soweit der größere Trupp sie nicht nach hinten schiebt).
 func _fuege_hinzu(typ: String, i: int = -1) -> void:
 	if i < 0:
 		i = gewaehlt
+	var wunsch := _startzeiten()
 	if i < 0 or i >= plan.size():
+		var ende := 0.0
+		for k in plan.size():
+			if not _ist_wurf(k):
+				ende = maxf(ende, float(wunsch[k]) + _sammeln(plan[k]["typen"]) + _luecke(0.0))
 		plan.append({"weg": "l", "typen": [], "pause": 0.0})
+		wunsch.append(ende if ende > 0.0 else ERSTER_START)
 		i = plan.size() - 1
 	if not _hindernis(plan[i], typ):
 		(plan[i]["typen"] as Array).append(typ)
 	if (plan[i]["typen"] as Array).is_empty():
 		plan.remove_at(i)
+		wunsch.remove_at(i)
 		i = -1
-	gewaehlt = i
+	gewaehlt = _ordne_nach(wunsch, i) if not plan.is_empty() else -1
 	_neu()
 
 
@@ -223,35 +376,49 @@ func _neuer_trupp_bei(typ: String, sek: float, wurf: bool) -> void:
 	# zu Fuß: Wunschzeiten aller festhalten, den neuen dazwischensetzen, Pausen neu ausrechnen
 	var wunsch := _startzeiten()
 	plan.append(neu)
-	wunsch.append(maxf(ERSTER_START, _raste(sek)))
+	wunsch.append(maxf(0.0, _raste(sek)))
 	gewaehlt = _ordne_nach(wunsch, plan.size() - 1)
 	_neu()
 
 
 func _nimm_weg(typ: String) -> void:
+	var wunsch := _startzeiten()
 	var typen: Array = plan[gewaehlt]["typen"]
 	var i := typen.rfind(typ)
 	if i >= 0:
 		typen.remove_at(i)
 	if typen.is_empty():
 		plan.remove_at(gewaehlt)
+		wunsch.remove_at(gewaehlt)
 		gewaehlt = -1
+	if not plan.is_empty():
+		gewaehlt = _ordne_nach(wunsch, gewaehlt)
 	_neu()
 
 
 func _loesche() -> void:
+	var wunsch := _startzeiten()
 	plan.remove_at(gewaehlt)
+	wunsch.remove_at(gewaehlt)
 	gewaehlt = -1
+	if not plan.is_empty():
+		_ordne_nach(wunsch, -1)
 	_neu()
 
 
-## Feinschritt für den gewählten Trupp: eine Sekunde früher oder später (zu Fuß = Pause, Wurf = Sekunde).
+## Feinschritt für den gewählten Trupp: `um` Sekunden Echtzeit früher oder später. Die anderen bleiben, wo sie sind
+## (außer der verschobene drängt sie nach hinten).
 func _schritt(um: float) -> void:
+	if gewaehlt < 0:
+		return
 	var t: Dictionary = plan[gewaehlt]
 	if t["weg"] == "w":
-		t["zeit"] = maxf(0.0, float(t.get("zeit", 0.0)) + um)
-	else:
-		t["pause"] = clampf(float(t.get("pause", 0.0)) + um, PAUSE_MIN, PAUSE_MAX)
+		t["zeit"] = maxf(0.0, _raste(float(t.get("zeit", 0.0)) + um * _tf()))
+		_neu()
+		return
+	var wunsch := _startzeiten()
+	wunsch[gewaehlt] = maxf(0.0, _raste(float(wunsch[gewaehlt]) + um * _tf()))
+	gewaehlt = _ordne_nach(wunsch, gewaehlt)
 	_neu()
 
 
@@ -270,7 +437,7 @@ func _wechsle_weg(i: int = -1, sek: float = -1.0) -> bool:
 		t.erase("ziel")
 		t.erase("zeit")
 		t["pause"] = 0.0
-		wunsch[i] = maxf(ERSTER_START, _raste(sek))
+		wunsch[i] = maxf(0.0, _raste(sek))
 		gewaehlt = _ordne_nach(wunsch, i)
 	else:
 		if typen.size() > Phantom.WURF_HOECHSTENS:
@@ -286,7 +453,8 @@ func _wechsle_weg(i: int = -1, sek: float = -1.0) -> bool:
 		t["weg"] = "w"
 		t["pause"] = 0.0
 		t["zeit"] = maxf(0.0, _raste(sek))
-		t.erase("ausgang")
+		for key: String in ["ausgang", "start", "dicht", "locker"]:
+			t.erase(key)
 		gewaehlt = _ordne_nach(wunsch, i)
 		_neu()
 		spiel.waehle_wurfziel(t)   # gleich zielen lassen – abbrechen = automatisch
@@ -295,14 +463,24 @@ func _wechsle_weg(i: int = -1, sek: float = -1.0) -> bool:
 	return true
 
 
-func _wechsle_ausgang() -> void:
+func _setze_ausgang(wahl: String) -> void:
 	var t: Dictionary = plan[gewaehlt]
-	var folge: Array = AUSGANG.keys()
-	var neu: String = folge[(folge.find(str(t.get("ausgang", ""))) + 1) % folge.size()]
-	if neu == "":
+	if wahl == "":
 		t.erase("ausgang")
 	else:
-		t["ausgang"] = neu
+		t["ausgang"] = wahl
+	_neu()
+
+
+## 10.12.: Formation des Trupps beim Abmarsch – Kolonne (Standard), dicht (fast gleichzeitig) oder locker.
+func _setze_formation(wahl: String) -> void:
+	var wunsch := _startzeiten()
+	var t: Dictionary = plan[gewaehlt]
+	t.erase("dicht")
+	t.erase("locker")
+	if wahl != "":
+		t[wahl] = true
+	gewaehlt = _ordne_nach(wunsch, gewaehlt)
 	_neu()
 
 
@@ -333,15 +511,21 @@ func _vorlage() -> void:
 		if int(v.get("jeder", 1)) > 1:
 			continue
 		var neu := {"weg": v["weg"], "typen": (v["typen"] as Array).duplicate(), "pause": float(v.get("pause", 0.0))}
+		for key: String in ["dicht", "locker", "ausgang"]:
+			if v.has(key):
+				neu[key] = v[key]
 		if v["weg"] == "w":
 			neu["wenn"] = str(v.get("wenn", ""))
 			neu["pause"] = 0.0
 			neu["zeit"] = _raste(maxf(t, float(Werte.WURF["wartet"])))   # wie im normalen Spiel: nicht vor Sekunde 10
 		else:
 			if not erster:
-				t += maxf(Werte.TRUPP_PAUSE + float(neu["pause"]), 0.6)
+				t += _luecke(float(neu["pause"]))
+			else:
+				neu["pause"] = 0.0
+				neu["start"] = ERSTER_START
 			erster = false
-			t += ((neu["typen"] as Array).size() - 1) * 0.7
+			t += _sammeln(neu["typen"])
 		plan.append(neu)
 	gewaehlt = -1
 	_neu()
@@ -355,26 +539,29 @@ func _leeren() -> void:
 
 # ------------------------------------------------------------ Zeitachse
 
-## Startzeit je Trupp, wie sie gerade herauskommt (Würfe: ihre Sekunde).
+## Startzeit je Trupp in Spielsekunden, wie sie gerade herauskommt (Würfe: ihre Sekunde).
 func _startzeiten() -> Array:
 	var zeiten: Array = []
-	var t := ERSTER_START
+	var t := 0.0
 	var erster := true
 	for trupp: Dictionary in plan:
 		if trupp["weg"] == "w":
 			zeiten.append(float(trupp.get("zeit", 0.0)))
 			continue
-		if not erster:
-			t += maxf(Werte.TRUPP_PAUSE + float(trupp.get("pause", 0.0)), 0.6)
+		if erster:
+			t = maxf(0.0, float(trupp.get("start", ERSTER_START)))
+		else:
+			t += _luecke(float(trupp.get("pause", 0.0)))
 		erster = false
 		zeiten.append(t)
-		t += (maxi(1, (trupp["typen"] as Array).size()) - 1) * 0.7
+		t += _sammeln(trupp["typen"])
 	return zeiten
 
 
 ## Sortiert die Trupps zu Fuß nach ihrer Wunschzeit und rechnet die Pausen so aus, dass jeder möglichst genau auf
-## seiner Wunschzeit startet (ein Trupp kann nicht vor dem Ende des vorigen plus 0,6 s kommen). Würfe bleiben, wo
-## sie sind. Gibt den neuen Index des Trupps zurück, der vorher an Stelle `merke` stand.
+## seiner Wunschzeit startet (ein Trupp kann erst nach dem vorigen plus kurzer Lücke kommen). Der erste bekommt seine
+## Wunschzeit als "start". Würfe bleiben, wo sie sind. Gibt den neuen Index des Trupps zurück, der vorher an Stelle
+## `merke` stand.
 func _ordne_nach(wunsch: Array, merke: int) -> int:
 	var fuss: Array = []
 	var wuerfe: Array = []
@@ -385,18 +572,19 @@ func _ordne_nach(wunsch: Array, merke: int) -> int:
 		else:
 			fuss.append([float(wunsch[i]), i, plan[i]])
 	fuss.sort_custom(func(a: Array, b: Array): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
-	var ende := ERSTER_START
+	var ende := 0.0
 	var neu: Array = []
 	for k in fuss.size():
 		var trupp: Dictionary = fuss[k][2]
 		if k == 0:
 			trupp["pause"] = 0.0
-			ende = ERSTER_START
+			trupp["start"] = snappedf(maxf(0.0, float(fuss[k][0])), 0.01)
+			ende = float(trupp["start"])
 		else:
-			var pause := clampf(float(fuss[k][0]) - ende - Werte.TRUPP_PAUSE, PAUSE_MIN, PAUSE_MAX)
-			trupp["pause"] = snappedf(pause, 0.1)
-			ende += maxf(Werte.TRUPP_PAUSE + float(trupp["pause"]), 0.6)
-		ende += (maxi(1, (trupp["typen"] as Array).size()) - 1) * 0.7
+			trupp.erase("start")
+			trupp["pause"] = _pause_fuer(float(fuss[k][0]) - ende)
+			ende += _luecke(float(trupp["pause"]))
+		ende += _sammeln(trupp["typen"])
 		neu.append(trupp)
 	neu.append_array(wuerfe)
 	plan.clear()
@@ -404,13 +592,16 @@ func _ordne_nach(wunsch: Array, merke: int) -> int:
 	return plan.find(gemerkt) if not gemerkt.is_empty() else -1
 
 
-
 # ------------------------------------------------------------- Anzeige
 
-## Rechnet Zeiten und Kärtchen neu aus und baut das Fenster des gewählten Trupps.
+## Rechnet Zeiten, Abmarsch, Ankunft und Kärtchen neu aus und baut das Fenster des gewählten Trupps.
 func _neu() -> void:
 	var start := _startzeiten()
 	_zeiten = []
+	_los = []
+	_ank = []
+	_nummer = []
+	_ueberholt = []
 	_spaet = []
 	var ende := 0.0
 	var takt := float(Werte.WURF["abklingzeit"]) / float(_schleudern())
@@ -426,38 +617,74 @@ func _neu() -> void:
 		var s := maxf(float(start[i]), frei)
 		wurf_start[i] = s
 		frei = s + takt
+	var wnr := wurf_nummern(plan)
+	var nr := 0
 	for i in plan.size():
-		var n := maxi(1, (plan[i]["typen"] as Array).size())
+		var typen: Array = plan[i]["typen"]
 		if _ist_wurf(i):
+			var n := maxi(1, typen.size())
+			var s := float(wurf_start[i])
 			var dauer := float(Werte.WURF["flugzeit"]) + float(Werte.WURF["abstand"]) * n
-			_zeiten.append([float(wurf_start[i]), dauer])
-			_spaet.append(float(wurf_start[i]) > float(start[i]) + 0.05)
+			_zeiten.append([s, dauer])
+			_los.append([s, s])
+			_ank.append([s + float(Werte.WURF["flugzeit"]), s + dauer])
+			_nummer.append(int(wnr.get(i, 0)))
+			_spaet.append(s > float(start[i]) + 0.05)
 		else:
-			_zeiten.append([float(start[i]), (n - 1) * 0.7])
+			nr += 1
+			var s := float(start[i])
+			var sammeln := _sammeln(typen)
+			var ab := _abmarsch(plan[i])
+			var voll := s + sammeln
+			_zeiten.append([s, sammeln])
+			_los.append([voll + ab.x, voll + ab.y])
+			var weg := weg_laenge(str(plan[i].get("ausgang", ""))) / maxf(0.1, trupp_tempo(typen))
+			_ank.append([voll + ab.x + weg, voll + ab.y + weg])
+			_nummer.append(nr)
 			_spaet.append(false)
-		ende = maxf(ende, float(_zeiten[i][0]) + float(_zeiten[i][1]))
-	_pps = _pps_fest if _pps_fest > 0.0 else BAND_B / maxf(40.0, ende + 8.0)
+		_ueberholt.append(0)
+		ende = maxf(ende, float(_los[i][1]))
+	# Wer kommt am Ziel vor einem früher gestarteten an?
+	for j in plan.size():
+		if _ist_wurf(j):
+			continue
+		for i in plan.size():
+			if i != j and not _ist_wurf(i) and int(_nummer[i]) < int(_nummer[j]) and float(_ank[j][0]) < float(_ank[i][0]) - 0.05:
+				_ueberholt[j] = int(_nummer[i])
+				break
+	var ank_ende := ende
+	for a: Array in _ank:
+		ank_ende = maxf(ank_ende, float(a[0]))
+	ende = minf(maxf(ende, ank_ende), ende + 60.0)
+	_pps = _pps_fest if _pps_fest > 0.0 else BAND_B / maxf(20.0 * _tf(), ende + 3.0 * _tf())
 	_rechtecke = []
 	for i in plan.size():
 		var x := BAND_X + float(_zeiten[i][0]) * _pps
 		var b := maxf(float(_zeiten[i][1]) * _pps, _karten_breite(plan[i]["typen"]))
+		# Kärtchen überdecken sich nicht: das nächste auf derselben Spur begrenzt die Breite (dann kompakt mit ×Anzahl)
+		var naechste := INF
+		for k in plan.size():
+			var xk := BAND_X + float(_zeiten[k][0]) * _pps
+			if k != i and _ist_wurf(k) == _ist_wurf(i) and (xk > x + 0.01 or (absf(xk - x) <= 0.01 and k > i)):
+				naechste = minf(naechste, xk)
+		b = maxf(minf(b, naechste - x - 2.0), maxf(16.0, float(_zeiten[i][1]) * _pps))
 		if _ist_wurf(i):
 			_rechtecke.append(Rect2(x, WURF_Y + 2.0, b, WURF_H - 4.0))
 		else:
-			_rechtecke.append(Rect2(x, FUSS_Y + 2.0, b, FUSS_H - 4.0))
+			_rechtecke.append(Rect2(x, FUSS_Y + 2.0, b, FUSS_H - 9.0))
 	if gewaehlt >= plan.size():
 		gewaehlt = -1
 	_baue_knoepfe()
 	queue_redraw()
 
 
-## Mindestbreite eines Kärtchens: jede Einheitenart als kleine Figur, dahinter die Anzahl.
+## Mindestbreite eines Kärtchens: Nummer, jede Einheitenart als kleine Figur, dahinter die Anzahl.
 func _karten_breite(typen: Array) -> float:
 	var arten := _gruppiert(typen)
-	var w := 4.0
+	var w := 11.0
 	for a: Array in arten:
 		w += _figur_breite(a[0], FIGUR_H) + (Stil.breite("×%d" % a[1], Stil.KLEIN) + 1.0 if a[1] > 1 else 0.0)
-	return clampf(w + 2.0, 18.0, 150.0)
+	return clampf(w + 2.0, 22.0, 150.0)
 
 
 static func _gruppiert(typen: Array) -> Array:
@@ -476,22 +703,31 @@ static func _gruppiert(typen: Array) -> Array:
 ## Knöpfe im Kopf des Bands und im Fenster des gewählten Trupps (Rechtecke in Koordinaten der Wurzel).
 func _baue_knoepfe() -> void:
 	_knoepfe = []
-	# Kopf des Bands: rechts Vorlage, Leeren, Ausblenden
-	var x := RAHMEN_R.end.x - 6.0
+	# Kopf des Bands: rechts Vorlage, Leeren, Ausblenden; davor das Tempo der Anzeige
+	var x := RAHMEN_R.end.x - 8.0
 	for k: Array in [["[L] ausblenden", func(): visible = false], ["Leeren", _leeren], ["Vorlage", _vorlage]]:
 		var w := Stil.breite(k[0], Stil.KLEIN) + 8.0
 		x -= w
-		_knoepfe.append([Rect2(x, RAHMEN_R.position.y + 3.0, w, 10.0), k[1], k[0], false, false])
+		_knoepfe.append([Rect2(x, KOPF_Y - 5.0, w, 10.0), k[1], k[0], false, false])
 		x -= 3.0
+	x -= 6.0
+	for t: float in [3.0, 2.0, 1.0]:
+		var text := "×%d" % int(t)
+		var w := Stil.breite(text, Stil.KLEIN) + 8.0
+		x -= w
+		_knoepfe.append([Rect2(x, KOPF_Y - 5.0, w, 10.0), _setze_tempo.bind(t), text, is_equal_approx(tempo(), t), false])
+		x -= 2.0
+	_kopf_n = _knoepfe.size()
 	_fenster.visible = gewaehlt >= 0
 	if gewaehlt < 0:
 		return
 	var g: Dictionary = plan[gewaehlt]
 	var wurf: bool = g["weg"] == "w"
+	# 10.12. (Paul): kompakt, drei Zeilen, links am Rand (dort beim Myriaden-HQ passiert für die Planung wenig)
 	var pad := 5.0
-	var zeile_h := 13.0
+	var zeile_h := 12.0
 	var inhalt: Array = []   # [x, y, Text, Aktion, an, aus, Breite] relativ zum Fenster
-	var y := pad + 12.0
+	var y := pad + 17.0
 	var cx := pad
 	# Zeile 1: Einheiten mit − / +
 	for a: Array in _gruppiert(g["typen"]):
@@ -502,166 +738,307 @@ func _baue_knoepfe() -> void:
 		inhalt.append([cx, y, "+", _fuege_hinzu.bind(a[0], gewaehlt), false, false, 9.0])
 		cx += 13.0
 	var breite := cx
-	# Zeile 2: Start, Feinschritt, Ausgang bzw. Auslöser und Ziel
+	# Zeile 2: Start (Echtzeit), Feinschritt, Sammeln/Abmarsch bzw. Landung
 	y += zeile_h
 	cx = pad
-	var start_text := "Start %s s" % ("%.1f" % float(_zeiten[gewaehlt][0])).replace(".", ",")
-	inhalt.append([cx, y, start_text, Callable(), false, false, Stil.breite(start_text, Stil.KLEIN) + 4.0])
-	cx += Stil.breite(start_text, Stil.KLEIN) + 6.0
-	for k: Array in [["−1 s", _schritt.bind(-1.0)], ["+1 s", _schritt.bind(1.0)]]:
+	var start_text := "Start %s s" % _echt(float(_zeiten[gewaehlt][0]))
+	inhalt.append([cx, y, start_text, Callable(), false, false, Stil.breite(start_text, Stil.KLEIN) + 2.0])
+	cx += Stil.breite(start_text, Stil.KLEIN) + 4.0
+	for k: Array in [["−1", _schritt.bind(-1.0)], ["+1", _schritt.bind(1.0)]]:
 		var w := Stil.breite(k[0], Stil.KLEIN) + 6.0
 		inhalt.append([cx, y, k[0], k[1], false, false, w])
 		cx += w + 2.0
+	cx += 3.0
+	var info := "landet ≈ %s s" % _echt(float(_ank[gewaehlt][0])) if wurf else \
+		"sammelt %s · los bis %s s" % [_echt(float(_zeiten[gewaehlt][1])), _echt(float(_los[gewaehlt][1]))]
+	inhalt.append([cx, y, info, Callable(), false, false, Stil.breite(info, Stil.KLEIN) + 2.0])
+	cx += Stil.breite(info, Stil.KLEIN) + 4.0
 	breite = maxf(breite, cx)
+	# Zeile 3: Ausgang (nur Pfeile), Formation, Ankunft – bzw. beim Wurf Auslöser und Ziel
 	y += zeile_h
 	cx = pad
 	if not wurf:
-		inhalt.append([cx, y, "Ausgang", Callable(), false, false, Stil.breite("Ausgang", Stil.KLEIN) + 4.0])
-		cx += Stil.breite("Ausgang", Stil.KLEIN) + 6.0
 		for wahl: String in AUSGANG:
-			var w := Stil.breite(AUSGANG[wahl], Stil.KLEIN) + 14.0
-			inhalt.append([cx, y, "^" + wahl, _setze_ausgang.bind(wahl), str(g.get("ausgang", "")) == wahl, false, w])
-			cx += w + 2.0
+			inhalt.append([cx, y, "^" + wahl, _setze_ausgang.bind(wahl), str(g.get("ausgang", "")) == wahl, false, 11.0])
+			cx += 12.0
+		cx += 4.0
+		var jetzt := "dicht" if bool(g.get("dicht", false)) else ("locker" if bool(g.get("locker", false)) else "")
+		for wahl: String in FORMATION:
+			var w := Stil.breite(FORMATION[wahl], Stil.KLEIN) + 6.0
+			inhalt.append([cx, y, FORMATION[wahl], _setze_formation.bind(wahl), jetzt == wahl, false, w])
+			cx += w + 1.0
+		cx += 4.0
+		var an_text := "%s ≈ %s s" % [ziel_name(), _echt(float(_ank[gewaehlt][0]))]
+		if weg_laenge(str(g.get("ausgang", ""))) <= 0.0:
+			an_text = "kein Weg"
+		inhalt.append([cx, y, an_text, Callable(), false, false, Stil.breite(an_text, Stil.KLEIN) + 2.0])
+		cx += Stil.breite(an_text, Stil.KLEIN) + 4.0
 	else:
-		var a_text: String = "Auslöser: " + AUSLOESER[str(g.get("wenn", ""))]
+		var a_text: String = AUSLOESER[str(g.get("wenn", ""))]
 		var w := Stil.breite(a_text, Stil.KLEIN) + 6.0
 		inhalt.append([cx, y, a_text, _wechsle_ausloeser, false, false, w])
 		cx += w + 2.0
-		var z_text := "Ziel: Feld %d/%d ×" % [int(g["ziel"][0]), int(g["ziel"][1])] if g.has("ziel") else "Ziel wählen"
+		var z_text := "Feld %d/%d ×" % [int(g["ziel"][0]), int(g["ziel"][1])] if g.has("ziel") else "Ziel wählen"
 		w = Stil.breite(z_text, Stil.KLEIN) + 6.0
 		inhalt.append([cx, y, z_text, _wurfziel, g.has("ziel"), str(g.get("wenn", "")) != "", w])
 		cx += w + 2.0
 	breite = maxf(breite, cx)
-	var titel := "%s · %d Budget" % ["Wurf W%d" % int(wurf_nummern(plan).get(gewaehlt, 0)) if wurf else "Trupp zu Fuß", Phantom.trupp_preis(g)]
-	breite = maxf(breite + pad - 2.0, Stil.breite(titel, Stil.NORMAL) + 40.0)
-	var hoehe := y + zeile_h - 2.0 + pad - 6.0
-	# Fenster über dem Kärtchen, im Bild gehalten
+	var titel := "Wurf W%d" % int(_nummer[gewaehlt]) if wurf else "Trupp %d" % int(_nummer[gewaehlt])
+	if brakk and not wurf:
+		titel += " ×%s" % ("%.1f" % BRAKK_MAL).replace(".", ",")
+	var preis := str(Phantom.trupp_preis(g))
+	var loeschen_w := Stil.breite("Löschen", Stil.KLEIN) + 6.0
+	breite = maxf(breite + pad - 3.0, Stil.titel_breite(titel, Stil.NORMAL) + Stil.breite(preis, Stil.KLEIN) + loeschen_w + 34.0)
+	var hoehe := y + zeile_h - 2.0 + pad - 5.0
+	# Fenster links am Rand (Editor: rechts der Leiste), eine Linie führt zum Kärtchen
 	var karte: Rect2 = _rechtecke[gewaehlt]
-	var fx := clampf(roundf(karte.get_center().x - breite / 2.0), 8.0, 632.0 - breite)
-	var fy := RAHMEN_R.position.y - hoehe - 4.0
+	var fx := fenster_links
+	var fy := RAHMEN_R.position.y - hoehe - 6.0
 	_fenster.position = Vector2(fx, fy)
 	_fenster.size = Vector2(ceilf(breite), ceilf(hoehe))
 	_fenster.set_meta("titel", titel)
+	_fenster.set_meta("preis", preis)
 	_fenster.set_meta("anker", karte.get_center().x - fx)
-	var loeschen_w := Stil.breite("Löschen", Stil.KLEIN) + 6.0
-	_knoepfe.append([Rect2(fx + breite - loeschen_w - 4.0, fy + 3.0, loeschen_w, 10.0), _loesche, "Löschen", false, false])
+	_knoepfe.append([Rect2(fx + breite - loeschen_w - 5.0, fy + 4.0, loeschen_w, 10.0), _loesche, "Löschen", false, false])
 	for e: Array in inhalt:
 		_knoepfe.append([Rect2(fx + e[0], fy + e[1] - 5.0, e[6], 10.0), e[3], e[2], e[4], e[5]])
 
 
-func _setze_ausgang(wahl: String) -> void:
-	var t: Dictionary = plan[gewaehlt]
-	if wahl == "":
-		t.erase("ausgang")
-	else:
-		t["ausgang"] = wahl
-	_neu()
-
-
 ## 25.11. (Paul): Rundenleiste beim Phantom-Angriff – er beginnt sichtbar in Runde 8; die Runden davor stehen grau da,
 ## gespielte kupfern, die laufende hell. Gibt das rechte Ende zurück.
-func _male_rundenleiste(ci: Control, x: float) -> float:
+func _male_rundenleiste(ci: Control, x: float, y: float) -> float:
 	for nr in range(1, Werte.LETZTE_RUNDE + 1):
-		var r := Rect2(x, 4.0, 4.0, 8.0)
+		var r := Rect2(x, y - 4.0, 4.0, 8.0)
 		if nr < Phantom.ANGRIFF_AB_RUNDE:
-			ci.draw_rect(Rect2(x, 7.0, 4.0, 2.0), Color(Stil.TEXT_BLASS, 0.35))
+			ci.draw_rect(Rect2(x, y - 1.0, 4.0, 2.0), Color(Stil.TEXT_BLASS, 0.35))
 		elif nr < spiel.welle:
 			ci.draw_rect(r, Stil.KUPFER)
 		elif nr == spiel.welle:
 			ci.draw_rect(r.grow(1.0), LICHT)
 		else:
-			ci.draw_rect(r, Stil.METALL_TIEF)
-			ci.draw_rect(r, Stil.RAHMEN_HELL, false, 1.0)
+			ci.draw_rect(r, Color(Stil.KUPFER, 0.15))
+			ci.draw_rect(r, Color(Stil.KUPFER, 0.6), false, 1.0)
 		x += 5.0 + (3.0 if nr == Phantom.ANGRIFF_AB_RUNDE - 1 else 0.0)
 	return x
 
 
+## Schritt der Sekundenachse (Echtzeit), so dass die Beschriftungen nicht zu eng stehen.
+func _achsen_schritt() -> float:
+	for s: float in [1.0, 2.0, 5.0, 10.0, 15.0, 20.0, 30.0, 60.0]:
+		if s * _tf() * _pps >= 34.0:
+			return s
+	return 120.0
+
+
 func _male_band(ci: Control) -> void:
 	var o := RAHMEN_R.position
-	Stil.platte(ci, Rect2(Vector2.ZERO, ci.size), 4.0, Stil.METALL_DUNKEL, Stil.RAHMEN)
-	ci.draw_rect(Rect2(Vector2(6, 1), Vector2(ci.size.x - 12, 1)), LICHT.darkened(0.2))
-	# Kopf: Titel, Budget, Knöpfe
-	var x := 8.0
+	var zeit := Time.get_ticks_msec() / 1000.0
+	Stil.holo_insel(ci, Rect2(Vector2(2, 2), ci.size - Vector2(4, 4)), zeit, 1.0, Stil.KUPFER, true)
+	var ky := KOPF_Y - o.y
+	# Kopf: Titel, Rundenleiste, Budget, Hilfe, Tempo, Knöpfe
+	var x := 14.0
 	var angriff: bool = not ohne_budget and spiel.phantom_modus == "angriff"
-	x += Stil.schreibe(ci, Vector2(x, 8), (tr("Taktikplaner · Runde %d von %d") % [spiel.welle, Werte.LETZTE_RUNDE]) if angriff else "Taktikplaner · Runde %d" % spiel.welle, Stil.NORMAL, LICHT) + 10.0
+	x += Stil.titel(ci, Vector2(x, ky), (tr("Taktikplaner · Runde %d von %d") % [spiel.welle, Werte.LETZTE_RUNDE]) if angriff else "Taktikplaner · Runde %d" % spiel.welle, Stil.NORMAL, LICHT) + 10.0
 	if angriff:
-		x = _male_rundenleiste(ci, x) + 10.0   # 25.11.
+		x = _male_rundenleiste(ci, x, ky) + 10.0   # 25.11.
 	var rest := budget() - verbraucht()
-	Stil.symbol(ci, "muenze", Vector2(x + 4.0, 8), 1.0, Stil.GOLD)
+	Stil.symbol(ci, "muenze", Vector2(x + 4.0, ky), 1.0, Stil.GOLD)
 	x += 10.0
 	var preis_text := ("Preis %d" % verbraucht()) if ohne_budget else ("%d / %d" % [verbraucht(), budget()])   # 18.11.: Editor ohne Grenze
-	x += Stil.schreibe(ci, Vector2(x, 8), preis_text, Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN) + 6.0
-	var balken := Rect2(Vector2(x, 7), Vector2(60, 3))
-	ci.draw_rect(balken, Stil.METALL_TIEF)
-	ci.draw_rect(Rect2(balken.position, Vector2(balken.size.x * clampf(float(verbraucht()) / maxf(1.0, float(budget())), 0.0, 1.0), 3)), Stil.GOLD if rest >= 0 else Stil.WARN)
-	var hilfe := "Einheit aufs Band ziehen · Kärtchen verschieben · zwischen den Spuren = Wurf / zu Fuß"
-	var hx := balken.end.x + 10.0
-	var platz: float = _knoepfe[2][0].position.x - o.x - 8.0 - hx if _knoepfe.size() >= 3 else 0.0
-	if Stil.breite(hilfe, Stil.KLEIN) > platz:
-		hilfe = tr("Einheiten ziehen · Kärtchen verschieben")   # 25.11.: neben der Rundenleiste ist weniger Platz
-	if Stil.breite(hilfe, Stil.KLEIN) <= platz:
-		Stil.schreibe(ci, Vector2(hx, 8), hilfe, Stil.KLEIN, Stil.TEXT_BLASS)
-	for i in mini(3, _knoepfe.size()):
+	x += Stil.schreibe(ci, Vector2(x, ky), preis_text, Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN) + 6.0
+	if not ohne_budget:
+		var balken := Rect2(Vector2(x, ky - 1.0), Vector2(40, 3))
+		ci.draw_rect(balken, Color(0, 0, 0, 0.4))
+		ci.draw_rect(Rect2(balken.position, Vector2(balken.size.x * clampf(float(verbraucht()) / maxf(1.0, float(budget())), 0.0, 1.0), 3)), Stil.GOLD if rest >= 0 else Stil.WARN)
+		x = balken.end.x + 8.0
+	var tempo_x: float = (_knoepfe[_kopf_n - 1][0] as Rect2).position.x - o.x if _kopf_n > 0 else ci.size.x
+	var echt_text := "Echtzeit bei"
+	var ew := Stil.breite(echt_text, Stil.KLEIN)
+	Stil.schreibe(ci, Vector2(tempo_x - ew - 4.0, ky), echt_text, Stil.KLEIN, Color(LICHT, 0.8))
+	var platz := tempo_x - ew - 12.0 - x
+	var dauer_text := ""
+	if not plan.is_empty():
+		var letzter := 0.0
+		for l: Array in _los:
+			letzter = maxf(letzter, float(l[1]))
+		dauer_text = "letzter los nach %s s" % _echt(letzter, 0)
+	for hilfe: String in [dauer_text + " · Einheit aufs Band ziehen · ←/→ schiebt", dauer_text, "Einheit aufs Band ziehen · Kärtchen verschieben · ←/→ schiebt"]:
+		if hilfe.begins_with(" · "):
+			hilfe = hilfe.substr(3)
+		if hilfe != "" and Stil.breite(hilfe, Stil.KLEIN) <= platz:
+			Stil.schreibe(ci, Vector2(x, ky), hilfe, Stil.KLEIN, Stil.TEXT_BLASS)
+			break
+	for i in _kopf_n:
 		_male_knopf(ci, _knoepfe[i], -o)
 	# Spuren (beim Ziehen leuchtet die, auf der losgelassen würde)
 	var ueber := _spur_bei(_maus) if (_zieht >= 0 and _zieh_bewegt) or _zieht_typ != "" else ""
-	for spur: Array in [["w", WURF_Y, WURF_H, "Wurf"], ["l", FUSS_Y, FUSS_H, "zu Fuß"]]:
+	for spur: Array in [["w", WURF_Y, WURF_H, "Wurf"], ["l", FUSS_Y, FUSS_H, "zu Fuß"], ["a", ANKUNFT_Y, ANKUNFT_H, "an " + ziel_name()]]:
 		var r := Rect2(Vector2(BAND_X, spur[1]) - o, Vector2(BAND_B, spur[2]))
-		ci.draw_rect(r, Color(LICHT, 0.12) if ueber == spur[0] else Stil.METALL_TIEF)
-		Stil.schreibe(ci, Vector2(6, r.get_center().y), spur[3], Stil.KLEIN, LICHT if ueber == spur[0] else Stil.TEXT_BLASS)
-	# Sekunden-Achse
-	var sek := 0
-	while sek * _pps <= BAND_B:
-		var ax := BAND_X + sek * _pps - o.x
-		ci.draw_rect(Rect2(Vector2(ax, ACHSE_Y - o.y), Vector2(1, 3 if sek % 10 == 0 else 1)), Stil.RAHMEN_HELL)
-		if sek % 10 == 0:
-			Stil.schreibe(ci, Vector2(ax + 2.0, ACHSE_Y - o.y + 6.0), "%d s" % sek, Stil.KLEIN, Stil.TEXT_BLASS)
-		sek += 5
+		var hell: bool = ueber == spur[0]
+		ci.draw_rect(r, Color(LICHT, 0.14) if hell else Color(0.02, 0.01, 0.0, 0.45))
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(Stil.KUPFER, 0.25))
+		Stil.schreibe(ci, Vector2(12, r.get_center().y), spur[3], Stil.KLEIN, LICHT if hell else (Color(LICHT, 0.75) if spur[0] != "a" else Stil.TEXT_BLASS))
+	# Sekunden-Achse in Echtzeit
+	var schritt := _achsen_schritt()
+	var sek := 0.0
+	while sek * _tf() * _pps <= BAND_B:
+		var ax := roundf(BAND_X + sek * _tf() * _pps - o.x)
+		ci.draw_rect(Rect2(Vector2(ax, ACHSE_Y - o.y), Vector2(1, 3)), Color(LICHT, 0.6))
+		ci.draw_rect(Rect2(Vector2(ax, WURF_Y - o.y), Vector2(1, ANKUNFT_Y + ANKUNFT_H - WURF_Y)), Color(LICHT, 0.05))
+		var lt := "%d s" % int(sek)
+		if ax + 2.0 + Stil.breite(lt, Stil.KLEIN) < BAND_X + BAND_B - o.x:
+			Stil.schreibe(ci, Vector2(ax + 2.0, ACHSE_Y - o.y + 7.0), lt, Stil.KLEIN, Stil.TEXT_BLASS)
+		var halb := ax + schritt * 0.5 * _tf() * _pps
+		if halb < BAND_X + BAND_B - o.x:
+			ci.draw_rect(Rect2(Vector2(roundf(halb), ACHSE_Y - o.y), Vector2(1, 1)), Color(LICHT, 0.4))
+		sek += schritt
+	# Wunschplatz beim Ziehen: wird der Trupp nach hinten gedrängt, zeigt ein Umriss, wo er hin sollte
+	if _zieht >= 0 and _zieh_bewegt and _zieht < plan.size() and not _ist_wurf(_zieht) and _zieht < _wunsch.size():
+		var wx := BAND_X + float(_wunsch[_zieht]) * _pps - o.x
+		var ist := (_rechtecke[_zieht] as Rect2).position.x - o.x
+		if ist - wx > 3.0:
+			var wr := Rect2(Vector2(wx, FUSS_Y + 2.0 - o.y), Vector2((_rechtecke[_zieht] as Rect2).size.x, FUSS_H - 9.0))
+			_gestrichelt(ci, wr, Stil.WARN)
+			Stil.schreibe(ci, Vector2(wx + 2.0, wr.position.y + 5.0), "wartet auf den vorigen Trupp", Stil.KLEIN, Stil.WARN)
 	# Kärtchen
 	var voriges := -1
-	var nummern := wurf_nummern(plan)
 	for i in plan.size():
-		var r: Rect2 = (_rechtecke[i] as Rect2)
-		r.position -= o
-		var wurf := _ist_wurf(i)
-		var an := i == gewaehlt
-		Stil.platte(ci, r, 2.0, WURF_GRUND if wurf else Stil.METALL, LICHT if an else (Stil.KUPFER if wurf else Stil.RAHMEN_HELL))
-		var cx := r.position.x + 3.0
-		var fuss := r.end.y - 2.0
-		for a: Array in _gruppiert(plan[i]["typen"]):
-			var fb := _figur_breite(a[0], FIGUR_H)
-			if cx + fb > r.end.x + 2.0:
-				break
-			_male_figur(ci, a[0], Vector2(cx + fb / 2.0, fuss), FIGUR_H)
-			cx += fb
-			if a[1] > 1:
-				cx += Stil.schreibe(ci, Vector2(cx, r.end.y - 5.0), "×%d" % a[1], Stil.KLEIN, Stil.TEXT) + 1.0
-		# Marken: Wurfnummer, Auslöser, Ausgang
-		if wurf:
-			var marke: String = AUSLOESER_KURZ[str(plan[i].get("wenn", ""))]
-			if marke == "" and plan[i].has("ziel"):
-				marke = "W%d" % int(nummern.get(i, 0))
-			if marke != "":
-				var mw := Stil.breite(marke, Stil.KLEIN) + 4.0
-				var mr := Rect2(Vector2(r.position.x, r.position.y - 8.0), Vector2(mw, 8.0))
-				ci.draw_rect(mr, Stil.KUPFER.darkened(0.3))
-				Stil.schreibe(ci, Vector2(mr.position.x + 2.0, mr.get_center().y), marke, Stil.KLEIN, Stil.TEXT)
-			if _spaet[i]:
-				ci.draw_rect(Rect2(r.position - Vector2(2, 0), Vector2(2, r.size.y)), Stil.ROT)   # die Schleuder lädt noch
-		else:
-			var ausgang := str(plan[i].get("ausgang", ""))
-			if ausgang != "":
-				_male_pfeil(ci, Vector2(r.end.x - 4.0, r.position.y + 4.0), ausgang == "oben", LICHT)
-			if voriges >= 0:
-				var von := float(_zeiten[voriges][0]) + float(_zeiten[voriges][1])
-				var luecke := float(_zeiten[i][0]) - von
-				var vx := BAND_X + von * _pps - o.x
-				var t := ("%.1f" % luecke).replace(".", ",")
-				if r.position.x - vx > Stil.breite(t, Stil.KLEIN) + 4.0:
-					Stil.schreibe_mittig(ci, Vector2((vx + r.position.x) * 0.5, r.get_center().y), t, Stil.KLEIN, Stil.TEXT_BLASS)
+		_male_karte(ci, i, voriges, o)
+		if not _ist_wurf(i):
 			voriges = i
+	# Ankunft am ersten Ziel
+	_male_ankunft(ci, o)
 	if plan.is_empty():
 		Stil.schreibe(ci, Vector2(BAND_X - o.x + 8.0, FUSS_Y - o.y + FUSS_H / 2.0), "Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“.", Stil.KLEIN, Stil.TEXT_BLASS)
+
+
+func _gestrichelt(ci: CanvasItem, r: Rect2, farbe: Color) -> void:
+	var x := r.position.x
+	while x < r.end.x:
+		var w := minf(3.0, r.end.x - x)
+		ci.draw_rect(Rect2(x, r.position.y, w, 1.0), farbe)
+		ci.draw_rect(Rect2(x, r.end.y - 1.0, w, 1.0), farbe)
+		x += 5.0
+	ci.draw_rect(Rect2(r.position.x, r.position.y, 1.0, r.size.y), farbe)
+	ci.draw_rect(Rect2(r.end.x - 1.0, r.position.y, 1.0, r.size.y), farbe)
+
+
+## Ein Kärtchen mit Nummer, Figuren, Marken und – zu Fuß – dem Zeitstrich darunter (Sammeln voll, Abmarsch hell).
+func _male_karte(ci: Control, i: int, voriges: int, o: Vector2) -> void:
+	var r: Rect2 = (_rechtecke[i] as Rect2)
+	r.position -= o
+	var wurf := _ist_wurf(i)
+	var an := i == gewaehlt
+	var gold: bool = int(_ueberholt[i]) > 0
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 3.0), Color(0.09, 0.045, 0.02, 0.92) if not wurf else Color(WURF_GRUND, 0.95))
+	Stil.holo_feld(ci, r, an, Stil.KUPFER, LICHT if an else Color(Stil.KUPFER, 0.8))
+	# Nummer oben links
+	var nt := ("W%d" if wurf else "%d") % int(_nummer[i])
+	var nr_r := Rect2(r.position + Vector2(1, 1), Vector2(Stil.breite(nt, Stil.KLEIN) + 3.0, 8.0))
+	ci.draw_rect(nr_r, Color(Stil.GOLD, 0.85) if gold else Color(LICHT, 0.85 if an else 0.6))
+	Stil.schreibe(ci, Vector2(nr_r.position.x + 1.5, nr_r.get_center().y), nt, Stil.KLEIN, Color("1a0d05"))
+	var cx := nr_r.end.x + 1.0
+	var fuss := r.end.y - 1.0
+	var gezeigt := 0
+	var alle := (plan[i]["typen"] as Array).size()
+	for a: Array in _gruppiert(plan[i]["typen"]):
+		var fb := _figur_breite(a[0], FIGUR_H)
+		var zahl := "×%d" % a[1] if a[1] > 1 else ""
+		var zw := Stil.breite(zahl, Stil.KLEIN) + 1.0 if zahl != "" else 0.0
+		if cx + fb + zw > r.end.x + 1.0:
+			break
+		_male_figur(ci, a[0], Vector2(cx + fb / 2.0, fuss), FIGUR_H)
+		cx += fb
+		if zahl != "":
+			cx += Stil.schreibe(ci, Vector2(cx, r.end.y - 5.0), zahl, Stil.KLEIN, Stil.TEXT) + 1.0
+		gezeigt += int(a[1])
+	if gezeigt < alle:
+		# zu schmal für alle Figuren: die Gesamtzahl unter der Nummer
+		var rest := "+%d" % (alle - gezeigt) if gezeigt > 0 else "×%d" % alle
+		if r.end.x - cx >= Stil.breite(rest, Stil.KLEIN) + 1.0:
+			Stil.schreibe(ci, Vector2(cx, r.end.y - 5.0), rest, Stil.KLEIN, LICHT)
+		else:
+			Stil.schreibe(ci, Vector2(r.position.x + 2.0, r.end.y - 5.0), "×%d" % alle, Stil.KLEIN, LICHT)
+	if wurf:
+		var marke: String = AUSLOESER_KURZ[str(plan[i].get("wenn", ""))]
+		if marke == "" and plan[i].has("ziel"):
+			marke = "Ziel"
+		if marke != "":
+			var mw := Stil.breite(marke, Stil.KLEIN) + 4.0
+			var mr := Rect2(Vector2(r.end.x - mw, r.position.y - 7.0), Vector2(mw, 7.0))
+			ci.draw_rect(mr, Stil.KUPFER.darkened(0.3))
+			Stil.schreibe(ci, Vector2(mr.position.x + 2.0, mr.get_center().y), marke, Stil.KLEIN, Stil.TEXT)
+		if _spaet[i]:
+			ci.draw_rect(Rect2(r.position - Vector2(2, 0), Vector2(2, r.size.y)), Stil.ROT)   # die Schleuder lädt noch
+		return
+	var ausgang := str(plan[i].get("ausgang", ""))
+	if ausgang != "":
+		_male_pfeil(ci, Vector2(r.end.x - 4.0, r.position.y + 4.0), ausgang == "oben", LICHT)
+	# Zeitstrich: Sammeln (voll) und Abmarsch (hell gestrichelt), maßstäblich
+	var sy := FUSS_Y + FUSS_H - 5.0 - o.y
+	var x0 := BAND_X + float(_zeiten[i][0]) * _pps - o.x
+	var x1 := BAND_X + (float(_zeiten[i][0]) + float(_zeiten[i][1])) * _pps - o.x
+	var x2 := BAND_X + float(_los[i][1]) * _pps - o.x
+	ci.draw_rect(Rect2(x0, sy, maxf(2.0, x1 - x0), 3.0), Color(LICHT, 0.9 if an else 0.65))
+	var lx := x1
+	while lx < x2:
+		ci.draw_rect(Rect2(lx, sy + 1.0, minf(2.0, x2 - lx), 1.0), Color(LICHT, 0.75 if an else 0.45))
+		lx += 3.0
+	ci.draw_rect(Rect2(x2, sy - 1.0, 1.0, 5.0), Color(LICHT, 0.8 if an else 0.5))   # der letzte ist los
+	if an and x1 - x0 > Stil.breite("sammelt", Stil.KLEIN) + 30.0 and r.end.x < x1 - 4.0:
+		Stil.schreibe(ci, Vector2(r.end.x + 3.0, sy - 3.0), "sammelt %s s" % _echt(float(_zeiten[i][1])), Stil.KLEIN, Color(LICHT, 0.8))
+	# Lücke zum vorigen Trupp (Echtzeit)
+	if voriges >= 0:
+		var von := float(_zeiten[voriges][0]) + float(_zeiten[voriges][1])
+		var vx := BAND_X + von * _pps - o.x
+		var vr: Rect2 = _rechtecke[voriges]
+		vx = maxf(vx, vr.end.x - o.x)
+		var t := _echt(float(_zeiten[i][0]) - von)
+		if r.position.x - vx > Stil.breite(t, Stil.KLEIN) + 4.0:
+			Stil.schreibe_mittig(ci, Vector2((vx + r.position.x) * 0.5, r.get_center().y), t, Stil.KLEIN, Stil.TEXT_BLASS)
+
+
+## Spur „an CP“: je Trupp ein Balken von der Spitze bis zum Letzten; Würfe als Raute bei der Landung. Für den gewählten
+## Trupp eine feine Linie vom Abmarsch zur Ankunft. Balken, die sich überdecken, weichen in eine zweite Reihe aus.
+func _male_ankunft(ci: Control, o: Vector2) -> void:
+	var y0 := ANKUNFT_Y - o.y
+	var rechts := BAND_X + BAND_B - o.x
+	var reihen_ende := [-INF, -INF]
+	var folge: Array = range(plan.size())
+	folge.sort_custom(func(a: int, b: int): return float(_ank[a][0]) < float(_ank[b][0]))
+	for i: int in folge:
+		var wurf := _ist_wurf(i)
+		var ax := BAND_X + float(_ank[i][0]) * _pps - o.x
+		var bx := maxf(ax + 3.0, BAND_X + float(_ank[i][1]) * _pps - o.x)
+		var an := i == gewaehlt
+		var nt := ("W%d" if wurf else "%d") % int(_nummer[i])
+		var nw := Stil.breite(nt, Stil.KLEIN) + 3.0
+		var reihe := 0 if ax > float(reihen_ende[0]) + 1.0 else (1 if ax > float(reihen_ende[1]) + 1.0 else 0)
+		var y := y0 + 1.5 + reihe * 7.0
+		if ax > rechts:
+			continue
+		var farbe := Stil.GOLD if int(_ueberholt[i]) > 0 else LICHT
+		if wurf:
+			var m := Vector2(ax, y + 3.0)
+			ci.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -3), m + Vector2(3, 0), m + Vector2(0, 3), m + Vector2(-3, 0)]), Color(Stil.KUPFER, 0.95))
+			Stil.schreibe(ci, Vector2(ax + 4.0, y + 3.0), nt, Stil.KLEIN, Color(LICHT, 0.8))
+			reihen_ende[reihe] = ax + 4.0 + nw
+			continue
+		bx = minf(bx, rechts)
+		ci.draw_rect(Rect2(ax, y, bx - ax, 6.0), Color(farbe, 0.85 if an else 0.45))
+		ci.draw_rect(Rect2(ax, y, 1.0, 6.0), Color(farbe, 1.0))
+		Stil.schreibe(ci, Vector2(ax + 2.0, y + 3.0), nt, Stil.KLEIN, Color("1a0d05") if an or int(_ueberholt[i]) > 0 else Stil.TEXT)
+		reihen_ende[reihe] = maxf(bx, ax + nw + 2.0)
+		if an:
+			var lx := BAND_X + float(_los[i][0]) * _pps - o.x
+			var von := Vector2(lx, FUSS_Y + FUSS_H - 2.0 - o.y)
+			var nach := Vector2(ax, y)
+			var n := int(von.distance_to(nach) / 4.0)
+			for k in n:
+				if k % 2 == 0:
+					ci.draw_line(von.lerp(nach, float(k) / n), von.lerp(nach, float(k + 1) / n), Color(LICHT, 0.6), 1.0)
+	if not plan.is_empty() and weg_laenge() <= 0.0:
+		Stil.schreibe(ci, Vector2(BAND_X - o.x + 6.0, y0 + ANKUNFT_H / 2.0), "kein Weg zum Ziel – Ankunft unbekannt", Stil.KLEIN, Stil.TEXT_BLASS)
 
 
 func _male_pfeil(ci: CanvasItem, m: Vector2, hoch: bool, farbe: Color) -> void:
@@ -687,16 +1064,17 @@ func _male_knopf(ci: CanvasItem, k: Array, verschiebung: Vector2) -> void:
 	if not aktion.is_valid():
 		Stil.schreibe(ci, Vector2(r.position.x, r.get_center().y), text, Stil.KLEIN, Stil.TEXT_BLASS)
 		return
-	var rand := LICHT if an or drueber else Stil.RAHMEN
-	Stil.platte(ci, r, 1.5, Color(LICHT, 0.18) if an else Stil.METALL_TIEF, rand)
-	var farbe := Stil.TEXT_BLASS.darkened(0.3) if aus else (LICHT if an else Stil.TEXT)
+	Stil.holo_feld(ci, r, an or drueber, Stil.KUPFER, LICHT if an else Color(0, 0, 0, 0))
+	var farbe := Stil.TEXT_BLASS.darkened(0.3) if aus else (Color.WHITE if an else Color("ffe2c8"))
 	if text.begins_with("^"):
 		var wahl := text.substr(1)
+		var px := r.get_center().x if r.size.x < 14.0 else r.position.x + 5.0
 		if wahl != "":
-			_male_pfeil(ci, Vector2(r.position.x + 5.0, r.get_center().y), wahl == "oben", farbe)
+			_male_pfeil(ci, Vector2(px, r.get_center().y), wahl == "oben", farbe)
 		else:
-			ci.draw_rect(Rect2(Vector2(r.position.x + 3.5, r.get_center().y - 0.5), Vector2(3, 1)), farbe)
-		Stil.schreibe(ci, Vector2(r.position.x + 10.0, r.get_center().y), AUSGANG[wahl], Stil.KLEIN, farbe)
+			ci.draw_rect(Rect2(Vector2(px - 1.5, r.get_center().y - 0.5), Vector2(3, 1)), farbe)
+		if r.size.x >= 14.0:
+			Stil.schreibe(ci, Vector2(r.position.x + 10.0, r.get_center().y), AUSGANG[wahl], Stil.KLEIN, farbe)
 		return
 	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, farbe)
 
@@ -704,36 +1082,40 @@ func _male_knopf(ci: CanvasItem, k: Array, verschiebung: Vector2) -> void:
 func _male_fenster(ci: Control) -> void:
 	if gewaehlt < 0 or ci.size.x < 20.0:
 		return
-	var r := Rect2(Vector2.ZERO, ci.size)
-	Stil.platte(ci, r, 3.0, Stil.METALL_DUNKEL, LICHT)
-	Stil.schreibe(ci, Vector2(5, 8), str(ci.get_meta("titel", "")), Stil.NORMAL, LICHT)
-	for i in range(3, _knoepfe.size()):
+	var r := Rect2(Vector2(2, 2), ci.size - Vector2(4, 4))
+	ci.draw_colored_polygon(Stil.holo_umriss(r, 10.0), Color(0.05, 0.025, 0.01, 0.75))
+	Stil.holo_insel(ci, r, Time.get_ticks_msec() / 1000.0, 1.0, Stil.KUPFER, true)
+	var tx := 8.0 + Stil.titel(ci, Vector2(8, 9), str(ci.get_meta("titel", "")), Stil.NORMAL, LICHT) + 7.0
+	Stil.symbol(ci, "muenze", Vector2(tx + 3.0, 9), 1.0, Stil.GOLD)
+	Stil.schreibe(ci, Vector2(tx + 9.0, 9), str(ci.get_meta("preis", "")), Stil.KLEIN, Stil.GOLD)
+	for i in range(_kopf_n, _knoepfe.size()):
 		_male_knopf(ci, _knoepfe[i], -ci.position)
-	# Haltelinie zum Kärtchen
-	var ax: float = ci.get_meta("anker", ci.size.x / 2.0)
-	ci.draw_rect(Rect2(Vector2(clampf(ax, 4.0, ci.size.x - 4.0) - 1.0, ci.size.y), Vector2(2, 4)), LICHT)
 
 
 func _male_konsole(ci: Control) -> void:
 	var w := ci.size.x
 	var h := ci.size.y
 	var aussen := PackedVector2Array([Vector2(0, h), Vector2(14, 16), Vector2(36, 4), Vector2(w - 36, 4), Vector2(w - 14, 16), Vector2(w, h)])
-	var innen := PackedVector2Array([Vector2(3, h), Vector2(16, 17), Vector2(37, 6), Vector2(w - 37, 6), Vector2(w - 16, 17), Vector2(w - 3, h)])
-	ci.draw_colored_polygon(aussen, Stil.RAHMEN)
-	ci.draw_colored_polygon(innen, Stil.METALL_DUNKEL)
-	ci.draw_rect(Rect2(Vector2(40, 6), Vector2(w - 80, 1)), LICHT)
+	ci.draw_colored_polygon(aussen, Color(0.06, 0.03, 0.015, 0.9))
+	var farben := PackedColorArray()
+	for q: Vector2 in aussen:
+		farben.append(Color(Stil.KUPFER.darkened(0.6), 0.5).lerp(Color(Stil.KUPFER.darkened(0.85), 0.6), q.y / h))
+	ci.draw_polygon(aussen, farben)
+	var kontur := aussen.duplicate()
+	ci.draw_polyline(kontur, Color(Stil.KUPFER.lightened(0.3), 0.7), 1.0)
+	ci.draw_rect(Rect2(Vector2(40, 2), Vector2(w - 80, 1)), LICHT)
+	ci.draw_rect(Rect2(Vector2(44, 0), Vector2((w - 88) * 0.4, 1)), Color(LICHT, 0.5))
+	var sy := 7.0
+	while sy < h:
+		ci.draw_rect(Rect2(Vector2(20, sy), Vector2(w - 40, 1)), Color(LICHT, 0.03))
+		sy += 3.0
 	# Monitor links: Budget
 	var mon := Rect2(Vector2(13, 15), Vector2(28, 26))
-	ci.draw_rect(mon, Stil.RAHMEN)
+	Stil.holo_feld(ci, mon, false, Stil.KUPFER, Color(Stil.KUPFER, 0.8))
 	var schirm := mon.grow(-2.0)
-	ci.draw_rect(schirm, Color("20140c"))
 	var rest := budget() - verbraucht()
 	Stil.symbol(ci, "muenze", schirm.get_center() + Vector2(0, -5), 1.0, Stil.GOLD)
 	Stil.schreibe_mittig(ci, schirm.get_center() + Vector2(0, 5), "frei" if ohne_budget else str(rest), Stil.KLEIN, Stil.GOLD if rest >= 0 else Stil.WARN)
-	var sy := schirm.position.y
-	while sy < schirm.end.y:
-		ci.draw_rect(Rect2(Vector2(schirm.position.x, sy), Vector2(schirm.size.x, 0.5)), Color(0, 0, 0, 0.35))
-		sy += 1.5
 	# Kacheln
 	for i in Phantom.TYPEN.size():
 		_male_kachel(ci, i)
@@ -754,9 +1136,12 @@ func _male_kachel(ci: Control, i: int) -> void:
 	var zahlbar := verbraucht() + preis <= budget()
 	var hoch := -3.0 if greift else (-1.0 if drueber else 0.0)
 	var m := Vector2(r.get_center().x, r.position.y + 16.0 + hoch)
-	ci.draw_colored_polygon(Stil.sechseck(m, 28.0, 32.0), LICHT if greift else (Stil.RAHMEN_HELL if drueber else Stil.RAHMEN))
-	ci.draw_colored_polygon(Stil.sechseck(m, 25.0, 29.0), Stil.METALL)
-	ci.draw_colored_polygon(Stil.sechseck(m, 23.0, 27.0), Stil.METALL_DUNKEL)
+	var aussen := Stil.sechseck(m, 28.0, 32.0)
+	ci.draw_colored_polygon(aussen, Color(0.08, 0.04, 0.02, 0.95))
+	ci.draw_colored_polygon(Stil.sechseck(m, 25.0, 29.0), Color(Stil.KUPFER, 0.28 if greift else (0.2 if drueber else 0.1)))
+	var rand := aussen.duplicate()
+	rand.append(aussen[0])
+	ci.draw_polyline(rand, LICHT if greift or drueber else Color(Stil.KUPFER, 0.75), 1.0)
 	_male_figur(ci, typ, m + Vector2(0, 10), 20.0, Color.WHITE if zahlbar else Color(0.5, 0.5, 0.55))
 	Stil.schreibe(ci, Vector2(r.position.x + 1.0, r.position.y + 3.0 + hoch), str(i + 1), Stil.KLEIN, Stil.TEXT_BLASS)
 	Stil.preisschild(ci, Vector2(m.x, r.position.y + 36.0), str(preis), Stil.GOLD if zahlbar else Stil.WARN)
@@ -788,10 +1173,19 @@ func _male_figur(ci: CanvasItem, typ: String, fuss: Vector2, hoehe: float, farbe
 
 
 func _draw() -> void:
+	# 10.12.: Linie vom Fenster (links) zum gewählten Kärtchen – durch die Lücke über dem Band
+	if gewaehlt >= 0 and gewaehlt < _rechtecke.size() and _fenster.visible:
+		var kx := roundf((_rechtecke[gewaehlt] as Rect2).get_center().x)
+		var unten := _fenster.position.y + _fenster.size.y
+		var y := RAHMEN_R.position.y - 3.0
+		var fx := clampf(kx, _fenster.position.x + 6.0, _fenster.position.x + _fenster.size.x - 6.0)
+		draw_rect(Rect2(fx, unten - 1.0, 1.0, y - unten + 1.0), Color(LICHT, 0.8))
+		draw_rect(Rect2(minf(fx, kx), y, absf(kx - fx) + 1.0, 1.0), Color(LICHT, 0.8))
+		draw_rect(Rect2(kx, y, 1.0, 5.0), Color(LICHT, 0.8))
 	# Einheit aus der Konsole hängt an der Maus
 	if _zieht_typ != "":
 		var r := Rect2(_maus - Vector2(10, 12), Vector2(20, 22))
-		Stil.platte(self, r, 2.0, Stil.METALL_DUNKEL, LICHT)
+		Stil.holo_pille(self, r, LICHT)
 		_male_figur(self, _zieht_typ, Vector2(r.get_center().x, r.end.y - 2.0), 18.0)
 
 
@@ -807,7 +1201,7 @@ func _spur_bei(p: Vector2) -> String:
 		return ""
 	if p.y >= WURF_Y - 4 and p.y < FUSS_Y - 1:
 		return "w"
-	if p.y >= FUSS_Y - 1 and p.y <= ACHSE_Y + 6:
+	if p.y >= FUSS_Y - 1 and p.y <= ACHSE_Y + 4:
 		return "l"
 	return ""
 
@@ -885,6 +1279,11 @@ func _input(event: InputEvent) -> void:
 		elif (k == KEY_DELETE or k == KEY_BACKSPACE) and gewaehlt >= 0:
 			_loesche()
 			get_viewport().set_input_as_handled()
+		elif (k == KEY_LEFT or k == KEY_RIGHT) and gewaehlt >= 0:
+			# 10.12.: Feinschritt mit den Pfeiltasten – halbe Sekunde Echtzeit, mit Umschalt zwei Sekunden
+			var um := (2.0 if (event as InputEventKey).shift_pressed else RASTER) * (-1.0 if k == KEY_LEFT else 1.0)
+			_schritt(um)
+			get_viewport().set_input_as_handled()
 		return
 	if _zieht_typ != "":
 		# die Einheit hängt an der Maus, auch über den Knöpfen
@@ -919,7 +1318,7 @@ func _ziehe_karte() -> void:
 	# Wunschzeiten gehören zu den Trupps, nicht zu den Plätzen: beim Umsortieren wandern sie mit
 	var trupps: Array = plan.duplicate()
 	var wunsch: Array = _wunsch.duplicate()
-	wunsch[_zieht] = maxf(ERSTER_START, sek)
+	wunsch[_zieht] = maxf(0.0, sek)
 	var gezogen: Dictionary = plan[_zieht]
 	_ordne_nach(wunsch, _zieht)
 	var neu_wunsch: Array = []
@@ -942,6 +1341,7 @@ func _lass_karte_los() -> void:
 			_wechsle_weg(i, _sek_bei(_maus.x - _zieh_dx))   # auf die andere Spur gezogen
 			return
 	_neu()
+
 
 
 ## Marken auf der Karte: gewählte Landefelder der Würfe und – beim Wählen – die Wurfweite.

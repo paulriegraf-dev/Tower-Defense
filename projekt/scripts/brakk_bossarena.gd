@@ -1,7 +1,7 @@
 class_name BrakkBossarena
 extends Node
 ## G2 (27.11., Paul): Befehl 24 – Bossarena, ein Testmodus nur für Paul (Entwicklercode „bossarena“ oder „allesfrei“).
-## Im Brakk-Modus-Menü steht dann „Bossarena“: Boss, Brakks Stufe, Ringpaket, Sprengladungen und Phase-2-Start wählen,
+## Im Brakk-Modus-Menü steht dann „Boss-Arena (Beta-Test)“: Boss und Ringpaket wählen (9.12.: Stufe 6, eine Ladung fest),
 ## dann direkt ins Duell – ohne den 15-Minuten-Lauf.
 ##  - Start: große Karte (Befehl 24), Brakk im Niemandsland; keine Fabriken, Türme, Wellen und kein Fahrplan
 ##    (Order24 baut nur die Wälle, siehe REGELN und Order24._arena_karte).
@@ -79,13 +79,18 @@ static func ringe_der_wahl() -> Array:
 static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Array:
 	const TEXT := Color("e6e0d2")
 	const BLASS := Color("8d8698")
+	# 9.12. (Paul, Beta-Test): Brakk fest auf Stufe 6, eine Sprengladung, ohne Phase-2-Start und ohne erzwungenen Klon –
+	# die Schalter dafür sind aus dem Menü genommen (die Felder bleiben für die Werkzeuge)
+	wahl["stufe"] = 6
+	wahl["ladungen"] = 1
+	wahl["phase2"] = false
+	wahl["klon"] = false
 	var schalte := func(feld: String, liste: Array) -> void:
 		wahl[feld] = liste[(liste.find(wahl.get(feld, liste[0])) + 1) % liste.size()]
 		neu_malen.call()
 	var aus: Array = [
 		[_tx("Duell starten"), los, _tx("Große Karte, Niemandsland, nur der Kampfplatz – kein Lauf, nichts wird gespeichert."), Color("7fe0ff")],
 		[_tx("Boss") + ": " + str(BOSS_TEXT[wahl["boss"]]), schalte.bind("boss", BOSSE), _tx("Frischer Benannter Rang 3 mit zufälligem Namen – oder Sonde 7."), TEXT],
-		[_tx("Brakks Stufe") + ": %d" % int(wahl["stufe"]), schalte.bind("stufe", STUFEN), "", TEXT],
 		[_tx("Ringe") + ": " + str(PAKET_TEXT[wahl["ringe"]]), schalte.bind("ringe", PAKETE),
 			", ".join(PackedStringArray(ringe_der_wahl().map(func(x: Array) -> String: return ring_text(str(x[0]), int(x[1]))))) if str(wahl["ringe"]) != "keins" else _tx("ohne Ringe"), TEXT],
 	]
@@ -101,9 +106,6 @@ static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Arra
 				neu_malen.call()
 			aus.append(["  " + _tx("Ring %d") % (i + 1) + ": " + ring_text(str(paar[0]), int(paar[1])), ring_weiter, _tx("Klick: nächster Ring"), TEXT])
 			aus.append(["  " + _tx("Stufe Ring %d") % (i + 1) + ": %d" % int(paar[1]), stufe_weiter, "", TEXT])
-	aus.append([_tx("Sprengladungen") + ": %d" % int(wahl["ladungen"]), schalte.bind("ladungen", [0, 1, 2, 3]), "", TEXT])
-	aus.append([_tx("Phase-2-Start") + ": " + (_tx("an") if bool(wahl["phase2"]) else _tx("aus")), schalte.bind("phase2", [false, true]), _tx("an: der Boss beginnt mit 49 % Leben"), TEXT])
-	aus.append([_tx("Klon erzwingen") + ": " + (_tx("an") if bool(wahl.get("klon", false)) else _tx("aus")), schalte.bind("klon", [false, true]), _tx("an: die Klonmaschine kommt sicher (sonst 25 % je Duell, nicht bei Sonde 7)"), TEXT])   # H-8
 	aus.append([_tx("Zurück"), zurueck, "", BLASS])
 	return aus
 

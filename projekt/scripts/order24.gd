@@ -444,6 +444,7 @@ func _karte_aufbauen() -> void:
 	for versuch: Vector2i in [Vector2i(-2, 0), Vector2i(-2, 1), Vector2i(-2, -1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-3, 0), Vector2i(-3, 2), Vector2i(-3, -2)]:
 		b_feld = karte.basis + versuch
 		if karte.ist_bebaubar(b_feld) and karte.ist_bebaubar(spiel.partner_feld(b_feld)) and spiel.baue(b_feld, Karte.BATTERIE, true):
+			_batterie_ausbauen(b_feld)
 			break
 	# 20.11. (Paul): Lager auf der Karte verteilt – je eine Fabrik mit Stellungen und Türmen als Abwehr
 	if not phantom_ok:
@@ -480,6 +481,19 @@ func _karte_aufbauen() -> void:
 		rueckseite[z] = _rueck_feld(z)
 		routen[z] = _streifenweg(z)
 	print("ORDER24 Fabriken %d (im Schild %d) · Stellungen %d · Türme %d (Heiltürme %d) · Batterie %s" % [spiel.fabriken.size(), innen, _zaehle_ausbau(Karte.STELLUNG), _zaehle_ausbau(Karte.TURM), karte.turm_art.values().count("heil"), str(b_feld)])
+
+
+## 10.12. (Paul): Die Grundbatterie ist seit den Batterie-Pfaden schwächer – in Befehl 24 kommt sie fest ausgebaut:
+## Hauptpfad Kaliber Stufe 2 (Schwere Ladung, Von oben), Nebenpfad Feuerfolge 1 (Schnelllader).
+func _batterie_ausbauen(b: Vector2i) -> void:
+	var pz: Vector2i = karte.paar.get(b, Karte.KEINE)
+	if not spiel.fabriken.has(pz):
+		return
+	spiel.fabriken[pz]["stufe"] = 2
+	spiel.fabriken[pz]["faehigkeit"] = "kaliber"
+	spiel.fabriken[pz]["wahl2"] = "feuerfolge:1"
+	karte.fabrik_stufe[pz] = 2
+	karte.fabrik_stufe[b] = 2
 
 
 ## G2 (27.11., Paul): Bossarena – die Wälle der großen Karte stehen, sonst nichts (keine Fabriken, Batterie, Lager, Türme,

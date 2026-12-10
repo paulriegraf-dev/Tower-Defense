@@ -255,6 +255,8 @@ static func bestand(spiel: Node) -> Dictionary:
 			stufe += int(k.pp_neben[z].get("stufe", 0))
 		if k.turm_stufe4.has(z):
 			stufe += 1
+		if k.paar.has(z) and spiel.fabriken.has(z):
+			stufe += int(spiel.batterie_neben_stufe(z))   # 10.12. (Paul): Nebenpfad der Batterie
 		e["stufe"] = stufe
 		aus["%d,%d" % [z.x, z.y]] = e
 	return aus

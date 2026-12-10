@@ -316,6 +316,7 @@ func _process(delta: float) -> void:
 		_kuppel = HdKuppel.new(self)
 	_kuppel.weiter()   # 2.12. (BE3): Schildkuppel als Halbkugel im Raum
 	_wuerfe_weiter()
+	_drohnen_weiter()   # 10.12. (Paul): Spähdrohnen der Batterien schweben
 	_leucht_weiter()
 	_bauvorschau()
 	_zuschauer_weiter(echt)
@@ -929,7 +930,7 @@ func _bauten_bilder() -> void:
 			b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null else BaseMaterial3D.BILLBOARD_ENABLED
 			_fabrik_einsetzen(z, b, _welt_3d(m + (Vector2(0, 4) if ego != null else Vector2(0, 26)), FABRIK_SOCKEL + 0.01))
 		elif typ == Karte.BATTERIE:
-			b.texture = karte.neu_bild("batterie/bat_%d.png" % clampi(int(karte.batterie_stufe_neu.get(z, 0)), 0, 3))
+			b.texture = karte.neu_bild(karte.batterie_bild_pfad(z))   # 10.12.: Bild je Pfad
 			var t: float = karte.batterie_schuss.get(z, -1.0)
 			b.region_rect = Rect2(0, 0, 48, 48) if t < 0.0 else Rect2(mini(8, int(t / 0.7 * 9.0)) * 48, 48, 48, 48)
 			b.flip_h = karte.batterie_blick.get(z, false)
@@ -1622,6 +1623,8 @@ func _fabrik_block(z: Vector2i) -> void:
 ## Geworfene Steine, Einheiten und Granaten (16.11.): fliegen als Sprite3D in echter Höhe und überschlagen sich;
 ## Schatten, Staub und Splitter zeichnet effekte.gd am Boden.
 var _wurf_bilder: Array = []
+var _drohnen_bilder: Array = []   # 10.12.: Sprite3D je Spähdrohne
+var _drohne_tex: Texture2D
 
 ## Leuchtgeschosse (Gefechtsturm, Batterie, 16.11.): ein heller Kopf und ein Schweif aus kleiner werdenden Glühpunkten,
 ## in echter Höhe zwischen Mündung und Ziel; Sprites werden wiederverwendet.
@@ -1684,6 +1687,40 @@ func _leucht_weiter() -> void:
 			var groesse := dicke / Werte.ZELLE * (1.0 - s * 0.07) * 1.8
 			b.pixel_size = groesse / 16.0 * (1.5 if s == 0 else 1.0)
 			b.modulate = Color(1.0, 1.0, 1.0, 1.0) if s == 0 else Color(farbe, 1.0 - s * 0.09)
+
+
+## 10.12. (Paul): Spähdrohne der Batterie (Pfad Bodenpersonal) – in HD-2D als aufrechtes Bild in der Luft statt flach auf
+## dem Boden; Schatten und Sichtkreis zeichnet Effekte weiter am Boden. Rotoren als Bildfolge (32 px je Bild).
+func _drohnen_weiter() -> void:
+	var liste: Array = spiel.effekte.bat_drohnen
+	if _drohne_tex == null and ResourceLoader.exists(Werte.NEU + "batterie/drohne.png"):
+		_drohne_tex = load(Werte.NEU + "batterie/drohne.png")
+	if _drohne_tex == null:
+		return
+	while _drohnen_bilder.size() < liste.size():
+		var b := Sprite3D.new()
+		b.texture = _drohne_tex
+		b.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		b.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		b.shaded = false
+		b.double_sided = true
+		b.centered = true
+		b.region_enabled = true
+		b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		b.pixel_size = 2.0 / Werte.ZELLE
+		add_child(b)
+		_drohnen_bilder.append(b)
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	var n := maxi(1, _drohne_tex.get_width() / 32)
+	for i in _drohnen_bilder.size():
+		var b: Sprite3D = _drohnen_bilder[i]
+		b.visible = i < liste.size()
+		if not b.visible:
+			continue
+		var d: Array = liste[i]
+		var bob := sin(jetzt * 3.0 + float(d[1])) * 0.05
+		b.region_rect = Rect2((int(jetzt * 12.0 + float(d[1])) % n) * 32, 0, 32, _drohne_tex.get_height())
+		b.position = _welt_3d(d[0], 1.6 + bob)   # deutlich über den Köpfen der Gegner
 
 
 func _wuerfe_weiter() -> void:
