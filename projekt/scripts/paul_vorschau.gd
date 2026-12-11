@@ -116,25 +116,26 @@ func daten() -> Dictionary:
 	if spell == "":
 		return {}
 	var o := z._ort(spell, false, 1.0)
-	var weite := float(z.w(spell).get("weite", 9.0)) if Werte.PAUL_EGO.has(spell) else 9.0
+	var weite := (float(z.w(spell).get("weite", 9.0)) if Werte.PAUL_EGO.has(spell) else 9.0) * kit.trank_faktor("weite")
+	var wf := kit.trank_faktor("weite")   # Weitentrank: größere Kreise
 	var d := {"spell": spell, "art": "flaeche", "mitte": o["ziel"], "radius": 0.0, "weit": _weit(weite), "relais": Vector2.INF,
 		"echos": [], "echo_r": 0.0, "bahn": [], "zweit_r": 0.0, "umrisse": []}
 	match spell:
 		"goldregen", "bannkreis", "schmiergeld", "jackpot":
 			var j := z.w("jackpot")
-			d["radius"] = (float(j["kreis_radius"]) if spell == "jackpot" else float(z.w(spell)["radius"])) * Werte.ZELLE
+			d["radius"] = (float(j["kreis_radius"]) if spell == "jackpot" else float(z.w(spell)["radius"])) * Werte.ZELLE * wf
 			if spell == "jackpot":
 				d["zweit_r"] = float(j["ringe_radius"]) * Werte.ZELLE
 			_relais_echo(d, o)
 		"einsatz":
-			d["radius"] = float(z.w("einsatz")["radius"]) * Werte.ZELLE
+			d["radius"] = float(z.w("einsatz")["radius"]) * Werte.ZELLE * wf
 			if kit.haupt() != null:
 				d["mitte"] = kit.haupt().fuss2d
 				d["weit"] = false
 		"gluecksbombe", "falschgeld":
 			d["art"] = "geschoss"
 			var bombe := spell == "gluecksbombe"
-			d["radius"] = (float((z.w("gluecksbombe")["stufen"] as Array)[1][3]) if bombe else float(z.w("falschgeld")["knall_radius"])) * Werte.ZELLE
+			d["radius"] = (float((z.w("gluecksbombe")["stufen"] as Array)[1][3]) if bombe else float(z.w("falschgeld")["knall_radius"])) * Werte.ZELLE * wf
 			var sil := kit.silhouette_bei(o["ziel"]) if not bombe else null
 			if sil != null:   # Falschgeld auf einer Silhouette: sie wird selbst der Köder
 				d["mitte"] = sil.fuss2d

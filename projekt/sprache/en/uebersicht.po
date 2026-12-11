@@ -2167,8 +2167,8 @@ msgstr "coin to the crosshair"
 msgid "Paul wirft im Takt eine Goldmünze von der rechten Hand zum Fadenkreuz. Gehalten wirft er weiter."
 msgstr "Paul tosses gold coins from the right hand to the crosshair. Hold to keep tossing."
 
-msgid "Je %d Münztreffer ein Jeton, je Kill %d, höchstens %d. Der Goldregen kostet %d."
-msgstr "A chip per %d coin hits, %d per kill, up to %d. Gold Rain costs %d."
+msgid "Je %d Münztreffer ein Jeton, je Kill %d. Zauber kosten nichts – Jetons füttern den Gacha-Automaten an der Basis."
+msgstr "A chip per %d coin hits, %d per kill. Spells cost nothing – chips feed the Gacha Machine at the base."
 
 msgid "Jetons"
 msgstr "Chips"
@@ -2207,8 +2207,8 @@ msgstr "Elements"
 msgid "[Q] Geld, [X] Chaos (ab Stufe %d), [V] Zauber (ab Stufe %d) füllen drei Slots; ein viertes verdrängt das älteste. Die Slots bleiben nach dem Zaubern."
 msgstr "[Q] Money, [X] Chaos (from level %d), [V] Magic (from level %d) fill three slots; a fourth pushes out the oldest. The slots stay after casting."
 
-msgid "Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton. Kostet %d Jetons, ohne sie nur %s s."
-msgstr "Coins rain %s s on a %s-tile radius: %s damage every %s s, a chip every %d hits. Costs %d chips, without them only %s s."
+msgid "Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton."
+msgstr "Coins rain %s s on a %s-tile radius: %s damage every %s s, a chip every %d hits."
 
 msgid "QQQ Goldregen"
 msgstr "QQQ Gold Rain"
@@ -2267,11 +2267,11 @@ msgstr "Coin Toss and Dash trigger neither Relay nor Echo."
 msgid "QQX Falschgeld"
 msgstr "QQX Fake Cash"
 
-msgid "Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder. %d Jetons."
-msgstr "Rolls like the bomb and lies %s s as a coin pile: enemies in range attack it instead of your troops. Bursts after %s damage or at the end (%s damage). Cast on the silhouette, it becomes the decoy. %d chips."
+msgid "Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder."
+msgstr "Rolls like the bomb and lies %s s as a coin pile: enemies in range attack it instead of your troops. Bursts after %s damage or at the end (%s damage). Cast on the silhouette, it becomes the decoy."
 
-msgid "%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst. %d Jetons."
-msgstr "For %s s, enemies within %s tiles do not attack and drift aimlessly. Bosses are only slowed. %d chips."
+msgid "%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst."
+msgstr "For %s s, enemies within %s tiles do not attack and drift aimlessly. Bosses are only slowed."
 
 msgid "QQV Schmiergeld"
 msgstr "QQV Bribe"
@@ -2297,8 +2297,8 @@ msgstr "The active ring (mouse wheel) adds its base effect to coin toss, dash tr
 msgid "VVQ Einsatz"
 msgstr "VVQ Wager"
 
-msgid "Wette um %d Jetons: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons zurück und einen Knall (%s Schaden). Sonst: VERFEHLT."
-msgstr "Bet %d chips: a holo field (%s tiles radius, %s s) at the target or the silhouette. If %d enemies die in it, you get %d chips back and a blast (%s damage). Otherwise: FAILED."
+msgid "Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons und einen Knall (%s Schaden). Sonst: VERFEHLT."
+msgstr "A bet: a holo field (%s tiles radius, %s s) at the target or the silhouette. If %d enemies die in it, you get %d chips and a blast (%s damage). Otherwise: FAILED."
 
 msgid "VVX Spiegelkabinett"
 msgstr "VVX Mirror Maze"
@@ -2343,3 +2343,50 @@ msgstr "Three times %s: %s."
 
 msgid "Kombinationen"
 msgstr "Combinations"
+
+# ------------------------------------------------------------------ Paul: Gacha-Automat und Tränke (lexikon.gd)
+
+msgid "Jetons und Gacha-Automat"
+msgstr "Chips and Gacha Machine"
+
+msgid "Jetons einwerfen · Trank ziehen"
+msgstr "Insert chips · draw a potion"
+
+msgid "ab"
+msgstr "from"
+
+msgid "Quellen"
+msgstr "Sources"
+
+msgid "Verlust"
+msgstr "Loss"
+
+msgid "Automat"
+msgstr "Machine"
+
+msgid "Je %d Münztreffer ein Jeton, je Kill %d, dazu Kleiner Gewinn, Treffer des Goldregens und ein gewonnener Einsatz. Keine Obergrenze."
+msgstr "A chip per %d coin hits, %d per kill, plus Small Wins, Gold Rain hits and a won Wager. No cap."
+
+msgid "Fällst du, sind %d %% weg, jedes Leben, das die Basis verliert, kostet %d %% (abgerundet, mindestens 1)."
+msgstr "If you fall, %d %% are gone; every life the base loses costs %d %% (rounded down, at least 1)."
+
+msgid "Steht neben dem Lichtterminal. In der Bauphase öffnet [F] in der Nähe die Tafel: Einsatz in %d-er-Schritten oder alles, dann ziehen – so oft du willst."
+msgstr "Stands next to the Light Terminal. In the build phase, [F] nearby opens the panel: stake in steps of %d or everything, then draw – as often as you like."
+
+msgid "Stufe I ab %d Jetons, II ab %d, III ab %d, IV ab %d. Der Trank wirkt bis zum Ende der nächsten Welle; derselbe noch einmal: die höhere Stufe gilt, die Zeit beginnt neu. Verschiedene Tränke wirken zugleich, Fallen nimmt keinen."
+msgstr "Tier I from %d chips, II from %d, III from %d, IV from %d. The potion lasts until the end of the next wave; the same one again: the higher tier counts and the timer restarts. Different potions stack, falling removes none."
+
+msgid "Glückstrunk und Granatwerfer sind selten (je %d %%), ab Stufe III je %d %%."
+msgstr "Lucky Draught and Grenade Launcher are rare (%d %% each), from Tier III %d %% each."
+
+msgid "Trank · selten"
+msgstr "Potion · rare"
+
+msgid "Trank"
+msgstr "Potion"
+
+msgid "Chance"
+msgstr "Chance"
+
+msgid "Je Stufe"
+msgstr "Per tier"

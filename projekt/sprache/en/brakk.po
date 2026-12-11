@@ -2094,8 +2094,8 @@ msgstr "Spell: %s"
 msgid "Münze: %s"
 msgstr "Coin: %s"
 
-msgid "Jetons %d/%d"
-msgstr "Chips %d/%d"
+msgid "Jetons %d"
+msgstr "Chips %d"
 
 msgid "Würfe/s"
 msgstr "Toss/s"
@@ -2109,8 +2109,6 @@ msgstr "Press [Q] 3× first."
 msgid "%s noch nicht gelernt – %s mit halber Kraft."
 msgstr "%s not learned yet – %s at half power."
 
-msgid "Zu wenig Jetons – kurzer Goldregen."
-msgstr "Too few chips – short Gold Rain."
 
 msgid "JACKPOT"
 msgstr "JACKPOT"
@@ -2130,8 +2128,6 @@ msgstr "Gold Ammo +%d%%"
 msgid "Relais"
 msgstr "Relay"
 
-msgid "%s braucht %d Jetons."
-msgstr "%s needs %d chips."
 
 msgid "Kein Gegner am Fadenkreuz."
 msgstr "No enemy in the crosshair."
@@ -2234,8 +2230,8 @@ msgstr "CHIPS"
 msgid "Münztreffer bringen Jetons"
 msgstr "coin hits bring Chips"
 
-msgid "Jetons stehen unten links. Münztreffer und Kills füllen sie auf. Goldregen, Falschgeld, Schmiergeld und Einsatz kosten Jetons – reicht es nicht, sagt es dir [R], bevor du zielst."
-msgstr "Your Chips are shown bottom left. Coin hits and kills refill them. Gold Rain, Fake Cash, Bribe and Wager cost Chips – if you are short, [R] tells you before you aim."
+msgid "Jetons stehen unten links, ohne Obergrenze. Münztreffer, Kills, Kleiner Gewinn, Goldregen und ein gewonnener Einsatz füllen sie auf. Zauber kosten nichts.\n\nNeben dem Lichtterminal steht der Gacha-Automat: In der Bauphase öffnet [F] seine Tafel. Je mehr Jetons du einwirfst, desto stärker der Trank (Stufe I–IV); er wirkt bis zum Ende der nächsten Welle.\n\nFällst du, sind %d %% der Jetons weg, jedes Leben der Basis kostet %d %%."
+msgstr "Your Chips are shown bottom left, with no cap. Coin hits, kills, Small Wins, Gold Rain and a won Wager refill them. Spells cost nothing.\n\nNext to the Light Terminal stands the Gacha Machine: in the build phase, [F] opens its panel. The more Chips you insert, the stronger the potion (Tier I–IV); it lasts until the end of the next wave.\n\nIf you fall, you lose %d %% of your Chips; every life the base loses costs %d %%."
 
 msgid "BLINK UND SILHOUETTE"
 msgstr "BLINK AND SILHOUETTE"
@@ -2254,3 +2250,104 @@ msgstr "Paul tosses gold coins at the crosshair. Hits bring Chips.\n\nRocks and 
 
 msgid "Drei Elemente füllen die Slots. Der Zauber-Knopf öffnet das Zielen: die Vorschau zeigt, wo der Zauber wirkt. „Setzen“ zaubert dort, „Weglegen“ bricht ab – ohne Abklingzeit."
 msgstr "Three elements fill the slots. The spell button starts aiming: the preview shows where the spell lands. Place casts there, Put Away cancels – no cooldown."
+
+# ------------------------------------------------------------------ paul_gacha.gd, paul_traenke.gd (Gacha-Automat und Tränke)
+
+msgid "−%d Jetons"
+msgstr "−%d chips"
+
+msgid "[F] Gacha-Automat"
+msgstr "[F] Gacha Machine"
+
+msgid "Tempotrank"
+msgstr "Speed Potion"
+
+msgid "Weitentrank"
+msgstr "Range Potion"
+
+msgid "Kasinotrank"
+msgstr "Casino Potion"
+
+msgid "Krafttrank"
+msgstr "Power Potion"
+
+msgid "Sprinttrank"
+msgstr "Sprint Potion"
+
+msgid "Kühltrank"
+msgstr "Cooling Potion"
+
+msgid "Glückstrunk"
+msgstr "Lucky Draught"
+
+msgid "Granatwerfer"
+msgstr "Grenade Launcher"
+
+msgid "Wurftempo +%d %%"
+msgstr "Throw speed +%d %%"
+
+msgid "Zauberradius und Reichweite +%d %%"
+msgstr "Spell radius and range +%d %%"
+
+msgid "Jackpot und Kleiner Gewinn ×%s"
+msgstr "Jackpot and Small Win ×%s"
+
+msgid "Schaden von Münzen und Zaubern +%d %%"
+msgstr "Coin and spell damage +%d %%"
+
+msgid "Lauftempo +%d %%"
+msgstr "Move speed +%d %%"
+
+msgid "Abklingzeiten −%d %%"
+msgstr "Cooldowns −%d %%"
+
+msgid "Jeder Zauber kommt %d× irgendwo auf dem Feld wieder (%d %% Stärke)"
+msgstr "Every spell repeats %d× somewhere on the field (%d %% strength)"
+
+msgid "Linksklick wirft Granaten der Sonde 7: %d je Welle, Schaden ×%s"
+msgstr "Left click fires Sonde 7 grenades: %d per wave, damage ×%s"
+
+msgid "Glückstreffer!"
+msgstr "Lucky hit!"
+
+msgid "Granatwerfer leer – wieder Münzen."
+msgstr "Grenade launcher empty – back to coins."
+
+msgid "GACHA-AUTOMAT"
+msgstr "GACHA MACHINE"
+
+msgid "Jetons einwerfen, Trank ziehen – wirkt bis zum Ende der nächsten Welle"
+msgstr "Insert chips, draw a potion – lasts until the end of the next wave"
+
+msgid "Alles"
+msgstr "All"
+
+msgid "Stufe %s"
+msgstr "Tier %s"
+
+msgid "%s ab %d"
+msgstr "%s from %d"
+
+msgid "Ab Stufe III sind die seltenen Tränke häufiger."
+msgstr "From Tier III, the rare potions are more common."
+
+msgid "Ziehen (%d Jetons)"
+msgstr "Draw (%d chips)"
+
+msgid "Mindestens %d Jetons einwerfen."
+msgstr "Insert at least %d chips."
+
+msgid "Noch kein Trank aktiv."
+msgstr "No potion active yet."
+
+msgid "Aktiv bis zum Ende der nächsten Welle:"
+msgstr "Active until the end of the next wave:"
+
+msgid "Wirf Jetons ein und ziehe."
+msgstr "Insert chips and draw."
+
+msgid "am Automaten: Trank ziehen"
+msgstr "at the machine: draw a potion"
+
+msgid "Tränke %d"
+msgstr "Potions %d"

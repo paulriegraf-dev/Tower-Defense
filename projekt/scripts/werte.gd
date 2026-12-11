@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 112   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 113   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -1637,7 +1637,8 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ## Zeiten in Sekunden (Echtzeit). Schaden wächst mit der Stufe wie Brakks (BrakkFortschritt.schaden_faktor) und mit der
 ## Goldenen Munition (PAUL_GOLD_SCHRITT/-JE, beim Wellenstart). Alles Platzhalter, Paul stellt nach dem Spielen nach.
 ##   muenze: je Klick ein Wurf (kein Dauerfeuer); „los“ s nach dem Klick verlässt die Münze die Hand (Armschwung).
-##   jetons: +1 je „treffer_je“ Münztreffer, +„kill“ je eigenem Kill, höchstens „max“ (nicht das Budget).
+##   jetons: +1 je „treffer_je“ Münztreffer, +„kill“ je eigenem Kill, ohne Obergrenze (nicht das Budget). Verlust:
+##     „tod“ Anteil beim Fallen, „leben“ Anteil je Leben, das die Basis verliert (abgerundet, mindestens 1).
 ##   zauber: R braucht drei Elemente (Q Geld, X Chaos, V Zauber); „wirkt“ = Bild des Zauber-Streifens, bei dem er
 ##     wirkt; „halb“ = Stärke einer noch nicht gelernten Mischung; Jackpot der Walzen: Wiederholung „multi_pause“ s später.
 ##   gluecksbombe.stufen: [Name, Anteil, Schaden, Radius, Rückstoß in Feldern] – gewürfelt beim Platzen.
@@ -1657,9 +1658,9 @@ const SCHULTER_BILDER := {
 
 const PAUL_EGO := {
 	"muenze": {"schaden": 16.0, "takt": 0.45, "weite": 11.0, "tempo": 26.0, "wurf": 0.35, "los": 0.1, "radius": 0.36},
-	"jetons": {"max": 30, "treffer_je": 3, "kill": 2},
+	"jetons": {"treffer_je": 3, "kill": 2, "tod": 0.3, "leben": 0.1},
 	"zauber": {"cast": 0.9, "wirkt": 5, "abkling": 6.0, "halb": 0.5, "multi_pause": 0.6, "walzen_stehen": 1.5, "spannung": 0.45},
-	"goldregen": {"radius": 2.2, "weite": 9.0, "sek": 2.5, "sek_ohne": 1.2, "schaden": 12.0, "takt": 0.25, "kosten": 3, "jeton_jeder": 4},
+	"goldregen": {"radius": 2.2, "weite": 9.0, "sek": 2.5, "schaden": 12.0, "takt": 0.25, "jeton_jeder": 4},
 	"gluecksbombe": {"tempo": 3.0, "sek": 1.2, "stufen": [
 		["Rohrkrepierer", 0.2, 25.0, 0.8, 0.0], ["Volltreffer", 0.6, 80.0, 1.6, 0.0], ["Riesenknall", 0.2, 180.0, 2.6, 1.2]]},
 	"bannkreis": {"radius": 2.0, "weite": 9.0, "sek": 5.0, "tempo": 0.6, "mark_sek": 1.0},
@@ -1669,15 +1670,37 @@ const PAUL_EGO := {
 	"silhouette": {"radius": 0.8, "relais_weite": 4.0, "echo": 0.6, "band_schaden": 10.0, "band_takt": 0.5, "band_mark": 0.8,
 		"band_max": 9.0, "band_breite": 0.4, "flackern": 2.0},
 	"kleiner_gewinn": {"jetons": 2, "staerke": 1.25},
-	"falschgeld": {"tempo": 4.5, "sek": 1.2, "liegt": 4.0, "leben": 400.0, "knall": 60.0, "knall_radius": 1.8, "kosten": 2},
-	"schmiergeld": {"radius": 2.2, "weite": 9.0, "sek": 3.0, "drift": 0.4, "kosten": 2},
+	"falschgeld": {"tempo": 4.5, "sek": 1.2, "liegt": 4.0, "leben": 400.0, "knall": 60.0, "knall_radius": 1.8},
+	"schmiergeld": {"radius": 2.2, "weite": 9.0, "sek": 3.0, "drift": 0.4},
 	"inflation": {"spruenge": 3, "je_jetons": 5, "max": 7, "schaden": 35.0, "weite": 2.5, "ziel_weite": 9.0},
 	"zaubertrick": {"abkling": 3.0, "weite": 6.0, "riss_sek": 1.5, "schaden": 25.0, "rueck": 0.8, "breite": 0.5},
-	"einsatz": {"kosten": 5, "radius": 2.5, "weite": 9.0, "sek": 6.0, "kills": 4, "lohn": 12, "schaden": 90.0, "rueck": 1.0},
+	"einsatz": {"radius": 2.5, "weite": 9.0, "sek": 6.0, "kills": 4, "lohn": 8, "schaden": 90.0, "rueck": 1.0},
 	"spiegel": {"sek": 6.0, "abstand": 2.0},
 	"jackpot": {"walzen": 1.2, "takt": 0.4, "regen_radius": 1.2, "regen_sek": 1.2, "bombe": 50.0, "kreis_radius": 1.2,
 		"kreis_sek": 2.5, "ringe_sek": 2.0, "ringe_radius": 3.0},
 	"kontakt": {"abstand": 0.6, "dash_tempo": 2.0, "dash_weite": 4.0, "blink_staerke": 0.7},
+	# Gacha-Automat an der Basis (PaulGacha): Einsatz in Schritten von „schritt“, ab „stufen“[i] Jetons Stufe i+1 (I–IV);
+	# „nah“: so viele Felder darf Paul entfernt stehen, „versatz“: Felder vom Lichtterminal (Basismitte), „uebung“:
+	# so viele Jetons hat Paul im Übungsgelände.
+	"gacha": {"schritt": 5, "stufen": [5, 15, 30, 60], "nah": 2.0, "versatz": 1.5, "uebung": 40},
+	# Tränke aus dem Automaten (PaulTraenke): wirken bis zum Ende der nächsten Welle. Reihenfolge = Felder in
+	# traenke.png. „gewicht“: Ziehchance in %, ab Stufe III gelten für die seltenen „selten_ab3“ (Rest anteilig).
+	# Werte je Stufe I–IV: tempo/weite/kraft/sprint +Anteil, kasino ×Chance (Jackpot höchstens „jackpot_max“),
+	# kuehl −Anteil der Abklingzeiten, glueck: Wiederholungen „wdh“ mit „staerke“ nach „verz“ s, granate: Magazin je
+	# Welle und Schadensfaktor (Werte und Granate wie Sonde 7s Luftschlag).
+	"traenke": {
+		"reihe": ["tempo", "weite", "kasino", "kraft", "sprint", "kuehl", "glueck", "granate"],
+		"gewicht": [15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 5.0, 5.0],
+		"selten": ["glueck", "granate"], "selten_ab3": 8.0,
+		"tempo": [0.15, 0.25, 0.35, 0.5],
+		"weite": [0.15, 0.25, 0.4, 0.6],
+		"kasino": [1.5, 2.0, 2.5, 3.0], "jackpot_max": 0.5,
+		"kraft": [0.15, 0.25, 0.4, 0.6],
+		"sprint": [0.1, 0.15, 0.22, 0.3],
+		"kuehl": [0.1, 0.18, 0.26, 0.35],
+		"glueck": {"wdh": [1, 1, 2, 3], "staerke": 0.6, "verz": [0.8, 2.0]},
+		"granate": {"magazin": [6, 8, 10, 12], "schaden": [1.0, 1.15, 1.3, 1.5]},
+	},
 }
 
 

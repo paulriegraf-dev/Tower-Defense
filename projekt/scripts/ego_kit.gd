@@ -247,6 +247,11 @@ func neue_runde() -> void:
 	pass
 
 
+## Die Basis hat `n` Leben verloren (main.gd gegner_am_ziel).
+func leben_verloren(_n: int) -> void:
+	pass
+
+
 func beenden() -> void:
 	pass
 

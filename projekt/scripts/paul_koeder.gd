@@ -49,7 +49,7 @@ func einrichten(p_kit: EgoPaul, wo: Vector2, sek: float, staerke: float) -> void
 	leben = max_leben
 	rest = sek
 	_knall_schaden = float(d["knall"]) * staerke
-	_knall_radius = float(d["knall_radius"]) * Werte.ZELLE
+	_knall_radius = float(d["knall_radius"]) * Werte.ZELLE * p_kit.trank_faktor("weite")
 	zustand = Zustand.BODEN
 	daten = {"reichweite": 0.0, "leben": max_leben, "schaden": 0.0}
 	position = wo

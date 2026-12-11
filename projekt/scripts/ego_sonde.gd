@@ -1122,38 +1122,9 @@ func _schiesse_geschoss(art: String, p: Vector3, v: Vector3, radius: float, farb
 ## Kern und ein Leuchtband in der Ringfarbe, dreht sich im Flug um die Längsachse und zeigt in Flugrichtung;
 ## dahinter eine doppelte Leuchtspur und ab und zu ein Funke.
 func _schiesse_granate(p: Vector3, v: Vector3, farbe: Color) -> void:
-	var wurzel := Node3D.new()
-	var dreh := Node3D.new()
-	wurzel.add_child(dreh)
-	var huelle := MeshInstance3D.new()
-	var zyl := CylinderMesh.new()
-	zyl.top_radius = 0.065
-	zyl.bottom_radius = 0.085
-	zyl.height = 0.22
-	zyl.radial_segments = 6   # eckig wie die Trommelzellen
-	huelle.mesh = zyl
-	huelle.material_override = ego._leucht(Color("2a2238"), 1.0, 0.0)
-	huelle.rotation_degrees = Vector3(90.0, 0.0, 0.0)   # Zylinderachse (Y) in Flugrichtung (-Z)
-	dreh.add_child(huelle)
-	var kern := MeshInstance3D.new()
-	var kugel := SphereMesh.new()
-	kugel.radius = 0.06
-	kugel.height = 0.12
-	kern.mesh = kugel
-	kern.material_override = ego._leucht(farbe.lightened(0.5), 1.0, 4.0)
-	kern.position = Vector3(0, 0, -0.12)   # Spitze vorn
-	dreh.add_child(kern)
-	var band := MeshInstance3D.new()
-	var tor := TorusMesh.new()
-	tor.inner_radius = 0.08
-	tor.outer_radius = 0.1
-	tor.rings = 8
-	tor.ring_segments = 6
-	band.mesh = tor
-	band.material_override = ego._leucht(farbe, 0.95, 3.0)
-	band.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	band.position = Vector3(0, 0, 0.03)
-	dreh.add_child(band)
+	var teile := Granate.koerper(ego, farbe)
+	var wurzel: Node3D = teile[0]
+	var dreh: Node3D = teile[1]
 	ego.hd.add_child(wurzel)
 	wurzel.position = p
 	_geschosse.append({"p": p, "v": v, "art": "granate", "knoten": wurzel, "dreh": dreh, "weg": 0.0, "farbe": farbe, "funke": 0.0})
@@ -1183,14 +1154,7 @@ func _geschosse_weiter(dt: float) -> void:
 				break
 			gs["p"] = neu
 		if str(gs["art"]) == "granate" and HeldWaffenbild.da("luftschlag"):
-			# Leuchtspur hinter der Granate (kurze Stücke, die verblassen); 8.12.: doppelt (Saum + heller Kern)
-			ego.fx.strahl(gs.get("spur", gs["p"]), gs["p"], gs["farbe"], 0.07, 0.35)
-			ego.fx.strahl(gs.get("spur", gs["p"]), gs["p"], Color.WHITE.lerp(gs["farbe"], 0.3), 0.025, 0.18)
-			gs["spur"] = gs["p"]
-			gs["funke"] = float(gs.get("funke", 0.0)) + dt
-			if float(gs["funke"]) > 0.07:
-				gs["funke"] = 0.0
-				ego.fx._einschlag(gs["p"], gs["farbe"], 0.45)
+			Granate.spur(ego, gs, dt)   # Leuchtspur hinter der Granate (doppelt: Saum + heller Kern)
 		(gs["knoten"] as Node3D).position = gs["p"]
 		if gs.has("dreh"):
 			var vv: Vector3 = gs["v"]

@@ -2,6 +2,7 @@ class_name EgoPaul
 extends EgoKit
 ## Kit von Paul im Brakk-Modus – gespielt von hinten (ego.schulter, Third-Person; [F9] schaltet um).
 ##   Linke Maustaste   Münzwurf: Goldmünze im Takt zum Fadenkreuz, trägt den aktiven Ring. Treffer bringen Jetons.
+##                     Mit dem Granatwerfer-Trank wirft sie stattdessen Granaten wie Sonde 7s Luftschlag.
 ##   Rechts halten     Dash: lädt bis 0,8 s, dann 2–5 Felder vorwärts. Wer auf der Linie steht, nimmt Schaden und wird
 ##                     markiert; die Spur wirkt 2 s mit dem Effekt des aktiven Rings (ab Stufe 4).
 ##   [Q] [X] [V]       Elemente in drei Slots, [R] zaubert (PaulZauber): Goldregen, Glücksbombe, Bannkreis; dabei
@@ -11,6 +12,8 @@ extends EgoKit
 ##   [R] zielt          Zielmodus mit Vorschau; Linksklick oder [R] zaubert dort, Rechtsklick oder Esc bricht ab.
 ##   Leertaste         in der Luft Münzsprung (ab Stufe 5) statt Lichtplattform – reicht gerade auf die Wallkrone.
 ## Goldene Munition wie im Normalspiel: zum Wellenstart mehr Schaden und Tempo je nach Konto.
+## Jetons (ohne Obergrenze) füttern den Gacha-Automaten an der Basis (PaulGacha), der Tränke gibt (PaulTraenke);
+## Fallen kostet einen Teil, jedes Leben, das die Basis verliert, auch.
 ## Schüsse, Zauber und Lichtgesten beginnen an Pauls rechter Hand.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -33,6 +36,12 @@ var zauber: PaulZauber
 var vorschau: PaulVorschau        # Zielvorschau am Boden und Zaubername
 var haende: PaulHaende            # Hände in der Ego-Sicht
 var jetons := 0
+var traenke: PaulTraenke          # Tränke aus dem Automaten (wirken bis zum Ende der nächsten Welle)
+var gacha: PaulGacha              # Gacha-Automat an der Basis
+var _verlust_ms := -100000        # Jetons verloren: Einblendung „−n Jetons“
+var _verlust_n := 0
+var _rueck_stark := false         # Granatwerfer: schwerer Rückstoß der Wurfbewegung
+var _uebung := false              # Übungsgelände: Startjetons gegeben
 var gold_faktor := 1.0            # Goldene Munition dieser Welle
 var silhouetten: Array[PaulSilhouette] = []   # die erste ist die echte (Blink), weitere aus dem Spiegelkabinett
 var illusion := false             # Schaden gerade über eine Silhouette (Relais, Echo, Band) – Kennzahl „Illusionist“
@@ -75,6 +84,8 @@ func _init(p_ego: EgoModus) -> void:
 	zauber = PaulZauber.new(self)
 	vorschau = PaulVorschau.new(self)
 	haende = PaulHaende.new(self)
+	traenke = PaulTraenke.new(self)
+	gacha = PaulGacha.new(self)
 	if ego.schulter != null:
 		ego.schulter.setze(true)   # Paul spielt man von hinten
 	gold_faktor = gold_vorschau()
@@ -106,11 +117,31 @@ func zaehle(was: String) -> void:
 
 
 func jeton(n: int) -> void:
-	var neu := clampi(jetons + n, 0, int(w("jetons")["max"]))
+	var neu := maxi(0, jetons + n)
 	if neu > jetons:
 		_jeton_ms = Time.get_ticks_msec()
 		f().zaehler["jetons_gesamt"] = int(f().zaehler.get("jetons_gesamt", 0)) + neu - jetons
 	jetons = neu
+
+
+## Jetons verlieren: `anteil` des Vorrats, abgerundet, mindestens 1 (wenn Paul welche hat). Einblendung am Zähler.
+func jeton_verlust(anteil: float) -> void:
+	if jetons <= 0:
+		return
+	var n := clampi(floori(float(jetons) * anteil), 1, jetons)
+	jetons -= n
+	_verlust_n = n
+	_verlust_ms = Time.get_ticks_msec()
+
+
+## Die Basis verliert `n` Leben: je Leben „leben“ Anteil der Jetons.
+func leben_verloren(n: int) -> void:
+	jeton_verlust(float(w("jetons")["leben"]) * n)
+
+
+## Wirkung der Tränke als Faktor (PaulTraenke.faktor): tempo, weite, kasino, kraft, sprint, kuehl.
+func trank_faktor(art: String) -> float:
+	return traenke.faktor(art) if traenke != null else 1.0
 
 
 ## Goldene Munition, wie sie mit dem jetzigen Konto zum Wellenstart wäre.
@@ -176,7 +207,11 @@ func weiter(echt: float, frei: bool) -> void:
 		neue_runde()   # Wellenstart (EgoKit.neue_runde ruft sonst niemand)
 	elif ph != 1 and _phase == 1:
 		zauber.misch.runde_ende()   # Köder und Schmiergeld nicht in die Bauphase mitnehmen
+		traenke.runde_ende()        # Tränke, die diese Welle gewirkt haben, sind aufgebraucht
 	_phase = ph
+	if not _uebung and ego.spiel.tutorial is BrakkTutorial:
+		_uebung = true
+		jetons = maxi(jetons, int(w("gacha")["uebung"]))
 	if ph != 1:
 		gold_faktor = gold_vorschau()
 	_takt -= echt
@@ -193,7 +228,9 @@ func weiter(echt: float, frei: bool) -> void:
 		_wurf_los -= echt
 		if _wurf_los < 0.0:
 			_wirf()
-	if frei and _links and _takt <= 0.0 and not zauber.zaubert() and _dash < 0.0 and _wurf_los < 0.0:
+	traenke.weiter(echt, frei and _dash < 0.0 and _wurf_los < 0.0, _links)
+	gacha.weiter(echt)
+	if frei and _links and _takt <= 0.0 and not zauber.zaubert() and _dash < 0.0 and _wurf_los < 0.0 and not traenke.granatwerfer():
 		_takt = takt_sek()
 		_wurf_los = float(w("muenze")["los"])   # Ausholen, dann fliegt die Münze
 		haende.wurf()
@@ -211,14 +248,17 @@ func weiter(echt: float, frei: bool) -> void:
 	glut_weiter(echt)
 
 
-## Wellenstart: Goldene Munition aus dem Konto.
+## Wellenstart: Goldene Munition aus dem Konto; die Tränke wirken in dieser Welle.
 func neue_runde() -> void:
+	traenke.runde_start()
 	gold_faktor = gold_vorschau()
 	if gold_faktor > 1.005:
 		ego.spiel.melde(tr("Goldene Munition: +%d %% Schaden diese Welle.") % roundi((gold_faktor - 1.0) * 100.0), 4.0, "geld")
 
 
+## Fallen kostet „tod“ Anteil der Jetons; Tränke bleiben.
 func gefallen() -> void:
+	jeton_verlust(float(w("jetons")["tod"]))
 	_links = false
 	zielt = false
 	_wurf_los = -1.0
@@ -230,6 +270,8 @@ func gefallen() -> void:
 func beenden() -> void:
 	zielt = false
 	zauber.beenden()
+	traenke.beenden()
+	gacha.beenden()
 	for m: Dictionary in _muenzen:
 		if is_instance_valid(m["knoten"]):
 			(m["knoten"] as Node).queue_free()
@@ -267,8 +309,7 @@ func r_taste() -> void:
 	klang("ui-klick-neu", "ui-klick", -8.0)
 
 
-## Linksklick oder [R] im Zielmodus: am gezeigten Ort zaubern. Klappt es nicht (z. B. fehlen nach einem Slotwechsel
-## Jetons), bleibt der Zielmodus offen.
+## Linksklick oder [R] im Zielmodus: am gezeigten Ort zaubern. Klappt es nicht, bleibt der Zielmodus offen.
 func zauber_setzen() -> void:
 	var fest := {"p": ego.ziel_welt(true), "fuss": ego._fuss2d(), "kam": ego.hd.kamera.global_position, "blick": ego._schuss_blick()}
 	if zauber.zaubern(fest):
@@ -316,14 +357,24 @@ func _wurf_weiter(dt: float) -> void:
 	var dip := 0.0
 	if _rueck_t >= 0.0:
 		_rueck_t += dt
-		dip = roundf(RUECK_PX * (1.0 - _rueck_t / RUECK_SEK)) if _rueck_t < RUECK_SEK else 0.0
-		if _rueck_t >= RUECK_SEK:
+		var dauer := RUECK_SEK * (2.0 if _rueck_stark else 1.0)   # Granatwerfer: tiefer und länger
+		dip = roundf(RUECK_PX * (3.0 if _rueck_stark else 1.0) * (1.0 - _rueck_t / dauer)) if _rueck_t < dauer else 0.0
+		if _rueck_t >= dauer:
 			_rueck_t = -1.0
+			_rueck_stark = false
 	if s.an and s._bild != null:
 		s._bild.offset = Vector2(0.0, s.mass().y - dip)   # Rückstoß: kurz 1–2 Bildpunkte tiefer
 
 
 # ------------------------------------------------------------------ Hand und Ziel
+
+## Granatwerfer: Wurfbewegung mit schwerem Rückstoß (PaulTraenke wirft die Granate).
+func granate_geworfen() -> void:
+	_wurf_bewegung()
+	_rueck_stark = true
+	ego._kick += 0.06
+	ego._trauma = minf(1.0, ego._trauma + 0.08)
+
 
 ## Pauls rechte Hand in 3D (in der Ego-Sicht: die Münze an der Fingerspitze im Bild, sonst unten rechts vor der Kamera).
 func hand3d() -> Vector3:
@@ -420,11 +471,11 @@ func wirk_blitz(farbe: Color) -> void:
 ## Sekunden zwischen zwei Würfen (Taktring kürzt, Wirbelring läuft an, Goldene Munition beschleunigt).
 func takt_sek() -> float:
 	var anlauf := lerpf(1.0, float(ring_wert(ring(), "anlauf", 1.0)), clampf(_feuer_s / 2.0, 0.0, 1.0))
-	return float(w("muenze")["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf / gold_faktor
+	return float(w("muenze")["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf / gold_faktor / trank_faktor("tempo")
 
 
 func muenz_schaden() -> float:
-	return float(w("muenze")["schaden"]) * f().schaden_faktor() * float(ring_wert(ring(), "schaden", 1.0)) * gold_faktor
+	return float(w("muenze")["schaden"]) * f().schaden_faktor() * float(ring_wert(ring(), "schaden", 1.0)) * gold_faktor * trank_faktor("kraft")
 
 
 ## Goldmünze als drehendes Bild (muenze_4.png: 4 Bilder), ohne Datei aus Code.
@@ -538,7 +589,7 @@ func blink() -> void:
 	if gegangen < Werte.ZELLE * 0.3:
 		Ton.spiele(ego.spiel, "ui-klick", -10.0)
 		return
-	_blink_rest = float(d["abkling"])
+	_blink_rest = float(d["abkling"]) * trank_faktor("kuehl")
 	ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, float(d["unverwundbar"]))
 	var sil := silhouette_setzen(start, float(d["silhouette_sek"]))
 	zauber.kontakt_blink(start2d, ego._fuss2d(), sil)
@@ -710,7 +761,7 @@ func _dash_start() -> void:
 	_dash_weite = lerpf(float(d["min"]), float(d["max"]), k) * Werte.ZELLE
 	_dash_weg = 0.0
 	_dash = 0.0
-	_dash_rest = float(d["abkling"])
+	_dash_rest = float(d["abkling"]) * trank_faktor("kuehl")
 	_dash_schon = {}
 	_dash_nr += 1
 	ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, float(d["dauer"]) + 0.05)
@@ -821,13 +872,23 @@ func _muenzsprung() -> void:
 # ------------------------------------------------------------------ Oberfläche
 
 func male_waffen(g: Vector2, wpx: float) -> void:
+	if traenke.granatwerfer() and not zauber.zaubert():
+		traenke.male_werfer(g, wpx)   # Sondes Granatwerfer statt der Münzhand
+		return
 	haende.male(ego._bild, g, wpx)
 
 
 func tempo_faktor() -> float:
 	if zauber.zaubert():
-		return 0.6
-	return 0.75 if _dash_laden >= 0.0 else 1.0
+		return 0.6 * trank_faktor("sprint")
+	return (0.75 if _dash_laden >= 0.0 else 1.0) * trank_faktor("sprint")
+
+
+## Hinweis unter dem Fadenkreuz: am Automaten „[F] Gacha-Automat“ (näher als das Lichtterminal).
+func hinweis() -> String:
+	if gacha.vor_terminal() and (ego._terminal == null or not ego._terminal.visible):
+		return ego._t(tr("[F] Gacha-Automat"))
+	return ""
 
 
 func leiste_tasten() -> Array:
@@ -837,11 +898,13 @@ func leiste_tasten() -> Array:
 func leiste_info(was: String) -> Array:
 	match was:
 		"muenze":
+			if traenke.granatwerfer():
+				return [0.0, "%d" % traenke.magazin, _links]
 			return [clampf(_takt / maxf(0.01, takt_sek()), 0.0, 1.0), "", _links]
 		"dash":
 			if _dash_laden >= 0.0:
 				return [0.0, "%d %%" % roundi(100.0 * _dash_laden / float(w("dash")["laden"])), true]
-			return [_dash_rest / float(w("dash")["abkling"]), "", _dash >= 0.0]
+			return [_dash_rest / (float(w("dash")["abkling"]) * trank_faktor("kuehl")), "", _dash >= 0.0]
 		"elem_q", "elem_x", "elem_v":
 			var n := zauber.slots.count(was.substr(5).to_upper())
 			return [0.0, "×%d" % n if n > 0 else "", false]
@@ -850,7 +913,7 @@ func leiste_info(was: String) -> Array:
 				return [0.0, tr("zielen"), true]
 			return [zauber.abkling / maxf(0.01, zauber.abkling_voll), vorschau.spell_name(), zauber.zaubert()]
 		"blink":
-			return [_blink_rest / float(w("blink")["abkling"]), "", false]
+			return [_blink_rest / (float(w("blink")["abkling"]) * trank_faktor("kuehl")), "", false]
 	return [0.0, "", false]
 
 
@@ -891,7 +954,7 @@ static func male_glyphe(ci: CanvasItem, art: String, mitte: Vector2, px: float, 
 				ci.draw_rect(Rect2(o + Vector2(x, y) * px, Vector2(px, px)), farbe if z[x] == "#" else farbe.darkened(0.4))
 
 
-## Jetons unten links neben dem Werte-Fenster, über [R] die drei Slots, rechts die Ringe.
+## Jetons unten links neben dem Werte-Fenster (rechts daneben die Tränke), über [R] die drei Slots, rechts die Ringe.
 func male_leisten(g: Vector2) -> void:
 	var bild := ego._bild
 	var s := 46.0
@@ -928,6 +991,10 @@ func male_leisten(g: Vector2) -> void:
 		else:
 			bild.draw_circle(m, gr / 2.0, FARBE)
 		Stil.schreibe(bild, Vector2(o.x + 34.0, m.y), "%d" % jetons, 18, FARBE.lightened(0.4 * pop))
+		var k := float(Time.get_ticks_msec() - _verlust_ms) / 1200.0
+		if k < 1.0:   # verlorene Jetons: rot, fällt nach unten und verblasst
+			Stil.schreibe(bild, Vector2(o.x + 34.0, o.y - 12.0 + 26.0 * k * k), tr("−%d Jetons") % _verlust_n, 16, Color(1.0, 0.35, 0.3, 1.0 - k))
+		traenke.male_leiste(bild, o + Vector2(84.0, 0.0))
 	ego.ringwerk._ringleiste(g)
 
 
@@ -984,8 +1051,10 @@ func werte_zeilen() -> Dictionary:
 	var zusatz: Array = [
 		[tr("Münze: %s") % (EgoModus.ring_kurz(ring()) if ring() != "" else tr("ohne Ring")), ring_farbe()],
 		[zt, PaulZauber.FARBE[dom] if dom != "" else Stil.TEXT_BLASS],
-		[tr("Jetons %d/%d") % [jetons, int(w("jetons")["max"])], FARBE],
+		[tr("Jetons %d") % jetons, FARBE],
 	]
+	if not traenke.aktiv.is_empty():   # Wirkung je Trank steht in der Tafel des Automaten
+		zusatz.append([tr("Tränke %d") % traenke.aktiv.size(), GOLD])
 	if gold_faktor > 1.005:
 		zusatz.append([tr("Goldmunition +%d %%") % roundi((gold_faktor - 1.0) * 100.0), GOLD])
 	return {"zeilen": [

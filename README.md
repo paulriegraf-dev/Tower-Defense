@@ -82,6 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Paul: Zauber kosten keine Jetons mehr; Jetons füttern einen Gacha-Automaten an der Basis mit acht Tränken bis zum Ende der nächsten Welle
 - Sonde 7 und Irrtürmer auch über die Schulter spielbar, ruhigere Schussanimationen; Paul: R zielt erst, Symbole, Spielautomat mit Zaubersymbolen, eigene Kapitel im Übungsgelände
 - Perspektive je Held (Ego oder Schulter, [F9] oder Pausenmenü); Brakk spielbar über die Schulter; Paul mit Zielvorschau, Zaubername und Händen in der Ego-Sicht
 - Paul im Brakk-Modus: Schulteransicht, Münzwurf, drei Elemente und zehn Zauber, Spielautomaten-Walzen, Blink mit Silhouette

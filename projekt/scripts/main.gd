@@ -4549,6 +4549,7 @@ func gegner_am_ziel(g: Gegner) -> void:
 	g.queue_free()
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # für die Niederlage-Tafel
 	leben -= 1
+	if ego != null and ego.kit != null: ego.kit.leben_verloren(1)
 	if g.boss:
 		leben = leben + 1 - Werte.PHANTOM_BOSS_LEBEN if phantom_modus != "" else 0   # Elitewellen: Partie verloren; Phantom: 10 Leben statt 1
 		elitewellen.boss = null

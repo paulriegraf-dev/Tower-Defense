@@ -19,7 +19,6 @@ const SPELL_NAME := {"goldregen": "Goldregen", "gluecksbombe": "Glücksbombe", "
 	"falschgeld": "Falschgeld", "schmiergeld": "Schmiergeld", "inflation": "Inflation", "zaubertrick": "Zaubertrick",
 	"einsatz": "Einsatz", "spiegel": "Spiegelkabinett", "jackpot": "Jackpot"}
 const FLAECHE := ["goldregen", "bannkreis", "schmiergeld"]   # Echo an jeder Silhouette, Relais am Zielpunkt
-const BEZAHLT := ["falschgeld", "schmiergeld", "einsatz"]    # ohne genug Jetons nicht wirkbar
 const GESCHOSSE := ["bombe", "falschgeld"]                   # Kontakt: Dash stößt sie an, Blink kopiert sie
 const GOLD := Color("ffd66b")
 const FX := "res://assets/neu/ego/paul/fx/"
@@ -40,7 +39,6 @@ var _spell := ""
 var _halb := false
 var _element := "Q"               # Element des laufenden Zaubers (Farbe, Walzen)
 var _bonus := 1.0                 # Kleiner Gewinn: stärker
-var _voll := true                 # Jetons bezahlt (Goldregen ohne: kurz)
 var _wieder: Array = []           # [Rest-Sekunden, Zauber, halb, Bonus] – Wiederholungen nach einem Jackpot
 var _walzen_t := -1.0             # läuft: Sekunden seit Beginn der Walzen
 var _walzen_dauer := 0.9          # bis die dritte Walze steht
@@ -126,16 +124,12 @@ func dominant() -> String:
 	return beste
 
 
-## Warum [R] gerade nicht geht ("" = es geht): fehlende Elemente, Abklingzeit, Jetons.
+## Warum [R] gerade nicht geht ("" = es geht): fehlende Elemente, Abklingzeit.
 func warum_nicht() -> String:
 	if slots.size() < 3:
 		return tr("Noch ein Element.") if slots.size() == 2 else tr("Noch %d Elemente.") % (3 - slots.size())
 	if abkling > 0.0:
 		return tr("Abklingzeit %d s") % ceili(abkling)
-	var spell := spell_jetzt()
-	var kosten := int(w(spell).get("kosten", 0))
-	if BEZAHLT.has(spell) and kit.jetons < kosten:
-		return tr("%s braucht %d Jetons.") % [tr(str(SPELL_NAME[spell])), kosten]
 	return ""
 
 
@@ -157,22 +151,12 @@ func zaubern(fest: Dictionary = {}) -> bool:
 	if _halb:
 		_spell = str(SPELL[dom])
 		ego.spiel.melde(tr("%s noch nicht gelernt – %s mit halber Kraft.") % [kombi(), tr(str(SPELL_NAME[_spell]))], 1.8)
-	var kosten := int(w(_spell).get("kosten", 0))
-	if BEZAHLT.has(_spell) and kit.jetons < kosten:
-		ego.spiel.melde(tr("%s braucht %d Jetons.") % [tr(str(SPELL_NAME[_spell])), kosten], 1.6)
-		Ton.spiele(ego.spiel, "ui-klick", -10.0)
-		return false
-	_voll = kit.jetons >= kosten
-	if _voll:
-		kit.jetons -= kosten
-	elif _spell == "goldregen":
-		ego.spiel.melde(tr("Zu wenig Jetons – kurzer Goldregen."), 1.2)
 	ziel_fest = fest
 	_element = dom
 	_cast_dauer = float(d["cast"])
 	_cast = 0.0
 	_gewirkt = false
-	abkling_voll = float(w(_spell).get("abkling", d["abkling"])) / kit.gold_faktor
+	abkling_voll = float(w(_spell).get("abkling", d["abkling"])) / kit.gold_faktor * kit.trank_faktor("kuehl")
 	abkling = abkling_voll
 	_qvx = _spell == "jackpot"
 	_walzen = rolle_walzen(dom, rein)
@@ -218,6 +202,7 @@ func _wirkt_t() -> float:
 
 ## Wo die drei Walzen stehen bleiben: jede zeigt mit Wahrscheinlichkeit p das Element des Zaubers (sonst eins der
 ## beiden anderen) – p = 1/3 gibt einen Jackpot in 27 Würfen, reine Kombination p = ³√(1/9) gibt einen in 9.
+## Kasinotrank: Jackpot- und Kleiner-Gewinn-Chance mal Faktor (Jackpot höchstens „jackpot_max“), danach die Walzen.
 func rolle_walzen(dom: String, rein: bool) -> Array[String]:
 	var p := pow(1.0 / 9.0, 1.0 / 3.0) if rein else 1.0 / 3.0
 	var andere: Array[String] = []
@@ -225,6 +210,20 @@ func rolle_walzen(dom: String, rein: bool) -> Array[String]:
 		if e != dom:
 			andere.append(e)
 	var aus: Array[String] = []
+	var k := kit.trank_faktor("kasino")
+	if k > 1.0:
+		var jp := minf(float(kit.traenke.w()["jackpot_max"]), pow(p, 3.0) * k)
+		var kl := minf(1.0 - jp, 3.0 * p * p * (1.0 - p) * k)
+		var x := rng.randf()
+		var soll := 3 if x < jp else (2 if x < jp + kl else rng.randi_range(0, 1))
+		for i in 3:
+			aus.append(dom if i < soll else andere[rng.randi_range(0, 1)])
+		for i in range(2, 0, -1):   # mischen: wo die Treffer stehen, ist Zufall
+			var j := rng.randi_range(0, i)
+			var t := aus[i]
+			aus[i] = aus[j]
+			aus[j] = t
+		return aus
 	for i in 3:
 		aus.append(dom if rng.randf() < p else andere[rng.randi_range(0, 1)])
 	return aus
@@ -239,6 +238,7 @@ func weiter(dt: float) -> void:
 		if not _gewirkt and _cast >= _wirkt_t():
 			_gewirkt = true
 			wirke(_spell, _halb, _bonus)
+			kit.traenke.glueck_planen(_spell, _halb, _bonus)
 		if _cast >= _cast_dauer:
 			_cast = -1.0
 	if _walzen_t >= 0.0:
@@ -296,10 +296,10 @@ func wirke(spell: String, halb: bool, bonus: float = 1.0, sil: PaulSilhouette = 
 ## Wirkort: Ziel am Fadenkreuz (Boden, höchstens „weite“ Felder), Richtung, Herkunft. An einer Silhouette wirkt ein
 ## Flächenzauber auf ihr, ein Geschoss fliegt von ihr zum Fadenkreuz.
 func _ort(spell: String, halb: bool, bonus: float, sil: PaulSilhouette = null) -> Dictionary:
-	var weite := float(w(spell).get("weite", 9.0)) if Werte.PAUL_EGO.has(spell) else 9.0
+	var weite := (float(w(spell).get("weite", 9.0)) if Werte.PAUL_EGO.has(spell) else 9.0) * kit.trank_faktor("weite")
 	var ziel := kit.ziel_boden(weite)
 	var o := {"spell": spell, "halb": halb, "staerke": _staerke(halb) * bonus, "von": ego._fuss2d(), "ziel": ziel,
-		"r": kit.ziel_richtung2d(), "echo": false, "illusion": false, "voll": _voll, "sil": sil}
+		"r": kit.ziel_richtung2d(), "echo": false, "illusion": false, "sil": sil}
 	if sil != null:
 		o["von"] = sil.fuss2d
 		o["illusion"] = true
@@ -314,7 +314,7 @@ func _ort(spell: String, halb: bool, bonus: float, sil: PaulSilhouette = null) -
 
 func _wirke_ort(o: Dictionary) -> void:
 	var spell := str(o["spell"])
-	if FLAECHE.has(spell) and o["sil"] == null and not bool(o["echo"]):
+	if FLAECHE.has(spell) and o["sil"] == null and not bool(o["echo"]) and not o.has("glueck"):
 		var s := kit.silhouette_bei(o["ziel"])
 		if s != null:
 			# Relais: der Zielpunkt liegt auf der Silhouette – von ihr aus weiter in Blickrichtung
@@ -334,7 +334,7 @@ func _wirke_ort(o: Dictionary) -> void:
 			_bannkreis(o)
 		_:
 			misch.wirke(o)
-	if FLAECHE.has(spell) and not bool(o["echo"]):
+	if FLAECHE.has(spell) and not bool(o["echo"]) and not o.has("glueck"):
 		for s: PaulSilhouette in kit.silhouetten:
 			if not s.sichtbar() or s.fuss2d.distance_to(o["ziel"]) < float(w("silhouette")["radius"]) * Werte.ZELLE:
 				continue
@@ -438,7 +438,7 @@ func _element_von(spell: String) -> String:
 
 ## Faktor auf den Schaden eines Zaubers (Heldenstufe, Goldene Munition, halbe Kraft).
 func _staerke(halb: bool) -> float:
-	return kit.f().schaden_faktor() * kit.gold_faktor * (float(w("zauber")["halb"]) if halb else 1.0)
+	return kit.f().schaden_faktor() * kit.gold_faktor * kit.trank_faktor("kraft") * (float(w("zauber")["halb"]) if halb else 1.0)
 
 
 ## Dauer eines Echos: wie die Stärke kürzer (nur Kontrollzauber ohne Schaden).
@@ -451,8 +451,8 @@ func echo_faktor(o: Dictionary) -> float:
 func _goldregen(o: Dictionary) -> void:
 	var d := w("goldregen")
 	var p: Vector2 = o["ziel"]
-	var sek := float(o.get("sek", float(d["sek"]) if bool(o["voll"]) else float(d["sek_ohne"])))
-	var r := float(o.get("radius", d["radius"])) * Werte.ZELLE
+	var sek := float(o.get("sek", d["sek"]))
+	var r := float(o.get("radius", d["radius"])) * Werte.ZELLE * kit.trank_faktor("weite")
 	var echo := bool(o["echo"])
 	regen.append({"p": p, "r": r, "rest": sek, "takt": 0.0, "schaden": float(d["schaden"]) * float(o["staerke"]), "n": 0,
 		"spawn": 0.0, "puls": 0.0, "echo": echo, "illusion": bool(o["illusion"]), "quelle": str(o.get("quelle", "goldregen"))})
@@ -632,7 +632,7 @@ func _explodiert(b: Dictionary) -> void:
 				break
 	var i := stufen.find(st)
 	var p: Vector2 = b["p"]
-	var r := float(st[3]) * Werte.ZELLE
+	var r := float(st[3]) * Werte.ZELLE * kit.trank_faktor("weite")
 	var farbe: Color = [Color("c8b89a"), GOLD, Color("ff8a3d")][clampi(i, 0, 2)]
 	var schaden := float(b.get("schaden", st[2])) * float(b["staerke"])
 	ego.spiel.effekte.welle(p, r, farbe, "funk", 0.6)
@@ -660,7 +660,7 @@ func _bannkreis(o: Dictionary) -> void:
 	var d := w("bannkreis")
 	var p: Vector2 = o["ziel"]
 	var halb := bool(o["halb"])
-	var radius := float(o.get("radius", d["radius"]))
+	var radius := float(o.get("radius", d["radius"])) * kit.trank_faktor("weite")
 	var r := radius * Werte.ZELLE
 	var sek := float(o.get("sek", d["sek"])) * (float(w("zauber")["halb"]) if halb else 1.0) * echo_faktor(o)
 	var tempo := 1.0 - (1.0 - float(d["tempo"])) * (float(w("zauber")["halb"]) if halb else 1.0)

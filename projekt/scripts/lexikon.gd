@@ -622,6 +622,9 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 		if sym == "steuerung":   # Tasten und Maus im selben Rahmen
 			BrakkSymbole.zeichne_steuerung(ci, sm, sk_stufe)
 			return
+		if b.has("trank"):   # Pauls Tränke (traenke.png)
+			PaulTraenke.symbol(ci, str(b["trank"]), Rect2(sm - Vector2(16, 16) * sk_stufe, Vector2(32, 32) * sk_stufe))
+			return
 		if b.has("paul_symbol") and PaulSymbole.zeichne(ci, str(b["paul_symbol"]), sm, sk_stufe):
 			return   # Pauls Symbole (symbole_paul.png)
 		if b.has("held_symbol") and HeldSymbole.zeichne(ci, str(b["held_symbol"]), sm, sk_stufe):
@@ -2189,21 +2192,21 @@ func _paul_karten() -> Array:
 		[tr("In der Luft"), Stil.LEUCHT, [tr("Leertaste in der Luft: ein Münzfunke unter den Füßen trägt dich noch einmal hoch – gerade so auf die Wallkrone.")]]], false)
 	sprung["bild"]["symbol_art"] = "sprung"
 	var kombi_abschnitt := {
-		"goldregen": [tr("QQQ Goldregen"), PaulZauber.FARBE["Q"], [tr("Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton. Kostet %d Jetons, ohne sie nur %s s.") % [_z(gr["sek"]), _z(gr["radius"]), _z(gr["schaden"]), _z2(gr["takt"]), int(gr["jeton_jeder"]), int(gr["kosten"]), _z(gr["sek_ohne"])]]],
+		"goldregen": [tr("QQQ Goldregen"), PaulZauber.FARBE["Q"], [tr("Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton.") % [_z(gr["sek"]), _z(gr["radius"]), _z(gr["schaden"]), _z2(gr["takt"]), int(gr["jeton_jeder"])]]],
 		"gluecksbombe": [tr("XXX Glücksbombe"), PaulZauber.FARBE["X"], [tr("Rollt bis %s s vor und platzt am ersten Gegner, an einer Mauer oder am Ende. Gewürfelt wird beim Knall:") % _z(gb["sek"])] + bombe],
 		"bannkreis": [tr("VVV Bannkreis"), PaulZauber.FARBE["V"], [tr("Ein Kreis von %s Feldern Radius, %s s lang: Gegner darin sind %d %% langsamer und markiert.") % [_z(bk["radius"]), _z(bk["sek"]), roundi((1.0 - float(bk["tempo"])) * 100.0)]]],
-		"falschgeld": [tr("QQX Falschgeld"), PaulZauber.FARBE["Q"], [tr("Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder. %d Jetons.") % [_z(fg["liegt"]), _z(fg["leben"]), _z(fg["knall"]), int(fg["kosten"])]]],
-		"schmiergeld": [tr("QQV Schmiergeld"), PaulZauber.FARBE["Q"], [tr("%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst. %d Jetons.") % [_z(sg["sek"]), _z(sg["radius"]), int(sg["kosten"])]]],
+		"falschgeld": [tr("QQX Falschgeld"), PaulZauber.FARBE["Q"], [tr("Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder.") % [_z(fg["liegt"]), _z(fg["leben"]), _z(fg["knall"])]]],
+		"schmiergeld": [tr("QQV Schmiergeld"), PaulZauber.FARBE["Q"], [tr("%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst.") % [_z(sg["sek"]), _z(sg["radius"])]]],
 		"inflation": [tr("XXQ Inflation"), PaulZauber.FARBE["X"], [tr("Kettenblitz vom Gegner am Fadenkreuz: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band.") % [_z(inf["schaden"]), int(inf["spruenge"]), int(inf["je_jetons"]), int(inf["max"])]]],
 		"zaubertrick": [tr("XXV Zaubertrick"), PaulZauber.FARBE["X"], [tr("Paul und Silhouette tauschen den Platz, die Silhouette steht wieder %s s. Auf der Strecke reißt der Boden auf: %s Schaden und Rückstoß. Cooldown %s s.") % [_z(bl["silhouette_sek"]), _z(zt["schaden"]), _z(zt["abkling"])]]],
-		"einsatz": [tr("VVQ Einsatz"), PaulZauber.FARBE["V"], [tr("Wette um %d Jetons: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons zurück und einen Knall (%s Schaden). Sonst: VERFEHLT.") % [int(es["kosten"]), _z(es["radius"]), _z(es["sek"]), int(es["kills"]), int(es["lohn"]), _z(es["schaden"])]]],
+		"einsatz": [tr("VVQ Einsatz"), PaulZauber.FARBE["V"], [tr("Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons und einen Knall (%s Schaden). Sonst: VERFEHLT.") % [_z(es["radius"]), _z(es["sek"]), int(es["kills"]), int(es["lohn"]), _z(es["schaden"])]]],
 		"spiegel": [tr("VVX Spiegelkabinett"), PaulZauber.FARBE["V"], [tr("%s s lang zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul). Für jede gelten alle drei Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen.") % [_z(sp["sek"]), _z(sp["abstand"])]]],
 		"jackpot": [tr("QXV Jackpot"), Stil.GOLD, [tr("Eigene Walzen drehen %s s. Jede wirkt beim Stehenbleiben einen kleinen reinen Zauber ihres Elements am Fadenkreuz.") % _z2(jp["walzen"]), tr("Drei gleiche (1 zu 9): der volle Zauber und der Ringregen. Alle gekauften Ringe kreisen %s s um das Ziel und wirken dann je einmal auf jeden Gegner in %s Feldern.") % [_z(jp["ringe_sek"]), _z(jp["ringe_radius"])]]],
 	}
 	var karten: Array = [
 		_paul_symbol(_held_faehigkeit(A, "muenze", tr("Münzwurf"), tr("Goldmünze zum Fadenkreuz"), [[tr("Schaden"), _z(m["schaden"])], [tr("Wurf alle"), _z2(m["takt"]) + " s"], [tr("Weite"), tr("%s Felder") % _z(m["weite"])]], [
 			[tr("Links"), Stil.LEUCHT, [tr("Paul wirft im Takt eine Goldmünze von der rechten Hand zum Fadenkreuz. Gehalten wirft er weiter.")]],
-			[tr("Jetons"), Stil.GOLD, [tr("Je %d Münztreffer ein Jeton, je Kill %d, höchstens %d. Der Goldregen kostet %d.") % [int(j["treffer_je"]), int(j["kill"]), int(j["max"]), int(gr["kosten"])]]],
+			[tr("Jetons"), Stil.GOLD, [tr("Je %d Münztreffer ein Jeton, je Kill %d. Zauber kosten nichts – Jetons füttern den Gacha-Automaten an der Basis.") % [int(j["treffer_je"]), int(j["kill"])]]],
 			[tr("Ringe"), Stil.GOLD, [tr("Der aktive Ring (Mausrad) wirkt mit seinem Grundeffekt auf Münzwurf, Dash-Spur und Band: Markierung, Bremse, Brand, Sprung. Im Ringregen des Jackpots wirken alle gekauften Ringe. Glutstrahlring mehr Schaden, Taktring schnellere Würfe, Wirbelring wird im Dauerwurf schneller.")]],
 			[tr("Goldene Munition"), Stil.GOLD, [tr("Wie im Normalmodus: Zum Wellenstart +%d %% Schaden und Tempo je %d Gold im Konto – für Münze und Zauber.") % [roundi(Werte.PAUL_GOLD_JE * 100.0), Werte.PAUL_GOLD_SCHRITT]]]], false)),
 		_paul_symbol(_held_faehigkeit(A, "dash", tr("Dash"), tr("halten · loslassen"), [[tr("Weite"), tr("%s–%s Felder") % [_z(da["min"]), _z(da["max"])]], [tr("Schaden"), _z(da["schaden"])], [tr("Cooldown"), _z(da["abkling"]) + " s"]], [
@@ -2227,7 +2230,10 @@ func _paul_karten() -> Array:
 				tr("Nur für Bombe und Falschgeld, nicht für Münzen, Inflation oder den Ringregen. Am Fadenkreuz steht dann „Kontakt“.")]]], false)),
 		sprung,
 		_held_faehigkeit(A, "treppe", tr("Lichttreppe"), tr("auf den Wall"), [], [[tr("Hinauf"), Stil.LEUCHT, [tr("[E] mit Blick auf einen Erdwall baut eine Treppe hinauf.")]]], false),
+		_paul_gacha_karte(),
 	]
+	for id: String in P["traenke"]["reihe"]:
+		karten.append(_paul_trank_karte(id))
 	var elemente: Array = []
 	for e: String in ["Q", "X", "V"]:
 		elemente.append(_paul_element(e, kombi_abschnitt))
@@ -2236,6 +2242,34 @@ func _paul_karten() -> Array:
 	for i in elemente.size():
 		karten.insert(3 + i, elemente[i])   # nach dem Koffer-Zauber: drei Elemente, zehn Kombinationen
 	return karten
+
+
+## Jetons und Gacha-Automat: Quellen, Verlust, Stufen.
+func _paul_gacha_karte() -> Dictionary:
+	var P: Dictionary = Werte.PAUL_EGO
+	var j: Dictionary = P["jetons"]
+	var ga: Dictionary = P["gacha"]
+	var st: Array = ga["stufen"]
+	var t: Dictionary = P["traenke"]
+	var k := _faehigkeit(tr("Jetons und Gacha-Automat"), tr("Jetons einwerfen · Trank ziehen"), {"glyphe": "muenze", "farbe": Stil.GOLD}, 1, "[F]", "–",
+		[[tr("Stufen"), "I–IV"], [tr("ab"), "%d / %d / %d / %d" % [int(st[0]), int(st[1]), int(st[2]), int(st[3])]]], [
+		[tr("Quellen"), Stil.GOLD, [tr("Je %d Münztreffer ein Jeton, je Kill %d, dazu Kleiner Gewinn, Treffer des Goldregens und ein gewonnener Einsatz. Keine Obergrenze.") % [int(j["treffer_je"]), int(j["kill"])]]],
+		[tr("Verlust"), Stil.WARN, [tr("Fällst du, sind %d %% weg, jedes Leben, das die Basis verliert, kostet %d %% (abgerundet, mindestens 1).") % [roundi(float(j["tod"]) * 100.0), roundi(float(j["leben"]) * 100.0)]]],
+		[tr("Automat"), Stil.LEUCHT, [tr("Steht neben dem Lichtterminal. In der Bauphase öffnet [F] in der Nähe die Tafel: Einsatz in %d-er-Schritten oder alles, dann ziehen – so oft du willst.") % int(ga["schritt"]),
+			tr("Stufe I ab %d Jetons, II ab %d, III ab %d, IV ab %d. Der Trank wirkt bis zum Ende der nächsten Welle; derselbe noch einmal: die höhere Stufe gilt, die Zeit beginnt neu. Verschiedene Tränke wirken zugleich, Fallen nimmt keinen.") % [int(st[0]), int(st[1]), int(st[2]), int(st[3])],
+			tr("Glückstrunk und Granatwerfer sind selten (je %d %%), ab Stufe III je %d %%.") % [roundi(float(t["gewicht"][6])), roundi(float(t["selten_ab3"]))]]]])
+	return _paul_symbol(k, "muenze")
+
+
+## Karte eines Tranks mit Symbol (traenke.png) und Wirkung je Stufe.
+func _paul_trank_karte(id: String) -> Dictionary:
+	var zeilen: Array[String] = []
+	for st in 4:
+		zeilen.append("%s: %s" % [PaulTraenke.ROEMISCH[st + 1], PaulTraenke.wirkung(id, st + 1)])
+	var i := (Werte.PAUL_EGO["traenke"]["reihe"] as Array).find(id)
+	var selten := (Werte.PAUL_EGO["traenke"]["selten"] as Array).has(id)
+	return _faehigkeit(PaulTraenke.trank_name(id), tr("Trank · selten") if selten else tr("Trank"), {"glyphe": "zauber", "farbe": PaulTraenke.FARBE[id], "trank": id}, 1, "–", "–",
+		[[tr("Chance"), "%d %%" % roundi(float(Werte.PAUL_EGO["traenke"]["gewicht"][i]))]], [[tr("Je Stufe"), PaulTraenke.FARBE[id], zeilen]])
 
 
 ## Symbol aus symbole_paul.png (PaulSymbole) auf eine Karte legen.
@@ -2268,9 +2302,6 @@ func _paul_kombi(kombi: String, kombi_abschnitt: Dictionary) -> Dictionary:
 		if e in kombi:
 			stufe = maxi(stufe, int(ab.get("elem_" + e.to_lower(), 1)))
 	var werte: Array = []
-	var kosten := int((Werte.PAUL_EGO[spell] as Dictionary).get("kosten", 0)) if Werte.PAUL_EGO.has(spell) else 0
-	if kosten > 0:
-		werte.append([tr("Jetons"), str(kosten)])
 	var a: Array = kombi_abschnitt[spell]
 	var bild := {"glyphe": "zauber", "farbe": a[1]}
 	var k := _faehigkeit(tr(str(PaulZauber.SPELL_NAME[spell])), kombi, bild, stufe, _taste("paul", "zauber"), "–", werte, [a])   # sprache: fest (Kombination)

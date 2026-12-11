@@ -10,8 +10,8 @@ extends RefCounted
 ##                     auch über Silhouetten, deren Band dabei jeden Gegner darauf mittrifft.
 ##   VXX Zaubertrick – Paul und die Silhouette tauschen den Platz (ohne Silhouette: Paul springt zum Fadenkreuz, die
 ##                     Silhouette bleibt, wo er stand). Auf der Strecke reißt der Boden auf (Erdbeben).
-##   QVV Einsatz     – Wette um Jetons: ein Holofeld am Ziel (oder an der Silhouette); sterben darin rechtzeitig genug
-##                     Gegner, gibt es mehr Jetons zurück und einen Knall, sonst den Stempel „VERFEHLT“.
+##   QVV Einsatz     – Wette: ein Holofeld am Ziel (oder an der Silhouette); sterben darin rechtzeitig genug Gegner,
+##                     gibt es Jetons und einen Knall, sonst den Stempel „VERFEHLT“.
 ##   VVX Spiegelkabinett – zwei Spiegel-Silhouetten links und rechts der echten (oder von Paul), mit allen drei Regeln.
 ##   QVX Jackpot     – PaulZauber dreht eigene Walzen; bei drei gleichen kommt hier der Ringregen dazu.
 
@@ -112,7 +112,7 @@ func _schmiergeld(o: Dictionary) -> void:
 	var d := w("schmiergeld")
 	var p: Vector2 = o["ziel"]
 	var echo := bool(o["echo"])
-	var radius := float(d["radius"])
+	var radius := float(d["radius"]) * kit.trank_faktor("weite")
 	var sek := float(d["sek"]) * z.echo_faktor(o) * (float(w("zauber")["halb"]) if bool(o["halb"]) else 1.0)
 	var mi := z.flach_bild(PaulZauber.bild("bannkreis"), radius * (0.8 if echo else 1.0), GELD)   # Kreis des Bannkreises, grün getönt
 	mi.position = ego._zu3d(p, 0.03)
@@ -336,8 +336,9 @@ func _einsatz(o: Dictionary) -> void:
 	var d := w("einsatz")
 	var sil := kit.haupt()
 	var p: Vector2 = sil.fuss2d if sil != null and not bool(o["echo"]) else o["ziel"]
-	var r := float(d["radius"]) * Werte.ZELLE
-	var mi := z.flach_bild(PaulZauber.bild("bannkreis"), float(d["radius"]), PaulZauber.GOLD)
+	var radius := float(d["radius"]) * kit.trank_faktor("weite")
+	var r := radius * Werte.ZELLE
+	var mi := z.flach_bild(PaulZauber.bild("bannkreis"), radius, PaulZauber.GOLD)
 	mi.position = ego._zu3d(p, 0.04)
 	einsaetze.append({"p": p, "r": r, "rest": float(d["sek"]), "voll": float(d["sek"]), "kills": 0, "drin": {}, "knoten": mi,
 		"staerke": float(o["staerke"])})

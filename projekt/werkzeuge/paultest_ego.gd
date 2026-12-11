@@ -229,7 +229,7 @@ func _ablauf() -> void:
 				_zaubere("QQQ")
 				pruefe(kit.zauber.zaubert(), "R zaubert (QQQ)")
 				# gleich beim Wirken prüfen: später kommen Jetons aus Treffern und Kills der laufenden Welle dazu
-				pruefe(kit.jetons == int(merk["j"]) - int(Werte.PAUL_EGO["goldregen"]["kosten"]), "Goldregen kostet Jetons (%d → %d)" % [int(merk["j"]), kit.jetons])
+				pruefe(kit.jetons == int(merk["j"]), "Goldregen kostet keine Jetons (%d → %d)" % [int(merk["j"]), kit.jetons])
 			if bilder > 3 and sek() >= 3.6:
 				pruefe(kit.zauber.gewirkt_zahl > int(merk["gewirkt"]), "Goldregen gewirkt")
 				pruefe(quelle("goldregen") > 0.0, "Schaden „goldregen“ %.0f" % quelle("goldregen"))
@@ -405,13 +405,10 @@ func _ablauf() -> void:
 				_stelle()
 				_keine_silhouette()
 				g.position = ego._fuss2d() + Vector2(0.0, 2.0 * Werte.ZELLE)
-				kit.jetons = 1
-				_zaubere("QQX")
-				pruefe(not kit.zauber.zaubert(), "Falschgeld ohne 2 Jetons nicht wirkbar")
-				kit.jetons = 5
+				kit.jetons = 0
 				_ziele_boden(ego._fuss2d() + Vector2(4.0 * Werte.ZELLE, 0.0))
 				_zaubere("QQX")
-				pruefe(kit.zauber._spell == "falschgeld" and kit.jetons == 3, "QQX Falschgeld kostet 2 Jetons (%d)" % kit.jetons)
+				pruefe(kit.zauber._spell == "falschgeld" and kit.zauber.zaubert() and kit.jetons == 0, "QQX Falschgeld ohne Jetons wirkbar (%d)" % kit.jetons)
 			if bilder > 3 and not merk.has("los") and not PaulKoeder.alle.is_empty():
 				merk["los"] = true
 				var k: PaulKoeder = PaulKoeder.alle[0]
@@ -488,7 +485,7 @@ func _ablauf() -> void:
 				merk["los"] = true
 				pruefe(g.betaeubt > 0.0, "Schmiergeld: Gegner greift nicht an")
 				pruefe(g.position.distance_to(merk["gp"]) > 2.0, "Schmiergeld: Gegner treibt (%.1f px)" % g.position.distance_to(merk["gp"]))
-				pruefe(kit.jetons == 3 or (kit.zauber.klein and kit.jetons == 5), "Schmiergeld kostet 2 Jetons (%d)" % kit.jetons)
+				pruefe(kit.jetons == 5 or (kit.zauber.klein and kit.jetons == 7), "Schmiergeld kostet keine Jetons (%d)" % kit.jetons)
 				kit.zauber.misch.runde_ende()
 				g.position = ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 0.0)
 				merk["g2"] = _gegner_vor(5.8)
@@ -559,14 +556,11 @@ func _ablauf() -> void:
 				for i in 4:
 					merk["opfer"].append(_gegner_vor(3.0 + (i - 1.5) * 0.4))
 			if bilder == 8:
-				kit.jetons = 4
-				_zaubere("VVQ")
-				pruefe(not kit.zauber.zaubert(), "Einsatz ohne 5 Jetons nicht wirkbar")
 				kit.jetons = 10
 				merk["gew"] = zaehler("einsaetze_gewonnen")
 				merk["es"] = quelle("einsatz")
 				_zaubere("VVQ")
-				pruefe(kit.zauber._spell == "einsatz" and kit.jetons == 5, "VVQ Einsatz setzt 5 Jetons (%d)" % kit.jetons)
+				pruefe(kit.zauber._spell == "einsatz" and (kit.jetons == 10 or (kit.zauber.klein and kit.jetons == 12)), "VVQ Einsatz setzt keine Jetons (%d)" % kit.jetons)
 			if bilder > 8 and sek() >= 1.2 and not merk.has("los"):
 				merk["los"] = true
 				pruefe(kit.zauber.misch.einsaetze.size() == 1, "Einsatzfeld liegt")
@@ -577,7 +571,7 @@ func _ablauf() -> void:
 						(o as Gegner).nimm_schaden(100.0)
 			if merk.has("los") and sek() >= 1.7:
 				pruefe(zaehler("einsaetze_gewonnen") == int(merk["gew"]) + 1, "Einsatz gewonnen")
-				pruefe(kit.jetons >= int(Werte.PAUL_EGO["einsatz"]["lohn"]), "Gewinn: %d Jetons zurück (%d)" % [int(Werte.PAUL_EGO["einsatz"]["lohn"]), kit.jetons])
+				pruefe(int(Werte.PAUL_EGO["einsatz"]["lohn"]) == 8 and kit.jetons >= 8, "Einsatz gewonnen: +8 Jetons (%d)" % kit.jetons)
 				pruefe(quelle("einsatz") > float(merk["es"]), "Gewinn-Knall trifft")
 				weiter()
 		31:
@@ -743,7 +737,9 @@ func _ablauf() -> void:
 			pruefe(ego.kit is EgoPaul and ego.schulter_an(), "Zurück zu Paul: Third-Person")
 			_uebungsgelaende_pruefen()
 			kit = ego.kit
-			springe(12)
+			springe(40)
+		40, 41, 42, 43, 44, 45, 46:
+			_gacha_schritt()
 		12, 13:
 			# Zielvorschau und Zaubername – 12 von hinten, 13 in der Ego-Sicht
 			_vorschau_schritt(schritt == 13)
@@ -911,8 +907,7 @@ func _zielmodus_pruefen(art: String) -> void:
 	kit.jetons = 0
 	tippe("X")
 	pruefe(kit.zielt and kit.zauber.kombi() == "QQX" and v.name_text().ends_with(tr("Falschgeld")) and kit.leiste_symbol("zauber") == "falschgeld", "%s: X im Zielmodus – Name und Symbol folgen (%s)" % [art, v.name_text()])
-	tippe("links")
-	pruefe(kit.zielt and not kit.zauber.zaubert(), "%s: Falschgeld ohne Jetons – Zielmodus bleibt offen" % art)
+	pruefe(kit.zielt and kit.zauber.warum_nicht() == "", "%s: Falschgeld ohne Jetons wirkbar – kein Grund" % art)
 	kit.ziel_abbrechen()
 	_slots("QQQ")
 
@@ -979,3 +974,228 @@ func _jackpot_saat() -> int:
 		if kit.zauber.rolle_walzen("Q", true).count("Q") == 3:
 			return s
 	return -1
+
+
+# ------------------------------------------------------------------ Jetons, Gacha-Automat, Tränke
+
+## 40 Jetons ohne Limit, Verlust bei Tod und Lebensverlust · 41 Automat (Bauphase, Nähe, Stufen, Ziehen, Gewichte) ·
+## 42 Wirkung der sechs einfachen Tränke · 43 Ablauf nach der nächsten Welle · 44 Glückstrunk · 45/46 Granatwerfer.
+func _gacha_schritt() -> void:
+	var tr_ := kit.traenke
+	var ga := kit.gacha
+	match schritt:
+		40:
+			kit.jetons = 0
+			kit.jeton(100)
+			pruefe(kit.jetons == 100, "Jetons ohne Limit (%d)" % kit.jetons)
+			pruefe(str((kit.werte_zeilen()["zusatz"] as Array)[2][0]) == tr("Jetons %d") % 100, "Werte-Fenster: „Jetons 100“ ohne Obergrenze")
+			kit.jetons = 50
+			kit.gefallen()
+			pruefe(kit.jetons == 35, "Tod: −30 %% (50 → %d)" % kit.jetons)
+			kit.jetons = 2
+			kit.gefallen()
+			pruefe(kit.jetons == 1, "Tod: mindestens 1 Jeton weg (2 → %d)" % kit.jetons)
+			kit.jetons = 0
+			kit.gefallen()
+			pruefe(kit.jetons == 0, "Tod ohne Jetons: bleibt 0")
+			kit.jetons = 50
+			var leben_vor: int = spiel.leben
+			spiel.leben = 20
+			var opfer := _gegner_vor(4.0)
+			spiel.gegner_am_ziel(opfer)
+			pruefe(spiel.leben == 19 and kit.jetons == 45, "Lebensverlust: −10 %% Jetons (50 → %d, Leben %d)" % [kit.jetons, spiel.leben])
+			pruefe(Time.get_ticks_msec() - kit._verlust_ms < 500 and kit._verlust_n == 5, "Einblendung „−5 Jetons“ am Zähler")
+			spiel.leben = leben_vor
+			weiter()
+		41:
+			if bilder == 2:
+				spiel.phase = 0
+			if bilder < 5:
+				return
+			pruefe(ga.da(), "Gacha-Automat steht an der Basis")
+			if not ga.da():
+				springe(42)
+				return
+			var basis: Vector2 = karte.mitte(karte.basis)
+			var abst := ga.ort.distance_to(basis) / Werte.ZELLE
+			pruefe(abst > 1.2 and abst < 1.8 and not karte.pfad.has(karte.zelle_bei(ga.ort)), "Automat %.1f Felder neben dem Terminal, nicht auf dem Weg" % abst)
+			pruefe(ga.knoten.billboard == BaseMaterial3D.BILLBOARD_FIXED_Y and ga.knoten.texture != null, "Automat als aufrechtes Bild")
+			ego._setze_fuss(ga.ort + Vector2(4.0 * Werte.ZELLE, 0.0))
+			pruefe(not ga.nah(), "Automat: weit weg – nicht bedienbar")
+			ego._setze_fuss(ga.ort + (ga.ort - basis).normalized() * 0.6 * Werte.ZELLE)
+			pruefe(ga.nah() and ga.vor_terminal() and ego.ringwerk._am_terminal(), "Automat: nah und näher als das Terminal")
+			pruefe(kit.hinweis().contains(tr("Gacha-Automat")), "Hinweis „[F] Gacha-Automat“ (%s)" % kit.hinweis())
+			spiel.phase = 1
+			pruefe(not ga.nah(), "Automat: in der Welle nicht bedienbar")
+			spiel.phase = 0
+			ego.ringwerk.am_terminal_f()
+			pruefe(ga.offen and ego._terminal != null and ego._terminal.visible, "[F] öffnet die Gacha-Tafel")
+			ego.ringwerk._terminal_zu()
+			pruefe(not ga.offen and not ego._terminal.visible, "Gacha-Tafel schließt")
+			var st: Array = [ga.stufe_fuer(4), ga.stufe_fuer(5), ga.stufe_fuer(14), ga.stufe_fuer(15), ga.stufe_fuer(30), ga.stufe_fuer(59), ga.stufe_fuer(60), ga.stufe_fuer(500)]
+			pruefe(st == [0, 1, 1, 2, 3, 3, 4, 4], "Stufen I ab 5, II ab 15, III ab 30, IV ab 60: %s" % str(st))
+			tr_.aktiv.clear()
+			kit.jetons = 20
+			ga.einsatz = 5
+			ga.mehr()
+			ga.mehr()
+			pruefe(ga.einsatz == 15, "Einsatz +5 +5 = 15")
+			pruefe(ga.ziehen() and kit.jetons == 5 and int(ga.ergebnis["stufe"]) == 2 and tr_.stufe(str(ga.ergebnis["id"])) == 2, "Ziehen: 15 Jetons, Stufe II, %s" % str(ga.ergebnis))
+			ga._zug = -1.0
+			pruefe(ga.ziehen() and kit.jetons == 0 and tr_.aktiv.size() >= 1, "zweiter Zug in derselben Bauphase")
+			ga._zug = -1.0
+			pruefe(not ga.ziehen(), "ohne 5 Jetons kein Zug")
+			kit.jetons = 47
+			ga.alles()
+			pruefe(ga.einsatz == 47 and ga.stufe_fuer(ga.einsatz) == 3, "„Alles“: 47 Jetons, Stufe III")
+			tr_.rng.seed = 7
+			var n1 := 0
+			var n3 := 0
+			for i in 4000:
+				n1 += 1 if tr_.ziehe(1) in ["glueck", "granate"] else 0
+				n3 += 1 if tr_.ziehe(3) in ["glueck", "granate"] else 0
+			pruefe(absf(n1 / 4000.0 - 0.10) < 0.025 and absf(n3 / 4000.0 - 0.16) < 0.03, "Gewichte: selten %.1f %% (I), %.1f %% (III)" % [n1 / 40.0, n3 / 40.0])
+			tr_.aktiv.clear()
+			_stelle()
+			weiter()
+		42:
+			tr_.aktiv.clear()
+			var t0_ := kit.takt_sek()
+			var s0 := kit.muenz_schaden()
+			var v0 := kit.tempo_faktor()
+			_slots("QQQ")
+			var r0 := float(kit.vorschau.daten()["radius"])
+			tr_.gib("tempo", 4)
+			tr_.gib("kraft", 3)
+			tr_.gib("sprint", 2)
+			tr_.gib("weite", 2)
+			tr_.gib("kuehl", 4)
+			pruefe(is_equal_approx(kit.takt_sek(), t0_ / 1.5), "Tempotrank IV: Wurftakt /1,5")
+			pruefe(is_equal_approx(kit.muenz_schaden(), s0 * 1.4), "Krafttrank III: Münzschaden ×1,4")
+			pruefe(is_equal_approx(kit.tempo_faktor(), v0 * 1.15), "Sprinttrank II: Lauftempo ×1,15")
+			pruefe(is_equal_approx(float(kit.vorschau.daten()["radius"]), r0 * 1.25), "Weitentrank II: Vorschau-Kreis ×1,25")
+			var st0 := kit.zauber._staerke(false)
+			pruefe(is_equal_approx(st0, kit.f().schaden_faktor() * kit.gold_faktor * 1.4), "Krafttrank: Zauberstärke ×1,4")
+			kit._blink_rest = 0.0
+			kit.blink()
+			pruefe(is_equal_approx(kit._blink_rest, float(Werte.PAUL_EGO["blink"]["abkling"]) * 0.65), "Kühltrank IV: Blink-Abklingzeit −35 %% (%.2f)" % kit._blink_rest)
+			kit._blink_rest = 0.0
+			kit.zauber.rng.seed = 3
+			var jp0 := 0
+			for i in 3000:
+				jp0 += 1 if kit.zauber.rolle_walzen("Q", false).count("Q") == 3 else 0
+			tr_.gib("kasino", 4)
+			var jp := 0
+			var kl := 0
+			for i in 3000:
+				var wz := kit.zauber.rolle_walzen("Q", false).count("Q")
+				jp += 1 if wz == 3 else 0
+				kl += 1 if wz == 2 else 0
+			pruefe(jp > jp0 * 2 and absf(jp / 3000.0 - 3.0 / 27.0) < 0.025, "Kasinotrank IV: Jackpot %.1f %% statt %.1f %%" % [jp / 30.0, jp0 / 30.0])
+			pruefe(absf(kl / 3000.0 - minf(1.0 - 3.0 / 27.0, 3.0 * (1.0 / 9.0) * (2.0 / 3.0) * 3.0)) < 0.03, "Kasinotrank IV: Kleiner Gewinn %.1f %%" % (kl / 30.0))
+			var jpr := 0
+			for i in 2000:
+				jpr += 1 if kit.zauber.rolle_walzen("Q", true).count("Q") == 3 else 0
+			pruefe(absf(jpr / 2000.0 - 0.333) < 0.04, "Kasinotrank: reine Kombination Jackpot %.1f %% (höchstens 50 %%)" % (jpr / 20.0))
+			kit.jetons = 10
+			kit.gefallen()
+			pruefe(tr_.aktiv.size() == 6, "Tod: Tränke bleiben")
+			weiter()
+		43:
+			# Ablauf: in der Bauphase gezogen, wirkt die nächste Welle, endet mit ihr; gleicher Trank → höhere Stufe, neu
+			if bilder == 2:
+				tr_.aktiv.clear()
+				tr_.gib("tempo", 3)
+				tr_.gib("tempo", 1)
+				pruefe(tr_.stufe("tempo") == 3, "gleicher Trank: höhere Stufe gilt")
+				spiel.phase = 1
+			if bilder == 6:
+				pruefe(tr_.stufe("tempo") == 3 and bool(tr_.aktiv["tempo"]["lief"]), "Trank wirkt in der Welle")
+				spiel.phase = 0
+			if bilder == 10:
+				pruefe(tr_.aktiv.is_empty(), "Wellenende: Tränke aufgebraucht (%s)" % str(tr_.aktiv.keys()))
+				tr_.gib("kraft", 1)
+				spiel.phase = 1
+			if bilder == 14:
+				tr_.gib("kraft", 2)
+				pruefe(tr_.stufe("kraft") == 2 and not bool(tr_.aktiv["kraft"]["lief"]), "gleicher Trank in der Welle: Dauer neu")
+				spiel.phase = 0
+			if bilder == 18:
+				pruefe(tr_.stufe("kraft") == 2, "neu gezogener Trank hält bis zum Ende der nächsten Welle")
+				tr_.aktiv.clear()
+				weiter()
+		44:
+			# Glückstrunk IV: drei Wiederholungen am fernen Gegner, nicht am Zielpunkt
+			if bilder == 3:
+				_stelle()
+				_keine_silhouette()
+				kit.zauber.beenden()
+				for e: Gegner in spiel.gegner.duplicate():
+					if is_instance_valid(e):
+						e.queue_free()
+				spiel.gegner.clear()
+				merk["fern"] = _gegner_vor(0.0)
+				(merk["fern"] as Gegner).position = ego._fuss2d() + Vector2(0.0, 5.0 * Werte.ZELLE)
+				tr_.gib("glueck", 4)
+				merk["gz"] = tr_.glueck_zahl
+				tr_.glueck_orte.clear()
+				merk["ziel"] = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0)
+			if bilder >= 3 and bilder < 6:
+				_ziele_boden(merk["ziel"])
+			if bilder == 6:
+				_zaubere("QQQ")
+			if bilder > 6 and sek() >= 3.5:
+				var fern: Gegner = merk["fern"]
+				pruefe(tr_.glueck_zahl - int(merk["gz"]) == 3, "Glückstrunk IV: 3 Wiederholungen (%d)" % (tr_.glueck_zahl - int(merk["gz"])))
+				var ok := not tr_.glueck_orte.is_empty()
+				for o: Vector2 in tr_.glueck_orte:
+					ok = ok and o.distance_to(fern.position) < 1.0 and o.distance_to(merk["ziel"]) > 2.0 * Werte.ZELLE
+				pruefe(ok, "Glückstreffer am fernen Gegner, nicht am Zielpunkt")
+				pruefe(kit.zauber.regen.size() >= 1 or quelle("goldregen") > 0.0, "Glückstreffer wirkt (Goldregen)")
+				tr_.aktiv.clear()
+				kit.zauber.beenden()
+				weiter()
+		45:
+			# Granatwerfer I: Linksklick wirft Granaten, Magazin 6, danach wieder Münzen
+			if bilder == 3:
+				_stelle()
+				g = _gegner_vor(3.0)
+				tr_.gib("granate", 1)
+				pruefe(tr_.granatwerfer() and tr_.magazin == 6, "Granatwerfer I: Magazin 6")
+				merk["m"] = kit._treffer_n
+				kit._muenzen.clear()
+				taste("links", true)
+			if bilder > 3:
+				_ziele(g)
+				if not merk.has("wurf") and ego.schulter.zeigt("wurf"):
+					merk["wurf"] = true
+				if tr_.granatwerfer():
+					if not kit._muenzen.is_empty():
+						merk["muenze_bei_werfer"] = true
+				elif not merk.has("leer"):
+					merk["leer"] = sek()
+			if merk.has("leer") and sek() >= float(merk["leer"]) + 1.0:
+				taste("links", false)
+				pruefe(not merk.has("muenze_bei_werfer"), "Granatwerfer ersetzt den Münzwurf")
+				pruefe(merk.has("wurf"), "Schulter: Wurfanimation beim Granatwurf")
+				pruefe(g.leben < 1e9 - 100.0, "Granaten treffen (%.0f Schaden)" % (1e9 - g.leben))
+				pruefe(tr_.magazin == 0 and not tr_.granatwerfer(), "Magazin leer – Granatwerfer aus")
+				pruefe(kit._treffer_n > int(merk["m"]) or not kit._muenzen.is_empty(), "danach wieder Münzen")
+				weiter()
+			elif sek() > 6.0:
+				taste("links", false)
+				pruefe(false, "Granatwerfer: Magazin wird nicht leer (%d)" % tr_.magazin)
+				weiter()
+		46:
+			# Ego-Sicht: Sondes Granatwerfer-Bild statt der Münzhand; neue Welle lädt nach
+			tr_.gib("granate", 4)
+			pruefe(tr_.magazin == 12, "Granatwerfer IV: Magazin 12")
+			tr_.magazin = 0
+			kit.neue_runde()
+			pruefe(tr_.magazin == 12, "Wellenstart lädt das Magazin")
+			ego.schulter.setze(false)
+			pruefe(HeldWaffenbild.da("luftschlag"), "Ego: Granatwerfer-Bild der Sonde 7 vorhanden")
+			ego.schulter.setze(true)
+			tr_.aktiv.clear()
+			tr_.magazin = 0
+			springe(12)

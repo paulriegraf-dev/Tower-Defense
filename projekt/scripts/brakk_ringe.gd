@@ -70,6 +70,8 @@ func _ringleiste(g: Vector2) -> void:
 func _am_terminal() -> bool:
 	if ego.spiel.order24 != null:
 		return ego.brakk.fortschritt != null and not ego.brakk.oben and ego.spiel.order24.am_terminal(ego._fuss2d())   # Ringterminal in Order 24, auch im Kampf
+	if ego.kit is EgoPaul and (ego.kit as EgoPaul).gacha.nah():
+		return true   # Pauls Gacha-Automat neben dem Terminal
 	if ego.brakk.fortschritt == null or ego.spiel.phase != 0 or ego.karte.basis == Karte.KEINE or ego.brakk.oben:
 		return false
 	return ego._fuss2d().distance_to(ego.karte.mitte(ego.karte.basis)) <= 2.5 * Werte.ZELLE
@@ -77,6 +79,10 @@ func _am_terminal() -> bool:
 
 ## [F] am Terminal: die Ringe – im Übungsgelände zuerst die Hilfe (2.12., Block L4).
 func am_terminal_f() -> void:
+	if ego.kit is EgoPaul and (ego.kit as EgoPaul).gacha.vor_terminal():
+		(ego.kit as EgoPaul).gacha.offen = true   # der Automat ist näher: seine Tafel im Terminal-Fenster
+		_terminal_auf()
+		return
 	if ego.spiel.tutorial is BrakkTutorial:
 		hilfe_auf()
 	else:
@@ -110,6 +116,9 @@ func _terminal_klick(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	var b := event as InputEventMouseButton
+	if b.pressed and b.button_index == MOUSE_BUTTON_RIGHT and _gacha_offen() and not OS.has_feature("web"):
+		_terminal_zu()   # Gacha-Tafel: Rechtsklick schließt
+		return
 	if not b.pressed or b.button_index != MOUSE_BUTTON_LEFT:
 		return
 	for k: Array in ego._knoepfe:
@@ -161,12 +170,21 @@ func _verkaufe(ring: String) -> void:
 
 
 func _terminal_zu() -> void:
+	if ego.kit is EgoPaul:
+		(ego.kit as EgoPaul).gacha.offen = false
 	ego._terminal.visible = false
 	Ton.spiele(ego.spiel, "ui-fenster-zu")
 
 
 ## Tafel in der Mitte: links Brakks Finger (Verkaufen), rechts alle Ringe (Kaufen).
+func _gacha_offen() -> bool:
+	return ego.kit is EgoPaul and (ego.kit as EgoPaul).gacha.offen
+
+
 func _male_terminal() -> void:
+	if _gacha_offen():
+		(ego.kit as EgoPaul).gacha.male(ego._terminal)   # Pauls Gacha-Tafel (paul_gacha.gd)
+		return
 	var f := ego.brakk.fortschritt
 	var ci := ego._terminal
 	var g := ci.get_viewport_rect().size
