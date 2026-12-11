@@ -206,6 +206,9 @@ func mache_boss(t: String, beute: int) -> void:
 	elite_bild = BrakkElitebild.anziehen(_sprite)
 	faehigkeit = "boss_" + t
 	galopp_rest = 0
+	# Startzeiten der Fähigkeiten: erst die allgemeinen, die Typen darunter setzen ihre eigenen
+	_boss_takt = Werte.SPAWNER_TAKT if t == "hund" else Werte.CHEFARZT_BELEBEN_TAKT
+	_f_abkling = 1.0
 	if t == "sprenger":
 		rolle = "bohrmeister"   # läuft wie ein normaler Gegner, sprengt nur mit seiner Fähigkeit (stirbt nicht daran)
 	if t == "sphaere":
@@ -227,9 +230,12 @@ func mache_boss(t: String, beute: int) -> void:
 		_f_abkling = 0.5
 	if t == "schwarm":
 		_boss_takt = Werte.MUTTER_PULS_TAKT
-	_boss_takt = Werte.SPAWNER_TAKT if t == "hund" else Werte.CHEFARZT_BELEBEN_TAKT
-	_f_abkling = 1.0
 	queue_redraw()
+
+
+## Nahkampf gegen Bodentruppen? Bosse laufen an ihnen vorbei (Werte.ELITE_BOSS_KAEMPFT, z. B. der Spawner-Hund kämpft).
+func kaempft_gegen_truppen() -> bool:
+	return not boss or bool(Werte.ELITE_BOSS_KAEMPFT.get(typ, false))
 
 
 ## Ruf des Spawner-Hunds – neue Hunde an seiner Stelle (ohne Beute), höchstens SPAWNER_MAX_LEBEND zugleich.
@@ -991,7 +997,7 @@ func _physics_process(_takt: float) -> void:
 				karte.beschiesse(bau, daten["schaden"])
 				if faehigkeit == "boss_sphaere":
 					_splitter_bau(bau, float(daten["schaden"]))   # Belagerer – Splitter nur gegen Gebäude
-	elif daten["schaden"] > 0.0:
+	elif daten["schaden"] > 0.0 and kaempft_gegen_truppen():
 		var opfer: Einheit = null if _boden_frei > 0.0 else spiel.naechste_bodeneinheit(position, reichweite)
 		if opfer != null and spiel.brakk_modus and _durchkommen(opfer, delta):
 			opfer = null   # gesprungen oder durchgebrochen: weiter auf dem Weg

@@ -214,7 +214,7 @@ func _process(delta: float) -> bool:
 		_truppen_ids = {}
 		_gefallen = 0
 		_leben_bild = spiel.leben
-		spiel.starte_welle()
+		spiel.starte_welle(true)
 	if spiel.phase == 1:
 		_beobachte()
 	if spiel.phase == 2:

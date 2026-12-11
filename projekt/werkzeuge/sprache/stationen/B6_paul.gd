@@ -58,10 +58,11 @@ func ablauf(tour: Tour) -> void:
 	p.tafel.zu()
 	p.perk_offen = 0
 	p.perk_angebot = []
-	# Pauls Laden und jede Bau-Tafel
-	p.tafel.laden_auf()
+	# Pauls Bauten: Leiste über der Konsole ([8]) und jede Bau-Tafel
+	p.wahl = true
 	await tour.warte(0.8)
 	await tour.aufnehmen("laden")
+	p.wahl = false
 	for art: String in Werte.PAUL_LADEN:
 		p.tafel.bau_auf(art)
 		await tour.warte(0.6)

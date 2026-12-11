@@ -610,10 +610,10 @@ func _e3_tick(delta: float) -> void:
 		for b: Dictionary in banner:
 			if b["traeger"] != null:
 				b["pos"] = (b["traeger"] as Gegner).position
-			_rausch_um(b["pos"], float(b["weit"]) * Werte.ZELLE, float(b["mal"]))
+			_rausch_um(b["pos"], float(b["weit"]) * Werte.ZELLE, float(b["mal"]), b["traeger"])   # der Träger treibt sich nicht selbst an
 		neu_zeichnen = true
 	if is_instance_valid(boss) and boss.typ == "fahne":
-		_rausch_um(boss.position, Werte.AURA_WEIT * Werte.ZELLE, 1.0 + Werte.AURA_PLUS)   # Großbanner-Aura
+		_rausch_um(boss.position, Werte.AURA_WEIT * Werte.ZELLE, 1.0 + Werte.AURA_PLUS, boss)   # Großbanner-Aura, nicht für ihn selbst
 		var z := karte.zelle_bei(boss.position)
 		var i := karte.checkpoints.find(z)
 		if i >= 0 and karte.cp_aktiv and not karte.cp_feind[i]:
@@ -658,10 +658,11 @@ func _wartet_auf(wenn: String) -> bool:
 	return false
 
 
-## Gegner im Umkreis bekommen kurz Rausch (das stärkste gilt, kein Stapeln).
-func _rausch_um(um: Vector2, r: float, mal: float) -> void:
+## Gegner im Umkreis bekommen kurz Rausch (das stärkste gilt, kein Stapeln). `ausser`: der Träger von Aura bzw.
+## Schlachtruf – sein eigenes Banner treibt ihn nicht an (fremde Banner und Aufputsch schon).
+func _rausch_um(um: Vector2, r: float, mal: float, ausser: Gegner = null) -> void:
 	for g: Gegner in spiel.gegner:
-		if is_instance_valid(g) and not g._tot and g.position.distance_to(um) <= r:
+		if is_instance_valid(g) and g != ausser and not g._tot and g.position.distance_to(um) <= r:
 			if g.rausch <= 0.0:
 				g.rausch_faktor = 1.0
 			g.rausch = maxf(g.rausch, 0.2)
@@ -1113,14 +1114,16 @@ func _ansagen(runde: int) -> void:
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var p := _akt_nr(runde)
 	if boss_runde(runde):
-		spiel._einblendung.banner(tr("BOSS: %s") % tr(str(info["boss"])).to_upper(), tr(str(info["boss_text"])) + _durch_text(), Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
+		spiel._einblendung.banner(tr("BOSS: %s") % tr(str(info["boss"])).to_upper(), tr(str(info["boss_kurz"])) + _durch_text(), Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
 		Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 	else:
-		spiel._einblendung.banner(tr("AKT %d: %s") % [p, tr(str(info["name"])).to_upper()], "%s – %s" % [tr(str(info["special_name"])), tr(str(info["special_text"]))], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)   # sprache: fest
+		spiel._einblendung.banner(tr("AKT %d: %s") % [p, tr(str(info["name"])).to_upper()], "%s – %s" % [tr(str(info["special_name"])), tr(str(info["special_kurz"]))], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)   # sprache: fest
 		Ton.spiele(spiel, "elite_ankuendigung", -2.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 
 
-## Text für die Ansage der Bauphase (HUD „Neu“): Akt, Special, Variante bzw. Boss.
+## Ansage der Bauphase (HUD „Neu“), kurz; die langen Texte stehen in der Übersicht [I]. Normalspiel: nur zu Aktbeginn
+## und in der Boss-Runde, die Akt-Runden dazwischen bleiben leer (die ELITE-Marke an der Welleninsel zeigt den Akt weiter).
+## Sandbox mit gewähltem Akt: in jeder Form. Phantom-Modus: in jeder Akt-Runde.
 func ansage(runde: int) -> String:
 	var typ := typ_der_runde(runde)
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
@@ -1129,11 +1132,44 @@ func ansage(runde: int) -> String:
 		return ""
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var p := _akt_nr(runde)
-	if boss_runde(runde) and phantom():
-		return tr("Akt %d · Boss: %s – %s Kommt er durch, kostet das %d Leben.") % [p, tr(str(info["boss"])), tr(str(info["boss_text"])), Werte.PHANTOM_BOSS_LEBEN]
+	if phantom():
+		if boss_runde(runde):
+			return tr("Akt %d · Boss: %s – %s Kommt er durch, kostet das %d Leben.") % [p, tr(str(info["boss"])), tr(str(info["boss_kurz"])), Werte.PHANTOM_BOSS_LEBEN]
+		return tr("Akt %d · %s (Runde %d von 4): %s – %s") % [p, tr(str(info["name"])), akt_runde(runde), tr(str(info["special_name"])), tr(str(info["special_kurz"]))]
 	if boss_runde(runde):
-		return tr("Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren.") % [p, tr(str(info["boss"])), tr(str(info["boss_text"]))]
-	return tr("Akt %d · %s (Runde %d von 4): %s – %s") % [p, tr(str(info["name"])), akt_runde(runde), tr(str(info["special_name"])), tr(str(info["special_text"]))]
+		return tr("Boss: %s – %s Kommt er durch, ist die Partie verloren. Nachlesen: [I]") % [tr(str(info["boss"])), tr(str(info["boss_kurz"]))]
+	if akt_runde(runde) != 1 and not (spiel.sandbox and sandbox_typ != ""):
+		return ""
+	var von := runde - akt_runde(runde) + 1
+	var bis := von + Werte.ELITE_AKT_LAENGE - 1
+	return tr("Akt %d: %s – %s Runde %d–%d, Boss in Runde %d. Nachlesen: [I]") % [p, tr(str(info["name"])), tr(str(info["special_kurz"])), von, bis, bis]
+
+
+## „Neu“-Feld der Bauphase, solange Elitewellen laufen. Hat die Runde eine Akt- oder Boss-Ansage, steht nur sie da; die
+## Neuheiten solcher Runden (Werte.NEUHEITEN) kommen in der nächsten Bauphase ohne Ansage nach, vor denen dieser Runde.
+## Aus den Runden davor berechnet statt gemerkt, darum stimmt es auch nach Laden und Fortsetzen. Die Myriaden-Eliten
+## (Werte.ELITE_ANSAGE) gibt es in dieser Herausforderung nicht, ihre Ansage fehlt deshalb.
+func neu_text(runde: int) -> String:
+	var akt := ansage(runde)
+	if akt != "":
+		return akt
+	var ab := runde
+	while ab > 1 and ansage(ab - 1) != "":
+		ab -= 1
+	var teile: Array[String] = []
+	for n in range(ab, runde + 1):
+		var t := _neuheit(n)
+		if t != "":
+			teile.append(t)
+	return "\n".join(teile)
+
+
+## Neuheit der Runde `n`: Szenario-Wellen bringen ihre eigene Ansage, sonst die neuen Gegner des normalen Spiels.
+func _neuheit(n: int) -> String:
+	if Werte.KARTE_PLAN_WELLEN.has(n):
+		return Werte.ansage(n)
+	var t := str(Werte.NEUHEITEN.get(n, ""))
+	return tr(t) if t != "" else ""
 
 
 ## Rundenleiste (HUD): leer, wenn keine Elitewellen laufen.

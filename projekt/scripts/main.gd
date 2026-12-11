@@ -2634,7 +2634,11 @@ func schild_deckung(herkunft: Vector2, betroffen: Array) -> Dictionary:
 	return deckung
 
 
-## `erzwingen` (18.11.): die Bauzeit eines Szenarios ist um – die Welle kommt auch ohne Fabrik.
+## Ohne Fabrik fragt der erste Druck nur nach; ein zweiter innerhalb dieser Zeit startet die Welle.
+const LEERSTART_SEK := 4.0
+var _leerstart_frist := 0.0   # Rest der Rückfrage in Sekunden (Echtzeit); > 0 = der nächste Druck startet
+
+## `erzwingen`: ohne Rückfrage starten, auch ohne Fabrik (Bauzeit um, Alarmstart, Bots und Werkzeuge).
 func starte_welle(erzwingen: bool = false) -> void:
 	if phase != Phase.BAU:
 		return
@@ -2648,9 +2652,11 @@ func starte_welle(erzwingen: bool = false) -> void:
 			return
 		_laufband.visible = false
 		phantom_partie.zuege_in_runde()
-	elif fabriken.is_empty() and herausforderung != "keine_fabriken" and not brakk_modus and not erzwingen:   # in „Keine Fabriken“ und im Brakk-Mode geht es ohne
-		melde(tr("Erst eine Fabrik bauen [1]."))
+	elif fabriken.is_empty() and herausforderung != "keine_fabriken" and not brakk_modus and not erzwingen and _leerstart_frist <= 0.0:   # in „Keine Fabriken“ und im Brakk-Mode geht es ohne
+		_leerstart_frist = LEERSTART_SEK
+		melde(tr("Noch keine Fabrik gebaut – noch einmal drücken, um trotzdem zu starten."), LEERSTART_SEK)
 		return
+	_leerstart_frist = 0.0
 	_schild_fuer = Karte.KEINE
 	_schild_start = Karte.KEINE
 	_bezahlt.clear()   # ab jetzt gilt für alles Gebaute die normale Erstattung
@@ -6020,6 +6026,8 @@ func _aktualisiere_hud(delta: float) -> void:
 		budget = 999999   # Sandbox: unendlich Budget
 	# Meldungen laufen in Echtzeit ab, nicht schneller bei Tempo ×2.
 	_meldung_zeit -= delta / maxf(Engine.time_scale, 0.01)
+	# Die Rückfrage verfällt mit der Frist oder sobald eine Fabrik steht.
+	_leerstart_frist = maxf(_leerstart_frist - delta / maxf(Engine.time_scale, 0.01), 0.0) if fabriken.is_empty() else 0.0
 	if _menue != null and get_viewport().disable_3d and _hud_ruht_bilder > 5:
 		return   # das Startmenü verdeckt Spielfeld und HUD ganz
 	_hud_ruht_bilder = _hud_ruht_bilder + 1 if _menue != null and get_viewport().disable_3d else 0
@@ -6094,7 +6102,7 @@ func _werkzeug_tipp(typ: int) -> String:
 				return anfuehrer_sperrt(typ)   # „Figur folgt“
 			if paul != null:   # Figur und Laden erklären
 				if paul.figur() != null:
-					return tr("Pauls Laden (nur in der Bauphase): Bauten auf freien Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift.")
+					return tr("Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift.")
 				return tr("Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann.") % Werte.PAUL_FIGUR_PREIS
 			if Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 / Irrtürmer bekamen bisher Brakks Text
 				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen).") % tr(str(Werte.FIGUREN[Werte.figur()]["name"]))

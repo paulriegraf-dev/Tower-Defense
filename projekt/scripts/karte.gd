@@ -26,6 +26,7 @@ var turm_werkstatt: Dictionary = {}   # Truppenturm-Zelle -> true: Ausbau „Wer
 var werkschutz_max: Dictionary = {}   # Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
 var kommando_bonus: Dictionary = {}   # Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
 var hindernis: Dictionary = {}     # Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
+var sperre: Dictionary = {}        # freies Feld mit einem Bau, der nicht in `feld` steht (Pauls Bauten): niemand läuft hindurch
 var turm_schild: Dictionary = {}   # Entzugspuls – Turm-Zelle -> Schild gegen Drohnenschaden (bis Rundenende)
 var mg_stufe: Dictionary = {}     # MG-Stellung (Sonde 7) – Stellungs-Zelle -> Ausbaustufe 1–3 (fehlt = 0)
 var mg_wahl: Dictionary = {}      # MG-Stellung – Stellungs-Zelle -> [Wahl Stufe 1, Stufe 2, Stufe 3]
@@ -302,7 +303,20 @@ func inhalt(z: Vector2i) -> int:
 
 
 func ist_frei(z: Vector2i) -> bool:
-	return in_karte(z) and not feld.has(z) and not gelaende.has(z)
+	return in_karte(z) and not feld.has(z) and not gelaende.has(z) and not sperre.has(z)
+
+
+## Ein freies Feld sperren (Pauls Bau auf dem Boden) oder wieder freigeben: für Gegner und eigene Truppen
+## unpassierbar, ohne Gebäude zu sein (nichts greift es an, kein Eintrag in `feld`).
+func setze_sperre(z: Vector2i, an: bool) -> void:
+	if an:
+		sperre[z] = true
+	else:
+		sperre.erase(z)
+	_astar_einheiten.set_point_solid(z, an or feld.has(z) or gelaende.has(z))
+	for typ: String in _astar_gegner:
+		(_astar_gegner[typ] as AStarGrid2D).set_point_solid(z, an or gelaende.has(z))
+	aktualisiere_pfad()
 
 
 ## Weglänge auf der leeren Karte (nur Gelände) – Grundlage der Weganzeige „+N durch deine Bauten“.
@@ -1956,6 +1970,8 @@ func _zeichne_wege(ci: CanvasItem) -> void:
 func _draw() -> void:
 	var zg := float(Werte.ZELLE)
 	var zeige_neu := not vorschau_pfad.is_empty()
+	if Werte.grafik_neu:
+		_verbund_pruefen()
 
 	# Batterien zuletzt, damit keine Pilotenfabrik und keine Klammer sie verdeckt
 	var reihenfolge: Array = feld.keys()
@@ -2129,6 +2145,21 @@ func _zeichne_ausbau(z: Vector2i, typ: int, alpha: float) -> void:
 	if Werte.grafik_neu and typ == STELLUNG:
 		# Plattform mit Brüstung; die Truppe darin zeichnet die Brüstung noch einmal vor sich
 		var o := Vector2(z) * Werte.ZELLE
+		var platte := _verbund_bild("top_stellung")
+		if platte != null:
+			# Plattform im Verbund-Motiv: Standfläche mit Markierung, Kanalstutzen zu jedem Mauernachbarn.
+			# In HD-2D steht die Brüstung als 3D-Teil darüber (hd_ansicht._bruestung), hier nur die Oberseite.
+			var hoehe := 64.0 if Werte.grafik_hd or inhalt(z + Vector2i.DOWN) == WALL else 46.0
+			var kurz := hoehe < 64.0 and platte.get_width() >= 128   # zweites Feld: Plattform passt über die sichtbare Front
+			draw_texture_rect_region(platte, Rect2(o, Vector2(64, hoehe)), Rect2(64 if kurz else 0, 0, 64, hoehe), a)
+			var bits := 0
+			for i in 4:
+				if _im_verbund(z + [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][i]):
+					bits |= 1 << i
+			_zeichne_stutzen(o, bits, hoehe, a)
+			if not Werte.grafik_hd:
+				draw_texture(neu_bild(WandGrafik.pfad("bruestung")), o + Vector2(6, 26), a)
+			return
 		draw_texture_rect(neu_bild(WandGrafik.pfad("stellung")), Rect2(o + Vector2(2, -2), Vector2(60, 48)), false, a)
 		draw_texture(neu_bild(WandGrafik.pfad("bruestung")), o + Vector2(6, 26), a)
 		return
@@ -2465,17 +2496,25 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
 	var o := Vector2(z) * Werte.ZELLE
 	var unten := inhalt(z + Vector2i.DOWN) == WALL
-	var v := 0 if (z.x * 7 + z.y * 3) % 5 != 0 else 1 + (z.x + z.y) % 4
-	if WandGrafik.da("top_4"):   # Vorgabe Paul: mehr Abwechslung – Stil A – etwa jede zweite Oberseite mit Lüftung, Luke, Leitung oder Licht
-		var h := posmod(hash(z * 11 + Vector2i(5, 3)), 20)
-		v = 0 if h < 9 else (1 if h < 13 else (3 if h < 16 else (2 if h < 18 else 4)))
 	if Werte.grafik_hd:
 		unten = true   # HD-2D: die Seiten macht der 3D-Mauerblock, hier nur die Oberseite
 	var hoehe := 64.0 if unten else 46.0
-	if _wand_oben.is_empty():
-		for i in 5:
-			_wand_oben.append(neu_bild(WandGrafik.pfad("top_%d" % i)))   # Leistung – Pfad nicht je Mauer und Bild zusammensetzen
-	draw_texture_rect_region(_wand_oben[v], Rect2(o, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
+	var form: Array = _verbund.get(z, []) if feld.has(z) else _verbund_form(z)   # Vorschau: nicht im Feld, nicht im Zwischenspeicher
+	if form.is_empty() and feld.has(z):
+		form = _verbund_form(z)
+		_verbund[z] = form
+	if form[0] != null:
+		draw_texture_rect_region(form[0], Rect2(o, Vector2(64, hoehe)), Rect2(int(form[1]) * 64, 0, 64, hoehe), a)
+		_zeichne_stutzen(o, int(form[2]), hoehe, a)
+	else:
+		var v := 0 if (z.x * 7 + z.y * 3) % 5 != 0 else 1 + (z.x + z.y) % 4
+		if WandGrafik.da("top_4"):   # Rückfall ohne Verbund-Bild: Stil A mit Zufallsvarianten wie bisher
+			var h := posmod(hash(z * 11 + Vector2i(5, 3)), 20)
+			v = 0 if h < 9 else (1 if h < 13 else (3 if h < 16 else (2 if h < 18 else 4)))
+		if _wand_oben.is_empty():
+			for i in 5:
+				_wand_oben.append(neu_bild(WandGrafik.pfad("top_%d" % i)))   # Leistung – Pfad nicht je Mauer und Bild zusammensetzen
+		draw_texture_rect_region(_wand_oben[v], Rect2(o, Vector2(64, hoehe)), Rect2(0, 0, 64, hoehe), a)
 	if inhalt(z + Vector2i.UP) != WALL:
 		draw_rect(Rect2(o, Vector2(64, 3)), Color("b8c2cc") * a)
 	if inhalt(z + Vector2i.LEFT) != WALL:
@@ -2488,6 +2527,109 @@ func _zeichne_wall_neu(z: Vector2i, alpha: float) -> void:
 			front = WandGrafik.hell(front)   # Stellung – Leuchtband heller
 		draw_texture(front, o + Vector2(0, 46), a)
 		draw_rect(Rect2(o + Vector2(0, 64), Vector2(64, 4)), Color(0, 0, 0, 0.28 * alpha))
+
+
+## Oberseiten im Verbund: die Form eines Mauerfelds folgt seinen vier Nachbarn (Einzelstück, Ende, gerades Stück,
+## Ecke, T-Stück, Kreuzung; Felder in 2×2 dicken Blöcken sind schlichte Fläche). Ein Kanal mit Leitung läuft die Strecke
+## entlang, biegt an Ecken ab, trifft sich an T-Stück und Kreuzung im Verteiler und endet an Enden in einer Kappe.
+## Auf geraden Strecken trägt jedes vierte Feld (vom linken bzw. oberen Ende gezählt) Lüftung oder Licht.
+## Bilder je Form als Streifen aus 64-px-Feldern (Licht von oben links, darum gezeichnet statt gedreht), siehe
+## werkzeuge/wand_verbund_bilder.py. Fehlt ein Bild, gilt der alte Zufall aus top_0 … top_4.
+## Leistung: die Form liegt je Feld im Zwischenspeicher `_verbund`, geleert, wenn sich Feld oder Ausbauten ändern
+## (_verbund_pruefen am Anfang von _draw).
+const RAND_N := 1
+const RAND_O := 2
+const RAND_S := 4
+const RAND_W := 8
+var _verbund := {}          # Wall-Zelle -> [Bild oder null, Feld im Streifen, Stutzen-Bits]
+var _verbund_stand := 0
+var _verbund_bilder := {}   # Name -> Texture2D oder null
+
+func _verbund_pruefen() -> void:
+	var stand := [feld, ausbau, turm_art].hash()
+	if stand != _verbund_stand:
+		_verbund_stand = stand
+		_verbund.clear()
+
+
+func _verbund_bild(name: String) -> Texture2D:
+	if not _verbund_bilder.has(name):
+		_verbund_bilder[name] = neu_bild(WandGrafik.pfad(name)) if WandGrafik.da(name) else null
+	return _verbund_bilder[name]
+
+
+## Gehört das Nachbarfeld zum Mauerverbund? (PliPlop steht auf dem Boden – dort endet die Mauer.)
+func _im_verbund(z: Vector2i) -> bool:
+	return feld.get(z, FREI) == WALL and not pp_flach(z)
+
+
+func _in_flaeche(z: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+		var e := z + d
+		if _im_verbund(e) and _im_verbund(e + Vector2i.RIGHT) and _im_verbund(e + Vector2i.DOWN) and _im_verbund(e + Vector2i.ONE):
+			return true
+	return false
+
+
+## [Bild, Feld im Streifen, Stutzen-Bits] – Stutzen nur auf Fläche: Kanal eines Nachbarn, der keine Fläche ist.
+func _verbund_form(z: Vector2i) -> Array:
+	var n := _im_verbund(z + Vector2i.UP)
+	var o := _im_verbund(z + Vector2i.RIGHT)
+	var s := _im_verbund(z + Vector2i.DOWN)
+	var w := _im_verbund(z + Vector2i.LEFT)
+	var name := ""
+	var nr := 0
+	var stutzen := 0
+	if _in_flaeche(z):
+		name = "top_flaeche"
+		for paar: Array in [[n, Vector2i.UP, RAND_N], [o, Vector2i.RIGHT, RAND_O], [s, Vector2i.DOWN, RAND_S], [w, Vector2i.LEFT, RAND_W]]:
+			if paar[0] and not _in_flaeche(z + (paar[1] as Vector2i)):
+				stutzen |= int(paar[2])
+	else:
+		match int(n) + int(o) + int(s) + int(w):
+			0:
+				name = "top_einzel"
+			1:
+				name = "top_ende"
+				nr = 0 if n else (1 if o else (2 if s else 3))
+			2:
+				if (n and s) or (o and w):
+					name = "top_gerade"
+					nr = 0 if o else 1
+					# Takt: jedes vierte Feld der Strecke (ab dem linken bzw. oberen Ende) Lüftung oder Licht
+					var schritt := Vector2i.LEFT if o else Vector2i.UP
+					var k := 0
+					var c := z + schritt
+					while _im_verbund(c) and k < 64:
+						k += 1
+						c += schritt
+					if k % 4 == 2:
+						name = "top_gerade_akzent"
+						nr = (0 if o else 1) + (0 if (k / 4) % 2 == 0 else 2)
+						if _verbund_bild(name) == null:
+							name = "top_gerade"
+							nr = 0 if o else 1
+				else:
+					name = "top_ecke"
+					nr = 0 if (n and o) else (1 if (o and s) else (2 if (s and w) else 3))
+			3:
+				name = "top_t"
+				nr = 0 if not n else (1 if not o else (2 if not s else 3))
+			_:
+				name = "top_kreuz"
+	return [_verbund_bild(name), nr, stutzen]
+
+
+## Kanalstutzen an den Rändern einer Fläche oder Stellung (je Bit ein Feld aus top_stutzen).
+func _zeichne_stutzen(o: Vector2, bits: int, hoehe: float, a: Color) -> void:
+	if bits == 0:
+		return
+	var tex := _verbund_bild("top_stutzen")
+	if tex == null:
+		return
+	for i in 4:
+		if bits & (1 << i):
+			draw_texture_rect_region(tex, Rect2(o, Vector2(64, hoehe)), Rect2(i * 64, 0, 64, hoehe), a)
 
 
 ## Gelände aus der Karten-Datei. Wasser: blaue Fläche mit hellem Ufer und Wellen. Fels: Brocken mit Licht oben

@@ -48,7 +48,7 @@ const LISTE: Array[Dictionary] = [
 			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart.",
 			"Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt.",
 			"Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie).",
-			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
+			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
 			"Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte).",
 			"Zählt nicht für Rangliste und Phantome."],
 		"erfolg": "deutscher_sparer", "rangliste": false},

@@ -309,7 +309,7 @@ func welle_starten() -> Dictionary:
 		return _antwort(false, "Keine Bauphase.")
 	spiel._meldung = ""
 	beobachter.welle_beginnt()
-	spiel.starte_welle()
+	spiel.starte_welle(true)   # Bots starten direkt, ohne die Rückfrage „ohne Fabrik“
 	return _antwort(spiel.phase == 1, spiel._meldung)
 
 

@@ -1447,6 +1447,7 @@ func _baue_daten() -> void:
 	# Gelände nur, wo es welches gibt – laufende Karte mit Gelände oder Szenario-Editor, nie im Startmenü
 	if not _mit_gelaende():
 		regeln = regeln.filter(func(e: Dictionary) -> bool: return _kennung(e) != "Gelände")
+	regeln = _eliten_karte() + regeln   # nur in einer Partie mit Elite-Akten, dann vorn
 
 	if b2_geliehen:
 		W.modell_zuruecksetzen()   # B2 nur zum Lesen – die laufenden Regeln bleiben unberührt
@@ -1455,6 +1456,52 @@ func _baue_daten() -> void:
 	_daten = [gegner, truppen, bauten, regeln, _anfuehrer_karten(), _held_karten("brakk"), _held_karten("irrtuermer"), _held_karten("sonde7"), _ring_karten()]
 	for i in _wahl.size():
 		_wahl[i] = clampi(_wahl[i], 0, maxi(0, (_daten[i] as Array).size() - 1))
+
+
+## Karte „Eliten und Bosse“ (Reiter Regeln), solange die laufende Partie Elite-Akte hat (Elitewellen, Phantom-Modus):
+## je aufgedecktem Akt Special und Boss mit den langen Texten, künftige Akte „noch unbekannt“. Sonst leer.
+func _eliten_karte() -> Array:
+	var sp := get_tree().current_scene if is_inside_tree() else null
+	if sp == null or sp.get("_menue") != null or not (sp.get("elitewellen") is EliteWellen):
+		return []
+	var ew: EliteWellen = sp.get("elitewellen")
+	var st := ew.leiste()
+	if st.is_empty():
+		return []
+	var bosse: Array = st["bosse"]
+	var abschnitte: Array = [[tr("Bosse"), Stil.KUPFER, [tr("Bosse laufen an Bodentruppen vorbei; nur der Spawner-Hund kämpft.")]]]
+	var bild_typ := "hund"
+	for i in (st["akte"] as Array).size():
+		var a: Dictionary = st["akte"][i]
+		var von := int(a["start"])
+		var bis := von + int(a["laenge"]) - 1
+		var typ := str(a["typ"])
+		if not Werte.ELITE_AKTE.has(typ):
+			abschnitte.append([tr("Akt %d · Runde %d–%d") % [i + 1, von, bis], Stil.TEXT_BLASS, [tr("noch unbekannt")]])
+			continue
+		var info: Dictionary = Werte.ELITE_AKTE[typ]
+		var zeilen: Array = ["%s: %s" % [tr(str(info["special_name"])), tr(str(info["special_text"]))]]   # sprache: fest
+		if bosse.has(bis) or not ew.phantom():   # Phantom: der Boss nur, wenn der Angreifer ihn geplant hat
+			zeilen.append(tr("Boss in Runde %d: %s – %s") % [bis, tr(str(info["boss"])), tr(str(info["boss_text"]))])
+		abschnitte.append([tr("Akt %d: %s · Runde %d–%d") % [i + 1, tr(str(info["name"])), von, bis], Stil.KUPFER, zeilen])
+		if von <= int(st["aktuell"]):
+			bild_typ = typ
+	return [{"name": tr("Eliten und Bosse"), "kennung": "Eliten", "unter": tr("Akte dieser Partie"), "marke": tr("Elitewellen"), "marke_farbe": Stil.KUPFER,   # sprache: fest (Kennung)
+		"bild": _figur(Werte.GEGNER[bild_typ]), "abschnitte": abschnitte}]
+
+
+## Öffnet die Übersicht auf der Karte „Eliten und Bosse“ (Klick auf die Elite-Ansage im HUD).
+func zeige_eliten() -> void:
+	visible = true
+	var i := (_daten[3] as Array).find_custom(func(e: Dictionary) -> bool: return _kennung(e) == "Eliten")
+	if i < 0:
+		return
+	_modus = 0
+	_reiter = 3
+	_letzter[0] = 3
+	_wahl[3] = i
+	_scroll = 0.0
+	queue_redraw()
 
 
 func _mit_gelaende() -> bool:
@@ -1564,7 +1611,7 @@ func _paul_figur_texte() -> Array:
 		tr("[Q] Schmiergeld: Gegner bis %s Felder bleiben %s s stehen (keine Eliten, keine Großen). Kostet %d %% des Budgets (mindestens %d). Paul redet sich raus: %s s unverwundbar. Pause %s s.") % [_z(q["radius"]), _z(q["sek"]), roundi(float(q["anteil"]) * 100.0), int(q["min_preis"]), _z(q["schutz"]), _z(q["abkling"])],
 		tr("[E] Koffer-Wurf: bis %s Felder zur Maus, platzt in einen Münzregen – %s Schaden im Umkreis von %s Feldern, %d Münzen Kleingeld. Pause %s s.") % [_z(e["weite"]), _z(e["schaden"]), _z(e["radius"]), int(e["muenzen"]), _z(e["abkling"])],
 		tr("[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg."),
-		tr("Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (%s s).") % _z(pf["bauzeit"]),
+		tr("Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s).") % _z(pf["bauzeit"]),
 		tr("Fällt er, kommt er zur nächsten Runde wieder.")]
 
 
@@ -1605,12 +1652,7 @@ func _anfuehrer_karten() -> Array:
 				var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
 				kz.append("%s (%s + %s): %s" % [tr(str(kd["name"])), tr(str(PaulModus.TEIL_NAMEN[kd["teile"][0]])), tr(str(PaulModus.TEIL_NAMEN[kd["teile"][1]])), tr(str(kd["text"]))])
 			abschnitte.append([tr("Outfit-Kombinationen"), Stil.GOLD, kz])
-			var bz: Array = [tr("Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s.") % [PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[0])), PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[1]))]]
-			for art: String in Werte.PAUL_LADEN:
-				var bn: Array = Werte.PAUL_BAU_NAMEN[art]
-				bz.append("%s (%d) → %s → %s: %s" % [tr(str(bn[0])), int(Werte.PAUL_LADEN[art]["preis"]), tr(str(bn[1])), tr(str(bn[2])), tr(str(Werte.PAUL_LADEN[art]["text"]))])
-			bz.append(tr("Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden.") % roundi((Werte.PAUL_GLITZER - 1.0) * 100.0))
-			abschnitte.append([tr("Pauls Laden"), Stil.LEUCHT, bz])
+			abschnitte.append_array(PaulLeiste.uebersicht())   # Pauls Bauten und Laden: Werte je Stufe aus den Tabellen
 		if id == "irrtuermer":
 			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen()])
 			abschnitte.append([tr("Truppenturm"), Stil.LEUCHT, _truppenturm_zeilen()])

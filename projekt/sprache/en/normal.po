@@ -695,8 +695,12 @@ msgstr " If it gets through, the match is lost."
 msgid "AKT %d: %s"
 msgstr "ACT %d: %s"
 
-msgid "Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren."
-msgstr "Act %d · Boss: %s – %s If it gets through, the match is lost."
+#. Elitewellen: Ansage zu Aktbeginn (Name, Special kurz, Runden des Akts, Boss-Runde); [I] = Taste der Übersicht
+msgid "Akt %d: %s – %s Runde %d–%d, Boss in Runde %d. Nachlesen: [I]"
+msgstr "Act %d: %s – %s Rounds %d–%d, boss in round %d. Details: [I]"
+
+msgid "Boss: %s – %s Kommt er durch, ist die Partie verloren. Nachlesen: [I]"
+msgstr "Boss: %s – %s If it gets through, the match is lost. Details: [I]"
 
 msgid "Akt %d · %s (Runde %d von 4): %s – %s"
 msgstr "Act %d · %s (round %d of 4): %s – %s"
@@ -918,8 +922,8 @@ msgstr "Sonde 7: finish the tutorial step first – or \"End Tutorial\"."
 msgid "Der Taktikplaner ist leer: erst Einheiten auf das Band setzen."
 msgstr "The Tactics Planner is empty: put units on the belt first."
 
-msgid "Erst eine Fabrik bauen [1]."
-msgstr "Build a factory first [1]."
+msgid "Noch keine Fabrik gebaut – noch einmal drücken, um trotzdem zu starten."
+msgstr "No factory built yet – press again to start anyway."
 
 msgid "Phantom-Angriff · Runde %d"
 msgstr "Phantom attack · round %d"
@@ -1346,9 +1350,6 @@ msgstr "Wall upgrade: passage for your own troops only."
 
 msgid "Verstärkt einen Erdwall: Die erste Sprengung trifft nur den Wallpanzer, der Erdwall bleibt stehen. Stoppt auch die Sprengung in die Tiefe."
 msgstr "Reinforces a wall: the first blast only hits the Wall Armor, the wall stays standing. Also stops blasts from going deeper."
-
-msgid "Pauls Laden (nur in der Bauphase): Bauten auf freien Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift."
-msgstr "Paul's Shop (build phase only): buildings on free walls – Paul walks over and builds them himself. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift."
 
 msgid "Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann."
 msgstr "Paul (%d, once per match): flicks gold coins and collects loose change. After that [8] opens his shop – buildings only Paul himself can build."

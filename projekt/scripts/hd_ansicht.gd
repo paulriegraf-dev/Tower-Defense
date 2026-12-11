@@ -1152,6 +1152,11 @@ func _wand_materialien() -> void:
 		_mats[paar[0]] = m
 	if WandGrafik.da("stellung3d"):
 		(_mats["front_hell"] as StandardMaterial3D).albedo_texture = karte.neu_bild(WandGrafik.pfad("stellung3d"))
+	if WandGrafik.da("bruestung3d"):   # Brüstung der Stellung im Stil A (sonst Farbklötze wie bisher)
+		var br: StandardMaterial3D = licht.call(_farbmaterial(Color.WHITE))
+		br.albedo_texture = karte.neu_bild(WandGrafik.pfad("bruestung3d"))
+		br.albedo_color = Color(0.78, 0.8, 0.88)   # eine Stufe dunkler als die Mauerkrone: Deckung hebt sich ab
+		_mats["bruestung"] = br
 	_mats["fase"] = licht.call(_farbmaterial(Color("8d9cb0")))
 	_mats["farbe"] = licht.call(_farbmaterial(Color.WHITE))
 	(_mats["farbe"] as StandardMaterial3D).vertex_color_use_as_albedo = true
@@ -1495,10 +1500,33 @@ func _klotz(name: String, x0: float, x1: float, y0: float, y1: float, z0: float,
 
 
 ## Brüstung der Stellung: zwei Pfeiler und ein niedriges Mittelstück vorn, cyane Kante, dazu niedrige Seitenwangen.
+## Stil A (wand/v3/bruestung3d.png): Schutzplatten mit der Pixeltextur der Mauer, Ecksockel mit Kappe, schmale
+## Schießscharte nach vorn, Lichtband wie an der Stellungsfront, Seitenwangen nach hinten abgestuft (niedriger Rücken).
+## Höhen und Grundriss wie die alte Brüstung (Pfeiler 0,36, Mittelstück 0,24, vorn z1-0,16 … z1-0,04), damit Posen,
+## Lafette und Mündungsfeuer der Truppen ohne Änderung passen.
 func _bruestung(z: Vector2i) -> void:
 	var x0 := float(z.x)
 	var x1 := x0 + 1.0
 	var z1 := float(z.y) + 1.0
+	if _mats.has("bruestung"):
+		var kappe := Color("4e6571")
+		for s: float in [1.0, -1.0]:
+			var a := x0 + 0.04 if s > 0.0 else x1 - 0.34
+			var b := a + 0.30
+			_platten_klotz(a, b, H, H + 0.34, z1 - 0.17, z1 - 0.03)                       # Ecksockel
+			_klotz("farbe", a - 0.01, b + 0.01, H + 0.34, H + 0.37, z1 - 0.18, z1 - 0.02, kappe)   # Kappe
+			_klotz("leucht", a + 0.07, b - 0.07, H + 0.25, H + 0.27, z1 - 0.03, z1 - 0.02, Color("70d0da"))
+			var w := x0 + 0.03 if s > 0.0 else x1 - 0.11
+			_platten_klotz(w, w + 0.08, H, H + 0.24, z1 - 0.38, z1 - 0.17)                # Seitenwange vorn
+			_platten_klotz(w, w + 0.08, H, H + 0.13, z1 - 0.58, z1 - 0.38)                # ... nach hinten niedriger
+		# zwei Schutzplatten, dazwischen die Schießscharte mit dunkler Bank
+		_platten_klotz(x0 + 0.34, x0 + 0.475, H, H + 0.24, z1 - 0.15, z1 - 0.05)
+		_platten_klotz(x1 - 0.475, x1 - 0.34, H, H + 0.24, z1 - 0.15, z1 - 0.05)
+		_klotz("farbe", x0 + 0.475, x1 - 0.475, H, H + 0.1, z1 - 0.13, z1 - 0.07, Color("1b1a28"))
+		for a: float in [x0 + 0.35, x1 - 0.465]:
+			_klotz("leucht", a, a + 0.115, H + 0.16, H + 0.18, z1 - 0.05, z1 - 0.04, Color("70d0da"))
+			_klotz("leucht", a + 0.03, a + 0.085, H + 0.16, H + 0.18, z1 - 0.04, z1 - 0.035, Color("e5e8e7"))
+		return
 	var d := Color("3a414b")
 	_klotz("farbe", x0 + 0.04, x0 + 0.36, H, H + 0.36, z1 - 0.16, z1 - 0.04, d)
 	_klotz("farbe", x1 - 0.36, x1 - 0.04, H, H + 0.36, z1 - 0.16, z1 - 0.04, d)
@@ -1506,6 +1534,22 @@ func _bruestung(z: Vector2i) -> void:
 	_klotz("leucht", x0 + 0.04, x1 - 0.04, H + 0.36, H + 0.38, z1 - 0.16, z1 - 0.04, Color("6fe6ff"))
 	_klotz("farbe", x0 + 0.02, x0 + 0.12, H, H + 0.28, z1 - 0.7, z1 - 0.16, d)
 	_klotz("farbe", x1 - 0.12, x1 - 0.02, H, H + 0.28, z1 - 0.7, z1 - 0.16, d)
+
+
+## Quader mit der Plattentextur der Brüstung: jede Fläche beginnt oben links im Bild (helle Oberkante oben),
+## 64 × 32 Bildpunkte = 1 × 0,5 Felder – gleiche Pixeldichte wie die Mauer.
+func _platten_klotz(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void:
+	var st := _st("bruestung")
+	var bx := x1 - x0
+	var by := (y1 - y0) / 0.5
+	var bz := z1 - z0
+	var uv := func(u: float, v: float) -> Array:
+		return [Vector2(0, 0), Vector2(u, 0), Vector2(u, v), Vector2(0, v)]
+	_viereck(st, [Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1)], uv.call(bx, bz / 0.5))
+	_viereck(st, [Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y0, z1), Vector3(x0, y0, z1)], uv.call(bx, by))
+	_viereck(st, [Vector3(x1, y1, z0), Vector3(x0, y1, z0), Vector3(x0, y0, z0), Vector3(x1, y0, z0)], uv.call(bx, by))
+	_viereck(st, [Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x0, y0, z1), Vector3(x0, y0, z0)], uv.call(bz, by))
+	_viereck(st, [Vector3(x1, y1, z1), Vector3(x1, y1, z0), Vector3(x1, y0, z0), Vector3(x1, y0, z1)], uv.call(bz, by))
 
 
 ## Wallpanzer (16.11.): dicke Stahlplatten mit Nieten auf jeder offenen Seite der Mauer, oben eine helle Kante –

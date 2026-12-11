@@ -82,6 +82,9 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Elitewellen: kurze Ansagen, Übersicht „Eliten und Bosse“ unter [I]; Bosse laufen an Bodentruppen vorbei (nur der Spawner-Hund kämpft), mehrere Bosse etwas langsamer
+- Pauls Bauten: Auswahl über [8] wie bei den Türmen, auch auf freiem Boden, Wirkkreis per Klick, Mautstelle mit Schranke
+- Mauern im Verbund: durchlaufende Oberseiten, neue Stellung
 - Phantom-Modus: Elite-Akte in Runde 11–14 und 15–18 – ein Elite-Special auswählen und in der Bossrunde den Boss dazukaufen
 - Phantom-Angriff lässt sich nach geschlossenem Tab fortsetzen; wer stattdessen neu startet, verliert den Lauf
 - Englisch wählbar: Einstellungen → Sprache (Deutsch bleibt Standard)

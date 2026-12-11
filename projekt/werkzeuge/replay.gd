@@ -114,8 +114,8 @@ func _process(delta: float) -> bool:
 		runden_index += 1
 		leben_vorher = spiel.leben
 		runde_start = sim_zeit
-		spiel.starte_welle()
-		if spiel.phase == 0:    # keine Fabrik: Runde kann nicht starten
+		spiel.starte_welle(true)
+		if spiel.phase == 0:    # Runde kann nicht starten
 			zeile.append({"runde": spiel.welle, "ausgang": "kein Start"})
 			return _lauf_fertig()
 	elif spiel.phase == 2:    # Ende

@@ -911,19 +911,12 @@ fehlt
 Abrissbirne
 Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
 Bau 6 Erdwälle.  →  +40
-Bau-Stufe 2 von 3 (nächste Stufe als Teamleiter) – die Bauten steigen mit Pauls Titel.
-Bauten auf freien Erdwällen, je einer – Paul läuft hin und baut selbst. Klick auf einen Bau öffnet ihn.
 Deine Technogunner besiegen 11 Gegner.  →  +75
-Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
-Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts.
 Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40
-Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
 Goldene Munition +48 %
 Grundbesitz
 Inkasso-Kanzlei
-Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
-Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache).
 Kapselturm
 Kleiner Einkauf
 Leben ×3.2  ·  Wurf
@@ -933,12 +926,11 @@ Mitarbeiter des Monats
 NEU
 Normal
 Normal · Pflicht
-PAULS LADEN
 Paul · Sachbearbeiter
+Pauls Bauten · Klick = wählen, dann aufs Feld
 Pfandhaus
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schranke
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
@@ -981,7 +973,7 @@ Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40
 Goldene Munition +48 %
 Grundbesitz
-Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten.
+Je Bauphase ein Gratis-Zug, danach 40, 80, 160.
 Kapselturm
 Kleiner Einkauf
 Leben ×3.2  ·  Wurf
@@ -995,7 +987,6 @@ Paul · Sachbearbeiter
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
 Stufe 2 von 3
@@ -1003,6 +994,7 @@ Unterschrift
 Ziehen  (gratis)
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1037,7 +1029,7 @@ Bau 6 Erdwälle.  →  +40
 Deine Technogunner besiegen 11 Gegner.  →  +75
 Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40
-Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg.
 Goldene Munition +48 %
 Grundbesitz
 Kleiner Einkauf
@@ -1054,13 +1046,13 @@ Pfandhaus
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
 Stufe 2 von 3
 Unterschrift
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1093,7 +1085,7 @@ Alles abheben
 Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
 Bau 6 Erdwälle.  →  +40
 Deine Technogunner besiegen 11 Gegner.  →  +75
-Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es.
+Ein Viertel einzahlen.
 Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40
 Goldene Munition +48 %
@@ -1111,7 +1103,6 @@ Paul · Sachbearbeiter
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
 Stufe 2 von 3
@@ -1121,6 +1112,7 @@ Viertel einzahlen
 Zins hier: +0 % je Runde (hinten 6 %, an der Front 25 %)
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1170,15 +1162,13 @@ Paul · Sachbearbeiter
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
 Stufe 2 von 3
-Umkreis 2,5 Felder · Prämie +75 %
 Unterschrift
-Wer hier durchlief und später durchbricht, plündert nichts.
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1196,7 +1186,6 @@ fehlt
 1200
 150
 2
-2 Gold je Gegner (Elite ×5)
 250
 3
 30
@@ -1228,15 +1217,14 @@ Paul · Sachbearbeiter
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schranke
-Schranke: jeder 10. Gegner bleibt 1 s stehen.
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schwer
 Stufe 2 von 3
 Unterschrift
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1270,7 +1258,7 @@ Bau 6 Erdwälle.  →  +40
 Deine Technogunner besiegen 11 Gegner.  →  +75
 Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40
-Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen.
+Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg.
 Goldene Munition +48 %
 Grundbesitz
 Jetzt tilgen
@@ -1287,7 +1275,6 @@ Pfandhaus
 Rechtsklick auf den Bau: abreißen (halber Preis).
 Reiß 5 Erdwälle ab – sonst 1 Leben weg.  →  +75
 Runde 12/20
-Schließen
 Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).  →  +115 + 6 Erdwälle
 Schuld: 300, fällig nach Runde 14 – sonst 2 Leben weg.
 Schwer
@@ -1295,6 +1282,7 @@ Stufe 2 von 3
 Unterschrift
 Zinsen +121
 fehlt
+×
 ×1
 ×2
 ×21
@@ -1637,7 +1625,7 @@ fehlt
 Abrissbirne
 Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.  →  +75 + Gratis-Fabrik
 Bau 6 Erdwälle.  →  +40
-Brakk | Der Grundmodus | Kommandant des Technoclans – der Grundmodus. | Figur Brakk mit Klonmaschine | Alle Bauwerke, alle Türme | Fabriken und Türme bis Stufe 3 | Gratis-Wälle, -Stellung je Runde | Das Spiel ohne Sonderregeln | Keine: der Allrounder | Die Figur Brakk gibt es einmal je Partie. |  | Irrtürmer | Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um | Ingenieur, der auf Türme setzt. | Figur Irrtürmer | Stufe 4: Turm verwandeln | Truppenturm und PliPlop 3cK | Turm-Stufen 25 % billiger | Türme schießen auch ohne Stütze | 7 Erdwälle je Runde | Höchstens 4 Fabriken | Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop. | Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art. | Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle. | Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen). | PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze. | Erfolg: Baumeister | Sonde 7 | Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten | Setzt auf Infanterie und MG-Nester. | Figur Sonde 7 | Fabriken zum halben Preis | Ausbau gleich auf Stufe 2 | Fabrik-Stufen 25 % billiger | MG-Stellung mit Ausbau | Elite-Truppen auf Stufe 4 | Nur 1 Truppe je Fabrik | Türme: nur Funk und Heil (Stufe 3) | Kein Schildgenerator | Keine Gratis-Stellung | Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben. | Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3. | MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s). | Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit. | Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50. | Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller. | Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken). | Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno. | Auch eine spezialisierte Fabrik hält nur 1 Truppe. | Erfolg: Ausbilder | Paul | Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens. | Zum Spaß: Koffer, Gold und Unsinn. | Figur Paul | Aufträge und Beförderungen | Zinsen steigen mit dem Konto | Goldene Munition | Pauls Laden: 5 Bauten | Türme und Fabriken bis Stufe 4 | 10 statt 15 Leben | Durchbruch: −3 % Budget | Deals mit Haken strafen | Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten. | Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks. | Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde. | Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. | Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt. | Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie). | Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel. | Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte). | Zählt nicht für Rangliste und Phantome. | Tipp: Deutscher Sparer
+Brakk | Der Grundmodus | Kommandant des Technoclans – der Grundmodus. | Figur Brakk mit Klonmaschine | Alle Bauwerke, alle Türme | Fabriken und Türme bis Stufe 3 | Gratis-Wälle, -Stellung je Runde | Das Spiel ohne Sonderregeln | Keine: der Allrounder | Die Figur Brakk gibt es einmal je Partie. |  | Irrtürmer | Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um | Ingenieur, der auf Türme setzt. | Figur Irrtürmer | Stufe 4: Turm verwandeln | Truppenturm und PliPlop 3cK | Turm-Stufen 25 % billiger | Türme schießen auch ohne Stütze | 7 Erdwälle je Runde | Höchstens 4 Fabriken | Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop. | Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art. | Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle. | Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen). | PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze. | Erfolg: Baumeister | Sonde 7 | Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten | Setzt auf Infanterie und MG-Nester. | Figur Sonde 7 | Fabriken zum halben Preis | Ausbau gleich auf Stufe 2 | Fabrik-Stufen 25 % billiger | MG-Stellung mit Ausbau | Elite-Truppen auf Stufe 4 | Nur 1 Truppe je Fabrik | Türme: nur Funk und Heil (Stufe 3) | Kein Schildgenerator | Keine Gratis-Stellung | Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben. | Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3. | MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s). | Die Truppe im Nest bringt ihre Art und ihre Stufe-2-Karte mit. | Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50. | Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller. | Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken). | Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno. | Auch eine spezialisierte Fabrik hält nur 1 Truppe. | Erfolg: Ausbilder | Paul | Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens. | Zum Spaß: Koffer, Gold und Unsinn. | Figur Paul | Aufträge und Beförderungen | Zinsen steigen mit dem Konto | Goldene Munition | Pauls Laden: 5 Bauten | Türme und Fabriken bis Stufe 4 | 10 statt 15 Leben | Durchbruch: −3 % Budget | Deals mit Haken strafen | Koffer: je Bauphase 3 Auftragskarten, eine nehmen (ab Runde 10 zwei). Viel Geld lockt seltene Karten. | Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks. | Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde. | Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart. | Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt. | Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie). | Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel. | Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte). | Zählt nicht für Rangliste und Phantome. | Tipp: Deutscher Sparer
 Deine Technogunner besiegen 11 Gegner.  →  +75
 Gegnerweg 27 Felder
 Gib mindestens ein Viertel deines Budgets aus.  →  +40

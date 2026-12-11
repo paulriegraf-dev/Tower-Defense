@@ -10,7 +10,8 @@ extends Node
 ##  Goldrausch     Umgedrehte Zinsstaffel (werte.gd), Goldene Munition: eigener Schaden wächst mit dem Konto beim
 ##                 Wellenstart (ohne Deckel). Horten kostet: jeder Durchbruch plündert das Konto, Lecks kosten Zinsen.
 ##  Kleingeld      Besiegte Gegner lassen Münzen liegen, die Figur Paul hebt sie auf (halbe Prämie in die Beute).
-##  Pauls Laden    Nach dem Kauf der Figur öffnet [8] den Laden: fünf Bauten auf Erdwällen (je einer).
+##  Pauls Bauten   Nach dem Kauf der Figur wählt [8] das Werkzeug „Pauls Bauten“: Kärtchenleiste über der Konsole
+##                 (paul_leiste.gd), fünf Bauten (je einer), Paul läuft hin und baut selbst.
 
 const PERKS := {
 	"zinseszins": {"name": "Zinseszins", "text": "Jeder Zinssatz +3 Prozentpunkte.", "symbol": "%"},
@@ -72,7 +73,16 @@ var _geguckt := {}              # Gegner-ID -> true (Werbetafel, je Gegner einma
 var buff := {}                  # Kapsel-Buffs für die nächste/laufende Welle: {"turbo": true, "muenzregen": true, "konfetti": true}
 var muenzen: Array = []         # [{"p": Vector2, "rest": s, "wert": int, "bild": Sprite2D}]
 var platzieren := ""            # Laden-Art, die gerade gesetzt wird ("" = keine)
+var wahl := false               # [8]: Kärtchenleiste der Bauten ist offen (noch nichts gewählt)
+var gewaehlt := Karte.KEINE     # angeklickter Bau (Inkasso, Maut): Wirkkreis und Wirkungszeile
 var tafel: PaulTafel = null
+var leiste: PaulLeiste = null
+var feld_bild: PaulBauten = null  # Vorschau, Wirkkreise und Bewegtes der Bauten auf dem Feld
+var bilanz := {}                # Zelle -> {"n": Gegner, "gold": Gold} der laufenden Runde (Maut, Inkasso)
+var bilanz_alt := {}            # dasselbe für die letzte überstandene Runde
+var boden := {}                 # Zelle -> true: der Bau steht auf dem Boden (sonst auf einem Erdwall)
+const BILD_VERSATZ := Vector2(0, -24)   # Bild eines Baus über seinem Träger (mitte + 8 nach unten)
+const BILD_GROESSE := 1.3
 var _muenz_tex: Texture2D = null
 
 
@@ -89,6 +99,9 @@ func richte_ein(p_spiel: Node) -> void:
 	tafel = PaulTafel.new()
 	tafel.paul = self
 	add_child(tafel)
+	feld_bild = PaulBauten.new()
+	add_child(feld_bild)
+	feld_bild.richte_ein(self)
 
 
 # ------------------------------------------------------------------ Aufrufe aus main.gd
@@ -133,6 +146,8 @@ func nach_laden() -> void:
 func welle_beginnt() -> void:
 	tafel.zu()
 	platzieren = ""
+	wahl = false
+	bilanz.clear()
 	var schritte := floorf(float(int(spiel.budget) + (schwein if kombi("bling") else 0)) / float(Werte.PAUL_GOLD_SCHRITT))
 	gold_faktor = 1.0 + schritte * Werte.PAUL_GOLD_JE * (1.0 + 0.5 * int(perks.get("goldkugeln", 0)))
 	if bool(buff.get("turbo", false)):
@@ -144,6 +159,7 @@ func welle_beginnt() -> void:
 ## Rundenende (überstanden): Wette, Sparschwein, Buffs, Beförderung.
 func runde_ende(verloren: int, kampf_sek: float) -> void:
 	var zeilen: Array = []
+	bilanz_alt = bilanz.duplicate(true)
 	if bauten.values().has("schwein") and schwein > 0:
 		var z := roundi(schwein * schwein_zins())
 		schwein += z
@@ -183,10 +199,15 @@ func gegner_besiegt(g: Gegner, praemie: int) -> void:
 	var mehr := 0.0
 	if bool(buff.get("goldrausch", false)):
 		mehr += 1.0
-	if _im_inkasso(g.position):
+	var ink := _inkasso_bei(g.position)
+	if ink != Karte.KEINE:
 		mehr += float(Werte.PAUL_INKASSO[bau_stufe() - 1][1])
 	if mehr > 0.0 and praemie > 0:
 		spiel._praemie_gutschreiben(roundi(praemie * mehr), g.position)
+		if ink != Karte.KEINE:   # Bilanz des Büros und die Extra-Prämie fliegt sichtbar hin
+			var extra := roundi(praemie * float(Werte.PAUL_INKASSO[bau_stufe() - 1][1]))
+			_bilanz(ink, 0, extra)
+			feld_bild.praemie_flug(g.position, ink, extra)
 	if spiel.kommandant == null or not (spiel.kommandant.kit is FigurPaul) or praemie <= 0:
 		return
 	var kg: Dictionary = Werte.FIGUR_PAUL["kleingeld"]
@@ -253,11 +274,19 @@ static func kombis_mit(perk: String) -> Array:
 	return aus
 
 
-func _im_inkasso(p: Vector2) -> bool:
+## Inkassobüro, in dessen Kreis `p` liegt (KEINE = keins). Derselbe Radius wie der gezeichnete Wirkkreis.
+func _inkasso_bei(p: Vector2) -> Vector2i:
 	for z: Vector2i in bauten:
-		if str(bauten[z]) == "inkasso" and p.distance_to(karte.mitte(z)) <= float(Werte.PAUL_INKASSO[bau_stufe() - 1][0]) * Werte.ZELLE:
-			return true
-	return false
+		if str(bauten[z]) == "inkasso" and p.distance_to(karte.mitte(z)) <= wirk_weite("inkasso"):
+			return z
+	return Karte.KEINE
+
+
+func _bilanz(z: Vector2i, n: int, gold: int) -> void:
+	var b: Dictionary = bilanz.get(z, {"n": 0, "gold": 0})
+	b["n"] = int(b["n"]) + n
+	b["gold"] = int(b["gold"]) + gold
+	bilanz[z] = b
 
 
 ## Sparschwein: Zins nach Lage – Anteil des Wegs vom eigenen HQ zum Gegner-HQ (Luftlinie), dazu die Bau-Stufe.
@@ -322,7 +351,7 @@ func _befoerdern() -> void:
 		perk_offen += 1
 	if bau_stufe() != vorher and not bauten.is_empty():
 		_bilder_neu()
-		spiel.melde(tr("Pauls Bauten steigen auf Stufe %d.") % bau_stufe(), 5.0, "geld")
+		feld_bild.aufstieg = bau_stufe()   # Einblendung und Aufleuchten, sobald die Beförderung gewählt ist
 	if perk_offen > 0 and perk_angebot.is_empty():
 		_perks_ziehen()
 		if spiel.phase == BAU and not tafel.offen():
@@ -583,15 +612,70 @@ func laden_offen() -> bool:
 	return spiel.kommandant != null and spiel.kommandant.kit is FigurPaul
 
 
-## [8], wenn die Figur schon da ist: Laden-Tafel. true = übernommen.
+## [8] bzw. Klick auf Pauls Bild, wenn die Figur schon da ist: Werkzeug „Pauls Bauten“ – die Kärtchenleiste geht auf
+## (ist ein Bau gewählt: neu wählen; ist sie offen: weg). true = übernommen.
 func taste_8() -> bool:
 	if not laden_offen():
 		return false
 	if spiel.phase != BAU:
 		spiel.melde(tr("Pauls Laden hat nur in der Bauphase offen."), 3.0)
 		return true
-	tafel.laden_auf()
+	if wahl:
+		werkzeug_aus()
+		return true
+	spiel.werkzeug = Karte.FREI
+	tafel.zu()
+	gewaehlt = Karte.KEINE
+	platzieren = ""
+	wahl = true
 	return true
+
+
+## Werkzeug „Pauls Bauten“ ablegen (Rechtsklick, Esc, anderes Werkzeug).
+func werkzeug_aus() -> void:
+	wahl = false
+	platzieren = ""
+
+
+## Ist das Werkzeug „Pauls Bauten“ gerade in der Hand (Leiste offen oder ein Bau an der Maus)?
+func bauten_werkzeug() -> bool:
+	return wahl or (platzieren != "" and platzieren != "glitzer")
+
+
+## Was die Leiste über der Konsole zeigt: "wahl" (Kärtchen), "wirkung" (angeklickter Bau) oder "".
+func leiste_modus() -> String:
+	if wahl and spiel.phase == BAU:
+		return "wahl"
+	if str(bauten.get(gewaehlt, "")) in ["inkasso", "maut"]:
+		return "wirkung"
+	return ""
+
+
+## Zeilen der Wirkung eines angeklickten Baus: Name und Stufe, eine Zeile Wirkung (Werte aus den Tabellen), die
+## Bilanz der Runde (im Kampf die laufende, sonst die letzte) und in der Bauphase der Abriss-Hinweis.
+func wirkung_zeilen(z: Vector2i) -> Array:
+	var art := str(bauten.get(z, ""))
+	if art == "":
+		return []
+	var bs := bau_stufe()
+	var zeilen: Array = ["%s  ·  %s" % [bau_name(art), tr("Stufe %d von 3") % bs]]
+	if art == "inkasso":
+		zeilen.append(tr("Prämie +%d %% für Gegner, die hier fallen · wer hier durchlief, plündert nichts") % roundi(float(Werte.PAUL_INKASSO[bs - 1][1]) * 100.0))
+	elif art == "maut":
+		var gold := int(Werte.PAUL_MAUT[bs - 1]) * (2 if kombi("abzocker") else 1)
+		var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bs - 1])
+		zeilen.append(tr("%d Gold je Gegner (Elite ×5) · jeder %d. bleibt 1 s stehen") % [gold, jeder] if jeder > 0 else tr("%d Gold je Gegner (Elite ×5)") % gold)
+	var kampf: bool = spiel.phase == KAMPF
+	var b: Dictionary = (bilanz if kampf else bilanz_alt).get(z, {})
+	if not kampf and not bilanz_alt.has(z) and bilanz_alt.is_empty():
+		zeilen.append(tr("Bilanz: nach der nächsten Runde"))
+	elif art == "maut":
+		zeilen.append((tr("diese Runde: %d Gegner, +%d Gold") if kampf else tr("letzte Runde: %d Gegner, +%d Gold")) % [int(b.get("n", 0)), int(b.get("gold", 0))])
+	else:
+		zeilen.append((tr("diese Runde: %d gepfändet, +%d Prämie") if kampf else tr("letzte Runde: %d gepfändet, +%d Prämie")) % [int(b.get("n", 0)), int(b.get("gold", 0))])
+	if not kampf:
+		zeilen.append(tr("Rechtsklick auf den Bau: abreißen (halber Preis)."))
+	return zeilen
 
 
 func laden_waehlen(art: String) -> void:
@@ -602,8 +686,9 @@ func laden_waehlen(art: String) -> void:
 		spiel.melde(tr("Nicht genug Budget."), 2.5)
 		return
 	platzieren = art
+	wahl = false
 	tafel.zu()
-	spiel.melde(tr("%s: auf einen freien Erdwall klicken – Paul läuft hin und baut ihn selbst (Rechtsklick bricht ab).") % tr(str(Werte.PAUL_LADEN[art]["name"])), 5.0)
+	spiel.melde(tr("%s: auf ein freies Feld oder einen freien Erdwall klicken – Paul läuft hin und baut selbst (Rechtsklick bricht ab).") % tr(str(Werte.PAUL_LADEN[art]["name"])), 5.0)
 
 
 func belegt(z: Vector2i) -> bool:
@@ -613,8 +698,9 @@ func belegt(z: Vector2i) -> bool:
 func _setzen(z: Vector2i) -> String:
 	if platzieren == "glitzer":
 		return _glitzer_setzen(z)
-	if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.posten.has(z) or bauten.has(z):
-		return tr("Pauls Bauten stehen auf einem freien Erdwall (ohne Stellung, Turm, Tor).")
+	var grund := bau_grund(z, platzieren)
+	if grund != "":
+		return grund
 	var preis := int(Werte.PAUL_LADEN[platzieren]["preis"])
 	if int(spiel.budget) < preis:
 		return tr("Nicht genug Budget.")
@@ -622,12 +708,66 @@ func _setzen(z: Vector2i) -> String:
 	var fig := figur()
 	if fig == null:
 		return tr("Pauls Bauten baut nur Paul selbst – erst die Figur aufstellen ([8]).")
-	var grund := fig.bau_auftrag(z, platzieren)
+	grund = fig.bau_auftrag(z, platzieren)
 	if grund != "":
 		return grund
 	var name_ := tr(str(Werte.PAUL_LADEN[platzieren]["name"]))
 	platzieren = ""
 	return tr("Paul macht sich auf den Weg: %s.") % name_
+
+
+## Darf `art` auf `z` stehen? "" = ja, sonst der Grund. Ein freier Erdwall (ohne Stellung, Turm, Tor) oder ein freies
+## Bodenfeld – dort wie eine Fabrik (bebaubar, nicht in Zone, Checkpoint, HQ), und der Gegnerweg darf nicht ganz zu sein.
+func bau_grund(z: Vector2i, _art: String) -> String:
+	if not karte.in_karte(z):
+		return tr("Hier ist kein Platz.")
+	if bauten.has(z):
+		return tr("Dort steht ein Bau aus Pauls Laden.")
+	if karte.inhalt(z) == Karte.WALL:
+		if karte.ausbau.has(z) or karte.posten.has(z):
+			return tr("Pauls Bauten brauchen ein freies Feld oder einen freien Erdwall (ohne Stellung, Turm, Tor).")
+		return ""
+	if not karte.ist_bebaubar(z) or karte.hindernis.has(z):
+		return tr("Pauls Bauten brauchen ein freies Feld oder einen freien Erdwall (ohne Stellung, Turm, Tor).")
+	if not _weg_bleibt(z):
+		return tr("Hier würde der Bau den Gegnerweg ganz versperren.")
+	return ""
+
+
+## Bleibt der Weg der Gegner (und jeder Nebenweg) bis zum HQ offen, wenn `z` gesperrt ist? Ein unerreichbarer
+## Abschnitt fehlt in der Route (sie springt zum nächsten Checkpoint) – darum lückenlos prüfen, nicht nur das Ende.
+func _weg_bleibt(z: Vector2i) -> bool:
+	karte.setze_sperre(z, true)
+	var ziel := karte.ziel_zelle(karte.checkpoints.size())
+	var ok := true
+	for weg: Array in [karte.pfad] + karte.neben_pfade:
+		if weg.is_empty() or weg[-1] != ziel:
+			ok = false
+		for i in range(1, weg.size()):
+			if (weg[i] - weg[i - 1]).length_squared() != 1:
+				ok = false
+	karte.setze_sperre(z, false)
+	return ok
+
+
+## Ort des Bild-Trägers eines Baus (die HD-Ansicht nimmt Ort und Höhe – Wall oder Boden – von ihm).
+func bild_ort(z: Vector2i) -> Vector2:
+	return karte.mitte(z) + Vector2(0, 8)
+
+
+## Wirkkreis eines Baus in Pixeln (0 = keiner): Inkasso-Umkreis, Maut-Weite, Plünderkreis des Sparschweins.
+func wirk_weite(art: String) -> float:
+	match art:
+		"inkasso":
+			return float(Werte.PAUL_INKASSO[bau_stufe() - 1][0]) * Werte.ZELLE
+		"maut":
+			return Werte.PAUL_MAUT_WEITE * Werte.ZELLE
+		"schwein":
+			return SCHWEIN_WEITE * Werte.ZELLE
+	return 0.0
+
+
+const SCHWEIN_WEITE := 1.5   # Felder: so nah plündern Gegner das Sparschwein
 
 
 func figur() -> FigurPaul:
@@ -638,8 +778,8 @@ func figur() -> FigurPaul:
 
 ## Paul ist am Erdwall angekommen und hat gebaut (figur_paul.gd).
 func bau_fertig(z: Vector2i, art: String) -> String:
-	if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z) or karte.posten.has(z) or bauten.has(z):
-		return tr("Der Erdwall ist nicht mehr frei – Paul packt wieder ein.")
+	if bau_grund(z, art) != "":
+		return tr("Der Platz ist nicht mehr frei – Paul packt wieder ein.")
 	if bauten.values().has(art):
 		return tr("%s steht schon – je Bau nur einer.") % tr(str(Werte.PAUL_LADEN[art]["name"]))
 	var preis := int(Werte.PAUL_LADEN[art]["preis"])
@@ -647,6 +787,9 @@ func bau_fertig(z: Vector2i, art: String) -> String:
 		return tr("Nicht genug Budget – Paul packt wieder ein.")
 	spiel.budget -= preis
 	bauten[z] = art
+	if karte.inhalt(z) == Karte.FREI:   # auf dem Boden: ein Hindernis wie eine Fabrik, aber niemand greift es an
+		boden[z] = true
+		karte.setze_sperre(z, true)
 	_bild(z)
 	Ton.am_ort(spiel, "paul_kasse", karte.mitte(z), "ui-klick")
 	spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.6, Color("ffd34d"))
@@ -656,15 +799,16 @@ func bau_fertig(z: Vector2i, art: String) -> String:
 func _bild(z: Vector2i) -> void:
 	if _bilder.has(z) and is_instance_valid(_bilder[z]):
 		return
-	var traeger := Node2D.new()   # Ort und Wall-Höhe für die HD-Ansicht
-	traeger.position = karte.mitte(z) + Vector2(0, 8)
+	var traeger := Node2D.new()   # Ort und Höhe (Wall oder Boden) für die HD-Ansicht
+	traeger.position = bild_ort(z)
 	var s := Sprite2D.new()
 	s.texture = bau_bild(str(bauten[z]))
-	s.offset = Vector2(0, -24)
-	s.scale = Vector2.ONE * 1.3
+	s.offset = BILD_VERSATZ
+	s.scale = Vector2.ONE * BILD_GROESSE
 	traeger.add_child(s)
 	spiel.figuren.add_child(traeger)
 	_bilder[z] = traeger
+	feld_bild.bau_steht(z, traeger, s)
 
 
 ## Bild eines Baus auf der aktuellen Bau-Stufe (paul_x.png, paul_x_2.png, paul_x_3.png; fehlt eins, das darunter).
@@ -708,6 +852,7 @@ func glitzer_verteilen() -> void:
 	if glitzer_frei <= 0:
 		return
 	platzieren = "glitzer"
+	wahl = false
 	tafel.zu()
 	spiel.melde(tr("Glitzer-Staub (%d): auf einen eigenen Erdwall, eine Stellung oder einen Turm klicken. Rechtsklick: später.") % glitzer_frei, 6.0)
 
@@ -798,7 +943,7 @@ func _kredit_faellig() -> String:
 ## Wall weg (Sprenger, Abriss): der Bau ist verloren; das Sparschwein zahlt dann aus.
 func _bauten_pruefen() -> void:
 	for z: Vector2i in bauten.keys():
-		if karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z):
+		if not boden.has(z) and (karte.inhalt(z) != Karte.WALL or karte.ausbau.has(z)):
 			_entfernen(z, true)
 	for z: Vector2i in glitzer.keys():
 		if karte.inhalt(z) != Karte.WALL:
@@ -810,6 +955,9 @@ func _bauten_pruefen() -> void:
 func _entfernen(z: Vector2i, zerstoert: bool) -> void:
 	var art: String = bauten[z]
 	bauten.erase(z)
+	if boden.has(z):
+		boden.erase(z)
+		karte.setze_sperre(z, false)
 	if _bilder.has(z) and is_instance_valid(_bilder[z]):
 		(_bilder[z] as Node).queue_free()
 	_bilder.erase(z)
@@ -829,11 +977,22 @@ func abriss(z: Vector2i) -> bool:
 	return true
 
 
-## Klick auf einen Laden-Bau in der Bauphase: seine Tafel.
+## Klick auf einen Laden-Bau. Inkasso und Maut (auch im Kampf): gewählt wie ein Turm – Wirkkreis auf dem Feld und
+## die Wirkungszeile über der Konsole, nochmal = abwählen. Kapsel, Kredit, Sparschwein (Bauphase): ihre kleine Tafel
+## am Bau, beim Sparschwein dazu der Plünderkreis.
 func bau_klick(z: Vector2i) -> bool:
-	if not bauten.has(z) or spiel.phase != BAU:
+	if not bauten.has(z):
 		return false
-	tafel.bau_auf(str(bauten[z]))
+	var art := str(bauten[z])
+	if art in ["inkasso", "maut"]:
+		gewaehlt = Karte.KEINE if gewaehlt == z else z
+		tafel.zu()
+		Ton.spiele(spiel, "ui-klick", -4.0)
+		return true
+	if spiel.phase != BAU:
+		return false
+	gewaehlt = z
+	tafel.bau_auf(art, z)
 	return true
 
 
@@ -938,6 +1097,23 @@ func schwein_abheben() -> String:
 
 # ------------------------------------------------------------------ jeden Schritt
 
+func _exit_tree() -> void:
+	if leiste != null and is_instance_valid(leiste):
+		leiste.queue_free()
+
+
+func _process(_d: float) -> void:
+	if leiste == null and spiel.get("_hud") != null:   # Kärtchenleiste im HUD, über der Konsole
+		leiste = PaulLeiste.new()
+		leiste.paul = self
+		leiste.hud = spiel._hud
+		spiel._hud.wurzel.add_child(leiste)
+	if (wahl or platzieren != "") and int(spiel.werkzeug) != Karte.FREI:
+		werkzeug_aus()   # ein anderes Werkzeug ist gewählt
+	if gewaehlt != Karte.KEINE and (not bauten.has(gewaehlt) or (not str(bauten[gewaehlt]) in ["inkasso", "maut"] and not tafel.offen())):
+		gewaehlt = Karte.KEINE   # Bau weg bzw. seine Tafel zu
+
+
 func _physics_process(_takt: float) -> void:
 	var dt := Werte.sim_schritt()
 	for m: Dictionary in muenzen:
@@ -972,6 +1148,8 @@ func _physics_process(_takt: float) -> void:
 				for g: Gegner in spiel.gegner:
 					if is_instance_valid(g) and not g._tot and not _gepfaendet.has(g.get_instance_id()) and g.position.distance_to(mitte) <= weite:
 						_gepfaendet[g.get_instance_id()] = true
+						_bilanz(z, 1, 0)
+						feld_bild.pfand(g)
 			"maut":
 				for g: Gegner in spiel.gegner:
 					if is_instance_valid(g) and not g._tot and not g.klon and not _maut.has(g.get_instance_id()) and g.position.distance_to(mitte) <= Werte.PAUL_MAUT_WEITE * Werte.ZELLE:
@@ -981,14 +1159,17 @@ func _physics_process(_takt: float) -> void:
 						spiel._praemie_gutschreiben(gold, g.position)
 						spiel.effekte.flaeche(g.position, Werte.ZELLE * 0.3, Color("ffd34d"))
 						Ton.am_ort(spiel, "paul_muenzen", g.position, "ui-klick")
+						_bilanz(z, 1, gold)
+						feld_bild.maut_zahlt(z, g.position, gold, g.elite)
 						var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bau_stufe() - 1])
 						if jeder > 0 and _maut_zahl % jeder == 0 and not g.elite and not BrakkFortschritt.gross(g):
 							g.betaeubt = maxf(g.betaeubt, 1.0)   # Schranke
+							feld_bild.maut_haelt(z, g)
 			"schwein":
 				if schwein <= 0:
 					continue
 				for g: Gegner in spiel.gegner:
-					if is_instance_valid(g) and not g._tot and not _gepluendert.has(g.get_instance_id()) and g.position.distance_to(mitte) <= 1.5 * Werte.ZELLE:
+					if is_instance_valid(g) and not g._tot and not _gepluendert.has(g.get_instance_id()) and g.position.distance_to(mitte) <= SCHWEIN_WEITE * Werte.ZELLE:
 						_gepluendert[g.get_instance_id()] = true
 						var weg := maxi(1, roundi(schwein * 0.08))
 						schwein -= weg
@@ -998,9 +1179,10 @@ func _physics_process(_takt: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
-		if k == KEY_ESCAPE and (tafel.offen() or platzieren != ""):
+		if k == KEY_ESCAPE and (tafel.offen() or platzieren != "" or wahl or gewaehlt != Karte.KEINE):
 			tafel.zu()
-			platzieren = ""
+			werkzeug_aus()
+			gewaehlt = Karte.KEINE
 			get_viewport().set_input_as_handled()
 		elif k == KEY_K and spiel.phase == BAU and (not angebot.is_empty() or perk_offen > 0):
 			if tafel.offen():
@@ -1014,14 +1196,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton) or not event.pressed:
 		return
 	var z := karte.zelle_bei(spiel.maus_welt())
-	if platzieren == "":   # Klick auf einen Laden-Bau: links seine Tafel, rechts abreißen
+	if wahl:   # Leiste offen, aber nichts gewählt: ein Klick ins Feld legt das Werkzeug weg
+		werkzeug_aus()
+		get_viewport().set_input_as_handled()
+		return
+	if platzieren == "":   # Klick auf einen Laden-Bau: links Wirkung bzw. Tafel, rechts abreißen
 		var mb := event as InputEventMouseButton
-		if bauten.has(z) and spiel.phase == BAU and int(spiel.werkzeug) == Karte.FREI:
+		if bauten.has(z) and int(spiel.werkzeug) == Karte.FREI:
 			if mb.button_index == MOUSE_BUTTON_LEFT and bau_klick(z):
 				get_viewport().set_input_as_handled()
 			elif mb.button_index == MOUSE_BUTTON_RIGHT and abriss(z):
 				spiel.melde(tr("Abgerissen – halber Preis zurück."), 2.5)
 				get_viewport().set_input_as_handled()
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			gewaehlt = Karte.KEINE   # Klick woandershin wählt ab (und wirkt sonst wie immer)
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		var t := _setzen(z)
@@ -1036,7 +1225,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func speichern() -> Dictionary:
 	var b: Array = []
 	for z: Vector2i in bauten:
-		b.append([z.x, z.y, bauten[z]])
+		b.append([z.x, z.y, bauten[z], 1] if boden.has(z) else [z.x, z.y, bauten[z]])   # 1 = auf dem Boden
 	return {"marken": marken, "stufe": stufe, "perks": perks.duplicate(), "perk_offen": perk_offen, "bauten": b, "schwein": schwein,
 		"shift": spiel.kommandant != null and spiel.kommandant.kit is FigurPaul and (spiel.kommandant.kit as FigurPaul).shift_genutzt,
 		"angebot": angebot.duplicate(true), "wahl_rest": wahl_rest, "strang": strang.duplicate(),
@@ -1052,9 +1241,14 @@ func laden(d: Dictionary) -> void:
 	perk_offen = int(d.get("perk_offen", 0))
 	Werte.PAUL_ZINS_PLUS = 0.03 * int(perks.get("zinseszins", 0))
 	schwein = int(d.get("schwein", 0))
+	for z: Vector2i in boden:
+		karte.setze_sperre(z, false)
 	bauten.clear()
+	boden.clear()
 	for e: Variant in d.get("bauten", []):
 		bauten[Vector2i(int(e[0]), int(e[1]))] = str(e[2])
+		if (e as Array).size() > 3 and int(e[3]) == 1:   # alte Stände: alles auf Erdwällen
+			boden[Vector2i(int(e[0]), int(e[1]))] = true
 	angebot = d.get("angebot", []) as Array if d.get("angebot", []) is Array else []
 	wahl_rest = int(d.get("wahl_rest", 0))
 	strang = (d.get("strang", {}) as Dictionary).duplicate() if d.get("strang", {}) is Dictionary else {}
@@ -1067,6 +1261,9 @@ func laden(d: Dictionary) -> void:
 	for z: Vector2i in bauten.keys():   # alte Stände: Bauten, die es nicht mehr gibt
 		if not Werte.PAUL_LADEN.has(str(bauten[z])):
 			bauten.erase(z)
+			boden.erase(z)
+	for z: Vector2i in boden:
+		karte.setze_sperre(z, true)
 	if bool(d.get("shift", false)) and spiel.kommandant != null and spiel.kommandant.kit is FigurPaul:
 		(spiel.kommandant.kit as FigurPaul).shift_genutzt = true
 	_bauten_zeigen()

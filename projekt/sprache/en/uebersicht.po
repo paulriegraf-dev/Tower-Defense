@@ -440,9 +440,6 @@ msgstr "It tears thick walls made of plain walls up to 4 tiles deep. Posts, gate
 msgid "Die Batterie mit Schwerer Ladung bläst Rauch weg."
 msgstr "The battery with Heavy Charge blows smoke away."
 
-msgid "Die Bauten steigen mit Pauls Titel: Stufe 2 als %s, Stufe 3 als %s."
-msgstr "The buildings rise with Paul's title: Tier 2 as %s, Tier 3 as %s."
-
 msgid "Die Fabrik baut fest diese Truppe, dafür eine mehr (%d statt %d). Ein Wechsel ist danach nicht mehr möglich."
 msgstr "The factory builds this troop for good, but one more (%d instead of %d). No switching after that."
 
@@ -1147,9 +1144,6 @@ msgstr "Bad match for: %s"
 
 msgid "Pauls Laden"
 msgstr "Paul's Shop"
-
-msgid "Pauls Laden: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) den Laden. Paul baut selbst: Er läuft zum Erdwall und baut dort (%s s)."
-msgstr "Paul's Shop: after that [8] (or a click on his picture in the build bar) opens the shop. Paul builds himself: he walks to the wall and builds there (%s s)."
 
 msgid "Perks"
 msgstr "Perks"
@@ -2075,3 +2069,53 @@ msgstr "−%s/hit"
 msgctxt "faehigkeit"
 msgid "Sprung"
 msgstr "Jump"
+
+#. Karte „Eliten und Bosse“ im Reiter Regeln (Elitewellen, Phantom-Modus)
+msgid "Bosse"
+msgstr "Bosses"
+
+msgid "Bosse laufen an Bodentruppen vorbei; nur der Spawner-Hund kämpft."
+msgstr "Bosses walk past ground troops; only the Spawn Hound fights."
+
+msgid "Akt %d · Runde %d–%d"
+msgstr "Act %d · Rounds %d–%d"
+
+msgid "Akt %d: %s · Runde %d–%d"
+msgstr "Act %d: %s · Rounds %d–%d"
+
+msgid "Boss in Runde %d: %s – %s"
+msgstr "Boss in round %d: %s – %s"
+
+msgid "Akte dieser Partie"
+msgstr "Acts of this match"
+
+# Pauls Bauten: Werte je Stufe (paul_leiste.gd → uebersicht)
+msgid "Pauls Bauten"
+msgstr "Paul's Buildings"
+
+msgid "Platz: ein freies Feld oder ein freier Erdwall (ohne Stellung, Turm, Tor). Auf dem Boden ist der Bau ein Hindernis wie eine Fabrik – den Gegnerweg darf er nicht ganz versperren. Paul läuft hin und baut selbst."
+msgstr "Spot: a free tile or a free wall (no post, tower or gate). On the ground the building is an obstacle like a factory – it must not block the enemy path completely. Paul walks over and builds it himself."
+
+msgid "Bau-Stufe 2 ab Titel %s, Stufe 3 ab Titel %s."
+msgstr "Building level 2 from title %s, level 3 from title %s."
+
+msgid "Klick auf Inkassobüro oder Mautstelle: Wirkkreis und Bilanz der Runde. Rechtsklick in der Bauphase: abreißen (halber Preis)."
+msgstr "Click on Debt Collector or Toll Booth: range circle and the round's balance. Right-click in the build phase: tear down (half price)."
+
+msgid "Stufe 1 / 2 / 3: %d / %d / %d Gratis-Züge je Bauphase, danach ab %d Gold (verdoppelt sich)"
+msgstr "Level 1 / 2 / 3: %d / %d / %d free pulls per build phase, then from %d gold (doubles)"
+
+msgid "Stufe 1 / 2 / 3: %s / %s / %s × Rundenbonus, zurück ×%s / %s / %s nach %d Runden"
+msgstr "Level 1 / 2 / 3: %s / %s / %s × Round Bonus, pay back ×%s / %s / %s after %d rounds"
+
+msgid "Stufe 1 / 2 / 3: Zins-Bonus +%d / %d / %d %% (Grundzins %d–%d %% je Runde nach Lage)"
+msgstr "Level 1 / 2 / 3: interest bonus +%d / %d / %d%% (base interest %d–%d%% per round by location)"
+
+msgid "Stufe 1 / 2 / 3: Umkreis %s / %s / %s Felder · Prämie +%d / %d / %d %%"
+msgstr "Level 1 / 2 / 3: radius %s / %s / %s tiles · Bounty +%d / %d / %d%%"
+
+msgid "Stufe 1 / 2 / 3: %d / %d / %d Gold je Gegner · Schranke hält %s / %s / %s"
+msgstr "Level 1 / 2 / 3: %d / %d / %d gold per enemy · barrier stops %s / %s / %s"
+
+msgid "jeder %d."
+msgstr "every %dth"

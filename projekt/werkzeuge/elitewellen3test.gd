@@ -5,6 +5,7 @@ extends SceneTree
 ##   D Granaten: Sorten je Variante; Kleber hält Truppen und Fabrik, Gas schadet, Schall bremst Türme, Aufputsch treibt an.
 ##   E Belagerer: zwei Schildträger, nur Gebäude, Marke legt einen Turm lahm.  F Bannerträger: Aura, Checkpoint fällt sofort.
 ##   G Grenadier: EMP lässt Türme schweigen und Fabriken stehen.  H Boss fällt: Specials erlöschen.
+##   I Bannerträger: weder seine Aura noch sein Schlachtruf treiben ihn selbst an (Grundtempo), ein Hund daneben ist schneller.
 ##   godot --headless --path . --fixed-fps 60 --audio-driver Dummy -s werkzeuge/elitewellen3test.gd
 
 var spiel: Node
@@ -14,7 +15,7 @@ var bilder := 0
 var fehler: Array[String] = []
 var merk := {}
 var gebaut: Array[Vector2i] = []
-var ablauf: Array[String] = ["A", "B", "C", "D", "E", "F", "G", "H"]
+var ablauf: Array[String] = ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
 
 
 func _initialize() -> void:
@@ -338,6 +339,50 @@ func _process(_delta: float) -> bool:
 			b.nimm_schaden(1.0e9, true)
 			pruefe(s.faehigkeit == "", "H Boss gefallen: Splitter erloschen")
 			_naechster()
+		"I":
+			if bilder == 1:
+				_welle("fahne", 4)
+				ew._boss_in = 0.0
+			var b := _boss_da(sek)
+			if b == null:
+				return false
+			b.leben = b.max_leben
+			var grund := float(b.daten["tempo"])
+			if not merk.has("b"):
+				merk["b"] = true
+				pruefe(is_equal_approx(grund, float(Werte.GEGNER["fahne"]["tempo"]) * float(Werte.ELITE_BOSS_TEMPO["fahne"])), "I Grundtempo %.2f Felder/s" % grund)
+				b.position = k.mitte(Vector2i(x0, my))
+				b.plane_neu()
+				var h: Gegner = spiel._neuer_gegner("hund", Werte.START_ZELLE, spiel._erstes_ziel)
+				h.wartet = true
+				merk["h"] = h
+				merk["t"] = sek
+				b._f_abkling = 1.0e9   # erst nur die Aura
+			var h: Gegner = merk["h"]
+			if is_instance_valid(h):
+				h.position = b.position + Vector2(Werte.ZELLE, 0)
+			if sek - float(merk["t"]) > 0.5 and not merk.has("aura"):
+				merk["aura"] = true
+				pruefe(is_equal_approx(b.tempo(), grund), "I Aura läuft: Bannerträger im Grundtempo (%.2f / %.2f)" % [b.tempo(), grund])
+				pruefe(is_instance_valid(h) and h.rausch > 0.0 and h.rausch_faktor >= 1.0 + Werte.AURA_PLUS - 0.01, "I Hund daneben in der Aura (×%.2f)" % (h.rausch_faktor if is_instance_valid(h) else 0.0))
+				b._f_abkling = 0.0   # jetzt der Schlachtruf
+				merk["p0"] = b.position
+				merk["k0"] = float(spiel._kampf_sek)
+			if merk.has("aura") and not merk.has("ruf"):
+				var ruf := ew.banner.filter(func(x: Dictionary) -> bool: return x["traeger"] == b)
+				if not ruf.is_empty() and b._f_phase == 0:
+					merk["ruf"] = true
+					merk["p1"] = b.position
+					merk["k1"] = float(spiel._kampf_sek)
+				elif sek - float(merk["t"]) > 6.0:
+					pruefe(false, "I kein Schlachtruf")
+					_naechster()
+			if merk.has("ruf") and float(spiel._kampf_sek) - float(merk["k1"]) > 2.0:
+				var weg := b.position.distance_to(merk["p1"]) / float(Werte.ZELLE)
+				var tempo := weg / (float(spiel._kampf_sek) - float(merk["k1"]))
+				pruefe(is_equal_approx(b.tempo(), grund) and tempo <= grund * 1.05, "I Schlachtruf: Bannerträger im Grundtempo (tempo() %.2f, gemessen %.2f Felder/s, Grund %.2f)" % [b.tempo(), tempo, grund])
+				pruefe(is_instance_valid(h) and h.rausch_faktor >= Werte.SCHLACHTRUF_MAL - 0.01 and h.tempo() > b.tempo(), "I Hund im Schlachtruf schneller (×%.2f, %.2f gegen %.2f)" % [h.rausch_faktor if is_instance_valid(h) else 0.0, h.tempo() if is_instance_valid(h) else 0.0, b.tempo()])
+				_naechster()
 	return false
 
 

@@ -117,7 +117,7 @@ func bau_auftrag(z: Vector2i, art: String) -> String:
 		if m.distance_to(k.position) < beste.distance_to(k.position):
 			beste = m
 	if beste == Vector2.INF:
-		return tr("Paul kommt an diesen Erdwall nicht heran (kein freies Feld daneben).")
+		return tr("Paul kommt dort nicht heran (kein freies Feld daneben).")
 	bau = {"z": z, "art": art, "steh": beste, "t": 0.0}
 	return ""
 

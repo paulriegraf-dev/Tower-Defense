@@ -186,7 +186,7 @@ func _normal() -> Array:
 		func():
 			s._hud.pause_aus()
 			_maus(Vector2(320, 150))
-			s.starte_welle()
+			s.starte_welle(true)
 			_warte = 150,
 		func(): _bild("welle"),
 		func():

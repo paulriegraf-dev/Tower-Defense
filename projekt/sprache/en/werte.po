@@ -605,14 +605,14 @@ msgstr "A big pack as a decoy, Sappers behind it."
 msgid "Ein Felsriegel mit zwei Pässen. Beide verteidigen – oder einen zumauern und halten."
 msgstr "A rock ridge with two passes. Defend both, or wall one off and hold."
 
-msgid "Ein gepanzerter Riese (Panzerung 6, sehr langsam): dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere; schlägt um sich, wenn Truppen nah sind."
-msgstr "An armored giant (armor 6, very slow): docks at every wall piece with a post or tower and drops six drones, two more every 20 s while it lives; lashes out when troops are close."
+msgid "Ein gepanzerter Riese, sehr langsam: dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere. Läuft an Bodentruppen vorbei und schlägt im Vorbeigehen nach denen in seiner Nähe."
+msgstr "An armored giant, very slow: docks at every wall piece with a post or tower and drops six drones, two more every 20 s while it lives. Walks past ground troops and strikes those close by as it passes."
 
-msgid "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Sein Biss trifft alles um ihn."
-msgstr "A giant Hound keeps summoning new Hounds until it falls. Its bite hits everything around it."
+msgid "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Als einziger Boss bleibt er an Bodentruppen hängen; sein Biss trifft alles um ihn."
+msgstr "A giant Hound keeps summoning new Hounds until it falls. The only boss that stops for ground troops; its bite hits everything around it."
 
-msgid "Ein riesiger Schildträger mit Frontschild und Panzerung 6. Alle 12 s ein Sturmstoß: alles in 2 Feldern fliegt zurück, die Hunde dahinter sprinten."
-msgstr "A giant Shield Bearer with front shield and armor 6. Every 12 s a storm push: everything within 2 tiles flies back, the Hounds behind it sprint."
+msgid "Ein riesiger Schildträger mit Frontschild und schwerer Panzerung. Läuft an Bodentruppen vorbei; alle 12 s ein Sturmstoß: alles am Boden um ihn fliegt zurück, die Hunde dahinter sprinten."
+msgstr "A giant Shield Bearer with front shield and heavy armor. Walks past ground troops; every 12 s a storm push: everything on the ground around it flies back, the Hounds behind it sprint."
 
 msgid "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es."
 msgstr "Deposit a quarter. Interest per round by location: a lot near the front, little at the back. Nearby enemies loot it."
@@ -1048,6 +1048,61 @@ msgstr "Hound"
 
 msgid "Hunde springen bis zu dreimal über Erdwälle."
 msgstr "Hounds jump over walls up to three times."
+
+#. Elitewellen: Kurztexte der Akte (ELITE_AKTE special_kurz / boss_kurz) für Ansage und Banner
+msgid "Hunde springen über Erdwälle."
+msgstr "Hounds jump over walls."
+
+msgid "Ruft laufend neue Hunde."
+msgstr "Keeps summoning new Hounds."
+
+msgid "Schildträger stoßen Truppen zurück."
+msgstr "Shield Bearers push troops back."
+
+msgid "Stößt alles vor sich weg."
+msgstr "Pushes everything in front of it away."
+
+msgid "Sprenger überleben ihre Ladung."
+msgstr "Sappers survive their charge."
+
+msgid "Sprengt Wälle auf seinem Weg."
+msgstr "Blasts walls on its path."
+
+msgid "Sanitäter heilen weiter und tragen einen Schild."
+msgstr "Medics heal farther and carry a shield."
+
+msgid "Heilt und holt Gefallene zurück."
+msgstr "Heals and brings the fallen back."
+
+msgid "Sphären-Treffer streuen auf Bodentruppen."
+msgstr "Sphere hits splash onto ground troops."
+
+msgid "Schießt nur auf Gebäude."
+msgstr "Fires only at buildings."
+
+msgid "Fahnenträger pflanzen Banner: Gegner dort schneller."
+msgstr "Flag Bearers plant banners: enemies there move faster."
+
+msgid "Gegner in seiner Nähe laufen schneller."
+msgstr "Enemies in range move faster."
+
+msgid "Rauchwerfer werfen fünf Granatsorten."
+msgstr "Smoke Throwers throw five grenade types."
+
+msgid "Wirft Granaten im Dauerfeuer, dazu EMP."
+msgstr "Throws grenades nonstop, plus EMP."
+
+msgid "Drohnen kapern lahmgelegte Türme."
+msgstr "Drones hijack disabled towers."
+
+msgid "Dockt an jedem Wall an, setzt Drohnen ab."
+msgstr "Docks at every wall, drops drones."
+
+msgid "Schwarmgeister schleudern Drohnen beim Tod."
+msgstr "Swarm Minds fling drones when they die."
+
+msgid "Wirft Drohnen, zerfällt zweimal."
+msgstr "Throws drones, splits twice."
 
 msgid "Hunde und Drohnen (ohne Panzer)"
 msgstr "Hounds and Drones (no armor)"

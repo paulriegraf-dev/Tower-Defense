@@ -116,7 +116,7 @@ func _teil_a_b() -> void:
 	var l: Dictionary = ew.leiste()
 	pruefe(int(l["runden"]) == Werte.LETZTE_RUNDE and l["bosse"] == [6, 10, 14, 18], "U Rundenleiste: Boss-Runden 6/10/14/18")
 	pruefe(str(l["akte"][0]["typ"]) == ew.akte[0] and str(l["akte"][1]["typ"]) == "", "U nur der laufende Akt ist aufgedeckt")
-	pruefe(ew.ansage(4).begins_with("Akt 1") and ew.ansage(6).contains("Boss") and ew.ansage(2) == "", "U Ansage der Bauphase: %s" % ew.ansage(4))
+	pruefe(ew.ansage(3).begins_with("Akt 1") and ew.ansage(4) == "" and ew.ansage(5) == "" and ew.ansage(6).begins_with("Boss") and ew.ansage(2) == "", "U Ansage nur zu Aktbeginn und in der Boss-Runde: %s" % ew.ansage(3))
 	spiel.welle = 6
 	ew._process(0.0)
 	pruefe(is_instance_valid(ew._wartend) and (ew._wartend as EliteWellen.Wartend).boss, "U Boss wartet in der Bauphase in der Zone")

@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 108   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 109   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -2134,26 +2134,35 @@ static var ELITE_GEBAUT: Array[String] = ["hund", "schild", "sprenger", "sani", 
 const ELITE_AKTE := {
 	"hund": {"name": "Rudel", "special": "galopp", "special_name": "Galopplauf",
 		"special_text": "Hunde springen bis zu dreimal über Erdwälle.",
-		"boss": "Spawner-Hund", "boss_text": "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Sein Biss trifft alles um ihn.",
+		"special_kurz": "Hunde springen über Erdwälle.", "boss_kurz": "Ruft laufend neue Hunde.",
+		"boss": "Spawner-Hund", "boss_text": "Ein riesiger Hund ruft unablässig neue Hunde herbei, bis er fällt. Als einziger Boss bleibt er an Bodentruppen hängen; sein Biss trifft alles um ihn.",
 		"boss_start": 0.0},
 	# E2 (9.12.)
 	"schild": {"name": "Schildwall", "special": "rammbock_l", "special_name": "Rammbock", "special_text": "Jeder Schildträger stößt einmal die Bodentruppen vor sich ein Feld zurück (Stellungen bleiben).",
-		"boss": "Wall", "boss_text": "Ein riesiger Schildträger mit Frontschild und Panzerung 6. Alle 12 s ein Sturmstoß: alles in 2 Feldern fliegt zurück, die Hunde dahinter sprinten.", "boss_start": 0.0},
+		"special_kurz": "Schildträger stoßen Truppen zurück.", "boss_kurz": "Stößt alles vor sich weg.",
+		"boss": "Wall", "boss_text": "Ein riesiger Schildträger mit Frontschild und schwerer Panzerung. Läuft an Bodentruppen vorbei; alle 12 s ein Sturmstoß: alles am Boden um ihn fliegt zurück, die Hunde dahinter sprinten.", "boss_start": 0.0},
 	"sprenger": {"name": "Pioniere", "special": "pionier", "special_name": "Pionier", "special_text": "Sprenger überleben ihre Ladung (drei je Pionier); eine an einer Fabrik legt sie lahm. Ab Runde 2 wirft die Stein-Schleuder weiter auf Fabriken.",
+		"special_kurz": "Sprenger überleben ihre Ladung.", "boss_kurz": "Sprengt Wälle auf seinem Weg.",
 		"boss": "Bohrmeister", "boss_text": "Kommt zur Rundenmitte und sprengt alle 6 s die Wälle auf seinem Weg, auch gepanzerte, zwei Felder tief. Die Trümmer halten deine Truppen 10 s auf.", "boss_start": 45.0, "boss_mitte": true},
 	"sani": {"name": "Lazarett", "special": "feldarzt", "special_name": "Feldarzt", "special_text": "Sanitäter heilen auf 4 Felder und tragen einen kleinen Schild, der sich nach 6 s ohne Treffer erneuert.",
+		"special_kurz": "Sanitäter heilen weiter und tragen einen Schild.", "boss_kurz": "Heilt und holt Gefallene zurück.",
 		"boss": "Chefarzt", "boss_text": "Kommt zur Rundenmitte: heilt alle 10 s die Gegner um sich und holt alle 20 s die letzten drei Gefallenen zurück – die vor ihm zuerst.", "boss_start": 45.0, "boss_mitte": true},
 	# E3 (9.12.)
 	"sphaere": {"name": "Feuerlinie", "special": "splitter", "special_name": "Splitterschuss", "special_text": "Treffer der Battlesphären auf Bodentruppen streifen alles im Umkreis; gegen Stellungen bleibt es ein Einzeltreffer.",
+		"special_kurz": "Sphären-Treffer streuen auf Bodentruppen.", "boss_kurz": "Schießt nur auf Gebäude.",
 		"boss": "Belagerer", "boss_text": "Eine riesige Battlesphäre hinter zwei Schildträgern: schießt nur auf Gebäude (Reichweite 5), ihre Splitter treffen die Gebäude daneben. Alle 15 s markiert sie ein Ziel – 3 s später schlagen alle Sphären dort ein.", "boss_start": 0.0},
 	"fahne": {"name": "Rausch", "special": "banner", "special_name": "Kriegsbanner", "special_text": "Beim ersten Kontakt pflanzt der Fahnenträger sein Banner: 6 s laufen und schlagen die Gegner im Umkreis 3 schneller.",
+		"special_kurz": "Fahnenträger pflanzen Banner: Gegner dort schneller.", "boss_kurz": "Gegner in seiner Nähe laufen schneller.",
 		"boss": "Bannerträger", "boss_text": "Großbanner: alle Gegner um ihn sind schneller, alle 12 s ein Schlachtruf mit doppeltem Tempo. Erreicht er einen Checkpoint, fällt der sofort.", "boss_start": 4.0},
 	"rauch": {"name": "Granaten", "special": "granaten", "special_name": "Granatgürtel", "special_text": "Jeder Rauchwerfer trägt eine Sorte: Rauch (grau), Gas (grün), Kleber (gelb), Schall (violett) oder Aufputsch (rot).",
+		"special_kurz": "Rauchwerfer werfen fünf Granatsorten.", "boss_kurz": "Wirft Granaten im Dauerfeuer, dazu EMP.",
 		"boss": "Grenadier", "boss_text": "Wirft alle 2,5 s eine Granate, alle Sorten im Wechsel, Reichweite 7. Alle 15 s eine EMP-Granate: Türme in der Fläche schweigen 3 s, Fabriken stehen 3 s.", "boss_start": 0.0},
 	# E4 (9.12.)
 	"belagerung": {"name": "Wallsturm", "special": "kapern", "special_name": "Kaperturm", "special_text": "Legen Myr-Drohnen einen Turm lahm, kapern sie ihn 8 s: er schießt kupfern auf deine Truppen (einmal je Turm und Runde).",
-		"boss": "Festung", "boss_text": "Ein gepanzerter Riese (Panzerung 6, sehr langsam): dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere; schlägt um sich, wenn Truppen nah sind.", "boss_start": 0.0},
+		"special_kurz": "Drohnen kapern lahmgelegte Türme.", "boss_kurz": "Dockt an jedem Wall an, setzt Drohnen ab.",
+		"boss": "Festung", "boss_text": "Ein gepanzerter Riese, sehr langsam: dockt an jedem Wallstück mit Stellung oder Turm an und setzt sechs Drohnen ab, solange er lebt alle 20 s zwei weitere. Läuft an Bodentruppen vorbei und schlägt im Vorbeigehen nach denen in seiner Nähe.", "boss_start": 0.0},
 	"schwarm": {"name": "Zerfall", "special": "drohnenwurf", "special_name": "Drohnenwurf", "special_text": "Stirbt ein Schwarmgeist, schleudert er seine Drohnen bis 3 Felder weit, auch über Wälle; die Landepunkte blinken kurz vorher.",
+		"special_kurz": "Schwarmgeister schleudern Drohnen beim Tod.", "boss_kurz": "Wirft Drohnen, zerfällt zweimal.",
 		"boss": "Schwarmmutter", "boss_text": "Wirft alle 15 s zwei Drohnen. Stirbt sie, fliegen sechs Drohnen nach hinten, und jede zerfällt noch einmal in zwei kleine (ohne Beute).", "boss_start": 0.0},
 }
 ## Zusatztrupps je Akt-Runde: so viele Gegner mehr je Akt-Position (1–4).
@@ -2161,7 +2170,12 @@ const ELITE_ZUSATZ_JE_AKT: int = 1
 ## Boss
 const ELITE_BOSS_LEBEN := {"hund": 30.0, "schild": 10.0, "sprenger": 28.0, "sani": 16.0, "sphaere": 14.0, "fahne": 8.0, "rauch": 15.0, "belagerung": 6.0, "schwarm": 7.0}          # × Grundleben des Typs (vor Rundenfaktor)
 const ELITE_BOSS_PANZER := {"hund": 3.0, "schild": 6.0, "sprenger": 4.0, "sani": 3.0, "sphaere": 3.0, "fahne": 2.0, "rauch": 3.0, "belagerung": 6.0, "schwarm": 4.0}
-const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.8, "sprenger": 0.7, "sani": 0.9, "sphaere": 0.8, "fahne": 0.52, "rauch": 0.8, "belagerung": 0.67, "schwarm": 1.0}           # × Tempo des Typs
+## × Tempo des Typs. Bosse laufen an Truppen vorbei (ELITE_BOSS_KAEMPFT): die Schweren (Festung, Wall, Schwarmmutter) sind
+## deshalb am langsamsten, Läufer (Bannerträger, Bohrmeister, Spawner-Hund) mit 0,9 Felder/s am flinksten.
+const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.65, "sprenger": 0.6, "sani": 0.9, "sphaere": 0.8, "fahne": 0.39, "rauch": 0.8, "belagerung": 0.6, "schwarm": 0.8}
+## Bleibt der Boss an Bodentruppen hängen und kämpft? Sonst läuft er an ihnen vorbei und wirkt nur über seine Fähigkeit
+## (Wälle versperren weiter). Gilt auch für die Boss-Karte im Phantom-Angriff.
+const ELITE_BOSS_KAEMPFT := {"hund": true, "schild": false, "sprenger": false, "sani": false, "sphaere": false, "fahne": false, "rauch": false, "belagerung": false, "schwarm": false}
 const ELITE_BOSS_GROESSE: float = 1.75
 const ELITE_BOSS_BEUTE_ANTEIL: float = 0.25        # Beute des Bosses = so viel der Prämien der festen Welle
 

@@ -460,7 +460,7 @@ func _ready() -> void:
 	_planer = _glyphenknopf(x, _planer_klick, "band", "Taktikplaner [L]", "Deine Welle planen")
 	_oben_rechts.append(_planer)
 
-	_neu = _emblem(Vector2(22, 12), _lexikon_klick, _male_neu)
+	_neu = _emblem(Vector2(22, 12), _neu_klick, _male_neu)
 	_neu.nur_bild = true
 	_neu.visible = false
 
@@ -657,9 +657,11 @@ func aktualisiere(_delta: float) -> void:
 
 	# Ansage: neue Gegner (normales Spiel) bzw. der Plan des Angreifers (Phantom-Verteidigung)
 	_neu_text = ""
-	if _bauphase and s.phantom_modus == "":
+	if _bauphase and s.phantom_modus == "" and s.elitewellen.aktiv():
+		_neu_text = s.elitewellen.neu_text(s.welle)   # Akt bzw. Boss allein, Neuheiten in der Bauphase danach
+	elif _bauphase and s.phantom_modus == "":
 		_neu_text = Werte.ansage(s.welle)   # Szenario-Wellen bringen ihre eigene Ansage
-		var akt_text: String = s.elitewellen.ansage(s.welle)   # Akt bzw. Boss der kommenden Runde
+		var akt_text: String = s.elitewellen.ansage(s.welle)   # Sandbox: der dort gewählte Akt
 		if akt_text != "":
 			_neu_text = akt_text + ("\n" + _neu_text if _neu_text != "" else "")
 	elif _bauphase and s.phantom_modus == "verteidigung" and not s.phantom_partie.trupps(s.welle).is_empty():
@@ -764,6 +766,8 @@ func _aktualisiere_kacheln() -> void:
 		k.disabled = aus
 		var war_gewaehlt := k.gewaehlt
 		k.gewaehlt = s.werkzeug == typ and (typ != Karte.TURM or not str(s.turm_wunsch) in ["pliplop", "truppen"])   # Formtürme haben keine eigene Kachel
+		if typ == Karte.KOMMANDANT and s.paul != null and s.paul.bauten_werkzeug():
+			k.gewaehlt = true   # Pauls Bauten [8] gewählt (Leiste offen oder Bau an der Maus)
 		if k.gewaehlt and not war_gewaehlt and Kachel._t() - k.gedrueckt_seit > 0.3:
 			k.drueck()   # auch über die Zifferntaste sackt die Kachel ein
 		_bei_aenderung(k, [k.preis, k.preis_farbe, k.disabled, k.gewaehlt, k.leistbar])   # nur bei Änderung
@@ -1013,6 +1017,13 @@ func _ordne_an() -> void:
 
 
 # ------------------------------------------------------------------ Zeichnen
+
+## Unterkante für eine Leiste über der Konsole (wie die Turmformen; Pauls Bauten), -1 = Konsole nicht zu sehen.
+func ueber_konsole() -> float:
+	if not _konsole.visible or eingeklappt:
+		return -1.0
+	return (_tipp.position.y if _tipp.visible else _konsole.position.y - 4.0) - 6.0
+
 
 ## Turmformen (16.11., Paul: „wieder anzeigen, wie man die überhaupt baut“): fünf Kärtchen mit der Wallform als
 ## kleines Raster, Turmname und Formname. Passt die Form unter der Maus, leuchtet ihr Kärtchen auf.
@@ -1570,6 +1581,8 @@ func _welle_tipp() -> String:
 		var typ := str(a["typ"])
 		var wer := tr("noch unbekannt") if typ == "" else tr(str(Werte.GEGNER[typ].get("name", typ))) if Werte.GEGNER.has(typ) else typ
 		zeilen.append(tr("Runde %d–%d: Eliten – %s, Boss in Runde %d") % [von, bis, wer, bis] if (_akte_stand["bosse"] as Array).has(bis) else tr("Runde %d–%d: Eliten – %s") % [von, bis, wer])
+		if Werte.ELITE_AKTE.has(typ):   # aufgedeckt: das Special in einem Halbsatz
+			zeilen.append("   %s: %s" % [tr(str(Werte.ELITE_AKTE[typ]["special_name"])), tr(str(Werte.ELITE_AKTE[typ]["special_kurz"]))])   # sprache: fest
 	return "\n".join(zeilen)
 
 ## Rundenleiste – ein Strich je Runde (vergangen gedimmt, aktuell hell), Boss-Runden mit
@@ -1947,6 +1960,15 @@ func _male_glyphe(ci: Control, zeilen: Array, akzent: Color) -> void:
 func _lexikon_klick() -> void:
 	spiel._nachschlag.visible = false
 	spiel._lexikon.umschalten()
+
+
+## Klick auf „Neu“: in einer Partie mit Elite-Akten öffnet die Übersicht gleich bei „Eliten und Bosse“.
+func _neu_klick() -> void:
+	if spiel._lexikon.visible or spiel.elitewellen.leiste().is_empty():
+		_lexikon_klick()
+		return
+	spiel._nachschlag.visible = false
+	spiel._lexikon.zeige_eliten()
 
 
 func _formationen_klick() -> void:

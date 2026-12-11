@@ -10,7 +10,7 @@ extends CanvasLayer
 ##           [K] holt ihn wieder (gleitet nur herein), [Esc] schließt.
 ##  Perks    „BEFÖRDERUNG!“ – drei flache Karten, jede zeigt ein Outfit-Teil auf einem Sockel; das gewählte fliegt
 ##           in die Outfit-Leiste unten links (über den Marken). Dort jederzeit: Maus drüber / Tippen = Name und Wirkung.
-##  Laden    [8] mit Figur: fünf Bau-Karten mit Bild und Preis. Klick auf einen gebauten Laden-Bau: seine Tafel.
+##  Bau      Klick auf Kapselautomat, Kredithai oder Sparschwein: seine Tafel (die Bauten wählt [8] über paul_leiste.gd).
 ##  Stempel  ERLEDIGT / GEWONNEN knallt in die Mitte (Münzregen), VERFEHLT verbrennt.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -37,8 +37,9 @@ const P_KARTEN := 1.75              # … und teilt die drei Outfit-Karten aus
 const KARTE_POS := Vector2(4, 293)  # Stempelkarte unten links (über Goldene Munition)
 
 var paul: PaulModus
-var modus := ""                    # "", "koffer", "perks", "laden", "bau"
+var modus := ""                    # "", "koffer", "perks", "bau"
 var bau_art := ""
+var bau_z := Karte.KEINE           # Feld des Baus, dessen Tafel offen ist
 var _t := 0.0                      # Zeit seit dem Öffnen
 var _zeit := 0.0
 var _wurzel: Control
@@ -207,12 +208,9 @@ func perks_auf(vorlauf: bool = true) -> void:
 	_perk_funken = false
 
 
-func laden_auf() -> void:
-	_auf("laden")
-
-
-func bau_auf(art: String) -> void:
+func bau_auf(art: String, z: Vector2i = Karte.KEINE) -> void:
 	bau_art = art
+	bau_z = z
 	_bau_text = ""
 	_kapsel_t = -1.0
 	_auf("bau")
@@ -312,7 +310,7 @@ func _process(delta: float) -> void:
 func _male() -> void:
 	_knoepfe.clear()
 	var ci := _flaeche
-	if modus != "":
+	if modus != "" and modus != "bau":   # die Bau-Tafel ist klein und verdunkelt das Spielfeld nicht
 		var dunkel := clampf(_t * 2.0, 0.0, 0.55)
 		if _zu_t >= 0.0:
 			dunkel *= clampf(1.0 - _zu_t / T_ZU, 0.0, 1.0)
@@ -322,8 +320,6 @@ func _male() -> void:
 			_male_koffer(ci)
 		"perks":
 			_male_perks(ci)
-		"laden":
-			_male_laden(ci)
 		"bau":
 			_male_bau(ci)
 	if modus == "" and paul.spiel.phase == PaulModus.BAU and (not paul.angebot.is_empty() or paul.perk_offen > 0):
@@ -957,97 +953,68 @@ func _leiste_eingabe(event: InputEvent) -> void:
 		_leiste.accept_event()
 
 
-func _male_laden(ci: Control) -> void:
-	Stil.titel(ci, Vector2(320 - Stil.titel_breite(tr("PAULS LADEN"), Stil.GROSS) / 2.0, 40), tr("PAULS LADEN"), Stil.GROSS, PERK_GOLD)
-	Stil.schreibe_mittig(ci, Vector2(320, 56), tr("Bauten auf freien Erdwällen, je einer – Paul läuft hin und baut selbst. Klick auf einen Bau öffnet ihn."), Stil.KLEIN, Stil.HOLO_TEXT)
-	var bs := paul.bau_stufe()
-	var naechste := tr("höchste Stufe") if bs >= 3 else tr("nächste Stufe als %s") % PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[bs - 1]))
-	Stil.schreibe_mittig(ci, Vector2(320, 67), tr("Bau-Stufe %d von 3 (%s) – die Bauten steigen mit Pauls Titel.") % [bs, naechste], Stil.KLEIN, PERK_GOLD)
-	if paul.glitzer_frei > 0:
-		_knopf(ci, Rect2(Vector2(390, 300), Vector2(120, 16)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
-	var arten := Werte.PAUL_LADEN.keys()
-	for i in arten.size():
-		var art := str(arten[i])
-		var w: Dictionary = Werte.PAUL_LADEN[art]
-		var kk := clampf((_t - i * 0.06) / 0.25, 0.0, 1.0)
-		var m := Vector2(320 + (i - 2) * 112, lerpf(320, 175, _aus_ruck(kk)))
-		var r := Rect2(m - Vector2(52, 78), Vector2(104, 156))
-		var hat := paul.bauten.values().has(art)
-		var kann := not hat and int(paul.spiel.budget) >= int(w["preis"])
-		if i == _hover and not hat:
-			r.position.y -= 6
-		ci.draw_rect(r, Color("120a1c"))
-		Stil.holo_feld(ci, r, i == _hover, Color("8a5cff"), Stil.GOLD if kann else Stil.TEXT_BLASS)
-		var tex := paul.bau_bild(art)
-		if tex != null:
-			Stil.bild(ci, tex, r.position + Vector2(52, 40), 2, Color(1, 1, 1, 0.45) if hat else Color.WHITE)
-		Stil.titel(ci, Vector2(r.position.x + 7, r.position.y + 80), paul.bau_name(art), Stil.NORMAL, Color.WHITE)
-		Stil.absatz(ci, Vector2(r.position.x + 7, r.position.y + 91), tr(str(w["text"])), r.size.x - 14, Stil.KLEIN, Stil.HOLO_TEXT)
-		_muenze(ci, Vector2(r.position.x + 12, r.end.y - 9))
-		Stil.schreibe(ci, Vector2(r.position.x + 19, r.end.y - 9), tr("steht") if hat else str(w["preis"]), Stil.NORMAL, Stil.GOLD if kann else Stil.TEXT_BLASS)
-		if not hat:
-			_knoepfe.append([r, func() -> void: paul.laden_waehlen(art)])
-	_knopf(ci, Rect2(Vector2(282, 300), Vector2(76, 16)), tr("Schließen"), zu, Stil.TEXT_BLASS)
+## Bau-Tafel: klein und neben dem Bau verankert (rechts davon, sonst links), damit das Feld sichtbar bleibt.
+func _bau_rect() -> Rect2:
+	var groesse := Vector2(212, 150 if bau_art == "kapsel" else 128)
+	if paul.spiel == null or not paul.bauten.has(bau_z):
+		return Rect2(Vector2(320, 180) - groesse / 2.0, groesse)
+	var a: Vector2 = _flaeche.get_global_transform().affine_inverse() * paul.spiel.welt_zu_bild(paul.bild_ort(bau_z))
+	var x := a.x + 26.0
+	if x + groesse.x > 636.0:
+		x = a.x - 26.0 - groesse.x
+	return Rect2(Vector2(clampf(x, 4.0, 636.0 - groesse.x), clampf(a.y - groesse.y * 0.5, 4.0, 300.0 - groesse.y)), groesse)
 
 
 func _male_bau(ci: Control) -> void:
 	var w: Dictionary = Werte.PAUL_LADEN[bau_art]
 	var bs := paul.bau_stufe()
-	var r := Rect2(Vector2(200, 80), Vector2(240, 190))
-	Stil.holo_tafel(ci, r, minf(1.0, _t * 4.0), _zeit)
-	Stil.bild(ci, paul.bau_bild(bau_art), r.position + Vector2(44, 52), 2)
-	Stil.titel(ci, r.position + Vector2(84, 22), paul.bau_name(bau_art), Stil.GROSS, PERK_GOLD)
-	Stil.schreibe(ci, r.position + Vector2(84, 33), tr("Stufe %d von 3") % bs, Stil.KLEIN, Color("b08fb0"))
-	Stil.absatz(ci, r.position + Vector2(84, 39), tr(str(w["text"])), 148, Stil.KLEIN, Stil.HOLO_TEXT)
-	var y := r.position.y + 100
-	var x := r.position.x + 14
+	var r := _bau_rect()
+	Stil.holo_tafel(ci, r, minf(1.0, _t * 5.0), _zeit)
+	Stil.bild(ci, paul.bau_bild(bau_art), r.position + Vector2(22, 22), 1)
+	Stil.titel(ci, r.position + Vector2(42, 13), paul.bau_name(bau_art), Stil.NORMAL, PERK_GOLD)
+	Stil.schreibe(ci, r.position + Vector2(42, 23), tr("Stufe %d von 3") % bs, Stil.KLEIN, Color("b08fb0"))
+	Stil.absatz(ci, r.position + Vector2(42, 28), PaulLeiste.erster_satz(tr(str(w["text"]))), r.size.x - 50, Stil.KLEIN, Stil.HOLO_TEXT)
+	var y := r.position.y + 52
+	var x := r.position.x + 10
+	var mx := r.get_center().x
 	match bau_art:
 		"kapsel":
 			var preis := paul.kapsel_preis()
-			_knopf(ci, Rect2(Vector2(r.position.x + 70, y), Vector2(100, 18)), tr("Ziehen") + ("  (%s)" % tr("gratis") if preis == 0 else "  (%d)" % preis), func() -> void:
+			_knopf(ci, Rect2(Vector2(mx - 50, y), Vector2(100, 17)), tr("Ziehen") + ("  (%s)" % tr("gratis") if preis == 0 else "  (%d)" % preis), func() -> void:
 				_bau_text = paul.kapsel_ziehen()
 				_kapsel_t = 0.0
 				Ton.spiele(paul.spiel, "paul_kapsel", -2.0, 0.0, "tc-grenade"), Stil.GOLD)
 			if paul.glitzer_frei > 0:
-				_knopf(ci, Rect2(Vector2(r.position.x + 60, y + 22), Vector2(120, 16)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
+				_knopf(ci, Rect2(Vector2(mx - 60, y + 20), Vector2(120, 15)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
 			if _kapsel_t >= 0.0:   # Kapsel platzt auf, Farbe nach Seltenheit
-				var m := Vector2(r.get_center().x, y + 52)
+				var m := Vector2(mx, y + 48)
 				var k := clampf(_kapsel_t / 0.4, 0.0, 1.0)
 				var farbe: Color = [Color("8a949f"), Color("70d0da"), PERK_GOLD][paul.kapsel_letzte]
 				if k < 1.0:
-					ci.draw_circle(m, 10.0 * (1.0 - k) + 4.0, Color("28153e"))
-					ci.draw_circle(m + Vector2(0, -3), 6.0 * (1.0 - k) + 2.0, farbe)
+					ci.draw_circle(m, 8.0 * (1.0 - k) + 3.0, Color("28153e"))
+					ci.draw_circle(m + Vector2(0, -2), 5.0 * (1.0 - k) + 2.0, farbe)
 				else:
-					ci.draw_arc(m, 8.0 + _kapsel_t * 10.0, 0.0, TAU, 20, Color(farbe, maxf(0.0, 1.0 - (_kapsel_t - 0.4))), 2.0)
+					ci.draw_arc(m, 6.0 + _kapsel_t * 8.0, 0.0, TAU, 20, Color(farbe, maxf(0.0, 1.0 - (_kapsel_t - 0.4))), 2.0)
 					Stil.schreibe_mittig(ci, m, [tr("GEWÖHNLICH"), tr("SELTEN"), tr("SEHR SELTEN")][paul.kapsel_letzte], Stil.KLEIN, farbe)
 		"kredit":
 			if paul.kredit.is_empty():
 				var kd: Array = Werte.PAUL_KREDIT[bs - 1]
 				var b := paul.kredit_betrag()
-				Stil.schreibe(ci, Vector2(x, y + 2), tr("Angebot: %d Gold sofort, %d zurück nach %d Runden.") % [b, roundi(b * float(kd[1]) / 5.0) * 5, Werte.PAUL_KREDIT_RUNDEN], Stil.KLEIN, Stil.GOLD)
-				_knopf(ci, Rect2(Vector2(r.position.x + 70, y + 12), Vector2(100, 18)), tr("Kredit nehmen"), func() -> void: _bau_text = paul.kredit_nehmen(), Stil.GOLD)
+				Stil.absatz(ci, Vector2(x, y), tr("Angebot: %d Gold sofort, %d zurück nach %d Runden.") % [b, roundi(b * float(kd[1]) / 5.0) * 5, Werte.PAUL_KREDIT_RUNDEN], r.size.x - 20, Stil.KLEIN, Stil.GOLD)
+				_knopf(ci, Rect2(Vector2(mx - 50, y + 20), Vector2(100, 17)), tr("Kredit nehmen"), func() -> void: _bau_text = paul.kredit_nehmen(), Stil.GOLD)
 			else:
-				Stil.schreibe(ci, Vector2(x, y + 2), tr("Schuld: %d, fällig nach Runde %d – sonst %d Leben weg.") % [int(paul.kredit["schuld"]), int(paul.kredit["faellig"]), Werte.PAUL_KREDIT_STRAFE], Stil.KLEIN, Stil.WARN)
-				_knopf(ci, Rect2(Vector2(r.position.x + 70, y + 12), Vector2(100, 18)), tr("Jetzt tilgen"), func() -> void: _bau_text = paul.kredit_zurueck(), Stil.LEUCHT)
+				Stil.absatz(ci, Vector2(x, y), tr("Schuld: %d, fällig nach Runde %d – sonst %d Leben weg.") % [int(paul.kredit["schuld"]), int(paul.kredit["faellig"]), Werte.PAUL_KREDIT_STRAFE], r.size.x - 20, Stil.KLEIN, Stil.WARN)
+				_knopf(ci, Rect2(Vector2(mx - 50, y + 20), Vector2(100, 17)), tr("Jetzt tilgen"), func() -> void: _bau_text = paul.kredit_zurueck(), Stil.LEUCHT)
 		"schwein":
 			Stil.schreibe(ci, Vector2(x, y + 2), tr("Im Schwein: %d") % paul.schwein, Stil.NORMAL, Stil.GOLD)
-			Stil.schreibe(ci, Vector2(x, y + 13), tr("Zins hier: +%d %% je Runde (hinten %d %%, an der Front %d %%)") % [roundi(paul.schwein_zins() * 100.0),
-				roundi((float(Werte.PAUL_SCHWEIN_ZINS[0]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0), roundi((float(Werte.PAUL_SCHWEIN_ZINS[1]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0)], Stil.KLEIN, Stil.HOLO_TEXT)
-			_knopf(ci, Rect2(Vector2(x, y + 22), Vector2(100, 17)), tr("Viertel einzahlen"), func() -> void: _bau_text = paul.schwein_einzahlen(), Stil.GOLD)
-			_knopf(ci, Rect2(Vector2(r.position.x + 126, y + 22), Vector2(100, 17)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
-		"inkasso":
-			var ik: Array = Werte.PAUL_INKASSO[bs - 1]
-			Stil.schreibe(ci, Vector2(x, y + 2), tr("Umkreis %s Felder · Prämie +%d %%") % [Sprache.komma(String.num(float(ik[0]), 1)), roundi(float(ik[1]) * 100.0)], Stil.NORMAL, Stil.GOLD)
-			Stil.schreibe(ci, Vector2(x, y + 14), tr("Wer hier durchlief und später durchbricht, plündert nichts."), Stil.KLEIN, Stil.HOLO_TEXT)
-		"maut":
-			var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bs - 1])
-			Stil.schreibe(ci, Vector2(x, y + 2), tr("%d Gold je Gegner (Elite ×5)%s") % [int(Werte.PAUL_MAUT[bs - 1]) * (2 if paul.kombi("abzocker") else 1), tr(" · Kombi Abzocker") if paul.kombi("abzocker") else ""], Stil.NORMAL, Stil.GOLD)
-			if jeder > 0:
-				Stil.schreibe(ci, Vector2(x, y + 14), tr("Schranke: jeder %d. Gegner bleibt 1 s stehen.") % jeder, Stil.KLEIN, Stil.HOLO_TEXT)
+			Stil.absatz(ci, Vector2(x, y + 7), tr("Zins hier: +%d %% je Runde (hinten %d %%, an der Front %d %%)") % [roundi(paul.schwein_zins() * 100.0),
+				roundi((float(Werte.PAUL_SCHWEIN_ZINS[0]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0), roundi((float(Werte.PAUL_SCHWEIN_ZINS[1]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0)], r.size.x - 20, Stil.KLEIN, Stil.HOLO_TEXT)
+			_knopf(ci, Rect2(Vector2(x, y + 24), Vector2(93, 16)), tr("Viertel einzahlen"), func() -> void: _bau_text = paul.schwein_einzahlen(), Stil.GOLD)
+			_knopf(ci, Rect2(Vector2(r.end.x - 103, y + 24), Vector2(93, 16)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
 	if _bau_text != "":
-		Stil.absatz(ci, Vector2(x, r.end.y - 38), _bau_text, r.size.x - 28, Stil.KLEIN, Color.WHITE)
-	Stil.schreibe(ci, Vector2(x, r.end.y - 10), tr("Rechtsklick auf den Bau: abreißen (halber Preis)."), Stil.KLEIN, Stil.TEXT_BLASS)
-	_knopf(ci, Rect2(Vector2(r.end.x - 70, r.end.y - 18), Vector2(60, 14)), tr("Schließen"), zu, Stil.TEXT_BLASS)
+		Stil.absatz(ci, Vector2(x, r.end.y - 34), _bau_text, r.size.x - 20, Stil.KLEIN, Color.WHITE)
+	Stil.schreibe(ci, Vector2(x, r.end.y - 8), tr("Rechtsklick auf den Bau: abreißen (halber Preis)."), Stil.KLEIN, Stil.TEXT_BLASS)
+	_knopf(ci, Rect2(Vector2(r.end.x - 16, r.position.y + 4), Vector2(12, 12)), "×", zu, Stil.TEXT_BLASS)
 
 
 ## Kleiner Hinweis, solange Koffer oder Beförderung warten.
@@ -1309,11 +1276,6 @@ func _eingabe(event: InputEvent) -> void:
 			for i in paul.perk_angebot.size():
 				if _perk_rect(i, 1.0).grow(4).has_point(p):
 					_hover = i
-		elif modus == "laden":
-			for i in Werte.PAUL_LADEN.size():
-				var m := Vector2(320 + (i - 2) * 112, 175)
-				if Rect2(m - Vector2(50, 105), Vector2(100, 210)).has_point(p):
-					_hover = i
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and modus != "":
@@ -1331,4 +1293,6 @@ func _eingabe(event: InputEvent) -> void:
 		if modus == "":
 			_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		else:
+			if modus == "bau" and not _bau_rect().has_point(mb.position):   # Klick neben die Bau-Tafel schließt sie
+				zu()
 			_flaeche.accept_event()

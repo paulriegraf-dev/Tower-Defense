@@ -192,9 +192,6 @@ msgstr "Looting: every enemy that breaks through takes 3% of your budget: 30 at 
 msgid "Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie)."
 msgstr "Hero Paul (150): flicks gold coins, collects loose change. [Q] Bribe, [E] Briefcase Toss, [R] Reality Shift (once per match)."
 
-msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
-msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Loan Shark, Piggy Bank, Debt Collector, Toll Booth, on free walls. Paul walks there and builds them himself. They level up with Paul's title."
-
 msgid "Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte)."
 msgstr "Towers up to Tier 4 (like Irrtürmer) and factories up to Tier 4 with elite troops (like Sonde 7, without named troops)."
 
@@ -639,9 +636,6 @@ msgstr "Controlling Sonde 7: [WASD] move · [Q] Shotgun · [E] Heal Pulse · [R]
 msgid "Paul ist gefallen – er baut ab der nächsten Runde wieder."
 msgstr "Paul is down: he builds again from next round."
 
-msgid "Paul kommt an diesen Erdwall nicht heran (kein freies Feld daneben)."
-msgstr "Paul can't reach this wall (no free tile next to it)."
-
 msgid "Schmiergeld wieder in %d s."
 msgstr "Bribe ready in %d s."
 
@@ -890,9 +884,6 @@ msgstr "COMBO!"
 msgid "GESCHAFFT"
 msgstr "COMPLETE"
 
-msgid "Pauls Bauten steigen auf Stufe %d."
-msgstr "Paul's buildings rise to Tier %d."
-
 msgid "Beförderung: %s."
 msgstr "Promotion: %s."
 
@@ -968,20 +959,11 @@ msgstr "Paul's Shop is only open in the build phase."
 msgid "%s steht schon – je Bau nur einer."
 msgstr "%s already stands: only one of each."
 
-msgid "%s: auf einen freien Erdwall klicken – Paul läuft hin und baut ihn selbst (Rechtsklick bricht ab)."
-msgstr "%s: click a free wall, Paul walks over and builds it himself (right click cancels)."
-
-msgid "Pauls Bauten stehen auf einem freien Erdwall (ohne Stellung, Turm, Tor)."
-msgstr "Paul's buildings go on a free wall (no post, tower or gate)."
-
 msgid "Pauls Bauten baut nur Paul selbst – erst die Figur aufstellen ([8])."
 msgstr "Only Paul builds Paul's buildings: place the hero first ([8])."
 
 msgid "Paul macht sich auf den Weg: %s."
 msgstr "Paul is on his way: %s."
-
-msgid "Der Erdwall ist nicht mehr frei – Paul packt wieder ein."
-msgstr "The wall is no longer free, Paul packs up again."
 
 msgid "Nicht genug Budget – Paul packt wieder ein."
 msgstr "Not enough budget, Paul packs up again."
@@ -1114,21 +1096,6 @@ msgstr "PROMOTED"
 msgid "Kombi %s: %s"
 msgstr "Combo %s: %s"
 
-msgid "PAULS LADEN"
-msgstr "PAUL'S SHOP"
-
-msgid "Bauten auf freien Erdwällen, je einer – Paul läuft hin und baut selbst. Klick auf einen Bau öffnet ihn."
-msgstr "Buildings on free walls, one of each: Paul walks over and builds himself. Click a building to open it."
-
-msgid "höchste Stufe"
-msgstr "top tier"
-
-msgid "nächste Stufe als %s"
-msgstr "next tier as %s"
-
-msgid "Bau-Stufe %d von 3 (%s) – die Bauten steigen mit Pauls Titel."
-msgstr "Building tier %d of 3 (%s): buildings rise with Paul's title."
-
 msgid "Glitzer-Staub verteilen (%d)"
 msgstr "Spread glitter dust (%d)"
 
@@ -1171,21 +1138,6 @@ msgstr "Deposit Quarter"
 msgid "Alles abheben"
 msgstr "Withdraw All"
 
-msgid "Umkreis %s Felder · Prämie +%d %%"
-msgstr "Radius %s tiles · Bounty +%d%%"
-
-msgid "Wer hier durchlief und später durchbricht, plündert nichts."
-msgstr "Whoever passed here and breaks through later loots nothing."
-
-msgid " · Kombi Abzocker"
-msgstr " · Combo Swindler"
-
-msgid "%d Gold je Gegner (Elite ×5)%s"
-msgstr "%d gold per enemy (Elite ×5)%s"
-
-msgid "Schranke: jeder %d. Gegner bleibt 1 s stehen."
-msgstr "Barrier: 1 in %d enemies stops for 1 s."
-
 msgid "Rechtsklick auf den Bau: abreißen (halber Preis)."
 msgstr "Right click it: demolish (half price)."
 
@@ -1217,3 +1169,68 @@ msgstr "At most %d Tier 4 towers per type, already reached here."
 
 msgid "Stufe 4 – %s"
 msgstr "Tier 4 – %s"
+
+# Pauls Bauten: Leiste über der Konsole, Platzieren, Wirkung (paul_leiste.gd, paul.gd, paul_bauten.gd)
+
+msgid "Pauls Bauten · Klick = wählen, dann aufs Feld"
+msgstr "Paul's buildings · click to pick, then place"
+
+msgid "Ein Erdwall glitzert: was darauf steht, macht +%d %% Schaden."
+msgstr "A wall glitters: whatever stands on it does +%d%% damage."
+
+msgid "Bau-Stufe %d von 3 – steigt mit Pauls Titel"
+msgstr "Building tier %d of 3, rises with Paul's title"
+
+msgid "Glitzer-Staub"
+msgstr "Glitter Dust"
+
+msgid "%s: auf ein freies Feld oder einen freien Erdwall klicken – Paul läuft hin und baut selbst (Rechtsklick bricht ab)."
+msgstr "%s: click a free tile or a free wall, Paul walks over and builds it himself (right click cancels)."
+
+msgid "Pauls Bauten brauchen ein freies Feld oder einen freien Erdwall (ohne Stellung, Turm, Tor)."
+msgstr "Paul's buildings need a free tile or a free wall (no post, tower or gate)."
+
+msgid "Hier würde der Bau den Gegnerweg ganz versperren."
+msgstr "The building would block the enemy path completely here."
+
+msgid "Der Platz ist nicht mehr frei – Paul packt wieder ein."
+msgstr "The spot is no longer free, Paul packs up again."
+
+msgid "Paul kommt dort nicht heran (kein freies Feld daneben)."
+msgstr "Paul can't reach that spot (no free tile next to it)."
+
+msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
+msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Loan Shark, Piggy Bank, Debt Collector, Toll Booth, on free tiles or walls. Paul walks there and builds them himself. They level up with Paul's title."
+
+msgid "Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s)."
+msgstr "Paul's buildings: after that [8] (or a click on his picture in the build bar) opens the bar of his buildings. Paul builds himself: he walks to the spot (free tile or wall) and builds there (%s s)."
+
+msgid "Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift."
+msgstr "Paul's buildings (build phase only): on free tiles or walls – Paul walks over and builds them himself. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift."
+
+msgid "Prämie +%d %% für Gegner, die hier fallen · wer hier durchlief, plündert nichts"
+msgstr "Bounty +%d%% for enemies that fall here · whoever passed here loots nothing"
+
+msgid "%d Gold je Gegner (Elite ×5) · jeder %d. bleibt 1 s stehen"
+msgstr "%d gold per enemy (Elite ×5) · every %dth stops for 1 s"
+
+msgid "%d Gold je Gegner (Elite ×5)"
+msgstr "%d gold per enemy (Elite ×5)"
+
+msgid "Bilanz: nach der nächsten Runde"
+msgstr "Balance: after the next round"
+
+msgid "diese Runde: %d Gegner, +%d Gold"
+msgstr "this round: %d enemies, +%d gold"
+
+msgid "letzte Runde: %d Gegner, +%d Gold"
+msgstr "last round: %d enemies, +%d gold"
+
+msgid "diese Runde: %d gepfändet, +%d Prämie"
+msgstr "this round: %d seized, +%d bounty"
+
+msgid "letzte Runde: %d gepfändet, +%d Prämie"
+msgstr "last round: %d seized, +%d bounty"
+
+msgid "Pauls Bauten: Stufe %d"
+msgstr "Paul's Buildings: Level %d"

@@ -181,8 +181,8 @@ func _figur() -> void:
 
 func _laden() -> void:
 	var p: PaulModus = s().paul
-	pruefe(p.taste_8() and p.tafel.modus == "laden", "[8] mit Figur öffnet den Laden")
-	p.tafel.zu()
+	pruefe(p.taste_8() and p.wahl and p.leiste_modus() == "wahl" and not p.tafel.offen(), "[8] mit Figur: Leiste „Pauls Bauten“ statt Tafel")
+	pruefe(p.taste_8() and not p.wahl, "[8] nochmal: Leiste wieder weg")
 	# ein freier Erdwall
 	s().budget = 2000
 	var w := _frei() + Vector2i(4, 0)
