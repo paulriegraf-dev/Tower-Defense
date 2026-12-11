@@ -410,6 +410,10 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 	y += 11.0
 	for h: Array in b.get("hoehepunkte", []):
 		Stil.schreibe(ci, Vector2(links + 4.0, y), Sprache.t(str(h[0])), Stil.KLEIN, Stil.TEXT_BLASS)
+		if str(h[0]) == "Lieblings-Kombos" and not (b.get("kombis", []) as Array).is_empty():
+			_male_kombis(ci, Vector2(mitte - 10.0, y), b["kombis"])   # Paul: Q/X/V als Symbole
+			y += 12.0
+			continue
 		var wert := bericht_satz(str(h[1]))
 		Stil.schreibe(ci, Vector2(mitte - 10.0 - Stil.breite(wert, Stil.NORMAL), y), wert, Stil.NORMAL, Stil.TEXT)
 		y += 12.0
@@ -504,3 +508,22 @@ static func male_bericht(ci: CanvasItem, r: Rect2, b: Dictionary, kompakt: bool 
 			if not kompakt:
 				var erkl := erklaerung(zeile)
 				marken.append([Rect2(bx - 2.0, oben, bw + 4.0, by - oben - 1.0), erkl[0], erkl[1]])
+
+
+## Pauls Lieblings-Kombinationen als Symbolreihen (je drei Element-Glyphen und die Anzahl), rechtsbündig an `rechts`.
+static func _male_kombis(ci: CanvasItem, rechts: Vector2, kombis: Array) -> void:
+	var px := 1.0
+	var glyphe := 8.0 * px
+	var x := rechts.x
+	for i in range(kombis.size() - 1, -1, -1):
+		var k: Array = kombis[i]
+		var zahl := "×%d" % int(k[1])
+		x -= Stil.breite(zahl, Stil.KLEIN)
+		Stil.schreibe(ci, Vector2(x, rechts.y), zahl, Stil.KLEIN, Stil.TEXT)
+		x -= 2.0
+		var kombi := str(k[0])
+		for j in range(kombi.length() - 1, -1, -1):
+			var e := kombi[j]
+			x -= glyphe
+			EgoPaul.male_glyphe(ci, "elem_" + e.to_lower(), Vector2(x + glyphe / 2.0, rechts.y), px, PaulZauber.FARBE.get(e, Stil.TEXT))
+		x -= 8.0

@@ -168,6 +168,7 @@ var landung: BrakkLandung = null   # Einstieg per Beam (scripts/brakk_landung.gd
 var hilfe: BrakkHilfe = null       # offenes Hilfe-Fenster (scripts/brakk_hilfe.gd)
 var kulisse: BrakkKulisse   # Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
+var schulter: PaulSchulter = null   # Third-Person-Probe mit Paul ([F9], scripts/paul_schulter.gd)
 var kit: EgoKit = null              # Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
 var _auto_r := Vector3.ZERO
@@ -182,6 +183,7 @@ func _init() -> void:
 	saeule = BrakkSaeule.new(self)   # vor allem anderen da, auch für Tests ohne starten()
 	hand = BrakkHandbild.new(self)
 	waffen = BrakkWaffenbild.new(self)
+	schulter = PaulSchulter.new(self)
 	fx = BrakkFx.new(self)
 	wall = BrakkWall.new(self)   # Wallring – Lichtkuppel und Notschild
 
@@ -225,6 +227,8 @@ func starten(p_spiel: Node) -> void:
 				kit = EgoIrrtuermer.new(self)
 			"sonde7":
 				kit = EgoSonde.new(self)
+			"paul":
+				kit = EgoPaul.new(self)
 	anzeige._baue_oberflaeche()
 	kulisse = BrakkKulisse.new(self)   # Himmel und Panorama ringsum
 	hd.add_child(kulisse)
@@ -252,6 +256,8 @@ func starten(p_spiel: Node) -> void:
 
 
 func beenden() -> void:
+	if schulter != null:
+		schulter.weg()
 	if kit != null:
 		kit.beenden()
 	if saeule._zeitlupe > 0.0:
@@ -464,6 +470,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and not event.echo:
 		var kc := (event as InputEventKey).keycode
+		if event.pressed and kc == KEY_F9 and schulter != null:
+			schulter.umschalten()   # Third-Person-Probe an/aus
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and ringwerk._feld_zielt and kc == KEY_ESCAPE:
 			ringwerk._feld_abbrechen()   # Ringfeld nicht setzen
 			get_viewport().set_input_as_handled()
@@ -667,6 +677,8 @@ func wechsle_anfuehrer(af: String) -> void:
 			kit = EgoIrrtuermer.new(self)
 		"sonde7":
 			kit = EgoSonde.new(self)
+		"paul":
+			kit = EgoPaul.new(self)
 	_hand_zeigen = 0.0
 	_feuer = false
 	spiel.melde(tr("Held: %s") % Anfuehrer.name(af), 2.0)
@@ -872,6 +884,8 @@ func _process(delta: float) -> void:
 	if kit != null:
 		kit.weiter(echt, frei)   # Kit des Anführers
 	_kamera()
+	if schulter != null:
+		schulter.weiter(echt)
 	_brakk_verstecken()
 	_verstecke()
 	_strahlen_weiter(echt)
@@ -1014,6 +1028,8 @@ func _kamera() -> void:
 		var kk := kit.kamera()   # z. B. Cockpit – höher sehen, Visier-Zoom
 		k.position.y += kk.x
 		k.fov -= kk.y
+	if schulter_an():
+		schulter.kamera(k)   # Third-Person-Probe: Kamera hinter Paul
 	var w: float = spiel.effekte.wackeln
 	if w > 0.0:
 		k.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * w / Werte.ZELLE * 0.4
@@ -1705,7 +1721,7 @@ const GLYPHEN := {
 const LEISTE_TASTEN: Array[String] = ["shift", "Q", "rechts", "R", "X", "V", "E"]
 
 
-const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB"}   # sprache: fest (Tastennamen, Kennung für Order24.FLUCHT_GESPERRT)
+const LEISTE_NAME := {"shift": "Shift", "rechts": "RMB", "links": "LMB"}   # sprache: fest (Tastennamen, Kennung für Order24.FLUCHT_GESPERRT)
 
 
 ## Klein und immer sichtbar unten links, als Werteliste wie in anderen Spielen (Name links, Zahl rechts):
@@ -2098,6 +2114,11 @@ func _ring_farbe(ring: String) -> Color:
 
 
 ## Ist eine Tafel offen (Übersicht, Pause, Terminal, Fabrikmenü)? Dann zeichnet die Ego-Sicht nichts darüber.
+## Third-Person-Probe läuft (Paul im Bild, keine Ego-Waffen).
+func schulter_an() -> bool:
+	return schulter != null and schulter.an
+
+
 func _hud_aus() -> bool:
 	if spiel.phase == 2:
 		return true   # Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber

@@ -3468,6 +3468,10 @@ func _hinweis_unbesetzbar(z: Vector2i) -> void:
 
 
 func naechste_bodeneinheit(von: Vector2, max_abstand: float) -> Einheit:
+	if not PaulKoeder.alle.is_empty():
+		var koeder := PaulKoeder.naechster(von, max_abstand)   # Pauls Falschgeld zieht das Feuer auf sich
+		if koeder != null:
+			return koeder
 	var bester: Einheit = null
 	var beste := max_abstand * max_abstand
 	for e in einheiten:
@@ -3488,6 +3492,10 @@ func naechste_bodeneinheit(von: Vector2, max_abstand: float) -> Einheit:
 ## Türme sind vorerst unangreifbar.
 ## `nur`: 0 = Stellungen und sichtbare Bodentruppen, 1 = nur Truppen in Stellungen, 2 = nur sichtbare Bodentruppen
 func fernziel(von: Vector2, weite: float, nur: int = 0) -> Einheit:
+	if not PaulKoeder.alle.is_empty():
+		var koeder := PaulKoeder.naechster(von, weite)   # Pauls Falschgeld zieht das Feuer auf sich
+		if koeder != null:
+			return koeder
 	var bestes: Einheit = null
 	var beste := weite * weite
 	for e in einheiten:

@@ -67,6 +67,16 @@ func leiste_farbe() -> Color:
 	return EgoModus.LICHT
 
 
+## Tasten der Fähigkeiten-Leiste in ihrer Reihenfolge (Belegung siehe Werte.ANFUEHRER_EGO).
+func leiste_tasten() -> Array:
+	return EgoModus.LEISTE_TASTEN
+
+
+## Eigenes Symbol der Aktion `art` in die Leiste zeichnen (true = gezeichnet, sonst EgoModus.GLYPHEN).
+func glyphe(_art: String, _mitte: Vector2, _px: float, _farbe: Color) -> bool:
+	return false
+
+
 ## Hinweis unter dem Fadenkreuz ("" = keiner).
 ## Startpunkt einer Lichtgeste (Treppe, Holotor) – Standard `std` (EgoModus.licht_hand3d).
 func licht_hand3d(std: Vector3) -> Vector3:

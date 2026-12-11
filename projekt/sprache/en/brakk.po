@@ -2019,3 +2019,149 @@ msgstr "Two rings of the same family in the set: their tier effect +%d%%."
 
 msgid "%s – drei %s-Ringe: %s"
 msgstr "%s – three %s rings: %s"
+
+# ------------------------------------------------------------------ Paul (ego_paul.gd, paul_zauber.gd, paul_schulter.gd)
+
+msgid "Münzwurf"
+msgstr "Coin Toss"
+
+msgid "Goldregen"
+msgstr "Gold Rain"
+
+msgid "Glücksbombe"
+msgstr "Lucky Bomb"
+
+msgid "Bannkreis"
+msgstr "Hex Zone"
+
+msgid "Illusionist"
+msgstr "Illusionist"
+
+msgid "fast ein Drittel deines Schadens über Silhouetten (Relais, Echo, Band)"
+msgstr "almost a third of your damage via silhouettes (relay, echo, band)"
+
+msgid "Zocker"
+msgstr "Punter"
+
+msgid "drei von fünf Einsätzen gewonnen (ab drei Einsätzen)"
+msgstr "won three of five wagers (from three wagers)"
+
+msgid "Taschendieb"
+msgstr "Pickpocket"
+
+msgid "100 Jetons und mehr eingesammelt"
+msgstr "collected 100 chips or more"
+
+msgid "im Schnitt anderthalb Jackpots je Runde"
+msgstr "one and a half jackpots per round on average"
+
+msgid "Münzschnipser"
+msgstr "Coin Flicker"
+
+msgid "die Hälfte deines Schadens aus Münzwürfen"
+msgstr "half your damage from coin tosses"
+
+msgid "im Schnitt ein Jackpot je Runde"
+msgstr "about one jackpot a round"
+
+msgid "Einsätze gewonnen / verloren"
+msgstr "Wagers won / lost"
+
+msgid "Längstes Band"
+msgstr "Longest band"
+
+msgid "Lieblings-Kombos"
+msgstr "Favorite combos"
+
+msgid "Einsatz"
+msgstr "Wager"
+
+msgid "Spiegelkabinett"
+msgstr "Mirror Maze"
+
+msgid "Jackpots"
+msgstr "Jackpots"
+
+msgid "Münzwürfe %d %% schneller"
+msgstr "Coin tosses %d%% faster"
+
+msgid "Würfe in Folge immer schneller, bis %s×"
+msgstr "Tosses in a row speed up, up to %s×"
+
+msgid "Zauber: %s"
+msgstr "Spell: %s"
+
+msgid "Münze: %s"
+msgstr "Coin: %s"
+
+msgid "Jetons %d/%d"
+msgstr "Chips %d/%d"
+
+msgid "Würfe/s"
+msgstr "Toss/s"
+
+msgid "Erst drei Elemente wählen ([Q], [X], [V])."
+msgstr "Pick three elements first ([Q], [X], [V])."
+
+msgid "Erst dreimal [Q] drücken."
+msgstr "Press [Q] 3× first."
+
+msgid "%s noch nicht gelernt – %s mit halber Kraft."
+msgstr "%s not learned yet – %s at half power."
+
+msgid "Zu wenig Jetons – kurzer Goldregen."
+msgstr "Too few chips – short Gold Rain."
+
+msgid "JACKPOT"
+msgstr "JACKPOT"
+
+msgid "Ego-Sicht ([F9]: Third-Person-Probe)"
+msgstr "1st person ([F9]: 3rd-person test)"
+
+msgid "Third-Person-Probe an – Paul von hinten ([F9] zurück)"
+msgstr "Third-person test on – Paul from behind ([F9] back)"
+
+msgid "Goldmunition +%d %%"
+msgstr "Gold Ammo +%d%%"
+
+msgid "Relais"
+msgstr "Relay"
+
+msgid "%s braucht %d Jetons."
+msgstr "%s needs %d chips."
+
+msgid "Kein Gegner am Fadenkreuz."
+msgstr "No enemy in the crosshair."
+
+msgid "Kleiner Gewinn"
+msgstr "Small Win"
+
+msgid "Falschgeld"
+msgstr "Fake Cash"
+
+msgid "Schmiergeld"
+msgstr "Bribe"
+
+msgid "Inflation"
+msgstr "Inflation"
+
+msgid "Zaubertrick"
+msgstr "Magic Trick"
+
+msgid "Erdbeben"
+msgstr "Quake"
+
+msgid "Band"
+msgstr "Band"
+
+msgid "Kontakt"
+msgstr "Contact"
+
+msgid "+%d Jetons"
+msgstr "+%d chips"
+
+msgid "Kills %d/%d"
+msgstr "Kills %d/%d"
+
+msgid "JACKPOT!"
+msgstr "JACKPOT!"

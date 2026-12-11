@@ -9,8 +9,8 @@ extends Control
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 ## oben zwei große Reiter „Normalmodus“ und „Brakk-Mode“ mit eigener Leuchtfarbe, unten ihre
 ## Unterreiter. Geöffnet wird der Modus der laufenden Partie. Je Unterreiter eine Liste in _daten (gleiche Reihenfolge).
-const REITER := ["Gegner", "Truppen", "Bauten", "Regeln", "Anführer", "Brakk", "Irrtürmer", "Sonde 7", "Ringe"]
-const MODI := [[0, 1, 2, 3, 4], [5, 6, 7, 8]]
+const REITER := ["Gegner", "Truppen", "Bauten", "Regeln", "Anführer", "Brakk", "Irrtürmer", "Sonde 7", "Ringe", "Paul"]
+const MODI := [[0, 1, 2, 3, 4], [5, 6, 7, 9, 8]]
 const MODUS_NAME := ["Normalmodus", "Brakk-Modus"]
 const MODUS_FARBE := [Color("7fe0ff"), Color("ff9a3d")]
 const MODUS_R := [Rect2(122, 11, 92, 20), Rect2(218, 11, 92, 20)]   # Platz für den Titel in der Holo-Schrift
@@ -30,7 +30,7 @@ const STAPEL_SCHRITT := 24.0
 const GRIFF := ["..#####..", ".#+++++#.", "#+*****+#", ".#+++++#.", "..#####.."]   # Sechseck wie beim Zoomregler
 
 var _reiter := 0
-var _wahl: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]   # neun Unterreiter
+var _wahl: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   # zehn Unterreiter
 var _modus := 0                # 0 = Normalmodus, 1 = Brakk-Mode
 var _letzter := [0, 5]         # zuletzt gewählter Unterreiter je Modus
 var _knoten := {}             # Name des Eintrags -> gewählter Knoten im Ausbaupfad
@@ -359,7 +359,7 @@ func _zeichne_karte(r: Rect2, e: Dictionary, gewaehlt: bool) -> void:
 
 func _zeichne_reiter(i: int) -> void:
 	var name := str(REITER[i])
-	var af := {6: "irrtuermer", 7: "sonde7"}.get(i, "") as String
+	var af := {6: "irrtuermer", 7: "sonde7", 9: "paul"}.get(i, "") as String
 	if af != "" and not Anfuehrer.frei(af):
 		name = "?"   # gesperrter Held
 	var r := _reiter_recht(i)
@@ -627,9 +627,12 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 		if BrakkSymbole.hat(sym):   # Brakks Fähigkeitssymbole (gewählter Satz), sonst die Glyphe
 			BrakkSymbole.zeichne(ci, sym, sm, sk_stufe)
 			return
-		# Fähigkeitssymbol aus der Ego-Sicht (EgoModus.GLYPHEN)
-		var gb: Array = EgoModus.GLYPHEN[b["glyphe"]]
+		# Fähigkeitssymbol aus der Ego-Sicht (EgoModus.GLYPHEN, Pauls in EgoPaul.GLYPHEN)
 		var gpx := clampf(floorf(minf(box.x, box.y) * 0.6 / 8.0), 1.0, 4.0)
+		if EgoPaul.GLYPHEN.has(b["glyphe"]):
+			EgoPaul.male_glyphe(ci, str(b["glyphe"]), sm, gpx, b.get("farbe", Stil.LEUCHT))
+			return
+		var gb: Array = EgoModus.GLYPHEN[b["glyphe"]]
 		var go := (fuss - Vector2(0, box.y / 2.0) - Vector2((gb[0] as String).length(), gb.size()) * gpx / 2.0).round()
 		for gy in gb.size():
 			var gz: String = gb[gy]
@@ -1453,7 +1456,7 @@ func _baue_daten() -> void:
 		W.modell_zuruecksetzen()   # B2 nur zum Lesen – die laufenden Regeln bleiben unberührt
 	# Normalmodus (Gegner, Truppen, Bauten, Regeln, Anführer) und Brakk-Mode (Brakk, Irrtürmer, Sonde 7, Ringe)
 	# die Karten „Befehl 24 · …“ stehen im Hangar (Akten)
-	_daten = [gegner, truppen, bauten, regeln, _anfuehrer_karten(), _held_karten("brakk"), _held_karten("irrtuermer"), _held_karten("sonde7"), _ring_karten()]
+	_daten = [gegner, truppen, bauten, regeln, _anfuehrer_karten(), _held_karten("brakk"), _held_karten("irrtuermer"), _held_karten("sonde7"), _ring_karten(), _held_karten("paul")]
 	for i in _wahl.size():
 		_wahl[i] = clampi(_wahl[i], 0, maxi(0, (_daten[i] as Array).size() - 1))
 
@@ -1846,7 +1849,8 @@ func _ring_karten() -> Array:
 		var abschnitte: Array = [[tr("Grundschuss"), Stil.LEUCHT, schuss]]
 		if (stufen[0] as Dictionary).has("takt") or (stufen[0] as Dictionary).has("anlauf"):
 			# bei den Helden ohne Hitze – Munition und Salven
-			abschnitte.append([tr("Bei den Helden"), Stil.LEUCHT, [tr("Sonde 7: %s (St. 1)") % B.held_text(r, 1, "sonde7"), tr("Irrtürmer: %s (St. 1)") % B.held_text(r, 1, "irrtuermer")]])
+			abschnitte.append([tr("Bei den Helden"), Stil.LEUCHT, [tr("Sonde 7: %s (St. 1)") % B.held_text(r, 1, "sonde7"), tr("Irrtürmer: %s (St. 1)") % B.held_text(r, 1, "irrtuermer"),
+				tr("Paul: %s (St. 1)") % B.held_text(r, 1, "paul")]])
 		karten.append({"name": EgoModus.ring_kurz(r), "unter": tr(str(d["name"])), "marke": tname, "marke_farbe": farbe,
 			"kachel_oben": tname,
 			"bild": _ring_bild(r),   # neue Ringbilder
@@ -1920,7 +1924,7 @@ func _held_faehigkeit(af: String, was: String, name: String, unter: String, wert
 	var liste := abschnitte.duplicate()
 	if mit_ringen:
 		liste.append(_ring_spell_abschnitt(af, was))
-	var bild := {"glyphe": was if EgoModus.GLYPHEN.has(was) else "treppe", "farbe": a["farbe"]}
+	var bild := {"glyphe": was if EgoModus.GLYPHEN.has(was) or EgoPaul.GLYPHEN.has(was) else "treppe", "farbe": a["farbe"]}
 	if af != "brakk":
 		bild["held_symbol"] = was   # Symbol aus symbole_helden.png (HeldSymbole), sonst die Glyphe
 	var k := _faehigkeit(name, unter, bild, ab, _taste(af, was), "–", werte, liste)
@@ -1944,6 +1948,8 @@ func _held_karten(af: String) -> Array:
 			karten.append_array(_irrtuermer_karten())
 		"sonde7":
 			karten.append_array(_sonde_karten())
+		"paul":
+			karten.append_array(_paul_karten())
 	karten.append(_synergie_karte(af))   # Familienbonus, Signatur, Paare, Truppen
 	return karten
 
@@ -2142,4 +2148,81 @@ func _sonde_karten() -> Array:
 			[tr("Shift: Schildstoß"), Stil.GOLD, [tr("Schub nach vorn mit vorgehaltenem Schild: wer im Weg steht, wird mitgeschoben, am Ende presst der Stoß alle im Kegel %s Felder zurück und hält sie %s s fest (%s Schaden, alle %s s). Große und Eliten nehmen nur Schaden.") % [_z(sgt["stoss"]), _z(sgt["betaeubt"]), _z(sgt["schaden"]), _z(sgt["abkling"])]]]]),
 		_held_faehigkeit(A, "luftschlag", tr("Luftschlag"), tr("Ultimative · einmal je Runde"), [[tr("Granaten"), str(ls["magazin"])], [tr("Dauer"), _z(ls["sek"]) + " s"], [tr("Schaden"), _z(ls["schaden"])]], [
 			[tr("Von oben"), Stil.LEUCHT, [tr("Du schwebst %s s ohne Akku (%s Felder hoch) und wirfst %d Granaten: je %s Schaden im Umkreis von %s Feldern. Kein Teleport währenddessen.") % [_z(ls["sek"]), _z(ls["hoehe"]), int(ls["magazin"]), _z(ls["schaden"]), _z(ls["radius"])]]]]),
+	]
+
+
+## Pauls Seite im Brakk-Modus: Münzwurf, Dash, Elemente und Zauber, Walzen, Blink, Münzsprung (Werte.PAUL_EGO).
+func _paul_karten() -> Array:
+	var P: Dictionary = Werte.PAUL_EGO
+	var m: Dictionary = P["muenze"]
+	var j: Dictionary = P["jetons"]
+	var z: Dictionary = P["zauber"]
+	var gr: Dictionary = P["goldregen"]
+	var gb: Dictionary = P["gluecksbombe"]
+	var bk: Dictionary = P["bannkreis"]
+	var bl: Dictionary = P["blink"]
+	var da: Dictionary = P["dash"]
+	var si: Dictionary = P["silhouette"]
+	var fg: Dictionary = P["falschgeld"]
+	var sg: Dictionary = P["schmiergeld"]
+	var inf: Dictionary = P["inflation"]
+	var zt: Dictionary = P["zaubertrick"]
+	var es: Dictionary = P["einsatz"]
+	var sp: Dictionary = P["spiegel"]
+	var jp: Dictionary = P["jackpot"]
+	var ko: Dictionary = P["kontakt"]
+	var ab := BrakkFortschritt.ab_tabelle("paul")
+	var st: Array = gb["stufen"]
+	var bombe: Array[String] = []
+	for e: Array in st:
+		bombe.append(tr("%d %%: %s – %s Schaden, %s Felder") % [roundi(float(e[1]) * 100.0), tr(str(e[0])), _z(e[2]), _z(e[3])] + (tr(", stößt %s Felder weg") % _z(e[4]) if float(e[4]) > 0.0 else ""))
+	var A := "paul"
+	var walzen := _held_faehigkeit(A, "multi3", tr("Walzen"), tr("Jackpot · Multicast"), [[tr("Jackpot"), "1/27"], [tr("rein"), "1/9"]], [
+		[tr("Beim Zaubern"), Stil.LEUCHT, [tr("Drei Walzen über Paul drehen mit und bleiben nacheinander stehen. Zeigen alle das Element des Zaubers, ist es ein Jackpot: %s s nach dem Zauber kommt er noch einmal.") % _z2(z["multi_pause"]),
+			tr("Chance: 1 zu 27, mit einer reinen Kombination (QQQ, XXX, VVV) 1 zu 9. Die Walzen halten den Zauber nie auf.")]],
+		[tr("Kleiner Gewinn"), Stil.GOLD, [tr("Zeigen zwei Walzen das Element: +%d Jetons, der Zauber wirkt %d %% stärker.") % [int(P["kleiner_gewinn"]["jetons"]), roundi((float(P["kleiner_gewinn"]["staerke"]) - 1.0) * 100.0)]]],
+		[tr("Multicast"), Stil.GOLD, [tr("Ab Stufe %d wirkt ein Jackpot dreimal, ab Stufe %d viermal. Steht eine Silhouette, wirken die Wiederholungen an ihr.") % [int(ab["multi3"]), int(ab["multi4"])]]]], false)
+	walzen["bild"]["glyphe"] = "elem_x"
+	var sprung := _held_faehigkeit(A, "doppelsprung", tr("Münzsprung"), tr("Doppelsprung"), [[tr("Höhe"), tr("%s Felder") % _z(P["doppelsprung"]["hoehe"])]], [
+		[tr("In der Luft"), Stil.LEUCHT, [tr("Leertaste in der Luft: ein Münzfunke unter den Füßen trägt dich noch einmal hoch – gerade so auf die Wallkrone.")]]], false)
+	sprung["bild"]["symbol_art"] = "sprung"
+	return [
+		_held_faehigkeit(A, "muenze", tr("Münzwurf"), tr("Goldmünze zum Fadenkreuz"), [[tr("Schaden"), _z(m["schaden"])], [tr("Wurf alle"), _z2(m["takt"]) + " s"], [tr("Weite"), tr("%s Felder") % _z(m["weite"])]], [
+			[tr("Links"), Stil.LEUCHT, [tr("Paul wirft im Takt eine Goldmünze von der rechten Hand zum Fadenkreuz. Gehalten wirft er weiter.")]],
+			[tr("Jetons"), Stil.GOLD, [tr("Je %d Münztreffer ein Jeton, je Kill %d, höchstens %d. Der Goldregen kostet %d.") % [int(j["treffer_je"]), int(j["kill"]), int(j["max"]), int(gr["kosten"])]]],
+			[tr("Ringe"), Stil.GOLD, [tr("Der aktive Ring (Mausrad) wirkt mit seinem Grundeffekt auf Münzwurf, Dash-Spur und Band: Markierung, Bremse, Brand, Sprung. Im Ringregen des Jackpots wirken alle gekauften Ringe. Glutstrahlring mehr Schaden, Taktring schnellere Würfe, Wirbelring wird im Dauerwurf schneller.")]],
+			[tr("Goldene Munition"), Stil.GOLD, [tr("Wie im Normalmodus: Zum Wellenstart +%d %% Schaden und Tempo je %d Gold im Konto – für Münze und Zauber.") % [roundi(Werte.PAUL_GOLD_JE * 100.0), Werte.PAUL_GOLD_SCHRITT]]]], false),
+		_held_faehigkeit(A, "dash", tr("Dash"), tr("halten · loslassen"), [[tr("Weite"), tr("%s–%s Felder") % [_z(da["min"]), _z(da["max"])]], [tr("Schaden"), _z(da["schaden"])], [tr("Cooldown"), _z(da["abkling"]) + " s"]], [
+			[tr("Rechts halten"), Stil.LEUCHT, [tr("Lädt bis %s s, loslassen: Paul schießt in Blickrichtung vor, %s bis %s Felder in %s s, unverwundbar. Wer auf der Linie steht, nimmt %s Schaden und ist %s s markiert.") % [_z2(da["laden"]), _z(da["min"]), _z(da["max"]), _z2(da["dauer"]), _z(da["schaden"]), _z(da["mark_sek"])]]],
+			[tr("Spur"), Stil.GOLD, [tr("Die Spur am Boden wirkt %s s mit dem Effekt des aktiven Rings auf jeden, der sie betritt.") % _z(da["spur_sek"])]]], false),
+		_held_faehigkeit(A, "zauber", tr("Koffer-Zauber"), tr("drei Elemente · R zaubert"), [[tr("Zaubern"), _z2(z["cast"]) + " s"], [tr("Cooldown"), _z(z["abkling"]) + " s"]], [
+			[tr("Elemente"), Stil.LEUCHT, [tr("[Q] Geld, [X] Chaos (ab Stufe %d), [V] Zauber (ab Stufe %d) füllen drei Slots; ein viertes verdrängt das älteste. Die Slots bleiben nach dem Zaubern.") % [int(ab["elem_x"]), int(ab["elem_v"])]]],
+			[tr("Zaubern"), Stil.LEUCHT, [tr("[R] mit drei Slots: Paul hebt den Koffer, der Zauber wirkt am Fadenkreuz. Jede der zehn Kombinationen hat ihren eigenen Zauber.")]],
+			[tr("QQQ Goldregen"), PaulZauber.FARBE["Q"], [tr("Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton. Kostet %d Jetons, ohne sie nur %s s.") % [_z(gr["sek"]), _z(gr["radius"]), _z(gr["schaden"]), _z2(gr["takt"]), int(gr["jeton_jeder"]), int(gr["kosten"]), _z(gr["sek_ohne"])]]],
+			[tr("XXX Glücksbombe"), PaulZauber.FARBE["X"], [tr("Rollt bis %s s vor und platzt am ersten Gegner, an einer Mauer oder am Ende. Gewürfelt wird beim Knall:") % _z(gb["sek"])] + bombe],
+			[tr("VVV Bannkreis"), PaulZauber.FARBE["V"], [tr("Ein Kreis von %s Feldern Radius, %s s lang: Gegner darin sind %d %% langsamer und markiert.") % [_z(bk["radius"]), _z(bk["sek"]), roundi((1.0 - float(bk["tempo"])) * 100.0)]]]], false),
+		walzen,
+		_held_faehigkeit(A, "blink", tr("Blink"), tr("Sprung mit Silhouette"), [[tr("Weite"), tr("%s Felder") % _z(bl["felder"])], [tr("Cooldown"), _z(bl["abkling"]) + " s"], [tr("Silhouette"), _z(bl["silhouette_sek"]) + " s"]], [
+			[tr("Shift"), Stil.LEUCHT, [tr("Paul springt %s Felder in Laufrichtung (ohne Taste nach vorn); Mauern halten ihn auf. %s s unverwundbar.") % [_z(bl["felder"]), _z2(bl["unverwundbar"])],
+				tr("Wo er stand, bleibt %s s eine goldene Silhouette mit einem Band zu ihm.") % _z(bl["silhouette_sek"])]]], false),
+		_held_faehigkeit(A, "blink", tr("Silhouette – drei Regeln"), tr("Relais · Echo · Band"), [[tr("Echo"), "%d %%" % roundi(float(si["echo"]) * 100.0)], [tr("Band"), tr("%s / %s s") % [_z(si["band_schaden"]), _z2(si["band_takt"])]]], [
+			[tr("Relais"), PaulSilhouette.FARBE, [tr("Liegt der Zielpunkt eines Flächenzaubers auf der Silhouette oder rollt ein Geschoss über sie, springt der Zauber von ihr aus %s Felder weiter Richtung Fadenkreuz.") % _z(si["relais_weite"])]],
+			[tr("Echo"), PaulSilhouette.FARBE, [tr("Goldregen, Bannkreis und Schmiergeld wirken zusätzlich an der Silhouette mit %d %% Kraft.") % roundi(float(si["echo"]) * 100.0)]],
+			[tr("Band"), PaulSilhouette.FARBE, [tr("Wer das Band zwischen Paul und Silhouette kreuzt, nimmt %s Schaden alle %s s und ist markiert. Nur bis %s Felder Abstand, weiter weg ist es gestrichelt und wirkungslos.") % [_z(si["band_schaden"]), _z2(si["band_takt"]), _z(si["band_max"])],
+				tr("Münzwurf und Dash lösen weder Relais noch Echo aus.")]]], false),
+		_held_faehigkeit(A, "elem_x", tr("Mischzauber"), tr("zwei plus eins"), [], [
+			[tr("QQX Falschgeld"), PaulZauber.FARBE["Q"], [tr("Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder. %d Jetons.") % [_z(fg["liegt"]), _z(fg["leben"]), _z(fg["knall"]), int(fg["kosten"])]]],
+			[tr("QQV Schmiergeld"), PaulZauber.FARBE["Q"], [tr("%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst. %d Jetons.") % [_z(sg["sek"]), _z(sg["radius"]), int(sg["kosten"])]]],
+			[tr("XXQ Inflation"), PaulZauber.FARBE["X"], [tr("Kettenblitz vom Gegner am Fadenkreuz: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band.") % [_z(inf["schaden"]), int(inf["spruenge"]), int(inf["je_jetons"]), int(inf["max"])]]],
+			[tr("XXV Zaubertrick"), PaulZauber.FARBE["X"], [tr("Paul und Silhouette tauschen den Platz, die Silhouette steht wieder %s s. Auf der Strecke reißt der Boden auf: %s Schaden und Rückstoß. Cooldown %s s.") % [_z(bl["silhouette_sek"]), _z(zt["schaden"]), _z(zt["abkling"])]]],
+			[tr("VVQ Einsatz"), PaulZauber.FARBE["V"], [tr("Wette um %d Jetons: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons zurück und einen Knall (%s Schaden). Sonst: VERFEHLT.") % [int(es["kosten"]), _z(es["radius"]), _z(es["sek"]), int(es["kills"]), int(es["lohn"]), _z(es["schaden"])]]],
+			[tr("VVX Spiegelkabinett"), PaulZauber.FARBE["V"], [tr("%s s lang zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul). Für jede gelten alle drei Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen.") % [_z(sp["sek"]), _z(sp["abstand"])]]],
+			[tr("QXV Jackpot"), Stil.GOLD, [tr("Eigene Walzen drehen %s s. Jede wirkt beim Stehenbleiben einen kleinen reinen Zauber ihres Elements am Fadenkreuz.") % _z2(jp["walzen"]),
+				tr("Drei gleiche (1 zu 9): der volle Zauber und der Ringregen. Alle gekauften Ringe kreisen %s s um das Ziel und wirken dann je einmal auf jeden Gegner in %s Feldern.") % [_z(jp["ringe_sek"]), _z(jp["ringe_radius"])]]]], false),
+		_held_faehigkeit(A, "dash", tr("Kontakt"), tr("Dash und Blink durch Geschosse"), [[tr("Abstand"), tr("%s Felder") % _z2(ko["abstand"])]], [
+			[tr("Dash"), Stil.LEUCHT, [tr("Dashst du durch die Glücksbombe oder das Falschgeld, fliegt es in Dash-Richtung weiter: doppelt so schnell, %s Felder weiter.") % _z(ko["dash_weite"])]],
+			[tr("Blink"), PaulSilhouette.FARBE, [tr("Blinkst du hindurch, erscheint an der neuen Silhouette eine Kopie in gleicher Richtung mit %d %% Kraft.") % roundi(float(ko["blink_staerke"]) * 100.0),
+				tr("Nur für Bombe und Falschgeld, nicht für Münzen, Inflation oder den Ringregen. Am Fadenkreuz steht dann „Kontakt“.")]]], false),
+		sprung,
+		_held_faehigkeit(A, "treppe", tr("Lichttreppe"), tr("auf den Wall"), [], [[tr("Hinauf"), Stil.LEUCHT, [tr("[E] mit Blick auf einen Erdwall baut eine Treppe hinauf.")]]], false),
 	]

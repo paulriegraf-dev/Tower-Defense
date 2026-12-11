@@ -108,7 +108,9 @@ func _male_bild() -> void:
 	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))   # ein Bildpunkt der Waffe in Bildschirmpunkten
 	var ts := Vector2(ego._tex_pistole.get_size()) * wpx
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
-	if ego.kit != null:
+	if ego.schulter_an():
+		pass   # Third-Person-Probe: Paul steht selbst im Bild, keine Ego-Waffen
+	elif ego.kit != null:
 		ego.kit.male_waffen(g, wpx)   # Waffen des Anführers statt Brakks Pistolen
 	else:
 		# neue Pistolen (nur Brakk am PC) – Bewegung je Hand aus ego.waffen (Rollen, Luft, Tumble, Laden)
@@ -569,6 +571,8 @@ func _male_minikarte() -> void:
 
 
 func _glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> void:
+	if ego.kit != null and ego.kit.glyphe(art, mitte, px, farbe):
+		return   # eigene Symbole des Kits (Paul)
 	if not EgoModus.GLYPHEN.has(art):
 		return
 	var b: Array = EgoModus.GLYPHEN[art]
@@ -610,7 +614,7 @@ func _leiste_eintraege() -> Array:
 			liste.append(["ringfeld", "C", 0.0, "", ego.ringwerk._feld_zielt])   # G7 (Paul): Ringfeld nur in der Bauphase in der Leiste
 	else:
 		var tasten: Dictionary = Werte.ANFUEHRER_EGO[ego.anfuehrer()]["tasten"]
-		for t: String in EgoModus.LEISTE_TASTEN:
+		for t: String in ego.kit.leiste_tasten():
 			var was := str(tasten.get(t, ""))
 			if was == "":
 				continue

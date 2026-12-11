@@ -24,12 +24,15 @@ const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "La
 	## Quellen der neuen Anführer (Irrtürmer, Sonde 7 je Waffe)
 	"prellbolzen": "Prellbolzen", "fingerstrahl": "Fingerstrahl", "pliplop": "PliPlop", "hack": "Hack", "cockpit": "Cockpit", "verbund": "Verbund",
 	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
-	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag"}   # statt Sondengewehr
+	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag",   # statt Sondengewehr
+	"muenze": "Münzwurf", "goldregen": "Goldregen", "gluecksbombe": "Glücksbombe", "bannkreis": "Bannkreis", "dash": "Dash",   # Paul
+	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "einsatz": "Einsatz", "jackpot": "Jackpot"}
 ## welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
 	"irrtuermer": ["prellbolzen", "fingerstrahl", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
 	"sonde7": ["mp", "laser_hand", "schild", "schrot", "schildpistole", "schildstoss", "luftschlag", "ring", "sonst"],
+	"paul": ["muenze", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "inflation", "erdbeben", "einsatz", "jackpot", "band", "dash", "ring", "sonst"],
 }
 ## umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
 ## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur
@@ -445,15 +448,20 @@ static func brakk_text(ring: String, st: int) -> String:
 ## Vorgabe Paul: „bei den Helden nicht über Hitze, sondern Munition und Co“ – dieselben Werte, beim Helden beschrieben.
 ## Sonde 7: Taktring macht die MP schneller und lädt schneller nach, Wirbelring lässt das MP-Dauerfeuer anlaufen.
 ## Irrtürmer: Taktring verkürzt Salventakt und -pause, Wirbelring lässt gehaltene Salven schneller aufeinander folgen.
+## Paul: Taktring verkürzt den Münzwurf-Takt, Wirbelring macht Würfe in schneller Folge immer schneller.
 static func held_text(ring: String, st: int, af: String) -> String:
 	var d: Dictionary = RINGE[ring]["brakk_stufen"][clampi(st, 1, 3) - 1]
 	if af == "brakk" or af == "":
 		return Sprache.t(str(d["text"]))
 	if d.has("takt"):
 		var pz := roundi((1.0 / float(d["takt"]) - 1.0) * 100.0)
+		if af == "paul":
+			return Sprache.t("Münzwürfe %d %% schneller") % pz
 		return (Sprache.t("MP %d %% schneller, lädt %d %% schneller nach") % [pz, pz]) if af == "sonde7" else (Sprache.t("Salven %d %% schneller, kürzere Pause") % pz)
 	if d.has("anlauf"):
 		var a := Sprache.komma(("%.2f" % float(d["anlauf"])).rstrip("0").rstrip("."))
+		if af == "paul":
+			return Sprache.t("Würfe in Folge immer schneller, bis %s×") % a
 		return (Sprache.t("MP-Dauerfeuer läuft an bis %s×") % a) if af == "sonde7" else (Sprache.t("Gehaltene Salven folgen immer schneller, bis %s×") % a)
 	return Sprache.t(str(d["text"]))
 
@@ -667,6 +675,15 @@ const TITEL_JE := {
 		["Himmelsläuferin", "luft_anteil", 0.35, "mehr als ein Drittel der Kämpfe in der Luft"],
 		["Allrounderin", "", 0.0, "von allem etwas"],
 	],
+	"paul": [
+		["Illusionist", "illusion_anteil", 0.3, "fast ein Drittel deines Schadens über Silhouetten (Relais, Echo, Band)"],
+		["Hochstapler", "jackpot_je_runde", 1.5, "im Schnitt anderthalb Jackpots je Runde"],
+		["Zocker", "einsatz_quote", 0.6, "drei von fünf Einsätzen gewonnen (ab drei Einsätzen)"],
+		["Taschendieb", "jetons_gesamt", 100.0, "100 Jetons und mehr eingesammelt"],
+		["Münzschnipser", "anteil_muenze", 0.5, "die Hälfte deines Schadens aus Münzwürfen"],
+		["Glückspilz", "jackpot_je_runde", 1.0, "im Schnitt ein Jackpot je Runde"],
+		["Allrounder", "", 0.0, "von allem etwas"],
+	],
 }
 var protokoll := BrakkProtokoll.new()  # Run-Protokoll je Runde (brakk_protokoll.gd)
 var zaehler := {}                      # rollen, anker, spruenge, saeulen, lanzen, zeitlupen, wall_sek, kampf_sek
@@ -677,6 +694,16 @@ func zaehle_zeit(was: String, sek: float) -> void:
 
 
 ## Bericht für die Sieg-Übersicht und das Profil (nur Zahlen und Texte – lässt sich als JSON speichern).
+## Paul: die drei meistgezauberten Kombinationen [["QQX", 7], …] (Zähler „kombi_…“).
+func lieblings_kombis() -> Array:
+	var liste: Array = []
+	for k: String in zaehler:
+		if k.begins_with("kombi_") and int(zaehler[k]) > 0:
+			liste.append([k.substr(6), int(zaehler[k])])
+	liste.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) > int(b[1]) or (int(a[1]) == int(b[1]) and str(a[0]) < str(b[0])))
+	return liste.slice(0, 3)
+
+
 func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 	var brakk := 0.0
 	var truppen := 0.0
@@ -707,6 +734,15 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 		kennzahlen["anteil_" + q] = float(schaden_quellen.get(q, 0.0)) / eigen
 	kennzahlen["verbund_je_runde"] = float(int(zaehler.get("verbund", 0))) / float(runden)
 	kennzahlen["luft_anteil"] = float(zaehler.get("luft_sek", 0.0)) / maxf(1.0, float(zaehler.get("kampf_sek", 0.0)))
+	var zauber := 0.0   # Paul: Schaden aus Koffer-Zaubern
+	for q: String in ["goldregen", "gluecksbombe", "falschgeld", "inflation", "erdbeben", "einsatz", "jackpot"]:
+		zauber += float(schaden_quellen.get(q, 0.0))
+	kennzahlen["zauber_anteil"] = zauber / eigen
+	kennzahlen["jackpot_je_runde"] = float(int(zaehler.get("jackpots", 0))) / float(runden)
+	kennzahlen["illusion_anteil"] = float(int(zaehler.get("illusion_schaden", 0))) / eigen
+	var wetten := int(zaehler.get("einsaetze_gewonnen", 0)) + int(zaehler.get("einsaetze_verloren", 0))
+	kennzahlen["einsatz_quote"] = float(int(zaehler.get("einsaetze_gewonnen", 0))) / float(wetten) if wetten >= 3 else 0.0
+	kennzahlen["jetons_gesamt"] = float(int(zaehler.get("jetons_gesamt", 0)))
 	var regeln: Array = TITEL_JE.get(anfuehrer, TITEL)   # Titel je Anführer
 	var titel: Array = regeln[regeln.size() - 1]
 	for t: Array in regeln:
@@ -728,6 +764,13 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 		"sonde7":
 			hoehepunkte.append(["Teleports", str(int(zaehler.get("teleport", 0)))])
 			hoehepunkte.append(["Zeit in der Luft", "%d s" % roundi(float(zaehler.get("luft_sek", 0.0)))])
+		"paul":
+			hoehepunkte.append(["Jackpots", str(int(zaehler.get("jackpots", 0)))])
+			hoehepunkte.append(["Einsätze gewonnen / verloren", "%d / %d" % [int(zaehler.get("einsaetze_gewonnen", 0)), int(zaehler.get("einsaetze_verloren", 0))]])
+			hoehepunkte.append(["Längstes Band", "%d s" % roundi(float(zaehler.get("band_sek_max", 0.0)))])
+			var kombis := lieblings_kombis()
+			if not kombis.is_empty():
+				hoehepunkte.append(["Lieblings-Kombos", " · ".join(kombis.map(func(k: Array) -> String: return "%s ×%d" % [k[0], k[1]]))])
 		_:
 			hoehepunkte.append(["Rollen", str(int(zaehler.get("rollen", 0)))])
 			hoehepunkte.append(["Zeit auf den Wällen", "%d s" % roundi(float(zaehler.get("wall_sek", 0.0)))])
@@ -740,6 +783,7 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 		"anteile": {"brakk": brakk, "truppen": truppen, "tuerme": tuerme},
 		"quellen": schaden_quellen.duplicate(),
 		"hoehepunkte": hoehepunkte,
+		"kombis": lieblings_kombis() if anfuehrer == "paul" else [],   # Paul: die drei meistgezauberten Kombinationen
 		"datum": Time.get_date_string_from_system(),
 	}
 

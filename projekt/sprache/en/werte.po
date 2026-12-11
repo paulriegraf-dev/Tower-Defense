@@ -2576,3 +2576,41 @@ msgstr "\"%s\" contains an invalid tile."
 
 msgid "„%s“ ist keine Liste."
 msgstr "\"%s\" is not a list."
+
+# ------------------------------------------------------------------ Paul im Brakk-Modus (ANFUEHRER_EGO, EGO_AKTIONEN, PAUL_EGO)
+
+msgid "Münzwurf und Koffer-Zauber"
+msgstr "Coin toss and briefcase spells"
+
+msgid "Drei Elemente, R zaubert; Walzen drehen mit"
+msgstr "Three elements, R casts; reels spin along"
+
+msgid "Blink lässt eine Silhouette zurück"
+msgstr "Blink leaves a silhouette behind"
+
+msgid "Dash (halten)"
+msgstr "Dash (hold)"
+
+msgid "Element Geld"
+msgstr "Money"
+
+msgid "Element Chaos"
+msgstr "Chaos"
+
+msgid "Element Zauber"
+msgstr "Magic"
+
+msgid "Zaubern"
+msgstr "Cast"
+
+msgid "Multicast ×3"
+msgstr "Multicast ×3"
+
+msgid "Multicast ×4"
+msgstr "Multicast ×4"
+
+msgid "Rohrkrepierer"
+msgstr "Dud"
+
+msgid "Riesenknall"
+msgstr "Big Bang"
