@@ -52,6 +52,41 @@ func aktiv() -> bool:
 	return str(spiel.herausforderung) == "elitewellen" and not spiel.brakk_modus and str(spiel.phantom_modus) == "" and spiel.order24 == null
 
 
+## Phantom-Modus: Akt-Typ und Boss kommen vom Angreifer (Angriff: seine Wahl im Draft und die Boss-Karte im Plan;
+## Verteidigung: aus der Aufzeichnung des Angriffs-Phantoms). Kein Ziehen, keine Zusatztrupps, keine Salven, keine Boss-Beute.
+func phantom() -> bool:
+	return spiel != null and str(spiel.phantom_modus) != ""
+
+
+func _phantom_typ(runde: int) -> String:
+	var t := ""
+	if str(spiel.phantom_modus) == "angriff":
+		t = Phantom.elite_typ(runde, spiel.phantom_partie.elite)
+	else:
+		t = str(spiel.phantom_partie.elite_der_runde(runde).get("typ", ""))
+	return t if Werte.ELITE_AKTE.has(t) else ""
+
+
+func _phantom_boss(runde: int) -> bool:
+	if not Phantom.ist_boss_runde(runde) or _phantom_typ(runde) == "":
+		return false
+	if str(spiel.phantom_modus) == "angriff":
+		return Phantom.hat_boss(spiel.phantom_partie.plaene.get(runde, []))
+	return bool(spiel.phantom_partie.elite_der_runde(runde).get("boss", false))
+
+
+## Nummer des Akts für Ansagen (Phantom-Modus: 1 und 2).
+func _akt_nr(runde: int) -> int:
+	return Phantom.elite_akt(runde) + 1 if phantom() else maxi(1, akt_von(runde))
+
+
+## Was es kostet, wenn der Boss durchkommt (Satz hinter der Boss-Ansage).
+func _durch_text() -> String:
+	if phantom():
+		return tr(" Kommt er durch, kostet das %d Leben.") % Werte.PHANTOM_BOSS_LEBEN
+	return tr(" Kommt er durch, ist die Partie verloren.")
+
+
 static func akt_von(runde: int) -> int:
 	for i in Werte.ELITE_AKT_START.size():
 		var a: int = Werte.ELITE_AKT_START[i]
@@ -95,6 +130,8 @@ func _gezogen() -> void:
 func typ_der_runde(runde: int) -> String:
 	if spiel.sandbox and sandbox_typ != "":
 		return sandbox_typ
+	if phantom():
+		return _phantom_typ(runde)
 	if not aktiv():
 		return ""
 	var a := akt_von(runde)
@@ -108,10 +145,15 @@ func typ_der_runde(runde: int) -> String:
 func akt_runde(runde: int) -> int:
 	if spiel.sandbox and sandbox_typ != "":
 		return clampi(sandbox_form, 1, Werte.ELITE_AKT_LAENGE)
+	if phantom():
+		var a := Phantom.akt_beginn(runde)
+		return 0 if a == 0 else runde - a + 1
 	return runde_im_akt(runde)
 
 
 func boss_runde(runde: int) -> bool:
+	if phantom():
+		return _phantom_boss(runde)
 	return typ_der_runde(runde) != "" and akt_runde(runde) == Werte.ELITE_AKT_LAENGE
 
 
@@ -366,6 +408,8 @@ func runde_beginnt(runde: int) -> void:
 	_fahne_cp = {}
 	_gekapert = {}
 	_kaper_fertig = {}
+	if str(spiel.phantom_modus) == "angriff":
+		spiel.phantom_partie.elite_festlegen(runde)   # nicht gewählt = kein Elite-Akt (die Wahl steht dann fest)
 	_typen = special_typen(runde)
 	_special_aus = false
 	boss = null
@@ -382,17 +426,17 @@ func runde_beginnt(runde: int) -> void:
 	var p := maxi(1, akt_von(runde))
 	if _angesagt != runde:
 		_ansagen(runde)   # Runde ohne Bauphase davor (Fortsetzen, Sprung): Banner jetzt
-	if boss_runde(runde):
+	if boss_runde(runde) and not phantom():   # Phantom: der Boss kommt mit seiner Karte im Plan (phantom_boss)
 		_boss_typ = typ
 		_boss_in = float(info.get("boss_start", 0.0))
 		_boss_mitte = bool(info.get("boss_mitte", false))
 		_trupps_gesamt = spiel._schlange.size()
 		_boss_beute = _beute_der_welle()
-	if schleuder_fabrik_plus() > 0.0 or (typ == "sphaere" and r == 3):
+	if schleuder_fabrik_plus() > 0.0 or (typ == "sphaere" and r == 3 and not phantom()):
 		_sorge_fuer_steinschleuder()   # E3: Sphären-Akt V3 mit Stein-Schleuder
 	if not (spiel._welle.get("wurf", []) as Array).is_empty():
 		spiel.wurf_schleuder.sorge_fuer_schleuder()   # E2: Bresche-Wurf auch vor Runde 10
-	if typ == "hund" and r == 3:
+	if typ == "hund" and r == 3 and not phantom():
 		_salven = [{"zeit": Werte.KATAPULT_SALVE_ERST, "anzahl": 1 + p / 2, "cp": false, "geflogen": false},
 			{"zeit": Werte.KATAPULT_SALVE_SPAET, "anzahl": 1 + p / 2, "cp": true, "geflogen": false}]
 		spiel.wurf_schleuder.sorge_fuer_schleuder()
@@ -490,6 +534,17 @@ func _spawne_boss() -> void:
 	var info: Dictionary = Werte.ELITE_AKTE.get(_boss_typ, {})
 	spiel.melde(tr("%s greift an – kommt er durch, ist die Partie verloren!") % tr(str(info.get("boss", _boss_typ))), 5.0)
 	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")   # eigener Boss-Klang
+
+
+## Phantom-Modus: der Gegner der Boss-Karte ist erschienen (main._neuer_gegner). Werte wie bei den Elitewellen,
+## Beute nur die normale Prämie seiner Art.
+func phantom_boss(g: Gegner) -> void:
+	_boss_typ = g.typ
+	g.mache_boss(g.typ, int(g.daten.get("praemie", 0)))
+	boss = g
+	var info: Dictionary = Werte.ELITE_AKTE.get(g.typ, {})
+	spiel.melde(tr("%s greift an – kommt er durch, kostet das %d Leben!") % [tr(str(info.get("boss", g.typ))), Werte.PHANTOM_BOSS_LEBEN], 5.0)
+	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")
 
 
 ## Der Boss ist gefallen: Special erlischt für den Rest der Runde.
@@ -1040,7 +1095,7 @@ func _process(_delta: float) -> void:
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		_raeume_wartend()
 		return
-	var fuer := "%d:%s:%d" % [runde, typ, akt_runde(runde)]
+	var fuer := "%d:%s:%d:%s" % [runde, typ, akt_runde(runde), boss_runde(runde)]   # Phantom: die Boss-Karte kann noch dazukommen
 	if fuer == _wartend_fuer and is_instance_valid(_wartend):
 		return
 	_raeume_wartend()
@@ -1056,9 +1111,9 @@ func _ansagen(runde: int) -> void:
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		return
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
-	var p := maxi(1, akt_von(runde))
+	var p := _akt_nr(runde)
 	if boss_runde(runde):
-		spiel._einblendung.banner(tr("BOSS: %s") % tr(str(info["boss"])).to_upper(), tr(str(info["boss_text"])) + tr(" Kommt er durch, ist die Partie verloren."), Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
+		spiel._einblendung.banner(tr("BOSS: %s") % tr(str(info["boss"])).to_upper(), tr(str(info["boss_text"])) + _durch_text(), Color("ff4d6d"), Werte.ELITE_BANNER_SEK)
 		Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # Ansage mit Vorlauf, eigener Klang
 	else:
 		spiel._einblendung.banner(tr("AKT %d: %s") % [p, tr(str(info["name"])).to_upper()], "%s – %s" % [tr(str(info["special_name"])), tr(str(info["special_text"]))], Color("ff8a3a"), Werte.ELITE_BANNER_SEK)   # sprache: fest
@@ -1073,7 +1128,9 @@ func ansage(runde: int) -> String:
 			return tr("Letzte Runde: die Specials aller vier Akte sind aktiv.")
 		return ""
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
-	var p := maxi(1, akt_von(runde))
+	var p := _akt_nr(runde)
+	if boss_runde(runde) and phantom():
+		return tr("Akt %d · Boss: %s – %s Kommt er durch, kostet das %d Leben.") % [p, tr(str(info["boss"])), tr(str(info["boss_text"])), Werte.PHANTOM_BOSS_LEBEN]
 	if boss_runde(runde):
 		return tr("Akt %d · Boss: %s – %s Kommt er durch, ist die Partie verloren.") % [p, tr(str(info["boss"])), tr(str(info["boss_text"]))]
 	return tr("Akt %d · %s (Runde %d von 4): %s – %s") % [p, tr(str(info["name"])), akt_runde(runde), tr(str(info["special_name"])), tr(str(info["special_text"]))]
@@ -1081,6 +1138,8 @@ func ansage(runde: int) -> String:
 
 ## Rundenleiste (HUD): leer, wenn keine Elitewellen laufen.
 func leiste() -> Dictionary:
+	if phantom():
+		return _phantom_leiste()
 	if not aktiv():
 		return {}
 	_gezogen()
@@ -1097,6 +1156,26 @@ func leiste() -> Dictionary:
 	return {"runden": Werte.LETZTE_RUNDE, "aktuell": runde, "akte": a, "bosse": bosse}
 
 
+## Phantom-Modus: die Akte mit dem Typ des Angreifers, sobald sie begonnen haben (Akte ohne Elite fehlen); Boss nur, wenn
+## er geplant ist. Der Verteidiger sieht einen Akt erst ab seiner ersten Runde, der Angreifer schon vorher als „?“.
+func _phantom_leiste() -> Dictionary:
+	var runde: int = spiel.welle
+	var a: Array = []
+	var bosse: Array = []
+	for start: int in Werte.PHANTOM_ELITE_AKTE:
+		var begonnen := runde >= start
+		var typ := _phantom_typ(start) if begonnen else ""
+		if (begonnen and typ == "") or (not begonnen and str(spiel.phantom_modus) != "angriff"):
+			continue
+		a.append({"start": start, "laenge": Werte.ELITE_AKT_LAENGE, "typ": typ})
+		var b := start + Werte.ELITE_AKT_LAENGE - 1
+		if begonnen and _phantom_boss(b):
+			bosse.append(b)
+	if a.is_empty():
+		return {}
+	return {"runden": Werte.LETZTE_RUNDE, "aktuell": runde, "akte": a, "bosse": bosse}
+
+
 func _raeume_wartend() -> void:
 	if is_instance_valid(_wartend):
 		_wartend.queue_free()
@@ -1108,7 +1187,7 @@ func _raeume_wartend() -> void:
 func _baue_wartend(typ: String, ist_boss: bool, runde: int) -> Node2D:
 	var w := Wartend.new()
 	w.titel = tr(str(Werte.ELITE_AKTE[typ]["boss"] if ist_boss else Werte.ELITE_AKTE[typ]["name"])).to_upper()
-	w.unter = tr("BOSS") if ist_boss else tr("AKT %d · V%d") % [maxi(1, akt_von(runde)), akt_runde(runde)]
+	w.unter = tr("BOSS") if ist_boss else (tr("AKT %d") % _akt_nr(runde) if phantom() else tr("AKT %d · V%d") % [maxi(1, akt_von(runde)), akt_runde(runde)])
 	w.boss = ist_boss
 	# vorn in der Zone, neben dem Ausgang der Welle (nicht auf HQ oder Schleudern)
 	var aus: Vector2i = Werte.AUSGAENGE[""]

@@ -280,24 +280,30 @@ static func lauf_nummer() -> String:
 
 
 ## Angriff aufgegeben: die stehende Verteidigung bekommt den Sieg, der Lauf zählt als Niederlage (ein Update).
-static func angriff_abgebrochen(verteidigung_id: String) -> void:
+## `nummer` = Lauf-Nummer einer schon einmal versuchten Meldung (das Lauf-Update zählt dann nicht doppelt).
+## Gibt die Meldung zurück ({} = nichts gesendet), damit man auf ihr Ankommen warten kann.
+static func angriff_abgebrochen(verteidigung_id: String, nummer: String = "") -> Dictionary:
 	if verteidigung_id == "" or not aktiv():
-		return
+		return {}
 	var m := _neue_meldung("angriff", 0)
+	if nummer != "":
+		m["lauf_nr"] = nummer
 	m["schritte"] = [_duell_schritt("", verteidigung_id, 0.0, 0, "angriff"),
 		{"typ": "lauf", "fertig": false, "duelle": [{"id": verteidigung_id, "s": 0.0, "w": 1.0}]}]
 	meldungen.append(m)
 	sende()
+	return m
 
 
-## Phantom-Verteidigung mittendrin verlassen: Niederlage in dieser Runde.
-static func verteidigung_abgebrochen(angriff_id: String, ergebnis: float) -> void:
+## Phantom-Verteidigung mittendrin verlassen: Niederlage in dieser Runde. Gibt die Meldung zurück ({} = keine).
+static func verteidigung_abgebrochen(angriff_id: String, ergebnis: float) -> Dictionary:
 	if angriff_id == "" or not aktiv():
-		return
+		return {}
 	var m := _neue_meldung("verteidigung", 0)
 	m["schritte"] = [_duell_schritt(angriff_id, "", ergebnis, 0, "verteidigung")]
 	meldungen.append(m)
 	sende()
+	return m
 
 
 # ------------------------------------------------------------ Meldungen (25.11.)

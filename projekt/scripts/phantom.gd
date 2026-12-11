@@ -108,6 +108,118 @@ static func plan_preis(trupps: Array) -> int:
 	return summe
 
 
+# --- Phantom-Eliten: Elite-Akt per Draft, Elite-Preise, Boss-Karte (Werte, Block „Phantom-Eliten“) ---
+# `elite` (PhantomPartie.elite): {"folge": {"11": [Typen gemischt], "15": [...]}, "wahl": {"11": "hund", "15": ""}}.
+# "folge" wird beim Start des Laufs gemischt (Fortsetzen würfelt nicht neu); die Angebote eines Akts sind die ersten
+# beiden Typen seiner Folge, die in einem früheren Akt nicht gewählt wurden. Wahl "" = kein Elite-Akt.
+
+const ELITE_ANGEBOTE := 2
+
+
+## Index des Phantom-Akts, in dem Runde `runde` liegt (-1 = keiner).
+static func elite_akt(runde: int) -> int:
+	for i in Werte.PHANTOM_ELITE_AKTE.size():
+		var a: int = Werte.PHANTOM_ELITE_AKTE[i]
+		if runde >= a and runde < a + Werte.ELITE_AKT_LAENGE:
+			return i
+	return -1
+
+
+## Erste Runde des Akts von `runde` (0 = kein Akt).
+static func akt_beginn(runde: int) -> int:
+	var i := elite_akt(runde)
+	return 0 if i < 0 else int(Werte.PHANTOM_ELITE_AKTE[i])
+
+
+static func ist_boss_runde(runde: int) -> bool:
+	var a := akt_beginn(runde)
+	return a > 0 and runde == a + Werte.ELITE_AKT_LAENGE - 1
+
+
+## Neuer Draft für einen Lauf: je Akt die Typen seines Pools in eigener Zufallsfolge (nicht der Simulations-Zufall).
+static func neuer_draft(rng: RandomNumberGenerator) -> Dictionary:
+	var folge := {}
+	for i in Werte.PHANTOM_ELITE_AKTE.size():
+		var pool: Array = (Werte.ELITE_POOLS[Werte.PHANTOM_ELITE_POOLS[i]] as Array).filter(func(t: String) -> bool: return Werte.ELITE_GEBAUT.has(t))
+		for k in range(pool.size() - 1, 0, -1):
+			var j := rng.randi_range(0, k)
+			var x: Variant = pool[k]
+			pool[k] = pool[j]
+			pool[j] = x
+		folge[str(Werte.PHANTOM_ELITE_AKTE[i])] = pool
+	return {"folge": folge, "wahl": {}}
+
+
+## Die Angebote des Akts, der in Runde `beginn` anfängt: die ersten Typen seiner Folge ohne frühere Wahl.
+static func elite_angebote(elite: Dictionary, beginn: int) -> Array:
+	var frueher: Array = []
+	for k: String in (elite.get("wahl", {}) as Dictionary):
+		if int(k) < beginn:
+			frueher.append(str(elite["wahl"][k]))
+	var aus: Array = []
+	for t: Variant in (elite.get("folge", {}) as Dictionary).get(str(beginn), []):
+		if not frueher.has(str(t)) and aus.size() < ELITE_ANGEBOTE:
+			aus.append(str(t))
+	return aus
+
+
+## Ist für den Akt von `runde` schon gewählt (auch „kein Elite-Akt“)?
+static func elite_gewaehlt(elite: Dictionary, runde: int) -> bool:
+	var a := akt_beginn(runde)
+	return a > 0 and (elite.get("wahl", {}) as Dictionary).has(str(a))
+
+
+## Elite-Typ der Runde ("" = kein Akt oder keine Elite gewählt).
+static func elite_typ(runde: int, elite: Dictionary) -> String:
+	var a := akt_beginn(runde)
+	if a == 0:
+		return ""
+	return str((elite.get("wahl", {}) as Dictionary).get(str(a), ""))
+
+
+## Preis einer Einheit in Runde `runde` des Laufs: im Akt des gewählten Typs sein Elite-Preis, sonst der Grundpreis.
+## (Budget und `preis()` bleiben beim Grundpreis.)
+static func preis_im_lauf(typ: String, runde: int, elite: Dictionary) -> int:
+	if typ != "" and elite_typ(runde, elite) == typ:
+		return int(Werte.PHANTOM_ELITE_PREIS.get(typ, preis(typ)))
+	return preis(typ)
+
+
+## Boss-Karte: ein fester Anteil des Budgets der Runde, auf 5 gerundet.
+static func boss_preis(runde: int) -> int:
+	return roundi(budget(runde) * Werte.PHANTOM_BOSS_ANTEIL / 5.0) * 5
+
+
+## Der Trupp der Boss-Karte (die Battlesphäre kommt wie bei den Elitewellen hinter zwei Schildträgern).
+static func boss_trupp(typ: String) -> Dictionary:
+	return {"weg": "l", "typen": ["schild", "schild", typ] if typ == "sphaere" else [typ], "pause": 0.0, "boss": typ}
+
+
+static func trupp_preis_im_lauf(trupp: Dictionary, runde: int, elite: Dictionary) -> int:
+	if str(trupp.get("boss", "")) != "":
+		return boss_preis(runde)
+	var summe := 0
+	for typ: String in trupp["typen"]:
+		summe += preis_im_lauf(typ, runde, elite)
+	if trupp.get("weg", "l") == "w" and not (trupp["typen"] as Array).is_empty():
+		summe += wurf_aufschlag()
+	return summe
+
+
+static func plan_preis_im_lauf(trupps: Array, runde: int, elite: Dictionary) -> int:
+	var summe := 0
+	for t: Dictionary in trupps:
+		summe += trupp_preis_im_lauf(t, runde, elite)
+	return summe
+
+
+static func hat_boss(trupps: Array) -> bool:
+	for t: Dictionary in trupps:
+		if str(t.get("boss", "")) != "":
+			return true
+	return false
+
+
 ## Budget des Angreifers in Runde `nr`: 18.11. geglättet – Preis der entworfenen Welle dieser Runde doppelt,
 ## der Nachbarrunden einfach (vorher sprang es z. B. von Runde 8 auf 9 um 41 %). Die letzte Runde bleibt ungeglättet.
 static func budget(nr: int) -> int:
@@ -520,6 +632,8 @@ static func plan_text(trupps: Array) -> String:
 		for typ: String in folge:
 			worte.append("%d %s" % [anzahl[typ], Sprache.t(str(Werte.GEGNER[typ]["kurz"]))])
 		var text := " + ".join(worte)
+		if str(t.get("boss", "")) != "":
+			text = Sprache.t("BOSS: %s") % Sprache.t(str(Werte.ELITE_AKTE.get(str(t["boss"]), {}).get("boss", "Boss")))
 		if t.get("weg", "l") == "w":
 			text = Sprache.t("Wurf (%s)") % text
 		elif float(t.get("pause", 0.0)) >= 5.0:

@@ -637,12 +637,12 @@ func aktualisiere(_delta: float) -> void:
 	# erkennbar bleiben soll, ob Eliten oder ein Boss kommen
 	_welle_marke = ""
 	_welle_marke_typ = ""
-	if not s.endkampf and s.phantom_modus == "":
+	if not s.endkampf and s.phantom_modus != "angriff":   # Phantom-Verteidigung: Elite-Akt und Boss des Angreifers
 		var ew_typ: String = s.elitewellen.typ_der_runde(s.welle)
 		if ew_typ != "":
 			_welle_marke = "BOSS" if s.elitewellen.boss_runde(s.welle) else "ELITE"
 			_welle_marke_typ = ew_typ
-		else:
+		elif s.phantom_modus == "":
 			var el: Array = (w.get("eliten", []) as Array).filter(func(e: Variant) -> bool: return str(e) != "")
 			if not el.is_empty():   # je Trupp ein Eintrag, "" = ohne Elite
 				_welle_marke = "ELITE"
@@ -664,6 +664,9 @@ func aktualisiere(_delta: float) -> void:
 			_neu_text = akt_text + ("\n" + _neu_text if _neu_text != "" else "")
 	elif _bauphase and s.phantom_modus == "verteidigung" and not s.phantom_partie.trupps(s.welle).is_empty():
 		_neu_text = tr("Plan des Angreifers: %s") % Phantom.plan_text(s.phantom_partie.trupps(s.welle))
+		var elite_text: String = s.elitewellen.ansage(s.welle)   # Special und Boss des Angreifers
+		if elite_text != "":
+			_neu_text = elite_text + "\n" + _neu_text
 
 	_aktualisiere_kacheln()
 	_aktualisiere_oben_rechts()

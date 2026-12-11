@@ -146,6 +146,7 @@ func zeige(neuer_plan: Array) -> void:
 	_zieht = -1
 	_zieht_typ = ""
 	_weg_l.clear()
+	_baue_draft()
 	_neu()
 
 
@@ -160,7 +161,69 @@ func budget() -> int:
 
 
 func verbraucht() -> int:
-	return Phantom.plan_preis(plan)
+	return Phantom.plan_preis_im_lauf(plan, spiel.welle, _elite())
+
+
+# ------------------------------------------------------------ Phantom-Eliten (Draft, Elite-Preise, Boss-Karte)
+
+## Draft und Wahl des laufenden Angriffs (Szenario-Editor und andere: leer = Grundpreise, kein Boss).
+func _elite() -> Dictionary:
+	if ohne_budget or spiel.phantom_modus != "angriff":
+		return {}
+	return spiel.phantom_partie.elite
+
+
+func _elite_typ() -> String:
+	return Phantom.elite_typ(spiel.welle, _elite())
+
+
+func _draft_offen() -> bool:
+	return not ohne_budget and spiel.phantom_modus == "angriff" and spiel.phantom_partie.elite_draft_offen()
+
+
+## Darf die Boss-Karte in diese Runde? (letzte Runde des Akts, Elite gewählt, noch kein Boss im Plan)
+func _boss_frei() -> bool:
+	return _elite_typ() != "" and Phantom.ist_boss_runde(spiel.welle) and not Phantom.hat_boss(plan)
+
+
+func _boss_hinzu() -> void:
+	if not _boss_frei():
+		return
+	if not _passt(Phantom.boss_preis(spiel.welle)):
+		return
+	var wunsch := _startzeiten()
+	var ende := 0.0
+	for k in plan.size():
+		if not _ist_wurf(k):
+			ende = maxf(ende, float(wunsch[k]) + _sammeln(plan[k]["typen"]) + _luecke(0.0))
+	plan.append(Phantom.boss_trupp(_elite_typ()))
+	wunsch.append(ende if ende > 0.0 else ERSTER_START)
+	gewaehlt = _ordne_nach(wunsch, plan.size() - 1)
+	_neu()
+
+
+func _waehle_elite(typ: String) -> void:
+	spiel.phantom_partie.elite_waehlen(typ)
+	_baue_draft()
+	_neu()
+
+
+## Der Draft liegt über dem Band: je Angebot eine Karte, dazu „Kein Elite-Akt“. [Rechteck (Wurzel), Typ]
+var _draft: Array = []
+
+func _baue_draft() -> void:
+	_draft = []
+	if not _draft_offen():
+		return
+	var angebote := Phantom.elite_angebote(_elite(), spiel.welle)
+	var r := RAHMEN_R.grow(-4.0)
+	var kein_b := 104.0
+	var b := (r.size.x - kein_b - 8.0 * angebote.size()) / maxf(1.0, angebote.size())
+	var x := r.position.x
+	for typ: String in angebote:
+		_draft.append([Rect2(x, r.position.y + 10.0, b, r.size.y - 10.0), typ])
+		x += b + 8.0
+	_draft.append([Rect2(x, r.position.y + 10.0, kein_b, r.size.y - 10.0), ""])
 
 
 func _schleudern() -> int:
@@ -323,7 +386,13 @@ func _passt(mehr: int) -> bool:
 ## Darf `typ` in diesen Trupp? Gibt "" zurück oder den Grund, warum nicht (und meldet ihn).
 func _hindernis(trupp: Dictionary, typ: String) -> bool:
 	var typen: Array = trupp["typen"]
-	var mehr := Phantom.preis(typ)
+	if _draft_offen():
+		spiel.melde(tr("Erst den Elite-Akt wählen (oder „Kein Elite-Akt“)."), 3.0)
+		return true
+	if str(trupp.get("boss", "")) != "":
+		spiel.melde(tr("Der Boss kommt allein (die Battlesphäre mit ihren zwei Schildträgern)."), 3.0)
+		return true
+	var mehr := Phantom.preis_im_lauf(typ, spiel.welle, _elite())
 	if trupp["weg"] == "w":
 		if typen.size() >= Phantom.WURF_HOECHSTENS:
 			spiel.melde(tr("Ein Wurf fasst höchstens %d Einheiten.") % Phantom.WURF_HOECHSTENS, 3.0)
@@ -382,6 +451,9 @@ func _neuer_trupp_bei(typ: String, sek: float, wurf: bool) -> void:
 
 
 func _nimm_weg(typ: String) -> void:
+	if str(plan[gewaehlt].get("boss", "")) != "":
+		_loesche()   # die Boss-Karte geht nur ganz
+		return
 	var wunsch := _startzeiten()
 	var typen: Array = plan[gewaehlt]["typen"]
 	var i := typen.rfind(typ)
@@ -430,6 +502,10 @@ func _wechsle_weg(i: int = -1, sek: float = -1.0) -> bool:
 	var typen: Array = t["typen"]
 	if sek < 0.0:
 		sek = float(_zeiten[i][0])
+	if str(t.get("boss", "")) != "":
+		spiel.melde(tr("Ein Boss lässt sich nicht werfen."), 3.0)
+		_neu()
+		return false
 	if t["weg"] == "w":
 		var wunsch := _startzeiten()
 		t["weg"] = "l"
@@ -504,6 +580,9 @@ func _wurfziel() -> void:
 
 
 func _vorlage() -> void:
+	if _draft_offen():
+		spiel.melde(tr("Erst den Elite-Akt wählen (oder „Kein Elite-Akt“)."), 3.0)
+		return
 	plan.clear()
 	var t := ERSTER_START
 	var erster := true
@@ -527,8 +606,27 @@ func _vorlage() -> void:
 			erster = false
 			t += _sammeln(neu["typen"])
 		plan.append(neu)
+	_vorlage_kuerzen()
 	gewaehlt = -1
 	_neu()
+
+
+## Im Elite-Akt kostet die Vorlage mehr als das Budget: Einheiten des Elite-Typs von hinten herausnehmen, bis sie passt.
+func _vorlage_kuerzen() -> void:
+	var typ := _elite_typ()
+	if typ == "":
+		return
+	var i := plan.size() - 1
+	while verbraucht() > budget() and i >= 0:
+		var typen: Array = plan[i]["typen"]
+		var k := typen.rfind(typ)
+		if k < 0:
+			i -= 1
+			continue
+		typen.remove_at(k)
+		if typen.is_empty():
+			plan.remove_at(i)
+			i -= 1
 
 
 func _leeren() -> void:
@@ -705,7 +803,10 @@ func _baue_knoepfe() -> void:
 	_knoepfe = []
 	# Kopf des Bands: rechts Vorlage, Leeren, Ausblenden; davor das Tempo der Anzeige
 	var x := RAHMEN_R.end.x - 8.0
-	for k: Array in [[tr("[L] ausblenden"), func(): visible = false], [tr("Leeren"), _leeren], [tr("Vorlage"), _vorlage]]:
+	var kopf: Array = [[tr("[L] ausblenden"), func(): visible = false], [tr("Leeren"), _leeren], [tr("Vorlage"), _vorlage]]
+	if _boss_frei():
+		kopf.append([tr("+ Boss (%d)") % Phantom.boss_preis(spiel.welle), _boss_hinzu])   # Boss-Karte der letzten Akt-Runde
+	for k: Array in kopf:
 		var w := Stil.breite(k[0], Stil.KLEIN) + 8.0
 		x -= w
 		_knoepfe.append([Rect2(x, KOPF_Y - 5.0, w, 10.0), k[1], k[0], false, false])
@@ -729,14 +830,17 @@ func _baue_knoepfe() -> void:
 	var inhalt: Array = []   # [x, y, Text, Aktion, an, aus, Breite] relativ zum Fenster
 	var y := pad + 17.0
 	var cx := pad
-	# Zeile 1: Einheiten mit − / +
+	# Zeile 1: Einheiten mit − / + (Boss-Karte: nur die Figuren)
+	var ist_boss := str(g.get("boss", "")) != ""
 	for a: Array in _gruppiert(g["typen"]):
-		inhalt.append([cx, y, "−", _nimm_weg.bind(a[0]), false, false, 9.0])
-		cx += 10.0
+		if not ist_boss:
+			inhalt.append([cx, y, "−", _nimm_weg.bind(a[0]), false, false, 9.0])
+			cx += 10.0
 		inhalt.append([cx, y, "#" + str(a[0]), Callable(), false, false, 22.0])   # Figur mit Anzahl (nur Anzeige)
 		cx += 23.0
-		inhalt.append([cx, y, "+", _fuege_hinzu.bind(a[0], gewaehlt), false, false, 9.0])
-		cx += 13.0
+		if not ist_boss:
+			inhalt.append([cx, y, "+", _fuege_hinzu.bind(a[0], gewaehlt), false, false, 9.0])
+			cx += 13.0
 	var breite := cx
 	# Zeile 2: Start (Echtzeit), Feinschritt, Sammeln/Abmarsch bzw. Landung
 	y += zeile_h
@@ -784,9 +888,11 @@ func _baue_knoepfe() -> void:
 		cx += w + 2.0
 	breite = maxf(breite, cx)
 	var titel := tr("Wurf W%d") % int(_nummer[gewaehlt]) if wurf else tr("Trupp %d") % int(_nummer[gewaehlt])
+	if ist_boss:
+		titel = tr("BOSS: %s") % tr(str(Werte.ELITE_AKTE.get(str(g["boss"]), {}).get("boss", "Boss")))
 	if brakk and not wurf:
 		titel += " ×%s" % Sprache.komma("%.1f" % BRAKK_MAL)
-	var preis := str(Phantom.trupp_preis(g))
+	var preis := str(Phantom.trupp_preis_im_lauf(g, spiel.welle, _elite()))
 	var loeschen_w := Stil.breite(tr("Löschen"), Stil.KLEIN) + 6.0
 	breite = maxf(breite + pad - 3.0, Stil.titel_breite(titel, Stil.NORMAL) + Stil.breite(preis, Stil.KLEIN) + loeschen_w + 34.0)
 	var hoehe := y + zeile_h - 2.0 + pad - 5.0
@@ -818,6 +924,8 @@ func _male_rundenleiste(ci: Control, x: float, y: float) -> float:
 		else:
 			ci.draw_rect(r, Color(Stil.KUPFER, 0.15))
 			ci.draw_rect(r, Color(Stil.KUPFER, 0.6), false, 1.0)
+		if Phantom.elite_akt(nr) >= 0:
+			ci.draw_rect(Rect2(x, y + 5.0, 4.0, 1.0), Color("ff4d6d") if Phantom.ist_boss_runde(nr) else Color("ff8a3a"))   # Elite-Akt, Boss-Runde rot
 		x += 5.0 + (3.0 if nr == Phantom.ANGRIFF_AB_RUNDE - 1 else 0.0)
 	return x
 
@@ -851,9 +959,23 @@ func _male_band(ci: Control) -> void:
 		ci.draw_rect(balken, Color(0, 0, 0, 0.4))
 		ci.draw_rect(Rect2(balken.position, Vector2(balken.size.x * clampf(float(verbraucht()) / maxf(1.0, float(budget())), 0.0, 1.0), 3)), Stil.GOLD if rest >= 0 else Stil.WARN)
 		x = balken.end.x + 8.0
+	# Phantom-Eliten: Akt der Runde bzw. die offene Wahl
 	var tempo_x: float = (_knoepfe[_kopf_n - 1][0] as Rect2).position.x - o.x if _kopf_n > 0 else ci.size.x
 	var echt_text := tr("Echtzeit bei")
 	var ew := Stil.breite(echt_text, Stil.KLEIN)
+	var akt_texte: Array[String] = []   # lang bis kurz; gezeigt wird der erste, der vor „Echtzeit bei“ passt
+	var et := _elite_typ()
+	if _draft_offen():
+		akt_texte = [tr("Elite-Akt wählen: Runde %d–%d") % [spiel.welle, spiel.welle + Werte.ELITE_AKT_LAENGE - 1], tr("Elite-Akt wählen")]
+	elif et != "":
+		var info: Dictionary = Werte.ELITE_AKTE[et]
+		var boss := ("  ·  " + tr("Boss-Runde")) if Phantom.ist_boss_runde(spiel.welle) else ""
+		var special := tr(str(info["special_name"]))
+		akt_texte = [tr("Akt: %s (%s)") % [tr(str(info["name"])), special] + boss, special + boss, special]
+	for akt_text in akt_texte:
+		if x + Stil.breite(akt_text, Stil.KLEIN) <= tempo_x - ew - 12.0:
+			x += Stil.schreibe(ci, Vector2(x, ky), akt_text, Stil.KLEIN, Color("ff8a3a")) + 8.0
+			break
 	Stil.schreibe(ci, Vector2(tempo_x - ew - 4.0, ky), echt_text, Stil.KLEIN, Color(LICHT, 0.8))
 	var platz := tempo_x - ew - 12.0 - x
 	var dauer_text := ""
@@ -878,6 +1000,9 @@ func _male_band(ci: Control) -> void:
 		ci.draw_rect(r, Color(LICHT, 0.14) if hell else Color(0.02, 0.01, 0.0, 0.45))
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(Stil.KUPFER, 0.25))
 		Stil.schreibe(ci, Vector2(12, r.get_center().y), spur[3], Stil.KLEIN, LICHT if hell else (Color(LICHT, 0.75) if spur[0] != "a" else Stil.TEXT_BLASS))
+	if _draft_offen():
+		_male_draft(ci, o)
+		return
 	# Sekunden-Achse in Echtzeit
 	var schritt := _achsen_schritt()
 	var sek := 0.0
@@ -912,6 +1037,35 @@ func _male_band(ci: Control) -> void:
 		Stil.schreibe(ci, Vector2(BAND_X - o.x + 8.0, FUSS_Y - o.y + FUSS_H / 2.0), tr("Noch leer: Einheit aus der Konsole hierher ziehen – oder „Vorlage“."), Stil.KLEIN, Stil.TEXT_BLASS)
 
 
+## Draft-Karten über dem Band: Special, Akt, Boss, Elite-Preis je Einheit – und „Kein Elite-Akt“.
+func _male_draft(ci: Control, o: Vector2) -> void:
+	var orange := Color("ff8a3a")
+	ci.draw_rect(Rect2(Vector2(4, 12), ci.size - Vector2(8, 14)), Color(0.04, 0.02, 0.01, 0.85))
+	for d: Array in _draft:
+		var r: Rect2 = (d[0] as Rect2)
+		r.position -= o
+		var typ: String = d[1]
+		var drueber := (d[0] as Rect2).has_point(_maus)
+		ci.draw_colored_polygon(Stil.holo_umriss(r, 4.0), Color(0.09, 0.045, 0.02, 0.95))
+		Stil.holo_feld(ci, r, drueber, orange if typ != "" else Stil.KUPFER, LICHT if drueber else Color(orange if typ != "" else Stil.KUPFER, 0.8))
+		var innen := r.grow(-6.0)
+		if typ == "":
+			Stil.schreibe_mittig(ci, Vector2(r.get_center().x, innen.position.y + 8.0), tr("Kein Elite-Akt"), Stil.NORMAL, LICHT)
+			Stil.absatz(ci, innen.position + Vector2(0, 20), tr("Alle Preise bleiben, keine Boss-Karte. Die Wahl gilt für alle vier Runden."), innen.size.x, Stil.KLEIN, Stil.TEXT_BLASS)
+			continue
+		var info: Dictionary = Werte.ELITE_AKTE[typ]
+		_male_figur(ci, typ, innen.position + Vector2(10, 20), 22.0)
+		var tx := innen.position.x + 24.0
+		Stil.titel(ci, Vector2(tx, innen.position.y + 6.0), tr(str(info["special_name"])), Stil.NORMAL, orange)
+		Stil.schreibe(ci, Vector2(tx, innen.position.y + 17.0), tr("Akt: %s") % tr(str(info["name"])), Stil.KLEIN, LICHT)
+		Stil.absatz(ci, innen.position + Vector2(0, 26), tr(str(info["special_text"])), innen.size.x, Stil.KLEIN, Stil.TEXT)
+		var unten := innen.end.y - 4.0
+		var preis_text := tr("%s je Einheit: %d statt %d") % [tr(str(Werte.GEGNER[typ]["name"])), int(Werte.PHANTOM_ELITE_PREIS.get(typ, 0)), Phantom.preis(typ)]
+		Stil.symbol(ci, "muenze", Vector2(innen.position.x + 3.0, unten), 1.0, Stil.GOLD)
+		Stil.schreibe(ci, Vector2(innen.position.x + 9.0, unten), preis_text, Stil.KLEIN, Stil.GOLD)
+		Stil.schreibe(ci, Vector2(innen.position.x, unten - 10.0), tr("Boss in Runde %d: %s") % [spiel.welle + Werte.ELITE_AKT_LAENGE - 1, tr(str(info["boss"]))], Stil.KLEIN, Color("ff8090"))
+
+
 func _gestrichelt(ci: CanvasItem, r: Rect2, farbe: Color) -> void:
 	var x := r.position.x
 	while x < r.end.x:
@@ -932,6 +1086,14 @@ func _male_karte(ci: Control, i: int, voriges: int, o: Vector2) -> void:
 	var gold: bool = int(_ueberholt[i]) > 0
 	ci.draw_colored_polygon(Stil.holo_umriss(r, 3.0), Color(0.09, 0.045, 0.02, 0.92) if not wurf else Color(WURF_GRUND, 0.95))
 	Stil.holo_feld(ci, r, an, Stil.KUPFER, LICHT if an else Color(Stil.KUPFER, 0.8))
+	if str(plan[i].get("boss", "")) != "":
+		# Boss-Karte: roter Rahmen und Marke darüber
+		ci.draw_rect(r.grow(1.0), Color("ff4d6d"), false, 1.0)
+		var bt := tr("BOSS")
+		var bw := Stil.breite(bt, Stil.KLEIN) + 4.0
+		var br := Rect2(Vector2(r.end.x - bw, r.position.y - 7.0), Vector2(bw, 7.0))
+		ci.draw_rect(br, Color("ff4d6d").darkened(0.2))
+		Stil.schreibe(ci, Vector2(br.position.x + 2.0, br.get_center().y), bt, Stil.KLEIN, Color.WHITE)
 	# Nummer oben links
 	var nt := (tr("W%d") if wurf else "%d") % int(_nummer[i])
 	var nr_r := Rect2(r.position + Vector2(1, 1), Vector2(Stil.breite(nt, Stil.KLEIN) + 3.0, 8.0))
@@ -1131,8 +1293,9 @@ func _male_kachel(ci: Control, i: int) -> void:
 	r.position -= KONSOLE_R.position
 	var drueber := (_kachel_recht(i) as Rect2).has_point(_maus) and _zieht_typ == ""
 	var greift := _zieht_typ == typ
-	var preis := Phantom.preis(typ)
+	var preis := Phantom.preis_im_lauf(typ, spiel.welle, _elite())
 	var zahlbar := verbraucht() + preis <= budget()
+	var ist_elite := typ == _elite_typ()
 	var hoch := -3.0 if greift else (-1.0 if drueber else 0.0)
 	var m := Vector2(r.get_center().x, r.position.y + 16.0 + hoch)
 	var aussen := Stil.sechseck(m, 28.0, 32.0)
@@ -1140,8 +1303,10 @@ func _male_kachel(ci: Control, i: int) -> void:
 	ci.draw_colored_polygon(Stil.sechseck(m, 25.0, 29.0), Color(Stil.KUPFER, 0.28 if greift else (0.2 if drueber else 0.1)))
 	var rand := aussen.duplicate()
 	rand.append(aussen[0])
-	ci.draw_polyline(rand, LICHT if greift or drueber else Color(Stil.KUPFER, 0.75), 1.0)
+	ci.draw_polyline(rand, LICHT if greift or drueber else (Color("ff8a3a") if ist_elite else Color(Stil.KUPFER, 0.75)), 2.0 if ist_elite else 1.0)
 	_male_figur(ci, typ, m + Vector2(0, 10), 20.0, Color.WHITE if zahlbar else Color(0.5, 0.5, 0.55))
+	if ist_elite:
+		Stil.schreibe_mittig(ci, Vector2(m.x, r.position.y - 2.0 + hoch), tr("ELITE"), Stil.KLEIN, Color("ff8a3a"))
 	Stil.schreibe(ci, Vector2(r.position.x + 1.0, r.position.y + 3.0 + hoch), str(i + 1), Stil.KLEIN, Stil.TEXT_BLASS)
 	Stil.preisschild(ci, Vector2(m.x, r.position.y + 36.0), str(preis), Stil.GOLD if zahlbar else Stil.WARN)
 
@@ -1224,6 +1389,14 @@ func _flaeche_klick(f: Control, event: InputEvent) -> void:
 			if (k[1] as Callable).is_valid() and not k[4]:
 				(k[1] as Callable).call()
 			return
+	if _draft_offen():
+		for d: Array in _draft:
+			if (d[0] as Rect2).has_point(p):
+				_waehle_elite(str(d[1]))
+				return
+		if f == _konsole:
+			spiel.melde(tr("Erst den Elite-Akt wählen (oder „Kein Elite-Akt“)."), 3.0)
+		return
 	if f == _konsole:
 		for i in Phantom.TYPEN.size():
 			if _kachel_recht(i).has_point(p):
@@ -1244,6 +1417,9 @@ func _flaeche_klick(f: Control, event: InputEvent) -> void:
 
 ## Eine Einheit in der Konsole wurde angefasst: Sie hängt an der Maus, bis die Taste losgelassen wird.
 func _greife_typ(typ: String) -> void:
+	if _draft_offen():
+		spiel.melde(tr("Erst den Elite-Akt wählen (oder „Kein Elite-Akt“)."), 3.0)
+		return
 	_zieht_typ = typ
 	_maus = get_local_mouse_position()
 	_typ_start = _maus
@@ -1272,6 +1448,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and spiel.phase == 0 and spiel._wurfziel_fuer.is_empty():
 		var k: int = (event as InputEventKey).keycode
+		if _draft_offen():
+			return   # erst wählen
 		if k >= KEY_1 and k <= KEY_9 and k - KEY_1 < Phantom.TYPEN.size():
 			_fuege_hinzu(Phantom.TYPEN[k - KEY_1])     # Taste 1–9: Einheit in den gewählten Trupp
 			get_viewport().set_input_as_handled()

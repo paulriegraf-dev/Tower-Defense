@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 107   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 108   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -2164,6 +2164,16 @@ const ELITE_BOSS_PANZER := {"hund": 3.0, "schild": 6.0, "sprenger": 4.0, "sani":
 const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.8, "sprenger": 0.7, "sani": 0.9, "sphaere": 0.8, "fahne": 0.52, "rauch": 0.8, "belagerung": 0.67, "schwarm": 1.0}           # × Tempo des Typs
 const ELITE_BOSS_GROESSE: float = 1.75
 const ELITE_BOSS_BEUTE_ANTEIL: float = 0.25        # Beute des Bosses = so viel der Prämien der festen Welle
+
+# --- 11.12. Phantom-Eliten (Phantom-Angriff: Elite-Akt per Draft, Boss-Karte; scripts/phantom.gd, elitewellen.gd) ---------
+## Zwei Akte im Phantom-Modus (Länge ELITE_AKT_LAENGE, Boss-Karte in der letzten Runde). Angebote aus den Pools der
+## Elitewellen-Akte 3 und 4 (nur ELITE_GEBAUT), kein Typ zweimal im Lauf.
+const PHANTOM_ELITE_AKTE: Array[int] = [11, 15]
+const PHANTOM_ELITE_POOLS: Array[int] = [2, 3]    # Index in ELITE_POOLS je Phantom-Akt
+## Preis je Einheit des gewählten Typs während seines Akts (statt des Grundpreises). Das Budget rechnet weiter mit Grundpreisen.
+const PHANTOM_ELITE_PREIS := {"hund": 20, "sprenger": 90, "sani": 75, "rauch": 75, "sphaere": 50, "fahne": 100, "schild": 90, "schwarm": 145, "belagerung": 225}
+const PHANTOM_BOSS_ANTEIL: float = 0.35           # Boss-Karte kostet so viel vom Budget der Runde (auf 5 gerundet)
+const PHANTOM_BOSS_LEBEN: int = 10                # kommt der Boss durch, kostet das so viele Leben (statt 1)
 ## Hund
 const GALOPP_SPRUENGE: int = 3
 const GALOPP_DUCKEN: float = 0.45
@@ -3844,7 +3854,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 			jeder.append(int(t.get("jeder", 1)))
 			locker.append(bool(t.get("locker", false)))
 			dicht.append(bool(t.get("dicht", false)))
-			eliten.append(str(t.get("elite", "")))
+			eliten.append("boss:" + str(t["boss"]) if str(t.get("boss", "")) != "" else str(t.get("elite", "")))   # Phantom: Boss-Karte
 	var gruppen: Array = []
 	for typ: String in ["hund", "sphaere", "fahne", "sprenger", "rauch", "belagerung", "schild", "sani", "schwarm"]:
 		if anzahl.has(typ):

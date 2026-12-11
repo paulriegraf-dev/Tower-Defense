@@ -64,6 +64,8 @@ func _process(delta: float) -> bool:
 			_budget_pruefen()
 			print("Abbruch nach Runde %d (gewollt)." % bis)
 			return true
+		if spiel.phantom_partie.elite_draft_offen():
+			spiel._laufband._waehle_elite("")   # Elite-Akt (R11/R15): ohne Elite, damit die Budgetsumme vergleichbar bleibt
 		spiel._laufband._vorlage()
 		runde_start = sim
 		spiel.starte_welle()

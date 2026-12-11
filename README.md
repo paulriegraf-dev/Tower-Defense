@@ -82,6 +82,8 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Phantom-Modus: Elite-Akte in Runde 11–14 und 15–18 – ein Elite-Special auswählen und in der Bossrunde den Boss dazukaufen
+- Phantom-Angriff lässt sich nach geschlossenem Tab fortsetzen; wer stattdessen neu startet, verliert den Lauf
 - Englisch wählbar: Einstellungen → Sprache (Deutsch bleibt Standard)
 - Paul als kämpfender Held: Münzschnipsen, Schmiergeld, Koffer-Wurf; seinen Laden baut er selbst
 - Elitewellen (Beta) mit Akten, Elite- und Bossrunden, Rundenanzeige mit Elite- und Boss-Marke

@@ -276,7 +276,9 @@ func _baue() -> void:
 			# unterbrochene Partie (Seite neu geladen, Spiel geschlossen) ganz oben anbieten
 			var runde: int = spiel.zwischenstand_runde() if spiel != null else 0
 			if runde > 0:
-				_eintraege.push_front([tr("Fortsetzen") + " · " + tr("Runde %d") % runde, _fortsetzen, tr("Deine unterbrochene Partie") + (" " + tr("im Brakk-Modus") if bool(spiel.lies_zwischenstand().get("brakk_modus", false)) else "") + ".", KUPFER_HELL])   # auch Brakk-Modus
+				var zs: Dictionary = spiel.lies_zwischenstand()
+				var lauf_text := PhantomPartie.fortsetzen_text(zs)   # offener Phantom-Lauf: gegen wen, und was „anderes starten“ kostet
+				_eintraege.push_front([tr("Fortsetzen") + " · " + tr("Runde %d") % runde, _fortsetzen, lauf_text if lauf_text != "" else tr("Deine unterbrochene Partie") + (" " + tr("im Brakk-Modus") if bool(zs.get("brakk_modus", false)) else "") + ".", KUPFER_HELL])   # auch Brakk-Modus
 				_eintraege[1][3] = Stil.TEXT
 		"brakk":
 			# Classic = der bisherige Brakk-Modus, Befehl 24 = Order 24 (26.11.: ohne „Rogue“ im Namen)
@@ -1145,8 +1147,11 @@ func _male_auto(ci: Control) -> void:
 ## Zwischenstand laden – main.gd setzt ihn beim Neuaufbau der Szene hin.
 func _fortsetzen() -> void:
 	var karte: String = str(spiel.lies_zwischenstand().get("karte", "paulland"))   # auf der Karte der Partie
-	if karte != Werte.karte_name:
+	var gross := int(spiel.lies_zwischenstand().get("spalten", Werte.SPALTEN)) == 28   # Phantom-Angriff: Größe des Phantoms
+	if karte != Werte.karte_name or Werte.karte_gross != gross:
 		Werte.karte_name = karte
+		if Werte.karte_gross != gross:
+			Werte.setze_karte(gross)
 		Werte.speichere_einstellungen()
 	Werte.herausforderung = str(spiel.lies_zwischenstand().get("herausforderung", ""))
 	spiel.naechster_start = "fortsetzen"

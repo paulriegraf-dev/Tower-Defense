@@ -253,6 +253,9 @@ func _ready() -> void:
 	_baue_hud()
 	var start := naechster_start
 	naechster_start = ""
+	PhantomPartie.offene_abbrueche_senden()   # Abbruch-Meldungen, die ein geschlossener Tab nicht mehr losbekam
+	if start in ["normal", "sandbox", "tutorial", "brakk"] or start.begins_with("verteidigt:") or start.begins_with("angriff:"):
+		phantom_partie.verwirf_offenen_lauf()   # ein anderes Spiel beginnt – ein offener Phantom-Lauf ist verloren
 	if start == "normal":
 		_spiel_nach_regeln()   # Neustart vom Schlussbild: gleich ins normale Spiel, ohne Menü (20.11.: oder Brakk-Mode laut Karte)
 	elif start == "sandbox":
@@ -308,6 +311,7 @@ func _menue_weg() -> void:
 	Musik.spiele(get_tree(), "ingame")
 	_vollbild_tipp.call_deferred()
 	if _menue != null:
+		phantom_partie.verwirf_offenen_lauf()   # aus dem Menü in ein anderes Spiel – ein offener Phantom-Lauf ist verloren
 		_menue.queue_free()
 		_menue = null
 
@@ -893,8 +897,8 @@ func _verteidigung_aufgeben() -> void:
 	_duell_gemeldet = true
 	if not Online.aktiv() or not Anfuehrer.ranglistenfaehig(Werte.anfuehrer) or _protokoll.has("code"):
 		return
-	# statisch (Warteschlange): läuft weiter, auch wenn die Szene wechselt
-	Online.verteidigung_abgebrochen(Online.id_von(phantom_partie.angriff_pfad), Phantom.duell_ergebnis(Werte.START_LEBEN - leben, true, welle))
+	# statisch: läuft weiter, auch wenn die Szene wechselt, und übersteht bis zum Ankommen auch einen geschlossenen Tab
+	PhantomPartie.melde_abbruch("verteidigung", Online.id_von(phantom_partie.angriff_pfad), Phantom.duell_ergebnis(Werte.START_LEBEN - leben, true, welle))
 
 
 # ------------------------------------------------------------ Plätze im Pool (23.11.)
@@ -985,7 +989,7 @@ func _neustart() -> void:
 		_verteidigung_aufgeben()
 	Online.freigeben(_meld_job)   # noch nicht gemeldet? Geht trotzdem hinaus
 	loesche_sitzung()
-	if not sandbox and phantom_modus != "angriff":
+	if not sandbox:
 		loesche_zwischenstand()
 	if phantom_modus != "":
 		naechster_start = schlussbild.revanche_start()   # dasselbe Phantom noch einmal ("" = verbraucht, dann ins Menü)
@@ -1016,7 +1020,7 @@ func _zum_menue() -> void:
 	_verteidigung_aufgeben()   # Verteidigung abgebrochen – zählt für den Angriff
 	Online.freigeben(_meld_job)
 	loesche_sitzung()
-	if _menue == null and not sandbox and phantom_modus != "angriff":
+	if _menue == null and not sandbox:
 		loesche_zwischenstand()   # bewusst verlassen – kein „Fortsetzen“ mehr
 	naechster_start = ""
 	if SzenarioEditor.testet:
@@ -1165,20 +1169,27 @@ static func lies_zwischenstand() -> Dictionary:
 ## Runde des Zwischenstands, 0 = keiner (oder er passt nicht zur Kartengröße).
 static func zwischenstand_runde() -> int:
 	var d := lies_zwischenstand()
-	if int(d.get("spalten", 0)) != Werte.SPALTEN or int(d.get("zeilen", 0)) != Werte.ZEILEN:
-		return 0
+	if str(d.get("phantom_modus", "")) != "angriff" and (int(d.get("spalten", 0)) != Werte.SPALTEN or int(d.get("zeilen", 0)) != Werte.ZEILEN):
+		return 0   # ein Angriff bringt die Kartengröße seines Phantoms mit (das Startmenü stellt sie um)
 	return int(d.get("welle", 0))
 
 
 static func loesche_zwischenstand() -> void:
-	if not ohne_spuren and FileAccess.file_exists(ZWISCHENSTAND):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(ZWISCHENSTAND))
+	for pfad: String in [ZWISCHENSTAND, PhantomPartie.LAUF]:
+		if not ohne_spuren and FileAccess.file_exists(pfad):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(pfad))
 
 
-func _speichere_zwischenstand() -> void:
-	if ohne_spuren or sandbox or phantom_modus == "angriff" or _protokoll.has("sandbox_sprung") or welle < 2 or phase != Phase.BAU:
+## `kampf` (Phantom-Modus): zu Beginn der Kampfphase – mit dem Bau und Plan dieser Runde, „laeuft“ an.
+func _speichere_zwischenstand(kampf: bool = false) -> void:
+	if ohne_spuren or sandbox or _protokoll.has("sandbox_sprung") or welle < 2 or phase != (Phase.KAMPF if kampf else Phase.BAU):
 		return
-	if tutorial != null and is_instance_valid(tutorial):
+	if (tutorial != null and is_instance_valid(tutorial)) or (kampf and phantom_modus == "") or phantom_partie.angriff_fertig:
+		return
+	if phantom_modus == "angriff":
+		_schreibe_zwischenstand({"version": 1, "gespeichert": Time.get_datetime_string_from_system(), "spalten": Werte.SPALTEN,
+			"zeilen": Werte.ZEILEN, "karte": Werte.karte_name, "welle": welle, "leben": leben, "laeuft": kampf,
+			"phantom_modus": "angriff", "gegner": _gegner_name, "angriff": phantom_partie.speichern()})
 		return
 	var cps: Array = []
 	for z in karte.checkpoints:
@@ -1204,6 +1215,14 @@ func _speichere_zwischenstand() -> void:
 	d["regeln"] = Werte.regeln_stand()   # fortgesetzt wird mit denselben Regeln
 	if namhaft.an():
 		d["namhaft"] = namhaft.speichern()   # Marken, Namen, Überlebende
+	if phantom_modus == "verteidigung":
+		d["laeuft"] = kampf
+		d["gegner"] = _gegner_name
+		d["angriff_id"] = Online.id_von(phantom_partie.angriff_pfad)   # für die Abbruch-Meldung nach einem Neuladen
+	_schreibe_zwischenstand(d)
+
+
+func _schreibe_zwischenstand(d: Dictionary) -> void:
 	# erst in eine Zwischendatei, dann umbenennen: ein Absturz beim Schreiben lässt den alten Stand heil
 	var tmp := ZWISCHENSTAND + ".tmp"
 	var datei := FileAccess.open(tmp, FileAccess.WRITE)
@@ -1212,6 +1231,8 @@ func _speichere_zwischenstand() -> void:
 	datei.store_string(JSON.stringify(d))
 	datei.close()
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ZWISCHENSTAND))
+	if bool(d.get("laeuft", false)):
+		phantom_partie.merke_lauf()   # noch kein Leben in dieser Runde
 
 
 ## Brakk-Mode im Zwischenstand – Brakks Fortschritt, gratis Stellungen; Fabriken im Ringfeld mit ihrem eigenen
@@ -1342,6 +1363,11 @@ func _schilde_jetzt() -> Dictionary:
 ## Startmenü → „Fortsetzen“: den gesicherten Stand hinstellen. Passt er nicht, beginnt eine neue Partie.
 func _lade_zwischenstand() -> void:
 	var d := lies_zwischenstand()
+	if str(d.get("phantom_modus", "")) == "angriff":
+		if not phantom_partie.lade_angriff(d):
+			_normales_spiel()
+			melde(tr("Der Zwischenstand ließ sich nicht laden – eine neue Partie beginnt."), 6.0)
+		return
 	if bool(d.get("brakk_modus", false)):
 		brakk_modus = true   # wie _brakk_modus_gewaehlt – festes Tempo, HD-2D
 		_tempo_faktor = Werte.BRAKK_TEMPO
@@ -1363,6 +1389,7 @@ func _lade_zwischenstand() -> void:
 	if passt and str(d.get("phantom_modus", "")) == "verteidigung":
 		passt = phantom_partie.starte_verteidigung(str(d.get("angriff_pfad", "")))
 	if not passt:
+		phantom_partie.verwirf_offenen_lauf()
 		loesche_zwischenstand()
 		_normales_spiel()
 		melde(tr("Der Zwischenstand ließ sich nicht laden – eine neue Partie beginnt."), 6.0)
@@ -1415,6 +1442,8 @@ func _lade_zwischenstand() -> void:
 		_brakk_fortsetzen(d)
 	_speichere_zwischenstand()
 	melde(tr("Partie fortgesetzt: Runde %d.") % welle, 5.0)
+	if phantom_modus == "verteidigung" and bool(d.get("laeuft", false)):
+		phantom_partie.verteidigung_runde_abgebrochen(PhantomPartie.lauf_leben(welle))   # die Runde lief schon
 
 
 ## Für das Nachspielen: Checkpoints auf die Felder der aufgezeichneten Partie setzen.
@@ -2699,6 +2728,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 	turmfeuer.abkling.clear()
 	for z: Vector2i in fabriken:
 		fabriken[z]["timer"] = Werte.PRODUKTION_SEK - 0.5   # erste Einheit kommt sofort
+	_speichere_zwischenstand(true)   # Phantom-Modus: Runde läuft (Abbruch zählt mit dem Stand bis dahin)
 
 
 ## Faktor auf die Pausen im Gegenangriff – wächst je Durchgang um ENDKAMPF_PAUSE_ZUWACHS
@@ -2740,7 +2770,8 @@ func _lade_durchgang() -> void:
 		_locker.append(bool(locker[i]) if i < locker.size() else false)
 		_dicht.append(bool(dicht[i]) if i < dicht.size() else false)
 		# Myriaden-Elite nur im normalen Spiel (nicht Brakk-Modus, Phantom-Angriff, Szenario), nur im ersten Durchgang
-		_eliten.append(str(eliten[i]) if i < eliten.size() and not brakk_modus and phantom_modus != "angriff" and herausforderung == "" and _durchgang <= 1 and Werte.plan_runde(welle) in Werte.ELITE_RUNDEN else "")
+		# Phantom-Modus: "boss:<typ>" = Boss-Karte des Angreifers
+		_eliten.append(str(eliten[i]) if i < eliten.size() and (str(eliten[i]).begins_with("boss:") or (not brakk_modus and phantom_modus != "angriff" and herausforderung == "" and _durchgang <= 1 and Werte.plan_runde(welle) in Werte.ELITE_RUNDEN)) else "")
 	if Werte.ZONE2.size != Vector2i.ZERO and phantom_modus == "":
 		_zange_teilen()   # jeden Trupp halbieren
 	_elite_nr = -1
@@ -4326,6 +4357,9 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 		var name := tr(str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite")))
 		_einblendung.banner(tr("ELITE: %s") % name.to_upper(), tr(str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), ""))).trim_prefix(tr("Elite voraus: %s. ") % name), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
 		Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # eigener Klang, Ansage mit Vorlauf
+	if phantom_modus != "" and not _eliten.is_empty() and str(_eliten[0]) == "boss:" + typ and not _elite_gesetzt:
+		_elite_gesetzt = true
+		elitewellen.phantom_boss(g)   # Boss-Karte des Angreifers
 	if typ == "fahne":
 		Ton.am_ort(self, "fahne_signal", g.position)
 	if typ == "sprenger":
@@ -4502,9 +4536,11 @@ func gegner_am_ziel(g: Gegner) -> void:
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # für die Niederlage-Tafel
 	leben -= 1
 	if g.boss:
-		leben = 0   # Elitewellen – kommt der Boss durch, ist die Partie verloren
+		leben = leben + 1 - Werte.PHANTOM_BOSS_LEBEN if phantom_modus != "" else 0   # Elitewellen: Partie verloren; Phantom: 10 Leben statt 1
 		elitewellen.boss = null
 		melde(tr("Der Boss ist durchgebrochen!"), 6.0)
+	if phantom_modus != "" and phase == Phase.KAMPF:
+		phantom_partie.merke_lauf()   # Fortsetzen nach geschlossenem Tab zählt die Runde mit diesem Stand
 	if paul != null:
 		paul.einbruch(g)   # Plünderung; 9.12.: gepfändete Gegner plündern nicht
 	if ego != null:

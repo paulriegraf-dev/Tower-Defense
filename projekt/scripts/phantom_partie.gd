@@ -23,6 +23,7 @@ var aktiv_pfad := ""                   # Angriff: Datei der Verteidigung, die ge
 var angriff_pfad := ""                 # Verteidigung: Datei des Angriffs-Phantoms, gegen das es geht
 var angriff_fertig := false            # Angriff gewertet oder aufgegeben – nichts mehr buchen
 var funk: Funkfenster                  # Sonde 7 führt beim ersten Angriff durch den Taktikplaner
+var elite: Dictionary = {}             # Angriff: Elite-Draft (Angebote und Wahl je Akt), im Zwischenstand gesichert
 
 
 ## Normales Spiel, aber die Wellen kommen von einem Angriffs-Phantom (alle Runden aus einer Hand).
@@ -79,6 +80,47 @@ func trupps(nr: int) -> Array:
 	return []
 
 
+## Verteidigung: Elite-Akt des Angriffs-Phantoms in Runde `nr` ({"typ", "boss"}; leer = keiner, auch bei alten Phantomen).
+func elite_der_runde(nr: int) -> Dictionary:
+	for r: Dictionary in angriff_phantom.get("runden", []):
+		if int(r.get("runde", 0)) == nr:
+			return r.get("elite", {}) if r.get("elite", {}) is Dictionary else {}
+	return {}
+
+
+## Angriff: Elite-Akt wählen (typ "" = kein Elite-Akt). Gilt für alle Runden des Akts und steht danach fest.
+func elite_waehlen(typ: String) -> void:
+	var a := Phantom.akt_beginn(spiel.welle)
+	if a == 0 or spiel.welle != a or Phantom.elite_gewaehlt(elite, spiel.welle):
+		return
+	if typ != "" and not Phantom.elite_angebote(elite, a).has(typ):
+		return
+	if not elite.has("wahl"):
+		elite["wahl"] = {}
+	elite["wahl"][str(a)] = typ
+	spiel._speichere_zwischenstand()   # die Wahl steht fest, auch nach dem Neuladen
+
+
+## Wellenstart: Wer im Draft nichts gewählt hat, spielt den Akt ohne Elite.
+func elite_festlegen(runde: int) -> void:
+	if Phantom.akt_beginn(runde) == runde and not Phantom.elite_gewaehlt(elite, runde):
+		if not elite.has("wahl"):
+			elite["wahl"] = {}
+		elite["wahl"][str(runde)] = ""
+
+
+## Angriff: steht in Runde `nr` der Draft offen (erste Runde eines Akts, noch nichts gewählt)?
+func elite_draft_offen() -> bool:
+	var a := Phantom.akt_beginn(spiel.welle)
+	return spiel.phantom_modus == "angriff" and a == spiel.welle and not Phantom.elite_gewaehlt(elite, a) and not angriff_fertig
+
+
+func _neuer_draft() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()   # eigener Zufall: der Simulations-Zufall bleibt unberührt
+	return Phantom.neuer_draft(rng)
+
+
 ## Seitenwechsel: Der aufgezeichnete Bau eines Spielers verteidigt, du planst die Wellen auf dem Laufband.
 func starte_angriff(pfad: String) -> bool:
 	phantom = Phantom.lade(pfad)
@@ -89,6 +131,7 @@ func starte_angriff(pfad: String) -> bool:
 	spiel.protokoll_an = false
 	plaene = {}
 	angriff_log = []
+	elite = _neuer_draft()   # Angebote beider Akte stehen ab jetzt fest (neuer Lauf, Revanche: neu gemischt)
 	phantom_pfad = pfad
 	geknackt = 0
 	spiel.nebel.vergiss()
@@ -112,6 +155,7 @@ func starte_angriff(pfad: String) -> bool:
 	spiel.nebel.frei_runde = spiel.welle   # „die Verteidigung steht dann schon“ – die erste Runde ohne Nebel, wie beim Ersatz-Phantom
 	lade_stand()
 	zeige_laufband()
+	spiel._speichere_zwischenstand()   # schon die erste Bauphase (Runde 8) lässt sich fortsetzen
 	_taktik_fuehrung.call_deferred()   # erster Angriff – Sonde 7 führt durch die erste Runde
 	spiel.melde(tr("Angriff auf %s ab Runde %d: Plane jede Runde eine Welle im Taktikplaner. Ziel: die %d Leben der Verteidigung.") % [str(phantom.get("spieler", tr("ein Phantom"))), spiel.welle, spiel.leben], 8.0)
 	return true
@@ -189,20 +233,25 @@ func zeige_laufband() -> void:
 func runde_fertig(ist_geknackt: bool = false) -> void:
 	var welle: int = spiel.welle
 	var genommen: int = spiel._leben_vor_runde - spiel.leben
-	angriff_log.append({
+	var trupps: Array = plaene.get(welle, [])
+	var eintrag := {
 		"runde": welle,
 		"gegen_pfad": aktiv_pfad,
 		"staerke": snappedf(_staerke_jetzt(), 0.01),   # Gegnerstärke für die Wertung
 		"geknackt": ist_geknackt,
-		"trupps": (plaene.get(welle, []) as Array).duplicate(true),
-		"punkte": Phantom.plan_preis(plaene.get(welle, [])),
+		"trupps": trupps.duplicate(true),
+		"punkte": Phantom.plan_preis_im_lauf(trupps, welle, elite),   # mit Elite-Preis und Boss-Karte (was wirklich ausgegeben wurde)
 		"budget": Phantom.budget(welle),
 		"leben_genommen": genommen,
 		"checkpoints_genommen": spiel._cp_verloren,
 		"durchgaenge": spiel._durchgang,
 		"sekunden": snappedf(spiel._kampf_sek, 0.1),
 		"hq_sekunden": snappedf(hq_sekunden(), 0.1),
-	})
+	}
+	var typ := Phantom.elite_typ(welle, elite)
+	if typ != "":
+		eintrag["elite"] = {"typ": typ, "boss": Phantom.hat_boss(trupps)}   # die Verteidigung spielt Special und Boss nach
+	angriff_log.append(eintrag)
 	spiel.melde(tr("Runde %d: %d Leben genommen, die Verteidigung hat noch %d.") % [welle, genommen, spiel.leben], 5.0)
 
 
@@ -272,9 +321,7 @@ func aufgeben() -> void:
 	if spiel.phantom_modus != "angriff" or angriff_fertig:
 		return
 	angriff_fertig = true
-	var vid := Online.id_von(aktiv_pfad)
-	if vid != "" and Online.aktiv():
-		Online.angriff_abgebrochen(vid)   # zählt auch für die Spieler-Elo; 24.11. (72): als ein Lauf
+	melde_abbruch("angriff", Online.id_von(aktiv_pfad))   # zählt auch für die Spieler-Elo; 24.11. (72): als ein Lauf
 
 
 ## Angriff: Eine Verteidigung ist gefallen und ein Ersatz-Phantom steht bereit. Zwischenwertung zeigen (15.11.):
@@ -359,6 +406,7 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		genommen += int(e["leben_genommen"])
 	var wertung := Phantom.wertung(angriff_log)
 	angriff_fertig = true
+	spiel.loesche_zwischenstand()   # gewertet – kein „Fortsetzen“ mehr
 	# Nur vollständige Angriffe (bis Runde 20) zählen für Rangliste, Profil und Online-Pool.
 	var vollstaendig := welle >= Werte.LETZTE_RUNDE
 	var daten := {
@@ -391,6 +439,10 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 		titel = tr("RUNDE 20 GEHALTEN")
 		farbe = spiel._F_GOLD
 		unter = tr("%d Sekunden lang hat sich nichts mehr bewegt.") % int(Phantom.PATT_SEK)
+	elif grund == "abbruch":
+		titel = tr("ANGRIFF BEENDET")
+		farbe = spiel._F_GOLD
+		unter = tr("Runde %d wurde abgebrochen – gewertet ist der Stand bis dahin.") % welle
 	elif grund != "durchbruch":
 		titel = tr("ANGRIFF BEENDET")
 		farbe = spiel._F_GOLD
@@ -422,3 +474,234 @@ func angriff_ende(grund: String, runde_gebucht: bool = false) -> void:
 			tafel_conf["elo"] = elo
 	Ton.spiele(spiel, "niederlage" if grund == "hq" else "sieg")
 	spiel.schlussbild.zeige_tafel(tafel_conf)
+
+
+# ------------------------------------------------------------ Fortsetzen nach geschlossenem Tab
+# Angriff und Verteidigung stehen im Zwischenstand von main.gd: zu Beginn jeder Bauphase („laeuft“ false) und
+# zu Beginn jeder Kampfphase („laeuft“ true, mit dem Bau und Plan dieser Runde). Die genommenen bzw. verlorenen
+# Leben der laufenden Runde stehen billig in einer eigenen kleinen Datei (LAUF), nachgeschrieben bei jedem Leben.
+# Fortsetzen mitten in einer Runde bucht die Runde mit diesem Stand und macht mit der nächsten Bauphase weiter –
+# neu würfeln lässt sich eine Runde so nicht. Wer stattdessen etwas anderes startet, verliert den Lauf (Meldung
+# wie beim Aufgeben-Knopf). Die Meldung steht so lange in ABBRUCH, bis sie angekommen ist.
+
+const LAUF := "user://zwischenstand_lauf.json"
+const ABBRUCH := "user://abbruch_offen.json"
+
+
+## Angriff im Zwischenstand – alles, was zum Weiterspielen nötig ist (Daten, keine Knoten).
+func speichern() -> Dictionary:
+	var gesehen: Array = []
+	for z: Vector2i in spiel.nebel.gesehen:
+		gesehen.append([z.x, z.y])
+	var p := {}
+	for r: int in plaene:
+		p[str(r)] = plaene[r]
+	return {"phantom_pfad": phantom_pfad, "aktiv_pfad": aktiv_pfad, "aktiv_id": Online.id_von(aktiv_pfad),
+		"ersatz": ersatz.duplicate(), "geknackt": geknackt, "plaene": p, "log": angriff_log.duplicate(true),
+		"elite": elite.duplicate(true), "nebel": gesehen, "nebel_frei": spiel.nebel.frei_runde,
+		"basis": [spiel.karte.basis.x, spiel.karte.basis.y], "cp_feind": Array(spiel.karte.cp_feind), "gegner_name": spiel._gegner_name}
+
+
+## Startmenü → „Fortsetzen“ eines Angriffs: den gesicherten Stand herstellen (Bauphase der Runde). false = passt nicht.
+func fortsetzen(d: Dictionary) -> bool:
+	var a: Dictionary = Online._ganzzahlig(d.get("angriff", {}))   # JSON macht aus jeder Zahl eine Kommazahl
+	var neu := Phantom.lade(str(a.get("aktiv_pfad", "")))
+	if neu.is_empty() or (neu.get("runden", []) as Array).size() < int(d.get("welle", 0)):
+		return false
+	phantom = neu
+	spiel.phantom_modus = "angriff"
+	spiel.protokoll_an = false
+	phantom_pfad = str(a.get("phantom_pfad", ""))
+	aktiv_pfad = str(a.get("aktiv_pfad", ""))
+	if str(a.get("aktiv_id", "")) != "" and not Online.pfad_id.has(aktiv_pfad):
+		Online.pfad_id[aktiv_pfad] = str(a["aktiv_id"])   # die Liste ist nach dem Neuladen noch nicht da
+	ersatz = (a.get("ersatz", []) as Array).duplicate()
+	geknackt = int(a.get("geknackt", 0))
+	plaene = {}
+	for k: String in (a.get("plaene", {}) as Dictionary):
+		plaene[int(k)] = a["plaene"][k]
+	angriff_log = (a.get("log", []) as Array).duplicate(true)
+	elite = (a.get("elite", {}) as Dictionary).duplicate(true)
+	if not elite.has("folge"):
+		elite = _neuer_draft()   # Stand von vor den Phantom-Eliten
+	spiel._gegner_name = str(a.get("gegner_name", phantom.get("spieler", "")))
+	Werte.setze_anfuehrer(str(phantom.get("anfuehrer", "brakk")))
+	regeln_des_phantoms()
+	spiel.setze_checkpoints(phantom["karte"]["checkpoints"])
+	var b: Array = a.get("basis", phantom["karte"].get("basis", [Werte.BASIS_ZELLE.x, Werte.BASIS_ZELLE.y]))
+	spiel.setze_basis(Vector2i(int(b[0]), int(b[1])))
+	spiel._setze_runde(int(d["welle"]))
+	spiel.leben = int(d["leben"])
+	var feind: Array = a.get("cp_feind", [])
+	for i in mini(feind.size(), spiel.karte.cp_feind.size()):
+		spiel.karte.cp_feind[i] = bool(feind[i])
+	spiel.nebel.vergiss()
+	for z: Array in a.get("nebel", []):
+		spiel.nebel.gesehen[Vector2i(int(z[0]), int(z[1]))] = true
+	spiel.nebel.frei_runde = int(a.get("nebel_frei", -1))
+	lade_stand()
+	zeige_laufband()
+	return true
+
+
+## Startmenü → „Fortsetzen“ eines Angriffs (main.gd, _lade_zwischenstand). Lief die Runde schon, wird sie gebucht.
+## false = passt nicht (Kartengröße, Phantom fehlt) – dann zählt der Lauf als verloren und der Stand ist weg.
+func lade_angriff(d: Dictionary) -> bool:
+	if int(d.get("spalten", 0)) != Werte.SPALTEN or int(d.get("zeilen", 0)) != Werte.ZEILEN or not fortsetzen(d):
+		verwirf_offenen_lauf()
+		return false
+	spiel.melde(tr("Phantom-Angriff fortgesetzt: Runde %d.") % spiel.welle, 5.0)
+	if bool(d.get("laeuft", false)):
+		runde_abgebrochen(lauf_leben(spiel.welle))
+	else:
+		spiel._merke_sitzung("Bauphase")   # sprache: fest
+		spiel._speichere_zwischenstand()
+	return true
+
+
+## Fortsetzen mitten in der Runde – Angriff: die Runde zählt mit den bis dahin genommenen Leben und wird wie ein
+## Rundenende gebucht (Wertung, ggf. geknackt/Ersatz), dann geht es mit der nächsten Bauphase weiter.
+## Runde 20 hat keine nächste Bauphase: der Angriff endet mit dem Stand bis dahin.
+func runde_abgebrochen(genommen: int) -> void:
+	var welle: int = spiel.welle
+	spiel._leben_vor_runde = spiel.leben
+	spiel.leben = maxi(spiel.leben - genommen, 0)
+	spiel.melde(tr("Runde %d wurde abgebrochen und zählt mit %d genommenen Leben.") % [welle, genommen], 8.0)
+	if spiel.leben <= 0:
+		gefallen()
+		return
+	if welle >= Werte.LETZTE_RUNDE or welle >= runden():
+		angriff_ende("abbruch" if welle >= Werte.LETZTE_RUNDE else "ende")
+		return
+	runde_fertig()
+	spiel._naechste_bauphase()
+	lade_stand()
+	zeige_laufband()
+
+
+## Fortsetzen mitten in der Runde – Phantom-Verteidigung: die Runde zählt mit den bis dahin verlorenen Leben
+## (Beute dieser Runde gibt es nicht mehr), dann die nächste Bauphase. Runde 20: noch einmal von ihrer Bauphase an,
+## die verlorenen Leben bleiben weg.
+func verteidigung_runde_abgebrochen(verloren: int) -> void:
+	spiel._leben_vor_runde = spiel.leben
+	spiel._runde_start_ms = Time.get_ticks_msec()
+	spiel.leben = maxi(spiel.leben - verloren, 0)
+	spiel.melde(tr("Runde %d wurde abgebrochen und zählt mit %d verlorenen Leben.") % [spiel.welle, verloren], 8.0)
+	if spiel.leben <= 0:
+		spiel._verloren()
+	elif spiel.welle >= Werte.LETZTE_RUNDE:
+		spiel._speichere_zwischenstand()
+	else:
+		spiel._welle_geschafft()
+
+
+## Bei jedem genommenen Leben (Angriff) bzw. verlorenen (Verteidigung): nur diese eine Zahl nachschreiben.
+func merke_lauf() -> void:
+	if spiel.ohne_spuren:
+		return
+	var f := FileAccess.open(LAUF, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"runde": spiel.welle, "leben": spiel._leben_vor_runde - spiel.leben}))
+		f.close()
+
+
+## Leben, die in der laufenden Runde `runde` schon weg waren (0 = keine Angabe zu dieser Runde).
+static func lauf_leben(runde: int) -> int:
+	if not FileAccess.file_exists(LAUF):
+		return 0
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAUF))
+	if not (d is Dictionary) or int((d as Dictionary).get("runde", 0)) != runde:
+		return 0
+	return maxi(int((d as Dictionary).get("leben", 0)), 0)
+
+
+## Text für „Fortsetzen“ im Startmenü ("" = kein Phantom-Lauf).
+static func fortsetzen_text(d: Dictionary) -> String:
+	var wer := str(d.get("gegner", "?"))
+	if str(d.get("phantom_modus", "")) == "angriff":
+		return Sprache.t("Phantom-Angriff fortsetzen – Runde %d gegen %s.") % [int(d.get("welle", 0)), wer] + " " + Sprache.t("Etwas anderes starten zählt als Niederlage.")
+	if str(d.get("phantom_modus", "")) == "verteidigung":
+		return Sprache.t("Phantom-Verteidigung fortsetzen – Runde %d gegen %s.") % [int(d.get("welle", 0)), wer] + " " + Sprache.t("Etwas anderes starten zählt als Niederlage.")
+	return ""
+
+
+## Ein anderes Spiel startet, aber ein Phantom-Lauf steht noch offen: er zählt als verloren (wie der Aufgeben-Knopf),
+## dann ist der Zwischenstand weg. Offline wird nur gelöscht.
+func verwirf_offenen_lauf() -> void:
+	var d: Dictionary = spiel.lies_zwischenstand()
+	var art := str(d.get("phantom_modus", ""))
+	if art == "angriff":
+		var a: Dictionary = d.get("angriff", {})
+		var id := str(a.get("aktiv_id", ""))
+		melde_abbruch("angriff", id if id != "" else Online.id_von(str(a.get("aktiv_pfad", ""))))
+	elif art == "verteidigung":
+		var leben := int(d.get("leben", 0)) - (lauf_leben(int(d.get("welle", 0))) if bool(d.get("laeuft", false)) else 0)
+		var protokoll: Variant = d.get("protokoll", {})
+		if Anfuehrer.ranglistenfaehig(str(d.get("anfuehrer", "brakk"))) and not (protokoll is Dictionary and (protokoll as Dictionary).has("code")):
+			var id := str(d.get("angriff_id", ""))
+			melde_abbruch("verteidigung", id if id != "" else Online.id_von(str(d.get("angriff_pfad", ""))),
+				Phantom.duell_ergebnis(Werte.START_LEBEN - leben, true, int(d.get("welle", 0))))
+	else:
+		return
+	spiel.loesche_zwischenstand()
+
+
+## Abbruch melden (Angriff: die stehende Verteidigung gewinnt; Verteidigung: Niederlage in dieser Runde). Bis die
+## Meldung angekommen ist, steht sie in ABBRUCH – die Warteschlange in online.gd lebt nur im Speicher, ein
+## geschlossener Tab verlöre sie sonst. Der nächste Programmstart sendet, was dort noch steht.
+static var _unterwegs := {}   # Nummern der Meldungen, die gerade gesendet werden
+
+static func melde_abbruch(art: String, id: String, ergebnis: float = 0.0) -> void:
+	if id == "" or not Online.aktiv():
+		return
+	var e := {"art": art, "id": id, "ergebnis": ergebnis, "nr": Online.lauf_nummer()}
+	var liste := _abbrueche()
+	liste.append(e)
+	_schreibe_abbrueche(liste)
+	_sende_abbruch(e)
+
+
+static func _sende_abbruch(e: Dictionary) -> void:
+	var nr := str(e["nr"])
+	if _unterwegs.has(nr):
+		return
+	_unterwegs[nr] = true
+	var m: Dictionary
+	if str(e["art"]) == "angriff":
+		m = Online.angriff_abgebrochen(str(e["id"]), nr)
+	else:
+		m = Online.verteidigung_abgebrochen(str(e["id"]), float(e["ergebnis"]))
+	var baum := Engine.get_main_loop() as SceneTree
+	while not m.is_empty() and str(m["status"]) in ["offen", "laeuft"] and baum != null:
+		await baum.process_frame
+	_unterwegs.erase(nr)
+	if m.is_empty() or str(m["status"]) == "fertig":
+		_schreibe_abbrueche(_abbrueche().filter(func(x: Dictionary) -> bool: return str(x.get("nr", "")) != nr))
+	else:
+		Online.meldungen.erase(m)   # bleibt in ABBRUCH und geht beim nächsten Start neu hinaus
+
+
+## Programmstart: was in ABBRUCH noch offen steht, noch einmal senden.
+static func offene_abbrueche_senden() -> void:
+	if not Online.aktiv():
+		return
+	for e: Dictionary in _abbrueche():
+		_sende_abbruch(e)
+
+
+static func _abbrueche() -> Array:
+	if not FileAccess.file_exists(ABBRUCH):
+		return []
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ABBRUCH))
+	return ((d as Dictionary).get("offen", []) as Array) if d is Dictionary else []
+
+
+static func _schreibe_abbrueche(liste: Array) -> void:
+	if liste.is_empty():
+		if FileAccess.file_exists(ABBRUCH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ABBRUCH))
+		return
+	var f := FileAccess.open(ABBRUCH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"offen": liste}))
+		f.close()

@@ -1377,3 +1377,78 @@ msgstr "Path %d tiles · [Tab] bar"
 #. szenario_editor.gd: Schlüssel „panzer“.capitalize() (sieht nur verwaist aus)
 msgid "Panzer"
 msgstr "Wall Armor"
+
+# ---------------------------------------------------------------- phantom_partie.gd: Fortsetzen nach geschlossenem Tab (PE1)
+
+msgid "Runde %d wurde abgebrochen – gewertet ist der Stand bis dahin."
+msgstr "Round %d was interrupted – the score counts up to that point."
+
+msgid "Runde %d wurde abgebrochen und zählt mit %d genommenen Leben."
+msgstr "Round %d was interrupted and counts with %d lives taken."
+
+msgid "Runde %d wurde abgebrochen und zählt mit %d verlorenen Leben."
+msgstr "Round %d was interrupted and counts with %d lives lost."
+
+msgid "Phantom-Angriff fortgesetzt: Runde %d."
+msgstr "Phantom attack resumed: round %d."
+
+msgid "Phantom-Angriff fortsetzen – Runde %d gegen %s."
+msgstr "Resume phantom attack – round %d against %s."
+
+msgid "Phantom-Verteidigung fortsetzen – Runde %d gegen %s."
+msgstr "Resume phantom defense – round %d against %s."
+
+msgid "Etwas anderes starten zählt als Niederlage."
+msgstr "Starting anything else counts as a loss."
+
+# ---------------------------------------------------------------- Phantom-Eliten (PE2): laufband.gd, elitewellen.gd, phantom.gd
+
+msgid " Kommt er durch, kostet das %d Leben."
+msgstr " If it gets through, it costs %d lives."
+
+msgid "%s greift an – kommt er durch, kostet das %d Leben!"
+msgstr "%s attacks – if it gets through, it costs %d lives!"
+
+msgid "Akt %d · Boss: %s – %s Kommt er durch, kostet das %d Leben."
+msgstr "Act %d · Boss: %s – %s If it gets through, it costs %d lives."
+
+msgid "AKT %d"
+msgstr "ACT %d"
+
+msgid "Erst den Elite-Akt wählen (oder „Kein Elite-Akt“)."
+msgstr "Choose the elite act first (or \"No elite act\")."
+
+msgid "Der Boss kommt allein (die Battlesphäre mit ihren zwei Schildträgern)."
+msgstr "The boss comes alone (the Battlesphere with its two shield bearers)."
+
+msgid "Ein Boss lässt sich nicht werfen."
+msgstr "A boss can't be thrown."
+
+msgid "+ Boss (%d)"
+msgstr "+ Boss (%d)"
+
+msgid "Elite-Akt wählen: Runde %d–%d"
+msgstr "Choose elite act: rounds %d–%d"
+
+msgid "Akt: %s (%s)"
+msgstr "Act: %s (%s)"
+
+msgid "Boss-Runde"
+msgstr "Boss round"
+
+msgid "Kein Elite-Akt"
+msgstr "No elite act"
+
+msgid "Alle Preise bleiben, keine Boss-Karte. Die Wahl gilt für alle vier Runden."
+msgstr "All prices stay the same, no boss card. The choice holds for all four rounds."
+
+msgid "Akt: %s"
+msgstr "Act: %s"
+
+msgid "%s je Einheit: %d statt %d"
+msgstr "%s per unit: %d instead of %d"
+
+msgid "Boss in Runde %d: %s"
+msgstr "Boss in round %d: %s"
+msgid "Elite-Akt wählen"
+msgstr "Choose elite act"
