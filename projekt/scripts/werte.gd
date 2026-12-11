@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 110   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 111   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -1507,7 +1507,7 @@ const ANFUEHRER_EGO := {
 		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "schildpistole",
 			"C": "feld", "shift": "schub", "leertaste": "schweben"},
 		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)", "Ring-Signatur: Maschinenpistole"]},
-	# Paul spielt von hinten (Third-Person, PaulSchulter); „doppelsprung“ prüft ego_modus.gd selbst, multi3/multi4 heben
+	# Paul spielt von hinten (Third-Person, HeldSchulter); „doppelsprung“ prüft ego_modus.gd selbst, multi3/multi4 heben
 	# nur den Jackpot der Walzen (keine Taste)
 	"paul": {"leben": 0.85, "tempo": 0.9,
 		"ab": {"elem_x": 2, "blink": 2, "elem_v": 3, "dash": 4, "doppelsprung": 5, "multi3": 6, "multi4": 7},
@@ -1646,6 +1646,13 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ##   Mischzauber (sortierte Kombination): QQX falschgeld, QQV schmiergeld, QXX inflation, VXX zaubertrick, QVV einsatz,
 ##     VVX spiegel, QVX jackpot (Walzen Q/X/V: je Walze ein Mini-Zauber, drei gleiche: voll und Ringregen).
 ##   kontakt: Dash oder Blink durch ein langsames Geschoss (Glücksbombe, Falschgeld) im „abstand“ zur Strecke.
+## Rückansicht je Held für die Schulterperspektive (HeldSchulter): Ordner, Dateipräfix der Streifen und Höhe der
+## Figur in Feldern. Helden ohne Eintrag spielen nur in der Ego-Sicht.
+const SCHULTER_BILDER := {
+	"paul": {"ordner": "res://assets/neu/ego/paul/", "praefix": "paul_", "groesse": 1.05},
+	"brakk": {"ordner": "res://assets/neu/ego/brakk_tp/", "praefix": "brakk_", "groesse": 1.12},
+}
+
 const PAUL_EGO := {
 	"muenze": {"schaden": 16.0, "takt": 0.45, "weite": 11.0, "tempo": 26.0, "wurf": 0.35, "los": 0.1, "radius": 0.36},
 	"jetons": {"max": 30, "treffer_je": 3, "kill": 2},

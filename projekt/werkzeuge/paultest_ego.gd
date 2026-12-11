@@ -734,7 +734,149 @@ func _ablauf() -> void:
 			pruefe(ego.kit is EgoSonde and not ego.schulter_an(), "Wechsel zu Sonde 7: Ego-Sicht")
 			ego.wechsle_anfuehrer("paul")
 			pruefe(ego.kit is EgoPaul and ego.schulter_an(), "Zurück zu Paul: Third-Person")
-			ende()
+			kit = ego.kit
+			springe(12)
+		12, 13:
+			# Zielvorschau und Zaubername – 12 von hinten, 13 in der Ego-Sicht
+			_vorschau_schritt(schritt == 13)
+
+
+const VORSCHAU_RADIUS := {"goldregen": ["goldregen", "radius"], "bannkreis": ["bannkreis", "radius"],
+	"schmiergeld": ["schmiergeld", "radius"], "einsatz": ["einsatz", "radius"], "jackpot": ["jackpot", "kreis_radius"],
+	"falschgeld": ["falschgeld", "knall_radius"], "inflation": ["", ""], "zaubertrick": ["", ""], "spiegel": ["", ""]}
+
+
+func _slots(k: String) -> void:
+	kit.zauber.slots.clear()
+	for e in k:
+		kit.zauber.slots.append(e)
+	kit.zauber.abkling = 0.0
+
+
+func _vorschau_schritt(ego_sicht: bool) -> void:
+	var v := kit.vorschau
+	var art := "Ego" if ego_sicht else "Schulter"
+	var teil := int(merk.get("teil", 0))
+	if merk.has("ziel"):
+		if merk["ziel"] is Vector2:
+			_ziele_boden(merk["ziel"])
+		else:
+			ego.gier = -PI / 2.0
+			ego.nick = 0.6   # in den Himmel
+	if teil > 0 and sek() < 0.4:
+		return   # die Kamera folgt dem Blick (von hinten weich)
+	match teil:
+		0:
+			ego.schulter.setze(not ego_sicht)
+			_keine_silhouette()
+			kit.zauber.beenden()
+			_stelle()
+			pruefe(ego.schulter_an() != ego_sicht, "%s: Perspektive gesetzt" % art)
+			for k: String in PaulZauber.KOMBI:
+				_slots(k)
+				var spell: String = PaulZauber.KOMBI[k]
+				var d := v.daten()
+				var soll := 0.0
+				if spell == "gluecksbombe":
+					soll = float((Werte.PAUL_EGO["gluecksbombe"]["stufen"] as Array)[1][3])
+				elif str(VORSCHAU_RADIUS[spell][0]) != "":
+					soll = float(Werte.PAUL_EGO[VORSCHAU_RADIUS[spell][0]][VORSCHAU_RADIUS[spell][1]])
+				elif spell == "inflation":
+					soll = PaulVorschau.KETTE_ZIEL
+				pruefe(not d.is_empty() and absf(float(d["radius"]) - soll * Werte.ZELLE) < 0.01, "%s: Vorschau %s Radius %.1f = %.1f Felder" % [art, k, float(d.get("radius", -1.0)) / Werte.ZELLE, soll])
+				pruefe(v.name_text() == "%s · %s" % [k, tr(str(PaulZauber.SPELL_NAME[spell]))], "%s: Name %s" % [art, v.name_text()])
+			_slots("VVX")
+			pruefe((v.daten()["umrisse"] as Array).size() == 2, "%s: Spiegelkabinett zeigt zwei Umrisse" % art)
+			_slots("XXX")
+			pruefe((v.daten()["bahn"] as Array).size() >= 2, "%s: Glücksbombe zeigt eine Flugbahn" % art)
+			pruefe(str(kit.leiste_info("zauber")[1]) == tr("Glücksbombe"), "%s: Name über [R] in der Leiste" % art)
+			merk["ziel"] = "himmel"
+			_teil(1)
+		1:
+			_slots("QQQ")
+			pruefe(bool(v.daten()["weit"]), "%s: außer Reichweite rot" % art)
+			merk["ziel"] = ego._fuss2d() + Vector2(4.0 * Werte.ZELLE, 0.0)
+			_teil(2)
+		2:
+			merk["mitte"] = v.daten()["mitte"]
+			pruefe(v.bereit() and not bool(v.daten()["weit"]), "%s: bereit, in Reichweite" % art)
+			merk["regen"] = kit.zauber.regen.size()
+			tippe("R")
+			_teil(3)
+		3:
+			pruefe(not v.bereit() and v.gross_an(), "%s: beim Zaubern keine Vorschau, großer Name" % art)
+			if ego_sicht:
+				var gr := ego._bild.get_viewport_rect().size
+				pruefe(kit.zauber.walzen_anker(gr).y < gr.y * 0.35, "Ego: Walzen oben mittig")
+				pruefe(kit.haende.koffer_auf() > 0.5, "Ego: Koffer hebt sich ins Bild")
+			_teil(4)
+		4:
+			if kit.zauber.regen.size() <= int(merk["regen"]):
+				merk["mitte"] = v.daten()["mitte"]   # zuletzt gezeigt, bevor der Zauber wirkt
+			if kit.zauber.regen.size() > int(merk["regen"]):
+				var p: Vector2 = kit.zauber.regen[-1]["p"]
+				pruefe(p.distance_to(merk["mitte"]) < 0.15 * Werte.ZELLE, "%s: Goldregen landet in der Vorschau (%.1f px daneben)" % [art, p.distance_to(merk["mitte"])])
+				var sil := _silhouette(3.0)
+				kit.zauber.beenden()
+				merk["ziel"] = sil.fuss2d
+				_teil(5)
+			elif sek() > 3.0:
+				pruefe(false, "%s: Goldregen wirkt nicht" % art)
+				ende()
+		5:
+			_slots("QQQ")
+			var d := v.daten()
+			var sil := kit.haupt()
+			merk["mitte"] = d["mitte"]
+			pruefe((d["relais"] as Vector2).x != INF and (d["mitte"] as Vector2).distance_to(sil.fuss2d) > 2.0 * Werte.ZELLE, "%s: Relais versetzt den Wirkort (%.1f Felder)" % [art, (d["mitte"] as Vector2).distance_to(sil.fuss2d) / Werte.ZELLE])
+			merk["regen"] = kit.zauber.regen.size()
+			tippe("R")
+			_teil(6)
+		6:
+			if kit.zauber.regen.size() <= int(merk["regen"]):
+				merk["mitte"] = v.daten()["mitte"]
+			if kit.zauber.regen.size() > int(merk["regen"]):
+				var p: Vector2 = kit.zauber.regen[int(merk["regen"])]["p"]
+				pruefe(p.distance_to(merk["mitte"]) < 0.15 * Werte.ZELLE, "%s: Relais-Goldregen landet in der Vorschau" % art)
+				_keine_silhouette()
+				kit.zauber.beenden()
+				kit._takt = 0.0
+				kit._muenzen.clear()
+				merk["ziel"] = ego._fuss2d() + Vector2(4.0 * Werte.ZELLE, 0.0)
+				taste("links", true)
+				_teil(7)
+			elif sek() > 3.0:
+				pruefe(false, "%s: Relais-Goldregen wirkt nicht" % art)
+				ende()
+		7:
+			if not kit._muenzen.is_empty():
+				taste("links", false)
+				var von: Vector3 = kit._muenzen[0]["spur"]
+				var kam := ego.hd.kamera
+				if ego_sicht:
+					var s := kam.unproject_position(von)
+					var gr := ego._bild.get_viewport_rect().size
+					pruefe(von.distance_to(kam.global_position) < 1.0 and s.x > gr.x * 0.5 and s.y > gr.y * 0.5, "Ego: Münze startet an der Hand rechts unten (%.0f, %.0f)" % [s.x, s.y])
+				else:
+					pruefe(von.distance_to(ego._fuss3d()) < 1.5, "Schulter: Münze startet an Pauls Hand")
+				for m: Dictionary in kit._muenzen:
+					(m["knoten"] as Node).queue_free()
+				kit._muenzen.clear()
+				if ego_sicht:
+					ego.schulter.setze(true)
+					ende()
+				else:
+					for k: String in ["teil", "koffer", "ziel"]:
+						merk.erase(k)
+					weiter()
+			elif sek() > 3.0:
+				pruefe(false, "%s: keine Münze (takt %.2f, links %s, zaubert %s, frei %s)" % [art, kit._takt, kit._links, kit.zauber.zaubert(), ego._frei()])
+				ende()
+
+
+func _teil(n: int) -> void:
+	merk["teil"] = n
+	t0 = Time.get_ticks_msec()
 
 
 ## Startwert, bei dem die QVX-Walzen drei gleiche zeigen (`drei`) oder nicht.

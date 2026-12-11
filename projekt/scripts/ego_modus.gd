@@ -168,7 +168,7 @@ var landung: BrakkLandung = null   # Einstieg per Beam (scripts/brakk_landung.gd
 var hilfe: BrakkHilfe = null       # offenes Hilfe-Fenster (scripts/brakk_hilfe.gd)
 var kulisse: BrakkKulisse   # Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
-var schulter: PaulSchulter = null   # Third-Person-Probe mit Paul ([F9], scripts/paul_schulter.gd)
+var schulter: HeldSchulter = null   # Schulterperspektive ([F9], scripts/held_schulter.gd)
 var kit: EgoKit = null              # Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
 var _auto_r := Vector3.ZERO
@@ -183,7 +183,7 @@ func _init() -> void:
 	saeule = BrakkSaeule.new(self)   # vor allem anderen da, auch für Tests ohne starten()
 	hand = BrakkHandbild.new(self)
 	waffen = BrakkWaffenbild.new(self)
-	schulter = PaulSchulter.new(self)
+	schulter = HeldSchulter.new(self)
 	fx = BrakkFx.new(self)
 	wall = BrakkWall.new(self)   # Wallring – Lichtkuppel und Notschild
 
@@ -229,6 +229,8 @@ func starten(p_spiel: Node) -> void:
 				kit = EgoSonde.new(self)
 			"paul":
 				kit = EgoPaul.new(self)
+	if spiel.brakk_modus:
+		schulter.waehle()   # gespeicherte Perspektive des Helden
 	anzeige._baue_oberflaeche()
 	kulisse = BrakkKulisse.new(self)   # Himmel und Panorama ringsum
 	hd.add_child(kulisse)
@@ -471,7 +473,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if event.pressed and kc == KEY_F9 and schulter != null:
-			schulter.umschalten()   # Third-Person-Probe an/aus
+			schulter.umschalten()   # Perspektive umschalten (gespeichert je Held)
 			get_viewport().set_input_as_handled()
 			return
 		if event.pressed and ringwerk._feld_zielt and kc == KEY_ESCAPE:
@@ -649,6 +651,8 @@ func _brakk_aktion(was: String, gedrueckt: bool) -> bool:
 					lichtwerk._versuche_klettern(true)
 		_:
 			return false
+	if schulter_an() and was in ["saeule", "zeitlupe", "feld", "anker", "treppe", "ulti"]:
+		schulter.aktion("geste", 0.7)
 	return true
 
 
@@ -679,6 +683,7 @@ func wechsle_anfuehrer(af: String) -> void:
 			kit = EgoSonde.new(self)
 		"paul":
 			kit = EgoPaul.new(self)
+	schulter.waehle()
 	_hand_zeigen = 0.0
 	_feuer = false
 	spiel.melde(tr("Held: %s") % Anfuehrer.name(af), 2.0)
@@ -1020,17 +1025,18 @@ func _kamera() -> void:
 	k.position.y -= 0.38 * tw
 	k.position.y -= 0.12 * sin(_delle * PI * 0.5)   # Landungsdelle
 	# Rückstoß hebt die Sicht kurz an, Wackeln aus Trauma² mit überlagerten Sinuswellen (kein Zittern)
-	var w2 := _trauma * _trauma
+	var halb := 0.5 if schulter_an() else 1.0   # Schulter: Wackeln und Neigung halb, der Rückstoß bleibt
+	var w2 := _trauma * _trauma * halb
 	k.rotation = Vector3(nick + _kick - 0.35 * tw + WACKEL_WINKEL * w2 * sin(_wackel_t * 1.7), gier + WACKEL_WINKEL * w2 * sin(_wackel_t * 2.3),
-		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * _seit)
+		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * halb * _seit)
 	k.fov = SICHTWINKEL - _fov_puls + lichtwerk._fov_weit
 	if kit != null:
 		var kk := kit.kamera()   # z. B. Cockpit – höher sehen, Visier-Zoom
 		k.position.y += kk.x
 		k.fov -= kk.y
 	if schulter_an():
-		schulter.kamera(k)   # Third-Person-Probe: Kamera hinter Paul
-	var w: float = spiel.effekte.wackeln
+		schulter.kamera(k)   # Schulterperspektive: Kamera hinter der Figur
+	var w: float = spiel.effekte.wackeln * halb
 	if w > 0.0:
 		k.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * w / Werte.ZELLE * 0.4
 
@@ -1275,9 +1281,12 @@ func _schiess() -> void:
 	_rueckstoss[seite] = 1.0
 	_blitz[seite] = 0.06
 	waffen.schuss(seite)   # Rückstoßbilder
-	var von := hd.kamera.global_position
-	var r := _schuss_blick()
+	var vr := _schuss_strahl(seite, SCHUSS_WEITE, 0.34)
+	var von: Vector3 = vr[0]
+	var r: Vector3 = vr[1]
 	var bis := _strahl_bis(von, r, SCHUSS_WEITE)
+	if schulter_an():
+		schulter.schuss()   # Zielhaltung, je Schuss nur Rückstoß
 	# alle Gegner auf der Linie, nach Abstand – der Durchschlagring trifft bis zu drei davon
 	var linie: Array = []
 	for g: Gegner in spiel.ego_gegner():
@@ -1445,10 +1454,22 @@ func _einfrieren(dauer: float, faktor: float = 0.05) -> void:
 ## Startpunkt eines Schusses in 3D aus der Mündung im Pistolenbild (Bildschirmpunkt aus dem letzten
 ## Bild, 0,5 Felder vor der Kamera). Ohne neues Bild, am Handy oder bei anderen Anführern: `sonst`.
 func _muendung_welt(seite: int, sonst: Vector3) -> Vector3:
+	if schulter_an():
+		return schulter.hand3d(seite)   # Schulter: aus der Hand der Figur
 	var p: Vector2 = waffen.muendung_bild[seite]
 	if kit != null or touch != null or not waffen.da() or p == Vector2.INF or hd == null or hd.kamera == null:
 		return sonst
 	return hd.kamera.project_position(p, 0.5)
+
+
+## Start und Richtung eines Schusses: in der Ego-Sicht von der Kamera durchs Fadenkreuz, in der Schulterperspektive
+## von der Hand der Figur zum Punkt unter dem Fadenkreuz (erste Mauer, erster Gegner oder Boden).
+func _schuss_strahl(seite: int, weite: float, radius: float) -> Array:
+	if not schulter_an():
+		return [hd.kamera.global_position, _schuss_blick()]
+	var hand := schulter.hand3d(seite)
+	var zu := schulter.zielpunkt(weite, radius) - hand
+	return [hand, zu.normalized() if zu.length() > 0.05 else _schuss_blick()]
 
 
 ## Strahl einer Lichtgeste (Treppe, Holotor) – bei allen Helden wie bei Brakk.
@@ -1465,6 +1486,8 @@ func licht_hand3d() -> Vector3:
 	var std := hd.kamera.global_position + _blick() * 0.4 - _rechts() * 0.2 - Vector3(0, 0.18, 0)
 	if kit != null:
 		return kit.licht_hand3d(std)
+	if schulter_an():
+		return schulter.hand3d(0)   # Schulter: linke Hand der Figur
 	return std
 
 
@@ -1985,6 +2008,8 @@ func _tumble_start() -> void:
 	var v := _vorne() * r.y + _rechts() * r.x
 	_tumble_r = Vector2(v.x, v.z).normalized()
 	_tumble = 0.0
+	if schulter_an():
+		schulter.aktion("rolle", TUMBLE_DAUER)
 	_zaehle("rollen")   # Sieg-Übersicht
 	_tumble_rest = TUMBLE_ABKLING
 	brakk.unverwundbar = Werte.BRAKK_TUMBLE_DURCHLASS   # 0,25 s (vorher 0,4), Geschosse gehen hindurch
@@ -2024,6 +2049,8 @@ func _lanze_taste(gedrueckt: bool) -> void:
 			spiel.melde(tr("Überhitzt – der Ladestrahl braucht beide Pistolen."), 1.5)
 			return
 		_lanze = 0.0
+		if schulter_an():
+			schulter.aktion("lade", LANZE_LADEN, true, 0, 5)   # bis zum Feuern auf Bild 5
 		BrakkHandbild.klang(spiel, "ladestrahl_laden", "tc-arc", -8.0)   # eigener Klang, sonst wie bisher
 		return
 	if _lanze < 0.0:
@@ -2043,9 +2070,12 @@ func _lanze_feuer() -> void:
 	if touch != null:
 		lanze_hitze = LANZE_TOUCH   # am Handy gibt es keine Hitze
 	_hitze = [0.0, 0.0]
-	var von := hd.kamera.global_position
-	var r := _schuss_blick()
+	var vr := _schuss_strahl(1, LANZE_WEITE, 0.45)
+	var von: Vector3 = vr[0]
+	var r: Vector3 = vr[1]
 	var weite := _strahl_bis(von, r, LANZE_WEITE)
+	if schulter_an():
+		schulter.aktion("lade", 0.25, false, 6, 8)
 	var ende := von + r * weite
 	var kills := 0
 	var treffer := 0

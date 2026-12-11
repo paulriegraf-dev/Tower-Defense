@@ -1,6 +1,6 @@
 class_name EgoPaul
 extends EgoKit
-## Kit von Paul im Brakk-Modus – gespielt von hinten (PaulSchulter, Third-Person; [F9] schaltet um).
+## Kit von Paul im Brakk-Modus – gespielt von hinten (ego.schulter, Third-Person; [F9] schaltet um).
 ##   Linke Maustaste   Münzwurf: Goldmünze im Takt zum Fadenkreuz, trägt den aktiven Ring. Treffer bringen Jetons.
 ##   Rechts halten     Dash: lädt bis 0,8 s, dann 2–5 Felder vorwärts. Wer auf der Linie steht, nimmt Schaden und wird
 ##                     markiert; die Spur wirkt 2 s mit dem Effekt des aktiven Rings (ab Stufe 4).
@@ -29,6 +29,8 @@ const GLYPHEN := {
 }
 
 var zauber: PaulZauber
+var vorschau: PaulVorschau        # Zielvorschau am Boden und Zaubername
+var haende: PaulHaende            # Hände in der Ego-Sicht
 var jetons := 0
 var gold_faktor := 1.0            # Goldene Munition dieser Welle
 var silhouetten: Array[PaulSilhouette] = []   # die erste ist die echte (Blink), weitere aus dem Spiegelkabinett
@@ -59,6 +61,8 @@ static var _tex_muenze: Texture2D = null
 func _init(p_ego: EgoModus) -> void:
 	super(p_ego)
 	zauber = PaulZauber.new(self)
+	vorschau = PaulVorschau.new(self)
+	haende = PaulHaende.new(self)
 	if ego.schulter != null:
 		ego.schulter.setze(true)   # Paul spielt man von hinten
 	gold_faktor = gold_vorschau()
@@ -159,6 +163,8 @@ func weiter(echt: float, frei: bool) -> void:
 	_blink_rest = maxf(0.0, _blink_rest - echt)
 	_dash_rest = maxf(0.0, _dash_rest - echt)
 	zauber.weiter(echt)
+	vorschau.weiter(echt)
+	haende.weiter(echt)
 	_feuer_s = _feuer_s + echt if (frei and _links) else 0.0
 	if _wurf_los >= 0.0:
 		_wurf_los -= echt
@@ -167,6 +173,7 @@ func weiter(echt: float, frei: bool) -> void:
 	if frei and _links and _takt <= 0.0 and not zauber.zaubert() and _dash < 0.0 and _wurf_los < 0.0:
 		_takt = takt_sek()
 		_wurf_los = float(w("muenze")["los"])   # Ausholen, dann fliegt die Münze
+		haende.wurf()
 		if ego.schulter != null:
 			ego.schulter.aktion("wurf", float(w("muenze")["wurf"]))
 	if _dash_laden >= 0.0:
@@ -220,11 +227,19 @@ func beenden() -> void:
 
 # ------------------------------------------------------------------ Hand und Ziel
 
-## Pauls rechte Hand in 3D (in der Ego-Sicht: unten rechts vor der Kamera).
+## Pauls rechte Hand in 3D (in der Ego-Sicht: die Münze an der Fingerspitze im Bild, sonst unten rechts vor der Kamera).
 func hand3d() -> Vector3:
 	if ego.schulter_an():
 		return ego._fuss3d() + Vector3(0, 0.7, 0) + ego._rechts() * 0.2
+	var finger := haende.finger_bild()
+	if finger.x != INF:
+		return ego.hd.kamera.project_position(finger, 0.5)
 	return ego.hd.kamera.global_position + ego._blick() * 0.5 + ego._rechts() * 0.18 - Vector3(0, 0.15, 0)
+
+
+## Pauls Größe in Feldern (Bild der Schultersicht).
+func groesse() -> float:
+	return ego.schulter.GROESSE if ego.schulter != null else 1.05
 
 
 func licht_hand3d(std: Vector3) -> Vector3:
@@ -295,7 +310,9 @@ func presse(g: Gegner, von: Vector2, weite: float) -> void:
 
 ## Aufblitzen an der Hand, wenn ein Zauber wirkt.
 func wirk_blitz(farbe: Color) -> void:
-	ego.fx._einschlag(hand3d() + ego._blick() * 0.15, farbe, 1.4)
+	var koffer := haende.koffer_bild() if not ego.schulter_an() and zauber.zaubert() else Vector2.INF
+	var p := ego.hd.kamera.project_position(koffer, 0.6) if koffer.x != INF else hand3d() + ego._blick() * 0.15
+	ego.fx._einschlag(p, farbe, 1.4)
 	ego._trauma = minf(1.0, ego._trauma + 0.1)
 	ego._kick += 0.02
 
@@ -705,6 +722,10 @@ func _muenzsprung() -> void:
 
 # ------------------------------------------------------------------ Oberfläche
 
+func male_waffen(g: Vector2, wpx: float) -> void:
+	haende.male(ego._bild, g, wpx)
+
+
 func tempo_faktor() -> float:
 	if zauber.zaubert():
 		return 0.6
@@ -727,7 +748,7 @@ func leiste_info(was: String) -> Array:
 			var n := zauber.slots.count(was.substr(5).to_upper())
 			return [0.0, "×%d" % n if n > 0 else "", false]
 		"zauber":
-			return [zauber.abkling / maxf(0.01, zauber.abkling_voll), "", zauber.zaubert()]
+			return [zauber.abkling / maxf(0.01, zauber.abkling_voll), vorschau.spell_name(), zauber.zaubert()]
 		"blink":
 			return [_blink_rest / float(w("blink")["abkling"]), "", false]
 	return [0.0, "", false]
@@ -766,7 +787,7 @@ func male_leisten(g: Vector2) -> void:
 	var y := roundf(g.y * 0.86) - 34.0 - 16.0 - s
 	var rx := roundf((g.x - breite) / 2.0) + LEISTE.find("R") * (s + abst)
 	for i in 3:
-		var r := Rect2(rx + 1.0 + i * 15.0, y - 20.0, 14.0, 14.0)
+		var r := Rect2(rx + 1.0 + i * 15.0, y - 36.0, 14.0, 14.0)   # über dem Zaubernamen der Leiste
 		bild.draw_rect(r.grow(1.0), Color(0.04, 0.05, 0.08, 0.75))
 		if i < zauber.slots.size():
 			var e: String = zauber.slots[i]
@@ -801,6 +822,7 @@ func male_oben(g: Vector2) -> void:
 	if ego._hud_aus() or not ego._frei():
 		return
 	var px := maxf(2.0, floorf(g.y / 150.0))
+	vorschau.male(ego._bild, g, px)
 	zauber.male(ego._bild, g, px)
 	_male_hinweis(g, px)
 	if _dash_laden >= 0.0:

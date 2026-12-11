@@ -1771,6 +1771,19 @@ msgstr "Guest"
 msgid "Vollbild"
 msgstr "Fullscreen"
 
+#. Pausenmenü im Brakk-Modus (hud.gd): „Perspektive: Ego/Schulter“, „Zielvorschau: an/aus“ werden geteilt wie „Vollbild“
+msgid "Perspektive"
+msgstr "View"
+
+msgid "Ego"
+msgstr "First person"
+
+msgid "Schulter"
+msgstr "Shoulder"
+
+msgid "Zielvorschau"
+msgstr "Aim preview"
+
 #. wie „Vollbild“
 msgid "Geräusche"
 msgstr "Sounds"

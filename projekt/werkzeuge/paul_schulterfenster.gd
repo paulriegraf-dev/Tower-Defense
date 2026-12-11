@@ -1,6 +1,8 @@
 extends SceneTree
-## Bilder von Paul im Brakk-Modus classic (EgoPaul, Third-Person über PaulSchulter).
-##   TD_OFFLINE=1 godot --path . -s werkzeuge/paul_schulterfenster.gd -- <ordner> [p2|p3]
+## Bilder von Paul im Brakk-Modus classic (EgoPaul, Third-Person über HeldSchulter).
+##   TD_OFFLINE=1 godot --path . -s werkzeuge/paul_schulterfenster.gd -- <ordner> [p2|p3|p4]
+## Mit „p4“: Ego-Hände (stehen, Münzwurf, Koffer-Zauber) und die Zielvorschau je Zauberart (Fläche, Geschoss, Kette,
+## Relais mit Silhouette, Tausch, Spiegelkabinett, außer Reichweite) von hinten und aus der Ego-Sicht.
 ## Mit „p3“: je ein Bild der zehn Zauber, dazu Einsatz verfehlt/gewonnen, Ringregen und der Kontakt-Hinweis.
 ## Mit „p2“: Silhouette (Relais-Hinweis, Relais, Echo, Band), Mischzauber und Multicast an der Silhouette.
 ## Paul startet von hinten; nacheinander: Blickrichtungen, Laufen, Münzwurf (Wurfbild mit Münze im Flug),
@@ -56,6 +58,22 @@ const PLAN_P3 := [
 	["p3_ringregen", PI / 2.0, -0.3, true, 0, "ringregen", 1.9],
 	["p3_kontakt", PI / 2.0, -0.15, true, 0, "kontakt", 0.6],
 ]
+const PLAN_P4 := [
+	["p4_ego_haende", PI / 2.0, -0.05, false, 0, "", 0.6],
+	["p4_ego_muenzwurf", PI / 2.0, -0.08, false, 0, "wurf_ego", 0.14],
+	["p4_ego_koffer", PI / 2.0, -0.2, false, 0, "zauber_ego", 0.56],
+	["p4_ego_zaubername", PI / 2.0, -0.2, false, 0, "zauber_ego", 1.0],
+	["p4_tp_flaeche", PI / 2.0, -0.3, true, 0, "v_QQQ", 0.8],
+	["p4_tp_geschoss", PI / 2.0, -0.2, true, 0, "v_XXX", 0.8],
+	["p4_tp_kette", PI / 2.0, -0.08, true, 0, "v_QXX", 0.8],
+	["p4_tp_relais", PI / 2.0, -0.3, true, 0, "v_relais", 0.9],
+	["p4_tp_tausch", PI / 2.0, -0.2, true, 0, "v_tausch", 0.8],
+	["p4_tp_spiegel", PI / 2.0, -0.2, true, 0, "v_spiegel", 0.8],
+	["p4_tp_weit", PI / 2.0, 0.3, true, 0, "v_QQV", 0.8],
+	["p4_ego_flaeche", PI / 2.0, -0.3, false, 0, "v_VVV", 0.8],
+	["p4_ego_geschoss", PI / 2.0, -0.2, false, 0, "v_QQX", 0.8],
+	["p4_ego_relais", PI / 2.0, -0.3, false, 0, "v_relais", 0.9],
+]
 
 
 func _initialize() -> void:
@@ -65,6 +83,8 @@ func _initialize() -> void:
 		plan = PLAN_P2
 	if a.size() > 1 and a[1] == "p3":
 		plan = PLAN_P3
+	if a.size() > 1 and a[1] == "p4":
+		plan = PLAN_P4
 	DirAccess.make_dir_recursive_absolute(ordner)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	Engine.max_fps = 30
@@ -117,7 +137,7 @@ func _process(dt: float) -> bool:
 	ego.brakk.leben = ego.brakk.max_leben
 	if bool(p[3]) != ego.schulter_an():
 		ego.schulter.umschalten()
-	var spaet := str(p[5]) in ["relais_hinweis", "relais", "koeder_hinweis"]   # erst wenn die Kamera steht
+	var spaet := str(p[5]) in ["relais_hinweis", "relais", "koeder_hinweis", "v_relais"]   # erst wenn die Kamera steht
 	if i != slot and (not spaet or im_slot >= 0.4):
 		slot = i
 		_aktion(ego, kit, str(p[5]))
@@ -202,7 +222,33 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 			sl.append(c)
 		_zaubere(kit, sl, 2)
 		return
+	if was.begins_with("v_"):   # P4: Zielvorschau, nicht zaubern
+		kit.zauber.beenden()
+		_ohne_silhouette(kit)
+		var art := was.substr(2)
+		match art:
+			"relais":
+				_silhouette(ego, kit, 0.0, 0.0, true)
+				art = "QQQ"
+			"tausch":
+				_silhouette(ego, kit, 3.0, 2.0)
+				art = "VXX"
+			"spiegel":
+				_silhouette(ego, kit, 2.0, 0.0)
+				art = "VVX"
+		var sl: Array[String] = []
+		for c in art:
+			sl.append(c)
+		kit.zauber.slots = sl
+		return
 	match was:
+		"wurf_ego":
+			kit.zauber.beenden()
+			kit._wurf_los = float(Werte.PAUL_EGO["muenze"]["los"])
+			kit.haende.wurf()
+		"zauber_ego":
+			kit.zauber.beenden()
+			_zaubere(kit, ["Q", "Q", "X"])
 		"einsatz", "einsatz_verfehlt", "einsatz_gewonnen":
 			kit.zauber.beenden()
 			_ohne_silhouette(kit)

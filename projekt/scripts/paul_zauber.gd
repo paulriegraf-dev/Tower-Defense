@@ -227,7 +227,7 @@ func weiter(dt: float) -> void:
 		if klein and not _klein_gezeigt and _walzen_t >= _cast_dauer:
 			_klein_gezeigt = true
 			kit.jeton(int(w("kleiner_gewinn")["jetons"]))
-			texte.append({"p3": ego._fuss3d() + Vector3(0, PaulSchulter.GROESSE + 0.3, 0), "text": tr("Kleiner Gewinn"), "farbe": GOLD, "t": 0.0})
+			texte.append({"p3": ego._fuss3d() + Vector3(0, kit.groesse() + 0.3, 0), "text": tr("Kleiner Gewinn"), "farbe": GOLD, "t": 0.0})
 			kit.klang("paul_muenzen", "ui-klick", -8.0)
 		if _walzen_t > _walzen_dauer + float(w("zauber")["walzen_stehen"]):
 			_walzen_t = -1.0
@@ -710,11 +710,7 @@ func male(ci: CanvasItem, g: Vector2, px: float) -> void:
 	misch.male(ci, g, px)
 	if _walzen_t < 0.0:
 		return
-	var anker := Vector2(g.x / 2.0, g.y * 0.3)
-	if ego.schulter_an():
-		var kopf := ego._fuss3d() + Vector3(0, PaulSchulter.GROESSE + 0.45, 0)
-		if not kam.is_position_behind(kopf):
-			anker = kam.unproject_position(kopf)
+	var anker := walzen_anker(g)
 	var aus := clampf((_walzen_dauer + float(w("zauber")["walzen_stehen"]) - _walzen_t) / 0.3, 0.0, 1.0)
 	var groesse := Vector2(9.0, 11.0) * px
 	var abst := 10.0 * px
@@ -734,6 +730,18 @@ func male(ci: CanvasItem, g: Vector2, px: float) -> void:
 		Stil.holo = true
 		Stil.schreibe_mittig(ci, anker - Vector2(0, groesse.y * 0.5 + 9.0 * px * 0.5 + 12.0), tr("JACKPOT"), 28, Color(GOLD.lightened(0.2 * puls), aus))
 		Stil.holo = false
+
+
+## Mitte der Walzen: von hinten über Pauls Kopf, in der Ego-Sicht als Anzeige oben mittig.
+func walzen_anker(g: Vector2) -> Vector2:
+	var anker := Vector2(g.x / 2.0, g.y * 0.27)
+	if ego.schulter_an():
+		var kam := ego.hd.kamera
+		var kopf := ego._fuss3d() + Vector3(0, kit.groesse() + 0.45, 0)
+		anker = Vector2(g.x / 2.0, g.y * 0.3)
+		if not kam.is_position_behind(kopf):
+			anker = kam.unproject_position(kopf)
+	return anker
 
 
 func beenden() -> void:

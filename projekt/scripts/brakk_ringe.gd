@@ -841,6 +841,8 @@ func _klinge_schlag() -> void:
 	ego._takt = _zl_wert("durchschuss", "takt")
 	_klinge_schlag_t = 0.0
 	_klinge_seite = -_klinge_seite
+	if ego.schulter_an():
+		ego.schulter.aktion("klinge", 0.35)
 	var ziele := _klinge_ziele()
 	BrakkHandbild.klang(ego.spiel, "klinge", "tc-arc", -4.0)   # eigener Klang, sonst wie bisher
 	ego._kick += 0.02

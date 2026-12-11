@@ -2115,11 +2115,14 @@ msgstr "Too few chips – short Gold Rain."
 msgid "JACKPOT"
 msgstr "JACKPOT"
 
-msgid "Ego-Sicht ([F9]: Third-Person-Probe)"
-msgstr "1st person ([F9]: 3rd-person test)"
+msgid "Perspektive: Ego ([F9]: Schulter)"
+msgstr "View: first person ([F9]: shoulder)"
 
-msgid "Third-Person-Probe an – Paul von hinten ([F9] zurück)"
-msgstr "Third-person test on – Paul from behind ([F9] back)"
+msgid "Perspektive: Schulter ([F9]: Ego)"
+msgstr "View: over the shoulder ([F9]: first person)"
+
+msgid "Für diesen Helden gibt es noch keine Rückansicht."
+msgstr "There is no back view for this hero yet."
 
 msgid "Goldmunition +%d %%"
 msgstr "Gold Ammo +%d%%"
@@ -2165,3 +2168,9 @@ msgstr "Kills %d/%d"
 
 msgid "JACKPOT!"
 msgstr "JACKPOT!"
+
+msgid "noch nicht gelernt"
+msgstr "not learned yet"
+
+msgid "%s (noch nicht gelernt)"
+msgstr "%s (not learned yet)"

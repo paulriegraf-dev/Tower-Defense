@@ -2309,6 +2309,15 @@ func _einstellungsseite() -> void:
 		zeilen.insert(4, [BrakkHolo.hud_text(), func():   # Brakk-HUD Konsole ↔ an den Händen
 			BrakkHolo.hud_wechseln()
 			_einstellungsseite()])
+	if spiel.brakk_modus and spiel.ego != null and HeldSchulter.moeglich(spiel.ego.anfuehrer()):
+		var vor := zeilen.size() - 3   # vor Code, Einlösen, Zurück
+		zeilen.insert(vor, ["Perspektive: %s" % (tr("Schulter") if spiel.ego.schulter_an() else tr("Ego")), func():   # gespeichert je Held
+			spiel.ego.schulter.umschalten()
+			_einstellungsseite()])
+		if spiel.ego.anfuehrer() == "paul":
+			zeilen.insert(vor + 1, ["Zielvorschau: %s" % (tr("an") if bool(Profil.einstellung("paul_zielvorschau", true)) else tr("aus")), func():
+				Profil.setze_einstellung("paul_zielvorschau", not bool(Profil.einstellung("paul_zielvorschau", true)))
+				_einstellungsseite()])
 	_pause_zeige(zeilen)
 
 

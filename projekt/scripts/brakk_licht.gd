@@ -720,8 +720,10 @@ func _haken_weiter(dt: float) -> void:
 	var fuss := ego._fuss3d()
 	var d := fuss - _haken_p
 	var luft := ego.hoehe > ego._boden() + 0.001 or ego.steig > 0.0
-	if luft and d.length() > _seil_lang * 0.9:
-		ego.steig += EgoModus.SCHWERE * EgoModus.SCHWING_LEICHT * dt   # das straffe Seil trägt mit
+	if luft:
+		# das straffe Seil trägt mit – weich einsetzend statt an einer Schwelle an und aus (Ruckeln)
+		var straff := clampf((d.length() / _seil_lang - 0.8) / 0.2, 0.0, 1.0)
+		ego.steig += EgoModus.SCHWERE * EgoModus.SCHWING_LEICHT * dt * straff * straff * (3.0 - 2.0 * straff)
 	if d.length() > _seil_lang:
 		var n := d.normalized()
 		if luft:
@@ -766,10 +768,15 @@ func _flug_weiter(dt: float) -> void:
 func _seil_zeichnen(ziel: Vector3, t: float) -> void:
 	if _anker_seil == null:
 		return
-	var ab := ego._blick() * 0.35 - ego._rechts() * 0.22 - Vector3(0, 0.2, 0)
-	if ego.fx.an():
-		ab *= 2.4   # dieselbe Stelle im Bild, aber weiter weg: nahe der Kamera würde das Seil zum breiten Keil
-	var hand := ego.hd.kamera.global_position + ab
+	var hand: Vector3
+	if ego.schulter_an():
+		hand = ego.schulter.hand3d(0)   # Schulter: aus der linken Hand der Figur
+	else:
+		var ab := ego._blick() * 0.35 - ego._rechts() * 0.22 - Vector3(0, 0.2, 0)
+		if ego.fx.an():
+			ab *= 2.4   # dieselbe Stelle im Bild, aber weiter weg: nahe der Kamera würde das Seil zum breiten Keil
+		# Augenpunkt aus der Lage dieses Bilds (die Kamera folgt erst danach) – sonst hinkt das Seil ein Bild hinterher
+		hand = ego._fuss3d() + Vector3(0, EgoModus.AUGE, 0) + ab
 	var haken := hand.lerp(ziel + Vector3(0, 0.05, 0), clampf(t / 0.12, 0.0, 1.0))
 	if ego.fx.an():
 		ego.fx.seil_setze(_anker_seil, hand, haken, ego._licht_farbe(), t)

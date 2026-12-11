@@ -109,7 +109,7 @@ func _male_bild() -> void:
 	var ts := Vector2(ego._tex_pistole.get_size()) * wpx
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
 	if ego.schulter_an():
-		pass   # Third-Person-Probe: Paul steht selbst im Bild, keine Ego-Waffen
+		pass   # Schulterperspektive: der Held steht selbst im Bild, keine Ego-Waffen, kein Handschuh, keine Ringhand
 	elif ego.kit != null:
 		ego.kit.male_waffen(g, wpx)   # Waffen des Anführers statt Brakks Pistolen
 	else:
@@ -187,7 +187,7 @@ func _male_leisten() -> void:
 	# Zustandszeile unten in der Mitte
 	if ego._klettern >= 0.0:
 		Stil.schreibe_mittig(ego._bild, Vector2(g.x / 2.0, g.y * 0.62), Sprache.t("Lichttreppe"), 18, EgoModus.LICHT)
-	if holo.aktiv() and holo.haende():
+	if holo.aktiv() and holo.haende() and not ego.schulter_an():   # Schulter: Werte nur im HUD, nicht am Körper
 		# Layout C „an den Händen“ – Leben/EXP/Stufe an der linken Hand, Schaden/s am rechten Handgelenk
 		holo.haende_zeichnen(g)
 		holo.lage(g)
@@ -212,7 +212,8 @@ func _male_leisten() -> void:
 func _male_darueber() -> void:
 	var g := ego._bild.get_viewport_rect().size
 	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))
-	ego.ringwerk._klinge_bild(g, wpx)   # Ringklinge über den Leisten (nur während der Zeitlupe mit Durchschlagring)
+	if not ego.schulter_an():
+		ego.ringwerk._klinge_bild(g, wpx)   # Ringklinge über den Leisten (nur während der Zeitlupe mit Durchschlagring)
 	ego._respawn_bild(g)   # Countdown, solange Brakk liegt
 	ego.saeule._zeitlupe_bild(g)
 	if ego.kit != null:

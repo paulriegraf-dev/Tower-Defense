@@ -82,6 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Perspektive je Held (Ego oder Schulter, [F9] oder Pausenmenü); Brakk spielbar über die Schulter; Paul mit Zielvorschau, Zaubername und Händen in der Ego-Sicht
 - Paul im Brakk-Modus: Schulteransicht, Münzwurf, drei Elemente und zehn Zauber, Spielautomaten-Walzen, Blink mit Silhouette
 - Elitewellen: kurze Ansagen, Übersicht „Eliten und Bosse“ unter [I]; Bosse laufen an Bodentruppen vorbei (nur der Spawner-Hund kämpft), mehrere Bosse etwas langsamer
 - Pauls Bauten: Auswahl über [8] wie bei den Türmen, auch auf freiem Boden, Wirkkreis per Klick, Mautstelle mit Schranke

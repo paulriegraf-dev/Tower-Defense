@@ -42,7 +42,7 @@ func _init(p_kit: EgoPaul, wo: Vector3, sek: float, p_spiegel: bool = false) -> 
 	_bild.double_sided = true
 	_bild.transparent = true
 	_bild.render_priority = 1
-	var mass := ego.schulter.mass() if ego.schulter != null else Vector2(PaulSchulter.GROESSE / 48.0, 0.0)
+	var mass := ego.schulter.mass() if ego.schulter != null else Vector2(kit.groesse() / 48.0, 0.0)
 	_bild.pixel_size = mass.x
 	_bild.offset = Vector2(0, mass.y)
 	_bild.texture = _umriss(ego.schulter.steh_bild() if ego.schulter != null else null)
