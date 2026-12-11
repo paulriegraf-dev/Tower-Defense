@@ -8,6 +8,7 @@ extends EgoKit
 ##                     drehen die Walzen (Jackpot = Zauber noch einmal).
 ##   [Shift]           Blink: 3 Felder weit, Mauern halten auf, kurz unverwundbar; lässt eine Silhouette zurück
 ##                     (PaulSilhouette: Relais, Echo, Band – mehrere stehen nur im Spiegelkabinett).
+##   [R] zielt          Zielmodus mit Vorschau; Linksklick oder [R] zaubert dort, Rechtsklick oder Esc bricht ab.
 ##   Leertaste         in der Luft Münzsprung (ab Stufe 5) statt Lichtplattform – reicht gerade auf die Wallkrone.
 ## Goldene Munition wie im Normalspiel: zum Wellenstart mehr Schaden und Tempo je nach Konto.
 ## Schüsse, Zauber und Lichtgesten beginnen an Pauls rechter Hand.
@@ -55,7 +56,18 @@ var _dash_weg := 0.0
 var _dash_rest := 0.0
 var _dash_schon := {}
 var _spuren: Array = []           # {a, b, rest, knoten, schon}
+var zielt := false                # [R]: Zielmodus offen – Vorschau am Fadenkreuz, Linksklick zaubert
+var _fest := {}                   # bestätigter Zielort {p, fuss, kam, blick}, solange ein Zauber ihn nutzt
+var _wurf_t := -1.0               # läuft: Sekunden seit Beginn der Wurfbewegung (Schulter)
+var _rueck_t := -1.0              # läuft: Rückstoß der Figur nach einem Wurf
 static var _tex_muenze: Texture2D = null
+
+## Wurfbewegung in der Schulter: läuft mindestens WURF_MIN, ein schnellerer Klick lässt sie weiterlaufen statt neu zu
+## starten; danach hält sie WURF_ZURUECK das letzte Bild, bevor Stehen/Laufen übernimmt. Je Wurf ein Rückstoß.
+const WURF_MIN := 0.3
+const WURF_ZURUECK := 0.25
+const RUECK_SEK := 0.06
+const RUECK_PX := 2.0
 
 
 func _init(p_ego: EgoModus) -> void:
@@ -121,9 +133,17 @@ func trifft(g: Gegner, schaden: float, quelle: String, ring_name: String = "") -
 func aktion(was: String, gedrueckt: bool) -> bool:
 	match was:
 		"muenze":
+			if zielt:
+				if gedrueckt:
+					zauber_setzen()
+				return true
 			_links = gedrueckt
 			return true
 		"dash":
+			if zielt:
+				if gedrueckt:
+					ziel_abbrechen()
+				return true
 			if gedrueckt:
 				if _dash_rest <= 0.0 and _dash < 0.0:
 					_dash_laden = 0.0
@@ -136,7 +156,7 @@ func aktion(was: String, gedrueckt: bool) -> bool:
 			return true
 		"zauber":
 			if gedrueckt:
-				zauber.zaubern()
+				r_taste()
 			return true
 		"blink":
 			if gedrueckt:
@@ -162,8 +182,11 @@ func weiter(echt: float, frei: bool) -> void:
 	_takt -= echt
 	_blink_rest = maxf(0.0, _blink_rest - echt)
 	_dash_rest = maxf(0.0, _dash_rest - echt)
+	if zielt and (zauber.zaubert() or zauber.slots.size() < 3):
+		zielt = false
 	zauber.weiter(echt)
 	vorschau.weiter(echt)
+	_wurf_weiter(echt)
 	haende.weiter(echt)
 	_feuer_s = _feuer_s + echt if (frei and _links) else 0.0
 	if _wurf_los >= 0.0:
@@ -174,8 +197,7 @@ func weiter(echt: float, frei: bool) -> void:
 		_takt = takt_sek()
 		_wurf_los = float(w("muenze")["los"])   # Ausholen, dann fliegt die Münze
 		haende.wurf()
-		if ego.schulter != null:
-			ego.schulter.aktion("wurf", float(w("muenze")["wurf"]))
+		_wurf_bewegung()
 	if _dash_laden >= 0.0:
 		_dash_laden = minf(_dash_laden + echt, float(w("dash")["laden"]))
 		if not frei:
@@ -198,6 +220,7 @@ func neue_runde() -> void:
 
 func gefallen() -> void:
 	_links = false
+	zielt = false
 	_wurf_los = -1.0
 	_dash_laden = -1.0
 	_dash = -1.0
@@ -205,6 +228,7 @@ func gefallen() -> void:
 
 
 func beenden() -> void:
+	zielt = false
 	zauber.beenden()
 	for m: Dictionary in _muenzen:
 		if is_instance_valid(m["knoten"]):
@@ -223,6 +247,80 @@ func beenden() -> void:
 	silhouetten.clear()
 	if ego.schulter != null:
 		ego.schulter.setze(false)
+
+
+# ------------------------------------------------------------------ Zielmodus [R]
+
+## [R]: offen – zaubern; sonst den Zielmodus öffnen, wenn drei Slots liegen und [R] bereit ist (sonst: warum nicht).
+func r_taste() -> void:
+	if zielt:
+		zauber_setzen()
+		return
+	if zauber.zaubert():
+		return
+	var grund := zauber.warum_nicht()
+	if grund != "":
+		ego.spiel.melde(grund, 1.4)
+		Ton.spiele(ego.spiel, "ui-klick", -10.0)
+		return
+	zielt = true
+	klang("ui-klick-neu", "ui-klick", -8.0)
+
+
+## Linksklick oder [R] im Zielmodus: am gezeigten Ort zaubern. Klappt es nicht (z. B. fehlen nach einem Slotwechsel
+## Jetons), bleibt der Zielmodus offen.
+func zauber_setzen() -> void:
+	var fest := {"p": ego.ziel_welt(true), "fuss": ego._fuss2d(), "kam": ego.hd.kamera.global_position, "blick": ego._schuss_blick()}
+	if zauber.zaubern(fest):
+		zielt = false
+
+
+## Rechtsklick, Esc oder „Weglegen“: Zielmodus zu, ohne Abklingzeit.
+func ziel_abbrechen() -> void:
+	if zielt:
+		zielt = false
+		klang("ui-klick-neu", "ui-klick", -10.0)
+
+
+## Esc (EgoModus._input): true, wenn es den Zielmodus geschlossen hat.
+func esc() -> bool:
+	if not zielt:
+		return false
+	ziel_abbrechen()
+	return true
+
+
+# ------------------------------------------------------------------ Wurfbewegung (Schulter)
+
+func _wurf_bewegung() -> void:
+	var s := ego.schulter
+	if s == null or not s.an:
+		return
+	_rueck_t = 0.0
+	if _wurf_t >= 0.0 and _wurf_t < WURF_MIN and s.zeigt("wurf"):
+		return   # schneller Klick: die laufende Bewegung geht weiter
+	_wurf_t = 0.0
+	s.aktion("wurf", maxf(WURF_MIN, float(w("muenze")["wurf"])), true)
+
+
+func _wurf_weiter(dt: float) -> void:
+	var s := ego.schulter
+	if s == null:
+		return
+	if _wurf_t >= 0.0:
+		_wurf_t += dt
+		if _wurf_t >= maxf(WURF_MIN, float(w("muenze")["wurf"])) + WURF_ZURUECK:
+			_wurf_t = -1.0
+			if s.zeigt("wurf"):
+				s.aktion_aus()   # gehaltenes letztes Bild los: Stehen/Laufen
+	var dip := 0.0
+	if _rueck_t >= 0.0:
+		_rueck_t += dt
+		dip = roundf(RUECK_PX * (1.0 - _rueck_t / RUECK_SEK)) if _rueck_t < RUECK_SEK else 0.0
+		if _rueck_t >= RUECK_SEK:
+			_rueck_t = -1.0
+	if s.an and s._bild != null:
+		s._bild.offset = Vector2(0.0, s.mass().y - dip)   # Rückstoß: kurz 1–2 Bildpunkte tiefer
 
 
 # ------------------------------------------------------------------ Hand und Ziel
@@ -250,8 +348,8 @@ func licht_hand3d(std: Vector3) -> Vector3:
 ## der Hand. Würfe fliegen von der Hand dorthin – so treffen sie, was das Fadenkreuz zeigt. Der Strahl beginnt erst
 ## auf Höhe von Paul: was zwischen Kamera und Paul liegt (Mauer im Rücken, Schild der Gegnerzone), hält nicht auf.
 func zielpunkt(weite: float) -> Vector3:
-	var kam := ego.hd.kamera.global_position
-	var r := ego._schuss_blick()
+	var kam: Vector3 = ego.hd.kamera.global_position if _fest.is_empty() else _fest["kam"]
+	var r: Vector3 = ego._schuss_blick() if _fest.is_empty() else _fest["blick"]
 	var hand := hand3d()
 	var t0 := maxf(0.0, (hand - kam).dot(r) - 0.2)
 	var von := kam + r * t0
@@ -280,8 +378,8 @@ func ziel_richtung2d() -> Vector2:
 
 ## Bodenpunkt (Pixel) unter dem Fadenkreuz, höchstens `weite` Felder von Paul; blickt man in den Himmel, so weit voraus.
 func ziel_boden(weite: float) -> Vector2:
-	var fuss := ego._fuss2d()
-	var p := ego.ziel_welt(true)
+	var fuss: Vector2 = ego._fuss2d() if _fest.is_empty() else _fest["fuss"]
+	var p: Vector2 = ego.ziel_welt(true) if _fest.is_empty() else _fest["p"]
 	var max_px := weite * Werte.ZELLE
 	if p.x < -9000.0:
 		return fuss + ziel_richtung2d() * max_px
@@ -748,6 +846,8 @@ func leiste_info(was: String) -> Array:
 			var n := zauber.slots.count(was.substr(5).to_upper())
 			return [0.0, "×%d" % n if n > 0 else "", false]
 		"zauber":
+			if zielt:
+				return [0.0, tr("zielen"), true]
 			return [zauber.abkling / maxf(0.01, zauber.abkling_voll), vorschau.spell_name(), zauber.zaubert()]
 		"blink":
 			return [_blink_rest / float(w("blink")["abkling"]), "", false]
@@ -761,11 +861,24 @@ func leiste_farbe() -> Color:
 func glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> bool:
 	if not GLYPHEN.has(art):
 		return false
+	var ton := Color.WHITE if farbe == EgoModus.LICHT or farbe == BrakkHolo.HOLO_TEXT else farbe.lightened(0.35)
+	if art == "zauber" and zauber.slots.size() >= 3 and not vorschau.gelernt():
+		ton = Color(0.45, 0.45, 0.5, 0.9)   # noch nicht gelernt: grau
+	if PaulSymbole.zeichne(ego._bild, leiste_symbol(art), mitte, 1.0, ton):
+		return true
 	var e := art.substr(5).to_upper() if art.begins_with("elem_") else ""
 	if e != "" and farbe == EgoModus.LICHT:
 		farbe = PaulZauber.FARBE[e]   # bereite Elemente in ihrer Farbe
 	male_glyphe(ego._bild, art, mitte, px, farbe)
 	return true
+
+
+## Symbol eines Leistenfelds (PaulSymbole): auf [R] das des eingelegten Zaubers, ohne drei Slots die Glyphe.
+func leiste_symbol(art: String) -> String:
+	if art == "zauber":   # noch keine drei Slots: der geschlossene Koffer
+		var s := zauber.spell_jetzt()
+		return s if s != "" else "koffer"
+	return art
 
 
 static func male_glyphe(ci: CanvasItem, art: String, mitte: Vector2, px: float, farbe: Color) -> void:

@@ -207,7 +207,7 @@ func _ziehen(f: int, p: Vector2, rel: Vector2) -> bool:
 		k["pos"] = p
 		if not bool(k["gezogen"]) and p.distance_to(k["start"]) > ZIEH_AB:
 			k["gezogen"] = true
-			if str(k["id"]) == "saeule":
+			if str(k["id"]) == "saeule" and not (ego.kit is EgoPaul):
 				ego.saeule._saeule_x()   # Marke folgt dem Fadenkreuz
 		if bool(k["gezogen"]):
 			_drehe(rel, BLICK_FEIN)
@@ -269,7 +269,7 @@ func _sichtbar(id: String) -> bool:
 		"aktion":
 			return _aktion_text() != ""
 		"weg":
-			return spiel.werkzeug != Karte.FREI or ego.ringwerk._feld_zielt
+			return spiel.werkzeug != Karte.FREI or ego.ringwerk._feld_zielt or _paul_zielt()
 		"bauliste":
 			return not spiel._hud.schadensliste.visible and (spiel.phase == 0 or spiel.werkzeug != Karte.FREI or bau_offen)   # nicht über der Schadensliste
 	return true
@@ -284,6 +284,8 @@ func _knopf_bei(p: Vector2) -> String:
 
 
 func _aktion_text() -> String:
+	if _paul_zielt():
+		return tr("Setzen")   # Pauls Zauber bestätigen
 	if ego.ringwerk._feld_zielt:
 		return tr("Setzen")   # Ringfeld bestätigen
 	if spiel.werkzeug != Karte.FREI:
@@ -341,7 +343,9 @@ func _tippen(id: String) -> void:
 		"aktion":
 			_aktion()
 		"weg":
-			if ego.ringwerk._feld_zielt:
+			if _paul_zielt():
+				(ego.kit as EgoPaul).ziel_abbrechen()
+			elif ego.ringwerk._feld_zielt:
 				ego.ringwerk._feld_abbrechen()
 			else:
 				spiel.werkzeug = Karte.FREI
@@ -350,7 +354,10 @@ func _tippen(id: String) -> void:
 		"anker":
 			ego.lichtwerk._anker_start()
 		"saeule":
-			_saeule_tippen()
+			if ego.kit is EgoPaul:
+				(ego.kit as EgoPaul).r_taste()   # Paul: [R] öffnet den Zielmodus
+			else:
+				_saeule_tippen()
 
 
 ## Nach dem Ziehen losgelassen: dort auslösen, wohin jetzt das Fadenkreuz zeigt.
@@ -363,13 +370,23 @@ func _ausloesen(id: String) -> void:
 		"anker":
 			ego.lichtwerk._anker_start()
 		"saeule":
-			if ego.saeule._saeule_zielt:
+			if ego.kit is EgoPaul:
+				_tippen(id)
+			elif ego.saeule._saeule_zielt:
 				ego.saeule._saeule_bestaetigen()
 		_:
 			_tippen(id)
 
 
+## Pauls Zielmodus ([R]) ist offen – eigene Abfrage neben der Lichtsäule.
+func _paul_zielt() -> bool:
+	return ego.kit is EgoPaul and (ego.kit as EgoPaul).zielt
+
+
 func _aktion() -> void:
+	if _paul_zielt():
+		(ego.kit as EgoPaul).zauber_setzen()
+		return
 	if ego.ringwerk._feld_zielt:
 		ego.ringwerk._feld_bestaetigen()
 		return

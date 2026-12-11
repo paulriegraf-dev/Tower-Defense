@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 111   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 112   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -1651,12 +1651,14 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 const SCHULTER_BILDER := {
 	"paul": {"ordner": "res://assets/neu/ego/paul/", "praefix": "paul_", "groesse": 1.05},
 	"brakk": {"ordner": "res://assets/neu/ego/brakk_tp/", "praefix": "brakk_", "groesse": 1.12},
+	"sonde7": {"ordner": "res://assets/neu/ego/sonde_tp/", "praefix": "sonde_", "groesse": 1.1, "hoehe_weich": 0.15},
+	"irrtuermer": {"ordner": "res://assets/neu/ego/irrtuermer_tp/", "praefix": "irrtuermer_", "groesse": 1.15},
 }
 
 const PAUL_EGO := {
 	"muenze": {"schaden": 16.0, "takt": 0.45, "weite": 11.0, "tempo": 26.0, "wurf": 0.35, "los": 0.1, "radius": 0.36},
 	"jetons": {"max": 30, "treffer_je": 3, "kill": 2},
-	"zauber": {"cast": 0.9, "wirkt": 5, "abkling": 6.0, "halb": 0.5, "multi_pause": 0.6, "walzen_stehen": 1.5},
+	"zauber": {"cast": 0.9, "wirkt": 5, "abkling": 6.0, "halb": 0.5, "multi_pause": 0.6, "walzen_stehen": 1.5, "spannung": 0.45},
 	"goldregen": {"radius": 2.2, "weite": 9.0, "sek": 2.5, "sek_ohne": 1.2, "schaden": 12.0, "takt": 0.25, "kosten": 3, "jeton_jeder": 4},
 	"gluecksbombe": {"tempo": 3.0, "sek": 1.2, "stufen": [
 		["Rohrkrepierer", 0.2, 25.0, 0.8, 0.0], ["Volltreffer", 0.6, 80.0, 1.6, 0.0], ["Riesenknall", 0.2, 180.0, 2.6, 1.2]]},

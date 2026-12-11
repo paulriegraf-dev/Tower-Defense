@@ -6,7 +6,7 @@ extends CanvasLayer
 ##  - Am Lichtterminal: Reiter „Ringe | Hilfe“ ([H]); im Übungsgelände öffnet [F] gleich die Hilfe.
 ##  - Im Pausenmenü: Eintrag „Steuerung“ (`pause_eintraege`).
 ##  - In der Übersicht [I]: Karte „Steuerung“ (`lexikon_karte`).
-##  - Nur im Übungsgelände unten: die Spielplatz-Schalter, „Held“ (8.12.: Brakk / Sonde 7 / Irrtürmer wechseln) und
+##  - Nur im Übungsgelände unten: die Spielplatz-Schalter, „Held“ (Brakk / Sonde 7 / Irrtürmer / Paul wechseln) und
 ##    „Einsatz starten“ (brakk_tutorial.gd).
 ## Solange das Fenster offen ist, steht das Spiel – Lesen kostet keine Bauzeit und kein Leben.
 ## Gezeichnet im UI-Raster (640×360, zweifach wie hud.gd); nur der Text ist ein Label in echter Auflösung.
@@ -330,10 +330,10 @@ func _male_spielplatz() -> void:
 	var y := _o.y + GROESSE.y - FUSS
 	_flaeche.draw_rect(Rect2(_o.x + 14.0, y, GROESSE.x - 28.0, 1), Color(Stil.HOLO_HELL, 0.3))
 	_titel(Vector2(_o.x + 18.0, y + 10.0), tr("ÜBUNGSGELÄNDE"), Stil.KLEIN, Color(Stil.HOLO_HELL, 0.8))
-	# Held wählen – zum Üben mit Sonde 7 und Irrtürmer (Ringe und Stufe bleiben)
+	# Held wählen – zum Üben mit jedem Helden, ohne Freischaltsperre (Ringe und Stufe bleiben)
 	Stil.schreibe(_flaeche, Vector2(_o.x + 150.0, y + 10.0), tr("Held:"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
 	var hx := _o.x + 178.0
-	for af: String in ["brakk", "sonde7", "irrtuermer"]:
+	for af: String in HELDEN:
 		var an := ego.anfuehrer() == af
 		_knopf(Rect2(hx, y + 3.0, 62, 13), Anfuehrer.name(af), Stil.LEUCHT, _held.bind(af), an)
 		hx += 66.0
@@ -343,6 +343,15 @@ func _male_spielplatz() -> void:
 
 
 # ------------------------------------------------------------------ Inhalt
+
+## Helden, zwischen denen das Übungsgelände wechselt (Knöpfe unten).
+const HELDEN := ["brakk", "sonde7", "irrtuermer", "paul"]
+
+## Pauls Kapitel am Handy (statt TEXT_TOUCH; Schlüssel = Name des Kapitels).
+const TEXT_TOUCH_PAUL := {
+	"Steuerung": "Paul wirft Goldmünzen zum Fadenkreuz. Treffer bringen Jetons.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf.",
+	"Zaubern": "Drei Elemente füllen die Slots. Der Zauber-Knopf öffnet das Zielen: die Vorschau zeigt, wo der Zauber wirkt. „Setzen“ zaubert dort, „Weglegen“ bricht ab – ohne Abklingzeit.",
+}
 
 ## Am Handy gibt es keine Tasten und Klicks: eigene Fassung der Kapitel, die davon reden (Schlüssel = Name des Kapitels).
 const TEXT_TOUCH := {
@@ -378,6 +387,12 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 			[["Leer"], Sprache.t("springen")], [["Shift"], Sprache.t("Rolle")], [["Q"], Sprache.t("Überladen")], [["E"], Sprache.t("Lichttreppe")],
 			[["X"], Sprache.t("PliPlop: Hierher!")], [["V"], Sprache.t("Holotor")], [["R"], Sprache.t("Cockpit")], [["Rad"], Sprache.t("Ring des Helden")]]
 		aus[0]["text"] = Sprache.t("Linksklick schießt Dreischuss-Salven, die zweimal von Mauern abprallen. Rechtsklick auf einen Turm, eine Batterie oder den PliPlop hält ihn im Hack – er schießt dann für dich; ohne Ziel lädt Rechtsklick den Fingerstrahl.\n\nDer PliPlop folgt dir und trägt seinen eigenen Ring. Beim Ringwechsel hebt sich deine linke Hand: das Armband zeigt deine Ringe, darüber der aktive als Hologramm.")
+	elif af == "paul":
+		aus[0]["tasten"] = [[["W", "A", "S", "D"], Sprache.t("laufen")], [["Maus"], Sprache.t("umsehen, zielen")], [["Klick"], Sprache.t("Münzwurf")], [["RMB"], Sprache.t("halten: Dash")],
+			[["Q", "X", "V"], Sprache.t("Elemente in die Slots")], [["R"], Sprache.t("Zauber zielen")], [["Shift"], Sprache.t("Blink")], [["Leer"], Sprache.t("springen, in der Luft Münzsprung")],
+			[["E"], Sprache.t("Lichttreppe")], [["F9"], Sprache.t("Schulter oder Ego")], [["Rad"], Sprache.t("aktiver Ring")], [["Enter"], Sprache.t("Welle jetzt starten")]]
+		aus[0]["text"] = Sprache.t("Linksklick wirft im Takt eine Goldmünze zum Fadenkreuz; gehalten wirft Paul weiter. Je ein paar Treffer und jeder Kill bringen Jetons.\n\nPaul spielst du von hinten. [F9] schaltet zur Ego-Sicht und zurück – das merkt sich das Spiel für jeden Helden.")
+		aus.append_array(_paul_kapitel())
 	if brakk:
 		aus.append({"name": Sprache.t("Bewegung"), "titel": Sprache.t("BEWEGUNG"),
 			"tasten": [[["Leer"], Sprache.t("Sprung")], [["2× Leer"], ab_stufe.call("doppelsprung", "Doppelsprung")], [["Shift"], ab_stufe.call("tumble", "Rolle")],
@@ -403,16 +418,41 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 			"tasten": [[["F"], Sprache.t("sabotieren, Lichtterminal")], [["C"], Sprache.t("Sprengladung")], [["E"], Sprache.t("halten: Benannte ausschalten")]],
 			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.")})
 	if touch:
+		var texte: Dictionary = TEXT_TOUCH_PAUL if af == "paul" else TEXT_TOUCH
 		for k: Dictionary in aus:
 			if k != aus[0]:
 				k["tasten"] = []
-			for schluessel: String in TEXT_TOUCH:   # k["name"] ist schon übersetzt: mit dem übersetzten Schlüssel vergleichen
+			for schluessel: String in texte:   # k["name"] ist schon übersetzt: mit dem übersetzten Schlüssel vergleichen
 				if str(k["name"]) == Sprache.t(schluessel):
-					k["text"] = Sprache.t(str(TEXT_TOUCH[schluessel]))
+					k["text"] = Sprache.t(str(texte[schluessel]))
 	for k: Dictionary in aus:   # Tastenkappen in der gewählten Sprache („Leer“ → „Space“)
 		for z: Array in k["tasten"]:
 			z[0] = (z[0] as Array).map(func(s: String) -> String: return Sprache.t(s, "taste"))
 	return aus
+
+
+## Pauls eigene Kapitel: Zaubern, Walzen, Jetons, Blink und Silhouette, Dash und Kontakt.
+static func _paul_kapitel() -> Array:
+	var ab: Dictionary = BrakkFortschritt.ab_tabelle("paul")
+	var paul_ab := func(was: String, s: String) -> String: return Sprache.t(s) + " · " + Sprache.t("ab St. %d", "erfahrung") % int(ab[was])
+	return [
+		{"name": Sprache.t("Zaubern"), "titel": Sprache.t("ELEMENTE UND ZAUBERN"),
+			"tasten": [[["Q"], Sprache.t("Element Geld")], [["X"], paul_ab.call("elem_x", "Element Chaos")], [["V"], paul_ab.call("elem_v", "Element Zauber")],
+				[["R"], Sprache.t("Zauber zielen")], [["Klick"], Sprache.t("zaubern (oder R)")], [["RMB"], Sprache.t("abbrechen (oder Esc)")]],
+			"text": Sprache.t("[Q], [X] und [V] legen Elemente in drei Slots; ein viertes verdrängt das älteste. Jede der zehn Kombinationen ist ein eigener Zauber, ihr Name steht über dem Fadenkreuz.\n\n[R] öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick zaubert dort, Rechtsklick bricht ab – ohne Abklingzeit. Beim Zielen darfst du die Slots noch ändern.")},
+		{"name": Sprache.t("Walzen"), "titel": Sprache.t("WALZEN"),
+			"tasten": [[["R"], Sprache.t("zaubern dreht die Walzen")]],
+			"text": Sprache.t("Beim Zaubern drehen drei Walzen über Paul. Zeigen alle das Element des Zaubers, ist es ein Jackpot: Der Zauber kommt noch einmal, ab Stufe %d dreimal, ab Stufe %d viermal (Multicast). Zwei gleiche sind ein Kleiner Gewinn: Jetons und ein stärkerer Zauber.") % [int(ab["multi3"]), int(ab["multi4"])]},
+		{"name": Sprache.t("Jetons"), "titel": Sprache.t("JETONS"),
+			"tasten": [[["Klick"], Sprache.t("Münztreffer bringen Jetons")]],
+			"text": Sprache.t("Jetons stehen unten links. Münztreffer und Kills füllen sie auf. Goldregen, Falschgeld, Schmiergeld und Einsatz kosten Jetons – reicht es nicht, sagt es dir [R], bevor du zielst.")},
+		{"name": Sprache.t("Silhouette"), "titel": Sprache.t("BLINK UND SILHOUETTE"),
+			"tasten": [[["Shift"], paul_ab.call("blink", "Blink")]],
+			"text": Sprache.t("Blink springt drei Felder weit und lässt eine goldene Silhouette zurück.\n\nRelais: Zielst du einen Flächenzauber auf sie, springt er von ihr aus weiter.\nEcho: Goldregen, Bannkreis und Schmiergeld wirken an ihr noch einmal schwächer.\nBand: Wer die Linie zwischen dir und ihr kreuzt, nimmt Schaden.")},
+		{"name": Sprache.t("Dash"), "titel": Sprache.t("DASH UND KONTAKT"),
+			"tasten": [[["RMB"], paul_ab.call("dash", "Dash (halten)")]],
+			"text": Sprache.t("Rechtsklick halten lädt den Dash, loslassen schießt Paul vor – unverwundbar, wer auf der Linie steht, nimmt Schaden.\n\nKontakt: Dashst du durch die Glücksbombe oder das Falschgeld, fliegt es schneller weiter. Blinkst du hindurch, erscheint eine Kopie an der neuen Silhouette.")},
+	]
 
 
 # ------------------------------------------------------------------ Anschlüsse

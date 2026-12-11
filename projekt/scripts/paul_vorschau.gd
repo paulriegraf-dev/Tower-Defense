@@ -1,6 +1,6 @@
 class_name PaulVorschau
 extends RefCounted
-## Zielvorschau und Zaubername (Teil von EgoPaul). Liegen drei Elemente in den Slots und ist [R] bereit, zeigt der
+## Zielvorschau und Zaubername (Teil von EgoPaul). Im Zielmodus ([R], EgoPaul.zielt) zeigt der
 ## Boden, wo der Zauber wirken würde: gestrichelter, langsam drehender Ring im Radius des Zaubers (Fläche), gepunktete
 ## Bahn mit Knallkreis (Geschoss), Kreis am ersten Ziel mit blassem Sprungkreis (Kette), Umrisse (Tausch,
 ## Spiegelkabinett). Relais und Echo an Silhouetten wie in PaulZauber._wirke_ort. Alles wird über die Kamera auf den
@@ -12,7 +12,9 @@ const CYAN := Color("70d0da")      # [V] strichelt violett und cyan im Wechsel
 const GEMISCHT := Color("ffb070")
 const ROT := Color("e04a3a")       # außer Reichweite
 const SCHATTEN := Color(0.03, 0.02, 0.06, 0.45)   # dunkler Rand unter jeder Linie – lesbar auf Gras und Stein
-const STRICH := 2.0                # Linienbreite in Bildschirmpunkten
+const STRICH := 3.0                # Linienbreite in Bildschirmpunkten
+const FUELLUNG := 0.13             # Deckkraft der Fläche im Kreis (Elementfarbe)
+const KREUZ := 9.0                 # halbe Länge des Mittelpunkt-Kreuzes (Bildschirmpunkte)
 const DREH := 0.35                 # Umdrehungen des Rings je Sekunde (Bogenmaß/s)
 const GROSS_SEK := 1.2
 const KETTE_ZIEL := 0.6            # Felder: Kreis am ersten Ziel der Inflation
@@ -37,6 +39,11 @@ func _init(p_kit: EgoPaul) -> void:
 
 func an() -> bool:
 	return bool(Profil.einstellung("paul_zielvorschau", true))
+
+
+## Vorschau am Boden: nur im Zielmodus (und wenn sie in den Einstellungen an ist).
+func boden_an() -> bool:
+	return an() and kit.zielt and bereit()
 
 
 ## [R] bereit: drei Slots, keine Abklingzeit, kein Zauber läuft.
@@ -239,7 +246,7 @@ func _bahn(art: String, o: Dictionary) -> Array:
 
 ## Bodenvorschau (unter dem übrigen HUD) und Namen.
 func male(ci: CanvasItem, g: Vector2, px: float) -> void:
-	if an() and bereit():
+	if boden_an():
 		_male_boden(ci)
 	if z.slots.size() >= 3 and not gross_an():
 		var c := farbe() if gelernt() else Stil.TEXT_BLASS
@@ -262,6 +269,7 @@ func _male_boden(ci: CanvasItem) -> void:
 	var r := float(d["radius"])
 	match str(d["art"]):
 		"flaeche":
+			_fuellung(ci, m, r, c)
 			_ring(ci, m, r, c, zweit, 0.95)
 			_mittelpunkt(ci, m, c)
 			if float(d["zweit_r"]) > 0.0:
@@ -276,10 +284,13 @@ func _male_boden(ci: CanvasItem) -> void:
 				_punkte(ci, kit.hand3d(), ego._zu3d(bahn[0], 0.2), c)
 				for i in range(1, bahn.size()):
 					_punkte(ci, ego._zu3d(bahn[i - 1], 0.2), ego._zu3d(bahn[i], 0.2), c)
+			_fuellung(ci, m, r, c)
 			_ring(ci, m, r, c, zweit, 0.95)
 			_mittelpunkt(ci, m, c)
 		"kette":
+			_fuellung(ci, m, r, c)
 			_ring(ci, m, r, c, zweit, 0.95)
+			_mittelpunkt(ci, m, c)
 			_ring(ci, m, float(d["zweit_r"]), c, zweit, 0.3)
 		"tausch", "spiegel":
 			for u: Vector2 in d["umrisse"]:
@@ -314,12 +325,31 @@ func _ring(ci: CanvasItem, m: Vector2, r: float, a: Color, b: Color, alpha: floa
 			ci.draw_line(p0, p1, Color(a if i % 4 == 0 else b, alpha), STRICH)
 
 
+## Leichte Fläche im Kreis (Elementfarbe, FUELLUNG Deckkraft), auf den Boden projiziert.
+func _fuellung(ci: CanvasItem, m: Vector2, r: float, c: Color) -> void:
+	if r <= 0.0:
+		return
+	var n := clampi(int(r / 6.0) * 2, 16, 64)
+	var punkte := PackedVector2Array()
+	for i in n:
+		var p := _bild(ego._zu3d(m + Vector2(cos(TAU * i / n), sin(TAU * i / n)) * r, 0.03))
+		if p.x == INF:
+			return   # teils hinter der Kamera: nur der Ring
+		punkte.append(p)
+	if Geometry2D.triangulate_polygon(punkte).is_empty():
+		return
+	ci.draw_colored_polygon(punkte, Color(c, FUELLUNG))
+
+
+## Mittelpunkt-Kreuz mit dunklem Rand.
 func _mittelpunkt(ci: CanvasItem, m: Vector2, c: Color) -> void:
 	var p := _bild(ego._zu3d(m, 0.04))
 	if p.x != INF:
-		ci.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(c, 0.9))
-		ci.draw_rect(Rect2(p - Vector2(6, 1), Vector2(12, 2)), Color(c, 0.5))
-		ci.draw_rect(Rect2(p - Vector2(1, 6), Vector2(2, 12)), Color(c, 0.5))
+		for i in 2:
+			var d := 1.0 if i == 0 else 0.0
+			var f := SCHATTEN if i == 0 else Color(c, 0.95)
+			ci.draw_rect(Rect2(p - Vector2(KREUZ + d, 1.0 + d), Vector2(KREUZ * 2.0 + d * 2.0, 2.0 + d * 2.0)), f)
+			ci.draw_rect(Rect2(p - Vector2(1.0 + d, KREUZ + d), Vector2(2.0 + d * 2.0, KREUZ * 2.0 + d * 2.0)), f)
 
 
 ## Gepunktete Linie in 3D (Flugbahn).
@@ -369,8 +399,7 @@ func _male_gross(ci: CanvasItem, g: Vector2, px: float) -> void:
 	if _gross_t < 0.0:
 		return
 	var anker := z.walzen_anker(g)
-	var hoehe := 11.0 * px
-	var pos := anker + (Vector2(0, hoehe + 16.0) if not ego.schulter_an() else Vector2(0, -hoehe - 30.0))
+	var pos := anker + (Vector2(0, 16.0) if not ego.schulter_an() else Vector2(0, -PaulAutomat.oben(px) - 30.0))
 	var k := clampf(_gross_t / 0.15, 0.0, 1.0)
 	var s := lerpf(0.85, 1.0, 1.0 - pow(1.0 - k, 3.0))
 	var a := clampf(_gross_t / 0.08, 0.0, 1.0) * clampf((GROSS_SEK - _gross_t) / 0.3, 0.0, 1.0)
@@ -382,5 +411,6 @@ func _male_gross(ci: CanvasItem, g: Vector2, px: float) -> void:
 	Stil.holo = true
 	Stil.schreibe_mittig(ci, Vector2.ZERO, text, 34, Color(_gross_farbe, a))
 	Stil.holo = false
+	PaulSymbole.zeichne(ci, z._spell, Vector2(-Stil.breite(text, 34) / 2.0 - 24.0, 0.0), 1.0, Color(1, 1, 1, a))   # Symbol links daneben
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Stil.ebene)

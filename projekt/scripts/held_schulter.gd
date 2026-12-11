@@ -15,7 +15,8 @@ const MIN_ABSTAND := 0.45   # näher rückt die Kamera auch vor einer Mauer nich
 const GROESSE := 1.05       # Paul ist so viele Felder hoch (andere Helden: Werte.SCHULTER_BILDER)
 const KLAPP_DAUER := 0.16   # Sekunden für das Umklappen der Pappe
 const BILD_TAKT := 0.11     # Sekunden je Laufbild
-const AKTIONEN := ["wurf", "zauber", "schuss", "lade", "geste", "rolle", "klinge"]
+const AKTIONEN := ["wurf", "zauber", "schuss", "lade", "geste", "rolle", "klinge", "mp", "schrot", "schweben", "schild", "schub",
+	"hack", "ueberladen"]
 const HAND_SEITE := 0.22    # Felder von der Figurmitte zur Hand
 const HAND_HOEHE := 0.7
 const HAND_VORN := 0.15
@@ -40,17 +41,34 @@ var _aktion_dauer := 1.0
 var _aktion_von := 0
 var _aktion_bis := -1        # -1 = bis zum letzten Bild
 var _aktion_halten := false
-# Zielhaltung beim Schießen: die Arme gehen einmal hoch (Bild 0–3 des Schuss-Streifens), bleiben oben, solange
-# geschossen wird, und jeder Schuss ist nur ein kurzer Rückstoß (Bild 4). Erst nach ZIEL_HALTEN ohne Schuss sinken sie.
-const ZIEL_OBEN := 3          # Bild „Waffen oben“
-const ZIEL_RUECK := 4         # Bild Rückstoß
-const ZIEL_HEBEN := 0.12      # Sekunden zum Hochnehmen (nur beim ersten Schuss)
-const ZIEL_SENKEN := 0.4      # Sekunden zum Absenken
-const ZIEL_HALTEN := 1.2      # so lange bleiben die Waffen nach dem letzten Schuss oben
-const RUECK_DAUER := 0.07
-var _ziel_bis := 0.0
-var _ziel_auf := 0.0          # 0 = Arme unten, 1 = Waffen oben
+var _aktion_sanft := false   # am Ende weich auf Bild 0 zurück statt harter Schnitt
+# Dauerfeuer: der Streifen startet nicht je Schuss neu. Solange gefeuert wird (letzter Schuss jünger als `nach`), läuft
+# er als ruhige Schleife im eigenen Takt (Mündungsbilder nur jeden zweiten Durchlauf) oder hält eine Zielpose. Den Schuss
+# selbst zeigt der Code: kleiner Rückstoß der Figur, Mündungsblitz und Geschoss aus der Hand. Danach geht die Figur in
+# UEBERGANG auf Bild 0 zurück statt hart zu schneiden. Einzelschüsse mit eigener Wucht spielen aktion() einmal ganz.
+const FEUER_NACH := 0.4       # so lange nach dem letzten Schuss gilt noch Dauerfeuer
+const FEUER_TAKT := 0.13      # Sekunden je Bild der Feuerschleife
+const UEBERGANG := 0.25       # Sekunden zurück zu Stehen/Laufen
+const RUECK_PX := 1.5         # Rückstoß der Figur je Schuss in Bildpunkten
+const RUECK_DAUER := 0.06
+const ZIEL_OBEN := 3          # Brakk: Bild „Waffen oben“ im Schuss-Streifen (Zielpose)
+const ZIEL_HEBEN := 0.12      # Sekunden zum Hochnehmen in die Zielpose
+const ZIEL_HALTEN := 1.2      # Brakk: so lange bleiben die Waffen nach dem letzten Schuss oben
+var neustarts := 0            # wie oft ein Streifen von vorn begann (Prüfung: ruhiges Dauerfeuer)
+var _feuer := ""              # Streifen der laufenden Feuerschleife bzw. Zielpose ("" = keine)
+var _feuer_bis := 0.0
+var _feuer_t := 0.0
+var _feuer_pose := -1         # >= 0: dieses Bild als Zielpose halten statt Schleife
+var _feuer_auf := 0.0         # 0..1: in die Zielpose hochgenommen
 var _rueck := 0.0
+var _ab := 0.0                # läuft: Rest des Übergangs zurück auf Bild 0
+var _ab_name := ""
+var _ab_bild := 0
+var _schleife := ""           # Zustands-Schleife (Schweben), solange schleife() jedes Bild kommt
+var _schleife_frist := 0.0
+var _weg := 0.0               # so lange ist die Figur ausgeblendet (Teleport)
+var _muendung := {}           # Streifen → Array[bool]: Bilder mit Mündungsblitz
+var _kopf_y := INF            # geglättete Kopfhöhe der Kamera (Helden mit "hoehe_weich")
 
 
 func _init(e: EgoModus) -> void:
@@ -102,6 +120,7 @@ func setze(neu: bool) -> void:
 	if not an:
 		_blass_zurueck({})
 		_aktion = ""
+		_feuer = ""
 
 
 ## Einmal-Bewegung `name` über `dauer` Sekunden abspielen (Bilder `von` bis `bis`, -1 = letztes), Richtung wie beim
@@ -114,19 +133,69 @@ func aktion(name: String, dauer: float, halten := false, von := 0, bis := -1) ->
 	_aktion_halten = halten
 	_aktion_von = von
 	_aktion_bis = bis
+	_aktion_sanft = false
+	_ab = 0.0
+	neustarts += 1
 
 
-## Ein Schuss: Zielhaltung einnehmen bzw. halten, kleiner Rückstoß.
-func schuss() -> void:
-	_ziel_bis = ZIEL_HALTEN
-	_rueck = RUECK_DAUER
-	if _aktion == "schuss":
+## Wie aktion(), aber ruhig: läuft derselbe Streifen schon kürzer als `mindest` Sekunden (-1 = ganze Dauer), startet er
+## nicht neu; am Ende geht die Figur in UEBERGANG weich auf Bild 0 zurück (z. B. Pauls Münzwurf im schnellen Takt).
+func aktion_sanft(name: String, dauer: float, mindest := -1.0, von := 0, bis := -1) -> void:
+	if _aktion == name and _aktion_t < (_aktion_dauer if mindest < 0.0 else mindest):
+		return
+	aktion(name, dauer, false, von, bis)
+	_aktion_sanft = true
+
+
+## Ein Schuss im Dauerfeuer: Streifen `name` als ruhige Schleife bzw. mit `pose` >= 0 als Zielpose (Bild `pose`), dazu
+## ein kleiner Rückstoß (`ruck`; gehaltene Strahlen ohne). Die Schleife läuft weiter, solange der letzte Schuss jünger als `nach` Sekunden ist.
+func feuer(name: String, pose := -1, nach := FEUER_NACH, ruck := true) -> void:
+	if ruck:
+		_rueck = RUECK_DAUER
+	if _aktion == name:
 		_aktion = ""
+	if _feuer != name or _feuer_pose != pose:
+		if _ab > 0.0 and _ab_name.begins_with(name) and pose >= 0:
+			_feuer_auf = float(_ab_bild) / maxf(1.0, float(pose)) * _ab / UEBERGANG   # aus dem Absenken wieder hoch
+		else:
+			_feuer_auf = 0.0
+			neustarts += 1
+		_feuer = name
+		_feuer_pose = pose
+		_feuer_t = 0.0
+		_ab = 0.0
+	_feuer_bis = maxf(_feuer_bis, nach)
 
 
-## Steht die Figur gerade in der Zielhaltung (Waffen ganz oben)?
+## Brakks Pistolenschuss: Zielpose (Bild ZIEL_OBEN), bleibt ZIEL_HALTEN nach dem letzten Schuss oben.
+func schuss() -> void:
+	feuer("schuss", ZIEL_OBEN, ZIEL_HALTEN)
+
+
+## Steht die Figur gerade in der Zielhaltung (Zielpose ganz oben)?
 func zielt() -> bool:
-	return an and _ziel_auf >= 1.0
+	return an and _feuer != "" and _feuer_pose >= 0 and _feuer_auf >= 1.0
+
+
+## Läuft gerade eine Feuerschleife bzw. Zielpose mit diesem Streifen?
+func feuert(name: String) -> bool:
+	return an and _feuer == name
+
+
+## Zustands-Schleife (z. B. Schweben): jedes Bild aufrufen, solange sie laufen soll.
+func schleife(name: String) -> void:
+	_schleife = name
+	_schleife_frist = 0.1
+
+
+## Irrtürmers Cockpit: dessen eigene Kamera und Ego-Bild gelten, die Schulter ruht bis zum Aussteigen.
+func ausgesetzt() -> bool:
+	return ego.kit is EgoIrrtuermer and (ego.kit as EgoIrrtuermer).cockpit.an()
+
+
+## Figur kurz ausblenden (Teleport: verschwindet am Start, erscheint am Ziel).
+func verbergen(sek: float) -> void:
+	_weg = maxf(_weg, sek)
 
 
 func aktion_aus() -> void:
@@ -284,6 +353,12 @@ func _setze(name: String) -> void:
 ## Jedes Bild nach EgoModus._kamera(): Kamera hinter die Figur setzen (vor Mauern heranrücken).
 func kamera(k: Camera3D) -> void:
 	var kopf := ego._fuss3d() + Vector3(0, EgoModus.AUGE, 0)
+	var weich := float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("hoehe_weich", 0.0))
+	if weich > 0.0 and _kopf_y != INF:
+		_kopf_y = lerpf(_kopf_y, kopf.y, 1.0 - exp(-ego.get_process_delta_time() / weich))   # Schweben: Höhe weich folgen
+		kopf.y = _kopf_y
+	else:
+		_kopf_y = kopf.y
 	var blick := Vector3(-sin(ego.gier) * cos(ego.nick), sin(ego.nick), -cos(ego.gier) * cos(ego.nick))
 	var ziel := kopf - blick * ABSTAND + Vector3(0, HOEHE, 0) + ego._rechts() * SEITE
 	var weg := ziel - kopf
@@ -360,6 +435,12 @@ func _frei_bis(von: Vector3, r: Vector3, weite: float) -> float:
 func weiter(dt: float) -> void:
 	if not an or _bild == null:
 		return
+	if ausgesetzt():
+		_bild.visible = false
+		_schatten.visible = false
+		_blass_zurueck({})
+		return
+	_schatten.visible = true
 	_zeit += dt
 	var fuss := ego._fuss3d()
 	_bild.position = fuss
@@ -384,13 +465,21 @@ func weiter(dt: float) -> void:
 		if t >= 1.0:
 			_klapp = -1.0
 	_bild.scale = Vector3(breite, 1.0, 1.0)
+	_weg -= dt
+	if _weg > 0.0:
+		_bild.visible = false
+	# Rückstoß: die Figur ruckt kurz zur Kamera und hoch, der Streifen läuft ungestört weiter
+	_rueck -= dt
+	var ruck := RUECK_PX if _rueck > 0.0 else 0.0
+	var vorn := ego._vorne()
+	vorn.y = 0.0
+	_bild.position = fuss - vorn.normalized() * _bild.pixel_size * ruck if vorn.length() > 0.001 else fuss
+	_bild.offset = Vector2(0, _fuss_px + ruck * 0.7)
 	if _aktion == "lade" and _aktion_halten and ego._lanze < 0.0:
 		_aktion = ""   # Laden abgebrochen
 	if _aktion != "":
 		_aktion_t += dt
-		var name := _aktion + ("_n" if _seite == 0 else ("_ne" if _seite > 0 else "_nw"))
-		if not _streifen.has(name):
-			name = _aktion + "_n"   # ohne Schrägbild: von hinten
+		var name := _richtung(_aktion)
 		if (_aktion_t < _aktion_dauer or _aktion_halten) and _streifen.has(name):
 			_setze(name)
 			var bis := _aktion_bis if _aktion_bis >= 0 else _bild.hframes - 1
@@ -398,18 +487,36 @@ func weiter(dt: float) -> void:
 			var n := bis - von + 1
 			_bild.frame = clampi(von + int(_aktion_t / _aktion_dauer * n), von, mini(bis, _bild.hframes - 1))
 			return
+		if _aktion_sanft and _streifen.has(name):
+			_ab_beginnen(name, _bild.frame if _anim == name else 0)
 		_aktion = ""
-	_ziel_bis -= dt
-	_rueck -= dt
-	var oben := 1.0 if _ziel_bis > 0.0 else 0.0
-	_ziel_auf = move_toward(_ziel_auf, oben, dt / (ZIEL_HEBEN if oben > _ziel_auf else ZIEL_SENKEN))
-	var zs := "schuss" + ("_n" if _seite == 0 else ("_ne" if _seite > 0 else "_nw"))
-	if _ziel_auf > 0.0 and _streifen.has(zs):
-		_setze(zs)
-		if _ziel_auf >= 1.0:
-			_bild.frame = ZIEL_RUECK if _rueck > 0.0 else ZIEL_OBEN
-		else:
-			_bild.frame = clampi(int(roundf(_ziel_auf * ZIEL_OBEN)), 0, ZIEL_OBEN)   # weich hoch bzw. hinunter
+	if _feuer != "":
+		_feuer_bis -= dt
+		var name := _richtung(_feuer)
+		if _feuer_bis > 0.0 and _streifen.has(name):
+			_setze(name)
+			if _feuer_pose >= 0:
+				_feuer_auf = move_toward(_feuer_auf, 1.0, dt / ZIEL_HEBEN)
+				_bild.frame = clampi(int(roundf(_feuer_auf * _feuer_pose)), 0, _bild.hframes - 1)
+			else:
+				_feuer_t += dt
+				_bild.frame = _schleifen_bild(name, _feuer_t)
+			return
+		if _streifen.has(name):
+			_ab_beginnen(name, _bild.frame if _anim == name else 0)
+		_feuer = ""
+		_feuer_auf = 0.0
+	if _ab > 0.0:
+		_ab -= dt
+		if _ab > 0.0 and _streifen.has(_ab_name):
+			_setze(_ab_name)
+			_bild.frame = clampi(int(roundf(_ab_bild * _ab / UEBERGANG)), 0, _bild.hframes - 1)
+			return
+		_ab = 0.0
+	_schleife_frist -= dt
+	if _schleife_frist > 0.0 and _streifen.has(_richtung(_schleife)):
+		_setze(_richtung(_schleife))
+		_bild.frame = int(_zeit / FEUER_TAKT) % _bild.hframes
 		return
 	if ego._geht:
 		_setze("laufen_n" if _seite == 0 else ("laufen_ne" if _seite > 0 else "laufen_nw"))
@@ -421,3 +528,55 @@ func weiter(dt: float) -> void:
 	else:
 		_setze("stehen_n")
 		_bild.frame = int(_zeit / (BILD_TAKT * 1.6)) % _bild.hframes
+
+
+## Streifenname in der gezeigten Richtung; ohne Schrägbild von hinten.
+func _richtung(name: String) -> String:
+	var r := name + ("_n" if _seite == 0 else ("_ne" if _seite > 0 else "_nw"))
+	return r if _streifen.has(r) else name + "_n"
+
+
+## Übergang: vom Bild `bild` des Streifens `name` in UEBERGANG zurück auf Bild 0.
+func _ab_beginnen(name: String, bild: int) -> void:
+	_ab_name = name
+	_ab_bild = bild
+	_ab = UEBERGANG if bild > 0 else 0.0
+
+
+## Bild der Feuerschleife nach `t` Sekunden: der erste Durchlauf zeigt den ganzen Streifen, danach kreist er über die
+## Bilder ab 1 (Bild 0 ist die Ruhe). Jeden zweiten Durchlauf fallen die Mündungsbilder weg (das Bild davor bleibt).
+func _schleifen_bild(name: String, t: float) -> int:
+	var n := _bild.hframes
+	var i := int(t / FEUER_TAKT)
+	if i < n or n < 3:
+		return mini(i, n - 1) if n < 3 else i
+	var k := i - n
+	var bild := 1 + k % (n - 1)
+	if (k / (n - 1)) % 2 == 0:
+		var m: Array = _muendungs_bilder(name)
+		while bild > 1 and bool(m[bild]):
+			bild -= 1
+	return bild
+
+
+## Welche Bilder des Streifens einen Mündungsblitz zeigen: deutlich mehr fast weiße Bildpunkte als Bild 0.
+func _muendungs_bilder(name: String) -> Array:
+	if _muendung.has(name):
+		return _muendung[name]
+	var t: Texture2D = _streifen[name]
+	var z := t.get_height()
+	var img := t.get_image()
+	var zahl: Array[int] = []
+	for b in maxi(1, t.get_width() / z):
+		var c := 0
+		for y in z:
+			for x in range(b * z, b * z + z):
+				var p := img.get_pixel(x, y)
+				if p.a > 0.5 and p.r + p.g + p.b > 2.55:
+					c += 1
+		zahl.append(c)
+	var m: Array = []
+	for c: int in zahl:
+		m.append(c > zahl[0] + 3)
+	_muendung[name] = m
+	return m

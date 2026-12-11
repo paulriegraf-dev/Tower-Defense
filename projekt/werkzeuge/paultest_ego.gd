@@ -170,6 +170,12 @@ func _zaubere(elemente: String) -> void:
 	for e in elemente:
 		tippe(e)
 	kit.zauber.abkling = 0.0
+	_r_zaubern()
+
+
+## [R] öffnet den Zielmodus, [R] noch einmal zaubert am Fadenkreuz.
+func _r_zaubern() -> void:
+	tippe("R")
 	tippe("R")
 
 
@@ -454,6 +460,7 @@ func _ablauf() -> void:
 				g.position = ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 0.0)
 				merk["eb"] = quelle("erdbeben")
 				merk["tausch"] = zaehler("tausche")
+				kit.zauber.rng.seed = _ohne_jackpot_saat("X")   # ein Jackpot tauschte zurück (Multicast)
 				_zaubere("VXX")
 			if bilder > 3 and sek() >= 1.2:
 				var sil: PaulSilhouette = merk["sil"]
@@ -646,7 +653,7 @@ func _ablauf() -> void:
 				merk["jps"] = zaehler("jackpots")
 				_zaubere("QVX")
 				pruefe(kit.zauber.jackpot, "QVX: drei gleiche %s" % str(kit.zauber._walzen))
-			if bilder > 3 and sek() >= 1.4 and not merk.has("los"):
+			if bilder > 3 and sek() >= kit.zauber._walzen_dauer + 0.2 and not merk.has("los"):
 				merk["los"] = true
 				pruefe(kit.zauber.misch.ringregen_liste.size() == 1, "Ringregen kreist")
 				pruefe(zaehler("jackpots") == int(merk["jps"]) + 1, "QVX-Jackpot gezählt")
@@ -734,6 +741,7 @@ func _ablauf() -> void:
 			pruefe(ego.kit is EgoSonde and not ego.schulter_an(), "Wechsel zu Sonde 7: Ego-Sicht")
 			ego.wechsle_anfuehrer("paul")
 			pruefe(ego.kit is EgoPaul and ego.schulter_an(), "Zurück zu Paul: Third-Person")
+			_uebungsgelaende_pruefen()
 			kit = ego.kit
 			springe(12)
 		12, 13:
@@ -800,8 +808,14 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 		2:
 			merk["mitte"] = v.daten()["mitte"]
 			pruefe(v.bereit() and not bool(v.daten()["weit"]), "%s: bereit, in Reichweite" % art)
+			_zielmodus_pruefen(art)
 			merk["regen"] = kit.zauber.regen.size()
 			tippe("R")
+			pruefe(kit.zielt and v.boden_an(), "%s: [R] öffnet den Zielmodus, Vorschau am Boden" % art)
+			pruefe(str(kit.leiste_info("zauber")[1]) == tr("zielen") and bool(kit.leiste_info("zauber")[2]), "%s: R-Feld zeigt „zielen“" % art)
+			tippe("links")
+			pruefe(not kit.zielt and kit.zauber.zaubert() and kit._muenzen.is_empty() and not kit._links, "%s: Linksklick zaubert (keine Münze)" % art)
+			merk["ziel"] = ego._fuss2d() + Vector2(0.0, 3.0 * Werte.ZELLE)   # wegschauen: der Zauber bleibt am bestätigten Ort
 			_teil(3)
 		3:
 			pruefe(not v.bereit() and v.gross_an(), "%s: beim Zaubern keine Vorschau, großer Name" % art)
@@ -811,11 +825,9 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 				pruefe(kit.haende.koffer_auf() > 0.5, "Ego: Koffer hebt sich ins Bild")
 			_teil(4)
 		4:
-			if kit.zauber.regen.size() <= int(merk["regen"]):
-				merk["mitte"] = v.daten()["mitte"]   # zuletzt gezeigt, bevor der Zauber wirkt
 			if kit.zauber.regen.size() > int(merk["regen"]):
 				var p: Vector2 = kit.zauber.regen[-1]["p"]
-				pruefe(p.distance_to(merk["mitte"]) < 0.15 * Werte.ZELLE, "%s: Goldregen landet in der Vorschau (%.1f px daneben)" % [art, p.distance_to(merk["mitte"])])
+				pruefe(p.distance_to(merk["mitte"]) < 0.15 * Werte.ZELLE, "%s: Goldregen landet am bestätigten Ort, nicht am neuen Blick (%.1f px daneben)" % [art, p.distance_to(merk["mitte"])])
 				var sil := _silhouette(3.0)
 				kit.zauber.beenden()
 				merk["ziel"] = sil.fuss2d
@@ -830,7 +842,7 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 			merk["mitte"] = d["mitte"]
 			pruefe((d["relais"] as Vector2).x != INF and (d["mitte"] as Vector2).distance_to(sil.fuss2d) > 2.0 * Werte.ZELLE, "%s: Relais versetzt den Wirkort (%.1f Felder)" % [art, (d["mitte"] as Vector2).distance_to(sil.fuss2d) / Werte.ZELLE])
 			merk["regen"] = kit.zauber.regen.size()
-			tippe("R")
+			_r_zaubern()
 			_teil(6)
 		6:
 			if kit.zauber.regen.size() <= int(merk["regen"]):
@@ -874,6 +886,55 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 				ende()
 
 
+## Zielmodus: Gründe ohne Zielen, Rechtsklick und Esc brechen ohne Abklingzeit ab, Slots im Zielmodus ändern,
+## Symbol über [R] folgt den Slots. Danach liegen wieder QQQ, Zielmodus zu.
+func _zielmodus_pruefen(art: String) -> void:
+	var v := kit.vorschau
+	pruefe(not kit.zielt and not v.boden_an(), "%s: ohne Zielmodus keine Vorschau am Boden" % art)
+	pruefe(v.name_text() != "", "%s: Name über dem Fadenkreuz mit drei Slots" % art)
+	pruefe(kit.leiste_symbol("zauber") == "goldregen" and PaulSymbole.hat("goldregen"), "%s: Symbol über [R] Goldregen" % art)
+	kit.zauber.slots.pop_back()
+	tippe("R")
+	pruefe(not kit.zielt and kit.zauber.warum_nicht() == tr("Noch ein Element.") and kit.leiste_symbol("zauber") == "koffer" and PaulSymbole.hat("koffer"), "%s: zwei Slots – kein Zielmodus, „Noch ein Element.“, Koffer über [R]" % art)
+	_slots("QQQ")
+	kit.zauber.abkling = 2.4
+	tippe("R")
+	pruefe(not kit.zielt and kit.zauber.warum_nicht() == tr("Abklingzeit %d s") % 3, "%s: Abklingzeit – kein Zielmodus" % art)
+	kit.zauber.abkling = 0.0
+	tippe("R")
+	pruefe(kit.zielt, "%s: [R] öffnet den Zielmodus" % art)
+	tippe("rechts")
+	pruefe(not kit.zielt and kit.zauber.abkling <= 0.0 and not kit.zauber.zaubert() and kit._dash_laden < 0.0, "%s: Rechtsklick bricht ab – keine Abklingzeit, kein Dash" % art)
+	tippe("R")
+	pruefe(kit.esc() and not kit.zielt and kit.zauber.abkling <= 0.0, "%s: Esc bricht ab" % art)
+	tippe("R")
+	kit.jetons = 0
+	tippe("X")
+	pruefe(kit.zielt and kit.zauber.kombi() == "QQX" and v.name_text().ends_with(tr("Falschgeld")) and kit.leiste_symbol("zauber") == "falschgeld", "%s: X im Zielmodus – Name und Symbol folgen (%s)" % [art, v.name_text()])
+	tippe("links")
+	pruefe(kit.zielt and not kit.zauber.zaubert(), "%s: Falschgeld ohne Jetons – Zielmodus bleibt offen" % art)
+	kit.ziel_abbrechen()
+	_slots("QQQ")
+
+
+## Übungsgelände: Paul-Knopf (vierter Held, passt in die Tafel) wechselt den Helden, Paul hat eigene Kapitel.
+func _uebungsgelaende_pruefen() -> void:
+	pruefe(BrakkHilfe.HELDEN == ["brakk", "sonde7", "irrtuermer", "paul"] and 178.0 + 66.0 * BrakkHilfe.HELDEN.size() - 4.0 <= BrakkHilfe.GROESSE.x - 14.0, "Übungsgelände: vier Held-Knöpfe passen in die Tafel")
+	BrakkHilfe.oeffne(spiel)
+	var h: BrakkHilfe = ego.hilfe
+	h._held("sonde7")
+	pruefe(ego.kit is EgoSonde, "Übungsgelände: Knopf Sonde 7")
+	h._held("paul")
+	pruefe(ego.kit is EgoPaul and ego.schulter_an(), "Übungsgelände: Knopf Paul – Paul, gespeicherte Perspektive (Schulter)")
+	var namen: Array = h._liste.map(func(k: Dictionary) -> String: return str(k["name"]))
+	for n: String in ["Steuerung", "Zaubern", "Walzen", "Jetons", "Silhouette", "Dash"]:
+		pruefe(namen.has(tr(n)), "Übungsgelände: Paul-Kapitel %s" % n)
+	pruefe(not namen.has(tr("Befehl 24")) and not namen.has(tr("Bewegung")), "Übungsgelände: keine Brakk-Kapitel bei Paul")
+	var touch: Array = BrakkHilfe.kapitel_liste(false, true, "paul")
+	pruefe(str(touch[0]["text"]).begins_with("Paul wirft"), "Übungsgelände: Paul-Kapitel am Handy")
+	h.schliessen()
+
+
 func _teil(n: int) -> void:
 	merk["teil"] = n
 	t0 = Time.get_ticks_msec()
@@ -897,6 +958,16 @@ func _klein_saat() -> int:
 	for s in range(1, 2000):
 		kit.zauber.rng.seed = s
 		if kit.zauber.rolle_walzen("Q", true).count("Q") == 2:
+			return s
+	return -1
+
+
+## Startwert, bei dem die Walzen einer Mischkombination (Element `e`) keinen Jackpot zeigen.
+func _ohne_jackpot_saat(e: String) -> int:
+	for s in range(1, 2000):
+		kit.zauber.rng.seed = s
+		if kit.zauber.rolle_walzen(e, false).count(e) < 3:
+			kit.zauber.rng.seed = s
 			return s
 	return -1
 

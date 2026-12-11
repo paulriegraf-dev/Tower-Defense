@@ -3,6 +3,9 @@ extends SceneTree
 ##   TD_OFFLINE=1 godot --path . -s werkzeuge/paul_schulterfenster.gd -- <ordner> [p2|p3|p4]
 ## Mit „p4“: Ego-Hände (stehen, Münzwurf, Koffer-Zauber) und die Zielvorschau je Zauberart (Fläche, Geschoss, Kette,
 ## Relais mit Silhouette, Tausch, Spiegelkabinett, außer Reichweite) von hinten und aus der Ego-Sicht.
+## Mit „p5“: Zielmodus [R] (Fläche, Geschoss, Ego), Leiste mit Symbolen, großer Zaubername mit Symbol, Übersicht [I]
+## → Paul und das Übungsgelände mit vier Held-Knöpfen (Kapitel „Zaubern“).
+## Mit „p6“: Spielautomat über Paul (dreht, Spannung, Jackpot, Kleiner Gewinn, Niete, QVX, Ego-Sicht).
 ## Mit „p3“: je ein Bild der zehn Zauber, dazu Einsatz verfehlt/gewonnen, Ringregen und der Kontakt-Hinweis.
 ## Mit „p2“: Silhouette (Relais-Hinweis, Relais, Echo, Band), Mischzauber und Multicast an der Silhouette.
 ## Paul startet von hinten; nacheinander: Blickrichtungen, Laufen, Münzwurf (Wurfbild mit Münze im Flug),
@@ -75,6 +78,26 @@ const PLAN_P4 := [
 	["p4_ego_relais", PI / 2.0, -0.3, false, 0, "v_relais", 0.9],
 ]
 
+const PLAN_P5 := [
+	["p5_ziel_flaeche", PI / 2.0, -0.3, true, 0, "ziel_QQQ", 0.8],
+	["p5_ziel_geschoss", PI / 2.0, -0.2, true, 0, "ziel_XXX", 0.8],
+	["p5_ziel_ego", PI / 2.0, -0.3, false, 0, "ziel_VVV", 0.8],
+	["p5_leiste_symbole", PI / 2.0, -0.1, true, 0, "leiste_QQX", 0.6],
+	["p5_zaubername", PI / 2.0, -0.25, true, 0, "zauber", 0.45],
+	["p5_uebersicht_paul", PI / 2.0, -0.1, true, 0, "uebersicht", 1.2],
+	["p5_uebungsgelaende", PI / 2.0, -0.1, true, 0, "hilfe", 1.6],
+]
+const PLAN_P6 := [
+	["p6_automat_dreht", PI / 2.0, -0.25, true, 0, "jackpot", 0.35],
+	["p6_automat_spannung", PI / 2.0, -0.25, true, 0, "jackpot", 1.05],
+	["p6_automat_jackpot", PI / 2.0, -0.25, true, 0, "jackpot", 1.95],
+	["p6_automat_klein", PI / 2.0, -0.25, true, 0, "klein", 1.9],
+	["p6_automat_niete", PI / 2.0, -0.25, true, 0, "niete", 1.2],
+	["p6_automat_qvx", PI / 2.0, -0.3, true, 0, "ringregen", 1.95],
+	["p6_automat_ego", PI / 2.0, -0.1, false, 0, "jackpot", 1.95],
+	["p6_leiste_koffer", PI / 2.0, -0.1, true, 0, "leiste_", 0.6],
+]
+
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -85,6 +108,11 @@ func _initialize() -> void:
 		plan = PLAN_P3
 	if a.size() > 1 and a[1] == "p4":
 		plan = PLAN_P4
+	if a.size() > 1 and a[1] == "p6":
+		plan = PLAN_P6
+	if a.size() > 1 and a[1] == "p5":
+		plan = PLAN_P5
+		Profil.code_einloesen("allesfrei")   # Paul in der Übersicht (eigener Benutzerordner)
 	DirAccess.make_dir_recursive_absolute(ordner)
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	Engine.max_fps = 30
@@ -112,7 +140,7 @@ func _process(dt: float) -> bool:
 	var ego: EgoModus = spiel.ego
 	if ego == null or not (ego.kit is EgoPaul):
 		return false
-	if spiel.tutorial is BrakkTutorial:
+	if spiel.tutorial is BrakkTutorial and not gegner_da:
 		(spiel.tutorial as BrakkTutorial).queue_free()
 		spiel.tutorial = null
 	if t < 0.0:
@@ -222,6 +250,32 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 			sl.append(c)
 		_zaubere(kit, sl, 2)
 		return
+	if was.begins_with("ziel_") or was.begins_with("leiste_"):   # P5: Zielmodus offen bzw. nur die Leiste
+		kit.zauber.beenden()
+		_ohne_silhouette(kit)
+		var sl5: Array[String] = []
+		for c in was.substr(was.find("_") + 1):
+			sl5.append(c)
+		kit.zauber.slots = sl5
+		kit.jetons = 12
+		kit.zielt = was.begins_with("ziel_")
+		return
+	if was == "uebersicht":
+		var lx: Lexikon = spiel._lexikon
+		if not lx.visible:
+			lx.umschalten()
+		lx._reiter = 9   # Paul
+		lx._wahl[9] = 7   # erste der zehn Kombinationen (Goldregen)
+		return
+	if was == "hilfe":
+		spiel._lexikon.visible = false
+		var tut := BrakkTutorial.new()   # nur damit das Hilfe-Fenster den Übungsgelände-Streifen zeigt
+		spiel.tutorial = tut
+		BrakkHilfe.oeffne(spiel)
+		ego.hilfe._waehle(1, false)
+		ego.hilfe._gezeigt = 10000.0
+		ego.hilfe._text.visible_characters = -1
+		return
 	if was.begins_with("v_"):   # P4: Zielvorschau, nicht zaubern
 		kit.zauber.beenden()
 		_ohne_silhouette(kit)
@@ -314,10 +368,29 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 			kit.zauber.rng.seed = 1
 			kit.zauber.zaubern()
 		"jackpot":
+			kit.zauber.beenden()
 			kit.jetons = 12
 			for s in range(1, 2000):
 				kit.zauber.rng.seed = s
 				if kit.zauber.rolle_walzen("Q", true).count("Q") == 3:
+					kit.zauber.rng.seed = s
+					break
+			kit.zauber.slots = ["Q", "Q", "Q"]
+			kit.zauber.zaubern()
+		"niete":
+			kit.zauber.beenden()
+			for s in range(1, 2000):
+				kit.zauber.rng.seed = s
+				if kit.zauber.rolle_walzen("X", true).count("X") < 2:
+					kit.zauber.rng.seed = s
+					break
+			kit.zauber.slots = ["X", "X", "X"]
+			kit.zauber.zaubern()
+		"klein":
+			kit.zauber.beenden()
+			for s in range(1, 2000):
+				kit.zauber.rng.seed = s
+				if kit.zauber.rolle_walzen("Q", true).count("Q") == 2:
 					kit.zauber.rng.seed = s
 					break
 			kit.zauber.slots = ["Q", "Q", "Q"]

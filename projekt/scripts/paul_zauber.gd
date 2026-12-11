@@ -28,6 +28,7 @@ const Stil := preload("res://scripts/ui/ui_stil.gd")
 var kit: EgoPaul
 var ego: EgoModus
 var misch: PaulMisch
+var automat := PaulAutomat.new()
 var rng := RandomNumberGenerator.new()
 var slots: Array[String] = []
 var abkling := 0.0                # Rest der gemeinsamen Abklingzeit (Sekunden)
@@ -49,6 +50,8 @@ var _walzen: Array[String] = []   # wo die drei Walzen stehen bleiben
 var jackpot := false              # die letzten Walzen: Jackpot …
 var klein := false                # … oder Kleiner Gewinn
 var _klein_gezeigt := false
+var _mal := 1                     # so oft wirkt der Zauber (Jackpot: Multicast)
+var ziel_fest := {}               # bestätigter Zielort des letzten Zauberns (EgoPaul.zauber_setzen); leer: Fadenkreuz
 var gewirkt_zahl := 0             # so oft hat ein Zauber gewirkt (Prüfung; ohne Echos)
 var minis := 0                    # QVX-Minizauber (Prüfung)
 var regen: Array = []             # {p, r, rest, takt, schaden, n, spawn, puls, echo, illusion}
@@ -123,15 +126,29 @@ func dominant() -> String:
 	return beste
 
 
-## [R]: zaubern, wenn drei Slots belegt sind und die Abklingzeit um ist.
-func zaubern() -> void:
+## Warum [R] gerade nicht geht ("" = es geht): fehlende Elemente, Abklingzeit, Jetons.
+func warum_nicht() -> String:
+	if slots.size() < 3:
+		return tr("Noch ein Element.") if slots.size() == 2 else tr("Noch %d Elemente.") % (3 - slots.size())
+	if abkling > 0.0:
+		return tr("Abklingzeit %d s") % ceili(abkling)
+	var spell := spell_jetzt()
+	var kosten := int(w(spell).get("kosten", 0))
+	if BEZAHLT.has(spell) and kit.jetons < kosten:
+		return tr("%s braucht %d Jetons.") % [tr(str(SPELL_NAME[spell])), kosten]
+	return ""
+
+
+## Zaubern, wenn drei Slots belegt sind und die Abklingzeit um ist. `fest`: bestätigter Zielort (Zielmodus) – dort
+## wirken Zauber, Walzen-Minizauber und Multicast-Wiederholungen; leer = am Fadenkreuz. true = es wird gezaubert.
+func zaubern(fest: Dictionary = {}) -> bool:
 	if zaubert():
-		return
+		return false
 	if slots.size() < 3:
 		ego.spiel.melde(tr("Erst drei Elemente wählen ([Q], [X], [V]).") if kit.f().frei("elem_x") else tr("Erst dreimal [Q] drücken."), 1.6)
-		return
+		return false
 	if abkling > 0.0:
-		return
+		return false
 	var d := w("zauber")
 	var dom := dominant()
 	var rein := slots.count(dom) == 3
@@ -144,12 +161,13 @@ func zaubern() -> void:
 	if BEZAHLT.has(_spell) and kit.jetons < kosten:
 		ego.spiel.melde(tr("%s braucht %d Jetons.") % [tr(str(SPELL_NAME[_spell])), kosten], 1.6)
 		Ton.spiele(ego.spiel, "ui-klick", -10.0)
-		return
+		return false
 	_voll = kit.jetons >= kosten
 	if _voll:
 		kit.jetons -= kosten
 	elif _spell == "goldregen":
 		ego.spiel.melde(tr("Zu wenig Jetons – kurzer Goldregen."), 1.2)
+	ziel_fest = fest
 	_element = dom
 	_cast_dauer = float(d["cast"])
 	_cast = 0.0
@@ -167,6 +185,11 @@ func zaubern() -> void:
 	jackpot = _walzen.count(_walzen[0]) == 3 if _qvx else _walzen.count(dom) == 3
 	klein = not _qvx and not jackpot and _walzen.count(dom) == 2
 	_klein_gezeigt = false
+	var basis := _walzen_dauer
+	if _walzen[0] == _walzen[1] and (_qvx or _walzen[0] == dom):   # Spannung: die dritte Walze läuft länger aus
+		_walzen_dauer += float(d["spannung"])
+	automat.start(_walzen, dom, _spell, _qvx, basis, _walzen_dauer)
+	_mal = 1
 	_bonus = float(w("kleiner_gewinn")["staerke"]) if klein else 1.0
 	_walzen_t = 0.0
 	_walzen_stopp = 0
@@ -177,12 +200,15 @@ func zaubern() -> void:
 	elif jackpot:
 		kit.zaehle("jackpots")
 		var mal := 4 if kit.f().frei("multi4") else (3 if kit.f().frei("multi3") else 2)
+		_mal = mal
 		var wirkt := _wirkt_t()
 		for i in mal - 1:
 			_wieder.append([wirkt + float(d["multi_pause"]) * (i + 1), _spell, _halb, _bonus])
 	ego.schulter.aktion("zauber", _cast_dauer)
 	kit.klang("paul_kasse", "ui-klick", -4.0)
+	kit.klang("paul_walzen_lauf")
 	ego._fov_puls = maxf(ego._fov_puls, 1.5)   # Ausholen
+	return true
 
 
 ## Zeitpunkt, an dem der Zauber wirkt (Bild „wirkt“ von 9 der Zauber-Animation).
@@ -206,6 +232,8 @@ func rolle_walzen(dom: String, rein: bool) -> Array[String]:
 
 func weiter(dt: float) -> void:
 	abkling = maxf(0.0, abkling - dt)
+	kit._fest = ziel_fest   # Zauber, Walzen und Wiederholungen am bestätigten Ort
+	automat.weiter(dt)
 	if _cast >= 0.0:
 		_cast += dt
 		if not _gewirkt and _cast >= _wirkt_t():
@@ -216,19 +244,20 @@ func weiter(dt: float) -> void:
 	if _walzen_t >= 0.0:
 		var vorher := _walzen_t
 		_walzen_t += dt
-		while _walzen_stopp < 3 and _walzen_t >= _walzen_dauer * float(_walzen_stopp + 1) / 3.0:
+		while _walzen_stopp < 3 and _walzen_t >= automat.stopp(_walzen_stopp):
 			_walzen_stopp += 1
 			kit.klang("paul_walze", "ui-klick-neu", -10.0)   # Platzhalter, bis es paul_walze.ogg gibt
 			if _qvx:
 				_jackpot_walze(_walzen_stopp - 1)
 		if jackpot and vorher < _walzen_dauer and _walzen_t >= _walzen_dauer:
-			kit.klang("paul_jackpot", "paul_glitzer")   # Platzhalter: paul_glitzer
+			kit.klang("paul_jackpot", "paul_glitzer")
+			automat.gewinn(true)
 			ego._trauma = minf(1.0, ego._trauma + 0.12)
-		if klein and not _klein_gezeigt and _walzen_t >= _cast_dauer:
+		if klein and not _klein_gezeigt and _walzen_t >= _walzen_dauer:
 			_klein_gezeigt = true
 			kit.jeton(int(w("kleiner_gewinn")["jetons"]))
-			texte.append({"p3": ego._fuss3d() + Vector3(0, kit.groesse() + 0.3, 0), "text": tr("Kleiner Gewinn"), "farbe": GOLD, "t": 0.0})
-			kit.klang("paul_muenzen", "ui-klick", -8.0)
+			kit.klang("paul_kleingewinn", "ui-klick", -8.0)
+			automat.gewinn(false)
 		if _walzen_t > _walzen_dauer + float(w("zauber")["walzen_stehen"]):
 			_walzen_t = -1.0
 	var noch: Array = []
@@ -242,6 +271,7 @@ func weiter(dt: float) -> void:
 		else:
 			noch.append(e)
 	_wieder = noch
+	kit._fest = {}
 	_regen_weiter(dt)
 	_bomben_weiter(dt)
 	_kreise_weiter(dt)
@@ -712,24 +742,20 @@ func male(ci: CanvasItem, g: Vector2, px: float) -> void:
 		return
 	var anker := walzen_anker(g)
 	var aus := clampf((_walzen_dauer + float(w("zauber")["walzen_stehen"]) - _walzen_t) / 0.3, 0.0, 1.0)
-	var groesse := Vector2(9.0, 11.0) * px
-	var abst := 10.0 * px
-	for i in 3:
-		var mitte := anker + Vector2((i - 1) * abst, 0)
-		var r := Rect2(mitte - groesse / 2.0, groesse)
-		var steht := _walzen_t >= _walzen_dauer * float(i + 1) / 3.0
-		var e: String = _walzen[i] if steht else ["Q", "X", "V"][int(_walzen_t * 16.0 + i * 5) % 3]
-		var treffer := steht and _walzen_t >= _walzen_dauer and (jackpot or (klein and e == _element))
-		var rand := GOLD if treffer else Color(0.9, 0.9, 1.0)
-		ci.draw_rect(r, Color(0.05, 0.04, 0.08, 0.8 * aus))
-		var versatz := Vector2.ZERO if steht else Vector2(0, fmod(_walzen_t * 60.0 * px, groesse.y) - groesse.y / 2.0) * 0.4
-		EgoPaul.male_glyphe(ci, "elem_" + e.to_lower(), mitte + versatz, px * 0.9, Color(FARBE[e], aus * (1.0 if steht else 0.7)))
-		ci.draw_rect(r, Color(rand, 0.9 * aus), false, maxf(1.0, px * 0.4))
+	var schild := ""
+	if jackpot and not _qvx:
+		schild = "×%d" % _mal
+	elif klein:
+		schild = "+%d" % int(w("kleiner_gewinn")["jetons"])
+	automat.male(ci, anker, px, _walzen_t, aus, schild)
+	var ueber := anker - Vector2(0, PaulAutomat.oben(px) + 14.0)
 	if jackpot and not _qvx and _walzen_t >= _walzen_dauer:   # QVX zeigt stattdessen den großen Schriftzug
 		var puls := 0.75 + 0.25 * sin(_walzen_t * 14.0)
 		Stil.holo = true
-		Stil.schreibe_mittig(ci, anker - Vector2(0, groesse.y * 0.5 + 9.0 * px * 0.5 + 12.0), tr("JACKPOT"), 28, Color(GOLD.lightened(0.2 * puls), aus))
+		Stil.schreibe_mittig(ci, ueber, tr("JACKPOT"), 28, Color(GOLD.lightened(0.2 * puls), aus))
 		Stil.holo = false
+	elif klein and _walzen_t >= _walzen_dauer:
+		Stil.schreibe_mittig(ci, ueber, tr("Kleiner Gewinn"), 22, Color(GOLD, aus))
 
 
 ## Mitte der Walzen: von hinten über Pauls Kopf, in der Ego-Sicht als Anzeige oben mittig.

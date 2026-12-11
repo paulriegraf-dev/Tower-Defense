@@ -2174,3 +2174,83 @@ msgstr "not learned yet"
 
 msgid "%s (noch nicht gelernt)"
 msgstr "%s (not learned yet)"
+
+# ------------------------------------------------------------------ Paul: Zielmodus [R], Übungsgelände
+
+msgid "zielen"
+msgstr "aiming"
+
+msgid "Noch ein Element."
+msgstr "One more element."
+
+msgid "Noch %d Elemente."
+msgstr "%d more elements."
+
+msgid "Abklingzeit %d s"
+msgstr "Cooldown %d s"
+
+msgid "halten: Dash"
+msgstr "hold: Dash"
+
+msgid "Elemente in die Slots"
+msgstr "elements into the slots"
+
+msgid "Zauber zielen"
+msgstr "aim spell"
+
+msgid "springen, in der Luft Münzsprung"
+msgstr "jump, in the air Coin Jump"
+
+msgid "Schulter oder Ego"
+msgstr "shoulder or first person"
+
+msgid "Linksklick wirft im Takt eine Goldmünze zum Fadenkreuz; gehalten wirft Paul weiter. Je ein paar Treffer und jeder Kill bringen Jetons.\n\nPaul spielst du von hinten. [F9] schaltet zur Ego-Sicht und zurück – das merkt sich das Spiel für jeden Helden."
+msgstr "Left click tosses a gold coin at the crosshair in rhythm; hold it and Paul keeps tossing. Every few hits and every kill bring Chips.\n\nYou play Paul from behind. [F9] switches to first person and back – the game remembers it for each hero."
+
+msgid "ELEMENTE UND ZAUBERN"
+msgstr "ELEMENTS AND CASTING"
+
+msgid "zaubern (oder R)"
+msgstr "cast (or R)"
+
+msgid "abbrechen (oder Esc)"
+msgstr "cancel (or Esc)"
+
+msgid "[Q], [X] und [V] legen Elemente in drei Slots; ein viertes verdrängt das älteste. Jede der zehn Kombinationen ist ein eigener Zauber, ihr Name steht über dem Fadenkreuz.\n\n[R] öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick zaubert dort, Rechtsklick bricht ab – ohne Abklingzeit. Beim Zielen darfst du die Slots noch ändern."
+msgstr "[Q], [X] and [V] put elements into three slots; a fourth pushes out the oldest. Each of the ten combinations is its own spell, and its name shows above the crosshair.\n\n[R] starts aiming: only now does the preview on the ground show where the spell lands. Left click casts there, right click cancels – no cooldown. While aiming you can still change the slots."
+
+msgid "WALZEN"
+msgstr "REELS"
+
+msgid "zaubern dreht die Walzen"
+msgstr "casting spins the Reels"
+
+msgid "Beim Zaubern drehen drei Walzen über Paul. Zeigen alle das Element des Zaubers, ist es ein Jackpot: Der Zauber kommt noch einmal, ab Stufe %d dreimal, ab Stufe %d viermal (Multicast). Zwei gleiche sind ein Kleiner Gewinn: Jetons und ein stärkerer Zauber."
+msgstr "When you cast, three Reels spin above Paul. If all show the spell's element, it's a Jackpot: the spell comes again, three times from level %d, four times from level %d (Multicast). Two matching are a Small Win: Chips and a stronger spell."
+
+msgid "JETONS"
+msgstr "CHIPS"
+
+msgid "Münztreffer bringen Jetons"
+msgstr "coin hits bring Chips"
+
+msgid "Jetons stehen unten links. Münztreffer und Kills füllen sie auf. Goldregen, Falschgeld, Schmiergeld und Einsatz kosten Jetons – reicht es nicht, sagt es dir [R], bevor du zielst."
+msgstr "Your Chips are shown bottom left. Coin hits and kills refill them. Gold Rain, Fake Cash, Bribe and Wager cost Chips – if you are short, [R] tells you before you aim."
+
+msgid "BLINK UND SILHOUETTE"
+msgstr "BLINK AND SILHOUETTE"
+
+msgid "Blink springt drei Felder weit und lässt eine goldene Silhouette zurück.\n\nRelais: Zielst du einen Flächenzauber auf sie, springt er von ihr aus weiter.\nEcho: Goldregen, Bannkreis und Schmiergeld wirken an ihr noch einmal schwächer.\nBand: Wer die Linie zwischen dir und ihr kreuzt, nimmt Schaden."
+msgstr "Blink jumps three tiles and leaves a golden Silhouette behind.\n\nRelay: aim an area spell at it and the spell jumps on from there.\nEcho: Gold Rain, Hex Zone and Bribe take effect there once more, weaker.\nBand: anyone crossing the line between you and it takes damage."
+
+msgid "DASH UND KONTAKT"
+msgstr "DASH AND CONTACT"
+
+msgid "Rechtsklick halten lädt den Dash, loslassen schießt Paul vor – unverwundbar, wer auf der Linie steht, nimmt Schaden.\n\nKontakt: Dashst du durch die Glücksbombe oder das Falschgeld, fliegt es schneller weiter. Blinkst du hindurch, erscheint eine Kopie an der neuen Silhouette."
+msgstr "Hold right click to charge the Dash, release and Paul shoots forward – invulnerable, and anyone on the line takes damage.\n\nContact: dash through the Lucky Bomb or the Fake Cash and it flies on faster. Blink through it and a copy appears at the new Silhouette."
+
+msgid "Paul wirft Goldmünzen zum Fadenkreuz. Treffer bringen Jetons.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf."
+msgstr "Paul tosses gold coins at the crosshair. Hits bring Chips.\n\nRocks and plasma are announced by a circle on the ground: dodge. If you fall, you get back up at the base after 10 seconds."
+
+msgid "Drei Elemente füllen die Slots. Der Zauber-Knopf öffnet das Zielen: die Vorschau zeigt, wo der Zauber wirkt. „Setzen“ zaubert dort, „Weglegen“ bricht ab – ohne Abklingzeit."
+msgstr "Three elements fill the slots. The spell button starts aiming: the preview shows where the spell lands. Place casts there, Put Away cancels – no cooldown."

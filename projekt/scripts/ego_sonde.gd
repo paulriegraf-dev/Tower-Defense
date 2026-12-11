@@ -222,6 +222,8 @@ func _schub_start() -> void:
 		_schub_rest = float(d["abkling"]) * (1.0 - spell_w("schub", "abkling") / 100.0)   # Takt-Ring
 		_schub_extra = maxi(0, int(spell_w("schub", "ladungen")) - 1)
 	_schub_spell()
+	if ego.schulter_an():
+		ego.schulter.aktion("schub", 0.45)
 	# Schub in die Richtung, in die gerade gelenkt wird (WASD bzw. Stick) – auch zur Seite und nach hinten;
 	# ohne Lenkung nach vorn
 	var lenk := Vector2.ZERO
@@ -272,6 +274,10 @@ func _teleport() -> void:
 	ego._setze_fuss(p)
 	ego.spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, ring_farbe())
 	_tele_rest = float(d["abkling"]) * (1.0 - spell_w("teleport", "abkling") / 100.0)   # Takt-Ring
+	if ego.schulter_an():
+		ego.schulter.verbergen(0.1)   # verschwindet am Start, erscheint am Ziel
+		ego.fx._einschlag(ego._zu3d(von, 0.5), ring_farbe(), 1.6)
+		ego.fx._einschlag(ego._zu3d(p, 0.5), ring_farbe(), 1.6)
 	_teleport_spell(von, p)
 	ego._fov_puls = maxf(ego._fov_puls, 8.0)
 	ego._trauma = minf(1.0, ego._trauma + 0.15)
@@ -427,6 +433,8 @@ func _waffen_treffer(g: Gegner, schaden: float, quelle: String, mit_ring: String
 ## Waffe wechseln – frei, sobald die Stufe erreicht ist; dieselbe Taste nochmal = zurück zur MP. Zwischen
 ## zwei Wechseln die Wechselsperre. Der Luftschlag (Ulti) geht einmal je Runde, ohne Sperre; danach die Waffe von vorher.
 func _rufe(w: String) -> void:
+	if ego.schulter_an() and w == "schildpistole":
+		ego.schulter.aktion("schild", 0.6)
 	if not Werte.SONDE7_WAFFEN.has(w):
 		return   # alte Aufrufe (Sondengewehr, Doppel-Lasergewehr)
 	if w == "luftschlag":
@@ -653,6 +661,11 @@ func weiter(echt: float, frei: bool) -> void:
 	else:
 		_hitze = maxf(0.0, _hitze - echt / _hitze_sek() * float(_w("hitze")["kuehl"]))   # kühlt doppelt so schnell
 	_strahl_zeigen(waffe == "" and feuert_laser)
+	if ego.schulter_an():
+		if _schild_hoch:
+			ego.schulter.feuer("schild", 4, 0.15, false)   # Schild hochgehalten
+		if ego.hoehe > ego._boden() + 0.05 and not _fallen_lassen:
+			ego.schulter.schleife("schweben")   # Schweben und Luftschlag: Düsen-Schleife, die Figur folgt der Höhe
 	_geschosse_weiter(echt)
 	_klaenge_weiter()
 
@@ -733,13 +746,25 @@ func _sf() -> float:
 
 # ------------------------------------------------------------------ Hand
 
+## Lichtgesten (Treppe, Holotor): in der Schulter aus der linken Hand der Figur.
+func licht_hand3d(std: Vector3) -> Vector3:
+	return ego.schulter.hand3d(0) if ego.schulter_an() else std
+
+
 func _hand3d(links: bool) -> Vector3:
+	if ego.schulter_an():
+		return ego.schulter.hand3d(0 if links else 1)   # Schulter: Hand der Figur
 	return ego.hd.kamera.global_position + ego._blick() * 0.5 + ego._rechts() * (-0.18 if links else 0.18) - Vector3(0, 0.15, 0)
 
 
-## Erster Gegner auf der Blicklinie bis `weite` (Mauern halten auf): [Gegner, Abstand] oder [null, Ende].
-func _erster(weite: float, r: Vector3 = Vector3.ZERO) -> Array:
-	var von := ego.hd.kamera.global_position
+## Erster Gegner auf der Linie ab `von` bis `weite` (Mauern halten auf): [Gegner, Abstand] oder [null, Ende]. Ohne
+## Angabe wie EgoModus._schuss_strahl: Ego von der Kamera durchs Fadenkreuz, Schulter von der Hand zum Zielpunkt.
+func _erster(weite: float, r: Vector3 = Vector3.ZERO, von: Vector3 = Vector3.INF) -> Array:
+	if von == Vector3.INF:
+		var sv := ego._schuss_strahl(1, weite, 0.36)
+		von = sv[0]
+		if r == Vector3.ZERO:
+			r = sv[1]
 	if r == Vector3.ZERO:
 		r = ego._schuss_blick()
 	var bis := ego._strahl_bis(von, r, weite)
@@ -760,6 +785,8 @@ func _erster(weite: float, r: Vector3 = Vector3.ZERO) -> Array:
 
 ## Mündung der MP in 3D (aus dem Bild, sonst die alte Hand). B2: auch Sondengewehr und Luftschlag.
 func _muendung3d() -> Vector3:
+	if ego.schulter_an():
+		return _hand3d(false)   # MP, Pistole und Granaten aus der rechten Hand
 	var name := "mp" if waffe == "" else ("pistole" if waffe == "schildpistole" else waffe)
 	return hbild.welt("muendung", _hand3d(false)) if hbild.gezeichnet() == name else _hand3d(false)
 
@@ -773,10 +800,12 @@ func _mp() -> void:
 	var anlauf := lerpf(1.0, float(ring_wert(ring(), "anlauf", 1.0)), clampf(_mp_feuer_s / 2.0, 0.0, 1.0))
 	_takt_l = float(d["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf
 	var s := float(d["streuung"]) * (1.0 - grund_w("mp_streuung") / 100.0)   # Zielring – engere Streuung
-	var r := ego._schuss_blick().rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * s)).rotated(ego._rechts(), deg_to_rad(randf_range(-1.0, 1.0) * s * 0.6))
 	var weite := float(d["weite"])
-	var e := _erster(weite, r)
-	var ende := ego.hd.kamera.global_position + r * float(e[1])
+	var sv := ego._schuss_strahl(1, weite, 0.36)
+	var von: Vector3 = sv[0]
+	var r := (sv[1] as Vector3).rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * s)).rotated(ego._rechts(), deg_to_rad(randf_range(-1.0, 1.0) * s * 0.6))
+	var e := _erster(weite, r, von)
+	var ende := von + r * float(e[1])
 	var schweif := LILA.lerp(ring_farbe(), 0.85) if ring() != "" else LILA   # Schüsse in der Ringfarbe
 	ego.fx.schuss(_muendung3d(), ende, schweif, e[0] != null or float(e[1]) < weite - 0.01, Color.WHITE)
 	if e[0] != null:
@@ -794,7 +823,6 @@ func _mp() -> void:
 		# Durchschlagring – die Kugel geht durch weitere Gegner (Anteile je Ringstufe, wie bei Brakk)
 		var weitere: Array = ring_wert(ring(), "weitere", [])
 		if not weitere.is_empty():
-			var von := ego.hd.kamera.global_position
 			var t0 := float(e[1])
 			var dahinter: Array = []
 			for g2: Gegner in ego.spiel.ego_gegner():
@@ -816,6 +844,8 @@ func _mp() -> void:
 				var anteil := 1.0 if g2.markiert > 0.0 and syn("praezision") else float(weitere[i])   # Paar „Präzision“
 				trifft(g2, sch * anteil, "mp", ring())
 	hbild.schuss()
+	if ego.schulter_an():
+		ego.schulter.feuer("mp")   # ruhige Schleife, je Schuss nur Rückstoß
 	_blitz = 0.05
 	ego._kick += 0.009   # etwas mehr Rückstoß (härterer Schuss)
 	klang("sonde_mp_schuss", "brakk-schuss-b", -6.0)   # je Schuss, Abstand ≥ 0,06 s (Ton.ABSTAND_JE)
@@ -843,10 +873,13 @@ func _laser() -> void:
 	var weite := float(d["weite"])
 	if not _laser_haelt(_laser_ziel, weite):
 		_laser_ziel = null
+	if ego.schulter_an():
+		ego.schulter.feuer("mp", 3, 0.15, false)   # Laser halten: MP-Streifen auf der Zielpose, Strahl aus der linken Hand
 	if _laser_ziel == null:
-		var e := _erster(weite)
+		var sv := ego._schuss_strahl(0, weite, 0.36)
+		var e := _erster(weite, sv[1], sv[0])
 		_laser_ziel = e[0]
-		_laser_ende = ego.hd.kamera.global_position + ego._schuss_blick() * float(e[1])
+		_laser_ende = (sv[0] as Vector3) + (sv[1] as Vector3) * float(e[1])
 	if _laser_ziel != null:
 		_laser_ende = _mitte3d(_laser_ziel)
 	_strahl_bis = _laser_ende
@@ -998,6 +1031,8 @@ func _schild() -> void:
 	_schild_t = float(d["sek"])
 	_schild_rest = float(d["abkling"]) * (1.0 - _schild_w("abkling") / 100.0)
 	_schild_start = jetzt
+	if ego.schulter_an():
+		ego.schulter.aktion("schild", 0.7)
 	var truppen := float(d["truppen"]) * mal
 	for e: Einheit in ego.ringwerk._truppen_um(ego._fuss2d(), float(d["radius"])):
 		e.ring_schild = maxf(e.ring_schild if jetzt < e.ring_schild_bis else 0.0, truppen)
@@ -1271,7 +1306,7 @@ func _strahl_zeigen(an: bool) -> void:
 	_strahl_an = true
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	var farbe := ring_farbe()
-	var a := _muendung3d()
+	var a := _hand3d(true) if ego.schulter_an() else _muendung3d()
 	var b := _strahl_bis
 	var atem := 0.5 + 0.5 * sin(jetzt * 26.0)
 	var heiss := clampf((_hitze - 0.6) / 0.4, 0.0, 1.0)   # kurz vor dem Überhitzen wird er unruhig und rötlich
@@ -1317,17 +1352,21 @@ func _schrot(kugeln: int) -> void:
 	_takt_l = float(d["takt"])
 	_rueck = 1.0
 	_blitz = 0.08
-	var blick := ego._schuss_blick()
-	var muendung := hbild.welt("muendung", _hand3d(false)) if hbild.gezeichnet().begins_with("schrot") else _hand3d(false)
+	var sv := ego._schuss_strahl(1, float(d["weite"]), 0.36)
+	var von: Vector3 = sv[0]
+	var blick: Vector3 = sv[1]
+	var muendung := hbild.welt("muendung", _hand3d(false)) if hbild.gezeichnet().begins_with("schrot") and not ego.schulter_an() else _hand3d(false)
+	if ego.schulter_an():
+		ego.schulter.aktion("schrot", 0.55)   # Einzelschuss mit Wucht: einmal ganz
 	var getroffen := 0
 	var streu := float(d["streuung"]) * (1.0 - spell_w("schrot", "streuung") / 100.0)   # Ziel-Ring
 	var brand := spell_w("schrot", "treffer_brand")
 	for i in kugeln:
 		var r := blick.rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * streu)).rotated(ego._rechts(), deg_to_rad(randf_range(-0.4, 0.4) * streu))
-		var e := _erster(float(d["weite"]), r)
+		var e := _erster(float(d["weite"]), r, von)
 		# Vorgabe Paul: „Schrotschüsse unsauber“ – je Kugel ein kurzer heller Leuchtsplitter, der im Fächer fliegt (fx.schuss
 		# wie bei der MP, Kopf weiß, Schweif warm bzw. Ringfarbe), statt starrer Linien von der Mündung bis ans Ziel
-		var ende := ego.hd.kamera.global_position + r * float(e[1])
+		var ende := von + r * float(e[1])
 		var start := muendung + (ende - muendung).normalized() * randf_range(0.0, 0.25)
 		if i < 16:   # beim Magazin-Dump nicht 64 Splitter
 			ego.fx.schuss(start, ende, Color("ffb070").lerp(ring_farbe(), 0.85) if ring() != "" else Color("ffb070"), e[0] != null and i % 2 == 0, Color("fff4e0"))
@@ -1366,10 +1405,14 @@ func _pistole() -> void:
 	var d := _w("schildpistole")
 	_takt_l = float(d["takt"])
 	var s := float(d["streuung"])
-	var r := ego._schuss_blick().rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * s)).rotated(ego._rechts(), deg_to_rad(randf_range(-1.0, 1.0) * s * 0.6))
 	var weite := float(d["weite"])
-	var e := _erster(weite, r)
-	var ende := ego.hd.kamera.global_position + r * float(e[1])
+	var sv := ego._schuss_strahl(1, weite, 0.36)
+	var von: Vector3 = sv[0]
+	var r := (sv[1] as Vector3).rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * s)).rotated(ego._rechts(), deg_to_rad(randf_range(-1.0, 1.0) * s * 0.6))
+	var e := _erster(weite, r, von)
+	var ende := von + r * float(e[1])
+	if ego.schulter_an():
+		ego.schulter.feuer("schild", 4)   # Pistole hinter dem Schild: Schildpose, je Schuss Rückstoß
 	ego.fx.schuss(_muendung3d(), ende, SCHILD_FARBE.lerp(ring_farbe(), 0.85) if ring() != "" else SCHILD_FARBE, e[0] != null or float(e[1]) < weite - 0.01, Color.WHITE)
 	var schaden := float(d["schaden"]) * _sf() * _schild_bonus()
 	var getroffen: Gegner = null
@@ -1499,7 +1542,10 @@ func _presse(g: Gegner, von: Vector2, weite: float) -> void:
 func _granate() -> void:
 	var d := _w("luftschlag")
 	_takt_l = float(d["takt"])
-	_schiesse_geschoss("granate", _muendung3d(), (ego._schuss_blick() + Vector3(0, 0.15, 0)).normalized() * float(d["tempo"]), 0.12, ring_farbe())
+	var blick: Vector3 = ego._schuss_strahl(1, 12.0, 0.12)[1]
+	_schiesse_geschoss("granate", _muendung3d(), (blick + Vector3(0, 0.15, 0)).normalized() * float(d["tempo"]), 0.12, ring_farbe())
+	if ego.schulter_an():
+		ego.schulter.aktion("schrot", 0.45)   # Granatwerfer: Einzelschuss mit Wucht
 	_rueck = 1.0
 	_blitz = 0.08
 	ego._kick += 0.05

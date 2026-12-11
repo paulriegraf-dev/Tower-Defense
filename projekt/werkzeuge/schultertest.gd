@@ -7,7 +7,9 @@ extends SceneTree
 ## Schulter und speichert; Brakks Bildsatz (brakk_tp) ist geladen. Der Schuss startet an der rechten Hand, trifft den
 ## Gegner unter dem Fadenkreuz und spielt „schuss“; der Ladestrahl hält „lade“ und trifft; die Treppe startet an der
 ## linken Hand („geste“); Tumble spielt „rolle“. Zurück auf Ego: gespeichert, Mündung wieder vor der Kamera. Helden
-## ohne Bildsatz: keine Schulter. Am Ende „TEST SCHULTER OK“ oder die Fehler. Mit eigenem APPDATA starten.
+## ohne Bildsatz: keine Schulter. Dauerfeuer: 10 Schüsse in Folge starten den Streifen höchstens zweimal. Danach Sonde 7
+## und Irrtürmer: Ego unverändert, [F9] auf die Schulter, Schuss von der Hand trifft, MP als ruhige Schleife, Schrot
+## einmal ganz, eine Salve des Irrtürmers = ein Animationsstart, Überladen spielt „ueberladen“. Am Ende „TEST SCHULTER OK“ oder die Fehler. Mit eigenem APPDATA starten.
 
 var spiel: Node
 var ego: EgoModus
@@ -19,6 +21,7 @@ var fehler: Array[String] = []
 var start_zelle := Vector2i.ZERO
 var g: Gegner = null
 var merk := {}
+var bild0 := 0
 
 
 func _initialize() -> void:
@@ -49,6 +52,14 @@ func sek() -> float:
 func weiter() -> void:
 	schritt += 1
 	t0 = Time.get_ticks_msec()
+	bild0 = Engine.get_process_frames()
+	merk.clear()
+
+
+## Bilder seit dem Schritt: Zielen braucht Bilder, nicht nur Zeit (beim ersten Lauf nach dem Import sind die Bilder
+## lang, die Kamera ist nach 0,4 s noch nicht hinter der Figur eingeschwungen und der Schuss ging daneben).
+func bilder() -> int:
+	return Engine.get_process_frames() - bild0
 
 
 func _process(_delta: float) -> bool:
@@ -121,7 +132,7 @@ func _ablauf() -> void:
 				ende()
 				return
 			pruefe(not ego.schulter_an(), "Brakk startet in der Ego-Sicht (Vorgabe)")
-			pruefe(not HeldSchulter.moeglich("sonde7") and not HeldSchulter.moeglich("irrtuermer"), "Sonde 7 und Irrtürmer ohne Rückansicht")
+			pruefe(HeldSchulter.moeglich("sonde7") and HeldSchulter.moeglich("irrtuermer") and not HeldSchulter.moeglich("nemo"), "Sonde 7 und Irrtürmer mit Rückansicht, Unbekannte ohne")
 			spiel.starte_welle(true)
 			_stelle()
 			weiter()
@@ -145,7 +156,7 @@ func _ablauf() -> void:
 			weiter()
 		2:
 			_ziele(g)
-			if sek() < 0.4:
+			if sek() < 0.4 or bilder() < 20:
 				return
 			var hand := ego.schulter.hand3d(1)
 			var vr := ego._schuss_strahl(1, EgoModus.SCHUSS_WEITE, 0.34)
@@ -157,7 +168,7 @@ func _ablauf() -> void:
 			ego._links_dran = true   # nächster Schuss rechts
 			ego._schiess()
 			pruefe(g.leben < vorher, "Schuss trifft den Gegner unter dem Fadenkreuz")
-			pruefe(ego.schulter._ziel_bis > 0.0 and ego.schulter._aktion == "", "Schuss nimmt die Zielhaltung ein")
+			pruefe(ego.schulter.feuert("schuss") and ego.schulter._aktion == "", "Schuss nimmt die Zielhaltung ein")
 			weiter()
 		3:
 			_ziele(g)
@@ -168,8 +179,20 @@ func _ablauf() -> void:
 				pruefe(ego.schulter.zielt() and ego.schulter._bild.frame == HeldSchulter.ZIEL_OBEN, "Zielhaltung: Waffen oben (Bild %d)" % ego.schulter._bild.frame)
 				ego._takt = 0.0
 				ego._schiess()
-				pruefe(ego.schulter.zielt() and ego.schulter._rueck > 0.0, "weiterer Schuss: nur Rückstoß in der Zielhaltung")
-				t0 = Time.get_ticks_msec()
+				pruefe(ego.schulter.zielt() and ego.schulter._rueck > 0.0 and ego.schulter._bild.frame == HeldSchulter.ZIEL_OBEN, "weiterer Schuss: nur Rückstoß in der Zielhaltung")
+				merk["n0"] = ego.schulter.neustarts
+				merk["schuesse"] = 0
+				return
+			if int(merk.get("schuesse", 10)) < 10:
+				ego._takt = 0.0
+				ego._gesperrt = [0.0, 0.0]
+				ego._hitze = [0.0, 0.0]
+				ego._schiess()
+				merk["schuesse"] = int(merk["schuesse"]) + 1
+				if int(merk["schuesse"]) == 10:
+					var n := ego.schulter.neustarts - int(merk["n0"])
+					pruefe(n <= 2 and ego.schulter.zielt(), "10 Schüsse in Folge: %d Neustarts des Streifens (höchstens 2)" % n)
+					t0 = Time.get_ticks_msec()
 				return
 			if not merk.has("senken"):
 				if sek() < 2.0:
@@ -234,4 +257,107 @@ func _ablauf() -> void:
 				return
 			var kam := ego.hd.kamera.global_position
 			pruefe(((ego._schuss_strahl(1, EgoModus.SCHUSS_WEITE, 0.34))[0] as Vector3).distance_to(kam) < 0.001, "Ego danach: Schuss wieder von der Kamera")
+			Profil.setze_einstellung("perspektive_sonde7", "ego")
+			ego.wechsle_anfuehrer("sonde7")
+			_stelle()
+			weiter()
+		9:
+			_ziele(g)
+			if sek() < 0.3 or bilder() < 10:
+				return
+			var k := ego.kit as EgoSonde
+			pruefe(k != null and not ego.schulter_an(), "Sonde 7 startet in der Ego-Sicht (Vorgabe)")
+			if k == null:
+				ende()
+				return
+			pruefe(k._muendung3d().distance_to(ego.hd.kamera.global_position) < 1.0, "Sonde 7 Ego: Mündung vor der Kamera wie vorher")
+			ego.schulter.umschalten()
+			var st: Dictionary = ego.schulter._streifen
+			pruefe(ego.schulter_an() and str(Profil.einstellung("perspektive_sonde7", "")) == "schulter", "Sonde 7: [F9] Schulter, gespeichert")
+			pruefe(st.has("mp_n") and st.has("schweben_nw") and st.has("schild_ne") and st.has("schub_n") and (st["mp_n"] as Texture2D).get_height() == 64, "Sonde 7: Bildsatz geladen (%d Streifen, Zelle 64)" % st.size())
+			weiter()
+		10:
+			_ziele(g)
+			var k := ego.kit as EgoSonde
+			if not merk.has("n0"):
+				if sek() < 0.4 or bilder() < 20:
+					return
+				pruefe(k._muendung3d().distance_to(ego.schulter.hand3d(1)) < 0.001 and k._hand3d(true).distance_to(ego.schulter.hand3d(0)) < 0.001, "Sonde 7 Schulter: MP aus der rechten, Laser aus der linken Hand")
+				var sv := ego._schuss_strahl(1, 9.0, 0.36)
+				var e := k._erster(9.0)
+				pruefe((sv[0] as Vector3).distance_to(ego.schulter.hand3d(1)) < 0.001 and e[0] == g, "Sonde 7 Schulter: Linie von der Hand trifft den Gegner unter dem Fadenkreuz")
+				merk["n0"] = ego.schulter.neustarts
+				merk["leben"] = g.leben
+				merk["schuesse"] = 0
+				return
+			if int(merk["schuesse"]) < 10:
+				k.mp_kugeln = 30
+				k._mp()
+				merk["schuesse"] = int(merk["schuesse"]) + 1
+				return
+			var n := ego.schulter.neustarts - int(merk["n0"])
+			pruefe(g.leben < float(merk["leben"]), "Sonde 7: MP trifft")
+			pruefe(n <= 2 and ego.schulter.feuert("mp"), "Sonde 7: MP-Dauerfeuer als ruhige Schleife (%d Neustarts)" % n)
+			k._schrot(4)
+			pruefe(ego.schulter.zeigt("schrot"), "Sonde 7: Schrot spielt „schrot“ einmal")
+			weiter()
+		11:
+			if sek() < 0.8:
+				return
+			var k := ego.kit as EgoSonde
+			pruefe(not ego.schulter.zeigt("schrot"), "Sonde 7: Schrot ist durchgelaufen")
+			ego.schulter.umschalten()
+			pruefe(not ego.schulter_an() and k._muendung3d().distance_to(ego.hd.kamera.global_position) < 1.0, "Sonde 7: zurück auf Ego, Mündung wieder vor der Kamera")
+			Profil.setze_einstellung("perspektive_sonde7", "ego")
+			Profil.setze_einstellung("perspektive_irrtuermer", "ego")
+			ego.wechsle_anfuehrer("irrtuermer")
+			_stelle()
+			weiter()
+		12:
+			_ziele(g)
+			if sek() < 0.3 or bilder() < 10:
+				return
+			var k := ego.kit as EgoIrrtuermer
+			pruefe(k != null and not ego.schulter_an(), "Irrtürmer startet in der Ego-Sicht (Vorgabe)")
+			if k == null:
+				ende()
+				return
+			pruefe(k._finger3d().distance_to(ego.hd.kamera.global_position) < 1.0, "Irrtürmer Ego: Finger vor der Kamera wie vorher")
+			ego.schulter.umschalten()
+			var st: Dictionary = ego.schulter._streifen
+			pruefe(ego.schulter_an() and st.has("hack_n") and st.has("ueberladen_ne") and st.has("geste_nw") and (st["schuss_n"] as Texture2D).get_height() == 88, "Irrtürmer: [F9] Schulter, Bildsatz geladen (Zelle 88)")
+			weiter()
+		13:
+			_ziele(g)
+			var k := ego.kit as EgoIrrtuermer
+			if not merk.has("n0"):
+				if sek() < 0.4 or bilder() < 20:
+					return
+				pruefe(k._finger3d().distance_to(ego.schulter.hand3d(1)) < 0.001 and k.licht_hand3d(Vector3.ZERO).distance_to(ego.schulter.hand3d(0)) < 0.001, "Irrtürmer Schulter: Bolzen aus der rechten, Licht aus der linken Hand")
+				merk["n0"] = ego.schulter.neustarts
+				merk["leben"] = g.leben
+				merk["schuesse"] = 0
+				return
+			if int(merk["schuesse"]) < 3:
+				k.schuss()
+				merk["schuesse"] = int(merk["schuesse"]) + 1
+				if int(merk["schuesse"]) == 3:
+					var n := ego.schulter.neustarts - int(merk["n0"])
+					pruefe(n == 1 and ego.schulter.feuert("schuss"), "Irrtürmer: eine Salve = ein Animationsstart (%d)" % n)
+					t0 = Time.get_ticks_msec()
+				return
+			if sek() < 1.2:
+				return
+			pruefe(g.leben < float(merk["leben"]), "Irrtürmer: Prellbolzen von der Hand trifft")
+			k._ueberladen_rest = 0.0
+			k._ueberladen()
+			pruefe(ego.schulter.zeigt("ueberladen"), "Überladen spielt „ueberladen“")
+			weiter()
+		14:
+			if sek() < 0.3:
+				return
+			var k := ego.kit as EgoIrrtuermer
+			ego.schulter.umschalten()
+			pruefe(not ego.schulter_an() and k._finger3d().distance_to(ego.hd.kamera.global_position) < 1.0, "Irrtürmer: zurück auf Ego, Finger wieder vor der Kamera")
+			Profil.setze_einstellung("perspektive_irrtuermer", "ego")
 			ende()

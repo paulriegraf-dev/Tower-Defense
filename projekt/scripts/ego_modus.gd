@@ -476,6 +476,9 @@ func _input(event: InputEvent) -> void:
 			schulter.umschalten()   # Perspektive umschalten (gespeichert je Held)
 			get_viewport().set_input_as_handled()
 			return
+		if event.pressed and kc == KEY_ESCAPE and kit is EgoPaul and (kit as EgoPaul).esc():
+			get_viewport().set_input_as_handled()   # Pauls Zielmodus [R] abbrechen
+			return
 		if event.pressed and ringwerk._feld_zielt and kc == KEY_ESCAPE:
 			ringwerk._feld_abbrechen()   # Ringfeld nicht setzen
 			get_viewport().set_input_as_handled()
@@ -2146,7 +2149,7 @@ func _ring_farbe(ring: String) -> Color:
 ## Ist eine Tafel offen (Übersicht, Pause, Terminal, Fabrikmenü)? Dann zeichnet die Ego-Sicht nichts darüber.
 ## Third-Person-Probe läuft (Paul im Bild, keine Ego-Waffen).
 func schulter_an() -> bool:
-	return schulter != null and schulter.an
+	return schulter != null and schulter.an and not schulter.ausgesetzt()
 
 
 func _hud_aus() -> bool:

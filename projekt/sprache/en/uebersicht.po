@@ -2243,9 +2243,6 @@ msgstr "Two reels show the element: +%d chips, the spell is %d%% stronger."
 msgid "Ab Stufe %d wirkt ein Jackpot dreimal, ab Stufe %d viermal. Steht eine Silhouette, wirken die Wiederholungen an ihr."
 msgstr "From Tier %d a jackpot casts three times, from Tier %d four times. Repeats go off at the silhouette if one stands."
 
-msgid "[R] mit drei Slots: Paul hebt den Koffer, der Zauber wirkt am Fadenkreuz. Jede der zehn Kombinationen hat ihren eigenen Zauber."
-msgstr "[R] with three slots: Paul lifts the case, the spell hits the crosshair. Each of the ten combos has its own spell."
-
 msgid "Echo"
 msgstr "Echo"
 
@@ -2266,12 +2263,6 @@ msgstr "Enemies crossing the band between Paul and silhouette take %s damage eve
 
 msgid "Münzwurf und Dash lösen weder Relais noch Echo aus."
 msgstr "Coin Toss and Dash trigger neither Relay nor Echo."
-
-msgid "Mischzauber"
-msgstr "Combos"
-
-msgid "zwei plus eins"
-msgstr "two plus one"
 
 msgid "QQX Falschgeld"
 msgstr "QQX Fake Cash"
@@ -2335,3 +2326,20 @@ msgstr "Blink through it and a copy appears at the new silhouette, same directio
 
 msgid "Nur für Bombe und Falschgeld, nicht für Münzen, Inflation oder den Ringregen. Am Fadenkreuz steht dann „Kontakt“."
 msgstr "Only for bomb and Fake Cash, not for coins, Inflation or Ring Rain. The crosshair then shows Contact."
+
+# ------------------------------------------------------------------ Paul: Elemente und Kombinationen
+
+msgid "[R] mit drei Slots öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick (oder [R]) zaubert dort, Rechtsklick oder Esc bricht ab – ohne Abklingzeit. Jede der zehn Kombinationen hat ihren eigenen Zauber."
+msgstr "[R] with three slots starts aiming: only now does the preview on the ground show where the spell lands. Left click (or [R]) casts there, right click or Esc cancels – no cooldown. Each of the ten combinations has its own spell."
+
+msgid "Element · füllt einen Slot"
+msgstr "Element · fills a slot"
+
+msgid "Rein"
+msgstr "Pure"
+
+msgid "Dreimal %s: %s."
+msgstr "Three times %s: %s."
+
+msgid "Kombinationen"
+msgstr "Combinations"
