@@ -488,8 +488,11 @@ msgstr "Keys and mouse at a glance."
 msgid "Testmodus: ein Boss, direkt im Kampfplatz"
 msgstr "Test mode: a boss in the battleground"
 
-msgid "Tippen zum Weiterspielen"
-msgstr "Tap to keep playing"
+msgid "TIPPEN ZUM WEITERSPIELEN"
+msgstr "TAP TO KEEP PLAYING"
+
+msgid "KLICKEN ZUM WEITERSPIELEN"
+msgstr "CLICK TO KEEP PLAYING"
 
 msgid "Tritt gegen den Angriff eines anderen Spielers an"
 msgstr "Face another player's attack"

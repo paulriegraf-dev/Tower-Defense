@@ -851,16 +851,6 @@ const SPERR_TAFEL := {
 }
 const TAFEL_RECHT := Rect2(150, 105, 340, 150)
 const TAFEL_KNOPF := Rect2(260, 225, 120, 20)
-## Silhouette einer Verteidigung für die Phantom-Tafel ('#' Erdwall, 'T' Turm, 'F' Fabrik).
-const PHANTOM_BAU := [
-	"..##....##",
-	"..#T.##.#.",
-	"..##..#.#.",
-	"F.....#T#.",   # sprache: fest (Bauplan)
-	"..##..###.",
-	"..#T......",
-	"..##.F..##",
-]
 var _tafel := ""
 var _tafel_ab := 0.0
 
@@ -908,17 +898,7 @@ func _male_tafel(ci: Control) -> void:
 		if p != null:
 			ci.draw_texture_rect(p, bild, false, grau)
 	else:
-		var px := 8.0
-		var o := bild.position + (bild.size - Vector2(PHANTOM_BAU[0].length(), PHANTOM_BAU.size()) * px) / 2.0
-		var geist := Color(0.62, 0.86, 1.0)
-		for y in PHANTOM_BAU.size():
-			for x in (PHANTOM_BAU[y] as String).length():
-				var c: String = PHANTOM_BAU[y][x]
-				if c == ".":
-					continue
-				var zr := Rect2(o + Vector2(x, y) * px, Vector2(px - 1.0, px - 1.0))
-				ci.draw_rect(zr, Color(geist, 0.22 if c == "#" else 0.45))
-				ci.draw_rect(zr, Color(geist, 0.6), false, 1.0)
+		_phantom_bild(ci, bild)
 	var sy := bild.position.y + 1.0
 	while sy < bild.end.y:   # Abtastzeilen über dem Bild: es ist eine Übertragung
 		ci.draw_rect(Rect2(bild.position.x, sy, bild.size.x, 1.0), Color(0.04, 0.02, 0.1, 0.22))
@@ -949,6 +929,48 @@ func _male_tafel(ci: Control) -> void:
 	Stil.holo = true
 	Stil.schreibe_mittig(ci, k.get_center() + Vector2(0, 1), tr("Verstanden"), Stil.NORMAL, Color.WHITE if an else HOLO_TEXT)
 	Stil.holo = false
+
+
+## 11.12. (Paul: „Phantom-Sperre auf den aktuellen Grafikstand“): statt der Kästchen-Silhouette eine Verteidigung aus
+## den echten Spielbildern – Fabrik und zwei MG-Nester auf einem Holo-Raster – als Phantom: geisterhaft cyan, leicht
+## flackernd, mit einem lila Nachbild, das hinter dem Bild herzieht.
+func _phantom_bild(ci: Control, bild: Rect2) -> void:
+	var geist := Color(0.55, 0.92, 1.0)
+	var flackern := 0.86 + 0.14 * sin(_echt * 7.0) * sin(_echt * 2.3)
+	var boden := bild.end.y - 12.0
+	# Holo-Raster als Boden (perspektivisch: Linien laufen zur Mitte hin zusammen)
+	for i in 4:
+		var y := boden + i * 3.0 + float(i * i)
+		if y >= bild.end.y - 1.0:
+			break
+		ci.draw_rect(Rect2(bild.position.x + 2.0, y, bild.size.x - 4.0, 1.0), Color(geist, 0.16 - i * 0.03))
+	for i in 7:
+		var x0 := bild.position.x + 8.0 + i * 12.0
+		var mitte := bild.get_center().x
+		ci.draw_line(Vector2(x0, bild.end.y - 2.0), Vector2(lerpf(x0, mitte, 0.35), boden), Color(geist, 0.1), 1.0)
+	# zwei MG-Nester weiter hinten (halbe Größe), vorn die Fabrik (ganze Größe, 1 Bildpunkt = 1 UI-Pixel)
+	var nest := _bild(Werte.NEU + "tuerme/mg_nest.png")
+	var fabrik := _bild(Werte.NEU + "gebaeude/fabrik_grund.png")
+	var teile: Array = []   # [Textur, Ziel]
+	if nest != null:
+		for x: float in [bild.position.x + 2.0, bild.end.x - 34.0]:
+			teile.append([nest, Rect2(x, boden - 34.0, 32.0, 32.0)])
+	if fabrik != null:
+		teile.append([fabrik, Rect2(roundf(bild.get_center().x - 32.0), boden - 58.0, 64.0, 64.0)])
+	var nachbild := Vector2(roundf(2.0 + sin(_echt * 1.7) * 1.5), -1.0)
+	for t: Array in teile:   # lila Nachbild
+		ci.draw_texture_rect(t[0], Rect2((t[1] as Rect2).position + nachbild, (t[1] as Rect2).size), false, Color(1.0, 0.45, 0.95, 0.22))
+	for t: Array in teile:   # cyaner Schein rundum (das Phantom leuchtet)
+		for d: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			ci.draw_texture_rect(t[0], Rect2((t[1] as Rect2).position + d, (t[1] as Rect2).size), false, Color(geist * 1.4, 0.2 * flackern))
+	for t: Array in teile:   # das Phantom selbst
+		ci.draw_texture_rect(t[0], t[1], false, Color(geist, 0.72 * flackern))
+	# kurzer Aussetzer: alle ~3 s verrutscht ein schmaler Streifen
+	var takt := fmod(_echt, 3.1)
+	if takt < 0.12:
+		var sy := bild.position.y + 20.0 + fmod(floorf(_echt / 3.1) * 23.0, bild.size.y - 40.0)
+		ci.draw_rect(Rect2(bild.position.x, sy, bild.size.x, 3.0), Color(geist, 0.28))
+		ci.draw_rect(Rect2(bild.position.x + 4.0, sy + 3.0, bild.size.x - 8.0, 1.0), Color(1.0, 0.45, 0.95, 0.3))
 
 
 func _rogue_gesperrt() -> void:
@@ -1054,7 +1076,7 @@ func _ready() -> void:
 ## abbrachen; ab 2 geht es normal ins Startmenü. Läuft die Partie länger, löscht ein Zeitgeber den Zähler.
 const AUTO_DATEI := "user://auto_fortsetzen.json"
 const AUTO_HALTEN := 60.0
-const AUTO_KNOPF := Rect2(255, 300, 130, 22)
+const AUTO_KNOPF := Rect2(256, 314, 128, 20)
 var _auto := 0                    # Runde, die gleich fortgesetzt wird (0 = nein)
 var _auto_modus := ""
 
@@ -1090,17 +1112,34 @@ func _auto_abbrechen() -> void:
 	_frage_namen_beim_ersten_mal()
 
 
+## 11.12. (Paul: „auf den aktuellen Stil bringen“): wie Ladebild und Web-Ladeseite – lila Grund mit Abtastzeilen, die
+## Marke hoch (Siegel voll), die Holo-Linie pulsiert; darunter Titel in Brakk Holo, Runde und Modus als kupferne Pille,
+## die Aufforderung pulsierend und „Zum Hauptmenü“ als Holo-Knopf. Ein Tipp setzt fort; das Ladebild danach sieht gleich
+## aus und füllt das Siegel.
 func _male_auto(ci: Control) -> void:
-	ci.draw_rect(Rect2(0, 0, 640, 360), Color("0b0e14"))
-	var hg := _bild("res://assets/neu/menue/kaserne.png")
-	if hg != null:
-		ci.draw_texture_rect(hg, Rect2(0, 0, 640, 360), false, Color(1, 1, 1, 0.35))
-	Stil.schreibe_mittig(ci, Vector2(320, 140), tr("Partie wird fortgesetzt"), 24, Stil.TEXT)
-	Stil.schreibe_mittig(ci, Vector2(320, 172), (tr("Runde %d") % _auto) + (" · " + _auto_modus if _auto_modus != "" else ""), Stil.GROSS, Color("e8b77a"))
-	var puls := 0.55 + 0.45 * sin(_zeit * 3.0)
-	Stil.schreibe_mittig(ci, Vector2(320, 230), tr("Tippen zum Weiterspielen"), Stil.GROSS, Color(1, 1, 1, puls))
-	Stil.platte(ci, AUTO_KNOPF, 2.0)
-	Stil.schreibe_mittig(ci, AUTO_KNOPF.get_center(), tr("Zum Hauptmenü"), Stil.KLEIN, Stil.TEXT)
+	ci.draw_rect(Rect2(0, 0, 640, 360), Marke.GRUND)
+	Marke.abtastzeilen(ci, Rect2(0, 0, 640, 360), 1.0)
+	Marke.hoch(ci, 1.0, 1.0, _echt)
+	Marke.linie(ci, 1.0, 1.0, _echt, true)
+	var mx := 320.0
+	var titel := tr("Partie wird fortgesetzt").to_upper()
+	var tw := Stil.titel_breite(titel, Stil.GROSS)
+	Stil.titel(ci, Vector2(roundf(mx - tw / 2.0), 252.0), titel, Stil.GROSS, Color.WHITE)
+	var info := (tr("Runde %d") % _auto) + (" · " + _auto_modus if _auto_modus != "" else "")
+	var pw := Stil.breite(info, Stil.KLEIN) + 24.0
+	var pille := Rect2(roundf(mx - pw / 2.0), 266.0, roundf(pw), 16.0)
+	Stil.holo_pille(ci, pille, KUPFER_HELL)
+	Stil.schreibe_mittig(ci, pille.get_center() + Vector2(0, 1), info, Stil.KLEIN, KUPFER_HELL.lightened(0.2))
+	var puls := 0.6 + 0.4 * (0.5 + 0.5 * sin(_echt * 3.2))
+	var auf := (tr("TIPPEN ZUM WEITERSPIELEN") if Touch.ohne_maus() else tr("KLICKEN ZUM WEITERSPIELEN"))
+	var aw := Stil.titel_breite(auf, Stil.NORMAL)
+	Stil.titel(ci, Vector2(roundf(mx - aw / 2.0), 296.0), auf, Stil.NORMAL, Color(HOLO_TEXT, puls))
+	var an := AUTO_KNOPF.has_point(_maus)
+	Stil.holo_feld(ci, AUTO_KNOPF, an)
+	Stil.holo_doppelkante(ci, AUTO_KNOPF, HOLO_TEXT, 0.9 if an else 0.5)
+	Stil.holo = true
+	Stil.schreibe_mittig(ci, AUTO_KNOPF.get_center() + Vector2(0, 1), tr("Zum Hauptmenü"), Stil.NORMAL, Color.WHITE if an else HOLO_TEXT)
+	Stil.holo = false
 
 
 ## Zwischenstand laden – main.gd setzt ihn beim Neuaufbau der Szene hin.
@@ -2129,7 +2168,7 @@ func _buehne_weiter(delta: float) -> void:
 			_buehne._weiter(_buehne_zeit)
 		_buehne_zeit = 0.0
 	_buehne.set_process(false)
-	get_viewport().disable_3d = _welt.visible
+	get_viewport().disable_3d = _welt.visible and not get_viewport().get_meta("hd_vorwaermen", false)   # 11.12.: HD-Ansicht wärmt Shader vor
 	var soll := Vector2i((Vector2(get_window().size) * (0.5 if _buehne.einfach else 1.0)).round())
 	if soll.x > 0 and soll.y > 0 and _buehne_vp.size != soll:
 		_buehne_vp.size = soll

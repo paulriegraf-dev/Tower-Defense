@@ -1576,7 +1576,10 @@ const ANFUEHRER_SYMBOL := {"irrtuermer": "turm", "sonde7": "stellung", "paul": "
 ## brakk_frei.png = portraet_brakk.png ohne den dunklen Hintergrund.
 func _anfuehrer_bild(a: Dictionary) -> Dictionary:
 	if str(a["id"]) in ["brakk", "irrtuermer", "sonde7", "paul"]:
-		return _einzel(str(a["portraet"]), Vector2(48, 48))   # neue Porträts (48 px); 8.12.: Brakk neu im selben Stil (vorher brakk_frei.png)
+		# neue Porträts (48 px); 8.12.: Brakk neu im selben Stil (vorher brakk_frei.png). 11.12. (Paul): Zelle = Bildgröße –
+		# Pauls Porträt ist 32 px, eine feste 48er-Zelle zog seine unterste Zeile (Oberkörper) und den Rand lang.
+		var tex := _lade(str(a["portraet"]))
+		return _einzel(str(a["portraet"]), Vector2(tex.get_size()) if tex != null else Vector2(48, 48))
 	return {"symbol": str(ANFUEHRER_SYMBOL[str(a["id"])]), "farbe": a["farbe"]}
 
 func _anfuehrer_karten() -> Array:

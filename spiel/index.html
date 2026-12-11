@@ -88,7 +88,7 @@ body { color: white; background-color: #000; overflow: hidden; touch-action: non
 </div>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21240992,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21243472,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 /*MARKE-TIPPS*/
@@ -118,7 +118,9 @@ const TIPPS = ["[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild loh
 		stil.textContent = '@keyframes tipp { 0% { opacity: 0; } ' + a + '% { opacity: 1; } ' + b + '% { opacity: 1; } '
 			+ c + '% { opacity: 0; } 100% { opacity: 0; } }';
 		document.head.appendChild(stil);
-		const start = Math.floor(Math.random() * n);
+		// 11.12. (Paul): am PC im Fenster beginnt es mit dem Vollbild-Tipp (der erste der Liste), sonst zufällig
+		const fenster = matchMedia('(pointer: fine)').matches && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+		const start = fenster ? 0 : Math.floor(Math.random() * n);
 		for (let i = 0; i < n; i++) {
 			const s = document.createElement('span');
 			s.className = 'zeile';

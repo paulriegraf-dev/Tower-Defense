@@ -155,6 +155,8 @@ func einrichten(p_spiel: Node) -> void:
 
 
 func _exit_tree() -> void:
+	if _warm_bilder > 0 and get_viewport() != null:
+		get_viewport().set_meta("hd_vorwaermen", false)
 	if karte != null:
 		karte.waben_raum = false   # ohne HD-Ansicht wieder die 2D-Kuppel
 	if is_instance_valid(_vignette_ebene):
@@ -1230,7 +1232,13 @@ func _vorwaermen() -> void:
 	# Shader für Flammenteppich und Plasmagel (bodenfeuer.gd), fast durchsichtig
 	spiel.effekte.brand(karte.mitte(z), 8.0, 0.05)
 	spiel.effekte.gel(karte.mitte(z), 8.0, 0.05)
-	_warm_bilder = 4
+	_warm_bilder = 6
+	# 11.12. (Paul: „die erste Fabrik hängt im Browser“): Das Startmenü schaltet das 3D-Zeichnen ab (disable_3d),
+	# solange es offen ist – dann wurde hier gar nichts gezeichnet, und der Browser übersetzte die beleuchteten
+	# Mauer-/Fabrik-Shader erst beim ersten Bau (Hänger ~0,5 s, im Browser sind Shader teuer). Für die Bilder des
+	# Vorwärmens bleibt 3D an; das Menü liegt deckend darüber (startmenue.gd fragt die Marke ab).
+	get_viewport().set_meta("hd_vorwaermen", true)
+	get_viewport().disable_3d = false
 	set_process_internal(true)
 
 
@@ -1238,6 +1246,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_INTERNAL_PROCESS and _warm_bilder > 0:
 		_warm_bilder -= 1
 		if _warm_bilder == 0:
+			get_viewport().set_meta("hd_vorwaermen", false)
 			for n: Node in _warm:
 				if is_instance_valid(n):
 					n.queue_free()

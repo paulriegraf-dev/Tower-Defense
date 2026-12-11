@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Grundlagen zuerst – Vollbild, Einstellungen, Tutorial, Freischaltungen. Ladebild und Titelbild ziehen sie
 ## bevorzugt (GRUNDLAGEN_ANTEIL), damit Neue sie früh sehen.
+## Der Vollbild-Tipp bleibt der erste: Die Web-Ladeseite beginnt am PC im Fenster mit ihm (web/shell.html), das Ladebild
+## erkennt ihn am Anfang „[F11]“ (11.12.).
 const GRUNDLAGEN := [
 	"[F11] schaltet Vollbild. Im Fenster wird es eng – Vollbild lohnt sich.",
 	"Einstellungen im Hauptmenü: Vollbild, Lautstärke, Steuerung, Sprache.",
