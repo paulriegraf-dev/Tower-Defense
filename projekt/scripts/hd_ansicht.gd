@@ -285,19 +285,25 @@ var _decke_offen := false
 var _schicht_ms := 0
 
 
-## Ego-/Schulter-Sicht: gesammelte Änderungen höchstens EGO_SCHICHT_HZ-mal je Sekunde zeichnen.
+## Ego-/Schulter-Sicht: gesammelte Änderungen höchstens EGO_SCHICHT_HZ-mal je Sekunde zeichnen – Boden und Decke
+## abwechselnd, nie beide im selben Bild (sonst wechseln leichte und schwere Bilder, das ruckelt bei 120/144 Hz).
+var _decke_dran := false
+
 func _schichten_takt() -> void:
 	var jetzt := Time.get_ticks_msec()
-	if jetzt - _schicht_ms < int(1000.0 / EGO_SCHICHT_HZ):
+	if jetzt - _schicht_ms < int(500.0 / EGO_SCHICHT_HZ):
 		return
-	if _boden_offen:
-		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	if _decke_offen:
+	var decke := _decke_offen and (_decke_dran or not _boden_offen)
+	if decke:
 		_decke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	if _boden_offen or _decke_offen:
-		_schicht_ms = jetzt
-	_boden_offen = false
-	_decke_offen = false
+		_decke_offen = false
+	elif _boden_offen:
+		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_boden_offen = false
+	else:
+		return
+	_decke_dran = not decke
+	_schicht_ms = jetzt
 
 
 func _setze_schicht(n: Node, schicht: int) -> void:
