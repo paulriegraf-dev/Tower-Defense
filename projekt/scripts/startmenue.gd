@@ -330,7 +330,7 @@ func _baue() -> void:
 			_eintraege = [
 				[tr("Los geht's"), _los, tr("Verteidige das HQ. 20 Runden.") + (" " + tr("Mit Tutorial.") if _tutorial else (" " + tr("Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome.") if _elitewellen else "")), LICHT],
 				# Elitewellen als Beta-Test zum Zuschalten (technisch die Herausforderung „elitewellen“)
-				[tr("Elitewellen (Beta)") + ": " + (tr("an") if _elitewellen else tr("aus")), _elitewellen_umschalten, tr("Beta-Test: zwei Akte ab Runde 7 mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."), Stil.TEXT],
+				[tr("Elitewellen (Beta)") + ": " + (tr("an") if _elitewellen else tr("aus")), _elitewellen_umschalten, tr("Beta-Test: zwei Akte ab Runde 11 mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."), Stil.TEXT],
 				["Zurück", _zeige.bind("haupt"), "", Stil.TEXT_BLASS],   # sprache: fest (Kennung)
 			]
 			if Profil.phantom_frei():   # vor dem ersten Sieg steht das Tutorial im Hauptmenü

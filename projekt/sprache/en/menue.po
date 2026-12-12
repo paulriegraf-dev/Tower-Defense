@@ -95,8 +95,8 @@ msgstr "Best"
 msgid "Bestätigen"
 msgstr "Confirm"
 
-msgid "Beta-Test: zwei Akte ab Runde 7 mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."
-msgstr "Beta test: two acts from round 7, each with one elite enemy type, extra squads and an act boss. If it gets through, you lose. No leaderboard or phantoms."
+msgid "Beta-Test: zwei Akte ab Runde 11 mit je einer Elite-Gegnerart, Zusatztrupps und einem Boss am Aktende – kommt er durch, ist die Partie verloren. Zählt nicht für Rangliste und Phantome."
+msgstr "Beta test: two acts from round 11, each with one elite enemy type, extra squads and an act boss. If it gets through, you lose. No leaderboard or phantoms."
 
 msgid "Bild %d/%d"
 msgstr "Pic %d/%d"

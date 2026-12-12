@@ -1,7 +1,7 @@
 class_name EliteWellen
 extends Node
 ## Elitewellen – wählbar als Herausforderung „elitewellen“ (Werte.HERAUSFORDERUNGEN).
-## Zwei Akte (R7–10, 11–14; 12.12. Akt 1 gestrichen) mit je einer Elite-Gegnerart, gezogen Akt für Akt aus Pools (Werte.ELITE_POOLS),
+## Zwei Akte (R11–14, 15–18; 12.12. die frühen Akte gestrichen) mit je einer Elite-Gegnerart, gezogen Akt für Akt aus Pools (Werte.ELITE_POOLS),
 ## kein Typ zweimal. Die feste Welle v2 bleibt die Grundlage, der Akt legt sich darüber:
 ##   1. alle Gegner des Akt-Typs bekommen das Special (Runden 1–3 immer; in der Boss-Runde, bis der Boss fällt),
 ##   2. Zusatztrupps des Typs obendrauf (Form V1–V3 je Akt-Runde, mit normaler Beute),

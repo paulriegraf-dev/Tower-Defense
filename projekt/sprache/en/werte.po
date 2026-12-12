@@ -2364,8 +2364,8 @@ msgstr "Many squads, long lanes"
 msgid "viele Türme dicht beisammen"
 msgstr "many towers close together"
 
-msgid "Zwei Akte ab Runde 7 mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."
-msgstr "Two acts from round 7, each with one elite enemy type: reinforced troops, extra squads and a boss at each act's end. If a boss gets through, you lose."
+msgid "Zwei Akte ab Runde 11 mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."
+msgstr "Two acts from round 11, each with one elite enemy type: reinforced troops, extra squads and a boss at each act's end. If a boss gets through, you lose."
 
 msgid "Vier Fahnentrupps in Folge."
 msgstr "Four flag squads in a row."
