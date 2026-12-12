@@ -572,4 +572,5 @@ func _laserhund() -> void:
 						tot += 1
 				pruefe(tot > 0, "Laser tötet Hunde (%d von %d)" % [tot, _hunde.size()])
 				pruefe(_laengstes < 2000, "kein Einfrieren (längstes Bild %d ms)" % _laengstes)
+				print("ShaderHalter: %d Merkmal-Kombinationen gehalten" % ShaderHalter.anzahl())
 				ende()

@@ -336,11 +336,16 @@ func strahl(a: Vector3, b: Vector3, farbe: Color, breite: float = 0.045, dauer: 
 ## der dicht vor der Kamera begann und als flacher Keil in Ringfarbe im Bild stand.
 func seil() -> MeshInstance3D:
 	var q := _quad(null, Color.WHITE, Vector2(1, 1), false)
+	if _seil_shader == null:
+		_seil_shader = Shader.new()   # einmal je Sitzung – ein neuer Shader je Anker wurde im Browser jedes Mal neu übersetzt
+		_seil_shader.code = SEIL_CODE
 	var s := ShaderMaterial.new()
-	s.shader = Shader.new()
-	s.shader.code = SEIL_CODE
+	s.shader = _seil_shader
 	q.material_override = s
 	return q
+
+
+static var _seil_shader: Shader
 
 
 func seil_setze(q: MeshInstance3D, a: Vector3, b: Vector3, farbe: Color, t: float) -> void:

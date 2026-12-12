@@ -169,6 +169,8 @@ func _ready() -> void:
 	Werte.bau_wie_brakk = brakk_modus   # statisch – sonst gölte es aus der vorigen Partie weiter
 	Ton.knoepfe(get_tree())   # Klick, Überfahren und „gesperrt“ für alle Knöpfe
 	Leistung.pruefe(get_tree())   # nur mit dem Entwicklercode
+	if not get_tree().node_added.is_connected(ShaderHalter.neu) and OS.get_environment("TD_OHNE_HALTER") == "":
+		get_tree().node_added.connect(ShaderHalter.neu)   # Shader kurzlebiger Effekte nicht freigeben (Browser-Hänger je Schuss)
 	if WebMess.pruefe(get_tree()):   # Browser-Messung (?mess=brakktut): gleich ins Brakk-Tutorial
 		naechster_start = "brakk"
 		Werte.setze_anfuehrer("brakk")
