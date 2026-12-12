@@ -82,7 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
-- Browser: auf großen Bildschirmen ohne Glühen, damit der Brakk-Modus flüssig bleibt; bei Ruckeln schaltet das Spiel früher auf „Leistung sparen“
+- Browser: Ego- und Schulter-Sicht zeichnen das Spielfeld darunter nur noch 30-mal je Sekunde neu (weniger Last); auf großen Bildschirmen ohne Glühen, damit der Brakk-Modus flüssig bleibt; bei Ruckeln schaltet das Spiel früher auf „Leistung sparen“
 - Elitewellen: nur noch zwei Akte ab Runde 11 (Boss in Runde 14 und 18) – erst die Basis, dann die Eliten; Sonde 7: Laser lässt das Spiel nicht mehr hängen
 - Paul: Zauber kosten keine Jetons mehr; Jetons füttern einen Gacha-Automaten an der Basis mit acht Tränken bis zum Ende der nächsten Welle
 - Sonde 7 und Irrtürmer auch über die Schulter spielbar, ruhigere Schussanimationen; Paul: R zielt erst, Symbole, Spielautomat mit Zaubersymbolen, eigene Kapitel im Übungsgelände

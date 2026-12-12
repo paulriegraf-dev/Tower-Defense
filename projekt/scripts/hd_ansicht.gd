@@ -264,10 +264,40 @@ func _beobachte(n: CanvasItem) -> void:
 func _schicht_neu(n: CanvasItem) -> void:
 	if _boden_vp == null or get_viewport() == null or get_viewport().disable_3d or WebMess.vp_aus:
 		return
+	if ego != null:
+		# 12.12. (Browser-Messung): In der Ego-/Schulter-Sicht zeichnen Pfeile, Puls, Schatten und Brakk die beiden
+		# Schichten jedes Bild neu – das ganze Spielfeld (1792×896) zweimal je Bild, zwei Drittel aller Zeichenobjekte.
+		# Aus Augenhöhe reicht EGO_SCHICHT_HZ; das Neuzeichnen wird gesammelt und in _schichten_takt ausgelöst.
+		if n.visibility_layer & SCHICHT_KARTE:
+			_boden_offen = true
+		if n.visibility_layer & SCHICHT_DECKE:
+			_decke_offen = true
+		return
 	if n.visibility_layer & SCHICHT_KARTE:
 		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if n.visibility_layer & SCHICHT_DECKE:
 		_decke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+const EGO_SCHICHT_HZ := 30.0
+var _boden_offen := false
+var _decke_offen := false
+var _schicht_ms := 0
+
+
+## Ego-/Schulter-Sicht: gesammelte Änderungen höchstens EGO_SCHICHT_HZ-mal je Sekunde zeichnen.
+func _schichten_takt() -> void:
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - _schicht_ms < int(1000.0 / EGO_SCHICHT_HZ):
+		return
+	if _boden_offen:
+		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if _decke_offen:
+		_decke_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if _boden_offen or _decke_offen:
+		_schicht_ms = jetzt
+	_boden_offen = false
+	_decke_offen = false
 
 
 func _setze_schicht(n: Node, schicht: int) -> void:
@@ -315,6 +345,12 @@ func _process(delta: float) -> void:
 			_decke_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		elif WebMess.vp_aus:
 			pass
+		elif ego != null:
+			if _vp_netz <= 0.0:
+				_vp_netz = 0.25
+				_boden_offen = true
+				_decke_offen = true
+			_schichten_takt()
 		elif laeuft or _vp_netz <= 0.0:
 			_vp_netz = 0.25
 			_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
