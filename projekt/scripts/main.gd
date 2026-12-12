@@ -169,6 +169,10 @@ func _ready() -> void:
 	Werte.bau_wie_brakk = brakk_modus   # statisch – sonst gölte es aus der vorigen Partie weiter
 	Ton.knoepfe(get_tree())   # Klick, Überfahren und „gesperrt“ für alle Knöpfe
 	Leistung.pruefe(get_tree())   # nur mit dem Entwicklercode
+	if WebMess.pruefe(get_tree()):   # Browser-Messung (?mess=brakktut): gleich ins Brakk-Tutorial
+		naechster_start = "brakk"
+		Werte.setze_anfuehrer("brakk")
+		BrakkTutorial.direkt = true
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
 	Gegner._einschuss.clear()   # 9a: statisch – sonst zählen Treffer der vorigen Partie in dieser mit
 	Profil.uhr_neu()   # Spielzeit dieser Partie

@@ -131,7 +131,7 @@ func einrichten(p_spiel: Node) -> void:
 	umwelt.environment = env
 	add_child(umwelt)
 	_umgebung = env
-	sparen = sparen or OS.get_environment("TD_SPAREN") != ""
+	sparen = sparen or OS.get_environment("TD_SPAREN") != "" or _web_gross()
 	if sparen:
 		env.glow_enabled = false
 	_vignette()
@@ -207,11 +207,24 @@ func _flaeche(groesse: Vector2, mat: Material) -> MeshInstance3D:
 
 var _vp_netz := 0.0
 
-## „Leistung sparen“ – nur im Browser. Braucht ein Bild 3 s lang im Schnitt über 25 ms, gehen Glühen und
-## Tilt-Shift (liest jedes Bild das ganze Bild zurück) aus und bleiben es bis zum Neuladen der Seite; die Ränder bleiben
-## dunkel wie am Handy. Am PC außerhalb des Browsers ändert sich nie etwas. Zum Ansehen: TD_SPAREN=1.
-const SPAREN_MS := 25.0
-const SPAREN_SEK := 3.0
+## „Leistung sparen“ – nur im Browser. Braucht ein Bild 2 s lang im Schnitt über 19 ms (unter ~52 Bildern/s), gehen
+## Glühen und Tilt-Shift (liest jedes Bild das ganze Bild zurück) aus und bleiben es bis zum Neuladen der Seite; die
+## Ränder bleiben dunkel wie am Handy. Am PC außerhalb des Browsers ändert sich nie etwas. Zum Ansehen: TD_SPAREN=1.
+## 12.12. (Paul: Brakk-Modus ruckelte im Browser stark): gemessen im Browser auf Pauls PC (GTX 1080) – bei 1080p 60
+## Bilder/s, bei 4K-Fläche 48 Bilder/s, ohne Glühen wieder 60. Das Glühen kostet mit der Pixelzahl; darum im Browser
+## ab WEB_GROSS_PIXEL Bildpunkten von Anfang an ohne Glühen (spätes Abschalten kostet einen Hänger beim Umbau des
+## Shaders), und die Schwelle für das automatische Sparen liegt jetzt bei 19 statt 25 ms.
+const SPAREN_MS := 19.0
+const SPAREN_SEK := 2.0
+const WEB_GROSS_PIXEL := 2560 * 1440
+
+
+## Browser mit großer Zeichenfläche (z. B. 4K oder 1440p mit Skalierung)?
+func _web_gross() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var g := DisplayServer.window_get_size()
+	return g.x * g.y > WEB_GROSS_PIXEL
 static var sparen := false
 var _umgebung: Environment
 var _spar_sek := 0.0
@@ -220,6 +233,10 @@ var _spar_bilder := 0
 func _sparen_pruefen(echt: float) -> void:
 	if sparen or not OS.has_feature("web") or get_viewport().disable_3d or echt > 0.25:
 		return   # Menü davor oder ein einzelner Hänger (Tab im Hintergrund, Laden) zählt nicht
+	if _web_gross():
+		sparen = true   # Fenster erst nachträglich groß (Vollbild)
+		_sparen_an()
+		return
 	_spar_sek += echt
 	_spar_bilder += 1
 	if _spar_sek < SPAREN_SEK:
@@ -245,7 +262,7 @@ func _beobachte(n: CanvasItem) -> void:
 
 
 func _schicht_neu(n: CanvasItem) -> void:
-	if _boden_vp == null or get_viewport() == null or get_viewport().disable_3d:
+	if _boden_vp == null or get_viewport() == null or get_viewport().disable_3d or WebMess.vp_aus:
 		return
 	if n.visibility_layer & SCHICHT_KARTE:
 		_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -296,6 +313,8 @@ func _process(delta: float) -> void:
 		if get_viewport().disable_3d:
 			_boden_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			_decke_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		elif WebMess.vp_aus:
+			pass
 		elif laeuft or _vp_netz <= 0.0:
 			_vp_netz = 0.25
 			_boden_vp.render_target_update_mode = SubViewport.UPDATE_ONCE

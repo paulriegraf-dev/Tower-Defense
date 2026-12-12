@@ -732,6 +732,8 @@ func _leertaste() -> void:
 ## und nimmt ihn bei Esc selbst weg. Deshalb nur beim Übergang „frei“ anfordern (Folge einer Eingabe), nie jedes Bild neu.
 ## Kommt er nicht oder geht er verloren, hält das Spiel an und die Tafel „Klicken zum Fortsetzen“ wartet (hud.gd).
 func _mausfang_web(frei: bool, echt: float) -> void:
+	if WebMess.ohne_fang:
+		return   # Browser-Messung (?mess): ohne Mausfang weiterlaufen
 	if not frei:
 		_fang_soll = false
 		_fang_warte = 0.0
