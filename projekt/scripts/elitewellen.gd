@@ -1,12 +1,12 @@
 class_name EliteWellen
 extends Node
 ## Elitewellen – wählbar als Herausforderung „elitewellen“ (Werte.HERAUSFORDERUNGEN).
-## Vier Akte (R3–6, 7–10, 11–14, 15–18) mit je einer Elite-Gegnerart, gezogen Akt für Akt aus Pools (Werte.ELITE_POOLS),
+## Zwei Akte (R7–10, 11–14; 12.12. Akt 1 gestrichen) mit je einer Elite-Gegnerart, gezogen Akt für Akt aus Pools (Werte.ELITE_POOLS),
 ## kein Typ zweimal. Die feste Welle v2 bleibt die Grundlage, der Akt legt sich darüber:
 ##   1. alle Gegner des Akt-Typs bekommen das Special (Runden 1–3 immer; in der Boss-Runde, bis der Boss fällt),
 ##   2. Zusatztrupps des Typs obendrauf (Form V1–V3 je Akt-Runde, mit normaler Beute),
 ##   3. in der letzten Akt-Runde der Boss – kommt er durch, ist die Partie verloren.
-## Runde 20: die Specials aller vier Akte sind aktiv. Sandbox: `sandbox_typ` erzwingt für die nächste Runde Akt-Typ + Boss.
+## Runde 20: die Specials beider Akte sind aktiv. Sandbox: `sandbox_typ` erzwingt für die nächste Runde Akt-Typ + Boss.
 ## Entwurf: Projekt claude/Elitewellen-Entwurf-04-12.md. Werte: werte.gd Block „9.12. Elitewellen“.
 
 var spiel: Node
@@ -95,6 +95,15 @@ static func akt_von(runde: int) -> int:
 	return 0
 
 
+## Stufe 1–4 der Runde nach den früheren vier Akt-Lagen (Werte.ELITE_STUFEN_START) – für Pool und Stärke; 0 = keine.
+static func stufe_von(runde: int) -> int:
+	for i in Werte.ELITE_STUFEN_START.size():
+		var a: int = Werte.ELITE_STUFEN_START[i]
+		if runde >= a and runde < a + Werte.ELITE_AKT_LAENGE:
+			return i + 1
+	return 0
+
+
 static func runde_im_akt(runde: int) -> int:
 	var a := akt_von(runde)
 	return 0 if a == 0 else runde - Werte.ELITE_AKT_START[a - 1] + 1
@@ -104,15 +113,15 @@ static func ist_boss_runde_nr(runde: int) -> bool:
 	return runde_im_akt(runde) == Werte.ELITE_AKT_LAENGE
 
 
-## Zieht die vier Akte (Pools je Akt, kein Typ zweimal; nur gebaute Akte). Gibt es zu wenige gebaute, wiederholen sie sich.
+## Zieht die Akte (Pool der Stufe ihrer Startrunde, kein Typ zweimal; nur gebaute Akte). Gibt es zu wenige gebaute, wiederholen sie sich.
 ## Eigener Generator aus dem Samen der Partie: dieselbe Partie zieht dieselben Akte, und der Simulations-Zufall bleibt unberührt.
 func ziehe() -> void:
 	akte = []
 	_akte_samen = Zufall.samen
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Zufall.samen, "elitewellen"])
-	for i in Werte.ELITE_POOLS.size():
-		var pool: Array = (Werte.ELITE_POOLS[i] as Array).filter(func(t: String) -> bool: return Werte.ELITE_GEBAUT.has(t) and not akte.has(t))
+	for i in Werte.ELITE_AKT_START.size():
+		var pool: Array = (Werte.ELITE_POOLS[clampi(stufe_von(Werte.ELITE_AKT_START[i]), 1, Werte.ELITE_POOLS.size()) - 1] as Array).filter(func(t: String) -> bool: return Werte.ELITE_GEBAUT.has(t) and not akte.has(t))
 		if pool.is_empty():
 			pool = Werte.ELITE_GEBAUT.filter(func(t: String) -> bool: return not akte.has(t))
 		if pool.is_empty():
@@ -179,7 +188,7 @@ func sandbox_text() -> String:
 	return "%s %s" % [name, tr("Boss") if sandbox_form >= Werte.ELITE_AKT_LAENGE else "V%d" % sandbox_form]   # sprache: fest
 
 
-## Typen, deren Special in dieser Runde gilt (Runde 20: alle vier Akte).
+## Typen, deren Special in dieser Runde gilt (Runde 20: beide Akte).
 func special_typen(runde: int) -> Array[String]:
 	var aus: Array[String] = []
 	var t := typ_der_runde(runde)
@@ -203,7 +212,7 @@ func plan(runde: int, grund: Dictionary) -> Dictionary:
 	var r := akt_runde(runde)
 	if r < 1 or r > 3:
 		return grund
-	var p := maxi(1, akt_von(runde))
+	var p := maxi(1, stufe_von(runde))
 	var neu := grund.duplicate(true)
 	(neu["trupps"] as Array).append_array(zusatz(typ, r, p))
 	return neu
@@ -419,11 +428,11 @@ func runde_beginnt(runde: int) -> void:
 	var typ := typ_der_runde(runde)
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		if not _typen.is_empty():
-			spiel.melde(tr("Letzte Runde: die Specials aller vier Akte sind aktiv."), 6.0)
+			spiel.melde(tr("Letzte Runde: die Specials beider Akte sind aktiv."), 6.0)
 		return
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var r := akt_runde(runde)
-	var p := maxi(1, akt_von(runde))
+	var p := maxi(1, stufe_von(runde))
 	if _angesagt != runde:
 		_ansagen(runde)   # Runde ohne Bauphase davor (Fortsetzen, Sprung): Banner jetzt
 	if boss_runde(runde) and not phantom():   # Phantom: der Boss kommt mit seiner Karte im Plan (phantom_boss)
@@ -449,7 +458,7 @@ func _beute_der_welle() -> int:
 	for g: Dictionary in spiel._welle.get("gruppen", []):
 		summe += int(g["anzahl"]) * int(Werte.GEGNER.get(g["typ"], {}).get("praemie", 0))
 	var v1 := 0
-	for t: Dictionary in zusatz(_boss_typ, 1, maxi(1, akt_von(int(spiel.welle)))):
+	for t: Dictionary in zusatz(_boss_typ, 1, maxi(1, stufe_von(int(spiel.welle)))):
 		for typ: Variant in t["typen"]:
 			v1 += int(Werte.GEGNER.get(str(typ), {}).get("praemie", 0))
 	return maxi(maxi(10, v1), roundi(float(summe) * Werte.ELITE_BOSS_BEUTE_ANTEIL))
@@ -888,7 +897,7 @@ func zerfall(g: Gegner) -> bool:
 	if _special_aus or not _typen.has("schwarm") or g.klon:
 		return false
 	var n := int(g.daten.get("zerfall", 3))
-	if akt_von(int(spiel.welle)) == 4:
+	if stufe_von(int(spiel.welle)) == 4:
 		n = Werte.DROHNENWURF_AKT4
 	drohnen_werfen(g.position, g._ziel, n, true, 0)
 	return true
@@ -1128,7 +1137,7 @@ func ansage(runde: int) -> String:
 	var typ := typ_der_runde(runde)
 	if typ == "" or not Werte.ELITE_AKTE.has(typ):
 		if aktiv() and runde >= Werte.LETZTE_RUNDE:
-			return tr("Letzte Runde: die Specials aller vier Akte sind aktiv.")
+			return tr("Letzte Runde: die Specials beider Akte sind aktiv.")
 		return ""
 	var info: Dictionary = Werte.ELITE_AKTE[typ]
 	var p := _akt_nr(runde)

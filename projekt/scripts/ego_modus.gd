@@ -767,6 +767,7 @@ func _process(delta: float) -> void:
 		_bild.queue_redraw()
 		_karte_klein.queue_redraw()   # Übersicht / Pause – Minikarte ausblenden
 		return
+	_tempo_wache(delta)
 	if _sieg_t >= 0.0:
 		_sieg_weiter()   # Sieg – Kameraflug und Übersicht
 		return
@@ -1436,6 +1437,26 @@ func im_blick(e: Node2D) -> bool:
 		return false
 	var feld := hd.kamera.get_viewport().get_visible_rect()
 	return feld.has_point(hd.kamera.unproject_position(p)) and spiel.karte.sicht_frei(brakk.position, e.position)
+
+
+## 12.12. (Paul: Spiel fror beim Laser auf einen Hund ein): Steht das Spieltempo ohne laufenden Hit-Stop, Zeitlupe,
+## Beförderungs-Lupe oder Stufe-4-Zeitlupe länger als 1 s (echt) unter dem normalen Tempo, kommt es zurück – eine
+## Verlangsamung hat ihr Zurückstellen verpasst, und das Spiel stand still.
+var _tempo_falsch := 0.0
+
+func _tempo_wache(delta: float) -> void:
+	var soll := Werte.SPIELTEMPO * float(spiel._tempo_faktor)
+	var stufe4: bool = spiel.turm_stufe4 != null and spiel.turm_stufe4._zl_vorher >= 0.0
+	var laeuft: bool = _stop_vorher >= 0.0 or (saeule != null and saeule._zeitlupe > 0.0) or Time.get_ticks_msec() < _lupe_bis_ms \
+		or _sieg_t >= 0.0 or stufe4 or spiel.phase == 2
+	if laeuft or Engine.time_scale >= soll * 0.95:
+		_tempo_falsch = 0.0
+		return
+	_tempo_falsch += delta / maxf(Engine.time_scale, 0.01)
+	if _tempo_falsch >= 1.0:
+		push_warning("Spieltempo hing bei %.3f – zurück auf %.2f" % [Engine.time_scale, soll])
+		Engine.time_scale = soll
+		_tempo_falsch = 0.0
 
 
 ## Kurzes Einfrieren (Hit-Stop) in Echtzeit; nur der jüngste Aufruf stellt das Spieltempo wieder her.

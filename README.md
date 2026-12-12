@@ -82,6 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Elitewellen: nur noch zwei Akte ab Runde 7 (Boss in Runde 10 und 14) – erst die Basis, dann die Eliten; Sonde 7: Laser lässt das Spiel nicht mehr hängen
 - Paul: Zauber kosten keine Jetons mehr; Jetons füttern einen Gacha-Automaten an der Basis mit acht Tränken bis zum Ende der nächsten Welle
 - Sonde 7 und Irrtürmer auch über die Schulter spielbar, ruhigere Schussanimationen; Paul: R zielt erst, Symbole, Spielautomat mit Zaubersymbolen, eigene Kapitel im Übungsgelände
 - Perspektive je Held (Ego oder Schulter, [F9] oder Pausenmenü); Brakk spielbar über die Schulter; Paul mit Zielvorschau, Zaubername und Händen in der Ego-Sicht

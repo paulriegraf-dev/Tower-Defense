@@ -642,6 +642,10 @@ func weiter(echt: float, frei: bool) -> void:
 	if not feuert_laser:
 		_laser_ziel = null
 	# wie lange sitzt der Laser auf demselben Ziel (Wirbel-, Ziel-, Brandring)
+	if _laser_ziel != null and not is_instance_valid(_laser_ziel):
+		_laser_ziel = null   # 12.12.: im selben Bild gefallen und freigegeben
+	if _laser_auf_ziel != null and not is_instance_valid(_laser_auf_ziel):
+		_laser_auf_ziel = null
 	if feuert_laser and _laser_ziel != null and _laser_ziel == _laser_auf_ziel:
 		_laser_auf += echt
 	else:
@@ -880,13 +884,13 @@ func _laser() -> void:
 		var e := _erster(weite, sv[1], sv[0])
 		_laser_ziel = e[0]
 		_laser_ende = (sv[0] as Vector3) + (sv[1] as Vector3) * float(e[1])
-	if _laser_ziel != null:
+	if _laser_ziel != null and is_instance_valid(_laser_ziel) and not _laser_ziel._tot:
 		_laser_ende = _mitte3d(_laser_ziel)
 	_strahl_bis = _laser_ende
 	if _takt_laser > 0.0:
 		return
 	_takt_laser = float(d["takt"])
-	if _laser_ziel != null:
+	if _laser_ziel != null and is_instance_valid(_laser_ziel):
 		var g := _laser_ziel
 		var sch := float(d["schaden"]) * _sf() * _schild_bonus() * (1.0 + grund_w("laser_schaden") / 100.0)
 		sch *= lerpf(1.0, 1.0 + grund_w("laser_anlauf") / 100.0, clampf(_laser_auf / 3.0, 0.0, 1.0))   # Wirbelring

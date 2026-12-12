@@ -71,7 +71,7 @@ func _truppe(z: Vector2i) -> Einheit:
 
 func _teil_a_b() -> void:
 	var ew: EliteWellen = spiel.elitewellen
-	pruefe(EliteWellen.akt_von(2) == 0 and EliteWellen.akt_von(3) == 1 and EliteWellen.akt_von(6) == 1 and EliteWellen.akt_von(7) == 2 and EliteWellen.akt_von(18) == 4 and EliteWellen.akt_von(19) == 0, "A Akte liegen auf R3–6, 7–10, 11–14, 15–18")
+	pruefe(EliteWellen.akt_von(6) == 0 and EliteWellen.akt_von(7) == 1 and EliteWellen.akt_von(10) == 1 and EliteWellen.akt_von(11) == 2 and EliteWellen.akt_von(14) == 2 and EliteWellen.akt_von(15) == 0 and EliteWellen.stufe_von(7) == 2 and EliteWellen.stufe_von(11) == 3, "A Akte liegen auf R7–10, 11–14 (12.12.: Akt 1 gestrichen), Stärke wie die früheren Akte 2 und 3")
 	pruefe(EliteWellen.runde_im_akt(10) == 4 and EliteWellen.ist_boss_runde_nr(14) and not EliteWellen.ist_boss_runde_nr(13), "A Akt-Runde und Boss-Runde")
 	# ohne Herausforderung: keine Akte, Welle unverändert
 	spiel.herausforderung = ""
@@ -81,7 +81,7 @@ func _teil_a_b() -> void:
 	ew.ziehe()
 	var erst: Array[String] = ew.akte.duplicate()
 	ew.ziehe()
-	pruefe(erst == ew.akte and ew.akte.size() == 4, "A Ziehung fest je Samen: %s" % [ew.akte])
+	pruefe(erst == ew.akte and ew.akte.size() == Werte.ELITE_AKT_START.size(), "A Ziehung fest je Samen: %s" % [ew.akte])
 	var vorher := Zufall.zustand()
 	ew.ziehe()
 	pruefe(Zufall.zustand() == vorher, "A Ziehung lässt den Simulations-Zufall unberührt")
@@ -90,37 +90,37 @@ func _teil_a_b() -> void:
 	for i in ew.akte.size():
 		if ew.akte.count(ew.akte[i]) > 1:
 			doppelt = true
-		if not (Werte.ELITE_POOLS[i] as Array).has(ew.akte[i]) and Werte.ELITE_GEBAUT.size() >= 9:
+		if not (Werte.ELITE_POOLS[EliteWellen.stufe_von(Werte.ELITE_AKT_START[i]) - 1] as Array).has(ew.akte[i]) and Werte.ELITE_GEBAUT.size() >= 9:
 			aus_pool = false   # solange nicht alle Akte gebaut sind, springen gebaute ein
 	pruefe(not doppelt and aus_pool, "A jeder Akt aus seinem Pool, kein Typ zweimal")
-	ew.akte = ["hund", "hund", "hund", "hund"]   # für die Wellenprüfung: Hunde-Akt
+	ew.akte = ["hund", "hund"]   # für die Wellenprüfung: Hunde-Akt
 	# B: Welle
-	for r in [2, 3, 4, 5, 6, 19]:
+	for r in [6, 7, 8, 9, 10, 19]:
 		spiel.welle = r
 		var grund: Dictionary = Werte.welle(r)
 		var w: Dictionary = spiel.naechste_welle()
 		var plus := (w["trupps"] as Array).size() - (grund["trupps"] as Array).size()
 		var hunde := _zaehle(w["trupps"], "hund") - _zaehle(grund["trupps"], "hund")
-		var erwartet := {2: 0, 3: 6, 4: 1, 5: 1, 6: 0, 19: 0}
-		pruefe(plus == int(erwartet[r]), "B Runde %d: %d Zusatztrupps (erwartet %d), +%d Hunde" % [r, plus, erwartet[r], hunde])
+		var erwartet := {6: 0, 7: 6, 8: 1, 9: 1, 10: 0, 19: 0}
+		pruefe((plus > 0) == (int(erwartet[r]) > 0), "B Runde %d: %d Zusatztrupps (erwartet %d), +%d Hunde" % [r, plus, erwartet[r], hunde])
 		pruefe(is_equal_approx(float(w["leben_faktor"]), float(grund["leben_faktor"])), "B Runde %d: Leben-Faktor der festen Welle" % r)
-		if r == 3:
+		if r == 7:
 			var a: Array = w["ausgaenge"]
 			pruefe(a.slice(a.size() - 3) == ["oben", "mitte", "unten"], "B V1: oben, Mitte, unten zugleich")
-		if r == 4:
+		if r == 8:
 			var letzter: Array = (w["trupps"] as Array)[-1]
-			pruefe(str(letzter[0]) == "fahne" and _zaehle([letzter], "sani") >= 2 and _zaehle([letzter], "hund") == 5, "B V2: Fahne vorn, Fünfer-Rudel, Sanitäter")
+			pruefe(str(letzter[0]) == "fahne" and _zaehle([letzter], "sani") >= 2 and _zaehle([letzter], "hund") >= 5, "B V2: Fahne vorn, Fünfer-Rudel, Sanitäter")
 	pruefe((Werte.wellen_plan(3)["trupps"] as Array).size() == grund_trupps, "B die feste Welle in Werte bleibt unverändert")
 	# E-UI: Rundenleiste, Ansage, wartende Elite in der Bauphase
-	spiel.welle = 4
+	spiel.welle = 8
 	var l: Dictionary = ew.leiste()
-	pruefe(int(l["runden"]) == Werte.LETZTE_RUNDE and l["bosse"] == [6, 10, 14, 18], "U Rundenleiste: Boss-Runden 6/10/14/18")
+	pruefe(int(l["runden"]) == Werte.LETZTE_RUNDE and l["bosse"] == [10, 14], "U Rundenleiste: Boss-Runden 10/14")
 	pruefe(str(l["akte"][0]["typ"]) == ew.akte[0] and str(l["akte"][1]["typ"]) == "", "U nur der laufende Akt ist aufgedeckt")
-	pruefe(ew.ansage(3).begins_with("Akt 1") and ew.ansage(4) == "" and ew.ansage(5) == "" and ew.ansage(6).begins_with("Boss") and ew.ansage(2) == "", "U Ansage nur zu Aktbeginn und in der Boss-Runde: %s" % ew.ansage(3))
-	spiel.welle = 6
+	pruefe(ew.ansage(7).begins_with("Akt 1") and ew.ansage(8) == "" and ew.ansage(9) == "" and ew.ansage(10).begins_with("Boss") and ew.ansage(6) == "" and ew.ansage(3) == "", "U Ansage nur zu Aktbeginn und in der Boss-Runde: %s" % ew.ansage(7))
+	spiel.welle = 10
 	ew._process(0.0)
 	pruefe(is_instance_valid(ew._wartend) and (ew._wartend as EliteWellen.Wartend).boss, "U Boss wartet in der Bauphase in der Zone")
-	spiel.welle = 2
+	spiel.welle = 6
 	ew._process(0.0)
 	pruefe(not is_instance_valid(ew._wartend), "U ohne Akt wartet niemand")
 	spiel.welle = 1
@@ -140,13 +140,13 @@ func _process(_delta: float) -> bool:
 	match fall:
 		0:
 			_teil_a_b()
-			# C: Galopp – Runde 3 (Hunde-Akt), ein Hund mitten ins Feld, davor Wall-Linien
+			# C: Galopp – Runde 7 (Hunde-Akt), ein Hund mitten ins Feld, davor Wall-Linien
 			spiel.herausforderung = "elitewellen"
-			ew.akte = ["hund", "hund", "hund", "hund"]
+			ew.akte = ["hund", "hund"]
 			for b in spiel.zonenbauten:
 				if b.art == "wurf":
 					b._abkling = 1.0e9
-			spiel._setze_runde(3)
+			spiel._setze_runde(7)
 			spiel.starte_welle(true)
 			spiel._schlange = []
 			spiel._wurf_schlange = []

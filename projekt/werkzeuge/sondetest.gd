@@ -97,6 +97,8 @@ func _process(_delta: float) -> bool:
 		_schweben()
 	elif art == "b1":
 		_b1()
+	elif art == "laserhund":
+		_laserhund()
 	else:
 		_schrot()
 	return false
@@ -508,3 +510,66 @@ func _b1() -> void:
 			kit._wechsel_rest = 0.0
 			kit._rufe("schildpistole")
 			ende()
+
+
+# ------------------------------------------------------------------ 12.12. (Paul: Spiel friert beim Laser auf einen Hund ein)
+
+## laserhund: Laser halten auf Hunde mit echtem Leben, die laufen und fallen – der Laser hält weiter, bis alle tot sind.
+## Je Bild die Rechenzeit messen; ein Bild über 2 s = eingefroren.
+var _hunde: Array = []
+var _bild_ms := 0
+var _laengstes := 0
+
+func _laserhund() -> void:
+	var jetzt := Time.get_ticks_msec()
+	if _bild_ms > 0:
+		_laengstes = maxi(_laengstes, jetzt - _bild_ms)
+		if jetzt - _bild_ms > 100:
+			print("langes Bild: %d ms bei %d ms" % [jetzt - _bild_ms, ms()])
+	_bild_ms = jetzt
+	match schritt:
+		0:
+			if ego.landet():
+				return
+			if not _bahn():
+				pruefe(false, "keine freie Reihe")
+				ende()
+				return
+			spiel.starte_welle(true)
+			_stelle(start_zelle)
+			if OS.get_cmdline_user_args().has("schulter") and ego.schulter != null:
+				ego.schulter.setze(true)
+				print("Schulter an: %s" % ego.schulter_an())
+			for i in 6:
+				var h := _gegner_vor(1.5 + i * 0.5, "hund")
+				h.set_process(true)
+				h.position.y += (i % 3 - 1) * 0.3 * Werte.ZELLE
+				if i == 0 and OS.get_cmdline_user_args().has("boss"):
+					h.mache_boss("hund", 10)
+					h.max_leben = minf(h.max_leben, 2500.0)
+					h.leben = h.max_leben
+				if OS.get_cmdline_user_args().has("galopp"):
+					h.faehigkeit = "galopp"
+					h.galopp_rest = 3
+				_hunde.append(h)
+			maus(true, true)
+			weiter()
+		1:
+			kit._hitze = 0.0
+			kit._sperre = 0.0
+			var lebt: Gegner = null
+			for h in _hunde:
+				if is_instance_valid(h) and not (h as Gegner)._tot:
+					lebt = h
+					break
+			if lebt != null:
+				_ziele(lebt)
+			if ms() > 20000 or (lebt == null and ms() > 1500):
+				maus(true, false)
+				var tot := 0
+				for h in _hunde:
+					if not is_instance_valid(h) or (h as Gegner)._tot:
+						tot += 1
+				pruefe(tot > 0, "Laser tötet Hunde (%d von %d)" % [tot, _hunde.size()])
+				pruefe(_laengstes < 2000, "kein Einfrieren (längstes Bild %d ms)" % _laengstes)
+				ende()

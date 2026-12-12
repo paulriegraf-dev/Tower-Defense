@@ -191,7 +191,7 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 113   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 114   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
@@ -2192,16 +2192,19 @@ const HERAUSFORDERUNGEN: Array = [
 	["keine_fabriken", "Keine Fabriken", "Nur Türme, Batterien und Brakk – alles ab Runde 1, die Gratis-Erdwälle sofort."],
 	["doppelt", "Doppelte Gegner, doppeltes Geld", "Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt."],
 	["mauern_fest", "Mauern fest", "Die Karte bringt eine fertige Mauer mit: keine Erdwälle bauen oder abreißen, nur darauf ausbauen."],
-	["elitewellen", "Elitewellen", "Vier Akte mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."],
+	["elitewellen", "Elitewellen", "Zwei Akte ab Runde 7 mit je einer Elite-Gegnerart: verstärkte Truppen, Zusatztrupps und am Aktende ein Boss. Kommt ein Boss durch, ist die Partie verloren."],
 ]
 static var herausforderung := ""
 
 
 # --- 9.12. (Paul): Elitewellen (scripts/elitewellen.gd, Entwurf claude/Elitewellen-Entwurf-04-12.md) ---------------------
-## Vier Akte: R3–6, 7–10, 11–14, 15–18, Boss in der letzten Runde jedes Akts. Die feste Welle bleibt, der Akt legt sich
+## Zwei Akte: R7–10, 11–14 (12.12., Paul: Akt 1 gestrichen – keine Elite vor einer stehenden Basis), Boss in der letzten Runde jedes Akts. Die feste Welle bleibt, der Akt legt sich
 ## darüber (Special für alle des Typs, Zusatztrupps obendrauf, Boss). Alle Zahlen Platzhalter („Spice zuerst“).
-const ELITE_AKT_START: Array[int] = [3, 7, 11, 15]
+const ELITE_AKT_START: Array[int] = [7, 11]
 const ELITE_AKT_LAENGE: int = 4
+## Frühere Akt-Lagen (R3, 7, 11, 15): Stufe 1–4 einer Runde – bestimmt Pool und Stärke (Zusatztrupps, Salven, Boss-Beute,
+## Drohnenwurf) wie vorher, auch im Phantom-Modus. ELITE_POOLS bleibt je Stufe.
+const ELITE_STUFEN_START: Array[int] = [3, 7, 11, 15]
 ## Pools je Akt (ohne Wiederholung in einer Partie). Leere Pools = alle noch freien Typen.
 const ELITE_POOLS: Array = [
 	["hund", "fahne", "sphaere", "sprenger"],

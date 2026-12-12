@@ -665,8 +665,8 @@ msgstr "Field Hospital: %d enemies healed!"
 
 # ---- elitewellen.gd
 
-msgid "Letzte Runde: die Specials aller vier Akte sind aktiv."
-msgstr "Last round: the specials of all four acts are active."
+msgid "Letzte Runde: die Specials beider Akte sind aktiv."
+msgstr "Last round: the specials of both acts are active."
 
 msgid "%s greift an – kommt er durch, ist die Partie verloren!"
 msgstr "%s attacks – if it gets through, the match is lost!"

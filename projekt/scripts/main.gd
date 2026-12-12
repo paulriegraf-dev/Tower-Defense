@@ -4182,8 +4182,10 @@ func befehl24_weiterspielen() -> void:
 
 
 ## Ziele für Brakks Waffen in der Ego-Sicht – in Order 24 die Technoclan-Stellvertreter.
+## 12.12.: nur gültige – eine freigegebene Figur in der Liste ließ typisierte Schleifen (for g: Gegner in …) abbrechen.
 func ego_gegner() -> Array:
-	return order24.ego_ziele() if order24 != null else gegner
+	var liste: Array = order24.ego_ziele() if order24 != null else gegner
+	return liste.filter(func(x: Variant) -> bool: return is_instance_valid(x))
 
 
 func _brakk_modus_gewaehlt() -> void:
