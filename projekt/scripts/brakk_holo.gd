@@ -522,6 +522,8 @@ func _gegner_im_blick() -> Node2D:
 			continue
 		if not _wichtig(e):
 			continue
+		if e is Einheit and not (e as Einheit)._sprite.visible:
+			continue   # unsichtbar (Sniper im Dunkeln): kein Name, kein Balken
 		var t: float = ego._treffer_weite(e, von, r, bis, EgoModus.SCHUSS_WEITE, 0.5)
 		if t > 0.0 and t < naechst:
 			naechst = t

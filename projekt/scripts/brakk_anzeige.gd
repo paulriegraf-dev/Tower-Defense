@@ -177,7 +177,7 @@ func _male_bild() -> void:
 
 ## Leisten und Felder unter der Klinge.
 func _male_leisten() -> void:
-	var g := ego._bild.get_viewport_rect().size
+	var g := SichererRand.sicher().size / SichererRand.faktor()   # sichtbare Fläche ohne Notch (am PC = Bild)
 	_rand_an()   # Leisten in die sichere Fläche (iPhone: Notch, Home-Balken) – Fadenkreuz und Waffen nicht
 	# Die [Tab]-Liste ist im Brakk-Mode klein und darf offen bleiben – am PC rückt die Bauliste darunter,
 	# am Handy (wenig Platz) bleibt sie solange weg.
@@ -226,7 +226,7 @@ func _male_darueber() -> void:
 
 ## Fähigkeiten und Ringe, ganz oben.
 func _male_faehigkeiten() -> void:
-	var g := ego._bild.get_viewport_rect().size
+	var g := SichererRand.sicher().size / SichererRand.faktor()   # sichtbare Fläche ohne Notch (am PC = Bild)
 	_rand_an()
 	if holo.aktiv() and holo.haende():
 		holo.glyphen(_leiste_eintraege(), ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre())   # über der linken Hand
@@ -241,7 +241,7 @@ func _male_faehigkeiten() -> void:
 
 ## Zeichnen in der sicheren Fläche an/aus (am PC Identität). Texte über Stil.ebene mit.
 func _rand_an() -> void:
-	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.versatz())
+	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.sicher().position.floor())
 	Stil.ebene = t
 	ego._bild.draw_set_transform_matrix(t)
 
@@ -520,7 +520,7 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 func _male_minikarte() -> void:
 	if ego._hud_aus() or ego._sieg_t >= 0.0:
 		return
-	var g := ego._karte_klein.get_viewport_rect().size
+	var g := SichererRand.sicher().size / SichererRand.faktor()   # sichtbare Fläche ohne Notch
 	var zelle := floorf(minf(g.x * 0.16 / Werte.SPALTEN, 7.0))
 	zelle = maxf(zelle, 3.0)
 	var gross := Vector2(Werte.SPALTEN, Werte.ZEILEN) * zelle

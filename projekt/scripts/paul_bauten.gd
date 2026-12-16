@@ -179,7 +179,7 @@ func bau_steht(z: Vector2i, traeger: Node2D, s: Sprite2D) -> void:
 	if not ResourceLoader.exists(rumpf_pfad):
 		return
 	s.texture = load(rumpf_pfad)
-	var st := paul.bau_stufe() - 1
+	var st := paul.bau_stufe("maut") - 1
 	var arm := Sprite2D.new()   # etwas südlich: steht in HD vor dem Rumpf (gleiche Ebene flackert)
 	arm.texture = _schranke_tex
 	arm.region_enabled = true
@@ -275,7 +275,7 @@ func maut_haelt(z: Vector2i, g: Gegner) -> void:
 	Ton.am_ort(spiel, "paul_schranke", g.position, "hit-thud")
 	if _schranke_tex == null:
 		return
-	var st := paul.bau_stufe() - 1
+	var st := paul.bau_stufe("maut") - 1
 	var vorn := g.position + _laufrichtung(g.position) * Werte.ZELLE * 0.5
 	var traeger := Node2D.new()   # Drehpunkt rechts vom Weg, der Balken liegt quer vor dem Gegner
 	traeger.position = vorn + Vector2(18.0, 6.0)

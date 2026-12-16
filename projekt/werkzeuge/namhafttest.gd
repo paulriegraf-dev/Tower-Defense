@@ -120,6 +120,21 @@ func _ticks(n: int) -> void:
 		bot.spiel.namhaft._physics_process(Werte.sim_schritt())
 
 
+## Freies, begehbares Feld vor der Basis mit freien Nachbarn (für ein Test-Nest), nicht neben `weg_von`.
+func _freie_zelle(weg_von: Vector2i) -> Vector2i:
+	var k: Karte = bot.spiel.karte
+	for r in range(3, 12):
+		for dy in range(-r, r + 1):
+			var z: Vector2i = k.basis + Vector2i(-r, dy)
+			if not k.in_karte(z) or not k.ist_begehbar(z) or k.ausbau.get(z, Karte.FREI) != Karte.FREI or z.x < Werte.ZONE_SPALTEN + 1:
+				continue
+			if weg_von != Karte.KEINE and absi(z.x - weg_von.x) + absi(z.y - weg_von.y) < 4:
+				continue
+			if k.ist_begehbar(z + Vector2i(1, 0)) and k.ist_begehbar(z + Vector2i(0, 1)):
+				return z
+	return Karte.KEINE
+
+
 # ------------------------------------------------------------------ Sonde 7
 
 func _sonde7() -> void:
@@ -393,6 +408,35 @@ func _sonde7() -> void:
 	s.gegner_entfernt(g)
 	s.phase = 0
 
+	# MG-Nest: Besatzung wartet am Rundenende neben ihrem Nest, eine freie Truppe geht zu einem leeren Nest
+	_alle_weg()
+	var nz := Karte.KEINE
+	nz = _freie_zelle(Karte.KEINE)
+	s.karte.setze(nz, Karte.WALL)
+	s.karte.ausbau[nz] = Karte.STELLUNG   # Stellung = Ausbau eines Walls
+	_pruefe(nz != Karte.KEINE, "MG-Nest gebaut")
+	var mg := _truppe(fz[0], s.karte.mitte(nz))
+	mg.posten_zelle = nz
+	s.karte.posten[nz] = mg
+	mg.leben = 1.0
+	_pruefe(nh.bleibt(mg), "MG-Besatzung bleibt")
+	s.karte.posten.erase(nz)
+	nh.runde_ende()
+	var pl: Vector2i = mg.get_meta("nh_platz", Karte.KEINE)
+	_pruefe(mg.has_meta("nh_nest") and absi(pl.x - nz.x) + absi(pl.y - nz.y) <= 2 and pl.x >= Werte.ZONE_SPALTEN and s.karte.ist_begehbar(pl), "MG-Besatzung wartet neben dem Nest (%s, Nest %s)" % [pl, nz])
+	_pruefe(mg.position.distance_to(s.karte.mitte(pl)) < Z or not mg._punkte.is_empty(), "MG-Besatzung steht dort oder läuft hin")
+	_pruefe(is_equal_approx(mg.leben, mg.max_leben), "MG-Besatzung voll geheilt")
+	var sp: Dictionary = nh.speichern()
+	_pruefe(str(sp).contains("nest"), "Speichern kennt das Nest")
+	var nz2 := Karte.KEINE
+	nz2 = _freie_zelle(nz)
+	s.karte.setze(nz2, Karte.WALL)
+	s.karte.ausbau[nz2] = Karte.STELLUNG
+	var frei := _truppe(fz[1], s.karte.mitte(s.karte.basis + Vector2i(-1, 0)))
+	nh._nester_pflegen()
+	_pruefe(frei.get_meta("nh_nest", Karte.KEINE) == nz2, "freie Truppe geht zum leeren Nest (%s)" % nz2)
+	nh.welle_beginnt()
+	_pruefe(not mg.has_meta("nh_nest"), "Rundenstart: Warteplatz frei, Truppe steigt ein")
 	# Brakk-Mode: Regel aus
 	s.brakk_modus = true
 	_pruefe(not nh.an(), "Brakk-Mode (mit Sonde 7): Regel aus")

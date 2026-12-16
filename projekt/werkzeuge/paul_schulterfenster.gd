@@ -221,16 +221,8 @@ func _zaubere(kit: EgoPaul, slots: Array[String], saat := 3) -> void:
 	kit.zauber.zaubern()
 
 
-## QVX-Startwert: drei gleiche Walzen (`drei`) oder nicht – wie in paultest_ego.
-func _qvx_saat(kit: EgoPaul, drei: bool) -> int:
-	for s in range(1, 2000):
-		kit.zauber.rng.seed = s
-		kit.zauber.rolle_walzen("V", false)
-		var w: Array[String] = []
-		for k in 3:
-			w.append(["Q", "X", "V"][kit.zauber.rng.randi_range(0, 2)])
-		if (w.count(w[0]) == 3) == drei:
-			return s
+## Früher: QVX-Startwert für die Walzen. Die Walzen hängen nicht mehr vom Zufall ab – bleibt für die alten Pläne.
+func _qvx_saat(_kit: EgoPaul, _drei: bool) -> int:
 	return 1
 
 
@@ -355,11 +347,7 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 			_zaubere(kit, ["V", "X", "X"])
 		"multicast":
 			_silhouette(ego, kit, 1.5, -3.0)
-			for s in range(1, 2000):
-				kit.zauber.rng.seed = s
-				if kit.zauber.rolle_walzen("V", true).count("V") == 3:
-					_zaubere(kit, ["V", "V", "V"], s)
-					break
+			_zaubere(kit, ["V", "V", "V"])
 		"wurf":
 			ego.schulter.aktion("wurf", float(Werte.PAUL_EGO["muenze"]["wurf"]))
 			kit._wurf_los = float(Werte.PAUL_EGO["muenze"]["los"])
@@ -370,29 +358,17 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 		"jackpot":
 			kit.zauber.beenden()
 			kit.jetons = 12
-			for s in range(1, 2000):
-				kit.zauber.rng.seed = s
-				if kit.zauber.rolle_walzen("Q", true).count("Q") == 3:
-					kit.zauber.rng.seed = s
-					break
+			kit.zauber.rng.seed = 1
 			kit.zauber.slots = ["Q", "Q", "Q"]
 			kit.zauber.zaubern()
 		"niete":
 			kit.zauber.beenden()
-			for s in range(1, 2000):
-				kit.zauber.rng.seed = s
-				if kit.zauber.rolle_walzen("X", true).count("X") < 2:
-					kit.zauber.rng.seed = s
-					break
+			kit.zauber.rng.seed = 1
 			kit.zauber.slots = ["X", "X", "X"]
 			kit.zauber.zaubern()
 		"klein":
 			kit.zauber.beenden()
-			for s in range(1, 2000):
-				kit.zauber.rng.seed = s
-				if kit.zauber.rolle_walzen("Q", true).count("Q") == 2:
-					kit.zauber.rng.seed = s
-					break
+			kit.zauber.rng.seed = 1
 			kit.zauber.slots = ["Q", "Q", "Q"]
 			kit.zauber.zaubern()
 		"bannkreis":

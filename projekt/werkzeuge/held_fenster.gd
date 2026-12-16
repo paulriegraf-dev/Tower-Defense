@@ -66,6 +66,7 @@ func _process(dt: float) -> bool:
 	var k: Kommandant = spiel.kommandant
 	k.leben = k.max_leben
 	_szene()
+	Ruckelwaechter.ueberspringen()   # Bild speichern ist kein Hänger des Spiels (TD_RUCKEL)
 	var img := root.get_texture().get_image()
 	img.save_png("%s/%s_%s_%04d.png" % [ordner, held, szene, n])
 	n += 1

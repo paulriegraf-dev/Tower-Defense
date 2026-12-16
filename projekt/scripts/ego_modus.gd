@@ -86,7 +86,7 @@ var _lupe_zoom_bis_ms := 0      # … und so lange steht ihr Zoom
 var _uhr_vorher := 0             # Zeitpunkt des letzten Bilds (µs) für die Echtzeit
 var _fang_soll := false          # Web – Mausfang ist angefordert (nur beim Übergang, nie jedes Bild neu)
 var _fang_warte := 0.0           # Web – so lange (Echtzeit) fehlt der angeforderte Mausfang schon
-const FANG_FRIST := 0.4          # Web – fehlt er länger, wartet die Tafel „Klicken zum Fortsetzen“
+const FANG_FRIST := 0.4          # Web – fehlt er länger, öffnet sich das Pausenmenü
 
 var _ebene: CanvasLayer
 var _bild: Control
@@ -169,6 +169,7 @@ var hilfe: BrakkHilfe = null       # offenes Hilfe-Fenster (scripts/brakk_hilfe.
 var kulisse: BrakkKulisse   # Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
 var schulter: HeldSchulter = null   # Schulterperspektive ([F9], scripts/held_schulter.gd)
+var gefuehl := EgoGefuehl.new(self)   # Beschleunigen, Coyote-Zeit, Sprungpuffer, Zielreibung (ego_gefuehl.gd)
 var kit: EgoKit = null              # Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
 var _auto_r := Vector3.ZERO
@@ -197,10 +198,11 @@ func starten(p_spiel: Node) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # auch in der Pause – dort gibt sie die Maus frei
 	hd.ego = self
 	brakk.ego = true
+	add_child(VorwaermenHelden.new(self))   # Heldenbilder vorab statt beim ersten Einsatz (Browser-Hänger)
 	_alt_wh = hd.H
 	_alt_fov = hd.kamera.fov
 	hd.H = WAND_HOCH
-	hd._wand_sig = ""             # Mauern neu bauen
+	hd._wand_sig = -1             # Mauern neu bauen
 	if hd._decke_mat != null:
 		hd._decke_mat.no_depth_test = false   # Ringe und Effekte am Boden nicht mehr durch die Mauern
 	hoehe = hd.H if brakk.oben else 0.0
@@ -272,7 +274,7 @@ func beenden() -> void:
 	if is_instance_valid(hd):
 		hd.ego = null
 		hd.H = _alt_wh
-		hd._wand_sig = ""
+		hd._wand_sig = -1
 		hd.kamera.fov = _alt_fov
 		if hd._decke_mat != null:
 			hd._decke_mat.no_depth_test = true
@@ -376,6 +378,9 @@ func _frei() -> bool:
 		return false
 	if landet() or hilfe != null:
 		return false
+	var lade := Ladebild._aktiv
+	if lade != null and is_instance_valid(lade) and lade._phase == 0:
+		return false   # Ladebild vor dem Szenenwechsel (Hauptmenü, Boss-Arena „Zurück“) – Maus frei lassen
 	if _terminal != null and _terminal.visible:
 		return false
 	if spiel.order24 != null and spiel.order24.sperrt_steuerung():
@@ -392,17 +397,14 @@ func landet() -> bool:
 
 func _input(event: InputEvent) -> void:
 	if _terminal != null and _terminal.visible:
-		# im Web nur mit [F] (dieselbe Taste wie zum Öffnen) – Esc zählt im Browser nicht als Nutzergeste,
-		# danach ließe sich die Maus nicht wieder fangen
-		var zu_tasten := [KEY_F] if OS.has_feature("web") else [KEY_ESCAPE, KEY_F]
-		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in zu_tasten:
+		# Esc oder [F] schließt. Esc ist im Browser keine Nutzergeste – dort fängt der nächste Klick die Maus.
+		if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_F]:
 			ringwerk._terminal_zu()   # Lichtterminal schließen
+			if (event as InputEventKey).keycode == KEY_ESCAPE and OS.has_feature("web") and touch == null:
+				spiel._hud.wiedereinstieg_zeigen()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_H and (kit == null or spiel.tutorial is BrakkTutorial):
 			ringwerk.hilfe_auf()   # im Übungsgelände für jeden Helden
-			get_viewport().set_input_as_handled()
-		elif OS.has_feature("web") and event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
-			spiel.melde(tr("Lichtterminal schließen mit [F]."), 2.5)   # das Pausenmenü läge unter dem Terminal
 			get_viewport().set_input_as_handled()
 		return
 	if not _frei():
@@ -416,8 +418,9 @@ func _input(event: InputEvent) -> void:
 			saeule._saeule_dir = saeule._saeule_dir.rotated(m.relative.x * BLICK * 2.0)
 			saeule._saeule_pix += absf(m.relative.x) + absf(m.relative.y)
 			return
-		gier -= m.relative.x * BLICK
-		nick = clampf(nick - m.relative.y * BLICK, -1.25, 1.25)
+		var blick := BLICK * gefuehl.maus_faktor()   # Zielreibung über Gegnern
+		gier -= m.relative.x * blick
+		nick = clampf(nick - m.relative.y * blick, -1.25, 1.25)
 		_sway = (_sway - m.relative * SWAY_STAERKE).limit_length(SWAY_MAX)   # Waffen hängen nach
 		return
 	if event is InputEventMouseButton:
@@ -479,8 +482,16 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and kc == KEY_ESCAPE and kit is EgoPaul and (kit as EgoPaul).esc():
 			get_viewport().set_input_as_handled()   # Pauls Zielmodus [R] abbrechen
 			return
+		if event.pressed and kc == KEY_T and kit is EgoPaul:
+			(kit as EgoPaul).traenke.beute.benutze()   # Pauls Gegenstand aus dem Gacha-Beutel
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and ringwerk._feld_zielt and kc == KEY_ESCAPE:
 			ringwerk._feld_abbrechen()   # Ringfeld nicht setzen
+			get_viewport().set_input_as_handled()
+			return
+		if event.pressed and saeule._saeule_zielt and kc == KEY_ESCAPE:
+			saeule._saeule_abbrechen()   # Lichtsäule nicht setzen
 			get_viewport().set_input_as_handled()
 			return
 		if kc == KEY_F and spiel.order24 != null and spiel.order24.ego_taste(self, "F", event.pressed):
@@ -715,8 +726,10 @@ func taste_gehalten(taste: String) -> bool:
 func _leertaste() -> void:
 	if _klettern >= 0.0:
 		return
-	if hoehe <= _boden() + 0.001:
+	if hoehe <= _boden() + 0.001 or (gefuehl.coyote > 0.0 and steig <= 0.0):   # Coyote-Zeit: kurz nach der Kante noch
 		steig = SPRUNG
+		gefuehl.coyote = 0.0
+		gefuehl.puffer = 0.0
 		_doppelt_genutzt = false
 		if spiel.order24 != null:
 			spiel.order24.brakk_bewegung("sprung")   # der Herausforderer schaut es sich ab
@@ -724,13 +737,15 @@ func _leertaste() -> void:
 			_flug = _lauf * SCHWING_MAL   # am Lichtanker schwingen
 	elif not _doppelt_genutzt and (brakk.fortschritt == null or brakk.fortschritt.frei("doppelsprung")):   # ab Stufe 2
 		lichtwerk._doppelsprung()   # in der Luft – Lichtplattform unter den Füßen
+	else:
+		gefuehl.puffer = Werte.EGO_SPRUNG_PUFFER   # zu früh gedrückt: springt beim Aufsetzen
 
 
 # ------------------------------------------------------------------ Ablauf
 
 ## Mausfang im Web. Der Browser erlaubt Pointer Lock nur direkt nach einer Nutzergeste (Klick, Taste – nicht Esc)
 ## und nimmt ihn bei Esc selbst weg. Deshalb nur beim Übergang „frei“ anfordern (Folge einer Eingabe), nie jedes Bild neu.
-## Kommt er nicht oder geht er verloren, hält das Spiel an und die Tafel „Klicken zum Fortsetzen“ wartet (hud.gd).
+## Kommt er nicht oder geht er verloren, öffnet sich das Pausenmenü; „Weiter“ fängt die Maus neu (hud.gd).
 func _mausfang_web(frei: bool, echt: float) -> void:
 	if WebMess.ohne_fang:
 		return   # Browser-Messung (?mess): ohne Mausfang weiterlaufen
@@ -750,14 +765,18 @@ func _mausfang_web(frei: bool, echt: float) -> void:
 	_fang_warte += echt
 	if _fang_warte >= FANG_FRIST:
 		_fang_warte = 0.0
-		spiel._hud.wiedereinstieg_zeigen()
+		spiel._hud.pause_an()   # Mausfang verloren (Esc im Browser) – Pausenmenü, „Weiter“ fängt neu
 
+
+## Fenster-Werkzeuge (Katalog, Messen) mit TD_KEIN_MAUSFANG=1: die Maus bleibt frei, damit parallel gespielt werden kann.
+const OHNE_FANG_ENV := "TD_KEIN_MAUSFANG"
+static var OHNE_FANG := OS.get_environment(OHNE_FANG_ENV) != ""
 
 ## Maus fangen – nur aus einer Nutzergeste heraus (Übergang nach Taste/Klick, Klick auf die Tafel).
 func fange_maus() -> void:
 	_fang_soll = true
 	_fang_warte = 0.0
-	if touch == null:
+	if touch == null and not OHNE_FANG:
 		if OS.has_feature("web"):
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # 12.12.: sonst fordert Godot den Fang nicht neu an, wenn es ihn noch für aktiv hält
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -829,7 +848,7 @@ func _process(delta: float) -> void:
 	if OS.has_feature("web") and touch == null:
 		_mausfang_web(frei, echt)
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if frei and touch == null else Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if frei and touch == null and not OHNE_FANG else Input.MOUSE_MODE_VISIBLE
 	if touch != null:
 		_auto_zielen()   # Handy – Brakk schießt selbst
 		_feuer = frei and _auto_ziel != null and spiel.werkzeug == Karte.FREI and not saeule._saeule_zielt
@@ -868,6 +887,7 @@ func _process(delta: float) -> void:
 	_ring = move_toward(_ring, ring_soll, echt * 6.0)
 	_tumble_rest -= echt
 	_schwung = maxf(0.0, _schwung - echt)
+	gefuehl.weiter(echt, hoehe <= _boden() + 0.001)
 	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * echt))
 	_delle = move_toward(_delle, 0.0, echt * 4.0)
 	lichtwerk._plattformen_weiter(echt)
@@ -928,7 +948,7 @@ func _process(delta: float) -> void:
 	wall.weiter(echt)
 	_abbau_weiter(echt)
 	saeule._zeitlupe_weiter(echt)
-	SichererRand.einpassen(_karte_klein)   # Minikarte nicht unter der Notch
+	SichererRand.einpassen_voll(_karte_klein)   # Minikarte an der Kante, nicht unter der Notch
 	_bild.queue_redraw()
 	_karte_klein.queue_redraw()
 
@@ -953,18 +973,23 @@ func _gehen(dt: float) -> void:
 	_lauf = Vector2.ZERO
 	_seit = lerpf(_seit, clampf(r.x, -1.0, 1.0) if _geht else 0.0, 1.0 - exp(-8.0 * dt)) if dt > 0.0 else _seit
 	brakk._sprite.bewegt(_geht)
-	if not _geht:
+	var ziel := Vector2.ZERO
+	if _geht:
+		r = r.limit_length(1.0) if touch != null else r.normalized()
+		var schwung := lerpf(1.0, SCHWUNG_MAL, clampf(_schwung / 0.3, 0.0, 1.0)) if _schwung > 0.0 else 1.0   # Nachschwung, klingt zum Ende aus
+		var v := (_vorne() * r.y + _rechts() * r.x) * TEMPO * float(Werte.ANFUEHRER_EGO[anfuehrer()]["tempo"]) * (kit.tempo_faktor() if kit != null else 1.0) * schwung   # Tempo je Anführer
+		if spiel.order24 != null:
+			v *= spiel.order24.brakk_tempo_faktor()   # im Kegel eines Unterdrückungsfeuers langsamer
+		ziel = Vector2(v.x, v.z)
+	if dt <= 0.0:
 		return
-	r = r.limit_length(1.0) if touch != null else r.normalized()
-	var schwung := lerpf(1.0, SCHWUNG_MAL, clampf(_schwung / 0.3, 0.0, 1.0)) if _schwung > 0.0 else 1.0   # Nachschwung, klingt zum Ende aus
-	var v := (_vorne() * r.y + _rechts() * r.x) * TEMPO * float(Werte.ANFUEHRER_EGO[anfuehrer()]["tempo"]) * (kit.tempo_faktor() if kit != null else 1.0) * schwung * dt   # Tempo je Anführer
-	if spiel.order24 != null:
-		v *= spiel.order24.brakk_tempo_faktor()   # im Kegel eines Unterdrückungsfeuers langsamer
-	_lauf = Vector2(v.x, v.z) / dt   # für Absprung und Schwingen
-	var schritt := Vector2(v.x, v.z) * Werte.ZELLE
+	_lauf = gefuehl.glaette(ziel, dt, hoehe > _boden() + 0.001)   # Beschleunigen/Abbremsen; auch für Absprung und Schwingen
+	if _lauf == Vector2.ZERO:
+		return
+	var schritt := _lauf * dt * Werte.ZELLE
 	_luft_schritt(Vector2(schritt.x, 0.0))   # hoch genug in der Luft landet Brakk auf einem Wall
 	_luft_schritt(Vector2(0.0, schritt.y))
-	if hoehe <= _boden() + 0.001:
+	if _geht and hoehe <= _boden() + 0.001:
 		_gang += dt * 9.0
 
 
@@ -1035,6 +1060,8 @@ func _fallen(dt: float) -> void:
 			_doppelt_genutzt = false
 			hoehe = b
 			steig = 0.0
+			if gefuehl.puffer > 0.0 and _tumble < 0.0:
+				_leertaste()   # Sprungpuffer
 	else:
 		hoehe = b
 
@@ -1046,6 +1073,8 @@ func _kamera() -> void:
 	var wippen := sin(_gang) * 0.025 if _geht and hoehe <= _boden() + 0.001 else 0.0
 	k.position = _fuss3d() + Vector3(0, AUGE + wippen, 0)
 	var tw := sin(clampf(_tumble / TUMBLE_DAUER, 0.0, 1.0) * PI) if _tumble >= 0.0 else 0.0   # Tumble – tief und gekippt
+	if schulter_an():
+		tw *= Werte.SCHULTER_ROLLE_KIPP   # Schulter: die Figur rollt sichtbar, die Kamera kippt nicht mit
 	k.position.y -= 0.38 * tw
 	k.position.y -= 0.12 * sin(_delle * PI * 0.5)   # Landungsdelle
 	# Rückstoß hebt die Sicht kurz an, Wackeln aus Trauma² mit überlagerten Sinuswellen (kein Zittern)
@@ -2065,12 +2094,17 @@ func _tumble_start() -> void:
 
 func _tumble_weiter(dt: float) -> void:
 	_tumble += dt
-	var schritt := _tumble_r * TUMBLE_FELDER / TUMBLE_DAUER * Werte.ZELLE * dt
+	# Tempo fällt linear von TUMBLE_PROFIL auf 2 − TUMBLE_PROFIL (Mittel 1): Strecke bleibt TUMBLE_FELDER, die Rolle
+	# schießt los und läuft weich in den Gang aus
+	var teil := clampf(_tumble / TUMBLE_DAUER, 0.0, 1.0)
+	var mal := lerpf(Werte.TUMBLE_PROFIL, 2.0 - Werte.TUMBLE_PROFIL, teil) if gefuehl.glatt() else 1.0
+	var schritt := _tumble_r * TUMBLE_FELDER / TUMBLE_DAUER * mal * Werte.ZELLE * dt
 	_schritt(Vector2(schritt.x, 0.0))
 	_schritt(Vector2(0.0, schritt.y))
 	_fallen(dt)
 	if _tumble >= TUMBLE_DAUER:
 		_tumble = -1.0
+		gefuehl.v = _tumble_r * TUMBLE_FELDER / TUMBLE_DAUER * (2.0 - Werte.TUMBLE_PROFIL)   # Auslauf geht in den Gang über
 		_schwung = SCHWUNG_SEK   # nach der Rolle kurz schneller
 		_tumble_schuss_bis = Time.get_ticks_msec() + int(float(BrakkFortschritt.TUMBLE_SCHUSS["fenster"]) * 1000.0)   # der nächste Schuss ist verstärkt
 		_rueckstoss[0] = 0.6

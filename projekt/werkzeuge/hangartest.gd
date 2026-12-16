@@ -114,7 +114,7 @@ func _process(_delta: float) -> bool:
 			if _i < hangar.figuren.size():
 				var r := hangar.rechteck(_i)
 				var mitte := r.get_center()
-				pruefe(r.size != Vector2.ZERO and Rect2(0, 0, 1280, 720).has_point(mitte), "%d: Figur %d (%s) steht im Bild bei %s" % [n, _i, str(hangar.figuren[_i]["p"]["name"]), str(mitte.round())])
+				pruefe(r.size != Vector2.ZERO and root.get_visible_rect().has_point(mitte), "%d: Figur %d (%s) steht im Bild bei %s" % [n, _i, str(hangar.figuren[_i]["p"]["name"]), str(mitte.round())])
 				hangar.klick(mitte)
 				if hangar.gewaehlt == _i:
 					_getroffen += 1

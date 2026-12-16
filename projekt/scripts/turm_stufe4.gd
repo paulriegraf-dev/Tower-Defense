@@ -28,6 +28,7 @@ var spiel: Node
 var karte: Karte
 var effekte: Effekte
 var boden: Node2D
+var _oben_aktiv := true
 
 var abkling: Dictionary = {}      # Turm -> Sekunden bis zur nächsten Aktion
 var orbital_takt: Dictionary = {} # Orbitallanze: Turm -> Sekunden bis zum nächsten Schlag
@@ -643,7 +644,11 @@ func _process(delta: float) -> void:
 	if _kommando_in <= 0.0:
 		_kommando_in = 0.2
 		_kommando_pflegen()
-	queue_redraw()
+	# Obere Ebene nur neu zeichnen, solange Verwandlung, Granate oder Orbitalschlag läuft (und einmal danach zum Leeren)
+	var aktiv := not verwandlung.is_empty() or not granaten.is_empty() or not schlaege.is_empty()
+	if aktiv or _oben_aktiv:
+		queue_redraw()
+	_oben_aktiv = aktiv
 	if not karte.turm_stufe4.is_empty() or not karte.hindernis.is_empty():
 		boden.queue_redraw()
 

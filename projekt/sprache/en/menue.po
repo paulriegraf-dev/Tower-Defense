@@ -344,9 +344,6 @@ msgstr "Last Victory"
 msgid "Los geht's"
 msgstr "Let's Go"
 
-msgid "Menü: Maus oder ↑ ↓ wählen, Enter bestätigt, Esc zurück. Im Spiel stehen alle Tasten in der Übersicht [I]. Eine eigene Belegung folgt."
-msgstr "Menu: mouse or ↑ ↓ to choose, Enter confirms, Esc goes back. In game, all keys are in the Overview [I]. Custom bindings will follow."
-
 msgid "Mit Elitewellen (Beta) – zählt nicht für Rangliste und Phantome."
 msgstr "With elite waves (Beta). No leaderboard or phantoms."
 
@@ -379,9 +376,6 @@ msgstr "No win with %s yet."
 
 msgid "Noch keine – im Editor (Sandbox → Szenario bauen → Szenarien) aus der Vorlage Befehl 24 speichern."
 msgstr "None yet. Save in the editor (Sandbox → Build Scenario → Scenarios) from the Order 24 template."
-
-msgid "Nächster Rang: %s bei %d Siegen"
-msgstr "Next rank: %s at %d victories"
 
 msgid "Ohne Rangliste und Phantome"
 msgstr "No leaderboard or phantoms"
@@ -850,9 +844,6 @@ msgid "In der Mauer"
 msgstr "In a Wall"
 
 # Knöpfe oben rechts (Titel und Tipp, übersetzt beim Anzeigen)
-msgid "Menü [P]"
-msgstr "Menu [P]"
-
 msgid "Menü [Esc]"
 msgstr "Menu [Esc]"
 
@@ -1044,11 +1035,8 @@ msgid "Leer"
 msgstr "Space"
 
 # Wiedereinstieg im Web
-msgid "Klicken zum Fortsetzen"
-msgstr "Click to Resume"
-
-msgid "Maus und Vollbild werden wieder eingefangen"
-msgstr "Mouse and fullscreen are recaptured"
+msgid "Klicken zum Weiterspielen"
+msgstr "Click to Keep Playing"
 
 # Pausenmenü (Einträge bleiben deutsch, übersetzt in Tafelknopf._draw)
 msgid "Nochmal angreifen"
@@ -1410,8 +1398,8 @@ msgstr "Upgrades only between waves."
 msgid "Schweigt gerade: Stütze fehlt oder lahmgelegt."
 msgstr "Silent: support wall missing or disabled."
 
-msgid "Hält %d Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende."
-msgstr "Takes %d damage from Myr Drones, then goes silent until the round ends."
+msgid "Hält %d Schaden von Myr-Drohnen aus, dann schweigt er %d s und startet mit halbem Leben neu."
+msgstr "Takes %d damage from Myr Drones, then goes silent for %d s and restarts at half health."
 
 msgid "Wandel"
 msgstr "Morph"
@@ -1787,3 +1775,171 @@ msgstr "Aim preview"
 #. wie „Vollbild“
 msgid "Geräusche"
 msgstr "Sounds"
+
+msgid "+1 Truppe"
+msgstr "+1 Troop"
+
+msgid "Die Fabrik hält zwei Truppen statt einer."
+msgstr "The factory holds two troops instead of one."
+
+msgid "Hält zwei Truppen."
+msgstr "Holds two troops."
+msgid "GESAMTSPIELZEIT"
+msgstr "TOTAL PLAYTIME"
+
+msgid "%d/%d Siege"
+msgstr "%d/%d wins"
+
+msgid "RANGLEITER"
+msgstr "RANK LADDER"
+
+msgid "Es zählen gewonnene Partien im Normal- und Brakk-Modus (Classic), in Herausforderungen und Szenarien sowie gehaltene Phantom-Verteidigungen. Nicht: Sandbox, Phantom-Angriff, Befehl 24."
+msgstr "Counted: matches won in Normal and Brakk Mode (Classic), in Challenges and Scenarios, and Phantom defenses held. Not counted: Sandbox, Phantom attacks, Order 24."
+
+msgid "[Esc] schließen"
+msgstr "[Esc] close"
+
+msgid "Eintrag wählen"
+msgstr "Select an entry"
+
+msgid "Knöpfe und Reiter auf Tafeln wechseln"
+msgstr "Switch buttons and tabs on panels"
+
+msgid "Vollbild an oder aus"
+msgstr "Fullscreen on or off"
+
+msgid "Bauen und auswählen"
+msgstr "Build and select"
+
+msgid "Abwählen, abreißen (teure Bauten zweimal)"
+msgstr "Deselect, demolish (expensive buildings: twice)"
+
+msgid "Bauwerke wählen, 8 den Helden"
+msgstr "Pick buildings, 8 for the hero"
+
+msgid "Welle starten"
+msgstr "Start the wave"
+
+msgid "Tempo ×2 oder ×3"
+msgstr "Speed ×2 or ×3"
+
+msgid "Zoomen"
+msgstr "Zoom"
+
+msgid "Übersicht, Formationen, Schadensliste"
+msgstr "Overview, Formations, Damage List"
+
+msgid "Bauleiste ein- oder ausklappen"
+msgstr "Show or hide the Build Bar"
+
+msgid "Abwählen, sonst Pausenmenü (im Browser [P])"
+msgstr "Deselect, otherwise pause menu (in the browser [P])"
+
+msgid "Ego-Sicht mit Brakk"
+msgstr "First-person view with Brakk"
+
+msgid "Laufen"
+msgstr "Move"
+
+msgid "Zielen"
+msgstr "Aim"
+
+msgid "Schießen"
+msgstr "Shoot"
+
+msgid "Halten: Ladestrahl"
+msgstr "Hold: Charged Beam"
+
+msgid "Springen, in der Luft noch einmal"
+msgstr "Jump, once more in the air"
+
+msgid "Tumble (Ausweichrolle)"
+msgstr "Tumble (dodge roll)"
+
+msgid "Fähigkeiten des Helden"
+msgstr "Hero abilities"
+
+msgid "Ring wechseln, Ringfeld werfen"
+msgstr "Switch ring, throw Ring Field"
+
+msgid "Perspektive wechseln, Übersicht"
+msgstr "Switch view, Overview"
+
+msgid "Tippen"
+msgstr "Tap"
+
+msgid "Abwählen, abreißen, zurück"
+msgstr "Deselect, demolish, back"
+
+msgid "Lange drücken"
+msgstr "Long press"
+
+msgid "Karte schwenken"
+msgstr "Pan the map"
+
+msgid "Zwei Finger"
+msgstr "Two fingers"
+
+msgid "Bauwerke wählen"
+msgstr "Pick buildings"
+
+msgid "Leiste unten"
+msgstr "Bar at the bottom"
+
+msgid "Start-Knopf"
+msgstr "Start button"
+
+msgid "Stick links"
+msgstr "Stick on the left"
+
+msgid "Blick drehen"
+msgstr "Turn the view"
+
+msgid "Wischen rechts"
+msgstr "Swipe on the right"
+
+msgid "Fadenkreuz"
+msgstr "Crosshair"
+
+msgid "Liegt es auf einem Gegner, schießt der Held selbst"
+msgstr "On an enemy, the hero fires automatically"
+
+msgid "Knöpfe rechts"
+msgstr "Buttons on the right"
+
+msgid "Ladestrahl (halten), Rolle, Fähigkeiten"
+msgstr "Charged Beam (hold), roll, abilities"
+
+msgid "Fähigkeit zielen, auf ✕ abbrechen"
+msgstr "Aim an ability, drag to ✕ to cancel"
+
+msgid "Halten und ziehen"
+msgstr "Hold and drag"
+
+msgid "Alles zu Helden, Ringen und Bauten: Übersicht [I] im Spiel"
+msgstr "Everything about heroes, rings and buildings: Overview [I] in game"
+
+msgid "[←] [→] Reiter  ·  [Esc] schließen"
+msgstr "[←] [→] tabs  ·  [Esc] close"
+
+msgid "Beförderung: %s"
+msgstr "Promotion: %s"
+
+msgid "Menü"
+msgstr "Menu"
+
+msgid "%d Sieg"
+msgid_plural "%d Siege"
+msgstr[0] "%d win"
+msgstr[1] "%d wins"
+msgid "Bewegungsglättung"
+msgstr "Movement smoothing"
+
+msgid "Zielhilfe (Maus)"
+msgstr "Aim assist (mouse)"
+
+msgid "links"
+msgstr "left"
+
+msgid "Bildrate: %d"
+msgstr "Frame rate: %d"

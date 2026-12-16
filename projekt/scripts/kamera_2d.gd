@@ -50,7 +50,7 @@ func _begrenzen() -> void:
 	var halb := sicht / 2.0 / z
 	# Mitte der Kartensicht liegt in der Bildmitte (beide Leisten sind gleich hoch); 18.11.: waagrecht um die
 	# Leiste des Editors verschoben (0 im Spiel)
-	var verschiebung := (sicht_links + sicht.x / 2.0 - BILD.x / 2.0) / z
+	var verschiebung := (sicht_links + sicht.x / 2.0 - Bildflaeche.groesse().x / 2.0) / z
 	if w <= sicht.x / z + 0.5:
 		position.x = w / 2.0 - verschiebung
 	else:
@@ -63,6 +63,8 @@ func _begrenzen() -> void:
 
 
 func _process(delta: float) -> void:
+	if sicht_links == 0.0:   # im Spiel: ganze sichtbare Fläche zwischen den Leisten (aspect expand)
+		sicht = Bildflaeche.groesse() - Vector2(0.0, BILD.y - KARTE_SICHT.y)
 	# Erschütterung bei Einschlägen (16.11.)
 	var w: float = spiel.effekte.wackeln if spiel != null and is_instance_valid(spiel) else 0.0
 	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * w if w > 0.0 else Vector2.ZERO

@@ -1466,6 +1466,29 @@ static func _datei_lesen() -> Dictionary:
 	return d as Dictionary if d is Dictionary else {}
 
 
+## Sonde 7 im Duell: {"begegnet", "besiegt"} über alle Läufe (fehlt in alten Dateien: 0).
+static func sonde_zaehler() -> Dictionary:
+	var z: Variant = _datei_lesen().get("sonde", {})
+	var d: Dictionary = z if z is Dictionary else {}
+	return {"begegnet": int(d.get("begegnet", 0)), "besiegt": int(d.get("besiegt", 0))}
+
+
+## Ein Duell mit Sonde 7 ist vorbei (nemesis_herausforderer.ende) – sofort in die Datei, der Rest bleibt, wie er ist.
+static func sonde_zaehlen(besiegt: bool) -> void:
+	if Labor.aktiv or BrakkBossarena.aktiv():
+		return
+	var d := _datei_lesen()
+	var z := sonde_zaehler()
+	z["begegnet"] = int(z["begegnet"]) + 1
+	if besiegt:
+		z["besiegt"] = int(z["besiegt"]) + 1
+	d["sonde"] = z
+	var f := FileAccess.open(datei, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(d, "\t"))
+		f.close()
+
+
 ## Liste laden (beim Einrichten des Laufs).
 func laden() -> void:
 	var d := _datei_lesen()
@@ -1508,12 +1531,13 @@ func speichern() -> void:
 			q["chronik"] = ch.slice(ch.size() - CHRONIK_MAX)
 		liste.append(q)
 	var gl := chronik_global.slice(maxi(0, chronik_global.size() - 30))
+	var zaehler: Dictionary = gewohnheiten.zaehler if gewohnheiten != null else _datei_zaehler
+	var gesehen: Array = (gewohnheiten.gesehen if gewohnheiten != null else _datei_gesehen).keys()
+	var sonde := sonde_zaehler()   # vor dem Öffnen lesen: WRITE leert die Datei
 	var f := FileAccess.open(datei, FileAccess.WRITE)
 	if f == null:
 		return
-	var zaehler: Dictionary = gewohnheiten.zaehler if gewohnheiten != null else _datei_zaehler
-	var gesehen: Array = (gewohnheiten.gesehen if gewohnheiten != null else _datei_gesehen).keys()
-	f.store_string(JSON.stringify({"version": VERSION, "appell_vergeben": true, "personen": liste, "chronik": gl, "zaehler": zaehler, "gesehen": gesehen}, "\t"))
+	f.store_string(JSON.stringify({"version": VERSION, "appell_vergeben": true, "personen": liste, "chronik": gl, "zaehler": zaehler, "gesehen": gesehen, "sonde": sonde}, "\t"))
 	f.close()
 	print("NEMESIS gespeichert: %d Benannte → %s" % [liste.size(), datei])
 
@@ -1954,8 +1978,8 @@ func _process(_delta: float) -> void:
 		for id: int in reihe:
 			var p: Dictionary = _person_von[id]
 			var e: Variant = instance_from_id(id)
-			if not benannt(p) or not is_instance_valid(e) or not (e as Einheit).is_visible_in_tree():
-				continue
+			if not benannt(p) or not is_instance_valid(e) or not (e as Einheit).is_visible_in_tree() or not (e as Einheit)._sprite.visible:
+				continue   # unsichtbar (Sniper im Dunkeln): kein Schild
 			var u := e as Einheit
 			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # Frontschild immer zur Blickrichtung   (Knotenname; sprache: fest)
 			if fs != null:

@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_mk35k"]
+code = "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+uniform vec4 farbe : source_color;
+varying vec3 welt;
+void vertex() { welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 f = abs(fract(welt.xz) - 0.5);
+	float linie = step(0.47, max(f.x, f.y));
+	float nah = clamp(1.0 - length(welt - CAMERA_POSITION_WORLD) / 18.0, 0.0, 1.0);
+	ALBEDO = farbe.rgb;
+	ALPHA = farbe.a * linie * (0.35 + 0.65 * nah);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_mk35k")
+shader_parameter/farbe = Color(0.3019608, 0.8784314, 0.9098039, 0.32)

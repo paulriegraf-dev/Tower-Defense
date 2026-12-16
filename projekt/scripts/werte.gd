@@ -191,8 +191,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 120   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 121   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.2"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -462,6 +462,11 @@ const V2_BRANDFELD_SCHADEN: float = 0.30      # Plasmawerfer v2: je Sekunde vom 
 ## Alle Zahlen Platzhalter, Paul stimmt nach Partien. Übersicht der Zuordnung: BESATZUNG_KARTE_TURM.
 const BESATZUNG_SCHADEN: float = 1.10          # C: +10 % Turmschaden (Frostturm: +10 % Bremsdauer)
 const BESATZUNG_LEBEN: float = 1.15            # C: +15 % Turmleben gegen Myr-Drohnen
+const TURM_LEBEN_JE_RUNDE: float = 0.08         # Turmleben gegen Drohnen wächst je Runde um so viel (R15 ≈ ×2,1)
+const TURM_LAHM_SEK: float = 15.0               # lahmgelegt startet ein Turm nach so vielen Sekunden von selbst wieder …
+const TURM_NEUSTART_LEBEN: float = 0.5          # … mit so viel seines Lebens
+const TURM_STUETZE_LEBEN: float = 0.1           # je Stütze (Erdwall am Turm) so viel mehr Turmleben gegen Drohnen …
+const TURM_STUETZE_MAX: float = 0.3             # … zusammen höchstens so viel
 const BESATZUNG_TECHNO_TAKT: float = 1.2       # A Technogunner: Turm feuert/pulst/lädt 20 % schneller
 const BESATZUNG_SCHARF_REICHWEITE: float = 1.0 # A Scharfschütze: +1 Reichweite (Frostturm: BESATZUNG_SCHARF_FROST)
 const BESATZUNG_SCHARF_FROST: float = 0.5
@@ -847,7 +852,7 @@ const ANFUEHRER_WERTE := {
 		"nachschub_waelle": 7, "startpaket_waelle_brakk": 12, "truppenturm": true, "pliplop": true},   # 7 Erdwälle je Runde statt 12 Gratis-Wällen; die 12 bleiben nur im Brakk-Mode (unverändert). 9.12. (Paul): höchstens 4 Fabriken (vorher 3), Fabrik-Stufen ohne Aufschlag (vorher ×1,2)
 	"sonde7": {"figur": "sonde7", "preis_fabrik": 0.5, "truppen_fest": 1, "preis_fabrik_stufe": 0.75, "fabrik_max_stufe": 4, "mg_stellung": true,
 		"turmarten": ["funk", "heil"], "gesperrt": ["generator"], "nachschub_stellungen": 0, "namhafte": true},   # keine Gratis-Stellung; S2: namhafte Truppen. 9.12. (Paul): nur Funk- und Heilturm, dafür bis Stufe 3 (vorher alle Türme bis Stufe 2)
-	"paul": {"figur": "paul", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 1.0, "start_leben": -5,
+	"paul": {"figur": "paul", "zins_stufen": 10, "praemie_faktor": 1.5, "erstattung": 0.75, "start_leben": -5,
 		"auftraege": true, "zins_staffel": PAUL_ZINS_STAFFEL, "turm_max_stufe": 4, "fabrik_max_stufe": 4},   # Erdwälle normal, Figur Paul, umgedrehte Zinsstaffel. 9.12. (Paul): alle Stufen der anderen Helden – Turm Stufe 4 (wie Irrtürmer) und Fabrik Stufe 4 / Elite (wie Sonde 7, ohne Namhafte), zum normalen Preis
 }
 ## Vorgabe Paul: „so what“ – umgedrehte Staffel – je mehr auf dem Konto, desto höher der Satz (Platzhalter, nach
@@ -867,7 +872,9 @@ const PAUL_KARTEN := 3
 const PAUL_ZWEI_AB := 10
 const PAUL_MISCHEN := [20, 10]          # Grundpreis + je Runde
 ## Kettenwette – Lohn-Faktor nach Zahl der zusammenhängenden Akten (Index = Anzahl); Stränge ab Runde, Chance je Koffer.
-const PAUL_KETTE := [1.0, 1.0, 1.5, 2.0, 3.0]
+const PAUL_KETTE := [1.0, 1.0, 1.5, 2.0, 3.0]   # ab 5 Gliedern (Mischmeister): +1 je weiteres Glied
+## Aufträge wie „Volle Besatzung“ werden so viele Sekunden nach dem Wellenstart geprüft (die Truppen laufen erst hin).
+const PAUL_AUFTRAG_FRIST := 20.0
 const PAUL_STRANG_AB := 4
 const PAUL_STRANG_CHANCE := 0.3
 ## Reichtum koppelt an Seltenheit – ab so viel Budget mehr Schwer- bzw. Wahnsinn-Karten (Gewicht +gross).
@@ -879,14 +886,14 @@ const PAUL_LADEN := {
 	"kredit": {"name": "Kredithai", "preis": 100, "bild": "res://assets/neu/gebaeude/paul_kredit.png",
 		"text": "Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen."},
 	"schwein": {"name": "Sparschwein", "preis": 80, "bild": "res://assets/neu/gebaeude/paul_sparschwein.png",
-		"text": "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es."},
+		"text": "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten oder eingemauert wenig. Gegner in der Nähe plündern es."},
 	"inkasso": {"name": "Inkassobüro", "preis": 90, "bild": "res://assets/neu/gebaeude/paul_inkasso.png",
 		"text": "Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts."},
 	"maut": {"name": "Mautstelle", "preis": 110, "bild": "res://assets/neu/gebaeude/paul_maut.png",
 		"text": "Jeder Gegner, der vorbeiläuft, zahlt Maut (Eliten das Fünffache)."},
 }
-## Pauls Bauten steigen mit seinem Titel: Stufe 2 ab so vielen Beförderungen (Werkstudent), Stufe 3 (Teamleiter).
-const PAUL_BAU_STUFEN := [2, 4]
+## Pauls Bauten werden einzeln ausgebaut (Klick auf den Bau): Preis für Stufe 2 und 3 = Ladenpreis × diese Faktoren.
+const PAUL_AUSBAU := [1.5, 3.0]
 const PAUL_BAU_NAMEN := {"kapsel": ["Kapselautomat", "Kapselturm", "Gacha-Palast"], "kredit": ["Kredithai", "Pfandhaus", "Privatbank"],
 	"schwein": ["Sparschwein", "Tresor", "Bank"], "inkasso": ["Inkassobüro", "Inkasso-Kanzlei", "Gerichtsvollzieher"], "maut": ["Mautstelle", "Schranke", "Zollstation"]}
 ## Kapselautomat: Preis ab dem zweiten Zug (verdoppelt sich), Gewichte [gewöhnlich, selten, sehr selten] je Bau-Stufe,
@@ -922,7 +929,26 @@ const PAUL_KOMBIS := {
 	"hochstapler": {"name": "Hochstapler", "teile": ["grosskunde", "kettenwette"], "text": "Kettenwette: Faktor +0,5."},
 	"abzocker": {"name": "Abzocker", "teile": ["trinkgeld", "steuertrick"], "text": "Mautstelle kassiert doppelt."},
 	"vertreter": {"name": "Vertreter", "teile": ["werbedeal", "koffertraeger"], "text": "Neu mischen kostet die Hälfte."},
+	"serientaeter": {"name": "Serientäter", "teile": ["provision", "kettenwette"], "text": "Kettenwette: Faktor +0,1 je Auftrag der Provisions-Serie."},
+	"finanzhai": {"name": "Finanzhai", "teile": ["dividende", "zinseszins"], "text": "Die Dividende zählt das Sparschwein mit."},
+	"abrisskolonne": {"name": "Abrisskolonne", "teile": ["abrissprofi", "grossbaustelle"], "text": "Umbau-Aufträge zahlen doppelt."},
+	"vorzugskunde": {"name": "Vorzugskunde", "teile": ["vorkasse", "trinkgeld"], "text": "Der Vorschuss wird nie vom Lohn abgezogen."},
+	# Perk × Auftragskategorie: jeder Auftrag dieser Art zahlt +50 % (paul.lohn_mal)
+	"lobbyist": {"name": "Lobbyist", "teile": ["grossbaustelle", "kat:bau"], "text": "Bau-Aufträge zahlen 50 % mehr."},
+	"kriegskasse": {"name": "Kriegskasse", "teile": ["goldkugeln", "kat:kampf"], "text": "Kampf-Aufträge zahlen 50 % mehr."},
+	"abrissfest": {"name": "Abrissfest", "teile": ["abrissprofi", "kat:umbau"], "text": "Umbau-Aufträge zahlen 50 % mehr."},
+	"taktiker": {"name": "Taktiker", "teile": ["steuertrick", "kat:taktik"], "text": "Taktik-Aufträge zahlen 50 % mehr."},
+	"anleger": {"name": "Anleger", "teile": ["zinseszins", "kat:wirtschaft"], "text": "Wirtschafts-Aufträge zahlen 50 % mehr."},
 }
+## Neue Perks: Provision (+Anteil Lohn je Auftrag der Serie und Stufe), Dividende (Anteil Budget je erfülltem Auftrag
+## und Stufe), Abrissprofi (Prozentpunkte auf die Abriss-Erstattung je Stufe 0–3), Vorkasse (Vorschuss je Stufe 1–3).
+const PAUL_PROVISION := 0.05
+const PAUL_DIVIDENDE := 0.02
+const PAUL_ABRISS_PLUS := [0.0, 0.10, 0.20, 0.25]
+const PAUL_VORKASSE := [0.2, 0.35, 0.5]
+static var PAUL_ERSTATTUNG_PLUS := 0.0
+## Späte Aufträge: ab dieser Runde wachsen Ziele doppelt so schnell und der Lohn je Runde um diesen Anteil.
+const PAUL_SPAET := [15, 0.06]
 ## Stufe 4 (nur mit passendem Anführer). Preise vor dem Faktor des Anführers.
 const KOSTEN_STUFE_4: int = 1065         # Fabrik Stufe 4: Elite-Truppe (Sonde 7) – 20.11. (Paul, Nachtrag): × 0,75 = 800 (vorher 600)
 const KOSTEN_TURM_STUFE_4: int = 800     # Turm Stufe 4 (Irrtürmer) – 20.11. (Paul, Nachtrag): × 0,75 = 600 (vorher 450)
@@ -1239,6 +1265,7 @@ static func mg_sonder_wahl(wahl: Array, stoss: bool = false) -> Dictionary:
 
 ## Sonde 7 – die Spezialisierung entfällt, die erste Ausbaustufe führt gleich auf Stufe 2 (etwas teurer).
 const SONDE7_DIREKT_FAKTOR := 1.25
+const SONDE7_PLUS_TRUPPE_PREIS := 50   # Ausbau „+1 Truppe“ einer Sonde-7-Fabrik (Limit 1 → 2)
 
 static func fabrik_direkt_stufe_2() -> bool:
 	return truppen_fest() > 0
@@ -1454,6 +1481,8 @@ static func praemie(betrag: int) -> int:
 
 
 static func erstattung() -> float:
+	if af("auftraege") == true:   # Paul: Perk Abrissprofi
+		return minf(1.0, float(af("erstattung")) + PAUL_ERSTATTUNG_PLUS)
 	return float(af("erstattung"))
 
 
@@ -1507,24 +1536,24 @@ const ANFUEHRER_EGO := {
 		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "schildpistole",
 			"C": "feld", "shift": "schub", "leertaste": "schweben"},
 		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)", "Ring-Signatur: Maschinenpistole"]},
-	# Paul spielt von hinten (Third-Person, HeldSchulter); „doppelsprung“ prüft ego_modus.gd selbst, multi3/multi4 heben
-	# nur den Jackpot der Walzen (keine Taste)
+	# Paul spielt von hinten (Third-Person, HeldSchulter); „doppelsprung“ prüft ego_modus.gd selbst, automat/paulslot schalten
+	# den Spielautomaten und den Paulslot frei (keine Taste)
 	"paul": {"leben": 0.85, "tempo": 0.9,
-		"ab": {"elem_x": 2, "blink": 2, "elem_v": 3, "dash": 4, "doppelsprung": 5, "multi3": 6, "multi4": 7},
+		"ab": {"elem_x": 2, "blink": 2, "elem_v": 3, "dash": 4, "doppelsprung": 5, "automat": 6, "paulslot": 7},
 		"tasten": {"links": "muenze", "rechts": "dash", "Q": "elem_q", "E": "treppe", "R": "zauber", "V": "elem_v", "X": "elem_x",
 			"C": "feld", "shift": "blink", "leertaste": "sprung"},
-		"kit": ["Münzwurf und Koffer-Zauber", "Drei Elemente, R zaubert; Walzen drehen mit", "Blink lässt eine Silhouette zurück"]},
+		"kit": ["Münzwurf und Koffer-Zauber", "Ein bis drei Elemente, R zaubert; Spielautomat", "Blink lässt eine Silhouette zurück"]},
 }
 ## Namen der Aktionen (Übersicht, Reiter „Anführer“).
 const EGO_AKTIONEN := {
 	"pistolen": "Pistolen", "lanze": "Ladestrahl (halten)", "anker": "Lichtanker", "treppe": "Lichttreppe / -brücke", "ulti": "Klonmaschine",
 	"zeitlupe": "Zeitlupe", "saeule": "Lichtsäule", "feld": "Ringfeld (Bauphase)", "tumble": "Rolle", "sprung": "Springen",
-	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Zufallsturm)", "holotor": "Holotor",
+	"prellbolzen": "Prellbolzen", "hack": "Hack (halten)", "ueberladen": "Überladen", "cockpit": "Cockpit (Turmwahl)", "holotor": "Holotor",
 	"hierher": "Hierher! / Folgen",
 	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",
 	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "schub": "Schub", "schweben": "Schweben (halten)",
 	"muenze": "Münzwurf", "dash": "Dash (halten)", "elem_q": "Element Geld", "elem_x": "Element Chaos", "elem_v": "Element Zauber",
-	"zauber": "Zaubern", "blink": "Blink", "doppelsprung": "Doppelsprung", "multi3": "Multicast ×3", "multi4": "Multicast ×4",
+	"zauber": "Zaubern", "blink": "Blink", "doppelsprung": "Doppelsprung", "automat": "Spielautomat", "paulslot": "Paulslot",
 }
 ## Reihenfolge der Tasten in Übersicht und Auswahl.
 const EGO_TASTEN: Array[String] = ["links", "rechts", "Q", "E", "R", "V", "X", "C", "shift", "leertaste"]
@@ -1548,7 +1577,7 @@ const IRRTUERMER := {
 	# Loslassen schießt einen Strahl durch alle Gegner der Linie (Breite „breite“ Felder) mit Explosion am Ende.
 	# Schaden wächst mit der Ladung (mindestens „min“-Anteil). Platzhalter.
 	"fingerstrahl": {"ab": 0.35, "min_laden": 0.2, "voll": 1.1, "min": 0.4, "schaden": 70.0, "breite": 0.45, "weite": 14.0, "flaeche": 1.2, "flaeche_schaden": 40.0, "abkling": 1.0},
-	# [R] Cockpit – einmal je Runde ein Zufallsturm (nie zweimal derselbe hintereinander),
+	# [R] Cockpit – einmal je Runde ein Turm (EgoCockpit.waehle_art),
 	# Irrtürmer steigt ein (steht still, dreht frei), „sek“ lang oder bis [R]; danach zerfällt der Turm. ALLES PLATZHALTER.
 	# schutz: % weniger Schaden; augen: Blickhöhe über der normalen (Felder); visier: Sichtfeld −Anteil (Shift);
 	# radar: Weite in Feldern. Schaden je Waffe × BrakkFortschritt.schaden_faktor × Ring-Schaden (wie Bolzen).
@@ -1614,7 +1643,9 @@ const SONDE7 := {
 	# feuert erst dann. Jede Waffe hat ihr Magazin und lädt leer von selbst nach. Der Luftschlag (R) bleibt die Ulti: einmal je
 	# Runde, ohne Wechselsperre, danach die Waffe von vorher.
 	"wechsel": {"sek": 1.0, "heben": 0.3},
-	"schrot": {"magazin": 8, "schaden": 9.0, "kugeln": 8, "streuung": 14.0, "weite": 4.5, "takt": 0.7, "nachladen": 2.0},
+	"schrot": {"magazin": 8, "schaden": 9.0, "kugeln": 8, "streuung": 14.0, "weite": 4.5, "takt": 0.7, "nachladen": 2.0,
+		# Bild: Kugeln fliegen langsamer als Pistolenschüsse (lesbar als Pellets mit Schweif), Blitz und Rückstoß kräftiger
+		"kugel_tempo": 24.0, "kugel_schweif": 0.2, "kugel_gross": 0.6, "blitz_gross": 2.4, "kick": 0.1, "trauma": 0.32, "rueck_sek": 0.35},
 	# Schild und Pistole statt Sondengewehr – links ein Energieschild aus dem Arm, rechts eine Handpistole.
 	# Rechtsklick halten: Schild hoch (fängt „schutz“ % des Schadens ab, solange Energie da ist; Sonde langsamer „tempo“),
 	# Energie lädt „laden“ je s nach „pause“ s ohne Treffer, gebrochen „sperre“ s. Shift: Schildstoß wie der Schildträger –
@@ -1639,14 +1670,20 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ##   muenze: je Klick ein Wurf (kein Dauerfeuer); „los“ s nach dem Klick verlässt die Münze die Hand (Armschwung).
 ##   jetons: +1 je „treffer_je“ Münztreffer, +„kill“ je eigenem Kill, ohne Obergrenze (nicht das Budget). Verlust:
 ##     „tod“ Anteil beim Fallen, „leben“ Anteil je Leben, das die Basis verliert (abgerundet, mindestens 1).
-##   zauber: R braucht drei Elemente (Q Geld, X Chaos, V Zauber); „wirkt“ = Bild des Zauber-Streifens, bei dem er
-##     wirkt; „halb“ = Stärke einer noch nicht gelernten Mischung; Jackpot der Walzen: Wiederholung „multi_pause“ s später.
+##   zauber: R wirkt, was in den Slots liegt (1, 2 oder 3 Elemente: klein, mittel, groß; Q Geld, X Chaos, V Zauber),
+##     danach sind die Slots leer. „cast“ und „abkling“ je Größe (eigene Abklingzeit), ein Zauber darf eigenes „cast“
+##     haben; „wirkt“ = Bild des Zauber-Streifens, bei dem er wirkt; „halb“ = Stärke einer noch nicht gelernten Mischung.
+##     Spielautomat (ab Stufe „automat“): eine Walze dreht („walzen_takt“ s je Symbol), jeder Zauber hält sie auf dem
+##     gezeigten Element an, dann dreht die nächste; stehen alle drei, wirkt ihr großer Zauber gratis. Drei gleiche
+##     (ab Stufe „paulslot“): bis Wellenende alle „paulslot_takt“ s ein zufälliger Zauber. Bis „sil_max“ Silhouetten;
+##     jede wirft beim Münzwurf mit „mitwurf“ der Stärke mit, wenn ein Gegner in Wurfweite ist.
 ##   gluecksbombe.stufen: [Name, Anteil, Schaden, Radius, Rückstoß in Feldern] – gewürfelt beim Platzen.
 ##   silhouette: Relais im „radius“ um sie (+„relais_weite“ Felder), Echo mit „echo“ der Stärke, Band bis „band_max“ Felder.
-##   kleiner_gewinn: zwei Walzen zeigen das Element des Zaubers – Jetons und Stärke.
-##   Mischzauber (sortierte Kombination): QQX falschgeld, QQV schmiergeld, QXX inflation, VXX zaubertrick, QVV einsatz,
-##     VVX spiegel, QVX jackpot (Walzen Q/X/V: je Walze ein Mini-Zauber, drei gleiche: voll und Ringregen).
-##   kontakt: Dash oder Blink durch ein langsames Geschoss (Glücksbombe, Falschgeld) im „abstand“ zur Strecke.
+##   Zauber (sortierte Kombination, PaulZauber.KOMBI): klein Q muenzfaecher, X wuerfelwurf, V doppelgaenger; mittel
+##     QQ geldwirbel, XX gluecksbombe, VV bannkreis, QX schnellfeuer, QV falschgeld, VX zaubertrick; groß QQQ goldregen,
+##     XXX inflation, VVV spiegel, QQX zahltag, QQV schmiergeld, QXX kurssturz, VXX sturmlauf, QVV einsatz,
+##     VVX echosturm, QVX jackpot.
+##   kontakt: Dash oder Blink durch ein langsames Geschoss (Glücksbombe) im „abstand“ zur Strecke.
 ## Rückansicht je Held für die Schulterperspektive (HeldSchulter): Ordner, Dateipräfix der Streifen und Höhe der
 ## Figur in Feldern. Helden ohne Eintrag spielen nur in der Ego-Sicht.
 const SCHULTER_BILDER := {
@@ -1659,9 +1696,29 @@ const SCHULTER_BILDER := {
 const PAUL_EGO := {
 	"muenze": {"schaden": 16.0, "takt": 0.45, "weite": 11.0, "tempo": 26.0, "wurf": 0.35, "los": 0.1, "radius": 0.36},
 	"jetons": {"treffer_je": 3, "kill": 2, "tod": 0.3, "leben": 0.1},
-	"zauber": {"cast": 0.9, "wirkt": 5, "abkling": 6.0, "halb": 0.5, "multi_pause": 0.6, "walzen_stehen": 1.5, "spannung": 0.45},
-	"goldregen": {"radius": 2.2, "weite": 9.0, "sek": 2.5, "schaden": 12.0, "takt": 0.25, "jeton_jeder": 4},
-	"gluecksbombe": {"tempo": 3.0, "sek": 1.2, "stufen": [
+	"zauber": {"cast": [0.35, 0.7, 0.9], "wirkt": 5, "abkling": [2.0, 6.0, 12.0], "halb": 0.5, "walzen_takt": 0.8,
+		"walzen_stehen": 1.6, "paulslot_takt": 4.0, "sil_max": 3, "mitwurf": 0.4},
+	# klein: Münzfächer (Kegel aus „muenzen“ Münzen, je „schaden“ × Münzschaden), Würfelwurf (Linie, jeder getroffene
+	# Gegner bekommt die gewürfelte Augenzahl: 1 Frost, 2 Betäubung, 3 Markierung, 4 Rückstoß, 5 doppelter Schaden,
+	# 6 Jeton), Doppelgänger (Silhouette am Ziel)
+	"muenzfaecher": {"muenzen": 7, "winkel": 50.0, "schaden": 0.8, "weite": 7.0},
+	"wuerfelwurf": {"weite": 8.0, "tempo": 16.0, "breite": 0.55, "schaden": 30.0, "frost": 0.5, "sek": 2.5, "betaeubt": 1.0,
+		"mark_sek": 4.0, "rueck": 1.5},
+	"doppelgaenger": {"weite": 7.0, "sek": 8.0},
+	# mittel: Geldwirbel lädt „cast“ s vor Paul und fährt dann die Linie entlang (hebt hoch, schiebt weiter),
+	# Schnellfeuer: Wurftakt ×„faktor“ für „sek“ s
+	"geldwirbel": {"cast": 1.2, "weite": 8.0, "tempo": 10.0, "breite": 0.8, "schaden": 45.0, "hoch_sek": 0.9, "stoss": 1.5},
+	"schnellfeuer": {"sek": 5.0, "faktor": 2.0},
+	# groß: Goldregen als Wolke (wenig Schaden, viele Jetons), Zahltag (Aura um Paul: Schaden und je „jeton_jeder“
+	# Treffer ein Jeton), Kurssturz (Linie durch alles, „verwundbar“ s markiert), Sturmlauf („kanal“ s: Paul und die
+	# Silhouetten dashen abwechselnd durch den nächsten Gegner in „weite“), Echo-Sturm (jede Silhouette wirkt den
+	# letzten mittleren Zauber mit „staerke“)
+	"goldregen": {"radius": 2.4, "weite": 9.0, "sek": 3.0, "schaden": 7.0, "takt": 0.25, "jeton_jeder": 2, "wolke": 2.8},
+	"zahltag": {"sek": 6.0, "radius": 2.5, "takt": 0.5, "schaden": 14.0, "jeton_jeder": 3},
+	"kurssturz": {"weite": 11.0, "breite": 0.7, "schaden": 70.0, "verwundbar": 5.0},
+	"sturmlauf": {"kanal": 2.0, "weite": 6.0, "durch": 1.5, "schaden": 40.0, "stoss": 0.8, "breite": 0.6},
+	"echosturm": {"staerke": 0.8},
+	"gluecksbombe": {"tempo": 3.0, "sek": 1.2, "weite": 8.0, "flug": 0.7, "bogen": 1.6, "stufen": [
 		["Rohrkrepierer", 0.2, 25.0, 0.8, 0.0], ["Volltreffer", 0.6, 80.0, 1.6, 0.0], ["Riesenknall", 0.2, 180.0, 2.6, 1.2]]},
 	"bannkreis": {"radius": 2.0, "weite": 9.0, "sek": 5.0, "tempo": 0.6, "mark_sek": 1.0},
 	"blink": {"felder": 3.0, "abkling": 5.0, "unverwundbar": 0.15, "silhouette_sek": 8.0, "kopien": 5, "kopien_sek": 0.3},
@@ -1669,13 +1726,16 @@ const PAUL_EGO := {
 	"doppelsprung": {"hoehe": 1.7},   # höchster Punkt über dem Boden – knapp über der Wallkrone (EgoModus.WAND_HOCH 1,6)
 	"silhouette": {"radius": 0.8, "relais_weite": 4.0, "echo": 0.6, "band_schaden": 10.0, "band_takt": 0.5, "band_mark": 0.8,
 		"band_max": 9.0, "band_breite": 0.4, "flackern": 2.0},
-	"kleiner_gewinn": {"jetons": 2, "staerke": 1.25},
-	"falschgeld": {"tempo": 4.5, "sek": 1.2, "liegt": 4.0, "leben": 400.0, "knall": 60.0, "knall_radius": 1.8},
+	"falschgeld": {"weite": 9.0, "liegt": 4.0, "leben": 400.0, "knall": 60.0, "knall_radius": 1.8},
 	"schmiergeld": {"radius": 2.2, "weite": 9.0, "sek": 3.0, "drift": 0.4},
-	"inflation": {"spruenge": 3, "je_jetons": 5, "max": 7, "schaden": 35.0, "weite": 2.5, "ziel_weite": 9.0},
-	"zaubertrick": {"abkling": 3.0, "weite": 6.0, "riss_sek": 1.5, "schaden": 25.0, "rueck": 0.8, "breite": 0.5},
-	"einsatz": {"radius": 2.5, "weite": 9.0, "sek": 6.0, "kills": 4, "lohn": 8, "schaden": 90.0, "rueck": 1.0},
-	"spiegel": {"sek": 6.0, "abstand": 2.0},
+	"inflation": {"cast": 1.0, "spruenge": 3, "je_jetons": 5, "max": 7, "schaden": 35.0, "weite": 2.5, "ziel_weite": 9.0,
+		"sprung_takt": 0.35, "knall": 45.0, "knall_radius": 1.5},
+	"zaubertrick": {"weite": 6.0, "riss_sek": 1.5, "schaden": 25.0, "rueck": 0.8, "breite": 0.5},
+	# Einsatz gewinnt, wenn darin „anteil“ der Leben aller Gegner im Feld zerstört ist oder eine Elite darin fällt;
+	# Lohn und Knall wachsen je Welle. Spiegelkabinett: bis die große Abklingzeit um ist, dazu „plus“ s.
+	"einsatz": {"radius": 2.5, "weite": 9.0, "sek": 6.0, "anteil": 0.5, "lohn": 6, "lohn_je_welle": 0.5, "schaden": 90.0,
+		"schaden_je_welle": 0.06, "rueck": 1.0},
+	"spiegel": {"plus": 4.0, "abstand": 2.0},
 	"jackpot": {"walzen": 1.2, "takt": 0.4, "regen_radius": 1.2, "regen_sek": 1.2, "bombe": 50.0, "kreis_radius": 1.2,
 		"kreis_sek": 2.5, "ringe_sek": 2.0, "ringe_radius": 3.0},
 	"kontakt": {"abstand": 0.6, "dash_tempo": 2.0, "dash_weite": 4.0, "blink_staerke": 0.7},
@@ -1683,18 +1743,51 @@ const PAUL_EGO := {
 	# „nah“: so viele Felder darf Paul entfernt stehen, „versatz“: Felder vom Lichtterminal (Basismitte), „uebung“:
 	# so viele Jetons hat Paul im Übungsgelände.
 	"gacha": {"schritt": 5, "stufen": [5, 15, 30, 60], "nah": 2.0, "versatz": 1.5, "uebung": 40},
-	# Tränke aus dem Automaten (PaulTraenke): wirken bis zum Ende der nächsten Welle. Reihenfolge = Felder in
-	# traenke.png. „gewicht“: Ziehchance in %, ab Stufe III gelten für die seltenen „selten_ab3“ (Rest anteilig).
-	# Werte je Stufe I–IV: tempo/weite/kraft/sprint +Anteil, kasino ×Chance (Jackpot höchstens „jackpot_max“),
+	# Beute aus dem Automaten (PaulTraenke, PaulBeute): Tränke, Runen und Leihwaffen wirken bis zum Ende der nächsten
+	# Welle, Gegenstände liegen im Beutel (höchstens „beutel“) und wirken auf [T]. Reihenfolge = Felder in traenke.png
+	# (die ersten 8) und beute.png (der Rest). „art“ und „bereich“ je Eintrag; „gewicht“: Ziehchance in %, so verteilt,
+	# dass jeder Bereich (Schaden, Tempo, Kontrolle, Sicherheit, Geld, Chaos) etwa ein Sechstel bekommt. Ab Stufe III
+	# gelten für die seltenen „selten_ab3“ (Rest anteilig).
+	# Werte je Stufe I–IV: tempo/weite/kraft/sprint +Anteil, kasino: Walzen des Spielautomaten ×langsamer,
 	# kuehl −Anteil der Abklingzeiten, glueck: Wiederholungen „wdh“ mit „staerke“ nach „verz“ s, granate: Magazin je
 	# Welle und Schadensfaktor (Werte und Granate wie Sonde 7s Luftschlag).
+	# Runen: doppel Schaden +Anteil (mal den Krafttrank), hast Wurf- und Lauftempo +Anteil, illusion „sil“ Silhouetten
+	# für die ganze Welle, arkan Zauberstärke + und Abklingzeiten − je Anteil, schild Lebenspuffer je Welle,
+	# regen Leben je s. Gegenstände: rauch „sek“ lang zielen Gegner nicht auf Paul, midas „sek“ lang je Kill „gold“,
+	# auffrischer alle Abklingzeiten zurück, aegis (von selbst) ein Fallen ohne Jeton-Verlust.
+	# Leihwaffen: ladestrahl (Brakk, Linksklick halten und loslassen, „laden“ s bis voll, Linie durch Gegner),
+	# sondeschild (Schild lädt alle „abkling“ s, bricht mit „blitz“ Schaden im „radius“), pliplop (Begleiter schießt
+	# alle „takt“ s auf den nächsten Gegner in „weite“).
 	"traenke": {
-		"reihe": ["tempo", "weite", "kasino", "kraft", "sprint", "kuehl", "glueck", "granate"],
-		"gewicht": [15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 5.0, 5.0],
-		"selten": ["glueck", "granate"], "selten_ab3": 8.0,
+		"reihe": ["tempo", "weite", "kasino", "kraft", "sprint", "kuehl", "glueck", "granate",
+			"doppel", "hast", "illusion", "arkan", "schild", "regen", "auffrischer", "rauch", "aegis", "midas",
+			"ladestrahl", "sondeschild", "pliplop"],
+		"art": ["trank", "trank", "trank", "trank", "trank", "trank", "trank", "trank",
+			"rune", "rune", "rune", "rune", "rune", "rune", "gegenstand", "gegenstand", "gegenstand", "gegenstand",
+			"waffe", "waffe", "waffe"],
+		"bereich": ["tempo", "kontrolle", "kontrolle", "schaden", "tempo", "tempo", "chaos", "schaden",
+			"schaden", "tempo", "chaos", "kontrolle", "sicherheit", "sicherheit", "chaos", "sicherheit", "geld", "geld",
+			"schaden", "sicherheit", "chaos"],
+		"gewicht": [5.0, 6.0, 5.0, 7.0, 4.0, 4.0, 3.0, 3.0,
+			5.0, 4.0, 6.0, 5.0, 5.0, 4.0, 5.0, 4.0, 7.0, 9.0,
+			3.0, 3.0, 3.0],
+		"selten": ["glueck", "granate", "ladestrahl", "sondeschild", "pliplop"], "selten_ab3": 5.0, "beutel": 3,
+		"doppel": [0.25, 0.5, 0.75, 1.0],
+		"hast": [0.1, 0.15, 0.2, 0.3],
+		"illusion": {"sil": [1, 2, 2, 2], "abstand": 2.0},
+		"arkan": [0.1, 0.15, 0.2, 0.25],
+		"schild": [60.0, 90.0, 120.0, 160.0],
+		"regen": [2.0, 3.0, 4.0, 6.0],
+		"auffrischer": [0, 0, 0, 0],
+		"rauch": {"sek": [8.0, 8.0, 9.0, 10.0]},
+		"aegis": [0, 0, 0, 0],
+		"midas": {"sek": [15.0, 15.0, 18.0, 20.0], "gold": [2, 3, 4, 6]},
+		"ladestrahl": {"laden": 1.0, "schaden": [80.0, 100.0, 125.0, 160.0], "weite": 10.0, "breite": 0.6},
+		"sondeschild": {"schild": [100.0, 130.0, 160.0, 200.0], "abkling": 12.0, "blitz": [30.0, 40.0, 50.0, 70.0], "radius": 2.0},
+		"pliplop": {"takt": [0.6, 0.5, 0.45, 0.35], "schaden": [14.0, 18.0, 22.0, 30.0], "weite": 6.0},
 		"tempo": [0.15, 0.25, 0.35, 0.5],
 		"weite": [0.15, 0.25, 0.4, 0.6],
-		"kasino": [1.5, 2.0, 2.5, 3.0], "jackpot_max": 0.5,
+		"kasino": [1.25, 1.5, 1.75, 2.0],
 		"kraft": [0.15, 0.25, 0.4, 0.6],
 		"sprint": [0.1, 0.15, 0.22, 0.3],
 		"kuehl": [0.1, 0.18, 0.26, 0.35],
@@ -2077,7 +2170,7 @@ static func setze_vollbild(an: bool) -> void:
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if an else DisplayServer.WINDOW_MODE_WINDOWED)
 	# Web – Keyboard Lock (nur Chrome/Edge): ein kurzes Esc geht ans Spiel, erst langes Halten verlässt das Vollbild.
-	# Nur nach einer Nutzergeste aufrufen (Knopf, Taste, Klick auf „Klicken zum Fortsetzen“) – nie beim Laden.
+	# Nur nach einer Nutzergeste aufrufen (Knopf, Taste, Klick auf „Weiter“ oder „Klicken zum Weiterspielen“) – nie beim Laden.
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("if (navigator.keyboard && navigator.keyboard.lock) { %s }" % \
 			("navigator.keyboard.lock(['Escape']).catch(function(){});" if an else "navigator.keyboard.unlock();"))
@@ -2251,11 +2344,13 @@ const ELITE_AKTE := {
 ## Zusatztrupps je Akt-Runde: so viele Gegner mehr je Akt-Position (1–4).
 const ELITE_ZUSATZ_JE_AKT: int = 1
 ## Boss
-const ELITE_BOSS_LEBEN := {"hund": 30.0, "schild": 10.0, "sprenger": 28.0, "sani": 16.0, "sphaere": 14.0, "fahne": 8.0, "rauch": 15.0, "belagerung": 6.0, "schwarm": 7.0}          # × Grundleben des Typs (vor Rundenfaktor)
+const ELITE_BOSS_LEBEN := {"hund": 30.0, "schild": 10.0, "sprenger": 28.0, "sani": 16.0, "sphaere": 11.0, "fahne": 8.0, "rauch": 15.0, "belagerung": 6.0, "schwarm": 7.0}          # × Grundleben des Typs (vor Rundenfaktor)
 const ELITE_BOSS_PANZER := {"hund": 3.0, "schild": 6.0, "sprenger": 4.0, "sani": 3.0, "sphaere": 3.0, "fahne": 2.0, "rauch": 3.0, "belagerung": 6.0, "schwarm": 4.0}
 ## × Tempo des Typs. Bosse laufen an Truppen vorbei (ELITE_BOSS_KAEMPFT): die Schweren (Festung, Wall, Schwarmmutter) sind
 ## deshalb am langsamsten, Läufer (Bannerträger, Bohrmeister, Spawner-Hund) mit 0,9 Felder/s am flinksten.
-const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.65, "sprenger": 0.6, "sani": 0.9, "sphaere": 0.8, "fahne": 0.39, "rauch": 0.8, "belagerung": 0.6, "schwarm": 0.8}
+const ELITE_BOSS_TEMPO := {"hund": 0.5, "schild": 0.65, "sprenger": 0.6, "sani": 0.9, "sphaere": 0.6, "fahne": 0.39, "rauch": 0.8, "belagerung": 0.6, "schwarm": 0.8}
+const ELITE_BOSS_RAUSCH_MAX := 1.25   # Elite-Bosse: Rausch-Effekte (Banner, Aufputsch, Sprint) höchstens so schnell
+const ELITE_BOSS_CC := 0.5   # Elite-Bosse: Betäubung, Halten, Rückwärts-Stören und Kaliber-Rückstoß wirken nur so stark (Frost/Schleim voll)
 ## Bleibt der Boss an Bodentruppen hängen und kämpft? Sonst läuft er an ihnen vorbei und wirkt nur über seine Fähigkeit
 ## (Wälle versperren weiter). Gilt auch für die Boss-Karte im Phantom-Angriff.
 const ELITE_BOSS_KAEMPFT := {"hund": true, "schild": false, "sprenger": false, "sani": false, "sphaere": false, "fahne": false, "rauch": false, "belagerung": false, "schwarm": false}
@@ -2334,6 +2429,8 @@ const SCHLACHTRUF_SEK: float = 4.0
 const SCHLACHTRUF_MAL: float = 2.0
 const GRANATE_RADIUS: float = 1.2
 const GRANATE_SEK: float = 5.0
+const ELITE_GRANATE_ABKLING: float = 6.0          # Rauchwerfer-Elite mit Granatgürtel: höchstens so lange zwischen zwei Würfen (vorher 9 s) …
+const ELITE_GRANATE_WEITE: float = 6.5            # … und mindestens so weit (Felder; vorher 5)
 const GRANATE_ANSAGE: float = 0.7                 # Landefeld so lange vorher in der Farbe der Sorte
 const GRANATE_FARBEN := {"rauch": Color(0.75, 0.75, 0.78), "gas": Color(0.35, 0.95, 0.35), "kleber": Color(1.0, 0.85, 0.2), "schall": Color(0.7, 0.4, 1.0), "aufputsch": Color(1.0, 0.3, 0.3), "emp": Color(0.35, 0.7, 1.0)}
 const GAS_DPS: float = 6.0
@@ -2362,7 +2459,9 @@ const FESTUNG_SCHLAG_ANSAGE: float = 1.0
 const FESTUNG_SCHLAG_SCHADEN: float = 30.0
 const FESTUNG_SCHLAG_TAKT: float = 4.0
 const DROHNENWURF_WEIT: float = 3.0
-const DROHNENWURF_AKT4: int = 4                   # im vierten Akt vier statt drei Drohnen
+const DROHNENWURF_ANZAHL: int = 5                 # so viele Drohnen wirft ein Schwarmgeist beim Tod (Special; vorher 3) …
+const DROHNENWURF_AKT4: int = 6                   # … im vierten Akt so viele
+const ELITE_SCHWARM_LEBEN: float = 1.25           # Schwarmgeister im Schwarm-Akt (Special) haben so viel mehr Leben
 const DROHNENWURF_ANSAGE: float = 0.5
 const MUTTER_PULS_TAKT: float = 15.0
 const MUTTER_PULS: int = 2
@@ -3022,6 +3121,22 @@ const PAUL_FIGUR_PREIS := 150
 const ELITE_BANNER_SEK := 5.5
 const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul": FIGUR_PAUL}
 ## Brakk-Mode nach dem Playtest (19.11., Paul): Gegner kommen gegen Bodentruppen besser durch.
+## Truppenschaden im Brakk-Modus: Pauls Partien (136 Runden) zeigten in R10–R15 rund 40 % Truppenanteil, R5 18 %;
+## ×1,3 zielt auf 45–50 % in R10–R15 (schnellere Kills nehmen dem Helden zusätzlich Anteil).
+const BRAKK_TRUPPEN_SCHADEN := 1.3
+const UEBUNG_CHALLENGE_SEK := 30.0      # Übungsgelände: Dauer der Schießstand-Challenge
+const UEBUNG_CHALLENGE_NEU := 0.3       # … und so schnell stehen die Scheiben dabei wieder
+# Ego-/Schultersicht, Bewegungsgefühl (ego_gefuehl.gd; Schalter „Bewegungsglättung“ aus = sofort volle Geschwindigkeit)
+const EGO_BESCHLEUNIGUNG := 20.0        # Felder/s²: von 0 auf Lauftempo 3 in 0,15 s
+const EGO_BREMSEN := 30.0               # Felder/s²: steht nach 0,1 s
+const EGO_LUFT_STEUERUNG := 0.45        # Anteil davon in der Luft (Schwung bleibt, Lenken geht noch)
+const EGO_COYOTE := 0.1                 # s: so lange nach dem Verlassen einer Kante gilt ein Sprung noch vom Boden
+const EGO_SPRUNG_PUFFER := 0.12         # s: so früh vor der Landung gedrückt, springt er beim Aufsetzen
+const EGO_ZIEL_REIBUNG := 0.7           # Mausempfindlichkeit, solange das Fadenkreuz auf einem Gegner liegt (nur Maus)
+const EGO_ZIEL_REIBUNG_RAND := 1.4      # … Trefferradius dafür etwas größer
+const SCHULTER_TRAEGHEIT := 12.0        # 1/s: so schnell holt die Schulterkamera die Figur ein (Zeitkonstante 0,08 s)
+const SCHULTER_ROLLE_KIPP := 0.0        # Schulter: Anteil des Kamera-Kippens bei der Rolle (Ego: 1)
+const TUMBLE_PROFIL := 1.5              # Rolle: Tempo am Anfang (× Mittel), am Ende 2 − 1,5 = 0,5
 const BRAKK_BODEN_SCHADEN := 1.5       # Gegner machen gegen Truppen am Boden so viel mehr Schaden (Stellungen, Bauten, Brakk: normal)
 const BRAKK_DURCHBRUCH_SEK := 3.0      # so lange von Bodentruppen aufgehalten, dann bricht ein Nahkämpfer durch:
 const BRAKK_DURCHBRUCH_SCHUB := 0.5    # ... stößt die Truppe so viele Felder zur Seite ...
@@ -3330,6 +3445,14 @@ static var BOSS_SNIPER_ABSTAND_MIN := 8.0           # … mindestens so weit
 static var BOSS_SNIPER_KRONE_SEK := 7.0             # so oft wechselt er die Wallkrone (F5, 26.11., Paul: 7 statt 4; nur zwischen zwei Angriffen, auf der Krone mindestens einer – höchstens so lange wartet er dort darauf) …
 static var BOSS_SNIPER_ANKER_ANSAGE := 0.5          # … mit Brakks Anker: so lange steht das Seil …
 static var BOSS_SNIPER_ANKER_ZUG := 0.35            # … dann zieht es ihn hinauf
+## Phase 2 des Scharfschützen: „Jagd im Dunkeln“ (nemesis_sniper_dunkel.gd)
+static var BOSS_SNIPER_DUNKEL_SEK := 15.0          # so lange unsichtbar …
+static var BOSS_SNIPER_HELL_SEK := 10.0            # … dann so lange sichtbar, im Wechsel
+static var BOSS_SNIPER_LICHT := 0.65               # Helligkeit des Bilds im Dunkeln (1 = normal)
+static var BOSS_SNIPER_BLENDE := 0.3               # Ein-/Ausblenden (s)
+static var BOSS_SNIPER_NACHGLUEHEN := 0.5          # nach einem Angriff noch so lange sichtbar (s)
+static var BOSS_SNIPER_TREFFER_SEK := 1.0          # je Treffer von Brakk so lange als Umriss sichtbar …
+static var BOSS_SNIPER_TREFFER_MAX := 3.0          # … höchstens so lange gestapelt
 static var BOSS_SNIPER_FENSTER := 1.0              # H-4 (27.11., Paul): sein verwundbares Fenster je Schritt (s; vorher BOSS_ABFOLGE_FENSTER 1,25) …
 static var BOSS_SNIPER_BEWEGUNG := 0.7             # … und die Bewegung danach (s; vorher BOSS_ABFOLGE_BEWEGUNG 1,2)
 static var BOSS_SNIPER_DOPPEL_FENSTER := 0.5       # H-3: Doppelsturm – Fenster zwischen den beiden Stürmen (er dreht und setzt nach; in der Druckphase gilt BOSS_DRUCK_FENSTER)
@@ -3574,7 +3697,8 @@ const PORTRAITS: Array[String] = ["res://portraits/portrait_0.png", "res://portr
 	"res://portraits/portrait_13.png", "res://portraits/portrait_14.png", "res://portraits/portrait_15.png"]
 # Mehrere Sanitäter auf demselben Ziel – Anteil des Heilwerts für den 1., 2., 3. … nach Abstand zum Ziel
 # (die nächsten zuerst). Der letzte Eintrag gilt für alle weiteren. Gilt in allen Modi.
-const SANITAETER_STAPEL: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.5, 0.25, 0.0]
+const SANITAETER_STAPEL: Array[float] = [1.0, 0.5, 0.25, 0.0]   # Anteil je Rang nach Abstand (vorher 1, 1, 1, 1, 0,5, 0,25, 0)
+const SANI_HEIL_DECKEL := 0.03   # je Ziel höchstens so viel Maxleben je Sekunde aus allen Sanitätern (Feldlazarett, Chefarzt ausgenommen)
 const FERNKAMPF_GEFECHT_TEMPO := 0.35   # Battlesphäre: solange sie schießt, läuft sie nur mit diesem Anteil ihres Tempos
 # Platz auf dem Feld (15.11.): Felder sind nur das Wegraster. Einheiten stehen frei darin und halten Abstand nach ihrem Radius
 # (Anteil einer Feldbreite). 16.11.: enger gepackt, damit in den schmalen Gängen viele Einheiten in ein Feld passen und sich
@@ -4113,6 +4237,33 @@ static func experimente_aus() -> void:
 	if _modell_vom_standard:
 		_modell_vom_standard = false
 		modell_zuruecksetzen()
+	if _brakk_zins:
+		_brakk_zins = false
+		var standard := modell_standard()
+		var s: GDScript = Werte
+		for n in BRAKK_ZINS_SCHLUESSEL:
+			var v: Variant = standard[n]
+			s.set(n, v.duplicate(true) if v is Array else v)
+
+
+## Brakk-Modus Classic: Zinsen wie im Normalmodus (Staffel, Leck-Sperre, Checkpoint-Anteil aus STANDARD_MODELL),
+## alles andere bleibt bei den Brakk-Regeln. Ein Labor-Modell (TD_MODELL) hat Vorrang.
+const BRAKK_ZINS_SCHLUESSEL: Array[String] = ["ZINS_STAFFEL", "ZINS_AB_RUNDE", "ZINS_LECK_SPERRE", "ZINS_CP_FAKTOR"]
+static var _brakk_zins := false
+
+static func brakk_zins_ein() -> void:
+	if modell_name != "" or _brakk_zins:
+		return
+	var gelesen := _lies_modell(STANDARD_MODELL)
+	if gelesen.has("fehler"):
+		return
+	modell_standard()   # Standardwerte merken, bevor etwas geändert wird
+	var s: GDScript = Werte
+	for n in BRAKK_ZINS_SCHLUESSEL:
+		if (gelesen["werte"] as Dictionary).has(n):
+			var v: Variant = gelesen["werte"][n]
+			s.set(n, v.duplicate(true) if v is Array else v)
+	_brakk_zins = true
 
 
 ## Beginn einer Partie mit den Regeln des Normalmodus (Normalspiel, Sandbox, Phantom-Verteidigung): Standard, außer das

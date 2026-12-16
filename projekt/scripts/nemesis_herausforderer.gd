@@ -162,7 +162,8 @@ func _ansagen() -> void:
 	Musik.duell(spiel.get_tree(), true)   # C1: Musik aus (HERAUSFORDERER_MUSIK_DB) …
 	_aufbau_versucht = false
 	_drohne_aus(0.1)
-	_drohne = Drohne.new()                # … dafür die Erscheinungsmusik
+	_drohne = Drohne.new()                # … bis zum Auftritt nur ein leiser, tiefer Spannungston
+	_drohne.spannung = true
 	add_child(_drohne)
 
 
@@ -188,6 +189,9 @@ func _auftritt() -> void:
 		_drohne_aus(1.0)
 		return
 	person = p
+	_drohne_aus(0.5)                       # das Boss-Stück beginnt mit dem Auftritt und läuft bis ende()
+	_drohne = Drohne.new()
+	add_child(_drohne)
 	# steht er schon im Feld (oder liegt er dort), verschwindet er dort und kommt allein per Beam
 	var alt := nem.einheit_von(p)
 	if alt != null:
@@ -290,6 +294,8 @@ func ende(wie: String) -> void:
 	if zustand != "duell":
 		return
 	zustand = "ruhe"
+	if ist_sonde() and o24.arena == null:
+		Nemesis.sonde_zaehlen(wie == "vertrieben")   # Steckbrief im Hangar
 	protokoll.append({"was": "angriffe", "bei": o24.zeit, "je_art": angriffe_je_art.duplicate(), "kronen_ohne_angriff": kronen_ohne_angriff})   # F5
 	print("HERAUSFORDERER Angriffe je Art: %s" % str(angriffe_je_art))
 	if not zaehlung.is_empty():   # G2: Zählung abschließen (Bossarena-Tafel, Protokoll)
@@ -625,7 +631,6 @@ func _drin() -> void:
 	einheit._sprite.bewegt(false)
 	_bis_angriff = Werte.HERAUSFORDERER_ERSTER_ANGRIFF
 	kampfplatz.licht_an()
-	_drohne_aus(3.0)
 	protokoll.append({"was": "drin", "bei": o24.zeit, "innen": kampfplatz.innen_px(einheit.position)})
 
 
@@ -648,10 +653,11 @@ class Drohne extends AudioStreamPlayer:
 	var _aus := -1.0
 	var _aus_sek := 1.0
 	var _stueck := false
+	var spannung := false   # nur der Drone, leiser (zwischen Ansage und Auftritt)
 
 	func _ready() -> void:
 		var e: Dictionary = Musik.STUECKE.get("boss", {})
-		if not e.is_empty() and ResourceLoader.exists(str(e["pfad"])):
+		if not spannung and not e.is_empty() and ResourceLoader.exists(str(e["pfad"])):
 			var strom: AudioStreamMP3 = load(str(e["pfad"]))
 			Musik._schleife(strom, e)
 			stream = strom
@@ -664,7 +670,7 @@ class Drohne extends AudioStreamPlayer:
 		g.mix_rate = RATE
 		g.buffer_length = 0.3
 		stream = g
-		volume_db = -4.0 + Musik.prozent_db(Werte.musik)
+		volume_db = (-14.0 if spannung else -4.0) + Musik.prozent_db(Werte.musik)
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		play()
 

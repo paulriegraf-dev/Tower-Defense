@@ -1,13 +1,14 @@
 extends SceneTree
 ## H/I/J (27.11., Paul): Fenstertest der Bossarena – Sichtprüfung mit Bildern (kein headless):
 ##
-##   TD_OFFLINE=1 godot --path . -s werkzeuge/bossfenster_test.gd -- scharf|gunner|plasma <Bildordner>
+##   TD_OFFLINE=1 godot --path . -s werkzeuge/bossfenster_test.gd -- scharf|gunner|plasma|sonde|krone|dunkel <Bildordner>
+## krone: Sniper frei (Kronenwechsel, Blatt je Bild), dunkel: dasselbe in Phase 2 (Jagd im Dunkeln).
 ##
 ## Rechter Bildschirm, 30 fps, ohne Fokus, Maus bleibt frei. Brakk Stufe 8 mit Standardringen, Klon erzwungen. Der Test
 ## richtet Brakks Blick auf den Boss, löst die neuen Angriffe nacheinander aus und speichert Bilder; danach läuft das Duell
 ## frei weiter (Bilder alle 6 s). Brakk hält durch (Leben aufgefüllt).
 
-const ARTEN := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}   # 9.12.: Sonde 7 (frei, Bilder alle 2 s)
+const ARTEN := {"krone": "scharfschuetze", "dunkel": "scharfschuetze", "scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}   # 9.12.: Sonde 7 (frei, Bilder alle 2 s)
 
 var spiel: Node
 var o: Order24
@@ -38,7 +39,7 @@ func _initialize() -> void:
 	Werte.lade_karte(Werte.ORDER24_KARTE_NAME)
 	BrakkBossarena.laeuft = true
 	BrakkBossarena.wahl = {"boss": str(ARTEN[art]), "stufe": 8, "ringe": "standard", "frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]],
-		"ladungen": 1, "phase2": false, "klon": true}
+		"ladungen": 1, "phase2": art == "dunkel", "klon": art != "krone" and art != "dunkel"}
 	var main_skript: GDScript = load("res://scripts/main.gd")
 	main_skript.set("naechster_start", "normal")
 	spiel = load("res://main.tscn").instantiate()
@@ -88,10 +89,14 @@ func _process(_delta: float) -> bool:
 		_i += 1
 	if _i >= plan.size():
 		_frei_bild += _delta
-		if _frei_bild >= (2.0 if art == "sonde" else 6.0):
+		var frei := art in ["sonde", "krone", "dunkel"]
+		if _frei_bild >= (2.0 if frei else 6.0):
 			_frei_bild = 0.0
 			_bild("frei_%d" % int(t))
-		if t >= (36.0 if art == "sonde" else 75.0) or h.zustand != "duell":
+			if art == "dunkel" or art == "krone":
+				var bs: Variant = h.typ.get("dunkel")
+				print("FENSTER t=%.0f sichtbar=%s dunkel=%s blatt=%s" % [t, h.einheit._sprite.visible, bs.dunkel if bs != null else "-", h.einheit._sprite.texture.resource_path.get_file() if h.einheit._sprite.texture != null else "leer"])
+		if t >= (36.0 if art == "sonde" else (45.0 if frei else 75.0)) or h.zustand != "duell":
 			print("FENSTER fertig %s: %d Bilder, Zählung %s" % [art, _bilder, str(h.zaehlung)])
 			quit(0)
 	return false
@@ -168,7 +173,7 @@ func _plan() -> Array:
 				[20.0, _frei],
 				[25.0, _klon_an], [25.6, _bild.bind("klon")], [28.0, _bild.bind("klon_2")], [29.0, _klon_aus],
 			]
-		"sonde":
+		"sonde", "krone", "dunkel":
 			return [[0.5, _frei]]
 	return []
 

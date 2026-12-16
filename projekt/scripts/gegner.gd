@@ -63,8 +63,12 @@ var gefroren := 0.0                 # Sekunden: vom Frostturm verlangsamt (schw�
 var eingefroren := 0.0              # Sekunden: Schockfrost – steht ganz still
 var sproede := 0.0                  # Sekunden: Sprödes Eis – nimmt mehr Schaden
 # Stufen v2 (stufen_v2.gd) – ohne Experimente bleibt alles leer
-var betaeubt := 0.0                 # Sekunden: Späher – steht still und tut nichts
-var angehalten := 0.0               # Sekunden: Lafette – bleibt stehen, kämpft weiter
+var betaeubt := 0.0:   # Sekunden: Späher – steht still und tut nichts
+	set(v):
+		betaeubt = _cc(betaeubt, v)
+var angehalten := 0.0:   # Sekunden: Lafette – bleibt stehen, kämpft weiter
+	set(v):
+		angehalten = _cc(angehalten, v)
 var v2z := {}                       # Panzer-Splitter, Ionen und Sperrfristen
 var klon := false                   # aus der Klonmaschine: keine Prämie, wird nicht noch einmal geklont
 var _panzer_blitz := 0.0   # Panzerung: Aufblitzen nach einem Treffer
@@ -79,7 +83,9 @@ var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt
 var ohne_cp := -1                   # diesen Checkpoint läuft er nicht an (-1 = alle)
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
-var rueckwaerts := 0.0              # Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
+var rueckwaerts := 0.0:   # Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
+	set(v):
+		rueckwaerts = _cc(rueckwaerts, v)
 var _rueck_weg: Array[Vector2i] = []   # Weg zurück (zum vorigen Checkpoint bzw. Startfeld)
 var _rueck_i := 1
 var _start_zelle := Vector2i.ZERO
@@ -100,7 +106,9 @@ var _f_modus := ""                  # Chefarzt – "lazarett" oder "beleben" in 
 var _bohr_wall := Karte.KEINE       # Bohrmeister – Wall, den er gerade anbohrt
 var _beleben_liste: Array = []      # Chefarzt – wen er gerade zurückholt ({typ, pos, ziel})
 var rausch := 0.0                   # Sekunden schneller (Sprint hinter dem Wall; E3: Kriegsbanner)
-var rausch_faktor := 1.0
+var rausch_faktor := 1.0:   # Elite-Bosse höchstens ELITE_BOSS_RAUSCH_MAX
+	set(v):
+		rausch_faktor = minf(v, Werte.ELITE_BOSS_RAUSCH_MAX) if boss else v
 var pi_ladungen := 0                # Pionier – Ladungen übrig
 var _pi_abkling := 0.0
 var _pi_fabrik := false             # hat schon eine Fabrik lahmgelegt
@@ -1077,6 +1085,12 @@ func _physics_process(_takt: float) -> void:
 ## es von dort normal weiter. Steht dort inzwischen ein Bauwerk, wartet er.
 ## Störsender – `sek` Sekunden zurück Richtung vorigen Checkpoint (bzw. Startfeld).
 ## Eine Wegsuche je Treffer; danach plant er mit plane_neu() wieder vorwärts.
+## Elite-Bosse: Betäubung, Halten und Rückwärts-Stören wirken nur ELITE_BOSS_CC so lang (Frost und Schleim nicht).
+## Nur das Mehr gegenüber dem jetzigen Wert wird gedämpft – Ablaufen bleibt unverändert.
+func _cc(alt: float, neu: float) -> float:
+	return alt + (neu - alt) * Werte.ELITE_BOSS_CC if boss and neu > alt else neu
+
+
 func stoeren(sek: float) -> void:
 	if rueckwaerts <= 0.0:
 		var ziel := karte.ziel_zelle(_ziel - 1) if _ziel > 0 else _start_zelle
@@ -1158,13 +1172,34 @@ func _heile(reichweite: float) -> void:
 			var anteil := _stapel_anteil(g, helfer)
 			if anteil <= 0.0:
 				continue
-			g.leben = minf(g.max_leben, g.leben + float(daten["heilung"]) * leben_faktor * anteil)
+			var menge := float(daten["heilung"]) * leben_faktor * anteil
+			if not boss:
+				menge = minf(menge, g.sani_topf(spiel._kampf_sek))   # Deckel je Ziel aus allen Sanitätern (Chefarzt nicht)
+				g._sani_topf -= menge
+			if menge <= 0.0:
+				continue
+			g.leben = minf(g.max_leben, g.leben + menge)
 			g.queue_redraw()
 			geheilt = true
 	if geheilt:
 		_sprite.angriff(float(daten["angriff_dauer"]))
 		# neue Grafik: nur ein leichter grüner Ring (der große Heil-Effekt schwebte in HD-2D in der Luft und war zu laut)
 		spiel.effekte.flaeche(position, reichweite, Color("5dfc8a", 0.35) if Werte.grafik_neu else Color("5dfc8a"))
+
+
+var _sani_topf := -1.0   # Heilung, die Sanitäter diesem Gegner gerade noch geben dürfen …
+var _sani_zeit := 0.0     # … füllt sich mit SANI_HEIL_DECKEL × Maxleben je Sekunde, höchstens bis zu einer Sekunde
+
+
+## Topf für die Sanitäter-Heilung an diesem Gegner (aufgefüllt bis `jetzt`).
+func sani_topf(jetzt: float) -> float:
+	var voll := Werte.SANI_HEIL_DECKEL * max_leben
+	if _sani_topf < 0.0 or jetzt < _sani_zeit:
+		_sani_topf = voll
+	else:
+		_sani_topf = minf(voll, _sani_topf + (jetzt - _sani_zeit) * voll)
+	_sani_zeit = jetzt
+	return _sani_topf
 
 
 ## Heilt dieser Sanitäter gerade mit? Nicht, wenn er noch wartet oder an einem Energieschild hängt.
@@ -1404,15 +1439,20 @@ func _wirf_rauch(reichweite: float) -> void:
 	if granate != "" or faehigkeit == "boss_rauch":
 		# Granatgürtel – Sorte des Werfers (Grenadier: alle im Wechsel)
 		var sorte := granate
-		if faehigkeit == "boss_rauch":
+		var guertel := faehigkeit != "boss_rauch"   # Elite mit Granatgürtel: weiter und öfter
+		if not guertel:
 			sorte = ["rauch", "gas", "kleber", "schall", "aufputsch"][_granate_nr % 5]
+		else:
+			reichweite = maxf(reichweite, Werte.ELITE_GRANATE_WEITE * Werte.ZELLE)
 		var ziel: Variant = spiel.elitewellen.granatziel(self, sorte, reichweite)
+		if ziel == null and guertel and sorte != "rauch":
+			ziel = spiel.elitewellen.granatziel_ersatz(self, reichweite)   # nicht warten: aufs nächstbeste Ziel
 		if ziel == null:
 			_abkling = 0.5
 			return
-		if faehigkeit == "boss_rauch":
+		if not guertel:
 			_granate_nr += 1
-		_abkling = float(daten["abklingzeit"])
+		_abkling = minf(float(daten["abklingzeit"]), Werte.ELITE_GRANATE_ABKLING) if guertel else float(daten["abklingzeit"])
 		_sprite.angriff(daten["angriff_dauer"])
 		spiel.elitewellen.wirf_granate(position, ziel, sorte, Werte.GRENADIER_RADIUS if faehigkeit == "boss_rauch" else Werte.GRANATE_RADIUS)
 		Ton.am_ort(spiel, "rauchwerfer", position)

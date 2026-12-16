@@ -211,6 +211,7 @@ var _wahl_seit := -10.0        # seit wann der Reiter gewählt ist (Einblenden d
 func _ready() -> void:
 	size = Vector2(640, 360)
 	scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+	Bildflaeche.mittig(self)   # aspect expand: Tafelfläche mittig
 	mouse_filter = Control.MOUSE_FILTER_STOP   # solange die Karte offen ist, wird nicht versehentlich gebaut
 	visible = false
 	_namen = PLAENE_GROSS.keys()

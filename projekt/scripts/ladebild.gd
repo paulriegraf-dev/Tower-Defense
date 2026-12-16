@@ -22,6 +22,7 @@ const NACH_DEM_LADEN := 0.45         # Sekunden: Rest auffüllen
 const AUSBLENDEN := 0.3
 const SCHWARZ_EIN := 0.15            # Einblendung ins Schwarz, bevor neu geladen wird
 const SCHWARZ_MAX := 8.0             # Sicherheit: so lange wartet das Schwarz höchstens auf die Landung
+const VORWAERMEN_MAX := 12.0         # Sicherheit: so lange wartet das Ladebild höchstens auf das Vorwärmen der Shader
 
 static var _aktiv: Ladebild = null
 
@@ -81,8 +82,10 @@ func _ready() -> void:
 
 func _passe_an() -> void:
 	var g := get_viewport().get_visible_rect().size
+	var k := minf(g.x / WELT.x, g.y / WELT.y)   # gleichmäßig (aspect expand) – Grund und Zeilen füllen den Rest
 	_flaeche.size = WELT
-	_flaeche.scale = Vector2(g.x / WELT.x, g.y / WELT.y)
+	_flaeche.scale = Vector2(k, k)
+	_flaeche.position = ((g - WELT * k) / 2.0).floor()
 
 
 func _process(delta: float) -> void:
@@ -110,7 +113,11 @@ func _process(delta: float) -> void:
 				fertig()   # Sicherheit, falls „fertig“ nie kommt
 		2:
 			var start := _fuellung
-			_fuellung = minf(1.0, start + echt * (1.0 - STAND_VOR_DEM_LADEN) / NACH_DEM_LADEN * 1.6)
+			if ShaderHalter.laeuft() and _zeit < VORWAERMEN_MAX:
+				# Shader werden noch vorgewärmt (ShaderHalter): das Logo zeigt den Fortschritt, das Bild bleibt stehen
+				_fuellung = maxf(start, lerpf(STAND_VOR_DEM_LADEN, 0.97, ShaderHalter.fortschritt()))
+			else:
+				_fuellung = minf(1.0, start + echt * (1.0 - STAND_VOR_DEM_LADEN) / NACH_DEM_LADEN * 1.6)
 			if _fuellung >= 1.0 and _zeit > 0.15:
 				_phase = 3
 				_zeit = 0.0
@@ -130,10 +137,10 @@ func _process(delta: float) -> void:
 func _male() -> void:
 	var ci := _flaeche
 	if _schwarz:
-		ci.draw_rect(Rect2(Vector2.ZERO, WELT), Color.BLACK)
+		ci.draw_rect(Bildflaeche.ganz(ci), Color.BLACK)
 		return
-	ci.draw_rect(Rect2(Vector2.ZERO, WELT), Marke.GRUND)
-	Marke.abtastzeilen(ci, Rect2(Vector2.ZERO, WELT), 1.0)
+	ci.draw_rect(Bildflaeche.ganz(ci), Marke.GRUND)
+	Marke.abtastzeilen(ci, Bildflaeche.ganz(ci), 1.0)
 	Marke.hoch(ci, _fuellung, 1.0, _gesamt)
 	Marke.linie(ci, _fuellung, 1.0, _gesamt)
 	var mx := WELT.x / 2.0

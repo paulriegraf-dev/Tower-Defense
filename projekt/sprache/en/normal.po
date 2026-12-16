@@ -117,8 +117,8 @@ msgstr "Ready. Start the first wave now. Your troops go to meet the enemies on t
 msgid "Leertaste · oder Klick auf „Start“"
 msgstr "Space · or click \"Start\""
 
-msgid "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende wird abgerechnet: erst die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen –, dann Zinsen auf dein Gold, aber nur ohne Lebensverlust, dann 150 fest."
-msgstr "[F] switches the speed to ×2 or ×3. Top left shows your lives and budget, and during a wave your loot next to them. At the end of each round you get paid: first the loot for your kills – less if enemies get through – then interest on your gold, but only if you lost no lives, then a flat 150."
+msgid "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende kommen Beute, Zinsen und %d fest dazu – die genauen Regeln stehen in der Übersicht [I]."
+msgstr "[F] switches the speed to ×2 or ×3. Top left shows your lives and budget, and during a wave your loot next to them. At the end of each round you get loot, interest and a fixed %d – the exact rules are in the Overview [I]."
 
 msgid "Taste F · Tempo"
 msgstr "Key F · Speed"
@@ -228,8 +228,8 @@ msgstr "And then there's Commander Brakk [8]: once per game, and you steer him w
 msgid "Checkpoints und Gegner"
 msgstr "Checkpoints and Enemies"
 
-msgid "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist."
-msgstr "From round 5 on, enemies capture the checkpoints if they stop there. A lost checkpoint is dangerous: the next wave starts there, and you get less interest. One of your troops goes to retake it once things are quiet."
+msgid "Ab Runde %d nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist."
+msgstr "From round %d on, enemies capture the checkpoints if they stop there. A lost checkpoint is dangerous: the next wave starts there. One of your troops goes to retake it once things are quiet."
 
 msgid "Oben steht immer, was als Nächstes kommt. Bevor eine neue Gegnerart oder eine Myriaden-Elite auftaucht, kündige ich sie an. Alles über Gegner, Truppen und Bauten steht in der Übersicht: Öffne sie, schau dich um und schließ sie wieder."
 msgstr "Up top you always see what's coming next. Before a new enemy type or a Myriaden elite shows up, I'll announce it. Everything about enemies, troops and buildings is in the Overview: open it, look around and close it again."
@@ -871,14 +871,14 @@ msgstr "You switch sides."
 msgid "Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand."
 msgstr "A phantom defends: another player's build, round by round, exactly as it stood back then."
 
-msgid "Jede Runde ein festes Budget. Im Taktikplaner wählst du Einheiten, Reihenfolge, Pausen und Würfe."
-msgstr "A fixed budget every round. In the Tactics Planner you pick units, order, pauses and throws."
+msgid "Dein Angriff beginnt in Runde %d mit einem festen Budget je Runde – die Verteidigung steht dann schon."
+msgstr "Your attack starts in round %d with a fixed budget each round. The defense is already built by then."
 
-msgid "Nimm dem Phantom alle %d Leben – oder halte Runde 20 so lange wie möglich. Am Ende gibt es Punkte."
-msgstr "Take all %d lives from the phantom – or hold round 20 as long as you can. Points are awarded at the end."
+msgid "Nimm dem Phantom alle %d Leben, dann übernimmt das nächste. Bis Runde 20 sammelst du Punkte."
+msgstr "Take all %d lives from the phantom and the next one takes over. You collect points until round 20."
 
-msgid "Deine Partie ist gespeichert und steht ab jetzt selbst als Phantom im Pool."
-msgstr "Your match is saved and is now in the pool as a phantom itself."
+msgid "Dein Bau steht ab jetzt selbst als Phantom im Pool."
+msgstr "Your build is now in the pool as a phantom itself."
 
 msgid "Ja, angreifen"
 msgstr "Yes, Attack"
@@ -1401,3 +1401,17 @@ msgstr "Wall Armor"
 msgctxt "melden"
 msgid "Nochmal"
 msgstr "Try Again"
+
+msgid "Die Fabrik hält jetzt zwei Truppen."
+msgstr "The factory now holds two troops."
+msgid "Im Taktikplaner ziehst du Trupps aufs Band und legst Startzeit, Formation und Ausgang fest. Ein Wurf kostet %d Gold extra."
+msgstr "In the Tactics Planner you drag squads onto the Belt and set start time, formation and exit. A throw costs %d gold extra."
+
+msgid "Ab Runde %d und %d wählst du einen von zwei Elite-Akten oder keinen. Der Boss am Ende kostet %d %% des Budgets und nimmt %d Leben, wenn er durchkommt."
+msgstr "From rounds %d and %d you choose one of two elite acts, or none. The boss at the end costs %d %% of the budget and takes %d lives if it gets through."
+
+msgid "Offline bleibt dein Bau ein Protokoll zum Hochladen."
+msgstr "Offline, your build stays a Phantom Log to upload."
+
+msgid "Später fortsetzen geht – etwas anderes starten zählt als Niederlage."
+msgstr "You can resume later – starting something else counts as a defeat."

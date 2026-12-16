@@ -97,6 +97,10 @@ func zeige_sieg(info: Dictionary, mit_angriff: bool) -> void:
 		"knoepfe": k,
 	}
 	(conf["zeilen"] as Array).append_array(spiel.namhaft.gedenkzeilen())   # gefallene Namhafte
+	var bef := MenueTafeln.befoerderung_punkt()
+	if not bef.is_empty():
+		conf["punkte"] = [bef]   # neuer Dienstgrad durch diesen Sieg
+		spiel.get_tree().create_timer(1.4).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "ui-achievement"))
 	if spiel._phantom_neu:
 		(conf["zeilen"] as Array).append(tr("Phantom-Modus freigeschaltet"))
 		spiel.get_tree().create_timer(2.6).timeout.connect(Ton.spiele.bind(spiel.get_tree().root, "modus_frei"))   # nach dem Siegklang

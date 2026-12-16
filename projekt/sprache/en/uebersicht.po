@@ -179,8 +179,8 @@ msgstr "At its target it stands still for %s s and detonates. If it falls first,
 msgid "Am stärksten an langen, geraden Gängen."
 msgstr "Strongest on long, straight lanes."
 
-msgid "An deinem Fuß entsteht ein Turm (nie zweimal derselbe hintereinander), du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort."
-msgstr "A tower appears at your feet (never the same twice in a row), you climb in: the mouse turns it around, you take %d%% less damage. After %s s or with [R] you climb out, the tower crumbles at once."
+msgid "An deinem Fuß entsteht ein Turm – zuerst ein Geschütz, danach wie dein häufigster Turm (Geschütz, Lanze, Frost; sonst Mörser) –, du steigst ein: Die Maus dreht ihn im Kreis, du nimmst %d %% weniger Schaden. Nach %s s oder mit [R] steigst du aus, der Turm zerfällt sofort."
+msgstr "A tower appears at your feet – a gun tower first, then like your most common tower (gun, lance, frost; otherwise mortar) –, you climb in: the mouse turns it around, you take %d%% less damage. After %s s or with [R] you climb out, the tower crumbles at once."
 
 msgid "Anfällig"
 msgstr "Vulnerable"
@@ -744,8 +744,8 @@ msgstr "Glitter Dust (Capsule Machine): a wall glitters gold; the troop in the p
 msgid "Gold bringen sie nicht."
 msgstr "They bring no gold."
 
-msgid "Greift Truppen in Stellungen an und legt Türme bis zum Rundenende lahm."
-msgstr "Attacks troops in posts and disables towers until the end of the round."
+msgid "Greift Truppen in Stellungen an und legt Türme kurz lahm."
+msgstr "Attacks troops in posts and briefly disables towers."
 
 msgid "Großbau in einer Zitadelle"
 msgstr "Large building in a citadel"
@@ -1074,8 +1074,8 @@ msgstr "With the hero's [E] it rolls over free tiles to a new spot (avoiding the
 msgid "Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite."
 msgstr "With the Tier 2 card Recoil Jet +%s range."
 
-msgid "Myr-Drohnen legen ihn bis zum Rundenende lahm."
-msgstr "Myr Drones disable it until the end of the round."
+msgid "Myr-Drohnen legen ihn lahm. Nach %d s startet er mit halbem Leben neu."
+msgstr "Myr Drones disable it. After %d s it restarts at half health."
 
 msgid "Münzschnipsen: Goldmünzen, %s Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +%d %%."
 msgstr "Coin flick: gold coins, %s damage. Golden Ammo works on them too, each promotion +%d%%."
@@ -1605,8 +1605,8 @@ msgstr "Towers, spread-out posts, advancing ground troops."
 msgid "Ultimative"
 msgstr "Ultimate"
 
-msgid "Ultimative · Zufallsturm"
-msgstr "Ultimate · Random Tower"
+msgid "Ultimative · Turm wie deine Basis"
+msgstr "Ultimate · Tower Like Your Base"
 
 msgid "Ultimative · einmal je Runde"
 msgstr "Ultimate · Once per Round"
@@ -2096,8 +2096,8 @@ msgstr "Paul's Buildings"
 msgid "Platz: ein freies Feld oder ein freier Erdwall (ohne Stellung, Turm, Tor). Auf dem Boden ist der Bau ein Hindernis wie eine Fabrik – den Gegnerweg darf er nicht ganz versperren. Paul läuft hin und baut selbst."
 msgstr "Spot: a free tile or a free wall (no post, tower or gate). On the ground the building is an obstacle like a factory – it must not block the enemy path completely. Paul walks over and builds it himself."
 
-msgid "Bau-Stufe 2 ab Titel %s, Stufe 3 ab Titel %s."
-msgstr "Building level 2 from title %s, level 3 from title %s."
+msgid "Jeden Bau einzeln ausbauen: Klick auf den Bau in der Bauphase. Stufe 2 kostet das %s-Fache, Stufe 3 das %s-Fache des Ladenpreises."
+msgstr "Upgrade each building on its own: click it in the build phase. Tier 2 costs %s×, tier 3 %s× its shop price."
 
 msgid "Klick auf Inkassobüro oder Mautstelle: Wirkkreis und Bilanz der Runde. Rechtsklick in der Bauphase: abreißen (halber Preis)."
 msgstr "Click on Debt Collector or Toll Booth: range circle and the round's balance. Right-click in the build phase: tear down (half price)."
@@ -2128,9 +2128,6 @@ msgstr "%d%%: %s – %s damage, %s tiles"
 msgid ", stößt %s Felder weg"
 msgstr ", pushes %s tiles"
 
-msgid "Jackpot · Multicast"
-msgstr "Jackpot · Multicast"
-
 msgid "Jackpot"
 msgstr "Jackpot"
 
@@ -2139,18 +2136,6 @@ msgstr "Reels"
 
 msgid "rein"
 msgstr "pure"
-
-msgid "Beim Zaubern"
-msgstr "Casting"
-
-msgid "Drei Walzen über Paul drehen mit und bleiben nacheinander stehen. Zeigen alle das Element des Zaubers, ist es ein Jackpot: %s s nach dem Zauber kommt er noch einmal."
-msgstr "Three reels above Paul spin along and stop one by one. If all show the spell's element, it's a jackpot: the spell comes again %s s later."
-
-msgid "Chance: 1 zu 27, mit einer reinen Kombination (QQQ, XXX, VVV) 1 zu 9. Die Walzen halten den Zauber nie auf."
-msgstr "Chance: 1 in 27, with a pure combo (QQQ, XXX, VVV) 1 in 9. The reels never delay the spell."
-
-msgid "Multicast"
-msgstr "Multicast"
 
 msgid "Münzsprung"
 msgstr "Coin Jump"
@@ -2198,32 +2183,14 @@ msgstr "Trail"
 msgid "Koffer-Zauber"
 msgstr "Case Spells"
 
-msgid "drei Elemente · R zaubert"
-msgstr "three elements · R casts"
-
 msgid "Elemente"
 msgstr "Elements"
 
-msgid "[Q] Geld, [X] Chaos (ab Stufe %d), [V] Zauber (ab Stufe %d) füllen drei Slots; ein viertes verdrängt das älteste. Die Slots bleiben nach dem Zaubern."
-msgstr "[Q] Money, [X] Chaos (from level %d), [V] Magic (from level %d) fill three slots; a fourth pushes out the oldest. The slots stay after casting."
-
-msgid "Münzen regnen %s s auf %s Felder Radius: %s Schaden alle %s s, jeder %d. Treffer ein Jeton."
-msgstr "Coins rain %s s on a %s-tile radius: %s damage every %s s, a chip every %d hits."
-
-msgid "QQQ Goldregen"
-msgstr "QQQ Gold Rain"
-
-msgid "Rollt bis %s s vor und platzt am ersten Gegner, an einer Mauer oder am Ende. Gewürfelt wird beim Knall:"
-msgstr "Rolls ahead up to %s s and bursts at the first enemy, a wall or the end. Rolled on the blast:"
-
-msgid "XXX Glücksbombe"
-msgstr "XXX Lucky Bomb"
+msgid "Eine Goldwolke regnet %s s Münzen auf %s Felder Radius: wenig Schaden (%s alle %s s), aber jeder %d. Treffer ein Jeton."
+msgstr "A gold cloud rains coins for %s s on a %s tile radius: low damage (%s every %s s), but every %dth hit a chip."
 
 msgid "Ein Kreis von %s Feldern Radius, %s s lang: Gegner darin sind %d %% langsamer und markiert."
 msgstr "A circle of %s tiles radius for %s s: enemies inside are %d%% slower and marked."
-
-msgid "VVV Bannkreis"
-msgstr "VVV Hex Zone"
 
 msgid "Silhouette"
 msgstr "Silhouette"
@@ -2237,23 +2204,8 @@ msgstr "Paul jumps %s tiles in the walking direction (forward without a key); wa
 msgid "Wo er stand, bleibt %s s eine goldene Silhouette mit einem Band zu ihm."
 msgstr "A gold silhouette stays %s s at the start, linked by a band."
 
-msgid "Zeigen zwei Walzen das Element: +%d Jetons, der Zauber wirkt %d %% stärker."
-msgstr "Two reels show the element: +%d chips, the spell is %d%% stronger."
-
-msgid "Ab Stufe %d wirkt ein Jackpot dreimal, ab Stufe %d viermal. Steht eine Silhouette, wirken die Wiederholungen an ihr."
-msgstr "From Tier %d a jackpot casts three times, from Tier %d four times. Repeats go off at the silhouette if one stands."
-
 msgid "Echo"
 msgstr "Echo"
-
-msgid "Relais · Echo · Band"
-msgstr "Relay · Echo · Band"
-
-msgid "Silhouette – drei Regeln"
-msgstr "Silhouette: three rules"
-
-msgid "Liegt der Zielpunkt eines Flächenzaubers auf der Silhouette oder rollt ein Geschoss über sie, springt der Zauber von ihr aus %s Felder weiter Richtung Fadenkreuz."
-msgstr "If an area spell targets the silhouette or a projectile rolls over it, the spell jumps on from there %s tiles toward the crosshair."
 
 msgid "Goldregen, Bannkreis und Schmiergeld wirken zusätzlich an der Silhouette mit %d %% Kraft."
 msgstr "Gold Rain, Hex Zone and Bribe also go off at the silhouette at %d%% power."
@@ -2261,32 +2213,9 @@ msgstr "Gold Rain, Hex Zone and Bribe also go off at the silhouette at %d%% powe
 msgid "Wer das Band zwischen Paul und Silhouette kreuzt, nimmt %s Schaden alle %s s und ist markiert. Nur bis %s Felder Abstand, weiter weg ist es gestrichelt und wirkungslos."
 msgstr "Enemies crossing the band between Paul and silhouette take %s damage every %s s and are marked. Only up to %s tiles apart; beyond that it is dashed and does nothing."
 
-msgid "Münzwurf und Dash lösen weder Relais noch Echo aus."
-msgstr "Coin Toss and Dash trigger neither Relay nor Echo."
-
-msgid "QQX Falschgeld"
-msgstr "QQX Fake Cash"
-
-msgid "Rollt wie die Bombe und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder."
-msgstr "Rolls like the bomb and lies %s s as a coin pile: enemies in range attack it instead of your troops. Bursts after %s damage or at the end (%s damage). Cast on the silhouette, it becomes the decoy."
-
 msgid "%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst."
 msgstr "For %s s, enemies within %s tiles do not attack and drift aimlessly. Bosses are only slowed."
 
-msgid "QQV Schmiergeld"
-msgstr "QQV Bribe"
-
-msgid "Kettenblitz vom Gegner am Fadenkreuz: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band."
-msgstr "Chain lightning from the enemy in the crosshair: %s damage, %d jumps, one more per %d chips held (up to %d). Also jumps via the silhouette and hits along the band."
-
-msgid "XXQ Inflation"
-msgstr "XXQ Inflation"
-
-msgid "Paul und Silhouette tauschen den Platz, die Silhouette steht wieder %s s. Auf der Strecke reißt der Boden auf: %s Schaden und Rückstoß. Cooldown %s s."
-msgstr "Paul and silhouette swap places; the silhouette stands %s s again. The ground cracks along the route: %s damage and knockback. Cooldown %s s."
-
-msgid "XXV Zaubertrick"
-msgstr "XXV Magic Trick"
 
 msgid "Paul: %s (St. 1)"
 msgstr "Paul: %s (T1)"
@@ -2294,55 +2223,17 @@ msgstr "Paul: %s (T1)"
 msgid "Der aktive Ring (Mausrad) wirkt mit seinem Grundeffekt auf Münzwurf, Dash-Spur und Band: Markierung, Bremse, Brand, Sprung. Im Ringregen des Jackpots wirken alle gekauften Ringe. Glutstrahlring mehr Schaden, Taktring schnellere Würfe, Wirbelring wird im Dauerwurf schneller."
 msgstr "The active ring (mouse wheel) adds its base effect to coin toss, dash trail and band: mark, slow, blaze, jump. In the jackpot's Ring Rain all bought rings act. Ember Beam Ring more damage, Tempo Ring faster tosses, Vortex Ring speeds up while holding."
 
-msgid "VVQ Einsatz"
-msgstr "VVQ Wager"
-
-msgid "Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Sterben darin %d Gegner, gibt es %d Jetons und einen Knall (%s Schaden). Sonst: VERFEHLT."
-msgstr "A bet: a holo field (%s tiles radius, %s s) at the target or the silhouette. If %d enemies die in it, you get %d chips and a blast (%s damage). Otherwise: FAILED."
-
-msgid "VVX Spiegelkabinett"
-msgstr "VVX Mirror Maze"
-
-msgid "%s s lang zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul). Für jede gelten alle drei Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen."
-msgstr "For %s s two mirror silhouettes stand %s tiles left and right of the real one (or of Paul). All three rules apply to each; the band splits its damage. Magic Trick swaps with a random one."
-
-msgid "QXV Jackpot"
-msgstr "QXV Jackpot"
-
-msgid "Eigene Walzen drehen %s s. Jede wirkt beim Stehenbleiben einen kleinen reinen Zauber ihres Elements am Fadenkreuz."
-msgstr "Its own reels spin %s s. Each one casts a small pure spell of its element at the crosshair when it stops."
-
-msgid "Drei gleiche (1 zu 9): der volle Zauber und der Ringregen. Alle gekauften Ringe kreisen %s s um das Ziel und wirken dann je einmal auf jeden Gegner in %s Feldern."
-msgstr "Three of a kind (1 in 9): the full spell plus Ring Rain. All bought rings circle the target for %s s, then each hits every enemy within %s tiles once."
-
-msgid "Dash und Blink durch Geschosse"
-msgstr "Dash and Blink through shots"
-
-msgid "Dashst du durch die Glücksbombe oder das Falschgeld, fliegt es in Dash-Richtung weiter: doppelt so schnell, %s Felder weiter."
-msgstr "Dash through the Lucky Bomb or Fake Cash and it flies on in your dash direction: twice as fast, %s tiles further."
 
 msgid "Blinkst du hindurch, erscheint an der neuen Silhouette eine Kopie in gleicher Richtung mit %d %% Kraft."
 msgstr "Blink through it and a copy appears at the new silhouette, same direction, %d %% power."
 
-msgid "Nur für Bombe und Falschgeld, nicht für Münzen, Inflation oder den Ringregen. Am Fadenkreuz steht dann „Kontakt“."
-msgstr "Only for bomb and Fake Cash, not for coins, Inflation or Ring Rain. The crosshair then shows Contact."
-
 # ------------------------------------------------------------------ Paul: Elemente und Kombinationen
-
-msgid "[R] mit drei Slots öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick (oder [R]) zaubert dort, Rechtsklick oder Esc bricht ab – ohne Abklingzeit. Jede der zehn Kombinationen hat ihren eigenen Zauber."
-msgstr "[R] with three slots starts aiming: only now does the preview on the ground show where the spell lands. Left click (or [R]) casts there, right click or Esc cancels – no cooldown. Each of the ten combinations has its own spell."
 
 msgid "Element · füllt einen Slot"
 msgstr "Element · fills a slot"
 
 msgid "Rein"
 msgstr "Pure"
-
-msgid "Dreimal %s: %s."
-msgstr "Three times %s: %s."
-
-msgid "Kombinationen"
-msgstr "Combinations"
 
 # ------------------------------------------------------------------ Paul: Gacha-Automat und Tränke (lexikon.gd)
 
@@ -2364,9 +2255,6 @@ msgstr "Loss"
 msgid "Automat"
 msgstr "Machine"
 
-msgid "Je %d Münztreffer ein Jeton, je Kill %d, dazu Kleiner Gewinn, Treffer des Goldregens und ein gewonnener Einsatz. Keine Obergrenze."
-msgstr "A chip per %d coin hits, %d per kill, plus Small Wins, Gold Rain hits and a won Wager. No cap."
-
 msgid "Fällst du, sind %d %% weg, jedes Leben, das die Basis verliert, kostet %d %% (abgerundet, mindestens 1)."
 msgstr "If you fall, %d %% are gone; every life the base loses costs %d %% (rounded down, at least 1)."
 
@@ -2376,11 +2264,11 @@ msgstr "Stands next to the Light Terminal. In the build phase, [F] nearby opens 
 msgid "Stufe I ab %d Jetons, II ab %d, III ab %d, IV ab %d. Der Trank wirkt bis zum Ende der nächsten Welle; derselbe noch einmal: die höhere Stufe gilt, die Zeit beginnt neu. Verschiedene Tränke wirken zugleich, Fallen nimmt keinen."
 msgstr "Tier I from %d chips, II from %d, III from %d, IV from %d. The potion lasts until the end of the next wave; the same one again: the higher tier counts and the timer restarts. Different potions stack, falling removes none."
 
-msgid "Glückstrunk und Granatwerfer sind selten (je %d %%), ab Stufe III je %d %%."
-msgstr "Lucky Draught and Grenade Launcher are rare (%d %% each), from Tier III %d %% each."
+msgid "Neben Tränken gibt es Runen (wirken wie Tränke), Gegenstände (Beutel, [T] benutzt) und Leihwaffen anderer Helden. Seltene Beute (Glückstrunk, Granatwerfer, Leihwaffen) je %d %%, ab Stufe III je %d %%."
+msgstr "Besides potions: runes (like potions), items (bag, [T] uses) and other heroes' borrowed weapons. Rare loot (Lucky Draught, Grenade Launcher, borrowed weapons) %d%% each, from tier III %d%% each."
 
-msgid "Trank · selten"
-msgstr "Potion · rare"
+msgid "%s · selten"
+msgstr "%s · rare"
 
 msgid "Trank"
 msgstr "Potion"
@@ -2390,3 +2278,143 @@ msgstr "Chance"
 
 msgid "Je Stufe"
 msgstr "Per tier"
+
+msgid "ein bis drei Elemente · R zaubert"
+msgstr "one to three elements · R casts"
+
+msgid "[Q] Geld (Schaden und Jetons), [X] Chaos (Bewegung und Kontrolle, ab Stufe %d), [V] Zauber (Vorbereitung, ab Stufe %d) füllen bis zu drei Slots; ein viertes verdrängt das älteste."
+msgstr "[Q] Money (damage and chips), [X] Chaos (movement and control, from level %d), [V] Magic (setup, from level %d) fill up to three slots; a fourth pushes out the oldest."
+
+msgid "[R] wirkt, was in den Slots liegt: ein Element ist ein kleiner, zwei ein mittlerer, drei ein großer Zauber. Danach sind die Slots leer. Erst zielen: die Vorschau am Boden zeigt, wo er wirkt. Linksklick (oder [R]) zaubert, Rechtsklick oder Esc bricht ab – ohne Abklingzeit."
+msgstr "[R] casts what is in the slots: one element is a small, two a medium, three a large spell. Then the slots are empty. Aim first: the preview on the ground shows where it lands. Left click (or [R]) casts, right click or Esc cancels – no cooldown."
+
+msgid "Klein, mittel und groß haben je eine eigene Abklingzeit (%s / %s / %s s), die Balken unter den Slots zeigen sie. Laufende Zauber dürfen sich überlagern."
+msgstr "Small, medium and large each have their own cooldown (%s / %s / %s s), shown by the bars below the slots. Running spells may overlap."
+
+msgid "Dash und Blink durch die Glücksbombe"
+msgstr "Dash and Blink through the Lucky Bomb"
+
+msgid "Dashst du durch die Glücksbombe, fliegt sie in Dash-Richtung %s Felder weiter."
+msgstr "Dash through the Lucky Bomb and it flies %s tiles on in the dash direction."
+
+msgid "Nur für die Bombe, nicht für Münzen, Inflation oder den Ringregen. Am Fadenkreuz steht dann „Kontakt“."
+msgstr "Only for the bomb, not for coins, Inflation or the Ring Rain. The crosshair then shows \"Contact\"."
+
+msgid "Silhouette – Regeln"
+msgstr "Silhouette – Rules"
+
+msgid "Relais · Echo · Band · Mitwurf"
+msgstr "Relay · Echo · Band · Assist"
+
+msgid "Liegt der Zielpunkt eines Flächenzaubers auf der Silhouette oder landet die Glücksbombe auf ihr, springt der Zauber von ihr aus %s Felder weiter."
+msgstr "If an area spell targets the silhouette or the Lucky Bomb lands on it, the spell jumps %s tiles on from there."
+
+msgid "Mitwurf"
+msgstr "Assist"
+
+msgid "Bis zu %d Silhouetten stehen zugleich (Blink, Doppelgänger), die älteste geht. Wirft Paul eine Münze, wirft jede mit %d %% Schaden mit, wenn ein Gegner in Wurfweite ist."
+msgstr "Up to %d silhouettes stand at once (Blink, Doppelgänger), the oldest goes. When Paul throws a coin, each throws one too at %d%% damage if an enemy is in range."
+
+msgid "Walzen · Gratiszauber · Paulslot"
+msgstr "Reels · Free Spell · Paulslot"
+
+msgid "Symbol"
+msgstr "Symbol"
+
+msgid "alle %s s"
+msgstr "every %s s"
+
+msgid "Über Paul dreht immer eine Walze langsam durch Q, X und V (%s s je Symbol). Jeder Zauber hält sie auf dem Element an, das sie gerade zeigt – dann dreht die nächste."
+msgstr "Above Paul one reel always spins slowly through Q, X and V (%s s per symbol). Each spell stops it on the element it shows – then the next one spins."
+
+msgid "Gratiszauber"
+msgstr "Free Spell"
+
+msgid "Steht die dritte Walze, wirkt der große Zauber der drei Elemente gratis am selben Ziel."
+msgstr "When the third reel stops, the large spell of the three elements is cast for free at the same target."
+
+msgid "Drei gleiche (ab Stufe %d): Bis zum Ende der Welle zaubert Paul alle %s s einen zufälligen Zauber auf den nächsten Gegner."
+msgstr "Three of a kind (from level %d): until the wave ends, Paul casts a random spell at the nearest enemy every %s s."
+
+msgid "Grundlagen"
+msgstr "Basics"
+
+msgid "Zauber klein"
+msgstr "Small Spells"
+
+msgid "Zauber mittel"
+msgstr "Mid Spells"
+
+msgid "Zauber groß"
+msgstr "Big Spells"
+
+msgid "Jetons & Gacha"
+msgstr "Chips, Gacha"
+
+
+msgid "Mischungen"
+msgstr "Mixes"
+
+msgid "%d Münzen fliegen im Fächer (%s°) von der Hand, je %d %% Münzschaden, %s Felder weit."
+msgstr "%d coins fly in a fan (%s°) from the hand, %d%% coin damage each, %s tiles far."
+
+msgid "Ein Würfel fliegt %s Felder geradeaus und trifft jeden Gegner auf der Linie (%s Schaden). Die Augenzahl gilt für alle:"
+msgstr "A die flies %s tiles straight ahead and hits every enemy on the line (%s damage). The roll applies to all:"
+
+msgid "1 Frost (%d %% langsamer, %s s) · 2 Betäubung (%s s) · 3 Markierung (%s s) · 4 Rückstoß (%s Felder) · 5 doppelter Schaden · 6 ein Jeton je Treffer."
+msgstr "1 Frost (%d%% slower, %s s) · 2 Stun (%s s) · 3 Mark (%s s) · 4 Knockback (%s tiles) · 5 double damage · 6 one chip per hit."
+
+msgid "Setzt eine Silhouette ans Ziel (%s s), mit allen Regeln der Silhouette. Bis zu %d stehen zugleich – die älteste geht."
+msgstr "Places a silhouette at the target (%s s), with all silhouette rules. Up to %d stand at once – the oldest goes."
+
+msgid "Lädt %s s vor Paul, dann fährt der Wirbel %s Felder geradeaus: %s Schaden, hebt jeden Gegner hoch (%s s außer Gefecht) und schiebt ihn %s Felder weiter."
+msgstr "Charges %s s in front of Paul, then the twister travels %s tiles straight: %s damage, lifts every enemy (out of action for %s s) and pushes it %s tiles on."
+
+msgid "Fliegt im Bogen ans Ziel und platzt bei der Landung. Landet sie auf einer Silhouette, wirft die sie %s Felder weiter. Gewürfelt wird beim Knall:"
+msgstr "Flies in an arc to the target and bursts on landing. If it lands on a silhouette, that throws it %s tiles on. The roll happens on the blast:"
+
+msgid "%s s lang wirft Paul seine Münzen ×%s so schnell."
+msgstr "For %s s Paul throws his coins ×%s as fast."
+
+msgid "Erscheint ohne Flug als Hologramm am Ziel und bleibt %s s als Münzhaufen liegen: Gegner in Reichweite greifen ihn statt deiner Truppen an. Platzt nach %s Schaden oder am Ende (%s Schaden). Auf die Silhouette: sie wird der Köder."
+msgstr "Appears at the target as a hologram, no flight, and lies there %s s as a coin pile: enemies in range attack it instead of your troops. Bursts after %s damage or at the end (%s damage). On the silhouette: it becomes the bait."
+
+msgid "Paul und Silhouette tauschen den Platz, die Silhouette steht wieder %s s. Auf der Strecke reißt der Boden auf: %s Schaden und Rückstoß."
+msgstr "Paul and the silhouette swap places, the silhouette stands for %s s again. The ground cracks along the way: %s damage and knockback."
+
+
+msgid "Die drei Grundzauber klein nacheinander am Ziel: Goldregen, Glücksbombe und Bannkreis."
+msgstr "Gold Rain, Lucky Bomb and Hex Zone, all small, one after another at the target."
+
+msgid "Dazu der Ringregen: Alle gekauften Ringe kreisen %s s um das Ziel und wirken dann je einmal auf jeden Gegner in %s Feldern."
+msgstr "Plus the Ring Rain: all bought rings circle the target for %s s, then each hits every enemy within %s tiles once."
+
+msgid "Je %d Münztreffer ein Jeton, je Kill %d, dazu Treffer des Goldregens, Würfel-Sechsen und ein gewonnener Einsatz. Keine Obergrenze."
+msgstr "One chip per %d coin hits, %d per kill, plus Gold Rain hits, dice sixes and a won Wager. No cap."
+
+msgid "%s s lang eine goldene Aura um Paul (%s Felder): %s Schaden alle %s s an jeden darin, jeder %d. Treffer ein Jeton."
+msgstr "For %s s a golden aura around Paul (%s tiles): %s damage every %s s to everyone in it, every %dth hit a chip."
+
+msgid "Eine fallende Kurslinie, %s Felder weit durch alles, auch Mauern: %s Schaden an jeden darauf, %s s markiert (nimmt mehr Schaden)."
+msgstr "A falling price line, %s tiles through everything, walls too: %s damage to all on it, marked for %s s (takes more damage)."
+
+msgid "%s s lang dashen Paul und seine Silhouetten abwechselnd durch den nächsten Gegner in %s Feldern: je %s Schaden und Stoß auf der Strecke. Paul ist so lange unverwundbar."
+msgstr "For %s s Paul and his silhouettes take turns dashing through the nearest enemy within %s tiles: %s damage and a shove along the way. Paul is invulnerable meanwhile."
+
+msgid "Jede Silhouette wiederholt den zuletzt gewirkten mittleren Zauber mit %d %% Kraft. Ohne Silhouette wirkt Paul ihn selbst."
+msgstr "Each silhouette repeats the last medium spell at %d%% power. Without a silhouette Paul casts it himself."
+
+msgid "Kettenblitz vom Gegner am Fadenkreuz, alle %s s ein Sprung: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band. Am letzten Gegner ein Knall (%s Schaden, %s Felder)."
+msgstr "Chain lightning from the enemy at the crosshair, one jump every %s s: %s damage, %d jumps, one more per %d chips held (up to %d). Also jumps via the silhouette and hits the band. A blast at the last enemy (%s damage, %s tiles)."
+
+msgid "Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Wird darin %d %% vom Leben aller Gegner im Feld zerstört oder fällt darin eine Elite, gibt es Jetons und einen Knall. Sonst: VERFEHLT."
+msgstr "A bet: a holo field (%s tile radius, %s s) at the target or the silhouette. Destroy %d%% of the life of all enemies in it, or kill an elite in it, for chips and a blast. Else: FAILED."
+
+msgid "Lohn %d Jetons, je Welle mehr (Welle 10: %d); Knall %s Schaden, je Welle +%d %%."
+msgstr "Pays %d chips, more each wave (wave 10: %d); blast %s damage, +%d%% a wave."
+
+msgid "Zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul); sie stehen, bis der nächste große Zauber bereit ist, und %s s länger. Für jede gelten alle Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen."
+msgstr "Two mirror silhouettes %s tiles left and right of the real one (or of Paul); they stay until the next large spell is ready, plus %s s. All rules apply to each; the band splits its damage. Magic Trick swaps with a random one."
+
+msgid "Tränke & Gegenstände"
+msgstr "Potions, Items"

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_5e7hl"]
+code = "
+shader_type canvas_item;
+// 4 lineare Abgriffe je ±1 Quellpixel = genau das 4×4-Mittel (Bild auf 1/4 verkleinert)
+void fragment() {
+	vec2 p = TEXTURE_PIXEL_SIZE;
+	vec3 c = texture(TEXTURE, UV + vec2(-p.x, -p.y)).rgb + texture(TEXTURE, UV + vec2(p.x, -p.y)).rgb
+		+ texture(TEXTURE, UV + vec2(-p.x, p.y)).rgb + texture(TEXTURE, UV + vec2(p.x, p.y)).rgb;
+	COLOR = vec4(c * 0.25, 1.0);
+}
+"
+
+[resource]
+shader = SubResource("Shader_5e7hl")

@@ -27,10 +27,10 @@ const STANDARD := {
 	# Ablauf Flucht → Sabotage → Jagd → Vorstoß, alle Zeiten in echten Sekunden
 	"ueberleben_sek": 0,        # 0 = endlos (Paul, 20.11.: kein Sieg nach Zeit – die Wertung ist, wie lange Brakk durchhält); sonst Sieg nach so vielen Sekunden
 	"geheim_ab": 900,           # hält Brakk das Myriaden-HQ bis hierhin, beginnt der geheime Verlauf „Überläufer“ (0 = aus)   # 20.11. (Paul): doch wieder ab 15:00
-	"myr_takt": 30,             # Überläufer: Wellenzyklus der Myriaden-Fabriken
+	"myr_takt": 20,             # Überläufer: Wellenzyklus der Myriaden-Fabriken
 	"myr_wert": 60,             # Wert der Einheiten je Fabrik und Zyklus (Hund 10 → 6 Hunde, Fahne 75 → 1)
 	"myr_bau_mal": 4,           # (alt: Baupreis = Einheitenpreis × so viel – seit dem Ringfeld-Umbau unbenutzt)
-	"myr_fabrik_preis": 100,    # es gibt nur noch EINE Myriaden-Fabrik zu diesem Preis – was sie baut, bestimmt das Ringfeld
+	"myr_fabrik_preis": 50,     # es gibt nur noch EINE Myriaden-Fabrik zu diesem Preis – was sie baut, bestimmt das Ringfeld
 	"myr_ohne_ring": 50,        # Prozent des Werts, solange die Fabrik in keinem Ringfeld steht (dann Hunde)
 	"myr_ring_stufe": 30,       # Prozent mehr Wert je Ringstufe über 1 (Stufe 3: +60 %)
 	"myr_kosten_anteil": 40,    # Prozent des Einheitenpreises kostet die Produktion je Zyklus
@@ -83,7 +83,7 @@ const STANDARD := {
 	"hinterhalt_warten": 25,    # Hinterhalt: so lange wartet er höchstens …
 	"hinterhalt_abstand": 6,    # … und eröffnet, sobald Brakk so nah ist
 	"vorstoss": true,           # Technoclan darf das Myriaden-HQ einnehmen
-	"vorstoss_start": 480,      # ab dann marschiert ein Jagdtrupp darauf
+	"vorstoss_start": 360,      # ab dann marschiert ein Jagdtrupp darauf
 	"vorstoss_sek": 20,         # so lange muss er es halten – 26.11. (Paul): 20 statt 30, dafür sichtbarer Einnahme-Ring
 	"vorstoss_rueckgang": 0.35, # ohne Truppen am HQ sinkt der Ring mit so viel × Fülltempo
 	"brakk_schaden": 45,        # Prozent: so viel Schaden der Verteidigung kommt bei Brakk an – 20.11. (Paul): 45 statt 25, Sabotieren war ohne Gefahr

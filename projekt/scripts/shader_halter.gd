@@ -1,44 +1,83 @@
 class_name ShaderHalter
-## Browser ohne Hänger bei Effekten (12./16.12., Paul):
+## Browser ohne Hänger bei Effekten:
 ## 1. Halten – Godot gibt den Shader eines Materials frei, sobald das letzte Material mit derselben Merkmal-Kombination
 ##    verschwindet. Kurzlebige Effekte (Schuss, Einschlag, Lichtbau) ließen ihn sonst bei JEDEM Einsatz neu übersetzen;
 ##    am PC hält der Grafiktreiber übersetzte Shader vor, im Browser kostet jede Übersetzung einen spürbaren Hänger.
 ##    Je Kombination bleibt deshalb das erste benutzte Material für die ganze Sitzung liegen (eine ungenutzte Kopie
 ##    reicht nicht – gemessen).
 ## 2. Vorwärmen – damit auch der ERSTE Einsatz nicht hakt: Der Katalog (assets/vorwaermen/, liste.json) enthält je
-##    Kombination ein Material aus allen Modi und Helden. Beim Spielstart (hinter Ladebild bzw. Landung) zeichnet
-##    vorwaermen() jedes davon ein paar Bilder lang winzig vor der Kamera – danach ist alles übersetzt.
-##    Katalog neu erzeugen: Tests/Fenster mit TD_KATALOG=1 laufen lassen (werkzeuge/katalog_sammeln.gd, LIESMICH).
+##    Kombination ein Material aus allen Modi und Helden, dazu die Merkmale von Sprite3D/Label3D (deren Material baut
+##    Godot selbst) und Mehrfach-Meshes (Partikel zeichnen mit einer eigenen Shader-Variante). vorwaermen() zeichnet
+##    jedes davon ein paar Bilder lang winzig vor der Kamera – verteilt über mehrere Bilder, damit kein einzelnes Bild
+##    lange steht (das Ladebild zeigt den Fortschritt, fortschritt()).
+##    Die Shader-Varianten hängen auch von der Umgebung ab (Nebel, Glühen, Tonwert, Lichter mit Schatten); deshalb
+##    wird je Umgebung einmal vorgewärmt, nicht einmal je Sitzung.
+##    Katalog neu erzeugen: Fenster-Werkzeuge mit TD_KATALOG=1 laufen lassen (LIESMICH → „Vorwärm-Katalog neu sammeln“).
 
 const ORDNER := "res://assets/vorwaermen/"
 const LISTE := ORDNER + "liste.json"
-const BILDER := 3                    # so viele Bilder bleiben die Vorwärm-Flächen stehen
+const BILDER := 3                    # so viele Bilder bleibt jede Vorwärm-Fläche stehen
+const JE_BILD := 6                   # so viele Katalog-Einträge kommen je Bild dazu (Browser: jede Übersetzung kostet)
+const SAMMEL_TAKT := 1.0             # Sekunden: beim Sammeln den Baum nach später gesetzten Materialien absuchen
 
 static var _halter := {}
-static var _gewaermt := false
+static var _gewaermt := {}           # Umgebungs-Merkmal -> true
 static var _sammeln := OS.get_environment("TD_KATALOG") != ""
 static var _platzhalter: ImageTexture
+static var _offen := 0               # Einträge, die gerade noch vorgewärmt werden
+static var _gesamt := 0
+static var _suche_laeuft := false
 
 
-## Für jeden neuen Knoten (SceneTree.node_added): Materialien merken – einen Schritt später, wenn sie fertig eingestellt sind.
+## Für jeden neuen Knoten (SceneTree.node_added): Materialien merken – einen Schritt später, wenn sie fertig eingestellt
+## sind (Material und Merkmale werden oft erst nach add_child gesetzt).
 static func neu(n: Node) -> void:
-	if n is GeometryInstance3D or (n is CanvasItem and (n as CanvasItem).material is ShaderMaterial):
+	if n is GeometryInstance3D or n is CanvasItem:
 		_pruefe.call_deferred(n)
+	if _sammeln and not _suche_laeuft and n.is_inside_tree():
+		_suche_laeuft = true
+		_suchen(n.get_tree())
 
 
 static func _pruefe(n: Node) -> void:
 	if not is_instance_valid(n):
 		return
 	if n is CanvasItem:
-		halte((n as CanvasItem).material, "2d")
+		var m := (n as CanvasItem).material
+		if m != null:
+			halte(m, "2d")
 		return
 	var g := n as GeometryInstance3D
 	halte(g.material_override)
-	if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
-		var mi := g as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			halte(mi.get_surface_override_material(i))
-			halte(mi.mesh.surface_get_material(i))
+	if g is SpriteBase3D or g is Label3D:
+		_merkmal_bild(g)
+	var mesh: Mesh = null
+	var art := "3d"
+	if g is MeshInstance3D:
+		mesh = (g as MeshInstance3D).mesh
+		if mesh != null:
+			for i in mesh.get_surface_count():
+				halte((g as MeshInstance3D).get_surface_override_material(i))
+	elif g is CPUParticles3D:
+		mesh = (g as CPUParticles3D).mesh
+		art = "3dm"
+	elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+		mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		art = "3dm"
+	if art == "3dm":
+		halte(g.material_override, art)
+	if mesh != null:
+		for i in mesh.get_surface_count():
+			halte(mesh.surface_get_material(i), art)
+
+
+## Beim Sammeln: regelmäßig den ganzen Baum ansehen – Materialien, die erst später gesetzt werden, fängt node_added nicht.
+static func _suchen(baum: SceneTree) -> void:
+	while is_instance_valid(baum) and baum.root != null:
+		for n: Node in baum.root.find_children("*", "", true, false):
+			if n is GeometryInstance3D or (n is CanvasItem and (n as CanvasItem).material != null):
+				_pruefe(n)
+		await baum.create_timer(SAMMEL_TAKT, true, false, true).timeout
 
 
 static func halte(m: Material, art: String = "3d") -> void:
@@ -48,6 +87,11 @@ static func halte(m: Material, art: String = "3d") -> void:
 			k = _schluessel(m as BaseMaterial3D)
 		elif m is ShaderMaterial and (m as ShaderMaterial).shader != null:
 			k = "SM|%s|%d" % [art, (m as ShaderMaterial).shader.code.hash()]
+		elif m is CanvasItemMaterial:
+			var c := m as CanvasItemMaterial
+			k = "CIM|%d|%d|%d" % [c.blend_mode, c.light_mode, int(c.particles_animation)]
+		if art == "3dm" and k != "":
+			k = "M|" + k   # Mehrfach-Mesh: eigene Variante desselben Materials
 		if k != "" and not _halter.has(k):
 			_halter[k] = m   # das benutzte Material selbst
 			if _sammeln:
@@ -57,6 +101,11 @@ static func halte(m: Material, art: String = "3d") -> void:
 
 static func anzahl() -> int:
 	return _halter.size()
+
+
+## Alle gehaltenen Schlüssel (Hänger-Test: was nach dem Vorwärmen neu dazukommt, fehlt im Katalog).
+static func schluessel() -> Array:
+	return _halter.keys()
 
 
 static func _schluessel(b: BaseMaterial3D) -> String:
@@ -73,6 +122,30 @@ static func _schluessel(b: BaseMaterial3D) -> String:
 		b.cull_mode, b.depth_draw_mode, b.billboard_mode, b.texture_filter, b.diffuse_mode, b.specular_mode, b.alpha_antialiasing_mode,
 		b.distance_fade_mode, b.emission_operator, b.detail_blend_mode, "".join(f), "".join(t), "".join(feat), int(b.vertex_color_use_as_albedo),
 		int(b.billboard_keep_scale), int(b.use_point_size), int(b.grow), int(b.use_particle_trails)]
+
+
+## Sprite3D/Label3D ohne eigenes Material: Godot baut eins aus diesen Merkmalen (je Kombination ein Shader).
+static func _merkmale(g: GeometryInstance3D) -> Dictionary:
+	var d := {}
+	for p: String in ["shaded", "double_sided", "no_depth_test", "fixed_size", "alpha_cut", "billboard", "texture_filter",
+			"alpha_antialiasing_mode", "transparent"]:
+		if p in g:
+			var w: Variant = g.get(p)
+			d[p] = int(w) if (w is bool or w is int) else 0
+	return d
+
+
+static func _merkmal_bild(g: GeometryInstance3D) -> void:
+	if g.material_override != null:
+		return
+	var art := "l3d" if g is Label3D else "s3d"
+	var d := _merkmale(g)
+	var k := art + "|" + JSON.stringify(d)
+	if _halter.has(k):
+		return
+	_halter[k] = g.get_instance_id()   # Godot hält diese Materialien selbst; hier nur merken, dass es sie gibt
+	if _sammeln:
+		_liste_setzen(k, art)
 
 
 # ------------------------------------------------------------------ Katalog (nur beim Sammeln, TD_KATALOG=1)
@@ -102,12 +175,16 @@ static func _in_katalog(k: String, m: Material, art: String) -> void:
 	var datei := "m_%s.tres" % str(k.hash()).replace("-", "n")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ORDNER))
 	ResourceSaver.save(kopie, ORDNER + datei)
+	_liste_setzen(datei, art)
+
+
+static func _liste_setzen(eintrag: String, art: String) -> void:
 	var liste: Dictionary = {}
 	if FileAccess.file_exists(LISTE):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(LISTE))
 		if j is Dictionary:
 			liste = j
-	liste[datei] = art
+	liste[eintrag] = art
 	var f := FileAccess.open(LISTE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(liste, "\t", true))
@@ -115,64 +192,195 @@ static func _in_katalog(k: String, m: Material, art: String) -> void:
 
 # ------------------------------------------------------------------ Vorwärmen
 
-## Einmal je Sitzung beim Spielstart: jedes Katalog-Material ein paar Bilder lang winzig vor `kamera` (3D) bzw. in
-## einer Ecke (2D) zeichnen. Danach hält Teil 1 die übersetzten Shader fest.
-static func vorwaermen(kamera: Camera3D, texturen: Array = []) -> void:
-	if _gewaermt or kamera == null or not FileAccess.file_exists(LISTE):
+## Läuft gerade ein Vorwärmen? (Ladebild wartet darauf.)
+static func laeuft() -> bool:
+	return _offen > 0
+
+
+## 0..1 des laufenden Vorwärmens (1 = nichts offen).
+static func fortschritt() -> float:
+	return 1.0 if _gesamt <= 0 or _offen <= 0 else 1.0 - float(_offen) / float(_gesamt)
+
+
+## Merkmal der Umgebung, von dem die Shader-Varianten abhängen (Nebel, Glühen, Tonwert, Hintergrund, Lichter).
+static func _umgebung(kamera: Camera3D) -> String:
+	var env: Environment = kamera.environment
+	var w := kamera.get_world_3d()
+	if env == null and w != null:
+		env = w.environment
+	var teile := ["-"]
+	if env != null:
+		teile = [int(env.fog_enabled), int(env.glow_enabled), env.tonemap_mode, env.background_mode, env.ambient_light_source,
+			env.reflected_light_source, int(env.adjustment_enabled), int(env.ssao_enabled)]
+	var licht := {"d": 0, "ds": 0, "o": 0, "s": 0}
+	var vp := kamera.get_viewport()
+	if vp != null:
+		for l: Node in vp.find_children("*", "Light3D", true, false):
+			if not (l as Light3D).visible:
+				continue
+			if l is DirectionalLight3D:
+				licht["ds" if (l as Light3D).shadow_enabled else "d"] = 1
+			elif l is OmniLight3D:
+				licht["o"] = 1
+			elif l is SpotLight3D:
+				licht["s"] = 1
+	return "%s|%s|%d" % [str(teile), str(licht), vp.get_instance_id() if vp != null else 0]
+
+
+## Beim Einstieg (HD-Ansicht, 2D-Ansicht, Befehl 24/Bossarena über die HD-Ansicht): jeden Katalog-Eintrag ein paar
+## Bilder lang winzig vor `kamera` (3D) bzw. in einer Ecke (2D) zeichnen. Ohne Kamera nur die 2D-Einträge unter
+## `halter`. Je Umgebung einmal; danach hält Teil 1 die übersetzten Shader fest.
+static func vorwaermen(halter: Node, kamera: Camera3D = null, texturen: Array = []) -> void:
+	if halter == null or not halter.is_inside_tree() or not FileAccess.file_exists(LISTE):
 		return
-	_gewaermt = true
+	var sig := "2d" if kamera == null else _umgebung(kamera)
+	if _gewaermt.has(sig):
+		return
+	_gewaermt[sig] = true
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(LISTE))
 	if not (j is Dictionary):
 		return
-	var traeger := Node3D.new()
-	traeger.name = "Vorwaermen"
-	kamera.add_child(traeger)
-	var ebene := CanvasLayer.new()
-	ebene.layer = -100
-	kamera.add_child(ebene)
+	var auftraege: Array = []   # je Eintrag ein Callable, das den Vorwärm-Knoten baut
 	var flaeche := QuadMesh.new()
 	flaeche.size = Vector2(0.02, 0.02)
-	var i := 0
-	for datei: String in (j as Dictionary).keys():
-		var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
-		if m == null:
+	var ebene := CanvasLayer.new()
+	ebene.layer = -100
+	halter.add_child(ebene)
+	var traeger: Node3D = null
+	if kamera != null:
+		traeger = Node3D.new()
+		traeger.name = "Vorwaermen"
+		kamera.add_child(traeger)
+	var tief := -((kamera.near if kamera != null else 0.05) + 0.6)
+	var ort := func(i: int) -> Vector3:
+		return Vector3(-0.3 + float(i % 20) * 0.03, -0.2 + float(i / 20 % 14) * 0.03, tief)
+	for eintrag: String in (j as Dictionary).keys():
+		var art := str(j[eintrag])
+		if art == "2d":
+			auftraege.append(_auftrag_2d.bind(eintrag, ebene))
+		elif kamera == null:
 			continue
-		if str(j[datei]) == "2d":
-			var r := ColorRect.new()
-			r.size = Vector2(2, 2)
-			r.material = m
-			ebene.add_child(r)
+		elif art == "s3d" or art == "l3d":
+			auftraege.append(_auftrag_bild.bind(eintrag, art, traeger, ort))
 		else:
-			var mi := MeshInstance3D.new()
-			mi.mesh = flaeche
-			mi.material_override = m
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.position = Vector3(-0.3 + float(i % 20) * 0.03, -0.2 + float(i / 20) * 0.03, -(kamera.near + 0.6))
-			traeger.add_child(mi)
-		i += 1
+			auftraege.append(_auftrag_3d.bind(eintrag, art, flaeche, traeger, ort))
 	# Effekt-Bilder hochladen (wie BrakkFx._mat: unbeleuchtet, additiv, Billboard – derselbe Shader wie die Effekte)
-	for t: Texture2D in texturen:
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.albedo_texture = t
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	if kamera != null:
+		for t: Texture2D in texturen:
+			auftraege.append(_auftrag_textur.bind(t, flaeche, traeger, ort))
+	_offen += auftraege.size()
+	_gesamt += auftraege.size()
+	Ton.alle_laden()
+	_abarbeiten(halter.get_tree(), auftraege, [traeger, ebene])
+
+
+static func _abarbeiten(baum: SceneTree, auftraege: Array, behaelter: Array) -> void:
+	var lebend: Array = []   # [Knoten, übrige Bilder]
+	var i := 0
+	while i < auftraege.size() or not lebend.is_empty():
+		if not behaelter.all(func(b: Variant) -> bool: return b == null or is_instance_valid(b)):
+			_offen = maxi(0, _offen - (auftraege.size() - i))   # Szene gewechselt: Rest verwerfen
+			return
+		var n := 0
+		while n < JE_BILD and i < auftraege.size():
+			var k: Variant = (auftraege[i] as Callable).call(i)
+			if k is Node:
+				lebend.append([k, BILDER])
+			_offen = maxi(0, _offen - 1)
+			i += 1
+			n += 1
+		await baum.process_frame
+		for e: Array in lebend:
+			e[1] = int(e[1]) - 1
+			if int(e[1]) <= 0 and is_instance_valid(e[0]):
+				(e[0] as Node).queue_free()
+		lebend = lebend.filter(func(e: Array) -> bool: return int(e[1]) > 0)
+	if _offen == 0:
+		_gesamt = 0
+	for b: Variant in behaelter:
+		if b != null and is_instance_valid(b):
+			(b as Node).queue_free()
+
+
+static func _auftrag_2d(_i: int, datei: String, ebene: Variant) -> Node:
+	var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
+	if m == null or not is_instance_valid(ebene):
+		return null
+	var r := ColorRect.new()
+	r.size = Vector2(2, 2)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.material = m
+	(ebene as Node).add_child(r)
+	return r
+
+
+static func _auftrag_3d(i: int, datei: String, art: String, flaeche: QuadMesh, traeger: Variant, ort: Callable) -> Node:
+	var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
+	if m == null or not is_instance_valid(traeger):
+		return null
+	var g: GeometryInstance3D
+	if art == "3dm":
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = flaeche
+		mm.instance_count = 1
+		mm.set_instance_transform(0, Transform3D.IDENTITY)
+		mm.set_instance_color(0, Color.WHITE)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		g = mmi
+	else:
 		var mi := MeshInstance3D.new()
 		mi.mesh = flaeche
-		mi.material_override = m
-		mi.position = Vector3(-0.3 + float(i % 20) * 0.03, -0.2 + float(i / 20) * 0.03, -(kamera.near + 0.6))
-		traeger.add_child(mi)
-		i += 1
-	Ton.alle_laden()
-	_wegraeumen(kamera.get_tree(), [traeger, ebene])
+		g = mi
+	g.material_override = m
+	g.position = ort.call(i)
+	(traeger as Node).add_child(g)
+	return g
 
 
-static func _wegraeumen(baum: SceneTree, knoten: Array) -> void:
-	for n in BILDER:
-		await baum.process_frame
-	for k in knoten:
-		if is_instance_valid(k):
-			(k as Node).queue_free()
+static func _auftrag_bild(i: int, eintrag: String, art: String, traeger: Variant, ort: Callable) -> Node:
+	if not is_instance_valid(traeger):
+		return null
+	var d: Variant = JSON.parse_string(eintrag.substr(art.length() + 1))
+	if not (d is Dictionary):
+		return null
+	var g: GeometryInstance3D
+	if art == "l3d":
+		var l := Label3D.new()
+		l.text = "0"
+		l.pixel_size = 0.0005
+		g = l
+	else:
+		if _platzhalter == null:
+			_platzhalter = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+		var s := Sprite3D.new()
+		s.texture = _platzhalter
+		s.pixel_size = 0.01
+		g = s
+	for p: String in (d as Dictionary):
+		if p in g:
+			g.set(p, (d as Dictionary)[p])
+	g.position = ort.call(i)
+	(traeger as Node).add_child(g)
+	return g
+
+
+static func _auftrag_textur(i: int, t: Texture2D, flaeche: QuadMesh, traeger: Variant, ort: Callable) -> Node:
+	if not is_instance_valid(traeger) or t == null:
+		return null
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = t
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = flaeche
+	mi.material_override = m
+	mi.position = ort.call(i)
+	(traeger as Node).add_child(mi)
+	return mi

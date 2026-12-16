@@ -272,7 +272,7 @@ func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	spiel.schuetze = e
 	spiel.schuss_herkunft = e.position
 	var schaden := float(w["schaden"]) * float(m["schaden"]) * Werte.mod_faktor("truppen_schaden")
-	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten), e.position)
+	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ), e.position)
 	st["blitz"] = 0.07
 	st["farbe"] = farbe
 	st["quelle"] = spiel.schadensquelle
@@ -426,7 +426,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	spiel.schuetze = e
 	spiel.schuss_herkunft = e.position
 	var schaden := float(w["schaden"]) * Werte.mod_faktor("truppen_schaden")
-	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten), e.position)
+	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ), e.position)
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # mit Aufblitzen vorher
 		return pause

@@ -111,6 +111,26 @@ var _seite_seit := 0.0              # seit wann die Seite offen ist (Echtzeit; E
 var _zeile_t := {}                  # Index -> 0..1, wie weit die Zeile eingerückt ist
 var _knopf_wahl := -1               # Symbolknopf oben rechts, der mit ← → gewählt ist (-1 = keiner)
 var _holo: Flaeche                  # Ebene unter der Oberfläche: Handschuh, Strahl, Hologramm-Rahmen
+# Pixelsauber: _holo und _welt nehmen nur die Eingabe; gezeichnet wird in _ui_vp mit ganzzahligem Faktor, das Bild
+# wird „sharp bilinear“ (ganzzahlig nearest, nur der Rest weich) auf die Zielgröße gezogen.
+var _ui_vp: SubViewport
+var _ui_bild: TextureRect
+var _holo_bild: Flaeche
+var _welt_bild: Flaeche
+var _rand := Rect2(0, 0, 640, 360)  # sichtbare Fläche in UI-Pixeln (Ursprung = Ecke der 640×360-Tafelfläche)
+const SCHARF_SHADER := """
+shader_type canvas_item;
+render_mode blend_premul_alpha;
+uniform vec2 tex_groesse = vec2(1.0);
+uniform float faktor = 1.0;   // Bildschirmpixel je Texel
+void fragment() {
+	vec2 texel = UV * tex_groesse;
+	vec2 bereich = vec2(0.5 - 0.5 / max(faktor, 1.0));
+	vec2 d = fract(texel) - 0.5;
+	vec2 f = (d - clamp(d, -bereich, bereich)) * max(faktor, 1.0) + 0.5;
+	COLOR = texture(TEXTURE, (floor(texel) + f) / tex_groesse);
+}
+"""
 var _holo_box: StyleBoxTexture
 var _zu_rect := Rect2()             # Tafel, die gerade in den Strahl zurückfällt
 var _zu_seit := -10.0
@@ -130,6 +150,9 @@ const BREITE_SEITEN := ["anfuehrer", "phantom", "herausforderung", "szenarien", 
 class Flaeche extends Control:
 	var malen: Callable
 	var eingabe: Callable
+	var ueberall := false   # nimmt Klicks auf der ganzen sichtbaren Fläche an (Kanten-Elemente liegen außerhalb 640×360)
+	func _has_point(p: Vector2) -> bool:
+		return ueberall or Rect2(Vector2.ZERO, size).has_point(p)
 	func _draw() -> void:
 		if malen.is_valid():
 			malen.call(self)
@@ -168,6 +191,8 @@ func _init() -> void:
 	_buehne_bild.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_buehne_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buehne_bild.material = _buehne.post
+	if _buehne.einfach:
+		_buehne_bild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # für „sharp bilinear“ (scharf im Post-Shader)
 	add_child(_buehne_bild)
 	_alt = false   # nur noch die Ansicht „Klippe 2“ – alte Ansichten bleiben im Code, sind aber abgeschaltet
 	_holo_stil = str(Profil.einstellung("tafelstil", "hologramm")) != "platte"
@@ -177,15 +202,43 @@ func _init() -> void:
 	_holo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_holo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_holo.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_holo.malen = _male_holo_ebene
 	add_child(_holo)
 	_welt = Flaeche.new()
 	_welt.size = Vector2(640, 360)
 	_welt.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
 	_welt.mouse_filter = Control.MOUSE_FILTER_STOP
-	_welt.malen = _male
 	_welt.eingabe = _maus_eingabe
+	_welt.ueberall = true
 	add_child(_welt)
+	_ui_vp = SubViewport.new()
+	_ui_vp.transparent_bg = true
+	_ui_vp.disable_3d = true
+	_ui_vp.gui_disable_input = true
+	_ui_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_ui_vp.size = Vector2i(1920, 1080)
+	_holo_bild = Flaeche.new()
+	_holo_bild.size = Vector2(640, 360)
+	_holo_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_holo_bild.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_holo_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_holo_bild.malen = _male_holo_ebene
+	_ui_vp.add_child(_holo_bild)
+	_welt_bild = Flaeche.new()
+	_welt_bild.size = Vector2(640, 360)
+	_welt_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_welt_bild.malen = _male
+	_ui_vp.add_child(_welt_bild)
+	add_child(_ui_vp)
+	_ui_bild = TextureRect.new()
+	_ui_bild.texture = _ui_vp.get_texture()
+	_ui_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ui_bild.stretch_mode = TextureRect.STRETCH_SCALE
+	_ui_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var scharf := ShaderMaterial.new()
+	scharf.shader = Shader.new()
+	scharf.shader.code = SCHARF_SHADER
+	_ui_bild.material = scharf
+	add_child(_ui_bild)
 	_zeige("haupt")
 	# am PC fest HD-2D – eine gespeicherte Vogelperspektive/Klassisch wird beim Start auf HD-2D gesetzt
 	if not Touch.ohne_maus() and Werte.grafik != "hd" and OS.get_environment("TD_GRAFIK") == "":
@@ -452,6 +505,7 @@ func _buehne_umschalten(ziel: String = "") -> void:
 		_buehne.szene = szene
 		_buehne_vp.add_child(_buehne)
 		_buehne_bild.material = _buehne.post
+		_buehne.post.set_shader_parameter("scharf", 2.0 if _buehne.einfach else 0.0)
 	var w := _wahl
 	_baue()
 	_wahl = clampi(w, 0, _eintraege.size() - 1)
@@ -847,14 +901,23 @@ const SPERR_TAFEL := {
 		"text": "Nimm selbst das Gewehr in die Hand – der Krieg aus Brakks Augen. In Classic hältst du 20 Runden in der Ego-Sicht, in Befehl 24 kämpfst du allein ums Überleben."},
 	"phantom": {"titel": "PHANTOM-MODUS", "bedingung": "Überstehe Runde 20",
 		"text": "Deine Verteidigung bleibt als Phantom zurück. Greife die der anderen an."},
-	# keine Sperre, nur eine Tafel (Platzhalter, bis die Tastenbelegung kommt)
-	"steuerung": {"titel": "STEUERUNG", "bedingung": "", "info": true,
-		"text": "Menü: Maus oder ↑ ↓ wählen, Enter bestätigt, Esc zurück. Im Spiel stehen alle Tasten in der Übersicht [I]. Eine eigene Belegung folgt."},
+	# keine Sperre, eigene Tafeln (gezeichnet in menue_tafeln.gd)
+	"steuerung": {"bedingung": "", "info": true},
+	"rang": {"bedingung": "", "info": true},
 }
 const TAFEL_RECHT := Rect2(150, 105, 340, 150)
 const TAFEL_KNOPF := Rect2(260, 225, 120, 20)
 var _tafel := ""
 var _tafel_ab := 0.0
+var _steuer_reiter := 0
+
+
+## Fläche der offenen Tafel (Klick daneben schließt).
+func _tafel_flaeche() -> Rect2:
+	match _tafel:
+		"steuerung": return MenueTafeln.STEUER_TAFEL
+		"rang": return MenueTafeln.RANG_TAFEL
+	return TAFEL_RECHT
 
 
 func _tafel_auf(art: String) -> void:
@@ -876,6 +939,12 @@ func _tafel_zu() -> void:
 ## in einem Holo-Feld mit Abtastzeilen (gesperrt leicht entsättigt), Titel in Brakk Holo, Bedingung als kupferne Pille
 ## mit Schloss, „Verstanden“ als Holo-Knopf. Rütteln am Schloss wie bisher.
 func _male_tafel(ci: Control) -> void:
+	if _tafel == "steuerung":
+		MenueTafeln.male_steuerung(ci, _steuer_reiter, _maus, _echt, Touch.noetig())
+		return
+	if _tafel == "rang":
+		MenueTafeln.male_rangleiter(ci, Profil.stat("siege"), _echt, UiBewegung.auf((_zeit - _tafel_ab) * 1.5))
+		return
 	var d: Dictionary = SPERR_TAFEL[_tafel]
 	var t := _zeit - _tafel_ab
 	var wackeln := Vector2(roundf(sin(t * 70.0) * 4.0 * maxf(0.0, 1.0 - t / 0.35)), 0.0)   # Rütteln am Schloss
@@ -938,7 +1007,6 @@ func _male_tafel(ci: Control) -> void:
 ## flackernd, mit einem lila Nachbild, das hinter dem Bild herzieht.
 func _phantom_bild(ci: Control, bild: Rect2) -> void:
 	var geist := Color(0.55, 0.92, 1.0)
-	var flackern := 0.86 + 0.14 * sin(_echt * 7.0) * sin(_echt * 2.3)
 	var boden := bild.end.y - 12.0
 	# Holo-Raster als Boden (perspektivisch: Linien laufen zur Mitte hin zusammen)
 	for i in 4:
@@ -959,14 +1027,7 @@ func _phantom_bild(ci: Control, bild: Rect2) -> void:
 			teile.append([nest, Rect2(x, boden - 34.0, 32.0, 32.0)])
 	if fabrik != null:
 		teile.append([fabrik, Rect2(roundf(bild.get_center().x - 32.0), boden - 58.0, 64.0, 64.0)])
-	var nachbild := Vector2(roundf(2.0 + sin(_echt * 1.7) * 1.5), -1.0)
-	for t: Array in teile:   # lila Nachbild
-		ci.draw_texture_rect(t[0], Rect2((t[1] as Rect2).position + nachbild, (t[1] as Rect2).size), false, Color(1.0, 0.45, 0.95, 0.22))
-	for t: Array in teile:   # cyaner Schein rundum (das Phantom leuchtet)
-		for d: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-			ci.draw_texture_rect(t[0], Rect2((t[1] as Rect2).position + d, (t[1] as Rect2).size), false, Color(geist * 1.4, 0.2 * flackern))
-	for t: Array in teile:   # das Phantom selbst
-		ci.draw_texture_rect(t[0], t[1], false, Color(geist, 0.72 * flackern))
+	PunktBild.male_phantom(ci, teile, _echt)
 	# kurzer Aussetzer: alle ~3 s verrutscht ein schmaler Streifen
 	var takt := fmod(_echt, 3.1)
 	if takt < 0.12:
@@ -1038,6 +1099,8 @@ func _ready() -> void:
 	if not _welt.get_window().files_dropped.is_connected(_dateien_fallen):
 		_welt.get_window().files_dropped.connect(_dateien_fallen)   # Import eigener Karten
 	BrakkBossarena.laeuft = false   # G2: im Menü läuft keine Bossarena mehr
+	if not Touch.noetig():
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # aus Ego-Sicht/Boss-Arena kommend war die Maus noch gefangen
 	if BrakkBossarena.menue_seite != "":
 		_zeige(BrakkBossarena.menue_seite)   # G2: „Anderer Boss“
 		BrakkBossarena.menue_seite = ""
@@ -1433,7 +1496,7 @@ func _frage_namen_beim_ersten_mal() -> void:
 ## bis das Logo kommt. Leuchtet beim Überfahren, ein Klick öffnet die Seite.
 func _tc_rect() -> Rect2:
 	var w := Stil.breite("Terrain Conquester", Stil.NORMAL) + 22.0   # sprache: fest (Eigenname)
-	return Rect2(640.0 - 12.0 - w, 341.0, w, 14.0)   # unter den Tafeln (enden bei 336)
+	return Rect2(_rand.end.x - 12.0 - w, 341.0 + _rand.end.y - 360.0, w, 14.0)   # unter den Tafeln (enden bei 336), an der Ecke unten rechts
 
 
 ## sichtbarer Umschalter im Hauptmenü, links neben dem Emblem – Alt · Ausblick · Klippe (zum Vergleichen).
@@ -1517,7 +1580,7 @@ func _oeffne_tc() -> void:
 ## Profil-Statistik neu gegliedert – Dienstgrad, Kacheln, Abschnitte Verteidigung (Leuchtblau) und
 ## Phantom-Modus (Kupfer). 01.12. (Block B2): weniger, aber klarere Zahlen, alles im Holo-Stil – Kacheln Partien,
 ## Siege, Spielzeit; Lieblinge ohne Kill-Zahl; Phantom-Modus mit Quoten statt Bestwerten.
-const DIENSTGRADE := [[0, "Rekrut"], [1, "Gefreiter"], [3, "Feldwebel"], [5, "Leutnant"], [10, "Hauptmann"], [20, "Oberst"], [40, "General"]]   # sprache: fest (übersetzt in _dienstgrad)
+const DIENSTGRADE := MenueTafeln.DIENSTGRADE
 const SIGNAL_GELB := Color("f0c040")   # STIL.md – Signalgelb nur für Ziel/Interaktion und die Rang-Pille
 const PROFIL_KACHEL_H := 34.0
 
@@ -1531,7 +1594,7 @@ func _male_profil_tafel(ci: Control) -> void:
 	y = _profil_kacheln(ci, x, rechts, y, Stil.HOLO_HELL, [
 		[tr("PARTIEN"), str(Profil.stat("partien")), Color.WHITE],
 		[tr("SIEGE"), str(siege), Color.WHITE],
-		[tr("SPIELZEIT"), _spielzeit_text(Profil.stat("spielzeit")), Color.WHITE]])
+		[tr("GESAMTSPIELZEIT"), _spielzeit_text(Profil.stat("spielzeit")), Color.WHITE]])
 	# Abschnitt Verteidigung
 	var e := Profil.liebling("einheit:")
 	var t := Profil.liebling("turm:")
@@ -1639,27 +1702,33 @@ func _rang_pille_rect_fuer(siege: int) -> Rect2:
 	Stil.holo = true
 	var gw := Stil.breite(str(_dienstgrad(siege)[0]), Stil.NORMAL)
 	Stil.holo = false
-	return Rect2(roundf(TAFEL.end.x - 12.0 - gw - 14.0), TAFEL.position.y + 6.0, ceilf(gw + 14.0), 13.0)
+	return Rect2(roundf(TAFEL.end.x - 12.0 - gw - 30.0), TAFEL.position.y + 5.0, ceilf(gw + 30.0), 14.0)
 
 
+## Rang-Pille: links das Abzeichen, rechts der Dienstgrad; darunter ein schmaler Balken zum nächsten Rang, links davon
+## „14/20 Siege“. Klick öffnet die Rangleiter.
 func _male_rang_pille(ci: Control, siege: int) -> void:
 	var dg := _dienstgrad(siege)
-	var grad := str(dg[0])
 	var naechster: Array = dg[1]
 	var r := _rang_pille_rect_fuer(siege)
-	var an := r.has_point(_maus) and _karte_profil == ""
+	var an := r.has_point(_maus) and _karte_profil == "" and _tafel == ""
 	Stil.holo_feld(ci, r, an, SIGNAL_GELB, SIGNAL_GELB)
+	ci.draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(20, r.size.y - 4.0)), MenueTafeln.GRUND)
+	MenueTafeln.abzeichen(ci, MenueTafeln.rang(siege), r.position + Vector2(12, 7), 2)
 	Stil.holo = true
-	Stil.schreibe_mittig(ci, r.get_center(), grad, Stil.NORMAL, SIGNAL_GELB)
+	Stil.schreibe(ci, Vector2(r.position.x + 25.0, r.get_center().y), str(dg[0]), Stil.NORMAL, SIGNAL_GELB)
 	Stil.holo = false
-	if not an:
-		return
-	var tipp := tr("Höchster Rang") if naechster.is_empty() else tr("Nächster Rang: %s bei %d Siegen") % [tr(str(naechster[1])), int(naechster[0])]
-	var w := ceilf(Stil.breite(tipp, Stil.KLEIN) + 14.0)
-	var tr_ := Rect2(TAFEL.end.x - 6.0 - w, r.end.y + 5.0, w, 15.0)
-	ci.draw_colored_polygon(Stil.holo_umriss(tr_, 4.0), Color(0.04, 0.02, 0.1, 0.92))
-	Stil.holo_feld(ci, tr_, false, Stil.HOLO, SIGNAL_GELB)
-	Stil.schreibe(ci, tr_.position + Vector2(7.0, 7.5), tipp, Stil.KLEIN, Stil.HOLO_TEXT)
+	# Fortschritt zum nächsten Rang
+	var balken := Rect2(r.position.x, r.end.y + 2.0, r.size.x, 2.0)
+	ci.draw_rect(balken, Color(SIGNAL_GELB, 0.18))
+	var text := tr("Höchster Rang")
+	if not naechster.is_empty():
+		var von := int(DIENSTGRADE[MenueTafeln.rang(siege)][0])
+		var anteil := clampf(float(siege - von) / float(int(naechster[0]) - von), 0.0, 1.0)
+		ci.draw_rect(Rect2(balken.position, Vector2(roundf(balken.size.x * anteil), balken.size.y)), SIGNAL_GELB)
+		text = tr("%d/%d Siege") % [siege, int(naechster[0])]
+	var tw := Stil.breite(text, Stil.KLEIN)
+	Stil.schreibe(ci, Vector2(r.position.x - 6.0 - tw, r.get_center().y), text, Stil.KLEIN, Color(SIGNAL_GELB, 0.8))
 
 
 ## Avatar-Baukasten – ein Teil weiter/zurück bzw. alles würfeln; danach die Seite neu aufbauen.
@@ -2153,6 +2222,7 @@ func _buehne_weiter(delta: float) -> void:
 	_buehne_bild.visible = _welt.visible and not _alt
 	_holo.visible = _buehne_bild.visible
 	SichererRand.einpassen(_holo, Stil.UI_SKALA)
+	_ui_anordnen()
 	# In Ruhe genügen der langsamen Bühne und der Oberfläche 30 Bilder/s; beim Seitenwechsel, beim Überfahren
 	# und nach jeder Eingabe läuft alles mit voller Bildrate.
 	_ruhe_takt -= delta
@@ -2163,8 +2233,10 @@ func _buehne_weiter(delta: float) -> void:
 		_ruhe_takt = 1.0 / 30.0 if _ruhe_takt < -0.05 else _ruhe_takt + 1.0 / 30.0
 		if bewegt:
 			_ruhe_takt = 0.0
-		_holo.queue_redraw()
-		_welt.queue_redraw()
+		_holo_bild.queue_redraw()
+		_welt_bild.queue_redraw()
+		if _ui_bild.visible:
+			_ui_vp.render_target_update_mode = SubViewport.UPDATE_ONCE   # Oberfläche nur mit dem Takt der Zeichnungen
 		_buehne_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if an else SubViewport.UPDATE_DISABLED
 		if _weich_a != null:
 			_weich_a.render_target_update_mode = _buehne_vp.render_target_update_mode
@@ -2174,9 +2246,10 @@ func _buehne_weiter(delta: float) -> void:
 		_buehne_zeit = 0.0
 	_buehne.set_process(false)
 	get_viewport().disable_3d = _welt.visible and not get_viewport().get_meta("hd_vorwaermen", false)   # 11.12.: HD-Ansicht wärmt Shader vor
-	var soll := Vector2i((Vector2(get_window().size) * (0.5 if _buehne.einfach else 1.0)).round())
+	var soll := Vector2i((Bildflaeche.groesse() * Bildflaeche.bildschirm_faktor() * (0.5 if _buehne.einfach else 1.0)).round())   # sichtbare Fläche in Bildschirmpixeln (ohne Balken)
 	if soll.x > 0 and soll.y > 0 and _buehne_vp.size != soll:
 		_buehne_vp.size = soll
+		_buehne.post.set_shader_parameter("scharf", 2.0 if _buehne.einfach else 0.0)   # Handy: halbe Auflösung scharf hochziehen
 	if _weich_a != null and _weich_a.size != (soll / 4).maxi(1):
 		_weich_a.size = (soll / 4).maxi(1)
 		_weich_b.size = (soll / 16).maxi(1)
@@ -2232,7 +2305,7 @@ func _zeile_h() -> float:
 
 ## Symbolknöpfe oben rechts (nur im Hauptmenü).
 func _knopf_rect(i: int) -> Rect2:
-	return Rect2(640.0 - 12.0 - (KNOEPFE.size() - i) * 24.0, 10.0, 20.0, 20.0)
+	return Rect2(_rand.end.x - 12.0 - (KNOEPFE.size() - i) * 24.0, 10.0 + _rand.position.y, 20.0, 20.0)   # an der Ecke oben rechts
 
 
 func _knopf(id: String) -> void:
@@ -2270,7 +2343,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _tafel != "":
-		if not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_BACKSPACE]:
+		var kt: int = (event as InputEventKey).keycode
+		if _tafel == "steuerung" and kt in [KEY_LEFT, KEY_RIGHT]:
+			_steuer_reiter = posmod(_steuer_reiter + (1 if kt == KEY_RIGHT else -1), MenueTafeln.STEUER_REITER.size())
+			_klick()
+		elif not event.echo and kt in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_BACKSPACE]:
 			_tafel_zu()   # Teaser-Tafel eines gesperrten Modus
 		get_viewport().set_input_as_handled()
 		return
@@ -2386,7 +2463,14 @@ func _maus_eingabe(event: InputEvent) -> void:
 		# „Verstanden“ oder ein Klick neben die Tafel schließt sie
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var p := (event as InputEventMouseButton).position
-			if TAFEL_KNOPF.has_point(p) or not TAFEL_RECHT.has_point(p) or event.button_index == MOUSE_BUTTON_RIGHT:
+			if _tafel == "steuerung" and event.button_index == MOUSE_BUTTON_LEFT:
+				for i in MenueTafeln.STEUER_REITER.size():
+					if MenueTafeln.reiter_rect(i).has_point(p):
+						_steuer_reiter = i
+						_klick()
+						return
+			var eigene := _tafel in ["steuerung", "rang"]
+			if (not eigene and TAFEL_KNOPF.has_point(p)) or not _tafel_flaeche().has_point(p) or event.button_index == MOUSE_BUTTON_RIGHT:
 				_tafel_zu()
 		return
 	if _code_tafel:   # Code-Tafel – Feld, „Einlösen“, „Schließen“; Klick daneben oder Rechtsklick schließt
@@ -2437,6 +2521,10 @@ func _maus_eingabe(event: InputEvent) -> void:
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT and _rang_klick((event as InputEventMouseButton).position):
 			return   # Reiter der Rangliste
+		if event.button_index == MOUSE_BUTTON_LEFT and _seite == "profil" and not _profil_brakk and not _erststart and _karte_profil == "" \
+				and _rang_pille_rect_fuer(Profil.stat("siege")).has_point((event as InputEventMouseButton).position):
+			_tafel_auf("rang")   # Rangleiter
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT and (_seite == "profil" or _seite == "avatar") and not _erststart and _portrait_feld().has_point((event as InputEventMouseButton).position):
 			# wieder feste Bilder, ein Klick blättert weiter (Baukasten ruht, Code bleibt in profil.gd)
 			var p := Profil.portrait()
@@ -2503,7 +2591,7 @@ func _male(ci: Control) -> void:
 	# Hintergrund ist die Bühne (menue_buehne.gd) – hier nur die Oberfläche
 	if _seite == "anfuehrer":   # eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
-		Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		Stil.schreibe_mittig(ci, Vector2(320, 353 + _rand.end.y - 360.0), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 		_male_vollbild_hinweis(ci)
 		if _code_tafel:
 			_male_code_tafel(ci)
@@ -2535,7 +2623,7 @@ func _male(ci: Control) -> void:
 	elif _meldung != "":
 		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
-	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # welcher Stand läuft (Handy)
+	Stil.schreibe_mittig(ci, Vector2(320, 353 + _rand.end.y - 360.0), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # welcher Stand läuft (Handy)
 	_male_vollbild_hinweis(ci)
 	if _tafel != "":
 		_male_tafel(ci)
@@ -2555,7 +2643,7 @@ func _male_alt(ci: Control) -> void:
 		ci.draw_rect(Rect2(0, 0, 640, 360), Color("10141c"))
 	if _seite == "anfuehrer":
 		_male_anfuehrer(ci)
-		Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+		Stil.schreibe_mittig(ci, Vector2(320, 353 + _rand.end.y - 360.0), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 		return
 	for k in 40:   # links abdunkeln, damit die Liste gut lesbar ist
 		ci.draw_rect(Rect2(k * 8.0, 0, 8, 360), Color(0.03, 0.04, 0.06, 0.8 * (1.0 - k / 40.0)))
@@ -2605,7 +2693,7 @@ func _male_alt(ci: Control) -> void:
 		Stil.symbol(ci, "brakk", Vector2(r.position.x + 11.0, r.get_center().y), 1.0, LICHT)
 		Stil.schreibe(ci, Vector2(r.position.x + 21.0, r.get_center().y), (Profil.name() if Profil.hat_namen() else tr("Gast")), Stil.NORMAL, Color.WHITE if an else Stil.TEXT)
 	_male_tc_emblem(ci)
-	Stil.schreibe_mittig(ci, Vector2(320, 353), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
+	Stil.schreibe_mittig(ci, Vector2(320, 353 + _rand.end.y - 360.0), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))
 	if _tafel != "":
 		_male_tafel(ci)
 	if _karte_profil != "":
@@ -2937,7 +3025,7 @@ func _male_info(ci: Control) -> void:
 		return
 	var weite := INFO_B - 16.0
 	var h := ceilf(Stil.absatz_groesse(text, weite, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
-	var r := Rect2(INFO_X, INFO_UNTEN - h, INFO_B, h)
+	var r := Rect2(INFO_X + _rand.position.x, INFO_UNTEN - h + _rand.end.y - 360.0, INFO_B, h)   # an der Ecke unten links
 	var tafel := _tafel_rect()
 	if _rechts() and _seite != "haupt":
 		# „Klippe 2“ – Infofeld unter der Tafel rechts (links steht Brakk); lange Tafel: links oben neben ihr
@@ -3105,6 +3193,7 @@ func _hangar_oeffnen() -> void:
 	_hangar = Hangar.new()
 	Ton.spiele(self, "ui-fenster-auf")
 	_hangar.zurueckgesetzt.connect(func() -> void: _meldung = tr("Die Meistgesuchten sind vergessen."))   # jetzt im Hangar
+	_hangar.befehl24_starten.connect(_rogue_los.bind(Werte.ORDER24_KARTE_NAME), CONNECT_DEFERRED)   # Steckbrief von Sonde 7
 	_welt.visible = false
 	add_child(_hangar)
 
@@ -3448,7 +3537,7 @@ func _male_marke_bild(ci: Control) -> void:
 
 
 func _quer_ort() -> Vector2:
-	return Marke.QUER_ORT + Vector2(0.0, roundf(sin(_zeit * 1.2)))
+	return Marke.QUER_ORT + _rand.position + Vector2(0.0, roundf(sin(_zeit * 1.2)))   # an der Ecke oben links
 
 
 func _hoch_rect() -> Rect2:
@@ -3506,7 +3595,7 @@ func _male_vollbild_hinweis(ci: Control) -> void:
 		return
 	var text := tr("[F11] Vollbild – im Fenster wird es eng")
 	var w := Stil.breite(text, Stil.KLEIN) + 12.0
-	var r := Rect2(Vector2(634.0 - w, 341.0), Vector2(w, 14.0))
+	var r := Rect2(Vector2(_rand.end.x - 6.0 - w, 341.0 - 18.0 + _rand.end.y - 360.0), Vector2(w, 14.0))   # über dem Emblem, an der Kante
 	var ueber := r.has_point(_vollbild_maus())
 	Stil.holo_pille(ci, r, Stil.GOLD, 0.9 if ueber else 0.55 + 0.2 * sin(_echt * 2.5))
 	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, Color.WHITE if ueber else Color(Stil.HOLO_TEXT, 0.9))
@@ -3517,8 +3606,7 @@ var _vollbild_rect := Rect2()
 
 
 func _vollbild_maus() -> Vector2:
-	var vp := get_viewport()
-	return vp.get_mouse_position() / (vp.get_visible_rect().size / Vector2(640, 360)) if vp != null else Vector2(-1, -1)
+	return _welt.get_local_mouse_position() if maus_test.x == INF else maus_test
 
 
 ## Marke als Abtastzeilen (je 1 UI-Pixel hoch) aus dem Markenbild `tex` (Maßstab k). sammeln = false: die Zeilen von
@@ -3622,7 +3710,7 @@ func _ring_kurz(name: String) -> String:
 func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dictionary) -> void:
 	y = _profil_kacheln(ci, x, rechts, y, Stil.GOLD, [
 		[tr("STUFE"), str(int(b.get("stufe", 1))), Color.WHITE],
-		[tr("SPIELZEIT"), "%d:%02d" % [roundi(float(b.get("sekunden", 0.0))) / 60, roundi(float(b.get("sekunden", 0.0))) % 60], Color.WHITE]])
+		[tr("LEBEN"), ("%d/%d" % [int(b["leben"]), int(b["max_leben"])]) if b.has("leben") and b.has("max_leben") else "–", Color.WHITE]])
 	y += 12.0
 	Stil.schreibe(ci, Vector2(x, y), tr("Spielstil"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
 	Stil.schreibe(ci, Vector2(x + 44.0, y), tr(str(b.get("titel", "?"))), Stil.GROSS, Color.WHITE)
@@ -3657,3 +3745,39 @@ func _profil_letzter_sieg(ci: Control, x: float, rechts: float, y: float, b: Dic
 		Stil.schreibe(ci, Vector2(x + 4.0, y), tr(str(h[0])), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 		Stil.schreibe(ci, Vector2(rechts - Stil.breite(str(h[1]), Stil.NORMAL), y), str(h[1]), Stil.NORMAL, Color.WHITE)
 		y += 11.0
+
+
+## Menü-Oberfläche pixelsauber: Tafelfläche mittig (ganzzahlig in UI-Pixeln), _ui_vp so groß wie die sichtbare Fläche
+## mit ganzzahligem Faktor, dann scharf auf die Zielgröße. Bei 1080p (Faktor genau 3) wie früher.
+func _ui_anordnen() -> void:
+	var k := SichererRand.faktor()
+	var s := Stil.UI_SKALA * k                       # UI-Pixel → Spielpixel
+	var gesamt := s * Bildflaeche.bildschirm_faktor()   # UI-Pixel → Bildschirmpixel
+	var n := maxi(1, floori(gesamt + 0.001))
+	var g := Bildflaeche.groesse()
+	var ab := (SichererRand.versatz() / s).round()
+	_welt.position = ab * s
+	_holo.position = ab * s
+	_rand = Rect2(-ab, (g / s).floor())
+	var vp_g := Vector2i((g / s * n).ceil())
+	if _ui_vp.size != vp_g:
+		_ui_vp.size = vp_g
+		_ui_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	for f: Flaeche in [_holo_bild, _welt_bild]:
+		f.position = ab * n
+		f.scale = Vector2(n, n)
+	_welt_bild.visible = _welt.visible
+	_holo_bild.visible = _holo.visible
+	_ui_bild.visible = _welt.visible or _holo.visible
+	if _welt_bild.modulate != _welt.modulate:
+		_ui_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_welt_bild.modulate = _welt.modulate
+	if not _ui_bild.visible:
+		_ui_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_ui_bild.position = Vector2.ZERO
+	_ui_bild.size = Vector2(vp_g) / n * s
+	var rest := gesamt / n
+	_ui_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_equal_approx(rest, 1.0) else CanvasItem.TEXTURE_FILTER_LINEAR
+	var m := _ui_bild.material as ShaderMaterial
+	m.set_shader_parameter("tex_groesse", Vector2(vp_g))
+	m.set_shader_parameter("faktor", rest)

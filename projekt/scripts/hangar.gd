@@ -14,6 +14,7 @@ extends CanvasLayer
 
 signal geschlossen
 signal zurueckgesetzt
+signal befehl24_starten         # Knopf im Steckbrief von Sonde 7 (startmenue.gd startet)
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const LILA := Color("a86bff")
@@ -44,6 +45,8 @@ const LAUF_BPS := 12.0                       # Lauf-Bilder je Sekunde
 const STEHEN_BPS := 4.0                      # Atem-Bilder je Sekunde
 const TEILE := "res://assets/neu/hangar/"
 const FIGUR_SHADER := preload("res://scripts/hangar_figur.gdshader")
+const SONDE_NAH := Vector3(4.6, 1.6, 13.5)    # Kamera zu Sonde 7 (sie links, rechts ihr Steckbrief)
+const SONDE_NAH_BLICK := Vector3(4.6, 1.5, 0.0)
 const BOSS_BLATT := {"scharfschuetze": NemesisBossScharf.BLATT, "technogunner": NemesisBossGunner.BLATT, "plasmawerfer": NemesisBossPlasma.BLATT}
 
 var figuren: Array = []        # je {"p", "was": "aktiv"|"versetzt", "datum", "reihe", "ort", "ziel", "knoten", "sprite", "hoehe", "phase", "dreh", "winkel"}
@@ -55,6 +58,9 @@ var sonde: HangarSonde = null    # Auftritt von Sonde 7
 var tor_mitte: MeshInstance3D = null
 var tafeln: HangarTafeln = null
 var akten_offen := false
+var ohne_start := false        # aus dem Bericht geöffnet: kein „Befehl 24 starten“
+var funk: Funkfenster = null   # Funkspruch von Sonde 7
+var _aend: Dictionary = {}     # Änderungen seit dem letzten Besuch (Schau, Funkspruch)
 var gewaehlt := -1
 var kamera: Camera3D = null
 var _blick := BLICK
@@ -64,8 +70,10 @@ var _halter: SubViewportContainer = null
 var _fang: Control = null
 var _ui: Control = null
 var _maus := Vector2(-100, -100)
+var _maus_echt := Vector2(-100, -100)   # dieselbe Maus in der Spielfläche (1280×720)
 var _t := 0.0
 var _sofort := false           # Prüfung: Fahrten ohne Übergang
+const FOV := 40.0              # senkrechter Bildwinkel bei 16:9
 var _st := 1.0                 # Bildschirmpixel je Spielpixel (1280×720), mit denen der Raum gerendert wird
 
 
@@ -87,7 +95,7 @@ func _ready() -> void:
 	_welt = Node3D.new()
 	_viewport.add_child(_welt)
 	kamera = Camera3D.new()
-	kamera.fov = 40.0
+	kamera.fov = FOV
 	var umgebung := Environment.new()
 	umgebung.background_mode = Environment.BG_COLOR
 	umgebung.background_color = Color("0b0913")
@@ -116,7 +124,8 @@ func _ready() -> void:
 	sonde = HangarSonde.new()
 	_welt.add_child(sonde)
 	sonde.einrichten(self, tor_mitte)
-	schau.einrichten(self, HangarSchau.aenderungen(personen, ehemalige, HangarSchau.stand_lesen(), aufstiege))
+	_aend = HangarSchau.aenderungen(personen, ehemalige, HangarSchau.stand_lesen(), aufstiege)
+	schau.einrichten(self, _aend)
 	HangarSchau.stand_schreiben(personen)   # gezeigt wird jede Änderung nur einmal
 	_kamera_stellen(1.0)
 	for f: Dictionary in figuren + gaeste:
@@ -125,6 +134,8 @@ func _ready() -> void:
 
 func _groesse() -> void:
 	var g := get_viewport().get_visible_rect().size
+	# höher als 16:9 (16:10, 4:3): senkrechten Bildwinkel weiten, damit die Breite wie bei 16:9 bleibt
+	kamera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(FOV) / 2.0) * maxf(1.0, (16.0 / 9.0) / maxf(0.1, g.x / maxf(1.0, g.y)))))
 	_st = clampf(Stil.skala() / Stil.UI_SKALA, 0.5, RENDER_MAX)
 	var echt := (g * _st).round()
 	if _halter.size != echt:   # echte Bildschirmpixel, kein Hochskalieren des fertigen Bilds
@@ -446,6 +457,8 @@ func waehle(i: int) -> void:
 	if i < -1 or i >= figuren.size() or i == gewaehlt:
 		return
 	schau.ueberspringen()   # wer selbst wählt, braucht die Vorstellung nicht mehr
+	if i >= 0:
+		sonde_waehlen(false)
 	if gewaehlt >= 0:
 		(figuren[gewaehlt] as Dictionary)["ziel"] = (figuren[gewaehlt] as Dictionary)["ort"]
 	gewaehlt = i
@@ -484,6 +497,8 @@ func _nah_nicht() -> bool:
 
 ## Wohin die Kamera will: [Ort, Blickpunkt] – Übersicht oder nah an der gewählten Figur.
 func _kamera_ziel() -> Array:
+	if sonde != null and sonde.gewaehlt:
+		return [HangarSonde.ZIEL + SONDE_NAH, HangarSonde.ZIEL + SONDE_NAH_BLICK]
 	if gewaehlt < 0 or _nah_nicht():
 		return [KAMERA, BLICK]
 	var z: Vector3 = (figuren[gewaehlt] as Dictionary)["ziel"]
@@ -594,6 +609,9 @@ func _process(delta: float) -> void:
 		if sonde.soll() and not schau.laeuft() and gewaehlt < 0 and not akten_offen:
 			sonde.start()
 		sonde.weiter(echt)
+	if sonde != null:
+		sonde.hover = sonde.bereit() and not sonde.gewaehlt and gewaehlt < 0 and not akten_offen and sonde_rect().has_point(_maus_echt)
+		_fang.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if sonde.hover else Control.CURSOR_ARROW
 	_kamera_stellen(1.0 if _sofort else w)
 	var dran := schau.figur()
 	for f: Dictionary in figuren + gaeste:
@@ -637,6 +655,62 @@ func beam(fuss: Vector3) -> void:
 		tw.tween_callback(saeule.queue_free)
 	Befehl24Objekte.funken(_welt, fuss + Vector3(0, 0.1, 0.2), Order24.TECHNO_FARBE)
 	Ton.spiele(self, Befehl24Objekte.beam_klang(), -6.0)
+
+
+## Klickfläche von Sonde 7 (Spielfläche 1280×720); leer, solange sie nicht oben steht.
+func sonde_rect() -> Rect2:
+	if sonde == null or not sonde.bereit():
+		return Rect2()
+	var fuss := sonde.bild.position
+	var kopf := fuss + Vector3(0, HangarSonde.HOEHE, 0)
+	if kamera.is_position_behind(fuss) or kamera.is_position_behind(kopf):
+		return Rect2()
+	var a := kamera.unproject_position(kopf) * _halter.scale
+	var b := kamera.unproject_position(fuss) * _halter.scale
+	var h := maxf(24.0, b.y - a.y)
+	return Rect2(b.x - h * 0.3, a.y, h * 0.6, h)
+
+
+## Sonde 7 wählen (Kamera zum Podest, sie schwebt, funkt) oder zurück zur Übersicht.
+func sonde_waehlen(an: bool) -> void:
+	if sonde == null or sonde.gewaehlt == an:
+		return
+	sonde.gewaehlt = an
+	if is_instance_valid(funk):
+		funk.schliessen()
+	funk = null
+	if an:
+		waehle(-1)
+		sonde.klicks += 1
+		Ton.spiele(self, "ui-fenster-auf", 0.0, 0.0, "ui-klick")
+		tafeln.karte_auf()
+		var schritte: Array = []
+		for z: String in HangarSonde.funkspruch(Nemesis.meistgesuchte(), _aend, Nemesis.sonde_zaehler(), sonde.klicks):
+			schritte.append({"text": z})
+		funk = Funkfenster.zeige(self, schritte, "SONDE 7")   # sprache: fest (Name)
+		funk.layer = layer + 5
+	else:
+		Ton.spiele(self, "ui-fenster-zu")
+	for f: Dictionary in figuren:   # wer rechts oben steht, stünde hinter dem Steckbrief
+		(f["knoten"] as Node3D).visible = not (an and int(f["reihe"]) == 4 and (f["ort"] as Vector3).x > 0.5)
+	if _sofort:
+		_kamera_stellen(1.0)
+	_ui.queue_redraw()
+
+
+## Knöpfe im Steckbrief von Sonde 7.
+func sonde_knopf(was: String) -> void:
+	match was:
+		"appell":
+			sonde.appell()
+		"akten":
+			sonde_waehlen(false)
+			akten(true)
+		"start":
+			if Profil.rogue_frei():
+				Ton.klick(self)
+				befehl24_starten.emit()
+				zu()
 
 
 ## Punkt einer Figur im UI-Raster: 0 = Füße, 1 = über Kopf und Abzeichen. Hinter der Kamera: (-999, -999).
@@ -691,10 +765,21 @@ func klick(punkt: Vector2) -> void:
 		return
 	var u := _ui_punkt(punkt)
 	if ZURUECK.has_point(u):
-		zu()
+		if sonde != null and sonde.gewaehlt:
+			sonde_waehlen(false)
+		else:
+			zu()
 		return
 	if AKTEN.has_point(u):
+		sonde_waehlen(false)
 		akten(not akten_offen)
+		return
+	if sonde != null and sonde.gewaehlt:
+		var k := tafeln.sonde_knopf_bei(u)
+		if k != "":
+			sonde_knopf(k)
+		elif not tafeln.karte_rect().has_point(u):
+			sonde_waehlen(false)
 		return
 	if akten_offen:
 		if HangarTafeln.AKTEN.has_point(u):
@@ -706,6 +791,9 @@ func klick(punkt: Vector2) -> void:
 		return
 	var i := figur_bei(punkt)
 	schau.ueberspringen()
+	if i < 0 and gewaehlt < 0 and sonde_rect().has_point(punkt):
+		sonde_waehlen(true)
+		return
 	waehle(i)
 
 
@@ -730,7 +818,8 @@ func vergessen() -> void:
 
 func _eingabe(ereignis: InputEvent) -> void:
 	if ereignis is InputEventMouseMotion:
-		_maus = _ui_punkt((ereignis as InputEventMouseMotion).position)
+		_maus_echt = (ereignis as InputEventMouseMotion).position
+		_maus = _ui_punkt(_maus_echt)
 	elif ereignis is InputEventMouseButton and ereignis.pressed:
 		var m := ereignis as InputEventMouseButton
 		_maus = _ui_punkt(m.position)   # Antippen zeigt am Handy die Erklärung
@@ -757,6 +846,9 @@ func taste(code: int) -> void:
 				if tafeln.akten_zahl() > 0:
 					tafeln.akten_wahl = posmod(tafeln.akten_wahl + (1 if code == KEY_DOWN else -1), tafeln.akten_zahl())
 					Ton.spiele(self, "reiter", 0.0, 0.0, "ui-klick")
+		return
+	if sonde != null and sonde.gewaehlt and code in [KEY_ESCAPE, KEY_BACKSPACE]:
+		sonde_waehlen(false)
 		return
 	match code:
 		KEY_ESCAPE, KEY_BACKSPACE:
@@ -823,15 +915,15 @@ func _male() -> void:
 		Stil.schreibe_mittig(ci, Vector2(320, 163), tr("Noch niemand."), Stil.GROSS, Color.WHITE)
 		Stil.holo = false
 		Stil.schreibe_mittig(ci, Vector2(320, 178), tr("Wer dich in Befehl 24 ärgert, verdient sich hier einen Namen."), Stil.KLEIN, Stil.HOLO_TEXT)
-	if gewaehlt < 0 and not akten_offen:
+	if gewaehlt < 0 and not akten_offen and not (sonde != null and sonde.gewaehlt):
 		tafeln.namen()
 		tafeln.stempel()
-		if sonde != null and sonde.steht():   # Namensschild von Sonde 7
+		if sonde != null and sonde.steht() and not sonde.gewaehlt:   # Namensschild von Sonde 7 (unter der Maus heller)
 			var ort := sonde.bild.global_position + Vector3(0, 3.1, 0)
 			if not kamera.is_position_behind(ort):
 				var k := _ui_punkt(kamera.unproject_position(ort) * _halter.scale)
-				tafeln.schattenschrift(Vector2(k.x, k.y - 4.0), tr("Oberkommando"), Stil.KLEIN, Color("c8a8ff"))
-				tafeln.schattenschrift(Vector2(k.x, k.y - 13.0), "SONDE 7", Stil.NORMAL, Color("e8dcff"))   # sprache: fest (Name)
+				tafeln.schattenschrift(Vector2(k.x, k.y - 4.0), tr("Oberkommando"), Stil.KLEIN, Color("e8dcff") if sonde.hover else Color("c8a8ff"))
+				tafeln.schattenschrift(Vector2(k.x, k.y - 13.0), "SONDE 7", Stil.NORMAL, Color.WHITE if sonde.hover else Color("e8dcff"))   # sprache: fest (Name)
 	if akten_offen:
 		tafeln.akten()
 	tafeln.knopf(ZURUECK, tr("Zurück"), ZURUECK.has_point(_maus))
@@ -841,6 +933,8 @@ func _male() -> void:
 		hilfe = tr("Klick: überspringen")
 	elif akten_offen:
 		hilfe = tr("Blatt anklicken oder ↑ ↓ · Esc zurück")
+	elif sonde != null and sonde.gewaehlt:
+		hilfe = tr("Esc zurück")
 	elif schau.laeuft():
 		hilfe = tr("Klick: überspringen")
 	elif figuren.is_empty():
@@ -848,6 +942,8 @@ func _male() -> void:
 	tafeln.schattenschrift(Vector2(626.0 - Stil.breite(hilfe, Stil.KLEIN) / 2.0, 16), hilfe, Stil.KLEIN, HangarTafeln.BLASS)
 	if gewaehlt >= 0:
 		tafeln.karte(figuren[gewaehlt] as Dictionary)
+	elif sonde != null and sonde.gewaehlt:
+		tafeln.sonde_karte()
 
 
 ## Die Zeilen des Steckbriefs: [Beschriftung, Wert]. Stärke und Schwäche nur, wenn Brakk sie erlebt hat, sonst „?“.

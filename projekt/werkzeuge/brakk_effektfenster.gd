@@ -113,6 +113,8 @@ func _process(dt: float) -> bool:
 	if _jeden.is_valid():
 		_jeden.call(dt)
 	var img: Image = null
+	if (not _fertig and _t >= _still) or gif or _t >= _dauer:
+		Ruckelwaechter.ueberspringen()   # Bild aufnehmen/speichern ist kein Hänger des Spiels (TD_RUCKEL)
 	if not _fertig and _t >= _still:
 		_fertig = true
 		img = _aufnahme()

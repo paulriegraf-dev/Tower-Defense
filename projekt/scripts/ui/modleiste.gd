@@ -413,6 +413,7 @@ class Tafel extends CanvasLayer:
 		_flaeche = Control.new()
 		_flaeche.size = Vector2(640, 360)
 		_flaeche.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+		Bildflaeche.mittig(_flaeche)
 		_flaeche.mouse_filter = Control.MOUSE_FILTER_STOP
 		_flaeche.draw.connect(_male)
 		_flaeche.gui_input.connect(_eingabe)
@@ -429,7 +430,7 @@ class Tafel extends CanvasLayer:
 
 	func _male() -> void:
 		var ci := _flaeche
-		ci.draw_rect(Rect2(0, 0, 640, 360), Color(0.02, 0.01, 0.05, 0.6))
+		ci.draw_rect(Bildflaeche.ganz(ci), Color(0.02, 0.01, 0.05, 0.6))
 		var r := _rahmen()
 		Stil.holo_insel(ci, r, Time.get_ticks_msec() / 1000.0)   # Holo-Tafel wie im Startmenü
 		Stil.holo = true

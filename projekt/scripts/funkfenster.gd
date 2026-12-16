@@ -215,11 +215,11 @@ func _ziel_rect() -> Rect2:
 func _lege_box() -> void:
 	_box.reset_size()
 	var g := _box.size
-	var y := unten - g.y
+	var y := unten + Bildflaeche.ueberstand().y - g.y
 	var ziel := _ziel_rect()
 	if ziel.size != Vector2.ZERO and ziel.end.y > y - 30.0 and ziel.position.y > 200.0:
 		y = 92.0   # Ziel liegt unten: Fenster nach oben
-	_box.position = Vector2((1280.0 - g.x) / 2.0, y)
+	_box.position = Vector2(roundf((Bildflaeche.groesse().x - g.x) / 2.0), y)
 	_hinweis.position = _box.position + (Vector2(12, g.y + 4) if y < 100.0 else Vector2(12, -24))
 	_hinweis.visible = _hinweis.text != ""
 

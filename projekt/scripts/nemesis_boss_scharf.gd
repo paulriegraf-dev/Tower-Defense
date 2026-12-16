@@ -20,6 +20,7 @@ var laserbild: NemesisLaserbild = null   # Boss-Präsenz 4 (7.12., Paul): Ladeku
 var _salve_nr := 0                # H-2: Nummer der Salve …
 var _wellen := {}                # … je Salve: {Welle: Linien} (salve_linien)
 var bild := NemesisBossbild.new()  # H3: Boss-Blatt mit Move-Zeilen
+var dunkel := NemesisSniperDunkel.new(self)   # Phase 2: Jagd im Dunkeln
 const BLATT := "res://assets/neu/truppen/sni_boss.png"
 const MOVE_ZEILEN := {"salve": 3, "laser": 4, "sturm": 5, "reihe": 6, "zielmarkierung": 7}
 
@@ -107,6 +108,8 @@ func eroeffnung(phase2: bool) -> Array:
 func kann(art: String, _abstand: float) -> bool:
 	if art == "reihe":
 		return h.kampfplatz.aktiv() and h.reihe == null   # H-1: nur im Kampfplatz, nie zwei Wellen
+	if art == "laser" and not dunkel.kann_laser():
+		return false   # im Dunkeln kein Laservisier
 	return art != "zielmarkierung" or not marke_gesetzt
 
 
@@ -343,6 +346,7 @@ func _reichweite_pflegen(k: Kommandant) -> void:
 
 func wut() -> void:
 	_marke_offen = true
+	dunkel.start()
 
 
 ## Ein Erdwall der Zielmarkierung ist gelandet: daraus wird eine Stellung, ein Scharfschütze Stufe 1 beamt hinauf.
@@ -371,6 +375,7 @@ func immer(dt: float, k: Kommandant) -> void:
 		if not laserbild.zerfaellt() and not (str(h.angriff.get("art", "")) == "laser" and str(h.angriff.get("teil", "")) == "typ" and str(h.angriff.get("phase", "")) in ["ziel", "strahl"]):
 			laserbild.aus()   # abgebrochen (Vergeltung, Duell-Ende)
 	bild.weiter(dt)   # H3
+	dunkel.weiter(dt)
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()   # abgebrochen (Ziel verloren, ohne Sicht): kein gehaltenes Ausholen
 	for s: Dictionary in schuetzen:
@@ -408,6 +413,7 @@ func immer(dt: float, k: Kommandant) -> void:
 
 func ende() -> void:
 	bild.ende()
+	dunkel.aus()
 	if laserbild != null:
 		laserbild.aus()
 	reichweite_weg()

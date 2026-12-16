@@ -1,13 +1,14 @@
 class_name PaulSymbole
 extends RefCounted
-## Pauls Fähigkeitssymbole (32×32) aus `assets/neu/ego/paul/symbole/symbole_paul.png`, 17 Felder in der Reihenfolge
+## Pauls Fähigkeitssymbole (32×32) aus `assets/neu/ego/paul/symbole/symbole_paul.png`, 26 Felder in der Reihenfolge
 ## von ARTEN. Zuordnung über den Aktionsnamen der Leiste (ZU) oder den Zaubernamen (PaulZauber.KOMBI). Fehlt das
 ## Bild, gibt `zeichne` false zurück und der Aufrufer zeichnet die Glyphe (EgoPaul.GLYPHEN) – wie HeldSymbole.
 
 const PFAD := "res://assets/neu/ego/paul/symbole/symbole_paul.png"
 const ZELLE := 32
 const ARTEN := ["el_q", "el_x", "el_v", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "schmiergeld",
-	"inflation", "zaubertrick", "einsatz", "spiegelkabinett", "jackpot", "muenze", "blink", "dash", "koffer"]
+	"inflation", "zaubertrick", "einsatz", "spiegelkabinett", "jackpot", "muenze", "blink", "dash", "koffer",
+	"muenzfaecher", "wuerfelwurf", "doppelgaenger", "geldwirbel", "schnellfeuer", "zahltag", "kurssturz", "sturmlauf", "echosturm"]
 ## Aktion bzw. Zauber -> Feld (alles andere heißt wie sein Feld).
 const ZU := {"elem_q": "el_q", "elem_x": "el_x", "elem_v": "el_v", "spiegel": "spiegelkabinett"}
 

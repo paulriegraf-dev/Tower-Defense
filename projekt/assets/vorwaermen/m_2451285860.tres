@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Image" id="Image_1a2rr"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_1a2rr")
+
+[resource]
+shading_mode = 0
+albedo_texture = SubResource("ImageTexture_e64dt")
+uv1_scale = Vector3(30, 16, 1)
+texture_filter = 2

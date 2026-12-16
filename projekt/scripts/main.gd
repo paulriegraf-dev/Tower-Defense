@@ -169,15 +169,16 @@ func _ready() -> void:
 	Werte.bau_wie_brakk = brakk_modus   # statisch – sonst gölte es aus der vorigen Partie weiter
 	Ton.knoepfe(get_tree())   # Klick, Überfahren und „gesperrt“ für alle Knöpfe
 	Leistung.pruefe(get_tree())   # nur mit dem Entwicklercode
+	Bildflaeche.einrichten(self)   # Seitenverhältnis begrenzen (aspect expand bis 21:9 bzw. 4:3)
+	HandyLeistung.anwenden()   # am Handy: Bildrate 30/60 (Einstellung)
 	if not get_tree().node_added.is_connected(ShaderHalter.neu) and OS.get_environment("TD_OHNE_HALTER") == "":
 		get_tree().node_added.connect(ShaderHalter.neu)   # Shader kurzlebiger Effekte nicht freigeben (Browser-Hänger je Schuss)
-	if WebMess.pruefe(get_tree()):   # Browser-Messung (?mess=brakktut): gleich ins Brakk-Tutorial
-		naechster_start = "brakk"
-		Werte.setze_anfuehrer("brakk")
-		BrakkTutorial.direkt = true
+	Ruckelwaechter.pruefe(get_tree())   # Hänger-Test, nur mit TD_RUCKEL
+	WebMess.pruefe(get_tree(), self)   # Browser-Messung (?mess=<szene>): gleich in einen Modus (web_mess.gd)
 	Zufall.neue_partie()   # 9a: Samen der Partie, bevor Karte und Checkpoints gewuerfelt werden
 	Gegner._einschuss.clear()   # 9a: statisch – sonst zählen Treffer der vorigen Partie in dieser mit
-	Profil.uhr_neu()   # Spielzeit dieser Partie
+	Profil.uhr_neu()   # Spielzeit dieser Partie (bucht den Rest der vorigen)
+	Profil.web_anschliessen()
 	herausforderung = Werte.herausforderung   # vom Startmenü (überlebt den Neustart der Szene)
 	if Touch.noetig():
 		add_child(Touch.new())   # Handy/Tablet – lange drücken = Rechtsklick, zwei Finger = Zoom, Hinweis bei Hochkant
@@ -353,6 +354,8 @@ func _normales_spiel(mit_nachschub: bool = true) -> void:
 	_setze_anfuehrer(Werte.anfuehrer)   # vom Startmenü gewählt (oder vom Szenario vorgegeben)
 	if mit_nachschub and phantom_modus != "angriff" and not brakk_modus:
 		_experimente_ein()   # nur das Normalspiel – nie Brakk-Mode/Befehl 24 oder Tutorial; 30.11.: auch die Phantom-Verteidigung (Standardregeln)
+	elif brakk_modus:
+		Werte.brakk_zins_ein()   # Brakk-Modus Classic: Zinsen wie im Normalmodus
 	partie_start.kartenbauten()      # vorgebaute Türme/Fabriken eines Szenarios
 	_herausforderung_einrichten()   # vor der Basis – die fertige Mauer steht zuerst
 	if herausforderung == "mauern_fest":
@@ -484,6 +487,8 @@ func _setze_stand(stand: Dictionary) -> void:
 			fabriken[z]["ziel"] = str(f["ziel"])
 		if f.has("wahl2"):
 			fabriken[z]["wahl2"] = str(f["wahl2"])   # Stufen v2
+		if bool(f.get("plus_truppe", false)):
+			fabriken[z]["plus_truppe"] = true   # Sonde 7: +1 Truppe
 		if str(f["einheit"]) == "pilot":
 			Werte.batterie_umdeuten(fabriken[z])   # alte feste Batterie-Stufen → Pfade
 			karte.fabrik_stufe.erase(z)
@@ -988,6 +993,11 @@ var _phantom_neu := false   # dieser Sieg hat den Phantom-Modus freigeschaltet
 # scripts/schlussbild.gd (`schlussbild`). Farben _F_* bleiben hier (nutzen auch Phantom-Partie und HUD-Teile).
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		Profil.uhr_buchen()   # Fenster zu: Spielzeit nicht verlieren
+
+
 ## Neustart ohne Umweg über das Menü. Die Partie ist da schon gespeichert (partien/, nach einem Sieg auch als Phantom).
 func _neustart() -> void:
 	if phase != Phase.ENDE:
@@ -1042,11 +1052,13 @@ func _frage_angriff() -> void:
 		"kicker": tr("PHANTOM-MODUS"), "titel": tr("IN DIE OFFENSIVE?"), "titel_farbe": _F_KUPFER_HELL, "rahmen": _F_KUPFER_HELL,
 		"untertitel": tr("Du wechselst die Seite."),
 		"punkte": [
-			["wall", tr("Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand.")],
-			["panzer", tr("Dein Angriff beginnt in Runde %d – die Verteidigung steht dann schon.") % Phantom.ANGRIFF_AB_RUNDE],
-			["muenze", tr("Jede Runde ein festes Budget. Im Taktikplaner wählst du Einheiten, Reihenfolge, Pausen und Würfe.")],
-			["herz", tr("Nimm dem Phantom alle %d Leben – oder halte Runde 20 so lange wie möglich. Am Ende gibt es Punkte.") % Werte.START_LEBEN]],
-		"zeilen": [tr("Deine Partie ist gespeichert und steht ab jetzt selbst als Phantom im Pool.")],
+			[PunktBild.phantom, tr("Ein Phantom verteidigt: der Bau eines anderen Spielers, Runde für Runde so, wie er damals stand.")],
+			[PunktBild.bild.bind(Werte.NEU + "ego/paul/fx/muenze_4.png", 4), tr("Dein Angriff beginnt in Runde %d mit einem festen Budget je Runde – die Verteidigung steht dann schon.") % Phantom.ANGRIFF_AB_RUNDE],
+			[PunktBild.trupp, tr("Im Taktikplaner ziehst du Trupps aufs Band und legst Startzeit, Formation und Ausgang fest. Ein Wurf kostet %d Gold extra.") % Phantom.wurf_aufschlag()],
+			[PunktBild.boss, tr("Ab Runde %d und %d wählst du einen von zwei Elite-Akten oder keinen. Der Boss am Ende kostet %d %% des Budgets und nimmt %d Leben, wenn er durchkommt.") % [Werte.PHANTOM_ELITE_AKTE[0], Werte.PHANTOM_ELITE_AKTE[1], roundi(Werte.PHANTOM_BOSS_ANTEIL * 100.0), Werte.PHANTOM_BOSS_LEBEN]],
+			[PunktBild.bild.bind(Werte.NEU + "gebaeude/basis_gross.png", 1), tr("Nimm dem Phantom alle %d Leben, dann übernimmt das nächste. Bis Runde 20 sammelst du Punkte.") % Werte.START_LEBEN]],
+		"zeilen": [tr("Dein Bau steht ab jetzt selbst als Phantom im Pool.") if Online.aktiv() else tr("Offline bleibt dein Bau ein Protokoll zum Hochladen."),
+			tr("Später fortsetzen geht – etwas anderes starten zählt als Niederlage.")],
 		"knoepfe": [[tr("Ja, angreifen"), _angriff_bestaetigt, _F_KUPFER_HELL], [tr("Zurück"), zurueck, _F_TEXT]],
 		"esc": zurueck,
 	})
@@ -1337,6 +1349,8 @@ func _zellen_jetzt() -> Dictionary:
 				c["ziel"] = str(f["ziel"])
 			if f.has("wahl2"):
 				c["wahl2"] = str(f["wahl2"])   # Stufen v2
+			if bool(f.get("plus_truppe", false)):
+				c["plus_truppe"] = true   # Sonde 7: +1 Truppe
 			for schluessel: String in ["stellungen", "tuerme"]:
 				if f.has(schluessel):
 					var liste: Array = []
@@ -1388,6 +1402,8 @@ func _lade_zwischenstand() -> void:
 		Werte.experimente_herstellen(gespeichert)
 	elif bool(d.get("brakk_modus", false)) or d.is_empty():
 		Werte.experimente_herstellen({})
+	if bool(d.get("brakk_modus", false)):
+		Werte.brakk_zins_ein()
 	else:
 		Werte.experimente_ein()   # Zwischenstand von vor dem Standard – weiter mit den Standardregeln
 	var passt: bool = not d.is_empty() and int(d.get("spalten", 0)) == Werte.SPALTEN and int(d.get("zeilen", 0)) == Werte.ZEILEN \
@@ -1755,7 +1771,7 @@ var _sandbox_leiste: Control
 ## selbst gezeichnet im UI-Raster (ui/zoomregler.gd) statt VSlider mit Theme-Standard.
 func _baue_zoomregler(ebene: CanvasLayer) -> void:
 	_zoomregler = Zoomregler.new()
-	_zoomregler.position = Vector2(1236, 250)
+	Bildflaeche.an_kante(_zoomregler, Vector2(1236, 250), Vector2(1.0, 0.5))   # rechte Kante, mittig in der Höhe
 	_zoom_grund = _zoomregler
 	ebene.add_child(_zoomregler)
 	_zoomregler.gestellt.connect(_zoom_gestellt)
@@ -1836,6 +1852,7 @@ func _process(delta: float) -> void:
 			kamera_2d = Kamera2D.new()
 			kamera_2d.spiel = self
 			add_child(kamera_2d)
+			ShaderHalter.vorwaermen(self)   # 2D-Ansicht: die 2D-Shader des Katalogs gleich übersetzen (Browser)
 		else:
 			kamera_2d.queue_free()
 			kamera_2d = null
@@ -1848,7 +1865,7 @@ func _process(delta: float) -> void:
 	_bauzeit_tick(delta)
 	if _hud == null or not _hud.pausiert():
 		_patt_tick(minf(delta / maxf(Engine.time_scale, 0.01), 0.5))   # Echtzeit; ein Hänger zählt höchstens 0,5 s
-		if _menue == null and phase != Phase.ENDE:
+		if _menue == null and phase != Phase.ENDE and szenario_editor == null:
 			Profil.uhr_tick(minf(delta / maxf(Engine.time_scale, 0.01), 0.5))   # Spielzeit fürs Profil
 	_aktualisiere_hud(delta)
 	energieschild.pflege()
@@ -1882,6 +1899,7 @@ func _physics_process(_takt: float) -> void:
 	_fabriken_tick(delta)
 
 	_kampf_sek += delta
+	Auftraege.takt(self)   # Pauls Aufträge mit Frist (z. B. Volle Besatzung)
 	_braende_wirken(delta)
 	if Werte.stufen_aktiv():
 		stufenwerk.tick(delta)   # Plasmapfützen
@@ -3117,6 +3135,7 @@ func _patt_tick(echt: float) -> void:
 
 ## Runde hochzählen und alles für die nächste Bauphase herrichten.
 func _naechste_bauphase() -> void:
+	Profil.uhr_buchen()   # Rundenende: Spielzeit gleich gutschreiben
 	welle += 1
 	waehle_variante()
 	_auftrag_neu()   # Pauls Aufträge
@@ -4557,6 +4576,7 @@ func gegner_am_ziel(g: Gegner) -> void:
 	g.queue_free()
 	_durch_typen[g.typ] = int(_durch_typen.get(g.typ, 0)) + 1   # für die Niederlage-Tafel
 	leben -= 1
+	Auftraege.zaehle(auftrag, "durch")   # Pauls Aufträge: verlorene Leben nur durch Gegner
 	if ego != null and ego.kit != null: ego.kit.leben_verloren(1)
 	if g.boss:
 		leben = leben + 1 - Werte.PHANTOM_BOSS_LEBEN if phantom_modus != "" else 0   # Elitewellen: Partie verloren; Phantom: 10 Leben statt 1
@@ -4732,7 +4752,7 @@ func truppen_limit(z: Vector2i) -> int:
 		# Pilotenfabrik: immer genug für die Batterie, mit Bodenpersonal (Funker) ein Reservepilot dazu
 		return int(Werte.BATTERIE["plaetze"]) + (1 if batterie_im(z, "bodenpersonal") >= 1 else 0)   # Funker (auch als Nebenpfad)
 	if Werte.truppen_fest() > 0:
-		return Werte.truppen_fest()   # Sonde 7 – je Fabrik genau eine Truppe, auch spezialisiert
+		return Werte.truppen_fest() + (1 if fabriken.has(z) and bool(fabriken[z].get("plus_truppe", false)) else 0)   # Sonde 7 – eine Truppe je Fabrik, Ausbau +1
 	var n :=(Werte.MAX_JE_FABRIK_ENDKAMPF if endkampf else Werte.MAX_JE_FABRIK) + sandbox_truppen + int(Werte.mod("fabrik_truppen")) + Werte.truppen_je_fabrik()   # Werte-Mod; 19.11.: je Anführer
 	n = maxi(n, 1)
 	if stufe >= 1 and not brakk_modus:   # Brakk-Mode – Stufe 1 gibt keine dritte Truppe (dafür +20 % Leben)
@@ -5259,6 +5279,21 @@ func stelle_um(z: Vector2i, neu: String) -> void:
 
 ## Nächste Ausbaustufe einer Fabrik kaufen (nur in der Bauphase). Für Stufe 3 gehört die gewählte Fähigkeit dazu.
 ## Gibt true zurück, wenn es geklappt hat.
+## Sonde 7: Ausbau „+1 Truppe“ einer Fabrik (unabhängig von den Stufen, einmal je Fabrik, nur in der Bauphase).
+func kaufe_plus_truppe(z: Vector2i) -> bool:
+	if not ausbau_moeglich() or not fabriken.has(z) or Werte.truppen_fest() <= 0 or brakk_modus or bool(fabriken[z].get("plus_truppe", false)):
+		return false
+	if budget < Werte.SONDE7_PLUS_TRUPPE_PREIS:
+		melde(tr("Nicht genug Budget."))
+		return false
+	_merke_bezahlt(z, "plus_truppe", Werte.SONDE7_PLUS_TRUPPE_PREIS)
+	budget -= Werte.SONDE7_PLUS_TRUPPE_PREIS
+	fabriken[z]["plus_truppe"] = true
+	_notiere({"a": "plus_truppe", "x": z.x, "y": z.y})
+	melde(tr("Die Fabrik hält jetzt zwei Truppen."), 3.0)
+	return true
+
+
 func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	if tutorial != null and tutorial.sperrt_aufwerten() != "":
 		melde(tutorial.sperrt_aufwerten(), 3.0)
@@ -5871,8 +5906,7 @@ func _taste_gedrueckt(code: Key) -> void:
 			if not _wurfziel_fuer.is_empty():
 				wurf_schleuder.beende_ziel()
 		KEY_P:
-			if OS.has_feature("web"):
-				_hud.pause_an()   # Web – Esc gehört dem Browser (Vollbild, Mausfang), [P] öffnet das Pausenmenü
+			_hud.pause_an()   # [P] öffnet überall das Pausenmenü (im Browser kann Esc an Vollbild/Mausfang gehen)
 		KEY_F:
 			_tempo_umschalten()
 		KEY_B:
@@ -6162,7 +6196,7 @@ func _baue_hud() -> void:
 	_sandbox_leiste = leiste
 	_laufband = Laufband.new()
 	_laufband.spiel = self
-	_laufband.position = Vector2(0, unten_y - Laufband.HOEHE)
+	_laufband.position = Vector2(Bildflaeche.mitte().x, unten_y - Laufband.HOEHE + Bildflaeche.ueberstand().y)   # mittig, an der unteren Kante
 	_laufband.visible = false
 	ebene.add_child(_laufband)
 	_nachschlag = Nachschlag.new()
@@ -6174,6 +6208,7 @@ func _baue_hud() -> void:
 	_ende = ColorRect.new()
 	(_ende as ColorRect).color = Color(0, 0, 0, 0.75)
 	_ende.size = Vector2(breite, 720)
+	Bildflaeche.mittig(_ende)
 	_ende.visible = false
 	ebene.add_child(_ende)
 	var text := _label(_ende, Vector2.ZERO, 40, Color("ffe9a8"))

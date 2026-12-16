@@ -40,12 +40,20 @@ func anziehen(p_e: Einheit, pfad: String, p_zeilen: Dictionary, look: int) -> bo
 	var s: Figur = e._sprite
 	if tex == null or tex.get_width() < s._zelle * 9:
 		return false
+	# Der Boss trägt immer sein eigenes Blatt: Visier-Glut zuerst zurücknehmen (sie würde sonst beim Look das
+	# Truppenblatt in _normal zurückschreiben), die Stellungs-Haltung verlassen und abschalten (auf der Wallkrone
+	# tauschte Figur.haltung() sonst auf das generische Stellungsblatt; dessen Lauf-Zeile hat nur ein Bild → Blinken).
+	Befehl24Feindbild.zuruecknehmen(e)
+	s.haltung(false)
+	s._haltung = {}
 	s.texture = tex
 	s._normal["tex"] = tex
 	if s.has_meta("nemesis_look"):
 		s.remove_meta("nemesis_look")
 	if look >= 0:
 		NemesisLook.anziehen(e, look)
+	s._normal["tex"] = s.texture
+	s.set_meta("feind_glut", {})   # keine spätere Glut über dem Boss-Blatt
 	_seite = s.texture
 	var fpfad := pfad.get_basename() + "_front.png"
 	if ResourceLoader.exists(fpfad):

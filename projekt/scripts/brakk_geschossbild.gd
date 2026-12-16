@@ -24,6 +24,7 @@ const BLITZE_MAX := 12
 const EINSCHLAEGE_MAX := 16
 const SPUREN_MAX := 12
 const HUELSEN_MAX := 24        # Boss-Präsenz 5: fallende Hülsen der Minigun
+const VORRAT_TEILE := 24       # so viele ausgediente Blitze/Einschläge/Spuren/Hülsen je Art warten versteckt auf den nächsten Einsatz
 const HUELSE_SEK := 1.6        # so lange fliegt und liegt eine Hülse
 const KOPF_MIN_PX := 12.0            # ein Kopf ist auf dem Bildschirm (1080 Zeilen) mindestens so groß
 const BLITZ_MIN_PX := 44.0
@@ -54,6 +55,10 @@ static var _tex := {}
 var bg: Node                          # BrakkGeschosse
 var _koepfe: Array = []               # Node3D der neuen Köpfe (zum Zählen)
 var _teile: Array = []                # {"knoten", "art", "t", "dauer", …}
+## Wiederverwenden statt je Schuss neu bauen (Browser: Knoten und Materialien anlegen kostet im dichten Gefecht viele ms):
+## ausgediente Köpfe und Teile bleiben versteckt unter der HD-Ansicht liegen, je Art eine Liste.
+var _frei_koepfe := {}                # Art -> Array[Node3D]
+var _frei_teile := {}                 # "blitz"/"einschlag"/"spur"/"huelse" -> Array[Node3D]
 
 
 func _init(besitzer: Node) -> void:
@@ -144,10 +149,19 @@ func kann(art: String) -> bool:
 ## Neuer Kopf (Kind 0) mit Schweif (Kinder 1..SCHWEIF); Markierung `neu` für brakk_geschosse.
 func kopf(art: String) -> Node3D:
 	var hd := _hd()
+	var alt := _aus_vorrat(_frei_koepfe, art)
+	if alt != null:
+		for i in alt.get_child_count():
+			var c := alt.get_child(i) as Sprite3D
+			c.visible = false   # setzen() zeigt, was schon geflogen ist
+			c.modulate = Color(1, 1, 1, 1.0 if i == 0 else 0.85 - 0.15 * (i - 1))
+		_koepfe.append(alt)
+		return alt
 	var schema := schema_von(art)
 	var tex := kopf_textur(schema)
 	var n := Node3D.new()
 	n.set_meta("neu", true)
+	n.set_meta("art", art)
 	n.set_meta("groesse", float(ART_GROESSE.get(art, 0.16)))
 	var schweif := SCHWEIF
 	var vorn := tex
@@ -169,6 +183,34 @@ func kopf(art: String) -> Node3D:
 	hd.add_child(n)
 	_koepfe.append(n)
 	return n
+
+
+## Kopf ausgedient (Treffer, Ende, Phasenwechsel): versteckt in den Vorrat statt freigeben.
+func zurueck(n: Node3D) -> void:
+	_koepfe.erase(n)
+	_in_vorrat(_frei_koepfe, str(n.get_meta("art", "")), n, KOEPFE_MAX)
+
+
+func _aus_vorrat(vorrat: Dictionary, art: String) -> Node3D:
+	var liste: Array = vorrat.get(art, [])
+	var hd := _hd()
+	while not liste.is_empty():
+		var n: Variant = liste.pop_back()
+		if is_instance_valid(n) and (n as Node).get_parent() == hd:
+			(n as Node3D).visible = true
+			return n as Node3D
+	return null
+
+
+func _in_vorrat(vorrat: Dictionary, art: String, n: Node3D, hoechstens: int) -> void:
+	if not is_instance_valid(n):
+		return
+	var liste: Array = vorrat.get_or_add(art, [])
+	if art == "" or liste.size() >= hoechstens or n.get_parent() != _hd():
+		n.queue_free()
+		return
+	n.visible = false
+	liste.append(n)
 
 
 ## Lage setzen: `punkte[0]` = Kopf, danach die Schweifpunkte (älteste Lage zuletzt).
@@ -273,10 +315,22 @@ func _sheet_quad(name: String, wo: Vector3, f: Color, groesse: float, additiv: b
 	var z: Vector2 = d["zelle"]
 	var an: Vector2 = d["anker"]
 	var n := int(d["bilder"])
-	var q := QuadMesh.new()
 	var k := groesse / maxf(z.x, z.y)   # Welt je Sheet-Punkt
-	q.size = z * k
 	var off := (z * 0.5 - an) * k
+	var alt := _aus_vorrat(_frei_teile, "einschlag" if additiv else "quad") as MeshInstance3D
+	if alt != null:   # Mesh und Material gehören nur diesem Knoten: neu einstellen
+		var aq := alt.mesh as QuadMesh
+		aq.size = z * k
+		aq.center_offset = Vector3(off.x, -off.y, 0.0)
+		var am := alt.material_override as StandardMaterial3D
+		am.albedo_texture = tex
+		am.albedo_color = f
+		am.uv1_scale = Vector3(1.0 / float(n), 1, 1)
+		am.uv1_offset = Vector3.ZERO
+		alt.global_position = wo
+		return alt
+	var q := QuadMesh.new()
+	q.size = z * k
 	q.center_offset = Vector3(off.x, -off.y, 0.0)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -337,10 +391,15 @@ static func stern_textur(f: Color) -> Texture2D:
 func blitz(wo: Vector3, f: Color, gross: float = 1.0) -> bool:
 	if _hd() == null or _zaehle("blitz") >= BLITZE_MAX:
 		return false
-	var s := _sprite(stern_textur(f), 1.0)
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	s.render_priority = 7
-	_hd().add_child(s)
+	var s := _aus_vorrat(_frei_teile, "blitz") as Sprite3D
+	if s != null:
+		s.texture = stern_textur(f)
+		s.modulate = Color.WHITE
+	else:
+		s = _sprite(stern_textur(f), 1.0)
+		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		s.render_priority = 7
+		_hd().add_child(s)
 	var kam: Camera3D = _hd().get("kamera") if "kamera" in _hd() else null
 	if kam != null:
 		wo += (kam.global_position - wo).normalized() * 0.25   # vor die Figur des Schützen, nicht halb in ihr
@@ -370,8 +429,10 @@ func einschlag(wo: Vector3, f: Color, wand: bool) -> bool:
 func spur(a: Vector3, b: Vector3, dauer: float) -> void:
 	if _hd() == null or _zaehle("spur") >= SPUREN_MAX:
 		return
-	var s := _sprite(kopf_textur("spur"), 0.12)
-	_hd().add_child(s)
+	var s := _aus_vorrat(_frei_teile, "spur") as Sprite3D
+	if s == null:
+		s = _sprite(kopf_textur("spur"), 0.12)
+		_hd().add_child(s)
 	s.global_position = a
 	_teile.append({"knoten": s, "art": "spur", "t": 0.0, "dauer": maxf(0.03, dauer), "a": a, "b": b})
 
@@ -386,8 +447,12 @@ func huelse(von: Vector3, seite: Vector3) -> void:
 		img.set_pixel(2, 0, Color("6b4a12"))
 		img.set_pixel(2, 1, Color("6b4a12"))
 		_tex["huelse"] = ImageTexture.create_from_image(img)
-	var s := _sprite(_tex["huelse"], 0.07)
-	_hd().add_child(s)
+	var s := _aus_vorrat(_frei_teile, "huelse") as Sprite3D
+	if s != null:
+		s.modulate = Color.WHITE
+	else:
+		s = _sprite(_tex["huelse"], 0.07)
+		_hd().add_child(s)
 	s.global_position = von
 	var v := seite.normalized() * randf_range(1.2, 2.0) + Vector3(0.0, randf_range(1.4, 2.2), 0.0)
 	_teile.append({"knoten": s, "art": "huelse", "t": 0.0, "dauer": HUELSE_SEK, "v": v, "boden": von.y - 0.9})
@@ -402,7 +467,7 @@ func weiter(dt: float) -> void:
 			continue
 		var k := float(t["t"]) / float(t["dauer"])
 		if k >= 1.0:
-			n.queue_free()
+			_in_vorrat(_frei_teile, str(t["art"]), n, VORRAT_TEILE)
 			continue
 		match str(t["art"]):
 			"blitz":

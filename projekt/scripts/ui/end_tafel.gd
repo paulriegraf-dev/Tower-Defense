@@ -6,7 +6,8 @@ class_name EndTafel extends Control
 ##   glitch (Titel flackert), wackeln (Tafel bebt beim Erscheinen),
 ##   kacheln: [{name, zahl, max, zeit, text, farbe, symbol}]  – zählen beim Erscheinen hoch
 ##   kaesten: [{titel, farbe, text | text_fn (Callable), tippen (bool), knopf [Text, Callable]}]
-##   punkte: [[Symbol, Text]]  – Aufzählung (Symbole aus Stil.SYMBOLE)
+##   punkte: [[Symbol, Text]]  – Aufzählung (Symbole aus Stil.SYMBOLE); statt Symbolname auch ein Callable
+##           (ci, Rect2, t) für ein Spielbild in einer Bildspalte (PunktBild), Punkte erscheinen dann nacheinander
 ##   comic: [[Symbol, Text, Farbe]] (3 Kacheln mit Pfeilen: Bau → Angriff → Bericht, 23.11.)
 ##   elo: {label, vorher, nachher (-1 = wartet), hinweis} – zählt hoch/runter (scripts/ui/elo_anzeige.gd); elo_setze() füllt nach
 ##   zeilen: [Text]  – goldene Zusatzzeilen
@@ -18,6 +19,7 @@ const Stil := preload("res://scripts/ui/ui_stil.gd")
 const MITTE_X := 320.0
 const TAFEL_B := 344.0
 const INNEN_B := 76.0 * 4.0 + 6.0 * 3.0
+const BILD_B := 32.0                # Bildspalte der Aufzählung (punkte mit Callable)
 
 var conf: Dictionary = {}
 var gesperrt: Callable = Callable()    # true = eine Tafel darüber hat die Eingabe
@@ -36,6 +38,7 @@ var _elo_t0 := -1.0              # Sekunde, ab der die Elo-Zahl zählt (-1 = noc
 func _init() -> void:
 	size = Vector2(640, 360)
 	scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+	Bildflaeche.mittig(self)   # aspect expand: Tafelfläche mittig
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var z := RandomNumberGenerator.new()
@@ -86,7 +89,7 @@ static func _aus(x: float) -> float:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.05, 0.74 * _anteil(0.0, 0.4)))
+	draw_rect(Bildflaeche.ganz(self), Color(0.02, 0.03, 0.05, 0.74 * _anteil(0.0, 0.4)))
 	_male_teilchen(_anteil(0.3, 0.8))
 	_messen = true
 	var hoehe := _inhalt(0.0)
@@ -152,13 +155,28 @@ func _inhalt(y0: float) -> float:
 		_kacheln(kacheln, y)
 		y += 48.0
 	# Aufzählung
+	var nr := 0
 	for p: Array in conf.get("punkte", []):
-		var g := Stil.absatz_groesse(str(p[1]), INNEN_B - 18.0, Stil.NORMAL)
-		if not _messen:
-			var x := MITTE_X - INNEN_B / 2.0
-			Stil.symbol(self, str(p[0]), Vector2(x + 6.0, y + 5.0), 1.0, Stil.LEUCHT)
-			Stil.absatz(self, Vector2(x + 16.0, y), str(p[1]), INNEN_B - 18.0, Stil.NORMAL, Stil.TEXT)
-		y += g.y + 6.0
+		var x := MITTE_X - INNEN_B / 2.0
+		if p[0] is Callable:
+			# Bildspalte: Spielbild (PunktBild) links, Text daneben; Punkte erscheinen nacheinander
+			var g := Stil.absatz_groesse(str(p[1]), INNEN_B - BILD_B - 6.0, Stil.NORMAL)
+			var h := maxf(g.y, BILD_B)
+			if not _messen:
+				var ein := UiBewegung.weich(_anteil(0.45 + nr * 0.18, 0.3))
+				if ein > 0.0:
+					var r := Rect2(x, y, BILD_B, BILD_B)
+					draw_rect(r, Color(0.02, 0.03, 0.06, 0.45 * ein))
+					(p[0] as Callable).call(self, r, _t)
+					Stil.absatz(self, Vector2(x + BILD_B + 6.0, y + maxf(0.0, (h - g.y) / 2.0) - 2.0), str(p[1]), INNEN_B - BILD_B - 6.0, Stil.NORMAL, Color(Stil.TEXT, ein))
+			y += h + 2.0
+		else:
+			var g := Stil.absatz_groesse(str(p[1]), INNEN_B - 18.0, Stil.NORMAL)
+			if not _messen:
+				Stil.symbol(self, str(p[0]), Vector2(x + 6.0, y + 5.0), 1.0, Stil.LEUCHT)
+				Stil.absatz(self, Vector2(x + 16.0, y), str(p[1]), INNEN_B - 18.0, Stil.NORMAL, Stil.TEXT)
+			y += g.y + 6.0
+		nr += 1
 	# Kästen
 	for k: Dictionary in conf.get("kaesten", []):
 		y += _kasten(k, y) + 8.0

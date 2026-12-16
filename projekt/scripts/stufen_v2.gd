@@ -216,7 +216,7 @@ static func gegner_tick(g: Gegner, delta: float) -> void:
 func stoss(g: Gegner, von: Vector2) -> bool:
 	if g._auf_wall or g.wartet or g._angedockt >= 0.0 or g._sp_phase != 0:
 		return false
-	var weite := Werte.KALIBER_RUECKSTOSS * Werte.ZELLE * (Werte.KALIBER_GROSS if bool(g.daten.get("gross", false)) else 1.0)
+	var weite := Werte.KALIBER_RUECKSTOSS * Werte.ZELLE * (Werte.KALIBER_GROSS if bool(g.daten.get("gross", false)) else 1.0) * (Werte.ELITE_BOSS_CC if g.boss else 1.0)
 	var richtung := (g.position - von).normalized()
 	var start := g.position
 	var start_zelle := karte.zelle_bei(start)

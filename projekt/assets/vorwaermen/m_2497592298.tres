@@ -1,0 +1,89 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/menue/szene/klippe2/himmel_abend.png" id="1_ial7n"]
+[ext_resource type="Texture2D" path="res://assets/neu/menue/szene/klippe2/himmel_nacht.png" id="2_mhdpe"]
+
+[sub_resource type="Shader" id="Shader_ial7n"]
+code = "
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled;
+uniform sampler2D abend : filter_linear;
+uniform sampler2D nacht_bild : filter_linear;
+uniform vec4 wolke : source_color = vec4(0.94, 0.75, 0.63, 1.0);
+uniform float nacht = 0.0;
+uniform sampler2D rauschen : repeat_enable, filter_linear;
+// klippe2: Himmel als Bild (abend_bild, nacht_tafel), nach der Blickrichtung zur Grundstellung der Kamera gelegt
+uniform bool bild = false;
+uniform sampler2D abend_bild : filter_nearest;
+uniform sampler2D nacht_tafel : filter_nearest;
+uniform vec3 vorn_r = vec3(0.0, 0.0, -1.0);
+uniform vec3 rechts_r = vec3(1.0, 0.0, 0.0);
+uniform vec3 oben_r = vec3(0.0, 1.0, 0.0);
+uniform vec2 halb = vec2(1.0, 0.6);
+uniform float horizont = 0.25;   // Höhe des Horizonts (wie q.y); dort endet das Bild unten
+varying vec3 welt;
+void vertex() {
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 uv = floor(UV * vec2(560.0, 200.0)) / vec2(560.0, 200.0);   // grob gepixelt wie die Sprites
+	float v = uv.y;
+	vec3 c = mix(texture(abend, vec2(0.5, v)).rgb, texture(nacht_bild, vec2(0.5, v)).rgb, nacht);
+	if (bild) {
+		vec3 d = normalize(welt - CAMERA_POSITION_WORLD);
+		vec2 q = vec2(dot(d, rechts_r), dot(d, oben_r)) / max(dot(d, vorn_r), 0.05);
+		float x = q.x / halb.x * 0.5 + 0.5;
+		vec2 ga = vec2(textureSize(abend_bild, 0));
+		vec2 gn = vec2(textureSize(nacht_tafel, 0));
+		// Breite = Blickfeld, Höhe nach dem Seitenverhältnis des Bilds; die Unterkante knapp unter dem Horizont
+		vec2 ua = vec2(x, 1.0 - (q.y - horizont + 0.03) / (2.0 * halb.x * ga.y / ga.x));
+		vec2 un = vec2(x, 1.0 - (q.y - horizont + 0.03) / (2.0 * halb.x * gn.y / gn.x));
+		c = mix(texture(abend_bild, clamp(ua, 0.001, 0.999)).rgb, texture(nacht_tafel, clamp(un, 0.001, 0.999)).rgb, nacht);
+		uv = vec2(x, ua.y);
+		v = uv.y;
+	}
+	float w1 = texture(rauschen, uv * vec2(1.6, 1.0) + vec2(TIME * 0.0035, 0.0)).r;
+	float w2 = texture(rauschen, uv * vec2(3.2, 2.0) + vec2(TIME * 0.008, 0.37)).r;
+	float m1 = smoothstep(0.52, 0.66, w1) * smoothstep(0.78, 0.3, v);
+	float m2 = smoothstep(0.58, 0.7, w2) * smoothstep(0.85, 0.45, v);
+	if (bild) {   // nur eine zweite, langsam ziehende Schicht, halb durchsichtig
+		m1 = 0.0;
+		m2 *= 0.45;
+	}
+	c = mix(c, wolke.rgb * 0.92, m1 * 0.6);
+	c = mix(c, wolke.rgb * 1.08, m2 * 0.5);
+	vec2 zelle = floor(UV * vec2(700.0, 250.0));
+	float stern = step(0.996, fract(sin(dot(zelle, vec2(12.9898, 78.233))) * 43758.5453));
+	c += vec3(stern) * nacht * smoothstep(0.75, 0.1, v) * (0.6 + 0.4 * sin(TIME * 3.0 + zelle.x)) * (bild ? 0.0 : 1.0);
+	ALBEDO = c;
+}
+"
+
+[sub_resource type="Image" id="Image_mhdpe"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_mhdpe")
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_ial7n")
+shader_parameter/abend = ExtResource("1_ial7n")
+shader_parameter/nacht_bild = ExtResource("2_mhdpe")
+shader_parameter/wolke = Color(0.9411765, 0.7490196, 0.627451, 1)
+shader_parameter/nacht = 0.0
+shader_parameter/rauschen = SubResource("ImageTexture_e64dt")
+shader_parameter/bild = true
+shader_parameter/abend_bild = ExtResource("1_ial7n")
+shader_parameter/nacht_tafel = ExtResource("2_mhdpe")
+shader_parameter/vorn_r = Vector3(0.32011896, -0.24694891, -0.9146256)
+shader_parameter/rechts_r = Vector3(0.9438584, 0, 0.33035043)
+shader_parameter/oben_r = Vector3(0.081579685, 0.96902853, -0.23308481)
+shader_parameter/halb = Vector2(1.0838501, 0.60966575)
+shader_parameter/horizont = 0.2548417816897943

@@ -61,6 +61,9 @@ func _init(p_ego: EgoModus) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.get_environment("TD_TOUCH") != "":
 		Input.emulate_touch_from_mouse = true   # am PC mit der Maus als Finger ausprobieren
+	if _knapp() and not bool(Profil.einstellung(KNAPP_HINWEIS, false)):
+		Profil.setze_einstellung(KNAPP_HINWEIS, true)
+		spiel.melde.call_deferred(tr("Säule, Zeitlupe, Anker und Klon erscheinen rechts, sobald sie bereit sind. Ring wechseln: über den goldenen Knopf wischen."), 7.0)
 
 
 ## Laufrichtung für EgoModus._gehen: x rechts, y vorwärts.
@@ -87,7 +90,7 @@ func _frei() -> bool:
 func _gehoert_mir(p: Vector2) -> bool:
 	if not _frei():
 		return false
-	var g := SichererRand.nach_aussen(p)   # p liegt in der sicheren Fläche, die HUD-Knöpfe im Bild
+	var g := SichererRand.nach_aussen_voll(p)   # p liegt in der sicheren Fläche, die HUD-Knöpfe im Bild
 	for b: Node in spiel._hud.find_children("*", "BaseButton", true, false):
 		var c := b as Control
 		if c.is_visible_in_tree() and c.get_global_rect().has_point(g):
@@ -109,7 +112,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed:
-			_maus_meins = _gehoert_mir(SichererRand.nach_innen(mb.position))
+			_maus_meins = _gehoert_mir(SichererRand.nach_innen_voll(mb.position))
 		if _maus_meins:
 			if not mb.pressed:
 				_maus_meins = false
@@ -121,7 +124,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		var tp := SichererRand.nach_innen(t.position)   # Knöpfe liegen in der sicheren Fläche
+		var tp := SichererRand.nach_innen_voll(t.position)   # Knöpfe liegen in der sicheren Fläche
 		if t.pressed:
 			_letzte[t.index] = tp
 			if _druck(t.index, tp):
@@ -134,7 +137,7 @@ func _input(event: InputEvent) -> void:
 		var d := event as InputEventScreenDrag
 		# Nicht `d.relative` nehmen – im Browser bezieht es sich mit zwei Fingern teils auf den anderen
 		# Finger, dann springt der Blick. Jeder Finger rechnet seine Bewegung aus seiner eigenen letzten Position.
-		var dp := SichererRand.nach_innen(d.position)
+		var dp := SichererRand.nach_innen_voll(d.position)
 		var vorher: Vector2 = _letzte.get(d.index, dp)
 		_letzte[d.index] = dp
 		var rel := dp - vorher
@@ -180,7 +183,7 @@ func _druck(f: int, p: Vector2) -> bool:
 			else:
 				spiel.waehle(typ)
 			return true
-	if _stick_finger < 0 and p.x < STICK_ZONE_X and p.y > STICK_ZONE_Y:
+	if _stick_finger < 0 and p.x < STICK_ZONE_X and p.y > STICK_ZONE_Y + _d().y:
 		_stick_finger = f
 		_stick_mitte = p
 		_stick_aus = Vector2.ZERO
@@ -219,7 +222,7 @@ func _los(f: int, p: Vector2) -> bool:
 	if f == _stick_finger:
 		_stick_finger = -1
 		_stick_aus = Vector2.ZERO
-		_stick_mitte = STICK_RUHE
+		_stick_mitte = _an(STICK_RUHE)
 		return true
 	if f == _blick_finger:
 		_blick_finger = -1
@@ -229,13 +232,19 @@ func _los(f: int, p: Vector2) -> bool:
 	var k: Dictionary = _knopf[f]
 	_knopf.erase(f)
 	var id := str(k["id"])
-	var abbruch := bool(k["gezogen"]) and p.distance_to(ABBRUCH) <= ABBRUCH_R
+	var abbruch := bool(k["gezogen"]) and p.distance_to(_an(ABBRUCH)) <= ABBRUCH_R
 	if id == "lanze":
 		if abbruch:
 			ego._lanze = -1.0
 		else:
 			ego._lanze_taste(false)
 		return true
+	if id == "aktion" and _knapp() and not abbruch:
+		var d: Vector2 = p - (k["start"] as Vector2)
+		var fr := ego.brakk.fortschritt
+		if absf(d.x) > WISCH and absf(d.y) < absf(d.x) * 0.6 and fr != null and not fr.ringe.is_empty():
+			ego.ringwerk._ring_waehlen(1 if d.x > 0.0 else -1)   # über den Kontextknopf gewischt: Ring wechseln
+			return true
 	if bool(k["gezogen"]):
 		if abbruch:
 			if id == "saeule":
@@ -259,7 +268,43 @@ func _drehe(rel: Vector2, mal: float) -> void:
 
 # ------------------------------------------------------------------ Knöpfe
 
+## Brakk am Handy (Variante B): rechts dauerhaft nur Sprung, Strahl, Rolle und der goldene Kontextknopf (Treppe/Brücke/
+## Hinunter, Bauen, Truppe, Ringe, Setzen je Lage). Anker, Säule, Zeitlupe und Klon erscheinen nur, wenn sie bereit sind
+## (oder gerade benutzt werden). Ring wechseln: über den Kontextknopf wischen. Keine Beschriftung, keine Sekunden unter
+## den Knöpfen. Paul, Sonde 7 und Irrtürmer (ego.kit) behalten die alte Belegung.
+const WISCH := 60.0            # so weit waagrecht über den Kontextknopf wischen = Ring wechseln
+const KNAPP_HINWEIS := "touch_knapp_hinweis"
+
+
+func _knapp() -> bool:
+	return ego.kit == null
+
+
+func _knapp_sichtbar(id: String) -> bool:
+	match id:
+		"treppe", "ring":
+			return false   # Treppe im Kontextknopf, Ring per Wischen
+		"anker", "saeule", "zeitlupe", "ulti":
+			for f: int in _knopf:
+				if str(_knopf[f]["id"]) == id:
+					return true
+			if id == "saeule" and ego.saeule._saeule_zielt:
+				return true
+			var z := _zustand(id)
+			return bool(z[1]) and float(z[0]) <= 0.0
+	return true
+
+
+## Treppe als Inhalt des Kontextknopfs, wenn sonst nichts ansteht.
+func _knapp_treppe() -> bool:
+	return _knapp() and _aktion_text() == ""
+
+
 func _sichtbar(id: String) -> bool:
+	if _knapp() and not _knapp_sichtbar(id):
+		return false
+	if _knapp() and id == "aktion":
+		return true   # Kontextknopf immer da
 	var f := ego.brakk.fortschritt
 	match id:
 		"ring":
@@ -278,7 +323,7 @@ func _sichtbar(id: String) -> bool:
 func _knopf_bei(p: Vector2) -> String:
 	for k: Array in KNOEPFE:
 		var id: String = k[0]
-		if _sichtbar(id) and p.distance_to(k[1]) <= float(k[2]) + 8.0:
+		if _sichtbar(id) and p.distance_to(_an(k[1])) <= float(k[2]) + 8.0:
 			return id
 	return ""
 
@@ -308,7 +353,7 @@ func _bau_eintraege() -> Array:
 
 func _bau_eintrag_bei(p: Vector2) -> int:
 	var liste := _bau_eintraege()
-	var oben := (720.0 - 34.0 * liste.size()) / 2.0
+	var oben := (720.0 + _d().y - 34.0 * liste.size()) / 2.0
 	for i in liste.size():
 		if Rect2(8, oben + i * 34.0 - 2.0, 222, 34).has_point(p):
 			return int(liste[i])
@@ -341,7 +386,10 @@ func _tippen(id: String) -> void:
 		"feld":
 			ego.ringwerk._wirf_feld()
 		"aktion":
-			_aktion()
+			if _knapp_treppe():
+				_e_ausloesen()
+			else:
+				_aktion()
 		"weg":
 			if _paul_zielt():
 				(ego.kit as EgoPaul).ziel_abbrechen()
@@ -367,6 +415,11 @@ func _ausloesen(id: String) -> void:
 	match id:
 		"treppe":
 			_e_ausloesen()
+		"aktion":
+			if _knapp_treppe():
+				_e_ausloesen()   # gezielt: dort, wohin das Fadenkreuz jetzt zeigt
+			else:
+				_tippen(id)
 		"anker":
 			ego.lichtwerk._anker_start()
 		"saeule":
@@ -431,7 +484,7 @@ func _process(delta: float) -> void:
 		# Menü offen, Pause, Brakk liegt: alles loslassen
 		_stick_finger = -1
 		_stick_aus = Vector2.ZERO
-		_stick_mitte = STICK_RUHE
+		_stick_mitte = _an(STICK_RUHE)
 		_blick_finger = -1
 		if not _knopf.is_empty() and ego.saeule._saeule_zielt:
 			ego.saeule._saeule_abbrechen()
@@ -452,7 +505,7 @@ func male(ci: Control) -> void:
 		_male_vorschau(ci, zid)
 	_male_bau_hinweis(ci)
 	# ab hier in der sicheren Fläche (iPhone: Notch, Home-Balken); Eingaben rechnet _input mit nach_innen um
-	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.versatz())
+	var t := Transform2D(0.0, Vector2.ONE * SichererRand.faktor(), 0.0, SichererRand.sicher().position.floor())
 	Stil.ebene = t
 	ci.draw_set_transform_matrix(t)
 	_male_stick(ci)
@@ -462,13 +515,13 @@ func male(ci: Control) -> void:
 	if zid != "":
 		var nah := false
 		for f: int in _knopf:
-			nah = nah or (_knopf[f]["pos"] as Vector2).distance_to(ABBRUCH) <= ABBRUCH_R
-		ci.draw_circle(ABBRUCH, ABBRUCH_R, Color(ROT, 0.45 if nah else 0.18))
-		ci.draw_arc(ABBRUCH, ABBRUCH_R, 0.0, TAU, 40, ROT, 3.0)
+			nah = nah or (_knopf[f]["pos"] as Vector2).distance_to(_an(ABBRUCH)) <= ABBRUCH_R
+		ci.draw_circle(_an(ABBRUCH), ABBRUCH_R, Color(ROT, 0.45 if nah else 0.18))
+		ci.draw_arc(_an(ABBRUCH), ABBRUCH_R, 0.0, TAU, 40, ROT, 3.0)
 		var s := 14.0
-		ci.draw_line(ABBRUCH - Vector2(s, s), ABBRUCH + Vector2(s, s), Color.WHITE, 4.0)
-		ci.draw_line(ABBRUCH + Vector2(-s, s), ABBRUCH + Vector2(s, -s), Color.WHITE, 4.0)
-		_text(ci, ABBRUCH + Vector2(0, ABBRUCH_R + 16.0), tr("Abbrechen"), 18, ROT)
+		ci.draw_line(_an(ABBRUCH) - Vector2(s, s), _an(ABBRUCH) + Vector2(s, s), Color.WHITE, 4.0)
+		ci.draw_line(_an(ABBRUCH) + Vector2(-s, s), _an(ABBRUCH) + Vector2(s, -s), Color.WHITE, 4.0)
+		_text(ci, _an(ABBRUCH) + Vector2(0, ABBRUCH_R + 16.0), tr("Abbrechen"), 18, ROT)
 		_text(ci, Vector2(640, 214), tr("Ziehen zum Zielen · loslassen: auslösen"), 20, Color.WHITE)
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -559,7 +612,7 @@ func _male_vorschau(ci: Control, id: String) -> void:
 				fehlt = tr("Zu weit (bis %d Felder)") % int(EgoModus.SAEULE_WEITE)
 			else:
 				name = tr("Lichtsäule")
-	var mitte := Vector2(640, 360)
+	var mitte := ego._bild.size / 2.0   # Bildmitte = Fadenkreuz
 	if ziel != Vector3.INF and not kam.is_position_behind(ziel):
 		var m := kam.unproject_position(ziel)
 		var t := Time.get_ticks_msec() / 1000.0
@@ -605,6 +658,9 @@ func _zustand(id: String) -> Array:
 			return [ego.saeule._zeitlupe_rest / EgoModus.ZEITLUPE_ABKLING, f == null or f.frei("zeitlupe")]
 		"ulti":
 			return [ego.anzeige._ulti_rest(), f == null or f.frei("ulti")]
+		"aktion":
+			if _knapp_treppe():
+				return _zustand("treppe")
 		"treppe":
 			var cd := ego.lichtwerk._bruecke_cd / EgoModus.BRUECKE_ABKLING if ego.brakk.oben else ego.brakk.e_rest / maxf(1.0, float(ego.brakk.daten["kletter_abklingzeit"]))
 			return [cd, true]
@@ -615,7 +671,7 @@ func _zustand(id: String) -> Array:
 ## mit Schatten. Bereit leuchtet, Abklingen läuft als dunkler Kreisbogen mit Sekunden, gesperrt grau mit Stufe.
 func _male_knopf(ci: Control, k: Array) -> void:
 	var id: String = k[0]
-	var m: Vector2 = k[1]
+	var m: Vector2 = _an(k[1])
 	var r: float = k[2]
 	var z := _zustand(id)
 	var rest := clampf(float(z[0]), 0.0, 1.0)
@@ -655,6 +711,15 @@ func _male_knopf(ci: Control, k: Array) -> void:
 	elif id == "ring":
 		var f := ego.brakk.fortschritt
 		ego._male_ring(ci, m, 17.0, f.ringe[clampi(f.gewaehlt, 0, f.ringe.size() - 1)])
+	if _knapp():
+		if id == "aktion":
+			_text(ci, m, _aktion_text() if not _knapp_treppe() else _treppe_text(), 20, Color.WHITE)
+			var fr := ego.brakk.fortschritt
+			if fr != null and not fr.ringe.is_empty():   # gewählter Ring klein am Rand: wischen wechselt ihn
+				ego._male_ring(ci, m + Vector2(r * 0.72, -r * 0.72), 11.0, fr.ringe[clampi(fr.gewaehlt, 0, fr.ringe.size() - 1)])
+		elif id == "sprung":
+			_text(ci, m, tr("Sprung", "touch"), 18, Color.WHITE)
+		return   # keine Sekunden, keine Beschriftung unter den Knöpfen
 	if offen and rest > 0.0 and _sek_rest(id) > 0.0:
 		_text(ci, m + Vector2(0, r * 0.5), "%d" % ceili(_sek_rest(id)), 20, Color.WHITE)
 	# Beschriftung
@@ -691,3 +756,21 @@ func _sek_rest(id: String) -> float:
 		"treppe":
 			return ego.lichtwerk._bruecke_cd if ego.brakk.oben else ego.brakk.e_rest
 	return 0.0
+
+
+## Überstand der sicheren Fläche gegenüber 1280×720 (aspect expand, in Knopf-Einheiten).
+func _d() -> Vector2:
+	return (SichererRand.sicher().size / SichererRand.faktor() - Vector2(1280.0, 720.0)).max(Vector2.ZERO)
+
+
+## Knopf-Ort aus dem 1280×720-Entwurf an die Kante: rechte Hälfte an die rechte, alles an die untere Kante.
+func _an(p: Vector2) -> Vector2:
+	var d := _d()
+	return p + Vector2(d.x if p.x > 640.0 else 0.0, d.y)
+
+
+
+func _treppe_text() -> String:
+	if not ego.brakk.oben:
+		return tr("Treppe", "touch")
+	return tr("Brücke") if not ego.lichtwerk._bruecke_ziel().is_empty() else tr("Hinunter")

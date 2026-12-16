@@ -353,18 +353,23 @@ func zusatz(typ: String, r: int, p: int) -> Array:
 			match r:
 				1:
 					# V1 zwei Geister mit Sanitäter
-					return [{"weg": "l", "typen": _viele("schwarm", 2) + ["sani"]}]
+					return [{"weg": "l", "typen": _viele("schwarm", 2) + ["sani"]}] + _schwarm_extra(p)
 				2:
 					# V2 Geisterzange plus Rauchwerfer
 					return [{"weg": "l", "typen": ["schwarm"] + _viele("hund", 2), "ausgang": "oben"},
-						{"weg": "l", "typen": ["schwarm", "rauch"] + _viele("hund", 2), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
+						{"weg": "l", "typen": ["schwarm", "rauch"] + _viele("hund", 2), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}] + _schwarm_extra(p)
 				3:
 					# V3 Kette: drei Geister, 6 s Abstand
 					var aus: Array = []
 					for i in 3:
 						aus.append({"weg": "l", "typen": ["schwarm"] + _viele("hund", 1 + p / 2), "pause": 6.0 if i > 0 else 0.0})
-					return aus
+					return aus + _schwarm_extra(p)
 	return []
+
+
+## Schwarm-Akt: ein zusätzlicher Geister-Trupp je Akt-Runde (ab Akt-Position 2 mit zwei Geistern).
+func _schwarm_extra(p: int) -> Array:
+	return [{"weg": "l", "typen": _viele("schwarm", 1 if p < 2 else 2) + _viele("hund", 2), "ausgang": "mitte", "pause": 5.0}]
 
 
 ## E3: die Seite (oben/unten) mit der nächsten Fabrik (Sphären-Akt V3); ohne Fabrik die mit mehr Erdwällen.
@@ -522,6 +527,10 @@ func bei_spawn(g: Gegner) -> void:
 		"granaten":
 			g.faehigkeit = "granate"
 			g.granate = _naechste_sorte()
+		"drohnenwurf":
+			if g.typ == "schwarm" and not g.boss:
+				g.max_leben *= Werte.ELITE_SCHWARM_LEBEN   # Schwarmgeister im Schwarm-Akt zäher
+				g.leben = g.max_leben
 	g.queue_redraw()
 
 
@@ -593,16 +602,16 @@ func _sorge_fuer_steinschleuder() -> void:
 
 # ------------------------------------------------------------------ E3: Banner, Granaten, Marke, EMP
 
-## Granatsorten je Akt-Runde (V1 Rauch + Gas, V2 Kleber, V3 Kleber + Schall + Aufputsch, Boss-Runde und R20 alle).
+## Granatsorten je Akt-Runde – wenig Rauch, damit keine Dauer-Rauchwand entsteht (Boss-Runde und R20 alle fünf).
 func _naechste_sorte() -> String:
 	var runde: int = spiel.welle
 	var folge: Array = ["rauch", "gas", "kleber", "schall", "aufputsch"]
 	if typ_der_runde(runde) == "rauch":
 		match akt_runde(runde):
 			1:
-				folge = ["rauch", "gas"]
+				folge = ["gas", "kleber", "rauch"]
 			2:
-				folge = ["kleber", "kleber", "rauch"]
+				folge = ["kleber", "gas", "schall"]
 			3:
 				folge = ["kleber", "schall", "aufputsch"]
 	var s: String = folge[_folge_nr % folge.size()]
@@ -761,6 +770,21 @@ func granatziel(g: Gegner, sorte: String, weite: float) -> Variant:
 	return null
 
 
+## Ersatzziel einer Nicht-Rauch-Granate ohne passendes Ziel: die nächste Truppe, sonst Stellung/Turm, sonst wie Rauch.
+func granatziel_ersatz(g: Gegner, weite: float) -> Variant:
+	var e: Einheit = spiel.naechste_bodeneinheit(g.position, weite)
+	if e != null:
+		return e.position
+	var bester: Variant = null
+	var beste := weite
+	for z: Vector2i in karte.ausbau:
+		var d := g.position.distance_to(karte.mitte(z))
+		if d <= beste:
+			beste = d
+			bester = karte.mitte(z)
+	return bester if bester != null else spiel.rauchziel(g.position, weite)
+
+
 ## Granate werfen: Landefeld GRANATE_ANSAGE vorher in der Sortenfarbe, dann die Wolke.
 func wirf_granate(von: Vector2, punkt: Vector2, sorte: String, r: float) -> void:
 	var farbe: Color = Werte.GRANATE_FARBEN.get(sorte, Color.WHITE)
@@ -896,7 +920,7 @@ func zerfall(g: Gegner) -> bool:
 		return true
 	if _special_aus or not _typen.has("schwarm") or g.klon:
 		return false
-	var n := int(g.daten.get("zerfall", 3))
+	var n := Werte.DROHNENWURF_ANZAHL
 	if stufe_von(int(spiel.welle)) == 4:
 		n = Werte.DROHNENWURF_AKT4
 	drohnen_werfen(g.position, g._ziel, n, true, 0)

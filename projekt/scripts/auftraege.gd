@@ -23,6 +23,8 @@ extends RefCounted
 const AB_RUNDE := 2
 const LEBEN_MIN := 1   # eine Strafe nimmt nie das letzte Leben
 const ENDE_ZAEHLER := ["leben_verloren", "cp_feind", "cp_verloren"]   # dazu alles mit "kills:" (siehe _am_ende)
+## Geprüft Werte.PAUL_AUFTRAG_FRIST Sekunden nach dem Wellenstart (Truppen laufen erst in ihre Stellungen).
+const FRIST_ZAEHLER := ["besetzt"]
 
 ## Stufen: Anteil des Rundenbonus als Belohnung, ab welcher Runde, Gewicht beim Ziehen (wächst ab `mehr_ab` auf `mehr`).
 const STUFEN: Array[Dictionary] = [
@@ -62,14 +64,18 @@ const LISTE: Array[Dictionary] = [
 	{"id": "kaufrausch", "name": "Kaufrausch", "stufe": 3, "text": "Gib in einer Bauphase mindestens {0} aus.", "bed": [["ausgaben", {"bonus": 5.0}, "min"]], "lohn": 0.5, "sach": {"leben": 1}, "gruppe": "geld"},
 	{"id": "eiserne_reserve", "name": "Eiserne Reserve", "stufe": 3, "text": "Starte die Welle mit mindestens {0} Budget und verlier kein Leben.", "bed": [["budget", {"bonus": 6.0}, "min"], ["leben_verloren", 0, "max"]], "gruppe": "geld"},
 	{"id": "grossbaustelle", "name": "Mammutprojekt", "stufe": 3, "text": "Bau {0} Erdwälle, {1} Stellungen und 2 Türme in einer Bauphase.", "bed": [["bau:wall", {"basis": 14, "je": 2}, "min"], ["bau:stellung", 4, "min"], ["bau:turm", 2, "min"]], "sach": {"fabrik": 1}},
-	{"id": "kahlschlag", "name": "Kahlschlag", "stufe": 3, "text": "Reiß 2 Fabriken und {0} Erdwälle ab und verlier trotzdem kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["abriss:wall", 10, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 2, "waelle": 10}, "braucht": "drei_fabriken", "gruppe": "abriss"},
+	{"id": "kahlschlag", "name": "Kahlschlag", "stufe": 3, "text": "Reiß {0} Fabriken und {1} Erdwälle ab und verlier trotzdem kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["abriss:wall", 10, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 2, "waelle": 10}, "braucht": "drei_fabriken", "gruppe": "abriss"},
 	# ---------------- 9.12. (Paul, Generator v2): Kampf und Taktik; geprüft am Rundenende bzw. beim Wellenstart.
 	# „{typ}“ = eine Truppenart, die gerade eine Fabrik baut (beim Ziehen gewählt, steht im laufenden Auftrag).
+	# Späte Umbau-Aufträge (ab Runde 15, Ziele wachsen mit der Runde)
+	{"id": "abrisskommando", "name": "Abrisskommando", "stufe": 2, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab.", "bed": [["abriss:wall", {"basis": 5, "je": 1}, "min"]], "braucht": "waelle_20", "gruppe": "abriss", "ab": 15, "lohn": 1.25},
+	{"id": "werksabriss", "name": "Werksabriss", "stufe": 3, "kategorie": "umbau", "text": "Reiß eine Fabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü).", "bed": [["abriss:fabrik3", 1, "min"]], "braucht": "fabrik3", "gruppe": "abriss", "ab": 15},
+	{"id": "rueckbau", "name": "Rückbau", "stufe": 2, "kategorie": "umbau", "text": "Reiß {0} Stellungen ab.", "bed": [["abriss:stellung", {"basis": 0, "je": 4}, "min"]], "braucht": "stellungen_3", "gruppe": "abriss", "ab": 15},
 	{"id": "neuordnung", "name": "Neuordnung", "stufe": 1, "kategorie": "umbau", "text": "Reiß {0} alte Erdwälle ab und bau {1} neue.", "bed": [["abriss:wall", {"basis": 4, "je": 6}, "min"], ["bau:wall", {"basis": 4, "je": 6}, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 3},   # ersetzt „Platz schaffen“ (zu leicht, Gratis-Wälle decken es ab)
 	{"id": "umleitung", "name": "Umleitung", "stufe": 0, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 4}, "min"]], "gruppe": "weg", "ab": 3},
 	{"id": "turmschuetzen", "name": "Feuerschutz", "stufe": 0, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner.", "bed": [["kills:turm", {"basis": 4, "je": 2}, "min"]], "braucht": "turm", "ab": 3},
 	{"id": "truppenlob", "name": "Mitarbeiter des Monats", "stufe": 1, "kategorie": "kampf", "text": "Deine {typ} besiegen {0} Gegner.", "bed": [["kills:{typ}", {"basis": 5, "je": 2}, "min"]], "braucht": "truppen", "nur_koffer": true, "ab": 3},
-	{"id": "besatzung", "name": "Volle Besatzung", "stufe": 1, "kategorie": "taktik", "text": "Starte die Welle mit {0} besetzten Stellungen.", "bed": [["besetzt", {"besetzt_plus": 2}, "min"]], "braucht": "fabrik", "ab": 4},
+	{"id": "besatzung", "name": "Volle Besatzung", "stufe": 1, "kategorie": "taktik", "text": "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt.", "bed": [["besetzt", {"besetzt_plus": 2}, "min"]], "braucht": "fabrik", "ab": 4},
 	{"id": "standhaft", "name": "Standhaft", "stufe": 1, "kategorie": "taktik", "text": "Kein Checkpoint fällt in dieser Runde.", "bed": [["cp_verloren", 0, "max"]], "gruppe": "leben", "ab": 5},
 	{"id": "doppelschlag", "name": "Doppelschlag", "stufe": 2, "kategorie": "kampf", "text": "Truppen und Türme besiegen je mindestens {0} Gegner.", "bed": [["kills:truppen", {"basis": 6, "je": 2}, "min"], ["kills:turm", {"basis": 6, "je": 2}, "min"]], "braucht": "turm_und_truppen", "ab": 6},
 	{"id": "irrgarten", "name": "Irrgarten", "stufe": 2, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 12}, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "gruppe": "weg", "ab": 6},
@@ -79,9 +85,9 @@ const LISTE: Array[Dictionary] = [
 	{"id": "schraeglage", "name": "Schräglage", "stufe": 0, "kategorie": "bau", "text": "Bau 5 Erdwälle in einer schrägen Linie (Ecke an Ecke).", "bed": [["form:schraeg", 1, "min"]], "ab": 3},
 	{"id": "turmzwillinge", "name": "Turmzwillinge", "stufe": 1, "kategorie": "bau", "text": "Stell zwei Türme direkt nebeneinander.", "bed": [["form:zwilling", 1, "min"]], "ab": 4},
 	{"id": "kuschelecke", "name": "Kuschelecke", "stufe": 1, "kategorie": "bau", "text": "Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum).", "bed": [["form:ring", 1, "min"]], "braucht": "fabrik", "ab": 4},
-	{"id": "monokultur", "name": "Monokultur", "stufe": 1, "kategorie": "bau", "text": "Mindestens 3 Fabriken – und alle bauen dieselbe Truppe.", "bed": [["form:monokultur", 1, "min"]], "braucht": "zwei_fabriken", "ab": 5},
-	{"id": "karriereleiter", "name": "Karriereleiter", "stufe": 2, "kategorie": "bau", "text": "Habe Fabriken auf Stufe 1, 2 und 3 – je mindestens eine.", "bed": [["form:treppe", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
-	{"id": "gleichschritt", "name": "Gleichschritt", "stufe": 2, "kategorie": "bau", "text": "Mindestens 3 Fabriken, alle auf derselben Stufe (ab Stufe 2).", "bed": [["form:gleich", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "monokultur", "name": "Monokultur", "stufe": 1, "kategorie": "bau", "text": "Mindestens 3 Fabriken – und alle bauen dieselbe Truppenart.", "bed": [["form:monokultur", 1, "min"]], "braucht": "zwei_fabriken", "ab": 5},
+	{"id": "karriereleiter", "name": "Karriereleiter", "stufe": 2, "kategorie": "bau", "text": "Habe je mindestens eine Fabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:treppe", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "gleichschritt", "name": "Gleichschritt", "stufe": 2, "kategorie": "bau", "text": "Mindestens 3 Fabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:gleich", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
 	{"id": "unterschrift", "name": "Unterschrift", "stufe": 2, "kategorie": "bau", "text": "Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).", "bed": [["form:P", 1, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "ab": 5},
 	{"id": "firmenlogo", "name": "Firmenlogo", "stufe": 3, "kategorie": "bau", "text": "Schreib PAUL aus Erdwällen – vier Buchstaben, je 3 breit und 5 hoch, eine Lücke dazwischen.", "bed": [["form:PAUL", 1, "min"]], "sach": {"fabrik": 1, "waelle": 10}, "ab": 10},
 	{"id": "mit_leeren_haenden", "name": "Mit leeren Händen", "stufe": 3, "text": "Starte die Welle mit höchstens 25 Budget, halte beide Checkpoints und verlier kein Leben.", "bed": [["budget", 25, "max"], ["cp_feind", 0, "max"], ["leben_verloren", 0, "max"]], "sach": {"leben": 1}, "braucht": "geld", "gruppe": "geld"},
@@ -135,7 +141,8 @@ static func _runde5(v: float) -> int:
 
 ## Belohnung in Budget für einen Auftrag in Runde `welle`.
 static func lohn(a: Dictionary, welle: int) -> int:
-	return _runde5(float(STUFEN[int(a["stufe"])]["faktor"]) * float(a.get("lohn", 1.0)) * Werte.wellen_bonus(welle))
+	var spaet := 1.0 + float(Werte.PAUL_SPAET[1]) * maxi(0, welle - int(Werte.PAUL_SPAET[0]) + 1)
+	return _runde5(float(STUFEN[int(a["stufe"])]["faktor"]) * float(a.get("lohn", 1.0)) * Werte.wellen_bonus(welle) * spaet)
 
 
 ## Ein Ziel in eine Zahl für Runde `welle` auflösen.
@@ -149,7 +156,8 @@ static func _ziel(z: Variant, welle: int, spiel: Node = null) -> float:
 			return float(besetzt(spiel) if spiel != null else 0) + float(z["besetzt_plus"])
 		if (z as Dictionary).has("bonus"):
 			return maxf(25.0, roundf(float(z["bonus"]) * Werte.wellen_bonus(welle) / 25.0) * 25.0)
-		return float(z["basis"]) + floorf(float(welle) / float(z["je"]))
+		var steil := floorf(float(maxi(0, welle - int(Werte.PAUL_SPAET[0]) + 1)) / float(z["je"]))   # ab Runde 15 doppelt so schnell
+		return float(z["basis"]) + floorf(float(welle) / float(z["je"])) + steil
 	return float(z)
 
 
@@ -217,14 +225,14 @@ static func neuer(spiel: Node) -> Dictionary:
 	if liste.is_empty():
 		return {}
 	liste.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(eintrag(str(x["id"]))["stufe"]) < int(eintrag(str(y["id"]))["stufe"]))
-	return {"liste": liste, "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {}, "runde": welle}
+	return {"liste": liste, "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {"durch": 0}, "runde": welle}
 
 
 ## leeres Auftragspaket der Bauphase – die Karten wählt Paul in der Koffer-Tafel (paul.gd).
 static func paket(spiel: Node) -> Dictionary:
 	if not Werte.auftraege_an() or spiel.sandbox or spiel.phantom_modus != "" or int(spiel.welle) < AB_RUNDE:
 		return {}
-	return {"liste": [], "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {}, "runde": int(spiel.welle),
+	return {"liste": [], "budget_start": int(spiel.budget), "leben_start": int(spiel.leben), "zaehler": {"durch": 0}, "runde": int(spiel.welle),
 		"bestand": bestand(spiel)}
 
 
@@ -285,6 +293,13 @@ static func _netto_zaehler(spiel: Node, auftrag: Dictionary) -> Dictionary:
 		for g: String in alt:
 			if g != "stufe" and str(e.get(g, "")) != str(alt[g]):
 				n["abriss:" + g] = int(n.get("abriss:" + g, 0)) + 1
+				if g == "fabrik" and int(alt.get("stufe", 0)) >= 3:
+					n["abriss:fabrik3"] = int(n.get("abriss:fabrik3", 0)) + 1
+	var paul: Node = spiel.get("paul")
+	if paul != null and int(paul.perks.get("abrissprofi", 0)) >= 3:   # Abrissprofi III: jeder Abriss zählt doppelt
+		for k: String in n.keys():
+			if k.begins_with("abriss:"):
+				n[k] = int(n[k]) * 2
 	return n
 
 
@@ -293,7 +308,7 @@ static func _netto_zaehler(spiel: Node, auftrag: Dictionary) -> Dictionary:
 ## Perk schiebt nach oben – Werte.PAUL_REICH), 3. Spielstand (Kategorien, die gerade passen, wiegen mehr: _kat_gewichte),
 ## 4. Kombination (je Kategorie höchstens eine Karte – erst wenn keine Kategorie mehr frei ist, eine doppelt –, höchstens ein „Deal mit Haken“, nie zwei aus einer Gruppe, nie eine
 ## aus `ohne`), 5. Angebot (bei drei und mehr Karten mindestens eine leichte oder normale ohne Haken).
-static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0) -> Array:
+static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0, nur_stufe: int = -1) -> Array:
 	var welle := int(spiel.welle)
 	var budget := int(spiel.budget)
 	var plus_schwer := glueck
@@ -317,7 +332,7 @@ static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0) -> Ar
 				g = float(st["mehr"]) if st.has("mehr_ab") and welle >= int(st["mehr_ab"]) else float(st["gewicht"])
 				g += plus_schwer if st_i == 2 else (plus_wahn if st_i == 3 else 0.0)
 			gewichte.append(g)
-		var stufe := _gewichtet(gewichte)
+		var stufe := _gewichtet(gewichte) if nur_stufe < 0 else nur_stufe   # Steuertrick III wählt die Seltenheit
 		var moeglich := _kandidaten(spiel, stufe, ohne, liste, gruppen, kategorien, hat_pflicht)
 		if moeglich.is_empty():   # Stufe leer: eine Stufe leichter, zuletzt irgendeine leichte
 			for st2 in range(stufe - 1, -1, -1):
@@ -338,7 +353,7 @@ static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0) -> Ar
 		kategorien.append(kategorie(a))
 		hat_pflicht = hat_pflicht or str(a.get("art", "")) == "pflicht"
 	# 5. mindestens eine leichte oder normale Karte ohne Haken
-	if liste.size() >= 3 and not liste.any(func(l: Dictionary) -> bool:
+	if nur_stufe < 0 and liste.size() >= 3 and not liste.any(func(l: Dictionary) -> bool:
 			var e := eintrag(str(l["id"]))
 			return int(e["stufe"]) <= 1 and str(e.get("art", "")) != "pflicht"):
 		var rest := liste.slice(0, liste.size() - 1)
@@ -442,6 +457,19 @@ static func _moeglich(spiel: Node, braucht: String) -> bool:
 			return int(spiel.budget) >= 200
 		"truppen":
 			return not truppen_typen(spiel).is_empty()
+		"waelle_20", "stellungen_3":
+			var art := Karte.WALL if braucht == "waelle_20" else Karte.STELLUNG
+			var n := 0
+			for z: Vector2i in spiel.karte.feld:
+				if spiel.karte.inhalt(z) == art or spiel.karte.ausbau.get(z, Karte.FREI) == art:
+					if art != Karte.WALL or not spiel.karte.fest.has(z):
+						n += 1
+			return n >= (20 if braucht == "waelle_20" else 3)
+		"fabrik3":
+			for z: Vector2i in spiel.fabriken:
+				if int(spiel.fabriken[z].get("stufe", 0)) >= 3:
+					return true
+			return false
 		"turm_und_truppen":
 			return not (spiel.karte.turm_art as Dictionary).is_empty() and not truppen_typen(spiel).is_empty()
 	return true
@@ -477,6 +505,8 @@ static func kampf(spiel: Node, wer: String, feld: String = "kills") -> float:
 			passt = q.begins_with("turm:")
 		elif wer == "batterie":
 			passt = q.begins_with("batterie")
+		elif q == "turm:truppen":   # Werkschutz: die Besatzung im Turm sind Truppen und zählt für beide
+			passt = wer == "truppen"
 		elif q.begins_with("fabrik:") and q != "fabrik:-1,-1":
 			var xy := q.trim_prefix("fabrik:").split(",")
 			var z := Vector2i(int(xy[0]), int(xy[1]))
@@ -489,6 +519,37 @@ static func kampf(spiel: Node, wer: String, feld: String = "kills") -> float:
 
 static func _am_ende(zaehler: String) -> bool:
 	return ENDE_ZAEHLER.has(zaehler) or zaehler.begins_with("kills:")
+
+
+## Wann eine Bedingung entschieden wird: "welle" (Wellenstart), "frist" (AUFTRAG_FRIST s danach) oder "ende".
+static func _zeit(zaehler: String) -> String:
+	if _am_ende(zaehler):
+		return "ende"
+	return "frist" if FRIST_ZAEHLER.has(zaehler) else "welle"
+
+
+## Während der Welle (main ruft das je Bild): einmal die Frist-Bedingungen prüfen, und alle SOFORT_TAKT Sekunden
+## schauen, ob ein Kill-Ziel erreicht ist – dann zahlt der Auftrag sofort, nicht erst am Rundenende.
+static func takt(spiel: Node) -> void:
+	var auftrag: Dictionary = spiel.auftrag
+	if auftrag.is_empty():
+		return
+	var t := float(spiel._kampf_sek)
+	if not bool(auftrag.get("frist_fertig", false)) and t >= Werte.PAUL_AUFTRAG_FRIST:
+		auftrag["frist_fertig"] = true
+		spiel._auftrag_pruefen("frist")
+		return
+	if t - float(auftrag.get("sofort_t", -1.0)) >= SOFORT_TAKT:
+		auftrag["sofort_t"] = t
+		spiel._auftrag_pruefen("sofort")
+
+
+const SOFORT_TAKT := 0.25
+
+
+## Kann Bedingung `b` vor dem Rundenende als erfüllt gelten? Nur Ziele, die einmal erreicht nicht mehr fallen (Kills).
+static func _sofort_entscheidbar(zaehler: String, art: String) -> bool:
+	return art == "min" and zaehler.begins_with("kills:")
 
 
 ## Die laufenden Aufträge (leer, wenn keine oder ein alter Spielstand im früheren Format).
@@ -521,8 +582,10 @@ static func _wert(spiel: Node, auftrag: Dictionary, zaehler: String) -> float:
 			return netto_aus
 		"ausgaben_anteil":
 			return netto_aus / maxf(1.0, float(auftrag.get("budget_start", 1)))
-		"leben_verloren":
-			return float(int(auftrag.get("leben_start", 0)) - int(spiel.leben))
+		"leben_verloren":   # nur Gegner, die durchkommen (main.gegner_am_ziel) – keine Strafen, Kredite, Gewinne
+			if z.has("durch"):
+				return float(z["durch"])
+			return float(int(auftrag.get("leben_start", 0)) - int(spiel.leben))   # alte Spielstände
 		"cp_feind":
 			var n := 0
 			for f: bool in spiel.karte.cp_feind:
@@ -629,7 +692,7 @@ static func formation(spiel: Node, art: String) -> bool:
 	var typen := {}
 	for f: Vector2i in spiel.fabriken:
 		if not k.paar.has(f):
-			stufen.append(int(spiel.fabriken[f].get("stufe", 0)) + 1)
+			stufen.append(int(spiel.fabriken[f].get("stufe", 0)))   # dieselbe Zahl wie oben im Fabrikmenü („Stufe n“)
 			typen[str(spiel.fabriken[f].get("typ", ""))] = true
 	match art:
 		"monokultur":
@@ -641,25 +704,36 @@ static func formation(spiel: Node, art: String) -> bool:
 	return false
 
 
-static func _erfuellt(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary, am_ende: bool) -> bool:
-	var bed: Array = a["bed"]
-	for i in bed.size():
-		var b: Array = bed[i]
-		var zaehler := str(b[0]).replace("{typ}", str(lauf.get("typ", "")))
-		if _am_ende(zaehler) != am_ende:
-			continue
-		var wert := _wert(spiel, auftrag, zaehler)
-		var ziel := float((lauf["ziele"] as Array)[i])
-		if (wert > ziel + 0.0001) if str(b[2]) == "max" else (wert < ziel - 0.0001):
+## Bedingung `i` von Auftrag `lauf` steht gerade?
+static func _bed_ok(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary, i: int) -> bool:
+	var b: Array = a["bed"][i]
+	var wert := _wert(spiel, auftrag, _zaehler(lauf, b))
+	var ziel := float((lauf["ziele"] as Array)[i])
+	return not ((wert > ziel + 0.0001) if str(b[2]) == "max" else (wert < ziel - 0.0001))
+
+
+static func _zaehler(lauf: Dictionary, b: Array) -> String:
+	return str(b[0]).replace("{typ}", str(lauf.get("typ", "")))
+
+
+## Stehen alle Bedingungen, die zum Zeitpunkt `wann` entschieden werden?
+static func _erfuellt(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary, wann: String) -> bool:
+	for i in (a["bed"] as Array).size():
+		if _zeit(_zaehler(lauf, a["bed"][i])) == wann and not _bed_ok(spiel, auftrag, lauf, a, i):
 			return false
 	return true
 
 
-static func _hat_ende(a: Dictionary) -> bool:
-	for b: Array in a["bed"]:
-		if _am_ende(str(b[0])):
-			return true
-	return false
+## Teilziele eines Auftrags: je Bedingung "" (offen), "ja" oder "nein". Alte Spielstände ohne Liste: aus welle_ok.
+static func _teile(lauf: Dictionary, a: Dictionary) -> Array:
+	var n := (a["bed"] as Array).size()
+	var t: Variant = lauf.get("teile", null)
+	if t is Array and (t as Array).size() == n:
+		return t
+	var aus: Array = []
+	for i in n:
+		aus.append("ja" if bool(lauf.get("welle_ok", false)) and _zeit(_zaehler(lauf, a["bed"][i])) == "welle" else "")
+	return aus
 
 
 ## Sachpreise als Text (schon übersetzt).
@@ -679,16 +753,23 @@ static func sach_text(a: Dictionary) -> String:
 
 ## Lohn-Faktor der Kettenwette für `n` zusammenhängende Akten.
 static func kette_faktor(n: int) -> float:
-	return float(Werte.PAUL_KETTE[clampi(n, 0, Werte.PAUL_KETTE.size() - 1)])
+	var letzt := Werte.PAUL_KETTE.size() - 1
+	return float(Werte.PAUL_KETTE[clampi(n, 0, letzt)]) + maxf(0.0, float(n - letzt))   # Mischmeister verlängert: +1 je Glied
+
+
+## Zahl der Kettenglieder, die schon im Paket liegen (ohne Strang-Kapitel).
+static func kette_glieder(auftrag: Dictionary) -> int:
+	return _liste(auftrag).filter(func(l: Dictionary) -> bool: return not l.has("strang")).size()
 
 
 static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary, faktor: float = 1.0) -> String:
 	var b := roundi(int(lauf["budget"]) * faktor)
 	var paul: Node = spiel.get("paul")
 	if paul != null:
-		b = roundi(b * float(paul.lohn_mal()))   # Perk „Großkunde“
+		b = int(paul.lohn(lauf, a, b))   # Perks und Kombis (paul.gd)
 		paul.erfuellt(a)   # Paul-Marken und Stempel
 	spiel.budget += b
+	PaulGeldflug.zeige(spiel, b)   # Münzen fliegen ins Budget, „+n“ daneben
 	var s: Dictionary = a.get("sach", {})
 	if s.has("fabrik"):
 		spiel.gratis_fabriken += int(s["fabrik"])
@@ -715,8 +796,9 @@ static func _strafe(spiel: Node, a: Dictionary) -> String:
 	return Sprache.t("%s verfehlt (%s)") % [Sprache.t(str(a["name"])), text]
 
 
-## Prüft alle Aufträge zum Zeitpunkt `wann` ("welle" oder "ende"). Zahlt aus oder straft und meldet es in einer Zeile.
-## Gibt true zurück, wenn damit alle erledigt sind (main.gd löscht sie dann).
+## Prüft alle Aufträge zum Zeitpunkt `wann` ("welle", "frist", "sofort" = erreichte Kill-Ziele während der Welle, "ende"): entscheidet die Teilziele dieses Zeitpunkts
+## (am Ende auch eine noch offene Frist). Ein verfehltes Teilziel entscheidet den Auftrag sofort, sonst erst das letzte.
+## Zahlt aus oder straft und meldet es in einer Zeile. Gibt true zurück, wenn damit alle erledigt sind (main.gd löscht sie dann).
 static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 	var liste := _liste(auftrag)
 	if liste.is_empty():
@@ -732,14 +814,22 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 		if a.is_empty():
 			lauf["fertig"] = "nein"
 			continue
-		var ok := _erfuellt(spiel, auftrag, lauf, a, am_ende)
-		if not am_ende:
-			if ok and _hat_ende(a):
-				lauf["welle_ok"] = true   # der Rest entscheidet sich am Rundenende
-				offen += 1
-				continue
-		elif not bool(lauf.get("welle_ok", false)) and a["bed"].any(func(b: Array) -> bool: return not _am_ende(str(b[0]))):
-			ok = false   # der Teil zum Wellenstart war schon verfehlt (kommt nur bei alten Ständen vor)
+		var teile := _teile(lauf, a)
+		for i in teile.size():
+			var zt := _zeit(_zaehler(lauf, a["bed"][i]))
+			if wann == "sofort":
+				if teile[i] == "" and _sofort_entscheidbar(_zaehler(lauf, a["bed"][i]), str(a["bed"][i][2])) and _bed_ok(spiel, auftrag, lauf, a, i):
+					teile[i] = "ja"
+			elif teile[i] == "" and (zt == wann or (am_ende and zt == "frist")):
+				teile[i] = "ja" if _bed_ok(spiel, auftrag, lauf, a, i) else "nein"
+			elif teile[i] == "" and am_ende:
+				teile[i] = "nein"   # Wellenstart nie geprüft (nur alte Stände)
+		lauf["teile"] = teile
+		var ok := not teile.has("nein")
+		if ok and teile.has(""):
+			lauf["welle_ok"] = true   # der Rest entscheidet sich später
+			offen += 1
+			continue
 		var kette := bool(auftrag.get("kette", false)) and not lauf.has("strang")
 		if ok:
 			lauf["fertig"] = "ja"
@@ -762,6 +852,8 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 				var faktor := kette_faktor(glieder.size())
 				if spiel.get("paul") != null and spiel.paul.kombi("hochstapler"):
 					faktor += 0.5
+				if spiel.get("paul") != null and spiel.paul.kombi("serientaeter"):
+					faktor += 0.1 * int(spiel.paul.serie)
 				for l: Dictionary in glieder:
 					gut.append(_zahle(spiel, l, eintrag(str(l["id"])), faktor))
 				gut.append(Sprache.t("Kettenwette ×%s") % Sprache.komma(String.num(faktor, 1)))
@@ -787,6 +879,7 @@ static func text(lauf: Dictionary) -> String:
 	var ziele: Array = lauf.get("ziele", [])
 	for i in ziele.size():
 		t = t.replace("{%d}" % i, str(roundi(float(ziele[i]))))
+	t = t.replace("{frist}", str(roundi(Werte.PAUL_AUFTRAG_FRIST)))
 	if lauf.has("typ"):
 		t = t.replace("{typ}", Sprache.t(str(Werte.EINHEITEN.get(str(lauf["typ"]), {}).get("name", lauf["typ"]))))
 	return t
@@ -813,19 +906,67 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 		var zustand := str(lauf.get("fertig", ""))
 		if zustand == "" and bool(lauf.get("welle_ok", false)):
 			zustand = "halb"
-		elif zustand == "" and spiel.phase == 0 and _erfuellt(spiel, auftrag, lauf, a, false) and not _nur_ende(a):
+		elif zustand == "" and spiel.phase == 0 and _erfuellt(spiel, auftrag, lauf, a, "welle") and not _nur_ende(a):
 			zustand = "bereit"
 		aus.append({"stufe": int(a["stufe"]), "name": str(a["name"]), "text": text(lauf), "stand": stand, "pflicht": str(a.get("art", "")) == "pflicht",
-			"lohn": "+%d" % int(lauf["budget"]) + ((" + " + sach) if sach != "" else ""), "zustand": zustand})
+			"lohn": "+%d" % int(lauf["budget"]) + ((" + " + sach) if sach != "" else ""), "zustand": zustand, "teile": teil_zeilen(spiel, auftrag, lauf, a)})
 	return aus
+
+
+## Zusammengesetzte Aufträge: je Teilziel [Text mit Stand, Zustand "ja" | "nein" | "" (offen)]. Ein Teilziel ist „ja“,
+## sobald es entschieden ist; ein noch offenes „min“-Ziel, das schon erreicht ist, zeigt der Stand.
+static func teil_zeilen(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary) -> Array:
+	var bed: Array = a["bed"]
+	if bed.size() < 2:
+		return []
+	var teile := _teile(lauf, a)
+	var aus: Array = []
+	for i in bed.size():
+		var b: Array = bed[i]
+		var zaehler := _zaehler(lauf, b)
+		var ziel := roundi(float(lauf["ziele"][i]))
+		var wert := roundi(_wert(spiel, auftrag, zaehler))
+		aus.append([_teil_text(zaehler, str(b[2]), wert, ziel, lauf), str(teile[i])])
+	return aus
+
+
+## Kurzer Text eines Teilziels mit Stand (schon übersetzt).
+static func _teil_text(zaehler: String, art: String, wert: int, ziel: int, lauf: Dictionary) -> String:
+	var stand := "%d/%d" % [mini(wert, ziel), ziel]
+	var namen := {"wall": "Erdwälle", "fabrik": "Fabriken", "turm": "Türme", "stellung": "Stellungen", "panzer": "Panzerungen", "fabrik3": "Fabriken ab Stufe 3"}
+	if zaehler.begins_with("bau:"):
+		return Sprache.t("%s gebaut %s") % [Sprache.t(str(namen.get(zaehler.trim_prefix("bau:"), zaehler))), stand]
+	if zaehler.begins_with("abriss:"):
+		return Sprache.t("%s abgerissen %s") % [Sprache.t(str(namen.get(zaehler.trim_prefix("abriss:"), zaehler))), stand]
+	if zaehler.begins_with("kills:"):
+		var wer := zaehler.trim_prefix("kills:")
+		var wer_name := Sprache.t("Türme") if wer == "turm" else (Sprache.t("Truppen") if wer == "truppen" else Sprache.t(str(Werte.EINHEITEN.get(str(lauf.get("typ", wer)), {}).get("name", wer))))
+		return Sprache.t("%s besiegen %s") % [wer_name, stand]
+	match zaehler:
+		"leben_verloren":
+			return Sprache.t("kein Leben verloren") if ziel == 0 else Sprache.t("höchstens %d Leben verloren") % ziel
+		"cp_verloren":
+			return Sprache.t("kein Checkpoint fällt")
+		"cp_feind":
+			return Sprache.t("beide Checkpoints gehören dir")
+		"budget":
+			return (Sprache.t("Budget beim Wellenstart höchstens %d") if art == "max" else Sprache.t("Budget beim Wellenstart mindestens %d")) % ziel
+		"ausgaben":
+			return Sprache.t("nichts ausgegeben") if art == "max" and ziel == 0 else Sprache.t("ausgegeben %s") % stand
+		"besetzt":
+			return Sprache.t("Stellungen besetzt %s") % stand
+		"upgrade":
+			return Sprache.t("Ausbaustufen %s") % stand
+	return zaehler
 
 
 static func tr_static(t: String) -> String:
 	return TranslationServer.translate(t)
 
 
+## Wird nichts davon zum Wellenstart entschieden (also kein „bereit“ in der Bauphase)?
 static func _nur_ende(a: Dictionary) -> bool:
-	return a["bed"].all(func(b: Array) -> bool: return _am_ende(str(b[0])))
+	return a["bed"].all(func(b: Array) -> bool: return _zeit(str(b[0])) != "welle")
 
 
 ## Kurz für die Rundenanzeige (schon übersetzt).
@@ -836,7 +977,7 @@ static func titel(auftrag: Dictionary) -> String:
 
 ## Für die Übersicht [I]: je Stufe eine Zeile mit Lohn-Regel und den Aufträgen (schon übersetzt).
 static func uebersicht() -> Array[String]:
-	var aus: Array[String] = [Sprache.t("Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden.")]
+	var aus: Array[String] = [Sprache.t("Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich und gilt nur für seine Runde. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden. Zusammengesetzte Aufträge zeigen jedes Teilziel einzeln in der Liste oben links.")]
 	for s in STUFEN.size():
 		var st: Dictionary = STUFEN[s]
 		var namen: Array = []
@@ -846,4 +987,7 @@ static func uebersicht() -> Array[String]:
 				var name_ := Sprache.t("%s (Pflicht)") % Sprache.t(str(a["name"])) if str(a.get("art", "")) == "pflicht" else Sprache.t(str(a["name"]))
 				namen.append(name_ + ((" [" + sach + "]") if sach != "" else ""))
 		aus.append(Sprache.t("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
+	aus.append(Sprache.t("Ab Runde %d wachsen die Ziele doppelt so schnell und der Lohn um %d %% je Runde; dann kommen auch große Abriss-Aufträge.") % [int(Werte.PAUL_SPAET[0]), roundi(float(Werte.PAUL_SPAET[1]) * 100.0)])
+	aus.append(Sprache.t("Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette beliebig oft (ab 5 Gliedern +1 je Glied)."))
+	aus.append(Sprache.t("Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."))
 	return aus

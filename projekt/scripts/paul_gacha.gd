@@ -3,13 +3,20 @@ extends RefCounted
 ## Pauls Gacha-Automat an der Basis (Brakk-Modus mit Paul): steht ~1,5 Felder neben dem Lichtterminal, abseits des
 ## Gegnerwegs, als aufrechtes Bild mit pulsierendem Licht. In der Bauphase öffnet [F] in der Nähe die Gacha-Tafel
 ## (BrakkRinge leitet [F] und das Zeichnen des Terminal-Fensters hierher, solange der Automat näher ist als das
-## Terminal). Paul wirft Jetons ein (−5 / +5 / Alles, mindestens 5) und zieht: Die Kapsel fällt, springt auf, die
-## Karte zeigt den Trank (PaulTraenke). Mehr Jetons = höhere Stufe (I–IV). Werte: Werte.PAUL_EGO["gacha"].
+## Terminal). Paul wirft Jetons ein (−5 / +5 / Alles, mindestens 5) und zieht. Die Tafel zeigt den Automaten groß:
+## die Münze fliegt in den Schlitz, die Kurbel dreht, die Kapsel fällt, springt mit Strahlen in Stufenfarbe auf, die
+## Karte zeigt die Beute (PaulTraenke: Trank, Rune, Gegenstand oder Leihwaffe). Mehr Jetons = höhere Stufe (I–IV),
+## die Stufenlampen unter dem Automaten leuchten mit. Werte: Werte.PAUL_EGO["gacha"].
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const BILD := "res://assets/neu/gebaeude/paul_kapselautomat.png"
+const BILD_GROSS := "res://assets/neu/gebaeude/paul_kapselautomat_gross.png"   # 128 px, Tafel
 const GOLD := Color("ffd66b")
-const ZUG_SEK := 1.3              # Kapsel fällt (0–0,5), wackelt (–0,85), springt auf (–1,0), Karte (–1,3)
+const EINWURF := 0.6              # Münze fliegt (0–0,35), Kurbel dreht (–0,6); danach die Kapsel
+const ZUG_SEK := EINWURF + 1.3    # Kapsel fällt (+0–0,5), wackelt (–0,85), springt auf (–1,0), Karte (–1,3)
+const SCHLITZ := Vector2(67, 77)  # im 128-px-Bild: Münzschlitz, Ausgabe, Kurbel
+const AUSGABE := Vector2(67, 100)
+const KURBEL := Vector2(110, 69)
 const HOEHE := 1.25               # Felder
 
 var kit: EgoPaul
@@ -23,6 +30,7 @@ var zuege := 0                    # Züge insgesamt (Prüfung)
 var ergebnis := {}                # letzter Zug {id, stufe}
 var _zug := -1.0                  # läuft: Sekunden seit „Ziehen“
 var _t := 0.0
+static var _gross: Texture2D = null
 
 
 func _init(p_kit: EgoPaul) -> void:
@@ -92,7 +100,12 @@ func weiter(dt: float) -> void:
 	if licht != null:
 		licht.light_energy = 0.9 + 0.5 * sin(_t * 3.0)
 	if _zug >= 0.0:
+		var vor := _zug
 		_zug += dt
+		if vor < 0.35 and _zug >= 0.35:
+			kit.klang("paul_kasse", "ui-klick", -4.0)   # Münze fällt in den Schlitz
+		if vor < EINWURF + 1.0 and _zug >= EINWURF + 1.0 and not ergebnis.is_empty():
+			kit.klang("paul_glitzer", "tc-rail", -6.0 if int(ergebnis["stufe"]) < 4 else 0.0)   # Kapsel springt auf
 		if _zug >= ZUG_SEK + 0.2:
 			_zug = -1.0
 	if offen:
@@ -159,7 +172,6 @@ func ziehen() -> bool:
 	zuege += 1
 	_zug = 0.0
 	setze_einsatz(einsatz)
-	kit.klang("paul_kasse", "ui-klick", -4.0)
 	kit.klang("paul_muenzen", "gold_zaehlen", -8.0)
 	return true
 
@@ -169,55 +181,91 @@ func ziehen() -> bool:
 func male(ci: Control) -> void:
 	var g := ci.get_viewport_rect().size
 	ego._knoepfe.clear()
-	var w_ := minf(720.0, g.x - 60.0)
-	var h := minf(440.0, g.y - 90.0)
+	var w_ := minf(900.0, g.x - 40.0)
+	var h := minf(480.0, g.y - 70.0)
 	var o := ((g - Vector2(w_, h)) / 2.0).round()
 	var maus := ci.get_local_mouse_position()
-	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, 0.45))
+	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, 0.5))
 	Stil.holo_feld(ci, Rect2(o, Vector2(w_, h)), false, Stil.HOLO, GOLD)
-	ci.draw_rect(Rect2(o, Vector2(w_, h)), Color(0.05, 0.06, 0.1, 0.55))
+	ci.draw_rect(Rect2(o, Vector2(w_, h)), Color(0.05, 0.04, 0.09, 0.78))
 	ci.draw_rect(Rect2(o, Vector2(w_, h)), GOLD, false, 2.0)
 	Stil.schreibe(ci, o + Vector2(18, 24), Sprache.t("GACHA-AUTOMAT"), 26, GOLD)
-	Stil.schreibe(ci, o + Vector2(18, 52), Sprache.t("Jetons einwerfen, Trank ziehen – wirkt bis zum Ende der nächsten Welle"), 14, Stil.TEXT_BLASS)
+	Stil.schreibe(ci, o + Vector2(18, 52), Sprache.t("Jetons einwerfen: Trank, Rune, Gegenstand oder Leihwaffe"), 14, Stil.TEXT_BLASS)
 	var jt := Sprache.t("Jetons %d") % kit.jetons
 	Stil.schreibe(ci, o + Vector2(w_ - 18.0 - Stil.breite(jt, 22), 58), jt, 22, GOLD)
-	# links: Einsatz
-	var lx := o.x + 18.0
+	var st := stufe_fuer(einsatz)
+	# links: der Automat mit Münze, Kurbel und Stufenlampen
+	var ar := _male_automat(ci, Rect2(o.x + 10.0, o.y + 70.0, 280.0, h - 80.0), st)
+	# Mitte: Einsatz
+	var lx := o.x + 300.0
 	var ly := o.y + 84.0
 	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Einsatz"), 18, Stil.HOLO_TEXT)
 	ly += 32.0
 	_knopf(ci, Rect2(lx, ly, 56, 34), "−%d" % int(w()["schritt"]), weniger, maus, einsatz > mindest())
-	var st := stufe_fuer(einsatz)
 	Stil.schreibe_mittig(ci, Vector2(lx + 100.0, ly + 17.0), "%d" % einsatz, 26, GOLD if kit.jetons >= einsatz else Stil.WARN)
 	_knopf(ci, Rect2(lx + 144.0, ly, 56, 34), "+%d" % int(w()["schritt"]), mehr, maus, einsatz < kit.jetons)
-	_knopf(ci, Rect2(lx + 208.0, ly, 84, 34), Sprache.t("Alles"), alles, maus, kit.jetons >= mindest())
+	_knopf(ci, Rect2(lx + 208.0, ly, 74, 34), Sprache.t("Alles"), alles, maus, kit.jetons >= mindest())
 	ly += 56.0
 	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Stufe %s") % PaulTraenke.ROEMISCH[maxi(1, st)], 22, _stufe_farbe(st))
 	ly += 26.0
-	var stufen: Array = w()["stufen"]
-	var x := lx
-	for i in stufen.size():
-		var an := st == i + 1
-		var t := Sprache.t("%s ab %d") % [PaulTraenke.ROEMISCH[i + 1], int(stufen[i])]
-		Stil.schreibe(ci, Vector2(x, ly), t, 14, _stufe_farbe(i + 1) if an else Stil.TEXT_BLASS)
-		x += Stil.breite(t, 14) + 14.0
-	ly += 22.0
-	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Ab Stufe III sind die seltenen Tränke häufiger."), 13, Stil.TEXT_BLASS)
-	ly += 34.0
-	var zr := Rect2(lx, ly, 274, 48)
+	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Ab Stufe III ist seltene Beute häufiger."), 13, Stil.TEXT_BLASS)
+	ly += 30.0
 	var kann := kit.jetons >= mindest() and (_zug < 0.0 or _zug >= ZUG_SEK)
-	_knopf(ci, zr, Sprache.t("Ziehen (%d Jetons)") % mini(einsatz, maxi(kit.jetons, mindest())), ziehen, maus, kann, 22)
+	_knopf(ci, Rect2(lx, ly, 282, 48), Sprache.t("Ziehen (%d Jetons)") % mini(einsatz, maxi(kit.jetons, mindest())), ziehen, maus, kann, 22)
 	ly += 66.0
-	_male_aktive(ci, Vector2(lx, ly), w_ * 0.45)   # Übersicht der aktiven Tränke mit Wirkung
+	_male_aktive(ci, Vector2(lx, ly), 282.0)   # Übersicht der aktiven Beute mit Wirkung
 	# rechts: Kapsel und Karte
-	var kr := Rect2(o.x + w_ * 0.5, o.y + 84.0, w_ * 0.5 - 18.0, h - 140.0)
+	var kr := Rect2(o.x + 600.0, o.y + 84.0, w_ - 618.0, h - 140.0)
 	ci.draw_rect(kr, Color(0.02, 0.03, 0.06, 0.6))
 	ci.draw_rect(kr, Color(GOLD, 0.35), false, 1.0)
-	_male_kapsel(ci, kr)
+	_male_kapsel(ci, kr, ar)
 	var zu := Rect2(o + Vector2(w_ - 150.0, h - 44.0), Vector2(132, 30))
 	ci.draw_rect(zu, GOLD, false, 1.5)
 	Stil.schreibe_mittig(ci, zu.get_center(), ego._t(Sprache.t("Schließen [F]")), 16, GOLD)
 	ego._knoepfe.append([zu, ego.ringwerk._terminal_zu])
+
+
+## Der Automat groß (128-px-Bild, ganzzahlig skaliert), beim Ziehen: Münze fliegt in den Schlitz, Kurbel dreht, der
+## Automat ruckelt. Darunter die vier Stufenlampen. Rückgabe: Bildrechteck (für die Ausgabe).
+func _male_automat(ci: Control, r: Rect2, st: int) -> Rect2:
+	if _gross == null and ResourceLoader.exists(BILD_GROSS):
+		_gross = load(BILD_GROSS) as Texture2D
+	var sk := 2.0
+	var t := _zug
+	var ruck := Vector2(sin(t * 60.0) * 2.0, 0.0) if t >= 0.35 and t < EINWURF else Vector2.ZERO
+	var ar := Rect2(Vector2(r.get_center().x - 64.0 * sk, r.position.y), Vector2(128, 128) * sk)
+	ar.position = (ar.position + ruck).round()
+	ci.draw_circle(ar.get_center(), 120.0, Color(_stufe_farbe(maxi(1, st)), 0.06 + 0.03 * sin(_t * 3.0)))   # Schein
+	if _gross != null:
+		ci.draw_texture_rect(_gross, ar, false)
+	var kurbel := ar.position + KURBEL * sk
+	if t >= 0.35 and t < EINWURF:
+		var a := (t - 0.35) / (EINWURF - 0.35) * TAU
+		ci.draw_line(kurbel, kurbel + Vector2(cos(a), sin(a)) * 16.0, GOLD, 4.0)   # Kurbel dreht
+		ci.draw_circle(kurbel + Vector2(cos(a), sin(a)) * 16.0, 5.0, GOLD)
+	if t >= 0.0 and t < 0.35:   # Münze fliegt im Bogen vom Zähler in den Schlitz
+		var k := t / 0.35
+		var von := Vector2(r.end.x + 40.0, r.position.y - 20.0)
+		var bis := ar.position + SCHLITZ * sk
+		var p := von.lerp(bis, k) + Vector2(0, -60.0 * sin(k * PI))
+		var breite := absf(cos(t * 30.0)) * 9.0 + 2.0   # dreht sich
+		ci.draw_rect(Rect2(p - Vector2(breite, 9.0), Vector2(breite * 2.0, 18.0)), GOLD)
+		ci.draw_rect(Rect2(p - Vector2(breite, 9.0), Vector2(breite * 2.0, 18.0)), Color("8a5a1a"), false, 2.0)
+	# Stufenlampen I–IV mit ihrer Schwelle
+	var stufen: Array = w()["stufen"]
+	var ly := ar.end.y + 14.0
+	var bx := r.get_center().x - 2.0 * 62.0 + 31.0
+	for i in stufen.size():
+		var c := Vector2(bx + i * 62.0, ly + 14.0)
+		var an := st >= i + 1
+		var f := _stufe_farbe(i + 1)
+		if an:
+			ci.draw_circle(c, 19.0 + 2.0 * sin(_t * 5.0 + i), Color(f, 0.25))
+		ci.draw_circle(c, 13.0, f if an else Color(0.18, 0.18, 0.24))
+		ci.draw_arc(c, 13.0, 0.0, TAU, 20, Color(0.05, 0.05, 0.08), 2.0)
+		Stil.schreibe_mittig(ci, c, PaulTraenke.ROEMISCH[i + 1], 14, Color(0.05, 0.05, 0.08) if an else Stil.TEXT_BLASS)
+		Stil.schreibe_mittig(ci, c + Vector2(0, 28.0), "%d" % int(stufen[i]), 12, f if an else Stil.TEXT_BLASS)
+	return ar
 
 
 func _knopf(ci: Control, r: Rect2, text: String, aktion: Callable, maus: Vector2, an: bool, groesse: int = 18) -> void:
@@ -231,11 +279,19 @@ func _stufe_farbe(st: int) -> Color:
 	return [Stil.TEXT_BLASS, Color("c8d0dc"), Color("7cc8ff"), Color("c08cff"), GOLD][clampi(st, 0, 4)]
 
 
-## Aktive Tränke mit Stufe und Wirkung (die Übersicht zur Buff-Leiste).
+## Aktive Beute mit Stufe und Wirkung (die Übersicht zur Buff-Leiste), dazu der Beutel.
 func _male_aktive(ci: Control, o: Vector2, breite: float) -> void:
 	var tr_ := kit.traenke
+	if not tr_.beute.beutel.is_empty():
+		var bt := Sprache.t("Beutel [T]:")
+		Stil.schreibe(ci, o + Vector2(0, 8), ego._t(bt), 14, Stil.TEXT_BLASS)
+		var bx := o.x + Stil.breite(ego._t(bt), 14) + 8.0
+		for e: Dictionary in tr_.beute.beutel:
+			PaulTraenke.symbol(ci, str(e["id"]), Rect2(bx, o.y - 4.0, 24, 24))
+			bx += 28.0
+		o.y += 28.0
 	if tr_.aktiv.is_empty():
-		Stil.schreibe(ci, o + Vector2(0, 8), Sprache.t("Noch kein Trank aktiv."), 14, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, o + Vector2(0, 8), Sprache.t("Noch nichts aktiv."), 14, Stil.TEXT_BLASS)
 		return
 	Stil.schreibe(ci, o + Vector2(0, 8), Sprache.t("Aktiv bis zum Ende der nächsten Welle:"), 14, Stil.TEXT_BLASS)
 	var y := o.y + 26.0
@@ -251,8 +307,9 @@ func _male_aktive(ci: Control, o: Vector2, breite: float) -> void:
 		y += 22.0
 
 
-## Kapsel: fällt aus dem Schacht, wackelt, springt auf (Lichtblitz), dann die Ergebnis-Karte (Symbol, Name, Stufe, Wirkung).
-func _male_kapsel(ci: Control, kr: Rect2) -> void:
+## Kapsel: rollt aus der Ausgabe des Automaten herüber, fällt, wackelt, springt auf (Lichtblitz und Strahlen in
+## Stufenfarbe), dann die Ergebnis-Karte (Symbol, Name, Art, Stufe, Wirkung).
+func _male_kapsel(ci: Control, kr: Rect2, ar: Rect2) -> void:
 	var m := kr.get_center()
 	if ergebnis.is_empty():
 		Stil.schreibe_mittig(ci, m, Sprache.t("Wirf Jetons ein und ziehe."), 16, Stil.TEXT_BLASS)
@@ -260,7 +317,19 @@ func _male_kapsel(ci: Control, kr: Rect2) -> void:
 	var id := str(ergebnis["id"])
 	var st := int(ergebnis["stufe"])
 	var farbe: Color = PaulTraenke.FARBE[id]
-	var t := _zug if _zug >= 0.0 else ZUG_SEK
+	if _zug >= 0.0 and _zug < EINWURF:
+		Stil.schreibe_mittig(ci, m, "…", 26, Stil.TEXT_BLASS)
+		return
+	var t := _zug - EINWURF if _zug >= 0.0 else ZUG_SEK - EINWURF
+	if t < 0.5:   # aus der Ausgabe in die Tafel (im Bogen)
+		var k := t / 0.5
+		var von := ar.position + AUSGABE * 2.0
+		var bis := Vector2(m.x, kr.position.y + kr.size.y * 0.62)
+		var p := von.lerp(bis, k) + Vector2(0, -90.0 * sin(k * PI))
+		ci.draw_colored_polygon(_halbkreis(p, 22.0, true), farbe)
+		ci.draw_colored_polygon(_halbkreis(p, 22.0, false), Color(0.92, 0.92, 0.95))
+		return
+
 	if t < 1.0:
 		var boden := kr.position.y + kr.size.y * 0.62
 		var y := boden
@@ -278,6 +347,13 @@ func _male_kapsel(ci: Control, kr: Rect2) -> void:
 		if auf > 0.0:
 			ci.draw_circle(c, rr * (1.0 + auf * 1.5), Color(1, 1, 1, 0.5 * (1.0 - auf)))   # Lichtblitz
 		return
+	if t < 1.6:   # Strahlen in Stufenfarbe, je Stufe mehr
+		var a0 := _t * 1.5
+		var n := 6 + st * 3
+		var lang := 70.0 + 50.0 * (t - 1.0) / 0.6
+		for i in n:
+			var a := a0 + TAU * float(i) / float(n)
+			ci.draw_line(m + Vector2(cos(a), sin(a)) * 30.0, m + Vector2(cos(a), sin(a)) * lang, Color(_stufe_farbe(st), 0.6 * (1.6 - t) / 0.6), 3.0)
 	var k := clampf((t - 1.0) / 0.3, 0.0, 1.0)
 	var s := 1.0 + 2.70158 * pow(k - 1.0, 3.0) + 1.70158 * pow(k - 1.0, 2.0)   # easeOutBack
 	var kw := 220.0 * s
@@ -293,7 +369,7 @@ func _male_kapsel(ci: Control, kr: Rect2) -> void:
 		ci.draw_circle(sym.get_center(), 56.0, Color(farbe, 0.12 + 0.06 * sin(_t * 4.0)))
 		PaulTraenke.symbol(ci, id, sym)
 		Stil.schreibe_mittig(ci, Vector2(m.x, sym.end.y + 20.0), PaulTraenke.trank_name(id), 22, farbe)
-		Stil.schreibe_mittig(ci, Vector2(m.x, sym.end.y + 46.0), Sprache.t("Stufe %s") % PaulTraenke.ROEMISCH[st], 18, _stufe_farbe(st))
+		Stil.schreibe_mittig(ci, Vector2(m.x, sym.end.y + 46.0), "%s · %s" % [PaulTraenke.art_name(id), Sprache.t("Stufe %s") % PaulTraenke.ROEMISCH[st]], 16, _stufe_farbe(st))
 		var wt := PaulTraenke.wirkung(id, st)
 		var zeilen := _umbruch(wt, 14, kw - 24.0)
 		for i in zeilen.size():

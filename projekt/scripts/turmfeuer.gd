@@ -147,6 +147,7 @@ func _truppenturm(z: Vector2i, delta: float) -> void:
 
 
 func tick(delta: float) -> void:
+	_neustarts(delta)
 	for z: Vector2i in karte.ausbau:
 		if not karte.turm_aktiv(z) or spiel.elitewellen.turm_still(z):
 			continue   # kein Turm, lahmgelegt oder ohne Stützen; 9.12. (E3): EMP
@@ -451,6 +452,35 @@ func magnete(delta: float) -> void:
 					effekte.linie(von + Vector2(-achse.y, achse.x) * 8.0, karte.mitte(linie[-1]) + Vector2(-achse.y, achse.x) * 8.0, Color("7aa8ff"))
 			rest = float(Werte.MAGNET["abklingzeit"]) if gezogen > 0 else 0.25
 		abkling[z] = rest
+
+
+var lahm_zeit := {}   # Turm-Feld -> Sekunden lahm (Spielzeit)
+
+
+## Lahmgelegte Türme starten nach TURM_LAHM_SEK von selbst wieder, mit TURM_NEUSTART_LEBEN ihres Lebens (Befehl 24 nicht).
+func _neustarts(delta: float) -> void:
+	if spiel.get("order24") != null:
+		return
+	for z: Vector2i in lahm_zeit.keys():
+		if not karte.turm_lahm(z):
+			lahm_zeit.erase(z)   # repariert, instand gesetzt oder abgerissen
+	for z: Vector2i in karte.turm_schaden.keys():
+		if not karte.turm_lahm(z):
+			continue
+		var t := float(lahm_zeit.get(z, 0.0)) + delta
+		if OS.get_environment("TD_TURM_LOG") != "" and not lahm_zeit.has(z):
+			print("TURM_LAHM R%d %s bei %.1f s" % [spiel.welle, z, spiel._kampf_sek])
+		if t < Werte.TURM_LAHM_SEK:
+			lahm_zeit[z] = t
+			continue
+		lahm_zeit.erase(z)
+		karte.turm_schaden[z] = (1.0 - Werte.TURM_NEUSTART_LEBEN) * karte.turm_leben(z)
+		effekte.funken(karte.mitte(z), 3.0)
+		effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.8, Color("7fe0ff"))
+		Ton.am_ort(spiel, "schild_auf", karte.mitte(z))
+		karte.queue_redraw()
+		if OS.get_environment("TD_TURM_LOG") != "":
+			print("TURM_NEU R%d %s bei %.1f s" % [spiel.welle, z, spiel._kampf_sek])
 
 
 ## Spiegel: Ziel für eine Bodentruppe, das sie selbst nicht sieht, aber über einen Spiegel trifft.
@@ -1040,7 +1070,7 @@ func _pp_karussell(z: Vector2i, werte: Dictionary, von: Vector2, weite: float, d
 			rest = pause
 			if turmbilder.has(z):
 				(turmbilder[z] as TurmBild).feuert(ziel.position)
-			Ton.am_ort(spiel, Ton.fuer_truppe(e.daten) if e != null else "tc-heavy", von)
+			Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ) if e != null else "tc-heavy", von)
 			effekte.leuchtschuss(von + Vector2(4.0 * i, -10.0), 16.0, ziel.position, 12.0, farbe, 0.08 + von.distance_to(ziel.position) / 4200.0, 6.0)
 			var karte_an := e != null and bool(werte.get("karte", false)) and spiel.stufenwerk != null and e.wahl2 != ""
 			if karte_an:

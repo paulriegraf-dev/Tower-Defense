@@ -81,7 +81,8 @@ func gefallen(e: Einheit) -> void:
 		return
 	var f := _fabrik(e)
 	var frei := false
-	if not f.is_empty():
+	var andere := not f.is_empty() and (f["einheiten"] as Array).any(func(u): return u != e and is_instance_valid(u) and (u as Einheit).leben > 0.0)
+	if not f.is_empty() and not andere:   # mit „+1 Truppe“: Name und Marken bleiben, solange eine Truppe der Fabrik lebt
 		if str(f.get("namhaft", "")) != "":
 			gefallene.append({"name": str(f["namhaft"]), "runde": int(spiel.welle)})
 			frei = true
@@ -249,6 +250,8 @@ func bleibt(e: Einheit) -> bool:
 		return false
 	if _fabrik(e).is_empty():
 		return false
+	if karte.ausbau.get(e.posten_zelle, Karte.FREI) == Karte.STELLUNG:
+		e.set_meta("nh_nest", e.posten_zelle)   # runde_ende läuft erst nach dem Leeren der Stellungen
 	_bleiben.append(e)
 	return true
 
@@ -260,6 +263,9 @@ func runde_ende() -> void:
 	var liste := _bleiben.filter(func(e): return is_instance_valid(e))
 	_bleiben.clear()
 	for e: Einheit in liste:
+		var nest: Vector2i = e.get_meta("nh_nest", Karte.KEINE)
+		if karte.ausbau.get(nest, Karte.FREI) != Karte.STELLUNG:
+			nest = Karte.KEINE
 		_parken(e)
 		e.leben = e.max_leben
 		e.visible = true
@@ -268,8 +274,84 @@ func runde_ende() -> void:
 		var f: Dictionary = spiel.fabriken[e.fabrik_zelle]
 		if not (f["einheiten"] as Array).has(e):
 			(f["einheiten"] as Array).append(e)
+		if nest != Karte.KEINE and _an_nest(e, nest, false):
+			continue   # MG-Besatzung wartet neben ihrem Nest
+		e.remove_meta("nh_nest")
 		_marsch.append(e)
 	_aufstellen(false)
+
+
+# ------------------------------------------------------------------ MG-Nester: Besatzung wartet davor
+
+## Freies Bodenfeld direkt neben dem Nest – bevorzugt zur eigenen Basis hin, nie in der Gegnerzone, nicht doppelt belegt.
+func _nest_platz(nest: Vector2i, fuer: Einheit) -> Vector2i:
+	var zur_basis := 1 if karte.basis.x >= nest.x else -1
+	for d: Vector2i in [Vector2i(zur_basis, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(zur_basis, 1), Vector2i(zur_basis, -1), Vector2i(-zur_basis, 0)]:
+		var z := nest + d
+		if not karte.in_karte(z) or z.x < Werte.ZONE_SPALTEN or not karte.ist_begehbar(z):
+			continue
+		var belegt := false
+		for e in spiel.einheiten:
+			if e != fuer and is_instance_valid(e) and e.has_meta("nh_platz") and e.get_meta("nh_platz") == z:
+				belegt = true
+				break
+		if not belegt:
+			return z
+	return Karte.KEINE
+
+
+## Truppe `e` an ihr Nest stellen (sofort) oder hinlaufen lassen. false = kein Platz frei.
+func _an_nest(e: Einheit, nest: Vector2i, sofort: bool) -> bool:
+	var platz := _nest_platz(nest, e)
+	if platz == Karte.KEINE:
+		return false
+	e.set_meta("nh_nest", nest)
+	e.set_meta("nh_platz", platz)
+	e._punkte.clear()
+	if sofort or not e._plane_zur_zelle(platz):
+		e.position = karte.mitte(platz)
+	else:
+		if not e._punkte.is_empty():
+			e._punkte.remove_at(e._punkte.size() - 1)
+		e._punkte.append(karte.mitte(platz))
+		_marsch.append(e)
+	return true
+
+
+## Bauphase: Nester ohne Besatzung bekommen eine freie Truppe; steht eine Wartende auf einem neu bebauten Feld oder ist ihr
+## Nest weg, weicht sie aus bzw. geht zum HQ.
+func _nester_pflegen() -> void:
+	if not Werte.mg_stellung():
+		return
+	var besetzt := {}
+	for e in spiel.einheiten:
+		if not is_instance_valid(e) or not e.has_meta("nh_nest") or _fabrik(e).is_empty():
+			continue
+		var nest: Vector2i = e.get_meta("nh_nest")
+		if karte.ausbau.get(nest, Karte.FREI) != Karte.STELLUNG or besetzt.has(nest):
+			e.remove_meta("nh_nest")
+			e.remove_meta("nh_platz")
+			_marsch.append(e)
+			_aufstellen(false)
+			continue
+		besetzt[nest] = true
+		if not karte.ist_begehbar(e.get_meta("nh_platz")):
+			e.remove_meta("nh_platz")
+			if not _an_nest(e, nest, false):
+				e.remove_meta("nh_nest")
+	for z: Vector2i in karte.ausbau:
+		if karte.ausbau[z] != Karte.STELLUNG or besetzt.has(z):
+			continue
+		var beste: Einheit = null
+		for e in spiel.einheiten:
+			if is_instance_valid(e) and not (e is Kommandant) and not e.has_meta("nh_nest") and not _fabrik(e).is_empty() \
+					and (beste == null or e.position.distance_to(karte.mitte(z)) < beste.position.distance_to(karte.mitte(z))):
+				beste = e
+		if beste == null:
+			return
+		_marsch.erase(beste)
+		if _an_nest(beste, z, false):
+			besetzt[z] = true
 
 
 ## Aus der Stellung, dem Nest, der Batterie oder dem Turm holen und am Boden ohne Ziel stehen lassen.
@@ -310,7 +392,7 @@ func _plaetze(n: int) -> Array:
 
 ## sofort = auf den Platz stellen (Laden eines Zwischenstands), sonst hinlaufen.
 func _aufstellen(sofort: bool) -> void:
-	var reihe: Array = _marsch.duplicate()
+	var reihe: Array = _marsch.filter(func(e): return is_instance_valid(e) and not e.has_meta("nh_nest"))   # MG-Besatzung: eigener Platz
 	reihe.sort_custom(func(a: Einheit, b: Einheit):
 		var na := ist_namhaft(a)
 		var nb := ist_namhaft(b)
@@ -345,6 +427,8 @@ func welle_beginnt() -> void:
 	for e in spiel.einheiten:
 		if not is_instance_valid(e) or _fabrik(e).is_empty():
 			continue
+		e.remove_meta("nh_platz")   # die Wartenden stehen direkt am Nest: _suche_posten findet es als nächstes
+		e.remove_meta("nh_nest")
 		e._punkte.clear()
 		e._marschziel = Karte.KEINE
 		e.zustand = Einheit.Zustand.BODEN
@@ -393,7 +477,11 @@ func speichern() -> Dictionary:
 	var fab := {}
 	for z: Vector2i in spiel.fabriken:
 		var f: Dictionary = spiel.fabriken[z]
-		fab["%d,%d" % [z.x, z.y]] = {"marken": int(f.get("marken", 0)), "namhaft": str(f.get("namhaft", "")), "lebt": truppe(z) != null}
+		var t := truppe(z)
+		fab["%d,%d" % [z.x, z.y]] = {"marken": int(f.get("marken", 0)), "namhaft": str(f.get("namhaft", "")), "lebt": t != null}
+		if t != null and t.has_meta("nh_nest"):
+			var n: Vector2i = t.get_meta("nh_nest")
+			fab["%d,%d" % [z.x, z.y]]["nest"] = [n.x, n.y]
 	return {"fabriken": fab, "gefallene": gefallene.duplicate(true)}
 
 
@@ -420,6 +508,9 @@ func laden(d: Dictionary) -> void:
 			_parken(e)
 			spiel.einheiten.append(e)
 			(f["einheiten"] as Array).append(e)
+			var n: Array = w.get("nest", [])
+			if n.size() == 2 and karte.ausbau.get(Vector2i(int(n[0]), int(n[1])), Karte.FREI) == Karte.STELLUNG and _an_nest(e, Vector2i(int(n[0]), int(n[1])), true):
+				continue
 			_marsch.append(e)
 	_aufstellen(true)
 
@@ -514,7 +605,14 @@ func _physics_process(_takt: float) -> void:
 		_bauphase(delta)
 
 
+var _nest_takt := 0.0
+
+
 func _bauphase(delta: float) -> void:
+	_nest_takt -= delta
+	if _nest_takt <= 0.0:
+		_nest_takt = 0.5
+		_nester_pflegen()
 	# Fabrik abgerissen oder zerstört: ihre Truppe geht mit
 	for e in spiel.einheiten.duplicate():
 		if is_instance_valid(e) and not (e is Kommandant) and not e.ist_pilot and not spiel.fabriken.has(e.fabrik_zelle) and e.wach_turm == Karte.KEINE:

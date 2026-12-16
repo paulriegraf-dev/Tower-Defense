@@ -4,6 +4,9 @@ extends Node3D
 ## fährt hoch, wer oben steht, tritt zur Seite, Sonde 7 schwebt aus dem Tor aufs Podest und landet; die Reihen davor
 ## salutieren (Salut-Bilder `<blatt>_salut.png`, PixelLab). Danach schließt das Tor, Sonde 7 bleibt oben stehen.
 ## Ein Klick oder eine Taste überspringt den Auftritt (Endstand sofort). hangar.gd ruft weiter() und zeichnet das Namensschild.
+## Bei jedem weiteren Besuch steht sie schon oben. Steht sie, ist sie anklickbar: Kontur in Lila unter der Maus, einmal je
+## Besuch ein Puls, alle 8–12 s eine Geste; gewählt schwebt sie über dem Podest (Jetpack-Schein), funkt und zeigt ihren
+## Steckbrief (hangar_tafeln.gd).
 
 const BLATT := "res://assets/neu/truppen/sonde_boss_front.png"   # Sonde 7 von vorn (SondeBossBild, Zellen 80)
 const ZELLE := 80
@@ -23,6 +26,13 @@ const ENDE := 6.8
 const START := Vector3(0.0, 0.7, -9.55)
 const ZIEL := Vector3(0.0, 2.35, -6.05)
 const SCHWEBE := 0.55               # so hoch über dem Podest, bevor sie landet
+const ZEILE_ABHEBEN := 9
+const ZEILE_RUF := 12               # Geste: Ruf an die Truppe (Ruhe-Geste und Appell)
+const LILA := Color("a86bff")
+const GEWAEHLT_HOCH := 0.45         # gewählt schwebt sie so hoch
+const APPELL_SEK := 2.5
+const HOEHE := 3.0                  # Kopf über den Füßen (Klickfläche, Namensschild)
+const FIGUR_SHADER := preload("res://scripts/hangar_figur.gdshader")
 
 static var gezeigt := false         # einmal je Spielstart
 
@@ -33,6 +43,18 @@ var bild: Sprite3D = null
 var t := -1.0                       # -1: noch nicht begonnen
 var fertig := false
 var _platz_frei := false
+var hover := false                  # Maus über ihr (hangar.gd)
+var gewaehlt := false
+var klicks := 0                     # Funksprüche in diesem Besuch
+var _stoff: ShaderMaterial = null   # Kontur wie die Figuren, sobald sie steht
+var _schein: MeshInstance3D = null  # Jetpack-Schein unter ihr, solange sie schwebt
+var _puls := -1.0                   # Zeit seit dem Puls (einmal je Besuch)
+var _geste := 0.0                   # > 0: die Ruf-Geste läuft (s)
+var _ruhe := 10.0                   # bis zur nächsten Geste (s)
+var _hoch := 0.0                    # 0 = steht, 1 = schwebt gewählt
+var _appell := 0.0                  # > 0: die Reihen salutieren noch (s)
+var _appell_zuletzt := -9.0
+var _uhr := 0.0
 
 
 func einrichten(p_hangar: Node, p_tor: MeshInstance3D) -> void:
@@ -66,6 +88,26 @@ func einrichten(p_hangar: Node, p_tor: MeshInstance3D) -> void:
 	bild.position = START
 	bild.visible = false
 	add_child(bild)
+	_schein = MeshInstance3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.6, 0.5)
+	_schein.mesh = sq
+	var ss := StandardMaterial3D.new()
+	ss.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ss.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ss.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ss.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	ss.albedo_color = Color(LILA, 0.0)
+	_schein.material_override = ss
+	_schein.position = ZIEL
+	add_child(_schein)
+	_ruhe = randf_range(8.0, 12.0)
+	if gezeigt:   # weiterer Besuch: sie steht schon oben
+		hangar.sonde_platz()
+		_platz_frei = true
+		t = ENDE
+		bild.visible = true
+		weiter(0.0)
 
 
 ## Soll der Auftritt jetzt beginnen? (einmal je Spielstart, nicht ohne Bild)
@@ -100,7 +142,7 @@ func weiter(dt: float) -> void:
 	if t < 0.0 or bild == null:
 		return
 	if fertig:
-		bild.region_rect = Rect2(0, ZEILE_STEHEN * ZELLE, ZELLE, ZELLE)
+		_stehen(dt)
 		return
 	t += dt
 	# Tor: hoch, später wieder zu (die Oberkante bleibt, die Unterkante fährt)
@@ -140,6 +182,122 @@ func weiter(dt: float) -> void:
 		tor.scale.y = 1.0
 		tor.position.y = 2.6
 		(licht.material_override as StandardMaterial3D).albedo_color.a = 0.0
+
+
+## Steht oben und lässt sich anklicken.
+func bereit() -> bool:
+	return fertig and bild != null and bild.visible
+
+
+## Nach dem Auftritt: Ruhe-Geste, Schweben wenn gewählt, Appell, Kontur.
+func _stehen(dt: float) -> void:
+	_uhr += dt
+	if _puls < 0.0:
+		_puls = 0.0
+	else:
+		_puls += dt
+	_hoch = move_toward(_hoch, 1.0 if gewaehlt else 0.0, dt / 0.45)
+	bild.position = ZIEL + Vector3(0, GEWAEHLT_HOCH * _glatt(_hoch), 0)
+	_appell = maxf(0.0, _appell - dt)
+	if _appell <= 0.0 and _appell + dt > 0.0:
+		hangar.sonde_salut(false)
+	_ruhe -= dt
+	if _ruhe <= 0.0 and _geste <= 0.0 and _hoch <= 0.0:
+		_geste = BILDER / 10.0
+		_ruhe = randf_range(8.0, 12.0)
+	var zeile := ZEILE_STEHEN
+	var nr := 0
+	if _hoch > 0.0:
+		zeile = ZEILE_SCHWEBEN if _hoch >= 1.0 or gewaehlt else ZEILE_LANDEN
+		nr = int(_uhr * 12.0) % BILDER if zeile == ZEILE_SCHWEBEN else mini(BILDER - 1, int((1.0 - _hoch) * BILDER))
+		if gewaehlt and _hoch < 1.0:
+			zeile = ZEILE_ABHEBEN
+			nr = mini(BILDER - 1, int(_hoch * BILDER))
+	elif _geste > 0.0 or _appell > 0.0:
+		_geste = maxf(0.0, _geste - dt)
+		zeile = ZEILE_RUF
+		nr = mini(BILDER - 1, int((BILDER / 10.0 - _geste) * 10.0)) if _appell <= 0.0 else mini(BILDER - 1, int((APPELL_SEK - _appell) * 10.0))
+	bild.region_rect = Rect2(nr * ZELLE, zeile * ZELLE, ZELLE, ZELLE)
+	(_schein.material_override as StandardMaterial3D).albedo_color.a = _hoch * (0.45 + 0.15 * sin(_uhr * 9.0))
+	_schein.position = bild.position + Vector3(0, 0.15, 0.05)
+	_kontur()
+
+
+## Kontur und Randlicht wie bei den Figuren: Lila unter der Maus und gewählt, einmal je Besuch ein Puls.
+func _kontur() -> void:
+	if _stoff == null:
+		_stoff = ShaderMaterial.new()
+		_stoff.shader = FIGUR_SHADER
+		bild.material_override = _stoff
+	var g := bild.texture.get_size()
+	var r := bild.region_rect
+	var puls := clampf(1.0 - absf(_puls - 0.6) / 0.6, 0.0, 1.0)
+	var staerke := 0.95 if hover or gewaehlt else maxf(0.12, puls * 0.9)
+	_stoff.set_shader_parameter("bild", bild.texture)
+	_stoff.set_shader_parameter("feld", Vector4(r.position.x / g.x, r.position.y / g.y, r.end.x / g.x, r.end.y / g.y))
+	_stoff.set_shader_parameter("mitte", bild.offset * bild.pixel_size)
+	_stoff.set_shader_parameter("ton", Color.WHITE)
+	_stoff.set_shader_parameter("rand", Color(LILA.lightened(0.35), staerke))
+	_stoff.set_shader_parameter("weit", 1.0)
+	_stoff.set_shader_parameter("auftauchen", 1.0)
+	_stoff.set_shader_parameter("weiss", 0.0)
+
+
+## Appell: die Reihen salutieren, sie ruft. Höchstens einmal je Sekunde.
+func appell() -> void:
+	if _uhr - _appell_zuletzt < 1.0:
+		return
+	_appell_zuletzt = _uhr
+	_appell = APPELL_SEK
+	hangar.sonde_salut(true)
+	Ton.spiele(hangar, "ui-fenster-auf", -4.0, 0.0, "ui-klick")
+
+
+## Was sie funkt, nach Vorrang: Neue seit dem letzten Besuch, der Herausforderer, wer Brakk zuletzt erledigt hat, ihre
+## eigene Niederlage, Degradierte, niemand benannt; sonst ein Satz aus dreien. Ab dem zweiten Klick nur noch kurz.
+static func funkspruch(personen: Array, aend: Dictionary, zaehler: Dictionary, klick: int) -> Array:
+	if klick == 2:
+		return [TranslationServer.translate("Noch etwas, Verräter?")]
+	if klick > 2:
+		return [TranslationServer.translate("Weggetreten.")]
+	var aus: Array = []
+	var neu: Array = []
+	for p: Dictionary in personen:
+		if (aend.get("neu", []) as Array).has(int(p.get("id", -1))):
+			neu.append(str(p.get("name", "?")))
+	if not neu.is_empty():
+		aus.append(TranslationServer.translate("Neu in meinem Hangar: %s. Merk dir die Gesichter – sie merken sich deins.") % ", ".join(PackedStringArray(neu)))
+	var hf := Hangar.herausforderer(personen)
+	if not hf.is_empty() and Nemesis.hat_titel(hf, Nemesis.TITEL_HERAUSFORDERER):
+		aus.append(TranslationServer.translate("%s will dich allein. Lass ihn nicht warten.") % Nemesis.voller_name(hf))
+	for p: Dictionary in personen:
+		if bool(p.get("zuletzt_erledigt", false)):
+			var zeit := -1.0
+			for c: Variant in (p.get("chronik", []) as Array):
+				if c is Dictionary and str((c as Dictionary).get("text", "")).begins_with("hat Brakk erledigt"):
+					zeit = float((c as Dictionary).get("zeit", -1.0))
+			if zeit >= 0.0:
+				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich nach %d:%02d erwischt. Ich habe es mir zweimal angesehen.") % [Nemesis.voller_name(p), int(zeit) / 60, int(zeit) % 60])
+			else:
+				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich erwischt. Ich habe es mir zweimal angesehen.") % Nemesis.voller_name(p))
+			break
+	var besiegt := int(zaehler.get("besiegt", 0))
+	if besiegt > 0:
+		var satz := Sprache.tn("Du hast mich einmal vertrieben. Das bleibt eine Ausnahme.", "Du hast mich %d-mal vertrieben. Ich zähle mit.", besiegt)
+		aus.append(satz % besiegt if besiegt > 1 else satz)
+	for e: Variant in (aend.get("weg", []) as Array):
+		if e is Dictionary and str((e as Dictionary).get("was", "")) == "versetzt":
+			aus.append(TranslationServer.translate("%s ist degradiert. Oben bleibt bei mir nur, wer gewinnt.") % str(((e as Dictionary).get("person", {}) as Dictionary).get("name", "?")))
+			break
+	if personen.is_empty():
+		aus.append(TranslationServer.translate("Noch hat sich keiner einen Namen gemacht. Das ändert sich, sobald du Befehl 24 startest."))
+	if aus.is_empty():
+		aus.append(TranslationServer.translate(str((Zufall.waehle(RUHE_SAETZE) as Dictionary)["text"])))
+	return aus.slice(0, 2)
+
+
+const RUHE_SAETZE := [{"text": "Steh nicht rum, Verräter. Der Clan wartet nicht."}, {"text": "Jeder hier trägt eine Narbe von dir. Oder bald."},
+	{"text": "Mein Hangar, meine Regeln. Du bist nur zu Besuch."}]
 
 
 func _anteil(von_bis: Array) -> float:

@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_uowdb"]
+code = "
+shader_type canvas_item;
+render_mode blend_premul_alpha;
+uniform vec2 tex_groesse = vec2(1.0);
+uniform float faktor = 1.0;   // Bildschirmpixel je Texel
+void fragment() {
+	vec2 texel = UV * tex_groesse;
+	vec2 bereich = vec2(0.5 - 0.5 / max(faktor, 1.0));
+	vec2 d = fract(texel) - 0.5;
+	vec2 f = (d - clamp(d, -bereich, bereich)) * max(faktor, 1.0) + 0.5;
+	COLOR = texture(TEXTURE, (floor(texel) + f) / tex_groesse);
+}
+"
+
+[resource]
+shader = SubResource("Shader_uowdb")
+shader_parameter/tex_groesse = Vector2(1, 1)
+shader_parameter/faktor = 1.0

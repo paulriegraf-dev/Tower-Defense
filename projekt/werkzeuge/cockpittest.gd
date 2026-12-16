@@ -3,8 +3,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/cockpittest.gd
 ##
-## Prüft: Belegung R = Cockpit ab Stufe 7, alte Schlüssel „aufsatz“ werden beim Laden zu „cockpit“; R erzeugt einen der
-## vier Türme, nie zweimal derselbe hintereinander, einmal je Runde; 12 s Dauer, Ablauf und vorzeitiges Aussteigen,
+## Prüft: Belegung R = Cockpit ab Stufe 7, alte Schlüssel „aufsatz“ werden beim Laden zu „cockpit“; R erzeugt einen Turm
+## (erst Geschütz, dann nach dem häufigsten Turm), einmal je Runde; 12 s Dauer, Ablauf und vorzeitiges Aussteigen,
 ## danach ist der Turm weg (Außenbild entfernt, Trümmer verschwinden); 50 % Schutz; Schaden × schaden_faktor;
 ## je Waffe die Kernwirkung: Geschütz-Salve 6 Treffer, Lanzen-Strahl trifft beim Schwenk (je Gegner einmal),
 ## Lanzen-Durchschlag durch einen Wall, Frostscheibe durchschlägt 3 und bremst, Mörser trifft über einen Wall.
@@ -175,23 +175,25 @@ func _schritt() -> void:
 			_stelle()
 			weiter()
 		1:
-			# Zufall: 12 Einstiege, nie zweimal derselbe Turm hintereinander, alle vier kommen vor
+			# Turmwahl: erstes Cockpit Geschütz, danach nach dem häufigsten Turm (Funk/Heil/keiner → Mörser)
+			var W := EgoCockpit
+			pruefe(W.waehle_art("", ["frost", "frost"]) == "geschuetz", "erstes Cockpit: Geschütz")
+			pruefe(W.waehle_art("geschuetz", ["frost", "frost", "geschuetz"]) == "frost", "Frost am häufigsten → Frost")
+			pruefe(W.waehle_art("frost", ["lanze", "lanze", "geschuetz"]) == "lanze", "Lanze am häufigsten → Lanze (Laser)")
+			pruefe(W.waehle_art("frost", ["funk", "heil", "heil"]) == "moerser", "nur Funk/Heil → Mörser")
+			pruefe(W.waehle_art("frost", []) == "moerser", "kein Turm → Mörser")
+			pruefe(W.waehle_art("lanze", ["geschuetz", "lanze"]) == "geschuetz", "Gleichstand → Geschütz")
 			var arten: Array = []
-			var doppelt := false
 			var aussen_ok := true
-			for i in 12:
+			for i in 4:
 				cp.welle = -1
 				kit.aktion("cockpit", true)
 				if not cp.an():
 					break
-				if not arten.is_empty() and arten[-1] == cp.art:
-					doppelt = true
 				arten.append(cp.art)
 				aussen_ok = aussen_ok and cp._aussen != null and is_instance_valid(cp._aussen) and cp._aussen.get_parent() == ego.brakk
 				kit.aktion("cockpit", true)
-			pruefe(arten.size() == 12 and arten.all(func(a: String) -> bool: return a in EgoCockpit.ARTEN), "R erzeugt je einen der vier Türme: %s" % str(arten))
-			pruefe(not doppelt, "nie zweimal derselbe Turm hintereinander")
-			pruefe(EgoCockpit.ARTEN.all(func(a: String) -> bool: return a in arten), "alle vier Türme kommen vor")
+			pruefe(arten.size() == 4 and arten.all(func(a: String) -> bool: return a in EgoCockpit.ARTEN), "R erzeugt je einen Turm: %s" % str(arten))
 			pruefe(aussen_ok, "von außen steht das Turmbild an Irrtürmers Platz")
 			# einmal je Runde
 			cp.welle = -1

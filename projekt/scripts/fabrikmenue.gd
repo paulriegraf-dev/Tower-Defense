@@ -685,6 +685,7 @@ func _baue_fabrik() -> void:
 	var stand := "%s|%d|%s|%s|%s|%s|%d|%d|%s|%s|%d" % [f["typ"], stufe, bauphase, kann_zahlen, spiel.schilde.size(), f.get("ziel", "erste"), spiel.zugewiesen(zelle).size(), spiel.budget / 20,
 		f.get("wahl2", ""), f.get("faehigkeit", ""), spiel.stufenwerk.zugewiesene_tuerme(zelle).size()]
 	stand += spiel.namhaft.stand(zelle)   # Marken und Name
+	stand += "|%s" % str(f.get("plus_truppe", false))   # Sonde 7: +1 Truppe
 	if stand == _stand:
 		return
 	_stand = stand
@@ -763,6 +764,13 @@ func _baue_fabrik() -> void:
 				_zeile(tr("Braucht eine namhafte Truppe dieser Fabrik."), Stil.KLEIN, BLASS)
 		elif stufe >= 4:
 			_zeile(tr("Elite: %s.") % Werte.elite_text() + spiel.namhaft.elite_zusatz(str(f["typ"])), Stil.KLEIN, Stil.GOLD)
+	if Werte.truppen_fest() > 0 and not spiel.brakk_modus:   # Sonde 7: +1 Truppe, unabhängig von den Stufen
+		if bool(f.get("plus_truppe", false)):
+			_zeile(tr("Hält zwei Truppen."), Stil.KLEIN, Stil.LEUCHT)
+		else:
+			var pp: int = Werte.SONDE7_PLUS_TRUPPE_PREIS
+			var zahlbar_p: bool = spiel.budget >= pp
+			_karte_breit(tr("+1 Truppe"), pp, tr("Die Fabrik hält zwei Truppen statt einer."), spiel.kaufe_plus_truppe.bind(zelle), zahlbar_p, not bauphase or not zahlbar_p)
 	if naechste and not bauphase:
 		_zeile(tr("Ausbauen geht nur zwischen den Wellen."), Stil.KLEIN, BLASS)
 	_fertig()
@@ -796,7 +804,7 @@ func _baue_turm() -> void:
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile(tr("Schweigt gerade: Stütze fehlt oder lahmgelegt."), Stil.KLEIN, Stil.WARN)
-	_zeile(tr("Hält %d Schaden von Myr-Drohnen aus, dann schweigt er bis zum Rundenende.") % roundi(k.turm_leben(zelle)), Stil.KLEIN, BLASS)
+	_zeile(tr("Hält %d Schaden von Myr-Drohnen aus, dann schweigt er %d s und startet mit halbem Leben neu.") % [roundi(k.turm_leben(zelle)), roundi(Werte.TURM_LAHM_SEK)], Stil.KLEIN, BLASS)
 	for i in besatzung.size():
 		_zeile(str(besatzung[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
 	var name4 := tr(str(Werte.stufe4_eintrag(art, s4).get("name", "Stufe 4"))).split(" ")[0].split("-")[0] if s4 != "" else (tr("Wandel") if wahl4 else tr("Stufe 4"))
@@ -1063,19 +1071,19 @@ func _setze_ort() -> void:
 	var w := size.x * sk
 	var h := size.y * sk
 	var oben := 80.0      # unter den Inseln oben
-	var unten := 620.0    # über der Konsole
+	var unten := 620.0 + Bildflaeche.ueberstand().y    # über der Konsole
 	var y := clampf(m.y - h * 0.35, oben, unten - h)
 	var ort := Vector2.ZERO
 	var rechts := m.x + r + 16.0
 	var links := m.x - r - 16.0 - w
-	var rand_r := 1226.0   # rechts bleibt der Zoomregler frei
+	var rand_r := 1226.0 + Bildflaeche.ueberstand().x   # rechts bleibt der Zoomregler frei
 	if rechts + w <= rand_r:
 		ort = Vector2(rechts, y)
 	elif links >= 10.0:
 		ort = Vector2(links, y)
 	else:
 		# passt nicht neben die Reichweite: dicht daneben auf der Seite mit mehr Platz
-		ort = Vector2(m.x + 40.0, y) if m.x < 640.0 else Vector2(m.x - 40.0 - w, y)
+		ort = Vector2(m.x + 40.0, y) if m.x < Bildflaeche.groesse().x / 2.0 else Vector2(m.x - 40.0 - w, y)
 	ort.x = clampf(ort.x, 10.0, rand_r - w)
 	position = ort.round()
 	_anker = (m - position) / sk

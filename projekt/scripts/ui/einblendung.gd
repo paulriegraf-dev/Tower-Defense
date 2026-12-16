@@ -24,6 +24,7 @@ var verdeckt := Callable()       # main.verdeckt – Übersicht/Einstellungen of
 func _init() -> void:
 	size = Vector2(640, 360)
 	scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+	Bildflaeche.mittig(self)   # aspect expand: Tafelfläche mittig
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

@@ -60,7 +60,7 @@ func _ready() -> void:
 	_vollbild_hinweis.call_deferred()
 	_brakk = Control.new()
 	_brakk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_brakk.size = Vector2(1280, 720)
+	_brakk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_brakk.draw.connect(_male_brakk)
 	add_child(_brakk)
 	_hochkant = Control.new()
@@ -76,13 +76,13 @@ func _brakk_an() -> bool:
 
 func _knopf_bei(p: Vector2) -> int:
 	for i in KNOEPFE.size():
-		if p.distance_to(KNOEPFE[i][2]) <= KNOPF_R + 10.0:
+		if p.distance_to(KNOEPFE[i][2] + Bildflaeche.ueberstand()) <= KNOPF_R + 10.0:
 			return i
 	return -1
 
 
 func _in_steuerung(p: Vector2) -> bool:
-	return p.distance_to(STICK) <= STICK_R + 40.0 or _knopf_bei(p) >= 0
+	return p.distance_to(_stick()) <= STICK_R + 40.0 or _knopf_bei(p) >= 0
 
 
 func _input(event: InputEvent) -> void:
@@ -92,14 +92,14 @@ func _input(event: InputEvent) -> void:
 	if _brakk_an():
 		if event is InputEventScreenTouch:
 			var t := event as InputEventScreenTouch
-			if t.pressed and t.position.distance_to(STICK) <= STICK_R + 40.0:
+			if t.pressed and t.position.distance_to(_stick()) <= STICK_R + 40.0:
 				_stick_finger = t.index
 				_setze_stick(t.position)
 				get_viewport().set_input_as_handled()
 				return
 			if not t.pressed and t.index == _stick_finger:
 				_stick_finger = -1
-				_setze_stick(STICK)
+				_setze_stick(_stick())
 				get_viewport().set_input_as_handled()
 				return
 			if t.pressed and _knopf_bei(t.position) >= 0:
@@ -116,7 +116,7 @@ func _input(event: InputEvent) -> void:
 				return
 	elif _stick_finger >= 0:
 		_stick_finger = -1
-		_setze_stick(STICK)
+		_setze_stick(_stick())
 	if _zwei_finger and (event is InputEventMouseButton or event is InputEventMouseMotion) and event.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()   # beim Zoomen mit zwei Fingern nicht zugleich schwenken oder klicken
 		return
@@ -253,7 +253,7 @@ func _male_vormerk() -> void:
 
 
 func _setze_stick(p: Vector2) -> void:
-	var d := (p - STICK) / STICK_R
+	var d := (p - _stick()) / STICK_R
 	if d.length() > 1.0:
 		d = d.normalized()
 	_stick_aus = d if d.length() > 0.2 else Vector2.ZERO
@@ -283,13 +283,13 @@ func _male_brakk() -> void:
 	if not _brakk_an():
 		return
 	var c := _brakk
-	c.draw_circle(STICK, STICK_R, Color(0.03, 0.05, 0.08, 0.45))
-	c.draw_arc(STICK, STICK_R, 0.0, TAU, 48, Color("7fe0ff"), 3.0)
-	c.draw_circle(STICK + _stick_aus * STICK_R * 0.7, 34.0, Color(0.5, 0.88, 1.0, 0.8))
+	c.draw_circle(_stick(), STICK_R, Color(0.03, 0.05, 0.08, 0.45))
+	c.draw_arc(_stick(), STICK_R, 0.0, TAU, 48, Color("7fe0ff"), 3.0)
+	c.draw_circle(_stick() + _stick_aus * STICK_R * 0.7, 34.0, Color(0.5, 0.88, 1.0, 0.8))
 	var schrift := ThemeDB.fallback_font
-	c.draw_string(schrift, STICK + Vector2(-STICK_R, -STICK_R - 14), "Brakk", HORIZONTAL_ALIGNMENT_CENTER, STICK_R * 2.0, 22, Color("ffe9a8"))   # sprache: fest
+	c.draw_string(schrift, _stick() + Vector2(-STICK_R, -STICK_R - 14), "Brakk", HORIZONTAL_ALIGNMENT_CENTER, STICK_R * 2.0, 22, Color("ffe9a8"))   # sprache: fest
 	for k: Array in KNOEPFE:
-		var m: Vector2 = k[2]
+		var m: Vector2 = k[2] + Bildflaeche.ueberstand()   # Knöpfe an der Ecke unten rechts
 		# Klonmaschine lädt noch – Knopf grau, darunter der Rest
 		var rest: String = spiel.kommandant.klon_anzeige() if k[0] == "R" and spiel.kommandant != null else ""
 		c.draw_circle(m, KNOPF_R, Color(0.03, 0.05, 0.08, 0.6))
@@ -362,3 +362,8 @@ func _vollbild_hinweis() -> void:
 	if eigenstaendig:
 		return
 	spiel.melde(tr("Vollbild am iPhone: im Browser auf „Teilen“ → „Zum Home-Bildschirm“, dann von dort starten."), 9.0)
+
+
+## Stick an der unteren Kante (aspect expand).
+func _stick() -> Vector2:
+	return STICK + Vector2(0.0, Bildflaeche.ueberstand().y)

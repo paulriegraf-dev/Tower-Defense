@@ -102,8 +102,8 @@ msgstr "Upgradable MG Nest"
 msgid "Elite-Truppen auf Stufe 4"
 msgstr "Elite troops at Tier 4"
 
-msgid "Nur 1 Truppe je Fabrik"
-msgstr "Only 1 troop per factory"
+msgid "Nur 1 Truppe je Fabrik (Ausbau: 2)"
+msgstr "Only 1 troop per factory (upgrade: 2)"
 
 msgid "Türme: nur Funk und Heil (Stufe 3)"
 msgstr "Towers: only Radio and Heal (T3)"
@@ -138,8 +138,8 @@ msgstr "Troops survive the round and wait at the HQ. If one falls, the factory r
 msgid "Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno."
 msgstr "Elite only with a named troop: +50% HP, +40% damage, outside Bulwark / Phantom Gunner / Inferno."
 
-msgid "Auch eine spezialisierte Fabrik hält nur 1 Truppe."
-msgstr "Even a specialized factory holds only 1 troop."
+msgid "Eine Fabrik hält 1 Truppe, mit dem Ausbau „+1 Truppe“ 2."
+msgstr "A factory holds 1 troop, 2 with the \"+1 Troop\" upgrade."
 
 msgid "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens."
 msgstr "The Fortune Hunter: briefcases, gold and deals that go well. Mostly."
@@ -396,8 +396,8 @@ msgstr "Build {0} walls, {1} posts and 2 towers in one build phase."
 msgid "Kahlschlag"
 msgstr "Clear-Cut"
 
-msgid "Reiß 2 Fabriken und {0} Erdwälle ab und verlier trotzdem kein Leben."
-msgstr "Demolish 2 factories and {0} walls and still lose no lives."
+msgid "Reiß {0} Fabriken und {1} Erdwälle ab und verlier trotzdem kein Leben."
+msgstr "Demolish {0} factories and {1} walls and still lose no lives."
 
 msgid "Neuordnung"
 msgstr "Restructuring"
@@ -423,8 +423,8 @@ msgstr "Your {typ} troops defeat {0} enemies."
 msgid "Volle Besatzung"
 msgstr "Full Crew"
 
-msgid "Starte die Welle mit {0} besetzten Stellungen."
-msgstr "Start the wave with {0} manned posts."
+msgid "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt."
+msgstr "{frist} s after the wave starts, {0} posts are manned."
 
 msgid "Standhaft"
 msgstr "Steadfast"
@@ -468,20 +468,20 @@ msgstr "Surround a factory with walls (all 8 tiles around it)."
 msgid "Monokultur"
 msgstr "Monoculture"
 
-msgid "Mindestens 3 Fabriken – und alle bauen dieselbe Truppe."
-msgstr "At least 3 factories, all building the same troop."
+msgid "Mindestens 3 Fabriken – und alle bauen dieselbe Truppenart."
+msgstr "At least 3 factories, all building the same troop type."
 
 msgid "Karriereleiter"
 msgstr "Career Ladder"
 
-msgid "Habe Fabriken auf Stufe 1, 2 und 3 – je mindestens eine."
-msgstr "Have factories at Tier 1, 2 and 3, at least one each."
+msgid "Habe je mindestens eine Fabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
+msgstr "Have at least one factory each at Tier 1, 2 and 3 (tier as shown at the top of the factory menu, any troop type)."
 
 msgid "Gleichschritt"
 msgstr "Lockstep"
 
-msgid "Mindestens 3 Fabriken, alle auf derselben Stufe (ab Stufe 2)."
-msgstr "At least 3 factories, all at the same tier (Tier 2 or higher)."
+msgid "Mindestens 3 Fabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
+msgstr "At least 3 factories, all at the same tier, and that tier is at least Tier 2 (tier as shown at the top of the factory menu, any troop type)."
 
 msgid "Unterschrift"
 msgstr "Signature"
@@ -550,8 +550,8 @@ msgid_plural "%d Aufträge"
 msgstr[0] "%d Contract"
 msgstr[1] "%d Contracts"
 
-msgid "Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden."
-msgstr "1 to 4 contracts at once per build phase, each pays on its own. The pay is a share of the round bonus and grows with the rounds."
+msgid "Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich und gilt nur für seine Runde. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden. Zusammengesetzte Aufträge zeigen jedes Teilziel einzeln in der Liste oben links."
+msgstr "1 to 4 contracts at once per build phase, each pays on its own and only counts for its round. The pay is a share of the round bonus and grows with the rounds. Combined contracts show each sub-goal on its own in the list at the top left."
 
 msgid "%s (Pflicht)"
 msgstr "%s (must-do)"
@@ -724,8 +724,8 @@ msgstr "No receipt: 10% of every build cost comes straight back in cash."
 msgid "Großbaustelle"
 msgstr "Building Boom"
 
-msgid "Jede Bauphase 3 Gratis-Erdwälle mehr."
-msgstr "3 more free walls every build phase."
+msgid "Jede Bauphase 3 Gratis-Erdwälle mehr und ein Auftrag mehr zur Wahl."
+msgstr "3 more free walls every build phase and one more contract to pick."
 
 msgid "Mischmeister"
 msgstr "Shuffle Master"
@@ -736,8 +736,8 @@ msgstr "Reshuffle free once per build phase, and reshuffled cards are rare more 
 msgid "Trinkgeld"
 msgstr "Tip Jar"
 
-msgid "Kleingeld ist doppelt so viel wert, Paul greift es von weiter weg."
-msgstr "Loose change is worth double, Paul grabs it from farther away."
+msgid "Aufträge zahlen 20 % mehr. Kleingeld ist doppelt so viel wert, Paul greift es von weiter weg."
+msgstr "Contracts pay 20 % more. Loose change is worth double, Paul grabs it from farther away."
 
 msgid "Kofferträger"
 msgstr "Bellhop"
@@ -748,8 +748,8 @@ msgstr "Briefcase Toss: 30% bigger coin shower and 2 more coins."
 msgid "Steuertrick"
 msgstr "Tax Dodge"
 
-msgid "Plünderung nur halb so stark – und die Hälfte davon gibt es am Rundenende zurück."
-msgstr "Looting only half as strong, and half of it comes back at round end."
+msgid "Du siehst im Koffer, was das nächste Mischen bringt. Plünderung nur halb so stark, die Hälfte davon kommt am Rundenende zurück."
+msgstr "The briefcase shows what the next reshuffle brings. Looting only half as strong, half of it comes back at round end."
 
 msgid "Lebensversicherung"
 msgstr "Life Insurance"
@@ -908,14 +908,14 @@ msgstr "Tier %s: rare cards even more often."
 msgid "Stufe %s: %d %% jedes Baupreises zurück."
 msgstr "Tier %s: %d%% of every build cost back."
 
-msgid "Stufe %s: %d Gratis-Erdwälle je Bauphase."
-msgstr "Tier %s: %d free walls per build phase."
+msgid "Stufe %s: %d Gratis-Erdwälle je Bauphase, ein Auftrag mehr zur Wahl."
+msgstr "Tier %s: %d free walls per build phase, one more contract to pick."
 
 msgid "Stufe %s: gratis mischen, neu Gemischtes noch öfter selten."
 msgstr "Tier %s: free reshuffle, reshuffled cards rare even more often."
 
-msgid "Stufe %s: Kleingeld bleibt doppelt, greift weiter."
-msgstr "Tier %s: loose change stays double, longer reach."
+msgid "Stufe %s: Aufträge zahlen +%d %%, Kleingeld doppelt."
+msgstr "Tier %s: contracts pay +%d%%, loose change double."
 
 msgid "Stufe %s: Münzregen +%d %%, %d Münzen mehr."
 msgstr "Tier %s: coin shower +%d%%, %d more coins."
@@ -1057,14 +1057,11 @@ msgstr "Demolished: half the price back."
 msgid "PAULS KOFFER"
 msgstr "PAUL'S BRIEFCASE"
 
-msgid "Nimm %d Auftrag – Reichtum lockt seltene Aufträge."
-msgstr "Take %d contract: wealth lures rare contracts."
+msgid "Nimm %d Auftrag – er gilt nur für diese Runde. Reichtum lockt seltene."
+msgstr "Take %d contract: this round only. Wealth lures rare ones."
 
-msgid "Nimm %d Aufträge – Reichtum lockt seltene Aufträge."
-msgstr "Take %d contracts: wealth lures rare contracts."
-
-msgid "Später  [K]"
-msgstr "Later  [K]"
+msgid "Nimm %d Aufträge – sie gelten nur für diese Runde. Reichtum lockt seltene."
+msgstr "Take %d contracts: this round only. Wealth lures rare ones."
 
 msgid "ANGENOMMEN"
 msgstr "ACCEPTED"
@@ -1093,8 +1090,8 @@ msgstr "PROMOTION"
 msgid "BEFÖRDERT"
 msgstr "PROMOTED"
 
-msgid "Kombi %s: %s"
-msgstr "Combo %s: %s"
+msgid "✓ Kombi %s: %s"
+msgstr "✓ Combo %s: %s"
 
 msgid "Glitzer-Staub verteilen (%d)"
 msgstr "Spread glitter dust (%d)"
@@ -1125,12 +1122,6 @@ msgstr "Debt: %d, due after Round %d, or you lose %d lives."
 
 msgid "Jetzt tilgen"
 msgstr "Repay Now"
-
-msgid "Im Schwein: %d"
-msgstr "In the pig: %d"
-
-msgid "Zins hier: +%d %% je Runde (hinten %d %%, an der Front %d %%)"
-msgstr "Interest here: +%d%% per round (back %d%%, front %d%%)"
 
 msgid "Viertel einzahlen"
 msgstr "Deposit Quarter"
@@ -1178,8 +1169,8 @@ msgstr "Paul's buildings · click to pick, then place"
 msgid "Ein Erdwall glitzert: was darauf steht, macht +%d %% Schaden."
 msgstr "A wall glitters: whatever stands on it does +%d%% damage."
 
-msgid "Bau-Stufe %d von 3 – steigt mit Pauls Titel"
-msgstr "Building tier %d of 3, rises with Paul's title"
+msgid "Bau-Stufe %d von 3 – Klick auf den Bau: ausbauen"
+msgstr "Building tier %d of 3. Click the building to upgrade it"
 
 msgid "Glitzer-Staub"
 msgstr "Glitter Dust"
@@ -1234,3 +1225,186 @@ msgstr "last round: %d seized, +%d bounty"
 
 msgid "Pauls Bauten: Stufe %d"
 msgstr "Paul's Buildings: Level %d"
+
+msgid "%s gebaut %s"
+msgstr "%s built %s"
+
+msgid "%s abgerissen %s"
+msgstr "%s torn down %s"
+
+msgid "%s besiegen %s"
+msgstr "%s defeat %s"
+
+msgid "Panzerungen"
+msgstr "Armor plates"
+
+msgid "kein Leben verloren"
+msgstr "no life lost"
+
+msgid "höchstens %d Leben verloren"
+msgstr "at most %d lives lost"
+
+msgid "kein Checkpoint fällt"
+msgstr "no checkpoint falls"
+
+msgid "beide Checkpoints gehören dir"
+msgstr "both checkpoints are yours"
+
+msgid "Budget beim Wellenstart höchstens %d"
+msgstr "budget at wave start at most %d"
+
+msgid "Budget beim Wellenstart mindestens %d"
+msgstr "budget at wave start at least %d"
+
+msgid "nichts ausgegeben"
+msgstr "nothing spent"
+
+msgid "ausgegeben %s"
+msgstr "spent %s"
+
+msgid "Stellungen besetzt %s"
+msgstr "posts manned %s"
+
+msgid "Ausbaustufen %s"
+msgstr "upgrade tiers %s"
+
+msgid "Erdwälle"
+msgstr "Walls"
+
+msgid "Im Schwein: %d  →  nächste Runde: +%d Gold"
+msgstr "In the pig: %d  →  next round: +%d gold"
+
+msgid "eingemauert: %d %% (kein Gegner kommt heran)"
+msgstr "walled in: %d%% (no enemy gets close)"
+
+msgid "Zins %d–%d %% je Runde, hier %d %%"
+msgstr "Interest %d–%d%% per round, here %d%%"
+
+msgid "Ausbau (%d)"
+msgstr "Upgrade (%d)"
+
+msgid "Ausgebaut: %s (Stufe %d)."
+msgstr "Upgraded: %s (tier %d)."
+
+msgid "Abrisskommando"
+msgstr "Demolition Squad"
+
+msgid "Reiß {0} Erdwälle ab."
+msgstr "Tear down {0} walls."
+
+msgid "Werksabriss"
+msgstr "Plant Demolition"
+
+msgid "Reiß eine Fabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü)."
+msgstr "Tear down a factory of at least Tier 3 (tier as shown at the top of the factory menu)."
+
+msgid "Rückbau"
+msgstr "Dismantling"
+
+msgid "Reiß {0} Stellungen ab."
+msgstr "Tear down {0} posts."
+
+msgid "Dividende +%d (%d Aufträge)"
+msgstr "Dividend +%d (%d contracts)"
+
+msgid "Provision"
+msgstr "Commission"
+
+msgid "Jeder erfüllte Auftrag hebt den Lohn aller folgenden um 5 % – bis einer verfehlt wird."
+msgstr "Each completed contract raises the pay of all later ones by 5 %, until one fails."
+
+msgid "Dividende"
+msgstr "Dividend"
+
+msgid "Am Rundenende +2 % deines Budgets je Auftrag, den du in der Runde erfüllt hast."
+msgstr "At round end +2 % of your budget per contract completed this round."
+
+msgid "Abrissprofi"
+msgstr "Demolition Pro"
+
+msgid "Abriss erstattet 10 Prozentpunkte mehr."
+msgstr "Demolition refunds 10 percentage points more."
+
+msgid "Vorkasse"
+msgstr "Prepayment"
+
+msgid "Beim Annehmen gibt es 20 % des Lohns sofort, den Rest bei Erfolg."
+msgstr "Taking a contract pays 20 % of its reward at once, the rest on success."
+
+msgid "Kugelschreiber"
+msgstr "Ballpoint Pen"
+
+msgid "Aktienmappe"
+msgstr "Stock Portfolio"
+
+msgid "Bauhelm"
+msgstr "Hard Hat"
+
+msgid "Geldklammer"
+msgstr "Money Clip"
+
+msgid "%s-Aufträge"
+msgstr "%s contracts"
+
+msgid "Bauplan-Rucksack: die Bauphase ist erstattet (+%d)."
+msgstr "Blueprint Backpack: the build phase is refunded (+%d)."
+
+msgid "Stufe %s: %d Gratis-Erdwälle, ein Auftrag mehr, und der erste erfüllte Bau-Auftrag der Runde erstattet alle Ausgaben der Bauphase."
+msgstr "Tier %s: %d free walls, one more contract, and the first completed build contract of the round refunds all build phase spending."
+
+msgid "Stufe %s: Aufträge +40 %%, und jeder Lohn verzinst sich sofort mit deinem Zinssatz."
+msgstr "Tier %s: contracts +40%%, and every reward earns your interest rate at once."
+
+msgid "Stufe %s: Beim Neu mischen wählst du die Seltenheit der Akten."
+msgstr "Tier %s: when reshuffling you pick the files' rarity."
+
+msgid "Stufe %s: +%d %% je Auftrag der Serie; ein verfehlter halbiert die Serie nur."
+msgstr "Tier %s: +%d%% per contract in the streak; a failed one only halves the streak."
+
+msgid "Stufe %s: +%d %% je Auftrag der Serie."
+msgstr "Tier %s: +%d%% per contract in the streak."
+
+msgid "Stufe %s: +%d %% des Budgets je erfülltem Auftrag."
+msgstr "Tier %s: +%d%% of the budget per completed contract."
+
+msgid "Stufe %s: Abriss erstattet alles, und jeder Abriss zählt für Aufträge doppelt."
+msgstr "Tier %s: demolition refunds everything, and every demolition counts double for contracts."
+
+msgid "Stufe %s: Abriss erstattet +%d Prozentpunkte."
+msgstr "Tier %s: demolition refunds +%d percentage points."
+
+msgid "Stufe %s: %d %% Vorschuss, und er wird vom Lohn nicht abgezogen."
+msgstr "Tier %s: %d%% advance, and it is not deducted from the reward."
+
+msgid "Stufe %s: %d %% des Lohns als Vorschuss."
+msgstr "Tier %s: %d%% of the reward as an advance."
+
+msgid "Kette verlängert: ein Glied mehr (×%s, wenn alle klappen)."
+msgstr "Chain extended: one more link (×%s if all succeed)."
+
+msgid "Kombi %s mit %s: %s"
+msgstr "Combo %s with %s: %s"
+
+msgid "Kette verlängern: Neu mischen gibt ein Glied mehr – oder die Kette abschließen."
+msgstr "Extend the chain: reshuffling adds a link. Or close the chain."
+
+msgid "Kette abschließen"
+msgstr "Close chain"
+
+msgid "Sonnenbrille – danach: %s"
+msgstr "Sunglasses, next: %s"
+
+msgid "Kombi: %s"
+msgstr "Combo: %s"
+
+msgid "Fabriken ab Stufe 3"
+msgstr "Factories of Tier 3+"
+
+msgid "Ab Runde %d wachsen die Ziele doppelt so schnell und der Lohn um %d %% je Runde; dann kommen auch große Abriss-Aufträge."
+msgstr "From round %d targets grow twice as fast and rewards by %d%% per round; big demolition contracts appear too."
+
+msgid "Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette beliebig oft (ab 5 Gliedern +1 je Glied)."
+msgstr "Rewards pay out the moment a contract is completed. With Parlay and Shuffle Master, reshuffling extends the chain as often as you like (from 5 links +1 per link)."
+
+msgid "Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."
+msgstr "Promotions come at round start, before the briefcase. Combos show when hovering an item and as a line above the outfit bar."

@@ -3,15 +3,17 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/paultest_ego.gd
 ##
-## Kit lädt mit Third-Person-Sicht, Münzwurf trifft und zählt Jetons (auch für Kills), QQQ Goldregen, XXX Glücksbombe,
-## VVV Bannkreis wirken, Mischkombination mit halber Kraft, Blink setzt eine Silhouette (8 s), Dash markiert,
-## erzwungener Jackpot (Startwert) wirkt den Zauber erneut (Stufe 5 ×2, Stufe 7 ×4), Münzsprung reicht auf die
-## Wallkrone, Goldene Munition, Heldwechsel räumt auf.
+## Kit lädt mit Third-Person-Sicht, Münzwurf trifft und zählt Jetons (auch für Kills), QQQ Goldregen, XX Glücksbombe
+## (im Bogen), VV Bannkreis wirken, R leert die Slots, getrennte Abklingzeiten je Größe, Blink setzt eine Silhouette
+## (8 s), Dash markiert, Spielautomat (drei Zauber halten die Walzen an, Gratiszauber, Paulslot), Münzsprung reicht
+## auf die Wallkrone, Goldene Munition, Heldwechsel räumt auf.
 ## Silhouette und Mischzauber: Relais versetzt den Zielpunkt, Echo wirkt mit 60 %, das Band trifft einen Gegner auf der
-## Linie, Falschgeld zieht die Zielwahl auf sich und platzt, Zaubertrick tauscht und hinterlässt ein Erdbeben,
-## Multicast ×3 wirkt an der Silhouette, Kleiner Gewinn, Schmiergeld hält fest, Inflation springt über die Silhouette.
-## Einsatz gewonnen und verloren, Spiegelkabinett (drei Silhouetten, räumt auf), QVX-Minizauber, Ringregen je Ring
-## einmal, Kontakt: Dash stößt die Bombe an, Blink kopiert sie; Siegbild mit Lieblings-Kombos und Titel.
+## Linie, Falschgeld erscheint am Ziel, zieht die Zielwahl auf sich und platzt, Zaubertrick tauscht und hinterlässt ein
+## Erdbeben, Schmiergeld hält fest, Inflation springt über die Silhouette, Mitwurf und höchstens drei Silhouetten,
+## Münzfächer, Würfelwurf, Doppelgänger, Geldwirbel, Schnellfeuer. Einsatz gewonnen und verloren, Spiegelkabinett
+## (drei Silhouetten, Standzeit bis zur großen Bereitschaft), Einsatz durch eine Elite, QVX Jackpot mit Ringregen je
+## Ring einmal, Zahltag, Kurssturz, Sturmlauf, Echo-Sturm, Kontakt: Dash stößt die Bombe an, Blink
+## kopiert sie; Siegbild mit Lieblings-Kombos und Titel.
 ## Die Ego-Sicht rechnet in Echtzeit – gewartet wird deshalb nach der Uhr. Am Ende „TEST PAUL OK“ oder die Fehler.
 ## Schreibt wie das Spiel in user:// – mit eigenem APPDATA starten.
 
@@ -169,7 +171,7 @@ func _zaubere(elemente: String) -> void:
 	kit.zauber.slots.clear()
 	for e in elemente:
 		tippe(e)
-	kit.zauber.abkling = 0.0
+	kit.zauber._ab.fill(0.0)
 	_r_zaubern()
 
 
@@ -198,6 +200,7 @@ func _ablauf() -> void:
 			_stelle()
 			g = _gegner_vor(3.0)
 			kit.jetons = 0
+			merk["leben0"] = spiel.leben
 			taste("links", true)
 			weiter()
 		1:
@@ -209,7 +212,8 @@ func _ablauf() -> void:
 				pruefe(kit._treffer_n >= int(soll * 0.6), "Münzwurf trifft: %d Treffer in 2 s (Takt ≈ %.1f)" % [kit._treffer_n, soll])
 				pruefe(quelle("muenze") > 0.0, "Schaden „muenze“ %.0f" % quelle("muenze"))
 				var aus_treffern := kit._treffer_n / int(Werte.PAUL_EGO["jetons"]["treffer_je"])   # dazu je Kill der laufenden Welle 2
-				pruefe(kit.jetons >= aus_treffern and (kit.jetons - aus_treffern) % int(Werte.PAUL_EGO["jetons"]["kill"]) == 0, "Jetons je 3 Treffer: %d bei %d Treffern" % [kit.jetons, kit._treffer_n])
+				var basis_traf: bool = spiel.leben < int(merk.get("leben0", spiel.leben))   # Lebensverlust der Basis kostet Jetons
+				pruefe(basis_traf or (kit.jetons >= aus_treffern and (kit.jetons - aus_treffern) % int(Werte.PAUL_EGO["jetons"]["kill"]) == 0), "Jetons je 3 Treffer: %d bei %d Treffern (Verlust %d, Leben %d)" % [kit.jetons, kit._treffer_n, kit._verlust_n, spiel.leben])
 				var vorher := kit.jetons
 				var opfer := _gegner_vor(5.0)
 				opfer.max_leben = 10.0
@@ -236,22 +240,24 @@ func _ablauf() -> void:
 				g.position = ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 0.0)
 				weiter()
 		3:
-			# XXX Glücksbombe rollt zum Gegner
+			# XX Glücksbombe fliegt im Bogen zum Gegner
 			_ziele(g)
 			if bilder == 3:
-				_zaubere("XXX")
+				_keine_silhouette()   # eine Silhouette eines Gratiszaubers würde die Bombe als Relais weiterwerfen
+				_zaubere("XX")
+				pruefe(kit.zauber._spell == "gluecksbombe" and kit.zauber.slots.is_empty(), "XX: Glücksbombe, Slots danach leer")
 			if bilder > 3 and (sek() >= 8.0 or (sek() >= 1.0 and not kit.zauber.zaubert() and kit.zauber.bomben.is_empty() and quelle("gluecksbombe") > 0.0)):
 				pruefe(kit.zauber.bomben.is_empty(), "Glücksbombe ist explodiert (%.1f s)" % sek())
 				pruefe(quelle("gluecksbombe") > 0.0, "Schaden „gluecksbombe“ %.0f" % quelle("gluecksbombe"))
 				weiter()
 		4:
-			# VVV Bannkreis bremst und markiert
+			# VV Bannkreis bremst und markiert
 			_ziele_boden(g.position)
 			if bilder == 3:
 				g.gefroren = 0.0
 				g.frost_tempo = 1.0
 				g.markiert = 0.0
-				_zaubere("VVV")
+				_zaubere("VV")
 			if bilder > 3 and sek() >= 1.2:
 				pruefe(not kit.zauber.kreise.is_empty(), "Bannkreis liegt")
 				pruefe(g.gefroren > 0.0 and g.frost_tempo <= 0.61, "Bannkreis bremst um 40 %% (tempo %.2f)" % g.frost_tempo)
@@ -261,8 +267,13 @@ func _ablauf() -> void:
 			# Reihenfolge egal: XQV ist QVX (Jackpot)
 			if bilder == 3:
 				_zaubere("XQV")
-				pruefe(kit.zauber.kombi() == "QVX" and not kit.zauber._halb and kit.zauber._spell == "jackpot", "XQV sortiert zu QVX → Jackpot (%s)" % kit.zauber._spell)
-				pruefe(kit.zauber.slots.size() == 3, "Slots bleiben nach dem Zaubern")
+				pruefe(kit.zauber.letzte_kombi == "QVX" and not kit.zauber._halb and kit.zauber._spell == "jackpot", "XQV sortiert zu QVX → Jackpot (%s)" % kit.zauber._spell)
+				pruefe(kit.zauber.slots.is_empty(), "Slots nach dem Zaubern leer")
+				pruefe(float(kit.zauber.abkling_von(3)[0]) > 0.0 and float(kit.zauber.abkling_von(1)[0]) <= 0.0 and float(kit.zauber.abkling_von(2)[0]) <= 0.0, "nur die große Abklingzeit läuft")
+				tippe("Q")
+				tippe("Q")
+				pruefe(kit.zauber.warum_nicht() == "", "mittlerer Zauber bereit, obwohl der große abklingt")
+				kit.zauber.slots.clear()
 			if bilder > 3 and sek() >= 1.2:
 				weiter()
 		6:
@@ -272,16 +283,19 @@ func _ablauf() -> void:
 				g.position = ego._fuss2d() + Vector2(0.0, 2.0 * Werte.ZELLE)   # aus dem Weg
 				merk["von"] = ego._fuss2d()
 				kit._blink_rest = 0.0
+				kit._dash = -1.0   # ein noch laufender Dash sperrt den Blink
 				tippe("shift")
 				var weg := ego._fuss2d().distance_to(merk["von"]) / Werte.ZELLE
-				pruefe(weg > 2.5 and weg < 3.2, "Blink %.2f Felder" % weg)
+				pruefe(weg > 2.5 and weg < 3.2, "Blink %.2f Felder (rest %.2f, dash %.2f, klettern %.2f, gefallen %s, ab %s)" % [weg, kit._blink_rest, kit._dash, ego._klettern, str(spiel.kommandant.gefallen), str(kit.f().stufe)])
 				var sil := kit.haupt()
+				merk["sil"] = sil
 				pruefe(sil != null and sil.sichtbar() and absf(sil.rest_sek - 8.0) < 0.1, "Silhouette steht (8 s)")
 				pruefe(sil != null and sil.fuss2d.distance_to(merk["von"]) < 1.0, "Silhouette an der Startstelle")
 				pruefe(ego.brakk.unverwundbar > 0.0, "Blink kurz unverwundbar")
 				pruefe(int(kit.f().zaehler.get("blink", 0)) == 1, "Blink gezählt")
 			if bilder > 3 and sek() >= 8.3:
-				pruefe(kit.haupt() == null and kit.silhouetten.is_empty(), "Silhouette nach 8 s weg")
+				var alt: Variant = merk.get("sil")   # ein Gratiszauber des Automaten darf inzwischen eine neue gesetzt haben
+				pruefe(alt == null or not is_instance_valid(alt) or not kit.silhouetten.has(alt), "Silhouette nach 8 s weg")
 				weiter()
 		7:
 			# Dash voll geladen durch einen Gegner
@@ -304,31 +318,43 @@ func _ablauf() -> void:
 				pruefe(kit._dash_rest > 0.0, "Dash Abklingzeit läuft")
 				weiter()
 		8:
-			# erzwungener Jackpot – Stufe 5: Zauber noch einmal
+			# Spielautomat: drei Zauber halten die Walzen an (jede zeigt gerade Q) – Gratis-Goldregen und Paulslot
 			_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
-			if bilder == 3:
-				ego.brakk.fortschritt.stufe = 5
-				merk["seed"] = _jackpot_saat()
-				pruefe(int(merk["seed"]) >= 0, "Startwert für einen Jackpot gefunden (%d)" % int(merk["seed"]))
-				kit.zauber.rng.seed = int(merk["seed"])
-				merk["gewirkt"] = kit.zauber.gewirkt_zahl
-				merk["jp"] = int(kit.f().zaehler.get("jackpots", 0))
-				kit.jetons = 30
-				_zaubere("QQQ")
-				pruefe(kit.zauber.jackpot, "Walzen: Jackpot")
-			if bilder > 3 and sek() >= 2.0:
-				pruefe(kit.zauber.gewirkt_zahl - int(merk["gewirkt"]) == 2, "Jackpot auf Stufe 5: Zauber 2× (%d)" % (kit.zauber.gewirkt_zahl - int(merk["gewirkt"])))
-				pruefe(int(kit.f().zaehler.get("jackpots", 0)) == int(merk["jp"]) + 1, "Jackpot gezählt")
-				weiter()
-		9:
-			# Jackpot ab Stufe 7 (Multicast ×4)
+			var au := kit.zauber.automat
 			if bilder == 3:
 				ego.brakk.fortschritt.stufe = 10
-				kit.zauber.rng.seed = int(merk["seed"])
+				kit.zauber.beenden()
+				kit.zauber.weiter(0.0)
+				pruefe(is_equal_approx(au.tempo, 1.0 / float(Werte.PAUL_EGO["zauber"]["walzen_takt"])), "Walzen: ein Symbol je %.1f s" % float(Werte.PAUL_EGO["zauber"]["walzen_takt"]))
+				pruefe(au.dreht() == 0 and au.stand.is_empty(), "Walze 1 dreht")
+				merk["gratis"] = kit.zauber.gratis_zahl
+				merk["jp"] = zaehler("jackpots")
+				merk["n"] = 0
+			if bilder > 3 and int(merk["n"]) < 3 and not kit.zauber.zaubert():
+				var i := int(merk["n"])
+				au._pos[i] = float(PaulAutomat.STREIFEN[i].find("Q"))   # die Walze zeigt gerade Q
 				merk["gewirkt"] = kit.zauber.gewirkt_zahl
-				_zaubere("QQQ")
-			if bilder > 3 and sek() >= 3.0:
-				pruefe(kit.zauber.gewirkt_zahl - int(merk["gewirkt"]) == 4, "Jackpot mit Multicast ×4 (%d)" % (kit.zauber.gewirkt_zahl - int(merk["gewirkt"])))
+				_zaubere("Q")
+				merk["n"] = i + 1
+				merk["t_n"] = sek()
+				pruefe(au.stand.size() == i + 1 and au.stand[i] == "Q", "Zauber %d hält Walze %d auf Q (%s)" % [i + 1, i + 1, str(au.stand)])
+				if i < 2:
+					pruefe(au.dreht() == i + 1, "dann dreht Walze %d" % (i + 2))
+			if int(merk.get("n", 0)) == 3 and not merk.has("los") and sek() >= float(merk["t_n"]) + 1.5:
+				merk["los"] = true
+				pruefe(kit.zauber.gratis_zahl == int(merk["gratis"]) + 1, "drei Walzen: Gratiszauber")
+				pruefe(kit.zauber.gewirkt_zahl - int(merk["gewirkt"]) >= 2, "Gratis-Goldregen gewirkt (%d)" % (kit.zauber.gewirkt_zahl - int(merk["gewirkt"])))
+				pruefe(kit.zauber.paulslot and zaehler("jackpots") == int(merk["jp"]) + 1, "drei gleiche: Paulslot an, gezählt")
+				merk["ps"] = kit.zauber.paulslot_zahl
+				weiter()
+		9:
+			# Paulslot zaubert alle 4 s auf den nächsten Gegner; Wellenende beendet ihn
+			g.position = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0)
+			if bilder > 3 and sek() >= float(Werte.PAUL_EGO["zauber"]["paulslot_takt"]) + 0.6:
+				pruefe(kit.zauber.paulslot_zahl > int(merk["ps"]), "Paulslot zaubert von selbst (%d)" % (kit.zauber.paulslot_zahl - int(merk["ps"])))
+				kit.zauber.runde_ende()
+				pruefe(not kit.zauber.paulslot, "Wellenende: Paulslot aus")
+				kit.zauber.beenden()
 				springe(20)
 		20:
 			# Relais: Bannkreis auf die Silhouette springt 4 Felder weiter, kein Echo auf ihr selbst
@@ -347,7 +373,7 @@ func _ablauf() -> void:
 					if is_instance_valid(k["knoten"]):
 						(k["knoten"] as Node).queue_free()
 				kit.zauber.kreise.clear()
-				_zaubere("VVV")
+				_zaubere("VV")
 			if merk.has("los") and sek() >= float(merk["t_los"]) + 1.0:
 				var sil: PaulSilhouette = merk["sil"]
 				var weit := -1.0
@@ -407,13 +433,14 @@ func _ablauf() -> void:
 				g.position = ego._fuss2d() + Vector2(0.0, 2.0 * Werte.ZELLE)
 				kit.jetons = 0
 				_ziele_boden(ego._fuss2d() + Vector2(4.0 * Werte.ZELLE, 0.0))
-				_zaubere("QQX")
-				pruefe(kit.zauber._spell == "falschgeld" and kit.zauber.zaubert() and kit.jetons == 0, "QQX Falschgeld ohne Jetons wirkbar (%d)" % kit.jetons)
+				merk["fg_ziel"] = kit.ziel_boden(9.0)
+				_zaubere("QV")
+				pruefe(kit.zauber._spell == "falschgeld" and kit.zauber.zaubert() and kit.jetons == 0, "QV Falschgeld ohne Jetons wirkbar (%d)" % kit.jetons)
 			if bilder > 3 and not merk.has("los") and not PaulKoeder.alle.is_empty():
 				merk["los"] = true
 				var k: PaulKoeder = PaulKoeder.alle[0]
-				var weg := k.position.distance_to(ego._fuss2d()) / Werte.ZELLE
-				pruefe(weg > 3.0, "Falschgeld rollt %.1f Felder und bleibt liegen" % weg)
+				var weg := k.position.distance_to(merk["fg_ziel"]) / Werte.ZELLE
+				pruefe(weg < 0.3, "Falschgeld erscheint am Ziel (%.2f Felder daneben)" % weg)
 				pruefe(spiel.naechste_bodeneinheit(k.position + Vector2(Werte.ZELLE, 0.0), 2.0 * Werte.ZELLE) == k, "Nahkämpfer wählen den Münzhaufen")
 				pruefe(spiel.fernziel(k.position + Vector2(3.0 * Werte.ZELLE, 0.0), 4.0 * Werte.ZELLE, 1) == k, "Fernkämpfer schießen auf den Münzhaufen")
 				pruefe(spiel.naechste_bodeneinheit(ego._fuss2d(), 0.5 * Werte.ZELLE) != k, "außer Reichweite bleibt die Zielwahl")
@@ -438,7 +465,7 @@ func _ablauf() -> void:
 				_ziele_boden((merk["sil"] as PaulSilhouette).fuss2d)
 			if bilder == 6:
 				kit.jetons = 5
-				_zaubere("QQX")
+				_zaubere("QV")
 			if bilder > 6 and sek() >= 1.0:
 				var sil: PaulSilhouette = merk["sil"]
 				pruefe(PaulKoeder.alle.size() == 1 and (PaulKoeder.alle[0] as PaulKoeder).position.distance_to(sil.fuss2d) < 4.0, "Falschgeld auf der Silhouette: sie ist der Köder")
@@ -457,8 +484,7 @@ func _ablauf() -> void:
 				g.position = ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 0.0)
 				merk["eb"] = quelle("erdbeben")
 				merk["tausch"] = zaehler("tausche")
-				kit.zauber.rng.seed = _ohne_jackpot_saat("X")   # ein Jackpot tauschte zurück (Multicast)
-				_zaubere("VXX")
+				_zaubere("VX")
 			if bilder > 3 and sek() >= 1.2:
 				var sil: PaulSilhouette = merk["sil"]
 				pruefe(ego._fuss2d().distance_to(merk["ziel"]) < 6.0, "Zaubertrick: Paul steht, wo die Silhouette stand")
@@ -466,7 +492,7 @@ func _ablauf() -> void:
 				pruefe(sil.rest_sek > 6.0, "Silhouette wieder 8 s (%.1f)" % sil.rest_sek)
 				pruefe(zaehler("tausche") == int(merk["tausch"]) + 1, "Tausch gezählt")
 				pruefe(quelle("erdbeben") > float(merk["eb"]), "Erdbeben trifft den Gegner auf der Strecke")
-				pruefe(kit.zauber.abkling_voll <= float(Werte.PAUL_EGO["zaubertrick"]["abkling"]) + 0.01, "Zaubertrick: 3 s Abklingzeit")
+				pruefe(float(kit.zauber.abkling_von(2)[0]) > 0.0 and float(kit.zauber.abkling_von(3)[0]) <= 0.0, "Zaubertrick: mittlere Abklingzeit")
 				weiter()
 		26:
 			# Schmiergeld: Gegner im Feld greift nicht an und treibt; Inflation springt über die Silhouette
@@ -485,7 +511,7 @@ func _ablauf() -> void:
 				merk["los"] = true
 				pruefe(g.betaeubt > 0.0, "Schmiergeld: Gegner greift nicht an")
 				pruefe(g.position.distance_to(merk["gp"]) > 2.0, "Schmiergeld: Gegner treibt (%.1f px)" % g.position.distance_to(merk["gp"]))
-				pruefe(kit.jetons == 5 or (kit.zauber.klein and kit.jetons == 7), "Schmiergeld kostet keine Jetons (%d)" % kit.jetons)
+				pruefe(kit.jetons == 5, "Schmiergeld kostet keine Jetons (%d)" % kit.jetons)
 				kit.zauber.misch.runde_ende()
 				g.position = ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 0.0)
 				merk["g2"] = _gegner_vor(5.8)
@@ -497,8 +523,8 @@ func _ablauf() -> void:
 				_ziele(g)
 				if sek() >= 1.9:
 					merk["inf_los"] = true
-					_zaubere("QXX")
-			if merk.has("inf_los") and sek() >= 3.0:
+					_zaubere("XXX")
+			if merk.has("inf_los") and sek() >= 3.8:   # die Kette springt sichtbar langsam
 				var g2: Gegner = merk["g2"]
 				pruefe(quelle("inflation") > float(merk["inf"]), "Inflation trifft")
 				pruefe(g2.leben < float(merk["l2"]), "Inflation springt über die Silhouette zum zweiten Gegner")
@@ -506,46 +532,101 @@ func _ablauf() -> void:
 				merk.erase("inf_los")
 				weiter()
 		27:
-			# Multicast ×3 (Stufe 6): Wiederholungen an der Silhouette
-			_ziele_boden(ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, -2.0 * Werte.ZELLE))
+			# Mitwurf: zwei Silhouetten werfen je eine Münze (40 %) mit; höchstens drei Silhouetten
 			if bilder == 3:
 				_stelle()
-				merk["sil"] = _silhouette(4.0)
-				ego.brakk.fortschritt.stufe = 6
-				kit.zauber.rng.seed = int(merk["seed"])
-				kit.zauber.regen.clear()
-				merk["gewirkt"] = kit.zauber.gewirkt_zahl
-				kit.jetons = 10
-				_zaubere("QQQ")
-				merk["j"] = kit.jetons
-			if bilder > 3 and sek() >= 2.1:
-				var sil: PaulSilhouette = merk["sil"]
-				var dort := 0
-				for rg: Dictionary in kit.zauber.regen:
-					if not bool(rg["echo"]) and (rg["p"] as Vector2).distance_to(sil.fuss2d) < 4.0:
-						dort += 1
-				pruefe(kit.zauber.gewirkt_zahl - int(merk["gewirkt"]) == 3, "Multicast ×3 auf Stufe 6 (%d)" % (kit.zauber.gewirkt_zahl - int(merk["gewirkt"])))
-				pruefe(dort == 2, "Wiederholungen wirken an der Silhouette (%d)" % dort)
-				pruefe(kit.jetons >= int(merk["j"]), "Jackpot-Wiederholungen kosten nichts (%d → %d)" % [int(merk["j"]), kit.jetons])
-				ego.brakk.fortschritt.stufe = 10
+				_keine_silhouette()
+				kit.zauber.beenden()
+				for m: Dictionary in kit._muenzen:
+					(m["knoten"] as Node).queue_free()
+				kit._muenzen.clear()
+				g.position = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 1.0 * Werte.ZELLE)
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(1.5 * Werte.ZELLE, 2.0 * Werte.ZELLE), 0.0), 8.0)
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(1.5 * Werte.ZELLE, -2.0 * Werte.ZELLE), 0.0), 8.0)
+				_ziele(g)
+				kit._wirf()
+				var mit := kit._muenzen.filter(func(m: Dictionary) -> bool: return bool(m.get("illusion", false)))
+				pruefe(kit._muenzen.size() == 3 and mit.size() == 2, "Mitwurf: 1 + 2 Münzen (%d)" % kit._muenzen.size())
+				pruefe(not mit.is_empty() and is_equal_approx(float(mit[0]["faktor"]), float(Werte.PAUL_EGO["zauber"]["mitwurf"])), "Mitwurf mit 40 %")
+				var erste: PaulSilhouette = kit.silhouetten[-1]   # die älteste steht hinten
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(0.0, 3.0 * Werte.ZELLE), 0.0), 8.0)
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(0.0, -3.0 * Werte.ZELLE), 0.0), 8.0)
+				var echte := kit.silhouetten.filter(func(x: PaulSilhouette) -> bool: return x.sichtbar())
+				pruefe(echte.size() == 3 and not echte.has(erste), "höchstens drei Silhouetten, die älteste geht (%d)" % echte.size())
+				for m: Dictionary in kit._muenzen:
+					(m["knoten"] as Node).queue_free()
+				kit._muenzen.clear()
+				_keine_silhouette()
 				weiter()
 		28:
-			# Kleiner Gewinn: zwei Walzen zeigen das Element → +2 Jetons, Zauber stärker
+			# Q Münzfächer: sieben Münzen im Kegel
+			_ziele(g)
+			if bilder == 3:
+				merk["mf"] = quelle("muenzfaecher")
+				_zaubere("Q")
+			if bilder > 3 and not merk.has("los") and not kit.zauber.zaubert():
+				merk["los"] = true
+				var faecher := kit._muenzen.filter(func(m: Dictionary) -> bool: return str(m.get("quelle", "")) == "muenzfaecher")
+				pruefe(faecher.size() == int(Werte.PAUL_EGO["muenzfaecher"]["muenzen"]) or quelle("muenzfaecher") > float(merk["mf"]), "Münzfächer: %d Münzen" % faecher.size())
+			if merk.has("los") and sek() >= 1.2:
+				pruefe(quelle("muenzfaecher") > float(merk["mf"]), "Münzfächer trifft")
+				weiter()
+		29:
+			# X Würfelwurf: Linie, die Augenzahl gilt für jeden getroffenen Gegner
+			_ziele(g)
+			if bilder == 3:
+				g.markiert = 0.0
+				g.betaeubt = 0.0
+				g.gefroren = 0.0
+				merk["ww"] = quelle("wuerfelwurf")
+				_zaubere("X")
+			if bilder > 3 and sek() >= 1.2:
+				var auge: int = kit.zauber.klein.letzte_augen
+				pruefe(quelle("wuerfelwurf") > float(merk["ww"]), "Würfelwurf trifft (Augen %d)" % auge)
+				var zustand := {1: g.gefroren > 0.0, 2: g.betaeubt > 0.0, 3: g.markiert > 0.0}
+				pruefe(bool(zustand.get(auge, true)), "Würfel %d: Zustand am Gegner" % auge)
+				springe(50)
+		50:
+			# V Doppelgänger: Silhouette am Ziel
+			var ziel := ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, -1.0 * Werte.ZELLE)
+			_ziele_boden(ziel)
 			if bilder == 3:
 				_keine_silhouette()
-				var saat := _klein_saat()
-				pruefe(saat >= 0, "Startwert für einen Kleinen Gewinn (%d)" % saat)
-				kit.zauber.rng.seed = saat
-				kit.jetons = 10
-				kit.zauber.regen.clear()
-				_zaubere("QQQ")
-				pruefe(kit.zauber.klein and is_equal_approx(kit.zauber._bonus, 1.25), "Walzen: Kleiner Gewinn, Zauber ×1,25")
-				merk["j"] = kit.jetons
-			if bilder > 3 and sek() >= 1.5:
-				pruefe(kit.jetons >= int(merk["j"]) + 2, "Kleiner Gewinn: +2 Jetons (%d → %d)" % [int(merk["j"]), kit.jetons])
+			if bilder == 6:
+				_zaubere("V")
+			if bilder > 6 and sek() >= 0.8:
+				var s := kit.haupt()
+				pruefe(s != null and s.fuss2d.distance_to(kit.platz_bei(ziel)) < 0.6 * Werte.ZELLE, "Doppelgänger: Silhouette am Ziel")
+				_keine_silhouette()
+				weiter()
+		51:
+			# QQ Geldwirbel: lädt 1,2 s, fährt dann, trifft, hebt hoch (betäubt) und schiebt
+			_ziele(g)
+			if bilder == 3:
+				g.betaeubt = 0.0
+				g.position = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0)
+				merk["gp"] = g.position
+				merk["gw"] = quelle("geldwirbel")
+				_zaubere("QQ")
+				pruefe(kit.zauber._spell == "geldwirbel", "QQ: Geldwirbel")
+			if bilder > 3 and sek() >= 0.6 and not merk.has("los"):
+				merk["los"] = true
+				pruefe(quelle("geldwirbel") == float(merk["gw"]), "Geldwirbel trifft nicht während des Ladens")
+			if merk.has("los") and sek() >= 2.4:
+				pruefe(quelle("geldwirbel") > float(merk["gw"]), "Geldwirbel trifft")
+				pruefe(g.position.distance_to(merk["gp"]) > 0.5 * Werte.ZELLE, "Geldwirbel schiebt (%.1f Felder)" % (g.position.distance_to(merk["gp"]) / Werte.ZELLE))
+				weiter()
+		52:
+			# QX Schnellfeuer: Wurftakt halbiert
+			if bilder == 3:
+				merk["takt"] = kit.takt_sek()
+				_zaubere("QX")
+			if bilder > 3 and sek() >= 0.8:
+				pruefe(is_equal_approx(kit.takt_sek(), float(merk["takt"]) / float(Werte.PAUL_EGO["schnellfeuer"]["faktor"])), "Schnellfeuer: Wurftakt ×2")
+				kit.zauber.klein.schnell_rest = 0.0
 				springe(30)
 		30:
-			# Einsatz gewonnen: 4 Gegner sterben im Feld → 12 Jetons zurück und ein Knall
+			# Einsatz gewonnen: 4 von 5 Gegnern im Feld sterben (über die Hälfte des Lebens zerstört) → Jetons und ein Knall
 			_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
 			if bilder == 3:
 				_stelle()
@@ -560,7 +641,7 @@ func _ablauf() -> void:
 				merk["gew"] = zaehler("einsaetze_gewonnen")
 				merk["es"] = quelle("einsatz")
 				_zaubere("VVQ")
-				pruefe(kit.zauber._spell == "einsatz" and (kit.jetons == 10 or (kit.zauber.klein and kit.jetons == 12)), "VVQ Einsatz setzt keine Jetons (%d)" % kit.jetons)
+				pruefe(kit.zauber._spell == "einsatz" and kit.jetons == 10, "VVQ Einsatz setzt keine Jetons (%d)" % kit.jetons)
 			if bilder > 8 and sek() >= 1.2 and not merk.has("los"):
 				merk["los"] = true
 				pruefe(kit.zauber.misch.einsaetze.size() == 1, "Einsatzfeld liegt")
@@ -571,7 +652,8 @@ func _ablauf() -> void:
 						(o as Gegner).nimm_schaden(100.0)
 			if merk.has("los") and sek() >= 1.7:
 				pruefe(zaehler("einsaetze_gewonnen") == int(merk["gew"]) + 1, "Einsatz gewonnen")
-				pruefe(int(Werte.PAUL_EGO["einsatz"]["lohn"]) == 8 and kit.jetons >= 8, "Einsatz gewonnen: +8 Jetons (%d)" % kit.jetons)
+				var lohn := PaulMisch.einsatz_lohn(spiel.welle)
+				pruefe(kit.jetons >= lohn, "Einsatz gewonnen: +%d Jetons (%d)" % [lohn, kit.jetons])
 				pruefe(quelle("einsatz") > float(merk["es"]), "Gewinn-Knall trifft")
 				weiter()
 		31:
@@ -586,18 +668,39 @@ func _ablauf() -> void:
 				pruefe(zaehler("einsaetze_verloren") == int(merk["verl"]) + 1, "Einsatz verloren (%.1f s)" % sek())
 				pruefe(not kit.zauber.misch.stempel.is_empty(), "Stempel VERFEHLT")
 				pruefe(sek() >= float(Werte.PAUL_EGO["einsatz"]["sek"]), "erst nach %s s" % str(Werte.PAUL_EGO["einsatz"]["sek"]))
-				weiter()
+				springe(53)
 			if sek() >= 9.0 and not merk.has("los"):
 				pruefe(false, "Einsatz endet nicht")
 				weiter()
+		53:
+			# Einsatz: fällt eine Elite im Feld, ist er gewonnen – auch wenn kaum Leben zerstört ist
+			_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
+			if bilder == 3:
+				_keine_silhouette()   # sonst steht das Feld an einer übrig gebliebenen Silhouette
+				merk["elite"] = _gegner_vor(3.2)
+				(merk["elite"] as Gegner).elite = true
+				merk["gew"] = zaehler("einsaetze_gewonnen")
+				_zaubere("VVQ")
+			if bilder > 3 and sek() >= 1.2 and not merk.has("los"):
+				merk["los"] = true
+				if not kit.zauber.misch.einsaetze.is_empty():
+					merk["feld"] = kit.zauber.misch.einsaetze[0]["p"]
+				var el: Gegner = merk["elite"]
+				el.max_leben = 10.0
+				el.leben = 10.0
+				el.nimm_schaden(100.0)
+			if merk.has("los") and sek() >= 1.6:
+				pruefe(zaehler("einsaetze_gewonnen") >= int(merk["gew"]) + 1, "Einsatz: Elite im Feld gefallen – gewonnen (gew %d→%d, verl %d, offen %d, Zauber %s, Elite %.1f Felder vom Feld)" % [int(merk["gew"]), zaehler("einsaetze_gewonnen"), zaehler("einsaetze_verloren"), kit.zauber.misch.einsaetze.size(), kit.zauber._spell, ((merk["elite"] as Gegner).position.distance_to(merk.get("feld", Vector2.ZERO)) / Werte.ZELLE) if is_instance_valid(merk["elite"]) else -1.0])
+				pruefe(kit.zauber.misch.einsaetze.is_empty(), "Einsatzfeld weg")
+				springe(32)
 		32:
-			# Spiegelkabinett: drei Silhouetten, die Spiegel verschwinden nach 6 s
+			# Spiegelkabinett: drei Silhouetten; die Spiegel stehen bis zur nächsten großen Bereitschaft + 4 s
 			if bilder == 3:
 				_stelle()
 				g.position = ego._fuss2d() + Vector2(0.0, 3.0 * Werte.ZELLE)
 				var sil := _silhouette(4.0)
 				merk["sil"] = sil
-				_zaubere("VVX")
+				_zaubere("VVV")
 			if bilder > 3 and sek() >= 1.0 and not merk.has("los"):
 				merk["los"] = true
 				var sil: PaulSilhouette = merk["sil"]
@@ -607,55 +710,112 @@ func _ablauf() -> void:
 				for s: PaulSilhouette in spiegel:
 					abst += s.fuss2d.distance_to(sil.fuss2d) / Werte.ZELLE / 2.0
 				pruefe(absf(abst - 2.0) < 0.3, "Spiegel 2 Felder neben der echten (%.2f)" % abst)
+				var soll := float(kit.zauber.abkling_von(3)[0]) + float(Werte.PAUL_EGO["spiegel"]["plus"])
+				pruefe(not spiegel.is_empty() and absf((spiegel[0] as PaulSilhouette).rest_sek - soll) < 0.2, "Spiegel stehen bis zur großen Bereitschaft + 4 s (%.1f / %.1f)" % [(spiegel[0] as PaulSilhouette).rest_sek if not spiegel.is_empty() else -1.0, soll])
+				for sp: PaulSilhouette in spiegel:
+					sp.rest_sek = 0.3
 				sil.setze(sil.position, 8.0)
-			if merk.has("los") and sek() >= 6.8:
-				pruefe(kit.silhouetten.size() == 1 and not kit.silhouetten[0].spiegel, "Spiegel nach 6 s weg, die echte bleibt")
+			if merk.has("los") and sek() >= 1.8:
+				pruefe(kit.silhouetten.size() == 1 and not kit.silhouetten[0].spiegel, "Spiegel abgelaufen weg, die echte bleibt")
 				weiter()
 		33:
-			# QVX Jackpot ohne drei gleiche: drei Minizauber nacheinander
+			# QVX Jackpot: Goldregen, Glücksbombe und Bannkreis klein am Ziel, dazu der Ringregen – jeder Ring einmal
 			_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
 			if bilder == 3:
 				_keine_silhouette()
-				var saat := _qvx_saat(false)
-				pruefe(saat >= 0, "Startwert QVX ohne Jackpot (%d)" % saat)
-				kit.zauber.rng.seed = saat
-				kit.zauber.regen.clear()
-				merk["jp"] = quelle("jackpot")
-				merk["minis"] = kit.zauber.minis
-				_zaubere("QVX")
-				pruefe(kit.zauber._spell == "jackpot" and not kit.zauber.jackpot, "QVX: eigene Walzen %s" % str(kit.zauber._walzen))
-			if bilder > 3 and sek() >= 1.8:
-				pruefe(kit.zauber.minis == int(merk["minis"]) + 3, "drei Minizauber (%d)" % (kit.zauber.minis - int(merk["minis"])))
-				var klein_ok := true
-				for rg: Dictionary in kit.zauber.regen:
-					if str(rg["quelle"]) == "jackpot" and not bool(rg["echo"]):
-						klein_ok = klein_ok and absf(float(rg["r"]) / Werte.ZELLE - 1.2) < 0.01
-				pruefe(klein_ok, "Mini-Goldregen hat Radius 1,2")
-				weiter()
-		34:
-			# QVX drei gleiche: voller Zauber und Ringregen – jeder gekaufte Ring wirkt einmal
-			_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
-			if bilder == 3:
+				kit.zauber.beenden()
 				merk["ringe"] = kit.f().ringe.duplicate()
 				kit.f().ringe.assign(["markierung", "durchschuss"])
 				g.position = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0)
 				g.markiert = 0.0
-				var saat := _qvx_saat(true)
-				pruefe(saat >= 0, "Startwert QVX mit Jackpot (%d)" % saat)
-				kit.zauber.rng.seed = saat
 				merk["rr"] = kit.zauber.misch.ringregen_n
 				merk["jps"] = zaehler("jackpots")
 				_zaubere("QVX")
-				pruefe(kit.zauber.jackpot, "QVX: drei gleiche %s" % str(kit.zauber._walzen))
-			if bilder > 3 and sek() >= kit.zauber._walzen_dauer + 0.2 and not merk.has("los"):
+			if bilder > 3 and sek() >= 0.9 and not merk.has("los"):
 				merk["los"] = true
+				var klein_ok := false
+				for rg: Dictionary in kit.zauber.regen:
+					if str(rg["quelle"]) == "jackpot" and not bool(rg["echo"]):
+						klein_ok = absf(float(rg["r"]) / Werte.ZELLE - float(Werte.PAUL_EGO["jackpot"]["regen_radius"])) < 0.01
+				pruefe(klein_ok, "Jackpot: kleiner Goldregen")
+				pruefe(not kit.zauber.kreise.is_empty(), "Jackpot: kleiner Bannkreis")
 				pruefe(kit.zauber.misch.ringregen_liste.size() == 1, "Ringregen kreist")
-				pruefe(zaehler("jackpots") == int(merk["jps"]) + 1, "QVX-Jackpot gezählt")
-			if merk.has("los") and sek() >= 3.8:
+				pruefe(zaehler("jackpots") == int(merk["jps"]) + 1, "Jackpot gezählt")
+			if merk.has("los") and sek() >= 3.9:
 				pruefe(kit.zauber.misch.ringregen_n == int(merk["rr"]) + 2, "Ringregen: jeder der 2 Ringe wirkt einmal (%d)" % (kit.zauber.misch.ringregen_n - int(merk["rr"])))
 				pruefe(g.markiert > 0.0, "Markierungsring hat gewirkt")
 				kit.f().ringe.assign(merk["ringe"])
+				springe(54)
+		54:
+			# QQX Zahltag: Aura um Paul trifft und bringt Jetons
+			if bilder == 3:
+				_stelle()
+				_keine_silhouette()
+				kit.zauber.beenden()
+				g.position = ego._fuss2d() + Vector2(1.5 * Werte.ZELLE, 0.0)
+				merk["zt"] = quelle("zahltag")
+				kit.jetons = 0
+				_zaubere("QQX")
+				pruefe(kit.zauber._spell == "zahltag", "QQX: Zahltag")
+			if bilder > 3 and sek() >= 2.4:
+				pruefe(quelle("zahltag") > float(merk["zt"]) and not kit.zauber.gross.auren.is_empty(), "Zahltag: Aura trifft")
+				pruefe(kit.jetons >= 1, "Zahltag: Jetons (%d)" % kit.jetons)
+				kit.zauber.gross.beenden()
 				weiter()
+		55:
+			# QXX Kurssturz: Linie durch alles, markiert
+			if bilder == 3:
+				g.position = ego._fuss2d() + Vector2(4.0 * Werte.ZELLE, 0.0)
+				g.markiert = 0.0
+				merk["ks"] = quelle("kurssturz")
+			if bilder >= 3:
+				_ziele(g)
+			if bilder == 5:
+				_zaubere("QXX")
+			if bilder > 5 and sek() >= 1.2:
+				pruefe(quelle("kurssturz") > float(merk["ks"]), "Kurssturz trifft")
+				pruefe(g.markiert > 0.0, "Kurssturz: verwundbar (markiert)")
+				weiter()
+		56:
+			# VXX Sturmlauf: 2 s lang dashen Paul und die Silhouette abwechselnd durch Gegner
+			if bilder == 3:
+				_stelle()
+				g.position = ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0)
+				_silhouette(2.0)
+				merk["sl"] = quelle("sturmlauf")
+				merk["d"] = kit.zauber.gross.sturm_dashs
+				merk["von"] = ego._fuss2d()
+				_zaubere("VXX")
+				pruefe(kit.zauber._spell == "sturmlauf", "VXX: Sturmlauf")
+			if bilder > 3 and sek() >= 3.0:
+				pruefe(kit.zauber.gross.sturm_dashs - int(merk["d"]) >= 3, "Sturmlauf: mehrere Dashs (%d)" % (kit.zauber.gross.sturm_dashs - int(merk["d"])))
+				pruefe(quelle("sturmlauf") > float(merk["sl"]), "Sturmlauf trifft")
+				pruefe(ego._fuss2d().distance_to(merk["von"]) > Werte.ZELLE, "Sturmlauf: Paul ist gedasht")
+				pruefe(not kit.zauber.gross.sturm_laeuft(), "Sturmlauf nach 2 s vorbei")
+				weiter()
+		57:
+			# VVX Echo-Sturm: jede Silhouette wiederholt den letzten mittleren Zauber (Bannkreis)
+			if bilder == 3:
+				_stelle()
+				_keine_silhouette()
+				kit.zauber.beenden()
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, 2.0 * Werte.ZELLE), 0.0), 8.0)
+				kit.silhouette_setzen(ego._zu3d(ego._fuss2d() + Vector2(2.0 * Werte.ZELLE, -2.0 * Werte.ZELLE), 0.0), 8.0)
+				kit.zauber.letzt_mittel = "bannkreis"
+				merk["ec"] = kit.zauber.gross.echo_zahl
+				_ziele_boden(ego._fuss2d() + Vector2(3.0 * Werte.ZELLE, 0.0))
+				_zaubere("VVX")
+			if bilder > 3 and sek() >= 1.2:
+				pruefe(kit.zauber.gross.echo_zahl - int(merk["ec"]) == 2, "Echo-Sturm: zwei Silhouetten wiederholen (%d)" % (kit.zauber.gross.echo_zahl - int(merk["ec"])))
+				var an_sil := 0
+				for k: Dictionary in kit.zauber.kreise:
+					for sil: PaulSilhouette in kit.silhouetten:
+						if (k["p"] as Vector2).distance_to(sil.fuss2d) < 4.0 and not bool(k["echo"]):
+							an_sil += 1
+				pruefe(an_sil >= 2, "Echo-Sturm: Bannkreis an jeder Silhouette (%d)" % an_sil)
+				_keine_silhouette()
+				kit.zauber.beenden()
+				springe(35)
 		35:
 			# Kontakt: Dash durch eine Bombe stößt sie in Dash-Richtung, doppelt so schnell
 			if bilder == 3:
@@ -738,7 +898,7 @@ func _ablauf() -> void:
 			_uebungsgelaende_pruefen()
 			kit = ego.kit
 			springe(40)
-		40, 41, 42, 43, 44, 45, 46:
+		40, 41, 42, 43, 44, 45, 46, 47:
 			_gacha_schritt()
 		12, 13:
 			# Zielvorschau und Zaubername – 12 von hinten, 13 in der Ego-Sicht
@@ -747,14 +907,17 @@ func _ablauf() -> void:
 
 const VORSCHAU_RADIUS := {"goldregen": ["goldregen", "radius"], "bannkreis": ["bannkreis", "radius"],
 	"schmiergeld": ["schmiergeld", "radius"], "einsatz": ["einsatz", "radius"], "jackpot": ["jackpot", "kreis_radius"],
-	"falschgeld": ["falschgeld", "knall_radius"], "inflation": ["", ""], "zaubertrick": ["", ""], "spiegel": ["", ""]}
+	"falschgeld": ["falschgeld", "knall_radius"], "inflation": ["", ""], "zaubertrick": ["", ""], "spiegel": ["", ""],
+	"muenzfaecher": ["muenzfaecher", "weite"], "wuerfelwurf": ["wuerfelwurf", "breite"], "geldwirbel": ["geldwirbel", "breite"],
+	"doppelgaenger": ["", ""], "schnellfeuer": ["", ""], "gluecksbombe": ["", ""], "zahltag": ["zahltag", "radius"],
+	"kurssturz": ["kurssturz", "breite"], "sturmlauf": ["sturmlauf", "weite"], "echosturm": ["", ""]}
 
 
 func _slots(k: String) -> void:
 	kit.zauber.slots.clear()
 	for e in k:
 		kit.zauber.slots.append(e)
-	kit.zauber.abkling = 0.0
+	kit.zauber._ab.fill(0.0)
 
 
 func _vorschau_schritt(ego_sicht: bool) -> void:
@@ -787,11 +950,13 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 					soll = float(Werte.PAUL_EGO[VORSCHAU_RADIUS[spell][0]][VORSCHAU_RADIUS[spell][1]])
 				elif spell == "inflation":
 					soll = PaulVorschau.KETTE_ZIEL
+				elif spell == "schnellfeuer" or spell == "echosturm":
+					soll = 0.7
 				pruefe(not d.is_empty() and absf(float(d["radius"]) - soll * Werte.ZELLE) < 0.01, "%s: Vorschau %s Radius %.1f = %.1f Felder" % [art, k, float(d.get("radius", -1.0)) / Werte.ZELLE, soll])
 				pruefe(v.name_text() == "%s · %s" % [k, tr(str(PaulZauber.SPELL_NAME[spell]))], "%s: Name %s" % [art, v.name_text()])
-			_slots("VVX")
+			_slots("VVV")
 			pruefe((v.daten()["umrisse"] as Array).size() == 2, "%s: Spiegelkabinett zeigt zwei Umrisse" % art)
-			_slots("XXX")
+			_slots("XX")
 			pruefe((v.daten()["bahn"] as Array).size() >= 2, "%s: Glücksbombe zeigt eine Flugbahn" % art)
 			pruefe(str(kit.leiste_info("zauber")[1]) == tr("Glücksbombe"), "%s: Name über [R] in der Leiste" % art)
 			merk["ziel"] = "himmel"
@@ -841,7 +1006,7 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 			_r_zaubern()
 			_teil(6)
 		6:
-			if kit.zauber.regen.size() <= int(merk["regen"]):
+			if kit.zauber.regen.size() <= int(merk["regen"]) and not v.daten().is_empty():
 				merk["mitte"] = v.daten()["mitte"]
 			if kit.zauber.regen.size() > int(merk["regen"]):
 				var p: Vector2 = kit.zauber.regen[int(merk["regen"])]["p"]
@@ -887,11 +1052,11 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 func _zielmodus_pruefen(art: String) -> void:
 	var v := kit.vorschau
 	pruefe(not kit.zielt and not v.boden_an(), "%s: ohne Zielmodus keine Vorschau am Boden" % art)
-	pruefe(v.name_text() != "", "%s: Name über dem Fadenkreuz mit drei Slots" % art)
+	pruefe(v.name_text() != "", "%s: Name über dem Fadenkreuz" % art)
 	pruefe(kit.leiste_symbol("zauber") == "goldregen" and PaulSymbole.hat("goldregen"), "%s: Symbol über [R] Goldregen" % art)
-	kit.zauber.slots.pop_back()
+	kit.zauber.slots.clear()
 	tippe("R")
-	pruefe(not kit.zielt and kit.zauber.warum_nicht() == tr("Noch ein Element.") and kit.leiste_symbol("zauber") == "koffer" and PaulSymbole.hat("koffer"), "%s: zwei Slots – kein Zielmodus, „Noch ein Element.“, Koffer über [R]" % art)
+	pruefe(not kit.zielt and kit.zauber.warum_nicht() == tr("Erst ein Element wählen ([Q], [X], [V]).") and kit.leiste_symbol("zauber") == "koffer" and PaulSymbole.hat("koffer"), "%s: keine Slots – kein Zielmodus, Koffer über [R]" % art)
 	_slots("QQQ")
 	kit.zauber.abkling = 2.4
 	tippe("R")
@@ -903,11 +1068,12 @@ func _zielmodus_pruefen(art: String) -> void:
 	pruefe(not kit.zielt and kit.zauber.abkling <= 0.0 and not kit.zauber.zaubert() and kit._dash_laden < 0.0, "%s: Rechtsklick bricht ab – keine Abklingzeit, kein Dash" % art)
 	tippe("R")
 	pruefe(kit.esc() and not kit.zielt and kit.zauber.abkling <= 0.0, "%s: Esc bricht ab" % art)
+	_slots("QQ")
 	tippe("R")
 	kit.jetons = 0
-	tippe("X")
-	pruefe(kit.zielt and kit.zauber.kombi() == "QQX" and v.name_text().ends_with(tr("Falschgeld")) and kit.leiste_symbol("zauber") == "falschgeld", "%s: X im Zielmodus – Name und Symbol folgen (%s)" % [art, v.name_text()])
-	pruefe(kit.zielt and kit.zauber.warum_nicht() == "", "%s: Falschgeld ohne Jetons wirkbar – kein Grund" % art)
+	tippe("V")
+	pruefe(kit.zielt and kit.zauber.kombi() == "QQV" and v.name_text().ends_with(tr("Schmiergeld")) and kit.leiste_symbol("zauber") == "schmiergeld", "%s: V im Zielmodus – Name und Symbol folgen (%s)" % [art, v.name_text()])
+	pruefe(kit.zielt and kit.zauber.warum_nicht() == "", "%s: Schmiergeld ohne Jetons wirkbar – kein Grund" % art)
 	kit.ziel_abbrechen()
 	_slots("QQQ")
 
@@ -922,7 +1088,7 @@ func _uebungsgelaende_pruefen() -> void:
 	h._held("paul")
 	pruefe(ego.kit is EgoPaul and ego.schulter_an(), "Übungsgelände: Knopf Paul – Paul, gespeicherte Perspektive (Schulter)")
 	var namen: Array = h._liste.map(func(k: Dictionary) -> String: return str(k["name"]))
-	for n: String in ["Steuerung", "Zaubern", "Walzen", "Jetons", "Silhouette", "Dash"]:
+	for n: String in ["Steuerung", "Zaubern", "Spielautomat", "Jetons", "Silhouette", "Dash"]:
 		pruefe(namen.has(tr(n)), "Übungsgelände: Paul-Kapitel %s" % n)
 	pruefe(not namen.has(tr("Befehl 24")) and not namen.has(tr("Bewegung")), "Übungsgelände: keine Brakk-Kapitel bei Paul")
 	var touch: Array = BrakkHilfe.kapitel_liste(false, true, "paul")
@@ -935,51 +1101,11 @@ func _teil(n: int) -> void:
 	t0 = Time.get_ticks_msec()
 
 
-## Startwert, bei dem die QVX-Walzen drei gleiche zeigen (`drei`) oder nicht.
-func _qvx_saat(drei: bool) -> int:
-	for s in range(1, 2000):
-		kit.zauber.rng.seed = s
-		kit.zauber.rolle_walzen("V", false)   # wie zaubern(): erst die gewöhnliche Rolle, dann die eigenen Walzen
-		var w: Array[String] = []
-		for i in 3:
-			w.append(["Q", "X", "V"][kit.zauber.rng.randi_range(0, 2)])
-		if (w.count(w[0]) == 3) == drei:
-			return s
-	return -1
-
-
-## Startwert, bei dem zwei der drei Walzen das Element zeigen (reine Kombination).
-func _klein_saat() -> int:
-	for s in range(1, 2000):
-		kit.zauber.rng.seed = s
-		if kit.zauber.rolle_walzen("Q", true).count("Q") == 2:
-			return s
-	return -1
-
-
-## Startwert, bei dem die Walzen einer Mischkombination (Element `e`) keinen Jackpot zeigen.
-func _ohne_jackpot_saat(e: String) -> int:
-	for s in range(1, 2000):
-		kit.zauber.rng.seed = s
-		if kit.zauber.rolle_walzen(e, false).count(e) < 3:
-			kit.zauber.rng.seed = s
-			return s
-	return -1
-
-
-## Startwert, bei dem die Walzen für eine reine Kombination einen Jackpot zeigen.
-func _jackpot_saat() -> int:
-	for s in range(1, 2000):
-		kit.zauber.rng.seed = s
-		if kit.zauber.rolle_walzen("Q", true).count("Q") == 3:
-			return s
-	return -1
-
-
 # ------------------------------------------------------------------ Jetons, Gacha-Automat, Tränke
 
 ## 40 Jetons ohne Limit, Verlust bei Tod und Lebensverlust · 41 Automat (Bauphase, Nähe, Stufen, Ziehen, Gewichte) ·
-## 42 Wirkung der sechs einfachen Tränke · 43 Ablauf nach der nächsten Welle · 44 Glückstrunk · 45/46 Granatwerfer.
+## 42 Wirkung der sechs einfachen Tränke · 43 Ablauf nach der nächsten Welle · 44 Glückstrunk · 45/46 Granatwerfer ·
+## 47 Runen, Gegenstände und Leihwaffen.
 func _gacha_schritt() -> void:
 	var tr_ := kit.traenke
 	var ga := kit.gacha
@@ -1040,9 +1166,10 @@ func _gacha_schritt() -> void:
 			ga.mehr()
 			ga.mehr()
 			pruefe(ga.einsatz == 15, "Einsatz +5 +5 = 15")
-			pruefe(ga.ziehen() and kit.jetons == 5 and int(ga.ergebnis["stufe"]) == 2 and tr_.stufe(str(ga.ergebnis["id"])) == 2, "Ziehen: 15 Jetons, Stufe II, %s" % str(ga.ergebnis))
+			pruefe(ga.ziehen() and kit.jetons == 5 and int(ga.ergebnis["stufe"]) == 2 and (tr_.stufe(str(ga.ergebnis["id"])) == 2 or str(tr_.beute.beutel[-1]["id"]) == str(ga.ergebnis["id"])), "Ziehen: 15 Jetons, Stufe II, %s" % str(ga.ergebnis))
 			ga._zug = -1.0
-			pruefe(ga.ziehen() and kit.jetons == 0 and tr_.aktiv.size() >= 1, "zweiter Zug in derselben Bauphase")
+			pruefe(ga.ziehen() and kit.jetons == 0 and tr_.aktiv.size() + tr_.beute.beutel.size() >= 1, "zweiter Zug in derselben Bauphase")
+			tr_.beute.beutel.clear()
 			ga._zug = -1.0
 			pruefe(not ga.ziehen(), "ohne 5 Jetons kein Zug")
 			kit.jetons = 47
@@ -1051,10 +1178,23 @@ func _gacha_schritt() -> void:
 			tr_.rng.seed = 7
 			var n1 := 0
 			var n3 := 0
+			var selten: Array = tr_.w()["selten"]
+			var bereiche := {}
 			for i in 4000:
-				n1 += 1 if tr_.ziehe(1) in ["glueck", "granate"] else 0
-				n3 += 1 if tr_.ziehe(3) in ["glueck", "granate"] else 0
-			pruefe(absf(n1 / 4000.0 - 0.10) < 0.025 and absf(n3 / 4000.0 - 0.16) < 0.03, "Gewichte: selten %.1f %% (I), %.1f %% (III)" % [n1 / 40.0, n3 / 40.0])
+				var id1 := tr_.ziehe(1)
+				n1 += 1 if id1 in selten else 0
+				n3 += 1 if tr_.ziehe(3) in selten else 0
+				var b := str(tr_.w()["bereich"][(tr_.w()["reihe"] as Array).find(id1)])
+				bereiche[b] = int(bereiche.get(b, 0)) + 1
+			pruefe(absf(n1 / 4000.0 - 0.15) < 0.03 and absf(n3 / 4000.0 - 0.25) < 0.03, "Gewichte: selten %.1f %% (I), %.1f %% (III)" % [n1 / 40.0, n3 / 40.0])
+			var alle_da := bereiche.size() == 6
+			for b: String in bereiche:
+				alle_da = alle_da and absf(int(bereiche[b]) / 4000.0 - 1.0 / 6.0) < 0.04
+			pruefe(alle_da, "jeder Bereich etwa ein Sechstel: %s" % str(bereiche))
+			var gw := 0.0
+			for x: Variant in tr_.w()["gewicht"]:
+				gw += float(x)
+			pruefe(is_equal_approx(gw, 100.0) and (tr_.w()["art"] as Array).size() == (tr_.w()["reihe"] as Array).size(), "Gewichte ergeben 100 %%, jede Beute hat eine Art")
 			tr_.aktiv.clear()
 			_stelle()
 			weiter()
@@ -1080,23 +1220,9 @@ func _gacha_schritt() -> void:
 			kit.blink()
 			pruefe(is_equal_approx(kit._blink_rest, float(Werte.PAUL_EGO["blink"]["abkling"]) * 0.65), "Kühltrank IV: Blink-Abklingzeit −35 %% (%.2f)" % kit._blink_rest)
 			kit._blink_rest = 0.0
-			kit.zauber.rng.seed = 3
-			var jp0 := 0
-			for i in 3000:
-				jp0 += 1 if kit.zauber.rolle_walzen("Q", false).count("Q") == 3 else 0
 			tr_.gib("kasino", 4)
-			var jp := 0
-			var kl := 0
-			for i in 3000:
-				var wz := kit.zauber.rolle_walzen("Q", false).count("Q")
-				jp += 1 if wz == 3 else 0
-				kl += 1 if wz == 2 else 0
-			pruefe(jp > jp0 * 2 and absf(jp / 3000.0 - 3.0 / 27.0) < 0.025, "Kasinotrank IV: Jackpot %.1f %% statt %.1f %%" % [jp / 30.0, jp0 / 30.0])
-			pruefe(absf(kl / 3000.0 - minf(1.0 - 3.0 / 27.0, 3.0 * (1.0 / 9.0) * (2.0 / 3.0) * 3.0)) < 0.03, "Kasinotrank IV: Kleiner Gewinn %.1f %%" % (kl / 30.0))
-			var jpr := 0
-			for i in 2000:
-				jpr += 1 if kit.zauber.rolle_walzen("Q", true).count("Q") == 3 else 0
-			pruefe(absf(jpr / 2000.0 - 0.333) < 0.04, "Kasinotrank: reine Kombination Jackpot %.1f %% (höchstens 50 %%)" % (jpr / 20.0))
+			kit.zauber.weiter(0.0)
+			pruefe(is_equal_approx(kit.zauber.automat.tempo, 1.0 / float(Werte.PAUL_EGO["zauber"]["walzen_takt"]) / 2.0), "Kasinotrank IV: Walzen halb so schnell")
 			kit.jetons = 10
 			kit.gefallen()
 			pruefe(tr_.aktiv.size() == 6, "Tod: Tränke bleiben")
@@ -1198,4 +1324,160 @@ func _gacha_schritt() -> void:
 			ego.schulter.setze(true)
 			tr_.aktiv.clear()
 			tr_.magazin = 0
+			springe(47)
+		47:
+			_beute_pruefen()
+			_uebersicht_pruefen()
 			springe(12)
+
+
+## Runen (Faktoren, Schild, Regeneration, Illusion), Gegenstände (Beutel, [T], Ägis, Midas, Rauch) und Leihwaffen.
+func _beute_pruefen() -> void:
+	var tr_ := kit.traenke
+	var be := tr_.beute
+	_stelle()
+	tr_.aktiv.clear()
+	be.beutel.clear()
+	var s0 := kit.muenz_schaden()
+	var t0_ := kit.takt_sek()
+	var st0 := kit.zauber._staerke(false)
+	tr_.gib("doppel", 4)
+	tr_.gib("kraft", 1)
+	pruefe(is_equal_approx(kit.muenz_schaden(), s0 * 2.0 * 1.15), "Rune Doppelschaden IV mal Krafttrank I: ×2,3")
+	tr_.gib("hast", 4)
+	tr_.gib("tempo", 1)
+	pruefe(is_equal_approx(kit.takt_sek(), t0_ / 1.45), "Rune Hast IV + Tempotrank I: Wurftakt /1,45")
+	tr_.gib("arkan", 4)
+	pruefe(is_equal_approx(kit.zauber._staerke(false), st0 * 2.0 * 1.15 * 1.25), "Rune Arkan IV: Zauber ×1,25")
+	pruefe(is_equal_approx(tr_.faktor("kuehl"), 0.75), "Rune Arkan IV: Abklingzeiten −25 %%")
+	tr_.aktiv.clear()
+	# Gegenstände
+	tr_.gib("aegis", 1)
+	tr_.gib("auffrischer", 1)
+	tr_.gib("midas", 2)
+	tr_.gib("rauch", 1)
+	pruefe(be.beutel.size() == 3 and str(be.beutel[0]["id"]) == "auffrischer" and tr_.aktiv.is_empty(), "Beutel: höchstens 3, der älteste fällt heraus")
+	be.beutel.push_front({"id": "aegis", "stufe": 1})
+	kit.zauber._ab.fill(9.0)
+	kit._blink_rest = 5.0
+	pruefe(be.benutze() and kit.zauber._ab[2] == 0.0 and kit._blink_rest == 0.0, "[T] Auffrischer (die Ägis wird übersprungen): Abklingzeiten zurück")
+	var g0 := _gegner_vor(3.0)
+	g0.max_leben = 5.0
+	g0.leben = 5.0
+	var b00: int = spiel.budget
+	kit.trifft(g0, 50.0, "muenze")
+	var kopf: int = spiel.budget - b00   # Kopfgeld ohne Midas
+	var b0: int = spiel.budget
+	pruefe(be.benutze() and be.midas > 0.0, "[T] Midas")
+	var g := _gegner_vor(3.0)
+	g.max_leben = 5.0
+	g.leben = 5.0
+	kit.trifft(g, 50.0, "muenze")
+	pruefe(spiel.budget - b0 == kopf + 3, "Midas II: Kill gibt 3 Gold mehr (%d)" % (spiel.budget - b0 - kopf))
+	pruefe(be.benutze() and be.rauch >= 8.0 and spiel.brakk_geschosse._ziel().is_empty(), "[T] Rauch: Gegner haben kein Ziel")
+	be.rauch = 0.0
+	kit.jetons = 50
+	var ae := be.aegis_n
+	kit.gefallen()
+	pruefe(kit.jetons == 50 and be.aegis_n == ae + 1 and be.beutel.is_empty(), "Ägis: Fallen ohne Jeton-Verlust, dann verbraucht")
+	kit.gefallen()
+	pruefe(kit.jetons == 35, "ohne Ägis wieder −30 %%")
+	# Schildrune und Regeneration
+	var k: Kommandant = spiel.kommandant
+	var max_alt := k.max_leben
+	k.max_leben = 1000.0   # genug Leben, damit Paul bei den Probetreffern nicht fällt
+	tr_.gib("schild", 1)
+	tr_.gib("regen", 4)
+	tr_.runde_start()
+	k.leben = k.max_leben - 50.0
+	var l0 := k.leben
+	k.leben -= 40.0
+	kit.nach_treffer(k, 40.0)
+	pruefe(is_equal_approx(k.leben, l0) and is_equal_approx(be.schild, 20.0), "Schildrune I: fängt 40 ab, 20 bleiben")
+	spiel.phase = 1
+	be.weiter(1.0, false, false)
+	pruefe(is_equal_approx(k.leben, l0 + 6.0), "Regenerationsrune IV: +6 Leben je s")
+	spiel.phase = 0
+	# Illusion: Silhouetten für die ganze Welle
+	_keine_silhouette()
+	tr_.gib("illusion", 2)
+	tr_.runde_start()
+	pruefe(be.illusionen.size() == 2 and kit.silhouetten.size() == 2 and kit.silhouetten[0].rest_sek > 100.0, "Rune Illusion II: zwei Silhouetten für die Welle")
+	tr_.runde_ende()
+	pruefe(be.illusionen.is_empty() and kit.silhouetten.is_empty(), "Wellenende: Illusionen weg")
+	tr_.aktiv.clear()
+	# Leihwaffen
+	var g2 := _gegner_vor(4.0)
+	var bl := ego._blick()   # die Kamera folgt erst im nächsten Bild: Gegner in die jetzige Blickrichtung
+	g2.position = ego._fuss2d() + Vector2(bl.x, bl.z).normalized() * 4.0 * Werte.ZELLE
+	tr_.gib("ladestrahl", 1)
+	var q0 := quelle("ladestrahl")
+	be.weiter(1.2, true, true)
+	pruefe(be.laden > 1.0 and kit.traenke.beute.ladestrahl_an(), "Ladestrahl lädt (Linksklick gehalten)")
+	be.weiter(0.016, true, false)
+	pruefe(be.strahl_n == 1 and quelle("ladestrahl") > q0, "Ladestrahl schießt beim Loslassen und trifft (%d, %.0f, Ziel %s)" % [be.strahl_n, quelle("ladestrahl") - q0, str(g2.position - ego._fuss2d())])
+	tr_.gib("sondeschild", 1)
+	tr_.runde_start()
+	k.leben = k.max_leben - 200.0
+	var l1 := k.leben
+	var qs := quelle("leihschild")
+	g2.position = ego._fuss2d() + Vector2(1.0 * Werte.ZELLE, 0.0)
+	k.leben -= 150.0
+	kit.nach_treffer(k, 150.0)
+	pruefe(is_equal_approx(k.leben, l1 - 50.0) and be.sonde_schild <= 0.0 and quelle("leihschild") > qs, "Sondes Schild: fängt 100 ab, bricht mit Blitz")
+	spiel.phase = 1
+	be.weiter(12.5, false, false)
+	pruefe(is_equal_approx(be.sonde_schild, 100.0), "Sondes Schild lädt nach 12 s nach")
+	tr_.gib("pliplop", 1)
+	be.runde_start()
+	var n0 := be.begleiter_n
+	for i in 30:
+		be.weiter(0.05, false, false)
+	pruefe(be.begleiter != null and be.begleiter_n > n0, "PliPlop-Begleiter folgt und schießt (%d)" % (be.begleiter_n - n0))
+	spiel.phase = 0
+	tr_.runde_ende()
+	tr_.aktiv.clear()
+	tr_.beenden()
+	pruefe(be.begleiter == null, "Begleiter weg")
+	k.max_leben = max_alt
+	k.leben = k.max_leben
+	spiel.gegner.erase(g2)
+	g2.queue_free()
+
+
+## Übersicht [I], Reiter Paul: Abschnitte in fester Reihenfolge, jeder am Stück, alle Karten gleich groß; das Mausrad
+## rollt das Raster abschnittsweise.
+func _uebersicht_pruefen() -> void:
+	var lx = spiel._lexikon
+	var frei_vorher := Profil.hat_code("allesfrei")
+	if not frei_vorher:   # nur im Speicher freischalten, nichts speichern
+		Profil._d["codes"] = (Profil._d.get("codes", []) as Array) + ["allesfrei"]
+	lx._baue_daten()
+	if not frei_vorher:
+		(Profil._d["codes"] as Array).erase("allesfrei")
+	lx._reiter = 9
+	lx._gitter_y = 0.0
+	var liste: Array = lx._daten[9]
+	var soll: Array = [tr("Grundlagen"), tr("Elemente"), tr("Zauber klein"), tr("Zauber mittel"), tr("Zauber groß"), tr("Silhouette"),
+		tr("Spielautomat"), tr("Jetons & Gacha"), tr("Tränke & Gegenstände")]
+	var folge: Array = []
+	for e: Dictionary in liste:
+		var t := str(e.get("teil", "?"))
+		if folge.is_empty() or folge[-1] != t:
+			folge.append(t)
+	pruefe(folge == soll, "Übersicht Paul: Abschnitte %s" % str(folge))
+	var groesse: Vector2 = lx._karten_recht(0).size
+	var gleich := true
+	for i in liste.size():
+		gleich = gleich and (lx._karten_recht(i) as Rect2).size == groesse
+	pruefe(gleich and groesse.y > 60.0, "Übersicht Paul: alle %d Karten gleich groß (%s)" % [liste.size(), str(groesse)])
+	pruefe(lx._mit_teilen() and int(lx._lage()["titel"].size()) == 9, "Übersicht Paul: neun Überschriften")
+	lx._gitter_rolle(1)
+	var y1: float = lx._gitter_y
+	for i in 200:
+		lx._gitter_rolle(1)
+	var unten: float = lx._gitter_y
+	pruefe(y1 > 0.0 and is_equal_approx(unten, float(lx._lage()["hoehe"]) - lx.GITTER.size.y) and lx._karte_sichtbar(liste.size() - 1), "Mausrad rollt bis zur letzten Karte")
+	lx._reiter = 0
+	pruefe(not lx._mit_teilen(), "andere Reiter ohne Abschnitte")
+	lx._gitter_y = 0.0

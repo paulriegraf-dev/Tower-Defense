@@ -220,23 +220,54 @@ static func _avatar_bild(code: int) -> Texture2D:
 	return ImageTexture.create_from_image(bild)
 
 
-## echte Spielzeit der laufenden Partie in Sekunden (ohne Pause und Menü). main.gd setzt sie beim
-## Start auf 0 und zählt sie je Bild hoch; beim Partieende kommt sie zum Zähler „spielzeit“ – Normal- und Brakk-Modus
-## über partie_ende, der Phantom-Angriff über angriff_ende.
+## echte Spielzeit der laufenden Partie in Sekunden (ohne Pause und Menü). main.gd zählt sie je Bild hoch. Gebucht wird
+## laufend in den Zähler „spielzeit“: spätestens alle UHR_TAKT Sekunden, beim Start der nächsten Partie (Neustart,
+## Hauptmenü – beides lädt main.gd neu), am Rundenende, beim Schließen des Fensters und im Browser beim Verstecken der
+## Seite. partie_ende/angriff_ende buchen nur den Rest. Nach jeder Buchung bleibt nur der Bruchteil einer Sekunde stehen.
+const UHR_TAKT := 30.0
 static var _uhr := 0.0
+static var befoerdert := -1   # Dienstgrad, den der letzte Sieg gerade erreicht hat (-1 = keiner); die Siegtafel zeigt ihn einmal
+static var _js_verstecken: JavaScriptObject = null
 
 
 static func uhr_neu() -> void:
+	uhr_buchen()
 	_uhr = 0.0
 
 
 static func uhr_tick(sek: float) -> void:
 	_uhr += sek
+	if _uhr >= UHR_TAKT:
+		uhr_buchen()
+
+
+## Bisher gezählte ganze Sekunden in „spielzeit“ buchen und speichern.
+static func uhr_buchen() -> void:
+	if _uhr < 1.0:
+		return
+	_lade()
+	var s := floori(_uhr)
+	_plus("spielzeit", s)
+	_uhr -= s
+	_speichere()
 
 
 static func _uhr_buchen() -> void:
 	_plus("spielzeit", roundi(_uhr))
 	_uhr = 0.0
+
+
+## Browser: beim Verstecken oder Verlassen der Seite (Tab gewechselt, geschlossen) die Uhr buchen.
+static func web_anschliessen() -> void:
+	if not OS.has_feature("web") or _js_verstecken != null:
+		return
+	_js_verstecken = JavaScriptBridge.create_callback(func(_a: Array) -> void: uhr_buchen())
+	var doc := JavaScriptBridge.get_interface("document")
+	var fenster := JavaScriptBridge.get_interface("window")
+	if doc != null:
+		doc.addEventListener("visibilitychange", _js_verstecken)
+	if fenster != null:
+		fenster.addEventListener("pagehide", _js_verstecken)
 
 
 ## Eine Partie als Verteidiger ist zu Ende (normales Spiel, Tutorial oder gegen einen Angriff).
@@ -245,7 +276,9 @@ static func partie_ende(sieg: bool, runde: int, kills: Dictionary, verteidigungs
 	_lade()
 	_plus("partien")
 	_uhr_buchen()
+	befoerdert = -1
 	if sieg:
+		befoerdert = MenueTafeln.befoerderung(stat("siege"), stat("siege") + 1)
 		_plus("siege")
 	_max("beste_runde", runde)
 	if verteidigungswertung >= 0:

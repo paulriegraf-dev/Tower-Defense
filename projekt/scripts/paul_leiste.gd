@@ -117,7 +117,7 @@ func _male_tipp(art: String) -> void:
 	else:
 		titel = paul.bau_name(art)
 		text = PaulLeiste.erster_satz(tr(str(Werte.PAUL_LADEN[art]["text"])))
-		text += "\n" + tr("Bau-Stufe %d von 3 – steigt mit Pauls Titel") % paul.bau_stufe()
+		text += "\n" + tr("Bau-Stufe %d von 3 – Klick auf den Bau: ausbauen") % paul.bau_stufe(art)
 	var g := Stil.absatz_groesse(text, 200.0, Stil.KLEIN)
 	var gr := Vector2(ceilf(maxf(g.x, Stil.titel_breite(titel, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)
 	var mx := 5.0 + _unter * SCHRITT + 28.0
@@ -178,7 +178,7 @@ static func uebersicht() -> Array:
 	var W := Werte
 	var allg: Array = [
 		Sprache.t("Platz: ein freies Feld oder ein freier Erdwall (ohne Stellung, Turm, Tor). Auf dem Boden ist der Bau ein Hindernis wie eine Fabrik – den Gegnerweg darf er nicht ganz versperren. Paul läuft hin und baut selbst."),
-		Sprache.t("Bau-Stufe 2 ab Titel %s, Stufe 3 ab Titel %s.") % [PaulModus.titel(int(W.PAUL_BAU_STUFEN[0])), PaulModus.titel(int(W.PAUL_BAU_STUFEN[1]))],
+		Sprache.t("Jeden Bau einzeln ausbauen: Klick auf den Bau in der Bauphase. Stufe 2 kostet das %s-Fache, Stufe 3 das %s-Fache des Ladenpreises.") % [Sprache.komma(String.num(float(W.PAUL_AUSBAU[0]), 1)), Sprache.komma(String.num(float(W.PAUL_AUSBAU[1]), 1))],
 		Sprache.t("Klick auf Inkassobüro oder Mautstelle: Wirkkreis und Bilanz der Runde. Rechtsklick in der Bauphase: abreißen (halber Preis)."),
 		Sprache.t("Glitzer-Staub (Kapselautomat): ein Erdwall glitzert golden; die Truppe in der Stellung bzw. der Turm darauf macht +%d %% Schaden.") % roundi((W.PAUL_GLITZER - 1.0) * 100.0)]
 	var zeilen: Array = []

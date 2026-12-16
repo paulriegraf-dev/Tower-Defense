@@ -45,8 +45,8 @@ func _initialize() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	if not Profil.hat_code("allesfrei"):
 		Profil.loese_code("allesfrei")
-	zeilen.append("| Szene | Bild Median | 95 % | Max | Zeichnen CPU | GPU | Aufrufe | Objekte |")
-	zeilen.append("|---|---|---|---|---|---|---|---|")
+	zeilen.append("| Szene | Bild Median | 95 % | Max | Zeichnen CPU | GPU | Aufrufe | Objekte | Grafikspeicher MB | Texturen MB | SubViewports |")
+	zeilen.append("|---|---|---|---|---|---|---|---|---|---|---|")
 
 
 func _naechste() -> void:
@@ -88,6 +88,9 @@ func _starte() -> void:
 	root.add_child(s)
 	current_scene = s
 	s.protokoll_an = false
+	if OS.get_environment("TD_FENSTER") != "":   # feste Fenstergröße (Handy-Bilder), z. B. 915x412
+		var g := OS.get_environment("TD_FENSTER").split("x")
+		DisplayServer.window_set_size(Vector2i(int(g[0]), int(g[1])))
 	phase = 1
 	warte = 2.0
 	set_meta("gebaut", false)
@@ -207,11 +210,59 @@ func _process(_delta: float) -> bool:
 
 
 func _auswerten() -> void:
+	Ruckelwaechter.ueberspringen()   # das Speichern des Bildes ist kein Hänger des Spiels
 	root.get_texture().get_image().save_png(aus.path_join(str(szenen[i]) + ".png"))
 	var n := zeiten.size()
 	zeiten.sort()
 	zeichnen.sort()
 	gpu.sort()
-	zeilen.append("| %s | %.2f | %.2f | %.1f | %.2f | %.2f | %d | %d |" % [szenen[i], zeiten[n / 2], zeiten[int(n * 0.95)], zeiten[n - 1],
-		zeichnen[n / 2], gpu[n / 2], roundi(aufrufe / n), roundi(objekte / n)])
+	var vps: PackedStringArray = []
+	var vp_px := 0
+	for v: Node in root.find_children("*", "SubViewport", true, false):
+		var g := (v as SubViewport).size
+		vp_px += g.x * g.y
+		vps.append("%dx%d" % [g.x, g.y])
+	zeilen.append("| %s | %.2f | %.2f | %.1f | %.2f | %.2f | %d | %d | %.0f | %.0f | %d (%.1f MPx): %s |" % [szenen[i], zeiten[n / 2], zeiten[int(n * 0.95)], zeiten[n - 1],
+		zeichnen[n / 2], gpu[n / 2], roundi(aufrufe / n), roundi(objekte / n),
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+		vps.size(), vp_px / 1000000.0, ", ".join(vps)])
 	print(zeilen[-1])
+	if OS.get_environment("TD_TEXTUREN") != "":   # größte Texturen im Szenenbaum (Schätzung RGBA8, ohne Mipmaps)
+		var tex := {}
+		for kn: Node in root.find_children("*", "", true, false):
+			_texturen_sammeln(kn, tex, 0)
+		var liste: Array = tex.keys()
+		liste.sort_custom(func(a: Texture2D, b: Texture2D) -> bool: return a.get_width() * a.get_height() > b.get_width() * b.get_height())
+		var summe := 0
+		for x: Texture2D in liste:
+			summe += x.get_width() * x.get_height() * 4
+		var t := FileAccess.open(aus.path_join(str(szenen[i]) + "_texturen.txt"), FileAccess.WRITE)
+		t.store_line("%d Texturen im Baum, ~%.1f MB" % [liste.size(), summe / 1048576.0])
+		for x: Texture2D in liste.slice(0, 30):
+			t.store_line("%.2f MB  %dx%d  %s %s" % [x.get_width() * x.get_height() * 4 / 1048576.0, x.get_width(), x.get_height(), x.resource_path, x.get_class()])
+		t.close()
+
+
+func _texturen_sammeln(o: Object, tex: Dictionary, tiefe: int) -> void:
+	if o == null or tiefe > 3:
+		return
+	for p: Dictionary in o.get_property_list():
+		if int(p["type"]) != TYPE_OBJECT or not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		var w: Variant = o.get(p["name"])
+		if w is Texture2D and not (w is ViewportTexture):
+			tex[w] = true
+		elif w is Material or w is SpriteFrames or w is Mesh or w is Theme or w is StyleBox:
+			_texturen_sammeln(w, tex, tiefe + 1)
+	if o is ShaderMaterial:
+		for u: Dictionary in (o as ShaderMaterial).shader.get_shader_uniform_list() if (o as ShaderMaterial).shader != null else []:
+			var w2: Variant = (o as ShaderMaterial).get_shader_parameter(u["name"])
+			if w2 is Texture2D and not (w2 is ViewportTexture):
+				tex[w2] = true
+	if o is SpriteFrames:
+		var sf := o as SpriteFrames
+		for a in sf.get_animation_names():
+			for k in sf.get_frame_count(a):
+				var f := sf.get_frame_texture(a, k)
+				if f != null:
+					tex[f] = true

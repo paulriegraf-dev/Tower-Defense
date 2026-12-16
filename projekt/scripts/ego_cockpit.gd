@@ -1,7 +1,7 @@
 class_name EgoCockpit
 extends RefCounted
 ## [R] Cockpit des Irrtürmers – ersetzt den Aufsatz. Einmal je Runde entsteht an seinem Fuß
-## ein Zufallsturm (Geschütz, Lanze, Frost, Mörser; nie zweimal derselbe hintereinander), er steigt ein: steht still,
+## ein Turm (zuerst Geschütz, danach nach dem häufigsten Turm auf dem Feld – waehle_art), er steigt ein: steht still,
 ## dreht frei, sieht etwas höher. Nach Werte.IRRTUERMER.cockpit.sek oder [R] steigt er aus, der Turm zerfällt sofort.
 ## Im Cockpit 50 % weniger Schaden; Treffer zeigen Risse in der Scheibe. Shift halten = Visier (Rahmen blasst aus, Zoom).
 ## Bilder: assets/neu/ego/cockpit/ (Rahmen 344×192 vor, Turm 128×128 hinter dem Rahmen). Projektile, Strahlen, Radar,
@@ -101,12 +101,29 @@ func _takt(t: float) -> float:
 
 # ------------------------------------------------------------------ Ein- und Aussteigen
 
+## Welcher Turm: das erste Cockpit der Partie ist ein Geschütz, danach folgt es dem häufigsten Turm auf dem Feld
+## (Geschütz → Geschütz, Lanze → Laser, Frost → Frostscheiben); nur Funk/Heil oder gar keiner → Mörser.
+const NACH_TURM := {"geschuetz": "geschuetz", "lanze": "lanze", "frost": "frost"}
+
+static func waehle_art(vorige: String, turm_arten: Array) -> String:
+	if vorige == "":
+		return "geschuetz"
+	var zahl := {}
+	for t: Variant in turm_arten:
+		if NACH_TURM.has(str(t)):
+			zahl[str(t)] = int(zahl.get(str(t), 0)) + 1
+	var beste := ""
+	for t: String in ["geschuetz", "lanze", "frost"]:   # bei Gleichstand gewinnt die frühere Art
+		if zahl.has(t) and (beste == "" or int(zahl[t]) > int(zahl[beste])):
+			beste = t
+	return str(NACH_TURM[beste]) if beste != "" else "moerser"
+
+
 func einsteigen() -> void:
 	if welle == int(ego.spiel.welle):
 		ego.spiel.melde(tr("Das Cockpit geht einmal je Runde."), 1.5)
 		return
-	var wahl: Array = ARTEN.filter(func(a: String) -> bool: return a != letzte)
-	art = str(wahl[randi() % wahl.size()])
+	art = waehle_art(letzte, ego.karte.turm_art.values())
 	letzte = art
 	welle = int(ego.spiel.welle)
 	ring = kit.spell_ring()

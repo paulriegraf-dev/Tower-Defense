@@ -23,7 +23,7 @@ var kamera: Camera3D
 var _boden_vp: SubViewport
 var _decke_vp: SubViewport
 var _waende: MeshInstance3D
-var _wand_sig := ""
+var _wand_sig := -1
 var _wand_in := 0.0
 var _bilder := {}               # instance_id eines Sprite2D -> Sprite3D
 var _umrisse := {}              # instance_id -> Sprite3D: Umriss, der durch Wände scheint (wie in der Stilprobe)
@@ -141,7 +141,7 @@ func einrichten(p_spiel: Node) -> void:
 	kamera.far = 400.0
 	add_child(kamera)
 	kamera.make_current()
-	ShaderHalter.vorwaermen(kamera, BrakkFx.alle_sheets())   # 16.12.: alle Effekt-Shader einmal beim Start übersetzen (Browser: kein Hänger beim ersten Einsatz)
+	ShaderHalter.vorwaermen.call_deferred(self, kamera, BrakkFx.alle_sheets())   # alle Effekt-Shader beim Start übersetzen (Browser: kein Hänger beim ersten Einsatz); einen Schritt später, wenn die Lichter stehen
 	var passend := _passend_z()
 	_z_min = passend   # weiter heraus als „ganze Karte“ nicht: sonst sieht man das Ende der Landschaft
 	if OS.get_environment("TD_ZOOM") != "":
@@ -227,14 +227,16 @@ func _web_gross() -> bool:
 	var g := DisplayServer.window_get_size()
 	return g.x * g.y > WEB_GROSS_PIXEL
 static var sparen := false
+## Browser, zweite Stufe (immer noch über SPAREN_MS nach dem Abschalten des Glühens): Schichten im Takt wie in der Ego-Sicht.
+static var sparen_takt := false
 var _umgebung: Environment
 var _spar_sek := 0.0
 var _spar_bilder := 0
 
 func _sparen_pruefen(echt: float) -> void:
-	if sparen or not OS.has_feature("web") or get_viewport().disable_3d or echt > 0.25:
+	if sparen_takt or not OS.has_feature("web") or get_viewport().disable_3d or echt > 0.25:
 		return   # Menü davor oder ein einzelner Hänger (Tab im Hintergrund, Laden) zählt nicht
-	if _web_gross():
+	if _web_gross() and not sparen:
 		sparen = true   # Fenster erst nachträglich groß (Vollbild)
 		_sparen_an()
 		return
@@ -243,8 +245,11 @@ func _sparen_pruefen(echt: float) -> void:
 	if _spar_sek < SPAREN_SEK:
 		return
 	if _spar_sek * 1000.0 / _spar_bilder > SPAREN_MS:
-		sparen = true
-		_sparen_an()
+		if sparen:
+			sparen_takt = true   # Stufe 2: Boden und Decke auch in der Draufsicht nur im Takt
+		else:
+			sparen = true
+			_sparen_an()
 	_spar_sek = 0.0
 	_spar_bilder = 0
 
@@ -265,7 +270,7 @@ func _beobachte(n: CanvasItem) -> void:
 func _schicht_neu(n: CanvasItem) -> void:
 	if _boden_vp == null or get_viewport() == null or get_viewport().disable_3d or WebMess.vp_aus:
 		return
-	if ego != null:
+	if ego != null or _takt_an():
 		# 12.12. (Browser-Messung): In der Ego-/Schulter-Sicht zeichnen Pfeile, Puls, Schatten und Brakk die beiden
 		# Schichten jedes Bild neu – das ganze Spielfeld (1792×896) zweimal je Bild, zwei Drittel aller Zeichenobjekte.
 		# Aus Augenhöhe reicht EGO_SCHICHT_HZ; das Neuzeichnen wird gesammelt und in _schichten_takt ausgelöst.
@@ -281,6 +286,10 @@ func _schicht_neu(n: CanvasItem) -> void:
 
 
 const EGO_SCHICHT_HZ := 30.0
+
+## „HD-2D leicht“ mit 60 Bildern/s: Boden und Decke auch in der Draufsicht nur im Takt (bei 30 Bildern/s ohnehin).
+func _takt_an() -> bool:
+	return (HandyLeistung.leicht() and Engine.max_fps != 30) or sparen_takt
 var _boden_offen := false
 var _decke_offen := false
 var _schicht_ms := 0
@@ -352,8 +361,8 @@ func _process(delta: float) -> void:
 			_decke_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		elif WebMess.vp_aus:
 			pass
-		elif ego != null:
-			if _vp_netz <= 0.0:
+		elif ego != null or _takt_an():
+			if _vp_netz <= 0.0 or (ego == null and laeuft):
 				_vp_netz = 0.25
 				_boden_offen = true
 				_decke_offen = true
@@ -368,7 +377,7 @@ func _process(delta: float) -> void:
 	_wand_in -= echt
 	if _wand_in <= 0.0:
 		_wand_in = 0.2
-		var sig := str(karte.feld) + str(karte.ausbau) + str(karte.stuetze_von.size()) + str(karte.panzer.size()) + Werte.wand_stil
+		var sig := [karte.feld, karte.ausbau, karte.stuetze_von.size(), karte.panzer.size(), Werte.wand_stil].hash()   # Hash statt Text: ~20× billiger
 		if sig != _wand_sig:
 			_wand_sig = sig
 			_baue_waende()
@@ -640,6 +649,9 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		b.offset = versatz
 	if b.position != ort:
 		b.position = ort
+	if ego != null and traeger is Zonenbau and (traeger as Zonenbau).art == "hq" \
+			and _ansicht8(b, "myr_hq8", MYR_HQ8_FUSS, _welt_3d(traeger.global_position, hoehe + 0.002)):
+		billboard = BaseMaterial3D.BILLBOARD_FIXED_Y   # Myriaden-HQ: 8 Ansichten statt mitdrehendem Bild
 	var neigung := float(traeger.get_meta("neigung", 0.0)) if ego != null and traeger is Einheit and s == (traeger as Einheit)._sprite else 0.0
 	if neigung != 0.0:
 		billboard = BaseMaterial3D.BILLBOARD_DISABLED   # Boss-Präsenz 1d: vorgebeugt (zur Kamera gedreht, um den Fußpunkt geneigt)
@@ -1030,6 +1042,9 @@ func _bauten_bilder() -> void:
 			b.pixel_size = 1.7 / Werte.ZELLE
 			b.offset = Vector2(-57, -(128 - 111))
 			b.position = _welt_3d(m + Vector2(0, 26), 0.002)
+			b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			if ego != null and kamera != null:
+				_ansicht8(b, "hq8", HQ8_FUSS, _welt_3d(m, 0.002))
 		else:
 			b.texture = karte.neu_bild("gebaeude/checkpoint_feind.png" if extra[z] == "cp_feind" else "gebaeude/checkpoint.png")
 			b.region_rect = Rect2(0, 0, 48, 48)
@@ -1041,6 +1056,32 @@ func _bauten_bilder() -> void:
 			_bauten.erase(z)
 			_fabrik_seit.erase(z)
 	_bauten_erstes = false
+
+
+## Ego-/Schultersicht: Die beiden HQs (Technoclan, Myriaden – dort steckt in Befehl 24 das Lichtterminal) zeigen je
+## Blickrichtung eine von 8 Ansichten (gebaeude/hq8/, gebaeude/myr_hq8/), stehen aufrecht auf ihrem Fußpunkt und
+## schalten beim Herumgehen um – sie drehen sich nicht mehr als Ganzes mit der Kamera.
+const ANSICHT8_RICHTUNGEN := ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+const ANSICHT8_GROESSE := 124.0
+const HQ8_FUSS := Vector2(62, 116)       # Fußpunkt in den 124-px-Bildern (wie Zeile 111 im alten 128-px-Bild)
+const MYR_HQ8_FUSS := Vector2(62, 113)   # dito für myr_hq_gross (Zeile 108)
+
+func _ansicht8(b: Sprite3D, ordner: String, fuss_px: Vector2, fuss: Vector3) -> bool:
+	var zu_kamera := kamera.global_position - fuss
+	var w := atan2(zu_kamera.x, zu_kamera.z)   # 0 = Kamera im Süden (+Z) sieht die Vorderseite
+	var pfad := "gebaeude/%s/%s.png" % [ordner, ANSICHT8_RICHTUNGEN[posmod(roundi(w / (TAU / 8.0)), 8)]]
+	if not ResourceLoader.exists(Werte.NEU + pfad):
+		return false
+	var tex := karte.neu_bild(pfad)
+	if b.texture != tex:
+		b.texture = tex
+	b.region_enabled = true
+	b.region_rect = Rect2(0, 0, ANSICHT8_GROESSE, ANSICHT8_GROESSE)
+	b.flip_h = false
+	b.offset = Vector2(-fuss_px.x, -(ANSICHT8_GROESSE - fuss_px.y))
+	b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	b.position = fuss
+	return true
 
 
 ## Bauvorschau als richtige Form (16.11.): Mauer als durchsichtiger Block, Fabrik, Turm, Batterie (mit Pilotenfabrik)
@@ -2059,7 +2100,7 @@ func _vignette() -> void:
 	_vignette_ebene.layer = 1
 	var flaeche := ColorRect.new()
 	flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flaeche.size = Vector2(1280, 720)
+	flaeche.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # ganze sichtbare Fläche (aspect expand)
 	var sh := Shader.new()
 	sh.code = """
 shader_type canvas_item;

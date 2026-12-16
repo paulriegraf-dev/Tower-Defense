@@ -210,7 +210,7 @@ func _process(_delta: float) -> bool:
 				_welle("rauch", 1)
 				var r1: Gegner = spiel._neuer_gegner("rauch", Werte.START_ZELLE, spiel._erstes_ziel)
 				var r2: Gegner = spiel._neuer_gegner("rauch", Werte.START_ZELLE, spiel._erstes_ziel)
-				pruefe(r1.granate == "rauch" and r2.granate == "gas", "D V1: Rauch und Gas (%s, %s)" % [r1.granate, r2.granate])
+				pruefe(r1.granate == "gas" and r2.granate == "kleber", "D V1: Gas und Kleber (%s, %s)" % [r1.granate, r2.granate])
 				var p := k.mitte(Vector2i(x0 + 2, my))
 				_fabrik(Vector2i(x0 + 3, my))
 				_turm(Vector2i(x0 + 2, my + 3))

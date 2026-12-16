@@ -1,6 +1,7 @@
 extends SceneTree
-## 25.11.: Sanitäter-Heilung stapelt abnehmend (Werte.SANITAETER_STAPEL): 1, 4, 5, 7 Sanitäter auf einem Ziel heilen je
-## Takt das 1,0- / 4,0- / 4,5- / 4,75-Fache des Grundwerts; sich selbst heilt keiner.
+## Sanitäter-Heilung stapelt abnehmend (Werte.SANITAETER_STAPEL 1 / 0,5 / 0,25 / 0): 1, 4, 5, 7 Sanitäter auf einem Ziel
+## heilen je Takt das 1,0- / 1,75-Fache des Grundwerts; je Ziel höchstens SANI_HEIL_DECKEL des Maxlebens je Sekunde;
+## sich selbst heilt keiner.
 ##   godot --headless --path . -s werkzeuge/sanitest.gd
 var fehler: Array[String] = []
 var spiel: Node
@@ -26,7 +27,7 @@ func _los() -> void:
 	var zelle := Vector2i(14, 6)
 	var mitte: Vector2 = spiel.karte.mitte(zelle)
 	var grund := float(Werte.GEGNER["sani"]["heilung"])
-	for fall: Array in [[1, 1.0], [4, 4.0], [5, 4.5], [7, 4.75], [10, 4.75]]:
+	for fall: Array in [[1, 1.0], [4, 1.75], [5, 1.75], [7, 1.75], [10, 1.75]]:
 		for g in spiel.gegner:
 			g.queue_free()
 		spiel.gegner.clear()
@@ -51,6 +52,23 @@ func _los() -> void:
 	var z: Gegner = spiel.gegner[0]
 	var helfer: Array = spiel.gegner.slice(1, 8)
 	pruefe(is_equal_approx(s_nah._stapel_anteil(z, helfer), 1.0) and is_equal_approx(s_fern._stapel_anteil(z, helfer), 0.0), "Reihenfolge nach Abstand")
+	# Deckel: ein kleines Ziel (Maxleben 100) bekommt von vier Sanitätern höchstens 3 % = 3 Leben
+	for g in spiel.gegner:
+		g.queue_free()
+	spiel.gegner.clear()
+	var klein: Gegner = spiel._neuer_gegner("hund", zelle, 0)
+	klein.position = mitte
+	klein.max_leben = 100.0
+	klein.leben = 10.0
+	var vier: Array = []
+	for i in 4:
+		var s4: Gegner = spiel._neuer_gegner("sani", zelle, 0)
+		s4.position = mitte + Vector2(2.0 + i, 0.0)
+		vier.append(s4)
+	for s4: Gegner in vier:
+		s4._abkling = 0.0
+		s4._heile(s4.reichweite_px())
+	pruefe(is_equal_approx(klein.leben - 10.0, Werte.SANI_HEIL_DECKEL * 100.0), "Deckel: %.2f geheilt (soll %.2f)" % [klein.leben - 10.0, Werte.SANI_HEIL_DECKEL * 100.0])
 	# sich selbst heilt er nicht
 	for g in spiel.gegner:
 		g.queue_free()

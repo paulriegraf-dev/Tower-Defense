@@ -689,6 +689,8 @@ func _ziel() -> Dictionary:
 	if k == null or k.gefallen:
 		return {}
 	var e: EgoModus = spiel.ego
+	if e != null and e.kit is EgoPaul and (e.kit as EgoPaul).traenke.beute.rauch > 0.0:
+		return {}   # Pauls Rauch: Gegner zielen nicht auf ihn
 	var fuss := e.hoehe if e != null else 0.0
 	return {"pos": k.position, "sprung": (fuss - e._boden()) if e != null else 0.0, "fuss": fuss, "durchlass": k.unverwundbar > 0.0, "v": _brakk_v}
 
@@ -857,7 +859,10 @@ func _bilder_weiter(dt: float) -> void:
 
 func _bild_weg(e: Dictionary) -> void:
 	if e.get("bild") != null and is_instance_valid(e["bild"]):
-		(e["bild"] as Node).queue_free()
+		if bild != null and (e["bild"] as Node).has_meta("neu"):
+			bild.zurueck(e["bild"] as Node3D)   # Kopf mit Schweif: in den Vorrat (brakk_geschossbild.gd)
+		else:
+			(e["bild"] as Node).queue_free()
 	e["bild"] = null
 	if e.has("art") and e.get("schatten") != null and is_instance_valid(e["schatten"]):   # BE2: Schatten des Plasmaballs
 		(e["schatten"] as Node).queue_free()

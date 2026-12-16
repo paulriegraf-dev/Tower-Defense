@@ -157,6 +157,8 @@ func trifft(g: Gegner, schaden: float, quelle: String, ring_name: String = "") -
 		f().zaehler["illusion_schaden"] = int(f().zaehler.get("illusion_schaden", 0)) + roundi(schaden)
 	if lebte and (not is_instance_valid(g) or g._tot):
 		jeton(int(w("jetons")["kill"]))
+		if is_instance_valid(g):
+			traenke.beute.bei_kill(g)
 
 
 # ------------------------------------------------------------------ Aktionen
@@ -206,7 +208,7 @@ func weiter(echt: float, frei: bool) -> void:
 	if ph == 1 and _phase != 1:
 		neue_runde()   # Wellenstart (EgoKit.neue_runde ruft sonst niemand)
 	elif ph != 1 and _phase == 1:
-		zauber.misch.runde_ende()   # Köder und Schmiergeld nicht in die Bauphase mitnehmen
+		zauber.runde_ende()         # Köder und Schmiergeld nicht in die Bauphase mitnehmen, der Paulslot endet
 		traenke.runde_ende()        # Tränke, die diese Welle gewirkt haben, sind aufgebraucht
 	_phase = ph
 	if not _uebung and ego.spiel.tutorial is BrakkTutorial:
@@ -217,7 +219,7 @@ func weiter(echt: float, frei: bool) -> void:
 	_takt -= echt
 	_blink_rest = maxf(0.0, _blink_rest - echt)
 	_dash_rest = maxf(0.0, _dash_rest - echt)
-	if zielt and (zauber.zaubert() or zauber.slots.size() < 3):
+	if zielt and (zauber.zaubert() or zauber.slots.is_empty()):
 		zielt = false
 	zauber.weiter(echt)
 	vorschau.weiter(echt)
@@ -230,7 +232,7 @@ func weiter(echt: float, frei: bool) -> void:
 			_wirf()
 	traenke.weiter(echt, frei and _dash < 0.0 and _wurf_los < 0.0, _links)
 	gacha.weiter(echt)
-	if frei and _links and _takt <= 0.0 and not zauber.zaubert() and _dash < 0.0 and _wurf_los < 0.0 and not traenke.granatwerfer():
+	if frei and _links and _takt <= 0.0 and not zauber.zaubert() and _dash < 0.0 and _wurf_los < 0.0 and not traenke.granatwerfer() and not traenke.beute.ladestrahl_an():
 		_takt = takt_sek()
 		_wurf_los = float(w("muenze")["los"])   # Ausholen, dann fliegt die Münze
 		haende.wurf()
@@ -256,9 +258,15 @@ func neue_runde() -> void:
 		ego.spiel.melde(tr("Goldene Munition: +%d %% Schaden diese Welle.") % roundi((gold_faktor - 1.0) * 100.0), 4.0, "geld")
 
 
-## Fallen kostet „tod“ Anteil der Jetons; Tränke bleiben.
+## Treffer auf Paul: Schildrune und Sondes Schild (Gacha-Beute) fangen den Verlust ab.
+func nach_treffer(k: Kommandant, verlust: float) -> void:
+	traenke.beute.nach_treffer(k, verlust)
+
+
+## Fallen kostet „tod“ Anteil der Jetons (außer eine Ägis liegt im Beutel); Tränke bleiben.
 func gefallen() -> void:
-	jeton_verlust(float(w("jetons")["tod"]))
+	if not traenke.beute.aegis_rettet():
+		jeton_verlust(float(w("jetons")["tod"]))
 	_links = false
 	zielt = false
 	_wurf_los = -1.0
@@ -468,10 +476,10 @@ func wirk_blitz(farbe: Color) -> void:
 
 # ------------------------------------------------------------------ Münzwurf
 
-## Sekunden zwischen zwei Würfen (Taktring kürzt, Wirbelring läuft an, Goldene Munition beschleunigt).
+## Sekunden zwischen zwei Würfen (Taktring kürzt, Wirbelring läuft an, Goldene Munition und Schnellfeuer beschleunigen).
 func takt_sek() -> float:
 	var anlauf := lerpf(1.0, float(ring_wert(ring(), "anlauf", 1.0)), clampf(_feuer_s / 2.0, 0.0, 1.0))
-	return float(w("muenze")["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf / gold_faktor / trank_faktor("tempo")
+	return float(w("muenze")["takt"]) * float(ring_wert(ring(), "takt", 1.0)) / anlauf / gold_faktor / trank_faktor("tempo") / zauber.klein.tempo_faktor()
 
 
 func muenz_schaden() -> float:
@@ -503,19 +511,41 @@ func muenz_bild() -> Sprite3D:
 func _wirf() -> void:
 	var d := w("muenze")
 	var von := hand3d()
-	var r := (zielpunkt(float(d["weite"])) - von).normalized()
-	var k := muenz_bild()
-	ego.hd.add_child(k)
-	k.position = von
-	_muenzen.append({"p": von, "v": r * float(d["tempo"]), "weg": 0.0, "knoten": k, "spur": von})
+	muenze_los(von, (zielpunkt(float(d["weite"])) - von).normalized(), 1.0, float(d["weite"]), "muenze", false)
+	_mitwerfen()
 	klang("paul_muenzen", "brakk-schuss-a", -6.0)
 	ego._kick += 0.015
 
 
-func _muenzen_weiter(dt: float) -> void:
+## Eine Münze fliegt von `von` in Richtung `r` (Länge 1): `faktor` × Münzschaden, höchstens `weite` Felder.
+func muenze_los(von: Vector3, r: Vector3, faktor: float, weite: float, quelle: String, ueber_illusion: bool) -> void:
+	var k := muenz_bild()
+	ego.hd.add_child(k)
+	k.position = von
+	_muenzen.append({"p": von, "v": r.normalized() * float(w("muenze")["tempo"]), "weg": 0.0, "knoten": k, "spur": von,
+		"faktor": faktor, "weite": weite, "quelle": quelle, "illusion": ueber_illusion})
+
+
+## Jede Silhouette wirft mit („mitwurf“ der Stärke), wenn ein Gegner in Wurfweite vor ihr steht.
+func _mitwerfen() -> void:
 	var weite := float(w("muenze")["weite"])
+	for sil in silhouetten:
+		if not sil.sichtbar():
+			continue
+		var von := sil.position + Vector3(0, 0.7, 0)
+		var ziel: Gegner = null
+		for g: Gegner in ego.spiel.ego_gegner():
+			if is_instance_valid(g) and not g._tot and not ego.spiel._geschuetzt(g) and ego._ziel_mitte(g).distance_to(von) <= weite:
+				if ziel == null or ego._ziel_mitte(g).distance_to(von) < ego._ziel_mitte(ziel).distance_to(von):
+					ziel = g
+		if ziel != null:
+			muenze_los(von, ego._ziel_mitte(ziel) - von, float(w("zauber")["mitwurf"]), weite, "muenze", true)
+
+
+func _muenzen_weiter(dt: float) -> void:
 	var noch: Array = []
 	for m: Dictionary in _muenzen:
+		var weite := float(m.get("weite", w("muenze")["weite"]))
 		var weg_frei := true
 		var schritte := maxi(1, ceili((m["v"] as Vector3).length() * dt / 0.08))
 		for i in schritte:
@@ -527,7 +557,7 @@ func _muenzen_weiter(dt: float) -> void:
 			var schild: bool = not ego.spiel.endkampf and neu.x < float(Werte.ZONE_SPALTEN)
 			var g := _gegner_bei(neu)
 			if g != null:
-				_muenz_treffer(g, neu)
+				_muenz_treffer(g, neu, m)
 				weg_frei = false
 				break
 			if neu.y <= 0.02 or mauer or schild or float(m["weg"]) > weite:
@@ -559,8 +589,10 @@ func _gegner_bei(p: Vector3) -> Gegner:
 	return null
 
 
-func _muenz_treffer(g: Gegner, p3: Vector3) -> void:
-	trifft(g, muenz_schaden(), "muenze", ring())
+func _muenz_treffer(g: Gegner, p3: Vector3, m: Dictionary = {}) -> void:
+	illusion = bool(m.get("illusion", false))
+	trifft(g, muenz_schaden() * float(m.get("faktor", 1.0)), str(m.get("quelle", "muenze")), ring())
+	illusion = false
 	_treffer_n += 1
 	if _treffer_n % int(w("jetons")["treffer_je"]) == 0:
 		jeton(1)
@@ -651,10 +683,11 @@ func haupt() -> PaulSilhouette:
 	return null
 
 
-## Neue echte Silhouette an `wo` (die alte verschwindet).
+## Neue echte Silhouette an `wo`; stehen schon „sil_max“ echte, verschwindet die älteste.
 func silhouette_setzen(wo: Vector3, sek: float) -> PaulSilhouette:
-	var alt := haupt()
-	if alt != null:
+	var echte := silhouetten.filter(func(x: PaulSilhouette) -> bool: return not x.spiegel and x.sichtbar())
+	while echte.size() >= int(w("zauber")["sil_max"]):
+		var alt: PaulSilhouette = echte.pop_back()
 		silhouetten.erase(alt)
 		alt.weg()
 	var sil := PaulSilhouette.new(self, wo, sek)
@@ -768,6 +801,19 @@ func _dash_start() -> void:
 	ego._fov_puls = maxf(ego._fov_puls, 4.0 + 3.0 * k)
 	ego._trauma = minf(1.0, ego._trauma + 0.1)
 	klang("paul_muenzen", "hit-thud", -8.0)
+
+
+## Dash ohne Laden und Abklingzeit (Sturmlauf): `r` Richtung, `weite` in Pixeln.
+func zauber_dash(r: Vector2, weite: float) -> void:
+	_dash_r = r.normalized()
+	_dash_von = ego._fuss2d()
+	_dash_weite = weite
+	_dash_weg = 0.0
+	_dash = 0.0
+	_dash_schon = {}
+	_dash_nr += 1
+	ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, float(w("dash")["dauer"]) + 0.05)
+	ego._fov_puls = maxf(ego._fov_puls, 5.0)
 
 
 func _dash_weiter(dt: float) -> void:
@@ -925,7 +971,7 @@ func glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> bool:
 	if not GLYPHEN.has(art):
 		return false
 	var ton := Color.WHITE if farbe == EgoModus.LICHT or farbe == BrakkHolo.HOLO_TEXT else farbe.lightened(0.35)
-	if art == "zauber" and zauber.slots.size() >= 3 and not vorschau.gelernt():
+	if art == "zauber" and not zauber.slots.is_empty() and not vorschau.gelernt():
 		ton = Color(0.45, 0.45, 0.5, 0.9)   # noch nicht gelernt: grau
 	if PaulSymbole.zeichne(ego._bild, leiste_symbol(art), mitte, 1.0, ton):
 		return true
@@ -936,9 +982,9 @@ func glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> bool:
 	return true
 
 
-## Symbol eines Leistenfelds (PaulSymbole): auf [R] das des eingelegten Zaubers, ohne drei Slots die Glyphe.
+## Symbol eines Leistenfelds (PaulSymbole): auf [R] das des eingelegten Zaubers, ohne Slots der Koffer.
 func leiste_symbol(art: String) -> String:
-	if art == "zauber":   # noch keine drei Slots: der geschlossene Koffer
+	if art == "zauber":   # keine Slots: der geschlossene Koffer
 		var s := zauber.spell_jetzt()
 		return s if s != "" else "koffer"
 	return art
@@ -968,6 +1014,12 @@ func male_leisten(g: Vector2) -> void:
 		if i < zauber.slots.size():
 			var e: String = zauber.slots[i]
 			male_glyphe(bild, "elem_" + e.to_lower(), r.get_center(), 2.0, PaulZauber.FARBE[e])
+	for i in 3:   # darunter je Größe (klein, mittel, groß) die Abklingzeit als Balken
+		var ab: Array = zauber.abkling_von(i + 1)
+		var b := Rect2(rx + 1.0 + i * 15.0, y - 19.0, 14.0, 3.0)
+		bild.draw_rect(b, Color(0.04, 0.05, 0.08, 0.75))
+		var k := clampf(float(ab[0]) / maxf(0.01, float(ab[1])), 0.0, 1.0)
+		bild.draw_rect(Rect2(b.position, Vector2(b.size.x * (1.0 - k), b.size.y)), Color(GOLD, 0.9) if k <= 0.0 else Color(0.6, 0.6, 0.65, 0.8))
 	var sil := haupt()
 	if sil != null:   # über [Shift]: Silhouette mit Restzeit-Ring
 		var m := Vector2(roundf((g.x - breite) / 2.0) + LEISTE.find("shift") * (s + abst) + s / 2.0, y - 14.0)

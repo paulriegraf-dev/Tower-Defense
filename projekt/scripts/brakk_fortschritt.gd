@@ -26,13 +26,16 @@ const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "La
 	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
 	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag",   # statt Sondengewehr
 	"muenze": "Münzwurf", "goldregen": "Goldregen", "gluecksbombe": "Glücksbombe", "bannkreis": "Bannkreis", "dash": "Dash",   # Paul
-	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "einsatz": "Einsatz", "jackpot": "Jackpot"}
+	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "einsatz": "Einsatz", "jackpot": "Jackpot",
+	"muenzfaecher": "Münzfächer", "wuerfelwurf": "Würfelwurf", "geldwirbel": "Geldwirbel",
+	"zahltag": "Zahltag", "kurssturz": "Kurssturz", "sturmlauf": "Sturmlauf",
+	"ladestrahl": "Ladestrahl", "leihschild": "Sondes Schild", "begleiter": "PliPlop-Begleiter"}
 ## welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
 	"irrtuermer": ["prellbolzen", "fingerstrahl", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
 	"sonde7": ["mp", "laser_hand", "schild", "schrot", "schildpistole", "schildstoss", "luftschlag", "ring", "sonst"],
-	"paul": ["muenze", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "inflation", "erdbeben", "einsatz", "jackpot", "band", "dash", "ring", "sonst"],
+	"paul": ["muenze", "muenzfaecher", "wuerfelwurf", "geldwirbel", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "inflation", "zahltag", "kurssturz", "sturmlauf", "ladestrahl", "leihschild", "begleiter", "erdbeben", "einsatz", "jackpot", "band", "dash", "ring", "sonst"],
 }
 ## umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
 ## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur

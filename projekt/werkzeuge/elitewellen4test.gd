@@ -122,7 +122,7 @@ func _process(_delta: float) -> bool:
 					pruefe(_zaehle(z, typ) >= 1, "A %s V%d: %d Trupps, %d × %s" % [typ, r, z.size(), _zaehle(z, typ), typ])
 			pruefe(ew.zusatz("belagerung", 1, 3).filter(func(t: Dictionary) -> bool: return str(t.get("wenn", "")) == "dock").size() == 1, "A Belagerung V1: Wurf beim Andocken")
 			pruefe(float(ew.zusatz("belagerung", 2, 3)[1]["pause"]) == 8.0, "A Belagerung V2: zweiter Turm 8 s später")
-			pruefe(ew.zusatz("schwarm", 3, 3).size() == 3, "A Schwarm V3: Kette aus drei Geistern")
+			pruefe(ew.zusatz("schwarm", 3, 3).size() == 4, "A Schwarm V3: Kette aus drei Geistern und ein Zusatztrupp")
 			_naechster()
 		"B":
 			if bilder == 1:
@@ -165,14 +165,14 @@ func _process(_delta: float) -> bool:
 				var vorher: int = spiel._im_flug
 				merk["von"] = s.position
 				s.nimm_schaden(1.0e9, true)
-				pruefe(spiel._im_flug - vorher == 3, "C Drohnenwurf: drei Drohnen in der Luft (%d)" % (spiel._im_flug - vorher))
+				pruefe(spiel._im_flug - vorher == Werte.DROHNENWURF_ANZAHL, "C Drohnenwurf: DROHNENWURF_ANZAHL Drohnen in der Luft (%d)" % (spiel._im_flug - vorher))
 				pruefe(not spiel.raeumen(), "C die Welle wartet auf sie")
 			if spiel._im_flug == 0 and bilder > 2:
 				var d: Array = spiel.gegner.filter(func(g: Gegner) -> bool: return g.typ == "enterer")
 				var weit := 0.0
 				for g: Gegner in d:
 					weit = maxf(weit, g.position.distance_to(merk["von"]) / Werte.ZELLE)
-				pruefe(d.size() == 3 and weit <= Werte.DROHNENWURF_WEIT + 0.6 and weit >= 1.0, "C drei gelandet, bis %.1f Felder weit" % weit)
+				pruefe(d.size() == Werte.DROHNENWURF_ANZAHL and weit <= Werte.DROHNENWURF_WEIT + 0.6 and weit >= 1.0, "C alle gelandet, bis %.1f Felder weit" % weit)
 				_naechster()
 			elif sek > 6.0:
 				pruefe(false, "C Drohnen landen nicht")

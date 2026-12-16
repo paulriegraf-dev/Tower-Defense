@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/neu/kulisse/ego/wolken.png" id="1_roqvx"]
 
-[sub_resource type="Shader" id="Shader_roqvx"]
+[sub_resource type="Shader" id="Shader_w0h1d"]
 code = "
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
@@ -22,7 +22,7 @@ void fragment() {
 
 [resource]
 render_priority = 0
-shader = SubResource("Shader_roqvx")
+shader = SubResource("Shader_w0h1d")
 shader_parameter/bild = ExtResource("1_roqvx")
 shader_parameter/hell = Color(0.43529412, 0.29411766, 0.4, 1)
 shader_parameter/mittel = Color(0.65882355, 0.37254903, 0.38431373, 1)

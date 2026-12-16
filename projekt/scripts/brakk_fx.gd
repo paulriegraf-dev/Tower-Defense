@@ -245,7 +245,29 @@ func _mat(tex: Texture2D, farbe: Color, billboard: bool) -> StandardMaterial3D:
 	return m
 
 
+## Ausgediente Flächen (Schuss, Schweif, Blitz, Funken …) bleiben versteckt liegen und werden beim nächsten Effekt neu
+## eingestellt, statt je Schuss Mesh, Material und Knoten neu zu bauen (im Browser spürbar).
+const VORRAT_FLAECHEN := 96
+var _frei: Array[MeshInstance3D] = []
+
 func _quad(tex: Texture2D, farbe: Color, groesse: Vector2, billboard: bool) -> MeshInstance3D:
+	while not _frei.is_empty():
+		var alt: MeshInstance3D = _frei.pop_back()
+		if not is_instance_valid(alt) or not (alt.material_override is StandardMaterial3D):
+			continue
+		var aq := alt.mesh as QuadMesh
+		aq.size = groesse
+		aq.center_offset = Vector3.ZERO
+		var am := alt.material_override as StandardMaterial3D
+		am.albedo_texture = tex
+		am.albedo_color = farbe
+		am.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED if billboard else BaseMaterial3D.BILLBOARD_DISABLED
+		am.uv1_scale = Vector3.ONE
+		am.uv1_offset = Vector3.ZERO
+		am.texture_repeat = true
+		alt.transform = Transform3D.IDENTITY
+		alt.visible = true
+		return alt
 	var q := QuadMesh.new()
 	q.size = groesse
 	var mi := MeshInstance3D.new()
@@ -254,6 +276,14 @@ func _quad(tex: Texture2D, farbe: Color, groesse: Vector2, billboard: bool) -> M
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ego.hd.add_child(mi)
 	return mi
+
+
+func _zurueck(mi: MeshInstance3D) -> void:
+	if _frei.size() < VORRAT_FLAECHEN and mi.material_override is StandardMaterial3D and mi.mesh is QuadMesh:
+		mi.visible = false
+		_frei.append(mi)
+	else:
+		mi.queue_free()
 
 
 ## Streifen von a nach b, der zur Kamera steht (Achsen-Billboard).
@@ -285,6 +315,25 @@ func schuss(a: Vector3, b: Vector3, farbe: Color, trifft: bool = true, kern: Col
 	_richte(schweif, a, a, 0.0)
 	if trifft:
 		_teile.append({"knoten": null, "art": "einschlag_spaeter", "t": 0.0, "dauer": flug, "b": b, "farbe": farbe, "a": a})
+
+
+## Schrotkugel: wie `schuss`, aber eigenes Tempo, kleiner Kopf und längerer Schweif – im Fächer einzeln lesbar.
+func kugel(a: Vector3, b: Vector3, farbe: Color, trifft: bool, kern: Color, tempo: float, schweif_sek: float, gross: float) -> void:
+	var flug := clampf(a.distance_to(b) / tempo, 0.06, 0.3)
+	var kopf := _quad(_bolzen(), kern, Vector2(1, 1), false)
+	var schweif := _quad(_streifen(), Color(farbe, 0.7), Vector2(1, 1), false)
+	_teile.append({"knoten": kopf, "art": "kopf", "t": 0.0, "dauer": flug, "a": a, "b": b, "farbe": farbe, "gross": gross})
+	_teile.append({"knoten": schweif, "art": "schweif", "t": 0.0, "dauer": flug + schweif_sek, "a": a, "b": b, "flug": flug,
+		"schweif_sek": schweif_sek, "gross": gross, "alpha": 0.7})
+	_richte(kopf, a, a.lerp(b, 0.001), 0.0)
+	_richte(schweif, a, a, 0.0)
+	if trifft:
+		_teile.append({"knoten": null, "art": "einschlag_spaeter", "t": 0.0, "dauer": flug, "b": b, "farbe": farbe, "a": a})
+
+
+## Mündungsblitz (Stern-Sheet) an `wo`, `gross` = Größe gegenüber dem Pistolenblitz.
+func muendung(wo: Vector3, farbe: Color, gross: float) -> void:
+	_sprite("muendung", wo, farbe, gross)
 
 
 ## `art`: "einschlag" (Gegner getroffen) oder "funken" (Wand, Boden); Sheet in zufälliger Richtung, sonst Code-Blitz.
@@ -506,7 +555,7 @@ func weiter(dt: float) -> void:
 			if t["art"] == "einschlag_spaeter":
 				_einschlag(t["b"], t["farbe"], 1.0, "funken")
 			elif mi != null and is_instance_valid(mi):
-				mi.queue_free()
+				_zurueck(mi)
 			continue
 		if mi != null and not is_instance_valid(mi):
 			continue
@@ -516,15 +565,16 @@ func weiter(dt: float) -> void:
 				var b: Vector3 = t["b"]
 				var p := a.lerp(b, k)
 				var r := (b - a).normalized()
-				_richte(mi, p - r * 12.0 * PIXEL * 4.0, p, 5.0 * PIXEL * 4.0)
+				var g := float(t.get("gross", 1.0))
+				_richte(mi, p - r * 12.0 * PIXEL * 4.0 * g, p, 5.0 * PIXEL * 4.0 * g)
 			"schweif":
 				var a: Vector3 = t["a"]
 				var b: Vector3 = t["b"]
 				var flug := float(t["flug"])
 				var kopf := clampf(float(t["t"]) / flug, 0.0, 1.0)
-				var ende := clampf((float(t["t"]) - SCHWEIF_SEK * 0.3) / flug, 0.0, 1.0)
-				_richte(mi, a.lerp(b, ende), a.lerp(b, kopf), 0.11 * (1.0 - k * 0.5))
-				(mi.material_override as StandardMaterial3D).albedo_color.a = 0.55 * (1.0 - k)
+				var ende := clampf((float(t["t"]) - float(t.get("schweif_sek", SCHWEIF_SEK)) * 0.3) / flug, 0.0, 1.0)
+				_richte(mi, a.lerp(b, ende), a.lerp(b, kopf), 0.11 * float(t.get("gross", 1.0)) * (1.0 - k * 0.5))
+				(mi.material_override as StandardMaterial3D).albedo_color.a = float(t.get("alpha", 0.55)) * (1.0 - k)
 			"blitz":
 				(mi.material_override as StandardMaterial3D).uv1_offset.x = 0.25 * float(mini(3, int(k * 4.0)))
 			"sheet":
@@ -557,7 +607,7 @@ func leeren() -> void:
 	for t: Dictionary in _teile:
 		var mi: MeshInstance3D = t["knoten"]
 		if mi != null and is_instance_valid(mi):
-			mi.queue_free()
+			_zurueck(mi)
 	_teile.clear()
 
 

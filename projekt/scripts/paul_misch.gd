@@ -1,19 +1,22 @@
 class_name PaulMisch
 extends RefCounted
 ## Pauls Mischzauber (Teil von PaulZauber), Werte in Werte.PAUL_EGO:
-##   QQX Falschgeld  – rollt wie die Glücksbombe, bleibt als Münzhaufen liegen: ein Köder (PaulKoeder), auf den die
-##                     Gegner in Reichweite schießen; platzt nach „liegt“ s oder „leben“ Schaden. Auf die Silhouette
-##                     gezielt wird sie selbst der Köder.
+##   QV  Falschgeld  – erscheint ohne Flug als Hologramm am Ziel und bleibt als Münzhaufen liegen: ein Köder
+##                     (PaulKoeder), auf den die Gegner in Reichweite schießen; platzt nach „liegt“ s oder „leben“
+##                     Schaden. Auf die Silhouette gezielt wird sie selbst der Köder.
+##   VX  Zaubertrick – Paul und die Silhouette tauschen den Platz (ohne Silhouette: Paul springt zum Fadenkreuz, die
+##                     Silhouette bleibt, wo er stand). Auf der Strecke reißt der Boden auf (Erdbeben).
 ##   QQV Schmiergeld – Fläche: Gegner darin greifen nicht an und treiben langsam in eine Zufallsrichtung (Bosse: nur
 ##                     gebremst). Echo ja.
-##   QXX Inflation   – Kettenblitz vom Gegner am Fadenkreuz; je „je_jetons“ Jetons im Vorrat ein Sprung mehr. Springt
-##                     auch über Silhouetten, deren Band dabei jeden Gegner darauf mittrifft.
-##   VXX Zaubertrick – Paul und die Silhouette tauschen den Platz (ohne Silhouette: Paul springt zum Fadenkreuz, die
-##                     Silhouette bleibt, wo er stand). Auf der Strecke reißt der Boden auf (Erdbeben).
-##   QVV Einsatz     – Wette: ein Holofeld am Ziel (oder an der Silhouette); sterben darin rechtzeitig genug Gegner,
-##                     gibt es Jetons und einen Knall, sonst den Stempel „VERFEHLT“.
-##   VVX Spiegelkabinett – zwei Spiegel-Silhouetten links und rechts der echten (oder von Paul), mit allen drei Regeln.
-##   QVX Jackpot     – PaulZauber dreht eigene Walzen; bei drei gleichen kommt hier der Ringregen dazu.
+##   XXX Inflation   – Kettenblitz vom Gegner am Fadenkreuz, sichtbar langsam: alle „sprung_takt“ s ein Sprung; je
+##                     „je_jetons“ Jetons im Vorrat einer mehr. Am letzten Ziel ein Knall („knall“ im „knall_radius“).
+##                     Springt auch über Silhouetten, deren Band dabei jeden Gegner darauf mittrifft.
+##   QVV Einsatz     – Wette: ein Holofeld am Ziel (oder an der Silhouette). Wird darin „anteil“ der Leben aller Gegner
+##                     im Feld zerstört oder fällt darin eine Elite, gibt es Jetons und einen Knall (beides wächst je
+##                     Welle), sonst den Stempel „VERFEHLT“.
+##   VVV Spiegelkabinett – zwei Spiegel-Silhouetten links und rechts der echten (oder von Paul), mit allen Regeln; sie
+##                     stehen, bis die große Abklingzeit um ist, und „plus“ s länger.
+##   QVX Jackpot     – PaulZauber wirkt die drei Grundzauber klein nacheinander; hier kommt der Ringregen dazu.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const GELD := Color("9fe07a")     # Schmiergeld
@@ -31,6 +34,7 @@ var einsaetze: Array = []         # {p, r, rest, voll, kills, drin: {Gegner: tru
 var stempel: Array = []           # {p3, text, farbe, t}
 var ringregen_liste: Array = []   # {p, rest, ringe: Array[String], knoten: Array[Sprite3D], staerke}
 var ringregen_n := 0              # so oft hat ein Ring des Ringregens gewirkt (Prüfung)
+var ketten: Array = []            # Inflation: {punkt, getroffen, genutzt, rest, t, schaden, illusion, letztes}
 var _stempel_bild: Texture2D = load(STEMPEL_PFAD) if ResourceLoader.exists(STEMPEL_PFAD) else null
 
 
@@ -69,6 +73,7 @@ func weiter(dt: float) -> void:
 	_schmier_weiter(dt)
 	_risse_weiter(dt)
 	_einsatz_weiter(dt)
+	_ketten_weiter(dt)
 	_ringregen_weiter(dt)
 	for st: Dictionary in stempel:
 		st["t"] = float(st["t"]) + dt
@@ -78,15 +83,17 @@ func weiter(dt: float) -> void:
 # ------------------------------------------------------------------ Falschgeld (Köder)
 
 func _falschgeld(o: Dictionary) -> void:
-	var d := w("falschgeld")
 	var sil := kit.silhouette_bei(o["ziel"]) if o["sil"] == null else null
 	if sil != null:
 		koeder_legen(sil.fuss2d, float(o["staerke"]), true)   # die Silhouette wird selbst der Köder
 		kit.zaehle("relais")
 		return
-	var tex := PaulZauber.bild("muenze_4")
-	z.geschoss("falschgeld", o["von"], o["r"], float(d["tempo"]), float(d["sek"]), float(o["staerke"]), bool(o["illusion"]), tex, 0.3)
-	kit.klang("paul_muenzen", "ui-klick", -8.0)
+	# erscheint ohne Flug als Hologramm am Ziel: Lichtsäule, dann liegt der Münzhaufen
+	var p: Vector2 = o["ziel"]
+	var p3 := ego._zu3d(p, 0.0)
+	ego.fx.strahl(p3, p3 + Vector3(0, 1.4, 0), Color(PaulZauber.GOLD, 0.8), 0.12, 0.35)
+	ego.fx._einschlag(p3 + Vector3(0, 0.3, 0), Color("70d0da"), 1.2)
+	koeder_legen(p, float(o["staerke"]), bool(o["illusion"]))
 
 
 ## Münzhaufen an `p` (Pixel) als Köder.
@@ -177,7 +184,6 @@ func _schmier_weiter(dt: float) -> void:
 
 func _inflation(o: Dictionary) -> void:
 	var d := w("inflation")
-	var weite := float(d["weite"]) * Werte.ZELLE
 	var erstes := _gegner_am(o)
 	if erstes == null:
 		ego.spiel.melde(tr("Kein Gegner am Fadenkreuz."), 1.0)
@@ -186,48 +192,93 @@ func _inflation(o: Dictionary) -> void:
 	var spruenge := mini(int(d["max"]), int(d["spruenge"]) + kit.jetons / int(d["je_jetons"]))
 	var schaden := float(d["schaden"]) * float(o["staerke"])
 	var getroffen := {}
-	var genutzt := {}
-	var punkt3 := ego._zu3d(o["von"], 0.8)
 	kit.illusion = bool(o["illusion"])
-	_kette_treffer(erstes, schaden, punkt3, getroffen)
-	var punkt := erstes.position
-	for i in spruenge:
-		var naechstes: Variant = null
-		var beste := weite
-		for g: Gegner in ego.spiel.ego_gegner():
-			if is_instance_valid(g) and not g._tot and not getroffen.has(g) and not ego.spiel._geschuetzt(g) and punkt.distance_to(g.position) < beste:
-				beste = punkt.distance_to(g.position)
-				naechstes = g
-		for s: PaulSilhouette in kit.silhouetten:
-			if s.sichtbar() and not genutzt.has(s) and punkt.distance_to(s.fuss2d) < beste:
-				beste = punkt.distance_to(s.fuss2d)
-				naechstes = s
-		if naechstes == null:
-			break
-		if naechstes is PaulSilhouette:
-			var s: PaulSilhouette = naechstes
-			genutzt[s] = true
-			ego.fx.strahl(ego._zu3d(punkt, 0.5), s.position + Vector3(0, 0.6, 0), PaulZauber.FARBE["X"], 0.06, 0.2)
-			kit.illusion = true
-			if s.band_aktiv:
-				for g: Gegner in s.auf_band(ego._fuss2d(), float(w("silhouette")["band_breite"]) * Werte.ZELLE):
-					if not getroffen.has(g):
-						_kette_treffer(g, schaden, s.position + Vector3(0, 0.6, 0), getroffen)
-			punkt = s.fuss2d
-		else:
-			var g: Gegner = naechstes
-			_kette_treffer(g, schaden, ego._zu3d(punkt, 0.5), getroffen)
-			punkt = g.position
+	_kette_treffer(erstes, schaden, ego._zu3d(o["von"], 0.8), getroffen)
 	kit.illusion = false
-	ego._trauma = minf(1.0, ego._trauma + 0.15)
+	ketten.append({"punkt": erstes.position, "getroffen": getroffen, "genutzt": {}, "rest": spruenge,
+		"t": float(d["sprung_takt"]), "schaden": schaden, "illusion": bool(o["illusion"]), "letztes": erstes.position})
 	kit.klang("paul_glitzer", "tc-rail", -8.0)
+
+
+func _ketten_weiter(dt: float) -> void:
+	var d := w("inflation")
+	var noch: Array = []
+	for k: Dictionary in ketten:
+		k["t"] = float(k["t"]) - dt
+		if float(k["t"]) > 0.0:
+			noch.append(k)
+			continue
+		k["t"] = float(d["sprung_takt"])
+		if int(k["rest"]) > 0 and _kette_springt(k):
+			k["rest"] = int(k["rest"]) - 1
+			noch.append(k)
+			continue
+		_kette_knall(k)
+	ketten = noch
+
+
+## Ein Sprung der Inflation zum nächsten Gegner oder einer Silhouette in „weite“. false = keiner mehr da.
+func _kette_springt(k: Dictionary) -> bool:
+	var weite := float(w("inflation")["weite"]) * Werte.ZELLE
+	var punkt: Vector2 = k["punkt"]
+	var getroffen: Dictionary = k["getroffen"]
+	var genutzt: Dictionary = k["genutzt"]
+	var schaden := float(k["schaden"])
+	var naechstes: Variant = null
+	var beste := weite
+	for g: Gegner in ego.spiel.ego_gegner():
+		if is_instance_valid(g) and not g._tot and not getroffen.has(g) and not ego.spiel._geschuetzt(g) and punkt.distance_to(g.position) < beste:
+			beste = punkt.distance_to(g.position)
+			naechstes = g
+	for s: PaulSilhouette in kit.silhouetten:
+		if s.sichtbar() and not genutzt.has(s) and punkt.distance_to(s.fuss2d) < beste:
+			beste = punkt.distance_to(s.fuss2d)
+			naechstes = s
+	if naechstes == null:
+		return false
+	if naechstes is PaulSilhouette:
+		var s: PaulSilhouette = naechstes
+		genutzt[s] = true
+		ego.fx.strahl(ego._zu3d(punkt, 0.5), s.position + Vector3(0, 0.6, 0), PaulZauber.FARBE["X"], 0.06, 0.4)
+		kit.illusion = true
+		if s.band_aktiv:
+			for g: Gegner in s.auf_band(ego._fuss2d(), float(w("silhouette")["band_breite"]) * Werte.ZELLE):
+				if not getroffen.has(g):
+					_kette_treffer(g, schaden, s.position + Vector3(0, 0.6, 0), getroffen)
+		k["punkt"] = s.fuss2d
+	else:
+		var g: Gegner = naechstes
+		kit.illusion = bool(k["illusion"])
+		_kette_treffer(g, schaden, ego._zu3d(punkt, 0.5), getroffen)
+		k["punkt"] = g.position
+		k["letztes"] = g.position
+	kit.illusion = false
+	ego._trauma = minf(1.0, ego._trauma + 0.06)
+	kit.klang("paul_glitzer", "tc-rail", -12.0)
+	return true
+
+
+## Ende der Kette: Knall am letzten getroffenen Gegner.
+func _kette_knall(k: Dictionary) -> void:
+	var d := w("inflation")
+	var p: Vector2 = k["letztes"]
+	var r := float(d["knall_radius"]) * Werte.ZELLE
+	kit.illusion = bool(k["illusion"])
+	for g: Gegner in ego.spiel.ego_gegner().duplicate():
+		if is_instance_valid(g) and not g._tot and not ego.spiel._geschuetzt(g) and g.position.distance_to(p) <= r:
+			kit.trifft(g, float(d["knall"]) * float(k["schaden"]) / float(d["schaden"]), "inflation")
+	kit.illusion = false
+	ego.spiel.effekte.welle(p, r, PaulZauber.FARBE["X"], "funk", 0.45)
+	ego.fx._einschlag(ego._zu3d(p, 0.5), PaulZauber.FARBE["X"], 1.6)
+	ego._trauma = minf(1.0, ego._trauma + 0.2)
+	Ton.spiele(ego.spiel, "hit-boom", -8.0)
 
 
 func _kette_treffer(g: Gegner, schaden: float, von3: Vector3, getroffen: Dictionary) -> void:
 	getroffen[g] = true
 	var zu := ego._ziel_mitte(g)
-	ego.fx.strahl(von3, zu, PaulZauber.FARBE["X"], 0.06, 0.2)
-	ego.fx.strahl(von3, zu, PaulZauber.GOLD, 0.025, 0.2)
+	ego.fx.strahl(von3, zu, PaulZauber.FARBE["X"], 0.06, 0.4)
+	ego.fx.strahl(von3, zu, PaulZauber.GOLD, 0.025, 0.4)
 	ego.spiel.effekte.strahl(ego._zu2d(von3), g.position, PaulZauber.FARBE["X"], 2.0)
 	kit.trifft(g, schaden, "inflation")
 
@@ -340,8 +391,8 @@ func _einsatz(o: Dictionary) -> void:
 	var r := radius * Werte.ZELLE
 	var mi := z.flach_bild(PaulZauber.bild("bannkreis"), radius, PaulZauber.GOLD)
 	mi.position = ego._zu3d(p, 0.04)
-	einsaetze.append({"p": p, "r": r, "rest": float(d["sek"]), "voll": float(d["sek"]), "kills": 0, "drin": {}, "knoten": mi,
-		"staerke": float(o["staerke"])})
+	einsaetze.append({"p": p, "r": r, "rest": float(d["sek"]), "voll": float(d["sek"]), "drin": {}, "knoten": mi,
+		"staerke": float(o["staerke"]), "gesamt": 0.0, "weg": 0.0, "elite": false, "eliten": {}})
 	ego.spiel.effekte.welle(p, r, PaulZauber.GOLD, "funk", 0.5)
 	kit.klang("paul_kasse", "ui-klick", -4.0)
 
@@ -353,22 +404,32 @@ func _einsatz_weiter(dt: float) -> void:
 		e["rest"] = float(e["rest"]) - dt
 		var p: Vector2 = e["p"]
 		var drin: Dictionary = e["drin"]
-		for g: Variant in drin.keys():   # wer im Feld war und jetzt tot ist, zählt
+		for g: Variant in drin.keys():   # zerstörtes Leben im Feld zählt; wer darin stirbt, mit seinem Rest
+			var alt := float(drin[g])
 			if not is_instance_valid(g) or (g as Gegner)._tot:
 				drin.erase(g)
-				e["kills"] = int(e["kills"]) + 1
-			elif (g as Gegner).position.distance_to(p) > float(e["r"]):
+				e["weg"] = float(e["weg"]) + alt
+				if (e["eliten"] as Dictionary).has(g):
+					e["elite"] = true
+				continue
+			var gg: Gegner = g
+			e["weg"] = float(e["weg"]) + maxf(0.0, alt - gg.leben)
+			drin[g] = gg.leben
+			if gg.position.distance_to(p) > float(e["r"]):
 				drin.erase(g)
 		for g: Gegner in ego.spiel.ego_gegner():
-			if is_instance_valid(g) and not g._tot and g.position.distance_to(p) <= float(e["r"]):
-				drin[g] = true
+			if is_instance_valid(g) and not g._tot and not drin.has(g) and g.position.distance_to(p) <= float(e["r"]):
+				drin[g] = g.leben
+				e["gesamt"] = float(e["gesamt"]) + g.leben
+				if g.elite:
+					(e["eliten"] as Dictionary)[g] = true
 		var mi: MeshInstance3D = e["knoten"]
 		if is_instance_valid(mi):
 			var lebt := float(e["voll"]) - float(e["rest"])
 			var a := clampf(minf(lebt / 0.25, float(e["rest"]) / 0.4), 0.0, 1.0)
 			(mi.material_override as StandardMaterial3D).albedo_color = Color(PaulZauber.GOLD.lightened(0.35), a * (0.8 + 0.2 * sin(lebt * 8.0)))
 			mi.rotate_y(dt * 1.2)
-		if int(e["kills"]) >= int(d["kills"]):
+		if bool(e["elite"]) or (float(e["gesamt"]) > 0.0 and float(e["weg"]) >= float(d["anteil"]) * float(e["gesamt"])):
 			_einsatz_gewonnen(e)
 		elif float(e["rest"]) <= 0.0:
 			kit.zaehle("einsaetze_verloren")
@@ -387,11 +448,14 @@ func _einsatz_gewonnen(e: Dictionary) -> void:
 	var p: Vector2 = e["p"]
 	var r := float(e["r"])
 	kit.zaehle("einsaetze_gewonnen")
-	kit.jeton(int(d["lohn"]))
+	var welle := maxi(1, ego.spiel.welle)
+	var lohn := einsatz_lohn(welle)
+	kit.jeton(lohn)
+	var knall := float(d["schaden"]) * (1.0 + float(d["schaden_je_welle"]) * float(welle - 1))
 	for g: Gegner in ego.spiel.ego_gegner().duplicate():
 		if not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g) or g.position.distance_to(p) > r:
 			continue
-		kit.trifft(g, float(d["schaden"]) * float(e["staerke"]), "einsatz")
+		kit.trifft(g, knall * float(e["staerke"]), "einsatz")
 		if is_instance_valid(g) and not g._tot and not BrakkFortschritt.gross(g):
 			kit.presse(g, p, float(d["rueck"]) * Werte.ZELLE)
 	for i in 40:   # Münzregen
@@ -401,9 +465,15 @@ func _einsatz_gewonnen(e: Dictionary) -> void:
 	ego.fx._einschlag(ego._zu3d(p, 0.4), PaulZauber.GOLD, 2.0)
 	ego._trauma = minf(1.0, ego._trauma + 0.35)
 	ego._einfrieren(0.06)
-	z.texte.append({"p3": ego._zu3d(p, 1.4), "text": tr("+%d Jetons") % int(d["lohn"]), "farbe": PaulZauber.GOLD, "t": 0.0})
+	z.texte.append({"p3": ego._zu3d(p, 1.4), "text": tr("+%d Jetons") % lohn, "farbe": PaulZauber.GOLD, "t": 0.0})
 	Ton.spiele(ego.spiel, "hit-boom", -6.0)
 	kit.klang("paul_jackpot", "paul_glitzer")
+
+
+## Jetons für einen gewonnenen Einsatz in Welle `welle`.
+static func einsatz_lohn(welle: int) -> int:
+	var d: Dictionary = Werte.PAUL_EGO["einsatz"]
+	return int(d["lohn"]) + floori(float(d["lohn_je_welle"]) * float(maxi(1, welle) - 1))
 
 
 # ------------------------------------------------------------------ Spiegelkabinett
@@ -419,11 +489,16 @@ func _spiegel(o: Dictionary) -> void:
 	var r := Vector2(ego._rechts().x, ego._rechts().z).normalized()
 	for seite: float in [-1.0, 1.0]:
 		var p := kit.boden_bis(mitte, mitte + r * seite * float(d["abstand"]) * Werte.ZELLE)
-		var sil := PaulSilhouette.new(kit, ego._zu3d(p, 0.0), float(d["sek"]) * z.echo_faktor(o), true)
+		var sil := PaulSilhouette.new(kit, ego._zu3d(p, 0.0), spiegel_sek() * z.echo_faktor(o), true)
 		ego.hd.add_child(sil)
 		kit.silhouetten.append(sil)
 		ego.fx._einschlag(sil.position + Vector3(0, 0.6, 0), PaulSilhouette.FARBE, 1.0)
 	kit.klang("paul_glitzer", "ui-klick", -6.0)
+
+
+## Standzeit der Spiegel: bis die große Abklingzeit um ist, dazu „plus“ s.
+func spiegel_sek() -> float:
+	return float(z.abkling_von(3)[0]) + float(w("spiegel")["plus"])
 
 
 # ------------------------------------------------------------------ Ringregen (QVX, drei gleiche)
@@ -500,7 +575,8 @@ func male(ci: CanvasItem, _g: Vector2, _px: float) -> void:
 			continue
 		var s := kam.unproject_position(p3)
 		Stil.holo = true
-		Stil.schreibe_mittig(ci, s, tr("Kills %d/%d") % [int(e["kills"]), int(d["kills"])], 20, PaulZauber.GOLD)
+		var anteil := float(e["weg"]) / float(e["gesamt"]) if float(e["gesamt"]) > 0.0 else 0.0
+		Stil.schreibe_mittig(ci, s, tr("Zerstört %d/%d %%") % [mini(roundi(anteil * 100.0), 100), roundi(float(d["anteil"]) * 100.0)], 20, PaulZauber.GOLD)
 		Stil.holo = false
 		Stil.schreibe_mittig(ci, s + Vector2(0, 18), "%d s" % ceili(float(e["rest"])), 14, Color(PaulZauber.GOLD, 0.7))
 	for st: Dictionary in stempel:
@@ -551,6 +627,7 @@ func beenden() -> void:
 		if is_instance_valid(e["knoten"]):
 			(e["knoten"] as Node).queue_free()
 	einsaetze.clear()
+	ketten.clear()
 	stempel.clear()
 	for rr: Dictionary in ringregen_liste:
 		for k: Variant in rr["knoten"]:

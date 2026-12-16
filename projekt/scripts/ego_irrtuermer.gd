@@ -611,13 +611,15 @@ func schuss() -> void:
 			ego._takt = float(d["salve_takt"]) * float(ring_wert("@held", "takt", 1.0))
 	var r := ego._schuss_blick()
 	var knoten := _bolzen_knoten()   # Energie-Nadel statt Kugel
-	ego.hd.add_child(knoten)
+	if knoten.get_parent() == null:
+		ego.hd.add_child(knoten)
 	var p := _finger3d()
 	if ego.schulter_an():
 		var zu := ego.schulter.zielpunkt(float(d["weite"]), 0.3) - p   # von der Hand zum Punkt unter dem Fadenkreuz
 		if zu.length() > 0.05:
 			r = zu.normalized()
 		ego.schulter.feuer("schuss")   # eine Wiedergabe je Salve, im Dauerfeuer ruhige Schleife
+		ego.fx.muendung(p, Color("7fe0ff"), 0.8)   # Funke an der Fingerspitze: der Schuss kommt sichtbar aus dem Finger
 	knoten.position = p
 	knoten.look_at(p + r, Vector3.UP if absf(r.y) < 0.98 else Vector3.RIGHT)
 	# Durchschlagring – der Bolzen platzt am Gegner und fliegt durch weitere (Anteile je Ringstufe)
@@ -733,9 +735,34 @@ func _dauerfeuer() -> bool:
 	return Time.get_ticks_msec() < _doppel_bis and Time.get_ticks_msec() - _lade_ms > int(AUSLOESE_SEK * 1000.0)
 
 
+## Verflogene Nadeln bleiben versteckt liegen und werden beim nächsten Schuss neu gefärbt (Salven bauten je Schuss drei
+## Kapseln mit eigenem Material).
+const BOLZEN_VORRAT := 24
+var _bolzen_frei: Array[Node3D] = []
+
+func _bolzen_zurueck(k: Node3D) -> void:
+	if _bolzen_frei.size() < BOLZEN_VORRAT and is_instance_valid(k) and k.is_inside_tree():
+		k.visible = false
+		_bolzen_frei.append(k)
+	else:
+		k.queue_free()
+
+
 func _bolzen_knoten() -> Node3D:
-	var k := Node3D.new()
 	var farbe := hand_farbe()
+	while not _bolzen_frei.is_empty():
+		var alt: Node3D = _bolzen_frei.pop_back()
+		if not is_instance_valid(alt) or alt.get_parent() != ego.hd:
+			continue
+		var kinder := alt.get_children()
+		for i in kinder.size():
+			var m := (kinder[i] as MeshInstance3D).material_override as StandardMaterial3D
+			var c: Color = Color.WHITE if i == 0 else farbe
+			m.albedo_color = Color(c, m.albedo_color.a)
+			m.emission = c
+		alt.visible = true
+		return alt
+	var k := Node3D.new()
 	for teil: Array in [[0.022, 0.16, 0.0, Color.WHITE, 1.0, 5.0], [0.05, 0.3, 0.02, farbe, 0.6, 3.0], [0.03, 0.75, 0.38, farbe, 0.28, 2.0]]:
 		var m := MeshInstance3D.new()
 		var c := CapsuleMesh.new()
@@ -833,7 +860,7 @@ func _bolzen_weiter(dt: float) -> void:
 			kn.look_at(kn.position + v3, Vector3.UP if absf(v3.normalized().y) < 0.98 else Vector3.RIGHT)   # nach dem Abprallen neu ausrichten
 		if platzt:
 			_bolzen_platzt(b["p"], float(b.get("mal", 1.0)), b)
-			(b["knoten"] as Node).queue_free()
+			_bolzen_zurueck(b["knoten"])
 		else:
 			noch.append(b)
 	_bolzen = noch

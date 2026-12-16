@@ -29,6 +29,8 @@ var _tod_gesehen := false   # erst der Deathscreen „Erledigt von …“, dann 
 var _druck_r := Rect2()     # zuletzt gedrückter Knopf (kurzer Einzug „druck“)
 var _druck_t := -1.0
 var _brakk_tex: Texture2D = null
+var _bef: Array = []         # Beförderung durch diesen Sieg ([Abzeichen-Callable, Text]), einmal abgeholt
+var _bef_geholt := false
 
 
 ## Deathscreen zeigen? (Befehl 24: Brakk fiel durch einen Soldaten – sonst gleich der Bericht wie bisher)
@@ -118,6 +120,7 @@ func _gedrueckt(r: Rect2) -> void:
 func hangar_oeffnen() -> Hangar:
 	var h := Hangar.new()   # nur lesend; liegt über dem Bericht und schließt sich selbst
 	h.aufstiege = bericht.get("aufstiege", {})   # C1 (26.11.): die in diesem Lauf Beförderten treten vor
+	h.ohne_start = true   # aus dem Bericht kein „Befehl 24 starten“ im Steckbrief von Sonde 7
 	add_child(h)
 	return h
 
@@ -172,6 +175,16 @@ func _draw() -> void:
 		_male_brakk(Rect2(tafel.end.x + 6.0, 0.0, 634.0 - tafel.end.x, 360.0))
 	_auf_an()
 	_holo_tafel(tafel, ROT_TOD if rot else Stil.LEUCHT, ROT_TOD if rot else Stil.HOLO, false)
+	if not _bef_geholt and not rot:
+		_bef_geholt = true
+		_bef = MenueTafeln.befoerderung_punkt()
+		if not _bef.is_empty():
+			get_tree().create_timer(0.8).timeout.connect(Ton.spiele.bind(get_tree().root, "ui-achievement"))
+	if not _bef.is_empty():   # neuer Dienstgrad durch diesen Sieg – über der Tafel
+		var bw := Stil.breite(str(_bef[1]), Stil.NORMAL) + 22.0
+		var bx := roundf(tafel.get_center().x - bw / 2.0)
+		(_bef[0] as Callable).call(self, Rect2(bx - 4.0, tafel.position.y - 30.0, 28.0, 28.0), _t)
+		Stil.schreibe(self, Vector2(bx + 22.0, tafel.position.y - 16.0), str(_bef[1]), Stil.NORMAL, Stil.GOLD)
 	var af := str(bericht.get("anfuehrer", "brakk"))   # der Anführer steht mit drauf (Brakk wie bisher)
 	Stil.holo = true
 	Stil.schreibe_mittig(self, Vector2(tafel.get_center().x, tafel.position.y + 16.0), bericht_satz(str(bericht.get("kopf", "SIEG"))) + ("" if af == "brakk" else " · " + Anfuehrer.name(af).to_upper()), Stil.GROSS, ROT_TOD if rot else Stil.GOLD)   # Kopf aus dem Bericht (Befehl 24: Überstanden / Gefallen)

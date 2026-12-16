@@ -2,8 +2,8 @@ class_name SichererRand
 ## Sichere Ränder (iPhone im Querformat: Notch seitlich, Home-Balken unten). Die Web-App läuft mit
 ## viewport-fit=cover bis an den Rand; HUD, Ego-Oberfläche, Touch-Knöpfe und Startmenü werden in die sichere Fläche
 ## eingepasst (gleichmäßig etwas kleiner, mittig). Am PC sind alle Ränder 0 – dort ändert sich nichts.
-## Gerechnet wird in der festen Spielfläche 1280×720 (stretch canvas_items, aspect keep): Was in die schwarzen Balken
-## fällt, zählt nicht. Zum Ausprobieren: TD_RAND="links,oben,rechts,unten" in Spielpixeln.
+## Gerechnet wird in der sichtbaren Spielfläche (Bildflaeche, aspect expand – kurze Seite 1280 bzw. 720): Was in
+## Balken fällt (nur jenseits von 21:9 bzw. 4:3), zählt nicht. Zum Ausprobieren: TD_RAND="links,oben,rechts,unten" in Spielpixeln.
 
 const BREITE := 1280.0
 const HOEHE := 720.0
@@ -61,35 +61,49 @@ d.remove();return JSON.stringify(r);})()""", true)
 			phys = Vector4(sicher.position.x, sicher.position.y, bild.x - sicher.end.x, bild.y - sicher.end.y)
 	if phys == Vector4.ZERO:
 		return Vector4.ZERO
-	# Spielfläche im Fenster (aspect keep): Maßstab und schwarze Balken
-	var s := minf(fenster.x / BREITE, fenster.y / HOEHE)
-	var bx := (fenster.x - BREITE * s) / 2.0
-	var by := (fenster.y - HOEHE * s) / 2.0
+	# Spielfläche im Fenster: Maßstab und Balken (gibt es nur jenseits von 21:9 bzw. 4:3)
+	var g := Bildflaeche.groesse()
+	var s := minf(fenster.x / g.x, fenster.y / g.y)
+	var bx := (fenster.x - g.x * s) / 2.0
+	var by := (fenster.y - g.y * s) / 2.0
 	return Vector4(maxf(0.0, phys.x - bx) / s, maxf(0.0, phys.y - by) / s, maxf(0.0, phys.z - bx) / s, maxf(0.0, phys.w - by) / s)
+
+
+## Sichere Fläche in Spielpixeln (sichtbare Fläche ohne Notch und Home-Balken).
+static func sicher() -> Rect2:
+	var r := raender()
+	var g := Bildflaeche.groesse()
+	return Rect2(Vector2(r.x, r.y), g - Vector2(r.x + r.z, r.y + r.w))
 
 
 ## Maßstab (≤ 1), mit dem eine 1280×720-Oberfläche in die sichere Fläche passt.
 static func faktor() -> float:
-	var r := raender()
-	if r == Vector4.ZERO:
-		return 1.0
-	return minf((BREITE - r.x - r.z) / BREITE, (HOEHE - r.y - r.w) / HOEHE)
+	var f := sicher().size
+	return minf(1.0, minf(f.x / BREITE, f.y / HOEHE))
 
 
-## Linke obere Ecke der eingepassten Oberfläche (mittig in der sicheren Fläche).
+## Linke obere Ecke der eingepassten 1280×720-Oberfläche (mittig in der sicheren Fläche).
 static func versatz() -> Vector2:
-	var r := raender()
-	if r == Vector4.ZERO:
-		return Vector2.ZERO
+	var f := sicher()
 	var k := faktor()
-	return Vector2(r.x + ((BREITE - r.x - r.z) - BREITE * k) / 2.0, r.y + ((HOEHE - r.y - r.w) - HOEHE * k) / 2.0)
+	return (f.position + (f.size - Vector2(BREITE, HOEHE) * k) / 2.0).floor()
 
 
-## Control, dessen Inhalt die ganze Spielfläche bei Maßstab `grund` füllt, in die sichere Fläche setzen.
+## Control, dessen Inhalt 1280×720 bei Maßstab `grund` füllt, mittig in die sichere Fläche setzen.
 static func einpassen(c: Control, grund: float = 1.0) -> void:
 	var k := faktor()
 	c.scale = Vector2(grund * k, grund * k)
 	c.position = versatz()
+
+
+## Control über die ganze sichere Fläche legen (Inseln an die echten Kanten). Gibt die Fläche in den eigenen
+## Einheiten zurück (bei grund 2 am PC z. B. 640×400 auf 16:10); 1280×720 → 640×360 wie bisher.
+static func einpassen_voll(c: Control, grund: float = 1.0) -> Vector2:
+	var f := sicher()
+	var k := faktor()
+	c.scale = Vector2(grund * k, grund * k)
+	c.position = f.position.floor()
+	return (f.size / (grund * k)).floor()
 
 
 ## Bildpunkt (Spielfläche) -> Koordinaten der eingepassten Oberfläche, und zurück.
@@ -99,3 +113,12 @@ static func nach_innen(p: Vector2) -> Vector2:
 
 static func nach_aussen(p: Vector2) -> Vector2:
 	return p * faktor() + versatz()
+
+
+## Wie oben, für Oberflächen aus einpassen_voll (Ursprung an der Ecke der sicheren Fläche).
+static func nach_innen_voll(p: Vector2) -> Vector2:
+	return (p - sicher().position.floor()) / faktor()
+
+
+static func nach_aussen_voll(p: Vector2) -> Vector2:
+	return p * faktor() + sicher().position.floor()

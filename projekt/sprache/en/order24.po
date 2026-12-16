@@ -1493,3 +1493,67 @@ msgstr "%s of %s"
 
 msgid "%d · %d %%"
 msgstr "%d · %d%%"
+
+msgid "„Licht aus. Ich sehe dich trotzdem.“"
+msgstr "\"Lights out. I can still see you.\""
+msgid "Esc zurück"
+msgstr "Esc back"
+
+msgid "Noch etwas, Verräter?"
+msgstr "Anything else, traitor?"
+
+msgid "Weggetreten."
+msgstr "Dismissed."
+
+msgid "Neu in meinem Hangar: %s. Merk dir die Gesichter – sie merken sich deins."
+msgstr "New in my hangar: %s. Remember the faces – they remember yours."
+
+msgid "%s will dich allein. Lass ihn nicht warten."
+msgstr "%s wants you alone. Don't keep him waiting."
+
+msgid "Im letzten Lauf hat %s dich nach %d:%02d erwischt. Ich habe es mir zweimal angesehen."
+msgstr "Last run, %s got you after %d:%02d. I watched it twice."
+
+msgid "Im letzten Lauf hat %s dich erwischt. Ich habe es mir zweimal angesehen."
+msgstr "Last run, %s got you. I watched it twice."
+
+msgid "%s ist degradiert. Oben bleibt bei mir nur, wer gewinnt."
+msgstr "%s has been demoted. Under me, only winners stay on top."
+
+msgid "Noch hat sich keiner einen Namen gemacht. Das ändert sich, sobald du Befehl 24 startest."
+msgstr "Nobody has made a name yet. That changes once you start Order 24."
+
+msgid "Jeder hier trägt eine Narbe von dir. Oder bald."
+msgstr "Everyone here carries a scar from you. Or soon will."
+
+msgid "Steh nicht rum, Verräter. Der Clan wartet nicht."
+msgstr "Don't just stand there, traitor. The clan doesn't wait."
+
+msgid "Mein Hangar, meine Regeln. Du bist nur zu Besuch."
+msgstr "My hangar, my rules. You're just visiting."
+
+msgid "OBERKOMMANDO"
+msgstr "HIGH COMMAND"
+
+msgid "Duelle mit dir"
+msgstr "Duels with you"
+
+msgid "Von dir vertrieben"
+msgstr "Driven off by you"
+
+msgid "Benannte im Hangar"
+msgstr "Named in the hangar"
+
+msgid "Siege ihrer Truppe"
+msgstr "Her troops' wins"
+
+msgid "Appell"
+msgstr "Roll call"
+
+msgid "Befehl 24 starten"
+msgstr "Start Order 24"
+
+msgid "Du hast mich einmal vertrieben. Das bleibt eine Ausnahme."
+msgid_plural "Du hast mich %d-mal vertrieben. Ich zähle mit."
+msgstr[0] "You drove me off once. It stays an exception."
+msgstr[1] "You have driven me off %d times. I am keeping count."

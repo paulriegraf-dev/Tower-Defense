@@ -341,7 +341,10 @@ func _zeige(i: int, vorweg: String = "") -> void:
 		spiel.budget = int((s["budget"] as Callable).call())   # genau der Preis der Übung, Rest verfällt
 	if spiel.werkzeug != Karte.FREI and sperrt_bau(spiel.werkzeug) != "":
 		spiel.werkzeug = Karte.FREI   # das Werkzeug des vorigen Schritts ablegen
-	_setze_text((vorweg + " " if vorweg != "" else "") + tr(str(s["text"])))
+	var text := tr(str(s["text"]))
+	if s.has("werte"):
+		text = text % (s["werte"] as Callable).call()   # Zahlen aus den Spielwerten, nicht fest im Text
+	_setze_text((vorweg + " " if vorweg != "" else "") + text)
 	# „Weiter“ nur bei Erklärungen. Aktionen und Warten gehen von selbst weiter (das „Weiter“
 	# vom 22.11. ließ den Wellenstart überspringen – danach hing das Tutorial).
 	_btn_weiter.visible = not s.has("fertig")
@@ -480,11 +483,11 @@ func _process(delta: float) -> void:
 func _lege_box() -> void:
 	_box.reset_size()
 	var groesse := _box.size
-	var y := 620.0 - groesse.y - 10.0   # über der Konsole (neue Oberfläche, 16.11.)
+	var y := 620.0 + Bildflaeche.ueberstand().y - groesse.y - 10.0   # über der Konsole (neue Oberfläche, 16.11.)
 	var ziel := _ziel_rect()
 	if ziel.size != Vector2.ZERO and ziel.end.y > y - 30.0:
 		y = 92.0   # unter den Inseln oben
-	_box.position = Vector2((1280.0 - groesse.x) / 2.0, y)
+	_box.position = Vector2(roundf((Bildflaeche.groesse().x - groesse.x) / 2.0), y)
 	_hinweis.visible = _hinweis.text != ""
 	_hinweis.reset_size()
 	var hs := _hinweis.size
@@ -796,7 +799,8 @@ func _baue_schritte() -> Array:
 			"hinweis": "Leertaste · oder Klick auf „Start“",
 			"ziel": func(): return (p._btn_start as Control).get_global_rect(),
 			"fertig": func(): return p.phase == KAMPF, "welle": true},
-		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende wird abgerechnet: erst die Beute für deine Abschüsse – weniger, wenn Gegner durchkommen –, dann Zinsen auf dein Gold, aber nur ohne Lebensverlust, dann 150 fest.",
+		{"id": "tempo", "text": "Mit [F] schaltest du das Tempo auf ×2 oder ×3. Oben links stehen Leben und Budget, während der Welle daneben deine Beute. Am Rundenende kommen Beute, Zinsen und %d fest dazu – die genauen Regeln stehen in der Übersicht [I].",
+			"werte": func(): return [Werte.wellen_bonus(maxi(1, p.welle))],
 			"hinweis": "Taste F · Tempo",
 			"fertig": func(): return p.phase == BAU and p.welle >= 2},
 		# --- Erdwälle und Stellungen
@@ -870,7 +874,8 @@ func _baue_schritte() -> Array:
 		{"id": "brakk", "text": "Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf.",
 			"ziel": func(): return _knopf_von(Karte.KOMMANDANT)},
 		# --- Checkpoints und Gegner
-		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde 5 nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort, und du bekommst weniger Zinsen. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",
+		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde %d nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",
+			"werte": func(): return [Werte.CHECKPOINTS_AB_WELLE],
 			"ziel": func(): return _feld(p.karte.checkpoints[1], 0.6)},
 		# Die Übersicht hält das Spiel an, solange sie offen ist (19.11.) – dann läuft auch die Abfrage hier
 		# nicht und sah die offene Übersicht nie: Der Schritt hing. Jetzt meldet das Signal visibility_changed (kommt auch

@@ -11,8 +11,8 @@ extends CanvasLayer
 ## 1920×1080 ist ein UI-Pixel also 3 Bildschirmpixel.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
-const BREITE := 640.0
-const HOEHE := 360.0
+var BREITE := 640.0   # sichtbare Fläche in UI-Pixeln (aspect expand: 640×360 oder breiter bzw. höher, Bildflaeche)
+var HOEHE := 360.0
 const RAND := 6.0
 const BAU := 0      # wie main.gd Phase.BAU / KAMPF / ENDE
 const KAMPF := 1
@@ -447,7 +447,7 @@ func _ready() -> void:
 	# oben rechts: Übersicht, Formationen, Schadensliste – abgesetzt das Hauptmenü
 	# Holo-Glyphen ohne Platte wie im Startmenü
 	var x := BREITE - RAND - KNOPF_G
-	menue = _glyphenknopf(x, pause_an, "menue", "Menü [P]" if OS.has_feature("web") else "Menü [Esc]", "Pause, Neustart, Einstellungen")
+	menue = _glyphenknopf(x, pause_an, "menue", "Menü [Esc]", "Pause, Neustart, Einstellungen")
 	x -= 8.0
 	for eintrag: Array in [["balken", "Schadensliste [Tab]", "Wer wie viel Schaden macht", _schadensliste_klick],
 			["raster", "Formationen [H]", "Mauerformen zum Nachbauen", _formationen_klick],
@@ -670,11 +670,11 @@ func aktualisiere(_delta: float) -> void:
 		if elite_text != "":
 			_neu_text = elite_text + "\n" + _neu_text
 
+	_flaeche_anpassen()   # ganze sichtbare Fläche; iPhone – nicht unter Notch und Home-Balken
 	_aktualisiere_kacheln()
 	_aktualisiere_oben_rechts()
 	_aktualisiere_tipps()
 	_ordne_an()
-	SichererRand.einpassen(wurzel, 2.0)   # iPhone – nicht unter Notch und Home-Balken (am PC unverändert)
 	# Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
@@ -923,7 +923,7 @@ func _ordne_an() -> void:
 	if _auftraege.visible:
 		var ah := 6.0
 		for z: Dictionary in _auftrag_zeilen:
-			ah += 11.0 + ceilf(Stil.absatz_groesse(_auftrag_text(z), AUFTRAG_BREITE - 10.0, Stil.KLEIN).y) + 4.0
+			ah += 11.0 + ceilf(Stil.absatz_groesse(_auftrag_text(z), AUFTRAG_BREITE - 10.0, Stil.KLEIN).y) + 4.0 + 9.0 * (z.get("teile", []) as Array).size()
 		_auftraege.position = Vector2(RAND, RAND + 24.0 + 5.0 + 12.0 + 5.0)   # unter der Zeile „Gegnerweg …“
 		_auftraege.size = Vector2(AUFTRAG_BREITE, ah)
 
@@ -1430,6 +1430,12 @@ func _male_status(ci: Control) -> void:
 	Stil.schreibe(ci, Vector2(x, y), tr("Zinsen +%d") % _zins, Stil.NORMAL, Stil.GOLD)   # „+27“ allein war nicht klar
 
 
+## Mitte der Münze vor dem Budget (Raster des HUD) – dorthin fliegt Pauls Auftragslohn (paul_geldflug.gd).
+func budget_punkt() -> Vector2:
+	var x := RAND + 2.0 + 14.0 + Stil.breite(str(_leben), Stil.GROSS) + 8.0 + 5.0
+	return _status.position + Vector2(x, _status.size.y / 2.0)
+
+
 func _auftrag_text(z: Dictionary) -> String:
 	return "%s  →  %s" % [z["text"], z["lohn"]]
 
@@ -1469,7 +1475,15 @@ func _male_auftraege(ci: Control) -> void:
 		y += 11.0
 		var t := _auftrag_text(z)
 		Stil.absatz(ci, Vector2(5, y), t, ci.size.x - 10.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45 if blass else 0.75))
-		y += ceilf(Stil.absatz_groesse(t, ci.size.x - 10.0, Stil.KLEIN).y) + 4.0
+		y += ceilf(Stil.absatz_groesse(t, ci.size.x - 10.0, Stil.KLEIN).y) + 2.0
+		for teil: Array in z.get("teile", []):   # zusammengesetzte Aufträge: jedes Teilziel mit eigenem Zustand
+			var tz := str(teil[1])
+			var tf := Color("9be37b") if tz == "ja" else (Stil.WARN if tz == "nein" else Color(Stil.HOLO_TEXT, 0.6))
+			var zeichen := "✓" if tz == "ja" else ("x" if tz == "nein" else "·")
+			Stil.schreibe(ci, Vector2(9, y + 4.0), zeichen, Stil.KLEIN, tf)
+			Stil.schreibe(ci, Vector2(17, y + 4.0), str(teil[0]), Stil.KLEIN, tf)
+			y += 9.0
+		y += 2.0
 
 
 func _male_welle(ci: Control) -> void:
@@ -2144,22 +2158,33 @@ func _notification(what: int) -> void:
 			pause_an()
 
 
-func pause_aus() -> void:
+## per_klick: aus einer Nutzergeste („Weiter“) – dann fängt _weiter die Maus selbst. Mit Esc geschlossen (keine
+## Nutzergeste) bleibt das Spiel in Ego/Schulter im Browser stehen, bis ein Klick die Maus fängt.
+func pause_aus(per_klick := false) -> void:
 	_code_feld.release_focus()
 	if _pause.visible:
 		Ton.spiele(self, "ui-fenster-zu")
 	_pause.visible = false
 	get_tree().paused = false
-	if _voll_zurueck:
-		wiedereinstieg_zeigen()   # Vollbild ging in der Pause verloren – erst ein Klick holt es zurück
+	if not per_klick and _braucht_fangklick():
+		wiedereinstieg_zeigen()
 
 
-## „Weiter“ per Klick ist eine Nutzergeste – ein im Web verlorenes Vollbild kommt gleich mit zurück.
+## „Weiter“ per Klick ist eine Nutzergeste: erst die Maus fangen, dann ein im Web verlorenes Vollbild zurückholen
+## (in dieser Reihenfolge – sonst lehnte der Browser den Mausfang während des Wechsels ins Vollbild teils ab).
 func _weiter() -> void:
+	pause_aus(true)
+	if spiel != null and is_instance_valid(spiel.ego):
+		spiel.ego.fange_maus()
 	if _voll_zurueck:
 		_voll_zurueck = false
 		Werte.setze_vollbild(true)
-	pause_aus()
+
+
+## Browser, Ego-/Schultersicht mit Maus: Mausfang geht nur aus einer Nutzergeste (Klick, Taste außer Esc).
+func _braucht_fangklick() -> bool:
+	return OS.has_feature("web") and spiel != null and is_instance_valid(spiel.ego) and spiel.ego.touch == null \
+		and not WebMess.ohne_fang
 
 
 func pausiert() -> bool:
@@ -2167,9 +2192,10 @@ func pausiert() -> bool:
 
 
 # ------------------------------------------------------------------ Wiedereinstieg im Web (21.11.)
-## Der Browser beendet bei Esc Vollbild und Mausfang (Pointer Lock). Neu fangen darf nur eine Nutzergeste – deshalb
-## steht das Spiel dann, und die Tafel „Klicken zum Fortsetzen“ wartet auf den Klick. Der Klick holt Vollbild und Maus
-## zurück. Den Mausfang meldet die Ego-Sicht (ego_modus.gd), das Vollbild prüft _process hier.
+## Der Browser beendet bei Esc Vollbild und Mausfang (Pointer Lock). Geht beides während der Partie verloren, öffnet
+## sich das Pausenmenü („Weiter“ holt Maus und Vollbild zurück). Wurde das Menü in Ego/Schulter mit Esc geschlossen,
+## steht das Spiel, unten steht klein „Klicken zum Weiterspielen“; der Klick fängt die Maus und löst keinen Schuss aus.
+## Den Mausfang meldet die Ego-Sicht (ego_modus.gd), das Vollbild prüft _process hier.
 var _wieder: Control
 var _wieder_war_pausiert := false
 var _voll_gesehen := false   # war das Vollbild seit dem letzten Einschalten wirklich an?
@@ -2181,7 +2207,7 @@ func _baue_wiedereinstieg() -> void:
 	ebene.layer = 100   # über der Ego-Sicht (Ebene 2) und ihrem Ringterminal
 	add_child(ebene)
 	_wieder = ColorRect.new()
-	(_wieder as ColorRect).color = Color(0, 0, 0, 0.55)
+	(_wieder as ColorRect).color = Color(0, 0, 0, 0.2)
 	_wieder.size = Vector2(BREITE, HOEHE)
 	_wieder.scale = Vector2(2, 2)
 	_wieder.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2190,14 +2216,12 @@ func _baue_wiedereinstieg() -> void:
 	ebene.add_child(_wieder)
 	var tafel := Malflaeche.new()
 	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var titel := tr("Klicken zum Fortsetzen")
-	var zeile := tr("Maus und Vollbild werden wieder eingefangen")
-	tafel.size = Vector2(maxf(Stil.titel_breite(titel, Stil.GROSS), Stil.breite(zeile, Stil.KLEIN)) + 30.0, 52.0).round()
-	tafel.position = ((Vector2(BREITE, HOEHE) - tafel.size) / 2.0).round()
+	var zeile := tr("Klicken zum Weiterspielen")
+	tafel.size = Vector2(Stil.breite(zeile, Stil.KLEIN) + 20.0, 16.0).round()
+	tafel.position = Vector2(((BREITE - tafel.size.x) / 2.0), HOEHE - 40.0).round()   # unten mittig, klein
 	tafel.malen = func(ci: Control):
 		Stil.holo_insel(ci, Rect2(Vector2.ZERO, ci.size), 0.0, 1.0, Stil.HOLO, true)
-		Stil.titel(ci, Vector2((ci.size.x - Stil.titel_breite(titel, Stil.GROSS)) / 2.0, 19.0), titel, Stil.GROSS, Color.WHITE)
-		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 37.0), zeile, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
+		Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 11.0), zeile, Stil.KLEIN, Stil.HOLO_TEXT)
 	_wieder.add_child(tafel)
 
 
@@ -2248,8 +2272,10 @@ func _process(_delta: float) -> void:
 	if pausiert():
 		if _einstellungen:
 			_einstellungsseite()
-	else:
-		wiedereinstieg_zeigen()
+		else:
+			_hauptseite()
+	elif spiel.phase != 2:   # nicht auf der End-/Siegtafel
+		pause_an()
 
 
 func _hauptseite() -> void:
@@ -2261,12 +2287,19 @@ func _hauptseite() -> void:
 	_pause_titel = "Pause"
 	var neu := "Nochmal angreifen" if spiel.phantom_modus == "angriff" else "Neustart"
 	var fragt := Time.get_ticks_msec() - _sicher_ms <= SICHER_FRIST_MS
-	_pause_zeige(BrakkHilfe.pause_eintraege(spiel, [   # im Brakk-Modus mit „Steuerung“
+	var zeilen: Array = [
 		["Weiter", _weiter],
 		["Sicher? Nochmal tippen" if fragt and _sicher_was == "neustart" else neu, _nachfragen.bind("neustart")],
 		["Einstellungen", _einstellungsseite],
 		["Sicher? Nochmal tippen" if fragt and _sicher_was == "menue" else ("Zurück in den Editor" if SzenarioEditor.testet else "Hauptmenü"), _nachfragen.bind("menue")],   # beim Szenario-Test ausdrücklich
-	]))
+	]
+	if not Touch.ohne_maus():   # PC und Browser am PC: Vollbild direkt umschalten, das Menü bleibt offen
+		zeilen.insert(1, ["Vollbild: %s" % (tr("an") if Werte.vollbild else tr("aus")), func():
+			_voll_zurueck = false
+			Werte.setze_vollbild(not Werte.vollbild)
+			Werte.speichere_einstellungen()
+			_hauptseite()])
+	_pause_zeige(BrakkHilfe.pause_eintraege(spiel, zeilen))   # im Brakk-Modus mit „Steuerung“
 
 
 ## Neustart und Hauptmenü beenden die laufende Partie: erster Tipp fragt nach, der zweite (innerhalb der Frist) führt aus.
@@ -2315,9 +2348,27 @@ func _einstellungsseite() -> void:
 		zeilen.insert(vor, ["Perspektive: %s" % (tr("Schulter") if spiel.ego.schulter_an() else tr("Ego")), func():   # gespeichert je Held
 			spiel.ego.schulter.umschalten()
 			_einstellungsseite()])
+		if spiel.ego.schulter_an():
+			vor += 1
+			zeilen.insert(vor, ["Schulter: %s" % (tr("links") if bool(Profil.einstellung(HeldSchulter.LINKS, false)) else tr("rechts")), func():
+				Profil.setze_einstellung(HeldSchulter.LINKS, not bool(Profil.einstellung(HeldSchulter.LINKS, false)))
+				_einstellungsseite()])
 		if spiel.ego.anfuehrer() == "paul":
 			zeilen.insert(vor + 1, ["Zielvorschau: %s" % (tr("an") if bool(Profil.einstellung("paul_zielvorschau", true)) else tr("aus")), func():
 				Profil.setze_einstellung("paul_zielvorschau", not bool(Profil.einstellung("paul_zielvorschau", true)))
+				_einstellungsseite()])
+	if HandyLeistung.leicht():   # nur am Handy/Tablet: feste Bildrate (handy_leistung.gd)
+		zeilen.insert(zeilen.size() - 3, ["Bildrate: %d" % HandyLeistung.bildrate(), func():
+			HandyLeistung.bildrate_wechseln()
+			_einstellungsseite()])
+	if spiel.brakk_modus and spiel.ego != null:   # Bewegungsgefühl der Ego-/Schultersicht (ego_gefuehl.gd)
+		var vor2 := zeilen.size() - 3
+		zeilen.insert(vor2, ["Bewegungsglättung: %s" % (tr("an") if EgoGefuehl.glatt() else tr("aus")), func():
+			Profil.setze_einstellung(EgoGefuehl.GLATT, not EgoGefuehl.glatt())
+			_einstellungsseite()])
+		if spiel.ego.touch == null:
+			zeilen.insert(vor2 + 1, ["Zielhilfe (Maus): %s" % (tr("an") if bool(Profil.einstellung(EgoGefuehl.REIBUNG, true)) else tr("aus")), func():
+				Profil.setze_einstellung(EgoGefuehl.REIBUNG, not bool(Profil.einstellung(EgoGefuehl.REIBUNG, true)))
 				_einstellungsseite()])
 	_pause_zeige(zeilen)
 
@@ -2358,8 +2409,7 @@ func _lautstaerke(was: String, d: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not pausiert():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and ((event as InputEventKey).keycode == KEY_ESCAPE \
-			or ((event as InputEventKey).keycode == KEY_P and OS.has_feature("web"))):
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_P]:
 		if _einstellungen:
 			_hauptseite()
 		else:
@@ -2449,3 +2499,22 @@ func _einrasten_bild(m: Vector2, farbe: Color) -> void:
 		for f: Array in [[dunkel, 6.0], [farbe, 3.0]]:
 			_zuweis.draw_line(ecke, ecke - Vector2(e.x * 10.0, 0), f[0], f[1])
 			_zuweis.draw_line(ecke, ecke - Vector2(0, e.y * 10.0), f[0], f[1])
+
+
+## Wurzel über die ganze sichere Fläche legen; ändert sich ihre Größe, rücken die fest gesetzten Inseln an ihre Kante
+## (Start/Tempo unten rechts, Glyphen oben rechts). Alles aus _ordne_an rechnet ohnehin mit BREITE/HOEHE.
+func _flaeche_anpassen() -> void:
+	var fl := SichererRand.einpassen_voll(wurzel, 2.0)
+	if fl == Vector2(BREITE, HOEHE):
+		return
+	var d := fl - Vector2(BREITE, HOEHE)
+	BREITE = fl.x
+	HOEHE = fl.y
+	wurzel.size = fl
+	for c: Control in [start, tempo]:
+		c.position += d
+	for c: Control in [menue] + _oben_rechts:
+		c.position.x += d.x
+	for c: Control in [_pause, _wieder]:
+		if c != null:
+			c.size = fl

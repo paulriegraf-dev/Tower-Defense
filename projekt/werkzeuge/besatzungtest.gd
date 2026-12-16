@@ -164,16 +164,16 @@ func _alles() -> void:
 	if nur == "" or "p1".contains(nur):
 		for stufe in range(1, 5):
 			_setze_turm("geschuetz", stufe)
-			var soll := float(Werte.TURM["leben"]) * float(Werte.TURM_LEBEN_STUFE[stufe - 1])
+			var soll := float(Werte.TURM["leben"]) * float(Werte.TURM_LEBEN_STUFE[stufe - 1]) * _zusatz()
 			_pruefe(is_equal_approx(k.turm_leben(_t), soll), "P1: Stufe %d hält %.0f Drohnenschaden aus (soll %.0f)" % [stufe, k.turm_leben(_t), soll])
 			k.schade_turm(_t, soll - 1.0)
 			var steht := not k.turm_lahm(_t)
-			k.schade_turm(_t, 1.0)
+			k.schade_turm(_t, 1.001)   # krumme Werte (Zuschläge): Rundungsrest abdecken
 			_pruefe(steht and k.turm_lahm(_t), "P1: Stufe %d fällt erst beim vollen Wert" % stufe)
 			k.turm_schaden.erase(_t)
 		_setze_turm("geschuetz", 3)
 		_besatzung("technogunner", "sperrfeuer")
-		_pruefe(is_equal_approx(k.turm_leben(_t), 90.0 * 2.5 * 1.15), "P1+P2: Stufe 3 mit Besatzung %.1f (soll 258,8)" % k.turm_leben(_t))
+		_pruefe(is_equal_approx(k.turm_leben(_t), 90.0 * 2.5 * 1.15 * _zusatz()), "P1+P2: Stufe 3 mit Besatzung %.1f (soll 258,8 × Stützen/Runde)" % k.turm_leben(_t))
 		_raeumen()
 
 	# 2) P2 – 36 Fälle
@@ -368,3 +368,10 @@ func _verbund() -> void:
 	_pruefe(text.size() == 4 and str(text[0]).contains("Scharfschütze"), "Turmmenü: Besatzung in vier Zeilen (%s)" % " | ".join(PackedStringArray(text)))
 	_raeumen()
 	_pruefe(sw.turm_text(_t).is_empty(), "Turmmenü: ohne Besatzung keine Zeilen")
+
+
+## Turmleben-Zuschläge außerhalb der Stufen: je Stütze (gedeckelt) und je Runde.
+func _zusatz() -> float:
+	var k: Karte = bot.spiel.karte
+	var n: int = (k.stuetzen.get(_t, []) as Array).size()
+	return (1.0 + minf(Werte.TURM_STUETZE_MAX, Werte.TURM_STUETZE_LEBEN * n)) * (1.0 + Werte.TURM_LEBEN_JE_RUNDE * maxi(0, int(bot.spiel.welle) - 1))

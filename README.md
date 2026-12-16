@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.1** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.2** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,20 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.2:**
+
+- Bildfläche: keine schwarzen Balken mehr auf Laptop, Browserfenster, Tablet und Handy; Menü pixelsauber
+- Esc öffnet in jedem Modus das Pausenmenü (vorher schließt es, was offen ist); Vollbild und Maus kommen per Klick zurück
+- Browser: Web-Paket halb so groß (22 statt 42 MB), alle Helden und Modi vorgewärmt, Effekte werden wiederverwendet – weniger Ruckler
+- Handy: feste Bildrate, leichteres HD-2D, schärfere Menübühne; Brakk mit deutlich weniger Knöpfen
+- Paul im Normalmodus: Perks mit Stufen und Kombis, neue Perks, Kettenwette ohne Grenze, Bauten einzeln ausbauen, Aufträge korrigiert
+- Paul im Brakk-Modus: Zauber neu (klein/mittel/groß mit eigenen Abklingzeiten), Spielautomat mit Walzen und „Paulslot“, Gacha-Automat ausgebaut
+- Brakk-Modus: Zinsen und Erdwälle wie im Normalmodus, stärkere Truppen, Übungsgelände als Hangar mit Parkour und Schießstand, besseres Bewegungsgefühl
+- Befehl 24: Sniper-Boss mit „Jagd im Dunkeln“, Bossmusik im ganzen Kampf, Start in der Ego-Sicht, Myriaden-Ansturm ab 6:00
+- Elitewellen: Bosse weniger anfällig für Rückstoß und Betäubung, Rauchwerfer und Schwarmgeist stärker, Belagerer fairer, Sanitäter gedeckelt
+- Türme halten länger und starten nach 15 s von selbst wieder; Sonde 7: MG-Besatzung wartet am Nest, Fabrik-Ausbau +1 Truppe
+- Profil: Gesamtspielzeit zählt richtig, Rangabzeichen und Rangleiter, Steuerungstafel; Sonde 7 im Hangar anklickbar; Holo-Tippton
 
 **Neu in Patch 1.1:**
 

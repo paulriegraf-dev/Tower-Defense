@@ -154,16 +154,16 @@ func _wirkung() -> void:
 	for z: Vector2i in p().bauten:
 		if str(p().bauten[z]) == "inkasso":
 			iz = z
-	pruefe(p().bau_klick(mz) and p().gewaehlt == mz and p().leiste_modus() == "wirkung" and not p().tafel.offen(), "Klick auf Maut: gewählt, Wirkzeile statt Tafel")
+	pruefe(p().bau_klick(mz) and p().gewaehlt == mz and p().leiste_modus() == "wirkung" and (p().tafel.offen() == (s().phase == PaulModus.BAU)), "Klick auf Maut: gewählt, Wirkzeile (Bauphase: dazu Ausbau-Tafel)")
 	var zl := p().wirkung_zeilen(mz)
 	pruefe(zl.size() >= 3 and str(zl[1]).contains("Gold") and str(zl[-1]).contains("abreißen"), "Maut-Wirkung: %s" % " | ".join(zl))
 	pruefe(p().bau_klick(mz) and p().gewaehlt == Karte.KEINE, "nochmal: abgewählt")
 	p().bau_klick(iz)
 	var r := p().wirk_weite("inkasso")
-	pruefe(is_equal_approx(r, float(Werte.PAUL_INKASSO[p().bau_stufe() - 1][0]) * Werte.ZELLE), "Inkasso-Kreis = PAUL_INKASSO (%d px)" % roundi(r))
+	pruefe(is_equal_approx(r, float(Werte.PAUL_INKASSO[p().bau_stufe("inkasso") - 1][0]) * Werte.ZELLE), "Inkasso-Kreis = PAUL_INKASSO (%d px)" % roundi(r))
 	var m: Vector2 = s().karte.mitte(iz)
 	pruefe(p()._inkasso_bei(m + Vector2(r - 1.0, 0)) == iz and p()._inkasso_bei(m + Vector2(r + 1.0, 0)) == Karte.KEINE, "Inkasso wirkt genau im gezeichneten Kreis")
-	pruefe(str(p().wirkung_zeilen(iz)[1]).contains("%d %%" % roundi(float(Werte.PAUL_INKASSO[p().bau_stufe() - 1][1]) * 100.0)), "Inkasso-Wirkung nennt die Prämie")
+	pruefe(str(p().wirkung_zeilen(iz)[1]).contains("%d %%" % roundi(float(Werte.PAUL_INKASSO[p().bau_stufe("inkasso") - 1][1]) * 100.0)), "Inkasso-Wirkung nennt die Prämie")
 	p().gewaehlt = Karte.KEINE
 	var kz := _frei(Werte.ZONE_SPALTEN + 4)
 	_paul_baut(kz, "kapsel")
@@ -179,8 +179,8 @@ func _wirkung() -> void:
 ## Maut im Kampf: jeder Gegner zahlt einmal, Bilanz zählt mit; ab Stufe 2 hält die Schranke jeden n-ten an.
 func _maut() -> void:
 	var mz: Vector2i = p().boden.keys()[0]
-	p().stufe = Werte.PAUL_BAU_STUFEN[0]
-	var bs := p().bau_stufe()
+	p().bau_stufen["maut"] = 2
+	var bs := p().bau_stufe("maut")
 	var jeder := int(Werte.PAUL_MAUT_SCHRANKE[bs - 1])
 	s().phase = PaulModus.KAMPF
 	s()._welle["leben_faktor"] = 1.0
@@ -283,7 +283,7 @@ func _uebersicht() -> void:
 	pruefe(ok, "Bilder höchstens 32 Bildpunkte")
 	var maut := str(u[1][2][Werte.PAUL_LADEN.keys().find("maut")])
 	pruefe(maut.contains("Stufe 1 / 2 / 3") and maut.contains(Sprache.t("jeder %d.") % int(Werte.PAUL_MAUT_SCHRANKE[2])), "Maut-Zeile: %s" % maut.replace("\n", " | "))
-	pruefe(str(u[0][2][1]).contains(PaulModus.titel(int(Werte.PAUL_BAU_STUFEN[1]))), "Stufen nach Titel: %s" % str(u[0][2][1]))
+	pruefe(str(u[0][2][1]).contains(Sprache.t("ausbauen")) or str(u[0][2][1]).contains("Klick"), "Ausbau-Zeile: %s" % str(u[0][2][1]))
 	var fb := p().feld_bild
 	p().tafel.zu()
 	fb.aufstieg = 2

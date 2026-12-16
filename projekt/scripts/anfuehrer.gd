@@ -28,7 +28,7 @@ const LISTE: Array[Dictionary] = [
 	{"id": "sonde7", "thema": "Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # neues Porträt (48 px; altes als portraet_sonde7_alt.png)
 		"kurz": "Setzt auf Infanterie und MG-Nester.",
 		"perks": ["Figur Sonde 7", "Fabriken zum halben Preis", "Ausbau gleich auf Stufe 2", "Fabrik-Stufen 25 % billiger", "MG-Stellung mit Ausbau", "Elite-Truppen auf Stufe 4"],   # ohne Preise
-		"nachteile": ["Nur 1 Truppe je Fabrik", "Türme: nur Funk und Heil (Stufe 3)", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # nur Funk- und Heilturm, dafür bis Stufe 3
+		"nachteile": ["Nur 1 Truppe je Fabrik (Ausbau: 2)", "Türme: nur Funk und Heil (Stufe 3)", "Kein Schildgenerator", "Keine Gratis-Stellung"],   # nur Funk- und Heilturm, dafür bis Stufe 3
 		"genauer": ["Figur Sonde 7 (einmal je Partie): Maschinenpistole, [Q] Schrotflinte, [E] Heilpuls, [R] Schweben.",
 			"Türme: nur Funkturm (Kreuzung) und Heilturm (Treppe), beide bis Stufe 3.",
 			"MG-Ausbau: 50 / 100 / 225. Das Nest feuert in Stößen (6 s) und kühlt dann ab (8 s).",
@@ -36,9 +36,9 @@ const LISTE: Array[Dictionary] = [
 			"Kein Nachschub an Gratis-Stellungen: jede MG-Stellung kostet 50.",
 			"Namhaft: 6 Marken (Verluste in der Nähe) geben einen Namen, höchstens 3 zugleich. Draußen +30 % Schaden und Leben, Truppen daneben feuern 10 % schneller.",
 			"Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).",
-			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Auch eine spezialisierte Fabrik hält nur 1 Truppe."],
+			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Eine Fabrik hält 1 Truppe, mit dem Ausbau „+1 Truppe“ 2."],
 		"erfolg": "ausbilder", "rangliste": true},
-	{"id": "paul", "thema": "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # lila Hoodie, blond, breites Grinsen (PixelLab, paul_kandidaten/paul_3 – Oberkörper-Porträt, orangeblond); 8.12. (Paul): gespiegelt, blickt jetzt in die andere Richtung
+	{"id": "paul", "thema": "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 48er-Brustbild wie die anderen Helden (PixelLab im Stil von Brakk/Irrtürmer, Palette + Hauttöne)
 		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
 		"perks": ["Figur Paul", "Aufträge und Beförderungen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten", "Türme und Fabriken bis Stufe 4"],   # ohne Preise und Zusätze; 9.12. (Paul): Stufe 4, höchstens 9 Zeilen (sonst überlappt die Fußzeile)
 		"nachteile": ["10 statt 15 Leben", "Durchbruch: −3 % Budget", "Deals mit Haken strafen"],

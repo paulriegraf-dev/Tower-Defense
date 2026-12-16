@@ -4,21 +4,33 @@ extends RefCounted
 ## der Bauphase, läuft er die ganze nächste Welle; endet die Welle, ist er weg. Derselbe Trank noch einmal: die höhere
 ## Stufe gilt, die Dauer beginnt neu. Verschiedene Tränke wirken zugleich, Fallen nimmt keinen.
 ## Die Wirkung fragen EgoPaul, PaulZauber, PaulMisch und PaulVorschau über EgoPaul.trank_faktor(art) ab:
-##   tempo  Wurftempo          weite  Zauberradius und -reichweite    kasino  Jackpot- und Kleiner-Gewinn-Chance
+##   tempo  Wurftempo          weite  Zauberradius und -reichweite    kasino  Walzen des Spielautomaten langsamer
 ##   kraft  Schaden            sprint Lauftempo                       kuehl   Abklingzeiten (R, Blink, Dash)
 ## Zwei seltene Tränke haben eigene Abläufe hier:
 ##   glueck   Glückstrunk – jeder Zauber wird zeitversetzt an zufälligen Stellen mit Gegnern wiederholt.
 ##   granate  Granatwerfer – Linksklick wirft Granaten wie Sonde 7s Luftschlag, bis das Magazin leer ist.
+## Neben den Tränken zieht der Automat Runen, Gegenstände und Leihwaffen (PaulBeute, `beute`): Runen und Leihwaffen
+## stehen wie Tränke in `aktiv`, Gegenstände liegen im Beutel.
 ## Werte: Werte.PAUL_EGO["traenke"].
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const BILD := "res://assets/neu/ego/paul/symbole/traenke.png"
+const BILD_BEUTE := "res://assets/neu/ego/paul/symbole/beute.png"   # Runen, Gegenstände, Leihwaffen (ab Feld 9 der Reihe)
 const NAME := {"tempo": "Tempotrank", "weite": "Weitentrank", "kasino": "Kasinotrank", "kraft": "Krafttrank",
-	"sprint": "Sprinttrank", "kuehl": "Kühltrank", "glueck": "Glückstrunk", "granate": "Granatwerfer"}
+	"sprint": "Sprinttrank", "kuehl": "Kühltrank", "glueck": "Glückstrunk", "granate": "Granatwerfer",
+	"doppel": "Rune: Doppelschaden", "hast": "Rune: Hast", "illusion": "Rune: Illusion", "arkan": "Rune: Arkan",
+	"schild": "Rune: Schild", "regen": "Rune: Regeneration", "auffrischer": "Auffrischer", "rauch": "Rauch",
+	"aegis": "Ägis", "midas": "Midas", "ladestrahl": "Brakks Ladestrahl", "sondeschild": "Sondes Schild",
+	"pliplop": "PliPlop-Begleiter"}
 const FARBE := {"tempo": Color("ffd66b"), "weite": Color("7cc8ff"), "kasino": Color("ff7ab0"), "kraft": Color("ff6a4a"),
-	"sprint": Color("8cf07a"), "kuehl": Color("9ee8ff"), "glueck": Color("7cf2a8"), "granate": Color("ffb070")}
+	"sprint": Color("8cf07a"), "kuehl": Color("9ee8ff"), "glueck": Color("7cf2a8"), "granate": Color("ffb070"),
+	"doppel": Color("ff5a5a"), "hast": Color("ffe14a"), "illusion": Color("c08cff"), "arkan": Color("6a8cff"),
+	"schild": Color("7ce8ff"), "regen": Color("6af08a"), "auffrischer": Color("7cc8ff"), "rauch": Color("b8bcc8"),
+	"aegis": Color("ffd66b"), "midas": Color("ffc23a"), "ladestrahl": Color("ff9a3a"), "sondeschild": Color("7cc8ff"),
+	"pliplop": Color("7cf2a8")}
+const ART_NAME := {"trank": "Trank", "rune": "Rune", "gegenstand": "Gegenstand", "waffe": "Leihwaffe"}
 const ROEMISCH := ["", "I", "II", "III", "IV"]
-const OHNE_GLUECK := ["zaubertrick", "spiegel", "jackpot"]   # versetzen Paul oder haben eigene Walzen
+const OHNE_GLUECK := ["zaubertrick", "spiegel", "jackpot", "doppelgaenger", "schnellfeuer", "sturmlauf", "echosturm"]   # versetzen Paul, wirken auf ihn oder die Walzen
 
 var kit: EgoPaul
 var ego: EgoModus
@@ -31,7 +43,9 @@ var _glueck: Array = []           # {rest, spell, halb, bonus}
 var _granaten: Array = []         # {p, v, knoten, dreh, farbe, spur, funke}
 var _takt := 0.0
 var hbild: HeldWaffenbild         # Granatwerfer-Bild der Sonde 7 in der Ego-Sicht
+var beute: PaulBeute
 static var _tex: Texture2D = null
+static var _tex_beute: Texture2D = null
 
 
 func _init(p_kit: EgoPaul) -> void:
@@ -39,6 +53,7 @@ func _init(p_kit: EgoPaul) -> void:
 	ego = p_kit.ego
 	rng.randomize()
 	hbild = HeldWaffenbild.new(ego, "paul")
+	beute = PaulBeute.new(self)
 
 
 func w() -> Dictionary:
@@ -51,20 +66,33 @@ func stufe(id: String) -> int:
 
 ## Wirkung eines Tranks als Faktor (1 = ohne Trank).
 func faktor(art: String) -> float:
-	var st := stufe(art)
+	var st := stufe(art) if (w() as Dictionary).has(art) else 0
+	match art:
+		"kraft":
+			return _plus("kraft") * _plus("doppel")
+		"tempo", "sprint":
+			return _plus(art) + (_plus("hast") - 1.0)
+		"kuehl":
+			return (2.0 - _plus("kuehl")) * (2.0 - _plus("arkan"))
+		"zauber":
+			return _plus("arkan")
 	if st == 0:
 		return 1.0
 	var x := float((w()[art] as Array)[st - 1])
-	match art:
-		"kasino":
-			return x
-		"kuehl":
-			return 1.0 - x
-	return 1.0 + x
+	return x if art == "kasino" else 1.0 + x
+
+
+## 1 + Wert der Stufe (1 ohne den Eintrag).
+func _plus(id: String) -> float:
+	var st := stufe(id)
+	return 1.0 + float((w()[id] as Array)[st - 1]) if st > 0 else 1.0
 
 
 ## Ein Trank aus dem Automaten: höhere Stufe gilt, die Dauer beginnt neu.
 func gib(id: String, st: int) -> void:
+	if PaulBeute.art(id) == "gegenstand":
+		beute.einpacken(id, st)
+		return
 	aktiv[id] = {"stufe": maxi(stufe(id), st), "lief": false}
 	if id == "granate":
 		magazin = _magazin_voll()
@@ -80,10 +108,12 @@ func runde_start() -> void:
 		(aktiv[id] as Dictionary)["lief"] = true
 	if aktiv.has("granate"):
 		magazin = _magazin_voll()
+	beute.runde_start()
 
 
 ## Wellenende: was in der Welle gewirkt hat, ist aufgebraucht.
 func runde_ende() -> void:
+	beute.runde_ende()
 	for id: String in aktiv.keys():
 		if bool((aktiv[id] as Dictionary)["lief"]):
 			aktiv.erase(id)
@@ -119,6 +149,10 @@ static func trank_name(id: String) -> String:
 	return Sprache.t(str(NAME[id]))
 
 
+static func art_name(id: String) -> String:
+	return Sprache.t(str(ART_NAME[PaulBeute.art(id)]))
+
+
 ## Wirkung in Worten (Automat, Werte-Fenster, Übersicht).
 static func wirkung(id: String, st: int) -> String:
 	var d: Dictionary = Werte.PAUL_EGO["traenke"]
@@ -128,7 +162,7 @@ static func wirkung(id: String, st: int) -> String:
 		"weite":
 			return Sprache.t("Zauberradius und Reichweite +%d %%") % roundi(float(d["weite"][st - 1]) * 100.0)
 		"kasino":
-			return Sprache.t("Jackpot und Kleiner Gewinn ×%s") % Sprache.komma(str(float(d["kasino"][st - 1])))
+			return Sprache.t("Walzen des Spielautomaten ×%s langsamer") % Sprache.komma(str(float(d["kasino"][st - 1])))
 		"kraft":
 			return Sprache.t("Schaden von Münzen und Zaubern +%d %%") % roundi(float(d["kraft"][st - 1]) * 100.0)
 		"sprint":
@@ -139,6 +173,32 @@ static func wirkung(id: String, st: int) -> String:
 			return Sprache.t("Jeder Zauber kommt %d× irgendwo auf dem Feld wieder (%d %% Stärke)") % [int(d["glueck"]["wdh"][st - 1]), roundi(float(d["glueck"]["staerke"]) * 100.0)]
 		"granate":
 			return Sprache.t("Linksklick wirft Granaten der Sonde 7: %d je Welle, Schaden ×%s") % [int(d["granate"]["magazin"][st - 1]), Sprache.komma(str(float(d["granate"]["schaden"][st - 1])))]
+		"doppel":
+			return Sprache.t("Schaden von Münzen und Zaubern +%d %%") % roundi(float(d["doppel"][st - 1]) * 100.0)
+		"hast":
+			return Sprache.t("Wurf- und Lauftempo +%d %%") % roundi(float(d["hast"][st - 1]) * 100.0)
+		"illusion":
+			return Sprache.t("%d Silhouetten stehen die ganze Welle neben Paul") % int(d["illusion"]["sil"][st - 1])
+		"arkan":
+			return Sprache.t("Zauber +%d %% stärker, Abklingzeiten −%d %%") % [roundi(float(d["arkan"][st - 1]) * 100.0), roundi(float(d["arkan"][st - 1]) * 100.0)]
+		"schild":
+			return Sprache.t("Puffer von %d Leben je Welle") % roundi(float(d["schild"][st - 1]))
+		"regen":
+			return Sprache.t("Heilt %s Leben je s in der Welle") % Sprache.komma(str(float(d["regen"][st - 1])))
+		"auffrischer":
+			return Sprache.t("[T]: alle Abklingzeiten sofort zurück")
+		"rauch":
+			return Sprache.t("[T]: %d s zielen Gegner nicht auf Paul") % roundi(float(d["rauch"]["sek"][st - 1]))
+		"aegis":
+			return Sprache.t("Fällt Paul, verliert er keine Jetons (einmal)")
+		"midas":
+			return Sprache.t("[T]: %d s lang bringt jeder Kill %d Gold") % [roundi(float(d["midas"]["sek"][st - 1])), int(d["midas"]["gold"][st - 1])]
+		"ladestrahl":
+			return Sprache.t("Linksklick halten lädt, loslassen schießt eine Linie: bis %d Schaden") % roundi(float(d["ladestrahl"]["schaden"][st - 1]))
+		"sondeschild":
+			return Sprache.t("Schild %d, lädt alle %d s nach; bricht er, %d Schaden ringsum") % [roundi(float(d["sondeschild"]["schild"][st - 1])), roundi(float(d["sondeschild"]["abkling"])), roundi(float(d["sondeschild"]["blitz"][st - 1]))]
+		"pliplop":
+			return Sprache.t("Begleiter schießt alle %s s (%d Schaden)") % [Sprache.komma(str(float(d["pliplop"]["takt"][st - 1]))), roundi(float(d["pliplop"]["schaden"][st - 1]))]
 	return ""
 
 
@@ -151,7 +211,13 @@ static func symbol(ci: CanvasItem, id: String, r: Rect2, farbe: Color = Color.WH
 			var img := Image.load_from_file(ProjectSettings.globalize_path(BILD))
 			_tex = ImageTexture.create_from_image(img) if img != null else null
 	var i := (Werte.PAUL_EGO["traenke"]["reihe"] as Array).find(id)
-	if _tex == null or i < 0:
+	if i >= 8:
+		if _tex_beute == null and ResourceLoader.exists(BILD_BEUTE):
+			_tex_beute = load(BILD_BEUTE) as Texture2D
+		if _tex_beute != null:
+			ci.draw_texture_rect_region(_tex_beute, r, Rect2((i - 8) * 32, 0, 32, 32), farbe)
+			return
+	if _tex == null or i < 0 or i >= 8:
 		ci.draw_circle(r.get_center(), r.size.x * 0.35, FARBE.get(id, Color.WHITE))
 		return
 	ci.draw_texture_rect_region(_tex, r, Rect2(i * 32, 0, 32, 32), farbe)
@@ -170,9 +236,11 @@ func weiter(dt: float, frei: bool, links: bool) -> void:
 	if frei and links and granatwerfer() and _takt <= 0.0 and not kit.zauber.zaubert():
 		_granate_werfen()
 	_granaten_weiter(dt)
+	beute.weiter(dt, frei, links)
 
 
 func beenden() -> void:
+	beute.beenden()
 	_glueck.clear()
 	for gs: Dictionary in _granaten:
 		if is_instance_valid(gs["knoten"]):
@@ -320,7 +388,7 @@ func male_werfer(g: Vector2, wpx: float) -> void:
 
 ## Buff-Leiste: aktive Tränke als Symbole mit Stufe (römisch); `o` linke obere Ecke, Höhe 36. Breite zurück.
 func male_leiste(ci: CanvasItem, o: Vector2) -> float:
-	if aktiv.is_empty():
+	if aktiv.is_empty() and beute.beutel.is_empty():
 		return 0.0
 	var reihe: Array = w()["reihe"]
 	var x := o.x
@@ -334,6 +402,10 @@ func male_leiste(ci: CanvasItem, o: Vector2) -> float:
 		var txt: String = ROEMISCH[stufe(id)]
 		if id == "granate":
 			txt += " ·%d" % magazin
+		elif id == "schild":
+			txt += " ·%d" % roundi(beute.schild)
+		elif id == "sondeschild":
+			txt += " ·%d" % roundi(beute.sonde_schild)
 		Stil.schreibe(ci, r.position + Vector2(2.0, 31.0), txt, 12, Color.WHITE)
 		x += 40.0
-	return x - o.x
+	return x - o.x + beute.male_beutel(ci, Vector2(x + 8.0, o.y))

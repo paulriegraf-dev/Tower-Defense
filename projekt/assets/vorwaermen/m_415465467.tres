@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ktbob"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_back, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float radius = 1.0;
+uniform float weg = 0.0;
+varying vec4 z;
+void vertex() {
+	z = INSTANCE_CUSTOM;
+	float t = clamp(weg * 1.25 - z.y * 0.25, 0.0, 1.0);
+	float w = z.x * 6.2831853;
+	float r = radius * (1.0 + t * (0.4 + 1.3 * z.z));
+	vec3 p = vec3(cos(w) * r, z.y * 5.0 + t * (0.5 + 2.0 * z.w) - t * t * 1.2, sin(w) * r);
+	VERTEX = VERTEX * (0.5 + z.z) * step(0.001, t) * (1.0 - t * t) + p;
+}
+void fragment() {
+	ALBEDO = mix(farbe.rgb, vec3(1.0), z.w > 0.65 ? 0.75 : 0.15);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_ktbob")
+shader_parameter/farbe = Color(1, 0.81960785, 0.4, 1)
+shader_parameter/radius = 0.8250000000000001
+shader_parameter/weg = 0.0

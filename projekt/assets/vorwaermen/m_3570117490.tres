@@ -1,0 +1,34 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_fumh0"]
+code = "
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
+uniform vec4 farbe : source_color = vec4(1.0, 0.6, 0.24, 1.0);
+uniform float fortschritt = 0.0;
+uniform float zellen = 8.0;
+uniform bool laengs_u = true;
+uniform float vorwaerts = 1.0;
+void fragment() {
+	float t = laengs_u ? UV.x : UV.y;   // quer über das Band (Laufrichtung)
+	float s = laengs_u ? UV.y : UV.x;   // die Reihe entlang
+	if (vorwaerts < 0.0) { t = 1.0 - t; }
+	float rand = abs(s - 0.5) * 2.0;
+	float voll = step(1.0 - fortschritt, rand);   // von außen nach innen
+	float c = fract(s * zellen);
+	float chev = fract(t - abs(c - 0.5) * 0.8 - TIME * 1.6);
+	float glanz = smoothstep(0.0, 0.12, chev) * (1.0 - smoothstep(0.12, 0.28, chev));
+	float kante = step(0.9, t);   // Vorderkante heller
+	ALBEDO = farbe.rgb * (0.55 + 0.8 * fortschritt) + vec3(1.0) * glanz * 0.45 + farbe.rgb * kante * 0.3;
+	ALPHA = clamp(voll * (0.12 + 0.43 * fortschritt) + glanz * 0.32 + kante * 0.15 * fortschritt, 0.0, 0.9);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_fumh0")
+shader_parameter/farbe = Color(1, 0.6039216, 0.23921569, 1)
+shader_parameter/fortschritt = 0.0
+shader_parameter/zellen = 10.0
+shader_parameter/laengs_u = true
+shader_parameter/vorwaerts = 1.0

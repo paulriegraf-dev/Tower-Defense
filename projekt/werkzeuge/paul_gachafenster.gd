@@ -17,8 +17,9 @@ const SLOT := 2.5
 const PLAN := [
 	["automat", true, "automat", 1.2],
 	["tafel_einsatz", true, "tafel", 0.6],
-	["kapsel", true, "ziehen", 0.55],
-	["ergebnis_karte", true, "ziehen", 1.7],
+	["einwurf", true, "ziehen", 0.2],
+	["kapsel", true, "ziehen", 1.65],
+	["ergebnis_karte", true, "ziehen", 2.4],
 	["buff_leiste", true, "buffs", 0.6],
 	["glueckstrunk", true, "glueck", 2.35],
 	["granate_schulter", true, "granate", 0.68],

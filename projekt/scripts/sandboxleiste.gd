@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 	_maus = get_local_mouse_position()
 	var h := 16.0 if not _offen else 16.0 + (TYPEN.size() + 3) * ZEILE + 63.0 + 26.0   # + Anführer; 9.12.: + Elite
 	size = Vector2(W, h)
-	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA, 36.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
+	position = Vector2((640.0 - 6.0 - W) * Stil.UI_SKALA + Bildflaeche.ueberstand().x, 36.0 * Stil.UI_SKALA)   # unter den Knöpfen oben rechts
 	queue_redraw()
 
 

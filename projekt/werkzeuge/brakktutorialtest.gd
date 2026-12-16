@@ -173,6 +173,21 @@ func _uebung() -> void:
 			if tut._ziele_uebrig() == 0:
 				return
 			pruefe(true, "abgeräumte Scheiben stehen wieder (%d)" % tut._ziele_uebrig())
+			# Hangar und Schießstand-Challenge: aufs Leuchtfeld, 30 s, Rekord im Profil
+			pruefe(tut._hangar != null and tut._hangar.visible and tut._stand_schild != null and tut._start_feld != Karte.KEINE, "Hangar mit Schildern und Leuchtfeld")
+			var b: Kommandant = spiel.kommandant
+			var vorher := b.position
+			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
+			b.position = spiel.karte.mitte(tut._start_feld)
+			tut._start_frei = true
+			tut._hangar_weiter(0.016)
+			pruefe(tut._challenge > 0.0, "Leuchtfeld startet die Challenge (%.1f s)" % tut._challenge)
+			b.position = vorher
+			tut._punkte = 7
+			tut._challenge = 0.001
+			tut._hangar_weiter(0.016)
+			pruefe(tut._challenge <= 0.0 and int(Profil.einstellung(BrakkTutorial.REKORD, 0)) == 7, "Challenge endet, Rekord 7 gespeichert")
+			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
 			# an das Terminal: [F] öffnet die Hilfe
 			ego.gier = PI / 2.0
 			pruefe(ego.ringwerk._am_terminal(), "Brakk steht am Lichtterminal (Start an der Basis)")
@@ -180,7 +195,7 @@ func _uebung() -> void:
 			weiter()
 		7:
 			pruefe(h != null and h.am_terminal and paused, "[F] am Terminal: Hilfe-Fenster offen, das Spiel steht")
-			pruefe(h._liste.size() == 7, "%d Kapitel" % h._liste.size())
+			pruefe(h._liste.size() == 8, "%d Kapitel (7 + Übungsgelände)" % h._liste.size())
 			pruefe(not ego._frei() and ego._hud_aus(), "Ego-Sicht wartet")
 			merk["kapitel"] = h.kapitel
 			h._waehle(4)

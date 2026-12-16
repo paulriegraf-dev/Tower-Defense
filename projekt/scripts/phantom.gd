@@ -516,6 +516,9 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 					zellen[z]["stufe4"] = str(a["stufe4"])   # Turm-Stufe-4-Verwandlung
 				if str(a.get("neben", "")) != "":
 					zellen[z]["pp_neben"] = "%s:%d" % [str(a["neben"]), int(a.get("neben_stufe", 1))]   # PliPlop-Nebenpfad
+		"plus_truppe":   # Sonde 7: Fabrik hält eine Truppe mehr
+			if zellen.has(z):
+				zellen[z]["plus_truppe"] = true
 		"werkstatt":   # Truppenturm-Ausbau „Werkstatt-Pilot“
 			if zellen.has(z):
 				zellen[z]["werkstatt"] = int(a.get("stufe", int(zellen[z].get("werkstatt", 0)) + 1))   # Werkstatt-Stufe
@@ -595,7 +598,7 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 					f["ziel"] = c["ziel"]
 				if c.has("stellungen"):
 					f["stellungen"] = c["stellungen"]
-				for schluessel: String in ["wahl2", "tuerme"]:   # Stufen v2 (30.11.: auch im Phantom)
+				for schluessel: String in ["wahl2", "tuerme", "plus_truppe"]:   # Stufen v2 (30.11.: auch im Phantom); Sonde 7: +1 Truppe
 					if c.has(schluessel):
 						f[schluessel] = c[schluessel]
 				if c.has("partner"):

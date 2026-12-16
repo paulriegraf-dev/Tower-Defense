@@ -175,6 +175,72 @@ func karte_rect() -> Rect2:
 	return Rect2(KARTE_X, KARTE_Y, KARTE_B, _karte_h)
 
 
+var _sonde_knoepfe: Array = []                # je [Rect2, Kennung] – zuletzt gezeichnet
+
+
+## Steckbrief von Sonde 7 in Lila: wer sie ist, ihre Zahlen, Appell, Akten und (aus dem Menü) Befehl 24 starten.
+func sonde_karte() -> void:
+	var auf := 1.0 if hangar._sofort else UiBewegung.auf(hangar._t - _karte_seit)
+	var r := Rect2(KARTE_X, KARTE_Y, KARTE_B, _karte_h)
+	r.size.y = roundf(r.size.y * lerpf(0.35, 1.0, auf))
+	_tafel(r, auf)
+	_sonde_knoepfe.clear()
+	if auf < 1.0:
+		return
+	var lila := HangarSonde.LILA.lightened(0.35)
+	var x := r.position.x + 14.0
+	var weite := r.size.x - 26.0
+	var y := r.position.y + 13.0
+	_holo(Vector2(x, y), tr_("OBERKOMMANDO"), Stil.NORMAL, HangarSonde.LILA.lightened(0.15))
+	y += 16.0
+	_holo(Vector2(x, y), "SONDE 7", Stil.GROSS, lila)   # sprache: fest (Name)
+	y += 14.0
+	Stil.schreibe(ci, Vector2(x, y), "%s · %s" % [tr_("Kommandantin"), tr_("Befehl 24")], Stil.NORMAL, Stil.HOLO_TEXT)
+	y += 8.0
+	ci.draw_rect(Rect2(x, y, weite, 1.0), Color(lila, 0.45))
+	y += 6.0
+	var z := Nemesis.sonde_zaehler()
+	var siege := 0
+	for f: Dictionary in hangar.figuren:
+		if str(f["was"]) == "aktiv":
+			siege += int(((f["p"] as Dictionary).get("bilanz", {}) as Dictionary).get("er", 0))
+	var aktive: int = hangar.figuren.filter(func(f: Dictionary) -> bool: return str(f["was"]) == "aktiv").size()
+	for zeile: Array in [[tr_("Duelle mit dir"), int(z["begegnet"])], [tr_("Von dir vertrieben"), int(z["besiegt"])],
+			[tr_("Benannte im Hangar"), aktive], [tr_("Siege ihrer Truppe"), siege]]:
+		Stil.schreibe(ci, Vector2(x, y + 4.5), str(zeile[0]), Stil.KLEIN, BLASS)
+		var w := str(zeile[1])
+		Stil.schreibe(ci, Vector2(r.end.x - 12.0 - Stil.breite(w, Stil.NORMAL), y + 4.5), w, Stil.NORMAL, Color.WHITE)
+		y += 12.0
+	y += 6.0
+	var maus: Vector2 = hangar._maus
+	var halb := floorf((weite - 6.0) / 2.0)
+	var knoepfe := [[Rect2(x, y, halb, 18.0), "appell", tr_("Appell")], [Rect2(x + halb + 6.0, y, halb, 18.0), "akten", tr_("Akten")]]
+	y += 24.0
+	if not hangar.ohne_start:
+		knoepfe.append([Rect2(x, y, weite, 18.0), "start", tr_("Befehl 24 starten")])
+		y += 24.0
+	for k: Array in knoepfe:
+		var kr: Rect2 = k[0]
+		if str(k[1]) == "start" and not Profil.rogue_frei():
+			ci.draw_colored_polygon(Stil.holo_umriss(kr, 4.0), GRUND)
+			Stil.holo_feld(ci, kr, false)
+			Stil.schreibe_mittig(ci, kr.get_center(), str(k[2]), Stil.NORMAL, Color(BLASS, 0.6))
+			var b := tr_("Erst Classic gewinnen (Runde 20) – dann geht es weiter …")
+			Stil.absatz(ci, Vector2(x, y - 2.0), b, weite, Stil.KLEIN, BLASS)
+			y += Stil.absatz_groesse(b, weite, Stil.KLEIN).y + 2.0
+			continue
+		knopf(kr, str(k[2]), kr.has_point(maus))
+		_sonde_knoepfe.append([kr, k[1]])
+	_karte_h = ceilf(y + 4.0 - r.position.y)
+
+
+func sonde_knopf_bei(u: Vector2) -> String:
+	for k: Array in _sonde_knoepfe:
+		if (k[0] as Rect2).has_point(u):
+			return str(k[1])
+	return ""
+
+
 ## Infofenster eines Degradierten – klein, direkt über ihm (keine Kamerafahrt, keine große Karte).
 const KLEIN_B := 150.0
 var _klein_h := 60.0

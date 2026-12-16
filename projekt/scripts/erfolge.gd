@@ -109,6 +109,7 @@ func _ready() -> void:
 	_flaeche = Control.new()
 	_flaeche.size = Vector2(640, 360)
 	_flaeche.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
+	Bildflaeche.mittig(_flaeche)
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flaeche.draw.connect(_male)
 	add_child(_flaeche)

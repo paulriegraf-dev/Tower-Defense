@@ -1,7 +1,8 @@
 class_name PaulHaende
 extends RefCounted
 ## Pauls Hände in der Ego-Sicht (Teil von EgoPaul): rechts unten die Münzhand, links unten die Kofferhand; beim Zaubern
-## hebt sich der offene Koffer mit beiden Händen mittig ins Bild und ersetzt sie. Bewegt wie Brakks Pistolen (Sway,
+## hebt die linke Hand den Koffer am unteren Rand leicht an, Licht dringt aus dem Spalt, die rechte Hand macht eine
+## kurze Geste – erkennbar, aber kein Sichtblock. Bewegt wie Brakks Pistolen (Sway,
 ## Wippen beim Gehen, Landungsdelle). Münzwurf: ausholen (2 Bildpunkte zurück und runter), werfen (6 nach vorn und
 ## oben), zurück. Die Hände sind kleiner gezeichnet als Brakks Pistole und werden auf dieselbe sichtbare Höhe skaliert
 ## (ganze Bildschirmpunkte je Bildpunkt). Ohne Bilddatei zeichnet der Code einen Platzhalter.
@@ -9,8 +10,11 @@ extends RefCounted
 const PFAD := "res://assets/neu/ego/paul/ego/"
 const HOEHE := 90.0                    # sichtbare Höhe von Brakks Pistole (Bildpunkte)
 const MUENZE := Vector2(20, 29)        # Münze zwischen den Fingern (muenzhand.png)
-const LICHT := Vector2(62, 30)         # Mitte des offenen Koffers (koffer_zauber.png)
-const HEBEN := 0.15                    # Sekunden, bis der Koffer im Bild ist
+const SPALT_A := Vector2(29, 41)       # Kofferspalt (kofferhand.png): von hier …
+const SPALT_B := Vector2(47, 37)       # … bis hier dringt beim Zaubern Licht heraus
+const HEBEN := 0.15                    # Sekunden, bis der Koffer angehoben ist
+const HEBEN_PX := Vector2(5, -12)      # so weit hebt die linke Hand den Koffer (Bildpunkte, zur Mitte und hoch)
+const GESTE_PX := Vector2(-7, -9)      # kurze Geste der rechten Hand beim Zaubern (Bildpunkte)
 const AUSBRUCH := 0.35                 # Sekunden Lichtausbruch beim Wirken
 const GOLD := Color("ffd66b")
 
@@ -129,7 +133,7 @@ func _muenzhand_pos(g: Vector2, wpx: float) -> Vector2:
 	var ts := Vector2(bild("muenzhand").get_size()) * hpx
 	var unten := float((_sichtbar["muenzhand"] as Rect2i).end.y)
 	var p := Vector2(g.x * 0.80 - ts.x * 0.5, g.y + 4.0 * hpx - unten * hpx) + _bewegung(wpx, 1.0) + _wurf_versatz() * hpx
-	return p + Vector2(0, koffer_auf() * ts.y)
+	return p + GESTE_PX * hpx * sin(koffer_auf() * PI * 0.5)
 
 
 ## Münze an der Fingerspitze auf dem Bildschirm (INF in der Schultersicht).
@@ -141,36 +145,46 @@ func finger_bild() -> Vector2:
 	return _muenzhand_pos(g, wpx) + MUENZE * _hpx("muenzhand", wpx)
 
 
-## Mitte des offenen Koffers auf dem Bildschirm (Lichtausbruch, Wirkblitz).
+## Mitte des Kofferspalts auf dem Bildschirm (Lichtausbruch, Wirkblitz).
 func koffer_bild() -> Vector2:
 	if ego._bild == null:
 		return Vector2.INF
 	var g := ego._bild.get_viewport_rect().size
 	var wpx := _wpx(g)
-	return _koffer_pos(g, wpx) + LICHT * _hpx("koffer_zauber", wpx)
+	return _kofferhand_pos(g, wpx) + (SPALT_A + SPALT_B) * 0.5 * _hpx("kofferhand", wpx)
 
 
-func _koffer_pos(g: Vector2, wpx: float) -> Vector2:
-	var hpx := _hpx("koffer_zauber", wpx)
-	var ts := Vector2(bild("koffer_zauber").get_size()) * hpx
-	var unten := float((_sichtbar["koffer_zauber"] as Rect2i).end.y)
-	return Vector2(g.x * 0.5 - ts.x * 0.5, g.y + 2.0 * hpx - unten * hpx + (1.0 - koffer_auf()) * ts.y * 1.05) + _bewegung(wpx, 1.0) * 0.5
+## Linke obere Ecke der Kofferhand; beim Zaubern angehoben.
+func _kofferhand_pos(g: Vector2, wpx: float) -> Vector2:
+	var lpx := _hpx("kofferhand", wpx)
+	var lt := Vector2(bild("kofferhand").get_size()) * lpx
+	var unten := float((_sichtbar["kofferhand"] as Rect2i).end.y)
+	return Vector2(g.x * 0.20 - lt.x * 0.5, g.y + 4.0 * lpx - unten * lpx) + _bewegung(wpx, -1.0) + HEBEN_PX * lpx * koffer_auf()
 
 
 func male(ci: CanvasItem, g: Vector2, wpx: float) -> void:
+	var hpx := _hpx("muenzhand", wpx)
+	ci.draw_texture_rect(bild("muenzhand"), Rect2(_muenzhand_pos(g, wpx).round(), Vector2(bild("muenzhand").get_size()) * hpx), false)
+	var lpx := _hpx("kofferhand", wpx)
+	var lp := _kofferhand_pos(g, wpx)
+	ci.draw_texture_rect(bild("kofferhand"), Rect2(lp.round(), Vector2(bild("kofferhand").get_size()) * lpx), false)
 	var auf := koffer_auf()
-	if auf < 1.0:
-		var hpx := _hpx("muenzhand", wpx)
-		ci.draw_texture_rect(bild("muenzhand"), Rect2(_muenzhand_pos(g, wpx).round(), Vector2(bild("muenzhand").get_size()) * hpx), false)
-		var lpx := _hpx("kofferhand", wpx)
-		var lt := Vector2(bild("kofferhand").get_size()) * lpx
-		var unten := float((_sichtbar["kofferhand"] as Rect2i).end.y)
-		var lp := Vector2(g.x * 0.20 - lt.x * 0.5, g.y + 4.0 * lpx - unten * lpx) + _bewegung(wpx, -1.0) + Vector2(0, auf * lt.y)
-		ci.draw_texture_rect(bild("kofferhand"), Rect2(lp.round(), lt), false)
 	if auf > 0.0:
-		var kpx := _hpx("koffer_zauber", wpx)
-		ci.draw_texture_rect(bild("koffer_zauber"), Rect2(_koffer_pos(g, wpx).round(), Vector2(bild("koffer_zauber").get_size()) * kpx), false)
-		_ausbruch(ci, _koffer_pos(g, wpx) + LICHT * kpx, kpx)
+		_spalt(ci, lp, lpx, auf)
+		_ausbruch(ci, lp + (SPALT_A + SPALT_B) * 0.5 * lpx, lpx)
+
+
+## Licht aus dem Kofferspalt: heller Saum entlang der Kante, kurze Strahlen nach oben, flackert leicht.
+func _spalt(ci: CanvasItem, lp: Vector2, px: float, auf: float) -> void:
+	var farbe: Color = PaulZauber.FARBE.get(kit.zauber._element, GOLD)
+	var fl := 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.03)
+	var n := 10
+	for i in n + 1:
+		var q := lp + SPALT_A.lerp(SPALT_B, float(i) / n) * px
+		ci.draw_rect(Rect2(q.round(), Vector2(px, px)), Color(Color.WHITE, auf * fl))
+		var lang := (3.0 + 5.0 * auf * (0.6 + 0.4 * sin(i * 1.7 + Time.get_ticks_msec() * 0.01))) if i % 2 == 0 else 2.0 * auf
+		for j in int(lang):
+			ci.draw_rect(Rect2((q + Vector2(j * 0.3, -1.0 - j) * px).round(), Vector2(px, px)), Color(farbe, auf * fl * (1.0 - j / maxf(1.0, lang))))
 
 
 ## Lichtausbruch vor dem Koffer: Strahlen aus Bildpunkten fliegen auseinander und verblassen.
@@ -179,11 +193,11 @@ func _ausbruch(ci: CanvasItem, m: Vector2, px: float) -> void:
 		return
 	var k := _licht_t / AUSBRUCH
 	var farbe: Color = PaulZauber.FARBE.get(kit.zauber._element, GOLD)
-	ci.draw_circle(m, (6.0 + 10.0 * k) * px, Color(Color.WHITE, 0.35 * (1.0 - k)))
+	ci.draw_circle(m, (4.0 + 6.0 * k) * px, Color(Color.WHITE, 0.3 * (1.0 - k)))
 	for i in 12:
-		var w := TAU * i / 12.0 + 0.13
-		var r := Vector2(cos(w), sin(w) * 0.7)
-		for j in 4:
-			var d := (4.0 + k * 22.0 + j * 4.0) * px
+		var w := PI + TAU * i / 24.0 + 0.13   # nur nach oben aus dem Spalt
+		var r := Vector2(cos(w), sin(w) * 0.8)
+		for j in 3:
+			var d := (3.0 + k * 14.0 + j * 3.0) * px
 			var c := (Color.WHITE if j == 0 else farbe) if i % 2 == 0 else GOLD
 			ci.draw_rect(Rect2((m + r * d).round(), Vector2(px, px)), Color(c, (1.0 - k) * (1.0 - j * 0.2)))

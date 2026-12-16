@@ -36,6 +36,14 @@ var _platz := Karte.KEINE               # Start des Parkours; Wall A liegt 3 Fel
 var _wall_a: Array[Vector2i] = []
 var _wall_b: Array[Vector2i] = []
 var _ziele: Array = []                  # aufgestellte Zielscheiben (Gegner, die in der Bauphase stillstehen)
+var _hangar: BrakkHangar                # Halle in der Ego-/Schultersicht (brakk_hangar.gd)
+var _stand_schild: Label3D              # Schild über dem Schießstand: Rekord bzw. Zeit und Punkte der Challenge
+var _start_feld := Karte.KEINE          # Leuchtfeld: wer es betritt, startet die Schießstand-Challenge
+var _challenge := 0.0                   # Restzeit der Challenge (0 = keine)
+var _punkte := 0
+var _start_frei := false                # erst vom Feld gehen, dann zählt das nächste Betreten
+var _satz_zeit := 0.0                   # seit dem Aufstellen der Scheiben (Zeit für „alle getroffen“)
+const REKORD := "brakk_schiessstand_rekord"
 
 
 ## Vom Brakk-Mode-Start (main.gd, nach dem Einschalten der Ego-Sicht): Frage zeigen – oder gleich los (Startmenü).
@@ -156,6 +164,8 @@ func _schliessen(neu: bool) -> void:
 	_aus = true
 	_ziele_weg()
 	_scheiben_weg()
+	if is_instance_valid(_hangar):
+		_hangar.queue_free()
 	if spiel != null:
 		spiel.tutorial = null
 	queue_free()
@@ -191,6 +201,7 @@ func _process(delta: float) -> void:
 	if not _frage:
 		_uebungsgelaende()
 		_schiessstand(echt)
+		_hangar_weiter(echt)
 		if schnell:
 			_schneller_laden(echt)
 		_funk_weiter(echt)
@@ -337,7 +348,15 @@ func _baue_parkour() -> void:
 			k.setze(z, Karte.WALL)
 			k.fest[z] = true   # nicht abreißbar
 			(_wall_a if x == _platz.x - 3 else _wall_b).append(z)
+	for kiste: Vector2i in KISTEN:   # einzelne Blöcke hinter Wall B: von Krone zu Krone springen
+		var z := _platz + kiste
+		if z.x > Werte.ZONE_SPALTEN and k.ist_bebaubar(z) and not k.ist_basis(z) and not k.checkpoints.has(z):
+			k.setze(z, Karte.WALL)
+			k.fest[z] = true
 
+
+## Kistenreihe: Lage relativ zum Parkour-Start (Wall B steht bei x − 6), je ein Feld Lücke zum Überspringen.
+const KISTEN: Array[Vector2i] = [Vector2i(-8, 0), Vector2i(-10, -1), Vector2i(-12, 0), Vector2i(-14, 1)]
 
 func _parkour_passt(a: Vector2i) -> bool:
 	var k: Karte = spiel.karte
@@ -355,7 +374,7 @@ func _schiessstand(echt: float) -> void:
 	if spiel.phase != BAU or funk == "":
 		return
 	if _ziele_uebrig() > 0:
-		_stand_rest = STAND_NEU
+		_stand_rest = Werte.UEBUNG_CHALLENGE_NEU if _challenge > 0.0 else STAND_NEU
 		return
 	_stand_rest -= echt
 	if _stand_rest > 0.0:
@@ -363,10 +382,12 @@ func _schiessstand(echt: float) -> void:
 	_ziele_weg()
 	if _stand.is_empty():
 		_stand = _stand_plaetze(STAND.size())
+		_start_feld = _challenge_feld()
 	for i in _stand.size():
 		if _ziel_platz(_stand[i]):
 			_stelle_ziel(STAND[i], _stand[i])
 	_ziele_anfang = _ziele.size()
+	_satz_zeit = 0.0
 	_stand_rest = STAND_NEU
 
 
@@ -524,7 +545,11 @@ func _scheiben_weiter(echt: float) -> void:
 			if float(e[2]) > -1.0:
 				e[2] = -1.0   # klappt nach hinten weg
 				var getroffen := _ziele_anfang - _ziele_uebrig()
-				if _ziele_anfang > 1 and getroffen > 0:
+				if _challenge > 0.0:
+					_punkte += 2 if float(e[3]) > 1.0 else 1   # Schildträger-Scheibe (groß) zählt doppelt
+				elif _ziele_anfang > 1 and getroffen == _ziele_anfang:
+					spiel.melde(tr("Alle %d getroffen in %.1f s.") % [_ziele_anfang, _satz_zeit], 2.5)
+				elif _ziele_anfang > 1 and getroffen > 0:
 					spiel.melde(tr("Treffer! %d / %d") % [getroffen, _ziele_anfang], 1.5)
 			s.rotation.x = move_toward(s.rotation.x, -PI / 2.0, echt * 8.0)
 			s.modulate.a = move_toward(s.modulate.a, 0.0, echt * 2.5)
@@ -589,3 +614,78 @@ func _ziele_uebrig() -> int:
 		if is_instance_valid(g) and spiel.gegner.has(g):
 			n += 1
 	return n
+
+
+# ------------------------------------------------------------------ Hangar und Schießstand-Challenge
+
+## Halle nur in der Ego-/Schultersicht (Draufsicht: Decke wäre im Bild). Schilder an Parkour und Schießstand,
+## Leuchtfeld für die Challenge: drauftreten startet WERTE.UEBUNG_CHALLENGE_SEK Sekunden, Scheiben kommen sofort wieder,
+## große zählen doppelt; der beste Wert bleibt im Profil (REKORD).
+func _hangar_weiter(echt: float) -> void:
+	var ego: EgoModus = spiel.ego
+	if _hangar == null and ego != null and spiel.hd != null and not ego.landet():
+		_hangar = BrakkHangar.new()
+		(spiel.hd as Node).add_child(_hangar)
+		_hangar.einrichten(spiel)
+		if _platz != Karte.KEINE:
+			_hangar.schild(tr("PARKOUR"), _feld3(_platz + Vector2i(-4, 0)), 2.4)
+	if _hangar == null:
+		return
+	_hangar.visible = ego != null
+	_satz_zeit += echt
+	if _stand_schild == null and _start_feld != Karte.KEINE:
+		var m := Vector2.ZERO
+		for z: Vector2i in _stand:
+			m += _feld3(z)
+		_stand_schild = _hangar.schild("", m / float(_stand.size()), 2.6)
+		_hangar.feld_marke(_feld3(_start_feld), BrakkHangar.LICHT)
+		_hangar.schild(tr("Aufs Feld: 30-s-Challenge"), _feld3(_start_feld), 1.0).font_size = 24
+	if _stand_schild == null:
+		return
+	var auf_feld: bool = spiel.kommandant != null and _brakk_zelle() == _start_feld
+	if _challenge > 0.0:
+		_challenge -= echt
+		if spiel.phase != BAU:
+			_challenge = 0.0   # Probewelle gestartet: abgebrochen
+		elif _challenge <= 0.0:
+			_challenge_ende()
+	elif auf_feld and _start_frei and spiel.phase == BAU:
+		_challenge = Werte.UEBUNG_CHALLENGE_SEK
+		_punkte = 0
+		_stand_rest = 0.0
+		Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
+		spiel.melde(tr("Challenge läuft: %d Sekunden!") % int(Werte.UEBUNG_CHALLENGE_SEK), 2.0)
+	_start_frei = not auf_feld and _challenge <= 0.0
+	_stand_schild.text = tr("%d s · %d Punkte") % [ceili(_challenge), _punkte] if _challenge > 0.0 \
+		else tr("SCHIESSSTAND") + "\n" + tr("Rekord: %d") % int(Profil.einstellung(REKORD, 0))
+
+
+func _challenge_ende() -> void:
+	_challenge = 0.0
+	var rekord := int(Profil.einstellung(REKORD, 0))
+	if _punkte > rekord:
+		Profil.setze_einstellung(REKORD, _punkte)
+		spiel.melde(tr("Neuer Rekord: %d Punkte!") % _punkte, 4.0)
+	else:
+		spiel.melde(tr("Challenge vorbei: %d Punkte (Rekord %d).") % [_punkte, rekord], 4.0)
+
+
+## Leuchtfeld zwei Felder von Brakks Start in Richtung Schießstand – nicht auf dem Start selbst (dort steht das Terminal,
+## jeder Gang zurück würde die Challenge auslösen).
+func _challenge_feld() -> Vector2i:
+	var b := _brakk_zelle()
+	if _stand.is_empty():
+		return Karte.KEINE
+	var m := Vector2.ZERO
+	for z: Vector2i in _stand:
+		m += Vector2(z)
+	var r := (m / float(_stand.size()) - Vector2(b)).normalized()
+	for d: float in [2.0, 3.0, 1.0]:
+		var z := b + Vector2i((r * d).round())
+		if z != b and spiel.karte.in_karte(z) and spiel.karte.ist_begehbar(z) and not _stand.has(z):
+			return z
+	return Karte.KEINE
+
+
+func _feld3(z: Vector2i) -> Vector2:
+	return Vector2(float(z.x) + 0.5, float(z.y) + 0.5)

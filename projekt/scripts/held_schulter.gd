@@ -105,6 +105,9 @@ func umschalten() -> void:
 ## Die gespeicherte Perspektive des aktuellen Helden setzen (Start des Brakk-Modus, Heldwechsel).
 func waehle() -> void:
 	var held := ego.anfuehrer()
+	if ego.spiel.get("order24") != null:
+		setze(false)   # Befehl 24 (auch Bossarena) beginnt immer in der Ego-Sicht; [F9] wechselt danach wie gewohnt
+		return
 	setze(moeglich(held) and gewaehlt(held))
 
 
@@ -351,6 +354,9 @@ func _setze(name: String) -> void:
 
 
 ## Jedes Bild nach EgoModus._kamera(): Kamera hinter die Figur setzen (vor Mauern heranrücken).
+const LINKS := "schulter_links"
+var _kopf_glatt := Vector3.INF
+
 func kamera(k: Camera3D) -> void:
 	var kopf := ego._fuss3d() + Vector3(0, EgoModus.AUGE, 0)
 	var weich := float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("hoehe_weich", 0.0))
@@ -360,7 +366,12 @@ func kamera(k: Camera3D) -> void:
 	else:
 		_kopf_y = kopf.y
 	var blick := Vector3(-sin(ego.gier) * cos(ego.nick), sin(ego.nick), -cos(ego.gier) * cos(ego.nick))
-	var ziel := kopf - blick * ABSTAND + Vector3(0, HOEHE, 0) + ego._rechts() * SEITE
+	if EgoGefuehl.glatt() and _kopf_glatt != Vector3.INF:   # leichte Trägheit: die Figur läuft der Kamera etwas voraus
+		_kopf_glatt = _kopf_glatt.lerp(kopf, 1.0 - exp(-Werte.SCHULTER_TRAEGHEIT * ego.get_process_delta_time()))
+		kopf = Vector3(_kopf_glatt.x, kopf.y, _kopf_glatt.z)
+	_kopf_glatt = kopf if _kopf_glatt == Vector3.INF or not EgoGefuehl.glatt() else _kopf_glatt
+	var seite := -SEITE if bool(Profil.einstellung(LINKS, false)) else SEITE   # Schulter wechseln (Pausenmenü)
+	var ziel := kopf - blick * ABSTAND + Vector3(0, HOEHE, 0) + ego._rechts() * seite
 	var weg := ziel - kopf
 	var lang := weg.length()
 	var r := weg / lang

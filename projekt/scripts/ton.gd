@@ -25,7 +25,7 @@ const PEGEL := {
 	# eigene Klänge (PixelLab). Die Dateien sind alle auf −3 dBFS gebracht und damit 10–25 dB lauter als
 	# die alten – die Pegel gleichen das aus (gemessen, siehe Bericht block-d2.md).
 	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
-	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
+	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-holo-tipp-a": -21.0, "ui-holo-tipp-b": -25.5, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
 	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
 	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
@@ -60,7 +60,7 @@ const PEGEL := {
 	"paul_schnipp": -15.5, "paul_schmiergeld": -7.0, "paul_muenzregen": -7.0, "paul_klammer": -3.0,
 	# Vorgabe Paul: „die schießen viel – nicht überlappend, nicht anstrengend“ – Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
 	# Tiefpass 9,5 kHz), Pegel 1 dB unter den alten tc-*; Abstand und Höchstzahl gleichzeitig in ABSTAND_JE / GLEICHE_JE
-	"turm_geschuetz": -18.0, "truppe_blaster": -33.5, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
+	"turm_geschuetz": -18.0, "truppe_blaster": -28.0, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
 	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # Elite = Kandidat B, Boss = A
 }
 ## eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
@@ -241,8 +241,10 @@ static func _laenge(art: String) -> float:
 
 
 ## Abschussklang je Truppe (nach ihrem Bildblatt).
-static func fuer_truppe(daten: Dictionary) -> String:
-	var b := str(daten.get("blatt", ""))
+static func fuer_truppe(daten: Dictionary, typ: String = "") -> String:
+	# Nach der Truppenart (Einheit.typ): ab Stufe 2 heißen die Blätter gun_*/sni_*/pla_*, am Dateinamen war die Art
+	# dann nicht mehr zu erkennen. Ohne Typ wie bisher nach dem Blatt.
+	var b := typ if typ != "" else str(daten.get("blatt", ""))
 	if "scharfschuetze" in b:
 		return _vorhanden("truppe_rail", "tc-rail")   # neue, modernere Schüsse (alte tc-* als Ersatz)
 	if "plasmawerfer" in b:
@@ -320,7 +322,7 @@ static func _knopf_eingabe(event: InputEvent, b: BaseButton) -> void:
 
 
 # ------------------------------------------------------------------ Tippen (2.12., Block D2)
-## Text, der Zeichen für Zeichen erscheint: je 2. Zeichen ein Tick (ui-tipp-a/-b im Wechsel), Leerzeichen still, Satzende
+## Text, der Zeichen für Zeichen erscheint: je 2. Zeichen ein Tick (ui-holo-tipp-a/-b im Wechsel), Leerzeichen still, Satzende
 ## einen Halbton tiefer. Eigener Spieler: zählt nicht zu den Stimmen und ohne die Sperre für gleiche Klänge.
 
 const TIPP_SATZENDE := 0.944
@@ -350,12 +352,13 @@ static func tippe(spiel: Node, text: String, vorher: int, jetzt: int, sprecher :
 		_tipp_nr += 1
 		satzende = z in [".", "!", "?"]
 		if satzende or _tipp_nr % 2 == 1:
-			klang = "ui-tipp-a" if _tipp_nr % 4 < 2 else "ui-tipp-b"
+			klang = "ui-holo-tipp-a" if _tipp_nr % 4 < 2 else "ui-holo-tipp-b"
 	if klang == "" or Werte.toene <= 0 or _vorhanden(klang) == "":
 		return
 	if not is_instance_valid(_tipp):
 		_tipp = AudioStreamPlayer.new()
 		_tipp.process_mode = Node.PROCESS_MODE_ALWAYS
+		_tipp.max_polyphony = 2   # der neue Tick schneidet den vorigen nicht hart ab (kein Knacken bei 55 Zeichen/s)
 		spiel.get_tree().root.add_child(_tipp)
 	_tipp.stream = _strom(klang)
 	_tipp.volume_db = float(PEGEL[klang]) + Musik.prozent_db(Werte.toene)

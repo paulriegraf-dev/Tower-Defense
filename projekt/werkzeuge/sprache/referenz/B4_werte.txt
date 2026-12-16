@@ -1074,7 +1074,7 @@ Alarm! Die Verteidigung steht, aber angesprengt – und ein Trupp ist schon durc
 Alarmstart
 Befehl 24
 Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten.
-Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 8 stoßen sie auf das Myriaden-HQ vor.
+Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor.
 Beide Checkpoints sind schon in Myr-Hand, deine Basis steht nah am HQ. Hol sie dir zurück.
 Belagert
 Der Turm

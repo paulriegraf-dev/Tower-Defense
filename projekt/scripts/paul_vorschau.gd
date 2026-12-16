@@ -4,7 +4,8 @@ extends RefCounted
 ## Boden, wo der Zauber wirken würde: gestrichelter, langsam drehender Ring im Radius des Zaubers (Fläche), gepunktete
 ## Bahn mit Knallkreis (Geschoss), Kreis am ersten Ziel mit blassem Sprungkreis (Kette), Umrisse (Tausch,
 ## Spiegelkabinett). Relais und Echo an Silhouetten wie in PaulZauber._wirke_ort. Alles wird über die Kamera auf den
-## Bildschirm projiziert – so stimmt es in der Ego- und der Schultersicht.
+## Bildschirm projiziert – so stimmt es in der Ego- und der Schultersicht. Dazu Kegel (Münzfächer), Linie
+## (Würfelwurf, Geldwirbel), Bogen mit Knallkreis (Glücksbombe) und ein Ring um Paul (Schnellfeuer).
 ## Dazu der Name der Kombination: klein über dem Fadenkreuz, groß beim Zaubern (Holo, 1,2 s), in der Leiste über [R].
 
 const FARBE := {"Q": Color("ffd66b"), "X": Color("e0507a"), "V": Color("9a7fe8")}
@@ -27,7 +28,6 @@ var z: PaulZauber
 var _gross_t := -1.0               # läuft: Sekunden seit Beginn des Zauberns
 var _gross_text := ""
 var _gross_farbe := GEMISCHT
-var _gross_mal := 1
 var _zauberte := false
 
 
@@ -46,15 +46,15 @@ func boden_an() -> bool:
 	return an() and kit.zielt and bereit()
 
 
-## [R] bereit: drei Slots, keine Abklingzeit, kein Zauber läuft.
+## [R] bereit: mindestens ein Slot, keine Abklingzeit dieser Größe, kein Zauber läuft.
 func bereit() -> bool:
-	return z.slots.size() >= 3 and z.abkling <= 0.0 and not z.zaubert()
+	return not z.slots.is_empty() and z.abkling <= 0.0 and not z.zaubert()
 
 
 ## Farbe des dominanten Elements; gemischte Kombinationen in Pauls Farbe.
 func farbe() -> Color:
 	var dom := z.dominant()
-	if dom == "" or z.slots.count(dom) < 3:
+	if dom == "" or z.slots.count(dom) < z.slots.size():
 		return GEMISCHT
 	return FARBE[dom]
 
@@ -71,7 +71,7 @@ func gelernt() -> bool:
 	return true
 
 
-## Name der Kombination ("" ohne drei Slots).
+## Name der Kombination ("" ohne Slots).
 func spell_name() -> String:
 	var spell := str(PaulZauber.KOMBI.get(z.kombi(), ""))
 	return tr(str(PaulZauber.SPELL_NAME[spell])) if spell != "" else ""
@@ -79,7 +79,7 @@ func spell_name() -> String:
 
 ## „QQX · Falschgeld“ (nicht gelernt: mit Zusatz).
 func name_text() -> String:
-	if z.slots.size() < 3:
+	if z.slots.is_empty():
 		return ""
 	var n := spell_name()
 	if n == "":
@@ -92,8 +92,7 @@ func weiter(dt: float) -> void:
 	if jetzt and not _zauberte:
 		_gross_t = 0.0
 		_gross_text = tr(str(PaulZauber.SPELL_NAME.get(z._spell, z._spell)))
-		_gross_farbe = farbe()
-		_gross_mal = 1 + z._wieder.size() if z.jackpot and not z._qvx else 1
+		_gross_farbe = farbe() if z.letzte_kombi.length() < 2 or z.letzte_kombi.count(z.letzte_kombi[0]) == z.letzte_kombi.length() else GEMISCHT
 	_zauberte = jetzt
 	if _gross_t >= 0.0:
 		_gross_t += dt
@@ -108,9 +107,10 @@ func gross_an() -> bool:
 # ------------------------------------------------------------------ Geometrie
 
 ## Was die Vorschau zeigt (leer: nichts). Punkte und Radien in Spielfeld-Pixeln.
-##   art: flaeche | geschoss | kette | tausch | spiegel; mitte, radius; weit (außer Reichweite, rot);
-##   relais: Silhouette, von der der Wirkort weiterspringt (Linie); echos: Kreismitten an Silhouetten (echo_r);
-##   bahn: Bodenpunkte des Geschosses; zweit_r: blasser zweiter Kreis; umrisse: Fußpunkte von Silhouetten-Umrissen.
+##   art: flaeche | geschoss | kette | tausch | spiegel | kegel | linie | selbst; mitte, radius; weit (außer
+##   Reichweite, rot); relais: Silhouette, von der der Wirkort weiterspringt (Linie); echos: Kreismitten an Silhouetten
+##   (echo_r); bahn: Bodenpunkte des Bogens (Landestellen); zweit_r: blasser zweiter Kreis; umrisse: Fußpunkte von
+##   Silhouetten-Umrissen; kegel: winkel (Grad) und radius = Weite; linie: von Paul bis mitte, radius = halbe Breite.
 func daten() -> Dictionary:
 	var spell := z.spell_jetzt()
 	if spell == "":
@@ -132,17 +132,54 @@ func daten() -> Dictionary:
 			if kit.haupt() != null:
 				d["mitte"] = kit.haupt().fuss2d
 				d["weit"] = false
-		"gluecksbombe", "falschgeld":
+		"gluecksbombe":
 			d["art"] = "geschoss"
-			var bombe := spell == "gluecksbombe"
-			d["radius"] = (float((z.w("gluecksbombe")["stufen"] as Array)[1][3]) if bombe else float(z.w("falschgeld")["knall_radius"])) * Werte.ZELLE * wf
-			var sil := kit.silhouette_bei(o["ziel"]) if not bombe else null
+			d["radius"] = float((z.w("gluecksbombe")["stufen"] as Array)[1][3]) * Werte.ZELLE * wf
+			d["bahn"] = _bogen_bahn(o)
+			d["mitte"] = (d["bahn"] as Array)[-1]
+		"falschgeld":
+			d["radius"] = float(z.w("falschgeld")["knall_radius"]) * Werte.ZELLE * wf
+			var sil := kit.silhouette_bei(o["ziel"])
 			if sil != null:   # Falschgeld auf einer Silhouette: sie wird selbst der Köder
 				d["mitte"] = sil.fuss2d
 				d["weit"] = false
-			else:
-				d["bahn"] = _bahn("bombe" if bombe else "falschgeld", o)
-				d["mitte"] = (d["bahn"] as Array)[-1]
+		"muenzfaecher":
+			d["art"] = "kegel"
+			d["mitte"] = ego._fuss2d()
+			d["radius"] = float(z.w("muenzfaecher")["weite"]) * Werte.ZELLE
+			d["winkel"] = float(z.w("muenzfaecher")["winkel"])
+			d["r"] = o["r"]
+			d["weit"] = false
+		"wuerfelwurf", "geldwirbel", "kurssturz":
+			d["art"] = "linie"
+			var von := ego._fuss2d()
+			var bis := von + (o["r"] as Vector2) * float(z.w(spell)["weite"]) * wf * Werte.ZELLE
+			d["mitte"] = bis if spell == "kurssturz" else kit.boden_bis(von, bis)   # der Kurssturz geht durch alles
+			d["radius"] = float(z.w(spell)["breite"]) * Werte.ZELLE
+			d["weit"] = false
+		"doppelgaenger":
+			d["art"] = "tausch"
+			var p := kit.platz_bei(o["ziel"])
+			d["weit"] = p.x == INF
+			d["umrisse"] = [p] if p.x != INF else []
+			if p.x != INF:
+				d["mitte"] = p
+		"schnellfeuer", "echosturm":
+			d["art"] = "selbst"
+			d["mitte"] = ego._fuss2d()
+			d["radius"] = 0.7 * Werte.ZELLE
+			d["weit"] = false
+			if spell == "echosturm":   # wo die Silhouetten den letzten mittleren Zauber wiederholen
+				var u: Array[Vector2] = []
+				for s in kit.silhouetten:
+					if s.sichtbar():
+						u.append(s.fuss2d)
+				d["umrisse"] = u
+		"zahltag", "sturmlauf":
+			d["art"] = "selbst"
+			d["mitte"] = ego._fuss2d()
+			d["radius"] = float(z.w(spell)["radius" if spell == "zahltag" else "weite"]) * Werte.ZELLE * (wf if spell == "zahltag" else 1.0)
+			d["weit"] = false
 		"inflation":
 			d["art"] = "kette"
 			d["radius"] = KETTE_ZIEL * Werte.ZELLE
@@ -203,43 +240,28 @@ func _relais_echo(d: Dictionary, o: Dictionary) -> void:
 			(d["echos"] as Array).append(e.fuss2d)
 
 
-## Weg eines langsamen Geschosses wie PaulZauber._bomben_weiter (Mauer, Gegner, Relais an Silhouetten).
-func _bahn(art: String, o: Dictionary) -> Array:
-	var dd := z.w("gluecksbombe" if art == "bombe" else "falschgeld")
+## Landestellen der Glücksbombe wie PaulZauber._bombe / _relais_bogen: Start, Ziel und ein Sprung je Silhouette.
+func _bogen_bahn(o: Dictionary) -> Array:
 	var sw := z.w("silhouette")
-	var tempo := float(dd["tempo"])
-	var rest := float(dd["sek"])
-	var r: Vector2 = o["r"]
-	var p: Vector2 = (o["von"] as Vector2) + r * 0.35 * Werte.ZELLE
-	var punkte: Array = [p]
+	var start: Vector2 = o["von"]
+	var p: Vector2 = o["ziel"]
+	var punkte: Array = [start, p]
 	var schon := {}
-	var dt := 1.0 / 30.0
-	while rest > 0.0:
-		rest -= dt
-		var neu := p + r * tempo * Werte.ZELLE * dt
-		var zl := ego.karte.zelle_bei(neu)
-		if not ego.karte.ist_begehbar(zl) or ego.hd.ist_hoch(zl):
-			break
-		p = neu
+	for i in 3:
+		var naechste: PaulSilhouette = null
 		for s in kit.silhouetten:
-			if schon.has(s) or not s.sichtbar() or p.distance_to(s.fuss2d) > float(sw["radius"]) * Werte.ZELLE:
-				continue
-			schon[s] = true
-			punkte.append(s.fuss2d)
-			p = s.fuss2d
-			var rr := kit.ziel_boden(9.0) - s.fuss2d
-			if rr.length() > float(sw["radius"]) * Werte.ZELLE:
-				r = rr.normalized()
-			rest += float(sw["relais_weite"]) / tempo
-			break
-		var trifft := false
-		for g: Gegner in ego.spiel.ego_gegner():
-			if is_instance_valid(g) and not g._tot and not ego.spiel._geschuetzt(g) and g.position.distance_to(p) <= Werte.ZELLE * 0.45:
-				trifft = true
+			if not schon.has(s) and s.sichtbar() and p.distance_to(s.fuss2d) <= float(sw["radius"]) * Werte.ZELLE:
+				naechste = s
 				break
-		if trifft:
+		if naechste == null:
 			break
-	punkte.append(p)
+		schon[naechste] = true
+		var r: Vector2 = naechste.fuss2d - start
+		r = r.normalized() if r.length() > 1.0 else (o["r"] as Vector2)
+		start = naechste.fuss2d
+		p = kit.boden_bis(start, start + r * float(sw["relais_weite"]) * Werte.ZELLE)
+		punkte[-1] = start
+		punkte.append(p)
 	return punkte
 
 
@@ -249,7 +271,7 @@ func _bahn(art: String, o: Dictionary) -> Array:
 func male(ci: CanvasItem, g: Vector2, px: float) -> void:
 	if boden_an():
 		_male_boden(ci)
-	if z.slots.size() >= 3 and not gross_an():
+	if not z.slots.is_empty() and not gross_an():
 		var c := farbe() if gelernt() else Stil.TEXT_BLASS
 		if z.abkling > 0.0 or z.zaubert():
 			c.a = 0.5
@@ -281,10 +303,9 @@ func _male_boden(ci: CanvasItem) -> void:
 				_ring(ci, e, float(d["echo_r"]), c, zweit, 0.45)
 		"geschoss":
 			var bahn: Array = d["bahn"]
-			if not bahn.is_empty():
-				_punkte(ci, kit.hand3d(), ego._zu3d(bahn[0], 0.2), c)
-				for i in range(1, bahn.size()):
-					_punkte(ci, ego._zu3d(bahn[i - 1], 0.2), ego._zu3d(bahn[i], 0.2), c)
+			var hoch := float(z.w("gluecksbombe")["bogen"])
+			for i in range(1, bahn.size()):
+				_bogen(ci, bahn[i - 1], bahn[i], hoch, c)
 			_fuellung(ci, m, r, c)
 			_ring(ci, m, r, c, zweit, 0.95)
 			_mittelpunkt(ci, m, c)
@@ -298,6 +319,25 @@ func _male_boden(ci: CanvasItem) -> void:
 				_umriss(ci, u, c)
 			if str(d["art"]) == "tausch" and not (d["umrisse"] as Array).is_empty():
 				_linie(ci, ego._fuss2d(), d["umrisse"][0], c, true)
+		"kegel":
+			var r0: Vector2 = d["r"]
+			var halb := deg_to_rad(float(d["winkel"])) / 2.0
+			_linie(ci, m, m + r0.rotated(-halb) * r, c, false)
+			_linie(ci, m, m + r0.rotated(halb) * r, c, false)
+			for i in 8:
+				var a0 := -halb + halb * 2.0 * i / 8.0
+				var a1 := -halb + halb * 2.0 * (i + 1) / 8.0
+				_linie(ci, m + r0.rotated(a0) * r, m + r0.rotated(a1) * r, c, i % 2 == 1)
+		"linie":
+			var von := ego._fuss2d()
+			var quer := (m - von).normalized().orthogonal() * r
+			_linie(ci, von + quer, m + quer, c, true)
+			_linie(ci, von - quer, m - quer, c, true)
+			_linie(ci, m + quer, m - quer, c, false)
+		"selbst":
+			_ring(ci, m, r, c, zweit, 0.95)
+			for u: Vector2 in d["umrisse"]:
+				_umriss(ci, u, c)
 
 
 ## Bodenpunkt auf den Bildschirm (INF: hinter der Kamera).
@@ -353,11 +393,12 @@ func _mittelpunkt(ci: CanvasItem, m: Vector2, c: Color) -> void:
 			ci.draw_rect(Rect2(p - Vector2(1.0 + d, KREUZ + d), Vector2(2.0 + d * 2.0, KREUZ * 2.0 + d * 2.0)), f)
 
 
-## Gepunktete Linie in 3D (Flugbahn).
-func _punkte(ci: CanvasItem, a: Vector3, b: Vector3, c: Color) -> void:
-	var n := maxi(1, ceili(a.distance_to(b) / 0.22))
+## Gepunkteter Wurfbogen von `a` nach `b` (Bodenpunkte), höchster Punkt `hoch` über der Mitte.
+func _bogen(ci: CanvasItem, a: Vector2, b: Vector2, hoch: float, c: Color) -> void:
+	var n := maxi(4, ceili(a.distance_to(b) / (Werte.ZELLE * 0.3)))
 	for i in n + 1:
-		var p := _bild(a.lerp(b, float(i) / n))
+		var k := float(i) / n
+		var p := _bild(ego._zu3d(a.lerp(b, k), 0.25 + 4.0 * hoch * k * (1.0 - k)))
 		if p.x != INF:
 			ci.draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), SCHATTEN)
 			ci.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(c, 0.95))
@@ -394,8 +435,7 @@ func _umriss(ci: CanvasItem, fuss: Vector2, c: Color) -> void:
 	_ring(ci, fuss, BREITE * 0.6 * Werte.ZELLE, c, c, 0.7)
 
 
-## Großer Name beim Zaubern: über den Walzen (Ego-Sicht: darunter), Holo, zoomt leicht hinein; bei Multicast „×N“,
-## sobald die Walzen stehen.
+## Großer Name beim Zaubern: über dem Spielautomaten (Ego-Sicht: darunter), Holo, zoomt leicht hinein.
 func _male_gross(ci: CanvasItem, g: Vector2, px: float) -> void:
 	if _gross_t < 0.0:
 		return
@@ -405,8 +445,6 @@ func _male_gross(ci: CanvasItem, g: Vector2, px: float) -> void:
 	var s := lerpf(0.85, 1.0, 1.0 - pow(1.0 - k, 3.0))
 	var a := clampf(_gross_t / 0.08, 0.0, 1.0) * clampf((GROSS_SEK - _gross_t) / 0.3, 0.0, 1.0)
 	var text := _gross_text
-	if _gross_mal > 1 and z._walzen_t >= z._walzen_dauer:
-		text += "  ×%d" % _gross_mal
 	Stil.ebene = Transform2D(0.0, Vector2(s, s), 0.0, pos.round())
 	ci.draw_set_transform_matrix(Stil.ebene)
 	Stil.holo = true

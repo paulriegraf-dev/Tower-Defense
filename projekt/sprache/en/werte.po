@@ -233,8 +233,8 @@ msgstr "Tycoon"
 msgid "Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten."
 msgstr "Order 24: the Technoclan has betrayed Brakk. Alone against the fortified defense, survive 15 minutes."
 
-msgid "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 8 stoßen sie auf das Myriaden-HQ vor."
-msgstr "Order 24: The Technoclan betrayed you. Flee to the Myriaden HQ in the west (ring terminal, med kit, explosive), sabotage the depots and survive 15 minutes. After 2.5 minutes squads hunt you, from minute 8 they push toward the Myriaden HQ."
+msgid "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor."
+msgstr "Order 24: The Technoclan betrayed you. Flee to the Myriaden HQ in the west (ring terminal, med kit, explosive), sabotage the depots and survive 15 minutes. After 2.5 minutes squads hunt you, from minute 6 they push toward the Myriaden HQ."
 
 msgid "Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp."
 msgstr "Starts gentle, gets tougher each round; every fifth round one more enemy per squad."
@@ -395,8 +395,8 @@ msgstr "checkpoints, chokes"
 msgid "Chefarzt"
 msgstr "Head Doc"
 
-msgid "Cockpit (Zufallsturm)"
-msgstr "Cockpit (random)"
+msgid "Cockpit (Turmwahl)"
+msgstr "Cockpit (tower pick)"
 
 msgid "Dampf"
 msgstr "Steam"
@@ -614,8 +614,8 @@ msgstr "A giant Hound keeps summoning new Hounds until it falls. The only boss t
 msgid "Ein riesiger Schildträger mit Frontschild und schwerer Panzerung. Läuft an Bodentruppen vorbei; alle 12 s ein Sturmstoß: alles am Boden um ihn fliegt zurück, die Hunde dahinter sprinten."
 msgstr "A giant Shield Bearer with front shield and heavy armor. Walks past ground troops; every 12 s a storm push: everything on the ground around it flies back, the Hounds behind it sprint."
 
-msgid "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten wenig. Gegner in der Nähe plündern es."
-msgstr "Deposit a quarter. Interest per round by location: a lot near the front, little at the back. Nearby enemies loot it."
+msgid "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten oder eingemauert wenig. Gegner in der Nähe plündern es."
+msgstr "Deposit a quarter. Interest per round by location: a lot near the front, little at the back or walled in. Nearby enemies loot it."
 
 msgid "Eine fertige Formation aus [H], angesprengt. Ein Trupp ist schon unterwegs, keine Bauphase vor Runde 1, keine neuen Erdwälle."
 msgstr "A finished formation from [H], damaged. A squad is already on its way, no build phase before round 1, no new walls."
@@ -2582,8 +2582,8 @@ msgstr "\"%s\" is not a list."
 msgid "Münzwurf und Koffer-Zauber"
 msgstr "Coin toss and briefcase spells"
 
-msgid "Drei Elemente, R zaubert; Walzen drehen mit"
-msgstr "Three elements, R casts; reels spin along"
+msgid "Ein bis drei Elemente, R zaubert; Spielautomat"
+msgstr "One to three elements, R casts; slot machine"
 
 msgid "Blink lässt eine Silhouette zurück"
 msgstr "Blink leaves a silhouette behind"
@@ -2603,14 +2603,67 @@ msgstr "Magic"
 msgid "Zaubern"
 msgstr "Cast"
 
-msgid "Multicast ×3"
-msgstr "Multicast ×3"
-
-msgid "Multicast ×4"
-msgstr "Multicast ×4"
-
 msgid "Rohrkrepierer"
 msgstr "Dud"
 
 msgid "Riesenknall"
 msgstr "Big Bang"
+
+msgid "Serientäter"
+msgstr "Serial Closer"
+
+msgid "Kettenwette: Faktor +0,1 je Auftrag der Provisions-Serie."
+msgstr "Chain bet: factor +0.1 per contract in the commission streak."
+
+msgid "Finanzhai"
+msgstr "Finance Shark"
+
+msgid "Die Dividende zählt das Sparschwein mit."
+msgstr "The dividend counts the piggy bank too."
+
+msgid "Abrisskolonne"
+msgstr "Wrecking Crew"
+
+msgid "Umbau-Aufträge zahlen doppelt."
+msgstr "Rebuild contracts pay double."
+
+msgid "Vorzugskunde"
+msgstr "Preferred Client"
+
+msgid "Der Vorschuss wird nie vom Lohn abgezogen."
+msgstr "The advance is never deducted from the reward."
+
+msgid "Lobbyist"
+msgstr "Lobbyist"
+
+msgid "Bau-Aufträge zahlen 50 % mehr."
+msgstr "Build contracts pay 50 % more."
+
+msgid "Kriegskasse"
+msgstr "War Chest"
+
+msgid "Kampf-Aufträge zahlen 50 % mehr."
+msgstr "Combat contracts pay 50 % more."
+
+msgid "Abrissfest"
+msgstr "Demolition Party"
+
+msgid "Umbau-Aufträge zahlen 50 % mehr."
+msgstr "Rebuild contracts pay 50 % more."
+
+msgid "Taktiker"
+msgstr "Tactician"
+
+msgid "Taktik-Aufträge zahlen 50 % mehr."
+msgstr "Tactics contracts pay 50 % more."
+
+msgid "Anleger"
+msgstr "Investor"
+
+msgid "Wirtschafts-Aufträge zahlen 50 % mehr."
+msgstr "Economy contracts pay 50 % more."
+msgid "Spielautomat"
+msgstr "Slot Machine"
+
+msgid "Paulslot"
+msgstr "Paulslot"

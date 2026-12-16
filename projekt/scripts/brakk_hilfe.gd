@@ -61,6 +61,8 @@ func _ready() -> void:
 	ego._feuer = false
 	ego._lanze = -1.0
 	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
+	if _uebung() != null:
+		_liste.append(uebung_kapitel())
 	_sonde = load(SONDE)
 	_flaeche = Control.new()
 	_flaeche.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
@@ -105,6 +107,12 @@ func _einsatz() -> void:
 	t.einsatz_starten()
 
 
+## Nur im Übungsgelände: was es hier gibt.
+static func uebung_kapitel() -> Dictionary:
+	return {"name": Sprache.t("Übungsgelände"), "titel": Sprache.t("HANGAR"), "tasten": [],
+		"text": Sprache.t("Parkour: zwei Mauern und eine Kistenreihe – Lichttreppe, Brücke, Sprung von Krone zu Krone.\n\nSchießstand: Scheiben kommen wieder, sind alle getroffen, siehst du die Zeit. Tritt aufs Leuchtfeld davor: 30 Sekunden Challenge, große Scheiben zählen doppelt, der Rekord bleibt.\n\n[Enter] schickt jederzeit eine Probewelle.")}
+
+
 ## Das laufende Übungsgelände – sonst null (dann fehlen Schalter und „Einsatz starten“).
 func _uebung() -> BrakkTutorial:
 	return spiel.tutorial as BrakkTutorial if spiel.tutorial is BrakkTutorial else null
@@ -114,6 +122,8 @@ func _uebung() -> BrakkTutorial:
 func _held(af: String) -> void:
 	ego.wechsle_anfuehrer(af)
 	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
+	if _uebung() != null:
+		_liste.append(uebung_kapitel())
 	_waehle(mini(kapitel, _liste.size() - 1), false)
 
 
@@ -350,7 +360,7 @@ const HELDEN := ["brakk", "sonde7", "irrtuermer", "paul"]
 ## Pauls Kapitel am Handy (statt TEXT_TOUCH; Schlüssel = Name des Kapitels).
 const TEXT_TOUCH_PAUL := {
 	"Steuerung": "Paul wirft Goldmünzen zum Fadenkreuz. Treffer bringen Jetons.\n\nSteine und Plasma kündigen sich mit einem Kreis am Boden an: ausweichen. Fällst du, stehst du nach 10 Sekunden an der Basis wieder auf.",
-	"Zaubern": "Drei Elemente füllen die Slots. Der Zauber-Knopf öffnet das Zielen: die Vorschau zeigt, wo der Zauber wirkt. „Setzen“ zaubert dort, „Weglegen“ bricht ab – ohne Abklingzeit.",
+	"Zaubern": "Ein bis drei Elemente füllen die Slots: eins ist ein kleiner, zwei ein mittlerer, drei ein großer Zauber. Der Zauber-Knopf öffnet das Zielen: die Vorschau zeigt, wo der Zauber wirkt. „Setzen“ zaubert dort, „Weglegen“ bricht ab – ohne Abklingzeit.",
 }
 
 ## Am Handy gibt es keine Tasten und Klicks: eigene Fassung der Kapitel, die davon reden (Schlüssel = Name des Kapitels).
@@ -431,7 +441,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	return aus
 
 
-## Pauls eigene Kapitel: Zaubern, Walzen, Jetons, Blink und Silhouette, Dash und Kontakt.
+## Pauls eigene Kapitel: Zaubern, Spielautomat, Jetons, Blink und Silhouette, Dash und Kontakt.
 static func _paul_kapitel() -> Array:
 	var ab: Dictionary = BrakkFortschritt.ab_tabelle("paul")
 	var paul_ab := func(was: String, s: String) -> String: return Sprache.t(s) + " · " + Sprache.t("ab St. %d", "erfahrung") % int(ab[was])
@@ -439,19 +449,19 @@ static func _paul_kapitel() -> Array:
 		{"name": Sprache.t("Zaubern"), "titel": Sprache.t("ELEMENTE UND ZAUBERN"),
 			"tasten": [[["Q"], Sprache.t("Element Geld")], [["X"], paul_ab.call("elem_x", "Element Chaos")], [["V"], paul_ab.call("elem_v", "Element Zauber")],
 				[["R"], Sprache.t("Zauber zielen")], [["Klick"], Sprache.t("zaubern (oder R)")], [["RMB"], Sprache.t("abbrechen (oder Esc)")]],
-			"text": Sprache.t("[Q], [X] und [V] legen Elemente in drei Slots; ein viertes verdrängt das älteste. Jede der zehn Kombinationen ist ein eigener Zauber, ihr Name steht über dem Fadenkreuz.\n\n[R] öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick zaubert dort, Rechtsklick bricht ab – ohne Abklingzeit. Beim Zielen darfst du die Slots noch ändern.")},
-		{"name": Sprache.t("Walzen"), "titel": Sprache.t("WALZEN"),
-			"tasten": [[["R"], Sprache.t("zaubern dreht die Walzen")]],
-			"text": Sprache.t("Beim Zaubern drehen drei Walzen über Paul. Zeigen alle das Element des Zaubers, ist es ein Jackpot: Der Zauber kommt noch einmal, ab Stufe %d dreimal, ab Stufe %d viermal (Multicast). Zwei gleiche sind ein Kleiner Gewinn: Jetons und ein stärkerer Zauber.") % [int(ab["multi3"]), int(ab["multi4"])]},
+			"text": Sprache.t("[Q], [X] und [V] legen Elemente in bis zu drei Slots; ein viertes verdrängt das älteste. [R] wirkt, was darin liegt: ein Element ist ein kleiner Zauber, zwei ein mittlerer, drei ein großer. Danach sind die Slots leer. Jede Größe hat ihre eigene Abklingzeit.\n\n[R] öffnet das Zielen: Erst jetzt zeigt die Vorschau am Boden, wo der Zauber wirkt. Linksklick zaubert dort, Rechtsklick bricht ab – ohne Abklingzeit. Beim Zielen darfst du die Slots noch ändern.")},
+		{"name": Sprache.t("Spielautomat"), "titel": Sprache.t("SPIELAUTOMAT"),
+			"tasten": [[["R"], paul_ab.call("automat", "zaubern hält eine Walze an")]],
+			"text": Sprache.t("Über Paul dreht immer eine Walze langsam durch Q, X und V. Jeder Zauber hält sie auf dem Element an, das sie gerade zeigt, dann dreht die nächste. Steht die dritte, wirkt der große Zauber der drei Elemente gratis.\n\nDrei gleiche sind der Paulslot (ab Stufe %d): Bis zum Ende der Welle zaubert Paul alle %s Sekunden von selbst einen zufälligen Zauber auf den nächsten Gegner.") % [int(ab["paulslot"]), Sprache.komma(str(float(Werte.PAUL_EGO["zauber"]["paulslot_takt"])))]},
 		{"name": Sprache.t("Jetons"), "titel": Sprache.t("JETONS"),
 			"tasten": [[["Klick"], Sprache.t("Münztreffer bringen Jetons")], [["F"], Sprache.t("am Automaten: Trank ziehen")]],
-			"text": Sprache.t("Jetons stehen unten links, ohne Obergrenze. Münztreffer, Kills, Kleiner Gewinn, Goldregen und ein gewonnener Einsatz füllen sie auf. Zauber kosten nichts.\n\nNeben dem Lichtterminal steht der Gacha-Automat: In der Bauphase öffnet [F] seine Tafel. Je mehr Jetons du einwirfst, desto stärker der Trank (Stufe I–IV); er wirkt bis zum Ende der nächsten Welle.\n\nFällst du, sind %d %% der Jetons weg, jedes Leben der Basis kostet %d %%.") % [roundi(float(Werte.PAUL_EGO["jetons"]["tod"]) * 100.0), roundi(float(Werte.PAUL_EGO["jetons"]["leben"]) * 100.0)]},
+			"text": Sprache.t("Jetons stehen unten links, ohne Obergrenze. Münztreffer, Kills, Goldregen und ein gewonnener Einsatz füllen sie auf. Zauber kosten nichts.\n\nNeben dem Lichtterminal steht der Gacha-Automat: In der Bauphase öffnet [F] seine Tafel. Je mehr Jetons du einwirfst, desto stärker der Trank (Stufe I–IV); er wirkt bis zum Ende der nächsten Welle.\n\nFällst du, sind %d %% der Jetons weg, jedes Leben der Basis kostet %d %%.") % [roundi(float(Werte.PAUL_EGO["jetons"]["tod"]) * 100.0), roundi(float(Werte.PAUL_EGO["jetons"]["leben"]) * 100.0)]},
 		{"name": Sprache.t("Silhouette"), "titel": Sprache.t("BLINK UND SILHOUETTE"),
 			"tasten": [[["Shift"], paul_ab.call("blink", "Blink")]],
-			"text": Sprache.t("Blink springt drei Felder weit und lässt eine goldene Silhouette zurück.\n\nRelais: Zielst du einen Flächenzauber auf sie, springt er von ihr aus weiter.\nEcho: Goldregen, Bannkreis und Schmiergeld wirken an ihr noch einmal schwächer.\nBand: Wer die Linie zwischen dir und ihr kreuzt, nimmt Schaden.")},
+			"text": Sprache.t("Blink springt drei Felder weit und lässt eine goldene Silhouette zurück; der Doppelgänger [V] setzt eine ans Ziel. Bis zu drei stehen zugleich und werfen deine Münzen mit.\n\nRelais: Zielst du einen Flächenzauber auf sie, springt er von ihr aus weiter.\nEcho: Goldregen, Bannkreis und Schmiergeld wirken an ihr noch einmal schwächer.\nBand: Wer die Linie zwischen dir und ihr kreuzt, nimmt Schaden.")},
 		{"name": Sprache.t("Dash"), "titel": Sprache.t("DASH UND KONTAKT"),
 			"tasten": [[["RMB"], paul_ab.call("dash", "Dash (halten)")]],
-			"text": Sprache.t("Rechtsklick halten lädt den Dash, loslassen schießt Paul vor – unverwundbar, wer auf der Linie steht, nimmt Schaden.\n\nKontakt: Dashst du durch die Glücksbombe oder das Falschgeld, fliegt es schneller weiter. Blinkst du hindurch, erscheint eine Kopie an der neuen Silhouette.")},
+			"text": Sprache.t("Rechtsklick halten lädt den Dash, loslassen schießt Paul vor – unverwundbar, wer auf der Linie steht, nimmt Schaden.\n\nKontakt: Dashst du durch die Glücksbombe, fliegt sie weiter. Blinkst du hindurch, erscheint eine Kopie an der neuen Silhouette.")},
 	]
 
 

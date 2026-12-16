@@ -936,10 +936,13 @@ func turm_leben(z: Vector2i) -> float:
 	var mal := Werte.turm_leben_mal(int(turm_stufe.get(z, 1)))
 	if spiel != null and Werte.stufen_aktiv() and spiel.get("stufenwerk") != null and spiel.stufenwerk.besatzung(z) != null:
 		mal *= Werte.BESATZUNG_LEBEN   # P2: Grundpaket der Besatzung
+	mal *= 1.0 + minf(Werte.TURM_STUETZE_MAX, Werte.TURM_STUETZE_LEBEN * (stuetzen.get(z, []) as Array).size())   # Investition schützt
+	if spiel != null and spiel.get("order24") == null:
+		mal *= 1.0 + Werte.TURM_LEBEN_JE_RUNDE * maxf(0.0, float(spiel.get("welle")) - 1.0)   # wächst mit der Runde
 	return float(Werte.TURM["leben"]) * mal
 
 
-## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er bis zum Ende der Runde.
+## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er TURM_LAHM_SEK (turmfeuer.gd _neustarts).
 func schade_turm(z: Vector2i, menge: float) -> void:
 	if turm_schild.has(z):   # Schild aus dem Entzugspuls fängt zuerst ab
 		var ab := minf(float(turm_schild[z]), menge)

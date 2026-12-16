@@ -1111,15 +1111,30 @@ func _schiesse_geschoss(art: String, p: Vector3, v: Vector3, radius: float, farb
 	if art == "granate":
 		_schiesse_granate(p, v, farbe)
 		return
-	var k := MeshInstance3D.new()
-	var kugel := SphereMesh.new()
+	var k: MeshInstance3D = null
+	while k == null and not _kugeln_frei.is_empty():
+		var alt: MeshInstance3D = _kugeln_frei.pop_back()
+		if is_instance_valid(alt) and alt.get_parent() == ego.hd:
+			k = alt
+	if k == null:
+		k = MeshInstance3D.new()
+		k.mesh = SphereMesh.new()
+		k.material_override = ego._leucht(farbe, 0.95, 3.0)
+		ego.hd.add_child(k)
+	var kugel := k.mesh as SphereMesh
 	kugel.radius = radius
 	kugel.height = radius * 2.0
-	k.mesh = kugel
-	k.material_override = ego._leucht(farbe, 0.95, 3.0)
-	ego.hd.add_child(k)
+	var km := k.material_override as StandardMaterial3D
+	km.albedo_color = Color(farbe, 0.95)
+	km.emission = farbe
+	k.visible = true
 	k.position = p
 	_geschosse.append({"p": p, "v": v, "art": art, "knoten": k, "weg": 0.0, "farbe": farbe})
+
+
+## Verbrauchte Leuchtkugeln bleiben versteckt liegen und werden beim nächsten Schuss neu eingestellt.
+const KUGEL_VORRAT := 32
+var _kugeln_frei: Array[MeshInstance3D] = []
 
 
 ## Vorgabe Paul: „Projektile des Granatwerfers nachziehen“ – Granate als kleiner Körper – dunkle Hülle, leuchtender
@@ -1167,7 +1182,12 @@ func _geschosse_weiter(dt: float) -> void:
 			(gs["dreh"] as Node3D).rotate_z(dt * 14.0)
 		if platzt:
 			_platzt(gs)
-			(gs["knoten"] as Node).queue_free()
+			var kn: Node = gs["knoten"]
+			if kn is MeshInstance3D and str(gs["art"]) != "granate" and _kugeln_frei.size() < KUGEL_VORRAT:
+				(kn as MeshInstance3D).visible = false
+				_kugeln_frei.append(kn)
+			else:
+				kn.queue_free()
 		else:
 			noch.append(gs)
 	_geschosse = noch
@@ -1329,6 +1349,8 @@ func _schrot(kugeln: int) -> void:
 	var getroffen := 0
 	var streu := float(d["streuung"]) * (1.0 - spell_w("schrot", "streuung") / 100.0)   # Ziel-Ring
 	var brand := spell_w("schrot", "treffer_brand")
+	var warm := Color("ffb070").lerp(ring_farbe(), 0.85) if ring() != "" else Color("ffb070")
+	ego.fx.muendung(muendung, warm.lightened(0.3), float(d["blitz_gross"]))
 	for i in kugeln:
 		var r := blick.rotated(Vector3.UP, deg_to_rad(randf_range(-1.0, 1.0) * streu)).rotated(ego._rechts(), deg_to_rad(randf_range(-0.4, 0.4) * streu))
 		var e := _erster(float(d["weite"]), r, von)
@@ -1337,14 +1359,15 @@ func _schrot(kugeln: int) -> void:
 		var ende := von + r * float(e[1])
 		var start := muendung + (ende - muendung).normalized() * randf_range(0.0, 0.25)
 		if i < 16:   # beim Magazin-Dump nicht 64 Splitter
-			ego.fx.schuss(start, ende, Color("ffb070").lerp(ring_farbe(), 0.85) if ring() != "" else Color("ffb070"), e[0] != null and i % 2 == 0, Color("fff4e0"))
+			ego.fx.kugel(start, ende, warm, e[0] != null and i % 2 == 0, Color("fff4e0"), float(d["kugel_tempo"]) * randf_range(0.85, 1.15),
+				float(d["kugel_schweif"]), float(d["kugel_gross"]))
 		if e[0] != null:
 			if brand > 0.0 and getroffen == 0:
 				brand_bei((e[0] as Gegner).position, brand, float(d["schaden"]) * _sf())   # Brand-Ring
 			_waffen_treffer(e[0], float(d["schaden"]) * _sf(), "schrot")
 			getroffen += 1
-	ego._kick += 0.05
-	ego._trauma = minf(1.0, ego._trauma + 0.2)
+	ego._kick += float(d["kick"])
+	ego._trauma = minf(1.0, ego._trauma + float(d["trauma"]))
 	hbild.schuss()   # Schuss-, Rückstoß-, Rauch- und Nachladebilder
 	klang("sonde_schrot", "hit-pboom", -6.0)
 
@@ -1702,7 +1725,7 @@ func _male_schrot(g: Vector2, wpx: float) -> void:
 		var k := 1.0 - float(_w_laden["schrot"]) / float(_w("schrot")["nachladen"])
 		nr = 5 + mini(2, int(k * 3.0))
 	var bild := SCHROT_BILD if HeldWaffenbild.da(SCHROT_BILD) else "schrot"
-	hbild.zeichne(bild, nr, g, p, hbild.rueck(0.2), _wechsel_versatz())
+	hbild.zeichne(bild, nr, g, p, hbild.rueck(float(_w("schrot")["rueck_sek"])), _wechsel_versatz())
 	if bild == "schrot_kern" and nr < 5:
 		# der Energiekern dreht sich (nach dem Schuss kurz schneller), drei Lichtbögen in der Ringfarbe
 		var k := hbild.punkt("kern")

@@ -88,6 +88,8 @@ func start(p_spiel: Node, p_karte: Karte, typ: String, p_fabrik: Vector2i, stufe
 	spiel = p_spiel
 	karte = p_karte
 	daten = Werte.grafik_einheit(Werte.einheit_daten(typ, stufe, p_faehigkeit, p_wahl2), typ, stufe)
+	if bool(spiel.get("brakk_modus")) and not ist_pilot and not (self is Kommandant):
+		daten["schaden"] = float(daten["schaden"]) * Werte.BRAKK_TRUPPEN_SCHADEN   # Fabriken sollen neben dem Helden spürbar wirken
 	faehigkeit = daten["faehigkeit"]
 	wahl2 = str(daten.get("wahl2", ""))
 	max_leben = daten["leben"]
@@ -733,7 +735,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 	letztes_ziel = ziel
 	letzter_schuss = spiel.spielzeit()
 	letzte_zielzelle = spiel.karte.zelle_bei(ziel.position)
-	Ton.am_ort(spiel, "minigun" if faehigkeit == "minigun" and oben else Ton.fuer_truppe(daten), position, Ton.fuer_truppe(daten))
+	Ton.am_ort(spiel, "minigun" if faehigkeit == "minigun" and oben else Ton.fuer_truppe(daten, truppe_typ), position, Ton.fuer_truppe(daten, truppe_typ))
 	_sprite.angriff(pause)
 	# Stufen v2: Angriffe zählen – jeder 5. betäubt (Späher), jeder 4. löst doppelt aus (Rhythmus)
 	var stun := false

@@ -1,8 +1,12 @@
 class_name WebMess
 extends Node
-## 12.12.: Leistung im Browser messen, nur mit „?mess“ in der Adresse (sonst passiert nichts).
-## ?mess=brakktut startet gleich das Brakk-Tutorial. Aus der Browser-Konsole: tdMess("stat") – Ergebnis in
-## window.tdMessErg. Befehle schalten Teile probeweise ab: glow, fog, vig, hud, vp, kulisse, karte, skala=<0.5>.
+## Leistung im Browser messen, nur mit „?mess“ in der Adresse (sonst passiert nichts). Aus der Browser-Konsole:
+## tdMess("stat") – Ergebnis in window.tdMessErg. Befehle schalten Teile probeweise ab: glow, fog, vig, hud, vp,
+## kulisse, karte, skala=<0.5>; tdMess("lauf") läuft ohne Mausfang; tdMess("halter") zählt gehaltene Shader.
+## Direktstart ohne Menü: ?mess=<szene>[&held=<anführer>][&ansicht=hd|neu|klassisch]
+##   brakktut (Übungsgelände/Tutorial) · brakk (Classic) · befehl24 · bossarena · normal · sandbox · tutorial
+##   held: brakk, sonde7, irrtuermer, paul … (Brakk-Modus und Normalmodus); ansicht gilt für Normal/Sandbox.
+const SZENEN := ["brakktut", "brakk", "befehl24", "bossarena", "normal", "sandbox", "tutorial"]
 
 static var _da: WebMess = null
 static var vp_aus := false
@@ -19,21 +23,47 @@ var _cb: JavaScriptObject
 var _win: JavaScriptObject
 
 
-static func parameter() -> String:
+static func parameter(name: String = "mess") -> String:
 	if not OS.has_feature("web"):
 		return ""
-	var s: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('mess') || (location.search.indexOf('mess') >= 0 ? 'an' : '')", true)
+	var s: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') || (location.search.indexOf('%s') >= 0 ? 'an' : '')" % [name, name], true)
 	return str(s) if s != null else ""
 
 
-## Aus main._ready: Messung einrichten; true = gleich ins Brakk-Tutorial (nur beim ersten Mal).
-static func pruefe(baum: SceneTree) -> bool:
+## Aus main._ready (vor dem Aufbau der Karte): Messung einrichten und ggf. gleich in eine Szene starten (nur beim
+## ersten Laden der Seite; danach entscheidet wieder das Menü).
+static func pruefe(baum: SceneTree, spiel: Node) -> void:
 	var p := parameter()
 	if p == "" or is_instance_valid(_da):
-		return false
+		return
 	_da = WebMess.new()
 	baum.root.add_child.call_deferred(_da)
-	return p == "brakktut"
+	if not p in SZENEN:
+		return
+	var held := parameter("held")
+	_ansicht = parameter("ansicht")
+	Werte.setze_anfuehrer(held if held != "" and held != "an" else "brakk")
+	var art := p
+	var karte := "paulland"
+	match p:
+		"brakktut":
+			art = "brakk"
+			BrakkTutorial.direkt = true
+		"befehl24", "bossarena":
+			art = "normal"   # die Rogue-Karte bringt ihr Regelpaket mit (wie startmenue._rogue_los)
+			karte = Werte.ORDER24_KARTE_NAME
+			BrakkBossarena.laeuft = p == "bossarena"
+			Werte.setze_anfuehrer("brakk")
+	spiel.set("naechster_start", art)
+	if not Werte.karte_gross or Werte.karte_name != karte:
+		# andere Karte: wie im Startmenü umstellen und neu laden (main startet dann über naechster_start)
+		Werte.karte_name = karte
+		Werte.setze_karte(true)
+		Werte.speichere_einstellungen()
+		Ladebild.lade(baum, art == "brakk")
+
+
+static var _ansicht := ""
 
 
 func _ready() -> void:
@@ -41,6 +71,8 @@ func _ready() -> void:
 	_win = JavaScriptBridge.get_interface("window")
 	_cb = JavaScriptBridge.create_callback(_js)
 	_win.tdMess = _cb
+	if _ansicht in ["hd", "neu", "klassisch"]:
+		Werte.setze_grafik(_ansicht)   # nach main.lade_einstellungen; main baut die Ansicht im nächsten Bild um
 
 
 func _process(_d: float) -> void:
@@ -75,6 +107,8 @@ func _befehl(cmd: String) -> String:
 			_bilder = 0
 			return "bild median %.1f ms, 90%% %.1f, max %.1f, n %d | proc %.1f ms | calls %d obj %d" % [z[z.size() / 2], z[int(z.size() * 0.9)], z[-1], z.size(),
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)] + " | ms/Bild: " + ", ".join(teile)
+		"halter":
+			return "gehalten %d, vorwärmen offen: %s" % [ShaderHalter.anzahl(), str(ShaderHalter.laeuft())]
 		"glow":
 			if hd: hd._umgebung.glow_enabled = an
 		"fog":

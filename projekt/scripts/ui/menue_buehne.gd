@@ -1864,15 +1864,15 @@ func _weiter(delta: float) -> void:
 		var bk := BREIT_ZOOM
 		var anker := PRJ_ANKER.lerp((BREIT_ZIEL - (K2_BRAKK if szene == "klippe2" else KL_BRAKK) * bk) / (1.0 - bk), b)
 		var zoom := lerpf(1.0, lerpf(PRJ_ZOOM, bk, b), e)
-		var t := tan(deg_to_rad(KAM_FOV) / 2.0) * kamera.near
 		var g := Vector2(get_viewport().size)
+		var t := tan(deg_to_rad(KAM_FOV) / 2.0) * kamera.near * _hoeher(g)
 		kamera.projection = Camera3D.PROJECTION_FRUSTUM
 		kamera.size = 2.0 * t / zoom
 		kamera.frustum_offset = Vector2((0.5 - anker.x) * g.x / maxf(g.y, 1.0), anker.y - 0.5) * ((1.0 - zoom) * 2.0 * t / zoom)
 		post.set_shader_parameter("kante", lerpf(PRJ_KANTE, BREIT_KANTE, b))
 	else:
 		kamera.projection = Camera3D.PROJECTION_PERSPECTIVE
-		kamera.fov = KAM_FOV
+		kamera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(KAM_FOV) / 2.0) * _hoeher(Vector2(get_viewport().size))))
 	# Bild: Tilt-Shift oben/unten, Unterseite = Tusche, dunkler, weicher (nachts bleibt es blau und heller);
 	# „Klippe 2“: nur rechts von der Kante
 	var dunkel := 0.3 * e * (1.0 - 0.6 * _nacht)
@@ -2305,6 +2305,15 @@ uniform float welle_kante = 0.06;
 uniform vec2 brakk_mitte = vec2(0.28, 0.55);
 uniform float brakk_r = 0.0;
 uniform float seiten = 1.7778;
+// Handy: Bühne in halber Auflösung, „sharp bilinear“ hochgezogen (scharfe Pixel, nur die Kanten weich); 0 = aus.
+uniform float scharf = 0.0;
+vec2 scharf_uv(sampler2D tex, vec2 uv) {
+	vec2 ts = vec2(textureSize(tex, 0));
+	vec2 p = uv * ts;
+	vec2 m = fract(p) - 0.5;
+	float r = 0.5 - 0.5 / scharf;
+	return (floor(p) + 0.5 + (m - clamp(m, -r, r)) * scharf) / ts;
+}
 // Das Bild der Bühne wie bisher: Tilt-Shift bzw. Tiefenschärfe, Tusche, Abdunkeln (Vignette danach in fragment).
 vec3 bild(sampler2D tex, vec2 uv, vec2 tps) {
 	float u;
@@ -2316,7 +2325,7 @@ vec3 bild(sampler2D tex, vec2 uv, vec2 tps) {
 	} else {
 		u = (smoothstep(scharf_oben, scharf_oben - 0.2, uv.y) * oben + smoothstep(scharf_unten, 1.0, uv.y) * unten + alles + rechts * m) * weich;
 	}
-	vec3 c = texture(tex, uv).rgb;
+	vec3 c = texture(tex, scharf > 1.0 ? scharf_uv(tex, uv) : uv).rgb;
 	if (u > 0.05) {
 		vec3 s = c;
 		float n = 17.0;
@@ -2349,11 +2358,11 @@ void fragment() {
 	if (titel > 0.0) {
 		vec2 a = vec2(seiten, 1.0);
 		float dw = length((UV - welle_mitte) * a);
-		float scharf = welle_r > 0.0 ? 1.0 - smoothstep(welle_r - welle_kante, welle_r, dw) : 0.0;
+		float scharf_t = welle_r > 0.0 ? 1.0 - smoothstep(welle_r - welle_kante, welle_r, dw) : 0.0;
 		if (brakk_r > 0.0) {
-			scharf = max(scharf, 1.0 - smoothstep(brakk_r * 0.55, brakk_r, length((UV - brakk_mitte) * a)));
+			scharf_t = max(scharf_t, 1.0 - smoothstep(brakk_r * 0.55, brakk_r, length((UV - brakk_mitte) * a)));
 		}
-		tw = titel * (1.0 - scharf);
+		tw = titel * (1.0 - scharf_t);
 		rand_w = welle_r > 0.0 ? (1.0 - smoothstep(0.0, 0.012, abs(dw - welle_r))) * titel : 0.0;
 	}
 	vec3 tb = vec3(0.0);
@@ -2524,3 +2533,13 @@ void fragment() {
 	ALBEDO = c;
 }
 """
+
+
+## Höher als 16:9 (16:10, 4:3): senkrechten Bildwinkel so weiten, dass die Breite wie bei 16:9 bleibt (Brakk links
+## wird nicht angeschnitten). Breiter als 16:9 bleibt die Höhe, das Bild zeigt seitlich mehr Tal – bis 2,25:1; noch
+## breiter (21:9) rückt die Kamera näher, sonst sieht man links das Ende der Bühne.
+const BREIT_MAX := 2.25
+
+func _hoeher(g: Vector2) -> float:
+	var v := g.x / maxf(1.0, g.y)
+	return maxf(1.0, (16.0 / 9.0) / maxf(0.1, v)) * minf(1.0, BREIT_MAX / maxf(0.1, v))

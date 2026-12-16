@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/neu/kulisse/ego/mond.png" id="1_7urws"]
 
-[sub_resource type="Shader" id="Shader_7urws"]
+[sub_resource type="Shader" id="Shader_3dhdq"]
 code = "
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
@@ -84,7 +84,7 @@ void fragment() {
 }
 "
 
-[sub_resource type="Image" id="Image_3dhdq"]
+[sub_resource type="Image" id="Image_kx6pj"]
 data = {
 "data": PackedByteArray(0, 0, 0, 0),
 "format": "RGBA8",
@@ -94,11 +94,11 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
-image = SubResource("Image_3dhdq")
+image = SubResource("Image_kx6pj")
 
 [resource]
 render_priority = 0
-shader = SubResource("Shader_7urws")
+shader = SubResource("Shader_3dhdq")
 shader_parameter/verlauf = SubResource("ImageTexture_e64dt")
 shader_parameter/mond_bild = ExtResource("1_7urws")
 shader_parameter/licht = Vector3(-0.96816474, 0.1650476, -0.18819216)
