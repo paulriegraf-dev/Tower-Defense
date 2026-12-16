@@ -1,0 +1,133 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_2dl6g"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float radius = 2.0;        // Felder (Kugel vor der Höhen-Stauchung)
+uniform float wabe = 0.25;         // Mitte bis Ecke, Felder
+uniform float px = 0.03125;        // Bildpunkt, Felder
+uniform float spalten = 40.0;      // Waben rundum (ganzzahlig: keine Naht)
+uniform float puls = 1.0;
+uniform float bruch = -1.0;        // < 0: steht; 0..1: zerfällt
+uniform float zeit_treffer = 0.35;
+uniform int zahl = 0;
+uniform vec2 treffer[24];          // Trefferpunkt in Waben-Koordinaten
+uniform float alter[24];           // Sekunden seit dem Treffer
+uniform vec4 eis0 : source_color = vec4(0.247, 0.486, 0.525, 1.0);
+uniform vec4 eis1 : source_color = vec4(0.455, 0.702, 0.733, 1.0);
+uniform vec4 eis2 : source_color = vec4(0.439, 0.816, 0.855, 1.0);
+uniform vec4 eis3 : source_color = vec4(0.898, 0.910, 0.906, 1.0);
+uniform vec4 kontur : source_color = vec4(0.082, 0.020, 0.125, 1.0);
+varying vec3 lokal;
+
+void vertex() {
+	lokal = VERTEX;
+}
+
+// Wabe (Sechseck, Spitze oben), in der p liegt – wie KuppelWaben.wabe_bei.
+vec2 wabe_bei(vec2 p) {
+	float q = (sqrt(3.0) / 3.0 * p.x - p.y / 3.0) / wabe;
+	float r = (2.0 / 3.0 * p.y) / wabe;
+	float x = q; float z = r; float y = -x - z;
+	float rx = round(x); float ry = round(y); float rz = round(z);
+	float dx = abs(rx - x); float dy = abs(ry - y); float dz = abs(rz - z);
+	if (dx > dy && dx > dz) { rx = -ry - rz; } else if (dy > dz) { ry = -rx - rz; } else { rz = -rx - ry; }
+	return vec2(wabe * sqrt(3.0) * (rx + rz * 0.5), wabe * 1.5 * rz);
+}
+
+float sechseck(vec2 v) {
+	float d = abs(v.x);
+	d = max(d, abs(dot(v, vec2(0.5, 0.8660254))));
+	d = max(d, abs(dot(v, vec2(0.5, -0.8660254))));
+	return d;
+}
+
+void fragment() {
+	if (lokal.y < -0.0005) { discard; }
+	vec3 d = normalize(lokal);
+	float az = atan(d.z, d.x);
+	float el = asin(clamp(d.y, 0.0, 1.0));
+	float periode = spalten * sqrt(3.0) * wabe;
+	vec2 uv = vec2((az / 6.2831853 + 0.5) * periode, el * radius);
+	uv = floor(uv / px) * px + px * 0.5;                    // Pixelstufen
+	vec2 mitte = wabe_bei(uv);
+	vec2 w = uv - mitte;
+	float innen = wabe * 0.8660254;
+	float kd = sechseck(w);
+	float f = clamp(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);   // Rand der Kuppel im Bild
+	float licht = dot(d, normalize(vec3(-0.6, 0.7, -0.4)));
+	vec3 farbe;
+	float a;
+	if (bruch >= 0.0) {
+		// Bruch: unten (außen) zuerst, jede Wabe schrumpft und verblasst (wie KuppelWaben.zeichne)
+		float fa = 1.0 - (mitte.y / radius) / 1.5707963;
+		float eigen = clamp((bruch - (1.0 - fa) * 0.35) / 0.65, 0.0, 1.0);
+		float s = innen * (1.0 - 0.6 * eigen);
+		if (eigen >= 1.0 || kd > s) { discard; }
+		bool rand = kd > s - px;
+		farbe = rand ? eis2.rgb : eis1.rgb;
+		a = (rand ? 0.95 : 0.35) * (1.0 - eigen);
+	} else {
+		bool kante = kd > innen - px;
+		if (kante) {
+			farbe = (licht > 0.55 && f > 0.6) ? eis3.rgb : eis2.rgb;
+			a = 0.26 + 0.55 * f * f * f * f;
+		} else {
+			farbe = eis1.rgb;
+			a = 0.06 + 0.12 * f * f;
+		}
+		if (uv.y < px) { farbe = eis2.rgb; a = 0.6; }          // Fuß der Kuppel: ein Bildpunkt heller Saum
+		if (f > 0.985) { farbe = kontur.rgb; a = 0.7; }        // Umriss
+		a *= puls;
+		// Treffer: die getroffene Wabe flackert, eine kleine Welle läuft vom Trefferpunkt aus
+		for (int i = 0; i < zahl; i++) {
+			float al = alter[i];
+			float k = al / zeit_treffer;
+			if (k >= 1.0) { continue; }
+			vec2 tw = wabe_bei(treffer[i]);
+			vec2 dd = mitte - tw;
+			dd.x = mod(dd.x + periode * 0.5, periode) - periode * 0.5;
+			// getroffene Wabe voll, ihre Nachbarn schwächer (aus der Ego-Sicht ist eine einzelne Wabe zu klein)
+			float nah = length(dd) < wabe * 0.5 ? 1.0 : (length(dd) < wabe * 1.9 ? 0.55 : 0.0);
+			if (nah > 0.0 && fract(al * 24.0) < 0.65) {
+				bool rand = kd > innen - px;
+				farbe = rand ? eis3.rgb : eis2.rgb;
+				a = max(a, 0.92 * nah * (1.0 - k));
+			}
+			vec2 dr = uv - treffer[i];
+			dr.x = mod(dr.x + periode * 0.5, periode) - periode * 0.5;
+			float wr = (8.0 + 50.0 * (1.0 - (1.0 - k) * (1.0 - k))) * px * 0.5;
+			float ld = length(dr);
+			if (abs(ld - wr) < px * 1.1) {
+				farbe = eis3.rgb;
+				a = max(a, 0.9 * (1.0 - k));
+			} else if (ld < wr) {
+				farbe = mix(farbe, eis2.rgb, 0.5);
+				a = max(a, 0.22 * (1.0 - k));                       // die Welle hellt die Fläche kurz auf
+			}
+		}
+	}
+	ALBEDO = farbe;
+	ALPHA = clamp(a, 0.0, 0.95);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_2dl6g")
+shader_parameter/radius = 2.2
+shader_parameter/wabe = 0.25
+shader_parameter/px = 0.03125
+shader_parameter/spalten = 32.0
+shader_parameter/puls = 0.910085149660504
+shader_parameter/bruch = -1.0
+shader_parameter/zeit_treffer = 0.35
+shader_parameter/zahl = 0
+shader_parameter/treffer = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/alter = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/eis0 = Color(0.247, 0.486, 0.525, 1)
+shader_parameter/eis1 = Color(0.455, 0.702, 0.733, 1)
+shader_parameter/eis2 = Color(0.439, 0.816, 0.855, 1)
+shader_parameter/eis3 = Color(0.898, 0.91, 0.906, 1)
+shader_parameter/kontur = Color(0.082, 0.02, 0.125, 1)

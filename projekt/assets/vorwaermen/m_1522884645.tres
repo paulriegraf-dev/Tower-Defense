@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/wand/scan.png" id="1_28237"]
+
+[resource]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.75)
+albedo_texture = ExtResource("1_28237")
+uv1_scale = Vector3(1, 3, 1)
+texture_filter = 0

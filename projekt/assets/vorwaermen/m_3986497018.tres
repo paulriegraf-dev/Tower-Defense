@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_y8ycm"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float alpha = 1.0;
+uniform vec2 atlas = vec2(3.0, 2.0);
+uniform float t0 = 0.0;
+uniform float jetzt = 0.0;
+varying vec3 welt;
+void vertex() {
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 f = fract(UV * atlas);
+	float px = 0.07;
+	float rand = max(max(step(f.x, px), step(1.0 - px, f.x)), max(step(f.y, px), step(1.0 - px, f.y)));
+	float scan = step(0.5, fract(welt.y * 24.0)) * 0.22;
+	float alter = jetzt - t0;
+	float streifen = 0.0;
+	if (alter < 0.2) {
+		float h = 1.0 - alter / 0.2;
+		streifen = step(abs(f.y - h), 0.08);
+	}
+	float a = clamp(rand * 0.85 + scan + streifen, 0.0, 1.0) * alpha;
+	ALBEDO = farbe.rgb * (1.0 + 0.6 * rand + streifen);
+	ALPHA = a;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_y8ycm")
+shader_parameter/farbe = Color(0.95941174, 0.9929412, 1, 1)
+shader_parameter/alpha = 1.0
+shader_parameter/atlas = Vector2(1, 1)
+shader_parameter/t0 = 41.785
+shader_parameter/jetzt = 0.0

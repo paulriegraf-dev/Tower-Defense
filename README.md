@@ -82,6 +82,7 @@ Welche Version gerade läuft, steht unten im Startmenü.
 
 **Neu in Patch 1.1:**
 
+- Browser: alle Effekte werden beim Spielstart vorbereitet (auch der erste Schuss hakt nicht mehr); nach Esc im Vollbild fängt „Klicken zum Fortsetzen“ die Maus zuverlässig wieder ein
 - Browser: kein Hänger mehr bei jedem Schuss und jeder Fähigkeit (Effekt-Shader werden nur noch einmal übersetzt)
 - Browser: Ego- und Schulter-Sicht zeichnen das Spielfeld darunter nur noch 30-mal je Sekunde neu (weniger Last); auf großen Bildschirmen ohne Glühen, damit der Brakk-Modus flüssig bleibt; bei Ruckeln schaltet das Spiel früher auf „Leistung sparen“
 - Elitewellen: nur noch zwei Akte ab Runde 11 (Boss in Runde 14 und 18) – erst die Basis, dann die Eliten; Sonde 7: Laser lässt das Spiel nicht mehr hängen

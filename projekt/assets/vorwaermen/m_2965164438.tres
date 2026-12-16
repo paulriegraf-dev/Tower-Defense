@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_jxumu"]
+code = "
+shader_type canvas_item;
+uniform sampler2D bild : hint_screen_texture, filter_nearest;
+uniform float stark = 1.0;
+uniform vec4 lila : source_color = vec4(0.52, 0.32, 0.85, 1.0);
+void fragment() {
+	vec3 c = texture(bild, SCREEN_UV).rgb;
+	float grau = dot(c, vec3(0.299, 0.587, 0.114));
+	c = mix(c, vec3(grau) * vec3(0.95, 0.95, 1.05), 0.45 * stark);
+	vec2 d = abs(SCREEN_UV - 0.5) * 2.0;
+	float rand = smoothstep(0.62, 1.0, max(d.x, d.y));
+	rand = floor(rand * 4.0) / 4.0;   // in Stufen, nicht glatt
+	c = mix(c, lila.rgb, rand * 0.4 * stark);
+	COLOR = vec4(c, 1.0);
+}
+"
+
+[resource]
+shader = SubResource("Shader_jxumu")
+shader_parameter/stark = 0.4000000000000003
+shader_parameter/lila = Color(0.52, 0.32, 0.85, 1)

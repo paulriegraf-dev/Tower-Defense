@@ -1,0 +1,51 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ok6lg"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
+uniform sampler2D bild : filter_nearest, source_color;
+uniform vec4 farbe : source_color;
+uniform float breite = 1.5;
+uniform float frei = 0.0;
+void vertex() {
+	if (frei < 0.5) {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2].xyz), MODEL_MATRIX[3]);
+	}
+	MODELVIEW_MATRIX[3].z += 0.02;
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	vec4 c = texture(bild, UV);
+	if (c.a >= 0.5) { discard; }
+	vec2 px = fwidth(UV) * breite * VIEWPORT_SIZE.y / 1080.0;
+	float nah = 0.0;
+	for (int i = 0; i < 8; i++) {
+		vec2 r = vec2(cos(float(i) * 0.7854), sin(float(i) * 0.7854));
+		nah = max(nah, texture(bild, UV + r * px).a);
+		nah = max(nah, texture(bild, UV + r * px * 0.5).a);
+	}
+	if (nah < 0.5) { discard; }
+	ALBEDO = farbe.rgb;
+	ALPHA = 0.95 * farbe.a;
+}
+"
+
+[sub_resource type="Image" id="Image_aeou2"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_aeou2")
+
+[resource]
+render_priority = 5
+shader = SubResource("Shader_ok6lg")
+shader_parameter/bild = SubResource("ImageTexture_e64dt")
+shader_parameter/farbe = Color(1, 0.72156864, 0.3019608, 1)
+shader_parameter/breite = 1.5
+shader_parameter/frei = 0.0

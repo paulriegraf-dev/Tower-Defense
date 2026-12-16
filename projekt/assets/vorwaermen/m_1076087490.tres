@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/kulisse/ego/ferne.png" id="1_3lynb"]
+
+[sub_resource type="Shader" id="Shader_3lynb"]
+code = "
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
+uniform sampler2D bild : source_color, filter_nearest, repeat_enable;
+uniform float mal = 3.0;
+uniform float anteil = 0.2;
+uniform vec4 toenung : source_color = vec4(1.0);
+uniform vec4 dunst : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+void fragment() {
+	vec4 c = texture(bild, vec2(UV.x * mal, UV.y * 2.0));
+	if (c.a < 0.5) {
+		discard;
+	}
+	// nach unten (zum Fuß hin) mehr Dunst, in vier Stufen wie gemalt
+	float tief = floor(UV.y * 2.0 * 4.0) / 4.0;
+	ALBEDO = mix(c.rgb * toenung.rgb, dunst.rgb, clamp(anteil * (0.7 + 0.8 * tief), 0.0, 1.0));
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_3lynb")
+shader_parameter/bild = ExtResource("1_3lynb")
+shader_parameter/mal = 3.0
+shader_parameter/anteil = 0.42
+shader_parameter/toenung = Color(0.9019608, 0.7529412, 0.7058824, 1)
+shader_parameter/dunst = Color(0.65882355, 0.41568628, 0.40784314, 1)

@@ -1,0 +1,109 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/kulisse/ego/mond.png" id="1_7urws"]
+
+[sub_resource type="Shader" id="Shader_7urws"]
+code = "
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
+const float PUNKT = 0.0029;
+uniform sampler2D verlauf : source_color, filter_nearest;
+uniform sampler2D mond_bild : source_color, filter_nearest;
+uniform vec3 licht = vec3(-1.0, 0.1, 0.0);
+uniform vec4 lichtfarbe : source_color = vec4(1.0);
+uniform vec4 schein : source_color = vec4(1.0);
+uniform bool sonne = false;
+uniform bool mond = false;
+uniform float sterne = 0.0;
+varying vec3 welt;
+
+void vertex() {
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float zufall(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float raster(vec2 p) {   // Bayer 4×4, 0..1
+	vec2 q = mod(p, 4.0);
+	vec2 b = floor(q / 2.0);
+	vec2 a = mod(q, 2.0);
+	float fein = abs(a.x - a.y) * 2.0 + a.y;
+	float grob = abs(b.x - b.y) * 2.0 + b.y;
+	return (fein * 4.0 + grob + 0.5) / 16.0;
+}
+
+void fragment() {
+	vec3 d = normalize(welt - CAMERA_POSITION_WORLD);
+	float zeile = floor(asin(clamp(d.y, -1.0, 1.0)) / PUNKT);
+	float el = (zeile + 0.5) * PUNKT;
+	float n = max(8.0, floor(TAU * cos(el) / PUNKT));
+	float spalte = floor((atan(d.z, d.x) / TAU + 0.5) * n);
+	float az = ((spalte + 0.5) / n - 0.5) * TAU;
+	vec3 q = vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
+	float r = raster(vec2(spalte, zeile + 1024.0));
+	float stufen = float(textureSize(verlauf, 0).x);
+	float h = pow(clamp(el / 1.35, 0.0, 1.0), 0.62) * (stufen - 1.0);
+	float i = floor(h) + step(r, smoothstep(0.25, 0.75, fract(h)));   // nur der Übergang ist gerastert
+	vec3 c = texture(verlauf, vec2((min(i, stufen - 1.0) + 0.5) / stufen, 0.5)).rgb;
+	float a = acos(clamp(dot(q, licht), -1.0, 1.0));
+	// Schein in vier Stufen, die Ränder gerastert
+	float weit = sonne ? 0.42 : (mond ? 0.2 : 0.9);
+	float s = clamp(1.0 - a / weit, 0.0, 1.0);
+	s = (floor(s * 4.0) + step(r, smoothstep(0.25, 0.75, fract(s * 4.0)))) / 4.0;
+	c = mix(c, schein.rgb, s * (sonne ? 0.6 : 0.45));
+	if (sterne > 0.0 && el > 0.02) {
+		vec2 zelle = floor(vec2(spalte, zeile) / 7.0);
+		float z = zufall(zelle);
+		vec2 wo = floor(vec2(zufall(zelle + 17.0), zufall(zelle + 41.0)) * 7.0);
+		vec2 in_zelle = vec2(spalte, zeile) - zelle * 7.0;
+		float nah = abs(in_zelle.x - wo.x) + abs(in_zelle.y - wo.y);
+		float gross = z > 0.975 ? 1.5 : 0.5;   // wenige große mit Strahlen
+		if (z > 0.62 && nah < gross) {
+			float stark = (z > 0.86 ? 1.0 : 0.55) * (nah > 0.5 ? 0.5 : 1.0);
+			float flimmern = 0.75 + 0.25 * sin(TIME * (1.0 + 2.0 * zufall(zelle + 5.0)) + z * 90.0);
+			vec3 farbe = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.66), step(0.8, zufall(zelle + 9.0)));
+			c = mix(c, farbe, stark * flimmern * sterne * smoothstep(0.02, 0.35, el));
+		}
+	}
+	if (sonne) {
+		c = mix(c, mix(lichtfarbe.rgb, schein.rgb, 0.45), step(a, 0.066));
+		c = mix(c, lichtfarbe.rgb, step(a, 0.052));
+	}
+	if (mond && a < 0.13) {
+		vec3 rechts = normalize(cross(licht, vec3(0.0, 1.0, 0.0)));
+		vec3 hoch = cross(rechts, licht);
+		vec2 uv = floor(vec2(dot(q, rechts), -dot(q, hoch)) / PUNKT + 32.0);
+		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 64.0 && uv.y < 64.0) {
+			vec4 m = texture(mond_bild, (uv + 0.5) / 64.0);
+			c = m.a > 0.5 ? m.rgb * lichtfarbe.rgb : c;
+		}
+	}
+	ALBEDO = c;
+}
+"
+
+[sub_resource type="Image" id="Image_3dhdq"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_3dhdq")
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_7urws")
+shader_parameter/verlauf = SubResource("ImageTexture_e64dt")
+shader_parameter/mond_bild = ExtResource("1_7urws")
+shader_parameter/licht = Vector3(-0.96816474, 0.1650476, -0.18819216)
+shader_parameter/lichtfarbe = Color(1, 0.9137255, 0.65882355, 1)
+shader_parameter/schein = Color(0.96862745, 0.6901961, 0.3764706, 1)
+shader_parameter/sonne = true
+shader_parameter/mond = false
+shader_parameter/sterne = 0.12

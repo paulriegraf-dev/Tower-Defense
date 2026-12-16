@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_c6rfd"]
+code = "
+shader_type canvas_item;
+uniform sampler2D bild : hint_screen_texture, filter_linear;
+void fragment() {
+	// Tilt-Shift: oben (Ferne) und ganz unten leicht unscharf wie eine Miniatur – die Mitte (Spielfeld) bleibt scharf
+	float unschaerfe = smoothstep(0.34, 0.06, SCREEN_UV.y) * 2.6 + smoothstep(0.86, 1.0, SCREEN_UV.y) * 1.4;
+	vec3 c = texture(bild, SCREEN_UV).rgb;
+	if (unschaerfe > 0.05) {
+		vec3 summe = c;
+		for (int i = 0; i < 8; i++) {
+			float w = float(i) * 0.785398;
+			vec2 o = vec2(cos(w), sin(w)) * SCREEN_PIXEL_SIZE * unschaerfe;
+			summe += texture(bild, SCREEN_UV + o).rgb + texture(bild, SCREEN_UV + o * 2.0).rgb;
+		}
+		c = summe / 17.0;
+		// Ferne etwas entsättigt und kühler
+		float grau = dot(c, vec3(0.3, 0.59, 0.11));
+		c = mix(c, vec3(grau) * vec3(0.92, 0.98, 1.04), clamp(unschaerfe * 0.12, 0.0, 0.3));
+	}
+	vec2 p = UV - vec2(0.5, 0.52);
+	p.x *= 1.35;
+	float rand = smoothstep(0.32, 0.78, length(p));
+	c = mix(c * vec3(1.02, 1.0, 0.97), vec3(0.02, 0.05, 0.08), rand * rand * 0.62);
+	COLOR = vec4(c, 1.0);
+}
+"
+
+[resource]
+shader = SubResource("Shader_c6rfd")

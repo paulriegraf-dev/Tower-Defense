@@ -144,6 +144,16 @@ static func _funke() -> Texture2D:
 # ------------------------------------------------------------------ Sprite-Sheets (G4b)
 
 ## Sheet als Textur (null = fehlt, dann Rückfall auf die Code-Effekte).
+## 16.12.: alle Sheets laden (Vorwärmen beim Spielstart – sonst lädt der erste Einsatz jedes Effekts seine Datei).
+static func alle_sheets() -> Array:
+	var aus: Array = []
+	for n: String in SHEETS:
+		var t := sheet(n)
+		if t != null:
+			aus.append(t)
+	return aus
+
+
 static func sheet(name: String) -> Texture2D:
 	if not sheets_an:
 		return null

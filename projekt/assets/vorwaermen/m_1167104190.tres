@@ -1,0 +1,83 @@
+[gd_resource type="ShaderMaterial" format=4]
+
+[sub_resource type="Shader" id="Shader_l4tvn"]
+code = "
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec4 felder[64];        // Mitte, Radius, Deckkraft
+uniform int anzahl = 0;
+uniform float takt = 0.0;
+uniform float zeit = 0.0;
+uniform sampler2D belegt : filter_nearest, repeat_disable;
+uniform vec2 ecke;              // Weltpunkt der linken oberen Karten-Ecke
+uniform vec2 zellen;            // Größe der Karte in Feldern
+uniform float zelle = 64.0;
+varying vec2 welt;
+varying flat int nr;
+
+void vertex() {
+	welt = VERTEX;
+	nr = int(round(COLOR.r * 255.0));
+}
+
+float rausch(float x, float y) {
+	return fract(sin(x * 12.9898 + y * 78.233) * 43758.5453);
+}
+
+float glatt(float x, float y) {
+	float ix = floor(x);
+	float iy = floor(y);
+	float fx = x - ix;
+	float fy = y - iy;
+	fx = fx * fx * (3.0 - 2.0 * fx);
+	fy = fy * fy * (3.0 - 2.0 * fy);
+	return mix(mix(rausch(ix, iy), rausch(ix + 1.0, iy), fx), mix(rausch(ix, iy + 1.0), rausch(ix + 1.0, iy + 1.0), fx), fy);
+}
+
+bool verdeckt(vec2 p) {
+	vec2 f = floor((p - ecke) / zelle);
+	if (f.x < 0.0 || f.y < 0.0 || f.x >= zellen.x || f.y >= zellen.y) { return false; }
+	return texelFetch(belegt, ivec2(f), 0).r > 0.5;
+}
+
+uniform vec3 rampe[6];          // 9.12.: Farbrampe (BodenFeuer.GEL_RAMPE oder eigene)
+void fragment() {
+	vec2 p = floor(welt / 4.0) * 4.0 + 2.0;
+	float summe = 0.0;
+	float a = 0.0;
+	bool meins = true;
+	for (int j = 0; j < anzahl; j++) {
+		vec4 f = felder[j];
+		float d = distance(p, f.xy) / f.z;
+		if (d > 1.0) { continue; }
+		if (j < nr) { meins = false; break; }
+		summe += 1.0 - d;
+		a = max(a, f.w);
+	}
+	if (!meins || summe <= 0.0 || verdeckt(p)) { discard; }
+	float kante = min(1.0, summe) - 0.06 - glatt(p.x / 20.0 + takt * 0.15, p.y / 20.0) * 0.18;
+	if (kante <= 0.0) { discard; }
+	int stufe = 1;
+	if (kante > 0.1) {
+		float glanz = glatt(p.x / 24.0 - takt * 0.12, p.y / 24.0 + takt * 0.06);
+		stufe = glanz < 0.55 ? 2 : (glanz < 0.78 ? 3 : 4);
+		float blase = rausch(floor(p.x / 12.0), floor(p.y / 12.0));
+		float phase = fract(zeit * 0.7 + blase * 3.0);
+		if (blase > 0.86 && phase < 0.25) { stufe = phase < 0.12 ? 5 : 4; }
+	} else if (kante < 0.05) {
+		stufe = 0;
+	}
+	COLOR = vec4(rampe[stufe], a);
+}
+"
+
+[resource]
+shader = SubResource("Shader_l4tvn")
+shader_parameter/felder = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/anzahl = 0
+shader_parameter/takt = 0.0
+shader_parameter/zeit = 0.0
+shader_parameter/ecke = Vector2(0, 0)
+shader_parameter/zellen = Vector2(0, 0)
+shader_parameter/zelle = 64.0
+shader_parameter/rampe = PackedVector3Array(0.082, 0.02, 0.125, 0.157, 0.082, 0.243, 0.392, 0.255, 0.439, 0.522, 0.388, 0.569, 0.69, 0.561, 0.69, 0.933, 0.843, 0.82)

@@ -2220,12 +2220,13 @@ func _wiedereinstieg_klick(event: InputEvent) -> void:
 	_wieder.accept_event()
 	_wieder.visible = false
 	get_tree().paused = _wieder_war_pausiert
-	# Jetzt ist eine Nutzergeste da: Vollbild und Mausfang dürfen angefordert werden
+	# Jetzt ist eine Nutzergeste da: Vollbild und Mausfang dürfen angefordert werden (12.12.: erst die Maus, dann das
+	# Vollbild – sonst lehnte der Browser den Mausfang während des Wechsels ins Vollbild teils ab)
+	if spiel != null and is_instance_valid(spiel.ego):
+		spiel.ego.fange_maus()
 	if _voll_zurueck:
 		_voll_zurueck = false
 		Werte.setze_vollbild(true)
-	if spiel != null and is_instance_valid(spiel.ego):
-		spiel.ego.fange_maus()
 
 
 func _process(_delta: float) -> void:

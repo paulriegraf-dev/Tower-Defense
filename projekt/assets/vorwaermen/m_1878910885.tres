@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Image" id="Image_nq5gv"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_nq5gv")
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.92, 0.95, 1, 1)
+albedo_texture = SubResource("ImageTexture_e64dt")
+texture_filter = 0

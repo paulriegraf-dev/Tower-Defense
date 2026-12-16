@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/kulisse/ego/wolken.png" id="1_roqvx"]
+
+[sub_resource type="Shader" id="Shader_roqvx"]
+code = "
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
+uniform sampler2D bild : source_color, filter_nearest;
+uniform vec4 hell : source_color = vec4(1.0);
+uniform vec4 mittel : source_color = vec4(0.8);
+uniform vec4 dunkel : source_color = vec4(0.6);
+void fragment() {
+	vec4 c = texture(bild, UV);
+	if (c.a < 0.5) {
+		discard;
+	}
+	float l = sqrt(c.g);   // zurück auf die gemalte Helligkeit
+	ALBEDO = l > 0.86 ? hell.rgb : (l > 0.7 ? mittel.rgb : dunkel.rgb);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_roqvx")
+shader_parameter/bild = ExtResource("1_roqvx")
+shader_parameter/hell = Color(0.43529412, 0.29411766, 0.4, 1)
+shader_parameter/mittel = Color(0.65882355, 0.37254903, 0.38431373, 1)
+shader_parameter/dunkel = Color(0.9411765, 0.6431373, 0.40784314, 1)

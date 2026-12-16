@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_n1m2b"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float alpha = 1.0;
+uniform vec2 atlas = vec2(3.0, 2.0);
+uniform float t0 = 0.0;
+uniform float jetzt = 0.0;
+varying vec3 welt;
+varying vec3 achse;
+void vertex() {
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	achse = normalize(mat3(MODEL_MATRIX) * NORMAL);
+}
+void fragment() {
+	vec2 f = fract(UV * atlas);
+	float px = 0.07;
+	float rand = max(max(step(f.x, px), step(1.0 - px, f.x)), max(step(f.y, px), step(1.0 - px, f.y)));
+	// 2.12. (Block M1): auf liegenden Flächen (Stufen, Brücke, Plattform) ist die Höhe überall gleich – dort laufen die
+	// Abtastzeilen über den Boden. Dunkle Zeilen dazwischen statt Addieren: lesbar auf hellem Grund und vor hellem Himmel.
+	float lage = abs(achse.y) > 0.7 ? welt.x + welt.z : welt.y;
+	float zeile = step(0.5, fract(lage * 12.0 - jetzt * 0.35));
+	float alter = jetzt - t0;
+	float streifen = 0.0;
+	if (alter < 0.2) {
+		float h = 1.0 - alter / 0.2;
+		streifen = step(abs(f.y - h), 0.08);
+	}
+	float kante = clamp(rand + streifen, 0.0, 1.0);
+	ALBEDO = mix(mix(farbe.rgb * farbe.rgb * 0.35, farbe.rgb, zeile), mix(farbe.rgb, vec3(1.0), 0.7), kante);
+	ALPHA = clamp(max(kante * 0.95, mix(0.4, 0.3, zeile)), 0.0, 1.0) * alpha;
+}
+"
+
+[resource]
+render_priority = 1
+shader = SubResource("Shader_n1m2b")
+shader_parameter/farbe = Color(1, 0.91882354, 0.73, 1)
+shader_parameter/alpha = 0.55
+shader_parameter/atlas = Vector2(3, 2)
+shader_parameter/t0 = 44.126
+shader_parameter/jetzt = 0.0

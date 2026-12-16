@@ -1,0 +1,46 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_qfkdg"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, depth_test_inverted, blend_mix;
+uniform sampler2D bild : filter_nearest, source_color;
+uniform vec4 farbe : source_color;
+void vertex() {
+	// Billboard wie bei den Sprite3D
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2].xyz), MODEL_MATRIX[3]);
+	// ein Stück zur Kamera hin: sonst „verdeckt“ die Figur sich selbst und der Umriss liegt immer lila über ihr (16.11.)
+	MODELVIEW_MATRIX[3].z += 0.12;
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	// nur der Rand der Figur (1 Bildpunkt) kräftig, innen ein Hauch – eine volle rote Fläche war zu viel (16.11.)
+	vec4 c = texture(bild, UV);
+	if (c.a < 0.5) { discard; }
+	vec2 px = 1.0 / vec2(textureSize(bild, 0));
+	float rand = 0.0;
+	if (texture(bild, UV + vec2(px.x, 0.0)).a < 0.5) { rand = 1.0; }
+	if (texture(bild, UV - vec2(px.x, 0.0)).a < 0.5) { rand = 1.0; }
+	if (texture(bild, UV + vec2(0.0, px.y)).a < 0.5) { rand = 1.0; }
+	if (texture(bild, UV - vec2(0.0, px.y)).a < 0.5) { rand = 1.0; }
+	ALBEDO = farbe.rgb;
+	ALPHA = rand > 0.5 ? 0.9 : farbe.a;
+}
+"
+
+[sub_resource type="Image" id="Image_1jh4n"]
+data = {
+"data": PackedByteArray(0, 0, 0, 0),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 1
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_e64dt"]
+image = SubResource("Image_1jh4n")
+
+[resource]
+render_priority = 5
+shader = SubResource("Shader_qfkdg")
+shader_parameter/bild = SubResource("ImageTexture_e64dt")
+shader_parameter/farbe = Color(1, 0.35, 0.4, 0.12)

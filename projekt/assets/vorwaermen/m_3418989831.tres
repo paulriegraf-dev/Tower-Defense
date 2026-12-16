@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ky15m"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec3 farbe = vec3(0.78, 0.5, 1.0);
+uniform float hoehe = 1.15;
+varying float h;
+void vertex() { h = VERTEX.y / hoehe + 0.5; }
+void fragment() {
+	float hq = floor(h * 28.0) / 28.0;                 // Pixelstufen statt weichem Verlauf
+	float ux = floor(UV.x * 48.0) / 48.0;
+	float fade = pow(1.0 - hq, 1.2);
+	float streifen = step(0.55, fract(ux * 12.0 + TIME * 0.35));
+	float band = step(abs(hq - fract(TIME * 0.6)), 0.03);
+	float a = fade * (0.3 + 0.45 * streifen) + band * 0.8 * (1.0 - hq);
+	ALBEDO = mix(farbe, vec3(1.0, 0.92, 1.0), band * 0.7 + streifen * fade * 0.35);
+	ALPHA = clamp(a, 0.0, 0.9);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_ky15m")
+shader_parameter/farbe = Vector3(0.78, 0.5, 1)
+shader_parameter/hoehe = 1.6

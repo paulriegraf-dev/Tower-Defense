@@ -141,6 +141,7 @@ func einrichten(p_spiel: Node) -> void:
 	kamera.far = 400.0
 	add_child(kamera)
 	kamera.make_current()
+	ShaderHalter.vorwaermen(kamera, BrakkFx.alle_sheets())   # 16.12.: alle Effekt-Shader einmal beim Start übersetzen (Browser: kein Hänger beim ersten Einsatz)
 	var passend := _passend_z()
 	_z_min = passend   # weiter heraus als „ganze Karte“ nicht: sonst sieht man das Ende der Landschaft
 	if OS.get_environment("TD_ZOOM") != "":

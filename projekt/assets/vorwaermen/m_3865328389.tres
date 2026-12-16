@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_0yfjc"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform vec4 farbe2 : source_color = vec4(1.0);
+uniform float lauf = 0.0;
+uniform float staerke = 0.0;
+uniform float offen = 0.0;
+float zufall(float x) {
+	return fract(sin(x * 91.17) * 43758.5453);
+}
+void fragment() {
+	float spalte = floor(UV.x * 220.0);
+	float y = UV.y * 2.0;   // 0 oben, 1 unten
+	float tempo = 0.9 + 1.5 * zufall(spalte);
+	float lang = 5.0 + 14.0 * zufall(spalte + 2.0);
+	float zeile = floor((y - lauf * tempo) * lang);
+	float an = step(0.6, zufall(zeile * 7.0 + spalte * 3.0));
+	float rand = step(y, 1.0 - offen * 1.05);
+	vec3 c = mix(farbe2.rgb, farbe.rgb, step(0.45, zufall(spalte + 4.0)));
+	ALBEDO = c * (0.1 + 0.75 * an * (0.35 + 0.65 * zufall(spalte + 8.0))) * staerke * rand * (1.0 - 0.6 * offen);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_0yfjc")
+shader_parameter/farbe = Color(0.49803922, 0.8784314, 1, 1)
+shader_parameter/farbe2 = Color(0.7058824, 0.42352942, 1, 1)
+shader_parameter/lauf = 0.120912
+shader_parameter/staerke = 0.13941333333333333
+shader_parameter/offen = 0.0

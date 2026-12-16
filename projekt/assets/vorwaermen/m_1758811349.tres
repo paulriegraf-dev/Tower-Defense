@@ -1,0 +1,32 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_jxp5p"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float lang = 1.0;
+uniform float lauf = 0.0;
+void fragment() {
+	float u = floor(UV.x * lang / 0.02) * 0.02;
+	float v = (floor(UV.y * 9.0) + 0.5) / 9.0 - 0.5;
+	float welle = sin(u * 16.0 - lauf * 7.0) * 0.32;
+	float s1 = step(abs(v - welle), 0.13);
+	float s2 = step(abs(v + welle), 0.13);
+	float kern = step(abs(v), 0.06);
+	float punkt = step(fract(u * 0.45 - lauf * 1.3), 0.07) * step(abs(v), 0.4);
+	vec3 c = farbe.rgb * 0.75;
+	c = mix(c, farbe.rgb, s2);
+	c = mix(c, mix(farbe.rgb, vec3(1.0), 0.35), s1);
+	c = mix(c, vec3(1.0), max(kern * 0.8, punkt));
+	ALBEDO = c;
+	ALPHA = max(max(s1, s2) * 0.95, max(kern * 0.9, max(punkt, 0.18 * step(abs(v), 0.4))));
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_jxp5p")
+shader_parameter/farbe = Color(1, 1, 1, 1)
+shader_parameter/lang = 1.0
+shader_parameter/lauf = 0.0

@@ -743,8 +743,10 @@ func _mausfang_web(frei: bool, echt: float) -> void:
 		fange_maus()
 		return
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_fang_warte = 0.0
-		return
+		if _browser_faengt(echt):
+			_fang_warte = 0.0
+			return
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # Godot hielt den Fang noch für aktiv, der Browser hat ihn verloren
 	_fang_warte += echt
 	if _fang_warte >= FANG_FRIST:
 		_fang_warte = 0.0
@@ -756,7 +758,23 @@ func fange_maus() -> void:
 	_fang_soll = true
 	_fang_warte = 0.0
 	if touch == null:
+		if OS.has_feature("web"):
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # 12.12.: sonst fordert Godot den Fang nicht neu an, wenn es ihn noch für aktiv hält
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## 12.12. (Paul: nach Esc im Vollbild und Klick auf „Fortsetzen“ bewegte sich die Maus im Spiel nicht mehr): fragt
+## viermal je Sekunde den Browser, ob er die Maus wirklich gefangen hat (document.pointerLockElement).
+var _fang_pruef := 0.0
+var _fang_echt := true
+
+func _browser_faengt(echt: float) -> bool:
+	_fang_pruef -= echt
+	if _fang_pruef <= 0.0:
+		_fang_pruef = 0.25
+		var v: Variant = JavaScriptBridge.eval("document.pointerLockElement !== null", true)
+		_fang_echt = v == null or bool(v)
+	return _fang_echt
 
 
 func _process(delta: float) -> void:

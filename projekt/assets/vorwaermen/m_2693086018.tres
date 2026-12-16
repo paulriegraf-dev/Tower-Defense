@@ -1,0 +1,100 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ijwu7"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float radius = 1.0;
+uniform float hoehe = 14.0;
+uniform float deckung = 0.34;
+uniform float muster = 1.0;
+uniform float wuchs = 0.0;
+uniform float lauf = 0.0;
+uniform float puls = 0.0;
+uniform float weg = 0.0;
+varying vec3 ort;
+varying vec3 welt;
+
+const int ZEICHEN[8] = {15259182, 4539716, 33054271, 18157727, 4674692, 28873275, 29523079, 22740100};
+float glyphe(int nr, vec2 p) {   // p in Bildpunkten, (0,0) oben links
+	ivec2 q = ivec2(floor(p));
+	if (q.x < 0 || q.x > 4 || q.y < 0 || q.y > 4) {
+		return 0.0;
+	}
+	return float((ZEICHEN[nr & 7] >> (24 - q.y * 5 - q.x)) & 1);
+}
+float zufall(float x) {
+	return fract(sin(x * 91.17) * 43758.5453);
+}
+
+void vertex() {
+	ort = VERTEX;
+	welt = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float h = ort.y + hoehe * 0.5;
+	float oben = wuchs * hoehe;
+	if (h > oben) {
+		discard;
+	}
+	float w = atan(ort.z, ort.x) / 6.2831853 + 0.5;
+	float px = 0.06;
+	float umfang = 6.2831853 * radius;
+	float spalten = max(8.0, floor(umfang / px));
+	float sp = floor(w * spalten);
+	float hp = floor(h / px) * px;
+	float korn = fract(sin(dot(vec2(floor(sp / 2.0), floor(h / (px * 2.0))), vec2(12.9898, 78.233))) * 43758.5453);
+	if (korn < weg * 1.6 - h / hoehe * 0.6) {
+		discard;
+	}
+	float hell = 0.0;
+	float a = deckung;
+	// senkrechte Lichtfäden
+	float faden = step(0.7, zufall(sp)) * step(fract(hp * 0.22 - lauf * (0.8 + zufall(sp + 3.0))), 0.4);
+	hell = max(hell, faden * 0.35);
+	a = max(a, faden * (deckung + 0.2));
+	if (muster > 0.5) {
+		// zwei Lichtbänder wendeln sich hinauf
+		float b1 = step(fract(hp * 0.3 - lauf * 1.5 + w), 0.1);
+		float b2 = step(fract(hp * 0.3 - lauf * 1.5 + w + 0.5), 0.035);
+		hell = max(hell, max(b1 * 0.8, b2 * 0.6));
+		a = max(a, max(b1 * 0.85, b2 * 0.8));
+		// kleine Glyphen ziehen hinauf
+		float n = max(4.0, floor(umfang / 0.7));
+		float gi = floor(w * n);
+		float takt = 1.2;
+		float hh = h - lauf * 2.2 - zufall(gi + 1.0) * takt;
+		float zeile = floor(hh / takt);
+		vec2 g = vec2((fract(w * n) - 0.5) * umfang / n, (0.5 - fract(hh / takt)) * takt) / px + 2.5;
+		float z = glyphe(int(mod(zeile * 3.0 + gi * 5.0, 8.0)), g) * step(0.35, zufall(gi + zeile * 7.0));
+		hell = max(hell, z);
+		a = max(a, z * 0.95);
+	}
+	// Kopf beim Wachsen, Fuß
+	float kopf = step(oben - h, 0.4) * step(wuchs, 0.995);
+	float fuss = step(h, 0.14);
+	hell = max(hell, max(kopf, fuss * 0.6));
+	a = max(a, max(kopf, fuss * 0.8) * 0.9);
+	// nah dran und drinnen nur ein Farbschleier: Bänder und Glyphen nähmen die Sicht
+	float fern = smoothstep(0.9, 3.0, length(welt - CAMERA_POSITION_WORLD));
+	hell *= fern;
+	a = mix(deckung * 0.5, a, fern);
+	a *= 1.0 - smoothstep(0.55, 1.0, h / hoehe);
+	ALBEDO = mix(farbe.rgb, mix(farbe.rgb, vec3(1.0), 0.85), clamp(hell + puls * 0.45, 0.0, 1.0));
+	ALPHA = clamp(a * (1.0 + 0.5 * puls), 0.0, 1.0);
+}
+"
+
+[resource]
+render_priority = 1
+shader = SubResource("Shader_ijwu7")
+shader_parameter/farbe = Color(1, 0.81960785, 0.4, 1)
+shader_parameter/radius = 0.8250000000000001
+shader_parameter/hoehe = 14.0
+shader_parameter/deckung = 0.34
+shader_parameter/muster = 1.0
+shader_parameter/wuchs = 0.0
+shader_parameter/lauf = 0.0
+shader_parameter/puls = 0.0
+shader_parameter/weg = 0.0
