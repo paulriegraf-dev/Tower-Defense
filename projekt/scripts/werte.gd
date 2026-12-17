@@ -3241,7 +3241,7 @@ const EGO_SPRUNG_PUFFER := 0.12         # s: so früh vor der Landung gedrückt,
 const EGO_ZIEL_REIBUNG := 0.7           # Mausempfindlichkeit, solange das Fadenkreuz auf einem Gegner liegt (nur Maus)
 const EGO_ZIEL_REIBUNG_RAND := 1.4      # … Trefferradius dafür etwas größer
 const EGO_ALTE_WEGE_MAX := 2           # Ego/Schulter: so viele alte Gegnerwege bleiben gepunktet (jede Wegänderung, z. B. der
-                                        # Kampfplatz der Bossarena, legte sonst einen dazu – der Boden zeichnete sich immer teurer)
+										# Kampfplatz der Bossarena, legte sonst einen dazu – der Boden zeichnete sich immer teurer)
 const SCHULTER_TRAEGHEIT := 12.0        # 1/s: so schnell holt die Schulterkamera die Figur ein (Zeitkonstante 0,08 s)
 const SCHULTER_ROLLE_KIPP := 0.0        # Schulter: Anteil des Kamera-Kippens bei der Rolle (Ego: 1)
 ## Helden lebendig: jeder Teil einzeln abschaltbar.
@@ -3252,11 +3252,11 @@ const HL_ZAUBERPOSEN := true   # Paul: Körperpose je Zauber (Schulter) bzw. Kof
 const HL_STAUCH := 0.08
 ## Spielgefühl Ego/Schulter, zweite Runde (ego_gefuehl.gd): jeder Teil einzeln abschaltbar.
 const GEFUEHL_SPRUNG_KURZ := 1.0     # Leertaste im Steigen losgelassen: Steiggeschwindigkeit × dieser Wert (1 = aus;
-                                     # aus, weil ein kurz getippter Sprung sonst nicht mehr auf die Wallkrone reicht)
+									 # aus, weil ein kurz getippter Sprung sonst nicht mehr auf die Wallkrone reicht)
 const GEFUEHL_KREUZ := true          # Fadenkreuz öffnet sich beim Laufen, Springen und nach dem Schuss
 const GEFUEHL_ZOOM := 4.0            # Schulter: Grad engeres Sichtfeld beim Zielen (0 = aus)
 const GEFUEHL_STOP_JE_SEK := 0.0     # höchstens so viele Sekunden Treffer-Stopp je Sekunde (0 = unbegrenzt; aus: bei
-                                     # vielen Kills läuft die Szene sonst ohne Stopps durch, Bossarena über 33 ms)
+									 # vielen Kills läuft die Szene sonst ohne Stopps durch, Bossarena über 33 ms)
 const HL_NEIGUNG := 4.0
 const TUMBLE_PROFIL := 1.5              # Rolle: Tempo am Anfang (× Mittel), am Ende 2 − 1,5 = 0,5
 const BRAKK_BODEN_SCHADEN := 1.5       # Gegner machen gegen Truppen am Boden so viel mehr Schaden (Stellungen, Bauten, Brakk: normal)
