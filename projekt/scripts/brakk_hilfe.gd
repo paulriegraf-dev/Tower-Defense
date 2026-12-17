@@ -110,7 +110,7 @@ func _einsatz() -> void:
 ## Nur im Übungsgelände: was es hier gibt.
 static func uebung_kapitel() -> Dictionary:
 	return {"name": Sprache.t("Übungsgelände"), "titel": Sprache.t("HANGAR"), "tasten": [],
-		"text": Sprache.t("Parkour: zwei Mauern und eine Kistenreihe – Lichttreppe, Brücke, Sprung von Krone zu Krone.\n\nParkour mit Start- und Zielfeld: die Bestzeit bleibt.\n\nSchießstand: Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Leuchtfelder vor der Theke starten 30 Sekunden Challenge (Leicht, Normal, Schwer): ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator, Geiseln kosten Punkte. Das rote Feld startet ein Gefecht am Stand – echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle.")}
+		"text": Sprache.t("Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und [F] drücken: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle.")}
 
 
 ## Das laufende Übungsgelände – sonst null (dann fehlen Schalter und „Einsatz starten“).

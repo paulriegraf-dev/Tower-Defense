@@ -1,7 +1,7 @@
 # Stilblatt – Neue Grafik (2D und HD-2D)
 
 Gilt für alle Bilder in `assets/neu/` und für jede Generierung (PixelLab, 30.11. ff.). Aussehen regelt dieses Blatt,
-Verhalten die `LIESMICH.md`. Vor jeder Grafikarbeit lesen. Grafikliste 30.11.: LIESMICH → Brakk-Mode.
+Verhalten die `LIESMICH.md`. Vor jeder Grafikarbeit lesen. Grafikliste 30.11.: `doku/brakk-mode.md`.
 Stand 27.11.2026. Grundlage: Farbzählung über die 518 Bilder in `assets/neu/` (26.867 Farben, keine gemeinsame
 Palette, Outline je Kategorie verschieden, Truppen und Gegner fast gleich hell).
 

@@ -2095,18 +2095,21 @@ func _pause_zeige(eintraege: Array) -> void:
 		k.queue_free()
 	_pause_knoepfe.clear()
 	var y := 37.0
+	# lange Listen (Ego/Schulter mit allen Schaltern) rücken enger, damit die Tafel in 360 Bildpunkte Höhe passt
+	var takt := minf(PAUSE_ZEILE + 3.0, floorf((HOEHE - 46.0) / maxf(1.0, eintraege.size())))
+	var zh := minf(PAUSE_ZEILE, takt - 1.0)
 	for e: Array in eintraege:
 		var teile := str(e[0]).split(": ", true, 1)
 		if e.size() >= 3:
 			# Regler (16.11.): [Text, lauter, leiser] – Name links, rechts − Wert +
-			_pause_knopf(teile[0], teile[1], "regler", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, PAUSE_ZEILE), null)
+			_pause_knopf(teile[0], teile[1], "regler", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, zh), null)
 			_pause_knopf("−", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 73.0, y + 1.0), Vector2(18, 18), e[2])
 			_pause_knopf("+", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 18.0, y + 1.0), Vector2(18, 18), e[1])
 		else:
-			var k := _pause_knopf(teile[0], teile[1] if teile.size() > 1 else "", "zeile", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, PAUSE_ZEILE), e[1])
+			var k := _pause_knopf(teile[0], teile[1] if teile.size() > 1 else "", "zeile", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, zh), e[1])
 			k.warnt = str(e[0]).begins_with("Sicher?")
 			k.t = float(vorher.get(k.position, 0.0))
-		y += PAUSE_ZEILE + 3.0
+		y += takt
 	_pause_tafel.size = Vector2(PAUSE_BREITE + 2.0 * PAUSE_RAND, y + 9.0)
 	_pause_tafel.position = ((Vector2(BREITE, HOEHE) - _pause_tafel.size) / 2.0).round()
 	_pause_tafel.queue_redraw()
@@ -2370,6 +2373,13 @@ func _einstellungsseite() -> void:
 			zeilen.insert(vor2 + 1, ["Zielhilfe (Maus): %s" % (tr("an") if bool(Profil.einstellung(EgoGefuehl.REIBUNG, true)) else tr("aus")), func():
 				Profil.setze_einstellung(EgoGefuehl.REIBUNG, not bool(Profil.einstellung(EgoGefuehl.REIBUNG, true)))
 				_einstellungsseite()])
+		if Werte.HL_EGO:   # Helden lebendig (ego_lebendig.gd): Kamerawackeln 100/50/0, Mausempfindlichkeit 25–300 %
+			zeilen.insert(zeilen.size() - 3, ["Kamerawackeln: %s" % _prozent(int(Profil.einstellung(EgoLebendig.WACKELN, 100))), func():
+				EgoLebendig.wackeln_weiter()
+				_einstellungsseite()])
+			if spiel.ego.touch == null:
+				zeilen.insert(zeilen.size() - 3, ["Mausempfindlichkeit: %s" % _prozent(int(Profil.einstellung(EgoLebendig.MAUS, 100))),
+					_maus.bind(25), _maus.bind(-25)])
 	_pause_zeige(zeilen)
 
 
@@ -2389,6 +2399,11 @@ func _loese_code() -> void:
 	_code_feld.release_focus()
 	if Profil.code_einloesen(_code_feld.text):
 		_code_feld.text = ""
+	_einstellungsseite()
+
+
+func _maus(d: int) -> void:
+	EgoLebendig.maus_aendern(d)
 	_einstellungsseite()
 
 

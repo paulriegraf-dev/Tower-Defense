@@ -4,6 +4,7 @@ extends SceneTree
 ## Theke und Bahnen in die Tiefe, Figuren klappen hoch, fahren seitlich, Treffer klappen um und zeigen Punkte,
 ## Challenge mit Zeitlimit je Figur, Punkte je Bahn, Rekord; Aufräumen ohne übrige Gegner.
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/schiessstandtest.gd [-- brakk schulter]   (eigenen APPDATA setzen)
+## Andere Helden (sonde7, irrtuermer, paul) wechselt der Test nach der Landung im Übungsgelände ein.
 
 var spiel: Node
 var tut: BrakkTutorial
@@ -13,6 +14,7 @@ var t0 := 0
 var merk := {}
 var fehler: Array[String] = []
 var geprueft := 0
+var held := "brakk"
 
 
 func _initialize() -> void:
@@ -21,9 +23,11 @@ func _initialize() -> void:
 	BrakkTutorial.direkt = true
 	Profil.setze_einstellung(BrakkTutorial.MERKER, "")
 	var args := OS.get_cmdline_user_args()   # optional: Held (brakk, sonde7, irrtuermer, paul) und „schulter“
-	Werte.setze_anfuehrer(args[0] if args.size() > 0 else "brakk")
+	held = args[0] if args.size() > 0 else "brakk"
+	Werte.setze_anfuehrer("brakk")   # das Übungsgelände beginnt mit Brakk; die anderen wechseln dort (wie im Hilfe-Fenster)
 	if args.has("schulter"):
-		Profil.setze_einstellung("perspektive_" + (args[0] if args.size() > 0 else "brakk"), "schulter")
+		for af: String in ["brakk", held]:
+			Profil.setze_einstellung("perspektive_" + af, "schulter")
 	if Werte.karte_name != "paulland" or not Werte.karte_gross:
 		Werte.karte_name = "paulland"
 		Werte.setze_karte(true)
@@ -61,9 +65,13 @@ func _process(_dt: float) -> bool:
 		return true
 	var ego: EgoModus = spiel.get("ego")
 	tut = spiel.get("tutorial") as BrakkTutorial
-	if ego == null or tut == null or ego.landet() or tut._ss == null or tut._hangar == null or tut._stand_schild == null:
+	if ego == null or tut == null or ego.landet() or tut._ss == null or tut._hangar == null or tut._ue == null:
 		return false
 	var ss := tut._ss
+	if ego.anfuehrer() != held:
+		ego.wechsle_anfuehrer(held)
+		warte = 30
+		return false
 	match schritt:
 		0:
 			_halle()
@@ -73,10 +81,11 @@ func _process(_dt: float) -> bool:
 				tiefen[int(l["nr"])] = true
 			pruefe(tiefen.size() == ss.bahnen.size(), "jede Bahn liegt in eigener Tiefe")
 			pruefe(ss._wurzel != null and ss._wurzel.get_child_count() >= 6, "Theke, Raster und Kugelfang gebaut (%d Teile)" % (ss._wurzel.get_child_count() if ss._wurzel != null else 0))
-			pruefe(tut._start_feld != Karte.KEINE and tut._start_feld == tut._brakk_zelle() + Vector2i(ss.richtung), "Challenge-Feld direkt vor Brakk, vor der Theke")
+			_bereiche()
 			merk["figuren"] = ss.uebrig()
 			weiter(int(BrakkSchiessstand.AUF_SEK * 60.0) + 5)
 		1:
+			pruefe(ego.ringwerk._am_terminal() and tut._ue.f_ziel().is_empty(), "Blick zur Basis: [F] gehört dem Lichtterminal, keinem Pult")
 			pruefe(ss.uebrig() >= 3, "frei: %d Figuren stehen" % ss.uebrig())
 			var auf := 0
 			var bewegt: Dictionary = {}
@@ -106,16 +115,28 @@ func _process(_dt: float) -> bool:
 			pruefe(str(z.get("phase", "")) == "faellt", "getroffen: die Figur klappt um")
 			pruefe(ss._schilder.size() > int(merk.get("schilder", 0)), "Punkte steigen über dem Ziel auf")
 			pruefe(tut._punkte == 0, "frei zählt keine Punkte")
-			# Challenge: aufs Feld
 			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
-			spiel.kommandant.position = spiel.karte.mitte(tut._start_feld)
-			tut._start_frei = true
-			weiter(2)
+			weiter(1)
 		4:
-			pruefe(tut._challenge > 0.0, "Leuchtfeld startet die Challenge")
+			# Challenge: am Pult [F] auf START, 3-2-1, dann 30 s
+			if not zielen(tut._ue.stand_pult, "start"):
+				return false
+			pruefe(not ego.ringwerk._am_terminal(), "Blick aufs Pult: das Lichtterminal nimmt [F] nicht")
+			var ft: String = tut._ue.f_text()
+			var gedrueckt: bool = tut.pult_f()
+			pruefe(ft == tut.tr("START") and gedrueckt and tut._zaehlen > 0.0 and tut._challenge <= 0.0,
+				"[F] auf START: erst 3-2-1 (%.1f s), noch keine Challenge (Taste „%s“, gedrückt %s, Phase %s)" % [tut._zaehlen, ft, str(gedrueckt), str(spiel.phase)])
+			merk["zaehlen"] = 0
+			weiter(1)
+		5:
+			if tut._zaehlen > 0.0:
+				merk["zaehlen"] = int(merk["zaehlen"]) + 1
+				return false
+			pruefe(tut._challenge > 0.0 and absf(float(merk["zaehlen"]) / 60.0 - BrakkTutorial.ZAEHLEN_SEK) < 0.2,
+				"nach %.1f s Countdown läuft die Challenge" % (float(merk["zaehlen"]) / 60.0))
 			spiel.kommandant.position = spiel.karte.mitte(tut._brakk_zelle() - Vector2i(ss.richtung))
 			weiter(int(60.0 * 1.5))
-		5:
+		6:
 			pruefe(ss.uebrig() >= 1 and ss.uebrig() <= BrakkSchiessstand.GLEICHZEITIG, "Challenge: %d Figuren (höchstens %d)" % [ss.uebrig(), BrakkSchiessstand.GLEICHZEITIG])
 			var ziel: Dictionary = {}
 			for z: Dictionary in ss.ziele:
@@ -128,7 +149,7 @@ func _process(_dt: float) -> bool:
 				merk["wert"] = wert
 				spiel.gegner_entfernt(ziel["g"] as Gegner)
 			weiter(1)
-		6:
+		7:
 			pruefe(tut._punkte - int(merk.get("vorher", 0)) == int(merk.get("wert", -1)), "Treffer zählt %d Punkte (Bahn, Schildträger doppelt, Flinke mit Bonus)" % int(merk.get("wert", -1)))
 			# ungetroffene Figuren klappen nach STEHT_SEK weg
 			var alt: Array = []
@@ -137,7 +158,7 @@ func _process(_dt: float) -> bool:
 					alt.append(z)
 			merk["alt"] = alt
 			weiter(int(60.0 * (BrakkSchiessstand.STEHT_SEK + 0.3)))
-		7:
+		8:
 			var weg := true
 			for z: Dictionary in merk.get("alt", []):
 				weg = weg and str(z["phase"]) == "faellt" or not ss.ziele.has(z)
@@ -145,28 +166,41 @@ func _process(_dt: float) -> bool:
 			tut._challenge = 0.001
 			merk["punkte"] = tut._punkte
 			weiter(2)
-		8:
-			pruefe(tut._challenge <= 0.0 and int(Profil.einstellung(BrakkTutorial.REKORD, 0)) == int(merk["punkte"]), "Challenge vorbei, Rekord %d" % int(merk["punkte"]))
-			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
-			# Schwierigkeit: drei Startfelder, Schwer schneller, mit Flinken und Geiseln
-			var stufen: Array = tut._stufen_felder.values()
-			pruefe(stufen.has("leicht") and stufen.has("normal") and stufen.has("schwer"), "drei Startfelder: %s" % str(stufen))
+		9:
+			var pult: BrakkPult = tut._ue.stand_pult
+			if not merk.has("tafel"):
+				merk["tafel"] = true
+				pruefe(tut._challenge <= 0.0 and int(Profil.einstellung(BrakkTutorial.REKORD, 0)) == int(merk["punkte"]), "Challenge vorbei, Rekord %d" % int(merk["punkte"]))
+				pruefe(pult.tafel.visible and pult.text_von("start") == tut.tr("NOCHMAL"), "Ergebnistafel am Pult, Taste „Nochmal“")
+				Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
+				# Schwierigkeit: drei Stufentasten, Schwer schneller, mit Flinken und Geiseln
+				var ids: Array = []
+				for t: Dictionary in pult.tasten:
+					ids.append(str(t["id"]))
+				pruefe(ids == ["leicht", "normal", "schwer", "start"], "Pult: drei Stufen und Start (%s)" % str(ids))
+			if not merk.has("schwer"):
+				if not zielen(pult, "schwer"):
+					return false
+				pruefe(tut.pult_f() and tut._stufe == "schwer" and tut._challenge <= 0.0 and tut._zaehlen <= 0.0, "[F] auf Schwer wählt nur die Stufe")
+				tut._ue.weiter(0.0)
+				pruefe(pult.gewaehlt == "schwer" and pult.info.text.contains(tut.tr(BrakkTutorial.STUFEN_SATZ["schwer"])), "gewählte Stufe leuchtet, Rekord und Satz daneben")
+				merk["schwer"] = true
+			if not zielen(pult, "start"):
+				return false
+			tut.pult_f()
+			tut._hangar_weiter(BrakkTutorial.ZAEHLEN_SEK + 0.1)
 			var b := ss.bahnen[0] as Dictionary
 			pruefe(ss.wert_von({"bahn": 0, "typ": "geisel"}) < 0 and ss.wert_von({"bahn": 0, "typ": "flink"}) > ss.wert_von({"bahn": 0, "typ": "hund"}),
 				"Geisel kostet, Flinke bringen Bonus (Bahn %d)" % int(b["nr"]))
-			for z: Vector2i in tut._stufen_felder:
-				if tut._stufen_felder[z] == "schwer":
-					spiel.kommandant.position = spiel.karte.mitte(z)
-			tut._start_frei = true
 			merk["typen"] = {}
 			merk["max"] = 0
 			merk["bilder"] = 0
 			weiter(2)
-		9:
-			pruefe(tut._challenge > 0.0 and tut._stufe == "schwer" and ss.stufe == "schwer", "Schwer-Feld startet die schwere Challenge")
+		10:
+			pruefe(tut._challenge > 0.0 and tut._stufe == "schwer" and ss.stufe == "schwer", "Start am Pult: die schwere Challenge läuft")
 			spiel.kommandant.position = spiel.karte.mitte(tut._brakk_zelle() - Vector2i(ss.richtung) * 2)
 			weiter(1)
-		10:
+		11:
 			for z: Dictionary in ss.ziele:
 				(merk["typen"] as Dictionary)[str(z["typ"])] = true
 			merk["max"] = maxi(int(merk["max"]), ss.uebrig())
@@ -178,11 +212,15 @@ func _process(_dt: float) -> bool:
 			pruefe(typen.has("flink") and typen.has("geisel"), "Schwer: Flinke und Geiseln kommen (%s)" % str(typen.keys()))
 			for z: Dictionary in ss.ziele:
 				if str(z["typ"]) == "geisel" and ss._lebt(z):
+					var schrift := false
+					for c: Node in (z["pivot"] as Node3D).get_children():
+						schrift = schrift or (c is Label3D and (c as Label3D).text == tut.tr("NICHT SCHIESSEN"))
+					pruefe(schrift, "Geisel als Verbündeter markiert („Nicht schießen“)")
 					merk["vorher"] = tut._punkte
 					spiel.gegner_entfernt(z["g"] as Gegner)
 					break
 			weiter(1)
-		11:
+		12:
 			if merk.has("vorher"):
 				pruefe(tut._punkte == maxi(0, int(merk["vorher"]) - BrakkSchiessstand.GEISEL_STRAFE), "Geisel getroffen: −%d" % BrakkSchiessstand.GEISEL_STRAFE)
 			tut._challenge = 0.0
@@ -209,36 +247,54 @@ func _process(_dt: float) -> bool:
 				merk["parkour"] = 1
 			tut._scheiben_weg()
 			weiter(2)
-		12:
+		13:
 			var ue: BrakkUebung = tut._ue
 			if merk.has("parkour"):
 				spiel.kommandant.position = spiel.karte.mitte(ue.start + Vector2i(-1, 0))
 			weiter(30)
-		13:
-			var ue: BrakkUebung = tut._ue
-			if merk.has("parkour"):
-				pruefe(ue.lauf > 0.3, "Parkour läuft (%.2f s)" % ue.lauf)
-				Profil.setze_einstellung(BrakkUebung.BESTZEIT, 0.0)
-				spiel.kommandant.position = spiel.karte.mitte(ue.ziel)
-			weiter(2)
 		14:
 			var ue: BrakkUebung = tut._ue
 			if merk.has("parkour"):
-				pruefe(ue.lauf < 0.0 and float(Profil.einstellung(BrakkUebung.BESTZEIT, 0.0)) > 0.3, "Parkour: Ziel stoppt, Bestzeit %.2f s" % float(Profil.einstellung(BrakkUebung.BESTZEIT, 0.0)))
-				Profil.setze_einstellung(BrakkUebung.BESTZEIT, 0.0)
-			pruefe(ue.gefecht_feld != Karte.KEINE, "Gefechtsfeld da")
-			if ue.gefecht_feld != Karte.KEINE:
-				spiel.kommandant.position = spiel.karte.mitte(ue.gefecht_feld - Vector2i(ss.richtung))
-				merk["gefecht"] = true
+				pruefe(ue.lauf > 0.3 and ue._bogen_parkour.text == tut.tr("LOS!"), "Parkour läuft (%.2f s), Startbogen zeigt „Los!“" % ue.lauf)
+				spiel.kommandant.position = spiel.karte.mitte(ue.start + Vector2i(1, 0))   # umgedreht
 			weiter(2)
 		15:
-			if merk.has("gefecht"):
-				spiel.kommandant.position = spiel.karte.mitte(tut._ue.gefecht_feld)
-			weiter(120)
+			var ue: BrakkUebung = tut._ue
+			if merk.has("parkour"):
+				pruefe(ue.lauf < 0.0 and ue._bogen_parkour.text == tut.tr("PARKOUR"), "umdrehen bricht den Lauf ab")
+				spiel.kommandant.position = spiel.karte.mitte(ue.start)
+			weiter(2)
 		16:
 			var ue: BrakkUebung = tut._ue
-			if merk.has("gefecht"):
-				pruefe(ue.gefecht and spiel.phase != 0, "Gefecht am Stand startet eine Welle")
+			if merk.has("parkour"):
+				spiel.kommandant.position = spiel.karte.mitte(ue.start + Vector2i(-1, 0))
+			weiter(20)
+		17:
+			var ue: BrakkUebung = tut._ue
+			if merk.has("parkour"):
+				pruefe(ue.lauf > 0.1, "am Start neu begonnen (%.2f s)" % ue.lauf)
+				Profil.setze_einstellung(BrakkUebung.BESTZEIT, 0.0)
+				spiel.kommandant.position = spiel.karte.mitte(ue.ziel)
+			weiter(2)
+		18:
+			var ue: BrakkUebung = tut._ue
+			if not merk.has("gefecht"):
+				if merk.has("parkour"):
+					pruefe(ue.lauf < 0.0 and float(Profil.einstellung(BrakkUebung.BESTZEIT, 0.0)) > 0.1, "Parkour: Ziel stoppt, Bestzeit %.2f s" % float(Profil.einstellung(BrakkUebung.BESTZEIT, 0.0)))
+					ue.weiter(0.0)
+					pruefe(ue._ziel_schild.text.contains(tut.tr("Bestzeit %.2f s") % float(Profil.einstellung(BrakkUebung.BESTZEIT, 0.0))), "Ziel zeigt Zeit und Bestzeit")
+					Profil.setze_einstellung(BrakkUebung.BESTZEIT, 0.0)
+				pruefe(ue.gefecht_pult != null, "Gefechtspult da")
+				merk["gefecht"] = ue.gefecht_pult != null
+			if merk["gefecht"]:
+				if not zielen(ue.gefecht_pult, "gefecht"):
+					return false
+				pruefe(tut.pult_f(), "[F] am Gefechtspult")
+			weiter(120)
+		19:
+			var ue: BrakkUebung = tut._ue
+			if merk["gefecht"]:
+				pruefe(ue.gefecht and spiel.phase != 0, "Gefecht am Pult startet eine Welle")
 				var opfer: Gegner = null
 				for g: Gegner in spiel.gegner:
 					if ue._beobachtet.has(g):
@@ -250,21 +306,68 @@ func _process(_dt: float) -> bool:
 					ue._beobachtet[opfer][0] = 0.0
 					spiel.gegner_entfernt(opfer)
 			weiter(2)
-		17:
+		20:
 			var ue: BrakkUebung = tut._ue
-			if merk.has("gefecht"):
+			if merk["gefecht"]:
 				pruefe(ue.gefecht_punkte > 0, "Abschuss im Gefecht zählt (%d)" % ue.gefecht_punkte)
 				for g: Gegner in spiel.gegner.duplicate():
 					spiel.gegner_entfernt(g)
 				Profil.setze_einstellung(BrakkUebung.GEFECHT_REKORD, 0)
 			weiter(2)
-		18:
+		21:
 			var rest := 0
 			for z: Dictionary in ss.ziele:
 				rest += 1 if ss._lebt(z) else 0
 			pruefe(rest == 0 and not is_instance_valid(ss._wurzel) or ss._wurzel.is_queued_for_deletion(), "Aufräumen: keine Ziele, Stand weg")
 			ende()
 	return false
+
+
+## Brakk vor das Pult stellen und die Taste anschauen; true, sobald die Kamera gefolgt ist und [F] diese Taste träfe.
+func zielen(p: BrakkPult, id: String) -> bool:
+	var ego: EgoModus = spiel.get("ego")
+	var n := int(merk.get("zielen", 0)) + 1
+	merk["zielen"] = n
+	var i := 0
+	for j in p.tasten.size():
+		if str(p.tasten[j]["id"]) == id:
+			i = j
+	var vor := p.to_global(Vector3(0, 0, 1.1))
+	spiel.kommandant.position = spiel.karte.position + Vector2(vor.x, vor.z) * float(Werte.ZELLE)
+	var kam: Camera3D = spiel.hd.get("kamera")
+	var zu := p.ort_von(i) - kam.global_position
+	ego.gier = atan2(-zu.x, -zu.z)
+	ego.nick = atan2(zu.y, Vector2(zu.x, zu.z).length())
+	var z := tut._ue.f_ziel()
+	if n < 4 or (n < 90 and (z.is_empty() or z[0] != p or str(z[1]) != id or tut._ue.f_text() != p.text_von(id))):
+		return false   # die Kamera mancher Helden folgt weich; die Anzeige (f_text) folgt ein Bild später
+	merk.erase("zielen")
+	return true
+
+
+## Bereiche: Lücken zwischen Schießstand, Parkour und Gefecht, Torbögen vom Start aus im Bild, Pulte gebaut;
+## danach der Blick zur Basis (für die Prüfung „[F] gehört dem Lichtterminal“ im nächsten Schritt).
+func _bereiche() -> void:
+	var ego: EgoModus = spiel.get("ego")
+	var plan := tut._plan
+	var ue := tut._ue
+	for paar: Array in [["stand", "parkour"], ["stand", "gefecht"], ["parkour", "gefecht"]]:
+		var l := plan.luecke(paar[0], paar[1])
+		# das Gefecht sucht sich eine Ecke; ist keine mit voller Lücke frei, reichen dort 2 Felder
+		var soll := BrakkUebungsplan.LUECKE - (1 if paar[1] == "gefecht" else 0)
+		pruefe(l >= soll, "Lücke %s–%s: %d freie Felder" % [paar[0], paar[1], l])
+	var kam: Camera3D = spiel.hd.get("kamera")
+	for n: String in ["stand", "parkour"]:
+		var schild: Label3D = ue.boegen[n][1] if ue.boegen.has(n) else null
+		if plan.alles_im_blick:
+			pruefe(schild != null and kam.is_position_in_frustum(schild.global_position), "Torbogen %s vom Start aus im Bild" % n)
+		else:
+			print("HINWEIS Torbogen %s: auf dieser Karte geht die volle Lücke vor, der Bogen liegt nicht im Startblick" % n)
+	pruefe(ue.boegen.has("gefecht") and ue.stand_pult != null and ue.gefecht_pult != null, "Gefecht mit Torbogen, beide Pulte gebaut")
+	var m: Vector2 = (spiel.karte.mitte(spiel.karte.basis) - spiel.karte.position) / float(Werte.ZELLE)
+	var zu := Vector3(m.x, 0, m.y) - kam.global_position
+	ego.gier = atan2(-zu.x, -zu.z)
+	ego.nick = -0.05
 
 
 func _halle() -> void:

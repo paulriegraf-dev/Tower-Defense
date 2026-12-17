@@ -1013,7 +1013,8 @@ func _vorschau_schritt(ego_sicht: bool) -> void:
 			if ego_sicht:
 				var gr := ego._bild.get_viewport_rect().size
 				pruefe(kit.zauber.walzen_anker(gr).y < gr.y * 0.35, "Ego: Walzen oben mittig")
-				pruefe(kit.haende.koffer_auf() > 0.5, "Ego: Koffer hebt sich ins Bild")
+				var oben := kit.zauber._cast < PaulHaende.KOFFER_OBEN_SEK - PaulHaende.HEBEN or not Werte.HL_ZAUBERPOSEN   # Zauberposen: nach 0,4 s wieder unten
+				pruefe(kit.haende.koffer_auf() > 0.5 if oben else kit.haende.koffer_auf() < 0.5, "Ego: Koffer hebt sich ins Bild, höchstens 0,4 s (%.2f bei %.2f s)" % [kit.haende.koffer_auf(), kit.zauber._cast])
 			_teil(4)
 		4:
 			if kit.zauber.regen.size() > int(merk["regen"]):

@@ -236,6 +236,12 @@ var _spar_bilder := 0
 func _sparen_pruefen(echt: float) -> void:
 	if sparen_takt or not OS.has_feature("web") or get_viewport().disable_3d or echt > 0.25:
 		return   # Menü davor oder ein einzelner Hänger (Tab im Hintergrund, Laden) zählt nicht
+	if Ladebild._aktiv != null or ShaderHalter.laeuft() or (EinstiegBereit.gestartet() and not EinstiegBereit.bereit()):
+		# Ladebild, Vorwärmen und Trockenlauf sind absichtlich langsam. Zählten sie, schaltete das Sparen das Glühen ab – die
+		# vorgewärmten Shader-Varianten (mit Glühen) passten dann nicht mehr, alles würde im Spiel neu übersetzt.
+		_spar_sek = 0.0
+		_spar_bilder = 0
+		return
 	if _web_gross() and not sparen:
 		sparen = true   # Fenster erst nachträglich groß (Vollbild)
 		_sparen_an()
@@ -256,6 +262,8 @@ func _sparen_pruefen(echt: float) -> void:
 
 func _sparen_an() -> void:
 	_umgebung.glow_enabled = false
+	# ohne Glühen braucht jeder Shader eine andere Variante: einmal gebündelt vorwärmen statt bei jedem ersten Einsatz
+	ShaderHalter.vorwaermen.call_deferred(self, kamera, BrakkFx.alle_sheets())
 	if is_instance_valid(_vignette_ebene):
 		_vignette_ebene.queue_free()
 	_vignette()
@@ -652,6 +660,12 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	var neigung := float(traeger.get_meta("neigung", 0.0)) if ego != null and traeger is Einheit and s == (traeger as Einheit)._sprite else 0.0
 	if neigung != 0.0:
 		billboard = BaseMaterial3D.BILLBOARD_DISABLED   # Boss-Präsenz 1d: vorgebeugt (zur Kamera gedreht, um den Fußpunkt geneigt)
+	var fest: Variant = traeger.get_meta("bild_fest") if ego != null and traeger.has_meta("bild_fest") else null   # Übungshalle: Bild steht fest zur Halle
+	if fest != null:
+		billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		var dreh := Basis(Vector3.UP, float(fest)) * Basis.from_scale(stauch)
+		if b.basis != dreh:
+			b.basis = dreh
 	if b.billboard != billboard:
 		b.billboard = billboard
 	if neigung != 0.0:
@@ -860,8 +874,7 @@ func _umriss_material(tex: Texture2D, farbe: Color, immer: bool = false, breite_
 		# fest `breite` Bildschirmpunkte breit (bei 1080 Zeilen) statt eines Bildpunkts des Blatts – wächst nicht mit dem Billboard.
 		# `frei` = 1: die Lage des Sprite3D bleibt stehen (vorgebeugter Boss), sonst zur Kamera gedreht.
 		if _umriss_shader_immer == null:
-			_umriss_shader_immer = Shader.new()
-			_umriss_shader_immer.code = """shader_type spatial;
+			_umriss_shader_immer = ShaderHalter.shader("""shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 uniform sampler2D bild : filter_nearest, source_color;
 uniform vec4 farbe : source_color;
@@ -888,7 +901,7 @@ void fragment() {
 	ALBEDO = farbe.rgb;
 	ALPHA = 0.95 * farbe.a;
 }
-"""
+""")
 		var mi := ShaderMaterial.new()
 		mi.shader = _umriss_shader_immer
 		mi.set_shader_parameter("bild", tex)
@@ -899,8 +912,7 @@ void fragment() {
 		_umriss_mat[schluessel] = mi
 		return mi
 	if _umriss_shader == null:
-		_umriss_shader = Shader.new()
-		_umriss_shader.code = """shader_type spatial;
+		_umriss_shader = ShaderHalter.shader("""shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, depth_test_inverted, blend_mix;
 uniform sampler2D bild : filter_nearest, source_color;
 uniform vec4 farbe : source_color;
@@ -924,7 +936,7 @@ void fragment() {
 	ALBEDO = farbe.rgb;
 	ALPHA = rand > 0.5 ? 0.9 : farbe.a;
 }
-"""
+""")
 	var m := ShaderMaterial.new()
 	m.shader = _umriss_shader
 	m.set_shader_parameter("bild", tex)
@@ -1039,6 +1051,8 @@ func _bauten_bilder() -> void:
 			b.pixel_size = 1.7 / Werte.ZELLE
 			b.offset = Vector2(-57, -(128 - 111))
 			b.position = _welt_3d(m + Vector2(0, 26), 0.002)
+			# Übungshalle: aufrecht, nur um die Hochachse zur Kamera gedreht (kippt nicht in Wand und Boden)
+			b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y if ego != null and karte.has_meta("basis_aufrecht") else BaseMaterial3D.BILLBOARD_ENABLED
 		else:
 			b.texture = karte.neu_bild("gebaeude/checkpoint_feind.png" if extra[z] == "cp_feind" else "gebaeude/checkpoint.png")
 			b.region_rect = Rect2(0, 0, 48, 48)
@@ -1921,8 +1935,7 @@ func _schilde_weiter() -> void:
 	while _schild_waende.size() > liste.size():
 		(_schild_waende.pop_back() as Node).queue_free()
 	if _schild_shader == null:
-		_schild_shader = Shader.new()
-		_schild_shader.code = """
+		_schild_shader = ShaderHalter.shader("""
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform float laenge = 1.0;
@@ -1941,7 +1954,7 @@ void fragment() {
 	ALBEDO = farbe;
 	ALPHA = clamp(a, 0.0, 0.85);
 }
-"""
+""")
 	for i in liste.size():
 		var e: Array = liste[i]
 		if i >= _schild_waende.size():
@@ -2034,8 +2047,7 @@ func _klon_weiter() -> void:
 	cm.cap_bottom = false
 	cm.radial_segments = 24
 	feld.mesh = cm
-	var sh := Shader.new()
-	sh.code = """
+	var sh := ShaderHalter.shader("""
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec3 farbe = vec3(0.78, 0.5, 1.0);
@@ -2052,7 +2064,7 @@ void fragment() {
 	ALBEDO = mix(farbe, vec3(1.0, 0.92, 1.0), band * 0.7 + streifen * fade * 0.35);
 	ALPHA = clamp(a, 0.0, 0.9);
 }
-"""
+""")
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.set_shader_parameter("hoehe", KLON_HOEHE)
@@ -2101,8 +2113,7 @@ func _vignette() -> void:
 	var flaeche := ColorRect.new()
 	flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	flaeche.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # ganze sichtbare Fläche (aspect expand)
-	var sh := Shader.new()
-	sh.code = """
+	var code := """
 shader_type canvas_item;
 uniform sampler2D bild : hint_screen_texture, filter_linear;
 void fragment() {
@@ -2132,7 +2143,7 @@ void fragment() {
 		# Leistung am Handy/Tablet – ohne Tilt-Shift und Farbstimmung. Die liest jedes Bild das ganze Bild zurück und
 		# zeichnet es weich (am PC ~0,3 ms GPU bei 1080p, am Handy bei voller Pixeldichte ein Vielfaches). Die Ränder werden
 		# weiter abgedunkelt – als einfache Überblendung, das ergibt dieselbe Mischung wie mix() oben.
-		sh.code = """
+		code = """
 shader_type canvas_item;
 void fragment() {
 	vec2 p = UV - vec2(0.5, 0.52);
@@ -2141,6 +2152,7 @@ void fragment() {
 	COLOR = vec4(0.02, 0.05, 0.08, rand * rand * 0.62);
 }
 """
+	var sh := ShaderHalter.shader(code)
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	flaeche.material = mat

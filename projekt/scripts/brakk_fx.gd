@@ -396,8 +396,7 @@ func strahl(a: Vector3, b: Vector3, farbe: Color, breite: float = 0.045, dauer: 
 func seil() -> MeshInstance3D:
 	var q := _quad(null, Color.WHITE, Vector2(1, 1), false)
 	if _seil_shader == null:
-		_seil_shader = Shader.new()   # einmal je Sitzung – ein neuer Shader je Anker wurde im Browser jedes Mal neu übersetzt
-		_seil_shader.code = SEIL_CODE
+		_seil_shader = ShaderHalter.shader(SEIL_CODE)   # einmal je Sitzung – ein neuer Shader je Anker wurde im Browser jedes Mal neu übersetzt
 	var s := ShaderMaterial.new()
 	s.shader = _seil_shader
 	q.material_override = s
@@ -448,10 +447,8 @@ func licht(farbe: Color, alpha: float, energie: float, kasten: bool = true, flae
 	if not licht_an():
 		return m
 	if _kanten_shader == null:
-		_kanten_shader = Shader.new()
-		_kanten_shader.code = KANTEN_CODE
-		_flaechen_shader = Shader.new()
-		_flaechen_shader.code = FLAECHEN_CODE
+		_kanten_shader = ShaderHalter.shader(KANTEN_CODE)
+		_flaechen_shader = ShaderHalter.shader(FLAECHEN_CODE)
 	var s := ShaderMaterial.new()
 	s.shader = _flaechen_shader if flaeche else _kanten_shader
 	s.render_priority = 1 if flaeche else 0   # immer über dem Grundmaterial, egal aus welcher Richtung
@@ -643,8 +640,7 @@ func lupe(stark: float) -> void:
 		return
 	if _lupe == null:
 		if _lupe_shader == null:
-			_lupe_shader = Shader.new()
-			_lupe_shader.code = LUPE_CODE
+			_lupe_shader = ShaderHalter.shader(LUPE_CODE)
 		_lupe_ebene = CanvasLayer.new()
 		_lupe_ebene.layer = 1   # unter ego._ebene (2): das HUD bleibt farbig
 		ego.add_child(_lupe_ebene)

@@ -55,23 +55,31 @@ func _alte_dateien() -> void:
 	])
 	var l := Nemesis.meistgesuchte()
 	var pell := nach_name(l, "Pell")
-	pruefe(str(pell.get("beiname", "")) == "der Entschärfer" and Nemesis.titel_text(pell) == "Unbelehrbar", "Tat aus der Chronik: %s" % Nemesis.name_mit_titel(pell))
-	pruefe(Nemesis.name_mit_titel(pell) == "Hauptgefreiter Pell ‚der Entschärfer‘ · Unbelehrbar", "Anzeige mit Zusatztitel")
+	var pb := str(pell.get("beiname", ""))
+	pruefe(pb in Nemesis.SPITZNAMEN and Nemesis.titel_text(pell) == "Unbelehrbar", "Tat aus der Chronik, dazu ein Spitzname: %s" % Nemesis.name_mit_titel(pell))
+	pruefe(Nemesis.name_mit_titel(pell) == "Hauptgefreiter Pell ‚%s‘ · Unbelehrbar" % pb and Nemesis.anzeige_mit_titel(pell) == "Pell ‚%s‘ · Unbelehrbar" % pb,
+		"Anzeige mit Zusatztitel, im Spiel ohne Dienstgrad: %s" % Nemesis.anzeige_mit_titel(pell))
 	pruefe(str(pell.get("tat", "")) == "ladung", "die Tat wird ab jetzt gemerkt")
 	var vex := nach_name(l, "Vex")
 	pruefe(str(vex.get("beiname", "")) == "der Pünktliche", "Vom Appell: alter Beiname zurück (%s)" % str(vex.get("beiname", "")))
 	pruefe(Nemesis.hat_titel(vex, Nemesis.TITEL_BEZWINGER) and Nemesis.hat_titel(vex, Nemesis.TITEL_UNBELEHRBAR), "zwei Titel nebeneinander: %s" % Nemesis.titel_text(vex))
 	var zed := nach_name(l, "Zed")
-	pruefe(str(zed.get("beiname", "")) == "der Zähe" and Nemesis.titel_text(zed) == "Unbelehrbar", "Tat unbekannt: %s" % Nemesis.name_mit_titel(zed))
+	pruefe(str(zed.get("beiname", "")) in Nemesis.SPITZNAMEN and str(zed.get("beiname", "")) != pb and Nemesis.titel_text(zed) == "Unbelehrbar", "Tat unbekannt: %s" % Nemesis.name_mit_titel(zed))
 	var rho := nach_name(l, "Rho")
-	pruefe(str(rho.get("beiname", "")) == "Brakkbrecher" and Nemesis.titel_text(rho) == "Brakks Bezwinger", "Brakkbrecher bleibt Beiname, der alte Titel bleibt")
+	pruefe(str(rho.get("beiname", "")) in Nemesis.SPITZNAMEN and str(rho.get("tat", "")) == "letzter_treffer" and Nemesis.titel_text(rho) == "Brakks Bezwinger", "Brakkbrecher wird Tat „letzter Treffer“ mit Spitzname, der alte Titel bleibt")
 	var ivo := nach_name(l, "Ivo")
-	pruefe(Nemesis.titel_text(ivo) == "" and str(ivo.get("beiname", "")) == "der Rest", "ohne Titel bleibt alles")
+	pruefe(Nemesis.titel_text(ivo) == "" and str(ivo.get("beiname", "")) in Nemesis.SPITZNAMEN and str(ivo.get("tat", "")) == "rest", "ohne Titel: Tat „der Rest“ gemerkt, Spitzname dazu")
 	# zweimal laden ändert nichts mehr, und die Standardwerte werden nicht mitverändert
 	schreibe(l)
 	var l2 := Nemesis.meistgesuchte()
 	pruefe(Nemesis.name_mit_titel(nach_name(l2, "Pell")) == Nemesis.name_mit_titel(pell) and Nemesis.titel_text(nach_name(l2, "Vex")) == Nemesis.titel_text(vex), "erneut geladen: unverändert")
 	pruefe((Nemesis.FELDER["titel"] as Array).is_empty(), "Standardwert „titel“ bleibt leer")
+	Sprache.setze("en")   # gespeicherte Sätze: alter und neuer Beiname werden beide erkannt
+	var neu_en := Nemesis.satz("Gefreiter Morr ‚Turbo‘")
+	var alt_en := Nemesis.satz("Gefreiter Morr ‚der Entschärfer‘")
+	Sprache.setze("de")
+	pruefe(neu_en.contains("Morr") and neu_en.contains("Turbo") and not neu_en.contains("Gefreiter") and not alt_en.contains("Entschärfer") and not alt_en.contains("Gefreiter"),
+		"satz() auf Englisch: %s / %s" % [neu_en, alt_en])
 
 
 ## Punkt 5: Looks sind verschieden, bleiben über Laden und Speichern gleich und verändern wirklich das Blatt.

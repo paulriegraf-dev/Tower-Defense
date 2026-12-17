@@ -1580,7 +1580,7 @@ func male_waffen(g: Vector2, wpx: float) -> void:
 		return
 	var bild := ego._bild
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
-	var schwank := (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx
+	var schwank := (ego._sway + Vector2(0, 7.0 * ego._delle) + ego.lebendig.hand()) * wpx
 	if waffe == "":
 		# Hand: zwei Handschuhe mit Emitter – links der Farblaser, rechts das Energiebündel (Platzhalter aus Code)
 		var tex: Texture2D = _waffenbild("")

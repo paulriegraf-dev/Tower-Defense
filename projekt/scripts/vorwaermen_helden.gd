@@ -7,6 +7,7 @@ extends Node
 ##  - Schulter-Sicht: alle Streifen des Helden (im Übungsgelände aller Helden) – sonst lädt der erste Wechsel [F9]
 ##    oder Heldenwechsel einige MB Texturen auf einmal; danach welche Bilder einen Mündungsblitz zeigen.
 ##  - Paul: die Effektbilder der Zauber.
+##  - Befehl 24 im Browser: das Boss-Musikstück (Sample-Anmeldung).
 ##
 ## Bereit-Meldung für Ladebild und Beam (Einstieg in den Brakk-Modus): VorwaermenHelden.bereit() ist true, wenn das
 ## Shader-Vorwärmen (ShaderHalter) und dieser Pflichtteil fertig sind; fortschritt() gibt 0..1 über beides.
@@ -42,6 +43,8 @@ func _init(p_ego: Node) -> void:
 	for h: String in helden:
 		for pfad: String in HeldSchulter.streifen_pfade(h):
 			_aufgaben.append(_vorladen.bind(pfad))
+	if OS.has_feature("web") and p_ego.get("spiel") != null and p_ego.spiel.get("order24") != null:
+		_aufgaben.append(_boss_musik)
 	if Werte.anfuehrer == "paul":
 		var d := DirAccess.open(PaulZauber.FX)
 		if d != null:
@@ -58,6 +61,31 @@ func _vorladen(pfad: String) -> void:
 		var t := load(pfad) as Texture2D
 		if t != null:
 			_gehalten.append(t)
+
+
+## Browser: Godot dekodiert ein Stück beim ersten Abspielen ganz (Sample-Wiedergabe) – beim Boss-Musikstück ~300 ms mitten
+## im Auftritt des Herausforderers. Hier vorab anmelden; der Strom bleibt geladen, damit die Anmeldung gilt.
+var _musik: AudioStream = null
+
+func _boss_musik() -> void:
+	var e: Dictionary = Musik.STUECKE.get("boss", {})
+	if e.is_empty() or not ResourceLoader.exists(str(e["pfad"])):
+		return
+	_musik = load(str(e["pfad"]))
+	Musik._schleife(_musik as AudioStreamMP3, e)   # Schleife vor der Anmeldung setzen – das Sample übernimmt sie
+	if not AudioServer.is_stream_registered_as_sample(_musik):
+		AudioServer.register_stream_as_sample(_musik)
+
+
+## Die Ego-Sicht kann die Umgebung nach dem ersten Vorwärmen der HD-Ansicht noch ändern (Pauls Spielautomat bringt
+## ein Punktlicht mit – andere Shader-Varianten). Dann noch einmal vorwärmen, solange das Ladebild steht;
+## bei gleicher Umgebung tut ShaderHalter.vorwaermen nichts.
+func _ready() -> void:
+	var hd: Variant = ego.get("hd")
+	if hd is Node3D and (hd as Node).get("kamera") is Camera3D:
+		ShaderHalter.vorwaermen.call_deferred(hd, (hd as Node).get("kamera"), BrakkFx.alle_sheets())
+	if ego is EgoModus:
+		Trockenlauf.starten.call_deferred(ego as EgoModus)   # Fähigkeiten einmal bildlich hinter dem Ladebild
 
 
 func _process(_d: float) -> void:

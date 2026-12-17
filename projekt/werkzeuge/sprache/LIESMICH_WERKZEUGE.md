@@ -1,6 +1,6 @@
 # Sprachwerkzeuge – Anleitung
 
-Für alle Englisch-Blöcke und die Annahmeprüfung des Hauptchats. Regeln und Aufbau: `LIESMICH.md` → „Sprache“,
+Für alle Englisch-Blöcke und die Annahmeprüfung des Hauptchats. Regeln und Aufbau: `doku/sprache.md`,
 `sprache/FAHRPLAN.md` Abschnitt 6.
 
 ## Vorbereiten (PowerShell, im Projektordner bzw. Worktree)

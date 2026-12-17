@@ -170,6 +170,7 @@ var kulisse: BrakkKulisse   # Himmel und Panorama (scripts/brakk_kulisse.gd)
 var touch: EgoTouch = null
 var schulter: HeldSchulter = null   # Schulterperspektive ([F9], scripts/held_schulter.gd)
 var gefuehl := EgoGefuehl.new(self)   # Beschleunigen, Coyote-Zeit, Sprungpuffer, Zielreibung (ego_gefuehl.gd)
+var lebendig := EgoLebendig.new(self)   # Gesten, Atmen, Schritte, Eingabepuffer, Kamerawackeln (ego_lebendig.gd)
 var kit: EgoKit = null              # Kit eines anderen Anführers (Irrtürmer, Sonde 7); Brakk: null
 var _auto_ziel: Gegner = null
 var _auto_r := Vector3.ZERO
@@ -418,7 +419,7 @@ func _input(event: InputEvent) -> void:
 			saeule._saeule_dir = saeule._saeule_dir.rotated(m.relative.x * BLICK * 2.0)
 			saeule._saeule_pix += absf(m.relative.x) + absf(m.relative.y)
 			return
-		var blick := BLICK * gefuehl.maus_faktor()   # Zielreibung über Gegnern
+		var blick := BLICK * gefuehl.maus_faktor() * EgoLebendig.maus()   # Zielreibung über Gegnern, Empfindlichkeit
 		gier -= m.relative.x * blick
 		nick = clampf(nick - m.relative.y * blick, -1.25, 1.25)
 		_sway = (_sway - m.relative * SWAY_STAERKE).limit_length(SWAY_MAX)   # Waffen hängen nach
@@ -531,6 +532,8 @@ func _input(event: InputEvent) -> void:
 				if z != Karte.KEINE and spiel.werkzeug == Karte.FREI and spiel.order24 == null:   # in Befehl 24 gehören die Bauten dem Feind
 					spiel._oeffne_fabrikmenue(z)
 					get_viewport().set_input_as_handled()
+				elif z == Karte.KEINE and spiel.tutorial is BrakkTutorial and (spiel.tutorial as BrakkTutorial).pult_f():
+					get_viewport().set_input_as_handled()   # Übungshalle: Pulttaste im Blick
 				elif (z == Karte.KEINE or spiel.order24 != null) and ringwerk._am_terminal():
 					ringwerk.am_terminal_f()   # Lichtterminal an der Basis
 					get_viewport().set_input_as_handled()
@@ -612,6 +615,10 @@ func _aktion(taste: String, gedrueckt: bool) -> bool:
 	var was := str((Werte.ANFUEHRER_EGO[anfuehrer()]["tasten"] as Dictionary).get(taste, ""))
 	if was == "":
 		return false
+	if taste == "leertaste" and not gedrueckt:
+		gefuehl.sprung_los()   # variable Sprunghöhe
+	if gedrueckt and lebendig.taste(taste):
+		return true   # kurz vor dem Abklingende: löst bei Bereitschaft aus
 	if kit != null and brakk.fortschritt != null and not brakk.fortschritt.frei(was):
 		if gedrueckt:
 			_darf(was)   # gesperrt bis zur Heldenstufe
@@ -702,6 +709,8 @@ func wechsle_anfuehrer(af: String) -> void:
 	_feuer = false
 	spiel.melde(tr("Held: %s") % Anfuehrer.name(af), 2.0)
 	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
+	ShaderHalter.vorwaermen(hd, hd.kamera, BrakkFx.alle_sheets())   # nur bei neuer Umgebung (Pauls Automat bringt Licht mit)
+	Trockenlauf.starten(self, true)   # Fähigkeiten des neuen Helden einmal bildlich, hinter einer kurzen Blende
 
 
 ## Hat der Anführer diese Aktion auf irgendeiner Taste?
@@ -888,6 +897,8 @@ func _process(delta: float) -> void:
 	_tumble_rest -= echt
 	_schwung = maxf(0.0, _schwung - echt)
 	gefuehl.weiter(echt, hoehe <= _boden() + 0.001)
+	lebendig.weiter(echt)
+	gefuehl.weiter2(echt)
 	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * echt))
 	_delle = move_toward(_delle, 0.0, echt * 4.0)
 	lichtwerk._plattformen_weiter(echt)
@@ -989,10 +1000,11 @@ func _gehen(dt: float) -> void:
 	if _lauf == Vector2.ZERO:
 		return
 	var schritt := _lauf * dt * Werte.ZELLE
+	var vor := _fuss2d()
 	_luft_schritt(Vector2(schritt.x, 0.0))   # hoch genug in der Luft landet Brakk auf einem Wall
 	_luft_schritt(Vector2(0.0, schritt.y))
 	if _geht and hoehe <= _boden() + 0.001:
-		_gang += dt * 9.0
+		_gang += _fuss2d().distance_to(vor) / Werte.ZELLE * 3.0 if Werte.HL_BEINE else dt * 9.0   # Wippen nach Strecke: gegen die Mauer kein Wippen
 
 
 ## Ein Stück gehen. Unten: alle vier Ecken auf begehbaren Feldern. Oben auf dem Wall: auf Wall-Feldern – wer über die
@@ -1073,15 +1085,17 @@ func _kamera() -> void:
 	k.fov = SICHTWINKEL
 	k.near = 0.05
 	var wippen := sin(_gang) * 0.025 if _geht and hoehe <= _boden() + 0.001 else 0.0
+	var halb := 0.5 if schulter_an() else 1.0   # Schulter: Wackeln und Neigung halb, der Rückstoß bleibt
+	var mix := lebendig.kamera(wippen, _delle, _trauma * _trauma * halb, float(spiel.effekte.wackeln) * halb)   # nur die stärkste Bewegung
+	wippen = mix[0]
 	k.position = _fuss3d() + Vector3(0, AUGE + wippen, 0)
 	var tw := sin(clampf(_tumble / TUMBLE_DAUER, 0.0, 1.0) * PI) if _tumble >= 0.0 else 0.0   # Tumble – tief und gekippt
 	if schulter_an():
 		tw *= Werte.SCHULTER_ROLLE_KIPP   # Schulter: die Figur rollt sichtbar, die Kamera kippt nicht mit
 	k.position.y -= 0.38 * tw
-	k.position.y -= 0.12 * sin(_delle * PI * 0.5)   # Landungsdelle
+	k.position.y -= 0.12 * sin(float(mix[1]) * PI * 0.5)   # Landungsdelle
 	# Rückstoß hebt die Sicht kurz an, Wackeln aus Trauma² mit überlagerten Sinuswellen (kein Zittern)
-	var halb := 0.5 if schulter_an() else 1.0   # Schulter: Wackeln und Neigung halb, der Rückstoß bleibt
-	var w2 := _trauma * _trauma * halb
+	var w2: float = mix[2]
 	k.rotation = Vector3(nick + _kick - 0.35 * tw + WACKEL_WINKEL * w2 * sin(_wackel_t * 1.7), gier + WACKEL_WINKEL * w2 * sin(_wackel_t * 2.3),
 		WACKEL_WINKEL * 0.6 * w2 * sin(_wackel_t * 1.1) - 0.5 * tw * _tumble_seite - NEIGUNG_SEITE * halb * _seit)
 	k.fov = SICHTWINKEL - _fov_puls + lichtwerk._fov_weit
@@ -1089,9 +1103,10 @@ func _kamera() -> void:
 		var kk := kit.kamera()   # z. B. Cockpit – höher sehen, Visier-Zoom
 		k.position.y += kk.x
 		k.fov -= kk.y
+	k.fov -= gefuehl.zoom   # Schulter: beim Zielen etwas enger
 	if schulter_an():
 		schulter.kamera(k)   # Schulterperspektive: Kamera hinter der Figur
-	var w: float = spiel.effekte.wackeln * halb
+	var w: float = mix[3]
 	if w > 0.0:
 		k.position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * w / Werte.ZELLE * 0.4
 
@@ -1513,6 +1528,8 @@ func _tempo_wache(delta: float) -> void:
 ## Kurzes Einfrieren (Hit-Stop) in Echtzeit; nur der jüngste Aufruf stellt das Spieltempo wieder her.
 ## `faktor` – Anteil des Spieltempos. Während der Beförderungs-Zeitlupe schneidet ein Hit-Stop sie nicht ab.
 func _einfrieren(dauer: float, faktor: float = 0.05) -> void:
+	if dauer <= 0.15 and not gefuehl.stopp_erlaubt(dauer):
+		return   # Treffer-Stopps: höchstens Werte.GEFUEHL_STOP_JE_SEK je Sekunde (Zeitlupen nicht)
 	if faktor < Werte.NEMESIS_LUPE_TEMPO and Time.get_ticks_msec() < _lupe_bis_ms:
 		return
 	_stop_id += 1

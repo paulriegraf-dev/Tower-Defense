@@ -10,6 +10,8 @@ extends SceneTree
 ## Pausenmenü, Übersicht, „Einsatz starten“. Partie 5: keine Frage mehr, echter Einsatz.
 ## Schreibt wie das Spiel in user:// – eigenen APPDATA setzen.
 
+const ZAEHLEN_REST := 3.1                # länger als der Countdown 3-2-1
+
 var spiel: Node
 var ego: EgoModus
 var tut: BrakkTutorial
@@ -69,6 +71,20 @@ func taste(k: Key) -> void:
 		e.keycode = k
 		e.pressed = an
 		Input.parse_input_event(e)
+
+
+## Brakk vor das Pult stellen und die Taste anschauen (die Kamera folgt ein Bild später: mehrmals aufrufen).
+func zielen(p: BrakkPult, id: String) -> void:
+	var i := 0
+	for j in p.tasten.size():
+		if str(p.tasten[j]["id"]) == id:
+			i = j
+	var vor := p.to_global(Vector3(0, 0, 1.1))
+	spiel.kommandant.position = spiel.karte.position + Vector2(vor.x, vor.z) * float(Werte.ZELLE)
+	var kam: Camera3D = spiel.hd.get("kamera")
+	var zu := p.ort_von(i) - kam.global_position
+	ego.gier = atan2(-zu.x, -zu.z)
+	ego.nick = atan2(zu.y, Vector2(zu.x, zu.z).length())
 
 
 func weiter(bilder: int = 3) -> void:
@@ -172,22 +188,32 @@ func _uebung() -> void:
 		6:
 			if tut._ziele_uebrig() == 0:
 				return
-			pruefe(true, "abgeräumte Scheiben stehen wieder (%d)" % tut._ziele_uebrig())
-			# Hangar und Schießstand-Challenge: aufs Leuchtfeld, 30 s, Rekord im Profil
-			pruefe(tut._hangar != null and tut._hangar.visible and tut._stand_schild != null and tut._start_feld != Karte.KEINE, "Hangar mit Schildern und Leuchtfeld")
+			var ue := tut._ue
+			var n := int(merk.get("pult", 0))
+			if n == 0:
+				pruefe(true, "abgeräumte Scheiben stehen wieder (%d)" % tut._ziele_uebrig())
+				# Hangar und Schießstand-Challenge: am Pult [F] auf START, 3-2-1, 30 s, Rekord im Profil
+				pruefe(tut._hangar != null and tut._hangar.visible and ue != null and ue.stand_pult != null
+					and ue.boegen.has("stand") and ue.boegen.has("parkour"), "Hangar mit Pult und Torbögen")
+				merk["vorher"] = spiel.kommandant.position
+				Profil.setze_einstellung(tut._rekord_name(tut._stufe), 0)
+			var fz: Array = ue.f_ziel()
+			if n < 3 or (n < 60 and (fz.is_empty() or str(fz[1]) != "start")):   # bis die Kamera wirklich auf START steht
+				zielen(ue.stand_pult, "start")
+				merk["pult"] = n + 1
+				warte = 2
+				return
 			var b: Kommandant = spiel.kommandant
-			var vorher := b.position
-			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
-			b.position = spiel.karte.mitte(tut._start_feld)
-			tut._start_frei = true
-			tut._hangar_weiter(0.016)
-			pruefe(tut._challenge > 0.0, "Leuchtfeld startet die Challenge (%.1f s)" % tut._challenge)
-			b.position = vorher
+			pruefe(tut.pult_f() and tut._zaehlen > 0.0, "[F] auf START: Countdown (%.1f s)" % tut._zaehlen)
+			tut._hangar_weiter(ZAEHLEN_REST)
+			pruefe(tut._challenge > 0.0, "nach 3-2-1 läuft die Challenge (%.1f s)" % tut._challenge)
+			b.position = merk["vorher"]
 			tut._punkte = 7
 			tut._challenge = 0.001
 			tut._hangar_weiter(0.016)
-			pruefe(tut._challenge <= 0.0 and int(Profil.einstellung(BrakkTutorial.REKORD, 0)) == 7, "Challenge endet, Rekord 7 gespeichert")
-			Profil.setze_einstellung(BrakkTutorial.REKORD, 0)
+			pruefe(tut._challenge <= 0.0 and tut._ergebnis == 7 and int(Profil.einstellung(tut._rekord_name(tut._stufe), 0)) == 7,
+				"Challenge endet, Ergebnis 7 am Pult, Rekord gespeichert")
+			Profil.setze_einstellung(tut._rekord_name(tut._stufe), 0)
 			# an das Terminal: [F] öffnet die Hilfe
 			ego.gier = PI / 2.0
 			pruefe(ego.ringwerk._am_terminal(), "Brakk steht am Lichtterminal (Start an der Basis)")

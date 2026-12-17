@@ -387,11 +387,16 @@ func _ende(grund: String) -> void:
 	var neu := 0
 	for k: String in _erg:
 		neu += (_erg[k]["shader"] as Array).size()
-	var ok := _fehler == 0 and neu == 0 and grund == ""
-	var kopf := "ERSTEINSATZ %s %s/%s/%s: %d Bilder über %.0f ms, längstes %.1f ms, %d Shader fehlen im Katalog, gehalten %d, bereit nach %.1f s%s" % [
-		"OK" if ok else "FEHL", held, sicht, modus, _fehler, GRENZE_MS, _max, neu, ShaderHalter.anzahl(), _bereit_nach,
+	# Gleicher Shader-Text in einem zweiten Objekt: der Browser übersetzt ihn noch einmal, auch wenn der Text-Hash
+	# „bekannt“ meldet (Shader.new() statt ShaderHalter.shader()).
+	var doppelt := ShaderHalter.doppelte()
+	var ok := _fehler == 0 and neu == 0 and doppelt.is_empty() and grund == ""
+	var kopf := "ERSTEINSATZ %s %s/%s/%s: %d Bilder über %.0f ms, längstes %.1f ms, %d Shader fehlen im Katalog, %d doppelte Shader-Objekte, gehalten %d, bereit nach %.1f s%s" % [
+		"OK" if ok else "FEHL", held, sicht, modus, _fehler, GRENZE_MS, _max, neu, doppelt.size(), ShaderHalter.anzahl(), _bereit_nach,
 		(" – " + grund) if grund != "" else ""]
 	var aus: Array[String] = [kopf]
+	for d: String in doppelt:
+		aus.append("  DOPPELT %s" % d)
 	var namen := _erg.keys()
 	namen.sort_custom(func(x: String, y: String) -> bool: return float(_erg[x]["ms"]) > float(_erg[y]["ms"]))
 	for k: String in namen:

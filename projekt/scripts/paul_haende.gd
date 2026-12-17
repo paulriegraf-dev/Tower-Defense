@@ -15,6 +15,8 @@ const SPALT_B := Vector2(47, 37)       # … bis hier dringt beim Zaubern Licht 
 const HEBEN := 0.15                    # Sekunden, bis der Koffer angehoben ist
 const HEBEN_PX := Vector2(5, -12)      # so weit hebt die linke Hand den Koffer (Bildpunkte, zur Mitte und hoch)
 const GESTE_PX := Vector2(-7, -9)      # kurze Geste der rechten Hand beim Zaubern (Bildpunkte)
+const KOFFER_OBEN_SEK := 0.4           # Zauberposen: so lange (inkl. Absenken) ist der Koffer oben
+const KOFFER_HOECHST := 0.35           # Zauberposen: höchstens so weit (Anteil der Bildhöhe) ragt der Koffer ins Bild
 const AUSBRUCH := 0.35                 # Sekunden Lichtausbruch beim Wirken
 const GOLD := Color("ffd66b")
 
@@ -100,7 +102,7 @@ func _wpx(g: Vector2) -> float:
 ## Gemeinsame Bewegung wie Brakks Pistolen (Bildschirmpunkte). `seite` -1 links (Sway gedämpft, Wippen gespiegelt).
 func _bewegung(wpx: float, seite: float) -> Vector2:
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0 * seite, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
-	return wipp + (ego._sway * (1.0 if seite > 0.0 else 0.8) + Vector2(0, 7.0 * ego._delle)) * wpx
+	return wipp + (ego._sway * (1.0 if seite > 0.0 else 0.8) + Vector2(0, 7.0 * ego._delle) + ego.lebendig.hand() * Vector2(seite, 1.0)) * wpx
 
 
 ## Anteil, um den der Koffer im Bild ist (0 = unten, 1 = ganz oben).
@@ -109,9 +111,10 @@ func koffer_auf() -> float:
 	if not z.zaubert():
 		return 0.0
 	var wirkt := z._wirkt_t()
-	if z._cast <= wirkt:
-		return clampf(z._cast / HEBEN, 0.0, 1.0)
-	return clampf(1.0 - (z._cast - wirkt) / maxf(0.05, z._cast_dauer - wirkt), 0.0, 1.0)
+	var auf := clampf(z._cast / HEBEN, 0.0, 1.0) if z._cast <= wirkt else clampf(1.0 - (z._cast - wirkt) / maxf(0.05, z._cast_dauer - wirkt), 0.0, 1.0)
+	if Werte.HL_ZAUBERPOSEN:
+		auf = minf(auf, clampf((KOFFER_OBEN_SEK - z._cast) / HEBEN, 0.0, 1.0))   # höchstens so lange oben, dann sinkt er
+	return auf
 
 
 ## Wurfversatz der Münzhand in Bildpunkten: ausholen, werfen, zurück.
@@ -159,7 +162,11 @@ func _kofferhand_pos(g: Vector2, wpx: float) -> Vector2:
 	var lpx := _hpx("kofferhand", wpx)
 	var lt := Vector2(bild("kofferhand").get_size()) * lpx
 	var unten := float((_sichtbar["kofferhand"] as Rect2i).end.y)
-	return Vector2(g.x * 0.20 - lt.x * 0.5, g.y + 4.0 * lpx - unten * lpx) + _bewegung(wpx, -1.0) + HEBEN_PX * lpx * koffer_auf()
+	var p := Vector2(g.x * 0.20 - lt.x * 0.5, g.y + 4.0 * lpx - unten * lpx) + _bewegung(wpx, -1.0) + HEBEN_PX * lpx * koffer_auf()
+	if Werte.HL_ZAUBERPOSEN:   # angehoben nie höher als KOFFER_HOECHST, in Ruhe bleibt er, wo er ist
+		var ruhe := g.y + 4.0 * lpx - unten * lpx + _bewegung(wpx, -1.0).y
+		p.y = maxf(p.y, minf(ruhe, g.y * (1.0 - KOFFER_HOECHST)))
+	return p
 
 
 func male(ci: CanvasItem, g: Vector2, wpx: float) -> void:

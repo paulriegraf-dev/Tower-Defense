@@ -38,6 +38,7 @@ static func pruefe(baum: SceneTree, spiel: Node) -> void:
 		return
 	_da = WebMess.new()
 	baum.root.add_child.call_deferred(_da)
+	WebAblauf.pruefe(baum, spiel)   # &ablauf: Erst-Einsatz-Test (werkzeuge/web_ersteinsatz.mjs)
 	if not p in SZENEN:
 		return
 	var held := parameter("held")

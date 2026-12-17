@@ -16,7 +16,12 @@ const GROESSE := 1.05       # Paul ist so viele Felder hoch (andere Helden: Wert
 const KLAPP_DAUER := 0.16   # Sekunden für das Umklappen der Pappe
 const BILD_TAKT := 0.11     # Sekunden je Laufbild
 const AKTIONEN := ["wurf", "zauber", "schuss", "lade", "geste", "rolle", "klinge", "mp", "schrot", "schweben", "schild", "schub",
-	"hack", "ueberladen"]
+	"hack", "ueberladen", "sprung", "fall", "landung", "treffer", "fallen", "laufen_ziel",
+	"pose_wurf", "pose_aufstellen", "pose_himmel", "pose_stoss", "pose_selbst", "pose_automat"]
+const GANZ := ["rolle", "schub", "schweben", "fallen", "treffer"]   # Ganzkörper: die Beine laufen darunter nicht weiter
+const HUEFTE := 0.45        # Anteil der Figurhöhe über den Füßen, an dem Ober- und Unterkörper getrennt werden
+const LANDE_DAUER := 0.2
+const STEH_GRENZE := 0.35   # Felder/s: langsamer zählt als Stehen (gegen die Mauer laufen)
 const HAND_SEITE := 0.22    # Felder von der Figurmitte zur Hand
 const HAND_HOEHE := 0.7
 const HAND_VORN := 0.15
@@ -69,6 +74,27 @@ var _schleife_frist := 0.0
 var _weg := 0.0               # so lange ist die Figur ausgeblendet (Teleport)
 var _muendung := {}           # Streifen → Array[bool]: Bilder mit Mündungsblitz
 var _kopf_y := INF            # geglättete Kopfhöhe der Kamera (Helden mit "hoehe_weich")
+# Helden lebendig (Werte.HL_BEINE / HL_LUFT)
+var _beine: Sprite3D          # Unterkörper aus dem Laufstreifen, solange oben eine Aktion läuft
+var _mat: ShaderMaterial
+var _beine_mat: ShaderMaterial
+var _fuss_je := {}            # Streifen → Fußlinie (Bildpunkte unter der Zellmitte)
+var _hoehe_px := 48.0         # Figurhöhe in Bildpunkten (Stehen)
+var _phase := 0.0             # Laufbild-Phase aus der zurückgelegten Strecke
+var _tempo := 0.0             # gemessene Geschwindigkeit (Felder/s)
+var _letzt := Vector3.INF
+var _rueckwaerts := false
+var _luft_t := 0.0            # so lange schon in der Luft
+var _fall_v := 0.0            # schnellstes Fallen dieses Sprungs (Felder/s)
+var _lande := 0.0             # läuft: Rest der Landung
+var _stauch := 0.0            # >0 gestaucht, <0 gestreckt
+var _liegt_t := 0.0
+var _staub: CPUParticles3D
+var _ton := Color.WHITE      # Tönung in der Elementfarbe (Pauls Zauberposen), klingt in _ton_dauer ab
+var _ton_t := 0.0
+var _ton_dauer := 0.0
+var art := ""                 # was die Figur gerade zeigt (Prüfung): fallen, aktion, feuer, luft, landung, laufen, stehen
+var geteilt := false          # Prüfung: Ober- und Unterkörper laufen getrennt
 
 
 func _init(e: EgoModus) -> void:
@@ -139,6 +165,8 @@ func aktion(name: String, dauer: float, halten := false, von := 0, bis := -1) ->
 	_aktion_sanft = false
 	_ab = 0.0
 	neustarts += 1
+	if name == "rolle" and _bild != null:
+		staub(0.6)
 
 
 ## Wie aktion(), aber ruhig: läuft derselbe Streifen schon kürzer als `mindest` Sekunden (-1 = ganze Dauer), startet er
@@ -155,8 +183,8 @@ func aktion_sanft(name: String, dauer: float, mindest := -1.0, von := 0, bis := 
 func feuer(name: String, pose := -1, nach := FEUER_NACH, ruck := true) -> void:
 	if ruck:
 		_rueck = RUECK_DAUER
-	if _aktion == name:
-		_aktion = ""
+	if _aktion == name or _aktion == "treffer":
+		_aktion = ""   # das Trefferzucken weicht dem Schuss
 	if _feuer != name or _feuer_pose != pose:
 		if _ab > 0.0 and _ab_name.begins_with(name) and pose >= 0:
 			_feuer_auf = float(_ab_bild) / maxf(1.0, float(pose)) * _ab / UEBERGANG   # aus dem Absenken wieder hoch
@@ -267,12 +295,15 @@ func weg() -> void:
 
 func _abbauen() -> void:
 	_blass_zurueck({})
-	for n: Node in [_bild, _schatten]:
+	for n: Node in [_bild, _schatten, _beine, _staub]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 	_bild = null
 	_schatten = null
+	_beine = null
+	_staub = null
 	_streifen.clear()
+	_fuss_je.clear()
 	_anim = ""
 	_held = ""
 
@@ -316,6 +347,16 @@ func _aufbauen() -> void:
 	_bild.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_bild.double_sided = true
 	_bild.render_priority = 1
+	if Werte.HL_BEINE or Werte.HL_LUFT:
+		_mat = _figur_material(false)
+		_bild.material_override = _mat
+		_beine = _bild.duplicate(0) as Sprite3D
+		_beine_mat = _figur_material(true)
+		_beine.material_override = _beine_mat
+		_beine.visible = false
+		ego.hd.add_child(_beine)
+		_staub = _staub_bauen()
+		ego.hd.add_child(_staub)
 	_setze("stehen_n")
 	# Pixelgröße aus dem Bild: die Figur soll _groesse Felder hoch sein, die Füße auf dem Boden. Die Zelle ist so hoch
 	# wie der Streifen (Paul 64, Brakk 84 Bildpunkte).
@@ -326,6 +367,19 @@ func _aufbauen() -> void:
 		_bild.pixel_size = _groesse / maxf(1.0, float(r.size.y))
 		_fuss_px = float(r.end.y) - z / 2.0
 		_bild.offset = Vector2(0, _fuss_px)
+		_hoehe_px = float(r.size.y)
+		if _beine != null:
+			_beine.pixel_size = _bild.pixel_size
+	if Werte.HL_BEINE:
+		for name: String in _streifen:   # Fußlinie je Streifen: Bilder, deren Füße tiefer oder höher stehen, rutschen nicht
+			var t: Texture2D = _streifen[name]
+			var z := t.get_height()
+			var img := t.get_image()
+			var unten := 0
+			for b in maxi(1, t.get_width() / z):   # tiefster Fuß aller Bilder (Laufbilder ohne Bodenkontakt zählen nicht)
+				unten = maxi(unten, img.get_region(Rect2i(b * z, 0, z, z)).get_used_rect().end.y)
+			if unten > 0:
+				_fuss_je[name] = float(unten) - z / 2.0
 	ego.hd.add_child(_bild)
 	# Schatten – weicher Fleck unter den Füßen, sonst schwebt die Pappe
 	_schatten = MeshInstance3D.new()
@@ -367,6 +421,8 @@ func _setze(name: String) -> void:
 	_bild.texture = t
 	_bild.hframes = maxi(1, t.get_width() / maxi(1, t.get_height()))
 	_bild.frame = 0
+	if _mat != null:
+		_mat.set_shader_parameter("bild", t)
 
 
 ## Jedes Bild nach EgoModus._kamera(): Kamera hinter die Figur setzen (vor Mauern heranrücken).
@@ -447,10 +503,14 @@ func _blass_zurueck(bleiben: Dictionary) -> void:
 ## werden stattdessen blass (_verdecker_blass), damit die Figur an der Basis nicht hinter der Kamera verschwindet.
 func _frei_bis(von: Vector3, r: Vector3, weite: float) -> float:
 	var eigene := ego.karte.zelle_bei(ego._fuss2d())
+	var tut: Variant = ego.spiel.get("tutorial")
+	var halle := tut is BrakkTutorial and (tut as BrakkTutorial).halle() != null   # Übungshalle: Wände an der Kartenkante
 	var t := 0.0
 	while t < weite:
 		var p := von + r * t
 		if p.y <= 0.05:
+			return t
+		if halle and (p.x < 0.1 or p.z < 0.1 or p.x > float(Werte.SPALTEN) - 0.1 or p.z > float(Werte.ZEILEN) - 0.1 or p.y > BrakkHangar.DECKE_HOEHE - 0.3):
 			return t
 		var z := Vector2i(floori(p.x), floori(p.z))
 		if z != eigene and ego.hd.ist_hoch(z) and p.y <= ego.hd.H:
@@ -465,14 +525,17 @@ func weiter(dt: float) -> void:
 	if ausgesetzt():
 		_bild.visible = false
 		_schatten.visible = false
+		if _beine != null:
+			_beine.visible = false
 		_blass_zurueck({})
 		return
 	_schatten.visible = true
 	_zeit += dt
 	var fuss := ego._fuss3d()
+	_messen(fuss, dt)
 	_bild.position = fuss
 	_schatten.position = Vector3(fuss.x, ego._boden() + 0.02, fuss.z)
-	_bild.visible = not ego._liegt
+	_bild.visible = not ego._liegt or (Werte.HL_BEINE and _streifen.has("fallen_n"))
 	# zu nah an der Kamera (Mauer im Rücken): die Figur wird durchsichtig, damit sie nicht das Bild füllt
 	_bild.modulate.a = clampf((_abstand_jetzt - MIN_ABSTAND) / 0.7, 0.35, 1.0)
 	# Richtung: vorwärts/rückwärts = Rücken, seitwärts = schräg (Pappe klappt beim Wechsel um)
@@ -491,7 +554,6 @@ func weiter(dt: float) -> void:
 			_seite = _klapp_nach
 		if t >= 1.0:
 			_klapp = -1.0
-	_bild.scale = Vector3(breite, 1.0, 1.0)
 	_weg -= dt
 	if _weg > 0.0:
 		_bild.visible = false
@@ -501,13 +563,74 @@ func weiter(dt: float) -> void:
 	var vorn := ego._vorne()
 	vorn.y = 0.0
 	_bild.position = fuss - vorn.normalized() * _bild.pixel_size * ruck if vorn.length() > 0.001 else fuss
-	_bild.offset = Vector2(0, _fuss_px + ruck * 0.7)
+	geteilt = false
+	_waehle(dt)
+	_nachher(dt, breite, ruck)
+
+
+## Gemessene Bewegung: Tempo, Laufphase (nach Strecke, rückwärts rückwärts), Luft und Landung.
+func _messen(fuss: Vector3, dt: float) -> void:
+	if _letzt == Vector3.INF or dt <= 0.0:
+		_letzt = fuss
+		return
+	var d := Vector2(fuss.x - _letzt.x, fuss.z - _letzt.z)
+	_letzt = fuss
+	if d.length() > 2.0:
+		d = Vector2.ZERO   # Teleport, Blink: kein Laufschritt
+	_tempo = lerpf(_tempo, d.length() / dt, 1.0 - exp(-14.0 * dt))
+	var vorn := Vector2(ego._vorne().x, ego._vorne().z)
+	if d.length() > 0.0001:
+		_rueckwaerts = d.normalized().dot(vorn) < -0.3
+	var boden := ego.hoehe <= ego._boden() + 0.02 or _weich()
+	if boden:
+		var nenn := EgoModus.TEMPO * float((Werte.ANFUEHRER_EGO.get(_held, {}) as Dictionary).get("tempo", 1.0))
+		_phase += d.length() / (BILD_TAKT * maxf(0.5, nenn)) * (-1.0 if _rueckwaerts else 1.0)
+		if _luft_t > 0.15:
+			_landen()
+		_luft_t = 0.0
+		_fall_v = 0.0
+	else:
+		if _luft_t == 0.0 and ego.steig > 0.0 and Werte.HL_LUFT:
+			_stauch = -Werte.HL_STAUCH * 0.75   # Absprung: kurz gestreckt
+		_luft_t += dt
+		_fall_v = maxf(_fall_v, -ego.steig)
+	_lande -= dt
+	_liegt_t = _liegt_t + dt if ego._liegt else 0.0
+
+
+## Schwebende Helden (Sonde) haben keine Luft- und Landebilder.
+func _weich() -> bool:
+	return float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("hoehe_weich", 0.0)) > 0.0
+
+
+func _landen() -> void:
+	var k := clampf(_fall_v / 8.0, 0.35, 1.0)
+	if Werte.HL_BEINE and _streifen.has(_richtung("landung")):
+		_lande = LANDE_DAUER
+	if Werte.HL_LUFT:
+		_stauch = Werte.HL_STAUCH * k
+		staub(k)
+
+
+## Laufen die Beine? Gemessen (gegen die Mauer: nein), ohne HL_BEINE wie bisher die Taste.
+func _laeuft() -> bool:
+	return _tempo > STEH_GRENZE if Werte.HL_BEINE else ego._geht
+
+
+## Bild wählen. Vorrang: Fallen > Rolle/Dash/Schub > Aktion/Feuer > Luft > Landung > Laufen > Stehen.
+func _waehle(dt: float) -> void:
+	if ego._liegt and Werte.HL_BEINE and _streifen.has("fallen_n"):
+		art = "fallen"
+		_setze("fallen_n")
+		_bild.frame = clampi(int(_liegt_t / 0.08), 0, _bild.hframes - 1)
+		return
 	if _aktion == "lade" and _aktion_halten and ego._lanze < 0.0:
 		_aktion = ""   # Laden abgebrochen
 	if _aktion != "":
 		_aktion_t += dt
 		var name := _richtung(_aktion)
 		if (_aktion_t < _aktion_dauer or _aktion_halten) and _streifen.has(name):
+			art = "aktion"
 			_setze(name)
 			var bis := _aktion_bis if _aktion_bis >= 0 else _bild.hframes - 1
 			var von := mini(_aktion_von, bis)
@@ -521,6 +644,15 @@ func weiter(dt: float) -> void:
 		_feuer_bis -= dt
 		var name := _richtung(_feuer)
 		if _feuer_bis > 0.0 and _streifen.has(name):
+			art = "feuer"
+			# Brakk: zielend laufen hat einen eigenen Ganzkörper-Streifen
+			var ziel_lauf := _richtung("laufen_ziel")
+			if Werte.HL_BEINE and _feuer_pose >= 0 and _laeuft() and _streifen.has(ziel_lauf):
+				_feuer_auf = move_toward(_feuer_auf, 1.0, dt / ZIEL_HEBEN)
+				art = "laufen"
+				_setze(ziel_lauf)
+				_bild.frame = posmod(int(floorf(_phase)), _bild.hframes)
+				return
 			_setze(name)
 			if _feuer_pose >= 0:
 				_feuer_auf = move_toward(_feuer_auf, 1.0, dt / ZIEL_HEBEN)
@@ -536,25 +668,212 @@ func weiter(dt: float) -> void:
 	if _ab > 0.0:
 		_ab -= dt
 		if _ab > 0.0 and _streifen.has(_ab_name):
+			art = "aktion"
 			_setze(_ab_name)
 			_bild.frame = clampi(int(roundf(_ab_bild * _ab / UEBERGANG)), 0, _bild.hframes - 1)
 			return
 		_ab = 0.0
 	_schleife_frist -= dt
 	if _schleife_frist > 0.0 and _streifen.has(_richtung(_schleife)):
+		art = "aktion"
 		_setze(_richtung(_schleife))
 		_bild.frame = int(_zeit / FEUER_TAKT) % _bild.hframes
 		return
-	if ego._geht:
-		_setze("laufen_n" if _seite == 0 else ("laufen_ne" if _seite > 0 else "laufen_nw"))
+	if Werte.HL_BEINE and _luft_t > 0.08:
+		var luft := _richtung("sprung" if ego.steig > 0.0 else "fall")
+		if _streifen.has(luft):
+			art = "luft"
+			_setze(luft)
+			_bild.frame = mini(int(_luft_t / BILD_TAKT), _bild.hframes - 1) if ego.steig > 0.0 else int(_zeit / BILD_TAKT) % _bild.hframes
+			return
+	if Werte.HL_BEINE and _weich() and ego.hoehe > ego._boden() + 0.05 and _streifen.has(_richtung("schweben")):
+		art = "luft"   # Sonde in der Höhe: Schweben statt Laufen
+		_setze(_richtung("schweben"))
+		_bild.frame = int(_zeit / FEUER_TAKT) % _bild.hframes
+		return
+	if _lande > 0.0 and _streifen.has(_richtung("landung")):
+		art = "landung"
+		_setze(_richtung("landung"))
+		_bild.frame = clampi(int((1.0 - _lande / LANDE_DAUER) * _bild.hframes), 0, _bild.hframes - 1)
+		return
+	if _laeuft():
+		art = "laufen"
+		_setze(_lauf_name())
 		var n := _bild.hframes
-		var i := int(_zeit / BILD_TAKT) % n
-		if Input.is_physical_key_pressed(KEY_S) and not Input.is_physical_key_pressed(KEY_W):
-			i = n - 1 - i   # rückwärts: Laufbilder rückwärts abspielen
-		_bild.frame = i
+		if Werte.HL_BEINE:
+			_bild.frame = posmod(int(floorf(_phase)), n)
+		else:
+			var i := int(_zeit / BILD_TAKT) % n
+			if Input.is_physical_key_pressed(KEY_S) and not Input.is_physical_key_pressed(KEY_W):
+				i = n - 1 - i   # rückwärts: Laufbilder rückwärts abspielen
+			_bild.frame = i
 	else:
+		art = "stehen"
 		_setze("stehen_n")
 		_bild.frame = int(_zeit / (BILD_TAKT * 1.6)) % _bild.hframes
+
+
+func _lauf_name() -> String:
+	return "laufen_n" if _seite == 0 else ("laufen_ne" if _seite > 0 else "laufen_nw")
+
+
+## Nach der Bildwahl: Fußlinie, Rückstoß, Stauchen/Strecken, Neigung, getrennte Beine.
+func _nachher(dt: float, breite: float, ruck: float) -> void:
+	var fuss_px: float = _fuss_je.get(_anim, _fuss_px)
+	_bild.offset = Vector2(0, fuss_px + ruck * 0.7)
+	_stauch = move_toward(_stauch, 0.0, dt * Werte.HL_STAUCH / 0.15) if Werte.HL_LUFT else 0.0
+	var st := _stauch
+	_bild.scale = Vector3(breite * (1.0 + st), 1.0 - st, 1.0)
+	_ton_t = maxf(0.0, _ton_t - dt)
+	var tk := _ton_t / _ton_dauer if _ton_dauer > 0.0 else 0.0
+	var tc := Color.WHITE.lerp(_ton, 0.35 * sin(tk * PI))
+	_bild.modulate = Color(tc.r, tc.g, tc.b, _bild.modulate.a)
+	if _mat == null:
+		return
+	var neig := 0.0
+	if Werte.HL_LUFT:
+		neig = tan(deg_to_rad(Werte.HL_NEIGUNG)) * clampf(ego._seit, -1.0, 1.0) * clampf(_tempo / 2.0, 0.0, 1.0)
+	_mat.set_shader_parameter("scher", neig)
+	# Oberkörper zeigt die Aktion, die Beine laufen aus dem Laufstreifen weiter
+	var teilen := Werte.HL_BEINE and (art == "aktion" or art == "feuer") and _laeuft() and _luft_t == 0.0 \
+		and not _ganz(_anim) and _streifen.has(_lauf_name())
+	_beine.visible = teilen and _bild.visible
+	geteilt = _beine.visible
+	if not teilen:
+		_mat.set_shader_parameter("schnitt", -1.0)
+		return
+	var oben: Texture2D = _streifen[_anim]
+	_mat.set_shader_parameter("schnitt", _huefte(_anim, oben.get_height()))
+	var lauf := _lauf_name()
+	var t: Texture2D = _streifen[lauf]
+	if _beine.texture != t:
+		_beine.texture = t
+		_beine.hframes = maxi(1, t.get_width() / maxi(1, t.get_height()))
+		_beine_mat.set_shader_parameter("bild", t)
+		_beine_mat.set_shader_parameter("schnitt", _huefte(lauf, t.get_height(), 1))
+	_beine.frame = posmod(int(floorf(_phase)), _beine.hframes)
+	_beine.position = _bild.position
+	_beine.scale = _bild.scale
+	_beine.offset = Vector2(0, float(_fuss_je.get(lauf, _fuss_px)))
+	_beine.modulate = _bild.modulate
+	_beine_mat.set_shader_parameter("scher", neig)
+
+
+func _ganz(name: String) -> bool:
+	for g: String in GANZ:
+		if name.begins_with(g + "_"):
+			return true
+	return false
+
+
+## Hüftlinie des Streifens als Anteil der Zellhöhe (von oben).
+## Auf ganze Bildpunkte gerundet; die Beine (`ueber` 1) reichen einen Punkt höher, damit keine Fuge bleibt.
+func _huefte(name: String, zelle: int, ueber := 0) -> float:
+	var fuss: float = _fuss_je.get(name, _fuss_px) + zelle / 2.0
+	return (roundf(fuss - _hoehe_px * HUEFTE) - ueber) / float(zelle)
+
+
+## Getroffen: kurzes Zucken, wenn gerade keine Aktion läuft.
+var _treffer_zuletzt := -9.0
+
+## Gibt es den Streifen `name` (in der aktuellen Richtung)?
+func hat(name: String) -> bool:
+	return _streifen.has(_richtung(name))
+
+
+func treffer() -> void:
+	if an and Werte.HL_BEINE and _aktion == "" and _feuer == "" and _zeit - _treffer_zuletzt > 0.8 \
+			and _streifen.has(_richtung("treffer")):
+		_treffer_zuletzt = _zeit
+		aktion("treffer", 0.3)
+
+
+## Die Figur kurz in `farbe` tönen (an- und abschwellend über `dauer` Sekunden).
+func toenen(farbe: Color, dauer: float) -> void:
+	_ton = farbe
+	_ton_dauer = maxf(0.05, dauer)
+	_ton_t = _ton_dauer
+
+
+## Staubwolke an den Füßen (Landung, Rolle), `k` 0..1.
+func staub(k: float) -> void:
+	if _staub == null or not Werte.HL_LUFT or not ego.schulter_an():   # Ego-Sicht: keine Figur, kein Staub
+		return
+	_staub.position = Vector3(ego._fuss3d().x, ego._boden() + 0.05, ego._fuss3d().z)
+	_staub.amount = 4 + int(k * 6.0)
+	_staub.restart()
+
+
+func _staub_bauen() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.lifetime = 0.45
+	p.amount = 10
+	var q := QuadMesh.new()
+	q.size = Vector2(0.09, 0.09)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	p.material_override = m   # als Überschreibung: so erfasst der Vorwärm-Katalog (ShaderHalter) das Material
+	p.mesh = q
+	p.direction = Vector3(0, 0.3, 0)
+	p.spread = 90.0
+	p.flatness = 0.8
+	p.gravity = Vector3(0, -0.6, 0)
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.3
+	p.damping_min = 2.0
+	p.damping_max = 3.0
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.4
+	var g := Gradient.new()
+	g.set_color(0, Color(0.78, 0.7, 0.56, 0.7))
+	g.set_color(1, Color(0.78, 0.7, 0.56, 0.0))
+	p.color_ramp = g
+	return p
+
+
+static var _shader: Shader
+
+## Figur-Material: Billboard um die Senkrechte, Neigung als Scherung (BILLBOARD_FIXED_Y verwirft eigene Drehungen),
+## Schnitt an der Hüfte (`unten`: Beine zeigen statt Oberkörper), Durchsichtigkeit als Raster (bleibt im Deckpass).
+func _figur_material(unten: bool) -> ShaderMaterial:
+	if _shader == null:
+		_shader = ShaderHalter.shader(FIGUR_SHADER)
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	m.set_shader_parameter("unten", 1.0 if unten else 0.0)
+	return m
+
+
+const FIGUR_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_opaque, fog_disabled, shadows_disabled;
+uniform sampler2D bild : source_color, filter_nearest;
+uniform float scher = 0.0;
+uniform float schnitt = -1.0;
+uniform float unten = 0.0;
+void vertex() {
+	VERTEX.x += scher * VERTEX.y;
+	vec3 y = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(normalize(cross(y, INV_VIEW_MATRIX[2].xyz)), 0.0), vec4(y, 0.0),
+		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, y)), 0.0), MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	vec4 c = texture(bild, UV);
+	if (c.a < 0.5) discard;
+	if (schnitt >= 0.0 && ((unten < 0.5 && UV.y > schnitt) || (unten > 0.5 && UV.y <= schnitt))) discard;
+	if (COLOR.a < 0.99 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) > COLOR.a) discard;
+	ALBEDO = c.rgb * COLOR.rgb;
+}
+"""
 
 
 ## Streifenname in der gezeigten Richtung; ohne Schrägbild von hinten.

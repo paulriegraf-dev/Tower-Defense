@@ -45,6 +45,7 @@ var _abriss_ms := 0
 const ABRISS_FRIST_MS: int = 4000   # so lange gilt der erste Rechtsklick auf Fabrik, Batterie oder Turm
 const BAU_STAPEL_MAX := 5           # Brakk-Mode – so viele Bauschritte der Bauphase lassen sich mit [Z] zurücknehmen
 var _bau_stapel: Array = []         # [{"z": Feld, "typ": Bautyp}], jüngster zuletzt; wird am Wellenstart geleert
+var bau_zurueck := BauZurueck.new(self)   # Normalspiel: [Z] nimmt den letzten Bauschritt zurück (bau_zurueck.gd)
 var _export_knoepfe: HBoxContainer
 var _export_hinweis: Label
 var _export_text := ""              # Schlussbild: die Datei, die sich herunterladen / kopieren lässt (Partie oder Phantom)
@@ -1813,7 +1814,8 @@ func _zoomregler_nachziehen() -> void:
 			_laufband_vor_pause = false
 			_laufband.visible = true
 	_zoom_grund.visible = not (_fabrikmenue.visible or _lexikon.visible or _nachschlag.visible or _hud.pausiert() \
-		or (_ende != null and _ende.visible) or (_laufband != null and _laufband.visible))
+		or (_ende != null and _ende.visible) or (_laufband != null and _laufband.visible) \
+		or (is_instance_valid(_sandbox_leiste) and _sandbox_leiste.is_visible_in_tree() and _sandbox_leiste._offen))   # die offene Sandbox-Leiste liegt darüber
 	# rechts am Rand – neben der Sandbox-Leiste, wenn die offen ist
 	var x := 1236.0
 	if is_instance_valid(_sandbox_leiste) and _sandbox_leiste.is_visible_in_tree() and _sandbox_leiste._offen:
@@ -2685,6 +2687,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 	_schild_start = Karte.KEINE
 	_bezahlt.clear()   # ab jetzt gilt für alles Gebaute die normale Erstattung
 	_bau_stapel.clear()
+	bau_zurueck.leeren()
 	_abriss_merk = Karte.KEINE
 	_sparer_runde = welle if budget >= Erfolge.SPARER_BUDGET and not brakk_modus and phantom_modus == "" and herausforderung == "" else -1   # diese Runde ohne Lebensverlust überstehen
 	_auftrag_pruefen("welle")   # Pauls Aufträge
@@ -4920,6 +4923,7 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 		_bau_stapel.append({"z": z, "typ": typ})   # für [Z] in der Ego-Sicht
 		while _bau_stapel.size() > BAU_STAPEL_MAX:
 			_bau_stapel.pop_front()
+	bau_zurueck.gebaut(z, typ, _ist_ausbau(typ))
 	if typ == Karte.KOMMANDANT:
 		_setze_kommandant(z)
 		werkzeug = Karte.FREI
@@ -5796,6 +5800,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var z := karte.zelle_bei(maus_welt())
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_wall_letzte = Karte.KEINE
+		bau_zurueck.schliesse()
 	if _setze_basis:
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
@@ -5874,6 +5879,9 @@ func _taste_gedrueckt(code: Key) -> void:
 				_kommandant_meldung(stelle_klonmaschine(karte.zelle_bei(maus_welt())))
 		KEY_G:
 			_ego_umschalten()
+		KEY_Z:
+			if not brakk_modus:
+				bau_zurueck.zurueck()   # letzten Bauschritt zurücknehmen (Normalspiel)
 		KEY_SPACE:
 			starte_welle()
 		KEY_L:
@@ -5922,6 +5930,7 @@ func _linksklick(z: Vector2i) -> void:
 	if _schild_fuer != Karte.KEINE:
 		energieschild.klick(z)
 	elif werkzeug != Karte.FREI:
+		bau_zurueck.beginne()   # ein Klick (und ein gezogener Wall) = ein Schritt für [Z]
 		baue(z, werkzeug)
 		_wall_letzte = z if werkzeug == Karte.WALL else Karte.KEINE
 	elif not _waehle_aus(maus_welt(), z):

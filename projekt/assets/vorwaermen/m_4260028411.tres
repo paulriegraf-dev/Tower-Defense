@@ -1,0 +1,34 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_ob1rn"]
+code = "
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_opaque, fog_disabled, shadows_disabled;
+uniform sampler2D bild : source_color, filter_nearest;
+uniform float scher = 0.0;
+uniform float schnitt = -1.0;
+uniform float unten = 0.0;
+void vertex() {
+	VERTEX.x += scher * VERTEX.y;
+	vec3 y = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(normalize(cross(y, INV_VIEW_MATRIX[2].xyz)), 0.0), vec4(y, 0.0),
+		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, y)), 0.0), MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+		vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+}
+void fragment() {
+	vec4 c = texture(bild, UV);
+	if (c.a < 0.5) discard;
+	if (schnitt >= 0.0 && ((unten < 0.5 && UV.y > schnitt) || (unten > 0.5 && UV.y <= schnitt))) discard;
+	if (COLOR.a < 0.99 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) > COLOR.a) discard;
+	ALBEDO = c.rgb * COLOR.rgb;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_ob1rn")
+shader_parameter/scher = 0.0
+shader_parameter/schnitt = -1.0
+shader_parameter/unten = 1.0

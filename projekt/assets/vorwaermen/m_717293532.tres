@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_0afjk"]
+code = "shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
+void fragment() {
+	vec2 f = abs(fract(UV * vec2(8.0, 4.0)) - 0.5);
+	float linie = step(0.44, max(f.x, f.y));
+	vec2 r = min(UV, 1.0 - UV);
+	float rand = step(min(r.x, r.y), 0.03);
+	float puls = 0.75 + 0.25 * sin(TIME * 3.0 + UV.x * 6.0);
+	ALBEDO = vec3(0.44, 0.82, 0.85);
+	ALPHA = (0.1 + 0.6 * linie + 1.0 * rand) * puls;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_0afjk")

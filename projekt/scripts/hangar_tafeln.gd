@@ -94,9 +94,11 @@ func knopf(r: Rect2, text: String, an: bool) -> void:
 
 # ------------------------------------------------------------------ Namen über den Figuren und Stempel
 
-## Zweizeilig: Dienstgrad und Name, darunter der Beiname. Scharf im UI-Raster (vorher 3D-Text).
+## Zweizeilig: Name, darunter der Spitzname. Scharf im UI-Raster (vorher 3D-Text). Die Schilder überdecken sich nie:
+## vorn stehende Figuren behalten ihren Platz, dahinter rückt ein Schild nach oben; am Rand bleibt es ganz im Bild.
 func namen() -> void:
 	var dran: Dictionary = hangar.schau.figur()
+	var schilder: Array = []   # je [Kopf, oben, unten, Farbe, aktiv]
 	for f: Dictionary in hangar.figuren + hangar.gaeste:
 		if not (f["knoten"] as Node3D).visible or (not dran.is_empty() and f != dran) or float(f["auftauchen"]) < 1.0:
 			continue
@@ -105,14 +107,33 @@ func namen() -> void:
 			continue
 		var p: Dictionary = f["p"]
 		var aktiv: bool = str(f["was"]) != "versetzt" or f == dran or f["ziel"] != f["ort"]   # wer gleich abgeht, trägt noch seinen vollen Namen
-		var oben := "%s %s" % [tr_(Nemesis.dienstgrad(p)), str(p.get("name", "?"))] if aktiv else str(p.get("name", "?"))
+		var oben := str(p.get("name", "?"))   # ohne Dienstgrad: den zeigen die Rangwinkel
 		var unten := (tr_("‚%s‘") % tr_(str(p.get("beiname", ""))) if str(p.get("beiname", "")) != "" else "") if aktiv else tr_("degradiert")   # statt „versetzt“
 		var farbe := Nemesis.umriss_farbe(p).lightened(0.35) if aktiv else Color("9aa0b0")
-		var y := kopf.y - 5.0
+		schilder.append([kopf, oben, unten, farbe, aktiv])
+	schilder.sort_custom(func(a: Array, c: Array) -> bool: return (a[0] as Vector2).y > (c[0] as Vector2).y)
+	var belegt: Array[Rect2] = []
+	for e: Array in schilder:
+		var kopf: Vector2 = e[0]
+		var groesse := Stil.NORMAL if bool(e[4]) else Stil.KLEIN
+		var unten := str(e[2])
+		var breite := maxf(Stil.breite(str(e[1]), groesse), Stil.breite(unten, Stil.KLEIN) if unten != "" else 0.0) + 6.0
+		var hoehe := 9.0 + (9.0 if unten != "" else 0.0)
+		var x := clampf(kopf.x, breite / 2.0 + 2.0, hangar._ui.size.x - breite / 2.0 - 2.0)
+		var r := Rect2(x - breite / 2.0, kopf.y - hoehe, breite, hoehe)
+		var weiter := true
+		while weiter:
+			weiter = false
+			for b: Rect2 in belegt:
+				if b.intersects(r):
+					r.position.y = b.position.y - hoehe - 1.0
+					weiter = true
+		belegt.append(r)
+		var y := r.end.y - 5.0
 		if unten != "":
-			schattenschrift(Vector2(kopf.x, y), unten, Stil.KLEIN, farbe.darkened(0.12))
+			schattenschrift(Vector2(x, y), unten, Stil.KLEIN, (e[3] as Color).darkened(0.12))
 			y -= 9.0
-		schattenschrift(Vector2(kopf.x, y), oben, Stil.NORMAL if aktiv else Stil.KLEIN, farbe)
+		schattenschrift(Vector2(x, y), str(e[1]), groesse, e[3])
 
 
 func schattenschrift(mitte: Vector2, text: String, groesse: int, farbe: Color) -> void:

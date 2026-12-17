@@ -311,6 +311,8 @@ func bewegung(seite: int) -> Array:
 	var r := maxf(rueck(0), rueck(1))
 	if r > 0.0:
 		versatz += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * r * 0.4   # Bildstoß 1–2 px
+	versatz += ego.lebendig.hand()   # Atmen, Landedelle, Geste der letzten Taste
+	winkel += ego.lebendig.hand_drehung()
 	return [versatz, winkel]
 
 

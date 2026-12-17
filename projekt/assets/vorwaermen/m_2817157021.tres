@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_d0o3k"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform vec4 farbe2 : source_color = vec4(1.0);
+uniform float lauf = 0.0;
+uniform float staerke = 0.0;
+uniform float unten = 1.0;
+float zufall(float x) {
+	return fract(sin(x * 91.17) * 43758.5453);
+}
+void fragment() {
+	float spalte = floor(UV.x * 160.0);
+	float y = UV.y;   // 0 oben, 1 unten
+	if (y > 1.0 - unten) {
+		discard;
+	}
+	float tempo = 1.2 + 2.0 * zufall(spalte);
+	float lang = 18.0 + 40.0 * zufall(spalte + 2.0);
+	float zeile = floor((y - lauf * tempo * 0.25) * lang);
+	float an = step(0.55, zufall(zeile * 7.0 + spalte * 3.0));
+	float kante = smoothstep(0.0, 0.04, (1.0 - unten) - y);   // die Spitze unten leuchtet hell
+	vec3 c = mix(farbe2.rgb, farbe.rgb, step(0.4, zufall(spalte + 4.0)));
+	float kern = 0.25 + 0.75 * an * (0.35 + 0.65 * zufall(spalte + 8.0));
+	ALBEDO = c * kern * staerke * (0.6 + 0.4 * (1.0 - kante) * 3.0);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_d0o3k")
+shader_parameter/farbe = Color(0.49803922, 0.8784314, 1, 1)
+shader_parameter/farbe2 = Color(0.7058824, 0.42352942, 1, 1)
+shader_parameter/lauf = 0.002548
+shader_parameter/staerke = 0.0
+shader_parameter/unten = 1.0

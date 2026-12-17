@@ -1917,11 +1917,11 @@ msgstr "Sonde 7 will ask again next time in Brakk Mode – or any time under Bra
 msgid "Verstanden. Das Tutorial findest du jederzeit unter Brakk-Modus → Tutorial."
 msgstr "Understood. You'll find the tutorial any time under Brakk Mode → Tutorial."
 
-msgid "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F]."
-msgstr "Training ground, Brakk. Go wild and try everything – nothing can go wrong here. [Enter] sends a practice wave. Questions? The Light Terminal at the base explains everything: [F]."
+msgid "Übungsgelände, Brakk. Vor dir die Bögen: cyan der Schießstand, gelb der Parkour, rot das Gefecht in der Ecke. Am Pult Stufe wählen und Start drücken: [F]. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis: [F]."
+msgstr "Training ground, Brakk. Ahead, the arches: cyan is the shooting range, yellow the parkour, red the Range Fight in the corner. At the console pick a level and hit Start: [F]. [Enter] sends a practice wave. Questions? The Light Terminal at the base: [F]."
 
-msgid "Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles."
-msgstr "Training ground, Brakk. Go wild and try everything – nothing can go wrong here. Questions? The Light Terminal at the base explains everything."
+msgid "Übungsgelände, Brakk. Vor dir die Bögen: cyan der Schießstand, gelb der Parkour, rot das Gefecht in der Ecke. Am Pult Stufe wählen und Start antippen. Fragen? Das Lichtterminal an der Basis erklärt dir alles."
+msgstr "Training ground, Brakk. Ahead, the arches: cyan is the shooting range, yellow the parkour, red the Range Fight in the corner. At the console pick a level and tap Start. Questions? The Light Terminal at the base explains everything."
 
 msgid "Übungsgelände: wieder Runde 1."
 msgstr "Training ground: back to round 1."
@@ -2515,8 +2515,8 @@ msgstr "Training Ground"
 msgid "HANGAR"
 msgstr "HANGAR"
 
-msgid "Parkour: zwei Mauern und eine Kistenreihe – Lichttreppe, Brücke, Sprung von Krone zu Krone.\n\nParkour mit Start- und Zielfeld: die Bestzeit bleibt.\n\nSchießstand: Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Leuchtfelder vor der Theke starten 30 Sekunden Challenge (Leicht, Normal, Schwer): ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator, Geiseln kosten Punkte. Das rote Feld startet ein Gefecht am Stand – echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle."
-msgstr "Parkour: two walls and a row of blocks – light stairs, bridge, jump from top to top.\n\nParkour has a start and a finish pad: your best time is kept.\n\nShooting range: dummies on four lanes pop up, move and duck. The glowing pads in front of the counter start a 30 second challenge (Easy, Normal, Hard): far, small and fast targets count more, hits in a row raise the multiplier, hostages cost points. The red pad starts a Range Fight – real enemies through the hangar gate.\n\n[Enter] sends a practice wave at any time."
+msgid "Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und [F] drücken: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle."
+msgstr "Three areas, each with its own arch, floor and light.\n\nShooting range (cyan): dummies on four lanes pop up, move and duck. At the console look at a button and press [F]: pick Easy, Normal or Hard, then Start – after 3-2-1 you have 30 seconds. Far, small and fast targets count more, hits in a row raise the multiplier. Hostages (violet and cyan, 'Do not shoot') cost points. Afterwards the result stands at the console. Without Start you can shoot freely.\n\nParkour (yellow): two walls and a row of blocks. Leaving the start arch starts the clock ('Go!'), the finish shows your time and best time. Turned back or fell: start again at the start arch.\n\nRange Fight (red): Start at the console sends real enemies through the hangar gate.\n\n[Enter] sends a practice wave at any time."
 
 msgid "Säule, Zeitlupe, Anker und Klon erscheinen rechts, sobald sie bereit sind. Ring wechseln: über den goldenen Knopf wischen."
 msgstr "Pillar, Slow Motion, Anchor and Clone appear on the right as soon as they are ready. Switch rings: swipe across the gold button."
@@ -2580,3 +2580,54 @@ msgstr "PARKOUR %.2f"
 
 msgid "BESTZEIT %s"
 msgstr "BEST %s"
+
+msgid "NICHT SCHIESSEN"
+msgstr "DO NOT SHOOT"
+
+msgid "GEFECHT"
+msgstr "RANGE FIGHT"
+
+msgid "NOCHMAL"
+msgstr "AGAIN"
+
+msgid "LOS!"
+msgstr "GO!"
+
+msgid "ERGEBNIS: %d PUNKTE"
+msgstr "RESULT: %d POINTS"
+
+msgid "Rekord %d"
+msgstr "Record %d"
+
+msgid "Rekord %d · [F] auf Nochmal"
+msgstr "Record %d · [F] on Again"
+
+msgid "Probewelle durchs Tor"
+msgstr "Practice wave through the gate"
+
+msgid "Bestzeit %.2f s"
+msgstr "Best time %.2f s"
+
+msgid "noch keine Bestzeit"
+msgstr "no best time yet"
+
+msgid "Zeit %.2f s"
+msgstr "Time %.2f s"
+
+msgid "Erst nach der Probewelle."
+msgstr "Only after the practice wave."
+
+msgid "Parkour abgebrochen – am Startbogen neu beginnen."
+msgstr "Parkour aborted – start again at the start arch."
+
+msgid "Gefecht: Sie kommen durchs Tor!"
+msgstr "Range Fight: they're coming through the gate!"
+
+msgid "Langsame Ziele, viel Zeit zum Zielen."
+msgstr "Slow targets, plenty of time to aim."
+
+msgid "Wie im Einsatz: Ziele ducken sich, Serien zählen."
+msgstr "Like a real mission: targets duck, streaks count."
+
+msgid "Schnell, Zickzack, Flinke – und Geiseln: nicht schießen!"
+msgstr "Fast, zigzag, nimble ones – and hostages: do not shoot!"

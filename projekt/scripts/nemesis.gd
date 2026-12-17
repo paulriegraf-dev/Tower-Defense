@@ -25,7 +25,21 @@ const EIGENNAMEN: Array[String] = [
 	"Tyr", "Mags", "Dross", "Kip", "Fenn", "Hask", "Bolzen", "Spule", "Ohm", "Diode",   # sprache: fest (Eigennamen)
 ]
 
-## Vorgabe Paul: selbst erstellen – 20 Beinamen mit Auslöser. Zuerst die Tat (Bedingung der Beförderung) …
+## Spitznamen der Benannten: zufällig gezogen, ein Wort, höchstens 9 Zeichen, auf Deutsch und Englisch gleich.
+## Nie doppelt unter allen gespeicherten Personen (auch Degradierten in der Chronik). Tat und Lage stehen getrennt in der
+## Person ("tat", "lage") und in der Chronik.
+const SPITZNAMEN: Array[String] = [   # sprache: fest (Spitznamen, in beiden Sprachen gleich)
+	"Turbo", "Domino", "Radar", "Veto", "Tango", "Kilo", "Zero", "Echo", "Omen", "Magma", "Cobra", "Bingo", "Diesel",
+	"Titan", "Salto", "Karma", "Smog", "Crash", "Reset", "Nitro", "Granit", "Kobalt", "Mamba", "Gong", "Orkan", "Kaktus",
+	"Wasabi", "Disco", "Jumbo", "Modem", "Sigma", "Delta", "Bravo", "Nova", "Piranha", "Panda", "Puma", "Jaguar",
+	"Python", "Gecko", "Tornado", "Sonar", "Pixel", "Joker", "Bazooka", "Samba", "Limbo", "Voodoo", "Rodeo", "Mojo",
+	"Bandit", "Gorilla", "Tiger", "Hammer", "Dynamo", "Atom", "Neon", "Xenon", "Lava", "Sumo", "Judo", "Chaos", "Yeti",
+	"Tempo",
+]
+
+## Bis 17.12. hieß ein Benannter nach seiner Tat bzw. Lage. Die alten Beinamen bleiben hier, damit alte Dateien beim Laden
+## Tat und Lage zurückbekommen und einmal einen Spitznamen erhalten (alte Chroniktexte bleiben, wie sie sind).
+## Zuerst die Tat (Bedingung der Beförderung) …
 const BEINAME_TAT := {
 	"zwei_begegnungen": "der Wiedergänger",   # zwei Begegnungen mit Brakk überlebt
 	"anteil": "Volltreffer",                  # ihm in einer Begegnung mehr als 25 % Leben genommen
@@ -177,7 +191,7 @@ func zeit() -> float:
 # ------------------------------------------------------------------ Personen
 
 func neue_person(art: String, rang: int = 0, eigenname: String = "", beiname: String = "") -> Dictionary:
-	var p := {"id": _naechste_id, "art": art, "rang": rang, "name": eigenname, "beiname": beiname, "titel": [], "tat": "",
+	var p := {"id": _naechste_id, "art": art, "rang": rang, "name": eigenname, "beiname": beiname, "titel": [], "tat": "", "lage": "",
 		"faehigkeit": "", "angewohnheit": "", "staerke": "", "schwaeche": "", "staerke_bekannt": false, "schwaeche_bekannt": false,
 		"bilanz": {"er": 0, "brakk": 0}, "begegnungen": 0, "bergungen": 0, "narbe": 0, "geborgen": false,
 		"taktik": {}, "chronik": [], "look": -1, "duell": {}, "vergeltung": "", "lauf": _neuer_lauf()}
@@ -315,9 +329,22 @@ static func _muster_bauen(m: String) -> Array:
 	return [RegEx.create_from_string(re + "$"), arten]
 
 
-## Name mit Dienstgrad und Beiname in der gewählten Sprache (gespeichert und verglichen wird voller_name).
+## Anzeige im Spiel (Befehl 24, Bossarena, Deathscreen, Hangar): „Morr ‚Turbo‘“ – ohne Dienstgrad, den zeigen die
+## Rangwinkel. Gespeichert, verglichen und in der Boss-Ankündigung steht voller_name.
 static func anzeige_name(p: Dictionary) -> String:
-	return satz(voller_name(p))
+	if bool(p.get("sonde", false)):
+		return str(p["name"])
+	if not benannt(p) or str(p.get("name", "")) == "":
+		return ""
+	var b := str(p.get("beiname", ""))
+	return str(p["name"]) if b == "" else Sprache.t("%s ‚%s‘") % [str(p["name"]), Sprache.t(b)]
+
+
+## Wie anzeige_name, mit Zusatztiteln: „Morr ‚Turbo‘ · Unbelehrbar“.
+static func anzeige_mit_titel(p: Dictionary) -> String:
+	var s := anzeige_name(p)
+	var t := titel_text(p)
+	return s if s == "" or t == "" else "%s · %s" % [s, satz(t)]
 
 
 ## Lebt die Einheit noch (nicht gefallen, nicht kampfunfähig)? Auch im Bild, in dem sie fällt.
@@ -484,7 +511,7 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 ## der Stand gegen Brakk.
 func _elite_tafel(p: Dictionary) -> void:
 	var faehig := PackedStringArray(NemesisFaehigkeiten.von_person(p).map(func(f: Variant) -> String: return tr(NemesisFaehigkeiten.name_von(str(f)))))
-	o24.tafeln.zeige({"art": "elite", "titel": satz(name_mit_titel(p)), "zeilen": [tr(str(ART_TEXT.get(str(p["art"]), ""))),
+	o24.tafeln.zeige({"art": "elite", "titel": anzeige_mit_titel(p), "zeilen": [tr(str(ART_TEXT.get(str(p["art"]), ""))),
 		tr("Fähigkeit: %s") % (" · ".join(faehig) if not faehig.is_empty() else "—")], "rechts": satz(bilanz_text(p).trim_prefix("Stand ")),
 		"farbe": umriss_farbe(p), "sek": Werte.NEMESIS_TAFEL_SEK, "pause": Werte.NEMESIS_TAFEL_PAUSE})
 
@@ -811,7 +838,8 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 	(p["lauf"] as Dictionary)["neu"] = true   # Teil 6: Neue verdrängen am Laufende, werden nicht selbst versetzt
 	(p["lauf"] as Dictionary)["wiedersehen"] = true   # wer gerade befördert wurde, braucht keine Wiedersehens-Zeile
 	p["name"] = _eigenname()
-	p["beiname"] = _beiname(grund, lage, e)
+	p["lage"] = _befoerderungs_lage(grund, lage, e)
+	p["beiname"] = spitzname()
 	p["tat"] = grund   # die Tat wird gemerkt (für spätere Titel und die Anzeige)
 	_staerke_schwaeche(p, grund)
 	p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), lage if lage != "" else str(_lauf_von(e)["kontext"]), o24.in_deckung)   # passend zur Tat
@@ -829,13 +857,13 @@ func befoerdern(e: Einheit, grund: String, lage: String = "") -> bool:
 	look_geben(p, personen)
 	NemesisLook.anziehen(e, int(p["look"]))
 	e.set_meta("nemesis_umriss", umriss_farbe(p))
-	var nm := voller_name(p)
-	var ruf := tr(SONDE_BEFOERDERUNG[randi() % SONDE_BEFOERDERUNG.size()]) % satz(nm)
+	var nm := anzeige_name(p)
+	var ruf := tr(SONDE_BEFOERDERUNG[randi() % SONDE_BEFOERDERUNG.size()]) % nm
 	if letzter:
 		_sonde(ruf)   # Brakk ist gefallen: die Beförderung zeigt der Deathscreen
 	else:
 		# sichtbar – Zeitlupe, Tafel mit der Tat, leuchtender Rangwinkel; Sonde 7 erst nach der Tafel
-		o24.tafeln.zeige({"art": "befoerderung", "titel": tr("Feldbeförderung: %s") % satz(nm), "zeilen": [tr("%s %s.") % [str(p["name"]), tr(str(TAT_TEXT.get(grund, grund)))]],
+		o24.tafeln.zeige({"art": "befoerderung", "titel": tr("Feldbeförderung: %s") % nm, "zeilen": [tr("%s %s.") % [str(p["name"]), tr(str(TAT_TEXT.get(grund, grund)))]],
 			"farbe": Werte.NEMESIS_UMRISS, "sek": Werte.NEMESIS_BEFOERDERUNG_SEK, "pause": 0.4, "danach": _sonde.bind(ruf)})
 		if spiel.ego != null:
 			spiel.ego.befoerderungs_lupe(e)
@@ -862,43 +890,54 @@ func _winkel_leuchten(e: Einheit) -> void:
 		tw.parallel().tween_property(s, "scale", Vector2.ONE, 0.22)
 
 
-## Lexikon (Reiter Brakk): die Auslöser einer Feldbeförderung – erzeugt aus TAT_TEXT und BEINAME_TAT.
+## Lexikon (Reiter Brakk): die Auslöser einer Feldbeförderung – erzeugt aus TAT_TEXT.
 static func lexikon_karte() -> Dictionary:
 	var ausloeser := [["zwei_begegnungen"], ["anteil"], ["rest"], ["medkit", "sabotage", "ladung"], ["sprengung"], ["sichtung"], ["letzter_treffer"]]
 	var zeilen: Array = []
 	for i in ausloeser.size():
 		var teile := PackedStringArray()
 		for grund: String in ausloeser[i]:
-			teile.append(Sprache.t("%s (‚%s‘)") % [Sprache.t(str(TAT_TEXT[grund])), Sprache.t(str(BEINAME_TAT[grund]))])
+			teile.append(Sprache.t(str(TAT_TEXT[grund])))
 		zeilen.append(Sprache.t("%d. %sDie Einheit %s.") % [i + 1, Sprache.t("Brakk unterbrochen: ") if teile.size() > 1 else "", Sprache.t(" – oder ").join(teile)])
 	return {"name": "Befehl 24 · Feldbeförderung", "unter": Sprache.t("wie sich eine Truppe einen Namen verdient"), "marke": Sprache.t("%d Auslöser") % ausloeser.size(),
 		"marke_farbe": Color("ffb84d"), "bild": {"symbol": "buch", "farbe": Color("ffb84d")},
 		"werte": [[Sprache.t("je Lauf"), Sprache.t("höchstens %d") % Werte.NEMESIS_FELD_MAX], [Sprache.t("Rang"), Sprache.t("1 · letzter Treffer 2")]],
 		"abschnitte": [[Sprache.t("Die Auslöser"), Color("ffb84d"), zeilen],
-			[Sprache.t("Garantie"), Color("7fe0ff"), [Sprache.t("Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s (‚%s‘).") % [Werte.NEMESIS_GARANTIE_WELLE, Sprache.t(str(TAT_TEXT["garantie"])), Sprache.t(str(BEINAME_TAT["garantie"]))]]],
-			[Sprache.t("Gut zu wissen"), Color("8b95a3"), [Sprache.t("Der letzte Treffer zählt nicht zur Grenze je Lauf."), Sprache.t("Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘).")]]]}
+			[Sprache.t("Garantie"), Color("7fe0ff"), [Sprache.t("Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s.") % [Werte.NEMESIS_GARANTIE_WELLE, Sprache.t(str(TAT_TEXT["garantie"]))]]],
+			[Sprache.t("Gut zu wissen"), Color("8b95a3"), [Sprache.t("Der letzte Treffer zählt nicht zur Grenze je Lauf."), Sprache.t("Jeder Benannte bekommt einen eigenen Spitznamen – nie zweimal derselbe.")]]]}
 
 
-## Beiname: Tat – bei Volltreffer, Wiedergänger und Garantie gehen Zustand und Lage vor.
-func _beiname(grund: String, lage: String, e: Einheit) -> String:
-	if grund in ["anteil", "zwei_begegnungen", "garantie"]:
-		if e.leben < e.max_leben * Werte.NEMESIS_KNAPP:
-			return BEINAME_ZUSTAND["knapp"]
-		if lage == "":
-			lage = str(_lauf_von(e)["kontext"])
-		if BEINAME_LAGE.has(lage) and not _beiname_vergeben(str(BEINAME_LAGE[lage])):
-			return BEINAME_LAGE[lage]
-		if o24.phase() in ["flucht", "sabotage"] and not _beiname_vergeben(str(BEINAME_ZUSTAND["frueh"])):
-			return BEINAME_ZUSTAND["frueh"]
-	return str(BEINAME_TAT.get(grund, "der Neue"))
+## Lage bei der Beförderung (gespeichert; Regeln wie „Brandfeld: fürchtet kein Feuer“ hängen daran): bei Volltreffer,
+## Wiedergänger und Garantie der Zustand („knapp“, „frueh“) oder die Lage beim Treffer, sonst "".
+func _befoerderungs_lage(grund: String, lage: String, e: Einheit) -> String:
+	if grund not in ["anteil", "zwei_begegnungen", "garantie"]:
+		return ""
+	if e.leben < e.max_leben * Werte.NEMESIS_KNAPP:
+		return "knapp"
+	if lage == "":
+		lage = str(_lauf_von(e)["kontext"])
+	if BEINAME_LAGE.has(lage):
+		return lage
+	return "frueh" if o24.phase() in ["flucht", "sabotage"] else ""
 
 
-## Trägt schon ein Benannter diesen Beinamen? (Lage-Beinamen sollen unterscheiden – sonst gilt der Beiname der Tat.)
-func _beiname_vergeben(b: String) -> bool:
+## Ein freier Spitzname aus SPITZNAMEN (Zufall), nie doppelt unter allen gespeicherten Personen – auch Degradierten
+## und Ausgeschalteten aus der Chronik. "" = keiner mehr frei (dann ohne Beinamen).
+func spitzname() -> String:
+	var belegt := {}
 	for p: Dictionary in personen:
-		if benannt(p) and str(p["beiname"]) == b:
-			return true
-	return false
+		belegt[str(p.get("beiname", ""))] = true
+	for c: Variant in chronik_global:
+		if c is Dictionary and (c as Dictionary).get("person", null) is Dictionary:
+			belegt[str(((c as Dictionary)["person"] as Dictionary).get("beiname", ""))] = true
+	return _freier_spitzname(belegt)
+
+
+static func _freier_spitzname(belegt: Dictionary) -> String:
+	var frei: Array = SPITZNAMEN.filter(func(n: String) -> bool: return not belegt.has(n))
+	return "" if frei.is_empty() else str(Zufall.waehle(frei))
+
+
 
 
 ## Stärke und Schwäche: meist passend zur Tat, sonst gezogen (ohne Widersprüche).
@@ -910,8 +949,8 @@ func _staerke_schwaeche(p: Dictionary, grund: String) -> void:
 	var sw := str(TAT_SCHWAECHE.get(grund, ""))
 	if sw == "" or Zufall.f() < 0.25:
 		var liste: Array = SCHWAECHEN.keys()
-		if str(p["beiname"]) == BEINAME_LAGE["brand"]:
-			liste.erase("feuer")   # Aschefuß fürchtet kein Feuer
+		if str(p.get("lage", "")) == "brand":
+			liste.erase("feuer")   # befördert im Brandfeld: fürchtet kein Feuer
 		if st == "nerven":
 			liste.erase("nerven_letzter")
 		sw = str(Zufall.waehle(liste))
@@ -945,10 +984,10 @@ func _garantie() -> void:
 
 # ------------------------------------------------------------------ Herausforderer (26.11., Paul)
 
-## Aus den Benannten: die beste Bilanz gegen Brakk – bevorzugt ein „Brakkbrecher“ oder wer mindestens
+## Aus den Benannten: die beste Bilanz gegen Brakk – bevorzugt, wer Brakk den letzten Treffer gab (Tat), oder wer mindestens
 ## HERAUSFORDERER_BEVORZUGT_RANG hat. {} = keiner.
 static func bester_herausforderer(liste: Array) -> Dictionary:
-	var bevorzugt := liste.filter(func(p: Dictionary) -> bool: return str(p["beiname"]) == str(BEINAME_TAT["letzter_treffer"]) or int(p["rang"]) >= Werte.HERAUSFORDERER_BEVORZUGT_RANG)
+	var bevorzugt := liste.filter(func(p: Dictionary) -> bool: return str(p.get("tat", "")) == "letzter_treffer" or int(p["rang"]) >= Werte.HERAUSFORDERER_BEVORZUGT_RANG)
 	var wahl: Dictionary = {}
 	for p: Dictionary in (bevorzugt if not bevorzugt.is_empty() else liste):
 		if wahl.is_empty() or _guete(p) > _guete(wahl):
@@ -1019,7 +1058,8 @@ func _herausforderer_befoerdern(ohne_art: String = "") -> Dictionary:
 		_zuordnen(beste, p)
 	p["rang"] = 2
 	p["name"] = _eigenname()
-	p["beiname"] = _beiname("garantie", "", beste)
+	p["lage"] = _befoerderungs_lage("garantie", "", beste)
+	p["beiname"] = spitzname()
 	p["tat"] = "garantie"
 	_staerke_schwaeche(p, "garantie")
 	p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), "", false)
@@ -1386,7 +1426,7 @@ static var datei := "user://nemesis.json"   # Tests setzen eine eigene Datei
 var nur_arena := false              # Partie der Bossarena – schreibt nemesis.json nie, auch nicht beim Verlassen (der Hangar bleibt)
 ## gespeicherte Felder je Person und ihr Standard (fehlt ein Feld in einer alten Datei, gilt der Standard)
 const FELDER := {
-	"id": 0, "art": "technogunner", "rang": 1, "name": "?", "beiname": "", "titel": [], "tat": "", "faehigkeit": "", "angewohnheit": "",
+	"id": 0, "art": "technogunner", "rang": 1, "name": "?", "beiname": "", "titel": [], "tat": "", "lage": "", "faehigkeit": "", "angewohnheit": "",
 	"staerke": "", "schwaeche": "", "staerke_bekannt": false, "schwaeche_bekannt": false, "bilanz": {"er": 0, "brakk": 0},
 	"begegnungen": 0, "bergungen": 0, "narbe": 0, "geborgen": false, "taktik": {}, "chronik": [], "appell": false,
 	"letzter_schaden": 0.0, "zuletzt_erledigt": false, "angewohnheit2": "", "look": -1, "duell": {}, "vergeltung": "",
@@ -1463,7 +1503,59 @@ static func _datei_lesen() -> Dictionary:
 	if f == null:
 		return {}
 	var d: Variant = JSON.parse_string(f.get_as_text())
-	return d as Dictionary if d is Dictionary else {}
+	f.close()
+	if not (d is Dictionary):
+		return {}
+	if _alte_beinamen(d as Dictionary) and not Labor.aktiv:
+		var w := FileAccess.open(datei, FileAccess.WRITE)   # einmal: die neuen Spitznamen bleiben
+		if w != null:
+			w.store_string(JSON.stringify(d, "\t"))
+			w.close()
+	return d as Dictionary
+
+
+## Alte Dateien (bis 17.12.): wer noch einen Tat- oder Lage-Beinamen trägt, bekommt Tat und Lage daraus zurück und einmal
+## einen Spitznamen (die Drei vom Appell behalten ihren; alte Chroniktexte bleiben). true = etwas geändert.
+static func _alte_beinamen(d: Dictionary) -> bool:
+	if not (d.get("personen", null) is Array):
+		return false
+	var alt := {BEINAME_ERSATZ: ["", ""], "der Neue": ["", ""]}
+	for t: String in BEINAME_TAT:
+		alt[str(BEINAME_TAT[t])] = ["tat", t]
+	for l: String in BEINAME_LAGE:
+		alt[str(BEINAME_LAGE[l])] = ["lage", l]
+	for z: String in BEINAME_ZUSTAND:
+		alt[str(BEINAME_ZUSTAND[z])] = ["lage", z]
+	var belegt := {}
+	var umstellen: Array = []
+	for x: Variant in (d["personen"] as Array):
+		var p := person_aus(x)   # wandelt auch „der Unbelehrbare“ um
+		if p.is_empty():
+			continue
+		if not bool(p["appell"]) and alt.has(str(p["beiname"])):
+			umstellen.append([x, p])
+		else:
+			belegt[str(p["beiname"])] = true
+	if umstellen.is_empty():
+		return false
+	for c: Variant in (d.get("chronik", []) as Array if d.get("chronik", []) is Array else []):
+		if c is Dictionary and (c as Dictionary).get("person", null) is Dictionary:
+			belegt[str(((c as Dictionary)["person"] as Dictionary).get("beiname", ""))] = true
+	for e: Array in umstellen:
+		var x: Dictionary = e[0]
+		var p: Dictionary = e[1]
+		var was: Array = alt[str(p["beiname"])]
+		if str(was[0]) == "tat" and str(p["tat"]) == "":
+			p["tat"] = str(was[1])
+		elif str(was[0]) == "lage" and str(p["lage"]) == "":
+			p["lage"] = str(was[1])
+		var neu := _freier_spitzname(belegt)
+		belegt[neu] = true
+		x["beiname"] = neu
+		x["tat"] = p["tat"]
+		x["lage"] = p["lage"]
+		x["titel"] = p["titel"]
+	return true
 
 
 ## Sonde 7 im Duell: {"begegnet", "besiegt"} über alle Läufe (fehlt in alten Dateien: 0).
@@ -1899,15 +1991,15 @@ func tod_bericht() -> Dictionary:
 func lauf_liste() -> Array:
 	var aus: Array = []
 	for b: Dictionary in befoerderungen:
-		aus.append([name_mit_titel(b["person"] as Dictionary), "befoerdert", str(TAT_TEXT.get(str(b["grund"]), ""))])
+		aus.append([anzeige_mit_titel(b["person"] as Dictionary), "befoerdert", str(TAT_TEXT.get(str(b["grund"]), ""))])
 	for p: Dictionary in personen + versetzt:   # auch wer am Laufende versetzt wurde
 		var n := int((p.get("lauf", {}) as Dictionary).get("bergungen", 0))
 		if benannt(p) and n > 0:
-			aus.append([name_mit_titel(p), "vertrieben", "" if n == 1 else "%d×" % n])
+			aus.append([anzeige_mit_titel(p), "vertrieben", "" if n == 1 else "%d×" % n])
 	for p: Dictionary in ausgeschaltet:
-		aus.append([name_mit_titel(p), "ausgeschaltet", ""])
+		aus.append([anzeige_mit_titel(p), "ausgeschaltet", ""])
 	for p: Dictionary in versetzt:
-		aus.append([name_mit_titel(p), "versetzt", str(p.get("nachfolger", ""))])   # von einem Neuen verdrängt
+		aus.append([anzeige_mit_titel(p), "versetzt", str(p.get("nachfolger", ""))])   # von einem Neuen verdrängt
 	return aus
 
 

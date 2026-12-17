@@ -225,7 +225,8 @@ func zaubern(fest: Dictionary = {}) -> bool:
 		_walze_anhalten()
 	else:
 		_walzen_drehen(n, k, dom)
-	ego.schulter.aktion("zauber", _cast_dauer)
+	if not PaulPosen.zeige(ego, _spell, _element, _cast_dauer):   # Zauberpose je Zauber (paul_posen.gd)
+		ego.schulter.aktion("zauber", _cast_dauer)
 	kit.klang("paul_kasse", "ui-klick", -4.0)
 	ego._fov_puls = maxf(ego._fov_puls, 1.5)   # Ausholen
 	return true
@@ -425,7 +426,7 @@ func weiter(dt: float) -> void:
 			wirke(str(e[1]), false, float(e[2]), sil)
 			multi_zahl += 1
 			kit.zaehle("multicast")
-			if sil == null:
+			if sil == null and not PaulPosen.zeige(ego, str(e[1]), element_von(str(e[1])), _cast_dauer * 0.5):   # Multicast: Pose nachgezogen
 				ego.schulter.aktion("zauber", _cast_dauer * 0.5)
 		else:
 			mnoch.append(e)

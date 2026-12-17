@@ -570,9 +570,6 @@ msgstr "No soldier, no file, no name on the wall. Just me, Commander."
 msgid "Befehl 24 · Feldbeförderung"
 msgstr "Order 24 · Field Promotion"
 
-msgid "%s (‚%s‘)"
-msgstr "%s (\"%s\")"
-
 msgid "%d. %sDie Einheit %s."
 msgstr "%d. %sThe unit %s."
 
@@ -606,8 +603,8 @@ msgstr "Triggers"
 msgid "Garantie"
 msgstr "Fallback"
 
-msgid "Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s (‚%s‘)."
-msgstr "No one promoted by Elite Wave %d: the unit %s (\"%s\")."
+msgid "Bis zur %d. Elitewelle noch niemand befördert: Die Einheit %s."
+msgstr "No one promoted by Elite Wave %d: the unit %s."
 
 msgid "Gut zu wissen"
 msgstr "Good to Know"
@@ -615,8 +612,11 @@ msgstr "Good to Know"
 msgid "Der letzte Treffer zählt nicht zur Grenze je Lauf."
 msgstr "The final blow doesn't count against the limit."
 
-msgid "Manchmal kommt der Beiname nicht aus der Tat, sondern aus der Lage beim Treffer (zum Beispiel ‚Falkenauge‘)."
-msgstr "Sometimes the nickname comes not from the deed but from the situation of the hit (for example \"Hawkeye\")."
+msgid "Jeder Benannte bekommt einen eigenen Spitznamen – nie zweimal derselbe."
+msgstr "Every named unit gets its own nickname – never the same one twice."
+
+msgid "%s ‚%s‘"
+msgstr "%s \"%s\""
 
 #. nemesis_faehigkeiten.gd – Namen (Durchschuss wie werte.po)
 msgid "Unterdrückungsfeuer"

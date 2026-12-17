@@ -28,6 +28,14 @@ const TRAEGER_ABSTAND := 4        # Deckenträger quer zu den Leuchtbändern
 
 var _spiel: Node
 var _boden2d: Node2D              # Metallboden als Zeichenebene der Karte
+var _nische := Vector2.ZERO       # Nische des Gegner-HQs in der linken Wand: von z bis z (leer = keine)
+
+const NISCHE_TIEF := 1.4          # so weit ist die Wand hinter dem Gegner-HQ zurückgesetzt (Felder)
+const HQ_HALB := 1.36             # halbe sichtbare Breite des HQ-Bilds (102 px × 1,7 / 64)
+const HQ_LUFT := 0.55             # Luft neben dem HQ-Bild bis zur Nischenwand
+const HQ_VERSATZ := 26.0 / 64.0   # das HQ-Bild steht so viele Felder südlich der Feldmitte (zonenbau.gd)
+const GEGNER_ROT := Color("c8322e")
+const EIGEN_CYAN := Color("4de0e8")
 
 
 func einrichten(spiel: Node) -> void:
@@ -53,14 +61,23 @@ func einrichten(spiel: Node) -> void:
 	var w_tex: Texture2D = load(BILD + "wand_paneel.png") if ResourceLoader.exists(BILD + "wand_paneel.png") else _wand_tex()
 	var wh := DECKE_HOEHE + WAND_TIEF
 	var wy := (DECKE_HOEHE - WAND_TIEF) / 2.0
-	for seite: Array in [
+	_nische = _hq_nische()
+	var seiten: Array = [
 			[Vector2(breite, wh), Vector3(mitte.x, wy, -RAND), 0.0],
 			[Vector2(breite, wh), Vector3(mitte.x, wy, float(Werte.ZEILEN) + RAND), PI],
 			[Vector2(tiefe, wh), Vector3(-RAND, wy, mitte.z), PI / 2.0],
-			[Vector2(tiefe, wh), Vector3(float(Werte.SPALTEN) + RAND, wy, mitte.z), -PI / 2.0]]:
+			[Vector2(tiefe, wh), Vector3(float(Werte.SPALTEN) + RAND, wy, mitte.z), -PI / 2.0]]
+	if _nische.y > _nische.x:   # linke Wand mit Lücke für die Nische des Gegner-HQs
+		seiten.remove_at(2)
+		for st: Vector2 in _links_stuecke():
+			seiten.append([Vector2(st.y - st.x, wh), Vector3(-RAND, wy, (st.x + st.y) / 2.0), PI / 2.0])
+	for seite: Array in seiten:
 		var g: Vector2 = seite[0]
 		_flaeche(g, seite[1], Vector3(0, float(seite[2]), 0), w_tex, Vector2(g.x / 2.0, g.y / 2.0))
 	_ausstatten(breite, tiefe, mitte)
+	if _nische.y > _nische.x:
+		_nische_bauen(w_tex, wh, wy)
+	_eigenes_hq()
 	# Bodengitter: Linien auf den Feldgrenzen, zur Ferne hin schwächer
 	var boden := MeshInstance3D.new()
 	var q := PlaneMesh.new()
@@ -90,6 +107,99 @@ func schild(text: String, feld_mitte: Vector2, hoehe: float = 2.2) -> Label3D:
 	l.position = Vector3(feld_mitte.x, hoehe, feld_mitte.y)
 	add_child(l)
 	return l
+
+
+## Abgegrenzter Bereich (Parkour, Schießstand, Gefecht): getönter Boden mit Leuchtrand über dem Rechteck der Felder,
+## halbhohes Geländer rundum (offen an den Lücken `offen`, je [Mitte, Breite] in Feldern auf dem Rand), Deckenlicht in
+## der Bereichsfarbe.
+func bereich(zellen: Array[Vector2i], farbe: Color, offen: Array = []) -> Rect2:
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for z: Vector2i in zellen:
+		lo = lo.min(Vector2(z))
+		hi = hi.max(Vector2(z) + Vector2.ONE)
+	lo = lo.max(Vector2(0.15, 0.15))
+	hi = hi.min(Vector2(float(Werte.SPALTEN) - 0.15, float(Werte.ZEILEN) - 0.15))
+	var r := Rect2(lo, hi - lo)
+	var m := r.get_center()
+	var boden := _kasten(Vector3(r.size.x, 0.01, r.size.y), Vector3(m.x, 0.006, m.y), farbe)
+	(boden.material_override as StandardMaterial3D).albedo_color = Color(farbe, 0.13)
+	(boden.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_kasten(Vector3(r.size.x * 0.5, 0.06, r.size.y * 0.5), Vector3(m.x, DECKE_HOEHE - 0.04, m.y), farbe)
+	var ecken: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		_gelaender(ecken[i], ecken[(i + 1) % 4], farbe, offen)
+	return r
+
+
+## Geländer von a nach b (halbhoch, Pfosten jedes Feld, Handlauf mit Leuchtband, Leuchtlinie am Boden); Lücken bleiben frei.
+func _gelaender(a: Vector2, b: Vector2, farbe: Color, offen: Array) -> void:
+	var lang := a.distance_to(b)
+	var d := (b - a) / lang
+	var stuecke: Array[Vector2] = [Vector2(0.0, lang)]   # von, bis entlang der Kante
+	for o: Array in offen:
+		var p: Vector2 = o[0]
+		var t := (p - a).dot(d)
+		if (a + d * t).distance_to(p) > 0.3 or t < -0.5 or t > lang + 0.5:
+			continue
+		var neu: Array[Vector2] = []
+		for st: Vector2 in stuecke:
+			var von := t - float(o[1]) / 2.0
+			var bis := t + float(o[1]) / 2.0
+			if bis <= st.x or von >= st.y:
+				neu.append(st)
+				continue
+			if von > st.x:
+				neu.append(Vector2(st.x, von))
+			if bis < st.y:
+				neu.append(Vector2(bis, st.y))
+		stuecke = neu
+	for st: Vector2 in stuecke:
+		var l := st.y - st.x
+		if l < 0.2:
+			continue
+		var mitte := a + d * (st.x + st.y) / 2.0
+		var g := Vector3(l, 0.05, 0.05) if absf(d.x) > 0.5 else Vector3(0.05, 0.05, l)
+		_kasten(g, Vector3(mitte.x, GELAENDER, mitte.y), KISTE)
+		_kasten(g * Vector3(1, 0.5, 1) + Vector3(0, 0, 0), Vector3(mitte.x, GELAENDER - 0.05, mitte.y), farbe)
+		_kasten(g * Vector3(1, 0.4, 1), Vector3(mitte.x, 0.012, mitte.y), farbe)
+		var n := maxi(1, roundi(l))
+		for i in n + 1:
+			var p := a + d * (st.x + l * float(i) / float(n))
+			_kasten(Vector3(0.06, GELAENDER, 0.06), Vector3(p.x, GELAENDER / 2.0, p.y), KISTE_DUNKEL)
+
+
+const GELAENDER := 0.55                   # Höhe der Geländer zwischen den Bereichen
+
+
+## Torbogen mit Schild über dem Eingang eines Bereichs: zwei Pfosten quer zu `quer`, Sturz mit Leuchtband, Schild darüber.
+func torbogen(mitte: Vector2, quer: Vector2, breite: float, farbe: Color, text: String) -> Label3D:
+	var q := quer.normalized()
+	const HOCH := 2.7
+	for s: float in [-1.0, 1.0]:
+		var p := mitte + q * s * breite / 2.0
+		_kasten(Vector3(0.2, HOCH, 0.2), Vector3(p.x, HOCH / 2.0, p.y), KISTE_DUNKEL)
+		_kasten(Vector3(0.24, 0.06, 0.24), Vector3(p.x, 0.03, p.y), farbe)
+		_kasten(Vector3(0.05, HOCH - 0.4, 0.05) + Vector3(absf(q.y), 0, absf(q.x)) * 0.17, Vector3(p.x, HOCH / 2.0, p.y), farbe)
+	var lang := Vector3(absf(q.x), 0, absf(q.y)) * (breite + 0.2) + Vector3(absf(q.y), 0, absf(q.x)) * 0.22
+	_kasten(lang + Vector3(0, 0.28, 0), Vector3(mitte.x, HOCH, mitte.y), KISTE_DUNKEL)
+	_kasten(lang * Vector3(1, 0, 1) + Vector3(0, 0.05, 0) + Vector3(absf(q.y), 0, absf(q.x)) * 0.02, Vector3(mitte.x, HOCH - 0.16, mitte.y), farbe)
+	var l := schild(text, mitte, HOCH + 0.45)
+	l.modulate = farbe
+	l.font_size = 40
+	return l
+
+
+## Deckenluke über dem Landepunkt: dunkler Schacht im Rahmen, ein Leuchtring in der Farbe der Lichtsäule.
+func deckenluke(mitte: Vector2, farbe: Color) -> void:
+	var y := DECKE_HOEHE - 0.06
+	_kasten(Vector3(2.3, 0.1, 2.3), Vector3(mitte.x, y, mitte.y), KISTE_DUNKEL)
+	_kasten(Vector3(2.0, 0.12, 2.0), Vector3(mitte.x, y - 0.01, mitte.y), farbe)
+	_kasten(Vector3(1.8, 0.14, 1.8), Vector3(mitte.x, y - 0.02, mitte.y), Color("06040a"))
+	for i in 4:   # Warnstreifen an den Kanten
+		var d := Vector2.from_angle(float(i) * PI / 2.0) * 1.08
+		_kasten(Vector3(0.5 if absf(d.x) < 0.1 else 0.12, 0.12, 0.5 if absf(d.y) < 0.1 else 0.12),
+			Vector3(mitte.x + d.x, y - 0.02, mitte.y + d.y), WARN)
 
 
 ## Leuchtendes Bodenfeld (Startfeld der Schießstand-Challenge).
@@ -167,8 +277,7 @@ static func _wand_tex() -> Texture2D:
 
 
 static func _gitter_shader() -> Shader:
-	var s := Shader.new()
-	s.code = """shader_type spatial;
+	var s := ShaderHalter.shader("""shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 uniform vec4 farbe : source_color;
 varying vec3 welt;
@@ -180,7 +289,7 @@ void fragment() {
 	ALBEDO = farbe.rgb;
 	ALPHA = farbe.a * linie * (0.35 + 0.65 * nah);
 }
-"""
+""")
 	return s
 
 
@@ -230,12 +339,18 @@ func _ausstatten(breite: float, tiefe: float, mitte: Vector3) -> void:
 		if not weg.is_empty():
 			tore[weg[0]] = true
 	for z: Vector2i in tore:
-		_tor(z)
+		if not _in_nische(z):   # das Gegner-HQ steht frei in seiner Nische, ohne Tor davor
+			_tor(z)
 	# Lichtleiste am Wandfuß, Deckenleuchten
-	for w: Array in [[Vector3(breite, 0.05, 0.05), Vector3(mitte.x, 0.2, -RAND + 0.04)],
+	var leisten: Array = [[Vector3(breite, 0.05, 0.05), Vector3(mitte.x, 0.2, -RAND + 0.04)],
 			[Vector3(breite, 0.05, 0.05), Vector3(mitte.x, 0.2, float(Werte.ZEILEN) + RAND - 0.04)],
 			[Vector3(0.05, 0.05, tiefe), Vector3(-RAND + 0.04, 0.2, mitte.z)],
-			[Vector3(0.05, 0.05, tiefe), Vector3(float(Werte.SPALTEN) + RAND - 0.04, 0.2, mitte.z)]]:
+			[Vector3(0.05, 0.05, tiefe), Vector3(float(Werte.SPALTEN) + RAND - 0.04, 0.2, mitte.z)]]
+	if _nische.y > _nische.x:   # links nicht quer vor der Nische
+		leisten.remove_at(2)
+		for st: Vector2 in _links_stuecke():
+			leisten.append([Vector3(0.05, 0.05, st.y - st.x), Vector3(-RAND + 0.04, 0.2, (st.x + st.y) / 2.0)])
+	for w: Array in leisten:
 		_kasten(w[0], w[1], LICHT)
 		for hk: float in [2.6, 2.85]:   # Kabelkanäle darüber
 			var kk: Vector3 = w[0]
@@ -267,6 +382,87 @@ func _kiste(z: Vector2i, hoehe: float, tex: Texture2D, h: int) -> void:
 		m.uv1_scale = Vector3.ONE / maxf(0.3, g)
 		unten += g
 		i += 1
+
+
+## Nische für das Gegner-HQ am linken Kartenrand: z-Bereich (von, bis), so breit wie das Bild plus Luft. Kein HQ am
+## linken Rand: leer.
+func _hq_nische() -> Vector2:
+	var hq := Werte.START_ZELLE
+	if hq.x > 0:
+		return Vector2.ZERO
+	var zm := float(hq.y) + 0.5 + HQ_VERSATZ
+	return Vector2(maxf(0.2, zm - HQ_HALB - HQ_LUFT), minf(float(Werte.ZEILEN) - 0.2, zm + HQ_HALB + HQ_LUFT))
+
+
+func _in_nische(z: Vector2i) -> bool:
+	return _nische.y > _nische.x and z.x <= 0 and float(z.y) + 1.0 > _nische.x and float(z.y) < _nische.y
+
+
+## Linke Wand ohne die Nische: Stücke (von, bis) in z.
+func _links_stuecke() -> Array[Vector2]:
+	var aus: Array[Vector2] = []
+	for st: Vector2 in [Vector2(-RAND, _nische.x), Vector2(_nische.y, float(Werte.ZEILEN) + RAND)]:
+		if st.y - st.x > 0.01:
+			aus.append(st)
+	return aus
+
+
+## Nische hinter dem Gegner-HQ: zurückgesetzte Rückwand, Seitenwände und Decke bis zur Hallendecke (kein Sturz, kein
+## Balken davor), roter Boden bis vor das HQ, rote Leuchtbänder an Kanten, Rückwand und Decke.
+func _nische_bauen(w_tex: Texture2D, wh: float, wy: float) -> void:
+	var breit := _nische.y - _nische.x
+	var zm := (_nische.x + _nische.y) / 2.0
+	var hinten := -RAND - NISCHE_TIEF
+	var xm := -RAND - NISCHE_TIEF / 2.0
+	_flaeche(Vector2(breit, wh), Vector3(hinten, wy, zm), Vector3(0, PI / 2.0, 0), w_tex, Vector2(breit / 2.0, wh / 2.0))
+	_flaeche(Vector2(NISCHE_TIEF, wh), Vector3(xm, wy, _nische.x), Vector3.ZERO, w_tex, Vector2(NISCHE_TIEF / 2.0, wh / 2.0))
+	_flaeche(Vector2(NISCHE_TIEF, wh), Vector3(xm, wy, _nische.y), Vector3(0, PI, 0), w_tex, Vector2(NISCHE_TIEF / 2.0, wh / 2.0))
+	_flaeche(Vector2(NISCHE_TIEF + 0.1, breit), Vector3(xm, DECKE_HOEHE, zm), Vector3(PI / 2.0, 0, 0), _platten_tex(), Vector2(NISCHE_TIEF, breit))
+	_kasten(Vector3(NISCHE_TIEF + 0.06, 0.04, breit), Vector3(xm, -0.02, zm), Color("2a0e12"))   # Boden der Nische
+	var rot := _kasten(Vector3(NISCHE_TIEF + 1.1, 0.01, breit - 0.1), Vector3(-RAND - NISCHE_TIEF + (NISCHE_TIEF + 1.1) / 2.0, 0.008, zm), GEGNER_ROT)
+	(rot.material_override as StandardMaterial3D).albedo_color = Color(GEGNER_ROT, 0.38)
+	(rot.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for z: float in [_nische.x + 0.06, _nische.y - 0.06]:   # Leuchtkanten am Rand der Nische, vom Boden bis zur Decke
+		_kasten(Vector3(0.12, DECKE_HOEHE, 0.08), Vector3(-RAND + 0.02, DECKE_HOEHE / 2.0, z), GEGNER_ROT)
+	_kasten(Vector3(0.05, 0.12, breit), Vector3(hinten + 0.04, 0.2, zm), GEGNER_ROT)            # Leiste am Fuß der Rückwand
+	_kasten(Vector3(0.05, 0.16, breit - 0.4), Vector3(hinten + 0.04, 4.0, zm), GEGNER_ROT)      # Band über dem HQ
+	_kasten(Vector3(NISCHE_TIEF * 0.7, 0.06, breit * 0.6), Vector3(xm, DECKE_HOEHE - 0.05, zm), GEGNER_ROT.lightened(0.25))
+	var schein := MeshInstance3D.new()   # roter Schein auf der Rückwand hinter dem HQ (additiv)
+	var q := QuadMesh.new()
+	q.size = Vector2(breit - 0.2, 3.6)
+	schein.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(GEGNER_ROT, 0.35)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	schein.material_override = m
+	schein.rotation = Vector3(0, PI / 2.0, 0)
+	schein.position = Vector3(hinten + 0.03, 1.8, zm)
+	schein.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(schein)
+
+
+## Eigenes HQ: freier Sockel mit cyanem Licht (Leuchtrahmen um die Basisfelder, Schein darunter, Deckenleuchte darüber).
+func _eigenes_hq() -> void:
+	var k: Karte = _spiel.karte
+	if k.basis == Karte.KEINE:
+		return
+	var felder := Karte.basis_felder(k.basis)
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for f: Vector2i in felder:
+		lo = lo.min(Vector2(f))
+		hi = hi.max(Vector2(f) + Vector2.ONE)
+	var mitte := (lo + hi) / 2.0
+	var g := hi - lo
+	var platte := _kasten(Vector3(g.x - 0.1, 0.01, g.y - 0.1), Vector3(mitte.x, 0.007, mitte.y), EIGEN_CYAN)
+	(platte.material_override as StandardMaterial3D).albedo_color = Color(EIGEN_CYAN, 0.18)
+	(platte.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for r: Array in [[Vector3(g.x, 0.05, 0.06), Vector3(mitte.x, 0.03, lo.y)], [Vector3(g.x, 0.05, 0.06), Vector3(mitte.x, 0.03, hi.y)],
+			[Vector3(0.06, 0.05, g.y), Vector3(lo.x, 0.03, mitte.y)], [Vector3(0.06, 0.05, g.y), Vector3(hi.x, 0.03, mitte.y)]]:
+		_kasten(r[0], r[1], EIGEN_CYAN)
+	_kasten(Vector3(g.x * 0.6, 0.06, g.y * 0.6), Vector3(mitte.x, DECKE_HOEHE - 0.05, mitte.y), EIGEN_CYAN.lightened(0.2))
 
 
 ## Tor in der Wand vor einem Eingangsfeld am Kartenrand: Pfosten, Sturz mit Warnstreifen, dunkle Öffnung.

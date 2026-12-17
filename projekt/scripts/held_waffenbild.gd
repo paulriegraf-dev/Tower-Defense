@@ -255,6 +255,8 @@ func bewegung(r: float) -> Array:
 		versatz += Vector2(2.0, 3.0) * r
 		versatz += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * r * 0.5   # Bildstoß
 	versatz += ego._sway + Vector2(0, 7.0 * ego._delle) * 0.6
+	versatz += ego.lebendig.hand()   # Atmen, Landedelle, Geste der letzten Taste
+	winkel += ego.lebendig.hand_drehung()
 	return [versatz, winkel]
 
 

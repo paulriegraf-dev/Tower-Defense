@@ -255,10 +255,10 @@ func _schritte() -> bool:
 
 func _punkt1() -> void:
 	var a := {"beiname": "der Rest", "rang": 2, "bilanz": {"er": 5, "brakk": 0}}
-	var b := {"beiname": "Brakkbrecher", "rang": 1, "bilanz": {"er": 1, "brakk": 1}}
+	var b := {"beiname": "Turbo", "tat": "letzter_treffer", "rang": 1, "bilanz": {"er": 1, "brakk": 1}}
 	var c := {"beiname": "der Rest", "rang": 3, "bilanz": {"er": 2, "brakk": 0}}
-	pruefe(Nemesis.bester_herausforderer([a, b, c]) == c, "bevorzugt (Brakkbrecher oder Rang 3), darunter die beste Bilanz")
-	pruefe(Nemesis.bester_herausforderer([a, b]) == b, "Brakkbrecher geht vor der besseren Bilanz")
+	pruefe(Nemesis.bester_herausforderer([a, b, c]) == c, "bevorzugt (letzter Treffer an Brakk oder Rang 3), darunter die beste Bilanz")
+	pruefe(Nemesis.bester_herausforderer([a, b]) == b, "letzter Treffer an Brakk geht vor der besseren Bilanz")
 	pruefe(Nemesis.bester_herausforderer([a, {"beiname": "x", "rang": 1, "bilanz": {"er": 0, "brakk": 3}}]) == a, "sonst die beste Bilanz")
 	var alte := n.personen.duplicate()
 	var p := n.herausforderer_waehlen()

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/neu/ego/hangar/wand_paneel.png" id="1_idfdp"]
+
+[resource]
+shading_mode = 0
+albedo_color = Color(0.68, 0.69725496, 0.7129412, 1)
+albedo_texture = ExtResource("1_idfdp")
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

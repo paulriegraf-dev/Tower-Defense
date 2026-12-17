@@ -35,12 +35,14 @@ var _platz := Karte.KEINE               # Start des Parkours; Wall A liegt 3 Fel
 var _wall_a: Array[Vector2i] = []
 var _wall_b: Array[Vector2i] = []
 var _hangar: BrakkHangar                # Halle in der Ego-/Schultersicht (brakk_hangar.gd)
-var _stand_schild: Label3D              # Schild über dem Schießstand: Rekord bzw. Zeit und Punkte der Challenge
-var _start_feld := Karte.KEINE          # Leuchtfeld: wer es betritt, startet die Schießstand-Challenge
+var _plan: BrakkUebungsplan             # Lage von Schießstand, Parkour und Gefecht (brakk_uebungsplan.gd)
 var _challenge := 0.0                   # Restzeit der Challenge (0 = keine)
+var _zaehlen := 0.0                     # Countdown vor der Challenge (3 … 0; 0 = keiner)
 var _punkte := 0
-var _start_frei := false                # erst vom Feld gehen, dann zählt das nächste Betreten
+var _ergebnis := -1                     # Punkte der letzten Challenge (−1 = noch keine)
 const REKORD := "brakk_schiessstand_rekord"
+const EINSTIEG_MIN := 1.5               # Sekunden: so lange steht das Ladebild im Übungsgelände mindestens
+var _start_ms := 0
 
 
 ## Vom Brakk-Mode-Start (main.gd, nach dem Einschalten der Ego-Sicht): Frage zeigen – oder gleich los (Startmenü).
@@ -128,7 +130,61 @@ func _starte() -> void:
 	spiel._protokoll["sandbox_sprung"] = true   # hier zählen keine Erfolge
 	spiel.budget = UEBUNG_BUDGET
 	_setze_stufen()
+	_plan = BrakkUebungsplan.new(self)
+	if spiel.kommandant != null:
+		_plan.planen(_brakk_zelle(), _blick())
+		if _plan.blick_start != Vector2.ZERO and spiel.ego != null:
+			(spiel.ego as EgoModus).gier = atan2(-_plan.blick_start.x, -_plan.blick_start.y)   # beide Torbögen im Bild
+			(spiel.ego as EgoModus).nick = START_NICK
 	_baue_parkour()
+	_start_ms = Time.get_ticks_msec()
+	Ladebild.nur_schwarz(get_tree())   # nach der Frage kurz wieder das Ladebild, bis die Halle steht
+	_halle_bauen()
+	EinstiegBereit.anmelden(_einstieg)
+
+
+## Ladebild und Landung warten, bis Halle, Schießstand und Schilder stehen – mindestens EINSTIEG_MIN Sekunden.
+func _einstieg() -> float:
+	if _aus:
+		return 1.0
+	if _hangar == null:
+		return 0.0
+	return clampf(float(Time.get_ticks_msec() - _start_ms) / 1000.0 / EINSTIEG_MIN, 0.0, 1.0)
+
+
+## Halle, Schießstand und Schilder auf einen Schlag, noch hinter dem Ladebild: die Landung beginnt schon in der Halle.
+func _halle_bauen() -> void:
+	if _hangar != null or spiel.ego == null or spiel.hd == null:
+		return
+	if _ss == null and spiel.kommandant != null:
+		_stand_aufstellen()
+	_hangar = BrakkHangar.new()
+	(spiel.hd as Node).add_child(_hangar)
+	_hangar.einrichten(spiel)
+	_hangar.sichtbar(true)
+	_hq_fest(true)
+	_ue = BrakkUebung.new(self)
+	_ue.einrichten(_hangar, _plan)
+
+
+## HQ-Bilder in der Halle (hd_ansicht.gd): das Gegner-HQ steht fest in seiner Nische zur Halle hin, statt sich zur Kamera
+## zu drehen; das eigene bleibt aufrecht (dreht nur um die Hochachse, kippt nicht in Wand oder Boden).
+func _hq_fest(an: bool) -> void:
+	var hq: Variant = spiel.get("hq")
+	if hq is Node and is_instance_valid(hq):
+		if an and Werte.START_ZELLE.x <= 0:
+			(hq as Node).set_meta("bild_fest", PI / 2.0)
+		elif (hq as Node).has_meta("bild_fest"):
+			(hq as Node).remove_meta("bild_fest")
+	if an:
+		spiel.karte.set_meta("basis_aufrecht", true)
+	elif spiel.karte.has_meta("basis_aufrecht"):
+		spiel.karte.remove_meta("basis_aufrecht")
+
+
+## Die Halle für die Landung (Kamera und Lichtsäule bleiben unter der Decke), sonst null.
+func halle() -> BrakkHangar:
+	return _hangar if is_instance_valid(_hangar) and not _aus else null
 
 
 ## „Später“ (in der Frage).
@@ -164,6 +220,7 @@ func _schliessen(neu: bool) -> void:
 	_scheiben_weg()
 	if is_instance_valid(_hangar):
 		_hangar.queue_free()
+		_hq_fest(false)
 	if spiel != null:
 		spiel.tutorial = null
 	queue_free()
@@ -217,8 +274,8 @@ func _funk_weiter(echt: float) -> void:
 				return
 			funk = "spricht"
 			_wurzel.visible = true
-			_setze_text(tr("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis erklärt dir alles: [F].") if ego.touch == null
-				else tr("Übungsgelände, Brakk. Tob dich aus und probier alles aus – hier geht nichts schief. Fragen? Das Lichtterminal an der Basis erklärt dir alles."))
+			_setze_text(tr("Übungsgelände, Brakk. Vor dir die Bögen: cyan der Schießstand, gelb der Parkour, rot das Gefecht in der Ecke. Am Pult Stufe wählen und Start drücken: [F]. Mit [Enter] kommt eine Probewelle. Fragen? Das Lichtterminal an der Basis: [F].") if ego.touch == null
+				else tr("Übungsgelände, Brakk. Vor dir die Bögen: cyan der Schießstand, gelb der Parkour, rot das Gefecht in der Ecke. Am Pult Stufe wählen und Start antippen. Fragen? Das Lichtterminal an der Basis erklärt dir alles."))
 		"spricht":
 			if _gezeigt >= _text.text.length():
 				_funk_rest -= echt
@@ -322,13 +379,16 @@ func _brakk_zelle() -> Vector2i:
 	return spiel.karte.zelle_bei(spiel.kommandant.position)
 
 
-## Platz für den Parkour suchen und bauen: zwei Mauerstücke (je 3 Felder quer), dazwischen 2 Felder Lücke.
-## Anlauf = 3 Felder rechts von Wall A. Gesucht wird nah bei Brakk, wo das ganze Rechteck frei ist.
+## Parkour bauen: zwei Mauerstücke (je 3 Felder quer), dazwischen 2 Felder Lücke, dahinter Kisten zum Springen.
+## Anlauf = 3 Felder rechts von Wall A. Die Lage kommt aus dem Plan; ohne Plan nah bei Brakk, wo das Rechteck frei ist.
 func _baue_parkour() -> void:
 	var k: Karte = spiel.karte
 	var b := _brakk_zelle()
 	var beste := INF
-	for dy in range(-6, 7):
+	if _plan != null and _plan.parkour != Karte.KEINE:
+		_platz = _plan.parkour
+		beste = -1.0   # Lage aus dem Plan (mit Lücke zu den anderen Bereichen)
+	for dy in (range(-6, 7) if beste > 0.0 else []):
 		for dx in range(-4, 9):
 			var a := b + Vector2i(dx, dy)
 			if not _parkour_passt(a):
@@ -372,20 +432,26 @@ func _schiessstand(echt: float) -> void:
 	if spiel.phase != BAU or funk == "":
 		return
 	if _ss == null:
-		_ss = BrakkSchiessstand.new(self)
-		var blick := Vector2(-1.0, 0.0)
-		var ego: EgoModus = spiel.ego
-		if ego != null:
-			blick = Vector2(ego._vorne().x, ego._vorne().z).normalized()
-		var b := _brakk_zelle()
-		_stand = _ss.einrichten(b, blick)
-		_start_feld = _ss.start_feld(b)
-		if _stand.is_empty():
-			_stand = _stand_plaetze(STAND.size())
-			_ss.statisch(_stand, blick)
-		if _start_feld == Karte.KEINE:
-			_start_feld = _challenge_feld()
+		_stand_aufstellen()
 	_punkte += _ss.weiter(echt, _challenge > 0.0)
+
+
+func _stand_aufstellen() -> void:
+	_ss = BrakkSchiessstand.new(self)
+	var blick := _blick()
+	if _plan != null and _plan.stand != Karte.KEINE:
+		_stand = _ss.einrichten(_plan.stand, _plan.richtung, true)
+	else:
+		_stand = _ss.einrichten(_brakk_zelle(), blick)
+	if _stand.is_empty():
+		_stand = _stand_plaetze(STAND.size())
+		_ss.statisch(_stand, blick)
+
+
+## Brakks Blickrichtung in Feldern (ohne Ego-Sicht: nach links, dorther kommen die Myriaden).
+func _blick() -> Vector2:
+	var ego: EgoModus = spiel.ego
+	return Vector2(ego._vorne().x, ego._vorne().z).normalized() if ego != null else Vector2(-1.0, 0.0)
 
 
 const ZIEL_ABSTAND := 5.0
@@ -444,14 +510,15 @@ func _ziel_platz(z: Vector2i) -> bool:
 		and not k.checkpoints.has(z) and z != _brakk_zelle()
 
 
-## Keine Mauer und kein Gebäude zwischen Brakk und dem Feld `nach` – von Brakks echter Position aus, in kleinen
-## Schritten abgetastet, mit einem Rand von 0,3 Feldern zu beiden Seiten (die Scheibe ist kein Punkt).
-func _sicht_frei(_von: Vector2i, nach: Vector2i) -> bool:
+## Keine Mauer und kein Gebäude zwischen dem Feld `von` (Brakks Feld: seine echte Position) und dem Feld `nach`, in
+## kleinen Schritten abgetastet, mit einem Rand von 0,3 Feldern zu beiden Seiten (die Scheibe ist kein Punkt).
+func _sicht_frei(von: Vector2i, nach: Vector2i) -> bool:
 	var k: Karte = spiel.karte
-	var a: Vector2 = spiel.kommandant.position
+	var eigene := _brakk_zelle()
+	var a: Vector2 = spiel.kommandant.position if von == eigene else k.mitte(von)
 	var b: Vector2 = k.mitte(nach)
 	var quer := (b - a).orthogonal().normalized() * 0.3 * Werte.ZELLE
-	var eigene := _brakk_zelle()
+	eigene = von
 	var schritte := maxi(1, ceili(a.distance_to(b) / Werte.ZELLE * 10.0))
 	for i in range(1, schritte):
 		var p := a.lerp(b, float(i) / float(schritte))
@@ -476,81 +543,46 @@ func _ziele_uebrig() -> int:
 
 # ------------------------------------------------------------------ Hangar und Schießstand-Challenge
 
-## Halle nur in der Ego-/Schultersicht (Draufsicht: Decke wäre im Bild). Schilder an Parkour und Schießstand,
-## Leuchtfeld für die Challenge: drauftreten startet WERTE.UEBUNG_CHALLENGE_SEK Sekunden, Scheiben kommen sofort wieder,
-## große zählen doppelt; der beste Wert bleibt im Profil (REKORD).
+## Halle nur in der Ego-/Schultersicht (Draufsicht: Decke wäre im Bild). Die Challenge startet am Pult des Schießstands
+## (BrakkUebung): Stufe wählen, Start → 3-2-1 → WERTE.UEBUNG_CHALLENGE_SEK Sekunden; Scheiben kommen sofort wieder,
+## große zählen doppelt; der beste Wert je Stufe bleibt im Profil (REKORD), danach steht das Ergebnis am Pult.
 func _hangar_weiter(echt: float) -> void:
 	var ego: EgoModus = spiel.ego
-	if _hangar == null and ego != null and spiel.hd != null and not ego.landet():
-		_hangar = BrakkHangar.new()
-		(spiel.hd as Node).add_child(_hangar)
-		_hangar.einrichten(spiel)
-		if _platz != Karte.KEINE:
-			_hangar.schild(tr("PARKOUR"), _feld3(_platz + Vector2i(-4, 0)), 2.4)
+	if _hangar == null:
+		_halle_bauen()
 	if _hangar == null:
 		return
 	_hangar.sichtbar(ego != null)
-	if _stand_schild == null and _start_feld != Karte.KEINE:
-		var m := Vector2.ZERO
-		for z: Vector2i in _stand:
-			m += _feld3(z)
-		_stand_schild = _hangar.schild("", m / float(_stand.size()), 2.6)
-		_stufen_felder = {_start_feld: "normal"}
-		if Werte.SCHIESSSTAND_STUFEN and _ss != null:
-			var quer := Vector2i(int(-_ss.richtung.y), int(_ss.richtung.x))
-			for e: Array in [[_start_feld - quer, "leicht"], [_start_feld + quer, "schwer"]]:
-				var z: Vector2i = e[0]
-				if spiel.karte.in_karte(z) and spiel.karte.ist_begehbar(z) and z != _brakk_zelle():
-					_stufen_felder[z] = e[1]
-		for z: Vector2i in _stufen_felder:
-			var st: String = _stufen_felder[z]
-			_hangar.feld_marke(_feld3(z), STUFEN_FARBE[st])
-			var text := tr("Aufs Feld: 30-s-Challenge") if _stufen_felder.size() == 1 else tr(STUFEN_NAME[st])
-			var l := _hangar.schild(text, _feld3(z), 0.3)   # am Boden, nicht vor dem Gesicht
-			l.font_size = 18
-			l.modulate = STUFEN_FARBE[st]
-		_ue = BrakkUebung.new(self)
-		var q := Vector2i(int(-_ss.richtung.y), int(_ss.richtung.x)) if _ss != null else Vector2i.ZERO
-		_ue.einrichten(_hangar, _platz, _start_feld, q)
-	if _stand_schild == null:
-		return
-	_ue.weiter(echt)
-	var feld_stufe: String = _stufen_felder.get(_brakk_zelle(), "") if spiel.kommandant != null else ""
-	var auf_feld := feld_stufe != ""
+	if _zaehlen > 0.0:
+		var vorher := ceili(_zaehlen)
+		_zaehlen -= echt
+		if spiel.phase != BAU:
+			_zaehlen = 0.0
+		elif _zaehlen <= 0.0:
+			_zaehlen = 0.0
+			_challenge_los()
+		elif ceili(_zaehlen) < vorher:
+			Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 	if _challenge > 0.0:
 		_challenge -= echt
 		if spiel.phase != BAU:
 			_challenge = 0.0   # Probewelle gestartet: abgebrochen
 		elif _challenge <= 0.0:
 			_challenge_ende()
-	elif auf_feld and _start_frei and spiel.phase == BAU:
-		_challenge = Werte.UEBUNG_CHALLENGE_SEK
-		_punkte = 0
-		_stufe = feld_stufe
-		if _ss != null:
-			_ss.stufe = _stufe
-			_ss.weg(true)   # frisch los: gleich die ersten Figuren
-		Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
-		spiel.melde(tr("Challenge läuft: %d Sekunden!") % int(Werte.UEBUNG_CHALLENGE_SEK), 2.0)
-	_start_frei = not auf_feld and _challenge <= 0.0
 	_punkte = maxi(0, _punkte)
-	if _challenge > 0.0:
-		_stand_schild.text = (tr(STUFEN_NAME[_stufe]) + " · " if _stufen_felder.size() > 1 else "") \
-			+ tr("%d s · %d Punkte") % [ceili(_challenge), _punkte]
-	elif _stufen_felder.size() > 1:
-		var zeilen: Array[String] = []
-		for st: String in ["leicht", "normal", "schwer"]:
-			zeilen.append("%s %d" % [tr(STUFEN_NAME[st]), int(Profil.einstellung(_rekord_name(st), 0))])
-		_stand_schild.text = tr("SCHIESSSTAND") + "\n" + tr("Rekord: %s") % " · ".join(zeilen)
-	else:
-		_stand_schild.text = tr("SCHIESSSTAND") + "\n" + tr("Rekord: %d") % int(Profil.einstellung(REKORD, 0))
+	if _ue != null:
+		_ue.weiter(echt)
 
 
 const STUFEN_NAME := {"leicht": "Leicht", "normal": "Normal", "schwer": "Schwer"}
 const STUFEN_FARBE := {"leicht": Color("74b3bb"), "normal": Color("70d0da"), "schwer": Color("c87743")}
-var _stufen_felder := {}               # Startfeld -> Stufe der Challenge
+const STUFEN_SATZ := {"leicht": "Langsame Ziele, viel Zeit zum Zielen.",
+	"normal": "Wie im Einsatz: Ziele ducken sich, Serien zählen.",
+	"schwer": "Schnell, Zickzack, Flinke – und Geiseln: nicht schießen!"}
+const ZAEHLEN_SEK := 3.0                # Countdown vor der Challenge
+const START_NICK := 0.12                # Startblick leicht gehoben: die Schilder der Torbögen sind im Bild
 var _stufe := "normal"
-var _ue: BrakkUebung                   # Anzeige, Parkour-Bestzeit, Gefecht am Stand (brakk_uebung.gd)
+var _ue: BrakkUebung                   # Bereiche, Pulte, Anzeige, Parkour, Gefecht (brakk_uebung.gd)
 
 
 ## Rekord je Stufe; Normal behält den alten Namen (frühere Rekorde bleiben gültig).
@@ -558,8 +590,34 @@ func _rekord_name(st: String) -> String:
 	return REKORD if st == "normal" else REKORD + "_" + st
 
 
+## Pult „Start“: Countdown 3-2-1, dann die Challenge in der gewählten Stufe. Auch während einer laufenden Challenge
+## beginnt sie von vorn.
+func challenge_starten(st: String) -> void:
+	if spiel.phase != BAU:
+		spiel.melde(tr("Erst nach der Probewelle."), 2.0)
+		return
+	_stufe = st
+	_challenge = 0.0
+	_ergebnis = -1
+	_zaehlen = ZAEHLEN_SEK
+	if _ss != null:
+		_ss.stufe = _stufe
+		_ss.weg()
+	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
+
+
+func _challenge_los() -> void:
+	_challenge = Werte.UEBUNG_CHALLENGE_SEK
+	_punkte = 0
+	if _ss != null:
+		_ss.stufe = _stufe
+		_ss.weg(true)   # frisch los: gleich die ersten Figuren
+	Ton.spiele(spiel, "stand-serie", 0.0, 0.0, "ui-klick-neu")
+
+
 func _challenge_ende() -> void:
 	_challenge = 0.0
+	_ergebnis = _punkte
 	Ton.spiele(spiel, "stand-ende", 0.0, 0.0, "ui-klick")
 	var rekord := int(Profil.einstellung(_rekord_name(_stufe), 0))
 	if _punkte > rekord:
@@ -569,21 +627,15 @@ func _challenge_ende() -> void:
 		spiel.melde(tr("Challenge vorbei: %d Punkte (Rekord %d).") % [_punkte, rekord], 4.0)
 
 
-## Leuchtfeld zwei Felder von Brakks Start in Richtung Schießstand – nicht auf dem Start selbst (dort steht das Terminal,
-## jeder Gang zurück würde die Challenge auslösen).
-func _challenge_feld() -> Vector2i:
-	var b := _brakk_zelle()
-	if _stand.is_empty():
-		return Karte.KEINE
-	var m := Vector2.ZERO
-	for z: Vector2i in _stand:
-		m += Vector2(z)
-	var r := (m / float(_stand.size()) - Vector2(b)).normalized()
-	for d: float in [2.0, 3.0, 1.0]:
-		var z := b + Vector2i((r * d).round())
-		if z != b and spiel.karte.in_karte(z) and spiel.karte.ist_begehbar(z) and not _stand.has(z):
-			return z
-	return Karte.KEINE
+## Nimmt eine Pulttaste [F] statt des Lichtterminals? (brakk_ringe.gd) Es gilt, was man anschaut, bei Gleichstand das
+## Nähere – nie beides.
+func pult_vor_terminal() -> bool:
+	return _ue != null and _ue.f_ziel() != []
+
+
+## [F] bzw. Kontextknopf: die angeschaute Pulttaste drücken. false = keine Taste im Blick.
+func pult_f() -> bool:
+	return _ue != null and _ue.druecken()
 
 
 func _feld3(z: Vector2i) -> Vector2:

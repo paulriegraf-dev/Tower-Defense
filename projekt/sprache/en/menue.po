@@ -1935,6 +1935,12 @@ msgstr "Movement smoothing"
 msgid "Zielhilfe (Maus)"
 msgstr "Aim assist (mouse)"
 
+msgid "Kamerawackeln"
+msgstr "Camera shake"
+
+msgid "Mausempfindlichkeit"
+msgstr "Mouse sensitivity"
+
 msgid "links"
 msgstr "left"
 

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/_archiv/**)",
+      "Read(/.godot/**)",
+      "Read(/partien/**)",
+      "Read(/web-entwicklung/**)",
+      "Read(/labor/laeufe/**)",
+      "Read(/assets/**/quelle_*.png)",
+      "Read(/**/*.import)"
+    ]
+  }
+}

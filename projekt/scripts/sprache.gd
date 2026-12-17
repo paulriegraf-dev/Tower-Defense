@@ -2,7 +2,7 @@ class_name Sprache extends RefCounted
 ## Sprachwahl Deutsch / Englisch (nur statisch, kein Autoload).
 ##
 ## Der deutsche Text ist der Schlüssel: `tr("Zurück")` im Knoten, `Sprache.t("Zurück")` überall sonst. Die englischen
-## Texte liegen als PO-Dateien in `res://sprache/en/` (Aufbau und Regeln: LIESMICH.md, Abschnitt „Sprache“).
+## Texte liegen als PO-Dateien in `res://sprache/en/` (Aufbau und Regeln: `doku/sprache.md`).
 ##
 ## Falle Rückfall-Sprache: Sind englische Übersetzungen im TranslationServer und die Sprache steht auf "de", zeigt
 ## Godot trotzdem Englisch. Darum sind bei Deutsch gar keine Übersetzungen eingetragen, bei Englisch alle, und die

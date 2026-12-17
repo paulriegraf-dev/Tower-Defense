@@ -498,7 +498,7 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 	elif ego.ringwerk._am_terminal():
 		Stil.schreibe_mittig(ego._bild, m + Vector2(0, 12.0 * px), ego._t(Sprache.t("[F] Lichtterminal – Hilfe und Ringe") if ego.spiel.tutorial is BrakkTutorial else Sprache.t("[F] Lichtterminal – Ringe kaufen")), 18, EgoModus.LICHT)
 	var l := 3.0 * px
-	var lucke := 2.0 * px
+	var lucke := (2.0 + ego.gefuehl.kreuz_luecke()) * px   # öffnet sich beim Laufen, Springen, nach dem Schuss
 	var d := px * 0.6
 	var farbe := Color(EgoModus.LICHT, 0.9)
 	ego._bild.draw_rect(Rect2(m.x - lucke - l, m.y - d / 2.0, l, d), farbe)
@@ -637,7 +637,8 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 	for i in liste.size():
 		var e: Array = liste[i]
 		var art: String = e[0]
-		var r := Rect2(x + i * (s + abst), y, s, s)
+		var hl := ego.lebendig.kaestchen(art)   # [Aufblitzen, Wackeln] (ego_lebendig.gd)
+		var r := Rect2(x + i * (s + abst) + float(hl[1]), y, s, s)
 		var offen := art == "treppe" or f.frei(art)
 		var rest := clampf(float(e[2]), 0.0, 1.0)
 		var an := bool(e[4]) and offen
@@ -679,6 +680,8 @@ func _faehigkeiten_kaestchen(g: Vector2, f: BrakkFortschritt, liste: Array, fluc
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), str(e[1]), 14, Color.WHITE)
 		else:
 			Stil.schreibe_mittig(ego._bild, Vector2(r.get_center().x, r.end.y - 7.0), Sprache.t("St.%d", "erfahrung") % int(BrakkFortschritt.ab_tabelle(f.anfuehrer)[art]), 14, Stil.TEXT_BLASS)
+		if float(hl[0]) > 0.0:
+			ego._bild.draw_rect(r.grow(2.0 * float(hl[0])), Color(1, 1, 1, 0.55 * float(hl[0])), false, 3.0)   # bereit: blitzt auf
 		if flucht and str(e[1]) in Order24.FLUCHT_GESPERRT:
 			ego._bild.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))   # in der Flucht gedimmt
 	if flucht:

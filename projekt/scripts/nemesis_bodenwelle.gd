@@ -69,8 +69,7 @@ func vorwarnen(rect: Rect2, richtung: Vector2i, sek: float, nr: int, zahl: int) 
 	ebene.size = Vector2(rect.size.x / Werte.ZELLE, rect.size.y / Werte.ZELLE)
 	flaeche.mesh = ebene
 	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = SHADER
+		_shader = ShaderHalter.shader(SHADER)
 	var stoff := ShaderMaterial.new()
 	stoff.shader = _shader
 	stoff.set_shader_parameter("farbe", Werte.BOSS_TELEGRAPH_ORANGE)

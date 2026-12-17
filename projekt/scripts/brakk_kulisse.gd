@@ -145,8 +145,7 @@ func _netz(mesh: Mesh, mat: ShaderMaterial) -> MeshInstance3D:
 
 
 func _stoff(code: String) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = code
+	var sh := ShaderHalter.shader(code)
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	return mat

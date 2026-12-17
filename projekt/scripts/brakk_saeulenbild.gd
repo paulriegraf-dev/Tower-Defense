@@ -33,8 +33,7 @@ static var _shader := {}
 
 static func _stoff(name: String, code: String) -> ShaderMaterial:
 	if not _shader.has(name):
-		var s := Shader.new()
-		s.code = code
+		var s := ShaderHalter.shader(code)
 		_shader[name] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shader[name]

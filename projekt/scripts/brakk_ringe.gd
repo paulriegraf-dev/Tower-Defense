@@ -70,6 +70,8 @@ func _ringleiste(g: Vector2) -> void:
 func _am_terminal() -> bool:
 	if ego.spiel.order24 != null:
 		return ego.brakk.fortschritt != null and not ego.brakk.oben and ego.spiel.order24.am_terminal(ego._fuss2d())   # Ringterminal in Order 24, auch im Kampf
+	if ego.spiel.tutorial is BrakkTutorial and (ego.spiel.tutorial as BrakkTutorial).pult_vor_terminal():
+		return false   # Übungshalle: die angeschaute Pulttaste hat [F] (nie beides)
 	if ego.kit is EgoPaul and (ego.kit as EgoPaul).gacha.nah():
 		return true   # Pauls Gacha-Automat neben dem Terminal
 	if ego.brakk.fortschritt == null or ego.spiel.phase != 0 or ego.karte.basis == Karte.KEINE or ego.brakk.oben:

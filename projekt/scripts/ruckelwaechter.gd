@@ -5,7 +5,7 @@ extends Node
 ## dazukamen (= fehlen im Vorwärm-Katalog) und welche Knoten neu waren (Auslöser). Am Ende eine Zeile
 ## „RUCKEL OK|FEHL …“ auf der Konsole und im Protokoll.
 ## Benutzung: jedes Fenster-Werkzeug mit TD_RUCKEL=<datei> laufen lassen (z. B. held_fenster, brakk_effektfenster,
-## leistungslauf); echte Hänger zeigt nur ein Lauf mit Fenster und ohne Shader-Cache (LIESMICH → „Hänger-Test“).
+## leistungslauf); echte Hänger zeigt nur ein Lauf mit Fenster und ohne Shader-Cache (`doku/browser-leistung.md` → „Hänger-Test“).
 
 const GRENZE_MS := 33.0
 const RUHE_NACH_WAERMEN := 2.0   # Sekunden nach Einstieg/Vorwärmen, die noch nicht zählen (Aufbau, Ladebild blendet aus)

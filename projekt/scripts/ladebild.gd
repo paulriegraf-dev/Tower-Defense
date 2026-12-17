@@ -22,7 +22,6 @@ const NACH_DEM_LADEN := 0.45         # Sekunden: Rest auffüllen
 const AUSBLENDEN := 0.3
 const SCHWARZ_EIN := 0.15            # Einblendung ins Schwarz, bevor neu geladen wird
 const SCHWARZ_MAX := 16.0            # Sicherheit: so lange wartet das Brakk-Ladebild höchstens auf die Landung (Szene + Vorwärmen)
-const HELD_GROESSE := 96.0           # Brakk-Modus: Porträt des Helden über dem Tipp (Menü-Bildpunkte)
 const VORWAERMEN_MAX := 12.0         # Sicherheit: so lange wartet das Ladebild höchstens auf das Vorwärmen der Shader
 
 static var _aktiv: Ladebild = null
@@ -147,8 +146,6 @@ func _male() -> void:
 	var mx := WELT.x / 2.0
 	Stil.schreibe_mittig(ci, Vector2(mx, Marke.PROZENT_Y), tr("%d %%") % floori(_fuellung * 100.0), Stil.NORMAL, Stil.HOLO_TEXT)
 	Stil.schreibe_mittig(ci, Vector2(mx, Marke.TIPP_Y), tr(_tipp), Stil.NORMAL, TIPP_FARBE)
-	if _schwarz:
-		_male_held(ci)
 	# 11.12. (Paul): im Fenster (am PC) zusätzlich ein Hinweis auf Vollbild – wie unten rechts im Startmenü
 	if _im_fenster() and not _tipp.begins_with("[F11]"):
 		var text := tr("[F11] Vollbild – im Fenster wird es eng")
@@ -156,19 +153,6 @@ func _male() -> void:
 		var r := Rect2(Vector2(roundf(mx - w / 2.0), 326.0), Vector2(w, 14.0))
 		Stil.holo_pille(ci, r, Stil.GOLD, 0.55 + 0.2 * sin(_gesamt * 2.5))
 		Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.9))
-
-
-## Brakk-Modus: Porträt des gewählten Helden links neben dem Siegel, mit Holo-Rahmen.
-func _male_held(ci: Control) -> void:
-	var held := Werte.anfuehrer if Werte.ego_hat(Werte.anfuehrer) else "brakk"
-	var bild := Anfuehrer.portraet(held)
-	if bild == null:
-		return
-	var r := Rect2(Vector2(36.0, WELT.y / 2.0 - HELD_GROESSE / 2.0 - 20.0), Vector2(HELD_GROESSE, HELD_GROESSE))
-	ci.draw_rect(r.grow(3.0), Color(Marke.GRUND.darkened(0.3), 0.9))
-	ci.draw_texture_rect(bild, r, false)
-	ci.draw_rect(r.grow(3.0), Color(Stil.HOLO_TEXT, 0.55 + 0.2 * sin(_gesamt * 2.0)), false, 1.0)
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y + 14.0), Anfuehrer.name(held), Stil.KLEIN, Stil.HOLO_TEXT)
 
 
 static func _im_fenster() -> bool:

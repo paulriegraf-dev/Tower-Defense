@@ -1415,3 +1415,15 @@ msgstr "Offline, your build stays a Phantom Log to upload."
 
 msgid "Später fortsetzen geht – etwas anderes starten zählt als Niederlage."
 msgstr "You can resume later – starting something else counts as a defeat."
+
+msgid "[Z] nimmt den letzten Bau zurück (nur in der Bauphase)."
+msgstr "[Z] undoes your last build (Build Phase only)."
+
+msgid "Zurücknehmen nur in der Bauphase."
+msgstr "Undo only works in the Build Phase."
+
+msgid "Die Stellung ist schon besetzt – erst die Truppe abziehen."
+msgstr "The Post is already manned. Pull the troop out first."
+
+msgid "Zurückgenommen (+%d)"
+msgstr "Undone (+%d)"

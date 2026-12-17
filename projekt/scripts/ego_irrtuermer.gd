@@ -1481,7 +1481,7 @@ func male_waffen(g: Vector2, wpx: float) -> void:
 		return
 	var bild := ego._bild
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
-	var schwank := (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx
+	var schwank := (ego._sway + Vector2(0, 7.0 * ego._delle) + ego.lebendig.hand()) * wpx
 	# rechte Hand: Prellbolzenwerfer (Platzhalter aus Code), getönt in der Farbe des Handrings
 	var ts := Vector2(_tex_werfer.get_size()) * wpx * 1.3
 	var pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 10.0 * wpx) + wipp + schwank + Vector2(_rueck * 2.0, _rueck * 6.0) * wpx

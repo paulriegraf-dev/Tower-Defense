@@ -1,21 +1,21 @@
 class_name BrakkSchiessstand
 extends RefCounted
-## Schießstand im Übungsgelände (Brakk-Tutorial): eine Theke vor Brakks Start, dahinter bis zu drei Bahnen in die Tiefe
+## Schießstand im Übungsgelände (Brakk-Tutorial): eine Theke vor dem Standplatz (BrakkUebungsplan), dahinter bis zu drei Bahnen in die Tiefe
 ## mit Holo-Raster und ein Kugelfang. Zielfiguren (Myriaden-Attrappen auf Ständern, PixelLab) klappen hoch, fahren
 ## seitlich auf ihrer Bahn und klappen bei einem Treffer nach hinten um; über dem Ziel steigen die Punkte auf.
 ## Getroffen wird ein unsichtbarer Gegner, der mit der Figur fährt (Trefferhöhe und -radius über seine Metadaten,
 ## ego_modus.gd _ziel_mitte/_ziel_radius) – so zählen alle Waffen und Fähigkeiten wie im Spiel.
 ## Frei: je Bahn eine Figur, sind alle gefallen, stehen sie nach BrakkTutorial.STAND_NEU wieder.
 ## Challenge: laufend neue Figuren an zufälligen Stellen, jede steht nur STEHT_SEK; tiefere Bahnen zählen mehr,
-## Schildträger doppelt. Findet sich vor Brakk kein Platz für Bahnen, stehen die Figuren fest (alte Aufstellung).
-## Schwierigkeit (Werte.SCHIESSSTAND_STUFEN, drei Startfelder nebeneinander): Leicht – langsam, lange stehend;
+## Schildträger doppelt. Findet sich vor dem Standplatz kein Platz für Bahnen, stehen die Figuren fest (alte Aufstellung).
+## Schwierigkeit (Werte.SCHIESSSTAND_STUFEN, drei Stufentasten am Pult, BrakkUebung): Leicht – langsam, lange stehend;
 ## Normal; Schwer – schnell, kurz, mit Zickzack, flinken Krabblern (Bonus) und Geiseln (Treffer kostet Punkte).
 ## Vier Bahnen mit halbhohen Barrieren davor, die Figuren fahren auf Schienen. Attrappen eigener Gegner: Hund,
 ## Schildträger, Sprenger (robust, mehr Punkte), Battlesphäre (klein, Bonus), Flinke. In der Challenge ducken sich
 ## Figuren kurz hinter die Barriere (nicht zu treffen). Serie: jeder Treffer ohne entkommene Figur erhöht den
 ## Multiplikator (×1 … ×4), eine entkommene Figur oder eine getroffene Geisel setzt ihn zurück.
 
-const BAHN_ABSTAND: Array[float] = [4.0, 6.0, 8.0, 10.0]   # Felder vor Brakks Startfeld
+const BAHN_ABSTAND: Array[float] = [4.0, 6.0, 8.0, 10.0]   # Felder vor dem Standplatz
 const BAHN_HALB := 2                    # Bahnbreite: so viele Felder zu jeder Seite
 const THEKE := 1.6                      # Theke so weit vor dem Startfeld
 const PUNKTE: Array[int] = [1, 2, 3, 4] # je Bahn (vorn → hinten)
@@ -67,7 +67,8 @@ const METALL_DUNKEL := Color("333e48")
 var tut: BrakkTutorial
 var spiel: Node
 var bahnen: Array = []                  # {mitte: Vector2 (Felder), quer: Vector2, halb: float, nr: int}
-var richtung := Vector2.LEFT            # von Brakk zu den Bahnen
+var richtung := Vector2.LEFT            # vom Standplatz zu den Bahnen
+var stand := Vector2i.ZERO              # Standplatz des Schützen hinter der Theke
 var stufe := "normal"                   # Schwierigkeit der laufenden Challenge
 var ziele: Array = []                   # {g, bahn, s, v, typ, pivot, sprite, phase, t, leben, blitz, gross}
 var _schilder: Array = []               # aufsteigende Punkte: [Label3D, Rest]
@@ -83,12 +84,14 @@ func _init(t: BrakkTutorial) -> void:
 	spiel = t.spiel
 
 
-## Bahnen vor Brakk suchen (Richtung, in der die meisten und breitesten Bahnen frei sind; Blickrichtung bevorzugt).
-## Gibt die Bahnmitten als Felder zurück (leer: kein Platz).
-func einrichten(b: Vector2i, blick: Vector2) -> Array[Vector2i]:
+## Bahnen vor dem Standplatz `b` suchen (Richtung, in der die meisten und breitesten Bahnen frei sind; Blickrichtung
+## bevorzugt; `fest`: nur in Blickrichtung, die Übungshalle hat den Platz geplant). Gibt die Bahnmitten als Felder
+## zurück (leer: kein Platz).
+func einrichten(b: Vector2i, blick: Vector2, fest := false) -> Array[Vector2i]:
 	var beste: Array = []
 	var bester := -1.0
-	for d: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
+	stand = b
+	for d: Vector2 in ([blick] if fest else [Vector2.LEFT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT]):
 		var liste := _bahnen_fuer(b, d)
 		var wert := 0.0
 		for l: Dictionary in liste:
@@ -136,14 +139,6 @@ func statisch(plaetze: Array[Vector2i], blick: Vector2) -> void:
 	if spiel.hd != null and _wurzel == null:
 		_wurzel = Node3D.new()
 		(spiel.hd as Node).add_child(_wurzel)
-
-
-## Startfeld der Challenge: direkt vor Brakk, vor der Theke.
-func start_feld(b: Vector2i) -> Vector2i:
-	var z := b + Vector2i(richtung)
-	if bahnen.is_empty() or not spiel.karte.in_karte(z) or not spiel.karte.ist_begehbar(z):
-		return Karte.KEINE
-	return z
 
 
 # ------------------------------------------------------------------ Aufbau (Theke, Bahnen, Kugelfang)
@@ -274,8 +269,7 @@ func _holodeck(vorn: Vector2, hinten: Vector2, quer: Vector2, breite: float) -> 
 
 ## Gitter mit Linien alle halbe Felder (Größe der Fläche in Feldern), Rand heller.
 static func _holo_mat(groesse: Vector2) -> ShaderMaterial:
-	var s := Shader.new()
-	s.code = """shader_type spatial;
+	var s := ShaderHalter.shader("""shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 uniform vec2 groesse;
 varying vec3 welt;
@@ -290,7 +284,7 @@ void fragment() {
 	float nah = smoothstep(0.8, 2.6, distance(welt, CAMERA_POSITION_WORLD));   // dicht vor dem Kopf ausblenden
 	ALPHA = (0.015 + 0.3 * linie + 0.6 * rand) * puls * nah;
 }
-"""
+""")
 	var m := ShaderMaterial.new()
 	m.shader = s
 	m.set_shader_parameter("groesse", groesse)
@@ -325,8 +319,7 @@ func _kasten(groesse: Vector3, pos: Vector3, farbe: Color, tex: Texture2D = null
 
 
 static func _raster_shader() -> Shader:
-	var s := Shader.new()
-	s.code = """shader_type spatial;
+	var s := ShaderHalter.shader("""shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 void fragment() {
 	vec2 f = abs(fract(UV * vec2(8.0, 4.0)) - 0.5);
@@ -337,7 +330,7 @@ void fragment() {
 	ALBEDO = vec3(0.44, 0.82, 0.85);
 	ALPHA = (0.1 + 0.6 * linie + 1.0 * rand) * puls;
 }
-"""
+""")
 	return s
 
 
@@ -373,11 +366,73 @@ func _stelle(bahn: int, typ: String, s: float, tempo: float = 1.0) -> void:
 		sp.shaded = false
 		sp.double_sided = true
 		pv.add_child(sp)
+		if typ == "geisel":
+			_verbuendet(pv, gross)
 		_wurzel.add_child(pv)
 		z["pivot"] = pv
 		z["sprite"] = sp
 	ziele.append(z)
 	_setzen(z)
+
+
+## Geisel = Verbündeter: violett-cyanes „Nicht schießen“-Zeichen (durchgestrichenes Fadenkreuz) und Schrift über dem
+## Kopf, ein Leuchtring am Fuß. Ein Treffer kostet weiterhin Punkte.
+func _verbuendet(pv: Node3D, gross: float) -> void:
+	var zeichen := Sprite3D.new()
+	zeichen.texture = _zeichen_bild()
+	zeichen.pixel_size = 0.022
+	zeichen.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	zeichen.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	zeichen.shaded = false
+	zeichen.position = Vector3(0, 1.55 * gross, 0)
+	pv.add_child(zeichen)
+	var l := Label3D.new()
+	l.text = tut.tr("NICHT SCHIESSEN")
+	l.font = BrakkHangar.Stil.schrift()
+	l.font_size = 22
+	l.pixel_size = 0.006
+	l.modulate = LICHT
+	l.outline_size = 6
+	l.outline_modulate = Color("5a2a8a")
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	l.position = Vector3(0, 1.95 * gross, 0)
+	pv.add_child(l)
+	var ring := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.32 * gross
+	t.outer_radius = 0.4 * gross
+	t.rings = 16
+	ring.mesh = t
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("9a5ad8")
+	ring.material_override = m
+	ring.position = Vector3(0, 0.03, 0)
+	ring.scale = Vector3(1, 0.15, 1)
+	pv.add_child(ring)
+
+
+static var _zeichen: ImageTexture = null
+
+## 24×24: violette Scheibe, cyaner Ring, Fadenkreuz, cyan durchgestrichen.
+static func _zeichen_bild() -> ImageTexture:
+	if _zeichen != null:
+		return _zeichen
+	var n := 24
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var c := Vector2(11.5, 11.5)
+	for y in n:
+		for x in n:
+			var d := Vector2(x, y).distance_to(c)
+			if d <= 11.5:
+				img.set_pixel(x, y, Color("5a2a8a") if d < 9.5 else LICHT)
+			if d < 9.5 and (x == 11 or x == 12 or y == 11 or y == 12) and d > 2.5:
+				img.set_pixel(x, y, Color("d8b8ff"))
+			if d < 10.0 and absi(x - (n - 1 - y)) <= 1:
+				img.set_pixel(x, y, LICHT)
+	_zeichen = ImageTexture.create_from_image(img)
+	return _zeichen
 
 
 func _setzen(z: Dictionary) -> void:

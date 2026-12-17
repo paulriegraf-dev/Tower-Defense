@@ -27,8 +27,7 @@ func _init(besitzer: Node3D) -> void:
 static func shader() -> Shader:
 	if _shader != null:
 		return _shader
-	_shader = Shader.new()
-	_shader.code = """
+	_shader = ShaderHalter.shader("""
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform float radius = 2.0;        // Felder (Kugel vor der Höhen-Stauchung)
@@ -138,7 +137,7 @@ void fragment() {
 	ALBEDO = farbe;
 	ALPHA = clamp(a, 0.0, 0.95);
 }
-"""
+""")
 	return _shader
 
 

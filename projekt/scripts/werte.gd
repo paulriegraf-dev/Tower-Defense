@@ -191,8 +191,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 122   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.3"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 123   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.4"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -3244,6 +3244,20 @@ const EGO_ALTE_WEGE_MAX := 2           # Ego/Schulter: so viele alte Gegnerwege 
                                         # Kampfplatz der Bossarena, legte sonst einen dazu – der Boden zeichnete sich immer teurer)
 const SCHULTER_TRAEGHEIT := 12.0        # 1/s: so schnell holt die Schulterkamera die Figur ein (Zeitkonstante 0,08 s)
 const SCHULTER_ROLLE_KIPP := 0.0        # Schulter: Anteil des Kamera-Kippens bei der Rolle (Ego: 1)
+## Helden lebendig: jeder Teil einzeln abschaltbar.
+const HL_BEINE := true      # Schulter: Beine laufen unter Aktionen weiter, Schrittphase aus der Strecke, Luft-/Landebilder
+const HL_LUFT := true       # Schulter: Stauchen/Strecken (höchstens HL_STAUCH), Neigung (höchstens HL_NEIGUNG Grad), Staub
+const HL_EGO := true        # Ego: Gesten je Aktion, Atmen, Landung nach Fallhöhe, Eingabepuffer vor Abklingende
+const HL_ZAUBERPOSEN := true   # Paul: Körperpose je Zauber (Schulter) bzw. Koffer-Geste (Ego)
+const HL_STAUCH := 0.08
+## Spielgefühl Ego/Schulter, zweite Runde (ego_gefuehl.gd): jeder Teil einzeln abschaltbar.
+const GEFUEHL_SPRUNG_KURZ := 1.0     # Leertaste im Steigen losgelassen: Steiggeschwindigkeit × dieser Wert (1 = aus;
+                                     # aus, weil ein kurz getippter Sprung sonst nicht mehr auf die Wallkrone reicht)
+const GEFUEHL_KREUZ := true          # Fadenkreuz öffnet sich beim Laufen, Springen und nach dem Schuss
+const GEFUEHL_ZOOM := 4.0            # Schulter: Grad engeres Sichtfeld beim Zielen (0 = aus)
+const GEFUEHL_STOP_JE_SEK := 0.0     # höchstens so viele Sekunden Treffer-Stopp je Sekunde (0 = unbegrenzt; aus: bei
+                                     # vielen Kills läuft die Szene sonst ohne Stopps durch, Bossarena über 33 ms)
+const HL_NEIGUNG := 4.0
 const TUMBLE_PROFIL := 1.5              # Rolle: Tempo am Anfang (× Mittel), am Ende 2 − 1,5 = 0,5
 const BRAKK_BODEN_SCHADEN := 1.5       # Gegner machen gegen Truppen am Boden so viel mehr Schaden (Stellungen, Bauten, Brakk: normal)
 const BRAKK_DURCHBRUCH_SEK := 3.0      # so lange von Bodentruppen aufgehalten, dann bricht ein Nahkämpfer durch:

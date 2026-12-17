@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_m3dq4"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+uniform vec4 farbe : source_color = vec4(1.0);
+uniform float staerke = 0.0;
+uniform float lauf = 0.0;
+uniform float breite = 0.15;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	if (r > 1.0) {
+		discard;
+	}
+	float rand = smoothstep(1.0 - breite, 1.0 - breite * 0.4, r) * (1.0 - smoothstep(0.97, 1.0, r));
+	float innen = (1.0 - r) * 0.25 * (0.5 + 0.5 * sin(r * 40.0 - lauf * 12.0));
+	float puls = 0.75 + 0.25 * sin(lauf * 9.0);
+	ALBEDO = farbe.rgb * (rand * 1.6 + innen) * puls * staerke;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_m3dq4")
+shader_parameter/farbe = Color(0.49803922, 0.8784314, 1, 1)
+shader_parameter/staerke = 0.0
+shader_parameter/lauf = 0.002548
+shader_parameter/breite = 0.18

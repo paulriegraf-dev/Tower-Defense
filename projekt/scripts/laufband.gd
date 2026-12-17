@@ -1626,8 +1626,7 @@ class Nebel extends Node2D:
 		_maske = Image.create(Werte.SPALTEN + 2, Werte.ZEILEN + 2, false, Image.FORMAT_RGBA8)
 		_maske_tex = ImageTexture.create_from_image(_maske)
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var sh := Shader.new()
-		sh.code = """
+		var sh := ShaderHalter.shader("""
 shader_type canvas_item;
 // Wert-Rauschen mit mehreren Lagen (fbm): treibende Nebelschwaden
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -1657,7 +1656,7 @@ void fragment() {
 	if (dichte > 0.97) { a = max(a, 0.93); }   // tiefer Nebel verrät nichts
 	COLOR = vec4(farbe, clamp(a, 0.0, 0.97));
 }
-"""
+""")
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 		material = _mat

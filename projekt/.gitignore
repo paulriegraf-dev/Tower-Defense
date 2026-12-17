@@ -10,3 +10,6 @@ md5-liste.txt
 
 # Balance-Labor: Ergebnisse der Läufe (groß, jederzeit neu erzeugbar)
 labor/laeufe/*.jsonl
+
+# Altlasten (nicht lesen, nicht in Git)
+_archiv/

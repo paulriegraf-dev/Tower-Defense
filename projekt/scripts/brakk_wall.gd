@@ -66,6 +66,8 @@ func schaden_faktor(pos: Vector2) -> float:
 
 ## Kommandant.nimm_schaden, nach dem Abzug: Notschild auslösen?
 func nach_treffer(k: Kommandant) -> void:
+	if ego.schulter != null:
+		ego.schulter.treffer()   # Schulterfigur zuckt
 	if ego.kit != null and _leben_vorher >= 0.0:
 		ego.kit.nach_treffer(k, _leben_vorher - k.leben)   # z. B. Schild der Sonde 7 fängt den Verlust ab
 		_leben_vorher = -1.0

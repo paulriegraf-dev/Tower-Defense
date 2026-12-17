@@ -42,7 +42,7 @@ func pruefe(ok: bool, text: String) -> void:
 func _datei_bauen(n: int) -> void:
 	var namen := ["Vex", "Pell", "Kord", "Zed", "Taln", "Quill"]
 	var arten := ["technogunner", "technogunner", "scharfschuetze", "plasmawerfer", "plasmawerfer", "scharfschuetze"]
-	var beinamen := ["der Pünktliche", "der Entschärfer", "Falkenauge", "der Zähe", "Befehl ist Befehl", "Weitblick"]
+	var beinamen := ["der Pünktliche", "Turbo", "Radar", "Domino", "Befehl ist Befehl", "Kobalt"]   # Spitznamen: alte Tat-Beinamen würde das Lesen umstellen
 	var raenge := [1, 2, 1, 3, 1, 4]
 	var personen: Array = []
 	for i in n:

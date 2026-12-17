@@ -12,7 +12,7 @@ class_name ShaderHalter
 ##    lange steht (das Ladebild zeigt den Fortschritt, fortschritt()).
 ##    Die Shader-Varianten hängen auch von der Umgebung ab (Nebel, Glühen, Tonwert, Lichter mit Schatten); deshalb
 ##    wird je Umgebung einmal vorgewärmt, nicht einmal je Sitzung.
-##    Katalog neu erzeugen: Fenster-Werkzeuge mit TD_KATALOG=1 laufen lassen (LIESMICH → „Vorwärm-Katalog neu sammeln“).
+##    Katalog neu erzeugen: Fenster-Werkzeuge mit TD_KATALOG=1 laufen lassen (`doku/browser-leistung.md` → „Vorwärm-Katalog neu sammeln“).
 
 const ORDNER := "res://assets/vorwaermen/"
 const LISTE := ORDNER + "liste.json"
@@ -21,12 +21,33 @@ const JE_BILD := 6                   # so viele Katalog-Einträge kommen je Bild
 const SAMMEL_TAKT := 1.0             # Sekunden: beim Sammeln den Baum nach später gesetzten Materialien absuchen
 
 static var _halter := {}
+static var _je_text := {}            # Shader-Text -> das eine Shader-Objekt dazu (dauerhaft gehalten)
+static var _objekt_je_text := {}     # Hash des Texts -> Instanz-ID des ersten gesehenen Shader-Objekts
+static var _doppelt: Array[String] = []
 static var _gewaermt := {}           # Umgebungs-Merkmal -> true
 static var _sammeln := OS.get_environment("TD_KATALOG") != ""
 static var _platzhalter: ImageTexture
 static var _offen := 0               # Einträge, die gerade noch vorgewärmt werden
 static var _gesamt := 0
 static var _suche_laeuft := false
+
+
+## Das eine Shader-Objekt zu diesem Text. Godot übersetzt je Shader-OBJEKT, nicht je Text: ein zweites Objekt mit
+## gleichem Text wird im Browser noch einmal übersetzt (gemessen: 106 ms statt 4 ms), und das Vorwärmen des
+## Katalogs nützt ihm nichts. Deshalb bauen Spiel, Ego-Sicht und Katalog ihre Shader nur hierüber.
+## Den Text eines so geholten Shaders nie nachträglich ändern (er gehört allen).
+static func shader(code: String) -> Shader:
+	var s: Shader = _je_text.get(code)
+	if s == null:
+		s = Shader.new()
+		s.code = code
+		_je_text[code] = s
+	return s
+
+
+## Hänger-Test: Shader, die mit gleichem Text in einem zweiten Objekt auftauchten (je Fundstelle ein Eintrag).
+static func doppelte() -> Array[String]:
+	return _doppelt
 
 
 ## Für jeden neuen Knoten (SceneTree.node_added): Materialien merken – einen Schritt später, wenn sie fertig eingestellt
@@ -45,10 +66,10 @@ static func _pruefe(n: Node) -> void:
 	if n is CanvasItem:
 		var m := (n as CanvasItem).material
 		if m != null:
-			halte(m, "2d")
+			halte(m, "2d", n)
 		return
 	var g := n as GeometryInstance3D
-	halte(g.material_override)
+	halte(g.material_override, "3d", n)
 	if g is SpriteBase3D or g is Label3D:
 		_merkmal_bild(g)
 	var mesh: Mesh = null
@@ -57,7 +78,7 @@ static func _pruefe(n: Node) -> void:
 		mesh = (g as MeshInstance3D).mesh
 		if mesh != null:
 			for i in mesh.get_surface_count():
-				halte((g as MeshInstance3D).get_surface_override_material(i))
+				halte((g as MeshInstance3D).get_surface_override_material(i), "3d", n)
 	elif g is CPUParticles3D:
 		mesh = (g as CPUParticles3D).mesh
 		art = "3dm"
@@ -65,10 +86,10 @@ static func _pruefe(n: Node) -> void:
 		mesh = (g as MultiMeshInstance3D).multimesh.mesh
 		art = "3dm"
 	if art == "3dm":
-		halte(g.material_override, art)
+		halte(g.material_override, art, n)
 	if mesh != null:
 		for i in mesh.get_surface_count():
-			halte(mesh.surface_get_material(i), art)
+			halte(mesh.surface_get_material(i), art, n)
 
 
 ## Beim Sammeln: regelmäßig den ganzen Baum ansehen – Materialien, die erst später gesetzt werden, fängt node_added nicht.
@@ -80,13 +101,15 @@ static func _suchen(baum: SceneTree) -> void:
 		await baum.create_timer(SAMMEL_TAKT, true, false, true).timeout
 
 
-static func halte(m: Material, art: String = "3d") -> void:
+static func halte(m: Material, art: String = "3d", wo: Node = null) -> void:
 	while m != null:
 		var k := ""
 		if m is BaseMaterial3D:
 			k = _schluessel(m as BaseMaterial3D)
 		elif m is ShaderMaterial and (m as ShaderMaterial).shader != null:
-			k = "SM|%s|%d" % [art, (m as ShaderMaterial).shader.code.hash()]
+			var sh := (m as ShaderMaterial).shader
+			k = "SM|%s|%d" % [art, sh.code.hash()]
+			_objekt_pruefen(sh, wo)
 		elif m is CanvasItemMaterial:
 			var c := m as CanvasItemMaterial
 			k = "CIM|%d|%d|%d" % [c.blend_mode, c.light_mode, int(c.particles_animation)]
@@ -97,6 +120,24 @@ static func halte(m: Material, art: String = "3d") -> void:
 			if _sammeln:
 				_in_katalog(k, m, art)
 		m = m.next_pass
+
+
+## Gleicher Text, anderes Objekt: würde im Browser ein zweites Mal übersetzt. Fundstelle = Knotenpfad und Kopf des Texts.
+static func _objekt_pruefen(sh: Shader, wo: Node) -> void:
+	var h := sh.code.hash()
+	var id: int = _objekt_je_text.get(h, 0)
+	if id == 0:
+		_objekt_je_text[h] = sh.get_instance_id()
+		if not _je_text.has(sh.code) and sh.resource_path == "":
+			_je_text[sh.code] = sh   # ab jetzt das eine Objekt für diesen Text (hält ihn auch fest)
+		return
+	if id == sh.get_instance_id() or not is_instance_valid(instance_from_id(id)):
+		return
+	var kopf := sh.code.strip_edges().replace("\n", " ").substr(0, 90)
+	var pfad := str(wo.get_path()) if wo != null and wo.is_inside_tree() else "?"
+	var eintrag := "%s – %s" % [pfad, kopf]
+	if not _doppelt.has(eintrag):
+		_doppelt.append(eintrag)
 
 
 static func anzahl() -> int:
@@ -260,6 +301,18 @@ static func vorwaermen(halter: Node, kamera: Camera3D = null, texturen: Array = 
 	var tief := -((kamera.near if kamera != null else 0.05) + 0.6)
 	var ort := func(i: int) -> Vector3:
 		return Vector3(-0.3 + float(i % 20) * 0.03, -0.2 + float(i / 20 % 14) * 0.03, tief)
+	# Punktlichter in der Szene (Pauls Spielautomat): was in ihrem Schein liegt, zeichnet Godot mit einer eigenen
+	# Variante. Jeder 3D-Eintrag kommt dann ein zweites Mal dazu – weiter hinten, im Schein eines eigenen Punktlichts,
+	# das die vordere Reihe nicht erreicht.
+	var ort_licht := func(i: int) -> Vector3:
+		return (ort.call(i) as Vector3) * 1.5
+	var mit_licht := kamera != null and sig.contains("\"o\": 1")
+	if mit_licht:
+		var l := OmniLight3D.new()
+		l.omni_range = 0.7
+		l.light_energy = 0.01
+		l.position = Vector3(0, 0, tief * 1.5 - 0.25)
+		traeger.add_child(l)
 	for eintrag: String in (j as Dictionary).keys():
 		var art := str(j[eintrag])
 		if art == "2d":
@@ -270,6 +323,8 @@ static func vorwaermen(halter: Node, kamera: Camera3D = null, texturen: Array = 
 			auftraege.append(_auftrag_bild.bind(eintrag, art, traeger, ort))
 		else:
 			auftraege.append(_auftrag_3d.bind(eintrag, art, flaeche, traeger, ort))
+			if mit_licht:
+				auftraege.append(_auftrag_3d.bind(eintrag, art, flaeche, traeger, ort_licht))
 	# Effekt-Bilder hochladen (wie BrakkFx._mat: unbeleuchtet, additiv, Billboard – derselbe Shader wie die Effekte)
 	if kamera != null:
 		for t: Texture2D in texturen:
@@ -308,10 +363,18 @@ static func _abarbeiten(baum: SceneTree, auftraege: Array, behaelter: Array) -> 
 			(b as Node).queue_free()
 
 
+## Katalog-Material bekommt das Shader-Objekt, das später auch das Spiel benutzt (sonst wärmt es ein fremdes vor).
+static func _gemeinsamer_shader(m: Material) -> void:
+	if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+		var sh := (m as ShaderMaterial).shader
+		(m as ShaderMaterial).shader = shader(sh.code)
+
+
 static func _auftrag_2d(_i: int, datei: String, ebene: Variant) -> Node:
 	var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
 	if m == null or not is_instance_valid(ebene):
 		return null
+	_gemeinsamer_shader(m)
 	var r := ColorRect.new()
 	r.size = Vector2(2, 2)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -324,6 +387,7 @@ static func _auftrag_3d(i: int, datei: String, art: String, flaeche: QuadMesh, t
 	var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
 	if m == null or not is_instance_valid(traeger):
 		return null
+	_gemeinsamer_shader(m)
 	if m is BaseMaterial3D and m.has_meta("merkmale"):
 		var feat: Array = m.get_meta("merkmale")
 		for f in mini(feat.size(), BaseMaterial3D.FEATURE_MAX):

@@ -210,7 +210,9 @@ func _look_vorab(p: Dictionary) -> void:
 		return
 	var d: Dictionary = Werte.grafik_daten(Werte.grafik_einheit(Werte.einheit_daten(art, 4, ""), art, 4))
 	var zelle := int(d.get("zelle", 48))
-	var pfade: Array[String] = [str(d.get("blatt", ""))]
+	var blatt := str(d.get("blatt", ""))
+	var elite := blatt.get_basename() + "_elite.png"   # Befehl 24 kleidet ihn ins Elite-Blatt (BrakkElitebild)
+	var pfade: Array[String] = [elite if ResourceLoader.exists(elite) else blatt]
 	if Hangar.BOSS_BLATT.has(art):
 		pfade.append(str(Hangar.BOSS_BLATT[art]))
 		pfade.append(str(Hangar.BOSS_BLATT[art]).get_basename() + "_front.png")

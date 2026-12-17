@@ -85,8 +85,7 @@ func einrichten(p_blatt: Texture2D, p_zelle: Vector2i, p_scheiben: int, p_abstan
 		_koerper.queue_free()
 	_mat = ShaderMaterial.new()
 	if not _shaders.has(modus):
-		var sh := Shader.new()
-		sh.code = SHADER_MULTI if modus == "multimesh" else SHADER_MESH
+		var sh := ShaderHalter.shader(SHADER_MULTI if modus == "multimesh" else SHADER_MESH)
 		_shaders[modus] = sh
 	_mat.shader = _shaders[modus]
 	_mat.set_shader_parameter("blatt", blatt)

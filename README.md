@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.3** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.4** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,13 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.4:**
+
+- Helden lebendiger: Schulterfigur mit eigenen Posen je Zauber, Ego-Gesten, neue Lauf-Streifen; Fadenkreuz öffnet sich beim Laufen und Schießen, Zoom beim Zielen
+- Brakk-Modus: Bauen mit Z rückgängig machen; Benannte Gegner tragen zufällige Spitznamen
+- Übungshalle: Schießstand, Parkour und Pult in getrennten Bereichen, Kameras bleiben in der Halle
+- Browser: keine Hänger mehr beim ersten Einsatz einer Fähigkeit (Doppelsprung, Treppe, Ulti, Schüsse); Bossmusik ohne Ruckler
 
 **Neu in Patch 1.3:**
 

@@ -138,8 +138,7 @@ var _felder: Array = []      # [Mitte, Radius, Deckkraft]
 func _init(ist_feuer: bool, rampe: Array = []) -> void:
 	feuer = ist_feuer
 	if not _shader.has(feuer):
-		var s := Shader.new()
-		s.code = GEMEINSAM + (FEUER if feuer else GEL)
+		var s := ShaderHalter.shader(GEMEINSAM + (FEUER if feuer else GEL))
 		_shader[feuer] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shader[feuer]

@@ -269,7 +269,7 @@ static func funkspruch(personen: Array, aend: Dictionary, zaehler: Dictionary, k
 		aus.append(TranslationServer.translate("Neu in meinem Hangar: %s. Merk dir die Gesichter – sie merken sich deins.") % ", ".join(PackedStringArray(neu)))
 	var hf := Hangar.herausforderer(personen)
 	if not hf.is_empty() and Nemesis.hat_titel(hf, Nemesis.TITEL_HERAUSFORDERER):
-		aus.append(TranslationServer.translate("%s will dich allein. Lass ihn nicht warten.") % Nemesis.voller_name(hf))
+		aus.append(TranslationServer.translate("%s will dich allein. Lass ihn nicht warten.") % Nemesis.anzeige_name(hf))
 	for p: Dictionary in personen:
 		if bool(p.get("zuletzt_erledigt", false)):
 			var zeit := -1.0
@@ -277,9 +277,9 @@ static func funkspruch(personen: Array, aend: Dictionary, zaehler: Dictionary, k
 				if c is Dictionary and str((c as Dictionary).get("text", "")).begins_with("hat Brakk erledigt"):
 					zeit = float((c as Dictionary).get("zeit", -1.0))
 			if zeit >= 0.0:
-				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich nach %d:%02d erwischt. Ich habe es mir zweimal angesehen.") % [Nemesis.voller_name(p), int(zeit) / 60, int(zeit) % 60])
+				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich nach %d:%02d erwischt. Ich habe es mir zweimal angesehen.") % [Nemesis.anzeige_name(p), int(zeit) / 60, int(zeit) % 60])
 			else:
-				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich erwischt. Ich habe es mir zweimal angesehen.") % Nemesis.voller_name(p))
+				aus.append(TranslationServer.translate("Im letzten Lauf hat %s dich erwischt. Ich habe es mir zweimal angesehen.") % Nemesis.anzeige_name(p))
 			break
 	var besiegt := int(zaehler.get("besiegt", 0))
 	if besiegt > 0:

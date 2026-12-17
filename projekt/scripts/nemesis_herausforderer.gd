@@ -312,7 +312,7 @@ func ende(wie: String) -> void:
 	while naechste < zeiten.size() and float(zeiten[naechste]) - ansage_sek <= o24.zeit:
 		naechste += 1   # dauerte das Duell über den nächsten Termin hinaus, fällt der aus
 	vorher = person
-	ergebnisse.append([Nemesis.voller_name(person), wie])
+	ergebnisse.append([Nemesis.anzeige_name(person), wie])
 	protokoll.append({"was": "ende", "bei": o24.zeit, "wie": wie, "dauer": seit})
 	Musik.duell(spiel.get_tree(), false)
 	angriff = {}
@@ -420,7 +420,7 @@ func _besiegt() -> void:
 	if ist_sonde():
 		sonde_vertrieben = true   # C3: Bericht und Hangar zeigen sie auf dem Podest
 	o24.tafeln.zeige({"art": "herausforderer", "titel": tr("Sonde 7 vertrieben") if ist_sonde() else tr("Herausforderer vertrieben"),
-		"zeilen": [Nemesis.satz(Nemesis.name_mit_titel(person))], "farbe": Color("7fe0ff"), "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
+		"zeilen": [Nemesis.anzeige_mit_titel(person)], "farbe": Color("7fe0ff"), "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
 
 
 ## C3: Tritt gerade (oder trat zuletzt) Sonde 7 selbst an?

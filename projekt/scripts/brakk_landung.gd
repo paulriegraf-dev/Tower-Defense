@@ -257,7 +257,7 @@ func _ende() -> void:
 func _einrichten() -> void:
 	_ziel = ego._fuss3d()
 	var vorn := ego._vorne()
-	var auge := _ziel - vorn * UEBER_WEG + Vector3(0, UEBER_HOCH, 0)
+	var auge := _in_halle(_ziel - vorn * UEBER_WEG + Vector3(0, UEBER_HOCH, 0))
 	_ueber = Transform3D.IDENTITY.translated(auge).looking_at(_ziel + Vector3(0, 0.8, 0), Vector3.UP)
 	if _auftakt > 0.0:
 		_auftakt_planen()
@@ -270,7 +270,12 @@ func _einrichten() -> void:
 	var zyl := CylinderMesh.new()
 	zyl.top_radius = SAEULE_RADIUS
 	zyl.bottom_radius = SAEULE_RADIUS
-	zyl.height = SAEULE_HOCH
+	var hoch := SAEULE_HOCH
+	var halle := _halle()
+	if halle != null:   # Übungshalle: die Säule kommt durch eine Deckenluke
+		hoch = BrakkHangar.DECKE_HOEHE - _ziel.y
+		halle.deckenluke(Vector2(_ziel.x, _ziel.z), _farbe)
+	zyl.height = hoch
 	zyl.radial_segments = 24
 	zyl.rings = 0
 	zyl.cap_top = false
@@ -280,8 +285,24 @@ func _einrichten() -> void:
 	_saeule.material_override = _saeule_mat
 	_saeule.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ego.hd.add_child(_saeule)
-	_saeule.position = _ziel + Vector3(0, SAEULE_HOCH / 2.0, 0)
+	_saeule.position = _ziel + Vector3(0, hoch / 2.0, 0)
 	_figur_bauen()
+
+
+## Übungshalle (brakk_tutorial.gd), sonst null.
+func _halle() -> BrakkHangar:
+	var tut: Variant = ego.spiel.tutorial
+	return (tut as BrakkTutorial).halle() if tut is BrakkTutorial else null
+
+
+## In der Übungshalle bleibt die Kamera innen: unter der Decke und vor den Wänden.
+func _in_halle(ort: Vector3) -> Vector3:
+	if _halle() == null:
+		return ort
+	const RAND_INNEN := 0.6
+	return Vector3(clampf(ort.x, RAND_INNEN, float(Werte.SPALTEN) - RAND_INNEN),
+		minf(ort.y, BrakkHangar.DECKE_HOEHE - 1.0),
+		clampf(ort.z, RAND_INNEN, float(Werte.ZEILEN) - RAND_INNEN))
 
 
 func _material(code: String) -> ShaderMaterial:
@@ -295,8 +316,7 @@ static var _shader_cache := {}
 
 static func _shader(code: String) -> Shader:
 	if not _shader_cache.has(code):
-		var s := Shader.new()
-		s.code = code
+		var s := ShaderHalter.shader(code)
 		_shader_cache[code] = s
 	return _shader_cache[code]
 
@@ -406,10 +426,14 @@ func kamera(k: Camera3D) -> void:
 	else:
 		# leicht kreisen, damit das Bild lebt
 		var dreh := Basis(Vector3.UP, 0.05 * maxf(0.0, t))
-		var ort := _ziel + dreh * (_ueber.origin - _ziel)
+		var ort := _in_halle(_ziel + dreh * (_ueber.origin - _ziel))
 		aussen = Transform3D.IDENTITY.translated(ort).looking_at(_ziel + Vector3(0, 0.8 + 0.3 * _glatt(t / KAMERA), 0), Vector3.UP)
 	var e := _glatt(clampf((t - KAMERA) / KAMERA_DAUER, 0.0, 1.0))
 	k.global_transform = aussen.interpolate_with(ziel_t, e)
+	if _halle() != null:   # Übungshalle: auch auf der Fahrt nie hinter Wand oder Decke
+		var o := k.global_position
+		k.global_position = Vector3(clampf(o.x, 0.05, float(Werte.SPALTEN) - 0.05), minf(o.y, BrakkHangar.DECKE_HOEHE - 0.25),
+			clampf(o.z, 0.05, float(Werte.ZEILEN) - 0.05))
 	k.fov = lerpf(55.0, k.fov, e)
 
 

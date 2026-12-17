@@ -337,6 +337,10 @@ func _aktion_text() -> String:
 		return tr("Bauen")
 	if ego.gebaeude_im_blick() != Karte.KEINE:
 		return tr("Truppe") if spiel.brakk_modus else tr("Ausbauen")   # im Brakk-Mode gibt es nur die Truppenwahl
+	if spiel.tutorial is BrakkTutorial and (spiel.tutorial as BrakkTutorial)._ue != null:
+		var taste := (spiel.tutorial as BrakkTutorial)._ue.f_text()   # Übungshalle: Pulttaste im Blick
+		if taste != "":
+			return taste
 	if ego.ringwerk._am_terminal():
 		return tr("Ringe")
 	return ""
@@ -453,6 +457,8 @@ func _aktion() -> void:
 	var g := ego.gebaeude_im_blick()
 	if g != Karte.KEINE:
 		spiel._oeffne_fabrikmenue(g)
+	elif spiel.tutorial is BrakkTutorial and (spiel.tutorial as BrakkTutorial).pult_f():
+		pass   # Übungshalle: Pulttaste gedrückt
 	elif ego.ringwerk._am_terminal():
 		ego.ringwerk.am_terminal_f()
 

@@ -58,8 +58,17 @@ func truppe(typ: String, stufe: int, felder: float = 4.0, seitlich: float = 0.0)
 	return e
 
 
+## Woher der Name kommt, im Wortlaut der früheren Beinamen (Tat bzw. Lage). Der Beiname selbst muss ein Spitzname sein.
 func beiname(e: Einheit) -> String:
-	return str(n.person_von(e).get("beiname", ""))
+	var p := n.person_von(e)
+	if str(p.get("beiname", "")) not in Nemesis.SPITZNAMEN:
+		return "kein Spitzname: %s" % str(p.get("beiname", ""))
+	var lage := str(p.get("lage", ""))
+	if Nemesis.BEINAME_ZUSTAND.has(lage):
+		return str(Nemesis.BEINAME_ZUSTAND[lage])
+	if Nemesis.BEINAME_LAGE.has(lage):
+		return str(Nemesis.BEINAME_LAGE[lage])
+	return str(Nemesis.BEINAME_TAT.get(str(p.get("tat", "")), "?"))
 
 
 ## Bedingung prüfen: vorher Zähler zurück (sonst greift der Deckel von drei), danach Beiname vergleichen.
@@ -328,7 +337,7 @@ func _bildschirme() -> void:
 	var b := o.bericht(false)
 	var t: Dictionary = b.get("nemesis_tod", {})
 	print("     Deathscreen: Erledigt von %s · %s · Rang %d · %d. Begegnung · %s · %s · „%s“ · %s" % [t.get("name", "?"), t.get("art", "?"), int(t.get("rang", 0)), int(t.get("begegnung", 0)), t.get("bilanz", "?"), t.get("womit", "?"), t.get("zeile", "?"), t.get("grund", "")])
-	pruefe(bool(t.get("namenlos", false)) and str(t.get("name", "")).begins_with("Hauptgefreiter") and str(t.get("womit", "")).begins_with("aus dem Hinterhalt") \
+	pruefe(bool(t.get("namenlos", false)) and not str(t.get("name", "")).contains("gefreiter") and str(t.get("dienstgrad", "")) == "Hauptgefreiter" and str(t.get("womit", "")).begins_with("aus dem Hinterhalt") \
 		and (Nemesis.TOD_ZEILEN["befoerdert"] as Array).has(t.get("zeile", "")) and str(t.get("bilanz", "")) == "Stand 1 : 0 für ihn", "Deathscreen: namenloser Scharfschütze wird befördert (Name, Lage, Zeile, Bilanz)")
 	var liste: Array = b.get("nemesis", [])
 	var arten := {}
@@ -455,6 +464,71 @@ func _ueber_laeufe() -> void:
 	pruefe(Nemesis.meistgesuchte().is_empty() and not FileAccess.file_exists(Nemesis.datei), "Zurücksetzen: Liste gelöscht")
 	m.free()
 	m2.free()
+	_spitznamen()
+
+
+## Spitznamen: nie doppelt (auch nicht mit Degradierten), alte Tat-Beinamen werden einmal umgestellt und bleiben dann.
+func _spitznamen() -> void:
+	var lang := Nemesis.SPITZNAMEN.filter(func(x: String) -> bool: return x.length() > 9)
+	pruefe(Nemesis.SPITZNAMEN.size() >= 60 and lang.is_empty() and not Nemesis.SPITZNAMEN.has("Blitz") and not Nemesis.SPITZNAMEN.has("Laser"),
+		"Spitznamen: %d, alle höchstens 9 Zeichen" % Nemesis.SPITZNAMEN.size())
+	var m := Nemesis.new()
+	var alle := {}
+	var doppelt := 0
+	for i in 40:   # 40 Beförderungen; jede dritte Person wird danach degradiert (steht nur noch in der Chronik)
+		var p := {"id": i + 1, "name": "N%d" % i, "rang": 1, "art": "technogunner", "beiname": "", "titel": []}
+		p["beiname"] = m.spitzname()
+		if alle.has(p["beiname"]):
+			doppelt += 1
+		alle[p["beiname"]] = true
+		if i % 3 == 0:
+			m.chronik_global.append({"text": "%s versetzt" % p["name"], "person": Nemesis.abbild(p)})
+		else:
+			m.personen.append(p)
+	pruefe(doppelt == 0 and alle.size() == 40 and not alle.has(""), "Spitznamen: 40 Beförderungen ohne Doppelte (%d verschiedene)" % alle.size())
+	for n2: String in Nemesis.SPITZNAMEN:
+		if not alle.has(n2):
+			m.personen.append({"name": "X", "rang": 1, "beiname": n2})
+	pruefe(m.spitzname() == "", "Spitznamen: Liste leer → kein Beiname")
+	m.free()
+	# alte Datei: fünf „Entschärfer“, ein Aschefuß, ein Brakkbrecher, Vex vom Appell
+	var entsch := str(Nemesis.BEINAME_TAT["ladung"])
+	var personen: Array = []
+	for i in 5:
+		personen.append({"id": i + 1, "name": "E%d" % i, "rang": 1, "art": "technogunner", "beiname": entsch})
+	personen.append({"id": 6, "name": "Asche", "rang": 1, "art": "technogunner", "beiname": str(Nemesis.BEINAME_LAGE["brand"])})
+	personen.append({"id": 7, "name": "Brecher", "rang": 2, "art": "technogunner", "beiname": str(Nemesis.BEINAME_TAT["letzter_treffer"]), "bilanz": {"er": 1, "brakk": 0}})
+	personen.append({"id": 8, "name": "Vex", "rang": 1, "art": "technogunner", "beiname": "der Pünktliche", "appell": true})
+	var f := FileAccess.open(Nemesis.datei, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "appell_vergeben": true, "personen": personen, "chronik": [{"text": "alt", "person": {"name": "Weg", "beiname": "Turbo"}}]}))
+	f.close()
+	var erst := Nemesis.meistgesuchte()
+	var namen := {}
+	var e_tat := 0
+	for p: Dictionary in erst:
+		if str(p["name"]).begins_with("E"):
+			namen[str(p["beiname"])] = true
+			e_tat += 1 if str(p["tat"]) == "ladung" else 0
+	pruefe(namen.size() == 5 and e_tat == 5 and not namen.has("Turbo") and namen.keys().all(func(x: String) -> bool: return x in Nemesis.SPITZNAMEN),
+		"Alte Datei: fünf „%s“ → %s (Tat bleibt gespeichert)" % [entsch, ", ".join(PackedStringArray(namen.keys()))])
+	var zweit := Nemesis.meistgesuchte()
+	var gleich := erst.size() == zweit.size()
+	for i in mini(erst.size(), zweit.size()):
+		gleich = gleich and str(erst[i]["beiname"]) == str(zweit[i]["beiname"])
+	pruefe(gleich, "Alte Datei: beim zweiten Laden dieselben Spitznamen")
+	var nach := {}
+	for p: Dictionary in zweit:
+		nach[str(p["name"])] = p
+	pruefe(str((nach["Vex"] as Dictionary)["beiname"]) == "der Pünktliche", "Alte Datei: Vex vom Appell behält seinen Beinamen")
+	var feuer := 0
+	for i in 200:   # Regel „fürchtet kein Feuer“ hängt jetzt an der Lage
+		n._staerke_schwaeche(nach["Asche"], "")
+		feuer += 1 if str((nach["Asche"] as Dictionary)["schwaeche"]) == "feuer" else 0
+	pruefe(str((nach["Asche"] as Dictionary)["lage"]) == "brand" and feuer == 0, "Alte Datei: Aschefuß → Lage Brandfeld gespeichert, nie Schwäche Feuer")
+	pruefe(str((nach["Brecher"] as Dictionary)["tat"]) == "letzter_treffer", "Alte Datei: Brakkbrecher → Tat „letzter Treffer“ gespeichert")
+	pruefe(Nemesis.anzeige_name(nach["Brecher"]) == "Brecher ‚%s‘" % str((nach["Brecher"] as Dictionary)["beiname"]) and Nemesis.voller_name(nach["Brecher"]).begins_with("Hauptgefreiter"),
+		"Anzeige ohne Dienstgrad: %s (voll: %s)" % [Nemesis.anzeige_name(nach["Brecher"]), Nemesis.voller_name(nach["Brecher"])])
+	Nemesis.zuruecksetzen()
 
 
 # ------------------------------------------------------------------ 22.11. (Teil 4): abgeschaute Angewohnheiten
