@@ -2404,17 +2404,45 @@ msgstr "For %s s Paul and his silhouettes take turns dashing through the nearest
 msgid "Jede Silhouette wiederholt den zuletzt gewirkten mittleren Zauber mit %d %% Kraft. Ohne Silhouette wirkt Paul ihn selbst."
 msgstr "Each silhouette repeats the last medium spell at %d%% power. Without a silhouette Paul casts it himself."
 
-msgid "Kettenblitz vom Gegner am Fadenkreuz, alle %s s ein Sprung: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band. Am letzten Gegner ein Knall (%s Schaden, %s Felder)."
-msgstr "Chain lightning from the enemy at the crosshair, one jump every %s s: %s damage, %d jumps, one more per %d chips held (up to %d). Also jumps via the silhouette and hits the band. A blast at the last enemy (%s damage, %s tiles)."
+msgid "Überlauf-Kette vom Gegner am Fadenkreuz: Der Blitz trägt %s Schaden. Jeder Treffer verbraucht, was der Gegner an Leben verliert; der Rest springt weiter, mindestens %s je Sprung."
+msgstr "Overflow chain from the enemy at the crosshair: the bolt carries %s damage. Each hit uses up the life the enemy loses; the rest jumps on, at least %s per jump."
 
-msgid "Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Wird darin %d %% vom Leben aller Gegner im Feld zerstört oder fällt darin eine Elite, gibt es Jetons und einen Knall. Sonst: VERFEHLT."
-msgstr "A bet: a holo field (%s tile radius, %s s) at the target or the silhouette. Destroy %d%% of the life of all enemies in it, or kill an elite in it, for chips and a blast. Else: FAILED."
+msgid "%d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band. Am letzten Gegner ein Knall (%s Schaden, %s Felder)."
+msgstr "%d jumps, one more per %d chips held (up to %d). Also jumps via the silhouette and hits the band. A blast at the last enemy (%s damage, %s tiles)."
 
-msgid "Lohn %d Jetons, je Welle mehr (Welle 10: %d); Knall %s Schaden, je Welle +%d %%."
-msgstr "Pays %d chips, more each wave (wave 10: %d); blast %s damage, +%d%% a wave."
+msgid "Ein Siegel am Ziel (%s Felder Radius, %s s): Wer darin steht, ist gepfändet und nimmt +%d %% Schaden von allem, auch von Truppen und Türmen."
+msgstr "A seal at the target (%s tiles radius, %s s): anyone inside is seized and takes +%d%% damage from everything, troops and towers included."
+
+msgid "Fällt ein Gepfändeter, gibt es %d Jetons. Echo an jeder Silhouette."
+msgstr "A seized enemy that falls drops %d chips. Echo at every Silhouette."
 
 msgid "Zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul); sie stehen, bis der nächste große Zauber bereit ist, und %s s länger. Für jede gelten alle Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen."
 msgstr "Two mirror silhouettes %s tiles left and right of the real one (or of Paul); they stay until the next large spell is ready, plus %s s. All rules apply to each; the band splits its damage. Magic Trick swaps with a random one."
 
 msgid "Tränke & Gegenstände"
 msgstr "Potions, Items"
+
+# ------------------------------------------------------------------ Nachschliff 16.12.: Agentur, Börse
+
+msgid "Stufe 1 / 2 / 3: %d / %d / %d Depots, Dividende %d / %d / %d %% des Depotwerts je Runde"
+msgstr "Tier 1 / 2 / 3: %d / %d / %d portfolios, dividend %d / %d / %d%% of portfolio value per round"
+
+msgid "Stufe 1 / 2 / 3: %d / %d / %d Ortsaufträge je Bauphase, Kreis %s / %s / %s Felder, Stufe 2 und 3 seltener"
+msgstr "Tier 1 / 2 / 3: %d / %d / %d site contracts per build phase, circle %s / %s / %s tiles, tiers 2 and 3 rarer"
+msgid "Multicast"
+msgstr "Multicast"
+
+msgid "Walzen · Jackpot · Multicast"
+msgstr "Reels · Jackpot · Multicast"
+
+msgid "Bei jedem Zauber drehen über Paul drei Walzen zufällig. Treffer ist jedes Element, das im Zauber steckt (groß gemischt: das stärkste)."
+msgstr "Every spell spins three random reels above Paul. A hit is any element in the spell (large mixed: the strongest one)."
+
+msgid "Drei Treffer: Der Zauber kommt noch einmal – Multicast ×2, ab Stufe %d ×3, ab Stufe %d ×4. Wiederholungen wirken an der Silhouette, falls eine steht."
+msgstr "Three hits: the spell casts again – Multicast ×2, ×3 from Level %d, ×4 from Level %d. Repeats come from the Silhouette if one is standing."
+
+msgid "Chance: klein %d %%, mittel %d %%, groß gemischt %d %%, groß rein %d %%. Der Kasinotrank erhöht sie."
+msgstr "Chance: small %d%%, medium %d%%, large mixed %d%%, large pure %d%%. The Casino Potion raises it."
+
+msgid "Zwei Treffer: Der Zauber wirkt mit %d %% Kraft, dazu +%d Jetons."
+msgstr "Two hits: the spell works at %d%% power, plus +%d chips."

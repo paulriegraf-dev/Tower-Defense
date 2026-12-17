@@ -4,12 +4,30 @@ extends Node
 ## (im Browser teuer, ein Hänger mitten im Kampf): hier gleich nach dem Einstieg, je Bild höchstens eine Aufgabe,
 ## damit kein einzelnes Bild lange steht. Hängt als Kind an der Ego-Sicht (ego_modus.starten).
 ##  - HeldWaffenbild: alle Waffen-/Handbilder (Bilder mit Ärmel, Energiezelle).
-##  - Schulter-Sicht: welche Bilder eines Streifens einen Mündungsblitz zeigen (liest jedes Bild zurück) – sobald die
-##    Streifen geladen sind (Wechsel in die Schulter-Sicht), vorab statt beim ersten Schuss.
+##  - Schulter-Sicht: alle Streifen des Helden (im Übungsgelände aller Helden) – sonst lädt der erste Wechsel [F9]
+##    oder Heldenwechsel einige MB Texturen auf einmal; danach welche Bilder einen Mündungsblitz zeigen.
 ##  - Paul: die Effektbilder der Zauber.
+##
+## Bereit-Meldung für Ladebild und Beam (Einstieg in den Brakk-Modus): VorwaermenHelden.bereit() ist true, wenn das
+## Shader-Vorwärmen (ShaderHalter) und dieser Pflichtteil fertig sind; fortschritt() gibt 0..1 über beides.
+
+static var _offen := 0          # Aufgaben aller laufenden Vorwärmer (es gibt höchstens einen je Ego-Sicht)
+static var _gesamt := 0
 
 var ego: Node
 var _aufgaben: Array[Callable] = []
+var _gehalten: Array[Texture2D] = []   # vorgeladene Streifen bleiben im Speicher, damit load() später nichts kostet
+
+
+## Shader vorgewärmt und Helden-Bilder vorbereitet? (Ladebild/Beam warten darauf.)
+static func bereit() -> bool:
+	return not ShaderHalter.laeuft() and _offen <= 0
+
+
+## 0..1 über Shader-Vorwärmen und Helden-Bilder zusammen.
+static func fortschritt() -> float:
+	var h := 1.0 if _gesamt <= 0 or _offen <= 0 else 1.0 - float(_offen) / float(_gesamt)
+	return minf(ShaderHalter.fortschritt(), h) if ShaderHalter.laeuft() else h
 
 
 func _init(p_ego: Node) -> void:
@@ -18,6 +36,12 @@ func _init(p_ego: Node) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for n: String in HeldWaffenbild.BILDER:
 		_aufgaben.append(HeldWaffenbild.bilder.bind(n))
+	var helden: Array = [Werte.anfuehrer]
+	if p_ego.get("spiel") != null and p_ego.spiel.get("tutorial") is BrakkTutorial:
+		helden = Werte.SCHULTER_BILDER.keys()   # Übungsgelände: Heldenwechsel jederzeit
+	for h: String in helden:
+		for pfad: String in HeldSchulter.streifen_pfade(h):
+			_aufgaben.append(_vorladen.bind(pfad))
 	if Werte.anfuehrer == "paul":
 		var d := DirAccess.open(PaulZauber.FX)
 		if d != null:
@@ -25,13 +49,28 @@ func _init(p_ego: Node) -> void:
 				f = f.trim_suffix(".import").trim_suffix(".remap")
 				if f.ends_with(".png"):
 					_aufgaben.append(PaulZauber.bild.bind(f.get_basename()))
+	_offen = _aufgaben.size()
+	_gesamt = _aufgaben.size()
+
+
+func _vorladen(pfad: String) -> void:
+	if ResourceLoader.exists(pfad):
+		var t := load(pfad) as Texture2D
+		if t != null:
+			_gehalten.append(t)
 
 
 func _process(_d: float) -> void:
 	if not _aufgaben.is_empty():
 		_aufgaben.pop_front().call()
+		_offen = _aufgaben.size()
 		return
 	_schulter_muendung()
+
+
+func _exit_tree() -> void:
+	_offen = 0
+	_gesamt = 0
 
 
 ## Schulter-Sicht: je Bild einen noch nicht ausgewerteten Streifen auswerten.

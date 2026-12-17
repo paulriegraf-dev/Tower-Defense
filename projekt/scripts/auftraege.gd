@@ -41,56 +41,125 @@ const LISTE: Array[Dictionary] = [
 	{"id": "mauerbau", "name": "Mauerbau", "stufe": 0, "text": "Bau {0} Erdwälle.", "bed": [["bau:wall", {"basis": 4, "je": 5}, "min"]]},
 	{"id": "postenbau", "name": "Wachdienst", "stufe": 0, "text": "Bau 2 Stellungen.", "bed": [["bau:stellung", 2, "min"]]},
 	{"id": "kleiner_einkauf", "name": "Kleiner Einkauf", "stufe": 0, "text": "Gib mindestens ein Viertel deines Budgets aus.", "bed": [["ausgaben_anteil", 0.25, "min"]], "gruppe": "geld"},   # vorher fester Betrag („meh“)
-	{"id": "modernisierung", "name": "Modernisierung", "stufe": 0, "text": "Werte eine Fabrik oder einen Turm auf.", "bed": [["upgrade", 1, "min"]], "ab": 3},
+	{"id": "modernisierung", "name": "Modernisierung", "stufe": 0, "text": "Werte eine Truppenfabrik oder einen Turm auf.", "bed": [["upgrade", 1, "min"]], "ab": 3},
 	{"id": "notgroschen", "name": "Notgroschen", "stufe": 0, "text": "Starte die Welle mit mindestens {0} Budget (vier Fünftel von jetzt).", "bed": [["budget", {"budget_anteil": 0.8}, "min"]], "gruppe": "geld"},   # vorher fester Betrag – mit 450 in Runde 3 geschenkt
 	{"id": "saubere_arbeit", "name": "Saubere Arbeit", "stufe": 0, "text": "Verlier in dieser Runde kein Leben.", "bed": [["leben_verloren", 0, "max"]], "gruppe": "leben"},   # jetzt Leicht
 	# ---------------- Normal: kostet eine Entscheidung
-	{"id": "gruenderzeit", "name": "Gründerzeit", "stufe": 1, "text": "Bau eine neue Fabrik.", "bed": [["bau:fabrik", 1, "min"]]},
+	{"id": "gruenderzeit", "name": "Gründerzeit", "stufe": 1, "text": "Bau eine neue Truppenfabrik.", "bed": [["bau:fabrik", 1, "min"]]},
 	{"id": "turmfieber", "name": "Turmfieber", "stufe": 1, "text": "Bau einen neuen Turm.", "bed": [["bau:turm", 1, "min"]]},
 	{"id": "panzerpflicht", "name": "Gut gepanzert", "stufe": 1, "text": "Panzere {0} Erdwälle.", "bed": [["bau:panzer", {"basis": 2, "je": 6}, "min"]]},
 	{"id": "grosseinkauf", "name": "Großeinkauf", "stufe": 1, "text": "Gib mindestens {0} aus.", "bed": [["ausgaben", {"bonus": 2.0}, "min"]], "gruppe": "geld"},
 	{"id": "abrissbirne", "name": "Abrissbirne", "stufe": 1, "art": "pflicht", "text": "Reiß {0} Erdwälle ab – sonst 1 Leben weg.", "bed": [["abriss:wall", {"basis": 4, "je": 8}, "min"]], "strafe_leben": 1, "braucht": "waelle", "gruppe": "abriss"},
 	{"id": "sparverbot", "name": "Sparverbot", "stufe": 1, "art": "pflicht", "text": "Starte die Welle mit höchstens {0} Budget – sonst ein Viertel weg.", "bed": [["budget", {"bonus": 0.75}, "max"]], "strafe_anteil": 0.25, "braucht": "geld", "gruppe": "geld"},
 	# ---------------- Schwer: verlangt Umbau oder eine starke Runde; Lohn = ein ganzer Rundenbonus oder ein Sachpreis
-	{"id": "umzug", "name": "Umzug", "stufe": 2, "text": "Reiß eine Fabrik ab und bau eine neue.", "bed": [["abriss:fabrik", 1, "min"], ["bau:fabrik", 1, "min"]], "braucht": "fabrik", "gruppe": "abriss"},
+	{"id": "umzug", "name": "Umzug", "stufe": 2, "text": "Reiß eine Truppenfabrik ab und bau eine neue.", "bed": [["abriss:fabrik", 1, "min"], ["bau:fabrik", 1, "min"]], "braucht": "fabrik", "gruppe": "abriss"},
 	{"id": "aufruestung", "name": "Aufrüstung", "stufe": 2, "text": "Kauf {0} Ausbaustufen in einer Bauphase.", "bed": [["upgrade", 3, "min"]]},
 	{"id": "grundbesitz", "name": "Grundbesitz", "stufe": 2, "text": "Am Rundenende gehören dir beide Checkpoints und du hast kein Leben verloren.", "bed": [["cp_feind", 0, "max"], ["leben_verloren", 0, "max"]], "lohn": 0.5, "sach": {"fabrik": 1}, "gruppe": "leben"},
 	{"id": "turmbau", "name": "Turmbau zu Paul", "stufe": 2, "text": "Bau 2 neue Türme.", "bed": [["bau:turm", 2, "min"]], "lohn": 0.75, "sach": {"waelle": 6}},
 	{"id": "nullrunde", "name": "Nullrunde", "stufe": 2, "text": "Gib in dieser Bauphase nichts aus und verlier kein Leben.", "bed": [["ausgaben", 0, "max"], ["leben_verloren", 0, "max"]], "gruppe": "geld"},
 	{"id": "steuerpruefung", "name": "Steuerprüfung", "stufe": 2, "art": "pflicht", "text": "Gib mindestens die Hälfte deines Budgets aus – sonst ein Drittel weg.", "bed": [["ausgaben_anteil", 0.5, "min"]], "strafe_anteil": 0.33, "braucht": "geld", "gruppe": "geld"},
 	{"id": "turmtausch", "name": "Turmtausch", "stufe": 2, "art": "pflicht", "text": "Reiß einen Turm ab und bau einen neuen – sonst 1 Leben weg.", "bed": [["turmtausch", 1, "min"]], "strafe_leben": 1, "braucht": "turm", "gruppe": "abriss"},
-	{"id": "fabrikschliessung", "name": "Werksschließung", "stufe": 2, "art": "pflicht", "text": "Reiß eine Fabrik ab – sonst 2 Leben weg.", "bed": [["abriss:fabrik", 1, "min"]], "strafe_leben": 2, "braucht": "zwei_fabriken", "lohn": 0.5, "sach": {"fabrik": 1}, "gruppe": "abriss"},
+	{"id": "fabrikschliessung", "name": "Werksschließung", "stufe": 2, "art": "pflicht", "text": "Reiß eine Truppenfabrik ab – sonst 2 Leben weg.", "bed": [["abriss:fabrik", 1, "min"]], "strafe_leben": 2, "braucht": "zwei_fabriken", "lohn": 0.5, "sach": {"fabrik": 1}, "gruppe": "abriss"},
 	# ---------------- Wahnsinn: kaum möglich oder sehr aufwendig; Lohn = zwei Rundenboni plus Sachpreis
 	{"id": "kaufrausch", "name": "Kaufrausch", "stufe": 3, "text": "Gib in einer Bauphase mindestens {0} aus.", "bed": [["ausgaben", {"bonus": 5.0}, "min"]], "lohn": 0.5, "sach": {"leben": 1}, "gruppe": "geld"},
 	{"id": "eiserne_reserve", "name": "Eiserne Reserve", "stufe": 3, "text": "Starte die Welle mit mindestens {0} Budget und verlier kein Leben.", "bed": [["budget", {"bonus": 6.0}, "min"], ["leben_verloren", 0, "max"]], "gruppe": "geld"},
 	{"id": "grossbaustelle", "name": "Mammutprojekt", "stufe": 3, "text": "Bau {0} Erdwälle, {1} Stellungen und 2 Türme in einer Bauphase.", "bed": [["bau:wall", {"basis": 14, "je": 2}, "min"], ["bau:stellung", 4, "min"], ["bau:turm", 2, "min"]], "sach": {"fabrik": 1}},
-	{"id": "kahlschlag", "name": "Kahlschlag", "stufe": 3, "text": "Reiß {0} Fabriken und {1} Erdwälle ab und verlier trotzdem kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["abriss:wall", 10, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 2, "waelle": 10}, "braucht": "drei_fabriken", "gruppe": "abriss"},
+	{"id": "kahlschlag", "name": "Kahlschlag", "stufe": 3, "text": "Reiß {0} Truppenfabriken und {1} Erdwälle ab und verlier trotzdem kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["abriss:wall", 10, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 2, "waelle": 10}, "braucht": "drei_fabriken", "gruppe": "abriss"},
 	# ---------------- 9.12. (Paul, Generator v2): Kampf und Taktik; geprüft am Rundenende bzw. beim Wellenstart.
 	# „{typ}“ = eine Truppenart, die gerade eine Fabrik baut (beim Ziehen gewählt, steht im laufenden Auftrag).
 	# Späte Umbau-Aufträge (ab Runde 15, Ziele wachsen mit der Runde)
 	{"id": "abrisskommando", "name": "Abrisskommando", "stufe": 2, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab.", "bed": [["abriss:wall", {"basis": 5, "je": 1}, "min"]], "braucht": "waelle_20", "gruppe": "abriss", "ab": 15, "lohn": 1.25},
-	{"id": "werksabriss", "name": "Werksabriss", "stufe": 3, "kategorie": "umbau", "text": "Reiß eine Fabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü).", "bed": [["abriss:fabrik3", 1, "min"]], "braucht": "fabrik3", "gruppe": "abriss", "ab": 15},
+	{"id": "werksabriss", "name": "Werksabriss", "stufe": 3, "kategorie": "umbau", "text": "Reiß eine Truppenfabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü).", "bed": [["abriss:fabrik3", 1, "min"]], "braucht": "fabrik3", "gruppe": "abriss", "ab": 15},
 	{"id": "rueckbau", "name": "Rückbau", "stufe": 2, "kategorie": "umbau", "text": "Reiß {0} Stellungen ab.", "bed": [["abriss:stellung", {"basis": 0, "je": 4}, "min"]], "braucht": "stellungen_3", "gruppe": "abriss", "ab": 15},
 	{"id": "neuordnung", "name": "Neuordnung", "stufe": 1, "kategorie": "umbau", "text": "Reiß {0} alte Erdwälle ab und bau {1} neue.", "bed": [["abriss:wall", {"basis": 4, "je": 6}, "min"], ["bau:wall", {"basis": 4, "je": 6}, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 3},   # ersetzt „Platz schaffen“ (zu leicht, Gratis-Wälle decken es ab)
-	{"id": "umleitung", "name": "Umleitung", "stufe": 0, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 4}, "min"]], "gruppe": "weg", "ab": 3},
-	{"id": "turmschuetzen", "name": "Feuerschutz", "stufe": 0, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner.", "bed": [["kills:turm", {"basis": 4, "je": 2}, "min"]], "braucht": "turm", "ab": 3},
+	{"id": "umleitung", "name": "Umleitung", "stufe": 0, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 3}, "min"]], "gruppe": "weg", "ab": 3},
+	{"id": "turmschuetzen", "name": "Feuerschutz", "stufe": 0, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner.", "bed": [["kills:turm", {"basis": 3, "je": 3}, "min"]], "braucht": "turm", "ab": 3},
 	{"id": "truppenlob", "name": "Mitarbeiter des Monats", "stufe": 1, "kategorie": "kampf", "text": "Deine {typ} besiegen {0} Gegner.", "bed": [["kills:{typ}", {"basis": 5, "je": 2}, "min"]], "braucht": "truppen", "nur_koffer": true, "ab": 3},
 	{"id": "besatzung", "name": "Volle Besatzung", "stufe": 1, "kategorie": "taktik", "text": "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt.", "bed": [["besetzt", {"besetzt_plus": 2}, "min"]], "braucht": "fabrik", "ab": 4},
 	{"id": "standhaft", "name": "Standhaft", "stufe": 1, "kategorie": "taktik", "text": "Kein Checkpoint fällt in dieser Runde.", "bed": [["cp_verloren", 0, "max"]], "gruppe": "leben", "ab": 5},
-	{"id": "doppelschlag", "name": "Doppelschlag", "stufe": 2, "kategorie": "kampf", "text": "Truppen und Türme besiegen je mindestens {0} Gegner.", "bed": [["kills:truppen", {"basis": 6, "je": 2}, "min"], ["kills:turm", {"basis": 6, "je": 2}, "min"]], "braucht": "turm_und_truppen", "ab": 6},
+	{"id": "doppelschlag", "name": "Doppelschlag", "stufe": 2, "kategorie": "kampf", "text": "Truppen und Türme besiegen je mindestens {0} Gegner.", "bed": [["kills:truppen", {"basis": 4, "je": 3}, "min"], ["kills:turm", {"basis": 4, "je": 3}, "min"]], "braucht": "turm_und_truppen", "ab": 6},
 	{"id": "irrgarten", "name": "Irrgarten", "stufe": 2, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 12}, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "gruppe": "weg", "ab": 6},
 	{"id": "truppensturm", "name": "Truppensturm", "stufe": 3, "kategorie": "kampf", "text": "Deine Truppen besiegen {0} Gegner, und kein Checkpoint fällt.", "bed": [["kills:truppen", {"basis": 20, "je": 1}, "min"], ["cp_verloren", 0, "max"]], "sach": {"stellungen": 2}, "braucht": "fabrik", "gruppe": "leben", "ab": 10},
 	# ---------------- 9.12. (Paul: „konkrete Aufstellungen, gern weird und lustig“): Formationen, geprüft beim Wellenstart.
 	# Erdwall-Muster gelten überall auf der Karte (auch mit Stellung/Turm darauf); Fabrikstufen wie im Fabrikmenü (1–4).
 	{"id": "schraeglage", "name": "Schräglage", "stufe": 0, "kategorie": "bau", "text": "Bau 5 Erdwälle in einer schrägen Linie (Ecke an Ecke).", "bed": [["form:schraeg", 1, "min"]], "ab": 3},
-	{"id": "turmzwillinge", "name": "Turmzwillinge", "stufe": 1, "kategorie": "bau", "text": "Stell zwei Türme direkt nebeneinander.", "bed": [["form:zwilling", 1, "min"]], "ab": 4},
-	{"id": "kuschelecke", "name": "Kuschelecke", "stufe": 1, "kategorie": "bau", "text": "Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum).", "bed": [["form:ring", 1, "min"]], "braucht": "fabrik", "ab": 4},
-	{"id": "monokultur", "name": "Monokultur", "stufe": 1, "kategorie": "bau", "text": "Mindestens 3 Fabriken – und alle bauen dieselbe Truppenart.", "bed": [["form:monokultur", 1, "min"]], "braucht": "zwei_fabriken", "ab": 5},
-	{"id": "karriereleiter", "name": "Karriereleiter", "stufe": 2, "kategorie": "bau", "text": "Habe je mindestens eine Fabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:treppe", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
-	{"id": "gleichschritt", "name": "Gleichschritt", "stufe": 2, "kategorie": "bau", "text": "Mindestens 3 Fabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:gleich", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "turmzwillinge", "name": "Turmzwillinge", "stufe": 1, "kategorie": "bau", "text": "Stell zwei Türme direkt nebeneinander.", "bed": [["form:zwilling", 1, "min"]], "braucht": "turm", "ab": 4},
+	{"id": "kuschelecke", "name": "Kuschelecke", "stufe": 1, "kategorie": "bau", "text": "Umschließ eine Truppenfabrik ganz mit Erdwällen (alle 8 Felder drumherum).", "bed": [["form:ring", 1, "min"]], "braucht": "fabrik", "ab": 4},
+	{"id": "monokultur", "name": "Monokultur", "stufe": 1, "kategorie": "bau", "text": "Mindestens 3 Truppenfabriken – und alle bauen dieselbe Truppenart.", "bed": [["form:monokultur", 1, "min"]], "braucht": "zwei_fabriken", "ab": 5},
+	{"id": "karriereleiter", "name": "Karriereleiter", "stufe": 2, "kategorie": "bau", "text": "Habe je mindestens eine Truppenfabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:treppe", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
+	{"id": "gleichschritt", "name": "Gleichschritt", "stufe": 2, "kategorie": "bau", "text": "Mindestens 3 Truppenfabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal).", "bed": [["form:gleich", 1, "min"]], "braucht": "zwei_fabriken", "ab": 6},
 	{"id": "unterschrift", "name": "Unterschrift", "stufe": 2, "kategorie": "bau", "text": "Schreib ein großes P aus Erdwällen (3 breit, 5 hoch: oben ein Kasten, links der Strich).", "bed": [["form:P", 1, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "ab": 5},
 	{"id": "firmenlogo", "name": "Firmenlogo", "stufe": 3, "kategorie": "bau", "text": "Schreib PAUL aus Erdwällen – vier Buchstaben, je 3 breit und 5 hoch, eine Lücke dazwischen.", "bed": [["form:PAUL", 1, "min"]], "sach": {"fabrik": 1, "waelle": 10}, "ab": 10},
+	# ---------------- Nachschliff: mehr Bau, Umbau, Kampf, Taktik, Wirtschaft und Akten mit Haken
+	{"id": "fundament", "name": "Fundament", "stufe": 0, "kategorie": "bau", "text": "Bau {0} Erdwälle und eine Stellung.", "bed": [["bau:wall", {"basis": 3, "je": 6}, "min"], ["bau:stellung", 1, "min"]]},
+	{"id": "kleinabriss", "name": "Frühjahrsputz", "stufe": 0, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab.", "bed": [["abriss:wall", {"basis": 2, "je": 8}, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 3},
+	{"id": "truppendienst", "name": "Dienst nach Vorschrift", "stufe": 0, "kategorie": "kampf", "text": "Deine Truppen besiegen {0} Gegner.", "bed": [["kills:truppen", {"basis": 4, "je": 2}, "min"]], "braucht": "fabrik", "ab": 3},
+	{"id": "umweg", "name": "Umweg", "stufe": 0, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 2}, "min"]], "gruppe": "weg", "ab": 2},
+	{"id": "sparbuch", "name": "Sparbuch", "stufe": 0, "kategorie": "wirtschaft", "text": "Starte die Welle mit mindestens {0} Budget.", "bed": [["budget", {"bonus": 1.0}, "min"]], "gruppe": "geld"},
+	{"id": "turmpark", "name": "Turmpark", "stufe": 1, "kategorie": "bau", "text": "Habe beim Wellenstart mindestens {0} Türme.", "bed": [["anzahl:turm", {"basis": 2, "je": 5}, "min"]], "braucht": "turm", "ab": 4},
+	{"id": "stellungsnetz", "name": "Stellungsnetz", "stufe": 1, "kategorie": "taktik", "text": "Habe beim Wellenstart mindestens {0} Stellungen.", "bed": [["anzahl:stellung", {"basis": 3, "je": 4}, "min"]], "ab": 4},
+	{"id": "turmreihe", "name": "Turmreihe", "stufe": 1, "kategorie": "bau", "text": "Stell drei Türme in eine gerade Reihe, Seite an Seite.", "bed": [["form:reihe", 1, "min"]], "braucht": "turm", "ab": 5},
+	{"id": "stellungswechsel", "name": "Stellungswechsel", "stufe": 1, "kategorie": "umbau", "text": "Reiß eine Stellung ab und bau eine neue.", "bed": [["abriss:stellung", 1, "min"], ["bau:stellung", 1, "min"]], "braucht": "stellungen_3", "gruppe": "abriss", "ab": 4},
+	{"id": "panzertausch", "name": "Panzertausch", "stufe": 1, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab und panzere {1} Erdwälle.", "bed": [["abriss:wall", {"basis": 2, "je": 8}, "min"], ["bau:panzer", 2, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 5},
+	{"id": "batteriefeuer", "name": "Batteriefeuer", "stufe": 1, "kategorie": "kampf", "text": "Deine Batterien besiegen {0} Gegner.", "bed": [["kills:batterie", {"basis": 3, "je": 2}, "min"]], "braucht": "batterie", "ab": 4},
+	{"id": "abwehrschlacht", "name": "Abwehrschlacht", "stufe": 1, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner, und kein Checkpoint fällt.", "bed": [["kills:turm", {"basis": 6, "je": 2}, "min"], ["cp_verloren", 0, "max"]], "braucht": "turm", "gruppe": "leben", "ab": 5},
+	{"id": "ausbauwelle", "name": "Ausbauwelle", "stufe": 1, "kategorie": "wirtschaft", "text": "Kauf 2 Ausbaustufen.", "bed": [["upgrade", 2, "min"]], "ab": 4},
+	{"id": "investor", "name": "Investor", "stufe": 1, "kategorie": "wirtschaft", "text": "Gib mindestens die Hälfte deines Budgets aus.", "bed": [["ausgaben_anteil", 0.5, "min"]], "braucht": "geld", "gruppe": "geld", "ab": 3},
+	{"id": "harte_schule", "name": "Harte Schule", "stufe": 1, "art": "pflicht", "text": "Verlier kein Leben – sonst 1 Leben weg.", "bed": [["leben_verloren", 0, "max"]], "strafe_leben": 1, "lohn": 1.25, "gruppe": "leben", "ab": 4},
+	{"id": "zitadelle", "name": "Zitadelle", "stufe": 2, "kategorie": "bau", "text": "Umschließ einen Turm ganz mit Erdwällen (alle Felder drumherum).", "bed": [["form:zitadelle", 1, "min"]], "braucht": "turm", "ab": 6},
+	{"id": "hochhaus", "name": "Hochhaus", "stufe": 2, "kategorie": "bau", "text": "Bring einen Turm auf Ausbaustufe {0}.", "bed": [["stufe:turm", 2, "min"]], "braucht": "turm", "ab": 6},
+	{"id": "hausmarke", "name": "Hausmarke", "stufe": 2, "kategorie": "bau", "text": "Schreib ein großes H aus Erdwällen (3 breit, 5 hoch).", "bed": [["form:H", 1, "min"]], "sach": {"waelle": 6}, "lohn": 0.75, "ab": 5},
+	{"id": "flurbereinigung", "name": "Flurbereinigung", "stufe": 2, "kategorie": "umbau", "text": "Reiß {0} Erdwälle ab und bau einen Turm.", "bed": [["abriss:wall", {"basis": 6, "je": 4}, "min"], ["bau:turm", 1, "min"]], "braucht": "waelle", "gruppe": "abriss", "ab": 6},
+	{"id": "turmrekord", "name": "Turmrekord", "stufe": 2, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner.", "bed": [["kills:turm", {"basis": 14, "je": 1}, "min"]], "braucht": "turm", "ab": 6},
+	{"id": "bollwerk", "name": "Bollwerk", "stufe": 2, "kategorie": "taktik", "text": "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt, und kein Leben geht verloren.", "bed": [["besetzt", {"besetzt_plus": 1}, "min"], ["leben_verloren", 0, "max"]], "braucht": "fabrik", "gruppe": "leben", "ab": 6},
+	{"id": "geizhals", "name": "Geizhals", "stufe": 2, "kategorie": "wirtschaft", "text": "Gib höchstens {0} aus und verlier kein Leben.", "bed": [["ausgaben", {"bonus": 0.5}, "max"], ["leben_verloren", 0, "max"]], "gruppe": "geld", "ab": 6},
+	{"id": "alles_auf_rot", "name": "Alles auf Rot", "stufe": 2, "art": "pflicht", "text": "Starte mit mindestens {0} Budget und verlier kein Leben – sonst ein Viertel weg.", "bed": [["budget", {"bonus": 2.0}, "min"], ["leben_verloren", 0, "max"]], "strafe_anteil": 0.25, "lohn": 1.25, "braucht": "geld", "gruppe": "geld", "ab": 6},
+	{"id": "festungsring", "name": "Festungsring", "stufe": 3, "kategorie": "bau", "text": "Habe beim Wellenstart mindestens {0} gepanzerte Erdwälle.", "bed": [["anzahl:panzer", {"basis": 8, "je": 2}, "min"]], "sach": {"waelle": 8}, "ab": 10},
+	{"id": "schnecke", "name": "Schneckenhaus", "stufe": 3, "kategorie": "taktik", "text": "Starte die Welle mit einem Gegnerweg von mindestens {0} Feldern.", "bed": [["weg", {"weg_plus": 22}, "min"]], "sach": {"stellungen": 2}, "gruppe": "weg", "ab": 10},
+	{"id": "werkswechsel", "name": "Werkswechsel", "stufe": 3, "kategorie": "umbau", "text": "Reiß zwei Truppenfabriken ab, bau zwei neue und verlier kein Leben.", "bed": [["abriss:fabrik", 2, "min"], ["bau:fabrik", 2, "min"], ["leben_verloren", 0, "max"]], "sach": {"fabrik": 1}, "braucht": "drei_fabriken", "gruppe": "abriss", "ab": 10},
+	{"id": "materialschlacht", "name": "Materialschlacht", "stufe": 3, "kategorie": "kampf", "text": "Deine Türme besiegen {0} Gegner, und kein Leben geht verloren.", "bed": [["kills:turm", {"basis": 24, "je": 1}, "min"], ["leben_verloren", 0, "max"]], "sach": {"leben": 1}, "braucht": "turm", "gruppe": "leben", "ab": 10},
+	{"id": "va_banque", "name": "Va banque", "stufe": 3, "art": "pflicht", "text": "Truppen und Türme besiegen je {0} Gegner, kein Checkpoint fällt – sonst 2 Leben weg.", "bed": [["kills:truppen", {"basis": 12, "je": 1}, "min"], ["kills:turm", {"basis": 12, "je": 1}, "min"], ["cp_verloren", 0, "max"]], "strafe_leben": 2, "lohn": 1.25, "braucht": "turm_und_truppen", "gruppe": "leben", "ab": 10},
+	{"id": "turmhochburg", "name": "Turmhochburg", "stufe": 3, "kategorie": "bau", "text": "Bring einen Turm auf Ausbaustufe {0} und habe {1} Türme.", "bed": [["stufe:turm", 3, "min"], ["anzahl:turm", {"basis": 3, "je": 5}, "min"]], "braucht": "turm", "ab": 12},
+	{"id": "rekordumsatz", "name": "Rekordumsatz", "stufe": 3, "kategorie": "wirtschaft", "text": "Kauf {0} Ausbaustufen in einer Bauphase.", "bed": [["upgrade", {"basis": 4, "je": 6}, "min"]], "sach": {"stellungen": 2}, "ab": 10},
+	# Rang-Aufträge: nur ab Rang II der Richtung ("rang"), groß und gut bezahlt
+	{"id": "prestigeprojekt", "name": "Prestigeprojekt", "stufe": 2, "kategorie": "bau", "rang": "bau", "text": "Bau {0} Erdwälle und 2 Türme und panzere {2} Erdwälle.", "bed": [["bau:wall", {"basis": 8, "je": 3}, "min"], ["bau:turm", 2, "min"], ["bau:panzer", {"basis": 3, "je": 6}, "min"]], "lohn": 1.5, "sach": {"waelle": 8}, "ab": 6},
+	{"id": "grosssprengung", "name": "Großsprengung", "stufe": 2, "kategorie": "umbau", "rang": "umbau", "text": "Reiß {0} Erdwälle und einen Turm ab.", "bed": [["abriss:wall", {"basis": 8, "je": 3}, "min"], ["abriss:turm", 1, "min"]], "braucht": "turm", "lohn": 1.5, "gruppe": "abriss", "ab": 6},
+	{"id": "kopfgeld", "name": "Kopfgeld", "stufe": 2, "kategorie": "kampf", "rang": "kampf", "text": "Truppen und Türme besiegen je {0} Gegner.", "bed": [["kills:truppen", {"basis": 10, "je": 1}, "min"], ["kills:turm", {"basis": 10, "je": 1}, "min"]], "braucht": "turm_und_truppen", "lohn": 1.5, "sach": {"stellungen": 2}, "ab": 6},
+	{"id": "generalstab", "name": "Generalstab", "stufe": 2, "kategorie": "taktik", "rang": "taktik", "text": "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt, kein Checkpoint fällt, kein Leben geht verloren.", "bed": [["besetzt", {"besetzt_plus": 1}, "min"], ["cp_verloren", 0, "max"], ["leben_verloren", 0, "max"]], "braucht": "fabrik", "lohn": 1.5, "sach": {"leben": 1}, "gruppe": "leben", "ab": 6},
+	{"id": "boersengang", "name": "Börsengang", "stufe": 2, "kategorie": "wirtschaft", "rang": "wirtschaft", "text": "Gib mindestens {0} aus und starte die Welle trotzdem mit mindestens {1} Budget.", "bed": [["ausgaben", {"bonus": 1.0}, "min"], ["budget", {"bonus": 1.0}, "min"]], "braucht": "geld", "lohn": 1.5, "gruppe": "geld", "ab": 6},
+	{"id": "alles_oder_nichts", "name": "Alles oder nichts", "stufe": 3, "art": "pflicht", "rang": "risiko", "text": "Kein Leben geht verloren und kein Checkpoint fällt – sonst 2 Leben weg.", "bed": [["leben_verloren", 0, "max"], ["cp_verloren", 0, "max"]], "strafe_leben": 2, "lohn": 1.5, "sach": {"fabrik": 1}, "gruppe": "leben", "ab": 6},
+	# Gegnertyp, Elite, Boss, Tore, Kartendrittel ("d4": abschaltbar mit PAUL_D4_AKTEN_AN)
+	{"id": "kopfjagd", "name": "Kopfjagd", "stufe": 0, "kategorie": "kampf", "d4": true, "text": "Besiege {0} Gegner der Art {feind}.", "bed": [["kills_typ:{feind}", {"feind_anteil": 0.5}, "min"]], "braucht": "feind", "ab": 2},
+	{"id": "artenkunde", "name": "Artenkunde", "stufe": 1, "kategorie": "kampf", "d4": true, "text": "Besiege {0} Gegner der Art {feind} – fast alle der Welle.", "bed": [["kills_typ:{feind}", {"feind_anteil": 0.9}, "min"]], "braucht": "feind", "ab": 4},
+	{"id": "elitejagd", "name": "Elitejagd", "stufe": 1, "kategorie": "kampf", "d4": true, "text": "Besiege den Elite-Gegner dieser Welle.", "bed": [["kills_elite", 1, "min"]], "braucht": "elite"},
+	{"id": "elite_sauber", "name": "Sauberer Schnitt", "stufe": 2, "kategorie": "kampf", "d4": true, "text": "Besiege den Elite-Gegner, und kein Leben geht verloren.", "bed": [["kills_elite", 1, "min"], ["leben_verloren", 0, "max"]], "braucht": "elite", "gruppe": "leben"},
+	{"id": "bossjagd", "name": "Großwildjagd", "stufe": 2, "kategorie": "kampf", "d4": true, "text": "Besiege den Boss dieser Welle.", "bed": [["kills_boss", 1, "min"]], "braucht": "boss", "lohn": 1.25},
+	{"id": "torwache", "name": "Torwache", "stufe": 0, "kategorie": "bau", "d4": true, "text": "Bau {0} Tore.", "bed": [["bau:tor", {"basis": 1, "je": 8}, "min"]], "braucht": "fabrik", "ab": 3},
+	{"id": "schleuse", "name": "Schleuse", "stufe": 1, "kategorie": "taktik", "d4": true, "text": "Bau ein Tor, und kein Leben geht verloren.", "bed": [["bau:tor", 1, "min"], ["leben_verloren", 0, "max"]], "braucht": "fabrik", "gruppe": "leben", "ab": 4},
+	{"id": "frontabschnitt", "name": "Frontabschnitt", "stufe": 0, "kategorie": "taktik", "d4": true, "text": "Im {drittel} Kartendrittel fallen {0} Gegner.", "bed": [["kills_zone:{drittel}", {"basis": 4, "je": 2}, "min"]], "ab": 2},
+	{"id": "sperrgebiet", "name": "Sperrgebiet", "stufe": 1, "kategorie": "taktik", "d4": true, "text": "Im {drittel} Kartendrittel fallen {0} Gegner.", "bed": [["kills_zone:{drittel}", {"basis": 10, "je": 2}, "min"]], "ab": 4},
+	{"id": "kesselschlacht", "name": "Kesselschlacht", "stufe": 2, "kategorie": "taktik", "d4": true, "text": "Im {drittel} Kartendrittel fallen {0} Gegner, und kein Leben geht verloren.", "bed": [["kills_zone:{drittel}", {"basis": 14, "je": 2}, "min"], ["leben_verloren", 0, "max"]], "gruppe": "leben", "ab": 6},
+	# Police (nur mit dem Perk Police): Leben als Einsatz – erfüllt gibt es Leben zurück, verfehlt kostet es Leben.
+	{"id": "police_klein", "name": "Kleine Police", "stufe": 1, "kategorie": "taktik", "art": "pflicht", "police": true, "text": "Verlier höchstens 1 Leben – sonst 1 Leben weg.", "bed": [["leben_verloren", 1, "max"]], "strafe_leben": 1, "sach": {"leben": 1}, "lohn": 0.5, "gruppe": "leben", "ab": 3},
+	{"id": "police_mittel", "name": "Police mit Selbstbehalt", "stufe": 2, "kategorie": "taktik", "art": "pflicht", "police": true, "text": "Kein Checkpoint fällt und du verlierst kein Leben – sonst 2 Leben weg.", "bed": [["cp_verloren", 0, "max"], ["leben_verloren", 0, "max"]], "strafe_leben": 2, "sach": {"leben": 2}, "lohn": 0.5, "gruppe": "leben", "ab": 5},
+	{"id": "police_gross", "name": "Vollkasko", "stufe": 3, "kategorie": "kampf", "art": "pflicht", "police": true, "text": "Truppen und Türme besiegen je {0} Gegner, kein Leben verloren – sonst 3 Leben weg.", "bed": [["kills:truppen", {"basis": 10, "je": 2}, "min"], ["kills:turm", {"basis": 10, "je": 2}, "min"], ["leben_verloren", 0, "max"]], "strafe_leben": 3, "sach": {"leben": 3}, "braucht": "turm_und_truppen", "gruppe": "leben", "ab": 8},
 	{"id": "mit_leeren_haenden", "name": "Mit leeren Händen", "stufe": 3, "text": "Starte die Welle mit höchstens 25 Budget, halte beide Checkpoints und verlier kein Leben.", "bed": [["budget", 25, "max"], ["cp_feind", 0, "max"], ["leben_verloren", 0, "max"]], "sach": {"leben": 1}, "braucht": "geld", "gruppe": "geld"},
+]
+
+
+## Ortsaufträge: gelten nur in einem Zielkreis auf der Karte (lauf["ort"] = [x, y, Weite in Feldern]). Die Agentur legt
+## sie in ihren Kreis, Außendienst bringt Ortstermine. Zählen nur, was im Kreis gebaut wird bzw. dort fällt.
+## "paul_da": Pauls Figur steht beim Wellenstart im Kreis.
+const ORT_LISTE: Array[Dictionary] = [
+	{"id": "ort_waelle", "name": "Bauplatz", "stufe": 0, "kategorie": "bau", "text": "Bau {0} Erdwälle im Zielkreis.", "bed": [["bau:wall", {"basis": 3, "je": 5}, "min"]]},
+	{"id": "ort_kills", "name": "Revier", "stufe": 0, "kategorie": "kampf", "text": "Im Zielkreis fallen {0} Gegner.", "bed": [["kills_ort", {"basis": 4, "je": 2}, "min"]]},
+	{"id": "ort_stellung", "name": "Vorposten", "stufe": 1, "kategorie": "taktik", "text": "Bau {0} Stellungen im Zielkreis.", "bed": [["bau:stellung", 2, "min"]]},
+	{"id": "ort_jagd", "name": "Treibjagd", "stufe": 1, "kategorie": "kampf", "text": "Im Zielkreis fallen {0} Gegner.", "bed": [["kills_ort", {"basis": 10, "je": 2}, "min"]]},
+	{"id": "ort_turm", "name": "Wachturm", "stufe": 2, "kategorie": "bau", "text": "Bau einen Turm im Zielkreis.", "bed": [["bau:turm", 1, "min"]]},
+	{"id": "ort_ausbau", "name": "Standortpflege", "stufe": 2, "kategorie": "bau", "text": "Kauf {0} Ausbaustufen im Zielkreis.", "bed": [["upgrade", 2, "min"]]},
+	{"id": "ort_festung", "name": "Außenposten", "stufe": 3, "kategorie": "taktik", "text": "Bau {0} Erdwälle und 2 Stellungen im Zielkreis, und dort fallen {2} Gegner.",
+		"bed": [["bau:wall", {"basis": 6, "je": 4}, "min"], ["bau:stellung", 2, "min"], ["kills_ort", {"basis": 15, "je": 1}, "min"]], "sach": {"waelle": 6}},
+	{"id": "ortstermin", "name": "Ortstermin", "stufe": 1, "kategorie": "taktik", "text": "Paul steht beim Wellenstart im Zielkreis.", "bed": [["paul_da", 1, "min"]], "nur_aussendienst": true},
 ]
 
 
@@ -132,7 +201,34 @@ static func eintrag(id: String) -> Dictionary:
 	for a: Dictionary in LISTE:
 		if str(a["id"]) == id:
 			return a
+	for a: Dictionary in ORT_LISTE:
+		if str(a["id"]) == id:
+			return a
 	return {}
+
+
+## Ortsauftrag mit Zielkreis um `z` (Weite in Feldern), Stufe zufällig aus `stufen` (machbare zuerst). {} = keiner.
+static func ort_karte(spiel: Node, z: Vector2i, weite: float, stufen: Array, ohne: Array, aussendienst: bool = false) -> Dictionary:
+	var welle := int(spiel.welle)
+	var moeglich: Array[Dictionary] = []
+	for a: Dictionary in ORT_LISTE:
+		if ohne.has(str(a["id"])) or not stufen.has(int(a["stufe"])) or (bool(a.get("nur_aussendienst", false)) and not aussendienst):
+			continue
+		if str((a["bed"] as Array)[0][0]) == "bau:turm" and int(spiel.budget) < 150:
+			continue   # Turm im Kreis nur, wenn er bezahlbar ist
+		moeglich.append(a)
+	if moeglich.is_empty():
+		return {}
+	var a: Dictionary = Zufall.waehle(moeglich)
+	var lauf := lauf_neu(spiel, a)
+	lauf["ort"] = [z.x, z.y, weite]
+	return lauf
+
+
+## Liegt `p` (Weltpunkt) im Zielkreis eines Ortsauftrags?
+static func im_ort(k: Karte, lauf: Dictionary, p: Vector2) -> bool:
+	var o: Array = lauf.get("ort", [])
+	return not o.is_empty() and p.distance_to(k.mitte(Vector2i(int(o[0]), int(o[1])))) <= float(o[2]) * Werte.ZELLE
 
 
 static func _runde5(v: float) -> int:
@@ -152,6 +248,8 @@ static func _ziel(z: Variant, welle: int, spiel: Node = null) -> float:
 			return float(int((spiel.weg_info as Array)[0]) if spiel != null else 30) + float(z["weg_plus"])
 		if (z as Dictionary).has("budget_anteil"):   # vom heutigen Budget aus
 			return maxf(25.0, roundf(float(spiel.budget if spiel != null else 500) * float(z["budget_anteil"]) / 5.0) * 5.0)
+		if (z as Dictionary).has("feind_anteil"):   # lauf_neu setzt das Ziel nach der gewählten Gegnerart
+			return 1.0
 		if (z as Dictionary).has("besetzt_plus"):
 			return float(besetzt(spiel) if spiel != null else 0) + float(z["besetzt_plus"])
 		if (z as Dictionary).has("bonus"):
@@ -272,9 +370,22 @@ static func bestand(spiel: Node) -> Dictionary:
 
 
 ## Netto-Zähler gegen den Bestand zu Bauphasenbeginn: "bau:<g>", "abriss:<g>", "upgrade".
-static func _netto_zaehler(spiel: Node, auftrag: Dictionary) -> Dictionary:
+static func _netto_zaehler(spiel: Node, auftrag: Dictionary, lauf: Dictionary = {}) -> Dictionary:
 	var vorher: Dictionary = auftrag.get("bestand", {})
 	var jetzt := bestand(spiel)
+	if lauf.has("ort"):   # Ortsauftrag: nur Felder im Zielkreis
+		var k: Karte = spiel.karte
+		var drin := func(key: String) -> bool:
+			var xy := key.split(",")
+			return im_ort(k, lauf, k.mitte(Vector2i(int(xy[0]), int(xy[1]))))
+		vorher = vorher.duplicate()
+		jetzt = jetzt.duplicate()
+		for key: String in vorher.keys():
+			if not drin.call(key):
+				vorher.erase(key)
+		for key: String in jetzt.keys():
+			if not drin.call(key):
+				jetzt.erase(key)
 	var n := {}
 	for key: String in jetzt:
 		var e: Dictionary = jetzt[key]
@@ -308,7 +419,7 @@ static func _netto_zaehler(spiel: Node, auftrag: Dictionary) -> Dictionary:
 ## Perk schiebt nach oben – Werte.PAUL_REICH), 3. Spielstand (Kategorien, die gerade passen, wiegen mehr: _kat_gewichte),
 ## 4. Kombination (je Kategorie höchstens eine Karte – erst wenn keine Kategorie mehr frei ist, eine doppelt –, höchstens ein „Deal mit Haken“, nie zwei aus einer Gruppe, nie eine
 ## aus `ohne`), 5. Angebot (bei drei und mehr Karten mindestens eine leichte oder normale ohne Haken).
-static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0, nur_stufe: int = -1) -> Array:
+static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0, nur_stufe: int = -1, nur_kat: String = "") -> Array:
 	var welle := int(spiel.welle)
 	var budget := int(spiel.budget)
 	var plus_schwer := glueck
@@ -332,8 +443,14 @@ static func angebot(spiel: Node, n: int, ohne: Array, glueck: float = 0.0, nur_s
 				g = float(st["mehr"]) if st.has("mehr_ab") and welle >= int(st["mehr_ab"]) else float(st["gewicht"])
 				g += plus_schwer if st_i == 2 else (plus_wahn if st_i == 3 else 0.0)
 			gewichte.append(g)
-		var stufe := _gewichtet(gewichte) if nur_stufe < 0 else nur_stufe   # Steuertrick III wählt die Seltenheit
+		var stufe := _gewichtet(gewichte) if nur_stufe < 0 else nur_stufe   # Durchblick III wählt die Seltenheit
 		var moeglich := _kandidaten(spiel, stufe, ohne, liste, gruppen, kategorien, hat_pflicht)
+		if i == 0 and nur_kat != "":   # Durchblick III: Kategorie der ersten Akte
+			moeglich = moeglich.filter(func(a: Dictionary) -> bool: return kategorie(a) == nur_kat)
+			for st2 in range(3, -1, -1):
+				if not moeglich.is_empty():
+					break
+				moeglich = _kandidaten(spiel, st2, ohne, liste, gruppen, [], hat_pflicht).filter(func(a: Dictionary) -> bool: return kategorie(a) == nur_kat)
 		if moeglich.is_empty():   # Stufe leer: eine Stufe leichter, zuletzt irgendeine leichte
 			for st2 in range(stufe - 1, -1, -1):
 				moeglich = _kandidaten(spiel, st2, ohne, liste, gruppen, kategorien, hat_pflicht)
@@ -389,6 +506,12 @@ static func _kandidaten(spiel: Node, stufe: int, ohne: Array, liste: Array, grup
 	for a: Dictionary in LISTE:
 		if int(a["stufe"]) != stufe or ohne.has(str(a["id"])) or welle < int(a.get("ab", 0)):
 			continue
+		if bool(a.get("police", false)) and not _police(spiel):
+			continue
+		if a.has("rang") and not _rang_frei(spiel, str(a["rang"])):
+			continue
+		if bool(a.get("d4", false)) and not Werte.PAUL_D4_AKTEN_AN:
+			continue
 		if a.has("gruppe") and gruppen.has(str(a["gruppe"])):
 			continue
 		if kategorien.has(kategorie(a)):
@@ -397,10 +520,41 @@ static func _kandidaten(spiel: Node, stufe: int, ohne: Array, liste: Array, grup
 			continue
 		if liste.any(func(l: Dictionary) -> bool: return str(l["id"]) == str(a["id"])):
 			continue
-		if not _moeglich(spiel, str(a.get("braucht", ""))):
+		if not _moeglich(spiel, str(a.get("braucht", ""))) or not machbar(spiel, a):
 			continue
 		aus.append(a)
 	return aus
+
+
+## Mit Budget und Gratis-Bauten jetzt überhaupt zu schaffen? Ausgabe- und Budget-Ziele nicht über dem Budget,
+## Erdwall-Ziele bezahlbar (Gratis-Wälle und 75 % aus Verkäufen zählen mit). Nie ein unmöglicher Auftrag im Koffer.
+static func machbar(spiel: Node, a: Dictionary) -> bool:
+	var budget := float(spiel.budget)
+	var welle := int(spiel.welle)
+	for b: Array in a["bed"]:
+		if str(b[2]) != "min":
+			continue
+		var ziel := _ziel(b[1], welle, spiel)
+		match str(b[0]):
+			"ausgaben", "budget":
+				if ziel > budget:
+					return false
+			"bau:wall":
+				if (ziel - float(spiel.freie_waelle)) * Werte.kosten_wall() > budget * 1.75:
+					return false
+	return true
+
+
+## Rang-Aufträge gibt es erst ab Rang PAUL_RANG_AKTEN_AB in ihrer Richtung.
+static func _rang_frei(spiel: Node, r: String) -> bool:
+	var paul: Node = spiel.get("paul")
+	return paul != null and int(paul.rang(r)) >= Werte.PAUL_RANG_AKTEN_AB
+
+
+## Police-Akten gibt es nur mit dem Perk Police.
+static func _police(spiel: Node) -> bool:
+	var paul: Node = spiel.get("paul")
+	return Werte.PAUL_POLICE_AN and paul != null and int(paul.perks.get("versicherung", 0)) > 0
 
 
 ## 3. Spielstand: Gewicht je Kategorie – was gerade passt, kommt öfter.
@@ -421,19 +575,54 @@ static func _kat_gewichte(spiel: Node) -> Dictionary:
 		g["kampf"] += 0.4
 	if int(spiel.budget) >= 500:
 		g["wirtschaft"] += 0.6
+	var paul: Node = spiel.get("paul")
+	if paul != null:   # Ränge: die eigene Richtung kommt öfter
+		for r: String in g:
+			g[r] += Werte.PAUL_RANG_GEWICHT * int(paul.rang(r))
 	return g
+
+
+## Eine Akte der Richtung `r` (Kategorie oder "risiko" = Akte mit Haken) für den Koffer, sonst {}.
+static func richtung_karte(spiel: Node, r: String, ohne: Array) -> Dictionary:
+	var moeglich: Array = []
+	for st in range(1, -1, -1) + [2]:
+		if not moeglich.is_empty():
+			break
+		if int(spiel.welle) < int(STUFEN[st]["ab"]):
+			continue
+		moeglich = _kandidaten(spiel, st, ohne, [], [], [], false).filter(func(a: Dictionary) -> bool:
+			return (str(a.get("art", "")) == "pflicht") if r == "risiko" else (kategorie(a) == r and str(a.get("art", "")) != "pflicht"))
+	if moeglich.is_empty():
+		return {}
+	return lauf_neu(spiel, Zufall.waehle(moeglich))
 
 
 ## Laufender Auftrag zu Karte `a` (Ziele aufgelöst, bei „{typ}“ eine vorhandene Truppenart).
 static func lauf_neu(spiel: Node, a: Dictionary) -> Dictionary:
 	var welle := int(spiel.welle)
 	var ziele: Array = []
+	var paul: Node = spiel.get("paul")
 	for b: Array in a["bed"]:
-		ziele.append(_ziel(b[1], welle, spiel))
+		var z := _ziel(b[1], welle, spiel)
+		if paul != null and str(b[2]) == "min":   # Gabelung: kleinere Ziele für passende Akten
+			z = float(paul.ziel_mal(a, str(b[0]), z))
+		ziele.append(z)
 	var lauf := {"id": a["id"], "ziele": ziele, "budget": lohn(a, welle), "welle_ok": false, "fertig": ""}
 	if str(a.get("text", "")).contains("{typ}"):
 		var typen := truppen_typen(spiel)
 		lauf["typ"] = Zufall.waehle(typen) if not typen.is_empty() else "technogunner"
+	if str(a.get("text", "")).contains("{feind}"):   # Gegnerart der nächsten Welle; Ziel = Anteil ihrer Zahl
+		var feinde := _feind_typen(spiel)
+		lauf["feind"] = str(Zufall.waehle(feinde.keys())) if not feinde.is_empty() else "hund"
+		for i in (a["bed"] as Array).size():
+			var zb: Variant = a["bed"][i][1]
+			if zb is Dictionary and (zb as Dictionary).has("feind_anteil"):
+				ziele[i] = maxf(1.0, roundf(float(feinde.get(lauf["feind"], FEIND_MIN)) * float(zb["feind_anteil"])))
+	if str(a.get("text", "")).contains("{drittel}"):
+		lauf["drittel"] = Zufall.ganz_von_bis(0, 2)
+	if Werte.PAUL_RISIKO_AN and int(a["stufe"]) == 3:   # Wahnsinn: Risiko-Stempel, Lohn erst nach der nächsten Runde
+		lauf["risiko"] = str(Zufall.waehle(Werte.PAUL_RISIKO))
+		lauf["budget"] = roundi(int(lauf["budget"]) * (1.0 + Werte.PAUL_RISIKO_LOHN))
 	return lauf
 
 
@@ -472,7 +661,71 @@ static func _moeglich(spiel: Node, braucht: String) -> bool:
 			return false
 		"turm_und_truppen":
 			return not (spiel.karte.turm_art as Dictionary).is_empty() and not truppen_typen(spiel).is_empty()
+		"batterie":
+			return not (spiel.karte.paar as Dictionary).is_empty()
+		"feind":
+			return not _feind_typen(spiel).is_empty()
+		"elite":
+			return elite_kommt(spiel)
+		"boss":
+			return spiel.get("elitewellen") != null and spiel.elitewellen.aktiv() and spiel.elitewellen.boss_runde(int(spiel.welle))
 	return true
+
+
+## Gegnerarten der nächsten Welle mit mindestens FEIND_MIN Gegnern: Art -> Anzahl.
+static func _feind_typen(spiel: Node) -> Dictionary:
+	var n := {}
+	for trupp: Variant in (spiel.naechste_welle() as Dictionary).get("trupps", []):
+		for t: Variant in trupp:
+			n[str(t)] = int(n.get(str(t), 0)) + 1
+	var aus := {}
+	for t: String in n:
+		if int(n[t]) >= FEIND_MIN and Werte.GEGNER.has(t):
+			aus[t] = n[t]
+	return aus
+
+
+const FEIND_MIN := 4
+
+
+## Kommt in der nächsten Welle ein Myriaden-Elite (dieselbe Bedingung wie main beim Aufstellen der Trupps)?
+static func elite_kommt(spiel: Node) -> bool:
+	if bool(spiel.brakk_modus) or str(spiel.herausforderung) != "" or not (Werte.plan_runde(int(spiel.welle)) in Werte.ELITE_RUNDEN):
+		return false
+	for e: Variant in (spiel.naechste_welle() as Dictionary).get("eliten", []):
+		if str(e) != "" and not str(e).begins_with("boss:"):
+			return true
+	return false
+
+
+## Drittel (0 links, 1 Mitte, 2 rechts) eines Orts in Pixeln, gemessen über die Breite, die der Gegnerweg einnimmt:
+## so liegt in jedem Drittel ein Stück Weg.
+static func drittel(spiel: Node, p: Vector2) -> int:
+	var sp := drittel_spanne(spiel)
+	return clampi(floori((p.x - sp.x) / maxf(1.0, sp.y - sp.x) * 3.0), 0, 2)
+
+
+## Linker und rechter Rand (Pixel-x) des Gegnerwegs samt Nebenwegen.
+static func drittel_spanne(spiel: Node) -> Vector2:
+	var k: Karte = spiel.karte
+	var links := INF
+	var rechts := -INF
+	for weg: Array in [k.pfad] + k.neben_pfade:
+		for c: Vector2i in weg:
+			links = minf(links, k.mitte(c).x - Werte.ZELLE / 2.0)
+			rechts = maxf(rechts, k.mitte(c).x + Werte.ZELLE / 2.0)
+	return Vector2(links, rechts) if links < rechts else Vector2(0.0, Werte.SPALTEN * Werte.ZELLE)
+
+
+## Ein Gegner fällt (paul.gegner_besiegt): Zähler je Art, Elite, Boss und Kartendrittel.
+static func gegner_tot(spiel: Node, g: Gegner) -> void:
+	var auftrag: Dictionary = spiel.auftrag
+	zaehle(auftrag, "kills_typ:" + g.typ)
+	if g.elite:
+		zaehle(auftrag, "kills_elite")
+	if g.boss or bool(g.get_meta("paul_brocken", false)):
+		zaehle(auftrag, "kills_boss")
+	zaehle(auftrag, "kills_zone:%d" % drittel(spiel, g.position))
 
 
 ## Truppenarten, die gerade eine Fabrik baut.
@@ -518,7 +771,7 @@ static func kampf(spiel: Node, wer: String, feld: String = "kills") -> float:
 
 
 static func _am_ende(zaehler: String) -> bool:
-	return ENDE_ZAEHLER.has(zaehler) or zaehler.begins_with("kills:")
+	return ENDE_ZAEHLER.has(zaehler) or zaehler.begins_with("kills")
 
 
 ## Wann eine Bedingung entschieden wird: "welle" (Wellenstart), "frist" (AUFTRAG_FRIST s danach) oder "ende".
@@ -549,7 +802,7 @@ const SOFORT_TAKT := 0.25
 
 ## Kann Bedingung `b` vor dem Rundenende als erfüllt gelten? Nur Ziele, die einmal erreicht nicht mehr fallen (Kills).
 static func _sofort_entscheidbar(zaehler: String, art: String) -> bool:
-	return art == "min" and zaehler.begins_with("kills:")
+	return art == "min" and zaehler.begins_with("kills")
 
 
 ## Die laufenden Aufträge (leer, wenn keine oder ein alter Spielstand im früheren Format).
@@ -564,6 +817,20 @@ static func zaehle(auftrag: Dictionary, schluessel: String, n: int = 1) -> void:
 		return
 	var z: Dictionary = auftrag["zaehler"]
 	z[schluessel] = int(z.get(schluessel, 0)) + n
+
+
+## Stand eines Zählers für einen laufenden Auftrag (Ortsaufträge zählen nur in ihrem Kreis).
+static func _wert_lauf(spiel: Node, auftrag: Dictionary, lauf: Dictionary, zaehler: String) -> float:
+	if not lauf.has("ort"):
+		return _wert(spiel, auftrag, zaehler)
+	if zaehler == "kills_ort":
+		return float(lauf.get("ort_kills", 0))
+	if zaehler == "paul_da":
+		var fig: Node = spiel.kommandant
+		return 1.0 if fig != null and is_instance_valid(fig) and im_ort(spiel.karte, lauf, (fig as Node2D).position) else 0.0
+	if auftrag.has("bestand") and (zaehler.begins_with("bau:") or zaehler.begins_with("abriss:") or zaehler == "upgrade"):
+		return float(_netto_zaehler(spiel, auftrag, lauf).get(zaehler, 0))
+	return _wert(spiel, auftrag, zaehler)
 
 
 ## Stand eines Zählers.
@@ -604,6 +871,13 @@ static func _wert(spiel: Node, auftrag: Dictionary, zaehler: String) -> float:
 		return kampf(spiel, zaehler.trim_prefix("kills:"))
 	if zaehler.begins_with("form:"):
 		return 1.0 if formation(spiel, zaehler.trim_prefix("form:")) else 0.0
+	if zaehler.begins_with("anzahl:") or zaehler.begins_with("stufe:"):   # Stand beim Wellenstart: Zahl bzw. höchste Ausbaustufe
+		var g := zaehler.get_slice(":", 1)
+		var n := 0
+		for e: Dictionary in bestand(spiel).values():
+			if e.has(g):
+				n = maxi(n, int(e["stufe"])) if zaehler.begins_with("stufe:") else n + 1
+		return float(n)
 	return float(z.get(zaehler, 0))
 
 
@@ -614,6 +888,7 @@ const BUCHSTABEN := {
 	"A": ["###", "#.#", "###", "#.#", "#.#"],
 	"U": ["#.#", "#.#", "#.#", "#.#", "###"],
 	"L": ["#..", "#..", "#..", "#..", "###"],
+	"H": ["#.#", "#.#", "###", "#.#", "#.#"],
 }
 
 
@@ -658,7 +933,7 @@ static func muster_da(k: Karte, muster: Array) -> bool:
 static func formation(spiel: Node, art: String) -> bool:
 	var k: Karte = spiel.karte
 	match art:
-		"P", "PAUL":
+		"P", "PAUL", "H":
 			return muster_da(k, wort_muster(art))
 		"schraeg":
 			for z: Vector2i in k.feld:
@@ -667,6 +942,36 @@ static func formation(spiel: Node, art: String) -> bool:
 				for r: Vector2i in [Vector2i(1, 1), Vector2i(1, -1)]:
 					if range(1, 5).all(func(i: int) -> bool: return _wall(k, z + r * i)):
 						return true
+			return false
+		"reihe":   # drei verschiedene Türme Seite an Seite in einer Linie
+			for z: Vector2i in k.turm_art:
+				if k.haupt(z) != z:
+					continue
+				for r: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+					var a := k.haupt(z + r * (2 if k.haupt(z + r) == z else 1))
+					if not k.turm_art.has(a) or a == z:
+						continue
+					var w := a + r * (2 if k.haupt(a + r) == a else 1)
+					if k.turm_art.has(w) and k.haupt(w) != a and k.haupt(w) != z:
+						return true
+			return false
+		"zitadelle":   # ein Turm, alle Nachbarfelder Erdwall (oder Teil des Turms)
+			for z: Vector2i in k.turm_art:
+				if k.haupt(z) != z:
+					continue
+				var teile: Array = [z]
+				for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+					if k.haupt(z + d) == z:
+						teile.append(z + d)
+				var ok := true
+				for t: Vector2i in teile:
+					for dy in range(-1, 2):
+						for dx in range(-1, 2):
+							var n: Vector2i = t + Vector2i(dx, dy)
+							if k.haupt(n) != z and not _wall(k, n):
+								ok = false
+				if ok:
+					return true
 			return false
 		"zwilling":
 			for z: Vector2i in k.turm_art:
@@ -707,13 +1012,13 @@ static func formation(spiel: Node, art: String) -> bool:
 ## Bedingung `i` von Auftrag `lauf` steht gerade?
 static func _bed_ok(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: Dictionary, i: int) -> bool:
 	var b: Array = a["bed"][i]
-	var wert := _wert(spiel, auftrag, _zaehler(lauf, b))
+	var wert := _wert_lauf(spiel, auftrag, lauf, _zaehler(lauf, b))
 	var ziel := float((lauf["ziele"] as Array)[i])
 	return not ((wert > ziel + 0.0001) if str(b[2]) == "max" else (wert < ziel - 0.0001))
 
 
 static func _zaehler(lauf: Dictionary, b: Array) -> String:
-	return str(b[0]).replace("{typ}", str(lauf.get("typ", "")))
+	return str(b[0]).replace("{typ}", str(lauf.get("typ", ""))).replace("{feind}", str(lauf.get("feind", ""))).replace("{drittel}", str(lauf.get("drittel", 0)))
 
 
 ## Stehen alle Bedingungen, die zum Zeitpunkt `wann` entschieden werden?
@@ -754,7 +1059,7 @@ static func sach_text(a: Dictionary) -> String:
 ## Lohn-Faktor der Kettenwette für `n` zusammenhängende Akten.
 static func kette_faktor(n: int) -> float:
 	var letzt := Werte.PAUL_KETTE.size() - 1
-	return float(Werte.PAUL_KETTE[clampi(n, 0, letzt)]) + maxf(0.0, float(n - letzt))   # Mischmeister verlängert: +1 je Glied
+	return minf(Werte.PAUL_KETTE_MAX, float(Werte.PAUL_KETTE[clampi(n, 0, letzt)]) + Werte.PAUL_KETTE_PLUS * maxf(0.0, float(n - letzt)))   # Mischmeister verlängert
 
 
 ## Zahl der Kettenglieder, die schon im Paket liegen (ohne Strang-Kapitel).
@@ -768,31 +1073,34 @@ static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary, faktor: float =
 	if paul != null:
 		b = int(paul.lohn(lauf, a, b))   # Perks und Kombis (paul.gd)
 		paul.erfuellt(a)   # Paul-Marken und Stempel
+		if lauf.has("risiko") and Werte.PAUL_RISIKO_AN:   # Wahnsinn mit Risiko: Lohn und Sachpreise nach der nächsten Runde
+			paul.risiko_merken(lauf, a, b)
+			return Sprache.t("%s: +%d nach der nächsten Runde (Risiko: %s)") % [Sprache.t(str(a["name"])), b, Sprache.t(str(RISIKO_NAMEN.get(str(lauf["risiko"]), "")))]
 	spiel.budget += b
 	PaulGeldflug.zeige(spiel, b)   # Münzen fliegen ins Budget, „+n“ daneben
-	var s: Dictionary = a.get("sach", {})
-	if s.has("fabrik"):
-		spiel.gratis_fabriken += int(s["fabrik"])
-	if s.has("waelle"):
-		spiel.freie_waelle += int(s["waelle"])
-	if s.has("stellungen"):
-		spiel.freie_stellungen += int(s["stellungen"])
-	if s.has("leben"):
-		spiel.leben = mini(spiel.paul.max_leben() if spiel.get("paul") != null else Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))   # Pauls Höchstwert
+	sach_geben(spiel, a.get("sach", {}))
 	var sach := sach_text(a)
 	return "%s +%d%s" % [Sprache.t(str(a["name"])), b, (" + " + sach) if sach != "" else ""]
 
 
 static func _strafe(spiel: Node, a: Dictionary) -> String:
 	var text := ""
-	if a.has("strafe_leben"):
-		var weg := mini(int(a["strafe_leben"]), maxi(0, int(spiel.leben) - LEBEN_MIN))
+	var halb: bool = spiel.get("paul") != null and spiel.paul.rang("risiko") >= 3   # Zocker III: Strafen halbiert
+	var gold_je: float = float(spiel.paul.spez_wert("gold_statt_leben")) if spiel.get("paul") != null else 0.0
+	if a.has("strafe_leben") and gold_je > 0.0:   # Rückversicherung: Budget statt Leben
+		var weg3 := roundi(int(spiel.budget) * gold_je * int(a["strafe_leben"]) * (0.5 if halb else 1.0))
+		spiel.budget -= weg3
+		text = Sprache.t("%d Budget weg") % weg3
+	elif a.has("strafe_leben"):
+		var weg := mini(ceili(int(a["strafe_leben"]) * (0.5 if halb else 1.0)), maxi(0, int(spiel.leben) - LEBEN_MIN))
 		spiel.leben -= weg
 		text = Sprache.t("%d Leben weg") % weg
 	if a.has("strafe_anteil"):
-		var weg2 := roundi(int(spiel.budget) * float(a["strafe_anteil"]))
+		var weg2 := roundi(int(spiel.budget) * float(a["strafe_anteil"]) * (0.5 if halb else 1.0))
 		spiel.budget -= weg2
 		text = Sprache.t("%d Budget weg") % weg2
+	if spiel.get("paul") != null:
+		Ton.spiele(spiel, "paul_strafe", 0.0, 0.0, "alert")
 	return Sprache.t("%s verfehlt (%s)") % [Sprache.t(str(a["name"])), text]
 
 
@@ -848,14 +1156,16 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 		var glieder := liste.filter(func(l: Dictionary) -> bool: return not l.has("strang"))
 		if not glieder.is_empty() and glieder.all(func(l: Dictionary) -> bool: return str(l.get("fertig", "")) != ""):
 			auftrag["kette_fertig"] = true
-			if glieder.all(func(l: Dictionary) -> bool: return str(l["fertig"]) == "ja"):
+			var versichert: bool = spiel.get("paul") != null and spiel.paul.kombi("pflichtversichert")
+			if glieder.all(func(l: Dictionary) -> bool: return str(l["fertig"]) == "ja" or (versichert and bool(eintrag(str(l["id"])).get("police", false)))):
 				var faktor := kette_faktor(glieder.size())
 				if spiel.get("paul") != null and spiel.paul.kombi("hochstapler"):
 					faktor += 0.5
 				if spiel.get("paul") != null and spiel.paul.kombi("serientaeter"):
 					faktor += 0.1 * int(spiel.paul.serie)
 				for l: Dictionary in glieder:
-					gut.append(_zahle(spiel, l, eintrag(str(l["id"])), faktor))
+					if str(l["fertig"]) == "ja":
+						gut.append(_zahle(spiel, l, eintrag(str(l["id"])), faktor))
 				gut.append(Sprache.t("Kettenwette ×%s") % Sprache.komma(String.num(faktor, 1)))
 			else:
 				schlecht.append(Sprache.t("Kettenwette geplatzt"))
@@ -882,7 +1192,26 @@ static func text(lauf: Dictionary) -> String:
 	t = t.replace("{frist}", str(roundi(Werte.PAUL_AUFTRAG_FRIST)))
 	if lauf.has("typ"):
 		t = t.replace("{typ}", Sprache.t(str(Werte.EINHEITEN.get(str(lauf["typ"]), {}).get("name", lauf["typ"]))))
+	if lauf.has("feind"):
+		t = t.replace("{feind}", Sprache.t(str(Werte.GEGNER.get(str(lauf["feind"]), {}).get("name", lauf["feind"]))))
+	if lauf.has("drittel"):
+		t = t.replace("{drittel}", Sprache.t(DRITTEL_NAMEN[clampi(int(lauf["drittel"]), 0, 2)]))
 	return t
+
+
+const DRITTEL_NAMEN := ["linken", "mittleren", "rechten"]
+const RISIKO_NAMEN := {"boss": "Boss", "elite": "Elitetrupp", "staerke": "Gegner +25 %"}
+
+## Sachpreise einer Akte gutschreiben (auch für aufgeschobenen Risiko-Lohn).
+static func sach_geben(spiel: Node, s: Dictionary) -> void:
+	if s.has("fabrik"):
+		spiel.gratis_fabriken += int(s["fabrik"])
+	if s.has("waelle"):
+		spiel.freie_waelle += int(s["waelle"])
+	if s.has("stellungen"):
+		spiel.freie_stellungen += int(s["stellungen"])
+	if s.has("leben"):
+		spiel.leben = mini(spiel.paul.max_leben() if spiel.get("paul") != null else Werte.START_LEBEN, int(spiel.leben) + int(s["leben"]))
 
 
 ## Für die Anzeige im HUD: je Auftrag Stufe, Name, Text, Fortschritt, Lohn, Zustand ("", "ja", "nein", "halb").
@@ -895,11 +1224,11 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 			continue
 		var stand := ""
 		var b0: Array = a["bed"][0]
-		var z0 := str(b0[0]).replace("{typ}", str(lauf.get("typ", "")))
-		if z0.begins_with("form:"):   # Formation steht oder nicht
-			stand = tr_static("steht") if _wert(spiel, auftrag, z0) >= 1.0 else tr_static("fehlt")
+		var z0 := _zaehler(lauf, b0)
+		if z0.begins_with("form:") or z0 == "paul_da":   # Formation steht oder nicht
+			stand = tr_static("steht") if _wert_lauf(spiel, auftrag, lauf, z0) >= 1.0 else tr_static("fehlt")
 		elif str(b0[2]) == "min" and (not ENDE_ZAEHLER.has(z0)) and str(b0[0]) != "ausgaben_anteil":   # Kills zählen sichtbar mit
-			stand = "%d/%d" % [mini(roundi(_wert(spiel, auftrag, z0)), roundi(float(lauf["ziele"][0]))), roundi(float(lauf["ziele"][0]))]
+			stand = "%d/%d" % [mini(roundi(_wert_lauf(spiel, auftrag, lauf, z0)), roundi(float(lauf["ziele"][0]))), roundi(float(lauf["ziele"][0]))]
 		elif str(b0[0]) == "ausgaben_anteil":
 			stand = Sprache.t("%d %%") % roundi(_wert(spiel, auftrag, "ausgaben_anteil") * 100.0)
 		var sach := sach_text(a)
@@ -925,7 +1254,7 @@ static func teil_zeilen(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: D
 		var b: Array = bed[i]
 		var zaehler := _zaehler(lauf, b)
 		var ziel := roundi(float(lauf["ziele"][i]))
-		var wert := roundi(_wert(spiel, auftrag, zaehler))
+		var wert := roundi(_wert_lauf(spiel, auftrag, lauf, zaehler))
 		aus.append([_teil_text(zaehler, str(b[2]), wert, ziel, lauf), str(teile[i])])
 	return aus
 
@@ -933,11 +1262,27 @@ static func teil_zeilen(spiel: Node, auftrag: Dictionary, lauf: Dictionary, a: D
 ## Kurzer Text eines Teilziels mit Stand (schon übersetzt).
 static func _teil_text(zaehler: String, art: String, wert: int, ziel: int, lauf: Dictionary) -> String:
 	var stand := "%d/%d" % [mini(wert, ziel), ziel]
-	var namen := {"wall": "Erdwälle", "fabrik": "Fabriken", "turm": "Türme", "stellung": "Stellungen", "panzer": "Panzerungen", "fabrik3": "Fabriken ab Stufe 3"}
+	var namen := {"wall": "Erdwälle", "fabrik": "Truppenfabriken", "turm": "Türme", "stellung": "Stellungen", "panzer": "Panzerungen", "fabrik3": "Truppenfabriken ab Stufe 3"}
 	if zaehler.begins_with("bau:"):
 		return Sprache.t("%s gebaut %s") % [Sprache.t(str(namen.get(zaehler.trim_prefix("bau:"), zaehler))), stand]
 	if zaehler.begins_with("abriss:"):
 		return Sprache.t("%s abgerissen %s") % [Sprache.t(str(namen.get(zaehler.trim_prefix("abriss:"), zaehler))), stand]
+	if zaehler.begins_with("anzahl:"):
+		return Sprache.t("%s beim Wellenstart %s") % [Sprache.t(str(namen.get(zaehler.trim_prefix("anzahl:"), zaehler))), stand]
+	if zaehler == "stufe:turm":
+		return Sprache.t("höchste Turm-Ausbaustufe %s") % stand
+	if zaehler == "kills:batterie":
+		return Sprache.t("%s besiegen %s") % [Sprache.t("Batterien"), stand]
+	if zaehler == "kills_ort":
+		return Sprache.t("Gegner im Zielkreis %s") % stand
+	if zaehler.begins_with("kills_typ:"):
+		return Sprache.t("%s besiegt %s") % [Sprache.t(str(Werte.GEGNER.get(zaehler.trim_prefix("kills_typ:"), {}).get("name", "?"))), stand]
+	if zaehler == "kills_elite":
+		return Sprache.t("Elite besiegt %s") % stand
+	if zaehler == "kills_boss":
+		return Sprache.t("Boss besiegt %s") % stand
+	if zaehler.begins_with("kills_zone:"):
+		return Sprache.t("Gegner im %s Drittel %s") % [Sprache.t(DRITTEL_NAMEN[clampi(int(zaehler.trim_prefix("kills_zone:")), 0, 2)]), stand]
 	if zaehler.begins_with("kills:"):
 		var wer := zaehler.trim_prefix("kills:")
 		var wer_name := Sprache.t("Türme") if wer == "turm" else (Sprache.t("Truppen") if wer == "truppen" else Sprache.t(str(Werte.EINHEITEN.get(str(lauf.get("typ", wer)), {}).get("name", wer))))
@@ -988,6 +1333,19 @@ static func uebersicht() -> Array[String]:
 				namen.append(name_ + ((" [" + sach + "]") if sach != "" else ""))
 		aus.append(Sprache.t("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
 	aus.append(Sprache.t("Ab Runde %d wachsen die Ziele doppelt so schnell und der Lohn um %d %% je Runde; dann kommen auch große Abriss-Aufträge.") % [int(Werte.PAUL_SPAET[0]), roundi(float(Werte.PAUL_SPAET[1]) * 100.0)])
-	aus.append(Sprache.t("Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette beliebig oft (ab 5 Gliedern +1 je Glied)."))
+	aus.append(Sprache.t("Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette (ab 5 Gliedern +%s je Glied, höchstens ×%s).") % [str(Werte.PAUL_KETTE_PLUS), str(Werte.PAUL_KETTE_MAX)])
+	if Werte.PAUL_RICHTUNGEN_AN:
+		var rn: Array = []
+		for r: String in Werte.PAUL_RICHTUNGEN:
+			rn.append("%s (%s)" % [Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["name"])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["rang3"]))])
+		aus.append(Sprache.t("Richtungen: jede erfüllte Akte zählt für ihre Richtung; Rang I/II/III bei %d/%d/%d Akten gibt +%d/%d/%d %% Lohn darauf und mehr solche Akten im Koffer. Rang III: %s") % [
+			int(Werte.PAUL_RAENGE[0]), int(Werte.PAUL_RAENGE[1]), int(Werte.PAUL_RAENGE[2]), roundi(float(Werte.PAUL_RANG_LOHN[0]) * 100.0), roundi(float(Werte.PAUL_RANG_LOHN[1]) * 100.0), roundi(float(Werte.PAUL_RANG_LOHN[2]) * 100.0), ", ".join(PackedStringArray(rn))])
+		var mn: Array = Werte.PAUL_MISCH.map(func(m: Array) -> String: return "%s = %s + %s" % [Sprache.t(str(m[2])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[m[0]]["name"])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[m[1]]["name"]))])
+		var gn: Array = []
+		for r: String in Werte.PAUL_GABELUNG:
+			var g: Array = Werte.PAUL_GABELUNG[r]
+			gn.append("%s: %s / %s" % [Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["name"])), Sprache.t(str(g[0]["name"])), Sprache.t(str(g[1]["name"]))])
+		aus.append(Sprache.t("Gabelung bei Rang II – eine von zwei Spezialisierungen: %s. Ab Rang II kommen auch die Rang-Aufträge der Richtung.") % "; ".join(PackedStringArray(gn)))
+		aus.append(Sprache.t("Mischrichtungen (beide ab Rang I, +%d %% auf beide): %s. Allrounder: %d Richtungen mit je %d Akten, +%d %% auf alles.") % [roundi(Werte.PAUL_MISCH_LOHN * 100.0), ", ".join(PackedStringArray(mn)), int(Werte.PAUL_ALLROUNDER[0]), int(Werte.PAUL_ALLROUNDER[1]), roundi(float(Werte.PAUL_ALLROUNDER[2]) * 100.0)])
 	aus.append(Sprache.t("Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."))
 	return aus

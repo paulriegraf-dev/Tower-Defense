@@ -352,25 +352,53 @@ func klinge_zeichnen(g: Vector2, wpx: float, auf: float, schlag_t: float, seite:
 	# G4b: Klingenspur aus dem pixelfx-Sheet – läuft ab Schlagbeginn ihre volle Länge, auch nach dem Schlag
 	var jetzt := Time.get_ticks_msec()
 	if schlag_t >= 0.0 and (_letzt_schlag_t < 0.0 or schlag_t < _letzt_schlag_t):
-		_spur_ms = jetzt - int(schlag_t * 1000.0)
+		_spur_ms = jetzt - int((schlag_t - KLINGE_AUSHOLEN * BrakkRinge.KLINGE_SCHLAG_SEK) * 1000.0)   # Spur ab dem Schwung
 		_spur_seite = seite
 	_letzt_schlag_t = schlag_t
 	var spur_t := float(jetzt - _spur_ms) / 1000.0
 	var spur := _spur_ms >= 0 and BrakkFx.sheet("klingenspur") != null
-	if spur and spur_t < BrakkFx.sheet_dauer("klingenspur"):
+	if spur and spur_t >= 0.0 and spur_t < BrakkFx.sheet_dauer("klingenspur"):
 		var griff := pos.round() + KLINGE_GRIFF * wpx
 		BrakkFx.sheet_zeichnen(ci, "klingenspur", BrakkFx.sheet_bild("klingenspur", spur_t), griff, 0.0, wpx * SPUR_K,
 			Color(farbe.lightened(0.2), 0.95), griff.x > g.x * 0.5)   # Bogen läuft immer zur Bildmitte
-	if schlag_t >= 0.0 and schlag_t < BrakkRinge.KLINGE_SCHLAG_SEK:
+	var bogen := Vector2.ZERO
+	if schlag_t >= 0.0 and schlag_t < BrakkRinge.KLINGE_SCHLAG_SEK + KLINGE_NACH_SEK:
 		var x := clampf(schlag_t / BrakkRinge.KLINGE_SCHLAG_SEK, 0.0, 1.0)
 		nr = 5 + mini(3, int(x * 4.0))
-		winkel = ((1.0 - pow(1.0 - x, 3.0)) * 1.3 - 0.65) * float(seite) * -1.0
+		var sw := _schwung(schlag_t)
+		# Immer zur Bildmitte wie die Spur: Ausholen nach rechts außen (nur wenig, sonst aus dem Bild), Schwung nach links
+		winkel = -sw.x
+		bogen = Vector2(-sw.y * g.x * KLINGE_BOGEN, absf(sw.y) * absf(sw.y) * ts.y * (0.12 if seite > 0 else 0.2))
+		if bogen.x > 0.0:
+			bogen.x *= 0.3
+		pos += bogen
 		# Leuchtspur: blasse Klingen auf den vorigen Winkeln (Rückfall ohne Sheet)
 		for s in (0 if spur else 4):
-			var ws := winkel + float(seite) * 0.14 * float(s + 1)
+			var ws := winkel + 0.14 * float(s + 1)
 			_klinge_bild(ci, pos, ts, wpx, 3, ws, Color(farbe, 0.28 * (1.0 - float(s) / 4.0) * (1.0 - x)), false)
 	_klinge_bild(ci, pos, ts, wpx, nr, winkel, farbe, true)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Armschwung der Klinge: x = Winkel (Bogenmaß), y = Weg des Arms quer über das Bild (-1..1).
+## Ausholen (Arm zurück) → Schwung (schnell, weiter Bogen) → Nachschwung (über das Ziel hinaus, dann zurück).
+const KLINGE_NACH_SEK := 0.2     # Nachschwung nach dem Treffer
+const KLINGE_BOGEN := 0.22       # so weit fährt der Arm quer (Anteil der Bildbreite)
+const KLINGE_AUSHOLEN := 0.3     # Anteil der Schlagzeit fürs Ausholen
+static func _schwung(t: float) -> Vector2:
+	var schlag := BrakkRinge.KLINGE_SCHLAG_SEK
+	var aus := schlag * KLINGE_AUSHOLEN
+	if t < aus:   # ausholen
+		var a := t / aus
+		var e := a * a * (3.0 - 2.0 * a)
+		return Vector2(lerpf(0.0, -0.95, e), lerpf(0.0, -0.6, e))   # aus der Haltung zurück
+	if t < schlag:   # Schwung
+		var a := (t - aus) / (schlag - aus)
+		var e := 1.0 - pow(1.0 - a, 3.0)
+		return Vector2(lerpf(-0.95, 1.05, e), lerpf(-0.6, 0.9, e))
+	var a := clampf((t - schlag) / KLINGE_NACH_SEK, 0.0, 1.0)   # Nachschwung und zurück in die Haltung
+	var ueber := sin(a * PI) * 0.15
+	return Vector2(lerpf(1.05, 0.0, a * a) + ueber, lerpf(0.9, 0.0, a * a) + ueber)
 
 
 func _klinge_bild(ci: CanvasItem, pos: Vector2, ts: Vector2, wpx: float, nr: int, winkel: float, farbe: Color, mit_hand: bool) -> void:

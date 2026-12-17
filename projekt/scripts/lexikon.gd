@@ -44,6 +44,7 @@ var _gitter_y := 0.0              # Kartenraster mit Abschnitten (Karten mit „
 var _text_hoehe := 0.0
 var _wahl2 := {}               # Name des Eintrags -> zuletzt gewählte Stufe-2-Karte (färbt die Stufe 3)
 var _scroll_zieht := false     # Griff des Scroll-Reglers wird gezogen
+var _gitter_zieht := false     # Rollbalken rechts am Raster wird gezogen
 
 
 ## Textbereich der Tafel: schneidet ab, das Mausrad scrollt.
@@ -128,14 +129,24 @@ func _gui_input(event: InputEvent) -> void:
 		_maus = event.position
 		## Ziehen mit gedrückter Taste scrollt den Text – am Handy (Finger) und Touchpad ohne Mausrad.
 		var mm := event as InputEventMouseMotion
-		if _scroll_zieht and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if _gitter_zieht and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_gitter_nach(mm.position.y)   # Rollbalken des Rasters
+		elif _scroll_zieht and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_scroll_nach(mm.position.y)   # Griff des Scroll-Reglers
 		elif mm.button_mask & MOUSE_BUTTON_MASK_LEFT and TAFEL_R.has_point(mm.position):
 			_scroll -= mm.relative.y
+		elif mm.button_mask & MOUSE_BUTTON_MASK_LEFT and GITTER.has_point(mm.position) and _gitter_balken().has_area():
+			_gitter_y = clampf(_gitter_y - mm.relative.y, 0.0, float(_lage()["hoehe"]) - GITTER.size.y)   # Finger zieht das Raster
+			queue_redraw()
 	elif event is InputEventMouseButton and not event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_scroll_zieht = false
+		_gitter_zieht = false
 	elif event is InputEventMouseButton and event.pressed:
 		var p: Vector2 = event.position
+		if event.button_index == MOUSE_BUTTON_LEFT and _gitter_balken().has_point(p):
+			_gitter_zieht = true   # Klick in den Rollbalken springt hin, Ziehen folgt
+			_gitter_nach(p.y)
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT and _text_hoehe > _textfeld.size.y + 1.0 and _regler_recht().grow(3.0).has_point(p):
 			_scroll_zieht = true   # Klick auf die Schiene springt hin, Ziehen folgt
 			_scroll_nach(p.y)
@@ -268,6 +279,22 @@ func _gitter_rolle(richtung: int) -> void:
 	queue_redraw()
 
 
+## Rollbalken rechts am Raster (zum Greifen etwas breiter als gezeichnet); leer, wenn alles passt.
+func _gitter_balken() -> Rect2:
+	if not _mit_teilen() or float(_lage()["hoehe"]) <= GITTER.size.y:
+		return Rect2()
+	return Rect2(GITTER.end.x - 7.0, GITTER.position.y, 9.0, GITTER.size.y)
+
+
+## Raster so rollen, dass der Balken mittig auf `y` liegt.
+func _gitter_nach(y: float) -> void:
+	var hoehe := float(_lage()["hoehe"])
+	var bh := GITTER.size.y * GITTER.size.y / hoehe
+	var anteil := clampf((y - GITTER.position.y - bh / 2.0) / maxf(1.0, GITTER.size.y - bh), 0.0, 1.0)
+	_gitter_y = roundf(anteil * (hoehe - GITTER.size.y))
+	queue_redraw()
+
+
 ## Überschriften der Abschnitte und ein Rollbalken rechts am Raster.
 func _zeichne_teile() -> void:
 	var l := _lage()
@@ -282,8 +309,10 @@ func _zeichne_teile() -> void:
 	if hoehe > GITTER.size.y:
 		var bh := GITTER.size.y * GITTER.size.y / hoehe
 		var by := GITTER.position.y + (GITTER.size.y - bh) * _gitter_y / (hoehe - GITTER.size.y)
-		draw_rect(Rect2(GITTER.end.x - 2.0, GITTER.position.y, 2.0, GITTER.size.y), Color(Stil.HOLO_TEXT, 0.15))
-		draw_rect(Rect2(GITTER.end.x - 2.0, by, 2.0, bh), Color(Stil.HOLO_TEXT, 0.6))
+		var an := _gitter_zieht or _gitter_balken().has_point(_maus)
+		var bw := 3.0 if an else 2.0
+		draw_rect(Rect2(GITTER.end.x - bw, GITTER.position.y, bw, GITTER.size.y), Color(Stil.HOLO_TEXT, 0.25 if an else 0.15))
+		draw_rect(Rect2(GITTER.end.x - bw, by, bw, bh), Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.6))
 
 
 ## Unterreiter unten – nur die des gewählten Modus, gleichmäßig auf die Breite des Rasters verteilt.
@@ -2303,10 +2332,18 @@ func _paul_karten() -> Array:
 			[tr("Band"), PaulSilhouette.FARBE, [tr("Wer das Band zwischen Paul und Silhouette kreuzt, nimmt %s Schaden alle %s s und ist markiert. Nur bis %s Felder Abstand, weiter weg ist es gestrichelt und wirkungslos.") % [_z(si["band_schaden"]), _z2(si["band_takt"]), _z(si["band_max"])]]],
 			[tr("Mitwurf"), PaulSilhouette.FARBE, [tr("Bis zu %d Silhouetten stehen zugleich (Blink, Doppelgänger), die älteste geht. Wirft Paul eine Münze, wirft jede mit %d %% Schaden mit, wenn ein Gegner in Wurfweite ist.") % [int(z["sil_max"]), roundi(float(z["mitwurf"]) * 100.0)]]]], false)),
 	]
-	var automat := _paul_symbol(_held_faehigkeit(A, "automat", tr("Spielautomat"), tr("Walzen · Gratiszauber · Paulslot"), [[tr("Symbol"), _z2(z["walzen_takt"]) + " s"], [tr("Paulslot"), tr("alle %s s") % _z(z["paulslot_takt"])]], [
-		[tr("Walzen"), Stil.LEUCHT, [tr("Über Paul dreht immer eine Walze langsam durch Q, X und V (%s s je Symbol). Jeder Zauber hält sie auf dem Element an, das sie gerade zeigt – dann dreht die nächste.") % _z2(z["walzen_takt"])]],
-		[tr("Gratiszauber"), Stil.GOLD, [tr("Steht die dritte Walze, wirkt der große Zauber der drei Elemente gratis am selben Ziel.")]],
-		[tr("Paulslot"), Stil.GOLD, [tr("Drei gleiche (ab Stufe %d): Bis zum Ende der Welle zaubert Paul alle %s s einen zufälligen Zauber auf den nächsten Gegner.") % [int(ab["paulslot"]), _z(z["paulslot_takt"])]]]], false), "jackpot")
+	var ch: Array = z["chance"]
+	var kg: Dictionary = Werte.PAUL_EGO["kleiner_gewinn"]
+	var automat := _paul_symbol(_held_faehigkeit(A, "zauber", tr("Spielautomat"), tr("Walzen · Jackpot · Multicast"), [[tr("Jackpot"), "%d–%d %%" % [roundi(float(ch[2]) * 100.0), roundi(float(ch[0]) * 100.0)]], [tr("Multicast"), "×2–×4"]], [
+		[tr("Walzen"), Stil.LEUCHT, [tr("Bei jedem Zauber drehen über Paul drei Walzen zufällig. Treffer ist jedes Element, das im Zauber steckt (groß gemischt: das stärkste).")]],
+		[tr("Jackpot"), Stil.GOLD, [tr("Drei Treffer: Der Zauber kommt noch einmal – Multicast ×2, ab Stufe %d ×3, ab Stufe %d ×4. Wiederholungen wirken an der Silhouette, falls eine steht.") % [int(ab["automat"]), int(ab["paulslot"])],
+			tr("Chance: klein %d %%, mittel %d %%, groß gemischt %d %%, groß rein %d %%. Der Kasinotrank erhöht sie.") % [roundi(float(ch[0]) * 100.0), roundi(float(ch[1]) * 100.0), roundi(float(ch[2]) * 100.0), roundi(float(ch[3]) * 100.0)]]],
+		[tr("Kleiner Gewinn"), Stil.GOLD, [tr("Zwei Treffer: Der Zauber wirkt mit %d %% Kraft, dazu +%d Jetons.") % [roundi(float(kg["staerke"]) * 100.0), int(kg["jetons"])]]]], false), "jackpot")
+	if bool(z.get("walzen_timing", false)):
+		automat = _paul_symbol(_held_faehigkeit(A, "automat", tr("Spielautomat"), tr("Walzen · Gratiszauber · Paulslot"), [[tr("Symbol"), _z2(z["walzen_takt"]) + " s"], [tr("Paulslot"), tr("alle %s s") % _z(z["paulslot_takt"])]], [
+			[tr("Walzen"), Stil.LEUCHT, [tr("Über Paul dreht immer eine Walze langsam durch Q, X und V (%s s je Symbol). Jeder Zauber hält sie auf dem Element an, das sie gerade zeigt – dann dreht die nächste.") % _z2(z["walzen_takt"])]],
+			[tr("Gratiszauber"), Stil.GOLD, [tr("Steht die dritte Walze, wirkt der große Zauber der drei Elemente gratis am selben Ziel.")]],
+			[tr("Paulslot"), Stil.GOLD, [tr("Drei gleiche (ab Stufe %d): Bis zum Ende der Welle zaubert Paul alle %s s einen zufälligen Zauber auf den nächsten Gegner.") % [int(ab["paulslot"]), _z(z["paulslot_takt"])]]]], false), "jackpot")
 	automat["bild"]["glyphe"] = "elem_x"
 	var teile: Array = [[tr("Grundlagen"), grund], [tr("Elemente"), []], [tr("Zauber klein"), []], [tr("Zauber mittel"), []], [tr("Zauber groß"), []],
 		[tr("Silhouette"), sil], [tr("Spielautomat"), [automat]], [tr("Jetons & Gacha"), [_paul_gacha_karte()]], [tr("Tränke & Gegenstände"), []]]
@@ -2371,10 +2408,11 @@ func _paul_zauber_text(spell: String) -> Array:
 		"schmiergeld":
 			return [tr("%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst.") % [_z(d["sek"]), _z(d["radius"])]]
 		"inflation":
-			return [tr("Kettenblitz vom Gegner am Fadenkreuz, alle %s s ein Sprung: %s Schaden, %d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band. Am letzten Gegner ein Knall (%s Schaden, %s Felder).") % [_z2(d["sprung_takt"]), _z(d["schaden"]), int(d["spruenge"]), int(d["je_jetons"]), int(d["max"]), _z(d["knall"]), _z(d["knall_radius"])]]
-		"einsatz":
-			return [tr("Eine Wette: ein Holofeld (%s Felder Radius, %s s) am Ziel oder an der Silhouette. Wird darin %d %% vom Leben aller Gegner im Feld zerstört oder fällt darin eine Elite, gibt es Jetons und einen Knall. Sonst: VERFEHLT.") % [_z(d["radius"]), _z(d["sek"]), roundi(float(d["anteil"]) * 100.0)],
-				tr("Lohn %d Jetons, je Welle mehr (Welle 10: %d); Knall %s Schaden, je Welle +%d %%.") % [int(d["lohn"]), PaulMisch.einsatz_lohn(10), _z(d["schaden"]), roundi(float(d["schaden_je_welle"]) * 100.0)]]
+			return [tr("Überlauf-Kette vom Gegner am Fadenkreuz: Der Blitz trägt %s Schaden. Jeder Treffer verbraucht, was der Gegner an Leben verliert; der Rest springt weiter, mindestens %s je Sprung.") % [_z(d["pool"]), _z(d["schaden"])],
+				tr("%d Sprünge, je %d Jetons im Vorrat einer mehr (bis %d). Springt auch über die Silhouette und trifft dabei das Band. Am letzten Gegner ein Knall (%s Schaden, %s Felder).") % [int(d["spruenge"]), int(d["je_jetons"]), int(d["max"]), _z(d["knall"]), _z(d["knall_radius"])]]
+		"pfaendung":
+			return [tr("Ein Siegel am Ziel (%s Felder Radius, %s s): Wer darin steht, ist gepfändet und nimmt +%d %% Schaden von allem, auch von Truppen und Türmen.") % [_z(d["radius"]), _z(d["sek"]), roundi((float(d["aufschlag"]) - 1.0) * 100.0)],
+				tr("Fällt ein Gepfändeter, gibt es %d Jetons. Echo an jeder Silhouette.") % int(d["jetons"])]
 		"spiegel":
 			return [tr("Zwei Spiegel-Silhouetten %s Felder links und rechts der echten (oder von Paul); sie stehen, bis der nächste große Zauber bereit ist, und %s s länger. Für jede gelten alle Regeln; das Band teilt seinen Schaden. Der Zaubertrick tauscht mit einer zufälligen.") % [_z(d["abstand"]), _z(d["plus"])]]
 		"jackpot":

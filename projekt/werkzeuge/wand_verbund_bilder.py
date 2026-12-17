@@ -14,6 +14,7 @@ Felder je Bild (Reihenfolge = WandGrafik/Karte):
   top_einzel 1 · top_ende 4 (Anschluss N, O, S, W) · top_gerade 2 (waagrecht, senkrecht)
   top_gerade_akzent 4 (Lüftung waagrecht/senkrecht, Licht waagrecht/senkrecht) · top_ecke 4 (N+O, O+S, S+W, W+N)
   top_t 4 (ohne N, ohne O, ohne S, ohne W) · top_kreuz 1 · top_flaeche 1 · top_stellung 2 (ganz, kurz für 2D mit Front)
+  top_tor 2 (Mauer waagrecht, Mauer senkrecht)
   top_stutzen 4 (Anschluss an Fläche/Stellung von N, O, S, W; sonst durchsichtig)
   bruestung (52×16, 2D vor der Truppe) · bruestung3d (64×32, Plattentextur der HD-Brüstung)
 """
@@ -368,6 +369,66 @@ def stellung(kurz=False):
     return b.bild()
 
 
+def tor(waagrecht):
+    """Tor im Wall von oben: zwei Pfostenblöcke an den Mauerseiten, dazwischen die Durchfahrt (vertieft, mit
+    Laufschienen) und quer darüber das Energietor (Cyan-Linie mit Emittern an den Pfosten).
+    `waagrecht`: die Mauer läuft waagrecht (Durchfahrt nach Norden/Süden)."""
+    b = Bild(grundplatte())
+    gang = maske()
+    if waagrecht:
+        rechteck(gang, 16, 0, 48, G)
+    else:
+        rechteck(gang, 0, 16, G, 48)
+    b.vertieft(gang, N2, N3)
+    # Laufschienen in der Durchfahrt
+    for i in range(G):
+        for q in (22, 41):
+            if waagrecht:
+                b.set(q, i, N4)
+                b.set(q + 1, i, N1)
+            else:
+                b.set(i, q, N4)
+                b.set(i, q + 1, N1)
+    # Pfosten
+    for seite in (0, 1):
+        m = maske()
+        if waagrecht:
+            x0 = 3 if seite == 0 else 49
+            rechteck(m, x0, 8, x0 + 12, 56)
+        else:
+            y0 = 3 if seite == 0 else 49
+            rechteck(m, 8, y0, 56, y0 + 12)
+        b.erhaben(m, N4, N5, N3)
+        # Emitter zur Durchfahrt hin
+        e = maske()
+        if waagrecht:
+            ex = x0 + (9 if seite == 0 else 0)
+            rechteck(e, ex, MI - 4, ex + 3, MI + 4)
+        else:
+            ey = y0 + (9 if seite == 0 else 0)
+            rechteck(e, MI - 4, ey, MI + 4, ey + 3)
+        b.erhaben(e, C1, C2, C0, N1, wurf=False)
+        # Warnmarken auf dem Pfosten
+        for k in range(3):
+            if waagrecht:
+                b.set(x0 + 4 + k * 2, 12, N7)
+                b.set(x0 + 4 + k * 2, 51, N7)
+            else:
+                b.set(12, y0 + 4 + k * 2, N7)
+                b.set(51, y0 + 4 + k * 2, N7)
+    # Energietor quer über die Durchfahrt
+    for i in range(16, 48):
+        for d in (-1, 0, 1):
+            c = C2 if d == 0 else C1
+            if (i + d) % 4 == 0 and d != 0:
+                c = C0
+            if waagrecht:
+                b.set(i, MI + d, c)
+            else:
+                b.set(MI + d, i, c)
+    return b.bild()
+
+
 def stutzen(r):
     """Kanalstück von der Kante (r) mit Flansch – auf Fläche und Stellung, wo ein Kanal ankommt."""
     b = Bild(grundplatte())
@@ -491,6 +552,7 @@ def main():
         "top_flaeche": [flaeche()],
         "top_stellung": [stellung(), stellung(kurz=True)],
         "top_stutzen": [stutzen(r) for r in (N, O, S, W)],
+        "top_tor": [tor(True), tor(False)],
     }
     bilder["bruestung"] = [bruestung_2d()]
     bilder["bruestung3d"] = [bruestung_3d()]

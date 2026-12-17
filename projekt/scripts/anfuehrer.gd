@@ -38,7 +38,7 @@ const LISTE: Array[Dictionary] = [
 			"Truppen überleben die Runde und warten am HQ. Fällt eine, baut die Fabrik neu (ab 0 Marken).",
 			"Elite nur mit namhafter Truppe: +50 % Leben, +40 % Schaden, draußen Bollwerk / Phantomschütze / Inferno.", "Eine Fabrik hält 1 Truppe, mit dem Ausbau „+1 Truppe“ 2."],
 		"erfolg": "ausbilder", "rangliste": true},
-	{"id": "paul", "thema": "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 48er-Brustbild wie die anderen Helden (PixelLab im Stil von Brakk/Irrtürmer, Palette + Hauttöne)
+	{"id": "paul", "thema": "Der Glücksritter – Koffer, Gold und Deals, die gut gehen. Meistens.", "name": "Paul", "initiale": "P", "farbe": Color("ffb070"), "portraet": "res://assets/neu/ui/portraet_paul.png",   # 48er-Brustbild im zurückhaltenden Look des früheren Porträts (PixelLab, altes Bild als Vorlage)
 		"kurz": "Zum Spaß: Koffer, Gold und Unsinn.",
 		"perks": ["Figur Paul", "Aufträge und Beförderungen", "Zinsen steigen mit dem Konto", "Goldene Munition", "Pauls Laden: 5 Bauten", "Türme und Fabriken bis Stufe 4"],   # ohne Preise und Zusätze; 9.12. (Paul): Stufe 4, höchstens 9 Zeilen (sonst überlappt die Fußzeile)
 		"nachteile": ["10 statt 15 Leben", "Durchbruch: −3 % Budget", "Deals mit Haken strafen"],
@@ -48,7 +48,7 @@ const LISTE: Array[Dictionary] = [
 			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart.",
 			"Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt.",
 			"Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie).",
-			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
+			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Agentur, Börse, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
 			"Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte).",
 			"Zählt nicht für Rangliste und Phantome."],
 		"erfolg": "deutscher_sparer", "rangliste": false},

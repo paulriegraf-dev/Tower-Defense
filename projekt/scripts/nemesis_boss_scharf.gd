@@ -172,6 +172,7 @@ func beginne(art: String) -> bool:
 
 func feuer(art: String, _k: Kommandant) -> bool:
 	bild.abfeuern(art)   # H3
+	dunkel.geschossen()   # Tarnung: das Mündungsfeuer verrät ihn
 	match art:
 		"salve":
 			# H-2: jede weitere Welle kündigt ihre eigenen Linien BOSS_SNIPER_SALVE_LINIEN_VOR s vorher an (neu berechnet)

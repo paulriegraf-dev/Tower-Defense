@@ -123,8 +123,6 @@ static func male_rangleiter(ci: CanvasItem, siege: int, zeit: float, auf: float)
 			bedingung = Sprache.tn("%d Sieg", "%d Siege", n) % n
 		var bw := Stil.breite(bedingung, Stil.KLEIN)
 		Stil.schreibe(ci, Vector2(zr.end.x - 6.0 - bw, zr.get_center().y), bedingung, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.7))
-	var ty := zy + DIENSTGRADE.size() * 26.0 + 4.0
-	Stil.absatz(ci, Vector2(r.position.x + 14.0, ty), TranslationServer.translate("Es zählen gewonnene Partien im Normal- und Brakk-Modus (Classic), in Herausforderungen und Szenarien sowie gehaltene Phantom-Verteidigungen. Nicht: Sandbox, Phantom-Angriff, Befehl 24."), r.size.x - 28.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.75))
 	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.end.y - 8.0), TranslationServer.translate("[Esc] schließen"), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45))
 
 

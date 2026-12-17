@@ -2052,48 +2052,52 @@ func _male_tele_vorschau(ci: CanvasItem, px: float) -> void:
 		Stil.schreibe_mittig(ci, b - Vector2(0, 6.0 * px), tr("auf den Wall"), 13, Color(farbe, 0.9))
 
 
-## Schild – sechseckiger Cyan-Schimmer am Bildrand (stärker, je voller), beim Aufbau ein Puls von der
-## Mitte nach außen, Treffer lassen den Rand aufblitzen und Funken sprühen; beim Bruch verglimmt er kurz.
+## Schild – wie in der Schulter-Sicht ein großes Hex-Energiefeld vor der Kamera: halb durchsichtig, in der Mitte
+## zart und zum Rand hin kräftiger (stärker, je voller). Beim Aufbau wachsen die Waben von der Mitte nach außen,
+## Treffer laufen als helle Welle über das Feld und lassen den Rand aufblitzen; beim Bruch verglimmt er kurz.
+const SCHILD_AUFBAU := 0.45   # Sekunden, bis das Feld steht
+const SCHILD_WELLE := 0.4     # Sekunden, die eine Trefferwelle über das Feld läuft
 func _schild_bild(g: Vector2) -> void:
 	var jetzt := Time.get_ticks_msec()
 	var an := schild_an()
 	var seit := float(jetzt - _schild_start) / 1000.0
 	var treffer := clampf(1.0 - float(jetzt - _schild_treffer) / 220.0, 0.0, 1.0)
+	var welle_t := float(jetzt - _schild_treffer) / 1000.0 / SCHILD_WELLE
 	if not an and treffer <= 0.0:
 		return
 	var ci := ego._bild
 	var px := maxf(2.0, floorf(g.y / 150.0))
 	var anteil := clampf(_schild_hp / maxf(1.0, _schild_max), 0.0, 1.0) if an else 0.0
 	var puls := 0.5 + 0.5 * sin(jetzt / 180.0)
-	var a := (0.10 + 0.08 * puls) * (0.35 + 0.65 * anteil) + 0.45 * treffer
-	var r := 7.0 * px
+	var a := (0.2 + 0.1 * puls) * (0.4 + 0.6 * anteil) + 0.45 * treffer
+	var r := 9.0 * px
 	var w := sqrt(3.0) * r
-	var tiefe := 2.6 * r
+	var m := g / 2.0
+	var halb := m.length()
+	var aufbau := clampf(seit / SCHILD_AUFBAU, 0.0, 1.0) if an else 1.0
+	if an:   # Energiefeld: zarter Cyan-Schleier über dem ganzen Bild
+		ci.draw_rect(Rect2(Vector2.ZERO, g), Color(SCHILD_FARBE, (0.04 + 0.03 * anteil) * aufbau))
 	var zeile := 0
 	var y := 0.0
 	while y < g.y + r:
 		var x := (w * 0.5) if zeile % 2 == 1 else 0.0
 		while x < g.x + w:
-			var rand := minf(minf(x, g.x - x), minf(y, g.y - y))
-			if rand < tiefe:
-				var al := a * (1.0 - maxf(0.0, rand) / tiefe)
+			var d := Vector2(x, y).distance_to(m) / halb   # 0 Mitte … 1 Ecke
+			if d <= aufbau * 1.05:
+				var al := a * (0.45 + 0.75 * d * d)
+				if welle_t < 1.0:
+					al += 0.5 * maxf(0.0, 1.0 - absf(d - welle_t) * 6.0) * (1.0 - welle_t)   # Trefferwelle
+				if an and aufbau < 1.0:
+					al += 0.6 * maxf(0.0, 1.0 - absf(d - aufbau) * 8.0)   # Aufbaukante
 				var pts := PackedVector2Array()
 				for i in 7:
 					var wk := PI / 6.0 + i * PI / 3.0
 					pts.append((Vector2(x, y) + Vector2(cos(wk), sin(wk)) * (r - px)).round())
-				ci.draw_polyline(pts, Color(SCHILD_FARBE.lightened(0.3 * treffer), al), px * 0.5)
+				ci.draw_polyline(pts, Color(SCHILD_FARBE.lightened(0.3 * treffer), minf(al, 0.85)), px * 0.5)
 			x += w
 		y += r * 1.5
 		zeile += 1
-	if an and seit < 0.45:   # Puls beim Aufbau
-		var k := seit / 0.45
-		var m := g / 2.0
-		var rr := lerpf(0.15, 0.75, k) * g.length()
-		var pts2 := PackedVector2Array()
-		for i in 7:
-			var wk := PI / 6.0 + i * PI / 3.0
-			pts2.append(m + Vector2(cos(wk), sin(wk)) * rr)
-		ci.draw_polyline(pts2, Color(SCHILD_FARBE.lightened(0.4), 0.7 * (1.0 - k)), px * 1.5)
+	var tiefe := 2.6 * r
 	if treffer > 0.0:   # Funken am Rand
 		for i in 14:
 			var seite := randi() % 4

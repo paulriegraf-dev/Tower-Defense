@@ -18,6 +18,8 @@ extends SceneTree
 ## je Modell – weitere wären dieselbe.
 ## stufen=tg,sc,pw, alle oder keine: Stufen v2 nur für diese Truppen (29.11.; auch eine Modell-Datei darf STUFEN_V2 setzen).
 ## 30.11.: Ohne stufen= gilt der Standard (alle drei). Das alte Spiel = modelle=E0 stufen=keine.
+## auftragsbot=1 (Paul): Koffer zufällig, die genommenen Akten werden gezielt verfolgt (werkzeuge/auftragsbot.gd);
+## je Runde schreibt Paul gewählt/erfüllt/verfehlt nach user://paul_statistik.jsonl.
 ## reaktiv=0 (Kontrolle): die Reaktionsregeln leck, sprenger, konter, fabrik_bedraengt der Kaufpläne bleiben aus.
 ## tempo = Simulationsschritte je Bild (Ergebnis unabhängig davon), grafik = neu (Standard, rechnet wie HD, ohne 3D) oder hd; klassisch rechnet anders (Trefferzeiten ab Stufe 2 hängen an den Bildern).
 ##
@@ -37,6 +39,7 @@ const MEILENSTEINE: Array[String] = ["fabrik_3", "fabrik_4", "stufe1_erste", "st
 var modus := ""
 var args: PackedStringArray
 var optionen := {}
+var auftragsbot: Auftragsbot   # auftragsbot=1 (nur Paul): verfolgt die genommenen Akten
 
 # --- spiele
 var ausgabe := ""
@@ -75,6 +78,9 @@ func _initialize() -> void:
 		else:
 			rest.append(a)
 	args = rest
+	if optionen.get("auftragsbot", "") == "1":   # Kinder erben die Umgebung: Koffer zufällig, Statistik je Runde
+		OS.set_environment("TD_PAUL_AUTOWAHL", "1")
+		OS.set_environment("TD_STATISTIK", "1")
 	if args.is_empty():
 		print("Aufruf: siehe Kopf von werkzeuge/labor.gd")
 		quit(1)
@@ -186,6 +192,7 @@ func _spiele_schritt() -> bool:
 				partie["figur"] = plan.mit_figur
 			else:
 				plan = Kaufplan.new(kaufplan_name, s)
+			auftragsbot = Auftragsbot.new(s) if anfuehrer == "paul" and optionen.get("auftragsbot", "") == "1" else null
 			partie["meilensteine"] = {}
 			for m: String in MEILENSTEINE:
 				partie["meilensteine"][m] = null
@@ -206,7 +213,12 @@ func _spiele_schritt() -> bool:
 			bot.ausgaben_abholen()
 			bot.zuege_abholen()
 			var t_kauf := Time.get_ticks_usec()
+			var ruecklage := mini(auftragsbot.vor_kauf(bot), int(s.budget)) if auftragsbot != null else 0
+			s.budget -= ruecklage   # Budget-Ziel der Akten: der Kaufplan sieht dieses Geld nicht
 			plan.kaufe(bot)
+			s.budget += ruecklage
+			if auftragsbot != null:
+				auftragsbot.nach_kauf(bot)
 			if not plan is Nachspiel:
 				bot.besatzung_zuweisen()   # 29.11. Stufen v2: Pfeile auf freie Tuerme
 			zeiten["kauf"] += (Time.get_ticks_usec() - t_kauf) / 1000000.0

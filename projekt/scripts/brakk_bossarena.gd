@@ -191,11 +191,38 @@ func _aufstellen() -> void:
 	var nem := o24.nemesis
 	nem.personen = []
 	h.arena_person = Nemesis.sonde_person() if boss == "sonde" else nem.neue_person(boss, 3, nem._eigenname(), "")
+	_look_vorab(h.arena_person)
 	h.ansage_sek = ANSAGE_SEK
 	h.zeiten = [o24.zeit + ANSAGE_SEK]
 	h.naechste = 0
 	spiel.protokoll_an = false
 	print("BOSSARENA Start: %s · Stufe %d · Ringe %s · Ladungen %d · Phase 2 %s" % [boss, int(wahl["stufe"]), str(ringe_der_wahl()), o24.ladungen, str(wahl["phase2"])])
+
+
+## Den Look des Bosses schon während der Ansage auf seine Blätter malen, ein Blatt je Bild (NemesisLook hält das
+## Ergebnis) – sonst liest der Auftritt die Bilder zurück und färbt sie alle in einem Bild um (Hänger).
+var _look_blaetter: Array[Texture2D] = []   # die Ausgangsblätter bleiben geladen, sonst passt der Schlüssel im Cache nicht
+
+func _look_vorab(p: Dictionary) -> void:
+	var look := int(p.get("look", -1))
+	var art := str(p.get("art", ""))
+	if look < 0 or art == "":
+		return
+	var d: Dictionary = Werte.grafik_daten(Werte.grafik_einheit(Werte.einheit_daten(art, 4, ""), art, 4))
+	var zelle := int(d.get("zelle", 48))
+	var pfade: Array[String] = [str(d.get("blatt", ""))]
+	if Hangar.BOSS_BLATT.has(art):
+		pfade.append(str(Hangar.BOSS_BLATT[art]))
+		pfade.append(str(Hangar.BOSS_BLATT[art]).get_basename() + "_front.png")
+	for pfad: String in pfade:
+		if not ResourceLoader.exists(pfad):
+			continue
+		await get_tree().process_frame
+		if not is_instance_valid(self):
+			return
+		var t := load(pfad) as Texture2D
+		_look_blaetter.append(t)
+		NemesisLook.bild(t, zelle, look)
 
 
 ## NemesisHerausforderer.ende: das Duell ist vorbei. Nach dem Sieg Brakks warten Bergung und Abbau, sonst gleich die Tafel.

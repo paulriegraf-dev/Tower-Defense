@@ -121,7 +121,7 @@ func _frage(antwort: String) -> void:
 	if tut == null:
 		ende()
 		return
-	pruefe(not ego._frei() and ego.landet() and not ego.landung._gebeamt, "Partie %d: solange gefragt wird, ist die Maus frei und Brakk noch nicht gelandet" % partie)
+	pruefe(not ego._frei() and ego.landet() and not ego.landung._schritte.has("saeule"), "Partie %d: solange gefragt wird, ist die Maus frei und Brakk noch nicht gelandet" % partie)
 	if antwort == "spaeter":
 		tut._btn_nein.pressed.emit()
 		pruefe(merker() == "" and BrakkTutorial.letzter_ausgang == "spaeter", "„Später“: Merker bleibt leer")

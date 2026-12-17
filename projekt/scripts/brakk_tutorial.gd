@@ -28,21 +28,18 @@ var schnell := false                    # Schalter „Abklingzeiten −80 %“
 var alle_stufen := true                 # Schalter „Alle Stufen frei“
 var funk := ""                          # "" = wartet auf die Landung, "spricht", "vorbei"
 var _funk_rest := FUNK_STEHT
-var _stand_rest := 0.0
 var _stand: Array[Vector2i] = []        # feste Plätze des Schießstands (nach der ersten Aufstellung)
 var _btn_ablehnen: Button
 var _abdunkeln: ColorRect
 var _platz := Karte.KEINE               # Start des Parkours; Wall A liegt 3 Felder links, Wall B 6
 var _wall_a: Array[Vector2i] = []
 var _wall_b: Array[Vector2i] = []
-var _ziele: Array = []                  # aufgestellte Zielscheiben (Gegner, die in der Bauphase stillstehen)
 var _hangar: BrakkHangar                # Halle in der Ego-/Schultersicht (brakk_hangar.gd)
 var _stand_schild: Label3D              # Schild über dem Schießstand: Rekord bzw. Zeit und Punkte der Challenge
 var _start_feld := Karte.KEINE          # Leuchtfeld: wer es betritt, startet die Schießstand-Challenge
 var _challenge := 0.0                   # Restzeit der Challenge (0 = keine)
 var _punkte := 0
 var _start_frei := false                # erst vom Feld gehen, dann zählt das nächste Betreten
-var _satz_zeit := 0.0                   # seit dem Aufstellen der Scheiben (Zeit für „alle getroffen“)
 const REKORD := "brakk_schiessstand_rekord"
 
 
@@ -88,6 +85,7 @@ func _ready() -> void:
 	_abdunkeln.mouse_filter = Control.MOUSE_FILTER_STOP   # solange gefragt wird, geht kein Klick ins Spiel
 	_wurzel.add_child(_abdunkeln)
 	_wurzel.move_child(_abdunkeln, 0)
+	BrakkUebung.vorwaermen()
 	_zeige_frage()
 
 
@@ -255,7 +253,7 @@ func _uebungsgelaende() -> void:
 		if int(spiel.welle) > RUNDEN:
 			spiel.welle = 1
 			spiel.melde(tr("Übungsgelände: wieder Runde 1."), 3.0)
-	elif not _ziele.is_empty():
+	elif _ziele_uebrig() > 0:
 		_ziele_weg()   # in der Welle liefen die Scheiben los
 
 
@@ -368,30 +366,28 @@ func _parkour_passt(a: Vector2i) -> bool:
 	return true
 
 
-## Schießstand (2.12.): In der Bauphase stehen immer Scheiben bereit; abgeräumte kommen nach STAND_NEU Sekunden auf
-## denselben Feldern wieder. Aufgestellt wird er das erste Mal nach der Landung, vor Brakk.
+## Schießstand: In der Bauphase stehen immer Figuren bereit (brakk_schiessstand.gd). Aufgestellt wird er das erste Mal
+## nach der Landung, vor Brakk: Theke, Bahnen in die Tiefe, Kugelfang; ohne Platz feste Figuren wie früher.
 func _schiessstand(echt: float) -> void:
 	if spiel.phase != BAU or funk == "":
 		return
-	if _ziele_uebrig() > 0:
-		_stand_rest = Werte.UEBUNG_CHALLENGE_NEU if _challenge > 0.0 else STAND_NEU
-		return
-	_stand_rest -= echt
-	if _stand_rest > 0.0:
-		return
-	_ziele_weg()
-	if _stand.is_empty():
-		_stand = _stand_plaetze(STAND.size())
-		_start_feld = _challenge_feld()
-	for i in _stand.size():
-		if _ziel_platz(_stand[i]):
-			_stelle_ziel(STAND[i], _stand[i])
-	_ziele_anfang = _ziele.size()
-	_satz_zeit = 0.0
-	_stand_rest = STAND_NEU
+	if _ss == null:
+		_ss = BrakkSchiessstand.new(self)
+		var blick := Vector2(-1.0, 0.0)
+		var ego: EgoModus = spiel.ego
+		if ego != null:
+			blick = Vector2(ego._vorne().x, ego._vorne().z).normalized()
+		var b := _brakk_zelle()
+		_stand = _ss.einrichten(b, blick)
+		_start_feld = _ss.start_feld(b)
+		if _stand.is_empty():
+			_stand = _stand_plaetze(STAND.size())
+			_ss.statisch(_stand, blick)
+		if _start_feld == Karte.KEINE:
+			_start_feld = _challenge_feld()
+	_punkte += _ss.weiter(echt, _challenge > 0.0)
 
 
-## Plätze für `n` Zielscheiben vor Brakk – in Blickrichtung, etwa ZIEL_ABSTAND Felder weit, mit freier Sicht.
 const ZIEL_ABSTAND := 5.0
 
 func _stand_plaetze(n: int) -> Array[Vector2i]:
@@ -427,150 +423,19 @@ func _stand_plaetze(n: int) -> Array[Vector2i]:
 	return aus
 
 
-func _stelle_ziel(typ: String, z: Vector2i) -> void:
-	var g := Gegner.new()
-	spiel.figuren.add_child(g)
-	g.start(spiel, spiel.karte, typ, 1.0, z, 0)
-	spiel.gegner.append(g)
-	_ziele.append(g)
-	_scheibe_an(g, typ == "schild")
+var _ss: BrakkSchiessstand = null       # Schießstand (Theke, Bahnen, Zielfiguren)
 
 
-# ------------------------------------------------------------------ Zielscheiben (Bild wie ein Schießstand)
-## Statt Myriaden stehen runde Zielscheiben auf einem Ständer da. 2.12. (Block Q,
-## Paul): im Stil des Technoclans – Metallrahmen mit violetten Klammern, darin Holo-Ringe und ein glühender Kern. Der Gegner bleibt als Trefferziel (unsichtbar; die HD-Ansicht spiegelt nur sichtbare Figuren),
-## Trefferhöhe und -radius kommen über seine Metadaten (ego_modus.gd _ziel_mitte/_ziel_radius). Treffer lassen die
-## Scheibe aufblitzen, eine gefallene klappt weg; die Meldung zählt mit („Treffer 2 / 3“).
-const SCHEIBE_PIXEL := 0.022 * 2.0 / 3.0   # Felder je Bildpunkt (Scheibe 46 Bildpunkte ≈ 0,7 Felder)
-const SCHEIBE_B := 48
-const SCHEIBE_H := 69
-const SCHEIBE_MITTE_Y := 23             # Scheibenmitte im Bild (von oben)
-const SCHEIBE_R := 22.5
-static var _scheibe_tex: Texture2D = null
-var _scheiben: Dictionary = {}          # Gegner -> [Sprite3D, Leben vorher, Blitz-Rest, Größe]
-var _ziele_anfang := 0
-
-
-static func _scheiben_bild() -> Texture2D:
-	if _scheibe_tex != null:
-		return _scheibe_tex
-	var img := Image.create(SCHEIBE_B, SCHEIBE_H, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	# Farben aus palette.png (STIL.md): Neutral, Technoclan Violett und Akzent
-	var rand := Color("150520")
-	var metall := [Color("8a949f"), Color("6f8491"), Color("4e6571"), Color("333e48")]   # oben hell, unten dunkel
-	var m := Vector2(SCHEIBE_B / 2.0, SCHEIBE_MITTE_Y)
-	# Ständer: Rohr mit Gelenk, breiter Fuß mit Leuchtstreifen
-	for y in range(SCHEIBE_MITTE_Y + 20, SCHEIBE_H):
-		var halb := 3
-		if y < SCHEIBE_MITTE_Y + 27:
-			halb = 5      # Gelenk unter der Scheibe
-		elif y >= SCHEIBE_H - 7:
-			halb = 9 + (y - (SCHEIBE_H - 7))
-		for x in range(24 - halb, 24 + halb):
-			var kante := x == 24 - halb or x == 23 + halb or y == SCHEIBE_H - 1 or y == SCHEIBE_H - 7 and absi(x * 2 - 47) > 6
-			var c: Color = metall[clampi((x - (24 - halb)) * 4 / (2 * halb), 0, 3)]
-			if halb == 5:
-				c = Color("856391") if x < 24 else Color("644170")
-			elif y == SCHEIBE_H - 4:
-				c = Color("70d0da")
-			img.set_pixel(x, y, rand if kante else c)
-	for y in SCHEIBE_H:
-		for x in SCHEIBE_B:
-			var p := Vector2(x + 0.5, y + 0.5) - m
-			var d := p.length()
-			if d > SCHEIBE_R:
-				continue
-			var c := rand
-			if d <= SCHEIBE_R - 1.0 and d > 18.0:   # Rahmen, an den Schrägen violette Klammern
-				c = metall[clampi(int((p.y + 22.0) / 11.0), 0, 3)]
-				var schraeg := absf(absf(fposmod(p.angle(), PI / 2.0)) - PI / 4.0)
-				if schraeg < 0.24:
-					c = Color("b08fb0") if p.y < 0.0 else Color("644170")
-				elif schraeg < 0.3:
-					c = rand
-			elif d <= 17.0:   # Holo-Fläche mit Ringen
-				c = Color("28153e") if y % 3 != 0 else Color("170720")
-				if d > 14.0 and d <= 16.0:
-					c = Color("b08fb0")
-				elif d > 8.5 and d <= 10.5:
-					c = Color("70d0da")
-				elif minf(absf(p.x), absf(p.y)) < 1.0 and d > 10.5:
-					c = Color("74b3bb")   # Fadenkreuz-Striche
-				elif d <= 2.5:
-					c = Color("eed7d1")
-				elif d <= 5.0:
-					c = Color("e8945a")   # Kern: hierhin zielen
-				elif d <= 6.0:
-					c = Color("c87743")
-			img.set_pixel(x, y, c)
-	_scheibe_tex = ImageTexture.create_from_image(img)
-	return _scheibe_tex
-
-
-func _scheibe_an(g: Gegner, gross: bool) -> void:
-	var groesse := 1.4 if gross else 1.0
-	g.visible = false   # nur noch Trefferziel – zu sehen ist die Scheibe
-	g.set_meta("treffer_hoehe", (SCHEIBE_H - SCHEIBE_MITTE_Y) * SCHEIBE_PIXEL * groesse)
-	g.set_meta("treffer_radius", SCHEIBE_R * SCHEIBE_PIXEL * groesse)
-	if spiel.hd == null:
-		return
-	var s := Sprite3D.new()
-	s.texture = _scheiben_bild()
-	s.pixel_size = SCHEIBE_PIXEL * groesse
-	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y   # dreht sich zu Brakk, bleibt aber aufrecht
-	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	s.shaded = false
-	s.double_sided = true
-	(spiel.hd as Node).add_child(s)
-	_scheiben[g] = [s, g.leben, 0.0, groesse]
-	_scheibe_stellen(g)
-
-
-func _scheibe_stellen(g: Gegner) -> void:
-	var e: Array = _scheiben[g]
-	var s: Sprite3D = e[0]
-	var p := g.position
-	s.position = Vector3(p.x / Werte.ZELLE, SCHEIBE_H * 0.5 * SCHEIBE_PIXEL * float(e[3]), (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-
-
-## Je Bild: Aufblitzen bei Treffer, Wegklappen gefallener Scheiben, Zähler.
+## Je Bild auch außerhalb der Bauphase: fallende Figuren und Punkte laufen aus.
 func _scheiben_weiter(echt: float) -> void:
-	for g: Variant in _scheiben.keys():
-		var e: Array = _scheiben[g]
-		var s: Sprite3D = e[0]
-		var weg: bool = not is_instance_valid(g) or not spiel.gegner.has(g)
-		if weg:
-			if float(e[2]) > -1.0:
-				e[2] = -1.0   # klappt nach hinten weg
-				var getroffen := _ziele_anfang - _ziele_uebrig()
-				if _challenge > 0.0:
-					_punkte += 2 if float(e[3]) > 1.0 else 1   # Schildträger-Scheibe (groß) zählt doppelt
-				elif _ziele_anfang > 1 and getroffen == _ziele_anfang:
-					spiel.melde(tr("Alle %d getroffen in %.1f s.") % [_ziele_anfang, _satz_zeit], 2.5)
-				elif _ziele_anfang > 1 and getroffen > 0:
-					spiel.melde(tr("Treffer! %d / %d") % [getroffen, _ziele_anfang], 1.5)
-			s.rotation.x = move_toward(s.rotation.x, -PI / 2.0, echt * 8.0)
-			s.modulate.a = move_toward(s.modulate.a, 0.0, echt * 2.5)
-			if s.modulate.a <= 0.0:
-				s.queue_free()
-				_scheiben.erase(g)
-			continue
-		var gg := g as Gegner
-		if gg.leben < float(e[1]):
-			e[2] = 0.12   # getroffen: kurz hell
-		e[1] = gg.leben
-		e[2] = maxf(0.0, float(e[2]) - echt)
-		s.modulate = Color(2.2, 2.2, 2.2) if float(e[2]) > 0.0 else Color.WHITE
-		_scheibe_stellen(gg)
+	if _ss != null and spiel.phase != BAU:
+		_ss.weiter(echt, false)
 
 
 func _scheiben_weg() -> void:
-	for e: Array in _scheiben.values():
-		if is_instance_valid(e[0]):
-			(e[0] as Node).queue_free()
-	_scheiben.clear()
+	if _ss != null:
+		_ss.aufraeumen()
+
 
 
 func _ziel_platz(z: Vector2i) -> bool:
@@ -600,20 +465,13 @@ func _sicht_frei(_von: Vector2i, nach: Vector2i) -> bool:
 
 
 func _ziele_weg() -> void:
-	for g: Variant in _ziele:
-		if _scheiben.has(g):
-			(_scheiben[g] as Array)[2] = -1.0   # klappt weg, ohne als Treffer zu zählen
-		if is_instance_valid(g) and spiel.gegner.has(g):
-			spiel.gegner_entfernt(g as Gegner)
-	_ziele.clear()
+	if _ss != null:
+		_ss.weg()
 
 
 func _ziele_uebrig() -> int:
-	var n := 0
-	for g: Variant in _ziele:
-		if is_instance_valid(g) and spiel.gegner.has(g):
-			n += 1
-	return n
+	return _ss.uebrig() if _ss != null else 0
+
 
 
 # ------------------------------------------------------------------ Hangar und Schießstand-Challenge
@@ -631,18 +489,34 @@ func _hangar_weiter(echt: float) -> void:
 			_hangar.schild(tr("PARKOUR"), _feld3(_platz + Vector2i(-4, 0)), 2.4)
 	if _hangar == null:
 		return
-	_hangar.visible = ego != null
-	_satz_zeit += echt
+	_hangar.sichtbar(ego != null)
 	if _stand_schild == null and _start_feld != Karte.KEINE:
 		var m := Vector2.ZERO
 		for z: Vector2i in _stand:
 			m += _feld3(z)
 		_stand_schild = _hangar.schild("", m / float(_stand.size()), 2.6)
-		_hangar.feld_marke(_feld3(_start_feld), BrakkHangar.LICHT)
-		_hangar.schild(tr("Aufs Feld: 30-s-Challenge"), _feld3(_start_feld), 1.0).font_size = 24
+		_stufen_felder = {_start_feld: "normal"}
+		if Werte.SCHIESSSTAND_STUFEN and _ss != null:
+			var quer := Vector2i(int(-_ss.richtung.y), int(_ss.richtung.x))
+			for e: Array in [[_start_feld - quer, "leicht"], [_start_feld + quer, "schwer"]]:
+				var z: Vector2i = e[0]
+				if spiel.karte.in_karte(z) and spiel.karte.ist_begehbar(z) and z != _brakk_zelle():
+					_stufen_felder[z] = e[1]
+		for z: Vector2i in _stufen_felder:
+			var st: String = _stufen_felder[z]
+			_hangar.feld_marke(_feld3(z), STUFEN_FARBE[st])
+			var text := tr("Aufs Feld: 30-s-Challenge") if _stufen_felder.size() == 1 else tr(STUFEN_NAME[st])
+			var l := _hangar.schild(text, _feld3(z), 0.3)   # am Boden, nicht vor dem Gesicht
+			l.font_size = 18
+			l.modulate = STUFEN_FARBE[st]
+		_ue = BrakkUebung.new(self)
+		var q := Vector2i(int(-_ss.richtung.y), int(_ss.richtung.x)) if _ss != null else Vector2i.ZERO
+		_ue.einrichten(_hangar, _platz, _start_feld, q)
 	if _stand_schild == null:
 		return
-	var auf_feld: bool = spiel.kommandant != null and _brakk_zelle() == _start_feld
+	_ue.weiter(echt)
+	var feld_stufe: String = _stufen_felder.get(_brakk_zelle(), "") if spiel.kommandant != null else ""
+	var auf_feld := feld_stufe != ""
 	if _challenge > 0.0:
 		_challenge -= echt
 		if spiel.phase != BAU:
@@ -652,19 +526,44 @@ func _hangar_weiter(echt: float) -> void:
 	elif auf_feld and _start_frei and spiel.phase == BAU:
 		_challenge = Werte.UEBUNG_CHALLENGE_SEK
 		_punkte = 0
-		_stand_rest = 0.0
+		_stufe = feld_stufe
+		if _ss != null:
+			_ss.stufe = _stufe
+			_ss.weg(true)   # frisch los: gleich die ersten Figuren
 		Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 		spiel.melde(tr("Challenge läuft: %d Sekunden!") % int(Werte.UEBUNG_CHALLENGE_SEK), 2.0)
 	_start_frei = not auf_feld and _challenge <= 0.0
-	_stand_schild.text = tr("%d s · %d Punkte") % [ceili(_challenge), _punkte] if _challenge > 0.0 \
-		else tr("SCHIESSSTAND") + "\n" + tr("Rekord: %d") % int(Profil.einstellung(REKORD, 0))
+	_punkte = maxi(0, _punkte)
+	if _challenge > 0.0:
+		_stand_schild.text = (tr(STUFEN_NAME[_stufe]) + " · " if _stufen_felder.size() > 1 else "") \
+			+ tr("%d s · %d Punkte") % [ceili(_challenge), _punkte]
+	elif _stufen_felder.size() > 1:
+		var zeilen: Array[String] = []
+		for st: String in ["leicht", "normal", "schwer"]:
+			zeilen.append("%s %d" % [tr(STUFEN_NAME[st]), int(Profil.einstellung(_rekord_name(st), 0))])
+		_stand_schild.text = tr("SCHIESSSTAND") + "\n" + tr("Rekord: %s") % " · ".join(zeilen)
+	else:
+		_stand_schild.text = tr("SCHIESSSTAND") + "\n" + tr("Rekord: %d") % int(Profil.einstellung(REKORD, 0))
+
+
+const STUFEN_NAME := {"leicht": "Leicht", "normal": "Normal", "schwer": "Schwer"}
+const STUFEN_FARBE := {"leicht": Color("74b3bb"), "normal": Color("70d0da"), "schwer": Color("c87743")}
+var _stufen_felder := {}               # Startfeld -> Stufe der Challenge
+var _stufe := "normal"
+var _ue: BrakkUebung                   # Anzeige, Parkour-Bestzeit, Gefecht am Stand (brakk_uebung.gd)
+
+
+## Rekord je Stufe; Normal behält den alten Namen (frühere Rekorde bleiben gültig).
+func _rekord_name(st: String) -> String:
+	return REKORD if st == "normal" else REKORD + "_" + st
 
 
 func _challenge_ende() -> void:
 	_challenge = 0.0
-	var rekord := int(Profil.einstellung(REKORD, 0))
+	Ton.spiele(spiel, "stand-ende", 0.0, 0.0, "ui-klick")
+	var rekord := int(Profil.einstellung(_rekord_name(_stufe), 0))
 	if _punkte > rekord:
-		Profil.setze_einstellung(REKORD, _punkte)
+		Profil.setze_einstellung(_rekord_name(_stufe), _punkte)
 		spiel.melde(tr("Neuer Rekord: %d Punkte!") % _punkte, 4.0)
 	else:
 		spiel.melde(tr("Challenge vorbei: %d Punkte (Rekord %d).") % [_punkte, rekord], 4.0)

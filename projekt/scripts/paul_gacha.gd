@@ -9,15 +9,22 @@ extends RefCounted
 ## die Stufenlampen unter dem Automaten leuchten mit. Werte: Werte.PAUL_EGO["gacha"].
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
-const BILD := "res://assets/neu/gebaeude/paul_kapselautomat.png"
-const BILD_GROSS := "res://assets/neu/gebaeude/paul_kapselautomat_gross.png"   # 128 px, Tafel
+const AUTOMAT := preload("res://assets/neu/gebaeude/paul_gachaautomat.png")   # 192 px, Tafel (PixelLab)
+const KAPSEL := preload("res://assets/neu/gebaeude/paul_kapsel.png")           # 32 px, in Stufenfarbe getönt
+const JETON := preload("res://assets/neu/ego/paul/fx/jeton.png")
 const GOLD := Color("ffd66b")
 const EINWURF := 0.6              # Münze fliegt (0–0,35), Kurbel dreht (–0,6); danach die Kapsel
 const ZUG_SEK := EINWURF + 1.3    # Kapsel fällt (+0–0,5), wackelt (–0,85), springt auf (–1,0), Karte (–1,3)
-const SCHLITZ := Vector2(67, 77)  # im 128-px-Bild: Münzschlitz, Ausgabe, Kurbel
-const AUSGABE := Vector2(67, 100)
-const KURBEL := Vector2(110, 69)
-const HOEHE := 1.25               # Felder
+const SCHLITZ := Vector2(140, 155)  # im 192-px-Bild: Münzschlitz, Ausgabe, Kurbel, Mitte und Radius der Kuppel
+const AUSGABE := Vector2(96, 137)
+const KURBEL := Vector2(96, 155)
+const KUPPEL := Vector2(96, 77)
+const KUPPEL_R := 50.0
+const UNTEN := 183.0                # Unterkante des Automaten im Bild (darunter die Stufenlampen)
+const SK := 2.0                     # Automat doppelt groß
+const RAHMEN := Color("150520")
+const FLAECHE := Color("28153e")
+const HOEHE := 1.5                # Felder
 
 var kit: EgoPaul
 var ego: EgoModus
@@ -30,7 +37,6 @@ var zuege := 0                    # Züge insgesamt (Prüfung)
 var ergebnis := {}                # letzter Zug {id, stufe}
 var _zug := -1.0                  # läuft: Sekunden seit „Ziehen“
 var _t := 0.0
-static var _gross: Texture2D = null
 
 
 func _init(p_kit: EgoPaul) -> void:
@@ -58,8 +64,7 @@ func _aufstellen() -> void:
 	if ort.x == INF:
 		return
 	knoten = Sprite3D.new()
-	if ResourceLoader.exists(BILD):
-		knoten.texture = load(BILD) as Texture2D
+	knoten.texture = AUTOMAT
 	knoten.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y   # aufrecht wie Pauls Bauten in HD
 	knoten.shaded = false
 	knoten.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -181,96 +186,122 @@ func ziehen() -> bool:
 func male(ci: Control) -> void:
 	var g := ci.get_viewport_rect().size
 	ego._knoepfe.clear()
-	var w_ := minf(900.0, g.x - 40.0)
-	var h := minf(480.0, g.y - 70.0)
+	var w_ := minf(920.0, g.x - 40.0)
+	var h := minf(500.0, g.y - 60.0)
 	var o := ((g - Vector2(w_, h)) / 2.0).round()
 	var maus := ci.get_local_mouse_position()
-	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, 0.5))
-	Stil.holo_feld(ci, Rect2(o, Vector2(w_, h)), false, Stil.HOLO, GOLD)
-	ci.draw_rect(Rect2(o, Vector2(w_, h)), Color(0.05, 0.04, 0.09, 0.78))
-	ci.draw_rect(Rect2(o, Vector2(w_, h)), GOLD, false, 2.0)
-	Stil.schreibe(ci, o + Vector2(18, 24), Sprache.t("GACHA-AUTOMAT"), 26, GOLD)
-	Stil.schreibe(ci, o + Vector2(18, 52), Sprache.t("Jetons einwerfen: Trank, Rune, Gegenstand oder Leihwaffe"), 14, Stil.TEXT_BLASS)
+	ci.draw_rect(Rect2(Vector2.ZERO, g), Color(0, 0, 0, 0.55))
+	_pixelrahmen(ci, Rect2(o, Vector2(w_, h)), FLAECHE, GOLD)
+	Stil.schreibe(ci, o + Vector2(20, 28), Sprache.t("GACHA-AUTOMAT"), 26, GOLD)
+	Stil.schreibe(ci, o + Vector2(20, 54), Sprache.t("Jetons einwerfen: Trank, Rune, Gegenstand oder Leihwaffe"), 14, Stil.TEXT_BLASS)
 	var jt := Sprache.t("Jetons %d") % kit.jetons
-	Stil.schreibe(ci, o + Vector2(w_ - 18.0 - Stil.breite(jt, 22), 58), jt, 22, GOLD)
+	Stil.schreibe(ci, o + Vector2(w_ - 20.0 - Stil.breite(jt, 22), 34), jt, 22, GOLD)
 	var st := stufe_fuer(einsatz)
-	# links: der Automat mit Münze, Kurbel und Stufenlampen
-	var ar := _male_automat(ci, Rect2(o.x + 10.0, o.y + 70.0, 280.0, h - 80.0), st)
-	# Mitte: Einsatz
-	var lx := o.x + 300.0
-	var ly := o.y + 84.0
-	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Einsatz"), 18, Stil.HOLO_TEXT)
-	ly += 32.0
-	_knopf(ci, Rect2(lx, ly, 56, 34), "−%d" % int(w()["schritt"]), weniger, maus, einsatz > mindest())
-	Stil.schreibe_mittig(ci, Vector2(lx + 100.0, ly + 17.0), "%d" % einsatz, 26, GOLD if kit.jetons >= einsatz else Stil.WARN)
-	_knopf(ci, Rect2(lx + 144.0, ly, 56, 34), "+%d" % int(w()["schritt"]), mehr, maus, einsatz < kit.jetons)
-	_knopf(ci, Rect2(lx + 208.0, ly, 74, 34), Sprache.t("Alles"), alles, maus, kit.jetons >= mindest())
-	ly += 56.0
+	var ar := _male_automat(ci, Rect2(o.x + 8.0, o.y + 60.0, 320.0, h - 70.0), st)
+	# Mitte: Einsatz als Jetonstapel
+	var lx := o.x + 332.0
+	var ly := o.y + 80.0
+	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Einsatz"), 18, GOLD)
+	_male_stapel(ci, Vector2(lx + 135.0, ly + 120.0), einsatz, st)
+	_knopf(ci, Rect2(lx, ly + 60.0, 52, 40), "−%d" % int(w()["schritt"]), weniger, maus, einsatz > mindest())
+	_knopf(ci, Rect2(lx + 218.0, ly + 60.0, 52, 40), "+%d" % int(w()["schritt"]), mehr, maus, einsatz < kit.jetons)
+	var ez := "%d" % einsatz
+	Stil.schreibe(ci, Vector2(lx + 270.0 - Stil.breite(ez, 26), ly + 4.0), ez, 26, GOLD if kit.jetons >= einsatz else Stil.WARN)
+	ly += 160.0
+	_knopf(ci, Rect2(lx + 80.0, ly, 110, 32), Sprache.t("Alles"), alles, maus, kit.jetons >= mindest(), 16)
+	ly += 44.0
 	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Stufe %s") % PaulTraenke.ROEMISCH[maxi(1, st)], 22, _stufe_farbe(st))
-	ly += 26.0
+	ly += 22.0
 	Stil.schreibe(ci, Vector2(lx, ly), Sprache.t("Ab Stufe III ist seltene Beute häufiger."), 13, Stil.TEXT_BLASS)
-	ly += 30.0
+	ly += 22.0
 	var kann := kit.jetons >= mindest() and (_zug < 0.0 or _zug >= ZUG_SEK)
-	_knopf(ci, Rect2(lx, ly, 282, 48), Sprache.t("Ziehen (%d Jetons)") % mini(einsatz, maxi(kit.jetons, mindest())), ziehen, maus, kann, 22)
-	ly += 66.0
-	_male_aktive(ci, Vector2(lx, ly), 282.0)   # Übersicht der aktiven Beute mit Wirkung
+	_knopf(ci, Rect2(lx, ly, 270, 50), Sprache.t("Ziehen (%d Jetons)") % mini(einsatz, maxi(kit.jetons, mindest())), ziehen, maus, kann, 22)
+	ly += 64.0
+	_male_aktive(ci, Vector2(lx, ly), 270.0)
 	# rechts: Kapsel und Karte
-	var kr := Rect2(o.x + 600.0, o.y + 84.0, w_ - 618.0, h - 140.0)
-	ci.draw_rect(kr, Color(0.02, 0.03, 0.06, 0.6))
-	ci.draw_rect(kr, Color(GOLD, 0.35), false, 1.0)
+	var kr := Rect2(o.x + 618.0, o.y + 70.0, w_ - 636.0, h - 124.0)
+	_pixelrahmen(ci, kr, Color(0.03, 0.02, 0.06, 0.85), Color(GOLD, 0.5))
 	_male_kapsel(ci, kr, ar)
 	var zu := Rect2(o + Vector2(w_ - 150.0, h - 44.0), Vector2(132, 30))
-	ci.draw_rect(zu, GOLD, false, 1.5)
-	Stil.schreibe_mittig(ci, zu.get_center(), ego._t(Sprache.t("Schließen [F]")), 16, GOLD)
-	ego._knoepfe.append([zu, ego.ringwerk._terminal_zu])
+	_knopf(ci, zu, ego._t(Sprache.t("Schließen [F]")), ego.ringwerk._terminal_zu, maus, true, 16)
 
 
-## Der Automat groß (128-px-Bild, ganzzahlig skaliert), beim Ziehen: Münze fliegt in den Schlitz, Kurbel dreht, der
-## Automat ruckelt. Darunter die vier Stufenlampen. Rückgabe: Bildrechteck (für die Ausgabe).
+## Rahmen im Pixel-Stil: Fläche, 2-px-Kante, heller Lichtrand oben links, dunkler unten rechts.
+func _pixelrahmen(ci: CanvasItem, r: Rect2, flaeche: Color, kante: Color) -> void:
+	ci.draw_rect(r.grow(2.0), RAHMEN)
+	ci.draw_rect(r, flaeche)
+	ci.draw_rect(r, kante, false, 2.0)
+	var i := r.grow(-3.0)
+	ci.draw_rect(Rect2(i.position, Vector2(i.size.x, 2)), Color(1, 1, 1, 0.10))
+	ci.draw_rect(Rect2(i.position, Vector2(2, i.size.y)), Color(1, 1, 1, 0.10))
+	ci.draw_rect(Rect2(i.position + Vector2(0, i.size.y - 2), Vector2(i.size.x, 2)), Color(0, 0, 0, 0.3))
+	ci.draw_rect(Rect2(i.position + Vector2(i.size.x - 2, 0), Vector2(2, i.size.y)), Color(0, 0, 0, 0.3))
+
+
+## Der Automat groß: Schein und Kapseln in der Kuppel in Stufenfarbe, Münze fliegt in den Schlitz, die Kurbel dreht,
+## die Kuppel rüttelt; darunter die vier Stufenlampen. Rückgabe: Bildrechteck (für die Ausgabe).
 func _male_automat(ci: Control, r: Rect2, st: int) -> Rect2:
-	if _gross == null and ResourceLoader.exists(BILD_GROSS):
-		_gross = load(BILD_GROSS) as Texture2D
-	var sk := 2.0
 	var t := _zug
-	var ruck := Vector2(sin(t * 60.0) * 2.0, 0.0) if t >= 0.35 and t < EINWURF else Vector2.ZERO
-	var ar := Rect2(Vector2(r.get_center().x - 64.0 * sk, r.position.y), Vector2(128, 128) * sk)
+	var dreht := t >= 0.35 and t < EINWURF
+	var ruck := Vector2(sin(t * 70.0) * 2.0, 0.0) if dreht else Vector2.ZERO
+	var ar := Rect2(Vector2(r.get_center().x - 96.0 * SK, r.position.y), Vector2(192, 192) * SK)
 	ar.position = (ar.position + ruck).round()
-	ci.draw_circle(ar.get_center(), 120.0, Color(_stufe_farbe(maxi(1, st)), 0.06 + 0.03 * sin(_t * 3.0)))   # Schein
-	if _gross != null:
-		ci.draw_texture_rect(_gross, ar, false)
-	var kurbel := ar.position + KURBEL * sk
-	if t >= 0.35 and t < EINWURF:
-		var a := (t - 0.35) / (EINWURF - 0.35) * TAU
-		ci.draw_line(kurbel, kurbel + Vector2(cos(a), sin(a)) * 16.0, GOLD, 4.0)   # Kurbel dreht
-		ci.draw_circle(kurbel + Vector2(cos(a), sin(a)) * 16.0, 5.0, GOLD)
-	if t >= 0.0 and t < 0.35:   # Münze fliegt im Bogen vom Zähler in den Schlitz
+	var sf := _stufe_farbe(maxi(1, st))
+	var kup := ar.position + KUPPEL * SK
+	ci.draw_circle(kup, KUPPEL_R * SK + 26.0, Color(sf, 0.08 + 0.04 * sin(_t * 3.0)))   # Licht der Stufe
+	ci.draw_texture_rect(AUTOMAT, ar, false)
+	ci.draw_circle(kup, KUPPEL_R * SK * 0.9, Color(sf, 0.10 + (0.12 if dreht else 0.04) * absf(sin(_t * 6.0))))   # Kuppel leuchtet
+	if dreht:   # Kapseln springen in der Kuppel
+		for i in 5:
+			var a := float(i) * 1.3 + t * 9.0
+			var p := kup + Vector2(cos(a) * 40.0, 30.0 - absf(sin(t * 25.0 + i)) * 26.0)
+			ci.draw_texture_rect(KAPSEL, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false, _stufe_farbe(1 + i % 4))
+	# Kurbel: Griff auf dem goldenen Knauf, dreht beim Ziehen eine Runde
+	var kurbel := ar.position + KURBEL * SK
+	var winkel := -PI / 2.0 + (clampf((t - 0.35) / (EINWURF - 0.35), 0.0, 1.0) * TAU if t >= 0.35 else 0.0)
+	var griff := kurbel + Vector2(cos(winkel), sin(winkel)) * 18.0
+	ci.draw_line(kurbel, griff, RAHMEN, 8.0)
+	ci.draw_line(kurbel, griff, Color("c9952e"), 4.0)
+	ci.draw_rect(Rect2((griff - Vector2(6, 6)).round(), Vector2(12, 12)), RAHMEN)
+	ci.draw_rect(Rect2((griff - Vector2(4, 4)).round(), Vector2(8, 8)), GOLD)
+	if t >= 0.0 and t < 0.35:   # ein Jeton fliegt vom Stapel in den Schlitz und dreht sich
 		var k := t / 0.35
-		var von := Vector2(r.end.x + 40.0, r.position.y - 20.0)
-		var bis := ar.position + SCHLITZ * sk
-		var p := von.lerp(bis, k) + Vector2(0, -60.0 * sin(k * PI))
-		var breite := absf(cos(t * 30.0)) * 9.0 + 2.0   # dreht sich
-		ci.draw_rect(Rect2(p - Vector2(breite, 9.0), Vector2(breite * 2.0, 18.0)), GOLD)
-		ci.draw_rect(Rect2(p - Vector2(breite, 9.0), Vector2(breite * 2.0, 18.0)), Color("8a5a1a"), false, 2.0)
+		var von := Vector2(r.end.x + 130.0, r.position.y + 150.0)
+		var bis := ar.position + SCHLITZ * SK
+		var p := von.lerp(bis, k) + Vector2(0, -80.0 * sin(k * PI))
+		var b := maxf(0.15, absf(cos(t * 30.0))) * 36.0
+		ci.draw_texture_rect(JETON, Rect2(p - Vector2(b, 36.0) / 2.0, Vector2(b, 36.0)), false)
 	# Stufenlampen I–IV mit ihrer Schwelle
 	var stufen: Array = w()["stufen"]
-	var ly := ar.end.y + 14.0
-	var bx := r.get_center().x - 2.0 * 62.0 + 31.0
+	var ly := minf(ar.position.y + UNTEN * SK + 16.0, r.end.y - 30.0)   # unter dem Fuß des Automaten
+	var bx := r.get_center().x - 1.5 * 56.0
 	for i in stufen.size():
-		var c := Vector2(bx + i * 62.0, ly + 14.0)
+		var c := Vector2(bx + i * 56.0, ly)
 		var an := st >= i + 1
 		var f := _stufe_farbe(i + 1)
 		if an:
-			ci.draw_circle(c, 19.0 + 2.0 * sin(_t * 5.0 + i), Color(f, 0.25))
-		ci.draw_circle(c, 13.0, f if an else Color(0.18, 0.18, 0.24))
-		ci.draw_arc(c, 13.0, 0.0, TAU, 20, Color(0.05, 0.05, 0.08), 2.0)
+			ci.draw_circle(c, 17.0 + 2.0 * sin(_t * 5.0 + i), Color(f, 0.25))
+		ci.draw_rect(Rect2(c - Vector2(13, 13), Vector2(26, 26)), RAHMEN)
+		ci.draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), f if an else Color(0.18, 0.18, 0.24))
 		Stil.schreibe_mittig(ci, c, PaulTraenke.ROEMISCH[i + 1], 14, Color(0.05, 0.05, 0.08) if an else Stil.TEXT_BLASS)
-		Stil.schreibe_mittig(ci, c + Vector2(0, 28.0), "%d" % int(stufen[i]), 12, f if an else Stil.TEXT_BLASS)
+		Stil.schreibe_mittig(ci, c + Vector2(0, 22.0), "%d" % int(stufen[i]), 12, f if an else Stil.TEXT_BLASS)
 	return ar
 
 
+## Einsatz als Jetonstapel (ein Jeton je Schritt, höchstens 14, flach gedrückt wie von der Seite), oben in Stufenfarbe.
+func _male_stapel(ci: Control, unten: Vector2, n: int, st: int) -> void:
+	var stueck := clampi(n / int(w()["schritt"]), 1, 14)
+	for i in stueck:
+		var p := unten + Vector2(sin(float(i) * 1.7) * 2.0, -float(i) * 6.0)
+		ci.draw_texture_rect(JETON, Rect2((p - Vector2(18, 7)).round(), Vector2(36, 14)), false, Color.WHITE if i < stueck - 1 else Color.WHITE.lerp(_stufe_farbe(st), 0.35))
+
+
+## Knopf im Pixel-Stil (kein Holo-Rahmen): gedrückt-Look bei Maus darüber.
 func _knopf(ci: Control, r: Rect2, text: String, aktion: Callable, maus: Vector2, an: bool, groesse: int = 18) -> void:
-	Stil.holo_feld(ci, r, an and r.has_point(maus), Stil.HOLO if an else Color(0.3, 0.3, 0.35))
-	Stil.schreibe_mittig(ci, r.get_center(), text, groesse, Stil.HOLO_TEXT if an else Stil.TEXT_BLASS)
+	var drueber := an and r.has_point(maus)
+	var flaeche := Color("644170") if drueber else (Color("4a3150") if an else Color(0.16, 0.15, 0.2))
+	_pixelrahmen(ci, r, flaeche, GOLD if an else Color(0.35, 0.33, 0.4))
+	Stil.schreibe_mittig(ci, r.get_center() + (Vector2(0, 1) if drueber else Vector2.ZERO), text, groesse, GOLD.lightened(0.3) if an else Stil.TEXT_BLASS)
 	if an:
 		ego._knoepfe.append([r, aktion])
 
@@ -323,11 +354,10 @@ func _male_kapsel(ci: Control, kr: Rect2, ar: Rect2) -> void:
 	var t := _zug - EINWURF if _zug >= 0.0 else ZUG_SEK - EINWURF
 	if t < 0.5:   # aus der Ausgabe in die Tafel (im Bogen)
 		var k := t / 0.5
-		var von := ar.position + AUSGABE * 2.0
+		var von := ar.position + AUSGABE * SK
 		var bis := Vector2(m.x, kr.position.y + kr.size.y * 0.62)
 		var p := von.lerp(bis, k) + Vector2(0, -90.0 * sin(k * PI))
-		ci.draw_colored_polygon(_halbkreis(p, 22.0, true), farbe)
-		ci.draw_colored_polygon(_halbkreis(p, 22.0, false), Color(0.92, 0.92, 0.95))
+		_kapsel(ci, p, 1.5, k * TAU * 1.5, 0.0, _stufe_farbe(maxi(1, st)))   # rollt
 		return
 
 	if t < 1.0:
@@ -340,10 +370,7 @@ func _male_kapsel(ci: Control, kr: Rect2, ar: Rect2) -> void:
 		var auf := clampf((t - 0.85) / 0.15, 0.0, 1.0)
 		var rr := 34.0
 		var c := Vector2(m.x + wack, y)
-		ci.draw_colored_polygon(_halbkreis(c + Vector2(0, -auf * 22.0), rr, true), farbe)                 # Deckel in Trankfarbe
-		ci.draw_colored_polygon(_halbkreis(c + Vector2(0, auf * 6.0), rr, false), Color(0.92, 0.92, 0.95))   # Schale
-		ci.draw_line(c + Vector2(-rr, -auf * 22.0), c + Vector2(rr, -auf * 22.0), Color(0.1, 0.1, 0.15), 2.0)
-		ci.draw_circle(c + Vector2(-rr * 0.35, -rr * 0.5 - auf * 22.0), rr * 0.18, Color(1, 1, 1, 0.6))        # Glanz
+		_kapsel(ci, c, 2.5, wack * 0.04, auf, _stufe_farbe(maxi(1, st)))
 		if auf > 0.0:
 			ci.draw_circle(c, rr * (1.0 + auf * 1.5), Color(1, 1, 1, 0.5 * (1.0 - auf)))   # Lichtblitz
 		return
@@ -361,8 +388,7 @@ func _male_kapsel(ci: Control, kr: Rect2, ar: Rect2) -> void:
 	var karte := Rect2(m - Vector2(kw, kh) / 2.0, Vector2(kw, kh))
 	if kw < 10.0:
 		return
-	ci.draw_rect(karte, Color(0.07, 0.08, 0.13, 0.97))
-	ci.draw_rect(karte, _stufe_farbe(st), false, 3.0)
+	_pixelrahmen(ci, karte, Color(0.07, 0.05, 0.12, 0.97), _stufe_farbe(st))
 	ci.draw_rect(karte.grow(-6.0), Color(farbe, 0.4), false, 1.0)
 	if s > 0.8:
 		var sym := Rect2(m.x - 48.0, karte.position.y + 18.0, 96.0, 96.0)
@@ -376,12 +402,12 @@ func _male_kapsel(ci: Control, kr: Rect2, ar: Rect2) -> void:
 			Stil.schreibe_mittig(ci, Vector2(m.x, sym.end.y + 72.0 + i * 18.0), zeilen[i], 14, Stil.HOLO_TEXT)
 
 
-func _halbkreis(c: Vector2, r: float, oben: bool) -> PackedVector2Array:
-	var pk := PackedVector2Array()
-	for i in 17:
-		var a := PI * float(i) / 16.0
-		pk.append(c + Vector2(cos(a) * r, (-sin(a) if oben else sin(a)) * r))
-	return pk
+## Kapsel-Bild (PixelLab, 32 px) bei `c`: `gross` fach, gedreht, `auf` 0–1 hebt die obere Hälfte ab; oben in Stufenfarbe.
+func _kapsel(ci: CanvasItem, c: Vector2, gross: float, dreh: float, auf: float, farbe: Color) -> void:
+	ci.draw_set_transform(c, dreh, Vector2(gross, gross))
+	ci.draw_texture_rect_region(KAPSEL, Rect2(Vector2(-16, 0 + auf * 3.0), Vector2(32, 16)), Rect2(0, 16, 32, 16))
+	ci.draw_texture_rect_region(KAPSEL, Rect2(Vector2(-16, -16 - auf * 10.0), Vector2(32, 16)), Rect2(0, 0, 32, 16), farbe)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _umbruch(text: String, groesse: int, breite: float) -> Array[String]:

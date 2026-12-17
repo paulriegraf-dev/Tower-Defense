@@ -649,9 +649,6 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		b.offset = versatz
 	if b.position != ort:
 		b.position = ort
-	if ego != null and traeger is Zonenbau and (traeger as Zonenbau).art == "hq" \
-			and _ansicht8(b, "myr_hq8", MYR_HQ8_FUSS, _welt_3d(traeger.global_position, hoehe + 0.002)):
-		billboard = BaseMaterial3D.BILLBOARD_FIXED_Y   # Myriaden-HQ: 8 Ansichten statt mitdrehendem Bild
 	var neigung := float(traeger.get_meta("neigung", 0.0)) if ego != null and traeger is Einheit and s == (traeger as Einheit)._sprite else 0.0
 	if neigung != 0.0:
 		billboard = BaseMaterial3D.BILLBOARD_DISABLED   # Boss-Präsenz 1d: vorgebeugt (zur Kamera gedreht, um den Fußpunkt geneigt)
@@ -1042,9 +1039,6 @@ func _bauten_bilder() -> void:
 			b.pixel_size = 1.7 / Werte.ZELLE
 			b.offset = Vector2(-57, -(128 - 111))
 			b.position = _welt_3d(m + Vector2(0, 26), 0.002)
-			b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			if ego != null and kamera != null:
-				_ansicht8(b, "hq8", HQ8_FUSS, _welt_3d(m, 0.002))
 		else:
 			b.texture = karte.neu_bild("gebaeude/checkpoint_feind.png" if extra[z] == "cp_feind" else "gebaeude/checkpoint.png")
 			b.region_rect = Rect2(0, 0, 48, 48)
@@ -1056,32 +1050,6 @@ func _bauten_bilder() -> void:
 			_bauten.erase(z)
 			_fabrik_seit.erase(z)
 	_bauten_erstes = false
-
-
-## Ego-/Schultersicht: Die beiden HQs (Technoclan, Myriaden – dort steckt in Befehl 24 das Lichtterminal) zeigen je
-## Blickrichtung eine von 8 Ansichten (gebaeude/hq8/, gebaeude/myr_hq8/), stehen aufrecht auf ihrem Fußpunkt und
-## schalten beim Herumgehen um – sie drehen sich nicht mehr als Ganzes mit der Kamera.
-const ANSICHT8_RICHTUNGEN := ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
-const ANSICHT8_GROESSE := 124.0
-const HQ8_FUSS := Vector2(62, 116)       # Fußpunkt in den 124-px-Bildern (wie Zeile 111 im alten 128-px-Bild)
-const MYR_HQ8_FUSS := Vector2(62, 113)   # dito für myr_hq_gross (Zeile 108)
-
-func _ansicht8(b: Sprite3D, ordner: String, fuss_px: Vector2, fuss: Vector3) -> bool:
-	var zu_kamera := kamera.global_position - fuss
-	var w := atan2(zu_kamera.x, zu_kamera.z)   # 0 = Kamera im Süden (+Z) sieht die Vorderseite
-	var pfad := "gebaeude/%s/%s.png" % [ordner, ANSICHT8_RICHTUNGEN[posmod(roundi(w / (TAU / 8.0)), 8)]]
-	if not ResourceLoader.exists(Werte.NEU + pfad):
-		return false
-	var tex := karte.neu_bild(pfad)
-	if b.texture != tex:
-		b.texture = tex
-	b.region_enabled = true
-	b.region_rect = Rect2(0, 0, ANSICHT8_GROESSE, ANSICHT8_GROESSE)
-	b.flip_h = false
-	b.offset = Vector2(-fuss_px.x, -(ANSICHT8_GROESSE - fuss_px.y))
-	b.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	b.position = fuss
-	return true
 
 
 ## Bauvorschau als richtige Form (16.11.): Mauer als durchsichtiger Block, Fabrik, Turm, Batterie (mit Pilotenfabrik)
@@ -1736,6 +1704,9 @@ func _tor(z: Vector2i) -> void:
 	var quer := _ist_wand(z + Vector2i.LEFT) or _ist_wand(z + Vector2i.RIGHT)   # Wand läuft waagrecht: Durchgang nach Norden/Süden
 	var stein := Color("6f7884")
 	var cyan := Color("6fe6ff")
+	if _mats.has("bruestung"):
+		_tor_platten(x0, z0, quer)
+		return
 	if quer:
 		_klotz("farbe", x0, x0 + 0.22, 0.0, H, z0 + 0.08, z1 - 0.08, stein)
 		_klotz("farbe", x1 - 0.22, x1, 0.0, H, z0 + 0.08, z1 - 0.08, stein)
@@ -1746,6 +1717,35 @@ func _tor(z: Vector2i) -> void:
 		_klotz("farbe", x0 + 0.08, x1 - 0.08, 0.0, H, z1 - 0.22, z1, stein)
 		_klotz("farbe", x0 + 0.14, x1 - 0.14, H - 0.16, H, z0, z1, stein.lightened(0.1))
 		_klotz("leucht", x0 + 0.4, x0 + 0.6, H - 0.2, H - 0.16, z0 + 0.22, z1 - 0.22, cyan)
+
+
+## Tor im Stil der Stellung (Plattentextur der Brüstung): zwei Pfosten mit Kappe und Leuchtband, ein Sturz darüber,
+## Emitter an den Innenseiten und ein Energietor aus drei Cyan-Streben; am Boden zwei Laufschienen. `quer`: die Mauer
+## läuft waagrecht, die Durchfahrt geht nach Norden/Süden. Gleiche Höhe wie die Mauer (H).
+func _tor_platten(x0: float, z0: float, quer: bool) -> void:
+	var kappe := Color("4e6571")
+	var cyan := Color("70d0da")
+	# lokale Koordinaten: a quer zur Durchfahrt (entlang der Mauer), b entlang der Durchfahrt
+	var kl := func(a0: float, a1: float, y0: float, y1: float, b0: float, b1: float, art: String, farbe: Color) -> void:
+		var p := [x0 + a0, x0 + a1, z0 + b0, z0 + b1] if quer else [x0 + b0, x0 + b1, z0 + a0, z0 + a1]
+		if art == "platten":
+			_platten_klotz(p[0], p[1], y0, y1, p[2], p[3])
+		else:
+			_klotz(art, p[0], p[1], y0, y1, p[2], p[3], farbe)
+	for s: float in [0.0, 1.0]:
+		var a0 := 0.0 if s == 0.0 else 0.76
+		kl.call(a0, a0 + 0.24, 0.0, H, 0.1, 0.9, "platten", Color.WHITE)                     # Pfosten
+		kl.call(a0 - 0.01, a0 + 0.25, H, H + 0.04, 0.08, 0.92, "farbe", kappe)              # Kappe
+		kl.call(a0 + 0.06, a0 + 0.18, H - 0.12, H - 0.1, 0.09, 0.1, "leucht", cyan)       # Leuchtband vorn
+		kl.call(a0 + 0.06, a0 + 0.18, H - 0.12, H - 0.1, 0.9, 0.91, "leucht", cyan)       # … und hinten
+		var innen := 0.24 if s == 0.0 else 0.76
+		kl.call(innen - 0.02, innen + 0.02, H * 0.15, H * 0.75, 0.45, 0.55, "leucht", cyan)   # Emitter
+	kl.call(0.0, 1.0, H - 0.16, H, 0.3, 0.7, "platten", Color.WHITE)                        # Sturz
+	for i in 3:   # Energietor: drei Streben zwischen den Emittern
+		var y := H * (0.22 + 0.22 * float(i))
+		kl.call(0.24, 0.76, y, y + 0.025, 0.49, 0.51, "leucht", cyan)
+	for r: float in [0.34, 0.64]:   # Laufschienen
+		kl.call(r, r + 0.03, 0.0, 0.015, 0.0, 1.0, "farbe", kappe)
 
 
 ## Fabrik (16.11. massiver): Metallsockel mit Fase, Eckbolzen und Leuchtstreifen vorn, darunter ein Kontaktschatten.

@@ -51,7 +51,7 @@ func weiter(delta: float) -> void:
 	var p: PaulModus = spiel.get("paul")
 	if p == null or k.gefallen:
 		return
-	if p.muenze_aufheben(k.position, float(d["kleingeld"]["greifen"]) * Werte.ZELLE * (1.6 if int(p.perks.get("trinkgeld", 0)) > 0 else 1.0)):
+	if p.muenze_aufheben(k.position, float(d["kleingeld"]["greifen"]) * Werte.ZELLE):
 		k._sprite.einmal(BUECKEN, 0.45)
 	_bauen(delta, p)
 
@@ -223,7 +223,7 @@ func _koffer_landet() -> void:
 	_koffer = {}
 	var e: Dictionary = d["e"]
 	var p: PaulModus = spiel.get("paul")
-	var stufe := int(p.perks.get("koffertraeger", 0)) if p != null else 0
+	var stufe := 0   # der Münzregen gehörte zum Kofferträger, der heute Außendienst ist
 	var radius := float(e["radius"]) * (1.0 + 0.3 * stufe) * Werte.ZELLE
 	_quelle_setzen()
 	for g: Gegner in spiel.gegner.duplicate():

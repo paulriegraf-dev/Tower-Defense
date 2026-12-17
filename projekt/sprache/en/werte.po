@@ -2667,3 +2667,150 @@ msgstr "Slot Machine"
 
 msgid "Paulslot"
 msgstr "Paulslot"
+
+# ------------------------------------------------------------------ Nachschliff 16.12.: Agentur, Börse, neue Kombis
+
+msgid "Agentur"
+msgstr "Agency"
+
+msgid "Vermittlung"
+msgstr "Brokerage"
+
+msgid "Konzernzentrale"
+msgstr "Headquarters"
+
+msgid "Börse"
+msgstr "Exchange"
+
+msgid "Handelssaal"
+msgstr "Trading Floor"
+
+msgid "Weltbörse"
+msgstr "World Exchange"
+
+msgid "Börsen-Kurse steigen je Kill doppelt so schnell."
+msgstr "Exchange prices rise twice as fast per kill."
+
+msgid "Die Agentur legt einen Ortsauftrag mehr."
+msgstr "The agency places one more site contract."
+
+msgid "Die Dividende zählt den Depotwert der Börse mit."
+msgstr "The dividend counts the exchange portfolio value too."
+
+msgid "Ein Depot mehr an der Börse."
+msgstr "One more portfolio at the exchange."
+
+msgid "Eine verfehlte Police-Akte lässt die Kette nicht platzen."
+msgstr "A failed policy file does not break the chain."
+
+msgid "Franchise"
+msgstr "Franchise"
+
+msgid "Goldene Munition zählt den Depotwert der Börse mit."
+msgstr "Golden Ammo counts the exchange portfolio value too."
+
+msgid "Insider"
+msgstr "Insider"
+
+msgid "Jede Bauphase ein Ortsauftrag im Kreis der Agentur – er zählt für Marken, Provision und Kettenwette."
+msgstr "A site contract in the agency's circle every build phase; it counts for stamps, commission and chain bet."
+
+msgid "Kauf Anteile an einer eigenen Fabrik oder einem Turm: Jeder ihrer Kills zahlt Kurs-Gold, der Kurs steigt mit Kills und fällt bei Ausfall."
+msgstr "Buy shares in one of your factories or towers: each of its kills pays gold at the share price, which rises with kills and falls when it idles."
+
+msgid "Kleinanleger"
+msgstr "Retail Investor"
+
+msgid "Leichte Aufträge zahlen 50 % mehr."
+msgstr "Easy contracts pay 50% more."
+
+msgid "Makler"
+msgstr "Broker"
+
+msgid "Pflichtversichert"
+msgstr "Fully Insured"
+
+# ------------------------------------------------------------------ Nachschliff 16.12.: Richtungen und Ränge
+
+msgid "Abrisskönig"
+msgstr "Demolition King"
+
+msgid "Bauherr"
+msgstr "Developer"
+
+msgid "Finanzier"
+msgstr "Financier"
+
+msgid "Stratege"
+msgstr "Strategist"
+
+msgid "Söldner"
+msgstr "Mercenary"
+
+# ------------------------------------------------------------------ Nachschliff: Gabelung bei Rang II
+
+msgid "Abriss erstattet 5 Prozentpunkte mehr."
+msgstr "Demolition refunds 5 percentage points more."
+
+msgid "Abriss-Ziele sind 20 % kleiner."
+msgstr "Demolition targets are 20% smaller."
+
+msgid "Abrissexperte"
+msgstr "Demolition Expert"
+
+msgid "Akten mit Haken zahlen 50 % mehr."
+msgstr "Files with a catch pay 50% more."
+
+msgid "Architekt"
+msgstr "Architect"
+
+msgid "Aufträge ohne Lebensverlust zahlen 50 % mehr."
+msgstr "No-life-lost contracts pay 50% more."
+
+msgid "Ausgabe-Ziele sind 20 % kleiner."
+msgstr "Spending targets are 20% smaller."
+
+msgid "Budget-Aufträge zahlen 50 % mehr."
+msgstr "Budget contracts pay 50% more."
+
+msgid "Drillmeister"
+msgstr "Drill Sergeant"
+
+msgid "Formations-Aufträge zahlen 50 % mehr."
+msgstr "Formation contracts pay 50% more."
+
+msgid "Glücksritter"
+msgstr "Fortune Hunter"
+
+msgid "Großhandel"
+msgstr "Wholesale"
+
+msgid "Je Bauphase 2 Gratis-Erdwälle mehr."
+msgstr "2 more free walls each build phase."
+
+msgid "Massenbau"
+msgstr "Mass Building"
+
+msgid "Recycling"
+msgstr "Recycling"
+
+msgid "Rücklage"
+msgstr "Reserve Fund"
+
+msgid "Rückversicherung"
+msgstr "Reinsurance"
+
+msgid "Truppen-Kill-Ziele sind 20 % kleiner."
+msgstr "Troop kill targets are 20% smaller."
+
+msgid "Turm-Kill-Ziele sind 20 % kleiner."
+msgstr "Tower kill targets are 20% smaller."
+
+msgid "Verfehlte Akten mit Haken kosten Gold statt Leben (10 % je Leben)."
+msgstr "Failed files with a catch cost gold instead of lives (10% per life)."
+
+msgid "Weg- und Besatzungs-Aufträge zahlen 50 % mehr."
+msgstr "Path and manning contracts pay 50% more."
+
+msgid "Wegebauer"
+msgstr "Path Builder"

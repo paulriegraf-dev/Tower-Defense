@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bilder zu Pauls Roguelike-Ausbau: Beförderung vor dem Koffer (Stempel zählen, Karten, Hover mit Kombis),
-## Koffer mit Sonnenbrille III und verlängerter Kette, Kapselautomat (Fall, Aufplatzen, Ergebnis), Sparschwein-Tafel.
+## Koffer mit Sonnenbrille III und verlängerter Kette, Kapselautomat (Fall, Aufplatzen, Ergebnis), Börsen-Tafel.
 ##   TD_OFFLINE=1 godot --path . --windowed --resolution 1920x1080 --fixed-fps 30 -s werkzeuge/paul_a3_bild.gd -- <ordner>
 
 var ordner := "user://paul_a3"
@@ -85,14 +85,15 @@ func _process(_d: float) -> bool:
 			kz = _frei(Werte.ZONE_SPALTEN + 4)
 			_setze(kz, "kapsel")
 			sz = _frei(kz.x + 3)
-			_setze(sz, "schwein")
-			p().schwein = 400
+			_setze(sz, "boerse")
 			for id: String in ["steuertrick", "steuertrick", "steuertrick", "kettenwette", "mischmeister", "grossbaustelle", "abrissprofi", "trinkgeld"]:
 				p().perks[id] = int(p().perks.get(id, 0)) + 1
 			p().marken = 0
 			p().stufe = 3
 			p().perk_offen = 1
 			p().perk_angebot = ["vorkasse", "provision", "dividende"]
+			p().richtung_zahl = {"bau": 6, "taktik": 3, "risiko": 1}   # Rangleiste, Farbpunkte und Gabelung im Koffer
+			p().gabel_offen = ["bau"]
 			p().bauphase()   # erst die Beförderung, dann der Koffer
 			warte = 75
 		1:
@@ -137,7 +138,7 @@ func _process(_d: float) -> bool:
 			p().bau_klick(sz)
 			warte = 12
 		10:
-			_bild("9_sparschwein")
+			_bild("9_boerse")
 		11:
 			quit()
 	return false

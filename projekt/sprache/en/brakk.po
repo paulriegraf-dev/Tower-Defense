@@ -2040,8 +2040,8 @@ msgstr "almost a third of your damage via silhouettes (relay, echo, band)"
 msgid "Zocker"
 msgstr "Punter"
 
-msgid "drei von fünf Einsätzen gewonnen (ab drei Einsätzen)"
-msgstr "won three of five wagers (from three wagers)"
+msgid "im Schnitt drei gepfändete Gegner je Runde"
+msgstr "three seized enemies per round on average"
 
 msgid "Taschendieb"
 msgstr "Pickpocket"
@@ -2061,8 +2061,8 @@ msgstr "half your damage from coin tosses"
 msgid "im Schnitt ein Jackpot je Runde"
 msgstr "about one jackpot a round"
 
-msgid "Einsätze gewonnen / verloren"
-msgstr "Wagers won / lost"
+msgid "Gepfändet"
+msgstr "Seized"
 
 msgid "Längstes Band"
 msgstr "Longest band"
@@ -2071,7 +2071,10 @@ msgid "Lieblings-Kombos"
 msgstr "Favorite combos"
 
 msgid "Einsatz"
-msgstr "Wager"
+msgstr "Stake"
+
+msgid "Pfändung"
+msgstr "Seizure"
 
 msgid "Spiegelkabinett"
 msgstr "Mirror Maze"
@@ -2142,8 +2145,8 @@ msgstr "Contact"
 msgid "+%d Jetons"
 msgstr "+%d chips"
 
-msgid "Zerstört %d/%d %%"
-msgstr "Done %d/%d%%"
+msgid "GEPFÄNDET"
+msgstr "SEIZED"
 
 msgid "JACKPOT!"
 msgstr "JACKPOT!"
@@ -2191,9 +2194,6 @@ msgstr "cast (or R)"
 
 msgid "abbrechen (oder Esc)"
 msgstr "cancel (or Esc)"
-
-msgid "zaubern hält eine Walze an"
-msgstr "casting stops a reel"
 
 msgid "JETONS"
 msgstr "CHIPS"
@@ -2357,11 +2357,8 @@ msgstr "[Q], [X] and [V] put elements into up to three slots; a fourth pushes ou
 msgid "SPIELAUTOMAT"
 msgstr "SLOT MACHINE"
 
-msgid "Über Paul dreht immer eine Walze langsam durch Q, X und V. Jeder Zauber hält sie auf dem Element an, das sie gerade zeigt, dann dreht die nächste. Steht die dritte, wirkt der große Zauber der drei Elemente gratis.\n\nDrei gleiche sind der Paulslot (ab Stufe %d): Bis zum Ende der Welle zaubert Paul alle %s Sekunden von selbst einen zufälligen Zauber auf den nächsten Gegner."
-msgstr "Above Paul one reel always spins slowly through Q, X and V. Each spell stops it on the element it shows, then the next one spins. When the third stops, the large spell of those three elements is cast for free.\n\nThree of a kind is the Paulslot (from level %d): until the wave ends, Paul casts a random spell at the nearest enemy every %s seconds on his own."
-
-msgid "Jetons stehen unten links, ohne Obergrenze. Münztreffer, Kills, Goldregen und ein gewonnener Einsatz füllen sie auf. Zauber kosten nichts.\n\nNeben dem Lichtterminal steht der Gacha-Automat: In der Bauphase öffnet [F] seine Tafel. Je mehr Jetons du einwirfst, desto stärker der Trank (Stufe I–IV); er wirkt bis zum Ende der nächsten Welle.\n\nFällst du, sind %d %% der Jetons weg, jedes Leben der Basis kostet %d %%."
-msgstr "Chips sit bottom left, no cap. Coin hits, kills, Gold Rain and won Wagers fill them. Spells cost nothing.\n\nNext to the Light Terminal is the gacha machine: in the build phase [F] opens its panel. The more chips you put in, the stronger the potion (tier I–IV); it lasts until the end of the next wave.\n\nIf you fall, %d%% of your chips are gone, each life the base loses costs %d%%."
+msgid "Jetons stehen unten links, ohne Obergrenze. Münztreffer, Kills, Goldregen und gepfändete Gegner füllen sie auf. Zauber kosten nichts.\n\nNeben dem Lichtterminal steht der Gacha-Automat: In der Bauphase öffnet [F] seine Tafel. Je mehr Jetons du einwirfst, desto stärker der Trank (Stufe I–IV); er wirkt bis zum Ende der nächsten Welle.\n\nFällst du, sind %d %% der Jetons weg, jedes Leben der Basis kostet %d %%."
+msgstr "Chips sit bottom left, no cap. Coin hits, kills, Gold Rain and seized enemies fill them. Spells cost nothing.\n\nNext to the Light Terminal is the gacha machine: in the build phase [F] opens its panel. The more chips you put in, the stronger the potion (tier I–IV); it lasts until the end of the next wave.\n\nIf you fall, %d%% of your chips are gone, each life the base loses costs %d%%."
 
 msgid "Blink springt drei Felder weit und lässt eine goldene Silhouette zurück; der Doppelgänger [V] setzt eine ans Ziel. Bis zu drei stehen zugleich und werfen deine Münzen mit.\n\nRelais: Zielst du einen Flächenzauber auf sie, springt er von ihr aus weiter.\nEcho: Goldregen, Bannkreis und Schmiergeld wirken an ihr noch einmal schwächer.\nBand: Wer die Linie zwischen dir und ihr kreuzt, nimmt Schaden."
 msgstr "Blink jumps three tiles and leaves a golden silhouette behind; Doppelgänger [V] puts one at the target. Up to three stand at once and throw your coins too.\n\nRelay: aim an area spell at one and it jumps on from there.\nEcho: Gold Rain, Hex Zone and Bribe hit again, weaker, at it.\nBand: whoever crosses the line between you and it takes damage."
@@ -2482,8 +2479,17 @@ msgstr "PARKOUR"
 msgid "SCHIESSSTAND"
 msgstr "SHOOTING RANGE"
 
+msgid "HANGAR 7 · ÜBUNGSHALLE"
+msgstr "HANGAR 7 · TRAINING HALL"
+
 msgid "Rekord: %d"
 msgstr "Best: %d"
+
+msgid "Rekord: %s"
+msgstr "Best: %s"
+
+msgid "Geisel getroffen! −%d"
+msgstr "Hostage hit! −%d"
 
 msgid "%d s · %d Punkte"
 msgstr "%d s · %d points"
@@ -2509,8 +2515,68 @@ msgstr "Training Ground"
 msgid "HANGAR"
 msgstr "HANGAR"
 
-msgid "Parkour: zwei Mauern und eine Kistenreihe – Lichttreppe, Brücke, Sprung von Krone zu Krone.\n\nSchießstand: Scheiben kommen wieder, sind alle getroffen, siehst du die Zeit. Tritt aufs Leuchtfeld davor: 30 Sekunden Challenge, große Scheiben zählen doppelt, der Rekord bleibt.\n\n[Enter] schickt jederzeit eine Probewelle."
-msgstr "Parkour: two walls and a row of blocks – light stairs, bridge, jump from top to top.\n\nShooting range: targets come back; hit them all and you see your time. Step on the glowing pad in front: 30 second challenge, big targets count double, your best score is kept.\n\n[Enter] sends a practice wave at any time."
+msgid "Parkour: zwei Mauern und eine Kistenreihe – Lichttreppe, Brücke, Sprung von Krone zu Krone.\n\nParkour mit Start- und Zielfeld: die Bestzeit bleibt.\n\nSchießstand: Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Leuchtfelder vor der Theke starten 30 Sekunden Challenge (Leicht, Normal, Schwer): ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator, Geiseln kosten Punkte. Das rote Feld startet ein Gefecht am Stand – echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle."
+msgstr "Parkour: two walls and a row of blocks – light stairs, bridge, jump from top to top.\n\nParkour has a start and a finish pad: your best time is kept.\n\nShooting range: dummies on four lanes pop up, move and duck. The glowing pads in front of the counter start a 30 second challenge (Easy, Normal, Hard): far, small and fast targets count more, hits in a row raise the multiplier, hostages cost points. The red pad starts a Range Fight – real enemies through the hangar gate.\n\n[Enter] sends a practice wave at any time."
 
 msgid "Säule, Zeitlupe, Anker und Klon erscheinen rechts, sobald sie bereit sind. Ring wechseln: über den goldenen Knopf wischen."
 msgstr "Pillar, Slow Motion, Anchor and Clone appear on the right as soon as they are ready. Switch rings: swipe across the gold button."
+
+msgid "zaubern dreht die Walzen"
+msgstr "casting spins the reels"
+
+msgid "Bei jedem Zauber drehen über Paul drei Walzen. Zeigen alle ein Element des Zaubers, ist es ein Jackpot: Der Zauber kommt noch einmal (Multicast ×2, ab Stufe %d ×3, ab Stufe %d ×4). Zwei Treffer sind ein Kleiner Gewinn: stärker und Jetons."
+msgstr "Every spell spins three reels above Paul. If all show an element of the spell, it's a Jackpot: the spell casts again (Multicast ×2, ×3 from Level %d, ×4 from Level %d). Two hits are a Small Win: stronger, plus chips."
+
+msgid "Kleiner Gewinn"
+msgstr "Small Win"
+
+msgid "Jackpot-Chance ×%s"
+msgstr "Jackpot chance ×%s"
+
+msgid "JACKPOT ×%d"
+msgstr "JACKPOT ×%d"
+
+msgid "START"
+msgstr "START"
+
+msgid "ZIEL"
+msgstr "FINISH"
+
+msgid "Gefecht"
+msgstr "Fight"
+
+msgid "Parkour: neue Bestzeit %.2f s!"
+msgstr "Parkour: new best time %.2f s!"
+
+msgid "Parkour: %.2f s (Bestzeit %.2f s)"
+msgstr "Parkour: %.2f s (best %.2f s)"
+
+msgid "Gefecht am Stand: Sie kommen durchs Tor!"
+msgstr "Range Fight: they're coming through the gate!"
+
+msgid "Gefecht vorbei – neuer Rekord: %d Punkte!"
+msgstr "Fight over – new best: %d points!"
+
+msgid "Gefecht vorbei: %d Punkte (Rekord %d)."
+msgstr "Fight over: %d points (best %d)."
+
+msgid "Serie ×%d!"
+msgstr "Streak ×%d!"
+
+msgid "ZEIT %.1f"
+msgstr "TIME %.1f"
+
+msgid "PUNKTE %d"
+msgstr "POINTS %d"
+
+msgid "REKORD %d"
+msgstr "BEST %d"
+
+msgid "GEFECHT %.1f"
+msgstr "FIGHT %.1f"
+
+msgid "PARKOUR %.2f"
+msgstr "PARKOUR %.2f"
+
+msgid "BESTZEIT %s"
+msgstr "BEST %s"

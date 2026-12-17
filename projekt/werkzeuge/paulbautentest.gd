@@ -267,7 +267,12 @@ func _stand() -> void:
 	var alt := d.duplicate(true)
 	alt["bauten"] = [[w.x, w.y, "schwein"]]
 	p().laden(alt)
-	pruefe(p().bauten.get(w, "") == "schwein" and p().boden.is_empty() and not k.sperre.has(bz), "alter Spielstand: Bau auf dem Erdwall lädt")
+	pruefe(p().bauten.get(w, "") == "boerse" and p().boden.is_empty() and not k.sperre.has(bz), "alter Spielstand: Sparschwein auf dem Erdwall lädt als Börse")
+	var b_alt: int = s().budget
+	alt["schwein"] = 120
+	alt["kredit"] = {"schuld": 300, "faellig": 9}
+	p().laden(alt)
+	pruefe(int(s().budget) == b_alt + 120, "alter Spielstand: Sparschwein-Gold kommt aufs Konto, Kredit verfällt")
 	p()._bauten_pruefen()
 	pruefe(p().bauten.has(w), "… und bleibt nach der Prüfung stehen")
 

@@ -4384,6 +4384,8 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 	figuren.add_child(g)
 	g.start(self, karte, typ, _welle["leben_faktor"], zelle, erstes_ziel)
 	gegner.append(g)
+	if paul != null:
+		paul.gegner_neu(g)   # Risiko erfüllter Wahnsinn-Akten
 	if brakk_modus and _trupp_nr == _elite_nr and not _schlange.is_empty():
 		g.mache_elite()
 		if _trupp.is_empty():

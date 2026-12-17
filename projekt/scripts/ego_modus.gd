@@ -933,6 +933,8 @@ func _process(delta: float) -> void:
 	if kit != null:
 		kit.weiter(echt, frei)   # Kit des Anführers
 	_kamera()
+	if landung != null:
+		landung.kamera(hd.kamera)   # Einstieg: Kamera von außen, am Ende weich in die Perspektive
 	if schulter != null:
 		schulter.weiter(echt)
 	_brakk_verstecken()

@@ -127,8 +127,8 @@ func daten() -> Dictionary:
 			if spell == "jackpot":
 				d["zweit_r"] = float(j["ringe_radius"]) * Werte.ZELLE
 			_relais_echo(d, o)
-		"einsatz":
-			d["radius"] = float(z.w("einsatz")["radius"]) * Werte.ZELLE * wf
+		"pfaendung":
+			d["radius"] = float(z.w("pfaendung")["radius"]) * Werte.ZELLE * wf
 			if kit.haupt() != null:
 				d["mitte"] = kit.haupt().fuss2d
 				d["weit"] = false
@@ -322,6 +322,10 @@ func _male_boden(ci: CanvasItem) -> void:
 		"kegel":
 			var r0: Vector2 = d["r"]
 			var halb := deg_to_rad(float(d["winkel"])) / 2.0
+			var flaeche: Array[Vector2] = [m]
+			for i in 9:
+				flaeche.append(m + r0.rotated(-halb + halb * 2.0 * i / 8.0) * r)
+			_flaeche(ci, flaeche, c)
 			_linie(ci, m, m + r0.rotated(-halb) * r, c, false)
 			_linie(ci, m, m + r0.rotated(halb) * r, c, false)
 			for i in 8:
@@ -331,10 +335,12 @@ func _male_boden(ci: CanvasItem) -> void:
 		"linie":
 			var von := ego._fuss2d()
 			var quer := (m - von).normalized().orthogonal() * r
+			_flaeche(ci, [von + quer, m + quer, m - quer, von - quer], c)
 			_linie(ci, von + quer, m + quer, c, true)
 			_linie(ci, von - quer, m - quer, c, true)
 			_linie(ci, m + quer, m - quer, c, false)
 		"selbst":
+			_fuellung(ci, m, r, c)
 			_ring(ci, m, r, c, zweit, 0.95)
 			for u: Vector2 in d["umrisse"]:
 				_umriss(ci, u, c)
@@ -380,6 +386,18 @@ func _fuellung(ci: CanvasItem, m: Vector2, r: float, c: Color) -> void:
 	if Geometry2D.triangulate_polygon(punkte).is_empty():
 		return
 	ci.draw_colored_polygon(punkte, Color(c, FUELLUNG))
+
+
+## Bodenfläche aus Spielfeld-Punkten, blass gefüllt (Kegel, Linie).
+func _flaeche(ci: CanvasItem, boden: Array, c: Color) -> void:
+	var punkte := PackedVector2Array()
+	for b: Vector2 in boden:
+		var p := _bild(ego._zu3d(b, 0.03))
+		if p.x == INF:
+			return
+		punkte.append(p)
+	if not Geometry2D.triangulate_polygon(punkte).is_empty():
+		ci.draw_colored_polygon(punkte, Color(c, FUELLUNG))
 
 
 ## Mittelpunkt-Kreuz mit dunklem Rand.

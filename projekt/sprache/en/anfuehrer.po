@@ -276,8 +276,8 @@ msgstr "Spend at least a quarter of your budget."
 msgid "Modernisierung"
 msgstr "Modernization"
 
-msgid "Werte eine Fabrik oder einen Turm auf."
-msgstr "Upgrade a factory or a tower."
+msgid "Werte eine Truppenfabrik oder einen Turm auf."
+msgstr "Upgrade a troop factory or a tower."
 
 msgid "Notgroschen"
 msgstr "Rainy Day Fund"
@@ -294,8 +294,8 @@ msgstr "Lose no lives this round."
 msgid "Gründerzeit"
 msgstr "Founder Mode"
 
-msgid "Bau eine neue Fabrik."
-msgstr "Build a new factory."
+msgid "Bau eine neue Truppenfabrik."
+msgstr "Build a new troop factory."
 
 msgid "Turmfieber"
 msgstr "Tower Fever"
@@ -330,8 +330,8 @@ msgstr "Start the wave with at most {0} budget, or lose a quarter."
 msgid "Umzug"
 msgstr "Moving Day"
 
-msgid "Reiß eine Fabrik ab und bau eine neue."
-msgstr "Demolish a factory and build a new one."
+msgid "Reiß eine Truppenfabrik ab und bau eine neue."
+msgstr "Demolish a troop factory and build a new one."
 
 msgid "Aufrüstung"
 msgstr "Arms Race"
@@ -372,8 +372,8 @@ msgstr "Demolish a tower and build a new one, or lose 1 life."
 msgid "Werksschließung"
 msgstr "Plant Closure"
 
-msgid "Reiß eine Fabrik ab – sonst 2 Leben weg."
-msgstr "Demolish a factory, or lose 2 lives."
+msgid "Reiß eine Truppenfabrik ab – sonst 2 Leben weg."
+msgstr "Demolish a troop factory, or lose 2 lives."
 
 msgid "Kaufrausch"
 msgstr "Shopping Spree"
@@ -396,8 +396,8 @@ msgstr "Build {0} walls, {1} posts and 2 towers in one build phase."
 msgid "Kahlschlag"
 msgstr "Clear-Cut"
 
-msgid "Reiß {0} Fabriken und {1} Erdwälle ab und verlier trotzdem kein Leben."
-msgstr "Demolish {0} factories and {1} walls and still lose no lives."
+msgid "Reiß {0} Truppenfabriken und {1} Erdwälle ab und verlier trotzdem kein Leben."
+msgstr "Demolish {0} troop factories and {1} walls and still lose no lives."
 
 msgid "Neuordnung"
 msgstr "Restructuring"
@@ -462,26 +462,26 @@ msgstr "Put two towers right next to each other."
 msgid "Kuschelecke"
 msgstr "Cozy Corner"
 
-msgid "Umschließ eine Fabrik ganz mit Erdwällen (alle 8 Felder drumherum)."
-msgstr "Surround a factory with walls (all 8 tiles around it)."
+msgid "Umschließ eine Truppenfabrik ganz mit Erdwällen (alle 8 Felder drumherum)."
+msgstr "Surround a troop factory with walls (all 8 tiles around it)."
 
 msgid "Monokultur"
 msgstr "Monoculture"
 
-msgid "Mindestens 3 Fabriken – und alle bauen dieselbe Truppenart."
-msgstr "At least 3 factories, all building the same troop type."
+msgid "Mindestens 3 Truppenfabriken – und alle bauen dieselbe Truppenart."
+msgstr "At least 3 troop factories, all building the same troop type."
 
 msgid "Karriereleiter"
 msgstr "Career Ladder"
 
-msgid "Habe je mindestens eine Fabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
-msgstr "Have at least one factory each at Tier 1, 2 and 3 (tier as shown at the top of the factory menu, any troop type)."
+msgid "Habe je mindestens eine Truppenfabrik auf Stufe 1, 2 und 3 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
+msgstr "Have at least one troop factory each at Tier 1, 2 and 3 (tier as shown at the top of the factory menu, any troop type)."
 
 msgid "Gleichschritt"
 msgstr "Lockstep"
 
-msgid "Mindestens 3 Fabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
-msgstr "At least 3 factories, all at the same tier, and that tier is at least Tier 2 (tier as shown at the top of the factory menu, any troop type)."
+msgid "Mindestens 3 Truppenfabriken, alle auf derselben Stufe, und die ist mindestens Stufe 2 (Stufe wie oben im Fabrikmenü, Truppenart egal)."
+msgstr "At least 3 troop factories, all at the same tier, and that tier is at least Tier 2 (tier as shown at the top of the factory menu, any troop type)."
 
 msgid "Unterschrift"
 msgstr "Signature"
@@ -1190,8 +1190,8 @@ msgstr "The spot is no longer free, Paul packs up again."
 msgid "Paul kommt dort nicht heran (kein freies Feld daneben)."
 msgstr "Paul can't reach that spot (no free tile next to it)."
 
-msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Kredithai, Sparschwein, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
-msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Loan Shark, Piggy Bank, Debt Collector, Toll Booth, on free tiles or walls. Paul walks there and builds them himself. They level up with Paul's title."
+msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Agentur, Börse, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
+msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Agency, Exchange, Debt Collector, Toll Booth, on free tiles or walls. Paul walks there and builds them himself. They level up with Paul's title."
 
 msgid "Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s)."
 msgstr "Paul's buildings: after that [8] (or a click on his picture in the build bar) opens the bar of his buildings. Paul builds himself: he walks to the spot (free tile or wall) and builds there (%s s)."
@@ -1295,8 +1295,8 @@ msgstr "Tear down {0} walls."
 msgid "Werksabriss"
 msgstr "Plant Demolition"
 
-msgid "Reiß eine Fabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü)."
-msgstr "Tear down a factory of at least Tier 3 (tier as shown at the top of the factory menu)."
+msgid "Reiß eine Truppenfabrik ab, die mindestens auf Stufe 3 steht (Stufe wie oben im Fabrikmenü)."
+msgstr "Tear down a troop factory of at least Tier 3 (tier as shown at the top of the factory menu)."
 
 msgid "Rückbau"
 msgstr "Dismantling"
@@ -1408,3 +1408,605 @@ msgstr "Rewards pay out the moment a contract is completed. With Parlay and Shuf
 
 msgid "Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."
 msgstr "Promotions come at round start, before the briefcase. Combos show when hovering an item and as a line above the outfit bar."
+
+# ------------------------------------------------------------------ Nachschliff 16.12.: Agentur, Börse, Ortsaufträge, Police, neue Perks, Bau-Tafeln
+
+msgid "Außenposten"
+msgstr "Outpost"
+
+msgid "Bau einen Turm im Zielkreis."
+msgstr "Build a tower in the target circle."
+
+msgid "Bau {0} Erdwälle im Zielkreis."
+msgstr "Build {0} walls in the target circle."
+
+msgid "Bau {0} Erdwälle und 2 Stellungen im Zielkreis, und dort fallen {2} Gegner."
+msgstr "Build {0} walls and 2 posts in the target circle, and {2} enemies fall there."
+
+msgid "Bau {0} Stellungen im Zielkreis."
+msgstr "Build {0} posts in the target circle."
+
+msgid "Bauplatz"
+msgstr "Building Lot"
+
+msgid "Gegner im Zielkreis %s"
+msgstr "Enemies in target circle %s"
+
+msgid "Im Zielkreis fallen {0} Gegner."
+msgstr "{0} enemies fall in the target circle."
+
+msgid "Kauf {0} Ausbaustufen im Zielkreis."
+msgstr "Buy {0} upgrades in the target circle."
+
+msgid "Kein Checkpoint fällt und du verlierst kein Leben – sonst 2 Leben weg."
+msgstr "No checkpoint falls and you lose no lives, or lose 2 lives."
+
+msgid "Kleine Police"
+msgstr "Small Policy"
+
+msgid "Ortstermin"
+msgstr "Site Visit"
+
+msgid "Paul steht beim Wellenstart im Zielkreis."
+msgstr "Paul stands in the target circle when the wave starts."
+
+msgid "Police mit Selbstbehalt"
+msgstr "Policy with Deductible"
+
+msgid "Revier"
+msgstr "Turf"
+
+msgid "Standortpflege"
+msgstr "Site Care"
+
+msgid "Truppen und Türme besiegen je {0} Gegner, kein Leben verloren – sonst 3 Leben weg."
+msgstr "Troops and towers each defeat {0} enemies, no lives lost, or lose 3 lives."
+
+msgid "Verlier höchstens 1 Leben – sonst 1 Leben weg."
+msgstr "Lose at most 1 life, or lose 1 life."
+
+msgid "Vollkasko"
+msgstr "Full Coverage"
+
+msgid "Vorposten"
+msgstr "Forward Post"
+
+msgid "+1 Leben"
+msgstr "+1 Life"
+
+msgid "4 Gratis-Erdwälle"
+msgstr "4 Free Walls"
+
+msgid "Abriss erstattet 10 Prozentpunkte mehr (höchstens 95 %)."
+msgstr "Demolition refunds 10 percentage points more (at most 95%)."
+
+msgid "Agentur: %d Ortsauftrag im Kreis."
+msgstr "Agency: %d site contract in its circle."
+
+msgid "Agentur: %d Ortsaufträge im Kreis."
+msgstr "Agency: %d site contracts in its circle."
+
+msgid "Alle Depots sind voll – erst einen Anteil verkaufen oder die Börse ausbauen."
+msgstr "All portfolios are full: sell a share first or upgrade the exchange."
+
+msgid "Am Rundenende +2 % deines Budgets je erfülltem Auftrag der Runde, nach der Auszahlung."
+msgstr "At round end +2% of your budget per contract fulfilled this round, after payout."
+
+msgid "Anteil gekauft: %s, Kurs 1,00."
+msgstr "Share bought: %s, price 1.00."
+
+msgid "Anteile gibt es nur an eigenen Fabriken und Türmen."
+msgstr "Shares only exist for your own factories and towers."
+
+msgid "Außendienst"
+msgstr "Field Sales"
+
+msgid "Bau-Fokus"
+msgstr "Build Focus"
+
+msgid "Bau-Fokus: %d der Bauausgaben zurück."
+msgstr "Build Focus: %d of building costs back."
+
+msgid "Börse geschlossen: Anteile verkauft (+%d)."
+msgstr "Exchange closed: shares sold (+%d)."
+
+msgid "Börse: auf eine eigene Fabrik oder einen Turm klicken (Rechtsklick bricht ab)."
+msgstr "Exchange: click one of your factories or towers (right-click cancels)."
+
+msgid "Börsen-Dividende +%d"
+msgstr "Exchange dividend +%d"
+
+msgid "Daran hältst du schon Anteile."
+msgstr "You already hold shares in it."
+
+msgid "Die ersten Gegner der nächsten Welle tanzen 2,5 s."
+msgstr "The first enemies of the next wave dance for 2.5 s."
+
+msgid "Die nächste Stellung kostet nichts."
+msgstr "The next post is free."
+
+msgid "Die nächsten 4 Erdwälle kosten nichts."
+msgstr "The next 4 walls are free."
+
+msgid "Dreimal Glitzer-Staub"
+msgstr "Glitter Dust ×3"
+
+msgid "Du siehst im Koffer, was das nächste Mischen bringt."
+msgstr "You see in the briefcase what the next shuffle brings."
+
+msgid "Durchblick"
+msgstr "Insight"
+
+msgid "Ein Leben zurück, bis zu Pauls Obergrenze."
+msgstr "One life back, up to Paul's limit."
+
+msgid "Ein Ortstermin im Koffer; steht Paul beim Wellenstart im Zielkreis, zahlt ein Ortsauftrag mehr."
+msgstr "A site visit in the briefcase; if Paul stands in the target circle at wave start, a site contract pays more."
+
+msgid "Eine Paul-Marke"
+msgstr "One Paul Stamp"
+
+msgid "Erfüllte schwere Aufträge geben +1 Leben, Paul darf 2 Leben mehr haben. Police-Akten setzen Leben als Einsatz."
+msgstr "Fulfilled hard contracts give +1 life, Paul may have 2 more lives. Policy files stake lives."
+
+msgid "Goldrausch"
+msgstr "Gold Rush"
+
+msgid "Golduhr: Zins auf den Auftragslohn +%d"
+msgstr "Gold Watch: interest on contract pay +%d"
+
+msgid "Gratis-Erdwälle je Bauphase; erfüllte Bau- und Umbau-Aufträge erstatten einen Teil der Bauausgaben."
+msgstr "Free walls each build phase; fulfilled build and rebuild contracts refund part of the building costs."
+
+msgid "Gratis-Stellung"
+msgstr "Free Post"
+
+msgid "Jeder Zinssatz +3 / +5 / +8 Prozentpunkte; auf Stufe III verzinst sich auch der Auftragslohn der Runde."
+msgstr "Every interest rate +3 / +5 / +8 points; at tier III the round's contract pay earns interest too."
+
+msgid "Kleinunternehmer nimmt nur leichte und normale Akten."
+msgstr "Small Business only takes easy and normal files."
+
+msgid "Kleinunternehmer"
+msgstr "Small Business"
+
+msgid "Konfetti"
+msgstr "Confetti"
+
+msgid "Mehr Akten je Runde, nur leichte und normale – gleiche leichte stapeln sich."
+msgstr "More files per round, only easy and normal; identical easy ones stack."
+
+msgid "Mehr Marken auf der Stempelkarte – näher an der Beförderung."
+msgstr "More stamps on the card: closer to promotion."
+
+msgid "Nächste Welle +25 % Schaden."
+msgstr "Next wave +25% damage."
+
+msgid "Nächste Welle doppelte Prämien."
+msgstr "Next wave double bounties."
+
+msgid "Police"
+msgstr "Policy"
+
+msgid "Police: +1 Leben."
+msgstr "Policy: +1 life."
+
+msgid "Sofort aufs Konto."
+msgstr "Straight into your account."
+
+msgid "Streu ihn auf Erdwälle: Was darauf steht, macht +%d %% Schaden."
+msgstr "Sprinkle it on walls: whatever stands there deals +%d%% damage."
+
+msgid "Stufe %s: %d Akten mehr je Runde, nur Leicht und Normal."
+msgstr "Tier %s: %d more files per round, only Easy and Normal."
+
+msgid "Stufe %s: %d Gratis-Erdwälle, der erste erfüllte Bau- oder Umbau-Auftrag erstattet %d %% der Bauausgaben."
+msgstr "Tier %s: %d free walls, the first fulfilled build or rebuild contract refunds %d%% of building costs."
+
+msgid "Stufe %s: %d Gratis-Erdwälle, und der erste erfüllte Bau- oder Umbau-Auftrag der Runde erstattet alle Bauausgaben."
+msgstr "Tier %s: %d free walls, and the round's first fulfilled build or rebuild contract refunds all building costs."
+
+msgid "Stufe %s: Abriss erstattet %d %%, und jeder Abriss zählt für Aufträge doppelt."
+msgstr "Tier %s: demolition refunds %d%%, each one counts double for contracts."
+
+msgid "Stufe %s: Beim Neu mischen wählst du Seltenheit oder Kategorie der ersten Akte."
+msgstr "Tier %s: when reshuffling you pick rarity or category of the first file."
+
+msgid "Stufe %s: Ortsauftrag +%d %%, wenn Paul beim Wellenstart im Zielkreis steht."
+msgstr "Tier %s: site contract +%d%% if Paul stands in the target circle at wave start."
+
+msgid "Stufe %s: Zinssätze +%d Punkte, und der Auftragslohn der Runde verzinst sich mit."
+msgstr "Tier %s: interest rates +%d points, and the round's contract pay earns interest too."
+
+msgid "Stufe %s: Zinssätze +%d Punkte."
+msgstr "Tier %s: interest rates +%d points."
+
+msgid "Stufe %s: du siehst, was das nächste Mischen bringt."
+msgstr "Tier %s: you see what the next shuffle brings."
+
+msgid "Stufe %s: eine Akte festhalten – sie bleibt beim Neu mischen liegen."
+msgstr "Tier %s: hold one file; it stays when reshuffling."
+
+msgid "Stufe %s: schwere Aufträge +1 Leben, Höchstwert %d."
+msgstr "Tier %s: hard contracts +1 life, maximum %d."
+
+msgid "Turbo"
+msgstr "Turbo"
+
+msgid "Verkauft: +%d Gold."
+msgstr "Sold: +%d gold."
+
+msgid "Zwei Paul-Marken"
+msgstr "Two Paul Stamps"
+
+msgid "%s: Kurs %s, Wert %d"
+msgstr "%s: price %s, value %d"
+
+msgid "Anteil kaufen (%d)"
+msgstr "Buy share (%d)"
+
+msgid "Depots %d von %d · ein Anteil %d Gold"
+msgstr "Portfolios %d of %d · one share %d gold"
+
+msgid "Der nächste Ortsauftrag kommt mit der nächsten Bauphase."
+msgstr "The next site contract comes with the next build phase."
+
+msgid "Festgehalten"
+msgstr "Held"
+
+msgid "Festhalten"
+msgstr "Hold"
+
+msgid "Glitzer streuen (%d)"
+msgstr "Sprinkle glitter (%d)"
+
+msgid "Höchste Stufe"
+msgstr "Top tier"
+
+msgid "Je Bauphase %d Ortsauftrag, Kreis %s Felder."
+msgstr "%d site contract per build phase, circle %s tiles."
+
+msgid "Je Bauphase %d Ortsaufträge, Kreis %s Felder."
+msgstr "%d site contracts per build phase, circle %s tiles."
+
+msgid "Rechtsklick: abreißen (+%d)"
+msgstr "Right-click: demolish (+%d)"
+
+msgid "Zieh eine Kapsel: gewöhnlich, selten oder sehr selten – nie eine Niete."
+msgstr "Draw a capsule: common, rare or very rare, never a dud."
+
+msgid "Ältesten verkaufen (+%d)"
+msgstr "Sell oldest (+%d)"
+
+# ------------------------------------------------------------------ Nachschliff 16.12.: neue Aufträge, Richtungen und Ränge
+
+msgid "%s beim Wellenstart %s"
+msgstr "%s at wave start %s"
+
+msgid "Abwehrschlacht"
+msgstr "Holding the Line"
+
+msgid "Alles auf Rot"
+msgstr "All on Red"
+
+msgid "Ausbauwelle"
+msgstr "Upgrade Spree"
+
+msgid "Batteriefeuer"
+msgstr "Battery Barrage"
+
+msgid "Batterien"
+msgstr "Batteries"
+
+msgid "Bau {0} Erdwälle und eine Stellung."
+msgstr "Build {0} walls and one post."
+
+msgid "Bring einen Turm auf Ausbaustufe {0} und habe {1} Türme."
+msgstr "Bring a tower to upgrade level {0} and own {1} towers."
+
+msgid "Bring einen Turm auf Ausbaustufe {0}."
+msgstr "Bring a tower to upgrade level {0}."
+
+msgid "Deine Batterien besiegen {0} Gegner."
+msgstr "Your batteries defeat {0} enemies."
+
+msgid "Deine Truppen besiegen {0} Gegner."
+msgstr "Your troops defeat {0} enemies."
+
+msgid "Deine Türme besiegen {0} Gegner, und kein Checkpoint fällt."
+msgstr "Your towers defeat {0} enemies, and no checkpoint falls."
+
+msgid "Deine Türme besiegen {0} Gegner, und kein Leben geht verloren."
+msgstr "Your towers defeat {0} enemies, and no life is lost."
+
+msgid "Dienst nach Vorschrift"
+msgstr "Work to Rule"
+
+msgid "Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette (ab 5 Gliedern +%s je Glied, höchstens ×%s)."
+msgstr "Earned pay is paid out at once. With Chain Bet and Shuffle Master, reshuffling extends the chain (from 5 links +%s per link, at most ×%s)."
+
+msgid "Festungsring"
+msgstr "Fortress Ring"
+
+msgid "Flurbereinigung"
+msgstr "Land Consolidation"
+
+msgid "Frühjahrsputz"
+msgstr "Spring Cleaning"
+
+msgid "Fundament"
+msgstr "Foundation"
+
+msgid "Geizhals"
+msgstr "Cheapskate"
+
+msgid "Gib höchstens {0} aus und verlier kein Leben."
+msgstr "Spend at most {0} and lose no lives."
+
+msgid "Gib mindestens die Hälfte deines Budgets aus."
+msgstr "Spend at least half your budget."
+
+msgid "Habe beim Wellenstart mindestens {0} Stellungen."
+msgstr "Have at least {0} posts at wave start."
+
+msgid "Habe beim Wellenstart mindestens {0} Türme."
+msgstr "Have at least {0} towers at wave start."
+
+msgid "Habe beim Wellenstart mindestens {0} gepanzerte Erdwälle."
+msgstr "Have at least {0} armoured walls at wave start."
+
+msgid "Harte Schule"
+msgstr "School of Hard Knocks"
+
+msgid "Hausmarke"
+msgstr "House Brand"
+
+msgid "Hochhaus"
+msgstr "High-Rise"
+
+msgid "Investor"
+msgstr "Investor"
+
+msgid "Kauf 2 Ausbaustufen."
+msgstr "Buy 2 upgrades."
+
+msgid "Materialschlacht"
+msgstr "War of Attrition"
+
+msgid "Mischrichtungen (beide ab Rang I, +%d %% auf beide): %s. Allrounder: %d Richtungen mit je %d Akten, +%d %% auf alles."
+msgstr "Hybrid paths (both from rank I, +%d%% on both): %s. All-Rounder: %d paths with %d files each, +%d%% on everything."
+
+msgid "Panzertausch"
+msgstr "Armour Swap"
+
+msgid "Reiß eine Stellung ab und bau eine neue."
+msgstr "Demolish a post and build a new one."
+
+msgid "Reiß zwei Truppenfabriken ab, bau zwei neue und verlier kein Leben."
+msgstr "Demolish two troop factories, build two new ones and lose no lives."
+
+msgid "Reiß {0} Erdwälle ab und bau einen Turm."
+msgstr "Demolish {0} walls and build a tower."
+
+msgid "Reiß {0} Erdwälle ab und panzere {1} Erdwälle."
+msgstr "Demolish {0} walls and armour {1} walls."
+
+msgid "Rekordumsatz"
+msgstr "Record Sales"
+
+msgid "Richtungen: jede erfüllte Akte zählt für ihre Richtung; Rang I/II/III bei %d/%d/%d Akten gibt +%d/%d/%d %% Lohn darauf und mehr solche Akten im Koffer. Rang III: %s"
+msgstr "Paths: each fulfilled file counts for its path; rank I/II/III at %d/%d/%d files gives +%d/%d/%d%% pay on them and more such files in the briefcase. Rank III: %s"
+
+msgid "Schneckenhaus"
+msgstr "Snail Shell"
+
+msgid "Schreib ein großes H aus Erdwällen (3 breit, 5 hoch)."
+msgstr "Write a big H in walls (3 wide, 5 tall)."
+
+msgid "Sparbuch"
+msgstr "Savings Book"
+
+msgid "Starte die Welle mit mindestens {0} Budget."
+msgstr "Start the wave with at least {0} budget."
+
+msgid "Starte mit mindestens {0} Budget und verlier kein Leben – sonst ein Viertel weg."
+msgstr "Start with at least {0} budget and lose no lives, or lose a quarter."
+
+msgid "Stell drei Türme in eine gerade Reihe, Seite an Seite."
+msgstr "Place three towers in a straight row, side by side."
+
+msgid "Stellungsnetz"
+msgstr "Post Network"
+
+msgid "Stellungswechsel"
+msgstr "Change of Position"
+
+msgid "Truppen und Türme besiegen je {0} Gegner, kein Checkpoint fällt – sonst 2 Leben weg."
+msgstr "Troops and towers each defeat {0} enemies, no checkpoint falls, or lose 2 lives."
+
+msgid "Turmhochburg"
+msgstr "Tower Stronghold"
+
+msgid "Turmpark"
+msgstr "Tower Park"
+
+msgid "Turmreihe"
+msgstr "Tower Row"
+
+msgid "Turmrekord"
+msgstr "Tower Record"
+
+msgid "Umschließ einen Turm ganz mit Erdwällen (alle Felder drumherum)."
+msgstr "Surround a tower with walls (every tile around it)."
+
+msgid "Umweg"
+msgstr "Detour"
+
+msgid "Va banque"
+msgstr "Va Banque"
+
+msgid "Verlier kein Leben – sonst 1 Leben weg."
+msgstr "Lose no lives, or lose 1 life."
+
+msgid "Werkswechsel"
+msgstr "Plant Swap"
+
+msgid "höchste Turm-Ausbaustufe %s"
+msgstr "highest tower upgrade %s"
+
+msgid "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt, und kein Leben geht verloren."
+msgstr "{frist} s after wave start {0} posts are manned, and no life is lost."
+
+msgid "Mischrichtung: %s"
+msgstr "Hybrid path: %s"
+
+msgid "Rang aufgestiegen: %s %s"
+msgstr "Rank up: %s %s"
+
+# ------------------------------------------------------------------ Nachschliff: Gabelung bei Rang II, Rang-Aufträge
+
+msgid "Alles oder nichts"
+msgstr "All or Nothing"
+
+msgid "Bau {0} Erdwälle und 2 Türme und panzere {2} Erdwälle."
+msgstr "Build {0} walls and 2 towers and armour {2} walls."
+
+msgid "Börsengang"
+msgstr "IPO"
+
+msgid "Gabelung bei Rang II – eine von zwei Spezialisierungen: %s. Ab Rang II kommen auch die Rang-Aufträge der Richtung."
+msgstr "Fork at rank II, one of two specialisations: %s. From rank II the path's rank contracts appear too."
+
+msgid "Generalstab"
+msgstr "General Staff"
+
+msgid "Gib mindestens {0} aus und starte die Welle trotzdem mit mindestens {1} Budget."
+msgstr "Spend at least {0} and still start the wave with at least {1} budget."
+
+msgid "Großsprengung"
+msgstr "Big Blast"
+
+msgid "Kein Leben geht verloren und kein Checkpoint fällt – sonst 2 Leben weg."
+msgstr "No life is lost and no checkpoint falls, or lose 2 lives."
+
+msgid "Kopfgeld"
+msgstr "Bounty"
+
+msgid "Prestigeprojekt"
+msgstr "Prestige Project"
+
+msgid "Reiß {0} Erdwälle und einen Turm ab."
+msgstr "Demolish {0} walls and a tower."
+
+msgid "Truppen und Türme besiegen je {0} Gegner."
+msgstr "Troops and towers each defeat {0} enemies."
+
+msgid "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt, kein Checkpoint fällt, kein Leben geht verloren."
+msgstr "{frist} s after wave start {0} posts are manned, no checkpoint falls, no life is lost."
+
+msgid "Gabelung: %s II – wähle im Koffer eine Spezialisierung."
+msgstr "Fork: %s II, pick a specialisation in the briefcase."
+
+msgid "Spezialisierung: %s – %s"
+msgstr "Specialisation: %s, %s"
+
+msgid "%s II – wähle:"
+msgstr "%s II, choose:"
+
+# ------------------------------------------------------------------ Nachschliff D4: Gegnertyp, Elite, Boss, Tore, Kartendrittel, Risiko
+
+msgid "%s besiegt %s"
+msgstr "%s defeated %s"
+
+msgid "%s: +%d nach der nächsten Runde (Risiko: %s)"
+msgstr "%s: +%d after the next round (risk: %s)"
+
+msgid "Artenkunde"
+msgstr "Species Expert"
+
+msgid "Bau ein Tor, und kein Leben geht verloren."
+msgstr "Build a gate, and no life is lost."
+
+msgid "Bau {0} Tore."
+msgstr "Build {0} gates."
+
+msgid "Besiege den Boss dieser Welle."
+msgstr "Defeat this wave's boss."
+
+msgid "Besiege den Elite-Gegner dieser Welle."
+msgstr "Defeat this wave's elite enemy."
+
+msgid "Besiege den Elite-Gegner, und kein Leben geht verloren."
+msgstr "Defeat the elite enemy, and no life is lost."
+
+msgid "Besiege {0} Gegner der Art {feind} – fast alle der Welle."
+msgstr "Defeat {0} {feind} enemies, almost all of the wave."
+
+msgid "Besiege {0} Gegner der Art {feind}."
+msgstr "Defeat {0} {feind} enemies."
+
+msgid "Boss besiegt %s"
+msgstr "Boss defeated %s"
+
+msgid "Elite besiegt %s"
+msgstr "Elite defeated %s"
+
+msgid "Elitejagd"
+msgstr "Elite Hunt"
+
+msgid "Frontabschnitt"
+msgstr "Front Sector"
+
+msgid "Gegner im %s Drittel %s"
+msgstr "Enemies in the %s third %s"
+
+msgid "Großwildjagd"
+msgstr "Big Game Hunt"
+
+msgid "Im {drittel} Kartendrittel fallen {0} Gegner, und kein Leben geht verloren."
+msgstr "In the {drittel} third of the map {0} enemies fall, and no life is lost."
+
+msgid "Im {drittel} Kartendrittel fallen {0} Gegner."
+msgstr "In the {drittel} third of the map {0} enemies fall."
+
+msgid "Kesselschlacht"
+msgstr "Encirclement"
+
+msgid "Kopfjagd"
+msgstr "Headhunt"
+
+msgid "Sauberer Schnitt"
+msgstr "Clean Cut"
+
+msgid "Schleuse"
+msgstr "Floodgate"
+
+msgid "Sperrgebiet"
+msgstr "Restricted Zone"
+
+msgid "Torwache"
+msgstr "Gatekeeper"
+
+msgid "%s +%d (Risiko überstanden)"
+msgstr "%s +%d (risk survived)"
+
+msgid "Risiko: %s – %s"
+msgstr "Risk: %s, %s"
+
+msgid "Risiko: Ein Brocken kommt!"
+msgstr "Risk: a brute is coming!"
+
+msgid "Risiko: %s"
+msgstr "Risk: %s"
+
+msgid "linken"
+msgstr "left"
+
+msgid "mittleren"
+msgstr "middle"
+
+msgid "rechten"
+msgstr "right"
+
+msgid "Gegner +25 %"
+msgstr "Enemies +25%"

@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.2** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.3** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,13 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.3:**
+
+- Paul im Brakk-Modus: Spielautomat wieder mit Zufall und Multicast, Pfändung statt Einsatz, Inflation als Überlauf-Kette, kräftigere Zauber-Effekte, Gacha-Automat neu
+- Paul im Normalmodus: Agentur und Börse statt Sparschwein und Kredithai, überarbeitete Perks, Aufträge mit Richtungen und Rängen, Zonen- und Risiko-Aufträge, neue Tafeln
+- Übungsgelände: Hangar mit Schießstand, Parkour und Bestwerten; Ladebild und Beam-Landung beim Einstieg
+- Weniger Hänger beim ersten Einsatz von Fähigkeiten; Sniper-Boss mit echter Tarnung
 
 **Neu in Patch 1.2:**
 

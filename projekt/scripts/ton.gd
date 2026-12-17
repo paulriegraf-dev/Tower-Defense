@@ -58,6 +58,8 @@ const PEGEL := {
 	"paul_koffer_landet": -6.5, "paul_koffer_auf": -0.5, "paul_akten": -3.0, "paul_stempel": -4.0, "paul_marke": -5.5,
 	"paul_befoerderung": -17.0, "paul_kapsel": -8.0, "paul_muenzen": -10.0, "paul_glitzer": -4.0, "paul_kasse": -9.5,
 	"paul_schnipp": -15.5, "paul_schmiergeld": -7.0, "paul_muenzregen": -7.0, "paul_klammer": -3.0,
+	"paul_agentur": -8.0, "paul_boerse": -10.0, "paul_schranke": -12.0, "paul_inkasso": 3.0, "paul_kette": -12.5,
+	"paul_strafe": -17.0, "paul_aufstieg": -15.0, "paul_rang": -19.0,
 	# Vorgabe Paul: „die schießen viel – nicht überlappend, nicht anstrengend“ – Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
 	# Tiefpass 9,5 kHz), Pegel 1 dB unter den alten tc-*; Abstand und Höchstzahl gleichzeitig in ABSTAND_JE / GLEICHE_JE
 	"turm_geschuetz": -18.0, "truppe_blaster": -28.0, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A

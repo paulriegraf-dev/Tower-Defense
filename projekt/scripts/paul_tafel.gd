@@ -10,7 +10,7 @@ extends CanvasLayer
 ##           [K] holt ihn wieder (gleitet nur herein), [Esc] schließt.
 ##  Perks    „BEFÖRDERUNG!“ – drei flache Karten, jede zeigt ein Outfit-Teil auf einem Sockel; das gewählte fliegt
 ##           in die Outfit-Leiste unten links (über den Marken). Dort jederzeit: Maus drüber / Tippen = Name und Wirkung.
-##  Bau      Klick auf Kapselautomat, Kredithai oder Sparschwein: seine Tafel (die Bauten wählt [8] über paul_leiste.gd).
+##  Bau      Klick auf einen von Pauls Bauten in der Bauphase: seine Tafel (die Bauten wählt [8] über paul_leiste.gd).
 ##  Stempel  ERLEDIGT / GEWONNEN knallt in die Mitte (Münzregen), VERFEHLT verbrennt.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
@@ -55,6 +55,17 @@ var _kapsel_offen := false          # gezogene Kapsel ist schon aufgeplatzt (Fun
 var _koffer_zu: Texture2D            # PixelLab: Aktenkoffer von oben, zu / offen (leer), Akte (assets/neu/anfuehrer/paul_koffer/)
 var _koffer_offen: Texture2D
 var _klammer: Array = []             # je Seltenheit nur die Büroklammer (liegt über den Stempeln)
+## Mappe je Richtung: die vier Manila-Töne der Akte (hell, mitte, schatten, kante) in der Farbe der Richtung.
+## Finanzier behält das Manila. Form kommt dazu: das Emblem der Richtung auf dem Reiter.
+const MAPPE_GRUND := [Color("e3d4b6"), Color("d2a866"), Color("b4905c"), Color("a17045")]
+const MAPPE_FARBEN := {
+	"bau": [Color("8fa858"), Color("6b8441"), Color("566a31"), Color("403d1c")],
+	"umbau": [Color("c87743"), Color("a17045"), Color("7b5034"), Color("573626")],
+	"kampf": [Color("e8945a"), Color("d0503a"), Color("7b5034"), Color("331c15")],
+	"taktik": [Color("70d0da"), Color("74b3bb"), Color("3f7c86"), Color("333e48")],
+	"risiko": [Color("b08fb0"), Color("856391"), Color("644170"), Color("4a3150")],
+}
+var _mappe := {}                    # "richtung:stufe" -> Akte in der Mappenfarbe der Richtung
 var _akte: Array = []                # je Seltenheit eine Akte (aus akte.png abgeleitet: Klammer blau/gold, Rand verkohlt)
 var _wurf := false                   # diesmal geworfen (Bauphasen-Beginn) oder nur hereingeholt ([K])
 var _zu_t := -1.0                    # läuft: Koffer schließt sich und fällt weg
@@ -88,6 +99,9 @@ func _ready() -> void:
 	_koffer_offen = load(ordner + "offen.png") if ResourceLoader.exists(ordner + "offen.png") else null
 	if ResourceLoader.exists(ordner + "akte.png"):
 		_akten_bauen((load(ordner + "akte.png") as Texture2D).get_image())
+	for r: String in Werte.PAUL_RICHTUNGEN:
+		if ResourceLoader.exists(ordner + "zeichen/richtung_%s.png" % r):
+			_zeichen["richtung_" + r] = load(ordner + "zeichen/richtung_%s.png" % r)
 	for n: String in ["kat_bau", "kat_umbau", "kat_kampf", "kat_taktik", "kat_wirtschaft", "sach_waelle", "sach_fabrik", "sach_stellungen", "sach_leben", "marke"]:
 		if ResourceLoader.exists(ordner + "zeichen/%s.png" % n):
 			_zeichen[n] = load(ordner + "zeichen/%s.png" % n)
@@ -450,12 +464,17 @@ func _male_koffer(ci: Control) -> void:
 		return
 	var a := clampf((_t - T_AUF) / 0.25, 0.0, 1.0)
 	Stil.titel(ci, Vector2(320 - Stil.titel_breite(tr("PAULS KOFFER"), Stil.GROSS) / 2.0, 58), tr("PAULS KOFFER"), Stil.GROSS, Color(PERK_GOLD, a))
-	var n := paul.wahl_rest
+	var n := paul.wahl_offen()
 	var unter := tr("Nimm %d Auftrag – er gilt nur für diese Runde. Reichtum lockt seltene.") % n if n == 1 else tr("Nimm %d Aufträge – sie gelten nur für diese Runde. Reichtum lockt seltene.") % n
 	if n <= 0:
 		unter = tr("Kette verlängern: Neu mischen gibt ein Glied mehr – oder die Kette abschließen.")
 	Stil.schreibe_mittig(ci, Vector2(320, 70), unter, Stil.KLEIN, Color(Stil.HOLO_TEXT, a))
+	var rz := paul.rang_zeile()   # Rangleiste: Richtungen, Ränge, Mischrichtung
+	if rz != "":
+		var pz: Array = Stil.passend(rz, 520.0, Stil.KLEIN, Stil.KLEIN)
+		Stil.schreibe_mittig(ci, Vector2(320, 80), str(pz[1]), Stil.KLEIN, Color(PERK_GOLD, a * 0.9))
 	_male_koffer_info(ci, a)
+	_male_gabelung(ci, a)
 	for i in paul.angebot.size():
 		_male_karte(ci, i)
 	_male_angenommen(ci)
@@ -465,17 +484,21 @@ func _male_koffer(ci: Control) -> void:
 		_knopf(ci, Rect2(Vector2(404, 320), Vector2(108, 15)), tr("Kette abschließen"), func() -> void:
 			paul.kette_schliessen()
 			_koffer_schliessen(), Stil.LEUCHT)
-	if int(paul.perks.get("steuertrick", 0)) >= 3:   # Sonnenbrille III: Seltenheit wählen
+	if int(paul.perks.get("steuertrick", 0)) >= 3:   # Sonnenbrille III: Seltenheit oder Kategorie der ersten Akte wählen
 		for st in 4:
 			var stn := st
 			_knopf(ci, Rect2(Vector2(520, 262 + st * 14), Vector2(64, 12)), tr(str(Auftraege.STUFEN[st]["name"])), func() -> void: _mische(stn), [Color("9be37b"), Color("7fe0ff"), Color("ffd34d"), Color("ff8a7a")][st])
+		var kats: Array = Auftraege.KATEGORIEN.keys()
+		for j in kats.size():
+			var kat: String = kats[j]
+			_knopf_passend(ci, Rect2(Vector2(588, 262 + j * 14), Vector2(48, 12)), tr(str(Auftraege.KATEGORIEN[kat]["kurz"])), func() -> void: _mische(-1, kat), Stil.HOLO_TEXT)
 	if not paul.vorschau.is_empty():   # Sonnenbrille: was das nächste Mischen bringt
 		var namen: Array = paul.vorschau.map(func(l: Dictionary) -> String: return tr(str(Auftraege.eintrag(str(l["id"])).get("name", ""))))
 		Stil.schreibe(ci, Vector2(404, 340), tr("Sonnenbrille – danach: %s") % ", ".join(PackedStringArray(namen)), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.8 * a))
 
 
-func _mische(nur_stufe: int) -> void:
-	var t := paul.neu_mischen(nur_stufe)
+func _mische(nur_stufe: int, nur_kat: String = "") -> void:
+	var t := paul.neu_mischen(nur_stufe, nur_kat)
 	if t != "":
 		paul.spiel.melde(t, 2.5)
 	else:
@@ -498,7 +521,7 @@ func _male_angenommen(ci: Control) -> void:
 ## fällt sie in ihren Platz, die Klammer schnappt zu und die Quote springt mit einem Stempel auf den neuen Wert.
 func _male_kette(ci: Control, a: float, liste: Array) -> void:
 	var genommen: Array = liste.filter(func(l: Dictionary) -> bool: return not l.has("strang"))
-	var glieder := genommen.size() + paul.wahl_rest
+	var glieder := genommen.size() + paul.wahl_offen()
 	if glieder <= 0:
 		return
 	var b := 20.0
@@ -591,6 +614,44 @@ func _stufe_farbe(i: int) -> Color:
 	return [Color("6f8491"), Color("3f7c86"), Color("c9952e"), Color("c8322e")][st]
 
 
+## Gabelung bei Rang II: links neben den Akten zwei Spezialisierungen, je Name als Knopf und ein Satz darunter.
+## Bleibt stehen, bis gewählt ist (auch in späteren Bauphasen).
+func _male_gabelung(ci: Control, a: float) -> void:
+	if paul.gabel_offen.is_empty() or a < 1.0:
+		return
+	var r: String = paul.gabel_offen[0]
+	var rw: Dictionary = Werte.PAUL_RICHTUNGEN[r]
+	var feld := Rect2(Vector2(4, 92), Vector2(122, 150))
+	Stil.holo_tafel(ci, feld, a, _zeit)
+	Stil.schreibe_passend(ci, feld.position + Vector2(5, 10), tr("%s II – wähle:") % tr(str(rw["name"])), feld.size.x - 10.0, Stil.KLEIN, Color(rw["farbe"]), Stil.KLEIN - 2)
+	var y := feld.position.y + 16.0
+	for i in 2:
+		var s: Dictionary = Werte.PAUL_GABELUNG[r][i]
+		var wahl := i
+		_knopf_passend(ci, Rect2(Vector2(feld.position.x + 5, y), Vector2(feld.size.x - 10, 14)), tr(str(s["name"])), func() -> void: paul.gabel_waehlen(r, wahl), PERK_GOLD)
+		Stil.absatz_passend(ci, Vector2(feld.position.x + 6, y + 18), tr(str(s["text"])), feld.size.x - 12.0, 42.0, Stil.KLEIN, Stil.HOLO_TEXT, Stil.KLEIN - 2)
+		y += 66.0
+
+
+## Akte der Seltenheit `st` in der Mappenfarbe der Richtung `ri` (leer oder Finanzier: Manila). Wird einmal je
+## Richtung und Seltenheit umgefärbt und gemerkt; Klammer, Papier und Brandrand bleiben.
+func _mappe_bild(ri: String, st: int) -> Texture2D:
+	if not MAPPE_FARBEN.has(ri):
+		return _akte[st]
+	var schluessel := "%s:%d" % [ri, st]
+	if not _mappe.has(schluessel):
+		var im := (_akte[st] as Texture2D).get_image()
+		var ziel: Array = MAPPE_FARBEN[ri]
+		for y in im.get_height():
+			for x in im.get_width():
+				var c := im.get_pixel(x, y)
+				for k in 4:
+					if c.a > 0.5 and c.is_equal_approx(MAPPE_GRUND[k]):
+						im.set_pixel(x, y, ziel[k])
+		_mappe[schluessel] = ImageTexture.create_from_image(im)
+	return _mappe[schluessel]
+
+
 ## Akte i: gleitet aus dem Koffer und fächert sich auf; beim Schließen rutscht sie zurück hinein.
 func _karten_rect(i: int) -> Rect2:
 	var n := paul.angebot.size()
@@ -631,8 +692,9 @@ func _male_karte(ci: Control, i: int) -> void:
 	if st == 3 and _zu_t < 0.0 and _t > T_AUF + 0.3:   # Wahnsinn zittert
 		r.position += Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6))
 	ci.draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.35))   # Schatten
+	var ri := PaulModus.richtung(a) if Werte.PAUL_RICHTUNGEN_AN and not paul.richtung_zahl.is_empty() else ""
 	if st < _akte.size():
-		ci.draw_texture_rect(_akte[st], r, false)
+		ci.draw_texture_rect(_mappe_bild(ri, st), r, false)
 	if lauf.has("strang") and r.size.x >= KARTE.x * 0.95:
 		_male_strang_band(ci, r, lauf)
 	if hover:
@@ -661,7 +723,19 @@ func _male_karte(ci: Control, i: int) -> void:
 	Stil.titel(ci, Vector2(p.position.x + 2, y), tr(str(a["name"])), Stil.NORMAL, TINTE)
 	Stil.absatz(ci, Vector2(p.position.x + 2, y + 8), Auftraege.text(lauf), p.size.x - 4, Stil.KLEIN, Color("333e48"))
 	_male_lohn(ci, p, a, lauf, st)
+	if ri != "" and _zeichen.has("richtung_" + ri):   # Richtung der Akte: Emblem auf dem Reiter oben links
+		Stil.bild(ci, _zeichen["richtung_" + ri], r.position + Vector2(21, 8), 4)
+	if lauf.has("risiko"):   # Wahnsinn mit Risiko: roter Stempel, Lohn erst nach der nächsten Runde
+		_abdruck(ci, "risiko", Vector2(p.end.x - 30, p.end.y - 42), -0.12, 1.0, Color("c8322e"), 1.0,
+			tr("Risiko: %s") % tr(str(Auftraege.RISIKO_NAMEN.get(str(lauf["risiko"]), ""))))
+	if paul.nehmen_grund(i) != "":   # Kleinunternehmer: diese Akte geht gerade nicht
+		ci.draw_rect(r, Color(0.05, 0.03, 0.1, 0.55))
 	_knoepfe.append([r, func() -> void: _nehmen(i, r, st)])
+	if int(paul.perks.get("steuertrick", 0)) >= 2 and _zu_t < 0.0:   # Durchblick II: festhalten
+		var fest := paul.fest_id == str(lauf["id"])
+		var id := str(lauf["id"])
+		_knopf_passend(ci, Rect2(Vector2(r.position.x + 14, r.end.y - 10), Vector2(r.size.x - 28, 12)), tr("Festgehalten") if fest else tr("Festhalten"),
+			func() -> void: paul.fest_id = "" if fest else id, PERK_GOLD if fest else Stil.HOLO_TEXT)
 
 
 ## Lohn-Abschnitt unten auf der Akte (hinter einer Abrisslinie): Münzstapel und Betrag groß, je Marke eine Briefmarke,
@@ -735,6 +809,10 @@ func _briefmarke(ci: Control, m: Vector2, g: float = 1.0) -> void:
 ## Klick auf eine Akte: erst knallt ANGENOMMEN darauf, kurz danach (_annehmen) fliegt sie weg.
 func _nehmen(i: int, r: Rect2, st: int) -> void:
 	if _zu_t >= 0.0 or not _stufe_an.is_empty():
+		return
+	var grund := paul.nehmen_grund(i)
+	if grund != "":
+		paul.spiel.melde(grund, 3.0)
 		return
 	_stufe_an.append([r, 0.45, i, st, false])
 	_ruck = 0.3
@@ -1024,86 +1102,245 @@ func _leiste_eingabe(event: InputEvent) -> void:
 
 
 ## Bau-Tafel: klein und neben dem Bau verankert (rechts davon, sonst links), damit das Feld sichtbar bleibt.
-func _bau_rect() -> Rect2:
-	var groesse := Vector2(212, 150 if bau_art == "kapsel" else 128)
+## Bau-Tafel in festen Zonen von oben nach unten: Kopf (Bild, Name, Stufe) · Wirkung (ein Satz) · Stand (Info-Zeilen)
+## · Aktionen (höchstens zwei Knöpfe in einer Reihe) · Ergebnis (beim Kapselautomaten eine Karte) · Fuß (Ausbau, Abriss).
+## Jede Zone hat ihre eigene Höhe, nichts liegt übereinander; lange Zeilen werden kleiner statt breiter.
+const BAU_BREITE := 236.0
+const BAU_KOPF := 38.0
+const BAU_ZEILE := 10.0
+const BAU_KNOPF := 20.0
+const BAU_ERGEBNIS := 26.0
+const BAU_FUSS := 22.0
+const KAPSEL_KARTE := 60.0
+const SELTEN_FARBEN := [Color("8a949f"), Color("70d0da"), PERK_GOLD]
+
+
+func _bau_inhalt() -> Dictionary:
+	var bs := paul.bau_stufe(bau_art)
+	var info: Array = []
+	var knoepfe: Array = []
+	match bau_art:
+		"kapsel":
+			var preis := paul.kapsel_preis()
+			knoepfe.append([tr("Ziehen") + ("  (%s)" % tr("gratis") if preis == 0 else "  (%d)" % preis), _kapsel_ziehen, Stil.GOLD])
+			if paul.glitzer_frei > 0:
+				knoepfe.append([tr("Glitzer streuen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD])
+		"agentur":
+			var w: Array = Werte.PAUL_AGENTUR[bs - 1]
+			info.append([tr("Je Bauphase %d Ortsauftrag, Kreis %s Felder.") % [int(w[0]), Sprache.komma(String.num(float(w[1]), 1))] if int(w[0]) == 1 \
+				else tr("Je Bauphase %d Ortsaufträge, Kreis %s Felder.") % [int(w[0]), Sprache.komma(String.num(float(w[1]), 1))], Stil.GOLD])
+			var laufend := ((paul.spiel.auftrag as Dictionary).get("liste", []) as Array).filter(func(l: Dictionary) -> bool: return l.has("agentur"))
+			for l: Dictionary in laufend:
+				info.append([Auftraege.text(l), Stil.HOLO_TEXT])
+			if laufend.is_empty():
+				info.append([tr("Der nächste Ortsauftrag kommt mit der nächsten Bauphase."), Stil.TEXT_BLASS])
+		"boerse":
+			info.append([tr("Depots %d von %d · ein Anteil %d Gold") % [paul.depots.size(), paul.depots_max(), Werte.PAUL_BOERSE_ANTEIL], Stil.GOLD])
+			for i in paul.depots.size():
+				var d: Dictionary = paul.depots[i]
+				info.append([tr("%s: Kurs %s, Wert %d") % [paul.depot_name(d["z"]), Sprache.komma(String.num(float(d["kurs"]), 2)), PaulModus.depot_wert(d)], Stil.HOLO_TEXT])
+			if paul.depots.size() < paul.depots_max():
+				knoepfe.append([tr("Anteil kaufen (%d)") % Werte.PAUL_BOERSE_ANTEIL, func() -> void: _bau_text = paul.aktie_kaufen(), Stil.GOLD])
+			if not paul.depots.is_empty():
+				knoepfe.append([tr("Ältesten verkaufen (+%d)") % PaulModus.depot_wert(paul.depots[0]), func() -> void: _bau_text = paul.aktie_verkaufen(0), Stil.LEUCHT])
+		"inkasso", "maut":
+			var zeilen := paul.wirkung_zeilen(bau_z)
+			for i in range(1, mini(3, zeilen.size())):
+				info.append([str(zeilen[i]), Stil.GOLD if i == 1 else Stil.HOLO_TEXT])
+	return {"info": info, "knoepfe": knoepfe}
+
+
+func _kapsel_ziehen() -> void:
+	_bau_text = paul.kapsel_ziehen()
+	_kapsel_t = 0.0
+	_kapsel_offen = false
+	Ton.spiele(paul.spiel, "paul_kapsel", -2.0, 0.0, "tc-grenade")
+
+
+func _bau_wirkung() -> String:
+	return PaulLeiste.erster_satz(tr(str(Werte.PAUL_LADEN[bau_art]["text"])))
+
+
+## Höhe der Zonen: [Kopf, Wirkung, Stand, Aktionen, Ergebnis, Fuß].
+func _bau_zonen(inhalt: Dictionary) -> Array:
+	var wirkung := minf(Stil.absatz_groesse(_bau_wirkung(), BAU_BREITE - 16.0, Stil.KLEIN).y, 3.0 * BAU_ZEILE) + 4.0
+	var ergebnis := 0.0
+	if bau_art == "kapsel":
+		ergebnis = KAPSEL_KARTE + 4.0
+	elif not (inhalt["knoepfe"] as Array).is_empty():
+		ergebnis = BAU_ERGEBNIS
+	return [BAU_KOPF, wirkung, (inhalt["info"] as Array).size() * BAU_ZEILE + (2.0 if not (inhalt["info"] as Array).is_empty() else 0.0),
+		BAU_KNOPF if not (inhalt["knoepfe"] as Array).is_empty() else 0.0, ergebnis, BAU_FUSS]
+
+
+func _bau_rect(inhalt: Dictionary = {}) -> Rect2:
+	if inhalt.is_empty():
+		inhalt = _bau_inhalt()
+	var hoehe := 0.0
+	for h: float in _bau_zonen(inhalt):
+		hoehe += h
+	var groesse := Vector2(BAU_BREITE, hoehe + 4.0)
 	if paul.spiel == null or not paul.bauten.has(bau_z):
 		return Rect2(Vector2(320, 180) - groesse / 2.0, groesse)
 	var a: Vector2 = _flaeche.get_global_transform().affine_inverse() * paul.spiel.welt_zu_bild(paul.bild_ort(bau_z))
 	var x := a.x + 26.0
 	if x + groesse.x > 636.0:
 		x = a.x - 26.0 - groesse.x
-	return Rect2(Vector2(clampf(x, 4.0, 636.0 - groesse.x), clampf(a.y - groesse.y * 0.5, 4.0, 300.0 - groesse.y)), groesse)
+	return Rect2(Vector2(clampf(x, 4.0, 636.0 - groesse.x), clampf(a.y - groesse.y * 0.5, 4.0, maxf(4.0, 300.0 - groesse.y))), groesse)
 
 
 func _male_bau(ci: Control) -> void:
-	var w: Dictionary = Werte.PAUL_LADEN[bau_art]
+	var inhalt := _bau_inhalt()
+	var zonen := _bau_zonen(inhalt)
+	var r := _bau_rect(inhalt)
 	var bs := paul.bau_stufe(bau_art)
-	var r := _bau_rect()
 	Stil.holo_tafel(ci, r, minf(1.0, _t * 5.0), _zeit)
-	Stil.bild(ci, paul.bau_bild(bau_art), r.position + Vector2(22, 22), 1)
-	Stil.titel(ci, r.position + Vector2(42, 13), paul.bau_name(bau_art), Stil.NORMAL, PERK_GOLD)
-	Stil.schreibe(ci, r.position + Vector2(42, 23), tr("Stufe %d von 3") % bs, Stil.KLEIN, Color("b08fb0"))
-	var ap := paul.ausbau_preis(bau_art)
-	if ap > 0:   # jeder Bau wird einzeln ausgebaut
-		_knopf(ci, Rect2(Vector2(r.end.x - 92, r.position.y + 17), Vector2(72, 12)), tr("Ausbau (%d)") % ap, func() -> void: _bau_text = paul.ausbauen(bau_art), Stil.GOLD)
-	Stil.absatz(ci, r.position + Vector2(42, 28), PaulLeiste.erster_satz(tr(str(w["text"]))), r.size.x - 50, Stil.KLEIN, Stil.HOLO_TEXT)
-	var y := r.position.y + 52
-	var x := r.position.x + 10
-	var mx := r.get_center().x
-	match bau_art:
-		"kapsel":
-			var preis := paul.kapsel_preis()
-			_knopf(ci, Rect2(Vector2(mx - 50, y), Vector2(100, 17)), tr("Ziehen") + ("  (%s)" % tr("gratis") if preis == 0 else "  (%d)" % preis), func() -> void:
-				_bau_text = paul.kapsel_ziehen()
-				_kapsel_t = 0.0
-				_kapsel_offen = false
-				Ton.spiele(paul.spiel, "paul_kapsel", -2.0, 0.0, "tc-grenade"), Stil.GOLD)
-			if paul.glitzer_frei > 0:
-				_knopf(ci, Rect2(Vector2(mx - 60, y + 20), Vector2(120, 15)), tr("Glitzer-Staub verteilen (%d)") % paul.glitzer_frei, paul.glitzer_verteilen, Stil.GOLD)
-			if _kapsel_t >= 0.0:
-				_male_kapsel(ci, Vector2(mx, y + 46))
-		"kredit":
-			if paul.kredit.is_empty():
-				var kd: Array = Werte.PAUL_KREDIT[bs - 1]
-				var b := paul.kredit_betrag()
-				Stil.absatz(ci, Vector2(x, y), tr("Angebot: %d Gold sofort, %d zurück nach %d Runden.") % [b, roundi(b * float(kd[1]) / 5.0) * 5, Werte.PAUL_KREDIT_RUNDEN], r.size.x - 20, Stil.KLEIN, Stil.GOLD)
-				_knopf(ci, Rect2(Vector2(mx - 50, y + 20), Vector2(100, 17)), tr("Kredit nehmen"), func() -> void: _bau_text = paul.kredit_nehmen(), Stil.GOLD)
-			else:
-				Stil.absatz(ci, Vector2(x, y), tr("Schuld: %d, fällig nach Runde %d – sonst %d Leben weg.") % [int(paul.kredit["schuld"]), int(paul.kredit["faellig"]), Werte.PAUL_KREDIT_STRAFE], r.size.x - 20, Stil.KLEIN, Stil.WARN)
-				_knopf(ci, Rect2(Vector2(mx - 50, y + 20), Vector2(100, 17)), tr("Jetzt tilgen"), func() -> void: _bau_text = paul.kredit_zurueck(), Stil.LEUCHT)
-		"schwein":
-			var hinten := roundi((float(Werte.PAUL_SCHWEIN_ZINS[0]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0)
-			var vorn := roundi((float(Werte.PAUL_SCHWEIN_ZINS[1]) + float(Werte.PAUL_SCHWEIN_STUFE[bs - 1])) * 100.0)
-			Stil.schreibe(ci, Vector2(x, y + 2), tr("Im Schwein: %d  →  nächste Runde: +%d Gold") % [paul.schwein, paul.schwein_naechste()], Stil.NORMAL, Stil.GOLD)
-			var zeile := tr("eingemauert: %d %% (kein Gegner kommt heran)") % hinten if paul.schwein_eingemauert() \
-				else tr("Zins %d–%d %% je Runde, hier %d %%") % [hinten, vorn, roundi(paul.schwein_zins() * 100.0)]
-			Stil.absatz(ci, Vector2(x, y + 9), zeile, r.size.x - 20, Stil.KLEIN, Stil.WARN if paul.schwein_eingemauert() else Stil.HOLO_TEXT)
-			_knopf(ci, Rect2(Vector2(x, y + 24), Vector2(93, 16)), tr("Viertel einzahlen"), func() -> void: _bau_text = paul.schwein_einzahlen(), Stil.GOLD)
-			_knopf(ci, Rect2(Vector2(r.end.x - 103, y + 24), Vector2(93, 16)), tr("Alles abheben"), func() -> void: _bau_text = paul.schwein_abheben(), Stil.LEUCHT)
-	if bau_art == "kapsel" and _kapsel_t >= 0.0:   # Ergebnis groß, erst wenn die Kapsel offen ist
-		if _kapsel_t > 0.8 and _bau_text != "":
-			Stil.absatz_passend(ci, Vector2(x, r.end.y - 36), _bau_text, r.size.x - 20, 26.0, Stil.NORMAL, Color.WHITE)
-	elif _bau_text != "":
-		Stil.absatz(ci, Vector2(x, r.end.y - 34), _bau_text, r.size.x - 20, Stil.KLEIN, Color.WHITE)
-	Stil.schreibe(ci, Vector2(x, r.end.y - 8), tr("Rechtsklick auf den Bau: abreißen (halber Preis)."), Stil.KLEIN, Stil.TEXT_BLASS)
+	var x := r.position.x + 8.0
+	var w := r.size.x - 16.0
+	var y := r.position.y + 2.0
+	# Kopf: Bild im eigenen Feld, Name, Stufe als drei Rauten und Text, Schließen
+	var bild_r := Rect2(Vector2(x - 2.0, y + 2.0), Vector2(34, 34))
+	Stil.holo_feld(ci, bild_r, false)
+	Stil.bild(ci, paul.bau_bild(bau_art), bild_r.get_center(), 1)
+	var tx := bild_r.end.x + 6.0
+	var name_ := paul.bau_name(bau_art)
+	var nw := r.end.x - 22.0 - tx
+	Stil.titel(ci, Vector2(tx, y + 12.0), name_, Stil.NORMAL if Stil.titel_breite(name_, Stil.NORMAL) <= nw else Stil.KLEIN, PERK_GOLD)
+	for i in 3:
+		var m := Vector2(tx + 4.0 + i * 9.0, y + 26.0)
+		var raute := PackedVector2Array([m + Vector2(0, -3.5), m + Vector2(3.5, 0), m + Vector2(0, 3.5), m + Vector2(-3.5, 0)])
+		ci.draw_colored_polygon(raute, PERK_GOLD if i < bs else Color(1, 1, 1, 0.12))
+	Stil.schreibe_passend(ci, Vector2(tx + 30.0, y + 26.0), tr("Stufe %d von 3") % bs, r.end.x - 8.0 - tx - 30.0, Stil.KLEIN, Color("b08fb0"), Stil.KLEIN - 2)
 	_knopf(ci, Rect2(Vector2(r.end.x - 16, r.position.y + 4), Vector2(12, 12)), "×", zu, Stil.TEXT_BLASS)
+	y += float(zonen[0])
+	ci.draw_line(Vector2(x, y - 2.0), Vector2(r.end.x - 8.0, y - 2.0), Color(Stil.HOLO_HELL, 0.35), 1.0)
+	# Wirkung: ein Satz
+	Stil.absatz_passend(ci, Vector2(x, y), _bau_wirkung(), w, float(zonen[1]) - 4.0, Stil.KLEIN, Stil.HOLO_TEXT, Stil.KLEIN - 2)
+	y += float(zonen[1])
+	# Stand
+	for zeile: Array in inhalt["info"]:
+		Stil.schreibe_passend(ci, Vector2(x, y + BAU_ZEILE * 0.5), str(zeile[0]), w, Stil.KLEIN, zeile[1], Stil.KLEIN - 2)
+		y += BAU_ZEILE
+	y += float(zonen[2]) - (inhalt["info"] as Array).size() * BAU_ZEILE
+	# Aktionen
+	var kn: Array = inhalt["knoepfe"]
+	for i in kn.size():
+		var kw := (w - 6.0 * (kn.size() - 1)) / kn.size()
+		_knopf_passend(ci, Rect2(Vector2(x + i * (kw + 6.0), y + 1.0), Vector2(kw, BAU_KNOPF - 4.0)), str(kn[i][0]), kn[i][1], kn[i][2])
+	y += float(zonen[3])
+	# Ergebnis
+	if bau_art == "kapsel":
+		_male_kapsel_karte(ci, Rect2(Vector2(x, y), Vector2(w, KAPSEL_KARTE)))
+	elif float(zonen[4]) > 0.0 and _bau_text != "":
+		Stil.absatz_passend(ci, Vector2(x, y + 1.0), _bau_text, w, float(zonen[4]) - 4.0, Stil.KLEIN, Color.WHITE, Stil.KLEIN - 2)
+	y += float(zonen[4])
+	# Fuß: Ausbau getrennt links, Abriss-Hinweis rechts
+	ci.draw_line(Vector2(x, y), Vector2(r.end.x - 8.0, y), Color(Stil.HOLO_HELL, 0.2), 1.0)
+	var ap := paul.ausbau_preis(bau_art)
+	var rest := w
+	if ap > 0 and paul.spiel.phase == PaulModus.BAU:
+		_knopf_passend(ci, Rect2(Vector2(x, y + 4.0), Vector2(92, 14)), tr("Ausbau (%d)") % ap, func() -> void: _bau_text = paul.ausbauen(bau_art), Stil.GOLD)
+		rest = w - 98.0
+	elif bs >= 3:
+		Stil.schreibe(ci, Vector2(x, y + 11.0), tr("Höchste Stufe"), Stil.KLEIN, PERK_GOLD)
+		rest = w - Stil.breite(tr("Höchste Stufe"), Stil.KLEIN) - 8.0
+	if paul.spiel.phase == PaulModus.BAU:
+		var hinweis := tr("Rechtsklick: abreißen (+%d)") % (paul.bezahlt(bau_art) / 2)
+		var p := Stil.passend(hinweis, rest, Stil.KLEIN, Stil.KLEIN - 2)
+		Stil.schreibe(ci, Vector2(r.end.x - 8.0 - Stil.breite(str(p[1]), int(p[0])), y + 11.0), str(p[1]), int(p[0]), Stil.TEXT_BLASS)
 
 
-## Gezogene Kapsel: fällt aus dem Automaten, springt zweimal auf, platzt in zwei Hälften auf, und die Seltenheit
-## steht groß mit Strahlen da (das Ergebnis selbst steht darunter in _bau_text).
+## Knopf, dessen Aufschrift bei Bedarf kleiner wird (DE/EN verschieden lang).
+func _knopf_passend(ci: Control, r: Rect2, text: String, aktion: Callable, farbe: Color) -> void:
+	var ueber := r.has_point(_flaeche.get_local_mouse_position())
+	Stil.holo_feld(ci, r, ueber, Color("8a5cff"), farbe)
+	var p := Stil.passend(text, r.size.x - 6.0, Stil.KLEIN, Stil.KLEIN - 2)
+	Stil.schreibe_mittig(ci, r.get_center(), str(p[1]), int(p[0]), Color.WHITE if ueber else farbe)
+	_knoepfe.append([r, aktion])
+
+
+## Ergebnis des Kapselautomaten: vor dem ersten Zug ein leerer Rahmen, dann fällt die Kapsel hinein, springt, platzt auf,
+## und die Karte steht da – Symbol im Rahmen der Seltenheitsfarbe, Seltenheit, was es ist und was es tut (ein Satz).
+func _male_kapsel_karte(ci: Control, r: Rect2) -> void:
+	var feld := Rect2(r.position + Vector2(2, 6), Vector2(48, 48))
+	if _kapsel_t < 0.0 or paul.kapsel_karte.is_empty():
+		Stil.holo_feld(ci, feld, false)
+		Stil.schreibe_mittig(ci, feld.get_center(), "?", Stil.GROSS, Color(Stil.HOLO_TEXT, 0.4))
+		Stil.absatz_passend(ci, Vector2(feld.end.x + 8.0, r.position.y + 12.0), tr("Zieh eine Kapsel: gewöhnlich, selten oder sehr selten – nie eine Niete."), r.end.x - feld.end.x - 8.0, 40.0, Stil.KLEIN, Stil.TEXT_BLASS, Stil.KLEIN - 2)
+		return
+	var farbe: Color = SELTEN_FARBEN[paul.kapsel_letzte]
+	var m := feld.get_center()
+	if _kapsel_t < 0.72:
+		Stil.holo_feld(ci, feld, false)
+		_male_kapsel(ci, m)
+		return
+	var u := _kapsel_t - 0.72
+	var gr := clampf(u / 0.25, 0.0, 1.0)
+	_male_kapsel(ci, m)   # Hälften und Strahlen
+	ci.draw_rect(feld.grow(1.0), Color(farbe, 0.25 * gr))
+	ci.draw_rect(feld, Color(0.05, 0.03, 0.1, 0.85))
+	ci.draw_rect(feld, farbe, false, 2.0)
+	if paul.kapsel_letzte == 2:
+		ci.draw_rect(feld.grow(3.0), Color(farbe, 0.4 + 0.3 * sin(_zeit * 5.0)), false, 1.0)
+	var sk := lerpf(1.8, 1.0, gr)
+	Stil.ebene = Transform2D(0.0, Vector2(sk, sk), 0.0, m)
+	ci.draw_set_transform_matrix(Stil.ebene)
+	_kapsel_symbol(ci, str(paul.kapsel_karte.get("art", "")), farbe)
+	Stil.ebene = Transform2D.IDENTITY
+	ci.draw_set_transform_matrix(Stil.ebene)
+	var tx := feld.end.x + 8.0
+	var tw := r.end.x - tx
+	var a := clampf((u - 0.1) / 0.2, 0.0, 1.0)
+	var selten: String = [tr("GEWÖHNLICH"), tr("SELTEN"), tr("SEHR SELTEN")][paul.kapsel_letzte]
+	Stil.schreibe(ci, Vector2(tx, r.position.y + 8.0), selten, Stil.KLEIN, Color(farbe.lightened(0.2), a))
+	var titel := str(paul.kapsel_karte.get("titel", ""))
+	var tp := Stil.passend(titel, tw, Stil.GROSS, Stil.NORMAL)
+	Stil.titel(ci, Vector2(tx, r.position.y + 20.0), str(tp[1]), int(tp[0]), Color(Color.WHITE, a))
+	Stil.absatz_passend(ci, Vector2(tx, r.position.y + 29.0), str(paul.kapsel_karte.get("satz", "")), tw, 30.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, a), Stil.KLEIN - 2)
+
+
+## Symbol des Kapselinhalts um (0, 0), etwa 28 Raster groß.
+func _kapsel_symbol(ci: Control, art: String, farbe: Color) -> void:
+	var bild := {"waelle": "sach_waelle", "stellung": "sach_stellungen", "leben": "sach_leben", "marke": "marke", "marken2": "marke"}
+	if bild.has(art) and _zeichen.has(bild[art]):
+		Stil.bild(ci, _zeichen[bild[art]], Vector2.ZERO if art != "marken2" else Vector2(-4, -3), 2)
+		if art == "marken2":
+			Stil.bild(ci, _zeichen["marke"], Vector2(5, 4), 2)
+		return
+	match art:
+		"kleingeld", "goldrausch":
+			for i in (3 if art == "kleingeld" else 5):
+				_muenze(ci, Vector2(-7 + i * 3.5, 6 - i * 3.0))
+		"turbo":
+			Stil.symbol(ci, "turm", Vector2.ZERO, 2.0, Color("ff8a5a"))
+		"konfetti":
+			for i in 14:
+				var p := Vector2(cos(i * 2.4) * (4.0 + i), sin(i * 2.4) * (4.0 + i) * 0.8)
+				ci.draw_rect(Rect2(p, Vector2(2.5, 2.5)), [Color("ff5a9e"), Color("7fe0ff"), Color("ffd34d"), Color("9be37b")][i % 4])
+		"glitzer", "glitzer3":
+			for i in (1 if art == "glitzer" else 3):
+				var m: Vector2 = [Vector2.ZERO, Vector2(-8, 6), Vector2(8, -6)][i]
+				var g := 9.0 if i == 0 else 5.0
+				ci.draw_line(m + Vector2(-g, 0), m + Vector2(g, 0), farbe, 2.0)
+				ci.draw_line(m + Vector2(0, -g), m + Vector2(0, g), farbe, 2.0)
+				ci.draw_rect(Rect2(m - Vector2(1.5, 1.5), Vector2(3, 3)), Color.WHITE)
+
+
+## Gezogene Kapsel um `m`: fällt in das Feld, springt zweimal, platzt in zwei Hälften auf, Strahlen in der Farbe der
+## Seltenheit (die Karte selbst malt _male_kapsel_karte).
 func _male_kapsel(ci: Control, m: Vector2) -> void:
 	var t := _kapsel_t
-	var farbe: Color = [Color("8a949f"), Color("70d0da"), PERK_GOLD][paul.kapsel_letzte]
+	var farbe: Color = SELTEN_FARBEN[paul.kapsel_letzte]
 	const FALL := 0.32
 	const AUF := 0.72
 	if t < AUF:
 		var p := m
 		if t < FALL:   # fällt
 			var k := t / FALL
-			p.y = m.y - 46.0 * (1.0 - k * k)
+			p.y = m.y - 30.0 * (1.0 - k * k)
 		else:   # zwei Sprünge, dann Wackeln
 			var u := t - FALL
-			p.y = m.y - absf(sin(u * 11.0)) * 10.0 * exp(-u * 6.0)
+			p.y = m.y - absf(sin(u * 11.0)) * 8.0 * exp(-u * 6.0)
 			p.x += sin(u * 40.0) * 1.5 * clampf((u - 0.2) * 5.0, 0.0, 1.0)
 		ci.draw_circle(m + Vector2(0, 9), 7.0, Color(0, 0, 0, 0.3))
 		ci.draw_circle(p, 9.0, Color("150520"))
@@ -1127,15 +1364,7 @@ func _male_kapsel(ci: Control, m: Vector2) -> void:
 	var gr := clampf(u / 0.18, 0.0, 1.0)
 	for i in 8 + 4 * paul.kapsel_letzte:   # Strahlen
 		var w := _zeit * 1.5 + i * TAU / (8 + 4 * paul.kapsel_letzte)
-		ci.draw_line(m + Vector2.from_angle(w) * 8.0, m + Vector2.from_angle(w) * (18.0 + 8.0 * gr), Color(farbe, 0.35 * gr), 2.0)
-	var text: String = [tr("GEWÖHNLICH"), tr("SELTEN"), tr("SEHR SELTEN")][paul.kapsel_letzte]
-	var sk := lerpf(2.0, 1.0, gr)
-	Stil.ebene = Transform2D(0.0, Vector2(sk, sk), 0.0, m)
-	ci.draw_set_transform_matrix(Stil.ebene)
-	Stil.titel(ci, Vector2(-Stil.titel_breite(text, Stil.GROSS) / 2.0 + 1.0, 1.0), text, Stil.GROSS, Color(0, 0, 0, 0.6 * gr))
-	Stil.titel(ci, Vector2(-Stil.titel_breite(text, Stil.GROSS) / 2.0, 0.0), text, Stil.GROSS, Color(farbe.lightened(0.2), gr))
-	Stil.ebene = Transform2D.IDENTITY
-	ci.draw_set_transform_matrix(Stil.ebene)
+		ci.draw_line(m + Vector2.from_angle(w) * 26.0, m + Vector2.from_angle(w) * (30.0 + 8.0 * gr), Color(farbe, 0.35 * gr), 2.0)
 
 
 func _halbkreis(m: Vector2, r: float, von: float, bis: float) -> PackedVector2Array:

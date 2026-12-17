@@ -737,7 +737,7 @@ func _zl_weiter(dt: float) -> void:
 	_klinge_auf = move_toward(_klinge_auf, 1.0 if _klinge_aktiv() else 0.0, dt * (3.5 if _klinge_aktiv() else 5.0))
 	if _klinge_schlag_t >= 0.0:
 		_klinge_schlag_t += dt
-		if _klinge_schlag_t > KLINGE_SCHLAG_SEK:
+		if _klinge_schlag_t > KLINGE_SCHLAG_SEK + BrakkWaffenbild.KLINGE_NACH_SEK:   # mit Nachschwung
 			_klinge_schlag_t = -1.0
 	if ego.saeule._zeitlupe <= 0.0:
 		return
@@ -860,7 +860,7 @@ func _klinge_schlag() -> void:
 	_klinge_schlag_t = 0.0
 	_klinge_seite = -_klinge_seite
 	if ego.schulter_an():
-		ego.schulter.aktion("klinge", 0.35)
+		ego.schulter.aktion("klinge", 0.45)   # Ausholen, Schwung, Nachschwung (9 Bilder)
 	var ziele := _klinge_ziele()
 	BrakkHandbild.klang(ego.spiel, "klinge", "tc-arc", -4.0)   # eigener Klang, sonst wie bisher
 	ego._kick += 0.02
@@ -918,7 +918,7 @@ func _klinge_bild(g: Vector2, wpx: float) -> void:
 	if _klinge_schlag_t >= 0.0:
 		for s in 5:
 			var ws := winkel - float(_klinge_seite) * 0.12 * float(s + 1)
-			var a := 0.22 * (1.0 - float(s) / 5.0) * (1.0 - _klinge_schlag_t / KLINGE_SCHLAG_SEK)
+			var a := 0.22 * (1.0 - float(s) / 5.0) * maxf(0.0, 1.0 - _klinge_schlag_t / KLINGE_SCHLAG_SEK)
 			for i in KLINGE_PLATTEN:
 				var t := float(i + 1) / float(KLINGE_PLATTEN)
 				var m := hand + Vector2(cos(ws), sin(ws)) * laenge * t

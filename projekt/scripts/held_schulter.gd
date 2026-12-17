@@ -282,6 +282,22 @@ static func _pfad(held: String, name: String) -> String:
 	return str(b["ordner"]) + str(b["praefix"]) + name + ".png"
 
 
+## Alle Streifen eines Helden, die _aufbauen lädt (VorwaermenHelden lädt sie vorab).
+static func streifen_pfade(held: String) -> Array[String]:
+	var aus: Array[String] = []
+	if not Werte.SCHULTER_BILDER.has(held):
+		return aus
+	var namen: Array[String] = ["stehen_n", "laufen_n", "laufen_ne", "laufen_nw"]
+	for a: String in AKTIONEN:
+		for r: String in ["_n", "_ne", "_nw"]:
+			namen.append(a + r)
+	for n: String in namen:
+		var p := _pfad(held, n)
+		if ResourceLoader.exists(p):
+			aus.append(p)
+	return aus
+
+
 func _aufbauen() -> void:
 	_held = ego.anfuehrer()
 	_groesse = float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("groesse", GROESSE))

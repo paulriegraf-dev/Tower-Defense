@@ -6,7 +6,7 @@ extends SceneTree
 ## Mit „p5“: Zielmodus [R] (Fläche, Geschoss, Ego), Leiste mit Symbolen, großer Zaubername mit Symbol, Übersicht [I]
 ## → Paul und das Übungsgelände mit vier Held-Knöpfen (Kapitel „Zaubern“).
 ## Mit „p6“: Spielautomat über Paul (dreht, Spannung, Jackpot, Kleiner Gewinn, Niete, QVX, Ego-Sicht).
-## Mit „p3“: je ein Bild der zehn Zauber, dazu Einsatz verfehlt/gewonnen, Ringregen und der Kontakt-Hinweis.
+## Mit „p3“: je ein Bild der zehn Zauber (mit Pfändung), Ringregen und der Kontakt-Hinweis.
 ## Mit „p2“: Silhouette (Relais-Hinweis, Relais, Echo, Band), Mischzauber und Multicast an der Silhouette.
 ## Paul startet von hinten; nacheinander: Blickrichtungen, Laufen, Münzwurf (Wurfbild mit Münze im Flug),
 ## Zauber (Koffer oben, Walzen drehen), Jackpot (Walzen stehen, Goldregen), Bannkreis, Blink mit Silhouette, Ego-Sicht.
@@ -18,7 +18,6 @@ var t := -1.0
 var n := 0
 var slot := -1
 var gegner_da := false
-var nach_slot := -1               # P3: Nacharbeit im Slot (Einsatz abkürzen) schon erledigt
 const SLOT := 2.0
 ## [Name, Gier, Nick, Third-Person, Seite (-1/0/1 laufen), Aktion, Foto nach … s]
 var plan := [
@@ -53,9 +52,7 @@ const PLAN_P3 := [
 	["p3_schmiergeld", PI / 2.0, -0.3, true, 0, "z_QQV", 1.3],
 	["p3_inflation", PI / 2.0, -0.08, true, 0, "z_QXX", 0.66],
 	["p3_zaubertrick", PI / 2.0, -0.2, true, 0, "zaubertrick", 0.8],
-	["p3_einsatz", PI / 2.0, -0.3, true, 0, "einsatz", 1.2],
-	["p3_einsatz_verfehlt", PI / 2.0, -0.3, true, 0, "einsatz_verfehlt", 1.15],
-	["p3_einsatz_gewonnen", PI / 2.0, -0.3, true, 0, "einsatz_gewonnen", 1.1],
+	["p3_pfaendung", PI / 2.0, -0.3, true, 0, "pfaendung", 1.2],
 	["p3_spiegel", PI / 2.0, -0.2, true, 0, "spiegel", 1.0],
 	["p3_jackpot_minis", PI / 2.0, -0.3, true, 0, "qvx", 1.45],
 	["p3_ringregen", PI / 2.0, -0.3, true, 0, "ringregen", 1.9],
@@ -169,13 +166,6 @@ func _process(dt: float) -> bool:
 	if i != slot and (not spaet or im_slot >= 0.4):
 		slot = i
 		_aktion(ego, kit, str(p[5]))
-	if i != nach_slot and im_slot >= 0.9 and str(p[5]) in ["einsatz_verfehlt", "einsatz_gewonnen"]:
-		nach_slot = i
-		for e: Dictionary in kit.zauber.misch.einsaetze:   # die Wette sofort entscheiden
-			if str(p[5]) == "einsatz_gewonnen":
-				e["kills"] = int(Werte.PAUL_EGO["einsatz"]["kills"])
-			else:
-				e["rest"] = 0.01
 	if ego.schulter_an():
 		var s := int(p[4])
 		ego._geht = s != 0
@@ -223,6 +213,15 @@ func _zaubere(kit: EgoPaul, slots: Array[String], saat := 3) -> void:
 
 ## Früher: QVX-Startwert für die Walzen. Die Walzen hängen nicht mehr vom Zufall ab – bleibt für die alten Pläne.
 func _qvx_saat(_kit: EgoPaul, _drei: bool) -> int:
+	return 1
+
+
+## Startwert, bei dem die Zufallswalzen für die reine Kombination `k` genau `treffer` Treffer zeigen.
+func _walzen_saat(kit: EgoPaul, k: String, treffer: int) -> int:
+	for saat in range(1, 5000):
+		kit.zauber.rng.seed = saat
+		if kit.zauber.rolle_walzen(k[0], kit.zauber.jackpot_chance(3, k)).count(k[0]) == treffer:
+			return saat
 	return 1
 
 
@@ -295,7 +294,7 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 		"zauber_ego":
 			kit.zauber.beenden()
 			_zaubere(kit, ["Q", "Q", "X"])
-		"einsatz", "einsatz_verfehlt", "einsatz_gewonnen":
+		"pfaendung":
 			kit.zauber.beenden()
 			_ohne_silhouette(kit)
 			_zaubere(kit, ["Q", "V", "V"])
@@ -358,17 +357,17 @@ func _aktion(ego: EgoModus, kit: EgoPaul, was: String) -> void:
 		"jackpot":
 			kit.zauber.beenden()
 			kit.jetons = 12
-			kit.zauber.rng.seed = 1
+			kit.zauber.rng.seed = _walzen_saat(kit, "QQQ", 3)
 			kit.zauber.slots = ["Q", "Q", "Q"]
 			kit.zauber.zaubern()
 		"niete":
 			kit.zauber.beenden()
-			kit.zauber.rng.seed = 1
+			kit.zauber.rng.seed = _walzen_saat(kit, "XXX", 0)
 			kit.zauber.slots = ["X", "X", "X"]
 			kit.zauber.zaubern()
 		"klein":
 			kit.zauber.beenden()
-			kit.zauber.rng.seed = 1
+			kit.zauber.rng.seed = _walzen_saat(kit, "QQQ", 2)
 			kit.zauber.slots = ["Q", "Q", "Q"]
 			kit.zauber.zaubern()
 		"bannkreis":

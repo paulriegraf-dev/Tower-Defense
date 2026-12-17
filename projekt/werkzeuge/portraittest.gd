@@ -40,13 +40,13 @@ func _los() -> void:
 	Profil.setze_einstellung("pe_verteidigung", true)
 	var main: GDScript = load("res://scripts/main.gd")
 	main.ohne_spuren = true
-	pruefe(Werte.PORTRAITS.size() == 4 and Werte.PORTRAITS.all(func(p: String) -> bool: return load(p) is Texture2D and (load(p) as Texture2D).get_size() == Vector2(32, 32)), "vier Portraits 32×32")
+	pruefe(Werte.PORTRAITS.size() == 16 and Werte.PORTRAITS.all(func(p: String) -> bool: return load(p) is Texture2D and (load(p) as Texture2D).get_size() == Vector2(32, 32)), "16 Portraits 32×32")
 	Profil.setze_einstellung("portrait", 0)
 	pruefe(Profil.portrait() == 0, "Standard Portrait 0")
 	Profil.setze_portrait(Profil.portrait() - 1)
-	pruefe(Profil.portrait() == 3, "Auswahl läuft im Kreis")
+	pruefe(Profil.portrait() == Werte.PORTRAITS.size() - 1, "Auswahl läuft im Kreis")
 	var partie := {"runden": [{"runde": 1, "aktionen": [], "ergebnis": {"ausgang": "geschafft", "leben": 15, "leben_verloren": 0, "checkpoints_verloren": 0, "sekunden": 1, "waelle": 0}}]}
-	pruefe(int(Phantom.aus_partie(partie).get("portrait", -1)) == 3, "Verteidigungs-Phantom nimmt das Portrait mit")
+	pruefe(int(Phantom.aus_partie(partie).get("portrait", -1)) == Werte.PORTRAITS.size() - 1, "Verteidigungs-Phantom nimmt das Portrait mit")
 	# Verteidiger, altes Phantom ohne Portrait
 	await _neues_spiel()
 	spiel.phantom_partie.starte_verteidigung(_angriff(1, null))

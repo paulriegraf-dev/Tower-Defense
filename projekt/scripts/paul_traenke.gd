@@ -4,7 +4,7 @@ extends RefCounted
 ## der Bauphase, läuft er die ganze nächste Welle; endet die Welle, ist er weg. Derselbe Trank noch einmal: die höhere
 ## Stufe gilt, die Dauer beginnt neu. Verschiedene Tränke wirken zugleich, Fallen nimmt keinen.
 ## Die Wirkung fragen EgoPaul, PaulZauber, PaulMisch und PaulVorschau über EgoPaul.trank_faktor(art) ab:
-##   tempo  Wurftempo          weite  Zauberradius und -reichweite    kasino  Walzen des Spielautomaten langsamer
+##   tempo  Wurftempo          weite  Zauberradius und -reichweite    kasino  Jackpot-Chance der Walzen
 ##   kraft  Schaden            sprint Lauftempo                       kuehl   Abklingzeiten (R, Blink, Dash)
 ## Zwei seltene Tränke haben eigene Abläufe hier:
 ##   glueck   Glückstrunk – jeder Zauber wird zeitversetzt an zufälligen Stellen mit Gegnern wiederholt.
@@ -162,7 +162,9 @@ static func wirkung(id: String, st: int) -> String:
 		"weite":
 			return Sprache.t("Zauberradius und Reichweite +%d %%") % roundi(float(d["weite"][st - 1]) * 100.0)
 		"kasino":
-			return Sprache.t("Walzen des Spielautomaten ×%s langsamer") % Sprache.komma(str(float(d["kasino"][st - 1])))
+			if bool(Werte.PAUL_EGO["zauber"].get("walzen_timing", false)):
+				return Sprache.t("Walzen des Spielautomaten ×%s langsamer") % Sprache.komma(str(float(d["kasino"][st - 1])))
+			return Sprache.t("Jackpot-Chance ×%s") % Sprache.komma(str(float(d["kasino"][st - 1])))
 		"kraft":
 			return Sprache.t("Schaden von Münzen und Zaubern +%d %%") % roundi(float(d["kraft"][st - 1]) * 100.0)
 		"sprint":

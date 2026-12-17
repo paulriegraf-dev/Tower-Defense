@@ -70,6 +70,7 @@ func _faecher(o: Dictionary) -> void:
 		var r := r2.rotated(a)
 		kit.muenze_los(von, Vector3(r.x, 0.0, r.y), float(d["schaden"]) * float(o["staerke"]), float(d["weite"]), "muenzfaecher", bool(o["illusion"]))
 	ego.fx._einschlag(von, PaulZauber.GOLD, 1.0)
+	z.fx.spiele("kegel", Vector3(von.x, von.y - 0.55, von.z), float(d["weite"]) / 2.3 * 0.75, Color(1, 1, 1, 0.8), 0.6, r2)
 	ego._kick += 0.03
 	kit.klang("paul_muenzen", "brakk-schuss-a", -3.0)
 
@@ -83,8 +84,11 @@ func _wuerfel(o: Dictionary) -> void:
 	var von: Vector2 = o["von"]
 	var r: Vector2 = o["r"]
 	var bis := kit.boden_bis(von, von + r * float(d["weite"]) * kit.trank_faktor("weite") * Werte.ZELLE)
-	wuerfel.append({"p": von, "r": r, "rest": von.distance_to(bis), "auge": auge, "staerke": float(o["staerke"]),
-		"schon": {}, "illusion": bool(o["illusion"])})
+	var b := {"p": von, "r": r, "rest": von.distance_to(bis), "auge": auge, "staerke": float(o["staerke"]),
+		"schon": {}, "illusion": bool(o["illusion"])}
+	wuerfel.append(b)
+	z.fx.spiele("linie", ego._zu3d(von, 0.08), 1.6, Color(1, 1, 1, 0.9), von.distance_to(bis) / (float(d["tempo"]) * Werte.ZELLE) + 0.15,
+		r, func() -> Vector3: return ego._zu3d(b["p"], 0.08))
 	var a3 := ego._zu3d(von, 0.5)
 	ego.fx.kugel(a3, ego._zu3d(bis, 0.5), WUERFEL, false, Color.WHITE, float(d["tempo"]), 0.25, 2.2)
 	z.texte.append({"p3": ego._zu3d(bis, 1.2), "text": "%d · %s" % [auge, tr(AUGEN[auge])], "farbe": WUERFEL.lightened(0.3), "t": 0.0})
@@ -181,6 +185,8 @@ func _wirbel_weiter(dt: float) -> void:
 				var von: Vector2 = wb["p"]
 				wb["rest"] = von.distance_to(kit.boden_bis(von, von + (wb["r"] as Vector2) * float(d["weite"]) * kit.trank_faktor("weite") * Werte.ZELLE))
 				ego._trauma = minf(1.0, ego._trauma + 0.15)
+				wb["fx"] = z.fx.spiele("wirbel", ego._zu3d(wb["p"], 0.0), 0.75, Color(1, 1, 1, 0.85), 30.0, Vector2.ZERO,
+					func() -> Vector3: return ego._zu3d(wb["p"], 0.0))
 				kit.klang("paul_muenzen", "hit-boom", -10.0)
 		else:
 			var s := minf(float(wb["rest"]), float(d["tempo"]) * Werte.ZELLE * dt)
@@ -193,6 +199,7 @@ func _wirbel_weiter(dt: float) -> void:
 				if is_instance_valid(k):
 					k.queue_free()
 			ego.fx._einschlag(ego._zu3d(wb["p"], 0.5), PaulZauber.GOLD, 1.4)
+			z.fx.stopp(wb.get("fx", {}))
 			continue
 		noch.append(wb)
 	wirbel = noch
@@ -245,6 +252,7 @@ func _schnellfeuer(_o: Dictionary) -> void:
 		var a := TAU * i / 8.0
 		ego.fx.strahl(fuss + Vector3(0, 0.1, 0), fuss + Vector3(cos(a) * 0.5, 0.9, sin(a) * 0.5), PaulZauber.GOLD, 0.04, 0.3)
 	z.texte.append({"p3": fuss + Vector3(0, 1.6, 0), "text": tr("Schnellfeuer!"), "farbe": PaulZauber.GOLD, "t": 0.0})
+	z.fx.spiele("aura", fuss, 1.5, Color(1, 1, 1, 0.45), schnell_rest, Vector2.ZERO, func() -> Vector3: return ego._fuss3d())
 	kit.klang("paul_kasse", "ui-klick", -4.0)
 
 

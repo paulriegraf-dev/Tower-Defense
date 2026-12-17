@@ -26,7 +26,7 @@ const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "La
 	"laser_hand": "Laser", "mp": "Maschinenpistole", "schild": "Schild",   # statt Farblaser, Energiebündel, Doppel-Lasergewehr, Zielerfassung
 	"schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "luftschlag": "Luftschlag",   # statt Sondengewehr
 	"muenze": "Münzwurf", "goldregen": "Goldregen", "gluecksbombe": "Glücksbombe", "bannkreis": "Bannkreis", "dash": "Dash",   # Paul
-	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "einsatz": "Einsatz", "jackpot": "Jackpot",
+	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "pfaendung": "Pfändung", "jackpot": "Jackpot",
 	"muenzfaecher": "Münzfächer", "wuerfelwurf": "Würfelwurf", "geldwirbel": "Geldwirbel",
 	"zahltag": "Zahltag", "kurssturz": "Kurssturz", "sturmlauf": "Sturmlauf",
 	"ladestrahl": "Ladestrahl", "leihschild": "Sondes Schild", "begleiter": "PliPlop-Begleiter"}
@@ -35,12 +35,12 @@ const QUELLEN_JE := {
 	"brakk": ["pistole", "tumble", "lanze", "saeule", "ring", "zeitlupe", "klinge", "absprung", "sonst"],
 	"irrtuermer": ["prellbolzen", "fingerstrahl", "pliplop", "hack", "cockpit", "verbund", "ring", "sonst"],
 	"sonde7": ["mp", "laser_hand", "schild", "schrot", "schildpistole", "schildstoss", "luftschlag", "ring", "sonst"],
-	"paul": ["muenze", "muenzfaecher", "wuerfelwurf", "geldwirbel", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "inflation", "zahltag", "kurssturz", "sturmlauf", "ladestrahl", "leihschild", "begleiter", "erdbeben", "einsatz", "jackpot", "band", "dash", "ring", "sonst"],
+	"paul": ["muenze", "muenzfaecher", "wuerfelwurf", "geldwirbel", "goldregen", "gluecksbombe", "bannkreis", "falschgeld", "inflation", "zahltag", "kurssturz", "sturmlauf", "ladestrahl", "leihschild", "begleiter", "erdbeben", "pfaendung", "jackpot", "band", "dash", "ring", "sonst"],
 }
 ## umbenannte Schlüssel der Sonde 7 (alte Spielstände und Siegberichte): alt -> neu. Beim Laden
 ## zusammengezählt (Schaden je Quelle, je Runde, Zähler). Das Energiebündel gibt es nicht mehr – sein Schaden zählt zur
 ## neuen Hauptwaffe (MP), die Zielerfassung zum Laser, das Doppel-Lasergewehr zum Schild auf derselben Taste.
-const QUELLE_ALT := {"doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit", "sondengewehr": "schildpistole"}   # Sondengewehr → Schild und Pistole   # 7.12. (B3): Aufsatz → Cockpit
+const QUELLE_ALT := {"einsatz": "pfaendung", "doppellaser": "schild", "erfassung": "laser_hand", "buendel": "mp", "aufsatz": "cockpit", "sondengewehr": "schildpistole"}   # Sondengewehr → Schild und Pistole   # 7.12. (B3): Aufsatz → Cockpit
 const ZAEHLER_ALT := {"waffe_doppellaser": "schild", "erfassungen": "laser", "aufsatz": "cockpit"}
 const GEMESSEN_SEK := 5.0             # „Schaden der letzten 5 Sekunden“ im Werte-Fenster
 ## Der erste Schuss nach der Rolle (innerhalb „fenster“ Sekunden) ist verstärkt; tötet er einen großen
@@ -681,7 +681,7 @@ const TITEL_JE := {
 	"paul": [
 		["Illusionist", "illusion_anteil", 0.3, "fast ein Drittel deines Schadens über Silhouetten (Relais, Echo, Band)"],
 		["Hochstapler", "jackpot_je_runde", 1.5, "im Schnitt anderthalb Jackpots je Runde"],
-		["Zocker", "einsatz_quote", 0.6, "drei von fünf Einsätzen gewonnen (ab drei Einsätzen)"],
+		["Zocker", "pfand_je_runde", 3.0, "im Schnitt drei gepfändete Gegner je Runde"],
 		["Taschendieb", "jetons_gesamt", 100.0, "100 Jetons und mehr eingesammelt"],
 		["Münzschnipser", "anteil_muenze", 0.5, "die Hälfte deines Schadens aus Münzwürfen"],
 		["Glückspilz", "jackpot_je_runde", 1.0, "im Schnitt ein Jackpot je Runde"],
@@ -738,13 +738,12 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 	kennzahlen["verbund_je_runde"] = float(int(zaehler.get("verbund", 0))) / float(runden)
 	kennzahlen["luft_anteil"] = float(zaehler.get("luft_sek", 0.0)) / maxf(1.0, float(zaehler.get("kampf_sek", 0.0)))
 	var zauber := 0.0   # Paul: Schaden aus Koffer-Zaubern
-	for q: String in ["goldregen", "gluecksbombe", "falschgeld", "inflation", "erdbeben", "einsatz", "jackpot"]:
+	for q: String in ["goldregen", "gluecksbombe", "falschgeld", "inflation", "erdbeben", "pfaendung", "jackpot"]:
 		zauber += float(schaden_quellen.get(q, 0.0))
 	kennzahlen["zauber_anteil"] = zauber / eigen
 	kennzahlen["jackpot_je_runde"] = float(int(zaehler.get("jackpots", 0))) / float(runden)
 	kennzahlen["illusion_anteil"] = float(int(zaehler.get("illusion_schaden", 0))) / eigen
-	var wetten := int(zaehler.get("einsaetze_gewonnen", 0)) + int(zaehler.get("einsaetze_verloren", 0))
-	kennzahlen["einsatz_quote"] = float(int(zaehler.get("einsaetze_gewonnen", 0))) / float(wetten) if wetten >= 3 else 0.0
+	kennzahlen["pfand_je_runde"] = float(int(zaehler.get("gepfaendet", 0))) / float(runden)
 	kennzahlen["jetons_gesamt"] = float(int(zaehler.get("jetons_gesamt", 0)))
 	var regeln: Array = TITEL_JE.get(anfuehrer, TITEL)   # Titel je Anführer
 	var titel: Array = regeln[regeln.size() - 1]
@@ -769,7 +768,7 @@ func sieg_bericht(spiel: Node, sekunden: float) -> Dictionary:
 			hoehepunkte.append(["Zeit in der Luft", "%d s" % roundi(float(zaehler.get("luft_sek", 0.0)))])
 		"paul":
 			hoehepunkte.append(["Jackpots", str(int(zaehler.get("jackpots", 0)))])
-			hoehepunkte.append(["Einsätze gewonnen / verloren", "%d / %d" % [int(zaehler.get("einsaetze_gewonnen", 0)), int(zaehler.get("einsaetze_verloren", 0))]])
+			hoehepunkte.append(["Gepfändet", str(int(zaehler.get("gepfaendet", 0)))])
 			hoehepunkte.append(["Längstes Band", "%d s" % roundi(float(zaehler.get("band_sek_max", 0.0)))])
 			var kombis := lieblings_kombis()
 			if not kombis.is_empty():

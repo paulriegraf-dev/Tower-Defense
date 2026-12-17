@@ -366,6 +366,11 @@ func aufloesen(geborgen_wird: Einheit = null, art: String = "bleibt") -> void:
 		return
 	protokoll.append({"was": "aufloesen", "bei": o24.zeit, "art": art})
 	if art == "sofort":
+		if o24.arena != null:
+			# Bossarena: hinter der Tafel geht es nur über ein Neuladen weiter – nichts zurückbauen (alle Wälle, Bauten
+			# und ihre Klänge in einem Bild kosteten ~50 ms beim Öffnen der Tafel)
+			zustand = "aus"
+			return
 		_rueck_starten()
 		for z: Vector2i in _steigen:
 			if karte.inhalt(z) == Karte.WALL:
@@ -436,8 +441,10 @@ func schritt(dt: float) -> void:
 	match zustand:
 		"aufbau":
 			_takt -= dt
-			while not _raeumen.is_empty() and (_takt <= 0.0 or _t >= Werte.KAMPFPLATZ_FALL_VERZUG - Werte.KAMPFPLATZ_RAEUM_VERZUG):
-				_takt += Werte.KAMPFPLATZ_RAEUM_TAKT
+			var frist := Werte.KAMPFPLATZ_FALL_VERZUG - Werte.KAMPFPLATZ_RAEUM_VERZUG
+			while not _raeumen.is_empty() and (_takt <= 0.0 or _t >= frist):
+				# so schnell, dass bis zur Frist alles geräumt ist – sonst kämen die letzten Felder alle in einem Bild (Ruckler)
+				_takt += minf(Werte.KAMPFPLATZ_RAEUM_TAKT, maxf(frist - _t, 0.0) / _raeumen.size())
 				_raeume(_raeumen.pop_front() as Dictionary, true)
 				if _raeumen.is_empty():
 					karte.aktualisiere_pfad()

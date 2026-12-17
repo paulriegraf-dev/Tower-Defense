@@ -4,7 +4,7 @@ extends Node
 ##  Vorschau   Beim Platzieren steht der Bau halb durchsichtig unter der Maus (rot, wo er nicht hin darf), dazu sein
 ##             Wirkkreis und die Wegstücke der Gegner darin. Das Bild ist ein Sprite unter den Figuren, damit es in
 ##             der HD-Ansicht wie der fertige Bau aufrecht steht (auf dem Erdwall in Wallhöhe, sonst am Boden).
-##  Wirkkreis  Angeklickter Bau (Inkasso, Maut; Sparschwein bei offener Tafel): Kreis im Gold der Paul-Sachen, die
+##  Wirkkreis  Angeklickter Bau (Inkasso, Maut, Agentur): Kreis im Gold der Paul-Sachen, die
 ##             Wegstücke der Gegner darin hell.
 ##  Maut       Rumpf und Schranke getrennt (paul_maut*_rumpf.png, paul_maut_schranke.png: 4 Winkel × 3 Stufen) plus
 ##             Lampe aus dem Code. Ruhe: Schranke oben, Lampe pulsiert. Zahlt ein Gegner, fliegt eine Münze in den
@@ -18,6 +18,8 @@ extends Node
 ## Siegel liegen in `_oben` (Bildschirm, über der Welt, unter dem HUD), Ort über welt_zu_bild bzw. die HD-Kamera.
 
 const GOLD := Color("ffd34d")
+const ORT := Color("7fe0ff")   # Zielkreis eines Ortsauftrags
+const ZONE := Color("e8945a")  # Kartendrittel eines Zonen-Auftrags
 const ROT := Color("c8322e")
 const GRUEN := Color("7ee08a")
 const LAMPE_RUHE := Color("ffb84d")
@@ -136,7 +138,7 @@ func _process(d: float) -> void:
 ## Vorschau beim Platzieren: Bild an der Maus, rot wo es nicht geht.
 func _vorschau() -> void:
 	var art := paul.platzieren
-	if art == "" or art == "glitzer" or spiel.phase != PaulModus.BAU:
+	if art == "" or art == "glitzer" or art == "aktie" or spiel.phase != PaulModus.BAU:
 		_geist.visible = false
 		_vz = Karte.KEINE
 		return
@@ -169,6 +171,12 @@ func _male_unten() -> void:
 		var rg := paul.wirk_weite(str(paul.bauten[paul.gewaehlt]))
 		if rg > 0.0:
 			_kreis(karte.mitte(paul.gewaehlt), rg, GOLD)
+	for lauf: Dictionary in ((spiel.auftrag as Dictionary).get("liste", []) as Array):   # Zielkreise laufender Ortsaufträge
+		if lauf.has("ort") and str(lauf.get("fertig", "")) == "":
+			var o: Array = lauf["ort"]
+			_kreis(karte.mitte(Vector2i(int(o[0]), int(o[1]))), float(o[2]) * Werte.ZELLE, ORT)
+		elif lauf.has("drittel") and str(lauf.get("fertig", "")) == "":   # Kartendrittel eines Zonen-Auftrags
+			_drittel(int(lauf["drittel"]), ZONE)
 
 
 ## Bau `z` steht als Bild (`traeger` mit dem Sprite `s`): die Mautstelle bekommt Rumpf, Schranke und Lampe.
@@ -389,6 +397,23 @@ func _male_oben() -> void:
 
 
 ## Wirkkreis um `m` (Radius `r` Pixel) und die Wegstücke der Gegner darin.
+## Gegnerweg im Kartendrittel `d` leuchten lassen, dazu ein heller Rand an den Drittelgrenzen.
+func _drittel(d: int, farbe: Color) -> void:
+	var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
+	for weg: Array in [karte.pfad] + karte.neben_pfade:
+		for i in range(1, weg.size()):
+			var a := karte.mitte(weg[i - 1])
+			var b := karte.mitte(weg[i])
+			if Auftraege.drittel(spiel, a) == d and Auftraege.drittel(spiel, b) == d:
+				_unten.draw_line(a, b, Color(farbe, 0.45 + 0.3 * puls), 12.0)
+				_unten.draw_line(a, b, Color(1, 1, 1, 0.2 + 0.2 * puls), 3.0)
+	var sp := Auftraege.drittel_spanne(spiel)
+	var breite := (sp.y - sp.x) / 3.0
+	var r := Rect2(sp.x + d * breite, karte.mitte(Vector2i.ZERO).y - Werte.ZELLE / 2.0, breite, Werte.ZEILEN * Werte.ZELLE)
+	_unten.draw_rect(r, Color(farbe, 0.12 + 0.06 * puls))
+	_unten.draw_rect(r, Color(farbe, 0.6), false, 3.0)
+
+
 func _kreis(m: Vector2, r: float, farbe: Color) -> void:
 	var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
 	for weg: Array in [karte.pfad] + karte.neben_pfade:

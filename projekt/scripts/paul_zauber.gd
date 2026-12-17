@@ -6,9 +6,11 @@ extends RefCounted
 ## Rollen: Q Schaden und Geld, X Bewegung und Kontrolle, V Vorbereitung. Kleine und neue mittlere Zauber stehen in
 ## PaulKlein, Zahltag, Kurssturz, Sturmlauf und Echo-Sturm in PaulGross, die übrigen Mischzauber in PaulMisch,
 ## Goldregen, Glücksbombe, Bannkreis und Jackpot hier.
-## Spielautomat (PaulAutomat, ab Stufe „automat“): jeder Zauber hält die drehende Walze an; stehen alle drei, wirkt
-## ihr großer Zauber gratis. Drei gleiche (ab Stufe „paulslot“): Paulslot – bis Wellenende alle „paulslot_takt“ s ein
-## zufälliger Zauber auf den nächsten Gegner.
+## Spielautomat (PaulWalzen): Beim Zaubern drehen drei Walzen zufällig. Zeigen alle ein Element des Zaubers, ist es ein
+## Jackpot = Multicast: der Zauber kommt noch einmal (×2, ab Stufe „automat“ ×3, ab Stufe „paulslot“ ×4), an der
+## Silhouette, falls eine steht. Zwei Treffer: Kleiner Gewinn (stärker, Jetons). Die Walzen halten nichts auf.
+## Stillgelegt hinter `zauber.walzen_timing` (PaulAutomat): jeder Zauber hält eine drehende Walze an, die dritte wirkt
+## ihren großen Zauber gratis, drei gleiche sind der Paulslot.
 ## Jeder Zauber wirkt über einen Wirkort (`_ort`): Ziel am Fadenkreuz, Herkunft Paul oder eine Silhouette. Flächenzauber
 ## springen auf einer Silhouette weiter (Relais) und wirken an jeder Silhouette noch einmal schwächer (Echo); die
 ## Glücksbombe springt von einer Silhouette weiter, auf der sie landet.
@@ -17,17 +19,17 @@ const FARBE := {"Q": Color("ffd66b"), "X": Color("b08fb0"), "V": Color("70d0da")
 const KOMBI := {"Q": "muenzfaecher", "X": "wuerfelwurf", "V": "doppelgaenger",
 	"QQ": "geldwirbel", "XX": "gluecksbombe", "VV": "bannkreis", "QX": "schnellfeuer", "QV": "falschgeld", "VX": "zaubertrick",
 	"QQQ": "goldregen", "XXX": "inflation", "VVV": "spiegel", "QQX": "zahltag", "QQV": "schmiergeld", "QXX": "kurssturz",
-	"VXX": "sturmlauf", "QVV": "einsatz", "VVX": "echosturm", "QVX": "jackpot"}
+	"VXX": "sturmlauf", "QVV": "pfaendung", "VVX": "echosturm", "QVX": "jackpot"}
 const SPELL_NAME := {"muenzfaecher": "Münzfächer", "wuerfelwurf": "Würfelwurf", "doppelgaenger": "Doppelgänger",
 	"geldwirbel": "Geldwirbel", "gluecksbombe": "Glücksbombe", "bannkreis": "Bannkreis", "schnellfeuer": "Schnellfeuer",
 	"falschgeld": "Falschgeld", "zaubertrick": "Zaubertrick",
 	"goldregen": "Goldregen", "inflation": "Inflation", "spiegel": "Spiegelkabinett", "schmiergeld": "Schmiergeld",
-	"einsatz": "Einsatz", "jackpot": "Jackpot", "zahltag": "Zahltag", "kurssturz": "Kurssturz", "sturmlauf": "Sturmlauf",
+	"pfaendung": "Pfändung", "jackpot": "Jackpot", "zahltag": "Zahltag", "kurssturz": "Kurssturz", "sturmlauf": "Sturmlauf",
 	"echosturm": "Echo-Sturm"}
 const KLEIN := ["muenzfaecher", "wuerfelwurf", "doppelgaenger", "geldwirbel", "schnellfeuer"]   # PaulKlein
 const GROSS := ["zahltag", "kurssturz", "sturmlauf", "echosturm"]                           # PaulGross
 const SOFORT := ["geldwirbel"]   # beginnen gleich beim Zaubern und laden selbst (eigenes „cast“)
-const FLAECHE := ["goldregen", "bannkreis", "schmiergeld"]   # Echo an jeder Silhouette, Relais am Zielpunkt
+const FLAECHE := ["goldregen", "bannkreis", "schmiergeld", "pfaendung"]   # Echo an jeder Silhouette, Relais am Zielpunkt
 const GESCHOSSE := ["bombe"]                                 # Kontakt: Dash stößt sie an, Blink kopiert sie
 const OHNE_PAULSLOT := ["zaubertrick", "doppelgaenger", "schnellfeuer", "sturmlauf", "zahltag"]   # versetzen Paul oder wirken auf ihn
 const GOLD := Color("ffd66b")
@@ -38,8 +40,10 @@ var kit: EgoPaul
 var ego: EgoModus
 var misch: PaulMisch
 var klein: PaulKlein
+var fx: PaulFx                    # Sprite-Sheet-Effekte der Zauber
 var gross: PaulGross
-var automat := PaulAutomat.new()
+var automat := PaulAutomat.new()   # Timing-Fassung, nur mit „walzen_timing“
+var walzen := PaulWalzen.new()     # Zufallsfassung (Standard)
 var rng := RandomNumberGenerator.new()
 var slots: Array[String] = []
 var _ab: Array[float] = [0.0, 0.0, 0.0]        # Rest der Abklingzeit je Größe (klein, mittel, groß)
@@ -60,6 +64,16 @@ var _spell := ""
 var _halb := false
 var _element := "Q"               # Element des laufenden Zaubers (Farbe)
 var _wieder: Array = []           # [Rest-Sekunden, Zauber, Ort] – Gratiszauber der Walzen, Jackpot-Teile
+var _multi: Array = []            # [Rest-Sekunden, Zauber, Bonus] – Multicast-Wiederholungen (an der Silhouette)
+var _walzen_t := -1.0             # läuft: Sekunden seit Beginn der Zufallswalzen
+var _walzen_dauer := 0.9          # bis die dritte Walze steht
+var _walzen_stopp := 0
+var jackpot := false              # die laufenden Walzen enden im Jackpot
+var kleiner := false              # … im Kleinen Gewinn
+var _klein_gezeigt := false
+var _mal := 1                     # Multicast-Faktor des laufenden Jackpots
+var _bonus := 1.0                 # Stärke des laufenden Zaubers (Kleiner Gewinn)
+var multi_zahl := 0               # so oft hat ein Multicast gewirkt (Prüfung)
 var letzte_kombi := ""            # zuletzt gewirkte Kombination (sortiert)
 var letzt_mittel := ""            # zuletzt gewirkter mittlerer Zauber (Echo-Sturm)
 var paulslot := false             # drei gleiche Walzen: bis Wellenende zaubert Paul von selbst
@@ -84,6 +98,8 @@ func _init(p_kit: EgoPaul) -> void:
 	misch = PaulMisch.new(self)
 	klein = PaulKlein.new(self)
 	gross = PaulGross.new(self)
+	fx = PaulFx.new(ego)
+	fx.vorwaermen()
 
 
 func w(schluessel: String) -> Dictionary:
@@ -186,6 +202,7 @@ func zaubern(fest: Dictionary = {}) -> bool:
 		return false
 	var n := slots.size()
 	var k := kombi()
+	var dom := dominant()
 	_spell = str(KOMBI[k])
 	_halb = false
 	ziel_fest = fest
@@ -203,7 +220,11 @@ func zaubern(fest: Dictionary = {}) -> bool:
 		letzt_mittel = _spell
 	kit.zaehle("kombi_" + k)
 	slots.clear()
-	_walze_anhalten()
+	_bonus = 1.0
+	if timing():
+		_walze_anhalten()
+	else:
+		_walzen_drehen(n, k, dom)
 	ego.schulter.aktion("zauber", _cast_dauer)
 	kit.klang("paul_kasse", "ui-klick", -4.0)
 	ego._fov_puls = maxf(ego._fov_puls, 1.5)   # Ausholen
@@ -219,6 +240,123 @@ func _wirkt_t() -> float:
 
 func automat_frei() -> bool:
 	return kit.f().frei("automat")
+
+
+## Stillgelegte Timing-Walzen statt Zufall (PAUL_EGO.zauber.walzen_timing).
+func timing() -> bool:
+	return bool(w("zauber").get("walzen_timing", false))
+
+
+## Multicast-Faktor eines Jackpots nach Heldenstufe.
+func multi_faktor() -> int:
+	return 4 if kit.f().frei("paulslot") else (3 if kit.f().frei("automat") else 2)
+
+
+## Elemente, die auf einer Walze als Treffer zählen: klein und rein das eine Element, mittel jedes enthaltene,
+## groß gemischt das stärkste.
+static func treffer_elemente(n: int, k: String, dom: String) -> String:
+	if n == 2:
+		var aus := ""
+		for e: String in ["Q", "X", "V"]:
+			if k.contains(e):
+				aus += e
+		return aus
+	if n == 3 and k.count(k[0]) != 3:
+		return dom
+	return k[0]
+
+
+## Jackpot-Chance je Größe: klein, mittel, groß gemischt, groß rein.
+func jackpot_chance(n: int, k: String) -> float:
+	var c: Array = w("zauber")["chance"]
+	if n == 3:
+		return float(c[3]) if k.count(k[0]) == 3 else float(c[2])
+	return float(c[n - 1])
+
+
+## Wo die drei Walzen stehen bleiben: jede zeigt mit p = ³√Chance ein Treffer-Element (sonst ein anderes).
+## Kasinotrank: Jackpot- und Kleiner-Gewinn-Chance mal Faktor (Jackpot höchstens „jackpot_max“).
+func rolle_walzen(treffer: String, chance: float) -> Array[String]:
+	var p := pow(chance, 1.0 / 3.0)
+	var andere: Array[String] = []
+	for e: String in ["Q", "X", "V"]:
+		if not treffer.contains(e):
+			andere.append(e)
+	var hit := func() -> String: return treffer[rng.randi_range(0, treffer.length() - 1)]
+	var fehl := func() -> String: return andere[rng.randi_range(0, andere.size() - 1)]
+	var aus: Array[String] = []
+	var kf := kit.trank_faktor("kasino")
+	if kf > 1.0:
+		var jp := minf(float(Werte.PAUL_EGO["traenke"]["jackpot_max"]), pow(p, 3.0) * kf)
+		var kl := minf(1.0 - jp, 3.0 * p * p * (1.0 - p) * kf)
+		var x := rng.randf()
+		var soll := 3 if x < jp else (2 if x < jp + kl else rng.randi_range(0, 1))
+		for i in 3:
+			aus.append(hit.call() if i < soll else fehl.call())
+		for i in range(2, 0, -1):   # mischen: wo die Treffer stehen, ist Zufall
+			var j := rng.randi_range(0, i)
+			var t := aus[i]
+			aus[i] = aus[j]
+			aus[j] = t
+		return aus
+	for i in 3:
+		aus.append(hit.call() if rng.randf() < p else fehl.call())
+	return aus
+
+
+## Beim Zaubern: die Zufallswalzen drehen; Jackpot plant den Multicast, Kleiner Gewinn macht den Zauber stärker.
+func _walzen_drehen(n: int, k: String, dom: String) -> void:
+	var z := w("zauber")
+	var treffer := treffer_elemente(n, k, dom)
+	var aus := rolle_walzen(treffer, jackpot_chance(n, k))
+	var hits := 0
+	for e: String in aus:
+		if treffer.contains(e):
+			hits += 1
+	jackpot = hits == 3
+	kleiner = hits == 2
+	_klein_gezeigt = false
+	_walzen_dauer = maxf(_cast_dauer, float(z["walzen_min"]))
+	var basis := _walzen_dauer
+	if treffer.contains(aus[0]) and treffer.contains(aus[1]):   # Spannung: die dritte Walze läuft länger aus
+		_walzen_dauer += float(z["spannung"])
+	walzen.start(aus, treffer, _spell, false, basis, _walzen_dauer)
+	_walzen_t = 0.0
+	_walzen_stopp = 0
+	_mal = 1
+	if kleiner:
+		_bonus = float(w("kleiner_gewinn")["staerke"])
+		kit.zaehle("kleine_gewinne")   # Run-Protokoll (BrakkProtokoll: Zähler je Runde)
+	if jackpot:
+		_mal = multi_faktor()
+		kit.zaehle("jackpots")
+		for i in _mal - 1:
+			_multi.append([_walzen_dauer + float(z["multi_pause"]) * i, _spell, _bonus])
+	kit.klang("paul_walzen_lauf")
+
+
+func _walzen_weiter(dt: float) -> void:
+	walzen.weiter(dt)
+	if _walzen_t < 0.0:
+		return
+	var vorher := _walzen_t
+	_walzen_t += dt
+	while _walzen_stopp < 3 and _walzen_t >= walzen.stopp(_walzen_stopp):
+		_walzen_stopp += 1
+		kit.klang("paul_walze", "ui-klick-neu", -10.0)
+	if jackpot and vorher < _walzen_dauer and _walzen_t >= _walzen_dauer:
+		kit.klang("paul_jackpot", "paul_glitzer")
+		walzen.gewinn(true)
+		texte.append({"p3": ego._fuss3d() + Vector3(0, 2.0, 0), "text": tr("JACKPOT ×%d") % _mal, "farbe": GOLD, "t": 0.0, "gross": true})
+		ego._trauma = minf(1.0, ego._trauma + 0.12)
+		ego._einfrieren(0.06)
+	if kleiner and not _klein_gezeigt and _walzen_t >= _walzen_dauer:
+		_klein_gezeigt = true
+		kit.jeton(int(w("kleiner_gewinn")["jetons"]))
+		kit.klang("paul_kleingewinn", "ui-klick", -8.0)
+		walzen.gewinn(false)
+	if _walzen_t > _walzen_dauer + float(w("zauber")["walzen_stehen"]):
+		_walzen_t = -1.0
 
 
 ## Der Zauber hält die drehende Walze an; steht die dritte: ihr großer Zauber gratis, drei gleiche: Paulslot.
@@ -253,17 +391,20 @@ func _walze_anhalten() -> void:
 func weiter(dt: float) -> void:
 	for i in 3:
 		_ab[i] = maxf(0.0, _ab[i] - dt)
-	automat.tempo = 1.0 / float(w("zauber")["walzen_takt"]) / kit.trank_faktor("kasino")
-	automat.stehen_sek = float(w("zauber")["walzen_stehen"])
-	if automat_frei():
-		automat.weiter(dt)
+	if timing():
+		automat.tempo = 1.0 / float(w("zauber")["walzen_takt"]) / kit.trank_faktor("kasino")
+		automat.stehen_sek = float(w("zauber")["walzen_stehen"])
+		if automat_frei():
+			automat.weiter(dt)
+	else:
+		_walzen_weiter(dt)
 	kit._fest = ziel_fest   # der Zauber wirkt am bestätigten Ort
 	if _cast >= 0.0:
 		_cast += dt
 		if not _gewirkt and _cast >= _wirkt_t():
 			_gewirkt = true
-			wirke(_spell, _halb)
-			kit.traenke.glueck_planen(_spell, _halb, 1.0)
+			wirke(_spell, _halb, _bonus)
+			kit.traenke.glueck_planen(_spell, _halb, _bonus)
 		if _cast >= _cast_dauer:
 			_cast = -1.0
 	var noch: Array = []
@@ -276,6 +417,19 @@ func weiter(dt: float) -> void:
 		else:
 			noch.append(e)
 	_wieder = noch
+	var mnoch: Array = []
+	for e: Array in _multi:
+		e[0] = float(e[0]) - dt
+		if float(e[0]) <= 0.0:
+			var sil := kit.haupt()   # Wiederholungen wirken an der Silhouette, falls eine steht
+			wirke(str(e[1]), false, float(e[2]), sil)
+			multi_zahl += 1
+			kit.zaehle("multicast")
+			if sil == null:
+				ego.schulter.aktion("zauber", _cast_dauer * 0.5)
+		else:
+			mnoch.append(e)
+	_multi = mnoch
 	kit._fest = {}
 	if paulslot:
 		_slot_t -= dt
@@ -288,6 +442,7 @@ func weiter(dt: float) -> void:
 	klein.weiter(dt)
 	gross.weiter(dt)
 	misch.weiter(dt)
+	fx.weiter(dt)
 	for t: Dictionary in texte:
 		t["t"] = float(t["t"]) + dt
 	texte = texte.filter(func(t: Dictionary) -> bool: return float(t["t"]) < 1.3)
@@ -501,10 +656,15 @@ func _goldregen(o: Dictionary) -> void:
 	var sek := float(o.get("sek", d["sek"]))
 	var r := float(o.get("radius", d["radius"])) * Werte.ZELLE * kit.trank_faktor("weite")
 	var echo := bool(o["echo"])
+	var wolke: Array = []
+	if not regen.any(func(alt: Dictionary) -> bool: return (alt["p"] as Vector2).distance_to(p) < r * 0.5 and not (alt["wolke"] as Array).is_empty()):
+		wolke = _wolke(p, r, echo)   # Multicast und Glückstrunk an derselben Stelle: eine Wolke, sonst türmen sie sich zu einem Klotz
 	regen.append({"p": p, "r": r, "rest": sek, "takt": 0.0, "schaden": float(d["schaden"]) * float(o["staerke"]), "n": 0,
 		"spawn": 0.0, "puls": 0.0, "echo": echo, "illusion": bool(o["illusion"]), "quelle": str(o.get("quelle", "goldregen")),
-		"voll": sek, "wolke": _wolke(p, r, echo)})
+		"voll": sek, "wolke": wolke})
 	ego.spiel.effekte.welle(p, r * (0.8 if echo else 1.0), Color(GOLD, 0.5) if echo else GOLD, "funk", 0.5)
+	for k in ceili(sek / 2.0):   # Sternenregen, alle 2 s neu, solange der Regen fällt
+		_fx_spaeter(k * 2.0, "goldregen", ego._zu3d(p, 0.0), r / Werte.ZELLE * 2.0 / 2.6, Color(1, 1, 1, 0.5 if echo else 0.9))
 	if not echo:
 		kit.klang("paul_muenzregen", "gold_zaehlen", -6.0)
 
@@ -583,7 +743,7 @@ func _wolke(p: Vector2, r: float, echo: bool) -> Array:
 		k.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		k.shaded = false
 		k.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		k.pixel_size = r / Werte.ZELLE / 12.0 * (0.8 + 0.3 * float(i % 3) / 2.0)
+		k.pixel_size = r / Werte.ZELLE / 24.0 * (0.8 + 0.3 * float(i % 3) / 2.0)   # halbe Größe: verdeckt in der Schulter-Sicht nicht den Himmel
 		k.modulate = Color(1, 1, 1, 0.0)
 		var a := TAU * float(i) / float(n)
 		var q := p + Vector2(cos(a), sin(a)) * r * (0.15 + 0.45 * float(i % 2))
@@ -596,7 +756,7 @@ func _wolke(p: Vector2, r: float, echo: bool) -> Array:
 
 func _wolke_weiter(rg: Dictionary) -> void:
 	var lebt := float(rg["voll"]) - float(rg["rest"])
-	var a := clampf(minf(lebt / 0.3, float(rg["rest"]) / 0.5), 0.0, 1.0) * (0.5 if bool(rg["echo"]) else 0.9)
+	var a := clampf(minf(lebt / 0.3, float(rg["rest"]) / 0.5), 0.0, 1.0) * (0.3 if bool(rg["echo"]) else 0.6)
 	var i := 0
 	for k: Sprite3D in rg["wolke"]:
 		if is_instance_valid(k):
@@ -765,6 +925,7 @@ func _explodiert(b: Dictionary) -> void:
 	ego.spiel.effekte.flaeche(p, r, farbe)
 	var p3 := ego._zu3d(p, 0.3)
 	ego.fx._einschlag(p3, farbe, 1.0 + i * 0.8)
+	fx.spiele("bombe_knall", ego._zu3d(p, 0.6), r / Werte.ZELLE * 2.0 / 2.4, Color(1, 1, 1, [0.55, 0.9, 1.0][clampi(i, 0, 2)]))
 	kit.illusion = bool(b["illusion"])
 	for g: Gegner in ego.spiel.ego_gegner().duplicate():
 		if not is_instance_valid(g) or g._tot or ego.spiel._geschuetzt(g) or g.position.distance_to(p) > r + Werte.ZELLE * 0.2:
@@ -798,7 +959,7 @@ func _bannkreis(o: Dictionary) -> void:
 		kit.klang("paul_glitzer", "ui-klick", -6.0)
 
 
-## Flaches, drehendes Bodenbild (Bannkreis, Schmiergeld, Einsatz); ohne Datei in der Farbe.
+## Flaches, drehendes Bodenbild (Bannkreis, Schmiergeld, Pfändung); ohne Datei in der Farbe.
 func flach_bild(tex: Texture2D, radius_felder: float, ersatz: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -864,12 +1025,39 @@ func male(ci: CanvasItem, g: Vector2, px: float) -> void:
 		else:
 			Stil.schreibe_mittig(ci, s, str(t["text"]), 22, Color(t["farbe"], clampf((1.3 - k) / 0.4, 0.0, 1.0)))
 	misch.male(ci, g, px)
+	if not timing():
+		_walzen_malen(ci, g, px)
+		return
 	if not automat_frei():
 		return
 	var schild := tr("PAULSLOT") if paulslot else ""
 	if automat.stand.size() == 3 and automat.krone != "jackpot":
 		schild = tr(str(SPELL_NAME.get(automat.krone, "")))
 	automat.male(ci, walzen_anker(g), px, 0.92, schild)
+
+
+func _walzen_malen(ci: CanvasItem, g: Vector2, px: float) -> void:
+	if _walzen_t < 0.0:
+		return
+	var anker := walzen_anker(g)
+	var aus := clampf((_walzen_dauer + float(w("zauber")["walzen_stehen"]) - _walzen_t) / 0.3, 0.0, 1.0)
+	var schild := ""
+	if jackpot:
+		schild = "×%d" % _mal
+	elif kleiner:
+		schild = "+%d" % int(w("kleiner_gewinn")["jetons"])
+	walzen.male(ci, anker, px, _walzen_t, aus, schild)
+	if kleiner and _walzen_t >= _walzen_dauer:
+		var ueber := anker - Vector2(0, PaulWalzen.oben(px) + 14.0)
+		Stil.schreibe_mittig(ci, ueber, tr("Kleiner Gewinn"), 22, Color(GOLD, aus))
+
+
+## Effekt nach `sek` Sekunden (Goldregen wiederholt seinen Sternenregen).
+func _fx_spaeter(sek: float, name: String, wo: Vector3, gross_: float, farbe: Color) -> void:
+	if sek <= 0.0:
+		fx.spiele(name, wo, gross_, farbe)
+		return
+	ego.get_tree().create_timer(sek, false).timeout.connect(func() -> void: fx.spiele(name, wo, gross_, farbe))
 
 
 ## Mitte der Walzen: von hinten über Pauls Kopf, in der Ego-Sicht als Anzeige oben mittig.
@@ -904,11 +1092,15 @@ func beenden() -> void:
 	klein.beenden()
 	gross.beenden()
 	misch.beenden()
+	fx.leeren()
 	automat.zuruecksetzen()
 	paulslot = false
+	_multi.clear()
+	_walzen_t = -1.0
 	_cast = -1.0
 
 
 func gefallen() -> void:
 	_cast = -1.0
 	_wieder.clear()
+	_multi.clear()

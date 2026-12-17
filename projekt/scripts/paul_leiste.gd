@@ -28,7 +28,7 @@ func _ready() -> void:
 
 ## Kärtchen der Wahl: die fünf Bauten, dazu Glitzer-Staub, solange welcher bereitliegt.
 func arten() -> Array:
-	var l: Array = Werte.PAUL_LADEN.keys()
+	var l: Array = Werte.PAUL_LADEN.keys().filter(func(a: String) -> bool: return (a != "agentur" or Werte.PAUL_AGENTUR_AN) and (a != "boerse" or Werte.PAUL_BOERSE_AN))
 	if paul.glitzer_frei > 0:
 		l.append("glitzer")
 	return l
@@ -198,14 +198,14 @@ static func _stufen_werte(art: String) -> String:
 		"kapsel":
 			var g: Array = W.PAUL_KAPSEL_GRATIS
 			return Sprache.t("Stufe 1 / 2 / 3: %d / %d / %d Gratis-Züge je Bauphase, danach ab %d Gold (verdoppelt sich)") % [g[0], g[1], g[2], W.PAUL_KAPSEL_PREIS]
-		"kredit":
-			var k: Array = W.PAUL_KREDIT
-			return Sprache.t("Stufe 1 / 2 / 3: %s / %s / %s × Rundenbonus, zurück ×%s / %s / %s nach %d Runden") % [_zahl(k[0][0]), _zahl(k[1][0]), _zahl(k[2][0]),
-				_zahl(k[0][1]), _zahl(k[1][1]), _zahl(k[2][1]), W.PAUL_KREDIT_RUNDEN]
-		"schwein":
-			var s: Array = W.PAUL_SCHWEIN_STUFE
-			return Sprache.t("Stufe 1 / 2 / 3: Zins-Bonus +%d / %d / %d %% (Grundzins %d–%d %% je Runde nach Lage)") % [roundi(s[0] * 100.0), roundi(s[1] * 100.0), roundi(s[2] * 100.0),
-				roundi(W.PAUL_SCHWEIN_ZINS[0] * 100.0), roundi(W.PAUL_SCHWEIN_ZINS[1] * 100.0)]
+		"agentur":
+			var g: Array = W.PAUL_AGENTUR
+			return Sprache.t("Stufe 1 / 2 / 3: %d / %d / %d Ortsaufträge je Bauphase, Kreis %s / %s / %s Felder, Stufe 2 und 3 seltener") % [g[0][0], g[1][0], g[2][0],
+				_zahl(g[0][1]), _zahl(g[1][1]), _zahl(g[2][1])]
+		"boerse":
+			var b: Array = W.PAUL_BOERSE
+			return Sprache.t("Stufe 1 / 2 / 3: %d / %d / %d Depots, Dividende %d / %d / %d %% des Depotwerts je Runde") % [b[0][0], b[1][0], b[2][0],
+				roundi(b[0][1] * 100.0), roundi(b[1][1] * 100.0), roundi(b[2][1] * 100.0)]
 		"inkasso":
 			var i: Array = W.PAUL_INKASSO
 			return Sprache.t("Stufe 1 / 2 / 3: Umkreis %s / %s / %s Felder · Prämie +%d / %d / %d %%") % [_zahl(i[0][0]), _zahl(i[1][0]), _zahl(i[2][0]),

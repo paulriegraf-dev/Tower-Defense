@@ -115,7 +115,7 @@ func _process(_d: float) -> bool:
 			p().taste_8()
 		2:
 			_bild("1_leiste")
-			p().laden_waehlen("schwein")
+			p().laden_waehlen("boerse")
 			p().feld_bild.maus_test = s.karte.mitte(_am_weg(mz.x + 1, 2))
 		3:
 			_bild("2_vorschau_ok")

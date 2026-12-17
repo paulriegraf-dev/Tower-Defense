@@ -21,14 +21,11 @@ const BRAKK := "res://assets/neu/ui/bau_brakk.png"
 ## Sprecher, Text, Ereignis (wenn die Zeile fertig getippt ist)
 ## Brakk ist kein Verräter – er wird nur als einer behandelt. Sein Ruf gilt zuerst der Repaulblik.
 const ZEILEN := [
-	["SONDE 7 · FUNK", "Kommandant Brakk, hier spricht Sonde 7. Der Rat der Repaulblik hat eine Akte über Sie angelegt.", ""],
-	["SONDE 7 · FUNK", "Abgefangene Funksprüche, offene Tore, verschonte Myriaden. Die Beweislage gilt als eindeutig.", ""],
-	["BRAKK", "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen. Wozu die Ehrengarde?", ""],
-	["SONDE 7 · FUNK", "Ob gefälscht oder nicht – der Rat braucht einen Schuldigen. Und Sie stehen ihm am nächsten.", ""],
-	["SONDE 7 · FUNK", "Befehl 24 bestätigt.", ""],
-	["SONDE 7 · FUNK", "Kommandant Brakk … Sie werden ab sofort als Verräter geführt. Sie sind entlassen.", "anlegen"],
+	["SONDE 7 · FUNK", "Kommandant Brakk, hier Sonde 7. Der Rat hat eine Akte über Sie: offene Tore, verschonte Myriaden.", ""],
+	["BRAKK", "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen.", ""],
+	["SONDE 7 · FUNK", "Der Rat braucht einen Schuldigen. Befehl 24 bestätigt – Sie sind entlassen.", "anlegen"],
 	["BRAKK", "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!", "verrat"],
-	["SONDE 7 · FUNK", "Schild geschlossen. Zielperson ist bewaffnet. Feuer frei.", "schuss"],
+	["SONDE 7 · FUNK", "Schild geschlossen. Feuer frei.", "schuss"],
 	["", "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät.", "los"],
 ]
 ## nach dem Classic-Sieg („Weiterspielen …?“) – Sonde 7 hintergeht Brakk, ein Schockimpuls nimmt ihm

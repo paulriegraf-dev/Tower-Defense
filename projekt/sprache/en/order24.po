@@ -18,29 +18,8 @@ msgstr "BRAKK"
 msgid "MYRIADEN-SCHWARM"
 msgstr "MYRIADEN SWARM"
 
-msgid "Kommandant Brakk, hier spricht Sonde 7. Der Rat der Repaulblik hat eine Akte über Sie angelegt."
-msgstr "Commander Brakk, this is Sonde 7. The Council of the Repaulblik has opened a file on you."
-
-msgid "Abgefangene Funksprüche, offene Tore, verschonte Myriaden. Die Beweislage gilt als eindeutig."
-msgstr "Intercepted transmissions, open gates, spared Myriaden. The evidence is clear."
-
-msgid "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen. Wozu die Ehrengarde?"
-msgstr "Forged! I raised every wall of this defense myself. Why the honor guard?"
-
-msgid "Ob gefälscht oder nicht – der Rat braucht einen Schuldigen. Und Sie stehen ihm am nächsten."
-msgstr "Forged or not, the Council needs someone to blame. And you are standing closest."
-
-msgid "Befehl 24 bestätigt."
-msgstr "Order 24 confirmed."
-
-msgid "Kommandant Brakk … Sie werden ab sofort als Verräter geführt. Sie sind entlassen."
-msgstr "Commander Brakk … as of now you are listed as a traitor. You are dismissed."
-
 msgid "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!"
 msgstr "You won't get away with this! My life for the Repaulblik!"
-
-msgid "Schild geschlossen. Zielperson ist bewaffnet. Feuer frei."
-msgstr "Shield closed. Target is armed. Open fire."
 
 msgid "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät."
 msgstr "Survive, and prove who is really betraying the Repaulblik."
@@ -1557,3 +1536,24 @@ msgid "Du hast mich einmal vertrieben. Das bleibt eine Ausnahme."
 msgid_plural "Du hast mich %d-mal vertrieben. Ich zähle mit."
 msgstr[0] "You drove me off once. It stays an exception."
 msgstr[1] "You have driven me off %d times. I am keeping count."
+
+msgid "Kommandant Brakk, hier Sonde 7. Der Rat hat eine Akte über Sie: offene Tore, verschonte Myriaden."
+msgstr "Commander Brakk, this is Sonde 7. The Council has a file on you: open gates, spared Myriaden."
+
+msgid "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen."
+msgstr "Forged! I raised every wall of this defense myself."
+
+msgid "Der Rat braucht einen Schuldigen. Befehl 24 bestätigt – Sie sind entlassen."
+msgstr "The Council needs someone to blame. Order 24 confirmed – you are dismissed."
+
+msgid "Schild geschlossen. Feuer frei."
+msgstr "Shield closed. Open fire."
+
+msgid "Ruine des Myriaden-HQ – deine Zuflucht im Westen."
+msgstr "Ruins of the Myriaden HQ – your refuge in the west."
+
+msgid "Dazwischen: Fabriken und Stellungen des Technoclans."
+msgstr "In between: Technoclan factories and emplacements."
+
+msgid "Einsatzort: das Technoclan-HQ."
+msgstr "Drop zone: the Technoclan HQ."

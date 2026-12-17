@@ -191,8 +191,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 121   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.2"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 122   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.3"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -872,7 +872,10 @@ const PAUL_KARTEN := 3
 const PAUL_ZWEI_AB := 10
 const PAUL_MISCHEN := [20, 10]          # Grundpreis + je Runde
 ## Kettenwette – Lohn-Faktor nach Zahl der zusammenhängenden Akten (Index = Anzahl); Stränge ab Runde, Chance je Koffer.
-const PAUL_KETTE := [1.0, 1.0, 1.5, 2.0, 3.0]   # ab 5 Gliedern (Mischmeister): +1 je weiteres Glied
+const PAUL_KETTE := [1.0, 1.0, 1.5, 2.0, 3.0]   # ab 5 Gliedern (Mischmeister): +PAUL_KETTE_PLUS je weiteres Glied
+const PAUL_KETTE_PLUS := 0.5        # je Glied ab dem fünften
+const PAUL_KETTE_MAX := 6.0         # höchste Quote – lange Ketten bleiben ein Risiko, aber keine Gelddruckmaschine
+const PAUL_KETTE_PREIS := 0.5       # Verlängern: Mischpreis × (1 + 0,5 je schon gemischtem Mal)
 ## Aufträge wie „Volle Besatzung“ werden so viele Sekunden nach dem Wellenstart geprüft (die Truppen laufen erst hin).
 const PAUL_AUFTRAG_FRIST := 20.0
 const PAUL_STRANG_AB := 4
@@ -883,10 +886,10 @@ const PAUL_REICH := [[600, 2, 0.5], [1200, 3, 1.5], [2500, 4, 3.0]]   # [ab Budg
 const PAUL_LADEN := {
 	"kapsel": {"name": "Kapselautomat", "preis": 120, "bild": "res://assets/neu/gebaeude/paul_kapselautomat.png",
 		"text": "Je Bauphase ein Gratis-Zug, danach 40, 80, 160. Kapseln in drei Seltenheiten – keine Nieten."},
-	"kredit": {"name": "Kredithai", "preis": 100, "bild": "res://assets/neu/gebaeude/paul_kredit.png",
-		"text": "Gold sofort, in 3 Runden mit Aufschlag zurück – sonst 2 Leben weg. Geliehenes Gold zählt für Goldene Munition und Zinsen."},
-	"schwein": {"name": "Sparschwein", "preis": 80, "bild": "res://assets/neu/gebaeude/paul_sparschwein.png",
-		"text": "Ein Viertel einzahlen. Zins je Runde nach Lage: nah an der Front viel, hinten oder eingemauert wenig. Gegner in der Nähe plündern es."},
+	"agentur": {"name": "Agentur", "preis": 100, "bild": "res://assets/neu/gebaeude/paul_agentur.png",
+		"text": "Jede Bauphase ein Ortsauftrag im Kreis der Agentur – er zählt für Marken, Provision und Kettenwette."},
+	"boerse": {"name": "Börse", "preis": 90, "bild": "res://assets/neu/gebaeude/paul_boerse.png",
+		"text": "Kauf Anteile an einer eigenen Fabrik oder einem Turm: Jeder ihrer Kills zahlt Kurs-Gold, der Kurs steigt mit Kills und fällt bei Ausfall."},
 	"inkasso": {"name": "Inkassobüro", "preis": 90, "bild": "res://assets/neu/gebaeude/paul_inkasso.png",
 		"text": "Gegner im Umkreis sind gepfändet: fallen sie dort, gibt es mehr Prämie; kommen sie durch, plündern sie nichts."},
 	"maut": {"name": "Mautstelle", "preis": 110, "bild": "res://assets/neu/gebaeude/paul_maut.png",
@@ -894,8 +897,8 @@ const PAUL_LADEN := {
 }
 ## Pauls Bauten werden einzeln ausgebaut (Klick auf den Bau): Preis für Stufe 2 und 3 = Ladenpreis × diese Faktoren.
 const PAUL_AUSBAU := [1.5, 3.0]
-const PAUL_BAU_NAMEN := {"kapsel": ["Kapselautomat", "Kapselturm", "Gacha-Palast"], "kredit": ["Kredithai", "Pfandhaus", "Privatbank"],
-	"schwein": ["Sparschwein", "Tresor", "Bank"], "inkasso": ["Inkassobüro", "Inkasso-Kanzlei", "Gerichtsvollzieher"], "maut": ["Mautstelle", "Schranke", "Zollstation"]}
+const PAUL_BAU_NAMEN := {"kapsel": ["Kapselautomat", "Kapselturm", "Gacha-Palast"], "agentur": ["Agentur", "Vermittlung", "Konzernzentrale"],
+	"boerse": ["Börse", "Handelssaal", "Weltbörse"], "inkasso": ["Inkassobüro", "Inkasso-Kanzlei", "Gerichtsvollzieher"], "maut": ["Mautstelle", "Schranke", "Zollstation"]}
 ## Kapselautomat: Preis ab dem zweiten Zug (verdoppelt sich), Gewichte [gewöhnlich, selten, sehr selten] je Bau-Stufe,
 ## nach so vielen gewöhnlichen in Folge ist die nächste mindestens selten; Gratis-Züge je Bau-Stufe.
 const PAUL_KAPSEL_PREIS := 40
@@ -908,43 +911,134 @@ const PAUL_KAPSEL_INHALT := [
 	[["leben", 2], ["glitzer3", 3], ["marken2", 2]]]
 ## Glitzer (Shiny): Erdwall glitzert golden – die Truppe in der Stellung bzw. der Turm darauf macht so viel mehr Schaden.
 const PAUL_GLITZER := 1.2
-## Sparschwein: Zins je Runde hinten (am eigenen HQ) bis vorn (am Gegner-HQ), dazu je Bau-Stufe.
-const PAUL_SCHWEIN_ZINS := [0.03, 0.22]
-const PAUL_SCHWEIN_STUFE := [0.0, 0.03, 0.06]
 ## Inkassobüro je Bau-Stufe: Umkreis (Felder), Prämien-Aufschlag.
 const PAUL_INKASSO := [[2.0, 0.5], [2.5, 0.75], [3.0, 1.0]]
 ## Mautstelle je Bau-Stufe: Gold je Gegner; Umkreis; ab Stufe 2 bleibt jeder so-vielte kurz stehen.
 const PAUL_MAUT := [1, 2, 3]
 const PAUL_MAUT_WEITE := 1.6
 const PAUL_MAUT_SCHRANKE := [0, 10, 6]
-## Kredithai je Bau-Stufe: Betrag als Vielfaches des Rundenbonus, Rückzahlung (Faktor), Laufzeit in Runden, Strafe in Leben.
-const PAUL_KREDIT := [[2.0, 1.5], [3.0, 1.45], [4.0, 1.4]]
-const PAUL_KREDIT_RUNDEN := 3
-const PAUL_KREDIT_STRAFE := 2
-## Outfit-Kombinationen – zwei Teile zusammen geben einen Zusatz.
+## Agentur je Bau-Stufe: Ortsaufträge je Bauphase, Weite des Kreises (Felder), Seltenheit (0 Leicht … 3 Wahnsinn).
+## Abschaltbar: ohne Agentur und Börse gibt es die beiden nicht im Laden (alte Spielstände laden trotzdem).
+const PAUL_AGENTUR_AN := true
+const PAUL_AGENTUR := [[1, 3.0, [0, 1]], [1, 3.5, [1, 2]], [2, 4.0, [1, 2]]]
+## Börse je Bau-Stufe: Depots, Dividende je Runde (Anteil am Depotwert). Ein Anteil kostet PAUL_BOERSE_ANTEIL,
+## jeder Kill der Fabrik bzw. des Turms zahlt PAUL_BOERSE_KILL × Kurs und hebt den Kurs um PAUL_BOERSE_STEIGT
+## (höchstens PAUL_BOERSE_KURS_MAX); eine Runde ohne Kill senkt ihn um PAUL_BOERSE_AUSFALL, ein abgerissener oder
+## zerstörter Wert verliert die Hälfte. Verkauf jederzeit zum Wert Einsatz × Kurs.
+const PAUL_BOERSE_AN := true
+const PAUL_BOERSE := [[1, 0.0], [2, 0.03], [3, 0.06]]
+const PAUL_BOERSE_ANTEIL := 60
+const PAUL_BOERSE_KILL := 1.0
+const PAUL_BOERSE_STEIGT := 0.02
+const PAUL_BOERSE_KURS_MAX := 2.5
+const PAUL_BOERSE_KURS_MIN := 0.3
+const PAUL_BOERSE_AUSFALL := 0.2
+## Outfit-Kombinationen – zwei Teile zusammen geben einen Zusatz. Partner kann ein Perk, eine Auftragskategorie
+## („kat:bau“, wirkt auf jeden Auftrag dieser Art) oder einer von Pauls Bauten sein („bau:boerse“, solange er steht).
 const PAUL_KOMBIS := {
-	"bling": {"name": "Bling", "teile": ["goldkugeln", "zinseszins"], "text": "Goldene Munition zählt das Sparschwein mit."},
+	"bling": {"name": "Bling", "teile": ["goldkugeln", "zinseszins"], "text": "Goldene Munition zählt den Depotwert der Börse mit."},
 	"bauloewe": {"name": "Baulöwe", "teile": ["schwarzarbeit", "grossbaustelle"], "text": "Jede Bauphase ein Glitzer-Staub."},
 	"zocker": {"name": "Zocker", "teile": ["glueckspilz", "mischmeister"], "text": "Kapselautomat: ein Gratis-Zug mehr."},
 	"hochstapler": {"name": "Hochstapler", "teile": ["grosskunde", "kettenwette"], "text": "Kettenwette: Faktor +0,5."},
 	"abzocker": {"name": "Abzocker", "teile": ["trinkgeld", "steuertrick"], "text": "Mautstelle kassiert doppelt."},
 	"vertreter": {"name": "Vertreter", "teile": ["werbedeal", "koffertraeger"], "text": "Neu mischen kostet die Hälfte."},
 	"serientaeter": {"name": "Serientäter", "teile": ["provision", "kettenwette"], "text": "Kettenwette: Faktor +0,1 je Auftrag der Provisions-Serie."},
-	"finanzhai": {"name": "Finanzhai", "teile": ["dividende", "zinseszins"], "text": "Die Dividende zählt das Sparschwein mit."},
+	"finanzhai": {"name": "Finanzhai", "teile": ["dividende", "zinseszins"], "text": "Die Dividende zählt den Depotwert der Börse mit."},
 	"abrisskolonne": {"name": "Abrisskolonne", "teile": ["abrissprofi", "grossbaustelle"], "text": "Umbau-Aufträge zahlen doppelt."},
 	"vorzugskunde": {"name": "Vorzugskunde", "teile": ["vorkasse", "trinkgeld"], "text": "Der Vorschuss wird nie vom Lohn abgezogen."},
+	"franchise": {"name": "Franchise", "teile": ["trinkgeld", "grosskunde"], "text": "Leichte Aufträge zahlen 50 % mehr."},
+	"pflichtversichert": {"name": "Pflichtversichert", "teile": ["versicherung", "kettenwette"], "text": "Eine verfehlte Police-Akte lässt die Kette nicht platzen."},
 	# Perk × Auftragskategorie: jeder Auftrag dieser Art zahlt +50 % (paul.lohn_mal)
 	"lobbyist": {"name": "Lobbyist", "teile": ["grossbaustelle", "kat:bau"], "text": "Bau-Aufträge zahlen 50 % mehr."},
 	"kriegskasse": {"name": "Kriegskasse", "teile": ["goldkugeln", "kat:kampf"], "text": "Kampf-Aufträge zahlen 50 % mehr."},
 	"abrissfest": {"name": "Abrissfest", "teile": ["abrissprofi", "kat:umbau"], "text": "Umbau-Aufträge zahlen 50 % mehr."},
 	"taktiker": {"name": "Taktiker", "teile": ["steuertrick", "kat:taktik"], "text": "Taktik-Aufträge zahlen 50 % mehr."},
 	"anleger": {"name": "Anleger", "teile": ["zinseszins", "kat:wirtschaft"], "text": "Wirtschafts-Aufträge zahlen 50 % mehr."},
+	# Perk × Bau: wirkt, solange der Bau steht
+	"makler": {"name": "Makler", "teile": ["koffertraeger", "bau:agentur"], "text": "Die Agentur legt einen Ortsauftrag mehr."},
+	"insider": {"name": "Insider", "teile": ["dividende", "bau:boerse"], "text": "Börsen-Kurse steigen je Kill doppelt so schnell."},
+	"kleinanleger": {"name": "Kleinanleger", "teile": ["trinkgeld", "bau:boerse"], "text": "Ein Depot mehr an der Börse."},
 }
 ## Neue Perks: Provision (+Anteil Lohn je Auftrag der Serie und Stufe), Dividende (Anteil Budget je erfülltem Auftrag
 ## und Stufe), Abrissprofi (Prozentpunkte auf die Abriss-Erstattung je Stufe 0–3), Vorkasse (Vorschuss je Stufe 1–3).
 const PAUL_PROVISION := 0.05
-const PAUL_DIVIDENDE := 0.02
-const PAUL_ABRISS_PLUS := [0.0, 0.10, 0.20, 0.25]
+const PAUL_DIVIDENDE := [0.02, 0.03, 0.05]
+const PAUL_ABRISS_PLUS := [0.0, 0.10, 0.15, 0.20]   # auf die 75 % des Anführers: höchstens 95 %
+## Golduhr: Prozentpunkte auf jeden Zinssatz je Stufe 0–3; ab Stufe 3 verzinst sich der Auftragslohn der Runde mit.
+const PAUL_ZINS_UHR := [0.0, 0.03, 0.05, 0.08]
+## Kleinunternehmer (Bauchtasche): Akten mehr je Runde, nur Leicht und Normal; gleiche leichte stapeln sich.
+const PAUL_KLEINUNTERNEHMER_AN := true
+const PAUL_KLEIN := [2, 3, 5]
+## Bauplan-Rucksack (Bau-Fokus): Gratis-Erdwälle je Stufe, und erfüllte Bau-/Umbau-Aufträge erstatten diesen Anteil
+## der Bau-Ausgaben der Bauphase (einmal je Runde).
+const PAUL_RUCKSACK_WAELLE := 3
+const PAUL_RUCKSACK := [0.25, 0.5, 1.0]
+## Außendienst (Goldkoffer): Ortsaufträge zahlen so viel mehr, wenn Pauls Figur beim Wellenstart im Zielkreis steht;
+## dazu je Bauphase ein Ortstermin im Koffer.
+const PAUL_AUSSENDIENST_AN := true
+const PAUL_AUSSENDIENST := [0.5, 0.75, 1.0]
+const PAUL_ORT_WEITE := 3.0
+## Herz-Pflaster (Police): erfüllte Schwer- und Wahnsinn-Aufträge geben +1 Leben bis zur Obergrenze; schaltet die
+## Police-Akten frei (Leben als Einsatz).
+const PAUL_POLICE_AN := true
+
+## Richtungen: jede erfüllte Akte zählt für ihre Richtung (Kategorie, Akten mit Haken = Zocker). Ränge bei
+## PAUL_RAENGE erfüllten Akten geben Lohn-Bonus für Akten dieser Richtung, mehr Akten davon im Koffer, Rang III
+## dazu eine feste Wirkung. Sichtbar erst nach der ersten erfüllten Akte.
+const PAUL_RICHTUNGEN_AN := true
+const PAUL_RICHTUNGEN := {
+	"bau": {"name": "Bauherr", "farbe": "9be37b", "symbol": "wall", "rang3": "Je Bauphase 3 Gratis-Erdwälle."},
+	"umbau": {"name": "Abrisskönig", "farbe": "ff9a4a", "symbol": "tor", "rang3": "Abriss erstattet 5 Prozentpunkte mehr."},
+	"kampf": {"name": "Söldner", "farbe": "ff6b6b", "symbol": "turm", "rang3": "Erfüllte Kampfaufträge geben eine Marke mehr."},
+	"taktik": {"name": "Stratege", "farbe": "7fe0ff", "symbol": "stellung", "rang3": "Erfüllte Taktikaufträge geben +1 Leben."},
+	"wirtschaft": {"name": "Finanzier", "farbe": "ffd34d", "symbol": "muenze", "rang3": "Neu mischen kostet die Hälfte."},
+	"risiko": {"name": "Zocker", "farbe": "d58cff", "symbol": "herz", "rang3": "Strafen verfehlter Akten halbiert."},
+}
+const PAUL_RAENGE := [3, 6, 10]                 # erfüllte Akten einer Richtung für Rang I, II, III
+const PAUL_RANG_LOHN := [0.1, 0.2, 0.35]        # Lohn-Bonus für Akten der eigenen Richtung
+const PAUL_RANG_GEWICHT := 0.5                  # Koffer: Gewicht der Kategorie +0,5 je Rang
+const PAUL_RANG3_WAELLE := 3
+const PAUL_RANG3_ABRISS := 0.05
+## Mischrichtungen: zwei Richtungen ab Rang I zugleich – Name und +PAUL_MISCH_LOHN auf Akten beider Richtungen.
+const PAUL_MISCH := [
+	["bau", "taktik", "Festungsbauer"], ["bau", "umbau", "Sanierer"], ["kampf", "wirtschaft", "Kriegsgewinnler"],
+	["kampf", "risiko", "Hasardeur"], ["wirtschaft", "risiko", "Spekulant"], ["umbau", "kampf", "Sprengmeister"],
+	["bau", "wirtschaft", "Generalunternehmer"], ["taktik", "kampf", "Feldherr"],
+]
+const PAUL_MISCH_LOHN := 0.15
+const PAUL_ALLROUNDER := [5, 2, 0.1]
+## Gabelung bei Rang II: je Richtung zwei Spezialisierungen, eine wird gewählt (bleibt für den Lauf).
+## "lohn" + "filter": Lohn-Bonus auf passende Akten; "ziel" + "filter": Mindest-Ziele passender Akten ×ziel;
+## "waelle": Gratis-Erdwälle je Bauphase; "abriss": Abriss-Erstattung +Punkte; "gold_statt_leben": Strafe in Budget je Leben.
+## Filter: form, abriss, kills:turm, kills:truppen, leben, weg, budget, ausgaben, pflicht.
+const PAUL_GABELUNG_AN := true
+const PAUL_GABELUNG := {
+	"bau": [{"id": "architekt", "name": "Architekt", "text": "Formations-Aufträge zahlen 50 % mehr.", "lohn": 0.5, "filter": "form"},
+		{"id": "massenbau", "name": "Massenbau", "text": "Je Bauphase 2 Gratis-Erdwälle mehr.", "waelle": 2}],
+	"umbau": [{"id": "abrissexperte", "name": "Abrissexperte", "text": "Abriss-Ziele sind 20 % kleiner.", "ziel": 0.8, "filter": "abriss"},
+		{"id": "recycling", "name": "Recycling", "text": "Abriss erstattet 5 Prozentpunkte mehr.", "abriss": 0.05}],
+	"kampf": [{"id": "scharfschuetze", "name": "Scharfschütze", "text": "Turm-Kill-Ziele sind 20 % kleiner.", "ziel": 0.8, "filter": "kills:turm"},
+		{"id": "drillmeister", "name": "Drillmeister", "text": "Truppen-Kill-Ziele sind 20 % kleiner.", "ziel": 0.8, "filter": "kills:truppen"}],
+	"taktik": [{"id": "festung", "name": "Festung", "text": "Aufträge ohne Lebensverlust zahlen 50 % mehr.", "lohn": 0.5, "filter": "leben"},
+		{"id": "wegebauer", "name": "Wegebauer", "text": "Weg- und Besatzungs-Aufträge zahlen 50 % mehr.", "lohn": 0.5, "filter": "weg"}],
+	"wirtschaft": [{"id": "ruecklage", "name": "Rücklage", "text": "Budget-Aufträge zahlen 50 % mehr.", "lohn": 0.5, "filter": "budget"},
+		{"id": "grosshandel", "name": "Großhandel", "text": "Ausgabe-Ziele sind 20 % kleiner.", "ziel": 0.8, "filter": "ausgaben"}],
+	"risiko": [{"id": "gluecksritter", "name": "Glücksritter", "text": "Akten mit Haken zahlen 50 % mehr.", "lohn": 0.5, "filter": "pflicht"},
+		{"id": "rueckversicherung", "name": "Rückversicherung", "text": "Verfehlte Akten mit Haken kosten Gold statt Leben (10 % je Leben).", "gold_statt_leben": 0.1}],
+}
+const PAUL_RANG_AKTEN_AB := 2    # Rang-Aufträge einer Richtung gibt es ab diesem Rang           # 5 Richtungen mit je ≥ 2 erfüllten Akten: +10 % auf alle Akten
+## Akten für Gegnertyp, Elite, Boss, Tore und Kartendrittel (Auftraege.LISTE, Einträge mit "d4": true).
+const PAUL_D4_AKTEN_AN := true
+## Risiko sehr schwerer Akten: eine Wahnsinn-Akte trägt einen Risiko-Stempel. Erfüllt, kommt der Lohn erst nach der
+## nächsten Runde – und diese Runde bringt das Risiko: "boss" (ein Gegner als Brocken: Elite, ×Leben, kein Verlust
+## der Partie), "elite" (ein Elitetrupp aus PAUL_RISIKO_TRUPP Elite-Gegnern), "staerke" (alle Gegner +X % Leben).
+const PAUL_RISIKO_AN := true
+const PAUL_RISIKO := ["boss", "elite", "staerke"]
+const PAUL_RISIKO_AB_GEGNER := 8         # der Risiko-Gegner bzw. -Trupp kommt als so vielter Gegner der Welle
+const PAUL_RISIKO_BOSS_LEBEN := 5.0      # Brocken: Leben × (dazu Elite)
+const PAUL_RISIKO_TRUPP := 3             # Elitetrupp: so viele Gegner hintereinander als Elite
+const PAUL_RISIKO_STAERKE := 0.25        # +25 % Leben für alle Gegner der Runde
+const PAUL_RISIKO_LOHN := 0.25           # dafür +25 % Lohn
 const PAUL_VORKASSE := [0.2, 0.35, 0.5]
 static var PAUL_ERSTATTUNG_PLUS := 0.0
 ## Späte Aufträge: ab dieser Runde wachsen Ziele doppelt so schnell und der Lohn je Runde um diesen Anteil.
@@ -1536,8 +1630,8 @@ const ANFUEHRER_EGO := {
 		"tasten": {"links": "hand_links", "rechts": "hand_rechts", "Q": "teleport", "E": "schild", "R": "luftschlag", "V": "schrot", "X": "schildpistole",
 			"C": "feld", "shift": "schub", "leertaste": "schweben"},
 		"kit": ["Schwebt mit Düsen, Schub und Teleport", "MP und Laser, Schrotflinte, Schild und Pistole (frei wechselbar)", "Ring-Signatur: Maschinenpistole"]},
-	# Paul spielt von hinten (Third-Person, HeldSchulter); „doppelsprung“ prüft ego_modus.gd selbst, automat/paulslot schalten
-	# den Spielautomaten und den Paulslot frei (keine Taste)
+	# Paul spielt von hinten (Third-Person, HeldSchulter); „doppelsprung“ prüft ego_modus.gd selbst, automat/paulslot heben
+	# den Multicast des Spielautomaten auf ×3/×4 (mit „walzen_timing“: Spielautomat und Paulslot; keine Taste)
 	"paul": {"leben": 0.85, "tempo": 0.9,
 		"ab": {"elem_x": 2, "blink": 2, "elem_v": 3, "dash": 4, "doppelsprung": 5, "automat": 6, "paulslot": 7},
 		"tasten": {"links": "muenze", "rechts": "dash", "Q": "elem_q", "E": "treppe", "R": "zauber", "V": "elem_v", "X": "elem_x",
@@ -1553,7 +1647,7 @@ const EGO_AKTIONEN := {
 	"hand_links": "Maschinenpistole", "hand_rechts": "Laser (halten)", "teleport": "Teleport", "schild": "Schild",
 	"luftschlag": "Luftschlag", "schrot": "Schrotflinte", "schildpistole": "Schild und Pistole", "schildstoss": "Schildstoß", "schub": "Schub", "schweben": "Schweben (halten)",
 	"muenze": "Münzwurf", "dash": "Dash (halten)", "elem_q": "Element Geld", "elem_x": "Element Chaos", "elem_v": "Element Zauber",
-	"zauber": "Zaubern", "blink": "Blink", "doppelsprung": "Doppelsprung", "automat": "Spielautomat", "paulslot": "Paulslot",
+	"zauber": "Zaubern", "blink": "Blink", "doppelsprung": "Doppelsprung", "automat": "Multicast ×3", "paulslot": "Multicast ×4",
 }
 ## Reihenfolge der Tasten in Übersicht und Auswahl.
 const EGO_TASTEN: Array[String] = ["links", "rechts", "Q", "E", "R", "V", "X", "C", "shift", "leertaste"]
@@ -1673,15 +1767,18 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ##   zauber: R wirkt, was in den Slots liegt (1, 2 oder 3 Elemente: klein, mittel, groß; Q Geld, X Chaos, V Zauber),
 ##     danach sind die Slots leer. „cast“ und „abkling“ je Größe (eigene Abklingzeit), ein Zauber darf eigenes „cast“
 ##     haben; „wirkt“ = Bild des Zauber-Streifens, bei dem er wirkt; „halb“ = Stärke einer noch nicht gelernten Mischung.
-##     Spielautomat (ab Stufe „automat“): eine Walze dreht („walzen_takt“ s je Symbol), jeder Zauber hält sie auf dem
-##     gezeigten Element an, dann dreht die nächste; stehen alle drei, wirkt ihr großer Zauber gratis. Drei gleiche
-##     (ab Stufe „paulslot“): bis Wellenende alle „paulslot_takt“ s ein zufälliger Zauber. Bis „sil_max“ Silhouetten;
+##     Spielautomat: beim Zaubern drehen drei Walzen zufällig (mindestens „walzen_min“ s, Spannung +„spannung“ s).
+##     Zeigen alle ein Element des Zaubers: Jackpot = Multicast ×2 (ab Stufe „automat“ ×3, ab „paulslot“ ×4), je
+##     Wiederholung „multi_pause“ s später. „chance“ = Jackpot-Chance [klein, mittel, groß gemischt, groß rein].
+##     Zwei Treffer: kleiner_gewinn (Stärke, Jetons). „walzen_timing“ = true schaltet die stillgelegte Timing-Fassung
+##     ein: eine Walze dreht („walzen_takt“ s je Symbol), jeder Zauber hält sie an, die dritte wirkt ihren großen Zauber
+##     gratis; drei gleiche = Paulslot (alle „paulslot_takt“ s ein Zufallszauber bis Wellenende). Bis „sil_max“ Silhouetten;
 ##     jede wirft beim Münzwurf mit „mitwurf“ der Stärke mit, wenn ein Gegner in Wurfweite ist.
 ##   gluecksbombe.stufen: [Name, Anteil, Schaden, Radius, Rückstoß in Feldern] – gewürfelt beim Platzen.
 ##   silhouette: Relais im „radius“ um sie (+„relais_weite“ Felder), Echo mit „echo“ der Stärke, Band bis „band_max“ Felder.
 ##   Zauber (sortierte Kombination, PaulZauber.KOMBI): klein Q muenzfaecher, X wuerfelwurf, V doppelgaenger; mittel
 ##     QQ geldwirbel, XX gluecksbombe, VV bannkreis, QX schnellfeuer, QV falschgeld, VX zaubertrick; groß QQQ goldregen,
-##     XXX inflation, VVV spiegel, QQX zahltag, QQV schmiergeld, QXX kurssturz, VXX sturmlauf, QVV einsatz,
+##     XXX inflation, VVV spiegel, QQX zahltag, QQV schmiergeld, QXX kurssturz, VXX sturmlauf, QVV pfaendung,
 ##     VVX echosturm, QVX jackpot.
 ##   kontakt: Dash oder Blink durch ein langsames Geschoss (Glücksbombe) im „abstand“ zur Strecke.
 ## Rückansicht je Held für die Schulterperspektive (HeldSchulter): Ordner, Dateipräfix der Streifen und Höhe der
@@ -1697,7 +1794,9 @@ const PAUL_EGO := {
 	"muenze": {"schaden": 16.0, "takt": 0.45, "weite": 11.0, "tempo": 26.0, "wurf": 0.35, "los": 0.1, "radius": 0.36},
 	"jetons": {"treffer_je": 3, "kill": 2, "tod": 0.3, "leben": 0.1},
 	"zauber": {"cast": [0.35, 0.7, 0.9], "wirkt": 5, "abkling": [2.0, 6.0, 12.0], "halb": 0.5, "walzen_takt": 0.8,
-		"walzen_stehen": 1.6, "paulslot_takt": 4.0, "sil_max": 3, "mitwurf": 0.4},
+		"walzen_stehen": 1.6, "paulslot_takt": 4.0, "sil_max": 3, "mitwurf": 0.4,
+		"walzen_timing": false, "chance": [0.12, 0.08, 0.06, 0.11], "walzen_min": 0.8, "spannung": 0.45, "multi_pause": 0.6},
+	"kleiner_gewinn": {"jetons": 2, "staerke": 1.25},
 	# klein: Münzfächer (Kegel aus „muenzen“ Münzen, je „schaden“ × Münzschaden), Würfelwurf (Linie, jeder getroffene
 	# Gegner bekommt die gewürfelte Augenzahl: 1 Frost, 2 Betäubung, 3 Markierung, 4 Rückstoß, 5 doppelter Schaden,
 	# 6 Jeton), Doppelgänger (Silhouette am Ziel)
@@ -1728,13 +1827,15 @@ const PAUL_EGO := {
 		"band_max": 9.0, "band_breite": 0.4, "flackern": 2.0},
 	"falschgeld": {"weite": 9.0, "liegt": 4.0, "leben": 400.0, "knall": 60.0, "knall_radius": 1.8},
 	"schmiergeld": {"radius": 2.2, "weite": 9.0, "sek": 3.0, "drift": 0.4},
-	"inflation": {"cast": 1.0, "spruenge": 3, "je_jetons": 5, "max": 7, "schaden": 35.0, "weite": 2.5, "ziel_weite": 9.0,
-		"sprung_takt": 0.35, "knall": 45.0, "knall_radius": 1.5},
+	# Inflation: Überlauf-Kette mit einem Schadens-Pool („pool“); jeder Treffer verbraucht so viel, wie der Gegner an
+	# Leben verliert, der Rest springt weiter. Solange Sprünge übrig sind, trägt jeder mindestens „schaden“.
+	"inflation": {"cast": 1.0, "pool": 240.0, "spruenge": 5, "je_jetons": 5, "max": 9, "schaden": 35.0, "weite": 2.5,
+		"ziel_weite": 9.0, "sprung_takt": 0.35, "knall": 45.0, "knall_radius": 1.5},
 	"zaubertrick": {"weite": 6.0, "riss_sek": 1.5, "schaden": 25.0, "rueck": 0.8, "breite": 0.5},
-	# Einsatz gewinnt, wenn darin „anteil“ der Leben aller Gegner im Feld zerstört ist oder eine Elite darin fällt;
-	# Lohn und Knall wachsen je Welle. Spiegelkabinett: bis die große Abklingzeit um ist, dazu „plus“ s.
-	"einsatz": {"radius": 2.5, "weite": 9.0, "sek": 6.0, "anteil": 0.5, "lohn": 6, "lohn_je_welle": 0.5, "schaden": 90.0,
-		"schaden_je_welle": 0.06, "rueck": 1.0},
+	# Pfändung (ersetzt den Einsatz): Siegel-Feld „sek“ s; wer darin steht, nimmt ×„aufschlag“ Schaden von allem (auch
+	# Truppen und Türme) und lässt beim Tod „jetons“ Jetons fallen. Echo an Silhouetten.
+	# Spiegelkabinett: bis die große Abklingzeit um ist, dazu „plus“ s.
+	"pfaendung": {"radius": 2.5, "weite": 9.0, "sek": 6.0, "aufschlag": 1.3, "jetons": 2},
 	"spiegel": {"plus": 4.0, "abstand": 2.0},
 	"jackpot": {"walzen": 1.2, "takt": 0.4, "regen_radius": 1.2, "regen_sek": 1.2, "bombe": 50.0, "kreis_radius": 1.2,
 		"kreis_sek": 2.5, "ringe_sek": 2.0, "ringe_radius": 3.0},
@@ -1748,7 +1849,8 @@ const PAUL_EGO := {
 	# (die ersten 8) und beute.png (der Rest). „art“ und „bereich“ je Eintrag; „gewicht“: Ziehchance in %, so verteilt,
 	# dass jeder Bereich (Schaden, Tempo, Kontrolle, Sicherheit, Geld, Chaos) etwa ein Sechstel bekommt. Ab Stufe III
 	# gelten für die seltenen „selten_ab3“ (Rest anteilig).
-	# Werte je Stufe I–IV: tempo/weite/kraft/sprint +Anteil, kasino: Walzen des Spielautomaten ×langsamer,
+	# Werte je Stufe I–IV: tempo/weite/kraft/sprint +Anteil, kasino: ×Chance auf Jackpot und Kleinen Gewinn (Jackpot
+	# höchstens „jackpot_max“; mit „walzen_timing“: Walzen ×langsamer),
 	# kuehl −Anteil der Abklingzeiten, glueck: Wiederholungen „wdh“ mit „staerke“ nach „verz“ s, granate: Magazin je
 	# Welle und Schadensfaktor (Werte und Granate wie Sonde 7s Luftschlag).
 	# Runen: doppel Schaden +Anteil (mal den Krafttrank), hast Wurf- und Lauftempo +Anteil, illusion „sil“ Silhouetten
@@ -1771,7 +1873,7 @@ const PAUL_EGO := {
 		"gewicht": [5.0, 6.0, 5.0, 7.0, 4.0, 4.0, 3.0, 3.0,
 			5.0, 4.0, 6.0, 5.0, 5.0, 4.0, 5.0, 4.0, 7.0, 9.0,
 			3.0, 3.0, 3.0],
-		"selten": ["glueck", "granate", "ladestrahl", "sondeschild", "pliplop"], "selten_ab3": 5.0, "beutel": 3,
+		"selten": ["glueck", "granate", "ladestrahl", "sondeschild", "pliplop"], "selten_ab3": 5.0, "beutel": 3, "jackpot_max": 0.5,
 		"doppel": [0.25, 0.5, 0.75, 1.0],
 		"hast": [0.1, 0.15, 0.2, 0.3],
 		"illusion": {"sil": [1, 2, 2, 2], "abstand": 2.0},
@@ -3124,8 +3226,12 @@ const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul"
 ## Truppenschaden im Brakk-Modus: Pauls Partien (136 Runden) zeigten in R10–R15 rund 40 % Truppenanteil, R5 18 %;
 ## ×1,3 zielt auf 45–50 % in R10–R15 (schnellere Kills nehmen dem Helden zusätzlich Anteil).
 const BRAKK_TRUPPEN_SCHADEN := 1.3
+## Einstieg in den Brakk-Modus (brakk_landung.gd): Landungssequenz mit Blick von außen und, in Befehl 24, Auftakt-Flug.
+## Aus: nur die kurze Landung (wie nach einem Fortsetzen).
+static var BRAKK_EINSTIEG_SEQUENZ := true
 const UEBUNG_CHALLENGE_SEK := 30.0      # Übungsgelände: Dauer der Schießstand-Challenge
-const UEBUNG_CHALLENGE_NEU := 0.3       # … und so schnell stehen die Scheiben dabei wieder
+## Schießstand im Übungsgelände: drei Startfelder Leicht / Normal / Schwer (aus: nur Normal).
+static var SCHIESSSTAND_STUFEN := true
 # Ego-/Schultersicht, Bewegungsgefühl (ego_gefuehl.gd; Schalter „Bewegungsglättung“ aus = sofort volle Geschwindigkeit)
 const EGO_BESCHLEUNIGUNG := 20.0        # Felder/s²: von 0 auf Lauftempo 3 in 0,15 s
 const EGO_BREMSEN := 30.0               # Felder/s²: steht nach 0,1 s
@@ -3134,6 +3240,8 @@ const EGO_COYOTE := 0.1                 # s: so lange nach dem Verlassen einer K
 const EGO_SPRUNG_PUFFER := 0.12         # s: so früh vor der Landung gedrückt, springt er beim Aufsetzen
 const EGO_ZIEL_REIBUNG := 0.7           # Mausempfindlichkeit, solange das Fadenkreuz auf einem Gegner liegt (nur Maus)
 const EGO_ZIEL_REIBUNG_RAND := 1.4      # … Trefferradius dafür etwas größer
+const EGO_ALTE_WEGE_MAX := 2           # Ego/Schulter: so viele alte Gegnerwege bleiben gepunktet (jede Wegänderung, z. B. der
+                                        # Kampfplatz der Bossarena, legte sonst einen dazu – der Boden zeichnete sich immer teurer)
 const SCHULTER_TRAEGHEIT := 12.0        # 1/s: so schnell holt die Schulterkamera die Figur ein (Zeitkonstante 0,08 s)
 const SCHULTER_ROLLE_KIPP := 0.0        # Schulter: Anteil des Kamera-Kippens bei der Rolle (Ego: 1)
 const TUMBLE_PROFIL := 1.5              # Rolle: Tempo am Anfang (× Mittel), am Ende 2 − 1,5 = 0,5
@@ -3408,7 +3516,7 @@ static var BOSS_ANSAGE_TIPPEN := 40.0
 static var BOSS_FIGUR_MAX_PX := 360.0
 static var BOSS_UMRISS_PX := 1.5                    # Nemesis-Umriss (alle Benannten) so breit auf dem Bildschirm
 static var BOSS_TELEGRAPH_UMRISS_PX := 2.0          # … in der Ansage so breit, pulsierend in der Telegraph-Farbe
-static var BOSS_STURM_NEIGUNG := 16.0               # Sturm ohne Front-Blatt: die Lauf-Zeile, so viele Grad vorgebeugt
+static var BOSS_STURM_NEIGUNG := 0.0                # Sturm ohne Front-Blatt: die Lauf-Zeile, so viele Grad vorgebeugt (0: aufrecht, der Boden reagiert – nemesis_sturmspur.gd)
 static var BOSS_FRONT_WINKEL := 50.0               # Boss-Präsenz 2 (7.12., Paul): Front-Blatt, wenn Blickrichtung und Richtung zu Brakk weniger als so viele Grad trennen
 static var BOSS_AUSHOLEN_HALT := 0.1               # Ausholen: Bild 1 so viele Sekunden, dann Bild 2 bis zum Schuss
 static var BOSS_RUECKSTOSS_SEK := 0.1              # Rückstoß beim Abfeuern: so lange …
@@ -3451,6 +3559,13 @@ static var BOSS_SNIPER_HELL_SEK := 10.0            # … dann so lange sichtbar,
 static var BOSS_SNIPER_LICHT := 0.65               # Helligkeit des Bilds im Dunkeln (1 = normal)
 static var BOSS_SNIPER_BLENDE := 0.3               # Ein-/Ausblenden (s)
 static var BOSS_SNIPER_NACHGLUEHEN := 0.5          # nach einem Angriff noch so lange sichtbar (s)
+## Tarnung in der Dunkelphase (nemesis_sniper_dunkel.gd): unsichtbar auch beim Ausholen, Linsenblitz als Ansage,
+## Stellungswechsel zur Seite. Aus: der Scharfschütze wird beim Ausholen sichtbar wie bisher.
+static var SNIPER_TARNUNG_AN := true
+static var SNIPER_TARNUNG_ANSAGE := 0.6          # Linsenblitz mindestens so lange vor einem Tarnschuss (s)
+static var SNIPER_TARNUNG_SICHT := 1.5           # nach einem Tarnschuss so lange voll sichtbar (Mündungsfeuer)
+static var SNIPER_TARNUNG_WECHSEL_FELDER := 3.0  # Stellungswechsel: so weit zur Seite ...
+static var SNIPER_TARNUNG_WECHSEL_SEK := 1.6     # ... in dieser Zeit
 static var BOSS_SNIPER_TREFFER_SEK := 1.0          # je Treffer von Brakk so lange als Umriss sichtbar …
 static var BOSS_SNIPER_TREFFER_MAX := 3.0          # … höchstens so lange gestapelt
 static var BOSS_SNIPER_FENSTER := 1.0              # H-4 (27.11., Paul): sein verwundbares Fenster je Schritt (s; vorher BOSS_ABFOLGE_FENSTER 1,25) …

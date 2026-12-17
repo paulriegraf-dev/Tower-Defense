@@ -57,6 +57,9 @@ func _zahltag(o: Dictionary) -> void:
 	auren.append({"sil": o["sil"], "rest": float(d["sek"]) * z.echo_faktor(o), "voll": float(d["sek"]), "takt": 0.0, "n": 0,
 		"staerke": float(o["staerke"]), "illusion": bool(o["illusion"]), "r": r * Werte.ZELLE, "knoten": mi})
 	z.texte.append({"p3": ego._fuss3d() + Vector3(0, 1.6, 0), "text": tr("Zahltag!"), "farbe": PaulZauber.GOLD, "t": 0.0})
+	var au: Dictionary = auren[-1]
+	z.fx.spiele("aura", ego._zu3d(_aura_mitte(au), 0.0), r * 2.0 / 1.1, Color(1, 1, 1, 0.35), float(au["rest"]), Vector2.ZERO,
+		func() -> Vector3: return ego._zu3d(_aura_mitte(au), 0.0))
 	kit.klang("paul_kasse", "gold_zaehlen", -4.0)
 
 
@@ -146,6 +149,7 @@ func _sturmlauf(o: Dictionary) -> void:
 	stuerme.append({"rest": float(d["kanal"]), "takt": 0.0, "reihe": reihe, "i": 0, "staerke": float(o["staerke"]),
 		"illusion": bool(o["illusion"])})
 	ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, float(d["kanal"]))
+	z.fx.spiele("aura", ego._fuss3d(), 1.5, Color(1, 1, 1, 0.5), float(d["kanal"]), Vector2.ZERO, func() -> Vector3: return ego._fuss3d())
 	kit.klang("paul_glitzer", "ui-klick", -4.0)
 
 

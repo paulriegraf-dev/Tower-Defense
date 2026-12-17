@@ -550,7 +550,7 @@ func _male_minikarte() -> void:
 	var unter := holo.minikarte_zusatz(ci, o, zelle, gross) if neu else 0.0   # CP, Ringfelder, Med-Kits
 	var k := zelle / float(Werte.ZELLE)
 	for gg: Gegner in ego.spiel.ego_gegner():
-		if is_instance_valid(gg) and not gg._tot:
+		if is_instance_valid(gg) and not gg._tot and not bool(gg.get_meta("getarnt", false)):   # getarnter Scharfschütze
 			var p := o + Vector2(gg.position.x, gg.position.y - Werte.KARTE_OBEN) * k
 			ci.draw_rect(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), Color("ff5a6e"))
 	# Brakk: Pfeil in Blickrichtung, beim Bauen der Reichweitenkreis

@@ -165,6 +165,12 @@ static func _in_katalog(k: String, m: Material, art: String) -> void:
 		var b := kopie as BaseMaterial3D
 		for i in BaseMaterial3D.TEXTURE_MAX:
 			b.set_texture(i, _textur_ersatz(b.get_texture(i)))
+		# Godot speichert bei unbeleuchteten Materialien Leuchten u. a. nicht mit (Eigenschaft ausgeblendet) – der
+		# Katalog wärmte sonst eine andere Shader-Variante vor. Die Merkmale stehen deshalb zusätzlich in den Metadaten.
+		var feat: Array[int] = []
+		for i in BaseMaterial3D.FEATURE_MAX:
+			feat.append(int(b.get_feature(i)))
+		b.set_meta("merkmale", feat)
 	elif kopie is ShaderMaterial:
 		var s := kopie as ShaderMaterial
 		s.shader = s.shader.duplicate()   # Code einbetten
@@ -318,6 +324,10 @@ static func _auftrag_3d(i: int, datei: String, art: String, flaeche: QuadMesh, t
 	var m: Material = load(ORDNER + datei) if ResourceLoader.exists(ORDNER + datei) else null
 	if m == null or not is_instance_valid(traeger):
 		return null
+	if m is BaseMaterial3D and m.has_meta("merkmale"):
+		var feat: Array = m.get_meta("merkmale")
+		for f in mini(feat.size(), BaseMaterial3D.FEATURE_MAX):
+			(m as BaseMaterial3D).set_feature(f, bool(feat[f]))
 	var g: GeometryInstance3D
 	if art == "3dm":
 		var mm := MultiMesh.new()

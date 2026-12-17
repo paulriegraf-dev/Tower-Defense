@@ -96,6 +96,7 @@ func abfeuern(art: String) -> void:
 
 
 var _t := 0.0
+var _schritt_bild := -1
 
 
 ## Jeden Schritt (echte Sekunden).
@@ -106,7 +107,11 @@ func weiter(echt: float) -> void:
 		var z: int = e._sprite._zelle
 		_blatt()
 		e.set_meta("neigung", 0.0 if front else Werte.BOSS_STURM_NEIGUNG)   # von vorn kein seitliches Vorbeugen
-		e._sprite.region_rect = Rect2((int(_t * LAUF_TAKT) % LAUF_BILDER) * z, LAUF_ZEILE * z, z, z)
+		var bild := int(_t * LAUF_TAKT) % LAUF_BILDER
+		if bild % (LAUF_BILDER / 2) == 0 and bild != _schritt_bild:
+			NemesisSturmspur.schritt(e, bild == 0)   # schwerer Schritt: Staub, Riss, Wackeln
+		_schritt_bild = bild
+		e._sprite.region_rect = Rect2(bild * z, LAUF_ZEILE * z, z, z)
 		return
 	if _zeile < 0 or not is_instance_valid(e):
 		return

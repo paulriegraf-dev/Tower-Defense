@@ -223,36 +223,53 @@ func _laden() -> void:
 	p.glitzer_verteilen()
 	p._setzen(gw)
 	pruefe(p.glitzer.has(gw) and p.glitzer_frei == 0 and p.platzieren == "", "Glitzer-Staub: Erdwall glitzert")
-	# Kredithai
-	p.bauten[w + Vector2i(0, 1)] = "kredit"
-	s().budget = 100
-	var betrag := p.kredit_betrag()
-	var kt := p.kredit_nehmen()
-	pruefe(int(s().budget) == 100 + betrag and int(p.kredit["schuld"]) > betrag, "Kredit: +%d, Schuld %d („%s“)" % [betrag, int(p.kredit.get("schuld", 0)), kt])
-	pruefe(p.kredit_nehmen() != "" and int(s().budget) == 100 + betrag, "Kredit: kein zweiter, solange einer läuft")
-	var leben0: int = s().leben
-	s().budget = 0
-	s().welle = int(p.kredit["faellig"])
-	p.runde_ende(0, 60.0)
-	pruefe(p.kredit.is_empty() and int(s().leben) == leben0 - Werte.PAUL_KREDIT_STRAFE, "Kredit geplatzt: %d Leben weg" % Werte.PAUL_KREDIT_STRAFE)
-	s().leben = leben0
-	s().welle = 2
-	p.bauten.erase(w + Vector2i(0, 1))
-	# Sparschwein: Zins nach Lage
-	var hinten: Vector2i = s().karte.basis + Vector2i(-1, 0)
-	var vorn: Vector2i = Werte.ANGRIFFS_ZELLE + Vector2i(2, 0)
-	p.bauten[hinten] = "schwein"
-	var z_hinten := p.schwein_zins()
-	p.bauten.erase(hinten)
-	p.bauten[vorn] = "schwein"
-	var z_vorn := p.schwein_zins()
-	pruefe(z_vorn > z_hinten * 3.0, "Sparschwein: vorn %d %%, hinten %d %%" % [roundi(z_vorn * 100.0), roundi(z_hinten * 100.0)])
-	s().budget = 400
-	p.schwein_einzahlen()
-	p.runde_ende(0, 60.0)
-	pruefe(p.schwein == 100 + roundi(100 * z_vorn), "Sparschwein: Zins gutgeschrieben (%d)" % p.schwein)
-	p.bauten.erase(vorn)
-	p.schwein = 0
+	# Börse: Anteil an einem Turm, Kill zahlt Kurs-Gold und hebt den Kurs, Ausfall senkt ihn, Verkauf zum Wert
+	var bw := w + Vector2i(0, 1)
+	p.bauten[bw] = "boerse"
+	var tz := Karte.KEINE
+	for tzz: Vector2i in s().karte.turm_art:
+		tz = s().karte.haupt(tzz)
+		break
+	var tz_neu := tz == Karte.KEINE
+	if tz_neu:
+		tz = w + Vector2i(0, 4)
+		s().baue(tz, Karte.WALL, true)
+		s().karte.ausbau[tz] = Karte.TURM
+		s().karte.turm_art[tz] = "funk"
+	s().budget = 500
+	p._aktie_setzen(tz)
+	pruefe(p.depots.size() == 1 and int(s().budget) == 500 - Werte.PAUL_BOERSE_ANTEIL, "Börse: Anteil am Turm gekauft")
+	pruefe(p._aktie_setzen(tz) != "" and p.depots.size() == 1, "Börse: kein zweiter Anteil am selben Wert, Depots je Stufe begrenzt")
+	s().schadensquelle = "turm:kanone"
+	s().schadensobjekt = tz
+	var bb0: int = s().budget
+	var beute0: int = s().beute
+	p._depot_kill()
+	pruefe(float(p.depots[0]["kurs"]) > 1.0 and int(s().budget) + int(s().beute) > bb0 + beute0, "Börse: Kill zahlt Kurs-Gold, Kurs steigt (%s)" % str(p.depots[0]["kurs"]))
+	var kurs1 := float(p.depots[0]["kurs"])
+	p.depots[0]["kills"] = 0
+	p._boerse_runde()
+	pruefe(float(p.depots[0]["kurs"]) < kurs1, "Börse: Runde ohne Kill senkt den Kurs")
+	for i in 400:   # kein Endlos-Gold: der Kurs hat einen Deckel
+		p._depot_kill()
+	pruefe(float(p.depots[0]["kurs"]) <= Werte.PAUL_BOERSE_KURS_MAX + 0.001, "Börse: Kurs bleibt unter %s" % str(Werte.PAUL_BOERSE_KURS_MAX))
+	var wert := PaulModus.depot_wert(p.depots[0])
+	bb0 = s().budget
+	p.aktie_verkaufen(0)
+	pruefe(p.depots.is_empty() and int(s().budget) == bb0 + wert, "Börse: Verkauf zum Wert (+%d)" % wert)
+	p.bauten.erase(bw)
+	s().schadensquelle = ""
+	if tz_neu:
+		s().karte.ausbau.erase(tz)
+		s().karte.turm_art.erase(tz)
+	# Agentur: legt zu Beginn der Bauphase einen Ortsauftrag in ihren Kreis
+	p.bauten[bw] = "agentur"
+	s().auftrag = Auftraege.paket(s())
+	p._agentur_auftraege()
+	var ortl: Array = (s().auftrag.get("liste", []) as Array).filter(func(l: Dictionary) -> bool: return l.has("ort") and l.has("agentur"))
+	pruefe(ortl.size() == 1 + (1 if p.kombi("makler") else 0) and int(ortl[0]["ort"][0]) == bw.x, "Agentur: ein Ortsauftrag im Kreis, mit Makler zwei (%s)" % (Auftraege.text(ortl[0]) if not ortl.is_empty() else "-"))
+	s().auftrag = {}
+	p.bauten.erase(bw)
 	# Bau-Stufen und Kombination
 	var st0 := p.stufe
 	p.bau_stufen["maut"] = 3
@@ -344,7 +361,7 @@ func _generator() -> void:
 	pruefe(not Auftraege._erfuellt(sp, auftrag, st_lauf, Auftraege.eintrag("standhaft"), "ende"), "Standhaft: verlorener Checkpoint zählt")
 	sp._cp_verloren = 0
 	var weg := Auftraege.lauf_neu(sp, Auftraege.eintrag("umleitung"))
-	pruefe(int(weg["ziele"][0]) == int(sp.weg_info[0]) + 4, "Umleitung: Ziel = Gegnerweg %d + 4" % int(sp.weg_info[0]))
+	pruefe(int(weg["ziele"][0]) == int(sp.weg_info[0]) + 3, "Umleitung: Ziel = Gegnerweg %d + 3" % int(sp.weg_info[0]))
 	# Kettenwette: zahlt nur, wenn alle klappen – dann mit Faktor
 	p.perks.erase("grosskunde")
 	auftrag = Auftraege.paket(sp)
@@ -354,6 +371,7 @@ func _generator() -> void:
 	auftrag["zaehler"] = {"bau:wall": 3, "bau:stellung": 2}
 	auftrag.erase("bestand")   # hier nur die Kette prüfen: Zähler wie in alten Ständen
 	sp.budget = 1000
+	p.richtung_zahl = {}   # ohne Rang-Bonus
 	Auftraege.pruefe(sp, auftrag, "welle")
 	pruefe(int(sp.budget) == 1000 + roundi(100 * 1.5) + roundi(60 * 1.5), "Kettenwette ×1,5: Budget %d" % int(sp.budget))
 	auftrag = Auftraege.paket(sp)
@@ -517,27 +535,24 @@ func _a2() -> void:
 	pruefe(flug, "Münzflug ins Budget gestartet")
 	sp.runde_stats = {}
 	sp.auftrag = {}
-	# Sparschwein: offen = Lagezins, eingemauert = Satz von hinten
+	# Ortsauftrag: zählt nur, was im Zielkreis gebaut wird
 	var k: Karte = sp.karte
 	var z := _frei()
 	var alt_bauten: Dictionary = p.bauten.duplicate()
-	p.bauten.clear()
-	p.bauten[z] = "schwein"
-	var offen_zu := p.schwein_eingemauert()
-	var waelle: Array[Vector2i] = []
-	for dy in range(-2, 3):
-		for dx in range(-2, 3):
-			var n := z + Vector2i(dx, dy)
-			if (absi(dx) == 2 or absi(dy) == 2) and not k.feld.has(n):
-				k.feld[n] = Karte.WALL
-				waelle.append(n)
-	var hinten := float(Werte.PAUL_SCHWEIN_ZINS[0]) + float(Werte.PAUL_SCHWEIN_STUFE[p.bau_stufe("schwein") - 1])
-	pruefe(not offen_zu and p.schwein_eingemauert() and is_equal_approx(p.schwein_zins(), hinten), "Sparschwein: eingemauert gilt der Satz von hinten (%s)" % str(p.schwein_zins()))
-	p.schwein = 200
-	pruefe(p.schwein_naechste() == roundi(200 * hinten), "Sparschwein: nächste Runde +%d" % p.schwein_naechste())
-	p.schwein = 0
-	for n: Vector2i in waelle:
-		k.feld.erase(n)
+	sp.auftrag = Auftraege.paket(sp)
+	var lauf_ort := Auftraege.ort_karte(sp, z, 3.0, [0], ["ort_kills"])
+	(sp.auftrag["liste"] as Array).append(lauf_ort)
+	var a_ort := Auftraege.eintrag(str(lauf_ort["id"]))
+	var fern := z + Vector2i(8, 0)
+	sp.freie_waelle = 10
+	sp.baue(fern, Karte.WALL, true)
+	var w_fern := Auftraege._wert_lauf(sp, sp.auftrag, lauf_ort, "bau:wall")
+	sp.baue(z + Vector2i(1, 0), Karte.WALL, true)
+	var w_nah := Auftraege._wert_lauf(sp, sp.auftrag, lauf_ort, "bau:wall")
+	pruefe(str(a_ort.get("id", "")) == "ort_waelle" and w_fern == 0.0 and w_nah == 1.0, "Ortsauftrag: Erdwall außerhalb zählt nicht, im Kreis schon (%s/%s)" % [str(w_fern), str(w_nah)])
+	sp.auftrag = {}
+	k.feld.erase(fern)
+	k.feld.erase(z + Vector2i(1, 0))
 	p.bauten = alt_bauten
 
 
@@ -556,18 +571,13 @@ func _a3() -> void:
 			t.append(p.stufen_text(id, n))
 		texte[id] = t
 		pruefe(str(t[0]) != str(t[2]) and str(t[1]) != "", "Stufentexte %s: %s" % [id, str(t[2])])
-	var mal: Array = []
-	for n in range(1, 4):
-		p.perks["trinkgeld"] = n
-		mal.append(p.lohn_mal())
-	pruefe(is_equal_approx(mal[0], 1.2) and is_equal_approx(mal[1], 1.4), "Trinkgeld: Lohn ×%s" % str(mal))
-	p.perks.erase("trinkgeld")
+	_b3_perks(sp, p)
 	var erst: Array = []
 	for n in range(1, 4):
 		p.perks["abrissprofi"] = n
 		Werte.PAUL_ERSTATTUNG_PLUS = p.abriss_plus()
 		erst.append(Werte.erstattung())
-	pruefe(is_equal_approx(erst[0], 0.85) and is_equal_approx(erst[2], 1.0), "Abrissprofi: Erstattung %s" % str(erst))
+	pruefe(is_equal_approx(erst[0], 0.85) and is_equal_approx(erst[2], 0.95), "Abrissprofi: Erstattung %s (Deckel 95 %%)" % str(erst))
 	p.perks.erase("abrissprofi")
 	Werte.PAUL_ERSTATTUNG_PLUS = 0.0
 	p.perks["provision"] = 1
@@ -585,9 +595,10 @@ func _a3() -> void:
 	p.runde_erfuellt = 2
 	sp.budget = 1000
 	p.runde_ende(0, 30.0)
-	pruefe(int(sp.budget) == 1080, "Dividende II, 2 Aufträge: 1000 → %d" % int(sp.budget))
+	pruefe(int(sp.budget) == 1060, "Dividende II (3 %%), 2 Aufträge: 1000 → %d" % int(sp.budget))
 	p.perks.erase("dividende")
 	# Kombi-Anzeige: Perk × Kategorie
+	p.richtung_zahl = {}
 	p.perks["grossbaustelle"] = 1
 	var bau_a := Auftraege.eintrag("schraeglage")
 	pruefe(p.kombi("lobbyist") and is_equal_approx(p.lohn_mal(bau_a), 1.5), "Kombi Lobbyist: Bau-Auftrag ×%s" % str(p.lohn_mal(bau_a)))
@@ -623,7 +634,7 @@ func _a3() -> void:
 		if not p.angebot.is_empty():
 			p.karte_nehmen(0)
 	var gl := Auftraege.kette_glieder(sp.auftrag)
-	pruefe(gl >= 5 and is_equal_approx(Auftraege.kette_faktor(5), 4.0), "Kettenwette: %d Glieder, Faktor bei 5 = ×%s" % [gl, str(Auftraege.kette_faktor(5))])
+	pruefe(gl >= 5 and is_equal_approx(Auftraege.kette_faktor(5), 3.5), "Kettenwette: %d Glieder, Faktor bei 5 = ×%s" % [gl, str(Auftraege.kette_faktor(5))])
 	p.kette_schliessen()
 	sp.auftrag = {}
 	p.perks = alt_perks
@@ -639,3 +650,103 @@ func _stand() -> void:
 	p.perks.clear()
 	p.laden(d)
 	pruefe(p.marken == 2 and int(p.perks.get("trinkgeld", 0)) == 1 and p.bauten.size() >= 1, "Spielstand: Marken, Perks, Bauten")
+
+
+## B3: neue Perks je Stufe – Kleinunternehmer, Durchblick, Außendienst, Police, Bau-Fokus, Golduhr.
+func _b3_perks(sp: Node, p: PaulModus) -> void:
+	var alt_auftrag: Dictionary = sp.auftrag
+	var alt_welle: int = sp.welle
+	sp.welle = 6
+	# Kleinunternehmer: +2/+3/+5 Akten, nur Leicht und Normal, gleiche leichte stapeln sich
+	for n in range(1, 4):
+		p.perks["trinkgeld"] = n
+		sp.auftrag = Auftraege.paket(sp)
+		p.wahl_rest = 1
+		p.klein_rest = int(Werte.PAUL_KLEIN[n - 1])
+		p.misch_zahl = 0
+		p._mischen()
+		var genommen := 0
+		for k in 12:
+			if p.angebot.is_empty():
+				break
+			var i := 0
+			while i < p.angebot.size() and p.nehmen_grund(i) != "":
+				i += 1
+			if i >= p.angebot.size():
+				break
+			p.karte_nehmen(i)
+			genommen += 1
+		var liste: Array = sp.auftrag["liste"]
+		var schwer := liste.filter(func(l: Dictionary) -> bool: return int(Auftraege.eintrag(str(l["id"])).get("stufe", 0)) >= 2).size()
+		pruefe(genommen == 1 + int(Werte.PAUL_KLEIN[n - 1]) and schwer <= 1, "Kleinunternehmer %d: %d Akten genommen, höchstens 1 schwere (%d)" % [n, genommen, schwer])
+	sp.auftrag = Auftraege.paket(sp)
+	p.wahl_rest = 0
+	p.klein_rest = 2
+	var mauer := Auftraege.lauf_neu(sp, Auftraege.eintrag("mauerbau"))
+	p.angebot = [mauer.duplicate(true), mauer.duplicate(true)]
+	p.karte_nehmen(0)
+	p.karte_nehmen(p.angebot.find(p.angebot.filter(func(l: Dictionary) -> bool: return str(l["id"]) == "mauerbau")[0]) if p.angebot.any(func(l: Dictionary) -> bool: return str(l["id"]) == "mauerbau") else 0)
+	var st: Array = (sp.auftrag["liste"] as Array).filter(func(l: Dictionary) -> bool: return str(l["id"]) == "mauerbau")
+	pruefe(st.size() == 1 and int(st[0].get("stapel", 1)) == 2 and is_equal_approx(float(st[0]["ziele"][0]), float(mauer["ziele"][0]) * 2.0), "Kleinunternehmer: gleiche leichte Akte stapelt sich (Ziel %s)" % str(st[0]["ziele"] if not st.is_empty() else "-"))
+	p.perks.erase("trinkgeld")
+	p.klein_rest = 0
+	# Durchblick II: festgehaltene Akte bleibt beim Mischen liegen; III: Kategorie der ersten Akte
+	p.perks["steuertrick"] = 2
+	sp.auftrag = Auftraege.paket(sp)
+	p.wahl_rest = 1
+	p.misch_zahl = 0
+	p._mischen()
+	p.fest_id = str(p.angebot[0]["id"])
+	sp.budget = 5000
+	p.neu_mischen()
+	pruefe(p.angebot.any(func(l: Dictionary) -> bool: return str(l["id"]) == p.fest_id), "Durchblick II: %s bleibt liegen" % p.fest_id)
+	p.perks["steuertrick"] = 3
+	p.fest_id = ""
+	p.neu_mischen(-1, "bau")
+	pruefe(Auftraege.kategorie(Auftraege.eintrag(str(p.angebot[0]["id"]))) == "bau", "Durchblick III: erste Akte ist ein Bauauftrag")
+	p.perks.erase("steuertrick")
+	# Außendienst: Ortstermin im Koffer, +50 % wenn Paul im Zielkreis stand
+	p.perks["koffertraeger"] = 1
+	p.misch_zahl = 0
+	p._mischen()
+	pruefe(p.angebot.any(func(l: Dictionary) -> bool: return l.has("ort") and l.has("aussendienst")), "Außendienst: Ortstermin im Koffer")
+	var ol := Auftraege.ort_karte(sp, sp.karte.pfad[3], 3.0, [0], [])
+	var oa := Auftraege.eintrag(str(ol["id"]))
+	var ohne_da := p.lohn(ol, oa, 100)
+	ol["paul_da"] = true
+	var mit_da := p.lohn(ol, oa, 100)
+	pruefe(mit_da == roundi(ohne_da * 1.5), "Außendienst: Paul im Zielkreis %d statt %d" % [mit_da, ohne_da])
+	p.perks.erase("koffertraeger")
+	# Police: Police-Akten nur mit dem Perk; schwerer Auftrag gibt +1 Leben
+	var police_ohne := Auftraege._kandidaten(sp, 1, [], [], [], [], false).any(func(a: Dictionary) -> bool: return bool(a.get("police", false)))
+	p.perks["versicherung"] = 1
+	var police_mit := Auftraege._kandidaten(sp, 1, [], [], [], [], false).any(func(a: Dictionary) -> bool: return bool(a.get("police", false)))
+	sp.leben = p.max_leben() - 2
+	var l0: int = sp.leben
+	p.erfuellt({"stufe": 2, "name": "x"})
+	pruefe(not police_ohne and police_mit and int(sp.leben) == l0 + 1, "Police: Akten nur mit Perk, schwerer Auftrag +1 Leben")
+	p.perks.erase("versicherung")
+	# Bau-Fokus: erster Bau-Auftrag erstattet 25 / 50 / 100 % der Bauausgaben
+	var erst: Array = []
+	for n in range(1, 4):
+		p.perks["grossbaustelle"] = n
+		p.rucksack_erstattet = false
+		sp.auftrag = Auftraege.paket(sp)
+		sp.auftrag["zaehler"]["ausgaben"] = 200
+		erst.append(p.lohn({}, Auftraege.eintrag("mauerbau"), 0))
+	pruefe(erst == [50, 100, 200], "Bau-Fokus: Erstattung %s" % str(erst))
+	p.perks.erase("grossbaustelle")
+	# Golduhr: +3/+5/+8 Punkte
+	var uhr: Array = []
+	for n in range(1, 4):
+		p.perks["zinseszins"] = n - 1
+		p.perk_offen = 1
+		p.perk_angebot = ["zinseszins"]
+		p.perk_waehlen("zinseszins")
+		uhr.append(roundi(Werte.PAUL_ZINS_PLUS * 100.0))
+	pruefe(uhr == [3, 5, 8], "Golduhr: Zinspunkte %s" % str(uhr))
+	p.perks.erase("zinseszins")
+	Werte.PAUL_ZINS_PLUS = 0.0
+	p.runde_lohn = 0
+	sp.auftrag = alt_auftrag
+	sp.welle = alt_welle

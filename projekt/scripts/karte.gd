@@ -1182,6 +1182,8 @@ func _baue_routen(quellen: Variant = null) -> void:
 			var weg: Array = alt["weg"]
 			if neu.all(func(r: Dictionary) -> bool: return r["weg"] != weg) and alte_routen.all(func(r: Dictionary) -> bool: return r["weg"] != weg):
 				alte_routen.append({"weg": weg})
+		if spiel != null and spiel.get("ego") != null and alte_routen.size() > Werte.EGO_ALTE_WEGE_MAX:
+			alte_routen = alte_routen.slice(alte_routen.size() - Werte.EGO_ALTE_WEGE_MAX)
 	routen = neu
 
 
@@ -2166,6 +2168,20 @@ func _zeichne_ausbau(z: Vector2i, typ: int, alpha: float) -> void:
 		draw_texture_rect(neu_bild(WandGrafik.pfad("stellung")), Rect2(o + Vector2(2, -2), Vector2(60, 48)), false, a)
 		draw_texture(neu_bild(WandGrafik.pfad("bruestung")), o + Vector2(6, 26), a)
 		return
+	if Werte.grafik_neu and typ == TOR:
+		var tor_bild := _verbund_bild("top_tor")
+		if tor_bild != null:
+			# Tor im Mauerverbund: Pfosten an den Mauerseiten, Durchfahrt mit Schienen, Energietor quer darüber.
+			# Mit sichtbarer Front (2D, darunter kein Wall): oben nur der Teil über der Front, vorn die dunkle Öffnung.
+			var o := Vector2(z) * Werte.ZELLE
+			var waagrecht := _im_verbund(z + Vector2i.LEFT) or _im_verbund(z + Vector2i.RIGHT) \
+				or not (_im_verbund(z + Vector2i.UP) or _im_verbund(z + Vector2i.DOWN))
+			var hoehe := 64.0 if Werte.grafik_hd or inhalt(z + Vector2i.DOWN) == WALL else 46.0
+			draw_texture_rect_region(tor_bild, Rect2(o, Vector2(64, hoehe)), Rect2(0 if waagrecht else 64, 0, 64, hoehe), a)
+			if hoehe < 64.0 and waagrecht:
+				_r(z, 16, 46, 32, 18, Color("0b0a10") * a)
+				_r(z, 16, 46, 32, 2, Color("70d0da") * a)
+			return
 	if Werte.grafik_neu and typ == TURM:
 		if Werte.grafik_hd:
 			return   # HD-2D: Turm der Bauvorschau steht als Sprite3D auf dem Wall

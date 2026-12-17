@@ -1793,9 +1793,6 @@ msgstr "%d/%d wins"
 msgid "RANGLEITER"
 msgstr "RANK LADDER"
 
-msgid "Es zählen gewonnene Partien im Normal- und Brakk-Modus (Classic), in Herausforderungen und Szenarien sowie gehaltene Phantom-Verteidigungen. Nicht: Sandbox, Phantom-Angriff, Befehl 24."
-msgstr "Counted: matches won in Normal and Brakk Mode (Classic), in Challenges and Scenarios, and Phantom defenses held. Not counted: Sandbox, Phantom attacks, Order 24."
-
 msgid "[Esc] schließen"
 msgstr "[Esc] close"
 

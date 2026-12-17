@@ -54,6 +54,7 @@ var _war_angedockt := false         # hat schon einmal angedockt (fällt dann se
 var geworfen := false               # von der Wurf-Schleuder hinter die vordere Front geworfen
 var markiert := 0.0                 # Sekunden: von einem Scharfschützen markiert, nimmt mehr Schaden
 var markier_faktor := Werte.MARKIERUNG_FAKTOR   # so viel mehr Schaden nimmt er markiert (Brakks Zielring: weniger)
+var pfand := 1.0   # Pauls Pfändung (PaulMisch): so viel mehr Schaden nimmt er im Siegel-Feld, von allem
 var markiert_brakk := false          # die Markierung kommt von Brakks Zielring – Brakks eigene Treffer zählen dann nicht mit
 var gebremst := 0.0                 # Sekunden: von Plasmagel verlangsamt
 var furche := 0.0                   # Sekunden – steht in der Furche einer Feuerwalze (Batterie), langsamer
@@ -1496,6 +1497,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		menge *= markier_faktor
 	if sproede > 0.0:
 		menge *= float(Werte.TURM_STUFE_3["frost"]["sproede"]["sproede"])
+	menge *= pfand
 	if sondenblick_bis > 0 and spiel.schadensquelle.begins_with("fabrik:") and spiel.schadensquelle != "fabrik:-1,-1" and Time.get_ticks_msec() < sondenblick_bis:
 		menge *= float(Werte.SONDE7["sondenblick_bonus"])   # Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
 	var von_hinten := false   # Erfolg „Von hinten“
