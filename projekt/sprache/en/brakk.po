@@ -1803,8 +1803,8 @@ msgstr "Bolts"
 
 # ---- ego_modus.gd
 
-msgid "Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen"
-msgstr "Brakk Mode: move on the left · swipe right to aim · crosshair on an enemy: Brakk shoots · tap an ability, or hold and drag"
+msgid "Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: %s schießt · Fähigkeit tippen oder halten und ziehen"
+msgstr "Brakk Mode: move on the left · swipe right to aim · crosshair on an enemy: %s shoots · tap an ability, or hold and drag"
 
 msgid "Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle"
 msgstr "Brakk Mode with %s: WASD + mouse · [F] upgrade, [Del] demolish, [Z] undo, rings at the base · [I] Overview → Brakk Mode · Enter: wave"
@@ -2518,8 +2518,11 @@ msgstr "HANGAR"
 msgid "Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und [F] drücken: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle."
 msgstr "Three areas, each with its own arch, floor and light.\n\nShooting range (cyan): dummies on four lanes pop up, move and duck. At the console look at a button and press [F]: pick Easy, Normal or Hard, then Start – after 3-2-1 you have 30 seconds. Far, small and fast targets count more, hits in a row raise the multiplier. Hostages (violet and cyan, 'Do not shoot') cost points. Afterwards the result stands at the console. Without Start you can shoot freely.\n\nParkour (yellow): two walls and a row of blocks. Leaving the start arch starts the clock ('Go!'), the finish shows your time and best time. Turned back or fell: start again at the start arch.\n\nRange Fight (red): Start at the console sends real enemies through the hangar gate.\n\n[Enter] sends a practice wave at any time."
 
-msgid "Säule, Zeitlupe, Anker und Klon erscheinen rechts, sobald sie bereit sind. Ring wechseln: über den goldenen Knopf wischen."
-msgstr "Pillar, Slow Motion, Anchor and Clone appear on the right as soon as they are ready. Switch rings: swipe across the gold button."
+msgid "Fähigkeiten erscheinen rechts, sobald sie bereit sind. Ring wechseln: Ringsymbol am goldenen Knopf antippen oder darüber wischen."
+msgstr "Abilities appear on the right as soon as they are ready. Switch rings: tap the ring icon on the gold button or swipe across it."
+
+msgid "Wischen oder Ringsymbol: Ring wechseln"
+msgstr "Swipe or tap the ring icon: switch rings"
 
 msgid "zaubern dreht die Walzen"
 msgstr "casting spins the reels"
@@ -2631,3 +2634,6 @@ msgstr "Like a real mission: targets duck, streaks count."
 
 msgid "Schnell, Zickzack, Flinke – und Geiseln: nicht schießen!"
 msgstr "Fast, zigzag, nimble ones – and hostages: do not shoot!"
+
+msgid "Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und den goldenen Knopf antippen: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor."
+msgstr "Three areas, each with its own arch, floor and light.\n\nShooting range (cyan): dummies on four lanes pop up, move and duck. At the console look at a button and tap the gold button: pick Easy, Normal or Hard, then Start – after 3-2-1 you have 30 seconds. Far, small and fast targets count more, hits in a row raise the multiplier. Hostages (violet and cyan, 'Do not shoot') cost points. Afterwards the result stands at the console. Without Start you can shoot freely.\n\nParkour (yellow): two walls and a row of blocks. Leaving the start arch starts the clock ('Go!'), the finish shows your time and best time. Turned back or fell: start again at the start arch.\n\nRange Fight (red): Start at the console sends real enemies through the hangar gate."

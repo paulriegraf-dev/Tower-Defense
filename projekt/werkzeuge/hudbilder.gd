@@ -210,6 +210,7 @@ func _anzeigen() -> Array:
 				{"stufe": 0, "name": "Sparfuchs", "pflicht": false, "text": "Beende die Runde mit mindestens 200 Budget", "lohn": "+40 Budget", "stand": "340/200", "zustand": "bereit"},
 				{"stufe": 1, "name": "Kein Durchkommen", "pflicht": true, "text": "Kein Gegner erreicht einen Checkpoint", "lohn": "Gratis-Turm", "stand": "", "zustand": "halb"},
 				{"stufe": 2, "name": "Blitzsieg", "pflicht": false, "text": "Welle in 40 Sekunden", "lohn": "+90 Budget", "stand": "", "zustand": "nein"}]
+			h._miss_auftraege()
 			h._ordne_an()
 			h._auftraege.queue_redraw()
 			s.process_mode = Node.PROCESS_MODE_DISABLED,

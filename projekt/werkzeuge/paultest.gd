@@ -373,6 +373,8 @@ func _generator() -> void:
 	sp.budget = 1000
 	p.richtung_zahl = {}   # ohne Rang-Bonus
 	Auftraege.pruefe(sp, auftrag, "welle")
+	pruefe(int(sp.budget) == 1000, "Kettenwette: während der Welle noch nichts gezahlt (%d)" % int(sp.budget))
+	Auftraege.pruefe(sp, auftrag, "ende")
 	pruefe(int(sp.budget) == 1000 + roundi(100 * 1.5) + roundi(60 * 1.5), "Kettenwette ×1,5: Budget %d" % int(sp.budget))
 	auftrag = Auftraege.paket(sp)
 	auftrag["kette"] = true
@@ -382,6 +384,7 @@ func _generator() -> void:
 	auftrag.erase("bestand")
 	sp.budget = 1000
 	Auftraege.pruefe(sp, auftrag, "welle")
+	Auftraege.pruefe(sp, auftrag, "ende")
 	pruefe(int(sp.budget) == 1000, "Kettenwette geplatzt: nichts gezahlt (%d)" % int(sp.budget))
 	# Strang: Kapitel 1 erfüllt → Kapitel 2 liegt in der nächsten Bauphase bei; Finale zahlt extra
 	p.strang = {}
@@ -471,7 +474,9 @@ func _a1() -> void:
 	Auftraege.pruefe(sp, auftrag, "welle")
 	pruefe(str(bes["fertig"]) == "" and bool(bes["welle_ok"]), "Volle Besatzung: beim Wellenstart noch offen")
 	Auftraege.pruefe(sp, auftrag, "frist")
-	pruefe(str(bes["fertig"]) == "ja", "Volle Besatzung: nach der Frist entschieden")
+	pruefe(str(bes["fertig"]) == "" and str((bes["teile"] as Array)[0]) == "ja", "Volle Besatzung: nach der Frist still abgehakt")
+	Auftraege.pruefe(sp, auftrag, "ende")
+	pruefe(str(bes["fertig"]) == "ja", "Volle Besatzung: nach dem Kampf abgerechnet")
 	# Kahlschlag: Leben nur durch Gegner, erst am Rundenende; Teilziele einzeln
 	auftrag = Auftraege.paket(sp)
 	auftrag.erase("bestand")
@@ -515,7 +520,7 @@ func _a1() -> void:
 	sp.auftrag = {}
 
 
-## A2: Abriss 75 %, Lohn sofort bei erreichten Kills, Sparschwein eingemauert.
+## A2: Abriss 75 %, Kill-Ziel während der Welle nur abgehakt, Lohn nach dem Kampf, Sparschwein eingemauert.
 func _a2() -> void:
 	var sp := s()
 	var p: PaulModus = sp.paul
@@ -525,14 +530,30 @@ func _a2() -> void:
 	var lauf := {"id": "turmschuetzen", "ziele": [8.0], "budget": 40, "welle_ok": false, "fertig": ""}
 	auftrag["liste"] = [lauf]
 	sp.auftrag = auftrag
+	while p.tafel.nachlauf.laeuft():   # Reihe aus den Prüfungen davor beenden
+		p.tafel.nachlauf.ueberspringen()
+	p.tafel.zu()
+	p.tafel.stempel_leeren()
 	sp._auftrag_pruefen("welle")
 	var vor := int(sp.budget)
 	sp._auftrag_pruefen("sofort")
-	pruefe(str(lauf["fertig"]) == "ja" and int(sp.budget) > vor, "Feuerschutz zahlt sofort, wenn die Kills erreicht sind (+%d)" % (int(sp.budget) - vor))
+	pruefe(str(lauf["fertig"]) == "" and str((lauf["teile"] as Array)[0]) == "ja" and int(sp.budget) == vor, "Feuerschutz: Kills erreicht, still abgehakt, noch kein Lohn")
+	pruefe(str(Auftraege.zeilen(sp, auftrag)[0]["zustand"]) == "ja", "Auftragsliste zeigt das Ziel als erfüllt")
+	pruefe(not p.tafel.nachlauf.laeuft() and p.tafel._stempel.is_empty(), "während der Welle kein Stempel")
+	sp._auftrag_pruefen("ende")
+	pruefe(str(lauf["fertig"]) == "ja" and int(sp.budget) > vor, "Feuerschutz zahlt nach dem Kampf (+%d)" % (int(sp.budget) - vor))
+	var nl: PaulNachlauf = p.tafel.nachlauf
+	pruefe(nl.laeuft() and nl.stufe == "karte" and p.tafel._stempel.is_empty(), "nach dem Kampf: erst die Abrechnungskarte, Stempel wartet")
+	nl.ueberspringen()   # Karte
+	nl.ueberspringen()   # Pause
+	nl.takt(0.0)
 	var flug := false
 	for c: Node in (sp._hud.wurzel as Control).get_children():
 		flug = flug or c is PaulGeldflug
-	pruefe(flug, "Münzflug ins Budget gestartet")
+	pruefe(flug and not p.tafel._stempel.is_empty(), "Stempel mit Münzflug ins Budget")
+	nl.ueberspringen()   # Stempel
+	nl.ueberspringen()   # Pause → Beförderung/Koffer
+	pruefe(not nl.laeuft(), "Reihe zu Ende")
 	sp.runde_stats = {}
 	sp.auftrag = {}
 	# Ortsauftrag: zählt nur, was im Zielkreis gebaut wird
@@ -605,7 +626,12 @@ func _a3() -> void:
 	pruefe(PaulModus.partner_name("kat:bau") == Sprache.t("%s-Aufträge") % Sprache.t("Bau"), "Partner-Name: %s" % PaulModus.partner_name("kat:bau"))
 	var mit := PaulModus.kombis_mit("grossbaustelle").map(func(k: Array) -> String: return str(k[0]))
 	pruefe(mit.has("lobbyist") and mit.has("bauloewe"), "Kombis des Rucksacks: %s" % str(mit))
+	# Kombis werden entdeckt, nicht verraten: im Tipp nur die laufende (✓), keine noch nicht erreichte
+	var tipp := p.tafel.tipp_text("grossbaustelle")
+	var bl: Dictionary = Werte.PAUL_KOMBIS["bauloewe"]
+	pruefe(tipp.contains("✓") and tipp.contains(tr(str(Werte.PAUL_KOMBIS["lobbyist"]["name"]))) and not p.kombi("bauloewe") and not tipp.contains(tr(str(bl["name"]))), "Tipp: laufende Kombi mit ✓, Bauloewe nicht verraten")
 	p.perks.clear()
+	pruefe(not p.tafel.tipp_text("grossbaustelle").contains("Kombi"), "Tipp ohne laufende Kombi nennt keine")
 	# Skalierung R5/R10/R15/R20: Lohn und Abriss-Ziel
 	var lohn: Array = []
 	var ziel: Array = []

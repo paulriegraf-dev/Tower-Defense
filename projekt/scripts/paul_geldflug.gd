@@ -9,12 +9,13 @@ const ABSTAND := 0.045    # Verzug zwischen zwei Münzen
 const PLUS_SEK := 1.4     # so lange steht „+n“ am Budget
 
 var hud: Node
-var _muenzen: Array = []  # {"von", "nach", "t", "bogen", "da"}
+var _muenzen: Array = []  # {"von", "nach", "t", "bogen", "da", "klang"}
 var _plus: Array = []     # [Betrag, Rest, Verzug]
 
 
-## Lohn `betrag` zeigen (Auftraege._zahle). Legt den Knoten im HUD bei Bedarf an.
-static func zeige(spiel: Node, betrag: int) -> void:
+## Lohn `betrag` zeigen (Auftraege._zahle, PaulNachlauf). Legt den Knoten im HUD bei Bedarf an.
+## `nr`: der wievielte erledigte Auftrag nach dem Kampf (ab 1) – je Auftrag einen Halbton höher (PaulNachlauf.halbton).
+static func zeige(spiel: Node, betrag: int, nr: int = 0) -> void:
 	if betrag <= 0 or spiel.get("_hud") == null or not is_instance_valid(spiel._hud):
 		return
 	var hud: Node = spiel._hud
@@ -28,14 +29,14 @@ static func zeige(spiel: Node, betrag: int) -> void:
 		flug.size = Vector2(640, 360)
 		flug.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(hud.wurzel as Control).add_child(flug)
-	flug.los(betrag)
+	flug.los(betrag, nr)
 
 
 func _ready() -> void:
 	set_process(false)
 
 
-func los(betrag: int) -> void:
+func los(betrag: int, nr: int = 0) -> void:
 	var feld: Control = hud.get("_auftraege")
 	var von := Vector2(320, 180)
 	if feld != null and feld.visible:
@@ -44,25 +45,22 @@ func los(betrag: int) -> void:
 	var n := clampi(betrag / 15, 4, 12)
 	for i in n:
 		_muenzen.append({"von": von + Vector2(randf_range(-6, 6), randf_range(-4, 4)), "nach": nach, "t": -i * ABSTAND,
-			"bogen": randf_range(18.0, 34.0), "da": false})
+			"bogen": randf_range(18.0, 34.0), "da": false, "klang": PaulNachlauf.halbton(nr) if i == 0 else 0.0, "leiser": PaulNachlauf.glocke(nr)})
 	if not _plus.is_empty() and float(_plus[-1][1]) > PLUS_SEK - 0.6:   # kurz nacheinander: ein „+n“ mit der Summe
 		_plus[-1][0] = int(_plus[-1][0]) + betrag
 		_plus[-1][1] = PLUS_SEK
 	else:
 		_plus.append([betrag, PLUS_SEK, FLUG + (n - 1) * ABSTAND * 0.5])
-	Ton.spiele(hud.spiel, "gold_zaehlen", -4.0)
 	set_process(true)
 
 
 func _process(dt: float) -> void:
-	var klang := false
 	for m: Dictionary in _muenzen:
 		m["t"] = float(m["t"]) + dt
 		if not bool(m["da"]) and float(m["t"]) >= FLUG:
 			m["da"] = true
-			klang = true
-	if klang:
-		Ton.spiele(hud.spiel, "paul_glitzer", -10.0)
+			if float(m["klang"]) > 0.0:   # die erste Münze landet: Münzen auf Holz, warmer Zweiklang
+				Ton.spiele(hud.spiel, "paul_muenzflug", -6.0 if bool(m["leiser"]) else -3.0, 0.0, "gold_zaehlen", 0.0, float(m["klang"]))
 	_muenzen = _muenzen.filter(func(m: Dictionary) -> bool: return not bool(m["da"]))
 	for p: Array in _plus:
 		if float(p[2]) > 0.0:

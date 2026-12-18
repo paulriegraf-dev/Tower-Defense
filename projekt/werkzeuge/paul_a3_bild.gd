@@ -92,8 +92,9 @@ func _process(_d: float) -> bool:
 			p().stufe = 3
 			p().perk_offen = 1
 			p().perk_angebot = ["vorkasse", "provision", "dividende"]
-			p().richtung_zahl = {"bau": 6, "taktik": 3, "risiko": 1}   # Rangleiste, Farbpunkte und Gabelung im Koffer
+			p().richtung_zahl = {"bau": 6, "taktik": 3, "risiko": 1}   # Rangleiste, Farbpunkte und vertagte Gabelung im Koffer
 			p().gabel_offen = ["bau"]
+			p().gabel_spaeter = ["bau"]
 			p().bauphase()   # erst die Beförderung, dann der Koffer
 			warte = 75
 		1:

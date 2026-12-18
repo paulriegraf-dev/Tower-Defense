@@ -436,7 +436,7 @@ func _baue() -> void:
 		"grafik":
 			_eintraege = [
 				[tr("Vogelperspektive (empfohlen)"), _grafik_antwort.bind("neu"), tr("läuft am Handy flüssig und braucht wenig Speicher"), LICHT],
-				["HD-2D", _grafik_antwort.bind("hd"), tr("schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze"), Stil.TEXT],   # sprache: fest (HD-2D ist ein Name)
+				["HD-2D", _grafik_antwort.bind("hd"), tr("schöner, braucht mehr Leistung"), Stil.TEXT],   # sprache: fest (HD-2D ist ein Name)
 			]
 		"einstellungen":
 			# am PC fest HD-2D – „Grafik“ nur noch am Handy/Tablet (Vogelperspektive als Vorschlag);

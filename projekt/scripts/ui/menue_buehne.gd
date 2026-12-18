@@ -521,7 +521,9 @@ func _wolken_bauen() -> void:
 
 ## klippe2: Glühwürmchen im Tal, nur nachts sichtbar (Alpha über _nacht).
 func _gluehen_bauen(fuss: Vector3) -> void:
-	_gluehen = _partikel(fuss + Vector3(10.0, 0.5, -8.0), Vector3(16.0, 1.5, 10.0), Color(1.3, 1.6, 0.6, 0.0), 0 if einfach else 36, 6.0, Vector3(0.2, 0.3, 0.0), 0.14)
+	if einfach:   # ohne Partikel nichts bauen (Amount muss größer als 0 sein)
+		return
+	_gluehen = _partikel(fuss + Vector3(10.0, 0.5, -8.0), Vector3(16.0, 1.5, 10.0), Color(1.3, 1.6, 0.6, 0.0), 36, 6.0, Vector3(0.2, 0.3, 0.0), 0.14)
 	_gluehen.gravity = Vector3.ZERO
 	var gm := (_gluehen.mesh as QuadMesh).material as StandardMaterial3D
 	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

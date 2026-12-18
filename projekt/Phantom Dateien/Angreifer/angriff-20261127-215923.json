@@ -1,0 +1,1097 @@
+{
+	"art": "angriff",
+	"begonnen": "2026-11-27T21:59:23",
+	"ergebnis": {
+		"ausgang": "durchbruch",
+		"durchgaenge_runde_20": 0,
+		"geknackt": 3,
+		"leben_genommen": 45,
+		"punkte": 14760,
+		"runde": 20,
+		"wertung": 7468
+	},
+	"format": 1,
+	"gegen": "partie-20261119-173246.json",
+	"phantom_version": 2,
+	"portrait": 0,
+	"profil": "c11363a30947257b",
+	"runden": [
+		{
+			"budget": 480,
+			"checkpoints_genommen": 1,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/8a2bab9e-3d46-4e61-b129-ed53b79c2bc8.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 475,
+			"runde": 8,
+			"sekunden": 63.9,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"rauch",
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 595,
+			"checkpoints_genommen": 1,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/8a2bab9e-3d46-4e61-b129-ed53b79c2bc8.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 590,
+			"runde": 9,
+			"sekunden": 64.1,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"ausgang": "unten",
+					"pause": 0.0,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 9.0,
+					"typen": [
+						"schwarm"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.0,
+					"typen": [
+						"rauch",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.0,
+					"typen": [
+						"fahne",
+						"sphaere",
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 735,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/8a2bab9e-3d46-4e61-b129-ed53b79c2bc8.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 3,
+			"punkte": 735,
+			"runde": 10,
+			"sekunden": 79.1,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"schild"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 4.0,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sani",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"sprenger",
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.8,
+					"typen": [
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.0,
+					"typen": [
+						"sani"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.5,
+					"typen": [
+						"schild",
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 835,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/8a2bab9e-3d46-4e61-b129-ed53b79c2bc8.json",
+			"geknackt": true,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 12,
+			"punkte": 830,
+			"runde": 11,
+			"sekunden": 78.4,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "w",
+					"zeit": 18.0,
+					"ziel": [
+						9,
+						8
+					]
+				}
+			]
+		},
+		{
+			"budget": 885,
+			"checkpoints_genommen": 2,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 880,
+			"runde": 12,
+			"sekunden": 84.1,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "w",
+					"zeit": 24.0,
+					"ziel": [
+						8,
+						4
+					]
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 955,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 950,
+			"runde": 13,
+			"sekunden": 59.9,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 4.3,
+					"typen": [
+						"schwarm"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 1.5,
+					"typen": [
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"sani"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -0.6,
+					"typen": [
+						"schild",
+						"schild",
+						"schild"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"sani"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.2,
+					"typen": [
+						"rauch",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 3.1,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 1075,
+			"checkpoints_genommen": 2,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 1070,
+			"runde": 14,
+			"sekunden": 115.2,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"belagerung",
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "oben",
+					"pause": 6.3,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 4.5,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.5,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.1,
+					"typen": [
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.8,
+					"typen": [
+						"fahne"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 1155,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 13,
+			"punkte": 1150,
+			"runde": 15,
+			"sekunden": 98.5,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": 4.8,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"fahne",
+						"fahne",
+						"rauch",
+						"rauch",
+						"sani",
+						"sphaere"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 1195,
+			"checkpoints_genommen": 2,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 1195,
+			"runde": 16,
+			"sekunden": 52.1,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -0.2,
+					"typen": [
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"fahne",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"hund"
+					],
+					"weg": "l"
+				}
+			]
+		},
+		{
+			"budget": 1305,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/3a1e8de2-212e-43b8-8c9c-70beecf0dba7.json",
+			"geknackt": true,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 2,
+			"punkte": 1290,
+			"runde": 17,
+			"sekunden": 59.8,
+			"staerke": 1.0,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -0.7,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -2.4,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sani",
+						"sani",
+						"rauch",
+						"rauch",
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"sani",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "w",
+					"zeit": 20.0,
+					"ziel": [
+						10,
+						10
+					]
+				}
+			]
+		},
+		{
+			"budget": 1575,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/6cc7e045-68d9-4f86-85fb-4c4b9e7eba9d.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 1,
+			"punkte": 1570,
+			"runde": 18,
+			"sekunden": 97.4,
+			"staerke": 0.98,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.9,
+					"typen": [
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -1.1,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -2.0,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"rauch",
+						"rauch",
+						"sani",
+						"sani",
+						"sani",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"sani",
+						"sani",
+						"sani",
+						"sani"
+					],
+					"weg": "w",
+					"zeit": 16.5,
+					"ziel": [
+						9,
+						11
+					]
+				}
+			]
+		},
+		{
+			"budget": 1895,
+			"checkpoints_genommen": 2,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/6cc7e045-68d9-4f86-85fb-4c4b9e7eba9d.json",
+			"geknackt": false,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 0,
+			"punkte": 1895,
+			"runde": 19,
+			"sekunden": 109.6,
+			"staerke": 0.98,
+			"trupps": [
+				{
+					"pause": 0.0,
+					"typen": [
+						"fahne",
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "oben",
+					"pause": -2.4,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": 1.5,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -1.0,
+					"typen": [
+						"sprenger",
+						"sprenger",
+						"sprenger"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -2.4,
+					"typen": [
+						"sphaere",
+						"rauch",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.6,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -0.5,
+					"typen": [
+						"schwarm",
+						"schwarm",
+						"schwarm",
+						"schwarm",
+						"schwarm"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.4,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"sani",
+						"sani",
+						"sani",
+						"sani"
+					],
+					"weg": "w",
+					"zeit": 24.0,
+					"ziel": [
+						10,
+						10
+					]
+				}
+			]
+		},
+		{
+			"budget": 2135,
+			"checkpoints_genommen": 3,
+			"durchgaenge": 1,
+			"gegen_pfad": "user://Phantom Online/verteidigung/6cc7e045-68d9-4f86-85fb-4c4b9e7eba9d.json",
+			"geknackt": true,
+			"hq_sekunden": 0.0,
+			"leben_genommen": 14,
+			"punkte": 2130,
+			"runde": 20,
+			"sekunden": 73.6,
+			"staerke": 0.98,
+			"trupps": [
+				{
+					"ausgang": "oben",
+					"pause": 0.0,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"schild"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.5,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.0,
+					"typen": [
+						"schwarm",
+						"schwarm"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -0.7,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -2.1,
+					"typen": [
+						"sani"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -0.9,
+					"typen": [
+						"fahne",
+						"fahne",
+						"fahne"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -2.3,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": -1.2,
+					"typen": [
+						"sani"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "oben",
+					"pause": -1.5,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere",
+						"sphaere"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "oben",
+					"pause": -1.8,
+					"typen": [
+						"rauch"
+					],
+					"weg": "l"
+				},
+				{
+					"ausgang": "unten",
+					"pause": -0.9,
+					"typen": [
+						"belagerung"
+					],
+					"weg": "l"
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"schild",
+						"schild",
+						"schild",
+						"schild"
+					],
+					"weg": "w",
+					"zeit": 12.0,
+					"ziel": [
+						9,
+						8
+					]
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"hund",
+						"hund",
+						"hund",
+						"hund"
+					],
+					"weg": "w",
+					"zeit": 19.5,
+					"ziel": [
+						9,
+						11
+					]
+				},
+				{
+					"pause": 0.0,
+					"typen": [
+						"sphaere",
+						"sphaere",
+						"sprenger",
+						"sprenger"
+					],
+					"weg": "w",
+					"zeit": 25.0,
+					"ziel": [
+						9,
+						2
+					]
+				}
+			]
+		}
+	],
+	"spieler": "APAAtROXOP",
+	"start_runde": 8
+}

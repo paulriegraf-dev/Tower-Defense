@@ -8,8 +8,13 @@ extends CanvasLayer
 ##  3. Die Lichtsäule baut sich vom Himmel bis zum Boden auf.
 ##  4. Der Held setzt sich im Strahl aus Lichtpunkten zusammen (Silhouette → Figur).
 ##  5. Die Säule zieht sich zusammen, Druckwelle am Boden.
-##  6. Die Kamera fährt weich in die gewählte Perspektive (Ego/Schulter), dann ist die Steuerung frei.
-## Ab dem zweiten Mal überspringt [Leertaste]/[Enter] (oder Tippen) die Sequenz; ein fortgesetzter Lauf landet kurz.
+##  6. Die Kamera kreist seitlich weich in die gewählte Perspektive (Ego/Schulter), dann ist die Steuerung frei.
+##     Ab UMSEHEN (70 %) dreht die Maus schon den Blick; Tasten, die man dann drückt, gelten bei Steuerung frei.
+## Ab dem zweiten Mal überspringt [Leertaste]/[Enter] (oder Tippen) die Sequenz; ein fortgesetzter Lauf und der
+## Heldenwechsel im Übungsgelände landen kurz (KURZ_FAKTOR). Nach dem Tod: `starten("beam")` – derselbe Strahl an der
+## Basis aus den eigenen Augen, BEAM_SEK lang, ohne Kamera von außen.
+## Jeder Held kommt etwas anders an (`_held_ankunft`): Brakk federt ein, Sonde 7 schwebt herab, beim Irrtürmer rollt
+## der PliPlop aus dem Licht, Paul bringt seinen Koffer mit.
 ## Was auf die Landung wartet (Countdown, Verrat-Sequenz, Steuerung), wartet auf `laeuft()`.
 ## Solange Sonde 7 fragt (brakk_tutorial.gd), bleibt das Bild schwarz: erst die Antwort, dann die Landung.
 
@@ -27,7 +32,12 @@ const DRUCK := 3.45                      # Druckwelle, Brakk federt ein
 const KAMERA := 3.5                      # Fahrt in die Perspektive ...
 const KAMERA_DAUER := 1.35               # ... so lange
 const ENDE := 5.0                        # Steuerung frei
-const KURZ_FAKTOR := 0.35                # fortgesetzter Lauf / Sequenz aus: so viel der Zeit (läuft schneller)
+const KURZ_FAKTOR := 0.28                # fortgesetzter Lauf / Sequenz aus / Heldenwechsel: so viel der Zeit (1,4 s)
+const BEAM_SEK := 1.1                    # Bergung nach dem Tod: die ganze Landung in dieser Zeit, aus den Augen
+const UMSEHEN := 0.7                     # ab diesem Anteil der Landung dreht die Maus den Blick
+const VORMERKEN_MAX := 4                 # so viele Tastendrücke werden bis zur freien Steuerung aufgehoben
+const SEITE := 1.1                       # Blick von außen: so weit (Bogenmaß) seitlich vor dem Helden, nicht hinter ihm
+const STOSS_WEG := 0.22                  # Kamerastoß beim Einschlag (Felder, mal „Kamerawackeln“)
 const AUFTAKT := 4.6                     # Befehl 24: Flug über die Lage vor der Landung
 const BILDER_VORLAUF := 3                # so viele Bilder bleibt es schwarz (die HD-Ansicht baut noch)
 const UEBER_HOCH := 7.5                  # Blick von oben: Höhe über dem Landepunkt (Felder) ...
@@ -56,6 +66,12 @@ var _schein: ColorRect
 var _text: Control
 var _zeile := ""
 var _meldung: Array = []                 # Meldung des Spiels, die während der Sequenz zurückgehalten wird
+var _art := ""                           # "" Einstieg, "wechsel" Heldenwechsel, "beam" Bergung nach dem Tod
+var _vorgemerkt: Array[InputEvent] = []  # Tastendrücke ab UMSEHEN, gelten bei Steuerung frei
+var _stoss := 0.0                        # Kamerastoß beim Einschlag, klingt ab
+var _echt := 0.0                         # Echtzeit des letzten Bilds
+var _held := "brakk"
+var _koffer: Sprite3D = null             # Paul: der Koffer kommt mit
 var _zeile_t := 0.0
 var _farbe := Color("7fe0ff")
 var _ziel := Vector3.ZERO                # Landepunkt (3D)
@@ -97,26 +113,36 @@ func _flaeche(farbe: Color) -> ColorRect:
 	return c
 
 
-func starten() -> void:
+## `art`: "" Einstieg (Ladebild davor), "wechsel" Heldenwechsel im Übungsgelände (kurz), "beam" Bergung nach dem Tod.
+func starten(art: String = "") -> void:
+	if _t >= 0.0:
+		_ende()                          # eine laufende Landung erst sauber beenden
+	_art = art
 	_t = 0.0
 	_bilder = 0
 	_warte = 0.0
+	_stoss = 0.0
 	_schritte.clear()
+	_vorgemerkt.clear()
 	visible = true
-	_schwarz.color.a = 1.0
+	_schwarz.color.a = 0.0 if art == "beam" else 1.0
 	_schein.color.a = 0.0
-	EinstiegBereit.ego_da(ego)
-	var held := "brakk"
+	if art == "":
+		EinstiegBereit.ego_da(ego)
+	_held = "brakk"
 	if ego.brakk.fortschritt != null:
-		held = str(ego.brakk.fortschritt.anfuehrer)
-	_farbe = FARBE.get(held, EgoModus.LICHT)
+		_held = str(ego.brakk.fortschritt.anfuehrer)
+	_farbe = FARBE.get(_held, EgoModus.LICHT)
 	_schein.color = Color(_farbe.lightened(0.35), 0.0)
 	var o: Order24 = ego.spiel.order24
-	if o != null and o.arena == null and not o.schild_mitten.is_empty():
+	if art == "" and o != null and o.arena == null and not o.schild_mitten.is_empty():
 		var zum_hq := (o.schild_mitten[0] as Vector2) - ego.brakk.position   # wie in der Verrat-Sequenz: kein Ruck danach
 		ego.gier = atan2(-zum_hq.x, -zum_hq.y)
-	_tempo = 1.0 / KURZ_FAKTOR if (_fortgesetzt() or not Werte.BRAKK_EINSTIEG_SEQUENZ) else 1.0
-	_auftakt = AUFTAKT if (o != null and o.arena == null and _tempo <= 1.0) else 0.0
+	_tempo = 1.0 / KURZ_FAKTOR if (art == "wechsel" or _fortgesetzt() or not Werte.BRAKK_EINSTIEG_SEQUENZ) else 1.0
+	if art == "beam":
+		_tempo = ENDE / BEAM_SEK
+		ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, BEAM_SEK + 0.5)   # im Strahl nicht gleich wieder fallen
+	_auftakt = AUFTAKT if (art == "" and o != null and o.arena == null and _tempo <= 1.0) else 0.0
 
 
 ## Ein fortgesetzter Lauf (Zwischenstand) landet nur kurz und ohne Auftakt.
@@ -133,7 +159,40 @@ func laeuft() -> bool:
 
 ## Anzeigen und Waffen der Ego-Sicht erst, wenn die Kamera fast in der Perspektive angekommen ist.
 func verdeckt() -> bool:
-	return _t >= 0.0 and _t - _auftakt < KAMERA + KAMERA_DAUER * 0.8
+	return _t >= 0.0 and _art != "beam" and _t - _auftakt < KAMERA + KAMERA_DAUER * 0.8
+
+
+## Darf die Maus schon den Blick drehen? Gegen Ende der Fahrt (UMSEHEN) und bei der Bergung von Anfang an.
+func umsehen() -> bool:
+	if _t <= 0.0 or _ring == null:
+		return false
+	return _art == "beam" or _t - _auftakt >= ENDE * UMSEHEN
+
+
+## Eingaben, solange die Steuerung noch gesperrt ist (von ego_modus._input): Tastendrücke ab UMSEHEN vormerken.
+func vormerken(event: InputEvent) -> void:
+	if not umsehen() or _vorgemerkt.size() >= VORMERKEN_MAX:
+		return
+	var key := event as InputEventKey
+	var maus := event as InputEventMouseButton
+	if (key != null and key.pressed and not key.echo and key.keycode != KEY_ESCAPE) or (maus != null and maus.pressed and
+			maus.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
+		_vorgemerkt.append(event.duplicate())
+
+
+## Vorgemerkte Drücke nachreichen; ist die Taste schon wieder los, gleich mit Loslassen (keine hängende Taste).
+func _nachreichen() -> void:
+	for e: InputEvent in _vorgemerkt:
+		Input.parse_input_event(e)
+		var los := e.duplicate()
+		if los is InputEventKey and not Input.is_physical_key_pressed((los as InputEventKey).physical_keycode) \
+				and not Input.is_key_pressed((los as InputEventKey).keycode):
+			(los as InputEventKey).pressed = false
+			Input.parse_input_event(los)
+		elif los is InputEventMouseButton and not Input.is_mouse_button_pressed((los as InputEventMouseButton).button_index):
+			(los as InputEventMouseButton).pressed = false
+			Input.parse_input_event(los)
+	_vorgemerkt.clear()
 
 
 ## Ab dem zweiten Mal überspringbar.
@@ -152,7 +211,7 @@ static func _merke_gesehen() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _t < 0.0 or not gesehen() or _t >= _auftakt + DRUCK:
+	if _t < 0.0 or _art == "beam" or not gesehen() or _t >= _auftakt + DRUCK:
 		return
 	var los := false
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -176,15 +235,20 @@ func _ueberspringen() -> void:
 ## Jedes Bild (Echtzeit), von der Ego-Sicht aus.
 func weiter(echt: float) -> void:
 	if _t < 0.0:
+		_meldung_nachholen()
 		return
 	var tut: Variant = ego.spiel.tutorial
-	if tut is BrakkTutorial and (tut as BrakkTutorial).braucht_maus():
+	if _art == "" and tut is BrakkTutorial and (tut as BrakkTutorial).braucht_maus():
 		Ladebild.schwarz_weg()           # darunter liegt das eigene Schwarz
 		return
-	_bilder += 1
-	if _bilder <= BILDER_VORLAUF:
+	if _art == "wechsel" and _t == 0.0 and (ego.hilfe != null or (ego._terminal != null and ego._terminal.visible)):
+		visible = false                  # Heldenwechsel aus Hilfe oder Lichtterminal: erst landen, wenn es zu ist
 		return
-	if _t == 0.0 and not EinstiegBereit.bereit() and _warte < EinstiegBereit.MAX_SEK:
+	visible = true
+	_bilder += 1
+	if _bilder <= BILDER_VORLAUF and _art != "beam":
+		return
+	if _art != "beam" and _t == 0.0 and not EinstiegBereit.bereit() and _warte < EinstiegBereit.MAX_SEK:
 		_warte += echt                   # das Ladebild steht, bis alles vorgewärmt ist
 		return
 	if _t == 0.0:
@@ -192,25 +256,27 @@ func weiter(echt: float) -> void:
 	Ladebild.schwarz_weg()
 	_meldung_halten()
 	_t += echt * _tempo
-	_schwarz.color.a = 1.0 - clampf(_t / SCHWARZ, 0.0, 1.0)
+	_echt = echt
+	_stoss = maxf(0.0, _stoss - echt * 2.5)
+	if _art != "beam":
+		_schwarz.color.a = 1.0 - clampf(_t / SCHWARZ, 0.0, 1.0)
 	_auftakt_zeilen(echt)
 	var t := _t - _auftakt               # Zeit der Landung selbst
+	# Ton im Takt: Summen (Ankündigung) → Strahl → Einschlag → Nachhall
 	if _einmal("ring", t >= ANKUENDIGUNG):
-		Ton.spiele(ego.spiel, "ladestrahl_laden", -6.0)
+		Ton.spiele(ego.spiel, "ladestrahl_laden", -6.0 if _art == "" else -10.0)
 		for i in 2:
-			Befehl24Objekte.funken(ego.hd, _ziel, Color(0.75, 0.68, 0.55), 1.5 + i)   # Staub
+			Befehl24Objekte.funken(ego.hd, _ziel, STAUB, 1.5 + i)
 	if _einmal("saeule", t >= SAEULE):
 		Ton.spiele(ego.spiel, Befehl24Objekte.beam_klang())
 	if _einmal("figur", t >= FIGUR):
 		for i in 3:
 			Befehl24Objekte.funken(ego.hd, _ziel, _farbe if i % 2 == 0 else Color.WHITE, 3.0 + i)
 	if _einmal("druck", t >= DRUCK):
-		Ton.spiele(ego.spiel, "hit-boom", -4.0)
-		Befehl24Objekte.funken(ego.hd, _ziel, _farbe, 6.0)
-		ego._delle = 1.0
-		ego._trauma = minf(1.0, ego._trauma + 0.35)
-		ego._rueckstoss[0] = 0.9
-		ego._rueckstoss[1] = 0.9
+		_einschlag()
+	if _einmal("nachhall", t >= DRUCK + 0.3 * _tempo):
+		Ton.spiele(ego.spiel, "hit-thud", -12.0 if _held == "sonde7" else -7.0)
+	_held_ankunft(t, echt)
 	_effekte(t)
 	# Schein beim Ankommen der Säule und bei der Druckwelle
 	var schein := maxf(_glocke(t, SAEULE + SAEULE_DAUER, 0.35), _glocke(t, DRUCK, 0.4))
@@ -235,21 +301,133 @@ func _meldung_halten() -> void:
 		ego.spiel.set("_meldung", "")
 
 
+## Nach der Landung: die zurückgehaltene Meldung erst, wenn keine andere mehr steht und Befehl 24 nicht gerade seine
+## Verrat-Sequenz zeigt – so kommen Steuerungshilfe und Lage nacheinander statt übereinander.
+func _meldung_nachholen() -> void:
+	if _meldung.is_empty():
+		return
+	var o: Order24 = ego.spiel.order24
+	if o != null and not o.laeuft and o.arena == null and not o.vorbei:
+		return
+	if str(ego.spiel.get("_meldung")) != "" and float(ego.spiel.get("_meldung_zeit")) > 0.0:
+		return
+	ego.spiel.melde(str(_meldung[0]), maxf(6.0, float(_meldung[1])), str(_meldung[2]))
+	_meldung = []
+
+
 func _ende() -> void:
 	_t = -1.0
 	visible = false
-	if not _meldung.is_empty():
-		ego.spiel.melde(str(_meldung[0]), maxf(6.0, float(_meldung[1])), str(_meldung[2]))
-		_meldung = []
-	if not gesehen():
+	_meldung_nachholen()
+	if not gesehen() and _art == "":
 		_merke_gesehen()
-	for n: Node in [_saeule, _ring, _druck, _figur]:
+	if _held == "irrtuermer":
+		_pliplop_frei()
+	for n: Node in [_saeule, _ring, _druck, _figur, _koffer]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 	_saeule = null
 	_ring = null
 	_druck = null
 	_figur = null
+	_koffer = null
+	_nachreichen()
+
+
+# ------------------------------------------------------------------ Einschlag und Ankunft je Held
+
+const STAUB := Color(0.75, 0.68, 0.55)
+
+
+## Druckwelle: Staub, Ton, Kamerastoß (von außen hier, in der Perspektive über die Ego-Sicht; beides nach „Kamerawackeln“).
+func _einschlag() -> void:
+	var sanft := _held == "sonde7"     # Sonde 7 setzt schwebend auf
+	Ton.spiele(ego.spiel, "hit-boom", -9.0 if sanft else -4.0)
+	Befehl24Objekte.funken(ego.hd, _ziel, _farbe, 6.0)
+	for i in 2:
+		Befehl24Objekte.funken(ego.hd, _ziel, STAUB, 4.0 + 2.0 * i)
+	_stoss = 0.5 if sanft else 1.0
+	ego._delle = 0.5 if sanft else 1.0
+	ego._trauma = minf(1.0, ego._trauma + (0.2 if sanft else 0.35))
+	ego._rueckstoss[0] = 0.9
+	ego._rueckstoss[1] = 0.9
+	if _held == "irrtuermer":
+		_pliplop_frei()
+		Ton.spiele(ego.spiel, "pliplop_rollen", -6.0)
+
+
+## Kleine eigene Ankunft je Held, mit den vorhandenen Bildern (Figur und Koffer folgen in `_effekte`).
+func _held_ankunft(t: float, _echt: float) -> void:
+	if _held == "irrtuermer" and t < DRUCK:
+		var pp := _pliplop()
+		if pp != null:                   # der PliPlop wartet unsichtbar im Licht und rollt beim Einschlag heraus
+			pp.position = ego._fuss2d()
+			pp.visible = false
+
+
+func _pliplop() -> PliPlop:
+	var kit: Variant = ego.kit
+	if kit is EgoIrrtuermer and is_instance_valid((kit as EgoIrrtuermer).pp):
+		return (kit as EgoIrrtuermer).pp
+	return null
+
+
+func _pliplop_frei() -> void:
+	var pp := _pliplop()
+	if pp != null:
+		pp.visible = true
+
+
+## Höhe der Figur über dem Boden (Felder): Sonde 7 schwebt herab, die anderen stehen.
+func _figur_hoehe(t: float) -> float:
+	if _held != "sonde7":
+		return 0.0
+	var ab := clampf((t - FIGUR) / (DRUCK - FIGUR), 0.0, 1.0)
+	return 1.3 * (1.0 - _glatt(ab)) + 0.08 * sin(t * 5.0) * (1.0 - ab)
+
+
+## Stauchung beim Einschlag (1 = keine): Brakk und Paul federn ein, Irrtürmer etwas, Sonde 7 kaum.
+func _figur_stauchung(t: float) -> float:
+	var tief := {"brakk": 0.22, "paul": 0.16, "irrtuermer": 0.12}.get(_held, 0.04) as float
+	var d := (t - DRUCK) / 0.35
+	if d < 0.0 or d > 1.0:
+		return 1.0
+	return 1.0 - tief * sin(d * PI) * (1.0 - d * 0.5)
+
+
+## Paul: zuerst fällt sein Koffer durch den Strahl und landet neben dem Landepunkt; Paul setzt sich daneben zusammen
+## und hat ihn beim Einschlag in der Hand (die Figur trägt ihn schon).
+func _koffer_bauen() -> void:
+	const PFAD := "res://assets/neu/anfuehrer/paul_koffer/zu.png"
+	if _held != "paul" or not ResourceLoader.exists(PFAD):
+		return
+	_koffer = Sprite3D.new()
+	_koffer.texture = load(PFAD)
+	_koffer.pixel_size = 0.0065
+	_koffer.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_koffer.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_koffer.shaded = false
+	_koffer.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_koffer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_koffer.visible = false
+	ego.hd.add_child(_koffer)
+
+
+func _koffer_weiter(t: float) -> void:
+	if _koffer == null:
+		return
+	const FALL_AB := SAEULE + 0.3
+	const UNTEN := FIGUR + 0.2
+	var seite := _ueber.basis.x * 0.45   # rechts neben Paul, vom Blick von außen gesehen
+	var fall := clampf((t - FALL_AB) / (UNTEN - FALL_AB), 0.0, 1.0)
+	var hoch := 2.6 * (1.0 - fall * fall)
+	var aufprall := clampf((t - UNTEN) / 0.25, 0.0, 1.0)
+	hoch += 0.1 * sin(aufprall * PI) * (1.0 - aufprall)   # ein kleiner Hüpfer
+	_koffer.position = _ziel + seite + Vector3(0, 0.15 + hoch, 0)
+	_koffer.visible = t >= FALL_AB and t < DRUCK
+	if _einmal("koffer", t >= UNTEN):
+		Ton.spiele(ego.spiel, "paul_koffer_landet", -4.0)
+		Befehl24Objekte.funken(ego.hd, _koffer.position - Vector3(0, 0.15, 0), STAUB, 1.0)
 
 
 # ------------------------------------------------------------------ Aufbau
@@ -257,7 +435,14 @@ func _ende() -> void:
 func _einrichten() -> void:
 	_ziel = ego._fuss3d()
 	var vorn := ego._vorne()
-	var auge := _in_halle(_ziel - vorn * UEBER_WEG + Vector3(0, UEBER_HOCH, 0))
+	# seitlich vor dem Helden statt hinter ihm: man sieht ihn ankommen, die Basis steht im Hintergrund, und die Fahrt
+	# in die Perspektive kreist um ihn herum statt durch das HQ hinter ihm
+	# auf der Seite, auf der das eigene HQ nicht steht (es steht oft direkt neben dem Startfeld)
+	var hq := ego._zu3d(ego.karte.mitte(ego.karte.basis), 0.0) - _ziel
+	hq.y = 0.0
+	var seite := SEITE if vorn.rotated(Vector3.UP, SEITE).dot(hq) <= vorn.rotated(Vector3.UP, -SEITE).dot(hq) else -SEITE
+	var weg := vorn.rotated(Vector3.UP, seite) * UEBER_WEG
+	var auge := _in_halle(_ziel + weg + Vector3(0, UEBER_HOCH, 0))
 	_ueber = Transform3D.IDENTITY.translated(auge).looking_at(_ziel + Vector3(0, 0.8, 0), Vector3.UP)
 	if _auftakt > 0.0:
 		_auftakt_planen()
@@ -286,7 +471,9 @@ func _einrichten() -> void:
 	_saeule.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ego.hd.add_child(_saeule)
 	_saeule.position = _ziel + Vector3(0, hoch / 2.0, 0)
-	_figur_bauen()
+	if _art != "beam" or ego.schulter_an():
+		_figur_bauen()                   # in den eigenen Augen (Bergung) sieht man sich nicht selbst
+	_koffer_bauen()
 
 
 ## Übungshalle (brakk_tutorial.gd), sonst null.
@@ -346,7 +533,21 @@ func _figur_bauen() -> void:
 	_figur = quelle.duplicate(0) as Sprite3D
 	_figur.visible = true
 	_figur_mat = _material(FIGUR_SHADER)
-	_figur_mat.set_shader_parameter("bild", quelle.texture)
+	_eigenes_bild = false
+	var blatt: Dictionary = {"sonde7": Werte.FIGUR_SONDE7, "irrtuermer": Werte.FIGUR_IRRTUERMER}.get(_held, {})
+	if not ego.schulter_an() and not blatt.is_empty() and ResourceLoader.exists(str(blatt["blatt"])):
+		# In der Ego-Sicht trägt die Figur im Spiel Brakks Bild – für die Landung das eigene Blatt (Stehen, Bild 1)
+		var zelle := float(blatt["zelle"])
+		var hoch := quelle.region_rect.size.y if quelle.region_enabled else float(quelle.texture.get_height()) / float(quelle.vframes)
+		_figur.texture = load(str(blatt["blatt"]))
+		_figur.hframes = 1
+		_figur.vframes = 1
+		_figur.frame = 0
+		_figur.region_enabled = true
+		_figur.region_rect = Rect2(0, 0, zelle, zelle)
+		_figur.pixel_size = quelle.pixel_size * hoch / zelle * 1.1
+		_eigenes_bild = true
+	_figur_mat.set_shader_parameter("bild", _figur.texture)
 	_figur_mat.set_shader_parameter("da", 0.0)
 	_figur.material_override = _figur_mat
 	ego.hd.add_child(_figur)
@@ -355,6 +556,7 @@ func _figur_bauen() -> void:
 
 
 var _quelle: Sprite3D = null
+var _eigenes_bild := false               # Figur aus dem Blatt des Helden statt aus dem Spielbild
 
 
 # ------------------------------------------------------------------ Befehl 24: Auftakt
@@ -378,10 +580,8 @@ func _auftakt_planen() -> void:
 		[mitte - richtung * 7.0 + Vector3(0, FLUG_HOCH, 0), mitte],
 		[_ueber.origin, _ziel + Vector3(0, 0.8, 0)],
 	]
-	_zeilen = [
-		[0.04, tr("Ruine des Myriaden-HQ – deine Zuflucht im Westen.")],
-		[0.38, tr("Dazwischen: Fabriken und Stellungen des Technoclans.")],
-		[0.72, tr("Einsatzort: das Technoclan-HQ.")],
+	_zeilen = [   # eine Zeile während der ganzen Szene; Lage und Steuerung folgen nach der Landung
+		[0.12, tr("Einsatzort: das Technoclan-HQ – die Ruine im Westen ist deine Zuflucht.")],
 	]
 
 
@@ -416,8 +616,8 @@ func _male_text() -> void:
 
 ## Nach ego._kamera(): die Kamera der Sequenz (von außen, am Ende weich in die Perspektive).
 func kamera(k: Camera3D) -> void:
-	if _t <= 0.0 or _ring == null:
-		return
+	if _t <= 0.0 or _ring == null or _art == "beam":
+		return                           # Bergung: die Ego-Sicht bleibt in den Augen (Stoß über ego._trauma)
 	var ziel_t := k.global_transform    # die Perspektive des Spiels (Ego/Schulter), schon gesetzt
 	var t := _t - _auftakt
 	var aussen := _ueber
@@ -429,12 +629,36 @@ func kamera(k: Camera3D) -> void:
 		var ort := _in_halle(_ziel + dreh * (_ueber.origin - _ziel))
 		aussen = Transform3D.IDENTITY.translated(ort).looking_at(_ziel + Vector3(0, 0.8 + 0.3 * _glatt(t / KAMERA), 0), Vector3.UP)
 	var e := _glatt(clampf((t - KAMERA) / KAMERA_DAUER, 0.0, 1.0))
-	k.global_transform = aussen.interpolate_with(ziel_t, e)
+	k.global_transform = _bogen(aussen, ziel_t, e) if e > 0.0 else aussen
+	if _stoss > 0.0 and e < 1.0:   # Kamerastoß beim Einschlag, auch im Blick von außen
+		var w := _stoss * _stoss * EgoLebendig.wackeln() * STOSS_WEG * (1.0 - e)
+		var z := Time.get_ticks_msec() * 0.001
+		k.global_position += Vector3(sin(z * 61.0), sin(z * 47.0 + 1.3) * 1.4, sin(z * 53.0 + 2.1)) * w
 	if _halle() != null:   # Übungshalle: auch auf der Fahrt nie hinter Wand oder Decke
 		var o := k.global_position
 		k.global_position = Vector3(clampf(o.x, 0.05, float(Werte.SPALTEN) - 0.05), minf(o.y, BrakkHangar.DECKE_HOEHE - 0.25),
 			clampf(o.z, 0.05, float(Werte.ZEILEN) - 0.05))
 	k.fov = lerpf(55.0, k.fov, e)
+
+
+## Fahrt in die Perspektive als Bogen um den Landepunkt: Winkel, Abstand und Höhe werden getrennt überblendet, so
+## schneidet die Kamera keine Gebäude zwischen Außenblick und Held (vorher fuhr sie gerade durch das HQ).
+func _bogen(von: Transform3D, nach: Transform3D, e: float) -> Transform3D:
+	var a := von.origin - _ziel
+	var b := nach.origin - _ziel
+	var w0 := atan2(a.x, a.z)
+	# Ego: von vorn-seitlich direkt in die Augen (der Winkel bleibt, hinter dem Helden steht oft das HQ);
+	# Schulter: auf der Seite herum hinter den Helden
+	var w1 := atan2(b.x, b.z) if Vector2(b.x, b.z).length() > 0.3 else w0
+	var r := lerpf(Vector2(a.x, a.z).length(), Vector2(b.x, b.z).length(), 1.0 - pow(1.0 - e, 1.6))
+	var w := lerp_angle(w0, w1, _glatt(minf(e / 0.8, 1.0)))
+	var h := lerpf(a.y, b.y, e)
+	var ort := _ziel + Vector3(sin(w) * r, h, cos(w) * r)
+	var blick := (_ziel + Vector3(0, 0.8, 0)).lerp(nach.origin - nach.basis.z * 8.0, _glatt(e))
+	var tr_ := Transform3D.IDENTITY.translated(ort)
+	if (blick - ort).length() > 0.05:
+		tr_ = tr_.looking_at(blick, Vector3.UP)
+	return tr_.interpolate_with(nach, _glatt(clampf((e - 0.7) / 0.3, 0.0, 1.0)))
 
 
 func _flug_bei(a: float) -> Transform3D:
@@ -466,6 +690,7 @@ func _effekte(t: float) -> void:
 		_saeule_mat.set_shader_parameter("lauf", t)
 		_saeule_mat.set_shader_parameter("unten", 1.0 - runter * runter)
 		_saeule_mat.set_shader_parameter("staerke", clampf((t - SAEULE) / 0.15, 0.0, 1.0) * (1.0 - clampf((t - DRUCK) / 0.25, 0.0, 1.0)))
+	_koffer_weiter(t)
 	if _figur != null:
 		var da := clampf((t - FIGUR) / FIGUR_DAUER, 0.0, 1.0)
 		_figur_mat.set_shader_parameter("da", da)
@@ -473,15 +698,21 @@ func _effekte(t: float) -> void:
 		_figur.visible = t >= FIGUR - 0.1 and t < KAMERA + KAMERA_DAUER * 0.6
 		if _quelle != null and is_instance_valid(_quelle):
 			_figur.global_transform = _quelle.global_transform
-			if _figur.texture != _quelle.texture:
+			var stauch := _figur_stauchung(t)
+			_figur.global_transform.basis = _figur.global_transform.basis.scaled_local(Vector3(2.0 - stauch, stauch, 1.0))
+			_figur.global_position += Vector3(0, _figur_hoehe(t), 0)
+			if _eigenes_bild:
+				pass
+			elif _figur.texture != _quelle.texture:
 				_figur.texture = _quelle.texture
 				_figur_mat.set_shader_parameter("bild", _quelle.texture)
-			_figur.region_rect = _quelle.region_rect
-			_figur.flip_h = _quelle.flip_h
-			if _quelle.hframes == _figur.hframes and _quelle.vframes == _figur.vframes:
-				_figur.frame = _quelle.frame
+			if not _eigenes_bild:
+				_figur.region_rect = _quelle.region_rect
+				_figur.flip_h = _quelle.flip_h
+				if _quelle.hframes == _figur.hframes and _quelle.vframes == _figur.vframes:
+					_figur.frame = _quelle.frame
 	if ego.schulter != null and t < KAMERA + KAMERA_DAUER * 0.6:
-		ego.schulter.verbergen(0.05)     # die Figur der Schulter-Sicht übernimmt erst am Ende
+		ego.schulter.verbergen(maxf(0.05, _echt * 1.5))   # die Figur der Schulter-Sicht übernimmt erst am Ende
 
 
 static func _glatt(x: float) -> float:

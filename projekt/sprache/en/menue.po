@@ -623,8 +623,8 @@ msgstr "nobody yet. Be the first"
 msgid "oder Enter drücken"
 msgstr "or press Enter"
 
-msgid "schöner, braucht aber viel Grafikspeicher – am Handy oft Abstürze"
-msgstr "prettier, needs lots of video memory. Phones often crash"
+msgid "schöner, braucht mehr Leistung"
+msgstr "prettier, needs more performance"
 
 msgid "unendlich Budget, alle Bauwerke ab Runde 1"
 msgstr "endless budget, everything from Round 1"
@@ -1946,3 +1946,12 @@ msgstr "left"
 
 msgid "Bildrate: %d"
 msgstr "Frame rate: %d"
+
+msgid "Nochmal tippen = bauen · ziehen = Linie"
+msgstr "Tap again = build · drag = line"
+
+msgid "Letzten Bau zurücknehmen [Z]"
+msgstr "Undo last build [Z]"
+
+msgid "Runde %d: Elite – %s"
+msgstr "Round %d: Elite – %s"

@@ -60,7 +60,8 @@ func schliesse() -> void:
 		_schritte.pop_front()
 	if not _hinweis_gezeigt:
 		_hinweis_gezeigt = true
-		spiel.melde(spiel.tr("[Z] nimmt den letzten Bau zurück (nur in der Bauphase)."), 4.0)
+		spiel.melde(spiel.tr("[Z] nimmt den letzten Bau zurück (nur in der Bauphase).") if not Touch.ohne_maus()
+			else spiel.tr("Der Pfeil unten rechts nimmt den letzten Bau zurück (nur in der Bauphase)."), 4.0)
 
 
 func leeren() -> void:

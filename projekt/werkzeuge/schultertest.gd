@@ -171,7 +171,10 @@ func _ablauf() -> void:
 			pruefe(ego.schulter.feuert("schuss") and ego.schulter._aktion == "", "Schuss nimmt die Zielhaltung ein")
 			weiter()
 		3:
-			_ziele(g)
+			if Touch.ohne_maus() and int(merk.get("schuesse", 0)) >= 10 and not merk.has("senken"):
+				ego.nick = 1.2   # Handy: Fadenkreuz auf einem Gegner feuert von selbst – zum Senken in den Himmel sehen
+			else:
+				_ziele(g)
 			if not merk.has("ziel"):
 				if sek() < 0.3:
 					return

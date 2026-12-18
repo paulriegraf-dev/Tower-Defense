@@ -347,6 +347,8 @@ func klinge_zeichnen(g: Vector2, wpx: float, auf: float, schlag_t: float, seite:
 	var ts := ZELLE * wpx
 	var pos := Vector2(g.x * 0.80 - ts.x * 0.5, g.y - ts.y + 12.0 * wpx) + (ego._sway + Vector2(0, 7.0 * ego._delle)) * wpx
 	pos.y += (1.0 - clampf(auf * 1.5, 0.0, 1.0)) * ts.y * 0.6   # kommt von unten
+	if not Werte.BRAKK_KLINGE_SCHWUNG:
+		schlag_t = -1.0
 	var nr := 3 + (int(Time.get_ticks_msec() / 120) % 2)
 	if auf < 1.0:
 		nr = clampi(int(auf * 3.0), 0, 2)

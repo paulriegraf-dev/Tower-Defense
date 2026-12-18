@@ -1132,11 +1132,11 @@ msgstr "Withdraw All"
 msgid "Rechtsklick auf den Bau: abreißen (halber Preis)."
 msgstr "Right click it: demolish (half price)."
 
-msgid "Beförderung wartet  [K]"
-msgstr "Promotion waiting  [K]"
+msgid "[K] Beförderung"
+msgstr "[K] Promotion"
 
-msgid "Koffer wartet  [K]"
-msgstr "Briefcase waiting  [K]"
+msgid "[K] Koffer"
+msgstr "[K] Briefcase"
 
 msgid "Neu mischen"
 msgstr "Reshuffle"
@@ -1222,9 +1222,6 @@ msgstr "this round: %d seized, +%d bounty"
 
 msgid "letzte Runde: %d gepfändet, +%d Prämie"
 msgstr "last round: %d seized, +%d bounty"
-
-msgid "Pauls Bauten: Stufe %d"
-msgstr "Paul's Buildings: Level %d"
 
 msgid "%s gebaut %s"
 msgstr "%s built %s"
@@ -1381,9 +1378,6 @@ msgstr "Tier %s: %d%% of the reward as an advance."
 
 msgid "Kette verlängert: ein Glied mehr (×%s, wenn alle klappen)."
 msgstr "Chain extended: one more link (×%s if all succeed)."
-
-msgid "Kombi %s mit %s: %s"
-msgstr "Combo %s with %s: %s"
 
 msgid "Kette verlängern: Neu mischen gibt ein Glied mehr – oder die Kette abschließen."
 msgstr "Extend the chain: reshuffling adds a link. Or close the chain."
@@ -1874,9 +1868,6 @@ msgstr "Build {0} walls and 2 towers and armour {2} walls."
 msgid "Börsengang"
 msgstr "IPO"
 
-msgid "Gabelung bei Rang II – eine von zwei Spezialisierungen: %s. Ab Rang II kommen auch die Rang-Aufträge der Richtung."
-msgstr "Fork at rank II, one of two specialisations: %s. From rank II the path's rank contracts appear too."
-
 msgid "Generalstab"
 msgstr "General Staff"
 
@@ -1904,14 +1895,131 @@ msgstr "Troops and towers each defeat {0} enemies."
 msgid "{frist} s nach dem Wellenstart sind {0} Stellungen besetzt, kein Checkpoint fällt, kein Leben geht verloren."
 msgstr "{frist} s after wave start {0} posts are manned, no checkpoint falls, no life is lost."
 
-msgid "Gabelung: %s II – wähle im Koffer eine Spezialisierung."
-msgstr "Fork: %s II, pick a specialisation in the briefcase."
-
 msgid "Spezialisierung: %s – %s"
 msgstr "Specialisation: %s, %s"
 
-msgid "%s II – wähle:"
-msgstr "%s II, choose:"
+msgid "%s Rang II: gleich wählst du deine Spezialisierung."
+msgstr "%s rank II: you pick your specialisation in a moment."
+
+msgid "%s II: Spezialisierung offen"
+msgstr "%s II: specialisation open"
+
+msgid "Jetzt wählen"
+msgstr "Choose now"
+
+msgid "%s Rang II: Wähle deine Spezialisierung – sie gilt für den Rest der Partie."
+msgstr "%s rank II: Choose your specialisation. It lasts for the rest of the match."
+
+msgid "SPEZIALISIERUNG"
+msgstr "SPECIALISATION"
+
+msgid "Später wählen  [Esc]"
+msgstr "Choose Later  [Esc]"
+
+msgid "GEWÄHLT"
+msgstr "CHOSEN"
+
+msgid "WAS SIE BRINGT"
+msgstr "WHAT IT GIVES YOU"
+
+msgid "[K] Spezialisierung"
+msgstr "[K] Specialisation"
+
+msgid "Formations-Akten"
+msgstr "Formation files"
+
+msgid "Abriss-Akten"
+msgstr "Demolition files"
+
+msgid "Turm-Kill-Akten"
+msgstr "Tower kill files"
+
+msgid "Truppen-Kill-Akten"
+msgstr "Troop kill files"
+
+msgid "Akten ohne Lebensverlust"
+msgstr "No-life-lost files"
+
+msgid "Weg- und Besatzungs-Akten"
+msgstr "Path and garrison files"
+
+msgid "Budget-Akten"
+msgstr "Budget files"
+
+msgid "Ausgabe-Akten"
+msgstr "Spending files"
+
+msgid "Akten mit Haken"
+msgstr "Files with a catch"
+
+msgid "+%d %% Lohn"
+msgstr "+%d%% pay"
+
+msgid "-%d %% Ziel"
+msgstr "-%d%% target"
+
+msgid "+%d Erdwälle"
+msgstr "+%d walls"
+
+msgid "+%d Punkte Abriss"
+msgstr "+%d pts refund"
+
+msgid "Gold statt Leben"
+msgstr "Gold, not lives"
+
+msgid "%s zahlen +%d %% Lohn"
+msgstr "%s give +%d%% pay"
+
+msgid "%s haben ein %d %% kleineres Ziel bei gleichem Lohn"
+msgstr "%s have a %d%% smaller target for the same pay"
+
+msgid " – gerade liegt keine im Koffer."
+msgstr " (none in the briefcase right now)."
+
+msgid " – 1 davon liegt gerade im Koffer."
+msgstr " (1 is in the briefcase right now)."
+
+msgid " – %d davon liegen gerade im Koffer."
+msgstr " (%d are in the briefcase right now)."
+
+msgid "Im Koffer: %s"
+msgstr "In the briefcase: %s"
+
+msgid "Zum Beispiel: %s"
+msgstr "For example: %s"
+
+msgid "Ab der nächsten Bauphase liegen jedes Mal %d Erdwälle mehr gratis bereit."
+msgstr "From the next build phase on, %d more free walls are ready every time."
+
+msgid "Das spart dir je Bauphase"
+msgstr "Saves you per build phase"
+
+msgid "Jeder Abriss zahlt ab sofort mehr vom Baupreis zurück."
+msgstr "From now on every demolition pays back more of the build price."
+
+msgid "Zurück für einen Turm (%d)"
+msgstr "Refund for a tower (%d)"
+
+msgid "Akten mit Haken kosten dich nie mehr Leben"
+msgstr "Files with a catch never cost you lives again"
+
+msgid "1 Leben kostet dich heute"
+msgstr "1 life costs you today"
+
+msgid "Ziel:"
+msgstr "Target:"
+
+msgid "Ziel %d → %d"
+msgstr "Target %d → %d"
+
+msgid "Richtungen, Ränge und Gabelung"
+msgstr "Paths, Ranks and Fork"
+
+msgid "Gabelung: Bei Rang II wählst du vor dem Koffer eine von zwei Spezialisierungen dieser Richtung. Sie gilt für den Rest der Partie; passende Akten tragen im Koffer ihr Zeichen. Dazu kommen die Rang-Aufträge der Richtung."
+msgstr "Fork: At rank II you choose one of two specialisations for that path before the briefcase opens. It lasts for the rest of the match; matching files in the briefcase carry its mark. The path's rank contracts appear too."
+
+msgid "%s II: %s (%s) oder %s (%s)"
+msgstr "%s II: %s (%s) or %s (%s)"
 
 # ------------------------------------------------------------------ Nachschliff D4: Gegnertyp, Elite, Boss, Tore, Kartendrittel, Risiko
 

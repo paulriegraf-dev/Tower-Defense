@@ -1549,11 +1549,5 @@ msgstr "The Council needs someone to blame. Order 24 confirmed – you are dismi
 msgid "Schild geschlossen. Feuer frei."
 msgstr "Shield closed. Open fire."
 
-msgid "Ruine des Myriaden-HQ – deine Zuflucht im Westen."
-msgstr "Ruins of the Myriaden HQ – your refuge in the west."
-
-msgid "Dazwischen: Fabriken und Stellungen des Technoclans."
-msgstr "In between: Technoclan factories and emplacements."
-
-msgid "Einsatzort: das Technoclan-HQ."
-msgstr "Drop zone: the Technoclan HQ."
+msgid "Einsatzort: das Technoclan-HQ – die Ruine im Westen ist deine Zuflucht."
+msgstr "Drop zone: the Technoclan HQ – the ruins in the west are your refuge."

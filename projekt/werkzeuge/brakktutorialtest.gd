@@ -9,6 +9,8 @@ extends SceneTree
 ## Schießstand, Hilfe-Fenster am Terminal, Kapitel Buchstabe für Buchstabe, „Alles erklären“, Schalter, Probewelle,
 ## Pausenmenü, Übersicht, „Einsatz starten“. Partie 5: keine Frage mehr, echter Einsatz.
 ## Schreibt wie das Spiel in user:// – eigenen APPDATA setzen.
+## Handy (TD_TOUCH=1): Partie 1 ohne Frage (am Handy wird nie gefragt), das Übungsgelände kommt wie aus dem Startmenü
+## (BrakkTutorial.direkt); Pult und Lichtterminal über den Kontextknopf, Hilfe mit Tippen statt Tasten.
 
 const ZAEHLEN_REST := 3.1                # länger als der Countdown 3-2-1
 
@@ -22,6 +24,7 @@ var t0 := 0
 var fehler: Array[String] = []
 var geprueft := 0
 var merk := {}
+var touch := Touch.ohne_maus()
 
 
 func _initialize() -> void:
@@ -112,7 +115,10 @@ func _process(_delta: float) -> bool:
 		return false
 	match partie:
 		1:
-			_frage("spaeter")
+			if touch:
+				_handy_ohne_frage()
+			else:
+				_frage("spaeter")
 		2:
 			_frage("abgelehnt")
 		3:
@@ -148,17 +154,34 @@ func _frage(antwort: String) -> void:
 	_neue_partie()
 
 
+## Handy: keine Frage beim ersten Brakk-Mode; weiter mit dem Übungsgelände wie aus dem Startmenü.
+func _handy_ohne_frage() -> void:
+	pruefe(spiel.tutorial == null and merker() == "", "Handy: keine Frage beim ersten Brakk-Mode (Merker \"%s\")" % merker())
+	BrakkTutorial.direkt = true
+	partie = 3
+	_neue_partie()
+
+
+## Handy: den goldenen Kontextknopf antippen (statt [F]).
+func _kontext() -> void:
+	pruefe(ego.touch._aktion_text() != "", "Handy: Kontextknopf zeigt „%s“" % ego.touch._aktion_text())
+	ego.touch._tippen("aktion")
+
+
 func _uebung() -> void:
 	var f: BrakkFortschritt = ego.brakk.fortschritt
 	var h: BrakkHilfe = ego.hilfe
 	match schritt:
 		0:
 			tut = spiel.tutorial as BrakkTutorial
-			pruefe(tut != null and tut._frage, "Partie 4: die Frage kommt wieder nach dem Leeren des Merkers")
-			taste(KEY_ENTER)   # Ja ist der Standard
+			if touch:
+				pruefe(tut != null and not tut._frage, "Handy: Übungsgelände wie aus dem Startmenü, ohne Frage")
+			else:
+				pruefe(tut != null and tut._frage, "Partie 4: die Frage kommt wieder nach dem Leeren des Merkers")
+				taste(KEY_ENTER)   # Ja ist der Standard
 			weiter()
 		1:
-			pruefe(not tut._frage and merker() == "gespielt", "[Enter] startet das Übungsgelände, Merker \"gespielt\"")
+			pruefe(not tut._frage and merker() == "gespielt", "Übungsgelände gestartet, Merker \"gespielt\"")
 			pruefe(int(spiel.budget) >= BrakkTutorial.UEBUNG_BUDGET / 2, "Übungsbudget")
 			pruefe(tut._wall_a.size() == 3 and tut._wall_b.size() == 3, "Parkour gebaut")
 			pruefe(f.stufe == BrakkFortschritt.STUFE_HOECHST and f.finger() == 5 and f.frei("zeitlupe"), "alle Stufen frei: Stufe %d, %d Finger" % [f.stufe, f.finger()])
@@ -204,7 +227,11 @@ func _uebung() -> void:
 				warte = 2
 				return
 			var b: Kommandant = spiel.kommandant
-			pruefe(tut.pult_f() and tut._zaehlen > 0.0, "[F] auf START: Countdown (%.1f s)" % tut._zaehlen)
+			if touch:
+				_kontext()
+				pruefe(tut._zaehlen > 0.0, "Kontextknopf auf START: Countdown (%.1f s)" % tut._zaehlen)
+			else:
+				pruefe(tut.pult_f() and tut._zaehlen > 0.0, "[F] auf START: Countdown (%.1f s)" % tut._zaehlen)
 			tut._hangar_weiter(ZAEHLEN_REST)
 			pruefe(tut._challenge > 0.0, "nach 3-2-1 läuft die Challenge (%.1f s)" % tut._challenge)
 			b.position = merk["vorher"]
@@ -217,11 +244,20 @@ func _uebung() -> void:
 			# an das Terminal: [F] öffnet die Hilfe
 			ego.gier = PI / 2.0
 			pruefe(ego.ringwerk._am_terminal(), "Brakk steht am Lichtterminal (Start an der Basis)")
-			ego.ringwerk.am_terminal_f()
+			if touch:
+				_kontext()
+			else:
+				ego.ringwerk.am_terminal_f()
 			weiter()
 		7:
 			pruefe(h != null and h.am_terminal and paused, "[F] am Terminal: Hilfe-Fenster offen, das Spiel steht")
-			pruefe(h._liste.size() == 8, "%d Kapitel (7 + Übungsgelände)" % h._liste.size())
+			if touch:
+				var ohne_tasten := true
+				for k: Dictionary in h._liste:
+					ohne_tasten = ohne_tasten and not str(k.get("text", "")).contains("[F]")
+				pruefe(h._liste.size() >= 5 and ohne_tasten, "Handy: %d Kapitel ohne Tastennamen" % h._liste.size())
+			else:
+				pruefe(h._liste.size() == 8, "%d Kapitel (7 + Übungsgelände)" % h._liste.size())
 			pruefe(not ego._frei() and ego._hud_aus(), "Ego-Sicht wartet")
 			merk["kapitel"] = h.kapitel
 			h._waehle(4)
@@ -234,7 +270,11 @@ func _uebung() -> void:
 			weiter(4)
 		9:
 			pruefe(h.alles and h.kapitel == 1, "„Alles erklären“ geht zum nächsten Kapitel (%d)" % h.kapitel)
-			taste(KEY_DOWN)
+			if touch:
+				h.alles = false
+				h._waehle(2)   # Kapitel angetippt
+			else:
+				taste(KEY_DOWN)
 			weiter()
 		10:
 			pruefe(not h.alles and h.kapitel == 2, "[↓] wählt selbst, die Erklärung hält an")
@@ -248,7 +288,10 @@ func _uebung() -> void:
 			pruefe(f.stufe == BrakkFortschritt.STUFE_HOECHST and f.alle_frei, "… und wieder an")
 			tut.schalte_schnell()
 			pruefe(tut.schnell, "„Abklingzeiten −80 %“ an")
-			taste(KEY_F)
+			if touch:
+				h.schliessen()   # „Schließen“ angetippt
+			else:
+				taste(KEY_F)
 			weiter()
 		11:
 			pruefe(ego.hilfe == null and not paused, "[F] schließt, das Spiel läuft weiter")
@@ -261,7 +304,10 @@ func _uebung() -> void:
 			pruefe(weg > sek * 3.5, "Lichtsäule lädt schneller: %.1f s Abklingzeit in %.1f s" % [weg, sek])
 			tut.schalte_schnell()
 			ego.ringwerk._terminal_auf()
-			taste(KEY_H)
+			if touch:
+				ego.ringwerk.hilfe_auf()   # Reiter „Hilfe“ angetippt
+			else:
+				taste(KEY_H)
 			weiter()
 		13:
 			pruefe(h != null and not ego._terminal.visible, "[H] im Lichtterminal: Hilfe")
@@ -279,7 +325,7 @@ func _uebung() -> void:
 			pruefe(paused and spiel._hud.pausiert(), "geschlossen: das Pausenmenü steht noch")
 			spiel._hud.pause_aus()
 			var karte := BrakkHilfe.lexikon_karte()
-			pruefe((karte["abschnitte"] as Array).size() >= 5, "Übersicht: Karte „Steuerung“ mit %d Abschnitten" % (karte["abschnitte"] as Array).size())
+			pruefe((karte["abschnitte"] as Array).size() >= (1 if touch else 5), "Übersicht: Karte „Steuerung“ mit %d Abschnitten" % (karte["abschnitte"] as Array).size())   # Handy: Kapitel ohne Tastenzeilen
 			spiel.starte_welle()
 			weiter(5)
 		15:
@@ -300,7 +346,10 @@ func _uebung() -> void:
 		16:
 			pruefe(int(spiel.welle) == 1, "nach Runde %d geht es wieder bei 1 los" % BrakkTutorial.RUNDEN)
 			pruefe(spiel._protokoll.has("sandbox_sprung"), "keine Erfolge aus dem Übungsgelände")
-			ego.ringwerk.am_terminal_f()
+			if touch:
+				_kontext()
+			else:
+				ego.ringwerk.am_terminal_f()
 			weiter()
 		17:
 			h._einsatz()

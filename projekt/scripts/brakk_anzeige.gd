@@ -201,6 +201,8 @@ func _male_leisten() -> void:
 		var d := holo.dps(g)
 		if _schadensfeld_an():
 			holo.schadensfeld(g, d.position.y - 10.0 - (86.0 if ego.spiel.order24 != null else 0.0))   # B24: über Sprengladungen und Deckung
+	elif ego.touch != null:
+		ego.touch.male_leben(g)   # Handy: schmale Lebensleiste oben, keine Schadenszeile
 	else:
 		ego._brakk_leiste(g)   # Leben, Stufe, Erfahrung
 		_werte_fenster(g)
@@ -770,20 +772,6 @@ func _werte_fenster(g: Vector2) -> void:
 			_werte_blink[k] = jetzt + EgoModus.WERTE_BLINK_MS
 		_werte_alt[k] = z[2]
 	var gruen := Color("7dffa0")
-	if ego.touch != null:
-		# Handy: eine Zeile über der Lebensleiste (unten links liegt der Stick)
-		var breite := clampf(g.x * 0.26, 260.0, 460.0)
-		var bx := (g.x - breite) / 2.0
-		var by := roundf(g.y * 0.86) - 34.0
-		var text := Sprache.t("Schaden %s · %s/s · %s Schaden/s") % [zeilen[0][2], zeilen[1][2], zeilen[2][2]]
-		var tw := Stil.breite(text, 16) + 16.0
-		var o2 := Vector2(bx, by - 12.0 - 24.0)
-		ego._bild.draw_rect(Rect2(o2, Vector2(tw, 24.0)), Color(0.04, 0.05, 0.08, 0.62))
-		var blinkt := false
-		for z: Array in zeilen:
-			blinkt = blinkt or int(_werte_blink.get(z[0], 0)) > jetzt
-		Stil.schreibe(ego._bild, o2 + Vector2(8.0, 12.0), text, 16, gruen if blinkt else Stil.TEXT)
-		return
 	var w := 146.0   # die linke Waffe beginnt bei etwa 160
 	var zh := 23.0
 	var kh := 16.0

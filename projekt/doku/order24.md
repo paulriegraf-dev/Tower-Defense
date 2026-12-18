@@ -30,6 +30,7 @@ Was oben zu Order 24 steht, gilt weiter, außer wo es hier anders steht. Im Spie
 „Rogue · Befehl 24“). Im Code bleibt `order24`. Alle Zahlen sind Stellschrauben im Regelpaket `regeln.order24`, im Editor unter
 Szenarien → Stellschrauben (Abschnitte Ablauf, Jagdtrupps, Fabriken und Türme, Sprengladungen).
 - **Nur Brakk:** In der Anführerwahl vor Befehl 24 sind Irrtürmer und Sonde 7 grau, darauf steht „Befehl 24 gilt nur Brakk“.
+- **Ankunft (18.12.):** vor der Landung ein Auftakt-Flug (4,6 s) auf einer festen Linie aus Kartenpunkten: Myriaden-HQ → Mitte der Technoclan-Fabriken → Landepunkt, auf jeder Karte gleich. Während der ganzen Szene nur eine Zeile („Einsatzort: das Technoclan-HQ – die Ruine im Westen ist deine Zuflucht.“); die Steuerungshilfe kommt erst nach Verrat-Sequenz und erster Lage-Meldung (`brakk_landung._meldung_nachholen`).
 - **Verrat-Sequenz** (`scripts/verrat24.gd`, Fenster wie im Tutorial, tippender Text, Steuerung gesperrt, [Esc] überspringt,
   [Enter]/Klick blättert): Brakk steht am Technoclan-HQ, drei Technogunner in Reihe vor ihm. Sonde 7 funkt „Befehl 24 bestätigt.
   Kommandant Brakk … Sie sind entlassen.“, die drei drehen sich um und legen an. Brakk: „Ihr Verräter! Für die Repaulblik!!“ Dann

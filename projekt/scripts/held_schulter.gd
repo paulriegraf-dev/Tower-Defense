@@ -101,9 +101,9 @@ func _init(e: EgoModus) -> void:
 	ego = e
 
 
-## Hat dieser Held eine Rückansicht? Am Handy gibt es nur die Ego-Sicht.
+## Hat dieser Held eine Rückansicht (Bildsatz)? Gilt auch am Handy.
 static func moeglich(held: String) -> bool:
-	return Werte.SCHULTER_BILDER.has(held) and not Touch.ohne_maus()
+	return Werte.SCHULTER_BILDER.has(held)
 
 
 ## Gespeicherte Perspektive des Helden: true = Schulter. Vorgabe: Paul Schulter, alle anderen Ego.
@@ -118,14 +118,12 @@ static func speichere(held: String, schulter: bool) -> void:
 ## [F9] bzw. Pausenmenü: Perspektive des aktuellen Helden umschalten und speichern.
 func umschalten() -> void:
 	var held := ego.anfuehrer()
-	if Touch.ohne_maus():
-		return
 	if not moeglich(held):
 		ego.spiel.melde(Sprache.t("Für diesen Helden gibt es noch keine Rückansicht."), 3.0)
 		return
 	setze(not an)
 	speichere(held, an)
-	ego.spiel.melde(Sprache.t("Perspektive: Schulter ([F9]: Ego)") if an else Sprache.t("Perspektive: Ego ([F9]: Schulter)"), 3.0)
+	ego.spiel.melde(ego._t(Sprache.t("Perspektive: Schulter ([F9]: Ego)") if an else Sprache.t("Perspektive: Ego ([F9]: Schulter)")), 3.0)   # Handy ohne Tastennamen
 
 
 ## Die gespeicherte Perspektive des aktuellen Helden setzen (Start des Brakk-Modus, Heldwechsel).

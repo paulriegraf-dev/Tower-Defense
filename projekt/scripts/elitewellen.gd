@@ -1254,9 +1254,18 @@ func _raeume_wartend() -> void:
 
 ## Figur in der Zone: Elite des Akts (bzw. der Boss) mit Schild darüber, dort, wo die Welle herauskommt.
 func _baue_wartend(typ: String, ist_boss: bool, runde: int) -> Node2D:
+	var titel := tr(str(Werte.ELITE_AKTE[typ]["boss"] if ist_boss else Werte.ELITE_AKTE[typ]["name"])).to_upper()
+	var unter := tr("BOSS") if ist_boss else (tr("AKT %d") % _akt_nr(runde) if phantom() else tr("AKT %d · V%d") % [maxi(1, akt_von(runde)), akt_runde(runde)])
+	return stelle_wartend(typ, titel, unter, ist_boss)
+
+
+## Stellt die Figur des Gegnertyps `typ` wartend in die Zone (auch für die Myriaden-Eliten des normalen Spiels,
+## EliteAnsage). `info`: kurze Erklärung, die beim Überfahren oder Antippen unter der Figur erscheint.
+func stelle_wartend(typ: String, titel: String, unter: String, ist_boss: bool, info := "") -> Node2D:
 	var w := Wartend.new()
-	w.titel = tr(str(Werte.ELITE_AKTE[typ]["boss"] if ist_boss else Werte.ELITE_AKTE[typ]["name"])).to_upper()
-	w.unter = tr("BOSS") if ist_boss else (tr("AKT %d") % _akt_nr(runde) if phantom() else tr("AKT %d · V%d") % [maxi(1, akt_von(runde)), akt_runde(runde)])
+	w.titel = titel
+	w.unter = unter
+	w.info = info
 	w.boss = ist_boss
 	# vorn in der Zone, neben dem Ausgang der Welle (nicht auf HQ oder Schleudern)
 	var aus: Vector2i = Werte.AUSGAENGE[""]
@@ -1283,14 +1292,25 @@ func _baue_wartend(typ: String, ist_boss: bool, runde: int) -> Node2D:
 	return w
 
 
-## Wartende Elite: Ring am Fuß, Name und Akt darüber (nur Anzeige).
+## Wartende Elite: Ring am Fuß, Name und Akt darüber. Mit `info`: beim Überfahren die Erklärung darunter,
+## ein Klick (Antippen) hält sie fest bzw. schließt sie wieder.
 class Wartend extends Node2D:
 	var titel := ""
 	var unter := ""
+	var info := ""
 	var boss := false
+	var _fest := false
 
 	func _process(_d: float) -> void:
 		queue_redraw()
+
+	func _drueber() -> bool:
+		var m := get_local_mouse_position()
+		return m.x > -32.0 and m.x < 32.0 and m.y > -100.0 and m.y < 34.0
+
+	func _input(ev: InputEvent) -> void:
+		if info != "" and ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			_fest = _drueber() and not _fest   # nur anzeigen, der Klick geht weiter ans Spielfeld
 
 	func _draw() -> void:
 		var p := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 220.0)
@@ -1305,6 +1325,11 @@ class Wartend extends Node2D:
 		draw_rect(Rect2(-breit * 0.5, -98, breit, 34), Color(farbe, 0.8), false, 1.5)
 		draw_string(f, Vector2(-b * 0.5, -82), titel, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffd27a") if not boss else Color("ff8090"))
 		draw_string(f, Vector2(-b2 * 0.5, -69), unter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.8))
+		if info != "" and (_fest or _drueber()):
+			var b3 := f.get_string_size(info, HORIZONTAL_ALIGNMENT_CENTER, -1, 14).x
+			draw_rect(Rect2(-b3 * 0.5 - 6.0, 38, b3 + 12.0, 22), Color(0, 0, 0, 0.8))
+			draw_rect(Rect2(-b3 * 0.5 - 6.0, 38, b3 + 12.0, 22), Color(farbe, 0.8), false, 1.5)
+			draw_string(f, Vector2(-b3 * 0.5, 54), info, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 
 
 # ------------------------------------------------------------------ Speichern

@@ -1950,7 +1950,7 @@ func _draw() -> void:
 	if boss:
 		# Boss – Name über dem Kopf, doppelter roter Ring am Fuß
 		var fb := ThemeDB.fallback_font
-		var bn := str(Werte.ELITE_AKTE.get(typ, {}).get("boss", "Boss")).to_upper()
+		var bn := tr(str(Werte.ELITE_AKTE.get(typ, {}).get("boss", "Boss"))).to_upper()
 		var bb := fb.get_string_size(bn, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
 		draw_rect(Rect2(-bb * 0.5 - 4.0, -106, bb + 8.0, 17), Color(0, 0, 0, 0.6))   # über dem Kopf, nicht hinter der Figur
 		draw_string(fb, Vector2(-bb * 0.5, -93), bn, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("ff8090") if _f_phase == 0 else Color.WHITE)
@@ -1981,7 +1981,7 @@ func _draw() -> void:
 	if elite and faehigkeit != "":
 		# Name der Myriaden-Elite über dem Kopf, während der Ankündigung heller
 		var f := ThemeDB.fallback_font
-		var nm := str(Werte.ELITE_NAMEN.get(faehigkeit, ""))
+		var nm := tr(str(Werte.ELITE_NAMEN.get(faehigkeit, "")))
 		var farbe := Color("ffd27a") if _f_phase == 0 else Color("ffffff")
 		var breite := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 12).x
 		draw_string(f, Vector2(-breite * 0.5, -62), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, farbe)

@@ -1600,7 +1600,7 @@ func _eliten_karte() -> Array:
 	var ew: EliteWellen = sp.get("elitewellen")
 	var st := ew.leiste()
 	if st.is_empty():
-		return []
+		return _myriaden_karte(sp.get("eliteansage"))
 	var bosse: Array = st["bosse"]
 	var abschnitte: Array = [[tr("Bosse"), Stil.KUPFER, [tr("Bosse laufen an Bodentruppen vorbei; nur der Spawner-Hund kämpft.")]]]
 	var bild_typ := "hund"
@@ -1621,6 +1621,21 @@ func _eliten_karte() -> Array:
 			bild_typ = typ
 	return [{"name": tr("Eliten und Bosse"), "kennung": "Eliten", "unter": tr("Akte dieser Partie"), "marke": tr("Elitewellen"), "marke_farbe": Stil.KUPFER,   # sprache: fest (Kennung)
 		"bild": _figur(Werte.GEGNER[bild_typ]), "abschnitte": abschnitte}]
+
+
+## Normales Spiel: Karte „Eliten“ mit den Eliterunden und dem langen Text samt Konter (Werte.ELITE_ANSAGE).
+func _myriaden_karte(ea: Variant) -> Array:
+	if not (ea is EliteAnsage):
+		return []
+	var liste: Array = (ea as EliteAnsage).eliten()
+	if liste.is_empty():
+		return []
+	var abschnitte: Array = []
+	for e: Array in liste:
+		var f := str(Werte.ELITE_FAEHIGKEIT[e[1]])
+		abschnitte.append([tr("Runde %d: %s") % [int(e[0]), tr(str(Werte.ELITE_NAMEN[f]))], Stil.KUPFER, [tr(str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(int(e[0])), "")))]])
+	return [{"name": tr("Eliten"), "kennung": "Eliten", "unter": tr("Verstärkte Gegner mit einer Fähigkeit"), "marke": tr("Elite"), "marke_farbe": Stil.KUPFER,   # sprache: fest (Kennung)
+		"bild": _figur(Werte.GEGNER[str(liste[0][1])]), "abschnitte": abschnitte}]
 
 
 ## Öffnet die Übersicht auf der Karte „Eliten und Bosse“ (Klick auf die Elite-Ansage im HUD).
@@ -1779,12 +1794,10 @@ func _anfuehrer_karten() -> Array:
 			abschnitte.append([tr("Im Einzelnen"), Stil.LEUCHT, _tr_liste(a["genauer"])])   # Zahlen, die in der Anführerwahl keinen Platz haben
 		if id == "paul":
 			abschnitte.append([tr("Aufträge (ab Runde %d)") % Auftraege.AB_RUNDE, Stil.GOLD, Auftraege.uebersicht()])
+			if Werte.PAUL_RICHTUNGEN_AN:
+				abschnitte.append([tr("Richtungen, Ränge und Gabelung"), Stil.GOLD, PaulGabelBild.uebersicht()])
 			abschnitte.append(_paul_outfit())
-			var kz: Array = []
-			for kid: String in Werte.PAUL_KOMBIS:
-				var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
-				kz.append("%s (%s + %s): %s" % [tr(str(kd["name"])), PaulModus.partner_name(str(kd["teile"][0])), PaulModus.partner_name(str(kd["teile"][1])), tr(str(kd["text"]))])
-			abschnitte.append([tr("Outfit-Kombinationen"), Stil.GOLD, kz])
+			abschnitte.append([tr("Outfit-Kombinationen"), Stil.GOLD, _paul_kombi_zeilen()])
 			abschnitte.append_array(PaulLeiste.uebersicht())   # Pauls Bauten und Laden: Werte je Stufe aus den Tabellen
 		if id == "irrtuermer":
 			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen()])
@@ -2473,6 +2486,21 @@ func _paul_element(e: String) -> Dictionary:
 
 
 ## Karte eines Zaubers, ab der Stufe seines spätesten Elements; Zaubern und Cooldown seiner Größe.
+## Outfit-Kombinationen auf Pauls Anführer-Karte: werden beim Spielen entdeckt. In einer Partie mit Paul nur die laufenden.
+func _paul_kombi_zeilen() -> Array:
+	var sp := get_tree().current_scene if is_inside_tree() else null
+	var paul: Variant = sp.get("paul") if sp != null else null
+	var kz: Array = []
+	if paul is PaulModus:
+		for kid: String in Werte.PAUL_KOMBIS:
+			if (paul as PaulModus).kombi(kid):
+				var kd: Dictionary = Werte.PAUL_KOMBIS[kid]
+				kz.append("✓ %s (%s + %s): %s" % [tr(str(kd["name"])), PaulModus.partner_name(str(kd["teile"][0])), PaulModus.partner_name(str(kd["teile"][1])), tr(str(kd["text"]))])
+	if kz.is_empty():
+		kz.append(tr("Kombis entdeckst du beim Spielen."))
+	return kz
+
+
 func _paul_kombi(kombi: String) -> Dictionary:
 	var spell: String = PaulZauber.KOMBI[kombi]
 	var ab := BrakkFortschritt.ab_tabelle("paul")

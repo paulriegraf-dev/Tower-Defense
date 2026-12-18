@@ -63,6 +63,7 @@ daran nur über den Hauptchat).
 - `energieschild.gd`
 - `wurf_schleuder.gd`
 - `elitewellen.gd`
+- `eliteansage.gd`
 - `wirtschaft.gd`
 - `stufen_v2.gd`
 - `stufen_zeichen.gd`

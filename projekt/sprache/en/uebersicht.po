@@ -1128,6 +1128,9 @@ msgstr "Outfit (promotion: full stamp card → one of three pieces)"
 msgid "Outfit-Kombinationen"
 msgstr "Outfit Combos"
 
+msgid "Kombis entdeckst du beim Spielen."
+msgstr "You discover combos while playing."
+
 msgid "Paare"
 msgstr "Pairs"
 
@@ -2446,3 +2449,12 @@ msgstr "Chance: small %d%%, medium %d%%, large mixed %d%%, large pure %d%%. The 
 
 msgid "Zwei Treffer: Der Zauber wirkt mit %d %% Kraft, dazu +%d Jetons."
 msgstr "Two hits: the spell works at %d%% power, plus +%d chips."
+
+msgid "Runde %d: %s"
+msgstr "Round %d: %s"
+
+msgid "Eliten"
+msgstr "Elites"
+
+msgid "Verstärkte Gegner mit einer Fähigkeit"
+msgstr "Reinforced enemies with one ability"

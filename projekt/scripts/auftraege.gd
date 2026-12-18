@@ -198,13 +198,13 @@ static func kategorie(a: Dictionary) -> String:
 
 
 static func eintrag(id: String) -> Dictionary:
-	for a: Dictionary in LISTE:
-		if str(a["id"]) == id:
-			return a
-	for a: Dictionary in ORT_LISTE:
-		if str(a["id"]) == id:
-			return a
-	return {}
+	if _nach_id.is_empty():
+		for a: Dictionary in ORT_LISTE + LISTE:
+			_nach_id[str(a["id"])] = a
+	return _nach_id.get(id, {})
+
+
+static var _nach_id := {}   # id -> Eintrag (die Liste fragt je Bild danach)
 
 
 ## Ortsauftrag mit Zielkreis um `z` (Weite in Feldern), Stufe zufällig aus `stufen` (machbare zuerst). {} = keiner.
@@ -338,6 +338,12 @@ static func paket(spiel: Node) -> Dictionary:
 ## Bauphase gebaut und wieder abgerissen wird (100 % zurück), zählt nicht; verbindlich ist der Stand beim Wellenstart.
 ## Bestand: "x,y" -> {Gruppe ("wall", "turm", "fabrik", "stellung", "panzer" …): Kennung (Turm mit Art), "stufe": Ausbau}.
 static func bestand(spiel: Node) -> Dictionary:
+	if _merk_an:   # alle Zeilen der Auftragsliste lesen denselben Stand
+		if not _merk.has("bestand"):
+			_merk_an = false
+			_merk["bestand"] = bestand(spiel)
+			_merk_an = true
+		return _merk["bestand"]
 	var k: Karte = spiel.karte
 	var namen: Dictionary = (spiel.get_script() as GDScript).get_script_constant_map().get("BAU_NAMEN", {})
 	var aus := {}
@@ -369,8 +375,15 @@ static func bestand(spiel: Node) -> Dictionary:
 	return aus
 
 
+static var _merk_an := false   # nur während zeilen(): Bestand und Netto-Zähler einmal rechnen statt je Akte
+static var _merk := {}
+
+
 ## Netto-Zähler gegen den Bestand zu Bauphasenbeginn: "bau:<g>", "abriss:<g>", "upgrade".
 static func _netto_zaehler(spiel: Node, auftrag: Dictionary, lauf: Dictionary = {}) -> Dictionary:
+	var merken := _merk_an and not lauf.has("ort")
+	if merken and _merk.has("netto"):
+		return _merk["netto"]
 	var vorher: Dictionary = auftrag.get("bestand", {})
 	var jetzt := bestand(spiel)
 	if lauf.has("ort"):   # Ortsauftrag: nur Felder im Zielkreis
@@ -411,6 +424,8 @@ static func _netto_zaehler(spiel: Node, auftrag: Dictionary, lauf: Dictionary = 
 		for k: String in n.keys():
 			if k.begins_with("abriss:"):
 				n[k] = int(n[k]) * 2
+	if merken:
+		_merk["netto"] = n
 	return n
 
 
@@ -602,12 +617,17 @@ static func lauf_neu(spiel: Node, a: Dictionary) -> Dictionary:
 	var welle := int(spiel.welle)
 	var ziele: Array = []
 	var paul: Node = spiel.get("paul")
+	var zeichen := {}
 	for b: Array in a["bed"]:
 		var z := _ziel(b[1], welle, spiel)
 		if paul != null and str(b[2]) == "min":   # Gabelung: kleinere Ziele für passende Akten
+			var alt := z
 			z = float(paul.ziel_mal(a, str(b[0]), z))
+			if z < alt and zeichen.is_empty():   # die Akte zeigt „Ziel alt → neu“ (PaulGabelBild.male_marke)
+				zeichen = {"ziel_alt": roundi(alt), "ziel_neu": roundi(z)}
 		ziele.append(z)
 	var lauf := {"id": a["id"], "ziele": ziele, "budget": lohn(a, welle), "welle_ok": false, "fertig": ""}
+	lauf.merge(zeichen)
 	if str(a.get("text", "")).contains("{typ}"):
 		var typen := truppen_typen(spiel)
 		lauf["typ"] = Zufall.waehle(typen) if not typen.is_empty() else "technogunner"
@@ -701,7 +721,11 @@ static func elite_kommt(spiel: Node) -> bool:
 ## Drittel (0 links, 1 Mitte, 2 rechts) eines Orts in Pixeln, gemessen über die Breite, die der Gegnerweg einnimmt:
 ## so liegt in jedem Drittel ein Stück Weg.
 static func drittel(spiel: Node, p: Vector2) -> int:
-	var sp := drittel_spanne(spiel)
+	return drittel_in(drittel_spanne(spiel), p)
+
+
+## Dasselbe mit schon berechneter Spanne: drittel_spanne() läuft über alle Wege, also nicht je Wegstück aufrufen.
+static func drittel_in(sp: Vector2, p: Vector2) -> int:
 	return clampi(floori((p.x - sp.x) / maxf(1.0, sp.y - sp.x) * 3.0), 0, 2)
 
 
@@ -1077,7 +1101,10 @@ static func _zahle(spiel: Node, lauf: Dictionary, a: Dictionary, faktor: float =
 			paul.risiko_merken(lauf, a, b)
 			return Sprache.t("%s: +%d nach der nächsten Runde (Risiko: %s)") % [Sprache.t(str(a["name"])), b, Sprache.t(str(RISIKO_NAMEN.get(str(lauf["risiko"]), "")))]
 	spiel.budget += b
-	PaulGeldflug.zeige(spiel, b)   # Münzen fliegen ins Budget, „+n“ daneben
+	if paul != null and paul.tafel.nachlauf.laeuft():
+		paul.tafel.nachlauf.geld(b)   # Münzen fliegen mit dem Stempel, nach dem Kampf
+	else:
+		PaulGeldflug.zeige(spiel, b)   # Münzen fliegen ins Budget, „+n“ daneben
 	sach_geben(spiel, a.get("sach", {}))
 	var sach := sach_text(a)
 	return "%s +%d%s" % [Sprache.t(str(a["name"])), b, (" + " + sach) if sach != "" else ""]
@@ -1105,13 +1132,17 @@ static func _strafe(spiel: Node, a: Dictionary) -> String:
 
 
 ## Prüft alle Aufträge zum Zeitpunkt `wann` ("welle", "frist", "sofort" = erreichte Kill-Ziele während der Welle, "ende"): entscheidet die Teilziele dieses Zeitpunkts
-## (am Ende auch eine noch offene Frist). Ein verfehltes Teilziel entscheidet den Auftrag sofort, sonst erst das letzte.
-## Zahlt aus oder straft und meldet es in einer Zeile. Gibt true zurück, wenn damit alle erledigt sind (main.gd löscht sie dann).
+## (am Ende auch eine noch offene Frist). Vor dem Ende werden nur die Teilziele still festgehalten (✓/✗ in der Liste);
+## Fertig, Lohn, Strafe, Marken, Stempel, Strang und Kettenwette kommen alle erst bei "ende", nach Beute, Zinsen und
+## Rundenbonus, und Pauls Tafel zeigt sie danach der Reihe nach (paul_nachlauf.gd).
+## Gibt true zurück, wenn damit alle erledigt sind (main.gd löscht sie dann).
 static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 	var liste := _liste(auftrag)
 	if liste.is_empty():
 		return true
 	var am_ende := wann == "ende"
+	if am_ende and spiel.get("paul") != null:
+		spiel.paul.tafel.nachlauf.beginn()   # Stempel, Münzflug und Beförderung der Reihe nach
 	var gut: Array = []
 	var schlecht: Array = []
 	var offen := 0
@@ -1133,6 +1164,11 @@ static func pruefe(spiel: Node, auftrag: Dictionary, wann: String) -> bool:
 			elif teile[i] == "" and am_ende:
 				teile[i] = "nein"   # Wellenstart nie geprüft (nur alte Stände)
 		lauf["teile"] = teile
+		if not am_ende:
+			if not teile.has("nein"):
+				lauf["welle_ok"] = true   # läuft; entschieden wird am Ende
+			offen += 1
+			continue   # während der Welle nur abhaken
 		var ok := not teile.has("nein")
 		if ok and teile.has(""):
 			lauf["welle_ok"] = true   # der Rest entscheidet sich später
@@ -1217,6 +1253,14 @@ static func sach_geben(spiel: Node, s: Dictionary) -> void:
 ## Für die Anzeige im HUD: je Auftrag Stufe, Name, Text, Fortschritt, Lohn, Zustand ("", "ja", "nein", "halb").
 ## "name" bleibt deutsch (das HUD übersetzt ihn), die übrigen Texte sind schon übersetzt.
 static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
+	_merk.clear()
+	_merk_an = true
+	var aus := _zeilen(spiel, auftrag)
+	_merk_an = false
+	return aus
+
+
+static func _zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 	var aus: Array = []
 	for lauf: Dictionary in _liste(auftrag):
 		var a := eintrag(str(lauf["id"]))
@@ -1233,12 +1277,17 @@ static func zeilen(spiel: Node, auftrag: Dictionary) -> Array:
 			stand = Sprache.t("%d %%") % roundi(_wert(spiel, auftrag, "ausgaben_anteil") * 100.0)
 		var sach := sach_text(a)
 		var zustand := str(lauf.get("fertig", ""))
-		if zustand == "" and bool(lauf.get("welle_ok", false)):
+		var teile := _teile(lauf, a)
+		if zustand == "" and (a["bed"] as Array).size() == 1 and str(teile[0]) != "":
+			zustand = str(teile[0])   # einzelnes Ziel schon entschieden: still abgehakt, abgerechnet wird nach dem Kampf
+		elif zustand == "" and teile.has("nein"):
+			zustand = "nein"
+		elif zustand == "" and bool(lauf.get("welle_ok", false)):
 			zustand = "halb"
 		elif zustand == "" and spiel.phase == 0 and _erfuellt(spiel, auftrag, lauf, a, "welle") and not _nur_ende(a):
 			zustand = "bereit"
 		aus.append({"stufe": int(a["stufe"]), "name": str(a["name"]), "text": text(lauf), "stand": stand, "pflicht": str(a.get("art", "")) == "pflicht",
-			"lohn": "+%d" % int(lauf["budget"]) + ((" + " + sach) if sach != "" else ""), "zustand": zustand, "teile": teil_zeilen(spiel, auftrag, lauf, a)})
+			"lohn": "+%d" % (roundi(int(lauf["budget"]) * spiel.paul.lohn_mal(a)) if spiel.get("paul") != null else int(lauf["budget"])) + ((" + " + sach) if sach != "" else ""), "zustand": zustand, "teile": teil_zeilen(spiel, auftrag, lauf, a)})
 	return aus
 
 
@@ -1334,18 +1383,5 @@ static func uebersicht() -> Array[String]:
 		aus.append(Sprache.t("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
 	aus.append(Sprache.t("Ab Runde %d wachsen die Ziele doppelt so schnell und der Lohn um %d %% je Runde; dann kommen auch große Abriss-Aufträge.") % [int(Werte.PAUL_SPAET[0]), roundi(float(Werte.PAUL_SPAET[1]) * 100.0)])
 	aus.append(Sprache.t("Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette (ab 5 Gliedern +%s je Glied, höchstens ×%s).") % [str(Werte.PAUL_KETTE_PLUS), str(Werte.PAUL_KETTE_MAX)])
-	if Werte.PAUL_RICHTUNGEN_AN:
-		var rn: Array = []
-		for r: String in Werte.PAUL_RICHTUNGEN:
-			rn.append("%s (%s)" % [Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["name"])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["rang3"]))])
-		aus.append(Sprache.t("Richtungen: jede erfüllte Akte zählt für ihre Richtung; Rang I/II/III bei %d/%d/%d Akten gibt +%d/%d/%d %% Lohn darauf und mehr solche Akten im Koffer. Rang III: %s") % [
-			int(Werte.PAUL_RAENGE[0]), int(Werte.PAUL_RAENGE[1]), int(Werte.PAUL_RAENGE[2]), roundi(float(Werte.PAUL_RANG_LOHN[0]) * 100.0), roundi(float(Werte.PAUL_RANG_LOHN[1]) * 100.0), roundi(float(Werte.PAUL_RANG_LOHN[2]) * 100.0), ", ".join(PackedStringArray(rn))])
-		var mn: Array = Werte.PAUL_MISCH.map(func(m: Array) -> String: return "%s = %s + %s" % [Sprache.t(str(m[2])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[m[0]]["name"])), Sprache.t(str(Werte.PAUL_RICHTUNGEN[m[1]]["name"]))])
-		var gn: Array = []
-		for r: String in Werte.PAUL_GABELUNG:
-			var g: Array = Werte.PAUL_GABELUNG[r]
-			gn.append("%s: %s / %s" % [Sprache.t(str(Werte.PAUL_RICHTUNGEN[r]["name"])), Sprache.t(str(g[0]["name"])), Sprache.t(str(g[1]["name"]))])
-		aus.append(Sprache.t("Gabelung bei Rang II – eine von zwei Spezialisierungen: %s. Ab Rang II kommen auch die Rang-Aufträge der Richtung.") % "; ".join(PackedStringArray(gn)))
-		aus.append(Sprache.t("Mischrichtungen (beide ab Rang I, +%d %% auf beide): %s. Allrounder: %d Richtungen mit je %d Akten, +%d %% auf alles.") % [roundi(Werte.PAUL_MISCH_LOHN * 100.0), ", ".join(PackedStringArray(mn)), int(Werte.PAUL_ALLROUNDER[0]), int(Werte.PAUL_ALLROUNDER[1]), roundi(float(Werte.PAUL_ALLROUNDER[2]) * 100.0)])
 	aus.append(Sprache.t("Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."))
 	return aus

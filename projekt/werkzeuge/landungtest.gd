@@ -1,6 +1,8 @@
 extends SceneTree
 ## Einstieg in den Brakk-Modus (brakk_landung.gd): Dauer der Sequenz, Steuerung erst danach, Meldungen zurückgehalten,
 ## ab dem zweiten Mal mit der Leertaste überspringbar, fortgesetzter Lauf kurz, Befehl 24 mit Auftakt-Flug.
+## Dazu: Umsehen erst ab UMSEHEN, vorgemerkte Taste (Sprung) gilt danach, Bergung nach dem Tod (Beam, kurz, aus den
+## Augen) und Heldenwechsel (kurz).
 ## Die Landung läuft in Echtzeit: gemessen wird ihre eigene Uhr (`_t`), Abbruch nach 90 echten Sekunden.
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/landungtest.gd -- [befehl24]
 
@@ -15,6 +17,10 @@ var meldung_waehrend := false
 var frei_waehrend := false
 var meldung_gedrueckt := false
 var start_ms := 0
+var umsehen_frueh := false
+var umsehen_t := -1.0
+var gemerkt := false
+var nach_ende := 0
 
 
 func pruefe(ok: bool, was: String) -> void:
@@ -74,16 +80,44 @@ func _process(_dt: float) -> bool:
 				if lauf_t > 0.5 and not meldung_gedrueckt:
 					meldung_gedrueckt = true
 					_taste(KEY_SPACE)   # beim ersten Mal nicht überspringbar
+				var lt := l._t - l._auftakt
+				if l.umsehen() and lt < BrakkLandung.ENDE * BrakkLandung.UMSEHEN - 0.05:
+					umsehen_frueh = true
+				if l.umsehen() and umsehen_t < 0.0:
+					umsehen_t = lt
+				if l.umsehen() and not gemerkt and lt > BrakkLandung.ENDE * 0.85:
+					gemerkt = true
+					var e := InputEventKey.new()
+					e.keycode = KEY_SPACE
+					e.physical_keycode = KEY_SPACE
+					e.pressed = true
+					ego._input(e)   # Sprung während der Kamerafahrt: vorgemerkt
+					pruefe(l._vorgemerkt.size() == 1, "Leertaste gegen Ende vorgemerkt")
 			elif lauf_t > 0.0:
 				var soll := BrakkLandung.ENDE + (BrakkLandung.AUFTAKT if befehl24 else 0.0)
 				pruefe(lauf_t > soll - 0.3 and lauf_t <= soll + 0.3, "erste Landung nicht übersprungen, %.2f s (soll %.2f)" % [lauf_t, soll])
 				pruefe(BrakkLandung.ENDE <= 6.0, "Landung selbst höchstens 6 s")
 				pruefe(not meldung_waehrend, "keine Meldung über der Sequenz")
 				pruefe(not frei_waehrend, "Steuerung gesperrt während der Landung")
-				pruefe(str(spiel.get("_meldung")) != "", "Meldung nach der Landung nachgeholt")
+				if befehl24:   # erst nach der Verrat-Sequenz und der ersten Lage-Meldung (gestaffelt)
+					pruefe(not l._meldung.is_empty(), "Meldung nach der Landung zurückgehalten")
+				else:
+					pruefe(str(spiel.get("_meldung")) != "", "Meldung nach der Landung nachgeholt")
 				pruefe(BrakkLandung.gesehen(), "nach der ersten Landung gemerkt")
 				pruefe(l._saeule == null and l._figur == null, "Effekte aufgeräumt")
 				pruefe(not l.verdeckt(), "Anzeigen nach der Landung frei")
+				pruefe(not umsehen_frueh and umsehen_t >= 0.0, "Umsehen erst ab %.0f %% (ab %.2f s)" % [BrakkLandung.UMSEHEN * 100.0, umsehen_t])
+				schritt = 10
+				nach_ende = 0
+		10:   # die vorgemerkte Leertaste springt nach der Landung
+			nach_ende += 1
+			if ego.steig > 0.0 or ego.hoehe > ego._boden() + 0.01:
+				pruefe(true, "")
+				schritt = 1
+				lauf_t = 0.0
+				l.starten()
+			elif nach_ende > 20:
+				pruefe(false, "vorgemerkter Sprung nach der Landung")
 				schritt = 1
 				lauf_t = 0.0
 				l.starten()
@@ -112,7 +146,36 @@ func _process(_dt: float) -> bool:
 					start_ms = Time.get_ticks_msec()
 			elif lauf_t > 0.0:
 				var dauer := (Time.get_ticks_msec() - start_ms) / 1000.0
-				pruefe(dauer < BrakkLandung.ENDE * BrakkLandung.KURZ_FAKTOR + 0.5, "fortgesetzt: %.2f s" % dauer)
+				pruefe(dauer <= 1.5, "fortgesetzt höchstens 1,5 s: %.2f s" % dauer)
+				schritt = 3
+				lauf_t = 0.0
+				ego._wieder_da()   # wie nach dem Tod
+				pruefe(l.laeuft() and l._art == "beam", "Bergung per Beam")
+				pruefe(ego.brakk.unverwundbar > 0.0, "im Strahl unverwundbar")
+				start_ms = Time.get_ticks_msec()
+		3:
+			if l.laeuft():
+				if l._t > 0.0 and lauf_t == 0.0:
+					pruefe(not l.verdeckt(), "Bergung: Anzeigen bleiben")
+					lauf_t = 0.01
+			else:
+				var dauer := (Time.get_ticks_msec() - start_ms) / 1000.0
+				pruefe(dauer <= 1.25, "Bergung höchstens 1,2 s: %.2f s" % dauer)
+				pruefe(l._figur == null, "Bergung aufgeräumt")
+				if befehl24:
+					return _ende("")
+				schritt = 4
+				lauf_t = 0.0
+				ego.wechsle_anfuehrer("sonde7", true)
+				pruefe(l.laeuft() and l._art == "wechsel", "Heldenwechsel landet")
+		4:
+			if l.laeuft():
+				if l._t > 0.0 and lauf_t == 0.0:
+					lauf_t = 0.01
+					start_ms = Time.get_ticks_msec()
+			elif lauf_t > 0.0:
+				var dauer := (Time.get_ticks_msec() - start_ms) / 1000.0
+				pruefe(dauer <= 1.5, "Heldenwechsel höchstens 1,5 s: %.2f s" % dauer)
 				return _ende("")
 	if Time.get_ticks_msec() > 90000:
 		return _ende("hängt in Schritt %d" % schritt)

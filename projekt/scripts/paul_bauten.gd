@@ -12,8 +12,7 @@ extends Node
 ##             fällt sie am Bau und als Schlagbaum vor dem Gegner (Lampe rot, Ton), nach 1 s geht sie hoch. Die
 ##             Schranke zeigt zum nächsten Wegstück im Kreis (sonst gespiegelt).
 ##  Inkasso    Pfandsiegel kurz über dem gepfändeten Gegner; fällt einer im Kreis, fliegt die Extra-Prämie zum Büro.
-##  Aufstieg   Steigt die Bau-Stufe (Beförderung): nach der Wahl des Outfit-Teils die Einblendung „Pauls Bauten:
-##             Stufe n“, jeder stehende Bau leuchtet auf.
+##  Ausbau     Nur der ausgebaute Bau wird kurz etwas heller; die neue Stufe steht in seiner Tafel.
 ## Kreise liegen in `_unten` (direkt über der Karte, unter den Figuren; HD: Deckschicht am Boden). Münzen, Zahlen und
 ## Siegel liegen in `_oben` (Bildschirm, über der Welt, unter dem HUD), Ort über welt_zu_bild bzw. die HD-Kamera.
 
@@ -29,6 +28,8 @@ const LAMPE := [Vector2(19, 17), Vector2(53, 22), Vector2(32, 23)]      # Lampe 
 const SCHLITZ := Vector2(32, 10)                                       # Münze im Dach
 const T_FALL := 0.12
 const T_HOCH := 0.3
+const UNTEN_HZ := 30.0
+const T_GLANZ := 0.6    # so lange ist ein ausgebauter Bau heller
 
 var paul: PaulModus
 var spiel: Node
@@ -49,9 +50,12 @@ var _siegel: Array = []         # {g (weakref), ort, t}
 var _schranke_tex: Texture2D
 var _lampe_tex: Texture2D
 var maus_test := Vector2.INF   # Bildaufnahmen ohne Maus: Weltpunkt der Vorschau
-var aufstieg := -1              # neue Bau-Stufe, deren Einblendung noch wartet (Beförderungs-Tafel offen)
-var _banner := {}               # {text, t}
 var _glanz: Array = []          # {z, t}
+var _unten_ab := 0              # ab dann (ms) wieder zeichnen
+var _unten_voll := false        # zuletzt stand etwas auf der Ebene
+var _drittel_stand := 0         # Hash der Gegnerwege, für den _drittel_wege gilt
+var _drittel_wege: Array = []   # je Kartendrittel die Wegstücke darin (Punktpaare)
+var _drittel_spanne := Vector2.ZERO
 
 
 func richte_ein(p: PaulModus) -> void:
@@ -96,7 +100,7 @@ func _exit_tree() -> void:
 
 func _process(d: float) -> void:
 	_vorschau()
-	_unten.queue_redraw()
+	_unten_takt()
 	var dt := d / maxf(Engine.time_scale, 0.01) * Werte.SPIELTEMPO   # wie die Tafel: in echter Zeit
 	_maut_takt(dt)
 	for f: Dictionary in _flug:
@@ -114,25 +118,32 @@ func _process(d: float) -> void:
 		if g != null and is_instance_valid(g):
 			n["ort"] = (g as Node2D).position
 	_siegel = _siegel.filter(func(n: Dictionary) -> bool: return float(n["t"]) < 0.9)
-	if aufstieg > 0 and not paul.tafel.offen():
-		_banner = {"text": tr("Pauls Bauten: Stufe %d") % aufstieg, "t": 0.0}
-		for z: Vector2i in paul.bauten:
-			_glanz.append({"z": z, "t": 0.0})
-		Ton.spiele(spiel, "paul_aufstieg", 0.0, 0.0, "ui-fenster-auf")
-		aufstieg = -1
-	if not _banner.is_empty():
-		_banner["t"] = float(_banner["t"]) + dt
-		if float(_banner["t"]) > 2.6:
-			_banner = {}
 	for g: Dictionary in _glanz:
 		g["t"] = float(g["t"]) + dt
 		var tr_: Node2D = paul._bilder.get(g["z"])
 		if tr_ != null and is_instance_valid(tr_):
-			var k := clampf(float(g["t"]) / 1.4, 0.0, 1.0)
-			tr_.modulate = Color(1, 1, 1).lerp(Color(1.9, 1.7, 1.1), sin(k * PI) * (0.6 + 0.4 * sin(float(g["t"]) * 18.0)))
-	_glanz = _glanz.filter(func(g: Dictionary) -> bool: return float(g["t"]) < 1.4)
+			var k := clampf(float(g["t"]) / T_GLANZ, 0.0, 1.0)
+			tr_.modulate = Color(1, 1, 1).lerp(Color(1.4, 1.3, 1.05), sin(k * PI))
+	_glanz = _glanz.filter(func(g: Dictionary) -> bool: return float(g["t"]) < T_GLANZ)
 	_oben.visible = spiel.ego == null
 	_oben.queue_redraw()
+
+
+## Die Ebene unter den Figuren nur zeichnen, wenn dort etwas steht (und einmal zum Löschen), der Puls höchstens
+## UNTEN_HZ-mal je Sekunde: jedes Neuzeichnen lässt die HD-Ansicht ihre ganze Deckschicht neu rendern.
+func _unten_takt() -> void:
+	var etwas: bool = _geist.visible or paul.bauten.has(paul.gewaehlt) \
+		or ((spiel.auftrag as Dictionary).get("liste", []) as Array).any(func(l: Dictionary) -> bool: return (l.has("ort") or l.has("drittel")) and str(l.get("fertig", "")) == "")
+	var jetzt := Time.get_ticks_msec()
+	if (etwas and jetzt >= _unten_ab) or (_unten_voll and not etwas):
+		_unten_ab = jetzt + int(1000.0 / UNTEN_HZ)
+		_unten_voll = etwas
+		_unten.queue_redraw()
+
+
+## Bau `z` wurde ausgebaut.
+func ausgebaut(z: Vector2i) -> void:
+	_glanz.append({"z": z, "t": 0.0})
 
 
 ## Vorschau beim Platzieren: Bild an der Maus, rot wo es nicht geht.
@@ -347,20 +358,6 @@ func _bild_punkt(z: Vector2i, px: Vector2) -> Vector2:
 
 func _male_oben() -> void:
 	var f := ThemeDB.fallback_font
-	for g: Dictionary in _glanz:   # Ring um jeden Bau
-		var k := clampf(float(g["t"]) / 1.4, 0.0, 1.0)
-		var m := _bild_punkt(g["z"], Vector2(32, 36))
-		_oben.draw_arc(m, 14.0 + 46.0 * ease(k, 0.4), 0.0, TAU, 40, Color(GOLD, (1.0 - k) * 0.9), 4.0 * (1.0 - k) + 1.0)
-	if not _banner.is_empty():   # Einblendung oben in der Mitte
-		var t := float(_banner["t"])
-		var a := clampf(t / 0.2, 0.0, 1.0) * clampf((2.6 - t) / 0.5, 0.0, 1.0)
-		var gr := roundi(30.0 * (1.0 + 0.25 * maxf(0.0, 1.0 - t * 5.0)))
-		var txt: String = _banner["text"]
-		var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
-		var p := Vector2(_oben.get_viewport_rect().size.x / 2.0 - w / 2.0, _oben.get_viewport_rect().size.y * 0.2).round()
-		_oben.draw_rect(Rect2(p + Vector2(-24, -gr - 8), Vector2(w + 48, gr + 22)), Color(0.08, 0.02, 0.12, 0.7 * a))
-		_oben.draw_string_outline(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 6, Color(0.08, 0.02, 0.12, a))
-		_oben.draw_string(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(Color("ffd66b"), a))
 	for fl: Dictionary in _flug:   # Münze im Bogen
 		var k := clampf(float(fl["t"]) / float(fl["dauer"]), 0.0, 1.0)
 		var a: Vector2 = spiel.welt_zu_bild(fl["von"] + Vector2(0, -10))
@@ -396,33 +393,45 @@ func _male_oben() -> void:
 		_oben.draw_string(f, m + Vector2(-w / 2.0, 5.0), "§", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.95, 0.9, a))
 
 
-## Wirkkreis um `m` (Radius `r` Pixel) und die Wegstücke der Gegner darin.
 ## Gegnerweg im Kartendrittel `d` leuchten lassen, dazu ein heller Rand an den Drittelgrenzen.
 func _drittel(d: int, farbe: Color) -> void:
 	var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
-	for weg: Array in [karte.pfad] + karte.neben_pfade:
-		for i in range(1, weg.size()):
-			var a := karte.mitte(weg[i - 1])
-			var b := karte.mitte(weg[i])
-			if Auftraege.drittel(spiel, a) == d and Auftraege.drittel(spiel, b) == d:
-				_unten.draw_line(a, b, Color(farbe, 0.45 + 0.3 * puls), 12.0)
-				_unten.draw_line(a, b, Color(1, 1, 1, 0.2 + 0.2 * puls), 3.0)
-	var sp := Auftraege.drittel_spanne(spiel)
+	var stand := [karte.pfad, karte.neben_pfade].hash()
+	if stand != _drittel_stand:   # nur neu rechnen, wenn sich ein Weg ändert
+		_drittel_stand = stand
+		_drittel_wege = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
+		_drittel_spanne = Auftraege.drittel_spanne(spiel)
+		for weg: Array in [karte.pfad] + karte.neben_pfade:
+			for i in range(1, weg.size()):
+				var a := karte.mitte(weg[i - 1])
+				var b := karte.mitte(weg[i])
+				var da := Auftraege.drittel_in(_drittel_spanne, a)
+				if da == Auftraege.drittel_in(_drittel_spanne, b):
+					(_drittel_wege[da] as PackedVector2Array).append_array(PackedVector2Array([a, b]))
+	var wege: PackedVector2Array = _drittel_wege[clampi(d, 0, 2)]
+	if not wege.is_empty():   # gebündelt: ein Zeichenbefehl statt einer je Wegstück
+		_unten.draw_multiline(wege, Color(farbe, 0.45 + 0.3 * puls), 12.0)
+		_unten.draw_multiline(wege, Color(1, 1, 1, 0.2 + 0.2 * puls), 3.0)
+	var sp := _drittel_spanne
 	var breite := (sp.y - sp.x) / 3.0
 	var r := Rect2(sp.x + d * breite, karte.mitte(Vector2i.ZERO).y - Werte.ZELLE / 2.0, breite, Werte.ZEILEN * Werte.ZELLE)
 	_unten.draw_rect(r, Color(farbe, 0.12 + 0.06 * puls))
 	_unten.draw_rect(r, Color(farbe, 0.6), false, 3.0)
 
 
+## Wirkkreis um `m` (Radius `r` Pixel) und die Wegstücke der Gegner darin.
 func _kreis(m: Vector2, r: float, farbe: Color) -> void:
+	var drin := PackedVector2Array()
 	var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
 	for weg: Array in [karte.pfad] + karte.neben_pfade:
 		for i in range(1, weg.size()):
 			var a := karte.mitte(weg[i - 1])
 			var b := karte.mitte(weg[i])
 			if a.distance_to(m) <= r and b.distance_to(m) <= r:
-				_unten.draw_line(a, b, Color(farbe, 0.35 + 0.25 * puls), 10.0)
-				_unten.draw_line(a, b, Color(1, 1, 1, 0.25 + 0.2 * puls), 3.0)
+				drin.append_array(PackedVector2Array([a, b]))
+	if not drin.is_empty():
+		_unten.draw_multiline(drin, Color(farbe, 0.35 + 0.25 * puls), 10.0)
+		_unten.draw_multiline(drin, Color(1, 1, 1, 0.25 + 0.2 * puls), 3.0)
 	_unten.draw_circle(m, r, Color(farbe, 0.07))
 	_unten.draw_arc(m, r, 0.0, TAU, 72, Color(farbe, 0.85), 3.0)
 	_unten.draw_arc(m, r - 4.0, 0.0, TAU, 72, Color(farbe, 0.25), 2.0)

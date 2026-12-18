@@ -653,17 +653,17 @@ msgstr "single targets, edge squads"
 msgid "Einzelziele, verwinkelte Wege"
 msgstr "single targets, winding paths"
 
-msgid "Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite."
-msgstr "Elite ahead: Driller. A reinforced Sapper whose blast also tears away a Wall Armor. Gate detour or Snipers at range."
+msgid "Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite."
+msgstr "A reinforced Sapper whose blast also tears away a Wall Armor. Gate detour or Snipers at range."
 
-msgid "Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!"
-msgstr "Elite ahead: Field Hospital. A reinforced Medic that once heals all enemies around it strongly. Take it out first!"
+msgid "Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!"
+msgstr "A reinforced Medic that once heals all enemies around it strongly. Take it out first!"
 
-msgid "Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll."
-msgstr "Elite ahead: Battering Ram. A reinforced Shield Bearer: if two or more troops stand in front of it, it pushes them back two tiles once. Troops in posts stay put; from the side everything hits fully."
+msgid "Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll."
+msgstr "A reinforced Shield Bearer: if two or more troops stand in front of it, it pushes them back two tiles once. Troops in posts stay put; from the side everything hits fully."
 
-msgid "Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf."
-msgstr "Elite ahead: Leaper. A reinforced Hound that jumps over a single wall. A double wall, post or tower stops it."
+msgid "Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf."
+msgstr "A reinforced Hound that jumps over a single wall. A double wall, post or tower stops it."
 
 msgid "Eliten und Bosse kaum (1 %)"
 msgstr "elites, bosses barely (1%)"
@@ -2814,3 +2814,18 @@ msgstr "Path and manning contracts pay 50% more."
 
 msgid "Wegebauer"
 msgstr "Path Builder"
+
+msgid "Springt über einzelne Erdwälle."
+msgstr "Leaps over single walls."
+
+msgid "Stößt Truppen zwei Felder zurück."
+msgstr "Pushes troops back two tiles."
+
+msgid "Heilt einmal alle Gegner um sich."
+msgstr "Heals all nearby enemies once."
+
+msgid "Sprengt auch den Wallpanzer weg."
+msgstr "Its blast also tears off Wall Armor."
+
+msgid "Elite: %s – %s Nachlesen: [I]"
+msgstr "Elite: %s – %s Details: [I]"

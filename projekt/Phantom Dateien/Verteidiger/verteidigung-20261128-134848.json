@@ -1,0 +1,8423 @@
+{
+	"anfuehrer": "brakk",
+	"art": "verteidigung",
+	"begonnen": "2026-11-28T13:29:20",
+	"ergebnis": {
+		"ausgang": "sieg",
+		"leben": 15,
+		"runde": 20
+	},
+	"format": 1,
+	"karte": {
+		"basis": [
+			17,
+			1
+		],
+		"checkpoints": [
+			[
+				11,
+				7
+			],
+			[
+				20,
+				3
+			]
+		],
+		"spalten": 28,
+		"zeilen": 14
+	},
+	"phantom_version": 2,
+	"portrait": 0,
+	"profil": "c11363a30947257b",
+	"quelle": "partie-20261128-132920.json",
+	"runden": [
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 18,
+					"y": 7
+				},
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 23,
+					"y": 3
+				}
+			],
+			"budget_vorher": 70,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 8.0,
+				"waelle": 0
+			},
+			"runde": 1,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": []
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 11,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 12,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 12,
+					"y": 7
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 12,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 11,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 10,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 10,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"art": "lanze",
+					"typ": "turm",
+					"x": 12,
+					"y": 7
+				}
+			],
+			"budget_vorher": 122,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 8.8,
+				"waelle": 8
+			},
+			"runde": 2,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 12,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 9,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 10,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 11,
+					"y": 6
+				},
+				{
+					"a": "einheit",
+					"typ": "plasmawerfer",
+					"x": 12,
+					"y": 5
+				}
+			],
+			"budget_vorher": 93,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 11.2,
+				"waelle": 8
+			},
+			"runde": 3,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 0,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						9,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 12,
+					"y": 5
+				}
+			],
+			"budget_vorher": 38,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 15.4,
+				"waelle": 8
+			},
+			"runde": 4,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						9,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 12,
+					"y": 7
+				}
+			],
+			"budget_vorher": 73,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 16.7,
+				"waelle": 8
+			},
+			"runde": 5,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						9,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 7,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 6,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 5,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 6,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 5,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 7
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 8,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 6,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 7,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 8,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 7,
+					"y": 10
+				},
+				{
+					"a": "bau",
+					"art": "geschuetz",
+					"typ": "turm",
+					"x": 7,
+					"y": 9
+				}
+			],
+			"budget_vorher": 282,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 21.5,
+				"waelle": 23
+			},
+			"runde": 6,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"art": "geschuetz",
+					"typ": "turm",
+					"x": 6,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"art": "geschuetz",
+					"typ": "turm",
+					"x": 4,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"art": "geschuetz",
+					"typ": "turm",
+					"x": 9,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 0
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 1
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 3
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 4,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 5
+				}
+			],
+			"budget_vorher": 228,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 15.1,
+				"waelle": 30
+			},
+			"runde": 7,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "abriss",
+					"x": 9,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 9,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 10,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"art": "geschuetz",
+					"typ": "turm",
+					"x": 9,
+					"y": 5
+				},
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 9,
+					"y": 5
+				}
+			],
+			"budget_vorher": 251,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 19.1,
+				"waelle": 32
+			},
+			"runde": 8,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 6,
+					"y": 5
+				},
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 7,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 3,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 3,
+					"y": 8
+				},
+				{
+					"a": "abriss",
+					"x": 3,
+					"y": 9
+				}
+			],
+			"budget_vorher": 187,
+			"in_runde": [
+				{
+					"a": "bau",
+					"t": 537,
+					"typ": "stellung",
+					"x": 7,
+					"y": 5
+				}
+			],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 29.9,
+				"waelle": 33
+			},
+			"runde": 9,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 12,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 19,
+					"y": 0
+				},
+				{
+					"a": "einheit",
+					"typ": "scharfschuetze",
+					"x": 18,
+					"y": 7
+				}
+			],
+			"budget_vorher": 116,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 20.5,
+				"waelle": 32
+			},
+			"runde": 10,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 2,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 11,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 17,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 18,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 19,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 20,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 16,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 21,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 21,
+					"y": 3
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 21,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 20,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 19,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 18,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 17,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 16,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 15,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 15,
+					"y": 1
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 15,
+					"y": 0
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 22,
+					"y": 3
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 22,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "wall",
+					"x": 22,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "tor",
+					"x": 19,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "tor",
+					"x": 10,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "panzer",
+					"x": 11,
+					"y": 6
+				}
+			],
+			"budget_vorher": 324,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 24.2,
+				"waelle": 52
+			},
+			"runde": 11,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 2,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						1,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 4,
+					"y": 8
+				},
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 9,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 11,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 9,
+					"y": 4
+				}
+			],
+			"budget_vorher": 236,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 28.4,
+				"waelle": 52
+			},
+			"runde": 12,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 2,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 19,
+					"y": 7
+				},
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 23,
+					"y": 4
+				}
+			],
+			"budget_vorher": 313,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 46.7,
+				"waelle": 52
+			},
+			"runde": 13,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 2,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"faehigkeit": "schwer",
+					"stufe": 3,
+					"x": 7,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "fabrik",
+					"x": 14,
+					"y": 8
+				},
+				{
+					"a": "einheit",
+					"typ": "scharfschuetze",
+					"x": 14,
+					"y": 8
+				}
+			],
+			"budget_vorher": 242,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 24.7,
+				"waelle": 52
+			},
+			"runde": 14,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 2,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"faehigkeit": "plasmagel",
+					"stufe": 3,
+					"x": 12,
+					"y": 5
+				},
+				{
+					"a": "zuweisung",
+					"sx": 11,
+					"sy": 6,
+					"x": 12,
+					"y": 5
+				},
+				{
+					"a": "zuweisung",
+					"sx": 7,
+					"sy": 5,
+					"x": 12,
+					"y": 5
+				}
+			],
+			"budget_vorher": 12,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 26.8,
+				"waelle": 52
+			},
+			"runde": 15,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 11,
+					"y": 8
+				},
+				{
+					"a": "zuweisung",
+					"sx": 11,
+					"sy": 8,
+					"x": 12,
+					"y": 5
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 12,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 12,
+					"y": 8
+				},
+				{
+					"a": "zuweisung",
+					"sx": 12,
+					"sy": 6,
+					"x": 14,
+					"y": 8
+				},
+				{
+					"a": "zuweisung",
+					"sx": 12,
+					"sy": 8,
+					"x": 14,
+					"y": 8
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 14,
+					"y": 8
+				},
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 14,
+					"y": 8
+				}
+			],
+			"budget_vorher": 392,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 36.5,
+				"waelle": 52
+			},
+			"runde": 16,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stellungen": [
+							[
+								12,
+								6
+							],
+							[
+								12,
+								8
+							]
+						],
+						"stufe": 2,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "einheit",
+					"typ": "plasmawerfer",
+					"x": 23,
+					"y": 4
+				},
+				{
+					"a": "einheit",
+					"typ": "technogunner",
+					"x": 18,
+					"y": 7
+				},
+				{
+					"a": "einheit",
+					"typ": "scharfschuetze",
+					"x": 19,
+					"y": 0
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 23,
+					"y": 3
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 23,
+					"y": 4
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 19,
+					"y": 0
+				},
+				{
+					"a": "bau",
+					"typ": "panzer",
+					"x": 11,
+					"y": 6
+				},
+				{
+					"a": "bau",
+					"typ": "panzer",
+					"x": 4,
+					"y": 7
+				}
+			],
+			"budget_vorher": 440,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 0,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 40.6,
+				"waelle": 52
+			},
+			"runde": 17,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stellungen": [
+							[
+								12,
+								6
+							],
+							[
+								12,
+								8
+							]
+						],
+						"stufe": 2,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 1,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 0,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 19,
+					"y": 7
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 18,
+					"y": 7
+				}
+			],
+			"budget_vorher": 305,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 61.7,
+				"waelle": 52
+			},
+			"runde": 18,
+			"stand": {
+				"batterien": [],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stellungen": [
+							[
+								12,
+								6
+							],
+							[
+								12,
+								8
+							]
+						],
+						"stufe": 2,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 1,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "bau",
+					"px": 12,
+					"py": 9,
+					"typ": "batterie",
+					"x": 11,
+					"y": 9
+				},
+				{
+					"a": "upgrade",
+					"stufe": 1,
+					"x": 12,
+					"y": 9
+				},
+				{
+					"a": "upgrade",
+					"stufe": 2,
+					"x": 12,
+					"y": 9
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 21,
+					"y": 3
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 18,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 20,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 16,
+					"y": 4
+				}
+			],
+			"budget_vorher": 408,
+			"in_runde": [],
+			"original": {
+				"ausgang": "geschafft",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 66.6,
+				"waelle": 52
+			},
+			"runde": 19,
+			"stand": {
+				"batterien": [
+					{
+						"px": 12,
+						"py": 9,
+						"stufe": 2,
+						"x": 11,
+						"y": 9
+					}
+				],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"batterie": [
+							11,
+							9
+						],
+						"einheit": "pilot",
+						"stufe": 2,
+						"x": 12,
+						"y": 9
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stellungen": [
+							[
+								12,
+								6
+							],
+							[
+								12,
+								8
+							]
+						],
+						"stufe": 2,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 1,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		},
+		{
+			"aktionen": [
+				{
+					"a": "upgrade",
+					"faehigkeit": "durchschuss",
+					"stufe": 3,
+					"x": 14,
+					"y": 8
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 17,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 15,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 19,
+					"y": 4
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 16,
+					"y": 2
+				},
+				{
+					"a": "bau",
+					"typ": "stellung",
+					"x": 20,
+					"y": 2
+				}
+			],
+			"budget_vorher": 131,
+			"in_runde": [
+				{
+					"a": "upgrade",
+					"faehigkeit": "doppelschuss",
+					"stufe": 3,
+					"t": 12130,
+					"x": 6,
+					"y": 5
+				},
+				{
+					"a": "upgrade",
+					"faehigkeit": "schwer",
+					"stufe": 3,
+					"t": 12514,
+					"x": 9,
+					"y": 5
+				}
+			],
+			"original": {
+				"ausgang": "sieg",
+				"checkpoints_verloren": 1,
+				"leben": 15,
+				"leben_verloren": 0,
+				"sekunden": 88.7,
+				"waelle": 52
+			},
+			"runde": 20,
+			"stand": {
+				"batterien": [
+					{
+						"px": 12,
+						"py": 9,
+						"stufe": 2,
+						"x": 11,
+						"y": 9
+					}
+				],
+				"fabriken": [
+					{
+						"einheit": "plasmawerfer",
+						"faehigkeit": "plasmagel",
+						"stellungen": [
+							[
+								11,
+								6
+							],
+							[
+								7,
+								5
+							],
+							[
+								11,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 12,
+						"y": 5
+					},
+					{
+						"batterie": [
+							11,
+							9
+						],
+						"einheit": "pilot",
+						"stufe": 2,
+						"x": 12,
+						"y": 9
+					},
+					{
+						"einheit": "scharfschuetze",
+						"faehigkeit": "durchschuss",
+						"stellungen": [
+							[
+								12,
+								6
+							],
+							[
+								12,
+								8
+							]
+						],
+						"stufe": 3,
+						"x": 14,
+						"y": 8
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 18,
+						"y": 7
+					},
+					{
+						"einheit": "scharfschuetze",
+						"stufe": 1,
+						"x": 19,
+						"y": 0
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 19,
+						"y": 7
+					},
+					{
+						"einheit": "technogunner",
+						"stufe": 1,
+						"x": 23,
+						"y": 3
+					},
+					{
+						"einheit": "plasmawerfer",
+						"stufe": 1,
+						"x": 23,
+						"y": 4
+					}
+				],
+				"generatoren": [],
+				"waelle": [
+					[
+						3,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						7,
+						"",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						4,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						4,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						5,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						6,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						6,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						5,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						7,
+						9,
+						"turm",
+						false,
+						[],
+						3,
+						"schwer",
+						"geschuetz"
+					],
+					[
+						7,
+						10,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						8,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						8,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						5,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						6,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						9,
+						8,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"geschuetz"
+					],
+					[
+						9,
+						9,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						5,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						10,
+						8,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						6,
+						"stellung",
+						true,
+						[],
+						1,
+						""
+					],
+					[
+						11,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						6,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						12,
+						7,
+						"turm",
+						false,
+						[],
+						2,
+						"",
+						"lanze"
+					],
+					[
+						12,
+						8,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						0,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						1,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						15,
+						2,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						2,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						16,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						17,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						18,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						2,
+						"tor",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						19,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						2,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						20,
+						4,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						3,
+						"stellung",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						21,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						2,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						3,
+						"",
+						false,
+						[],
+						1,
+						""
+					],
+					[
+						22,
+						4,
+						"",
+						false,
+						[],
+						1,
+						""
+					]
+				]
+			}
+		}
+	],
+	"spieler": "APAAtROXOP"
+}

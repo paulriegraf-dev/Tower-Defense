@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.4** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.5** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,15 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.5:**
+
+- Paul im Normalmodus: ab Runde 16 wieder flüssig; Aufträge werden erst nach dem Kampf abgerechnet, einer nach dem anderen, mit steigender Klangreihe
+- Paul: Spezialisierung bei Rang II als eigener Moment mit zwei großen Karten; passende Akten im Koffer sind markiert und zeigen den neuen Lohn; neue Bau-Tafeln
+- Ankunft der Helden im Brakk-Modus neu, mit kurzer Fassung; nach dem Tod Bergung per Beam
+- Myriaden-Eliten kündigen sich schon in der Bauphase an, in der Welle bleibt es ruhig
+- Handy: schlankere Steuerung für alle Helden, Normalspiel mit dem Finger (Mauerlinie ziehen, Haken und Kreuz)
+- Truppen holen Checkpoints auch dann zurück, wenn ein Held näher steht; Sonde 7: Laser-Fehler behoben
 
 **Neu in Patch 1.4:**
 

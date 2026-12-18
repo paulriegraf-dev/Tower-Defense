@@ -642,9 +642,10 @@ func weiter(echt: float, frei: bool) -> void:
 	if not feuert_laser:
 		_laser_ziel = null
 	# wie lange sitzt der Laser auf demselben Ziel (Wirbel-, Ziel-, Brandring)
-	if _laser_ziel != null and not is_instance_valid(_laser_ziel):
-		_laser_ziel = null   # 12.12.: im selben Bild gefallen und freigegeben
-	if _laser_auf_ziel != null and not is_instance_valid(_laser_auf_ziel):
+	# Ein freigegebenes Objekt ist in Godot 4 gleich null; „!= null“ davor würde die Prüfung nie greifen lassen.
+	if not is_instance_valid(_laser_ziel):
+		_laser_ziel = null
+	if not is_instance_valid(_laser_auf_ziel):
 		_laser_auf_ziel = null
 	if feuert_laser and _laser_ziel != null and _laser_ziel == _laser_auf_ziel:
 		_laser_auf += echt
@@ -990,8 +991,8 @@ func _truppen_weiter(echt: float) -> void:
 
 
 ## Sitzt der Laser noch auf `g`? Lebt, ist in Weite, im Bild und nicht hinter einer Mauer.
-func _laser_haelt(ziel: Object, weite: float) -> bool:
-	# das Ziel kann schon freigegeben sein (Kampfsphäre zerplatzt) – erst prüfen, dann als Gegner nehmen
+func _laser_haelt(ziel: Variant, weite: float) -> bool:
+	# Variant statt Object: schon die Übergabe eines freigegebenen Objekts an einen Object-Parameter ist ein Skriptfehler.
 	if ziel == null or not is_instance_valid(ziel) or not (ziel is Gegner):
 		return false
 	var g := ziel as Gegner
@@ -1762,10 +1763,11 @@ func _male_schildpistole(g: Vector2, wpx: float) -> void:
 		hlinks.zeichne("hand_holo", 0, g, p, 0.0, hand_extra)
 		var e := hlinks.punkt("emitter")
 		if hw <= 0.01:
-			_male_holoschild(e, p, hk, stoss, g, wv)
+			if Werte.BRAKK_SONDE_SCHILD_BILD:
+				_male_holoschild(e, p, hk, stoss, g, wv)
 		else:
 			male_holo_ring(e, hlinks.punkt("holo"), clampf((_holo - 0.25) / 0.75, 0.0, 1.0), f().ringe[clampi(f().gewaehlt, 0, f().ringe.size() - 1)] if not f().ringe.is_empty() else "", p)
-	elif HeldWaffenbild.da("schild") and hw <= 0.01:
+	elif HeldWaffenbild.da("schild") and hw <= 0.01 and Werte.BRAKK_SONDE_SCHILD_BILD:
 		# ein richtiger Schild am Unterarm – unten links gesenkt, mit Rechtsklick groß vor die linke Bildhälfte
 		# gerissen; Treffer blitzen hell, wenig Energie färbt ihn rötlich, gebrochen flackert er grau
 		var jetzt := Time.get_ticks_msec()

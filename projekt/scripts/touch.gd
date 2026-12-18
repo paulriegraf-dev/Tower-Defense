@@ -5,6 +5,7 @@ extends CanvasLayer
 ##  - Lange drücken (0,5 s, ohne zu ziehen) = Rechtsklick: Abreißen, Werkzeug abbrechen, Menüs zurück.
 ##  - Zwei Finger auseinander/zusammen = Zoomen (wie das Mausrad).
 ##  - Hochkant gehalten: Hinweis, das Gerät quer zu drehen (das Spiel ist für Querformat gebaut).
+##  - Mauer: vom vorgemerkten Feld aus ziehen plant eine Linie, die erst mit dem Haken gebaut wird (Kreuz verwirft).
 ## Nur aktiv, wenn das Gerät einen Touchscreen hat.
 
 const LANG_SEK := 0.5
@@ -19,6 +20,10 @@ var _druck := Vector2.INF
 var _gewischt := false
 var _vormerk := Vector2i(-999, -999)
 var _vormerk_werkzeug := -1
+var _linie: Array[Vector2i] = []   # geplante Mauerlinie (ab dem vorgemerkten Feld gezogen)
+var _linie_zieht := false
+var _linie_fragt := false          # Linie steht, Haken/Kreuz warten auf einen Tipp
+const LINIE_KNOPF_R := 42.0        # Haken und Kreuz: 44 Bildpunkte auch bei 915×412
 var _durchlassen := false
 
 var _finger := {}              # Index -> Position
@@ -196,8 +201,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var werkzeug: int = spiel.werkzeug
+	if _linie_fragt and _linie_antwort(event):
+		get_viewport().set_input_as_handled()
+		return
 	if werkzeug == Karte.FREI or spiel.phase == 2:
 		_vormerk = Vector2i(-999, -999)
+		_linie_weg()
 		return
 	if werkzeug != _vormerk_werkzeug:
 		_vormerk_werkzeug = werkzeug
@@ -210,10 +219,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.pressed:
 			_druck = mb.position
 			_gewischt = false
+			_linie_zieht = werkzeug == Karte.WALL and spiel.karte.zelle_bei(spiel.maus_welt()) == _vormerk
+			_linie = [_vormerk] if _linie_zieht else []
 			return
 		if _druck == Vector2.INF:
 			return
 		_druck = Vector2.INF
+		if _linie_zieht:
+			_linie_zieht = false
+			if _linie.size() > 1:
+				_linie_fragt = true   # erst der Haken baut
+				return
+			_linie = []
 		if _gewischt:
 			return
 		var z: Vector2i = spiel.karte.zelle_bei(spiel.maus_welt())
@@ -235,12 +252,92 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _druck != Vector2.INF and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			if not _gewischt and mm.position.distance_to(_druck) > WISCH:
 				_gewischt = true
-			if _gewischt and spiel.get("hd") != null:
+			if _linie_zieht:
+				_linie_bis(spiel.karte.zelle_bei(spiel.maus_welt()))
+			elif _gewischt and spiel.get("hd") != null:
 				spiel.hd._schwenke(mm.relative)
 
 
+## Mauerlinie vom vorgemerkten Feld bis zum Finger, Schritt für Schritt wie beim Ziehen mit der Maus (main._ziehe_waelle).
+func _linie_bis(ziel: Vector2i) -> void:
+	var z := _vormerk
+	_linie = [z]
+	while z != ziel and _linie.size() < 64:
+		var d := ziel - z
+		if absi(d.x) >= absi(d.y):
+			z.x += signi(d.x)
+		else:
+			z.y += signi(d.y)
+		_linie.append(z)
+
+
+func _linie_weg() -> void:
+	_linie = []
+	_linie_zieht = false
+	_linie_fragt = false
+
+
+## Haken und Kreuz über dem Ende der Linie (über dem Finger, nicht darunter).
+func _linie_knoepfe() -> Array:
+	var ende: Vector2 = spiel.welt_zu_bild(spiel.karte.mitte(_linie[-1]))
+	var g := _brakk.size
+	var m := Vector2(clampf(ende.x, 110.0, g.x - 110.0), clampf(ende.y - 110.0, 60.0, g.y - 60.0))
+	return [m + Vector2(-56, 0), m + Vector2(56, 0)]
+
+
+## Tipp, solange die Linie fragt: Haken baut, Kreuz oder anderswo verwirft. true = verbraucht.
+func _linie_antwort(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton):
+		return event is InputEventMouseMotion
+	var mb := event as InputEventMouseButton
+	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
+		return true
+	var k := _linie_knoepfe()
+	if mb.position.distance_to(k[0]) <= LINIE_KNOPF_R + 8.0:
+		var zellen := _linie.duplicate()
+		_linie_weg()
+		_vormerk = Vector2i(-999, -999)
+		spiel.bau_zurueck.beginne()   # die ganze Linie = ein Schritt für [Z]
+		for i in zellen.size():
+			spiel.baue(zellen[i], Karte.WALL, i > 0)
+		spiel.bau_zurueck.schliesse()
+	else:
+		_linie_weg()
+	return true
+
+
+func _male_linie() -> void:
+	if _linie.size() < 2 or spiel.werkzeug != Karte.WALL:
+		return
+	var k = spiel.karte
+	var n: Vector2 = spiel.welt_zu_bild(k.mitte(_linie[0]) + Vector2(Werte.ZELLE, 0))
+	var h := maxf(8.0, absf(n.x - (spiel.welt_zu_bild(k.mitte(_linie[0])) as Vector2).x) * 0.45)
+	for z: Vector2i in _linie:
+		var m: Vector2 = spiel.welt_zu_bild(k.mitte(z))
+		var frei: bool = k.inhalt(z) == Karte.FREI
+		var farbe := Color(1.0, 0.9, 0.4) if frei else Color(1.0, 0.45, 0.4)
+		_brakk.draw_rect(Rect2(m - Vector2(h, h * 0.7), Vector2(h * 2.0, h * 1.4)), Color(farbe, 0.3))
+		_brakk.draw_rect(Rect2(m - Vector2(h, h * 0.7), Vector2(h * 2.0, h * 1.4)), farbe, false, 2.0)
+	if not _linie_fragt:
+		return
+	var kn := _linie_knoepfe()
+	var schrift := ThemeDB.fallback_font
+	for i in 2:
+		var m: Vector2 = kn[i]
+		var farbe := Color("9be37b") if i == 0 else Color("ff7a6b")
+		_brakk.draw_circle(m, LINIE_KNOPF_R, Color(0.03, 0.05, 0.08, 0.75))
+		_brakk.draw_arc(m, LINIE_KNOPF_R, 0.0, TAU, 40, farbe, 3.0)
+		if i == 0:
+			_brakk.draw_polyline(PackedVector2Array([m + Vector2(-16, 0), m + Vector2(-5, 12), m + Vector2(17, -13)]), farbe, 6.0)
+		else:
+			_brakk.draw_line(m + Vector2(-13, -13), m + Vector2(13, 13), farbe, 6.0)
+			_brakk.draw_line(m + Vector2(-13, 13), m + Vector2(13, -13), farbe, 6.0)
+	_brakk.draw_string(schrift, kn[0] + Vector2(-60, -LINIE_KNOPF_R - 10), "×%d" % _linie.size(), HORIZONTAL_ALIGNMENT_CENTER, 232, 22, Color.WHITE)   # sprache: fest
+
+
 func _male_vormerk() -> void:
-	if spiel == null or _vormerk.x < -100 or spiel.werkzeug == Karte.FREI:
+	_male_linie()
+	if spiel == null or _vormerk.x < -100 or spiel.werkzeug == Karte.FREI or _linie.size() > 1:
 		return
 	var k = spiel.karte
 	var m: Vector2 = spiel.welt_zu_bild(k.mitte(_vormerk))
@@ -249,7 +346,7 @@ func _male_vormerk() -> void:
 	var puls := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)
 	_brakk.draw_rect(Rect2(m - Vector2(h, h * 0.7), Vector2(h * 2.0, h * 1.4)), Color(1.0, 0.9, 0.4, 0.25 * puls))
 	_brakk.draw_rect(Rect2(m - Vector2(h, h * 0.7), Vector2(h * 2.0, h * 1.4)), Color(1.0, 0.9, 0.4, puls), false, 3.0)
-	_brakk.draw_string(ThemeDB.fallback_font, m + Vector2(-120, -h - 10), tr("Nochmal tippen = bauen"), HORIZONTAL_ALIGNMENT_CENTER, 240, 20, Color.WHITE)
+	_brakk.draw_string(ThemeDB.fallback_font, m + Vector2(-180, -h - 10), tr("Nochmal tippen = bauen") if spiel.werkzeug != Karte.WALL else tr("Nochmal tippen = bauen · ziehen = Linie"), HORIZONTAL_ALIGNMENT_CENTER, 360, 20, Color.WHITE)
 
 
 func _setze_stick(p: Vector2) -> void:

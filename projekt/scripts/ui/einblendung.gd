@@ -35,6 +35,12 @@ func abrechnung(titel: String, posten: Array) -> void:
 	_karte_t = 0.0
 
 
+## Abrechnungskarte vorzeitig ausblenden (Pauls Stempel nach dem Kampf brauchen den Platz, PaulNachlauf).
+func karte_weg() -> void:
+	if _karte_t >= 0.0:
+		_karte_t = maxf(_karte_t, KARTE_SEK - 0.25)
+
+
 ## `sek` > 0: so lange stehen (Elite/Boss: mit Vorwarnung „ACHTUNG“, der Titel tippt sich ein).
 func banner(titel: String, unter: String, farbe: Color, sek: float = 0.0) -> void:
 	_banner = titel
@@ -43,6 +49,11 @@ func banner(titel: String, unter: String, farbe: Color, sek: float = 0.0) -> voi
 	_banner_t = 0.0
 	_banner_warn = sek > 0.0
 	_banner_sek = sek if sek > 0.0 else BANNER_SEK
+
+
+## Steht gerade eine Abrechnungskarte oder ein Banner (auch wartend hinter der Übersicht)?
+func belegt() -> bool:
+	return _karte_t >= 0.0 or _banner_t >= 0.0
 
 
 func _process(delta: float) -> void:

@@ -13,3 +13,6 @@ labor/laeufe/*.jsonl
 
 # Altlasten (nicht lesen, nicht in Git)
 _archiv/
+
+# Alte Export-Reste
+web-entwicklung/

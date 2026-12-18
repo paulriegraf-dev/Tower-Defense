@@ -73,11 +73,15 @@ const ELITE_RUNDEN: Array[int] = [6, 10, 14, 18]
 const ELITE_PRAEMIE_MAL := 4.0
 const ELITE_FAEHIGKEIT := {"hund": "springer", "schild": "rammbock", "sani": "feldlazarett", "sprenger": "bohrer"}
 const ELITE_NAMEN := {"springer": "Springer", "rammbock": "Rammbock", "feldlazarett": "Feldlazarett", "bohrer": "Bohrer"}
+## Kurzer Satz je Elite: Banner der Bauphase, „Neu“-Feld, Schild der wartenden Elite (EliteAnsage).
+const ELITE_KURZ := {"springer": "Springt über einzelne Erdwälle.", "rammbock": "Stößt Truppen zwei Felder zurück.",
+	"feldlazarett": "Heilt einmal alle Gegner um sich.", "bohrer": "Sprengt auch den Wallpanzer weg."}
+## Langer Text je Eliterunde mit Konter-Tipp – in der Übersicht [I], Karte „Eliten“ (Lexikon).
 const ELITE_ANSAGE := {
-	6: "Elite voraus: Springer. Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.",
-	10: "Elite voraus: Rammbock. Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.",
-	14: "Elite voraus: Feldlazarett. Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!",
-	18: "Elite voraus: Bohrer. Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.",
+	6: "Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.",
+	10: "Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.",
+	14: "Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!",
+	18: "Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.",
 }
 const SPRINGER_ABKLING := 8.0          # Sekunden zwischen zwei Sprüngen · Ducken davor: SPRINGER_DUCKEN, Flug: SPRINGER_FLUG
 const SPRINGER_DUCKEN := 1.0
@@ -191,8 +195,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 123   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.4"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 124   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.5"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -3531,6 +3535,8 @@ static var BOSS_FIGUR_MAX_PX := 360.0
 static var BOSS_UMRISS_PX := 1.5                    # Nemesis-Umriss (alle Benannten) so breit auf dem Bildschirm
 static var BOSS_TELEGRAPH_UMRISS_PX := 2.0          # … in der Ansage so breit, pulsierend in der Telegraph-Farbe
 static var BOSS_STURM_NEIGUNG := 0.0                # Sturm ohne Front-Blatt: die Lauf-Zeile, so viele Grad vorgebeugt (0: aufrecht, der Boden reagiert – nemesis_sturmspur.gd)
+static var BRAKK_KLINGE_SCHWUNG := true            # Brakk V: false = die Klinge bleibt beim Schlag in der Haltung (kein Armschwung, keine Spur); der Schaden bleibt
+static var BRAKK_SONDE_SCHILD_BILD := true         # Sonde 7: false = Schild und Pistole ohne gezeichneten Energieschild (Schutzwirkung bleibt)
 static var BOSS_FRONT_WINKEL := 50.0               # Boss-Präsenz 2 (7.12., Paul): Front-Blatt, wenn Blickrichtung und Richtung zu Brakk weniger als so viele Grad trennen
 static var BOSS_AUSHOLEN_HALT := 0.1               # Ausholen: Bild 1 so viele Sekunden, dann Bild 2 bis zum Schuss
 static var BOSS_RUECKSTOSS_SEK := 0.1              # Rückstoß beim Abfeuern: so lange …
@@ -4056,9 +4062,21 @@ static func ansage(nr: int) -> String:
 	if KARTE_PLAN_WELLEN.has(nr):
 		return Sprache.t(str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", "")))
 	var text := Sprache.t(str(NEUHEITEN.get(nr, "")))
-	if ELITE_ANSAGE.has(nr):   # Myriaden-Elite mit Ansage
-		text = (text + " " if text != "" else "") + Sprache.t(str(ELITE_ANSAGE[nr]))
+	var typ := elite_typ(nr)
+	if ELITE_ANSAGE.has(nr) and typ != "":   # Myriaden-Elite: Name und kurzer Satz, der lange Text steht in [I]
+		var f := str(ELITE_FAEHIGKEIT[typ])
+		text = (text + "\n" if text != "" else "") + Sprache.t("Elite: %s – %s Nachlesen: [I]") % [Sprache.t(str(ELITE_NAMEN[f])), Sprache.t(str(ELITE_KURZ[f]))]
 	return text
+
+
+## Gegnertyp, der in Runde `nr` als Myriaden-Elite kommt ("" = keiner) – laut Plan der Runde, nur in ELITE_RUNDEN.
+static func elite_typ(nr: int) -> String:
+	if not (plan_runde(nr) in ELITE_RUNDEN):
+		return ""
+	for t: Variant in wellen_plan(nr).get("trupps", []):
+		if t is Dictionary and ELITE_FAEHIGKEIT.has(str((t as Dictionary).get("elite", ""))):
+			return str(t["elite"])
+	return ""
 
 
 ## Entworfener Plan der Runde. Die letzte Runde der Karte ist immer der Gegenangriff (Plan 20), auch bei 10 oder 15 Runden.

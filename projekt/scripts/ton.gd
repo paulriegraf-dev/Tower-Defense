@@ -26,12 +26,12 @@ const PEGEL := {
 	# die alten – die Pegel gleichen das aus (gemessen, siehe Bericht block-d2.md).
 	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
 	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-holo-tipp-a": -21.0, "ui-holo-tipp-b": -25.5, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
-	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
+	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "paul_muenzflug": -12.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
 	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
 	"minigun": -27.0, "laser": -30.5,
 	# Funkturm −5,5 dB (und nur noch alle 2,7 s), Fahnenträger −3 dB, Frostturm −3 dB, Heilturm −4 dB
-	"hund_biss": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -29.0, "sprenger_ticken": -25.0,
+	"hund_biss": -31.0, "hund_bellen": -31.0, "sphaere": -29.0, "rauchwerfer": -24.5, "belagerung": -20.5, "fahne_signal": -29.0, "sprenger_ticken": -25.0,
 	"zeitlupe": -11.5, "klinge": -12.5, "ladestrahl_laden": -9.0, "ladestrahl_loesen": -1.0, "saeule": -12.5, "anker": -11.5, "treppe": -11.0,
 	"ringwechsel": -10.5, "ueberhitzt": -16.0, "abkuehlen": -4.5,
 	"beamen": -6.0, "sprengladung_an": -17.0, "sprengladung_ticken": -16.5, "sprengladung_zuenden": -17.5, "medkit": -16.5,
@@ -58,6 +58,7 @@ const PEGEL := {
 	"paul_koffer_landet": -6.5, "paul_koffer_auf": -0.5, "paul_akten": -3.0, "paul_stempel": -4.0, "paul_marke": -5.5,
 	"paul_befoerderung": -17.0, "paul_kapsel": -8.0, "paul_muenzen": -10.0, "paul_glitzer": -4.0, "paul_kasse": -9.5,
 	"paul_schnipp": -15.5, "paul_schmiergeld": -7.0, "paul_muenzregen": -7.0, "paul_klammer": -3.0,
+	"paul_serie": -24.0, "paul_serie_ende": -20.0,   # Glocke ab dem 4. Auftrag, Abschluss ab dem 6. (PaulNachlauf)
 	"paul_agentur": -8.0, "paul_boerse": -10.0, "paul_schranke": -12.0, "paul_inkasso": 3.0, "paul_kette": -12.5,
 	"paul_strafe": -17.0, "paul_aufstieg": -15.0, "paul_rang": -19.0,
 	# Vorgabe Paul: „die schießen viel – nicht überlappend, nicht anstrengend“ – Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
@@ -117,7 +118,8 @@ static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void
 
 ## Meldung (Wellenstart, Bauen …): klingt immer. Fehlt die Datei zu `art`, klingt `ersatz`; fehlt auch die, bleibt es still.
 ## `ab` = Startstelle in Sekunden (nur für `art` selbst, der Ersatz beginnt vorn).
-static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "", ab := 0.0) -> void:
+## `hoehe` > 0: genau diese Tonhöhe, ohne die zufällige Streuung (z. B. steigende Reihe in Halbtönen).
+static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := "", ab := 0.0, hoehe := 0.0) -> void:
 	if Werte.toene <= 0 or spiel == null or not spiel.is_inside_tree():
 		return
 	var gewollt := art
@@ -145,7 +147,7 @@ static func spiele(spiel: Node, art: String, db := 0.0, seite := 0.0, ersatz := 
 	var s := AudioStreamPlayer.new()
 	s.stream = strom
 	s.volume_db = float(PEGEL.get(art, -6.0)) + db + Musik.prozent_db(Werte.toene) + randf_range(-1.0, 1.0)
-	s.pitch_scale = _tonhoehe(art)
+	s.pitch_scale = hoehe if hoehe > 0.0 else _tonhoehe(art)
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.finished.connect(s.queue_free)
 	if ab > 0.0:

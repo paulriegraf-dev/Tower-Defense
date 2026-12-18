@@ -107,8 +107,11 @@ func _einsatz() -> void:
 	t.einsatz_starten()
 
 
-## Nur im Übungsgelände: was es hier gibt.
+## Nur im Übungsgelände: was es hier gibt (am Handy ohne Tastennamen: Pult über den goldenen Knopf).
 static func uebung_kapitel() -> Dictionary:
+	if Touch.ohne_maus():
+		return {"name": Sprache.t("Übungsgelände"), "titel": Sprache.t("HANGAR"), "tasten": [],
+			"text": Sprache.t("Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und den goldenen Knopf antippen: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor.")}
 	return {"name": Sprache.t("Übungsgelände"), "titel": Sprache.t("HANGAR"), "tasten": [],
 		"text": Sprache.t("Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und [F] drücken: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor.\n\n[Enter] schickt jederzeit eine Probewelle.")}
 
@@ -120,7 +123,7 @@ func _uebung() -> BrakkTutorial:
 
 ## Held wechseln – die Kapitel folgen (Brakks Fähigkeiten nur bei Brakk).
 func _held(af: String) -> void:
-	ego.wechsle_anfuehrer(af)
+	ego.wechsle_anfuehrer(af, true)
 	_liste = kapitel_liste(ego.kit == null, ego.touch != null, ego.anfuehrer())
 	if _uebung() != null:
 		_liste.append(uebung_kapitel())

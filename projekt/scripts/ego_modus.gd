@@ -252,7 +252,7 @@ func starten(p_spiel: Node) -> void:
 	if Touch.ohne_maus():
 		touch = EgoTouch.new(self)   # Handy – Stick, Wischen, Knöpfe
 		add_child(touch)
-		spiel.melde(tr("Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: Brakk schießt · Fähigkeit tippen oder halten und ziehen"), 10.0)
+		spiel.melde(tr("Brakk-Modus: links laufen · rechts wischen zum Zielen · Fadenkreuz auf dem Gegner: %s schießt · Fähigkeit tippen oder halten und ziehen") % tr(Anfuehrer.name(brakk.fortschritt.anfuehrer)), 10.0)   # am Handy schießt jeder Held selbst
 		return
 	if kit != null:
 		spiel.melde(tr("Brakk-Modus mit %s: WASD + Maus · [F] ausbauen, [Entf] abbauen, [Z] zurück, an der Basis Ringe · [I] Übersicht → Brakk-Modus · Enter: Welle") % Anfuehrer.name(brakk.fortschritt.anfuehrer), 10.0)
@@ -408,7 +408,11 @@ func _input(event: InputEvent) -> void:
 			ringwerk.hilfe_auf()   # im Übungsgelände für jeden Helden
 			get_viewport().set_input_as_handled()
 		return
-	if not _frei():
+	var nur_blick := landet() and landung.umsehen() and event is InputEventMouseMotion
+	if landet() and not nur_blick:
+		landung.vormerken(event)   # Landung: Tastendrücke gelten, sobald die Steuerung frei ist
+		return
+	if not nur_blick and not _frei():
 		return
 	if touch != null and (event is InputEventMouseMotion or event is InputEventMouseButton):
 		return   # am Handy steuert ego_touch.gd – die nachgemachte Maus der Finger zählt hier nicht
@@ -684,7 +688,8 @@ func anfuehrer() -> String:
 
 ## Held wechseln, ohne neu zu starten (Übungsgelände: Lichtterminal → Hilfe, unten „Held“). Das alte Kit
 ## räumt auf (PliPlop, Strahlen, Klänge), das neue hängt sich ein; Ringe, Stufe und Leben-Anteil bleiben.
-func wechsle_anfuehrer(af: String) -> void:
+## `landen`: danach kurz per Strahl herein (Knöpfe im Spiel; Tests wechseln ohne).
+func wechsle_anfuehrer(af: String, landen := false) -> void:
 	var f := brakk.fortschritt
 	if f == null or not Werte.ego_hat(af) or anfuehrer() == af or spiel.order24 != null:
 		return
@@ -711,6 +716,8 @@ func wechsle_anfuehrer(af: String) -> void:
 	Ton.spiele(spiel, "ui-klick-neu", 0.0, 0.0, "ui-klick")
 	ShaderHalter.vorwaermen(hd, hd.kamera, BrakkFx.alle_sheets())   # nur bei neuer Umgebung (Pauls Automat bringt Licht mit)
 	Trockenlauf.starten(self, true)   # Fähigkeiten des neuen Helden einmal bildlich, hinter einer kurzen Blende
+	if landen and landung != null:
+		landung.starten("wechsel")   # kurz per Strahl herein (wartet auf die Blende)
 
 
 ## Hat der Anführer diese Aktion auf irgendeiner Taste?
@@ -720,6 +727,8 @@ func hat_aktion(was: String) -> bool:
 
 ## Ist die Taste mit dieser Belegung gerade gedrückt? (für Aktionen, die man hält)
 func taste_gehalten(taste: String) -> bool:
+	if touch != null and touch.gehalten(taste):
+		return true   # Handy: Finger auf dem Knopf dieser Taste
 	match taste:
 		"links":
 			return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -854,10 +863,11 @@ func _process(delta: float) -> void:
 	var echt := clampf((uhr - _uhr_vorher) / 1000000.0, 0.0, 0.1) if _uhr_vorher > 0 else delta
 	_uhr_vorher = uhr
 	var frei := _frei()
+	var fang := frei or (landet() and landung.umsehen())   # gegen Ende der Landung darf man sich schon umsehen
 	if OS.has_feature("web") and touch == null:
-		_mausfang_web(frei, echt)
+		_mausfang_web(frei, echt)   # Browser: Fang erst danach (ohne frische Geste öffnete sonst das Pausenmenü mitten in der Landung)
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if frei and touch == null and not OHNE_FANG else Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if fang and touch == null and not OHNE_FANG else Input.MOUSE_MODE_VISIBLE
 	if touch != null:
 		_auto_zielen()   # Handy – Brakk schießt selbst
 		_feuer = frei and _auto_ziel != null and spiel.werkzeug == Karte.FREI and not saeule._saeule_zielt
@@ -2928,6 +2938,8 @@ func _wieder_da() -> void:
 	spiel.melde(tr("%s ist zurück – an der Basis.") % Anfuehrer.name(anfuehrer()), 2.5)
 	if kit != null:
 		kit.wieder_da()
+	if landung != null:
+		landung.starten("beam")   # per Strahl geborgen, kurz und aus den eigenen Augen
 
 
 ## Großer Hinweis mit Countdown, solange Brakk liegt.

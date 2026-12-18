@@ -75,6 +75,7 @@ var runde_lohn := 0             # Auftragslohn dieser Runde (Golduhr III verzins
 var richtung_zahl := {}         # Richtung -> erfüllte Akten (Ränge, Mischrichtungen)
 var spezial := {}               # Gabelung: Richtung -> gewählte Spezialisierung (id)
 var gabel_offen: Array = []     # Richtungen auf Rang II, deren Gabelung noch nicht gewählt ist
+var gabel_spaeter: Array = []   # davon vertagt („Später wählen“): kommen nicht mehr von selbst, der Koffer erinnert
 var risiko_offen: Array = []    # erfüllte Wahnsinn-Akten mit Risiko: {name, lohn, sach, risiko} – wirken in der nächsten Welle
 var risiko_aktiv: Array = []    # … in dieser Welle; Lohn am Rundenende
 var _risiko_spawn := 0          # Gegner dieser Welle bisher (für Brocken und Elitetrupp)
@@ -165,13 +166,17 @@ func bauphase() -> void:
 		if OS.get_environment("TD_PAUL_AUTOWAHL") != "":   # Messläufe (Labor): wählt selbst, ohne Tafel
 			_autowahl()
 			return
-		if perk_offen > 0 and not perk_angebot.is_empty():   # erst die Beförderung, dann der Koffer
-			tafel.koffer_danach = true
-			tafel.perks_auf()
-		else:
-			tafel.koffer_auf(true)   # Paul wirft den Koffer
-	elif perk_offen > 0:
-		tafel.perks_auf()
+	var erster := "koffer" if not angebot.is_empty() else ""   # Reihenfolge: Beförderung, Gabelung, Koffer (PaulTafel.zu)
+	if perk_offen > 0 and not perk_angebot.is_empty():
+		erster = "perks"
+	elif gabel_faellig() != "":
+		erster = "gabel"
+	if erster == "":
+		return
+	if tafel.nachlauf.laeuft():   # erst die Stempel der letzten Runde zu Ende zeigen
+		tafel.nachlauf.danach(erster)
+	else:
+		tafel.moment(erster)
 
 
 ## Spielstand geladen: der Koffer kommt nicht neu (die Wahl ist im gesicherten Auftrag).
@@ -180,7 +185,7 @@ func nach_laden() -> void:
 
 
 func welle_beginnt() -> void:
-	tafel.zu()
+	tafel.zu(false)
 	risiko_aktiv = risiko_offen   # das Risiko der erfüllten Wahnsinn-Akten gilt in dieser Welle
 	risiko_offen = []
 	_risiko_spawn = 0
@@ -322,11 +327,10 @@ func ausbauen(art: String) -> String:
 	spiel.budget -= preis
 	bau_stufen[art] = bau_stufe(art) + 1
 	_bilder_neu()
-	feld_bild.aufstieg = bau_stufe(art)
-	Ton.spiele(spiel, "paul_befoerderung", -4.0)
+	Ton.spiele(spiel, "paul_aufstieg", 0.0, 0.0, "ui-fenster-auf")
 	for z: Vector2i in bauten:
 		if str(bauten[z]) == art:
-			spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.8, Color("ffd34d"))
+			feld_bild.ausgebaut(z)
 	return tr("Ausgebaut: %s (Stufe %d).") % [bau_name(art), bau_stufe(art)]
 
 
@@ -378,7 +382,8 @@ func _bilanz(z: Vector2i, n: int, gold: int) -> void:
 	bilanz[z] = b
 
 
-func lohn_mal(a: Dictionary = {}) -> float:
+## `mit_spezial` = false: ohne den Bonus der Spezialisierung (Grundlohn auf der Akte).
+func lohn_mal(a: Dictionary = {}, mit_spezial: bool = true) -> float:
 	var f := 1.0 + 0.25 * int(perks.get("grosskunde", 0))
 	f += Werte.PAUL_PROVISION * int(perks.get("provision", 0)) * serie
 	if not a.is_empty():
@@ -390,7 +395,7 @@ func lohn_mal(a: Dictionary = {}) -> float:
 		if int(a.get("stufe", 0)) == 0 and kombi("franchise"):
 			f += 0.5
 		f += richtung_bonus(a)
-		for s: Dictionary in _spezialisierungen():   # Gabelung: Lohn-Bonus auf passende Akten
+		for s: Dictionary in _spezialisierungen() if mit_spezial else []:   # Gabelung: Lohn-Bonus auf passende Akten
 			if s.has("lohn") and _passt(a, str(s.get("filter", ""))):
 				f += float(s["lohn"])
 		if kat == "umbau" and kombi("abrisskolonne"):
@@ -507,7 +512,7 @@ func _richtung_zaehlen(a: Dictionary) -> void:
 		spiel.melde(tr("Mischrichtung: %s") % tr(str(misch_richtungen()[-1][2])), 4.0, "geld")
 	if Werte.PAUL_GABELUNG_AN and rang(r) >= 2 and not spezial.has(r) and not gabel_offen.has(r):   # Rang II: Gabelung
 		gabel_offen.append(r)
-		spiel.melde(tr("Gabelung: %s II – wähle im Koffer eine Spezialisierung.") % tr(str(Werte.PAUL_RICHTUNGEN[r]["name"])), 5.0, "geld")
+		spiel.melde(tr("%s Rang II: gleich wählst du deine Spezialisierung.") % tr(str(Werte.PAUL_RICHTUNGEN[r]["name"])), 5.0, "geld")
 	if rang(r) >= 3:   # Rang III: feste Wirkung beim Erfüllen
 		if r == "kampf":
 			marken += 1
@@ -554,10 +559,36 @@ func gabel_waehlen(r: String, i: int) -> void:
 	var s: Dictionary = Werte.PAUL_GABELUNG[r][clampi(i, 0, 1)]
 	spezial[r] = str(s["id"])
 	gabel_offen.erase(r)
+	gabel_spaeter.erase(r)
+	if s.has("ziel"):   # der Koffer ist schon gemischt: seine Akten bekommen das kleinere Ziel auch
+		for lauf: Dictionary in angebot + vorschau:
+			var z := PaulGabelBild._kleineres_ziel(lauf, s)
+			if not z.is_empty():
+				lauf["ziele"][int(z[0])] = float(z[2])
+				lauf["ziel_alt"] = z[1]
+				lauf["ziel_neu"] = z[2]
 	if s.has("abriss"):
 		Werte.PAUL_ERSTATTUNG_PLUS = abriss_plus()
 	Ton.spiele(spiel, "paul_rang", 0.0, 0.0, "paul_befoerderung")
 	spiel.melde(tr("Spezialisierung: %s – %s") % [tr(str(s["name"])), tr(str(s["text"]))], 5.0, "geld")
+
+
+## Erste offene Gabelung, die noch nicht vertagt ist; sonst "".
+func gabel_faellig() -> String:
+	for r: String in gabel_offen:
+		if not gabel_spaeter.has(r):
+			return r
+	return ""
+
+
+## Spezialisierung, die auf Akte `a` (Lauf `lauf`) wirkt – mehr Lohn oder kleineres Ziel; sonst leer.
+func spez_auf(lauf: Dictionary, a: Dictionary) -> Dictionary:
+	for s: Dictionary in _spezialisierungen():
+		if not _passt(a, str(s.get("filter", "-"))):
+			continue
+		if s.has("lohn") or (s.has("ziel") and lauf.has("ziel_alt")):
+			return s
+	return {}
 
 
 ## Gewählte Spezialisierungen (Einträge aus PAUL_GABELUNG).
@@ -1329,8 +1360,6 @@ func _bilder_neu() -> void:
 			(_bilder[z] as Node).queue_free()
 	_bilder.clear()
 	_bauten_zeigen()
-	for z: Vector2i in bauten:
-		spiel.effekte.flaeche(karte.mitte(z), Werte.ZELLE * 0.8, Color("ffd34d"))
 
 
 func _bauten_zeigen() -> void:
@@ -1620,21 +1649,49 @@ func _physics_process(_takt: float) -> void:
 							feld_bild.maut_haelt(z, g)
 
 
+## [K] oder Klick auf die Zeile in der Auftragsliste: öffnet, was noch wartet.
+func koffer_holen() -> void:
+	if not angebot.is_empty():
+		if gabel_faellig() != "":
+			tafel.moment("gabel", true, false)
+		else:
+			tafel.koffer_auf()
+	elif perk_offen > 0:
+		tafel.perks_auf(false)
+	elif not gabel_offen.is_empty():
+		tafel.gabel_aus_koffer()
+
+
+## Wartet in der Bauphase noch etwas auf [K]?
+func koffer_wartet() -> bool:
+	return spiel.phase == BAU and not (angebot.is_empty() and perk_offen <= 0 and gabel_offen.is_empty())
+
+
+## Letzte Zeile der Auftragsliste, solange Koffer, Beförderung oder Gabelung zugeklappt warten; sonst leer.
+func koffer_zeile() -> String:
+	if not koffer_wartet() or tafel.offen() or tafel.nachlauf.laeuft():
+		return ""
+	if not angebot.is_empty():
+		return tr("[K] Koffer")
+	return tr("[K] Beförderung") if perk_offen > 0 else tr("[K] Spezialisierung")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
 		if k == KEY_ESCAPE and (tafel.offen() or platzieren != "" or wahl or gewaehlt != Karte.KEINE):
-			tafel.zu()
+			if tafel.modus == "gabel":
+				tafel.gabel_vertagen()
+			else:
+				tafel.zu()
 			werkzeug_aus()
 			gewaehlt = Karte.KEINE
 			get_viewport().set_input_as_handled()
-		elif k == KEY_K and spiel.phase == BAU and (not angebot.is_empty() or perk_offen > 0):
+		elif k == KEY_K and koffer_wartet():
 			if tafel.offen():
 				tafel.zu()
-			elif not angebot.is_empty():
-				tafel.koffer_auf()
 			else:
-				tafel.perks_auf(false)
+				koffer_holen()
 			get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventMouseButton) or not event.pressed:
@@ -1672,7 +1729,7 @@ func speichern() -> Dictionary:
 		b.append([z.x, z.y, bauten[z], 1] if boden.has(z) else [z.x, z.y, bauten[z]])   # 1 = auf dem Boden
 	return {"marken": marken, "stufe": stufe, "perks": perks.duplicate(), "perk_offen": perk_offen, "bauten": b, "depots": depots.map(func(d: Dictionary) -> Array: return [d["z"].x, d["z"].y, int(d["einsatz"]), float(d["kurs"])]),
 		"shift": spiel.kommandant != null and spiel.kommandant.kit is FigurPaul and (spiel.kommandant.kit as FigurPaul).shift_genutzt,
-		"angebot": angebot.duplicate(true), "wahl_rest": wahl_rest, "klein_rest": klein_rest, "richtungen": richtung_zahl.duplicate(), "spezial": spezial.duplicate(), "gabel_offen": gabel_offen.duplicate(), "risiko_offen": risiko_offen.duplicate(true), "risiko_aktiv": risiko_aktiv.duplicate(true), "strang": strang.duplicate(),
+		"angebot": angebot.duplicate(true), "wahl_rest": wahl_rest, "klein_rest": klein_rest, "richtungen": richtung_zahl.duplicate(), "spezial": spezial.duplicate(), "gabel_offen": gabel_offen.duplicate(), "gabel_spaeter": gabel_spaeter.duplicate(), "risiko_offen": risiko_offen.duplicate(true), "risiko_aktiv": risiko_aktiv.duplicate(true), "strang": strang.duplicate(),
 		"glitzer": glitzer.keys().map(func(z: Vector2i) -> Array: return [z.x, z.y]), "glitzer_frei": glitzer_frei, "kapsel_pech": kapsel_pech,
 		"bau_stufen": bau_stufen.duplicate(), "serie": serie, "runde_erfuellt": runde_erfuellt}
 
@@ -1711,6 +1768,7 @@ func laden(d: Dictionary) -> void:
 	richtung_zahl = (d.get("richtungen", {}) as Dictionary).duplicate()
 	spezial = (d.get("spezial", {}) as Dictionary).duplicate()
 	gabel_offen = (d.get("gabel_offen", []) as Array).duplicate()
+	gabel_spaeter = (d.get("gabel_spaeter", []) as Array).duplicate()
 	risiko_offen = (d.get("risiko_offen", []) as Array).duplicate(true)
 	risiko_aktiv = (d.get("risiko_aktiv", []) as Array).duplicate(true)
 	Werte.PAUL_ERSTATTUNG_PLUS = abriss_plus()   # Rang III und Recycling hängen an Richtungen und Spezialisierung

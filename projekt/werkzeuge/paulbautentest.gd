@@ -155,6 +155,8 @@ func _wirkung() -> void:
 		if str(p().bauten[z]) == "inkasso":
 			iz = z
 	pruefe(p().bau_klick(mz) and p().gewaehlt == mz and p().leiste_modus() == "wirkung" and (p().tafel.offen() == (s().phase == PaulModus.BAU)), "Klick auf Maut: gewählt, Wirkzeile (Bauphase: dazu Ausbau-Tafel)")
+	if p().tafel.offen():
+		pruefe(_tafel_frei(), "Maut-Tafel: im Bild, nicht über HUD und Wirkkreis (%s)" % str(p().tafel._bau_rect()))
 	var zl := p().wirkung_zeilen(mz)
 	pruefe(zl.size() >= 3 and str(zl[1]).contains("Gold") and str(zl[-1]).contains("abreißen"), "Maut-Wirkung: %s" % " | ".join(zl))
 	pruefe(p().bau_klick(mz) and p().gewaehlt == Karte.KEINE, "nochmal: abgewählt")
@@ -169,11 +171,32 @@ func _wirkung() -> void:
 	_paul_baut(kz, "kapsel")
 	pruefe(p().bau_klick(kz) and p().tafel.modus == "bau" and p().tafel.bau_z == kz and p().gewaehlt == kz, "Kapselautomat: kleine Tafel am Bau")
 	var tr_ := p().tafel._bau_rect()
-	pruefe(tr_.size.x < 240 and Rect2(0, 0, 640, 360).encloses(tr_), "Bau-Tafel klein und im Bild (%s)" % str(tr_))
+	pruefe(tr_.size.x < 340 and _tafel_frei(), "Bau-Tafel im Bild, nicht über dem HUD (%s)" % str(tr_))
 	p().tafel.zu()
 	p()._process(0.0)
 	pruefe(p().gewaehlt == Karte.KEINE, "Tafel zu: Kapsel abgewählt")
 	p()._entfernen(kz, false)
+
+
+## Die offene Bau-Tafel liegt im Bild, nicht über Budget, Runde, Aufträgen, Bauleiste und nicht über dem Wirkkreis.
+func _tafel_frei() -> bool:
+	var t := p().tafel
+	var r := t._bau_rect()
+	if not Rect2(0, 0, 640, 360).encloses(r):
+		return false
+	for sp: Rect2 in t._bau_sperren():
+		if r.intersects(sp.grow(-2.0)):
+			return false
+	var weite := p().wirk_weite(t.bau_art)
+	if weite > 0.0:
+		var inv := t._flaeche.get_global_transform_with_canvas().affine_inverse()
+		var ort := p().bild_ort(t.bau_z)
+		var a: Vector2 = inv * s().welt_zu_bild(ort)
+		var b: Vector2 = inv * s().welt_zu_bild(ort + Vector2(weite, 0.0))
+		var rr := (b - a).length()
+		if Vector2(clampf(a.x, r.position.x, r.end.x), clampf(a.y, r.position.y, r.end.y)).distance_to(a) < rr:
+			return false
+	return true
 
 
 ## Maut im Kampf: jeder Gegner zahlt einmal, Bilanz zählt mit; ab Stufe 2 hält die Schranke jeden n-ten an.
@@ -277,7 +300,7 @@ func _stand() -> void:
 	pruefe(p().bauten.has(w), "… und bleibt nach der Prüfung stehen")
 
 
-## Übersicht [I]: je Bau eine Zeile mit kleinem Bild und den Werten je Stufe; Aufstieg: Einblendung und Aufleuchten.
+## Übersicht [I]: je Bau eine Zeile mit kleinem Bild und den Werten je Stufe; Ausbau: nur dieser Bau leuchtet.
 func _uebersicht() -> void:
 	var u := PaulLeiste.uebersicht()
 	pruefe(u.size() == 2 and (u[1][2] as Array).size() == Werte.PAUL_LADEN.size() and (u[1][3] as Array).size() == Werte.PAUL_LADEN.size(), "Übersicht: %d Bauten mit Bild" % Werte.PAUL_LADEN.size())
@@ -291,6 +314,24 @@ func _uebersicht() -> void:
 	pruefe(str(u[0][2][1]).contains(Sprache.t("ausbauen")) or str(u[0][2][1]).contains("Klick"), "Ausbau-Zeile: %s" % str(u[0][2][1]))
 	var fb := p().feld_bild
 	p().tafel.zu()
-	fb.aufstieg = 2
-	fb._process(0.1)
-	pruefe(not fb._banner.is_empty() and fb._glanz.size() == p().bauten.size() and fb.aufstieg == -1, "Aufstieg: Einblendung „%s“, %d Bauten leuchten" % [str(fb._banner.get("text", "")), fb._glanz.size()])
+	fb._glanz.clear()
+	var ziel: Vector2i = p().bauten.keys()[0]
+	var art := str(p().bauten[ziel])
+	p().bau_stufen[art] = 1
+	p().bauten[ziel + Vector2i(3, 0)] = "inkasso" if art != "inkasso" else "maut"   # ein zweiter Bau zum Vergleich
+	p()._bauten_zeigen()
+	var stufen := {}
+	for a: String in p().bauten.values():
+		stufen[a] = p().bau_stufe(a)
+	bot.spiel.budget = 99999
+	bot.spiel.effekte._linien.clear()
+	p().ausbauen(art)
+	fb._process(0.2)
+	var andere_gleich := true
+	for z: Vector2i in p().bauten:
+		if str(p().bauten[z]) != art:
+			andere_gleich = andere_gleich and p().bau_stufe(str(p().bauten[z])) == int(stufen[str(p().bauten[z])]) and (p()._bilder[z] as Node2D).modulate == Color.WHITE
+	pruefe(p().bauten.size() > 1 and p().bau_stufe(art) == 2 and andere_gleich, "Ausbau %s: die anderen %d Bauten behalten Stufe und Bild" % [art, p().bauten.size() - 1])
+	pruefe(fb._glanz.size() == 1 and fb._glanz[0]["z"] == ziel and (p()._bilder[ziel] as Node2D).modulate != Color.WHITE and bot.spiel.effekte._linien.is_empty(), "nur der ausgebaute Bau leuchtet, kein Ring")
+	fb._process(5.0)
+	pruefe(fb._glanz.is_empty() and (p()._bilder[ziel] as Node2D).modulate == Color.WHITE, "danach wieder normal")

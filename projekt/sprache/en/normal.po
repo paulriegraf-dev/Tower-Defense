@@ -1045,9 +1045,6 @@ msgstr "A reinforced squad attacks – more HP, more damage, hits graze."
 msgid "ELITE: %s"
 msgstr "ELITE: %s"
 
-msgid "Elite voraus: %s. "
-msgstr "Elite ahead: %s. "
-
 msgid "Sprenger unterwegs! Sein Ziel blinkt orange."
 msgstr "Sapper incoming! Its target blinks orange."
 
@@ -1427,3 +1424,12 @@ msgstr "The Post is already manned. Pull the troop out first."
 
 msgid "Zurückgenommen (+%d)"
 msgstr "Undone (+%d)"
+
+msgid "Der Pfeil unten rechts nimmt den letzten Bau zurück (nur in der Bauphase)."
+msgstr "The arrow at the bottom right undoes your last build (Build Phase only)."
+
+msgid "ELITE · Runde %d"
+msgstr "ELITE · Round %d"
+
+msgid "%s rückt aus"
+msgstr "%s moves out"

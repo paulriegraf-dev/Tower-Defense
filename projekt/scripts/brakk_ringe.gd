@@ -218,7 +218,7 @@ func _male_terminal() -> void:
 			var an := ego.anfuehrer() == af
 			Stil.holo_feld(ci, r, an or r.has_point(ci.get_local_mouse_position()))
 			Stil.schreibe_mittig(ci, r.get_center(), Anfuehrer.name(af), 16, Color.WHITE if an else Stil.HOLO_TEXT)
-			ego._knoepfe.append([r, ego.wechsle_anfuehrer.bind(af)])
+			ego._knoepfe.append([r, ego.wechsle_anfuehrer.bind(af, true)])
 			hx += 128.0
 	var bud := Sprache.t("Budget %d") % int(ego.spiel.budget)
 	Stil.schreibe(ci, o + Vector2(w - 18.0 - Stil.breite(bud, 22), 24), bud, 22, Stil.GOLD)
@@ -861,7 +861,7 @@ func _klinge_schlag() -> void:
 	ego._takt = _zl_wert("durchschuss", "takt")
 	_klinge_schlag_t = 0.0
 	_klinge_seite = -_klinge_seite
-	if ego.schulter_an():
+	if ego.schulter_an() and Werte.BRAKK_KLINGE_SCHWUNG:
 		ego.schulter.aktion("klinge", 0.45)   # Ausholen, Schwung, Nachschwung (9 Bilder)
 	var ziele := _klinge_ziele()
 	BrakkHandbild.klang(ego.spiel, "klinge", "tc-arc", -4.0)   # eigener Klang, sonst wie bisher
@@ -910,14 +910,15 @@ func _klinge_bild(g: Vector2, wpx: float) -> void:
 	# Grundwinkel: die Klinge zeigt schräg nach oben links zum Fadenkreuz; beim Schlag schwingt sie durch
 	var w0 := -PI * 0.64
 	var schwung := 0.0
-	if _klinge_schlag_t >= 0.0:
+	var schlagen := _klinge_schlag_t >= 0.0 and Werte.BRAKK_KLINGE_SCHWUNG
+	if schlagen:
 		var x := clampf(_klinge_schlag_t / KLINGE_SCHLAG_SEK, 0.0, 1.0)
 		schwung = (1.0 - pow(1.0 - x, 3.0)) * 1.3 - 0.65   # schnell, dann aus
 		schwung *= float(_klinge_seite)
 	var winkel := w0 + schwung
 	var laenge := g.y * 0.6
 	# Leuchtspur beim Schlag: blasse Platten auf den vorigen Winkeln
-	if _klinge_schlag_t >= 0.0:
+	if schlagen:
 		for s in 5:
 			var ws := winkel - float(_klinge_seite) * 0.12 * float(s + 1)
 			var a := 0.22 * (1.0 - float(s) / 5.0) * maxf(0.0, 1.0 - _klinge_schlag_t / KLINGE_SCHLAG_SEK)

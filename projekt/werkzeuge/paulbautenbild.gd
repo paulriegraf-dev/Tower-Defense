@@ -135,11 +135,9 @@ func _process(_d: float) -> bool:
 		7:
 			_bild("5_kapsel_tafel")
 			p().tafel.zu()
-			p().stufe = 4
-			p()._bilder_neu()
-			p().feld_bild.aufstieg = 3
+			p().ausbauen("maut")
 		8:
-			_bild("6_aufstieg")
+			_bild("6_ausbau")
 			s.starte_welle(true)
 			p().bau_klick(mz)
 		100:

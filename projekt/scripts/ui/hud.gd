@@ -61,7 +61,18 @@ var _gegenueber_info: Dictionary = {}
 var _welle: Malflaeche
 var _auftraege: Malflaeche          # Liste der laufenden Aufträge
 var _auftrag_zeilen: Array = []
+var _auftrag_hoch := 0.0            # Höhe der Liste, zu _auftrag_zeilen
+var _koffer_zeile := ""             # Paul: „[K] Koffer“ als letzte Zeile der Liste, solange er zugeklappt wartet
+var _koffer_knopf: Emblem           # … und ihre Klickfläche (am Handy gibt es kein [K])
+var _auftrag_stand: Array = []      # Phase und Zahl der Aufträge beim letzten Lesen
+var _auftrag_ab := 0                # ab dann (ms) wieder lesen
+const AUFTRAG_TAKT := 100           # so oft (ms) liest die Liste den Stand: je Bild wäre mit vielen Akten spürbar teuer
 const AUFTRAG_BREITE := 172.0
+const AUFTRAG_OBEN := 52.0         # Oberkante der Liste (RAND + Leben/Budget + Zeile „Gegnerweg …“)
+const AUFTRAG_UNTEN := 262.0        # tiefer darf sie nicht reichen: dort beginnen Pauls Kombi-Zeile und Outfit-Leiste (PaulTafel.LEISTE)
+const AUFTRAG_KURZ := 11.0          # Höhe eines Auftrags, von dem nur die Kopfzeile steht
+var _auftrag_unter := -1            # gekürzter Auftrag unter der Maus: sein Text steht rechts daneben
+const KOFFER_ZEILE_HOCH := 12.0
 var _konsole: Malflaeche
 var _tipp: Malflaeche
 var _formen: Malflaeche          # Turm [4] gewählt: welche Wallform welchen Turm ergibt (16.11.)
@@ -117,6 +128,9 @@ const GLYPHEN := {
 		".............", "##.#####.....", "##.#####.....", ".............", "#############", "............."],
 }
 const KNOPF_G := 20.0
+const KNOPF_TOUCH := 40.0   # am Handy: Knöpfe oben rechts, Tempo und Zurück mindestens 44 Bildpunkte (auch bei 915×412)
+var _knopf_g := KNOPF_G
+var _zurueck: Emblem        # nur am Handy: nimmt den letzten Bauschritt zurück wie [Z]
 var _neu: Emblem
 var _oben_rechts: Array[Emblem] = []
 var _planer: Emblem
@@ -377,6 +391,7 @@ func _ready() -> void:
 		entwurf = OS.get_environment("TD_KONSOLE")
 	if Touch.noetig() or OS.get_environment("TD_TOUCH") != "":   # TD_TOUCH: Touch-Leiste am PC ansehen
 		_kachel_faktor = KACHEL_TOUCH
+		_knopf_g = KNOPF_TOUCH
 	# Zuweisungspfeil Fabrik -> Stellung (HD-2D): im Bild gezeichnet, unter den Inseln (16.11.)
 	_zuweis = Control.new()
 	_zuweis.size = Vector2(1280, 720)
@@ -407,6 +422,9 @@ func _ready() -> void:
 			_akte_klein = not _akte_klein
 			_akte.accept_event())
 	_auftraege = _flaeche(_male_auftraege)   # Pauls Aufträge, oben links unter Leben und Budget
+	_koffer_knopf = _emblem(Vector2(AUFTRAG_BREITE, KOFFER_ZEILE_HOCH), func() -> void: spiel.paul.koffer_holen(), _male_koffer_zeile)
+	_koffer_knopf.nur_bild = true
+	_koffer_knopf.visible = false
 	_tipp_oben = _flaeche(_male_tipp_oben)
 	_konsole = _flaeche(_male_konsole)
 	_konsole.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # abends: Metall gekachelt
@@ -440,23 +458,29 @@ func _ready() -> void:
 	start = _emblem(Vector2(sg, sg), spiel.starte_welle, _male_start)
 	start.nur_bild = _start_bild != null
 	start.position = Vector2(BREITE - RAND - sg, HOEHE - RAND - sg)
-	tempo = _emblem(Vector2(24, 24), spiel._tempo_umschalten, _male_tempo)
-	tempo.position = Vector2(start.position.x - 28.0, HOEHE - RAND - 24.0)
+	var tg := 24.0 if _knopf_g == KNOPF_G else KNOPF_TOUCH
+	tempo = _emblem(Vector2(tg, tg), spiel._tempo_umschalten, _male_tempo)
+	tempo.position = Vector2(start.position.x - tg - 4.0, HOEHE - RAND - tg)
 	tempo.set_meta("tipp", "Tempo [F]")
+	if _knopf_g != KNOPF_G:
+		_zurueck = _emblem(Vector2(tg, tg), func() -> void: spiel.bau_zurueck.zurueck(), _male_zurueck)
+		_zurueck.position = tempo.position - Vector2(0, tg + 6.0)   # über Tempo: auch für den rechten Daumen
+		_zurueck.set_meta("tipp", "Letzten Bau zurücknehmen [Z]")
+		_zurueck.visible = false
 
 	# oben rechts: Übersicht, Formationen, Schadensliste – abgesetzt das Hauptmenü
 	# Holo-Glyphen ohne Platte wie im Startmenü
-	var x := BREITE - RAND - KNOPF_G
+	var x := BREITE - RAND - _knopf_g
 	menue = _glyphenknopf(x, pause_an, "menue", "Menü [Esc]", "Pause, Neustart, Einstellungen")
 	x -= 8.0
 	for eintrag: Array in [["balken", "Schadensliste [Tab]", "Wer wie viel Schaden macht", _schadensliste_klick],
 			["raster", "Formationen [H]", "Mauerformen zum Nachbauen", _formationen_klick],
 			["buch", "Übersicht [I]", "Gegner, Truppen, Bauten, Regeln", _lexikon_klick]]:
-		x -= KNOPF_G
+		x -= _knopf_g
 		_oben_rechts.append(_glyphenknopf(x, eintrag[3], eintrag[0], eintrag[1], eintrag[2]))
 		x -= 4.0
 	# nur im Phantom-Angriff: Taktikplaner ein/aus (16.11.)
-	x -= KNOPF_G
+	x -= _knopf_g
 	_planer = _glyphenknopf(x, _planer_klick, "band", "Taktikplaner [L]", "Deine Welle planen")
 	_oben_rechts.append(_planer)
 
@@ -584,7 +608,7 @@ func _emblem(groesse: Vector2, aktion: Callable, malen: Callable) -> Emblem:
 ## Glyphenknopf oben rechts – ohne Platte, zeichnet sich ganz über _male_glyphe.
 func _glyphenknopf(x: float, aktion: Callable, art: String, name_text: String, tipp: String) -> Emblem:
 	var zeilen: Array = GLYPHEN.get(art, Startmenue.GLYPHEN["uebersicht"])
-	var b := _emblem(Vector2(KNOPF_G, KNOPF_G), aktion, _male_glyphe.bind(zeilen, Stil.KUPFER if art == "band" else Stil.HOLO))
+	var b := _emblem(Vector2(_knopf_g, _knopf_g), aktion, _male_glyphe.bind(zeilen, Stil.KUPFER if art == "band" else Stil.HOLO))
 	b.nur_bild = true
 	b.position = Vector2(x, RAND)
 	b.set_meta("titel", name_text)
@@ -614,8 +638,9 @@ func aktualisiere(_delta: float) -> void:
 	if phase == BAU and float(s.bauzeit_rest) >= 0.0:
 		_runde_text += "  ·  " + tr("Bauzeit %d s") % ceili(float(s.bauzeit_rest))   # Bauzeit-Limit
 	# Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
-	_auftrag_zeilen = Auftraege.zeilen(s, s.auftrag) if not (s.auftrag as Dictionary).is_empty() else []   # Pauls Aufträge
-	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler])
+	_lies_auftraege()
+	_auftrag_unter = _auftrag_bei(_auftraege.get_local_mouse_position())
+	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler, _auftrag_unter])
 	_welle_zeile = ""
 	_welle_zusatz = ""
 	_gruppen = []
@@ -725,6 +750,54 @@ func _bei_aenderung(c: CanvasItem, stand: Array) -> void:
 		c.queue_redraw()
 
 
+## Pauls Aufträge lesen: alle AUFTRAG_TAKT ms, sofort bei neuer Phase oder anderer Zahl von Aufträgen.
+func _lies_auftraege() -> void:
+	var a: Dictionary = spiel.auftrag
+	_koffer_zeile = spiel.paul.koffer_zeile() if spiel.paul != null else ""
+	var stand := [spiel.phase, Auftraege._liste(a).size(), spiel.welle, _koffer_zeile]
+	if stand == _auftrag_stand and Time.get_ticks_msec() < _auftrag_ab:
+		return
+	_auftrag_stand = stand
+	_auftrag_ab = Time.get_ticks_msec() + AUFTRAG_TAKT
+	_auftrag_zeilen = Auftraege.zeilen(spiel, a) if not a.is_empty() else []
+	_miss_auftraege()
+
+
+func _miss_auftraege() -> void:
+	_auftrag_hoch = 6.0   # je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
+	for z: Dictionary in _auftrag_zeilen:
+		z["kurz"] = false
+		z["hoch"] = 11.0 + ceilf(Stil.absatz_groesse(_auftrag_text(z), AUFTRAG_BREITE - 10.0, Stil.KLEIN).y) + 4.0 + 9.0 * (z.get("teile", []) as Array).size()
+		_auftrag_hoch += float(z["hoch"])
+	if _koffer_zeile != "":
+		_auftrag_hoch += KOFFER_ZEILE_HOCH
+	# zu viele: von unten her nur noch Kopfzeilen, entschiedene Aufträge zuerst
+	for entschieden: bool in [true, false]:
+		for i in range(_auftrag_zeilen.size() - 1, -1, -1):
+			var z: Dictionary = _auftrag_zeilen[i]
+			if AUFTRAG_OBEN + _auftrag_hoch <= AUFTRAG_UNTEN:
+				return
+			if not bool(z["kurz"]) and (str(z["zustand"]) in ["ja", "nein"]) == entschieden:
+				_auftrag_hoch -= float(z["hoch"]) - AUFTRAG_KURZ
+				z["kurz"] = true
+				z["hoch"] = AUFTRAG_KURZ
+
+
+## Nummer des gekürzten Auftrags an der Stelle `m` der Liste, sonst -1.
+func _auftrag_bei(m: Vector2) -> int:
+	if not _auftraege.visible or (spiel.paul != null and spiel.paul.tafel.modus != ""):
+		return -1
+	if m.x < 0.0 or m.x > AUFTRAG_BREITE:
+		return -1
+	var y := 6.0
+	for i in _auftrag_zeilen.size():
+		var z: Dictionary = _auftrag_zeilen[i]
+		if m.y >= y and m.y < y + float(z["hoch"]):
+			return i if bool(z["kurz"]) else -1
+		y += float(z["hoch"])
+	return -1
+
+
 func _aktualisiere_kacheln() -> void:
 	var s := spiel
 	var phase: int = s.phase
@@ -814,6 +887,8 @@ func _aktualisiere_oben_rechts() -> void:
 	_planer.visible = _angreifer
 	_planer.disabled = not (_bauphase and s._wurfziel_fuer.is_empty())
 	_planer.leuchtet = s._laufband.visible
+	if _zurueck != null:
+		_zurueck.visible = s.bau_zurueck._an() and s.bau_zurueck.anzahl() > 0
 
 
 func _aktualisiere_tipps() -> void:
@@ -918,14 +993,14 @@ func _ordne_an() -> void:
 		w += Stil.breite(tr("Verteidigung"), Stil.NORMAL) + 6.0
 	_status.position = Vector2(RAND, RAND)
 	_status.size = Vector2(ceilf(w), 24.0)
-	# Pauls Aufträge darunter – je Auftrag Kopfzeile (Stufe, Name, Stand) und Text mit Lohn
-	_auftraege.visible = not _auftrag_zeilen.is_empty()
+	# Pauls Aufträge darunter
+	_auftraege.visible = not _auftrag_zeilen.is_empty() or _koffer_zeile != ""
 	if _auftraege.visible:
-		var ah := 6.0
-		for z: Dictionary in _auftrag_zeilen:
-			ah += 11.0 + ceilf(Stil.absatz_groesse(_auftrag_text(z), AUFTRAG_BREITE - 10.0, Stil.KLEIN).y) + 4.0 + 9.0 * (z.get("teile", []) as Array).size()
-		_auftraege.position = Vector2(RAND, RAND + 24.0 + 5.0 + 12.0 + 5.0)   # unter der Zeile „Gegnerweg …“
-		_auftraege.size = Vector2(AUFTRAG_BREITE, ah)
+		_auftraege.position = Vector2(RAND, AUFTRAG_OBEN)   # unter der Zeile „Gegnerweg …“
+		_auftraege.size = Vector2(AUFTRAG_BREITE, _auftrag_hoch)
+	_koffer_knopf.visible = _koffer_zeile != ""
+	if _koffer_knopf.visible:
+		_koffer_knopf.position = _auftraege.position + Vector2(0, _auftrag_hoch - KOFFER_ZEILE_HOCH - 3.0)
 
 	# oben Mitte: Runde, darunter die Gegner
 	var zeile2 := 0.0
@@ -938,6 +1013,8 @@ func _ordne_an() -> void:
 			zeile2 += Stil.breite(_welle_zusatz, Stil.KLEIN) + 4.0
 	var zeile1 := Stil.breite(_runde_text, Stil.NORMAL) + (_marke_breite() + 8.0 if _welle_marke != "" else 0.0)
 	_akte_stand = spiel.elitewellen.leiste() if _welle.visible else {}
+	if _akte_stand.is_empty() and _welle.visible:
+		_akte_stand = spiel.eliteansage.leiste()   # normales Spiel: die Eliterunden
 	var leiste_b := _leiste_breite()
 	var ww := ceilf(maxf(maxf(zeile1, zeile2), leiste_b) + 16.0)
 	_welle.size = Vector2(ww, (36.0 if (_welle_zeile != "" or not _gruppen.is_empty()) else 20.0) + (8.0 if leiste_b > 0.0 else 0.0))
@@ -960,7 +1037,7 @@ func _ordne_an() -> void:
 			var unter_welle := _akte.position.y + _akte.size.y if _akte.visible else _welle.position.y + _welle.size.y   # unter der Rundenleiste
 			_tipp_oben.position = Vector2(roundf((BREITE - _tipp_oben.size.x) / 2.0), unter_welle + 7.0)
 		else:
-			_tipp_oben.position = Vector2(roundf(minf(_tipp_oben_x - _tipp_oben.size.x / 2.0, BREITE - RAND - _tipp_oben.size.x)), RAND + KNOPF_G + 8.0)
+			_tipp_oben.position = Vector2(roundf(minf(_tipp_oben_x - _tipp_oben.size.x / 2.0, BREITE - RAND - _tipp_oben.size.x)), RAND + _knopf_g + 8.0)
 			if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv():
 				_tipp_oben.position.x = minf(_tipp_oben.position.x, 518.0 - _tipp_oben.size.x)   # links neben der Minikarte der Ego-Sicht (die liegt darüber)
 	_tipp_oben.visible = _tipp_oben_text != ""
@@ -1472,6 +1549,9 @@ func _male_auftraege(ci: Control) -> void:
 				rf = Color("9be37b")
 		if rechts != "":
 			Stil.schreibe(ci, Vector2(ci.size.x - 5.0 - Stil.breite(rechts, Stil.KLEIN), y + 5.0), rechts, Stil.KLEIN, rf)
+		if bool(z["kurz"]):
+			y += AUFTRAG_KURZ
+			continue
 		y += 11.0
 		var t := _auftrag_text(z)
 		Stil.absatz(ci, Vector2(5, y), t, ci.size.x - 10.0, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.45 if blass else 0.75))
@@ -1484,6 +1564,24 @@ func _male_auftraege(ci: Control) -> void:
 			Stil.schreibe(ci, Vector2(17, y + 4.0), str(teil[0]), Stil.KLEIN, tf)
 			y += 9.0
 		y += 2.0
+	if _auftrag_unter >= 0 and _auftrag_unter < _auftrag_zeilen.size():   # gekürzter Auftrag: alles Weitere rechts neben der Liste
+		var z: Dictionary = _auftrag_zeilen[_auftrag_unter]
+		var text := _auftrag_text(z)
+		for teil: Array in z.get("teile", []):
+			text += "\n%s %s" % ["✓" if str(teil[1]) == "ja" else ("x" if str(teil[1]) == "nein" else "·"), teil[0]]
+		var oben := 6.0
+		for i in _auftrag_unter:
+			oben += float(_auftrag_zeilen[i]["hoch"])
+		var name := tr(str(z["name"]))
+		var g := Stil.absatz_groesse(text, 200.0, Stil.KLEIN)
+		_male_tafel_tipp(ci, Rect2(Vector2(ci.size.x + 4.0, oben), Vector2(ceilf(maxf(g.x, Stil.titel_breite(name, Stil.NORMAL))) + 18.0, ceilf(g.y) + 22.0)), name, text, Stil.GOLD)
+
+
+## Letzte Zeile der Auftragsliste: Koffer bzw. Beförderung wartet zugeklappt.
+func _male_koffer_zeile(ci: Control) -> void:
+	var farbe := Color.WHITE if _koffer_knopf.is_hovered() else Stil.GOLD
+	var x := 13.0 if _auftrag_zeilen.is_empty() else 5.0   # oben links liegt die Schräge der Tafel
+	Stil.schreibe(ci, Vector2(x, ci.size.y / 2.0), _koffer_zeile, Stil.KLEIN, farbe)
 
 
 func _male_welle(ci: Control) -> void:
@@ -1593,6 +1691,10 @@ func _welle_tipp() -> String:
 		var von := int(a["start"])
 		var bis := von + int(a["laenge"]) - 1
 		var typ := str(a["typ"])
+		if a.has("kurz"):   # Myriaden-Elite des normalen Spiels (EliteAnsage.leiste)
+			zeilen.append(tr("Runde %d: Elite – %s") % [von, str(a["name"])])
+			zeilen.append("   " + str(a["kurz"]))
+			continue
 		var wer := tr("noch unbekannt") if typ == "" else tr(str(Werte.GEGNER[typ].get("name", typ))) if Werte.GEGNER.has(typ) else typ
 		zeilen.append(tr("Runde %d–%d: Eliten – %s, Boss in Runde %d") % [von, bis, wer, bis] if (_akte_stand["bosse"] as Array).has(bis) else tr("Runde %d–%d: Eliten – %s") % [von, bis, wer])
 		if Werte.ELITE_AKTE.has(typ):   # aufgedeckt: das Special in einem Halbsatz
@@ -1955,18 +2057,27 @@ func _male_tempo(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, m + Vector2(0, 6), "×%d" % stufe, Stil.KLEIN, Stil.LEUCHT if stufe > 1 else Stil.TEXT)
 
 
+## Zurück-Pfeil (Bogen mit Spitze) für den Handy-Knopf [Z].
+func _male_zurueck(ci: Control) -> void:
+	var m := ci.size / 2.0
+	var farbe := Stil.LEUCHT if (ci as Emblem).is_hovered() else Stil.TEXT
+	ci.draw_arc(m + Vector2(1, 2), 7.0, -PI * 0.95, PI * 0.5, 12, farbe, 2.0)
+	var spitze := m + Vector2(-6, 0)
+	ci.draw_colored_polygon(PackedVector2Array([spitze + Vector2(-4, -2), spitze + Vector2(4, -2), spitze + Vector2(0, 4)]), farbe)
+
+
 func _male_glyphe(ci: Control, zeilen: Array, akzent: Color) -> void:
 	# weicher Schein, Glyphe, unter der Maus weiß mit Linie darunter; eingeschaltet bleibt beides an
 	var b := ci as Emblem
 	var drueber := b.is_hovered() and not b.disabled
 	var an := b.leuchtet or drueber
-	var m := (ci.size / 2.0).floor()
+	var m := Vector2(ci.size.x / 2.0, minf(ci.size.y, KNOPF_G) / 2.0).floor()   # am Handy oben in der größeren Tippfläche
 	ci.draw_circle(m, 11.0, Color(0.04, 0.02, 0.1, 0.5))   # dunkler Grund: das Spielfeld dahinter ist hell
 	ci.draw_circle(m, 11.0, Color(akzent, 0.4 if an else 0.2))
 	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.9)
 	Stil.glyphe(ci, zeilen, m, Color(farbe, 0.35) if b.disabled else farbe)
 	if an:
-		ci.draw_rect(Rect2(3.0, ci.size.y + 1.0, ci.size.x - 6.0, 1.0), Color(Stil.HOLO_TEXT if drueber else akzent.lightened(0.4), 0.95))
+		ci.draw_rect(Rect2(m.x - 7.0, m.y * 2.0 + 1.0, 14.0, 1.0), Color(Stil.HOLO_TEXT if drueber else akzent.lightened(0.4), 0.95))
 
 
 # ------------------------------------------------------------------ Knöpfe oben rechts
@@ -1976,9 +2087,10 @@ func _lexikon_klick() -> void:
 	spiel._lexikon.umschalten()
 
 
-## Klick auf „Neu“: in einer Partie mit Elite-Akten öffnet die Übersicht gleich bei „Eliten und Bosse“.
+## Klick auf „Neu“: in einer Partie mit Elite-Akten öffnet die Übersicht gleich bei „Eliten und Bosse“,
+## im normalen Spiel vor einer Eliterunde bei „Eliten“.
 func _neu_klick() -> void:
-	if spiel._lexikon.visible or spiel.elitewellen.leiste().is_empty():
+	if spiel._lexikon.visible or (spiel.elitewellen.leiste().is_empty() and spiel.eliteansage.elite_typ(spiel.welle) == ""):
 		_lexikon_klick()
 		return
 	spiel._nachschlag.visible = false
@@ -2526,8 +2638,9 @@ func _flaeche_anpassen() -> void:
 	BREITE = fl.x
 	HOEHE = fl.y
 	wurzel.size = fl
-	for c: Control in [start, tempo]:
-		c.position += d
+	for c: Control in [start, tempo, _zurueck]:
+		if c != null:
+			c.position += d
 	for c: Control in [menue] + _oben_rechts:
 		c.position.x += d.x
 	for c: Control in [_pause, _wieder]:

@@ -18,6 +18,7 @@ var tutorial: Tutorial = null       # läuft gerade das Tutorial (Sonde 7)? Frag
 var schlussbild: Schlussbild        # Schlussbild, Endtafeln, Export, Revanche (scripts/schlussbild.gd)
 var wurf_schleuder: WurfSchleuder            # Wurf-Schleuder der Myriaden (scripts/wurf_schleuder.gd)
 var elitewellen: EliteWellen                 # Herausforderung Elitewellen (scripts/elitewellen.gd)
+var eliteansage: EliteAnsage                 # Myriaden-Eliten des normalen Spiels ankündigen (scripts/eliteansage.gd)
 var energieschild: Energieschild    # Energieschild der Batterie (scripts/energieschild.gd)
 var mg_stellung: MgStellung        # MG-Stellung (scripts/mg_stellung.gd)
 var paul: PaulModus = null         # Anführer Paul – Koffer, Perks, Goldrausch, Laden (scripts/paul.gd), sonst null
@@ -249,6 +250,9 @@ func _ready() -> void:
 	elitewellen = EliteWellen.new()   # Elitewellen
 	elitewellen.richte_ein(self)
 	add_child(elitewellen)
+	eliteansage = EliteAnsage.new()
+	eliteansage.richte_ein(self)
+	add_child(eliteansage)
 	schlussbild = Schlussbild.new()   # Schlussbild als eigener Knoten
 	schlussbild.spiel = self
 	add_child(schlussbild)
@@ -1224,7 +1228,7 @@ func _speichere_zwischenstand(kampf: bool = false) -> void:
 		"phantom_modus": phantom_modus, "angriff_pfad": phantom_partie.angriff_pfad, "herausforderung": herausforderung, "anfuehrer": Werte.anfuehrer,
 		"auftrag": auftrag, "auftrag_letzter": auftrag_letzter, "gratis_fabriken": gratis_fabriken,
 		"paul": paul.speichern() if paul != null else {},
-		"elitewellen": elitewellen.speichern(),
+		"elitewellen": elitewellen.speichern(), "eliteansage": eliteansage.angesagt,
 		"protokoll": _protokoll, "protokoll_datei": _protokoll_datei, "kills": _profil_kills,
 	}
 	if brakk_modus and kommandant != null and kommandant.fortschritt != null:
@@ -1397,6 +1401,7 @@ func _lade_zwischenstand() -> void:
 	herausforderung = str(d.get("herausforderung", ""))
 	Werte.herausforderung = herausforderung
 	elitewellen.laden(d.get("elitewellen", {}))
+	eliteansage.angesagt = int(d.get("eliteansage", -1))   # Banner dieser Bauphase kam schon
 	Werte.setze_anfuehrer(str(d.get("anfuehrer", "brakk")))   # alte Zwischenstände ohne Feld = Brakk
 	var gespeichert: Variant = d.get("regeln", d.get("experimente", null))   # die Regeln von damals
 	if gespeichert is Dictionary:
@@ -2121,6 +2126,8 @@ func _truppe_kann_checkpoint_holen() -> bool:
 			if e.in_batterie() or e.daten.get("pilot", false):
 				continue
 			var hier := karte.zelle_bei(e.position)
+			if _held_holt_nicht(e) and hier != karte.checkpoints[i]:
+				continue   # der Held läuft nicht hin; nur wenn er schon darauf steht, holt er ihn
 			if hier == karte.checkpoints[i] or not karte.einheiten_weg(hier, karte.checkpoints[i]).is_empty():
 				return true
 	return false
@@ -2247,13 +2254,16 @@ func darf_checkpoint_holen(e: Einheit, cp: Vector2i) -> bool:
 		return false
 	var amt = _cp_einnehmer.get(i)
 	var alle := raeumen()
-	if amt != null and is_instance_valid(amt) and einheiten.has(amt) and (amt.am_boden() or (alle and amt.in_stellung())):
-		return amt == e
+	if is_instance_valid(amt) and einheiten.has(amt) and (amt.am_boden() or (alle and amt.in_stellung())) and not _held_holt_nicht(amt):
+		# Bei der regelmäßigen Zuteilung (e == null) prüfen, ob die Truppe noch hinkommt; sonst neu vergeben.
+		var da := karte.zelle_bei(amt.position)
+		if e != null or da == cp or not karte.einheiten_weg(da, cp).is_empty():
+			return amt == e
 	var bester: Einheit = null
 	var beste_weite := 1 << 30
 	for u in einheiten:
 		# Auch wer gerade zu einer Stellung unterwegs ist, kommt in Frage: der Checkpoint geht vor.
-		if not (u.am_boden() or (alle and u.in_stellung())) or u.daten.get("pilot", false):
+		if not (u.am_boden() or (alle and u.in_stellung())) or u.daten.get("pilot", false) or _held_holt_nicht(u):
 			continue
 		# Wer schon einen anderen Checkpoint zurückholt, bleibt dabei: jeder verlorene Checkpoint bekommt seine eigene Truppe.
 		var vergeben := false
@@ -2271,6 +2281,12 @@ func darf_checkpoint_holen(e: Einheit, cp: Vector2i) -> bool:
 			bester = u
 	_cp_einnehmer[i] = bester
 	return bester == e
+
+
+## Kommandanten (Brakk, Paul, Sonde 7, Irrtürmer) erben von Einheit, laufen aber nie zu einem Checkpoint:
+## Als Einnehmer würden sie die Stelle blockieren. Befehl 24 bleibt wie bisher.
+func _held_holt_nicht(u: Einheit) -> bool:
+	return order24 == null and u is Kommandant
 
 
 ## Ist diese Truppe gerade dafür eingeteilt, einen verlorenen Checkpoint zurückzuholen?
@@ -2957,6 +2973,7 @@ func _welle_geschafft() -> void:
 		_gewonnen()
 		return
 	if welle == Werte.LETZTE_RUNDE and not endkampf:
+		_auftrag_pruefen("ende")   # Pauls Aufträge der Welle vor dem Gegenangriff abrechnen (danach ist die Liste leer)
 		_starte_gegenangriff()
 		return
 	var bonus := einkommen(Werte.wellen_bonus(welle))   # „Doppeltes Geld“, Werte-Mod
@@ -4401,8 +4418,11 @@ func _neuer_gegner(typ: String, zelle: Vector2i, erstes_ziel: int) -> Gegner:
 		g.mache_elite()
 		g.faehigkeit = str(Werte.ELITE_FAEHIGKEIT.get(typ, ""))
 		var name := tr(str(Werte.ELITE_NAMEN.get(g.faehigkeit, "Elite")))
-		_einblendung.banner(tr("ELITE: %s") % name.to_upper(), tr(str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(welle), ""))).trim_prefix(tr("Elite voraus: %s. ") % name), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
-		Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # eigener Klang, Ansage mit Vorlauf
+		if eliteansage.angesagt == welle:
+			melde(tr("%s rückt aus") % name, 2.0, "ereignis")   # schon in der Bauphase angesagt (EliteAnsage)
+		else:   # ohne Ansage in der Bauphase (zu früh gestartet, Phantom-Verteidigung): jetzt
+			_einblendung.banner(tr("ELITE: %s") % name.to_upper(), EliteAnsage.kurz_von(typ), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+			Ton.spiele(self, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")   # eigener Klang, Ansage mit Vorlauf
 	if phantom_modus != "" and not _eliten.is_empty() and str(_eliten[0]) == "boss:" + typ and not _elite_gesetzt:
 		_elite_gesetzt = true
 		elitewellen.phantom_boss(g)   # Boss-Karte des Angreifers

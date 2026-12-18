@@ -4,8 +4,9 @@ extends Node
 ##   Links: schwebender Stick (erscheint, wo der Daumen aufsetzt) – laufen.
 ##   Rechts: Wischen auf freier Fläche dreht den Blick.
 ##   Brakk schießt selbst, sobald das Fadenkreuz auf einem Gegner liegt (EgoModus._auto_zielen) – zielen musst du; kein Überhitzen.
-##   Knöpfe im Bogen rechts unten: Ladestrahl (halten = laden, loslassen = feuern), Rolle, Treppe/Brücke,
-##   Anker, Lichtsäule, Zeitlupe, Klonmaschine, Ring wechseln, Ringfeld.
+##   Knöpfe rechts (Variante B, jeder Held): ein großer Knopf, Sprung, Ausweichen und der goldene Kontextknopf stehen fest;
+##   alles andere erscheint nur, wenn es bereit ist. Sonde 7, Irrtürmer und Paul: KIT_KNOEPFE, die Knöpfe drücken die
+##   Tasten ihrer Belegung (EgoModus._aktion), Halten zählt als gehaltene Taste (gehalten()).
 ##   Fähigkeiten mit Ziel: kurz tippen = dort auslösen, wohin das Fadenkreuz zeigt;
 ##   halten und ziehen = zielen mit Vorschau am Ziel, loslassen = auslösen, auf „✕“ ziehen = abbrechen. (Paul: kein Sprung am Handy.)
 ## Gezeichnet wird im Bild der Ego-Sicht (EgoModus._bild, 1280×720), Eingaben kommen hier in _input an.
@@ -29,17 +30,68 @@ const KNOEPFE := [
 	["lanze", Vector2(1150, 480), 62.0, "lanze", "Strahl"],
 	["tumble", Vector2(1010, 560), 42.0, "tumble", "Rolle"],
 	["treppe", Vector2(1052, 330), 42.0, "treppe", "Treppe"],
-	["anker", Vector2(1165, 318), 42.0, "anker", "Anker"],
-	["saeule", Vector2(1232, 392), 36.0, "saeule", "Säule"],
-	["zeitlupe", Vector2(942, 322), 36.0, "zeitlupe", "Zeitlupe"],
-	["ulti", Vector2(1238, 248), 36.0, "ulti", "Klon"],
+	["anker", Vector2(1110, 320), 42.0, "anker", "Anker"],
+	["saeule", Vector2(1215, 330), 42.0, "saeule", "Säule"],
+	["zeitlupe", Vector2(900, 290), 42.0, "zeitlupe", "Zeitlupe"],
+	["ulti", Vector2(1000, 360), 42.0, "ulti", "Klon"],
 	["ring", Vector2(1092, 222), 32.0, "", "Ring"],
-	["feld", Vector2(990, 222), 30.0, "", "Feld"],
-	["aktion", Vector2(820, 560), 46.0, "", ""],
-	["sprung", Vector2(905, 455), 40.0, "", "Sprung"],   # Sprung, zweimal = Doppelsprung, vom Wall = Absprung
-	["weg", Vector2(688, 524), 36.0, "", "Weglegen"],   # Bauwerk weglegen / Ringfeld abbrechen
-	["bauliste", Vector2(54, 140), 30.0, "", "Bauen"],
+	["feld", Vector2(1010, 220), 40.0, "", "Feld"],
+	["aktion", Vector2(820, 560), 48.0, "", ""],
+	["sprung", Vector2(905, 455), 42.0, "", "Sprung"],   # Sprung, zweimal = Doppelsprung, vom Wall = Absprung
+	["weg", Vector2(688, 524), 40.0, "", "Weglegen"],   # Bauwerk weglegen / Ringfeld abbrechen
+	["bauliste", Vector2(60, 140), 34.0, "", "Bauen"],
 ]
+
+## Variante B für Sonde 7, Irrtürmer und Paul: id, Mitte, Radius, Taste der Belegung (Werte.ANFUEHRER_EGO), Art.
+## Art: "fest" steht immer, "bereit" nur wenn bereit, gedrückt oder aktiv, "elem" Pauls Elemente im Bogen um den
+## Zauberknopf (sobald frei). „aktion“ ist der goldene Kontextknopf (ohne Lage: KONTEXT_TASTE), „waffe“ wechselt die
+## Waffe von Sonde 7 reihum. Plätze wie bei Brakk: der große Knopf rechts unten, darüber der Bogen der Bereit-Knöpfe.
+const KIT_KNOEPFE := {
+	"sonde7": [
+		["haupt", Vector2(1150, 480), 62.0, "rechts", "fest"],   # Laser halten (mit Schild und Pistole: Schild hoch)
+		["sprung", Vector2(905, 455), 42.0, "leertaste", "fest"],   # Schweben (halten), zweimal: fallen lassen
+		["beweg", Vector2(1010, 560), 44.0, "shift", "fest"],   # Schub (mit Schild und Pistole: Schildstoß)
+		["aktion", Vector2(820, 560), 48.0, "", "fest"],
+		["waffe", Vector2(1000, 360), 42.0, "", "bereit"],
+		["schild", Vector2(1110, 320), 42.0, "E", "bereit"],
+		["luft", Vector2(1215, 330), 42.0, "R", "bereit"],
+		["feld", Vector2(1010, 220), 40.0, "", "bereit"],
+		["weg", Vector2(688, 524), 40.0, "", "bereit"],
+		["bauliste", Vector2(60, 140), 34.0, "", "bereit"],
+	],
+	"irrtuermer": [
+		["haupt", Vector2(1150, 480), 62.0, "rechts", "fest"],   # Hack auf einen Turm im Blick, sonst Fingerstrahl laden
+		["sprung", Vector2(905, 455), 42.0, "leertaste", "fest"],
+		["beweg", Vector2(1010, 560), 44.0, "shift", "fest"],   # Rolle
+		["aktion", Vector2(820, 560), 48.0, "", "fest"],
+		["ueberladen", Vector2(1000, 360), 42.0, "Q", "bereit"],
+		["holotor", Vector2(1110, 320), 42.0, "V", "bereit"],
+		["cockpit", Vector2(1215, 330), 42.0, "R", "bereit"],
+		["treppe", Vector2(900, 290), 42.0, "E", "bereit"],
+		["feld", Vector2(1010, 220), 40.0, "", "bereit"],
+		["weg", Vector2(688, 524), 40.0, "", "bereit"],
+		["bauliste", Vector2(60, 140), 34.0, "", "bereit"],
+	],
+	"paul": [
+		["haupt", Vector2(1150, 480), 62.0, "R", "fest"],   # Zauberknopf: Zielmodus öffnen, im Zielmodus zaubern
+		["elem_q", Vector2(1024, 458), 40.0, "Q", "elem"],
+		["elem_x", Vector2(1086, 369), 40.0, "X", "elem"],
+		["elem_v", Vector2(1194, 360), 40.0, "V", "elem"],
+		["muenze", Vector2(900, 380), 46.0, "links", "fest"],   # Münzwurf halten (wirft auch selbst, wenn das Fadenkreuz trifft)
+		["sprung", Vector2(880, 520), 42.0, "leertaste", "fest"],
+		["beweg", Vector2(1000, 600), 44.0, "shift", "fest"],   # Blink
+		["aktion", Vector2(760, 610), 48.0, "", "fest"],
+		["dash", Vector2(1000, 290), 42.0, "rechts", "bereit"],   # halten = laden, loslassen = Dash
+		["treppe", Vector2(900, 250), 42.0, "E", "bereit"],
+		["feld", Vector2(1110, 240), 40.0, "", "bereit"],
+		["weg", Vector2(650, 470), 40.0, "", "bereit"],
+		["bauliste", Vector2(60, 140), 34.0, "", "bereit"],
+	],
+}
+## Kontextknopf ohne Lage (kein Bauen, Truppe, Ringe, Setzen): diese Taste. Brakk: Treppe/Brücke (_knapp_treppe).
+const KONTEXT_TASTE := {"sonde7": "Q", "irrtuermer": "X", "paul": "E"}
+## Gehaltene Knöpfe mit Ziel: auf „✕“ ziehen bricht sie ab (Teleport von Sonde 7, Pauls Dash).
+const ABBRUCH_TASTEN := {"sonde7": ["Q"], "paul": ["rechts"]}
 
 var ego: EgoModus
 var spiel: Node
@@ -53,6 +105,8 @@ var _letzte := {}                      # Finger -> letzte Position; die Bewegung
 const SPRUNG_MAX := 90.0               # größere Sprünge in einem Bild sind Messfehler (anderer Finger) – verwerfen
 var _knopf: Dictionary = {}           # Finger -> {id, start, pos, gezogen}
 var _maus_meins := false              # nachgemachte Maus eines eigenen Fingers: nicht ans Spiel
+var _leiste_bis := -1                 # Ringleiste offen bis (ms), -1 = zu
+var _wisch_t := -1.0                  # Wisch-Lehre am Kontextknopf läuft (Sekunden), -1 = aus
 
 
 func _init(p_ego: EgoModus) -> void:
@@ -61,9 +115,9 @@ func _init(p_ego: EgoModus) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.get_environment("TD_TOUCH") != "":
 		Input.emulate_touch_from_mouse = true   # am PC mit der Maus als Finger ausprobieren
-	if _knapp() and not bool(Profil.einstellung(KNAPP_HINWEIS, false)):
+	if not bool(Profil.einstellung(KNAPP_HINWEIS, false)):
 		Profil.setze_einstellung(KNAPP_HINWEIS, true)
-		spiel.melde.call_deferred(tr("Säule, Zeitlupe, Anker und Klon erscheinen rechts, sobald sie bereit sind. Ring wechseln: über den goldenen Knopf wischen."), 7.0)
+		spiel.melde.call_deferred(tr("Fähigkeiten erscheinen rechts, sobald sie bereit sind. Ring wechseln: Ringsymbol am goldenen Knopf antippen oder darüber wischen."), 7.0)
 
 
 ## Laufrichtung für EgoModus._gehen: x rechts, y vorwärts.
@@ -158,8 +212,20 @@ func _menue_zu(p: Vector2) -> bool:
 func _druck(f: int, p: Vector2) -> bool:
 	if not _gehoert_mir(p):
 		return false
-	if ego._countdown >= 0.0 and Rect2(490, 98, 300, 50).has_point(p):
+	if ego._countdown >= 0.0 and Rect2((1280.0 + _d().x) / 2.0 - 150.0, 98, 300, 50).has_point(p):
 		spiel.starte_welle()   # Countdown antippen: Welle jetzt
+		return true
+	if _leiste_offen():
+		var i := _leiste_eintrag_bei(p)
+		_leiste_bis = -1
+		if i >= 0:
+			_leiste_bis = Time.get_ticks_msec() + LEISTE_MS
+			var fr := ego.brakk.fortschritt
+			if i != fr.gewaehlt:
+				ego.ringwerk._ring_waehlen(i - fr.gewaehlt)   # Ring aus der Leiste
+			return true
+	if _ringsymbol_bei(p):
+		leiste_auf()
 		return true
 	var id := _knopf_bei(p)
 	if id != "":
@@ -168,10 +234,13 @@ func _druck(f: int, p: Vector2) -> bool:
 			if not bau_offen:
 				spiel.werkzeug = Karte.FREI
 			return true
-		if id == "sprung":
+		if id == "sprung" and _knapp():
 			ego._leertaste()   # sofort beim Antippen
 			return true
-		_knopf[f] = {"id": id, "start": p, "pos": p, "gezogen": false}
+		var taste := _kit_taste(id)
+		_knopf[f] = {"id": id, "start": p, "pos": p, "gezogen": false, "taste": taste}
+		if taste != "":
+			ego._aktion(taste, true)   # wie die Taste der Belegung; Loslassen in _los
 		if id == "lanze":
 			ego._lanze_taste(true)
 		return true
@@ -210,7 +279,7 @@ func _ziehen(f: int, p: Vector2, rel: Vector2) -> bool:
 		k["pos"] = p
 		if not bool(k["gezogen"]) and p.distance_to(k["start"]) > ZIEH_AB:
 			k["gezogen"] = true
-			if str(k["id"]) == "saeule" and not (ego.kit is EgoPaul):
+			if str(k["id"]) == "saeule":
 				ego.saeule._saeule_x()   # Marke folgt dem Fadenkreuz
 		if bool(k["gezogen"]):
 			_drehe(rel, BLICK_FEIN)
@@ -239,12 +308,27 @@ func _los(f: int, p: Vector2) -> bool:
 		else:
 			ego._lanze_taste(false)
 		return true
-	if id == "aktion" and _knapp() and not abbruch:
+	var taste := str(k.get("taste", ""))
+	if id == "aktion" and not abbruch:
 		var d: Vector2 = p - (k["start"] as Vector2)
 		var fr := ego.brakk.fortschritt
 		if absf(d.x) > WISCH and absf(d.y) < absf(d.x) * 0.6 and fr != null and not fr.ringe.is_empty():
+			if taste != "":
+				_kit_abbrechen(taste)
+				ego._aktion(taste, false)
 			ego.ringwerk._ring_waehlen(1 if d.x > 0.0 else -1)   # über den Kontextknopf gewischt: Ring wechseln
+			_wisch_gesehen()
 			return true
+	if taste != "":
+		if abbruch:
+			_kit_abbrechen(taste)
+			Ton.spiele(spiel, "ui-klick-neu", -4.0, 0.0, "ui-klick")
+		ego._aktion(taste, false)
+		return true
+	if id == "waffe":
+		if _knopf_bei(p) == id or bool(k["gezogen"]):
+			_waffe_wechseln()
+		return true
 	if bool(k["gezogen"]):
 		if abbruch:
 			if id == "saeule":
@@ -280,6 +364,160 @@ func _knapp() -> bool:
 	return ego.kit == null
 
 
+## Knöpfe des Helden: Brakk KNOEPFE, sonst KIT_KNOEPFE.
+func _liste() -> Array:
+	return KNOEPFE if _knapp() else KIT_KNOEPFE.get(ego.anfuehrer(), [])
+
+
+func _kit_eintrag(id: String) -> Array:
+	for k: Array in _liste():
+		if str(k[0]) == id:
+			return k
+	return []
+
+
+## Taste der Belegung, die der Knopf drückt ("" = eigene Behandlung). Der Kontextknopf drückt sie nur ohne Lage.
+func _kit_taste(id: String) -> String:
+	if _knapp():
+		return ""
+	if id == "aktion":
+		return str(KONTEXT_TASTE.get(ego.anfuehrer(), "")) if _aktion_text() == "" else ""
+	var e := _kit_eintrag(id)
+	return str(e[3]) if e.size() > 3 else ""
+
+
+## Aktion hinter einer Taste der Belegung (z. B. "rechts" -> "hand_rechts").
+func _kit_was(taste: String) -> String:
+	return str((Werte.ANFUEHRER_EGO[ego.anfuehrer()]["tasten"] as Dictionary).get(taste, ""))
+
+
+## Ist gerade ein Finger auf einem Knopf mit dieser Taste? (EgoModus.taste_gehalten – z. B. Schweben)
+func gehalten(taste: String) -> bool:
+	for f: int in _knopf:
+		if str(_knopf[f].get("taste", "")) == taste:
+			return true
+	return false
+
+
+## Zustand einer Aktion: [Abklingen 0..1 (0 = bereit), frei (Stufe), läuft gerade].
+func _kit_info(was: String) -> Array:
+	var f := ego.brakk.fortschritt
+	var offen := f == null or f.frei(was)
+	match was:
+		"treppe":
+			return [float(_zustand("treppe")[0]), offen, ego._klettern >= 0.0]
+		"tumble":
+			return [ego._tumble_rest / EgoModus.TUMBLE_ABKLING, offen, ego._tumble >= 0.0]
+		"sprung":
+			return [0.0, true, false]
+		"schweben":
+			var akku := float((ego.kit as EgoSonde).akku) / float(Werte.SONDE7["schweben"]["akku"])
+			return [1.0 - akku if akku < 0.98 else 0.0, true, gehalten("leertaste")]
+	var i := ego.kit.leiste_info(was)
+	return [clampf(float(i[0]), 0.0, 1.0), offen, bool(i[2])]
+
+
+func _kit_sichtbar(id: String) -> bool:
+	var f := ego.brakk.fortschritt
+	match id:
+		"weg":
+			return spiel.werkzeug != Karte.FREI or ego.ringwerk._feld_zielt or _paul_zielt()
+		"bauliste":
+			return not spiel._hud.schadensliste.visible and (spiel.phase == 0 or spiel.werkzeug != Karte.FREI or bau_offen)
+		"feld":
+			return f != null and not f.ringe.is_empty() and spiel.phase == 0
+		"waffe":
+			var so := ego.kit as EgoSonde
+			if so == null or so.waffe == "luftschlag" or f == null or not (f.frei("schrot") or f.frei("schildpistole")):
+				return false
+			return so._wechsel_rest <= 0.0 or _gedrueckt(id)
+	var e := _kit_eintrag(id)
+	if e.is_empty():
+		return false
+	var art := str(e[4])
+	if art == "fest":
+		return true
+	var was := _kit_was(str(e[3]))
+	if f != null and not f.frei(was):
+		return false
+	if art == "elem":
+		return true
+	if _gedrueckt(id):
+		return true
+	if was == "treppe" and not ego.brakk.oben and ego.lichtwerk._treppe_ziel().is_empty():
+		return false   # Treppe nur, wenn ein Wall in Reichweite im Blick ist
+	var z := _kit_info(was)
+	return bool(z[2]) or float(z[0]) <= 0.0
+
+
+func _gedrueckt(id: String) -> bool:
+	for f: int in _knopf:
+		if str(_knopf[f]["id"]) == id:
+			return true
+	return false
+
+
+## Auf „✕“ gezogen: Teleport bzw. Dash fallen lassen, bevor das Loslassen sie auslöst.
+func _kit_abbrechen(taste: String) -> void:
+	match _kit_was(taste):
+		"teleport":
+			(ego.kit as EgoSonde)._tele_vorschau = false
+		"dash":
+			(ego.kit as EgoPaul)._dash_laden = -1.0
+
+
+func _mit_abbruch() -> bool:
+	if _knapp():
+		return true
+	for f: int in _knopf:
+		if bool(_knopf[f]["gezogen"]) and str(_knopf[f].get("taste", "")) in ABBRUCH_TASTEN.get(ego.anfuehrer(), []):
+			return true
+	return false
+
+
+## Sonde 7: Waffe reihum – MP, Schrotflinte, Schild und Pistole (nur freie), dieselbe Taste steckt sie zurück.
+func _waffe_wechseln() -> void:
+	var so := ego.kit as EgoSonde
+	var f := ego.brakk.fortschritt
+	if so == null or f == null:
+		return
+	var reihe: Array[String] = []
+	for w: String in ["schrot", "schildpistole"]:
+		if f.frei(w):
+			reihe.append(w)
+	var jetzt := reihe.find(so.waffe)
+	var taste := ""
+	if jetzt < 0:
+		taste = "V" if reihe[0] == "schrot" else "X"
+	elif jetzt + 1 < reihe.size():
+		taste = "X"   # von der Schrotflinte weiter zu Schild und Pistole
+	else:
+		taste = "V" if so.waffe == "schrot" else "X"   # zurück zur MP
+	ego._aktion(taste, true)
+	ego._aktion(taste, false)
+
+
+## Welche Waffe der Knopf als Nächstes ruft (Symbol).
+func _waffe_naechste() -> String:
+	var so := ego.kit as EgoSonde
+	var f := ego.brakk.fortschritt
+	if so.waffe == "" and f.frei("schrot"):
+		return "schrot"
+	if (so.waffe == "" or so.waffe == "schrot") and f.frei("schildpistole"):
+		return "schildpistole"
+	return "hand_links"
+
+
+## Sonde 7 und Paul schießen am Handy selbst, sobald das Fadenkreuz auf einem Gegner liegt (wie Brakk); der Irrtürmer
+## über EgoModus._feuer. Pauls Münzknopf wirft zusätzlich von Hand, im Zielmodus nicht.
+func _auto_feuer(an: bool) -> void:
+	if ego.kit is EgoSonde:
+		(ego.kit as EgoSonde)._links = an
+	elif ego.kit is EgoPaul:
+		var pa := ego.kit as EgoPaul
+		pa._links = (an or gehalten("links")) and not pa.zielt
+
+
 func _knapp_sichtbar(id: String) -> bool:
 	match id:
 		"treppe", "ring":
@@ -301,6 +539,8 @@ func _knapp_treppe() -> bool:
 
 
 func _sichtbar(id: String) -> bool:
+	if not _knapp():
+		return _kit_sichtbar(id)
 	if _knapp() and not _knapp_sichtbar(id):
 		return false
 	if _knapp() and id == "aktion":
@@ -321,7 +561,7 @@ func _sichtbar(id: String) -> bool:
 
 
 func _knopf_bei(p: Vector2) -> String:
-	for k: Array in KNOEPFE:
+	for k: Array in _liste():
 		var id: String = k[0]
 		if _sichtbar(id) and p.distance_to(_an(k[1])) <= float(k[2]) + 8.0:
 			return id
@@ -341,6 +581,8 @@ func _aktion_text() -> String:
 		var taste := (spiel.tutorial as BrakkTutorial)._ue.f_text()   # Übungshalle: Pulttaste im Blick
 		if taste != "":
 			return taste
+	if ego.kit is EgoPaul and (ego.kit as EgoPaul).gacha.vor_terminal():
+		return tr("Automat")   # Pauls Gacha-Automat (öffnet über das Terminal)
 	if ego.ringwerk._am_terminal():
 		return tr("Ringe")
 	return ""
@@ -406,10 +648,7 @@ func _tippen(id: String) -> void:
 		"anker":
 			ego.lichtwerk._anker_start()
 		"saeule":
-			if ego.kit is EgoPaul:
-				(ego.kit as EgoPaul).r_taste()   # Paul: [R] öffnet den Zielmodus
-			else:
-				_saeule_tippen()
+			_saeule_tippen()
 
 
 ## Nach dem Ziehen losgelassen: dort auslösen, wohin jetzt das Fadenkreuz zeigt.
@@ -427,9 +666,7 @@ func _ausloesen(id: String) -> void:
 		"anker":
 			ego.lichtwerk._anker_start()
 		"saeule":
-			if ego.kit is EgoPaul:
-				_tippen(id)
-			elif ego.saeule._saeule_zielt:
+			if ego.saeule._saeule_zielt:
 				ego.saeule._saeule_bestaetigen()
 		_:
 			_tippen(id)
@@ -494,8 +731,17 @@ func _process(delta: float) -> void:
 		_blick_finger = -1
 		if not _knopf.is_empty() and ego.saeule._saeule_zielt:
 			ego.saeule._saeule_abbrechen()
+		for f: int in _knopf:
+			if str(_knopf[f].get("taste", "")) != "":
+				ego._aktion(str(_knopf[f]["taste"]), false)   # gehaltene Taste loslassen
 		_knopf.clear()
+		_auto_feuer(false)
+		_leiste_bis = -1
 		return
+	_auto_feuer(ego._feuer)
+	if _leiste_bis >= 0 and Time.get_ticks_msec() > _leiste_bis:
+		_leiste_bis = -1
+	_wisch_lehre(delta)
 	if spiel.phase != 0 and spiel.werkzeug == Karte.FREI:
 		bau_offen = false
 
@@ -515,10 +761,16 @@ func male(ci: Control) -> void:
 	Stil.ebene = t
 	ci.draw_set_transform_matrix(t)
 	_male_stick(ci)
-	for k: Array in KNOEPFE:
+	for k: Array in _liste():
 		if _sichtbar(str(k[0])):
-			_male_knopf(ci, k)
-	if zid != "":
+			if _knapp():
+				_male_knopf(ci, k)
+			else:
+				_male_kit_knopf(ci, k)
+	_male_ringsymbol(ci)
+	_male_leiste(ci)
+	_male_wisch(ci)
+	if zid != "" and _mit_abbruch():
 		var nah := false
 		for f: int in _knopf:
 			nah = nah or (_knopf[f]["pos"] as Vector2).distance_to(_an(ABBRUCH)) <= ABBRUCH_R
@@ -531,6 +783,26 @@ func male(ci: Control) -> void:
 		_text(ci, Vector2(640, 214), tr("Ziehen zum Zielen · loslassen: auslösen"), 20, Color.WHITE)
 	Stil.ebene = Transform2D.IDENTITY
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Handy: Leben als schmale Leiste oben unter der Rundenanzeige, Stufe klein davor, Erfahrung als Strich darunter.
+## Kein Schadensfeld, keine Schadenszeile (BrakkAnzeige._male_leisten). Gezeichnet in der sicheren Fläche.
+func male_leben(g: Vector2) -> void:
+	var f := ego.brakk.fortschritt
+	if f == null:
+		return
+	var ci := ego._bild
+	var br := 300.0
+	var lb := Rect2(roundf((g.x - br) / 2.0), 98.0 if ego._countdown < 0.0 else 160.0, br, 10.0)   # unter dem Countdown
+	var anteil := clampf(ego.brakk.leben / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0)
+	ci.draw_rect(lb.grow(2.0), Color(0.04, 0.05, 0.08, 0.8))
+	if ego._leben_spur > ego.brakk.leben:
+		ci.draw_rect(Rect2(lb.position, Vector2(br * clampf(ego._leben_spur / maxf(1.0, ego.brakk.max_leben), 0.0, 1.0), lb.size.y)), Color(1.0, 0.9, 0.75, 0.85))
+	ci.draw_rect(Rect2(lb.position, Vector2(br * anteil, lb.size.y)), Color("8fe39a") if anteil > 0.35 else ROT)
+	ci.draw_rect(lb.grow(2.0), Color(1.0, 0.35, 0.35, ego._treffer_rot) if ego._treffer_rot > 0.05 else Color(1, 1, 1, 0.25), false, 1.0)
+	ci.draw_rect(Rect2(lb.position + Vector2(0, 13.0), Vector2(br * f.anteil(), 3.0)), Stil.GOLD)
+	_text(ci, Vector2(lb.position.x - 30.0, lb.get_center().y + 2.0), tr("St.%d", "erfahrung") % f.stufe, 16, Stil.GOLD)
+	ego._aufstieg_banner(g)
 
 
 ## Bauen am Handy deutlicher – unter dem Fadenkreuz steht, was der Knopf „Bauen“ jetzt tut: grün „Erdwall
@@ -719,12 +991,11 @@ func _male_knopf(ci: Control, k: Array) -> void:
 		ego._male_ring(ci, m, 17.0, f.ringe[clampi(f.gewaehlt, 0, f.ringe.size() - 1)])
 	if _knapp():
 		if id == "aktion":
-			_text(ci, m, _aktion_text() if not _knapp_treppe() else _treppe_text(), 20, Color.WHITE)
-			var fr := ego.brakk.fortschritt
-			if fr != null and not fr.ringe.is_empty():   # gewählter Ring klein am Rand: wischen wechselt ihn
-				ego._male_ring(ci, m + Vector2(r * 0.72, -r * 0.72), 11.0, fr.ringe[clampi(fr.gewaehlt, 0, fr.ringe.size() - 1)])
-		elif id == "sprung":
-			_text(ci, m, tr("Sprung", "touch"), 18, Color.WHITE)
+			_text(ci, m, _aktion_text() if not _knapp_treppe() else _treppe_text(), 20, Color.WHITE)   # gewählter Ring: _male_ringsymbol
+		elif id == "sprung" or id == "feld" or id == "bauliste":
+			_text(ci, m, tr(str(k[4]), "touch"), 18, Color.WHITE)
+		elif id == "weg":
+			_text(ci, m, tr("Abbruch") if ego.ringwerk._feld_zielt else tr("Weglegen", "touch"), 16, Color.WHITE)
 		return   # keine Sekunden, keine Beschriftung unter den Knöpfen
 	if offen and rest > 0.0 and _sek_rest(id) > 0.0:
 		_text(ci, m + Vector2(0, r * 0.5), "%d" % ceili(_sek_rest(id)), 20, Color.WHITE)
@@ -739,6 +1010,209 @@ func _male_knopf(ci: Control, k: Array) -> void:
 		_text(ci, m + Vector2(0, r + 14.0), tr("ab St.%d", "erfahrung") % int(BrakkFortschritt.AB[id]), 16, Color(0.75, 0.78, 0.84))
 	else:
 		_text(ci, m + Vector2(0, r + 14.0), (tr("Ziehen") if id == "anker" and ego.lichtwerk._haken >= 0.0 else tr(str(k[4]), "touch")) if not (id == "treppe" and ego.brakk.oben) else (tr("Brücke") if not ego.lichtwerk._bruecke_ziel().is_empty() else tr("Hinunter")), 16, Color.WHITE)
+
+
+## Knopf eines Helden mit Kit (Variante B): wie Brakks Knöpfe, aber mit dem Symbol der Aktion aus seiner Leiste,
+## Abklingen nur als Bogen. Pauls Zauberknopf zeigt die eingelegten Elemente als Punkte.
+func _male_kit_knopf(ci: Control, k: Array) -> void:
+	var id: String = k[0]
+	var m: Vector2 = _an(k[1])
+	var r: float = k[2]
+	var taste := _kit_taste(id) if id == "aktion" else (str(k[3]) if k.size() > 3 else "")
+	var was := _kit_was(taste) if taste != "" else ""
+	if id == "aktion" and taste == "":
+		_male_knopf(ci, ["aktion", k[1], r, "", ""])   # Lage (Bauen, Truppe, Ringe, Setzen): goldener Knopf mit Wort
+		return
+	if id in ["weg", "feld", "bauliste"]:
+		_male_knopf(ci, [id, k[1], r, "", tr(str({"weg": "Weglegen", "feld": "Feld", "bauliste": "Bauen"}[id]), "touch")])
+		return
+	var z := [0.0, true, false]
+	if id == "waffe":
+		was = _waffe_naechste()
+		z = [float((ego.kit as EgoSonde)._wechsel_rest), true, false]
+	elif was != "":
+		z = _kit_info(was)
+	var rest := clampf(float(z[0]), 0.0, 1.0)
+	var offen := bool(z[1])
+	var laeuft := bool(z[2])
+	var bereit := offen and rest <= 0.0
+	var gedrueckt := _gedrueckt(id)
+	var farbe := LICHT if bereit else (Color(0.78, 0.82, 0.88) if offen else Color(0.52, 0.55, 0.6))
+	if id == "aktion":
+		farbe = Stil.GOLD
+	elif str(k[4]) == "elem":
+		farbe = PaulZauber.FARBE[taste]
+	elif laeuft:
+		farbe = ego.kit.leiste_farbe()
+	if gedrueckt:
+		m += Vector2(0, 2)
+	ci.draw_circle(m + Vector2(0, 4), r, Color(0, 0, 0, 0.45))
+	ci.draw_circle(m, r, Color(0.03, 0.04, 0.07, 0.86 if gedrueckt else 0.78))
+	if bereit or laeuft:
+		ci.draw_circle(m, r * 0.86, Color(farbe, 0.16 if not (gedrueckt or laeuft) else 0.3))
+	if bereit and str(k[4]) == "bereit":
+		var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
+		ci.draw_arc(m, r + 4.0, 0.0, TAU, 56, Color(farbe, 0.22 + 0.18 * puls), 6.0)   # erscheint: jetzt einsetzen
+	if offen and rest > 0.0:
+		ci.draw_arc(m, r - 6.0, -PI / 2.0, -PI / 2.0 + TAU * rest, 48, Color(0, 0, 0, 0.7), 10.0)
+	ci.draw_arc(m, r, 0.0, TAU, 56, Color(farbe, 1.0 if offen else 0.7), 6.0 if gedrueckt else 4.0)
+	_male_kit_symbol(ci, id, was, m, r, farbe.lightened(0.2) if bereit else farbe)
+	if id == "haupt" and ego.kit is EgoPaul:
+		var slots: Array[String] = (ego.kit as EgoPaul).zauber.slots
+		for i in slots.size():   # eingelegte Elemente als Punkte unten im Knopf
+			var p := m + Vector2((i - (slots.size() - 1) / 2.0) * 18.0, r * 0.62)
+			ci.draw_circle(p, 7.0, Color(0, 0, 0, 0.8))
+			ci.draw_circle(p, 5.0, PaulZauber.FARBE[slots[i]])
+
+
+func _male_kit_symbol(ci: Control, id: String, was: String, m: Vector2, r: float, farbe: Color) -> void:
+	var k := 2.0 if r >= 55.0 else 1.5
+	var ton := Color.WHITE.lerp(farbe, 0.35)
+	if id == "aktion" and was == "treppe":
+		_text(ci, m, _treppe_text(), 18, Color.WHITE)   # Paul: Treppe/Brücke/Hinunter als Wort wie bei Brakk
+		return
+	if ego.kit is EgoPaul:
+		var art := (ego.kit as EgoPaul).leiste_symbol(was)
+		if was == "sprung":
+			art = ""
+		if art != "" and PaulSymbole.zeichne(ci, art, m, k, ton):
+			return
+	if HeldSymbole.zeichne(ci, was, m, k, ton):
+		return
+	if HeldSymbole.glyphe(ci, was, m, 4.0 if r >= 55.0 else 3.0, farbe):
+		return
+	if was == "sprung" or was == "schweben":
+		_text(ci, m, tr("Sprung", "touch"), 18, Color.WHITE)
+		return
+	ego.anzeige._glyphe(was, m, 5.0, farbe)
+
+
+# ------------------------------------------------------------------ Ringleiste und Wisch-Lehre
+
+const LEISTE_MS := 2000                # so lange bleibt die Ringleiste offen (nach dem letzten Tipp)
+const LEISTE_R := 40.0
+const LEISTE_ABSTAND := 92.0
+const WISCH_HINWEIS := "touch_ring_wisch"
+
+
+func _ringe_da() -> bool:
+	var f := ego.brakk.fortschritt
+	return f != null and not f.ringe.is_empty() and _sichtbar("aktion")
+
+
+## Kleines Ringsymbol oben rechts am Kontextknopf: antippen öffnet die Ringleiste.
+func _ringsymbol_mitte() -> Vector2:
+	var k := _kit_eintrag("aktion")
+	return _an(k[1]) + Vector2(1, -1) * float(k[2]) * 0.8
+
+
+func _ringsymbol_bei(p: Vector2) -> bool:
+	return _ringe_da() and p.distance_to(_ringsymbol_mitte()) <= 26.0
+
+
+func leiste_auf() -> void:
+	if _ringe_da():
+		_leiste_bis = Time.get_ticks_msec() + LEISTE_MS
+		_wisch_gesehen()
+
+
+func _leiste_offen() -> bool:
+	return _leiste_bis >= 0 and _ringe_da()
+
+
+## Mitten der Ringe in der Leiste über dem Kontextknopf (eine Zeile, ab sechs Ringen zwei).
+func _leiste_mitten() -> Array:
+	var f := ego.brakk.fortschritt
+	var n := f.ringe.size()
+	var je := n if n <= 5 else ceili(n / 2.0)
+	var unten := _ringsymbol_mitte() + Vector2(0, -LEISTE_R - 34.0)
+	var liste: Array = []
+	for i in n:
+		var zeile := i / je
+		var spalte := i % je
+		var in_zeile := je if zeile == 0 else n - je
+		var x := unten.x + (spalte - (in_zeile - 1) / 2.0) * LEISTE_ABSTAND
+		liste.append(Vector2(x, unten.y - zeile * LEISTE_ABSTAND))
+	var rechts := 1280.0 + _d().x - 21.0 - LEISTE_R   # 12 Bildpunkte Abstand zum Rand
+	var ueber := 0.0
+	for m: Vector2 in liste:
+		ueber = maxf(ueber, m.x - rechts)
+	for i in liste.size():
+		liste[i] = (liste[i] as Vector2) - Vector2(ueber, 0)
+	return liste
+
+
+func _leiste_eintrag_bei(p: Vector2) -> int:
+	var mitten := _leiste_mitten()
+	for i in mitten.size():
+		if p.distance_to(mitten[i]) <= LEISTE_R + 6.0:
+			return i
+	return -1
+
+
+func _male_ringsymbol(ci: Control) -> void:
+	if not _ringe_da():
+		return
+	var f := ego.brakk.fortschritt
+	var m := _ringsymbol_mitte()
+	ci.draw_circle(m, 17.0, Color(0.03, 0.04, 0.07, 0.9))
+	ci.draw_arc(m, 17.0, 0.0, TAU, 32, Color(Stil.GOLD, 0.9), 2.0)
+	ego._male_ring(ci, m, 12.0, f.ringe[clampi(f.gewaehlt, 0, f.ringe.size() - 1)])
+
+
+func _male_leiste(ci: Control) -> void:
+	if not _leiste_offen():
+		return
+	var f := ego.brakk.fortschritt
+	var mitten := _leiste_mitten()
+	var box := Rect2(mitten[0], Vector2.ZERO)
+	for m: Vector2 in mitten:
+		box = box.expand(m)
+	box = box.grow(LEISTE_R + 10.0)
+	ci.draw_rect(box, Color(0.03, 0.04, 0.07, 0.82))
+	ci.draw_rect(box, Color(Stil.GOLD, 0.8), false, 2.0)
+	for i in mitten.size():
+		var m: Vector2 = mitten[i]
+		var an := i == f.gewaehlt
+		var farbe := ego._ring_farbe(f.ringe[i])
+		ci.draw_circle(m, LEISTE_R, Color(farbe, 0.28 if an else 0.1))
+		ci.draw_arc(m, LEISTE_R, 0.0, TAU, 48, Color(farbe, 1.0 if an else 0.55), 5.0 if an else 3.0)
+		ego._male_ring(ci, m, 24.0, f.ringe[i])
+	var name := tr(str(BrakkFortschritt.RINGE.get(f.ringe[f.gewaehlt], {}).get("name", "")))
+	_text(ci, Vector2(box.get_center().x, box.position.y - 16.0), name, 18, ego._ring_farbe(f.ringe[f.gewaehlt]))
+
+
+## Erstes Mal mit Ringen: ein Finger wischt über den Kontextknopf (einmal je Profil).
+func _wisch_lehre(delta: float) -> void:
+	if _wisch_t >= 0.0:
+		_wisch_t += delta
+		if _wisch_t > 3.2:
+			_wisch_gesehen()
+		return
+	if _ringe_da() and not bool(Profil.einstellung(WISCH_HINWEIS, false)):
+		_wisch_t = 0.0
+
+
+func _wisch_gesehen() -> void:
+	_wisch_t = -1.0
+	if not bool(Profil.einstellung(WISCH_HINWEIS, false)):
+		Profil.setze_einstellung(WISCH_HINWEIS, true)
+
+
+func _male_wisch(ci: Control) -> void:
+	if _wisch_t < 0.0:
+		return
+	var k := _kit_eintrag("aktion")
+	var m := _an(k[1])
+	var t := fmod(_wisch_t, 1.6) / 1.2   # zweimal hin und her
+	var a := clampf(minf(t * 5.0, (1.0 - t) * 5.0), 0.0, 1.0) if t <= 1.0 else 0.0
+	var x := lerpf(-70.0, 70.0, ease(clampf(t, 0.0, 1.0), -2.0))
+	for i in 5:   # Spur
+		var sp := m + Vector2(x - i * 14.0, 0)
+		ci.draw_circle(sp, 14.0 - i * 2.0, Color(1, 1, 1, 0.16 * a * (1.0 - i / 5.0)))
+	ci.draw_circle(m + Vector2(x, 0), 18.0, Color(1, 1, 1, 0.55 * a))
+	ci.draw_arc(m + Vector2(x, 0), 18.0, 0.0, TAU, 32, Color(1, 1, 1, 0.9 * a), 3.0)
+	_text(ci, m + Vector2(0, -float(k[2]) - 64.0), tr("Wischen oder Ringsymbol: Ring wechseln"), 18, Color(Stil.GOLD, maxf(a, 0.6)))
 
 
 ## Text mit dunklem Schatten – auf hellem Gras und Himmel lesbar.
