@@ -1,12 +1,15 @@
 extends Control
-## Emblem des Helden fest im HUD (Normalmodus): Porträt mit Stufe, Leben, EXP, Q/E/R und Aura mit Abklingzeit oder Schloss.
+## Emblem des Helden fest im HUD (Normalmodus): Porträt im Monitorrahmen, Stufenschild, Leben, EXP, Q/E/R und Aura.
+## Warten Helden-Karten, leuchtet oben ein Schild „n Karten frei“; ein Klick darauf öffnet die Wahl.
 ## Klick aufs Porträt = auswählen und Heldenmenü, auf eine Fähigkeit = auslösen (wie die Taste; R bei Paul halten).
 ## Liegt unten links, bei Paul rechts über Start und Tempo, weil links unten seine Stempelkarte liegt. Maße in UI-Pixeln.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HeldStil := preload("res://scripts/ui/held_stil.gd")
-const GROESSE := Vector2(144, 48)
-const PORTRAET := Rect2(4, 4, 40, 40)
+const GROESSE := Vector2(150, 62)        # schmal genug für den Platz links neben der Bauleiste bei 16:9
+const PLATTE := Rect2(0, 11, 150, 51)
+const PORTRAET := Rect2(2, 1, 54, 54)
+const KARTEN := Rect2(58, 0, 88, 13)
 const PLAETZE := ["q", "e", "r", "aura"]
 
 var hud: CanvasLayer
@@ -14,7 +17,7 @@ var spiel: Node
 var _stand: Array = []
 var _auf_seit := -100.0         # letzter Aufstieg: Stufenzahl leuchtet kurz
 var _gehalten := ""
-var _unter := ""                # Feld unter der Maus ("p" = Porträt)
+var _unter := ""                # Feld unter der Maus ("p" = Porträt, "karten" = Schild der offenen Karten)
 var _von: HeldStufen = null
 
 
@@ -32,12 +35,14 @@ func _held() -> Kommandant:
 
 
 func _feld(i: int) -> Rect2:
-	return Rect2(50.0 + i * 23.0, 24.0, 21.0, 21.0)
+	return Rect2(57.0 + i * 22.5, 28.0, 23.0, 32.0)
 
 
 func _bei(p: Vector2) -> String:
+	if KARTEN.has_point(p) and _held() != null and _held().stufen.wahl_offen():
+		return "karten"
 	for i in PLAETZE.size():
-		if _feld(i).grow(1.0).has_point(p):
+		if _feld(i).has_point(p):
 			return PLAETZE[i]
 	return "p"
 
@@ -53,10 +58,13 @@ func _gui_input(e: InputEvent) -> void:
 		_loslassen()
 		return
 	var p := _bei(e.position)
-	if p in ["p", "aura"]:
+	if p in ["p", "aura", "karten"]:
 		if not st.gewaehlt():
 			st.waehle()
-		st.oeffne_menue()
+		if p == "karten":
+			hud.held_menue.zeige_karten()
+		else:
+			st.oeffne_menue()
 	elif st.aktiv():
 		_gehalten = p
 		st.druecke(p)
@@ -78,12 +86,16 @@ func aktualisiere(breite: float, hoehe: float, ueber_start: float) -> void:
 	if _von != k.stufen:
 		_von = k.stufen
 		k.stufen.aufgestiegen.connect(func(_s: int) -> void: _auf_seit = hud._jetzt())
-	position = Vector2(6.0, hoehe - GROESSE.y - 6.0) if k.stufen.held != "paul" else Vector2(breite - GROESSE.x - 6.0, ueber_start - GROESSE.y - 8.0)
+	position = Vector2(3.0, hoehe - GROESSE.y - 4.0) if k.stufen.held != "paul" else Vector2(breite - GROESSE.x - 6.0, ueber_start - GROESSE.y - 8.0)
+	var bau: Control = hud._konsole   # reicht die Bauleiste bis hierher (schmales Fenster, Handy), weicht das Emblem nach oben aus
+	if bau.visible and get_rect().intersects(bau.get_rect()):
+		position.y = minf(bau.position.y, hud._klapp.position.y) - GROESSE.y - 3.0
 	spiel.held_steuerung.emblem_drueber = get_global_rect().has_point(get_global_mouse_position()) and not _unter in ["q", "e", "r"]
 	var s: HeldSteuerung = spiel.held_steuerung
 	var frisch: bool = hud._jetzt() - _auf_seit < 1.4
 	var stand: Array = [k.stufen.stufe, roundi(k.stufen.exp), ceili(k.leben), k.max_leben, k.gefallen, s.gewaehlt(), s.zielt, _unter,
-		roundi(s.halte_anteil() * 40.0), roundi(hud._jetzt() * 12.0) if frisch else 0, k.stufen.wahl_offen()]
+		roundi(s.halte_anteil() * 40.0), roundi(hud._jetzt() * 12.0) if frisch else 0, k.stufen.karten_offen(),
+		roundi(hud._jetzt() * 4.0) if k.stufen.wahl_offen() else 0]
 	for p: String in ["q", "e", "r"]:
 		stand.append(roundi(k.kit.ladung(p) * 40.0))
 		stand.append(k.kit.gesperrt(p))
@@ -99,57 +111,64 @@ func _draw() -> void:
 	var id := k.stufen.held
 	var farbe := HeldStil.akzent(id)
 	var grau := k.gefallen
-	HeldStil.tafel(self, id, Rect2(Vector2.ZERO, size), 0.0, false)
-	# Porträt, Auswahlrahmen, Stufe
+	HeldStil.platte(self, PLATTE, farbe)
+	# Porträt, Auswahlrahmen, Stufenschild
 	var gewaehlt: bool = spiel.held_steuerung.gewaehlt()
-	draw_rect(PORTRAET.grow(1.0), farbe if gewaehlt or _unter == "p" else farbe.darkened(0.4))
-	draw_rect(PORTRAET, Color("15121f"))
-	draw_texture_rect(HeldStil.portraet(id), PORTRAET, false, Color(0.4, 0.4, 0.45) if grau else Color.WHITE)
+	if gewaehlt or _unter == "p":
+		draw_rect(PORTRAET.grow(1.0), farbe if gewaehlt else Color(farbe, 0.5))
+	HeldStil.monitor(self, id, PORTRAET.position, Color(0.4, 0.4, 0.45) if grau else Color.WHITE)
 	var frisch := clampf(1.0 - (hud._jetzt() - _auf_seit) / 1.4, 0.0, 1.0)
-	var marke := Rect2(PORTRAET.position + Vector2(-1, 28), Vector2(15 if k.stufen.stufe < 10 else 17, 13))
-	draw_rect(marke.grow(1.0 + roundf(frisch * 3.0)), Color(Stil.GOLD, 1.0 if frisch > 0.0 else 0.8))
-	draw_rect(marke, Color("1a1226") if frisch <= 0.0 else Color("1a1226").lerp(Stil.GOLD, frisch))
-	Stil.schreibe_mittig(self, marke.get_center(), str(k.stufen.stufe), Stil.GROSS, Color.WHITE if frisch < 0.5 else Color("1a1226"))
-	if k.stufen.wahl_offen():   # Meisterkarten warten
-		draw_rect(Rect2(PORTRAET.end.x - 9.0, PORTRAET.position.y, 9, 11), Stil.GOLD)
-		Stil.schreibe_mittig(self, Vector2(PORTRAET.end.x - 4.5, PORTRAET.position.y + 5.5), "!", Stil.NORMAL, Color("1a1226"))
+	var voll := k.stufen.stufe >= HeldStufen.hoechste()
+	var schild := Rect2(PORTRAET.get_center().x - 15.0, 48, 30, 14).grow(roundf(frisch * 2.0))
+	var kante := Stil.GOLD if voll or frisch > 0.0 else farbe.lerp(Stil.RAHMEN_HELL, 0.35)
+	HeldStil.feld(self, schild, kante, Color("1b1a28").lerp(Stil.GOLD, frisch), 4.0)
+	Stil.schreibe_mittig(self, schild.get_center(), str(k.stufen.stufe), Stil.GROSS, Color("1a1226") if frisch >= 0.5 else (Stil.GOLD if voll else Color.WHITE))
 	if grau:
-		Stil.absatz_passend(self, Vector2(50, 4), tr("Zurück zur nächsten Runde"), 90.0, 18.0, Stil.KLEIN, Stil.WARN)
+		Stil.absatz_passend(self, Vector2(59, 13), tr("Zurück zur nächsten Runde"), 86.0, 17.0, Stil.KLEIN, Stil.WARN)
 	else:
-		HeldStil.leiste(self, Rect2(50, 5, 89, 7), k.leben / maxf(1.0, k.max_leben), Color("5fd068") if k.leben > k.max_leben * 0.35 else Stil.ROT)
-		var voll := k.stufen.stufe >= HeldStufen.hoechste()
-		HeldStil.leiste(self, Rect2(50, 14, 89, 5), 1.0 if voll else k.stufen.exp / maxf(1.0, k.stufen.bedarf()), Stil.GOLD if voll else farbe)
+		HeldStil.leiste(self, Rect2(58, 15, 85, 7), k.leben / maxf(1.0, k.max_leben), Color("5fd068") if k.leben > k.max_leben * 0.35 else Stil.ROT)
+		HeldStil.leiste(self, Rect2(58, 23, 85, 5), 1.0 if voll else k.stufen.exp / maxf(1.0, k.stufen.bedarf()), Stil.GOLD if voll else farbe)
 	for i in PLAETZE.size():
-		_male_platz(k, id, PLAETZE[i], _feld(i), farbe, grau)
+		_male_platz(k, id, PLAETZE[i], _feld(i), grau)
+	var n := k.stufen.karten_offen()
+	if n > 0:   # Helden-Karten warten: das Schild atmet langsam
+		var puls := 0.5 + 0.5 * sin(hud._jetzt() * 3.0)
+		var an := _unter == "karten"
+		HeldStil.feld(self, KARTEN, Stil.GOLD.lerp(Color("a5701f"), puls * 0.6) if not an else Color.WHITE, Color("5a3f12") if an else Color("3a2a0e"), 3.5)
+		Stil.schreibe_mittig(self, KARTEN.get_center(), tr("1 Karte frei") if n == 1 else tr("%d Karten frei") % n, Stil.NORMAL, Stil.GOLD)
 
 
-func _male_platz(k: Kommandant, id: String, p: String, r: Rect2, farbe: Color, grau: bool) -> void:
+func _male_platz(k: Kommandant, id: String, p: String, r: Rect2, grau: bool) -> void:
 	var offen := k.stufen.offen(p)
 	var grund: String = k.kit.gesperrt(p) if p != "aura" else ""
-	var zielt: bool = spiel.held_steuerung.zielt == p
 	var halt: bool = spiel.held_steuerung.halte_taste == p
+	var aktiv: bool = spiel.held_steuerung.zielt == p or halt
 	var bereit := offen and grund == "" and not grau
-	draw_rect(r, (Color.WHITE if zielt or halt else (farbe if bereit else farbe.darkened(0.55))) if _unter != p else farbe.lightened(0.4))
-	draw_rect(r.grow(-1.0), Color("17131f"))
-	var m := r.get_center() + Vector2(0, 1 if p != "aura" else 0)
+	var m := r.get_center()
+	if aktiv or _unter == p:
+		draw_colored_polygon(Stil.sechseck(m, 26.0, 30.0), Color(Stil.GOLD if aktiv else HeldStil.akzent(id), 0.9 if aktiv else 0.55))
+	var taste := Vector2(r.position.x + 4.0, r.end.y - 6.0)
 	if not offen:
-		HeldStil.symbol(self, id, p, m, 1.0, Color("3b3646"))
-		HeldStil.schloss(self, r.position + Vector2(6, 7), Color("b8b2c8"))
-		Stil.schreibe(self, r.position + Vector2(11, 15.5), str(HeldStufen.frei_ab(p)), Stil.NORMAL, Color.WHITE)
+		HeldStil.symbol(self, id, p, m, HeldStil.AUS, 1.0, 22.0)
+		HeldStil.schloss(self, m + Vector2(0, -5), Color("b8c0c6"))
+		Stil.schreibe_mittig(self, m + Vector2(0, 6), str(HeldStufen.frei_ab(p)), Stil.GROSS, Color.WHITE)
 		return
-	HeldStil.symbol(self, id, p, m, 1.0, farbe if bereit or p == "aura" and not grau else Color("6a6478"))
-	if p == "aura":
-		return
-	var ladung := k.kit.ladung(p)
-	if ladung < 1.0:   # Abklingzeit: dunkler Vorhang, der nach unten abläuft, dazu die Zahl
-		draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2.0, roundf((r.size.y - 2.0) * (1.0 - ladung)))), Color(0, 0, 0, 0.72))
+	var ladung := k.kit.ladung(p) if p != "aura" else 1.0
+	if grau:
+		HeldStil.symbol(self, id, p, m, HeldStil.AUS, 1.0, 22.0)
+	elif ladung < 1.0:
+		HeldStil.symbol(self, id, p, m, Color.WHITE, ladung, 22.0)
 		var rest := _rest(k, p)
 		if rest != "":
-			Stil.schreibe_mittig(self, m, rest, Stil.GROSS if rest.length() < 3 else Stil.KLEIN, Color.WHITE)
+			for d: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+				Stil.schreibe_mittig(self, m + d, rest, Stil.GROSS if rest.length() < 3 else Stil.NORMAL, HeldStil.DUNKEL)
+			Stil.schreibe_mittig(self, m, rest, Stil.GROSS if rest.length() < 3 else Stil.NORMAL, Color.WHITE)
+	else:
+		HeldStil.symbol(self, id, p, m, Color.WHITE if bereit or p == "aura" else Color(0.62, 0.62, 0.7), 1.0, 22.0)
 	if halt:
-		draw_rect(Rect2(r.position + Vector2(1, r.size.y - 4.0), Vector2((r.size.x - 2.0) * spiel.held_steuerung.halte_anteil(), 3)), Color.WHITE)
-	draw_rect(Rect2(r.position + Vector2(-1, -1), Vector2(7, 8)), Color("17131f"))
-	Stil.schreibe_mittig(self, r.position + Vector2(2.5, 3), HeldStil.TASTE[p], Stil.KLEIN, Color.WHITE if bereit else Color("9a94a8"))
+		draw_rect(Rect2(r.position + Vector2(1, 14), Vector2(21, 5)), HeldStil.DUNKEL)
+		draw_rect(Rect2(r.position + Vector2(2, 15), Vector2(19.0 * spiel.held_steuerung.halte_anteil(), 3)), Color.WHITE)
+	HeldStil.taste(self, p, taste, Color.WHITE if bereit else Color("8a949f"))
 
 
 func _rest(k: Kommandant, p: String) -> String:
@@ -165,7 +184,10 @@ func tipp() -> Array:
 	if k == null or not visible or _unter == "" or not get_global_rect().has_point(get_global_mouse_position()):
 		return []
 	if _unter == "p":
-		return [tr(str(k.daten["name"])) + "  [C]", tr("Klick: auswählen und Heldenmenü. Zweimal [C]: Kamera zum Helden.")]
+		return [tr(str(k.daten["name"])) + "  [C]", tr("Leben %d/%d · Erfahrung %d/%d") % [ceili(k.leben), roundi(k.max_leben), int(k.stufen.exp), int(k.stufen.bedarf())] + "\n"
+			+ tr("Klick: auswählen und Heldenmenü. Zweimal [C]: Kamera zum Helden.")]
+	if _unter == "karten":
+		return [tr("Helden-Karten"), tr("Je Platz eine Karte, gilt für die ganze Partie.") + ("" if spiel.phase == 0 else "\n" + tr("Helden-Karte: Wahl in der Bauphase"))]
 	var eintrag := HeldStil.platz(k.stufen.held, _unter)
 	var titel := tr(str(eintrag[0])) + ("  [%s]" % HeldStil.TASTE[_unter] if HeldStil.TASTE[_unter] != "" else "")
 	var sperre: String = k.kit.gesperrt(_unter) if _unter != "aura" else ("" if k.stufen.offen("aura") else tr("Die Aura wird auf Stufe %d frei.") % HeldStufen.frei_ab("aura"))

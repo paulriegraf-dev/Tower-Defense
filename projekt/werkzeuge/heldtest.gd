@@ -167,6 +167,13 @@ func _kurve() -> void:
 func _steuerung() -> void:
 	var st: HeldSteuerung = s().held_steuerung
 	var karte: Karte = s().karte
+	var fuss: Vector2 = s().welt_zu_bild(k().position + Vector2(0, 22))
+	var feld: float = absf(s().welt_zu_bild(k().position + Vector2(Werte.ZELLE, 22)).x - fuss.x)
+	var daneben := fuss + Vector2(feld * 0.7, -feld * 0.45)
+	pruefe(st.ueber_held(fuss) and st.ueber_held(daneben) and not st.ueber_held(fuss + Vector2(feld * 1.5, 0)), "Klickfeld: Füße und knapp daneben treffen ihn, weiter weg nicht")
+	st.waehle()
+	pruefe(st.ueber_held(fuss + Vector2(0, -feld * 0.5)) and not st.ueber_held(daneben), "gewählt: knapp daneben ist wieder Boden")
+	s()._waehle_aus(Vector2(-9999, -9999), Karte.KEINE)
 	pruefe(not st.gewaehlt() and _taste(KEY_C) and st.gewaehlt(), "[C] wählt den Helden")
 	pruefe(s().wasd_kamera() and not s().kommandant_steuerbar(), "WASD bleibt bei der Kamera, auch wenn er gewählt ist")
 	var vorher := k().position
@@ -292,11 +299,17 @@ func _tod() -> void:
 
 func _meister(held: String, wahl: int) -> void:
 	var st := k().stufen
+	for stufe: int in [[1, 0], [2, 1], [3, 1], [4, 2], [6, 3], [8, 4], [9, 5], [10, 6]].map(func(x: Array) -> int: return x[0] * 10 + x[1]):
+		st.setze(1)
+		st.setze(stufe / 10)
+		pruefe(st.karten_offen() == stufe % 10, "%s: Stufe %d gibt %d Karten frei" % [held, stufe / 10, st.karten_offen()])
+	st.setze(5)
+	pruefe(not st.waehle("e", str(st.karten("e")[wahl]["id"])), "%s: Karte für E erst ab Stufe 6" % held)
 	st.setze(10)
 	k().stufe_anwenden()
 	await warte(2)
 	pruefe(st.wahl_offen() and s()._hud.held_menue.wahl, "%s: Meisterwahl öffnet sich in der Bauphase" % held)
-	for p: String in HeldStufen.PLAETZE:
+	for p: String in HeldStufen.KARTEN_PLAETZE:
 		var id := str(st.karten(p)[wahl]["id"])
 		pruefe(k().waehle_meister(p, id) and st.hat(id), "%s: Karte %s" % [held, id])
 	pruefe(not st.waehle("n", str(st.karten("n")[1 - wahl]["id"])), "%s: Wahl ist endgültig" % held)
@@ -304,7 +317,7 @@ func _meister(held: String, wahl: int) -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(k().stand()))
 	st.setze(1)
 	k().lade_stand(d)
-	pruefe(st.stufe == 10 and st.meister.size() == 5 and st.hat(str(st.karten("r")[wahl]["id"])), "%s: Stufe und Karten nach dem Laden" % held)
+	pruefe(st.stufe == 10 and st.meister.size() == 6 and st.hat(str(st.karten("r")[wahl]["id"])), "%s: Stufe und Karten nach dem Laden" % held)
 	# alles einmal im Kampf auslösen; Fehler meldet Godot als SCRIPT ERROR
 	var karte: Karte = s().karte
 	var z := karte.zelle_bei(k().position)
@@ -315,11 +328,14 @@ func _meister(held: String, wahl: int) -> void:
 		pz = _frei(z.x + 3)
 		bot.wunschturm(pz, "pliplop")
 		tz = _frei(pz.x + 3)
-		bot.wunschturm(tz, "kanone")
+		bot.wunschturm(tz, "pliplop")
+		bot.wunschturm(tz + Vector2i(2, 0), "pliplop")
 	else:
 		karte.setze(z + Vector2i(1, 2), Karte.WALL)
 	for i in 3:
 		_truppe(k().position + Vector2(-40 + i * 40, 50))
+	if held == "paul" and wahl == 1:
+		_gold_start()
 	_welle_an()
 	for i in 8:
 		_gegner("hund" if i % 2 == 0 else "schwarm", k().position + Vector2(90 + i * 14, -30 + i * 8), 4000.0)
@@ -352,6 +368,119 @@ func _meister(held: String, wahl: int) -> void:
 	await _laufen(220)
 	pruefe(_summe() < vor, "%s: Schaden gemacht (%.0f)" % [held, vor - _summe()])
 	_raeume()
+	await _meisterstueck(str(st.karten("finale")[wahl]["id"]))
+	_raeume()
+
+
+func _gold_start() -> void:
+	var kit: FigurPaul = k().kit
+	kit.starte_goldene_runde()
+	pruefe(kit.gold_welle == s().welle, "goldene_runde: für Runde %d gestartet" % s().welle)
+
+
+## Jedes Meisterstück: Wirkt es so, wie es auf der Karte steht?
+func _meisterstueck(id: String) -> void:
+	var aura: HeldAura = s().held_aura
+	var fern := s().karte.mitte(Vector2i(Werte.SPALTEN - 3, 2)) as Vector2
+	var ort := k().position
+	match id:
+		"doppelgaenger":
+			var kit: FigurBrakk = k().kit
+			await _laufen(5)
+			pruefe(is_instance_valid(kit.doppel), "doppelgaenger: steht neben Brakk")
+			var a := _gegner("hund", ort + Vector2(80, 0), 4000.0)
+			var b := _gegner("hund", ort + Vector2(60, 40), 4000.0)
+			kit._doppel_schuss(a)
+			pruefe(b.leben < 4000.0 and a.leben == 4000.0, "doppelgaenger: schießt auf ein eigenes Ziel (%.1f)" % (4000.0 - b.leben))
+			kit.saeulen.clear()
+			kit.e_rest = 0.0
+			kit.taste("e", ort + Vector2(110, 0))
+			pruefe(kit.saeulen.any(func(x: Dictionary) -> bool: return x["mal"] == 0.5), "doppelgaenger: eigene Lichtsäule mit halber Kraft (%d Säulen)" % kit.saeulen.size())
+			k().unverwundbar = 0.0
+			k().nimm_schaden(99999.0)
+			pruefe(kit.doppel == null, "doppelgaenger: geht mit Brakk")
+		"oberbefehl":
+			var e := _truppe(fern)
+			pruefe(aura.wirkt(fern, "brakk") and aura.truppen_tempo(e) > 1.0, "oberbefehl: Truppe am anderen Ende hat Tempo ×%.2f" % aura.truppen_tempo(e))
+			pruefe(not aura.wirkt(fern, "sonde7"), "oberbefehl: nur Brakks Aura")
+		"feuersturm":
+			var kit: FigurSonde = k().kit
+			kit.schweben_rest = 0.0
+			var langsam := kit.takt_faktor()
+			kit.schweben_rest = 1.0
+			pruefe(langsam == 1.0 and kit.takt_faktor() == 2.0, "feuersturm: doppelt so schnell im Schweben")
+			var e := _truppe(fern)
+			e.leben = 5.0
+			kit._einschlag(fern, 60.0, 10.0)
+			pruefe(e.leben > 5.0, "feuersturm: Granate heilt (%.0f)" % e.leben)
+		"schutzengel":
+			var kit: FigurSonde = k().kit
+			aura._engel = -1
+			aura._gefallene.clear()
+			var f: Vector2i = s().karte.zelle_bei(fern)
+			s().fabriken[f] = {"typ": "technogunner", "einheiten": [], "stufe": 0}
+			for i in 3:
+				var e := _truppe(fern)
+				e.fabrik_zelle = f
+				e.nimm_schaden(99999.0)
+			var n: int = s().einheiten.size()
+			kit._heilpuls()
+			pruefe(s().einheiten.size() == n + 3, "schutzengel: 3 Gefallene stehen wieder auf (%d)" % (s().einheiten.size() - n))
+			var e2: Einheit = s().einheiten[-1]
+			pruefe(e2.leben == e2.max_leben, "schutzengel: mit vollem Leben")
+			e2._schutz_rest = 0.0
+			e2.nimm_schaden(99999.0)
+			kit._heilpuls()
+			pruefe(s().einheiten.size() == n + 2, "schutzengel: nur einmal je Runde")
+			s().fabriken.erase(f)
+		"plop_armee":
+			var kit: FigurIrrtuermer = k().kit
+			await _laufen(200)   # ein rollender PliPlop kommt an
+			pruefe(kit.pliplops().size() > 0 and kit._zwillinge.size() == kit.pliplops().size(), "plop_armee: %d Zwillinge für %d PliPlops" % [kit._zwillinge.size(), kit.pliplops().size()])
+			var z: Vector2i = kit.pliplops()[0]
+			var g := _gegner("hund", s().karte.mitte(z) + Vector2(70, 0), 4000.0)
+			var zw: HeldZwilling = kit._zwillinge[z]
+			zw._abkling = 0.0
+			zw.weiter(0.01, 0.5)
+			pruefe(g.leben < 4000.0, "plop_armee: Zwilling trifft (%.1f)" % (4000.0 - g.leben))
+		"ueberlast":
+			var kit: FigurIrrtuermer = k().kit
+			await _laufen(200)
+			var tuerme: Array = []
+			for z: Vector2i in s().karte.ausbau:
+				for z2: Vector2i in s().karte.ausbau:
+					if z2 == z + Vector2i(2, 0):
+						tuerme.append(z)   # die beiden, die nebeneinander stehen
+			k().position = s().karte.mitte(tuerme[0]) + Vector2(0, 70)
+			kit.ueber.clear()
+			kit.q_rest = 0.0
+			kit.taste("q", s().karte.mitte(tuerme[0]))
+			var nah := 0
+			for z: Vector2i in s().karte.ausbau:
+				if s().karte.ausbau[z] == Karte.TURM and (z == tuerme[0] or aura.wirkt(s().karte.mitte(z))):
+					nah += 1
+			pruefe(nah > 1 and kit.ueber.size() == nah, "ueberlast: %d von %d Türmen überladen" % [kit.ueber.size(), nah])
+		"jackpot":
+			var kit: FigurPaul = k().kit
+			var a := _gegner("hund", ort + Vector2(80, 0), 4000.0)
+			var b := _gegner("hund", ort + Vector2(120, 0), 4000.0)
+			kit._jackpot = 0
+			for i in 9:
+				kit.schuss(a)
+			pruefe(b.leben == 4000.0, "jackpot: 9 Münzen ohne Knall")
+			kit.schuss(a)
+			pruefe(b.leben < 4000.0, "jackpot: die 10. trifft den Nachbarn (%.0f)" % (4000.0 - b.leben))
+		"goldene_runde":
+			var kit: FigurPaul = k().kit
+			var g := _gegner("hund", fern, 100.0)
+			pruefe(aura.beute(g, 10) == 30, "goldene_runde: 10 Beute werden %d" % aura.beute(g, 10))
+			var d := k().stand()
+			kit.gold_welle = 0
+			k().lade_stand(d)
+			pruefe(kit.gold_welle == s().welle, "goldene_runde: steht im Spielstand")
+			s().welle += 1
+			pruefe(aura.gold_mal() == 1 and kit.starte_goldene_runde() == "", "goldene_runde: danach normal und kein zweites Mal")
+			s().welle -= 1
 
 
 func _laufen(n: int) -> void:

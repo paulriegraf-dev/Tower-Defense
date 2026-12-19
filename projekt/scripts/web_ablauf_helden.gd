@@ -134,7 +134,7 @@ func _ablauf() -> void:
 		k.kit.faellt()   # laufende Wirkungen beenden
 		k.stufen.setze(10)
 		k.stufen.meister.clear()
-		for p: String in HeldStufen.PLAETZE:
+		for p: String in HeldStufen.KARTEN_PLAETZE:
 			k.stufen.waehle(p, str(k.stufen.karten(p)[satz]["id"]))
 		k.stufe_anwenden()
 		for t: String in ["q", "e", "r"]:

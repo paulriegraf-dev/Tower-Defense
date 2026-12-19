@@ -195,8 +195,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 125   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.6"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 126   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.7"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -3252,7 +3252,8 @@ const FIGUR_BRAKK := {   # 18.12. Paul
 ##   gold: voller Preis der nächsten Stufe, sinkt mit der schon gesammelten EXP (mindestens gold_min davon).
 const HELD_STUFEN := {   # 18.12. Paul
 	"max": 10, "grund": 1.2, "schaden_je": 0.10, "leben_je": 0.08,
-	"frei": {"n": 1, "q": 3, "e": 3, "aura": 5, "r": 7, "meister": 10},
+	"frei": {"n": 1, "q": 3, "e": 3, "aura": 5, "r": 7},
+	"karte": {"n": 2, "q": 4, "e": 6, "aura": 8, "r": 9, "finale": 10},   # Helden-Karten auf den Stufen ohne Freischaltung, zuletzt das Meisterstück
 	"exp": [12, 26, 42, 58, 74, 88, 92, 98, 104],
 	"sockel": 6.0, "anteil_schaden": 0.6, "anteil_kill": 0.4,
 	"gold": [120, 170, 230, 300, 380, 470, 570, 680, 800], "gold_min": 0.1,
@@ -3264,7 +3265,7 @@ const HELD_AURA := {   # 18.12. Paul
 	"irrtuermer": {"name": "Wartung", "text": "Türme und PliPlops in der Aura schießen weiter und reparieren sich.", "farbe": "8fa8ff", "radius": 3.0, "reichweite": 0.6, "reparatur": 0.02},
 	"paul": {"name": "Kleingeld", "text": "Gegner, die in der Aura sterben, geben mehr Beute.", "farbe": "ffb347", "radius": 3.0, "beute": 0.2},
 }
-## Meister-Karten (Stufe 10): je Platz zwei Karten, eine zählt für die Partie. id → Wirkung in figur_*.gd, held_aura.gd.
+## Helden-Karten (ab HELD_STUFEN["karte"]): je Platz zwei Karten, eine zählt für die Partie. id → Wirkung in figur_*.gd, held_aura.gd.
 const HELD_MEISTER := {   # 18.12. Paul
 	"brakk": {
 		"n": [{"id": "querschlaeger", "name": "Querschläger", "text": "Jeder 5. Schuss springt auf 2 weitere Gegner.", "jeder": 5, "weitere": 2, "weite": 2.5},
@@ -3277,6 +3278,8 @@ const HELD_MEISTER := {   # 18.12. Paul
 			{"id": "sammelruf", "name": "Sammelruf", "text": "Truppen in der Aura folgen Brakk und stürmen mit, wenn er den Ladeschuss zündet."}],
 		"r": [{"id": "fehlkopie", "name": "Fehlkopie", "text": "Geklonte Gegner kämpfen 8 s für dich, dann zerfallen sie.", "sek": 8.0, "schaden": 14.0, "takt": 0.8, "weite": 1.6},
 			{"id": "fliessband", "name": "Fließband", "text": "Die Klonmaschine klont deine Truppen doppelt, Klone haben 60 % Leben.", "leben": 0.6}],
+		"finale": [{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit halber Kraft nach.", "anteil": 0.5},
+			{"id": "oberbefehl", "name": "Oberbefehl", "text": "Die Aura Kommando gilt auf der ganzen Karte, egal wo Brakk steht."}],
 	},
 	"sonde7": {
 		"n": [{"id": "leuchtspur", "name": "Leuchtspur", "text": "Jeder 10. Schuss markiert: 3 s lang +20 % Schaden.", "jeder": 10, "sek": 3.0, "mal": 1.2},
@@ -3289,6 +3292,8 @@ const HELD_MEISTER := {   # 18.12. Paul
 			{"id": "zweites_leben", "name": "Zweites Leben", "text": "Die erste gefallene Truppe je Runde in der Aura steht mit halbem Leben auf.", "anteil": 0.5}],
 		"r": [{"id": "bombenteppich", "name": "Bombenteppich", "text": "Sie fliegt den Gegnerweg entlang und legt Granaten in Linie.", "takt": 0.45, "tempo": 1.6},
 			{"id": "orbit", "name": "Orbit", "text": "Sie landet die ganze Runde nicht, wirft aber nur halb so oft.", "takt_mal": 2.0}],
+		"finale": [{"id": "feuersturm", "name": "Feuersturm", "text": "Beim Schweben schießt sie doppelt so schnell, und jede Granate heilt Truppen am Einschlag.", "takt": 2.0, "heilung": 20.0, "radius": 1.8},
+			{"id": "schutzengel", "name": "Schutzengel", "text": "Einmal je Runde: Ihr Heilpuls lässt alle gefallenen Truppen mit vollem Leben wieder aufstehen."}],
 	},
 	"irrtuermer": {
 		"n": [{"id": "zweihaender", "name": "Zweihänder", "text": "Schießt abwechselnd mit beiden Zeigefingern, 40 % schneller.", "mal": 1.4},
@@ -3301,6 +3306,8 @@ const HELD_MEISTER := {   # 18.12. Paul
 			{"id": "turmfluesterer", "name": "Turmflüsterer", "text": "Türme in der Aura nehmen das Ziel des stärksten Turms."}],
 		"r": [{"id": "riesenplop", "name": "Riesenplop", "text": "Nur ein PliPlop, dafür riesig: Er trifft eine Fläche von 3 × 3 Feldern.", "groesse": 1.9, "mal": 1.5, "radius": 1.5},
 			{"id": "formwandel", "name": "Formwandel", "text": "PliPlops nehmen die Form des nächsten Turms an.", "weite": 6.0}],
+		"finale": [{"id": "plop_armee", "name": "Plop-Armee", "text": "Jeder PliPlop bekommt einen kleinen Zwilling, der mit halber Kraft auf ein eigenes Ziel schießt.", "anteil": 0.5, "groesse": 0.6},
+			{"id": "ueberlast", "name": "Überlast", "text": "Die Überladung trifft alle Türme in der Aura zugleich."}],
 	},
 	"paul": {
 		"n": [{"id": "wechselkurs", "name": "Wechselkurs", "text": "Volles Konto, harte Münzen: bis +100 % Schaden.", "je": 1500.0, "mehr": 1.0},
@@ -3313,6 +3320,8 @@ const HELD_MEISTER := {   # 18.12. Paul
 			{"id": "schwarzmarkt", "name": "Schwarzmarkt", "text": "Gegner in der Aura verlieren Panzerung, je voller das Konto.", "je": 200.0, "hoechst": 12.0}],
 		"r": [{"id": "zweite_chance", "name": "Zweite Chance", "text": "Holt die verlorenen Leben der Runde zurück."},
 			{"id": "umzug", "name": "Umzug", "text": "Reality Shift setzt alle Gegner 5 Felder zurück.", "felder": 5}],
+		"finale": [{"id": "jackpot", "name": "Jackpot", "text": "Jede 10. Münze explodiert und trifft alles im Umkreis mit fünffachem Schaden.", "jeder": 10, "mal": 5.0, "radius": 1.5},
+			{"id": "goldene_runde", "name": "Goldene Runde", "text": "Einmal je Partie: Die Beute einer Runde zählt dreifach. Wann, entscheidest du in der Bauphase im Heldenmenü.", "mal": 3.0}],
 	},
 }
 ## Brakk-Mode nach dem Playtest (19.11., Paul): Gegner kommen gegen Bodentruppen besser durch.

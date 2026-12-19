@@ -18,6 +18,8 @@ var karte: Karte
 var leuchtspur := {}            # Gegner (instance_id) -> bis (Spielzeit): Meister „Leuchtspur“
 var _nachwachsen: Array = []    # [Zelle, Rest] – Meister „Selbstbau“
 var _auferstanden := -1         # Runde, in der „Zweites Leben“ schon verbraucht ist
+var _gefallene: Array = []      # „Schutzengel“: [Fabrik, Ort] der Truppen, die diese Runde gefallen sind
+var _engel := -1                # Runde, in der er schon geholfen hat
 var _sammel_in := 0.0
 var _verteilt := false          # „Kettennetz“ teilt gerade auf
 var _tex: Texture2D
@@ -49,6 +51,8 @@ func radius() -> float:
 ## Wirkt die Aura von `name` ("" = irgendeine) an diesem Punkt?
 func wirkt(p: Vector2, name := "") -> bool:
 	var k := held()
+	if k != null and k.stufen.hat("oberbefehl"):
+		return name == "" or k.stufen.held == name
 	return k != null and k.stufen.offen("aura") and (name == "" or k.stufen.held == name) and k.position.distance_squared_to(p) <= radius() * radius()
 
 
@@ -93,8 +97,17 @@ func treffer(g: Gegner, wirksam: float) -> void:
 		k.stufen.gib(menge)
 
 
+## „Goldene Runde“: so oft zählt die Beute gerade (1 = normal).
+func gold_mal() -> int:
+	var k: Kommandant = spiel.kommandant
+	if k == null or not is_instance_valid(k) or not (k.kit is FigurPaul) or not (k.kit as FigurPaul).goldene_runde():
+		return 1
+	return int(k.stufen.karte("goldene_runde")["mal"])
+
+
 ## Beute eines besiegten Gegners (main.gegner_besiegt): Pauls Aura „Kleingeld“, dazu das Trinkgeld der Truppen.
 func beute(g: Gegner, praemie: int) -> int:
+	praemie *= gold_mal()
 	if not wirkt(g.position, "paul"):
 		return praemie
 	var aus := praemie + maxi(1, roundi(praemie * float(_art()["beute"])))
@@ -106,7 +119,7 @@ func trinkgeld(g: Gegner) -> void:
 	if p.is_empty() or not (spiel.schuetze is Einheit) or not is_instance_valid(spiel.schuetze) or not str(spiel.schadensquelle).begins_with("fabrik:"):
 		return
 	if wirkt((spiel.schuetze as Einheit).position):
-		spiel._praemie_gutschreiben(int(p["gold"]), g.position)
+		spiel._praemie_gutschreiben(int(p["gold"]) * gold_mal(), g.position)
 
 
 # ------------------------------------------------------------ Truppen (einheit.gd)
@@ -151,7 +164,10 @@ func schaden_an(e: Einheit, menge: float) -> float:
 ## Truppe fällt: „Zweites Leben“ richtet sie wieder auf (true), „Letzte Order“ lässt ein Hologramm weiterfeuern.
 func rettet(e: Einheit) -> bool:
 	var k := held()
-	if k == null or e is Kommandant or e.klon or not wirkt(e.position):
+	if k == null or e is Kommandant or e.klon:
+		return false
+	if not wirkt(e.position):
+		_merke(e)
 		return false
 	var leben2 := k.stufen.karte("zweites_leben")
 	if not leben2.is_empty() and _auferstanden != int(spiel.welle):
@@ -164,7 +180,36 @@ func rettet(e: Einheit) -> bool:
 	if not order.is_empty() and float(e.daten.get("schaden", 0.0)) > 0.0:
 		HeldKopie.neu(spiel, e.daten, e.position, float(order["sek"]), float(e.daten["schaden"]), float(e.daten["abklingzeit"]),
 			e.reichweite_jetzt(), false, "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y])
+	_merke(e)
 	return false
+
+
+## Gefallene für den „Schutzengel“ merken, überall auf der Karte.
+func _merke(e: Einheit) -> void:
+	if not _perk("schutzengel").is_empty() and _engel != int(spiel.welle) and not e.ist_pilot and not e.has_meta("koloss") and spiel.fabriken.has(e.fabrik_zelle):
+		_gefallene.append([e.fabrik_zelle, e.position])
+
+
+## „Schutzengel“ (Heilpuls): Alle bis jetzt Gefallenen der Runde stehen wieder auf, wo sie gefallen sind. Ohne Gefallene
+## bleibt er für später aufgehoben.
+func schutzengel() -> void:
+	if _engel == int(spiel.welle) or _gefallene.is_empty() or not spiel.im_kampf():
+		return
+	_engel = int(spiel.welle)
+	for f: Array in _gefallene:
+		if not spiel.fabriken.has(f[0]):
+			continue   # seine Fabrik steht nicht mehr
+		var fabrik: Dictionary = spiel.fabriken[f[0]]
+		var ort: Vector2 = (spiel.kommandant as Kommandant).kit.freies_feld(f[1])   # fiel vielleicht oben auf einem Erdwall
+		var e := Einheit.new()
+		spiel.figuren.add_child(e)
+		e.start(spiel, karte, fabrik["typ"], f[0], int(fabrik.get("stufe", 0)), str(fabrik.get("faehigkeit", "")), str(fabrik.get("wahl2", "")))
+		e.position = ort
+		e.schutz_geben()
+		spiel.einheiten.append(e)
+		(fabrik["einheiten"] as Array).append(e)
+		HeldFx.zeige(spiel, "beam", ort, Color(str(_art()["farbe"])).lightened(0.4), 0.0, 0.8)
+	_gefallene.clear()
 
 
 # ------------------------------------------------------------ Türme (karte.turm_wert, main.turm_takt, turmfeuer.gd)
@@ -254,7 +299,8 @@ func _physics_process(_takt: float) -> void:
 	if _sammel_in <= 0.0 and k.stufen.hat("sammelruf"):
 		_sammel_in = 0.5
 		for e in spiel.einheiten:
-			if e != k and is_instance_valid(e) and not (e is Kommandant) and not e.ist_pilot and e.am_boden() and e.folge == null and e.sturm_bis <= 0.0 and wirkt(e.position):
+			if e != k and is_instance_valid(e) and not (e is Kommandant) and not e.ist_pilot and e.am_boden() and e.folge == null and e.sturm_bis <= 0.0 \
+					and k.position.distance_to(e.position) <= radius():   # auch mit „Oberbefehl“ nur aus der Nähe, sonst liefe die ganze Verteidigung weg
 				e.folge_kommandant(k)
 				k.gesammelt.append(e)
 
@@ -282,6 +328,8 @@ func neue_runde() -> void:
 	_nachwachsen.clear()
 	leuchtspur.clear()
 	_auferstanden = -1
+	_gefallene.clear()
+	_engel = -1
 
 
 # ------------------------------------------------------------ Bild

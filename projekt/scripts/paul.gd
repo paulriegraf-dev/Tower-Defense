@@ -1105,7 +1105,7 @@ func muenze_aufheben(p: Vector2, weite: float) -> bool:
 	for m: Dictionary in muenzen:
 		if float(m["rest"]) > 0.0 and (m["p"] as Vector2).distance_to(p) <= weite:
 			m["rest"] = 0.0
-			spiel.beute += int(m["wert"])
+			spiel.beute += int(m["wert"]) * spiel.held_aura.gold_mal()
 			Ton.am_ort(spiel, "paul_muenzen", p, "ui-klick")
 			genommen = true
 	return genommen

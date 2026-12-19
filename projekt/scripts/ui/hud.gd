@@ -711,6 +711,14 @@ func aktualisiere(_delta: float) -> void:
 	_ordne_an()
 	held_emblem.aktualisiere(BREITE, HOEHE, _zurueck.position.y if _zurueck != null and _zurueck.visible else start.position.y)
 	held_menue.aktualisiere(BREITE, HOEHE, held_emblem)
+	if held_menue.visible and _tipp.visible and held_menue.get_rect().intersects(_tipp.get_rect()):   # Hinweistafel neben das Heldenmenü
+		var rechts: float = held_menue.position.x + held_menue.size.x + 3.0
+		if rechts + _tipp.size.x <= BREITE - 2.0 and not Rect2(Vector2(rechts, _tipp.position.y), _tipp.size).intersects(held_emblem.get_rect()):
+			_tipp.position.x = rechts
+		elif held_menue.position.x - _tipp.size.x - 3.0 >= 2.0:
+			_tipp.position.x = held_menue.position.x - _tipp.size.x - 3.0
+		elif spiel._meldung_zeit <= 0.0 or (spiel.kommandant != null and spiel._meldung == spiel.kommandant.kit.steuer_text()):
+			_tipp.visible = false   # kein Platz daneben: ein bloßer Hinweis wartet, bis das Menü zu ist
 	# Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).

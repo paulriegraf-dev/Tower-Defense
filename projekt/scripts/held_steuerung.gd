@@ -7,10 +7,11 @@ extends Node2D
 ##   [Q]/[E]/[R] auch ohne Auswahl. Gezielte Fähigkeiten: Taste → Zielmodus, Linksklick (oder nochmal die Taste) wirkt,
 ##   Rechtsklick oder [Esc] bricht ab. Manche Fähigkeit muss man halten (Reality Shift).
 ## main._unhandled_input fragt eingabe() vor allem anderen. Im Brakk-Modus und im Phantom-Angriff ist alles aus.
-## Zeichnet unter die Figuren: Auswahlring, Reichweite, Laufziel mit Reichweitenvorschau, Zielhilfe.
+## Zeichnet unter die Figuren: Auswahlring, Reichweite, Klickmarke am Laufziel, Zielhilfe.
 
 const HINWEISE := 2            # so oft erklärt die Auswahl die Steuerung
-const MARKE_SEK := 1.6         # Reichweitenvorschau am Laufziel kräftig so lange, danach blass bis zur Ankunft
+const MARKE_SEK := 0.6         # so lange antwortet der Boden auf einen Laufbefehl (echte Zeit)
+const MARKE_FARBE := Color("7dff8a")   # Grün wie in jedem Strategiespiel: „Befehl verstanden“
 
 var spiel: Node
 var zielt := ""                # Taste im Zielmodus ("" = keiner)
@@ -19,7 +20,10 @@ var halte_t := 0.0             # seit so vielen Sekunden (echte Zeit)
 var emblem_drueber := false    # Maus über dem Emblem (held_emblem.gd)
 var _drueber := false
 var _druck := false            # linke Taste auf freiem Boden gedrückt: Laufbefehl beim Loslassen
-var _marke_seit := -100.0
+var _marke_ab := -100000        # Zeitpunkt des letzten Laufbefehls (ms)
+var _marke_ort := Vector2.ZERO
+var _marke_art := ""           # "" = Boden, "hoch" = Erdwall, "nein" = geht nicht
+var _hell: Sprite2D = null     # Figur, die unter der Maus aufleuchtet
 var _hinweis_nr := 0
 var _gezeichnet := false
 var _zeichne_ab := 0
@@ -120,12 +124,15 @@ func _maus(e: InputEventMouseButton) -> bool:
 
 
 func befehle_lauf(punkt: Vector2) -> void:
-	var text := held().befehl_lauf(punkt)
+	var k := held()
+	var text := k.befehl_lauf(punkt)
+	_marke_ab = Time.get_ticks_msec()
+	_marke_art = "nein" if text != "" else ("hoch" if k.kletter_ziel != Karte.KEINE else "")
+	_marke_ort = k.karte.mitte(k.kletter_ziel) if _marke_art == "hoch" else (punkt if text != "" else k.anker)
 	if text != "":
 		spiel._kommandant_meldung(text)
 		Ton.spiele(spiel, "ui-gesperrt")
 		return
-	_marke_seit = spiel._hud._jetzt() if spiel._hud != null else 0.0
 	Ton.spiele(spiel, "ui-klick", -6.0)
 
 
@@ -146,15 +153,22 @@ func _truppe_bei(maus: Vector2) -> bool:
 	return false
 
 
-## Maus (Bildschirmpunkt) über der Figur? Großzügige Ellipse um den ganzen Körper, in 2D und HD-2D gleich.
+## Maus (Bildschirmpunkt) über der Figur? Ellipse um den ganzen Körper, in 2D und HD-2D gleich. Solange er nicht gewählt
+## ist, zählt auch ein breiter Hof samt Füßen – außer dort steht ein Gebäude oder eine Truppe. Ist er gewählt, bleibt der
+## Boden dicht neben ihm frei für kurze Laufwege.
 func ueber_held(p: Vector2) -> bool:
 	var k := held()
 	if k == null or k.gefallen:
 		return false
 	var fuss: Vector2 = spiel.welt_zu_bild(k.position + Vector2(0, 22))
 	var feld: float = absf(spiel.welt_zu_bild(k.position + Vector2(Werte.ZELLE, 22)).x - fuss.x)
-	var d := (p - fuss + Vector2(0, feld * 0.55)) / Vector2(feld * 0.48, feld * 0.75)
-	return d.length() <= 1.0
+	var d := p - fuss + Vector2(0, feld * 0.55)
+	if (d / Vector2(feld * 0.48, feld * 0.75)).length() <= 1.0:
+		return true
+	if gewaehlt() or ((d - Vector2(0, feld * 0.1)) / Vector2(feld * 0.9, feld * 1.05)).length() > 1.0:
+		return false
+	var maus: Vector2 = spiel.maus_welt()
+	return not _gebaeude(k.karte.haupt(k.karte.zelle_bei(maus))) and not _truppe_bei(maus)
 
 
 func waehle() -> void:
@@ -232,6 +246,7 @@ func _process(delta: float) -> void:
 	if k == null or not aktiv():
 		brich_ab()
 		_drueber = false
+		_leuchte(null)
 		if _gezeichnet:
 			queue_redraw()
 		return
@@ -246,9 +261,25 @@ func _process(delta: float) -> void:
 			halte_taste = ""
 			_wirke(t, k.position)
 	_drueber = spiel.werkzeug == Karte.FREI and zielt == "" and get_viewport().gui_get_hovered_control() == null and ueber_held(get_viewport().get_mouse_position())
-	if (hebt_hervor() or zielt != "" or k.kit.wartet_auf_klick() or halte_taste != "" or k.marsch or _gezeichnet) and Time.get_ticks_msec() >= _zeichne_ab:
+	_leuchte(k._sprite if (_drueber or emblem_drueber) and not k.gefallen else null)
+	if (hebt_hervor() or _marke_anteil() < 1.0 or zielt != "" or k.kit.wartet_auf_klick() or halte_taste != "" or _gezeichnet) and Time.get_ticks_msec() >= _zeichne_ab:
 		_zeichne_ab = Time.get_ticks_msec() + 16   # höchstens 60-mal je Sekunde (Bodenschicht in HD-2D)
 		queue_redraw()
+
+
+## Die Figur unter der Maus wird heller (self_modulate, damit Treffer- und Statusfarben bleiben).
+func _leuchte(s: Sprite2D) -> void:
+	if s == _hell:
+		return
+	if _hell != null and is_instance_valid(_hell):
+		_hell.self_modulate = Color.WHITE
+	_hell = s
+	if s != null:
+		s.self_modulate = Color(1.35, 1.35, 1.35)
+
+
+func _marke_anteil() -> float:
+	return (Time.get_ticks_msec() - _marke_ab) / (MARKE_SEK * 1000.0)
 
 
 # ------------------------------------------------------------ Bild
@@ -263,20 +294,16 @@ func _draw() -> void:
 	if hebt_hervor() or zielt != "":
 		_gezeichnet = true
 		_kreis(k.position, weite, farbe, 0.8 if zielt == "" else 0.3, 0.07)
-	if gewaehlt():
+	if gewaehlt() or _drueber:
 		var puls := sin(Time.get_ticks_msec() / 300.0)
 		draw_set_transform(k.position + Vector2(0, 18 if not k.oben else 30), 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, 25.0 + puls, 0.0, TAU, 32, Color(0, 0, 0, 0.5), 6.0)
-		draw_arc(Vector2.ZERO, 25.0 + puls, 0.0, TAU, 32, farbe, 3.0)
+		draw_arc(Vector2.ZERO, 25.0 + puls, 0.0, TAU, 32, Color(farbe, 1.0 if gewaehlt() else 0.6), 3.0)
 		draw_set_transform(Vector2.ZERO)
-	if _druck:
+	var anteil := _marke_anteil()
+	if anteil < 1.0:
 		_gezeichnet = true
-		_laufziel(k, k.karte.mitte(k.karte.zelle_bei(spiel.maus_welt())), farbe, 0.5)
-	elif k.marsch:
-		_gezeichnet = true
-		var alter: float = (spiel._hud._jetzt() if spiel._hud != null else 0.0) - _marke_seit
-		var ort := k.anker if k.kletter_ziel == Karte.KEINE else k.karte.mitte(k.kletter_ziel)
-		_laufziel(k, ort, farbe, 0.5 if alter < MARKE_SEK else 0.22)
+		_klickmarke(anteil)
 	if zielt != "":
 		_zielhilfe(k, farbe)
 	if k.kit is FigurIrrtuermer and k.kit.wartet_auf_klick():   # PliPlop abstellen: Feld unter der Maus, rot = geht nicht
@@ -299,20 +326,37 @@ func _kreis(m: Vector2, r: float, farbe: Color, kante: float, flaeche: float) ->
 	draw_arc(m, r, 0.0, TAU, 96, Color(farbe, kante), 3.0)
 
 
-## Zielmarke am Laufziel mit der Reichweite, die er dort hätte (auf einem Erdwall mehr).
-func _laufziel(k: Kommandant, ort: Vector2, farbe: Color, deckung: float) -> void:
-	var z := k.karte.zelle_bei(ort)
-	var hoch := k.klettert_auf(z)
-	var r := (float(k.daten["reichweite"]) + (float(k.daten["wall_bonus"]) if hoch else 0.0) + k.karte.anhoehe_bonus(z)) * Werte.ZELLE
-	_kreis(ort, r, farbe, deckung, 0.03)
-	var t := Time.get_ticks_msec() / 1000.0
-	var s := 13.0 + 3.0 * sin(t * 5.0)
-	for i in 4:   # vier Winkel, die sich aufs Ziel zusammenziehen
-		var d := Vector2(1, 0).rotated(PI / 4.0 + i * PI / 2.0) * s
-		draw_line(ort + d, ort + d * 1.6, farbe, 4.0)
-	draw_rect(Rect2(ort - Vector2(3, 3), Vector2(6, 6)), Color.WHITE)
-	if hoch:
-		draw_colored_polygon(PackedVector2Array([ort + Vector2(-8, -18), ort + Vector2(8, -18), ort + Vector2(0, -30)]), farbe)
+## Antwort des Bodens auf einen Laufbefehl, einmal und kurz: heller Blitz am Klickpunkt, ein Ring läuft nach außen, vier
+## Pfeile stoßen nach innen. Auf einem Erdwall zeigt ein Pfeil nach oben, rot mit Kreuz heißt „geht nicht“.
+func _klickmarke(a: float) -> void:
+	var geht := _marke_art != "nein"
+	var farbe := (MARKE_FARBE if geht else Color("ff5a6e"))
+	var weg := 1.0 - smoothstep(0.55, 1.0, a)
+	var auf := 1.0 - pow(1.0 - a, 3.0)   # schnell los, weich aus
+	draw_set_transform(_marke_ort, 0.0, Vector2(1.0, 0.62 if spiel.hd == null else 1.0))   # HD-2D staucht selbst
+	draw_circle(Vector2.ZERO, 15.0 * (1.0 - auf * 0.6), Color(farbe, 0.5 * (1.0 - a)))
+	var r := lerpf(6.0, 27.0, auf)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(0, 0, 0, 0.45 * weg), 6.0 * (1.0 - a) + 2.0)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(farbe, weg), 4.0 * (1.0 - a) + 1.0)
+	if geht:
+		var zu := 1.0 - pow(1.0 - minf(a * 1.7, 1.0), 2.0)
+		for i in 4:
+			var d := Vector2.RIGHT.rotated(PI / 4.0 + i * PI / 2.0)
+			var spitze := d * lerpf(26.0, 6.0, zu)
+			var quer := d.orthogonal() * 7.0
+			var pfeil := PackedVector2Array([spitze, spitze + d * 15.0 + quer, spitze + d * 10.0, spitze + d * 15.0 - quer])
+			var rand := PackedVector2Array([spitze - d * 3.0, spitze + d * 18.0 + quer * 1.5, spitze + d * 18.0 - quer * 1.5])
+			draw_colored_polygon(rand, Color(0, 0, 0, 0.4 * weg))
+			draw_colored_polygon(pfeil, Color(farbe.lightened(0.45 * (1.0 - a)), weg))
+	else:
+		for d: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+			draw_line(-d * 8.0, d * 8.0, Color(0, 0, 0, 0.5 * weg), 8.0)
+			draw_line(-d * 8.0, d * 8.0, Color(farbe, weg), 4.0)
+	draw_set_transform(Vector2.ZERO)
+	if _marke_art == "hoch":
+		var o := _marke_ort + Vector2(0, -22.0 - 12.0 * auf)
+		draw_colored_polygon(PackedVector2Array([o + Vector2(-12, 3), o + Vector2(12, 3), o + Vector2(0, -15)]), Color(0, 0, 0, 0.45 * weg))
+		draw_colored_polygon(PackedVector2Array([o + Vector2(-8, 0), o + Vector2(8, 0), o + Vector2(0, -11)]), Color(farbe, weg))
 
 
 func _zielhilfe(k: Kommandant, farbe: Color) -> void:

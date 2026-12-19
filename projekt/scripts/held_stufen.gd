@@ -1,13 +1,16 @@
 class_name HeldStufen
 extends RefCounted
-## Stufen 1–10 eines Helden im Normalmodus: Erfahrung, Freischaltung, Ausbilden für Gold und die Meisterwahl auf Stufe 10.
+## Stufen 1–10 eines Helden im Normalmodus: Erfahrung, Freischaltung, Ausbilden für Gold und die Helden-Karten.
+## Auf jeder Stufe ohne neue Fähigkeit wird der Platz einer Karte frei (2 Angriff, 4 Q, 6 E, 8 Aura, 9 R),
+## auf Stufe 10 der des Meisterstücks.
 ## Werte: Werte.HELD_STUFEN, Werte.HELD_MEISTER. Gehört dem Kommandanten (kommandant.stufen), im Brakk-Modus gibt es ihn nicht.
 ## Schaden und Leben sind immer Grundwert × Stufenfaktor; der Grundwert selbst wird nie geändert.
 
 signal aufgestiegen(stufe: int)
 signal geaendert
 
-const PLAETZE := ["n", "q", "e", "aura", "r"]   # Reihenfolge in Menü und Meisterwahl
+const PLAETZE := ["n", "q", "e", "aura", "r"]   # Reihenfolge in Menü und Kartenwahl
+const KARTEN_PLAETZE := ["n", "q", "e", "aura", "r", "finale"]   # dazu das Meisterstück auf der höchsten Stufe
 
 var held := "brakk"
 var stufe := 1
@@ -30,6 +33,11 @@ func offen(platz: String) -> bool:
 
 static func frei_ab(platz: String) -> int:
 	return int(Werte.HELD_STUFEN["frei"].get(platz, 1))
+
+
+## Ab dieser Stufe darf für den Platz eine Karte gewählt werden.
+static func karte_ab(platz: String) -> int:
+	return int(Werte.HELD_STUFEN["karte"][platz])
 
 
 func schaden_faktor() -> float:
@@ -76,29 +84,39 @@ func steige() -> void:
 	geaendert.emit()
 
 
-## Stufe frei setzen (Sandbox, Tests). Unter Stufe 10 fällt die Meisterwahl weg.
+## Stufe frei setzen (Sandbox, Tests). Karten, deren Stufe damit fehlt, fallen weg.
 func setze(neu: int) -> void:
 	stufe = clampi(neu, 1, hoechste())
 	exp = 0.0
-	if stufe < frei_ab("meister"):
-		meister.clear()
-		_karten.clear()
+	for platz: String in meister.keys():
+		if stufe < karte_ab(platz):
+			_karten.erase(meister[platz])
+			meister.erase(platz)
 	geaendert.emit()
 
 
-# ------------------------------------------------------------ Meister
+# ------------------------------------------------------------ Helden-Karten
 
 func karten(platz: String) -> Array:
 	return Werte.HELD_MEISTER[held][platz]
 
 
-## Muss noch gewählt werden? (Stufe 10, mindestens ein Platz ohne Karte)
+## Darf für diesen Platz jetzt eine Karte gewählt werden?
+func karte_frei(platz: String) -> bool:
+	return stufe >= karte_ab(platz) and not meister.has(platz)
+
+
+## So viele Karten warten auf die Wahl.
+func karten_offen() -> int:
+	return KARTEN_PLAETZE.filter(karte_frei).size()
+
+
 func wahl_offen() -> bool:
-	return offen("meister") and meister.size() < PLAETZE.size()
+	return karten_offen() > 0
 
 
 func waehle(platz: String, id: String) -> bool:
-	if not offen("meister") or meister.has(platz):
+	if not karte_frei(platz):
 		return false
 	for karte: Dictionary in karten(platz):
 		if str(karte["id"]) == id:
@@ -132,7 +150,7 @@ func lade(d: Dictionary) -> void:
 	meister.clear()
 	_karten.clear()
 	var m: Dictionary = d.get("meister", {})
-	for platz: String in PLAETZE:
+	for platz: String in KARTEN_PLAETZE:
 		if m.has(platz):
 			waehle(platz, str(m[platz]))
 	geaendert.emit()

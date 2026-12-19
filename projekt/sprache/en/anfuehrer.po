@@ -2177,8 +2177,8 @@ msgstr "She can't get there."
 msgid "Nicht genug Budget: Ausbilden kostet %d."
 msgstr "Not enough budget: Training costs %d."
 
-msgid "%s ist Meister! Wähle in der Bauphase am Emblem die Meister-Karten."
-msgstr "%s is a Master! Pick the Master cards at the emblem in the build phase."
+msgid "%s ist Stufe %d: In der Bauphase wartet eine neue Helden-Karte."
+msgstr "%s reached level %d: a new Hero Card awaits in the build phase."
 
 msgid "[8] stellt ihn zwischen den Wellen auf."
 msgstr "[8] places him between waves."
@@ -2192,8 +2192,8 @@ msgstr "[8] with leader Irrtürmer."
 msgid "Aura"
 msgstr "Aura"
 
-msgid "Stufe %d: Meister. Für jeden Platz eine von zwei Karten, gilt für die Partie."
-msgstr "Level %d: Master. One of two cards per slot, for the whole game."
+msgid "Stufe %s: je eine von zwei Helden-Karten wählen, gilt für die Partie."
+msgstr "Levels %s: pick one of two Hero Cards each, for the whole game."
 
 msgid "Jede Stufe: +%d %% Schaden, +%d %% Leben."
 msgstr "Each level: +%d %% damage, +%d %% health."
@@ -2204,8 +2204,8 @@ msgstr "Fights alone. Click or [C] to select: click the ground = move there, a w
 msgid "[Q], [E] und [R] gehen auch ohne Auswahl. Zweimal [C]: Kamera zum Helden."
 msgstr "[Q], [E] and [R] work without selecting. [C] twice: camera to the hero."
 
-msgid "Meister-Karten"
-msgstr "Master Cards"
+msgid "Helden-Karten"
+msgstr "Hero Cards"
 
 msgid "[8] mit Anführer Paul (ab Runde %d, %d Gold)."
 msgstr "[8] with leader Paul (from round %d, %d gold)."
@@ -2228,23 +2228,29 @@ msgstr "%d/%d XP"
 msgid "Ausbilden (%d)"
 msgstr "Train (%d)"
 
-msgid "Meister-Karten wählen"
-msgstr "Pick Master Cards"
+msgid "Helden-Karte wählen"
+msgstr "Pick Hero Card"
 
-msgid "Meisterwahl in der Bauphase"
-msgstr "Master Pick in build phase"
+msgid "Helden-Karte: Wahl in der Bauphase"
+msgstr "Hero Card: pick in build phase"
 
 msgid "Sandbox: Stufe"
 msgstr "Sandbox: Level"
 
-msgid "Meisterwahl: %s"
-msgstr "Master Pick: %s"
+msgid "Leben %d/%d · Erfahrung %d/%d"
+msgstr "Health %d/%d · Experience %d/%d"
 
-msgid "Je Platz eine Karte, gilt für die ganze Partie. Zweimal klicken."
-msgstr "One card per slot, for the whole game. Click twice."
+msgid "Je Platz eine Karte, gilt für die ganze Partie."
+msgstr "One card per slot, for the whole game."
 
-msgid "nochmal = nehmen"
-msgstr "again = take"
+msgid "Nehmen"
+msgstr "Take"
+
+msgid "1 Karte frei"
+msgstr "1 card ready"
+
+msgid "%d Karten frei"
+msgstr "%d cards ready"
 
 msgid "Kommando"
 msgstr "Command"
@@ -2572,3 +2578,69 @@ msgstr "Reality Shift"
 
 msgid "Taste halten: Checkpoints zurück, die Beute der Runde ist weg."
 msgstr "Hold the key: checkpoints return, this round's loot is gone."
+
+msgid "%s ist Stufe %d: In der Bauphase wartet das Meisterstück."
+msgstr "%s reached level %d: a Masterpiece awaits in the build phase."
+
+msgid "Meisterstück"
+msgstr "Masterpiece"
+
+msgid "Meisterstück: %s"
+msgstr "Masterpiece: %s"
+
+msgid "Dein Meisterstück"
+msgstr "Your Masterpiece"
+
+msgid "Goldene Runde starten"
+msgstr "Start Golden Round"
+
+msgid "Goldene Runde läuft: Beute ×3"
+msgstr "Golden Round active: loot ×3"
+
+msgid "Goldene Runde: In der nächsten Welle zählt die Beute dreifach."
+msgstr "Golden Round: loot counts triple in the next wave."
+
+msgid "JACKPOT"
+msgstr "JACKPOT"
+
+msgid "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit halber Kraft nach."
+msgstr "A holo Brakk fights beside him all wave and copies Blaster, Power Shot and Light Pillar at half strength."
+
+msgid "Oberbefehl"
+msgstr "Supreme Command"
+
+msgid "Die Aura Kommando gilt auf der ganzen Karte, egal wo Brakk steht."
+msgstr "The Command aura covers the whole map, wherever Brakk stands."
+
+msgid "Feuersturm"
+msgstr "Firestorm"
+
+msgid "Beim Schweben schießt sie doppelt so schnell, und jede Granate heilt Truppen am Einschlag."
+msgstr "While hovering she fires twice as fast, and every grenade heals troops where it lands."
+
+msgid "Schutzengel"
+msgstr "Guardian Angel"
+
+msgid "Einmal je Runde: Ihr Heilpuls lässt alle gefallenen Truppen mit vollem Leben wieder aufstehen."
+msgstr "Once per round: her Heal Pulse brings all fallen troops back with full health."
+
+msgid "Plop-Armee"
+msgstr "Plop Army"
+
+msgid "Jeder PliPlop bekommt einen kleinen Zwilling, der mit halber Kraft auf ein eigenes Ziel schießt."
+msgstr "Every PliPlop gets a small twin that shoots its own target at half strength."
+
+msgid "Überlast"
+msgstr "Mass Overload"
+
+msgid "Die Überladung trifft alle Türme in der Aura zugleich."
+msgstr "Overload hits every tower in the aura at once."
+
+msgid "Jede 10. Münze explodiert und trifft alles im Umkreis mit fünffachem Schaden."
+msgstr "Every 10th coin explodes and hits everything nearby for five times the damage."
+
+msgid "Goldene Runde"
+msgstr "Golden Round"
+
+msgid "Einmal je Partie: Die Beute einer Runde zählt dreifach. Wann, entscheidest du in der Bauphase im Heldenmenü."
+msgstr "Once per game: one round's loot counts triple. You pick the round in the hero menu during the build phase."

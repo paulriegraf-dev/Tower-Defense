@@ -26,6 +26,8 @@ var shift_genutzt: bool:        # älterer Name (paul.gd speichert ihn): gerade 
 		return shift_rest > 0
 	set(neu):
 		shift_rest = int(d["r"]["runden"]) if neu else 0
+var gold_welle := 0             # „Goldene Runde“: in dieser Runde zählt die Beute mehrfach (0 = noch nicht genutzt)
+var _jackpot := 0               # Münzen seit dem letzten Jackpot
 var boost_rest := 0.0           # Q läuft noch so lange
 var regen: Array = []           # E: [{"pos", "ruf", "rest", "takt", "bild": HeldFx}]
 var _inflation := 1.0           # Meister „Inflation“: Faktor für den nächsten Regen der Runde
@@ -96,7 +98,40 @@ func schuss(ziel: Gegner) -> void:
 		_anzeigen.append({"p": ziel.position, "text": tr("KOPF ×2") if gut else tr("Zahl ×½"), "gut": gut, "start": jetzt})
 	if hat("schmiergeld") and boost_rest > 0.0:
 		_besteche(ziel)
+	var ort := ziel.position
 	ziel.nimm_schaden(schaden)
+	var jack := perk("jackpot")
+	if not jack.is_empty():
+		_jackpot += 1
+		if _jackpot >= int(jack["jeder"]):
+			_jackpot = 0
+			_explodiere(ort, float(jack["radius"]) * Werte.ZELLE, schaden * float(jack["mal"]), jetzt)
+
+
+## „Jackpot“: Die Münze platzt.
+func _explodiere(ort: Vector2, radius: float, schaden: float, jetzt: int) -> void:
+	HeldFx.zeige(spiel, "einschlag", ort, GOLD[2], 0.0, 1.5)
+	HeldFx.zeige(spiel, "muenzen", ort, Color.WHITE, 0.0, 1.2)
+	spiel.effekte.welle(ort, radius, GOLD[2], "staub", 0.4)
+	Ton.am_ort(spiel, "paul_muenzregen", ort, "hit-boom")
+	_anzeigen.append({"p": ort, "text": tr("JACKPOT"), "gut": true, "start": jetzt})
+	_quelle_setzen()
+	spiel.flaechenschaden(ort, radius, schaden, GOLD[2])
+
+
+## „Goldene Runde“ für die kommende Welle starten (Heldenmenü, Bauphase). Rückgabe: Meldung.
+func starte_goldene_runde() -> String:
+	if not hat("goldene_runde") or gold_welle > 0:
+		return ""
+	gold_welle = int(spiel.welle)
+	notiere("gold", k.position)
+	HeldFx.zeige(spiel, "muenzen", k.position, Color.WHITE, 0.0, 1.4)
+	Ton.am_ort(spiel, "paul_muenzregen", k.position, "ui-achievement")
+	return tr("Goldene Runde: In der nächsten Welle zählt die Beute dreifach.")
+
+
+func goldene_runde() -> bool:
+	return gold_welle > 0 and gold_welle == int(spiel.welle) and hat("goldene_runde")
 
 
 ## Meister „Schmiergeld“: wer im Boost getroffen wird, bleibt kurz stehen – je Gegner mit Pause, nie große oder Eliten.

@@ -1433,5 +1433,5 @@ msgstr "Once per game: click a free tile. %s acts alone; click or [C], then clic
 msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken oder [C], dann Klick = hinlaufen oder auf einen Erdwall klettern. [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine%s."
 msgstr "Once per game: click a free tile. He acts alone; click or [C], then click = move there or climb a wall. [Q] Power Shot, [E] Light Pillar, [R] Cloning Machine%s."
 
-msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]."
-msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7."
+msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]. Auf den Stufen dazwischen wählst du Helden-Karten."
+msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7. On the tiers in between you pick Hero Cards."

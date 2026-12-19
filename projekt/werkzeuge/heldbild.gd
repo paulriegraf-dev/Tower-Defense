@@ -1,6 +1,6 @@
 extends SceneTree
 ## Fensterbilder eines Helden im Normalmodus (Emblem, Menü, Aura, Zielmodus, Fähigkeiten, Meisterwahl, Tod, Rückkehr).
-##   TD_OFFLINE=1 godot --path . --resolution 1920x1080 -s werkzeuge/heldbild.gd -- <Ordner> <held> <2d|hd> <de|en>
+##   TD_OFFLINE=1 [TEIL=hud] godot --path . --resolution 1920x1080 -s werkzeuge/heldbild.gd -- <Ordner> <held> <2d|hd> <de|en>
 ## Schreibt <Ordner>/<held>_<2d|hd>_<sprache>_<name>.png. Schreibt user:// – eigenen Benutzerordner nehmen.
 
 var s: Node
@@ -20,6 +20,12 @@ func _initialize() -> void:
 	if DisplayServer.get_screen_count() > 1:
 		DisplayServer.window_set_current_screen(1)   # rechter Bildschirm
 	AudioServer.set_bus_mute(0, true)
+	var fenster := OS.get_environment("FENSTER").split("x")   # Handygröße, z. B. FENSTER=1830x824 mit TD_TOUCH=1
+	if fenster.size() == 2:
+		Werte.vollbild = false
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		DisplayServer.window_set_size(Vector2i(int(fenster[0]), int(fenster[1])))
 
 
 func _process(_delta: float) -> bool:
@@ -88,6 +94,107 @@ func _pliplop(von: Vector2i, nach: Vector2i) -> void:
 		await warte(0.07)
 
 
+## Heldenanzeige und Heldenmenü dürfen Bauleiste, Klappe, Start und Tempo nie überdecken.
+func _pruefe_abstand(was: String) -> void:
+	var h: Variant = s._hud
+	for a: Control in [h.held_emblem, h.held_menue]:
+		for b: Control in [h._konsole, h._klapp, h.start, h.tempo, h._tipp, h._status, h._welle]:
+			if a.visible and b.visible and a.get_rect().grow(-0.5).intersects(b.get_rect()):
+				print("UEBERLAPPT ", was, ": ", a.get_rect(), " mit ", b.get_rect(), " Fläche ", Vector2(h.BREITE, h.HOEHE))
+
+
+func _hud_bilder(k: Kommandant, st: HeldSteuerung) -> void:
+	var m: Control = s._hud.held_menue
+	k.stufen.setze(4)
+	k.stufe_anwenden()
+	await warte(0.4)
+	m._karte_klick(str(k.stufen.karten("q")[1]["id"]))
+	await warte(0.2)
+	_pruefe_abstand("Karten")
+	await foto("karten4")
+	for p: String in ["n", "q"]:
+		k.waehle_meister(p, str(k.stufen.karten(p)[0]["id"]))
+	k.stufen.setze(9)
+	k.stufe_anwenden()
+	await warte(0.4)
+	await foto("karten9")
+	m.zeige_karten()
+	st.oeffne_menue()
+	m.wahl = false
+	await warte(0.2)
+	_pruefe_abstand("Menü")
+	await foto("menue9")
+	m.schliesse()
+	k.stufen.setze(10)
+	k.stufe_anwenden()
+	k.leben *= 0.6
+	for p: String in HeldStufen.PLAETZE:
+		k.waehle_meister(p, str(k.stufen.karten(p)[0]["id"]))
+	var meister := str(k.stufen.karten("finale")[1 if k.stufen.held == "paul" else 0]["id"])
+	m._gezeigt = 0   # die Seite öffnet sich von selbst
+	await warte(0.3)
+	m._karte_klick(meister)
+	await warte(0.2)
+	_pruefe_abstand("Meisterstück")
+	await foto("finale10")
+	m._nimm("finale", meister)
+	m.wahl = false
+	await warte(0.2)
+	await foto("menue10")
+	m.schliesse()
+	s.phase = 1
+	await warte(1.6)
+	k.kit.q_rest = 4.0
+	await warte(0.1)
+	await foto("emblem10")
+	for art: Array in [["boden", Vector2(-130, 60)], ["nein", Vector2(-99999, 0)]]:
+		var ort: Vector2 = k.position + (art[1] as Vector2)
+		if art[0] == "nein":
+			st._marke_ab = Time.get_ticks_msec()
+			st._marke_art = "nein"
+			st._marke_ort = k.position + Vector2(-130, 60)
+			ort = st._marke_ort
+		else:
+			st.befehle_lauf(ort)
+		for i in 6:
+			await nah("klick_%s%d" % [art[0], i], Vector2i(130, 110), st._marke_ort)
+			await warte(0.06)
+
+
+func _meister_bilder(k: Kommandant, z: Vector2i, pz: Vector2i) -> void:
+	k.stufen.setze(10)
+	k.stufe_anwenden()
+	if held == "irrtuermer":
+		BotApi.new(s).wunschturm(z + Vector2i(-2, 2), "pliplop")
+	s._hud._tipp.modulate.a = 0.0
+	s.zeige_ort((s.karte.mitte(pz) if held == "irrtuermer" else k.position) + Vector2(0, 60))
+	for w in 2:
+		k.stufen.meister.erase("finale")
+		k.stufen._karten.clear()
+		k.stufen.waehle("finale", str(k.stufen.karten("finale")[w]["id"]))
+		if s.phase == 0:
+			if held == "paul" and w == 1:
+				k.kit.starte_goldene_runde()
+			s.starte_welle(true)
+		s._hud.held_menue.schliesse()
+		k.unverwundbar = 999.0
+		for v: Vector2 in [Vector2(-70, 30), Vector2(50, 70)]:
+			_truppe(v)
+		await warte(0.8)
+		for i in 5:
+			_gegner(i)
+		for t: String in ["", "q", "e", "r"]:
+			if t != "" and not (held == "irrtuermer" and t == "e") and not (held == "brakk" and t == "r"):
+				k.kit.q_rest = 0.0
+				k.kit.e_rest = 0.0
+				print(t, ": ", k.kit.taste(t, s.karte.mitte(pz) if held == "irrtuermer" else k.position + Vector2(150, 0)))
+			for i in 3:
+				await warte(0.3)
+				await nah("finale%d%s%d" % [w, t, i], Vector2i(300, 200) if not hd else Vector2i(130, 90), s.karte.mitte(pz) if held == "irrtuermer" else Vector2.INF)
+		for g in s.gegner.duplicate():
+			s.gegner_entfernt(g)
+
+
 func _truppe(v: Vector2) -> void:
 	var e := Einheit.new()
 	s.figuren.add_child(e)
@@ -131,6 +238,16 @@ func _los() -> void:
 	await warte(0.4)
 	await foto("menue1")
 	st.oeffne_menue()
+	if OS.get_environment("TEIL") == "meister":   # die Meisterstücke im Kampf
+		await _meister_bilder(k, z, pz)
+		print("HELDBILD fertig")
+		quit()
+		return
+	if OS.get_environment("TEIL") == "hud":   # nur Anzeige, Kartenseite und Klickmarke
+		await _hud_bilder(k, st)
+		print("HELDBILD fertig")
+		quit()
+		return
 	k.stufen.setze(7)
 	k.stufe_anwenden()
 	s.starte_welle(true)

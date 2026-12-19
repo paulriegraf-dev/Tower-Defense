@@ -258,6 +258,8 @@ func fuehre_aus(a: Dictionary) -> String:
 			return ausbilden()
 		"meister":
 			return "" if waehle_meister(str(a["platz"]), str(a["id"])) else "Karte nicht frei"   # sprache: fest (Protokoll)
+		"gold":
+			return (kit as FigurPaul).starte_goldene_runde() if kit is FigurPaul else ""
 	return kit.taste(str(a["taste"]), punkt)
 
 
@@ -286,6 +288,7 @@ func stand() -> Dictionary:
 	var aus := {"stufen": stufen.speichern(), "posten": [anker.x, anker.y] if anker != Vector2.INF else []}
 	if kit is FigurPaul:
 		aus["shift_rest"] = (kit as FigurPaul).shift_rest
+		aus["gold_welle"] = (kit as FigurPaul).gold_welle
 	return aus
 
 
@@ -299,6 +302,7 @@ func lade_stand(d: Dictionary) -> void:
 		anker = Vector2(float(p[0]), float(p[1]))
 	if kit is FigurPaul:
 		(kit as FigurPaul).shift_rest = int(d.get("shift_rest", 0))
+		(kit as FigurPaul).gold_welle = int(d.get("gold_welle", 0))
 
 
 func waehle_meister(platz: String, id: String) -> bool:
@@ -324,8 +328,10 @@ func _aufstieg(stufe: int) -> void:
 	if _sprite._angriff_sek <= 0.0 and not oben:
 		_sprite.einmal_name("aufstieg", 0.9)
 	Ton.am_ort(spiel, "ui-achievement", position)
-	if stufe == HeldStufen.frei_ab("meister"):
-		spiel.melde(tr("%s ist Meister! Wähle in der Bauphase am Emblem die Meister-Karten.") % tr(str(daten["name"])), 5.0)
+	if stufe >= HeldStufen.hoechste():
+		spiel.melde(tr("%s ist Stufe %d: In der Bauphase wartet das Meisterstück.") % [tr(str(daten["name"])), stufe], 5.0)
+	elif stufe in (Werte.HELD_STUFEN["karte"] as Dictionary).values():
+		spiel.melde(tr("%s ist Stufe %d: In der Bauphase wartet eine neue Helden-Karte.") % [tr(str(daten["name"])), stufe], 4.0)
 
 
 ## Angriff im Takt der Animation: Sie läuft einmal durch, und in den Bildern mit dem Laserblitz fällt je ein Schuss.

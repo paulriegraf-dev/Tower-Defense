@@ -1,6 +1,6 @@
 extends RefCounted
-## Aussehen und Texte der Helden für Emblem, Heldenmenü und Übersicht: Farben, Symbole je Fähigkeit, Rahmen im Stil des
-## Helden (Brakk Technoclan-Militär, Sonde 7 taktisch-mechanisch, Irrtürmer Blaupause, Paul Leder und Gold).
+## Aussehen und Texte der Helden für Emblem, Heldenmenü und Übersicht: Farben, Symbole je Fähigkeit und die
+## Bauteile aus Metall im Stil der Bauleiste. Die Lichtkante trägt die Farbe des Helden.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
@@ -29,29 +29,17 @@ const HELDEN := {
 }
 const TASTE := {"n": "", "q": "Q", "e": "E", "aura": "", "r": "R"}   # sprache: fest
 
-## Symbole 11×11: '#' Akzent, '*' hell, '+' dunkel.
-const SYMBOLE := {
-	"brakk_n": ["...........", "...........", "######..**.", "#**###+....", "######..**.", ".##........", ".##........", "...........", "...........", "...........", "..........."],
-	"brakk_q": ["...........", ".........*.", "........**.", ".##....**..", "####..**...", "#**#***....", "####*......", ".##*.......", "..*........", ".*.........", "..........."],
-	"brakk_e": ["....#*#....", "....#*#....", "....#*#....", "....#*#....", "....#*#....", "....#*#....", "...##*##...", "..+##*##+..", ".+#######+.", "..+++++++..", "..........."],
-	"brakk_r": ["..##...**..", ".####.****.", "..##...**..", ".####.****.", ".####.****.", ".####.****.", ".#..#.*..*.", ".#..#.*..*.", "...........", "###########", "+++++++++++"],
-	"brakk_aura": [".....#.....", "....###....", "...##*##...", "..##***##..", "...........", ".....#.....", "....###....", "...##*##...", "..##***##..", "...........", "..........."],
-	"sonde7_n": ["...........", "...........", ".########*.", ".#**#####..", ".####+##...", ".##..+#....", ".##..+#....", ".....+#....", "...........", "...........", "..........."],
-	"sonde7_q": ["........*..", ".......*...", ".....#...*.", "...##..**..", ".###.......", "####***.***", ".###.......", "...##..**..", ".....#...*.", ".......*...", "........*.."],
-	"sonde7_e": ["...........", "....###....", "....#*#....", "....#*#....", ".####*####.", ".#*******#.", ".####*####.", "....#*#....", "....#*#....", "....###....", "..........."],
-	"sonde7_r": [".....*.....", "....***....", "...#####...", "..#######..", "...#####...", "..+.....+..", "...........", ".#..#..#...", "...#..#..#.", "..#.......#", "..........."],
-	"sonde7_aura": [".#########.", ".#+++#+++#.", ".#+**#**+#.", ".#+*###*+#.", ".####*####.", ".#+*###*+#.", "..#+*#*+#..", "..#++#++#..", "...#+#+#...", "....###....", ".....#....."],
-	"irrtuermer_n": ["...........", "...........", "........*..", "########.*.", "#******#...", "#+######...", "#+##.......", "#+##.......", "####.......", "...........", "..........."],
-	"irrtuermer_q": ["......**...", ".....**....", "....**.....", "...***.....", "..*****....", "....***....", "....**.....", "...**......", "#.**.....#.", "##*.....##.", "##########."],
-	"irrtuermer_e": ["..#######..", ".#.......#.", ".#.*...*.#.", ".#.*...*.#.", ".#.......#.", ".#..***..#.", "..#######..", "...#...#...", "..##...##..", "...........", "..+++++++.."],
-	"irrtuermer_r": ["#.#######.#", ".#.......#.", "#..*...*..#", "#.***.***.#", "#..*...*..#", "#.........#", "#.*.....*.#", "#..*****..#", ".#.......#.", "..#######..", ".##.....##."],
-	"irrtuermer_aura": ["....###....", ".##.###.##.", ".#########.", "..##+++##..", "###+...+###", "###+.*.+###", "###+...+###", "..##+++##..", ".#########.", ".##.###.##.", "....###...."],
-	"paul_n": ["...........", "....###....", "..##***##..", "..#*#+#*#..", ".#**#+#**#.", ".#**#+#**#.", ".#**#+#**#.", "..#*#+#*#..", "..##***##..", "....###....", "..........."],
-	"paul_q": ["...........", "#....#.....", "##...##....", "#*#..#*#...", "#**#.#**#..", "#***##***#.", "#**#.#**#..", "#*#..#*#...", "##...##....", "#....#.....", "..........."],
-	"paul_e": ["...####....", "..#****##..", ".#*******#.", "#*********#", ".#########.", "...........", "..*...*..*.", "...........", ".*..*...*..", "......*....", "..*......*."],
-	"paul_r": ["...#####...", "..#.....#..", ".#...*...#.", "#....*....#", "#....*....#", "#....****.#", "#.........#", ".#.......#.", "..#....##.*", "...####..**", "........***"],
-	"paul_aura": ["...........", "......***..", ".....*###*.", ".....*###*.", "..***.***..", ".*###*.....", ".*###*.***.", "..***.*###*", "......*###*", ".......***.", "..........."],
-}
+## Symbolblatt (werkzeuge/heldensymbole.py): je Held fünf Felder zu 32×32 in der Reihenfolge von HeldStufen.PLAETZE.
+const SYMBOLE := preload("res://assets/neu/ui/symbole_held.png")
+const SYMBOL_HELDEN := ["brakk", "sonde7", "irrtuermer", "paul"]
+## Dahinter im selben Blatt die Meisterstücke.
+const MEISTERSTUECKE := ["doppelgaenger", "oberbefehl", "feuersturm", "schutzengel", "plop_armee", "ueberlast", "jackpot", "goldene_runde"]
+const METALL := preload("res://assets/neu/ui/konsole_metall.png")
+const MONITOR := preload("res://assets/neu/ui/konsole_monitor.png")
+const DUNKEL := Color("0b0a10")
+const AUS := Color(0.34, 0.34, 0.42)     # Ton für gesperrte und abklingende Symbole
+
+static var _monitor: StyleBoxTexture = null
 
 
 static func held(id: String) -> Dictionary:
@@ -69,72 +57,63 @@ static func platz(id: String, p: String) -> Array:
 	return [held(id)[p]["name"], held(id)[p]["text"]]
 
 
-static func symbol(ci: CanvasItem, id: String, p: String, mitte: Vector2, px: float, farbe: Color) -> void:
-	var b: Array = SYMBOLE.get("%s_%s" % [id, p], [])
-	var o := (mitte - Vector2(11, 11) * px / 2.0).round()
-	for y in b.size():
-		for x in 11:
-			var c := (b[y] as String)[x]
-			if c != ".":
-				ci.draw_rect(Rect2(o + Vector2(x, y) * px, Vector2(px, px)), farbe.lightened(0.6) if c == "*" else (farbe.darkened(0.5) if c == "+" else farbe))
+## Fähigkeitssymbol im Sechseck, 32 UI-Pixel hoch um `mitte`, `breit` davon sichtbar (das Sechseck selbst hat 22). `anteil` < 1 = Abklingzeit: unten schon hell, oben noch dunkel.
+static func symbol(ci: CanvasItem, id: String, p: String, mitte: Vector2, farbe: Color = Color.WHITE, anteil: float = 1.0, breit: float = 32.0) -> void:
+	var feld := Vector2((SYMBOL_HELDEN.find(id) * 5 + HeldStufen.PLAETZE.find(p)) * 32.0 + (32.0 - breit) / 2.0, 0.0)
+	var o := (mitte - Vector2(breit / 2.0, 16)).round()
+	var dunkel := roundf(32.0 * (1.0 - clampf(anteil, 0.0, 1.0)))
+	if dunkel > 0.0:
+		ci.draw_texture_rect_region(SYMBOLE, Rect2(o, Vector2(breit, dunkel)), Rect2(feld, Vector2(breit, dunkel)), farbe * AUS)
+	if dunkel < 32.0:
+		var r := Rect2(0, dunkel, breit, 32.0 - dunkel)
+		ci.draw_texture_rect_region(SYMBOLE, Rect2(o + r.position, r.size), Rect2(feld + r.position, r.size), farbe)
 
 
-## Tafelgrund im Stil des Helden: Holo-Insel in seiner Farbe, dazu sein Beiwerk am Rand.
-static func tafel(ci: CanvasItem, id: String, r: Rect2, zeit: float, gross: bool) -> void:
-	var a := akzent(id)
-	if id == "paul":   # Koffer: Leder, Naht, goldene Ecken
-		ci.draw_colored_polygon(Stil.fase(r, 5.0), Color("1a0e0a"))
-		ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), 4.5), Color("4a2a20"))
-		ci.draw_colored_polygon(Stil.fase(r.grow(-3.0), 3.5), Color("2e1814"))
-		var x := r.position.x + 9.0
-		while x < r.end.x - 11.0:
-			ci.draw_rect(Rect2(x, r.position.y + 1.5, 4.0, 1.0), Color("c87743", 0.8))
-			ci.draw_rect(Rect2(x, r.end.y - 2.5, 4.0, 1.0), Color("c87743", 0.8))
-			x += 7.0
-		for e: Array in [[r.position, 1, 1], [Vector2(r.end.x, r.position.y), -1, 1], [Vector2(r.position.x, r.end.y), 1, -1], [r.end, -1, -1]]:
-			var p: Vector2 = e[0]
-			var sx := float(e[1])
-			var sy := float(e[2])
-			ci.draw_colored_polygon(PackedVector2Array([p, p + Vector2(9 * sx, 0), p + Vector2(0, 9 * sy)]), Color("c9952e"))
-			ci.draw_rect(Rect2(p + Vector2(2.5 * sx, 2.5 * sy) - Vector2(1, 1), Vector2(2, 2)), Color("ffd66b"))
+## Symbol eines Meisterstücks, `kante` UI-Pixel groß um `mitte`.
+static func meisterstueck(ci: CanvasItem, kid: String, mitte: Vector2, kante: float, farbe := Color.WHITE) -> void:
+	var feld_nr := SYMBOL_HELDEN.size() * 5 + MEISTERSTUECKE.find(kid)
+	ci.draw_texture_rect_region(SYMBOLE, Rect2((mitte - Vector2(kante, kante) / 2.0).round(), Vector2(kante, kante)), Rect2(feld_nr * 32.0, 0, 32, 32), farbe)
+
+
+## Metallplatte wie die Bauleiste: dunkler Rand, helle Kante, gebürstetes Metall, Lichtkante in der Farbe des Helden, Nieten.
+static func platte(ci: CanvasItem, r: Rect2, akzent_farbe: Color, e: float = 5.0) -> void:
+	ci.draw_colored_polygon(Stil.fase(r, e), DUNKEL)
+	ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), e - 0.4), Stil.RAHMEN_HELL)
+	ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), e - 0.8), Stil.METALL)
+	ci.draw_texture_rect(METALL, r.grow_individual(-e, -2.0, -e, -2.0), true, Color(1, 1, 1, 0.6))
+	ci.draw_rect(Rect2(r.position + Vector2(e + 1.0, 2.0), Vector2(r.size.x - 2.0 * e - 2.0, 1.0)), Color(akzent_farbe.lightened(0.2), 0.75))
+	for x: float in [r.position.x + 5.0, r.end.x - 7.0]:
+		for y: float in [r.position.y + 5.0, r.end.y - 7.0]:
+			ci.draw_rect(Rect2(x, y, 2, 2), Color("8a949f"))
+			ci.draw_rect(Rect2(x + 1.0, y + 1.0, 1, 1), DUNKEL)
+
+
+## Feld oder Knopf auf der Platte: dunkler Rand, Kante, Fläche.
+static func feld(ci: CanvasItem, r: Rect2, kante: Color, flaeche: Color, e: float = 3.0) -> void:
+	ci.draw_colored_polygon(Stil.fase(r, e), DUNKEL)
+	ci.draw_colored_polygon(Stil.fase(r.grow(-1.0), e - 0.4), kante)
+	ci.draw_colored_polygon(Stil.fase(r.grow(-2.0), e - 0.8), flaeche)
+
+
+## Porträt (48×48) im Rahmen des Radar-Monitors, außen 54×54 ab `o`.
+static func monitor(ci: CanvasItem, id: String, o: Vector2, ton: Color, rahmen: Color = Color.WHITE) -> void:
+	ci.draw_rect(Rect2(o + Vector2(2, 2), Vector2(50, 50)), Color("15121f"))
+	ci.draw_texture_rect(portraet(id), Rect2(o + Vector2(3, 3), Vector2(48, 48)), false, ton)
+	if _monitor == null:
+		_monitor = StyleBoxTexture.new()
+		_monitor.texture = MONITOR
+		_monitor.set_texture_margin_all(6.0)
+		_monitor.draw_center = false
+	_monitor.modulate_color = rahmen
+	_monitor.draw(ci.get_canvas_item(), Rect2(o, Vector2(54, 54)))
+
+
+## Taste in der Ecke eines Symbols.
+static func taste(ci: CanvasItem, p: String, mitte: Vector2, farbe: Color) -> void:
+	if TASTE[p] == "":
 		return
-	Stil.holo_insel(ci, r, zeit, 1.0, a, true)
-	ci.draw_colored_polygon(Stil.holo_umriss(r, minf(12.0, minf(r.size.x, r.size.y) * 0.25)), Color(0.05, 0.03, 0.1, 0.82))
-	if not gross:
-		return
-	match id:
-		"brakk":   # Ehrenkordel: geflochtene Schnur mit Quaste an der rechten Schulter
-			for i in 9:
-				var p := Vector2(r.end.x - 34.0 + i * 3.0, r.position.y + 4.0 + sin(i / 8.0 * PI) * 9.0)
-				ci.draw_rect(Rect2(p.round(), Vector2(3, 2)), Color("ffd34d") if i % 2 == 0 else Color("a5701f"))
-			for i in 3:
-				ci.draw_rect(Rect2(r.end.x - 11.0 + i * 2.0, r.position.y + 6.0, 1.0, 7.0), Color("ffd34d"))
-		"sonde7":   # Messskala und Zielwinkel
-			for i in int((r.size.y - 30.0) / 6.0):
-				ci.draw_rect(Rect2(r.end.x - (6.0 if i % 4 == 0 else 4.0), r.position.y + 16.0 + i * 6.0, 4.0 if i % 4 == 0 else 2.0, 1.0), Color(a, 0.7))
-			for s: float in [0.0, 1.0]:
-				var p := Vector2(lerpf(r.position.x + 4.0, r.end.x - 5.0, s), r.end.y - 5.0)
-				ci.draw_rect(Rect2(p - Vector2(4.0 * s, 0), Vector2(5, 1)), Color.WHITE)
-				ci.draw_rect(Rect2(p - Vector2(0, 4), Vector2(1, 5)), Color.WHITE)
-		"irrtuermer":   # Blaupause: Millimeterpapier und ein Zahnrad, das langsam läuft
-			var g := r.grow(-3.0)
-			var x := g.position.x + 8.0
-			while x < g.end.x:
-				ci.draw_rect(Rect2(x, g.position.y + 8.0, 1.0, g.size.y - 16.0), Color(a, 0.07))
-				x += 8.0
-			var y := g.position.y + 10.0
-			while y < g.end.y - 8.0:
-				ci.draw_rect(Rect2(g.position.x, y, g.size.x, 1.0), Color(a, 0.07))
-				y += 8.0
-			zahnrad(ci, Vector2(r.end.x - 13.0, r.position.y + 13.0), 8.0, zeit * 0.5, Color("f0c040"))
-			zahnrad(ci, Vector2(r.end.x - 26.0, r.position.y + 9.0), 5.0, -zeit * 0.8, a)
-
-
-static func zahnrad(ci: CanvasItem, m: Vector2, r: float, winkel: float, farbe: Color) -> void:
-	for i in 8:
-		var v := Vector2.RIGHT.rotated(winkel + TAU * i / 8.0)
-		ci.draw_line(m + v * r * 0.6, m + v * r, farbe, 2.0)
-	ci.draw_arc(m, r * 0.62, 0.0, TAU, 16, farbe, 2.0)
+	ci.draw_colored_polygon(Stil.fase(Rect2(mitte - Vector2(5, 5), Vector2(10, 10)), 2.0), DUNKEL)
+	Stil.schreibe_mittig(ci, mitte, TASTE[p], Stil.NORMAL, farbe)
 
 
 ## Leiste mit dunklem Grund, 1 UI-Pixel Rand.

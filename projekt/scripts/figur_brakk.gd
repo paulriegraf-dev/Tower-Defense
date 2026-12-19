@@ -5,7 +5,8 @@ extends FigurKit
 ##   [Q] Ladeschuss: kurz laden (steht still), dann ein durchschlagender Strahl in Richtung des Ziels. Wälle halten ihn auf.
 ##   [E] Lichtsäule: gezielt auf ein Feld, brennt dort eine Zeit lang alles im Umkreis.
 ##   [R] Klonmaschine (main.stelle_klonmaschine, Pause über mehrere Runden).
-## Aura „Kommando“ und die Aura-Karten: held_aura.gd.
+## Aura „Kommando“ und die Aura-Karten: held_aura.gd. Meisterstück „Doppelgänger“: held_doppel.gd läuft und zeigt sich,
+## der Schaden seiner Schüsse, Strahlen und Säulen steht hier.
 
 const STRAHL := Color("a66bff")
 const KERN := Color("8ff0ff")
@@ -17,6 +18,7 @@ var _schuss_nr := 0
 var hitze := 0.0                # Hitzestau: Sekunden Dauerfeuer
 var _letzter_schuss := 99.0
 var ueberhitzt := 0.0
+var doppel: HeldDoppel = null
 
 
 func _init(p_k: Kommandant, id: String) -> void:
@@ -33,6 +35,7 @@ func weiter(delta: float) -> void:
 	_letzter_schuss += delta
 	if hat("hitzestau"):
 		_hitzestau(delta)
+	_doppel_weiter(delta)
 	for s: Dictionary in saeulen:
 		_saeule_weiter(s, delta)
 	saeulen = saeulen.filter(func(s: Dictionary) -> bool: return float(s["rest"]) > 0.0)
@@ -78,6 +81,46 @@ func schuss(ziel: Gegner) -> void:
 	var p := perk("querschlaeger")
 	if not p.is_empty() and _schuss_nr % int(p["jeder"]) == 0:
 		_querschlag(ziel, pos, p)
+	_doppel_schuss(ziel)
+
+
+# ------------------------------------------------------------ Doppelgänger
+
+func _doppel_weiter(delta: float) -> void:
+	var da: bool = hat("doppelgaenger") and spiel.im_kampf() and not k.gefallen
+	if not da:
+		_doppel_weg()
+		return
+	if not is_instance_valid(doppel):
+		doppel = HeldDoppel.neu(k)
+	doppel.weiter(delta)
+
+
+func _doppel_weg() -> void:
+	if is_instance_valid(doppel):
+		doppel.verschwinde()
+	doppel = null
+
+
+## Er schießt mit, am liebsten auf ein anderes Ziel in Reichweite.
+func _doppel_schuss(erstes: Gegner) -> void:
+	if not is_instance_valid(doppel):
+		return
+	var ort := doppel.position
+	var ziel: Gegner = null
+	for g: Gegner in spiel.gegner:
+		if g != erstes and is_instance_valid(g) and not g._tot and not spiel._geschuetzt(g) and g.position.distance_to(ort) <= k.reichweite_jetzt() * Werte.ZELLE \
+				and karte.sicht_frei(ort, g.position) and (ziel == null or g.position.distance_to(ort) < ziel.position.distance_to(ort)):
+			ziel = g
+	if ziel == null:
+		if not is_instance_valid(erstes) or erstes._tot:
+			return
+		ziel = erstes
+	doppel.bild.flip_h = ziel.position.x < ort.x
+	doppel.bild.angriff(float(d["angriff_dauer"]) / takt_faktor())
+	spiel.strahl(spiel.bild_punkt(ort, doppel.muendung() - ort), ziel.position + Vector2(0, -8), HeldKopie.FARBE, 2.0)
+	_quelle_setzen()
+	ziel.nimm_schaden(float(d["schaden"]) * float(perk("doppelgaenger")["anteil"]))
 
 
 func _querschlag(erster: Gegner, von: Vector2, p: Dictionary) -> void:
@@ -137,11 +180,17 @@ func wirke(t: String, punkt: Vector2) -> String:
 		laden_rest = float(d["q"]["laden"])
 		_lade_ziel = punkt
 		k._sprite.einmal(Figur.Q, float(d["faehigkeit_sek"][0]))
+		if is_instance_valid(doppel):
+			doppel.bild.flip_h = punkt.x < doppel.position.x
+			doppel.bild.einmal(Figur.Q, float(d["faehigkeit_sek"][0]))
 		Ton.am_ort(spiel, "ladestrahl_laden", k.position)
 	else:
 		e_rest = float(d["e"]["abkling"])
 		k._sprite.einmal(Figur.E, float(d["faehigkeit_sek"][1]))
 		_rufe_saeule(in_weite(punkt, float(d["e"]["weite"])))
+		if is_instance_valid(doppel):   # seine Säule steht zwei Felder weiter vorn am Gegnerweg
+			doppel.bild.einmal(Figur.E, float(d["faehigkeit_sek"][1]))
+			_rufe_saeule(gegnerweg_zurueck(in_weite(punkt, float(d["e"]["weite"])), 2)[-1], float(perk("doppelgaenger")["anteil"]))
 		var sp := perk("spiegelsaeule")
 		if not sp.is_empty():
 			var gespiegelt := spiegel_punkt(in_weite(punkt, float(d["e"]["weite"])), float(sp["weite"]))
@@ -160,28 +209,9 @@ func in_weite(punkt: Vector2, weite: float) -> Vector2:
 func _ladeschuss() -> void:
 	if not spiel.im_kampf():
 		return
-	var q: Dictionary = d["q"]
-	var durch := perk("durchschlag")
-	var splitter := perk("splitterladung")
-	var ri := (_lade_ziel - k.position).normalized()
-	if ri == Vector2.ZERO:
-		ri = Vector2.LEFT if k._sprite.flip_h else Vector2.RIGHT
-	var ende := strahl_ende(ri)
-	if not splitter.is_empty() and k.position.distance_to(_lade_ziel) < k.position.distance_to(ende):
-		ende = _lade_ziel
-	var schaden := float(q["schaden"]) * float(durch.get("mal", 1.0))
-	_treffe_linie(k.position, ende, float(q["breite"]) * Werte.ZELLE, schaden, [])
-	var von: Vector2 = spiel.bild_punkt(k.position, muendung() - k.position)
-	HeldFx.strahl(spiel, von, ende + Vector2(0, -8), 18.0, STRAHL, 0.35)
-	HeldFx.zeige(spiel, "einschlag", ende, STRAHL.lightened(0.4))
-	Ton.am_ort(spiel, "ladestrahl_loesen", k.position)
-	if not splitter.is_empty():
-		var schon: Array = []
-		for i in int(splitter["splitter"]):
-			var r := ri.rotated(TAU * (i + 0.5) / float(splitter["splitter"]))
-			var bis := ende + r * float(splitter["weite"]) * Werte.ZELLE
-			_treffe_linie(ende, bis, 10.0, schaden * float(splitter["anteil"]), schon)
-			HeldFx.strahl(spiel, ende + Vector2(0, -8), bis + Vector2(0, -8), 8.0, STRAHL, 0.3)
+	var ende := _strahl_ab(k.position, muendung(), 1.0)
+	if is_instance_valid(doppel):
+		_strahl_ab(doppel.position, doppel.muendung(), float(perk("doppelgaenger")["anteil"]))
 	if hat("sammelruf"):
 		for e in k.gesammelt:   # die Truppen der Aura stürmen mit
 			if is_instance_valid(e):
@@ -191,18 +221,46 @@ func _ladeschuss() -> void:
 		k.gesammelt.clear()
 
 
-## Wie weit der Strahl in Richtung `ri` kommt (auch für die Vorschau beim Zielen).
-func strahl_ende(ri: Vector2) -> Vector2:
+## Ein Ladeschuss von `ort` aus, der aus `lauf` kommt, mit `mal`-facher Kraft. Rückgabe: sein Ende.
+func _strahl_ab(ort: Vector2, lauf: Vector2, mal: float) -> Vector2:
+	var q: Dictionary = d["q"]
+	var durch := perk("durchschlag")
+	var splitter := perk("splitterladung")
+	var ri := (_lade_ziel - ort).normalized()
+	if ri == Vector2.ZERO:
+		ri = Vector2.LEFT if k._sprite.flip_h else Vector2.RIGHT
+	var ende := strahl_ende(ri, ort)
+	if not splitter.is_empty() and ort.distance_to(_lade_ziel) < ort.distance_to(ende):
+		ende = _lade_ziel
+	var schaden := float(q["schaden"]) * float(durch.get("mal", 1.0)) * mal
+	_treffe_linie(ort, ende, float(q["breite"]) * Werte.ZELLE, schaden, [])
+	var von: Vector2 = spiel.bild_punkt(ort, lauf - ort)
+	HeldFx.strahl(spiel, von, ende + Vector2(0, -8), 18.0 if mal >= 1.0 else 12.0, STRAHL, 0.35)
+	HeldFx.zeige(spiel, "einschlag", ende, STRAHL.lightened(0.4))
+	Ton.am_ort(spiel, "ladestrahl_loesen", k.position)
+	if not splitter.is_empty():
+		var schon: Array = []
+		for i in int(splitter["splitter"]):
+			var r := ri.rotated(TAU * (i + 0.5) / float(splitter["splitter"]))
+			var bis := ende + r * float(splitter["weite"]) * Werte.ZELLE
+			_treffe_linie(ende, bis, 10.0, schaden * float(splitter["anteil"]), schon)
+			HeldFx.strahl(spiel, ende + Vector2(0, -8), bis + Vector2(0, -8), 8.0, STRAHL, 0.3)
+	return ende
+
+
+## Wie weit der Strahl in Richtung `ri` kommt (auch für die Vorschau beim Zielen). `ort` INF = von Brakk aus.
+func strahl_ende(ri: Vector2, ort := Vector2.INF) -> Vector2:
+	var von := k.position if ort == Vector2.INF else ort
 	if hat("durchschlag"):
-		var p := k.position
+		var p := von
 		while karte.in_karte(karte.zelle_bei(p + ri * 16.0)):
 			p += ri * 16.0
 		return p
 	var weite := float(d["q"]["weite"]) * Werte.ZELLE
-	var ende := k.position
+	var ende := von
 	for i in range(1, int(weite / 16.0) + 1):
-		var p := k.position + ri * 16.0 * i
-		if not karte.in_karte(karte.zelle_bei(p)) or not (karte.sicht_von_wall(k.posten_zelle, k.position, p) if k.oben else karte.sicht_frei(k.position, p)):
+		var p := von + ri * 16.0 * i
+		if not karte.in_karte(karte.zelle_bei(p)) or not (karte.sicht_von_wall(k.posten_zelle, k.position, p) if k.oben and von == k.position else karte.sicht_frei(von, p)):
 			break
 		ende = p
 	return ende
@@ -220,7 +278,7 @@ func _treffe_linie(von: Vector2, nach: Vector2, halb: float, schaden: float, sch
 
 # ------------------------------------------------------------ Lichtsäule
 
-func _rufe_saeule(pos: Vector2) -> void:
+func _rufe_saeule(pos: Vector2, mal := 1.0) -> void:
 	var e: Dictionary = d["e"]
 	var sek := float(e["sek"])
 	var weg: Array[Vector2] = [pos]
@@ -229,7 +287,7 @@ func _rufe_saeule(pos: Vector2) -> void:
 		sek *= float(wander["sek_mal"])
 		weg = gegnerweg_zurueck(pos, int(wander["felder"]))
 	Ton.am_ort(spiel, "saeule", pos)
-	saeulen.append({"pos": pos, "ruf": float(e["ruf"]), "rest": sek, "lang": sek, "takt": 0.0, "weg": weg, "bild": null})
+	saeulen.append({"pos": pos, "ruf": float(e["ruf"]), "rest": sek, "lang": sek, "mal": mal, "takt": 0.0, "weg": weg, "bild": null})
 
 
 func _saeule_weiter(s: Dictionary, delta: float) -> void:
@@ -239,7 +297,7 @@ func _saeule_weiter(s: Dictionary, delta: float) -> void:
 		s["ruf"] = float(s["ruf"]) - delta
 		return
 	if s["bild"] == null and float(s["rest"]) > 0.0:
-		s["bild"] = HeldFx.zeige(spiel, "saeule", s["pos"], Color("cfa8ff"), 100000.0)
+		s["bild"] = HeldFx.zeige(spiel, "saeule", s["pos"], Color("cfa8ff") if float(s["mal"]) >= 1.0 else HeldKopie.FARBE, 100000.0)
 	s["rest"] = float(s["rest"]) - delta
 	if float(s["rest"]) <= 0.0:
 		if is_instance_valid(s["bild"]):
@@ -259,7 +317,7 @@ func _saeule_weiter(s: Dictionary, delta: float) -> void:
 		spiel.schuss_herkunft = Vector2.INF   # von oben: kein Schildträger deckt
 		for g: Gegner in spiel.gegner.duplicate():
 			if is_instance_valid(g) and not g._tot and not spiel._geschuetzt(g) and g.position.distance_to(s["pos"]) <= float(d["e"]["radius"]) * Werte.ZELLE:
-				g.nimm_schaden(float(d["e"]["schaden"]))
+				g.nimm_schaden(float(d["e"]["schaden"]) * float(s["mal"]))
 
 
 ## Punkte von `pos` den Gegnerweg zurück zum Start, `felder` weit (nur `pos`, wenn der Weg zu fern liegt).
@@ -330,6 +388,7 @@ func tod_bild() -> void:
 
 func faellt() -> void:
 	super.faellt()
+	_doppel_weg()
 	laden_rest = 0.0
 	for s: Dictionary in saeulen:
 		if is_instance_valid(s["bild"]):

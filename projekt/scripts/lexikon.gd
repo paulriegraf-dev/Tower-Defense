@@ -1738,23 +1738,24 @@ func _budget_abschnitte() -> Array:
 
 
 ## Figur Paul – Münzschnipsen, Schmiergeld, Koffer-Wurf, Reality Shift, selbst bauen.
-## Steuerung, Stufenleiter und Meister-Karten eines Helden (Normalmodus), Abschnitte für die Truppenübersicht.
+## Steuerung, Stufenleiter und Helden-Karten eines Helden (Normalmodus), Abschnitte für die Truppenübersicht.
 func _held_abschnitte(id: String) -> Array:
 	var leiter := []
 	for p: String in HeldStufen.PLAETZE:
 		var e := HeldStil.platz(id, p)
 		var taste: String = "[%s] " % HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") + " " if p == "aura" else "")
 		leiter.append(tr("Stufe %d") % HeldStufen.frei_ab(p) + ": " + taste + tr(str(e[0])) + " – " + tr(str(e[1])))
-	leiter.append(tr("Stufe %d: Meister. Für jeden Platz eine von zwei Karten, gilt für die Partie.") % HeldStufen.hoechste())
+	var ab := HeldStufen.KARTEN_PLAETZE.map(func(p: String) -> String: return str(HeldStufen.karte_ab(p)))
+	leiter.append(tr("Stufe %s: je eine von zwei Helden-Karten wählen, gilt für die Partie.") % ", ".join(ab))
 	leiter.append(tr("Jede Stufe: +%d %% Schaden, +%d %% Leben.") % [roundi(float(Werte.HELD_STUFEN["schaden_je"]) * 100.0), roundi(float(Werte.HELD_STUFEN["leben_je"]) * 100.0)])
 	var karten := []
-	for p: String in HeldStufen.PLAETZE:
+	for p: String in HeldStufen.KARTEN_PLAETZE:
 		for k: Dictionary in Werte.HELD_MEISTER[id][p]:
-			karten.append((HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") if p == "aura" else tr("Normal"))) + " · " + tr(str(k["name"])) + ": " + tr(str(k["text"])))
+			karten.append(tr("Stufe %d") % HeldStufen.karte_ab(p) + " · " + (tr("Meisterstück") if p == "finale" else HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") if p == "aura" else tr("Normal"))) + " · " + tr(str(k["name"])) + ": " + tr(str(k["text"])))
 	return [[tr("Steuerung"), Stil.LEUCHT, [
 		tr("Kämpft von selbst. Anklicken oder [C] wählt ihn: Klick auf den Boden = hinlaufen, auf einen Erdwall = hochklettern."),
 		tr("[Q], [E] und [R] gehen auch ohne Auswahl. Zweimal [C]: Kamera zum Helden.")]],
-		[tr("Stufen"), HeldStil.akzent(id), leiter], [tr("Meister-Karten"), Stil.GOLD, karten]]
+		[tr("Stufen"), HeldStil.akzent(id), leiter], [tr("Helden-Karten"), Stil.GOLD, karten]]
 
 
 func _paul_figur_texte() -> Array:

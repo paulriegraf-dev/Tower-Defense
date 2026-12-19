@@ -22,6 +22,7 @@ var reitet := Karte.KEINE       # „Huckepack“: auf diesem PliPlop sitzt er
 var _reit_ziel := Karte.KEINE   # dorthin rollt er gerade
 var _vorgabe: Gegner = null     # „Turmflüsterer“: Ziel des stärksten Turms …
 var _vorgabe_zeit := -1.0       # … gerechnet zu dieser Spielzeit
+var _zwillinge := {}            # „Plop-Armee“: PliPlop -> HeldZwilling
 var pp_wahl := Karte.KEINE      # E: dieser PliPlop wartet auf seine Zelle
 var _finger := false            # in der Überladung abwechselnd der zweite Finger
 
@@ -30,10 +31,26 @@ func weiter(delta: float) -> void:
 	super.weiter(delta)
 	_ueberladen(delta)
 	_reiten()
+	_zwillinge_weiter(delta)
 	if karte.plop_rest > 0.0:
 		karte.plop_rest = maxf(0.0, karte.plop_rest - delta)
 	if pp_wahl != Karte.KEINE and not ist_pliplop(pp_wahl):
 		pp_wahl = Karte.KEINE   # inzwischen zerstört oder abgerissen
+
+
+## „Plop-Armee“: je PliPlop ein Zwilling. Zieht ein PliPlop um, kommt am neuen Platz ein neuer.
+func _zwillinge_weiter(delta: float) -> void:
+	var p := perk("plop_armee")
+	for z: Vector2i in _zwillinge.keys():
+		if p.is_empty() or not ist_pliplop(z):
+			(_zwillinge[z] as Node).queue_free()
+			_zwillinge.erase(z)
+	if p.is_empty():
+		return
+	for z: Vector2i in pliplops():
+		if not _zwillinge.has(z):
+			_zwillinge[z] = HeldZwilling.neu(spiel, z, float(p["groesse"]))
+		(_zwillinge[z] as HeldZwilling).weiter(delta, float(p["anteil"]))
 
 
 func takt_faktor() -> float:
@@ -211,6 +228,11 @@ func wirke(t: String, punkt: Vector2) -> String:
 			ueber[z] = {"rest": float(q["sek"]), "spruenge": int(perk("ueberspannung").get("spruenge", 0))}
 			k._sprite.flip_h = karte.mitte(z).x < k.position.x
 			_blitz(muendung(), karte.mitte(z))
+			if hat("ueberlast"):
+				for t2: Vector2i in karte.ausbau:
+					if t2 != z and _ist_turm(t2) and spiel.held_aura.wirkt(karte.mitte(t2)):
+						ueber[t2] = {"rest": float(q["sek"]), "spruenge": 0}
+						_blitz(muendung(), karte.mitte(t2))
 			k._sprite.einmal(Figur.Q, float(d["faehigkeit_sek"][0]))
 			Ton.am_ort(spiel, "irr_ueberladung", k.position, "tc-arc")
 			notiere(t, punkt)

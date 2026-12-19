@@ -58,6 +58,11 @@ func weiter(delta: float) -> void:
 			_landen()
 
 
+## „Feuersturm“: im Schweben schneller.
+func takt_faktor() -> float:
+	return float(perk("feuersturm").get("takt", 1.0)) if schweben_rest > 0.0 else 1.0
+
+
 func waffe_frei() -> bool:
 	return schrot_rest <= 0.0
 
@@ -215,6 +220,8 @@ func _heilpuls() -> Array:
 	e_rest = float(d["e"]["abkling"])
 	_puls_zeigen = 0.9
 	k._sprite.einmal(Figur.E, float(d["faehigkeit_sek"][1]))
+	if hat("schutzengel"):
+		spiel.held_aura.schutzengel()
 	var zuviel := 0.0
 	var e: Dictionary = d["e"]
 	var radius := float(e["radius"]) * Werte.ZELLE
@@ -286,6 +293,16 @@ func _einschlag(ziel: Vector2, flaeche: float, schaden: float) -> void:
 	spiel.schuss_herkunft = Vector2.INF   # Granate von oben: kein Schildträger deckt
 	spiel.flaechenschaden(ziel, flaeche, schaden, SCHILD_FARBE)
 	spiel.effekte.welle(ziel, flaeche, SCHILD_FARBE, "staub", 0.4)
+	var sturm := perk("feuersturm")
+	if sturm.is_empty():
+		return
+	var weit := float(sturm["radius"]) * Werte.ZELLE   # „Feuersturm“: kleiner Heilpuls am Einschlag
+	spiel.effekte.welle(ziel, weit, HEIL_FARBE, "heilaura", 0.5)
+	for u in spiel.einheiten:
+		if u != k and is_instance_valid(u) and not u.in_batterie() and u.leben < u.max_leben and u.position.distance_to(ziel) <= weit:
+			u.leben = minf(u.max_leben, u.leben + float(sturm["heilung"]))
+			u.queue_redraw()
+			spiel.effekte.heilplus(u.position, HEIL_FARBE)
 
 
 ## Bombenteppich: erst zum nächsten Punkt des Gegnerwegs, dann ihm entlang den Gegnern entgegen.
