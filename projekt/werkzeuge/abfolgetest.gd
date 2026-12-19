@@ -101,11 +101,11 @@ func _process(_delta: float) -> bool:
 				return _fertig()
 			if h.einheit.leben < h.einheit.max_leben * 0.3:
 				h.einheit.leben = h.einheit.max_leben * 0.45   # Phase 2 halten
-			if o.zeit - t0 >= (PHASE2_SEK + 30.0 if art == "sonde" else PHASE2_SEK):   # Sonde 7: der Verstärkungsruf dauert bis zu 25 s
+			if o.zeit - t0 >= (PHASE2_SEK + 45.0 if art in ["sonde", "scharf"] else PHASE2_SEK):   # Sonde 7: der Verstärkungsruf dauert bis zu 25 s; Scharfschütze: die Dunkelhälfte hat ihren eigenen Zyklus
 				var p2: Array = h.abfolge_log.slice(p2_ab).filter(func(x: Dictionary) -> bool: return not bool(x.get("dann", false)))   # der gekoppelte Rest des letzten P1-Angriffs zählt nicht
 				var vorn: Array = h.typ.eroeffnung(true)
-				if art in ["scharf", "sonde", "gunner"]:   # I-6: der Technogunner eröffnet Phase 2 mit Krone → Jagdanker
-					pruefe(not p2.is_empty() and int(p2[0]["i"]) == -1 and ({"scharf": ["zielmarkierung"], "sonde": ["heil"], "gunner": ["anker", "sturmring"]}[art] as Array).has(str(p2[0]["art"])), "P2: zuerst die Eröffnung (%s)" % (str(p2[0]["art"]) if not p2.is_empty() else "–"))
+				if art in ["scharf", "sonde"]:
+					pruefe(not p2.is_empty() and int(p2[0]["i"]) == -1 and ({"scharf": ["zielmarkierung"], "sonde": ["heil"]}[art] as Array).has(str(p2[0]["art"])), "P2: zuerst die Eröffnung (%s)" % (str(p2[0]["art"]) if not p2.is_empty() else "–"))
 				else:
 					pruefe(vorn.is_empty(), "P2: keine Eröffnung")
 				_pruefe_folge(p2.filter(func(x: Dictionary) -> bool: return int(x["i"]) >= 0), h.typ.abfolge(true), "P2")
@@ -149,6 +149,8 @@ func _pruefe_folge(log: Array, tabelle: Array, phase: String) -> void:
 		for a0: String in arten:
 			for d: float in [0.0, 99.0]:
 				erlaubt.append(str(h.typ.ersatz(a0, d)[0]))
+			if a0 == "bunker":
+				erlaubt.append_array(["salve4", "sturmring", "anker"])   # auf der Krone oder ohne deckende Stellung
 		passt = passt and erlaubt.has(str(x["art"]))
 	pruefe(passt, "%s: jeder Angriff gehört zu seinem Schritt" % phase)
 	var gekoppelt := log.filter(func(x: Dictionary) -> bool: return bool(x.get("dann", false)))

@@ -28,6 +28,7 @@ const PEGEL := {
 	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-holo-tipp-a": -21.0, "ui-holo-tipp-b": -25.5, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
 	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "paul_muenzflug": -12.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
 	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
+	"tarnen": -17.0, "boss_sturzflug": -16.0, "boss_duesenstart": -17.0,   # Bosse: Scharfschütze taucht ab, Sonde 7 stürzt und startet
 	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
 	"minigun": -27.0, "laser": -30.5,
 	# Funkturm −5,5 dB (und nur noch alle 2,7 s), Fahnenträger −3 dB, Frostturm −3 dB, Heilturm −4 dB

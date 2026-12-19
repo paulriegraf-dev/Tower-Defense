@@ -5,7 +5,7 @@ extends Node
 ## kulisse, karte, skala=<0.5>; tdMess("lauf") läuft ohne Mausfang; tdMess("halter") zählt gehaltene Shader.
 ## Direktstart ohne Menü: ?mess=<szene>[&held=<anführer>][&ansicht=hd|neu|klassisch]
 ##   brakktut (Übungsgelände/Tutorial) · brakk (Classic) · befehl24 · bossarena · normal · sandbox · tutorial
-##   held: brakk, sonde7, irrtuermer, paul … (Brakk-Modus und Normalmodus); ansicht gilt für Normal/Sandbox.
+##   bossarena: held = scharf, gunner, plasma, sonde (der Boss) · sonst held: brakk, sonde7, irrtuermer, paul … (Brakk-Modus und Normalmodus); ansicht gilt für Normal/Sandbox.
 const SZENEN := ["brakktut", "brakk", "befehl24", "bossarena", "normal", "sandbox", "tutorial"]
 
 static var _da: WebMess = null
@@ -43,7 +43,7 @@ static func pruefe(baum: SceneTree, spiel: Node) -> void:
 		return
 	var held := parameter("held")
 	_ansicht = parameter("ansicht")
-	Werte.setze_anfuehrer(held if held != "" and held != "an" else "brakk")
+	Werte.setze_anfuehrer(held if held != "" and held != "an" and p != "bossarena" else "brakk")   # Bossarena: held = Boss
 	var art := p
 	var karte := "paulland"
 	match p:
@@ -54,6 +54,8 @@ static func pruefe(baum: SceneTree, spiel: Node) -> void:
 			art = "normal"   # die Rogue-Karte bringt ihr Regelpaket mit (wie startmenue._rogue_los)
 			karte = Werte.ORDER24_KARTE_NAME
 			BrakkBossarena.laeuft = p == "bossarena"
+			if p == "bossarena":
+				BossAblauf.waehle(held)
 			Werte.setze_anfuehrer("brakk")
 	spiel.set("naechster_start", art)
 	if not Werte.karte_gross or Werte.karte_name != karte:

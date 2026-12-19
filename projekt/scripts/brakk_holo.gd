@@ -497,8 +497,8 @@ func gegner_balken(g: Vector2) -> void:
 		_ziel_gegner = null
 		return
 	var e = _echt(_ziel_gegner)
-	if e == null:
-		return
+	if e == null or e is Einheit and not (e as Einheit)._sprite.visible:
+		return   # unsichtbar geworden: der Balken darf ihn nicht nachträglich verraten
 	var anteil := clampf(float(e.leben) / maxf(1.0, float(e.max_leben)), 0.0, 1.0)
 	var m := g / 2.0
 	var b := Rect2(m.x - 80.0, m.y - 74.0, 160.0, 5.0)
@@ -561,6 +561,8 @@ func _gegner_name(e: Node) -> String:
 	var o = ego.spiel.order24
 	if o != null and o.nemesis != null:
 		var n := Nemesis.anzeige_name(o.nemesis.person_von(e))
+		if n == "" and o.herausforderer != null and e == o.herausforderer.einheit:
+			n = Nemesis.voller_name(o.herausforderer.person)   # Sonde 7: eigener Datensatz, in keiner Liste
 		if n != "":
 			return n
 	var typ := str(e.get("typ"))

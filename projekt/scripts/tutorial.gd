@@ -189,7 +189,7 @@ func _ready() -> void:
 	_fortschritt.add_theme_color_override("font_color", Color(HOLO_HELL, 0.75))
 	_fortschritt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	knoepfe.add_child(_fortschritt)
-	_btn_ende = _knopf(knoepfe, tr("Tutorial beenden"), false)
+	_btn_ende = _leiser_knopf(tr("Tutorial beenden"))
 	_btn_ende.pressed.connect(beenden)
 	_btn_nein = _knopf(knoepfe, tr("Direkt spielen"), false)
 	_btn_nein.pressed.connect(beenden)
@@ -232,6 +232,22 @@ func _knopf(eltern: Control, text: String, hell: bool) -> Button:
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	eltern.add_child(b)
+	return b
+
+
+## Nur blasser Text ohne Rahmen, außerhalb des Funkfensters: soll nicht wie der nächste Klick aussehen.
+func _leiser_knopf(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	_schrift(b, 16)
+	b.add_theme_color_override("font_color", Color(HOLO_TEXT, 0.5))
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
+	b.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.1, 0.6))
+	b.add_theme_constant_override("outline_size", 4)
+	_wurzel.add_child(b)
 	return b
 
 
@@ -493,6 +509,7 @@ func _lege_box() -> void:
 	var hs := _hinweis.size
 	if ziel.size == Vector2.ZERO:
 		_hinweis.position = _box.position + (Vector2(16, groesse.y + 8) if y < 100.0 else Vector2(16, -hs.y - 8))
+		_lege_ende()
 		return
 	# die Anweisung steht am Ziel – darunter, sonst darüber; nie auf dem Funkfenster
 	var kasten := Rect2(_box.position, groesse).grow(6.0)
@@ -502,6 +519,16 @@ func _lege_box() -> void:
 	hp.x = clampf(hp.x, 8.0, 1272.0 - hs.x)
 	hp.y = clampf(hp.y, 8.0, 712.0 - hs.y)
 	_hinweis.position = hp.round()
+	_lege_ende()
+
+
+## „Tutorial beenden“ unten rechts über der Konsole; steht dort gerade die Anweisung, darüber.
+func _lege_ende() -> void:
+	var g := _btn_ende.size
+	var p := SichererRand.sicher().end - Vector2(8.0, 106.0 * SichererRand.faktor()) - g   # 106 = Höhe des Start-Knopfs mit Abstand
+	if _hinweis.visible and Rect2(p, g).grow(6.0).intersects(Rect2(_hinweis.position, _hinweis.size)):
+		p.y = _hinweis.position.y - g.y - 6.0
+	_btn_ende.position = p.round()
 
 
 func _ziel_rect() -> Rect2:

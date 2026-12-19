@@ -4,3 +4,4 @@
 cull_mode = 2
 vertex_color_use_as_albedo = true
 texture_filter = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

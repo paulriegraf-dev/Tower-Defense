@@ -3,7 +3,7 @@ extends Node
 ## Erst-Einsatz im Browser: löst nach dem Ladebild jede Aktion des Helden einmal aus, jede zum ersten Mal, und meldet
 ## Anfang und Ende jedes Schritts an die Seite (window.tdAblauf, Liste von {n, art, t, nachweis}). Gemessen wird
 ## draußen (werkzeuge/web_ersteinsatz.mjs: längstes Bild, linkProgram-Aufrufe je Schritt).
-## Start: Seite mit ?mess=<brakktut|brakk|befehl24>&held=<held>&ablauf[=schulter]. Nur zum Messen, nie im Spiel.
+## Start: Seite mit ?mess=<brakktut|brakk|befehl24|bossarena>&held=<held, in der Bossarena der Boss>&ablauf[=schulter]. Nur zum Messen, nie im Spiel.
 ## Q, E und Brücke stehen vor einer Wand, geschossen wird auf Boden, Wand und Gegner, Doppelsprung vom Boden und vom Wall.
 ## Nachweis je Schritt: neue 3D-Knoten in dieser Zeit (0 = es ist nichts zu sehen gewesen) und die größte Höhe.
 
@@ -79,7 +79,7 @@ func _process(dt: float) -> void:
 	var s := Time.get_ticks_msec() / 1000.0
 	if _bereit_ab < 0.0:
 		_phasen()
-		if _ladebild() or not EinstiegBereit.bereit() or ego.landet() or ego.brakk == null:
+		if _ladebild() or not EinstiegBereit.bereit() or ego.landet() or ego.brakk == null or (BrakkBossarena.laeuft and not BossAblauf.bereit(spiel)):
 			return
 		_vorbereiten()
 		_bereit_ab = s + RUHE_SEK
@@ -102,7 +102,8 @@ func _process(dt: float) -> void:
 				_bekannt[k] = true
 				neu.append(k.substr(0, 160))
 		_melde({"n": str(_schritte[_i][0]), "art": "ende", "nachweis": {"knoten": _knoten, "hoehe": snappedf(_hoehe_max, 0.01)}, "neu": neu})
-		_aufraeumen()
+		if not BrakkBossarena.laeuft:
+			_aufraeumen()
 		_warte = NACH_SEK
 		return
 	_i += 1
@@ -158,8 +159,9 @@ func _vorbereiten() -> void:
 	spiel.set("budget", 50000)
 	if ego.schulter != null and ego.schulter.an != (sicht == "schulter"):
 		ego.schulter.umschalten()
-	_platz(spiel.karte.zelle_bei(ego._fuss2d()))
-	_aufraeumen()
+	if not BrakkBossarena.laeuft:
+		_platz(spiel.karte.zelle_bei(ego._fuss2d()))
+		_aufraeumen()
 	_plan()
 	var liste: Variant = JSON.parse_string(FileAccess.get_file_as_string(ShaderHalter.LISTE))
 	var fehlen: Array = []   # gehaltene Merkmale ohne Katalog-Eintrag (beim Sammeln übersehen)
@@ -174,6 +176,9 @@ func _vorbereiten() -> void:
 # ------------------------------------------------------------------ Plan
 
 func _plan() -> void:
+	if BrakkBossarena.laeuft:
+		_schritte = BossAblauf.plan(spiel)
+		return
 	var held := ego.anfuehrer()
 	var tasten: Dictionary = Werte.ANFUEHRER_EGO[held]["tasten"]
 	_schritte.append(["Sprung", _taste("leertaste", 0.15, 1.0)])

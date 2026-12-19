@@ -17,3 +17,4 @@ shading_mode = 0
 albedo_texture = SubResource("ImageTexture_e64dt")
 uv1_scale = Vector3(30, 16, 1)
 texture_filter = 2
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

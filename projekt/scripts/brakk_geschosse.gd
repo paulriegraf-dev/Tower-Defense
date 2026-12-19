@@ -342,7 +342,8 @@ func weiter(dt: float) -> void:
 	for b: Dictionary in braende:
 		b["rest"] = float(b["rest"]) - dt
 		if not z.is_empty() and not bool(z["durchlass"]) and float(z["sprung"]) <= Werte.BRAKK_SPRUNG_BODEN \
-				and (z["pos"] as Vector2).distance_to(b["mitte"]) <= float(b["r"]) + Werte.BRAKK_RUMPF * Werte.ZELLE:
+				and (z["pos"] as Vector2).distance_to(b["mitte"]) <= float(b["r"]) + Werte.BRAKK_RUMPF * Werte.ZELLE \
+				and not (bool(b.get("boss", false)) and float(z.get("fuss", 0.0)) > 0.8):   # sein Feuer am Boden reicht nicht auf den Wall
 			_treffe_gezaehlt("brand" if bool(b.get("boss", false)) else "", float(b["dps"]) * dt, str(b.get("typ", "plasmawerfer")), str(b["quelle"]), b["mitte"], false)   # C2: Brandfächer zählt wie seine Treffer (J-7: als „brand“)
 	braende = braende.filter(func(b: Dictionary) -> bool: return float(b["rest"]) > 0.0)
 	noch = []

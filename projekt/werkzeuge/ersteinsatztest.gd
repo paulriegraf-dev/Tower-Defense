@@ -19,6 +19,7 @@ const RUHE_SEK := 2.0           # nach dem Vorwärmen und der Landung, bevor der
 var spiel: Node
 var ego: EgoModus
 var held := "brakk"
+var boss := ""
 var sicht := "ego"
 var modus := "classic"
 var protokoll := ""
@@ -57,6 +58,10 @@ func _initialize() -> void:
 	BrakkTutorial.erzwingen = false
 	BrakkTutorial.direkt = modus == "uebung"
 	BrakkBossarena.laeuft = modus == "bossarena"
+	if BossAblauf.BOSSE.has(held):   # Bossarena: statt des Helden der Boss („scharf ego bossarena“) – seine Angriffe einzeln
+		boss = held
+		held = "brakk"
+		BossAblauf.waehle(boss)
 	Werte.setze_anfuehrer(held)
 	var art := "brakk"
 	if modus in ["befehl24", "bossarena"]:
@@ -110,6 +115,8 @@ func _process(dt: float) -> bool:
 		_messen_zuruecksetzen()
 		return false
 	_werten(ms, s)
+	if boss != "":
+		ego.brakk.leben = ego.brakk.max_leben
 	_halten()
 	if _warte > 0.0:
 		_warte -= dt
@@ -139,6 +146,9 @@ func _wartet_noch() -> bool:
 		grund = "kein Held"
 	elif ego.landet():
 		grund = "Landung"
+	elif boss != "" and not BossAblauf.bereit(spiel):
+		grund = "Duell"
+	if ego.landet():
 		var tut: Variant = spiel.get("tutorial")
 		if tut is BrakkTutorial and modus != "uebung" and (tut as BrakkTutorial).braucht_maus():
 			(tut as BrakkTutorial)._ablehnen()   # Frage „Tutorial?“ – nein
@@ -250,6 +260,9 @@ func _aufraeumen() -> float:
 
 func _plan() -> void:
 	_schritte.clear()
+	if boss != "":
+		_schritte = BossAblauf.plan(spiel)
+		return
 	var tasten: Dictionary = Werte.ANFUEHRER_EGO[held]["tasten"]
 	for t: String in Werte.EGO_TASTEN:
 		var was := str(tasten.get(t, ""))
@@ -392,7 +405,7 @@ func _ende(grund: String) -> void:
 	var doppelt := ShaderHalter.doppelte()
 	var ok := _fehler == 0 and neu == 0 and doppelt.is_empty() and grund == ""
 	var kopf := "ERSTEINSATZ %s %s/%s/%s: %d Bilder über %.0f ms, längstes %.1f ms, %d Shader fehlen im Katalog, %d doppelte Shader-Objekte, gehalten %d, bereit nach %.1f s%s" % [
-		"OK" if ok else "FEHL", held, sicht, modus, _fehler, GRENZE_MS, _max, neu, doppelt.size(), ShaderHalter.anzahl(), _bereit_nach,
+		"OK" if ok else "FEHL", boss if boss != "" else held, sicht, modus, _fehler, GRENZE_MS, _max, neu, doppelt.size(), ShaderHalter.anzahl(), _bereit_nach,
 		(" – " + grund) if grund != "" else ""]
 	var aus: Array[String] = [kopf]
 	for d: String in doppelt:

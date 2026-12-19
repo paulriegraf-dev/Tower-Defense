@@ -4,3 +4,4 @@
 transparency = 1
 cull_mode = 2
 shading_mode = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

@@ -16,3 +16,4 @@ image = SubResource("Image_gy8eo")
 transparency = 1
 shading_mode = 0
 albedo_texture = SubResource("ImageTexture_e64dt")
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

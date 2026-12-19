@@ -18,3 +18,4 @@ shading_mode = 0
 albedo_texture = SubResource("ImageTexture_e64dt")
 texture_filter = 0
 texture_repeat = false
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

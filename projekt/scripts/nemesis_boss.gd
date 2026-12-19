@@ -68,6 +68,10 @@ func tumble_ok() -> bool:
 
 
 ## So lange bis zur nächsten Wallkrone; INF = er bleibt am Boden.
+func ohne_sicht() -> bool:   # beginnt sein nächster Angriff auch ohne Sicht auf Brakk?
+	return false
+
+
 func wall_abkling() -> float:
 	return 9.0
 
@@ -100,6 +104,11 @@ func steht() -> bool:
 ## C3: Schaden, der bei ihm ankommt (Sonde 7: Heil-Impuls brechen, geborgen statt gefallen).
 func vor_treffer(menge: float) -> float:
 	return menge
+
+
+## Fängt ein Schild des Bosses den Schaden an dieser (anderen) Truppe ganz ab? (Elite-Schützen des Scharfschützen)
+func blockt(_e: Einheit) -> bool:
+	return false
 
 
 ## C3: Dürfen die Bodentruppen jetzt auf Brakk schießen? (Verstärkungsruf)

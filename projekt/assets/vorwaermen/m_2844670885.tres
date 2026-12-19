@@ -3,3 +3,4 @@
 [resource]
 transparency = 1
 shading_mode = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

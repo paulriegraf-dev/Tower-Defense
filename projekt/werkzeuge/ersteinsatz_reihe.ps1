@@ -19,7 +19,8 @@ $faelle = @(
 	"brakk ego classic", "brakk schulter classic", "sonde7 ego classic", "sonde7 schulter classic",
 	"irrtuermer ego classic", "irrtuermer schulter classic", "paul schulter classic",
 	"brakk ego uebung", "sonde7 ego uebung", "irrtuermer schulter uebung", "paul schulter uebung",
-	"brakk ego befehl24", "brakk schulter befehl24", "brakk ego bossarena"
+	"brakk ego befehl24", "brakk schulter befehl24", "brakk ego bossarena",
+	"scharf ego bossarena", "gunner ego bossarena", "plasma schulter bossarena", "sonde ego bossarena"
 )
 if ($Nur -ne "") { $faelle = $Nur -split "," | ForEach-Object { $_.Trim() } }
 $fehl = 0

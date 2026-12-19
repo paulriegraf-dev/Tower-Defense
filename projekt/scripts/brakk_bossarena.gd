@@ -327,8 +327,9 @@ static func abstand_mittel(z: Dictionary) -> float:
 
 ## H-11: lesbare Namen der Angriffsarten in der Zählung.
 const ART_TEXT := {"salve": "Salve", "sturm": "Sturm", "laser": "Laser", "reihe": "Reihenwelle", "saeule": "Lichtsäule", "stellung": "Stellungen",
-	"klon": "Klon", "zielmarkierung": "Zielmarkierung", "anker": "Jagdanker-Zug", "ring": "Ring", "salve4": "4er-Salve", "minigun": "Minigun",
-	"sturmring": "Sturmring", "moerser": "Mörser", "glut": "Nachglühen", "wallsprenger": "Wallsprenger", "abpraller": "Abpraller", "brand": "Brand"}
+	"klon": "Klon", "zielmarkierung": "Zielmarkierung", "anker": "Jagdanker-Zug", "ring": "Ring", "salve4": "4er-Salve", "minigun": "Minigun", "bunker": "Bunkerfeuer",
+	"sturmring": "Sturmring", "moerser": "Mörser", "glut": "Nachglühen", "kronenbrand": "Kronenbrand", "wallsprenger": "Wallsprenger", "abpraller": "Abpraller", "brand": "Brand",
+	"mg": "Feuerstoß", "schub": "Luftsturz", "sturz": "Granaten", "ueberflug": "Tiefflug", "schrot": "Schrotstoß", "scheuch": "Scheuchfeld"}
 
 
 ## Anteil des Schadens am Boss, der in seinen verwundbaren Fenstern ankam (Prozent).

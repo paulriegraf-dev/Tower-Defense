@@ -82,6 +82,7 @@ func _process(d: float) -> void:
 					if is_instance_valid(n):
 						n.queue_free()
 				_teile.clear()
+				_abdunkeln(false)
 				ego.fx.leeren()   # Schüsse, Funken, Strahlen des Trockenlaufs nicht nach dem Ladebild weiterzeigen
 				_schritt = 2
 		2:
@@ -132,6 +133,17 @@ func _zeichnen() -> void:
 			ego.hd.add_child(mi)
 			mi.global_position = mitte + rechts * (seite + 0.08 * float(i - 1)) + hoch * 0.15
 			_teile.append(mi)
+	if ego.spiel.order24 != null:   # Effekte der Bosse
+		_teile.append_array(NemesisFx.vorwaermen(ego.hd, mitte - hoch * 0.1, rechts))
+		var schild := NemesisEliteSchuetzen.kuppel(ego.hd)
+		schild.scale *= 0.1
+		schild.position = mitte
+		_teile.append(schild)
+		var wabenschild := NemesisPlasmaSchild.neu(ego.hd).knoten
+		wabenschild.scale *= 0.1
+		wabenschild.position = mitte
+		_teile.append(wabenschild)
+		_abdunkeln(true)
 	if ego.schulter_an():
 		ego.schulter.staub(1.0)
 
@@ -163,6 +175,15 @@ func _klaenge_anspielen() -> void:
 		add_child(p)
 		p.play()
 		_teile.append(p)
+
+
+## Der Scharfschütze dunkelt den Kampfplatz ab (NemesisSniperDunkel): dafür braucht der Bildabschluss eine eigene
+## Shader-Variante. Einmal mit voller Helligkeit einschalten, dann liegt sie bereit.
+func _abdunkeln(an: bool) -> void:
+	var env: Environment = ego.hd.get("_umgebung")
+	if env != null and ego.spiel.order24 != null:
+		env.adjustment_brightness = 1.0
+		env.adjustment_enabled = an
 
 
 func _blende_an() -> void:

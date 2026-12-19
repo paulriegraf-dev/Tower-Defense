@@ -915,6 +915,9 @@ msgstr "Tumble!"
 msgid "%s: „Den Trick kenne ich.“"
 msgstr "%s: \"I know that trick.\""
 
+msgid "Die Krone glüht – runter!"
+msgstr "The wall top is glowing, get down!"
+
 msgid "Vom Wall gestoßen!"
 msgstr "Knocked off the wall!"
 

@@ -773,7 +773,7 @@ func _hoechstens_px(traeger: Node2D, s: Sprite2D, pixel: float, max_px: float) -
 	# Zelle mit ihren leeren Zeilen – gleiches Maß für alle Bilder des Blatts, die Größe springt nicht.
 	var steh := Rect2(0.0, 0.0, zelle_h, zelle_h)
 	zelle_h = maxf(1.0, zelle_h - float(_leer_oben(s.texture, steh)) - float(_leer_unten(s.texture, steh)))
-	var d := maxf(0.05, kamera.global_position.distance_to(_welt_3d(traeger.global_position, 0.6)))
+	var d := maxf(0.05, kamera.global_position.distance_to(_welt_3d(traeger.global_position, 0.6 + float(traeger.get_meta("hebt_ab", 0.0)))))
 	var px := zelle_h * pixel / (2.0 * d * tan(deg_to_rad(kamera.fov) * 0.5)) * 1080.0
 	return pixel * max_px / px if px > max_px else pixel
 

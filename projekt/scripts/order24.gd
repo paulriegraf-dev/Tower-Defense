@@ -1600,6 +1600,8 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 		if e.kampfunfaehig:
 			t._tot = true   # Nemesis – liegt schon am Boden (zählt nicht noch einmal als Kill)
 			return
+		if herausforderer.typ != null and herausforderer.typ.blockt(e):
+			return   # unter dem Schild seines Bosses
 		nemesis.von_brakk(e)   # Begegnung läuft
 		nemesis.faehigkeiten.von_brakk(e, str(spiel.brakk_quelle) == "lanze")   # Ladestrahl stoppt den Sturmlauf
 		if str(spiel.brakk_quelle) == "lanze":

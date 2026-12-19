@@ -4,11 +4,12 @@ extends NemesisBoss
 ##  - Werte: Leben × 1,3, Tempo × 0,85, Sprung selten (Takt am oberen Ende), kein Tumble – nur ein Seitschritt.
 ##  - Phase 1: Mörser (steil nach oben, 3–4 rote Kreise, Einschlag nach 1,4 s), Sturm mit Gel (wie der Sturm, am Treffpunkt
 ##    eine Gelfläche 8 s: darin halbes Tempo, bis Brakk zweimal gesprungen ist; höchstens drei; danach ein kurzes
-##    Fenster), Abpraller (vier langsame, leuchtende Schüsse, prallen bis zu dreimal von Erdwällen und Lichtwand ab).
+##    Fenster; oft zweimal hintereinander, beim Losrennen wirft er Brandgeschosse hinter sich: nemesis_plasma_feuer.gd), Abpraller (vier langsame, leuchtende Schüsse, prallen bis zu dreimal von Erdwällen und Lichtwand ab).
 ##  - G2-5 (27.11., Paul): Im Ansturm (vom Start bis zum Aufprall) trägt er vorn einen Schild – 25 % Schaden von vorn,
-##    von der Seite und hinten normal; beim Aufprall zerspringt er.
-##  - Phase 2: dazu der Brandfächer (3–4 Geschosse, 1,0 s Ansage, prallen einmal ab, legen je ein Brandfeld 6 s; höchstens
-##    vier zugleich).
+##    von der Seite und hinten normal; beim Aufprall zerspringt er (Bild: nemesis_plasma_schild.gd).
+##  - Phase 2: dazu der Brandfächer (prallt einmal ab, je Geschoss ein Brandfeld; höchstens BOSS_PLASMA_BRAND_MAX zugleich).
+##  - Auf den Wällen ist Brakk nie lange sicher: jeder Sturm wird zum Wallsprenger (danach brennt die Krone), der Mörser
+##    belegt die Krone dichter, und nach BOSS_PLASMA_KRONE_SEK glühen die Wallfelder um ihn auf und brennen (Kronenglut).
 
 const ROT := Color("ff3b3b")
 const GEL := Color("7dff6a")
@@ -19,19 +20,16 @@ var klebt := false             # Brakk steckt im Gel …
 var _spruenge := 0             # … und ist seitdem so oft gesprungen …
 var _befreit := false          # … zweimal: frei, bis er das Gel verlässt
 ## G2-5 (27.11., Paul): Sturmschild – vom Start des Ansturms bis zum Aufprall eine Platte vorn (25 % Schaden), dann zerspringt sie
-var _schild: Node3D = null
+var _schild: NemesisPlasmaSchild = null
 var schild_richtung := Vector2.ZERO   # seine Laufrichtung im Ansturm (vorn)
 var _schild_letzte := Vector2.INF
 var schild_zersprungen := 0           # Prüfung
 var schild_geblockt := 0              # Boss-Präsenz 6: geblockte Treffer (Prüfung)
-var _schild_t := 0.0                  # Boss-Präsenz 6: Zeit für das Schimmern …
-var _abprall_t := -1.0                # … und des letzten Abprall-Funkens
-var _splitter: Array = []             # … und die zerspringenden Schilde {"s": Sprite3D, "t"}
-const SCHILD_BLATT := "res://assets/neu/fx/brakk/plasmaschild.png"     # Boss-Präsenz 6: 4 Bilder Schimmern (PixelLab, Violett-Rampe)
-const SPLITTER_BLATT := "res://assets/neu/fx/brakk/schild_splitter.png" # 6 Bilder Splitter
-const SCHILD_LILA := Color("b08fb0")
+var _schild_t := 0.0                  # Zeit für den Klang …
+var _abprall_t := -1.0                # … und des letzten geblockten Treffers
+var _splitter: Array = []             # zerspringende Schilde (NemesisPlasmaSchild)
+var brandwerk := NemesisPlasmaFeuer.new(self)
 ## J-1 (27.11., Paul): Höhen – Brakk auf einer Krone
-var brakk_oben_t := 0.0                # so lange steht Brakk schon auf einer Krone (s)
 var _stoss := {}                      # Wallsprenger: Brakk fliegt herunter {"r", "rest", "tempo"}
 var wallsprenger := 0                 # Zählung
 var _stoss_hinweis := 0.0             # Paul (27.11.): HUD „Vom Wall gestoßen!“ so lange
@@ -93,21 +91,23 @@ func gewichte(abstand_felder: float, _letzte: Array) -> Dictionary:
 	return g
 
 
-## J-5 (27.11., Paul): P1 Mörser · Abpraller · Sturm+Gel · Mörser · Abpraller · [Sturm+Gel | Mörser]; Druck = Mörser → Abpraller
-## (0,4 s, danach 2,25 s Belohnung). P2: Brandfächer · Mörser · Sturm+Gel · Abpraller · Mörser · [Brandfächer | Sturm+Gel], Fenster
-## × 0,7 (Druck dort wie bisher Brandfächer → Mörser – Setzung). Steht Brakk auf einem Wall, wird jeder Sturm zum Wallsprenger
-## (ersatz). Nach dem Sturm mit Gel ist das Fenster kurz (BOSS_PLASMA_GEL_FENSTER), nach dem Mörser BOSS_PLASMA_FENSTER_MOERSER.
+## Jeder zweite Schritt ist ein Sturm, gern zweimal hintereinander (dazwischen BOSS_PLASMA_DOPPEL_FENSTER). So liegen Gel und
+## Feuer bald überall. P1: Sturm–Sturm · Mörser → Abpraller · Sturm · Mörser · Sturm · [Abpraller | Mörser]. P2: Druck aus
+## Brandfächer → Sturm → Sturm, dann Mörser · Abpraller · Sturm · Brandfächer · Sturm, Fenster × 0,7. Steht Brakk auf einem Wall, wird der Sturm
+## zum Wallsprenger (ersatz). Nach dem Sturm mit Gel ist das Fenster kurz (BOSS_PLASMA_GEL_FENSTER).
 func abfolge(phase2: bool) -> Array:
 	var mal := Werte.BOSS_ABFOLGE_P2_FENSTER if phase2 else 1.0
 	var f := Werte.BOSS_PLASMA_FENSTER * mal   # J-4
 	var fm := Werte.BOSS_PLASMA_FENSTER_MOERSER * mal   # J-4: nach dem Mörser
 	var b := Werte.BOSS_ABFOLGE_BEWEGUNG
 	var fs := f * Werte.BOSS_PLASMA_GEL_FENSTER
+	var doppel := s("sturm", Werte.BOSS_PLASMA_DOPPEL_FENSTER, 0.0)
+	var d := {"druck": true}
 	if not phase2:
-		return [s("moerser", fm, b, {"druck": true}), s("abpraller", f, b, {"druck": true}), s("sturm", fs, b), s("moerser", fm, b), s("abpraller", f, b),
-			s(["sturm", "moerser"], f, b, {"fenster_je": {"sturm": fs, "moerser": fm}})]
-	return [s("brandfaecher", f, b, {"druck": true}), s("moerser", fm, b, {"druck": true}), s("sturm", fs, b), s("abpraller", f, b), s("moerser", fm, b),
-		s(["brandfaecher", "sturm"], f, b, {"fenster_je": {"sturm": fs}})]
+		return [doppel, s("sturm", fs, b), s("moerser", fm, b, d), s("abpraller", f, b, d), s("sturm", fs, b), s("moerser", fm, b),
+			s("sturm", fs, b), s(["abpraller", "moerser"], f, b, {"fenster_je": {"moerser": fm}})]
+	return [s("brandfaecher", f, b, d), s("sturm", fs, b, d), s("sturm", fs, b, d), s("moerser", fm, b), s("abpraller", f, b), s("sturm", fs, b),
+		s("brandfaecher", f, b), s("sturm", fs, b)]
 
 
 ## Ringe an der Kugel (Sprung, Brand) wirken auf seinen Mörser nicht; Durchschlag und Wirbel auf den Abpraller nicht –
@@ -138,6 +138,9 @@ func beginne(art: String) -> bool:
 	var a := h.angriff
 	var e := h.einheit
 	match art:
+		"sturm":
+			brandwerk.spur(true)
+			return false   # Anlauf und Ansage wie bei allen
 		"moerser":
 			a["um"] = Werte.BOSS_PLASMA_MOERSER_ANSAGE
 			e._sprite.angriff(Werte.BOSS_PLASMA_MOERSER_ANSAGE + 0.3)
@@ -182,7 +185,7 @@ func feuer(art: String, k: Kommandant) -> bool:
 	var e := h.einheit
 	match art:
 		"moerser":
-			var punkte := _moerser_punkte(k, randi_range(Werte.BOSS_PLASMA_MOERSER_ZAHL.x, Werte.BOSS_PLASMA_MOERSER_ZAHL.y))   # J-1: auf der Krone auf Kronen/Wallfuß
+			var punkte := _moerser_punkte(k, randi_range(Werte.BOSS_PLASMA_MOERSER_ZAHL.x, Werte.BOSS_PLASMA_MOERSER_ZAHL.y) + (Werte.BOSS_PLASMA_KRONE_MOERSER_PLUS if k.oben else 0))   # J-1: auf der Krone auf Kronen/Wallfuß
 			for p: Vector2 in punkte:
 				var ph := h.boden_h(p) + 0.05   # J-1: der Kreis liegt auf der Fläche dort (Krone oder Boden)
 				bg.wurf(e.position, p, _bg(Werte.BOSS_PLASMA_MOERSER_FLUG), Werte.BOSS_PLASMA_MOERSER_RADIUS * Werte.ZELLE, 0.0, 0.0, h.schaden() * Werte.BOSS_PLASMA_MOERSER_ANTEIL, h.quelle(), true, ph)
@@ -216,18 +219,18 @@ func feuer(art: String, k: Kommandant) -> bool:
 			var r: Vector2 = h.angriff["richtung"]
 			for i in zahl:
 				var grad := Werte.BOSS_PLASMA_BRAND_FAECHER * (float(i) - (zahl - 1) * 0.5)
-				_plasma_schuss(r.rotated(deg_to_rad(grad)), 1, {"r": Werte.BOSS_PLASMA_BRAND_RADIUS * Werte.ZELLE, "sek": _bg(Werte.BOSS_PLASMA_BRAND_SEK),
-					"dps": h.schaden() * Werte.BOSS_PLASMA_BRAND_JE_SEK / Werte.SPIELTEMPO, "max": Werte.BOSS_PLASMA_BRAND_MAX})
+				_plasma_schuss(r.rotated(deg_to_rad(grad)), 1, brandwerk.brand())
+			brandwerk.spur(false)   # gleichzeitig nach hinten
 			_protokoll("brandfaecher", {"zahl": zahl})
 			return true
 	return false
 
 
 ## J-1 (27.11., Paul): Steht Brakk auf einem Wall, wird jeder Sturm-Schritt zum Wallsprenger; nach BOSS_PLASMA_KRONE_SEK s
-## auf der Krone wird auch jeder andere Schritt zum Wallsprenger (er holt ihn herunter).
+## auf der Krone auch der Abpraller (er holt ihn herunter). Der Mörser bleibt: er belegt dann die Krone.
 func ersatz(art: String, _abstand: float) -> Array:
 	var k := _brakk()
-	if k != null and k.oben and h.kampfplatz.aktiv() and (art == "sturm" or brakk_oben_t >= Werte.BOSS_PLASMA_KRONE_SEK) and art not in ["brandfaecher"]:
+	if k != null and k.oben and h.kampfplatz.aktiv() and (art == "sturm" or brandwerk.oben_t >= Werte.BOSS_PLASMA_KRONE_SEK) and art not in ["brandfaecher", "moerser"]:
 		return ["wallsprenger", ""]
 	return [art, ""]
 
@@ -243,6 +246,7 @@ func _wallsprenger_platzt(ziel: Vector2) -> void:
 	var trifft := k.unverwundbar <= 0.0 and _brakk_sprung() <= Werte.BRAKK_SPRUNG_BODEN \
 		and k.position.distance_to(ziel) <= (Werte.BOSS_PLASMA_WALL_RADIUS + Werte.BRAKK_RUMPF) * Werte.ZELLE
 	_protokoll("wallsprenger", {"ziel": ziel, "trifft": trifft, "oben": k.oben})
+	brandwerk.krone_an(ziel, 0.0)   # die Krone brennt nach
 	if not trifft:
 		return
 	h.treffe_als("wallsprenger", h.schaden() * Werte.BOSS_PLASMA_WALL_ANTEIL, ziel)
@@ -524,96 +528,56 @@ func _schild_pflegen(k: Kommandant, dt: float) -> void:
 	elif schild_richtung == Vector2.ZERO:
 		schild_richtung = (k.position - e.position).normalized()
 	_schild_letzte = e.position
-	var hd: HdAnsicht = spiel.hd
-	if hd == null:
+	if spiel.hd == null:
 		return
-	if _schild == null or not is_instance_valid(_schild):
-		_schild = _schild_sprite(hd, SCHILD_BLATT, 4)
-		if _schild == null:   # Blatt fehlt: die alte Platte
-			_schild = o24._kasten3d(hd, Vector3(1.0, 1.1, 0.08), Color(0.5, 0.9, 1.0, 0.55), Vector3.ZERO)
-	var p := e.position + schild_richtung * 0.45 * Werte.ZELLE
-	_schild.position = Vector3(p.x / Werte.ZELLE, 0.65, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-	_schild.rotation.y = atan2(schild_richtung.x, schild_richtung.y)
-	if _schild is Sprite3D:
-		_schild_t += dt
-		(_schild as Sprite3D).frame = int(_schild_t * Werte.BOSS_PLASMA_SCHILD_BILDRATE) % 4
+	if _schild == null:
+		_schild = NemesisPlasmaSchild.neu(spiel.hd)
+		Ton.am_ort(spiel, "sonde_schild_auf", e.position, "tc-arc")
+	_schild_t += dt
+	_schild.setze(_schild_ort(), schild_richtung)
+	_schild.weiter(dt)
 
 
-## Boss-Präsenz 6 (7.12., Paul): gewölbter Schild als Blatt (`n` Bilder nebeneinander), steht senkrecht, 1 Feld breit.
-func _schild_sprite(hd: Node, pfad: String, n: int) -> Sprite3D:
-	if not ResourceLoader.exists(pfad):
-		return null
-	var tex: Texture2D = load(pfad)
-	var sp := Sprite3D.new()
-	sp.texture = tex
-	sp.hframes = n
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sp.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	sp.shaded = false
-	sp.double_sided = true
-	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sp.modulate = Color(1, 1, 1, 0.9)
-	sp.pixel_size = 1.1 / float(tex.get_width() / n)
-	sp.render_priority = 4
-	hd.add_child(sp)
-	return sp
+func _schild_ort() -> Vector3:
+	return bg._zu3d(h.einheit.position + schild_richtung * 0.55 * Werte.ZELLE, 0.78)
 
 
-## Boss-Präsenz 6: geblockter Treffer von vorn – Abprall-Funken und ein heller Ring an der Trefferstelle, Klang.
+## Geblockter Treffer von vorn – eine helle Welle läuft über die Waben, Funken an der Trefferstelle, Klang.
 func _schild_abprall() -> void:
 	schild_geblockt += 1
 	if schild_richtung == Vector2.ZERO or _schild_t - _abprall_t < 0.08:
 		return   # Dauerfeuer: Funken höchstens etwa zwölfmal je Sekunde
 	_abprall_t = _schild_t
-	var p := h.einheit.position + schild_richtung * 0.5 * Werte.ZELLE
-	var wo := bg._zu3d(p, 0.65)
+	var p := h.einheit.position + schild_richtung * 0.55 * Werte.ZELLE
+	var wo := _schild_ort() + Vector3(randf_range(-0.25, 0.25), randf_range(-0.2, 0.3), randf_range(-0.25, 0.25))
+	if _schild != null:
+		_schild.getroffen(wo)
 	if bg.bild != null:
-		bg.bild.einschlag(wo, SCHILD_LILA.lightened(0.3), true)
-	bg.aufblitzen(p, SCHILD_LILA.lightened(0.4), 0.65, 0.8)
-	bg._ring(wo, 0.35, Color("e5e8e7"), _bg(0.25))
+		bg.bild.einschlag(wo, NemesisPlasmaSchild.HELL, true)
 	Ton.am_ort(spiel, "schild_treffer", p, "hit-thud")
 
 
 func _schild_zerspringt() -> void:
-	if _schild == null or not is_instance_valid(_schild):
+	if _schild == null:
 		return
 	schild_zersprungen += 1
-	var p := h.einheit.position + schild_richtung * 0.45 * Werte.ZELLE
-	spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, SCHILD_LILA)
+	var p := h.einheit.position + schild_richtung * 0.55 * Werte.ZELLE
+	spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, NemesisPlasmaSchild.FARBE)
 	Ton.am_ort(spiel, "schild_bruch", p, "hit-thud")
 	_protokoll("schild_zerspringt")
-	var alt := _schild
+	_schild.bruch = 0.0
+	_splitter.append(_schild)
 	_schild = null
-	if alt is Sprite3D and spiel.hd != null:   # Boss-Präsenz 6: sichtbar in 6 Bildern Splitter
-		var sp := _schild_sprite(spiel.hd, SPLITTER_BLATT, 6)
-		if sp != null:
-			sp.transform = alt.transform
-			_splitter.append({"s": sp, "t": 0.0})
-	if alt != null and is_instance_valid(alt):
-		alt.queue_free()
 
 
-## Boss-Präsenz 6: Splitter weiterzeigen, nach BOSS_PLASMA_SCHILD_SPLITTER_SEK weg.
+## Zerspringende Schilde weiterzeigen, nach BOSS_PLASMA_SCHILD_SPLITTER_SEK sind sie weg.
 func _splitter_weiter(dt: float) -> void:
-	var noch: Array = []
-	for sp: Dictionary in _splitter:
-		var s: Sprite3D = sp["s"]
-		if not is_instance_valid(s):
-			continue
-		sp["t"] = float(sp["t"]) + dt
-		var f := int(float(sp["t"]) / Werte.BOSS_PLASMA_SCHILD_SPLITTER_SEK * 6.0)
-		if f >= 6:
-			s.queue_free()
-			continue
-		s.frame = f
-		noch.append(sp)
-	_splitter = noch
+	_splitter = _splitter.filter(func(s: NemesisPlasmaSchild) -> bool: return s.weiter(dt))
 
 
 func _schild_weg() -> void:
-	if _schild != null and is_instance_valid(_schild):
-		_schild.queue_free()
+	if _schild != null:
+		_schild.weg()
 	_schild = null
 
 
@@ -625,7 +589,7 @@ func immer(dt: float, _k: Kommandant) -> void:
 	_schild_pflegen(_k, dt)   # G2-5
 	_splitter_weiter(dt)   # Boss-Präsenz 6
 	_glut_weiter(dt, _k)   # J-4
-	brakk_oben_t = (brakk_oben_t + dt) if _k.oben else 0.0   # J-1
+	brandwerk.weiter(dt, _k)
 	if h.zustand == "duell":   # J-7: Zählung
 		brakk_krone_zeit += dt if _k.oben else 0.0
 		gel_zeit += dt if klebt else 0.0
@@ -671,6 +635,8 @@ func hud_zeile() -> String:
 		return tr("Vom Wall gestoßen!")
 	if str(h.angriff.get("art", "")) == "wallsprenger" and str(h.angriff.get("teil", "")) == "ansage":
 		return tr("Wallsprenger – runter von der Krone oder zur Seite!")
+	if _brakk() != null and _brakk().oben and brandwerk.glueht():
+		return tr("Die Krone glüht – runter!")
 	return tr("Im Gel – zweimal springen!") if klebt else ""
 
 
@@ -687,10 +653,10 @@ func zaehlung_extra() -> Dictionary:
 func ende() -> void:
 	bild.ende()
 	_schild_weg()   # G2-5
-	for sp: Dictionary in _splitter:
-		if is_instance_valid(sp["s"]):
-			(sp["s"] as Node).queue_free()
+	for sp: NemesisPlasmaSchild in _splitter:
+		sp.weg()
 	_splitter.clear()
+	brandwerk.ende()
 	for gl: Dictionary in gluten:   # J-4
 		if gl["bild"] != null and is_instance_valid(gl["bild"]):
 			(gl["bild"] as Node).queue_free()

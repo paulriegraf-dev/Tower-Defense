@@ -8,7 +8,7 @@ extends SceneTree
 ## user://nemesis_bosstest.json. Am Ende „TEST BOSS <art> OK“ oder die Fehler.
 
 const ARTEN := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "technogunner"}
-const SOLL := {"scharf": 17, "gunner": 17, "plasma": 15, "sonde": 18}   # so viele Prüfungen muss jede Art schaffen (Skriptfehler brechen still ab)
+const SOLL := {"scharf": 25, "gunner": 17, "plasma": 15, "sonde": 28}   # so viele Prüfungen muss jede Art schaffen (Skriptfehler brechen still ab)
 
 var spiel: Node
 var o: Order24
@@ -182,7 +182,7 @@ func _folge(abstand: float, regel: Callable) -> void:
 
 ## Jeder Angriff dieses Laufs war mindestens 0,5 s angesagt.
 func _ansagen_pruefen() -> void:
-	var kurz := _eintraege("angriff").filter(func(x: Dictionary) -> bool: return float(x["angesagt"]) < (0.29 if str(x["art"]) == "ringsalve" else 0.34 if str(x["art"]) == "moerser" else 0.39 if str(x["art"]) in ["salve5", "sprint", "salve4", "abpraller"] else (Werte.BOSS_SNIPER_SALVE_ANSAGE - 0.01 if str(x["art"]) == "salve" and art == "scharf" else 0.5)))   # G2-4 (Paul): 5er- und Sprint-Salve 0,4 s; H-2 (Paul): Scharfschützen-Salve 0,35 s (die Linien sind die Flugbahn)
+	var kurz := _eintraege("angriff").filter(func(x: Dictionary) -> bool: return float(x["angesagt"]) < (0.29 if str(x["art"]) == "ringsalve" else 0.34 if str(x["art"]) == "moerser" else 0.39 if str(x["art"]) in ["salve5", "sprint", "salve4", "abpraller"] else (Werte.BOSS_SNIPER_SALVE_ANSAGE - 0.01 if str(x["art"]) == "salve" and art == "scharf" and not bool(x["wut"]) else Werte.SNIPER_PIRSCH_BLITZ_MIN - Werte.BOSS_ANSAGE_VORLAUF * Werte.SNIPER_PIRSCH_ANSAGE_MAL - 0.01 if art == "scharf" and bool(x["wut"]) and str(x["art"]) in ["salve", "reihe"] else 0.5)))   # G2-4 (Paul): 5er- und Sprint-Salve 0,4 s; H-2 (Paul): Scharfschützen-Salve 0,35 s (die Linien sind die Flugbahn)
 	pruefe(kurz.is_empty() and not _eintraege("angriff").is_empty(), "%d Angriffe, jeder ≥ 0,5 s angesagt (zu kurz: %d %s)" % [_eintraege("angriff").size(), kurz.size(), str(kurz.map(func(x: Dictionary) -> String: return "%s %.2f" % [x["art"], float(x["angesagt"])]))])
 
 
@@ -280,21 +280,15 @@ func _scharf() -> void:
 	_stelle(Vector2i(5, -1), Vector2i(-3, -1))
 	h.einheit.leben = h.einheit.max_leben * 0.4
 	_lauf(0.1)
-	pruefe(h.wut and h.naechster_angriff(6.0) == "zielmarkierung", "unter 50 %: als Nächstes die Zielmarkierung")
+	pruefe(h.wut and s.dunkel.phase == "" and h.naechster_angriff(6.0) == "zielmarkierung", "unter 50 %: als Nächstes die Zielmarkierung, die Pirsch wartet darauf")
 	h.beginne_angriff("zielmarkierung")
 	_lauf(4.5)
 	var stellungen := Werte.BOSS_SNIPER_STELLUNGEN.filter(func(r: Vector2i) -> bool: return o.karte.ausbau.get(kp.mitte + r, -1) == Karte.STELLUNG)
 	pruefe(s.schuetzen.size() == 6 and stellungen.size() == 6 and _eintraege("stellung").size() == 6, "Zielmarkierung: %d Stellungen mit %d Schützen" % [stellungen.size(), s.schuetzen.size()])
-	(s.schuetzen[0]["e"] as Einheit).nimm_schaden(999999.0)
-	h._bis_angriff = 999.0
-	var vorher_stellung := _eintraege("stellung").size()
-	_lauf(6.0, func(_i: int) -> void: h._bis_angriff = 999.0)
-	var leben := s.schuetzen.filter(func(x: Dictionary) -> bool: return Nemesis.lebt(x["e"])).size()
-	var schuesse := _eintraege("stellung_schuss")
-	var kurz := schuesse.filter(func(x: Dictionary) -> bool: return float(x["angesagt"]) < Werte.BOSS_SNIPER_STELLUNG_ANSAGE - 0.05)
-	pruefe(leben == 5 and _eintraege("stellung").size() == vorher_stellung and not schuesse.is_empty() and kurz.is_empty(), "einer gefallen: %d stehen, keiner nach; %d Schüsse, alle %.1f s vorher aufgeleuchtet" % [leben, schuesse.size(), Werte.BOSS_SNIPER_STELLUNG_ANSAGE])
+	_elite_schuetzen(s)
 	var drauf := Werte.BOSS_SNIPER_STELLUNGEN.any(func(r: Vector2i) -> bool: return o.karte.zelle_bei(h.einheit.position) == kp.mitte + r)
 	pruefe(not drauf and h.naechster_angriff(6.0) != "zielmarkierung", "der Boss geht nicht in die Stellungen, die Markierung kommt nur einmal")
+	_pirsch()
 	_ansagen_pruefen()
 	# Ende: Schützen weg, mit dem Platz verschwinden die Stellungen
 	var merk_gesetzt := kp.gesetzt.duplicate()
@@ -307,6 +301,102 @@ func _scharf() -> void:
 			break
 	var bleiben := Werte.BOSS_SNIPER_STELLUNGEN.filter(func(r: Vector2i) -> bool: return not (merk_gesetzt as Array).has(kp.mitte + r))
 	pruefe(kp.zustand == "aus" and bleiben.is_empty(), "die Stellungen gehörten zum Platz und sind mit ihm aufgestiegen")
+
+
+## Pirsch im Dunkeln: abtauchen → umsetzen → Linsenblitz → Angriff, aus dem Protokoll von NemesisSniperDunkel.
+func _pirsch_pruefen(s: NemesisBossScharf, sek: float) -> void:
+	var zu_frueh := 0
+	var kurz := 0
+	var nah := 0
+	var kuerzester := INF
+	var naechster := INF
+	var zyklen := 0
+	var ab := {}
+	var um := {}
+	for x: Dictionary in s.dunkel.protokoll:
+		match str(x["was"]):
+			"abtauchen":
+				ab = x
+			"umsetzen":
+				um = x
+				var weg := (x["von"] as Vector2).distance_to(x["nach"] as Vector2) / Werte.ZELLE
+				naechster = minf(naechster, minf(weg, float(x["abstand"])))
+				if weg < Werte.SNIPER_PIRSCH_ABSTAND - 0.01:
+					nah += 1
+			"blitz":
+				if ab.is_empty() or um.is_empty() or float(x["uhr"]) - float(ab["uhr"]) < Werte.SNIPER_PIRSCH_ABTAUCHEN + Werte.SNIPER_PIRSCH_UMSETZEN_MIN - 0.03:
+					zu_frueh += 1
+			"schuss":
+				zyklen += 1
+				kuerzester = minf(kuerzester, float(x["blitz"]))
+				if float(x["blitz"]) < Werte.SNIPER_PIRSCH_BLITZ_MIN - 0.001:
+					kurz += 1
+	var je_haelfte := zyklen / sek * Werte.BOSS_SNIPER_DUNKEL_SEK
+	pruefe(zu_frueh == 0 and zyklen >= 3, "Pirsch: %d Zyklen (%.1f je Dunkelhälfte), zwischen Abtauchen und Linsenblitz immer ≥ %.1f s" % [zyklen, je_haelfte, Werte.SNIPER_PIRSCH_ABTAUCHEN + Werte.SNIPER_PIRSCH_UMSETZEN_MIN])
+	pruefe(kurz == 0, "Pirsch: Linsenblitz mindestens %.1f s vor jedem Schuss (kürzester %.2f s)" % [Werte.SNIPER_PIRSCH_BLITZ_MIN, kuerzester])
+	pruefe(nah == 0, "Pirsch: jedes Mal eine neue Position, mindestens %.0f Felder weg (nächste %.1f)" % [Werte.SNIPER_PIRSCH_ABSTAND, naechster])
+
+
+## Elite-Schützen der Zielmarkierung: mehr Leben, Schild blockt alles, wandert angekündigt, Geschützte jagen, höchstens
+## BOSS_SNIPER_STELLUNG_ZUGLEICH zielen zugleich.
+func _elite_schuetzen(s: NemesisBossScharf) -> void:
+	var u := s.schuetzen[0]["e"] as Einheit
+	var normal := o._neue_truppe("scharfschuetze", h._fabrik_fuer("scharfschuetze"), 1)
+	pruefe(u.max_leben >= normal.max_leben * Werte.BOSS_SNIPER_STELLUNG_LEBEN * 0.99, "Elite-Schützen: %.0f Leben (Scharfschütze Stufe 1: %.0f)" % [u.max_leben, normal.max_leben])
+	h.nem._wegbeamen(normal, false)
+	_lauf(0.3, func(_i: int) -> void: h._bis_angriff = 999.0)
+	var alle := s.schuetzen.all(func(x: Dictionary) -> bool: return s.elite.geschuetzt(x))
+	u.nimm_schaden(999999.0)
+	pruefe(alle and s.blockt(u) and u.leben == u.max_leben, "nach dem Landen alle geschützt, der Schild blockt 100 %")
+	h._bis_angriff = 999.0
+	var vorher := _eintraege("stellung").size()
+	var w := {"zugleich": 0, "offen_und_feuern": 0, "ohne_schild": 0, "wechsel": 0}
+	_lauf(24.0, func(_i: int) -> void:
+		h._bis_angriff = 999.0
+		if s.elite._wechsel > Werte.BOSS_SNIPER_STELLUNG_WECHSEL:
+			return   # noch die erste Schutzzeit
+		var zielen := s.schuetzen.filter(func(x: Dictionary) -> bool: return bool(x["leuchtet"])).size()
+		w["zugleich"] = maxi(int(w["zugleich"]), zielen)
+		var frei := s.schuetzen.filter(func(x: Dictionary) -> bool: return not s.elite.geschuetzt(x))
+		if frei.size() == 6 and zielen == 6:
+			w["offen_und_feuern"] += 1
+		if frei.size() == s.schuetzen.size():
+			w["ohne_schild"] += 1)
+	var wechsel := _eintraege("schild_wechsel")
+	var an := _eintraege("schild_an")
+	pruefe(wechsel.size() >= 4 and an.size() > 6 and an.all(func(x: Dictionary) -> bool: return float(x["aufbau"]) >= Werte.BOSS_SNIPER_STELLUNG_AUFBAU - 0.001) and int(w["ohne_schild"]) == 0,
+		"Schild wandert %d-mal, jede neue Kuppel baut sich ≥ %.1f s auf, immer trägt ihn jemand" % [wechsel.size(), Werte.BOSS_SNIPER_STELLUNG_AUFBAU])
+	var schuesse := _eintraege("stellung_schuss")
+	var kurz := schuesse.filter(func(x: Dictionary) -> bool: return float(x["angesagt"]) < Werte.BOSS_SNIPER_STELLUNG_ANSAGE - 0.05)
+	var jagt := schuesse.filter(func(x: Dictionary) -> bool: return bool(x["jagt"])).size()
+	pruefe(int(w["zugleich"]) <= Werte.BOSS_SNIPER_STELLUNG_ZUGLEICH and int(w["offen_und_feuern"]) == 0 and kurz.is_empty() and jagt > 0 and jagt < schuesse.size(),
+		"%d Schüsse (%d von Geschützten), höchstens %d zielen zugleich, alle ≥ %.1f s angesagt" % [schuesse.size(), jagt, int(w["zugleich"]), Werte.BOSS_SNIPER_STELLUNG_ANSAGE])
+	var offen: Array = s.schuetzen.filter(func(x: Dictionary) -> bool: return str(x["schild"]) == "")
+	(offen[0]["e"] as Einheit).nimm_schaden(999999.0)
+	_lauf(1.0, func(_i: int) -> void: h._bis_angriff = 999.0)
+	var leben := s.schuetzen.filter(func(x: Dictionary) -> bool: return Nemesis.lebt(x["e"])).size()
+	pruefe(leben == 5 and _eintraege("stellung").size() == vorher, "ein Ungeschützter gefallen: %d stehen, keiner kommt nach" % leben)
+
+
+func _pirsch() -> void:
+	_stelle(Vector2i(2, -1), Vector2i(-5, -1))
+	var s := h.typ as NemesisBossScharf
+	s.dunkel.an = true
+	s.dunkel.dunkel = true
+	s.dunkel._takt = 0.0
+	s.dunkel.phase = ""   # nicht mitten in einem Zyklus beginnen
+	s.dunkel.protokoll.clear()
+	h._bis_angriff = 0.0
+	var falsch := [0]
+	_lauf(30.0, func(_i: int) -> void:
+		s.dunkel._takt = 0.0   # durchgehend dunkel
+		if s.dunkel.weg() and not h.angriff.is_empty():
+			falsch[0] += 1)
+	pruefe(falsch[0] == 0, "Pirsch: beim Abtauchen und Umsetzen läuft nie ein Angriff (%d Bilder)" % falsch[0])
+	_pirsch_pruefen(s, 30.0)
+	s.dunkel.phase = ""
+	s.dunkel.dunkel = false
+	s.dunkel._takt = 0.0
 
 
 ## F5 (26.11., Paul): 120 s freies Duell (Brakk steht 8 Felder entfernt). Laservisier mindestens 25 % der Angriffe;
@@ -376,6 +466,16 @@ func _gunner() -> void:
 	var g := h.typ as NemesisBossGunner
 	var k: Kommandant = spiel.kommandant
 	var ego: EgoModus = spiel.ego
+	_lauf(0.1, func(_i: int) -> void: h._bis_angriff = 999.0)
+	var gekitet := g.bunker_kiting and not g.alle_bunker.is_empty()   # die erste Stellung ist beim Zugehen des Platzes gefallen
+	pruefe(gekitet, "Phase 1: die erste Stellung steht")
+	for x: Dictionary in g.alle_bunker:   # für die Prüfungen auf freiem Feld weg damit
+		for z: Vector2i in x["zellen"]:
+			if o.karte.inhalt(z) == Karte.WALL:
+				o.karte.entferne(z)
+	g.alle_bunker = [{"zellen": [], "c0": Vector2i(-99, -99)}]
+	g.bunker = {}
+	kp._plan.clear()
 	pruefe(is_equal_approx(g.abstand(10.0), 8.0) and is_equal_approx(g.wall_abkling(), Werte.BOSS_GUNNER_KRONE_AB) and is_equal_approx(g.takt(5.0), Werte.BOSS_GUNNER_AKTION_TAKT), "Abstand ×0,8, Takt %.1f s (G2-4), Rand-Kronen höchstens alle %.0f s (I-5)" % [Werte.BOSS_GUNNER_AKTION_TAKT, Werte.BOSS_GUNNER_KRONE_AB])
 	_folge(5.0, func(_letzte: Array, a: String) -> bool: return a in ["ringsalve", "sturmring", "anker", "minigun", "sprint", "salve4", "kronesprung"])   # G2-4: Sprint-Salve dazu; I: Sturmring, 4er-Salve, Kronensprung
 	# Ringsalve: stehen bleiben trifft, darüber springen nicht
@@ -469,12 +569,24 @@ func _gunner() -> void:
 	var luecke := (int(seit[2]) - int(seit[1]) - 1) if seit.size() == 4 else -1
 	pruefe(g.phase2 and zellen.size() == 4 and stehen == 4 and tief.min() == tief.max() and int(seit[1]) - int(seit[0]) == 1 and int(seit[3]) - int(seit[2]) == 1 and luecke == Werte.BOSS_GUNNER_BUNKER_LUECKE,
 		"Phase 2: Bunker – %d von 4 Wallfeldern stehen, quer in einer Reihe %s Felder vor ihm, Lücke %d Feld" % [stehen, str(tief.slice(0, 1)), luecke])
-	var tabelle: Array = g.abfolge(true)
-	var ohne := 0
-	for i in tabelle.size():
-		if str(tabelle[i]["a"]) != "bunker" and str(tabelle[(i + 1) % tabelle.size()]["a"]) != "bunker":
-			ohne += 1
-	pruefe(ohne == 0 and g.eroeffnung(true).is_empty(), "Phase 2: mindestens jeder zweite Schritt eine Salvensequenz (%s)" % " ".join(tabelle.map(func(st: Dictionary) -> String: return str(st["a"]))))
+	for p2: bool in [false, true]:
+		var tabelle: Array = g.abfolge(p2)
+		var stellungen := tabelle.filter(func(x: Dictionary) -> bool: return str(x.get("a", "")) == "bunker").size()
+		var stuerme := 0
+		for x: Dictionary in tabelle:
+			stuerme += (2 if bool(x.get("doppel", false)) else 1) if str(x.get("a", "")) == "sturmring" else 0
+		pruefe(stellungen >= 2 and stuerme >= 3 and g.eroeffnung(p2).is_empty(), "Abfolge Phase %d: %d Stellungen, %d Anstürme in %d Schritten" % [2 if p2 else 1, stellungen, stuerme, tabelle.size()])
+	# Stellungswahl: Brakk steht immer auf der anderen Seite der Wand, die Deckung verdeckt ihn
+	var gut := 0
+	var gesamt := 0
+	for ort: Vector2i in [Vector2i(5, -1), Vector2i(-7, 0), Vector2i(0, -5), Vector2i(0, 5), Vector2i(7, 3), Vector2i(-6, -3)]:
+		_stelle(ort, Vector2i(-2, -1))
+		var w := g._stellung_waehlen()
+		if w.is_empty():
+			continue
+		gesamt += 1
+		gut += 1 if (k.position - o.karte.mitte(w["c0"])).dot(Vector2(w["achse"] as Vector2i)) > 0.0 and not o.karte.sicht_frei(w["deckung"], k.position) else 0
+	pruefe(gesamt >= 3 and gut >= gesamt - 1, "Stellungswahl: %d von %d Standorten mit Deckung, %d davon ohne Sicht" % [gesamt, 6, gut])
 	_stelle(Vector2i(5, -1), Vector2i(-2, -1))
 	var salven_vor := _eintraege("salve5_schuss").size()
 	var hinter := [true, 0]
@@ -483,18 +595,63 @@ func _gunner() -> void:
 		h._bis_angriff = 999.0
 		if str(h.angriff.get("phase", "")) in ["bunker_zurueck", "bunker_tritt", "bunker_salve"]:
 			hinter[1] = int(hinter[1]) + 1
-			if not g._hinter_bunker(o.karte.zelle_bei(h.einheit.position)):
+			var z := o.karte.zelle_bei(h.einheit.position) - (g.bunker["c0"] as Vector2i)
+			if z.x * (g.bunker["achse"] as Vector2i).x + z.y * (g.bunker["achse"] as Vector2i).y > 0:   # höchstens neben die Wand, nie davor
 				hinter[0] = false)
 	var salven := _eintraege("bunker_salve").size()
 	var schuesse := _eintraege("salve5_schuss").size() - salven_vor
 	pruefe(salven == Werte.BOSS_GUNNER_BUNKER_SALVEN and schuesse == 5 * Werte.BOSS_GUNNER_BUNKER_SALVEN and bool(hinter[0]) and int(hinter[1]) > 60 and not _eintraege("bunker_ende").is_empty(),
 		"Bunker: %d Salven mit %d Schüssen, er bleibt hinter dem Wall (%d Bilder), danach Fenster" % [salven, schuesse, int(hinter[1])])
-	_stelle(Vector2i(0, -1), Vector2i(-2, -1))
+	# Doppelsturm: zwei angesagte Schläge, wer aus dem Kreis geht, bleibt heil
+	for weicht: bool in [false, true]:
+		_stelle(Vector2i(3, 2), Vector2i(-3, 2))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("sturmring")
+		h.schritt_jetzt = {"doppel": true}
+		h.angriff["doppel"] = true
+		var ansagen := [0]
+		var schlag_bei: Array = []
+		var sch := _lauf(11.0, func(i: int) -> void:
+			h._bis_angriff = 999.0
+			if _neue("sturmring_schlag").size() > schlag_bei.size():
+				schlag_bei.append(i / 60.0)
+			if str(h.angriff.get("phase", "")) == "sturm_lauf":
+				h.angriff["doppel"] = h.angriff.get("doppel", true) if _neue("doppelsturm").is_empty() else false
+			if str(h.angriff.get("phase", "")) == "sturm_ringe":
+				h.angriff = {}
+			if weicht and _neue("sturmring_ansage").size() > int(ansagen[0]) and float(h.angriff.get("t", 0.0)) > 0.3:
+				ansagen[0] = _neue("sturmring_ansage").size()
+				var z: Vector2 = _neue("sturmring_ansage").back()["ziel"]
+				for r0: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					var q := z + r0 * 3.0 * Werte.ZELLE
+					if h._begehbar(o.karte.zelle_bei(q)):
+						ego._setze_fuss(q)
+						break)
+		var schl := _neue("sturmring_schlag")
+		if weicht:
+			pruefe(schl.size() == 2 and sch == 0.0, "Doppelsturm: beide Schläge ausweichbar (%d Schläge bei %s, %.2f Treffer)" % [schl.size(), str(schlag_bei), sch])
+		else:
+			pruefe(schl.size() == 2 and _neue("sturmring_ansage").size() == 2 and _neue("doppelsturm").size() == 1 and schlag_bei[1] - schlag_bei[0] <= Werte.BOSS_GUNNER_DOPPEL_FENSTER + Werte.BOSS_GUNNER_STURM_ANSAGE + 0.6,
+				"Doppelsturm: zwei Schläge nach zwei Ansagen, %.2f s auseinander" % (schlag_bei[1] - schlag_bei[0] if schlag_bei.size() == 2 else -1.0))
+	# Brakk steht dicht vor ihm: er setzt sich in eine Deckung ab; folgt Brakk ihm dorthin, stürmt er wieder
+	for ort: Vector2i in [Vector2i(0, -1), Vector2i(0, 3), Vector2i(4, 2), Vector2i(-5, 2), Vector2i(5, -3), Vector2i(-6, -3)]:
+		_stelle(ort, ort + Vector2i(-2, 0))
+		if not g._stellung_waehlen().is_empty():
+			break
+	protokoll_ab = h.protokoll.size()
 	h.beginne_angriff("bunker")
-	_lauf(Werte.BOSS_ANSAGE_VORLAUF + 0.1, func(_i: int) -> void: h._bis_angriff = 999.0)
-	pruefe(not _eintraege("bunker_raus").is_empty() and str(h.angriff.get("art", "")) in ["sturmring", "anker"] and str(g.ersatz("bunker", 2.0)[0]) == "sturmring",
-		"Bunker: Brakk näher als %.0f Felder – er verlässt ihn (%s)" % [Werte.BOSS_GUNNER_BUNKER_NAH, str(h.angriff.get("art", ""))])
-	h.angriff = {}
+	var in_deckung := [0.0]
+	_lauf(6.0, func(_i: int) -> void:
+		h._bis_angriff = 999.0
+		if in_deckung[0] == 0.0 and not _neue("bunker_deckung").is_empty():
+			in_deckung[0] = h.einheit.position.distance_to(k.position) / Werte.ZELLE
+			ego._setze_fuss(h.einheit.position + Vector2(2.0 * Werte.ZELLE, 0.0)))
+	pruefe(float(in_deckung[0]) >= Werte.BOSS_GUNNER_BUNKER_NAH - 0.1 and not _neue("bunker_raus").is_empty(),
+		"Stellung aus der Nähe: abgesetzt auf %.1f Felder, Brakk folgt – er stürmt heraus (%s)" % [float(in_deckung[0]), str(_neue("bunker_raus").back()["art"]) if not _neue("bunker_raus").is_empty() else "nein"])
+	for ort: Vector2i in [Vector2i(3, 2), Vector2i(3, -2), Vector2i(3, 4), Vector2i(3, -4), Vector2i(3, 0)]:
+		_stelle(ort, ort + Vector2i(-5, 0))
+		if h.sieht(h.einheit.position, k.position):
+			break
 	h.beginne_angriff("salve4")
 	_lauf(1.5)
 	pruefe(_eintraege("salve4_schuss").size() >= 1, "4er-Salve: %d Schüsse nach %.1f s Ansage" % [_eintraege("salve4_schuss").size(), Werte.BOSS_GUNNER_SALVE4_ANSAGE])
@@ -593,17 +750,245 @@ func _plasma() -> void:
 	var geblockt_vor := p.schild_geblockt
 	var vorn := p.vor_treffer(100.0)
 	var mit_hd: bool = spiel.hd != null
-	pruefe(p.schild_an() and is_equal_approx(vorn, 100.0 * Werte.BOSS_PLASMA_SCHILD_ANTEIL) and p.schild_geblockt == geblockt_vor + 1 and (not mit_hd or p._schild is Sprite3D),
-		"Schild: Treffer von vorn %.0f statt 100, gewölbtes Blatt %s (HD %s)" % [vorn, str(p._schild is Sprite3D), str(mit_hd)])
+	pruefe(p.schild_an() and is_equal_approx(vorn, 100.0 * Werte.BOSS_PLASMA_SCHILD_ANTEIL) and p.schild_geblockt == geblockt_vor + 1 and (not mit_hd or p._schild != null),
+		"Schild: Treffer von vorn %.0f statt 100, Wabenfeld %s (HD %s)" % [vorn, str(p._schild != null), str(mit_hd)])
 	var splitter := [0]
 	_lauf(3.0, func(_i: int) -> void:
 		h._bis_angriff = 999.0
 		splitter[0] = maxi(int(splitter[0]), p._splitter.size()))
 	pruefe(p.schild_zersprungen >= 1 and (not mit_hd or int(splitter[0]) >= 1) and p._splitter.is_empty(), "Schild: zersprungen (%d), Splitter gezeigt %d und wieder weg" % [p.schild_zersprungen, int(splitter[0])])
+	_plasma_feuer(p, k)
 	_ansagen_pruefen()
 
 
+## Zwei gleiche Schritte hintereinander in der Abfolge haben dazwischen nur ein kurzes Fenster (ein Druck-Schritt vor einem
+## ohne Druck bekäme die lange Belohnung).
+func _doppelt_kurz(folge: Array, was: String, phase: int) -> void:
+	var paare := 0
+	var lang := 0
+	for i in folge.size():
+		var x: Dictionary = folge[i]
+		var y: Dictionary = folge[(i + 1) % folge.size()]
+		if str(x.get("a", "")) == was and str(y.get("a", "")) == was:
+			paare += 1
+			var sek := float(x["fenster"])
+			if bool(x.get("druck", false)):
+				sek = Werte.BOSS_DRUCK_FENSTER if bool(y.get("druck", false)) else Werte.BOSS_DRUCK_BELOHNUNG
+			lang += 1 if sek > 0.45 else 0
+	pruefe(paare >= 1 and lang == 0, "Phase %d: %d× %s direkt doppelt, kurzes Fenster dazwischen" % [phase, paare, was])
+
+
+## Abfolge (jeder zweite Schritt Sturm, Doppelsturm), Brandspur hinter ihm, Gel brennt, Kronenglut.
+func _plasma_feuer(p: NemesisBossPlasma, k: Kommandant) -> void:
+	var bg: BrakkGeschosse = spiel.brakk_geschosse
+	for p2: bool in [false, true]:
+		var folge := p.abfolge(p2)
+		var st := folge.filter(func(x: Dictionary) -> bool: return str(x.get("a", "")) == "sturm").size()
+		pruefe(st * 2 >= folge.size(), "Abfolge Phase %d: %d von %d Schritten Sturm" % [2 if p2 else 1, st, folge.size()])
+		_doppelt_kurz(folge, "sturm", 2 if p2 else 1)
+	# Brandwurf: hinter ihn (nie auf Brakk) und gleichzeitig nach vorn, angekündigt
+	for lage: Array in [[Vector2i(4, -1), Vector2i(-3, -1)], [Vector2i(-6, 0), Vector2i(-2, 0)], [Vector2i(1, 1), Vector2i(0, 0)]]:
+		_stelle(lage[0], lage[1])
+		bg.braende.clear()
+		for g: Dictionary in p.gele:
+			p._gel_weg(g)
+		p.gele.clear()
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("sturm")
+		var frueh := [99.0]
+		_lauf(Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_PLASMA_SPUR_FLUG + 0.3, func(i: int) -> void:
+			h._bis_angriff = 999.0
+			if not bg.braende.is_empty():
+				frueh[0] = minf(frueh[0], i / 60.0))
+		var sp := _neue("brandspur")
+		var orte: Array = sp[0]["orte"] if not sp.is_empty() else []
+		var von: Vector2 = sp[0]["von"] if not sp.is_empty() else Vector2.ZERO
+		var br: Vector2 = sp[0]["brakk"] if not sp.is_empty() else Vector2.ZERO
+		pruefe(sp.size() == 1 and orte.size() >= 1 and orte.all(func(o2: Vector2) -> bool: return o2.distance_to(br) >= (Werte.BOSS_PLASMA_BRAND_RADIUS + Werte.BOSS_PLASMA_SPUR_FREI) * Werte.ZELLE - 1.0 and (o2 - von).dot(br - von) <= 0.5 * Werte.ZELLE * (br - von).length())
+			and float(frueh[0]) >= Werte.BOSS_ANSAGE_VORLAUF + Werte.BOSS_PLASMA_SPUR_FLUG - 0.1,
+			"Brandspur: %d Geschosse hinter ihm, nicht bei Brakk, erstes Feuer nach %.2f s" % [orte.size(), float(frueh[0])])
+		var vorn: Array = sp[0]["vorn"] if not sp.is_empty() else []
+		pruefe(vorn.size() == Werte.BOSS_PLASMA_SPUR_ZAHL and vorn.all(func(o2: Vector2) -> bool: return (o2 - von).dot(br - von) > 0.0),
+			"Brandwurf: gleichzeitig %d Geschosse nach vorn" % vorn.size())
+	# Gel brennt: ein Brandfeld am Gel – angekündigt, dann brennt die ganze Fläche
+	_stelle(Vector2i(4, -1), Vector2i(-5, 2))
+	bg.braende.clear()
+	for g: Dictionary in p.gele:
+		p._gel_weg(g)
+	p.gele.clear()
+	p._gel_legen(o.karte.mitte(kp.mitte))
+	p.brandwerk.lege((p.gele[0]["mitte"] as Vector2) + Vector2(Werte.ZELLE, 0.0))
+	_lauf(Werte.BOSS_PLASMA_GEL_SCHON + 0.3, func(_i: int) -> void: h._bis_angriff = 999.0)
+	var noch := p.gele.size()
+	_lauf(0.6, func(_i: int) -> void: h._bis_angriff = 999.0)
+	pruefe(noch == 1 and p.gele.is_empty() and bg.braende.any(func(b: Dictionary) -> bool: return is_equal_approx(float(b["r"]), Werte.BOSS_PLASMA_GEL_RADIUS * Werte.ZELLE)),
+		"Gel brennt: glimmt erst %.1f s, dann brennt die ganze Fläche" % Werte.BOSS_PLASMA_GEL_ZUEND)
+	bg.braende.clear()
+	# Krone: spätestens nach KRONE_SEK glüht sie, brennt nach der Ansage; wer geht, bleibt heil
+	if spiel.hd == null:
+		return
+	var krone := kp.mitte + Vector2i(-BrakkKampfplatz._halb().x, -3)
+	for bleibt: bool in [true, false]:
+		_stelle(Vector2i(2, 0), Vector2i(-3, -1))
+		_lauf(0.1, func(_i: int) -> void: h._bis_angriff = 999.0)
+		p.brandwerk.ende()
+		p.brandwerk.oben_t = 0.0
+		p.brandwerk._glut_in = 0.0
+		protokoll_ab = h.protokoll.size()
+		var glueht := [99.0]
+		var schaden_ab := [99.0]
+		var vorher := _sein_schaden()
+		_lauf(Werte.BOSS_PLASMA_KRONE_SEK + Werte.BOSS_PLASMA_KRONENGLUT_ANSAGE + 1.0, func(i: int) -> void:
+			h._bis_angriff = 999.0
+			var t := i / 60.0
+			if bleibt or t < Werte.BOSS_PLASMA_KRONE_SEK + 0.7:
+				k.oben = true
+				k.posten_zelle = krone
+				spiel.ego._setze_fuss(o.karte.mitte(krone))
+				spiel.ego.hoehe = spiel.hd.H
+				k.position = o.karte.mitte(krone)
+			elif k.oben:
+				k.oben = false
+				spiel.ego.hoehe = 0.0
+				spiel.ego._setze_fuss(o.karte.mitte(kp.mitte + Vector2i(-3, -1)))
+			if p.brandwerk.glueht():
+				glueht[0] = minf(glueht[0], t)
+			if _sein_schaden() > vorher:
+				schaden_ab[0] = minf(schaden_ab[0], t))
+		var ansage := float(schaden_ab[0]) - float(glueht[0])
+		if bleibt:
+			pruefe(absf(float(glueht[0]) - Werte.BOSS_PLASMA_KRONE_SEK) < 0.1 and ansage >= Werte.BOSS_PLASMA_KRONENGLUT_ANSAGE - 0.05 and float(schaden_ab[0]) < 90.0,
+				"Krone: glüht nach %.2f s, brennt %.2f s später" % [float(glueht[0]), ansage])
+		else:
+			pruefe(float(schaden_ab[0]) > 90.0, "Krone: wer während der Glut geht, bleibt heil")
+	k.oben = false
+	spiel.ego.hoehe = 0.0
+
+
 # ------------------------------------------------------------------ Sonde 7 (C3)
+
+## Feuerstoß, Luftsturz, Granaten, Tiefflug: Ansage, Flugzeit, Treffer nur in der Markierung, in beiden Phasen.
+func _sonde_luft(s: NemesisBossSonde, k: Kommandant) -> void:
+	var platz := _feld(kp.mitte + Vector2i(4, -1))
+	var halte := func(_i: int) -> void: h._bis_angriff = 999.0
+	s._schrot_in = 999.0
+	# Das Blatt läuft: Im Schweben wechseln die Bilder
+	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+	s.am_boden = false
+	s._akku = 0.0
+	var bilder := {}
+	_lauf(1.5, func(_i: int) -> void:
+		h._bis_angriff = 999.0
+		bilder[h.einheit._sprite.region_rect.position] = true)
+	pruefe(bilder.size() >= 5, "Schweben: %d verschiedene Bilder des Blatts" % bilder.size())
+	for p2: bool in [false, true]:
+		s.phase2 = p2
+		var wo := "Phase 2" if p2 else "Phase 1"
+		# Feuerstoß: stehen bleiben trifft, quer heraus nicht
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		var anvisiert := [0]
+		h.beginne_angriff("mg")
+		var steht := _lauf(2.7, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			if h.anvisiert != Vector2.INF:
+				anvisiert[0] += 1)
+		var bahnen := _neue("mg")
+		pruefe(absf(steht - Werte.BOSS_SONDE_MG_ANTEIL * bahnen.size()) < 0.05 and bahnen.size() == (2 if p2 else 1) and anvisiert[0] > 45 and bahnen.all(func(x: Dictionary) -> bool: return float(x["ansage"]) >= 0.7),
+			"Feuerstoß %s: %d Bahn(en), stehen bleiben %.2f Treffer, %d Bilder ANVISIERT" % [wo, bahnen.size(), steht, anvisiert[0]])
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("mg")
+		var raus := _lauf(2.7, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			_neben_die_bahn(k, 1.2))
+		pruefe(raus == 0.0 and _neue("mg").size() == (2 if p2 else 1), "Feuerstoß %s: 1,2 Felder neben der Bahn kein Treffer" % wo)
+		# Luftsturz
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("schub")
+		var oben := [0.0]
+		var unten := [false]
+		var sturz := _lauf(3.2, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			unten[0] = unten[0] or (s.am_boden and str(h.angriff.get("teil", "")) == "fenster")
+			oben[0] = maxf(oben[0], s._hoehe))
+		var an := _neue("sturz_ansage")
+		var ein := _neue("schub")
+		var zahl := 2 if p2 else 1
+		var gut := an.size() == zahl and ein.size() == zahl
+		for n in mini(an.size(), ein.size()):
+			gut = gut and float(ein[n]["t"]) - float(an[n]["t"]) - float(ein[n]["flug"]) >= 0.8 and float(ein[n]["flug"]) <= 0.3 and (an[n]["ziel"] as Vector2).distance_to(ein[n]["ziel"]) < 1.0
+		pruefe(gut and oben[0] > Werte.BOSS_SONDE_SCHUB_HOEHE - 0.1, "Luftsturz %s: %d × Ansage %s s, Flug %s s, aus %.1f Feldern" % [wo, ein.size(),
+			str(range(ein.size()).map(func(n: int) -> float: return snappedf(float(ein[n]["t"]) - float(an[n]["t"]) - float(ein[n]["flug"]), 0.01))), str(ein.map(func(x: Dictionary) -> float: return snappedf(float(x["flug"]), 0.01))), oben[0]])
+		pruefe(sturz >= 0.95 and ein.all(func(x: Dictionary) -> bool: return bool(x["traf"]) == (float(x["abstand"]) <= Werte.BOSS_SONDE_SCHUB_RADIUS + Werte.BRAKK_RUMPF)), "Luftsturz %s: stehen bleiben %.2f Treffer, nur im Kreis" % [wo, sturz])
+		pruefe(unten[0], "Luftsturz %s: danach am Boden (ihr Fenster)" % wo)
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		h.beginne_angriff("schub")
+		var weg := _lauf(3.2, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			var z: Variant = h.angriff.get("ziel")
+			if str(h.angriff.get("art", "")) == "schub" and z is Vector2:
+				var d := k.position - (z as Vector2)
+				if d.length() < 2.2 * Werte.ZELLE:
+					spiel.ego._setze_fuss((z as Vector2) + Vector2(0, 2.3 if k.position.y < o.karte.mitte(kp.mitte).y else -2.3) * Werte.ZELLE))
+		pruefe(weg == 0.0, "Luftsturz %s: aus dem Kreis heraus kein Treffer" % wo)
+		# Granaten
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("sturz")
+		var kreise := [INF, 0]
+		var gra := _lauf(4.0, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			for g: Dictionary in s._granaten:
+				kreise[1] = maxi(kreise[1], s._granaten.size())
+				kreise[0] = minf(kreise[0], float(g["r"])))
+		pruefe(gra >= Werte.BOSS_SONDE_STURZ_ANTEIL * 2.0 - 0.01 and not _neue("sturz_rueck").is_empty() and _neue("granate_treffer").all(func(x: Dictionary) -> bool: return float(x["abstand"]) <= float(x["r"]) + Werte.BRAKK_RUMPF),
+			"Granaten %s: stehen bleiben %.2f Treffer, nur in den Kreisen, danach Rückstoß" % [wo, gra])
+		# Tiefflug
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("ueberflug")
+		var tief := _lauf(5.0, halte)
+		var fl := _neue("flug_ansage")
+		pruefe(fl.size() == zahl and fl.all(func(x: Dictionary) -> bool: return float(x["ansage"]) >= 0.8) and tief >= Werte.BOSS_SONDE_FLUG_ANTEIL - 0.01 and tief <= Werte.BOSS_SONDE_FLUG_ANTEIL * zahl + 0.01,
+			"Tiefflug %s: %d Bahn(en), stehen bleiben %.2f Treffer (je Flug höchstens einer)" % [wo, fl.size(), tief])
+		_stelle(Vector2i(4, -1), Vector2i(-3, -1))
+		protokoll_ab = h.protokoll.size()
+		h.beginne_angriff("ueberflug")
+		var tief_raus := _lauf(5.0, func(_i: int) -> void:
+			h._bis_angriff = 999.0
+			if float(h.angriff.get("t", 0.0)) > 0.5 and str(h.angriff.get("phase", "")) == "anflug":   # erst, wenn die letzten Granaten der ersten Bahn unten sind
+				_neben_die_bahn(k, 2.2))
+		var frei := kp.innen_px(h.einheit.position)
+		pruefe(tief_raus == 0.0 and frei, "Tiefflug %s: neben der Bahn kein Treffer, sie bleibt im Platz" % wo)
+	s.phase2 = false
+	spiel.ego._setze_fuss(o.karte.mitte(platz))
+
+
+var protokoll_ab := 0
+
+
+func _neue(was: String) -> Array:
+	return h.protokoll.slice(protokoll_ab).filter(func(x: Dictionary) -> bool: return str(x["was"]) == was)
+
+
+## Brakk steht `weit` Felder quer neben der letzten Bahn (Feuerstoß oder Tiefflug).
+func _neben_die_bahn(k: Kommandant, weit: float) -> void:
+	var b := _neue("mg") + _neue("flug_ansage")
+	if b.is_empty():
+		return
+	var von: Vector2 = b.back()["von"]
+	var r := ((b.back()["nach"] as Vector2) - von).normalized()
+	var q := Vector2(-r.y, r.x)
+	var d := (k.position - von).dot(q)
+	if absf(d) < (weit - 0.05) * Werte.ZELLE:
+		var fuss := k.position - q * d
+		var ziel := fuss + q * weit * Werte.ZELLE
+		if not h._begehbar(o.karte.zelle_bei(ziel)):
+			ziel = fuss - q * weit * Werte.ZELLE
+		spiel.ego._setze_fuss(ziel)
+
 
 func _sonde() -> void:
 	var s := h.typ as NemesisBossSonde
@@ -630,46 +1015,14 @@ func _sonde() -> void:
 	var ok := w.size() >= 3 and str(w[0][1]) == "boden" and str(w[1][1]) == "luft" and str(w[2][1]) == "boden" \
 		and absf(float(w[1][0]) - float(w[0][0]) - Werte.BOSS_SONDE_BODEN_SEK) < 0.1 and absf(float(w[2][0]) - float(w[1][0]) - Werte.BOSS_SONDE_LUFT_SEK) < 0.1
 	pruefe(ok and hoch[0] > Werte.BOSS_SONDE_SCHWEBE * 0.8, "Akku: %s (in der Luft bis %.1f Felder hoch)" % [str(w.map(func(x: Array) -> String: return "%s %.1f" % [str(x[1]), float(x[0])])), hoch[0]])
-	# Sturzfeuer: der Kegel liegt auf Brakk zur Ansage; stehen bleiben = ein Treffer, aus dem Kegel = nichts
-	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
-	s.am_boden = false
-	h.beginne_angriff("sturz")
-	var eintrag: Dictionary = _eintraege("sturz").back()
-	var steht := _lauf(2.5, func(_i: int) -> void: h._bis_angriff = 999.0)
-	pruefe((eintrag["mitte"] as Vector2).distance_to(eintrag["brakk"] as Vector2) < 1.0 and absf(steht - 1.0) < 0.05, "Sturzfeuer: Kegel auf Brakk zur Ansage, vier Schüsse zusammen %.2f Treffer" % steht)
-	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
-	h.beginne_angriff("sturz")
-	var weg := o.karte.mitte(_feld(kp.mitte + Vector2i(4, 3)))
-	var raus := _lauf(2.5, func(i: int) -> void:
-		h._bis_angriff = 999.0
-		if i == 20:
-			spiel.ego._setze_fuss(weg))
-	pruefe(raus == 0.0 and not _eintraege("sturz_rueck").is_empty(), "Sturzfeuer: aus dem Kegel heraus kein Treffer; der Rückstoß trägt sie zurück")
-	# MG-Markierung: ANVISIERT, Lenkgeschosse verfallen nach 4 s
-	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
-	h.beginne_angriff("mg")
-	var anvisiert := [0, 0, 0.0]
-	_lauf(Werte.BOSS_SONDE_MG_ANSAGE + 3.6, func(_i: int) -> void:
-		h._bis_angriff = 999.0
-		k.unverwundbar = 9.0   # Brakk lässt sie durch – hier zählt die Lebensdauer
-		if h.anvisiert != Vector2.INF:
-			anvisiert[0] += 1
-		anvisiert[1] = maxi(anvisiert[1], s.lenk.size())
-		for g: Dictionary in s.lenk:
-			anvisiert[2] = maxf(anvisiert[2], float(g["alter"])))
-	var noch := s.lenk.size()
-	_lauf(0.6, func(_i: int) -> void:
-		h._bis_angriff = 999.0
-		k.unverwundbar = 9.0)
-	k.unverwundbar = 0.0
-	pruefe(anvisiert[0] >= int(Werte.BOSS_SONDE_MG_ANSAGE * 60.0) - 2 and anvisiert[1] >= Werte.BOSS_SONDE_MG_ZAHL.x and s.lenk.is_empty() and anvisiert[2] <= NemesisBoss.new(h)._bg(Werte.BOSS_SONDE_MG_SEK) + 0.05,
-		"MG-Markierung: %d Bilder ANVISIERT, %d Lenkgeschosse, nach 4 s alle verfallen (bei 4,4 s noch %d → %d)" % [anvisiert[0], anvisiert[1], noch, s.lenk.size()])
-	# Schrotstoß: zu nah – Pumpen, Rückstoß, dann Sturzfeuer
+	_sonde_luft(s, k)
+	# Schrotstoß: zu nah – Pumpen, Rückstoß, dann die Granaten
 	_stelle(Vector2i(0, -1), Vector2i(-1, -1))
 	s._schrot_in = 0.0
+	s._akku = 0.0
 	s.am_boden = false
-	_lauf(1.0, func(_i: int) -> void: h._bis_angriff = 0.0 if s._danach_sturz else 999.0)
-	pruefe(not _eintraege("schrot").is_empty() and not _eintraege("stoss").is_empty() and str(h._letzte.back()) == "sturz", "Schrotstoß: zu nah → Rückstoß, dann Sturzfeuer (%s)" % str(h._letzte.slice(-2)))
+	_lauf(1.3, func(_i: int) -> void: h._bis_angriff = 0.0 if s._danach_sturz else 999.0)
+	pruefe(not _eintraege("schrot").is_empty() and not _eintraege("stoss").is_empty() and str(h._letzte.back()) == "sturz", "Schrotstoß: zu nah → Rückstoß, dann Granaten (%s)" % str(h._letzte.slice(-2)))
 	# Phase 2: Heil-Impuls bricht bei Schaden ab, sonst heilt er 15 %
 	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
 	h.einheit.leben = h.einheit.max_leben * 0.4
@@ -713,7 +1066,7 @@ func _sonde() -> void:
 	var leben_vor := h.einheit.leben
 	if t_ruf != null:
 		o.treffer(t_ruf, 100.0)
-	pruefe(drin.size() >= Werte.BOSS_SONDE_RUF_ZAHL.x and still[0] == 0 and still[1] > 60 and o.haelt_feuer(o.brakk_ziel) == false and h.einheit.leben < leben_vor,
+	pruefe(drin.size() >= Werte.BOSS_SONDE_RUF_ZAHL and still[0] == 0 and still[1] > 60 and o.haelt_feuer(o.brakk_ziel) == false and h.einheit.leben < leben_vor,
 		"Verstärkungsruf: %d Eliten im Platz, sie schwebt ohne Ausweichen, ist beschießbar, alle dürfen feuern" % drin.size())
 	s._p2_angriffe = 99
 	pruefe(not s.gewichte(5.0, []).has("ruf"), "Verstärkungsruf nur einmal je Duell")

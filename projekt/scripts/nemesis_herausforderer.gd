@@ -766,7 +766,7 @@ func schritt(dt: float) -> void:
 	else:
 		_bis_angriff -= dt
 		var d := einheit.position.distance_to(k.position) / Werte.ZELLE
-		if _bis_angriff <= 0.0 and d <= Werte.HERAUSFORDERER_ANGRIFF_WEITE and sieht(einheit.position, k.position):
+		if _bis_angriff <= 0.0 and d <= Werte.HERAUSFORDERER_ANGRIFF_WEITE and (sieht(einheit.position, k.position) or typ.ohne_sicht()):
 			var art := _wartend if _wartend != "" else naechster_angriff(d)
 			if art != "" and not darf_beginnen(art, d):
 				if _wartend == "":
@@ -1260,6 +1260,8 @@ func salve_linien(e: Einheit, vor: float, winkel: float, vorhalt_max: float, tem
 	var mitte := (ziel - m).normalized() if ziel.distance_to(m) > 1.0 else zu
 	var jetzt := (k.position - m).normalized() if k.position.distance_to(m) > 1.0 else zu
 	var dirs: Array = [jetzt.rotated(deg_to_rad(-winkel * breiter)), mitte, jetzt.rotated(deg_to_rad(winkel * breiter))]
+	if zahl == 1:
+		dirs = [mitte]   # ein einzelner Schütze: nur die vorausberechnete Linie
 	if zahl >= 4:
 		var w := jetzt.angle_to(mitte)
 		var seite := (-signf(w)) if absf(w) > deg_to_rad(1.0) else (1.0 if randf() < 0.5 else -1.0)

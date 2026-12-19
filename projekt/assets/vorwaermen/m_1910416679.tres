@@ -20,3 +20,4 @@ shading_mode = 0
 albedo_texture = SubResource("ImageTexture_e64dt")
 texture_filter = 0
 billboard_mode = 1
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

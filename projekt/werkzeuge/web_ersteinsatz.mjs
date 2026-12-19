@@ -29,6 +29,7 @@ const ALLE = [
 	"brakk ego brakktut", "brakk schulter brakktut", "sonde7 ego brakktut", "irrtuermer ego brakktut", "paul schulter brakktut",
 	"brakk ego brakk", "brakk schulter brakk", "sonde7 ego brakk", "sonde7 schulter brakk", "irrtuermer ego brakk",
 	"irrtuermer schulter brakk", "paul schulter brakk", "brakk ego befehl24", "brakk schulter befehl24",
+	"scharf ego bossarena", "gunner ego bossarena", "plasma schulter bossarena", "sonde ego bossarena",
 	"brakk hd normal", "sonde7 hd normal", "irrtuermer hd normal", "paul hd normal", "brakk neu normal",
 ];
 const faelle = (arg("faelle", "") || ALLE.join(",")).split(",").map((f) => f.trim()).filter(Boolean);
@@ -143,7 +144,7 @@ for (const fall of faelle) {
 				await seite.waitForTimeout(100);
 			}
 		}
-		await seite.waitForFunction(() => (window.tdAblauf || []).some((e) => e.art === "fertig"), null, { timeout: 200000, polling: 1000 });
+		await seite.waitForFunction(() => (window.tdAblauf || []).some((e) => e.art === "fertig"), null, { timeout: 260000, polling: 1000 });
 		const [mit, ablauf, gpu] = await seite.evaluate(() => {
 			const gl = document.createElement("canvas").getContext("webgl2");
 			const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");

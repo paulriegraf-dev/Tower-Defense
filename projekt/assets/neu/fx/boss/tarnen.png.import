@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdjn3pka7bdwp"
-path="res://.godot/imported/plasmaschild.png-1b6769024efa87057af8f563068682db.ctex"
+uid="uid://xurxh0yxfxpk"
+path="res://.godot/imported/tarnen.png-8ffdf5aedec18b416843b447a4160f5e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/neu/fx/brakk/plasmaschild.png"
-dest_files=["res://.godot/imported/plasmaschild.png-1b6769024efa87057af8f563068682db.ctex"]
+source_file="res://assets/neu/fx/boss/tarnen.png"
+dest_files=["res://.godot/imported/tarnen.png-8ffdf5aedec18b416843b447a4160f5e.ctex"]
 
 [params]
 

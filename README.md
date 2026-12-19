@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.10** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.11** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,15 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.11:**
+
+- Scharfschütze: taucht im Dunkeln ab, setzt um und verrät sich durch den Linsenblitz; seine Elite-Schützen tragen einen wandernden Schild
+- Sonde 7: neuer Kampf aus der Luft mit Luftsturz, Feuerstoß, Granaten und Tiefflug
+- Plasmawerfer: wirft Feuer gleichzeitig nach vorn und hinten, stürmt doppelt, neuer Waben-Schild; wer zu lange auf dem Wall steht, steht im Feuer
+- Technogunner: schießt aus Stellungen hinter Deckung und stürmt doppelt
+- Tutorial: „Tutorial beenden“ steht jetzt unten rechts statt im Funkfenster
+- Behoben: Bosse wirken aus der Nähe nicht mehr winzig
 
 **Neu in Patch 1.10:**
 

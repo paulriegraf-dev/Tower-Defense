@@ -9,8 +9,8 @@ const BLATT := "res://assets/neu/truppen/sonde_boss.png"
 const FRONT := "res://assets/neu/truppen/sonde_boss_front.png"
 const ZELLE := 80
 ## Zeilen im Blatt (beide Blätter gleich) und Bilder je Zeile
-enum { STEHEN, LAUFEN, MP, SCHWEBEN, FLUG, MP_LUFT, GRANATE, STURZ, LANDEN, ABHEBEN, SCHROT, HEIL, RUF, BERGUNG }
-const BILDER: Array[int] = [1, 9, 11, 9, 9, 9, 11, 11, 9, 9, 9, 11, 9, 9]
+enum { STEHEN, LAUFEN, MP, SCHWEBEN, FLUG, MP_LUFT, GRANATE, STURZ, LANDEN, ABHEBEN, SCHROT, HEIL, RUF, BERGUNG, STURZFLUG, AUFPRALL }
+const BILDER: Array[int] = [1, 9, 11, 9, 9, 9, 11, 11, 9, 9, 9, 11, 9, 9, 6, 6]
 const TAKT := 12.0                   # Bilder je Sekunde in Schleifen
 const WECHSEL_SEK := 0.45            # Abheben / Landen einmal so lang
 const HOCH_AB := 0.3                 # ab dieser Höhe (Felder) gilt sie als in der Luft
@@ -98,11 +98,20 @@ func weiter(dt: float, k: Kommandant) -> void:
 		"sturz":
 			soll = GRANATE if str(a.get("phase", "")) == "sturz" else FLUG
 		"schub":
-			if str(a.get("phase", "")) == "einflug":
-				if _zeile != STURZ or _einmal <= 0.0:
-					_spiele(STURZ, Werte.BOSS_SONDE_SCHUB_FLUG)
-			else:
-				soll = SCHWEBEN if hoch else STEHEN
+			match str(a.get("phase", "")):
+				"aufstieg":
+					soll = ABHEBEN if typ._hoehe < 0.8 else FLUG
+				"einflug":
+					_fliegt(e, k, v, mini(5, int(float(a["t"]) / Werte.BOSS_SONDE_SCHUB_FLUG * 6.0)))
+					return
+				"gelandet":
+					if _zeile != AUFPRALL:
+						_spiele(AUFPRALL, 0.5)
+		"ueberflug":
+			if str(a.get("phase", "")) == "flug":
+				_fliegt(e, k, v, 3 + int(_t * TAKT) % 3)
+				return
+			soll = FLUG
 		"heil":
 			if _zeile != HEIL or _einmal <= 0.0:
 				_spiele(HEIL, Werte.BOSS_SONDE_HEIL_SEK)
@@ -137,6 +146,14 @@ func bergung() -> void:
 		_zeige(BERGUNG, BILDER[BERGUNG] - 1)
 
 
+## Sturz und Tiefflug: Flugpose mit Blick in Flugrichtung.
+func _fliegt(e: Einheit, k: Kommandant, v: Vector2, bild: int) -> void:
+	_einmal = 0.0
+	_zeile = STURZFLUG
+	_blick(e, k, v)
+	_zeige(STURZFLUG, bild)
+
+
 func _spiele(zeile: int, sek: float) -> void:
 	_zeile = zeile
 	_einmal_sek = maxf(0.05, sek)
@@ -161,5 +178,7 @@ func _blick(e: Einheit, k: Kommandant, v: Vector2) -> void:
 func _zeige(zeile: int, bild: int) -> void:
 	var s: Figur = typ.h.einheit._sprite
 	zeile_jetzt = zeile
+	typ.h.einheit.set_meta("treffer_mitte", 0.42 if zeile == AUFPRALL else Werte.BOSS_SONDE_TREFFER_MITTE)   # kniend liegt die Mitte tiefer
 	if s.offset != Vector2(-ZELLE / 2.0, -ZELLE):
-		s.offset = Vector2(-ZELLE / 2.0, -ZELLE)   # Sicherung (siehe anziehen)	s.region_rect = Rect2(bild * ZELLE, zeile * ZELLE, ZELLE, ZELLE)
+		s.offset = Vector2(-ZELLE / 2.0, -ZELLE)   # Sicherung (siehe anziehen)
+	s.region_rect = Rect2(bild * ZELLE, zeile * ZELLE, ZELLE, ZELLE)

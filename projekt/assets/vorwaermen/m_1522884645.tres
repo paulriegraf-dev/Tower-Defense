@@ -10,3 +10,4 @@ albedo_color = Color(1, 1, 1, 0.75)
 albedo_texture = ExtResource("1_28237")
 uv1_scale = Vector3(1, 3, 1)
 texture_filter = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

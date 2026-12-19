@@ -4,5 +4,5 @@
 transparency = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.7058824, 0.42352942, 1, 0.16)
-metadata/merkmale = Array[int]([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+albedo_color = Color(0.55, 0.9, 1, 0.8)
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

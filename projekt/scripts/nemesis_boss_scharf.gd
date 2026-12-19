@@ -7,14 +7,17 @@ extends NemesisBoss
 ##    das Laservisier (F5: regulär, nach einem Sturm bevorzugt) (Ring 10 Felder; 1,5 s rote Linie und „ANVISIERT“, dann Strahl je Sekunde, solange
 ##    Brakk in Reichweite und Sicht ist, höchstens 2,5 s).
 ##  - Phase 2: einmal die Zielmarkierung – sechs Erdwälle mit Stellung fallen an den Rand des Kampfplatzes, je mit einem
-##    Scharfschützen Stufe 1 (sichtbare Geschosse mit Aufleuchten, nichts wird ersetzt; der Boss geht nicht hinein).
+##    Elite-Schützen unter einem wandernden Waben-Schild (nemesis_elite_schuetzen.gd; nichts wird ersetzt, der Boss geht nicht hinein).
 
 const ROT := Color("ff3b3b")
 const SEIL := Color("7fe0ff")
 
 var _marke_offen := false        # Phase 2: die Zielmarkierung steht noch aus …
 var marke_gesetzt := false       # … und kommt nur einmal
-var schuetzen: Array = []        # je {"e": Einheit, "z": Vector2i, "in": Sekunden bis zum Schuss, "leuchtet": bool}
+var elite := NemesisEliteSchuetzen.new(self)   # die Schützen der Zielmarkierung
+var schuetzen: Array:            # … ihre Liste
+	get:
+		return elite.liste
 var laser_schaden := 0.0         # Prüfung: Schaden des Strahls (Anteile eines Treffers)
 var laserbild: NemesisLaserbild = null   # Boss-Präsenz 4 (7.12., Paul): Ladekugel, Ziellinie in drei Stufen, Zielkreis, Strahlband
 var _salve_nr := 0                # H-2: Nummer der Salve …
@@ -119,7 +122,12 @@ const NAMEN := {"salve": "Salve", "laser": "Laservisier", "sturm": "Sturm", "rei
 
 
 func vorlauf(art: String) -> float:
-	return Werte.BOSS_ANSAGE_VORLAUF if NAMEN.has(art) else 0.0
+	return Werte.BOSS_ANSAGE_VORLAUF * dunkel.ansage_mal() if NAMEN.has(art) else 0.0
+
+
+## Im Dunkeln: abgetaucht oder unterwegs zur nächsten Schussposition (nemesis_sniper_dunkel.gd führt ihn).
+func steht() -> bool:
+	return dunkel.weg()
 
 
 func vorlauf_beginnt(art: String) -> void:
@@ -146,10 +154,10 @@ func beginne(art: String) -> bool:
 		"salve":
 			# H-2 (27.11., Paul): drei dünne rote Linien am Boden = die Flugbahnen der ersten Welle (mittlere durch Brakks
 			# vorausberechnete Position, äußere ±14° um seine aktuelle) – kein Kegel, kein Drehen.
-			a["um"] = Werte.BOSS_SNIPER_SALVE_ANSAGE
-			h.einheit._sprite.angriff(Werte.BOSS_SNIPER_SALVE_ANSAGE + Werte.BOSS_SNIPER_SALVE_TAKT * Werte.BOSS_SNIPER_SALVE_WELLEN)
+			a["um"] = dunkel.ansage(Werte.BOSS_SNIPER_SALVE_ANSAGE)
+			h.einheit._sprite.angriff(float(a["um"]) + Werte.BOSS_SNIPER_SALVE_TAKT * dunkel.salve_wellen())
 			_salve_nr += 1
-			_wellen[_salve_nr] = {0: _linien(Werte.BOSS_SNIPER_SALVE_ANSAGE)}
+			_wellen[_salve_nr] = {0: _linien(float(a["um"])), "zahl": dunkel.salve_wellen()}
 			bg.aufblitzen(h._muendung(a["richtung"] as Vector2), ROT)   # (H3: der Klang kam schon im Vorlauf)
 			return true
 		"laser":
@@ -158,8 +166,8 @@ func beginne(art: String) -> bool:
 			return true
 		"reihe":
 			# H-1 (27.11., Paul): Ansage – er rammt den Gewehrkolben in den Boden (Ton, HUD „Boden bricht – hoch oder drüber!“)
-			a["um"] = Werte.BOSS_REIHE_ANSAGE
-			h.einheit._sprite.angriff(Werte.BOSS_REIHE_ANSAGE)
+			a["um"] = dunkel.ansage(Werte.BOSS_REIHE_ANSAGE)
+			h.einheit._sprite.angriff(float(a["um"]))
 			_protokoll("reihe_ansage")   # (H3: der Klang kam schon im Vorlauf)
 			return true
 		"zielmarkierung":
@@ -178,7 +186,7 @@ func feuer(art: String, _k: Kommandant) -> bool:
 			# H-2: jede weitere Welle kündigt ihre eigenen Linien BOSS_SNIPER_SALVE_LINIEN_VOR s vorher an (neu berechnet)
 			var nr := _salve_nr
 			_welle_feuern(nr, 0)
-			for i in range(1, Werte.BOSS_SNIPER_SALVE_WELLEN):
+			for i in range(1, dunkel.salve_wellen()):
 				var bei := Werte.BOSS_SNIPER_SALVE_TAKT * i
 				bg.spaeter(_bg(maxf(0.0, bei - Werte.BOSS_SNIPER_SALVE_LINIEN_VOR)), _welle_ansagen.bind(nr, i))
 				bg.spaeter(_bg(bei), _welle_feuern.bind(nr, i))
@@ -194,7 +202,7 @@ func feuer(art: String, _k: Kommandant) -> bool:
 			_protokoll("zielmarkierung", {"platz": kp.aktiv()})
 			if kp.aktiv():
 				for i in Werte.BOSS_SNIPER_STELLUNGEN.size():
-					kp.abwerfen(kp.mitte + Werte.BOSS_SNIPER_STELLUNGEN[i], Werte.KAMPFPLATZ_SCHATTEN_SEK + Werte.BOSS_SNIPER_STELLUNG_FALL * i, _stellung_da)
+					kp.abwerfen(kp.mitte + Werte.BOSS_SNIPER_STELLUNGEN[i], Werte.KAMPFPLATZ_SCHATTEN_SEK + Werte.BOSS_SNIPER_STELLUNG_FALL * i, elite.gelandet)
 			return true
 	return false
 
@@ -220,7 +228,7 @@ func _welle_feuern(nr: int, welle: int) -> void:
 	if h.einheit == null or not is_instance_valid(h.einheit) or h.einheit.kampfunfaehig or not _wellen.has(nr):
 		return
 	var l: Dictionary = (_wellen[nr] as Dictionary).get(welle, {})
-	if welle == Werte.BOSS_SNIPER_SALVE_WELLEN - 1:
+	if welle == int((_wellen[nr] as Dictionary)["zahl"]) - 1:
 		_wellen.erase(nr)
 	if l.is_empty():
 		return
@@ -301,6 +309,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 ## H-7 (27.11., Paul): Kombo – die Säule steht, das Laservisier folgt direkt (Brakk muss aus dem Kreis und aus der Linie);
 ## steht Brakk weiter als 10 Felder, läuft er während ihrer Standzeit in Reichweite (ab 4 Feldern).
 func nach_saeule(_k: Kommandant) -> bool:
+	if not dunkel.kann_laser():
+		return false   # im Dunkeln kein Laservisier
 	h.angriff = {}
 	h.beginne_angriff("laser")
 	h.angriff["kombo"] = true
@@ -350,25 +360,6 @@ func wut() -> void:
 	dunkel.start()
 
 
-## Ein Erdwall der Zielmarkierung ist gelandet: daraus wird eine Stellung, ein Scharfschütze Stufe 1 beamt hinauf.
-func _stellung_da(z: Vector2i) -> void:
-	var karte: Karte = o24.karte
-	karte.baue_aus(z, Karte.STELLUNG)
-	var e := o24._neue_truppe("scharfschuetze", h._fabrik_fuer("scharfschuetze"), 1)
-	e.set_meta("kampfplatz_erlaubt", true)   # die Lichtwand schiebt ihn nicht hinaus
-	e.halt = true                            # schießt nur hier (sichtbar, mit Aufleuchten)
-	e._punkte.clear()
-	e.zustand = Einheit.Zustand.AUF_POSTEN
-	e.posten_zelle = z
-	karte.posten[z] = e
-	e.position = karte.mitte(z)
-	spiel.effekte.flaeche(e.position, Werte.ZELLE * 0.6, Order24.TECHNO_FARBE)
-	# H-9 (27.11., Paul): gestaffelt – je Stellung BOSS_SNIPER_STELLUNG_VERSATZ s später, dann alle BOSS_SNIPER_STELLUNG_TAKT s
-	schuetzen.append({"e": e, "z": z, "in": 1.0 + Werte.BOSS_SNIPER_STELLUNG_VERSATZ * schuetzen.size(), "leuchtet": false})
-	_protokoll("stellung", {"z": z})
-
-
-## Die Schützen der Zielmarkierung: Aufleuchten, dann ein sichtbarer Schuss auf Brakk. Gefallene kommen nicht wieder.
 func immer(dt: float, k: Kommandant) -> void:
 	_reichweite_pflegen(k)   # H-6
 	if laserbild != null:   # Boss-Präsenz 4
@@ -379,37 +370,12 @@ func immer(dt: float, k: Kommandant) -> void:
 	dunkel.weiter(dt)
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()   # abgebrochen (Ziel verloren, ohne Sicht): kein gehaltenes Ausholen
-	for s: Dictionary in schuetzen:
-		var e: Variant = s["e"]
-		if not Nemesis.lebt(e) or (e as Einheit).kampfunfaehig:
-			continue
-		var u := e as Einheit
-		u.halt = true
-		if str(h.angriff.get("art", "")) == "sturm" and str(h.angriff.get("teil", "")) != "fenster" and not bool(s["leuchtet"]):
-			continue   # H-9: nicht, solange der Boss stürmt
-		s["in"] = float(s["in"]) - dt
-		var sicht := o24.karte.sicht_frei(u.position, k.position)
-		if float(s["in"]) <= Werte.BOSS_SNIPER_STELLUNG_ANSAGE and not bool(s["leuchtet"]):
-			if not sicht:
-				s["in"] = Werte.BOSS_SNIPER_STELLUNG_ANSAGE + 0.3   # erst, wenn er Brakk sieht
-				continue
-			s["leuchtet"] = true
-			s["leucht_t"] = 0.0
-			bg.aufblitzen(u.position, ROT)
-		if bool(s["leuchtet"]):
-			s["leucht_t"] = float(s["leucht_t"]) + dt
-			var rot := 0.55 + 0.45 * sin(float(s["in"]) * 26.0)
-			u._sprite.modulate = Color(1.0, 1.0 - 0.75 * rot, 1.0 - 0.75 * rot)
-		if float(s["in"]) <= 0.0:
-			s["leuchtet"] = false
-			s["in"] = Werte.BOSS_SNIPER_STELLUNG_TAKT
-			u._sprite.modulate = Color.WHITE
-			if sicht:
-				bg.schiesse("hf_salve", u.position, 1.0 + (spiel.hd.H if spiel.hd != null else 1.0), h.schaden() * Werte.BOSS_SNIPER_STELLUNG_ANTEIL, "herausforderer", h.quelle(), 1.0, k.position)
-				if not bg.geschosse.is_empty():
-					(bg.geschosse.back() as Dictionary)["zaehl"] = "stellung"   # H-11
-				Ton.am_ort(spiel, "tc-blaster", u.position)
-				_protokoll("stellung_schuss", {"angesagt": float(s.get("leucht_t", 0.0))})
+	elite.weiter(dt, k)
+
+
+## Der Waben-Schild eines Elite-Schützen fängt Brakks Schaden ganz ab.
+func blockt(e: Einheit) -> bool:
+	return elite.blockt(e)
 
 
 func ende() -> void:
@@ -418,7 +384,4 @@ func ende() -> void:
 	if laserbild != null:
 		laserbild.aus()
 	reichweite_weg()
-	for s: Dictionary in schuetzen:
-		if Nemesis.lebt(s["e"]):
-			h.nem._wegbeamen(s["e"] as Einheit, true)
-	schuetzen.clear()
+	elite.ende()

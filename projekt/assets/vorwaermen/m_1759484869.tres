@@ -10,3 +10,4 @@ shading_mode = 0
 disable_fog = true
 albedo_texture = ExtResource("1_k4wdv")
 texture_filter = 0
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

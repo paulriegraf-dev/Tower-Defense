@@ -2637,3 +2637,21 @@ msgstr "Fast, zigzag, nimble ones – and hostages: do not shoot!"
 
 msgid "Drei Bereiche, jeder mit eigenem Bogen, Boden und Licht.\n\nSchießstand (cyan): Attrappen auf vier Bahnen klappen hoch, fahren und ducken sich. Am Pult eine Taste anschauen und den goldenen Knopf antippen: Leicht, Normal oder Schwer wählen, dann Start – nach 3-2-1 laufen 30 Sekunden. Ferne, kleine und schnelle Ziele zählen mehr, Treffer in Folge erhöhen den Multiplikator. Geiseln (violett-cyan, „Nicht schießen“) kosten Punkte. Danach steht das Ergebnis am Pult. Ohne Start darfst du frei schießen.\n\nParkour (gelb): zwei Mauern und eine Kistenreihe. Wer den Startbogen verlässt, startet die Uhr („Los!“), das Ziel zeigt Zeit und Bestzeit. Umgedreht oder abgestürzt: am Startbogen neu beginnen.\n\nGefecht (rot): Start am Pult schickt echte Gegner durchs Hangartor."
 msgstr "Three areas, each with its own arch, floor and light.\n\nShooting range (cyan): dummies on four lanes pop up, move and duck. At the console look at a button and tap the gold button: pick Easy, Normal or Hard, then Start – after 3-2-1 you have 30 seconds. Far, small and fast targets count more, hits in a row raise the multiplier. Hostages (violet and cyan, 'Do not shoot') cost points. Afterwards the result stands at the console. Without Start you can shoot freely.\n\nParkour (yellow): two walls and a row of blocks. Leaving the start arch starts the clock ('Go!'), the finish shows your time and best time. Turned back or fell: start again at the start arch.\n\nRange Fight (red): Start at the console sends real enemies through the hangar gate."
+
+msgid "Feuerstoß"
+msgstr "Strafing Run"
+
+msgid "Luftsturz"
+msgstr "Dive Bomb"
+
+msgid "Tiefflug"
+msgstr "Low Pass"
+
+msgid "Kronenbrand"
+msgstr "Wall Top Fire"
+
+msgid "Schrotstoß"
+msgstr "Shotgun Blast"
+
+msgid "Scheuchfeld"
+msgstr "Repulse Field"

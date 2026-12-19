@@ -3,3 +3,4 @@
 [resource]
 transparency = 1
 albedo_color = Color(0.35686275, 0.26666668, 0.4392157, 1)
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

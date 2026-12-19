@@ -4,3 +4,4 @@
 shading_mode = 0
 albedo_color = Color(2.2, 1.7, 0.9, 1)
 billboard_mode = 1
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])

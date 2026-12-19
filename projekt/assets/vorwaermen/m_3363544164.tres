@@ -3,3 +3,4 @@
 [resource]
 shading_mode = 0
 albedo_color = Color(0.7882353, 0.6509804, 1, 1)
+metadata/merkmale = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
