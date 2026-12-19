@@ -27,6 +27,7 @@ const HUELSEN_MAX := 24        # Boss-Präsenz 5: fallende Hülsen der Minigun
 const VORRAT_TEILE := 24       # so viele ausgediente Blitze/Einschläge/Spuren/Hülsen je Art warten versteckt auf den nächsten Einsatz
 const HUELSE_SEK := 1.6        # so lange fliegt und liegt eine Hülse
 const KOPF_MIN_PX := 12.0            # ein Kopf ist auf dem Bildschirm (1080 Zeilen) mindestens so groß
+const NAH_MAX_PX := 150.0            # … und dicht vor der Kamera höchstens so groß (auch Trefferblitze)
 const BLITZ_MIN_PX := 44.0
 const BLITZ_SEK := 0.25
 const SCHWEIF := 4                   # Glutpunkte hinter dem Kopf
@@ -137,6 +138,12 @@ func _mindestens(wo: Vector3, groesse: float, px: float) -> float:
 	return maxf(groesse, px * 2.0 * d * tan(deg_to_rad(kam.fov) * 0.5) / 1080.0)
 
 
+## Gegenstück: dicht vor der Kamera nie größer als `px` – sonst füllt ein vorbeifliegender Kopf das halbe Bild.
+func hoechstens(wo: Vector3, groesse: float, px: float = NAH_MAX_PX) -> float:
+	var grenze := _mindestens(wo, 0.0, px)
+	return minf(groesse, grenze) if grenze > 0.0 else groesse   # 0: keine Kamera
+
+
 # ------------------------------------------------------------------ Kopf mit Schweif
 
 func kann(art: String) -> bool:
@@ -151,6 +158,7 @@ func kopf(art: String) -> Node3D:
 	var hd := _hd()
 	var alt := _aus_vorrat(_frei_koepfe, art)
 	if alt != null:
+		alt.set_meta("groesse", float(ART_GROESSE.get(art, 0.16)))   # ein hoher Wurf hatte ihn vergrößert – sonst wächst er mit jedem Einsatz
 		for i in alt.get_child_count():
 			var c := alt.get_child(i) as Sprite3D
 			c.visible = false   # setzen() zeigt, was schon geflogen ist
@@ -225,7 +233,7 @@ func setzen(n: Node3D, punkte: Array) -> void:
 		s.visible = true
 		s.position = p
 		var n_schweif := int(n.get_meta("schweif", SCHWEIF))
-		var g := _mindestens(p, gr, KOPF_MIN_PX) * (1.0 if i == 0 else (0.8 - 0.52 / float(n_schweif) * i))
+		var g := hoechstens(p, _mindestens(p, gr, KOPF_MIN_PX)) * (1.0 if i == 0 else (0.8 - 0.52 / float(n_schweif) * i))
 		if i == 0 and n.has_meta("form"):
 			var form := str(n.get_meta("form"))
 			if form == "plasmakugel":

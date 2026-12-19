@@ -2,13 +2,14 @@ extends SceneTree
 ## H/I/J (27.11., Paul): Fenstertest der Bossarena – Sichtprüfung mit Bildern (kein headless):
 ##
 ##   TD_OFFLINE=1 godot --path . -s werkzeuge/bossfenster_test.gd -- scharf|gunner|plasma|sonde|krone|dunkel|pirsch|schuetzen <Bildordner> [schulter]
+## klon_scharf|klon_gunner|klon_plasma: Maschine, Klon, Salve und Sturm. kegel: Kegelsalve, Lauffeuer, Streuladungen. eliten: Ruf der Sonde.
 ## krone: Sniper frei (Kronenwechsel, Blatt je Bild), dunkel: dasselbe in Phase 2 (Jagd im Dunkeln).
 ##
 ## Rechter Bildschirm, 30 fps, ohne Fokus, Maus bleibt frei. Brakk Stufe 8 mit Standardringen, Klon erzwungen. Der Test
 ## richtet Brakks Blick auf den Boss, löst die neuen Angriffe nacheinander aus und speichert Bilder; danach läuft das Duell
 ## frei weiter (Bilder alle 6 s). Brakk hält durch (Leben aufgefüllt).
 
-const ARTEN := {"luft": "sonde", "luft2": "sonde", "feuer": "plasmawerfer", "kiten": "technogunner", "pirsch": "scharfschuetze", "schuetzen": "scharfschuetze", "krone": "scharfschuetze", "dunkel": "scharfschuetze", "scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}   # 9.12.: Sonde 7 (frei, Bilder alle 2 s)
+const ARTEN := {"klon_scharf": "scharfschuetze", "klon_gunner": "technogunner", "klon_plasma": "plasmawerfer", "kegel": "technogunner", "eliten": "sonde", "luft": "sonde", "luft2": "sonde", "feuer": "plasmawerfer", "kiten": "technogunner", "pirsch": "scharfschuetze", "schuetzen": "scharfschuetze", "krone": "scharfschuetze", "dunkel": "scharfschuetze", "scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}   # 9.12.: Sonde 7 (frei, Bilder alle 2 s)
 
 var spiel: Node
 var o: Order24
@@ -48,7 +49,7 @@ func _initialize() -> void:
 	Werte.lade_karte(Werte.ORDER24_KARTE_NAME)
 	BrakkBossarena.laeuft = true
 	BrakkBossarena.wahl = {"boss": str(ARTEN[art if not art.begins_with("nah") else {"gunner": "kiten", "plasma": "feuer", "sonde": "luft"}.get(nah_boss, "pirsch")]), "stufe": 8, "ringe": "standard", "frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]],
-		"ladungen": 1, "phase2": art in ["luft2", "dunkel", "pirsch", "schuetzen"], "klon": not art.begins_with("nah") and not art in ["luft", "luft2", "feuer", "kiten", "krone", "dunkel", "pirsch", "schuetzen"]}
+		"ladungen": 1, "phase2": art in ["luft2", "dunkel", "pirsch", "schuetzen"], "klon": not art.begins_with("nah") and not art in ["luft", "luft2", "feuer", "kiten", "krone", "dunkel", "pirsch", "schuetzen", "kegel", "eliten"]}
 	var main_skript: GDScript = load("res://scripts/main.gd")
 	main_skript.set("naechster_start", "normal")
 	spiel = load("res://main.tscn").instantiate()
@@ -124,7 +125,7 @@ func _process(_delta: float) -> bool:
 				print("FENSTER fertig %s: %d Bilder, offen %s" % [art, _bilder, str(_lauer.map(func(x: Array) -> String: return str(x[0])))])
 				quit(0)
 			return false
-		if art in ["luft", "luft2", "feuer", "kiten"]:
+		if art in ["luft", "luft2", "feuer", "kiten", "kegel", "eliten"] or art.begins_with("klon_"):
 			print("FENSTER fertig %s: %d Bilder" % [art, _bilder])
 			quit(0)
 			return false
@@ -149,6 +150,10 @@ func _blick() -> void:
 	var ziel := h.einheit.position
 	if _auf_klon and h.klon != null and h.klon.laeuft():
 		ziel = h.klon.e.position   # Blick auf den Klon
+	if _blick_auf != null and is_instance_valid(_blick_auf):
+		ziel = _blick_auf.position
+	if _auf_ort != Vector2.INF:
+		ziel = _auf_ort if _auf_ort != Vector2.ZERO else h.klon.ort
 	var d := ziel - ego._fuss2d()
 	if d.length() > 1.0:
 		ego.gier = atan2(-d.x, -d.y)
@@ -210,7 +215,20 @@ func _nah_bild(name: String) -> void:
 func _plan() -> Array:
 	if art.begins_with("nah"):
 		return _nah_plan()
+	if art.begins_with("klon_"):
+		return _klon_plan()
 	match art:
+		"kegel":
+			_lauer = [["lauffeuer", func() -> bool: return not h.typ.muster._lauf_linie.is_empty(), 0.2, 0.0]]
+			return [[0.5, _stelle.bind(Vector2i(-5, 0), Vector2i(2, 0))], [1.0, _angriff.bind("kegel")], [1.45, _bild.bind("kegel_linien")], [1.75, _bild.bind("kegel_flug")], [2.2, _bild.bind("kegel_welle2")],
+				[4.5, _stelle.bind(Vector2i(-5, 0), Vector2i(2, 0))], [4.6, _angriff.bind("sturmring")], [5.2, _nick.bind(-0.35)], [5.3, _bild.bind("ladung_flug")], [5.8, _bild.bind("ladung_liegt")], [6.6, _bild.bind("ladung_knall")], [6.9, _bild.bind("ladung_knall2")], [7.2, _nick.bind(-0.12)],
+				[10.0, _stelle.bind(Vector2i(-3, 0), Vector2i(4, 1))], [10.1, _angriff.bind("bunker")], [15.0, _frei], [26.0, func() -> void: pass]]
+		"eliten":
+			var p := [[0.5, _stelle.bind(Vector2i(-6, 0), Vector2i(2, 0))], [1.0, _angriff.bind("ruf")], [1.2, _frei]]
+			for i in 14:
+				p.append([2.5 + 1.1 * i, _auf_elite.bind(i)])
+				p.append([2.7 + 1.1 * i, _bild.bind("eliten")])
+			return p
 		"scharf":
 			return [
 				[1.0, _stelle.bind(Vector2i(-6, 0), Vector2i(2, 0))], [1.1, _angriff.bind("reihe")], [1.7, _bild.bind("reihe_ansage")],
@@ -304,6 +322,33 @@ func _krone() -> void:
 	k.posten_zelle = z
 	spiel.ego._setze_fuss(o.karte.mitte(z))
 	spiel.ego.hoehe = spiel.hd.H
+
+
+var _blick_auf: Node2D = null   # statt des Bosses
+
+
+func _auf_elite(i: int) -> void:
+	var da: Array = h.typ.eliten.liste.filter(func(x: Dictionary) -> bool: return Nemesis.lebt(x["e"]))
+	_blick_auf = da[i % da.size()]["e"] if not da.is_empty() else null
+
+
+## Die Maschine kommt sofort; der Boss bleibt still, damit der Klon allein im Bild steht.
+func _klon_plan() -> Array:
+	var greif := func(a: String) -> void:
+		if h.klon.laeuft():
+			h.klon.e.position = o.karte.mitte(h.kampfplatz.mitte + Vector2i(-1, 0))
+			h.klon._letzter = "sturm" if a == "salve" else "salve"
+			h.klon.angriff = {}
+			h.klon._bis = 0.0
+	return [[0.1, func() -> void: h.uhr = maxf(h.uhr, Werte.BOSS_KLON_AB)], [0.2, _stelle.bind(Vector2i(6, 4), Vector2i(4, 0))], [0.3, func() -> void: h._bis_angriff = 999.0],
+		[0.4, func() -> void: _blick_auf = null; _auf_ort = h.klon.ort], [Werte.BOSS_KLON_ANSAGE + 0.9, _bild.bind("maschine")], [Werte.BOSS_KLON_ANSAGE + Werte.BOSS_KLON_MASCHINE + 0.2, _bild.bind("tritt_heraus")],
+		[4.5, func() -> void: _auf_ort = Vector2.INF; _klon_an()], [4.6, greif.bind("salve")], [4.9, _bild.bind("salve_linien")], [5.3, _bild.bind("salve_schuss")],
+		[8.0, func() -> void: h.klon.e.position = o.karte.mitte(h.kampfplatz.mitte + Vector2i(1, 0))], [8.1, _bild.bind("nah")],
+		[9.0, greif.bind("sturm")], [9.5, _bild.bind("sturm_ansage")], [10.3, _bild.bind("sturm_lauf")],
+		[13.0, func() -> void: _auf_ort = h.klon.e.position; h.klon._weg("gefallen")], [13.15, _bild.bind("aufloesen")], [13.6, func() -> void: pass]]
+
+
+var _auf_ort := Vector2.INF
 
 
 func _klon_an() -> void:

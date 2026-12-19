@@ -828,6 +828,8 @@ func _blitz(wo: Vector3, farbe: Color, groesse: float) -> void:
 	var hd := _hd()
 	if hd == null:
 		return
+	if bild != null:
+		groesse = bild.hoechstens(wo, groesse)   # ein Treffer an Brakk sitzt direkt vor seiner Kamera
 	var m := MeshInstance3D.new()
 	var kugel := SphereMesh.new()
 	kugel.radius = groesse * 0.5

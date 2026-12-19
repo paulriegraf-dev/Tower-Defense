@@ -64,6 +64,19 @@ func anziehen(p_e: Einheit, pfad: String, p_zeilen: Dictionary, look: int) -> bo
 	return true
 
 
+## Blätter schon zum Duellbeginn laden und ausmessen (hd_ansicht.blatt_bild) – beim ersten Auftritt ruckelt es sonst im
+## Browser. Der Aufrufer hält die Rückgabe, solange er sie braucht.
+static func vorladen(hd: Node, pfade: Array) -> Array:
+	var tex := []
+	for pfad: String in pfade:
+		for p: String in [pfad, pfad.get_basename() + "_front.png"]:
+			if ResourceLoader.exists(p):
+				tex.append(load(p))
+				if hd is HdAnsicht:
+					(hd as HdAnsicht).blatt_bild(tex.back())
+	return tex
+
+
 ## Ausholen: die ersten beiden Bilder der Move-Zeile (das zweite wird gehalten), bis abfeuern() oder ende().
 func ausholen(art: String) -> void:
 	if art in STURM_ARTEN:

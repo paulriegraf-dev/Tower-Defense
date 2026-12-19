@@ -24,7 +24,7 @@ func _scharf() -> void:
 	h.kennwerte["wall"] = false   # auf dem Boden bleiben: die Messung gilt dem Ausweichen
 	h._wall_abkling = 999.0
 	var vorher: Dictionary = (h.zaehlung["treffer"] as Dictionary).duplicate(true)
-	var w := {"unsichtbar": 0, "unsichtbar_greift": 0, "minikarte": 0, "seite": 1.0, "wende": 0.0, "laufen": 0.0}
+	var w := {"unsichtbar": 0, "unsichtbar_greift": 0, "minikarte": 0, "fort": 0, "verraten": 0, "seite": 1.0, "wende": 0.0, "laufen": 0.0}
 	_lauf(90.0, func(_i: int) -> void:
 		var d := s.dunkel
 		d._takt = minf(d._takt, Werte.BOSS_SNIPER_DUNKEL_SEK - 0.1) if d.dunkel else d._takt   # durchgehend dunkel
@@ -35,9 +35,16 @@ func _scharf() -> void:
 				w["unsichtbar_greift"] += 1
 			if bool(h.einheit.get_meta("getarnt", false)):
 				w["minikarte"] += 1
+		if d.phase == "umsetzen" and h.einheit.has_meta("weg"):
+			w["fort"] += 1
+			d._treffer = 2.0 if d._phase_t < d._umsetz_sek * 0.5 else 0.0   # auch kurz nach Treffern
+			var rang := h.einheit.get_node_or_null("Rang") as Sprite2D
+			if sicht or rang != null and rang.visible or o._ziele.values().any(func(t: Variant) -> bool: return t.einheit == h.einheit):
+				w["verraten"] += 1
 		_bot(w))
 	pruefe(int(w["unsichtbar"]) > 60 * 20 and int(w["unsichtbar_greift"]) > 0, "im Dunkeln unsichtbar (%d Bilder, davon %d beim Ausholen)" % [int(w["unsichtbar"]), int(w["unsichtbar_greift"])])
 	pruefe(int(w["minikarte"]) == int(w["unsichtbar"]), "unsichtbar = ohne Minikarten-Marke (%d/%d)" % [int(w["minikarte"]), int(w["unsichtbar"])])
+	pruefe(int(w["fort"]) > 60 * 8 and int(w["verraten"]) == 0, "beim Umsetzen ganz fort: kein Bild, kein Rangsymbol, kein Ziel (%d Bilder, %d verraten)" % [int(w["fort"]), int(w["verraten"])])
 	_pirsch_pruefen(s, 90.0)
 	var nachher: Dictionary = h.zaehlung["treffer"]
 	var treffer := {}

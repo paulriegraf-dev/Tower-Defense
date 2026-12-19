@@ -418,6 +418,17 @@ func _mg_flach(z: Vector2i) -> bool:
 	return Werte.mg_stellung() and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG
 
 
+## Das Blatt als Image, je Blatt nur einmal geholt: im Browser liest get_image() es von der Grafikkarte zurück und hält das Bild an.
+func blatt_bild(tex: Texture2D) -> Image:
+	var id := tex.get_instance_id()
+	if not _blatt_bilder.has(id):
+		var bild := tex.get_image()
+		if bild != null and bild.is_compressed():
+			bild.decompress()
+		_blatt_bilder[id] = bild
+	return _blatt_bilder[id]
+
+
 ## Leere (ganz durchsichtige) Zeilen am unteren Rand eines Bildausschnitts – zwischengespeichert je Bild und Ausschnitt.
 var _leer_cache := {}
 
@@ -425,11 +436,9 @@ func _leer_unten(tex: Texture2D, r: Rect2) -> int:
 	var schluessel := "%d|%s" % [tex.get_instance_id(), r]
 	if _leer_cache.has(schluessel):
 		return int(_leer_cache[schluessel])
-	var bild := tex.get_image()
+	var bild := blatt_bild(tex)
 	var leer := 0
 	if bild != null:
-		if bild.is_compressed():
-			bild.decompress()
 		var ri := Rect2i(r)
 		for y in range(ri.end.y - 1, ri.position.y - 1, -1):
 			var voll := false
@@ -451,7 +460,7 @@ func _leer_unten(tex: Texture2D, r: Rect2) -> int:
 ## im Bild ist die vorderste deckende Spalte im Waffenbereich (15–80 % der Bildhöhe von oben), ihre Höhe die Mitte der
 ## deckenden Punkte dort. Ergebnis auf der Deckschicht (wie deck_punkt), Vector2.INF, wenn es kein sichtbares Bild gibt.
 var _muendung_cache := {}   # "Textur|Ausschnitt" -> Vector2 (Bildpunkt im Ausschnitt, ungespiegelt)
-var _muendung_bilder := {}  # Textur-ID -> Image
+var _blatt_bilder := {}  # Textur-ID -> Image
 
 func figur_muendung(s: Sprite2D) -> Vector2:
 	if kamera == null or ego != null or s == null:
@@ -480,13 +489,7 @@ func _muendung_im_bild(tex: Texture2D, r: Rect2) -> Vector2:
 	var schluessel := "%d|%s" % [tex.get_instance_id(), r]
 	if _muendung_cache.has(schluessel):
 		return _muendung_cache[schluessel]
-	var id := tex.get_instance_id()
-	if not _muendung_bilder.has(id):
-		var bild := tex.get_image()
-		if bild != null and bild.is_compressed():
-			bild.decompress()
-		_muendung_bilder[id] = bild
-	var bild: Image = _muendung_bilder[id]
+	var bild := blatt_bild(tex)
 	var ergebnis := Vector2.INF
 	if bild != null:
 		var ri := Rect2i(r)
@@ -511,11 +514,9 @@ func _leer_oben(tex: Texture2D, r: Rect2) -> int:
 	var schluessel := "o%d|%s" % [tex.get_instance_id(), r]
 	if _leer_cache.has(schluessel):
 		return int(_leer_cache[schluessel])
-	var bild := tex.get_image()
+	var bild := blatt_bild(tex)
 	var leer := 0
 	if bild != null:
-		if bild.is_compressed():
-			bild.decompress()
 		var ri := Rect2i(r)
 		for y in range(ri.position.y, ri.end.y):
 			var voll := false

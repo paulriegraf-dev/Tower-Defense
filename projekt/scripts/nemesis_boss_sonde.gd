@@ -15,8 +15,7 @@ extends NemesisBoss
 ##    Phase 2: Rückflug durch Brakks neue Stelle.
 ##  - Schrotstoß als Reaktion, wenn Brakk näher als 2 Felder kommt (0,5 s Pumpen, Rückstoß, dann gleich die Granaten).
 ##  - Phase 2: Heil-Impuls (einmal, 2 s Kanal, bricht bei 8 % Schaden), Scheuchfeld (10 s Sprengungen auf Brakks Weg),
-##    Verstärkungsruf als letzter der Reihe (einmal: 3–4 Eliten; solange sie stehen, schwebt sie, schießt nicht und weicht
-##    nicht aus).
+##    Verstärkungsruf (einmal: 3–4 Eliten, nemesis_sonde_eliten.gd). Sie greift dabei weiter an.
 
 const BILD := "res://assets/sprites/tutorial/sonde7_boss.png"   # das alte Sonde-Bild als Figur (sonde7.png ist jetzt das Porträt); später die neue Spielfigur aus Block F1
 const ROT := Color("ff3b3b")
@@ -36,7 +35,7 @@ var heil_genutzt := false
 var heil_gebrochen := false
 var _heil_schaden := 0.0
 var ruf_genutzt := false
-var eliten: Array = []
+var eliten := NemesisSondeEliten.new(self)
 var _schrot_in := 0.0
 var _danach_sturz := false
 var _stoss := {}                 # Rückstoß auf Brakk: {"r", "rest", "tempo"}
@@ -67,6 +66,7 @@ func wall_abkling() -> float:
 
 
 func einrichten_figur(e: Einheit) -> void:
+	eliten.vorladen()
 	var schild := e.get_node_or_null("Frontschild") as CanvasItem
 	if schild != null:
 		schild.visible = false
@@ -162,10 +162,6 @@ func steht() -> bool:
 	return am_boden and not h.greift_an()
 
 
-func feuer_frei() -> bool:
-	return str(h.angriff.get("art", "")) == "ruf" and str(h.angriff.get("teil", "")) == "typ"
-
-
 ## Geborgen statt gefallen: Bei null Leben bleibt sie mit einem Rest liegen (kampfunfähig), der Herausforderer beendet
 ## das Duell. Im Heil-Impuls zählt der Schaden.
 func vor_treffer(menge: float) -> float:
@@ -196,8 +192,8 @@ func gewichte(abstand_felder: float, _letzte: Array) -> Dictionary:
 ## P2: einmal der Heil-Impuls, dann Scheuchfeld · Doppelsturz · Feuerstoß, Tiefflug (Druck) · Verstärkungsruf · Granaten →
 ## Doppelsturz. Jeder Sturz endet am Boden: Das ist ihr verwundbarer Takt, die Druckphasen dazwischen verbringt sie oben.
 func abfolge(phase2: bool) -> Array:
-	var f := Werte.BOSS_ABFOLGE_FENSTER * (Werte.BOSS_ABFOLGE_P2_FENSTER if phase2 else 1.0)
-	var b := Werte.BOSS_ABFOLGE_BEWEGUNG
+	var f := Werte.BOSS_SONDE_FENSTER * (Werte.BOSS_ABFOLGE_P2_FENSTER if phase2 else 1.0)
+	var b := Werte.BOSS_SONDE_BEWEGUNG
 	if not phase2:
 		return [s("mg", f, b, {"dann": "schub"}), s("sturz", f, b, {"druck": true}), s("ueberflug", f, b, {"druck": true}), s("schub", f, b), s(["mg", "sturz"], f, b, {"dann": "ueberflug"})]
 	return [s("scheuch", f, b), s("schub", f, b), s("mg", f, b, {"druck": true}), s("ueberflug", f, b, {"druck": true}), s("ruf", f, b), s("sturz", f, b, {"dann": "schub"})]
@@ -233,7 +229,7 @@ func ring_angriff(_art: String) -> String:
 
 
 func fenster_mal(art: String) -> float:
-	return 0.1 if art == "schrot" else 1.0   # nach dem Schrotstoß direkt die Granaten
+	return 0.1 if art in ["schrot", "ruf"] else 1.0   # nach dem Schrotstoß direkt die Granaten, nach dem Ruf gleich weiter
 
 
 ## So lange (s) liegt die Markierung des Angriffs am Boden.
@@ -341,10 +337,7 @@ func feuer(art: String, k: Kommandant) -> bool:
 			return true
 		"ruf":
 			ruf_genutzt = true
-			a["teil"] = "typ"
-			a["phase"] = "ruf"
-			a["t"] = 0.0
-			_eliten_rufen()
+			_protokoll("ruf", {"eliten": eliten.rufen()})
 			return true
 	return false
 
@@ -426,14 +419,6 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				e.leben = minf(e.max_leben, e.leben + Werte.BOSS_SONDE_HEIL_ANTEIL * e.max_leben)
 				spiel.effekte.flaeche(e.position, Werte.ZELLE * 1.2, GRUEN)
 				_protokoll("heil", {"leben": e.leben})
-				h.fenster()
-		"ruf":   # sie schwebt, schießt nicht, weicht nicht aus
-			_hoehe = move_toward(_hoehe, Werte.BOSS_SONDE_SCHWEBE, dt * 2.0)
-			eliten = eliten.filter(func(x: Variant) -> bool: return Nemesis.lebt(x))
-			if eliten.is_empty() or t >= Werte.BOSS_SONDE_RUF_MAX:
-				_protokoll("ruf_ende", {"dauer": t, "eliten": eliten.size()})
-				_p2_angriffe = 0
-				_akku = 0.0
 				h.fenster()
 
 
@@ -737,55 +722,32 @@ func _stossen(von: Vector2, weit: float) -> void:
 	_protokoll("stoss")
 
 
-func _eliten_rufen() -> void:
-	var kp := h.kampfplatz
-	var k := _brakk()
-	var n := randi_range(Werte.BOSS_SONDE_RUF_ZAHL, Werte.BOSS_SONDE_RUF_ZAHL + 1)
-	var arten := ["technogunner", "scharfschuetze", "plasmawerfer"]
-	for i in n:
-		var ziel := kp.mitte + Vector2i(randi_range(-6, 5), randi_range(-4, 3))
-		var z := kp._frei_innen(ziel) if kp.aktiv() else o24.karte.zelle_bei(h.einheit.position)
-		if o24.karte.mitte(z).distance_to(k.position) < 4.0 * Werte.ZELLE:
-			z = kp._frei_innen(kp.mitte + Vector2i(-6 if k.position.x > o24.karte.mitte(kp.mitte).x else 5, -1 + i)) if kp.aktiv() else z
-		var art: String = arten[i % arten.size()]
-		var e := o24._neue_truppe(art, h._fabrik_fuer(art), 4)
-		e.set_meta("kampfplatz_erlaubt", true)
-		e.position = o24.karte.mitte(z)
-		e._punkte.clear()
-		spiel.effekte.flaeche(e.position, Werte.ZELLE * 0.8, Order24.TECHNO_FARBE)
-		eliten.append(e)
-	Ton.spiele(spiel, "tc-grenade", 0.0)
-	_protokoll("ruf", {"eliten": n})
-
-
 # ------------------------------------------------------------------ jeden Schritt
 
 func immer(dt: float, k: Kommandant) -> void:
 	_uhr += dt
 	_wippen += dt
 	var e := h.einheit
-	# Akku: 6 s in der Luft, 2 s am Boden – außer beim Verstärkungsruf (dann dauerhaft oben) und während eines Angriffs
-	var ruf := feuer_frei()
-	if not ruf:
-		if am_boden:
-			_boden_rest -= dt
-			if _boden_rest <= 0.0:
-				am_boden = false
-				_akku = 0.0
-				akku_protokoll.append([_uhr, "luft"])
-		else:
-			_akku += dt
-			if _akku >= Werte.BOSS_SONDE_LUFT_SEK and not h.greift_an():
-				am_boden = true
-				_boden_rest = Werte.BOSS_SONDE_BODEN_SEK
-				akku_protokoll.append([_uhr, "boden"])
-		var fliegt_selbst := str(h.angriff.get("art", "")) in ["sturz", "schub", "ueberflug"] and str(h.angriff.get("teil", "")) == "typ"
-		if not fliegt_selbst:
-			neigung_fest = 0.0
-			# weich (schnell in der Mitte, sanft am Ende) statt gleichförmig – die Landung setzt sauber auf
-			var soll := 0.0 if am_boden else Werte.BOSS_SONDE_SCHWEBE
-			if str(h._aktion.get("art", "")) != "sprung":   # im Sprung hebt sie schon der Bogen
-				_hoehe = move_toward(_hoehe, soll, dt * maxf(0.8, 3.2 * minf(1.0, absf(soll - _hoehe) / 0.6)))
+	# Akku: 6 s in der Luft, 2 s am Boden – außer während eines Angriffs
+	if am_boden:
+		_boden_rest -= dt
+		if _boden_rest <= 0.0:
+			am_boden = false
+			_akku = 0.0
+			akku_protokoll.append([_uhr, "luft"])
+	else:
+		_akku += dt
+		if _akku >= Werte.BOSS_SONDE_LUFT_SEK and not h.greift_an():
+			am_boden = true
+			_boden_rest = Werte.BOSS_SONDE_BODEN_SEK
+			akku_protokoll.append([_uhr, "boden"])
+	var fliegt_selbst := str(h.angriff.get("art", "")) in ["sturz", "schub", "ueberflug"] and str(h.angriff.get("teil", "")) == "typ"
+	if not fliegt_selbst:
+		neigung_fest = 0.0
+		# weich (schnell in der Mitte, sanft am Ende) statt gleichförmig – die Landung setzt sauber auf
+		var soll := 0.0 if am_boden else Werte.BOSS_SONDE_SCHWEBE
+		if str(h._aktion.get("art", "")) != "sprung":   # im Sprung hebt sie schon der Bogen
+			_hoehe = move_toward(_hoehe, soll, dt * maxf(0.8, 3.2 * minf(1.0, absf(soll - _hoehe) / 0.6)))
 	if str(h.angriff.get("phase", "")) != "einflug":   # im Sturz führt _einflug() den Grund mit
 		_boden_glatt = move_toward(_boden_glatt, _grund_soll(), dt * Werte.BOSS_SONDE_GRUND_TEMPO)
 	if h._aktion.is_empty() or h.greift_an():
@@ -805,7 +767,7 @@ func immer(dt: float, k: Kommandant) -> void:
 			_stoss = {}
 	# Schrotstoß: Brakk zu nah
 	_schrot_in -= dt
-	if _schrot_in <= 0.0 and not ruf and e.position.distance_to(k.position) < Werte.BOSS_SONDE_SCHROT_NAH * Werte.ZELLE:
+	if _schrot_in <= 0.0 and e.position.distance_to(k.position) < Werte.BOSS_SONDE_SCHROT_NAH * Werte.ZELLE:
 		var art := str(h.angriff.get("art", ""))
 		if art not in ["schrot", "sturz", "heil", "ruf", "schub", "ueberflug"]:
 			_schrot_in = Werte.BOSS_SONDE_SCHROT_PAUSE
@@ -819,6 +781,7 @@ func immer(dt: float, k: Kommandant) -> void:
 		luft.feuer_aus()
 	sbild.weiter(dt, k)   # Bild (Zeile, Blatt, Blick)
 	luft.weiter(dt)
+	eliten.weiter(dt, k)
 
 
 ## Scheuchfeld: alle 1,5 s eine rot markierte Sprengung auf Brakks Feld oder dem nächsten auf seinem wahrscheinlichen Weg.
@@ -875,10 +838,7 @@ func wut() -> void:
 
 ## Duell vorbei: die Eliten des Rufs beamen weg, sie selbst wird geborgen (kein [E]).
 func ende() -> void:
-	for x: Variant in eliten:
-		if Nemesis.lebt(x):
-			h.nem._wegbeamen(x as Einheit, true)
-	eliten.clear()
+	eliten.ende()
 	_scheuch = {}
 	_stoss = {}
 	_granaten.clear()

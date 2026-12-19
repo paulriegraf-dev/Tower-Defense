@@ -4,15 +4,16 @@ extends RefCounted
 ## löst jeden Angriff eines Bosses nacheinander zum ersten Mal aus. Danach Phase 2 mit deren Angriffen.
 
 const BOSSE := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}
-const P1 := {"scharf": ["salve", "laser", "sturm", "reihe"], "gunner": ["bunker", "sturmring", "salve4", "anker", "minigun"],
+const P1 := {"scharf": ["salve", "laser", "sturm", "reihe"], "gunner": ["bunker", "sturmring", "kegel", "salve4", "anker", "minigun"],
 	"plasma": ["moerser", "abpraller", "sturm", "wallsprenger"], "sonde": ["mg", "schub", "sturz", "ueberflug", "schrot"]}
 const P2 := {"scharf": ["zielmarkierung", "pirsch"], "gunner": ["bunker", "sturmring"], "plasma": ["brandfaecher", "sturm", "krone"], "sonde": ["scheuch", "heil", "ruf", "schub", "ueberflug"]}
 
 
 ## Vor dem Start der Bossarena: welcher Boss ("" oder unbekannt = Scharfschütze).
 static func waehle(boss: String) -> void:
+	Werte.BOSS_KLON_AB = 9999.0   # der Klon kommt erst in seinem Schritt
 	BrakkBossarena.wahl = {"boss": str(BOSSE.get(boss, "scharfschuetze")), "stufe": 8, "ringe": "standard",
-		"frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]], "ladungen": 1, "phase2": false, "klon": false}
+		"frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]], "ladungen": 1, "phase2": false, "klon": boss != "sonde"}
 
 
 static func bereit(spiel: Node) -> bool:
@@ -27,6 +28,10 @@ static func plan(spiel: Node) -> Array:
 	for art: String in P1[boss]:
 		schritte.append(["Boss " + art, _los.bind(spiel, art)])
 	schritte.append(["Boss saeule", _los.bind(spiel, "saeule")])
+	if boss != "sonde":
+		schritte.append(["Boss klon", func() -> float:   # Maschine, Hologramm, Salve und Sturm des Klons
+			Werte.BOSS_KLON_AB = 0.0
+			return Werte.BOSS_KLON_ANSAGE + Werte.BOSS_KLON_MASCHINE + 6.0])
 	schritte.append(["Boss Phase 2", func() -> float:
 		var h: NemesisHerausforderer = spiel.order24.herausforderer
 		h.einheit.leben = h.einheit.max_leben * 0.45

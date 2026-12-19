@@ -4,15 +4,14 @@ extends RefCounted
 ## Sonde 7). Mit BOSS_KLON_CHANCE je Duell, einmal, frühestens BOSS_KLON_AB s nach der Ankunft, nicht während der
 ## Phase-2-Eröffnung und nicht, solange Zielmarkierungs-Stellungen stehen:
 ##   Ansage BOSS_KLON_ANSAGE s („Klonmaschine!“, Funkton) → die Klonmaschine fällt an eine feste Stelle am Platzrand →
-##   BOSS_KLON_MASCHINE s später tritt eine Kopie heraus: gleiche Art, BOSS_KLON_LEBEN seines Lebens, blauer Umriss,
-##   Namensschild „Klon“. Sie kann nur Salve (blaue Linien, eine Welle; beim Technogunner die 4er-Salve, I-8) und Sturm (ohne
+##   BOSS_KLON_MASCHINE s später tritt eine Kopie heraus: gleiche Art, BOSS_KLON_LEBEN seines Lebens, ein blaues Hologramm
+##   des Bosses (nemesis_klon_bild.gd), Namensschild „Klon“. Sie kann nur Salve (blaue Linien, eine Welle; beim Technogunner die 4er-Salve, I-8) und Sturm (ohne
 ##   Ringe; beim Plasmawerfer Sturm mit Gel und zwei Abpraller, J-6), pausiert, solange der Boss eine
 ##   Reihenwelle oder Säule laufen hat, und hält sich an „ein Bodeneffekt zugleich“ (Besitzer „klon“).
 ##   Nach BOSS_KLON_SEK s oder bei 0 Leben beamt sie weg, die Maschine zerfällt.
 ## Kein Benannter: die Kopie steht in keiner Liste des Nemesis-Systems.
 
 const BLAU := Color("4aa8ff")   # Paul (27.11.): der Klon und seine Effekte blau (vorher grau)
-const LILA := Color("c9a6ff")
 const STELLEN: Array[Vector2i] = [Vector2i(-6, -4), Vector2i(5, -4), Vector2i(-6, 3), Vector2i(5, 3)]   # relativ zur Platzmitte
 
 var h: NemesisHerausforderer
@@ -29,7 +28,7 @@ var _bis := 1.5                  # bis zum nächsten Angriff (s)
 var _letzter := "sturm"
 var _weg_t := 0.0
 var _ziel_p := Vector2.INF
-var _maschine: Node3D = null
+var _bild := NemesisKlonBild.new(self)
 var _schild: Label3D = null
 var _aktion := {}                 # Paul (27.11.): Sprung oder Tumble wie der Boss {"art", "t", "sek", "von", "nach"}
 var _aktion_in := 1.5
@@ -49,6 +48,8 @@ static func zieht(zahl: float) -> bool:
 ## Zu Beginn des Duells: ziehen (Bossarena: „Klon erzwingen“).
 func duell_beginnt(erzwingen: bool) -> void:
 	gezogen = not h.ist_sonde() and (erzwingen or zieht(randf()))
+	if gezogen:
+		_bild.vorladen(str(h.person.get("art", "")))
 	zustand = "aus"
 	protokoll.append({"was": "gezogen" if gezogen else "nicht_gezogen", "bei": h.uhr})
 
@@ -75,6 +76,7 @@ func weiter(dt: float, k: Kommandant) -> void:
 				_weg("gefallen" if e != null and is_instance_valid(e) and t < Werte.BOSS_KLON_SEK else "zeit")
 				return
 			e.halt = true
+			_bild.weiter(dt, e)
 			_kaempfen(dt, k)
 			_schild_pflegen()
 
@@ -107,40 +109,12 @@ func _ansage() -> void:
 	protokoll.append({"was": "ansage", "bei": h.uhr, "ort": ort})
 
 
-## Die Klonmaschine fällt vom Himmel (Bodenplatte mit lila Rand, Laserfeld – wie klonmaschine.gd in der HD-Ansicht).
+## Die Klonmaschine fällt vom Himmel.
 func _maschine_faellt() -> void:
 	zustand = "maschine"
 	t = 0.0
-	var hd: HdAnsicht = spiel.hd
-	if hd != null:
-		_maschine = Node3D.new()
-		var platte := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.9, 0.12, 0.9)
-		platte.mesh = box
-		platte.material_override = o24._leucht(Color("2a2038"), 1.0)
-		_maschine.add_child(platte)
-		var rand := MeshInstance3D.new()
-		var rbox := BoxMesh.new()
-		rbox.size = Vector3(0.96, 0.05, 0.96)
-		rand.mesh = rbox
-		rand.material_override = o24._leucht(LILA, 0.9)
-		rand.position.y = 0.07
-		_maschine.add_child(rand)
-		for i in 6:
-			var strahl := MeshInstance3D.new()
-			var sb := BoxMesh.new()
-			sb.size = Vector3(0.05, 1.1, 0.05)
-			strahl.mesh = sb
-			strahl.material_override = o24._leucht(LILA, 0.4)
-			strahl.position = Vector3(-0.32 + i * 0.128, 0.6, 0.0)
-			_maschine.add_child(strahl)
-		hd.add_child(_maschine)
-		var ziel := Vector3(ort.x / Werte.ZELLE, 0.0, (ort.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-		_maschine.position = ziel + Vector3(0, 9.0, 0)
-		var tw := _maschine.create_tween()
-		tw.tween_property(_maschine, "position", ziel, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	spiel.effekte.flaeche(ort, Werte.ZELLE * 0.8, LILA)
+	_bild.maschine(ort)
+	spiel.effekte.flaeche(ort, Werte.ZELLE * 0.8, BLAU)
 	Ton.am_ort(spiel, "hit-boom", ort)
 	protokoll.append({"was": "maschine", "bei": h.uhr})
 
@@ -163,9 +137,7 @@ func _kopie_tritt_heraus() -> void:
 	e.set_meta("kampfplatz_erlaubt", true)   # die Lichtwand schiebt ihn nicht hinaus
 	e.set_meta("herausforderer_klon", true)
 	e.set_meta("nemesis_umriss", BLAU)
-	# Paul (27.11.): er sieht aus wie der Boss – dasselbe Aussehen (Look) und Rangabzeichen, nur blau umrandet
-	if not h.person.is_empty() and h.person.has("look"):
-		NemesisLook.anziehen(e, int(h.person["look"]))
+	_bild.anziehen(e, art)
 	if not h.person.is_empty():
 		h.nem._rang_bild(e, int(h.person.get("rang", 1)))
 	zustand = "kampf"
@@ -181,16 +153,12 @@ func _kopie_tritt_heraus() -> void:
 func _weg(wie: String) -> void:
 	if e != null and is_instance_valid(e):
 		spiel.effekte.flaeche(e.position, Werte.ZELLE * 0.8, BLAU)
-		h.nem._wegbeamen(e, true)
+		_bild.weg(e)
+		h.nem._wegbeamen(e, false)
 	e = null
 	angriff = {}
 	h.boden_freigeben("klon")
-	if _maschine != null and is_instance_valid(_maschine):
-		var tw := _maschine.create_tween()
-		tw.tween_property(_maschine, "scale", Vector3(1.4, 0.01, 1.4), 0.5)
-		tw.tween_callback(_maschine.queue_free)
-		spiel.effekte.flaeche(ort, Werte.ZELLE * 0.7, Color(0.62, 0.52, 0.38))
-	_maschine = null
+	_bild.maschine_weg(ort)
 	if _schild != null and is_instance_valid(_schild):
 		_schild.queue_free()
 	_schild = null
@@ -202,8 +170,6 @@ func _weg(wie: String) -> void:
 func ende() -> void:
 	if zustand in ["ansage", "maschine", "kampf"]:
 		_weg("ende")
-	elif _maschine != null and is_instance_valid(_maschine):
-		_maschine.queue_free()
 
 
 func _schild_pflegen() -> void:
@@ -264,9 +230,11 @@ func _kaempfen(dt: float, k: Kommandant) -> void:
 			angriff["linien"] = h.salve_linien(e, Werte.BOSS_KLON_SALVE_ANSAGE, Werte.BOSS_SNIPER_SALVE_WINKEL, Werte.BOSS_SNIPER_SALVE_VORHALT_MAX, _salve_tempo(), BLAU)
 		h.boden_belegen("klon", Werte.BOSS_KLON_SALVE_ANSAGE + 0.1)
 		e._sprite.angriff(Werte.BOSS_KLON_SALVE_ANSAGE + 0.2)
+		_bild.ausholen("salve", str(h.person.get("art", "")))
 		Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 	else:
 		h.boden_belegen("klon", Werte.HERAUSFORDERER_STURM_ANLAUF + Werte.HERAUSFORDERER_STURM_ANSAGE)
+		_bild.ausholen("sturm", "")   # vorgebeugter Anlauf wie beim Boss
 	protokoll.append({"was": "angriff", "bei": h.uhr, "art": _letzter})
 
 
@@ -309,6 +277,7 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				else:
 					_sturm_schlag(k)
 				e._sprite.modulate = Color.WHITE
+				_bild.abfeuern(str(angriff["art"]), str(h.person.get("art", "")))
 				angriff["teil"] = "fenster"
 				angriff["t"] = 0.0
 		"fenster":

@@ -565,8 +565,7 @@ func _gegner_name(e: Node) -> String:
 			n = Nemesis.voller_name(o.herausforderer.person)   # Sonde 7: eigener Datensatz, in keiner Liste
 		if n != "":
 			return n
-	var typ := str(e.get("typ"))
-	return tr_(str((Werte.EINHEITEN.get(typ, {}) as Dictionary).get("name", typ))) + tr_(" · Elite")
+	return tr_(str((e.get("daten") as Dictionary).get("name", ""))) + tr_(" · Elite")
 
 
 ## 9 (Befehl 24): Kupfer-Randpfeile zu den nächsten bis zu 3 Jagdtrupps außerhalb der Sicht, größer = näher.

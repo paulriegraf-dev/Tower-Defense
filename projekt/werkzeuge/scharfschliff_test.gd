@@ -328,7 +328,7 @@ func _teil_salve() -> bool:
 				var quote := float(bg.getroffen - int(_sv["treffer_vor"])) / maxf(1.0, float(wellen))
 				var flug: Array = _sv["flug"]
 				var flug_mittel: float = flug.reduce(func(a: float, b: float) -> float: return a + b, 0.0) / maxf(1.0, flug.size())
-				pruefe(int(_sv["geschosse"]) == wellen * 3 and float(_sv["winkel_max"]) <= 0.5, "Linienrichtung = Geschossrichtung: %d Geschosse, größte Abweichung %.3f°" % [int(_sv["geschosse"]), float(_sv["winkel_max"])])
+				pruefe(int(_sv["geschosse"]) == wellen * Werte.BOSS_SNIPER_SALVE_SCHUESSE and float(_sv["winkel_max"]) <= 0.5, "Linienrichtung = Geschossrichtung: %d Geschosse, größte Abweichung %.3f°" % [int(_sv["geschosse"]), float(_sv["winkel_max"])])
 				pruefe(wellen >= 36 and quote >= 0.8, "Vorhersage: %d von %d Wellen treffen den laufenden Brakk (%.0f %%)" % [bg.getroffen - int(_sv["treffer_vor"]), wellen, quote * 100.0])
 				pruefe(absf(flug_mittel - Werte.BOSS_SNIPER_SALVE_FLUG) < 0.02, "Flugzeit für 8 Felder %.2f s (Soll %.2f)" % [flug_mittel, Werte.BOSS_SNIPER_SALVE_FLUG])
 				return _fertig()

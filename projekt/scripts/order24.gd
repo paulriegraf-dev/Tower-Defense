@@ -1465,6 +1465,8 @@ func _ziele_pflegen() -> void:
 	for e in spiel.einheiten:
 		if not is_instance_valid(e) or e == spiel.kommandant or not (e as Einheit).visible or (e as Einheit).in_batterie() or (e as Einheit).kampfunfaehig:
 			continue   # kampfunfähige Personen sind kein Ziel mehr
+		if (e as Einheit).has_meta("weg"):
+			continue   # Scharfschützen-Boss setzt unsichtbar um
 		var schl := "e%d" % e.get_instance_id()
 		noch[schl] = true
 		var t: TechnoZiel = _ziele.get(schl, null)
@@ -2199,7 +2201,7 @@ func _fahrplan_ruht(dt: float) -> void:
 
 ## einheit.gd: Hält eine Truppe am Boden das Feuer auf Brakk zurück? (Herausforderung – nur er, Türme und Stellungen)
 func haelt_feuer(ziel: Node2D) -> bool:
-	return herausforderer != null and herausforderer.sperrt() and ziel == brakk_ziel and not (herausforderer.typ != null and herausforderer.typ.feuer_frei())   # C3: beim Verstärkungsruf schießen alle
+	return herausforderer != null and herausforderer.sperrt() and ziel == brakk_ziel
 
 
 func phase() -> String:

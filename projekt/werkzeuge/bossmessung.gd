@@ -60,10 +60,12 @@ func _process(_delta: float) -> bool:
 	var t := o.zeit - t0
 	if h.zustand != "duell" or t >= MAX_SEK:
 		var treffer := {}
+		var leben := {}   # Schaden in % von Brakks Leben, je Angriffsart
 		for a: String in h.zaehlung["treffer"]:
 			treffer[a] = int(h.zaehlung["treffer"][a]["n"])
+			leben[a] = roundi(100.0 * float(h.zaehlung["treffer"][a]["schaden"]) / spiel.kommandant.max_leben)
 		print("MESS " + JSON.stringify({"boss": art, "sek": snappedf(t, 0.1), "zu_ende": h.zustand != "duell", "angriffe": h.angriffe_je_art if h.zustand == "duell" else h.zaehlung["angriffe"],
-			"treffer": treffer, "boden": roundi(100.0 * boden_t / maxf(t, 0.1)), "rollen": rollen}))
+			"treffer": treffer, "leben": leben, "lauffeuer": h.typ.muster.lauffeuer if art == "gunner" else 0, "boden": roundi(100.0 * boden_t / maxf(t, 0.1)), "rollen": rollen}))
 		quit(0)
 		return true
 	var dt := 1.0 / 60.0
@@ -73,13 +75,18 @@ func _process(_delta: float) -> bool:
 	schuss += dt
 	if schuss >= 0.25:
 		schuss = 0.0
-		if h.einheit != null and h.einheit._sprite.visible and h.sieht(k.position, h.einheit.position):
-			for z: Variant in o.ego_ziele():
-				if z is Order24.TechnoZiel and (z as Order24.TechnoZiel).einheit == h.einheit:
-					spiel.brakk_quelle = "pistole"
-					o.treffer(z as Order24.TechnoZiel, DPS * 0.25 * BOT_TREFFER)
-					spiel.brakk_quelle = ""
-					break
+		var bestes: Order24.TechnoZiel = null   # Eliten der Sonde zuerst, dann der Boss
+		for z: Variant in o.ego_ziele():
+			if not z is Order24.TechnoZiel:
+				continue
+			var e := (z as Order24.TechnoZiel).einheit
+			if is_instance_valid(e) and e._sprite.visible and h.sieht(k.position, e.position) and (e == h.einheit or (art == "sonde" and bestes == null)):
+				if bestes == null or e != h.einheit:
+					bestes = z
+		if bestes != null:
+			spiel.brakk_quelle = "pistole"
+			o.treffer(bestes, DPS * 0.25 * BOT_TREFFER)
+			spiel.brakk_quelle = ""
 	return false
 
 

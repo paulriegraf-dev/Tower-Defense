@@ -14,7 +14,8 @@ extends RefCounted
 ##              (SNIPER_PIRSCH_ANSAGE_MAL, der Linsenblitz steht aber mindestens SNIPER_PIRSCH_BLITZ_MIN s); das
 ##              Mündungsfeuer verrät ihn SNIPER_PIRSCH_SICHT s lang, danach taucht er sofort wieder ab.
 ## Fair bleibt es so: hinter Brakks Rücken kommt ein Extra-Klang und mehr Ansage dazu; ein Sturm rennt immer sichtbar an;
-## die Vergeltung (Lichtsäule) liegt zwischen zwei Zyklen und zeigt ihn. Getroffen werden kann er immer.
+## die Vergeltung (Lichtsäule) liegt zwischen zwei Zyklen und zeigt ihn. Nur beim Umsetzen ist er ganz fort: kein Bild, kein
+## Rangsymbol, kein Schild und kein Ziel (Meta „weg“) – ein Treffer würde ihn sonst über Umriss und Schadenszahl verraten.
 ## Die Hälfte wechselt erst, wenn der laufende Zyklus zu Ende ist.
 
 const UMRISS := Color(0.75, 0.55, 1.0, 0.6)
@@ -101,6 +102,10 @@ func weiter(dt: float) -> void:
 	_sicht = move_toward(_sicht, soll, schritt)
 	if phase == "abtauchen":   # Flimmern: er blitzt zwischen da und weg, bis er fort ist
 		_sicht = (1.0 - _phase_t / maxf(0.01, Werte.SNIPER_PIRSCH_ABTAUCHEN)) * (1.0 if int(_phase_t * 24.0) % 2 == 0 else 0.35)
+	if phase == "umsetzen":   # ganz fort, auch wenn eben noch Treffer oder Nachglühen ihn gezeigt haben
+		_treffer = 0.0
+		_sicht = 0.0
+		voll = false
 	_licht = move_toward(_licht, Werte.BOSS_SNIPER_LICHT if dunkel else 1.0, schritt)
 	_anwenden(e, voll)
 
@@ -359,6 +364,16 @@ func _anwenden(e: Einheit, voll: bool) -> void:
 		s.visible = _sicht > 0.02
 		e.set_meta("getarnt", not s.visible)   # Minikarte
 		s.self_modulate = Color.WHITE if voll and _sicht >= 1.0 else Color(UMRISS if not voll else Color.WHITE, _sicht)
+		var rang := e.get_node_or_null("Rang") as Sprite2D   # das Rangsymbol über ihm ist ein eigenes Bild   (Knotenname; sprache: fest)
+		if rang != null:
+			rang.visible = s.visible
+	var fort := phase == "umsetzen"
+	if fort != e.has_meta("weg"):
+		if fort:
+			e.set_meta("weg", true)
+		else:
+			e.remove_meta("weg")
+		boss.o24._ziele_pflegen()   # sofort, nicht erst im nächsten Takt: kein Ziel mehr bzw. wieder eins
 	var hd = boss.spiel.get("hd")
 	var env: Environment = hd.get("_umgebung") if hd != null else null
 	if env != null:

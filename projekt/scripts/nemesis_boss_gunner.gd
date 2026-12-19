@@ -38,11 +38,12 @@ var krone_zeit := 0.0              # … und die Zeit oben (s)
 var _oben := false
 var _oben_t := 0.0
 var _ohne_sicht_t := 0.0
+var muster := NemesisGunnerMuster.new(self)   # Kegelsalve, Lauffeuer, Streuladungen
 var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
 const BLATT := "res://assets/neu/truppen/gun_boss.png"
-const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6, "bunker": 6}
+const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6, "bunker": 6, "kegel": 4}
 ## H3: Hauptangriffe mit Vorlauf (Klang, Ausholen; nach BOSS_ANSAGE_VORLAUF tippt der Name, die Markierung beginnt)
-const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve", "bunker": "Bunkerfeuer"}
+const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve", "bunker": "Bunkerfeuer", "kegel": "Kegelsalve"}
 
 
 ## H3: eigenes Boss-Blatt (schwere Schulterkanone), der Look der Person darauf.
@@ -56,7 +57,7 @@ func vorlauf(art: String) -> float:
 
 func vorlauf_beginnt(art: String) -> void:
 	Ton.am_ort(spiel, "minigun" if art == "minigun" else "boss_telegraph", h.einheit.position, "tc-heavy" if art == "minigun" else "tc-arc")
-	if art in ["minigun", "salve4"]:
+	if art in ["minigun", "salve4", "kegel"]:
 		bild.ausholen(art)   # Jagdanker und Sturmring holen erst aus, wenn er steht (nach Anlauf)
 
 
@@ -117,9 +118,10 @@ func gewichte(abstand_felder: float, _letzte: Array) -> Dictionary:
 	return g
 
 
-## P1: Druck aus Stellung → Doppelsturm → 4er-Salve, danach die Belohnung · Jagdanker → Minigun · Stellung · Sturmring ·
-## [4er-Salve | Jagdanker → Minigun]. P2: Druck aus Stellung → Doppelsturm → Stellung · Jagdanker → Minigun · Druck aus
-## Stellung → Doppelsturm → 4er-Salve · Sturmring. So heißt es immer: herauslocken, anstürmen, zurück in die Deckung.
+## P1: Druck aus Stellung → Doppelsturm → Kegelsalve, danach die Belohnung · Jagdanker → Minigun · Druck aus Stellung →
+## 4er-Salve · Sturmring · [Kegelsalve | Jagdanker → Minigun]. P2: Druck aus Stellung → Doppelsturm → Kegelsalve · Jagdanker →
+## Minigun · Druck aus Stellung → Doppelsturm → 4er-Salve · Kegelsalve. So heißt es immer: herauslocken, anstürmen, zurück in
+## die Deckung. Unterwegs feuert er kleine Kegel, zum Sturm und (P2) beim Rückzug fliegen Streuladungen (nemesis_gunner_muster.gd).
 ## Auf einer Krone wird die Stellung zur 4er-Salve von oben (ersatz). Fenster BOSS_GUNNER_FENSTER, in P2 × 0,7.
 func abfolge(phase2: bool) -> Array:
 	var f := Werte.BOSS_GUNNER_FENSTER * (Werte.BOSS_ABFOLGE_P2_FENSTER if phase2 else 1.0)
@@ -130,10 +132,10 @@ func abfolge(phase2: bool) -> Array:
 	if not bunker_kiting:
 		return [s("sturmring", f, b, d), s("salve4", f, b, d), s("anker", f, b, anker), s("salve4", f, b), s("salve4", f, b), s("sturmring", f, b)]
 	if not phase2:
-		return [s("bunker", f, b, d), s("sturmring", f, b, dd), s("salve4", f, b, d), s("anker", f, b, anker), s("bunker", f, b), s("sturmring", f, b),
-			s(["salve4", "anker"], f, b, anker)]
-	return [s("bunker", f, b, d), s("sturmring", f, b, dd), s("bunker", f, b, d), s("anker", f, b, anker), s("bunker", f, b, d), s("sturmring", f, b, dd),
-		s("salve4", f, b, d), s("sturmring", f, b)]
+		return [s("bunker", f, b, d), s("sturmring", f, b, dd), s("kegel", f, b, d), s("anker", f, b, anker), s("bunker", f, b, d), s("salve4", f, b, d),
+			s("sturmring", f, b), s(["kegel", "anker"], f, b, anker)]
+	return [s("bunker", f, b, d), s("sturmring", f, b, dd), s("kegel", f, b, d), s("anker", f, b, anker), s("bunker", f, b, d), s("sturmring", f, b, dd),
+		s("salve4", f, b, d), s("kegel", f, b)]
 
 
 ## I-6: Phase 2 beginnt mit Sprung auf eine Rand-Krone → Jagdanker (22 Felder) → Minigun.
@@ -217,6 +219,7 @@ func beginne(art: String) -> bool:
 			a["ring_nr"] = 0
 			a["doppel"] = bool(h.schritt_jetzt.get("doppel", false))
 			bild.ausholen("sturmring")   # Boss-Präsenz 1d: vorgebeugter Anlauf
+			muster.ladungen_um(_brakk())
 			if e.zustand == Einheit.Zustand.AUF_POSTEN:
 				_herab_springen(a)   # I-5: der Sturm beginnt mit dem Absprung von der Krone
 			return true   # (H3: der Klang kam im Vorlauf)
@@ -240,7 +243,12 @@ func beginne(art: String) -> bool:
 			a["phase"] = "bunker_hin"
 			a["nr"] = 0
 			bunker = _stellung_waehlen()
+			if phase2:
+				muster.ladungen_vor(_brakk())
 			_protokoll("bunker_hin", {"deckung": bunker.get("deckung", Vector2.INF), "c0": bunker.get("c0", Vector2i.ZERO)})
+			return true
+		"kegel":
+			muster.kegel_beginnt()
 			return true
 		"salve5":
 			a["um"] = Werte.BOSS_GUNNER_SALVE5_ANSAGE
@@ -460,6 +468,8 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				h.fenster()
 		"bunker_hin", "bunker_tritt", "bunker_salve", "bunker_zurueck":
 			_bunker_weiter(dt, k)
+		"kegel":
+			muster.kegel_weiter(t)
 		"salve4_seit":   # I-3: 2-Felder-Seitschritt vor der zweiten 4er-Salve
 			var f := clampf(t / Werte.BOSS_GUNNER_SALVE4_SEIT_SEK, 0.0, 1.0)
 			e.position = (a["von"] as Vector2).lerp(a["nach"] as Vector2, f)
@@ -688,6 +698,8 @@ func boden_sek(art: String) -> float:
 			return Werte.HERAUSFORDERER_STURM_ANLAUF + Werte.BOSS_GUNNER_STURM_ANSAGE + Werte.BOSS_GUNNER_RING_ERSTER + Werte.BOSS_GUNNER_RING_TAKT * (Werte.BOSS_GUNNER_RING_ZAHL - 1) + 0.3
 		"bunker":
 			return Werte.BOSS_GUNNER_BUNKER_TRITT * 2.0   # die erste Linie; die übrigen belegen nichts
+		"kegel":
+			return muster.kegel_sek()
 		"salve4":
 			return Werte.BOSS_GUNNER_SALVE4_SEIT_SEK + Werte.BOSS_GUNNER_SALVE4_ANSAGE + Werte.BOSS_GUNNER_SALVE4_TAKT * (Werte.BOSS_GUNNER_SALVE4_ZAHL - 1) + 0.1
 		"ringsalve":
@@ -812,6 +824,7 @@ func _nachladen_zeigen() -> void:
 ## Ab der dritten Lichtsäule: mit 50 % aus dem Kreis tumbeln.
 func immer(_dt: float, _k: Kommandant) -> void:
 	bild.weiter(_dt)   # H3
+	muster.weiter(_dt, _k)
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()
 	_nachladen_zeigen()
@@ -1083,5 +1096,6 @@ func zaehlung_extra() -> Dictionary:
 func ende() -> void:
 	bunker = {}
 	alle_bunker.clear()
+	muster.ende()
 	bild.ende()
 	reichweite_weg()

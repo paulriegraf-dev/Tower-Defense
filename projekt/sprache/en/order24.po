@@ -900,6 +900,9 @@ msgstr "Hunt Anchor"
 msgid "Bunkerfeuer"
 msgstr "Bunker Fire"
 
+msgid "Kegelsalve"
+msgstr "Cone Volley"
+
 msgid "Brandfächer"
 msgstr "Fire Fan"
 

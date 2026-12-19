@@ -111,11 +111,6 @@ func blockt(_e: Einheit) -> bool:
 	return false
 
 
-## C3: Dürfen die Bodentruppen jetzt auf Brakk schießen? (Verstärkungsruf)
-func feuer_frei() -> bool:
-	return false
-
-
 ## Darf er beim Laufen auf dieses Feld? (Phase 2 des Technogunners: nur das hintere Drittel)
 func feld_ok(_z: Vector2i) -> bool:
 	return true
