@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.7** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.8** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,14 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.8:**
+
+- Sonde 7: MG-Stellung mit neuem Aussehen; das Nest wächst je Stufe, jede Wahl hat eigene Anbauteile, die echte Truppe sitzt darin, dazu Rückstoß, Hülsen und eigene Klänge
+- Batterie und PliPlop: klares Ausbaumenü mit einer Zeile je Pfad (Hauptpfad, Nebenpfad, gesperrt); die Batterie steht auf einer gemeinsamen Bodenplatte
+- Übersicht [I]: kürzere Texte, Ausbauten als Baum mit eigenem Bild je Stufe
+- Helden lassen sich mit gehaltener Maus führen, Helden-Karten sammeln sich und werden gewählt, wann du willst
+- Behoben: PliPlop mit der Breitwalze als Nebenpfad startete ohne Leben
 
 **Neu in Patch 1.7:**
 

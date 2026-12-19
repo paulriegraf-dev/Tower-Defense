@@ -806,7 +806,7 @@ func werte_pliplop_auf(z: Vector2i, pfad: String) -> bool:
 	Auftraege.zaehle(spiel.auftrag, "upgrade")
 	var p: Dictionary = Werte.PLIPLOP_TURM[pp_pfad(z)]
 	pp_leben[z] = pp_leben_max(z)
-	spiel.melde(tr("PliPlop 3cK Stufe %d – %s: %s") % [stufe + 1, tr(str(p["name"])), tr(str(p["stufen"][stufe - 1]["text"]))], 5.0)
+	spiel.melde(tr("PliPlop 3cK %s %d: %s") % [tr(str(p["name"])), stufe, tr(str(p["stufen"][stufe - 1]["text"]))], 5.0)
 	spiel._notiere(eintrag)
 	karte.queue_redraw()
 	return true
@@ -826,9 +826,9 @@ func _pp_neben_auf(z: Vector2i, pfad: String) -> bool:
 		return false
 	spiel._merke_bezahlt(z, "neben", preis)
 	spiel.budget -= preis
+	var leben_vorher := pp_leben_max(z)
 	karte.pp_neben[z] = {"pfad": pfad, "stufe": jetzt + 1}
 	Auftraege.zaehle(spiel.auftrag, "upgrade")
-	var leben_vorher := pp_leben_max(z)
 	pp_leben[z] = float(pp_leben.get(z, leben_vorher)) + pp_leben_max(z) - leben_vorher
 	var e: Dictionary = Werte.PLIPLOP_TURM[pfad]
 	spiel.melde(tr("PliPlop 3cK Nebenpfad %s %d: %s") % [tr(str(e["name"])), jetzt + 1, tr(str(e["neben"][jetzt]["text"]))], 5.0)

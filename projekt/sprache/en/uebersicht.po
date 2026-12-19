@@ -161,8 +161,8 @@ msgstr "All worn rings change the basic shot, each at its tier."
 msgid "Alle getragenen Ringe wirken auf Brakks Schüsse. Das Mausrad wählt den aktiven Ring für Lichtsäule, Ladestrahl, Zeitlupe und Ringfeld."
 msgstr "All worn rings affect Brakk's shots. The mouse wheel picks the active ring for Light Pillar, Charged Beam, Slow Motion and Ring Field."
 
-msgid "Als Nebenpfad %d: %s"
-msgstr "As side path %d: %s"
+msgid "Als Nebenpfad: %s"
+msgstr "As side path: %s"
 
 msgid "Am Handy schießt Brakk von selbst, sobald das Fadenkreuz auf einem Gegner liegt – ohne Hitze."
 msgstr "On mobile Brakk fires on his own as soon as the crosshair is on an enemy – without heat."
@@ -221,8 +221,8 @@ msgstr "Upgrades"
 msgid "Ausbau eines Erdwalls"
 msgstr "Upgrade of a wall"
 
-msgid "Ausbau per Klick: Stufe 1 und 2 je eine von zwei Richtungen. Daraus folgt die Sonderform auf Stufe 3."
-msgstr "Upgrade by click: Tier 1 and 2 each one of two directions. That decides the special form at Tier 3."
+msgid "Stufe 1 und 2 bestimmen die Sonderform auf Stufe 3: Klick oben zwei Richtungen an, Bilder und Sonderformen folgen deiner Wahl."
+msgstr "Tier 1 and 2 decide the special form at Tier 3: click two directions above, and the pictures and special forms follow your choice."
 
 msgid "Ausbau – Stufe anklicken"
 msgstr "Upgrade – click a tier"
@@ -455,9 +455,6 @@ msgstr "The lines block each other's view."
 msgid "Die Marke am Boden zeigt die Form des Einschlags. Beim Durchschlagring dreht Linksklick halten + Maus die Linie."
 msgstr "The mark on the ground shows the impact's shape. With the Piercing Ring, hold left click + mouse to turn the line."
 
-msgid "Die Pistolen teilen sich eine Hitze. Sind die Hitzebalken an den Läufen voll, sind beide kurz gesperrt."
-msgstr "The pistols share one heat. When the heat bars on the barrels are full, both are locked briefly."
-
 msgid "Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind."
 msgstr "The dots on the tower show how many troops are inside."
 
@@ -508,9 +505,6 @@ msgstr "You hover %s s without battery (%s tiles high) and throw %d grenades: %s
 
 msgid "Du selbst schießt solange Dauerfeuer aus beiden Zeigefingern im Wechsel – das geht immer, auch ohne PliPlop und Hack-Ziel."
 msgstr "Meanwhile you fire rapid fire from both index fingers in turn – that always works, even without PliPlop and hack target."
-
-msgid "Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt."
-msgstr "You play Brakk yourself in first person: [W][A][S][D] and mouse, click fires."
 
 msgid "Durchgang nur für eigene Truppen. Für Gegner ein Erdwall."
 msgstr "Passage only for your own troops. A wall for enemies."
@@ -651,9 +645,6 @@ msgstr "Area damage on the whole squad."
 msgid "Flächenschaden, Doppelschuss und Frost gegen die Drohnen."
 msgstr "Area damage, Double Shot and Frost against the drones."
 
-msgid "Folge"
-msgstr "Rate"
-
 msgid "Form"
 msgstr "Shape"
 
@@ -671,9 +662,6 @@ msgstr "Defeat it early: the drones are fast."
 
 msgid "Funkturm: Deine Bolzen fliegen schneller. Heilturm: heilt dich und den PliPlop."
 msgstr "Radio Tower: your bolts fly faster. Heal Tower: heals you and the PliPlop."
-
-msgid "Fähigkeiten, Stufen und Ringe: oben im Reiter „Brakk-Modus“."
-msgstr "Abilities, levels and rings: in the \"Brakk Mode\" tab at the top."
 
 msgid "Fällt eine Truppe, baut ihre Fabrik nach %s s kostenlos eine neue."
 msgstr "If a troop falls, its factory builds a new one for free after %s s."
@@ -906,9 +894,6 @@ msgstr "No extra range, but a free shot over the connected walls."
 msgid "Keine Wegführung, erst mit Türmen stark."
 msgstr "No path control, strong only with towers."
 
-msgid "Keine Wirkung: %s."
-msgstr "No effect: %s."
-
 msgid "Keine Zinsen in einer Runde mit verlorenem Leben."
 msgstr "No interest in a round with a lost life."
 
@@ -929,9 +914,6 @@ msgstr "Bracket: three walls in a line, at both ends the wall bends to the same 
 
 msgid "Klarsicht"
 msgstr "Clear Sight"
-
-msgid "Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin."
-msgstr "Small change: defeated enemies drop coins (half bounty). Paul picks them up, in combat he walks there himself."
 
 msgid "Klick auf eine Truppe zeigt ihre Reichweite und ihre toten Winkel."
 msgstr "Click a troop to see its range and its blind spots."
@@ -1071,9 +1053,6 @@ msgstr "With the Tier 2 card Recoil Jet +%s range."
 msgid "Myr-Drohnen legen ihn lahm. Nach %d s startet er mit halbem Leben neu."
 msgstr "Myr Drones disable it. After %d s it restarts at half health."
 
-msgid "Münzschnipsen: Goldmünzen, %s Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +%d %%."
-msgstr "Coin flick: gold coins, %s damage. Golden Ammo works on them too, each promotion +%d%%."
-
 msgid "Nach jeder Runde"
 msgstr "After Each Round"
 
@@ -1145,14 +1124,8 @@ msgstr "Paul's Shop"
 msgid "Perks"
 msgstr "Perks"
 
-msgid "Pfad %s"
-msgstr "Path %s"
-
 msgid "Pfad je Ring (aktiver Ring des PliPlop)"
 msgstr "Path per Ring (PliPlop's active ring)"
-
-msgid "Piloten"
-msgstr "Pilots"
 
 msgid "Pilotenfabrik"
 msgstr "Pilot Factory"
@@ -1253,8 +1226,8 @@ msgstr "Roll in the running direction, %s tiles far and briefly invulnerable. Go
 msgid "Rolle in Laufrichtung, kurz unverwundbar."
 msgstr "Roll in the running direction, briefly invulnerable."
 
-msgid "Rollender Kleinturm auf einem einzelnen Erdwall (Irrtürmer)"
-msgstr "Rolling mini tower on a single wall (Irrtürmer)"
+msgid "Rollender Kleinturm (Irrtürmer)"
+msgstr "Rolling mini tower (Irrtürmer)"
 
 msgid "Rollt ab Runde 1 hinter dir her. Fällt er, ist er nach %s s wieder da; fällst du, fällt er mit."
 msgstr "Rolls behind you from round 1. If it falls, it is back after %s s; if you fall, it falls too."
@@ -1494,8 +1467,8 @@ msgstr "Tier 1 · %d Budget"
 msgid "Stufe 2 (%d) und Stufe 3 (%d): siehe Reiter Truppen."
 msgstr "Tier 2 (%d) and Tier 3 (%d): see the Troops tab."
 
-msgid "Stufe 2 wählt den Hauptpfad (%d), Stufe 3 und 4 verstärken ihn (%d / %d)."
-msgstr "Tier 2 picks the main path (%d), Tier 3 and 4 boost it (%d / %d)."
+msgid "Ein Hauptpfad bis Stufe 3 (%d / %d / %d)."
+msgstr "One main path up to tier 3 (%d / %d / %d)."
 
 msgid "Stufe 2 · %d Budget"
 msgstr "Tier 2 · %d Budget"
@@ -2107,7 +2080,6 @@ msgstr "A chip per %d coin hits, %d per kill. Spells cost nothing – chips feed
 msgid "Jetons"
 msgstr "Chips"
 
-
 msgid "Wie im Normalmodus: Zum Wellenstart +%d %% Schaden und Tempo je %d Gold im Konto – für Münze und Zauber."
 msgstr "As in Normal Mode: at wave start +%d%% damage and speed per %d gold in the bank – for coin and spells."
 
@@ -2165,13 +2137,11 @@ msgstr "Enemies crossing the band between Paul and silhouette take %s damage eve
 msgid "%s s lang greifen Gegner in %s Feldern Radius nicht an und treiben ziellos. Bosse werden nur gebremst."
 msgstr "For %s s, enemies within %s tiles do not attack and drift aimlessly. Bosses are only slowed."
 
-
 msgid "Paul: %s (St. 1)"
 msgstr "Paul: %s (T1)"
 
 msgid "Der aktive Ring (Mausrad) wirkt mit seinem Grundeffekt auf Münzwurf, Dash-Spur und Band: Markierung, Bremse, Brand, Sprung. Im Ringregen des Jackpots wirken alle gekauften Ringe. Glutstrahlring mehr Schaden, Taktring schnellere Würfe, Wirbelring wird im Dauerwurf schneller."
 msgstr "The active ring (mouse wheel) adds its base effect to coin toss, dash trail and band: mark, slow, blaze, jump. In the jackpot's Ring Rain all bought rings act. Ember Beam Ring more damage, Tempo Ring faster tosses, Vortex Ring speeds up while holding."
-
 
 msgid "Blinkst du hindurch, erscheint an der neuen Silhouette eine Kopie in gleicher Richtung mit %d %% Kraft."
 msgstr "Blink through it and a copy appears at the new silhouette, same direction, %d %% power."
@@ -2300,7 +2270,6 @@ msgstr "Big Spells"
 msgid "Jetons & Gacha"
 msgstr "Chips, Gacha"
 
-
 msgid "Mischungen"
 msgstr "Mixes"
 
@@ -2330,7 +2299,6 @@ msgstr "Appears at the target as a hologram, no flight, and lies there %s s as a
 
 msgid "Paul und Silhouette tauschen den Platz, die Silhouette steht wieder %s s. Auf der Strecke reißt der Boden auf: %s Schaden und Rückstoß."
 msgstr "Paul and the silhouette swap places, the silhouette stands for %s s again. The ground cracks along the way: %s damage and knockback."
-
 
 msgid "Die drei Grundzauber klein nacheinander am Ziel: Goldregen, Glücksbombe und Bannkreis."
 msgstr "Gold Rain, Lucky Bomb and Hex Zone, all small, one after another at the target."
@@ -2404,3 +2372,12 @@ msgstr "Elites"
 
 msgid "Verstärkte Gegner mit einer Fähigkeit"
 msgstr "Reinforced enemies with one ability"
+
+msgid "Als Hauptpfad %d, als Nebenpfad %d Budget."
+msgstr "%d budget as main path, %d as side path."
+
+msgid "Nur im Hauptpfad, %d Budget."
+msgstr "Main path only, %d budget."
+
+msgid "Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2"
+msgstr "Upgrades – one main path to tier 3, one side path to tier 2"

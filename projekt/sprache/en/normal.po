@@ -543,8 +543,8 @@ msgstr "Base package: +10% slow duration, +15% HP vs drones"
 
 # ---- turmfeuer.gd
 
-msgid "PliPlop 3cK Stufe %d – %s: %s"
-msgstr "PliPlop 3cK Tier %d – %s: %s"
+msgid "PliPlop 3cK %s %d: %s"
+msgstr "PliPlop 3cK %s %d: %s"
 
 msgid "Nur ein Nebenpfad, höchstens bis Stufe %d."
 msgstr "Only one side path, up to Tier %d at most."
@@ -1433,5 +1433,5 @@ msgstr "Once per game: click a free tile. %s acts alone; click or [C], then clic
 msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken oder [C], dann Klick = hinlaufen oder auf einen Erdwall klettern. [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine%s."
 msgstr "Once per game: click a free tile. He acts alone; click or [C], then click = move there or climb a wall. [Q] Power Shot, [E] Light Pillar, [R] Cloning Machine%s."
 
-msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]. Auf den Stufen dazwischen wählst du Helden-Karten."
-msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7. On the tiers in between you pick Hero Cards."
+msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll, oder halt die Maustaste gedrückt und führ ihn. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]. Auf den Stufen dazwischen wählst du Helden-Karten."
+msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand, or hold the mouse button and lead him. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7. On the tiers in between you pick Hero Cards."

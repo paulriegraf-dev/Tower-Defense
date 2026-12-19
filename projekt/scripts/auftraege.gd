@@ -1374,13 +1374,7 @@ static func uebersicht() -> Array[String]:
 	var aus: Array[String] = [Sprache.t("Je Bauphase 1 bis 4 Aufträge zugleich, jeder zahlt für sich und gilt nur für seine Runde. Der Lohn ist ein Anteil des Rundenbonus und wächst mit den Runden. Zusammengesetzte Aufträge zeigen jedes Teilziel einzeln in der Liste oben links.")]
 	for s in STUFEN.size():
 		var st: Dictionary = STUFEN[s]
-		var namen: Array = []
-		for a: Dictionary in LISTE:
-			if int(a["stufe"]) == s:
-				var sach := sach_text(a)
-				var name_ := Sprache.t("%s (Pflicht)") % Sprache.t(str(a["name"])) if str(a.get("art", "")) == "pflicht" else Sprache.t(str(a["name"]))
-				namen.append(name_ + ((" [" + sach + "]") if sach != "" else ""))
-		aus.append(Sprache.t("%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0), ", ".join(PackedStringArray(namen))])
+		aus.append(Sprache.t("%s: ab Runde %d, Lohn %d %% des Rundenbonus") % [Sprache.t(str(st["name"])), int(st["ab"]), roundi(float(st["faktor"]) * 100.0)])   # die Aufträge selbst erklärt der Koffer
 	aus.append(Sprache.t("Ab Runde %d wachsen die Ziele doppelt so schnell und der Lohn um %d %% je Runde; dann kommen auch große Abriss-Aufträge.") % [int(Werte.PAUL_SPAET[0]), roundi(float(Werte.PAUL_SPAET[1]) * 100.0)])
 	aus.append(Sprache.t("Erfüllter Lohn wird sofort ausgezahlt. Mit Kettenwette und Mischmeister verlängert Neu mischen die Kette (ab 5 Gliedern +%s je Glied, höchstens ×%s).") % [str(Werte.PAUL_KETTE_PLUS), str(Werte.PAUL_KETTE_MAX)])
 	aus.append(Sprache.t("Beförderung kommt am Rundenbeginn vor dem Koffer. Kombis stehen beim Hovern über einem Teil und als Zeile über der Outfit-Leiste."))

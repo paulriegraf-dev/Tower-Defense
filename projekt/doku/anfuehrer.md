@@ -19,6 +19,13 @@ Vor jeder Partie wird ein Anführer gewählt: **Spielen → Los** (und **Herausf
   - **Ausbau:** Stufe 1 behält die Schlüssel `takt`/`wucht`: „Langer Gurt“ Stoß +50 %, „Schnellwechsel“ Abkühlen −40 %
     (`MG_AUSBAU_STOSS`). Kühlkreislauf: das Nest selbst und Nester bis 1,5 Felder kühlen 30 % schneller ab (Funkturm
     doppelt); Ladeschuss feuert aus `tick`, auch beim Abkühlen (`MG_SONDER_STOSS`). `Werte.mg_ausbau()`/`mg_sonder_wahl(…, stoss)`.
+  - **Aussehen** (`scripts/mg_bild.gd`, Blatt `assets/neu/tuerme/mg_stellung.png`, gebaut von `werkzeuge/mg_stellung_bild.py`): der Sockel
+    wächst je Stufe, Geschütz und Anbauteile folgen der Wahl (15 Stände, `MgBild.STAENDE`). Im Nest steht die echte Grundfigur der
+    Truppenart in Spielgröße, auch wenn sie ausgebaut ist. Ebenen: Sockel, Truppe, Rand mit Anbauteilen, Geschütz (HD-2D: Meta `hd_vor`).
+  - **Bewegung und Klang:** Nest und Truppe wenden sich zum Ziel, Schüsse beginnen an der Mündung. Schuss = Rückstoß, Mündungsfeuer,
+    Hülse, Schussbewegung der Truppe (auf der Lafette stärker); Einstieg = Sprung ins Nest; Ausbau = Nachfedern mit Staub. Klänge
+    `mg_schuss`, `mg_schuss_schwer` (Lafette), `mg_einstieg`, `mg_ausbau`. Nur Anzeige, die Spiellogik rechnet weiter mit der Feldmitte.
+    Bilder aller Stände: `werkzeuge/mgbild.gd`.
   - **Besatzung bringt ihre Truppe mit** (`MgStellung.besatzung_mod`, `MG_BESATZUNG`): Technogunner Stoß +2 s,
     Scharfschütze +1 Reichweite und im Stoß das Ziel mit dem höchsten Maximalleben (`nest_ziel`), Plasmawerfer am
     Stoßende Entladung um das letzte Ziel (1,2 Felder, 3 × Nest-Schuss). Stufe-2-Karte über den Treffer-Kontext

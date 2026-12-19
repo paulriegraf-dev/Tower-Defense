@@ -72,14 +72,22 @@ static func sichtbar() -> bool:
 	return Werte.SPRACHWAHL_FREI or debug
 
 
-## Sprache beim Laden der Einstellungen: der gespeicherte Wert, beim ersten Start Deutsch.
+## Sprache beim ersten Start: auf itch.io Englisch (die Seite dort ist englisch), sonst Deutsch.
+## Wo das Spiel läuft, stellt die Web-Ladeseite fest (web/shell.html, window.tdItch).
+static func erster_start() -> String:
+	if OS.has_feature("web") and JavaScriptBridge.eval("window.tdItch === true", true):
+		return "en"
+	return "de"
+
+
+## Sprache beim Laden der Einstellungen: der gespeicherte Wert, beim ersten Start erster_start().
 ## Solange die Wahl unsichtbar ist, immer Deutsch.
 static func beim_laden(gespeichert: String) -> String:
 	if not sichtbar():
 		return "de"
 	if gespeichert in SPRACHEN:
 		return gespeichert
-	return "de"
+	return erster_start()
 
 
 # ------------------------------------------------------------------ Fehlt-Protokoll

@@ -123,6 +123,7 @@ const KUEHL := 2
 var stoss: Dictionary = {}
 var _runde := -1
 var _bilder: Dictionary = {}   # Nest -> Node2D (Zeichenebene über dem Nestbild, aus main._mg_bilder_abgleichen)
+var _nester: Dictionary = {}   # Nest -> MgBild (nicht im Brakk-Modus)
 
 
 func _st(z: Vector2i) -> Dictionary:
@@ -235,7 +236,8 @@ func _ladeschuesse() -> void:
 			continue
 		ladung[z] = spiel.spielzeit()
 		var schaden := float(w["schaden"]) * float(besatzung_mod(e)["schaden"]) * Werte.mod_faktor("truppen_schaden")
-		var von := e.position + Vector2(0, -10)
+		var k: Variant = _nester.get(z)
+		var von: Vector2 = (k as MgBild).moerser() if k != null and is_instance_valid(k) else e.position + Vector2(0, -10)
 		var punkt := dicht.position
 		var quelle := "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y]
 		effekte.batterie_schuss(von, punkt, float(s["radius"]) * Werte.ZELLE)
@@ -272,7 +274,7 @@ func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	spiel.schuetze = e
 	spiel.schuss_herkunft = e.position
 	var schaden := float(w["schaden"]) * float(m["schaden"]) * Werte.mod_faktor("truppen_schaden")
-	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ), e.position)
+	_schussklang(e, z)
 	st["blitz"] = 0.07
 	st["farbe"] = farbe
 	st["quelle"] = spiel.schadensquelle
@@ -332,16 +334,31 @@ static func _zahl(x: float, schritt: float = 0.1) -> String:
 	return Sprache.komma(str(snappedf(x, schritt)))
 
 
-## Zeichenebene über dem Nestbild (Hitzebalken, Kopf der Besatzung, Akzent, Mündungsfeuer, Dampf). Aus main.gd.
-func richte_bild(k: Node2D, z: Vector2i) -> void:
+## Nestbild anmelden; im Stoß-Modus dazu die Zeichenebene (Hitzebalken, Mündungsfeuer, Dampf). Aus main.gd.
+func richte_bild(k: MgBild, z: Vector2i) -> void:
+	_nester[z] = k
 	if not stoss_an():
-		return   # Brakk-Mode, Phantom-Angriff: Nest wie bisher
+		return   # Phantom-Angriff: ohne Feuerstoß
 	var ebene := Node2D.new()
 	ebene.name = "Stoss"   # sprache: fest
 	ebene.z_index = 1
 	k.add_child(ebene)
 	ebene.draw.connect(_zeichne.bind(ebene, z))
 	_bilder[z] = ebene
+
+
+## Wo der Schuss im Bild beginnt: an der Mündung des Nests, ohne Nestbild an `sonst`.
+func _muendung(z: Vector2i, sonst: Vector2) -> Vector2:
+	var k: Variant = _nester.get(z)
+	return (k as MgBild).muendung() if k != null and is_instance_valid(k) else sonst
+
+
+## Klang des Nests (leicht oder schwer); ohne Nestbild der Klang der Truppe.
+func _schussklang(e: Einheit, z: Vector2i) -> void:
+	var art := Ton.fuer_truppe(e.daten, e.truppe_typ)
+	if is_instance_valid(_nester.get(z)):
+		art = "mg_schuss_schwer" if MgBild.schwer(karte.mg_wahl.get(z, [])) else "mg_schuss"
+	Ton.am_ort(spiel, art, e.position)
 
 
 const HITZE_KALT := Color("70d0da")   # STIL.md: Technoclan-Akzent Cyan
@@ -352,42 +369,30 @@ const RAND := Color("150520")         # STIL.md: Outline eigene Seite
 func _zeichne(c: Node2D, z: Vector2i) -> void:
 	if not stoss_an():
 		return
-	var e := besatzung(z)
 	var st := _st(z)
-	# Kopf der Besatzung (Helm in der Truppenfarbe) und Akzentstreifen am Nest
-	if e != null:
-		var farbe: Color = besatzung_mod(e)["farbe"]
-		var kopf := Vector2(-2, -40)
-		c.draw_circle(kopf, 6.0, RAND)
-		c.draw_circle(kopf, 4.6, Color("856391"))
-		c.draw_rect(Rect2(kopf + Vector2(-5, -6), Vector2(10, 4)), farbe)          # Helmkamm
-		c.draw_rect(Rect2(kopf + Vector2(-1, -1), Vector2(5, 2)), Color("e5e8e7"))  # Visier
-		if bool(e.daten.get("elite", false)):
-			c.draw_rect(Rect2(kopf + Vector2(-4, -9), Vector2(8, 2)), Werte.ELITE["farbe"])
-		c.draw_rect(Rect2(Vector2(-16, -4), Vector2(32, 3)), RAND)
-		c.draw_rect(Rect2(Vector2(-15, -3), Vector2(30, 1)), farbe)
+	var lauf := _muendung(z, c.global_position) - c.global_position
 	# Hitzebalken (blau → rot im Stoß, beim Abkühlen zurück)
 	var hitze := float(st["hitze"])
 	var breite := 24.0
-	var oben := Vector2(-breite / 2.0, -54)
+	var oben := Vector2(-breite / 2.0, 8)   # unter dem Nest, damit er die Truppe nicht verdeckt
 	c.draw_rect(Rect2(oben - Vector2(1, 1), Vector2(breite + 2, 5)), RAND)
 	c.draw_rect(Rect2(oben, Vector2(breite, 3)), Color("333e48"))
 	if hitze > 0.0:
 		c.draw_rect(Rect2(oben, Vector2(breite * hitze, 3)), HITZE_KALT.lerp(HITZE_HEISS, hitze))
 	elif int(st["phase"]) == BEREIT:
 		c.draw_rect(Rect2(oben, Vector2(breite, 3)), Color(HITZE_KALT, 0.45))
-	# Mündungsfeuer in der Truppenfarbe
+	# Schein in der Truppenfarbe um das Mündungsfeuer (Effekte.fx)
 	if float(st["blitz"]) > 0.0:
-		var f: Color = st["farbe"]
-		c.draw_circle(Vector2(14, -18), 5.0, Color(f, 0.55))
-		c.draw_circle(Vector2(14, -18), 2.5, Color("ffffff"))
+		c.draw_circle(lauf, 8.0, Color(st["farbe"], 0.35))
+	if is_instance_valid(_nester.get(z)):
+		(_nester[z] as MgBild).zeichne_huelsen(c)
 	# Laufwechsel: Dampf steigt auf, solange das Nest abkühlt (stärker direkt nach dem Stoß)
 	if int(st["phase"]) == KUEHL:
 		var t := float(spiel.spielzeit())
 		var stark := 0.35 + float(st["dampf"])
 		for i in 3:
 			var phase := fmod(t * 0.9 + i / 3.0, 1.0)
-			var p := Vector2(10 + 4 * sin(t * 3.0 + i * 2.1), -20 - phase * 22.0)
+			var p := lauf + Vector2(4 * sin(t * 3.0 + i * 2.1), -phase * 22.0)
 			c.draw_circle(p, 2.5 + phase * 3.5, Color(Color("b8c0c6"), (1.0 - phase) * 0.5 * minf(1.0, stark)))
 
 
@@ -426,7 +431,7 @@ func feuer(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	spiel.schuetze = e
 	spiel.schuss_herkunft = e.position
 	var schaden := float(w["schaden"]) * Werte.mod_faktor("truppen_schaden")
-	Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ), e.position)
+	_schussklang(e, z)
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)   # mit Aufblitzen vorher
 		return pause
@@ -440,8 +445,15 @@ func _treffe(e: Einheit, ziel: Node2D, z: Vector2i, w: Dictionary, schaden: floa
 	var sonder := str(w["sonder"])
 	var s: Dictionary = w["s"]
 	var g_ziel: Gegner = ziel as Gegner
+	var k: Variant = _nester.get(z)
+	if k != null and is_instance_valid(k):
+		(k as MgBild).schaut(ziel.position.x - e.position.x)
+		(k as MgBild).feuert(0.25)
+	var lauf := _muendung(z, von)
+	if k != null and is_instance_valid(k):
+		effekte.fx("muendung", lauf, 0.7 if MgBild.schwer(karte.mg_wahl.get(z, [])) else 0.5, ziel.position.x < e.position.x)
 	if g_ziel == null:
-		spiel.schuss(von, ziel.position, farbe)
+		spiel.schuss(lauf, ziel.position, farbe)
 		ziel.call("nimm_schaden", schaden)
 		return
 	if sonder == "ausguck" and BrakkFortschritt.gross(g_ziel):
@@ -450,7 +462,7 @@ func _treffe(e: Einheit, ziel: Node2D, z: Vector2i, w: Dictionary, schaden: floa
 	if sonder == "railgun":
 		_railgun(z, von, g_ziel.position, reichweite(z) * Werte.ZELLE, schaden, farbe, float(s["breite"]) * Werte.ZELLE)
 		return
-	spiel.schuss(von, g_ziel.position + Vector2(0, 4), farbe)
+	spiel.schuss(lauf, g_ziel.position + Vector2(0, 4), farbe)
 	var vorher := g_ziel.leben
 	g_ziel.nimm_schaden(schaden)
 	spiel.objekt_zaehle(z, "schaden", minf(schaden, maxf(0.0, vorher)))
@@ -482,7 +494,7 @@ func _treffe(e: Einheit, ziel: Node2D, z: Vector2i, w: Dictionary, schaden: floa
 			var n := int(schuesse.get(z, 0)) + 1
 			schuesse[z] = n
 			if n % int(s["jeder"]) == 0 and not getoetet and is_instance_valid(g_ziel):
-				spiel.strahl(von, ort, Color(1.0, 0.85, 0.3), 2.0)
+				spiel.strahl(lauf, ort, Color(1.0, 0.85, 0.3), 2.0)
 				g_ziel.markiert = Werte.MARKIERUNG_SEK
 				g_ziel.markier_faktor = Werte.MARKIERUNG_FAKTOR
 				g_ziel.markiert_brakk = false
@@ -543,7 +555,7 @@ func _railgun(z: Vector2i, von: Vector2, ziel: Vector2, weite: float, schaden: f
 				prall = abschnitt == 0
 				break
 			alt_zelle = zelle
-		spiel.strahl(start, ende, farbe, 3.0)
+		spiel.strahl(_muendung(z, start) if abschnitt == 0 else start, ende, farbe, 3.0)
 		for g in gegner.duplicate():
 			if not is_instance_valid(g) or spiel._geschuetzt(g) or getroffen.has(g):
 				continue

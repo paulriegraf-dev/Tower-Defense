@@ -653,6 +653,8 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 			versatz.y -= float(traeger.get_meta("leer_unten_fest"))   # Sonde-7-Boss – fester Fußpunkt (kein Wippen je Bild)
 		else:
 			versatz.y -= _leer_unten(s.texture, s.region_rect if s.region_enabled else Rect2(Vector2.ZERO, s.texture.get_size()))
+	if s.has_meta("hd_vor"):
+		ort += kamera.global_basis.z.normalized() * float(s.get_meta("hd_vor"))   # Ebenen eines Bilds am selben Fußpunkt (MG-Stellung)
 	if b.offset != versatz:
 		b.offset = versatz
 	if b.position != ort:
@@ -3061,7 +3063,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT and _links_start != Vector2.INF:
-		var frei: bool = spiel.werkzeug == Karte.FREI and spiel._zieh_von == Karte.KEINE
+		var frei: bool = spiel.werkzeug == Karte.FREI and not spiel.held_steuerung.haelt_maus() and spiel._zieh_von == Karte.KEINE
 		if frei and not _links_zieht and (event as InputEventMouseMotion).position.distance_to(_links_start) > 6.0:
 			_links_zieht = true
 		if _links_zieht:

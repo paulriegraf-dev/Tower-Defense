@@ -102,14 +102,14 @@ func _doppel_weg() -> void:
 	doppel = null
 
 
-## Er schießt mit, am liebsten auf ein anderes Ziel in Reichweite.
+## Er schießt mit, am liebsten auf ein anderes Ziel in Reichweite, aber in dieselbe Richtung wie Brakk.
 func _doppel_schuss(erstes: Gegner) -> void:
 	if not is_instance_valid(doppel):
 		return
 	var ort := doppel.position
 	var ziel: Gegner = null
 	for g: Gegner in spiel.gegner:
-		if g != erstes and is_instance_valid(g) and not g._tot and not spiel._geschuetzt(g) and g.position.distance_to(ort) <= k.reichweite_jetzt() * Werte.ZELLE \
+		if g != erstes and is_instance_valid(g) and not g._tot and (g.position.x < ort.x) == k._sprite.flip_h and not spiel._geschuetzt(g) and g.position.distance_to(ort) <= k.reichweite_jetzt() * Werte.ZELLE \
 				and karte.sicht_frei(ort, g.position) and (ziel == null or g.position.distance_to(ort) < ziel.position.distance_to(ort)):
 			ziel = g
 	if ziel == null:
@@ -404,7 +404,7 @@ func neue_runde() -> void:
 
 
 func steuer_text() -> String:
-	return tr("Klick = hinlaufen, auf einen Erdwall = hochklettern · [Q] Ladeschuss · [E] Lichtsäule · [R] Klonmaschine · [C] zu ihm springen")
+	return tr("Klick = hinlaufen, halten = führen, Erdwall = hochklettern · [Q] Ladeschuss · [E] Lichtsäule · [R] Klonmaschine · [C] zu ihm springen")
 
 
 func zeichne(ci: CanvasItem) -> void:

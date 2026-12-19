@@ -538,8 +538,9 @@ func baue_kacheln() -> void:
 	if Werte.mg_stellung() and kacheln.has(Karte.STELLUNG):
 		var ks: Kachel = kacheln[Karte.STELLUNG]
 		ks.name_text = "MG-Nest"
-		if ResourceLoader.exists("res://assets/neu/ui/bau_mg_nest.png"):
-			ks.bild = load("res://assets/neu/ui/bau_mg_nest.png")
+		var nest_bild := "res://assets/neu/ui/bau_mg_nest_offen.png"
+		if ResourceLoader.exists(nest_bild):
+			ks.bild = load(nest_bild)
 	# Slot [8] mit der Figur des Anführers – Name der Figur, Symbol vorerst wie Brakk
 	if Werte.FIGUREN.has(Werte.figur()) and kacheln.has(Karte.KOMMANDANT):
 		(kacheln[Karte.KOMMANDANT] as Kachel).name_text = str(Werte.FIGUREN[Werte.figur()]["name"])

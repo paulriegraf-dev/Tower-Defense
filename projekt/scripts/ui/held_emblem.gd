@@ -86,7 +86,12 @@ func aktualisiere(breite: float, hoehe: float, ueber_start: float) -> void:
 	if _von != k.stufen:
 		_von = k.stufen
 		k.stufen.aufgestiegen.connect(func(_s: int) -> void: _auf_seit = hud._jetzt())
-	position = Vector2(3.0, hoehe - GROESSE.y - 4.0) if k.stufen.held != "paul" else Vector2(breite - GROESSE.x - 6.0, ueber_start - GROESSE.y - 8.0)
+	position = Vector2(3.0, hoehe - GROESSE.y - 4.0)
+	if k.stufen.held == "paul":   # links unten stehen seine Auftragsanzeigen; die offene Sandbox-Leiste deckt rechts alles ab
+		var rechts := Vector2(breite - GROESSE.x - 6.0, ueber_start - GROESSE.y - 8.0)
+		var leiste: Variant = spiel._sandbox_leiste
+		if not (is_instance_valid(leiste) and leiste.is_visible_in_tree() and leiste._offen and leiste.get_global_rect().intersects(get_parent_control().get_global_transform() * Rect2(rechts, GROESSE) if get_parent_control() != null else Rect2(rechts * scale, GROESSE * scale))):
+			position = rechts
 	var bau: Control = hud._konsole   # reicht die Bauleiste bis hierher (schmales Fenster, Handy), weicht das Emblem nach oben aus
 	if bau.visible and get_rect().intersects(bau.get_rect()):
 		position.y = minf(bau.position.y, hud._klapp.position.y) - GROESSE.y - 3.0

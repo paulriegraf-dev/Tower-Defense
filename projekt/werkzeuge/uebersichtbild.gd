@@ -83,9 +83,22 @@ func _plan_menue() -> void:
 	_lexikon_bild(1, 3, 1, "uebersicht_1_kommandant_brakk")
 	_lexikon_bild(2, 4, 0, "uebersicht_2_geschuetzturm")
 	_lexikon_bild_name(2, "Batterie", "uebersicht_2_batterie")   # 10.12.: Batterie-Pfade
-	for kn in [1, 2]:
+	for kn in [1, 5, 7]:
 		auftraege.append(["uebersicht_2_batterie_pfad%d" % kn, func() -> void:
 			s._lexikon._knoten["Batterie"] = kn])
+	_lexikon_bild_name(2, str(Werte.TURMARTEN["pliplop"]["name"]), "uebersicht_2_pliplop")
+	for kn in [1, 5, 9]:
+		auftraege.append(["uebersicht_2_pliplop_pfad%d" % kn, func() -> void:
+			s._lexikon._knoten[str(Werte.TURMARTEN["pliplop"]["name"])] = kn])
+	_lexikon_bild_name(2, "MG-Stellung", "uebersicht_2_mg")
+	for kn in [2, 4, 6]:
+		auftraege.append(["uebersicht_2_mg_%d" % kn, func() -> void:
+			var lx: Lexikon = s._lexikon
+			var klick := InputEventMouseButton.new()
+			klick.button_index = MOUSE_BUTTON_LEFT
+			klick.pressed = true
+			klick.position = (lx._baum(lx._daten[2][lx._wahl[2]])["rechtecke"][kn] as Rect2).get_center()
+			lx._gui_input(klick)])
 	_lexikon_bild(3, 1, -1, "uebersicht_3_verhalten")
 	_lexikon_bild(5, 1, -1, "uebersicht_5_brakk_zweite")
 	auftraege.append(["", func() -> void:

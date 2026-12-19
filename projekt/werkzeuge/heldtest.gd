@@ -206,15 +206,92 @@ func _steuerung() -> void:
 			break
 	pruefe(not k().oben and karte.zelle_bei(k().position) == ziel, "und wieder herunter")
 	karte.entferne(wall)
+	await _fuehren(ziel)
 	# Emblem und Menü
 	await warte(3)
 	var hud: Node = s()._hud
 	pruefe(hud.held_emblem.visible, "Emblem sichtbar")
+	var figur: Vector2 = s().welt_zu_bild(k().position + Vector2(0, 8))
+	for i in 2:
+		_zeiger(figur)
+		_links(true, figur)
+		await warte(2)
+		_links(false, figur)
+		await warte(2)
+	pruefe(st.gewaehlt() and not hud.held_menue.visible, "Klick auf die Figur wählt nur, das Menü bleibt zu")
 	st.oeffne_menue()
 	await warte(2)
 	pruefe(hud.held_menue.visible and _taste(KEY_ESCAPE), "Heldenmenü auf, [Esc] schließt es")
 	await warte(2)
 	pruefe(not hud.held_menue.visible, "Heldenmenü zu")
+
+
+func _zeiger(p: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	p = root.get_final_transform() * p
+	e.position = p
+	e.global_position = p
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 0
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _links(an: bool, p: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = an
+	p = root.get_final_transform() * p
+	e.position = p
+	e.global_position = p
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## Gedrückt halten: Er folgt der Maus von Feld zu Feld, beim Loslassen ist Schluss.
+func _fuehren(von: Vector2i) -> void:
+	var st: HeldSteuerung = s().held_steuerung
+	if not st.gewaehlt():
+		st.waehle()
+	var karte: Karte = s().karte
+	var weg: Array[Vector2i] = []
+	for d: Vector2i in [Vector2i(0, 2), Vector2i(-2, 2)]:
+		if karte.ist_begehbar(von + d):
+			weg.append(von + d)
+	var erst: Vector2 = s().welt_zu_bild(karte.mitte(weg[0]))
+	_zeiger(erst)
+	_links(true, erst)
+	for z in weg:
+		_zeiger(s().welt_zu_bild(karte.mitte(z)))
+		for i in 40:   # echte Zeit: Schwelle und Takt zählen in ms
+			await process_frame
+			OS.delay_msec(8)
+		pruefe(st._fuehrt and karte.zelle_bei(k().anker) == z, "führen: Ziel folgt der Maus nach %s (ist %s)" % [z, karte.zelle_bei(k().anker)])
+	_links(false, s().welt_zu_bild(karte.mitte(weg[-1])))
+	var anker := k().anker
+	_zeiger(erst + Vector2(200, 0))
+	for i in 400:
+		await physics_frame
+		if not k().marsch:
+			break
+	pruefe(not st._fuehrt and k().anker == anker and karte.zelle_bei(k().position) == weg[-1], "losgelassen: er bleibt am letzten Ziel")
+
+
+## Der Doppelgänger läuft neben ihm her, schaut beim Laufen wie er und steht danach schräg hinter ihm.
+func _doppel_blick(kit: FigurBrakk) -> void:
+	_raeume()
+	k().gefallen = false
+	for links: bool in [false, true]:
+		var gleich := 0
+		var schritte := 0
+		k()._sprite.flip_h = links
+		k().anker = k().position
+		for i in 90:
+			k().position.x += -0.8 if links else 0.8   # langsam, damit er in der Karte bleibt
+			kit._doppel_weiter(1.0 / 60.0)
+			schritte += 1
+			gleich += int(kit.doppel.bild.flip_h == links and kit.doppel.bild._reihe in [Figur.LAUFEN, Figur.ANGRIFF])
+		var hinten: bool = (kit.doppel.position.x > k().position.x) == links
+		pruefe(gleich >= schritte - 1 and hinten, "doppelgaenger: läuft und schaut wie Brakk nach %s (%d von %d), steht hinter ihm: %s" % ["links" if links else "rechts", gleich, schritte, hinten])
 
 
 # ------------------------------------------------------------ Stufen
@@ -308,7 +385,17 @@ func _meister(held: String, wahl: int) -> void:
 	st.setze(10)
 	k().stufe_anwenden()
 	await warte(2)
-	pruefe(st.wahl_offen() and s()._hud.held_menue.wahl, "%s: Meisterwahl öffnet sich in der Bauphase" % held)
+	var menue: Control = s()._hud.held_menue
+	pruefe(st.karten_offen() == 6 and not menue.visible, "%s: sechs freie Karten drängen nicht" % held)
+	s().held_steuerung.oeffne_menue()
+	await warte(2)
+	pruefe(menue.visible and not menue.wahl, "%s: Emblem zeigt die Übersicht, auch mit freien Karten" % held)
+	menue.schliesse()
+	st.setze(4)
+	s().budget = 9000
+	pruefe(st.karten_offen() == 2 and k().ausbilden() == "" and st.stufe == 5 and st.karten_offen() == 2, "%s: Ausbilden geht mit freien Karten" % held)
+	st.setze(10)
+	k().stufe_anwenden()
 	for p: String in HeldStufen.KARTEN_PLAETZE:
 		var id := str(st.karten(p)[wahl]["id"])
 		pruefe(k().waehle_meister(p, id) and st.hat(id), "%s: Karte %s" % [held, id])
@@ -390,6 +477,7 @@ func _meisterstueck(id: String) -> void:
 			pruefe(is_instance_valid(kit.doppel), "doppelgaenger: steht neben Brakk")
 			var a := _gegner("hund", ort + Vector2(80, 0), 4000.0)
 			var b := _gegner("hund", ort + Vector2(60, 40), 4000.0)
+			k()._sprite.flip_h = b.position.x < kit.doppel.position.x   # er schießt in Brakks Blickrichtung
 			kit._doppel_schuss(a)
 			pruefe(b.leben < 4000.0 and a.leben == 4000.0, "doppelgaenger: schießt auf ein eigenes Ziel (%.1f)" % (4000.0 - b.leben))
 			kit.saeulen.clear()
@@ -399,6 +487,7 @@ func _meisterstueck(id: String) -> void:
 			k().unverwundbar = 0.0
 			k().nimm_schaden(99999.0)
 			pruefe(kit.doppel == null, "doppelgaenger: geht mit Brakk")
+			await _doppel_blick(kit)
 		"oberbefehl":
 			var e := _truppe(fern)
 			pruefe(aura.wirkt(fern, "brakk") and aura.truppen_tempo(e) > 1.0, "oberbefehl: Truppe am anderen Ende hat Tempo ×%.2f" % aura.truppen_tempo(e))

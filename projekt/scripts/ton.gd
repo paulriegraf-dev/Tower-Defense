@@ -64,13 +64,17 @@ const PEGEL := {
 	# Vorgabe Paul: „die schießen viel – nicht überlappend, nicht anstrengend“ – Schüsse auf 0,24–0,38 s gekürzt (ausgeblendet,
 	# Tiefpass 9,5 kHz), Pegel 1 dB unter den alten tc-*; Abstand und Höchstzahl gleichzeitig in ABSTAND_JE / GLEICHE_JE
 	"turm_geschuetz": -18.0, "truppe_blaster": -28.0, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
+	# MG-Stellung (PixelLab, −3 dBFS): Nestschuss leicht/schwer knapp über den Truppenschüssen, Einstieg und Ausbau darüber
+	"mg_schuss": -28.0, "mg_schuss_schwer": -24.5, "mg_einstieg": -21.0, "mg_ausbau": -17.0,
 	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # Elite = Kandidat B, Boss = A
 }
 ## eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
 const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # Cockpit-Dauerfeuer
-	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1}   # Verteidiger-Schüsse
+	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1,
+	"mg_schuss": 0.08, "mg_schuss_schwer": 0.1, "mg_einstieg": 0.25}   # Verteidiger-Schüsse
 const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3,
-	"turm_geschuetz": 2, "truppe_blaster": 3, "truppe_rail": 2, "truppe_plasma": 2, "truppe_granate": 2}
+	"turm_geschuetz": 2, "truppe_blaster": 3, "truppe_rail": 2, "truppe_plasma": 2, "truppe_granate": 2,
+	"mg_schuss": 3}
 ## eigene Tonhöhe je Klang (Standard 1,0) – diese schwanken nur um ±TONHOEHE_STREUUNG, alle anderen um ±0,06.
 const TONHOEHE := {"reiter": 0.75}
 const TONHOEHE_STREUUNG := 0.02

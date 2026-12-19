@@ -1,9 +1,11 @@
 class_name HeldSteuerung
 extends Node2D
 ## Steuerung des Helden im Normalmodus. WASD gehört immer der Kamera; der Held läuft auf Klick.
-##   Klick auf den Helden oder [C] = auswählen, nochmal auf ihn = Heldenmenü, nochmal [C] = Kamera zu ihm.
-##   Ausgewählt: Klick auf freien Boden = Laufbefehl (beim Loslassen, damit Ziehen weiter die Kamera schwenkt),
-##   auf einen reinen Erdwall = hinlaufen und hochklettern, auf ein Gebäude = Gebäude wählen.
+##   Klick auf den Helden oder [C] = auswählen, nochmal [C] = Kamera zu ihm. Das Heldenmenü öffnet nur das Emblem.
+##   Ausgewählt: Klick auf freien Boden = Laufbefehl (beim Loslassen), auf einen reinen Erdwall = hinlaufen und
+##   hochklettern, auf ein Gebäude = Gebäude wählen. Linke Taste halten = führen: Er folgt der Maus, bis man loslässt.
+##   Mit der Maus schwenkt dann die mittlere Taste (oder WASD) die Kamera. Am Handy führt erst ein ruhig gehaltener
+##   Finger, sofortiges Wischen schwenkt weiter; vom Helden weg ziehen führt überall sofort.
 ##   [Q]/[E]/[R] auch ohne Auswahl. Gezielte Fähigkeiten: Taste → Zielmodus, Linksklick (oder nochmal die Taste) wirkt,
 ##   Rechtsklick oder [Esc] bricht ab. Manche Fähigkeit muss man halten (Reality Shift).
 ## main._unhandled_input fragt eingabe() vor allem anderen. Im Brakk-Modus und im Phantom-Angriff ist alles aus.
@@ -11,6 +13,10 @@ extends Node2D
 
 const HINWEISE := 2            # so oft erklärt die Auswahl die Steuerung
 const MARKE_SEK := 0.6         # so lange antwortet der Boden auf einen Laufbefehl (echte Zeit)
+const FUEHREN_MS := 220        # so lange gehalten = führen statt klicken
+const FUEHREN_WEG := 6.0       # so weit gezogen (Bildpunkte) = führen; dieselbe Grenze wie das Schwenken der Kamera
+const FUEHREN_TAKT := 150      # ms zwischen zwei Befehlen beim Führen (jeder steht im Protokoll) …
+const FUEHREN_SCHRITT := 0.35  # … und nur, wenn die Maus so viele Felder weiter ist
 const MARKE_FARBE := Color("7dff8a")   # Grün wie in jedem Strategiespiel: „Befehl verstanden“
 
 var spiel: Node
@@ -20,6 +26,13 @@ var halte_t := 0.0             # seit so vielen Sekunden (echte Zeit)
 var emblem_drueber := false    # Maus über dem Emblem (held_emblem.gd)
 var _drueber := false
 var _druck := false            # linke Taste auf freiem Boden gedrückt: Laufbefehl beim Loslassen
+var _vom_held := false         # … oder auf dem Helden: führt, sobald man wegzieht
+var _druck_ab := 0             # seit wann (ms)
+var _druck_ort := Vector2.ZERO
+var _finger := false           # Druck kam vom Touchscreen
+var _fuehrt := false
+var _fuehr_ab := 0
+var _fuehr_ziel := Vector2.INF
 var _marke_ab := -100000        # Zeitpunkt des letzten Laufbefehls (ms)
 var _marke_ort := Vector2.ZERO
 var _marke_art := ""           # "" = Boden, "hoch" = Erdwall, "nein" = geht nicht
@@ -47,6 +60,11 @@ func hebt_hervor() -> bool:
 	return gewaehlt() or _drueber or emblem_drueber
 
 
+## Gehört die gedrückte linke Taste dem Helden? Dann schwenkt die Kamera nicht (kamera_2d.gd, hd_ansicht.gd).
+func haelt_maus() -> bool:
+	return _fuehrt or _vom_held or (_druck and not _finger)
+
+
 # ------------------------------------------------------------ Eingabe
 
 ## true = das Ereignis ist erledigt.
@@ -54,7 +72,7 @@ func eingabe(event: InputEvent) -> bool:
 	if not aktiv():
 		zielt = ""
 		halte_taste = ""
-		_druck = false
+		_lass_maus()
 		return false
 	if event is InputEventKey:
 		return _taste(event as InputEventKey)
@@ -97,22 +115,27 @@ func _maus(e: InputEventMouseButton) -> bool:
 	if e.button_index != MOUSE_BUTTON_LEFT:
 		return false
 	if not e.pressed:
-		if _druck:
-			_druck = false
+		var klick := _druck and not _fuehrt
+		var war := klick or _fuehrt or _vom_held
+		if _fuehrt:
+			_fuehre(true)
+		_lass_maus()
+		if klick:
 			befehle_lauf(spiel.maus_welt())
-			return true
-		return false
-	_druck = false
+		return war
+	_lass_maus()
+	_druck_ab = Time.get_ticks_msec()
+	_druck_ort = e.position
+	_finger = e.device == InputEvent.DEVICE_ID_EMULATION
 	if zielt != "":
 		_wirke(zielt, spiel.maus_welt())
 		return true
 	if spiel.werkzeug != Karte.FREI:
 		return false
 	if ueber_held(e.position):
-		if gewaehlt():
-			oeffne_menue()
-		else:
+		if not gewaehlt():
 			waehle()
+		_vom_held = gewaehlt()
 		return true
 	if not gewaehlt() or k.gefallen:
 		return false
@@ -121,6 +144,44 @@ func _maus(e: InputEventMouseButton) -> bool:
 		return false
 	_druck = true
 	return true
+
+
+func _lass_maus() -> void:
+	_druck = false
+	_vom_held = false
+	_fuehrt = false
+	_fuehr_ziel = Vector2.INF
+
+
+## Je Bild, solange die linke Taste gedrückt ist: Wird aus dem Klick ein Führen?
+func _halte_maus() -> void:
+	if not _druck and not _vom_held:
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not gewaehlt() or held().gefallen:
+		_lass_maus()   # über einer Tafel oder außerhalb des Fensters losgelassen
+		return
+	if not _fuehrt:
+		var gezogen := get_viewport().get_mouse_position().distance_to(_druck_ort) > FUEHREN_WEG
+		if _druck and _finger and gezogen:
+			_lass_maus()   # gewischt: gehört der Kamera
+			return
+		_fuehrt = gezogen if _vom_held else (gezogen or Time.get_ticks_msec() - _druck_ab >= FUEHREN_MS)
+	if _fuehrt:
+		_fuehre(false)
+
+
+## Laufbefehl zur Maus. Unterwegs klettert er nicht und unerreichbare Stellen bleiben still; erst beim Loslassen gilt
+## auch ein Erdwall.
+func _fuehre(zuletzt: bool) -> void:
+	var k := held()
+	var punkt: Vector2 = spiel.maus_welt()
+	if not zuletzt and (Time.get_ticks_msec() < _fuehr_ab or k.klettert_auf(k.karte.zelle_bei(punkt))):
+		return
+	if punkt.distance_to(_fuehr_ziel) < FUEHREN_SCHRITT * Werte.ZELLE:
+		return
+	_fuehr_ab = Time.get_ticks_msec() + FUEHREN_TAKT
+	_fuehr_ziel = punkt
+	k.befehl_lauf(punkt)
 
 
 func befehle_lauf(punkt: Vector2) -> void:
@@ -245,11 +306,13 @@ func _process(delta: float) -> void:
 	var k := held()
 	if k == null or not aktiv():
 		brich_ab()
+		_lass_maus()
 		_drueber = false
 		_leuchte(null)
 		if _gezeichnet:
 			queue_redraw()
 		return
+	_halte_maus()
 	if zielt != "" and k.kit.gesperrt(zielt) != "":
 		brich_ab()
 	if halte_taste != "":
@@ -304,6 +367,12 @@ func _draw() -> void:
 	if anteil < 1.0:
 		_gezeichnet = true
 		_klickmarke(anteil)
+	if _fuehrt and k.marsch:   # geführt: ein ruhiger Ring am Ziel statt vieler Klickmarken
+		draw_set_transform(k.anker, 0.0, Vector2(1.0, 0.62 if spiel.hd == null else 1.0))
+		draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 32, Color(0, 0, 0, 0.45), 5.0)
+		draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 32, MARKE_FARBE, 2.5)
+		draw_circle(Vector2.ZERO, 3.0, MARKE_FARBE)
+		draw_set_transform(Vector2.ZERO)
 	if zielt != "":
 		_zielhilfe(k, farbe)
 	if k.kit is FigurIrrtuermer and k.kit.wartet_auf_klick():   # PliPlop abstellen: Feld unter der Maus, rot = geht nicht

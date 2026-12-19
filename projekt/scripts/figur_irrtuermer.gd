@@ -390,7 +390,7 @@ func neue_runde() -> void:
 
 
 func steuer_text() -> String:
-	return tr("Klick = hinlaufen · [Q] Turm überladen · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde) · [C] zu ihm springen")
+	return tr("Klick = hinlaufen, halten = führen · [Q] Turm überladen · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde) · [C] zu ihm springen")
 
 
 func zeichne(ci: CanvasItem) -> void:

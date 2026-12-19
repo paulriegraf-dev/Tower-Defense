@@ -416,7 +416,7 @@ func neue_runde() -> void:
 
 
 func steuer_text() -> String:
-	return tr("Klick = hinlaufen · [Q] Tempo-Boost · [E] Geldregen · [R] halten = Reality Shift · [C] zu ihm springen · [8] Pauls Laden")
+	return tr("Klick = hinlaufen, halten = führen · [Q] Tempo-Boost · [E] Geldregen · [R] halten = Reality Shift · [C] zu ihm springen · [8] Pauls Laden")
 
 
 func zeichne(ci: CanvasItem) -> void:

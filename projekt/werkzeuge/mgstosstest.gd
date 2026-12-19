@@ -351,3 +351,48 @@ func _alles() -> void:
 	mg.tick(DT)
 	_pruefe(int(mg._st(_z)["phase"]) == MgStellung.BEREIT, "Rundenstart: Nest wieder bereit")
 	_raeumen()
+	_nestbild()
+	_raeumen()
+
+
+## Nestbild: je Ausbaustand ein eigener Ausschnitt, die Besatzung ist die unveränderte Grundfigur ihrer Art
+## (auch mit Ausbau), das Geschütz wendet sich zum Ziel, im Brakk-Modus gibt es kein Nest.
+func _nestbild() -> void:
+	var s: Node = bot.spiel
+	_nest(_z)
+	s._turmbilder_abgleichen()
+	var b := s._mg_bilder.get(_z) as MgBild
+	_pruefe(b != null, "Nestbild: MgBild außerhalb des Brakk-Modus")
+	if b == null:
+		return
+	b._process(0.0)
+	_pruefe(b._figur == null, "Nestbild: leeres Nest ohne Figur")
+	var staende := {}
+	for w1: String in ["", "takt", "wucht"]:
+		for w2: String in ["", "streuung", "lafette"]:
+			if w1 == "" and w2 != "":
+				continue
+			for w3: String in [""] + ((Werte.MG_SONDER["%s+%s" % [w1, w2]] as Dictionary).keys() if w2 != "" else []):
+				var wahl := [w1, w2, w3].filter(func(x: String) -> bool: return x != "")
+				_pruefe(MgBild.STAENDE.has(MgBild.stand(wahl)), "Nestbild: Stand %s im Blatt" % str(wahl))
+				_nest(_z, wahl)
+				b._process(0.0)
+				staende[b._vorn.region_rect.position] = true
+	_pruefe(staende.size() == 15, "Nestbild: 15 verschiedene Ausbaustände (%d)" % staende.size())
+	for t: String in ["technogunner", "scharfschuetze", "plasmawerfer"]:
+		_raeumen()
+		_besatzung(_z, t, 2)
+		b._process(0.0)
+		var d: Dictionary = Werte.grafik_daten(Werte.EINHEITEN[t])
+		_pruefe(b._figur != null and b._figur.texture == load(str(d["blatt"])) and is_equal_approx(b._figur.scale.x, float(d["massstab"])),
+			"Nestbild: %s steht als Grundfigur in Spielgröße darin" % t)
+	b.schaut(100.0)
+	b._process(0.0)
+	var rechts := b.muendung().x - b.global_position.x
+	b.schaut(-100.0)
+	b._process(0.0)
+	_pruefe(rechts > 0.0 and b.muendung().x < b.global_position.x and b._figur.flip_h, "Nestbild: Geschütz und Truppe wenden sich zum Ziel")
+	s.brakk_modus = true
+	s._turmbilder_abgleichen()
+	_pruefe(s._mg_bilder.is_empty(), "Nestbild: im Brakk-Modus steht kein Nest")
+	s.brakk_modus = false

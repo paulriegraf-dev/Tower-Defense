@@ -188,7 +188,7 @@ static func uebersicht() -> Array:
 		var kopf := "%s → %s → %s · %s" % [Sprache.t(str(bn[0])), Sprache.t(str(bn[1])), Sprache.t(str(bn[2])), Sprache.t("%d Gold") % int(W.PAUL_LADEN[art]["preis"])]
 		zeilen.append("%s\n%s\n%s" % [kopf, erster_satz(Sprache.t(str(W.PAUL_LADEN[art]["text"]))), _stufen_werte(art)])
 		bilder.append({"tex": klein(str(W.PAUL_LADEN[art]["bild"]))})
-	return [[Sprache.t("Pauls Bauten"), Stil.GOLD, allg], [Sprache.t("Pauls Laden"), Stil.LEUCHT, zeilen, bilder]]
+	return [[Sprache.t("Pauls Bauten"), Stil.GOLD, allg], [Sprache.t("Pauls Laden"), Stil.LEUCHT, zeilen, bilder, "wahl"]]
 
 
 ## Werte je Bau-Stufe als eine Zeile „Stufe 1 / 2 / 3: …“.

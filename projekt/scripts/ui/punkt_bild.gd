@@ -55,7 +55,7 @@ static func _teil(ci: CanvasItem, s: Array, versatz: Vector2, farbe: Color) -> v
 ## Phantom eines Baus: Fabrik vorn, MG-Nest dahinter, wie auf der Phantom-Sperrtafel.
 static func phantom(ci: CanvasItem, r: Rect2, t: float) -> void:
 	var fabrik := _tex(Werte.NEU + "gebaeude/fabrik_grund.png")
-	var nest := _tex(Werte.NEU + "tuerme/mg_nest.png")
+	var nest := _tex(Werte.NEU + "tuerme/mg_nest_offen.png")
 	var teile: Array = []
 	if nest != null:
 		var zn := _ziel(Rect2(r.position + Vector2(r.size.x * 0.35, -6.0), r.size * 0.65), Vector2(64, 64), _faktor(Vector2(64, 64), r.size * 0.65))

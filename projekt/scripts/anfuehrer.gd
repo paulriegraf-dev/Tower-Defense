@@ -16,7 +16,7 @@ const LISTE: Array[Dictionary] = [
 		"kurz": "Kommandant des Technoclans – der Grundmodus.",
 		"perks": ["Figur Brakk mit Klonmaschine", "Alle Bauwerke, alle Türme", "Fabriken und Türme bis Stufe 3", "Gratis-Wälle, -Stellung je Runde", "Das Spiel ohne Sonderregeln"],
 		"nachteile": ["Keine: der Allrounder"],
-		"genauer": ["Die Figur Brakk gibt es einmal je Partie."],
+		"genauer": ["Figur Brakk (einmal je Partie): Doppelblaster, [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine. Steigt bis Stufe 10 auf."],
 		"erfolg": "", "rangliste": true},
 	{"id": "irrtuermer", "thema": "Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um", "name": "Irrtürmer", "initiale": "I", "farbe": Color("ffd34d"), "portraet": "res://assets/neu/ui/portraet_irrtuermer.png",   # neues Porträt (48 px; altes als portraet_irrtuermer_alt.png)
 		"kurz": "Ingenieur, der auf Türme setzt.",
@@ -46,11 +46,8 @@ const LISTE: Array[Dictionary] = [
 			"Erfüllte Aufträge geben Marken; volle Leiste = Beförderung, 1 von 3 Perks.",
 			"Zinsen: 2 % bis 100, 5 % bis 250, 8 % bis 500, 12 % bis 1000, darüber 16 %. Ein Leck kostet die Zinsen der Runde.",
 			"Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart.",
-			"Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt.",
-			"Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie).",
-			"Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Agentur, Börse, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel.",
-			"Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte).",
-			"Zählt nicht für Rangliste und Phantome."],
+			"Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit.",
+			"Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Tempo-Boost, [E] Geldregen, [R] Reality Shift (alle 5 Runden)."],
 		"erfolg": "deutscher_sparer", "rangliste": false},
 ]
 

@@ -1987,6 +1987,9 @@ func _draw() -> void:
 	var reihenfolge: Array = feld.keys()
 	if Werte.grafik_neu:
 		reihenfolge = reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] != BATTERIE) + reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] == BATTERIE)
+	for z: Vector2i in reihenfolge:   # Bodenplatten zuerst, sie liegen unter Geschütz und Pilotenfabrik
+		if feld[z] == BATTERIE:
+			_zeichne_batterieplatte(z, batterie_teil.get(z, KEINE), paar.get(z, KEINE), 1.0)
 	for z: Vector2i in reihenfolge:
 		if feld[z] == BATTERIE_TEIL:
 			continue   # gezeichnet wird am Hauptfeld
@@ -2117,6 +2120,7 @@ func _draw() -> void:
 				if not Werte.grafik_hd:   # HD-2D: durchsichtiger Mauerblock (hd_ansicht._bauvorschau)
 					_zeichne_wall(vorschau_zelle, 0.6)
 			elif vorschau_typ == BATTERIE:
+				_zeichne_batterieplatte(vorschau_zelle, vorschau_teil, vorschau_partner, 0.6)
 				_zeichne_batterie(vorschau_zelle, 0.6)
 				if vorschau_partner != KEINE:
 					_zeichne_fabrik(vorschau_partner, 0.6)
@@ -3166,6 +3170,39 @@ func batterie_muendung(z: Vector2i) -> Vector2:
 	return Vector2(z) * Werte.ZELLE + Vector2(32.0 + ruck + s * (-48.0 + 2.0 * m.x + 1.0), -32.0 + 2.0 * m.y + 1.0)
 
 
+## Gemeinsame Bodenplatte der Batterieanlage: Geschütz (ein oder zwei Felder) und Pilotenfabrik stehen auf einem Stück,
+## an der Fuge zur Fabrik liegen zwei Versorgungskabel.
+func _zeichne_batterieplatte(z: Vector2i, teil: Vector2i, fabrik: Vector2i, alpha: float) -> void:
+	var zg := float(Werte.ZELLE)
+	var felder: Array[Vector2i] = [z]
+	for f: Vector2i in [teil, fabrik]:
+		if f != KEINE:
+			felder.append(f)
+	# von außen nach innen: Rand, Fläche, helle Kante; benachbarte Felder verschmelzen
+	for lage: Array in [[1.0, TECH_DUNKEL], [4.0, TECH_HELL], [6.0, TECH]]:
+		var rand: float = lage[0]
+		for i in felder.size():
+			for j in range(i, felder.size()):
+				var d: Vector2i = (felder[i] - felder[j]).abs()
+				if d.x + d.y <= 1:
+					var ecke := Vector2(mini(felder[i].x, felder[j].x), mini(felder[i].y, felder[j].y)) * zg
+					draw_rect(Rect2(ecke, (Vector2(d) + Vector2.ONE) * zg).grow(-rand), Color(lage[1], alpha))
+	for f: Vector2i in felder:   # Bolzen in den Feldecken
+		for e: Vector2 in [Vector2(9, 9), Vector2(52, 9), Vector2(9, 52), Vector2(52, 52)]:
+			draw_rect(Rect2(Vector2(f) * zg + e, Vector2(3, 3)), Color(TECH_HELL, alpha))
+	if fabrik == KEINE:
+		return
+	var weg := Vector2(z - fabrik)
+	var quer := Vector2(absf(weg.y), absf(weg.x))
+	var laengs := weg.abs()
+	var fuge := (Vector2(z + fabrik) * 0.5 + Vector2(0.5, 0.5)) * zg
+	for s: float in [-8.0, 8.0]:
+		var m := fuge + quer * s
+		draw_rect(Rect2(m - laengs * 13.0 - quer * 3.0, laengs * 26.0 + quer * 6.0), Color(TECH_DUNKEL, alpha))
+		draw_rect(Rect2(m - laengs * 13.0 - quer, laengs * 26.0 + quer * 2.0), Color(TECH_LICHT, alpha))
+		draw_rect(Rect2(m - laengs * 3.0 - quer * 4.0, laengs * 6.0 + quer * 8.0), Color(STEIN_DUNKEL, alpha))   # Kupplung
+
+
 ## Railgun-Batterie: Sockel, Geschütz aus dem Terrain-Conquester-Blatt und ein Zähler der Besatzung.
 func _zeichne_batterie(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
@@ -3259,7 +3296,7 @@ func _zeichne_fabrik(z: Vector2i, alpha: float) -> void:
 	_fabrik_beiwerk(z, alpha)
 
 
-## Stufenpunkte, fehlender Ausgang, Klammer zur Batterie und Baufortschritt (beide Grafiken)
+## Stufenpunkte, fehlender Ausgang und Baufortschritt (beide Grafiken)
 func _fabrik_beiwerk(z: Vector2i, alpha: float) -> void:
 	var a := Color(1, 1, 1, alpha)
 	# Ausbaustufe: ein Punkt je Stufe oben links
@@ -3274,11 +3311,6 @@ func _fabrik_beiwerk(z: Vector2i, alpha: float) -> void:
 		var ecke := Vector2(z) * Werte.ZELLE + Vector2(8, 46)
 		draw_line(ecke, ecke + Vector2(8, 8), WARNUNG * a, 2.0)
 		draw_line(ecke + Vector2(8, 0), ecke + Vector2(0, 8), WARNUNG * a, 2.0)
-	if paar.has(z):
-		# Pilotenfabrik: Klammer zur Batterie hin
-		var r: Vector2i = paar[z] - z
-		var mitte := (Vector2(z) + Vector2(0.5, 0.5)) * Werte.ZELLE
-		draw_rect(Rect2(mitte + Vector2(r) * Werte.ZELLE * 0.5 - Vector2(8, 8), Vector2(16, 16)), TECH_LICHT * a)
 
 
 ## Zone des Gegners: abgedunkelter Streifen links mit Grenzlinie. Das HQ selbst zeichnet sich als Zonenbau.

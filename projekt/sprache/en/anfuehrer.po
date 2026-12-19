@@ -33,9 +33,6 @@ msgstr "The game without special rules"
 msgid "Keine: der Allrounder"
 msgstr "None: the all-rounder"
 
-msgid "Die Figur Brakk gibt es einmal je Partie."
-msgstr "Hero Brakk is available once per match."
-
 msgid "Der Tüftler – lässt Türme die Arbeit machen und baut sie zu etwas Neuem um"
 msgstr "The Tinkerer: lets towers do the work and rebuilds them into something new"
 
@@ -186,14 +183,8 @@ msgstr "Interest: 2% up to 100, 5% up to 250, 8% up to 500, 12% up to 1000, abov
 msgid "Goldene Munition: +1 % eigener Schaden je 50 Gold beim Wellenstart."
 msgstr "Golden Ammo: +1% own damage per 50 gold at wave start."
 
-msgid "Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit – bei 1000 Gold sind das 30, bei 2000 schon 60. Viel Geld horten lohnt sich also nur, wenn nichts durchkommt."
-msgstr "Looting: every enemy that breaks through takes 3% of your budget: 30 at 1000 gold, already 60 at 2000. Hoarding only pays if nothing gets through."
-
-msgid "Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Schmiergeld, [E] Koffer-Wurf, [R] Reality Shift (einmal je Partie)."
-msgstr "Hero Paul (150): flicks gold coins, collects loose change. [Q] Bribe, [E] Briefcase Toss, [R] Reality Shift (once per match)."
-
-msgid "Türme bis Stufe 4 (wie Irrtürmer) und Fabriken bis Stufe 4 mit Elite-Truppe (wie Sonde 7, ohne Namhafte)."
-msgstr "Towers up to Tier 4 (like Irrtürmer) and factories up to Tier 4 with elite troops (like Sonde 7, without named troops)."
+msgid "Figur Paul (150): schnipst Goldmünzen, sammelt Kleingeld. [Q] Tempo-Boost, [E] Geldregen, [R] Reality Shift (alle 5 Runden)."
+msgstr "Hero Paul (150): flicks gold coins, collects loose change. [Q] Speed Boost, [E] Money Rain, [R] Reality Shift (every 5 rounds)."
 
 msgid "Zählt nicht für Rangliste und Phantome."
 msgstr "Doesn't count for leaderboard or phantoms."
@@ -555,9 +546,6 @@ msgstr "1 to 4 contracts at once per build phase, each pays on its own and only 
 
 msgid "%s (Pflicht)"
 msgstr "%s (must-do)"
-
-msgid "%s (ab Runde %d, Lohn %d %% des Rundenbonus): %s"
-msgstr "%s (from Round %d, pay %d%% of the round bonus): %s"
 
 # ------------------------------------------------------------------ figur_kit.gd, figur_irrtuermer.gd, figur_sonde.gd, figur_paul.gd
 
@@ -1153,12 +1141,6 @@ msgstr "The spot is no longer free, Paul packs up again."
 
 msgid "Paul kommt dort nicht heran (kein freies Feld daneben)."
 msgstr "Paul can't reach that spot (no free tile next to it)."
-
-msgid "Laden ([8] oder Klick auf Pauls Bild, sobald die Figur steht): Kapselautomat, Agentur, Börse, Inkassobüro, Mautstelle – auf freien Feldern oder Erdwällen. Paul läuft hin und baut selbst. Sie steigen mit Pauls Titel."
-msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Machine, Agency, Exchange, Debt Collector, Toll Booth, on free tiles or walls. Paul walks there and builds them himself. They level up with Paul's title."
-
-msgid "Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s)."
-msgstr "Paul's buildings: after that [8] (or a click on his picture in the build bar) opens the bar of his buildings. Paul builds himself: he walks to the spot (free tile or wall) and builds there (%s s)."
 
 msgid "Prämie +%d %% für Gegner, die hier fallen · wer hier durchlief, plündert nichts"
 msgstr "Bounty +%d%% for enemies that fall here · whoever passed here loots nothing"
@@ -2096,8 +2078,8 @@ msgstr "Power Shot back in %d s."
 msgid "Lichtsäule wieder in %d s."
 msgstr "Light Pillar back in %d s."
 
-msgid "Klick = hinlaufen, auf einen Erdwall = hochklettern · [Q] Ladeschuss · [E] Lichtsäule · [R] Klonmaschine · [C] zu ihm springen"
-msgstr "Click = move there, on a wall = climb it · [Q] Power Shot · [E] Light Pillar · [R] Cloning Machine · [C] jump to him"
+msgid "Klick = hinlaufen, halten = führen, Erdwall = hochklettern · [Q] Ladeschuss · [E] Lichtsäule · [R] Klonmaschine · [C] zu ihm springen"
+msgstr "Click = move there, hold = lead him, wall = climb it · [Q] Power Shot · [E] Light Pillar · [R] Cloning Machine · [C] jump to him"
 
 msgid "Überladung: einen Turm anklicken."
 msgstr "Overload: click a tower."
@@ -2117,8 +2099,8 @@ msgstr "Giant Plop: For %d s one PliPlop hits a full 3 × 3 tiles."
 msgid "PliPlop fliegt los."
 msgstr "PliPlop takes off."
 
-msgid "Klick = hinlaufen · [Q] Turm überladen · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde) · [C] zu ihm springen"
-msgstr "Click = move there · [Q] Overload a tower · [E] Call PliPlop · [R] Big Plop (once per round) · [C] jump to him"
+msgid "Klick = hinlaufen, halten = führen · [Q] Turm überladen · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde) · [C] zu ihm springen"
+msgstr "Click = move there, hold = lead him · [Q] Overload a tower · [E] Call PliPlop · [R] Big Plop (once per round) · [C] jump to him"
 
 msgid "%s ist gefallen – zurück zur nächsten Runde."
 msgstr "%s has fallen – back next round."
@@ -2153,8 +2135,8 @@ msgid_plural "Umzug: %d Gegner zurückgesetzt – die Beute der Runde ist weg."
 msgstr[0] "Relocation: %d enemy moved back – this round's loot is gone."
 msgstr[1] "Relocation: %d enemies moved back – this round's loot is gone."
 
-msgid "Klick = hinlaufen · [Q] Tempo-Boost · [E] Geldregen · [R] halten = Reality Shift · [C] zu ihm springen · [8] Pauls Laden"
-msgstr "Click = move there · [Q] Speed Boost · [E] Money Rain · hold [R] = Reality Shift · [C] jump to him · [8] Paul's Shop"
+msgid "Klick = hinlaufen, halten = führen · [Q] Tempo-Boost · [E] Geldregen · [R] halten = Reality Shift · [C] zu ihm springen · [8] Pauls Laden"
+msgstr "Click = move there, hold = lead him · [Q] Speed Boost · [E] Money Rain · hold [R] = Reality Shift · [C] jump to him · [8] Paul's Shop"
 
 msgid "KOPF ×2"
 msgstr "HEADS ×2"
@@ -2165,8 +2147,8 @@ msgstr "Tails ×½"
 msgid "Orbit: Sie bleibt bis zum Rundenende in der Luft."
 msgstr "Orbit: She stays airborne until the round ends."
 
-msgid "Klick = hinlaufen · [Q] Schrotflinte · [E] Heilpuls · [R] Schweben (einmal je Runde) · [C] zu ihr springen"
-msgstr "Click = move there · [Q] Shotgun · [E] Heal Pulse · [R] Hover (once per round) · [C] jump to her"
+msgid "Klick = hinlaufen, halten = führen · [Q] Schrotflinte · [E] Heilpuls · [R] Schweben (einmal je Runde) · [C] zu ihr springen"
+msgstr "Click = move there, hold = lead her · [Q] Shotgun · [E] Heal Pulse · [R] Hover (once per round) · [C] jump to her"
 
 msgid "Dort kommt er nicht hin."
 msgstr "He can't get there."
@@ -2180,35 +2162,29 @@ msgstr "Not enough budget: Training costs %d."
 msgid "%s ist Stufe %d: In der Bauphase wartet eine neue Helden-Karte."
 msgstr "%s reached level %d: a new Hero Card awaits in the build phase."
 
-msgid "[8] stellt ihn zwischen den Wellen auf."
-msgstr "[8] places him between waves."
-
-msgid "[8] mit Anführerin Sonde 7."
-msgstr "[8] with leader Sonde 7."
-
-msgid "[8] mit Anführer Irrtürmer."
-msgstr "[8] with leader Irrtürmer."
-
 msgid "Aura"
 msgstr "Aura"
 
-msgid "Stufe %s: je eine von zwei Helden-Karten wählen, gilt für die Partie."
-msgstr "Levels %s: pick one of two Hero Cards each, for the whole game."
+msgid "Kämpft von selbst. Anklicken oder [C] zum Auswählen, dann Klick auf den Boden = hinlaufen."
+msgstr "Fights alone. Click or [C] to select, then click the ground = move there."
+
+msgid "Figur Brakk (einmal je Partie): Doppelblaster, [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine. Steigt bis Stufe 10 auf."
+msgstr "Brakk as a hero (once per game): Twin Blaster, [Q] Power Shot, [E] Light Pillar, [R] Cloning Machine. Levels up to 10."
+
+msgid "Linke Maustaste gedrückt halten = führen: Der Held folgt der Maus, bis du loslässt."
+msgstr "Hold the left mouse button = lead: the hero follows the mouse until you let go."
+
+msgid "Klick aufs Emblem unten am Rand öffnet das Heldenmenü mit „Ausbilden“ und den Helden-Karten."
+msgstr "Click the emblem at the bottom edge to open the hero menu with \"Train\" and the Hero Cards."
+
+msgid "Freie Karten sammeln sich: Du wählst sie in einer beliebigen Bauphase und kannst vorher weiter ausbilden."
+msgstr "Open cards stack up: pick them in any build phase, and keep training before you do."
 
 msgid "Jede Stufe: +%d %% Schaden, +%d %% Leben."
 msgstr "Each level: +%d %% damage, +%d %% health."
 
-msgid "Kämpft von selbst. Anklicken oder [C] wählt ihn: Klick auf den Boden = hinlaufen, auf einen Erdwall = hochklettern."
-msgstr "Fights alone. Click or [C] to select: click the ground = move there, a wall = climb it."
-
-msgid "[Q], [E] und [R] gehen auch ohne Auswahl. Zweimal [C]: Kamera zum Helden."
-msgstr "[Q], [E] and [R] work without selecting. [C] twice: camera to the hero."
-
 msgid "Helden-Karten"
 msgstr "Hero Cards"
-
-msgid "[8] mit Anführer Paul (ab Runde %d, %d Gold)."
-msgstr "[8] with leader Paul (from round %d, %d gold)."
 
 msgid "Zurück zur nächsten Runde"
 msgstr "Back next round"
@@ -2644,3 +2620,36 @@ msgstr "Golden Round"
 
 msgid "Einmal je Partie: Die Beute einer Runde zählt dreifach. Wann, entscheidest du in der Bauphase im Heldenmenü."
 msgstr "Once per game: one round's loot counts triple. You pick the round in the hero menu during the build phase."
+
+msgid "Kämpft von selbst. Anklicken oder [C], dann: Klick = hinlaufen, halten = führen."
+msgstr "Fights alone. Click or [C], then: click = move there, hold = lead."
+
+msgid "Klick auf einen Erdwall: Er klettert hinauf."
+msgstr "Click a wall: he climbs it."
+
+msgid "Emblem unten am Rand: „Ausbilden“ und Helden-Karten. Freie Karten sammeln sich."
+msgstr "Emblem at the bottom edge: \"Train\" and Hero Cards. Open cards stack up."
+
+msgid "Besiegte Gegner lassen Kleingeld liegen (halbe Prämie). Paul hebt es auf."
+msgstr "Defeated enemies drop loose change (half the bounty). Paul picks it up."
+
+msgid "Steht er, öffnet [8] seine Bauten. Er läuft hin und baut selbst (%s s)."
+msgstr "Once placed, [8] opens his buildings. He walks there and builds himself (%s s)."
+
+msgid "Fähigkeit anklicken"
+msgstr "Click an ability"
+
+msgid "eine von zwei"
+msgstr "one of two"
+
+msgid "Gefahr"
+msgstr "Danger"
+
+msgid "%s: ab Runde %d, Lohn %d %% des Rundenbonus"
+msgstr "%s: from round %d, pays %d %% of the round bonus"
+
+msgid "Plünderung: Jeder Gegner, der durchbricht, nimmt 3 % deines Budgets mit."
+msgstr "Looting: every enemy that breaks through takes 3% of your budget."
+
+msgid "Goldene Munition und jede Beförderung (+%d %%) stärken auch seine Münzen."
+msgstr "Golden Ammo and every promotion (+%d%%) also power up his coins."

@@ -1,8 +1,9 @@
 extends Control
 ## Heldenmenü im Normalmodus: Tafel über dem Emblem (nicht modal, das Spiel läuft weiter) mit Porträt, Stufe, EXP,
 ## „Ausbilden“, den fünf Plätzen und der Seite der Helden-Karten (5 Plätze × 2 Karten, endgültig für die Partie). Die
-## Karten sind immer einsehbar, damit man planen kann; nehmen geht ab ihrer Stufe und nur in der Bauphase. Wird eine neue
-## frei, öffnet sich die Seite in der nächsten Bauphase einmal von selbst. Bauteile: held_stil.gd. Maße in UI-Pixeln.
+## Karten sind immer einsehbar, damit man planen kann; nehmen geht ab ihrer Stufe und nur in der Bauphase. Freie Karten
+## sammeln sich und drängen nicht: Das Menü öffnet nie von selbst, „Ausbilden“ geht immer. Bauteile: held_stil.gd.
+## Maße in UI-Pixeln.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HeldStil := preload("res://scripts/ui/held_stil.gd")
@@ -23,7 +24,6 @@ var finale := false             # … davon das Meisterstück der höchsten Stuf
 var _knoepfe: Array = []        # [Rect2, Kennung, Callable] – beim Zeichnen gesammelt
 var _unter := ""
 var _stand: Array = []
-var _gezeigt := 0               # bei so vielen freien Plätzen hat sich die Kartenseite schon von selbst geöffnet
 var _sicher := ""               # angeklickte Karte: zeigt den Knopf „Nehmen“
 
 
@@ -38,10 +38,10 @@ func _held() -> Kommandant:
 	return spiel.held_steuerung.held() if spiel.held_steuerung != null else null
 
 
+## Klick aufs Emblem: Übersicht auf und zu, von der Kartenseite zurück zur Übersicht.
 func umschalten() -> void:
-	offen = not offen
-	wahl = offen and _wahl_geht()
-	_waehle_seite()
+	offen = wahl or not offen
+	wahl = false
 	_sicher = ""
 	Ton.spiele(spiel, "ui-klick", -4.0)
 
@@ -63,6 +63,7 @@ func _waehle_seite() -> void:
 func schliesse() -> bool:
 	var war := offen
 	offen = false
+	wahl = false
 	_sicher = ""
 	return war
 
@@ -94,29 +95,20 @@ func _kennung(p: Vector2) -> String:
 func aktualisiere(breite: float, hoehe: float, emblem: Control) -> void:
 	var k := _held()
 	if k == null or not emblem.visible:
-		offen = false
-	else:
-		var frei := HeldStufen.KARTEN_PLAETZE.filter(func(p: String) -> bool: return k.stufen.stufe >= HeldStufen.karte_ab(p)).size()
-		if frei < _gezeigt:
-			_gezeigt = frei   # neuer Held oder Stufe zurückgesetzt
-		elif frei > _gezeigt and _wahl_geht() and spiel._menue == null:
-			_gezeigt = frei
-			offen = true
-			wahl = true
-			_waehle_seite()
+		schliesse()
 	visible = offen
 	if not visible:
 		return
 	size = Vector2(WAHL_BREITE, KARTEN_AB + 5.0 * (KARTE.y + 2.0) + 5.0) if wahl else Vector2(BREITE, KOPF + 5.0 * ZEILE + 23.0 + (13.0 if spiel.sandbox else 0.0))
-	var x := emblem.position.x if k.stufen.held != "paul" else breite - size.x - 26.0   # links vom Zoomregler
+	var x := emblem.position.x if emblem.position.x < breite / 2.0 else breite - size.x - 26.0   # links vom Zoomregler
 	var bau: Control = hud._konsole   # das Menü endet immer über Emblem und Bauleiste samt Klappe
 	var unten := minf(emblem.position.y, hud._klapp.position.y if bau.visible else emblem.position.y) - 3.0
 	if unten - size.y < OBEN - 2.0:   # über dem Emblem zu wenig Platz (Paul, Handy): daneben, bis zur Bauleiste
 		x = emblem.position.x + emblem.size.x + 3.0 if emblem.position.x < breite / 2.0 else emblem.position.x - size.x - 3.0
 		unten = (hud._klapp.position.y if bau.visible else hoehe) - 3.0
 		position = Vector2(clampf(x, 3.0, breite - size.x - 3.0), maxf(2.0, minf(OBEN, unten - size.y)))
-		return
-	position = Vector2(x, unten - size.y)
+	else:
+		position = Vector2(x, unten - size.y)
 	var stand: Array = [k.stufen.stufe, roundi(k.stufen.exp * 2.0), ceili(k.leben), k.gefallen, k.stufen.meister.duplicate(), wahl, finale, _gold_stand(k), _unter, _sicher, size,
 		k.stufen.preis(), int(spiel.budget) >= k.stufen.preis(), spiel.phase]
 	if stand != _stand:
@@ -143,7 +135,7 @@ func _draw() -> void:
 	else:
 		_male_uebersicht(k, id)
 	var zu := Rect2(size.x - 23.0, 7.0, 14, 14)
-	var an := _knopf(zu, "zu", func() -> void: offen = false)
+	var an := _knopf(zu, "zu", schliesse)
 	Stil.schreibe_mittig(self, zu.get_center(), "×", Stil.GROSS, Color.WHITE if an else Color(Stil.TEXT, 0.7))   # sprache: fest
 
 
@@ -300,6 +292,10 @@ func _male_seitenknopf(k: Kommandant, x: float, text: String) -> void:
 	var an := _knopf(r, "seite", _andere_seite)
 	_male_knopf(r, an, Stil.GOLD if ruft else Stil.RAHMEN_HELL)
 	Stil.schreibe_mittig(self, r.get_center(), text, Stil.NORMAL, Stil.GOLD if ruft else Stil.TEXT)
+	var zurueck := tr("Übersicht")
+	var rz := Rect2(r.end.x + 5.0, r.position.y, Stil.breite(zurueck, Stil.NORMAL) + 16.0, r.size.y)
+	_male_knopf(rz, _knopf(rz, "zurueck", umschalten), Stil.RAHMEN_HELL)
+	Stil.schreibe_mittig(self, rz.get_center(), zurueck, Stil.NORMAL, Stil.TEXT)
 
 
 func _andere_seite() -> void:

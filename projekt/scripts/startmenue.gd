@@ -1019,7 +1019,7 @@ func _phantom_bild(ci: Control, bild: Rect2) -> void:
 		var mitte := bild.get_center().x
 		ci.draw_line(Vector2(x0, bild.end.y - 2.0), Vector2(lerpf(x0, mitte, 0.35), boden), Color(geist, 0.1), 1.0)
 	# zwei MG-Nester weiter hinten (halbe Größe), vorn die Fabrik (ganze Größe, 1 Bildpunkt = 1 UI-Pixel)
-	var nest := _bild(Werte.NEU + "tuerme/mg_nest.png")
+	var nest := _bild(Werte.NEU + "tuerme/mg_nest_offen.png")
 	var fabrik := _bild(Werte.NEU + "gebaeude/fabrik_grund.png")
 	var teile: Array = []   # [Textur, Ziel]
 	if nest != null:

@@ -114,7 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT and _links_start != Vector2.INF:
-		var frei: bool = spiel.werkzeug == Karte.FREI and spiel._zieh_von == Karte.KEINE and spiel.szenario_editor == null   # im Editor malt die linke Taste
+		var frei: bool = spiel.werkzeug == Karte.FREI and not spiel.held_steuerung.haelt_maus() and spiel._zieh_von == Karte.KEINE and spiel.szenario_editor == null   # im Editor malt die linke Taste
 		if frei and not _links_zieht and (event as InputEventMouseMotion).position.distance_to(_links_start) > 6.0:
 			_links_zieht = true
 		if _links_zieht:

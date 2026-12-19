@@ -13,7 +13,8 @@ Fahrplan, Glossar und Zuteilung der Dateien: `sprache/FAHRPLAN.md`, `sprache/GLO
   sie mit. `gemeinsam.po` hat die Wörter aus Glossar Abschnitt 4 und 5, die überall vorkommen (nicht doppelt anlegen).
 - **Rückfall-Falle:** Bei Deutsch ist keine Übersetzung im `TranslationServer` (sonst zeigt Godot trotzdem Englisch),
   bei Englisch alle und die Sprache steht auf genau "en". `paul_tafel.gd` erkennt Deutsch daran.
-- Gespeichert in `user://einstellungen.cfg`, `[sprache] wahl`; erster Start: Deutsch.
+- Gespeichert in `user://einstellungen.cfg`, `[sprache] wahl`; erster Start: Deutsch, auf itch.io Englisch
+  (`Sprache.erster_start()`; die Ladeseite `web/shell.html` erkennt itch am Hostnamen und zeigt dort auch ihre Texte englisch).
   `TD_SPRACHE=de|en` überschreibt für Testläufe (wie `TD_KARTE`).
 - **Sichtbar** ist die Wahl im Startmenü (Einstellungen → „Sprache“, schaltet Deutsch ↔ English, Menü baut sich neu
   auf) nur im Debug-Build (Start aus dem Editor) oder wenn `Werte.SPRACHWAHL_FREI` an ist. Solange sie unsichtbar ist,

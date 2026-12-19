@@ -3944,7 +3944,6 @@ func _turmbilder_abgleichen() -> void:
 
 ## MG-Stellung (Sonde 7) – Lauf mit Munitionsgurt auf jeder Stellung (2D und HD-2D).
 var _mg_bilder := {}   # Stellungs-Zelle -> Node2D
-const MG_BILD_MASSSTAB := 1.5   # 64er-Bild, etwa so groß wie der PliPlop
 
 func _mg_besetzt_zeigen() -> void:
 	for z: Vector2i in _mg_bilder:
@@ -3964,30 +3963,11 @@ func _mg_bilder_abgleichen() -> void:
 		return
 	for z: Vector2i in karte.ausbau:
 		if karte.ausbau[z] == Karte.STELLUNG and not _mg_bilder.has(z):
-			var k := Node2D.new()
+			var k := MgBild.new()
 			k.position = karte.mitte(z) + Vector2(0, 14)
-			var s := Sprite2D.new()
-			s.centered = false
-			if ResourceLoader.exists(Werte.NEU + "tuerme/mg_nest.png"):
-				# PixelLab-Bild des MG-Nests – steht vor der Truppe auf der Stellung
-				s.texture = load(Werte.NEU + "tuerme/mg_nest.png")
-				s.scale = Vector2(MG_BILD_MASSSTAB, MG_BILD_MASSSTAB)
-				s.offset = Vector2(-34, -60)
-			else:
-				s.texture = Platzhalter.mg_aufsatz()
-				s.scale = Vector2(2, 2)
-				s.offset = Vector2(-14, -16)
-			k.add_child(s)
-			# Punkt über dem Nest – besetzt (cyan) oder leer (dunkel), wie die Werkschutz-Punkte am Truppenturm
-			var p := Sprite2D.new()
-			p.name = "Besetzt"   # sprache: fest
-			p.centered = false
-			p.scale = Vector2(3, 3)
-			p.offset = Vector2(-3, -34)
-			p.texture = Platzhalter.punkte(0, 1)
-			k.add_child(p)
-			mg_stellung.richte_bild(k, z)   # Hitzebalken, Kopf der Besatzung, Mündungsfeuer, Dampf
 			figuren.add_child(k)
+			k.richte_ein(self, z)
+			mg_stellung.richte_bild(k, z)
 			_mg_bilder[z] = k
 
 

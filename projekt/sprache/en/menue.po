@@ -1469,15 +1469,6 @@ msgstr "Silent: disabled."
 msgid "Pfad"
 msgstr "Path"
 
-msgid "Jetzt: %s"
-msgstr "Now: %s"
-
-msgid "Nebenpfad %s %d/%d: %s"
-msgstr "Side Path %s %d/%d: %s"
-
-msgid "Nebenpfad %s %d"
-msgstr "Side Path %s %d"
-
 msgid "Grundbatterie"
 msgstr "Base Battery"
 
@@ -1486,15 +1477,6 @@ msgstr "Damage %s every %s s · Area %s · Range %s"
 
 msgid "%d Piloten, %d bemannen sie"
 msgstr "%d pilots, %d crew it"
-
-msgid "Pfad wählen"
-msgstr "Pick Path"
-
-msgid "Nebenpfad %s %d (%s): %s"
-msgstr "Side Path %s %d (%s): %s"
-
-msgid "Nebenpfad %s %d: %s"
-msgstr "Side Path %s %d: %s"
 
 msgid "Schild neu ziehen"
 msgstr "Redraw Shield"
@@ -1955,3 +1937,30 @@ msgstr "Undo last build [Z]"
 
 msgid "Runde %d: Elite – %s"
 msgstr "Round %d: Elite – %s"
+
+msgid "Wähle den Hauptpfad, er geht bis Stufe 3."
+msgstr "Choose the main path, it goes up to tier 3."
+
+msgid "Dazu ein Nebenpfad bis Stufe 2. Der dritte Pfad bleibt zu."
+msgstr "Plus a side path up to tier 2. The third path stays closed."
+
+msgid "Hauptpfad"
+msgstr "Main path"
+
+msgid "Nebenpfad"
+msgstr "Side path"
+
+msgid "als Nebenpfad"
+msgstr "as side path"
+
+msgid "voll ausgebaut"
+msgstr "fully upgraded"
+
+msgid "Gesperrt: Haupt- und Nebenpfad stehen fest."
+msgstr "Locked: main and side path are set."
+
+msgid "Stufe 3 gibt es nur im Hauptpfad."
+msgstr "Tier 3 is main path only."
+
+msgid "Grundform"
+msgstr "Base form"

@@ -32,6 +32,7 @@ func _zieh(l: Lexikon, p: Vector2, rel: Vector2) -> void:
 
 var lx: Lexikon
 var bild := 0
+var fertig := false
 
 
 func _initialize() -> void:
@@ -41,6 +42,8 @@ func _initialize() -> void:
 
 
 func _process(_dt: float) -> bool:
+	if fertig:
+		return false
 	bild += 1
 	if bild < 3:
 		return false
@@ -68,6 +71,47 @@ func _process(_dt: float) -> bool:
 	lx._modus = 0
 	lx._reiter = 0
 	pruefe(not lx._gitter_balken().has_area(), "Gegner-Seite ohne Rollbalken")
+	_falten()
+	return false
+
+
+## Lange Karten sind gefaltet, ein Klick öffnet einen anderen Abschnitt; die Symbolreihe zeigt die Zeile des gewählten Symbols.
+func _falten() -> void:
+	fertig = true
+	lx.visible = true
+	lx._modus = 0
+	lx._reiter = 4
+	lx._wahl[4] = 1   # Anführer Irrtürmer
+	await _neu()
+	var ab: Array = lx._daten[4][1]["abschnitte"]
+	var koepfe := lx._textknoepfe.filter(func(k: Array) -> bool: return k[1] == lx._auf)
+	pruefe(koepfe.size() == ab.size(), "Gefaltet: %d Überschriften für %d Abschnitte" % [koepfe.size(), ab.size()])
+	var ziel := -1
+	for i in ab.size():
+		if ab[i].size() > 4:
+			ziel = i
+	_klick(lx, lx._textfeld.position + (koepfe[ziel][0] as Rect2).get_center(), true)
+	await _neu()
+	pruefe(lx._auf.values() == [ziel], "Klick öffnet den Abschnitt (%s)" % [lx._auf])
+	var voll := 0.0   # ohne Fenster misst die Schrift anders, darum nur der Vergleich
+	for a: Array in ab:
+		voll += 16.0 + lx._male_abschnitt(lx._textfeld, a, 0.0, lx._textfeld.size.x - 2.0, false)
+	pruefe(lx._text_hoehe < voll * 0.6, "Gefaltet ist der Text viel kürzer (%d statt %d)" % [lx._text_hoehe, voll])
+	var symbole := lx._textknoepfe.filter(func(k: Array) -> bool: return k[1] == lx._bildwahl)
+	pruefe(symbole.size() == ab[ziel][3].size(), "Symbolreihe: %d Symbole" % symbole.size())
+	_klick(lx, lx._textfeld.position + (symbole[2][0] as Rect2).get_center(), true)
+	pruefe(lx._bildwahl.values() == [2], "Klick wählt das dritte Symbol (%s)" % [lx._bildwahl])
+	for d: Array in lx._daten:   # je Symbol genau eine Zeile, dahinter höchstens zwei Hinweise
+		for e: Dictionary in d:
+			for a: Array in e.get("abschnitte", []):
+				if a.size() > 4:
+					pruefe(a[3].size() <= a[2].size() and a[2].size() <= a[3].size() + 2, "%s: %d Zeilen zu %d Symbolen" % [e["name"], a[2].size(), a[3].size()])
 	print("TEST UEBERSICHTLEISTE %s (%d Prüfungen)" % ["OK" if fehler == 0 else "FEHLER", n])
 	quit(1 if fehler else 0)
-	return true
+
+
+func _neu() -> void:
+	lx.queue_redraw()
+	lx._textfeld.queue_redraw()
+	for i in 3:
+		await process_frame

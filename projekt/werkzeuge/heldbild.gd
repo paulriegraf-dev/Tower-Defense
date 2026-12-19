@@ -107,6 +107,7 @@ func _hud_bilder(k: Kommandant, st: HeldSteuerung) -> void:
 	var m: Control = s._hud.held_menue
 	k.stufen.setze(4)
 	k.stufe_anwenden()
+	m.zeige_karten()
 	await warte(0.4)
 	m._karte_klick(str(k.stufen.karten("q")[1]["id"]))
 	await warte(0.2)
@@ -131,7 +132,7 @@ func _hud_bilder(k: Kommandant, st: HeldSteuerung) -> void:
 	for p: String in HeldStufen.PLAETZE:
 		k.waehle_meister(p, str(k.stufen.karten(p)[0]["id"]))
 	var meister := str(k.stufen.karten("finale")[1 if k.stufen.held == "paul" else 0]["id"])
-	m._gezeigt = 0   # die Seite öffnet sich von selbst
+	m.zeige_karten()
 	await warte(0.3)
 	m._karte_klick(meister)
 	await warte(0.2)
@@ -207,7 +208,7 @@ func _los() -> void:
 	BrakkTutorial.erzwingen = false
 	OS.set_environment("TD_GRAFIK", "hd" if hd else "neu")
 	Sprache.setze(sprache)
-	(load("res://scripts/main.gd") as GDScript).set("naechster_start", "normal")
+	(load("res://scripts/main.gd") as GDScript).set("naechster_start", "sandbox" if OS.get_environment("TEIL") == "sandbox" else "normal")
 	OS.set_environment("TD_KARTE_NAME", "paulland")
 	Werte.setze_anfuehrer(held)
 	s = load("res://main.tscn").instantiate()
@@ -216,6 +217,9 @@ func _los() -> void:
 	while s.welle < 3:
 		s._naechste_bauphase()
 	s.budget = 5000
+	if s.sandbox:
+		s.sandbox_anfuehrer(held)   # die Sandbox beginnt immer mit Brakk
+		await warte(0.5)
 	var z: Vector2i = s.karte.basis + Vector2i(-5, 0)
 	while not s.karte.ist_begehbar(z):
 		z.x -= 1
@@ -240,6 +244,21 @@ func _los() -> void:
 	st.oeffne_menue()
 	if OS.get_environment("TEIL") == "meister":   # die Meisterstücke im Kampf
 		await _meister_bilder(k, z, pz)
+		print("HELDBILD fertig")
+		quit()
+		return
+	if OS.get_environment("TEIL") == "sandbox":   # Ausbilden und Karten nehmen mit echten Klicks
+		await _sandbox_klicks(k)
+		print("HELDBILD fertig")
+		quit()
+		return
+	if OS.get_environment("TEIL") == "uebersicht":   # [I]: Held und Anführer
+		await _uebersicht(k)
+		print("HELDBILD fertig")
+		quit()
+		return
+	if OS.get_environment("TEIL") == "fuehren":   # mit gehaltener Maus nach rechts und links geführt
+		await _fuehren_bilder(k, st)
 		print("HELDBILD fertig")
 		quit()
 		return
@@ -309,18 +328,96 @@ func _los() -> void:
 	await warte(0.5)
 	await foto("menue10")
 	st.oeffne_menue()
-	var lex: Variant = s._lexikon   # Übersicht [I]: der Held mit Stufenleiter und Meister-Karten
-	lex.visible = true   # setzt die Auswahl zurück, darum zuerst
+	await _uebersicht(k)
+	print("HELDBILD fertig")
+	quit()
+
+
+func _sandbox_klicks(k: Kommandant) -> void:
+	var m: Control = s._hud.held_menue
+	k.stufen.setze(1)
+	s.held_steuerung.oeffne_menue()
+	await warte(0.3)
+	for i in 9:
+		await _druecke(m, "aus")
+	print("Stufe nach 9-mal Ausbilden: ", k.stufen.stufe, ", Karten frei: ", k.stufen.karten_offen())
+	await _druecke(m, "wahl")
+	for p: String in HeldStufen.KARTEN_PLAETZE:
+		if p == "finale" and not m.finale:
+			await _druecke(m, "seite")
+		await _druecke(m, str(k.stufen.karten(p)[0]["id"]))
+		await _druecke(m, "nehmen")
+		print("Karte ", p, ": ", k.stufen.meister.get(p, "NICHT GENOMMEN"))
+	await foto("sandbox_fertig")
+
+
+## Klick auf einen Knopf des Heldenmenüs, wie ihn die Maus schickt; nur Gezeichnetes lässt sich treffen.
+func _druecke(m: Control, kennung: String) -> void:
+	for b: Array in m._knoepfe:
+		if b[1] == kennung:
+			for an: bool in [true, false]:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT
+				e.pressed = an
+				e.position = root.get_final_transform() * (m.get_global_transform_with_canvas() * (b[0] as Rect2).get_center())
+				e.global_position = e.position
+				Input.parse_input_event(e)
+			await warte(0.15)
+			return
+	print("KNOPF FEHLT: ", kennung)
+	await warte(0.05)
+
+
+func _fuehren_bilder(k: Kommandant, st: HeldSteuerung) -> void:
+	k.stufen.setze(10)
+	k.stufen.waehle("finale", str(k.stufen.karten("finale")[0]["id"]))
+	s.starte_welle(true)
+	await warte(0.5)
+	st._fuehrt = true
+	var m := k.position
+	s._hud._tipp.modulate.a = 0.0
+	s.zeige_ort(m + Vector2(-50, 140))
+	await warte(0.6)
+	for i in 3:
+		k.befehl_lauf(m + Vector2(-220 if i % 2 == 0 else 120, 30 * i))
+		for j in 3:
+			await warte(0.35)
+			await nah("fuehren%d%d" % [i, j], Vector2i(300, 200) if not hd else Vector2i(130, 90))
+
+
+## Übersicht [I]: der Held mit Steuerung, Stufenleiter und Helden-Karten, dann sein Anführer.
+func _seite(lex: Variant, name: String) -> void:
+	lex._scroll = 0.0
+	lex.queue_redraw()
+	lex._textfeld.queue_redraw()
+	await warte(0.3)
+	await foto(name)
+
+
+func _uebersicht(k: Kommandant) -> void:
+	Profil.loese_code("allesfrei")
+	var lex: Variant = s._lexikon
+	lex.visible = true   # baut neu auf und setzt die Auswahl zurück, darum zuerst
 	await warte(0.2)
 	lex._reiter = 1
 	for i in (lex._daten[1] as Array).size():
-		if str(lex._daten[1][i]["name"]).contains(tr(str(k.daten["name"]))):
+		if str(lex._daten[1][i].get("kennung", "")) == "held_" + k.stufen.held:
 			lex._wahl[1] = i
-	lex.queue_redraw()
-	await warte(0.4)
-	lex._scroll_nach(150.0)
-	lex._textfeld.queue_redraw()
-	await warte(0.3)
-	await foto("uebersicht")
-	print("HELDBILD fertig")
-	quit()
+	for i: int in [0, 2, 6]:
+		lex._knoten["held_" + k.stufen.held] = i
+		await _seite(lex, "uebersicht%d" % i)
+	for r: int in [4, {"brakk": 5, "irrtuermer": 6, "sonde7": 7, "paul": 9}[k.stufen.held]]:   # Anführer, Held im Brakk-Modus
+		lex._modus = 0 if r == 4 else 1
+		lex._reiter = r
+		for i in (lex._daten[r] as Array).size():
+			var a: Array = lex._daten[r][i].get("abschnitte", [])
+			if (r == 4 and i == ["brakk", "irrtuermer", "sonde7", "paul"].find(k.stufen.held)) or (r != 4 and a.any(func(x: Array) -> bool: return x.size() > 4)):
+				lex._wahl[r] = i
+				for x in a.size():
+					if a[x].size() > 4:
+						lex._auf["%s/0" % lex._kennung(lex._daten[r][i])] = x
+						lex._bildwahl["%s/%s" % [lex._kennung(lex._daten[r][i]), a[x][0]]] = 2
+						break
+				break
+		await _seite(lex, "uebersicht_r%d" % r)
+	lex.visible = false

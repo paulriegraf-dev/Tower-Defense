@@ -72,6 +72,7 @@ func _statisch() -> void:
 	_pruefe(str(fz.get("faehigkeit", "")) == "kaliber" and int(fz.get("stufe", 0)) == 3 and str(fz.get("wahl2", "")) == "feuerfolge:2",
 		"Speichern/Laden: %s %d, Neben %s" % [fz.get("faehigkeit", ""), int(fz.get("stufe", 0)), fz.get("wahl2", "")])
 	s.reisse_ab(z)
+	_menue(z)
 	# Phantom-Protokoll: Bau und Ausbau wie aufgezeichnet
 	var zellen := {}
 	Phantom._wende_an(zellen, {}, {"a": "bau", "typ": "batterie", "x": z.x, "y": z.y, "px": pz.x, "py": pz.y, "tx": z.x - 1, "ty": z.y})
@@ -90,6 +91,35 @@ func _statisch() -> void:
 	var b := {"typ": "pilot", "stufe": 2, "faehigkeit": "feuerfolge"}
 	Werte.batterie_umdeuten(b)
 	_pruefe(int(b["stufe"]) == 2 and str(b["faehigkeit"]) == "feuerfolge", "Neue Stände bleiben unangetastet")
+
+
+## Ausbaumenü: drei Pfadzeilen, eine Zeile kauft ihre nächste Stufe, gesperrte und fertige Zeilen kaufen nichts.
+func _menue(z: Vector2i) -> void:
+	_pruefe(bot.baue(z, "batterie", "rechts")["ok"], "Batterie für das Menü gebaut")
+	s.budget = 100000
+	var m: Fabrikmenue = s._fabrikmenue
+	m.oeffne(k.paar[z])
+	_pruefe(m._tipps.keys() == Werte.BATTERIE_PFADE.keys() and m._truppen_knoepfe.size() == 3, "Menü: drei Pfadzeilen")
+	m.taste(KEY_Q)
+	m._baue()
+	_pruefe(s.batterie_pfad(z) == "kaliber" and s.batterie_stufe(z) == 1, "Menü: [Q] wählt Kaliber als Hauptpfad")
+	m.taste(KEY_U)
+	m._baue()
+	_pruefe(s.batterie_stufe(z) == 2, "Menü: [U] baut den Hauptpfad aus")
+	for i in 3:   # der dritte Druck trifft die fertige Zeile
+		(m._tipps["feuerfolge"]["feld"] as Button).pressed.emit()
+		m._baue()
+	_pruefe(s.batterie_neben(z) == "feuerfolge" and s.batterie_neben_stufe(z) == 2, "Menü: Zeile Feuerfolge kauft den Nebenpfad bis Stufe 2")
+	var vorher: int = s.budget
+	(m._tipps["bodenpersonal"]["feld"] as Button).pressed.emit()
+	_pruefe(s.budget == vorher and s.batterie_im(z, "bodenpersonal") == 0, "Menü: gesperrter Pfad kauft nichts")
+	s.budget = 10
+	m._baue()
+	(m._tipps["kaliber"]["feld"] as Button).pressed.emit()
+	_pruefe(s.batterie_stufe(z) == 2 and s.budget == 10, "Menü: zu teuer kauft nichts")
+	m.schliesse()
+	s.budget = 100000
+	s.reisse_ab(z)
 
 
 func _welle_aufbauen() -> void:

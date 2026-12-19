@@ -149,6 +149,7 @@ func _alles() -> void:
 	_rollen()
 	_raeumen()
 	_neben()
+	_menue()
 	_raeumen()
 	_gesicht()
 
@@ -421,3 +422,34 @@ func _neben() -> void:
 	_laufen(0.06)
 	_pruefe(a.leben < 1.0e6 and b.leben < 1.0e6, "Karussell + Doppellauf: Reiter trifft zwei Ziele")
 	_pruefe(PliplopBild.aufsatz("kampfgestell", 2) != null, "Aufsatz des Nebenpfads")
+
+
+## Ausbaumenü: drei Pfadzeilen wie bei der Batterie.
+func _menue() -> void:
+	for name: String in Werte.PLIPLOP_TURM:
+		for haupt: bool in [true, false]:
+			for st: Array in Lexikon.pliplop_stufen(name, haupt):
+				_pruefe(st.size() == 2 and str(st[0]) != "" and str(st[1]) != "", "Stufe mit Name und Text: %s" % str(st[0]))
+	s.phase = s.Phase.BAU
+	s.budget = 10000
+	var z := _frei(Werte.ZONE_SPALTEN + 3, 3)
+	_pliplop(z, "", 1)
+	var m: Fabrikmenue = s._fabrikmenue
+	m.oeffne(z)
+	_pruefe(m._tipps.keys() == Werte.PLIPLOP_TURM.keys() and m._truppen_knoepfe.size() == 3, "Menü: drei Pfadzeilen")
+	m.taste(KEY_W)
+	m._baue()
+	_pruefe(tf.pp_pfad(z) == "karussell" and int(k.turm_stufe[z]) == 2, "Menü: [W] wählt Karussell als Hauptpfad")
+	m.taste(KEY_U)
+	m._baue()
+	_pruefe(int(k.turm_stufe[z]) == 3, "Menü: [U] baut den Hauptpfad aus")
+	for i in 3:   # der dritte Druck trifft die fertige Zeile
+		(m._tipps["breitwalze"]["feld"] as Button).pressed.emit()
+		m._baue()
+	_pruefe(tf.pp_neben_pfad(z) == "breitwalze" and tf.pp_neben_stufe(z) == 2, "Menü: Zeile Breitwalze kauft den Nebenpfad bis Stufe 2")
+	_pruefe(float(tf.pp_leben[z]) == tf.pp_leben_max(z) and tf.pp_leben_max(z) == 400.0, "Nebenpfad Breitwalze kommt mit vollem Leben (%.0f)" % float(tf.pp_leben[z]))
+	var vorher: int = s.budget
+	(m._tipps["kampfgestell"]["feld"] as Button).pressed.emit()
+	_pruefe(s.budget == vorher and tf.pp_neben_pfad(z) == "breitwalze", "Menü: gesperrter Pfad kauft nichts")
+	m.schliesse()
+	_raeumen()

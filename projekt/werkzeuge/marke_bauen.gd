@@ -223,6 +223,9 @@ func _shell(schriftzug: Image) -> void:
 		_daten(_bild(Marke.SIEGEL_LEER)), _daten(_bild(Marke.SIEGEL))]
 	bilder += "\t\t<img id=\"schriftzug\" alt=\"%s\" src=\"%s\">\n" % [Marke.spielname().xml_escape(true), _daten(schriftzug)]
 	var tipps := "const TIPPS = " + JSON.stringify(Tipps.alle()) + ";\n"
+	Sprache.setze("en")
+	tipps += "const TIPPS_EN = " + JSON.stringify(Tipps.alle().map(func(t: String) -> String: return Sprache.t(t))) + ";\n"
+	Sprache.setze("de")
 	text = _zwischen(text, "/*MARKE-CSS*/\n", "/*/MARKE-CSS*/", css)
 	text = _zwischen(text, "<!--MARKE-BILDER-->\n", "<!--/MARKE-BILDER-->", bilder)
 	text = _zwischen(text, "/*MARKE-TIPPS*/\n", "/*/MARKE-TIPPS*/", tipps)
