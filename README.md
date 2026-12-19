@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.13** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.13.1** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,11 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.13.1:**
+
+- Befehl 24 läuft im Browser deutlich flüssiger, vor allem bei großen Jagdwellen und Lagerexplosionen
+- Weniger Hänger beim ersten Abspielen von Klängen und beim Wechsel in die Schultersicht
 
 **Neu in Patch 1.13:**
 

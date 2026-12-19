@@ -76,6 +76,7 @@ func _explodieren(z: Vector2i) -> void:
 			kette.append(s)
 	_truppen_treffen(p, posten)
 	kette.append_array(posten)
+	karte.weg_sammeln(true)   # ein Lager sind viele Felder: den Weg einmal am Ende rechnen, nicht nach jedem Feld
 	for s: Vector2i in posten:
 		karte.fest.erase(s)
 		karte.entferne(s)
@@ -86,6 +87,7 @@ func _explodieren(z: Vector2i) -> void:
 	var name := _name(z)
 	o24.sabotage["explosionen"] = int(o24.sabotage["explosionen"]) + 1
 	o24.fabrik_faellt(z, Sprache.t("Lager gesprengt"), int(o24.w("praemie_fabrik")) + int(o24.w("praemie_sabotage")), int(o24.w("xp_sabotage")))
+	karte.weg_sammeln(false)
 	o24.verzoegere_welle(o24.wf("sabotage_verzug"))
 	o24.spiel._einblendung.banner(Sprache.t("NACHSCHUB GESTÖRT"), Sprache.t("%s gesprengt, die nächste Welle kommt später") % name, FARBE)
 	print("ORDER24 Lager %s gesprengt bei %.0f s: %d Stellungen" % [str(z), o24.zeit, posten.size()])

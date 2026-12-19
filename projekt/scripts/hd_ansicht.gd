@@ -387,9 +387,11 @@ func _process(delta: float) -> void:
 	if _wand_in <= 0.0:
 		_wand_in = 0.2
 		var sig := [karte.feld, karte.ausbau, karte.stuetze_von.size(), karte.panzer.size(), Werte.wand_stil].hash()   # Hash statt Text: ~20× billiger
-		if sig != _wand_sig:
+		if sig != _wand_sig and _bau.is_empty():
 			_wand_sig = sig
 			_baue_waende()
+	if not _bau.is_empty():
+		_waende_weiter()
 	_spiegle_figuren()
 	_bauten_bilder()
 	_klon_weiter()
@@ -624,7 +626,7 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		pixel *= 0.85   # Gegner etwas kleiner: in den engen Gängen stehen viele dicht beieinander
 	if ego != null and eltern is Einheit and eltern.has_meta("figur_max_px") and s == (eltern as Einheit)._sprite:
 		pixel = _hoechstens_px(eltern as Node2D, s, pixel * stauch.y, float(eltern.get_meta("figur_max_px"))) / stauch.y   # Boss-Präsenz 1c
-	if b.pixel_size != pixel:
+	if absf(b.pixel_size - pixel) > 0.000001:   # pixel_size ist einfach genau, `pixel` doppelt: mit != wäre es immer anders
 		b.pixel_size = pixel
 	var groesse: Vector2 = s.region_rect.size if s.region_enabled else s.texture.get_size()
 	var o := s.offset - (groesse / 2.0 if s.centered else Vector2.ZERO)
@@ -1403,7 +1405,88 @@ func einzel_mesh(z: Vector2i, art: String) -> ArrayMesh:
 
 
 func _baue_waende() -> void:
+	if OS.has_feature("web") and ego != null and _waende.mesh != null:
+		_bau = {"stil": Werte.wand_stil, "flaechen": {}, "mesh": ArrayMesh.new(), "i": 0, "offen": []}
+		for art in 3:
+			for z: Vector2i in [karte.feld, karte.gelaende, karte.boden][art]:
+				(_bau["offen"] as Array).append([art, z])
+		return
 	_waende.mesh = waende_mesh()
+
+
+## Browser, Ego-Sicht: das Netz entsteht über mehrere Bilder und ersetzt das alte erst, wenn es fertig ist – am Stück
+## hält der Neubau bei jeder fallenden Mauer das Bild 10 bis 16 ms an.
+var _bau := {}
+const BAU_USEC := 2500
+
+func _waende_weiter() -> void:
+	var ende := Time.get_ticks_usec() + BAU_USEC
+	var alt := _flaechen
+	_flaechen = _bau["flaechen"]
+	var offen: Array = _bau["offen"]
+	var i: int = _bau["i"]
+	while i < offen.size() and Time.get_ticks_usec() < ende:
+		_wand_feld(offen[i][0], offen[i][1], _bau["stil"])
+		i += 1
+	_bau["i"] = i
+	if i >= offen.size() and Time.get_ticks_usec() < ende:
+		if _flaechen.is_empty():
+			_waende.mesh = _bau["mesh"]
+			_bau = {}
+		else:
+			var name: String = _flaechen.keys()[0]   # je Bild eine Fläche
+			_flaeche_fertig(name, _bau["mesh"])
+			_flaechen.erase(name)
+	_flaechen = alt
+
+
+func _flaeche_fertig(name: String, mesh: ArrayMesh) -> void:
+	var st: SurfaceTool = _flaechen[name]
+	var vorher := mesh.get_surface_count()
+	st.generate_normals()
+	st.commit(mesh)
+	if mesh.get_surface_count() > vorher:   # eine leere Fläche ergibt keine Oberfläche
+		mesh.surface_set_material(vorher, _mats[name])
+
+
+## Ein Feld in die Flächen schreiben: art 0 = Bauten, 1 = Felsen, 2 = Gelände mit Wirkung.
+func _wand_feld(art: int, z: Vector2i, stil: String) -> void:
+	if art == 1:
+		# Felsen aus der Karten-Datei als unregelmäßige Steinklötze (Wasser liegt nur als Boden)
+		if karte.gelaende.get(z, "") == "fels":
+			_fels(z)
+		return
+	if art == 2:
+		# Gelände mit Wirkung – Anhöhe als flacher Hügel, Wald mit Bäumen, Ruine mit Mauerresten
+		match str(karte.boden.get(z, "")):
+			"anhoehe":
+				_huegel(z)
+			"wald":
+				_baeume(z)
+			"ruine":
+				_ruinenreste(z)
+		return
+	var typ: int = karte.feld.get(z, -1)
+	if typ == Karte.FABRIK:
+		_fabrik_block(z)
+		return
+	if typ != Karte.WALL:
+		return
+	var aus: int = karte.ausbau.get(z, Karte.FREI)
+	if aus == Karte.TOR:
+		_tor(z)
+		return
+	if _mg_flach(z) or karte.pp_flach(z):   # PliPlop steht auf dem Boden, kein Mauerblock darunter
+		return
+	var massiv := aus == Karte.STELLUNG or aus == Karte.TURM or karte.stuetze_von.has(z)
+	if stil == "energie" and not massiv:
+		_energiewand(z)
+	else:
+		_mauer(z, stil == "block")
+	if aus == Karte.STELLUNG:
+		_bruestung(z)
+	if karte.panzer.has(z) and not WandGrafik.da("panzer_front"):
+		_wallpanzer(z)   # mit Stil E trägt die Mauer selbst die Hex-Panzerung
 
 
 ## Das Netz aller Mauern, Sockel und des Geländes; mit `nur` nur die Felder darin (befehl24_einsturz.gd).
@@ -1412,54 +1495,13 @@ func waende_mesh(nur: Variant = null) -> ArrayMesh:
 		_wand_materialien()
 	_flaechen.clear()
 	var stil := Werte.wand_stil
-	for z: Vector2i in karte.feld:
-		if nur != null and not (nur as Dictionary).has(z):
-			continue
-		var typ: int = karte.feld[z]
-		if typ == Karte.FABRIK:
-			_fabrik_block(z)
-			continue
-		if typ != Karte.WALL:
-			continue
-		var aus: int = karte.ausbau.get(z, Karte.FREI)
-		if aus == Karte.TOR:
-			_tor(z)
-			continue
-		if _mg_flach(z) or karte.pp_flach(z):   # PliPlop steht auf dem Boden, kein Mauerblock darunter
-			continue
-		var massiv := aus == Karte.STELLUNG or aus == Karte.TURM or karte.stuetze_von.has(z)
-		if stil == "energie" and not massiv:
-			_energiewand(z)
-		else:
-			_mauer(z, stil == "block")
-		if aus == Karte.STELLUNG:
-			_bruestung(z)
-		if karte.panzer.has(z) and not WandGrafik.da("panzer_front"):
-			_wallpanzer(z)   # mit Stil E trägt die Mauer selbst die Hex-Panzerung
-	# Felsen aus der Karten-Datei als unregelmäßige Steinklötze (Wasser liegt nur als Boden)
-	for z: Vector2i in karte.gelaende:
-		if karte.gelaende[z] == "fels" and (nur == null or (nur as Dictionary).has(z)):
-			_fels(z)
-	# Gelände mit Wirkung – Anhöhe als flacher Hügel, Wald mit Bäumen, Ruine mit Mauerresten
-	for z: Vector2i in karte.boden:
-		if nur != null and not (nur as Dictionary).has(z):
-			continue
-		match str(karte.boden[z]):
-			"anhoehe":
-				_huegel(z)
-			"wald":
-				_baeume(z)
-			"ruine":
-				_ruinenreste(z)
+	for art in 3:
+		for z: Vector2i in [karte.feld, karte.gelaende, karte.boden][art]:
+			if nur == null or (nur as Dictionary).has(z):
+				_wand_feld(art, z, stil)
 	var mesh := ArrayMesh.new()
-	var i := 0
 	for name: String in _flaechen:
-		var st: SurfaceTool = _flaechen[name]
-		st.generate_normals()
-		st.commit(mesh)
-		if mesh.get_surface_count() > i:   # eine leere Fläche ergibt keine Oberfläche
-			mesh.surface_set_material(i, _mats[name])
-			i += 1
+		_flaeche_fertig(name, mesh)
 	_flaechen.clear()
 	return mesh
 

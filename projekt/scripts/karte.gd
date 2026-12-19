@@ -456,7 +456,8 @@ func besatzung_drin(z: Vector2i) -> int:
 
 
 ## Viele Felder auf einmal setzen (Vorschau der Formationen [H]): `weg_sammeln(true)`, alles bauen,
-## `weg_sammeln(false)` – dann wird der Weg einmal neu gerechnet statt nach jeder Mauer. Im Spiel selbst nicht benutzt.
+## `weg_sammeln(false)` – dann wird der Weg einmal neu gerechnet statt nach jeder Mauer.
+## Im Spiel nur bei der Lagerexplosion (befehl24_sabotage.gd).
 var _weg_gesammelt := false
 
 func weg_sammeln(an: bool) -> void:

@@ -2103,6 +2103,8 @@ func _fabriken_tick(delta: float) -> void:
 				order24.neue_einheit(e)   # Befehl 24 – Truppen schwächer
 			einheiten.append(e)
 			(f["einheiten"] as Array).append(e)
+			if order24 != null and order24.eins_je_takt():
+				return
 
 
 ## Sprenger sichtbar machen: ihr Ziel blinkt während der Runde.

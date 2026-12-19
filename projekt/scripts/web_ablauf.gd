@@ -291,7 +291,7 @@ func _welle() -> float:
 	var o: Order24 = spiel.order24
 	o.werte["welle_groesse"] = 16
 	ego.nick = -0.05
-	o._jagdwelle()
+	o._jagdwelle(true)
 	print("ABLAUF Jäger frei: ", o.jagdplatz())
 	return 4.0
 

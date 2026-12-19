@@ -222,13 +222,21 @@ static func _tonhoehe(art: String) -> float:
 
 ## 16.12.: alle Klangdateien beim Spielstart laden (sonst lädt der erste Schuss, Sprung oder Spell seine Datei im Spiel).
 static func alle_laden() -> void:
+	for art: String in namen():
+		_strom(art)
+
+
+## Namen aller Klangdateien.
+static func namen() -> PackedStringArray:
+	var aus := PackedStringArray()
 	var d := DirAccess.open("res://assets/ton")
 	if d == null:
-		return
+		return aus
 	for datei in d.get_files():
 		var f := datei.trim_suffix(".import").trim_suffix(".remap")
-		if f.ends_with(".ogg") or f.ends_with(".wav"):
-			_strom(f.get_basename())
+		if (f.ends_with(".ogg") or f.ends_with(".wav")) and not aus.has(f.get_basename()):
+			aus.append(f.get_basename())
+	return aus
 
 
 static func _strom(art: String) -> AudioStream:

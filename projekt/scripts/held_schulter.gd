@@ -72,7 +72,6 @@ var _ab_bild := 0
 var _schleife := ""           # Zustands-Schleife (Schweben), solange schleife() jedes Bild kommt
 var _schleife_frist := 0.0
 var _weg := 0.0               # so lange ist die Figur ausgeblendet (Teleport)
-var _muendung := {}           # Streifen → Array[bool]: Bilder mit Mündungsblitz
 var _kopf_y := INF            # geglättete Kopfhöhe der Kamera (Helden mit "hoehe_weich")
 # Helden lebendig (Werte.HL_BEINE / HL_LUFT)
 var _beine: Sprite3D          # Unterkörper aus dem Laufstreifen, solange oben eine Aktion läuft
@@ -251,7 +250,7 @@ func steh_bild() -> Image:
 	if t == null:
 		return null
 	var z := t.get_height()
-	return t.get_image().get_region(Rect2i(0, 0, z, z))
+	return blatt(t).get_region(Rect2i(0, 0, z, z))
 
 
 ## Pixelgröße und Fußversatz der Figur (Silhouette und Blink-Kopien stehen gleich groß).
@@ -313,8 +312,58 @@ static func _pfad(held: String, name: String) -> String:
 	return str(b["ordner"]) + str(b["praefix"]) + name + ".png"
 
 
+## Streifen als Image, je Datei nur einmal geholt: im Browser liest get_image() von der Grafikkarte zurück und hält das
+## Bild an. VorwaermenHelden füllt den Speicher hinter dem Ladebild.
+static var _blaetter := {}
+
+static func blatt(t: Texture2D) -> Image:
+	var pfad := t.resource_path
+	if pfad == "":
+		return t.get_image()
+	if not _blaetter.has(pfad):
+		_blaetter[pfad] = t.get_image()
+	return _blaetter[pfad]
+
+
+## Unterste gefüllte Zeile über alle Bilder des Streifens (tiefster Fuß; Laufbilder ohne Bodenkontakt zählen nicht).
+static var _fusslinien := {}   # Pfad → int
+
+static func fusslinie(t: Texture2D) -> int:
+	if not _fusslinien.has(t.resource_path) or t.resource_path == "":
+		_fusslinien[t.resource_path] = blatt(t).get_used_rect().end.y
+	return _fusslinien[t.resource_path]
+
+
+## Welche Bilder des Streifens einen Mündungsblitz zeigen: deutlich mehr fast weiße Bildpunkte als Bild 0.
+static var _blitze := {}       # Pfad → Array[bool]
+
+static func muendungen(t: Texture2D) -> Array:
+	if t.resource_path != "" and _blitze.has(t.resource_path):
+		return _blitze[t.resource_path]
+	var z := t.get_height()
+	var img := blatt(t)
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img = img.duplicate()
+		img.convert(Image.FORMAT_RGBA8)
+	var punkte := img.get_data().to_int32_array()   # ABGR: negativ = Deckkraft über der Hälfte
+	var zahl: Array[int] = []
+	zahl.resize(maxi(1, t.get_width() / z))
+	var breite := t.get_width()
+	for i in punkte.size():
+		var p := punkte[i]
+		if p < 0 and (p & 255) + ((p >> 8) & 255) + ((p >> 16) & 255) > 650:
+			var b := (i % breite) / z
+			if b < zahl.size():
+				zahl[b] += 1
+	var m: Array = []
+	for c: int in zahl:
+		m.append(c > zahl[0] + 3)
+	_blitze[t.resource_path] = m
+	return m
+
+
 ## Alle Streifen eines Helden, die _aufbauen lädt (VorwaermenHelden lädt sie vorab).
-static func streifen_pfade(held: String) -> Array[String]:
+static func streifen_pfade(held: String, auch_fehlende: bool = false) -> Array[String]:
 	var aus: Array[String] = []
 	if not Werte.SCHULTER_BILDER.has(held):
 		return aus
@@ -324,7 +373,7 @@ static func streifen_pfade(held: String) -> Array[String]:
 			namen.append(a + r)
 	for n: String in namen:
 		var p := _pfad(held, n)
-		if ResourceLoader.exists(p):
+		if auch_fehlende or ResourceLoader.exists(p):
 			aus.append(p)
 	return aus
 
@@ -364,7 +413,7 @@ func _aufbauen() -> void:
 	var probe: Texture2D = _streifen.get("stehen_n", _streifen.get("laufen_n"))
 	if probe != null:
 		var z := probe.get_height()
-		var r := probe.get_image().get_region(Rect2i(0, 0, z, z)).get_used_rect()
+		var r := blatt(probe).get_region(Rect2i(0, 0, z, z)).get_used_rect()
 		_bild.pixel_size = _groesse / maxf(1.0, float(r.size.y))
 		_fuss_px = float(r.end.y) - z / 2.0
 		_bild.offset = Vector2(0, _fuss_px)
@@ -375,10 +424,7 @@ func _aufbauen() -> void:
 		for name: String in _streifen:   # Fußlinie je Streifen: Bilder, deren Füße tiefer oder höher stehen, rutschen nicht
 			var t: Texture2D = _streifen[name]
 			var z := t.get_height()
-			var img := t.get_image()
-			var unten := 0
-			for b in maxi(1, t.get_width() / z):   # tiefster Fuß aller Bilder (Laufbilder ohne Bodenkontakt zählen nicht)
-				unten = maxi(unten, img.get_region(Rect2i(b * z, 0, z, z)).get_used_rect().end.y)
+			var unten := fusslinie(t)
 			if unten > 0:
 				_fuss_je[name] = float(unten) - z / 2.0
 	ego.hd.add_child(_bild)
@@ -405,7 +451,13 @@ func _aufbauen() -> void:
 
 
 ## PNG laden – importiert (Editor, Export) oder roh von der Platte, falls Godot das Bild noch nicht importiert hat.
-func _lade(pfad: String) -> Texture2D:
+## `vorrat`: vorab geladene Streifen (VorwaermenHelden), null = Datei fehlt. Schon das Nachsehen, ob es die Dateien gibt,
+## kostet im Browser beim Wechsel der Perspektive rund 30 ms.
+static var vorrat := {}
+
+static func _lade(pfad: String) -> Texture2D:
+	if vorrat.has(pfad):
+		return vorrat[pfad]
 	if ResourceLoader.exists(pfad):
 		return load(pfad) as Texture2D
 	if not FileAccess.file_exists(pfad):
@@ -915,24 +967,5 @@ func _schleifen_bild(name: String, t: float) -> int:
 	return bild
 
 
-## Welche Bilder des Streifens einen Mündungsblitz zeigen: deutlich mehr fast weiße Bildpunkte als Bild 0.
 func _muendungs_bilder(name: String) -> Array:
-	if _muendung.has(name):
-		return _muendung[name]
-	var t: Texture2D = _streifen[name]
-	var z := t.get_height()
-	var img := t.get_image()
-	var zahl: Array[int] = []
-	for b in maxi(1, t.get_width() / z):
-		var c := 0
-		for y in z:
-			for x in range(b * z, b * z + z):
-				var p := img.get_pixel(x, y)
-				if p.a > 0.5 and p.r + p.g + p.b > 2.55:
-					c += 1
-		zahl.append(c)
-	var m: Array = []
-	for c: int in zahl:
-		m.append(c > zahl[0] + 3)
-	_muendung[name] = m
-	return m
+	return muendungen(_streifen[name])

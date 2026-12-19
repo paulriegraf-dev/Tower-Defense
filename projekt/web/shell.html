@@ -76,6 +76,20 @@ $GODOT_HEAD_INCLUDE
 		<div id="fehler"></div>
 	</div>
 </div>
+<script>
+// Godot fragt am Ende jedes Bilds den Scissor-Zustand ab. Der Browser wartet dafür auf die Grafikkarte (mehrere ms je
+// Bild). Hier merkt sich die Seite den Zustand selbst; die Antwort ist dieselbe.
+(function () {
+	if (!window.WebGL2RenderingContext) { return; }
+	const P = WebGL2RenderingContext.prototype, SCISSOR = 3089;
+	const an = P.enable, aus = P.disable, frage = P.getParameter, stand = new WeakMap();
+	P.enable = function (was) { if (was === SCISSOR) { stand.set(this, true); } an.call(this, was); };
+	P.disable = function (was) { if (was === SCISSOR) { stand.set(this, false); } aus.call(this, was); };
+	P.getParameter = function (was) {
+		return was === SCISSOR && stand.has(this) && !this.isContextLost() ? stand.get(this) : frage.call(this, was);
+	};
+}());
+</script>
 <script src="$GODOT_URL"></script>
 <script>
 const GODOT_CONFIG = $GODOT_CONFIG;

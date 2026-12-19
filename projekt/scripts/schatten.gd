@@ -44,10 +44,26 @@ func _draw() -> void:
 			_fleck((t as Node2D).position - oben + Vector2(0, -4), 24.0, FARBE)
 
 
+## Ein weißer Kreis als Bild: draw_circle legt je Kreis und Bild eigene Grafikpuffer an (im Browser bei 50 Truppen über
+## 100 Stück in jedem Bild), Bildflächen mit derselben Textur gehen in einem Zug hinaus.
+static var _kreis: ImageTexture
+
+static func kreis() -> ImageTexture:
+	if _kreis == null:
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				if Vector2(x - 31.5, y - 31.5).length() <= 32.0:
+					img.set_pixel(x, y, Color.WHITE)
+				else:
+					img.set_pixel(x, y, Color(1, 1, 1, 0))
+		_kreis = ImageTexture.create_from_image(img)
+	return _kreis
+
+
 ## flache Ellipse aus zwei Stufen (Kern dunkler), Breite 2·r, Höhe r
 func _fleck(p: Vector2, r: float, farbe: Color) -> void:
 	var m := p + VERSATZ
-	draw_set_transform(m, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r, farbe, true, -1.0, false)
-	draw_circle(Vector2.ZERO, r * 0.62, farbe, true, -1.0, false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for g: float in [r, r * 0.62]:
+		var halb := Vector2(g, g * 0.45)
+		draw_texture_rect(kreis(), Rect2(m - halb, halb * 2.0), false, farbe)

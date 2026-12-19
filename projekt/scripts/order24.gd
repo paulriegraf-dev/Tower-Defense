@@ -1444,6 +1444,11 @@ func produktion_sek() -> float:
 	return 0.01 if _schnellstart else maxf(0.5, wf("produktion_sek"))
 
 
+## Anfangsbesatzung im Browser: je Takt nur eine Truppe statt einer je Fabrik (elf auf einmal halten das Bild an).
+func eins_je_takt() -> bool:
+	return _schnellstart and OS.has_feature("web")
+
+
 func _schnellstart_pruefen() -> void:
 	for z: Vector2i in spiel.fabriken:
 		if truppen_limit(z) >= 0 and (spiel.fabriken[z]["einheiten"] as Array).size() < truppen_limit(z):
@@ -2374,7 +2379,7 @@ func _ablauf(k: Kommandant) -> void:
 	_bekannt_pflegen(k)
 	_trupps_lenken(k)
 	if zeit >= _naechste_welle:
-		_jagdwelle()
+		_jagdwelle(OS.has_feature("web"))
 		_naechste_welle = _wellentermin(_naechste_welle + _wellenraster())
 	_eskalation()
 	if phase() == "vorstoss" and not hq_eingenommen and zeit >= _vorstoss_wahl:
@@ -2512,7 +2517,9 @@ func _wellentermin(soll: float) -> float:
 
 ## Neue Jagdwelle aus den Fabriken im Schild: welle_groesse (minus zerstörte Fabriken draußen, dauerhaft). Ist ein
 ## Elitetrupp fällig, zieht er mit ihr los. Über jaeger_max wartet der Rest im Schild, höchstens eine Wellengröße.
-func _jagdwelle() -> void:
+## `verteilt` (Browser): die Truppen entstehen über mehrere Bilder, der Trupp bildet sich danach – 16 auf einmal
+## halten das Bild im Browser über 30 ms an.
+func _jagdwelle(verteilt: bool = false) -> void:
 	var quellen: Array[Vector2i] = []
 	for z: Vector2i in spiel.fabriken:
 		if not fabrik_hp.has(z) and str(spiel.fabriken[z]["typ"]) != "pilot":
@@ -2551,6 +2558,15 @@ func _jagdwelle() -> void:
 			if not liste.is_empty():
 				faehig = str(liste.pick_random())
 		neu.append(_neue_truppe(typ, z, stufe, faehig))
+		if verteilt and i % 2 == 1:
+			await get_tree().process_frame
+	if verteilt:
+		await get_tree().process_frame
+		neu = neu.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+		eliten = eliten.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+		personen = personen.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+		if not laeuft or neu.size() + eliten.size() == 0:
+			return
 	neu.append_array(eliten.filter(func(e: Variant) -> bool: return not personen.has(e)))   # Doppelgänger, Verstärkung
 	n = neu.size() + personen.size()
 	var anzahl := 0
