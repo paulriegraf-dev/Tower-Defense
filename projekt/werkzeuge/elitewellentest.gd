@@ -243,7 +243,7 @@ func _process(_delta: float) -> bool:
 				merk["t"] = sek
 				var grund := float(Werte.GEGNER["hund"]["leben"])
 				pruefe(b.boss and b.faehigkeit == "boss_hund", "D Boss erschienen: %s" % b.faehigkeit)
-				pruefe(float(b.daten["panzerung"]) == Werte.ELITE_BOSS_PANZER["hund"] and b.max_leben >= grund * Werte.ELITE_BOSS_LEBEN["hund"], "D Boss: Panzerung %.0f, Leben %.0f" % [b.daten["panzerung"], b.max_leben])
+				pruefe(float(b.daten["panzerung"]) == Werte.ELITE_BOSS_PANZER["hund"] and b.max_leben >= grund * Werte.ELITE_BOSS_LEBEN["hund"] * Werte.ELITE_BOSS_HELDEN_SONST, "D Boss: Panzerung %.0f, Leben %.0f" % [b.daten["panzerung"], b.max_leben])
 				pruefe(float(Werte.GEGNER["hund"].get("panzerung", 0.0)) == 0.0, "D gemeinsame Hunde-Werte unverändert")
 				pruefe(not spiel.raeumen(), "D Welle läuft, solange der Boss lebt")
 				b.position = k.mitte(Vector2i(Werte.ZONE_SPALTEN + 4, int(Werte.ZEILEN / 2)))

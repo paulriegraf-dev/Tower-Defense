@@ -201,7 +201,7 @@ func _pruefe_uebersicht() -> void:
 	for k: Dictionary in karten:
 		for ab: Array in k.get("abschnitte", []):
 			lang += str(ab[0]) + ": " + "\n".join(ab[2]) + "\n"
-	pruefe(karten.size() == 1 and str(karten[0]["name"]) == "Eliten" and lang.contains("Runde 6: Springer") and lang.contains("Doppelwall") and lang.contains("Runde 18: Bohrer"), "C ohne Elitewellen die Karte „Eliten“ mit den langen Texten der Eliterunden")
+	pruefe(karten.size() == 1 and str(karten[0]["name"]) == "Eliten" and lang.contains("Runde 6, 9, 15, 17, 19: Springer") and lang.contains("Doppelwall") and lang.contains("Runde 18, 19: Bohrer"), "C ohne Elitewellen die Karte „Eliten“ mit den langen Texten der Eliterunden")
 	lex.visible = false
 	spiel.herausforderung = "elitewellen"
 
@@ -306,7 +306,7 @@ func _teil_d() -> void:
 	var zeile := neu.get_slice("\n", neu.count("\n"))   # die Elite steht in der letzten Zeile
 	pruefe(zeile.begins_with("Elite: " + ("Springer" if de else "Leaper")) and zeile.length() < 80 and not neu.contains("Doppelwall") and not neu.contains("double wall"), "D1 Neu-Feld: Elite kurz (%d Zeichen)" % zeile.length())
 	var st: Dictionary = spiel._hud._akte_stand
-	pruefe(not st.is_empty() and (st["akte"] as Array).map(func(x: Dictionary) -> int: return int(x["start"])) == [6, 10, 14, 18], "D1 Rundenleiste mit den Eliterunden 6, 10, 14, 18")
+	pruefe(not st.is_empty() and (st["akte"] as Array).map(func(x: Dictionary) -> int: return int(x["start"])) == Array(Werte.ELITE_RUNDEN), "D1 Rundenleiste mit allen Eliterunden")
 	# D2 Bauphase vor R14 (Englisch bzw. Bildsprache)
 	_bauphase(14)
 	await _warte(260)

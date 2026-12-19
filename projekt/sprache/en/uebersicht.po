@@ -1047,9 +1047,6 @@ msgstr "With Effect (walkable)"
 msgid "Mit [E] der Figur rollt er über freie Felder an einen neuen Platz (den Gegnerweg meidet er) und schießt unterwegs nicht."
 msgstr "With the hero's [E] it rolls over free tiles to a new spot (avoiding the enemy path) and doesn't fire on the way."
 
-msgid "Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite."
-msgstr "With the Tier 2 card Recoil Jet +%s range."
-
 msgid "Myr-Drohnen legen ihn lahm. Nach %d s startet er mit halbem Leben neu."
 msgstr "Myr Drones disable it. After %d s it restarts at half health."
 
@@ -2399,3 +2396,15 @@ msgstr "One barrel per Technogunner inside, firing like a Technogunner. Empty, i
 
 msgid "Wird ein Checkpoint bedroht, rücken sie aus. Gefallene kommen nach."
 msgstr "When a checkpoint is threatened, they move out. The fallen are replaced."
+
+msgid "Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite, dafür geht er in keine Stellung."
+msgstr "With the Tier 2 card Recoil Jet +%s range, but it never enters a post."
+
+msgid "nie"
+msgstr "never"
+
+msgid "EXP je überlebter Runde. Eigene Kills geben bis %d %% dazu, mit Q, E und R doppelt."
+msgstr "EXP for each wave survived. Own kills add up to %d %%, twice as much with Q, E and R."
+
+msgid "Runde %s: %s"
+msgstr "Round %s: %s"

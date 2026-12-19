@@ -456,8 +456,8 @@ func appell_abtreten(einheiten: Array) -> void:
 
 # ------------------------------------------------------------------ Elitetrupp
 
-## Elitewelle: Benannte zuerst (bis NEMESIS_ELITE_MAX), auf NEMESIS_ELITE_GRUNDZAHL mit Namenlosen aufgefüllt (erst die
-## schon bekannten dieses Laufs, dann neue). Wer noch lebend im Feld steht (Feldbeförderte), stößt dazu. Gibt die
+## Elitetrupp aus NEMESIS_ELITE_GRUNDZAHL Personen, möglichst eine je Truppenart und immer mit einem Schildträger
+## (Technogunner). Je Art zuerst Benannte, dann schon bekannte Namenlose dieses Laufs, dann neue. Wer noch lebend im Feld steht (Feldbeförderte), stößt dazu. Gibt die
 ## Mitglieder zurück (neu erzeugte und beigetretene).
 func elitetrupp(quellen: Array[Vector2i]) -> Array:
 	elitewellen += 1
@@ -466,15 +466,20 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 	var dabei: Array = []
 	var namen := benannte().filter(func(p: Dictionary) -> bool: return bool((p["lauf"] as Dictionary).get("erlaubt", true)))   # Teil 6: aus der Liste gezogen oder neu
 	namen.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _vorrang(a) > _vorrang(b))
-	for p: Dictionary in namen:
-		if dabei.size() < Werte.NEMESIS_ELITE_MAX and not _im_einsatz_elite(p):
+	namen = namen.filter(func(p: Dictionary) -> bool: return not _im_einsatz_elite(p))
+	var bekannte := personen.filter(func(p: Dictionary) -> bool: return not benannt(p) and einheit_von(p) == null)
+	for art: String in ["technogunner", "scharfschuetze", "plasmawerfer"]:
+		var passend := (namen + (bekannte if art == "technogunner" else [])).filter(func(p: Dictionary) -> bool: return str(p["art"]) == art)
+		if not passend.is_empty():
+			dabei.append(passend[0])
+		elif art == "technogunner":
+			dabei.append(neue_person(art))
+	for p: Dictionary in namen + bekannte:
+		if dabei.size() < Werte.NEMESIS_ELITE_GRUNDZAHL and not dabei.has(p):
 			dabei.append(p)
-	for p: Dictionary in personen:
-		if dabei.size() < Werte.NEMESIS_ELITE_GRUNDZAHL and not benannt(p) and einheit_von(p) == null:
-			dabei.append(p)
-	while dabei.size() < Werte.NEMESIS_ELITE_GRUNDZAHL:
-		var z: Vector2i = quellen[dabei.size() % quellen.size()]
-		dabei.append(neue_person(str(spiel.fabriken[z]["typ"])))
+	for art: String in ["scharfschuetze", "plasmawerfer"]:
+		if dabei.size() < Werte.NEMESIS_ELITE_GRUNDZAHL and dabei.all(func(p: Dictionary) -> bool: return str(p["art"]) != art):
+			dabei.append(neue_person(art))
 	var aus: Array = []
 	var appell_dabei: Array[String] = []
 	for nr in dabei.size():
@@ -485,6 +490,8 @@ func elitetrupp(quellen: Array[Vector2i]) -> Array:
 			aus.append(lebt)
 			continue
 		var e := o24._neue_truppe(str(p["art"]), quellen[nr % quellen.size()], 4)
+		e.max_leben *= Werte.ELITE_WELLE_LEBEN
+		e.leben = e.max_leben
 		einkleiden(e, p)
 		aus.append(e)
 		var doppel := gewohnheiten.doppelgaenger(e, p, quellen[nr % quellen.size()]) if gewohnheiten != null else null
@@ -524,6 +531,8 @@ func _im_einsatz_elite(p: Dictionary) -> bool:
 	var nr := int(o24.jaeger.get(e.get_instance_id(), -1))
 	if nr < 0 or nr >= o24.trupps.size():
 		return false
+	if ((o24.trupps[nr] as Dictionary).get("eliten", []) as Array).has(e.get_instance_id()):
+		return true
 	for m: Variant in (o24.trupps[nr] as Dictionary)["mitglieder"]:
 		if is_instance_valid(m) and m != e and bool((m as Einheit).daten.get("elite", false)) and not person_von(m as Einheit).is_empty():
 			return true
@@ -1248,7 +1257,9 @@ func marschziel(e: Einheit) -> Vector2i:
 					var weg := (e.position - (br[0] as Vector2)).normalized()
 					return o24._erreichbar_nahe(o24._freies_feld_bei(e.position + weg * 3.0 * Werte.ZELLE, hier), hier)
 		"nachtragend":
-			if int((p["lauf"] as Dictionary)["begegnungen"]) > 0 or _begegnung.has(id):
+			# in einer Jagdwelle bleibt er bei seiner Rolle, bis nur noch wenige stehen
+			var allein := not o24.speerspitze.in_welle(e) or (o24.taktik.trupp_von(e)["mitglieder"] as Array).filter(func(x: Variant) -> bool: return Nemesis.lebt(x)).size() <= Werte.NEMESIS_TRUPP_MIN
+			if allein and (int((p["lauf"] as Dictionary)["begegnungen"]) > 0 or _begegnung.has(id)):
 				if o24.jaeger.has(id):
 					_aus_trupp(e)   # verlässt den Trupp
 				_schwaeche_gesehen(p, e, "läuft dir allein hinterher")
@@ -1275,6 +1286,8 @@ func marschziel(e: Einheit) -> Vector2i:
 	var gz := gewohnheiten.marschziel(e) if gewohnheiten != null else Karte.KEINE
 	if gz != Karte.KEINE:
 		return gz
+	if o24.speerspitze.in_welle(e):
+		return Karte.KEINE   # die Welle bestimmt den Weg
 	return lernen.marschziel(e) if lernen != null else Karte.KEINE   # Taktik, Fabrikwache, Formation
 
 
@@ -2067,6 +2080,8 @@ func _process(_delta: float) -> void:
 		if reihe.has(fokus):
 			reihe.erase(fokus)
 			reihe.append(fokus)   # das volle Schild zuletzt: es landet oben auf dem Stapel
+		if o24.auftakt.laeuft():
+			reihe.clear()   # im Auftakt schreibt die Szene die Namen selbst
 		for id: int in reihe:
 			var p: Dictionary = _person_von[id]
 			var e: Variant = instance_from_id(id)

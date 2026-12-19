@@ -26,6 +26,8 @@ var heilsperre_bis := 0            # Brakk-Mode, Zeitlupe mit Brandring – bis 
 var leben_faktor := 1.0
 
 var trupp: Array = []               # alle Mitglieder des eigenen Trupps (gemeinsame Liste)
+var form_tempo := 0.0              # in Aufstellung (formation.gd): gemeinsames Tempo des Trupps bis zum ersten Treffer, 0 = frei
+var form_quer := 0.0               # … Platz quer zur Laufrichtung (Pixel)
 var locker := false                 # lockere Formation – hält mehr Abstand zu anderen Gegnern
 
 var _ziel := 0                      # nächstes Ziel auf der Route: Checkpoint Nummer _ziel, danach die Basis
@@ -163,7 +165,9 @@ func tempo() -> float:
 	var t := _tempo_ungebremst()
 	if eingefroren > 0.0 or betaeubt > 0.0 or angehalten > 0.0:
 		return 0.0
-	if _im_gefecht > 0.0 and daten["fernkampf"]:
+	if form_tempo > 0.0:
+		pass   # in Aufstellung: alle gleich schnell, niemand eilt vor oder bleibt zurück
+	elif _im_gefecht > 0.0 and daten["fernkampf"]:
 		t *= Werte.FERNKAMPF_GEFECHT_TEMPO
 	elif rolle == "schild":
 		t *= _schild_gleichschritt()
@@ -209,7 +213,7 @@ func mache_boss(t: String, beute: int) -> void:
 	daten["praemie"] = beute
 	daten["panzerung"] = float(Werte.ELITE_BOSS_PANZER.get(t, 0.0))
 	daten["tempo"] = float(daten["tempo"]) * float(Werte.ELITE_BOSS_TEMPO.get(t, 1.0))
-	max_leben *= float(Werte.ELITE_BOSS_LEBEN.get(t, 10.0))
+	max_leben *= float(Werte.ELITE_BOSS_LEBEN.get(t, 10.0)) * (float(Werte.ELITE_BOSS_HELDEN.get(t, Werte.ELITE_BOSS_HELDEN_SONST)) if str(spiel.phantom_modus) == "" else 1.0)
 	leben = max_leben
 	scale = Vector2.ONE * Werte.ELITE_BOSS_GROESSE
 	elite_bild = BrakkElitebild.anziehen(_sprite)
@@ -761,6 +765,8 @@ func _einschuss_bonus(z: Vector2i) -> float:
 
 
 func _tempo_ungebremst() -> float:
+	if form_tempo > 0.0:
+		return form_tempo
 	# Tempo des Trupps = langsamstes Mitglied, den Fahnenträger nicht mitgezählt (er wartet auf seinen Trupp).
 	var t: float = INF if rolle == "fahne" else float(daten["tempo"])
 	var fahne_dabei := false
@@ -779,6 +785,13 @@ func _tempo_ungebremst() -> float:
 	if fahne_dabei or (rolle != "belagerung" and spiel.auf_fahnenspur(position)):
 		return t * Werte.FAHNE_BONUS
 	return t
+
+
+## Erster Kontakt: Die Aufstellung löst sich, ab jetzt läuft der Trupp wie jeder andere.
+func form_loesen() -> void:
+	for g: Variant in trupp:
+		if is_instance_valid(g):
+			(g as Gegner).form_tempo = 0.0
 
 
 ## H7b (1.12., Paul): nur im Brakk-Modus – liegt dieses Mitglied schon BRAKK_TRUPP_LEINE Felder vor dem langsamsten
@@ -1077,6 +1090,8 @@ func _physics_process(_takt: float) -> void:
 		return
 
 	# 4) Sonst weiterlaufen.
+	if form_quer != 0.0 and _index > 0:
+		_versatz = Vector2(naechstes - _weg[_index - 1]).normalized().orthogonal() * form_quer   # Platz in der Reihe
 	_laufe_zu(karte.mitte(naechstes) + _versatz, delta)
 	if _angekommen(karte.mitte(naechstes) + _versatz):
 		_index += 1
@@ -1523,9 +1538,10 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 			if menge <= 0.0:
 				_treffer = 0.08
 				return
+	if form_tempo > 0.0:
+		form_loesen()
 	var wirksam := minf(menge, maxf(leben, 0.0))
 	leben -= menge
-	spiel.held_aura.treffer(self, wirksam)   # Erfahrung des Helden
 	_treffer = 0.08
 	queue_redraw()
 	if v2_an:

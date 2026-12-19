@@ -431,7 +431,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	if brakk:
 		aus.append({"name": Sprache.t("Befehl 24"), "titel": Sprache.t("BEFEHL 24"),
 			"tasten": [[["F"], Sprache.t("sabotieren, Lichtterminal")], [["C"], Sprache.t("Sprengladung")], [["E"], Sprache.t("halten: Benannte ausschalten")]],
-			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.")})
+			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.") + "\n\n" + "\n".join(PackedStringArray(sabotage_zeilen()))})
 	if touch:
 		var texte: Dictionary = TEXT_TOUCH_PAUL if af == "paul" else TEXT_TOUCH
 		for k: Dictionary in aus:
@@ -479,6 +479,13 @@ static func pause_eintraege(p: Node, eintraege: Array) -> Array:
 	return eintraege
 
 
+## Ablauf einer Sabotage in Befehl 24 in drei Zeilen (Hilfe und Lexikon).
+static func sabotage_zeilen() -> Array:
+	return [Sprache.t("Sabotage: %d s an der Rückseite einer Fabrik bleiben, dann brennt ihr Zünder %d s.") % [int(Order24.STANDARD["sabotage_halten"]), int(Order24.STANDARD["sabotage_zuender"])],
+		Sprache.t("Ein Pilot läuft los und will ihn löschen. Stopp ihn."),
+		Sprache.t("Dann fliegt das Lager in die Luft, mit Stellungen und Turm.")]
+
+
 ## Übersicht [I] → Brakk-Modus → Brakk: Karte „Steuerung“ (nur Anzeige, aus denselben Kapiteln).
 static func lexikon_karte() -> Dictionary:
 	var touch := Touch.noetig()
@@ -491,5 +498,7 @@ static func lexikon_karte() -> Dictionary:
 			zeilen.append("[%s] %s" % ["][".join(PackedStringArray(z[0] as Array)), str(z[1])])
 		if not zeilen.is_empty():
 			abschnitte.append([k["name"], Stil.LEUCHT, zeilen])
+		if str(k["titel"]) == TranslationServer.translate("BEFEHL 24"):
+			abschnitte.append([TranslationServer.translate("Sabotage"), Stil.GOLD, sabotage_zeilen()])
 	return {"name": TranslationServer.translate("Steuerung"), "unter": TranslationServer.translate("alle Tasten"), "marke": TranslationServer.translate("Hilfe"),
 		"marke_farbe": Stil.LEUCHT, "bild": {"glyphe": "steuerung"}, "werte": [], "abschnitte": abschnitte}

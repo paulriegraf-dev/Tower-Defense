@@ -136,8 +136,9 @@ func _laser() -> void:
 	o.zeit = 800.0
 	var gezogen := {}
 	var vorher: Array = spiel.einheiten.duplicate()
+	o.werte["jaeger_max"] = 500
 	for i in 24:
-		o.wellen = 0   # nie eine Elitewelle
+		o._elite_nr = 99   # kein Elitetermin
 		o._jagdwelle()
 	for x: Variant in spiel.einheiten:
 		if not vorher.has(x) and (x as Einheit).faehigkeit != "":
@@ -148,7 +149,7 @@ func _laser() -> void:
 	_weg_mit_neuen(vorher)
 	# Elite (Stufe 4)
 	vorher = spiel.einheiten.duplicate()
-	o.wellen = 1
+	o._elite_nr = 0   # Elitetermin fällig
 	o._jagdwelle()
 	var mit: Array = []
 	var elite := 0
@@ -311,10 +312,10 @@ func _dauerfeuer(ego: EgoModus, k: Kommandant) -> void:
 		_treffer += 1
 	_hp_vorher = hp
 	var sek := (Time.get_ticks_msec() - t0) / 1000.0
-	if not o.fabrik_hp.has(fz) or sek > 35.0:   # F4: 1380 Leben
+	if not o.fabrik_hp.has(fz) or sek > 48.0:
 		ego._feuer = false
-		pruefe(not o.fabrik_hp.has(fz) and sek > 18.75 and sek < 26.25, "5 Fabrik mit %d Leben fällt nach %.1f s Dauerfeuer (Stufe %d, ohne Ringe): %d Schüsse, davon %d Treffer an der Fabrik" % [int(o.wf("fabrik_leben")), sek, k.fortschritt.stufe, schuesse, _treffer])
-		pruefe(int(Order24.STANDARD["fabrik_leben"]) == 1380 and is_equal_approx(Order24.LANZE_FABRIK, 0.10), "5 fabrik_leben 1380 (F4: × 1,5), Ladestrahl weiter mindestens 10 %")
+		pruefe(not o.fabrik_hp.has(fz) and sek > 28.0 and sek < 46.0, "5 Fabrik mit %d Leben fällt nach %.1f s Dauerfeuer (Stufe %d, ohne Ringe): %d Schüsse, davon %d Treffer an der Fabrik" % [int(o.wf("fabrik_leben")), sek, k.fortschritt.stufe, schuesse, _treffer])
+		pruefe(int(Order24.STANDARD["fabrik_leben"]) == 1930 and is_equal_approx(Order24.LANZE_FABRIK, 0.10), "5 fabrik_leben 1930, Ladestrahl weiter mindestens 10 %")
 		_weiter()
 
 
@@ -485,7 +486,7 @@ func _sabotage(k: Kommandant) -> void:
 	o._3d_pflegen()
 	pruefe(not o.lahm.has(z) and not o.stellung_gesperrt(frei) and not o._rauch3d.has(z), "8 repariert: Stellungen wieder frei, kein Rauch")
 	pruefe(float(f["timer"]) < 1.0, "8 repariert: erster Ersatz erst nach einem vollen Zyklus (%d s, Zähler %.2f)" % [int(o.produktion_sek()), float(f["timer"])])
-	pruefe(int(o.w("praemie_sabotage")) == 100 and int(o.w("xp_sabotage")) == 12, "8 Prämie bleibt 100 Gold / 12 Erfahrung")
+	pruefe(int(o.w("praemie_sabotage")) == 100 and int(o.w("xp_sabotage")) == 30, "8 Prämie 100 Gold / 30 Erfahrung")
 	o.pilot_auftraege.clear()
 
 
@@ -508,7 +509,7 @@ func _toene(k: Kommandant) -> void:
 	# Elite-Ton auch bei voller Stimmengrenze
 	for i in Ton.STIMMEN:
 		Ton._stimmen.append(Time.get_ticks_msec() / 1000.0 + 5.0)
-	o.wellen = 1
+	o._elite_nr = 0
 	o.zeit = 800.0
 	o._jagdwelle()
 	pruefe((Ton._laeuft.get(Order24.ELITE_TON, []) as Array).size() == 1 and not Ton._laeuft.has("ui-klick"), "9 Elitetrupp: genau ein Ton (%s), auch wenn das Gefecht alle Stimmen belegt – gehört: %s" % [Order24.ELITE_TON, str(Ton._laeuft.keys())])

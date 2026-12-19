@@ -234,7 +234,7 @@ static func budget(nr: int) -> int:
 ## (Trupps, die in der letzten Runde nur in jedem n-ten Durchgang kommen, zählen anteilig.)
 static func _wellen_preis(nr: int) -> int:
 	var summe := 0
-	for t: Dictionary in Werte.wellen_plan(nr)["trupps"]:   # letzte Runde = Gegenangriff
+	for t: Dictionary in Werte.wellen_plan(nr, true)["trupps"]:   # Grundtabelle: Budgets und alte Phantome bleiben vergleichbar; letzte Runde = Gegenangriff
 		# Trupps, die in der letzten Runde nur in jedem n-ten Durchgang kommen, zählen anteilig (ein Drittel je Durchgang)
 		summe += roundi(trupp_preis(t) / float(maxi(1, int(t.get("jeder", 1)))))
 	return summe

@@ -115,7 +115,7 @@ func _explodiere(ort: Vector2, radius: float, schaden: float, jetzt: int) -> voi
 	spiel.effekte.welle(ort, radius, GOLD[2], "staub", 0.4)
 	Ton.am_ort(spiel, "paul_muenzregen", ort, "hit-boom")
 	_anzeigen.append({"p": ort, "text": tr("JACKPOT"), "gut": true, "start": jetzt})
-	_quelle_setzen()
+	_quelle_setzen("karte")
 	spiel.flaechenschaden(ort, radius, schaden, GOLD[2])
 
 
@@ -152,12 +152,10 @@ func tempo_faktor() -> float:
 	return float(d["q"]["tempo"]) if boost_rest > 0.0 else 1.0
 
 
-## Goldene Munition und Titel (jede Beförderung +15 %).
+## Titel (jede Beförderung +15 %). Die Goldene Munition rechnet gegner.nimm_schaden für jeden Schaden ein, also nicht hier.
 func muenz_faktor() -> float:
 	var p: PaulModus = spiel.get("paul")
-	if p == null:
-		return 1.0
-	return p.gold_faktor * (1.0 + float(d["je_titel"]) * p.stufe)
+	return 1.0 if p == null else 1.0 + float(d["je_titel"]) * p.stufe
 
 
 func waffe_frei() -> bool:
@@ -248,6 +246,8 @@ func halten(t: String) -> float:
 func grund(t: String) -> String:
 	match t:
 		"q":
+			if not spiel.im_kampf():
+				return tr("Erst in der Welle.")
 			if q_rest > 0.0:
 				return tr("Tempo-Boost wieder in %d s.") % ceili(q_rest)
 		"e":
@@ -367,7 +367,7 @@ func _regen_weiter(w: Dictionary, delta: float) -> void:
 	w["takt"] = float(w["takt"]) + float(d["e"]["takt"])
 	HeldFx.zeige(spiel, "muenzen", w["pos"])
 	var mehr := perk("inflation")
-	_quelle_setzen()
+	_quelle_setzen("e")
 	spiel.schuss_herkunft = Vector2.INF   # von oben
 	for g: Gegner in spiel.gegner.duplicate():
 		if is_instance_valid(g) and not g._tot and not spiel._geschuetzt(g) and g.position.distance_to(w["pos"]) <= float(d["e"]["radius"]) * Werte.ZELLE:
@@ -381,7 +381,7 @@ func _koffer_landet() -> void:
 	var ziel: Vector2 = _koffer["nach"]
 	_koffer = {}
 	var radius := float(d["e"]["radius"]) * Werte.ZELLE
-	_quelle_setzen()
+	_quelle_setzen("e")
 	for g: Gegner in spiel.gegner.duplicate():
 		if is_instance_valid(g) and not g._tot and g.position.distance_to(ziel) <= radius:
 			g.nimm_schaden(float(perk("kofferwurf").get("schaden", 0.0)) * muenz_faktor())

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 signal ereignis(was: String)
 signal fertig
+signal zeile_beginnt(z: Array)
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 const HOLO := Color("6ee6ff")
@@ -16,35 +17,52 @@ const GRUND := Color(0.03, 0.10, 0.16, 0.9)
 const TIPP_TEMPO := 30.0          # Zeichen je Sekunde
 const PAUSE := 2.6                # Sekunden nach dem letzten Zeichen (dazu je Zeichen PAUSE_JE), dann die nächste Zeile
 const PAUSE_JE := 0.03            # Zeit zum Lesen – lange Zeilen bleiben länger stehen
-const SONDE := "res://assets/sprites/tutorial/sonde7.png"   # neues Porträt (auch Rückfall beim Schwarm-Bild)
-const BRAKK := "res://assets/neu/ui/bau_brakk.png"
-## Sprecher, Text, Ereignis (wenn die Zeile fertig getippt ist)
+const SONDE := "res://assets/neu/ui/portraet_sonde7.png"   # auch Rückfall beim Schwarm-Bild
+const BRAKK := "res://assets/neu/ui/portraet_brakk.png"
+## Sprecher, Text, Ereignis (wenn die Zeile fertig getippt ist), Kamera (befehl24_auftakt.gd)
 ## Brakk ist kein Verräter – er wird nur als einer behandelt. Sein Ruf gilt zuerst der Repaulblik.
 const ZEILEN := [
-	["SONDE 7 · FUNK", "Kommandant Brakk, hier Sonde 7. Der Rat hat eine Akte über Sie: offene Tore, verschonte Myriaden.", ""],
-	["BRAKK", "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen.", ""],
-	["SONDE 7 · FUNK", "Der Rat braucht einen Schuldigen. Befehl 24 bestätigt – Sie sind entlassen.", "anlegen"],
-	["BRAKK", "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!", "verrat"],
-	["SONDE 7 · FUNK", "Schild geschlossen. Feuer frei.", "schuss"],
-	["", "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät.", "los"],
+	["BRAKK", "Da steht ihr ja. Drei Mann zum Appell. Und wo sind meine Erdwälle, meine Türme?", "", "trio"],
+	["SONDE 7", "Kommandant Brakk. Bleiben Sie bitte dort stehen. Der Rat hat Ihre Verteidigung heute Nacht eingezogen.", "", "runde"],
+	["BRAKK", "Eingezogen? Die Myriaden stehen vor der Tür! Wer hat das entschieden – und warum?", "", "runde"],
+	["SONDE 7", "Dem Rat liegen Papiere vor: Tore, die nachts offen standen. Myriaden, die Sie ziehen ließen. Jede Seite trägt Ihre Unterschrift.", "akte", "runde"],
+	["BRAKK", "Zeig her … Das habe ich nie unterschrieben. Diese Papiere sind gefälscht!", "", "runde"],
+	["BRAKK", "Ich habe jede Mauer hier selbst hochgezogen. Warum sollte ich nachts ein Tor offen lassen?", "", "runde"],
+	["SONDE 7", "Das habe ich den Rat auch gefragt. Er will keine Prüfung. Die Front bricht, und er braucht jemanden, der schuld ist.", "", "runde"],
+	["BRAKK", "Und das bin ich. Ihr drei – ihr wart dabei. Sagt doch etwas!", "", "runde"],
+	["SONDE 7", "Sie haben ihren Befehl. Befehl 24 ist bestätigt. Kommandant Brakk … Sie sind entlassen.", "anlegen", "runde"],
+	["BRAKK", "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!", "verrat", "schild"],
+	["SONDE 7", "Schild geschlossen. Verteidigung absetzen – diesmal gegen den Verräter.", "einsturz", "einsturz"],
+	["SONDE 7", "Alle Einheiten: Feuer frei.", "schuss", "flucht"],
+	["", "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät.", "los", "flucht"],
 ]
 ## nach dem Classic-Sieg („Weiterspielen …?“) – Sonde 7 hintergeht Brakk, ein Schockimpuls nimmt ihm
 ## Erfahrung und Ringe.
 const ZEILEN_WEITER := [
-	["SONDE 7 · FUNK", "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk.", ""],
-	["BRAKK", "Es ist vorbei. Die Repaulblik ist sicher – dank dieser Verteidigung.", ""],
-	["SONDE 7 · FUNK", "Der Rat sieht das anders. Wer allein eine Armee schlägt, kann auch die Repaulblik schlagen.", ""],
-	["SONDE 7 · FUNK", "In Ihrer Akte steht jetzt „Verräter“. Wer es hineingeschrieben hat, spielt keine Rolle mehr.", ""],
-	["SONDE 7 · FUNK", "Befehl 24 bestätigt. Kommandant Brakk … Sie sind entlassen.", "anlegen"],
-	["BRAKK", "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!", "verrat"],
-	["SONDE 7 · FUNK", "Schockimpuls auf den Kommandanten. Ringe und Gefechtsdaten löschen.", "schock"],
-	["BRAKK", "Meine Ringe … alles weg. Den Rang könnt ihr mir nehmen – die Treue nicht.", ""],
-	["SONDE 7 · FUNK", "Schild geschlossen. Alle Einheiten: Feuer frei.", "schuss"],
-	["", "Überlebe. Die Ruine des Myriaden-HQ im Westen ist deine einzige Zuflucht.", "los"],
+	["SONDE 7", "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk. Der Rat zieht Ihre Verteidigung bereits ab.", "", "runde"],
+	["BRAKK", "Dann ist es wirklich vorbei. Die Repaulblik ist sicher – dank dieser Verteidigung.", "", "runde"],
+	["SONDE 7", "Der Rat sieht das anders. Wer allein eine Armee schlägt, kann auch die Repaulblik schlagen.", "", "runde"],
+	["BRAKK", "Ich habe für den Rat gekämpft, nicht gegen ihn!", "", "runde"],
+	["SONDE 7", "In Ihren Papieren steht seit heute etwas anderes: „Verräter“. Mit Siegel des Rats.", "akte", "runde"],
+	["BRAKK", "Seit heute? Wer hat das hineingeschrieben?", "", "runde"],
+	["SONDE 7", "Das spielt keine Rolle mehr. Befehl 24 ist bestätigt. Kommandant Brakk … Sie sind entlassen.", "anlegen", "runde"],
+	["BRAKK", "Damit werdet ihr nicht durchkommen! Mein Leben für die Repaulblik!", "verrat", "schild"],
+	["SONDE 7", "Schockimpuls auf den Kommandanten. Ringe und Gefechtsdaten löschen.", "schock", "schild"],
+	["BRAKK", "Meine Ringe … alles weg. Den Rang könnt ihr mir nehmen – die Treue nicht.", "", "schild"],
+	["SONDE 7", "Schild geschlossen. Verteidigung absetzen – diesmal gegen den Verräter.", "einsturz", "einsturz"],
+	["SONDE 7", "Alle Einheiten: Feuer frei.", "schuss", "flucht"],
+	["", "Überlebe. Die Ruine des Myriaden-HQ im Westen ist deine einzige Zuflucht.", "los", "flucht"],
 ]
 
 var zeilen: Array = ZEILEN          # auch für kurze Funksprüche (Order24.funk)
 var sperrt := true                # false: Funkspruch im Spiel – Steuerung frei, Fenster oben, kein Esc/Enter
+var wartet := false:              # die Szene läuft noch (Gang zum Appell): Fenster zu, Weiterblättern beendet das Warten
+	set(w):
+		wartet = w
+		if _box != null:
+			_box.visible = not w
+		if not w and _index < 0:
+			_naechste()
 var _index := -1
 var _zeichen := 0.0
 var _warte := 0.0
@@ -88,7 +106,7 @@ func _ready() -> void:
 	reihe.add_theme_constant_override("separation", 12)
 	_box.add_child(reihe)
 	_bild = TextureRect.new()
-	_bild.custom_minimum_size = Vector2(96, 96)   # Porträts ganzzahlig (Sonde 2×, Brakk 3×; vorher 88)
+	_bild.custom_minimum_size = Vector2(144, 144) if sperrt else Vector2(96, 96)   # 48er-Porträts ganzzahlig: im Gespräch groß
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -116,7 +134,10 @@ func _ready() -> void:
 	_hinweis.text = tr("[Enter] weiter · [Esc] überspringen") if sperrt else ""
 	_hinweis.visible = sperrt
 	rechts.add_child(_hinweis)
-	_naechste()
+	if sperrt:
+		_box.visible = false         # die Szene (Befehl24Auftakt) gibt den Anfang frei
+	else:
+		_naechste()
 
 
 ## Porträt des Myriaden-Schwarms – erstes Bild des Schwarmgeists (keine neue Grafik).
@@ -144,6 +165,7 @@ func _naechste() -> void:
 	_warte = 0.0
 	_gemeldet = false
 	var z: Array = zeilen[_index]
+	zeile_beginnt.emit(z)
 	var wer := str(z[0])
 	_name.text = tr(wer)   # Sprecher bleibt deutsch (Vergleiche unten), übersetzt nur die Anzeige
 	_name.visible = wer != ""
@@ -187,8 +209,8 @@ func _process(delta: float) -> void:
 ## Fenster unten in der Mitte, Breite nach dem Bildschirm (auch 844×390).
 func _lege_box() -> void:
 	var g := get_viewport().get_visible_rect().size
-	var breite := minf(g.x - 32.0, 680.0)
-	_text.custom_minimum_size.x = maxf(200.0, breite - 140.0)
+	var breite := minf(g.x - 32.0, 760.0 if sperrt else 680.0)
+	_text.custom_minimum_size.x = maxf(200.0, breite - _bild.custom_minimum_size.x - 44.0)
 	_box.size = Vector2(breite, 0)
 	_box.reset_size()
 	_box.position = Vector2((g.x - _box.size.x) / 2.0, g.y - _box.size.y - maxf(16.0, g.y * 0.06) if sperrt else g.y * 0.25)
@@ -206,6 +228,9 @@ func _male_rand() -> void:
 
 ## Weiterblättern: erst die Zeile fertig zeigen, dann die nächste.
 func weiter() -> void:
+	if wartet:
+		wartet = false
+		return
 	if _index < 0 or _index >= zeilen.size():
 		return
 	var voll := tr(str(zeilen[_index][1]))

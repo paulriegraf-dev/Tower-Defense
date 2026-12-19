@@ -21,6 +21,7 @@ var r_genutzt := false         # R einmal je Runde
 var _abkling := 0.0            # bis zum nächsten Schuss der Normalwaffe
 var _schuss_in := -1.0         # Normalschuss angelegt: fällt in so vielen Sekunden (Antizipation), -1 = keiner
 var _schuss_ziel: Gegner = null
+var teil := "n"                # welcher Teil zuletzt Schaden gemacht hat (_quelle_setzen)
 var quelle := ""               # Schadensquelle in der Schadensliste ("figur:<id>")
 
 
@@ -35,8 +36,9 @@ func _init(p_k: Kommandant, id: String) -> void:
 
 ## Jeder Simulationsschritt (auch in der Bauphase).
 func weiter(delta: float) -> void:
-	q_rest = maxf(0.0, q_rest - delta)
-	e_rest = maxf(0.0, e_rest - delta)
+	if spiel.im_kampf():   # Pausen laufen nur in der Welle; der Stand vom Rundenende gilt weiter
+		q_rest = maxf(0.0, q_rest - delta)
+		e_rest = maxf(0.0, e_rest - delta)
 	_abkling -= delta * takt_faktor()
 	_stoesse_weiter(delta)
 	if _schuss_in >= 0.0:
@@ -111,7 +113,9 @@ func _ziel(weite: float) -> Gegner:
 	return spiel.gegner_in_reichweite(k.position, weite, not k.luft and not k.oben, k.posten_zelle if k.oben else Karte.KEINE, "erste", false)
 
 
-func _quelle_setzen() -> void:
+## `was`: Teil des Helden, der gerade Schaden macht ("n", "q", "e", "r", "karte") – nur das Labor liest ihn.
+func _quelle_setzen(was := "n") -> void:
+	teil = was
 	spiel.schadensquelle = quelle
 	spiel.schuetze = null
 	spiel.schuss_herkunft = k.position
@@ -233,8 +237,6 @@ func faellt() -> void:
 
 
 func neue_runde() -> void:
-	q_rest = 0.0
-	e_rest = 0.0
 	r_genutzt = false
 
 

@@ -41,9 +41,6 @@ msgstr "+0.2 area, +30% damage, moves 25% faster"
 msgid "+0,5 Reichweite"
 msgstr "+0.5 range"
 
-msgid "+0,8 Reichweite (Lange Düse)"
-msgstr "+0.8 range (Long Jet)"
-
 msgid "+1 Reichweite"
 msgstr "+1 range"
 
@@ -172,9 +169,6 @@ msgstr "weak alone"
 
 msgid "alles, was Stellungen stört"
 msgstr "anything disrupting posts"
-
-msgid "Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“)."
-msgstr "On the ground every shot pushes it 0.4 tiles away from the target. In a post: +0.8 range and the post bonus (\"Long Jet\")."
 
 msgid "am Boden wirkungslos (Bollwerk)"
 msgstr "useless on the ground (Bulwark)"
@@ -815,8 +809,8 @@ msgstr "Radio"
 msgid "Funkturm"
 msgstr "Radio Tower"
 
-msgid "Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – einmal pro Runde."
-msgstr "If a troop falls nearby, it gets back up with half HP, once per round."
+msgid "Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – dreimal pro Runde."
+msgstr "If a troop falls nearby, it gets back up with half HP, three times per round."
 
 msgid "Fällt eine Truppe im Umkreis, steht sie sofort mit halbem Leben wieder auf (je Truppe alle 10 s). Lahmgelegte Türme im Umkreis laufen sofort wieder."
 msgstr "If a troop falls nearby, it gets back up instantly with half HP (per troop every 10 s). Disabled towers nearby restart instantly."
@@ -836,8 +830,8 @@ msgstr "Gatling Ring"
 msgid "gegen Belagerungsturm und Sphären"
 msgstr "against Siege Tower and Spheres"
 
-msgid "gegen Rauchwerfer"
-msgstr "vs Smoke Throwers"
+msgid "gegen Rauchwerfer, lange Gänge"
+msgstr "vs Smoke Throwers, long lanes"
 
 msgid "gegen Rudel"
 msgstr "vs packs"
@@ -1242,8 +1236,8 @@ msgstr "Carousel"
 msgid "Kaserne"
 msgstr "Barracks"
 
-msgid "kein Bonus für Truppen"
-msgstr "no bonus for troops"
+msgid "rettet keine gefallenen Truppen"
+msgstr "does not save fallen troops"
 
 msgid "kein Bremsen, nicht bei zugebautem Weg"
 msgstr "no slowing, not on a blocked path"
@@ -1623,8 +1617,8 @@ msgstr "Only from a post: hardly any damage, but everyone hit is strongly slowed
 msgid "Nur aus der Stellung: markiert das stärkste Ziel der ganzen Karte. Alle anderen machen daran mehr Schaden und treffen es auch aus dem Rauch."
 msgstr "Only from a post: marks the strongest target on the whole map. All others deal more damage to it and hit it even through smoke."
 
-msgid "nur einmal pro Runde"
-msgstr "only once per round"
+msgid "nur dreimal pro Runde"
+msgstr "only 3 times per round"
 
 msgid "Nur Erdwälle und Türme – keine Fabriken, Batterien, Generatoren oder Stellungen. Gespielt im Brakk-Modus."
 msgstr "Only walls and towers: no factories, batteries, generators or posts. Played in Brakk Mode."
@@ -2142,8 +2136,8 @@ msgstr "Strong cannon: damage 16 → 22, every 0.9 → 0.65 seconds, 3.5 → 4 t
 msgid "Start- und Zielpunkt brennen ({w} Feld Umkreis)."
 msgstr "Start and end point burn ({w} tile radius)."
 
-msgid "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 40 Schaden je Sekunde im Strahl, blockiert nicht."
-msgstr "Instead of beams a continuous beam to the next wall across the enemy path: 40 damage per second in the beam, does not block."
+msgid "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 200 Schaden je Sekunde im Strahl, blockiert nicht."
+msgstr "Instead of beams a continuous beam to the next wall across the enemy path: 200 damage per second in the beam, does not block."
 
 msgid "Steht der PliPlop am Haltepunkt (Hierher!), markiert er jede Sekunde alles in seiner Reichweite."
 msgstr "While PliPlop is at the hold point (Here!), it marks all in its range every second."
@@ -2265,8 +2259,8 @@ msgstr "Troops within 3 tiles of Sonde 7 fire 10% faster, Technogunners there ge
 msgid "Truppen im Umkreis von 2 Feldern bekommen einen Schild ({w} % ihres Lebens, 8 s)."
 msgstr "Troops within 2 tiles get a shield ({w}% of their HP, 8 s)."
 
-msgid "Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht)."
-msgstr "Troops in posts nearby see through smoke (Clear Sight)."
+msgid "Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht) und schießen 0,5 Felder weiter."
+msgstr "Troops in posts nearby see through smoke (Clear Sight) and shoot 0.5 tiles farther."
 
 msgid "Truppen: Leben"
 msgstr "Troop HP"
@@ -2286,11 +2280,11 @@ msgstr "kills nothing alone"
 msgid "Türme bis 2 Felder um den PliPlop tragen die Wirkung seines aktiven Rings auf ihre Treffer. Plasmawerfer feuern 10 % schneller."
 msgstr "Towers within 2 tiles of the PliPlop carry its active ring's effect onto their hits. Plasma Throwers fire 10% faster."
 
-msgid "Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +20 % Schaden bzw. Wirkung."
-msgstr "Towers nearby count one tier higher: Tier 1 gets the stats of Tier 2, from Tier 2 +20% damage or effect."
+msgid "Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +30 % Schaden bzw. Wirkung."
+msgstr "Towers nearby count one tier higher: Tier 1 gets the stats of Tier 2, from Tier 2 +30% damage or effect."
 
-msgid "Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 8 Sekunden wieder."
-msgstr "Towers nearby that Myr Drones have disabled restart after 8 seconds."
+msgid "Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 4 Sekunden wieder. Heilt und repariert 3,5 statt 2,5 Felder weit."
+msgstr "Towers nearby that Myr Drones have disabled restart after 4 seconds. Heals and repairs up to 3.5 instead of 2.5 tiles."
 
 msgid "Türme: Reichweite"
 msgstr "Tower Range"
@@ -2889,3 +2883,39 @@ msgstr "Two pilots, up to 8 tiles. With nothing broken, each boosts one tower: 2
 
 msgid "Nur Irrtürmer: Turm mit eigener Besatzung. Je Technogunner im Turm feuert ein Lauf, leer schweigt er. Wird ein Checkpoint im Umkreis von 4 Feldern bedroht, rücken sie aus. Drei Pfade: Sturmtrupp, Koloss, Werkstatt."
 msgstr "Irrtürmer only: a tower with its own crew. One barrel fires per Technogunner inside, empty it stays silent. If a checkpoint within 4 tiles is threatened, they move out. Three paths: Assault Squad, Colossus, Workshop."
+
+msgid "Mehr Tempo und Reichweite, jeder Schuss schiebt ihn zurück. Geht in keine Stellung."
+msgstr "Faster fire and more range, every shot pushes it back. Never enters a post."
+
+msgid "Gegner ins Feuer locken, weite Wege"
+msgstr "luring enemies into fire, long paths"
+
+msgid "rutscht aus Heil- und Funkreichweite, keine Deckung"
+msgstr "slides out of healing and radio range, no cover"
+
+msgid "Rückstoß-Ruck nach jedem Schuss"
+msgstr "recoil jolt after every shot"
+
+msgid "Mit der Rückstoßdüse gesperrt: Plasmagel braucht eine Stellung."
+msgstr "Locked with Recoil Jet: Plasma Gel needs a post."
+
+msgid "Mit der Rückstoßdüse gesperrt: Er steigt in keinen Turm."
+msgstr "Locked with Recoil Jet: it never boards a tower."
+
+msgid "Aufstellung: %s"
+msgstr "Formation: %s"
+
+msgid "%d Eliten in einer Runde. Nachlesen: [I]"
+msgstr "%d elites in one round. Details: [I]"
+
+msgid "Schildfront"
+msgstr "Shield Front"
+
+msgid "Keil"
+msgstr "Wedge"
+
+msgid "Doppelkolonne"
+msgstr "Double Column"
+
+msgid "Nebelwand vor dem Schwarm"
+msgstr "Wall of Fog Before the Swarm"

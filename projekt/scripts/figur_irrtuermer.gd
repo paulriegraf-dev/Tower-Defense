@@ -90,7 +90,7 @@ func _ueberladung_endet(z: Vector2i, spruenge: int) -> void:
 		HeldFx.zeige(spiel, "einschlag", karte.mitte(z), Color("ffb37a"), 0.0, 1.6)
 		Ton.am_ort(spiel, "irr_ueberladung", karte.mitte(z), "hit-boom")
 		if spiel.im_kampf():
-			_quelle_setzen()
+			_quelle_setzen("q")
 			spiel.flaechenschaden(karte.mitte(z), float(raus["radius"]) * Werte.ZELLE, float(raus["schaden"]), Color("ffb37a"))
 		return
 	if spruenge <= 0:
@@ -195,6 +195,8 @@ func braucht_ziel(t: String) -> Dictionary:
 func grund(t: String) -> String:
 	match t:
 		"q":
+			if not spiel.im_kampf():
+				return tr("Erst in der Welle.")
 			if q_rest > 0.0:
 				return tr("Überladung wieder in %d s.") % ceili(q_rest)
 		"e":
@@ -288,7 +290,8 @@ func schicke(alt: Vector2i, z: Vector2i) -> bool:
 	var flug := perk("schleuderplop")
 	if not spiel.turmfeuer.pp_rolle_los(alt, z, float(flug.get("flug", 0.0))):
 		return false
-	e_rest = float(d["e"]["abkling"])
+	if spiel.im_kampf():   # in der Bauphase stellt er frei um: dort liefe die Pause nicht ab
+		e_rest = float(d["e"]["abkling"])
 	if not k.gefallen and hat("huckepack"):
 		k.befehl_ende()
 		reitet = alt
@@ -304,7 +307,7 @@ func pp_gelandet(z: Vector2i) -> void:
 	HeldFx.zeige(spiel, "einschlag", karte.mitte(z), KERN, 0.0, 1.5)
 	Ton.am_ort(spiel, "irr_grosser_plop", karte.mitte(z), "hit-boom")
 	if spiel.im_kampf():
-		_quelle_setzen()
+		_quelle_setzen("e")
 		spiel.flaechenschaden(karte.mitte(z), float(p["radius"]) * Werte.ZELLE, float(p["schaden"]), KERN)
 
 

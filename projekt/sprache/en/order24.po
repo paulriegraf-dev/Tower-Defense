@@ -24,20 +24,14 @@ msgstr "You won't get away with this! My life for the Repaulblik!"
 msgid "Überlebe – und beweise, wer hier wirklich die Repaulblik verrät."
 msgstr "Survive, and prove who is really betraying the Repaulblik."
 
-msgid "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk."
-msgstr "The Myriaden HQ has fallen. Congratulations, Commander Brakk."
+msgid "Das HQ der Myriaden ist gefallen. Glückwunsch, Kommandant Brakk. Der Rat zieht Ihre Verteidigung bereits ab."
+msgstr "The Myriaden HQ has fallen. Congratulations, Commander Brakk. The Council is already withdrawing your defense."
 
-msgid "Es ist vorbei. Die Repaulblik ist sicher – dank dieser Verteidigung."
-msgstr "It's over. The Repaulblik is safe, thanks to this defense."
+msgid "Dann ist es wirklich vorbei. Die Repaulblik ist sicher – dank dieser Verteidigung."
+msgstr "Then it really is over. The Repaulblik is safe, thanks to this defense."
 
 msgid "Der Rat sieht das anders. Wer allein eine Armee schlägt, kann auch die Repaulblik schlagen."
 msgstr "The Council sees it differently. Whoever beats an army alone can beat the Repaulblik too."
-
-msgid "In Ihrer Akte steht jetzt „Verräter“. Wer es hineingeschrieben hat, spielt keine Rolle mehr."
-msgstr "Your file now says \"traitor\". Who wrote it there no longer matters."
-
-msgid "Befehl 24 bestätigt. Kommandant Brakk … Sie sind entlassen."
-msgstr "Order 24 confirmed. Commander Brakk … you are dismissed."
 
 msgid "Schockimpuls auf den Kommandanten. Ringe und Gefechtsdaten löschen."
 msgstr "Shock pulse on the commander. Wipe rings and combat data."
@@ -45,8 +39,8 @@ msgstr "Shock pulse on the commander. Wipe rings and combat data."
 msgid "Meine Ringe … alles weg. Den Rang könnt ihr mir nehmen – die Treue nicht."
 msgstr "My rings … all gone. You can take my rank, not my loyalty."
 
-msgid "Schild geschlossen. Alle Einheiten: Feuer frei."
-msgstr "Shield closed. All units: open fire."
+msgid "Alle Einheiten: Feuer frei."
+msgstr "All units: open fire."
 
 msgid "Überlebe. Die Ruine des Myriaden-HQ im Westen ist deine einzige Zuflucht."
 msgstr "Survive. The ruin of the Myriaden HQ in the west is your only refuge."
@@ -1257,8 +1251,8 @@ msgstr "Escape: run to the Myriaden HQ in the west. A Ring Terminal, Med Kit and
 msgid "Die Verteidigung steht – sabotiere Fabriken"
 msgstr "The defense stands. Sabotage factories"
 
-msgid "Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), Erdwälle mit [C] sprengen, Turmkerne zerschießen."
-msgstr "Sabotage: hold [F] at the back of a factory (red stripe on the ground), blast walls with [C], shoot tower cores."
+msgid "Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), dann den Piloten aufhalten, bis sie explodiert."
+msgstr "Sabotage: hold [F] at the back of a factory (red stripe on the ground), then stop the pilot until it explodes."
 
 msgid "BEFEHL 24 · STUFE 2"
 msgstr "ORDER 24 · LEVEL 2"
@@ -1269,8 +1263,8 @@ msgstr "\"Find him.\""
 msgid "Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“"
 msgstr "Sonde 7: \"Order 24, level 2. Find him.\""
 
-msgid "Ein Elitetrupp verlässt den Schild (%d)."
-msgstr "An Elite Squad leaves the shield (%d)."
+msgid "Elitetrupp mit Jagdtruppen verlässt den Schild (%d)."
+msgstr "Elite Squad with hunters leaves the shield (%d)."
 
 msgid "Jagdtrupps verlassen den Schild (%d in %d Trupps)."
 msgstr "Hunter squads leave the shield (%d in %d squads)."
@@ -1543,17 +1537,77 @@ msgid_plural "Du hast mich %d-mal vertrieben. Ich zähle mit."
 msgstr[0] "You drove me off once. It stays an exception."
 msgstr[1] "You have driven me off %d times. I am keeping count."
 
-msgid "Kommandant Brakk, hier Sonde 7. Der Rat hat eine Akte über Sie: offene Tore, verschonte Myriaden."
-msgstr "Commander Brakk, this is Sonde 7. The Council has a file on you: open gates, spared Myriaden."
-
-msgid "Gefälscht! Ich habe jede Mauer dieser Verteidigung selbst hochgezogen."
-msgstr "Forged! I raised every wall of this defense myself."
-
-msgid "Der Rat braucht einen Schuldigen. Befehl 24 bestätigt – Sie sind entlassen."
-msgstr "The Council needs someone to blame. Order 24 confirmed – you are dismissed."
-
-msgid "Schild geschlossen. Feuer frei."
-msgstr "Shield closed. Open fire."
+msgid "Schild geschlossen. Verteidigung absetzen – diesmal gegen den Verräter."
+msgstr "Shield closed. Drop the defense, this time against the traitor."
 
 msgid "Einsatzort: das Technoclan-HQ – die Ruine im Westen ist deine Zuflucht."
 msgstr "Drop zone: the Technoclan HQ – the ruins in the west are your refuge."
+
+msgid "Pilot hat den Zünder gelöscht: %s läuft wieder."
+msgstr "Pilot put out the fuse: %s is running again."
+
+msgid "Pilot abgefangen"
+msgstr "Pilot caught"
+
+msgid "PILOT ABGEFANGEN"
+msgstr "PILOT CAUGHT"
+
+msgid "%s ist nicht mehr zu retten"
+msgstr "%s is beyond saving"
+
+msgid "Lager gesprengt"
+msgstr "Camp blown up"
+
+msgid "NACHSCHUB GESTÖRT"
+msgstr "SUPPLY DISRUPTED"
+
+msgid "%s gesprengt, die nächste Welle kommt später"
+msgstr "%s blown up, the next wave comes later"
+
+msgid "%s: Explosion in %d s"
+msgstr "%s: explosion in %d s"
+
+msgid "Zünder läuft: Explosion in %d s"
+msgstr "Fuse lit: explosion in %d s"
+
+msgid "SONDE 7"
+msgstr "SONDE 7"
+
+msgid "Da steht ihr ja. Drei Mann zum Appell. Und wo sind meine Erdwälle, meine Türme?"
+msgstr "There you are. Three men on parade. And where are my walls, my towers?"
+
+msgid "Kommandant Brakk. Bleiben Sie bitte dort stehen. Der Rat hat Ihre Verteidigung heute Nacht eingezogen."
+msgstr "Commander Brakk. Please stay where you are. The Council withdrew your defense last night."
+
+msgid "Eingezogen? Die Myriaden stehen vor der Tür! Wer hat das entschieden – und warum?"
+msgstr "Withdrew it? The Myriaden are at the door! Who decided that, and why?"
+
+msgid "Dem Rat liegen Papiere vor: Tore, die nachts offen standen. Myriaden, die Sie ziehen ließen. Jede Seite trägt Ihre Unterschrift."
+msgstr "The Council has papers: gates left open at night. Myriaden you let walk away. Every page bears your signature."
+
+msgid "Zeig her … Das habe ich nie unterschrieben. Diese Papiere sind gefälscht!"
+msgstr "Let me see … I never signed this. These papers are forged!"
+
+msgid "Ich habe jede Mauer hier selbst hochgezogen. Warum sollte ich nachts ein Tor offen lassen?"
+msgstr "I raised every wall here myself. Why would I leave a gate open at night?"
+
+msgid "Das habe ich den Rat auch gefragt. Er will keine Prüfung. Die Front bricht, und er braucht jemanden, der schuld ist."
+msgstr "I asked the Council the same. They want no inquiry. The front is breaking, and they need someone to blame."
+
+msgid "Und das bin ich. Ihr drei – ihr wart dabei. Sagt doch etwas!"
+msgstr "And that is me. You three, you were there. Say something!"
+
+msgid "Sie haben ihren Befehl. Befehl 24 ist bestätigt. Kommandant Brakk … Sie sind entlassen."
+msgstr "They have their orders. Order 24 is confirmed. Commander Brakk … you are dismissed."
+
+msgid "Ich habe für den Rat gekämpft, nicht gegen ihn!"
+msgstr "I fought for the Council, not against it!"
+
+msgid "In Ihren Papieren steht seit heute etwas anderes: „Verräter“. Mit Siegel des Rats."
+msgstr "As of today your papers say something else: 'Traitor'. With the Council's seal."
+
+msgid "Seit heute? Wer hat das hineingeschrieben?"
+msgstr "As of today? Who wrote that in?"
+
+msgid "Das spielt keine Rolle mehr. Befehl 24 ist bestätigt. Kommandant Brakk … Sie sind entlassen."
+msgstr "That no longer matters. Order 24 is confirmed. Commander Brakk … you are dismissed."

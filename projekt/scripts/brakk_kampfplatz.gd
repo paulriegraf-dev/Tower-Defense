@@ -20,7 +20,7 @@ const KARTE_SPEICHER := ["feld", "fest", "leben", "ausbau", "turm_art", "werksch
 	"mg_stufe", "mg_wahl", "batterie_stufe_neu", "batterie_c", "batterie_schuss", "batterie_blick", "generator_paar", "magnet_richtung",
 	"panzer", "stuetzen", "stuetze_von", "turm_schaden", "fabrik_typ", "fabrik_stufe", "paar", "batterie_teil", "teil_von", "ausgefallen", "fortschritt"]
 ## … und Befehl 24 je Feld (Fabriken draußen, Sabotage, Turmkerne, gesprengte Wälle, die nachgebaut werden)
-const O24_SPEICHER := ["gesprengt", "kern", "kern_aus", "fabrik_hp", "rueckseite", "routen", "lahm", "_lager_namen", "_alarm_zuletzt"]
+const O24_SPEICHER := ["gesprengt", "kern", "kern_aus", "fabrik_hp", "rueckseite", "routen", "lahm", "lahm_zuender", "_lager_namen", "_alarm_zuletzt"]
 
 var o24: Order24
 var spiel: Node

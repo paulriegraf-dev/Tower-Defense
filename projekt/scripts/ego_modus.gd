@@ -954,6 +954,8 @@ func _process(delta: float) -> void:
 	if kit != null:
 		kit.weiter(echt, frei)   # Kit des Anführers
 	_kamera()
+	if spiel.order24 != null and spiel.order24.auftakt != null:
+		spiel.order24.auftakt.kamera(hd.kamera, echt)   # Befehl 24: die Szene vor der Flucht
 	if landung != null:
 		landung.kamera(hd.kamera)   # Einstieg: Kamera von außen, am Ende weich in die Perspektive
 	if schulter != null:
@@ -1123,6 +1125,8 @@ func _kamera() -> void:
 
 ## Brakks eigenes Bild (und sein Lebensbalken) wäre direkt vor der Kamera: ausblenden.
 func _brakk_verstecken() -> void:
+	if spiel.order24 != null and spiel.order24.auftakt != null and spiel.order24.auftakt.laeuft() and spiel.order24.auftakt.zeigt_brakk():
+		return   # Szene von außen: hier ist er zu sehen
 	for n: Node in brakk.find_children("*", "Sprite2D", true, false):
 		var id := n.get_instance_id()
 		var b: Node3D = hd._bilder.get(id)
@@ -1157,6 +1161,7 @@ func _strahl_bis(von: Vector3, r: Vector3, weite: float, ohne: Vector2i = Karte.
 		var flach := Vector2(r.x, r.z).length()
 		if wand != Vector2.INF and flach > 0.001:
 			weite = minf(weite, wand.distance_to(_zu2d(von)) / Werte.ZELLE / flach)
+		weite = minf(weite, spiel.order24.speerspitze.strahl(von, r, weite))   # Frontschild einer Elite: dort endet jeder Schuss
 	var t := 0.0
 	while t < weite:
 		var p := von + r * t
@@ -1289,6 +1294,9 @@ func _ziel_radius(g: Gegner, standard: float) -> float:
 func _treffer_weite(g: Gegner, von: Vector3, r: Vector3, bis: float, weite: float, radius: float) -> float:
 	if _ist_fabrik_ziel(g):
 		return _fabrik_weite((g as Order24.TechnoZiel).zelle, von, r, weite)
+	if g is Order24.TechnoZiel and (g as Order24.TechnoZiel).art == "schild":
+		var ts: float = spiel.order24.speerspitze.strahl(von, r, weite, (g as Order24.TechnoZiel).traeger)
+		return ts if ts <= bis + 0.02 else -1.0
 	var c := _ziel_mitte(g)
 	var t := (c - von).dot(r)
 	if t <= 0.0 or t >= bis or (von + r * t).distance_to(c) > _ziel_radius(g, radius):
@@ -2259,6 +2267,8 @@ func schulter_an() -> bool:
 func _hud_aus() -> bool:
 	if spiel.phase == 2:
 		return true   # Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber
+	if spiel.order24 != null and spiel.order24.auftakt != null and spiel.order24.auftakt.laeuft():
+		return true
 	if hilfe != null or (landung != null and landung.verdeckt()):
 		return true
 	if spiel._lexikon != null and spiel._lexikon.visible:

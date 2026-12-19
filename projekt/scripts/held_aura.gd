@@ -1,7 +1,7 @@
 class_name HeldAura
 extends Node2D
 ## Aura des Helden im Normalmodus (ab Stufe 5) und alles, was der Held zentral an anderen ändert: Schaden nach Stufe,
-## Erfahrung, Beute, Tempo und Schutz der Truppen, Reichweite der Türme. Werte: Werte.HELD_AURA, Werte.HELD_MEISTER.
+## Beute, Tempo und Schutz der Truppen, Reichweite der Türme. Werte: Werte.HELD_AURA, Werte.HELD_MEISTER.
 ## Ohne Held, im Brakk-Modus und solange er gefallen ist, liefern alle Abfragen neutrale Werte.
 ## Bild: Bodenring, Schimmer und je Nutznießer ein Funke aus EINER Textur (ein Zeichenaufruf je Held); der Knoten liegt
 ## im Baum vor `figuren`, also unter den Einheiten (HD-2D: flach auf dem Boden).
@@ -25,6 +25,8 @@ var _verteilt := false          # „Kettennetz“ teilt gerade auf
 var _tex: Texture2D
 var _zeichne_ab := 0
 var _zuletzt := Vector2.INF
+var bilanz_schutz := 0.0        # abgehaltener und geheilter Schaden, zusätzliche Beute: liest nur das Labor (held_bot.gd)
+var bilanz_gold := 0
 
 
 func einrichten(p_spiel: Node) -> void:
@@ -61,7 +63,7 @@ func _perk(id: String) -> Dictionary:
 	return k.stufen.karte(id) if k != null else {}
 
 
-# ------------------------------------------------------------ Schaden und Erfahrung (gegner.gd, nimm_schaden)
+# ------------------------------------------------------------ Schaden (gegner.gd, nimm_schaden)
 
 ## Faktor auf einen Treffer an `g`: Stufe des Helden auf seinen eigenen Schaden, Leuchtspur auf den der Truppen.
 func schaden_faktor(g: Gegner) -> float:
@@ -76,25 +78,21 @@ func schaden_faktor(g: Gegner) -> float:
 	return 1.0
 
 
+## Ein Gegner fällt: Kills des Helden geben ihm etwas EXP, Kills mit Q/E/R mehr (beim Irrtürmer auch die des Turms, den er überlädt).
+func kill() -> void:
+	var k := held()
+	if k == null:
+		return
+	if spiel.schadensquelle == k.kit.quelle:
+		k.stufen.kill(spiel.welle, k.kit.teil in ["q", "e", "r"])
+	elif str(spiel.schadensquelle).begins_with("turm:") and spiel.schadensobjekt != Karte.KEINE and turm_takt(spiel.schadensobjekt) > 1.0:
+		k.stufen.kill(spiel.welle, true)
+
+
 ## Panzerung, die der Schwarzmarkt an `g` wegnimmt.
 func panzer_weg(g: Gegner) -> float:
 	var p := _perk("schwarzmarkt")
 	return 0.0 if p.is_empty() or not wirkt(g.position) else minf(float(p["hoechst"]), float(spiel.budget) / float(p["je"]))
-
-
-## Treffer mit `wirksam` Schaden: Erfahrung nach dem Anteil am Leben des Gegners, beim Tod in seiner Reichweite dazu ein Sockel.
-func treffer(g: Gegner, wirksam: float) -> void:
-	var k := held()
-	if k == null or g.klon or g.max_leben <= 0.0 or k.stufen.stufe >= HeldStufen.hoechste():
-		return
-	var wert := float(g.daten.get("praemie", 0))
-	var menge := 0.0
-	if spiel.schadensquelle == k.kit.quelle:
-		menge += wert * float(Werte.HELD_STUFEN["anteil_schaden"]) * wirksam / g.max_leben
-	if g.leben <= 0.0 and k.position.distance_to(g.position) <= k.reichweite_jetzt() * Werte.ZELLE:
-		menge += wert * float(Werte.HELD_STUFEN["anteil_kill"])
-	if menge > 0.0:
-		k.stufen.gib(menge)
 
 
 ## „Goldene Runde“: so oft zählt die Beute gerade (1 = normal).
@@ -111,6 +109,7 @@ func beute(g: Gegner, praemie: int) -> int:
 	if not wirkt(g.position, "paul"):
 		return praemie
 	var aus := praemie + maxi(1, roundi(praemie * float(_art()["beute"])))
+	bilanz_gold += aus - praemie
 	return aus
 
 
@@ -119,6 +118,7 @@ func trinkgeld(g: Gegner) -> void:
 	if p.is_empty() or not (spiel.schuetze is Einheit) or not is_instance_valid(spiel.schuetze) or not str(spiel.schadensquelle).begins_with("fabrik:"):
 		return
 	if wirkt((spiel.schuetze as Einheit).position):
+		bilanz_gold += int(p["gold"]) * gold_mal()
 		spiel._praemie_gutschreiben(int(p["gold"]) * gold_mal(), g.position)
 
 
@@ -142,6 +142,7 @@ func schaden_an(e: Einheit, menge: float) -> float:
 		return menge
 	if _verteilt:
 		return menge
+	bilanz_schutz += menge * float(_art()["schutz"])
 	menge *= 1.0 - float(_art()["schutz"])
 	if k.stufen.hat("kettennetz"):
 		var netz: Array = []

@@ -904,7 +904,9 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "such_sek", tr("Suchen (s)"), 5, 0, 180, Order24.STANDARD)
 		_zahl(l, o, "welle_takt", tr("Neuer Trupp alle (s)"), 10, 10, 600, Order24.STANDARD)
 		_zahl(l, o, "welle_groesse", tr("Größe neuer Trupps"), 1, 1, 12, Order24.STANDARD)
-		_zahl(l, o, "elite_jede", tr("Elitetrupp jede n-te Welle"), 1, 0, 10, Order24.STANDARD)
+		_zahl(l, o, "elite_ab", tr("Elitetrupp ab (s)"), 10, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "elite_takt", tr("Elitetrupp alle (s, 0 = nie)"), 10, 0, 1800, Order24.STANDARD)
+		_zahl(l, o, "jaeger_max", tr("Jäger höchstens"), 1, 1, 80, Order24.STANDARD)
 		l.abschnitt(tr("Befehl 24 – Eskalation"))
 		_zahl(l, o, "welle_takt_min", tr("Wellentakt zuletzt (s)"), 5, 5, 600, Order24.STANDARD)
 		_zahl(l, o, "eskalation_sek", tr("Bis dahin (s)"), 30, 30, 3600, Order24.STANDARD)
@@ -971,6 +973,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "produktion_sek", tr("Ersatz alle (s)"), 1, 1, 60, Order24.STANDARD)
 		_zahl(l, o, "fabrik_leben", tr("Leben Fabrik"), 100, 100, 9000, Order24.STANDARD)
 		_zahl(l, o, "sabotage_halten", tr("Sabotage [F] (s)"), 1, 1, 15, Order24.STANDARD)
+		_zahl(l, o, "sabotage_zuender", tr("Explosion nach Sabotage (s)"), 5, 0, 120, Order24.STANDARD)
 		_zahl(l, o, "sabotage_schaden", tr("Schaden an Brakk beim Sabotieren (%)"), 10, 100, 400, Order24.STANDARD)
 		_zahl(l, o, "hq_aggro_radius", tr("Aggressiv ab Abstand zum HQ (Felder)"), 1, 0, 30, Order24.STANDARD)
 		_zahl(l, o, "hq_aggro_schaden", tr("Mehr Schaden am HQ (%)"), 10, 0, 300, Order24.STANDARD)
@@ -1026,7 +1029,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, r, "start_budget", tr("Startgeld"), 50, 0, 99990, {"start_budget": Werte.STANDARD_BUDGET})
 		for nr: int in pool:
 			var p: Dictionary = (w as Dictionary)[str(nr)]
-			l.zeile(tr("R%d Plan %s") % [nr, tr(str((Werte.WELLEN[clampi(int(p.get("plan", 1)), 1, Werte.STANDARD_RUNDEN)] as Dictionary)["name"])).left(16)], str(int(p.get("plan", 1))), func(d: int) -> void:
+			l.zeile(tr("R%d Plan %s") % [nr, tr(str(Werte._tabelle(clampi(int(p.get("plan", 1)), 1, Werte.STANDARD_RUNDEN), false)["name"])).left(16)], str(int(p.get("plan", 1))), func(d: int) -> void:
 				p["plan"] = clampi(int(p.get("plan", 1)) + d, 1, Werte.STANDARD_RUNDEN)
 				_geaendert())
 			if int(p.get("plan", 1)) < Werte.STANDARD_RUNDEN:

@@ -35,7 +35,7 @@ Startest du im Menü ein **normales Spiel**, fragt Sonde 7 (Funkfenster im Holog
 - **Sicht von oben** (Stellungen und Türme): Über das eigene Wallstück – alle Erdwälle, die über Kanten mit dem
   eigenen zusammenhängen – wird hinweggeschossen. Jeder fremde Erdwall versperrt die Sicht. Fabriken und
   Batterien stehen am Boden und verdecken nichts.
-- **Turmupgrades** (Turm anklicken, nur zwischen den Wellen): Stufe 2 (125) fest, Stufe 3 (300) eine von zwei Fähigkeiten. Geschütz: starke Kanone (22 Schaden, alle 0,65 s, 4 Felder) → Doppelschuss (zwei Ziele) oder Schwere Munition (55 Schaden, alle 1,1 s). Frost: bremst 2,4 s auf 55 % → Schockfrost (alle 6 s 0,5 s komplett eingefroren) oder Sprödes Eis (gebremste Gegner nehmen 15 % mehr Schaden). Funk: Umkreis 3,5, Stellungen 30 % schneller → Verstärker (40 % schneller) oder Peilsender (Stellungen im Umkreis sehen durch Rauch). Lanze: 80 Schaden → Durchschlag (durch Erdwälle, 8 Felder, alle 5 s) oder Doppelstrahl (zwei Strahlen kurz nacheinander). Heil: heilt 14 → Feldlazarett (eine gefallene Truppe im Umkreis steht pro Runde mit halbem Leben wieder auf) oder Instandsetzung (lahmgelegte Türme im Umkreis laufen nach 8 s wieder). Goldene Punkte am Turm zeigen die Stufe. Beim Abriss zählen die Stufen wie bei Fabriken zur Erstattung.
+- **Turmupgrades** (Turm anklicken, nur zwischen den Wellen): Stufe 2 (125) fest, Stufe 3 (300) eine von zwei Fähigkeiten. Geschütz: starke Kanone (22 Schaden, alle 0,65 s, 4 Felder) → Doppelschuss (zwei Ziele) oder Schwere Munition (55 Schaden, alle 1,1 s). Frost: bremst 2,4 s auf 55 % → Schockfrost (alle 6 s 0,5 s komplett eingefroren) oder Sprödes Eis (gebremste Gegner nehmen 15 % mehr Schaden). Funk: Umkreis 3,5, Stellungen 30 % schneller → Verstärker (40 % schneller) oder Peilsender (Stellungen im Umkreis sehen durch Rauch und schießen 0,5 Felder weiter, auch MG-Nester). Lanze: 80 Schaden → Durchschlag (durch Erdwälle, 8 Felder, alle 5 s) oder Doppelstrahl (zwei Strahlen kurz nacheinander). Heil: heilt 14 → Feldlazarett (drei gefallene Truppen im Umkreis stehen pro Runde mit halbem Leben wieder auf) oder Instandsetzung (heilt und repariert 3,5 Felder weit, lahmgelegte Türme laufen dort nach 4 s statt 15 s wieder; die Technoclan-Türme in Befehl 24 behalten 8 s und 2,5 Felder, Eintrag `befehl24` in `TURM_STUFE_3`). Prüfung und Schadensvergleich der Pfade: `werkzeuge/turmpfadtest.gd`. Goldene Punkte am Turm zeigen die Stufe. Beim Abriss zählen die Stufen wie bei Fabriken zur Erstattung.
 - **Kommandant Brakk** ([8], 500, einmal pro Partie, ab Welle 2): auf ein freies Feld stellen; er kämpft selbst, gesteuert wird mit Klicks. Steuerung, Stufen, Aura, Fähigkeiten und Meister-Karten aller Helden: `doku/helden-normal.md`. [R] Klonmaschine auf das freie Feld unter der Maus, sie steht bis Rundenende: Wer hindurchgeht, wird einmal geklont (aktuelles Leben) – eigene Truppen wie Gegner; Klone geben keine Prämie. **Abklingzeit (25.11.):** nach dem Einsatz die nächsten 2 Runden gesperrt, in der dritten wieder frei (`KLON_ABKLINGZEIT_RUNDEN`); der Rest steht in der Kachel [8], in Brakks Hinweisen und am Touch-Knopf und übersteht das Fortsetzen. Eigene Klone zählen zum Truppenlimit ihrer Fabrik. Im Brakk-Mode beides wie bisher (einmal pro Runde, Klone zählen nicht mit). Test: `werkzeuge/klontest.gd`. Auf einem verlorenen Checkpoint holt er ihn 4-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde an der Basis zurück.
 - **Gestaffelt:** Hat ein Trupp Schildträger, gehen sie 4 Sekunden vor dem Rest los und fangen vorne die Schüsse ab.
 - **Battlesphäre:** Solange sie schießt, läuft sie nur mit 35 % ihres Tempos weiter – sie rennt nicht mehr durch die Verteidigung.
@@ -113,29 +113,31 @@ Startest du im Menü ein **normales Spiel**, fragt Sonde 7 (Funkfenster im Holog
 - **Runde 20:** Niemand geht mehr in eine Stellung, alle greifen an. Das HQ hat 1500 Leben, zwischen zwei Durchgängen der Gegner liegen 6 Sekunden. Ausgefallene Gebäude laufen dort nach 25 Sekunden von selbst wieder an. Während des Gegenangriffs darfst du weiterbauen und ausbauen – alles außer neuen Erdwällen.
 
 ## Die 20 Wellen
-Jede Runde hat einen Plan mit Namen; die Vorschau zeigt ihn („Nebelwand: 3 Rauch · 6 Sphäre …“). Ein Plan legt fest, welche Trupps in welcher Reihenfolge kommen, was geworfen wird und wann. Alle Pläne stehen in `scripts/werte.gd` unter `WELLEN` (Vorlage: `wellen-entwurf-20.xlsx`).
+Jede Runde hat einen Plan mit Namen. Er legt fest, welche Trupps in welcher Reihenfolge kommen, wie sie aufgestellt sind, was geworfen wird und wann. Die Pläne stehen in `scripts/werte.gd`: `WELLEN_NORMAL` (R6–19, Normalspiel, Sandbox, Szenarien, Grundlage der Elitewellen) vor `WELLEN` (R1–5, R20; dazu die ganze Grundtabelle für den Brakk-Modus und die Budgets des Phantom-Modus – `wellen_plan(nr, true)`).
 
-| Runde | Plan | Stufe | Idee |
+**Aufstellungen** (`scripts/formation.gd`, Feld `form` im Trupp): **Schildfront** (Schilde nebeneinander vorn, dahinter Nahkampf, Sprenger und Rauch, Sphären, Sanitäter), **Keil** (1-2-3, Fahne in der Mitte), **Doppelkolonne** (immer zwei). Bis zum ersten Treffer laufen alle gleich schnell und halten die Abstände; danach läuft der Trupp wie jeder andere. Die Ansage der Bauphase nennt die Aufstellungen der Runde. Jede Aufstellung und jede Elite kommt zuerst allein, dann im Verbund. Test: `werkzeuge/formationtest.gd`; Messung einzelner Runden gegen Pauls aufgezeichnete Basis: `werkzeuge/rundenmessung.gd` (`anteil=0.4` = schwacher Standardbau, `held=schaden` = mit Held).
+
+| Runde | Plan | Idee und Eliten | Antwort im Bau |
 |---|---|---|---|
-| 1–2 | Erste Rudel, Rudel | Einführung | nur Hunde |
-| 3 | Späher | Einführung | eine Battlesphäre allein am Schluss |
-| 4 | Feuerschutz | Kombination | Sphären im Schutz eines Rudels |
-| 5 | Vorstoß | Einführung | Checkpoints, Stein-Schleuder |
-| 6 | Die Fahne | Einführung | ein Fahnentrupp |
-| 7 | Kleiner Fahnensturm | Kombination | zwei Fahnentrupps direkt hintereinander |
-| 8 | Sprengmeister | Einführung | zwei Sprenger allein und gut sichtbar |
-| 9 | Köder | Kombination | dickes Rudel, 20 s später die Sprenger |
-| 10 | Über die Mauer | Einführung | Wurf-Schleuder, nur Hunde |
-| 11 | Dunst | Einführung | Rauchwerfer |
-| 12 | Nebelwand | Kombination | 3 Rauchwerfer voraus, 6 Sphären dahinter |
-| 13 | Der Turm | Einführung | Belagerungsturm, keine Sprenger |
-| 14 | Abrisskommando | Kombination | nur Sprenger, Rauchwerfer, Sphären – kein Hund |
-| 15 | Fahnensturm | Prüfung | drei Fahnentrupps in Folge plus ein geworfener |
-| 16 | Zange | Kombination | Turm dockt an → Fahnenwurf weit weg; nach 2 Myr-Drohnen → 4 Hunde auf die Verteidiger am Turm |
-| 17 | Köder und Abriss | Prüfung | Köder, dann Sprenger zu Fuß und geworfen |
-| 18 | Doppelbelagerung | Prüfung | zwei Türme, Rauch voraus |
-| 19 | Generalprobe | Prüfung | alles gestaffelt |
-| 20 | Gegenangriff | Finale | Wettlauf: je Durchgang 4 Sprenger, ein Belagerungsturm, zwei weitere jeden 3. Durchgang, HQ hat 1500 Leben, Bauen außer Erdwällen erlaubt |
+| 1–2 | Erste Rudel, Rudel | nur Hunde | eine Fabrik am Weg |
+| 3 | Zange | zwei Rudel zugleich, eine Sphäre | beide Wege im Schussfeld |
+| 4 | Rudel unter Feuer | Sphären hinter dem Rudel | Stellung mit Reichweite |
+| 5 | Zange mit Fahne | Checkpoints, Stein-Schleuder | Checkpoint decken |
+| 6 | Schildwall | Schildfront zum ersten Mal · **Springer** allein | zweite Stellung an der Seite · Doppelwall |
+| 7 | Fahnensturm | zwei Keile hintereinander | Frost oder Schleim, Fahne zuerst |
+| 8 | Abrisskommando | Sprenger zuerst, Doppelkolonne durch die Bresche | Türme in den Riegel, Feuer auf die Sprengstelle |
+| 9 | Schildwall und Zange | Front bindet vorn, **Springer** kommt oben herum | Doppelwall oben, Feuer von der Seite |
+| 10 | Über die Mauer | Würfe, **Rammbock** allein | Truppen in Stellungen statt am Boden, Reserve hinter der Mauer |
+| 11 | Nebelwand | Rauch vorweg, dahinter Front mit vier Sphären | Türme (schießen durch Rauch) |
+| 12 | Köder | Rudel oben lockt, der Schwarm kommt unten | Fläche unten, nicht nur oben bauen |
+| 13 | Belagerung | Belagerungsturm, **Rammbock** vor drei Sprengern | Stellungen am Dockplatz, Turm im Riegel |
+| 14 | Lazarett | **Feldlazarett** allein, hinter der Schildfront | Scharfschütze oder Batterie auf den Sanitäter |
+| 15 | Schildwall mit Lazarett | Vorhut (Keil), Hauptmacht mit **Feldlazarett**, **Springer** als Nachhut über die Flanke | Fläche auf die Hauptmacht, Doppelwall oben |
+| 16 | Zange und Sprengung | Kolonne oben, **Rammbock** mit Sprengern unten | Frost unten, Türme im Riegel |
+| 17 | Nebelwand vor dem Schwarm | Rauch deckt Schwarm und Front mit **Feldlazarett**, **Springer** oben | Türme, Batterie |
+| 18 | Belagerung mit Lazarett | zwei Belagerungstürme, beim zweiten der **Bohrer** (allein unter den Eliten) | Tor-Umleitung, Scharfschützen auf Reichweite |
+| 19 | Generalprobe | alle Aufstellungen und alle vier Eliten | alles davon |
+| 20 | Gegenangriff | Wettlauf: je Durchgang 4 Sprenger, ein Belagerungsturm, zwei weitere jeden 3. Durchgang, HQ hat 1500 Leben, Bauen außer Erdwällen erlaubt | Angriffskraft aufs HQ |
 
 Die Gegner werden je Runde um 0,20 zäher (Runde 19: ×4,6); in Runde 20 hat die erste Welle die Leben von Runde 19, der Gegenangriff danach ×2,2.
 
@@ -153,7 +155,7 @@ Die Gegner werden je Runde um 0,20 zäher (Runde 19: ×4,6); in Runde 20 hat die
 | 13 | Belagerungsturm | Dockt am ersten erreichbaren Erdwall nach der Zone an, an dem eine Stellung oder ein Turm höchstens 3 Wallschritte entfernt ist (sonst am nächsten Wall mit irgendeinem Ziel, sonst am nächsten Wall). Solange er steht (höchstens 40 Sekunden), setzt er alle 3 Sekunden eine Myr-Drohne ab, bis zu sechs zugleich. Sie laufen auf zusammenhängenden Wällen, greifen Stellungen im Nahkampf an und legen Türme für den Rest der Runde lahm. Ohne Ziel springen sie ab und laufen zur Basis. **Vorstoß (25.11.):** Nach den 40 Sekunden – oder wenn sein Wall fällt und kein anderer erreichbar ist – dockt er ab (Staubwolke, danach rot getönt mit rotem Lauflicht) und läuft den Gegnerweg wie ein Nahkämpfer: +25 % seines Maximums an Leben (höchstens 125 %, `BELAGERUNG_VORSTOSS_BONUS`), 18 Schaden alle 1,4 s gegen Truppen (`vorstoss_schaden`), nimmt Checkpoints ein, keine Drohnen mehr; Panzerung, Tempo und Prämie bleiben. Erdwälle reißt er nur ein, wenn es gar keinen Weg gibt (wie alle, mit dem alten schwachen Schlag). Würfe und das Aufräumen warten nicht auf ihn. Im Brakk-Mode zerfällt er wie bisher. Test: `werkzeuge/belagerungtest.gd`. |
 | 15 | Letzte Runde | Gegenangriff auf das HQ. Drei Laser verteidigen die Zone (flach, nur gegen Bodentruppen, Wälle geben Deckung), Gegner kommen in dichter Folge. |
 
-**Myriaden-Eliten (R6 Springer, R10 Rammbock, R14 Feldlazarett, R18 Bohrer; `Werte.ELITE_RUNDEN`):** nur im normalen Spiel, erster Durchgang (nicht Brakk-Modus, Phantom, Befehl 24, Herausforderungen). Angekündigt wird ruhig schon in der **Bauphase davor** (`scripts/eliteansage.gd`, Knoten `spiel.eliteansage`): Die Elite wartet sichtbar in der Myriaden-Zone mit Schild „SPRINGER / ELITE · Runde 6“ (gemeinsam mit den Elitewellen, `elitewellen.stelle_wartend`; Überfahren oder Antippen zeigt den kurzen Satz). Das Banner „ELITE: <Name>“ mit kurzem Satz (`Werte.ELITE_KURZ`) und Klang `elite_ankuendigung` kommt einmal je Runde, erst wenn nichts anderes läuft – Pauls Nachlauf und Tafeln (Abrechnung, Stempel, Beförderung, Koffer), Abrechnungskarte, andere Banner, Tutorial, Übersicht/Pause – und danach 1 s Ruhe war. Die Runde steht im Zwischenstand (`eliteansage`), nach dem Fortsetzen kommt es nicht noch einmal. „Neu“-Feld: „Elite: <Name> – <Satz> Nachlesen: [I]“; der lange Text mit Konter (`Werte.ELITE_ANSAGE`) steht in der **Übersicht [I] → Regeln → „Eliten“**, ein Klick aufs „Neu“-Feld vor einer Eliterunde öffnet sie. In der Welle nur der Hinweis „<Name> rückt aus“ (2 s) und das Namensschild über der Elite; wurde die Welle vor dem Banner gestartet, kommen Banner und Klang wie früher beim Auftauchen. Die Rundenleiste der Welleninsel zeigt die Eliterunden (kupfern, Tipp mit Name und Satz). Test: `werkzeuge/elite_ansagetest.gd` (Teil D).
+**Myriaden-Eliten (zuerst allein: R6 Springer, R10 Rammbock, R14 Feldlazarett, R18 Bohrer; danach im Verbund, siehe „Die 20 Wellen“; `Werte.ELITE_RUNDEN`, `elite_typen`):** nur im normalen Spiel, erster Durchgang (nicht Brakk-Modus, Phantom, Befehl 24, Herausforderungen). Angekündigt wird ruhig schon in der **Bauphase davor** (`scripts/eliteansage.gd`, Knoten `spiel.eliteansage`): Die Elite wartet sichtbar in der Myriaden-Zone mit Schild „SPRINGER / ELITE · Runde 6“ (gemeinsam mit den Elitewellen, `elitewellen.stelle_wartend`; Überfahren oder Antippen zeigt den kurzen Satz). Das Banner „ELITE: <Name>“ mit kurzem Satz (`Werte.ELITE_KURZ`) und Klang `elite_ankuendigung` kommt einmal je Runde, erst wenn nichts anderes läuft – Pauls Nachlauf und Tafeln (Abrechnung, Stempel, Beförderung, Koffer), Abrechnungskarte, andere Banner, Tutorial, Übersicht/Pause – und danach 1 s Ruhe war. Die Runde steht im Zwischenstand (`eliteansage`), nach dem Fortsetzen kommt es nicht noch einmal. „Neu“-Feld: „Elite: <Name> – <Satz> Nachlesen: [I]“; der lange Text mit Konter (`Werte.ELITE_ANSAGE`) steht in der **Übersicht [I] → Regeln → „Eliten“**, ein Klick aufs „Neu“-Feld vor einer Eliterunde öffnet sie. In der Welle nur der Hinweis „<Name> rückt aus“ (2 s) und das Namensschild über der Elite; wurde die Welle vor dem Banner gestartet, kommen Banner und Klang wie früher beim Auftauchen. Die Rundenleiste der Welleninsel zeigt die Eliterunden (kupfern, Tipp mit Name und Satz). Test: `werkzeuge/elite_ansagetest.gd` (Teil D).
 
 ## Preise
 Erdwall 10, Stellung 25, Turm 75 (jede Form), Tor 40, Panzerung 30, Batterie mit Pilotenfabrik 290 (jede weitere 20 % mehr). Die erste Fabrik kostet 50, jede weitere 25 % mehr als die vorige (Pilotenfabriken zählen nicht mit). Stufe 1 (festlegen) 125, Stufe 2 200, Stufe 3 450; Batterie 125 / 175 / 450; Turm Stufe 2 125, Stufe 3 300.

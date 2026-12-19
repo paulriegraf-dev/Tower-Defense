@@ -56,10 +56,20 @@ func leiste() -> Dictionary:
 		return _leiste
 	var a: Array = []
 	for e: Array in eliten():
-		a.append({"start": int(e[0]), "laenge": 1, "typ": str(e[1]), "name": name_von(str(e[1])), "kurz": kurz_von(str(e[1]))})
+		a.append({"start": int(e[0]), "laenge": 1, "typ": str(e[1]), "name": namen_der_runde(int(e[0])), "kurz": kurz_der_runde(int(e[0]))})
 	if not a.is_empty():
 		_leiste = {"runden": Werte.LETZTE_RUNDE, "aktuell": int(spiel.welle), "akte": a, "bosse": []}
 	return _leiste
+
+
+## Namen aller Eliten der Runde („Rammbock, Springer“) und ihr kurzer Satz (bei mehreren steht er in [I]).
+static func namen_der_runde(runde: int) -> String:
+	return ", ".join(PackedStringArray(Werte.elite_typen(runde).map(func(t: String) -> String: return name_von(t))))
+
+
+static func kurz_der_runde(runde: int) -> String:
+	var typen := Werte.elite_typen(runde)
+	return kurz_von(typen[0]) if typen.size() == 1 else Sprache.t("%d Eliten in einer Runde. Nachlesen: [I]") % typen.size()
 
 
 static func name_von(typ: String) -> String:
@@ -89,7 +99,7 @@ func _process(delta: float) -> void:
 	if _ruhe < RUHE_SEK:
 		return
 	angesagt = runde
-	spiel._einblendung.banner(tr("ELITE: %s") % name_von(typ).to_upper(), kurz_von(typ), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
+	spiel._einblendung.banner(tr("ELITE: %s") % namen_der_runde(runde).to_upper(), kurz_der_runde(runde), Color("ff8a3a"), Werte.ELITE_BANNER_SEK)
 	Ton.spiele(spiel, "elite_ankuendigung", 0.0, 0.0, "boss_auftritt")
 	spiel._speichere_zwischenstand()   # damit es nach dem Laden nicht noch einmal kommt
 

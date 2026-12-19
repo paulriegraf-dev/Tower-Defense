@@ -179,6 +179,8 @@ func _alles() -> void:
 	# 2) P2 – 36 Fälle
 	for truppe: String in Werte.STUFEN_TRUPPEN:
 		for wahl2: String in Werte.STUFE_2_WAHL[truppe]:
+			if Werte.stufe_3_sperre(wahl2, "besatzung") != "":
+				continue   # Rückstoßdüse steigt in keinen Turm
 			for art: String in TURM_ARTEN:
 				var name := "%s %s @ %s" % [truppe, wahl2, art]
 				if nur != "" and not name.contains(nur):
@@ -204,11 +206,13 @@ func _alles() -> void:
 	var voll := true
 	for truppe: String in Werte.STUFEN_TRUPPEN:
 		for wahl2: String in Werte.STUFE_2_WAHL[truppe]:
+			if Werte.stufe_3_sperre(wahl2, "besatzung") != "":
+				continue   # Rückstoßdüse steigt in keinen Turm
 			for art: String in TURM_ARTEN:
 				voll = voll and (Werte.BESATZUNG_KARTE_TURM.get(wahl2, {}) as Dictionary).has(art)
 		for art: String in TURM_ARTEN:
 			voll = voll and (Werte.BESATZUNG_TRUPPE_TURM.get(truppe, {}) as Dictionary).has(art)
-	_pruefe(voll, "Texttabellen A und B decken alle 36 Fälle")
+	_pruefe(voll, "Texttabellen A und B decken alle 33 Fälle")
 
 
 func _fall(truppe: String, wahl2: String, art: String, name: String) -> void:
@@ -235,7 +239,6 @@ func _fall(truppe: String, wahl2: String, art: String, name: String) -> void:
 	match wahl2:
 		"lafette": soll_weite += Werte.LAFETTE_REICHWEITE
 		"spaeher": soll_weite += Werte.SPAEHER_REICHWEITE
-		"rueckstoss": soll_weite += Werte.RUECKSTOSS_STELLUNG
 		"spaeher_turm":
 			if frost:
 				soll_weite += Werte.BESATZUNG_SPAEHER_TURM_FROST
@@ -289,7 +292,7 @@ func _fall(truppe: String, wahl2: String, art: String, name: String) -> void:
 		"spaeher":
 			wirkt = float(z.get("betaeubung", 0.0)) > 0.0
 			was = "Betäubung %d" % int(z.get("betaeubung", 0.0))
-		"spaeher_turm", "rueckstoss":
+		"spaeher_turm":
 			wirkt = sw.besatzung_weite(e) > float(k.turm_wert(_t, "reichweite")) * Werte.ZELLE
 			was = "Reichweite %.1f" % (sw.besatzung_weite(e) / Werte.ZELLE)
 		"ueberladung":

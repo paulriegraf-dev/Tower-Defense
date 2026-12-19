@@ -7,6 +7,10 @@ extends RefCounted
 ##  - Geschützte sind die Jäger: schneller Takt, eine Linie mit Vorhalt, aus der Brakk heraus muss,
 ##  - Ungeschützte schießen langsam auf seine Stelle – sie sind die Beute.
 ## Höchstens BOSS_SNIPER_STELLUNG_ZUGLEICH zielen gleichzeitig, nie während der Boss stürmt. Gefallene kommen nicht wieder.
+## Dazu sind sie schwer zu fassen (_tarnung, _springen):
+##  - solange höchstens einer gefallen ist, blendet alle BOSS_SNIPER_STELLUNG_TARN_TAKT s ein zufälliger Ungeschützter ganz
+##    aus. Unsichtbar schießt er nicht; ein Treffer auf seine Stellung enttarnt ihn,
+##  - ab BOSS_SNIPER_STELLUNG_SPRUNG_AB Gefallenen beamen die übrigen auf frei gewordene Stellungen; das Ziel leuchtet vorher.
 ## Lebt nur noch einer, setzt sein Schild jeden zweiten Takt aus (sonst wäre er nie zu treffen).
 
 const BLATT := "res://assets/neu/truppen/sni_elite.png"
@@ -21,6 +25,8 @@ var boss: NemesisBossScharf
 ##  "schild": "" | "aufbau" | "an", "schild_t", "kuppel": MeshInstance3D, "treffer": Array}
 var liste: Array = []
 var _wechsel := 0.0        # s bis zum nächsten Wechsel
+var _tarn_in := 0.0        # s bis zum nächsten Ausblenden bzw. Sprung
+var _plaetze: Array = []   # alle sechs Stellungen
 var _pause := false        # der letzte Schütze: diesen Takt ohne Schild
 
 
@@ -49,7 +55,9 @@ func gelandet(z: Vector2i) -> void:
 	NemesisFx.spiele(boss.spiel, "beamen", e.position, h.boden_h(e.position))
 	Ton.am_ort(boss.spiel, "beamen", e.position, "tc-arc")
 	liste.append({"e": e, "z": z, "in": 1.0 + Werte.BOSS_SNIPER_STELLUNG_VERSATZ * liste.size(), "leuchtet": false, "leucht_t": 0.0,
-		"linie": {}, "bild": bild, "schild": "aufbau", "schild_t": 0.0, "kuppel": null, "treffer": []})
+		"linie": {}, "bild": bild, "schild": "aufbau", "schild_t": 0.0, "kuppel": null, "treffer": [], "tarn": 0.0, "sicht": 1.0, "leben": e.leben, "sprung": -1.0})
+	_plaetze.append(z)
+	_tarn_in = Werte.BOSS_SNIPER_STELLUNG_SCHILD_SEK
 	_wechsel = Werte.BOSS_SNIPER_STELLUNG_SCHILD_SEK
 	boss._protokoll("stellung", {"z": z})
 
@@ -86,6 +94,7 @@ func weiter(dt: float, k: Kommandant) -> void:
 	if _wechsel <= 0.0 and not da.is_empty():
 		_wechsel = Werte.BOSS_SNIPER_STELLUNG_WECHSEL
 		_schild_wandert(da)
+	_beweglich(dt, da)
 	var h := boss.h
 	var stuermt := str(h.angriff.get("art", "")) == "sturm" and str(h.angriff.get("teil", "")) != "fenster"
 	var zielen := da.filter(func(s: Dictionary) -> bool: return bool(s["leuchtet"])).size()
@@ -94,6 +103,8 @@ func weiter(dt: float, k: Kommandant) -> void:
 		u.halt = true
 		(s["bild"] as NemesisBossbild).weiter(dt)
 		_schild_weiter(s, dt)
+		if _tarnung(s, u, dt) or _springt(s, u, dt):
+			continue
 		if stuermt and not bool(s["leuchtet"]):
 			continue   # nicht, solange der Boss stürmt
 		s["in"] = float(s["in"]) - dt
@@ -142,6 +153,95 @@ func _laserpunkt(s: Dictionary, k: Kommandant) -> void:
 	var kurz := NemesisHerausforderer._bg(0.03)
 	boss.bg._balken(von, punkt, Color(1.0, 0.25, 0.3, 0.7), 0.02, kurz)
 	boss.bg._balken(punkt, punkt + Vector3(0.0, 0.001, 0.0), ROT, 0.14, kurz)
+
+
+# ------------------------------------------------------------------ Tarnung und Stellungswechsel
+
+func gefallen(da: Array) -> int:
+	return liste.size() - da.size()
+
+
+## Wer ist als Nächstes dran: ausblenden, solange fast alle stehen, danach springen.
+func _beweglich(dt: float, da: Array) -> void:
+	_tarn_in -= dt
+	if _tarn_in > 0.0 or da.is_empty():
+		return
+	var ruhig := da.filter(func(s: Dictionary) -> bool: return not bool(s["leuchtet"]) and float(s["tarn"]) <= 0.0 and float(s["sprung"]) < 0.0)
+	if gefallen(da) < Werte.BOSS_SNIPER_STELLUNG_SPRUNG_AB:
+		ruhig = ruhig.filter(func(s: Dictionary) -> bool: return str(s["schild"]) == "")
+		if ruhig.is_empty():
+			return
+		var s: Dictionary = ruhig.pick_random()
+		s["tarn"] = Werte.BOSS_SNIPER_STELLUNG_TARN_SEK
+		s["leben"] = (s["e"] as Einheit).leben
+		_tarn_in = Werte.BOSS_SNIPER_STELLUNG_TARN_TAKT
+		Ton.am_ort(boss.spiel, "beamen", (s["e"] as Einheit).position, "tc-arc")
+		boss._protokoll("stellung_tarnt", {"z": s["z"]})
+		return
+	var frei := _freie(da)
+	if ruhig.is_empty() or frei.is_empty():
+		return
+	var s: Dictionary = ruhig.pick_random()
+	s["sprung"] = Werte.BOSS_SNIPER_STELLUNG_SPRUNG_ANSAGE
+	s["nach"] = frei.pick_random()
+	_tarn_in = Werte.BOSS_SNIPER_STELLUNG_SPRUNG_TAKT
+	var ziel: Vector2 = boss.o24.karte.mitte(s["nach"])
+	var fuss := boss.bg._zu3d(ziel, boss.h.boden_h(ziel))
+	boss.bg._balken(fuss, fuss + Vector3(0.0, 2.2, 0.0), LILA[2], 0.12, NemesisHerausforderer._bg(Werte.BOSS_SNIPER_STELLUNG_SPRUNG_ANSAGE))
+	Ton.am_ort(boss.spiel, "boss_telegraph", ziel, "tc-arc")
+
+
+## Stellungen, auf denen gerade niemand steht und die es noch gibt.
+func _freie(da: Array) -> Array:
+	var karte: Karte = boss.o24.karte
+	return _plaetze.filter(func(z: Vector2i) -> bool:
+		return karte.ausbau.get(z, -1) == Karte.STELLUNG and not da.any(func(s: Dictionary) -> bool: return s["z"] == z or s.get("nach", Karte.KEINE) == z))
+
+
+## Blendet ihn aus und wieder ein. true = er ist getarnt und schießt nicht.
+func _tarnung(s: Dictionary, u: Einheit, dt: float) -> bool:
+	if float(s["tarn"]) > 0.0:
+		s["tarn"] = float(s["tarn"]) - dt
+		if u.leben < float(s["leben"]) or str(s["schild"]) != "":
+			s["tarn"] = 0.0   # getroffen, oder der Schild zieht zu ihm
+		if float(s["tarn"]) <= 0.0:
+			s["in"] = Werte.BOSS_SNIPER_STELLUNG_ANSAGE + Werte.BOSS_SNIPER_STELLUNG_BLENDE   # er taucht auf und legt gleich an
+	var weg := float(s["tarn"]) > 0.0
+	if not weg and float(s["sicht"]) >= 1.0:
+		return false
+	s["sicht"] = move_toward(float(s["sicht"]), 0.0 if weg else 1.0, dt / Werte.BOSS_SNIPER_STELLUNG_BLENDE)
+	u._sprite.visible = float(s["sicht"]) > 0.02
+	u._sprite.self_modulate = Color(Color.WHITE if float(s["sicht"]) >= 1.0 else LILA[3] as Color, float(s["sicht"]))
+	u.set_meta("getarnt", not u._sprite.visible)   # Minikarte
+	return weg
+
+
+## Der angesagte Sprung auf eine freie Stellung. true = er sammelt sich noch und schießt nicht.
+func _springt(s: Dictionary, u: Einheit, dt: float) -> bool:
+	if float(s["sprung"]) < 0.0:
+		return false
+	s["sprung"] = float(s["sprung"]) - dt
+	if float(s["sprung"]) > 0.0:
+		return true
+	s["sprung"] = -1.0
+	var nach: Vector2i = s["nach"]
+	s.erase("nach")
+	var karte: Karte = boss.o24.karte
+	if karte.ausbau.get(nach, -1) != Karte.STELLUNG:
+		return false
+	var h := boss.h
+	NemesisFx.spiele(boss.spiel, "beamen", u.position, h.boden_h(u.position))
+	if karte.posten.get(s["z"]) == u:
+		karte.posten.erase(s["z"])
+	boss._protokoll("stellung_sprung", {"von": s["z"], "nach": nach})
+	s["z"] = nach
+	u.posten_zelle = nach
+	karte.posten[nach] = u
+	u.position = karte.mitte(nach)
+	s["in"] = Werte.BOSS_SNIPER_STELLUNG_ANSAGE + 0.4
+	NemesisFx.spiele(boss.spiel, "beamen", u.position, h.boden_h(u.position))
+	Ton.am_ort(boss.spiel, "beamen", u.position, "tc-arc")
+	return false
 
 
 # ------------------------------------------------------------------ Schild
@@ -275,3 +375,4 @@ func ende() -> void:
 		if Nemesis.lebt(s["e"]):
 			boss.h.nem._wegbeamen(s["e"] as Einheit, true)
 	liste.clear()
+	_plaetze.clear()

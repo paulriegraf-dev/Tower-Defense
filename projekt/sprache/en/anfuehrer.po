@@ -2249,14 +2249,14 @@ msgstr "Pocket Change"
 msgid "Jeder 5. Schuss springt auf 2 weitere Gegner."
 msgstr "Every 5th shot bounces to 2 more enemies."
 
-msgid "Dauerfeuer wird bis 60 % schneller. Nach 8 s überhitzt der Blaster 2 s."
-msgstr "Steady fire speeds up to 60 %. After 8 s the blaster overheats for 2 s."
+msgid "Dauerfeuer wird bis 35 % schneller. Nach 8 s überhitzt der Blaster 2 s."
+msgstr "Steady fire speeds up to 35 %. After 8 s the blaster overheats for 2 s."
 
 msgid "Hitzestau"
 msgstr "Heat Buildup"
 
-msgid "Der Ladeschuss geht durch alles bis zum Kartenrand."
-msgstr "Power Shot pierces everything to the map edge."
+msgid "Der Ladeschuss geht durch alles bis zum Kartenrand, mit 70 % Schaden."
+msgstr "Power Shot pierces everything to the map edge, at 70% damage."
 
 msgid "Der Ladeschuss platzt am Ziel in 6 Splitter."
 msgstr "Power Shot bursts into 6 shards at the target."
@@ -2270,8 +2270,8 @@ msgstr "The Light Pillar creeps 3 tiles back up the enemy path."
 msgid "Wandernde Säule"
 msgstr "Walking Pillar"
 
-msgid "Am nächsten Erdwall gespiegelt steht eine zweite Säule."
-msgstr "A second pillar appears, mirrored at the nearest wall."
+msgid "Am nächsten Erdwall gespiegelt steht eine zweite Säule mit halber Kraft."
+msgstr "A second pillar at half strength appears, mirrored at the nearest wall."
 
 msgid "Spiegelsäule"
 msgstr "Mirror Pillar"
@@ -2573,8 +2573,8 @@ msgstr "Golden Round: loot counts triple in the next wave."
 msgid "JACKPOT"
 msgstr "JACKPOT"
 
-msgid "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit halber Kraft nach."
-msgstr "A holo Brakk fights beside him all wave and copies Blaster, Power Shot and Light Pillar at half strength."
+msgid "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit 30 % Kraft nach."
+msgstr "A holo Brakk fights beside him all wave and copies Blaster, Power Shot and Light Pillar at 30 % strength."
 
 msgid "Oberbefehl"
 msgstr "Supreme Command"

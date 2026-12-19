@@ -81,6 +81,8 @@ func _process(dt: float) -> void:
 		_phasen()
 		if _ladebild() or not EinstiegBereit.bereit() or ego.landet() or ego.brakk == null or (BrakkBossarena.laeuft and not BossAblauf.bereit(spiel)):
 			return
+		if _intro(dt):
+			return
 		_vorbereiten()
 		_bereit_ab = s + RUHE_SEK
 		return
@@ -138,6 +140,30 @@ func _phasen() -> void:
 		if bool(stand[k]) and not _gemeldet.has(k):
 			_gemeldet[k] = true
 			_melde({"n": k, "art": "phase"})
+
+
+## Befehl 24: den Auftakt durchblättern, je Abschnitt ein Messschritt; true, solange er läuft.
+var _intro_teil := ""
+var _intro_in := 1.5
+
+func _intro(dt: float) -> bool:
+	var o: Order24 = spiel.get("order24")
+	var laeuft := o != null and o.auftakt.laeuft()
+	var teil := ""
+	if laeuft:
+		teil = "Intro " + ("Einsturz" if o.auftakt._bild == "einsturz" else o.auftakt.zustand)   # sprache: fest
+	if teil != _intro_teil:
+		if _intro_teil != "":
+			_melde({"n": _intro_teil, "art": "ende", "nachweis": {"knoten": 1, "hoehe": 0.0}, "neu": []})
+		_intro_teil = teil
+		if teil != "":
+			_melde({"n": teil, "art": "anfang"})
+		_intro_in = 6.0 if teil == "Intro Einsturz" else 1.5   # sprache: fest
+	_intro_in -= dt
+	if laeuft and o.auftakt.zustand == "gespraech" and o.verrat != null and _intro_in <= 0.0:
+		_intro_in = 0.8
+		o.verrat.weiter()
+	return laeuft
 
 
 func _ladebild() -> bool:
@@ -198,6 +224,76 @@ func _plan() -> void:
 	if held == "paul":
 		for k: String in PaulZauber.KOMBI:
 			_schritte.append(["Zauber " + k, _paul_zauber.bind(k)])
+	if spiel.get("order24") != null:
+		_schritte.append(["Schildträger", _schild_auf])
+		_schritte.append(["Schild bricht", _schild_bricht])
+		_schritte.append(["Zündring", _zuendring])
+		_schritte.append(["Lager explodiert", _lager_explodiert])
+		_schritte.append(["Jagdwelle kommt", _welle])
+		_schritte.append(["Jagdwelle bis zum Deckel", _welle])
+		_schritte.append(["Spitzenlast", func() -> float: return 6.0])
+
+
+# ------------------------------------------------------------------ Befehl 24: Speerspitze, Sabotage, Spitzenlast
+
+var _traeger: Einheit
+var _lager := Karte.KEINE
+
+func _schild_auf() -> float:
+	var o: Order24 = spiel.order24
+	ego.nick = -0.05
+	_traeger = o._neue_truppe("technogunner", spiel.karte.zelle_bei(_vor(5.0)), 4)
+	_traeger.halt = true
+	_traeger.position = _vor(5.0)
+	o._neuer_trupp([_traeger], "jagd")["eliten"] = [_traeger.get_instance_id()]
+	o.speerspitze._schild_auf(_traeger, spiel.kommandant)
+	return 1.5
+
+
+func _schild_bricht() -> float:
+	if is_instance_valid(_traeger):
+		(spiel.order24 as Order24).speerspitze.schild_treffer(_traeger.get_instance_id(), 99999.0)
+	return 1.2
+
+
+## Vor die Rückseite des nächsten Lagers stellen und hinsehen.
+func _ans_lager() -> void:
+	var o: Order24 = spiel.order24
+	if _lager == Karte.KEINE:
+		for z: Vector2i in o.fabrik_hp:
+			if o.rueckseite.get(z, Karte.KEINE) != Karte.KEINE and (_lager == Karte.KEINE or Vector2(z).distance_to(_p0 / Werte.ZELLE) < Vector2(_lager).distance_to(_p0 / Werte.ZELLE)):
+				_lager = z
+	if _lager == Karte.KEINE:
+		return
+	var p: Vector2 = spiel.karte.mitte(o.rueckseite[_lager])
+	var d: Vector2 = spiel.karte.mitte(_lager) - p
+	ego._setze_fuss(p)
+	ego.gier = atan2(-d.x, -d.y)
+	ego.nick = 0.15
+
+
+func _zuendring() -> float:
+	_ans_lager()
+	if _lager != Karte.KEINE:
+		(spiel.order24 as Order24).sabotieren(_lager)
+	return 1.5
+
+
+func _lager_explodiert() -> float:
+	_ans_lager()
+	if _lager != Karte.KEINE:
+		(spiel.order24 as Order24).lahm_zuender[_lager] = 0.05
+	return 2.5
+
+
+## Eine echte Welle in später Größe; mit der zweiten ist der Deckel (jaeger_max) erreicht.
+func _welle() -> float:
+	var o: Order24 = spiel.order24
+	o.werte["welle_groesse"] = 16
+	ego.nick = -0.05
+	o._jagdwelle()
+	print("ABLAUF Jäger frei: ", o.jagdplatz())
+	return 4.0
 
 
 func _taste(t: String, halten: float, dauer: float) -> Callable:

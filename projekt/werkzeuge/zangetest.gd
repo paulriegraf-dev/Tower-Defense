@@ -34,8 +34,8 @@ func _initialize() -> void:
 	r["brakk_schaden"] = 0
 	r["ueberleben_sek"] = 2000
 	r["geheim_ab"] = 0
-	for k: String in {"flucht_sek": 3, "jagd_start": 10, "welle_takt": 12, "welle_takt_min": 12, "welle_groesse": 10, "welle_wachsen_sek": 1000, "elite_jede": 0, "sicht_verlust": 999, "jagd_anteil": 0}:
-		r[k] = {"flucht_sek": 3, "jagd_start": 10, "welle_takt": 12, "welle_takt_min": 12, "welle_groesse": 10, "welle_wachsen_sek": 1000, "elite_jede": 0, "sicht_verlust": 999, "jagd_anteil": 0}[k]
+	for k: String in {"flucht_sek": 3, "jagd_start": 10, "welle_takt": 12, "welle_takt_min": 12, "welle_groesse": 10, "welle_wachsen_sek": 1000, "elite_takt": 0, "sicht_verlust": 999, "jagd_anteil": 0}:
+		r[k] = {"flucht_sek": 3, "jagd_start": 10, "welle_takt": 12, "welle_takt_min": 12, "welle_groesse": 10, "welle_wachsen_sek": 1000, "elite_takt": 0, "sicht_verlust": 999, "jagd_anteil": 0}[k]
 	Order24.test_werte = r
 	var main_skript: GDScript = load("res://scripts/main.gd")
 	main_skript.set("naechster_start", "normal")
@@ -90,7 +90,7 @@ func _process(_delta: float) -> bool:
 		if t.has("anflug"):
 			var a: Dictionary = t["anflug"]
 			winkel[o.trupps.find(t)] = float(a["winkel"])
-	if not o._zange.is_empty() and bool(o._zange["los"]) and not zange_los:
+	if o.zangenwerk.zugriffe > 0 and not zange_los:
 		zange_los = true
 		print("Zange los bei %.1f s (%.1f s nach der Welle)" % [o.zeit, o.zeit - welle_t])
 		ueberlapp = _ueberlappung()

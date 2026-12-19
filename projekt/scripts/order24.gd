@@ -21,7 +21,7 @@ extends Node
 ##  - Türme: Stütze sprengen (schweigt bis zum Nachbau) oder Kern leer schießen (20 s Ausfall).
 ##  - Stellungen bleiben, nur die Truppe darauf fällt; die Fabrik liefert Ersatz (Produktionszyklus produktion_sek).
 ##  - Fabriken außerhalb des Schilds: Sabotage ([F] an der Rückseite halten), Zerstörung über fabrik_leben, Alarm im Umkreis,
-##    Pilot aus der Batterie repariert Sabotagen.
+##    Pilot aus der Batterie repariert Sabotagen. Schafft er es nicht, explodiert das Lager (befehl24_sabotage.gd).
 
 const STANDARD := {
 	# Ablauf Flucht → Sabotage → Jagd → Vorstoß, alle Zeiten in echten Sekunden
@@ -39,7 +39,7 @@ const STANDARD := {
 	"geheim_hq_leben": 3000,    # Leben des Technoclan-HQ
 	"myr_rueck_sek": 10,        # so lange am besetzten Myriaden-HQ stehen (ohne Technoclan in der Nähe) = zurückerobert
 	"flucht_sek": 45,           # Flucht: niemand jagt, die Truppen gehen in Stellung
-	"jagd_start": 60,           # Sabotage bis hier (Verteidiger statisch), dann Jagd … – 22.11. (Paul): 90 statt 150, die Haufen standen zu lange; 26.11. (Paul): 60
+	"jagd_start": 120,          # Sabotage bis hier (Verteidiger statisch), dann Jagd …   # 19.12. Paul: 120 statt 60, nach der Flucht bleiben 75 s zum Sabotieren
 	"sabotage_ende_fabriken": 2,  # … oder schon, sobald so viele Fabriken zerstört sind
 	"jagd_anteil": 80,          # Prozent der Truppen, die Jagdtrupps bilden (der Rest bleibt in den Nestern)
 	"trupp_min": 3,             # Jagdtrupps zu 3–5
@@ -54,7 +54,7 @@ const STANDARD := {
 	"faehigkeit_ab": 750,       # … ab hier auf Stufe 3 mit Fähigkeit (Minigun, Brandfeld …) – 25.11. (Paul): ab 12:30 (vorher 9:00)
 	"staerke_je_min": 4,        # Prozent mehr Schaden je Minute für neue Truppen
 	"tempo_je_min": 2,          # Prozent schneller je Minute (höchstens +40 %)
-	"leben_je_min": 10,         # Prozent mehr Leben je Minute – 20.11. (Paul): vorher 3 (Brakks Schaden wuchs viel schneller)
+	"leben_je_min": 6,          # Prozent mehr Leben je Minute   # 19.12. Paul: 6 statt 10
 	"lager_neu_ab": 360,        # ab hier baut der Technoclan neue Lager (außer Brakks Sicht) …
 	"lager_neu_takt": 150,      # … so oft …
 	"lager_max": 8,             # … bis so viele Lager stehen
@@ -63,11 +63,18 @@ const STANDARD := {
 	"tore_max": 4,              # … höchstens so viele
 	"welle_groesse": 8,         # so groß (dazu +1 je welle_wachsen_sek)   # 20.11. (Paul): +2
 	"welle_minus_je_fabrik": 0, # so viele Mann weniger je zerstörter Fabrik draußen, dauerhaft – 26.11. (Paul): 0 (vorher 1); die Fabriken geben dafür Ringe als Beute, die Wellen bleiben planbar
-	"elite_jede": 2,            # jede so vielte Welle ein Elitetrupp aus genau drei
+	"elite_jede": 0,            # nur für Szenarien: jede so vielte Welle bringt einen Elitetrupp mit (0 = nach Zeit)   # 19.12. Paul: 0 statt 2
+	"elite_ab": 180,            # ab dieser Fahrplanzeit zieht der erste Elitetrupp mit einer Welle los …   # 19.12. Paul
+	"elite_takt": 120,          # … danach alle so viele Sekunden der nächste (0 = keiner)   # 19.12. Paul
+	"jaeger_max": 28,           # höchstens so viele lebende Jäger (Trupps und Eliten) – der Rest wartet im Schild   # 19.12. Paul
 	# Angriffstaktiken der Jagdwellen (brakk_jagdtaktik.gd)
 	"taktik_an": true,          # false = altes Verhalten (jagen nur bei Sicht oder Meldung), für Vergleiche
 	"ortung_takt": 15,          # Funkortung: so oft kennt eine Welle Brakks Ort neu …
 	"ortung_ungenau": 3,        # … bis zu so viele Felder daneben
+	"taktik_tempo_sturm": 1.25,       # Tempo je Taktik als Faktor auf die Einheit, bis zum Kontakt (Sturm: immer)   # 19.12. Paul
+	"taktik_tempo_zange": 1.0,        # 19.12. Paul
+	"taktik_tempo_feuerschutz": 0.85, # 19.12. Paul
+	"taktik_tempo_hinterhalt": 1.1,   # 19.12. Paul
 	"taktik_gewicht_sturm": 2.0,   # Wahl gewichtet zufällig – Paul: Sturm bevorzugt
 	"taktik_gewicht_zange": 1.0,
 	"taktik_gewicht_feuerschutz": 1.0,
@@ -87,7 +94,7 @@ const STANDARD := {
 	"vorstoss_sek": 20,         # so lange muss er es halten – 26.11. (Paul): 20 statt 30, dafür sichtbarer Einnahme-Ring
 	"vorstoss_rueckgang": 0.35, # ohne Truppen am HQ sinkt der Ring mit so viel × Fülltempo
 	"brakk_schaden": 45,        # Prozent: so viel Schaden der Verteidigung kommt bei Brakk an – 20.11. (Paul): 45 statt 25, Sabotieren war ohne Gefahr
-	"sabotage_schaden": 150,    # Prozent: Schaden an Brakk, solange er sabotiert (ungeschützt an der Fabrik)
+	"sabotage_schaden": 120,    # Prozent: Schaden an Brakk, solange er sabotiert (ungeschützt an der Fabrik)   # 19.12. Paul: 120 statt 150
 	"hq_aggro_radius": 10,      # Felder um den Schild des Technoclan-HQ, in denen die KI aggressiver wird …
 	"hq_aggro_schaden": 50,     # … bis zu so viel Prozent mehr Schaden an Brakk direkt am Schild; ab halber Nähe rücken auch die Verteidiger aus
 	"medkit_takt": 60,          # Med-Kit am Myriaden-HQ liegt so oft wieder, nach dessen Fall so oft eins verstreut
@@ -109,8 +116,9 @@ const STANDARD := {
 	"gold_faktor": 0.8,         # F4 (26.11., Paul): jedes Gold-Einkommen × so viel (Kills, Fabriken, Sabotage, Beute-Gold, Kopfgeld beim Ausschalten, geheimes Einkommen; vorher 1,0); Erfahrung bleibt
 	"praemie_stellung": 0,
 	"praemie_wall": 0,
-	"xp_fabrik": 25,            # Erfahrung für Brakk: zerstörte Fabrik …
-	"xp_sabotage": 12,          # … sabotierte Fabrik
+	"xp_fabrik": 15,            # Erfahrung für Brakk: zerschossene Fabrik …   # 19.12. Paul: 15 statt 25
+	"xp_sabotage": 30,          # … nach Sabotage gesprengtes Lager …   # 19.12. Paul: 30 statt 12
+	"xp_pilot": 10,             # … abgefangener Pilot   # 19.12. Paul
 	"xp_kill": 0,               # zusätzliche Erfahrung je Kill (Elite ×3) – 0: Stufe 8 nach 3:32 war viel zu schnell
 	"kill_xp_prozent": 88,      # Prozent der normalen Kill-Erfahrung – 25.11. (Paul): +10 % (vorher 80)
 	"truppen_leben": 90,        # Prozent: Leben der Technoclan-Truppen – 20.11. (Paul): 90 statt 70, Brakk wird mit mehr Ringen stärker
@@ -124,12 +132,18 @@ const STANDARD := {
 	"tuerme": 6,                # Formtürme auf der Formation
 	"lager_tuerme": 1,          # dazu je Lager ein Geschützturm
 	"heiltuerme": 1,            # dazu Heiltürme mit Instandsetzung
-	"fabrik_leben": 1380,       # Fabrik außerhalb: so viel Schaden bis zu Trümmern (Ladestrahl zählt mit 10 % davon) – 25.11. (Paul): rund 15 s Dauerfeuer auf der Startstufe (vorher 1500); F4 (26.11., Paul): × 1,5 – vorher 920
-	"sabotage_halten": 5,       # Sekunden [F] an der Rückseite halten – 20.11. (Paul): 5 statt 3, dafür brechen Treffer nicht mehr ab
+	"fabrik_leben": 1930,       # Fabrik außerhalb: so viel Schaden bis zu Trümmern (Ladestrahl zählt mit 10 % davon)   # 19.12. Paul: × 1,4 (vorher 1380) – Kaputtschießen ist der rohe Weg
+	"sabotage_halten": 3,       # Sekunden [F] an der Rückseite halten (Treffer brechen nicht ab)   # 19.12. Paul: 3 statt 5
+	"sabotage_zuender": 30,     # … dann fliegt die Fabrik nach so vielen Sekunden in die Luft, wenn der Pilot sie nicht repariert (0 = nie)   # 19.12. Paul
+	"sabotage_verzug": 15,      # … und die nächste Jagdwelle kommt so viel später   # 19.12. Paul
+	"sabotage_radius": 2,       # Felder: Truppen am Boden so nah an der Explosion nehmen Schaden   # 19.12. Paul
 	"sabotage_lahm": 0,         # so lange liefert eine sabotierte Fabrik nichts – 0 = bis der Pilot sie repariert (20.11., Paul)
-	"praemie_sabotage": 100,
+	"praemie_sabotage": 100,    # Gold zusätzlich zu praemie_fabrik, sobald das Lager gesprengt ist
+	"praemie_pilot": 60,        # 19.12. Paul
 	"alarm_radius": 6,          # Felder: bei Angriff auf eine Fabrik laufen Truppen im Umkreis hin
-	"pilot_verzug": 25,         # F4 (26.11., Paul): 25 statt 40 – Sekunden nach einer Sabotage geht ein Pilot mit zwei Begleitern los
+	"pilot_verzug": 6,          # Sekunden nach einer Sabotage geht ein Pilot mit zwei Begleitern los   # 19.12. Paul: 6 statt 25
+	"pilot_verzug_turm": 25,    # … und nach einem zerschossenen Turmkern   # 19.12. Paul
+	"turm_nachbau": 90,         # … und nach einem Turm, den ein gesprengtes Lager mitgerissen hat   # 19.12. Paul
 	"pilot_neu": 30,            # F4: 30 statt 45 – fällt der Pilot, dauert der nächste so lange
 	"pilot_reparatur": 5,       # Sekunden Reparatur vor Ort
 	"kern_leben": 400,          # Turmkern: leer geschossen fällt der Turm aus, bis ein Pilot ihn repariert (20.11., Paul)
@@ -197,6 +211,9 @@ var bekannt := Karte.KEINE       # Brakks letzter bekannter Ort …
 var bekannt_zeit := -99.0        # … und wann
 var wellen := 0
 var _naechste_welle := 0.0
+var _welle_verzug := 0.0         # Aufschub aus Sprengungen vor der Jagd
+var _elite_nr := 0               # so viele Elitetermine sind schon abgelaufen
+var _wartend := 0                # Jäger, die wegen jaeger_max im Schild auf die nächste Welle warten
 var beutewerk: BefehlBeute   # Beute aus zerstörten Fabriken (scripts/befehl24_beute.gd)
 var zangenwerk: BefehlZange   # Zange der Jagdtrupps (scripts/befehl24_zange.gd)
 var ueberlaeufer: BefehlUeberlaeufer   # Überläufer – geheimer Verlauf (scripts/befehl24_ueberlaeufer.gd)
@@ -232,7 +249,7 @@ var schild_mitten: Array[Vector2] = []
 var terminal := Karte.KEINE      # linke obere Zelle des 2×2-Ringterminals
 var medkits: Array = []          # je {"zelle": Vector2i, "da": bool, "knoten": Node3D}
 var _medkit_uhr := 0.0
-var sabotage := {"fabriken": 0, "stellungen": 0, "waelle": 0, "truppen": 0, "geld": 0, "sabotiert": 0}
+var sabotage := {"fabriken": 0, "stellungen": 0, "waelle": 0, "truppen": 0, "geld": 0, "sabotiert": 0, "explosionen": 0, "pilot": 0}
 var log_wege: Array = []         # für die Prüfung: je Gruppe die Felder ihres Wegs
 var schaden_an_brakk := {}       # Quelle (spiel.schadensquelle, gekürzt auf die Art) -> Schaden an Brakk (Balance)
 var _knoten3d: Array = []
@@ -253,6 +270,8 @@ var rueckseite := {}             # Fabrik außerhalb -> Feld an ihrer Rückseite
 var routen := {}                 # Fabrik außerhalb -> Streifenweg (Felder)
 var _streife := {}               # Einheit-ID -> Index im Streifenweg
 var lahm := {}                   # sabotierte Fabrik -> Sekunden, bis sie von selbst wieder läuft
+var lahm_zuender := {}           # … und bis sie in die Luft fliegt (befehl24_sabotage.gd)
+var ueberlast: BefehlSabotage
 var _lager_namen := {}           # Fabrik draußen -> „Lager A“ …
 var _rauch3d := {}               # sabotierte Fabrik -> Rauchsäule und dunkle Leuchtleiste
 var truemmer: Array[Vector2i] = []
@@ -264,6 +283,7 @@ var eskorte: Array = []
 var pilot_auftraege: Array = []  # je {"z": Vector2i, "ab": float}
 var _pilot_ab := 0.0             # frühester Zeitpunkt für einen neuen Piloten (nach einem gefallenen)
 var _hatte_pilot := false
+var _pilot_ziel := Karte.KEINE   # Feld, zu dem der Pilot unterwegs ist
 var _schnellstart := false       # Besatzung der Fabriken steht gleich zu Beginn
 var kills := 0
 var verrat_ueberspringen := false   # Test: ohne Verrat-Sequenz
@@ -272,14 +292,16 @@ var weiter := false                # nach dem Classic-Sieg weitergespielt – di
 static var test_werte := {}       # Tests: überschreiben das Regelpaket (main lädt die Karte beim Start neu)
 var verrat: Verrat24 = null       # läuft gerade die Verrat-Sequenz?
 var verrat_fertig := false
+var auftakt: Befehl24Auftakt = null   # die Szene davor (Landeplatz, Gang, Kamera, Hologramme)
 var _verraeter: Array = []        # die drei Technogunner der Sequenz
-var schild_auf := 1.0             # 0..1 Kuppel des Schilds (schließt sich in der Sequenz)
+var schild_auf := 1.0             # 0..1 Stärke des Schilds (0 = ruhig vor dem Verrat, dann fährt er hoch)
 var nemesis: Nemesis = null       # Nemesis-System – Eliten sind Personen (scripts/nemesis.gd)
 var herausforderer: NemesisHerausforderer = null   # der Boss zu Minute 9 und 14
 var plan_pause := 0.0             # so lange ruhte der Fahrplan schon (Herausforderung)
 var _war_gesperrt := false        # F1: ruhte der Fahrplan im letzten Bild (danach die Schonfrist)
 var sichter: Einheit = null       # Stellung, die Brakk zuletzt gesehen hat (Nemesis: Sichtung)
 var markiert_bis := -1.0          # bis hier kennen alle Trupps Brakks Ort (Markierung)
+var speerspitze: BefehlSpeerspitze   # Rollen der Eliten in der Jagdwelle
 var _zange := {}                 # {"ziel": Vector2i, "erst_bereit": float, "los": bool}
 var _ohne_sicht := {}            # Einheit-ID -> Zeit, seit der sie am Ziel nichts sieht
 var _schussfeld := {}            # Einheit-ID -> {"z", "bis"}
@@ -289,6 +311,10 @@ var _schussfeld := {}            # Einheit-ID -> {"z", "bis"}
 func _init() -> void:
 	beutewerk = BefehlBeute.new(self)
 	zangenwerk = BefehlZange.new(self)
+	speerspitze = BefehlSpeerspitze.new(self)
+	ueberlast = BefehlSabotage.new(self)
+	auftakt = Befehl24Auftakt.new(self)
+	add_child(auftakt)
 	ueberlaeufer = BefehlUeberlaeufer.new(self)
 
 
@@ -304,7 +330,12 @@ func brakk_gewohnheit(a: String) -> void:
 
 ## Elite im Gehen schießen lassen (direkt und Flanke rücken nach, Sperrfeuer weicht zurück).
 func drueckt(e: Einheit) -> bool:
-	return (nemesis != null and nemesis.lernen != null and nemesis.lernen.drueckt(e)) or (taktik != null and taktik.drueckt(e)) or (schildwache != null and schildwache.drueckt(e))   # Sturm schießt im Gehen; Rückweg nach dem Ausfall
+	return (nemesis != null and nemesis.lernen != null and not speerspitze.in_welle(e) and nemesis.lernen.drueckt(e)) or speerspitze.drueckt(e) or (taktik != null and taktik.drueckt(e)) or (schildwache != null and schildwache.drueckt(e))   # Sturm schießt im Gehen; Rückweg nach dem Ausfall
+
+
+## einheit.gd: Lauftempo einer Technoclan-Truppe als Faktor (Profil der Angriffstaktik).
+func truppen_tempo(e: Einheit) -> float:
+	return taktik.tempo(e) if taktik != null else 1.0
 
 
 ## Brakks Lauftempo (Ego-Sicht) – im Kegel eines Unterdrückungsfeuers langsamer.
@@ -326,6 +357,7 @@ func wf(schluessel: String) -> float:
 func einrichten(p_spiel: Node) -> void:
 	spiel = p_spiel
 	karte = spiel.karte
+	karte.befehl24 = true
 	werte = STANDARD.duplicate()
 	var o: Variant = Werte.KARTE_REGELN.get("order24", {})
 	if o is Dictionary:
@@ -586,7 +618,8 @@ func _schock() -> void:
 	if spiel.ego != null:
 		spiel.ego.set("_trauma", 1.0)
 	Ton.spiele(spiel, "schild_bruch", 0.0, 0.0, "tc-arc")
-	spiel.melde(tr("Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d.") % [ringe, vorher, k.fortschritt.stufe], 6.0)
+	auftakt.stoss(1.0)
+	auftakt.melde_danach(tr("Schockimpuls: %d Ringe und alle Erfahrung verloren – zurück von Stufe %d auf Stufe %d.") % [ringe, vorher, k.fortschritt.stufe], 6.0)
 	print("ORDER24 Schock: Stufe %d → %d, %d Ringe weg" % [vorher, k.fortschritt.stufe, ringe])
 
 
@@ -1060,7 +1093,7 @@ func _verraeter_pos(p: Vector2) -> Array[Vector2]:
 	var quer := zum_hq.orthogonal()
 	var aus: Array[Vector2] = []
 	for i in 3:
-		aus.append(p + zum_hq * 2.1 * Werte.ZELLE + quer * (float(i) - 1.0) * 0.6 * Werte.ZELLE)
+		aus.append(p + zum_hq * 2.1 * Werte.ZELLE + quer * (float(i) - 1.0) * 0.8 * Werte.ZELLE)
 	return aus
 
 
@@ -1132,36 +1165,38 @@ func starten() -> void:
 ## Verrat24 tippt die Zeilen; die Ereignisse hier: anlegen (drehen, Anziel-Pose), verrat (roter Rand, Schild schließt sich),
 ## schuss (Einschlag neben Brakk), ueberspringen ([Esc]: alles auf einmal).
 func _verrat_beginnen() -> void:
-	var k: Kommandant = spiel.kommandant
-	var m := schild_mitten[0] if not schild_mitten.is_empty() else karte.mitte(karte.basis)
-	var zum_hq := (m - k.position).normalized()
+	verrat = Verrat24.new()
+	if weiter:
+		verrat.zeilen = Verrat24.ZEILEN_WEITER   # nach dem Sieg – mit Schockimpuls
+	add_child(verrat)
+	auftakt.beginnen(verrat)
+	verrat.ereignis.connect(_verrat_ereignis)
+	verrat.fertig.connect(_verrat_ende)
+	print("ORDER24 Verrat: Brakk geht von %s nach %s, drei Technoclan-Soldaten vor dem Schild" % [str(karte.zelle_bei(auftakt.start)), str(karte.zelle_bei(auftakt.platz))])
+
+
+## Die Drei vom Appell, jeder in seiner Truppenart, in Reihe vor dem offenen Schild, Blick zu Brakk (`p`).
+func appell_stellen(p: Vector2) -> Array[Einheit]:
 	var von := karte.basis
 	for z: Vector2i in spiel.fabriken:
 		if not fabrik_hp.has(z) and str(spiel.fabriken[z]["typ"]) != "pilot":
 			von = z
 	_verraeter.clear()
-	for q: Vector2 in _verraeter_pos(k.position):
-		var e := _neue_truppe("technogunner", von, 0)
+	for q: Vector2 in _verraeter_pos(p):
+		var e := _neue_truppe(str(Nemesis.APPELL[_verraeter.size()][2]), von, 0)
 		e.position = q
-		e._sprite.flip_h = m.x < e.position.x   # Blick zum HQ, Rücken zu Brakk
+		e._sprite.flip_h = p.x < e.position.x
 		_verraeter.append(e)
 	nemesis.appell(_verraeter)   # die Drei vom Appell sind von Anfang an Personen mit Namen
 	schild_auf = 0.0
-	var ego: EgoModus = spiel.ego
-	ego.gier = atan2(-zum_hq.x, -zum_hq.y)   # Blick zum HQ (gier 0 = Norden)
-	ego.nick = -0.08
-	verrat = Verrat24.new()
-	if weiter:
-		verrat.zeilen = Verrat24.ZEILEN_WEITER   # nach dem Sieg – mit Schockimpuls
-	add_child(verrat)
-	verrat.ereignis.connect(_verrat_ereignis)
-	verrat.fertig.connect(_verrat_ende)
-	print("ORDER24 Verrat: Brakk bei %s, drei Technogunner vor dem Schild" % str(karte.zelle_bei(k.position)))
+	var aus: Array[Einheit] = []
+	aus.assign(_verraeter)
+	return aus
 
 
 ## Steuerung gesperrt, solange die Sequenz läuft (ego_modus._frei).
 func sperrt_steuerung() -> bool:
-	return verrat != null or (arena != null and arena.werte_offen())   # H-10: Werte-Tafel der Bossarena offen
+	return verrat != null or auftakt.laeuft() or (arena != null and arena.werte_offen())   # H-10: Werte-Tafel der Bossarena offen
 
 
 func _verrat_ereignis(was: String) -> void:
@@ -1173,6 +1208,7 @@ func _verrat_ereignis(was: String) -> void:
 					e._sprite.flip_h = k.position.x < e.position.x
 					e.zustand = Einheit.Zustand.AUF_POSTEN   # nur für die Anziel-Pose (die Haltung aus der Stellung)
 			if was == "ueberspringen":
+				_verrat_schnell = true
 				schild_auf = 1.0
 				if weiter:
 					_schock()   # auch übersprungen: Erfahrung und Ringe sind weg
@@ -1190,8 +1226,10 @@ func _verrat_ereignis(was: String) -> void:
 			_schuss3d(schuetze.position if schuetze != null else neben, neben)
 			Ton.spiele(spiel, "tc-rail", -2.0)
 			if spiel.ego != null:
-				spiel.ego.set("_trauma", minf(1.0, float(spiel.ego.get("_trauma")) + 0.55))
+				auftakt.stoss(1.0)
 
+
+var _verrat_schnell := false
 
 func _verrat_ende() -> void:
 	for e: Einheit in _verraeter:
@@ -1200,6 +1238,7 @@ func _verrat_ende() -> void:
 	nemesis.appell_abtreten(_verraeter)   # Beam in den Schild – sie rüsten um und kommen mit dem ersten Elitetrupp
 	_verraeter.clear()
 	schild_auf = 1.0
+	auftakt.uebergeben(_verrat_schnell)
 	verrat_fertig = true
 	spiel.erfolg("befehl24")   # Erfolg – die Flucht beginnt
 	if verrat != null:
@@ -1228,13 +1267,16 @@ func _schuss3d(von: Vector2, nach: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.01)
-	if not laeuft and not vorbei and spiel.phase == 0 and _bereit(echt):
+	auftakt.weiter(echt)
+	if not laeuft and not vorbei and spiel.phase == 0 and _bereit(echt) and not (verrat_fertig and auftakt.laeuft()):
+		if verrat_ueberspringen:
+			auftakt.abbrechen()
 		if verrat_fertig or verrat_ueberspringen or spiel.ego == null:
 			starten()
 			spiel.starte_welle(true)   # Kampf ohne Myriaden-Welle: die Fabriken produzieren, die Uhr läuft
 		elif verrat == null:
 			_verrat_beginnen()   # erst die Verrat-Sequenz, die Uhr startet danach
-	if verrat != null:
+	if verrat != null or auftakt.laeuft():
 		_3d_pflegen()
 	if not laeuft or vorbei or spiel.phase != 1:
 		return
@@ -1268,8 +1310,11 @@ func _process(delta: float) -> void:
 	elif _war_gesperrt:
 		_naechste_welle = maxf(_naechste_welle, zeit + Werte.HERAUSFORDERER_SCHONFRIST)   # F1 (26.11., Paul): Schonfrist nach dem Duell
 	_war_gesperrt = gesperrt
+	speerspitze.weiter(echt, k)
 	_tuerme_pflegen(echt)
 	_fabriken_pflegen(k, echt)
+	if not gesperrt:
+		ueberlast.weiter(echt)
 	_abstand_halten(echt)
 	_takt -= echt
 	if _takt <= 0.0:
@@ -1454,6 +1499,8 @@ func ego_ziele() -> Array:
 	var aus: Array = []
 	for t: TechnoZiel in _ziele.values():
 		if not t._tot:
+			if t.art == "schild" and not speerspitze.schilde.has(t.traeger):
+				continue
 			t.ablauf()   # Markierung und Bremse laufen ab
 			aus.append(t)
 	return aus
@@ -1514,6 +1561,19 @@ func _ziele_pflegen() -> void:
 		t.set_meta("treffer_radius", 0.6)
 		t.leben = float(kern[z])
 		t.max_leben = wf("kern_leben")
+	for id: int in speerspitze.schilde:   # Frontschilde der Schildträger
+		var s: Dictionary = speerspitze.schilde[id]
+		var schl := "s%d" % id
+		noch[schl] = true
+		var t: TechnoZiel = _ziele.get(schl, null)
+		if t == null:
+			t = _neues_ziel(schl)
+			t.traeger = id
+			t.art = "schild"
+			t.set_meta("treffer_hoehe", 0.9)
+		t.position = speerspitze._mitte(s)
+		t.leben = float(s["leben"])
+		t.max_leben = float(s["max"])
 	# Überläufer – ohne Schild ist das Technoclan-HQ ein Ziel für Brakks Waffen
 	if geheim and hq_schild_aus and tc_hq_leben > 0.0:
 		noch["hq"] = true
@@ -1604,6 +1664,11 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 			return
 		if herausforderer.typ != null and herausforderer.typ.blockt(e):
 			return   # unter dem Schild seines Bosses
+		if spiel.schuss_herkunft != Vector2.INF and not (spiel.kommandant as Kommandant).oben:
+			var schild := speerspitze.deckt(spiel.schuss_herkunft, e.position)
+			if schild != 0:
+				speerspitze.schild_treffer(schild, menge)   # direkter Schuss von vorn; Flächenschaden geht durch
+				return
 		nemesis.von_brakk(e)   # Begegnung läuft
 		nemesis.faehigkeiten.von_brakk(e, str(spiel.brakk_quelle) == "lanze")   # Ladestrahl stoppt den Sturmlauf
 		if str(spiel.brakk_quelle) == "lanze":
@@ -1637,6 +1702,10 @@ func treffer(t: TechnoZiel, menge: float) -> void:
 			elif war_stellung:
 				sabotage["stellungen"] = int(sabotage["stellungen"]) + 1
 		return
+	if t.art == "schild":
+		speerspitze.schild_treffer(t.traeger, menge)
+		t.leben = float((speerspitze.schilde.get(t.traeger, {}) as Dictionary).get("leben", 0.0))
+		return
 	if t.art == "hq":
 		ueberlaeufer._tc_hq_treffer(menge * BAU_SCHADEN)
 		t.leben = tc_hq_leben
@@ -1665,8 +1734,12 @@ func fabrik_treffer(z: Vector2i, schaden: float) -> void:
 	_alarm(z)
 	_fabrik_getroffen[z] = zeit
 	fabrik_hp[z] = float(fabrik_hp[z]) - schaden
-	if float(fabrik_hp[z]) > 0.0:
-		return
+	if float(fabrik_hp[z]) <= 0.0:
+		fabrik_faellt(z, tr("Fabrik zerstört"), int(w("praemie_fabrik")), int(w("xp_fabrik")))
+
+
+## Trümmer statt Fabrik, ein Ring als Beute (zerschossen oder nach Sabotage gesprengt).
+func fabrik_faellt(z: Vector2i, text: String, betrag: int, xp: int) -> void:
 	fabrik_hp.erase(z)
 	lahm.erase(z)
 	if spiel.fabriken.has(z):
@@ -1680,7 +1753,7 @@ func fabrik_treffer(z: Vector2i, schaden: float) -> void:
 	truemmer.append(z)
 	if Werte.grafik_neu:
 		spiel.effekte.fx("g_tod", karte.mitte(z) + Vector2(0, 16), 1.0)
-	beutewerk._praemie("fabriken", int(w("praemie_fabrik")), tr("Fabrik zerstört"), int(w("xp_fabrik")))
+	beutewerk._praemie("fabriken", betrag, text, xp)
 	beute_legen(z)
 	print("ORDER24 Fabrik %s zerstört bei %.0f s" % [str(z), zeit])
 
@@ -1722,7 +1795,7 @@ const RING_BILD := 64   # Kantenlänge des Ringbilds in Pixeln
 
 
 ## Ringbild: dunkler Grundring, darauf der gefüllte Teil in Technoclan-Lila ab 12 Uhr im Uhrzeigersinn.
-static func ring_bild(anteil: float) -> Image:
+static func ring_bild(anteil: float, farbe: Color = TECHNO_FARBE) -> Image:
 	var img := Image.create(RING_BILD, RING_BILD, false, Image.FORMAT_RGBA8)
 	var m := RING_BILD / 2.0
 	for y in RING_BILD:
@@ -1733,7 +1806,7 @@ static func ring_bild(anteil: float) -> Image:
 				continue
 			var winkel := fposmod(atan2(d.x, -d.y), TAU)   # 0 oben, wächst im Uhrzeigersinn
 			var voll := winkel <= anteil * TAU
-			img.set_pixel(x, y, TECHNO_FARBE if voll else Color(0.1, 0.06, 0.16, 0.7))
+			img.set_pixel(x, y, farbe if voll else Color(0.1, 0.06, 0.16, 0.7))
 	return img
 
 
@@ -1771,7 +1844,7 @@ func kern_treffer(z: Vector2i, menge: float) -> void:
 	kern[z] = 0.0
 	karte.turm_schaden[z] = 1.0e9
 	kern_aus[z] = 0.0
-	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})   # der Pilot repariert ihn, er kommt nicht von selbst wieder
+	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug_turm")})   # der Pilot repariert ihn, er kommt nicht von selbst wieder
 	karte.queue_redraw()
 	spiel.melde(tr("Turmkern zerschossen – der Turm schweigt, bis ein Pilot ihn repariert."), 2.5)
 	print("ORDER24 Turmkern %s leer bei %.0f s" % [str(z), zeit])
@@ -1957,17 +2030,26 @@ func _fabriken_pflegen(k: Kommandant, echt: float) -> void:
 	_piloten()
 
 
-## Fabrik sabotiert: sabotage_lahm Sekunden kein Ersatz; pilot_verzug Sekunden später macht sich ein Pilot auf den Weg.
+## Fabrik sabotiert: kein Ersatz mehr, der Zünder läuft; pilot_verzug Sekunden später macht sich ein Pilot auf den Weg.
+## Den Lohn gibt es erst mit der Explosion – sonst brächte jede Reparatur eine neue Prämie.
 func sabotieren(z: Vector2i) -> void:
 	brakk_gewohnheit("sabotage")
 	karte.ausgefallen[z] = true
 	karte.fortschritt.erase(z)
 	lahm[z] = wf("sabotage_lahm")
 	pilot_auftraege.append({"z": z, "ab": zeit + wf("pilot_verzug")})
-	beutewerk._praemie("sabotiert", int(w("praemie_sabotage")), (tr("Fabrik sabotiert (%d s lahm)") % int(w("sabotage_lahm")) if wf("sabotage_lahm") > 0.0 else tr("Fabrik sabotiert – lahm, bis ein Pilot sie repariert")), int(w("xp_sabotage")))
+	var mit_zuender := wf("sabotage_zuender") > 0.0
+	var satz := tr("Fabrik sabotiert – lahm, bis ein Pilot sie repariert")
+	if mit_zuender:
+		satz = tr("Zünder läuft: Explosion in %d s") % int(w("sabotage_zuender"))
+	elif wf("sabotage_lahm") > 0.0:
+		satz = tr("Fabrik sabotiert (%d s lahm)") % int(w("sabotage_lahm"))
+	beutewerk._praemie("sabotiert", 0 if mit_zuender else int(w("praemie_sabotage")), satz, 0 if mit_zuender else int(w("xp_sabotage")))
 	if spiel.get("_einblendung") != null:
 		spiel._einblendung.banner(tr("FABRIK LAHMGELEGT"), tr("%s: kein Nachschub") % lager_name(z).replace("Lager", tr("Lager")), Color("ffb03a"))
 	Ton.spiele(spiel, "schild_bruch", -4.0, 0.0, "tc-arc")
+	if wf("sabotage_zuender") > 0.0:
+		ueberlast.zuenden(z)
 	karte.queue_redraw()
 	print("ORDER24 Fabrik %s sabotiert bei %.0f s" % [str(z), zeit])
 
@@ -2047,11 +2129,15 @@ func _alarm_auf_brakk(k: Kommandant) -> void:
 ## nach pilot_neu Sekunden. Zerstörte Fabriken repariert er nicht.
 func _piloten() -> void:
 	pilot_auftraege = pilot_auftraege.filter(func(a: Dictionary) -> bool: return lahm.has(a["z"] as Vector2i) or karte.turm_lahm(a["z"] as Vector2i))
+	pilot_auftraege.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:   # erst die Zünder, dann nach der Zeit
+		var za := lahm_zuender.has(a["z"])
+		return za if za != lahm_zuender.has(b["z"]) else float(a["ab"]) < float(b["ab"]))
 	if _hatte_pilot and not is_instance_valid(pilot):
 		pilot = null
 		_hatte_pilot = false
 		_pilot_ab = zeit + wf("pilot_neu")
 		eskorte.clear()
+		ueberlast.pilot_gefallen(_pilot_ziel)
 		print("ORDER24 Pilot gefallen bei %.0f s – der nächste in %d s" % [zeit, int(w("pilot_neu"))])
 	if pilot != null or pilot_auftraege.is_empty():
 		return
@@ -2064,6 +2150,7 @@ func _piloten() -> void:
 			von = z
 	pilot = _neue_truppe("pilot", von, 0)
 	_hatte_pilot = true
+	_pilot_ziel = a["z"]
 	eskorte.clear()
 	for i in 2:
 		eskorte.append(_neue_truppe(Werte.ALARM_TRUPPEN[0], von, 1))
@@ -2091,6 +2178,7 @@ func reparaturziel(p: Einheit) -> Dictionary:
 	if zeit < float((pilot_auftraege[0] as Dictionary)["ab"]):
 		return {}   # auch ein Pilot, der schon draußen ist, wartet pilot_verzug ab
 	var z: Vector2i = (pilot_auftraege[0] as Dictionary)["z"]
+	_pilot_ziel = z
 	var neben: Vector2i = rueckseite.get(z, Karte.KEINE)
 	if neben == Karte.KEINE:
 		# Turm – das nächste freie Feld daneben, das der Pilot zu Fuß erreicht
@@ -2250,7 +2338,7 @@ func balken_anteil() -> float:
 		return clampf(ueberlaeufer._myr_uhr / maxf(1.0, wf("myr_takt")), 0.0, 1.0)
 	if not jagd:
 		return clampf(plan_zeit() / maxf(1.0, wf("jagd_start")), 0.0, 1.0)
-	var takt := maxf(1.0, welle_takt_jetzt())
+	var takt := maxf(1.0, _wellenraster())
 	return clampf(1.0 - (_naechste_welle - zeit) / takt, 0.0, 1.0)
 
 
@@ -2269,7 +2357,7 @@ func _ablauf(k: Kommandant) -> void:
 		_phase_vorher = p
 		if p == "sabotage":
 			spiel._einblendung.banner(tr("BEFEHL 24"), tr("Die Verteidigung steht – sabotiere Fabriken"), Color("ffb84d"))
-			spiel.melde(tr("Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), Erdwälle mit [C] sprengen, Turmkerne zerschießen."), 7.0)
+			spiel.melde(tr("Sabotage: [F] an der Rückseite einer Fabrik halten (roter Streifen am Boden), dann den Piloten aufhalten, bis sie explodiert."), 7.0)
 		elif p == "jagd" and not jagd:
 			_jagd_eroeffnen(k)
 		elif p == "vorstoss" and not jagd:
@@ -2286,8 +2374,8 @@ func _ablauf(k: Kommandant) -> void:
 	_bekannt_pflegen(k)
 	_trupps_lenken(k)
 	if zeit >= _naechste_welle:
-		_naechste_welle += welle_takt_jetzt()
 		_jagdwelle()
+		_naechste_welle = _wellentermin(_naechste_welle + _wellenraster())
 	_eskalation()
 	if phase() == "vorstoss" and not hq_eingenommen and zeit >= _vorstoss_wahl:
 		_vorstoss_waehlen()
@@ -2329,10 +2417,18 @@ func _bekannt_pflegen(k: Kommandant) -> void:
 		bekannt_zeit = zeit
 
 
+## Nachschub gestört: die nächste Jagdwelle kommt `sek` später – vor der Jagd zählt es für die erste.
+func verzoegere_welle(sek: float) -> void:
+	if jagd:
+		_naechste_welle += sek
+	else:
+		_welle_verzug += sek
+
+
 ## Stufe 2: Zwei Drittel der Truppen bilden Jagdtrupps zu trupp_min–trupp_max, der Rest bleibt in den Nestern.
 func _jagd_eroeffnen(k: Kommandant) -> void:
 	jagd = true
-	_naechste_welle = zeit + wf("welle_takt")
+	_naechste_welle = _wellentermin(zeit + wf("welle_takt") + _welle_verzug)
 	spiel._einblendung.banner(tr("BEFEHL 24 · STUFE 2"), tr("„Findet ihn.“"), Color("ff5a6e"))
 	spiel.melde(tr("Sonde 7: „Befehl 24, Stufe 2. Findet ihn.“"), 6.0)
 	Ton.spiele(spiel, "wellenstart", 0.0, 0.0, "alert")
@@ -2342,7 +2438,7 @@ func _jagd_eroeffnen(k: Kommandant) -> void:
 	var alle := _truppen().filter(func(x: Variant) -> bool: return x != pilot and not eskorte.has(x) and not jaeger.has((x as Node).get_instance_id()) and not _ist_innen(x as Einheit))
 	var bp := karte.mitte(bekannt)
 	alle.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.position.distance_squared_to(bp) < b.position.distance_squared_to(bp))
-	var soll := roundi(float(alle.size()) * wf("jagd_anteil") / 100.0)
+	var soll := mini(roundi(float(alle.size()) * wf("jagd_anteil") / 100.0), jagdplatz())
 	var gewaehlt: Array = alle.slice(0, soll)
 	# zu Trupps zusammenfassen: nach Lage sortiert (wer nah beieinander steht, jagt zusammen)
 	var mitte := karte.mitte(karte.basis)
@@ -2382,8 +2478,40 @@ func _neuer_trupp(mitglieder: Array, modus: String) -> Dictionary:
 	return t
 
 
-## Neuer Jagdtrupp aus den Fabriken im Schild: welle_groesse (minus zerstörte Fabriken draußen, dauerhaft), jede elite_jede-te
-## Welle ein Elitetrupp aus genau drei.
+## So viele Jäger dürfen noch dazukommen, bis jaeger_max lebende unterwegs sind.
+func jagdplatz() -> int:
+	var da := 0
+	for t: Dictionary in trupps:
+		for x: Variant in t["mitglieder"]:
+			if is_instance_valid(x) and (x as Einheit).leben > 0.0:
+				da += 1
+	return maxi(0, int(w("jaeger_max")) - da)
+
+
+## Fahrplanzeit, zu der der nächste Elitetrupp fällig ist (INF = keiner).
+func elite_termin() -> float:
+	return wf("elite_ab") + wf("elite_takt") * float(_elite_nr) if wf("elite_takt") > 0.0 else INF
+
+
+## Abstand der Wellen im Raster: elite_takt geteilt durch die gerade Zahl, die welle_takt_jetzt am nächsten kommt. So
+## liegt jeder Elitetermin genau auf einer Welle, und in jede Minute fallen gleich viele Wellen.
+func _wellenraster() -> float:
+	if wf("elite_takt") <= 0.0 or welle_takt_jetzt() >= wf("elite_takt"):
+		return welle_takt_jetzt()
+	return wf("elite_takt") / (2.0 * maxf(1.0, roundf(wf("elite_takt") / welle_takt_jetzt() * 0.5)))
+
+
+## Nächster Wellentermin: der Rasterpunkt, der `soll` am nächsten liegt.
+func _wellentermin(soll: float) -> float:
+	if wf("elite_takt") <= 0.0:
+		return soll
+	var elite := elite_termin() + plan_pause
+	var termin := elite + ceilf((soll - elite) / _wellenraster() - 0.5) * _wellenraster()
+	return termin if termin > zeit + 1.0 else termin + _wellenraster()
+
+
+## Neue Jagdwelle aus den Fabriken im Schild: welle_groesse (minus zerstörte Fabriken draußen, dauerhaft). Ist ein
+## Elitetrupp fällig, zieht er mit ihr los. Über jaeger_max wartet der Rest im Schild, höchstens eine Wellengröße.
 func _jagdwelle() -> void:
 	var quellen: Array[Vector2i] = []
 	for z: Vector2i in spiel.fabriken:
@@ -2391,17 +2519,29 @@ func _jagdwelle() -> void:
 			quellen.append(z)
 	if quellen.is_empty():
 		return
-	wellen += 1
-	var elite := int(w("elite_jede")) > 0 and wellen % int(w("elite_jede")) == 0
+	var platz := jagdplatz()
+	var anteil := _wellenraster() / welle_takt_jetzt()   # kürzerer Abstand, kleinere Welle: gleich viele Truppen je Minute
 	var wachsen := floori(maxf(0.0, plan_zeit() - wf("jagd_start")) / maxf(10.0, wf("welle_wachsen_sek")))   # Eskalation
-	var n := 3 if elite else maxi(1, int(w("welle_groesse")) + wachsen - floori(float(sabotage["fabriken"]) * wf("welle_minus_je_fabrik")))
-	var stufe := 4 if elite else (3 if plan_zeit() >= wf("faehigkeit_ab") else (2 if plan_zeit() >= wf("stufe2_ab") else 1))
-	var neu: Array = []
+	var groesse := maxi(mini(1, int(w("welle_groesse"))), roundi(anteil * (int(w("welle_groesse")) + wachsen - floori(float(sabotage["fabriken"]) * wf("welle_minus_je_fabrik")))))
+	if platz < mini(3, int(w("jaeger_max"))):
+		_wartend = groesse   # kein Platz: die ganze Welle (und ein fälliger Elitetrupp) wartet auf den nächsten Termin
+		print("ORDER24 Welle wartet im Schild bei %.0f s (%d Jäger unterwegs)" % [zeit, int(w("jaeger_max")) - platz])
+		return
+	wellen += 1
+	var elite := plan_zeit() >= elite_termin() - 0.5 or (int(w("elite_jede")) > 0 and wellen % int(w("elite_jede")) == 0)
+	var eliten: Array = []
 	if elite:
-		neu = nemesis.elitetrupp(quellen)   # der Elitetrupp sind Personen (Benannte zuerst, bis zu fünf)
-		n = 0
+		while elite_termin() <= plan_zeit() + 0.5:
+			_elite_nr += 1
+		eliten = nemesis.elitetrupp(quellen)   # der Elitetrupp sind Personen (Benannte zuerst)
 		_elite_ton()
 		_elite_zeile_bis = zeit + Werte.NEMESIS_ELITE_ZEILE_SEK
+	var will := groesse + _wartend
+	var personen: Array = eliten.filter(func(e: Variant) -> bool: return not nemesis.person_von(e as Einheit).is_empty())
+	var n := clampi(platz - eliten.size(), 0, will)
+	_wartend = mini(will - n, groesse)
+	var stufe := 3 if plan_zeit() >= wf("faehigkeit_ab") else (2 if plan_zeit() >= wf("stufe2_ab") else 1)
+	var neu: Array = []
 	for i in n:
 		var z: Vector2i = quellen[i % quellen.size()]
 		var typ := str(spiel.fabriken[z]["typ"])
@@ -2411,21 +2551,21 @@ func _jagdwelle() -> void:
 			if not liste.is_empty():
 				faehig = str(liste.pick_random())
 		neu.append(_neue_truppe(typ, z, stufe, faehig))
-	n = neu.size()
-	var anzahl := 1
-	if elite:
-		_neuer_trupp(neu, "jagd")
-	elif taktik != null and taktik.an() and spiel.kommandant != null:
-		anzahl = taktik.welle(neu, wellen)   # Funkortung und Angriffstaktik
+	neu.append_array(eliten.filter(func(e: Variant) -> bool: return not personen.has(e)))   # Doppelgänger, Verstärkung
+	n = neu.size() + personen.size()
+	var anzahl := 0
+	if taktik != null and taktik.an() and spiel.kommandant != null:
+		anzahl = taktik.welle(neu, wellen, "", personen)   # Funkortung und Angriffstaktik
 	else:
-		anzahl = 0
+		neu.append_array(personen)
 		for teil: Array in _aufteilen(neu):   # mehrere kleine Trupps statt eines großen Pulks
 			_neuer_trupp(teil, "jagd")
 			anzahl += 1
-	spiel.melde((tr("Ein Elitetrupp verlässt den Schild (%d).") % n) if elite else (tr("Jagdtrupps verlassen den Schild (%d in %d Trupps).") % [n, anzahl] if anzahl > 1 else tr("Ein Jagdtrupp verlässt den Schild (%d).") % n), 3.0)
+	var text := tr("Jagdtrupps verlassen den Schild (%d in %d Trupps).") % [n, anzahl] if anzahl > 1 else tr("Ein Jagdtrupp verlässt den Schild (%d).") % n
+	spiel.melde(tr("Elitetrupp mit Jagdtruppen verlässt den Schild (%d).") % n if elite else text, 3.0)
 	if spiel.has_method("befehl24_protokoll"):
-		spiel.befehl24_protokoll("welle", {"welle": wellen, "n": n, "elite": elite, "trupps": anzahl, "stufe": stufe, "taktik": taktik.letzte if not elite and taktik != null and taktik.an() else ""})   # Taktik
-	print("ORDER24 Welle %d bei %.0f s: %d%s · Stufe %d · Takt %.0f s" % [wellen, zeit, n, " Elite" if elite else "", stufe, welle_takt_jetzt()])
+		spiel.befehl24_protokoll("welle", {"welle": wellen, "n": n, "elite": elite, "trupps": anzahl, "stufe": stufe, "wartend": _wartend, "taktik": taktik.letzte if taktik != null and taktik.an() else ""})
+	print("ORDER24 Welle %d bei %.0f s: %d%s · Stufe %d · Takt %.0f s%s" % [wellen, zeit, n, " mit %d Eliten" % eliten.size() if elite else "", stufe, welle_takt_jetzt(), " · %d warten" % _wartend if _wartend > 0 else ""])
 
 
 ## Der Elitetrupp meldet sich beim Erscheinen mit genau einem eigenen Ton. Er soll nicht in der
@@ -2515,6 +2655,12 @@ func _trupp_ziel(e: Einheit, t: Dictionary) -> Vector2i:
 				_suchziel[id] = s
 			return s["z"]
 	if t.has("taktik") and taktik.an():
+		var sz := speerspitze.ziel(e, t)   # Schildträger voran, die Welle dahinter
+		if sz != Karte.KEINE:
+			return sz
+		var ez := zangenwerk.etappe(e, t)   # erst durch den eigenen Ausgang und auf die eigene Seite
+		if ez != Karte.KEINE:
+			return ez
 		var tz := taktik.ziel(e, t)   # Feuerschutz, Hinterhalt
 		if tz != Karte.KEINE:
 			return tz
@@ -2685,7 +2831,19 @@ func _tor_setzen() -> void:
 
 # ------------------------------------------------------------------ Vorstoß
 
-## Ab vorstoss_start bekommt ein Jagdtrupp das Myriaden-HQ als Ziel (fällt er, nach 20 s der nächste).
+## Darf dieser Trupp zum Myriaden-HQ abgezogen werden? Nicht mit Eliten und nicht, wenn er gerade an Brakk dran ist.
+func vorstoss_frei(t: Dictionary) -> bool:
+	var bp: Vector2 = (spiel.kommandant as Kommandant).position
+	for x: Variant in t["mitglieder"]:
+		var e := x as Einheit
+		if bool(e.daten.get("elite", false)) or (e.position.distance_to(bp) <= SICHT_JAEGER * Werte.ZELLE and karte.sicht_frei(e.position, bp)):
+			return false
+		if nemesis != null and nemesis._begegnung.has(e.get_instance_id()):
+			return false
+	return true
+
+
+## Ab vorstoss_start bekommt ein freier Jagdtrupp das Myriaden-HQ als Ziel (fällt er, nach 20 s der nächste).
 func _vorstoss_waehlen() -> void:
 	for t: Dictionary in trupps:
 		if str(t["modus"]) == "vorstoss" and not (t["mitglieder"] as Array).is_empty():
@@ -2694,7 +2852,8 @@ func _vorstoss_waehlen() -> void:
 	var bester: Dictionary = {}
 	var beste := INF
 	for t: Dictionary in trupps:
-		if (t["mitglieder"] as Array).is_empty():
+		t["mitglieder"] = (t["mitglieder"] as Array).filter(func(x: Variant) -> bool: return is_instance_valid(x))
+		if (t["mitglieder"] as Array).is_empty() or not vorstoss_frei(t):
 			continue
 		var d: float = (t.get("mitte", (t["mitglieder"][0] as Node2D).position) as Vector2).distance_to(hq)
 		if d < beste:
@@ -3218,6 +3377,9 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	for zu: Dictionary in zuender:
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Sprengladung: %d s") % ceili(float(zu["rest"])), 16, Color("ff9a3d"))
 		y += 20.0
+	for zeile: Array in ueberlast.hud_zeilen():
+		Stil.schreibe_mittig(bild, Vector2(m.x, y), str(zeile[0]), 16, zeile[1])
+		y += 20.0
 	# Sabotage
 	var k: Kommandant = spiel.kommandant
 	if not sabo.is_empty():
@@ -3340,17 +3502,9 @@ func _3d_pflegen() -> void:
 		_terminal_mat.emission_energy_multiplier = 0.6 + 3.4 * nah + 0.4 * sin(float(t_ms) / 250.0) * nah
 	while _schild3d.size() < schild_mitten.size():
 		var p: Vector2 = schild_mitten[_schild3d.size()]
-		var mi := MeshInstance3D.new()
-		var kugel := SphereMesh.new()
-		kugel.radius = SCHILD_RADIUS
-		kugel.height = SCHILD_RADIUS * 1.2
-		mi.mesh = kugel
-		mi.material_override = _leucht(TECHNO_FARBE, 0.16)
-		mi.position = Vector3(p.x / Werte.ZELLE, 0.0, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
-		hd.add_child(mi)
-		_schild3d.append(mi)
+		_schild3d.append(BefehlSchild.bauen(hd, Vector3(p.x / Werte.ZELLE, 0.0, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE), SCHILD_RADIUS))
 	if not _schild3d.is_empty():
-		(_schild3d[0] as Node3D).scale = Vector3.ONE * maxf(0.001, schild_auf)   # Verrat – der Schild schließt sich
+		BefehlSchild.pflegen(_schild3d[0] as MeshInstance3D, schild_auf)   # Verrat – der Schild fährt hoch
 		(_schild3d[0] as Node3D).visible = not hq_schild_aus
 	ueberlaeufer._myr_3d(hd)
 	# Heilturm am Myriaden-HQ – der echte Heilturm am Boden, pulsiert beim Heilen
@@ -3381,7 +3535,7 @@ func _3d_pflegen() -> void:
 		if not _rueck3d.has(z):
 			_rueck3d[z] = _kasten3d(hd, Vector3(0.8, 0.03, 0.8), Color("ff5a6e"), Vector3(float(r.x) + 0.5, 0.02, float(r.y) + 0.5))
 		var rm: MeshInstance3D = _rueck3d[z]
-		rm.visible = fabrik_hp.has(z) and not lahm.has(z)
+		rm.visible = fabrik_hp.has(z) and not lahm.has(z) and not karte.verborgen.has(z)
 		rm.transparency = 0.45 + 0.35 * sin(float(Time.get_ticks_msec()) / 300.0)
 	# Sprengladungen am Boden (rot-gelbe Kästen), tickende Ladungen auf dem Wall (blinken), Trümmer, qualmende Türme
 	# t_ms von oben
@@ -3417,6 +3571,7 @@ func _3d_pflegen() -> void:
 	_fabrik_balken_pflegen(hd)
 	beutewerk._beute_3d(hd)
 	beutewerk._sabotage_3d(hd)
+	ueberlast.bild_3d(hd)
 	beutewerk._einnahme_3d(hd)
 	for z: Vector2i in kern_aus:
 		if not _qualm3d.has(z):
@@ -3541,6 +3696,7 @@ func _ende(sieg: bool) -> void:
 		return
 	for t: Dictionary in trupps:
 		taktik.ende(t)   # Bilanz der Trupps, die noch stehen
+	speerspitze.ende()
 	nemesis.lauf_ende()   # Rang +1 für die, die Brakk hart zugesetzt oder ohne Bergung überstanden haben
 	print("ORDER24 Ende: %s nach %.0f s · Sabotage %s · Kills %d · Deckung %d %% · Schaden an Brakk %s" % ["Sieg" if sieg else "Niederlage", zeit, str(sabotage), kills, roundi(100.0 * deckung_sek / maxf(1.0, zeit)), str(schaden_an_brakk)])
 	spiel.befehl24_protokoll("ende", {"sieg": sieg, "sabotage": sabotage.duplicate(), "kills": kills, "wellen": wellen, "deckung_prozent": roundi(100.0 * deckung_sek / maxf(1.0, zeit))})
@@ -3566,7 +3722,7 @@ func _ende(sieg: bool) -> void:
 
 ## Spielstil nach der Partie: viel Sabotage → Saboteur, viel in Deckung und wenig Kills → Geist, sonst Berserker.
 func spielstil() -> Array:
-	var fabriken := int(sabotage["fabriken"]) + int(sabotage["sabotiert"])
+	var fabriken := int(sabotage["fabriken"]) + int(sabotage["sabotiert"]) - int(sabotage["explosionen"])   # gesprengte zählen einmal
 	var deckung := deckung_sek / maxf(1.0, zeit)
 	if fabriken + int(int(sabotage["waelle"]) / 2.0) >= 3:
 		return ["Saboteur", "%d Fabriken zerstört oder sabotiert, %d Erdwälle gesprengt" % [fabriken, int(sabotage["waelle"])]]   # sprache: fest (gespeicherter Bericht, BrakkSieg übersetzt)
@@ -3674,6 +3830,7 @@ class TechnoZiel extends Gegner:
 	var o24: Order24
 	var einheit: Einheit = null
 	var zelle := Karte.KEINE
+	var traeger := 0   # Einheit, deren Frontschild dieses Ziel ist
 	var art := ""
 	var _ablauf_ms := -1
 

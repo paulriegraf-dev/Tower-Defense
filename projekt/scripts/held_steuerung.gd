@@ -112,6 +112,8 @@ func _maus(e: InputEventMouseButton) -> bool:
 	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and zielt != "":
 		brich_ab()
 		return true
+	if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed and gewaehlt():
+		waehle_ab()   # der Klick wirkt weiter: auf einem Gebäude Abriss, auf freiem Feld nichts (main)
 	if e.button_index != MOUSE_BUTTON_LEFT:
 		return false
 	if not e.pressed:
@@ -230,6 +232,12 @@ func ueber_held(p: Vector2) -> bool:
 		return false
 	var maus: Vector2 = spiel.maus_welt()
 	return not _gebaeude(k.karte.haupt(k.karte.zelle_bei(maus))) and not _truppe_bei(maus)
+
+
+## Held abwählen (Rechtsklick aufs Feld, Tipp aufs Emblem); das Heldenmenü geht mit zu.
+func waehle_ab() -> void:
+	spiel._hud.held_menue.schliesse()
+	spiel._waehle_aus(Vector2(-9999, -9999), Karte.KEINE)
 
 
 func waehle() -> void:

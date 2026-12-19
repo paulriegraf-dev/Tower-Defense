@@ -350,6 +350,9 @@ func boden_sek(art: String) -> float:
 ## H-6: Reichweitenring 10 Felder um ihn, sobald das Laservisier der nächste Schritt ist (oder läuft): dünn gestrichelt,
 ## breit und pulsierend, wenn Brakk drin ist.
 func _reichweite_pflegen(k: Kommandant) -> void:
+	if not h.einheit._sprite.visible:   # unsichtbar: der Ring verriete, wo er ist
+		reichweite_ring(false, 0.0, false, false)
+		return
 	var laeuft := str(h.angriff.get("art", "")) == "laser" and str(h.angriff.get("teil", "")) != "fenster"
 	var drin := h.einheit.position.distance_to(k.position) <= Werte.BOSS_SNIPER_LASER_WEITE * Werte.ZELLE
 	reichweite_ring(h.zustand == "duell" and (laeuft or h.naechste_arten().has("laser")), Werte.BOSS_SNIPER_LASER_WEITE, drin, false)
@@ -361,13 +364,13 @@ func wut() -> void:
 
 
 func immer(dt: float, k: Kommandant) -> void:
-	_reichweite_pflegen(k)   # H-6
 	if laserbild != null:   # Boss-Präsenz 4
 		laserbild.weiter(dt)
 		if not laserbild.zerfaellt() and not (str(h.angriff.get("art", "")) == "laser" and str(h.angriff.get("teil", "")) == "typ" and str(h.angriff.get("phase", "")) in ["ziel", "strahl"]):
 			laserbild.aus()   # abgebrochen (Vergeltung, Duell-Ende)
 	bild.weiter(dt)   # H3
 	dunkel.weiter(dt)
+	_reichweite_pflegen(k)   # nach dem Ausblenden: kein Bild zu spät weg
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()   # abgebrochen (Ziel verloren, ohne Sicht): kein gehaltenes Ausholen
 	elite.weiter(dt, k)

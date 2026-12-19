@@ -21,6 +21,8 @@ extends SceneTree
 ## auftragsbot=1 (Paul): Koffer zufällig, die genommenen Akten werden gezielt verfolgt (werkzeuge/auftragsbot.gd);
 ## je Runde schreibt Paul gewählt/erfüllt/verfehlt nach user://paul_statistik.jsonl.
 ## reaktiv=0 (Kontrolle): die Reaktionsregeln leck, sprenger, konter, fabrik_bedraengt der Kaufpläne bleiben aus.
+## held=schaden|stuetze (spiele): kauft und führt den Helden des Anführers (scripts/labor/held_bot.gd) ab Runde held_ab=3;
+## ausbilden=1 kauft Stufen dazu. Je Runde steht sein Beitrag unter "held".
 ## tempo = Simulationsschritte je Bild (Ergebnis unabhängig davon), grafik = neu (Standard, rechnet wie HD, ohne 3D) oder hd; klassisch rechnet anders (Trefferzeiten ab Stufe 2 hängen an den Bildern).
 ##
 ## Je Partie: Samen, Anführer, Kaufplan, je Runde Leben vorher/nachher, verlorene Checkpoints, Geld zu Beginn der
@@ -39,6 +41,7 @@ const MEILENSTEINE: Array[String] = ["fabrik_3", "fabrik_4", "stufe1_erste", "st
 var modus := ""
 var args: PackedStringArray
 var optionen := {}
+var held_bot: HeldBot
 var auftragsbot: Auftragsbot   # auftragsbot=1 (nur Paul): verfolgt die genommenen Akten
 
 # --- spiele
@@ -193,6 +196,8 @@ func _spiele_schritt() -> bool:
 			else:
 				plan = Kaufplan.new(kaufplan_name, s)
 			auftragsbot = Auftragsbot.new(s) if anfuehrer == "paul" and optionen.get("auftragsbot", "") == "1" else null
+			held_bot = null
+			partie["held"] = str(optionen.get("held", ""))
 			partie["meilensteine"] = {}
 			for m: String in MEILENSTEINE:
 				partie["meilensteine"][m] = null
@@ -204,6 +209,8 @@ func _spiele_schritt() -> bool:
 				Engine.time_scale = Werte.SPIELTEMPO * tempo
 				if plan is Nachspiel:
 					plan.richte_ein(bot)
+				if str(optionen.get("held", "")) != "":
+					held_bot = HeldBot.new(bot, anfuehrer, str(optionen["held"]), int(optionen.get("held_ab", "3")), str(optionen.get("ausbilden", "0")) == "1")
 				schritt = "bauen"
 		"bauen":
 			var s: Node = bot.spiel
@@ -214,11 +221,15 @@ func _spiele_schritt() -> bool:
 			bot.zuege_abholen()
 			var t_kauf := Time.get_ticks_usec()
 			var ruecklage := mini(auftragsbot.vor_kauf(bot), int(s.budget)) if auftragsbot != null else 0
+			if held_bot != null:
+				ruecklage += held_bot.vor_kauf()
 			s.budget -= ruecklage   # Budget-Ziel der Akten: der Kaufplan sieht dieses Geld nicht
 			plan.kaufe(bot)
 			s.budget += ruecklage
 			if auftragsbot != null:
 				auftragsbot.nach_kauf(bot)
+			if held_bot != null:
+				held_bot.nach_kauf()
 			if not plan is Nachspiel:
 				bot.besatzung_zuweisen()   # 29.11. Stufen v2: Pfeile auf freie Tuerme
 			zeiten["kauf"] += (Time.get_ticks_usec() - t_kauf) / 1000000.0
@@ -239,6 +250,8 @@ func _spiele_schritt() -> bool:
 		"welle":
 			var s: Node = bot.spiel
 			bot.beobachter.tick()
+			if held_bot != null:
+				held_bot.tick()
 			if s.phase == 1:
 				# Gegenangriff (Runde 20): keine Bauphase, aber alles außer Erdwällen darf gebaut werden – nachkaufen
 				if s.endkampf:
@@ -275,6 +288,8 @@ func _runde_schliessen() -> void:
 	for f: bool in s.karte.cp_feind:
 		cps.append(f)
 	runde["leben_nachher"] = s.leben
+	if held_bot != null and s.kommandant != null:
+		runde["held"] = held_bot.beitrag()
 	runde["checkpoints_verloren"] = int(s._cp_verloren)
 	runde["checkpoints_beim_gegner"] = cps
 	runde["geld_ende"] = s.budget

@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.12** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.13** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,15 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.13:**
+
+- Helden im Normalmodus: Fähigkeiten mit längeren Pausen und deutlichem „bereit“, etwas weniger Schaden; Erfahrung vor allem für überlebte Runden
+- Wellen 6 bis 19 kommen als Aufstellungen: Schildfront, Keil und Doppelkolonne; Eliten erst allein, dann im Verbund
+- Befehl 24: neues Intro mit Sonde 7 als Hologramm, bei dem die Verteidigung vom Himmel fällt; Jagdwellen mit Eliten an der Spitze
+- Laserzaun: 200 statt 40 Schaden je Sekunde; Feldlazarett, Instandsetzung, Peilsender und Kommandozentrale verbessert
+- Scharfschützen-Eliten flackern nicht mehr beim Tarnen; der Minigun des Technogunners kann man ausweichen
+- Brakk läuft in der Schultersicht richtig, statt zu schweben
 
 **Neu in Patch 1.12:**
 

@@ -29,7 +29,7 @@ func _initialize() -> void:
 	r["brakk_schaden"] = 0
 	r["geheim_ab"] = 0
 	r["welle_takt"] = 9999
-	r["elite_jede"] = 0
+	r["elite_takt"] = 0
 	r["flucht_sek"] = 0
 	r["jagd_start"] = 0
 	r["vorstoss"] = false
@@ -327,7 +327,7 @@ func _punkt2_start() -> void:
 func _punkt2_ansage() -> void:
 	var h := o.herausforderer
 	pruefe(h.zustand == "angesagt" and o.phase_text() == "Herausforderung", "10 s vorher angesagt, Phasenzeile „%s“" % o.phase_text())
-	pruefe(str(spiel.get("_meldung")).contains("Da kommt einer allein"), "Sonde 7: „Da kommt einer allein. Er will dich.“")
+	pruefe(str(spiel.get("_meldung")).contains("Da kommt einer allein"), "Sonde 7: „Da kommt einer allein. Er will dich.“ (Meldung: %s)" % str(spiel.get("_meldung")))
 	pruefe(absf(float((h.protokoll[0] as Dictionary)["bei"]) - (float(merk["auftritt_um"]) - 10.0)) < 0.2, "Ansage 10 s vorher")
 
 

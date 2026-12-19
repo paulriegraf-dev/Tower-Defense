@@ -92,7 +92,8 @@ function werten(mit, ablauf) {
 		const gl = mit.gl.filter(([, t]) => t >= a.t && t <= bis + 100);
 		const zahl = (n) => gl.filter((g) => g[0] === n).length;
 		const dauer = (n) => gl.filter((g) => g[0] === n).reduce((s, g) => s + g[2], 0);
-		schritte.push({ n: a.n, ms: Math.round(bild), roh: bild, link: zahl("linkProgram"), link_ms: Math.round(dauer("linkProgram")),
+		const alle = mit.bilder.filter(([t]) => t >= a.t && t <= bis);
+		schritte.push({ n: a.n, ms: Math.round(bild), roh: bild, mittel: alle.length ? +(alle.reduce((m, [, d]) => m + d, 0) / alle.length).toFixed(1) : 0, link: zahl("linkProgram"), link_ms: Math.round(dauer("linkProgram")),
 			tex: zahl("texImage2D") + zahl("texImage3D") + zahl("texStorage2D"), tex_ms: Math.round(dauer("texImage2D") + dauer("texImage3D")),
 			buf: zahl("bufferData"), nachweis: e ? e.nachweis : null, neu: e && e.neu && e.neu.length ? e.neu : undefined });
 	}

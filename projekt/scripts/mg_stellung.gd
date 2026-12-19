@@ -42,8 +42,8 @@ func reichweite(z: Vector2i) -> float:
 	if stoss_an():
 		var e := besatzung(z)
 		if e != null:
-			plus = float(besatzung_mod(e)["reichweite"])   # Scharfschütze, Lafette, Späher, Rückstoßdüse
-	return maxf(0.5, float(w["reichweite"]) + plus + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + Werte.mod("truppen_reichweite"))
+			plus = float(besatzung_mod(e)["reichweite"])   # Scharfschütze, Lafette, Späher
+	return maxf(0.5, float(w["reichweite"]) + plus + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + karte.peil_weite(z) + Werte.mod("truppen_reichweite"))
 
 
 # ------------------------------------------------------------------ 7.12. (S1) Besatzung bringt ihre Truppe mit
@@ -86,8 +86,6 @@ func besatzung_mod(e: Einheit) -> Dictionary:
 				m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
 			"spaeher":
 				m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
-			"rueckstoss":
-				m["reichweite"] = float(m["reichweite"]) + Werte.RUECKSTOSS_STELLUNG
 			"kaliber":
 				m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
 			"ueberladung":

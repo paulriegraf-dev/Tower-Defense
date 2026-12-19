@@ -119,7 +119,7 @@ func _doppel_schuss(erstes: Gegner) -> void:
 	doppel.bild.flip_h = ziel.position.x < ort.x
 	doppel.bild.angriff(float(d["angriff_dauer"]) / takt_faktor())
 	spiel.strahl(spiel.bild_punkt(ort, doppel.muendung() - ort), ziel.position + Vector2(0, -8), HeldKopie.FARBE, 2.0)
-	_quelle_setzen()
+	_quelle_setzen("karte")
 	ziel.nimm_schaden(float(d["schaden"]) * float(perk("doppelgaenger")["anteil"]))
 
 
@@ -137,7 +137,7 @@ func _querschlag(erster: Gegner, von: Vector2, p: Dictionary) -> void:
 		HeldFx.strahl(spiel, von + Vector2(0, -8), bester.position + Vector2(0, -8), 4.0, KERN, 0.22)
 		HeldFx.zeige(spiel, "einschlag", bester.position, KERN, 0.0, 0.6)
 		von = bester.position
-		_quelle_setzen()
+		_quelle_setzen("karte")
 		bester.nimm_schaden(float(d["schaden"]))
 
 
@@ -195,7 +195,7 @@ func wirke(t: String, punkt: Vector2) -> String:
 		if not sp.is_empty():
 			var gespiegelt := spiegel_punkt(in_weite(punkt, float(d["e"]["weite"])), float(sp["weite"]))
 			if gespiegelt != Vector2.INF:
-				_rufe_saeule(gespiegelt)
+				_rufe_saeule(gespiegelt, float(sp["anteil"]))
 	notiere(t, punkt)
 	return ""
 
@@ -272,7 +272,7 @@ func _treffe_linie(von: Vector2, nach: Vector2, halb: float, schaden: float, sch
 			continue
 		if Geometry2D.get_closest_point_to_segment(g.position, von, nach).distance_to(g.position) <= halb + 10.0:
 			schon.append(g)
-			_quelle_setzen()
+			_quelle_setzen("q")
 			g.nimm_schaden(schaden)
 
 
@@ -313,7 +313,7 @@ func _saeule_weiter(s: Dictionary, delta: float) -> void:
 	s["takt"] = float(s["takt"]) - delta
 	if float(s["takt"]) <= 0.0:
 		s["takt"] = float(s["takt"]) + float(d["e"]["takt"])
-		_quelle_setzen()
+		_quelle_setzen("e")
 		spiel.schuss_herkunft = Vector2.INF   # von oben: kein Schildträger deckt
 		for g: Gegner in spiel.gegner.duplicate():
 			if is_instance_valid(g) and not g._tot and not spiel._geschuetzt(g) and g.position.distance_to(s["pos"]) <= float(d["e"]["radius"]) * Werte.ZELLE:

@@ -31,7 +31,7 @@ func _initialize() -> void:
 	r["brakk_schaden"] = 0
 	r["geheim_ab"] = 0
 	r["welle_takt"] = 9999
-	r["elite_jede"] = 0
+	r["elite_takt"] = 0
 	r["flucht_sek"] = 0
 	r["jagd_start"] = 0
 	r["vorstoss"] = false
@@ -412,6 +412,7 @@ func _hinterhalt_start(_k: Kommandant, hinbeamen: bool = false) -> void:
 		(spiel.kommandant as Kommandant).position = merk["brakk"]
 	var t: Dictionary = merk["hh"]
 	if hinbeamen and t.has("hinterhalt"):
+		t.erase("etappen")   # steht schon am Versteck
 		for e: Variant in t["mitglieder"]:
 			(e as Einheit).position = o.karte.mitte((t["hinterhalt"] as Dictionary)["punkt"] as Vector2i)
 			(e as Einheit)._punkte.clear()

@@ -1213,9 +1213,6 @@ msgstr "more range, 5th stuns"
 msgid "leiht dem Turm die Sicht"
 msgstr "lends tower its sight"
 
-msgid "weicht aus, oben weiter"
-msgstr "dodges, more range atop"
-
 msgid "seltener, mit Wucht"
 msgstr "slower, hits hard"
 
@@ -1980,3 +1977,6 @@ msgstr "already %d of this kind"
 
 msgid "Läufe %d · Reichweite %s · Turmleben %d"
 msgstr "Barrels %d · Range %s · Tower health %d"
+
+msgid "schneller, weiter, rutscht"
+msgstr "faster, farther, slides"

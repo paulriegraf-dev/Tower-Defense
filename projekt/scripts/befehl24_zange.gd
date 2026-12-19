@@ -6,11 +6,141 @@ extends RefCounted
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
+## Ausgänge des Schilds: Name, Winkel um den Schild, Anflugseite am Ziel (Winkel von Brakk aus)
+const AUSGAENGE := [
+	{"name": "oben", "winkel": -1.95, "seite": -PI / 2.0},
+	{"name": "Mitte", "winkel": PI, "seite": 0.0},
+	{"name": "unten", "winkel": 1.95, "seite": PI / 2.0}]   # sprache: fest (Protokoll)
+const AUSGANG_RING := 1.6        # Felder außerhalb des Schilds, in denen ein Ausgang liegt
+const AUSGANG_ABSTAND := 2.5     # Felder, die zwei Ausgänge mindestens auseinander liegen
+const SEITE_ABSTAND := {"sturm": 6.0, "feuerschutz": 9.0}   # Felder vor Brakk, an denen die eigene Anflugseite liegt
+const SEITE_UMWEG := {"sturm": 1.5, "feuerschutz": 1.6, "hinterhalt": 0.0}   # höchstens so viel länger als der direkte Weg
+const ETAPPE_DA := 1.8           # Felder: so nah gilt eine Etappe als erreicht
+const ETAPPE_VERWERFEN := 6      # Felder: zieht Brakk so weit weiter, gilt die Seite nicht mehr
+
 var o24: Order24
+var _reihum := 0
+var letzter_ausgang := ""
+var zugriffe := 0                # so oft hat eine Zange zugeschlagen
 
 
 func _init(e: Order24) -> void:
 	o24 = e
+
+
+# ------------------------------------------------------------------ Ausgänge und Etappen
+
+## Die begehbaren Ausgänge des Schilds (oben, Mitte, unten), jeder ein eigenes Feld knapp vor dem Schild.
+func ausgaenge() -> Array:
+	var aus: Array = []
+	if o24.schild_mitten.is_empty():
+		return aus
+	var m: Vector2 = o24.schild_mitten[0]
+	var innen := Karte.KEINE
+	for f: Vector2i in o24.spiel.fabriken:
+		if not o24.fabrik_hp.has(f) and str(o24.spiel.fabriken[f]["typ"]) != "pilot":
+			innen = o24.startfeld(o24.karte.mitte(f))   # dort kommen die Wellen heraus
+			break
+	if innen == Karte.KEINE:
+		return aus
+	var kand: Array[Vector2i] = []
+	var weite := ceili(Order24.SCHILD_RADIUS + AUSGANG_RING)
+	for dy in range(-weite, weite + 1):
+		for dx in range(-weite, weite + 1):
+			var z := o24.karte.zelle_bei(m) + Vector2i(dx, dy)
+			if not o24.karte.in_karte(z) or z.x < Werte.ZONE_SPALTEN or not o24.karte.ist_begehbar(z) or not o24.karte.ist_frei(z):
+				continue
+			var d := o24.karte.mitte(z).distance_to(m) / Werte.ZELLE
+			if d > Order24.SCHILD_RADIUS and d <= Order24.SCHILD_RADIUS + AUSGANG_RING and not o24.karte.einheiten_weg(innen, z).is_empty():
+				kand.append(z)
+	for a: Dictionary in AUSGAENGE:
+		var bestes := Karte.KEINE
+		var beste := 0.9   # höchstens gut 50° neben der Soll-Richtung
+		for z: Vector2i in kand:
+			var ab := absf(angle_difference((o24.karte.mitte(z) - m).angle(), float(a["winkel"])))
+			if ab < beste and aus.all(func(x: Dictionary) -> bool: return Vector2((x["feld"] as Vector2i) - z).length() >= AUSGANG_ABSTAND):
+				beste = ab
+				bestes = z
+		if bestes != Karte.KEINE:
+			aus.append({"name": a["name"], "feld": bestes, "seite": a["seite"]})
+	return aus
+
+
+## Die nächsten `n` Ausgänge für eine Welle: reihum, damit zwei Wellen hintereinander nie denselben nehmen.
+func ausgaenge_fuer(n: int) -> Array:
+	var alle := ausgaenge()
+	if alle.is_empty():
+		return []
+	for i in alle.size():
+		_reihum += 1
+		if str((alle[_reihum % alle.size()] as Dictionary)["name"]) != letzter_ausgang:
+			break
+	var aus: Array = []
+	for i in mini(n, alle.size()):
+		aus.append(alle[(_reihum + i) % alle.size()])
+	letzter_ausgang = str((aus[0] as Dictionary)["name"])
+	return aus
+
+
+## Etappen eines Trupps: der Ausgang, dann (Sturm, Feuerschutz) die passende Seite von Brakk, wenn der Umweg klein bleibt.
+## Die Zange plant ihre Seite selbst (_anflug_planen) und geht nur durch den Ausgang.
+func etappen_planen(t: Dictionary, tor: Dictionary, ziel: Vector2i, taktik: String) -> void:
+	if (t["mitglieder"] as Array).all(func(x: Variant) -> bool: return (x as Node2D).position.distance_to(o24.schild_mitten[0]) > (Order24.SCHILD_RADIUS + AUSGANG_RING) * Werte.ZELLE):
+		return   # steht schon draußen
+	var feld: Vector2i = tor["feld"]
+	t["ausgang"] = tor["name"]
+	t["ausgang_feld"] = feld
+	t["seite"] = tor["seite"]
+	var etappen: Array[Vector2i] = [feld]
+	var umweg := float(SEITE_UMWEG.get(taktik, 0.0))
+	var abstand := float(SEITE_ABSTAND.get(taktik, 6.0))
+	var weg := o24.karte.einheiten_weg(feld, o24._erreichbar_nahe(ziel, feld)).size()
+	if umweg > 0.0 and weg > 0:
+		var nah: Array[Vector2i] = []   # im Bogen um Brakk herum, sonst käme er doch von vorn
+		var r := int(abstand)
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if Vector2(dx, dy).length() < abstand:
+					nah.append(ziel + Vector2i(dx, dy))
+		for dreh: float in [0.0, -0.5, 0.5]:
+			var p := o24.karte.mitte(ziel) + Vector2.from_angle(float(tor["seite"]) + dreh) * abstand * Werte.ZELLE
+			var z := o24._freies_feld_bei(p, Karte.KEINE)
+			if z == Karte.KEINE:
+				continue
+			var bogen := _weg_mit_strafe(feld, z, nah)
+			var hin := bogen.size()
+			var rest := o24.karte.einheiten_weg(z, o24._erreichbar_nahe(ziel, z)).size()
+			if hin > 0 and rest > 0 and rest <= abstand * 2.5 and float(hin + rest) <= maxf(umweg * float(weg), float(weg) + 6.0):
+				if hin >= 8:
+					etappen.append(bogen[hin / 2])
+					etappen.append(bogen[hin * 4 / 5])
+				etappen.append(z)
+				weg = hin + rest
+				break
+	t["etappen"] = etappen
+	t["etappen_ziel"] = ziel
+	t["etappe_von"] = {}
+	for x: Variant in t["mitglieder"]:   # wer schon draußen steht (Feldbeförderte), läuft nicht zurück zum Ausgang
+		if (x as Node2D).position.distance_to(o24.schild_mitten[0]) > (Order24.SCHILD_RADIUS + AUSGANG_RING) * Werte.ZELLE:
+			(t["etappe_von"] as Dictionary)[(x as Node).get_instance_id()] = etappen.size()
+	t["etappen_bis"] = o24.zeit + 12.0 + 2.0 * float(weg)   # hängt einer fest, gilt der direkte Weg
+
+
+## Nächstes Etappenfeld der Einheit (KEINE = alle erledigt oder verworfen).
+func etappe(e: Einheit, t: Dictionary) -> Vector2i:
+	if not t.has("etappen"):
+		return Karte.KEINE
+	if o24.zeit > float(t["etappen_bis"]):
+		t.erase("etappen")
+		return Karte.KEINE
+	var liste: Array = t["etappen"]
+	var von: Dictionary = t["etappe_von"]
+	var id := e.get_instance_id()
+	var nr := int(von.get(id, 0))
+	while nr < liste.size() and e.position.distance_to(o24.karte.mitte(liste[nr] as Vector2i)) <= ETAPPE_DA * Werte.ZELLE:
+		nr += 1
+	von[id] = nr
+	return liste[nr] if nr < liste.size() else Karte.KEINE
 
 
 ## Jäger im Modus „jagd“: erst über den eigenen Anmarschweg zum Anmarschpunkt, dort warten, bis die Zange zuschlägt;
@@ -94,14 +224,16 @@ func _zange_pflegen(k: Kommandant) -> void:
 		o24._zange = {}
 		return
 	var ziel: Vector2i = o24.bekannt
+	var neu_ab := Order24.ZANGE_NEU
 	if ziel == Karte.KEINE or o24.zeit - o24.bekannt_zeit > o24.wf("ortung_takt"):
 		for t: Dictionary in jagende:
 			if str(t.get("taktik", "")) == "zange":
 				ziel = t["zuletzt"]   # niemand sieht ihn – die Zange zielt auf die Funkortung
+				neu_ab += o24.wf("ortung_ungenau")   # deren Streuung ist noch keine Bewegung
 				break
 	if ziel == Karte.KEINE:
 		return
-	if o24._zange.is_empty() or Vector2(ziel - (o24._zange["ziel"] as Vector2i)).length() > Order24.ZANGE_NEU:
+	if o24._zange.is_empty() or Vector2(ziel - (o24._zange["ziel"] as Vector2i)).length() > neu_ab:
 		o24._zange = {"ziel": ziel, "erst_bereit": -1.0, "los": false}
 		for t: Dictionary in jagende:
 			t.erase("anflug")
@@ -119,22 +251,29 @@ func _zange_pflegen(k: Kommandant) -> void:
 		if bool(t.get("zu", false)) or t.has("anflug"):
 			continue
 		var mitte: Vector2 = t.get("mitte", ziel_p)
-		if bool(o24._zange["los"]) or mitte.distance_to(ziel_p) <= Order24.ZANGE_AB * Werte.ZELLE:
+		if (bool(o24._zange["los"]) and not t.has("gruppe")) or mitte.distance_to(ziel_p) <= Order24.ZANGE_AB * Werte.ZELLE:
 			t["zu"] = true   # schon nah dran oder die Zange läuft schon: direkt angreifen
 			continue
 		var start := o24.startfeld(((t["mitglieder"] as Array)[0] as Node2D).position)   # frisch aus der Fabrik: ab ihrem Ausgang
-		var a := _anflug_planen(start, ziel, (mitte - ziel_p).angle(), seiten, belegt)
+		var grund := (mitte - ziel_p).angle()
+		if t.has("ausgang_feld") and t.has("etappen"):
+			start = t["ausgang_feld"]   # Anmarsch ab dem eigenen Schild-Ausgang, auf der Seite, die zu ihm gehört
+			grund = float(t["seite"])
+		var a := _anflug_planen(start, ziel, grund, seiten, belegt)
 		if a.is_empty():
 			t["zu"] = true
 			continue
+		var tempo := maxf(0.5, float(((t["mitglieder"] as Array)[0] as Einheit).daten["tempo"]))
+		a["max"] = maxf(Order24.ZANGE_MAX_SEK, 8.0 + 1.4 * float((a["weg"] as Array).size()) / tempo)
 		t["anflug"] = a
 		seiten.append(float(a["winkel"]))
 		belegt.append_array(a["weg"] as Array)
+	_gruppen_zugriff(jagende)
 	# Bereit, wer an seinem Anmarschpunkt steht. Alle bereit – oder die ersten warten schon ZANGE_WARTE – dann los.
 	var alle := true
 	var irgendwer := false
 	for t: Dictionary in jagende:
-		if not t.has("anflug") or bool(t.get("zu", false)):
+		if not t.has("anflug") or bool(t.get("zu", false)) or t.has("gruppe"):
 			continue
 		var a: Dictionary = t["anflug"]
 		if o24.zeit - float(a.get("seit", o24.zeit)) >= Order24.ZANGE_MAX_SEK:
@@ -152,14 +291,50 @@ func _zange_pflegen(k: Kommandant) -> void:
 		o24._zange["los_t"] = o24.zeit
 		var n := 0
 		for t: Dictionary in jagende:
-			if t.has("anflug") and not bool(t.get("zu", false)):
+			if t.has("anflug") and not bool(t.get("zu", false)) and not t.has("gruppe"):
 				t["zu"] = true
 				n += 1
-		if n >= 2:
-			o24.spiel.melde(Sprache.t("Sonde 7: „Zange steht. Zugriff!“"), 3.0)
-			Ton.spiele(o24.spiel, "funkspruch")
-		if o24.spiel.has_method("befehl24_protokoll"):
-			o24.spiel.befehl24_protokoll("zange", {"trupps": n, "warten": snappedf(o24.zeit - float(o24._zange["erst_bereit"]), 0.1)})
+		_zugriff(n, o24.zeit - float(o24._zange["erst_bereit"]))
+
+
+func _zugriff(n: int, warten: float) -> void:
+	zugriffe += 1
+	if n >= 2:
+		o24.spiel.melde(Sprache.t("Sonde 7: „Zange steht. Zugriff!“"), 3.0)
+		Ton.spiele(o24.spiel, "funkspruch")
+	if o24.spiel.has_method("befehl24_protokoll"):
+		o24.spiel.befehl24_protokoll("zange", {"trupps": n, "warten": snappedf(warten, 0.1)})
+
+
+## Die Teile einer Zangen-Welle warten aufeinander, nicht auf andere Wellen: Zugriff, sobald alle an ihrem Punkt stehen,
+## einer schon an Brakk dran ist oder der Langsamste seine Höchstzeit überschritten hat.
+func _gruppen_zugriff(jagende: Array) -> void:
+	var gruppen := {}
+	for t: Dictionary in jagende:
+		if t.has("gruppe"):
+			var g := int(t["gruppe"])
+			if not gruppen.has(g):
+				gruppen[g] = []
+			(gruppen[g] as Array).append(t)
+	for g: int in gruppen:
+		var wartende: Array = (gruppen[g] as Array).filter(func(t: Dictionary) -> bool: return t.has("anflug") and not bool(t.get("zu", false)))
+		if wartende.is_empty():
+			continue
+		var los: bool = (gruppen[g] as Array).any(func(t: Dictionary) -> bool: return bool(t.get("zu", false)) or bool(t.get("kontakt", false)))
+		var bereit := 0
+		for t: Dictionary in wartende:
+			var a: Dictionary = t["anflug"]
+			if (t.get("mitte", Vector2.INF) as Vector2).distance_to(o24.karte.mitte(a["punkt"])) <= 1.8 * Werte.ZELLE:
+				bereit += 1
+				t["wartet_seit"] = float(t.get("wartet_seit", o24.zeit))
+			elif o24.zeit - float(a["seit"]) >= float(a["max"]):
+				los = true
+		if los or bereit == wartende.size():
+			var seit := o24.zeit
+			for t: Dictionary in wartende:
+				t["zu"] = true
+				seit = minf(seit, float(t.get("wartet_seit", o24.zeit)))
+			_zugriff(wartende.size(), o24.zeit - seit)
 
 
 ## Anmarschpunkt auf einer eigenen Seite (möglichst weit weg von den Seiten der anderen Trupps) und ein Zwischenpunkt auf

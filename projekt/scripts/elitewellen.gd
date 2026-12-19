@@ -242,103 +242,104 @@ func zusatz(typ: String, r: int, p: int) -> Array:
 					var seite := _wallseite()
 					var aus: Array = []
 					for i in (1 if p <= 2 else 2):
-						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", 5) + ["sani", "sani"], "ausgang": seite, "dicht": true})
+						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", 5) + ["sani", "sani"], "ausgang": seite, "form": "keil"})
 					return aus
 				3:
 					# V3: Katapult-Zug – Fahnen und Hunde zu Fuß; die Würfe fliegen als Salven (runde_beginnt)
-					var aus: Array = [{"weg": "l", "typen": ["fahne"] + _viele("hund", n)}]
+					var aus: Array = [{"weg": "l", "typen": ["fahne"] + _viele("hund", n), "form": "keil"}]
 					if p >= 3:
-						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", n), "ausgang": "oben"})
+						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", n), "ausgang": "oben", "form": "keil"})
 					return aus
 		"schild":
 			match r:
 				1:
-					# V1 Schildwall: drei Schilde nebeneinander, Hunde dicht dahinter
-					return [{"weg": "l", "typen": _viele("schild", 3) + _viele("hund", n), "dicht": true}]
+					# V1 Schildwall: drei Schilde nebeneinander, Hunde dicht dahinter, Sphären decken
+					return [{"weg": "l", "typen": _viele("schild", 3) + _viele("hund", n) + _viele("sphaere", 2), "form": "front"}]
 				2:
 					# V2 Zangenschild: zwei Arme oben/unten zugleich, Schild vorn, Sanitäter und Hunde
 					var h := maxi(2, ceili(n / 2.0))
-					return [{"weg": "l", "typen": ["schild", "sani"] + _viele("hund", h), "ausgang": "oben"},
-						{"weg": "l", "typen": ["schild", "sani"] + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
+					return [{"weg": "l", "typen": ["schild", "sani"] + _viele("hund", h), "ausgang": "oben", "form": "front"},
+						{"weg": "l", "typen": ["schild", "sani"] + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE, "form": "front"}]
 				3:
 					# V3 Phalanx: zwei Reihen Schild, Sphären dahinter (ohne Fahne – sonst zerreißt der Gleichschritt)
-					return [{"weg": "l", "typen": _viele("schild", 4) + _viele("sphaere", 2 if p <= 2 else 3), "dicht": true}]
+					return [{"weg": "l", "typen": _viele("schild", 4) + _viele("sphaere", 2 if p <= 2 else 3), "form": "front"}]
 		"sprenger":
 			match r:
 				1:
-					# V1 Sprengkommando: Fahne, drei Pioniere, Hunde
-					return [{"weg": "l", "typen": ["fahne"] + _viele("sprenger", 3) + _viele("hund", n - 1)}]
+					# V1 Abrisskommando: drei Pioniere hinter einem Schild, Hunde im Keil hinterher durch die Bresche
+					return [{"weg": "l", "typen": ["schild"] + _viele("sprenger", 3), "form": "front"},
+						{"weg": "l", "typen": ["fahne"] + _viele("hund", n - 1), "form": "keil"}]
 				2:
 					# V2 zwei Kolonnen oben/unten
 					var h := maxi(1, n / 2)
-					return [{"weg": "l", "typen": _viele("sprenger", 2) + _viele("hund", h), "ausgang": "oben"},
-						{"weg": "l", "typen": _viele("sprenger", 2) + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
+					return [{"weg": "l", "typen": _viele("sprenger", 2) + _viele("hund", h), "ausgang": "oben", "form": "kolonne"},
+						{"weg": "l", "typen": _viele("sprenger", 2) + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE, "form": "kolonne"}]
 				3:
 					# V3 Bresche: Pioniere hinter Schilden; ein Wurf-Trupp landet in der ersten Bresche
-					return [{"weg": "l", "typen": _viele("schild", 2) + _viele("sprenger", 3)},
+					return [{"weg": "l", "typen": _viele("schild", 2) + _viele("sprenger", 3), "form": "front"},
 						{"weg": "w", "typen": _viele("hund", 4), "wenn": "bresche"}]
 		"sani":
 			match r:
 				1:
 					# V1 Lazarett: Hunde mit zwei Sanitätern
-					return [{"weg": "l", "typen": _viele("hund", n) + _viele("sani", 2)}]
+					return [{"weg": "l", "typen": _viele("hund", n) + _viele("sani", 2), "form": "front"}]
 				2:
 					# V2 Verbandsplatz: Schild vorn, Hunde, drei Sanitäter
-					return [{"weg": "l", "typen": ["schild"] + _viele("hund", n) + _viele("sani", 3)}]
+					return [{"weg": "l", "typen": ["schild"] + _viele("hund", n) + _viele("sani", 3), "form": "front"}]
 				3:
 					# V3 Zähe Front: zwei Schilde, Hunde, drei Sanitäter (ab Akt 3 ein zweiter Trupp)
-					var aus: Array = [{"weg": "l", "typen": _viele("schild", 2) + _viele("hund", n) + _viele("sani", 3)}]
+					var aus: Array = [{"weg": "l", "typen": _viele("schild", 2) + _viele("hund", n) + _viele("sani", 3), "form": "front"}]
 					if p >= 3:
-						aus.append({"weg": "l", "typen": _viele("hund", n) + _viele("sani", 2), "ausgang": "oben"})
+						aus.append({"weg": "l", "typen": _viele("hund", n) + _viele("sani", 2), "ausgang": "oben", "form": "front"})
 					return aus
 		"sphaere":
 			match r:
 				1:
 					# V1 Feuerlinie: drei Sphären hinter einem Schildträger – zugleich Hunde aus dem zweiten Ausgang
-					return [{"weg": "l", "typen": ["schild"] + _viele("sphaere", 3), "ausgang": "oben", "dicht": true},
+					return [{"weg": "l", "typen": ["schild"] + _viele("sphaere", 3), "ausgang": "oben", "form": "front"},
 						{"weg": "l", "typen": _viele("hund", n), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
 				2:
 					# V2 Rauch und Feuer: Rauchwerfer vorweg, Hunde als Schirm
-					return [{"weg": "l", "typen": ["rauch"] + _viele("hund", n) + _viele("sphaere", 2)}]
+					return [{"weg": "l", "typen": ["rauch"] + _viele("hund", n) + _viele("sphaere", 2), "form": "front"}]
 				3:
 					# V3 Stellungswechsel: zwei Gruppen 10 s versetzt, die zweite vom Ausgang nächst einer Fabrik
-					return [{"weg": "l", "typen": ["schild"] + _viele("sphaere", 2)},
-						{"weg": "l", "typen": _viele("sphaere", 2) + _viele("hund", maxi(2, n / 2)), "ausgang": _fabrikseite(), "pause": 10.0}]
+					return [{"weg": "l", "typen": ["schild"] + _viele("sphaere", 2), "form": "front"},
+						{"weg": "l", "typen": _viele("sphaere", 2) + _viele("hund", maxi(2, n / 2)), "ausgang": _fabrikseite(), "pause": 10.0, "form": "front"}]
 		"fahne":
 			match r:
 				1:
 					# V1 Läufer: drei kleine Trupps aus wechselnden Ausgängen
 					var aus: Array = []
 					for a: String in ["oben", "mitte", "unten"]:
-						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", maxi(2, n / 2)), "ausgang": a})
+						aus.append({"weg": "l", "typen": ["fahne"] + _viele("hund", maxi(2, n / 2)), "ausgang": a, "form": "keil"})
 					return aus
 				2:
 					# V2 Doppelzug auf zwei Checkpoints, Sanitäter dahinter
 					var h := maxi(2, n / 2)
-					return [{"weg": "l", "typen": ["fahne"] + _viele("hund", h) + ["sani"], "ausgang": "oben"},
-						{"weg": "l", "typen": ["fahne"] + _viele("hund", h) + ["sani"], "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
+					return [{"weg": "l", "typen": ["fahne"] + _viele("hund", h) + ["sani"], "ausgang": "oben", "form": "keil"},
+						{"weg": "l", "typen": ["fahne"] + _viele("hund", h) + ["sani"], "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE, "form": "keil"}]
 				3:
 					# V3 Schildträger decken die Fahne; ein Wurf-Trupp, sobald sie einen Checkpoint betritt
-					return [{"weg": "l", "typen": _viele("schild", 2) + ["fahne"] + _viele("hund", n)},
+					return [{"weg": "l", "typen": _viele("schild", 2) + ["fahne"] + _viele("hund", n), "form": "front"},
 						{"weg": "w", "typen": _viele("hund", 4), "wenn": "fahne_cp"}]
 		"rauch":
 			match r:
 				1:
 					# V1 Vorhang: Rauch und Gas vorweg
-					return [{"weg": "l", "typen": _viele("rauch", 2) + _viele("hund", n)}]
+					return [{"weg": "l", "typen": _viele("rauch", 2) + _viele("hund", n), "form": "kolonne"}]
 				2:
 					# V2 Klebefalle: zwei Arme mit Kleber, Schild und Hunde
 					var h := maxi(2, n / 2)
-					return [{"weg": "l", "typen": ["schild", "rauch"] + _viele("hund", h), "ausgang": "oben"},
-						{"weg": "l", "typen": ["rauch"] + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE}]
+					return [{"weg": "l", "typen": ["schild", "rauch"] + _viele("hund", h), "ausgang": "oben", "form": "front"},
+						{"weg": "l", "typen": ["rauch"] + _viele("hund", h), "ausgang": "unten", "pause": -Werte.TRUPP_PAUSE, "form": "front"}]
 				3:
 					# V3 Fabrikangriff: Kleber auf den Ausgang, Schall auf die Stellungen, Sphären; Aufputsch für die Hunde
-					return [{"weg": "l", "typen": _viele("rauch", 3) + _viele("sphaere", 2) + _viele("hund", n)}]
+					return [{"weg": "l", "typen": _viele("rauch", 3) + _viele("sphaere", 2) + _viele("hund", n), "form": "kolonne"}]
 		"belagerung":
 			match r:
 				1:
 					# V1 ein Turm mit Hunde-Schirm, Wurf-Trupp beim Andocken
-					return [{"weg": "l", "typen": ["belagerung"] + _viele("hund", n)},
+					return [{"weg": "l", "typen": ["belagerung"] + _viele("hund", n), "form": "front"},
 						{"weg": "w", "typen": _viele("hund", 4), "wenn": "dock"}]
 				2:
 					# V2 zwei Türme oben/unten, 8 s versetzt, Sanitäter dazwischen
@@ -347,13 +348,13 @@ func zusatz(typ: String, r: int, p: int) -> Array:
 				3:
 					# V3 Sturmleiter: zweiter Turm aus demselben Ausgang hinterher, Sphären decken
 					var a := _wallseite()
-					return [{"weg": "l", "typen": ["belagerung"] + _viele("sphaere", 2), "ausgang": a},
+					return [{"weg": "l", "typen": ["belagerung"] + _viele("sphaere", 2), "ausgang": a, "form": "front"},
 						{"weg": "l", "typen": ["belagerung"] + _viele("hund", n), "ausgang": a, "pause": 4.0}]
 		"schwarm":
 			match r:
 				1:
 					# V1 zwei Geister mit Sanitäter
-					return [{"weg": "l", "typen": _viele("schwarm", 2) + ["sani"]}] + _schwarm_extra(p)
+					return [{"weg": "l", "typen": _viele("schwarm", 2) + ["sani"], "form": "front"}] + _schwarm_extra(p)
 				2:
 					# V2 Geisterzange plus Rauchwerfer
 					return [{"weg": "l", "typen": ["schwarm"] + _viele("hund", 2), "ausgang": "oben"},
@@ -538,17 +539,18 @@ func _spawne_boss() -> void:
 	if _boss_typ == "":
 		return
 	var trupp: Array = []
-	if _boss_typ == "sphaere":
-		# E3: der Belagerer kommt hinter zwei Schildträgern (normale Beute)
-		for i in 2:
-			var s: Gegner = spiel._neuer_gegner("schild", spiel._start_zelle, spiel._erstes_ziel)
-			s.trupp = trupp
-			trupp.append(s)
+	# Geleit: kommt mit dem Boss aus der Zone, als Schildfront aufgestellt (normale Beute)
+	for typ: String in Werte.ELITE_BOSS_GELEIT[_boss_typ]:
+		var s: Gegner = spiel._neuer_gegner(typ, spiel._start_zelle, spiel._erstes_ziel)
+		s.trupp = trupp
+		trupp.append(s)
 	var g: Gegner = spiel._neuer_gegner(_boss_typ, spiel._start_zelle, spiel._erstes_ziel)
 	trupp.append(g)
 	g.trupp = trupp
 	g.mache_boss(_boss_typ, _boss_beute)
 	boss = g
+	if karte.zelle_bei(g.position).x < Werte.ZONE_SPALTEN:
+		Formation.stelle_auf(trupp, "front")
 	var info: Dictionary = Werte.ELITE_AKTE.get(_boss_typ, {})
 	spiel.melde(tr("%s greift an – kommt er durch, ist die Partie verloren!") % tr(str(info.get("boss", _boss_typ))), 5.0)
 	Ton.spiele(spiel, "boss_ankuendigung", -2.0, 0.0, "boss_auftritt")   # eigener Boss-Klang

@@ -213,6 +213,8 @@ func stufen_karte(z: Vector2i, typ: String, nr: String) -> String:
 		reihe.erase(fest)
 		reihe.push_front(fest)
 	for k: String in reihe:
+		if nr == "3" and Werte.stufe_3_sperre(str(spiel.fabriken[z].get("wahl2", "")), k) != "":
+			continue
 		if k != "besatzung" or not _freie_tuerme(z).is_empty():
 			return k
 	return ""

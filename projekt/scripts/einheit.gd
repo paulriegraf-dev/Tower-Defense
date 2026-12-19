@@ -176,6 +176,11 @@ func _suche_posten() -> void:
 		bisher.verdraengt()
 
 
+## Rückstoßdüse: geht weder in Stellung noch Turm (auch Truppen, die vor dem Kauf aus der Fabrik kamen).
+func ohne_stellung() -> bool:
+	return wahl2 == "rueckstoss" or str((spiel.fabriken.get(fabrik_zelle, {}) as Dictionary).get("wahl2", "")) == "rueckstoss"
+
+
 ## Drang in die Stellung dieser Truppe (Werte.STELLUNG_DRANG).
 func _drang() -> Dictionary:
 	var b := str(daten.get("blatt", ""))
@@ -1002,6 +1007,8 @@ func _gehe(delta: float) -> bool:
 	var schritt: float = daten["tempo"] * Werte.ZELLE * delta * (float(Werte.KOMMANDANT["sturm_tempo"]) if sturm_bis > 0.0 else 1.0)
 	schritt *= spiel.held_aura.truppen_tempo(self)
 	schritt *= karte.truppen_tempo(position)   # Sumpf bremst, Eis beschleunigt (auch Brakk); 9.12.: Trümmer des Bohrmeisters
+	if spiel.order24 != null:
+		schritt *= spiel.order24.truppen_tempo(self)   # Befehl 24 – Tempo der Angriffstaktik
 	if has_meta("brakk_gebremst"):
 		schritt *= Werte.PLASMAGEL_TEMPO   # Befehl 24 – von Brakks Gel gebremst (Order24.TechnoZiel.ablauf)
 	var ziel := _punkte[0]

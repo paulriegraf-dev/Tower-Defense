@@ -1,6 +1,6 @@
 class_name BrakkJagdtaktik
 extends RefCounted
-## Befehl 24 – Angriffstaktiken der Jagdwellen. Jede normale Welle kennt Brakks ungefähren Ort
+## Befehl 24 – Angriffstaktiken der Jagdwellen. Jede Welle kennt Brakks ungefähren Ort
 ## (Funkortung, ortung_ungenau Felder daneben, alle ortung_takt s neu – wer ihn sieht, nimmt die echte Stelle) und
 ## greift mit einer von vier Taktiken an. Die Namen sind die der Nemesis-Taktiken (Werte.NEMESIS_TAKTIKEN):
 ##   Sturm (direkt)        – lockere Linie auf ihn zu, schießt im Gehen, kein Rückzug.
@@ -10,7 +10,7 @@ extends RefCounted
 ##   Hinterhalt (hinterhalt) – wartet außer Sicht auf Brakks wahrscheinlichem Weg, eröffnet ab hinterhalt_abstand
 ##                          Feldern; nach hinterhalt_warten s ohne Kontakt wird Sturm daraus.
 ## Wahl: gewichteter Zufall (Paul: Sturm bevorzugt), Zange/Feuerschutz/Hinterhalt nie zweimal hintereinander; fehlt die
-## Mindestgröße, wird Sturm daraus. Elitetrupps, Lagerbesatzungen und der Überläufer-Verlauf bleiben beim alten
+## Mindestgröße, wird Sturm daraus. Eliten gehören zu ihrer Welle (befehl24_speerspitze.gd); Lagerbesatzungen und der Überläufer-Verlauf bleiben beim alten
 ## Verhalten. Sonde 7 sagt nichts an (Paul); die Phasenzeile nennt die Taktik, über dem Truppführer steht 3 s ein Zeichen.
 
 const TAKTIKEN: Array[String] = ["sturm", "zange", "feuerschutz", "hinterhalt"]
@@ -71,21 +71,22 @@ func waehle(n: int, fern: int, zufall: float = -1.0) -> String:
 	return str(gewichte.keys().back())
 
 
-## Eine normale Welle zieht los: Taktik wählen, aufteilen, Funkortung. Gibt die Zahl der Trupps zurück.
-func welle(neu: Array, welle_nr: int, taktik: String = "") -> int:
+## Eine Welle zieht los: Taktik wählen, aufteilen, Funkortung. `eliten` kommen reihum in die Teile, der Schildträger
+## zuerst – sie laufen mit Taktik und Ortung ihrer Welle. Gibt die Zahl der Trupps zurück.
+func welle(neu: Array, welle_nr: int, taktik: String = "", eliten: Array = []) -> int:
 	var k: Kommandant = o24.spiel.kommandant
-	var fern := neu.filter(func(e: Variant) -> bool: return Nemesis.art_von(e as Einheit) in FERNKAMPF).size()
+	var fern := (neu + eliten).filter(func(e: Variant) -> bool: return Nemesis.art_von(e as Einheit) in FERNKAMPF).size()
 	if taktik == "" and erzwingen != "":
 		taktik = erzwingen
 		erzwingen = ""
 	if taktik == "":
-		taktik = waehle(neu.size(), fern)
+		taktik = waehle(neu.size() + eliten.size(), fern)
 	letzte = taktik
 	_gruppe += 1
 	var teile: Array = []
 	match taktik:
 		"zange":
-			var anzahl := 3 if neu.size() >= 10 else 2
+			var anzahl := 3 if neu.size() + eliten.size() >= 10 else 2
 			for i in anzahl:
 				teile.append([])
 			for i in neu.size():
@@ -94,11 +95,19 @@ func welle(neu: Array, welle_nr: int, taktik: String = "") -> int:
 			teile = o24._aufteilen(neu)   # mehrere kleine Trupps, alle stürmen
 		_:
 			teile = [neu]
+	if teile.is_empty():
+		teile = [[]]
+	eliten.sort_custom(func(a: Variant, b: Variant) -> bool: return Nemesis.art_von(a as Einheit) == "technogunner" and Nemesis.art_von(b as Einheit) != "technogunner")
+	for i in eliten.size():
+		(teile[i % teile.size()] as Array).insert(0, eliten[i])
+	teile = teile.filter(func(x: Array) -> bool: return not x.is_empty())
 	var ziel := ungenau(o24.karte.zelle_bei(k.position))
 	var trupps: Array = []
+	var tore := o24.zangenwerk.ausgaenge_fuer(teile.size() if taktik == "zange" else 1)   # reihum, jede Welle ein anderer
 	for teil: Array in teile:
 		var t: Dictionary = o24._neuer_trupp(teil, "jagd")
 		t["taktik"] = taktik
+		t["eliten"] = teil.filter(func(e: Variant) -> bool: return eliten.has(e)).map(func(e: Variant) -> int: return (e as Node).get_instance_id())
 		t["verhalten"] = taktik
 		t["gruppe"] = _gruppe
 		t["welle"] = welle_nr
@@ -111,6 +120,8 @@ func welle(neu: Array, welle_nr: int, taktik: String = "") -> int:
 		t["ende"] = false
 		if taktik != "zange":
 			t["zu"] = true   # die Zange plant ihre Anmarschwege; alle anderen gehen direkt
+		if not tore.is_empty():
+			o24.zangenwerk.etappen_planen(t, tore[trupps.size() % tore.size()] as Dictionary, ziel, taktik)
 		trupps.append(t)
 	match taktik:
 		"feuerschutz":
@@ -122,7 +133,7 @@ func welle(neu: Array, welle_nr: int, taktik: String = "") -> int:
 		text = tr("%s von %s") % [text, tr(" und ").join(PackedStringArray(_seiten(trupps, ziel).map(func(s: String) -> String: return tr(s, "himmel"))))]
 	if taktik != "hinterhalt" and not trupps.is_empty() and str((trupps[0] as Dictionary)["verhalten"]) == taktik:
 		_ansage(tr("Jagdtrupp: %s") % text, trupps[0] as Dictionary)
-	protokoll.append({"was": "welle", "taktik": taktik, "n": neu.size(), "trupps": trupps.size(), "bei": o24.zeit})
+	protokoll.append({"was": "welle", "taktik": taktik, "n": neu.size() + eliten.size(), "trupps": trupps.size(), "bei": o24.zeit})
 	return trupps.size()
 
 
@@ -168,6 +179,8 @@ func lenken(t: Dictionary, sieht: bool, k: Kommandant) -> void:
 	elif zeit >= float(t["ortung_naechst"]):
 		t["zuletzt"] = ungenau(bz)
 		t["ortung_naechst"] = zeit + o24.wf("ortung_takt")
+	if t.has("etappen") and (sieht or bool(t["kontakt"]) or Vector2(bz - (t["etappen_ziel"] as Vector2i)).length() > o24.zangenwerk.ETAPPE_VERWERFEN):
+		t.erase("etappen")   # Brakk gesehen oder weitergezogen: ab hier direkt
 	if not bool(t["kontakt"]):
 		for id: int in t["ids"]:
 			if o24.nemesis != null and o24.nemesis._begegnung.has(id):
@@ -254,6 +267,15 @@ func ziel(e: Einheit, t: Dictionary) -> Vector2i:
 			var blick := (o24.karte.mitte(t["zuletzt"] as Vector2i) - o24.karte.mitte(punkt))
 			return o24.zangenwerk._faecher_feld(e, t, punkt, -blick.normalized() if blick.length() > 1.0 else Vector2.RIGHT, 1.0)   # verteilt, mit dem Rücken zur Deckung
 	return Karte.KEINE
+
+
+## Tempo-Faktor der Taktik: bis zum Kontakt, der Sturm auch danach.
+func tempo(e: Einheit) -> float:
+	var t := trupp_von(e)
+	if t.is_empty() or not an() or str(t["modus"]) != "jagd":
+		return 1.0
+	var tk := str(t["taktik"])
+	return (1.0 if bool(t["kontakt"]) and tk != "sturm" else o24.wf("taktik_tempo_" + tk)) * o24.speerspitze.tempo(e, t)
 
 
 ## Schießt die Einheit im Gehen? (Sturm, Zange nach dem Zugriff, gestürmter Feuerschutz und Hinterhalt)

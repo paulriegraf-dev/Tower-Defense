@@ -13,6 +13,7 @@ const ABFEUERN_SEK := 0.32           # so lange laufen die beiden Abfeuern-Bilde
 ## Boss-Präsenz 1d (7.12., Paul): die liegende Sturm-Zeile (Zeile 5) wird nicht mehr gezeigt – im Sturm läuft die Lauf-Zeile,
 ## vorgebeugt um Werte.BOSS_STURM_NEIGUNG (HD-Ansicht neigt das Billboard um den Fußpunkt).
 const STURM_ARTEN: Array[String] = ["sturm", "sturmring"]
+const BILDER := [1, 8, 9]            # Stehen, Laufen, Angriff im Boss-Blatt
 const LAUF_ZEILE := 1
 const LAUF_BILDER := 8
 const LAUF_TAKT := 12.0              # Bilder je Sekunde im Sturm
@@ -48,6 +49,8 @@ func anziehen(p_e: Einheit, pfad: String, p_zeilen: Dictionary, look: int) -> bo
 	s._haltung = {}
 	s.texture = tex
 	s._normal["tex"] = tex
+	s._bilder = BILDER   # das Truppenblatt steht mit mehr Bildern – hier wären sie leer, die Figur verschwände immer wieder
+	s._normal["bilder"] = BILDER
 	if s.has_meta("nemesis_look"):
 		s.remove_meta("nemesis_look")
 	if look >= 0:

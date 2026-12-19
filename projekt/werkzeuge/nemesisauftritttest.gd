@@ -26,6 +26,8 @@ func _initialize() -> void:
 	r["geheim_ab"] = 0
 	r["welle_takt"] = 9999   # Wellen nur, wenn der Test sie auslöst
 	r["elite_jede"] = 1
+	r["welle_groesse"] = 0   # nur der Elitetrupp, ohne begleitende Jäger
+	r["jaeger_max"] = 500
 	r["flucht_sek"] = 0
 	r["jagd_start"] = 0
 	r["vorstoss"] = false

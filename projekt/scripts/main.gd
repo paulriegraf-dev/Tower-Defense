@@ -108,6 +108,7 @@ var _pausen: Array = []             # zu _schlange: Sekunden mehr/weniger Pause 
 var _ausgaenge: Array = []          # zu _schlange: Ausgang je Trupp (nur Phantom-Modus)
 var _locker: Array = []             # zu _schlange: lockere Formation je Trupp (17.11.)
 var _dicht: Array = []              # zu _schlange: gemeinsam losgehen (3.12., Wellen v2)
+var _formen: Array = []             # zu _schlange: Aufstellung je Trupp (formation.gd)
 var _eliten: Array = []             # zu _schlange: Typ, der in dem Trupp als Myriaden-Elite kommt (3.12.)
 var _elite_gesetzt := false         # in diesem Trupp ist die Elite schon da
 var _zange_partner: Array = []      # der vorige Trupp wartet in der Zone auf diesen (Zange); beide gehen zusammen los
@@ -143,7 +144,7 @@ var _im_flug := 0                   # geworfene Hunde, die noch in der Luft sind
 var _tempo_faktor := 1.0            # 1, 2 oder 3 (Taste F schaltet weiter), wird mit Werte.SPIELTEMPO multipliziert
 var _spawn_in := 0.0
 var turm_ueberladen: Dictionary = {}  # Brakk-Mode, Irrtürmer – Turm-Zelle -> [Ende (ms), Faktor]: feuert so lange schneller
-var _lazarett_genutzt: Dictionary = {}  # Heilturm mit Feldlazarett: schon in dieser Runde jemanden gerettet
+var _lazarett_genutzt: Dictionary = {}  # Heilturm mit Feldlazarett: Zahl der Geretteten in dieser Runde
 var _instand_zeit: Dictionary = {}      # lahmgelegter Turm -> Sekunden unter einem Heilturm mit Instandsetzung
 var _meldung := ""
 var _meldung_zeit := 0.0
@@ -638,7 +639,7 @@ func _verdoppelt(w: Dictionary, mal: int = 2) -> Dictionary:   # `mal` – Brakk
 	var d: Dictionary = w.duplicate(true)
 	for g: Dictionary in d.get("gruppen", []):
 		g["anzahl"] = int(g["anzahl"]) * mal
-	for schluessel: String in ["trupps", "pausen", "locker", "ausgaenge", "jeder"]:
+	for schluessel: String in ["trupps", "pausen", "locker", "ausgaenge", "jeder", "formen"]:
 		if not d.has(schluessel):
 			continue
 		var alt: Array = d[schluessel]
@@ -1704,6 +1705,7 @@ func _zange_teilen() -> void:
 	var l: Array = []
 	var d: Array = []
 	var e: Array = []
+	var f: Array = []
 	var einzeln := 0
 	for i in _schlange.size():
 		var typen: Array = _schlange[i]
@@ -1714,6 +1716,7 @@ func _zange_teilen() -> void:
 			l.append(_locker[i])
 			d.append(_dicht[i])
 			e.append(_eliten[i])
+			f.append(_formen[i])
 			einzeln += 1
 			continue
 		var haelfte := ceili(typen.size() / 2.0)
@@ -1723,18 +1726,21 @@ func _zange_teilen() -> void:
 		l.append(_locker[i])
 		d.append(_dicht[i])
 		e.append(_eliten[i])
+		f.append(_formen[i])
 		s.append(typen.slice(haelfte))
 		p.append(-Werte.TRUPP_PAUSE)   # gleich hinterher: beide Hälften sind zur selben Zeit unterwegs
 		a.append("zone2")
 		l.append(_locker[i])
 		d.append(_dicht[i])
 		e.append("")
+		f.append(_formen[i])
 	_schlange = s
 	_pausen = p
 	_ausgaenge = a
 	_locker = l
 	_dicht = d
 	_eliten = e
+	_formen = f
 
 
 ## Aus der zweiten Zone geht es nur über Checkpoint 2, aus der linken nur über Checkpoint 1.
@@ -2002,9 +2008,16 @@ func _spawn_tick(delta: float) -> void:
 				for m in _trupp:
 					if is_instance_valid(m):
 						m.locker = ist_locker
+				var form := str(_formen[0]) if not _formen.is_empty() and _trupp_zelle.x < Werte.ZONE_SPALTEN else ""
+				if form != "":
+					Formation.stelle_auf(_trupp, form)
 				var k := 0
 				for m in _trupp:
 					if is_instance_valid(m):
+						if form != "":
+							m.warte_noch += zange_warte
+							m.wartet = false
+							continue
 						if mit_schild and m.rolle != "schild" and _trupp_zelle.x < Werte.ZONE_SPALTEN:
 							m.warte_noch = Werte.SCHILD_VORLAUF_SEK
 						if _trupp_zelle.x < Werte.ZONE_SPALTEN and m.rolle != "schild":
@@ -2026,6 +2039,8 @@ func _spawn_tick(delta: float) -> void:
 					_locker.pop_front()
 				if not _dicht.is_empty():
 					_dicht.pop_front()
+				if not _formen.is_empty():
+					_formen.pop_front()
 				if not _eliten.is_empty():
 					_eliten.pop_front()
 				_elite_gesetzt = false
@@ -2506,7 +2521,7 @@ func peilung(stellung: Vector2i) -> bool:
 	return false
 
 
-## Heilturm mit Feldlazarett: Fällt die Truppe `e` in seinem Umkreis, steht sie mit halbem Leben wieder auf (einmal pro Runde je Turm).
+## Heilturm mit Feldlazarett: Fällt die Truppe `e` in seinem Umkreis, steht sie mit halbem Leben wieder auf (so oft je Runde und Turm, wie „lazarett“ sagt).
 func lazarett_rettet(e: Einheit) -> bool:
 	if order24 != null and order24.nemesis != null and order24.nemesis.rettet(e):
 		return true   # Befehl 24 – Eliten sterben nicht, sie werden kampfunfähig und geborgen (nemesis.gd)
@@ -2515,9 +2530,9 @@ func lazarett_rettet(e: Einheit) -> bool:
 	if turm_stufe4.rettet(e):
 		return true   # Wiederaufbereiter (Heilturm Stufe 4), kommt zum Feldlazarett dazu
 	for z: Vector2i in karte.turm_art:
-		if karte.turm_art[z] == "heil" and karte.turm_aktiv(z) and not _lazarett_genutzt.has(z) and karte.turm_wert(z, "lazarett", false) \
+		if karte.turm_art[z] == "heil" and karte.turm_aktiv(z) and int(_lazarett_genutzt.get(z, 0)) < int(karte.turm_wert(z, "lazarett", 0)) \
 				and karte.mitte(z).distance_to(e.position) <= float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE:
-			_lazarett_genutzt[z] = true
+			_lazarett_genutzt[z] = int(_lazarett_genutzt.get(z, 0)) + 1
 			erfolg("feldlazarett")
 			objekt_zaehle(z, "gerettet", 1.0)
 			e.leben = e.max_leben * 0.5
@@ -2813,10 +2828,12 @@ func _lade_durchgang() -> void:
 	_ausgaenge = []
 	_locker = []
 	_dicht = []
+	_formen = []
 	_eliten = []
 	_elite_gesetzt = false
 	_zange_partner = []
 	var dicht: Array = _welle.get("dicht", [])
+	var formen: Array = _welle.get("formen", [])
 	var eliten: Array = _welle.get("eliten", [])
 	var locker: Array = _welle.get("locker", [])
 	var ausgaenge: Array = _welle.get("ausgaenge", [])
@@ -2831,6 +2848,7 @@ func _lade_durchgang() -> void:
 		_ausgaenge.append(str(ausgaenge[i]) if i < ausgaenge.size() else "")
 		_locker.append(bool(locker[i]) if i < locker.size() else false)
 		_dicht.append(bool(dicht[i]) if i < dicht.size() else false)
+		_formen.append(str(formen[i]) if i < formen.size() and not brakk_modus else "")
 		# Myriaden-Elite nur im normalen Spiel (nicht Brakk-Modus, Phantom-Angriff, Szenario), nur im ersten Durchgang
 		# Phantom-Modus: "boss:<typ>" = Boss-Karte des Angreifers
 		_eliten.append(str(eliten[i]) if i < eliten.size() and (str(eliten[i]).begins_with("boss:") or (not brakk_modus and phantom_modus != "angriff" and herausforderung == "" and _durchgang <= 1 and Werte.plan_runde(welle) in Werte.ELITE_RUNDEN)) else "")
@@ -2865,7 +2883,7 @@ func naechste_welle() -> Dictionary:
 	if brakk_modus and not Werte.KARTE_WELLEN.has(welle):
 		# die Aufstockung des Finales gilt nicht im Brakk-Mode – dort die Welle wie bisher
 		var lf: float = w["leben_faktor"]
-		w = Werte.welle_aus_plan(Werte.plan_ohne(Werte.wellen_plan(welle), "nicht_brakk"), Werte.plan_runde(welle))
+		w = Werte.welle_aus_plan(Werte.plan_ohne(Werte.wellen_plan(welle, true), "nicht_brakk"), Werte.plan_runde(welle))
 		w["leben_faktor"] = lf
 	if Werte.KARTE_WELLEN.has(welle):
 		# Szenario mit eigener Welle für diese Runde (Taktikplaner im Szenario-Editor); sonst die entworfene
@@ -3483,6 +3501,9 @@ func reserviert_fuer(stellung: Vector2i) -> Vector2i:
 ## Pfeil von der Fabrik auf eine Stellung: zuweisen oder (zweites Mal) wieder lösen.
 func schalte_zuweisung(fabrik: Vector2i, stellung: Vector2i) -> void:
 	if not fabriken.has(fabrik) or karte.ausbau.get(stellung, Karte.FREI) != Karte.STELLUNG or str(fabriken[fabrik]["typ"]) == "pilot":
+		return
+	if str(fabriken[fabrik].get("wahl2", "")) == "rueckstoss":
+		melde(tr("Die Rückstoßdüse geht in keine Stellung."), 4.0)
 		return
 	var liste: Array = fabriken[fabrik].get("stellungen", [])
 	if liste.has(stellung):
@@ -4118,6 +4139,7 @@ func gegner_besiegt(g: Gegner) -> void:
 			paul.gegner_besiegt(g, praemie)   # Kleingeld
 		praemie = held_aura.beute(g, praemie)   # Aura des Helden Paul
 		held_aura.trinkgeld(g)
+		held_aura.kill()
 		_praemie_gutschreiben(praemie, g.position)   # „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
 	turm_stufe4.gegner_tot(g)   # Kryo-Kern
 	gegner_entfernt(g)
@@ -5345,6 +5367,10 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	var fabrik_typ := str(fabriken[z]["typ"])
 	if stufe == 2 and not Werte.stufe_3(fabrik_typ).has(faehigkeit):
 		return false
+	var sperre := Werte.stufe_3_sperre(str(fabriken[z].get("wahl2", "")), faehigkeit) if stufe == 2 else ""
+	if sperre != "":
+		melde(tr(sperre), 4.0)
+		return false
 	# Sonde 7 – die Spezialisierung entfällt, der erste Ausbau führt gleich auf Stufe 2 (etwas teurer)
 	var direkt := stufe == 0 and Werte.fabrik_direkt_stufe_2()
 	var waehlt_2 := Werte.v2(fabrik_typ) and (stufe == 1 or direkt)   # Stufen v2: Stufe 2 ist eine von vier Karten
@@ -5373,6 +5399,8 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		return true
 	if waehlt_2:
 		fabriken[z]["wahl2"] = faehigkeit
+		if faehigkeit == "rueckstoss":
+			stufenwerk.rueckstoss_gekauft(z)
 		eintrag["wahl2"] = faehigkeit
 		_notiere(eintrag)
 		var f2: Dictionary = Werte.STUFE_2_WAHL[fabrik_typ][faehigkeit]

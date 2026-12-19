@@ -910,6 +910,9 @@ msgstr "Checkpoint %d lost! The next wave starts there."
 msgid "Gegnerweg %d Felder"
 msgstr "Enemy path %d tiles"
 
+msgid "Laserzaun: Ihm fehlt ein Erdwall in gerader Linie auf der anderen Seite des Gegnerwegs."
+msgstr "Laser Net: it needs a Wall in a straight line on the far side of the enemy path."
+
 msgid "Feldlazarett: %s steht wieder auf."
 msgstr "Field Hospital: %s gets back up."
 
@@ -1433,5 +1436,8 @@ msgstr "Once per game: click a free tile. %s acts alone; click or [C], then clic
 msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken oder [C], dann Klick = hinlaufen oder auf einen Erdwall klettern. [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine%s."
 msgstr "Once per game: click a free tile. He acts alone; click or [C], then click = move there or climb a wall. [Q] Power Shot, [E] Light Pillar, [R] Cloning Machine%s."
 
-msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll, oder halt die Maustaste gedrückt und führ ihn. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]. Auf den Stufen dazwischen wählst du Helden-Karten."
-msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand, or hold the mouse button and lead him. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7. On the tiers in between you pick Hero Cards."
+msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll, oder halt die Maustaste gedrückt und führ ihn. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]. Q und E laden nur in der Welle nach, spar sie dir für den harten Trupp auf. Auf den Stufen dazwischen wählst du Helden-Karten."
+msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand, or hold the mouse button and lead him. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7. Q and E only recharge during a wave, so save them for the tough squad. On the tiers in between you pick Hero Cards."
+
+msgid "Die Rückstoßdüse geht in keine Stellung."
+msgstr "The Recoil Jet never enters a post."

@@ -99,7 +99,10 @@ func belohnung(an_brakk: float, erlitten: float, e: Einheit) -> float:
 	return 100.0 * an_brakk / maxf(1.0, brakk_max) - 100.0 * erlitten / maxf(1.0, e.max_leben)
 
 
+## In einer Jagdwelle zählt deren Taktik für die Lernwerte, sonst die selbst gewählte.
 func taktik_von(e: Einheit) -> String:
+	if nem.o24.speerspitze.in_welle(e):
+		return BrakkJagdtaktik.nemesis_name(str(nem.o24.taktik.trupp_von(e)["taktik"]))
 	return str((_taktik.get(e.get_instance_id(), {}) as Dictionary).get("t", ""))
 
 
@@ -122,7 +125,7 @@ func begegnung_ende(e: Einheit, p: Dictionary, b: Dictionary) -> void:
 	var r := belohnung(float(b.get("an_brakk", 0.0)), float(b.get("erlitten", 0.0)), e)
 	lernen(p, t, r)
 	protokoll.append({"was": "gelernt", "t": t, "r": r, "id": int(p.get("id", -1))})
-	if Nemesis.lebt(e):
+	if Nemesis.lebt(e) and not nem.o24.speerspitze.in_welle(e):
 		neue_taktik(e, p)
 
 
@@ -172,7 +175,7 @@ func _wache_waehlen() -> void:
 	var beste_e: Einheit = null
 	for id: int in nem._person_von:
 		var o: Object = instance_from_id(id)
-		if Nemesis.lebt(o) and (beste_e == null or (Nemesis.benannt(nem._person_von[id] as Dictionary) and not Nemesis.benannt(nem.person_von(beste_e)))):
+		if Nemesis.lebt(o) and not nem.o24.speerspitze.in_welle(o as Einheit) and (beste_e == null or (Nemesis.benannt(nem._person_von[id] as Dictionary) and not Nemesis.benannt(nem.person_von(beste_e)))):
 			beste_e = o as Einheit
 	wache_id = beste_e.get_instance_id() if beste_e != null else -1
 	if beste_e == null or nem.gewohnheiten == null:

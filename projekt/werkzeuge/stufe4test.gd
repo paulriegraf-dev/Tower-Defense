@@ -432,7 +432,7 @@ func _lanze() -> void:
 	_pruefe(m.zaeune.has(tz), "Laserzaun spannt sich zum Erdwall quer über den Weg")
 	var g := _gegner("hund", stelle, 1000.0)
 	m._zaun_schaden(tz, 1.0)
-	_pruefe(is_equal_approx(g.leben, 960.0), "Laserzaun: 40 Schaden je Sekunde im Strahl (%.0f)" % g.leben)
+	_pruefe(is_equal_approx(g.leben, 800.0), "Laserzaun: 200 Schaden je Sekunde im Strahl (%.0f)" % g.leben)
 	_pruefe(k.ist_frei(stelle) and k.pfad.has(stelle), "Laserzaun blockiert nicht")
 	var vorher := g.leben
 	s.turmfeuer.tick(5.0)
@@ -454,7 +454,7 @@ func _funk() -> void:
 	m._kommando_pflegen()
 	_pruefe(k.kommando_bonus.has(a) and k.kommando_bonus.has(b) and not k.kommando_bonus.has(t), "Kommandozentrale: Türme im Umkreis (nicht sie selbst)")
 	_pruefe(is_equal_approx(float(k.turm_wert(a, "schaden")), float(Werte.TURM_STUFE_2["geschuetz"]["schaden"])), "Stufe 1 bekommt die Werte von Stufe 2 (%.1f)" % float(k.turm_wert(a, "schaden")))
-	_pruefe(is_equal_approx(float(k.turm_wert(b, "bremse_sek")), float(Werte.TURM_STUFE_2["frost"]["bremse_sek"]) * 1.2), "Stufe 3: +20 % Wirkung (Bremsdauer)")
+	_pruefe(is_equal_approx(float(k.turm_wert(b, "bremse_sek")), float(Werte.TURM_STUFE_2["frost"]["bremse_sek"]) * 1.3), "Stufe 3: +30 % Wirkung (Bremsdauer)")
 	_pruefe(is_equal_approx(float(k.turm_wert(t, "feuer_faktor")), 0.6), "Verstärker bleibt an der Kommandozentrale")
 	_raeumen()
 	_pruefe(is_equal_approx(float(Werte.TURM_STUFE_2["geschuetz"]["schaden"]), 22.0) and k.kommando_bonus.is_empty(), "ohne Kommandozentrale wieder normal")
@@ -513,8 +513,9 @@ func _heil() -> void:
 	e.leben = 0.0
 	var zweite: bool = s.lazarett_rettet(e)
 	_pruefe(zweite and s._lazarett_genutzt.has(t), "innerhalb der 10 s hilft nur noch das Feldlazarett (kommt dazu)")
+	s._lazarett_genutzt[t] = 3
 	e.leben = 0.0
-	_pruefe(not s.lazarett_rettet(e), "danach fällt sie (Sperre 10 s, Lazarett einmal je Runde)")
+	_pruefe(not s.lazarett_rettet(e), "danach fällt sie (Sperre 10 s, Lazarett dreimal je Runde)")
 	s._kampf_sek += 10.5
 	e.leben = 0.0
 	_pruefe(s.lazarett_rettet(e), "nach 10 s wieder")

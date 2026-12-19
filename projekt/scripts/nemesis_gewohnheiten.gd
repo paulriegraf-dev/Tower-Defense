@@ -217,15 +217,16 @@ func gezeigt(e: Einheit, a: String) -> void:
 func marschziel(e: Einheit) -> Vector2i:
 	var o24 := nem.o24
 	var hier := o24.karte.zelle_bei(e.position)
+	var welle := o24.speerspitze.in_welle(e)   # in einer Jagdwelle nur, was am Weg liegt
 	if hat(e, "sprengen"):
 		var f := _fallen_feld()
-		if f != Karte.KEINE and zeit() >= float(_falle_ab.get(e.get_instance_id(), 0.0)):
+		if f != Karte.KEINE and (not welle or Vector2(f - hier).length() <= Werte.ELITE_ABSTECHER) and zeit() >= float(_falle_ab.get(e.get_instance_id(), 0.0)):
 			return o24._erreichbar_nahe(f, hier)
 	if hat(e, "medkit"):
 		var m := _naechstes_medkit(e)
-		if m != Karte.KEINE:
+		if m != Karte.KEINE and (not welle or Vector2(m - hier).length() <= Werte.ELITE_ABSTECHER):
 			return o24._erreichbar_nahe(m, hier)
-	if hat(e, "sabotage"):
+	if hat(e, "sabotage") and not welle:
 		var r := _wache_feld()
 		if r != Karte.KEINE:
 			return o24._erreichbar_nahe(r, hier)

@@ -942,8 +942,14 @@ msgstr "New squad every (s)"
 msgid "Größe neuer Trupps"
 msgstr "Size of new squads"
 
-msgid "Elitetrupp jede n-te Welle"
-msgstr "Elite Squad every nth wave"
+msgid "Elitetrupp ab (s)"
+msgstr "Elite Squad from (s)"
+
+msgid "Elitetrupp alle (s, 0 = nie)"
+msgstr "Elite Squad every (s, 0 = off)"
+
+msgid "Jäger höchstens"
+msgstr "Hunters at most"
 
 msgid "Befehl 24 – Eskalation"
 msgstr "Order 24 – Escalation"
@@ -1452,3 +1458,6 @@ msgid "Boss in Runde %d: %s"
 msgstr "Boss in round %d: %s"
 msgid "Elite-Akt wählen"
 msgstr "Choose elite act"
+
+msgid "Explosion nach Sabotage (s)"
+msgstr "Explosion after sabotage (s)"

@@ -34,7 +34,7 @@ const SCHLAGWORT_3 := {"bollwerk": "Boden", "feuerteam": "überall", "minigun": 
 const HALBSATZ := {
 	"panzerknacker": "Treffer senken den Panzer", "sperrfeuer": "stärker am selben Ziel", "lafette": "Stellung: weiter, hält an",
 	"feuerleitung": "schießt mit dem Turm", "rhythmus": "jeder 4. Angriff doppelt", "kaliber": "härter, wirft zurück",
-	"spaeher": "weiter, jeder 5. betäubt", "spaeher_turm": "leiht dem Turm die Sicht", "rueckstoss": "weicht aus, oben weiter",
+	"spaeher": "weiter, jeder 5. betäubt", "spaeher_turm": "leiht dem Turm die Sicht", "rueckstoss": "schneller, weiter, rutscht",
 	"ueberladung": "seltener, mit Wucht", "ionisierung": "Ziele nehmen mehr Schaden", "plasmaleitung": "Turmtreffer legen Pfützen",
 	"bollwerk": "Nahkämpfer, hält fest", "feuerteam": "gemeinsam schneller", "minigun": "Stellung: immer schneller",
 	"durchschuss": "trifft die ganze Linie", "laser": "Strahl, der anwächst", "markierung": "markiert den Stärksten",
@@ -468,8 +468,9 @@ func _kacheln(typ: String, nr: int, wahl: Dictionary, preis: int, aktion: Callab
 	var w := floorf((BREITE - 2.0 * PAD - KACHEL_LUECKE * (n - 1)) / float(n))
 	var h := 36.0 if nr == 3 else 30.0
 	var x := floorf((BREITE - (w * n + KACHEL_LUECKE * (n - 1))) / 2.0)
-	var darf := zahlbar and not gesperrt
 	for kennung: String in wahl:
+		var sperre := Werte.stufe_3_sperre(wahl2, kennung) if nr == 3 else ""
+		var darf := zahlbar and not gesperrt and sperre == ""
 		var zeilen: PackedStringArray = tr(str(KACHEL_NAMEN.get(kennung, wahl[kennung]["name"]))).split("\n")
 		var wort := tr(str(SCHLAGWORT.get(str(wahl[kennung].get("art", "")), SCHLAGWORT_3.get(kennung, ""))), "schlagwort")
 		var passt := int((Werte.STUFEN_PARTNER.get(wahl2, {}) as Dictionary).get(kennung, 0)) if nr == 3 else 0
@@ -578,6 +579,8 @@ func _tipp_inhalt(typ: String, kennung: String, nr: int, wahl2: String, preis: i
 	# entdeckt sie selbst; erklärt bleiben sie in der Übersicht [I]
 	if nr == 2:
 		aus.append([tr(Werte.STUFE_2_GRUND_TEXT), BLASS])
+	if nr == 3 and Werte.stufe_3_sperre(wahl2, kennung) != "":
+		aus.append([tr(Werte.stufe_3_sperre(wahl2, kennung)), Stil.ROT])
 	if preis > 0 and darf and Touch.noetig():
 		aus.append([tr("Noch einmal tippen: kaufen"), Stil.GOLD])
 	return aus

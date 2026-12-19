@@ -25,6 +25,7 @@ var _decke_vp: SubViewport
 var _waende: MeshInstance3D
 var _wand_sig := -1
 var _wand_in := 0.0
+var buehne: Befehl24Einsturz = null   # Auftakt von Befehl 24: leere Bühne, dann fällt die Karte herab
 var _bilder := {}               # instance_id eines Sprite2D -> Sprite3D
 var _umrisse := {}              # instance_id -> Sprite3D: Umriss, der durch Wände scheint (wie in der Stilprobe)
 var _umriss_shader: Shader
@@ -401,6 +402,8 @@ func _process(delta: float) -> void:
 	_leucht_weiter()
 	_bauvorschau()
 	_zuschauer_weiter(echt)
+	if buehne != null:
+		buehne.nach_bild()
 
 
 ## Steht auf diesem Feld ein Mauerblock (Erdwall ohne Tor)?
@@ -1400,11 +1403,18 @@ func einzel_mesh(z: Vector2i, art: String) -> ArrayMesh:
 
 
 func _baue_waende() -> void:
+	_waende.mesh = waende_mesh()
+
+
+## Das Netz aller Mauern, Sockel und des Geländes; mit `nur` nur die Felder darin (befehl24_einsturz.gd).
+func waende_mesh(nur: Variant = null) -> ArrayMesh:
 	if _mats.is_empty():
 		_wand_materialien()
 	_flaechen.clear()
 	var stil := Werte.wand_stil
 	for z: Vector2i in karte.feld:
+		if nur != null and not (nur as Dictionary).has(z):
+			continue
 		var typ: int = karte.feld[z]
 		if typ == Karte.FABRIK:
 			_fabrik_block(z)
@@ -1428,10 +1438,12 @@ func _baue_waende() -> void:
 			_wallpanzer(z)   # mit Stil E trägt die Mauer selbst die Hex-Panzerung
 	# Felsen aus der Karten-Datei als unregelmäßige Steinklötze (Wasser liegt nur als Boden)
 	for z: Vector2i in karte.gelaende:
-		if karte.gelaende[z] == "fels":
+		if karte.gelaende[z] == "fels" and (nur == null or (nur as Dictionary).has(z)):
 			_fels(z)
 	# Gelände mit Wirkung – Anhöhe als flacher Hügel, Wald mit Bäumen, Ruine mit Mauerresten
 	for z: Vector2i in karte.boden:
+		if nur != null and not (nur as Dictionary).has(z):
+			continue
 		match str(karte.boden[z]):
 			"anhoehe":
 				_huegel(z)
@@ -1448,8 +1460,8 @@ func _baue_waende() -> void:
 		if mesh.get_surface_count() > i:   # eine leere Fläche ergibt keine Oberfläche
 			mesh.surface_set_material(i, _mats[name])
 			i += 1
-	_waende.mesh = mesh
 	_flaechen.clear()
+	return mesh
 
 
 func _viereck(st: SurfaceTool, ecken: Array, uvs: Array = [], farbe: Color = Color.WHITE) -> void:

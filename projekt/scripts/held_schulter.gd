@@ -81,6 +81,8 @@ var _beine_mat: ShaderMaterial
 var _fuss_je := {}            # Streifen → Fußlinie (Bildpunkte unter der Zellmitte)
 var _hoehe_px := 48.0         # Figurhöhe in Bildpunkten (Stehen)
 var _phase := 0.0             # Laufbild-Phase aus der zurückgelegten Strecke
+var _schritt := 0.0           # Stärke von Federn und Wiegen beim Laufen (0 = aus)
+var _tritt := 0
 var _tempo := 0.0             # gemessene Geschwindigkeit (Felder/s)
 var _letzt := Vector3.INF
 var _rueckwaerts := false
@@ -330,6 +332,7 @@ static func streifen_pfade(held: String) -> Array[String]:
 func _aufbauen() -> void:
 	_held = ego.anfuehrer()
 	_groesse = float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("groesse", GROESSE))
+	_schritt = float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("schritt", 0.0))
 	var namen: Array[String] = ["stehen_n", "laufen_n", "laufen_ne", "laufen_nw"]
 	for a: String in AKTIONEN:
 		for r: String in ["_n", "_ne", "_nw"]:
@@ -718,7 +721,15 @@ func _lauf_name() -> String:
 ## Nach der Bildwahl: Fußlinie, Rückstoß, Stauchen/Strecken, Neigung, getrennte Beine.
 func _nachher(dt: float, breite: float, ruck: float) -> void:
 	var fuss_px: float = _fuss_je.get(_anim, _fuss_px)
-	_bild.offset = Vector2(0, fuss_px + ruck * 0.7)
+	# Sichtbarer Gang (Werte.SCHULTER_BILDER „schritt“): der Körper federt je Schritt und wiegt zum Standbein, dazu Staub
+	var gang := 0.0
+	if _schritt > 0.0 and _laeuft() and _luft_t == 0.0 and (art == "laufen" or art == "aktion" or art == "feuer"):
+		gang = _schritt * clampf(_tempo / 2.0, 0.0, 1.0)
+		var tritt := int(floorf(_phase / 3.0))
+		if tritt != _tritt:
+			_tritt = tritt
+			staub(0.1)
+	_bild.offset = Vector2(0, fuss_px + ruck * 0.7 + roundf(gang * 1.4 * absf(sin(_phase * PI / 3.0))))
 	_stauch = move_toward(_stauch, 0.0, dt * Werte.HL_STAUCH / 0.15) if Werte.HL_LUFT else 0.0
 	var st := _stauch
 	_bild.scale = Vector3(breite * (1.0 + st), 1.0 - st, 1.0)
@@ -731,6 +742,7 @@ func _nachher(dt: float, breite: float, ruck: float) -> void:
 	var neig := 0.0
 	if Werte.HL_LUFT:
 		neig = tan(deg_to_rad(Werte.HL_NEIGUNG)) * clampf(ego._seit, -1.0, 1.0) * clampf(_tempo / 2.0, 0.0, 1.0)
+	neig += gang * 0.035 * sin(_phase * PI / 3.0)
 	_mat.set_shader_parameter("scher", neig)
 	# Oberkörper zeigt die Aktion, die Beine laufen aus dem Laufstreifen weiter
 	var teilen := Werte.HL_BEINE and (art == "aktion" or art == "feuer") and _laeuft() and _luft_t == 0.0 \

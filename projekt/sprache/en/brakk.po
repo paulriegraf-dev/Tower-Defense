@@ -2655,3 +2655,12 @@ msgstr "Shotgun Blast"
 
 msgid "Scheuchfeld"
 msgstr "Repulse Field"
+
+msgid "Sabotage: %d s an der Rückseite einer Fabrik bleiben, dann brennt ihr Zünder %d s."
+msgstr "Sabotage: stay %d s at the back of a factory, then its fuse burns %d s."
+
+msgid "Ein Pilot läuft los und will ihn löschen. Stopp ihn."
+msgstr "A pilot sets out to put it out. Stop him."
+
+msgid "Dann fliegt das Lager in die Luft, mit Stellungen und Turm."
+msgstr "Then the camp blows up, posts and tower included."

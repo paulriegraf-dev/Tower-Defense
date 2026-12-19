@@ -15,6 +15,7 @@ const KARTEN_PLAETZE := ["n", "q", "e", "aura", "r", "finale"]   # dazu das Meis
 var held := "brakk"
 var stufe := 1
 var exp := 0.0              # gesammelt auf dieser Stufe
+var kill_bonus := 0.0       # EXP aus Kills in dieser Runde (gedeckelt)
 var meister := {}           # Platz -> id der gewählten Karte
 var _karten := {}           # id -> Werte der gewählten Karte
 
@@ -51,6 +52,20 @@ func leben_faktor() -> float:
 ## Erfahrung bis zur nächsten Stufe (0 = höchste Stufe erreicht).
 func bedarf() -> float:
 	return 0.0 if stufe >= hoechste() else float(Werte.HELD_STUFEN["exp"][stufe - 1])
+
+
+## Erfahrung für die überlebte Runde `nr`.
+static func runden_exp(nr: int) -> float:
+	return float(Werte.HELD_STUFEN["runde_grund"]) + float(Werte.HELD_STUFEN["runde_je"]) * nr
+
+
+## Eigener Kill in Runde `nr`, `taste` = mit Q, E oder R: kleiner Bonus bis zum Deckel der Runde.
+func kill(nr: int, taste: bool) -> void:
+	var w: Dictionary = Werte.HELD_STUFEN
+	var menge := minf(float(w["kill_exp"]) * (float(w["kill_taste"]) if taste else 1.0), runden_exp(nr) * float(w["kill_hoechst"]) - kill_bonus)
+	if menge > 0.0:
+		kill_bonus += menge
+		gib(menge)
 
 
 func gib(menge: float) -> void:
@@ -139,14 +154,17 @@ func karte(id: String) -> Dictionary:
 # ------------------------------------------------------------ Speichern
 
 func speichern() -> Dictionary:
-	return {"figur": held, "stufe": stufe, "exp": snappedf(exp, 0.01), "meister": meister.duplicate()}
+	return {"figur": held, "stufe": stufe, "exp": snappedf(exp, 0.01), "meister": meister.duplicate(), "kurve": int(Werte.HELD_STUFEN["kurve"])}
 
 
 func lade(d: Dictionary) -> void:
 	if str(d.get("figur", held)) != held:
 		return
 	setze(int(d.get("stufe", 1)))
-	exp = clampf(float(d.get("exp", 0.0)), 0.0, maxf(0.0, bedarf() - 0.01))
+	exp = float(d.get("exp", 0.0))
+	if int(d.get("kurve", 1)) < int(Werte.HELD_STUFEN["kurve"]) and bedarf() > 0.0:   # älterer Stand: gleicher Anteil auf der neuen Kurve
+		exp *= bedarf() / float(Werte.HELD_STUFEN["exp_alt"][stufe - 1])
+	exp = clampf(exp, 0.0, maxf(0.0, bedarf() - 0.01))
 	meister.clear()
 	_karten.clear()
 	var m: Dictionary = d.get("meister", {})

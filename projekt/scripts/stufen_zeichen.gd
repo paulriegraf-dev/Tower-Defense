@@ -278,13 +278,6 @@ func _truppen_zeichen() -> void:
 					var m := _ueber(e.position + Vector2(18.0 * richtung, -10.0), 0.0)
 					draw_circle(m, (3.0 + 8.0 * laden) * _s, Color(PINK, 0.25 + 0.4 * laden))
 					draw_circle(m, (1.5 + 3.0 * laden) * _s, Color(1, 1, 1, 0.5 + 0.5 * laden))
-			"rueckstoss":
-				if e.auf_wall() and is_instance_valid(e.visier):
-					# „Lange Düse“: das längere Rohr zeigt zum Ziel
-					var a := _ueber(e.position + Vector2(12.0 * richtung, -10.0), 0.0)
-					var r := (_bild(e.visier.position) - a).normalized()
-					draw_line(a, a + r * 20.0 * _s, Color("3a2436"), 5.0 * _s)
-					draw_line(a + r * 4.0 * _s, a + r * 20.0 * _s, PINK, 2.0 * _s)
 
 
 func _verbund_linien() -> void:

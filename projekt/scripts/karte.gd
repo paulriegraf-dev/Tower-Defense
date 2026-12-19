@@ -24,6 +24,7 @@ var turm_faehigkeit: Dictionary = {}   # Turm-Zelle -> gewählte Stufe-3-Fähigk
 var turm_stufe4: Dictionary = {}   # Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
 var turm_werkstatt: Dictionary = {}   # Truppenturm aus einem alten Stand -> Werkstatt-Stufe (Truppenturm.deute_um macht daraus einen Pfad)
 var werkschutz_max: Dictionary = {}   # Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
+var befehl24 := false              # Befehl 24: die Türme gehören dem Technoclan (Order24 setzt es)
 var kommando_bonus: Dictionary = {}   # Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
 var hindernis: Dictionary = {}     # Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
 var sperre: Dictionary = {}        # freies Feld mit einem Bau, der nicht in `feld` steht (Pauls Bauten): niemand läuft hindurch
@@ -135,6 +136,7 @@ var _zeit := 0.0
 ## (PULS_TAKT). Die Balken der Fabriken laufen im Kampf ständig und liegen darum auf einer eigenen kleinen Ebene darüber
 ## (_balken). Sicherheitsnetz: viermal je Sekunde wird trotzdem alles neu gezeichnet (NETZ_SEK).
 var _untergrund: Ebene
+var verborgen := {}               # Felder, die nur im Bild fehlen (leere Bühne im Auftakt von Befehl 24)
 var _mitte: Ebene
 var _weg_ebene: Ebene
 var _boden_stand := 0
@@ -669,7 +671,16 @@ func ist_wachposten(z: Vector2i) -> bool:
 
 ## Reichweiten-Bonus einer Stellung auf `z` für eine Einheit mit `daten`.
 func posten_bonus(z: Vector2i, daten: Dictionary) -> float:
-	return Werte.stellung_bonus(daten) + (Werte.WACHPOSTEN_BONUS if ist_wachposten(z) else 0.0) + anhoehe_bonus(z)   # Anhöhe
+	return Werte.stellung_bonus(daten) + (Werte.WACHPOSTEN_BONUS if ist_wachposten(z) else 0.0) + anhoehe_bonus(z) + peil_weite(z)   # Anhöhe, Peilsender
+
+
+## Funkturm mit Peilsender: so viele Felder schießt die Stellung `z` weiter.
+func peil_weite(z: Vector2i) -> float:
+	var plus := 0.0
+	for t: Vector2i in turm_art:
+		if turm_art[t] == "funk" and turm_aktiv(t) and Vector2(z - t).length() <= float(turm_wert(t, "reichweite")):
+			plus = maxf(plus, float(turm_wert(t, "posten_weite", 0.0)))
+	return plus
 
 
 ## Welcher Turm entstünde auf `z`? Bestimmt durch die freien Nachbarwälle (siehe Werte.TURMARTEN). "" = keiner.
@@ -826,12 +837,14 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 			wert = alle[gewaehlt][schluessel]
 	elif stufe >= 3:
 		var f: Dictionary = (Werte.TURM_STUFE_3[art] as Dictionary).get(str(turm_faehigkeit.get(z, "")), {})
-		if f.has(schluessel):
+		if befehl24 and (f.get("befehl24", {}) as Dictionary).has(schluessel):
+			wert = f["befehl24"][schluessel]
+		elif f.has(schluessel):
 			wert = f[schluessel]
 	if s4 != "":
 		wert = _stufe4_wert(art, s4, str(turm_faehigkeit.get(z, "")), schluessel, wert)
 	if kommando and echte_stufe >= 2 and wert != null and schluessel in ["schaden", "heilung", "bremse_sek"]:
-		wert = float(wert) * _kommando_mal()   # ab Stufe 2 +20 % Schaden bzw. Wirkung
+		wert = float(wert) * _kommando_mal()   # ab Stufe 2 +30 % Schaden bzw. Wirkung
 	if stufe >= 4 and s4 == "" and wert != null:   # Stufe 4 (Irrtürmer) – großes Wertepaket
 		if schluessel == "schaden":
 			wert = float(wert) * float(Werte.TURM_STUFE_4["schaden"])
@@ -1308,8 +1321,8 @@ func freier_nachbar(z: Vector2i) -> Vector2i:
 func finde_posten(von: Vector2i, sucher: Einheit) -> Dictionary:
 	var bester := {}
 	var beste_laenge := 1 << 30
-	if sucher.daten.get("faehigkeit", "") == "bollwerk":
-		return {}   # Bollwerk kämpft am Boden und lässt die Stellungen den anderen
+	if sucher.daten.get("faehigkeit", "") == "bollwerk" or sucher.ohne_stellung():
+		return {}   # Bollwerk und Rückstoßdüse kämpfen am Boden und lassen die Stellungen den anderen
 	# Kampftruppen gehen nur in Stellungen, Piloten nur in Batterien.
 	var pilot: bool = sucher.daten.get("pilot", false)
 	var erlaubt: Array = sucher.spiel.zugewiesen(sucher.fabrik_zelle) if not pilot else []   # per Pfeil zugewiesene Stellungen
@@ -1875,6 +1888,13 @@ func _r(z: Vector2i, x: float, y: float, w: float, h: float, farbe: Color) -> vo
 
 
 ## Boden der Karte – zeichnet auf die Fläche `ci` (Untergrund), nicht in jedem Bild.
+## Nach einer Änderung von `verborgen`; auf der leeren Bühne sind auch keine Wegpfeile zu sehen.
+func boden_neu() -> void:
+	_weg_ebene.visible = verborgen.is_empty()
+	_untergrund.queue_redraw()
+	queue_redraw()
+
+
 func _zeichne_untergrund(ci: CanvasItem) -> void:
 	_ci = ci
 	var zg := float(Werte.ZELLE)
@@ -1903,7 +1923,7 @@ const FUSS_SCHUTT: Array[Color] = [Color("5d636b"), Color("7a828c"), Color("454a
 
 func _zeichne_mauerfuss() -> void:
 	for z: Vector2i in feld:
-		if feld[z] != WALL or pp_flach(z):
+		if feld[z] != WALL or pp_flach(z) or verborgen.has(z):
 			continue
 		var h := hash(z * 13 + Vector2i(1, 7))
 		for n: Vector2i in NACHBARN:
@@ -2010,10 +2030,10 @@ func _draw() -> void:
 	if Werte.grafik_neu:
 		reihenfolge = reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] != BATTERIE) + reihenfolge.filter(func(f: Vector2i) -> bool: return feld[f] == BATTERIE)
 	for z: Vector2i in reihenfolge:   # Bodenplatten zuerst, sie liegen unter Geschütz und Pilotenfabrik
-		if feld[z] == BATTERIE:
+		if feld[z] == BATTERIE and not verborgen.has(z):
 			_zeichne_batterieplatte(z, batterie_teil.get(z, KEINE), paar.get(z, KEINE), 1.0)
 	for z: Vector2i in reihenfolge:
-		if feld[z] == BATTERIE_TEIL:
+		if feld[z] == BATTERIE_TEIL or verborgen.has(z):
 			continue   # gezeichnet wird am Hauptfeld
 		if feld[z] == WALL:
 			if not pp_flach(z):   # PliPlop steht auf dem Boden – kein Erdwall darunter zu sehen

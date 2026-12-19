@@ -256,6 +256,21 @@ func rueckstoss_selbst(e: Einheit, vom_ziel: Vector2) -> bool:
 	return true
 
 
+## Rückstoßdüse an der Fabrik `f` gekauft: ihre Truppen räumen Stellungen und Türme, die Pfeile der Fabrik fallen weg.
+func rueckstoss_gekauft(f: Vector2i) -> void:
+	for z: Vector2i in zugewiesene_tuerme(f):
+		tuerme.erase(z)
+	spiel.fabriken[f]["tuerme"] = []
+	spiel.fabriken[f]["stellungen"] = []
+	for e: Variant in spiel.fabriken[f]["einheiten"]:
+		if not is_instance_valid(e) or (e as Einheit).posten_zelle == Karte.KEINE:
+			continue
+		if karte.posten.get((e as Einheit).posten_zelle) == e:
+			karte.posten.erase((e as Einheit).posten_zelle)
+		(e as Einheit).posten_verloren()
+	karte.queue_redraw()
+
+
 ## Rhythmus + Zielmarkierung: das zweitstärkste Ziel für den zweiten Schuss (sonst wieder das erste).
 func zweitstaerkster(erstes: Gegner) -> Gegner:
 	var bester: Gegner = null
@@ -512,6 +527,8 @@ func _inhaber(z: Vector2i) -> Einheit:
 ## Freier Turm-Platz, den `e` als Besatzung erreichen kann: {"wall": Zelle, "weg": Weg} oder {}.
 func turm_platz(e: Einheit) -> Dictionary:
 	var bester := {}
+	if e.ohne_stellung():
+		return bester
 	var beste := 1 << 30
 	for z: Vector2i in zugewiesene_tuerme(e.fabrik_zelle):
 		var wer := _inhaber(z)
@@ -600,8 +617,6 @@ func turm_mod(z: Vector2i) -> Dictionary:
 			m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
 		"spaeher":
 			m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
-		"rueckstoss":
-			m["reichweite"] = float(m["reichweite"]) + Werte.RUECKSTOSS_STELLUNG
 		"spaeher_turm":
 			if frost:
 				m["reichweite"] = float(m["reichweite"]) + Werte.BESATZUNG_SPAEHER_TURM_FROST

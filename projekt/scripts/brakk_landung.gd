@@ -38,7 +38,7 @@ const UMSEHEN := 0.7                     # ab diesem Anteil der Landung dreht di
 const VORMERKEN_MAX := 4                 # so viele Tastendrücke werden bis zur freien Steuerung aufgehoben
 const SEITE := 1.1                       # Blick von außen: so weit (Bogenmaß) seitlich vor dem Helden, nicht hinter ihm
 const STOSS_WEG := 0.22                  # Kamerastoß beim Einschlag (Felder, mal „Kamerawackeln“)
-const AUFTAKT := 4.6                     # Befehl 24: Flug über die Lage vor der Landung
+const AUFTAKT := 6.0                     # Befehl 24: Flug über die Lage vor der Landung
 const BILDER_VORLAUF := 3                # so viele Bilder bleibt es schwarz (die HD-Ansicht baut noch)
 const UEBER_HOCH := 7.5                  # Blick von oben: Höhe über dem Landepunkt (Felder) ...
 const UEBER_WEG := 8.0                   # ... und Abstand nach hinten
@@ -58,6 +58,7 @@ var ego: EgoModus
 var _t := -1.0                           # Sekunden seit dem Ende des Schwarzen (-1 = keine Landung)
 var _bilder := 0
 var _warte := 0.0                        # Echtzeit, die auf EinstiegBereit gewartet wurde
+var _blink := false                      # Befehl 24, Ego-Fassung: keine Landung von außen, die Ankunft zeigt der Auftakt
 var _auftakt := 0.0                      # Dauer des Auftakt-Flugs (0 = keiner)
 var _tempo := 1.0
 var _schritte := {}                      # einmalige Ereignisse (Name → true)
@@ -143,6 +144,12 @@ func starten(art: String = "") -> void:
 		_tempo = ENDE / BEAM_SEK
 		ego.brakk.unverwundbar = maxf(ego.brakk.unverwundbar, BEAM_SEK + 0.5)   # im Strahl nicht gleich wieder fallen
 	_auftakt = AUFTAKT if (art == "" and o != null and o.arena == null and _tempo <= 1.0) else 0.0
+	_blink = false
+	if _auftakt > 0.0:
+		o.auftakt.waehlen()
+		_blink = o.auftakt.aus_augen
+		if _blink:
+			_auftakt = Befehl24Auftakt.BLINK_SEK
 
 
 ## Ein fortgesetzter Lauf (Zwischenstand) landet nur kurz und ohne Auftakt.
@@ -162,9 +169,15 @@ func verdeckt() -> bool:
 	return _t >= 0.0 and _art != "beam" and _t - _auftakt < KAMERA + KAMERA_DAUER * 0.8
 
 
+## Befehl 24: nach der Landung geht es als Szene von außen weiter (befehl24_auftakt.gd).
+func _szene_folgt() -> bool:
+	var o: Order24 = ego.spiel.order24
+	return o != null and o.auftakt != null and o.auftakt.laeuft()
+
+
 ## Darf die Maus schon den Blick drehen? Gegen Ende der Fahrt (UMSEHEN) und bei der Bergung von Anfang an.
 func umsehen() -> bool:
-	if _t <= 0.0 or _ring == null:
+	if _t <= 0.0 or _ring == null or _szene_folgt():
 		return false
 	return _art == "beam" or _t - _auftakt >= ENDE * UMSEHEN
 
@@ -260,6 +273,10 @@ func weiter(echt: float) -> void:
 	_stoss = maxf(0.0, _stoss - echt * 2.5)
 	if _art != "beam":
 		_schwarz.color.a = 1.0 - clampf(_t / SCHWARZ, 0.0, 1.0)
+	if _blink:
+		if _t >= _auftakt:
+			_ende()
+		return
 	_auftakt_zeilen(echt)
 	var t := _t - _auftakt               # Zeit der Landung selbst
 	# Ton im Takt: Summen (Ankündigung) → Strahl → Einschlag → Nachhall
@@ -432,7 +449,16 @@ func _koffer_weiter(t: float) -> void:
 
 # ------------------------------------------------------------------ Aufbau
 
+## Steht der Held ganz da (die Figur der Landung ist schon weg)?
+func figur_fertig() -> bool:
+	return _ring != null and (_figur == null or not _figur.visible) and _t - _auftakt >= KAMERA
+
+
 func _einrichten() -> void:
+	if _auftakt > 0.0:
+		(ego.spiel.order24 as Order24).auftakt.aufstellen()   # Landepunkt vor dem Appellplatz, die Drei stehen schon
+	if _blink:
+		return
 	_ziel = ego._fuss3d()
 	var vorn := ego._vorne()
 	# seitlich vor dem Helden statt hinter ihm: man sieht ihn ankommen, die Basis steht im Hintergrund, und die Fahrt
@@ -524,7 +550,7 @@ func _scheibe(mat: ShaderMaterial, groesse: float) -> MeshInstance3D:
 ## Bild des Helden (Schulter-Figur, sonst sein HD-Bild) als eigene Figur, die sich im Strahl zusammensetzt.
 func _figur_bauen() -> void:
 	var quelle: Sprite3D = null
-	if ego.schulter_an() and ego.schulter._bild != null:
+	if ego.schulter_an() and ego.schulter._bild != null and not _szene_folgt():
 		quelle = ego.schulter._bild
 	elif ego.brakk._sprite != null:
 		quelle = ego.hd._bilder.get(ego.brakk._sprite.get_instance_id())
@@ -662,11 +688,13 @@ func _bogen(von: Transform3D, nach: Transform3D, e: float) -> Transform3D:
 
 
 func _flug_bei(a: float) -> Transform3D:
-	var stueck := a * float(_flug.size() - 1)
+	var stueck := _glatt(a) * float(_flug.size() - 1)   # ein Zug: sanft an, sanft aus, kein Halt an den Punkten dazwischen
 	var i := mini(int(stueck), _flug.size() - 2)
-	var f := _glatt(stueck - float(i))
-	var ort: Vector3 = (_flug[i][0] as Vector3).lerp(_flug[i + 1][0], f)
-	var blick: Vector3 = (_flug[i][1] as Vector3).lerp(_flug[i + 1][1], f)
+	var f := stueck - float(i)
+	var vor := maxi(i - 1, 0)
+	var nach := mini(i + 2, _flug.size() - 1)
+	var ort: Vector3 = (_flug[i][0] as Vector3).cubic_interpolate(_flug[i + 1][0], _flug[vor][0], _flug[nach][0], f)
+	var blick: Vector3 = (_flug[i][1] as Vector3).cubic_interpolate(_flug[i + 1][1], _flug[vor][1], _flug[nach][1], f)
 	return Transform3D.IDENTITY.translated(ort).looking_at(blick, Vector3.UP)
 
 

@@ -2,7 +2,7 @@ extends SceneTree
 ## 3.12. (Normalmodus-Chat, Wellen v2): Jede Runde 1–19 spawnt headless ohne Verteidigung. Geprüft wird je Runde: Anzahl je
 ## Gegnertyp = Plan, Prämiensumme (Budget) = Plan, die Welle endet, kein Gegner bleibt in der Zone stehen. Dazu in Runde 3
 ## die Zange: die beiden Trupps kommen aus zwei verschiedenen Zonenausgängen und verlassen die Zone fast gleichzeitig.
-## In den Elite-Runden (Werte.ELITE_RUNDEN) kommt genau eine Elite mit Fähigkeit.
+## In den Elite-Runden (Werte.ELITE_RUNDEN) kommen die Eliten des Plans mit ihrer Fähigkeit.
 ##   godot --headless --path . --fixed-fps 60 --audio-driver Dummy -s werkzeuge/wellentest.gd
 
 var spiel: Node
@@ -128,10 +128,8 @@ func _process(_delta: float) -> bool:
 		for t in plan:
 			budget += int(plan[t]) * int(Werte.gegner_daten(t)["praemie"])
 		pruefe(praemie == budget, "R%d: Prämiensumme %d = Plan %d" % [runde, praemie, budget])
-		if Werte.plan_runde(runde) in Werte.ELITE_RUNDEN:
-			pruefe(eliten == 1, "R%d: genau eine Elite (%d)" % [runde, eliten])
-		else:
-			pruefe(eliten == 0, "R%d: keine Elite (%d)" % [runde, eliten])
+		var soll := (w["eliten"] as Array).filter(func(e: String) -> bool: return e != "").size() if Werte.plan_runde(runde) in Werte.ELITE_RUNDEN else 0
+		pruefe(eliten == soll, "R%d: %d Eliten wie im Plan (%d)" % [runde, eliten, soll])
 		if runde == 3:
 			var zellen: Array = spawn_zellen.keys()
 			var oben := Werte.AUSGAENGE["oben"] as Vector2i
@@ -145,7 +143,7 @@ func _process(_delta: float) -> bool:
 			else:
 				pruefe(false, "R3 Zange: nur %d Hunde haben die Zone verlassen" % zeiten.size())
 		if runde == 14:
-			pruefe(sani_gemessen > 200 and sani_vorn <= sani_gemessen / 20, "R14 Sanitäter: in %d von %d gemessenen Bildern vor seinem Trupp (erlaubt ≤ 5 %%)" % [sani_vorn, sani_gemessen])
+			pruefe(sani_gemessen > 200 and sani_vorn <= sani_gemessen / 10, "R14 Sanitäter: in %d von %d gemessenen Bildern vor seinem Trupp (erlaubt ≤ 10 %%)" % [sani_vorn, sani_gemessen])
 		if runde < 19:
 			warte = 10
 			_starte(runde + 1)

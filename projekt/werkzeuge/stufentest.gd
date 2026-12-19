@@ -412,7 +412,7 @@ func _pruefe_direkt() -> void:
 	var pwb: Dictionary = Werte.EINHEITEN["plasmawerfer"]
 	_pruefe(is_equal_approx(pw["schaden"], pwb["schaden"] * 1.1 * 2.5) and is_equal_approx(pw["abklingzeit"], pwb["abklingzeit"] * 2.0), "Überladung: Schaden ×2,5, Pause ×2")
 	var rs: Dictionary = Werte.einheit_daten("plasmawerfer", 2, "", "rueckstoss")
-	_pruefe(is_equal_approx(Werte.stellung_bonus(rs), 1.8) and is_equal_approx(rs["reichweite"], pwb["reichweite"]), "Lange Düse: Stellungsbonus 1,0 + 0,8, am Boden unverändert")
+	_pruefe(is_equal_approx(rs["abklingzeit"], pwb["abklingzeit"] / 1.3) and is_equal_approx(rs["reichweite"], pwb["reichweite"] + 1.0), "Rückstoßdüse: +30 % Tempo, +1 Reichweite")
 	_pruefe(is_equal_approx(Werte.stellung_bonus(Werte.einheit_daten("technogunner", 2, "", "lafette")), Werte.stellung_bonus(Werte.EINHEITEN["technogunner"]) + 1.0), "Lafette: +1 Reichweite nur in der Stellung")
 	_pruefe(is_equal_approx(Werte.einheit_daten("scharfschuetze", 2, "", "spaeher")["reichweite"], basis["reichweite"] + 1.0), "Späher: +1 Reichweite")
 
@@ -489,9 +489,37 @@ func _pruefe_direkt() -> void:
 
 	var rd := _truppe("plasmawerfer", "rueckstoss", ort)
 	alt = rd.position
-	_pruefe(sw.rueckstoss_selbst(rd, k.mitte(ort + Vector2i(2, 0))) and is_equal_approx(alt.x - rd.position.x, 0.4 * Werte.ZELLE), "Rückstoßdüse: am Boden 0,4 Felder vom Ziel weg")
+	_pruefe(sw.rueckstoss_selbst(rd, k.mitte(ort + Vector2i(2, 0))) and is_equal_approx(alt.x - rd.position.x, 0.6 * Werte.ZELLE), "Rückstoßdüse: je Schuss 0,6 Felder vom Ziel weg")
 	rd.position = k.mitte(Vector2i(Werte.ZONE_SPALTEN, ort.y))
 	_pruefe(not sw.rueckstoss_selbst(rd, rd.position + Vector2(Werte.ZELLE, 0)) or k.zelle_bei(rd.position).x >= Werte.ZONE_SPALTEN, "Rückstoßdüse: nie in die Zone")
+
+	# Kauf: wer in der Stellung sitzt, geht heraus, danach keine Stellung, kein Pfeil, kein Plasmagel, keine Besatzung
+	var fz := ort + Vector2i(-2, 0)
+	var post := ort + Vector2i(1, 0)
+	bot.baue(fz, "fabrik")
+	bot.fabrik_einheit(fz, "plasmawerfer")
+	bot.aufwerten(fz)
+	k.setze(post, Karte.WALL)
+	k.ausbau[post] = Karte.STELLUNG
+	var alter := _truppe("plasmawerfer", "", ort)
+	alter.fabrik_zelle = fz
+	alter.position = k.mitte(ort)
+	s.fabriken[fz]["einheiten"] = [alter]
+	_pruefe(k.posten.get(post) == alter, "Rückstoßdüse: vor dem Kauf nimmt er die Stellung")
+	s.schalte_zuweisung(fz, post)
+	k.posten[post] = alter
+	alter.posten_zelle = post
+	alter.zustand = Einheit.Zustand.AUF_POSTEN
+	var gekauft: bool = bot.aufwerten(fz, "rueckstoss")["ok"]
+	_pruefe(gekauft and not k.posten.has(post) and alter.zustand == Einheit.Zustand.BODEN and s.zugewiesen(fz).is_empty(), "Rückstoßdüse: beim Kauf geht er aus der Stellung, der Pfeil fällt weg")
+	s.schalte_zuweisung(fz, post)
+	_pruefe(k.finde_posten(ort, alter).is_empty() and s.zugewiesen(fz).is_empty(), "Rückstoßdüse: geht in keine Stellung, nimmt keinen Pfeil an")
+	_pruefe(not bot.aufwerten(fz, "plasmagel")["ok"] and not bot.aufwerten(fz, "besatzung")["ok"] and bot.aufwerten(fz, "abpraller")["ok"], "Rückstoßdüse: Plasmagel und Besatzung gesperrt, Abpraller geht")
+	s.fabriken[fz]["einheiten"] = []
+	k.ausbau.erase(post)
+	k.entferne(post)
+	k.entferne(fz)
+	s.fabriken.erase(fz)
 
 	var io1 := _truppe("plasmawerfer", "ionisierung", ort + Vector2i(-2, 0))
 	var io2 := _truppe("plasmawerfer", "ionisierung", ort + Vector2i(-2, 0))

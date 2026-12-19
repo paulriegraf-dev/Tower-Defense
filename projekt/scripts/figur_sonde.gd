@@ -163,7 +163,7 @@ func _schrot() -> void:
 	k._sprite.einmal(Figur.Q, 0.5)
 	_kegel_zeigen = 0.18
 	Ton.am_ort(spiel, "sonde_schrot", k.position, "tc-heavy")
-	_quelle_setzen()
+	_quelle_setzen("q")
 	for g: Gegner in im_kegel(k.position, blick, weite, float(q["winkel"])):
 		var stoss := stossbar(g)
 		g.nimm_schaden(float(q["schaden"]) * float(perk("rueckstosssprung").get("mal", 1.0)))
@@ -235,18 +235,20 @@ func _heilpuls() -> Array:
 		var einheit := u as Einheit
 		zuviel += maxf(0.0, float(e["heilung"]) - (einheit.max_leben - einheit.leben))
 		if einheit.leben < einheit.max_leben:
+			spiel.held_aura.bilanz_schutz += minf(float(e["heilung"]), einheit.max_leben - einheit.leben)
 			einheit.leben = minf(einheit.max_leben, einheit.leben + float(e["heilung"]))
 			einheit.queue_redraw()
 			spiel.effekte.heilplus(einheit.position, HEIL_FARBE)
 			geheilt += 1
 		else:
 			einheit.heil_schild = float(e["schild"])
+			spiel.held_aura.bilanz_schutz += float(e["schild"]) * 0.5   # ein Schild wird erfahrungsgemäß nur zum Teil verbraucht
 			schilde = schilde.filter(func(s: Array) -> bool: return s[0] != einheit)
 			schilde.append([einheit, float(e["schild_sek"])])
 			geschildet += 1
 	var ueber := perk("ueberheilung")
 	if not ueber.is_empty() and spiel.im_kampf():   # was niemand braucht, trifft die Gegner im Umkreis
-		_quelle_setzen()
+		_quelle_setzen("e")
 		spiel.effekte.welle(k.position, radius, SCHILD_FARBE, "funk", 0.5)
 		spiel.flaechenschaden(k.position, radius, maxf(float(ueber["mindest"]), zuviel * float(ueber["mal"])), SCHILD_FARBE)
 	return [geheilt, geschildet]
@@ -289,7 +291,7 @@ func _wirf(ziel: Vector2) -> void:
 func _einschlag(ziel: Vector2, flaeche: float, schaden: float) -> void:
 	if not is_instance_valid(spiel) or not is_instance_valid(k):
 		return
-	_quelle_setzen()
+	_quelle_setzen("r")
 	spiel.schuss_herkunft = Vector2.INF   # Granate von oben: kein Schildträger deckt
 	spiel.flaechenschaden(ziel, flaeche, schaden, SCHILD_FARBE)
 	spiel.effekte.welle(ziel, flaeche, SCHILD_FARBE, "staub", 0.4)

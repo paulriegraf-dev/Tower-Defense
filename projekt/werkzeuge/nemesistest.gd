@@ -31,6 +31,8 @@ func _initialize() -> void:
 	r["geheim_ab"] = 0
 	r["welle_takt"] = 9999   # Wellen nur, wenn der Test sie auslöst
 	r["elite_jede"] = 1
+	r["welle_groesse"] = 0   # nur der Elitetrupp, ohne begleitende Jäger
+	r["jaeger_max"] = 500
 	r["flucht_sek"] = 0      # gleich Jagdphase (sonst hieße jeder Volltreffer „Frühaufsteher“)
 	r["jagd_start"] = 0
 	Order24.test_werte = r
@@ -582,6 +584,7 @@ func _gewohnheiten_feld() -> void:
 	if dieb != null and not o.medkits.is_empty():
 		var m: Dictionary = o.medkits[0]
 		m["da"] = true
+		dieb.position = o.karte.mitte(o._freies_feld_bei(o.karte.mitte(m["zelle"] as Vector2i) + Vector2(2.0 * Werte.ZELLE, 0), Werte.ANGRIFFS_ZELLE))   # in einer Welle nur, was am Weg liegt
 		pruefe(g.marschziel(dieb) != Karte.KEINE, "Med-Kit-Dieb: sein Ziel ist das Med-Kit")
 		dieb.position = o.karte.mitte(m["zelle"] as Vector2i)
 		g.weiter(0.1)

@@ -286,6 +286,7 @@ func stand() -> Dictionary:
 	if stufen == null:
 		return {}
 	var aus := {"stufen": stufen.speichern(), "posten": [anker.x, anker.y] if anker != Vector2.INF else []}
+	aus["pausen"] = [snappedf(kit.q_rest, 0.1), snappedf(kit.e_rest, 0.1)]   # Pausen von Q und E gehen in die nächste Runde mit
 	if kit is FigurPaul:
 		aus["shift_rest"] = (kit as FigurPaul).shift_rest
 		aus["gold_welle"] = (kit as FigurPaul).gold_welle
@@ -297,6 +298,9 @@ func lade_stand(d: Dictionary) -> void:
 		return
 	stufen.lade(d.get("stufen", {}))
 	stufe_anwenden()
+	var pausen: Array = d.get("pausen", [0.0, 0.0])
+	kit.q_rest = float(pausen[0])
+	kit.e_rest = float(pausen[1])
 	var p: Array = d.get("posten", [])
 	if p.size() == 2:
 		anker = Vector2(float(p[0]), float(p[1]))
@@ -607,8 +611,10 @@ func klon_anzeige() -> String:
 
 ## Zwischen den Runden: wieder aufstehen, voll geheilt; die Abklingzeit der Klonmaschine läuft eine Runde weiter.
 func neue_runde() -> void:
+	if stufen != null:
+		stufen.kill_bonus = 0.0
 	if stufen != null and not gefallen and spiel.welle > 1:
-		stufen.gib(float(Werte.HELD_STUFEN["sockel"]))   # überlebte Runde
+		stufen.gib(HeldStufen.runden_exp(spiel.welle - 1))   # überlebte Runde
 	if gefallen:
 		gefallen = false
 		visible = true
@@ -641,7 +647,8 @@ func _draw() -> void:
 			draw_rect(Rect2(-16, -68, 32.0 * clampf(leben / max_leben, 0.0, 1.0), 2), Color("ffd34d"))
 		return
 	# goldener Ring am Boden, damit man ihn im Gewühl findet
-	draw_arc(Vector2(0, 14 if not oben else 26), 17.0, 0.0, TAU, 24, Color("ffd34d"), 2.0)
+	if not spiel.brakk_modus:   # dort steht man selbst in ihm; der Ring liefe versetzt neben den Füßen her
+		draw_arc(Vector2(0, 14 if not oben else 26), 17.0, 0.0, TAU, 24, Color("ffd34d"), 2.0)
 	if not gesammelt.is_empty():
 		draw_arc(Vector2.ZERO, float(daten["sammel_radius"]) * Werte.ZELLE, 0.0, TAU, 64, Color(0.79, 0.65, 1.0, 0.35), 1.5)
 	if kit != null:

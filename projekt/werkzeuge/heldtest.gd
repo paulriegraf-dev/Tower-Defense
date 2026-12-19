@@ -8,8 +8,6 @@ extends SceneTree
 ## Speichern und Laden, Paul-R nur nach dem Halten, Tod und Rückkehr.
 ## Am Ende „TEST HELD OK“ oder die Fehler. Schreibt Zwischenstand (user://) – eigenen Benutzerordner nehmen.
 
-const PRAEMIEN := [12, 16, 28, 40, 50, 60, 68, 82, 94, 124, 132, 146, 127, 174, 174, 157, 190, 200, 268, 317]   # R1–R20
-const ANTEIL := 0.29          # Schätzung: 15 % Schadensanteil, die Hälfte der Kills in Reichweite
 var bot: BotApi = null
 var fehler: Array[String] = []
 var _laeuft := false
@@ -85,6 +83,13 @@ func _frei(ab_x := 0) -> Vector2i:
 	return Karte.KEINE
 
 
+func _rechts() -> bool:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT
+	e.pressed = true
+	return s().held_steuerung.eingabe(e)
+
+
 func _taste(code: Key, gedrueckt := true) -> bool:
 	var e := InputEventKey.new()
 	e.keycode = code
@@ -149,17 +154,35 @@ func _alles() -> void:
 # ------------------------------------------------------------ EXP-Kurve (gerechnet)
 
 func _kurve() -> void:
+	var ab := _stufe_je_runde(3, true)
+	var ohne := _stufe_je_runde(3)
+	print("     Stufe zu Beginn der Runde (Kauf in Runde 3): ", ab, "\n     ohne einen Kill: ", ohne)
+	pruefe(range(8, 21).all(func(r: int) -> bool: return ab[r] - ohne[r] in [0, 1]) and ab[20] > ohne[20], "EXP: aktiv gespielt höchstens eine Stufe voraus")
+	pruefe(ab[6] == 3 and ab[10] == 5 and ab[14] == 7, "EXP: Stufe 3 in Runde 6, 5 in Runde 10, 7 in Runde 14")
+	pruefe(ab[18] < 10 and ab[20] == 10, "EXP: Stufe 10 erst in Runde 19–20")
+	var bedarf: Array = Werte.HELD_STUFEN["exp"]
+	pruefe(range(1, bedarf.size()).all(func(i: int) -> bool: return bedarf[i] > bedarf[i - 1]), "EXP: jede Stufe kostet mehr als die vorige")
+	pruefe(_stufe_je_runde(9, true)[20] < 10, "EXP: spät gekauft holt nicht alles auf (Kauf in Runde 9 → Stufe %d)" % _stufe_je_runde(9, true)[20])
 	var st := HeldStufen.new("brakk")
-	var stufe7 := 0
-	var stufe10 := 0
-	for r in range(3, 21):
-		st.gib(PRAEMIEN[r - 1] * ANTEIL + float(Werte.HELD_STUFEN["sockel"]))
-		if st.stufe >= 7 and stufe7 == 0:
-			stufe7 = r
-		if st.stufe >= 10 and stufe10 == 0:
-			stufe10 = r
-	pruefe(stufe7 >= 12 and stufe7 <= 14, "EXP: Stufe 7 in Runde %d" % stufe7)
-	pruefe(stufe10 >= 17 and stufe10 <= 19, "EXP: Stufe 10 in Runde %d" % stufe10)
+	for i in 500:
+		st.kill(10, false)
+	pruefe(is_equal_approx(st.kill_bonus, HeldStufen.runden_exp(10) * 0.15), "EXP: Kills geben je Runde höchstens 15 %% dazu (%.1f)" % st.kill_bonus)
+	var alt := HeldStufen.new("brakk")
+	alt.lade({"figur": "brakk", "stufe": 5, "exp": 37.0})
+	pruefe(alt.stufe == 5 and is_equal_approx(alt.exp, alt.bedarf() * 0.5), "alter Spielstand: Stufe bleibt, EXP anteilig umgerechnet (%.1f)" % alt.exp)
+	var neu := HeldStufen.new("brakk")
+	neu.lade(alt.speichern())
+	pruefe(is_equal_approx(neu.exp, alt.exp), "neuer Spielstand: EXP unverändert")
+
+
+## Stufe zu Beginn jeder Runde, wenn der Held in der Bauphase von Runde `kauf` kommt.
+func _stufe_je_runde(kauf: int, aktiv := false) -> Dictionary:
+	var st := HeldStufen.new("brakk")
+	var aus := {}
+	for r in range(kauf, 21):
+		aus[r] = st.stufe
+		st.gib(HeldStufen.runden_exp(r) * (1.0 + (float(Werte.HELD_STUFEN["kill_hoechst"]) if aktiv else 0.0)))
+	return aus
 
 
 # ------------------------------------------------------------ Steuerung
@@ -175,6 +198,24 @@ func _steuerung() -> void:
 	pruefe(st.ueber_held(fuss + Vector2(0, -feld * 0.5)) and not st.ueber_held(daneben), "gewählt: knapp daneben ist wieder Boden")
 	s()._waehle_aus(Vector2(-9999, -9999), Karte.KEINE)
 	pruefe(not st.gewaehlt() and _taste(KEY_C) and st.gewaehlt(), "[C] wählt den Helden")
+	# Rechtsklick wählt ihn ab, im Zielmodus bricht er zuerst nur das Zielen ab; der Klick läuft weiter (Abriss bleibt)
+	st.zielt = "q"
+	pruefe(_rechts() and st.zielt == "" and st.gewaehlt(), "Rechtsklick im Zielmodus: nur das Zielen endet")
+	pruefe(not _rechts() and not st.gewaehlt(), "Rechtsklick: Held abgewählt, der Klick wirkt weiter")
+	st.waehle()
+	# Pausen laufen nur in der Welle und gelten über das Rundenende hinaus
+	var kit := k().kit
+	kit.q_rest = 10.0
+	kit.weiter(1.0)
+	var in_bauphase := kit.q_rest
+	s().phase = 1
+	kit.weiter(1.0)
+	s().phase = 0
+	kit.neue_runde()
+	pruefe(is_equal_approx(in_bauphase, 10.0) and is_equal_approx(kit.q_rest, 9.0), "Pause steht in der Bauphase (%.1f), läuft in der Welle und bleibt am Rundenende (%.1f)" % [in_bauphase, kit.q_rest])
+	var pausen: Array = k().stand()["pausen"]
+	pruefe(is_equal_approx(float(pausen[0]), 9.0), "Pause steht im Spielstand")
+	kit.q_rest = 0.0
 	pruefe(s().wasd_kamera() and not s().kommandant_steuerbar(), "WASD bleibt bei der Kamera, auch wenn er gewählt ist")
 	var vorher := k().position
 	var ziel := karte.zelle_bei(vorher) + Vector2i(2, 0)
@@ -308,7 +349,7 @@ func _stufen() -> void:
 	pruefe(k().kit.gesperrt("q") == "" and k().kit.gesperrt("e") == "" and k().kit.gesperrt("r") != "", "Stufe 3: Q und E frei")
 	st.setze(7)
 	pruefe(k().kit.gesperrt("r") == "" and st.offen("aura"), "Stufe 7: R und Aura frei")
-	pruefe(is_equal_approx(st.schaden_faktor(), 1.2 * 1.6) and is_equal_approx(st.leben_faktor(), 1.48), "Stufe 7: Schaden ×1,92, Leben ×1,48")
+	pruefe(is_equal_approx(st.schaden_faktor(), 1.2 * 1.48) and is_equal_approx(st.leben_faktor(), 1.48), "Stufe 7: Schaden ×1,78, Leben ×1,48")
 	k().stufe_anwenden()
 	pruefe(is_equal_approx(k().max_leben, grund * 1.48), "Leben = Grundwert × Stufe (%.0f)" % k().max_leben)
 	# Zielmodus: Taste zielt, Esc bricht ab, nichts verbraucht
@@ -326,12 +367,12 @@ func _stufen() -> void:
 	s().budget = halb
 	pruefe(k().ausbilden() == "" and st.stufe == 3 and int(s().budget) == 0 and st.exp == 0.0, "Ausbilden bezahlt, Stufe 3")
 	s().budget = 5000
-	# EXP aus Kill und Schaden
+	# ein eigener Kill gibt einen kleinen festen Bonus, egal wie viel Schaden nötig war
 	var exp_vor := st.exp
 	var g := _gegner("hund", k().position + Vector2(60, 0))
 	s().schadensquelle = k().kit.quelle
 	g.nimm_schaden(9999.0)
-	pruefe(st.exp > exp_vor or st.stufe > 3, "EXP für den eigenen Kill")
+	pruefe(is_equal_approx(st.exp - exp_vor, float(Werte.HELD_STUFEN["kill_exp"])) and st.stufe == 3, "EXP: ein Kill gibt %.2f, egal wie viel Schaden" % (st.exp - exp_vor))
 	_raeume()
 
 
@@ -359,15 +400,13 @@ func _tod() -> void:
 	k().nimm_schaden(99999.0)
 	pruefe(k().gefallen and k().kit.gesperrt("q") != "", "gefallen, Fähigkeiten gesperrt")
 	var exp := st.exp
-	s().held_aura.treffer(_gegner("hund", k().position), 10.0)
-	pruefe(st.exp == exp, "gefallen: keine EXP")
 	await warte(5)
 	pruefe(k().visible, "Sterbeanimation ist zu sehen")
 	await warte(200)   # das Spiel läuft langsamer als echte Zeit
 	pruefe(not k()._sprite.visible, "danach nur noch die Holo-Marke (Sprite %s, Marke %s, Tempo %s, Pause %s)" % [k()._sprite.visible, k()._marke, Engine.time_scale, paused])
 	_raeume()
 	s()._naechste_bauphase()
-	pruefe(not k().gefallen and k()._sprite.visible and st.exp == exp, "nächste Bauphase: zurück, ohne Sockel-EXP")
+	pruefe(not k().gefallen and k()._sprite.visible and st.exp == exp, "nächste Bauphase: zurück, ohne EXP für die Runde")
 	await warte(90)
 	pruefe(k().leben == k().max_leben, "volle Leben")
 
@@ -483,7 +522,7 @@ func _meisterstueck(id: String) -> void:
 			kit.saeulen.clear()
 			kit.e_rest = 0.0
 			kit.taste("e", ort + Vector2(110, 0))
-			pruefe(kit.saeulen.any(func(x: Dictionary) -> bool: return x["mal"] == 0.5), "doppelgaenger: eigene Lichtsäule mit halber Kraft (%d Säulen)" % kit.saeulen.size())
+			pruefe(kit.saeulen.any(func(x: Dictionary) -> bool: return x["mal"] == 0.3), "doppelgaenger: eigene Lichtsäule mit 30 %% Kraft (%d Säulen)" % kit.saeulen.size())
 			k().unverwundbar = 0.0
 			k().nimm_schaden(99999.0)
 			pruefe(kit.doppel == null, "doppelgaenger: geht mit Brakk")

@@ -1269,7 +1269,9 @@ func _wahl_werte(id: String, wahl: String) -> Array:
 	Werte._stufe_2_v2(d, id, wahl)
 	var w := _truppen_werte(d)
 	var extra: Array = []
-	if wahl in ["lafette", "rueckstoss"]:   # nur diese Karten ändern den Stellungsbonus
+	if wahl == "rueckstoss":
+		extra.append([tr("in Stellung"), tr("nie")])
+	if wahl == "lafette":   # nur diese Karte ändert den Stellungsbonus
 		extra.append([tr("in Stellung"), tr("+%s Reichw.") % _z(float(d["stellung_bonus"]))])
 	if bool(d.get("klarsicht", false)):
 		extra.append([tr("Sicht"), tr("Klarsicht")])
@@ -1296,6 +1298,8 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 		var schlecht := _partner_namen(id, w, -1, true)
 		if schlecht != "":
 			zeilen.append(tr("Falle: %s") % schlecht)
+		for f: String in W.STUFEN_SPERRE.get(w, {}):
+			zeilen.append("%s: %s" % [tr(str(W.stufe_3_eintrag(id, f)["name"])), tr(W.stufe_3_sperre(w, f))])
 		pfad.append({"kurz": tr(str(e["name"])), "gruppe": "s2", "id": w, "kenn": kennfarbe(w), "bild": _truppen_bild(id, 2, "", w),
 			"werte": _wahl_werte(id, w), "abschnitte": [
 				["%s · %s" % [tr(str(e["name"])), tr(str(W.STUFE_ART_NAMEN[e["art"]]))], kennfarbe(w), zeilen],
@@ -1640,7 +1644,7 @@ func _baue_daten() -> void:
 			tr("Trifft alle Gegner im Umkreis des Ziels."),
 			tr("Stark gegen Rudel, schwach gegen einzelne zähe Gegner.")],
 			[tr("Keine Extra-Reichweite, aber freier Schuss über die verbundenen Erdwälle."),
-				tr("Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite.") % _z(W.POSTEN_REICHWEITE_BONUS + W.RUECKSTOSS_STELLUNG)]),
+				tr("Mit der Stufe-2-Karte Rückstoßdüse +%s Reichweite, dafür geht er in keine Stellung.") % _z(W.RUECKSTOSS_REICHWEITE)]),
 	]
 	truppen.append(_held_karte("brakk", tr("Kommandant Brakk"), tr("Held, einmal pro Partie"), W.KOSTEN_KOMMANDANT, [
 		tr("Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.") % _z(W.KOMMANDANT["cp_faktor"])]))
@@ -1826,13 +1830,21 @@ func _eliten_karte() -> Array:
 func _myriaden_karte(ea: Variant) -> Array:
 	if not (ea is EliteAnsage):
 		return []
-	var liste: Array = (ea as EliteAnsage).eliten()
+	var liste: Array = []   # je Elite [erste Runde, Typ, alle Runden]
+	for e: Array in (ea as EliteAnsage).eliten():
+		for typ in Werte.elite_typen(int(e[0])):
+			var i := liste.find_custom(func(l: Array) -> bool: return l[1] == typ)
+			if i < 0:
+				liste.append([e[0], typ, [e[0]]])
+			else:
+				(liste[i][2] as Array).append(e[0])
 	if liste.is_empty():
 		return []
 	var abschnitte: Array = []
 	for e: Array in liste:
 		var f := str(Werte.ELITE_FAEHIGKEIT[e[1]])
-		abschnitte.append([tr("Runde %d: %s") % [int(e[0]), tr(str(Werte.ELITE_NAMEN[f]))], Stil.KUPFER, [tr(str(Werte.ELITE_ANSAGE.get(Werte.plan_runde(int(e[0])), "")))]])
+		var titel := tr("Runde %s: %s") % [", ".join(PackedStringArray((e[2] as Array).map(func(r: int) -> String: return str(r)))), tr(str(Werte.ELITE_NAMEN[f]))]
+		abschnitte.append([titel, Stil.KUPFER, [tr(str(Werte.ELITE_ANSAGE[f]))]])
 	return [{"name": tr("Eliten"), "kennung": "Eliten", "unter": tr("Verstärkte Gegner mit einer Fähigkeit"), "marke": tr("Elite"), "marke_farbe": Stil.KUPFER,   # sprache: fest (Kennung)
 		"bild": _figur(Werte.GEGNER[str(liste[0][1])]), "abschnitte": abschnitte}]
 
@@ -1964,6 +1976,7 @@ func _held_karte(id: String, name: String, unter: String, preis: int, eigenes: A
 	if float(d["wall_bonus"]) > 0.0:
 		steuerung.append(tr("Klick auf einen Erdwall: Er klettert hinauf."))
 	steuerung.append(tr("Emblem unten am Rand: „Ausbilden“ und Helden-Karten. Freie Karten sammeln sich."))
+	steuerung.append(tr("EXP je überlebter Runde. Eigene Kills geben bis %d %% dazu, mit Q, E und R doppelt.") % roundi(float(Werte.HELD_STUFEN["kill_hoechst"]) * 100.0))
 	steuerung.append(tr("Jede Stufe: +%d %% Schaden, +%d %% Leben.") % [roundi(float(Werte.HELD_STUFEN["schaden_je"]) * 100.0), roundi(float(Werte.HELD_STUFEN["leben_je"]) * 100.0)])
 	var pfad: Array = [{"kurz": tr("Held"), "bild": _brustbild(_ohne_rand(_figur(d), [0])), "abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, steuerung + eigenes]]}]
 	for p: String in HeldStufen.PLAETZE:

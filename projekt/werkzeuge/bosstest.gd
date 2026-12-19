@@ -372,10 +372,35 @@ func _elite_schuetzen(s: NemesisBossScharf) -> void:
 	pruefe(int(w["zugleich"]) <= Werte.BOSS_SNIPER_STELLUNG_ZUGLEICH and int(w["offen_und_feuern"]) == 0 and kurz.is_empty() and jagt > 0 and jagt < schuesse.size(),
 		"%d Schüsse (%d von Geschützten), höchstens %d zielen zugleich, alle ≥ %.1f s angesagt" % [schuesse.size(), jagt, int(w["zugleich"]), Werte.BOSS_SNIPER_STELLUNG_ANSAGE])
 	var offen: Array = s.schuetzen.filter(func(x: Dictionary) -> bool: return str(x["schild"]) == "")
+	var getarnt := _eintraege("stellung_tarnt").size()
+	pruefe(getarnt >= 2 and _eintraege("stellung_sprung").is_empty(), "alle stehen: %d-mal einer getarnt, keiner springt" % getarnt)
 	(offen[0]["e"] as Einheit).nimm_schaden(999999.0)
 	_lauf(1.0, func(_i: int) -> void: h._bis_angriff = 999.0)
 	var leben := s.schuetzen.filter(func(x: Dictionary) -> bool: return Nemesis.lebt(x["e"])).size()
 	pruefe(leben == 5 and _eintraege("stellung").size() == vorher, "ein Ungeschützter gefallen: %d stehen, keiner kommt nach" % leben)
+	_elite_springen(s)
+
+
+## Nach dem zweiten Gefallenen: keine Tarnung mehr, dafür Sprünge auf freie Stellungen, nie zwei auf derselben.
+func _elite_springen(s: NemesisBossScharf) -> void:
+	var da := func() -> Array: return s.schuetzen.filter(func(x: Dictionary) -> bool: return Nemesis.lebt(x["e"]))
+	var zweiter: Array = da.call().filter(func(x: Dictionary) -> bool: return str(x["schild"]) == "")
+	(zweiter[0]["e"] as Einheit).nimm_schaden(999999.0)
+	_lauf(4.0, func(_i: int) -> void: h._bis_angriff = 999.0)
+	var tarnt := _eintraege("stellung_tarnt").size()
+	var doppelt := [0, 0]
+	_lauf(16.0, func(_i: int) -> void:
+		h._bis_angriff = 999.0
+		var orte := {}
+		for x: Dictionary in da.call():
+			var e := x["e"] as Einheit
+			if orte.has(x["z"]) or o.karte.posten.get(x["z"]) != e or e.position != o.karte.mitte(x["z"]):
+				doppelt[0] += 1
+			if not e._sprite.visible:
+				doppelt[1] += 1
+			orte[x["z"]] = true)
+	var spruenge := _eintraege("stellung_sprung").size()
+	pruefe(spruenge >= 4 and doppelt[0] == 0 and doppelt[1] == 0 and _eintraege("stellung_tarnt").size() == tarnt, "zwei gefallen: %d Sprünge auf freie Stellungen, nie zwei auf einer, alle sichtbar" % spruenge)
 
 
 func _pirsch() -> void:
@@ -513,7 +538,25 @@ func _gunner() -> void:
 	_lauf(4.0, func(_i: int) -> void: h._bis_angriff = 999.0)
 	var drin := g.minigun_schaden - vorher
 	print("MESS minigun stehend: %d Geschosse, %d Treffer, %.2f Treffer-Anteile in 3 s" % [g.minigun_schuesse - int(mess[0]), g.minigun_treffer - int(mess[1]), drin])
-	pruefe(drin > 0.9 * 2.0 and drin <= Werte.BOSS_GUNNER_MINIGUN_ANTEIL * (Werte.BOSS_GUNNER_MINIGUN_SEK / Werte.BOSS_GUNNER_MINIGUN_TAKT + 1.0), "Minigun in Reichweite: %.2f Treffer in 3 s stehend, bei 50 %% also %.2f (vorher 1,26)" % [drin, drin * 0.5])
+	var fegt := Werte.BOSS_GUNNER_SCHWENK_ANTEIL * Werte.BOSS_GUNNER_SCHWENK_ZAHL
+	pruefe(g.minigun.schwenks == Werte.BOSS_GUNNER_SCHWENK_ZAHL and drin > fegt + 0.2 and drin <= fegt + Werte.BOSS_GUNNER_MINIGUN_ANTEIL * (Werte.BOSS_GUNNER_MINIGUN_SEK / Werte.BOSS_GUNNER_MINIGUN_TAKT + 1.0) + 0.001,
+		"Minigun stehend: %d Schwenks und Nachführen, %.2f Treffer" % [g.minigun.schwenks, drin])
+	# Wer im Schwenk springt und danach quer läuft, bleibt fast heil; im Fenster weicht er zurück
+	_stelle(Vector2i(2, -1), Vector2i(-2, -1))
+	vorher = g.minigun_schaden
+	h.beginne_angriff("minigun")
+	var rueck := [0.0, 0.0]
+	_lauf(Werte.BOSS_ANSAGE_VORLAUF + g.minigun.dauer() + Werte.BOSS_GUNNER_FENSTER, func(_i: int) -> void:
+		h._bis_angriff = 999.0
+		ego.hoehe = 1.2 if str(h.angriff.get("phase", "")) == "schwenk" or g.bg.geschosse.any(func(x: Dictionary) -> bool: return bool(x.get("flach", false))) else 0.0
+		if str(h.angriff.get("teil", "")) == "fenster":
+			var ab := h.einheit.position.distance_to(k.position) / Werte.ZELLE
+			if rueck[0] == 0.0:
+				rueck[0] = ab
+			rueck[1] = ab)
+	ego.hoehe = 0.0
+	pruefe(g.minigun_schaden - vorher <= Werte.BOSS_GUNNER_MINIGUN_ANTEIL * (Werte.BOSS_GUNNER_MINIGUN_SEK / Werte.BOSS_GUNNER_MINIGUN_TAKT + 1.0), "Minigun: über beide Schwenks gesprungen – nur das Nachführen trifft (%.2f)" % (g.minigun_schaden - vorher))
+	pruefe(float(rueck[1]) > float(rueck[0]) + 0.5, "Minigun: heiß gelaufen weicht er zurück (%.1f → %.1f Felder)" % [rueck[0], rueck[1]])
 	_stelle(Vector2i(6, -1), Vector2i(-7, -1))
 	var draussen := [0.0, g.minigun_schaden]
 	h.beginne_angriff("minigun")
@@ -527,7 +570,7 @@ func _gunner() -> void:
 	_stelle(Vector2i(-5, 0), Vector2i(-6, 0))
 	var flucht := [g.minigun_schaden, 0.0, 0.0]   # [Stand, Sekunde des letzten Treffers, Zeit]
 	h.beginne_angriff("minigun")
-	_lauf(Werte.BOSS_GUNNER_MINIGUN_ANLAUF + Werte.BOSS_GUNNER_MINIGUN_SEK, func(_i: int) -> void:
+	_lauf(g.minigun.dauer(), func(_i: int) -> void:
 		h._bis_angriff = 999.0
 		flucht[2] = float(flucht[2]) + 1.0 / 60.0
 		var p := k.position + Vector2(EgoModus.TEMPO * Werte.ZELLE / 60.0, 0.0)
@@ -539,7 +582,7 @@ func _gunner() -> void:
 	# I-4 (27.11., Paul): Reichweite 8, er läuft mit 0,65 seines Tempos nach (≈ 0,68 von Brakks) – man kommt raus, aber nicht
 	# mehr in 3 s aus nächster Nähe: geprüft wird, dass der Abstand beim Weglaufen wächst
 	var abstand_ende := h.einheit.position.distance_to(k.position) / Werte.ZELLE
-	pruefe(abstand_ende >= 2.5, "Minigun: von direkt daneben weggelaufen – nach %.1f s %.1f Felder Abstand (er ist langsamer)" % [Werte.BOSS_GUNNER_MINIGUN_ANLAUF + Werte.BOSS_GUNNER_MINIGUN_SEK, abstand_ende])
+	pruefe(abstand_ende >= 2.5, "Minigun: von direkt daneben weggelaufen – nach %.1f s %.1f Felder Abstand (er ist langsamer)" % [g.minigun.dauer(), abstand_ende])
 	# Lichtsäule: vor der dritten nie, danach etwa jede zweite
 	var ausweichen := func(n: int) -> int:
 		var vor := _eintraege("saeule_ausweichen").size()

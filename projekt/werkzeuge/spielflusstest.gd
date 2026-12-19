@@ -98,7 +98,7 @@ func _gefallene() -> Array:
 func _schritte(k: Kommandant) -> bool:
 	match schritt:
 		0:
-			pruefe(int(Order24.STANDARD["jagd_start"]) == 60, "Sabotage endet bei 1:00 (jagd_start %d)" % int(Order24.STANDARD["jagd_start"]))
+			pruefe(int(Order24.STANDARD["jagd_start"]) == 120, "Sabotage endet bei 2:00 (jagd_start %d)" % int(Order24.STANDARD["jagd_start"]))
 			merk["brakk"] = k.position
 			merk["bleibt"] = o.ladungen_boden.filter(func(l: Dictionary) -> bool: return bool(l.get("bleibt", false))).size()
 			# fünf Ladungen weit weg von Brakk fallen lassen, je 1 s versetzt

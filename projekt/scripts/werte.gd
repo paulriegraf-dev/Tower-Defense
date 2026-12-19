@@ -69,19 +69,19 @@ const WURF_CP_BONUS: float = 5.0       # Landefelder nahe einem Checkpoint, den 
 const FUNK_PULS_SEK: float = 2.7      # so oft sendet ein Funkturm seine sichtbare Welle samt Klang (vorher 0,9 s – zu dominant); nur Optik
 ## Myriaden-Eliten im Normalmodus – Aussehen wie im Brakk-Modus classic (mache_elite, Elite-Blatt),
 ## dazu je Gegnerart eine Fähigkeit mit Ankündigung und Konter. In diesen Runden ist der im Plan markierte Gegner die Elite.
-const ELITE_RUNDEN: Array[int] = [6, 10, 14, 18]
+const ELITE_RUNDEN: Array[int] = [6, 9, 10, 13, 14, 15, 16, 17, 18, 19]   # 19.12. Paul
 const ELITE_PRAEMIE_MAL := 4.0
 const ELITE_FAEHIGKEIT := {"hund": "springer", "schild": "rammbock", "sani": "feldlazarett", "sprenger": "bohrer"}
 const ELITE_NAMEN := {"springer": "Springer", "rammbock": "Rammbock", "feldlazarett": "Feldlazarett", "bohrer": "Bohrer"}
 ## Kurzer Satz je Elite: Banner der Bauphase, „Neu“-Feld, Schild der wartenden Elite (EliteAnsage).
 const ELITE_KURZ := {"springer": "Springt über einzelne Erdwälle.", "rammbock": "Stößt Truppen zwei Felder zurück.",
 	"feldlazarett": "Heilt einmal alle Gegner um sich.", "bohrer": "Sprengt auch den Wallpanzer weg."}
-## Langer Text je Eliterunde mit Konter-Tipp – in der Übersicht [I], Karte „Eliten“ (Lexikon).
+## Langer Text je Elite mit Konter-Tipp – in der Übersicht [I], Karte „Eliten“ (Lexikon).
 const ELITE_ANSAGE := {
-	6: "Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.",
-	10: "Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.",
-	14: "Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!",
-	18: "Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.",
+	"springer": "Ein verstärkter Hund, der über einen einzelnen Erdwall springt. Doppelwall, Stellung oder Turm hält ihn auf.",
+	"rammbock": "Ein verstärkter Schildträger – stehen zwei oder mehr Truppen vor ihm, stößt er sie einmal zwei Felder zurück. Truppen in Stellungen bleiben stehen; von der Seite trifft alles voll.",
+	"feldlazarett": "Ein verstärkter Sanitäter, der einmal alle Gegner um sich herum kräftig heilt. Zuerst ausschalten!",
+	"bohrer": "Ein verstärkter Sprenger – seine Sprengung reißt auch einen Wallpanzer mit weg. Tor-Umleitung oder Scharfschützen auf Reichweite.",
 }
 const SPRINGER_ABKLING := 8.0          # Sekunden zwischen zwei Sprüngen · Ducken davor: SPRINGER_DUCKEN, Flug: SPRINGER_FLUG
 const SPRINGER_DUCKEN := 1.0
@@ -195,8 +195,9 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 132   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.12"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 133   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const BALANCE_STAND: int = 2   # Stand der Helden- und Wellenwerte, steht in jeder Aufzeichnung und jedem Phantom (fehlt = davor); Elo und alte Phantome bleiben unberührt. 19.12. Paul
+const VERSION_NAME := "Patch 1.13"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -395,8 +396,8 @@ const STUFE_2_WAHL := {
 			"stark": "Lanzenturm, Funkturm", "schwach": "ohne Turm in der Nähe", "zeichen": "Visier-Linie vom Turm zum Ziel"},
 	},
 	"plasmawerfer": {
-		"rueckstoss": {"name": "Rückstoßdüse", "art": "ueberall", "text": "Am Boden schiebt ihn jeder Schuss 0,4 Felder vom Ziel weg. In der Stellung: +0,8 Reichweite und der Stellungsbonus („Lange Düse“).",
-			"stark": "Gegner ins Feuer locken, Stellungen", "schwach": "rutscht aus Heil- und Funkreichweite", "zeichen": "Rückstoß-Ruck oder längerer Strahl"},
+		"rueckstoss": {"name": "Rückstoßdüse", "art": "ueberall", "text": "Mehr Tempo und Reichweite, jeder Schuss schiebt ihn zurück. Geht in keine Stellung.",
+			"stark": "Gegner ins Feuer locken, weite Wege", "schwach": "rutscht aus Heil- und Funkreichweite, keine Deckung", "zeichen": "Rückstoß-Ruck nach jedem Schuss"},
 		"ueberladung": {"name": "Überladung", "art": "ueberall", "text": "Schaden ×2,5, Pause ×2: seltener, dafür mit Wucht.",
 			"stark": "Brandfeld, Abpraller, Besatzung", "schwach": "Plasmagel (macht kaum Schaden)", "zeichen": "aufglühender Lauf vor dem Schuss"},
 		"ionisierung": {"name": "Ionisierung", "art": "ueberall", "text": "Getroffene nehmen 2 s lang 20 % mehr Schaden von allen anderen (nicht von ihm selbst; stapelt nicht).",
@@ -417,10 +418,15 @@ const STUFEN_PARTNER := {
 	"kaliber": {"durchschuss": 1, "laser": 1, "besatzung": 1},   # im Frostturm gilt Kaliber nicht (BESATZUNG_KARTE_TURM)
 	"spaeher": {"durchschuss": 1, "laser": 1, "markierung": 1, "besatzung": 1},
 	"spaeher_turm": {"durchschuss": 1, "markierung": 1, "besatzung": 1},
-	"rueckstoss": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
+	"rueckstoss": {"brandfeld": 1, "abpraller": 1},   # 19.12. Paul; der Rest ist gesperrt (STUFEN_SPERRE)
 	"ueberladung": {"brandfeld": 1, "abpraller": 1, "plasmagel": -1, "besatzung": 1},
 	"ionisierung": {"brandfeld": 1, "abpraller": 1, "plasmagel": 1, "besatzung": 1},
 	"plasmaleitung": {"brandfeld": 1, "plasmagel": 1, "besatzung": 1},
+}
+## Stufe-3-Karten, die es zu einer Stufe-2-Karte nicht gibt, mit Grund (Kauf, Fabrikmenü, Labor-Bot). 19.12. Paul
+const STUFEN_SPERRE := {
+	"rueckstoss": {"plasmagel": "Mit der Rückstoßdüse gesperrt: Plasmagel braucht eine Stellung.",
+		"besatzung": "Mit der Rückstoßdüse gesperrt: Er steigt in keinen Turm."},
 }
 const VERBUND_FELDER: int = 2                 # Stufen v2, Platzhalter (ab hier alle)
 const VERBUND_SCHIESSEND: Array[String] = ["geschuetz", "frost", "lanze"]   # Feuerleitung, Plasmaleitung
@@ -446,8 +452,9 @@ const SPAEHER_JEDER: int = 5
 const SPAEHER_BETAEUBUNG_SEK: float = 0.6
 const SPAEHER_SPERRE_SEK: float = 3.0
 const SPAEHER_GROSS: float = 0.5              # große Gegner: halbe Dauer
-const RUECKSTOSS_BODEN: float = 0.4           # Felder je Schuss
-const RUECKSTOSS_STELLUNG: float = 0.8        # zusätzlich zum Stellungsbonus
+const RUECKSTOSS_BODEN: float = 0.6           # Felder je Schuss, 19.12. Paul
+const RUECKSTOSS_REICHWEITE: float = 1.0      # 19.12. Paul: immer, dafür geht er in keine Stellung
+const RUECKSTOSS_TEMPO: float = 1.3           # Angriffstempo, 19.12. Paul
 const UEBERLADUNG_SCHADEN: float = 2.5
 const UEBERLADUNG_PAUSE: float = 2.0
 const IONEN_SEK: float = 2.0
@@ -501,7 +508,6 @@ const BESATZUNG_KARTE_TURM := {
 	"kaliber": {"geschuetz": ["gilt", "+40 % Schaden, Treffer werfen 0,5 Felder zurück"], "frost": ["–", "Kaliber ist Wucht – der Frostturm macht keinen Schaden"], "lanze": ["gilt", "+40 % Schaden, die ganze Linie fliegt 0,5 Felder zurück"]},
 	"spaeher": {"geschuetz": ["gilt", "+1 Reichweite, jeder 5. Schuss betäubt"], "frost": ["abgew.", "+1 Reichweite, jeder 5. Puls betäubt alle in Reichweite"], "lanze": ["gilt", "+1 Reichweite, jeder 5. Strahl betäubt die ganze Linie"]},
 	"spaeher_turm": {"geschuetz": ["verstärkt", "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"], "frost": ["abgew.", "+1,5 Reichweite"], "lanze": ["verstärkt", "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"]},
-	"rueckstoss": {"geschuetz": ["gilt", "+0,8 Reichweite (Lange Düse)"], "frost": ["gilt", "+0,8 Reichweite (Lange Düse)"], "lanze": ["gilt", "+0,8 Reichweite (Lange Düse)"]},
 	"ueberladung": {"geschuetz": ["gilt", "Schaden ×2,5, Pause ×2"], "frost": ["abgew.", "Puls halb so oft, bremst auf 30 % und doppelt so lange"], "lanze": ["gilt", "Schaden ×2,5, Pause ×2"]},
 	"ionisierung": {"geschuetz": ["gilt", "Getroffene nehmen 2 s 20 % mehr von allen anderen"], "frost": ["abgew.", "alle im Puls nehmen 2 s 20 % mehr von allen anderen"], "lanze": ["gilt", "die ganze Linie nimmt 2 s 20 % mehr von allen anderen"]},
 	"plasmaleitung": {"geschuetz": ["verstärkt", "Treffer hinterlassen größere Plasmapfützen (3 s)"], "frost": ["verstärkt", "größere Frost-Pfützen, die bremsen (3 s)"], "lanze": ["verstärkt", "eine Linie aus größeren Pfützen (3 s)"]},
@@ -522,6 +528,11 @@ static func stufe_3(typ: String) -> Dictionary:
 	var mit := d.duplicate()
 	mit["besatzung"] = STUFE_3_BESATZUNG
 	return mit
+
+
+## Warum es die Stufe-3-Karte `faehigkeit` zur Stufe-2-Karte `wahl2` nicht gibt ("" = es gibt sie).
+static func stufe_3_sperre(wahl2: String, faehigkeit: String) -> String:
+	return str((STUFEN_SPERRE.get(wahl2, {}) as Dictionary).get(faehigkeit, ""))
 
 
 ## Eintrag einer Fähigkeit, auch „Besatzung“ ({} = unbekannt).
@@ -578,7 +589,8 @@ static func _stufe_2_v2(d: Dictionary, typ: String, wahl2: String) -> void:
 		"spaeher":
 			d["reichweite"] = float(d["reichweite"]) + SPAEHER_REICHWEITE
 		"rueckstoss":
-			d["stellung_bonus"] = POSTEN_REICHWEITE_BONUS + RUECKSTOSS_STELLUNG
+			d["reichweite"] = float(d["reichweite"]) + RUECKSTOSS_REICHWEITE
+			d["abklingzeit"] = float(d["abklingzeit"]) / RUECKSTOSS_TEMPO
 		"ueberladung":
 			d["schaden"] = float(d["schaden"]) * UEBERLADUNG_SCHADEN
 			d["abklingzeit"] = float(d["abklingzeit"]) * UEBERLADUNG_PAUSE
@@ -765,8 +777,8 @@ const TURM_STUFE_3 := {
 	"funk": {
 		"verstaerker": {"name": "Verstärker", "feuer_faktor": 0.6, "text": "Stellungen im Umkreis feuern 40 % statt 30 % schneller.",
 			"stark": "reiner Schadensbonus", "schwach": "hilft nicht gegen Rauch"},
-		"peilsender": {"name": "Peilsender", "peilung": true, "text": "Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht).",
-			"stark": "gegen Rauchwerfer", "schwach": "kein zusätzliches Tempo"},
+		"peilsender": {"name": "Peilsender", "peilung": true, "posten_weite": 0.5, "text": "Truppen in Stellungen im Umkreis sehen durch Rauch (Klarsicht) und schießen 0,5 Felder weiter.",
+			"stark": "gegen Rauchwerfer, lange Gänge", "schwach": "kein zusätzliches Tempo"},
 	},
 	"lanze": {
 		"durchschlag": {"name": "Durchschlag", "reichweite": 8.0, "abklingzeit": 5.0, "durch_waelle": true, "text": "Der Strahl geht durch Erdwälle und reicht 8 Felder, dafür alle 5 Sekunden.",
@@ -775,10 +787,11 @@ const TURM_STUFE_3 := {
 			"stark": "mehr Schaden im langen Gang", "schwach": "nicht breiter, nicht weiter"},
 	},
 	"heil": {
-		"lazarett": {"name": "Feldlazarett", "lazarett": true, "text": "Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – einmal pro Runde.",
-			"stark": "spart teure Truppen", "schwach": "nur einmal pro Runde"},
-		"instand": {"name": "Instandsetzung", "instand_sek": 8.0, "text": "Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 8 Sekunden wieder.",
-			"stark": "Antwort auf den Belagerungsturm", "schwach": "kein Bonus für Truppen"},
+		"lazarett": {"name": "Feldlazarett", "lazarett": 3, "text": "Fällt eine Truppe im Umkreis, steht sie mit halbem Leben wieder auf – dreimal pro Runde.",   # lazarett = Zahl je Runde und Turm
+			"stark": "spart teure Truppen", "schwach": "nur dreimal pro Runde"},
+		"instand": {"name": "Instandsetzung", "instand_sek": 4.0, "reichweite": 3.5, "befehl24": {"instand_sek": 8.0, "reichweite": 2.5},   # befehl24 = Werte der Technoclan-Türme dort
+			"text": "Türme im Umkreis, die Myr-Drohnen lahmgelegt haben, laufen nach 4 Sekunden wieder. Heilt und repariert 3,5 statt 2,5 Felder weit.",
+			"stark": "Antwort auf den Belagerungsturm", "schwach": "rettet keine gefallenen Truppen"},
 	},
 }
 const KOSTEN_SPIEGEL: int = 50     # Spiegel auf einem Erdwall: Bodentruppen schießen über ihn um die Ecke
@@ -1094,17 +1107,17 @@ const TURM_STUFE_4_WAHL := {
 			"text": "Dazu alle 15 s ein Schlag von oben auf den Gegner mit dem meisten Leben (ganze Karte), 300 Schaden – Eliten und Bosse höchstens 20 %.",
 			"stark": "zähe Einzelziele", "schwach": "Rudel",
 			"s3": "Durchschlag und Doppelstrahl bleiben (die Strahlen laufen weiter)"},
-		"laserzaun": {"name": "Laserzaun", "zaun_dps": 40.0, "zaun_breite": 0.35,
-			"text": "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 40 Schaden je Sekunde im Strahl, blockiert nicht.",
+		"laserzaun": {"name": "Laserzaun", "zaun_dps": 200.0, "zaun_breite": 0.35,   # zaun_dps 19.12. Paul: 200 statt 40
+			"text": "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 200 Schaden je Sekunde im Strahl, blockiert nicht.",
 			"stark": "Engstellen, Rudel", "schwach": "braucht einen Erdwall in Reichweite",
 			"s3": "Durchschlag: Zaun bis 8 Felder weit; Doppelstrahl entfällt"},
 	},
 	"funk": {
-		"kommando": {"name": "Kommandozentrale", "kommando_mal": 1.2,
-			"text": "Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +20 % Schaden bzw. Wirkung.",
+		"kommando": {"name": "Kommandozentrale", "kommando_mal": 1.3,
+			"text": "Türme im Umkreis zählen eine Stufe höher: Stufe 1 bekommt die Werte von Stufe 2, ab Stufe 2 +30 % Schaden bzw. Wirkung.",
 			"stark": "viele Türme dicht beisammen", "schwach": "allein nichts",
 			"s3": "Verstärker und Peilsender bleiben"},
-		"stoersender": {"name": "Störsender", "feuer_faktor": 1.0, "peilung": false, "stoer_alle": 9.0, "stoer_sek": 2.0, "stoer_bremse": 0.5,
+		"stoersender": {"name": "Störsender", "feuer_faktor": 1.0, "peilung": false, "posten_weite": 0.0, "stoer_alle": 9.0, "stoer_sek": 2.0, "stoer_bremse": 0.5,
 			"text": "Bufft nicht mehr. Alle 9 s laufen alle Gegner im Umkreis 2 s rückwärts; Bosse, Eliten, Belagerungsturm und Schwarmgeist nur auf 50 % gebremst.",
 			"stark": "Zeit gewinnen, Checkpoints", "schwach": "kein Schaden, kein Buff",
 			"s3": "Verstärker und Peilsender entfallen"},
@@ -1331,7 +1344,6 @@ const MG_BESATZUNG_KARTE := {
 	"kaliber": ["gilt", "+40 % Schaden, Treffer werfen 0,5 Felder zurück"],
 	"spaeher": ["gilt", "+1 Reichweite, jeder 5. Schuss betäubt"],
 	"spaeher_turm": ["Stellung", "wirkt wie bisher als Stellung"],
-	"rueckstoss": ["gilt", "+0,8 Reichweite (Lange Düse)"],
 	"ueberladung": ["gilt", "Schaden ×2,5, Pause ×2"],
 	"ionisierung": ["gilt", "Getroffene nehmen 2 s 20 % mehr von allen anderen"],
 	"plasmaleitung": ["Stellung", "wirkt wie bisher als Stellung"],
@@ -1827,7 +1839,7 @@ const SONDE7_WAFFEN_NAME := {"": "Maschinenpistole", "schrot": "Schrotflinte", "
 ## Figur in Feldern. Helden ohne Eintrag spielen nur in der Ego-Sicht.
 const SCHULTER_BILDER := {
 	"paul": {"ordner": "res://assets/neu/ego/paul/", "praefix": "paul_", "groesse": 1.05},
-	"brakk": {"ordner": "res://assets/neu/ego/brakk_tp/", "praefix": "brakk_", "groesse": 1.12},
+	"brakk": {"ordner": "res://assets/neu/ego/brakk_tp/", "praefix": "brakk_", "groesse": 1.12, "schritt": 1.0},
 	"sonde7": {"ordner": "res://assets/neu/ego/sonde_tp/", "praefix": "sonde_", "groesse": 1.1, "hoehe_weich": 0.15},
 	"irrtuermer": {"ordner": "res://assets/neu/ego/irrtuermer_tp/", "praefix": "irrtuermer_", "groesse": 1.15},
 }
@@ -2498,6 +2510,13 @@ const ELITE_BOSS_CC := 0.5   # Elite-Bosse: Betäubung, Halten, Rückwärts-Stö
 ## Bleibt der Boss an Bodentruppen hängen und kämpft? Sonst läuft er an ihnen vorbei und wirkt nur über seine Fähigkeit
 ## (Wälle versperren weiter). Gilt auch für die Boss-Karte im Phantom-Angriff.
 const ELITE_BOSS_KAEMPFT := {"hund": true, "schild": false, "sprenger": false, "sani": false, "sphaere": false, "fahne": false, "rauch": false, "belagerung": false, "schwarm": false}
+const ELITE_BOSS_HELDEN := {"sprenger": 0.22}   # alle anderen ELITE_BOSS_HELDEN_SONST; der Bohrmeister läuft durch die gesprengten Wälle fast gerade zum HQ. 19.12. Paul
+const ELITE_BOSS_HELDEN_SONST := 0.7   # Elitewellen: Boss-Leben passend zu den schwächeren Helden (nicht die Boss-Karte im Phantom-Modus). 19.12. Paul
+## Geleit jedes Bosses (elitewellen.gd): läuft als Schildfront mit ihm. 19.12. Paul
+const ELITE_BOSS_GELEIT := {"hund": ["schild", "sani"], "schild": ["hund", "hund", "sani"],
+	"sprenger": ["schild"], "sani": ["schild", "hund", "hund"], "sphaere": ["schild", "schild"],
+	"fahne": ["hund", "hund", "hund"], "rauch": ["schild", "sphaere"],
+	"belagerung": ["sphaere", "sani"], "schwarm": ["schild", "sani"]}
 const ELITE_BOSS_GROESSE: float = 1.75
 const ELITE_BOSS_BEUTE_ANTEIL: float = 0.25        # Beute des Bosses = so viel der Prämien der festen Welle
 
@@ -3231,8 +3250,8 @@ const FIGUR_SONDE7 := {
 	"leben": 500.0, "tempo": 2.2, "reichweite": 3.5, "schaden": 6.0, "abklingzeit": 0.15,   # Maschinenpistole
 	"muendung": Vector2(28, -10), "wall_bonus": 0.0, "atmen": 0.02,
 	"faehigkeit_sek": [0.9, 0.9, 0.9],   # Q/E/R-Animation einmal so lang (R danach Düsen-Schleife)
-	"q": {"sek": 6.0, "takt": 0.8, "weite": 3.0, "winkel": 60.0, "schaden": 25.0, "stoss": 0.8, "abkling": 14.0},   # Schrotflinte
-	"e": {"radius": 2.5, "heilung": 35.0, "schild": 30.0, "schild_sek": 6.0, "abkling": 12.0},   # Heilpuls
+	"q": {"sek": 6.0, "takt": 0.8, "weite": 3.0, "winkel": 60.0, "schaden": 25.0, "stoss": 0.8, "abkling": 30.0},   # Schrotflinte, 19.12. Paul
+	"e": {"radius": 2.5, "heilung": 35.0, "schild": 45.0, "schild_sek": 6.0, "abkling": 20.0},   # Heilpuls, 19.12. Paul: Schutz darf öfter; Schild 30 → 45 als Ausgleich für die lange Pause der Schrotflinte
 	"r": {"sek": 10.0, "takt": 0.9, "weite": 4.0, "flaeche": 1.2, "schaden": 45.0, "hoehe": 16.0, "flug": 0.7},   # Schweben + Granatwerfer, einmal je Runde
 	# „normal“ gilt nur im Normalmodus (kommandant.gd): eigenes Blatt mit Angriff, Tod und Aufstieg; die Werte oben nutzt auch der Brakk-Modus. 18.12. Paul
 	"normal": {"blatt": "res://assets/neu/anfuehrer/sonde7_held.png", "zelle": 88, "bilder": [3, 9, 4, 9, 9, 2, 8, 8], "reihen": {"tod": 6, "aufstieg": 7},
@@ -3244,8 +3263,8 @@ const FIGUR_IRRTUERMER := {
 	"leben": 500.0, "tempo": 2.2, "reichweite": 4.0, "schaden": 18.0, "abklingzeit": 0.7,   # Fingerpistole
 	"muendung": Vector2(26, -20), "wall_bonus": 0.0, "atmen": 0.0,
 	"faehigkeit_sek": [0.6, 0.9, 1.0],
-	"q": {"weite": 5.0, "sek": 8.0, "mal": 2.0, "abkling": 16.0},   # 18.12. Paul: Überladung auf einen Turm, er feuert so lange schneller
-	"e": {"abkling": 6.0},   # PliPlop rufen und abstellen
+	"q": {"weite": 5.0, "sek": 8.0, "mal": 2.0, "abkling": 22.0},   # 18.12. Paul: Überladung auf einen Turm, er feuert so lange schneller; 19.12. Paul: 22 s, Unterstützung darf öfter
+	"e": {"abkling": 20.0},   # PliPlop rufen und abstellen (in der Bauphase ohne Pause), 19.12. Paul
 	"r": {"sek": 10.0, "takt": 2.0, "weite": 1.5, "groesse": 1.15},   # Großer Plop: alle PliPlops, einmal je Runde
 	"normal": {"blatt": "res://assets/neu/anfuehrer/irrtuermer_held.png", "zelle": 88, "bilder": [4, 8, 6, 8, 9, 9, 8, 8], "reihen": {"tod": 6, "aufstieg": 7},   # 18.12. Paul
 		"fuss": 1, "schuss_bilder": [2], "muendung": Vector2(28, -17), "stehen_sek": 2.4},
@@ -3260,8 +3279,8 @@ const FIGUR_PAUL := {
 	"muendung": Vector2(11, -32), "wall_bonus": 0.0, "atmen": 0.0, "stehen_sek": 2.8, "bauzeit": 1.5,
 	"faehigkeit_sek": [0.9, 0.8, 0.8],
 	"kleingeld": {"sek": 6.0, "anteil": 0.5, "greifen": 0.7},   # Münze liegt 6 s, halbe Prämie, aufheben im Umkreis 0,7 Felder
-	"q": {"sek": 6.0, "mal": 1.9, "tempo": 1.6, "abkling": 16.0},   # 18.12. Paul: Tempo-Boost (Schussrate, Lauftempo)
-	"e": {"weite": 5.0, "ruf": 0.4, "sek": 4.0, "takt": 0.4, "radius": 1.4, "schaden": 12.0, "abkling": 14.0},   # 18.12. Paul: Geldregen
+	"q": {"sek": 6.0, "mal": 1.9, "tempo": 1.6, "abkling": 30.0},   # 18.12. Paul: Tempo-Boost (Schussrate, Lauftempo); 19.12. Paul: 30 s
+	"e": {"weite": 5.0, "ruf": 0.4, "sek": 4.0, "takt": 0.4, "radius": 1.4, "schaden": 12.0, "abkling": 40.0},   # 18.12. Paul: Geldregen; 19.12. Paul: 40 s
 	"r": {"halten": 0.8, "runden": 5},                           # 18.12. Paul: Reality Shift (Taste halten, alle 5 Runden)
 	"normal": {"blatt": "res://assets/neu/anfuehrer/paul_held.png", "zelle": 88, "bilder": [4, 8, 7, 8, 8, 8, 8, 8, 8, 8, 8],   # 18.12. Paul
 		"reihen": {"tod": 7, "aufstieg": 8, "schmiergeld": 9, "koffer": 10}, "fuss": 1, "schuss_bilder": [3], "muendung": Vector2(30, -8)},
@@ -3277,24 +3296,28 @@ const FIGUR_BRAKK := {   # 18.12. Paul
 	"blatt": "res://assets/neu/anfuehrer/brakk.png", "blatt_links": "res://assets/neu/anfuehrer/brakk_links.png",
 	"zelle": 88, "bilder": [5, 8, 8, 8, 8, 8, 8, 8], "reihen": {"tod": 6, "aufstieg": 7}, "fuss": 1,   # Füße so viele Bildpunkte über dem Zellenrand
 	"angriff_dauer": 0.6, "schuss_bilder": [2], "massstab": 1.5, "muendung": Vector2(31, -9), "stehen_sek": 2.4,
-	"schaden": 18.0, "abklingzeit": 0.6,   # ein Schuss je Takt: gleicher Schaden je Sekunde wie der Doppelblaster
+	"schaden": 15.0, "abklingzeit": 0.6,   # 19.12. Paul: 18 → 15, sonst macht er allein ein Drittel des Schadens der frühen Runden
 	"faehigkeit_sek": [1.0, 0.8, 0.8],
-	"q": {"laden": 0.55, "schaden": 90.0, "weite": 7.0, "breite": 0.35, "abkling": 10.0},   # Ladeschuss
-	"e": {"weite": 5.5, "radius": 1.1, "sek": 3.0, "takt": 0.25, "schaden": 14.0, "ruf": 0.45, "abkling": 14.0},   # Lichtsäule
+	"q": {"laden": 0.55, "schaden": 80.0, "weite": 7.0, "breite": 0.35, "abkling": 30.0},   # Ladeschuss, 19.12. Paul: 90 → 80; Pausen laufen nur in der Welle (figur_kit.gd)
+	"e": {"weite": 5.5, "radius": 1.1, "sek": 3.0, "takt": 0.25, "schaden": 14.0, "ruf": 0.45, "abkling": 40.0},   # Lichtsäule, 19.12. Paul
 	"r": {"weite": 5.0},   # Klonmaschine (Pause: KLON_ABKLINGZEIT_RUNDEN)
 }
 ## Stufen 1–10 der Helden im Normalmodus (scripts/held_stufen.gd), 18.12. Paul.
 ##   grund: Grundschaden aller Helden (+20 %); schaden_je / leben_je: Zuwachs je Stufe auf den Grundwert.
 ##   frei: ab welcher Stufe ein Platz offen ist (n = Normalangriff). exp: von Stufe i+1 zur nächsten.
-##   EXP = Prämie des Gegners × (anteil_schaden × Anteil seines Lebens + anteil_kill bei Kill in Reichweite) + sockel je Runde.
+##   EXP je überlebter Runde: runde_grund + runde_je × Rundennummer, egal wie viel der Held trifft. Verpasste Runden werden
+##   nicht nachgezahlt. Dazu je eigenem Kill kill_exp, mit Q/E/R (Irrtürmer: auch der Turm, den er überlädt) ×kill_taste, je
+##   Runde höchstens kill_hoechst der Runden-EXP: Aktiv spielen lohnt sich, ohne dass der Held davonzieht. 19.12. Paul
 ##   gold: voller Preis der nächsten Stufe, sinkt mit der schon gesammelten EXP (mindestens gold_min davon).
+##   exp_alt: Bedarf vor dem 19.12.; Stände ohne "kurve" werden anteilig umgerechnet (HeldStufen.lade).
 const HELD_STUFEN := {   # 18.12. Paul
-	"max": 10, "grund": 1.2, "schaden_je": 0.10, "leben_je": 0.08,
+	"max": 10, "grund": 1.2, "schaden_je": 0.08, "leben_je": 0.08,   # 19.12. Paul: Schaden je Stufe 10 → 8 %
 	"frei": {"n": 1, "q": 3, "e": 3, "aura": 5, "r": 7},
 	"karte": {"n": 2, "q": 4, "e": 6, "aura": 8, "r": 9, "finale": 10},   # Helden-Karten auf den Stufen ohne Freischaltung, zuletzt das Meisterstück
-	"exp": [12, 26, 42, 58, 74, 88, 92, 98, 104],
-	"sockel": 6.0, "anteil_schaden": 0.6, "anteil_kill": 0.4,
-	"gold": [120, 170, 230, 300, 380, 470, 570, 680, 800], "gold_min": 0.1,
+	"exp": [14, 36, 48, 64, 79, 95, 107, 118, 130], "kurve": 2,   # 19.12. Paul: Kauf in Runde 3, aktiv gespielt → Stufe 3 in R6, 5 in R10, 7 in R14, 10 in R20; ohne Kills etwa eine Runde später
+	"exp_alt": [12, 26, 42, 58, 74, 88, 92, 98, 104],
+	"runde_grund": 4.0, "runde_je": 3.0, "kill_exp": 0.25, "kill_taste": 2.0, "kill_hoechst": 0.15,   # 19.12. Paul
+	"gold": [240, 340, 460, 600, 760, 960, 1200, 1500, 1900], "gold_min": 0.1,   # 19.12. Paul: so teuer wie eine Aufwertung derselben Phase
 }
 ## Aura je Held (ab Stufe 5, scripts/held_aura.gd), 18.12. Paul. radius in Feldern.
 const HELD_AURA := {   # 18.12. Paul
@@ -3307,16 +3330,16 @@ const HELD_AURA := {   # 18.12. Paul
 const HELD_MEISTER := {   # 18.12. Paul
 	"brakk": {
 		"n": [{"id": "querschlaeger", "name": "Querschläger", "text": "Jeder 5. Schuss springt auf 2 weitere Gegner.", "jeder": 5, "weitere": 2, "weite": 2.5},
-			{"id": "hitzestau", "name": "Hitzestau", "text": "Dauerfeuer wird bis 60 % schneller. Nach 8 s überhitzt der Blaster 2 s.", "mehr": 0.6, "sek": 8.0, "pause": 2.0}],
-		"q": [{"id": "durchschlag", "name": "Durchschlag", "text": "Der Ladeschuss geht durch alles bis zum Kartenrand.", "mal": 1.15},
-			{"id": "splitterladung", "name": "Splitterladung", "text": "Der Ladeschuss platzt am Ziel in 6 Splitter.", "splitter": 6, "anteil": 0.5, "weite": 2.2}],
+			{"id": "hitzestau", "name": "Hitzestau", "text": "Dauerfeuer wird bis 35 % schneller. Nach 8 s überhitzt der Blaster 2 s.", "mehr": 0.35, "sek": 8.0, "pause": 2.0}],
+		"q": [{"id": "durchschlag", "name": "Durchschlag", "text": "Der Ladeschuss geht durch alles bis zum Kartenrand, mit 70 % Schaden.", "mal": 0.7},
+			{"id": "splitterladung", "name": "Splitterladung", "text": "Der Ladeschuss platzt am Ziel in 6 Splitter.", "splitter": 6, "anteil": 0.35, "weite": 2.2}],
 		"e": [{"id": "wandersaeule", "name": "Wandernde Säule", "text": "Die Lichtsäule kriecht 3 Felder den Gegnerweg zurück.", "felder": 3, "sek_mal": 1.4},
-			{"id": "spiegelsaeule", "name": "Spiegelsäule", "text": "Am nächsten Erdwall gespiegelt steht eine zweite Säule.", "weite": 4.0}],
+			{"id": "spiegelsaeule", "name": "Spiegelsäule", "text": "Am nächsten Erdwall gespiegelt steht eine zweite Säule mit halber Kraft.", "weite": 4.0, "anteil": 0.5}],
 		"aura": [{"id": "letzte_order", "name": "Letzte Order", "text": "Fallende Truppen feuern 3 s als Hologramm weiter.", "sek": 3.0},
 			{"id": "sammelruf", "name": "Sammelruf", "text": "Truppen in der Aura folgen Brakk und stürmen mit, wenn er den Ladeschuss zündet."}],
 		"r": [{"id": "fehlkopie", "name": "Fehlkopie", "text": "Geklonte Gegner kämpfen 8 s für dich, dann zerfallen sie.", "sek": 8.0, "schaden": 14.0, "takt": 0.8, "weite": 1.6},
 			{"id": "fliessband", "name": "Fließband", "text": "Die Klonmaschine klont deine Truppen doppelt, Klone haben 60 % Leben.", "leben": 0.6}],
-		"finale": [{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit halber Kraft nach.", "anteil": 0.5},
+		"finale": [{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Ein Holo-Brakk kämpft die ganze Welle neben ihm und macht Blaster, Ladeschuss und Lichtsäule mit 30 % Kraft nach.", "anteil": 0.3},
 			{"id": "oberbefehl", "name": "Oberbefehl", "text": "Die Aura Kommando gilt auf der ganzen Karte, egal wo Brakk steht."}],
 	},
 	"sonde7": {
@@ -3368,6 +3391,10 @@ const HELD_MEISTER := {   # 18.12. Paul
 const BRAKK_TRUPPEN_SCHADEN := 1.3
 ## Einstieg in den Brakk-Modus (brakk_landung.gd): Landungssequenz mit Blick von außen und, in Befehl 24, Auftakt-Flug.
 ## Aus: nur die kurze Landung (wie nach einem Fortsetzen).
+const ROGUE_INTRO := "ego_ganz"           # 19.12. Paul: Auftakt von Befehl 24: "film" (von außen) / "ego" (Brakks Augen, Blink) = Sonde 7 als Büste, "film_ganz" / "ego_ganz" = in voller Gestalt, "wechsel" = reihum
+const ROGUE_GANG := 4.5                  # 19.12. Paul: Befehl 24 – so viele Felder geht Brakk zum Appell
+const ROGUE_GANG_TEMPO := 1.3            # Felder je Sekunde dabei
+const ROGUE_UEBERGABE := 1.6             # Sekunden vom letzten Bild der Szene in die Sicht des Spielers
 static var BRAKK_EINSTIEG_SEQUENZ := true
 const UEBUNG_CHALLENGE_SEK := 30.0      # Übungsgelände: Dauer der Schießstand-Challenge
 ## Schießstand im Übungsgelände: drei Startfelder Leicht / Normal / Schwer (aus: nur Normal).
@@ -3436,8 +3463,26 @@ const NEMESIS_SICHTUNG_SEK := 12.0       # … oder ihn gesichtet, und der Trupp
 const NEMESIS_TRUPP_MIN := 2             # „Letzte ihres Trupps“: der Trupp war beim Beginn der Begegnung mindestens so groß
 const NEMESIS_FELD_MAX := 3              # höchstens so viele Feldbeförderungen je Lauf (der letzte Treffer zählt nicht mit)
 const NEMESIS_GARANTIE_WELLE := 2        # bis zu dieser Elitewelle keine Feldbeförderung → die Einheit mit dem meisten Schaden
-const NEMESIS_ELITE_GRUNDZAHL := 3       # Elitetrupp: so viele Personen …
-const NEMESIS_ELITE_MAX := 5             # … mit weiteren Benannten höchstens so viele
+const NEMESIS_ELITE_GRUNDZAHL := 3       # Elitetrupp: so viele Personen
+## Eliten als Speerspitze einer Jagdwelle (befehl24_speerspitze.gd)
+const ELITE_WELLE_LEBEN := 0.85          # Leben im Elitetrupp gegenüber ROGUE_ELITE_LEBEN (200 → 170 %)   # 19.12. Paul
+const ELITE_SCHILD_AB := 8.0             # Felder: ab hier hält der Schildträger sein Frontschild vor die Welle …   # 19.12. Paul
+const ELITE_SCHILD_SPAET := 5.0          # … wenn er schon vor den anderen läuft, sonst erst ab hier …   # 19.12. Paul
+const ELITE_SCHILD_TEMPO := 0.7          # Tempo des Trägers, solange der Schild steht   # 19.12. Paul
+const ELITE_SCHILD_SEK := 4.0            # … so lange …   # 19.12. Paul
+const ELITE_SCHILD_LEBEN := 300.0        # … oder bis so viel Schaden (wächst mit leben_je_min) …   # 19.12. Paul
+const ELITE_SCHILD_PAUSE := 15.0         # … danach so lange keiner   # 19.12. Paul
+const ELITE_SCHILD_DREHEN := 50.0        # Grad je Sekunde, mit denen er Brakk nachdreht   # 19.12. Paul
+const ELITE_SCHILD_AUFHOLEN := 1.4       # Tempo, bis der Träger vor seiner Welle und die Welle hinter seinem Schild ist   # 19.12. Paul
+const ELITE_ABSTECHER := 5.0             # Felder: so nah am Weg darf eine Elite ihrer Angewohnheit nachgehen (Med-Kit, Falle)   # 19.12. Paul
+const ELITE_DECKUNG_AB := 10.0           # Felder: ab hier legt der Plasmawerfer Brandfelder quer vor Brakk …   # 19.12. Paul
+const ELITE_DECKUNG_VOR := 3.5           # … so viele Felder vor ihm …   # 19.12. Paul
+const ELITE_DECKUNG_BREIT := 1.7         # … im Abstand von so vielen Feldern   # 19.12. Paul
+const ELITE_DECKUNG_WARNUNG := 1.2       # Sekunden Ansage   # 19.12. Paul
+const ELITE_DECKUNG_RADIUS := 1.0        # 19.12. Paul
+const ELITE_DECKUNG_BRAND := 4.0         # Sekunden   # 19.12. Paul
+const ELITE_DECKUNG_DPS := 0.6           # Anteil des Truppenschadens je Sekunde   # 19.12. Paul
+const ELITE_DECKUNG_PAUSE := 20.0        # 19.12. Paul
 const NEMESIS_BERGUNG_SEK := 2.0         # kampfunfähig: so lange bis zum Beam in den Schild
 const NEMESIS_UNBELEHRBAR_AB := 3        # ab so vielen Bergungen der Zusatztitel „Unbelehrbar“ (ersetzt den Beinamen nicht)
 const NEMESIS_VERTRIEBEN_LEBEN := 0.85   # wer geborgen wurde, kommt mit so viel Leben zurück (−15 %)
@@ -3769,6 +3814,12 @@ static var BOSS_SNIPER_STELLUNG_SCHNELL := 0.6      # 19.12. Paul: … Geschütz
 static var BOSS_SNIPER_STELLUNG_VORHALT := 3.0      # 19.12. Paul: … höchstens so viele Felder voraus …
 static var BOSS_SNIPER_STELLUNG_TEMPO := 14.0       # 19.12. Paul: … Geschosse fliegen so schnell (Felder/s) …
 static var BOSS_SNIPER_STELLUNG_ZUGLEICH := 2       # 19.12. Paul: … nie zielen mehr als so viele gleichzeitig
+static var BOSS_SNIPER_STELLUNG_TARN_TAKT := 5.0    # 19.12. Paul: … so oft wird ein zufälliger Ungeschützter unsichtbar …
+static var BOSS_SNIPER_STELLUNG_TARN_SEK := 3.0     # 19.12. Paul: … so lange (er schießt dann nicht, ein Treffer enttarnt ihn) …
+static var BOSS_SNIPER_STELLUNG_BLENDE := 0.3       # 19.12. Paul: … so lange blendet er aus und ein …
+static var BOSS_SNIPER_STELLUNG_SPRUNG_AB := 2      # 19.12. Paul: … ab so vielen Gefallenen springen sie stattdessen auf freie Stellungen …
+static var BOSS_SNIPER_STELLUNG_SPRUNG_TAKT := 3.0  # 19.12. Paul: … so oft einer …
+static var BOSS_SNIPER_STELLUNG_SPRUNG_ANSAGE := 0.6   # 19.12. Paul: … das Ziel leuchtet so lange vorher
 ## Technogunner – agil, Boden, Nahdruck
 static var BOSS_GUNNER_ABSTAND_MAL := 0.8           # Lieblingsabstand × …
 static var BOSS_GUNNER_FENSTER := 0.72              # I-7 (27.11., Paul): sein verwundbares Fenster je Schritt (vorher BOSS_ABFOLGE_FENSTER 1,25) … (19.12. Paul: vorher 0.9)
@@ -3808,15 +3859,21 @@ static var BOSS_GUNNER_P2_ANKER_WEITE := 22.0       # G2-3: in Phase 2 (aus dem 
 static var BOSS_GUNNER_ANKER_NAH := 1.5             # … bis so nah …
 static var BOSS_GUNNER_ANKER_STARR := 0.4           # … und Brakk kann sich so lange nicht bewegen
 static var BOSS_GUNNER_MINIGUN_WEITE := 8.0         # Minigun-Verfolgung: Reichweite (I-4, 27.11., Paul: vorher 6; Ring am Boden gestrichelt, sobald sie der nächste Schritt ist, beim Anlaufen breit, in Reichweite rot gefüllt) …
-static var BOSS_GUNNER_MINIGUN_ANLAUF := 0.5        # … sie läuft so lange an …
-static var BOSS_GUNNER_MINIGUN_SEK := 3.0           # … feuert so lange, er läuft Brakk nach …
+static var BOSS_GUNNER_MINIGUN_ANLAUF := 0.6        # … sie läuft so lange an, dabei wandern die Linien des ersten Schwenks über den Boden (19.12. Paul: vorher 0,5) …
+static var BOSS_GUNNER_SCHWENK_ZAHL := 2            # 19.12. Paul: … dann so viele tiefe Schwenks (Phase 2: einer mehr), abwechselnd von links und rechts …
+static var BOSS_GUNNER_SCHWENK_BOGEN := 110.0       # 19.12. Paul: … über so viel Grad, Brakk in der Mitte …
+static var BOSS_GUNNER_SCHWENK_SEK := 0.8           # 19.12. Paul: … in dieser Zeit …
+static var BOSS_GUNNER_SCHWENK_ANSAGE := 0.45       # 19.12. Paul: … jeder weitere so lange vorher angesagt …
+static var BOSS_GUNNER_SCHWENK_TAKT := 0.04         # 19.12. Paul: … ein Geschoss je so viele Sekunden …
+static var BOSS_GUNNER_SCHWENK_ANTEIL := 0.35       # 19.12. Paul: … ein Schwenk trifft höchstens einmal, so stark; springen hilft …
+static var BOSS_GUNNER_MINIGUN_SEK := 0.9           # … zum Schluss folgt der Strom Brakk so lange (19.12. Paul: vorher 3,0 bzw. 1,0 nach dem Jagdanker) …
+static var BOSS_GUNNER_MINIGUN_RUECK := 0.6         # 19.12. Paul: … danach weicht er im verwundbaren Fenster mit Tempo × so viel zurück
 static var BOSS_GUNNER_MINIGUN_TEMPO := 0.65        # … dabei so schnell (× sein Tempo; I-4: vorher 0,35 – 0,65 × 1,05 ≈ 0,68 von Brakks Tempo, man kommt raus) …
 static var BOSS_GUNNER_MINIGUN_TAKT := 0.0833      # … Boss-Präsenz 5 (7.12., Paul): ein sichtbares Geschoss je so viele Sekunden (1/12 s; vorher Schaden je Sekunde) …
 static var BOSS_GUNNER_MINIGUN_DREH := 90.0         # … der Strom schwenkt höchstens so viele Grad je Sekunde auf Brakk nach (quer laufen schlägt ihn) …
 static var BOSS_GUNNER_MINIGUN_STREU := 3.0         # … Streuung (Grad, ganze Breite) …
 static var BOSS_GUNNER_MINIGUN_FLUG := 0.5          # … Flugzeit für 8 Felder (s) …
 static var BOSS_GUNNER_MINIGUN_ANTEIL := 0.07       # … je Geschoss so stark (3 s bei 50 % Treffern ≈ 1,26 – der alte Schaden 0,25/s bis aufs Doppelte)
-static var BOSS_GUNNER_DANN_MINIGUN_SEK := 1.5      # G2-2: gekoppelt gleich nach dem Jagdanker feuert die Minigun nur so lange (I-1: 2,0 → 1,5 inklusive Anlauf)
 static var BOSS_GUNNER_BUNKER_ABSTAND := 3.0       # Boss-Präsenz 9 (7.12., Paul): Phase 2 – zwei 2×1-Erdwälle fallen quer zur Linie Boss→Brakk so viele Felder vor ihm …
 static var BOSS_GUNNER_BUNKER_LUECKE := 1          # … mit so vielen Feldern Lücke dazwischen …
 static var BOSS_GUNNER_BUNKER_TRITT := 0.45        # … aus der Deckung tritt er in so vielen Sekunden an eine Wallkante … (19.12. Paul: vorher 0.25)
@@ -4286,6 +4343,140 @@ const WELLEN := {
 }
 
 
+## Runden des Normalmodus (samt Sandbox, Szenarien und Elitewellen), die von WELLEN abweichen; die übrigen kommen aus
+## WELLEN. WELLEN bleibt die Grundtabelle für den Brakk-Modus und die Budgets des Phantom-Modus.
+##   form = Aufstellung des Trupps (formation.gd: front, keil, kolonne) · elite: darf in mehreren Trupps einer Runde stehen
+## Lernkurve: Jede Aufstellung und jede Elite kommt zuerst allein (Springer R6, Rammbock R10, Feldlazarett R14, Bohrer R18),
+## danach im Verbund. 19.12. Paul
+const WELLEN_NORMAL := {   # 19.12. Paul
+	6: {"name": "Schildwall", "stufe": "Einführung", "trupps": [   # Schildfront allein, danach der Springer allein
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund", "sphaere", "sphaere"], "form": "front"},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "elite": "hund"},
+		{"weg": "l", "typen": ["hund", "hund"]},
+	]},
+	7: {"name": "Fahnensturm", "stufe": "Kombination", "trupps": [   # zwei Keile hintereinander
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil", "pause": -2.0},
+		{"weg": "l", "typen": ["sphaere", "sphaere"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"]},
+	]},
+	8: {"name": "Abrisskommando", "stufe": "Einführung", "trupps": [   # Sprenger zuerst, die Kolonne läuft durch die Bresche
+		{"weg": "l", "typen": ["fahne", "sprenger", "sprenger", "sprenger"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "kolonne"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund"]},
+	]},
+	9: {"name": "Schildwall und Zange", "stufe": "Kombination", "trupps": [   # Front bindet, der Springer kommt über die Flanke
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "sphaere", "sphaere"], "form": "front"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true, "elite": "hund"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund"], "ausgang": "unten", "pause": -3.0, "dicht": true},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+	]},
+	10: {"name": "Über die Mauer", "stufe": "Einführung", "trupps": [   # Rammbock allein, dazu die ersten Würfe
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "kolonne"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["schild", "hund", "hund", "hund", "hund", "hund"], "form": "front", "elite": "schild"},
+		{"weg": "l", "typen": ["sprenger", "sprenger", "hund", "hund"]},
+	]},
+	11: {"name": "Nebelwand", "stufe": "Einführung", "trupps": [   # Rauch vorweg, dahinter die Front mit den Sphären
+		{"weg": "l", "typen": ["rauch", "rauch"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund", "sphaere", "sphaere", "sphaere", "sphaere"], "form": "front"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger", "hund", "hund"]},
+	]},
+	12: {"name": "Köder", "stufe": "Einführung", "trupps": [   # Ein Rudel lockt, der Schwarm kommt von der anderen Seite
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true},
+		{"weg": "l", "typen": ["schwarm", "sani", "hund", "hund", "hund", "hund"], "ausgang": "unten"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "w", "typen": ["sprenger", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"], "form": "front"},
+		{"weg": "l", "typen": ["rauch", "rauch", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund"], "form": "keil"},
+	]},
+	13: {"name": "Belagerung", "stufe": "Einführung", "trupps": [   # Rammbock räumt den Weg für die Sprenger
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "form": "kolonne"},
+		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
+		{"weg": "l", "typen": ["schild", "sprenger", "sprenger", "sprenger", "hund", "hund"], "form": "front", "elite": "schild"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+	]},
+	14: {"name": "Lazarett", "stufe": "Einführung", "trupps": [   # Feldlazarett allein, hinter der Schildfront
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "sphaere", "sphaere", "sani"], "form": "front", "elite": "sani"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "kolonne"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "sani"], "form": "keil"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["rauch", "sprenger", "sprenger", "sprenger"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+	]},
+	15: {"name": "Schildwall mit Lazarett", "stufe": "Prüfung", "trupps": [   # Vorhut, Hauptmacht mit Lazarett, Nachhut über die Flanke
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["schild", "schild", "schild", "hund", "hund", "hund", "hund", "hund", "sani"], "form": "front", "elite": "sani"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true, "elite": "hund"},
+		{"weg": "l", "typen": ["schild", "sphaere", "sphaere", "sphaere", "sani"], "form": "front"},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["rauch", "hund", "hund", "hund"]},
+	]},
+	16: {"name": "Zange und Sprengung", "stufe": "Prüfung", "trupps": [   # Abrisskommando in der Zange: Kolonne oben, Rammbock mit Sprengern unten
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "kolonne", "ausgang": "oben"},
+		{"weg": "l", "typen": ["schild", "sprenger", "sprenger", "sprenger", "hund", "hund"], "form": "front", "ausgang": "unten", "pause": -3.0, "elite": "schild"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "hund"], "form": "front"},
+		{"weg": "l", "typen": ["belagerung", "sani"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
+	]},
+	17: {"name": "Nebelwand vor dem Schwarm", "stufe": "Prüfung", "trupps": [   # Rauch deckt Schwarm und Front, der Springer geht über die Flanke
+		{"weg": "l", "typen": ["rauch", "rauch", "schwarm", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["schild", "schild", "hund", "hund", "hund", "sphaere", "sphaere", "sphaere", "sani"], "form": "front", "elite": "sani"},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true, "elite": "hund"},
+		{"weg": "l", "typen": ["sprenger", "sprenger", "hund", "hund", "hund", "hund"], "form": "kolonne"},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund", "hund"]},
+	]},
+	18: {"name": "Belagerung mit Lazarett", "stufe": "Prüfung", "trupps": [   # Bohrer allein unter den Eliten, zwei Belagerungstürme
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["belagerung", "sani", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "drohnen"},
+		{"weg": "l", "typen": ["sphaere", "sphaere", "sphaere", "sphaere", "sphaere"], "locker": true},
+		{"weg": "l", "typen": ["schild", "schild", "schild", "hund", "hund", "hund", "sani"], "form": "front"},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["belagerung", "sprenger", "sprenger"], "elite": "sprenger"},
+		{"weg": "w", "typen": ["hund", "hund", "hund", "hund"], "wenn": "dock"},
+		{"weg": "l", "typen": ["schwarm", "hund", "hund", "hund", "hund"]},
+	]},
+	19: {"name": "Generalprobe", "stufe": "Prüfung", "trupps": [   # alle Aufstellungen und alle vier Eliten
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund", "hund", "hund"], "locker": true},
+		{"weg": "l", "typen": ["fahne", "hund", "hund", "hund", "hund", "hund"], "form": "keil"},
+		{"weg": "l", "typen": ["schild", "sprenger", "sprenger", "hund", "hund"], "form": "front", "elite": "schild"},
+		{"weg": "w", "typen": ["rauch", "hund", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung", "hund", "hund", "hund", "hund"]},
+		{"weg": "w", "typen": ["fahne", "hund", "hund", "hund"], "wenn": "dock"},
+		{"weg": "l", "typen": ["schild", "schild", "rauch", "rauch", "sphaere", "sphaere", "sphaere", "sphaere", "sani"], "form": "front", "elite": "sani"},
+		{"weg": "l", "typen": ["hund", "hund", "hund", "hund", "hund", "hund"], "ausgang": "oben", "dicht": true, "elite": "hund"},
+		{"weg": "w", "typen": ["sprenger", "sprenger", "hund", "hund"]},
+		{"weg": "l", "typen": ["belagerung", "sprenger"], "elite": "sprenger"},
+		{"weg": "l", "typen": ["schild", "sani", "schwarm", "schwarm"], "form": "front"},
+	]},
+}
+const FORM_REIHE := 0.95     # Felder zwischen zwei Reihen einer Aufstellung, 19.12. Paul
+const FORM_QUER := 0.42     # Felder von der Mitte zum Rand der Reihe, 19.12. Paul
+
+
 ## Eine Welle: was kommt, in welcher Reihenfolge, was wird geworfen. `variante` und `wurf_nr` gibt es nur noch der alten Aufrufe wegen.
 static func welle(nr: int, _variante: int = 0, _wurf_nr: int = -1) -> Dictionary:
 	var w := welle_aus_plan(wellen_plan(nr), plan_runde(nr))
@@ -4307,8 +4498,10 @@ static func ansage(nr: int) -> String:
 	if KARTE_PLAN_WELLEN.has(nr):
 		return Sprache.t(str((KARTE_PLAN_WELLEN[nr] as Dictionary).get("ansage", "")))
 	var text := Sprache.t(str(NEUHEITEN.get(nr, "")))
-	var typ := elite_typ(nr)
-	if ELITE_ANSAGE.has(nr) and typ != "":   # Myriaden-Elite: Name und kurzer Satz, der lange Text steht in [I]
+	var formen := Formation.namen(wellen_plan(nr))
+	if not formen.is_empty():
+		text = (text + "\n" if text != "" else "") + Sprache.t("Aufstellung: %s") % ", ".join(formen)
+	for typ in elite_typen(nr):   # Myriaden-Elite: Name und kurzer Satz, der lange Text steht in [I]
 		var f := str(ELITE_FAEHIGKEIT[typ])
 		text = (text + "\n" if text != "" else "") + Sprache.t("Elite: %s – %s Nachlesen: [I]") % [Sprache.t(str(ELITE_NAMEN[f])), Sprache.t(str(ELITE_KURZ[f]))]
 	return text
@@ -4316,30 +4509,42 @@ static func ansage(nr: int) -> String:
 
 ## Gegnertyp, der in Runde `nr` als Myriaden-Elite kommt ("" = keiner) – laut Plan der Runde, nur in ELITE_RUNDEN.
 static func elite_typ(nr: int) -> String:
-	if not (plan_runde(nr) in ELITE_RUNDEN):
-		return ""
-	for t: Variant in wellen_plan(nr).get("trupps", []):
-		if t is Dictionary and ELITE_FAEHIGKEIT.has(str((t as Dictionary).get("elite", ""))):
-			return str(t["elite"])
-	return ""
+	var alle := elite_typen(nr)
+	return "" if alle.is_empty() else alle[0]
+
+
+## Alle Gegnertypen, die in Runde `nr` als Elite kommen, in der Reihenfolge der Trupps.
+static func elite_typen(nr: int) -> Array[String]:
+	var aus: Array[String] = []
+	if plan_runde(nr) in ELITE_RUNDEN:
+		for t: Dictionary in wellen_plan(nr).get("trupps", []):
+			var typ := str(t.get("elite", ""))
+			if ELITE_FAEHIGKEIT.has(typ) and not aus.has(typ):
+				aus.append(typ)
+	return aus
+
+
+## Ein Plan aus der Grundtabelle (`grund`: Brakk-Modus, Phantom-Budgets) oder mit den Runden des Normalmodus.
+static func _tabelle(nr: int, grund: bool) -> Dictionary:
+	return WELLEN[nr] if grund or not WELLEN_NORMAL.has(nr) else WELLEN_NORMAL[nr]
 
 
 ## Entworfener Plan der Runde. Die letzte Runde der Karte ist immer der Gegenangriff (Plan 20), auch bei 10 oder 15 Runden.
-static func wellen_plan(nr: int) -> Dictionary:
+static func wellen_plan(nr: int, grund: bool = false) -> Dictionary:
 	if KARTE_PLAN_WELLEN.has(nr):
 		var p: Dictionary = KARTE_PLAN_WELLEN[nr]
-		var plan: Dictionary = (WELLEN[int(p["plan"])] as Dictionary).duplicate()
+		var plan: Dictionary = _tabelle(int(p["plan"]), grund).duplicate()
 		if str(p.get("name", "")) != "":
 			plan["name"] = str(p["name"])   # das Szenario gibt der Welle einen eigenen Namen
 		return plan
 	if ziel() != "gegenangriff":
 		# ohne Gegenangriff keine Schleifen-Welle – nach Runde 19 kehren die späten Pläne 10–19 wieder
 		if nr <= STANDARD_RUNDEN - 1:
-			return WELLEN[clampi(nr, 1, STANDARD_RUNDEN - 1)]
-		return WELLEN[10 + (nr - STANDARD_RUNDEN) % 10]
+			return _tabelle(clampi(nr, 1, STANDARD_RUNDEN - 1), grund)
+		return _tabelle(10 + (nr - STANDARD_RUNDEN) % 10, grund)
 	if nr >= LETZTE_RUNDE:
 		return WELLEN[STANDARD_RUNDEN]
-	return WELLEN[clampi(nr, 1, STANDARD_RUNDEN)]
+	return _tabelle(clampi(nr, 1, STANDARD_RUNDEN), grund)
 
 
 ## Wellenstil eines Szenarios (Regelpaket „wellenstil“) – ändert die Zusammensetzung der
@@ -4438,6 +4643,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 	var wurf: Array = []       # geworfen: je Trupp die Typen
 	var locker: Array = []     # lockere Formation je Trupp
 	var dicht: Array = []      # gemeinsam losgehen
+	var formen: Array = []     # Aufstellung (formation.gd)
 	var eliten: Array = []     # Typ, der in diesem Trupp als Elite kommt ("" = keiner)
 	var wurf_info: Array = []  # dazu: nach wie vielen Lauf-Trupps frühestens, und der Auslöser
 	var ohne_wurf := OS.get_environment("TD_OHNE_WURF") != ""   # nur für Testläufe
@@ -4467,6 +4673,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 			jeder.append(int(t.get("jeder", 1)))
 			locker.append(bool(t.get("locker", false)))
 			dicht.append(bool(t.get("dicht", false)))
+			formen.append(str(t.get("form", "")))
 			eliten.append("boss:" + str(t["boss"]) if str(t.get("boss", "")) != "" else str(t.get("elite", "")))   # Phantom: Boss-Karte
 	var gruppen: Array = []
 	for typ: String in ["hund", "sphaere", "fahne", "sprenger", "rauch", "belagerung", "schild", "sani", "schwarm"]:
@@ -4481,6 +4688,7 @@ static func welle_aus_plan(plan: Dictionary, nr: int) -> Dictionary:
 		"jeder": jeder,
 		"locker": locker,
 		"dicht": dicht,
+		"formen": formen,
 		"eliten": eliten,
 		"konst": str(plan.get("konst", "")),
 		"wurf": wurf,
@@ -4682,7 +4890,7 @@ static func _weicht_ab() -> bool:
 
 ## Regeln der laufenden Partie für Zwischenstand, Bauprotokoll und Phantom ({"stufen": [], "modell": ""} = alte Regeln).
 static func regeln_stand() -> Dictionary:
-	return {"stufen": _v2.keys(), "modell": modell_name}
+	return {"stufen": _v2.keys(), "modell": modell_name, "balance": BALANCE_STAND}
 
 
 ## Stand für das Bauprotokoll (Schlüssel „experiment“); {} = ohne Abweichung vom Standard.
@@ -4899,7 +5107,7 @@ static func _modell_startgeld() -> void:
 ## Diese Bosswerte sind static var (Standard = der Wert oben) und lassen sich in der Bossarena mit [F2] zur Laufzeit
 ## ändern (brakk_bosswerte.gd, gespeichert in user://bossarena.cfg). Jeder Start von Befehl 24 setzt sie zurück
 ## (Order24.einrichten), erst die Bossarena lädt danach ihre Änderungen – im echten Lauf gelten immer die Standardwerte.
-const BOSS_TAFEL: Array[String] = ["HERAUSFORDERER_LEBEN_MAL", "HERAUSFORDERER_TREFFER_ANTEIL", "HERAUSFORDERER_TEMPO_MAL", "BOSS_SAEULE_ANSAGE", "BOSS_SAEULE_VORHALT_MAX", "BOSS_SAEULE_SEK", "BOSS_SAEULE_JE_SEK", "BOSS_SAEULE_VERZUG", "BOSS_SAEULE_SPERRE", "BOSS_ABFOLGE_FENSTER", "BOSS_ABFOLGE_BEWEGUNG", "BOSS_ABFOLGE_P2_FENSTER", "BOSS_FIGUR_MAX_PX", "BOSS_UMRISS_PX", "BOSS_TELEGRAPH_UMRISS_PX", "BOSS_STURM_NEIGUNG", "BOSS_FRONT_WINKEL", "BOSS_AUSHOLEN_HALT", "BOSS_RUECKSTOSS_SEK", "BOSS_RUECKSTOSS_FELDER", "BOSS_DRUCK_FENSTER", "BOSS_DRUCK_BEWEGUNG", "BOSS_DRUCK_ABSTAND_MAL", "BOSS_DRUCK_BELOHNUNG", "BOSS_DRUCK_HUD_SEK", "BOSS_REIHE_ANSAGE", "BOSS_REIHE_TAKT", "BOSS_REIHE_WARNUNG", "BOSS_REIHE_SCHADEN", "BOSS_WELLE_STOSS", "BOSS_WELLE_STOSS_FELDER", "BOSS_KLON_CHANCE", "BOSS_KLON_AB", "BOSS_KLON_ANSAGE", "BOSS_KLON_MASCHINE", "BOSS_KLON_LEBEN", "BOSS_KLON_SEK", "BOSS_KLON_SALVE_ANSAGE", "BOSS_KLON_SALVE_ANTEIL", "BOSS_KLON_STURM_ANTEIL", "BOSS_KLON_FENSTER", "BOSS_KLON_BEWEGUNG", "BOSS_SNIPER_ABSTAND_MAL", "BOSS_SNIPER_ABSTAND_MIN", "BOSS_SNIPER_KRONE_SEK", "BOSS_SNIPER_ANKER_ANSAGE", "BOSS_SNIPER_ANKER_ZUG", "BOSS_SNIPER_FENSTER", "BOSS_SNIPER_BEWEGUNG", "BOSS_SNIPER_DOPPEL_FENSTER", "BOSS_SNIPER_RUECKZUG_MAX", "BOSS_SNIPER_SALVE_ANSAGE", "BOSS_SNIPER_SALVE_WELLEN", "BOSS_SNIPER_SALVE_TAKT", "BOSS_SNIPER_SALVE_LINIEN_VOR", "BOSS_SNIPER_SALVE_WINKEL", "BOSS_SNIPER_SALVE_VORHALT_MAX", "BOSS_SNIPER_SALVE_FLUG", "BOSS_SNIPER_SALVE_SCHUESSE", "BOSS_SNIPER_SALVE_BREITER", "BOSS_SNIPER_SALVE_ANTEIL", "BOSS_SNIPER_LASER_WEITE", "BOSS_SNIPER_LASER_MIN", "BOSS_SNIPER_LASER_ANLAUF", "BOSS_SNIPER_LASER_ZIELEN", "BOSS_SNIPER_LASER_SEK", "BOSS_SNIPER_LASER_JE_SEK", "BOSS_SNIPER_LASER_ZERFALL", "BOSS_SNIPER_MARKE_ANSAGE", "BOSS_SNIPER_STELLUNG_FALL", "BOSS_SNIPER_STELLUNG_TAKT", "BOSS_SNIPER_STELLUNG_VERSATZ", "BOSS_SNIPER_STELLUNG_ANSAGE", "BOSS_SNIPER_STELLUNG_ANTEIL", "BOSS_SNIPER_STELLUNG_LEBEN", "BOSS_SNIPER_STELLUNG_SCHILD_SEK", "BOSS_SNIPER_STELLUNG_WECHSEL", "BOSS_SNIPER_STELLUNG_AUFBAU", "BOSS_SNIPER_STELLUNG_SCHILDE", "BOSS_SNIPER_STELLUNG_SCHNELL", "BOSS_SNIPER_STELLUNG_VORHALT", "BOSS_SNIPER_STELLUNG_TEMPO", "BOSS_SNIPER_STELLUNG_ZUGLEICH", "SNIPER_PIRSCH_ABTAUCHEN", "SNIPER_PIRSCH_UMSETZEN_MIN", "SNIPER_PIRSCH_UMSETZEN_MAX", "SNIPER_PIRSCH_ABSTAND", "SNIPER_PIRSCH_ANSAGE_MAL", "SNIPER_PIRSCH_BLITZ_MIN", "SNIPER_PIRSCH_RUECKEN_PLUS", "SNIPER_PIRSCH_WELLEN", "SNIPER_PIRSCH_SICHT", "BOSS_GUNNER_ABSTAND_MAL", "BOSS_GUNNER_FENSTER", "BOSS_GUNNER_BEWEGUNG", "BOSS_GUNNER_SPRUNG_ANTEIL", "BOSS_GUNNER_AKTION_TAKT", "BOSS_GUNNER_SPRINT_ANSAGE", "BOSS_GUNNER_SPRINT_SEK", "BOSS_GUNNER_SPRINT_TEMPO", "BOSS_GUNNER_SPRINT_SCHUESSE", "BOSS_GUNNER_SPRINT_ANTEIL", "BOSS_GUNNER_KRONE_AB", "BOSS_GUNNER_KRONE_PLUS", "BOSS_GUNNER_KRONE_MAX", "BOSS_GUNNER_KRONE_ANGRIFFE", "BOSS_GUNNER_KRONE_SICHT", "BOSS_GUNNER_SAEULE_AB", "BOSS_GUNNER_SAEULE_CHANCE", "BOSS_GUNNER_STURM_TEMPO", "BOSS_GUNNER_STURM_ANSAGE", "BOSS_GUNNER_STURM_FERN", "BOSS_GUNNER_RING_ERSTER", "BOSS_GUNNER_RING_ANSAGE", "BOSS_GUNNER_RING_ZAHL", "BOSS_GUNNER_RING_TAKT", "BOSS_GUNNER_RING_SCHUESSE", "BOSS_GUNNER_RING_WEITE", "BOSS_GUNNER_RING_ANTEIL", "BOSS_GUNNER_ANKER_ANSAGE", "BOSS_GUNNER_ANKER_TEMPO", "BOSS_GUNNER_ANKER_WEITE", "BOSS_GUNNER_ANKER_MIN", "BOSS_GUNNER_ANKER_ANLAUF", "BOSS_GUNNER_ANKER_STRAFF", "BOSS_GUNNER_ANKER_ZUGTEMPO", "BOSS_GUNNER_P2_ANKER_WEITE", "BOSS_GUNNER_ANKER_NAH", "BOSS_GUNNER_ANKER_STARR", "BOSS_GUNNER_MINIGUN_WEITE", "BOSS_GUNNER_MINIGUN_ANLAUF", "BOSS_GUNNER_MINIGUN_SEK", "BOSS_GUNNER_MINIGUN_TEMPO", "BOSS_GUNNER_MINIGUN_TAKT", "BOSS_GUNNER_MINIGUN_DREH", "BOSS_GUNNER_MINIGUN_STREU", "BOSS_GUNNER_MINIGUN_FLUG", "BOSS_GUNNER_MINIGUN_ANTEIL", "BOSS_GUNNER_DANN_MINIGUN_SEK", "BOSS_GUNNER_SALVE4_ANSAGE", "BOSS_GUNNER_SALVE4_ZAHL", "BOSS_GUNNER_SALVE4_TAKT", "BOSS_GUNNER_SALVE4_FLUG", "BOSS_GUNNER_SALVE4_ANTEIL", "BOSS_GUNNER_SALVE4_MAX", "BOSS_GUNNER_SALVE4_VORHALT_MAX", "BOSS_GUNNER_SALVE4_SEIT", "BOSS_GUNNER_SALVE4_SEIT_SEK", "BOSS_GUNNER_SALVE4_NACHLADEN", "BOSS_GUNNER_KEGEL_ANSAGE", "BOSS_GUNNER_KEGEL_WELLEN", "BOSS_GUNNER_KEGEL_TAKT", "BOSS_GUNNER_KEGEL_GRAD", "BOSS_GUNNER_KEGEL_ZAHL", "BOSS_GUNNER_KEGEL_TEMPO", "BOSS_GUNNER_KEGEL_RUECK", "BOSS_GUNNER_KEGEL_ANTEIL", "BOSS_GUNNER_LAUF_TAKT", "BOSS_GUNNER_LAUF_ANSAGE", "BOSS_GUNNER_LAUF_GRAD", "BOSS_GUNNER_LAUF_ZAHL", "BOSS_GUNNER_LAUF_VORHALT", "BOSS_GUNNER_LAUF_ANTEIL", "BOSS_GUNNER_LADUNG_WEIT", "BOSS_GUNNER_LADUNG_FLUG", "BOSS_GUNNER_LADUNG_ZUENDER", "BOSS_GUNNER_LADUNG_NACH", "BOSS_GUNNER_LADUNG_RADIUS", "BOSS_GUNNER_LADUNG_ANTEIL", "BOSS_GUNNER_SALVE5_ANSAGE", "BOSS_GUNNER_SALVE5_TAKT", "BOSS_GUNNER_SALVE5_ANTEIL", "BOSS_GUNNER_BUNKER_ABSTAND", "BOSS_GUNNER_BUNKER_LUECKE", "BOSS_GUNNER_BUNKER_TRITT", "BOSS_GUNNER_BUNKER_SALVEN", "BOSS_GUNNER_BUNKER_PAUSE", "BOSS_GUNNER_BUNKER_NAH", "BOSS_PLASMA_LEBEN_MAL", "BOSS_PLASMA_TEMPO_MAL", "BOSS_PLASMA_SCHILD_ANTEIL", "BOSS_PLASMA_SCHILD_WINKEL", "BOSS_PLASMA_SCHILD_SPLITTER_SEK", "BOSS_PLASMA_SPRUNG_ANTEIL", "BOSS_PLASMA_MOERSER_ANSAGE", "BOSS_PLASMA_KRONE_SEK", "BOSS_PLASMA_WALL_ANSAGE", "BOSS_PLASMA_WALL_FLUG", "BOSS_PLASMA_WALL_RADIUS", "BOSS_PLASMA_WALL_ANTEIL", "BOSS_PLASMA_STOSS", "BOSS_PLASMA_STOSS_SEK", "BOSS_PLASMA_MOERSER_SPALT", "BOSS_PLASMA_MOERSER_RADIUS", "BOSS_PLASMA_MOERSER_STREU", "BOSS_PLASMA_MOERSER_FLUG", "BOSS_PLASMA_MOERSER_ANTEIL", "BOSS_PLASMA_KLON_PRALL", "BOSS_PLASMA_GLUT_SEK", "BOSS_PLASMA_GLUT_JE_SEK", "BOSS_PLASMA_FENSTER", "BOSS_PLASMA_FENSTER_MOERSER", "BOSS_PLASMA_GEL_RADIUS", "BOSS_PLASMA_GEL_SEK", "BOSS_PLASMA_GEL_MAX", "BOSS_PLASMA_GEL_SCHWACH", "BOSS_PLASMA_GEL_TEMPO", "BOSS_PLASMA_GEL_SPRUENGE", "BOSS_PLASMA_GEL_FENSTER", "BOSS_PLASMA_PRALL_ANSAGE", "BOSS_PLASMA_PRALL_ZAHL", "BOSS_PLASMA_PRALL_TAKT", "BOSS_PLASMA_PRALL_SEK", "BOSS_PLASMA_PRALL_MAL", "BOSS_PLASMA_PRALL_ANTEIL", "BOSS_PLASMA_BRAND_ANSAGE", "BOSS_PLASMA_BRAND_FAECHER", "BOSS_PLASMA_BRAND_ANTEIL", "BOSS_PLASMA_BRAND_RADIUS", "BOSS_PLASMA_BRAND_SEK", "BOSS_PLASMA_BRAND_JE_SEK", "BOSS_PLASMA_BRAND_MAX", "BOSS_PLASMA_STOSS_HOCH", "BOSS_SONDE_FENSTER", "BOSS_SONDE_BEWEGUNG", "BOSS_SONDE_TEMPO_MAL", "BOSS_SONDE_LUFT_SEK", "BOSS_SONDE_BODEN_SEK", "BOSS_SONDE_SCHWEBE", "BOSS_SONDE_GRUND_TEMPO", "BOSS_SONDE_WALL_ABSTAND", "BOSS_SONDE_TREFFER_R", "BOSS_SONDE_TREFFER_MITTE", "BOSS_SONDE_KRONE_SEK", "BOSS_SONDE_STOSS", "BOSS_SONDE_STOSS_SEK", "BOSS_SONDE_SCHROT_NAH", "BOSS_SONDE_SCHROT_PUMPE", "BOSS_SONDE_SCHROT_ANTEIL", "BOSS_SONDE_SCHROT_ZURUECK", "BOSS_SONDE_SCHROT_PAUSE", "BOSS_SONDE_HEIL_SEK", "BOSS_SONDE_HEIL_ANTEIL", "BOSS_SONDE_HEIL_BRUCH", "BOSS_SONDE_SCHEUCH_SEK", "BOSS_SONDE_SCHEUCH_TAKT", "BOSS_SONDE_SCHEUCH_MARKE", "BOSS_SONDE_SCHEUCH_RADIUS", "BOSS_SONDE_SCHEUCH_ANTEIL", "BOSS_SONDE_RUF_ANSAGE", "BOSS_SONDE_RUF_NACH", "BOSS_SONDE_RUF_ZAHL", "BOSS_SONDE_VORHUT_LEBEN", "BOSS_SONDE_VORHUT_SOLL", "BOSS_SONDE_VORHUT_TEMPO", "BOSS_SONDE_VORHUT_ANSAGE", "BOSS_SONDE_VORHUT_TAKT", "BOSS_SONDE_VORHUT_ANTEIL", "BOSS_SONDE_SPERR_LEBEN", "BOSS_SONDE_SPERR_SOLL", "BOSS_SONDE_SPERR_TEMPO", "BOSS_SONDE_SPERR_ANSAGE", "BOSS_SONDE_SPERR_TAKT", "BOSS_SONDE_SPERR_ANTEIL", "BOSS_SONDE_WACHE_LEBEN", "BOSS_SONDE_WACHE_SOLL", "BOSS_SONDE_WACHE_TEMPO", "BOSS_SONDE_WACHE_ANSAGE", "BOSS_SONDE_WACHE_TAKT", "BOSS_SONDE_WACHE_ANTEIL", "BOSS_SONDE_ELITE_ERST", "BOSS_SONDE_ELITE_ZUGLEICH", "BOSS_SONDE_ELITE_KEGEL_GRAD", "BOSS_SONDE_ELITE_KEGEL_ZAHL", "BOSS_SONDE_ELITE_KEGEL_WELLEN", "BOSS_SONDE_ELITE_KEGEL_NACH", "BOSS_SONDE_ELITE_KEGEL_TEMPO", "BOSS_SONDE_ELITE_GRANATE_FLUG", "BOSS_SONDE_ELITE_GRANATE_RADIUS", "BOSS_SONDE_ELITE_BRAND_SEK", "BOSS_SONDE_ELITE_BRAND_JE_SEK", "BOSS_SONDE_WIPPEN", "BOSS_SONDE_WIPPEN_SEK", "BOSS_SONDE_NEIGUNG", "BOSS_SONDE_SCHUB_ANSAGE", "BOSS_SONDE_SCHUB_ANSAGE_2", "BOSS_SONDE_SCHUB_HOEHE", "BOSS_SONDE_SCHUB_FLUG", "BOSS_SONDE_SCHUB_RADIUS", "BOSS_SONDE_SCHUB_ANTEIL", "BOSS_SONDE_SCHUB_VORHALT", "BOSS_SONDE_SCHUB_BODEN", "BOSS_SONDE_MG_ANSAGE", "BOSS_SONDE_MG_ANSAGE_2", "BOSS_SONDE_MG_VOR", "BOSS_SONDE_MG_HINTER", "BOSS_SONDE_MG_BREITE", "BOSS_SONDE_MG_TEMPO", "BOSS_SONDE_MG_ANTEIL", "BOSS_SONDE_STURZ_STEIGEN", "BOSS_SONDE_STURZ_HOEHE", "BOSS_SONDE_STURZ_ZAHL", "BOSS_SONDE_STURZ_ZAHL_WUT", "BOSS_SONDE_STURZ_TAKT", "BOSS_SONDE_STURZ_FLUG", "BOSS_SONDE_STURZ_RADIUS", "BOSS_SONDE_STURZ_ANTEIL", "BOSS_SONDE_STURZ_RUECK", "BOSS_SONDE_FLUG_ANSAGE", "BOSS_SONDE_FLUG_ANSAGE_2", "BOSS_SONDE_FLUG_TEMPO", "BOSS_SONDE_FLUG_HOEHE", "BOSS_SONDE_FLUG_BREITE", "BOSS_SONDE_FLUG_ABSTAND", "BOSS_SONDE_FLUG_FALL", "BOSS_SONDE_FLUG_ANTEIL", "BOSS_PLASMA_DOPPEL_FENSTER", "BOSS_PLASMA_SCHILD_AUFBAU", "BOSS_PLASMA_SPUR_ZAHL", "BOSS_PLASMA_SPUR_FAECHER", "BOSS_PLASMA_SPUR_WEIT", "BOSS_PLASMA_SPUR_FLUG", "BOSS_PLASMA_VORN_FAECHER", "BOSS_PLASMA_VORN_WEIT", "BOSS_PLASMA_SPUR_FREI", "BOSS_PLASMA_GEL_SCHON", "BOSS_PLASMA_GEL_ZUEND", "BOSS_PLASMA_KRONE_MOERSER_PLUS", "BOSS_PLASMA_KRONENGLUT_ANSAGE", "BOSS_PLASMA_KRONENGLUT_RADIUS", "BOSS_PLASMA_KRONENGLUT_TAKT", "BOSS_PLASMA_KRONENBRAND_SEK", "BOSS_PLASMA_KRONENBRAND_JE_SEK", "BOSS_GUNNER_BUNKER_SALVEN_P1", "BOSS_GUNNER_BUNKER_TEMPO", "BOSS_GUNNER_BUNKER_WUNSCH", "BOSS_GUNNER_BUNKER_WEG", "BOSS_GUNNER_BUNKER_MAX", "BOSS_GUNNER_BUNKER_PAARE", "BOSS_GUNNER_DOPPEL_FENSTER"]   # sprache: fest
+const BOSS_TAFEL: Array[String] = ["HERAUSFORDERER_LEBEN_MAL", "HERAUSFORDERER_TREFFER_ANTEIL", "HERAUSFORDERER_TEMPO_MAL", "BOSS_SAEULE_ANSAGE", "BOSS_SAEULE_VORHALT_MAX", "BOSS_SAEULE_SEK", "BOSS_SAEULE_JE_SEK", "BOSS_SAEULE_VERZUG", "BOSS_SAEULE_SPERRE", "BOSS_ABFOLGE_FENSTER", "BOSS_ABFOLGE_BEWEGUNG", "BOSS_ABFOLGE_P2_FENSTER", "BOSS_FIGUR_MAX_PX", "BOSS_UMRISS_PX", "BOSS_TELEGRAPH_UMRISS_PX", "BOSS_STURM_NEIGUNG", "BOSS_FRONT_WINKEL", "BOSS_AUSHOLEN_HALT", "BOSS_RUECKSTOSS_SEK", "BOSS_RUECKSTOSS_FELDER", "BOSS_DRUCK_FENSTER", "BOSS_DRUCK_BEWEGUNG", "BOSS_DRUCK_ABSTAND_MAL", "BOSS_DRUCK_BELOHNUNG", "BOSS_DRUCK_HUD_SEK", "BOSS_REIHE_ANSAGE", "BOSS_REIHE_TAKT", "BOSS_REIHE_WARNUNG", "BOSS_REIHE_SCHADEN", "BOSS_WELLE_STOSS", "BOSS_WELLE_STOSS_FELDER", "BOSS_KLON_CHANCE", "BOSS_KLON_AB", "BOSS_KLON_ANSAGE", "BOSS_KLON_MASCHINE", "BOSS_KLON_LEBEN", "BOSS_KLON_SEK", "BOSS_KLON_SALVE_ANSAGE", "BOSS_KLON_SALVE_ANTEIL", "BOSS_KLON_STURM_ANTEIL", "BOSS_KLON_FENSTER", "BOSS_KLON_BEWEGUNG", "BOSS_SNIPER_ABSTAND_MAL", "BOSS_SNIPER_ABSTAND_MIN", "BOSS_SNIPER_KRONE_SEK", "BOSS_SNIPER_ANKER_ANSAGE", "BOSS_SNIPER_ANKER_ZUG", "BOSS_SNIPER_FENSTER", "BOSS_SNIPER_BEWEGUNG", "BOSS_SNIPER_DOPPEL_FENSTER", "BOSS_SNIPER_RUECKZUG_MAX", "BOSS_SNIPER_SALVE_ANSAGE", "BOSS_SNIPER_SALVE_WELLEN", "BOSS_SNIPER_SALVE_TAKT", "BOSS_SNIPER_SALVE_LINIEN_VOR", "BOSS_SNIPER_SALVE_WINKEL", "BOSS_SNIPER_SALVE_VORHALT_MAX", "BOSS_SNIPER_SALVE_FLUG", "BOSS_SNIPER_SALVE_SCHUESSE", "BOSS_SNIPER_SALVE_BREITER", "BOSS_SNIPER_SALVE_ANTEIL", "BOSS_SNIPER_LASER_WEITE", "BOSS_SNIPER_LASER_MIN", "BOSS_SNIPER_LASER_ANLAUF", "BOSS_SNIPER_LASER_ZIELEN", "BOSS_SNIPER_LASER_SEK", "BOSS_SNIPER_LASER_JE_SEK", "BOSS_SNIPER_LASER_ZERFALL", "BOSS_SNIPER_MARKE_ANSAGE", "BOSS_SNIPER_STELLUNG_FALL", "BOSS_SNIPER_STELLUNG_TAKT", "BOSS_SNIPER_STELLUNG_VERSATZ", "BOSS_SNIPER_STELLUNG_ANSAGE", "BOSS_SNIPER_STELLUNG_ANTEIL", "BOSS_SNIPER_STELLUNG_LEBEN", "BOSS_SNIPER_STELLUNG_SCHILD_SEK", "BOSS_SNIPER_STELLUNG_WECHSEL", "BOSS_SNIPER_STELLUNG_AUFBAU", "BOSS_SNIPER_STELLUNG_SCHILDE", "BOSS_SNIPER_STELLUNG_SCHNELL", "BOSS_SNIPER_STELLUNG_VORHALT", "BOSS_SNIPER_STELLUNG_TEMPO", "BOSS_SNIPER_STELLUNG_ZUGLEICH", "SNIPER_PIRSCH_ABTAUCHEN", "SNIPER_PIRSCH_UMSETZEN_MIN", "SNIPER_PIRSCH_UMSETZEN_MAX", "SNIPER_PIRSCH_ABSTAND", "SNIPER_PIRSCH_ANSAGE_MAL", "SNIPER_PIRSCH_BLITZ_MIN", "SNIPER_PIRSCH_RUECKEN_PLUS", "SNIPER_PIRSCH_WELLEN", "SNIPER_PIRSCH_SICHT", "BOSS_GUNNER_ABSTAND_MAL", "BOSS_GUNNER_FENSTER", "BOSS_GUNNER_BEWEGUNG", "BOSS_GUNNER_SPRUNG_ANTEIL", "BOSS_GUNNER_AKTION_TAKT", "BOSS_GUNNER_SPRINT_ANSAGE", "BOSS_GUNNER_SPRINT_SEK", "BOSS_GUNNER_SPRINT_TEMPO", "BOSS_GUNNER_SPRINT_SCHUESSE", "BOSS_GUNNER_SPRINT_ANTEIL", "BOSS_GUNNER_KRONE_AB", "BOSS_GUNNER_KRONE_PLUS", "BOSS_GUNNER_KRONE_MAX", "BOSS_GUNNER_KRONE_ANGRIFFE", "BOSS_GUNNER_KRONE_SICHT", "BOSS_GUNNER_SAEULE_AB", "BOSS_GUNNER_SAEULE_CHANCE", "BOSS_GUNNER_STURM_TEMPO", "BOSS_GUNNER_STURM_ANSAGE", "BOSS_GUNNER_STURM_FERN", "BOSS_GUNNER_RING_ERSTER", "BOSS_GUNNER_RING_ANSAGE", "BOSS_GUNNER_RING_ZAHL", "BOSS_GUNNER_RING_TAKT", "BOSS_GUNNER_RING_SCHUESSE", "BOSS_GUNNER_RING_WEITE", "BOSS_GUNNER_RING_ANTEIL", "BOSS_GUNNER_ANKER_ANSAGE", "BOSS_GUNNER_ANKER_TEMPO", "BOSS_GUNNER_ANKER_WEITE", "BOSS_GUNNER_ANKER_MIN", "BOSS_GUNNER_ANKER_ANLAUF", "BOSS_GUNNER_ANKER_STRAFF", "BOSS_GUNNER_ANKER_ZUGTEMPO", "BOSS_GUNNER_P2_ANKER_WEITE", "BOSS_GUNNER_ANKER_NAH", "BOSS_GUNNER_ANKER_STARR", "BOSS_GUNNER_MINIGUN_WEITE", "BOSS_GUNNER_MINIGUN_ANLAUF", "BOSS_GUNNER_MINIGUN_SEK", "BOSS_GUNNER_MINIGUN_TEMPO", "BOSS_GUNNER_MINIGUN_TAKT", "BOSS_GUNNER_MINIGUN_DREH", "BOSS_GUNNER_MINIGUN_STREU", "BOSS_GUNNER_MINIGUN_FLUG", "BOSS_GUNNER_MINIGUN_ANTEIL", "BOSS_GUNNER_SCHWENK_ZAHL", "BOSS_GUNNER_SCHWENK_BOGEN", "BOSS_GUNNER_SCHWENK_SEK", "BOSS_GUNNER_SCHWENK_ANSAGE", "BOSS_GUNNER_SCHWENK_ANTEIL", "BOSS_GUNNER_MINIGUN_RUECK", "BOSS_GUNNER_SALVE4_ANSAGE", "BOSS_GUNNER_SALVE4_ZAHL", "BOSS_GUNNER_SALVE4_TAKT", "BOSS_GUNNER_SALVE4_FLUG", "BOSS_GUNNER_SALVE4_ANTEIL", "BOSS_GUNNER_SALVE4_MAX", "BOSS_GUNNER_SALVE4_VORHALT_MAX", "BOSS_GUNNER_SALVE4_SEIT", "BOSS_GUNNER_SALVE4_SEIT_SEK", "BOSS_GUNNER_SALVE4_NACHLADEN", "BOSS_GUNNER_KEGEL_ANSAGE", "BOSS_GUNNER_KEGEL_WELLEN", "BOSS_GUNNER_KEGEL_TAKT", "BOSS_GUNNER_KEGEL_GRAD", "BOSS_GUNNER_KEGEL_ZAHL", "BOSS_GUNNER_KEGEL_TEMPO", "BOSS_GUNNER_KEGEL_RUECK", "BOSS_GUNNER_KEGEL_ANTEIL", "BOSS_GUNNER_LAUF_TAKT", "BOSS_GUNNER_LAUF_ANSAGE", "BOSS_GUNNER_LAUF_GRAD", "BOSS_GUNNER_LAUF_ZAHL", "BOSS_GUNNER_LAUF_VORHALT", "BOSS_GUNNER_LAUF_ANTEIL", "BOSS_GUNNER_LADUNG_WEIT", "BOSS_GUNNER_LADUNG_FLUG", "BOSS_GUNNER_LADUNG_ZUENDER", "BOSS_GUNNER_LADUNG_NACH", "BOSS_GUNNER_LADUNG_RADIUS", "BOSS_GUNNER_LADUNG_ANTEIL", "BOSS_GUNNER_SALVE5_ANSAGE", "BOSS_GUNNER_SALVE5_TAKT", "BOSS_GUNNER_SALVE5_ANTEIL", "BOSS_GUNNER_BUNKER_ABSTAND", "BOSS_GUNNER_BUNKER_LUECKE", "BOSS_GUNNER_BUNKER_TRITT", "BOSS_GUNNER_BUNKER_SALVEN", "BOSS_GUNNER_BUNKER_PAUSE", "BOSS_GUNNER_BUNKER_NAH", "BOSS_PLASMA_LEBEN_MAL", "BOSS_PLASMA_TEMPO_MAL", "BOSS_PLASMA_SCHILD_ANTEIL", "BOSS_PLASMA_SCHILD_WINKEL", "BOSS_PLASMA_SCHILD_SPLITTER_SEK", "BOSS_PLASMA_SPRUNG_ANTEIL", "BOSS_PLASMA_MOERSER_ANSAGE", "BOSS_PLASMA_KRONE_SEK", "BOSS_PLASMA_WALL_ANSAGE", "BOSS_PLASMA_WALL_FLUG", "BOSS_PLASMA_WALL_RADIUS", "BOSS_PLASMA_WALL_ANTEIL", "BOSS_PLASMA_STOSS", "BOSS_PLASMA_STOSS_SEK", "BOSS_PLASMA_MOERSER_SPALT", "BOSS_PLASMA_MOERSER_RADIUS", "BOSS_PLASMA_MOERSER_STREU", "BOSS_PLASMA_MOERSER_FLUG", "BOSS_PLASMA_MOERSER_ANTEIL", "BOSS_PLASMA_KLON_PRALL", "BOSS_PLASMA_GLUT_SEK", "BOSS_PLASMA_GLUT_JE_SEK", "BOSS_PLASMA_FENSTER", "BOSS_PLASMA_FENSTER_MOERSER", "BOSS_PLASMA_GEL_RADIUS", "BOSS_PLASMA_GEL_SEK", "BOSS_PLASMA_GEL_MAX", "BOSS_PLASMA_GEL_SCHWACH", "BOSS_PLASMA_GEL_TEMPO", "BOSS_PLASMA_GEL_SPRUENGE", "BOSS_PLASMA_GEL_FENSTER", "BOSS_PLASMA_PRALL_ANSAGE", "BOSS_PLASMA_PRALL_ZAHL", "BOSS_PLASMA_PRALL_TAKT", "BOSS_PLASMA_PRALL_SEK", "BOSS_PLASMA_PRALL_MAL", "BOSS_PLASMA_PRALL_ANTEIL", "BOSS_PLASMA_BRAND_ANSAGE", "BOSS_PLASMA_BRAND_FAECHER", "BOSS_PLASMA_BRAND_ANTEIL", "BOSS_PLASMA_BRAND_RADIUS", "BOSS_PLASMA_BRAND_SEK", "BOSS_PLASMA_BRAND_JE_SEK", "BOSS_PLASMA_BRAND_MAX", "BOSS_PLASMA_STOSS_HOCH", "BOSS_SONDE_FENSTER", "BOSS_SONDE_BEWEGUNG", "BOSS_SONDE_TEMPO_MAL", "BOSS_SONDE_LUFT_SEK", "BOSS_SONDE_BODEN_SEK", "BOSS_SONDE_SCHWEBE", "BOSS_SONDE_GRUND_TEMPO", "BOSS_SONDE_WALL_ABSTAND", "BOSS_SONDE_TREFFER_R", "BOSS_SONDE_TREFFER_MITTE", "BOSS_SONDE_KRONE_SEK", "BOSS_SONDE_STOSS", "BOSS_SONDE_STOSS_SEK", "BOSS_SONDE_SCHROT_NAH", "BOSS_SONDE_SCHROT_PUMPE", "BOSS_SONDE_SCHROT_ANTEIL", "BOSS_SONDE_SCHROT_ZURUECK", "BOSS_SONDE_SCHROT_PAUSE", "BOSS_SONDE_HEIL_SEK", "BOSS_SONDE_HEIL_ANTEIL", "BOSS_SONDE_HEIL_BRUCH", "BOSS_SONDE_SCHEUCH_SEK", "BOSS_SONDE_SCHEUCH_TAKT", "BOSS_SONDE_SCHEUCH_MARKE", "BOSS_SONDE_SCHEUCH_RADIUS", "BOSS_SONDE_SCHEUCH_ANTEIL", "BOSS_SONDE_RUF_ANSAGE", "BOSS_SONDE_RUF_NACH", "BOSS_SONDE_RUF_ZAHL", "BOSS_SONDE_VORHUT_LEBEN", "BOSS_SONDE_VORHUT_SOLL", "BOSS_SONDE_VORHUT_TEMPO", "BOSS_SONDE_VORHUT_ANSAGE", "BOSS_SONDE_VORHUT_TAKT", "BOSS_SONDE_VORHUT_ANTEIL", "BOSS_SONDE_SPERR_LEBEN", "BOSS_SONDE_SPERR_SOLL", "BOSS_SONDE_SPERR_TEMPO", "BOSS_SONDE_SPERR_ANSAGE", "BOSS_SONDE_SPERR_TAKT", "BOSS_SONDE_SPERR_ANTEIL", "BOSS_SONDE_WACHE_LEBEN", "BOSS_SONDE_WACHE_SOLL", "BOSS_SONDE_WACHE_TEMPO", "BOSS_SONDE_WACHE_ANSAGE", "BOSS_SONDE_WACHE_TAKT", "BOSS_SONDE_WACHE_ANTEIL", "BOSS_SONDE_ELITE_ERST", "BOSS_SONDE_ELITE_ZUGLEICH", "BOSS_SONDE_ELITE_KEGEL_GRAD", "BOSS_SONDE_ELITE_KEGEL_ZAHL", "BOSS_SONDE_ELITE_KEGEL_WELLEN", "BOSS_SONDE_ELITE_KEGEL_NACH", "BOSS_SONDE_ELITE_KEGEL_TEMPO", "BOSS_SONDE_ELITE_GRANATE_FLUG", "BOSS_SONDE_ELITE_GRANATE_RADIUS", "BOSS_SONDE_ELITE_BRAND_SEK", "BOSS_SONDE_ELITE_BRAND_JE_SEK", "BOSS_SONDE_WIPPEN", "BOSS_SONDE_WIPPEN_SEK", "BOSS_SONDE_NEIGUNG", "BOSS_SONDE_SCHUB_ANSAGE", "BOSS_SONDE_SCHUB_ANSAGE_2", "BOSS_SONDE_SCHUB_HOEHE", "BOSS_SONDE_SCHUB_FLUG", "BOSS_SONDE_SCHUB_RADIUS", "BOSS_SONDE_SCHUB_ANTEIL", "BOSS_SONDE_SCHUB_VORHALT", "BOSS_SONDE_SCHUB_BODEN", "BOSS_SONDE_MG_ANSAGE", "BOSS_SONDE_MG_ANSAGE_2", "BOSS_SONDE_MG_VOR", "BOSS_SONDE_MG_HINTER", "BOSS_SONDE_MG_BREITE", "BOSS_SONDE_MG_TEMPO", "BOSS_SONDE_MG_ANTEIL", "BOSS_SONDE_STURZ_STEIGEN", "BOSS_SONDE_STURZ_HOEHE", "BOSS_SONDE_STURZ_ZAHL", "BOSS_SONDE_STURZ_ZAHL_WUT", "BOSS_SONDE_STURZ_TAKT", "BOSS_SONDE_STURZ_FLUG", "BOSS_SONDE_STURZ_RADIUS", "BOSS_SONDE_STURZ_ANTEIL", "BOSS_SONDE_STURZ_RUECK", "BOSS_SONDE_FLUG_ANSAGE", "BOSS_SONDE_FLUG_ANSAGE_2", "BOSS_SONDE_FLUG_TEMPO", "BOSS_SONDE_FLUG_HOEHE", "BOSS_SONDE_FLUG_BREITE", "BOSS_SONDE_FLUG_ABSTAND", "BOSS_SONDE_FLUG_FALL", "BOSS_SONDE_FLUG_ANTEIL", "BOSS_PLASMA_DOPPEL_FENSTER", "BOSS_PLASMA_SCHILD_AUFBAU", "BOSS_PLASMA_SPUR_ZAHL", "BOSS_PLASMA_SPUR_FAECHER", "BOSS_PLASMA_SPUR_WEIT", "BOSS_PLASMA_SPUR_FLUG", "BOSS_PLASMA_VORN_FAECHER", "BOSS_PLASMA_VORN_WEIT", "BOSS_PLASMA_SPUR_FREI", "BOSS_PLASMA_GEL_SCHON", "BOSS_PLASMA_GEL_ZUEND", "BOSS_PLASMA_KRONE_MOERSER_PLUS", "BOSS_PLASMA_KRONENGLUT_ANSAGE", "BOSS_PLASMA_KRONENGLUT_RADIUS", "BOSS_PLASMA_KRONENGLUT_TAKT", "BOSS_PLASMA_KRONENBRAND_SEK", "BOSS_PLASMA_KRONENBRAND_JE_SEK", "BOSS_GUNNER_BUNKER_SALVEN_P1", "BOSS_GUNNER_BUNKER_TEMPO", "BOSS_GUNNER_BUNKER_WUNSCH", "BOSS_GUNNER_BUNKER_WEG", "BOSS_GUNNER_BUNKER_MAX", "BOSS_GUNNER_BUNKER_PAARE", "BOSS_GUNNER_DOPPEL_FENSTER"]   # sprache: fest
 static var _boss_standard := {}
 
 

@@ -42,8 +42,9 @@ var aufbereitet: Dictionary = {}  # Wiederaufbereiter: Truppe (Instanz-ID) -> Ka
 var verwandlung: Array = []       # Freischalt-Moment: {"z", "t"} (echte Sekunden)
 var zaehler: Dictionary = {}      # Ereignisse für Tests und Bericht (krater, krater_abgelehnt, eis, orbital, kryo, …)
 var spitze_ms := 0.0              # längste Neuberechnung nach einem Hindernis (Wegsuche + alle Gegner neu planen)
+const ZAUN_PAKET := 0.25
 var _zaun_in := 0.0
-var _zaun_takt := 0.0
+var _zaun_zeit := {}   # Laserzaun-Turm -> {Gegner-ID: Sekunden im Strahl, noch nicht abgerechnet}
 var _kommando_in := 0.0
 var _zeit := 0.0
 var _zl_vorher := -1.0
@@ -400,19 +401,14 @@ func tick(delta: float) -> void:
 	if _zaun_in <= 0.0:
 		_zaun_in = 0.5
 		_zaeune_berechnen()
-	_zaun_takt -= delta
-	var zaun_jetzt := _zaun_takt <= 0.0
-	if zaun_jetzt:
-		_zaun_takt = 0.25
 	for z: Vector2i in karte.turm_stufe4:
-		if not karte.turm_aktiv(z):
-			continue
+		if not karte.turm_aktiv(z) or spiel.elitewellen.turm_still(z):
+			continue   # lahmgelegt oder EMP
 		match wahl(z):
 			"orbital":
 				_orbital(z, delta)
 			"laserzaun":
-				if zaun_jetzt:
-					_zaun_schaden(z, 0.25)
+				_zaun_schaden(z, delta * float(spiel.turm_takt(z)))
 			"wiederaufbereiter":
 				_instand_sofort(z)
 
@@ -481,6 +477,9 @@ func _schlaege_weiter(delta: float) -> void:
 
 ## Laserzaun: je Turm der längste Strahl zu einem Erdwall in einer der vier Richtungen, der den Gegnerweg kreuzt.
 func _zaeune_berechnen() -> void:
+	if not karte.turm_stufe4.values().has("laserzaun"):
+		zaeune = {}
+		return
 	var weg := {}
 	for z: Vector2i in karte.pfad:
 		weg[z] = true
@@ -516,18 +515,30 @@ func _zaeune_berechnen() -> void:
 	zaeune = neu
 
 
+## Schaden nach der Zeit, die ein Gegner wirklich im Strahl steht. Abgerechnet wird in Paketen von ZAUN_PAKET Sekunden,
+## der Rest, sobald er den Strahl verlässt.
 func _zaun_schaden(z: Vector2i, sek: float) -> void:
 	if not zaeune.has(z):
+		_zaun_zeit.erase(z)
 		return
+	var offen: Dictionary = _zaun_zeit.get_or_add(z, {})
 	var a: Vector2 = zaeune[z][0]
 	var b: Vector2 = zaeune[z][1]
 	var breite := _w(z, "zaun_breite") * Werte.ZELLE
-	var schaden := _w(z, "zaun_dps") * sek
+	var dps := _w(z, "zaun_dps") * (karte._kommando_mal() if karte.kommando_bonus.has(z) else 1.0)
 	_quelle(z)
 	for g in spiel.gegner.duplicate():
-		if _gueltig(g) and not g._auf_wall and Geometry2D.get_closest_point_to_segment(g.position, a, b).distance_to(g.position) <= breite:
-			g.nimm_schaden(schaden, true)
+		if not _gueltig(g):
+			continue
+		var id: int = g.get_instance_id()
+		var drin: bool = not g._auf_wall and Geometry2D.get_closest_point_to_segment(g.position, a, b).distance_to(g.position) <= breite
+		var zeit := float(offen.get(id, 0.0)) + (sek if drin else 0.0)
+		if zeit > 0.0 and (not drin or zeit >= ZAUN_PAKET):
+			offen.erase(id)
+			g.nimm_schaden(dps * zeit, true)
 			_zaehle("zaun_treffer")
+		elif zeit > 0.0:
+			offen[id] = zeit
 
 
 ## Wiederaufbereiter: lahmgelegte Türme im Umkreis laufen sofort wieder.
@@ -597,6 +608,7 @@ func runde_ende() -> void:
 	abkling.clear()
 	orbital_takt.clear()
 	kryo_sperre.clear()
+	_zaun_zeit.clear()
 	aufbereitet.clear()
 	karte.turm_schild.clear()
 	if not karte.hindernis.is_empty():
@@ -613,6 +625,10 @@ func runde_ende() -> void:
 func freischalten(z: Vector2i) -> void:
 	var e := eintrag(z)
 	verwandlung.append({"z": z, "t": 0.0})
+	if wahl(z) == "laserzaun":
+		_zaeune_berechnen()
+		if not zaeune.has(z):
+			spiel.melde(tr("Laserzaun: Ihm fehlt ein Erdwall in gerader Linie auf der anderen Seite des Gegnerwegs."), 6.0)
 	Ton.am_ort(spiel, "ringwechsel", karte.mitte(z), "modus_frei")
 	if spiel._einblendung != null:
 		spiel._einblendung.banner(tr(str(e.get("name", ""))).to_upper(), tr("Stufe 4 – %s") % tr(str(Werte.TURMARTEN[karte.turm_art[z]]["name"])), _farbe(z))
@@ -644,6 +660,7 @@ func _process(delta: float) -> void:
 	if _kommando_in <= 0.0:
 		_kommando_in = 0.2
 		_kommando_pflegen()
+		_zaeune_berechnen()   # auch in der Bauphase: man sieht sofort, ob er spannt
 	# Obere Ebene nur neu zeichnen, solange Verwandlung, Granate oder Orbitalschlag läuft (und einmal danach zum Leeren)
 	var aktiv := not verwandlung.is_empty() or not granaten.is_empty() or not schlaege.is_empty()
 	if aktiv or _oben_aktiv:

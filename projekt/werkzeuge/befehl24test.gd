@@ -278,8 +278,8 @@ func _zerstoeren() -> void:
 ## typische Folge von Einnahmen – beides −20 % ± 2.
 func _f4_balance() -> void:
 	var s := Order24.STANDARD
-	pruefe(int(s["welle_takt"]) == 45 and int(s["welle_takt_min"]) == 19 and int(s["fabrik_leben"]) == 1380 and int(s["pilot_verzug"]) == 25 and int(s["pilot_neu"]) == 30 and int(s["pilot_reparatur"]) == 5 and is_equal_approx(float(s["gold_faktor"]), 0.8),
-		"F4: Wellentakt 45/19 s, Fabrik 1380 Leben, Pilot 25/30/5 s, Gold × 0,8")
+	pruefe(int(s["welle_takt"]) == 45 and int(s["welle_takt_min"]) == 19 and int(s["fabrik_leben"]) == 1930 and int(s["pilot_verzug"]) == 6 and int(s["pilot_neu"]) == 30 and int(s["pilot_reparatur"]) == 5 and is_equal_approx(float(s["gold_faktor"]), 0.8),
+		"F4: Wellentakt 45/19 s, Fabrik 1930 Leben, Pilot 6/30/5 s, Gold × 0,8")
 	var lauf := float(o.sabotage["geld"]) / maxf(1.0, float(o.gold_roh))
 	pruefe(o.gold_roh > 0 and absf(lauf - 0.8) <= 0.02, "F4: Gold dieses Laufs %d statt %d (%.1f %%)" % [int(o.sabotage["geld"]), o.gold_roh, (lauf - 1.0) * 100.0])
 	var roh_vorher := o.gold_roh

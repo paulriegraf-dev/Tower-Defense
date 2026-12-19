@@ -38,6 +38,7 @@ var krone_zeit := 0.0              # … und die Zeit oben (s)
 var _oben := false
 var _oben_t := 0.0
 var _ohne_sicht_t := 0.0
+var minigun := NemesisGunnerMinigun.new(self)   # tiefe Schwenks, Nachführen, Rückzug
 var muster := NemesisGunnerMuster.new(self)   # Kegelsalve, Lauffeuer, Streuladungen
 var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
 const BLATT := "res://assets/neu/truppen/gun_boss.png"
@@ -128,7 +129,7 @@ func abfolge(phase2: bool) -> Array:
 	var b := Werte.BOSS_GUNNER_BEWEGUNG
 	var d := {"druck": true}
 	var dd := {"druck": true, "doppel": true}
-	var anker := {"dann": "minigun", "dann_sek": Werte.BOSS_GUNNER_DANN_MINIGUN_SEK, "dann_fuer": "anker"}
+	var anker := {"dann": "minigun", "dann_fuer": "anker"}
 	if not bunker_kiting:
 		return [s("sturmring", f, b, d), s("salve4", f, b, d), s("anker", f, b, anker), s("salve4", f, b), s("salve4", f, b), s("sturmring", f, b)]
 	if not phase2:
@@ -143,7 +144,7 @@ func eroeffnung(phase2: bool) -> Array:
 	if not phase2 or bunker_kiting:   # Boss-Präsenz 9: mit Bunker beginnt Phase 2 gleich mit der Abfolge
 		return []
 	var e := s("anker", Werte.BOSS_GUNNER_FENSTER * Werte.BOSS_ABFOLGE_P2_FENSTER, Werte.BOSS_GUNNER_BEWEGUNG,
-		{"krone": true, "dann": "minigun", "dann_sek": Werte.BOSS_GUNNER_DANN_MINIGUN_SEK, "dann_fuer": "anker"})
+		{"krone": true, "dann": "minigun", "dann_fuer": "anker"})
 	return [e]
 
 
@@ -224,9 +225,7 @@ func beginne(art: String) -> bool:
 				_herab_springen(a)   # I-5: der Sturm beginnt mit dem Absprung von der Krone
 			return true   # (H3: der Klang kam im Vorlauf)
 		"minigun":
-			a["teil"] = "typ"
-			a["phase"] = "an"
-			e._sprite.angriff(Werte.BOSS_GUNNER_MINIGUN_ANLAUF + Werte.BOSS_GUNNER_MINIGUN_SEK)
+			minigun.beginnt()
 			return true   # (H3: der Klang kam im Vorlauf)
 		"sprint":   # G2-4: Anlauf-Ducken, der Weg quer zu Brakk liegt rot am Boden
 			a["um"] = Werte.BOSS_GUNNER_SPRINT_ANSAGE
@@ -608,76 +607,13 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			bg._balken(bg._zu3d(h._muendung((p - e.position).normalized()), h._hoehe_er() + 0.4), bg._zu3d(p, h.ziel_h()), SEIL.lightened(0.2), 0.12, _bg(dt * 1.5))
 			if f >= 1.0:
 				h.fenster(fenster_mal("anker"))
-		"an":   # Boss-Präsenz 5: Anlauf – der Lauf dreht, Funken an der Mündung, Kegel am Boden in Schussrichtung (blau)
-			e._sprite.bewegt(false)
-			var r0 := (k.position - e.position).normalized()
-			a["strom"] = r0
-			_minigun_kegel(r0, Werte.BOSS_TELEGRAPH_BLAU, dt)
-			if int(t * 14.0) != int((t - dt) * 14.0):
-				bg.aufblitzen(h._muendung(r0), Color("ffd27a"), h._hoehe_er(), lerpf(0.35, 0.7, t / Werte.BOSS_GUNNER_MINIGUN_ANLAUF))
-			if t >= Werte.BOSS_GUNNER_MINIGUN_ANLAUF:
-				h.ansage_treffer()   # H3
-				bild.abfeuern("minigun")
-				a["phase"] = "feuer"
-				a["t"] = 0.0
-				a["takt"] = 0.0
-				a["angesagt"] = Werte.BOSS_GUNNER_MINIGUN_ANLAUF
-		"feuer":   # Boss-Präsenz 5 (7.12., Paul): echter Geschossstrom statt tickendem Schaden
-			if e.zustand != Einheit.Zustand.AUF_POSTEN:   # I-5: auf der Krone steht er
-				h._laufe(dt, k, 2.0, h.tempo() * Werte.BOSS_GUNNER_MINIGUN_TEMPO)
-			var zu := (k.position - e.position).normalized()
-			var strom: Vector2 = a.get("strom", zu)
-			var dreh := deg_to_rad(Werte.BOSS_GUNNER_MINIGUN_DREH) * dt   # er schwenkt höchstens so schnell nach: quer laufen schlägt ihn
-			strom = strom.rotated(clampf(strom.angle_to(zu), -dreh, dreh))
-			a["strom"] = strom
-			bild.blick = strom   # Boss-Präsenz 2: Front-Blatt folgt dem Strom
-			_minigun_kegel(strom, Werte.BOSS_TELEGRAPH_ROT, dt)
-			a["takt"] = float(a.get("takt", 0.0)) + dt
-			while float(a["takt"]) >= Werte.BOSS_GUNNER_MINIGUN_TAKT:
-				a["takt"] = float(a["takt"]) - Werte.BOSS_GUNNER_MINIGUN_TAKT
-				_minigun_schuss(strom, k)
-			if int(t * 10.0) != int((t - dt) * 10.0):
-				Ton.am_ort(spiel, "minigun", e.position, "tc-pistol")
-			var feuer_sek := (float(a["sek"]) - Werte.BOSS_GUNNER_MINIGUN_ANLAUF) if a.has("sek") else Werte.BOSS_GUNNER_MINIGUN_SEK   # I-1: gekoppelt inklusive Anlauf
-			if t >= feuer_sek:   # G2-2: gekoppelt nach dem Anker kürzer
-				_protokoll("minigun_ende", {"schaden": minigun_schaden})
-				h.fenster()
-
-
-## Boss-Präsenz 5: ein Geschoss des Stroms – Richtung `strom` mit kleiner Streuung, fliegt sichtbar (Leuchtspur-Kopf) bis
-## zur Reichweite der Minigun oder zur nächsten Wand; jedes dritte wirft eine Hülse aus.
-func _minigun_schuss(strom: Vector2, k: Kommandant) -> void:
-	var e := h.einheit
-	var r := strom.rotated(deg_to_rad(randf_range(-0.5, 0.5) * Werte.BOSS_GUNNER_MINIGUN_STREU))
-	var m := h._muendung(r)
-	var vor := bg.geschosse.size()
-	var d := maxf(1.0, m.distance_to(k.position))
-	bg.schiesse(geschoss_art(), m, h._hoehe_er(), h.schaden() * Werte.BOSS_GUNNER_MINIGUN_ANTEIL, "herausforderer", h.quelle(), 1.0, m + r * d)
-	if bg.geschosse.size() == vor:
-		return
-	var g: Dictionary = bg.geschosse.back()
-	var lang := minf(bg._bahn_ende(m, r, d), Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE)   # bis zur Reichweite oder Mauer …
-	var wand := bg._lichtwand(m, m + r * lang)
-	if wand != Vector2.INF:
-		lang = minf(lang, maxf(1.0, m.distance_to(wand)))   # … oder bis zur Lichtwand
-	g["lang"] = lang
-	g["tempo"] = 8.0 / maxf(0.05, Werte.BOSS_GUNNER_MINIGUN_FLUG) * Werte.ZELLE / Werte.SPIELTEMPO   # brakk_geschosse rechnet in seinen Sekunden
-	g["zaehl"] = "minigun"
-	g["bei_treffer"] = _minigun_traf
-	h._an_der_wand_enden(g)
-	minigun_schuesse += 1
-	if minigun_schuesse % 3 == 0:
-		bg.bild.huelse(bg._zu3d(e.position, h._hoehe_er() - 0.1), Vector3(-r.y, 0.0, r.x) * (1.0 if randf() < 0.5 else -1.0))
+		"an", "schwenk", "feuer":
+			minigun.weiter(dt, k, t)
 
 
 func _minigun_traf(menge: float) -> void:
 	minigun_schaden += menge / maxf(0.001, h.schaden())   # in Anteilen eines Treffers (Prüfung)
 	minigun_treffer += 1
-
-
-## Boss-Präsenz 5: Kegel am Boden in Schussrichtung (Anlauf blau, Feuer rot), Breite der Streuung, bis zur Reichweite.
-func _minigun_kegel(r: Vector2, farbe: Color, dt: float) -> void:
-	bg.kegel_bild(h.einheit.position, r, maxf(3.0, Werte.BOSS_GUNNER_MINIGUN_STREU), Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE, farbe, _bg(dt * 1.5))
 
 
 ## I-2: Der Schlag des Sturmrings (wie der Sturm: rückwärts tumbeln oder springen).
@@ -764,11 +700,13 @@ func bereit(art: String, _abstand: float, _wartet: float) -> bool:
 func _dauer(art: String) -> float:
 	match art:
 		"anker":
-			return Werte.BOSS_GUNNER_ANKER_ANSAGE + anker_weite() / Werte.BOSS_GUNNER_ANKER_TEMPO + Werte.BOSS_GUNNER_ANKER_STRAFF + 0.8 + Werte.BOSS_GUNNER_DANN_MINIGUN_SEK
+			return Werte.BOSS_GUNNER_ANKER_ANSAGE + anker_weite() / Werte.BOSS_GUNNER_ANKER_TEMPO + Werte.BOSS_GUNNER_ANKER_STRAFF + 0.8 + minigun.dauer()
 		"salve4":
 			return Werte.BOSS_GUNNER_SALVE4_ANSAGE + Werte.BOSS_GUNNER_SALVE4_TAKT * Werte.BOSS_GUNNER_SALVE4_ZAHL
+		"kegel":
+			return muster.kegel_sek() + Werte.BOSS_GUNNER_FENSTER
 		"minigun":
-			return Werte.BOSS_GUNNER_MINIGUN_ANLAUF + Werte.BOSS_GUNNER_MINIGUN_SEK
+			return minigun.dauer()
 	return 1.5
 
 
@@ -801,10 +739,10 @@ func _minigun_ring(k: Kommandant, dt: float) -> void:
 	var teil := str(a.get("teil", ""))
 	var phase := str(a.get("phase", ""))
 	var laeuft := art == "minigun" and teil != "fenster"
-	var vorher := (art == "anker" and str(h.schritt_jetzt.get("dann", "")) == "minigun") or h.naechste_arten().has("minigun") or h.naechste_arten().has("anker")
+	var vorher := (art == "anker" and str(h.schritt_jetzt.get("dann", "")) == "minigun")   # erst, wenn er loslegt – sonst stünde der Ring die halbe Zeit ohne Angriff da
 	var drin := h.einheit.position.distance_to(k.position) <= Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE
-	reichweite_ring(h.zustand == "duell" and (laeuft or vorher), Werte.BOSS_GUNNER_MINIGUN_WEITE, laeuft and (phase == "an" or drin), laeuft and phase == "feuer" and drin)
-	if laeuft and phase == "feuer" and drin:
+	reichweite_ring(h.zustand == "duell" and (laeuft or vorher), Werte.BOSS_GUNNER_MINIGUN_WEITE, laeuft and drin, false)
+	if laeuft and phase in ["schwenk", "feuer"] and drin:
 		minigun_drin_zeit += dt   # I-8: Zählung
 
 
@@ -825,6 +763,7 @@ func _nachladen_zeigen() -> void:
 func immer(_dt: float, _k: Kommandant) -> void:
 	bild.weiter(_dt)   # H3
 	muster.weiter(_dt, _k)
+	minigun.rueckzug(_dt, _k)
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()
 	_nachladen_zeigen()

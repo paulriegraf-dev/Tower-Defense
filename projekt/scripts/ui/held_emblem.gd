@@ -19,6 +19,9 @@ var _auf_seit := -100.0         # letzter Aufstieg: Stufenzahl leuchtet kurz
 var _gehalten := ""
 var _unter := ""                # Feld unter der Maus ("p" = Porträt, "karten" = Schild der offenen Karten)
 var _von: HeldStufen = null
+const BEREIT_SEK := 1.2         # so lange blitzt eine Fähigkeit auf, die gerade wieder bereit ist
+var _bereit := {}               # Platz -> war im letzten Bild bereit
+var _bereit_seit := {"q": -100.0, "e": -100.0, "r": -100.0}
 
 
 func _ready() -> void:
@@ -58,6 +61,9 @@ func _gui_input(e: InputEvent) -> void:
 		_loslassen()
 		return
 	var p := _bei(e.position)
+	if p == "p" and st.gewaehlt() and e.device == InputEvent.DEVICE_ID_EMULATION:
+		st.waehle_ab()   # Finger: noch ein Tipp aufs Bild wählt ihn ab (dort gibt es keinen Rechtsklick)
+		return
 	if p in ["p", "aura", "karten"]:
 		if not st.gewaehlt():
 			st.waehle()
@@ -85,6 +91,7 @@ func aktualisiere(breite: float, hoehe: float, ueber_start: float) -> void:
 		return
 	if _von != k.stufen:
 		_von = k.stufen
+		_bereit.clear()
 		k.stufen.aufgestiegen.connect(func(_s: int) -> void: _auf_seit = hud._jetzt())
 	position = Vector2(3.0, hoehe - GROESSE.y - 4.0)
 	if k.stufen.held == "paul":   # links unten stehen seine Auftragsanzeigen; die offene Sandbox-Leiste deckt rechts alles ab
@@ -104,9 +111,20 @@ func aktualisiere(breite: float, hoehe: float, ueber_start: float) -> void:
 	for p: String in ["q", "e", "r"]:
 		stand.append(roundi(k.kit.ladung(p) * 40.0))
 		stand.append(k.kit.gesperrt(p))
+		_merke_bereit(k, p)
+		stand.append(roundi(hud._jetzt() * 20.0) if hud._jetzt() - float(_bereit_seit[p]) < BEREIT_SEK else 0)
 	if stand != _stand:
 		_stand = stand
 		queue_redraw()
+
+
+## Pause abgelaufen: das Feld blitzt auf, dazu in der Welle ein leiser Ton.
+func _merke_bereit(k: Kommandant, p: String) -> void:
+	var jetzt := k.stufen.offen(p) and not k.gefallen and k.kit.ladung(p) >= 1.0
+	if jetzt and _bereit.get(p) == false and spiel.im_kampf():
+		_bereit_seit[p] = hud._jetzt()
+		Ton.spiele(spiel, "modus_frei", -8.0)
+	_bereit[p] = jetzt
 
 
 func _draw() -> void:
@@ -152,6 +170,9 @@ func _male_platz(k: Kommandant, id: String, p: String, r: Rect2, grau: bool) -> 
 	var m := r.get_center()
 	if aktiv or _unter == p:
 		draw_colored_polygon(Stil.sechseck(m, 26.0, 30.0), Color(Stil.GOLD if aktiv else HeldStil.akzent(id), 0.9 if aktiv else 0.55))
+	var blitz := clampf(1.0 - (hud._jetzt() - float(_bereit_seit.get(p, -100.0))) / BEREIT_SEK, 0.0, 1.0)
+	if p != "aura" and bereit and not aktiv and _unter != p:   # bereit: heller Rahmen, der beim Freiwerden kurz groß aufblitzt
+		draw_colored_polygon(Stil.sechseck(m, 25.0 + 5.0 * blitz, 29.0 + 5.0 * blitz), Color(Stil.GOLD.lerp(Color.WHITE, blitz), 0.75))
 	var taste := Vector2(r.position.x + 4.0, r.end.y - 6.0)
 	if not offen:
 		HeldStil.symbol(self, id, p, m, HeldStil.AUS, 1.0, 22.0)

@@ -147,7 +147,7 @@ func _sonde_q() -> void:
 	var kit: FigurSonde = k.kit
 	var Z := Werte.ZELLE
 	var t := k.taste_q(k.position + Vector2(Z, 0))
-	pruefe(is_equal_approx(kit.q_rest, 14.0) and kit.schrot_rest > 0.0, "Q: Schrotflinte an, Abklingzeit %.1f („%s“)" % [kit.q_rest, t])
+	pruefe(is_equal_approx(kit.q_rest, float(kit.d["q"]["abkling"])) and kit.schrot_rest > 0.0, "Q: Schrotflinte an, Abklingzeit %.1f („%s“)" % [kit.q_rest, t])
 	pruefe(k.taste_q(k.position).contains("wieder in"), "Q: zweimal gesperrt")
 	pruefe(_protokoll_hat("q"), "Q: steht im Partieprotokoll")
 	# Kegel: vorn (nah), hinten und seitlich (90°) – nur vorn wird getroffen
@@ -169,13 +169,13 @@ func _sonde_q() -> void:
 	for g in [vorn, hinten, seite, gross]:
 		if is_instance_valid(g):
 			s().gegner_entfernt(g)
-	# Ablauf: nach 6 s aus, nach 14 s wieder bereit
+	# Ablauf: nach 6 s aus, nach der Pause wieder bereit
 	for i in 13:
 		kit.weiter(0.5)
 	pruefe(kit.schrot_rest <= 0.0 and kit.q_rest > 0.0, "Q: nach 6 s aus, noch gesperrt")
-	for i in 16:
+	for i in 50:
 		kit.weiter(0.5)
-	pruefe(kit.q_rest <= 0.0, "Q: nach 14 s wieder bereit")
+	pruefe(kit.q_rest <= 0.0, "Q: nach %.0f s wieder bereit" % float(kit.d["q"]["abkling"]))
 	s().phase = 0
 
 
@@ -201,14 +201,14 @@ func _sonde_e() -> void:
 	weit.leben = weit.max_leben - 50.0
 	var t := k.taste_e(k.position)
 	pruefe(is_equal_approx(verletzt.leben, verletzt.max_leben - 15.0), "E: Verletzte +35 (%.0f/%.0f) – „%s“" % [verletzt.leben, verletzt.max_leben, t])
-	pruefe(is_equal_approx(heil.heil_schild, 30.0) and is_equal_approx(verletzt.heil_schild, 0.0), "E: Unverletzte bekommen Schild 30")
+	pruefe(is_equal_approx(heil.heil_schild, 45.0) and is_equal_approx(verletzt.heil_schild, 0.0), "E: Unverletzte bekommen Schild 45")
 	pruefe(is_equal_approx(weit.leben, weit.max_leben - 50.0), "E: außerhalb von 2,5 Feldern nichts")
-	pruefe(is_equal_approx(kit.e_rest, 12.0) and k.taste_e(k.position).contains("wieder in"), "E: Abklingzeit 12 s")
+	pruefe(is_equal_approx(kit.e_rest, float(kit.d["e"]["abkling"])) and k.taste_e(k.position).contains("wieder in"), "E: Abklingzeit %.0f s" % kit.e_rest)
 	pruefe(_protokoll_hat("e"), "E: steht im Partieprotokoll")
 	var lv := heil.leben
 	heil._schutz_rest = 0.0   # Spawnschutz aus
 	heil.nimm_schaden(20.0)
-	pruefe(is_equal_approx(heil.leben, lv) and is_equal_approx(heil.heil_schild, 10.0), "E: Schild fängt 20 Schaden ab")
+	pruefe(is_equal_approx(heil.leben, lv) and is_equal_approx(heil.heil_schild, 25.0), "E: Schild fängt 20 Schaden ab")
 	for i in 13:
 		kit.weiter(0.5)
 	pruefe(is_equal_approx(heil.heil_schild, 0.0) and kit.schilde.is_empty(), "E: Schild nach 6 s weg")
@@ -264,9 +264,10 @@ func _sonde_landen() -> void:
 	pruefe(not k.luft and k._sprite.hoehe == 0.0, "R: gelandet")
 	pruefe(karte.ist_begehbar(karte.zelle_bei(k.position)), "R: landet nicht auf dem Wall (Feld %s)" % str(karte.zelle_bei(k.position)))
 	karte.entferne(w)
-	# neue Runde: R wieder frei
+	# neue Runde: R wieder frei, Q und E behalten ihre Pause
+	kit.q_rest = 5.0
 	s()._naechste_bauphase()
-	pruefe(not kit.r_genutzt and kit.q_rest == 0.0 and kit.e_rest == 0.0, "neue Runde: Q/E/R wieder frei")
+	pruefe(not kit.r_genutzt and kit.q_rest == 5.0, "neue Runde: R wieder frei, die Pause von Q bleibt")
 	pruefe(k.kit != null and not k.luft, "neue Runde: am Boden")
 
 
@@ -303,7 +304,7 @@ func _irr() -> void:
 	pruefe(kit.ist_pliplop(ziel) and not kit.ist_pliplop(pz), "E: PliPlop steht auf %s" % str(ziel))
 	pruefe(karte.inhalt(pz) == Karte.FREI and karte.inhalt(ziel) == Karte.WALL and karte.feld.size() == walls_vorher, "E: der Erdwall zieht mit")
 	pruefe(int(karte.turm_stufe.get(ziel, 1)) == 2 and Werte.pp_pfad(str(karte.turm_faehigkeit.get(ziel, ""))) == "kampfgestell", "E: Stufe und Pfad ziehen mit (alter Pfad „flak“ = Kampfgestell)")
-	pruefe(is_equal_approx(kit.e_rest, 6.0) and not kit.wartet_auf_klick(), "E: Abklingzeit 6 s")
+	pruefe(kit.e_rest == 0.0 and not kit.wartet_auf_klick(), "E: in der Bauphase ohne Pause")
 	pruefe(_protokoll_hat("pp"), "E: Umzug steht im Partieprotokoll")
 	# Phantom-Zustand: derselbe Umzug in Phantom._wende_an
 	var zellen := {pz: {"typ": "wall", "ausbau": "turm", "art": "pliplop", "stufe": 2}}
@@ -314,7 +315,7 @@ func _irr() -> void:
 	k.position = karte.mitte(ziel) + Vector2(0, 80)
 	pruefe(k.taste_q(_frei_mitte()) != "" and kit.q_rest == 0.0, "Q: daneben geklickt kostet nichts")
 	k.taste_q(karte.mitte(ziel))
-	pruefe(is_equal_approx(kit.q_rest, 16.0) and not kit.steht_still() and kit.waffe_frei(), "Q: er steht nicht still")
+	pruefe(is_equal_approx(kit.q_rest, float(kit.d["q"]["abkling"])) and not kit.steht_still() and kit.waffe_frei(), "Q: er steht nicht still")
 	pruefe(is_equal_approx(kit.turm_takt(ziel), 2.0), "Q: der Turm feuert doppelt so schnell")
 	for i in 17:
 		kit.weiter(0.5)
