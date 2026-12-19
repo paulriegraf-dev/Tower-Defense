@@ -565,7 +565,8 @@ func _zeichne_tafel(e: Dictionary) -> void:
 	var marke: String = e.get("marke", "")
 	if marke != "":
 		Stil.schreibe(self, Vector2(TAFEL_R.end.x - 8.0 - Stil.breite(marke, Stil.KLEIN), o.y + 29.0), marke, Stil.KLEIN, e.get("marke_farbe", Stil.GOLD))
-	Stil.schreibe(self, Vector2(x, o.y + 29.0), e["unter"], Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
+	var bis := TAFEL_R.end.x - 8.0 - (Stil.breite(marke, Stil.KLEIN) + 6.0 if marke != "" else 0.0)
+	_schreibe_passend(Vector2(x, o.y + 29.0), str(e["unter"]), Stil.KLEIN, bis - x, Color(Stil.HOLO_TEXT, 0.6))
 	# Werte als Holo-Felder (bei einer Stufe mit eigenen Werten diese; Geändertes leuchtet grün)
 	var werte: Array = e.get("werte", [])
 	var vorher: Array = werte
@@ -576,8 +577,8 @@ func _zeichne_tafel(e: Dictionary) -> void:
 		var anders := i < vorher.size() and str(vorher[i][1]) != str(werte[i][1])
 		var feld := Rect2(Vector2(x + (i % 3) * (fb + 3.0), o.y + 40.0 + int(i / 3.0) * 26.0), Vector2(fb, 23))
 		Stil.holo_feld(self, feld, false)
-		Stil.schreibe(self, feld.position + Vector2(5, 7), str(werte[i][0]), Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.6))
-		Stil.schreibe(self, feld.position + Vector2(5, 16), str(werte[i][1]), Stil.NORMAL, GUT if anders else Color.WHITE)
+		_schreibe_passend(feld.position + Vector2(5, 7), str(werte[i][0]), Stil.KLEIN, fb - 7.0, Color(Stil.HOLO_TEXT, 0.6))
+		_schreibe_passend(feld.position + Vector2(5, 16), str(werte[i][1]), Stil.NORMAL, fb - 7.0, GUT if anders else Color.WHITE)
 	if not pfad.is_empty():
 		_zeichne_pfad(e, pfad, k)
 	_zeichne_regler()
@@ -666,14 +667,27 @@ func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
 			if k.has("kenn") and not an and not gedaempft:
 				farbe = (k["kenn"] as Color).lightened(0.25)
 			if gest:
-				var name := _gekuerzt(str(k["kurz"]), float(breiten[j]))
-				Stil.schreibe(self, Vector2(r.end.x + 4.0, r.get_center().y), name, Stil.KLEIN, farbe)
+				var name := str(k["kurz"]) if Stil.mindest > 0 else _gekuerzt(str(k["kurz"]), float(breiten[j]))
+				_schreibe_passend(Vector2(r.end.x + 4.0, r.get_center().y), name, Stil.KLEIN, float(breiten[j]), farbe)
 				if p == 1:
 					draw_rect(Rect2(r.position.x - 3.0, r.get_center().y - 0.5, 2.0, 1.0), GUT)   # kleiner Haken links: passt
 				elif p == -1:
 					draw_rect(Rect2(r.position.x - 3.0, r.get_center().y - 0.5, 2.0, 1.0), SCHLECHT)
 			else:
 				Stil.schreibe_mittig(self, Vector2(r.get_center().x, r.end.y + 7.0), k["kurz"], Stil.KLEIN, farbe)
+
+
+## Am Handy: Passt der Text in der größeren Schrift nicht in `weite`, wird er bis zur Größe am PC verkleinert und erst dann
+## gekürzt. Am PC (mindest 0) unverändert wie Stil.schreibe.
+func _schreibe_passend(ort: Vector2, text: String, groesse: int, weite: float, farbe: Color) -> void:
+	var vorher := Stil.mindest
+	if vorher > 0:
+		while Stil.mindest > groesse and Stil.breite(text, groesse) > weite:
+			Stil.mindest -= 1
+		if groesse == Stil.KLEIN:
+			text = _gekuerzt(text, weite)
+	Stil.schreibe(self, ort, text, groesse, farbe)
+	Stil.mindest = vorher
 
 
 ## Text auf eine Breite kürzen (mit „…“).
