@@ -47,7 +47,7 @@ func _process(_dt: float) -> bool:
 	spiel.sandbox_anfuehrer("paul")
 	pruefe(Werte.anfuehrer == "paul" and spiel.kommandant != null and spiel.kommandant.kit is FigurPaul, "Paul: Figur Paul (8.12.)")
 	spiel.sandbox_anfuehrer("brakk")
-	pruefe(Werte.anfuehrer == "brakk" and spiel.kommandant != null and spiel.kommandant.kit == null and spiel.paul == null, "Brakk: Figur Brakk, kein Paul-Teil")
+	pruefe(Werte.anfuehrer == "brakk" and spiel.kommandant != null and spiel.kommandant.kit is FigurBrakk and spiel.paul == null, "Brakk: Figur Brakk, kein Paul-Teil")
 	print("TEST SANDBOX-ANFUEHRER " + ("OK" if fehler.is_empty() else "FEHLER: " + ", ".join(fehler)))
 	quit(0 if fehler.is_empty() else 1)
 	return true

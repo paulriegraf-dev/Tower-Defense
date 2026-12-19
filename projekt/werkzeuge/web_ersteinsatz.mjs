@@ -29,6 +29,7 @@ const ALLE = [
 	"brakk ego brakktut", "brakk schulter brakktut", "sonde7 ego brakktut", "irrtuermer ego brakktut", "paul schulter brakktut",
 	"brakk ego brakk", "brakk schulter brakk", "sonde7 ego brakk", "sonde7 schulter brakk", "irrtuermer ego brakk",
 	"irrtuermer schulter brakk", "paul schulter brakk", "brakk ego befehl24", "brakk schulter befehl24",
+	"brakk hd normal", "sonde7 hd normal", "irrtuermer hd normal", "paul hd normal", "brakk neu normal",
 ];
 const faelle = (arg("faelle", "") || ALLE.join(",")).split(",").map((f) => f.trim()).filter(Boolean);
 const aus = arg("aus", "");
@@ -114,7 +115,8 @@ for (const fall of faelle) {
 	});
 	const seite = ctx.pages()[0] || (await ctx.newPage());
 	await seite.addInitScript(MITSCHNITT);
-	const url = `${basis}?mess=${szene}&held=${held}&ablauf${sicht === "schulter" ? "=schulter" : ""}`;
+	// Szene „normal“ (Helden im Normalmodus, web_ablauf_helden.gd): statt der Sicht steht die Grafik (hd oder neu)
+	const url = `${basis}?mess=${szene}&held=${held}&ablauf${sicht === "schulter" ? "=schulter" : ""}${szene === "normal" ? "&ansicht=" + sicht : ""}`;
 	const t0 = Date.now();
 	let r;
 	try {
@@ -150,6 +152,7 @@ for (const fall of faelle) {
 			return [{ bilder: m.bilder, gl: m.gl, links }, window.tdAblauf, ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "?"];
 		});
 		r = werten(mit, ablauf);
+		r.texte = ablauf.filter((e) => e.art === "text").map((e) => `${e.n}: ${e.text}`);
 		r.gpu = gpu;
 		if (arg("quellen", "")) {
 			// je Übersetzung nach dem Ladebild: Zeitpunkt, Schritt, Quelltexte (Vertex + Fragment)
@@ -169,6 +172,7 @@ for (const fall of faelle) {
 	ergebnis[fall] = r;
 	console.log(`${ok ? "OK  " : "FEHL"} ${fall}: Einstieg ${r.einstieg_s} s, linkProgram nach Ladebild ${r.link_nach_ladebild}${r.sparen ? " (Sparstufe an)" : ""}${r.fehler ? " – " + r.fehler : ""}`);
 	if (r.phasen) console.log("     Einstieg (s ab Spielstart): " + Object.entries(r.phasen).map(([k, v]) => `${k} ${v}`).join(" · "));
+	if (r.texte && r.texte.length) console.log("     Meldungen: " + r.texte.join(" | "));
 	for (const s of r.schritte || [])
 		console.log(`     ${s.roh > GRENZE_MS + 1 || s.link ? "!" : " "} ${s.n.padEnd(28)} ${String(s.ms).padStart(4)} ms  link ${s.link} (${s.link_ms} ms)  tex ${s.tex} (${s.tex_ms} ms)  buf ${s.buf}  ${JSON.stringify(s.nachweis)}${s.neu ? "  NEU " + s.neu.join(" ; ") : ""}`);
 }

@@ -7,6 +7,7 @@ extends Control
 ## Gezeichnet im UI-Raster (640×360, zweifach skaliert) mit ui_stil.gd. Alte Fassung: _vor_uebersicht/lexikon.gd.
 
 const Stil := preload("res://scripts/ui/ui_stil.gd")
+const HeldStil := preload("res://scripts/ui/held_stil.gd")
 ## oben zwei große Reiter „Normalmodus“ und „Brakk-Mode“ mit eigener Leuchtfarbe, unten ihre
 ## Unterreiter. Geöffnet wird der Modus der laufenden Partie. Je Unterreiter eine Liste in _daten (gleiche Reihenfolge).
 const REITER := ["Gegner", "Truppen", "Bauten", "Regeln", "Anführer", "Brakk", "Irrtürmer", "Sonde 7", "Ringe", "Paul"]
@@ -1412,11 +1413,8 @@ func _baue_daten() -> void:
 		# zwei Reiter – das normale Spiel und der Brakk-Mode (Ego-Sicht)
 		"pfad": [
 			{"kurz": tr("Spiel"), "bild": _figur(kd), "abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
-				tr("[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
-				tr("[Q] sammelt Bodentruppen im Umkreis von %s Feldern. Nochmal [Q] schickt sie zur Maus, %s s lang schneller und mit mehr Feuertempo.") % [_z(kd["sammel_radius"]), _z(kd["sturm_sek"])],
-				tr("[E] klettert auf einen Erdwall und wieder herunter. Oben +%s Reichweite.") % _z(kd["wall_bonus"]),
-				tr("[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie."),
-				tr("Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.") % _z(kd["cp_faktor"])]]]},
+				tr("[8] stellt ihn zwischen den Wellen auf."),
+				tr("Holt Checkpoints %s-mal so schnell zurück. Fällt er, kommt er zur nächsten Runde wieder.") % _z(kd["cp_faktor"])]]] + _held_abschnitte("brakk")},
 			{"kurz": tr("Brakk"), "bild": _figur(kd), "abschnitte": [
 				[tr("Brakk-Modus (Startmenü)"), Stil.LEUCHT, [
 				tr("Du spielst Brakk selbst in der Ego-Sicht: [W][A][S][D] und Maus, Klick schießt."),
@@ -1434,26 +1432,18 @@ func _baue_daten() -> void:
 	truppen.append({"name": tr("Sonde 7"), "unter": tr("Figur von Sonde 7, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(sd),
 		"werte": [[tr("Leben"), _z(sd["leben"])], [tr("Tempo"), _z(sd["tempo"])], [tr("Reichweite"), _z(sd["reichweite"])], [tr("Schaden"), _z(sd["schaden"])], [tr("Angriff alle"), _z(sd["abklingzeit"]) + " s"]],
 		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
-			tr("[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
-			tr("Maschinenpistole: viele kleine Schüsse."),
-			tr("[Q] Schrotflinte: %s s lang alle %s s ein Kegel (%s Felder, %s°), %s Schaden, stößt zurück. Pause %s s.") % [_z(sd["q"]["sek"]), _z(sd["q"]["takt"]), _z(sd["q"]["weite"]), _z(sd["q"]["winkel"]), _z(sd["q"]["schaden"]), _z(sd["q"]["abkling"])],
-			tr("[E] Heilpuls (%s Felder): Verletzte +%s Leben, Unverletzte %s s einen Schild (%s). Pause %s s.") % [_z(sd["e"]["radius"]), _z(sd["e"]["heilung"]), _z(sd["e"]["schild_sek"]), _z(sd["e"]["schild"]), _z(sd["e"]["abkling"])],
-			tr("[R] Schweben, einmal je Runde: %s s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (%s Schaden) auf die dichteste Gruppe.") % [_z(sd["r"]["sek"]), _z(sd["r"]["schaden"])],
-			tr("Fällt sie, kommt sie zur nächsten Runde wieder.")]]]})
+			tr("[8] mit Anführerin Sonde 7."),
+			tr("Fällt sie, kommt sie zur nächsten Runde wieder.")]]] + _held_abschnitte("sonde7")})
 	var idt: Dictionary = W.FIGUR_IRRTUERMER
 	truppen.append({"name": tr("Irrtürmer"), "unter": tr("Figur des Irrtürmers, einmal je Partie"), "marke": "%d · [8]" % W.KOSTEN_KOMMANDANT, "bild": _figur(idt),
 		"werte": [[tr("Leben"), _z(idt["leben"])], [tr("Tempo"), _z(idt["tempo"])], [tr("Reichweite"), _z(idt["reichweite"])], [tr("Schaden"), _z(idt["schaden"])], [tr("Angriff alle"), _z(idt["abklingzeit"]) + " s"]],
 		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, [
-			tr("[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."),
-			tr("Fingerpistole: lila Energietropfen."),
-			tr("[Q] Überladung: %s s aufladen, dann %s s doppelte Schussrate. Pause %s s.") % [_z(idt["q"]["laden"]), _z(idt["q"]["sek"]), _z(idt["q"]["abkling"])],
-			tr("[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause %s s.") % _z(idt["e"]["abkling"]),
-			tr("[R] Großer Plop, einmal je Runde: %s s lang alle PliPlops doppelt so schnell und weiter.") % _z(idt["r"]["sek"]),
-			tr("Fällt er, kommt er zur nächsten Runde wieder.")]]]})
+			tr("[8] mit Anführer Irrtürmer."),
+			tr("Fällt er, kommt er zur nächsten Runde wieder.")]]] + _held_abschnitte("irrtuermer")})
 	var pf: Dictionary = W.FIGUR_PAUL   # Paul als Figur auch in der Truppenübersicht
 	truppen.append({"name": tr("Paul"), "unter": tr("Figur von Paul, einmal je Partie"), "marke": "%d · [8]" % W.PAUL_FIGUR_PREIS, "bild": _figur(pf),
 		"werte": [[tr("Leben"), _z(pf["leben"])], [tr("Tempo"), _z(pf["tempo"])], [tr("Reichweite"), _z(pf["reichweite"])], [tr("Schaden"), _z(pf["schaden"])], [tr("Angriff alle"), _z(pf["abklingzeit"]) + " s"]],
-		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, _paul_figur_texte()]]})
+		"abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, _paul_figur_texte()]] + _held_abschnitte("paul")})
 	var pilot: Dictionary = W.EINHEITEN["pilot"]
 	truppen.append({"name": tr("Pilot"), "unter": tr("bemannt Batterien"), "marke": tr("Pilotenfabrik"), "marke_farbe": Stil.LEUCHT, "bild": _figur(pilot),
 		"werte": [[tr("Leben"), _z(pilot["leben"])], [tr("Tempo"), _z(pilot["tempo"])]],
@@ -1748,17 +1738,31 @@ func _budget_abschnitte() -> Array:
 
 
 ## Figur Paul – Münzschnipsen, Schmiergeld, Koffer-Wurf, Reality Shift, selbst bauen.
+## Steuerung, Stufenleiter und Meister-Karten eines Helden (Normalmodus), Abschnitte für die Truppenübersicht.
+func _held_abschnitte(id: String) -> Array:
+	var leiter := []
+	for p: String in HeldStufen.PLAETZE:
+		var e := HeldStil.platz(id, p)
+		var taste: String = "[%s] " % HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") + " " if p == "aura" else "")
+		leiter.append(tr("Stufe %d") % HeldStufen.frei_ab(p) + ": " + taste + tr(str(e[0])) + " – " + tr(str(e[1])))
+	leiter.append(tr("Stufe %d: Meister. Für jeden Platz eine von zwei Karten, gilt für die Partie.") % HeldStufen.hoechste())
+	leiter.append(tr("Jede Stufe: +%d %% Schaden, +%d %% Leben.") % [roundi(float(Werte.HELD_STUFEN["schaden_je"]) * 100.0), roundi(float(Werte.HELD_STUFEN["leben_je"]) * 100.0)])
+	var karten := []
+	for p: String in HeldStufen.PLAETZE:
+		for k: Dictionary in Werte.HELD_MEISTER[id][p]:
+			karten.append((HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") if p == "aura" else tr("Normal"))) + " · " + tr(str(k["name"])) + ": " + tr(str(k["text"])))
+	return [[tr("Steuerung"), Stil.LEUCHT, [
+		tr("Kämpft von selbst. Anklicken oder [C] wählt ihn: Klick auf den Boden = hinlaufen, auf einen Erdwall = hochklettern."),
+		tr("[Q], [E] und [R] gehen auch ohne Auswahl. Zweimal [C]: Kamera zum Helden.")]],
+		[tr("Stufen"), HeldStil.akzent(id), leiter], [tr("Meister-Karten"), Stil.GOLD, karten]]
+
+
 func _paul_figur_texte() -> Array:
 	var pf: Dictionary = Werte.FIGUR_PAUL
-	var q: Dictionary = pf["q"]
-	var e: Dictionary = pf["e"]
 	return [
-		tr("[8] mit Anführer Paul (ab Runde %d, %d Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern.") % [Werte.WAELLE_AB_WELLE, Werte.PAUL_FIGUR_PREIS],
+		tr("[8] mit Anführer Paul (ab Runde %d, %d Gold).") % [Werte.WAELLE_AB_WELLE, Werte.PAUL_FIGUR_PREIS],
 		tr("Münzschnipsen: Goldmünzen, %s Schaden. Goldene Munition wirkt auch auf sie, jede Beförderung +%d %%.") % [_z(pf["schaden"]), roundi(float(pf["je_titel"]) * 100.0)],
 		tr("Kleingeld: besiegte Gegner lassen Münzen liegen (halbe Prämie). Paul hebt sie auf, im Kampf läuft er selbst hin."),
-		tr("[Q] Schmiergeld: Gegner bis %s Felder bleiben %s s stehen (keine Eliten, keine Großen). Kostet %d %% des Budgets (mindestens %d). Paul redet sich raus: %s s unverwundbar. Pause %s s.") % [_z(q["radius"]), _z(q["sek"]), roundi(float(q["anteil"]) * 100.0), int(q["min_preis"]), _z(q["schutz"]), _z(q["abkling"])],
-		tr("[E] Koffer-Wurf: bis %s Felder zur Maus, platzt in einen Münzregen – %s Schaden im Umkreis von %s Feldern, %d Münzen Kleingeld. Pause %s s.") % [_z(e["weite"]), _z(e["schaden"]), _z(e["radius"]), int(e["muenzen"]), _z(e["abkling"])],
-		tr("[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg."),
 		tr("Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s).") % _z(pf["bauzeit"]),
 		tr("Fällt er, kommt er zur nächsten Runde wieder.")]
 

@@ -57,6 +57,10 @@ static func massstab(art: String) -> float:
 
 
 var karte: Karte
+const KIPP_FAHRT := 0.07     # PliPlop rollt: so weit lehnt er sich in die Fahrt (Bogenmaß) …
+const KIPP_STOSS := 2.4      # … Schwung der Neigung und der Stauchung beim Anfahren, Abbiegen und Bremsen …
+const STAUCH_STOSS := 1.5
+const STAUB_WEG := 15.0      # … und alle so viele Bildpunkte ein Staubwölkchen
 var zelle := Vector2i.ZERO
 var blick := 0         # Zeile im Gefechtsturm-Blatt
 var schuss := -1.0     # Sekunden seit dem letzten Schuss (< 0 = Ruhe)
@@ -69,6 +73,13 @@ var tf: Turmfeuer = null       # PliPlop – Rollen, Reiter, Treffer (main setzt
 var _pp_aufsatz: Sprite2D = null   # Aufsätze je Pfad (PliplopBild) …
 var _pp_gesicht: Sprite2D = null   # … Gesicht auf dem Display …
 var _pp_aufsatz2: Sprite2D = null   # Aufsätze des Nebenpfads
+var _fahrt := Vector2.ZERO         # PliPlop rollt: Fahrtrichtung im letzten Bild (ZERO = steht)
+var _kipp := 0.0                   # Neigung (Bogenmaß) und Stauchung als gedämpfte Federn, nur Bild …
+var _kipp_v := 0.0
+var _stauch := 0.0
+var _stauch_v := 0.0
+var _staub_ort := Vector2.INF      # … und wo das letzte Staubwölkchen lag
+var _staub_seite := 1.0
 var _pp_reiter: Array[Sprite2D] = []   # … und die Holo-Reiter des Karussells
 
 
@@ -99,14 +110,17 @@ func _process(delta: float) -> void:
 		schuss += delta
 		if schuss >= GEF_SCHUSS_SEK:
 			schuss = -1.0
-	var b := bild_info(karte, zelle, blick, schuss, 1.0)
-	var pp := str(karte.turm_art.get(zelle, "")) == "pliplop" and Platzhalter.pp_neu()
+	var ist_pp := str(karte.turm_art.get(zelle, "")) == "pliplop"
+	var plop: bool = ist_pp and karte.plop_rest > 0.0 and karte.spiel.held_aura.plop(zelle)   # Großer Plop
+	var form: Vector2i = karte.spiel.held_aura.plop_form(zelle) if plop else Karte.KEINE   # „Formwandel“
+	var b := bild_info(karte, zelle if form == Karte.KEINE else form, blick, schuss, 1.0)
+	var pp := ist_pp and form == Karte.KEINE and Platzhalter.pp_neu()
 	if pp:
 		b = _pp_zustand(b)
-	var ms := massstab(str(karte.turm_art.get(zelle, "")))
-	var plop := karte.plop_rest > 0.0 and str(karte.turm_art.get(zelle, "")) == "pliplop"   # Großer Plop
+		_pp_federn(delta)
+	var ms := massstab(str(karte.turm_art.get(zelle if form == Karte.KEINE else form, "")))
 	if plop:
-		ms *= float(Werte.FIGUR_IRRTUERMER["r"]["groesse"])
+		ms *= karte.spiel.held_aura.plop_groesse()
 	_bild.scale = Vector2(ms, ms)
 	_bild.texture = TruppenGrafik.turm_licht(b["bild"], karte, zelle)   # Besatzung
 	_bild.region_rect = b["quelle"]
@@ -120,6 +134,53 @@ func _process(delta: float) -> void:
 	if stand != _beiwerk_stand:
 		_beiwerk_stand = stand
 		queue_redraw()
+
+
+## PliPlop – Neigung beim Rollen: Der Kasten bleibt beim Anfahren zurück, lehnt sich in die Fahrt, kippt beim Bremsen nach
+## vorn und schwingt aus. Jede Änderung der Fahrtrichtung stößt die Federn an. Dazu Staub an den Rädern. Nur Bild.
+func _pp_federn(delta: float) -> void:
+	if tf == null:
+		return
+	var r: Array = tf.pp_roll_punkt(zelle)
+	var rollt: bool = r[0] != Vector2.INF
+	var jetzt: Vector2 = r[1] if rollt else Vector2.ZERO
+	if not rollt and tf.pp_ankunft.has(zelle):   # eben angekommen: Dieses Bild ist neu, die Fahrt kannte nur das alte
+		_fahrt = tf.pp_ankunft[zelle]
+		_kipp = KIPP_FAHRT * _fahrt.x
+		tf.pp_ankunft.erase(zelle)
+	if jetzt != _fahrt:
+		var ruck := jetzt - _fahrt
+		_kipp_v -= ruck.x * KIPP_STOSS
+		_stauch_v -= ruck.length() * STAUCH_STOSS
+		if tf.pp_flughoehe(zelle) <= 0.0:
+			var vorn := jetzt if rollt else -_fahrt
+			for seite: float in [-1.0, 1.0]:
+				_staub(position - vorn * 10.0 + vorn.orthogonal() * 11.0 * seite, 0.9)
+		_fahrt = jetzt
+	if rollt and float(tf.pp_rollt[zelle]["flug"]) <= 0.0 and (_staub_ort == Vector2.INF or position.distance_to(_staub_ort) > STAUB_WEG):
+		_staub_seite = -_staub_seite
+		_staub(position - jetzt * 14.0 + jetzt.orthogonal() * 7.0 * _staub_seite, 0.75)
+	var ziel := KIPP_FAHRT * jetzt.x
+	if absf(_kipp - ziel) + absf(_kipp_v) * 0.1 + absf(_stauch) + absf(_stauch_v) * 0.1 < 0.004:
+		_kipp = ziel
+		_kipp_v = 0.0
+		_stauch = 0.0
+		_stauch_v = 0.0
+	else:
+		var schritte := ceili(minf(delta, 0.25) / 0.016)   # kleine Schritte: bleibt auch bei vierfachem Tempo ruhig
+		var dt := minf(delta, 0.25) / maxi(1, schritte)
+		for i in schritte:
+			_kipp_v += ((ziel - _kipp) * 170.0 - _kipp_v * 9.0) * dt
+			_kipp += _kipp_v * dt
+			_stauch_v += (-_stauch * 260.0 - _stauch_v * 13.0) * dt
+			_stauch += _stauch_v * dt
+	rotation = _kipp
+	scale = Vector2(1.0 - _stauch * 0.5, 1.0 + _stauch)
+
+
+func _staub(ort: Vector2, groesse: float) -> void:
+	_staub_ort = position
+	HeldFx.zeige(karte.spiel, "staub", ort - Vector2(0, 24), Color.WHITE, 0.0, groesse)   # position liegt 24 unter der Feldmitte
 
 
 ## PliPlop – rollt er ([E] der Figur), fährt das Bild den Rollweg entlang (Blatt „rollen“, Richtung
@@ -137,6 +198,7 @@ func _pp_zustand(b: Dictionary) -> Dictionary:
 			var nr := int(Time.get_ticks_msec() / 100) % 7
 			b["pp_blatt"] = Platzhalter.pp_blatt("rollen", Werte.pp_pfad(str(karte.turm_faehigkeit.get(zelle, ""))), int(karte.turm_stufe.get(zelle, 1)))
 			b["bild"] = karte.neu_bild(b["pp_blatt"])
+			b["anker"] = (b["anker"] as Vector2) + Vector2(0, tf.pp_flughoehe(zelle) / 2.0)
 			b["quelle"] = Rect2(nr * Platzhalter.PP_NEU_ZELLE, reihe * Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE, Platzhalter.PP_NEU_ZELLE)
 	if position != ort:
 		position = ort

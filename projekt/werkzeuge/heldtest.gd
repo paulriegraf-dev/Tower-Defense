@@ -1,0 +1,398 @@
+extends SceneTree
+## Helden im Normalmodus: Steuerung, Stufen, Aura, Meister-Karten, Speichern, Emblem und Menü.
+##
+##   godot --headless --path . --fixed-fps 60 -s werkzeuge/heldtest.gd
+##
+## Klick-Laufbefehl, WASD bleibt bei der Kamera, [C] wählt, Fähigkeiten erst ab ihrer Stufe, Zielmodus bricht ab, Aura
+## nur im Radius, Preis fürs Ausbilden, EXP-Kurve, Meisterwahl (jede Karte jedes Helden einmal im Kampf ausgelöst),
+## Speichern und Laden, Paul-R nur nach dem Halten, Tod und Rückkehr.
+## Am Ende „TEST HELD OK“ oder die Fehler. Schreibt Zwischenstand (user://) – eigenen Benutzerordner nehmen.
+
+const PRAEMIEN := [12, 16, 28, 40, 50, 60, 68, 82, 94, 124, 132, 146, 127, 174, 174, 157, 190, 200, 268, 317]   # R1–R20
+const ANTEIL := 0.29          # Schätzung: 15 % Schadensanteil, die Hälfte der Kills in Reichweite
+var bot: BotApi = null
+var fehler: Array[String] = []
+var _laeuft := false
+
+
+func _initialize() -> void:
+	BrakkTutorial.erzwingen = false
+
+
+func _process(_delta: float) -> bool:
+	if not _laeuft:
+		_laeuft = true
+		_alles()
+	return false
+
+
+func pruefe(ok: bool, text: String) -> void:
+	print("%s %s" % ["OK  " if ok else "FEHL", text])
+	if not ok:
+		fehler.append(text)
+
+
+func s() -> Node:
+	return bot.spiel
+
+
+func k() -> Kommandant:
+	return s().kommandant
+
+
+func warte(bilder: int) -> void:
+	for i in bilder:
+		await process_frame
+
+
+func _starte(anfuehrer: String) -> void:
+	if bot != null:
+		root.remove_child(bot.spiel)
+		bot.spiel.queue_free()
+		await warte(2)
+	var skript: GDScript = load("res://scripts/main.gd")
+	skript.set("naechster_start", "normal")
+	OS.set_environment("TD_KARTE_NAME", "paulland")
+	Werte.setze_anfuehrer(anfuehrer)
+	Werte.herausforderung = ""
+	Zufall.gewuenscht = 4242
+	var n: Node = load("res://main.tscn").instantiate()
+	root.add_child(n)
+	bot = BotApi.new(n)
+	await warte(8)
+	s()._hud.pause_aus()
+	while s().welle < 3:
+		s()._naechste_bauphase()
+	s().budget = 5000
+	if Profil.hat_erfolg("aufgestellt"):
+		Profil._d["erfolge"].erase("aufgestellt")
+	pruefe(s().baue(_frei(), Karte.KOMMANDANT, false) and k() != null and k().stufen != null and k().kit != null, "%s: Held mit Stufen und Kit" % anfuehrer)
+	pruefe(Profil.hat_erfolg("aufgestellt") == (anfuehrer == "brakk"), "%s: Erfolg „aufgestellt“ nur bei Brakk" % anfuehrer)
+	await warte(2)
+
+
+func _frei(ab_x := 0) -> Vector2i:
+	var karte: Karte = s().karte
+	for x in range(maxi(ab_x, Werte.ZONE_SPALTEN + 2), Werte.SPALTEN - 4):
+		for y in range(3, Werte.ZEILEN - 3):
+			var z := Vector2i(x, y)
+			var ok := true
+			for dx in range(-2, 3):
+				for dy in range(-2, 3):
+					ok = ok and karte.ist_begehbar(z + Vector2i(dx, dy)) and karte.inhalt(z + Vector2i(dx, dy)) == Karte.FREI
+			if ok:
+				return z
+	return Karte.KEINE
+
+
+func _taste(code: Key, gedrueckt := true) -> bool:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = gedrueckt
+	return s().held_steuerung.eingabe(e)
+
+
+func _gegner(typ: String, p: Vector2, leben := 0.0) -> Gegner:
+	if not s()._welle.has("leben_faktor"):
+		s()._welle["leben_faktor"] = 1.0
+	var g: Gegner = s()._neuer_gegner(typ, s().karte.zelle_bei(p), 0)
+	g.position = p
+	if leben > 0.0:
+		g.max_leben = leben
+		g.leben = leben
+	return g
+
+
+func _truppe(p: Vector2) -> Einheit:
+	var e := Einheit.new()
+	s().figuren.add_child(e)
+	e.start(s(), s().karte, "technogunner", s().karte.zelle_bei(p), 0, "", "")
+	e.position = p
+	e._schutz_rest = 0.0
+	s().einheiten.append(e)
+	return e
+
+
+func _welle_an() -> void:
+	if s().phase == 0:
+		s().starte_welle(true)
+	s()._spawn_in = 1.0e9
+	s()._wurf_schlange = []
+
+
+func _raeume() -> void:
+	for g in s().gegner.duplicate():
+		s().gegner_entfernt(g)
+
+
+func _alles() -> void:
+	_kurve()
+	var teil := OS.get_environment("TEIL")   # TEIL=brakk|sonde7|irrtuermer|paul: nur dieser Held (gleichzeitige Läufe)
+	if teil in ["", "brakk"]:
+		await _starte("brakk")
+		await _steuerung()
+		_stufen()
+		await _aura_brakk()
+		await _tod()
+	for held: String in ["brakk", "sonde7", "irrtuermer", "paul"]:
+		if not teil in ["", held]:
+			continue
+		for wahl in 2:
+			await _starte(held)
+			await _meister(held, wahl)
+	if teil in ["", "paul"]:
+		await _paul_r()
+	print("TEST HELD OK" if fehler.is_empty() else "TEST HELD FEHLER: %s" % ", ".join(fehler))
+	quit(0 if fehler.is_empty() else 1)
+
+
+# ------------------------------------------------------------ EXP-Kurve (gerechnet)
+
+func _kurve() -> void:
+	var st := HeldStufen.new("brakk")
+	var stufe7 := 0
+	var stufe10 := 0
+	for r in range(3, 21):
+		st.gib(PRAEMIEN[r - 1] * ANTEIL + float(Werte.HELD_STUFEN["sockel"]))
+		if st.stufe >= 7 and stufe7 == 0:
+			stufe7 = r
+		if st.stufe >= 10 and stufe10 == 0:
+			stufe10 = r
+	pruefe(stufe7 >= 12 and stufe7 <= 14, "EXP: Stufe 7 in Runde %d" % stufe7)
+	pruefe(stufe10 >= 17 and stufe10 <= 19, "EXP: Stufe 10 in Runde %d" % stufe10)
+
+
+# ------------------------------------------------------------ Steuerung
+
+func _steuerung() -> void:
+	var st: HeldSteuerung = s().held_steuerung
+	var karte: Karte = s().karte
+	pruefe(not st.gewaehlt() and _taste(KEY_C) and st.gewaehlt(), "[C] wählt den Helden")
+	pruefe(s().wasd_kamera() and not s().kommandant_steuerbar(), "WASD bleibt bei der Kamera, auch wenn er gewählt ist")
+	var vorher := k().position
+	var ziel := karte.zelle_bei(vorher) + Vector2i(2, 0)
+	if not karte.ist_begehbar(ziel):
+		ziel = karte.zelle_bei(vorher) + Vector2i(-2, 0)
+	st.befehle_lauf(karte.mitte(ziel))
+	pruefe(k().marsch, "Laufbefehl angenommen")
+	for i in 400:
+		await physics_frame
+		if not k().marsch:
+			break
+	pruefe(karte.zelle_bei(k().position) == ziel, "steht am Ziel %s (ist %s)" % [ziel, karte.zelle_bei(k().position)])
+	pruefe(karte.zelle_bei(k().anker) == ziel, "Posten = letzter Laufbefehl")
+	# Erdwall: hinlaufen und hochklettern, dann wieder herunter
+	var wall := karte.zelle_bei(vorher)
+	karte.setze(wall, Karte.WALL)
+	var unten := k().reichweite_jetzt()
+	st.befehle_lauf(karte.mitte(wall))
+	for i in 400:
+		await physics_frame
+		if k().oben:
+			break
+	pruefe(k().oben and k().posten_zelle == wall, "Klick auf den Erdwall: steht oben")
+	pruefe(is_equal_approx(k().reichweite_jetzt(), unten + float(k().daten["wall_bonus"])), "oben mehr Reichweite")
+	st.befehle_lauf(karte.mitte(ziel))
+	for i in 400:
+		await physics_frame
+		if not k().marsch:
+			break
+	pruefe(not k().oben and karte.zelle_bei(k().position) == ziel, "und wieder herunter")
+	karte.entferne(wall)
+	# Emblem und Menü
+	await warte(3)
+	var hud: Node = s()._hud
+	pruefe(hud.held_emblem.visible, "Emblem sichtbar")
+	st.oeffne_menue()
+	await warte(2)
+	pruefe(hud.held_menue.visible and _taste(KEY_ESCAPE), "Heldenmenü auf, [Esc] schließt es")
+	await warte(2)
+	pruefe(not hud.held_menue.visible, "Heldenmenü zu")
+
+
+# ------------------------------------------------------------ Stufen
+
+func _stufen() -> void:
+	var st := k().stufen
+	_welle_an()
+	st.setze(1)
+	k().stufe_anwenden()
+	var grund := float(Werte.KOMMANDANT["leben"])
+	pruefe(k().kit.gesperrt("q").contains("3") and k().kit.gesperrt("r").contains("7") and not st.offen("aura"), "Stufe 1: Q, E, Aura, R gesperrt, Meldung nennt die Stufe")
+	pruefe(is_equal_approx(s().held_aura.radius(), 0.0) or not s().held_aura.wirkt(k().position, ""), "Stufe 1: keine Aura")
+	st.setze(3)
+	pruefe(k().kit.gesperrt("q") == "" and k().kit.gesperrt("e") == "" and k().kit.gesperrt("r") != "", "Stufe 3: Q und E frei")
+	st.setze(7)
+	pruefe(k().kit.gesperrt("r") == "" and st.offen("aura"), "Stufe 7: R und Aura frei")
+	pruefe(is_equal_approx(st.schaden_faktor(), 1.2 * 1.6) and is_equal_approx(st.leben_faktor(), 1.48), "Stufe 7: Schaden ×1,92, Leben ×1,48")
+	k().stufe_anwenden()
+	pruefe(is_equal_approx(k().max_leben, grund * 1.48), "Leben = Grundwert × Stufe (%.0f)" % k().max_leben)
+	# Zielmodus: Taste zielt, Esc bricht ab, nichts verbraucht
+	var h: HeldSteuerung = s().held_steuerung
+	_taste(KEY_E)
+	pruefe(h.zielt == "e" and _taste(KEY_ESCAPE) and h.zielt == "" and k().kit.e_rest == 0.0, "E zielt, [Esc] bricht ab ohne Kosten")
+	# Ausbilden
+	st.setze(2)
+	var voll := st.preis()
+	st.exp = st.bedarf() * 0.5
+	var halb := st.preis()
+	pruefe(voll == int(Werte.HELD_STUFEN["gold"][1]) and halb < voll and halb >= voll * 0.45, "Ausbilden: %d, mit halber EXP %d" % [voll, halb])
+	s().budget = halb - 1
+	pruefe(k().ausbilden() != "" and st.stufe == 2, "Ausbilden ohne Geld: abgelehnt")
+	s().budget = halb
+	pruefe(k().ausbilden() == "" and st.stufe == 3 and int(s().budget) == 0 and st.exp == 0.0, "Ausbilden bezahlt, Stufe 3")
+	s().budget = 5000
+	# EXP aus Kill und Schaden
+	var exp_vor := st.exp
+	var g := _gegner("hund", k().position + Vector2(60, 0))
+	s().schadensquelle = k().kit.quelle
+	g.nimm_schaden(9999.0)
+	pruefe(st.exp > exp_vor or st.stufe > 3, "EXP für den eigenen Kill")
+	_raeume()
+
+
+# ------------------------------------------------------------ Aura
+
+func _aura_brakk() -> void:
+	k().stufen.setze(5)
+	var a: HeldAura = s().held_aura
+	var drin := _truppe(k().position + Vector2(Werte.ZELLE, 0))
+	var weit := _truppe(k().position + Vector2((a.radius() if a.radius() > 20.0 else a.radius() * Werte.ZELLE) + 80.0, 0))
+	pruefe(is_equal_approx(a.truppen_tempo(drin), 1.15) and is_equal_approx(a.truppen_tempo(weit), 1.0), "Aura Kommando wirkt nur im Radius")
+	k().stufen.setze(4)
+	pruefe(is_equal_approx(a.truppen_tempo(drin), 1.0), "unter Stufe 5 keine Aura")
+	for e in [drin, weit]:
+		s().einheiten.erase(e)
+		e.queue_free()
+	await warte(1)
+
+
+# ------------------------------------------------------------ Tod und Rückkehr
+
+func _tod() -> void:
+	var st := k().stufen
+	st.setze(4)
+	k().nimm_schaden(99999.0)
+	pruefe(k().gefallen and k().kit.gesperrt("q") != "", "gefallen, Fähigkeiten gesperrt")
+	var exp := st.exp
+	s().held_aura.treffer(_gegner("hund", k().position), 10.0)
+	pruefe(st.exp == exp, "gefallen: keine EXP")
+	await warte(5)
+	pruefe(k().visible, "Sterbeanimation ist zu sehen")
+	await warte(200)   # das Spiel läuft langsamer als echte Zeit
+	pruefe(not k()._sprite.visible, "danach nur noch die Holo-Marke (Sprite %s, Marke %s, Tempo %s, Pause %s)" % [k()._sprite.visible, k()._marke, Engine.time_scale, paused])
+	_raeume()
+	s()._naechste_bauphase()
+	pruefe(not k().gefallen and k()._sprite.visible and st.exp == exp, "nächste Bauphase: zurück, ohne Sockel-EXP")
+	await warte(90)
+	pruefe(k().leben == k().max_leben, "volle Leben")
+
+
+# ------------------------------------------------------------ Meister
+
+func _meister(held: String, wahl: int) -> void:
+	var st := k().stufen
+	st.setze(10)
+	k().stufe_anwenden()
+	await warte(2)
+	pruefe(st.wahl_offen() and s()._hud.held_menue.wahl, "%s: Meisterwahl öffnet sich in der Bauphase" % held)
+	for p: String in HeldStufen.PLAETZE:
+		var id := str(st.karten(p)[wahl]["id"])
+		pruefe(k().waehle_meister(p, id) and st.hat(id), "%s: Karte %s" % [held, id])
+	pruefe(not st.waehle("n", str(st.karten("n")[1 - wahl]["id"])), "%s: Wahl ist endgültig" % held)
+	# Speichern und laden
+	var d: Dictionary = JSON.parse_string(JSON.stringify(k().stand()))
+	st.setze(1)
+	k().lade_stand(d)
+	pruefe(st.stufe == 10 and st.meister.size() == 5 and st.hat(str(st.karten("r")[wahl]["id"])), "%s: Stufe und Karten nach dem Laden" % held)
+	# alles einmal im Kampf auslösen; Fehler meldet Godot als SCRIPT ERROR
+	var karte: Karte = s().karte
+	var z := karte.zelle_bei(k().position)
+	s().budget = 9000
+	var tz := z + Vector2i(2, 2)
+	var pz := Karte.KEINE
+	if held == "irrtuermer":
+		pz = _frei(z.x + 3)
+		bot.wunschturm(pz, "pliplop")
+		tz = _frei(pz.x + 3)
+		bot.wunschturm(tz, "kanone")
+	else:
+		karte.setze(z + Vector2i(1, 2), Karte.WALL)
+	for i in 3:
+		_truppe(k().position + Vector2(-40 + i * 40, 50))
+	_welle_an()
+	for i in 8:
+		_gegner("hund" if i % 2 == 0 else "schwarm", k().position + Vector2(90 + i * 14, -30 + i * 8), 4000.0)
+	var vor := _summe()
+	k().unverwundbar = 60.0
+	await _laufen(40)
+	for t: String in ["q", "e", "r"]:
+		var punkt := k().position + Vector2(110, 0)
+		if held == "irrtuermer" and t == "q":
+			punkt = karte.mitte(pz)
+			k().position = karte.mitte(pz) + Vector2(0, 70)
+		if held == "brakk" and t == "r":
+			punkt = karte.mitte(_frei(z.x + 2))
+		if held == "paul" and t == "r":
+			if wahl == 0:
+				s().leben -= 1
+		var text := k().kit.taste(t, punkt)
+		if k().kit.wartet_auf_klick():
+			text = k().kit.klick(_frei(pz.x + 5))
+		print("     %s %s: „%s“" % [held, t, text])
+		await _laufen(50)
+	for g in s().gegner.duplicate():
+		if is_instance_valid(g) and not g._tot and g.position.distance_to(k().position) < 150.0:
+			g.nimm_schaden(999999.0)
+			break
+	for e in s().einheiten.duplicate():
+		if is_instance_valid(e) and not (e is Kommandant):
+			e.nimm_schaden(99999.0)
+			break
+	await _laufen(220)
+	pruefe(_summe() < vor, "%s: Schaden gemacht (%.0f)" % [held, vor - _summe()])
+	_raeume()
+
+
+func _laufen(n: int) -> void:
+	for i in n:
+		s()._spawn_in = 1.0e9
+		await physics_frame
+
+
+func _summe() -> float:
+	var sum := 0.0
+	for g in s().gegner:
+		if is_instance_valid(g):
+			sum += g.leben
+	return sum
+
+
+# ------------------------------------------------------------ Paul: R nur nach dem Halten
+
+func _paul_r() -> void:
+	await _starte("paul")
+	k().stufen.setze(7)
+	var h: HeldSteuerung = s().held_steuerung
+	var kit: FigurPaul = k().kit
+	_welle_an()
+	pruefe(kit.gesperrt("r") != "", "Reality Shift ohne verlorenen Checkpoint: gesperrt („%s“)" % kit.gesperrt("r"))
+	_verliere_checkpoint()
+	pruefe(kit.gesperrt("r") == "", "mit verlorenem Checkpoint bereit („%s“)" % kit.gesperrt("r"))
+	_taste(KEY_R)
+	await warte(10)
+	_taste(KEY_R, false)
+	await warte(90)
+	pruefe(kit.shift_rest == 0, "kurz gedrückt: nichts passiert")
+	_taste(KEY_R)
+	await warte(90)
+	pruefe(kit.shift_rest == int(Werte.FIGUR_PAUL["r"]["runden"]), "gehalten: Reality Shift läuft, Pause %d Runden" % kit.shift_rest)
+	var d := k().stand()
+	kit.shift_rest = 0
+	k().lade_stand(d)
+	pruefe(kit.shift_rest > 0, "die Pause steht im Spielstand")
+	_taste(KEY_R, false)
+
+
+func _verliere_checkpoint() -> void:
+	s().karte.cp_feind[0] = true

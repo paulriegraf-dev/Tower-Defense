@@ -5,7 +5,12 @@ var ego := false                     # Ego-Sicht – der Spieler steuert und sch
 var fortschritt: BrakkFortschritt = null   # Brakk-Mode – Stufen, Ringe, Ulti (brakk_fortschritt.gd)
 var unverwundbar := 0.0              # Brakk-Mode – Tumble: so lange (Sekunden) prallt alles ab
 var luft := false                    # Brakk-Mode – Sonde 7 schwebt (setzt ego_sonde.gd); 7.12. (F1): auch FigurSonde
-var kit: FigurKit = null             # Fähigkeiten der Figur Sonde 7 / Irrtürmer (null = Brakk, alles wie bisher)
+var kit: FigurKit = null             # Fähigkeiten der Figur im Normalmodus (null = Brakk-Modus)
+var stufen: HeldStufen = null        # Stufen 1–10 im Normalmodus (held_stufen.gd, null = Brakk-Modus)
+var marsch := false                  # Laufbefehl unterwegs (Ziel = anker)
+var kletter_ziel := Karte.KEINE      # am Ende des Wegs auf diesen Erdwall steigen
+## Normalmodus: gesteuert wird mit Klicks (held_steuerung.gd → befehl_lauf), Q/E/R stecken im Kit (figur_*.gd).
+## Ohne Befehl handelt er selbst. Alles Weitere hier beschreibt den Brakk-Modus ohne Ego-Sicht.
 ## Kommandant Brakk: einmal pro Partie. Angeklickt mit WASD gesteuert, sonst handelt er selbst (16.11.):
 ##   im Kampf geht er auf Gegner nahe seinem Posten los, ohne Gegner kehrt er zum Posten zurück (wo man ihn zuletzt hingestellt hat).
 ## Schießt von selbst auf den vordersten Gegner.
@@ -39,6 +44,12 @@ func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur
 	spiel = p_spiel
 	karte = p_karte
 	daten = Werte.KOMMANDANT.duplicate() if not Werte.FIGUREN.has(figur) else (Werte.FIGUREN[figur] as Dictionary).duplicate(true)
+	if not spiel.brakk_modus:
+		if not Werte.FIGUREN.has(figur):
+			daten.merge(Werte.FIGUR_BRAKK, true)
+		daten.merge(daten.get("normal", {}), true)
+		stufen = HeldStufen.new(figur if Werte.HELD_AURA.has(figur) else "brakk")
+		stufen.aufgestiegen.connect(_aufstieg)
 	faehigkeit = ""
 	max_leben = float(daten["leben"])
 	leben = max_leben
@@ -54,6 +65,8 @@ func einrichten_kommandant(p_spiel: Node, p_karte: Karte, zelle: Vector2i, figur
 		kit = FigurIrrtuermer.new(self, figur)
 	elif figur == "paul":
 		kit = FigurPaul.new(self, figur)
+	elif stufen != null:
+		kit = FigurBrakk.new(self, figur)
 	if kit != null:
 		_sprite.atmen = float(daten.get("atmen", 0.0))
 		_sprite.stehen_sek = float(daten.get("stehen_sek", 0.0))
@@ -92,20 +105,22 @@ func _physics_process(_takt: float) -> void:
 	if kit != null and kit.steht_still():
 		r = Vector2.ZERO   # Irrtürmer lädt die Überladung auf
 	var gesteuert := r != Vector2.ZERO
-	if not gesteuert and not ego and not spiel.kommandant_gewaehlt() and (am_boden() or (kit != null and luft)) and _angriff_t < 0.0:
+	if marsch:
+		r = _marschiere() if kit == null or not kit.steht_still() else Vector2.ZERO
+	elif not gesteuert and not ego and (stufen != null or not spiel.kommandant_gewaehlt()) and (am_boden() or (kit != null and luft)) and _angriff_t < 0.0:
 		r = _selbst()
 		if kit is FigurPaul and spiel.im_kampf():   # ohne Steuerung zur nächsten Münze
 			var m: Vector2 = (kit as FigurPaul).ziel_selbst()
 			if m != Vector2.INF and m.distance_to(position) > 3.0:
 				r = (m - position).normalized()
-	if not gesteuert and kit is FigurPaul:   # Paul läuft selbst zu seinem Bauplatz (Pauls Laden)
-		var br: Vector2 = (kit as FigurPaul).bau_richtung()
+	if not marsch and kit != null:   # Paul läuft selbst zu seinem Bauplatz (Pauls Laden), Sonde 7 fliegt den Bombenteppich
+		var br := kit.eigene_richtung()
 		if br != Vector2.INF:
 			r = br
 	if not ego:
 		_sprite.bewegt(r != Vector2.ZERO)
 	if r != Vector2.ZERO:
-		var schritt := r.normalized() * float(daten["tempo"]) * Werte.ZELLE * delta
+		var schritt := r.normalized() * float(daten["tempo"]) * Werte.ZELLE * delta * (kit.tempo_faktor() if kit != null else 1.0)
 		if not oben:
 			schritt *= karte.boden_tempo(position)   # Sumpf bremst, Eis beschleunigt (eigene Karten)
 		if absf(r.x) > 0.0:
@@ -146,6 +161,171 @@ func _selbst() -> Vector2:
 		elif weg.is_empty():
 			return Vector2.ZERO   # kein Weg (z. B. Gegner hinter Wällen): stehen bleiben
 	return (ziel - position).normalized() if position.distance_to(ziel) > 2.0 else Vector2.ZERO
+
+
+## Laufbefehl (Normalmodus): freies Feld = hinlaufen, reiner Erdwall = hinlaufen und hochklettern (wer klettern kann).
+## Der neue Posten ist das Ziel. Rückgabe: Meldung ("" = verstanden).
+func befehl_lauf(punkt: Vector2) -> String:
+	if gefallen or kit == null:
+		return ""
+	var z := karte.zelle_bei(punkt)
+	var hier := karte.zelle_bei(position) if not oben else _fuss_feld(posten_zelle, position)
+	var ziel := punkt
+	var wall := Karte.KEINE
+	if klettert_auf(z):
+		if oben and z == posten_zelle:
+			return ""
+		wall = z
+		ziel = karte.mitte(_fuss_feld(z, karte.mitte(hier)))
+	elif not karte.in_karte(z) or not karte.ist_begehbar(z):
+		ziel = kit.freies_feld(punkt)
+	var dort := karte.zelle_bei(ziel)
+	if not luft and hier != dort and karte.einheiten_weg(hier, dort).is_empty():
+		return tr("Dort kommt er nicht hin.") if stufen.held != "sonde7" else tr("Dort kommt sie nicht hin.")
+	kit.befehl()
+	anker = ziel
+	kletter_ziel = wall
+	marsch = true
+	kit.notiere("lauf", punkt)
+	return ""
+
+
+## Laufbefehl verwerfen (er bleibt, wo er ist).
+func befehl_ende() -> void:
+	marsch = false
+	kletter_ziel = Karte.KEINE
+
+
+## Kann er auf dieses Feld klettern? Nur reine Erdwälle mit freiem Feld daneben.
+func klettert_auf(z: Vector2i) -> bool:
+	return float(daten["wall_bonus"]) > 0.0 and not luft and karte.inhalt(z) == Karte.WALL and not karte.ausbau.has(z) \
+		and not karte.stuetze_von.has(z) and _fuss_feld(z, position) != Karte.KEINE
+
+
+## Freies Feld neben dem Wall `z`, das `von` am nächsten liegt.
+func _fuss_feld(z: Vector2i, von: Vector2) -> Vector2i:
+	var beste := Karte.KEINE
+	for n in Karte.NACHBARN:
+		var f: Vector2i = z + n
+		if karte.in_karte(f) and karte.ist_begehbar(f) and (beste == Karte.KEINE or von.distance_to(karte.mitte(f)) < von.distance_to(karte.mitte(beste))):
+			beste = f
+	return beste
+
+
+## Richtung auf dem Weg zum befohlenen Ziel; am Ziel klettert er bzw. bleibt stehen.
+func _marschiere() -> Vector2:
+	if oben:
+		var ab := _fuss_feld(posten_zelle, anker)
+		if ab == Karte.KEINE:
+			marsch = false
+			return Vector2.ZERO
+		oben = false
+		posten_zelle = Karte.KEINE
+		zustand = Zustand.BODEN
+		position = karte.mitte(ab)
+	if position.distance_to(anker) <= 4.0:
+		marsch = false
+		if kletter_ziel != Karte.KEINE and klettert_auf(kletter_ziel):
+			oben = true
+			posten_zelle = kletter_ziel
+			zustand = Zustand.AUF_POSTEN
+			position = karte.mitte(kletter_ziel) + Vector2(0, -12)
+		kletter_ziel = Karte.KEINE
+		return Vector2.ZERO
+	var ziel := anker
+	var hier := karte.zelle_bei(position)
+	var dort := karte.zelle_bei(anker)
+	if hier != dort and not luft:
+		var weg := karte.einheiten_weg(hier, dort)
+		if weg.size() >= 2:
+			ziel = karte.mitte(weg[1])
+		elif weg.is_empty():   # der Weg ist inzwischen verbaut
+			marsch = false
+			anker = position
+			return Vector2.ZERO
+	return (ziel - position).normalized()
+
+
+## Aufgezeichneten Befehl ausführen (Nachspielen): Laufbefehl, Ausbilden, Meisterwahl, Q/E/R.
+func fuehre_aus(a: Dictionary) -> String:
+	if kit == null:
+		return ""
+	var punkt := Vector2(float(a["px"]), float(a["py"]))
+	match str(a["taste"]):
+		"lauf":
+			return befehl_lauf(punkt)
+		"stufe":
+			return ausbilden()
+		"meister":
+			return "" if waehle_meister(str(a["platz"]), str(a["id"])) else "Karte nicht frei"   # sprache: fest (Protokoll)
+	return kit.taste(str(a["taste"]), punkt)
+
+
+# ------------------------------------------------------------ Stufen (Normalmodus)
+
+## „Ausbilden“: nächste Stufe sofort für Budget. Rückgabe: Meldung.
+func ausbilden() -> String:
+	if stufen == null or stufen.stufe >= HeldStufen.hoechste():
+		return ""
+	if gefallen:
+		return kit.gesperrt("n")
+	var preis := stufen.preis()
+	if not spiel.sandbox:
+		if int(spiel.budget) < preis:
+			return tr("Nicht genug Budget: Ausbilden kostet %d.") % preis
+		spiel.budget -= preis
+	kit.notiere("stufe", position)
+	stufen.steige()
+	return ""
+
+
+## Was ein Spielstand vom Helden merkt (Stufe, EXP, Meister-Karten, Pausen über Runden).
+func stand() -> Dictionary:
+	if stufen == null:
+		return {}
+	var aus := {"stufen": stufen.speichern(), "posten": [anker.x, anker.y] if anker != Vector2.INF else []}
+	if kit is FigurPaul:
+		aus["shift_rest"] = (kit as FigurPaul).shift_rest
+	return aus
+
+
+func lade_stand(d: Dictionary) -> void:
+	if stufen == null or d.is_empty():
+		return
+	stufen.lade(d.get("stufen", {}))
+	stufe_anwenden()
+	var p: Array = d.get("posten", [])
+	if p.size() == 2:
+		anker = Vector2(float(p[0]), float(p[1]))
+	if kit is FigurPaul:
+		(kit as FigurPaul).shift_rest = int(d.get("shift_rest", 0))
+
+
+func waehle_meister(platz: String, id: String) -> bool:
+	if stufen == null or not stufen.waehle(platz, id):
+		return false
+	spiel._notiere({"a": "figur", "taste": "meister", "x": 0, "y": 0, "px": 0.0, "py": 0.0, "platz": platz, "id": id})
+	return true
+
+
+## Mehr Leben aus der Stufe; das aktuelle Leben wächst um denselben Betrag mit.
+func stufe_anwenden() -> void:
+	var neu := roundf(float(daten["leben"]) * stufen.leben_faktor())
+	leben = clampf(leben + neu - max_leben, 1.0, neu) if not gefallen else leben
+	max_leben = neu
+
+
+func _aufstieg(stufe: int) -> void:
+	stufe_anwenden()
+	if gefallen:
+		return
+	var farbe := Color(str(Werte.HELD_AURA[stufen.held]["farbe"]))
+	HeldFx.zeige(spiel, "aufstieg", position, farbe.lightened(0.3))
+	if _sprite._angriff_sek <= 0.0 and not oben:
+		_sprite.einmal_name("aufstieg", 0.9)
+	Ton.am_ort(spiel, "ui-achievement", position)
+	if stufe == HeldStufen.frei_ab("meister"):
+		spiel.melde(tr("%s ist Meister! Wähle in der Bauphase am Emblem die Meister-Karten.") % tr(str(daten["name"])), 5.0)
 
 
 ## Angriff im Takt der Animation: Sie läuft einmal durch, und in den Bildern mit dem Laserblitz fällt je ein Schuss.
@@ -202,7 +382,7 @@ func _versuche(schritt: Vector2) -> void:
 
 
 func reichweite_jetzt() -> float:
-	return float(daten["reichweite"]) + (float(daten["wall_bonus"]) if oben else 0.0) + _hoehe()   # Anhöhe
+	return float(daten["reichweite"]) + (float(daten["wall_bonus"]) if oben else 0.0) + _hoehe() + (kit.weite_plus() if kit != null else 0.0)   # Anhöhe
 
 
 func am_boden() -> bool:
@@ -332,11 +512,15 @@ func taste_r(punkt: Vector2) -> String:
 
 func faellt() -> void:
 	gefallen = true
+	marsch = false
 	if kit != null:
 		kit.faellt()
 	if spiel.has_method("brakk_ereignis"):
 		spiel.brakk_ereignis("brakk_tod")   # Run-Protokoll
-	visible = false
+	if stufen != null:
+		_sterben()
+	else:
+		visible = false
 	for e in gesammelt:
 		if is_instance_valid(e):
 			e.folge = null
@@ -345,6 +529,49 @@ func faellt() -> void:
 		spiel.melde(tr("%s ist gefallen – zur nächsten Runde wieder bereit.") % tr(str(daten["name"])), 4.0)
 	elif not spiel.brakk_modus:
 		spiel.melde(tr("Brakk ist gefallen – zur nächsten Runde steht er wieder bereit."), 4.0)   # im Brakk-Mode meldet die Ego-Sicht den Respawn
+
+
+## Normalmodus: Sterbebewegung am Ort, danach steht dort bis zur nächsten Runde eine kleine Holo-Marke.
+const TOD_SEK := 1.1
+var _marke: HeldFx = null
+
+func _sterben() -> void:
+	ausgewaehlt = false
+	oben = false
+	posten_zelle = Karte.KEINE
+	luft = false
+	zustand = Zustand.BODEN
+	_sprite.hoehe = 0.0
+	_sprite.stirb(TOD_SEK)
+	Ton.am_ort(spiel, "death-tc", position)
+	kit.tod_bild()
+	queue_redraw()
+	var tw := create_tween()
+	tw.tween_interval(TOD_SEK + 0.5)
+	tw.tween_callback(func() -> void:
+		if gefallen:
+			_sprite.visible = false
+			_marke = HeldFx.zeige(spiel, "marke", position, Color(str(Werte.HELD_AURA[stufen.held]["farbe"])).lightened(0.2), 100000.0))
+
+
+## Zurück auf dem Feld: an der Basis hereingebeamt; von dort läuft er selbst zu seinem Posten. Blockiert nichts.
+func _zurueckkommen() -> void:
+	if is_instance_valid(_marke):
+		_marke.queue_free()
+	_marke = null
+	position = kit.freies_feld(karte.mitte(karte.basis) + Vector2(0, Werte.ZELLE * 1.5))   # davor, nicht hinter dem Gebäude
+	if anker == Vector2.INF:
+		anker = position
+	if karte.zelle_bei(position) != karte.zelle_bei(anker) and karte.einheiten_weg(karte.zelle_bei(position), karte.zelle_bei(anker)).is_empty():
+		anker = position   # der alte Posten ist zugebaut
+	_sprite.visible = true
+	_sprite.steh_auf()
+	_sprite.modulate.a = 0.0
+	HeldFx.zeige(spiel, "beam", position, Color(str(Werte.HELD_AURA[stufen.held]["farbe"])).lightened(0.35))
+	Ton.am_ort(spiel, "beamen", position)
+	var tw := create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_property(_sprite, "modulate:a", 1.0, 0.3)
 
 
 ## Brakk-Mode – nach dem Respawn-Timer an der Basis wieder aufstehen, voll geheilt.
@@ -374,12 +601,16 @@ func klon_anzeige() -> String:
 
 ## Zwischen den Runden: wieder aufstehen, voll geheilt; die Abklingzeit der Klonmaschine läuft eine Runde weiter.
 func neue_runde() -> void:
+	if stufen != null and not gefallen and spiel.welle > 1:
+		stufen.gib(float(Werte.HELD_STUFEN["sockel"]))   # überlebte Runde
 	if gefallen:
 		gefallen = false
 		visible = true
 		oben = false
 		posten_zelle = Karte.KEINE
 		position = karte.mitte(aufstellung)
+		if stufen != null:
+			_zurueckkommen()
 	zustand = Zustand.AUF_POSTEN if oben else Zustand.BODEN
 	if fortschritt != null:
 		fortschritt.gib(BrakkFortschritt.XP_WELLE, self)   # Brakk-Mode – Erfahrung für die abgewehrte Welle
@@ -396,6 +627,12 @@ func neue_runde() -> void:
 
 func _draw() -> void:
 	if gefallen:
+		return
+	if stufen != null:
+		kit.zeichne(self)   # Ring, Reichweite und Aura zeichnen held_steuerung.gd und held_aura.gd, Fähigkeiten stehen am Emblem
+		if leben < max_leben:
+			draw_rect(Rect2(-18, -70, 36, 6), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(-16, -68, 32.0 * clampf(leben / max_leben, 0.0, 1.0), 2), Color("ffd34d"))
 		return
 	# goldener Ring am Boden, damit man ihn im Gewühl findet
 	draw_arc(Vector2(0, 14 if not oben else 26), 17.0, 0.0, TAU, 24, Color("ffd34d"), 2.0)

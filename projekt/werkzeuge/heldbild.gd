@@ -1,0 +1,209 @@
+extends SceneTree
+## Fensterbilder eines Helden im Normalmodus (Emblem, Menü, Aura, Zielmodus, Fähigkeiten, Meisterwahl, Tod, Rückkehr).
+##   TD_OFFLINE=1 godot --path . --resolution 1920x1080 -s werkzeuge/heldbild.gd -- <Ordner> <held> <2d|hd> <de|en>
+## Schreibt <Ordner>/<held>_<2d|hd>_<sprache>_<name>.png. Schreibt user:// – eigenen Benutzerordner nehmen.
+
+var s: Node
+var ordner := ""
+var held := "brakk"
+var hd := false
+var sprache := "de"
+var _an := false
+
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	ordner = str(a[0])
+	held = str(a[1])
+	hd = a.size() > 2 and str(a[2]) == "hd"
+	sprache = str(a[3]) if a.size() > 3 else "de"
+	if DisplayServer.get_screen_count() > 1:
+		DisplayServer.window_set_current_screen(1)   # rechter Bildschirm
+	AudioServer.set_bus_mute(0, true)
+
+
+func _process(_delta: float) -> bool:
+	if not _an:
+		_an = true
+		_los()
+	if s != null and s._hud != null:
+		s._hud.pause_aus()
+		s._spawn_in = 1.0e9
+	return false
+
+
+func warte(sek: float) -> void:
+	await create_timer(sek, true, false, true).timeout
+
+
+func foto(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(ordner.path_join("%s_%s_%s_%s.png" % [held, "hd" if hd else "2d", sprache, name]))
+
+
+## Ausschnitt um den Helden, doppelt so groß.
+func nah(name: String, halb := Vector2i(230, 160), ort := Vector2.INF) -> void:
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	var m := Vector2i(s.welt_zu_bild(s.kommandant.position if ort == Vector2.INF else ort) * Vector2(img.get_size()) / root.get_visible_rect().size)
+	var r := Rect2i(m - halb, halb * 2).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	var teil := img.get_region(r)
+	teil.resize(r.size.x * 2, r.size.y * 2, Image.INTERPOLATE_NEAREST)
+	teil.save_png(ordner.path_join("%s_%s_%s_%s.png" % [held, "hd" if hd else "2d", sprache, name]))
+
+
+func _gegner(i: int, leben := 6000.0) -> Gegner:
+	var k: Kommandant = s.kommandant
+	if not s._welle.has("leben_faktor"):
+		s._welle["leben_faktor"] = 1.0
+	var g: Gegner = s._neuer_gegner(["hund", "schwarm"][i % 2], s.karte.zelle_bei(k.position), 0)
+	g.position = k.position + Vector2(110 + i * 16, -50 + i * 22)
+	g.max_leben = leben
+	g.leben = leben
+	return g
+
+
+## PliPlop rufen und abstellen: Markierung, Stützen einfahren, Rollen, Ausfahren.
+func _pliplop(von: Vector2i, nach: Vector2i) -> void:
+	var kit: FigurIrrtuermer = s.kommandant.kit
+	await warte(2.0)
+	kit.e_rest = 0.0
+	print("e2: ", kit.taste("e", Vector2.ZERO), " / ", kit.pp_wahl, " → ", nach)
+	await warte(0.2)
+	await foto("pp_wahl")
+	if s.kamera_2d != null:
+		s.kamera_2d._ziel_zoom = 0.8
+	for v: Vector2i in [Vector2i(5, 0), Vector2i(5, -2), Vector2i(4, 1), Vector2i(-4, 0), Vector2i(-4, -2), Vector2i(0, -4)]:
+		if kit.pp_grund(kit.pp_wahl, nach) != "":
+			nach = von + v
+	for e in s.einheiten.duplicate():   # freie Sicht: Truppen dahinter machen Türme in HD-2D durchsichtig
+		if not e is Kommandant:
+			e.nimm_schaden(99999.0)
+	for g in s.gegner.duplicate():
+		s.gegner_entfernt(g)
+	print("pp: ", kit.klick(nach))
+	for i in 40:
+		var p: Vector2 = s.turmfeuer.pp_roll_punkt(von)[0] if s.turmfeuer.pp_rollt.has(von) else Vector2.INF
+		await nah("pp%02d" % i, Vector2i(170, 200) if not hd else Vector2i(110, 90), p if p != Vector2.INF else s.karte.mitte(nach if kit.ist_pliplop(nach) else von))
+		await warte(0.07)
+
+
+func _truppe(v: Vector2) -> void:
+	var e := Einheit.new()
+	s.figuren.add_child(e)
+	e.start(s, s.karte, "technogunner", s.karte.zelle_bei(s.kommandant.position), 0, "", "")
+	e.position = s.kommandant.position + v
+	s.einheiten.append(e)
+
+
+func _los() -> void:
+	BrakkTutorial.erzwingen = false
+	OS.set_environment("TD_GRAFIK", "hd" if hd else "neu")
+	Sprache.setze(sprache)
+	(load("res://scripts/main.gd") as GDScript).set("naechster_start", "normal")
+	OS.set_environment("TD_KARTE_NAME", "paulland")
+	Werte.setze_anfuehrer(held)
+	s = load("res://main.tscn").instantiate()
+	root.add_child(s)
+	await warte(3.0)
+	while s.welle < 3:
+		s._naechste_bauphase()
+	s.budget = 5000
+	var z: Vector2i = s.karte.basis + Vector2i(-5, 0)
+	while not s.karte.ist_begehbar(z):
+		z.x -= 1
+	s.baue(z, Karte.KOMMANDANT, true)
+	var k: Kommandant = s.kommandant
+	var st: HeldSteuerung = s.held_steuerung
+	var pz := z + Vector2i(1, 2)
+	if held == "irrtuermer":
+		BotApi.new(s).wunschturm(pz, "pliplop")
+	s.zeige_ort(k.position)
+	if s.kamera_2d != null:
+		s.kamera_2d._ziel_zoom = 1.6
+	elif s.hd != null:
+		s.hd._tz = 0.6
+	await warte(1.0)
+	s.zeige_ort(k.position)   # nach dem Zoomen: 2D behält sonst die alte Bildmitte
+	await warte(0.3)
+	st.waehle()
+	st.oeffne_menue()
+	await warte(0.4)
+	await foto("menue1")
+	st.oeffne_menue()
+	k.stufen.setze(7)
+	k.stufe_anwenden()
+	s.starte_welle(true)
+	for v: Vector2 in [Vector2(-70, 30), Vector2(-40, 80), Vector2(50, 70), Vector2(-330, 0)]:
+		_truppe(v)
+	k.unverwundbar = 999.0
+	await warte(1.0)
+	await foto("aura")
+	for i in 5:
+		_gegner(i)
+	for i in 8:
+		await warte(0.09)
+		await nah("angriff%d" % i, Vector2i(110, 90))
+	for t: String in ["q", "e", "r"]:
+		var punkt := k.position + Vector2(150, 0)
+		if held == "irrtuermer" and t == "q":
+			punkt = s.karte.mitte(pz)
+		if held == "paul" and t == "r":
+			s.karte.cp_feind[0] = true
+		if not k.kit.braucht_ziel(t).is_empty() and t != "r":
+			Input.warp_mouse(s.welt_zu_bild(punkt))
+			root.warp_mouse(s.welt_zu_bild(punkt) * Vector2(root.size) / root.get_visible_rect().size)
+			st.druecke(t)
+			await warte(0.3)
+			await foto("ziel_" + t)
+			st.brich_ab()
+		print(t, ": ", k.kit.taste(t, punkt))
+		if k.kit.wartet_auf_klick():
+			k.kit.klick(z + Vector2i(-3, 1))
+		for i in 6:
+			await warte(0.22)
+			await nah("%s%d" % [t, i])
+	if held == "irrtuermer":
+		await _pliplop(z + Vector2i(-3, 1), z + Vector2i(2, 3))
+	for g in s.gegner.duplicate():
+		s.gegner_entfernt(g)
+	k.unverwundbar = 0.0
+	k.kit.faellt()
+	k.luft = false
+	k.leben = 1.0
+	k.nimm_schaden(99999.0)
+	for i in 5:
+		await nah("tod%d" % i, Vector2i(110, 90))
+		await warte(0.28)
+	await warte(1.0)
+	await foto("gefallen")
+	s._naechste_bauphase()
+	s.zeige_ort(k.position)
+	for i in 6:
+		await warte(0.16)
+		await nah("zurueck%d" % i, Vector2i(110, 90))
+	k.stufen.gib(9999.0)
+	await warte(0.5)
+	await nah("aufstieg")
+	await warte(0.5)
+	await foto("wahl")
+	for p: String in HeldStufen.PLAETZE:
+		k.waehle_meister(p, str(k.stufen.karten(p)[0]["id"]))
+	await warte(0.5)
+	await foto("menue10")
+	st.oeffne_menue()
+	var lex: Variant = s._lexikon   # Übersicht [I]: der Held mit Stufenleiter und Meister-Karten
+	lex.visible = true   # setzt die Auswahl zurück, darum zuerst
+	await warte(0.2)
+	lex._reiter = 1
+	for i in (lex._daten[1] as Array).size():
+		if str(lex._daten[1][i]["name"]).contains(tr(str(k.daten["name"]))):
+			lex._wahl[1] = i
+	lex.queue_redraw()
+	await warte(0.4)
+	lex._scroll_nach(150.0)
+	lex._textfeld.queue_redraw()
+	await warte(0.3)
+	await foto("uebersicht")
+	print("HELDBILD fertig")
+	quit()

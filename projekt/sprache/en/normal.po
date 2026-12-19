@@ -222,9 +222,6 @@ msgstr "More buildings: The gate [6] lets only your troops through the wall. Wal
 msgid "Die Batterie [5] feuert weit und über Wälle auf Gruppen – aber nur, wenn ihre drei Piloten an Bord sind. Die kommen aus der angebauten Pilotenfabrik. Ihr Menü hat eigene Stufen, bis hin zu einem Energieschild auf dem Weg."
 msgstr "The battery [5] fires far and over walls at groups – but only when its three pilots are on board. They come from the attached pilot factory. Its menu has its own tiers, all the way up to an energy shield across the path."
 
-msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf."
-msgstr "And then there's Commander Brakk [8]: once per game, and you steer him with W A S D. Q rallies troops and charges, E climbs onto a wall, R sets up the cloning machine."
-
 msgid "Checkpoints und Gegner"
 msgstr "Checkpoints and Enemies"
 
@@ -1150,12 +1147,6 @@ msgstr "No room for the Pilot Factory next to it – rotate with [T]."
 msgid "Kein Platz – die Batterie braucht zwei Felder und eins für die Pilotenfabrik. Mit [T] drehen."
 msgstr "No room – the battery needs two tiles plus one for the Pilot Factory. Rotate with [T]."
 
-msgid "%s handelt selbst. Anklicken = steuern: [WASD] bewegen, [Q] [E] [R] Fähigkeiten."
-msgstr "%s acts on their own. Click = control: [WASD] move, [Q] [E] [R] abilities."
-
-msgid "Kommandant Brakk handelt selbst. Anklicken = steuern: [WASD] bewegen · [Q] Sammeln, nochmal [Q] Losschlagen · [E] auf den Wall/herunter · [R] Klonmaschine. [Esc] oder Klick ins Leere lässt ihn los."
-msgstr "Commander Brakk acts on his own. Click = control: [WASD] move · [Q] Rally, [Q] again Charge · [E] onto/off the wall · [R] Cloning Machine. [Esc] or a click on empty ground releases him."
-
 msgid "Schildgenerator: Die Kuppel deckt den ganzen Ring. Truppen darunter nehmen 40 % weniger Schaden, Steine und Rauch prallen ab."
 msgstr "Shield Generator: the dome covers the whole ring. Troops below take 40% less damage, stones and smoke bounce off."
 
@@ -1351,12 +1342,6 @@ msgstr "Reinforces a wall: the first blast only hits the Wall Armor, the wall st
 msgid "Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann."
 msgstr "Paul (%d, once per match): flicks gold coins and collects loose change. After that [8] opens his shop – buildings only Paul himself can build."
 
-msgid "Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen)."
-msgstr "Once per match: click a free tile. %s acts on their own; click = control with [WASD], [Q] [E] [R] abilities (Overview [I] → Troops)."
-
-msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s."
-msgstr "Once per match: click a free tile. He acts on his own; click = control with [WASD], [Q] Rally/Charge, [E] Climb, [R] Cloning Machine%s."
-
 msgid "Zieht alle %d s die Gegner in seiner Linie (%d Felder) heran. [T] dreht die Richtung."
 msgstr "Every %d s pulls in the enemies in its line (%d tiles). [T] turns the direction."
 
@@ -1433,3 +1418,20 @@ msgstr "ELITE · Round %d"
 
 msgid "%s rückt aus"
 msgstr "%s moves out"
+
+# ---- Helden im Normalmodus (main.gd, tutorial.gd)
+
+msgid "%s handelt selbst. Anklicken oder [C]: Klick = hinlaufen, [Q] [E] [R] Fähigkeiten ab Stufe 3."
+msgstr "%s acts alone. Click or press [C]: click = move there, [Q] [E] [R] abilities from Level 3."
+
+msgid "Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Tempo-Boost · [E] Geldregen · [R] halten: Reality Shift."
+msgstr "Paul's buildings (build phase only): on free tiles or walls – Paul walks there and builds. [Q] Speed Boost · [E] Money Rain · hold [R]: Reality Shift."
+
+msgid "Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken oder [C], dann Klick = hinlaufen. [Q] [E] [R] Fähigkeiten (Übersicht [I] → Anführer)."
+msgstr "Once per game: click a free tile. %s acts alone; click or [C], then click = move there. [Q] [E] [R] abilities (Overview [I] → Leaders)."
+
+msgid "Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken oder [C], dann Klick = hinlaufen oder auf einen Erdwall klettern. [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine%s."
+msgstr "Once per game: click a free tile. He acts alone; click or [C], then click = move there or climb a wall. [Q] Power Shot, [E] Light Pillar, [R] Cloning Machine%s."
+
+msgid "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R]."
+msgstr "And then there's Commander Brakk [8]: once per game. Click him or press [C], then click where he should stand. He levels up to 10: Power Shot [Q] and Light Pillar [E] from 3, his aura from 5, the Cloning Machine [R] from 7."

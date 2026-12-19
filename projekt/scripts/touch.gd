@@ -76,7 +76,7 @@ func _ready() -> void:
 
 
 func _brakk_an() -> bool:
-	return spiel != null and spiel.has_method("kommandant_gewaehlt") and spiel.kommandant_gewaehlt() and spiel.phase != 2
+	return spiel != null and spiel.get("brakk_modus") == true and spiel.has_method("kommandant_gewaehlt") and spiel.kommandant_gewaehlt() and spiel.phase != 2
 
 
 func _knopf_bei(p: Vector2) -> int:

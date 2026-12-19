@@ -8,8 +8,8 @@ extends SceneTree
 ##      Schweben: Nahkämpfer erreichen sie nicht (Welle mit Hund daneben), über einem Wall gelandet = nächstes freies Feld;
 ##      R einmal je Runde; Fähigkeiten stehen im Partieprotokoll.
 ##   2. Irrtürmer: E ohne PliPlop gesperrt; E + Klick stellt den PliPlop um (Bauregeln, Stufe/Pfad ziehen mit, Protokoll,
-##      Phantom-Zustand); Q lädt (steht still), dann doppelte Schussrate; Großer Plop wirkt nur 10 s; R einmal je Runde.
-##   3. Brakk als Figur unverändert: kein Kit, KOMMANDANT-Werte, Q Sammeln, E Klettern, R Klonmaschine, Checkpoint-Faktor.
+##      Phantom-Zustand); Q überlädt einen Turm (doppelte Schussrate); Großer Plop wirkt nur 10 s; R einmal je Runde.
+##   3. Brakk: Kit FigurBrakk, Q Ladeschuss, E Lichtsäule, R Klonmaschine (Steuerung, Stufen, Meister: heldtest.gd).
 ##   4. Paul: seit 8.12. eigene Figur (150, Kit FigurPaul) – ausführlich in werkzeuge/paultest.gd.
 ## Am Ende „TEST FIGUR OK“ oder die Fehler. Schreibt Zwischenstand und Profil (user://) – eigenen Benutzerordner nehmen.
 
@@ -126,6 +126,7 @@ func _kaufe() -> Kommandant:
 	pruefe(s().baue(z, KOMMANDANT, true) and s().kommandant != null, "%s: Figur gekauft" % Werte.anfuehrer)
 	pruefe(vorher - int(s().budget) == s().kosten(KOMMANDANT), "%s: Preis %d" % [Werte.anfuehrer, vorher - int(s().budget)])
 	pruefe(s().bau_hindernis(_frei_mit_luft(z.x + 4), KOMMANDANT) != "" and not s().baue(_frei_mit_luft(z.x + 4), KOMMANDANT, true), "%s: kein zweiter Kauf" % Werte.anfuehrer)
+	s().kommandant.stufen.setze(7)   # alle Fähigkeiten frei
 	return s().kommandant
 
 
@@ -136,11 +137,12 @@ func _sonde_kauf() -> void:
 	_runde(3)
 	var k := _kaufe()
 	pruefe(k.kit is FigurSonde and str(k.daten["name"]) == "Sonde 7", "Sonde 7: Kit FigurSonde")
-	pruefe(is_equal_approx(k.max_leben, float(Werte.FIGUR_SONDE7["leben"])) and k._sprite.texture != null and k._sprite._bilder.size() == 6, "Sonde 7: Leben und Blatt mit 6 Zeilen")
+	pruefe(is_equal_approx(k.max_leben, float(Werte.FIGUR_SONDE7["leben"])) and k._sprite.texture != null and k._sprite._bilder.size() == 8, "Sonde 7: Leben und Blatt mit 8 Zeilen")
 	pruefe(s()._hud.kacheln[KOMMANDANT].name_text == "Sonde 7", "Sonde 7: Kachel heißt „%s“" % s()._hud.kacheln[KOMMANDANT].name_text)
 
 
 func _sonde_q() -> void:
+	s().phase = 1   # Q und R gehen nur in der Welle
 	var k: Kommandant = s().kommandant
 	var kit: FigurSonde = k.kit
 	var Z := Werte.ZELLE
@@ -153,6 +155,8 @@ func _sonde_q() -> void:
 	var hinten := _gegner("hund", k.position + Vector2(-2.0 * Z, 0))
 	var seite := _gegner("hund", k.position + Vector2(0, -2.0 * Z))
 	var gross := _gegner("schwarm", k.position + Vector2(1.6 * Z, 0.3 * Z))
+	for g: Gegner in [vorn, hinten, seite, gross]:   # überlebt den Treffer, sonst kein Rückstoß
+		g.leben = 5000.0
 	var lv := [vorn.leben, hinten.leben, seite.leben, gross.leben]
 	var pv := vorn.position
 	var pg := gross.position
@@ -172,6 +176,7 @@ func _sonde_q() -> void:
 	for i in 16:
 		kit.weiter(0.5)
 	pruefe(kit.q_rest <= 0.0, "Q: nach 14 s wieder bereit")
+	s().phase = 0
 
 
 func _neue_truppe(p: Vector2) -> Einheit:
@@ -185,6 +190,7 @@ func _neue_truppe(p: Vector2) -> Einheit:
 
 
 func _sonde_e() -> void:
+	s().phase = 1   # Q und R gehen nur in der Welle
 	var k: Kommandant = s().kommandant
 	var kit: FigurSonde = k.kit
 	var Z := Werte.ZELLE
@@ -209,9 +215,11 @@ func _sonde_e() -> void:
 	for e in [verletzt, heil, weit]:
 		s().einheiten.erase(e)
 		e.queue_free()
+	s().phase = 0
 
 
 func _sonde_r() -> void:
+	s().phase = 1   # Q und R gehen nur in der Welle
 	var k: Kommandant = s().kommandant
 	var kit: FigurSonde = k.kit
 	var t := k.taste_r(k.position + Vector2(40, 0))
@@ -219,6 +227,7 @@ func _sonde_r() -> void:
 	pruefe(k.taste_r(k.position).contains("einmal je Runde"), "R: zweimal gesperrt")
 	pruefe(str(s().stelle_klonmaschine(s().karte.zelle_bei(k.position))).contains("einmal je Runde") and s().klonmaschine == null, "R: Handy-Knopf R stellt keine Klonmaschine")
 	pruefe(_protokoll_hat("r"), "R: steht im Partieprotokoll")
+	s().phase = 0
 
 
 func _sonde_schweben_welle() -> void:
@@ -300,14 +309,17 @@ func _irr() -> void:
 	var zellen := {pz: {"typ": "wall", "ausbau": "turm", "art": "pliplop", "stufe": 2}}
 	Phantom._wende_an(zellen, {}, {"a": "figur", "taste": "pp", "x": ziel.x, "y": ziel.y, "vx": pz.x, "vy": pz.y})
 	pruefe(not zellen.has(pz) and str(zellen.get(ziel, {}).get("art", "")) == "pliplop", "Phantom: PliPlop umgezogen")
-	# Q: lädt 0,6 s (steht still), dann 8 s doppelt
-	k.taste_q(k.position)
-	pruefe(is_equal_approx(kit.q_rest, 16.0) and kit.steht_still() and not kit.waffe_frei(), "Q: lädt auf, steht still")
-	kit.weiter(0.7)
-	pruefe(not kit.steht_still() and is_equal_approx(kit.takt_faktor(), 2.0), "Q: doppelte Schussrate")
+	s().phase = 1
+	# Q: überlädt den angeklickten Turm 8 s lang, er selbst läuft und schießt weiter
+	k.position = karte.mitte(ziel) + Vector2(0, 80)
+	pruefe(k.taste_q(_frei_mitte()) != "" and kit.q_rest == 0.0, "Q: daneben geklickt kostet nichts")
+	k.taste_q(karte.mitte(ziel))
+	pruefe(is_equal_approx(kit.q_rest, 16.0) and not kit.steht_still() and kit.waffe_frei(), "Q: er steht nicht still")
+	pruefe(is_equal_approx(kit.turm_takt(ziel), 2.0), "Q: der Turm feuert doppelt so schnell")
 	for i in 17:
 		kit.weiter(0.5)
-	pruefe(is_equal_approx(kit.takt_faktor(), 1.0) and kit.q_rest > 0.0, "Q: nach 8 s vorbei, noch gesperrt")
+	pruefe(is_equal_approx(kit.turm_takt(ziel), 1.0) and kit.q_rest > 0.0, "Q: nach 8 s vorbei, noch gesperrt")
+	s().phase = 1
 	# R: Großer Plop 10 s
 	k.taste_r(k.position)
 	pruefe(is_equal_approx(karte.plop_rest, 10.0) and kit.r_genutzt, "R: Großer Plop an")
@@ -320,27 +332,29 @@ func _irr() -> void:
 	pruefe(karte.plop_rest == 0.0, "R: nach 10 s vorbei")
 	pruefe(tb == null or tb is TurmBild, "R: Turmbild vorhanden")
 	pruefe(_protokoll_hat("q") and _protokoll_hat("r"), "Q/R: stehen im Partieprotokoll")
+	s().phase = 0
 	# Checkpoint-Faktor nur bei Brakk
 	pruefe(k.kit != null, "Irrtürmer: kein Brakk-Checkpoint-Faktor (Kit gesetzt)")
 
 
-# ------------------------------------------------------------ Brakk unverändert
+func _frei_mitte() -> Vector2:
+	return s().karte.mitte(_frei_mit_luft())
+
+
+# ------------------------------------------------------------ Brakk
 
 func _brakk() -> void:
 	_runde(3)
 	var k := _kaufe()
-	pruefe(k.kit == null and k.daten == Werte.KOMMANDANT and k._sprite._bilder.size() == 3, "Brakk: kein Kit, Werte wie KOMMANDANT")
-	var t := k.taste_q(k.position)
-	pruefe(t == "Keine Bodentruppen in der Nähe." and is_equal_approx(k.q_rest, float(Werte.KOMMANDANT["sammel_abklingzeit"])), "Brakk Q: Sammeln wie bisher („%s“)" % t)
-	pruefe(k.taste_e(k.position) == "Kein Erdwall direkt daneben.", "Brakk E: Klettern wie bisher")
+	pruefe(k.kit is FigurBrakk and k.daten["blatt"] == Werte.FIGUR_BRAKK["blatt"], "Brakk: Kit FigurBrakk")
+	pruefe(k.taste_q(k.position) == "Erst in der Welle.", "Brakk Q: in der Bauphase gesperrt")
+	s().phase = 1
+	k.taste_q(k.position + Vector2(100, 0))
+	pruefe(k.kit.q_rest > 0.0 and k.kit.steht_still(), "Brakk Q: lädt den Ladeschuss")
+	k.taste_e(k.position + Vector2(100, 0))
+	pruefe(k.kit.e_rest > 0.0 and k.kit.saeulen.size() == 1, "Brakk E: Lichtsäule")
+	s().phase = 0
 	var w: Vector2i = s().karte.zelle_bei(k.position) + Vector2i(1, 0)
-	s().karte.setze(w, Karte.WALL)
-	k.e_rest = 0.0
-	pruefe(k.taste_e(s().karte.mitte(w)).begins_with("Brakk steht auf dem Wall") and k.oben, "Brakk E: klettert auf den Wall")
-	k.e_rest = 0.0
-	k.taste_e(k.position)
-	pruefe(not k.oben, "Brakk E: wieder unten")
-	pruefe(k.taste_r(k.position) == "", "Brakk: taste_r ohne Kit leer")
 	pruefe(str(s().stelle_klonmaschine(_frei_mit_luft(w.x + 3))).begins_with("Klonmaschine steht"), "Brakk R: Klonmaschine wie bisher")
 	pruefe(s()._hud.kacheln[KOMMANDANT].name_text == "Brakk", "Brakk: Kachel heißt Brakk")
 

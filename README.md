@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.5** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.6** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,13 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.6:**
+
+- Helden im Normalmodus neu: anklicken und per Klick laufen lassen, im Kampf und beim Ausbilden von Stufe 1 bis 10 aufsteigen, am Ende eine Meister-Karte wählen
+- Jeder Held mit eigener Aura und neuen Fähigkeiten auf Q, E und R, dazu Heldenmenü und Emblem mit Stufe und Abklingzeiten
+- Neue Angriffs-, Aufstiegs- und Sterbebewegungen für alle vier Helden, Zielhilfen am Boden
+- Irrtürmer: PliPlop zeigt beim Abstellen, welches Feld erlaubt ist, und rollt mit Neigung, Nachfedern und Staub
 
 **Neu in Patch 1.5:**
 

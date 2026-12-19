@@ -33,6 +33,9 @@ static func pruefe(baum: SceneTree, spiel_knoten: Node) -> void:
 	var a := WebMess.parameter("ablauf")
 	if a == "":
 		return
+	if WebMess.parameter() == "normal":
+		baum.root.add_child.call_deferred(WebAblaufHelden.new())
+		return
 	var n := WebAblauf.new()
 	n.spiel = spiel_knoten
 	n.sicht = "schulter" if a == "schulter" else "ego"

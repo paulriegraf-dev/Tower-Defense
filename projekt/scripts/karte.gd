@@ -778,6 +778,11 @@ func _diagonal_paar(z: Vector2i) -> Array[Vector2i]:
 	return paar
 
 
+## Aura „Wartung“ des Helden Irrtürmer: so viele Felder schießt der Turm weiter.
+func _held_weite(z: Vector2i) -> float:
+	return spiel.held_aura.turm_weite(z) if spiel != null and spiel.get("held_aura") != null else 0.0
+
+
 ## Ein Wert des Turms auf `z` mit seiner Stufe: Stufe 2 und die Stufe-3-Fähigkeit überschreiben Werte.TURMARTEN.
 ## `vorgabe`, wenn der Turm den Wert gar nicht hat (z. B. Fähigkeiten wie "ziele").
 func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Variant:
@@ -790,7 +795,7 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		if stufe >= 2 and not pfad.is_empty():
 			wert = (pfad["stufen"][clampi(stufe - 2, 0, 2)] as Dictionary).get(schluessel, wert)
 		if schluessel == "reichweite" and wert != null:
-			wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite"))
+			wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite") + _held_weite(z))
 		elif schluessel == "schaden" and wert != null:
 			wert = float(wert) * Werte.mod_faktor("turm_schaden") * (_kommando_mal() if kommando else 1.0)
 		return wert
@@ -824,7 +829,7 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		elif schluessel == "reichweite":
 			wert = float(wert) + float(Werte.TURM_STUFE_4["reichweite"])
 	if schluessel == "reichweite" and wert != null:
-		wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite"))   # Anhöhe, Werte-Mod
+		wert = maxf(0.5, float(wert) + anhoehe_bonus(z) + Werte.mod("turm_reichweite") + _held_weite(z))   # Anhöhe, Werte-Mod
 	elif schluessel == "schaden" and wert != null:
 		wert = float(wert) * Werte.mod_faktor("turm_schaden")   # Werte-Mod
 	return wert

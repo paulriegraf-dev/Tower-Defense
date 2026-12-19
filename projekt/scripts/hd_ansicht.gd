@@ -65,7 +65,7 @@ func einrichten(p_spiel: Node) -> void:
 	(spiel as CanvasItem).visibility_layer = SCHICHT_OBERFLAECHE | SCHICHT_KARTE | SCHICHT_DECKE | SCHICHT_FIGUR
 	spiel.figuren.visibility_layer = SCHICHT_DECKE
 	for k in spiel.get_children():
-		if k == karte:
+		if k == karte or k is HeldAura or k is HeldSteuerung:   # am Boden unter allen Figuren, dort mischen Farben richtig
 			_setze_schicht(k, SCHICHT_KARTE)
 		elif k == spiel.figuren:
 			_setze_schicht_figuren(k)
@@ -344,7 +344,7 @@ func _bei_neuem_knoten(n: Node) -> void:
 		return
 	if spiel.figuren.is_ancestor_of(n):
 		(n as CanvasItem).visibility_layer = SCHICHT_FIGUR if n is Sprite2D else SCHICHT_DECKE
-	elif karte.is_ancestor_of(n):
+	elif karte.is_ancestor_of(n) or n is HeldAura or n is HeldSteuerung:
 		(n as CanvasItem).visibility_layer = SCHICHT_KARTE
 	elif n.get_parent() == spiel and n is Node2D:
 		(n as CanvasItem).visibility_layer = SCHICHT_DECKE
@@ -660,6 +660,9 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	var neigung := float(traeger.get_meta("neigung", 0.0)) if ego != null and traeger is Einheit and s == (traeger as Einheit)._sprite else 0.0
 	if neigung != 0.0:
 		billboard = BaseMaterial3D.BILLBOARD_DISABLED   # Boss-Präsenz 1d: vorgebeugt (zur Kamera gedreht, um den Fußpunkt geneigt)
+	var rollt_schief := ego == null and traeger is TurmBild and traeger.rotation != 0.0   # PliPlop neigt sich beim Rollen
+	if rollt_schief:
+		billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	var fest: Variant = traeger.get_meta("bild_fest") if ego != null and traeger.has_meta("bild_fest") else null   # Übungshalle: Bild steht fest zur Halle
 	if fest != null:
 		billboard = BaseMaterial3D.BILLBOARD_DISABLED
@@ -673,10 +676,15 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 		var w := deg_to_rad(neigung) * (1.0 if b.flip_h else -1.0)
 		b.basis = Basis(Vector3.UP, atan2(zu.x, zu.z)) * Basis(Vector3.BACK, w) * Basis.from_scale(stauch)
 		b.set_meta("geneigt", true)
+	elif rollt_schief:
+		b.basis = kamera.global_basis.orthonormalized() * Basis(Vector3.BACK, -traeger.rotation) * Basis.from_scale(stauch)
+		b.set_meta("geneigt", true)
 	elif b.has_meta("geneigt"):
 		b.remove_meta("geneigt")
 		b.basis = Basis.from_scale(stauch)
 	b.set_meta("turm", traeger is TurmBild)
+	if traeger is HeldFx and not b.has_meta("effekt"):
+		b.set_meta("effekt", true)   # Staub und Funken machen Türme nicht durchsichtig
 	if ego != null and traeger is Einheit and s != (traeger as Einheit)._sprite:
 		# Ego-Sicht – Nebenbilder einer Truppe (Rangwinkel der Benannten) tragen keinen eigenen zweiten Balken
 		for n: Node in _balken.get(id, []):
@@ -951,7 +959,7 @@ func _tuerme_durchsichtig() -> void:
 	var figuren: Array[Vector3] = []
 	for id in _bilder:
 		var b: Sprite3D = _bilder[id]
-		if b.visible and not b.get_meta("turm", false):
+		if b.visible and not b.get_meta("turm", false) and not b.has_meta("effekt"):
 			figuren.append(b.position)
 	for id in _bilder:
 		var b: Sprite3D = _bilder[id]
@@ -3019,6 +3027,12 @@ func _kamera_setzen() -> void:
 
 var _links_start := Vector2.INF   # Linksklick: Startpunkt, um Ziehen (Schwenken) von einem Klick zu unterscheiden
 var _links_zieht := false
+
+
+## Kamera auf einen Ort der Karte richten (fährt weich hin).
+func zeige_ort(p: Vector2) -> void:
+	_tcx = p.x / Werte.ZELLE
+	_tcz = (p.y - Werte.KARTE_OBEN) / Werte.ZELLE
 
 
 func _schwenke(relativ: Vector2) -> void:

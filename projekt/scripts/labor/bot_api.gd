@@ -466,7 +466,7 @@ func sichern() -> Dictionary:
 		zonen.append({"art": b.art, "zelle": b.zelle, "index": b.get_index(), "position": b.position, "werte": _felder(b), "hq": b == spiel.hq})
 	var brakk := {}
 	if spiel.kommandant != null:
-		brakk = {"aufstellung": spiel.kommandant.aufstellung, "index": spiel.kommandant.get_index(), "position": spiel.kommandant.position, "werte": _felder(spiel.kommandant)}
+		brakk = {"aufstellung": spiel.kommandant.aufstellung, "index": spiel.kommandant.get_index(), "position": spiel.kommandant.position, "werte": _felder(spiel.kommandant), "held": spiel.kommandant.stand()}
 	# Sonde 7 – überlebende Truppen stehen in der Bauphase am HQ (scripts/namhaft.gd).
 	# Die Fabriken ohne ihre Truppenliste (die Liste zeigt auf lebende Knoten) und je Truppe ihre Daten.
 	var fabriken := {}
@@ -574,6 +574,7 @@ func laden(stand: Dictionary) -> void:
 			var bk: Dictionary = kn["brakk"]
 			spiel._setze_kommandant(bk["aufstellung"])
 			_setze_felder(spiel.kommandant, bk["werte"])
+			spiel.kommandant.lade_stand(bk.get("held", {}))
 			spiel.kommandant.position = bk["position"]
 	neu.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
 	for x: Array in neu:

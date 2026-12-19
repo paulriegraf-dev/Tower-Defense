@@ -19,6 +19,7 @@ Neues wird in die Datei des eigenen Bereichs geschrieben. Inhalte wurden am 17.1
 | `doku/anfuehrer.md` | Anführer | Anführerwahl vor der Partie, die Anführer und ihre Freischaltung |
 | `doku/anfuehrer-paul.md` | Anführer Paul | Held Paul, Runde 9.12. abends (übergreifend) |
 | `doku/sonde7-irrtuermer.md` | Figuren Sonde 7 und Irrtürmer | Sonde 7, Irrtürmer, PliPlop im Normalmodus, Runden 8.–10.12. (Boss-Arena, Hangar, Batterie-Pfade) |
+| `doku/helden-normal.md` | Helden im Normalmodus | Klick-Steuerung, Stufen 1–10, Auren, Fähigkeiten, Meister-Karten, Emblem und Heldenmenü |
 | `doku/sprache.md` | Sprache (Deutsch / Englisch) | Aufbau der PO-Dateien, Regeln, `sprachpruefung.gd` |
 | `doku/browser-leistung.md` | Browser: Shader vorwärmen, Hänger-Test, Messen | Vorwärmen, Hänger-Test, Vorwärm-Katalog neu sammeln, Messen |
 | `doku/web-veroeffentlichen.md` | Web-Version veröffentlichen | Ablauf der Veröffentlichung (nur Hauptchat, auf Pauls Wort) |

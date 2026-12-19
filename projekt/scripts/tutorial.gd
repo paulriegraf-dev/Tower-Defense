@@ -871,7 +871,7 @@ func _baue_schritte() -> Array:
 			"ziel": func(): return _knopf_von(Karte.TOR)},
 		{"id": "batterie", "text": "Die Batterie [5] feuert weit und über Wälle auf Gruppen – aber nur, wenn ihre drei Piloten an Bord sind. Die kommen aus der angebauten Pilotenfabrik. Ihr Menü hat eigene Stufen, bis hin zu einem Energieschild auf dem Weg.",
 			"ziel": func(): return _knopf_von(Karte.BATTERIE)},
-		{"id": "brakk", "text": "Und dann ist da Kommandant Brakk [8]: einmal pro Partie, du steuerst ihn mit W A S D. Q sammelt Truppen und schlägt los, E klettert auf einen Wall, R stellt die Klonmaschine auf.",
+		{"id": "brakk", "text": "Und dann ist da Kommandant Brakk [8]: einmal pro Partie. Klick ihn an oder drück [C], dann klick dorthin, wo er stehen soll. Er steigt bis Stufe 10 auf: ab 3 Ladeschuss [Q] und Lichtsäule [E], ab 5 seine Aura, ab 7 die Klonmaschine [R].",
 			"ziel": func(): return _knopf_von(Karte.KOMMANDANT)},
 		# --- Checkpoints und Gegner
 		{"id": "checkpoints", "thema": "Checkpoints und Gegner", "text": "Ab Runde %d nehmen die Gegner die Checkpoints ein, wenn sie dort stehen bleiben. Ein verlorener Checkpoint ist gefährlich: Die nächste Welle startet dort. Eine deiner Truppen geht ihn zurückholen, sobald es ruhig ist.",

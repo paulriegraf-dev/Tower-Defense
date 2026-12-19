@@ -4,6 +4,8 @@ extends Sprite2D
 ## drei Zeilen (Stehen, Laufen, Angriff), quadratische Zellen, Blick nach rechts, Figur steht mittig unten.
 ## Figuren Sonde 7 / Irrtürmer haben dazu Zeilen für Q, E, R (einmal abspielen, dann zurück) und
 ## eine gehaltene Schleife (Sonde 7: Düsen beim Schweben). Brakk und Truppen nutzen nur die ersten drei Zeilen.
+## Helden des Normalmodus können weitere Zeilen benennen („reihen“ in den Daten: "tod", "aufstieg" …) und ein eigenes
+## Blatt für den Blick nach links haben („blatt_links“, ebenfalls nach rechts gezeichnet und gespiegelt gezeigt).
 
 enum { STEHEN, LAUFEN, ANGRIFF, Q, E, R }
 
@@ -25,6 +27,9 @@ var hoehe := 0.0                   # so viele Bildpunkte über dem Boden (Schweb
 var _fuss_y := 22.0
 var _gehoben := false
 var _massstab := 1.0
+var reihen := {}                   # Name -> Zeile ("tod", "aufstieg", …)
+var _blatt := {}                   # {false: Blick rechts, true: Blick links} – leer = ein Blatt für beide
+var _am_boden := false             # gefallen: letztes Bild der Sterbezeile bleibt stehen
 var stehen_sek := 0.0              # eigene Dauer der Steh-Schleife in echter Zeit (0 = SCHLEIFE_SEK, mit Spieltempo)
 
 
@@ -42,6 +47,10 @@ func einrichten(daten: Dictionary) -> void:
 	_massstab = scale.x
 	region_enabled = true
 	_zeige(0)
+	reihen = daten.get("reihen", {})
+	if daten.has("blatt_links"):
+		_blatt = {false: texture, true: load(str(daten["blatt_links"]))}
+	offset.y += float(daten.get("fuss", 0.0))
 	_normal = {"tex": texture, "zelle": _zelle, "bilder": _bilder, "y": position.y}
 
 
@@ -63,6 +72,27 @@ func haltung(an: bool) -> void:
 	position.y = h["y"]
 	_zeit = 0.0
 	_zeige(0)
+
+
+## Benannte Zeile einmal abspielen (nichts, wenn das Blatt sie nicht hat).
+func einmal_name(name: String, sek: float) -> void:
+	if reihen.has(name):
+		einmal(int(reihen[name]), sek)
+
+
+## Sterben: Zeile „tod“ einmal, das letzte Bild bleibt stehen, bis steh_auf() kommt.
+func stirb(sek: float) -> void:
+	_halte = -1
+	if reihen.has("tod"):
+		einmal(int(reihen["tod"]), sek)
+		_am_boden = true
+
+
+func steh_auf() -> void:
+	_am_boden = false
+	_angriff_sek = 0.0
+	_reihe = STEHEN
+	_zeit = 0.0
 
 
 ## Laufen oder Stehen wählen (der Angriff hat Vorrang, bis er durchgelaufen ist).
@@ -108,6 +138,10 @@ func _process(delta: float) -> void:
 		scale.y = _massstab * (1.0 + atmen * sin(_zeit * TAU / 2.4)) if _reihe == STEHEN else _massstab
 	if _reihe == ANGRIFF or (_reihe >= Q and _angriff_sek > 0.0):
 		_angriff_sek -= delta
+		if _angriff_sek <= 0.0 and _am_boden:
+			_angriff_sek = 0.001
+			_zeige(_bilder[_reihe] - 1)
+			return
 		if _angriff_sek <= 0.0:
 			_reihe = _halte if _halte >= 0 else STEHEN
 			_zeit = 0.0
@@ -123,4 +157,6 @@ func _process(delta: float) -> void:
 
 func _zeige(bild: int) -> void:
 	bild = mini(bild, int(_bilder[_reihe]) - 1)
+	if not _blatt.is_empty() and texture != _blatt[flip_h]:
+		texture = _blatt[flip_h]
 	region_rect = Rect2(bild * _zelle, _reihe * _zelle, _zelle, _zelle)

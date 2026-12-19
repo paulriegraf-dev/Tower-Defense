@@ -16,15 +16,20 @@ func _physics_process(_takt: float) -> void:
 	queue_redraw()
 	if not spiel.im_kampf():
 		return
+	var brakk: FigurBrakk = spiel.kommandant.kit as FigurBrakk if spiel.kommandant != null else null   # Meister-Karten
 	for g in spiel.gegner.duplicate():
 		if is_instance_valid(g) and not g.klon and not g._tot and not g._auf_wall and not _geklont.has(g.get_instance_id()) and karte.zelle_bei(g.position) == zelle:
 			_geklont[g.get_instance_id()] = true
-			spiel.klone_gegner(g)
+			if brakk == null or not brakk.klon_gegner(g):
+				spiel.klone_gegner(g)
 			spiel.effekte.flaeche(karte.mitte(zelle), Werte.ZELLE * 0.7, Color("c9a6ff"))
 	for e in spiel.einheiten.duplicate():
 		if is_instance_valid(e) and not (e is Kommandant) and not e.klon and e.am_boden() and not _geklont.has(e.get_instance_id()) and karte.zelle_bei(e.position) == zelle:
 			_geklont[e.get_instance_id()] = true
-			spiel.klone_einheit(e)
+			if brakk != null:
+				brakk.klon_truppe(e)
+			else:
+				spiel.klone_einheit(e)
 			spiel.effekte.flaeche(karte.mitte(zelle), Werte.ZELLE * 0.7, Color("c9a6ff"))
 
 

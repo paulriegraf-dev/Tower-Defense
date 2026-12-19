@@ -239,7 +239,9 @@ func tick(delta: float) -> void:
 		var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # Überladen (Irrtürmer)
 		if rest <= 0.0:
 			var durch: bool = karte.turm_wert(z, "durch_waelle", false)
-			var ziel: Gegner = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE if durch else z)   # Türme folgen derselben Sichtregel wie Stellungen
+			var ziel: Gegner = spiel.held_aura.turm_ziel(z, von, weite)   # „Turmflüsterer“ des Helden Irrtürmer
+			if ziel == null:
+				ziel = spiel.gegner_in_reichweite(von, weite, false, Karte.KEINE if durch else z)   # Türme folgen derselben Sichtregel wie Stellungen
 			# Stufen v2: Feuerleitung bzw. Späher für den Turm – der Turm übernimmt das Ziel seines Partners
 			var v2 := Werte.stufen_aktiv()
 			var fern: Gegner = null          # Ziel außerhalb der eigenen Reichweite oder Sicht (der Späher sieht es)
@@ -768,6 +770,7 @@ func _furchen_weiter(delta: float) -> void:
 
 var _pp_neben: Dictionary = {}   # Turm -> {"sporn": s, "raketen": s, "r2": s} – eigene Takte neben dem Hauptschuss
 var pp_leben: Dictionary = {}    # Breitwalze: Turm -> Leben
+var pp_ankunft: Dictionary = {}  # Zelle -> Fahrtrichtung beim Ankommen (TurmBild federt einmal nach und räumt sie weg)
 var pp_rollt: Dictionary = {}    # Turm (alte Zelle) -> {"neu", "punkte": Array[Vector2], "s": zurückgelegt, "laenge"}
 var _pp_reiter_takt := 0.0   # Karussell-Reiter auch außerhalb des Kampfs auffrischen (fürs Bild)
 var pp_reiter: Dictionary = {}   # Karussell: Turm -> Array[Einheit] (die kopierten Truppen, fürs Bild)
@@ -923,7 +926,9 @@ func pp_runde_ende() -> void:
 func _pliplop_turm(z: Vector2i, delta: float) -> void:
 	if pp_rollt.has(z) or karte.pp_ko.has(z):
 		return   # rollt gerade (schießt nicht) oder liegt K.o.
-	var plop := karte.plop_rest > 0.0   # Großer Plop des Irrtürmers – schneller und weiter
+	var plop: bool = spiel.held_aura.plop(z)   # Großer Plop des Irrtürmers – schneller und weiter
+	var form: Vector2i = spiel.held_aura.plop_form(z) if plop else Karte.KEINE   # „Formwandel“: feuert wie der nächste Turm
+	var riese: Dictionary = spiel.held_aura.plop_riese() if plop else {}
 	var takt := float(spiel.turm_takt(z)) * (float(Werte.FIGUR_IRRTUERMER["r"]["takt"]) if plop else 1.0)
 	var pfad := pp_pfad(z)
 	var werte := pp_werte(z)
@@ -952,7 +957,14 @@ func _pliplop_turm(z: Vector2i, delta: float) -> void:
 	if turmbilder.has(z):
 		(turmbilder[z] as TurmBild).feuert(ziel.position)
 	Ton.am_ort(spiel, "tc-heavy", von)
-	if int(werte.get("schuesse", 1)) >= 2 and not werte.has("flaeche"):
+	if form != Karte.KEINE:
+		rest = minf(rest, float(karte.turm_wert(form, "abklingzeit", rest)))
+		spiel.schuss(von, ziel.position, Color(Werte.TURMARTEN[str(karte.turm_art.get(form, "geschuetz"))]["farbe"]))
+		ziel.nimm_schaden(maxf(schaden, float(karte.turm_wert(form, "schaden", schaden))))
+	elif not riese.is_empty():
+		effekte.leuchtschuss(von + Vector2(0, -20), 30.0, ziel.position, 10.0, Color("ffd34d"), 0.12 + von.distance_to(ziel.position) / 3000.0, 14.0)
+		spiel.flaechenschaden(ziel.position, float(riese["radius"]) * Werte.ZELLE, schaden * float(riese["mal"]), Color("ffe9a0"))
+	elif int(werte.get("schuesse", 1)) >= 2 and not werte.has("flaeche"):
 		# Doppellauf: zwei Schüsse – der zweite aufs nächste andere Ziel, sonst wieder aufs erste
 		var zweites := _pp_anderes_ziel(von, weite, [ziel])
 		for i in int(werte.get("schuesse", 2)):
@@ -1137,7 +1149,8 @@ func pp_takt(delta: float) -> void:
 
 
 ## [E] der Figur: PliPlop von `alt` nach `neu` rollen lassen. false = kein Weg/nicht erlaubt.
-func pp_rolle_los(alt: Vector2i, neu: Vector2i) -> bool:
+## `flug` > 0: er fliegt in so vielen Sekunden geradewegs hin („Schleuderplop“).
+func pp_rolle_los(alt: Vector2i, neu: Vector2i, flug: float = 0.0) -> bool:
 	if pp_rollt.has(alt) or FigurIrrtuermer.pp_grund_auf(karte, alt, neu) != "":
 		return false
 	var weg := _pp_rollweg(alt, neu)
@@ -1147,7 +1160,10 @@ func pp_rolle_los(alt: Vector2i, neu: Vector2i) -> bool:
 	var laenge := 0.0
 	for i in range(1, punkte.size()):
 		laenge += punkte[i - 1].distance_to(punkte[i])
-	pp_rollt[alt] = {"neu": neu, "punkte": punkte, "s": 0.0, "laenge": laenge}
+	if flug > 0.0:
+		punkte = [karte.mitte(alt), karte.mitte(neu)]
+		laenge = punkte[0].distance_to(punkte[1])
+	pp_rollt[alt] = {"neu": neu, "punkte": punkte, "s": 0.0, "laenge": laenge, "flug": flug}
 	effekte.welle(karte.mitte(alt), Werte.ZELLE * 0.6, Color("8a949f"), "staub", 0.4)
 	return true
 
@@ -1157,13 +1173,25 @@ func _pp_roll_weiter(alt: Vector2i, delta: float) -> void:
 	if not FigurIrrtuermer.ist_pliplop_auf(karte, alt):
 		pp_rollt.erase(alt)   # unterwegs zerstört oder abgerissen
 		return
-	r["s"] = float(r["s"]) + Werte.PLIPLOP_ROLL_TEMPO * Werte.ZELLE * delta
+	r["s"] = float(r["s"]) + (Werte.PLIPLOP_ROLL_TEMPO * Werte.ZELLE if float(r["flug"]) <= 0.0 else float(r["laenge"]) / float(r["flug"])) * delta
 	if float(r["s"]) < float(r["laenge"]):
 		return
 	pp_rollt.erase(alt)
 	var neu: Vector2i = r["neu"]
+	var punkte: Array = r["punkte"]
+	pp_ankunft[neu] = (punkte[-1] - punkte[-2]).normalized()
 	if not pp_umsetzen(alt, neu):
+		pp_ankunft.erase(neu)
 		spiel.melde(tr("PliPlop kommt nicht an – das Feld ist inzwischen belegt. Er rollt zurück."), 3.0)
+	elif float(r["flug"]) > 0.0 and spiel.kommandant != null and spiel.kommandant.kit is FigurIrrtuermer:
+		(spiel.kommandant.kit as FigurIrrtuermer).pp_gelandet(neu)
+
+
+## Wie hoch der geschleuderte PliPlop gerade fliegt (Bildpunkte, 0 = er rollt).
+func pp_flughoehe(alt: Vector2i) -> float:
+	if not pp_rollt.has(alt) or float(pp_rollt[alt]["flug"]) <= 0.0:
+		return 0.0
+	return sin(PI * clampf(float(pp_rollt[alt]["s"]) / maxf(1.0, float(pp_rollt[alt]["laenge"])), 0.0, 1.0)) * 90.0
 
 
 ## Wo der rollende PliPlop von `alt` gerade ist (INF = er rollt nicht) und wohin er fährt.

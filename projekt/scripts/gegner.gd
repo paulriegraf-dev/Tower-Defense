@@ -1485,6 +1485,8 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	var panzer := float(daten.get("panzerung", 0.0))
 	if v2z.has("panzer"):
 		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # Panzerknacker
+	if panzer > 0.0:
+		panzer = maxf(0.0, panzer - spiel.held_aura.panzer_weg(self))
 	if panzer > 0.0 and not dauer and spiel.get("panzer_durch") != true:   # Batterie „Von oben“
 		menge = maxf(menge - panzer, menge * Werte.PANZERUNG_MIN_ANTEIL)
 		_panzer_blitz = 0.12
@@ -1493,6 +1495,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 		menge *= spiel.stufenwerk.faktor(self)   # Ionisierung, Sperrfeuer, Feuerleitung
 	if spiel.get("paul") != null:
 		menge *= float(spiel.paul.faktor())   # Goldene Munition
+	menge *= spiel.held_aura.schaden_faktor(self)   # Stufe des Helden
 	if markiert > 0.0 and not (markiert_brakk and spiel.schadensquelle == "fabrik:-1,-1" and not spiel.brakk_mark_selbst):   # Zeitlupe mit Zielring – auch für Brakk
 		menge *= markier_faktor
 	if sproede > 0.0:
@@ -1522,6 +1525,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 				return
 	var wirksam := minf(menge, maxf(leben, 0.0))
 	leben -= menge
+	spiel.held_aura.treffer(self, wirksam)   # Erfahrung des Helden
 	_treffer = 0.08
 	queue_redraw()
 	if v2_an:

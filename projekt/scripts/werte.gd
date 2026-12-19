@@ -195,8 +195,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 124   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.5"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 125   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.6"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -3196,6 +3196,9 @@ const FIGUR_SONDE7 := {
 	"q": {"sek": 6.0, "takt": 0.8, "weite": 3.0, "winkel": 60.0, "schaden": 25.0, "stoss": 0.8, "abkling": 14.0},   # Schrotflinte
 	"e": {"radius": 2.5, "heilung": 35.0, "schild": 30.0, "schild_sek": 6.0, "abkling": 12.0},   # Heilpuls
 	"r": {"sek": 10.0, "takt": 0.9, "weite": 4.0, "flaeche": 1.2, "schaden": 45.0, "hoehe": 16.0, "flug": 0.7},   # Schweben + Granatwerfer, einmal je Runde
+	# „normal“ gilt nur im Normalmodus (kommandant.gd): eigenes Blatt mit Angriff, Tod und Aufstieg; die Werte oben nutzt auch der Brakk-Modus. 18.12. Paul
+	"normal": {"blatt": "res://assets/neu/anfuehrer/sonde7_held.png", "zelle": 88, "bilder": [3, 9, 4, 9, 9, 2, 8, 8], "reihen": {"tod": 6, "aufstieg": 7},
+		"fuss": 1, "angriff_dauer": 0.3, "schuss_bilder": [0], "muendung": Vector2(26, -9)},
 }
 const FIGUR_IRRTUERMER := {
 	"name": "Irrtürmer", "blatt": "res://assets/neu/anfuehrer/irrtuermer.png", "zelle": 56, "bilder": [4, 8, 4, 9, 9, 9],
@@ -3203,9 +3206,11 @@ const FIGUR_IRRTUERMER := {
 	"leben": 500.0, "tempo": 2.2, "reichweite": 4.0, "schaden": 18.0, "abklingzeit": 0.7,   # Fingerpistole
 	"muendung": Vector2(26, -20), "wall_bonus": 0.0, "atmen": 0.0,
 	"faehigkeit_sek": [0.6, 0.9, 1.0],
-	"q": {"laden": 0.6, "sek": 8.0, "mal": 2.0, "abkling": 16.0},   # Überladung: aufladen (steht still), dann doppelte Schussrate
+	"q": {"weite": 5.0, "sek": 8.0, "mal": 2.0, "abkling": 16.0},   # 18.12. Paul: Überladung auf einen Turm, er feuert so lange schneller
 	"e": {"abkling": 6.0},   # PliPlop rufen und abstellen
 	"r": {"sek": 10.0, "takt": 2.0, "weite": 1.5, "groesse": 1.15},   # Großer Plop: alle PliPlops, einmal je Runde
+	"normal": {"blatt": "res://assets/neu/anfuehrer/irrtuermer_held.png", "zelle": 88, "bilder": [4, 8, 6, 8, 9, 9, 8, 8], "reihen": {"tod": 6, "aufstieg": 7},   # 18.12. Paul
+		"fuss": 1, "schuss_bilder": [2], "muendung": Vector2(28, -17), "stehen_sek": 2.4},
 }
 ## Paul als Figur, kostet nur PAUL_FIGUR_PREIS. 9.12. (Paul): kämpft jetzt (Münzschnipsen, Schmiergeld,
 ## Koffer-Wurf), langsamer (vorher 2,6 – bei Tempo ×3 kaum zu steuern), ruhiges Stehen (Blatt, keine Höhen-Atmung).
@@ -3217,15 +3222,99 @@ const FIGUR_PAUL := {
 	"muendung": Vector2(11, -32), "wall_bonus": 0.0, "atmen": 0.0, "stehen_sek": 2.8, "bauzeit": 1.5,
 	"faehigkeit_sek": [0.9, 0.8, 0.8],
 	"kleingeld": {"sek": 6.0, "anteil": 0.5, "greifen": 0.7},   # Münze liegt 6 s, halbe Prämie, aufheben im Umkreis 0,7 Felder
-	"q": {"radius": 2.2, "sek": 3.0, "schutz": 2.0, "anteil": 0.03, "min_preis": 10, "abkling": 16.0},   # Schmiergeld
-	"e": {"weite": 4.5, "flug": 0.55, "radius": 1.3, "schaden": 45.0, "muenzen": 3, "muenz_wert": 4, "abkling": 12.0},   # Koffer-Wurf
-	"r": {},                                                     # Reality Shift (einmal je Partie)
+	"q": {"sek": 6.0, "mal": 1.9, "tempo": 1.6, "abkling": 16.0},   # 18.12. Paul: Tempo-Boost (Schussrate, Lauftempo)
+	"e": {"weite": 5.0, "ruf": 0.4, "sek": 4.0, "takt": 0.4, "radius": 1.4, "schaden": 12.0, "abkling": 14.0},   # 18.12. Paul: Geldregen
+	"r": {"halten": 0.8, "runden": 5},                           # 18.12. Paul: Reality Shift (Taste halten, alle 5 Runden)
+	"normal": {"blatt": "res://assets/neu/anfuehrer/paul_held.png", "zelle": 88, "bilder": [4, 8, 7, 8, 8, 8, 8, 8, 8, 8, 8],   # 18.12. Paul
+		"reihen": {"tod": 7, "aufstieg": 8, "schmiergeld": 9, "koffer": 10}, "fuss": 1, "schuss_bilder": [3], "muendung": Vector2(30, -8)},
 }
 const PAUL_FIGUR_PREIS := 150
 ## Vorgabe Paul: „Eliten- und Bossankündigungen nicht blitzschnell, ruhig ein paar Sekunden mit Klang und Anzeige“
 ## so lange steht das Banner (echte Sekunden, mit „ACHTUNG“-Vorlauf).
 const ELITE_BANNER_SEK := 5.5
 const FIGUREN := {"sonde7": FIGUR_SONDE7, "irrtuermer": FIGUR_IRRTUERMER, "paul": FIGUR_PAUL}
+## Brakk als Held im Normalmodus (18.12. Paul): eigene Fähigkeiten in scripts/figur_brakk.gd. Der Brakk-Modus nutzt weiter
+## KOMMANDANT. Alle Zahlen sind Platzhalter; Felder in Feldern, Zeiten in Spielsekunden.
+const FIGUR_BRAKK := {   # 18.12. Paul
+	"blatt": "res://assets/neu/anfuehrer/brakk.png", "blatt_links": "res://assets/neu/anfuehrer/brakk_links.png",
+	"zelle": 88, "bilder": [5, 8, 8, 8, 8, 8, 8, 8], "reihen": {"tod": 6, "aufstieg": 7}, "fuss": 1,   # Füße so viele Bildpunkte über dem Zellenrand
+	"angriff_dauer": 0.6, "schuss_bilder": [2], "massstab": 1.5, "muendung": Vector2(31, -9), "stehen_sek": 2.4,
+	"schaden": 18.0, "abklingzeit": 0.6,   # ein Schuss je Takt: gleicher Schaden je Sekunde wie der Doppelblaster
+	"faehigkeit_sek": [1.0, 0.8, 0.8],
+	"q": {"laden": 0.55, "schaden": 90.0, "weite": 7.0, "breite": 0.35, "abkling": 10.0},   # Ladeschuss
+	"e": {"weite": 5.5, "radius": 1.1, "sek": 3.0, "takt": 0.25, "schaden": 14.0, "ruf": 0.45, "abkling": 14.0},   # Lichtsäule
+	"r": {"weite": 5.0},   # Klonmaschine (Pause: KLON_ABKLINGZEIT_RUNDEN)
+}
+## Stufen 1–10 der Helden im Normalmodus (scripts/held_stufen.gd), 18.12. Paul.
+##   grund: Grundschaden aller Helden (+20 %); schaden_je / leben_je: Zuwachs je Stufe auf den Grundwert.
+##   frei: ab welcher Stufe ein Platz offen ist (n = Normalangriff). exp: von Stufe i+1 zur nächsten.
+##   EXP = Prämie des Gegners × (anteil_schaden × Anteil seines Lebens + anteil_kill bei Kill in Reichweite) + sockel je Runde.
+##   gold: voller Preis der nächsten Stufe, sinkt mit der schon gesammelten EXP (mindestens gold_min davon).
+const HELD_STUFEN := {   # 18.12. Paul
+	"max": 10, "grund": 1.2, "schaden_je": 0.10, "leben_je": 0.08,
+	"frei": {"n": 1, "q": 3, "e": 3, "aura": 5, "r": 7, "meister": 10},
+	"exp": [12, 26, 42, 58, 74, 88, 92, 98, 104],
+	"sockel": 6.0, "anteil_schaden": 0.6, "anteil_kill": 0.4,
+	"gold": [120, 170, 230, 300, 380, 470, 570, 680, 800], "gold_min": 0.1,
+}
+## Aura je Held (ab Stufe 5, scripts/held_aura.gd), 18.12. Paul. radius in Feldern.
+const HELD_AURA := {   # 18.12. Paul
+	"brakk": {"name": "Kommando", "text": "Truppen in der Aura feuern und laufen schneller.", "farbe": "a66bff", "radius": 3.0, "tempo": 1.15},
+	"sonde7": {"name": "Sondennetz", "text": "Truppen in der Aura nehmen weniger Schaden.", "farbe": "70d0da", "radius": 3.0, "schutz": 0.15},
+	"irrtuermer": {"name": "Wartung", "text": "Türme und PliPlops in der Aura schießen weiter und reparieren sich.", "farbe": "8fa8ff", "radius": 3.0, "reichweite": 0.6, "reparatur": 0.02},
+	"paul": {"name": "Kleingeld", "text": "Gegner, die in der Aura sterben, geben mehr Beute.", "farbe": "ffb347", "radius": 3.0, "beute": 0.2},
+}
+## Meister-Karten (Stufe 10): je Platz zwei Karten, eine zählt für die Partie. id → Wirkung in figur_*.gd, held_aura.gd.
+const HELD_MEISTER := {   # 18.12. Paul
+	"brakk": {
+		"n": [{"id": "querschlaeger", "name": "Querschläger", "text": "Jeder 5. Schuss springt auf 2 weitere Gegner.", "jeder": 5, "weitere": 2, "weite": 2.5},
+			{"id": "hitzestau", "name": "Hitzestau", "text": "Dauerfeuer wird bis 60 % schneller. Nach 8 s überhitzt der Blaster 2 s.", "mehr": 0.6, "sek": 8.0, "pause": 2.0}],
+		"q": [{"id": "durchschlag", "name": "Durchschlag", "text": "Der Ladeschuss geht durch alles bis zum Kartenrand.", "mal": 1.15},
+			{"id": "splitterladung", "name": "Splitterladung", "text": "Der Ladeschuss platzt am Ziel in 6 Splitter.", "splitter": 6, "anteil": 0.5, "weite": 2.2}],
+		"e": [{"id": "wandersaeule", "name": "Wandernde Säule", "text": "Die Lichtsäule kriecht 3 Felder den Gegnerweg zurück.", "felder": 3, "sek_mal": 1.4},
+			{"id": "spiegelsaeule", "name": "Spiegelsäule", "text": "Am nächsten Erdwall gespiegelt steht eine zweite Säule.", "weite": 4.0}],
+		"aura": [{"id": "letzte_order", "name": "Letzte Order", "text": "Fallende Truppen feuern 3 s als Hologramm weiter.", "sek": 3.0},
+			{"id": "sammelruf", "name": "Sammelruf", "text": "Truppen in der Aura folgen Brakk und stürmen mit, wenn er den Ladeschuss zündet."}],
+		"r": [{"id": "fehlkopie", "name": "Fehlkopie", "text": "Geklonte Gegner kämpfen 8 s für dich, dann zerfallen sie.", "sek": 8.0, "schaden": 14.0, "takt": 0.8, "weite": 1.6},
+			{"id": "fliessband", "name": "Fließband", "text": "Die Klonmaschine klont deine Truppen doppelt, Klone haben 60 % Leben.", "leben": 0.6}],
+	},
+	"sonde7": {
+		"n": [{"id": "leuchtspur", "name": "Leuchtspur", "text": "Jeder 10. Schuss markiert: 3 s lang +20 % Schaden.", "jeder": 10, "sek": 3.0, "mal": 1.2},
+			{"id": "querfeuer", "name": "Querfeuer", "text": "Schießt auf zwei Ziele zugleich, je 60 % Schaden.", "anteil": 0.6}],
+		"q": [{"id": "rueckstosssprung", "name": "Rückstoßsprung", "text": "Jeder Schuss stößt sie 1 Feld zurück und macht 50 % mehr Schaden.", "mal": 1.5, "felder": 1.0},
+			{"id": "magnetschrot", "name": "Magnetschrot", "text": "Die Schrotflinte zieht Gegner heran, statt sie wegzustoßen.", "zug": 0.9}],
+		"e": [{"id": "ueberheilung", "name": "Überheilung", "text": "Überschüssige Heilung wird zur Schockwelle.", "mal": 1.5, "mindest": 20.0},
+			{"id": "notfallsender", "name": "Notfallsender", "text": "Der Heilpuls löst selbst aus, wenn eine Truppe in der Aura unter 20 % fällt.", "anteil": 0.2}],
+		"aura": [{"id": "kettennetz", "name": "Kettennetz", "text": "Schaden an einer Truppe verteilt sich auf alle in der Aura."},
+			{"id": "zweites_leben", "name": "Zweites Leben", "text": "Die erste gefallene Truppe je Runde in der Aura steht mit halbem Leben auf.", "anteil": 0.5}],
+		"r": [{"id": "bombenteppich", "name": "Bombenteppich", "text": "Sie fliegt den Gegnerweg entlang und legt Granaten in Linie.", "takt": 0.45, "tempo": 1.6},
+			{"id": "orbit", "name": "Orbit", "text": "Sie landet die ganze Runde nicht, wirft aber nur halb so oft.", "takt_mal": 2.0}],
+	},
+	"irrtuermer": {
+		"n": [{"id": "zweihaender", "name": "Zweihänder", "text": "Schießt abwechselnd mit beiden Zeigefingern, 40 % schneller.", "mal": 1.4},
+			{"id": "rueckkopplung", "name": "Rückkopplung", "text": "Jeder Treffer lädt den nächsten Turm in der Aura 0,1 s vor.", "sek": 0.1}],
+		"q": [{"id": "ueberspannung", "name": "Überspannung", "text": "Die Überladung springt am Ende auf den nächsten Turm, bis zu 3-mal.", "spruenge": 3, "weite": 4.0},
+			{"id": "sicherung_raus", "name": "Sicherung raus", "text": "Der Turm feuert 3-mal so schnell, knallt danach durch und ist 5 s aus.", "mal": 3.0, "aus": 5.0, "schaden": 120.0, "radius": 2.0}],
+		"e": [{"id": "huckepack", "name": "Huckepack", "text": "PliPlop trägt ihn: Er schießt von oben und 1 Feld weiter.", "reichweite": 1.0, "tempo": 1.25},
+			{"id": "schleuderplop", "name": "Schleuderplop", "text": "PliPlop fliegt über Wälle und landet mit einem Einschlag.", "flug": 0.8, "schaden": 80.0, "radius": 1.4}],
+		"aura": [{"id": "selbstbau", "name": "Selbstbau", "text": "Zerstörte Erdwälle in der Aura wachsen nach 10 s nach.", "sek": 10.0},
+			{"id": "turmfluesterer", "name": "Turmflüsterer", "text": "Türme in der Aura nehmen das Ziel des stärksten Turms."}],
+		"r": [{"id": "riesenplop", "name": "Riesenplop", "text": "Nur ein PliPlop, dafür riesig: Er trifft eine Fläche von 3 × 3 Feldern.", "groesse": 1.9, "mal": 1.5, "radius": 1.5},
+			{"id": "formwandel", "name": "Formwandel", "text": "PliPlops nehmen die Form des nächsten Turms an.", "weite": 6.0}],
+	},
+	"paul": {
+		"n": [{"id": "wechselkurs", "name": "Wechselkurs", "text": "Volles Konto, harte Münzen: bis +100 % Schaden.", "je": 1500.0, "mehr": 1.0},
+			{"id": "kopf_oder_zahl", "name": "Kopf oder Zahl", "text": "Jede Münze trifft doppelt oder nur halb.", "gut": 2.0, "schlecht": 0.5}],
+		"q": [{"id": "happy_hour", "name": "Happy Hour", "text": "Der Tempo-Boost wirkt auch auf Truppen in der Aura.", "truppen": 1.35},
+			{"id": "schmiergeld", "name": "Schmiergeld", "text": "Von Münzen Getroffene bleiben während des Boosts kurz bestochen stehen.", "sek": 1.0, "pause": 4.0}],
+		"e": [{"id": "inflation", "name": "Inflation", "text": "Jeder Treffer macht den nächsten Geldregen der Runde 5 % stärker.", "je": 0.05, "hoechst": 2.0},
+			{"id": "kofferwurf", "name": "Koffer-Wurf", "text": "Der Regen startet mit dem Koffer, die Wolke folgt dem vordersten Gegner.", "schaden": 45.0, "tempo": 2.4}],
+		"aura": [{"id": "trinkgeld", "name": "Trinkgeld", "text": "Truppen in der Aura bringen je Kill 1 Budget.", "gold": 1},
+			{"id": "schwarzmarkt", "name": "Schwarzmarkt", "text": "Gegner in der Aura verlieren Panzerung, je voller das Konto.", "je": 200.0, "hoechst": 12.0}],
+		"r": [{"id": "zweite_chance", "name": "Zweite Chance", "text": "Holt die verlorenen Leben der Runde zurück."},
+			{"id": "umzug", "name": "Umzug", "text": "Reality Shift setzt alle Gegner 5 Felder zurück.", "felder": 5}],
+	},
+}
 ## Brakk-Mode nach dem Playtest (19.11., Paul): Gegner kommen gegen Bodentruppen besser durch.
 ## Truppenschaden im Brakk-Modus: Pauls Partien (136 Runden) zeigten in R10–R15 rund 40 % Truppenanteil, R5 18 %;
 ## ×1,3 zielt auf 45–50 % in R10–R15 (schnellere Kills nehmen dem Helden zusätzlich Anteil).

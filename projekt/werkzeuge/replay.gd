@@ -174,7 +174,7 @@ func _aktion(a: Dictionary) -> void:
 				if not spiel.kommandant.kit.stelle_pliplop(Vector2i(int(a["vx"]), int(a["vy"])), z):
 					gescheitert += 1
 			else:
-				spiel.kommandant.kit.taste(str(a["taste"]), Vector2(float(a["px"]), float(a["py"])))
+				spiel.kommandant.fuehre_aus(a)
 		"zuweisung":
 			spiel.schalte_zuweisung(z, Vector2i(int(a["sx"]), int(a["sy"])))
 		"turmzuweisung":

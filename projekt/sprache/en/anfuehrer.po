@@ -561,17 +561,8 @@ msgstr "%s (from Round %d, pay %d%% of the round bonus): %s"
 
 # ------------------------------------------------------------------ figur_kit.gd, figur_irrtuermer.gd, figur_sonde.gd, figur_paul.gd
 
-msgid "nächste Runde"
-msgstr "next round"
-
-msgid "verbraucht"
-msgstr "used"
-
 msgid "Überladung wieder in %d s."
 msgstr "Overload ready in %d s."
-
-msgid "Überladung: %d s doppelte Schussrate."
-msgstr "Overload: double fire rate for %d s."
 
 msgid "PliPlop bleibt stehen."
 msgstr "PliPlop stays put."
@@ -609,9 +600,6 @@ msgstr "PliPlop: click a free tile or a single wall."
 msgid "PliPlop steht allein: Hier grenzt ein Erdwall an."
 msgstr "PliPlop stands alone: a wall borders this spot."
 
-msgid "Irrtürmer gesteuert: [WASD] bewegen · [Q] Überladung · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde). [Esc]: er handelt wieder selbst."
-msgstr "Controlling Irrtürmer: [WASD] move · [Q] Overload · [E] Call PliPlop · [R] Big Plop (once per round). [Esc]: back to autopilot."
-
 msgid "Schrotflinte wieder in %d s."
 msgstr "Shotgun ready in %d s."
 
@@ -630,35 +618,11 @@ msgstr "Hover is available once per round."
 msgid "Schweben: %d s über Wälle, Granaten auf die dichteste Gruppe."
 msgstr "Hover: %d s over walls, grenades on the densest group."
 
-msgid "Sonde 7 gesteuert: [WASD] bewegen · [Q] Schrotflinte · [E] Heilpuls · [R] Schweben (einmal je Runde). [Esc]: sie handelt wieder selbst."
-msgstr "Controlling Sonde 7: [WASD] move · [Q] Shotgun · [E] Heal Pulse · [R] Hover (once per round). [Esc]: back to autopilot."
-
 msgid "Paul ist gefallen – er baut ab der nächsten Runde wieder."
 msgstr "Paul is down: he builds again from next round."
 
-msgid "Schmiergeld wieder in %d s."
-msgstr "Bribe ready in %d s."
-
-msgid "Koffer-Wurf wieder in %d s."
-msgstr "Briefcase Toss ready in %d s."
-
-msgid "Reality Shift gibt es einmal je Partie."
-msgstr "Reality Shift is available once per match."
-
 msgid "Reality Shift: %d Checkpoints zurück – die Beute der Runde ist weg."
 msgstr "Reality Shift: %d checkpoints back, the round's loot is gone."
-
-msgid "Schmiergeld: zu wenig Budget (%d nötig)."
-msgstr "Bribe: not enough budget (%d needed)."
-
-msgid "Schmiergeld (−%d): %d bestochen, Paul ist kurz unantastbar."
-msgstr "Bribe (−%d): %d bribed, Paul is briefly untouchable."
-
-msgid "Schmiergeld (−%d): niemand in der Nähe – Paul redet sich trotzdem raus."
-msgstr "Bribe (−%d): nobody nearby, Paul talks his way out anyway."
-
-msgid "Paul schnipst Goldmünzen und sammelt Kleingeld. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift (einmal je Partie). [8] öffnet Pauls Laden – Paul baut selbst."
-msgstr "Paul flicks gold coins and collects loose change. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift (once per match). [8] opens Paul's Shop, Paul builds himself."
 
 # ------------------------------------------------------------------ namhaft.gd
 
@@ -1195,9 +1159,6 @@ msgstr "Shop ([8] or click Paul's picture once the hero is placed): Capsule Mach
 
 msgid "Pauls Bauten: Danach öffnet [8] (oder ein Klick auf sein Bild in der Bauleiste) die Leiste seiner Bauten. Paul baut selbst: Er läuft zum Bauplatz (freies Feld oder Erdwall) und baut dort (%s s)."
 msgstr "Paul's buildings: after that [8] (or a click on his picture in the build bar) opens the bar of his buildings. Paul builds himself: he walks to the spot (free tile or wall) and builds there (%s s)."
-
-msgid "Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift."
-msgstr "Paul's buildings (build phase only): on free tiles or walls – Paul walks over and builds them himself. [Q] Bribe · [E] Briefcase Toss · [R] Reality Shift."
 
 msgid "Prämie +%d %% für Gegner, die hier fallen · wer hier durchlief, plündert nichts"
 msgstr "Bounty +%d%% for enemies that fall here · whoever passed here loots nothing"
@@ -2118,3 +2079,496 @@ msgstr "right"
 
 msgid "Gegner +25 %"
 msgstr "Enemies +25%"
+
+# ---- Helden im Normalmodus (figur_*.gd, held_*.gd, HELD_* in werte.gd)
+
+msgid "Die Klonmaschine lädt noch: bereit in %d Runde."
+msgid_plural "Die Klonmaschine lädt noch: bereit in %d Runden."
+msgstr[0] "The Cloning Machine is still charging: ready in %d round."
+msgstr[1] "The Cloning Machine is still charging: ready in %d rounds."
+
+msgid "Erst in der Welle."
+msgstr "Only during a wave."
+
+msgid "Ladeschuss wieder in %d s."
+msgstr "Power Shot back in %d s."
+
+msgid "Lichtsäule wieder in %d s."
+msgstr "Light Pillar back in %d s."
+
+msgid "Klick = hinlaufen, auf einen Erdwall = hochklettern · [Q] Ladeschuss · [E] Lichtsäule · [R] Klonmaschine · [C] zu ihm springen"
+msgstr "Click = move there, on a wall = climb it · [Q] Power Shot · [E] Light Pillar · [R] Cloning Machine · [C] jump to him"
+
+msgid "Überladung: einen Turm anklicken."
+msgstr "Overload: click a tower."
+
+msgid "Der Turm steht zu weit weg."
+msgstr "That tower is too far away."
+
+msgid "Überladung: Der Turm feuert %d s lang schneller."
+msgstr "Overload: The tower fires faster for %d s."
+
+msgid "PliPlop rollt noch."
+msgstr "PliPlop is still rolling."
+
+msgid "Riesenplop: %d s lang trifft ein PliPlop ganze 3 × 3 Felder."
+msgstr "Giant Plop: For %d s one PliPlop hits a full 3 × 3 tiles."
+
+msgid "PliPlop fliegt los."
+msgstr "PliPlop takes off."
+
+msgid "Klick = hinlaufen · [Q] Turm überladen · [E] PliPlop rufen · [R] Großer Plop (einmal je Runde) · [C] zu ihm springen"
+msgstr "Click = move there · [Q] Overload a tower · [E] Call PliPlop · [R] Big Plop (once per round) · [C] jump to him"
+
+msgid "%s ist gefallen – zurück zur nächsten Runde."
+msgstr "%s has fallen – back next round."
+
+msgid "[%s] wird auf Stufe %d frei."
+msgstr "[%s] unlocks at Level %d."
+
+msgid "Tempo-Boost wieder in %d s."
+msgstr "Speed Boost back in %d s."
+
+msgid "Geldregen wieder in %d s."
+msgstr "Money Rain back in %d s."
+
+msgid "Reality Shift: wieder in %d Runde."
+msgid_plural "Reality Shift: wieder in %d Runden."
+msgstr[0] "Reality Shift: back in %d round."
+msgstr[1] "Reality Shift: back in %d rounds."
+
+msgid "Reality Shift: In dieser Runde ging kein Leben verloren."
+msgstr "Reality Shift: No lives were lost this round."
+
+msgid "Reality Shift: Es ist kein Checkpoint verloren."
+msgstr "Reality Shift: No checkpoint is lost."
+
+msgid "Zweite Chance: %d Leben zurück – die Beute der Runde ist weg."
+msgid_plural "Zweite Chance: %d Leben zurück – die Beute der Runde ist weg."
+msgstr[0] "Second Chance: %d life back – this round's loot is gone."
+msgstr[1] "Second Chance: %d lives back – this round's loot is gone."
+
+msgid "Umzug: %d Gegner zurückgesetzt – die Beute der Runde ist weg."
+msgid_plural "Umzug: %d Gegner zurückgesetzt – die Beute der Runde ist weg."
+msgstr[0] "Relocation: %d enemy moved back – this round's loot is gone."
+msgstr[1] "Relocation: %d enemies moved back – this round's loot is gone."
+
+msgid "Klick = hinlaufen · [Q] Tempo-Boost · [E] Geldregen · [R] halten = Reality Shift · [C] zu ihm springen · [8] Pauls Laden"
+msgstr "Click = move there · [Q] Speed Boost · [E] Money Rain · hold [R] = Reality Shift · [C] jump to him · [8] Paul's Shop"
+
+msgid "KOPF ×2"
+msgstr "HEADS ×2"
+
+msgid "Zahl ×½"
+msgstr "Tails ×½"
+
+msgid "Orbit: Sie bleibt bis zum Rundenende in der Luft."
+msgstr "Orbit: She stays airborne until the round ends."
+
+msgid "Klick = hinlaufen · [Q] Schrotflinte · [E] Heilpuls · [R] Schweben (einmal je Runde) · [C] zu ihr springen"
+msgstr "Click = move there · [Q] Shotgun · [E] Heal Pulse · [R] Hover (once per round) · [C] jump to her"
+
+msgid "Dort kommt er nicht hin."
+msgstr "He can't get there."
+
+msgid "Dort kommt sie nicht hin."
+msgstr "She can't get there."
+
+msgid "Nicht genug Budget: Ausbilden kostet %d."
+msgstr "Not enough budget: Training costs %d."
+
+msgid "%s ist Meister! Wähle in der Bauphase am Emblem die Meister-Karten."
+msgstr "%s is a Master! Pick the Master cards at the emblem in the build phase."
+
+msgid "[8] stellt ihn zwischen den Wellen auf."
+msgstr "[8] places him between waves."
+
+msgid "[8] mit Anführerin Sonde 7."
+msgstr "[8] with leader Sonde 7."
+
+msgid "[8] mit Anführer Irrtürmer."
+msgstr "[8] with leader Irrtürmer."
+
+msgid "Aura"
+msgstr "Aura"
+
+msgid "Stufe %d: Meister. Für jeden Platz eine von zwei Karten, gilt für die Partie."
+msgstr "Level %d: Master. One of two cards per slot, for the whole game."
+
+msgid "Jede Stufe: +%d %% Schaden, +%d %% Leben."
+msgstr "Each level: +%d %% damage, +%d %% health."
+
+msgid "Kämpft von selbst. Anklicken oder [C] wählt ihn: Klick auf den Boden = hinlaufen, auf einen Erdwall = hochklettern."
+msgstr "Fights alone. Click or [C] to select: click the ground = move there, a wall = climb it."
+
+msgid "[Q], [E] und [R] gehen auch ohne Auswahl. Zweimal [C]: Kamera zum Helden."
+msgstr "[Q], [E] and [R] work without selecting. [C] twice: camera to the hero."
+
+msgid "Meister-Karten"
+msgstr "Master Cards"
+
+msgid "[8] mit Anführer Paul (ab Runde %d, %d Gold)."
+msgstr "[8] with leader Paul (from round %d, %d gold)."
+
+msgid "Zurück zur nächsten Runde"
+msgstr "Back next round"
+
+msgid "Klick: auswählen und Heldenmenü. Zweimal [C]: Kamera zum Helden."
+msgstr "Click: select and open the hero menu. [C] twice: camera to the hero."
+
+msgid "Die Aura wird auf Stufe %d frei."
+msgstr "The aura unlocks at Level %d."
+
+msgid "Schaden ×%.1f · Leben %d"
+msgstr "Damage ×%.1f · Health %d"
+
+msgid "%d/%d EXP"
+msgstr "%d/%d XP"
+
+msgid "Ausbilden (%d)"
+msgstr "Train (%d)"
+
+msgid "Meister-Karten wählen"
+msgstr "Pick Master Cards"
+
+msgid "Meisterwahl in der Bauphase"
+msgstr "Master Pick in build phase"
+
+msgid "Sandbox: Stufe"
+msgstr "Sandbox: Level"
+
+msgid "Meisterwahl: %s"
+msgstr "Master Pick: %s"
+
+msgid "Je Platz eine Karte, gilt für die ganze Partie. Zweimal klicken."
+msgstr "One card per slot, for the whole game. Click twice."
+
+msgid "nochmal = nehmen"
+msgstr "again = take"
+
+msgid "Kommando"
+msgstr "Command"
+
+msgid "Truppen in der Aura feuern und laufen schneller."
+msgstr "Troops in the aura fire and move faster."
+
+msgid "Sondennetz"
+msgstr "Probe Net"
+
+msgid "Truppen in der Aura nehmen weniger Schaden."
+msgstr "Troops in the aura take less damage."
+
+msgid "Türme und PliPlops in der Aura schießen weiter und reparieren sich."
+msgstr "Towers and PliPlops in the aura shoot farther and repair."
+
+msgid "Wartung"
+msgstr "Maintenance"
+
+msgid "Gegner, die in der Aura sterben, geben mehr Beute."
+msgstr "Enemies that die in the aura drop more loot."
+
+msgid "Kleingeld"
+msgstr "Pocket Change"
+
+msgid "Jeder 5. Schuss springt auf 2 weitere Gegner."
+msgstr "Every 5th shot bounces to 2 more enemies."
+
+msgid "Dauerfeuer wird bis 60 % schneller. Nach 8 s überhitzt der Blaster 2 s."
+msgstr "Steady fire speeds up to 60 %. After 8 s the blaster overheats for 2 s."
+
+msgid "Hitzestau"
+msgstr "Heat Buildup"
+
+msgid "Der Ladeschuss geht durch alles bis zum Kartenrand."
+msgstr "Power Shot pierces everything to the map edge."
+
+msgid "Der Ladeschuss platzt am Ziel in 6 Splitter."
+msgstr "Power Shot bursts into 6 shards at the target."
+
+msgid "Splitterladung"
+msgstr "Shard Charge"
+
+msgid "Die Lichtsäule kriecht 3 Felder den Gegnerweg zurück."
+msgstr "The Light Pillar creeps 3 tiles back up the enemy path."
+
+msgid "Wandernde Säule"
+msgstr "Walking Pillar"
+
+msgid "Am nächsten Erdwall gespiegelt steht eine zweite Säule."
+msgstr "A second pillar appears, mirrored at the nearest wall."
+
+msgid "Spiegelsäule"
+msgstr "Mirror Pillar"
+
+msgid "Fallende Truppen feuern 3 s als Hologramm weiter."
+msgstr "Fallen troops keep firing for 3 s as holograms."
+
+msgid "Letzte Order"
+msgstr "Last Order"
+
+msgid "Sammelruf"
+msgstr "Rally Call"
+
+msgid "Truppen in der Aura folgen Brakk und stürmen mit, wenn er den Ladeschuss zündet."
+msgstr "Troops in the aura follow Brakk and charge when he fires Power Shot."
+
+msgid "Fehlkopie"
+msgstr "Bad Copy"
+
+msgid "Geklonte Gegner kämpfen 8 s für dich, dann zerfallen sie."
+msgstr "Cloned enemies fight for you for 8 s, then fall apart."
+
+msgid "Die Klonmaschine klont deine Truppen doppelt, Klone haben 60 % Leben."
+msgstr "The Cloning Machine makes two clones each, with 60 % health."
+
+msgid "Fließband"
+msgstr "Assembly Line"
+
+msgid "Jeder 10. Schuss markiert: 3 s lang +20 % Schaden."
+msgstr "Every 10th shot marks: +20 % damage for 3 s."
+
+msgid "Querfeuer"
+msgstr "Crossfire"
+
+msgid "Schießt auf zwei Ziele zugleich, je 60 % Schaden."
+msgstr "Shoots two targets at once, 60 % damage each."
+
+msgid "Jeder Schuss stößt sie 1 Feld zurück und macht 50 % mehr Schaden."
+msgstr "Each shot kicks her back 1 tile and deals 50 % more damage."
+
+msgid "Rückstoßsprung"
+msgstr "Recoil Jump"
+
+msgid "Die Schrotflinte zieht Gegner heran, statt sie wegzustoßen."
+msgstr "The shotgun pulls enemies in instead of pushing them away."
+
+msgid "Magnetschrot"
+msgstr "Magnet Shot"
+
+msgid "Überheilung"
+msgstr "Overheal"
+
+msgid "Überschüssige Heilung wird zur Schockwelle."
+msgstr "Excess healing turns into a shockwave."
+
+msgid "Der Heilpuls löst selbst aus, wenn eine Truppe in der Aura unter 20 % fällt."
+msgstr "Heal Pulse fires on its own when a troop in the aura drops below 20 %."
+
+msgid "Notfallsender"
+msgstr "Emergency Beacon"
+
+msgid "Kettennetz"
+msgstr "Chain Net"
+
+msgid "Schaden an einer Truppe verteilt sich auf alle in der Aura."
+msgstr "Damage to one troop is shared by all in the aura."
+
+msgid "Die erste gefallene Truppe je Runde in der Aura steht mit halbem Leben auf."
+msgstr "The first troop to fall in the aura each round rises with half health."
+
+msgid "Zweites Leben"
+msgstr "Second Life"
+
+msgid "Bombenteppich"
+msgstr "Carpet Bombing"
+
+msgid "Sie fliegt den Gegnerweg entlang und legt Granaten in Linie."
+msgstr "She flies along the enemy path and lays grenades in a line."
+
+msgid "Orbit"
+msgstr "Orbit"
+
+msgid "Sie landet die ganze Runde nicht, wirft aber nur halb so oft."
+msgstr "She stays up all round but throws only half as often."
+
+msgid "Schießt abwechselnd mit beiden Zeigefingern, 40 % schneller."
+msgstr "Fires with both index fingers in turn, 40 % faster."
+
+msgid "Zweihänder"
+msgstr "Two-Hander"
+
+msgid "Jeder Treffer lädt den nächsten Turm in der Aura 0,1 s vor."
+msgstr "Each hit preloads the nearest tower in the aura by 0.1 s."
+
+msgid "Rückkopplung"
+msgstr "Feedback"
+
+msgid "Die Überladung springt am Ende auf den nächsten Turm, bis zu 3-mal."
+msgstr "When it ends, Overload jumps to the next tower, up to 3 times."
+
+msgid "Überspannung"
+msgstr "Power Surge"
+
+msgid "Der Turm feuert 3-mal so schnell, knallt danach durch und ist 5 s aus."
+msgstr "The tower fires 3 times as fast, then blows up and is off for 5 s."
+
+msgid "Sicherung raus"
+msgstr "Blown Fuse"
+
+msgid "Huckepack"
+msgstr "Piggyback"
+
+msgid "PliPlop trägt ihn: Er schießt von oben und 1 Feld weiter."
+msgstr "PliPlop carries him: He shoots from above, 1 tile farther."
+
+msgid "PliPlop fliegt über Wälle und landet mit einem Einschlag."
+msgstr "PliPlop flies over walls and lands with an impact."
+
+msgid "Schleuderplop"
+msgstr "Sling Plop"
+
+msgid "Selbstbau"
+msgstr "DIY"
+
+msgid "Zerstörte Erdwälle in der Aura wachsen nach 10 s nach."
+msgstr "Destroyed walls in the aura grow back after 10 s."
+
+msgid "Turmflüsterer"
+msgstr "Tower Whisperer"
+
+msgid "Türme in der Aura nehmen das Ziel des stärksten Turms."
+msgstr "Towers in the aura share the strongest tower's target."
+
+msgid "Nur ein PliPlop, dafür riesig: Er trifft eine Fläche von 3 × 3 Feldern."
+msgstr "Only one PliPlop, but huge: It hits an area of 3 × 3 tiles."
+
+msgid "Riesenplop"
+msgstr "Giant Plop"
+
+msgid "Formwandel"
+msgstr "Shapeshift"
+
+msgid "PliPlops nehmen die Form des nächsten Turms an."
+msgstr "PliPlops take the form of the nearest tower."
+
+msgid "Volles Konto, harte Münzen: bis +100 % Schaden."
+msgstr "Full account, hard coins: up to +100 % damage."
+
+msgid "Wechselkurs"
+msgstr "Exchange Rate"
+
+msgid "Jede Münze trifft doppelt oder nur halb."
+msgstr "Every coin hits for double or just half."
+
+msgid "Kopf oder Zahl"
+msgstr "Heads or Tails"
+
+msgid "Der Tempo-Boost wirkt auch auf Truppen in der Aura."
+msgstr "Speed Boost also works on troops in the aura."
+
+msgid "Happy Hour"
+msgstr "Happy Hour"
+
+msgid "Von Münzen Getroffene bleiben während des Boosts kurz bestochen stehen."
+msgstr "During the boost, enemies hit by coins stop briefly, bribed."
+
+msgid "Jeder Treffer macht den nächsten Geldregen der Runde 5 % stärker."
+msgstr "Each hit makes the next Money Rain this round 5 % stronger."
+
+msgid "Der Regen startet mit dem Koffer, die Wolke folgt dem vordersten Gegner."
+msgstr "The rain starts with the briefcase, the cloud follows the lead enemy."
+
+msgid "Koffer-Wurf"
+msgstr "Briefcase Toss"
+
+msgid "Truppen in der Aura bringen je Kill 1 Budget."
+msgstr "Troops in the aura earn 1 budget per kill."
+
+msgid "Gegner in der Aura verlieren Panzerung, je voller das Konto."
+msgstr "The fuller the account, the more armor enemies in the aura lose."
+
+msgid "Schwarzmarkt"
+msgstr "Black Market"
+
+msgid "Holt die verlorenen Leben der Runde zurück."
+msgstr "Brings back the lives lost this round."
+
+msgid "Zweite Chance"
+msgstr "Second Chance"
+
+msgid "Reality Shift setzt alle Gegner 5 Felder zurück."
+msgstr "Reality Shift moves all enemies back 5 tiles."
+
+msgid "Kommandant des Technoclans"
+msgstr "Commander of the Technoclan"
+
+msgid "Doppelblaster"
+msgstr "Twin Blaster"
+
+msgid "Schießt auf den vordersten Gegner."
+msgstr "Shoots the lead enemy."
+
+msgid "Kurz laden, dann ein Strahl durch alle in einer Linie."
+msgstr "Short charge, then a beam through all in a line."
+
+msgid "Säule aus Licht auf einem Feld: brennt 3 s lang."
+msgstr "A pillar of light on one tile: burns for 3 s."
+
+msgid "Wer hindurchgeht, wird geklont. Danach 3 Runden Pause."
+msgstr "Clones all who walk through. Then 3 rounds of rest."
+
+msgid "Taktische Einheit 7"
+msgstr "Tactical Unit 7"
+
+msgid "Schnelle Schüsse auf den vordersten Gegner."
+msgstr "Rapid shots at the lead enemy."
+
+msgid "6 s lang Schüsse im Kegel, die Gegner wegstoßen."
+msgstr "6 s of cone shots that push enemies away."
+
+msgid "Heilpuls"
+msgstr "Heal Pulse"
+
+msgid "Heilt Truppen im Kreis, Unverletzte bekommen einen Schild."
+msgstr "Heals troops in a circle, unhurt ones get a shield."
+
+msgid "Fliegt 10 s und wirft Granaten. Einmal je Runde."
+msgstr "Flies for 10 s and drops grenades. Once per round."
+
+msgid "Werkmeister"
+msgstr "Master Engineer"
+
+msgid "Schießt Energietropfen auf den vordersten Gegner."
+msgstr "Shoots energy drops at the lead enemy."
+
+msgid "Ein Turm feuert 8 s lang doppelt so schnell."
+msgstr "One tower fires twice as fast for 8 s."
+
+msgid "PliPlop rufen"
+msgstr "Call PliPlop"
+
+msgid "Stellt den nächsten PliPlop auf ein anderes Feld."
+msgstr "Moves the nearest PliPlop to another tile."
+
+msgid "Großer Plop"
+msgstr "Big Plop"
+
+msgid "Alle PliPlops werden 10 s lang stärker. Einmal je Runde."
+msgstr "All PliPlops get stronger for 10 s. Once per round."
+
+msgid "Geschäftsführung"
+msgstr "Management"
+
+msgid "Münzschnipsen"
+msgstr "Coin Flick"
+
+msgid "Schnipst Goldmünzen auf den vordersten Gegner."
+msgstr "Flicks gold coins at the lead enemy."
+
+msgid "Tempo-Boost"
+msgstr "Speed Boost"
+
+msgid "Paul und seine Münzen sind 6 s lang viel schneller."
+msgstr "Paul and his coins are much faster for 6 s."
+
+msgid "Geldregen"
+msgstr "Money Rain"
+
+msgid "Eine Wolke lässt 4 s lang Münzen regnen."
+msgstr "A cloud rains coins for 4 s."
+
+msgid "Reality Shift"
+msgstr "Reality Shift"
+
+msgid "Taste halten: Checkpoints zurück, die Beute der Runde ist weg."
+msgstr "Hold the key: checkpoints return, this round's loot is gone."

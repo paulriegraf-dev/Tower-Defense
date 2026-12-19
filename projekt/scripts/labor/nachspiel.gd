@@ -118,9 +118,9 @@ func _zug(bot: BotApi, a: Dictionary) -> void:
 		"figur":   # Fähigkeiten der Figur Sonde 7 / Irrtürmer
 			var k: Kommandant = bot.spiel.kommandant
 			if k != null and k.kit != null and str(a["taste"]) == "pp":
-				r = {"ok": k.kit.stelle_pliplop(Vector2i(int(a["vx"]), int(a["vy"])), z), "grund": "PliPlop nicht umgestellt"}
+				r = {"ok": (k.kit as FigurIrrtuermer).stelle_pliplop(Vector2i(int(a["vx"]), int(a["vy"])), z), "grund": "PliPlop nicht umgestellt"}
 			elif k != null and k.kit != null:
-				k.kit.taste(str(a["taste"]), Vector2(float(a["px"]), float(a["py"])))
+				k.fuehre_aus(a)
 				r = {"ok": true, "grund": ""}
 			else:
 				r = {"ok": false, "grund": "keine Figur"}

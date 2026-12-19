@@ -139,23 +139,25 @@ func _figur() -> void:
 	pruefe(int(s().budget) == 850, "150 bezahlt")
 	var k: Kommandant = s().kommandant
 	var kit: FigurPaul = k.kit
-	pruefe(k._sprite._bilder.size() == 7 and k._sprite.texture != null, "Blatt mit 7 Zeilen")
+	pruefe(k._sprite._bilder.size() == 11 and k._sprite.texture != null, "Blatt mit 11 Zeilen")
 	pruefe(float(k.daten["tempo"]) < 2.0, "9.12.: langsamer (Tempo %s)" % str(k.daten["tempo"]))
 	var p: PaulModus = s().paul
 	s()._welle["leben_faktor"] = 1.0
-	# 9.12.: [Q] Schmiergeld – Gegner in der Nähe bleiben stehen, kostet, Paul kurz unverwundbar
+	# [Q] Tempo-Boost, [E] Geldregen (Meister-Karten und Halten von [R]: heldtest.gd)
+	k.stufen.setze(7)
+	s().phase = 1
+	s().budget = 1000
 	var gq: Gegner = s()._neuer_gegner("hund", s().karte.zelle_bei(k.position), 0)
 	gq.position = k.position + Vector2(20, 0)
-	s().budget = 1000
-	var tq := k.taste_q(k.position)
-	pruefe(gq.betaeubt > 0.0 and int(s().budget) == 970 and k.unverwundbar > 0.0, "Q: Schmiergeld (−30, „%s“)" % tq)
+	k.taste_q(k.position)
+	pruefe(kit.takt_faktor() > 1.5 and kit.tempo_faktor() > 1.3 and int(s().budget) == 1000, "Q: Tempo-Boost, kostet nichts")
 	pruefe(k.taste_q(k.position).contains("wieder in"), "Q: danach Pause")
-	# 9.12.: [E] Koffer-Wurf – Schaden am Zielpunkt
-	gq.betaeubt = 0.0
 	var l0 := gq.leben
 	k.taste_e(gq.position)
-	kit.weiter(0.7)
-	pruefe(gq.leben < l0 or gq._tot, "E: Koffer-Wurf trifft (%s → %s)" % [str(l0), str(gq.leben)])
+	for i in 10:
+		kit.weiter(0.1)
+	pruefe(not is_instance_valid(gq) or gq.leben < l0 or gq._tot, "E: Geldregen trifft")
+	s().phase = 0
 	if is_instance_valid(gq):
 		gq.queue_free()
 		s().gegner.erase(gq)
@@ -177,7 +179,7 @@ func _figur() -> void:
 	s().beute = 40
 	var t := k.taste_r(k.position)
 	pruefe(not s().karte.cp_feind[0] and int(s().beute) == 0 and kit.shift_genutzt, "R: Reality Shift („%s“)" % t)
-	pruefe(k.taste_r(k.position).contains("einmal je Partie"), "R: nur einmal je Partie")
+	pruefe(kit.shift_rest == 5 and k.taste_r(k.position).contains("in 5 Runden"), "R: 5 Runden Pause")
 	g.queue_free()
 	s().gegner.erase(g)
 

@@ -642,9 +642,6 @@ msgstr "Sonde 7's hero, once per match"
 msgid "Finger · Lichtterminal"
 msgstr "Finger · Light Terminal"
 
-msgid "Fingerpistole: lila Energietropfen."
-msgstr "Finger pistol: purple energy drops."
-
 msgid "Fliegst du höher als die Mauerkrone, landest du oben auf dem Wall."
 msgstr "If you fly higher than the top of the wall, you land on top of it."
 
@@ -1046,9 +1043,6 @@ msgstr "Marked"
 
 msgid "Markierung, Bremse, Brand und Sprung deiner Ringe wirken auch hier."
 msgstr "Mark, slow, burn and jump of your rings work here too."
-
-msgid "Maschinenpistole: viele kleine Schüsse."
-msgstr "Submachine gun: many small shots."
 
 msgid "Maustaste halten zieht eine Reihe. Während der Welle sind keine neuen Erdwälle möglich."
 msgstr "Hold the mouse button to drag a row. No new walls during the wave."
@@ -1774,35 +1768,11 @@ msgstr "Second [Q]: pulls Brakk there, up to the top on a wall."
 msgid "[1]–[7] baut bis 5 Felder weit. [F] baut aus, Fabriken baut es ab."
 msgstr "[1]–[7] builds up to 5 tiles away. [F] upgrades, on factories it demolishes."
 
-msgid "[8] mit Anführer Irrtürmer. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
-msgstr "[8] with leader Irrtürmer. Fights on his own; click = steer with [W][A][S][D]."
-
-msgid "[8] mit Anführer Paul (ab Runde %d, %d Gold). Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
-msgstr "[8] with leader Paul (from round %d, %d gold). Fights on his own; click = steer with [W][A][S][D]."
-
-msgid "[8] mit Anführerin Sonde 7. Kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
-msgstr "[8] with leader Sonde 7. Fights on her own; click = steer with [W][A][S][D]."
-
-msgid "[8] stellt ihn zwischen den Wellen auf. Er kämpft von selbst; anklicken = mit [W][A][S][D] steuern."
-msgstr "[8] places him between waves. He fights on his own; click = steer with [W][A][S][D]."
-
 msgid "[C] setzt in der Bauphase das Feld des aktiven Rings (%d×%d Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe."
 msgstr "[C] places the active ring's field in the build phase (%d×%d tiles, at most 4 factories). Factories in it build the ring's troop at its tier."
 
 msgid "[C] setzt in der Bauphase das Feld des aktiven Rings (2×2 Felder, höchstens 4 Fabriken). Fabriken darin bauen die Truppe des Rings auf seiner Stufe."
 msgstr "[C] places the active ring's field in the build phase (2×2 tiles, at most 4 factories). Factories in it build the ring's troop at its tier."
-
-msgid "[E] Heilpuls (%s Felder): Verletzte +%s Leben, Unverletzte %s s einen Schild (%s). Pause %s s."
-msgstr "[E] Heal Pulse (%s tiles): wounded +%s HP, unhurt get a shield for %s s (%s). Cooldown %s s."
-
-msgid "[E] Koffer-Wurf: bis %s Felder zur Maus, platzt in einen Münzregen – %s Schaden im Umkreis von %s Feldern, %d Münzen Kleingeld. Pause %s s."
-msgstr "[E] Briefcase Throw: up to %s tiles toward the mouse, bursts into a coin shower – %s damage within %s tiles, %d coins of small change. Cooldown %s s."
-
-msgid "[E] PliPlop rufen: Klick auf ein freies Feld oder einen einzelnen Erdwall – der nächste PliPlop rollt hin (schießt unterwegs nicht). Pause %s s."
-msgstr "[E] Call PliPlop: click a free tile or a single wall - the nearest PliPlop rolls there (no firing on the way). Cooldown %s s."
-
-msgid "[E] klettert auf einen Erdwall und wieder herunter. Oben +%s Reichweite."
-msgstr "[E] climbs onto a wall and back down. On top +%s range."
 
 msgid "[E] mit Blick auf einen Erdwall (bis %s Felder) baut eine Lichttreppe, aus der Ferne bis zu %d Felder länger. Oben hast du mehr Reichweite."
 msgstr "[E] looking at a wall (up to %s tiles) builds Light Stairs, from afar up to %d tiles longer. On top you have more range."
@@ -1822,32 +1792,8 @@ msgstr "[F] at the base opens the Light Terminal in the build phase. There you b
 msgid "[F] an der Basis öffnet in der Bauphase das Lichtterminal. Ein Finger je Ring, frei ab Stufe %s."
 msgstr "[F] at the base opens the Light Terminal in the build phase. One finger per ring, unlocked from level %s."
 
-msgid "[Q] Schmiergeld: Gegner bis %s Felder bleiben %s s stehen (keine Eliten, keine Großen). Kostet %d %% des Budgets (mindestens %d). Paul redet sich raus: %s s unverwundbar. Pause %s s."
-msgstr "[Q] Bribe: enemies up to %s tiles stand still for %s s (no elites, no large ones). Costs %d%% of the budget (at least %d). Paul talks his way out: invulnerable for %s s. Cooldown %s s."
-
-msgid "[Q] Schrotflinte: %s s lang alle %s s ein Kegel (%s Felder, %s°), %s Schaden, stößt zurück. Pause %s s."
-msgstr "[Q] Shotgun: for %s s a cone every %s s (%s tiles, %s°), %s damage, knocks back. Cooldown %s s."
-
-msgid "[Q] sammelt Bodentruppen im Umkreis von %s Feldern. Nochmal [Q] schickt sie zur Maus, %s s lang schneller und mit mehr Feuertempo."
-msgstr "[Q] gathers ground troops within %s tiles. [Q] again sends them to the mouse, faster and with more fire rate for %s s."
-
 msgid "[Q] Überladen: er feuert doppelt so schnell. Geht dein Fingerstrahl durch ihn, lädt er ihn ebenfalls 3 s auf."
 msgstr "[Q] Overcharge: it fires twice as fast. If your Finger Beam goes through it, it charges it for 3 s too."
-
-msgid "[Q] Überladung: %s s aufladen, dann %s s doppelte Schussrate. Pause %s s."
-msgstr "[Q] Overload: charge %s s, then double fire rate for %s s. Cooldown %s s."
-
-msgid "[R] Großer Plop, einmal je Runde: %s s lang alle PliPlops doppelt so schnell und weiter."
-msgstr "[R] Big Plop, once per round: for %s s all PliPlops twice as fast and farther."
-
-msgid "[R] Klonmaschine, einmal je Runde: klont jeden, der hindurchgeht, auch Gegner. Klone geben keine Prämie."
-msgstr "[R] Cloning Machine, once per round: clones anyone passing through, enemies too. Clones give no bounty."
-
-msgid "[R] Reality Shift, einmal je Partie: beide Checkpoints wieder eigen – die Beute der Runde ist weg."
-msgstr "[R] Reality Shift, once per match: both checkpoints yours again – the round's loot is gone."
-
-msgid "[R] Schweben, einmal je Runde: %s s über Erdwälle, Nahkämpfer erreichen sie nicht. Granaten (%s Schaden) auf die dichteste Gruppe."
-msgstr "[R] Hover, once per round: %s s over walls, melee can't reach her. Grenades (%s damage) on the densest group."
 
 msgid "[R] setzt sie auf das Feld im Blick. Sie klont jeden, der hindurchgeht, einmal – auch Gegner."
 msgstr "[R] places it on the tile in view. It clones anyone passing through, once – enemies too."

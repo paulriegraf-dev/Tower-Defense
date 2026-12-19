@@ -55,6 +55,8 @@ var menue: Emblem
 var weg_grund: Control             # Weganzeige (main.gd setzt Text und Sichtbarkeit)
 var weg_text: Label
 
+var held_emblem: Control           # Held im Normalmodus: Emblem (ui/held_emblem.gd) …
+var held_menue: Control            # … und Heldenmenü (ui/held_menue.gd)
 var _status: Malflaeche
 var _gegenueber: Malflaeche        # Portrait und Name des Phantom-Gegners
 var _gegenueber_info: Dictionary = {}
@@ -484,6 +486,13 @@ func _ready() -> void:
 	_planer = _glyphenknopf(x, _planer_klick, "band", "Taktikplaner [L]", "Deine Welle planen")
 	_oben_rechts.append(_planer)
 
+	held_emblem = preload("res://scripts/ui/held_emblem.gd").new()
+	held_menue = preload("res://scripts/ui/held_menue.gd").new()
+	for c: Control in [held_emblem, held_menue]:
+		c.set("hud", self)
+		c.set("spiel", spiel)
+		wurzel.add_child(c)
+
 	_neu = _emblem(Vector2(22, 12), _neu_klick, _male_neu)
 	_neu.nur_bild = true
 	_neu.visible = false
@@ -700,6 +709,8 @@ func aktualisiere(_delta: float) -> void:
 	_aktualisiere_oben_rechts()
 	_aktualisiere_tipps()
 	_ordne_an()
+	held_emblem.aktualisiere(BREITE, HOEHE, _zurueck.position.y if _zurueck != null and _zurueck.visible else start.position.y)
+	held_menue.aktualisiere(BREITE, HOEHE, held_emblem)
 	# Leistung – neu gezeichnet wird nur, was sich geändert hat (vorher alles in jedem Bild, ~1 ms am PC).
 	# Überfahren mit der Maus und Größenwechsel zeichnen die Flächen selbst neu. In jedem Bild bleiben: die Konsole
 	# (Monitor flimmert, Radar läuft), das Start-Emblem, solange es pulsiert, und die Zeichnungen im Spielfeld (Kamera).
@@ -919,6 +930,12 @@ func _aktualisiere_tipps() -> void:
 	for typ: int in kacheln:
 		if _drueber(kacheln[typ]):
 			unter = typ
+	var held_tipp: Array = held_emblem.tipp()
+	if not held_tipp.is_empty() and spiel._meldung_zeit <= 0.0:
+		_tipp_titel = held_tipp[0]
+		_tipp_text = held_tipp[1]
+		_tipp_warnung = false
+		return
 	_monitor_typ = unter if unter != Karte.FREI else int(spiel.werkzeug)
 	if _drueber(tempo) and spiel._meldung_zeit <= 0.0:
 		_tipp_titel = tr("Tempo  [F]")

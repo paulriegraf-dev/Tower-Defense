@@ -723,6 +723,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 		pause /= Werte.FEUERLEITUNG_TAKT
 	if sturm_bis > 0.0:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])   # Losschlagen: rascher feuern
+	pause /= spiel.held_aura.truppen_tempo(self)
 	pause *= spiel.namhaft.takt_faktor(self)   # Namhafter in der Nähe, Elite-Bollwerk
 	if spiel.elitewellen.wirkt("schall", position):
 		pause /= Werte.SCHALL_TAKT   # Schall-Granate – seltener feuern
@@ -999,6 +1000,7 @@ func _gehe(delta: float) -> bool:
 	if _punkte.is_empty():
 		return true
 	var schritt: float = daten["tempo"] * Werte.ZELLE * delta * (float(Werte.KOMMANDANT["sturm_tempo"]) if sturm_bis > 0.0 else 1.0)
+	schritt *= spiel.held_aura.truppen_tempo(self)
 	schritt *= karte.truppen_tempo(position)   # Sumpf bremst, Eis beschleunigt (auch Brakk); 9.12.: Trümmer des Bohrmeisters
 	if has_meta("brakk_gebremst"):
 		schritt *= Werte.PLASMAGEL_TEMPO   # Befehl 24 – von Brakks Gel gebremst (Order24.TechnoZiel.ablauf)
@@ -1071,10 +1073,11 @@ func nimm_schaden(menge: float) -> void:
 		var ab_e := minf(entzug_schild, menge)   # Schild aus dem Entzugspuls (Heilturm Stufe 4)
 		entzug_schild -= ab_e
 		menge -= ab_e
+	menge = spiel.held_aura.schaden_an(self, menge)   # Aura von Sonde 7
 	leben -= menge
 	_treffer = 0.08
 	queue_redraw()
-	if leben <= 0.0 and not spiel.lazarett_rettet(self):
+	if leben <= 0.0 and not spiel.lazarett_rettet(self) and not spiel.held_aura.rettet(self):
 		spiel.einheit_gefallen(self)
 
 

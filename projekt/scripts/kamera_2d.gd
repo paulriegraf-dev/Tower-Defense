@@ -27,6 +27,12 @@ func _ready() -> void:
 	make_current()
 
 
+## Kamera auf einen Ort der Karte richten.
+func zeige_ort(p: Vector2) -> void:
+	position = p
+	_begrenzen()
+
+
 ## Zoom, bei dem die ganze Karte zwischen die Leisten passt (höchstens 1).
 ## Zoom-Regler: 0 = ganze Karte, 1 = NAH.
 func zoom_anteil() -> float:

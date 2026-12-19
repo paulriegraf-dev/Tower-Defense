@@ -203,6 +203,12 @@ func _ready() -> void:
 	karte.add_child(schatten)
 	karte.zerstoert.connect(_bei_zerstoert)
 	karte.ausgefallen_ist.connect(_bei_ausfall)
+	held_aura = HeldAura.new()   # Held des Normalmodus: Aura und Zielhilfen liegen unter den Figuren
+	held_aura.einrichten(self)
+	add_child(held_aura)
+	held_steuerung = HeldSteuerung.new()
+	held_steuerung.spiel = self
+	add_child(held_steuerung)
 	figuren = Node2D.new()
 	figuren.y_sort_enabled = true
 	add_child(figuren)
@@ -750,6 +756,8 @@ func _pruefe_baumeister(neue_art: String = "") -> void:
 			return
 
 
+var held_aura: HeldAura = null             # Held im Normalmodus (held_*.gd)
+var held_steuerung: HeldSteuerung = null
 var schuetze: Node = null   # die Truppe, deren Schuss gerade trifft (Erfolg „Einsamer Posten“)
 
 
@@ -1122,6 +1130,8 @@ func _schliesse_runde(ausgang: String) -> void:
 	}
 	if brakk_modus and kommandant != null and kommandant.fortschritt != null:
 		eintrag["brakk"] = kommandant.fortschritt.protokoll.abschluss(self, kommandant, kommandant.fortschritt)
+	elif kommandant != null and kommandant.stufen != null:
+		eintrag["held"] = kommandant.stand()   # Stufe und Meisterwahl der Runde (Phantome, Nachspielen)
 	_speichere_protokoll()
 
 
@@ -1225,6 +1235,7 @@ func _speichere_zwischenstand(kampf: bool = false) -> void:
 		"stand": Phantom._stand(_zellen_jetzt(), _schilde_jetzt()),
 		"kommandant": [kommandant.aufstellung.x, kommandant.aufstellung.y] if kommandant != null else [],
 		"klon_rest": kommandant.klon_rest if kommandant != null else 0,   # sonst setzt Neuladen die Sperre zurück
+		"held": kommandant.stand() if kommandant != null else {},
 		"phantom_modus": phantom_modus, "angriff_pfad": phantom_partie.angriff_pfad, "herausforderung": herausforderung, "anfuehrer": Werte.anfuehrer,
 		"auftrag": auftrag, "auftrag_letzter": auftrag_letzter, "gratis_fabriken": gratis_fabriken,
 		"paul": paul.speichern() if paul != null else {},
@@ -1456,6 +1467,8 @@ func _lade_zwischenstand() -> void:
 	_paul_da()
 	if paul != null:
 		paul.laden(d.get("paul", {}) if d.get("paul", {}) is Dictionary else {})
+	if kommandant != null and d.get("held", {}) is Dictionary:
+		kommandant.lade_stand(d.get("held", {}))
 	freie_waelle = int(d.get("freie_waelle", 0))
 	if wirtschaft._nachschub_an():
 		freie_stellungen = int(d.get("freie_stellungen", 0))   # sonst gäbe die Bauphase oben sie neu
@@ -1819,7 +1832,7 @@ func _zoomregler_nachziehen() -> void:
 			_laufband_vor_pause = false
 			_laufband.visible = true
 	_zoom_grund.visible = not (_fabrikmenue.visible or _lexikon.visible or _nachschlag.visible or _hud.pausiert() \
-		or (_ende != null and _ende.visible) or (_laufband != null and _laufband.visible) \
+		or (_ende != null and _ende.visible) or (_hud.held_menue.visible and _hud.held_menue.position.x > _hud.BREITE / 2.0) or (_laufband != null and _laufband.visible) \
 		or (is_instance_valid(_sandbox_leiste) and _sandbox_leiste.is_visible_in_tree() and _sandbox_leiste._offen))   # die offene Sandbox-Leiste liegt darüber
 	# rechts am Rand – neben der Sandbox-Leiste, wenn die offen ist
 	var x := 1236.0
@@ -2353,7 +2366,7 @@ func _checkpoints_halten(delta: float) -> void:
 				continue   # Befehl 24 – Brakk gehört nicht mehr zum Technoclan
 			if e.zustand == Einheit.Zustand.BODEN and karte.zelle_bei(e.position) == karte.checkpoints[i]:
 				besetzt = true
-				if e is Kommandant and (e as Kommandant).kit == null:
+				if e is Kommandant and ((e as Kommandant).kit == null or (e as Kommandant).kit is FigurBrakk):
 					cp_faktor = float(Werte.KOMMANDANT["cp_faktor"])   # Brakk holt ihn viel schneller zurück (7.12., F1: nur Brakk)
 		if not besetzt:
 			karte.cp_fortschritt[i] = maxf(0.0, karte.cp_fortschritt[i] - delta)
@@ -3200,6 +3213,7 @@ func _naechste_bauphase() -> void:
 			continue
 		turmfeuer.werkschutz[tz] = {"timer": 0.0, "einheiten": [], "drin": int(karte.turm_wert(tz, "werkschutz", 2)), "ruhe": 0.0, "schuss": 0.0}
 		karte.werkschutz_zahl[tz] = int(turmfeuer.werkschutz[tz]["drin"])
+	held_aura.neue_runde()
 	if kommandant != null:
 		kommandant.neue_runde()
 		einheiten.append(kommandant)
@@ -4013,6 +4027,7 @@ var schadensobjekt := Karte.KEINE   # welcher Turm gerade Schaden austeilt
 func turm_takt(z: Vector2i) -> float:
 	var verbund: float = stufenwerk.takt(z) if Werte.stufen_aktiv() else 1.0   # Feuerleitung
 	verbund *= elitewellen.turm_takt(z)   # Schall-Granate, EMP
+	verbund *= held_aura.turm_takt(z)   # Überladung des Helden Irrtürmer
 	if turm_ueberladen.is_empty() or not turm_ueberladen.has(z):
 		return verbund
 	var e: Array = turm_ueberladen[z]
@@ -4120,6 +4135,8 @@ func gegner_besiegt(g: Gegner) -> void:
 			praemie = roundi(float(praemie) * Werte.ELITE_PRAEMIE_MAL)   # Myriaden-Elite
 		if paul != null:
 			paul.gegner_besiegt(g, praemie)   # Kleingeld
+		praemie = held_aura.beute(g, praemie)   # Aura des Helden Paul
+		held_aura.trinkgeld(g)
 		_praemie_gutschreiben(praemie, g.position)   # „Doppeltes Geld“, Werte-Mod; 19.11.: Prämien-Faktor je Anführer; 29.11.: B2 sammelt
 	turm_stufe4.gegner_tot(g)   # Kryo-Kern
 	gegner_entfernt(g)
@@ -4142,7 +4159,7 @@ func _setze_kommandant(z: Vector2i) -> void:
 
 ## WASD steuert Brakk, solange er angeklickt ist und kein Menü oder Fenster die Tastatur braucht (16.11.: sonst handelt er selbst).
 func kommandant_steuerbar() -> bool:
-	return kommandant_gewaehlt() and _tastatur_frei() and ego == null
+	return brakk_modus and kommandant_gewaehlt() and _tastatur_frei() and ego == null
 
 
 ## Brakk-Mode – eigener Modus aus dem Startmenü. Normales Spiel auf PaulLand, für diese Partie in HD-2D
@@ -4301,9 +4318,17 @@ func _tastatur_frei() -> bool:
 	return _menue == null and phase != Phase.ENDE and not (_lexikon != null and _lexikon.visible) and not (_laufband != null and _laufband.visible)
 
 
-## WASD schwenkt die Kamera, solange Brakk nicht angeklickt ist.
+## WASD schwenkt die Kamera (im Brakk-Modus nur, solange Brakk nicht angeklickt ist).
 func wasd_kamera() -> bool:
-	return not kommandant_gewaehlt() and _tastatur_frei()
+	return not (brakk_modus and kommandant_gewaehlt()) and _tastatur_frei()
+
+
+## Kamera zu einem Ort der Karte ([C] zweimal: zum Helden).
+func zeige_ort(p: Vector2) -> void:
+	if hd != null:
+		hd.zeige_ort(p)
+	elif get_viewport().get_camera_2d() is Kamera2D:
+		(get_viewport().get_camera_2d() as Kamera2D).zeige_ort(p)
 
 
 func _kommandant_meldung(text: String) -> void:
@@ -4319,7 +4344,7 @@ func _klon_zusatz() -> String:
 
 ## [R]: Klonmaschine auf ein freies Feld setzen (hält bis zum Rundenende; Abklingzeit siehe kommandant.klon_rest).
 func stelle_klonmaschine(z: Vector2i) -> String:
-	if kommandant != null and kommandant.kit != null:
+	if kommandant != null and kommandant.kit != null and not kommandant.kit is FigurBrakk:
 		return kommandant.taste_r(karte.mitte(z))   # die Figuren haben keine Klonmaschine (Handy-Knopf R)
 	if kommandant == null or kommandant.gefallen:
 		return ""
@@ -4681,6 +4706,7 @@ func _bei_zerstoert(zelle: Vector2i, typ: int) -> void:
 		melde(tr("Eine Fabrik wurde zerstört!"), 3.0)
 	turmfeuer.abkling.erase(zelle)
 	if typ == Karte.WALL:
+		held_aura.wall_weg(zelle)
 		for t: Vector2i in karte.ausbau:
 			if karte.ausbau[t] == Karte.TURM and (karte.stuetzen.get(t, []) as Array).size() < karte.turm_noetig(t):
 				melde(tr("Ein Turm hat eine Stütze verloren und schweigt, bis der Erdwall wieder steht."), 4.0)
@@ -4947,16 +4973,16 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 	if typ == Karte.KOMMANDANT:
 		_setze_kommandant(z)
 		werkzeug = Karte.FREI
-		if kommandant.kit != null:   # Figur Sonde 7 / Irrtürmer – kein Brakk-Erfolg
+		if kommandant.kit != null and not kommandant.kit is FigurBrakk:   # Figur Sonde 7 / Irrtürmer – kein Brakk-Erfolg
 			if not still:
-				melde(tr("%s handelt selbst. Anklicken = steuern: [WASD] bewegen, [Q] [E] [R] Fähigkeiten.") % tr(str(kommandant.daten["name"])), 9.0)
+				melde(tr("%s handelt selbst. Anklicken oder [C]: Klick = hinlaufen, [Q] [E] [R] Fähigkeiten ab Stufe 3.") % tr(str(kommandant.daten["name"])), 9.0)
 			return true
 		if not still and not brakk_modus and not sandbox and not Profil.brakk_modus_frei():
 			erfolg("aufgestellt")   # schaltet den Brakk-Mode im Startmenü frei
 			if Profil.brakk_modus_frei():
 				Erfolge.einblendung("Brakk-Modus freigeschaltet – im Startmenü", "", "brakk")   # sprache: fest (erfolge.gd übersetzt, Ton über „freigeschaltet“)
 		if not still:
-			melde(tr("Kommandant Brakk handelt selbst. Anklicken = steuern: [WASD] bewegen · [Q] Sammeln, nochmal [Q] Losschlagen · [E] auf den Wall/herunter · [R] Klonmaschine. [Esc] oder Klick ins Leere lässt ihn los."), 9.0)
+			melde(tr("%s handelt selbst. Anklicken oder [C]: Klick = hinlaufen, [Q] [E] [R] Fähigkeiten ab Stufe 3.") % tr("Kommandant Brakk"), 9.0)
 		return true
 	if typ == Karte.PANZER:
 		karte.panzer[z] = true
@@ -5813,6 +5839,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return   # im Szenario-Editor malt der Editor (szenario_editor.gd)
 	if _menue != null:
 		return
+	if held_steuerung.eingabe(event):   # Held im Normalmodus: Klicks, [C], Q/E/R
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		_taste_gedrueckt((event as InputEventKey).keycode)
 		return
@@ -6184,11 +6213,11 @@ func _werkzeug_tipp(typ: int) -> String:
 				return anfuehrer_sperrt(typ)   # „Figur folgt“
 			if paul != null:   # Figur und Laden erklären
 				if paul.figur() != null:
-					return tr("Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Schmiergeld · [E] Koffer-Wurf · [R] Reality Shift.")
+					return tr("Pauls Bauten (nur in der Bauphase): auf freien Feldern oder Erdwällen – Paul läuft selbst hin und baut. [Q] Tempo-Boost · [E] Geldregen · [R] halten: Reality Shift.")
 				return tr("Paul (%d, einmal je Partie): schnipst Goldmünzen und sammelt Kleingeld. Danach öffnet [8] seinen Laden – Bauten, die nur Paul selbst bauen kann.") % Werte.PAUL_FIGUR_PREIS
 			if Werte.FIGUREN.has(Werte.figur()):   # Sonde 7 / Irrtürmer bekamen bisher Brakks Text
-				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken = mit [WASD] steuern, [Q] [E] [R] Fähigkeiten (Übersicht [I] → Truppen).") % tr(str(Werte.FIGUREN[Werte.figur()]["name"]))
-			return tr("Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken = mit [WASD] steuern, [Q] Sammeln/Losschlagen, [E] Klettern, [R] Klonmaschine%s.") % _klon_zusatz()
+				return tr("Einmal pro Partie: Klick auf ein freies Feld. %s handelt selbst; anklicken oder [C], dann Klick = hinlaufen. [Q] [E] [R] Fähigkeiten (Übersicht [I] → Anführer).") % tr(str(Werte.FIGUREN[Werte.figur()]["name"]))
+			return tr("Einmal pro Partie: Klick auf ein freies Feld. Er handelt selbst; anklicken oder [C], dann Klick = hinlaufen oder auf einen Erdwall klettern. [Q] Ladeschuss, [E] Lichtsäule, [R] Klonmaschine%s.") % _klon_zusatz()
 		Karte.SPIEGEL:
 			return tr("Nur an Wallenden. Bodentruppen schießen über ihn um die Ecke (helle Felder).")
 		Karte.MAGNET:
