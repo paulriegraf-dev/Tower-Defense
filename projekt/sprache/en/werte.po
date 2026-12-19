@@ -101,9 +101,6 @@ msgstr "25% faster."
 msgid "3 Nachschläge den Weg entlang, Furche bremst."
 msgstr "3 follow-up hits on the path, furrow slows."
 
-msgid "5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück."
-msgstr "5 Technogunners and 1 Pilot (5 barrels). On a sortie all Gunners move out together as a storm squad (checkpoints up to 6 tiles), then return."
-
 msgid "50 % mehr Schaden je Schuss."
 msgstr "50% more damage per shot."
 
@@ -1215,9 +1212,6 @@ msgstr "Every hit lowers the target's armor by 1, at most by 3, for 4 s. This he
 msgid "Jeder Trupp kommt zweimal; Prämien und Rundenbonus doppelt."
 msgstr "Every squad comes twice; bounties and round bonus doubled."
 
-msgid "Jeder Turm, den er wieder flott macht oder fertig heilt, feuert danach 6 s lang 30 % schneller."
-msgstr "Every tower it gets running again or fully heals then fires 30% faster for 6 s."
-
 msgid "Kaliber"
 msgstr "Caliber"
 
@@ -1464,9 +1458,6 @@ msgstr "Preloads 3 shots, volley on contact."
 msgid "Lässt du einen Hack los, feuert das Ziel noch 2 s um 50 % schneller."
 msgstr "If you release a hack, the target fires 50% faster for 2 more s."
 
-msgid "Läuft über zusammenhängende Erdwälle zu Türmen bis 4 Felder: lahmgelegte laufen nach 5 s wieder, sonst heilt er 10 Drohnenschaden je Sekunde."
-msgstr "Walks along connected walls to towers within 4 tiles: disabled ones restart after 5 s, otherwise heals 10 drone damage per second."
-
 msgid "Magazin {w} % größer."
 msgstr "Magazine {w}% larger."
 
@@ -1643,9 +1634,6 @@ msgstr "Only in a post: +1 range, hits stop the enemy for 0.3 s (the same one at
 
 msgid "Nur in der Stellung: feuert immer schneller, solange sie ununterbrochen Ziele hat. Treffer und Rauch unterbrechen sie."
 msgstr "Only in a post: fires faster and faster as long as it has targets without a break. Hits and smoke interrupt it."
-
-msgid "Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach."
-msgstr "Irrtürmer only: 1 Technogunner and 1 Pilot. Each Gunner in the tower fires one barrel; empty, it falls silent. The Gunners only move out when an enemy enters a checkpoint within 4 tiles; fallen ones are replaced."
 
 msgid "Nur Irrtürmer: kleiner rollender Turm auf einem einzelnen Erdwall ohne Nachbarwälle, der erste für 100, jeder weitere doppelt so teuer, ohne Obergrenze. Schwacher Einzelschuss, ab Stufe 2 ein Hauptpfad (bis Stufe 3): Kampfgestell, Karussell oder Breitwalze – dazu ein zweiter Pfad bis Stufe 2."
 msgstr "Irrtürmer only: small rolling tower on a single wall without neighboring walls, the first for 100, each further one twice as expensive, no limit. Weak single shot, from Tier 2 a main path (up to Tier 3): Battle Rig, Carousel or Big Roller, plus a second path up to Tier 2."
@@ -1851,9 +1839,6 @@ msgstr "Right Click"
 msgid "Regeln ungültig."
 msgstr "Rules invalid."
 
-msgid "Reicht 6 Felder weit, repariert in 3 s und heilt 18 je Sekunde."
-msgstr "Reaches 6 tiles, repairs in 3 s and heals 18 per second."
-
 msgid "Reichweite des Scharfschützen, Stellungen bis 2 Felder sehen durch Rauch"
 msgstr "Sniper range, posts within 2 tiles see through smoke"
 
@@ -1989,20 +1974,11 @@ msgstr "fast enemies"
 msgid "Schneller Nachschub"
 msgstr "Fast Resupply"
 
-msgid "Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben"
-msgstr "Fast Resupply stays (colossus Gunners are replaced), Heavy Armor: colossus +60% HP"
-
-msgid "Schneller Nachschub und Schwere Rüstung bleiben"
-msgstr "Fast Resupply and Heavy Armor stay"
-
 msgid "Schnelllader"
 msgstr "Speedload"
 
 msgid "Schnellwechsel"
 msgstr "Quick Swap"
-
-msgid "Schnellwerkzeug"
-msgstr "Quick Tools"
 
 msgid "Schockfrost"
 msgstr "Shock Frost"
@@ -2433,9 +2409,6 @@ msgstr "As in game"
 msgid "Wiederaufbereiter"
 msgstr "Recycler"
 
-msgid "Wird ein Checkpoint bis 8 Felder bedroht, löst er sich vom Wall und stapft als Koloss hin (halbes Truppentempo), kämpft mit seinen Läufen und kehrt danach zurück. Fällt er, steht er nächste Runde wieder da."
-msgstr "If a checkpoint up to 8 tiles away is threatened, it detaches from the wall and stomps there as a colossus (half troop speed), fights with its barrels and then returns. If it falls, it is back next round."
-
 msgid "Wirft alle 15 s zwei Drohnen. Stirbt sie, fliegen sechs Drohnen nach hinten, und jede zerfällt noch einmal in zwei kleine (ohne Beute)."
 msgstr "Throws two drones every 15 s. When it dies, six drones fly backward, and each splits once more into two small ones (no loot)."
 
@@ -2552,9 +2525,6 @@ msgstr "Pressure"
 
 msgid "Überfall"
 msgstr "Raid"
-
-msgid "Überholung"
-msgstr "Overhaul"
 
 msgid "Überladung"
 msgstr "Overload"
@@ -2829,3 +2799,93 @@ msgstr "Its blast also tears off Wall Armor."
 
 msgid "Elite: %s – %s Nachlesen: [I]"
 msgstr "Elite: %s – %s Details: [I]"
+
+msgid "Dritte Stufe im Pfad Sturmtrupp: 5 Läufe, beim Ausfall rücken alle gemeinsam aus."
+msgstr "Third tier of the Assault Squad path: 5 barrels, and the whole squad moves out together."
+
+msgid "Der Nebenpfad bleibt"
+msgstr "The side path stays"
+
+msgid "Koloss"
+msgstr "Colossus"
+
+msgid "Dritte Stufe im Pfad Koloss: der Turm steigt vom Wall und kämpft an bedrohten Checkpoints."
+msgstr "Third tier of the Colossus path: the tower steps off its wall and fights at threatened checkpoints."
+
+msgid "Leitwerk"
+msgstr "Control Deck"
+
+msgid "Dritte Stufe im Pfad Werkstatt: zwei Piloten, sie reparieren und treiben Türme an."
+msgstr "Third tier of the Workshop path: two pilots who repair and boost towers."
+
+msgid "kaum eigenes Feuer"
+msgstr "little firepower of its own"
+
+msgid "viele Türme in einer Mauer"
+msgstr "many towers in one wall"
+
+msgid "Mehr Läufe und ein Trupp, der Checkpoints freikämpft."
+msgstr "More barrels and a squad that clears checkpoints."
+
+msgid "Sturmtrupp"
+msgstr "Assault Squad"
+
+msgid "Feuerkraft, Checkpoints"
+msgstr "firepower, checkpoints"
+
+msgid "leer, solange der Trupp draußen ist"
+msgstr "empty while the squad is out"
+
+msgid "+1 Technogunner, also ein Lauf mehr."
+msgstr "+1 Technogunner, so one more barrel."
+
+msgid "Doppelwache"
+msgstr "Double Guard"
+
+msgid "+2 Technogunner. Gefallene kommen doppelt so schnell nach."
+msgstr "+2 Technogunners. The fallen are replaced twice as fast."
+
+msgid "5 Technogunner. Als Sturmtrupp rücken sie bis 6 Felder weit aus."
+msgstr "5 Technogunners. As an assault squad they move out up to 6 tiles."
+
+msgid "Der Turm bekommt Panzer, Beine und geht am Ende selbst los."
+msgstr "The tower gets armor, then legs, and finally walks off by itself."
+
+msgid "Engstellen, entfernte Checkpoints"
+msgstr "chokepoints, distant checkpoints"
+
+msgid "langsam, wenig Läufe"
+msgstr "slow, few barrels"
+
+msgid "Turm und Technogunner halten 60 % mehr aus."
+msgstr "Tower and Technogunners can take 60% more."
+
+msgid "Stampfwerk"
+msgstr "Stomper"
+
+msgid "+1 Technogunner. Stampft alle 5 s: 40 Schaden und kurz halbes Tempo bis 1,8 Felder."
+msgstr "+1 Technogunner. Stomps every 5 s: 40 damage and briefly half speed within 1.8 tiles."
+
+msgid "Steigt vom Wall und stapft zu bedrohten Checkpoints bis 8 Felder. 3 Läufe, Stampfen alle 4 s mit 70 Schaden."
+msgstr "Steps off the wall and stomps to threatened checkpoints up to 8 tiles away. 3 barrels, a stomp every 4 s for 70 damage."
+
+msgid "Piloten halten die Türme am Laufen."
+msgstr "Pilots keep the towers running."
+
+msgid "Werkstatt"
+msgstr "Workshop"
+
+msgid "Der Pilot geht über die Erdwälle zu Türmen bis 4 Felder. Lahme laufen nach 5 s wieder, sonst heilt er 10 Schaden je Sekunde."
+msgstr "The pilot walks the walls to towers within 4 tiles. Disabled ones run again after 5 s, otherwise he heals 10 damage per second."
+
+msgid "Reparaturstrahl"
+msgstr "Repair Beam"
+
+msgid "Bis 6 Felder, repariert in 3 s. Draußen reicht sein Strahl 3 Felder weit, auch über den Weg, und heilt Truppen (5 je Sekunde)."
+msgstr "Up to 6 tiles, repairs in 3 s. Outside, his beam reaches 3 tiles, even across the path, and heals troops (5 per second)."
+
+msgid "Zwei Piloten, bis 8 Felder. Ist nichts kaputt, treibt jeder einen Turm an: 25 % schneller. Frisch reparierte feuern 6 s lang 30 % schneller."
+msgstr "Two pilots, up to 8 tiles. With nothing broken, each boosts one tower: 25% faster. Freshly repaired towers fire 30% faster for 6 s."
+
+msgid "Nur Irrtürmer: Turm mit eigener Besatzung. Je Technogunner im Turm feuert ein Lauf, leer schweigt er. Wird ein Checkpoint im Umkreis von 4 Feldern bedroht, rücken sie aus. Drei Pfade: Sturmtrupp, Koloss, Werkstatt."
+msgstr "Irrtürmer only: a tower with its own crew. One barrel fires per Technogunner inside, empty it stays silent. If a checkpoint within 4 tiles is threatened, they move out. Three paths: Assault Squad, Colossus, Workshop."

@@ -66,9 +66,6 @@ msgstr "Hero Irrtürmer (once per match): finger pistol, [Q] Overload, [E] Call 
 msgid "Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art."
 msgstr "Tower Tier 4: one of two transformations per tower type, at most two Tier 4 towers per type."
 
-msgid "Truppenturm: je Gunner ein Lauf, Pilot repariert mit Werkstatt-Ausbau über die Erdwälle."
-msgstr "Troop Tower: one barrel per Gunner; with the Workshop upgrade a pilot repairs along the walls."
-
 msgid "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen)."
 msgstr "7 free walls every build phase (unused ones expire)."
 
@@ -1100,9 +1097,6 @@ msgid "Paul · %s"
 msgstr "Paul · %s"
 
 # ------------------------------------------------------------------ truppenturm.gd, turm_stufe4.gd
-
-msgid "Werkstatt %d erst ab Turm-Stufe %d."
-msgstr "Workshop %d needs Tower Tier %d."
 
 msgid "Truppenturm – %s: %s"
 msgstr "Troop Tower – %s: %s"
@@ -2653,3 +2647,6 @@ msgstr "Looting: every enemy that breaks through takes 3% of your budget."
 
 msgid "Goldene Munition und jede Beförderung (+%d %%) stärken auch seine Münzen."
 msgstr "Golden Ammo and every promotion (+%d%%) also power up his coins."
+
+msgid "Truppenturm: je Technogunner ein Lauf. Drei Pfade: Sturmtrupp, Koloss, Werkstatt mit Reparatur-Piloten."
+msgstr "Troop Tower: one barrel per Technogunner. Three paths: Assault Squad, Colossus, Workshop with repair pilots."

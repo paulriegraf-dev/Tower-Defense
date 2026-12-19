@@ -53,6 +53,25 @@ static func ohne_maus() -> bool:
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.get_environment("TD_TOUCH") != ""
 
 
+## Kam die letzte Zeigereingabe vom Finger? Dann bleibt die nachgemachte Maus nach dem Tipp liegen, und is_hovered() gilt
+## nicht. Bewegt sich eine echte Maus (Laptop mit Touchscreen), zählt sie wieder.
+static var finger := false
+
+
+static func merke(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		finger = true
+	elif event is InputEventMouseMotion:
+		finger = event.device == InputEvent.DEVICE_ID_EMULATION
+	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+		finger = true
+
+
+## Schwebt die Maus über dem Knopf? Beim Finger nur, solange er drückt.
+static func drueber(b: BaseButton) -> bool:
+	return b.is_hovered() and (not finger or b.is_pressed())
+
+
 ## Läuft die Ego-Sicht mit eigener Touch-Steuerung? Dann hält sich diese Ebene raus.
 func _ego_an() -> bool:
 	return spiel != null and spiel.get("ego") != null
@@ -220,7 +239,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_druck = mb.position
 			_gewischt = false
 			_linie_zieht = werkzeug == Karte.WALL and spiel.karte.zelle_bei(spiel.maus_welt()) == _vormerk
-			_linie = [_vormerk] if _linie_zieht else []
+			_linie.clear()
+			if _linie_zieht:
+				_linie.append(_vormerk)
 			return
 		if _druck == Vector2.INF:
 			return

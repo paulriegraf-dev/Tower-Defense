@@ -225,6 +225,7 @@ func ueberspringen() -> void:
 
 
 func _klick(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if not sperrt:
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:

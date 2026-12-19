@@ -58,6 +58,7 @@ func _max_h() -> float:
 
 
 func _gui_input(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_scroll = clampf(_scroll + (-24.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 24.0), 0.0, maxf(0.0, _inhalt_h - (_fuss_oben - 2.0)))
 		accept_event()
@@ -458,10 +459,12 @@ class Tafel extends CanvasLayer:
 			x -= bw + 6.0
 
 	func _eingabe(event: InputEvent) -> void:
+		event = TafelKlick.beim_loslassen(event)
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			for k: Array in _rechtecke:
 				if (k[0] as Rect2).has_point(event.position):
 					Ton.klick(self)
+					TafelKlick.zu()
 					queue_free()
 					if (k[1] as Callable).is_valid():
 						(k[1] as Callable).call()

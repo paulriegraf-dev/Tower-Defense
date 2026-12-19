@@ -115,6 +115,7 @@ func _terminal_auf() -> void:
 
 
 func _terminal_klick(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if not (event is InputEventMouseButton):
 		return
 	var b := event as InputEventMouseButton
@@ -172,6 +173,7 @@ func _verkaufe(ring: String) -> void:
 
 
 func _terminal_zu() -> void:
+	TafelKlick.zu()
 	if ego.kit is EgoPaul:
 		(ego.kit as EgoPaul).gacha.offen = false
 	ego._terminal.visible = false

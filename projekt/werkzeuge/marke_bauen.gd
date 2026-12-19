@@ -222,10 +222,7 @@ func _shell(schriftzug: Image) -> void:
 	var bilder := "\t\t<div id=\"siegel\"><img id=\"siegel-leer\" alt=\"\" src=\"%s\"><img id=\"siegel-voll\" alt=\"\" src=\"%s\"><div id=\"kante\"></div></div>\n" % [
 		_daten(_bild(Marke.SIEGEL_LEER)), _daten(_bild(Marke.SIEGEL))]
 	bilder += "\t\t<img id=\"schriftzug\" alt=\"%s\" src=\"%s\">\n" % [Marke.spielname().xml_escape(true), _daten(schriftzug)]
-	var tipps := "const TIPPS = " + JSON.stringify(Tipps.alle()) + ";\n"
-	Sprache.setze("en")
-	tipps += "const TIPPS_EN = " + JSON.stringify(Tipps.alle().map(func(t: String) -> String: return Sprache.t(t))) + ";\n"
-	Sprache.setze("de")
+	var tipps := tipps_js()
 	text = _zwischen(text, "/*MARKE-CSS*/\n", "/*/MARKE-CSS*/", css)
 	text = _zwischen(text, "<!--MARKE-BILDER-->\n", "<!--/MARKE-BILDER-->", bilder)
 	text = _zwischen(text, "/*MARKE-TIPPS*/\n", "/*/MARKE-TIPPS*/", tipps)
@@ -233,6 +230,18 @@ func _shell(schriftzug: Image) -> void:
 	f.store_string(text)
 	f.close()
 	print("  %s (%d Bytes)" % [pfad, text.to_utf8_buffer().size()])
+
+
+## Die Tipp-Listen der Ladeseite: PC und Handy, deutsch und englisch.
+static func tipps_js() -> String:
+	var aus := ""
+	for handy: bool in [false, true]:
+		var name_ := "TIPPS_HANDY" if handy else "TIPPS"
+		aus += "const %s = %s;\n" % [name_, JSON.stringify(Tipps.alle(handy))]
+		Sprache.setze("en")
+		aus += "const %s_EN = %s;\n" % [name_, JSON.stringify(Tipps.alle(handy).map(func(t: String) -> String: return Sprache.t(t)))]
+		Sprache.setze("de")
+	return aus
 
 
 func _zwischen(text: String, von: String, bis: String, inhalt: String) -> String:

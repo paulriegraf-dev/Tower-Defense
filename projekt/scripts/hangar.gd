@@ -817,6 +817,7 @@ func vergessen() -> void:
 
 
 func _eingabe(ereignis: InputEvent) -> void:
+	ereignis = TafelKlick.beim_loslassen(ereignis)
 	if ereignis is InputEventMouseMotion:
 		_maus_echt = (ereignis as InputEventMouseMotion).position
 		_maus = _ui_punkt(_maus_echt)
@@ -895,6 +896,7 @@ func _input(ereignis: InputEvent) -> void:
 
 
 func zu() -> void:
+	TafelKlick.zu()
 	Ton.spiele(get_tree().root, "ui-fenster-zu")
 	geschlossen.emit()
 	queue_free()

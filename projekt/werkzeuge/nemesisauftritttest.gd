@@ -307,10 +307,14 @@ func _punkt7_ende() -> void:
 		klick.button_index = MOUSE_BUTTON_LEFT
 		klick.pressed = true
 		klick.position = ((tafel._marken[0] as Array)[0] as Rect2).get_center()
-		tafel._gui_input(klick)
+		for druck: bool in [true, false]:   # Tafeln handeln beim Loslassen
+			klick.pressed = druck
+			tafel._gui_input(klick)
 		pruefe(tafel._zeile == 0, "Antippen wählt die Zeile")
 		klick.position = (tafel.knoepfe()[1][0] as Rect2).get_center()
-		tafel._gui_input(klick)
+		for druck: bool in [true, false]:   # Tafeln handeln beim Loslassen
+			klick.pressed = druck
+			tafel._gui_input(klick)
 		var hangar: Hangar = null
 		for k: Node in tafel.get_children():
 			if k is Hangar:

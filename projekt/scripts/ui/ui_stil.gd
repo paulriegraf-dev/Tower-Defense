@@ -82,6 +82,17 @@ static func schrift() -> Font:
 static var zusatz := 1.0
 
 
+## Kleinste Schriftgröße beim Zeichnen: Menüs und Tafeln setzen sie am Handy für die Dauer ihres Zeichnens auf
+## lesbar(0) und danach wieder auf 0. Am PC bleibt sie 0.
+const HANDY_SCHRIFT := 11
+static var mindest := 0
+
+
+## Schriftgröße, die am Handy noch lesbar ist (am PC unverändert).
+static func lesbar(groesse: int) -> int:
+	return maxi(groesse, HANDY_SCHRIFT) if Touch.ohne_maus() else groesse
+
+
 static func skala() -> float:
 	var st := 1.0
 	var baum := Engine.get_main_loop() as SceneTree
@@ -96,10 +107,10 @@ static func skala() -> float:
 ## Weicht das Raster mehr als 20 % ab (z. B. 720p/768p-Laptops, kleine Fenster, 1440p), lieber die echte Größe –
 ## sonst läuft Text über seinen Platz hinaus.
 static func _roh(groesse: int) -> int:
-	var ideal := groesse * skala()
+	var ideal := maxi(groesse, mindest) * skala()
 	var r := _raster()
 	var raster := r * maxi(1, roundi(ideal / r))
-	if absf(raster - ideal) > ideal * 0.2:
+	if absf(raster - ideal) > ideal * 0.2 or (mindest > 0 and raster < ideal):
 		return maxi(1, roundi(ideal))
 	return raster
 
@@ -114,6 +125,10 @@ static func schrift_fuer(roh: int) -> Font:
 		ff.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 		ff.oversampling = 0.0
 		_schrift_weich = ff
+	# Fenster kleiner als die Grundgröße (Handy ohne hohe Pixeldichte): nicht noch einmal verkleinert rastern, sonst matscht es
+	var fein := 1.0 if skala() < UI_SKALA * zusatz else 0.0
+	if _schrift_weich.oversampling != fein:
+		_schrift_weich.oversampling = fein
 	return _schrift_weich
 
 
@@ -138,7 +153,7 @@ static func schreibe(ci: CanvasItem, links_mitte: Vector2, text: String, groesse
 	var sk := skala()
 	if protokoll is Array:
 		var hoch := (f.get_ascent(roh) - f.get_descent(roh) * 0.2) / sk * 0.78
-		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(links_mitte.x, links_mitte.y - hoch / 2.0, breite(text, groesse), hoch), groesse])
+		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(links_mitte.x, links_mitte.y - hoch / 2.0, breite(text, groesse), hoch), maxi(groesse, mindest)])
 	var basis := Vector2(links_mitte.x, links_mitte.y + (f.get_ascent(roh) - f.get_descent(roh)) / 2.0 / sk)
 	basis = (basis * sk).round() / sk   # auf ganze Bildschirmpixel
 	ci.draw_set_transform_matrix(ebene * Transform2D(0.0, Vector2(1.0 / sk, 1.0 / sk), 0.0, basis))
@@ -158,7 +173,7 @@ static func absatz(ci: CanvasItem, oben_links: Vector2, text: String, weite: flo
 	var sk := skala()
 	var start := ((oben_links + Vector2(0, f.get_ascent(roh) / sk)) * sk).round() / sk
 	if protokoll is Array:
-		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(oben_links, absatz_groesse(text, weite, groesse)), groesse])
+		(protokoll as Array).append([ci.get_instance_id(), text, Rect2(oben_links, absatz_groesse(text, weite, groesse)), maxi(groesse, mindest)])
 	ci.draw_set_transform_matrix(ebene * Transform2D(0.0, Vector2(1.0 / sk, 1.0 / sk), 0.0, start))
 	ci.draw_multiline_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, weite * sk, roh, -1, farbe)
 	ci.draw_set_transform_matrix(ebene)

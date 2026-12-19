@@ -59,7 +59,9 @@ class Textfeld extends Control:
 	var malen: Callable
 	func _draw() -> void:
 		if malen.is_valid():
+			Stil.mindest = Stil.lesbar(0)
 			malen.call(self)
+			Stil.mindest = 0
 
 
 func _ready() -> void:
@@ -88,6 +90,8 @@ var _pausiert_von_mir := false
 
 func _sichtbar_geaendert() -> void:
 	Ton.spiele(self, "ui-fenster-auf" if visible else "ui-fenster-zu")
+	if not visible:
+		TafelKlick.zu()
 	if visible:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # Ego-Sicht: Maus frei, solange die Übersicht offen ist (danach fängt die Ego-Sicht sie wieder)
 		# neu aufbauen (Freischaltungen) und den Modus der laufenden Partie öffnen
@@ -124,14 +128,20 @@ func _input(event: InputEvent) -> void:
 	var zu := false
 	if event is InputEventKey and event.pressed and not event.echo:
 		zu = (event as InputEventKey).keycode in [KEY_ESCAPE, KEY_I]
-	elif event is InputEventMouseButton and event.pressed:
-		zu = (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		zu = TafelKlick.beim_loslassen(event) != null
+		get_viewport().set_input_as_handled()
 	if zu:
 		visible = false
 		get_viewport().set_input_as_handled()
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var tipp := TafelKlick.beim_loslassen(event) as InputEventMouseButton
+		if tipp != null and SCHLIESSEN.has_point(tipp.position):
+			visible = false
+			return
 	if event is InputEventMouseMotion:
 		_maus = event.position
 		## Ziehen mit gedrückter Taste scrollt den Text – am Handy (Finger) und Touchpad ohne Mausrad.
@@ -164,13 +174,7 @@ func _gui_input(event: InputEvent) -> void:
 			elif GITTER.has_point(p) and _mit_teilen():
 				_gitter_rolle(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 			return
-		if event.button_index == MOUSE_BUTTON_RIGHT:
-			visible = false
-			return
-		if event.button_index != MOUSE_BUTTON_LEFT:
-			return
-		if SCHLIESSEN.has_point(p):
-			visible = false
+		if event.button_index != MOUSE_BUTTON_LEFT or SCHLIESSEN.has_point(p):
 			return
 		for m in 2:
 			if (MODUS_R[m] as Rect2).has_point(p):
@@ -194,10 +198,16 @@ func _gui_input(event: InputEvent) -> void:
 				return
 		for t: Array in _textknoepfe:
 			if _textfeld.get_rect().has_point(p) and (t[0] as Rect2).has_point(p - _textfeld.position):
-				(t[1] as Dictionary)[t[2]] = t[3]
+				if is_same(t[1], _auf):   # Überschrift: nur diesen Abschnitt auf- oder zuklappen
+					var offen := _offen(t[2])
+					if offen.has(t[3]):
+						offen.erase(t[3])
+					else:
+						offen[t[3]] = true
+					_auf[t[2]] = offen
+				else:
+					(t[1] as Dictionary)[t[2]] = t[3]
 				Ton.klick(self)
-				if t[1] == _auf:
-					_scroll = 0.0
 				return
 		var e: Dictionary = liste[_wahl[_reiter]]
 		if not e.has("pfad"):
@@ -380,7 +390,7 @@ func _baum(e: Dictionary) -> Dictionary:
 		if _gestapelt(pfad, s):
 			var lw := 0.0
 			for i: int in s:
-				lw = maxf(lw, Stil.breite(str(pfad[i]["kurz"]), Stil.KLEIN))
+				lw = maxf(lw, Stil.breite(str(pfad[i]["kurz"]), Stil.lesbar(Stil.KLEIN)))
 			breiten.append(ceilf(lw))
 			fest += stapel + 4.0 + 12.0
 			frei_spalten += 1
@@ -442,6 +452,12 @@ func _scroll_nach(y: float) -> void:
 
 ## Hologramm-Sprache wie die Einstellungen-Tafel – Holo-Rahmen, Reiter mit Doppelkante, Holo-Kacheln.
 func _draw() -> void:
+	Stil.mindest = Stil.lesbar(0)   # größere Schrift am Handy
+	_male_tafeln()
+	Stil.mindest = 0
+
+
+func _male_tafeln() -> void:
 	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.02, 0.05, 0.72))
 	draw_colored_polygon(Stil.holo_umriss(RAHMEN_R, 12.0), Color(0.04, 0.02, 0.1, 0.8))
 	Stil.holo_tafel(self, RAHMEN_R, 1.0, _zeit, false)
@@ -453,7 +469,7 @@ func _draw() -> void:
 	for m in 2:
 		var r: Rect2 = MODUS_R[m]
 		_holo_reiter(r, m == _modus, r.has_point(_maus), MODUS_FARBE[m], MODUS_NAME[m])
-	var tipp := tr("Karte anklicken · Mausrad scrollt · [I] schließt")
+	var tipp := tr("Karte antippen · wischen scrollt · × schließt") if Touch.ohne_maus() else tr("Karte anklicken · Mausrad scrollt · [I] schließt")
 	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var zu_an := SCHLIESSEN.has_point(_maus)
 	Stil.holo_feld(self, SCHLIESSEN, zu_an)
@@ -689,8 +705,13 @@ func _zeichne_regler() -> void:
 				draw_rect(Rect2(mx - 4.0 + xx, gy - 2.0 + y, 1.0, 1.0), c)
 
 
+## Offene Abschnitte eines gefalteten Textes {Nummer: true}.
+func _offen(schluessel: String) -> Dictionary:
+	return _auf.get(schluessel, {0: true})
+
+
 ## Text der Tafel: bei einem Ausbaupfad der Text der gewählten Stufe, sonst die Abschnitte des Eintrags.
-## Passt er nicht ins Feld, sind die Abschnitte gefaltet: Alle Überschriften stehen da, offen ist einer, ein Klick wechselt.
+## Passt er nicht ins Feld, sind die Abschnitte gefaltet: Alle Überschriften stehen da, zuerst ist der erste offen, ein Klick klappt genau diesen auf oder zu.
 func _male_text(ci: Control) -> void:
 	_textknoepfe.clear()
 	if _daten.is_empty() or ci.size.x < WAHL:   # beim ersten Bild hat das Feld noch keine Größe
@@ -707,9 +728,11 @@ func _male_text(ci: Control) -> void:
 		hoehe += 16.0 + _male_abschnitt(ci, a, 0.0, w, false)
 	var gefaltet := abschnitte.size() > 1 and hoehe > ci.size.y + 1.0
 	var schluessel := "%s/%d" % [_kennung(e), _gewaehlter_knoten(e)]
-	var offen := clampi(int(_auf.get(schluessel, 0)), 0, maxi(0, abschnitte.size() - 1))
+	var offen := _offen(schluessel)
 	if gefaltet:
-		hoehe = abschnitte.size() * FALTE + 4.0 + _male_abschnitt(ci, abschnitte[offen], 0.0, w, false)
+		hoehe = abschnitte.size() * FALTE
+		for i: int in offen:
+			hoehe += 4.0 + _male_abschnitt(ci, abschnitte[i], 0.0, w, false)
 	_text_hoehe = hoehe
 	_scroll = clampf(_scroll, 0.0, maxf(0.0, hoehe - ci.size.y))
 	var y := -roundf(_scroll)
@@ -721,13 +744,13 @@ func _male_text(ci: Control) -> void:
 			continue
 		var r := Rect2(0.0, y, w, FALTE - 2.0)
 		var unter := r.has_point(_maus - _textfeld.position)
-		ci.draw_rect(r, Color(Stil.HOLO, 0.3 if unter or i == offen else 0.14))
+		ci.draw_rect(r, Color(Stil.HOLO, 0.3 if unter or offen.has(i) else 0.14))
 		for k in 4:   # Pfeil: nach unten = offen, nach rechts = zu
-			ci.draw_rect(Rect2(4.0 + k, r.position.y + 5.0 + k, 7.0 - 2.0 * k, 1.0) if i == offen else Rect2(5.0 + k, r.position.y + 3.0 + k, 1.0, 7.0 - 2.0 * k), a[1])
+			ci.draw_rect(Rect2(4.0 + k, r.position.y + 5.0 + k, 7.0 - 2.0 * k, 1.0) if offen.has(i) else Rect2(5.0 + k, r.position.y + 3.0 + k, 1.0, 7.0 - 2.0 * k), a[1])
 		Stil.schreibe(ci, Vector2(15.0, r.get_center().y), _gekuerzt(str(a[0]), w - 18.0), Stil.KLEIN, Color.WHITE if unter else a[1])
 		_textknoepfe.append([r, _auf, schluessel, i])
 		y += FALTE
-		if i == offen:
+		if offen.has(i):
 			y += 2.0 + _male_abschnitt(ci, a, y + 2.0, w, true) + 2.0
 
 
@@ -850,12 +873,27 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 		return
 	var zelle: Vector2 = b["zelle"]
 	var sk := Stil.skala()
+	if karte and b.has("inhalt"):   # ohne den leeren Rand der Zelle, so groß, wie es pixelgenau passt
+		var feld: Rect2 = b.get("brust", b["inhalt"])
+		bewegt = bewegt and not b.has("brust")
+		var px := maxf(1.0, floorf(minf(box.x / feld.size.x, box.y / feld.size.y) * sk))
+		var nr := int(_zeit * 8.0) % int(b.get("n", 1)) if bewegt else 0
+		var zeile := int(b["reihe"]) if bewegt else int(b.get("karte_reihe", 0))
+		var gr := feld.size * px / sk
+		if b.has("licht"):   # dunkle Figur auf dunklem Feld: heller Schein dahinter
+			for i in 10:
+				_ellipse_auf(ci, fuss - Vector2(0, box.y * 0.46), box * (0.5 - i * 0.035), Color(b["licht"], 0.07))
+		ci.draw_texture_rect_region(tex, Rect2(((fuss - Vector2(gr.x / 2.0, gr.y)) * sk).round() / sk, gr), Rect2(feld.position + Vector2(nr, zeile) * zelle, feld.size))
+		return
 	var rand: float = b.get("rand", 1.0)   # Figurenblätter haben viel leeren Rand: so viel der Zelle ist Figur
 	var bp := maxf(1.0, floorf(minf(box.x / (zelle.x * rand), box.y / (zelle.y * rand)) * sk))
 	bp = minf(bp, float(b.get("max_bp", 3 if karte else 5)))   # nicht zu grob: Karten höchstens 3, Tafel 5 Bildschirmpixel je Bildpunkt
 	if zwei:
 		bp = floorf(2.0 * sk)   # doppelt so groß (2 UI-Pixel je Bildpunkt) …
-	while bp > 1.0 and (zelle.y * bp / sk > box.y * 1.1 or zelle.x * bp / sk > box.x * 1.25):
+	if zwei and b.has("inhalt"):   # … Helden und PliPlop so groß, wie ihr bemalter Teil in den Sockel passt
+		var feld: Rect2 = b["inhalt"]
+		bp = maxf(1.0, floorf(minf(box.x * 0.95 / feld.size.x, box.y * 0.95 / feld.size.y) * sk))
+	while not (zwei and b.has("inhalt")) and bp > 1.0 and (zelle.y * bp / sk > box.y * 1.1 or zelle.x * bp / sk > box.x * 1.25):
 		bp -= 1.0   # große Figuren (Brakk, Belagerungsturm) nicht über den Rand ragen lassen
 	var g := zelle * bp / sk
 	var reihe: int = int(b.get("karte_reihe", 0)) if karte and not bewegt else int(b["reihe"])
@@ -884,6 +922,9 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 		quelle = Rect2(quelle.position + Vector2(floorf((zelle.x - sicht.x) / 2.0), zelle.y - sicht.y), sicht)
 		g = sicht * bp / sk
 	var o := ((fuss - Vector2(g.x / 2.0, g.y)) * sk).round() / sk
+	if zwei and b.has("inhalt"):   # Füße auf den Boden, Mitte auf die Mitte des bemalten Teils
+		var feld: Rect2 = b["inhalt"]
+		o = ((fuss - Vector2(feld.get_center().x, feld.end.y) * bp / sk) * sk).round() / sk
 	var ziel := Rect2(o, g)
 	if b.get("spiegeln", false):
 		ziel = Rect2(o, Vector2(-g.x, g.y))   # Godot spiegelt negative Breiten an Ort und Stelle
@@ -915,14 +956,44 @@ func _male_nest(ci: CanvasItem, stand: String, fuss: Vector2, box: Vector2, mit_
 
 
 func _ellipse(mitte: Vector2, halb: Vector2, farbe: Color) -> void:
+	_ellipse_auf(self, mitte, halb, farbe)
+
+
+static func _ellipse_auf(ci: CanvasItem, mitte: Vector2, halb: Vector2, farbe: Color) -> void:
 	var punkte := PackedVector2Array()
 	for i in 20:
 		var w := TAU * i / 20.0
 		punkte.append(mitte + Vector2(cos(w), sin(w)) * halb)
-	draw_colored_polygon(punkte, farbe)
+	ci.draw_colored_polygon(punkte, farbe)
 
 
 # ------------------------------------------------------------------ Bilder
+
+## Bild ohne den leeren Rand seiner Zelle: `inhalt` = was in den ersten Bildern der Zeilen `reihen` bemalt ist.
+func _ohne_rand(b: Dictionary, reihen: Array) -> Dictionary:
+	var tex: Texture2D = b.get("tex")
+	if tex == null:
+		return b
+	var bild := tex.get_image()
+	var zelle: Vector2 = b["zelle"]
+	var feld := Rect2i()
+	for z: int in reihen:
+		var teil := bild.get_region(Rect2i(Vector2i(0, z * int(zelle.y)), Vector2i(zelle))).get_used_rect()
+		feld = teil if feld.size == Vector2i.ZERO else feld.merge(teil)
+	b["inhalt"] = Rect2(feld)
+	return b
+
+
+## Im kleinen Knoten nur Kopf und Brust: quadratischer Ausschnitt, mittig über dem Kopf.
+func _brustbild(b: Dictionary) -> Dictionary:
+	if not b.has("inhalt"):
+		return b
+	var feld: Rect2 = b["inhalt"]
+	var kopf := Rect2((b["tex"] as Texture2D).get_image().get_region(Rect2i(feld.position, Vector2(feld.size.x, feld.size.y * 0.2))).get_used_rect())
+	var seite := roundf(feld.size.y * 0.55)
+	b["brust"] = Rect2(roundf(feld.position.x + kopf.get_center().x - seite / 2.0), feld.position.y, seite, seite)
+	return b
+
 
 func _lade(pfad: String) -> Texture2D:
 	if not _bilder.has(pfad):
@@ -980,13 +1051,12 @@ func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
 			elif stufe >= 3:
 				name = "lan_doppel" if faehigkeit == "doppelstrahl" else "lan_durchschlag"
 			return _einzel(n + name + ".png", Vector2(64, 64))
-		"truppen":   # Platzhalter aus Code
-			if ResourceLoader.exists(n + "truppen.png"):
-				return _einzel(n + "truppen.png", Vector2(64, 64))   # PixelLab-Bild
-			return {"tex": Platzhalter.truppenturm(stufe), "zelle": Vector2(Platzhalter.TT_GROESSE), "reihe": 0, "n": 1}
+		"truppen":
+			return _einzel(Werte.NEU + TurmBild.truppen_bild(faehigkeit, stufe - 1), Vector2(64, 64))
 		"pliplop":   # Blatt je Pfad und Stufe wie im Spiel, Blick nach links unten
-			return {"tex": _lade(Werte.NEU + Platzhalter.pp_blatt("rollen", faehigkeit, stufe)), "zelle": Vector2(64, 64),
-				"reihe": Platzhalter.PP_NEU_ZEILE["SW"], "n": 7, "karte_reihe": Platzhalter.PP_NEU_ZEILE["SW"]}
+			var zeile: int = Platzhalter.PP_NEU_ZEILE["SW"]
+			return _ohne_rand({"tex": _lade(Werte.NEU + Platzhalter.pp_blatt("rollen", faehigkeit, stufe)), "zelle": Vector2(64, 64),
+				"reihe": zeile, "n": 7, "karte_reihe": zeile, "licht": Color("b6e6ff")}, [zeile])
 	return _einzel(n + art + ".png", Vector2(64, 64))
 
 func _batterie_bild(stufe: Variant) -> Dictionary:   # Zahl (alte Stufe) oder Bildname
@@ -1343,6 +1413,34 @@ func _pliplop_karte() -> Dictionary:
 		"pfad": pfad, "pfad_titel": tr("Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2")}
 
 
+## Truppenturm – drei Pfade als Zeilen wie bei Batterie und PliPlop (Gruppe bp1 bis bp3).
+func _truppenturm_karte() -> Dictionary:
+	var W := Werte
+	var d: Dictionary = W.TURMARTEN["truppen"]
+	var pr: Array[int] = W.kosten_truppenturm_stufen()
+	var npr: Array[int] = W.kosten_truppenturm_neben()
+	var pfad: Array = [{"kurz": tr("Grund"), "bild": _turm_bild("truppen", 1), "abschnitte": [[tr("Was er macht"), Stil.LEUCHT, _truppenturm_zeilen().slice(0, 2) + [
+			tr("Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind.")]],
+		[tr("Bauen und ausbauen"), Stil.TEXT_BLASS, [tr("Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt."),
+			tr("Ein Hauptpfad bis Stufe 3 (%d / %d / %d).") % [pr[0], pr[1], pr[2]],
+			tr("Dazu ein Nebenpfad bis Stufe %d (%d / %d), seine Wirkung kommt voll dazu. Der dritte Pfad bleibt zu.") % [W.TRUPPENTURM_NEBEN_MAX, npr[0], npr[1]]]]]}]
+	for i in 3:
+		for name: String in W.TRUPPENTURM_PFADE:
+			var p: Dictionary = W.TRUPPENTURM_PFADE[name]
+			var st: Array = truppenturm_stufen(name, true)[i]
+			var farbe := Color(str(p["farbe"]))
+			var kosten := tr("Als Hauptpfad %d, als Nebenpfad %d Budget.") % [pr[i], npr[i]] if i < W.TRUPPENTURM_NEBEN_MAX else tr("Nur im Hauptpfad, %d Budget.") % pr[i]
+			var zeilen: Array = [st[1], kosten]
+			if i == 2 and W.STUFE_4_JE_ART > 0:
+				zeilen.append(tr("Höchstens %d Truppentürme auf Stufe 3.") % W.STUFE_4_JE_ART)
+			pfad.append({"kurz": tr(str(p["name"])) if i == 2 else "", "gruppe": "bp%d" % (i + 1), "id": name, "kenn": farbe, "bild": _turm_bild("truppen", i + 2, name),
+				"abschnitte": [["%s %d · %s" % [tr(str(p["name"])), i + 1, st[0]], farbe, zeilen],
+					[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(p["stark"])), "– " + tr(str(p["schwach"]))]]]})
+	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": tr("Turm mit eigener Besatzung"), "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild("truppen", 1),
+		"werte": [[tr("Preis"), str(W.KOSTEN_TURM)], [tr("Stützen"), str(d["nachbarn"])], [tr("Reichweite"), _z(d["reichweite"])], [tr("Besatzung"), tr("%d Technogunner") % int(d["gunner"])]],
+		"pfad": pfad, "pfad_titel": tr("Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2")}
+
+
 func _turmkarte(art: String, extra: Array) -> Dictionary:
 	var W := Werte
 	var d: Dictionary = W.TURMARTEN[art]
@@ -1585,7 +1683,7 @@ func _baue_daten() -> void:
 		_turmkarte("lanze", [tr("Klammer: drei Erdwälle in einer Linie, an beiden Enden biegt die Mauer zur selben Seite ab (⊐). Der Turm steht in der Mitte."),
 			tr("Am stärksten an langen, geraden Gängen.")]),
 		_pliplop_karte(),   # PliPlop 3cK (Irrtürmer)
-		_turmkarte("truppen", [tr("Steht auf einem Erdwall mit genau zwei Nachbarwällen, auf den keine andere Turmform passt."), tr("Die Punkte am Turm zeigen, wie viele Truppen gerade darin sind.")]),
+		_truppenturm_karte(),
 		_turmkarte("heil", [tr("Treppe: drei Erdwälle schräg hintereinander, der Turm in der Mitte. Weitere Erdwälle stören nicht, solange keine andere Form passt."),
 			tr("Wer überlebt, muss nicht nachgebaut werden.")]),
 		{"name": tr("Schildgenerator"), "unter": tr("Großbau in einer Zitadelle"), "marke": "%d · [4]" % W.KOSTEN_GENERATOR, "bild": {"tex": _lade(Werte.NEU + TurmBild.SCHILD_BLATT), "zelle": Vector2(64, 64), "reihe": 0, "n": 4} if ResourceLoader.exists(Werte.NEU + TurmBild.SCHILD_BLATT) else _einzel(Werte.NEU + "tuerme/schild.png", Vector2(64, 64)),
@@ -1853,7 +1951,7 @@ func _held_karte(id: String, name: String, unter: String, preis: int, eigenes: A
 		steuerung.append(tr("Klick auf einen Erdwall: Er klettert hinauf."))
 	steuerung.append(tr("Emblem unten am Rand: „Ausbilden“ und Helden-Karten. Freie Karten sammeln sich."))
 	steuerung.append(tr("Jede Stufe: +%d %% Schaden, +%d %% Leben.") % [roundi(float(Werte.HELD_STUFEN["schaden_je"]) * 100.0), roundi(float(Werte.HELD_STUFEN["leben_je"]) * 100.0)])
-	var pfad: Array = [{"kurz": tr("Held"), "bild": _figur(d), "abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, steuerung + eigenes]]}]
+	var pfad: Array = [{"kurz": tr("Held"), "bild": _brustbild(_ohne_rand(_figur(d), [0])), "abschnitte": [[tr("Im normalen Spiel"), Stil.LEUCHT, steuerung + eigenes]]}]
 	for p: String in HeldStufen.PLAETZE:
 		var f := HeldStil.platz(id, p)
 		pfad.append({"kurz": HeldStil.TASTE[p] if HeldStil.TASTE[p] != "" else (tr("Aura") if p == "aura" else tr("Normal")),
@@ -1862,7 +1960,7 @@ func _held_karte(id: String, name: String, unter: String, preis: int, eigenes: A
 	var meister: Array = Werte.HELD_MEISTER[id]["finale"]
 	pfad.append({"kurz": tr("Stufe %d") % HeldStufen.karte_ab("finale"), "bild": _held_symbol(HeldStil.SYMBOL_HELDEN.size() * 5 + HeldStil.MEISTERSTUECKE.find(meister[0]["id"])),
 		"abschnitte": [_held_wahl(id, "finale")]})
-	return {"name": name, "kennung": "held_" + id, "unter": unter, "marke": "%d · [8]" % preis, "bild": _figur(d),
+	return {"name": name, "kennung": "held_" + id, "unter": unter, "marke": "%d · [8]" % preis, "bild": _ohne_rand(_figur(d), [0, 1]),
 		"werte": [[tr("Leben"), _z(d["leben"])], [tr("Tempo"), _z(d["tempo"])], [tr("Reichweite"), _z(d["reichweite"])], [tr("Schaden"), ("2 × " if id == "brakk" else "") + _z(d["schaden"])], [tr("Angriff alle"), _z(d["abklingzeit"]) + " s"]],
 		"pfad_titel": tr("Fähigkeit anklicken"), "pfad": pfad}
 
@@ -1915,7 +2013,7 @@ func _anfuehrer_karten() -> Array:
 			abschnitte.append(_paul_outfit())
 			abschnitte.append_array(PaulLeiste.uebersicht())   # Pauls Bauten und Laden: Werte je Stufe aus den Tabellen
 		if id == "irrtuermer":
-			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen(), Werte.TURM_STUFE_4_WAHL.keys().map(func(art: String) -> Dictionary: return _turm_bild(art, 3)), "wahl"])
+			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen(), _stufe4_arten().map(func(art: String) -> Dictionary: return _turm_bild(art, 3)), "wahl"])
 			abschnitte.append([tr("Truppenturm"), Stil.LEUCHT, _truppenturm_zeilen()])
 		if not frei:
 			abschnitte.append([tr("Freischalten"), Stil.GOLD, [Anfuehrer.freischalt_text(id)]])
@@ -1950,12 +2048,17 @@ func _paul_outfit() -> Array:
 	return [tr("Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)"), Stil.GOLD, zeilen + _paul_kombi_zeilen(), bilder, "wahl"]
 
 
-## die zehn Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, A/B, Name, Text und was
+## Türme mit zwei Verwandlungen zur Wahl; der Truppenturm hat stattdessen seine drei Pfade.
+static func _stufe4_arten() -> Array:
+	return Werte.TURM_STUFE_4_WAHL.keys().filter(func(art: String) -> bool: return art != "truppen")
+
+
+## die Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, A/B, Name, Text und was
 ## aus der Stufe-3-Fähigkeit wird – aus Werte.TURM_STUFE_4_WAHL.
 func _stufe4_zeilen() -> Array:
 	var W := Werte
 	var z: Array = []
-	for art: String in W.TURM_STUFE_4_WAHL:
+	for art: String in _stufe4_arten():
 		var i := 0
 		var je: Array[String] = []
 		for k: String in W.TURM_STUFE_4_WAHL[art]:
@@ -1968,14 +2071,19 @@ func _stufe4_zeilen() -> Array:
 	return z
 
 
-## Truppenturm im Normalmodus – Besatzung, Läufe, Werkstatt-Pilot (aus den Werten).
+## Truppenturm im Normalmodus in Kürze: Besatzung, Läufe und die drei Pfade.
 func _truppenturm_zeilen() -> Array:
-	var W := Werte
-	var t: Dictionary = W.TURMARTEN["truppen"]
-	var wt: Dictionary = W.TRUPPENTURM_WERKSTATT
-	return [tr("Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d.") % [int(t["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_2["truppen"]["gunner"]), int(t["pilot"]), int(W.TURM_STUFE_4_WAHL["truppen"]["kaserne"]["gunner"]), int(t["pilot"])],
-		tr("Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er."),
-		tr("Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde.") % [W.kosten_werkstatt(), int(wt["weite"]), int(wt["reparatur_sek"]), int(wt["heilung"])]]
+	var z: Array = [tr("Je Technogunner im Turm ein Lauf, der schießt wie ein Technogunner. Leer schweigt er."),
+		tr("Wird ein Checkpoint bedroht, rücken sie aus. Gefallene kommen nach.")]
+	for name: String in Werte.TRUPPENTURM_PFADE:
+		var p: Dictionary = Werte.TRUPPENTURM_PFADE[name]
+		z.append("%s: %s" % [tr(str(p["name"])), tr(str(p["text"]))])
+	return z
+
+
+## Stufen eines Truppenturm-Pfads als [[Name, Text], …], übersetzt.
+static func truppenturm_stufen(name: String, _haupt: bool) -> Array:
+	return (Werte.TRUPPENTURM_PFADE[name]["stufen"] as Array).map(func(st: Dictionary) -> Array: return [Sprache.t(str(st["name"])), Sprache.t(str(st["text"]))])
 
 
 # ------------------------------------------------------------------ Brakk-Mode: Fähigkeiten und Ringe (19.11.)

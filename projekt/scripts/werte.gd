@@ -195,8 +195,8 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 128   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
-const VERSION_NAME := "Patch 1.8"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION: int = 129   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION_NAME := "Patch 1.9"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -723,7 +723,7 @@ const TURMARTEN := {
 		"reichweite": 3.0, "schaden": 0.0, "abklingzeit": 0.0, "werkschutz": 2, "nachschub": 1.0, "leben_mal": 1.0,
 		"ausfall_felder": 4.0, "ausfall_ruhe": 3.0,
 		"gunner": 1, "pilot": 1,   # Besatzung im Normalmodus – Technogunner (= Läufe) und Pilot; „werkschutz“ gilt weiter im Brakk-Mode
-		"text": "Nur Irrtürmer: 1 Technogunner und 1 Pilot. Je Gunner im Turm feuert ein Lauf; leer schweigt er. Die Gunner rücken nur aus, wenn ein Gegner einen Checkpoint im Umkreis von 4 Feldern betritt; Gefallene kommen nach."},
+		"text": "Nur Irrtürmer: Turm mit eigener Besatzung. Je Technogunner im Turm feuert ein Lauf, leer schweigt er. Wird ein Checkpoint im Umkreis von 4 Feldern bedroht, rücken sie aus. Drei Pfade: Sturmtrupp, Koloss, Werkstatt."},
 	# PliPlop 3cK – nur der Irrtürmer (Werte.pliplop()), ohne Formvorschrift auf einem einzelnen Erdwall ohne
 	# Nachbarn, mehrere erlaubt. Ab Stufe 2 ein Pfad (Werte.PLIPLOP_TURM).
 	"pliplop": {"name": "PliPlop 3cK", "form": "Einzelwall", "nachbarn": 0, "farbe": "7fe0ff",
@@ -1121,43 +1121,81 @@ const TURM_STUFE_4_WAHL := {
 	},
 	# Truppenturm (scripts/truppenturm.gd)
 	"truppen": {
-		"kaserne": {"name": "Kaserne", "gunner": 5, "ausfall_felder": 6.0,
-			"text": "5 Technogunner und 1 Pilot (5 Läufe). Beim Ausfall rücken alle Gunner gemeinsam als Sturmtrupp aus (Checkpoints bis 6 Felder), danach zurück.",
+		"kaserne": {"name": "Kaserne",
+			"text": "Dritte Stufe im Pfad Sturmtrupp: 5 Läufe, beim Ausfall rücken alle gemeinsam aus.",
 			"stark": "Feuerkraft, Checkpoints halten", "schwach": "leer, wenn alle draußen sind",
-			"s3": "Schneller Nachschub und Schwere Rüstung bleiben"},
-		"wandel": {"name": "Wandelturm", "wandel_felder": 8.0, "wandel_tempo": 0.5,
-			"text": "Wird ein Checkpoint bis 8 Felder bedroht, löst er sich vom Wall und stapft als Koloss hin (halbes Truppentempo), kämpft mit seinen Läufen und kehrt danach zurück. Fällt er, steht er nächste Runde wieder da.",
+			"s3": "Der Nebenpfad bleibt"},
+		"wandel": {"name": "Koloss", "wandel_felder": 8.0, "wandel_tempo": 0.5,
+			"text": "Dritte Stufe im Pfad Koloss: der Turm steigt vom Wall und kämpft an bedrohten Checkpoints.",
 			"stark": "entfernte Checkpoints", "schwach": "langsam, auf dem Weg angreifbar",
-			"s3": "Schneller Nachschub bleibt (Gunner im Koloss kommen nach), Schwere Rüstung: Koloss +60 % Leben"},
+			"s3": "Der Nebenpfad bleibt"},
+		"leitwerk": {"name": "Leitwerk",
+			"text": "Dritte Stufe im Pfad Werkstatt: zwei Piloten, sie reparieren und treiben Türme an.",
+			"stark": "viele Türme in einer Mauer", "schwach": "kaum eigenes Feuer",
+			"s3": "Der Nebenpfad bleibt"},
 	},
 }
 ## Stufe-4-Wandelturm – false = nur die Kaserne wählbar (Rückfall, falls der Koloss Ärger macht).
 const WANDELTURM_AN := true
-## Truppenturm-Ausbau „Werkstatt-Pilot“ (ab Stufe 1, einmal je Turm). Der Pilot läuft über
-## zusammenhängende Erdwälle (nie über den Gegnerweg) zu Türmen bis „weite“ Felder: lahmgelegt → nach „reparatur_sek“
-## wieder an, sonst heilt er Drohnenschaden („heilung“ je Sekunde). PLATZHALTER.
-const TRUPPENTURM_WERKSTATT := {"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0}
-## Vorgabe Paul: „Pilotenpfad ausbaufähig, nicht nur ein immer mögliches Upgrade“ – drei Stufen, jede erst ab der
-## gleichen Turmstufe (Werkstatt 2 ab Turm-Stufe 2 …). Stufe 1 = TRUPPENTURM_WERKSTATT. Platzhalter.
-const TRUPPENTURM_WERKSTATT_STUFEN := [
-	{"kosten": 75, "weite": 4.0, "reparatur_sek": 5.0, "heilung": 10.0, "name": "Werkstatt-Pilot",
-		"text": "Läuft über zusammenhängende Erdwälle zu Türmen bis 4 Felder: lahmgelegte laufen nach 5 s wieder, sonst heilt er 10 Drohnenschaden je Sekunde."},
-	{"kosten": 120, "weite": 6.0, "reparatur_sek": 3.0, "heilung": 18.0, "name": "Schnellwerkzeug",
-		"text": "Reicht 6 Felder weit, repariert in 3 s und heilt 18 je Sekunde."},
-	{"kosten": 200, "weite": 6.0, "reparatur_sek": 3.0, "heilung": 18.0, "ueberholt_sek": 6.0, "ueberholt_takt": 1.3, "name": "Überholung",
-		"text": "Jeder Turm, den er wieder flott macht oder fertig heilt, feuert danach 6 s lang 30 % schneller."},
-]
+## Truppenturm im Normalmodus: drei Pfade wie Batterie und PliPlop – ein Hauptpfad bis Stufe 3 (Turmstufe 2 bis 4), dazu
+## ein Nebenpfad bis TRUPPENTURM_NEBEN_MAX, der dritte bleibt zu. Haupt- und Nebenpfad wirken zusammen (truppenturm_wert).
+## Je Stufe stehen alle Werte, die ab ihr gelten; „gunner“ zählt zur Grundbesatzung dazu. „s4“ = Verwandlung der dritten
+## Stufe (TURM_STUFE_4_WAHL: Anzeige, Anzahl-Grenze). Mit der ersten Hauptstufe schießen die Läufe wie Truppenstufe 2.
+const TRUPPENTURM_PFADE := {
+	"sturm": {"name": "Sturmtrupp", "farbe": "ff9d6c", "s4": "kaserne", "text": "Mehr Läufe und ein Trupp, der Checkpoints freikämpft.",
+		"stark": "Feuerkraft, Checkpoints", "schwach": "leer, solange der Trupp draußen ist",
+		"stufen": [
+			{"name": "Doppelwache", "gunner": 1, "text": "+1 Technogunner, also ein Lauf mehr."},
+			{"name": "Nachschub", "gunner": 2, "nachschub": 2.0, "text": "+2 Technogunner. Gefallene kommen doppelt so schnell nach."},
+			{"name": "Kaserne", "gunner": 4, "nachschub": 2.0, "ausfall_felder": 6.0, "text": "5 Technogunner. Als Sturmtrupp rücken sie bis 6 Felder weit aus."}]},
+	"koloss": {"name": "Koloss", "farbe": "c9a6ff", "s4": "wandel", "text": "Der Turm bekommt Panzer, Beine und geht am Ende selbst los.",
+		"stark": "Engstellen, entfernte Checkpoints", "schwach": "langsam, wenig Läufe",
+		"stufen": [
+			{"name": "Schwere Rüstung", "leben_mal": 1.6, "turm_leben_mal": 1.6, "text": "Turm und Technogunner halten 60 % mehr aus."},
+			{"name": "Stampfwerk", "gunner": 1, "leben_mal": 1.6, "turm_leben_mal": 1.6,
+				"stampf_alle": 5.0, "stampf_schaden": 40.0, "stampf_weite": 1.8, "stampf_sek": 1.2, "stampf_tempo": 0.5,
+				"text": "+1 Technogunner. Stampft alle 5 s: 40 Schaden und kurz halbes Tempo bis 1,8 Felder."},
+			{"name": "Koloss", "gunner": 2, "leben_mal": 1.6, "turm_leben_mal": 1.6,
+				"stampf_alle": 4.0, "stampf_schaden": 70.0, "stampf_weite": 2.0, "stampf_sek": 1.5, "stampf_tempo": 0.5,
+				"text": "Steigt vom Wall und stapft zu bedrohten Checkpoints bis 8 Felder. 3 Läufe, Stampfen alle 4 s mit 70 Schaden."}]},
+	"werkstatt": {"name": "Werkstatt", "farbe": "7de0b0", "s4": "leitwerk", "text": "Piloten halten die Türme am Laufen.",
+		"stark": "viele Türme in einer Mauer", "schwach": "kaum eigenes Feuer",
+		"stufen": [
+			{"name": "Werkstatt-Pilot", "piloten": 1, "weite": 4.0, "strahl": 1.5, "reparatur_sek": 5.0, "heilung": 10.0,
+				"text": "Der Pilot geht über die Erdwälle zu Türmen bis 4 Felder. Lahme laufen nach 5 s wieder, sonst heilt er 10 Schaden je Sekunde."},
+			{"name": "Reparaturstrahl", "piloten": 1, "weite": 6.0, "strahl": 3.0, "reparatur_sek": 3.0, "heilung": 18.0, "truppen_heilung": 5.0,
+				"text": "Bis 6 Felder, repariert in 3 s. Draußen reicht sein Strahl 3 Felder weit, auch über den Weg, und heilt Truppen (5 je Sekunde)."},
+			{"name": "Leitwerk", "piloten": 2, "weite": 8.0, "strahl": 3.0, "reparatur_sek": 3.0, "heilung": 18.0, "truppen_heilung": 5.0,
+				"leit_takt": 1.25, "ueberholt_sek": 6.0, "ueberholt_takt": 1.3,
+				"text": "Zwei Piloten, bis 8 Felder. Ist nichts kaputt, treibt jeder einen Turm an: 25 % schneller. Frisch reparierte feuern 6 s lang 30 % schneller."}]},
+}
+const TRUPPENTURM_NEBEN_MAX := 2
+const KOSTEN_TRUPPENTURM_NEBEN: Array[int] = [100, 180]
+## Fähigkeiten und Verwandlungen älterer Stände und Phantome -> Hauptpfad
+const TRUPPENTURM_UMDEUTUNG := {"nachschub": "sturm", "panzer": "koloss", "kaserne": "sturm", "wandel": "koloss", "leitwerk": "werkstatt"}
 
 
-## Preis des Werkstatt-Piloten mit dem Faktor des Anführers (wie Turm-Stufen). 8.12.: je Werkstatt-Stufe.
-static func kosten_werkstatt(stufe: int = 1) -> int:
-	var p: Array[int] = [int(TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)]["kosten"])]
-	return _af_preise(p, "preis_turm_stufe")[0]
+## Preise des Hauptpfads, auch wenn der Anführer selbst keine vierte Turmstufe hat (Übersicht).
+static func kosten_truppenturm_stufen() -> Array[int]:
+	return _af_preise(KOSTEN_TURM_STUFE + ([KOSTEN_TURM_STUFE_4] as Array[int]), "preis_turm_stufe")
 
 
-## Wert der Werkstatt-Stufe `stufe` (1..3).
-static func werkstatt_wert(stufe: int, schluessel: String, vorgabe: Variant = null) -> Variant:
-	return (TRUPPENTURM_WERKSTATT_STUFEN[clampi(stufe - 1, 0, 2)] as Dictionary).get(schluessel, vorgabe)
+static func kosten_truppenturm_neben() -> Array[int]:
+	return _af_preise(KOSTEN_TRUPPENTURM_NEBEN, "preis_turm_stufe")
+
+
+## Wert `schluessel` aus Haupt- und Nebenpfad zusammen ({Pfad: Stufe}); null = kein Pfad hat ihn. Technogunner zählen
+## zusammen, sonst gilt der größere Wert (kein Schlüssel kommt in zwei Pfaden vor).
+static func truppenturm_wert(stufen: Dictionary, schluessel: String) -> Variant:
+	var wert: Variant = null
+	for pfad: String in stufen:
+		var liste: Array = TRUPPENTURM_PFADE[pfad]["stufen"]
+		var e: Dictionary = liste[clampi(int(stufen[pfad]) - 1, 0, liste.size() - 1)]
+		if e.has(schluessel):
+			wert = e[schluessel] if wert == null else (int(wert) + int(e[schluessel]) if schluessel == "gunner" else maxf(float(wert), float(e[schluessel])))
+	return wert
+
+
 const STUFE_4_ANIM_SEK: float = 1.5      # Verwandlung beim Kauf
 const STUFE_4_ZEITLUPE_SEK: float = 0.6  # … kurze Zeitlupe (echte Sekunden; nicht im Labor/headless)
 const STUFE_4_ZEITLUPE_TEMPO: float = 0.35

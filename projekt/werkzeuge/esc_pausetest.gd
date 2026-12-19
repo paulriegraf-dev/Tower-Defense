@@ -128,7 +128,9 @@ func _normal() -> bool:
 			var klick := InputEventMouseButton.new()
 			klick.button_index = MOUSE_BUTTON_LEFT
 			klick.pressed = true
-			_hud()._wiedereinstieg_klick(klick)
+			for druck: bool in [true, false]:   # Tafeln handeln beim Loslassen
+				klick.pressed = druck
+				_hud()._wiedereinstieg_klick(klick)
 			_pruefe(not _hud().wiedereinstieg_offen() and not paused, "Klick auf den Hinweis: Spiel läuft weiter")
 			_starte("brakk")
 	return false

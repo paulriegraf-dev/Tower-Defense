@@ -2,7 +2,7 @@ class_name Ton
 ## Kampfgeräusche (16.11.2026). Die Klänge stammen aus Terrain-Conquester (dort im Browser erzeugt, hier als OGG
 ## aufgenommen, assets/ton). Paul: „weniger ist mehr“ – deshalb:
 ##   - Geräusche aus dem Gefecht (Schüsse, Tod) nur, wenn die Quelle im Bild liegt; je näher herangezoomt, desto
-##     lauter (ganz heraus 7 dB leiser). Einzelne Treffer klingen gar nicht.
+##     lauter (ganz heraus NORMAL_FERN_DB leiser). Einzelne Treffer klingen gar nicht.
 ##   - Meldungen (Wellenstart, Bauen, Explosionen) immer.
 ##   - höchstens 2 gleiche Klänge zugleich, 0,09 s Abstand, insgesamt höchstens 8 Stimmen; Tonhöhe schwankt leicht.
 ## Lautstärke über Werte.toene in Prozent (Einstellungen, 10er-Schritte).
@@ -66,12 +66,20 @@ const PEGEL := {
 	"turm_geschuetz": -18.0, "truppe_blaster": -28.0, "truppe_rail": -26.5, "truppe_plasma": -29.0, "truppe_granate": -27.5,   # Paul: Geschütz, Blaster, Plasma = B; Railgun, Granate = A
 	# MG-Stellung (PixelLab, −3 dBFS): Nestschuss leicht/schwer knapp über den Truppenschüssen, Einstieg und Ausbau darüber
 	"mg_schuss": -28.0, "mg_schuss_schwer": -24.5, "mg_einstieg": -21.0, "mg_ausbau": -17.0,
+	# Truppenturm: Stampfen und Verwandlung etwa wie eine Explosion, der Reparaturstrahl leise darunter
+	"koloss_stampf": -16.0, "koloss_wandel": -21.0, "werkstatt_strahl": -20.0,
 	"elite_ankuendigung": -13.0, "boss_ankuendigung": -14.5,   # Elite = Kandidat B, Boss = A
 }
+## Zuschlag (dB) im Normalmodus, auf PEGEL: Verteidiger und MG-Nester lagen dort 10 bis 20 dB unter Türmen und Helden
+## und gingen unter. Reihenfolge der Lautheit: Truppen < MG-Nest < Geschützturm < Helden. In der Ego-Sicht gilt nur PEGEL.
+const NORMAL_PLUS := {"truppe_blaster": 8.0, "truppe_plasma": 8.0, "truppe_granate": 5.0, "truppe_rail": 3.0, "minigun": 6.0, "laser": 4.0,
+	"mg_schuss": 12.0, "mg_schuss_schwer": 9.0, "mg_einstieg": 4.0, "abkuehlen": -9.0, "heil": 9.0, "funk": 4.0, "hit-thud": 2.0}
+const NORMAL_FERN_DB := -4.0   # ganz herausgezoomt so viel leiser als ganz nah
 ## eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
 const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # Cockpit-Dauerfeuer
 	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1,
-	"mg_schuss": 0.08, "mg_schuss_schwer": 0.1, "mg_einstieg": 0.25}   # Verteidiger-Schüsse
+	"mg_schuss": 0.08, "mg_schuss_schwer": 0.1, "mg_einstieg": 0.25,
+	"koloss_stampf": 0.3, "werkstatt_strahl": 0.5}   # Verteidiger-Schüsse
 const GLEICHE_JE := {"sonde_mp_schuss": 5, "cockpit_geschuetz_schuss": 5, "cockpit_geschuetz_kurz": 3,
 	"turm_geschuetz": 2, "truppe_blaster": 3, "truppe_rail": 2, "truppe_plasma": 2, "truppe_granate": 2,
 	"mg_schuss": 3}
@@ -117,7 +125,7 @@ static func am_ort(spiel: Node, art: String, ort: Vector2, ersatz := "") -> void
 	if bild.x < -40.0 or bild.y < -40.0 or bild.x > gr.x + 40.0 or bild.y > gr.y + 40.0:
 		return
 	var nah := (z - ZOOM_AB) / (1.0 - ZOOM_AB)
-	spiele(spiel, art, lerpf(-7.0, 0.0, nah), (bild.x / gr.x) * 2.0 - 1.0, ersatz)
+	spiele(spiel, art, lerpf(NORMAL_FERN_DB, 0.0, nah) + float(NORMAL_PLUS.get(art, 0.0)), (bild.x / gr.x) * 2.0 - 1.0, ersatz)
 
 
 ## Meldung (Wellenstart, Bauen …): klingt immer. Fehlt die Datei zu `art`, klingt `ersatz`; fehlt auch die, bleibt es still.

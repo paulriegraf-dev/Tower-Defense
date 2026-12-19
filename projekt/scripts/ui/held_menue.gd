@@ -65,6 +65,8 @@ func schliesse() -> bool:
 	offen = false
 	wahl = false
 	_sicher = ""
+	if war:
+		TafelKlick.zu()
 	return war
 
 
@@ -78,7 +80,8 @@ func _gui_input(e: InputEvent) -> void:
 		_unter = _kennung(e.position)
 	if e is InputEventMouseButton:
 		accept_event()
-		if e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		e = TafelKlick.beim_loslassen(e)
+		if e != null and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			for b: Array in _knoepfe:
 				if (b[0] as Rect2).has_point(e.position):
 					(b[2] as Callable).call()

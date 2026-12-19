@@ -628,6 +628,8 @@ func _spiegle(s: Sprite2D, gesehen: Dictionary) -> void:
 	var versatz := Vector2(o.x, -(o.y + groesse.y))
 	var traeger: Node2D = eltern as Node2D if eltern is Node2D else s
 	var hoehe := H if _hoch(karte.zelle_bei(traeger.global_position)) else 0.0
+	if traeger.has_meta("hd_wallhoehe"):
+		hoehe = H * float(traeger.get_meta("hd_wallhoehe"))   # Koloss zwischen Wall (1) und Boden (0)
 	var ort := _welt_3d(s.global_position, hoehe + 0.002)
 	# Ego-Sicht – aus Augenhöhe schwebten die Figuren: Das Bild drehte sich ganz zur Kamera, sein Fuß lag 22 px
 	# südlich (für die Schrägsicht) und unten sind oft leere Zeilen. Hier stehen sie aufrecht auf ihrem echten Fußpunkt
@@ -3110,12 +3112,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ Maus und Bildschirm
 
+var maus_test := Vector2.INF   # Testskripte: Bildpunkt statt des echten Zeigers
+
+
 ## Mausposition als Weltpunkt der 2D-Logik. Zuerst die Höhe der Mauerkronen (Klick auf einen Wall trifft ihn),
 ## sonst der Boden.
 func maus_welt(nur_boden: bool = false) -> Vector2:
 	if ego != null:
 		return ego.ziel_welt(nur_boden)   # Ego-Sicht: der Punkt unter dem Fadenkreuz
-	var mp := get_viewport().get_mouse_position()
+	var mp := get_viewport().get_mouse_position() if maus_test == Vector2.INF else maus_test
 	var von := kamera.project_ray_origin(mp)
 	var r := kamera.project_ray_normal(mp)
 	if absf(r.y) < 0.0001:

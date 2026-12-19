@@ -70,6 +70,7 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseMotion:
 		_maus = (event as InputEventMouseMotion).position
 	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:

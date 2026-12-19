@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.8** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.9** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,15 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.9:**
+
+- Handy: größere Schrift und fingerhohe Zeilen in Menüs, Übersicht [I], Formationen [H] und Pausenmenü; Knöpfe oben rechts mit mehr Abstand und größerer Tippfläche
+- Handy: Tippen auf das × einer Tafel löst nicht mehr den Knopf dahinter aus, Hinweise erscheinen nur bei langem Drücken, Tipps und Hinweiszeilen ohne Tastennamen
+- Truppenturm mit drei Pfaden: Sturmtrupp, Koloss und Werkstatt, mit eigenen Bildern und Klängen
+- Übersicht [I]: Abschnitte einzeln klappbar, gesperrte Ausbauten stehen als eine Zeile mit Grund
+- MG-Nester und Verteidiger sind im Normalmodus deutlich besser zu hören
+- Behoben: Das Infofeld im Menü liegt im Fenster nicht mehr unter dem Vollbild-Hinweis
 
 **Neu in Patch 1.8:**
 

@@ -13,6 +13,7 @@ var klein := false
 var boden := false
 var frei := true
 var synergie := false             # 9.12.: nur die Karten „Ringsynergien“ und MP/Prellbolzen der Helden
+var nur: PackedStringArray = []
 var s: Node
 var auftraege: Array = []      # [Name, Callable]
 var i := 0
@@ -29,6 +30,8 @@ func _initialize() -> void:
 			boden = true
 		elif a == "frei=0":
 			frei = false
+		elif a.begins_with("karten="):   # nur diese Einträge: karten=2:Truppenturm,4:Anführer Irrtürmer
+			nur = a.get_slice("=", 1).split(",")
 		elif a == "synergie=1":
 			synergie = true
 		else:
@@ -53,7 +56,9 @@ func _initialize() -> void:
 	s = load("res://main.tscn").instantiate()
 	root.add_child(s)
 	current_scene = s
-	if synergie:
+	if not nur.is_empty():
+		_plan_nur()
+	elif synergie:
 		_plan_synergie()
 	elif karte == "":
 		_plan_menue()
@@ -69,6 +74,24 @@ func _plan_synergie() -> void:
 	for r: int in [5, 6, 7]:
 		for name: String in ["Ringsynergien", "Maschinenpistole", "Prellbolzen", "Düsen"]:
 			_lexikon_bild_name(r, name, "synergie_%d_%s" % [r, name.to_lower()])
+
+
+## Reiter:Name[:Knoten] je ein Bild; „auf“ als Knoten öffnet alle Abschnitte.
+func _plan_nur() -> void:
+	auftraege.append(["", func() -> void: s._lexikon.visible = true])
+	for n: String in nur:
+		var t := n.split(":")
+		_lexikon_bild_name(int(t[0]), t[1], "" if t.size() > 2 else "nur_%s" % t[1].to_lower().replace(" ", "_"))
+		if t.size() > 2:
+			auftraege.append(["nur_%s_%s" % [t[1].to_lower().replace(" ", "_"), t[2]], func() -> void:
+				var lx: Lexikon = s._lexikon
+				var e: Dictionary = lx._daten[lx._reiter][lx._wahl[lx._reiter]]
+				if t[2] == "auf":
+					for i in (e["abschnitte"] as Array).size():
+						var offen: Dictionary = lx._auf.get_or_add("%s/0" % Lexikon._kennung(e), {})
+						offen[i] = true
+				else:
+					lx._knoten[Lexikon._kennung(e)] = int(t[2])])
 
 
 func _plan_menue() -> void:

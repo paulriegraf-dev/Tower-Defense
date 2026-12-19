@@ -41,6 +41,7 @@ func _init() -> void:
 	Bildflaeche.mittig(self)   # aspect expand: Tafelfläche mittig
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	visibility_changed.connect(TafelKlick.zu)
 	var z := RandomNumberGenerator.new()
 	z.seed = 20
 	for i in 52:
@@ -377,6 +378,7 @@ func _frei() -> bool:
 
 
 func _gui_input(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseMotion:
 		_maus = event.position
 		for i in _rechtecke.size():

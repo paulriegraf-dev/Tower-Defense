@@ -31,6 +31,8 @@ const HAUPT_X := 416.0             # Hauptmenü – Liste rechts mittig
 const HAUPT_Y := 118.0
 const HAUPT_B := 208.0
 const HAUPT_H := 26.0
+const HANDY_ZEILE := 36.0          # Zeilenhöhe am Handy (Tippfläche), dort beginnt die Liste der Unterseiten höher
+const HANDY_LISTE_Y := 44.0
 const INFO_X := 16.0               # Infofeld unten links (wächst nach oben)
 const INFO_UNTEN := 344.0
 const INFO_B := 300.0
@@ -621,6 +623,8 @@ static func _karten_anfuehrer(kname: String) -> String:
 const AF_Y := 66.0
 const AF_H := 238.0
 const AF_ZURUECK := Rect2(20, 314, 110, 20)
+const AF_HANDY := Rect2(0, 38, 0, 276)               # am Handy höhere Kacheln (nur y und Höhe) für die größere Schrift
+const AF_ZURUECK_HANDY := Rect2(20, 320, 130, 36)
 var _af_zurueck := "spielen"     # Seite, auf die „Zurück“ führt
 var _af_start: Callable          # startet die Partie, sobald ein Anführer gewählt ist
 var _af_ego := false             # Auswahl vor dem Brakk-Mode (nur Anführer mit Ego-Kit)
@@ -661,7 +665,13 @@ func _af_kachel(i: int) -> Rect2:
 	var n := maxi(1, _af_liste().size())   # vor dem Brakk-Mode drei breitere Kacheln
 	var x0 := 56.0 if _projektion and _holo_stil and not _alt else 20.0   # „Klippe 2“ – links steht Brakk
 	var w := (620.0 - x0 - float(n - 1) * 8.0) / float(n)
+	if Touch.ohne_maus():
+		return Rect2(roundf(x0 + i * (w + 8.0)), AF_HANDY.position.y, roundf(w), AF_HANDY.size.y)
 	return Rect2(roundf(x0 + i * (w + 8.0)), AF_Y, roundf(w), AF_H)
+
+
+func _af_zurueck_rect() -> Rect2:
+	return AF_ZURUECK_HANDY if Touch.ohne_maus() else AF_ZURUECK
 
 
 func _anfuehrer_gewaehlt(id: String) -> void:
@@ -685,13 +695,14 @@ func _af_schieben(d: int, _umlauf: bool) -> void:
 
 
 func _male_anfuehrer(ci: Control) -> void:
+	var handy := Touch.ohne_maus()
 	Stil.holo = not _alt   # Titel und Namen in Brakk Holo
-	Stil.schreibe(ci, Vector2(20, 30), tr("ANFÜHRER FÜR DEN BRAKK-MODUS") if _af_ego else tr("ANFÜHRER WÄHLEN"), Stil.GROSS, LICHT)
+	Stil.schreibe(ci, Vector2(20, 12 if handy else 30), tr("ANFÜHRER FÜR DEN BRAKK-MODUS") if _af_ego else tr("ANFÜHRER WÄHLEN"), Stil.GROSS, LICHT)
 	Stil.holo = false
 	if _af_ego:   # vor dem Brakk-Mode
-		Stil.schreibe(ci, Vector2(20, 48), tr("Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System."), Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(20, 27 if handy else 48), tr("Du spielst ihn selbst in der Ego-Sicht. Ringe sind für alle das Build-System."), Stil.KLEIN, Stil.TEXT_BLASS)
 	else:
-		Stil.schreibe(ci, Vector2(20, 48), tr("Die Perks gelten ab Runde 1."), Stil.KLEIN, Stil.TEXT_BLASS)
+		Stil.schreibe(ci, Vector2(20, 27 if handy else 48), tr("Die Perks gelten ab Runde 1."), Stil.KLEIN, Stil.TEXT_BLASS)
 	# Lichtschächte von oben, in denen die Banner hängen
 	var licht := 0.0 if _alt else UiBewegung.weich((_echt - _seite_seit) / 0.5)
 	if _alt:
@@ -703,7 +714,7 @@ func _male_anfuehrer(ci: Control) -> void:
 			Vector2(c - k.size.x * 0.62, 360)]), Color(1.0, 0.92, 0.74, (0.09 if i == _wahl else 0.05) * licht))
 	for i in _af_liste().size():
 		_male_af_kachel(ci, i, _af_liste()[i])
-	var zr := AF_ZURUECK
+	var zr := _af_zurueck_rect()
 	var an := _wahl == _af_liste().size()
 	if _alt:
 		Stil.platte(ci, zr, 3.0, Color(LICHT, 0.12) if an else Color(0.05, 0.06, 0.09, 0.85), LICHT if an else Stil.RAHMEN)
@@ -715,7 +726,9 @@ func _male_anfuehrer(ci: Control) -> void:
 	Stil.schreibe_mittig(ci, zr.get_center(), tr("Zurück"), Stil.NORMAL, Color.WHITE if an else Color(HOLO_TEXT, 0.75))
 	Stil.holo = false
 	if _meldung != "":
-		Stil.absatz(ci, Vector2(144, 318), _meldung, 476.0, Stil.KLEIN, Stil.WARN)
+		var bis := _vollbild_hinweis_rect().position.x - 6.0 if _vollbild_hinweis_rect().has_area() else 620.0
+		var mx := zr.end.x + 14.0
+		Stil.absatz(ci, Vector2(mx, 318), _meldung, bis - mx, Stil.KLEIN, Stil.WARN)
 
 
 func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
@@ -746,7 +759,9 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 	var x := r.position.x + 8.0
 	var weite := r.size.x - 16.0
 	# Porträt (Platzhalter): Initiale auf einer Metallplatte mit Nieten
-	var p := Rect2(roundf(r.get_center().x - 28.0), r.position.y + 10.0, 56.0, 56.0)
+	var handy := Touch.ohne_maus()
+	var pg := 40.0 if handy else 56.0   # am Handy kleiner, der Platz geht an die Schrift
+	var p := Rect2(roundf(r.get_center().x - pg / 2.0), r.position.y + (8.0 if handy else 10.0), pg, pg)
 	Stil.platte(ci, p, 4.0, Stil.METALL, Stil.RAHMEN_HELL)
 	ci.draw_rect(Rect2(p.position + Vector2(4, 4), p.size - Vector2(8, 8)), Color(farbe, 0.08 if frei else 0.03))
 	for ecke: Vector2 in [Vector2(5, 5), Vector2(p.size.x - 7, 5), Vector2(5, p.size.y - 7), Vector2(p.size.x - 7, p.size.y - 7)]:
@@ -755,7 +770,7 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 	# gesperrt – verschlüsseltes Porträt (Anfuehrer.verdeckt), Name und Werte verborgen, nur das Thema
 	var portraet: Texture2D = Anfuehrer.portraet(id) if frei else Anfuehrer.verdeckt(id)
 	if portraet != null:
-		var ps := Vector2(48, 48)
+		var ps := Vector2(32, 32) if handy else Vector2(48, 48)
 		ci.draw_rect(Rect2(p.position + Vector2(4, 4), p.size - Vector2(8, 8)), Color(farbe, 0.16) if frei else Color(HOLO, 0.12))
 		ci.draw_texture_rect(portraet, Rect2((p.get_center() - ps / 2.0).round(), ps), false)
 		if an and frei:
@@ -793,7 +808,8 @@ func _male_af_kachel(ci: Control, i: int, a: Dictionary) -> void:
 		for t: String in Werte.ANFUEHRER_EGO[id]["kit"]:
 			y = _af_absatz(ci, x, y, "+ " + tr(t), weite, Stil.TEXT)
 		return
-	y = _af_absatz(ci, x, y, tr(str(a["kurz"])), weite, Stil.TEXT_BLASS) + 4.0
+	if not handy:   # am Handy zugunsten größerer Schrift nur Perks und Nachteile
+		y = _af_absatz(ci, x, y, tr(str(a["kurz"])), weite, Stil.TEXT_BLASS) + 4.0
 	Stil.schreibe(ci, Vector2(x, y + 3.0), tr("PERKS"), Stil.KLEIN, LICHT)
 	y += 9.0
 	for t: String in a["perks"]:
@@ -931,6 +947,7 @@ func _tafel_auf(art: String) -> void:
 
 
 func _tafel_zu() -> void:
+	TafelKlick.zu()
 	_tafel = ""
 	Ton.spiele(self, "ui-fenster-zu")
 
@@ -1495,7 +1512,7 @@ func _frage_namen_beim_ersten_mal() -> void:
 ## Emblem „Terrain Conquester“ unten rechts – Platzhalter aus Stil-Mitteln (Kupferschrift auf Metallplatte),
 ## bis das Logo kommt. Leuchtet beim Überfahren, ein Klick öffnet die Seite.
 func _tc_rect() -> Rect2:
-	var w := Stil.breite("Terrain Conquester", Stil.NORMAL) + 22.0   # sprache: fest (Eigenname)
+	var w := Stil.breite("Terrain Conquester", Stil.lesbar(Stil.NORMAL)) + 22.0   # sprache: fest (Eigenname)
 	return Rect2(_rand.end.x - 12.0 - w, 341.0 + _rand.end.y - 360.0, w, 14.0)   # unter den Tafeln (enden bei 336), an der Ecke unten rechts
 
 
@@ -2290,16 +2307,26 @@ func _exit_tree() -> void:
 
 func _zeile(i: int) -> Rect2:
 	if _seite == "anfuehrer":   # Kacheln statt Zeilen
-		return _af_kachel(i) if i < _af_liste().size() else AF_ZURUECK
+		return _af_kachel(i) if i < _af_liste().size() else _af_zurueck_rect()
 	if _alt:   # altes Startmenü: Liste links mit Kleinzeilen
 		return Rect2(LISTE_X, ALT_Y + i * ALT_H, BREITE, ALT_H - 4.0)
 	if _seite == "haupt":   # Hauptmenü rechts mittig
+		if Touch.ohne_maus():   # Zeilen so hoch wie eine Fingerkuppe, lückenlos bis über das Emblem
+			return Rect2(HAUPT_X, minf(HAUPT_Y, 334.0 - _eintraege.size() * HANDY_ZEILE) + i * HANDY_ZEILE, HAUPT_B, HANDY_ZEILE)
 		return Rect2(HAUPT_X, HAUPT_Y + i * HAUPT_H, HAUPT_B, HAUPT_H - 4.0)
-	return Rect2(_liste_x(), LISTE_Y + i * _zeile_h(), BREITE, _zeile_h() - 2.0)
+	return Rect2(_liste_x(), _liste_y() + i * _zeile_h(), BREITE, _zeile_h() - (0.0 if Touch.ohne_maus() else 2.0))
+
+
+## Oberkante der ersten Zeile einer Unterseite – am Handy höher, damit die größeren Zeilen Platz haben.
+func _liste_y() -> float:
+	return HANDY_LISTE_Y if Touch.ohne_maus() and not _alt else LISTE_Y
 
 
 ## Zeilenhöhe der Unterseiten – lange Listen (Einstellungen) rücken enger zusammen, damit die Tafel ins Bild passt.
 func _zeile_h() -> float:
+	if Touch.ohne_maus() and not _alt:
+		var platz := 94.0 if _seite == "profil" and not _erststart else 286.0   # im Profil liegt darunter das Porträt
+		return minf(HANDY_ZEILE, floorf(platz / maxf(1.0, _eintraege.size())))
 	return minf(ZEILE_H, floorf(266.0 / maxf(1.0, _eintraege.size())))
 
 
@@ -2451,6 +2478,7 @@ func _klick() -> void:
 
 
 func _maus_eingabe(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if _karte_profil != "":
 		# „Schließen“ oder ein Klick neben die Karte schließt sie
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -2588,6 +2616,12 @@ func _male(ci: Control) -> void:
 	if _alt:
 		_male_alt(ci)   # altes Startmenü zum Vergleich
 		return
+	Stil.mindest = Stil.lesbar(0)   # am Handy größere Schrift; feste Tabellen (Rangliste, Profil) bleiben wie sie sind
+	_male_seite(ci)
+	Stil.mindest = 0
+
+
+func _male_seite(ci: Control) -> void:
 	# Hintergrund ist die Bühne (menue_buehne.gd) – hier nur die Oberfläche
 	if _seite == "anfuehrer":   # eigene Seite – 26.11.: hängende Banner über der dunklen Szene
 		_male_anfuehrer(ci)
@@ -2603,6 +2637,7 @@ func _male(ci: Control) -> void:
 		_male_knoepfe(ci)
 	else:
 		_male_unterseite(ci)
+	Stil.mindest = 0
 	if _seite == "phantom":
 		_male_rangliste(ci)
 		_male_bilanz(ci)
@@ -2618,13 +2653,15 @@ func _male(ci: Control) -> void:
 		_male_portrait_wahl(ci)
 	elif _seite == "avatar":
 		_male_portrait_wahl(ci)   # Baukasten – Vorschau an derselben Stelle
+	Stil.mindest = Stil.lesbar(0)
 	if _seite != "profil" or _erststart:
 		_male_info(ci)   # Infofeld unten links statt Kleinzeilen (im Profil liegen dort die Erfolge)
 	elif _meldung != "":
-		Stil.absatz(ci, Vector2(LISTE_X, LISTE_Y + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
+		Stil.absatz(ci, Vector2(LISTE_X, _liste_y() + _eintraege.size() * _zeile_h() + 4.0), _meldung, BREITE, Stil.KLEIN, Stil.GOLD if _meldung_gold else Stil.WARN)
 	_male_tc_emblem(ci)
 	Stil.schreibe_mittig(ci, Vector2(320, 353 + _rand.end.y - 360.0), Werte.VERSION_NAME, Stil.KLEIN, Color(Stil.TEXT_BLASS, 0.7))   # welcher Stand läuft (Handy)
 	_male_vollbild_hinweis(ci)
+	Stil.mindest = 0
 	if _tafel != "":
 		_male_tafel(ci)
 	if _karte_profil != "":
@@ -2772,7 +2809,7 @@ const SEITEN_TITEL := {"spielen": "Spielen", "phantom": "Phantom-Modus", "einste
 
 ## Rechteck der Hologramm-Tafel einer Unterseite (nach der Zahl der Einträge).
 func _tafel_rect() -> Rect2:
-	return Rect2(_liste_x() - 10.0, LISTE_Y - 30.0, BREITE + 20.0, _eintraege.size() * _zeile_h() + 36.0)
+	return Rect2(_liste_x() - 10.0, _liste_y() - 30.0, BREITE + 20.0, _eintraege.size() * _zeile_h() + 36.0)
 
 
 ## Inhalt der Unterseite; Rahmen und Grund zeichnet die Hologramm-Ebene darunter (_male_holo_ebene).
@@ -2782,16 +2819,16 @@ func _male_unterseite(ci: Control) -> void:
 	if not _holo_stil:
 		# Tafelstil „Platte“ (Stand vor dem Hologramm, zum Vergleich): dunkle Platte mit Tusche-Rahmen
 		Stil.platte(ci, _tafel_rect(), 4.0, Color(Stil.METALL_DUNKEL, 0.92), TUSCHE)
-		Stil.schreibe(ci, Vector2(LISTE_X, LISTE_Y - 15.0), titel, Stil.GROSS, TUSCHE_HELL)
+		Stil.schreibe(ci, Vector2(LISTE_X, _liste_y() - 15.0), titel, Stil.GROSS, TUSCHE_HELL)
 	else:
 		# Überschrift als Leuchtzeile
 		var lx := _liste_x()
 		Stil.holo = true
-		Stil.schreibe(ci, Vector2(lx, LISTE_Y - 15.0), titel, Stil.GROSS, Color.WHITE)
+		Stil.schreibe(ci, Vector2(lx, _liste_y() - 15.0), titel, Stil.GROSS, Color.WHITE)
 		var tw := Stil.breite(titel, Stil.GROSS)
 		Stil.holo = false
-		ci.draw_rect(Rect2(lx, LISTE_Y - 6.0, tw + 20.0, 1.0), Color(HOLO_TEXT, 0.9))
-		ci.draw_rect(Rect2(lx, LISTE_Y - 5.0, tw + 20.0, 2.0), Color(HOLO_HELL, 0.25))
+		ci.draw_rect(Rect2(lx, _liste_y() - 6.0, tw + 20.0, 1.0), Color(HOLO_TEXT, 0.9))
+		ci.draw_rect(Rect2(lx, _liste_y() - 5.0, tw + 20.0, 2.0), Color(HOLO_HELL, 0.25))
 	for i in n:
 		var e: Array = _eintraege[i]
 		var r := _zeile(i)
@@ -3018,6 +3055,8 @@ func _male_info(ci: Control) -> void:
 	elif _wahl < _eintraege.size():
 		titel = _teile(str(_eintraege[_wahl][0]))[0]
 		text = str(_eintraege[_wahl][2])
+	if Touch.ohne_maus() and _seite == "phantom":
+		titel = ""   # zwischen Bilanz und Bildkante ist nur Platz für den Text
 	var hinweis := _seiten_hinweis()
 	if hinweis != "":
 		text += ("\n" if text != "" else "") + hinweis
@@ -3031,6 +3070,8 @@ func _male_info(ci: Control) -> void:
 		# „Klippe 2“ – Infofeld unter der Tafel rechts (links steht Brakk); lange Tafel: links oben neben ihr
 		var hoehe := func(b: float) -> float: return ceilf(Stil.absatz_groesse(text, b - 16.0, Stil.NORMAL).y) + (25.0 if titel != "" else 12.0)
 		var unten := _tc_rect().position.y - 4.0 if TC_ADRESSE != "" else INFO_UNTEN   # rechts unten liegt das Emblem
+		if _vollbild_hinweis_rect().has_area():   # … und darüber im Fenster der Vollbild-Hinweis
+			unten = minf(unten, _vollbild_hinweis_rect().position.y - 4.0)
 		r = Rect2(tafel.position.x, unten - hoehe.call(tafel.size.x), tafel.size.x, hoehe.call(tafel.size.x))
 		if tafel.end.y > r.position.y - 4.0:
 			var b := tafel.position.x - 10.0 - INFO_X
@@ -3071,7 +3112,7 @@ func _zahlen(profil: String, art: String) -> Dictionary:
 
 ## Kleine Bilanz im Phantom-Menü unter der Liste: beide Elo-Werte mit bester Elo und Zählern; Klick öffnet die eigene Karte.
 func _male_bilanz(ci: Control) -> void:
-	var r := Rect2(LISTE_X - 10.0, LISTE_Y + _eintraege.size() * _zeile_h() + 14.0, BREITE + 20.0, 52.0)   # unter der Tafel (unten links liegt das Infofeld)
+	var r := Rect2(LISTE_X - 10.0, _liste_y() + _eintraege.size() * _zeile_h() + (8.0 if Touch.ohne_maus() else 14.0), BREITE + 20.0, 52.0)   # unter der Tafel (unten links liegt das Infofeld)
 	if _alt:
 		r = Rect2(LISTE_X, 290.0, BREITE, 52.0)   # altes Startmenü
 	_bilanz_rect = r
@@ -3195,6 +3236,7 @@ func _hangar_oeffnen() -> void:
 	_hangar.zurueckgesetzt.connect(func() -> void: _meldung = tr("Die Meistgesuchten sind vergessen."))   # jetzt im Hangar
 	_hangar.befehl24_starten.connect(_rogue_los.bind(Werte.ORDER24_KARTE_NAME), CONNECT_DEFERRED)   # Steckbrief von Sonde 7
 	_welt.visible = false
+	TafelKlick.zu()
 	add_child(_hangar)
 
 
@@ -3581,7 +3623,8 @@ func _male_titel(ci: Control) -> void:
 		Stil.titel(ci, Vector2(roundf(Marke.RASTER.x / 2.0 - w / 2.0), Marke.AUFFORDERUNG_Y), text, Stil.NORMAL, Color(Stil.HOLO_TEXT, auf * puls))
 		# beim Warten Grundlagen-Tipps (Vollbild, Einstellungen, Tutorial, Freischaltungen), alle 5 s ein anderer
 		var nr := int(_echt / 5.0)
-		var tipp := tr(str(Tipps.GRUNDLAGEN[(nr + _titel_tipp_start) % Tipps.GRUNDLAGEN.size()]))
+		var tipps := Tipps.grundlagen()
+		var tipp := tr(str(tipps[(nr + _titel_tipp_start) % tipps.size()]))
 		var ein := clampf(fmod(_echt, 5.0) / 0.4, 0.0, 1.0) * clampf((5.0 - fmod(_echt, 5.0)) / 0.4, 0.0, 1.0)
 		Stil.schreibe_mittig(ci, Vector2(Marke.RASTER.x / 2.0, Marke.AUFFORDERUNG_Y + 22.0), tipp, Stil.KLEIN, Color(Color("8b95a3"), auf * ein))
 
@@ -3589,13 +3632,10 @@ func _male_titel(ci: Control) -> void:
 ## Vorgabe Paul: „im Fenster überlappen Schriften – auf Vollbild hinweisen“ – Im Fenstermodus (nicht am Handy) unten
 ## rechts ein kleiner Knopf-Hinweis „[F11] Vollbild“; ein Klick schaltet um.
 func _male_vollbild_hinweis(ci: Control) -> void:
-	if Werte.vollbild or Touch.ohne_maus() or DisplayServer.get_name() == "headless":
-		return
-	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+	var r := _vollbild_hinweis_rect()
+	if not r.has_area():
 		return
 	var text := tr("[F11] Vollbild – im Fenster wird es eng")
-	var w := Stil.breite(text, Stil.KLEIN) + 12.0
-	var r := Rect2(Vector2(_rand.end.x - 6.0 - w, 341.0 - 18.0 + _rand.end.y - 360.0), Vector2(w, 14.0))   # über dem Emblem, an der Kante
 	var ueber := r.has_point(_vollbild_maus())
 	Stil.holo_pille(ci, r, Stil.GOLD, 0.9 if ueber else 0.55 + 0.2 * sin(_echt * 2.5))
 	Stil.schreibe_mittig(ci, r.get_center(), text, Stil.KLEIN, Color.WHITE if ueber else Color(Stil.HOLO_TEXT, 0.9))
@@ -3603,6 +3643,16 @@ func _male_vollbild_hinweis(ci: Control) -> void:
 
 
 var _vollbild_rect := Rect2()
+
+
+## Fläche des Vollbild-Hinweises über dem Emblem, an der Kante; leer, wenn er nicht gezeigt wird.
+func _vollbild_hinweis_rect() -> Rect2:
+	if Werte.vollbild or Touch.ohne_maus() or DisplayServer.get_name() == "headless":
+		return Rect2()
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		return Rect2()
+	var w := Stil.breite(tr("[F11] Vollbild – im Fenster wird es eng"), Stil.KLEIN) + 12.0
+	return Rect2(Vector2(_rand.end.x - 6.0 - w, 341.0 - 18.0 + _rand.end.y - 360.0), Vector2(w, 14.0))
 
 
 func _vollbild_maus() -> Vector2:

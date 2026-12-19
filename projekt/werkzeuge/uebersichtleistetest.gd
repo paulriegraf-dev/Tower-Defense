@@ -92,7 +92,10 @@ func _falten() -> void:
 			ziel = i
 	_klick(lx, lx._textfeld.position + (koepfe[ziel][0] as Rect2).get_center(), true)
 	await _neu()
-	pruefe(lx._auf.values() == [ziel], "Klick öffnet den Abschnitt (%s)" % [lx._auf])
+	pruefe(lx._auf.values() == [{0: true, ziel: true}], "Klick öffnet den Abschnitt, der erste bleibt offen (%s)" % [lx._auf])
+	_klick(lx, lx._textfeld.position + (koepfe[0][0] as Rect2).get_center(), true)
+	await _neu()
+	pruefe(lx._auf.values() == [{ziel: true}], "Zweiter Klick schließt nur den ersten (%s)" % [lx._auf])
 	var voll := 0.0   # ohne Fenster misst die Schrift anders, darum nur der Vergleich
 	for a: Array in ab:
 		voll += 16.0 + lx._male_abschnitt(lx._textfeld, a, 0.0, lx._textfeld.size.x - 2.0, false)

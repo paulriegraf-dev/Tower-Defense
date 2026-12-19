@@ -278,9 +278,6 @@ msgstr "Mans the nearest battery with a free seat, otherwise waits at the factor
 msgid "Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung."
 msgstr "Crew: a troop climbs in and is invulnerable there. It doesn't fire itself - the tower takes on its trait and its Tier 2 effect."
 
-msgid "Besatzung: Stufe 1 %d Technogunner + %d Pilot, Stufe 2 %d + %d, Kaserne %d + %d."
-msgstr "Crew: Tier 1 %d Technogunner + %d pilot, Tier 2 %d + %d, Barracks %d + %d."
-
 msgid "Besiegt er einen großen Gegner, ist die Rolle sofort wieder bereit."
 msgstr "If it defeats a large enemy, the roll is ready again at once."
 
@@ -789,6 +786,9 @@ msgstr "At most %d Tier 4 towers per tower type."
 msgid "Höhe"
 msgstr "Height"
 
+msgid "Ideen, keine Vorschrift · × schließt"
+msgstr "Ideas, not rules · × closes"
+
 msgid "Ideen, keine Vorschrift · [H] schließt"
 msgstr "Ideas, not rules · [H] closes"
 
@@ -834,9 +834,6 @@ msgstr "One of the three abilities per factory."
 msgid "Je Fabrik eine der vier Fähigkeiten."
 msgstr "One of the four abilities per factory."
 
-msgid "Je Gunner im Turm ein Lauf: so oft und so stark wie ein Technogunner der Turmstufe. Leer schweigt er."
-msgstr "One barrel per gunner in the tower: as often and as strong as a Technogunner of the tower tier. Empty, it stays silent."
-
 msgid "Je Stufe des aktiven Rings +%d %% Schaden. Dazu wirken alle Ringe des PliPlop."
 msgstr "+%d%% damage per tier of the active ring. All of PliPlop's rings work on top."
 
@@ -866,6 +863,9 @@ msgstr "Each checkpoint you own at round end brings +%d Budget."
 
 msgid "Jeder besiegte Gegner bringt sofort seine Prämie (steht auf seiner Karte). Klone geben nichts."
 msgstr "Each defeated enemy brings its bounty at once (shown on its card). Clones give nothing."
+
+msgid "Karte antippen · wischen scrollt · × schließt"
+msgstr "Tap a card · swipe scrolls · × closes"
 
 msgid "Karte anklicken · Mausrad scrollt · [I] schließt"
 msgstr "Click a card · wheel scrolls · [I] closes"
@@ -1641,9 +1641,6 @@ msgstr "Reach"
 msgid "Wer überlebt, muss nicht nachgebaut werden."
 msgstr "Survivors don't need rebuilding."
 
-msgid "Werkstatt-Pilot (%d, drei Stufen: Schnellwerkzeug, Überholung – je ab gleicher Turmstufe): läuft über Erdwälle zu Türmen bis %d Felder, lahme laufen nach %d s wieder, sonst heilt er %d je Sekunde."
-msgstr "Workshop Pilot (%d, three tiers: Quick Tools, Overhaul – each from the same tower tier): walks over walls to towers up to %d tiles, disabled ones restart after %d s, otherwise he heals %d per second."
-
 msgid "Werte auf Ringstufe 1, je Stufe darüber +%d %%."
 msgstr "Values at ring tier 1, +%d%% per tier above."
 
@@ -2381,3 +2378,24 @@ msgstr "Main path only, %d budget."
 
 msgid "Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2"
 msgstr "Upgrades – one main path to tier 3, one side path to tier 2"
+
+msgid "Bauen und ausbauen"
+msgstr "Building and upgrading"
+
+msgid "Dazu ein Nebenpfad bis Stufe %d (%d / %d), seine Wirkung kommt voll dazu. Der dritte Pfad bleibt zu."
+msgstr "Plus a side path up to Tier %d (%d / %d), its effect is added in full. The third path stays closed."
+
+msgid "Höchstens %d Truppentürme auf Stufe 3."
+msgstr "At most %d Troop Towers on Tier 3."
+
+msgid "Turm mit eigener Besatzung"
+msgstr "Tower with its own crew"
+
+msgid "%d Technogunner"
+msgstr "%d Technogunner"
+
+msgid "Je Technogunner im Turm ein Lauf, der schießt wie ein Technogunner. Leer schweigt er."
+msgstr "One barrel per Technogunner inside, firing like a Technogunner. Empty, it stays silent."
+
+msgid "Wird ein Checkpoint bedroht, rücken sie aus. Gefallene kommen nach."
+msgstr "When a checkpoint is threatened, they move out. The fallen are replaced."

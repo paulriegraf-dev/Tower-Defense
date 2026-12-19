@@ -1,10 +1,10 @@
 extends SceneTree
-## 7.12. (Paul 7.12., Block I2): Truppenturm im Normalmodus (scripts/truppenturm.gd).
-##   1) Läufe: schießt nur mit Besatzung, Läufe = Gunner im Turm (Stufe 1: 1, Stufe 2: 2, Kaserne: 5), Takt/Schaden eines Technogunners
-##   2) Werkstatt-Pilot: ohne Ausbau keine Reparatur; mit Ausbau repariert er einen lahmen Turm über die Erdwälle;
-##      kein Weg über ein Feld des Gegnerwegs, keiner ohne zusammenhängende Wälle
-##   3) Stufe 4: Kaserne (5 Läufe, Sturmtrupp bis 6 Felder), Wandelturm (Koloss los, läuft, fällt, steht nächste Runde wieder)
-##   4) Speichern/Laden des Ausbaus (Stand-Feld 10, Bauprotokoll), Brakk-Mode bleibt beim alten Werkschutz
+## Truppenturm im Normalmodus (scripts/truppenturm.gd) mit seinen drei Pfaden.
+##   1) Läufe: schießt nur mit Besatzung, Läufe = Technogunner im Turm, Takt und Schaden eines Technogunners
+##   2) Kauf: Hauptpfad bis 3, Nebenpfad bis 2, dritter zu, Grenze der dritten Stufe, Preise
+##   3) Werkstatt: Reparatur über die Erdwälle, Strahl, Truppenheilung, Leitwerk
+##   4) Koloss: Stampfwerk, Verwandlung, Kampf, Fall, Rückweg; Kaserne: Sturmtrupp bis 6 Felder
+##   5) Speichern/Laden, alte Stände, Bauprotokoll; Brakk-Mode bleibt beim alten Werkschutz
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --audio-driver Dummy -s werkzeuge/truppenturmtest.gd -- [nur=<Teil>]
 
@@ -109,6 +109,7 @@ func _turm(z: Vector2i, art: String, stufe: int, s3: String = "", s4: String = "
 		k.turm_stufe4.erase(z)
 	k.turm_schaden.erase(z)
 	k.turm_werkstatt.erase(z)
+	k.pp_neben.erase(z)
 
 
 func _gegner(typ: String, zelle: Vector2i, leben: float = 1.0e6, versatz: Vector2 = Vector2.ZERO) -> Gegner:
@@ -172,8 +173,12 @@ func _alles() -> void:
 		_laeufe()
 	if _teil("werkstatt"):
 		_werkstatt()
-	if _teil("werkstatt"):
-		_werkstatt_stufen()
+	if _teil("leitwerk"):
+		_leitwerk()
+	if _teil("kauf"):
+		_kauf()
+	if _teil("stampfen"):
+		_stampfen()
 	if _teil("kaserne"):
 		_kaserne()
 	if _teil("wandel"):
@@ -213,8 +218,9 @@ func _laeufe() -> void:
 	_pruefe(is_equal_approx(a.leben + b.leben, vorher), "ohne Gunner im Turm schweigt er")
 	_laufen(Werte.PRODUKTION_SEK + 0.5)
 	_pruefe(int(w["drin"]) == 1 and a.leben + b.leben < vorher, "der Gefallene kommt nach, dann schießt er wieder")
-	# Stufe 2: 2 Läufe
+	# Sturmtrupp 1: 2 Läufe
 	k.turm_stufe[t] = 2
+	k.turm_faehigkeit[t] = "sturm"
 	w["schuss"] = 0.0
 	tt.zaehler = {}
 	tt.tick(0.05)
@@ -230,56 +236,152 @@ func _laeufe() -> void:
 	_raeumen()
 
 
+func _kauf() -> void:
+	var p := _frei(6, 3)
+	if p == Karte.KEINE:
+		_pruefe(false, "Platz für den Kauf-Test")
+		return
+	var t := p + Vector2i(1, 1)
+	_turm(t, "truppen", 1)
+	_pruefe(not tt.werte_auf(t, "neben:koloss"), "Nebenpfad erst nach dem Hauptpfad")
+	var budget: int = s.budget
+	_pruefe(s.werte_auf(t, "koloss") and tt.haupt(t) == "koloss" and tt.stufe_im(t, "koloss") == 1, "Hauptpfad Koloss 1 gekauft")
+	_pruefe(budget - int(s.budget) == Werte.kosten_turm_stufen()[0], "Preis der ersten Stufe")
+	budget = s.budget
+	_pruefe(s.werte_auf(t, "neben:sturm") and s.werte_auf(t, "neben:sturm") and tt.stufe_im(t, "sturm") == 2, "Nebenpfad Sturmtrupp bis 2")
+	_pruefe(budget - int(s.budget) == Werte.kosten_truppenturm_neben()[0] + Werte.kosten_truppenturm_neben()[1], "Preise des Nebenpfads")
+	_pruefe(not s.werte_auf(t, "neben:sturm") and not s.werte_auf(t, "neben:werkstatt"), "Nebenpfad endet bei 2, der dritte bleibt zu")
+	_pruefe(tt.gunner_max(t) == 3, "Wirkungen zählen zusammen: 1 + 2 Läufe (%d)" % tt.gunner_max(t))
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "leben_mal", 1.0)), 1.6) and is_equal_approx(float(k.turm_wert(t, "nachschub", 1.0)), 2.0), "Rüstung und Nachschub gelten beide")
+	_pruefe(s.werte_auf(t) and s.werte_auf(t) and str(k.turm_stufe4.get(t, "")) == "wandel" and tt.gunner_max(t) == 5, "Koloss 3 mit 5 Läufen")
+	_pruefe(not s.werte_auf(t), "nach Stufe 3 ist Schluss")
+	var zurueck: int = s.erstattung(t)
+	var alle := 0
+	for n: int in Werte.kosten_turm_stufen() + Werte.kosten_truppenturm_neben():
+		alle += n
+	_pruefe(zurueck >= alle, "frisch gekauft kommt alles zurück (%d von %d)" % [zurueck, alle])
+	var a := p + Vector2i(3, 0)
+	var b := p + Vector2i(5, 0)
+	_turm(a, "truppen", 4, "sturm", "kaserne")
+	_turm(b, "truppen", 3, "werkstatt")
+	_pruefe(s.turm_stufe4.grenze_hindernis(b) != "" and not s.werte_auf(b), "dritte Stufe gibt es nur %d-mal" % Werte.STUFE_4_JE_ART)
+	_raeumen()
+
+
 func _werkstatt() -> void:
-	var p := _frei(7, 3)
+	var p := _frei(8, 3)
 	_pruefe(p != Karte.KEINE, "Platz für den Werkstatt-Test")
 	if p == Karte.KEINE:
 		return
 	var t := p + Vector2i(1, 1)
 	_turm(t, "truppen", 1)
-	_wall(t + Vector2i(1, 0))
-	_wall(t + Vector2i(2, 0))
-	var lahm := t + Vector2i(3, 0)
+	for i in 3:
+		_wall(t + Vector2i(1 + i, 0))
+	var lahm := t + Vector2i(4, 0)
 	_turm(lahm, "geschuetz", 1)
 	k.schade_turm(lahm, 1.0e6)
-	_pruefe(k.turm_lahm(lahm), "Nachbarturm lahmgelegt")
 	_laufen(10.0)
-	_pruefe(k.turm_lahm(lahm) and int(tt.zaehler.get("pilot_los", 0)) == 0, "ohne Ausbau: der Pilot sitzt nur im Turm, keine Reparatur")
-	var budget: int = s.budget
-	_pruefe(tt.kaufe_werkstatt(t) and k.turm_werkstatt.has(t), "Werkstatt-Pilot gekauft")
-	_pruefe(budget - int(s.budget) == Werte.kosten_werkstatt() and Werte.kosten_werkstatt() == 55, "Preis 75 × 0,75 = 55 (%d)" % Werte.kosten_werkstatt())
-	_pruefe(not tt.kaufe_werkstatt(t), "Werkstatt 2 erst ab Turm-Stufe 2")
+	_pruefe(k.turm_lahm(lahm) and int(tt.zaehler.get("pilot_los", 0)) == 0, "ohne Werkstatt keine Reparatur")
+	_pruefe(tt.kaufe_werkstatt(t) and tt.haupt(t) == "werkstatt", "alter Kauf „werkstatt“ ohne Hauptpfad: Werkstatt wird Hauptpfad")
 	var pfad_vorher := k.pfad.duplicate()
 	_laufen(1.2)
 	var w: Dictionary = tt.tuerme[t]
-	_pruefe(str(w["pilot"]) == "weg" and is_instance_valid(w["pilot_e"]), "der Pilot steigt aus")
-	if is_instance_valid(w["pilot_e"]):
-		var e: Einheit = w["pilot_e"]
+	var p1: Dictionary = w["piloten"][0]
+	_pruefe(str(p1["stand"]) == "weg" and is_instance_valid(p1["e"]), "der Pilot steigt aus")
+	if is_instance_valid(p1["e"]):
+		var e: Einheit = p1["e"]
 		_pruefe(e.in_stellung() and s.einheiten.has(e), "auf der Mauer zählt er wie in einer Stellung (Gegner können ihn treffen)")
 		var ok_wall := true
-		for c: Variant in w["pilot_weg"]:
+		for c: Variant in p1["weg"]:
 			ok_wall = ok_wall and k.inhalt(c) == Karte.WALL
-		_pruefe(ok_wall and (w["pilot_weg"] as Array).size() == 4, "sein Weg führt nur über die Erdwälle (%s)" % [w["pilot_weg"]])
+		_pruefe(ok_wall and (p1["weg"] as Array).size() == 4, "er geht nur über Erdwälle und bleibt vor dem Turm stehen, sobald der Strahl reicht (%s)" % [p1["weg"]])
 	_laufen(8.0)
 	_pruefe(not k.turm_lahm(lahm) and int(tt.zaehler.get("reparatur", 0)) == 1, "der lahme Turm läuft nach 5 s Reparatur wieder")
 	_laufen(4.0)
-	_pruefe(str(w["pilot"]) == "drin" and not is_instance_valid(w["pilot_e"]), "danach geht der Pilot zurück in den Turm")
-	# Heilen statt Reparieren
+	_pruefe(str(p1["stand"]) == "drin" and not is_instance_valid(p1["e"]), "danach geht der Pilot zurück in den Turm")
 	k.turm_schaden[lahm] = 30.0
 	_laufen(9.0)
 	_pruefe(not k.turm_schaden.has(lahm) and int(tt.zaehler.get("heilung", 0)) > 0, "Drohnenschaden wird geheilt (10 je Sekunde)")
+	# Reparaturstrahl: ein Feld vom Turm weg reicht schon, der Weg ist kürzer
+	_pruefe(s.werte_auf(t) and tt._wall_weg(t, lahm, 3.0).size() == 2, "Reparaturstrahl: aus 3 Feldern Abstand (%d Felder Weg)" % tt._wall_weg(t, lahm, 3.0).size())
+	k.turm_schaden[lahm] = 200.0
+	_laufen(1.2)
+	var truppe := Einheit.new()
+	s.figuren.add_child(truppe)
+	truppe.start(s, k, "technogunner", t, 0, "")
+	truppe.position = k.mitte(t + Vector2i(2, 1))
+	truppe.leben = truppe.max_leben * 0.5
+	s.einheiten.append(truppe)
+	var vorher := truppe.leben
+	_laufen(2.0)
+	_pruefe(truppe.leben > vorher + 5.0, "der Strahl heilt draußen auch Truppen (%.0f → %.0f)" % [vorher, truppe.leben])
+	s.einheiten.erase(truppe)
+	truppe.queue_free()
+	_laufen(14.0)
 	# Gegnerweg: ein Wallfeld der Kette gilt als Weg der Gegner -> kein Weg
-	var mitte := t + Vector2i(1, 0)
-	k.pfad.append(mitte)
-	_pruefe(tt._wall_weg(t, lahm).is_empty(), "kein Weg über ein Feld des Gegnerwegs")
+	k.pfad.append(t + Vector2i(1, 0))
+	_pruefe(tt._wall_weg(t, lahm).is_empty() and tt._wall_weg(t, lahm, 3.0).is_empty(), "kein Weg über ein Feld des Gegnerwegs")
 	k.pfad = pfad_vorher
 	_pruefe(not tt._wall_weg(t, lahm).is_empty(), "ohne das Wegfeld wieder erreichbar")
-	# Lücke in der Mauer: nicht erreichbar, der Pilot bleibt drin
-	k.entferne(t + Vector2i(2, 0))
+	# Lücke gleich neben dem Truppenturm: der Pilot bleibt drin
+	k.entferne(t + Vector2i(1, 0))
 	k.schade_turm(lahm, 1.0e6)
 	tt.zaehler = {}
 	_laufen(4.0)
-	_pruefe(int(tt.zaehler.get("pilot_los", 0)) == 0 and str(w["pilot"]) == "drin", "ohne zusammenhängende Wälle bleibt er im Turm")
+	_pruefe(int(tt.zaehler.get("pilot_los", 0)) == 0 and str(p1["stand"]) == "drin", "ohne zusammenhängende Wälle bleibt er im Turm")
+	_raeumen()
+
+
+## Leitwerk: zwei Piloten; ist alles heil und läuft ein Angriff, treiben sie je einen Turm an.
+func _leitwerk() -> void:
+	var p := _frei(9, 3)
+	if p == Karte.KEINE:
+		_pruefe(false, "Platz für den Leitwerk-Test")
+		return
+	var t := p + Vector2i(4, 1)
+	_turm(t, "truppen", 3, "werkstatt")
+	for i in [-3, -2, -1, 1, 2, 3]:
+		_wall(t + Vector2i(i, 0))
+	var l := t + Vector2i(-3, 0)
+	var rr := t + Vector2i(3, 0)
+	_turm(l, "geschuetz", 1)
+	_turm(rr, "geschuetz", 1)
+	_pruefe(s.werte_auf(t) and str(k.turm_stufe4.get(t, "")) == "leitwerk", "Leitwerk gekauft")
+	k.turm_schaden[l] = 20.0
+	_laufen(3.0)
+	_pruefe((tt.tuerme[t]["piloten"] as Array).size() == 2, "zwei Piloten")
+	_pruefe(not k.turm_schaden.has(l) and s.turm_ueberladen.has(l) and int(tt.zaehler.get("leit", 0)) == 0, "geheilt und überholt; ohne Gegner kein Antrieb")
+	s.turm_ueberladen.clear()
+	var g := _gegner("hund", t + Vector2i(0, 1))
+	_laufen(5.0)
+	_pruefe(is_equal_approx(tt.takt(l), 1.25) and is_equal_approx(tt.takt(rr), 1.25), "im Gefecht treibt jeder einen anderen Turm an (%.2f / %.2f)" % [tt.takt(l), tt.takt(rr)])
+	k.schade_turm(rr, 1.0e6)
+	_laufen(1.2)
+	_pruefe(is_equal_approx(tt.takt(rr), 1.0), "ein lahmer Turm geht vor")
+	s.gegner_entfernt(g)
+	_laufen(12.0)
+	_pruefe((tt.tuerme[t]["piloten"] as Array).all(func(x: Dictionary) -> bool: return str(x["stand"]) == "drin"), "nach dem Gefecht sind beide wieder im Turm")
+	s.turm_ueberladen.clear()
+	_raeumen()
+
+
+## Stampfwerk: Schaden und Bremse im Umkreis, nicht darüber hinaus.
+func _stampfen() -> void:
+	var p := _frei(7, 3)
+	if p == Karte.KEINE:
+		_pruefe(false, "Platz für den Stampf-Test")
+		return
+	var t := p + Vector2i(1, 1)
+	_turm(t, "truppen", 3, "koloss")
+	tt.tick(0.01)
+	tt.tuerme[t]["drin"] = 0   # nur das Stampfen messen
+	var nah := _gegner("hund", t + Vector2i(1, 0))
+	var fern := _gegner("hund", t + Vector2i(4, 0))
+	_laufen(0.6)
+	_pruefe(is_equal_approx(nah.max_leben - nah.leben, 40.0) and nah.gefroren > 0.0, "Stampfen: 40 Schaden und Bremse im Umkreis (%.0f)" % (nah.max_leben - nah.leben))
+	_pruefe(is_equal_approx(fern.leben, fern.max_leben), "weiter weg passiert nichts")
+	_laufen(4.0)
+	_pruefe(int(tt.zaehler.get("stampf", 0)) == 1, "erst nach 5 s wieder")
 	_raeumen()
 
 
@@ -290,8 +392,8 @@ func _kaserne() -> void:
 		return
 	var t: Vector2i = nah[0]
 	var cp: Vector2i = nah[1]
-	_turm(t, "truppen", 3, "nachschub")
-	_pruefe(s.werte_turm_auf(t, "kaserne") and str(k.turm_stufe4.get(t, "")) == "kaserne", "Stufe 4 Kaserne gekauft")
+	_turm(t, "truppen", 3, "sturm")
+	_pruefe(s.werte_turm_auf(t) and str(k.turm_stufe4.get(t, "")) == "kaserne", "Sturmtrupp 3 (Kaserne) gekauft")
 	tt.tick(0.05)
 	_pruefe(tt.gunner_max(t) == 5 and int(tt.tuerme[t]["drin"]) == 5, "Kaserne: 5 Gunner")
 	var g := _gegner("hund", t + Vector2i(1, 1))
@@ -317,8 +419,8 @@ func _wandel() -> void:
 		return
 	var t: Vector2i = nah[0]
 	var cp: Vector2i = nah[1]
-	_turm(t, "truppen", 3, "panzer")
-	_pruefe(s.werte_turm_auf(t, "wandel"), "Stufe 4 Wandelturm gekauft")
+	_turm(t, "truppen", 3, "koloss")
+	_pruefe(s.werte_turm_auf(t), "Koloss 3 gekauft")
 	tt.tick(0.05)
 	var a := _gegner("hund", cp, 1.0e6)
 	tt.tick(0.05)
@@ -328,12 +430,13 @@ func _wandel() -> void:
 		_raeumen()
 		return
 	var kol: Einheit = w["koloss"]
-	_pruefe(is_equal_approx(kol.max_leben, k.turm_leben(t) * 1.6), "Koloss-Leben = Turmleben × 1,6 (Schwere Rüstung): %.0f" % kol.max_leben)
+	_pruefe(is_equal_approx(kol.max_leben, k.turm_leben(t)), "Koloss-Leben = Turmleben mit Rüstung: %.0f" % kol.max_leben)
 	_pruefe(k.ausbau.get(t, -1) == Karte.TURM and k.inhalt(t) == Karte.WALL, "der Wall bleibt stehen")
-	_pruefe(str(w["anim"]) == "raus", "8.12.: Verwandlung läuft (der Turm verschwindet nicht schlagartig)")
-	_laufen(0.3)
-	_pruefe(not s.turmbilder.has(t) or (s.turmbilder[t] as Node2D).scale.y < 0.9, "… das Turmbild zieht sich zusammen")
-	_laufen(0.4)
+	_pruefe(str(w["anim"]) == "raus", "Verwandlung läuft")
+	_laufen(0.5)
+	_pruefe(kol.position.distance_to(k.mitte(t)) < Werte.ZELLE * 0.5, "erst steht er auf dem Wall auf")
+	_laufen(1.0)
+	_pruefe(str(w["anim"]) == "" and int(tt.zaehler.get("stampf", 0)) == 1, "dann springt er herunter und landet mit einem Stampfen")
 	_pruefe(not s.turmbilder.has(t) or not (s.turmbilder[t] as Node2D).visible, "das Turmbild ist weg, solange er unterwegs ist")
 	var d0 := kol.position.distance_to(k.mitte(cp))
 	_laufen(3.0)
@@ -360,27 +463,6 @@ func _wandel() -> void:
 	_raeumen()
 
 
-## 8.12. (Paul): Werkstatt-Pfad mit drei Stufen, jede ab gleicher Turmstufe; Stufe 3 überholt reparierte Türme.
-func _werkstatt_stufen() -> void:
-	var p := _frei(6, 3)
-	if p == Karte.KEINE:
-		_pruefe(false, "Platz für den Werkstatt-Stufen-Test")
-		return
-	var t := p + Vector2i(1, 1)
-	_turm(t, "truppen", 1)
-	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 1, "Werkstatt 1")
-	_pruefe(not tt.kaufe_werkstatt(t), "Werkstatt 2 gesperrt bei Turm-Stufe 1")
-	k.turm_stufe[t] = 3
-	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 2 and is_equal_approx(tt._ww(t, "weite"), 6.0), "Werkstatt 2: Schnellwerkzeug (6 Felder)")
-	_pruefe(tt.kaufe_werkstatt(t) and tt.werkstatt_stufe(t) == 3, "Werkstatt 3: Überholung")
-	_pruefe(not tt.kaufe_werkstatt(t), "höchstens Stufe 3")
-	var ziel := t + Vector2i(2, 0)
-	tt._ueberhole(t, ziel)
-	_pruefe(s.turm_ueberladen.has(ziel) and absf(s.turm_takt(ziel) - 1.3 * (s.stufenwerk.takt(ziel) if Werte.stufen_aktiv() else 1.0)) < 0.01, "Überholung: Turm feuert 30 % schneller")
-	s.turm_ueberladen.erase(ziel)
-	_raeumen()
-
-
 func _speichern() -> void:
 	var p := _frei(4, 3)
 	if p == Karte.KEINE:
@@ -388,33 +470,25 @@ func _speichern() -> void:
 		return
 	var t := p + Vector2i(1, 1)
 	_turm(t, "truppen", 1)
-	tt.kaufe_werkstatt(t)
+	s.werte_auf(t, "koloss")
+	s.werte_auf(t, "neben:werkstatt")
 	var stand := Phantom._stand(s._zellen_jetzt(), s._schilde_jetzt())
-	var feld := []
-	for w: Array in stand["waelle"]:
-		if Vector2i(int(w[0]), int(w[1])) == t:
-			feld = w
-	_pruefe(feld.size() > 9 and str(feld[9]) in ["true", "1"], "Stand: Feld 10 trägt den Werkstatt-Piloten (%s)" % [feld])
 	var json: Variant = JSON.parse_string(JSON.stringify(stand))
 	s._setze_stand(json)
-	_pruefe(k.turm_werkstatt.has(t) and str(k.turm_art.get(t, "")) == "truppen", "Laden: Werkstatt-Pilot wieder da")
-	for w: Array in (json as Dictionary)["waelle"]:
-		if w.size() > 9:
-			w.resize(9)
-	s._setze_stand(json)
-	_pruefe(not k.turm_werkstatt.has(t), "alter Stand ohne Feld 10: ohne Ausbau")
+	_pruefe(k.tt_stufen(t) == {"koloss": 1, "werkstatt": 1}, "Speichern und Laden: beide Pfade wieder da (%s)" % [k.tt_stufen(t)])
+	# Stände von vor den drei Pfaden: [Stufe, Fähigkeit, Stufe 4, Werkstatt] -> Pfade
+	for fall: Array in [[1, "", "", 1, {"werkstatt": 1}], [2, "", "", 0, {"sturm": 1}], [3, "panzer", "", 2, {"koloss": 2, "werkstatt": 2}],
+			[4, "nachschub", "wandel", 3, {"koloss": 3, "werkstatt": 2}], [4, "panzer", "kaserne", 0, {"sturm": 3}], [1, "", "", 0, {}]]:
+		_turm(t, "truppen", fall[0], fall[1], fall[2])
+		if fall[3] > 0:
+			k.turm_werkstatt[t] = fall[3]
+		tt.deute_um()
+		_pruefe(k.tt_stufen(t) == fall[4], "alter Stand %s -> %s" % [fall.slice(0, 4), k.tt_stufen(t)])
+	# Bauprotokoll -> Phantom
 	var zellen := {t: {"typ": "wall", "ausbau": "turm", "art": "truppen"}}
-	Phantom._wende_an(zellen, {}, {"a": "werkstatt", "x": t.x, "y": t.y})
-	var st := Phantom._stand(zellen, {})
-	_pruefe((st["waelle"][0] as Array).size() > 9, "Bauprotokoll -> Phantom: Ausbau kommt mit")
-	var gefunden := false
-	for r: Variant in s._protokoll.get("runden", []):
-		if r is Dictionary:
-			for a: Variant in r.get("aktionen", []):
-				if a is Dictionary and str(a.get("a", "")) == "werkstatt":
-					gefunden = true
-	for a: Variant in s._protokoll.get("aktionen", []):
-		if a is Dictionary and str(a.get("a", "")) == "werkstatt":
-			gefunden = true
-	_pruefe(gefunden, "Bauprotokoll: Eintrag „werkstatt“")
+	for r: Variant in [s._protokoll.get("aktionen", [])] + (s._protokoll.get("runden", []) as Array).map(func(x: Variant) -> Variant: return x.get("aktionen", []) if x is Dictionary else []):
+		for a: Variant in r:
+			if a is Dictionary and str(a.get("a", "")) == "upgrade" and int(a["x"]) == t.x and int(a["y"]) == t.y:
+				Phantom._wende_an(zellen, {}, a)
+	_pruefe(str(zellen[t].get("faehigkeit", "")) == "koloss" and str(zellen[t].get("pp_neben", "")) == "werkstatt:1", "Bauprotokoll -> Phantom: beide Pfade kommen mit (%s)" % [zellen[t]])
 	_raeumen()

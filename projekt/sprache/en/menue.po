@@ -1398,8 +1398,8 @@ msgstr "Upgrades only between waves."
 msgid "Schweigt gerade: Stütze fehlt oder lahmgelegt."
 msgstr "Silent: support wall missing or disabled."
 
-msgid "Hält %d Schaden von Myr-Drohnen aus, dann schweigt er %d s und startet mit halbem Leben neu."
-msgstr "Takes %d damage from Myr Drones, then goes silent for %d s and restarts at half health."
+msgid "Turmleben %d · auf 0 schweigt er %d s"
+msgstr "Tower health %d · at 0 it is silent for %d s"
 
 msgid "Wandel"
 msgstr "Morph"
@@ -1415,21 +1415,6 @@ msgstr "%s, holds out longer vs drones."
 
 msgid "Stufe 4: %s."
 msgstr "Tier 4: %s."
-
-msgid "Pilot: %s"
-msgstr "Pilot: %s"
-
-msgid "(ab Turm-Stufe %d)"
-msgstr "(needs Tower T%d)"
-
-msgid "Werkstatt %d: %s"
-msgstr "Workshop %d: %s"
-
-msgid "lahmgelegte Türme in der Mauer"
-msgstr "disabled towers in the wall"
-
-msgid "nur über Erdwälle, nie über den Gegnerweg"
-msgstr "only via walls, never over the enemy path"
 
 # MG-Stellung
 msgid "MG-Stellung"
@@ -1725,6 +1710,25 @@ msgstr "Order 24: [F] sabotages, [C] plants a charge."
 msgid "Befehl 24: Halte [E], um einen Benannten auszuschalten."
 msgstr "Order 24: hold [E] to take out a named enemy."
 
+#. Fassungen der Tipps am Handy
+msgid "Der Brakk-Modus öffnet sich, sobald du Brakk einmal aufstellst."
+msgstr "Brakk Mode unlocks as soon as you deploy Brakk once."
+
+msgid "Das Buch oben rechts öffnet die Übersicht: Gegner, Truppen, Bauten."
+msgstr "The book at the top right opens the Overview: enemies and troops."
+
+msgid "Erdwälle ziehst du vom gelben Feld aus, der Haken baut die Linie."
+msgstr "Drag walls from the yellow tile, the check mark builds the line."
+
+msgid "Tippe eine Truppe oder einen Turm an und du siehst die Reichweite."
+msgstr "Tap a troop or a tower to see its range."
+
+msgid "Die Schadensliste oben rechts zeigt, wer wirklich trifft."
+msgstr "The Damage List at the top right shows who hits."
+
+msgid "Langes Drücken reißt ab. In derselben Bauphase gibt es alles zurück."
+msgstr "A long press demolishes – full refund in the same build phase."
+
 msgid "TAKTIKPLANER"
 msgstr "TACTICS PLANNER"
 
@@ -1964,3 +1968,15 @@ msgstr "Tier 3 is main path only."
 
 msgid "Grundform"
 msgstr "Base form"
+
+msgid "Stufe %d gesperrt: %s."
+msgstr "Tier %d locked: %s."
+
+msgid "braucht eine namhafte Truppe"
+msgstr "needs a renowned troop"
+
+msgid "schon %d dieser Art gebaut"
+msgstr "already %d of this kind"
+
+msgid "Läufe %d · Reichweite %s · Turmleben %d"
+msgstr "Barrels %d · Range %s · Tower health %d"

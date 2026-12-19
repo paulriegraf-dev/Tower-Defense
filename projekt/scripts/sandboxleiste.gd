@@ -34,6 +34,7 @@ func _process(_delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for k: Array in _knoepfe:
 			if (k[0] as Rect2).has_point(event.position):

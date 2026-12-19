@@ -416,6 +416,10 @@ func ausbau_wahlen() -> Array:
 				if stufe < 4 and geld >= pp[stufe - 1]:
 					for w in ((Werte.PLIPLOP_TURM as Dictionary).keys() if stufe == 1 else [""]):
 						aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
+			elif ta == "truppen" and spiel.truppenturm.an():
+				if stufe < Werte.turm_max_stufe() and geld >= Werte.kosten_turm_stufen()[stufe - 1]:
+					for w in (Werte.TRUPPENTURM_PFADE.keys() if stufe == 1 else [""]):
+						aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 			elif stufe < Werte.turm_max_stufe() and geld >= Werte.kosten_turm_stufen()[stufe - 1]:
 				var wahlen: Array = (Werte.TURM_STUFE_3[ta] as Dictionary).keys() if stufe == 2 else [""]
 				if stufe == 3 and spiel.stufe4_wahl_an(ta):

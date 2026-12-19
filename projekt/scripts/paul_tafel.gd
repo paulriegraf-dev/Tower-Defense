@@ -282,6 +282,8 @@ func zu(weiter: bool = true) -> void:
 	var war := modus
 	if weiter and war == "gabel" and paul.gabel_faellig() == gabel.r:
 		return
+	if war != "":
+		TafelKlick.zu()
 	modus = ""
 	_zu_t = -1.0
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -348,9 +350,9 @@ func _input(event: InputEvent) -> void:
 		los = k.pressed and not k.echo and k.keycode == KEY_SPACE
 	elif event is InputEventMouseButton:
 		var m := event as InputEventMouseButton
-		los = m.pressed and m.button_index == MOUSE_BUTTON_LEFT
-	elif event is InputEventScreenTouch:
-		los = (event as InputEventScreenTouch).pressed
+		if m.button_index == MOUSE_BUTTON_LEFT:
+			los = TafelKlick.beim_loslassen(event) != null
+			get_viewport().set_input_as_handled()
 	if los:
 		nachlauf.ueberspringen()
 		get_viewport().set_input_as_handled()
@@ -1780,6 +1782,7 @@ func _funke(m: Vector2, farbe: Color, kraft: float) -> void:
 # ------------------------------------------------------------------ Eingabe
 
 func _eingabe(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseMotion:
 		var p := (event as InputEventMouseMotion).position
 		_hover = -1

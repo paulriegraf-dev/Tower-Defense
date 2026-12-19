@@ -69,6 +69,9 @@ var _bild: Sprite2D    # das Turmbild selbst (Sprite, damit die HD-2D-Ansicht es
 var _krone: Sprite2D = null    # Stufe 4 – goldene Krone …
 var _zusatz: Sprite2D = null   # … und eine Zusatzform je Turmart (Platzhalter.turm4_zusatz)
 var _punkte: Sprite2D = null   # Truppenturm – Werkschutz-Punkte (auch in HD-2D)
+var _neben: Sprite2D = null    # Truppenturm – Anbauten des Nebenpfads
+var _hub := 0.0                # … und so viele Bildpunkte hebt er sich beim Stampfen (negativ = staucht sich)
+var _stampf_tw: Tween = null
 var tf: Turmfeuer = null       # PliPlop – Rollen, Reiter, Treffer (main setzt es)
 var _pp_aufsatz: Sprite2D = null   # Aufsätze je Pfad (PliplopBild) …
 var _pp_gesicht: Sprite2D = null   # … Gesicht auf dem Display …
@@ -126,6 +129,10 @@ func _process(delta: float) -> void:
 	_bild.region_rect = b["quelle"]
 	_bild.offset = -(b["anker"] as Vector2)
 	_bild.modulate = b["farbe"] if not plop else (b["farbe"] as Color).lightened(0.25 + 0.15 * sin(Time.get_ticks_msec() / 90.0))   # Freude-Leuchten
+	_truppen_neben(b, ms)
+	if _hub != 0.0:
+		_bild.offset.y -= maxf(0.0, _hub) / ms
+		_bild.scale.y = ms * (1.0 + minf(0.0, _hub) * 0.03)
 	_stufe4(b)
 	if pp or _pp_aufsatz != null:
 		_pp_beiwerk(b, ms, pp)
@@ -297,15 +304,43 @@ func _stufe4(b: Dictionary) -> void:
 	if _krone == null:
 		return
 	_krone.visible = st4
-	_zusatz.visible = st4 and str(karte.turm_art.get(zelle, "")) != "pliplop"   # der PliPlop trägt seine Pfad-Aufsätze
+	_zusatz.visible = st4 and not str(karte.turm_art.get(zelle, "")) in ["pliplop", "truppen"]   # die tragen ihren Ausbau schon im Bild
 	var oben := (b["anker"] as Vector2).y   # Bildpixel vom Fußpunkt bis zur Oberkante (das Bild ist zweifach skaliert)
 	if str(karte.turm_art.get(zelle, "")) == "pliplop":
 		# PliPlop ist 1,5-fach skaliert und sein Blatt hat oben leere Zeilen – Krone direkt über die Aufsätze
 		oben = (oben - 2.0) * massstab("pliplop") / 2.0
 		if tf != null and not (tf.pp_reiter.get(zelle, []) as Array).is_empty():
 			oben += 24.0   # über den Holo-Reitern
+	if str(karte.turm_art.get(zelle, "")) == "truppen":
+		oben = oben * massstab("truppen") / 2.0 + 8.0   # über den Besatzungspunkten
 	_krone.offset = Vector2(-8, -11 - oben - 2.0)
 	_zusatz.offset = Vector2(6, -oben * 0.7)
+
+
+## Truppenturm: Kisten bzw. Platten des Nebenpfads am Sockel (Stufe 1 links, Stufe 2 auf beiden Seiten).
+func _truppen_neben(b: Dictionary, ms: float) -> void:
+	var neben: Dictionary = karte.pp_neben.get(zelle, {}) if str(karte.turm_art.get(zelle, "")) == "truppen" else {}
+	if neben.is_empty():
+		if _neben != null:
+			_neben.visible = false
+		return
+	if _neben == null:
+		_neben = _pp_sprite()
+	_neben.visible = true
+	_neben.texture = karte.neu_bild("tuerme/truppen_neben_%s%d.png" % [neben["pfad"], int(neben["stufe"])])
+	_neben.scale = Vector2(ms, ms)
+	_neben.offset = -(b["anker"] as Vector2)
+	_neben.modulate = b["farbe"]
+
+
+## Stampfwerk des Truppenturms: der Turm hebt sich `sek` lang an und schlägt dann auf.
+func stampfe(sek: float) -> void:
+	if _stampf_tw != null:
+		_stampf_tw.kill()
+	_stampf_tw = create_tween()
+	_stampf_tw.tween_property(self, "_hub", 9.0, sek * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_stampf_tw.tween_property(self, "_hub", -3.0, sek * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_stampf_tw.tween_property(self, "_hub", 0.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Truppenturm – so viele Punkte über dem Tor, wie Werkschutz-Truppen gerade leben (von höchstens).
@@ -323,7 +358,7 @@ func _werkschutz_punkte() -> void:
 	var n := mini(max_n, int(karte.werkschutz_zahl.get(zelle, max_n)))   # Punkte = Besatzung im Turm (frisch gebaut: voll)
 	_punkte.visible = true
 	_punkte.texture = Platzhalter.punkte(n, max_n)
-	_punkte.offset = Vector2(-float(max_n * 5 + 1) / 2.0, -(61.0 * massstab("truppen") / 2.0 if ResourceLoader.exists(Werte.NEU + "tuerme/truppen.png") else Platzhalter.TT_ANKER.y) - 7.0)
+	_punkte.offset = Vector2(-float(max_n * 5 + 1) / 2.0, -61.0 * massstab("truppen") / 2.0 - 7.0)
 
 
 func _draw() -> void:
@@ -355,6 +390,13 @@ func muendung() -> Array:
 	return [position + Vector2((m.x - GEF_ANKER.x) * 2.0, 0.0), (GEF_ANKER.y - m.y) * 2.0]
 
 
+## Bild des Truppenturms mit `hat` Stufen im Hauptpfad `pfad` (Werte.TRUPPENTURM_PFADE; sonst das Grundbild).
+static func truppen_bild(pfad: String, hat: int) -> String:
+	if hat < 1 or not Werte.TRUPPENTURM_PFADE.has(pfad):
+		return "tuerme/truppen.png"
+	return "tuerme/truppen_%s%d.png" % [pfad[0], mini(hat, 3)]
+
+
 ## Bild, Ausschnitt, Fußpunkt im Bild und Färbung des Turms auf `z`.
 static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alpha: float) -> Dictionary:
 	var art: String = k.turm_art.get(z, k.turm_form(z))
@@ -364,14 +406,9 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 	var faehigkeit := str(k.turm_faehigkeit.get(z, ""))
 	var aktiv := alpha < 1.0 or k.turm_aktiv(z)
 	var b := {"farbe": Color(1, 1, 1, alpha) if aktiv else Color(0.45, 0.45, 0.52, alpha), "quelle": Rect2(0, 0, 64, 64)}
-	if art == "truppen":   # Truppenturm (Irrtürmer), Platzhalter aus Code
-		if ResourceLoader.exists(Werte.NEU + "tuerme/truppen.png"):   # PixelLab-Bild
-			b["bild"] = k.neu_bild("tuerme/truppen.png")
-			b["anker"] = Vector2(32, 61)
-			return b
-		b["bild"] = Platzhalter.truppenturm(stufe)
-		b["anker"] = Platzhalter.TT_ANKER
-		b["quelle"] = Rect2(Vector2.ZERO, Vector2(Platzhalter.TT_GROESSE))
+	if art == "truppen":   # Truppenturm: je Hauptpfad und Stufe ein Bild
+		b["bild"] = k.neu_bild(truppen_bild(faehigkeit, stufe - 1))
+		b["anker"] = Vector2(32, 61)
 		return b
 	if art == "pliplop":   # PliPlop 3cK als Turm, Platzhalter aus Code, Aufsatz je Pfad, 8 Richtungen
 		var ring := str(Werte.PLIPLOP_TURM.get(faehigkeit, {}).get("ring", ""))

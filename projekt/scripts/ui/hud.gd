@@ -218,7 +218,7 @@ class Kachel extends Button:
 	## Läuft gerade eine Animation (HUD zeichnet die Kachel dann in jedem Bild neu)?
 	func animiert() -> bool:
 		var t := _t()
-		return gewaehlt or (is_hovered() and not disabled) or t - frei_seit < 1.0 or t - leistbar_seit < 0.8 or t - gedrueckt_seit < 0.3 or button_pressed or is_pressed()
+		return gewaehlt or (Touch.drueber(self) and not disabled) or t - frei_seit < 1.0 or t - leistbar_seit < 0.8 or t - gedrueckt_seit < 0.3 or button_pressed or is_pressed()
 
 	var gedrueckt_seit := -10.0   # Vorgabe Paul: „mehr wie Knöpfe“ – Klick oder Zifferntaste – Kappe sackt ein und federt zurück
 
@@ -231,7 +231,7 @@ class Kachel extends Button:
 
 	## Wie tief die Kappe steht: −1 Maus darüber (gehoben), +1 gewählt (eingerastet), +2 beim Drücken, dann federt sie zurück.
 	func _tiefe(t: float) -> float:
-		var ruhe := 1.0 if gewaehlt else (-1.0 if is_hovered() and not disabled else 0.0)
+		var ruhe := 1.0 if gewaehlt else (-1.0 if Touch.drueber(self) and not disabled else 0.0)
 		if is_pressed() and not disabled:
 			return 2.0
 		var d := t - gedrueckt_seit
@@ -241,7 +241,7 @@ class Kachel extends Button:
 
 	func _draw() -> void:
 		var t := _t()
-		var drueber := is_hovered() and not disabled
+		var drueber := Touch.drueber(self) and not disabled
 		var hoch := roundf(_tiefe(t))
 		var boden := Vector2(size.x / 2.0, 18.0)       # Sockel in der Wanne – bleibt stehen
 		var m := Vector2(size.x / 2.0, 16.0 + hoch)    # Kappe – bewegt sich
@@ -341,13 +341,14 @@ class Kachel extends Button:
 		if _plakette.texture == null:
 			Stil.preisschild(self, mitte, preis, preis_farbe)
 			return
-		var w := Stil.breite(preis, Stil.KLEIN) + 18.0   # Platz für die Nieten links und rechts
+		var gr := Stil.lesbar(Stil.KLEIN)
+		var w := Stil.breite(preis, gr) + 18.0   # Platz für die Nieten links und rechts
 		var r := Rect2(Vector2(roundf(mitte.x - w / 2.0), roundf(mitte.y - 8.0)), Vector2(roundf(w), 16.0))   # Bild hat 3 px Rand oben/unten
 		draw_style_box(_plakette, r)
 		var led := preis.begins_with("×")
 		if led:   # LED: leichter Schein hinter der Ziffer
 			draw_rect(Rect2(r.get_center() - Vector2(w / 2.0 - 7.0, 3.0), Vector2(w - 14.0, 6.0)), Color(preis_farbe, 0.18))
-		Stil.schreibe_mittig(self, r.get_center() + Vector2(0, -0.5), preis, Stil.KLEIN, preis_farbe)
+		Stil.schreibe_mittig(self, r.get_center() + Vector2(0, -0.5), preis, gr, preis_farbe)
 
 
 ## Achteckiges Emblem (Start, Tempo, Knöpfe oben rechts).
@@ -370,7 +371,7 @@ class Emblem extends Button:
 		var rand := Stil.RAHMEN
 		if warnt:
 			rand = Stil.ROT
-		elif is_hovered() and not disabled:
+		elif Touch.drueber(self) and not disabled:
 			rand = Stil.LEUCHT
 		elif leuchtet and not disabled:
 			rand = Stil.LEUCHT.darkened(0.25)
@@ -473,14 +474,15 @@ func _ready() -> void:
 	# oben rechts: Übersicht, Formationen, Schadensliste – abgesetzt das Hauptmenü
 	# Holo-Glyphen ohne Platte wie im Startmenü
 	var x := BREITE - RAND - _knopf_g
+	var finger := _knopf_g != KNOPF_G   # am Handy weiter auseinander, sonst trifft der Daumen den Nachbarn
 	menue = _glyphenknopf(x, pause_an, "menue", "Menü [Esc]", "Pause, Neustart, Einstellungen")
-	x -= 8.0
+	x -= 18.0 if finger else 8.0
 	for eintrag: Array in [["balken", "Schadensliste [Tab]", "Wer wie viel Schaden macht", _schadensliste_klick],
 			["raster", "Formationen [H]", "Mauerformen zum Nachbauen", _formationen_klick],
 			["buch", "Übersicht [I]", "Gegner, Truppen, Bauten, Regeln", _lexikon_klick]]:
 		x -= _knopf_g
 		_oben_rechts.append(_glyphenknopf(x, eintrag[3], eintrag[0], eintrag[1], eintrag[2]))
-		x -= 4.0
+		x -= 12.0 if finger else 4.0
 	# nur im Phantom-Angriff: Taktikplaner ein/aus (16.11.)
 	x -= _knopf_g
 	_planer = _glyphenknopf(x, _planer_klick, "band", "Taktikplaner [L]", "Deine Welle planen")
@@ -531,7 +533,7 @@ func baue_kacheln() -> void:
 			k.bild = load(pfad)
 		k.size = Vector2(KACHEL_B, KACHEL_H)
 		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
-		k.pressed.connect(spiel.waehle.bind(k.typ))
+		k.pressed.connect(_nur_frei.bind(spiel.waehle.bind(k.typ)))
 		_konsole.add_child(k)
 		kacheln[k.typ] = k
 	# Sonde 7 – die Stellung ist ein MG-Nest (eigenes Symbol und Name)
@@ -569,7 +571,7 @@ func baue_kacheln() -> void:
 			k.bild = load(pfad)
 		k.size = Vector2(KACHEL_B, KACHEL_H)
 		k.scale = Vector2(_kachel_faktor, _kachel_faktor)
-		k.pressed.connect(spiel.waehle_turm.bind(eintrag[0]))
+		k.pressed.connect(_nur_frei.bind(spiel.waehle_turm.bind(eintrag[0])))
 		_konsole.add_child(k)
 		wunsch_kacheln.append(k)
 
@@ -605,12 +607,18 @@ func _flaeche(malen: Callable) -> Malflaeche:
 	return f
 
 
+## Klickschutz: kurz nach dem Schließen einer Tafel nehmen Embleme und Kacheln keinen Druck an.
+func _nur_frei(aktion: Callable) -> void:
+	if not TafelKlick.gesperrt():
+		aktion.call()
+
+
 func _emblem(groesse: Vector2, aktion: Callable, malen: Callable) -> Emblem:
 	var b := Emblem.new()
 	Stil.leerer_knopf(b)
 	b.size = groesse
 	b.malen = malen
-	b.pressed.connect(aktion)
+	b.pressed.connect(_nur_frei.bind(aktion))
 	wurzel.add_child(b)
 	return b
 
@@ -621,6 +629,9 @@ func _glyphenknopf(x: float, aktion: Callable, art: String, name_text: String, t
 	var b := _emblem(Vector2(_knopf_g, _knopf_g), aktion, _male_glyphe.bind(zeilen, Stil.KUPFER if art == "band" else Stil.HOLO))
 	b.nur_bild = true
 	b.position = Vector2(x, RAND)
+	if _knopf_g != KNOPF_G:   # Tippfläche bis an den oberen Rand
+		b.position.y = 0.0
+		b.size.y += RAND
 	b.set_meta("titel", name_text)
 	b.set_meta("tipp", tipp)
 	return b
@@ -649,7 +660,7 @@ func aktualisiere(_delta: float) -> void:
 		_runde_text += "  ·  " + tr("Bauzeit %d s") % ceili(float(s.bauzeit_rest))   # Bauzeit-Limit
 	# Namen der Herausforderung und der Welle („Elitewellen“, „Erste Rudel“) sind interne Begriffe – raus
 	_lies_auftraege()
-	_auftrag_unter = _auftrag_bei(_auftraege.get_local_mouse_position())
+	_auftrag_unter = _auftrag_bei(_auftraege.get_local_mouse_position()) if not Touch.finger or _touch_tipp == _auftraege else -1
 	_bei_aenderung(_auftraege, [_auftrag_zeilen, _fehler, _auftrag_unter])
 	_welle_zeile = ""
 	_welle_zusatz = ""
@@ -922,11 +933,11 @@ func _aktualisiere_tipps() -> void:
 			_tipp_oben_titel = tr(str(b.get_meta("titel", "")))
 			_tipp_oben_text = tr(str(b.get_meta("tipp", "")))
 			_tipp_oben_x = b.position.x + b.size.x / 2.0
-	if _welle.visible and not _akte_stand.is_empty() and _welle.get_global_rect().has_point(_welle.get_global_mouse_position()):
+	if _welle.visible and not _akte_stand.is_empty() and _ueber_flaeche(_welle):
 		_tipp_oben_titel = tr("Eliten und Bosse")   # abends: statt der zweiten Insel
 		_tipp_oben_text = _welle_tipp()
 		_tipp_oben_x = -1.0
-	if _status.visible and not _angreifer and _status.get_global_rect().has_point(_status.get_global_mouse_position()):
+	if _status.visible and not _angreifer and _ueber_flaeche(_status):
 		_tipp_oben_titel = tr("Zinsen am Rundenende")   # erklären, woher die Zahl kommt
 		_tipp_oben_text = spiel.zins_erklaerung()
 		_tipp_oben_x = _status.position.x + _status.size.x / 2.0
@@ -976,13 +987,17 @@ func _aktualisiere_tipps() -> void:
 
 ## Maus darüber – oder am Handy gerade lange gedrückt (18.11.).
 func _drueber(b: BaseButton) -> bool:
-	return b.is_hovered() or b == _touch_tipp
+	return (b.is_hovered() and not Touch.finger) or b == _touch_tipp
+
+
+func _ueber_flaeche(f: Control) -> bool:
+	return (not Touch.finger and f.get_global_rect().has_point(f.get_global_mouse_position())) or f == _touch_tipp
 
 
 ## Von touch.gd beim langen Drücken (Position im Bild). Liegt dort eine Kachel oder ein Emblem, zeigt sie
 ## 4 s ihren Tipp, und touch.gd macht keinen Rechtsklick daraus. true = Tipp gezeigt.
 func touch_tipp(bei: Vector2) -> bool:
-	var knoepfe: Array[Control] = [start, tempo, menue, _neu]
+	var knoepfe: Array[Control] = [start, tempo, menue, _neu, _status, _welle, _auftraege]
 	for k: Kachel in kacheln.values():
 		knoepfe.append(k)
 	for k: Kachel in wunsch_kacheln:
@@ -1329,6 +1344,7 @@ const FORM_SCHRITT := 59.0        # Kärtchen 56 breit, 3 Abstand, 5 Rand
 
 
 func _formen_klick(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseMotion:
 		var u := int(floorf(((event as InputEventMouseMotion).position.x - 5.0) / FORM_SCHRITT))
 		_form_unter = u if u >= 0 and u < formen_liste().size() else -1
@@ -1605,7 +1621,7 @@ func _male_auftraege(ci: Control) -> void:
 
 ## Letzte Zeile der Auftragsliste: Koffer bzw. Beförderung wartet zugeklappt.
 func _male_koffer_zeile(ci: Control) -> void:
-	var farbe := Color.WHITE if _koffer_knopf.is_hovered() else Stil.GOLD
+	var farbe := Color.WHITE if Touch.drueber(_koffer_knopf) else Stil.GOLD
 	var x := 13.0 if _auftrag_zeilen.is_empty() else 5.0   # oben links liegt die Schräge der Tafel
 	Stil.schreibe(ci, Vector2(x, ci.size.y / 2.0), _koffer_zeile, Stil.KLEIN, farbe)
 
@@ -1793,9 +1809,9 @@ func _gegner_bild(ci: Control, typ: String, r: Rect2) -> void:
 func _male_neu(ci: Control) -> void:
 	var r := Rect2(Vector2.ZERO, ci.size)
 	Stil.holo_pille(ci, r, Stil.LEUCHT)
-	if (ci as Emblem).is_hovered():
+	if Touch.drueber(ci as Emblem):
 		Stil.holo_feld(ci, r, true)
-	Stil.schreibe_mittig(ci, ci.size / 2.0, tr("NEU"), Stil.KLEIN, Color.WHITE if (ci as Emblem).is_hovered() else Stil.LEUCHT)
+	Stil.schreibe_mittig(ci, ci.size / 2.0, tr("NEU"), Stil.KLEIN, Color.WHITE if Touch.drueber(ci as Emblem) else Stil.LEUCHT)
 
 
 func _male_tipp_oben(ci: Control) -> void:
@@ -1826,7 +1842,7 @@ func klappe() -> void:
 
 func _male_klappe(ci: Control) -> void:
 	var m := Vector2(9.0, ci.size.y / 2.0)
-	var farbe := Stil.LEUCHT if (ci as Emblem).is_hovered() else Stil.TEXT
+	var farbe := Stil.LEUCHT if Touch.drueber(ci as Emblem) else Stil.TEXT
 	var pfeil := PackedVector2Array([m + Vector2(-3, 1.5), m + Vector2(3, 1.5), m + Vector2(0, -2)]) if eingeklappt \
 		else PackedVector2Array([m + Vector2(-3, -1.5), m + Vector2(3, -1.5), m + Vector2(0, 2)])
 	ci.draw_colored_polygon(pfeil, farbe)
@@ -2050,7 +2066,7 @@ func _male_start(ci: Control) -> void:
 		if bereit:
 			# bereit: pulsiert sanft, unter der Maus heller
 			var puls := 0.92 + 0.08 * sin(_jetzt() * 3.0)
-			if (ci as Emblem).is_hovered():
+			if Touch.drueber(ci as Emblem):
 				puls = 1.15
 			if _bauphase:   # abends: in der Bauphase atmet ein Leuchtring nach außen – „hier geht's los“
 				var k := fmod(_jetzt() / 1.8, 1.0)
@@ -2086,7 +2102,7 @@ func _male_tempo(ci: Control) -> void:
 ## Zurück-Pfeil (Bogen mit Spitze) für den Handy-Knopf [Z].
 func _male_zurueck(ci: Control) -> void:
 	var m := ci.size / 2.0
-	var farbe := Stil.LEUCHT if (ci as Emblem).is_hovered() else Stil.TEXT
+	var farbe := Stil.LEUCHT if Touch.drueber(ci as Emblem) else Stil.TEXT
 	ci.draw_arc(m + Vector2(1, 2), 7.0, -PI * 0.95, PI * 0.5, 12, farbe, 2.0)
 	var spitze := m + Vector2(-6, 0)
 	ci.draw_colored_polygon(PackedVector2Array([spitze + Vector2(-4, -2), spitze + Vector2(4, -2), spitze + Vector2(0, 4)]), farbe)
@@ -2095,15 +2111,15 @@ func _male_zurueck(ci: Control) -> void:
 func _male_glyphe(ci: Control, zeilen: Array, akzent: Color) -> void:
 	# weicher Schein, Glyphe, unter der Maus weiß mit Linie darunter; eingeschaltet bleibt beides an
 	var b := ci as Emblem
-	var drueber := b.is_hovered() and not b.disabled
+	var drueber := Touch.drueber(b) and not b.disabled
 	var an := b.leuchtet or drueber
-	var m := Vector2(ci.size.x / 2.0, minf(ci.size.y, KNOPF_G) / 2.0).floor()   # am Handy oben in der größeren Tippfläche
+	var m := (ci.size / 2.0).floor()
 	ci.draw_circle(m, 11.0, Color(0.04, 0.02, 0.1, 0.5))   # dunkler Grund: das Spielfeld dahinter ist hell
 	ci.draw_circle(m, 11.0, Color(akzent, 0.4 if an else 0.2))
 	var farbe := Color.WHITE if an else Color(Stil.HOLO_TEXT, 0.9)
 	Stil.glyphe(ci, zeilen, m, Color(farbe, 0.35) if b.disabled else farbe)
 	if an:
-		ci.draw_rect(Rect2(m.x - 7.0, m.y * 2.0 + 1.0, 14.0, 1.0), Color(Stil.HOLO_TEXT if drueber else akzent.lightened(0.4), 0.95))
+		ci.draw_rect(Rect2(m.x - 7.0, m.y + 11.0, 14.0, 1.0), Color(Stil.HOLO_TEXT if drueber else akzent.lightened(0.4), 0.95))
 
 
 # ------------------------------------------------------------------ Knöpfe oben rechts
@@ -2148,7 +2164,7 @@ class Tafelknopf extends Button:
 	var t := 0.0             # 0..1: wie weit die Zeile markiert ist
 
 	func _process(dt: float) -> void:
-		var ziel := 1.0 if is_hovered() and not disabled else 0.0
+		var ziel := 1.0 if Touch.drueber(self) and not disabled else 0.0
 		if not is_equal_approx(t, ziel):
 			t = UiBewegung.naeher(t, ziel, dt / maxf(Engine.time_scale, 0.01), UiBewegung.ZEILE)
 			queue_redraw()
@@ -2158,8 +2174,8 @@ class Tafelknopf extends Button:
 		var w := UiBewegung.weich(t)
 		var cy := size.y / 2.0
 		if art == "schritt":
-			Stil.holo_feld(self, r, is_hovered())
-			Stil.schreibe_mittig(self, r.get_center(), beschriftung, Stil.NORMAL, Color.WHITE if is_hovered() else Stil.HOLO_TEXT)
+			Stil.holo_feld(self, r, Touch.drueber(self))
+			Stil.schreibe_mittig(self, r.get_center(), beschriftung, Stil.NORMAL, Color.WHITE if Touch.drueber(self) else Stil.HOLO_TEXT)
 			return
 		if w > 0.01:
 			var c0 := Color(Stil.HOLO, 0.4 * w)
@@ -2172,10 +2188,11 @@ class Tafelknopf extends Button:
 			farbe = Stil.WARN
 		elif disabled:
 			farbe = Color(Stil.HOLO_TEXT, 0.35)
-		Stil.titel(self, Vector2(8.0 + 3.0 * w, cy - 2.0), tr(beschriftung), Stil.NORMAL if beschriftung == "Zurück" or warnt else Stil.GROSS, farbe)
+		var klein := Stil.lesbar(Stil.NORMAL)
+		Stil.titel(self, Vector2(8.0 + 3.0 * w, cy - 2.0), tr(beschriftung), klein if beschriftung == "Zurück" or warnt else Stil.GROSS, farbe)
 		if wert != "":
-			var rechts := size.x - (37.0 + Stil.breite(wert, Stil.NORMAL) / 2.0 if art == "regler" else 8.0 + Stil.breite(wert, Stil.NORMAL))
-			Stil.schreibe(self, Vector2(rechts, cy), wert, Stil.NORMAL, Stil.LEUCHT if is_hovered() else Color(Stil.HOLO_TEXT, 0.35 if disabled else 0.8))
+			var rechts := size.x - (PAUSE_SCHRITT_HANDY + 19.0 if Touch.ohne_maus() else 37.0) - Stil.breite(wert, klein) / 2.0 if art == "regler" else size.x - 8.0 - Stil.breite(wert, klein)
+			Stil.schreibe(self, Vector2(rechts, cy), wert, klein, Stil.LEUCHT if Touch.drueber(self) else Color(Stil.HOLO_TEXT, 0.35 if disabled else 0.8))
 
 
 var _pause: Control
@@ -2190,6 +2207,9 @@ var _code_feld: LineEdit   # unsichtbares Eingabefeld für Entwicklercodes (Eins
 const PAUSE_BREITE := 190.0        # Zeilen des Pausenmenüs
 const PAUSE_RAND := 14.0
 const PAUSE_ZEILE := 20.0
+const PAUSE_ZEILE_HANDY := 36.0    # am Handy Zeilen und −/+ so groß wie eine Fingerkuppe
+const PAUSE_BREITE_HANDY := 230.0
+const PAUSE_SCHRITT_HANDY := 34.0
 const PAUSE_SPERRE_MS := 700
 const SICHER_FRIST_MS := 4000
 var _pause_seit_ms := 0
@@ -2234,21 +2254,25 @@ func _pause_zeige(eintraege: Array) -> void:
 	_pause_knoepfe.clear()
 	var y := 37.0
 	# lange Listen (Ego/Schulter mit allen Schaltern) rücken enger, damit die Tafel in 360 Bildpunkte Höhe passt
-	var takt := minf(PAUSE_ZEILE + 3.0, floorf((HOEHE - 46.0) / maxf(1.0, eintraege.size())))
-	var zh := minf(PAUSE_ZEILE, takt - 1.0)
+	var handy := Touch.ohne_maus()
+	var breit := PAUSE_BREITE_HANDY if handy else PAUSE_BREITE
+	var zeile := PAUSE_ZEILE_HANDY if handy else PAUSE_ZEILE
+	var takt := minf(zeile + (1.0 if handy else 3.0), floorf((HOEHE - 46.0) / maxf(1.0, eintraege.size())))
+	var zh := minf(zeile, takt - 1.0)
+	var schritt := Vector2(PAUSE_SCHRITT_HANDY, zh - 2.0) if handy else Vector2(18, 18)
 	for e: Array in eintraege:
 		var teile := str(e[0]).split(": ", true, 1)
 		if e.size() >= 3:
 			# Regler (16.11.): [Text, lauter, leiser] – Name links, rechts − Wert +
-			_pause_knopf(teile[0], teile[1], "regler", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, zh), null)
-			_pause_knopf("−", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 73.0, y + 1.0), Vector2(18, 18), e[2])
-			_pause_knopf("+", "", "schritt", Vector2(PAUSE_RAND + PAUSE_BREITE - 18.0, y + 1.0), Vector2(18, 18), e[1])
+			_pause_knopf(teile[0], teile[1], "regler", Vector2(PAUSE_RAND, y), Vector2(breit, zh), null)
+			_pause_knopf("−", "", "schritt", Vector2(PAUSE_RAND + breit - 37.0 - 2.0 * schritt.x, y + 1.0), schritt, e[2])
+			_pause_knopf("+", "", "schritt", Vector2(PAUSE_RAND + breit - schritt.x, y + 1.0), schritt, e[1])
 		else:
-			var k := _pause_knopf(teile[0], teile[1] if teile.size() > 1 else "", "zeile", Vector2(PAUSE_RAND, y), Vector2(PAUSE_BREITE, zh), e[1])
+			var k := _pause_knopf(teile[0], teile[1] if teile.size() > 1 else "", "zeile", Vector2(PAUSE_RAND, y), Vector2(breit, zh), e[1])
 			k.warnt = str(e[0]).begins_with("Sicher?")
 			k.t = float(vorher.get(k.position, 0.0))
 		y += takt
-	_pause_tafel.size = Vector2(PAUSE_BREITE + 2.0 * PAUSE_RAND, y + 9.0)
+	_pause_tafel.size = Vector2(breit + 2.0 * PAUSE_RAND, y + 9.0)
 	_pause_tafel.position = ((Vector2(BREITE, HOEHE) - _pause_tafel.size) / 2.0).round()
 	_pause_tafel.queue_redraw()
 
@@ -2305,6 +2329,7 @@ func pause_aus(per_klick := false) -> void:
 	_code_feld.release_focus()
 	if _pause.visible:
 		Ton.spiele(self, "ui-fenster-zu")
+		TafelKlick.zu()
 	_pause.visible = false
 	get_tree().paused = false
 	if not per_klick and _braucht_fangklick():
@@ -2380,10 +2405,12 @@ func wiedereinstieg_zeigen() -> void:
 
 
 func _wiedereinstieg_klick(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if not (event is InputEventMouseButton and (event as InputEventMouseButton).pressed):
 		return
 	_wieder.accept_event()
 	_wieder.visible = false
+	TafelKlick.zu()
 	get_tree().paused = _wieder_war_pausiert
 	# Jetzt ist eine Nutzergeste da: Vollbild und Mausfang dürfen angefordert werden (12.12.: erst die Maus, dann das
 	# Vollbild – sonst lehnte der Browser den Mausfang während des Wechsels ins Vollbild teils ab)
@@ -2471,7 +2498,7 @@ func _einstellungsseite() -> void:
 			Werte.setze_vollbild(not Werte.vollbild)
 			Werte.speichere_einstellungen()
 			_einstellungsseite()],
-		["Ansicht: %s [V]" % (tr("Draufsicht") if spiel.hd != null and spiel.hd.ist_draufsicht() else tr("schräg")), (func():
+		[("Ansicht: %s" if Touch.ohne_maus() else "Ansicht: %s [V]") % (tr("Draufsicht") if spiel.hd != null and spiel.hd.ist_draufsicht() else tr("schräg")), (func():
 			spiel.hd.draufsicht_umschalten()
 			_einstellungsseite()) if spiel.hd != null else null],
 		["Musik: %s" % _prozent(Werte.musik), func(): _lautstaerke("musik", 10), func(): _lautstaerke("musik", -10)],

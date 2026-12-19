@@ -186,7 +186,7 @@ func _rest(k: Kommandant, p: String) -> String:
 ## Tipp unter der Maus (hud.gd zeigt ihn in der Tafel über der Bauleiste): [Titel, Text], leer = keiner.
 func tipp() -> Array:
 	var k := _held()
-	if k == null or not visible or _unter == "" or not get_global_rect().has_point(get_global_mouse_position()):
+	if k == null or not visible or Touch.finger or _unter == "" or not get_global_rect().has_point(get_global_mouse_position()):
 		return []
 	if _unter == "p":
 		return [tr(str(k.daten["name"])) + "  [C]", tr("Leben %d/%d · Erfahrung %d/%d") % [ceili(k.leben), roundi(k.max_leben), int(k.stufen.exp), int(k.stufen.bedarf())] + "\n"

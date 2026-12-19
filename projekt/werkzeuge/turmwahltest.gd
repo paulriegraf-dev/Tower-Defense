@@ -158,7 +158,9 @@ func _pruefe_alles() -> void:
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
 	ev.position = Vector2(5.0 + i * 59.0 + 20.0, 30.0)
-	hud._formen_klick(ev)
+	for druck: bool in [true, false]:   # Tafeln handeln beim Loslassen
+		ev.pressed = druck
+		hud._formen_klick(ev)
 	pruefe(spiel.turm_wunsch == "frost" and hud.formvorlage == "frost", "Klick auf die Frost-Karte: gewählt, Vorlage an der Maus")
 	pruefe(spiel.baue(t, Karte.TURM) and str(k.turm_art.get(t, "")) == "frost" and hud.formvorlage == "", "Bauen nach dem Klick: Frostturm, Vorlage weg")
 

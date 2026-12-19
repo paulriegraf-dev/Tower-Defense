@@ -86,6 +86,7 @@ func schliessen() -> void:
 	if _zu >= 0.0:
 		return
 	_zu = 0.0
+	TafelKlick.zu()
 	_text.visible = false
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ego.hilfe = null
@@ -197,6 +198,7 @@ func _zeilen_hoehe() -> float:
 # ------------------------------------------------------------------ Eingabe
 
 func _klick(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var p := (event as InputEventMouseButton).position

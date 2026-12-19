@@ -308,6 +308,7 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if event is InputEventMouseMotion:
 		_maus = event.position
 	elif event is InputEventMouseButton and event.pressed:
@@ -337,6 +338,8 @@ func _reiter_recht(i: int) -> Rect2:
 ## (ohne Maus) und ohne neue Grafik bleibt die Skizze – eine zweite HD-2D-Ansicht wäre dort zu schwer.
 func _sichtbar_geaendert() -> void:
 	Ton.spiele(self, "ui-fenster-auf" if visible else "ui-fenster-zu")
+	if not visible:
+		TafelKlick.zu()
 	if visible and _mit_vorschau() and _vorschau == null:
 		_vorschau = FormationVorschau.new()
 		_vorschau_groesse()   # vor dem Einhängen: die HD-Ansicht richtet ihre Kamera nach dieser Größe ein
@@ -374,6 +377,12 @@ func _vorschau_groesse() -> void:
 # ------------------------------------------------------------------ Zeichnen
 
 func _draw() -> void:
+	Stil.mindest = Stil.lesbar(0)   # größere Schrift am Handy
+	_male_tafeln()
+	Stil.mindest = 0
+
+
+func _male_tafeln() -> void:
 	draw_rect(Rect2(Vector2(-8, -8), size + Vector2(16, 16)), Color(0.02, 0.02, 0.05, 0.72))
 	draw_colored_polygon(Stil.holo_umriss(RAHMEN_R, 12.0), Color(0.04, 0.02, 0.1, 0.8))
 	Stil.holo_tafel(self, RAHMEN_R, 1.0, _zeit, false)
@@ -381,7 +390,7 @@ func _draw() -> void:
 	Stil.holo = true
 	Stil.schreibe(self, Vector2(34, 21), tr("Formationen").to_upper(), Stil.GROSS, Color.WHITE)
 	Stil.holo = false
-	var tipp := (tr("Auf deine Karte gelegt: deine Checkpoints und deine Basis") + " · " if _aktiv else "") + tr("Ideen, keine Vorschrift · [H] schließt")
+	var tipp := (tr("Auf deine Karte gelegt: deine Checkpoints und deine Basis") + " · " if _aktiv else "") + (tr("Ideen, keine Vorschrift · × schließt") if Touch.ohne_maus() else tr("Ideen, keine Vorschrift · [H] schließt"))
 	Stil.schreibe(self, Vector2(SCHLIESSEN.position.x - 8.0 - Stil.breite(tipp, Stil.KLEIN), 21), tipp, Stil.KLEIN, Color(Stil.HOLO_TEXT, 0.55))
 	var zu_an := SCHLIESSEN.has_point(_maus)
 	Stil.holo_feld(self, SCHLIESSEN, zu_an)
@@ -438,11 +447,12 @@ func _zeichne_tafel(plan_name: String) -> void:
 	Stil.schreibe(self, schild.position + Vector2(8, 9), titel, Stil.GROSS, Color.WHITE)
 	Stil.holo = false
 	# Stark / Anfällig als Holo-Felder nebeneinander
-	var y := v.end.y + 7.0
+	var handy := Touch.ohne_maus()   # größere Schrift: die zwei Felder höher, dafür ohne Luft dazwischen
+	var y := v.end.y + (3.0 if handy else 7.0)
 	var hb := floorf((v.size.x - 6.0) / 2.0)
 	for j in 2:
 		var teil: Array = [[tr("Stark"), texte[1], GUT], [tr("Anfällig"), texte[2], SCHLECHT]][j]
-		var feld := Rect2(Vector2(v.position.x + j * (hb + 6.0), y), Vector2(hb, 40))
+		var feld := Rect2(Vector2(v.position.x + j * (hb + 6.0), y), Vector2(hb, 48.0 if handy else 40.0))
 		Stil.holo_feld(self, feld, false)
 		draw_rect(Rect2(feld.position.x + 1.0, feld.position.y + 5.0, 2.0, feld.size.y - 10.0), teil[2])
 		Stil.schreibe(self, feld.position + Vector2(8, 7), str(teil[0]), Stil.KLEIN, teil[2])
@@ -451,7 +461,7 @@ func _zeichne_tafel(plan_name: String) -> void:
 	var z := _zaehle(plan_name)
 	var felder := [[tr("Gegnerweg"), tr("%d Felder") % z["weg"] if z["weg"] > 0 else tr("zu", "weg")], [tr("Wallfelder"), z["wall"]], [tr("Stellungen"), z["stellung"]], [tr("Türme"), z["turm"]]]
 	var fw := floorf((v.size.x - 3.0 * 6.0) / 4.0)
-	y += 46.0
+	y += 51.0 if handy else 46.0
 	for i in felder.size():
 		var feld := Rect2(Vector2(v.position.x + i * (fw + 6.0), y), Vector2(fw, 24))
 		Stil.holo_feld(self, feld, false)

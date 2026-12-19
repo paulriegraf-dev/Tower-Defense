@@ -146,6 +146,7 @@ static func erster_satz(text: String) -> String:
 
 
 func _eingabe(event: InputEvent) -> void:
+	event = TafelKlick.beim_loslassen(event)
 	if _modus != "wahl":
 		return
 	if event is InputEventMouseMotion:

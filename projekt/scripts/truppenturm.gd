@@ -3,14 +3,18 @@ extends Node2D
 ## Truppenturm im Normalmodus (Irrtürmer; auch Sandbox und Phantom-Verteidigung).
 ## Kindknoten von main.gd (`spiel.truppenturm`), main ruft je Kampftakt `tick`, am Rundenende `runde_ende`.
 ## Im Brakk-Mode und in Befehl 24 bleibt alles beim alten Werkschutz (turmfeuer.gd `_truppenturm`).
-##   - Besatzung: „gunner“ Technogunner (Stufe 1: 1, Stufe 2: 2, Kaserne: 5) und „pilot“ 1 Pilot (kämpft nicht).
-##   - Der Turm schießt selbst: je Gunner im Turm ein Lauf, je Lauf ein Schuss im Takt eines Technogunners der
-##     Turmstufe (Abklingzeit / Treffer je Angriff), mit dessen Schaden. Leer = schweigt. Ausfall wie bisher.
-##   - Ausbau „Werkstatt-Pilot“ (Karte.turm_werkstatt): Der Pilot läuft über zusammenhängende Erdwälle (nie über ein
-##     Feld des Gegnerwegs) zu Türmen bis TRUPPENTURM_WERKSTATT.weite: lahm → nach reparatur_sek wieder an, sonst heilt er
-##     Drohnenschaden. Auf der Mauer ist er eine Einheit wie in einer Stellung (Gegner können ihn treffen).
-##   - Stufe 4 „Wandelturm“: wird ein Checkpoint bis wandel_felder bedroht, geht der Turm als Koloss (eine Einheit mit
-##     dem Turmleben) dorthin, kämpft mit seinen Läufen und kehrt zurück; fällt er, steht er nächste Runde wieder.
+##   - Drei Pfade (Werte.TRUPPENTURM_PFADE): einer als Hauptpfad bis Stufe 3, ein zweiter als Nebenpfad bis Stufe 2.
+##     Hauptstufe = Karte.turm_stufe − 1, Pfad = Karte.turm_faehigkeit, Nebenpfad = Karte.pp_neben; die Werte beider
+##     Pfade kommen zusammen aus Karte.turm_wert.
+##   - Läufe: je Technogunner im Turm ein Lauf, je Lauf ein Schuss im Takt eines Technogunners (Abklingzeit / Treffer je
+##     Angriff) mit dessen Schaden. Leer = schweigt. Ausfall zu bedrohten Checkpoints; Gefallene kommen nach.
+##   - Werkstatt: Piloten gehen über zusammenhängende Erdwälle (nie über ein Feld des Gegnerwegs), bis ihr Strahl den
+##     Turm erreicht: lahm → nach reparatur_sek wieder an, sonst heilen sie Schaden. Ab Stufe 2 heilt der Strahl nebenbei
+##     die am schwersten verletzte Truppe in Strahlweite, auf Stufe 3 treiben sie ohne Schaden je einen Turm an. Auf der
+##     Mauer sind sie Einheiten wie in einer Stellung (Gegner können sie treffen).
+##   - Koloss: ab Stufe 2 stampft der Turm (Schaden und Bremse im Umkreis). Stufe 3: wird ein Checkpoint bis wandel_felder
+##     bedroht, steht er auf, springt vom Wall, geht als eine Einheit mit dem Turmleben dorthin und kehrt zurück; fällt
+##     er, steht er nächste Runde wieder.
 ## Figuren, die dieser Knoten steuert (Pilot auf der Mauer, Koloss), sind Einheiten mit `halt = true` (wie bei den
 ## Nemesis-Fähigkeiten): einheit.gd tut dann nichts mit ihnen, Gegner greifen sie aber an wie jede andere Einheit.
 
@@ -20,6 +24,7 @@ const F_DUNKEL := Color("1b1a28")
 const F_STEIN := Color("464841")
 const F_HELL := Color("eed7d1")
 const F_WERK := Color("e8945a")
+const F_LEIT := Color("70d0da")
 const F_LEBEN := Color("257c4e")
 
 var spiel: Node
@@ -27,6 +32,7 @@ var karte: Karte
 var effekte: Effekte
 var tuerme: Dictionary = {}    # Turm-Zelle -> Zustand (siehe _neu)
 var zaehler: Dictionary = {}   # Ereignisse für Tests und Bericht (salve, laeufe, reparatur, heilung, koloss_los, …)
+var _leit: Dictionary = {}     # Turm-Zelle -> Takt-Faktor, solange ein Pilot des Leitwerks ihn antreibt
 var _zeit := 0.0
 
 
@@ -48,9 +54,14 @@ func _zaehle(was: String, n: int = 1) -> void:
 
 func _neu() -> Dictionary:
 	return {"drin": 0, "einheiten": [], "timer": 0.0, "ruhe": 0.0, "schuss": 0.0,
-		"pilot": "drin", "pilot_e": null, "pilot_timer": 0.0, "pilot_weg": [], "pilot_i": 0, "rep": Karte.KEINE, "rep_zeit": 0.0, "pilot_suche": 0.0,
+		"piloten": [], "stampf": 0.0, "stampf_an": -1.0,
 		"koloss": null, "k": "", "k_weg": [], "k_i": 0, "k_ziel": Karte.KEINE, "k_ruhe": 0.0,
 		"anim": "", "anim_t": 0.0, "anim_von": Vector2.ZERO, "anim_nach": Vector2.ZERO}   # Verwandlung raus/rein
+
+
+## Zustand eines Werkstatt-Piloten. stand: "drin", "weg" (auf der Mauer) oder "tot" (kommt nach).
+func _neuer_pilot() -> Dictionary:
+	return {"stand": "drin", "e": null, "timer": 0.0, "weg": [], "i": 0, "ziel": Karte.KEINE, "zeit": 0.0, "suche": 0.0, "strahl": 0.0, "ton": 0.0, "an": false}
 
 
 ## Plätze für Technogunner (= Läufe) im Turm auf `z`.
@@ -58,12 +69,23 @@ func gunner_max(z: Vector2i) -> int:
 	return int(karte.turm_wert(z, "gunner", 1))
 
 
-func wahl4(z: Vector2i) -> String:
-	return str(karte.turm_stufe4.get(z, "")) if int(karte.turm_stufe.get(z, 1)) >= 4 else ""
+## Stufe des Turms im Pfad `pfad` (0 = nicht gewählt; Hauptpfad 1..3, Nebenpfad 1..2).
+func stufe_im(z: Vector2i, pfad: String) -> int:
+	return int(karte.tt_stufen(z).get(pfad, 0))
 
 
-func ist_werkstatt(z: Vector2i) -> bool:
-	return karte.turm_werkstatt.has(z)
+func haupt(z: Vector2i) -> String:
+	var f := str(karte.turm_faehigkeit.get(z, ""))
+	return f if Werte.TRUPPENTURM_PFADE.has(f) else ""
+
+
+func neben(z: Vector2i) -> String:
+	return str((karte.pp_neben.get(z, {}) as Dictionary).get("pfad", ""))
+
+
+## Takt-Faktor aus dem Leitwerk: ein Pilot treibt den Turm auf `t` gerade an.
+func takt(t: Vector2i) -> float:
+	return float(_leit.get(t, 1.0))
 
 
 ## Ist der Turm auf `z` gerade als Koloss unterwegs (oder gefallen)?
@@ -77,6 +99,7 @@ func tick(delta: float) -> void:
 	if not an():
 		return
 	_zeit += delta
+	_leit.clear()
 	for z: Vector2i in tuerme.keys():
 		if karte.ausbau.get(z, Karte.FREI) != Karte.TURM or str(karte.turm_art.get(z, "")) != "truppen":
 			_aufloesen(z)
@@ -112,30 +135,35 @@ func _turm(z: Vector2i, delta: float) -> void:
 			w["timer"] = 0.0
 			drin += 1
 			effekte.flaeche(_ort(z, w), Werte.ZELLE * 0.5, Color(Werte.TURMARTEN["truppen"]["farbe"]))
-	if str(w["pilot"]) == "weg" and not _lebt(w["pilot_e"]):
-		w["pilot"] = "tot"
-		w["pilot_e"] = null
-		w["rep"] = Karte.KEINE
-		_zaehle("pilot_gefallen")
-	if str(w["pilot"]) == "tot":
-		w["pilot_timer"] = float(w["pilot_timer"]) + delta * nachschub
-		if float(w["pilot_timer"]) >= Werte.PRODUKTION_SEK:
-			w["pilot_timer"] = 0.0
-			w["pilot"] = "drin"
+	var piloten: Array = w["piloten"]
+	while piloten.size() < int(karte.turm_wert(z, "piloten", 0)):
+		piloten.append(_neuer_pilot())
+	for p: Dictionary in piloten:
+		if str(p["stand"]) == "weg" and not _lebt(p["e"]):
+			p["stand"] = "tot"
+			p["e"] = null
+			p["ziel"] = Karte.KEINE
+			_zaehle("pilot_gefallen")
+		if str(p["stand"]) == "tot":
+			p["timer"] = float(p["timer"]) + delta * nachschub
+			if float(p["timer"]) >= Werte.PRODUKTION_SEK:
+				p["timer"] = 0.0
+				p["stand"] = "drin"
 	w["drin"] = drin
 	if weg:
 		_koloss(z, w, delta)
 		karte.werkschutz_zahl[z] = int(w["drin"])
 		return
-	if wahl4(z) == "wandel" and Werte.WANDELTURM_AN:
+	if stufe_im(z, "koloss") >= 3 and Werte.WANDELTURM_AN:
 		var cp_w := _bedrohter_cp(z, float(Werte.stufe4_eintrag("truppen", "wandel")["wandel_felder"]))
 		if cp_w != Karte.KEINE and _koloss_los(z, w, cp_w):
 			karte.werkschutz_zahl[z] = int(w["drin"])
 			return
 	else:
 		_ausfall(z, w, delta)
-	if ist_werkstatt(z):
-		_pilot(z, w, delta)
+	for p: Dictionary in piloten:
+		_pilot(z, w, p, delta)
+	_stampfe(z, w, delta, karte.mitte(z))
 	karte.werkschutz_zahl[z] = int(w["drin"])
 	_salve(z, w, delta, karte.mitte(z) + Vector2(0, -14), z)
 
@@ -246,7 +274,8 @@ func _salve(z: Vector2i, w: Dictionary, delta: float, von: Vector2, von_wall: Ve
 		(spiel.turmbilder[z] as TurmBild).feuert((ziele[0] as Gegner).position)
 	elif von_wall == Karte.KEINE and tuerme.has(z) and _lebt(tuerme[z]["koloss"]) and _koloss_blatt():
 		var kk: Einheit = tuerme[z]["koloss"]
-		kk._sprite.angriff(0.3)   # Rückstoßbilder des Wandelturms
+		if float(w["stampf_an"]) < 0.0:
+			kk._sprite.angriff(0.3)   # Mündungsblitz und Rückstoß, nicht mitten im Stampfen
 		kk._sprite.flip_h = (ziele[0] as Gegner).position.x < kk.position.x
 	Ton.am_ort(spiel, "turm_geschuetz", von, "tc-heavy")   # neuer Geschützklang
 	var farbe := Color(Werte.TURMARTEN["truppen"]["farbe"])
@@ -282,53 +311,119 @@ func _ziele(von: Vector2, weite: float, von_wall: Vector2i) -> Array:
 	return liste
 
 
-# ---------------------------------------------------------------- Werkstatt-Pilot
+# ---------------------------------------------------------------- Ausbau
 
-## Kauf des Ausbaus „Werkstatt-Pilot“ (Turmmenü). Einmal je Turm, ab Stufe 1, nur zwischen den Wellen.
-## Werkstatt-Stufe des Turms (0 = keine, 1..3).
-func werkstatt_stufe(z: Vector2i) -> int:
-	if not karte.turm_werkstatt.has(z):
-		return 0
-	var v: Variant = karte.turm_werkstatt[z]
-	return clampi(int(v) if not (v is bool) else 1, 1, 3)
-
-
-func _ww(z: Vector2i, schluessel: String) -> float:
-	return float(Werte.werkstatt_wert(maxi(1, werkstatt_stufe(z)), schluessel, 0.0))
-
-
-## Nächste Werkstatt-Stufe kaufen (8.12.: bis 3, jede erst ab der gleichen Turmstufe).
-func kaufe_werkstatt(z: Vector2i) -> bool:
+## Nächste Stufe kaufen. `wahl`: beim ersten Kauf der Hauptpfad, danach "" oder der Hauptpfad selbst; „neben:<pfad>“ =
+## Nebenpfad (erst mit Hauptpfad, höchstens TRUPPENTURM_NEBEN_MAX). Unbekannte Wahl (Bot, alte Aufzeichnung) = Hauptpfad.
+func werte_auf(z: Vector2i, wahl: String = "") -> bool:
 	if not an() or str(karte.turm_art.get(z, "")) != "truppen" or not spiel.ausbau_moeglich():
 		return false
-	var neu := werkstatt_stufe(z) + 1
-	if neu > 3:
+	if wahl.begins_with("neben:"):
+		return _neben_auf(z, wahl.substr(6))
+	var pfad := haupt(z)
+	if pfad == "":
+		wahl = str(Werte.TRUPPENTURM_UMDEUTUNG.get(wahl, wahl))
+		pfad = wahl if Werte.TRUPPENTURM_PFADE.has(wahl) else "sturm"
+	var hat := int(karte.turm_stufe.get(z, 1)) - 1
+	if hat >= mini(3, Werte.turm_max_stufe() - 1):
 		return false
-	if int(karte.turm_stufe.get(z, 1)) < neu:
-		spiel.melde(tr("Werkstatt %d erst ab Turm-Stufe %d.") % [neu, neu])
+	var grenze: String = spiel.turm_stufe4.grenze_hindernis(z) if hat == 2 else ""
+	if grenze != "":
+		spiel.melde(grenze, 4.0)
 		return false
-	var preis := Werte.kosten_werkstatt(neu)
+	var preis: int = Werte.kosten_turm_stufen()[hat]
 	if int(spiel.budget) < preis:
 		spiel.melde(tr("Nicht genug Budget."))
 		return false
-	spiel._merke_bezahlt(z, "werkstatt", preis)
+	spiel._merke_bezahlt(z, "stufen", preis)
 	spiel.budget -= preis
-	karte.turm_werkstatt[z] = neu
-	spiel._notiere({"a": "werkstatt", "x": z.x, "y": z.y, "stufe": neu})
-	spiel.melde(tr("Truppenturm – %s: %s") % [tr(str(Werte.werkstatt_wert(neu, "name"))), tr(str(Werte.werkstatt_wert(neu, "text")))], 5.0)
-	effekte.funken(karte.mitte(z), 3.0)
-	karte.queue_redraw()
+	karte.turm_stufe[z] = hat + 2
+	karte.turm_faehigkeit[z] = pfad
+	var eintrag := {"a": "upgrade", "x": z.x, "y": z.y, "stufe": hat + 2, "faehigkeit": pfad}
+	var e: Dictionary = Werte.TRUPPENTURM_PFADE[pfad]
+	if hat == 2:
+		karte.turm_stufe4[z] = str(e["s4"])
+		eintrag["stufe4"] = str(e["s4"])
+		spiel.turm_stufe4.freischalten(z)
+	_gekauft(z, e, hat + 1, eintrag)
 	return true
 
 
-func _pilot(z: Vector2i, w: Dictionary, delta: float) -> void:
-	match str(w["pilot"]):
+func _neben_auf(z: Vector2i, pfad: String) -> bool:
+	if haupt(z) == "" or pfad == haupt(z) or not Werte.TRUPPENTURM_PFADE.has(pfad):
+		return false
+	var hat := stufe_im(z, pfad)
+	if (neben(z) != "" and neben(z) != pfad) or hat >= Werte.TRUPPENTURM_NEBEN_MAX:
+		spiel.melde(tr("Nur ein Nebenpfad, höchstens bis Stufe %d.") % Werte.TRUPPENTURM_NEBEN_MAX)
+		return false
+	var preis: int = Werte.kosten_truppenturm_neben()[hat]
+	if int(spiel.budget) < preis:
+		spiel.melde(tr("Nicht genug Budget."))
+		return false
+	spiel._merke_bezahlt(z, "neben", preis)
+	spiel.budget -= preis
+	karte.pp_neben[z] = {"pfad": pfad, "stufe": hat + 1}
+	_gekauft(z, Werte.TRUPPENTURM_PFADE[pfad], hat + 1, {"a": "upgrade", "x": z.x, "y": z.y,
+		"stufe": int(karte.turm_stufe.get(z, 1)), "neben": pfad, "neben_stufe": hat + 1, "faehigkeit_neben": "neben:" + pfad})
+	return true
+
+
+func _gekauft(z: Vector2i, e: Dictionary, stufe: int, eintrag: Dictionary) -> void:
+	var st: Dictionary = e["stufen"][stufe - 1]
+	Auftraege.zaehle(spiel.auftrag, "upgrade")
+	spiel._notiere(eintrag)
+	spiel.melde(tr("Truppenturm – %s: %s") % [tr(str(st["name"])), tr(str(st["text"]))], 5.0)
+	effekte.funken(karte.mitte(z), 3.0)
+	if tuerme.has(z):   # neue Plätze sind sofort besetzt, gekauft wird zwischen den Wellen
+		tuerme[z]["drin"] = maxi(0, gunner_max(z) - (tuerme[z]["einheiten"] as Array).size())
+	karte.werkschutz_max[z] = gunner_max(z)
+	karte.werkschutz_zahl[z] = gunner_max(z)
+	karte.queue_redraw()
+	spiel._pruefe_baumeister()
+
+
+## Ältere Aufzeichnungen kaufen die Werkstatt einzeln: ohne Hauptpfad wird sie der Hauptpfad, sonst der Nebenpfad.
+func kaufe_werkstatt(z: Vector2i) -> bool:
+	return werte_auf(z, "werkstatt" if haupt(z) in ["", "werkstatt"] else "neben:werkstatt")
+
+
+## Truppentürme aus Ständen und Phantomen von vor den drei Pfaden auf die Pfade umstellen: die Verwandlung der Stufe 4
+## bestimmt den Hauptpfad, sonst die Fähigkeit der Stufe 3, sonst Sturmtrupp; die Werkstatt wird Nebenpfad.
+func deute_um() -> void:
+	if not an():
+		return
+	for z: Vector2i in karte.ausbau:
+		if karte.ausbau[z] != Karte.TURM or str(karte.turm_art.get(z, "")) != "truppen":
+			continue
+		var ws := int(karte.turm_werkstatt.get(z, 0))
+		karte.turm_werkstatt.erase(z)
+		var stufe := int(karte.turm_stufe.get(z, 1))
+		if haupt(z) == "":
+			if stufe >= 2:
+				var alt := str(karte.turm_stufe4.get(z, karte.turm_faehigkeit.get(z, "")))
+				karte.turm_faehigkeit[z] = str(Werte.TRUPPENTURM_UMDEUTUNG.get(alt, "sturm"))
+			elif ws > 0:
+				karte.turm_stufe[z] = 2
+				karte.turm_faehigkeit[z] = "werkstatt"
+				ws = 0
+			else:
+				continue
+		if int(karte.turm_stufe.get(z, 1)) >= 4:
+			karte.turm_stufe4[z] = str(Werte.TRUPPENTURM_PFADE[haupt(z)]["s4"])
+		if ws > 0 and haupt(z) != "werkstatt" and not karte.pp_neben.has(z):
+			karte.pp_neben[z] = {"pfad": "werkstatt", "stufe": mini(ws, Werte.TRUPPENTURM_NEBEN_MAX)}
+
+
+# ---------------------------------------------------------------- Werkstatt-Piloten
+
+func _pilot(z: Vector2i, w: Dictionary, p: Dictionary, delta: float) -> void:
+	match str(p["stand"]):
 		"drin":
-			w["pilot_suche"] = float(w["pilot_suche"]) - delta
-			if float(w["pilot_suche"]) > 0.0:
+			p["suche"] = float(p["suche"]) - delta
+			if float(p["suche"]) > 0.0:
 				return
-			w["pilot_suche"] = 1.0
-			var fund := _reparaturziel(z)
+			p["suche"] = 1.0
+			var fund := _reparaturziel(z, w, p, z)
 			if fund.is_empty():
 				return
 			var e := Einheit.new()
@@ -343,154 +438,196 @@ func _pilot(z: Vector2i, w: Dictionary, delta: float) -> void:
 			e._punkte.clear()
 			e.set_meta("werkstatt_pilot", z)
 			spiel.einheiten.append(e)
-			w["pilot_e"] = e
-			w["pilot"] = "weg"
-			w["rep"] = fund["ziel"]
-			w["rep_zeit"] = 0.0
-			w["pilot_weg"] = fund["weg"]
-			w["pilot_i"] = 1
+			p["e"] = e
+			p["stand"] = "weg"
+			_auf_den_weg(p, fund)
 			_zaehle("pilot_los")
 		"weg":
-			var e: Einheit = w["pilot_e"]
-			var ziel: Vector2i = w["rep"]
-			var pweg: Array = w["pilot_weg"]
-			var i := int(w["pilot_i"])
-			# Weg kaputt (Erdwall weg)? Neu über die Wälle suchen – zum Ziel oder heim.
-			if i < pweg.size() and karte.inhalt(pweg[i]) != Karte.WALL:
-				var hier := karte.zelle_bei(e.position)
-				var neu := _wall_weg(hier, ziel if ziel != Karte.KEINE else z)
-				if neu.is_empty():
-					neu = _wall_weg(hier, z)
-					ziel = Karte.KEINE
-					w["rep"] = Karte.KEINE
-				if neu.is_empty():
-					_pilot_heim(z, w, true)   # abgeschnitten: zurück in den Turm (der Platz ist weg)
-					return
-				pweg = neu
-				w["pilot_weg"] = neu
-				i = 1
-			if i < pweg.size():
-				var punkt := karte.mitte(pweg[i]) + Vector2(0, -12)
-				var schritt := float(e.daten["tempo"]) * Werte.ZELLE * delta
-				e._sprite.bewegt(true)
-				if e.position.distance_to(punkt) <= schritt:
-					e.position = punkt
-					w["pilot_i"] = i + 1
-				else:
-					e.position += (punkt - e.position).normalized() * schritt
-				return
-			e._sprite.bewegt(false)
-			if ziel == Karte.KEINE:
-				_pilot_heim(z, w, false)   # daheim angekommen
-				return
-			if _arbeite(ziel, w, delta):
-				return
-			# fertig: nächstes Ziel von hier aus, sonst heim
-			var fund := _reparaturziel(z, karte.zelle_bei(e.position))
-			if not fund.is_empty():
-				w["rep"] = fund["ziel"]
-				w["rep_zeit"] = 0.0
-				w["pilot_weg"] = fund["weg"]
-				w["pilot_i"] = 1
-				return
-			w["rep"] = Karte.KEINE
-			var heim := _wall_weg(karte.zelle_bei(e.position), z)
-			if heim.is_empty():
-				_pilot_heim(z, w, true)
-				return
-			w["pilot_weg"] = heim
-			w["pilot_i"] = 1
+			p["an"] = false
+			_gehe_oder_arbeite(z, w, p, delta)
+			if str(p["stand"]) == "weg":
+				_heile_truppe(z, p, delta)
 
 
-## Am Zielturm: lahm → nach reparatur_sek wieder an; sonst Drohnenschaden heilen. true = noch zu tun.
-func _arbeite(t: Vector2i, w: Dictionary, delta: float) -> bool:
+func _gehe_oder_arbeite(z: Vector2i, w: Dictionary, p: Dictionary, delta: float) -> void:
+	var e: Einheit = p["e"]
+	var pweg: Array = p["weg"]
+	var i := int(p["i"])
+	if i < pweg.size() and karte.inhalt(pweg[i]) != Karte.WALL:   # Erdwall weg: neu suchen, zum Ziel oder heim
+		_naechstes(z, w, p)
+		return
+	if i < pweg.size():
+		var punkt := karte.mitte(pweg[i]) + Vector2(0, -12)
+		var schritt := float(e.daten["tempo"]) * Werte.ZELLE * delta
+		e._sprite.bewegt(true)
+		if absf(punkt.x - e.position.x) > 1.0:
+			e._sprite.flip_h = punkt.x < e.position.x
+		if e.position.distance_to(punkt) <= schritt:
+			e.position = punkt
+			p["i"] = i + 1
+		else:
+			e.position += (punkt - e.position).normalized() * schritt
+		return
+	e._sprite.bewegt(false)
+	if p["ziel"] == Karte.KEINE:
+		_pilot_heim(p, karte.zelle_bei(e.position + Vector2(0, 12)) != z)   # daheim angekommen oder abgeschnitten
+	elif not _arbeite(z, w, p, delta):
+		_naechstes(z, w, p)
+
+
+## Von hier aus das nächste Ziel, sonst heim (leerer Weg = abgeschnitten, er ist gleich wieder im Turm).
+func _naechstes(z: Vector2i, w: Dictionary, p: Dictionary) -> void:
+	var hier := karte.zelle_bei((p["e"] as Einheit).position + Vector2(0, 12))
+	var fund := _reparaturziel(z, w, p, hier)
+	if fund.is_empty():
+		fund = {"ziel": Karte.KEINE, "weg": _wall_weg(hier, z)}
+	_auf_den_weg(p, fund)
+
+
+func _auf_den_weg(p: Dictionary, fund: Dictionary) -> void:
+	p["ziel"] = fund["ziel"]
+	p["zeit"] = 0.0
+	p["weg"] = fund["weg"]
+	p["i"] = 1
+
+
+## Am Zielturm: lahm → nach reparatur_sek wieder an; sonst Schaden heilen; heil → als Leitwerk antreiben.
+## true = hier gibt es weiter zu tun.
+func _arbeite(z: Vector2i, w: Dictionary, p: Dictionary, delta: float) -> bool:
+	var t: Vector2i = p["ziel"]
 	if karte.ausbau.get(t, Karte.FREI) != Karte.TURM:
 		return false
-	if karte.turm_lahm(t):
-		w["rep_zeit"] = float(w["rep_zeit"]) + delta
-		if float(w["rep_zeit"]) >= _ww(_heim(w), "reparatur_sek"):
-			karte.turm_schaden.erase(t)
-			_ueberhole(_heim(w), t)
-			effekte.funken(karte.mitte(t), 3.0)
-			karte.queue_redraw()
-			_zaehle("reparatur")
-			return false
-		return true
 	var schaden := float(karte.turm_schaden.get(t, 0.0))
 	if schaden <= 0.0:
-		return false
-	schaden -= _ww(_heim(w), "heilung") * delta
-	_zaehle("heilung")
-	if schaden <= 0.0:
+		if float(karte.turm_wert(z, "leit_takt", 0.0)) <= 1.0 or spiel.gegner.is_empty() or not karte.turm_aktiv(t):
+			return false
+		_leit[t] = float(karte.turm_wert(z, "leit_takt", 1.0))
+		_strahle(p, karte.mitte(t) + Vector2(0, -24), delta, false)
+		_zaehle("leit")
+		p["zeit"] = float(p["zeit"]) + delta
+		if float(p["zeit"]) < 1.0:
+			return true
+		p["zeit"] = 0.0   # jede Sekunde nachsehen, ob irgendwo etwas kaputt ist
+		return _reparaturziel(z, w, p, karte.zelle_bei((p["e"] as Einheit).position + Vector2(0, 12))).get("ziel") == t
+	_strahle(p, karte.mitte(t) + Vector2(0, -24), delta, true)
+	if karte.turm_lahm(t):
+		p["zeit"] = float(p["zeit"]) + delta
+		if float(p["zeit"]) < float(karte.turm_wert(z, "reparatur_sek", 5.0)):
+			return true
 		karte.turm_schaden.erase(t)
-		_ueberhole(_heim(w), t)
-		return false
-	karte.turm_schaden[t] = schaden
-	return true
+		karte.queue_redraw()
+		_zaehle("reparatur")
+	else:
+		schaden -= float(karte.turm_wert(z, "heilung", 10.0)) * delta
+		_zaehle("heilung")
+		if schaden > 0.0:
+			karte.turm_schaden[t] = schaden
+			return true
+		karte.turm_schaden.erase(t)
+	effekte.funken(karte.mitte(t), 3.0)
+	_ueberhole(z, t)
+	return false
 
 
-## Truppenturm, zu dem der Zustand `w` gehört.
-func _heim(w: Dictionary) -> Vector2i:
-	for z: Vector2i in tuerme:
-		if tuerme[z] == w:
-			return z
-	return Karte.KEINE
-
-
-## Werkstatt 3 „Überholung“ – der reparierte bzw. geheilte Turm feuert eine Weile schneller.
-func _ueberhole(z: Vector2i, t: Vector2i) -> void:
-	if werkstatt_stufe(z) < 3:
+## Ab Reparaturstrahl: der Pilot draußen heilt nebenbei die am schwersten verletzte Truppe in Strahlweite.
+func _heile_truppe(z: Vector2i, p: Dictionary, delta: float) -> void:
+	var heilung := float(karte.turm_wert(z, "truppen_heilung", 0.0))
+	if heilung <= 0.0:
 		return
-	spiel.turm_ueberladen[t] = [Time.get_ticks_msec() + int(_ww(z, "ueberholt_sek") * 1000.0), _ww(z, "ueberholt_takt")]
+	var von: Vector2 = (p["e"] as Einheit).position
+	var weite := float(karte.turm_wert(z, "strahl", 1.5)) * Werte.ZELLE
+	var beste: Einheit = null
+	var anteil := 0.999
+	for e: Variant in spiel.einheiten:
+		if not _lebt(e) or (e as Einheit).position.distance_to(von) > weite:
+			continue
+		var hat: float = (e as Einheit).leben / maxf(1.0, (e as Einheit).max_leben)
+		if hat < anteil:
+			anteil = hat
+			beste = e
+	if beste == null:
+		return
+	beste.leben = minf(beste.max_leben, beste.leben + heilung * delta)
+	_zaehle("truppe_geheilt")
+	if not bool(p["an"]) and beste != p["e"]:
+		_strahle(p, beste.position + Vector2(0, -10), delta, true)
+
+
+## Strahl vom Werkzeug des Piloten zum Ziel: kurze Striche in Folge, orange = Arbeit, cyan = Antrieb; leiser Klang dazu.
+func _strahle(p: Dictionary, nach: Vector2, delta: float, arbeit: bool) -> void:
+	var e: Einheit = p["e"]
+	p["an"] = arbeit
+	e._sprite.flip_h = nach.x < e.position.x
+	p["strahl"] = float(p["strahl"]) - delta
+	p["ton"] = float(p["ton"]) - delta
+	if float(p["strahl"]) <= 0.0:
+		p["strahl"] = 0.12
+		effekte.strahl(e.position + Vector2(-5.0 if e._sprite.flip_h else 5.0, -6.0), nach, F_WERK if arbeit else F_LEIT, 2.0)
+	if arbeit and float(p["ton"]) <= 0.0:
+		p["ton"] = 1.6
+		Ton.am_ort(spiel, "werkstatt_strahl", e.position)
+
+
+## Leitwerk: der reparierte bzw. geheilte Turm feuert eine Weile schneller.
+func _ueberhole(z: Vector2i, t: Vector2i) -> void:
+	var sek := float(karte.turm_wert(z, "ueberholt_sek", 0.0))
+	if sek <= 0.0:
+		return
+	spiel.turm_ueberladen[t] = [Time.get_ticks_msec() + int(sek * 1000.0), float(karte.turm_wert(z, "ueberholt_takt", 1.0))]
 	effekte.welle(karte.mitte(t), Werte.ZELLE * 0.6, F_WERK, "funk", 0.4)
 	_zaehle("ueberholt")
 
 
-func _pilot_heim(z: Vector2i, w: Dictionary, abgeschnitten: bool) -> void:
-	var e: Variant = w["pilot_e"]
-	if is_instance_valid(e):
-		spiel.einheiten.erase(e)
-		(e as Node).queue_free()
-	w["pilot_e"] = null
-	w["pilot"] = "drin"
-	w["rep"] = Karte.KEINE
-	w["pilot_suche"] = 1.0
+func _pilot_heim(p: Dictionary, abgeschnitten: bool) -> void:
+	if is_instance_valid(p["e"]):
+		spiel.einheiten.erase(p["e"])
+		(p["e"] as Node).queue_free()
+	p["e"] = null
+	p["stand"] = "drin"
+	p["ziel"] = Karte.KEINE
+	p["suche"] = 1.0
 	if abgeschnitten:
 		_zaehle("pilot_abgeschnitten")
 
 
-## Turm bis „weite“ Felder um den Truppenturm `z`, der Hilfe braucht und über Wälle erreichbar ist:
-## lahmgelegte zuerst, dann der mit dem meisten Drohnenschaden. {"ziel", "weg"} oder {}.
-func _reparaturziel(z: Vector2i, von: Vector2i = Karte.KEINE) -> Dictionary:
-	var start := z if von == Karte.KEINE else von
-	var weite := _ww(z, "weite")
+## Turm bis „weite“ Felder um den Truppenturm `z`, um den sich noch kein anderer Pilot kümmert und den der Strahl vom
+## Wall aus erreicht: lahme zuerst, dann der mit dem meisten Schaden, im Leitwerk zuletzt der nächste heile Turm
+## (Gefechtsturm und Lanze vor den anderen). {"ziel", "weg"} oder {}.
+func _reparaturziel(z: Vector2i, w: Dictionary, p: Dictionary, von: Vector2i) -> Dictionary:
+	var weite := float(karte.turm_wert(z, "weite", 4.0))
+	var strahl := float(karte.turm_wert(z, "strahl", 1.5))
+	var leit: bool = float(karte.turm_wert(z, "leit_takt", 0.0)) > 1.0 and not spiel.gegner.is_empty()
+	var vergeben := {}
+	for a: Dictionary in w["piloten"]:
+		if not is_same(a, p) and str(a["stand"]) == "weg":
+			vergeben[a["ziel"]] = true
 	var kandidaten: Array = []
-	for t: Vector2i in karte.turm_schaden:
-		if t == z or karte.ausbau.get(t, Karte.FREI) != Karte.TURM or Vector2(t - z).length() > weite:
+	for t: Vector2i in karte.ausbau:
+		if karte.ausbau[t] != Karte.TURM or t == z or vergeben.has(t) or Vector2(t - z).length() > weite:
 			continue
-		if float(karte.turm_schaden[t]) <= 0.0:
-			continue
-		kandidaten.append(t)
-	kandidaten.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		if karte.turm_lahm(a) != karte.turm_lahm(b):
-			return karte.turm_lahm(a)
-		return float(karte.turm_schaden[a]) > float(karte.turm_schaden[b]))
-	for t: Vector2i in kandidaten:
-		var weg := _wall_weg(start, t)
+		var schaden := float(karte.turm_schaden.get(t, 0.0))
+		if karte.turm_lahm(t):
+			kandidaten.append([t, 1.0e6 + schaden])
+		elif schaden > 0.0:
+			kandidaten.append([t, 1.0e3 + schaden])
+		elif leit and karte.turm_aktiv(t):
+			kandidaten.append([t, (100.0 if str(karte.turm_art.get(t, "")) in ["geschuetz", "lanze"] else 50.0) - Vector2(t - z).length()])
+	kandidaten.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	for k: Array in kandidaten:
+		var weg := _wall_weg(von, k[0], strahl)
 		if not weg.is_empty():
-			return {"ziel": t, "weg": weg}
+			return {"ziel": k[0], "weg": weg}
 	return {}
 
 
-## Weg über zusammenhängende Erdwälle (4er-Nachbarn) von `von` nach `nach`, nie über ein Feld des Gegnerwegs
-## (karte.pfad). Breitensuche wie die Myr-Drohnen (karte.wall_weg_zur_stellung). Leer = nicht erreichbar.
-func _wall_weg(von: Vector2i, nach: Vector2i) -> Array:
-	if karte.inhalt(von) != Karte.WALL or karte.inhalt(nach) != Karte.WALL:
-		return []
+## Weg über zusammenhängende Erdwälle (4er-Nachbarn) von `von` bis zu einem Feld, von dem `nach` höchstens `strahl` Felder
+## entfernt ist (0 = bis auf das Feld selbst), nie über ein Feld des Gegnerwegs (karte.pfad). Breitensuche wie bei den
+## Myr-Drohnen (karte.wall_weg_zur_stellung). Leer = nicht erreichbar.
+func _wall_weg(von: Vector2i, nach: Vector2i, strahl: float = 0.0) -> Array:
 	var gegnerweg := {}
 	for c: Vector2i in karte.pfad:
 		gegnerweg[c] = true
-	if gegnerweg.has(von) or gegnerweg.has(nach):
+	if karte.inhalt(von) != Karte.WALL or gegnerweg.has(von):
 		return []
 	var vorgaenger: Dictionary = {von: von}
 	var offen: Array[Vector2i] = [von]
@@ -498,7 +635,7 @@ func _wall_weg(von: Vector2i, nach: Vector2i) -> Array:
 	while i < offen.size() and i < 400:
 		var c := offen[i]
 		i += 1
-		if c == nach:
+		if Vector2(nach - c).length() <= strahl:
 			var weg: Array = [c]
 			while weg[0] != von:
 				weg.push_front(vorgaenger[weg[0]])
@@ -511,17 +648,81 @@ func _wall_weg(von: Vector2i, nach: Vector2i) -> Array:
 	return []
 
 
-# ---------------------------------------------------------------- Wandelturm (Stufe 4 B)
+# ---------------------------------------------------------------- Stampfen
+
+const STAMPF_HUB_SEK := 0.35   # so lange hebt er den Fuß, dann schlägt er auf
+
+## Alle stampf_alle Sekunden, sobald ein Gegner im Umkreis ist: Schaden und kurz halbes Tempo für alle dort.
+func _stampfe(z: Vector2i, w: Dictionary, delta: float, ort: Vector2) -> void:
+	var alle := float(karte.turm_wert(z, "stampf_alle", 0.0))
+	if alle <= 0.0:
+		return
+	var weite := float(karte.turm_wert(z, "stampf_weite", 1.8)) * Werte.ZELLE
+	if float(w["stampf_an"]) >= 0.0:   # Fuß ist oben
+		w["stampf_an"] = float(w["stampf_an"]) + delta
+		if float(w["stampf_an"]) >= STAMPF_HUB_SEK:
+			w["stampf_an"] = -1.0
+			w["stampf"] = alle
+			_stampf_schlag(z, ort, weite)
+		return
+	w["stampf"] = maxf(0.0, float(w["stampf"]) - delta)
+	if float(w["stampf"]) > 0.0 or _im_umkreis(ort, weite).is_empty():
+		return
+	w["stampf_an"] = 0.0
+	if _lebt(w["koloss"]):
+		(w["koloss"] as Einheit)._sprite.einmal_name("stampf", STAMPF_HUB_SEK * 2.0)
+	elif spiel.turmbilder.has(z):
+		(spiel.turmbilder[z] as TurmBild).stampfe(STAMPF_HUB_SEK)
+
+
+func _im_umkreis(ort: Vector2, weite: float) -> Array:
+	return spiel.gegner.filter(func(g: Variant) -> bool:
+		return is_instance_valid(g) and (g as Gegner).leben > 0.0 and ort.distance_to((g as Gegner).position) <= weite and not spiel._geschuetzt(g))
+
+
+func _stampf_schlag(z: Vector2i, ort: Vector2, weite: float) -> void:
+	spiel.schadensquelle = "turm:truppen"
+	spiel.schuetze = null
+	spiel.schadensobjekt = z
+	spiel.schuss_herkunft = ort
+	var sek := float(karte.turm_wert(z, "stampf_sek", 1.0))
+	var tempo := float(karte.turm_wert(z, "stampf_tempo", 0.5))
+	for g: Gegner in _im_umkreis(ort, weite):
+		g.frost_tempo = minf(g.frost_tempo, tempo) if g.gefroren > 0.0 else tempo
+		g.gefroren = maxf(g.gefroren, sek)
+		g.nimm_schaden(float(karte.turm_wert(z, "stampf_schaden", 40.0)))
+	_aufschlag(ort, weite, 2.5)
+	_zaehle("stampf")
+
+
+## Druckring, Staub nach beiden Seiten, kurzes Beben und der Aufschlagklang.
+func _aufschlag(ort: Vector2, weite: float, beben: float) -> void:
+	effekte.welle(ort + Vector2(0, 16), weite, Color(Werte.TURMARTEN["truppen"]["farbe"]), "druckring", 0.45)
+	_staub(ort)
+	effekte.wackeln = maxf(effekte.wackeln, beben)
+	Ton.am_ort(spiel, "koloss_stampf", ort)
+
+
+# ---------------------------------------------------------------- Koloss (dritte Stufe)
+
+## Wohin er vom Wall springt: lieber nach vorn oder zur Seite als hinter den Wall.
+func _absprung(z: Vector2i) -> Vector2i:
+	for n: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		if karte.ist_frei(z + n):
+			return z + n
+	return Karte.KEINE
+
 
 func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
-	var raus := karte.freier_nachbar(z)
+	var raus := _absprung(z)
 	if raus == Karte.KEINE:
 		return false
 	var weg := karte.einheiten_weg(raus, cp)
 	if weg.is_empty() and raus != cp:
 		return false
-	if str(w["pilot"]) == "weg":
-		_pilot_heim(z, w, false)   # der Pilot steigt mit ein
+	for p: Dictionary in w["piloten"]:
+		if str(p["stand"]) == "weg":
+			_pilot_heim(p, false)   # die Piloten steigen mit ein
 	var e := Einheit.new()
 	e.wach_turm = z   # nimmt keine Stellung (einheit.gd _suche_posten)
 	spiel.figuren.add_child(e)
@@ -531,15 +732,15 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	e._schutz_rest = 0.0
 	e.zustand = Einheit.Zustand.BODEN
 	e.daten["name"] = "Wandelturm"   # sprache: fest (Kennung in den Einheitendaten wie „Werkschutz“, wird nicht angezeigt)
-	e.max_leben = karte.turm_leben(z) * float(karte.turm_wert(z, "leben_mal", 1.0))
+	e.max_leben = karte.turm_leben(z)   # mit Schwerer Rüstung
 	e.leben = e.max_leben
 	e.position = karte.mitte(z) + Vector2(0, -10)   # steht erst oben auf dem Wall, springt dann hinunter
 	e._punkte.clear()
 	if _koloss_blatt():
-		# Pixel-Blatt (PixelLab aus dem Turmbild: der Turm auf zwei Beinen) – Stehen, Laufen, Feuern; klein wie
-		# vorher. Als Sprite2D sieht man ihn auch in HD-2D.
+		# Pixel-Blatt (derselbe Turm auf zwei Beinen) – als Sprite2D sieht man ihn auch in HD-2D
 		e._sprite.einrichten(KOLOSS_DATEN)
 		e._sprite.visible = true
+		w["k_fuss"] = e._sprite.offset.y
 	else:
 		e._sprite.visible = false   # gezeichnet wird der Koloss hier (_draw)
 	e.set_meta("koloss", z)
@@ -550,20 +751,21 @@ func _koloss_los(z: Vector2i, w: Dictionary, cp: Vector2i) -> bool:
 	w["k_i"] = 0
 	w["k_ziel"] = cp
 	w["k_ruhe"] = 0.0
-	# Vorgabe Paul: „glatter“ – Verwandlung statt Verschwinden – der Turm zieht sich zusammen, der Wandelturm wächst aus ihm
-	# heraus und springt im Bogen vom Wall auf das freie Feld (VERWANDLUNG_SEK); erst dann ist der Turm weg
+	# erst auf dem Wall aufstehen, dann im Bogen auf das freie Feld springen
 	w["anim"] = "raus"
 	w["anim_t"] = 0.0
 	w["anim_von"] = karte.mitte(z) + Vector2(0, -10)
 	w["anim_nach"] = karte.mitte(raus)
-	effekte.flaeche(karte.mitte(z), Werte.ZELLE, Color(Werte.TURMARTEN["truppen"]["farbe"]))
-	Ton.am_ort(spiel, "ringwechsel", karte.mitte(z))
+	_staub(karte.mitte(z))
+	Ton.am_ort(spiel, "koloss_wandel", karte.mitte(z), "ringwechsel")
 	_zaehle("koloss_los")
 	return true
 
 
-const VERWANDLUNG_SEK := 0.6
-const KOLOSS_DATEN := {"blatt": "res://assets/neu/tuerme/koloss.png", "zelle": 64, "bilder": [2, 4, 2], "angriff_dauer": 0.3, "massstab": 0.8}
+const VERWANDLUNG_SEK := 1.3
+const SPRUNG_AB := 0.6          # Anteil der Verwandlung, den er auf dem Wall aufsteht; danach springt er
+const KOLOSS_DATEN := {"blatt": "res://assets/neu/tuerme/koloss.png", "zelle": 96, "fuss": 4.0, "bilder": [4, 8, 4, 8, 8, 6],
+	"reihen": {"stampf": 3, "auf": 4, "tod": 5}, "angriff_dauer": 0.3, "massstab": 1.1}
 
 
 func _koloss_blatt() -> bool:
@@ -585,17 +787,22 @@ func _koloss(z: Vector2i, w: Dictionary, delta: float) -> void:
 			(spiel.turmbilder[z] as Node2D).scale = Vector2.ONE
 			(spiel.turmbilder[z] as Node2D).modulate = Color.WHITE
 			(spiel.turmbilder[z] as Node2D).visible = false
-		effekte.flaeche(karte.mitte(z), Werte.ZELLE, F_STEIN)
+		_wrack(w)
 		_zaehle("koloss_gefallen")
 		return
 	var k: Einheit = e
+	w["k_ort"] = k.position
+	w["k_links"] = k._sprite.flip_h
+	_stampfe(z, w, delta, k.position)
+	if float(w["stampf_an"]) >= 0.0:
+		return   # beim Stampfen bleibt er stehen
 	var weite := float(Werte.stufe4_eintrag("truppen", "wandel")["wandel_felder"])
 	if str(w["k"]) == "geht":
 		var cp := _bedrohter_cp(z, weite)
 		if cp == Karte.KEINE:
 			w["k_ruhe"] = float(w["k_ruhe"]) + delta
 			if float(w["k_ruhe"]) >= float(karte.turm_wert(z, "ausfall_ruhe", 3.0)):
-				var heim := karte.freier_nachbar(z)
+				var heim := _absprung(z)
 				w["k"] = "heim"
 				w["k_weg"] = karte.einheiten_weg(karte.zelle_bei(k.position), heim) if heim != Karte.KEINE else []
 				w["k_i"] = 0
@@ -631,36 +838,71 @@ func _koloss(z: Vector2i, w: Dictionary, delta: float) -> void:
 	_salve(z, w, delta, k.position + Vector2(0, -20), Karte.KEINE)
 
 
-## Verwandlung abspielen – „raus“: Turmbild schrumpft und blitzt, der Wandelturm wächst und springt im Bogen
-## vom Wall; „rein“: er springt zurück auf den Wall und der Turm entfaltet sich wieder.
+## Verwandlung abspielen. „raus“: auf dem Wall aus der Hocke aufstehen (das Turmbild weicht dem Koloss), dann im Bogen
+## hinunterspringen und aufstampfen. „rein“: dasselbe rückwärts, ohne Schaden.
 func _verwandlung(z: Vector2i, w: Dictionary, delta: float) -> void:
 	var k: Einheit = w["koloss"]
+	var raus := str(w["anim"]) == "raus"
+	var vorher := clampf(float(w["anim_t"]) / VERWANDLUNG_SEK, 0.0, 1.0)
 	w["anim_t"] = float(w["anim_t"]) + delta
 	var a := clampf(float(w["anim_t"]) / VERWANDLUNG_SEK, 0.0, 1.0)
-	var weich := a * a * (3.0 - 2.0 * a)
-	var von: Vector2 = w["anim_von"]
-	var nach: Vector2 = w["anim_nach"]
-	k.position = von.lerp(nach, weich) + Vector2(0, -sin(a * PI) * Werte.ZELLE * 0.5)
-	if _koloss_blatt():   # wächst aus dem Turm bzw. schrumpft zurück hinein
-		var gr := lerpf(0.35, 1.0, a) if str(w["anim"]) == "raus" else lerpf(1.0, 0.35, a)
-		k._sprite._massstab = float(KOLOSS_DATEN["massstab"]) * gr
-		k._sprite.scale = Vector2.ONE * k._sprite._massstab
-	var bild: Node2D = spiel.turmbilder.get(z) if spiel.turmbilder.has(z) else null
-	var raus := str(w["anim"]) == "raus"
-	if bild != null:
-		var s := (1.0 - weich) if raus else weich
-		bild.visible = s > 0.05
-		bild.scale = Vector2(lerpf(0.6, 1.0, s), s)
-		bild.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.4, 1.2), sin(a * PI) * 0.7)
+	var b := a if raus else 1.0 - a   # 0 = hockt auf dem Wall, 1 = steht unten
+	var sprung := clampf((b - SPRUNG_AB) / (1.0 - SPRUNG_AB), 0.0, 1.0)
+	var oben: Vector2 = w["anim_von"] if raus else w["anim_nach"]
+	var unten: Vector2 = w["anim_nach"] if raus else w["anim_von"]
+	k.position = oben.lerp(unten, sprung)
+	k.set_meta("hd_wallhoehe", 1.0 - sprung)
+	if _koloss_blatt():
+		k._sprite.set_process(false)   # Bilder von hier aus, vorwärts wie rückwärts
+		k._sprite._reihe = int(KOLOSS_DATEN["reihen"]["auf"])
+		k._sprite._zeige(mini(7, int(b / SPRUNG_AB * 8.0)))
+		var ms := lerpf(TurmBild.massstab("truppen"), float(KOLOSS_DATEN["massstab"]), sprung)
+		k._sprite.scale = Vector2(ms * (1.0 - 0.08 * sin(sprung * PI)), ms * (1.0 + 0.1 * sin(sprung * PI)))   # im Sprung gestreckt
+		k._sprite.offset.y = float(w["k_fuss"]) - sin(sprung * PI) * Werte.ZELLE * 0.6 / ms   # der Bogen nur im Bild, die Füße bleiben über Wall und Feld
+	if spiel.turmbilder.has(z):
+		(spiel.turmbilder[z] as Node2D).visible = not raus and a >= 1.0
+	if raus and vorher < SPRUNG_AB and a >= SPRUNG_AB:
+		_staub(oben)   # Absprung
 	if a < 1.0:
 		return
 	w["anim"] = ""
-	if bild != null:
-		bild.scale = Vector2.ONE
-		bild.modulate = Color.WHITE
-		bild.visible = not raus
-	if not raus:
+	k.remove_meta("hd_wallhoehe")
+	if _koloss_blatt():
+		k._sprite.set_process(true)
+		k._sprite.steh_auf()
+		k._sprite.offset.y = float(w["k_fuss"])
+		k._sprite.scale = Vector2.ONE * float(KOLOSS_DATEN["massstab"])
+	if raus:
+		_stampf_schlag(z, k.position, float(karte.turm_wert(z, "stampf_weite", 2.0)) * Werte.ZELLE)   # Landung
+		w["stampf"] = float(karte.turm_wert(z, "stampf_alle", 4.0))
+	else:
 		_koloss_entfernen(z, w)
+
+
+## Staub links und rechts neben den Füßen (die stehen unter `ort`), damit die Figur frei bleibt.
+func _staub(ort: Vector2) -> void:
+	for x: float in [-26.0, 26.0]:
+		effekte.fx("staub", ort + Vector2(x, 24.0), 0.45, x < 0.0)
+
+
+## Gefallen: der Koloss bricht zusammen, das Wrack bleibt kurz liegen und verblasst.
+func _wrack(w: Dictionary) -> void:
+	var ort: Vector2 = w.get("k_ort", Vector2.INF)
+	if ort == Vector2.INF or not _koloss_blatt():
+		return
+	var traeger := Node2D.new()
+	traeger.position = ort
+	spiel.figuren.add_child(traeger)
+	var f := Figur.new()
+	traeger.add_child(f)
+	f.einrichten(KOLOSS_DATEN)
+	f.flip_h = bool(w.get("k_links", false))
+	f.stirb(0.9)
+	_aufschlag(ort, Werte.ZELLE, 3.0)
+	var tw := traeger.create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(f, "scale:y", 0.0, 0.4)
+	tw.tween_callback(traeger.queue_free)
 
 
 func _koloss_zurueck(z: Vector2i, w: Dictionary) -> void:
@@ -670,10 +912,7 @@ func _koloss_zurueck(z: Vector2i, w: Dictionary) -> void:
 	w["anim_t"] = 0.0
 	w["anim_von"] = k0.position
 	w["anim_nach"] = karte.mitte(z) + Vector2(0, -10)
-	if spiel.turmbilder.has(z):
-		var b: Node2D = spiel.turmbilder[z]
-		b.visible = true
-		b.scale = Vector2(0.6, 0.05)
+	Ton.am_ort(spiel, "koloss_wandel", k0.position, "ringwechsel")
 
 
 func _koloss_entfernen(z: Vector2i, w: Dictionary) -> void:
@@ -687,7 +926,7 @@ func _koloss_entfernen(z: Vector2i, w: Dictionary) -> void:
 	w["k"] = ""
 	if spiel.turmbilder.has(z):
 		(spiel.turmbilder[z] as Node2D).visible = true
-	effekte.flaeche(karte.mitte(z), Werte.ZELLE, Color(Werte.TURMARTEN["truppen"]["farbe"]))
+	_staub(karte.mitte(z))
 	_zaehle("koloss_heim")
 
 
@@ -695,7 +934,7 @@ func _koloss_entfernen(z: Vector2i, w: Dictionary) -> void:
 
 func _aufloesen(z: Vector2i) -> void:
 	var w: Dictionary = tuerme[z]
-	for e: Variant in (w["einheiten"] as Array) + [w["pilot_e"], w["koloss"]]:
+	for e: Variant in (w["einheiten"] as Array) + [w["koloss"]] + (w["piloten"] as Array).map(func(p: Dictionary) -> Variant: return p["e"]):
 		if is_instance_valid(e):
 			spiel.einheiten.erase(e)
 			(e as Node).queue_free()
@@ -714,6 +953,7 @@ func runde_ende() -> void:
 	for z: Vector2i in tuerme.keys():
 		_aufloesen(z)
 	tuerme.clear()
+	_leit.clear()
 	for z: Vector2i in karte.ausbau:
 		if karte.ausbau[z] == Karte.TURM and str(karte.turm_art.get(z, "")) == "truppen" and an():
 			karte.werkschutz_max[z] = gunner_max(z)
@@ -732,9 +972,9 @@ func _draw() -> void:
 				var a := clampf(float(w["anim_t"]) / VERWANDLUNG_SEK, 0.0, 1.0)
 				gr = lerpf(0.35, 1.0, a) if str(w["anim"]) == "raus" else lerpf(1.0, 0.35, a)
 			_zeichne_koloss(w["koloss"], int(w["drin"]), gr)
-		var t: Vector2i = w["rep"]
-		if str(w["pilot"]) == "weg" and t != Karte.KEINE:
-			_zeichne_schluessel(karte.mitte(t) + Vector2(0, -34))
+		for p: Dictionary in w["piloten"]:
+			if str(p["stand"]) == "weg" and bool(p["an"]) and p["ziel"] != Karte.KEINE:
+				_zeichne_schluessel(karte.mitte(p["ziel"]) + Vector2(0, -34))
 
 
 func _zeichne_koloss(k: Einheit, laeufe: int, groesse: float = 1.0) -> void:

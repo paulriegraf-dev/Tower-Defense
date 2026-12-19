@@ -16,7 +16,9 @@ func ablauf(tour: Tour) -> void:
 		e.button_index = MOUSE_BUTTON_LEFT
 		e.pressed = true
 		e.position = n._reiter_recht(i).get_center()
-		n._gui_input(e)
+		for druck: bool in [true, false]:   # Tafeln handeln beim Loslassen
+			e.pressed = druck
+			n._gui_input(e)
 		await tour.aufnehmen("plan_%d" % i)
 	n.queue_free()
 	Werte.grafik_hd = hd

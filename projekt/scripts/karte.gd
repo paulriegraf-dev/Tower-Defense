@@ -22,7 +22,7 @@ var werkschutz_zahl: Dictionary = {}   # Truppenturm-Zelle -> lebende Werkschutz
 var turm_stufe: Dictionary = {}    # Turm-Zelle -> Stufe 2 oder 3 (fehlt = Stufe 1)
 var turm_faehigkeit: Dictionary = {}   # Turm-Zelle -> gewählte Stufe-3-Fähigkeit (Schlüssel in Werte.TURM_STUFE_3)
 var turm_stufe4: Dictionary = {}   # Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
-var turm_werkstatt: Dictionary = {}   # Truppenturm-Zelle -> true: Ausbau „Werkstatt-Pilot“
+var turm_werkstatt: Dictionary = {}   # Truppenturm aus einem alten Stand -> Werkstatt-Stufe (Truppenturm.deute_um macht daraus einen Pfad)
 var werkschutz_max: Dictionary = {}   # Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
 var kommando_bonus: Dictionary = {}   # Türme im Umkreis einer Kommandozentrale -> true (TurmStufe4 pflegt es)
 var hindernis: Dictionary = {}     # Krater/Eisblock: freies Feld -> Restsekunden; Gegner gehen außen herum wie um einen Erdwall
@@ -50,7 +50,7 @@ var turm_schaden: Dictionary = {}  # Turm-Zelle -> Schaden durch Myr-Drohnen in 
 var plop_rest := 0.0               # Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
 var pp_preis: Dictionary = {}      # PliPlop-Zelle -> was er beim Bau gekostet hat (Erstattung; zieht beim Umsetzen mit)
 var pp_ko: Dictionary = {}         # PliPlop-Zelle -> true: Breitwalze gefallen, bis Rundenende K.o.
-var pp_neben: Dictionary = {}      # PliPlop-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
+var pp_neben: Dictionary = {}      # PliPlop- oder Truppenturm-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
 var posten: Dictionary = {}        # Stellungs-Zelle -> Einheit, die darauf steht
 var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin gehören (unterwegs oder schon drin)
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
@@ -799,6 +799,15 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		elif schluessel == "schaden" and wert != null:
 			wert = float(wert) * Werte.mod_faktor("turm_schaden") * (_kommando_mal() if kommando else 1.0)
 		return wert
+	if art == "truppen" and stufe >= 2 and not tt_stufen(z).is_empty():   # Truppenturm mit Pfaden (Normalmodus)
+		if schluessel == "reichweite":
+			return maxf(0.5, float(Werte.TURM_STUFE_2["truppen"]["reichweite"]) + anhoehe_bonus(z) + Werte.mod("turm_reichweite") + _held_weite(z))
+		var aus_pfad: Variant = Werte.truppenturm_wert(tt_stufen(z), schluessel)
+		if aus_pfad == null:
+			return wert
+		if schluessel == "gunner":
+			return int(wert) + int(aus_pfad)
+		return float(aus_pfad) * (_kommando_mal() if kommando and schluessel in ["heilung", "stampf_schaden"] else 1.0)
 	var echte_stufe := stufe
 	if kommando and stufe == 1:
 		stufe = 2   # Stufe 1 bekommt die Werte von Stufe 2
@@ -847,6 +856,17 @@ func _stufe4_wert(art: String, s4: String, faehigkeit: String, schluessel: Strin
 	if mit.has(schluessel + "_mal") and wert != null:
 		wert = float(wert) * float(mit[schluessel + "_mal"])
 	return wert
+
+
+## Pfade des Truppenturms auf `z` (Werte.TRUPPENTURM_PFADE): {Pfad: Stufe}; leer = noch keiner oder alter Werkschutz.
+func tt_stufen(z: Vector2i) -> Dictionary:
+	var haupt := str(turm_faehigkeit.get(z, ""))
+	if not Werte.TRUPPENTURM_PFADE.has(haupt):
+		return {}
+	var aus := {haupt: clampi(int(turm_stufe.get(z, 1)) - 1, 1, 3)}
+	if pp_neben.has(z) and Werte.TRUPPENTURM_PFADE.has(str(pp_neben[z]["pfad"])):
+		aus[str(pp_neben[z]["pfad"])] = int(pp_neben[z]["stufe"])
+	return aus
 
 
 func _kommando_mal() -> float:
@@ -941,6 +961,8 @@ func turm_leben(z: Vector2i) -> float:
 	var mal := Werte.turm_leben_mal(int(turm_stufe.get(z, 1)))
 	if spiel != null and Werte.stufen_aktiv() and spiel.get("stufenwerk") != null and spiel.stufenwerk.besatzung(z) != null:
 		mal *= Werte.BESATZUNG_LEBEN   # P2: Grundpaket der Besatzung
+	if turm_art.get(z, "") == "truppen":
+		mal *= float(turm_wert(z, "turm_leben_mal", 1.0))   # Schwere Rüstung
 	mal *= 1.0 + minf(Werte.TURM_STUETZE_MAX, Werte.TURM_STUETZE_LEBEN * (stuetzen.get(z, []) as Array).size())   # Investition schützt
 	if spiel != null and spiel.get("order24") == null:
 		mal *= 1.0 + Werte.TURM_LEBEN_JE_RUNDE * maxf(0.0, float(spiel.get("welle")) - 1.0)   # wächst mit der Runde

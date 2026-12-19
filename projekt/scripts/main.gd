@@ -182,6 +182,7 @@ func _ready() -> void:
 	Profil.uhr_neu()   # Spielzeit dieser Partie (bucht den Rest der vorigen)
 	Profil.web_anschliessen()
 	herausforderung = Werte.herausforderung   # vom Startmenü (überlebt den Neustart der Szene)
+	TafelKlick.einrichten(self)
 	if Touch.noetig():
 		add_child(Touch.new())   # Handy/Tablet – lange drücken = Rechtsklick, zwei Finger = Zoom, Hinweis bei Hochkant
 	Ladebild.fertig.call_deferred()   # läuft gerade ein Ladebild, darf es jetzt voll laufen und ausblenden
@@ -484,6 +485,7 @@ func _setze_stand(stand: Dictionary) -> void:
 					karte.mg_wahl[mz] = Array(str(w[6]).split("|", false))
 				if art == "magnet" and w.size() > 4 and (w[4] as Array).size() == 2:
 					karte.magnet_richtung[Vector2i(int(w[0]), int(w[1]))] = Vector2i(int(w[4][0]), int(w[4][1]))
+	truppenturm.deute_um()   # Truppentürme aus der Zeit vor den drei Pfaden
 	for f: Dictionary in stand["fabriken"]:
 		var z := Vector2i(int(f["x"]), int(f["y"]))
 		var stufe := int(f.get("stufe", 0))
@@ -1343,8 +1345,6 @@ func _zellen_jetzt() -> Dictionary:
 				w["art"] = str(karte.turm_art[z])   # sonst gälte nach dem Laden wieder die Rangfolge
 			if karte.turm_stufe4.has(z):
 				w["stufe4"] = str(karte.turm_stufe4[z])   # Stufe-4-Verwandlung (Phantom._stand: Feld 9)
-			if karte.turm_werkstatt.has(z):
-				w["werkstatt"] = truppenturm.werkstatt_stufe(z)   # Truppenturm-Ausbau (Phantom._stand: Feld 10); 8.12.: Stufe
 			if karte.pp_neben.has(z):
 				w["pp_neben"] = "%s:%d" % [karte.pp_neben[z]["pfad"], int(karte.pp_neben[z]["stufe"])]   # Feld 11
 			if karte.pp_preis.has(z):
@@ -4008,6 +4008,7 @@ func turm_takt(z: Vector2i) -> float:
 	var verbund: float = stufenwerk.takt(z) if Werte.stufen_aktiv() else 1.0   # Feuerleitung
 	verbund *= elitewellen.turm_takt(z)   # Schall-Granate, EMP
 	verbund *= held_aura.turm_takt(z)   # Überladung des Helden Irrtürmer
+	verbund *= truppenturm.takt(z)   # Leitwerk des Truppenturms
 	if turm_ueberladen.is_empty() or not turm_ueberladen.has(z):
 		return verbund
 	var e: Array = turm_ueberladen[z]
@@ -5030,8 +5031,6 @@ func _merke_bezahlt(z: Vector2i, teil: String, betrag: int) -> void:
 		_bezahlt[z]["stufen_n"] = int(_bezahlt[z].get("stufen_n", 0)) + 1
 	elif teil == "neben":
 		_bezahlt[z]["neben_n"] = int(_bezahlt[z].get("neben_n", 0)) + 1   # PliPlop-Nebenpfad
-	elif teil == "werkstatt":
-		_bezahlt[z]["werkstatt_n"] = int(_bezahlt[z].get("werkstatt_n", 0)) + 1   # Werkstatt-Stufen des Truppenturms
 
 
 ## So viel gibt es für das Abreißen von `z` zurück: Was in dieser Bauphase dort bezahlt wurde, kommt voll zurück –
@@ -5050,7 +5049,7 @@ func erstattung(z: Vector2i) -> int:
 		stufenfeld = z if fabriken.has(z) else partner
 	var frisch_bau: Dictionary = _bezahlt.get(haupt, {})
 	var frisch_stufen: Dictionary = _bezahlt.get(stufenfeld, {})
-	var voll := int(frisch_bau.get("bau", 0)) + int(frisch_bau.get("ausbau", 0)) + int(frisch_bau.get("panzer", 0)) + int(frisch_stufen.get("stufen", 0)) + int(frisch_stufen.get("neben", 0)) + int(frisch_stufen.get("werkstatt", 0))
+	var voll := int(frisch_bau.get("bau", 0)) + int(frisch_bau.get("ausbau", 0)) + int(frisch_bau.get("panzer", 0)) + int(frisch_stufen.get("stufen", 0)) + int(frisch_stufen.get("neben", 0))
 	var alt := 0
 	if not frisch_bau.has("bau"):
 		if paar:
@@ -5071,12 +5070,8 @@ func erstattung(z: Vector2i) -> int:
 		var tp: Array[int] = Werte.kosten_pliplop_stufen() if karte.turm_art.get(z, "") == "pliplop" else Werte.kosten_turm_stufen()
 		for i in maxi(0, int(karte.turm_stufe.get(z, 1)) - 1 - int(frisch_stufen.get("stufen_n", 0))):
 			alt += tp[i]
-		if karte.turm_werkstatt.has(z):   # Werkstatt-Stufen (früher Zähler unter „stufen“)
-			var ws: int = truppenturm.werkstatt_stufe(z)
-			for i in maxi(0, ws - int(frisch_stufen.get("werkstatt_n", 0))):
-				alt += Werte.kosten_werkstatt(i + 1)
-		if karte.pp_neben.has(z):   # Nebenpfad des PliPlop
-			var np: Array[int] = Werte.kosten_pliplop_neben()
+		if karte.pp_neben.has(z):   # Nebenpfad von PliPlop und Truppenturm
+			var np: Array[int] = Werte.kosten_pliplop_neben() if karte.turm_art.get(z, "") == "pliplop" else Werte.kosten_truppenturm_neben()
 			for i in maxi(0, int(karte.pp_neben[z].get("stufe", 0)) - int(frisch_stufen.get("neben_n", 0))):
 				alt += np[i]
 	if ausbau == Karte.STELLUNG:
@@ -5399,6 +5394,8 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	if karte.turm_art.get(z, "") == "pliplop":
 		return turmfeuer.werte_pliplop_auf(z, faehigkeit)   # PliPlop 3cK
+	if karte.turm_art.get(z, "") == "truppen" and truppenturm.an():
+		return truppenturm.werte_auf(z, faehigkeit)   # drei Pfade
 	var stufe := int(karte.turm_stufe.get(z, 1))
 	if stufe >= Werte.turm_max_stufe():   # höchste Turmstufe je Anführer (Brakk: 3)
 		return false
@@ -5407,7 +5404,7 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 		return false
 	var wahl4 := stufe == 3 and stufe4_wahl_an(art)   # Stufe 4 = eine von zwei Verwandlungen
 	if wahl4:
-		if Werte.stufe4_eintrag(art, faehigkeit).is_empty() or (art == "truppen" and faehigkeit == "wandel" and not Werte.WANDELTURM_AN):
+		if Werte.stufe4_eintrag(art, faehigkeit).is_empty():
 			return false
 		var grenze := turm_stufe4.grenze_hindernis(z)
 		if grenze != "":

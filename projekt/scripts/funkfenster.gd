@@ -173,6 +173,7 @@ func schliessen() -> void:
 	if _aus:
 		return
 	_aus = true
+	TafelKlick.zu()
 	geschlossen.emit()
 	queue_free()
 
