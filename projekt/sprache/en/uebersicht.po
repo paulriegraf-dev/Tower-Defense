@@ -485,6 +485,12 @@ msgstr "Twice as Fast"
 msgid "Doppelt so viele Erdwälle: mit dem Nachschub allein erst spät fertig, und erst dann stark."
 msgstr "Twice as many walls: done late with the resupply alone, and only strong then."
 
+msgid "Der Strahl geht durch und trifft bis zu %d Truppen in einer Linie, jede weitere %d %% schwächer."
+msgstr "The beam pierces and hits up to %d troops in a line, each further one for %d %% less."
+
+msgid "Truppen verteilen statt hintereinander aufreihen."
+msgstr "Spread your troops instead of lining them up."
+
 msgid "Drei Laser verteidigen die Zone in der letzten Runde."
 msgstr "Three lasers defend the zone in the final round."
 
@@ -1482,9 +1488,6 @@ msgstr "Tier 3 after %s · %d Budget"
 msgid "Stufe 3 · %s · %d Budget"
 msgstr "Tier 3 · %s · %d Budget"
 
-msgid "Stufe 4: Verwandlungen (A/B je Turm)"
-msgstr "Tier 4: Transformations (A/B per tower)"
-
 msgid "Stufe I: bis 2×2 Felder innen (8 Erdwälle). Stufe II: bis 4×4 (16). Stufe III: bis 6×6 (24), ab Welle %d."
 msgstr "Tier I: up to 2×2 tiles inside (8 walls). Tier II: up to 4×4 (16). Tier III: up to 6×6 (24), from wave %d."
 
@@ -2408,3 +2411,24 @@ msgstr "EXP for each wave survived. Own kills add up to %d %%, twice as much wit
 
 msgid "Runde %s: %s"
 msgstr "Round %s: %s"
+
+# ------------------------------------------------------------------ Ausbaubaum der Formtürme
+
+msgid "Nur mit Irrtürmer und Paul."
+msgstr "Only with Irrtürmer and Paul."
+
+msgid "Stufe %d · %s · %d Budget"
+msgstr "Tier %d · %s · %d budget"
+
+msgid "Stufe 4: Verwandlungen (eine je Turm)"
+msgstr "Tier 4: Transformations (one per tower)"
+
+# ------------------------------------------------------------------ Kreuz-Wirkungen
+
+msgid "Haupt- und Nebenpfad zusammen"
+msgstr "Main and side path together"
+
+# ------------------------------------------------------------------ MG-Stellung
+
+msgid "Stufe %d · %d Budget · eine von drei"
+msgstr "Tier %d · %d budget · one of three"

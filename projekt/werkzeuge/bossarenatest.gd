@@ -10,7 +10,7 @@ extends SceneTree
 ## nemesis.json bleibt unberührt (Prüfung über die Änderungszeit).
 
 const ARTEN := {"scharf": "scharfschuetze", "gunner": "technogunner", "plasma": "plasmawerfer", "sonde": "sonde"}
-const SOLL := 15
+const SOLL := 16
 
 var spiel: Node
 var o: Order24
@@ -41,7 +41,7 @@ func _initialize() -> void:
 	Werte.lade_karte(Werte.ORDER24_KARTE_NAME)
 	BrakkBossarena.laeuft = true
 	BrakkBossarena.wahl = {"boss": str(ARTEN[art]), "stufe": 6, "ringe": "standard", "frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]],
-		"ladungen": 2, "phase2": false}
+		"ladungen": 2, "phase2": false, "termin": 2}
 	# Menüseite: Einträge, Umschalten (Boss weiter, Ringe „frei“ zeigt sechs Zeilen mehr), danach wie vorher
 	var leer := func() -> void: pass
 	var n_vorher := BrakkBossarena.menue(leer, leer, leer).size()
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	BrakkBossarena.wahl["ladungen"] = 2
 	if lang:
 		BrakkBossarena.wahl["klon"] = true   # I-8: im langen Lauf mit Klon (auch er hält „ein Bodeneffekt“)
-	pruefe(n_vorher == 4 and n_frei == 10 and boss_weiter != str(ARTEN[art]), "Menü: %d Einträge, mit freien Ringen %d, Boss schaltet auf %s" % [n_vorher, n_frei, boss_weiter])
+	pruefe(n_vorher == 6 and n_frei == 12 and boss_weiter != str(ARTEN[art]), "Menü: %d Einträge, mit freien Ringen %d, Boss schaltet auf %s" % [n_vorher, n_frei, boss_weiter])
 	var main_skript: GDScript = load("res://scripts/main.gd")
 	main_skript.set("naechster_start", "normal")
 	spiel = load("res://main.tscn").instantiate()
@@ -122,6 +122,7 @@ func _process(_delta: float) -> bool:
 			if h.zustand == "duell" and h.einzug.is_empty() and h.kampfplatz.zu():
 				var ist: String = str(h.zaehlung.get("boss", ""))
 				pruefe(ist == str(ARTEN[art]) and o.zeit - t0 <= BrakkBossarena.ANSAGE_SEK + 15.0, "Duell mit %s nach %.1f s (Ansage %.0f s)" % [ist, o.zeit - t0, BrakkBossarena.ANSAGE_SEK])
+				pruefe(absf(h.einheit.max_leben - Werte.HERAUSFORDERER_LEBEN_MAL * k.max_leben * h.typ.leben_mal() * Werte.BOSS_LEBEN_ZWEITER) < 1.0, "Leben als 2. Boss: %.0f" % h.einheit.max_leben)
 				duell_t = o.zeit
 				schritt = 2
 				if lang:

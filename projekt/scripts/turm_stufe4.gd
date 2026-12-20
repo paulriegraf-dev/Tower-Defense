@@ -1,6 +1,6 @@
 class_name TurmStufe4
 extends Node2D
-## Turm-Stufe 4 im Normalmodus – die zehn Verwandlungen (Werte.TURM_STUFE_4_WAHL).
+## Turm-Stufe 4 im Normalmodus – die Verwandlungen (Werte.TURM_STUFE_4_WAHL); die jeweils dritte steht in turm_formen.gd.
 ## Kindknoten von main.gd (`spiel.turm_stufe4`). Gewählt wird beim Kauf (main.werte_turm_auf), gespeichert in
 ## Karte.turm_stufe4. Nur dort, wo ein Turm eine Verwandlung trägt, ändert sich etwas: Brakk-Mode, Tutorial und alte
 ## Stufe-4-Türme ohne Wahl laufen wie bisher.
@@ -34,10 +34,15 @@ var abkling: Dictionary = {}      # Turm -> Sekunden bis zur nächsten Aktion
 var orbital_takt: Dictionary = {} # Orbitallanze: Turm -> Sekunden bis zum nächsten Schlag
 var granaten: Array = []          # Kratermacher: {"von", "nach", "t", "dauer", "z", "schaden", "r"}
 var schlaege: Array = []          # Orbitallanze: {"g", "ort", "t", "z"}
-var zaeune: Dictionary = {}       # Laserzaun: Turm -> [Anfang, Ende] in Weltkoordinaten
+var zaeune2: Dictionary = {}      # Laserzaun mit Doppelstrahl: der zweite Zaun in Gegenrichtung, gleich aufgebaut
+var zaeune: Dictionary = {}       # Laserzaun: Turm -> [Anfang, Ende (Weltkoordinaten), Erdwall-Feld]
+var zaun: ZaunAusrichten          # Laserzaun ausrichten (scripts/zaun_ausrichten.gd)
+var zaun_sorgen: Array[Vector2i] = []   # Türme mit Hinweiszeichen (Bauphase)
 var eis: Dictionary = {}          # Gletscher: Zelle -> Turm (Restzeit in karte.hindernis)
 var krater: Dictionary = {}       # Kratermacher: Zelle -> true (Restzeit in karte.hindernis)
 var kryo_sperre: Dictionary = {}  # Gegner (Instanz-ID) -> Kampfsekunde, ab der ihn der Kryo-Kern wieder einfrieren darf
+var stoer_sperre: Dictionary = {} # Störsender: Gegner (Instanz-ID) -> Kampfsekunde, ab der er wieder rückwärtslaufen darf
+var orbital_sperre: Dictionary = {}   # Orbitallanze: dasselbe je Ziel
 var aufbereitet: Dictionary = {}  # Wiederaufbereiter: Truppe (Instanz-ID) -> Kampfsekunde, ab der sie wieder aufstehen darf
 var verwandlung: Array = []       # Freischalt-Moment: {"z", "t"} (echte Sekunden)
 var zaehler: Dictionary = {}      # Ereignisse für Tests und Bericht (krater, krater_abgelehnt, eis, orbital, kryo, …)
@@ -58,6 +63,9 @@ func richte_ein(s: Node) -> void:
 	boden = Node2D.new()
 	boden.draw.connect(_zeichne_boden)
 	karte.add_child(boden)
+	zaun = ZaunAusrichten.new()
+	zaun.richte_ein(self)
+	add_child(zaun)
 
 
 # ---------------------------------------------------------------- Abfragen
@@ -74,7 +82,7 @@ func eintrag(z: Vector2i) -> Dictionary:
 
 
 func _w(z: Vector2i, schluessel: String) -> float:
-	return float(eintrag(z).get(schluessel, 0.0))
+	return float(karte.turm_wert(z, schluessel, 0.0))   # samt Stufe-2-Wahl und „mit“
 
 
 ## Bosse, Myriaden-Eliten, Belagerungsturm und Schwarmgeist: Deckel und Sonderregeln.
@@ -140,7 +148,7 @@ func uebernimmt(z: Vector2i, delta: float) -> bool:
 		"entzug":
 			_entzug(z, delta)
 		_:
-			return false
+			return spiel.turm_formen.uebernimmt(z, wahl(z), delta)
 	return true
 
 
@@ -169,9 +177,17 @@ func _gatling(z: Vector2i, delta: float) -> void:
 			var farbe: Color = bm["farbe"] if not bm.is_empty() else _farbe(z)
 			if spiel.turmbilder.has(z):
 				(spiel.turmbilder[z] as TurmBild).feuert((ziele[0] as Gegner).position)
-			for g: Gegner in ziele:
+			var doppelt := 0
+			if int(karte.turm_wert(z, "ziele", 1)) >= 2:   # Doppelschuss: die nächsten Ziele doppelt
+				doppelt = int(_w(z, "doppelt_ziele"))
+				ziele.sort_custom(func(a: Gegner, b: Gegner) -> bool: return von.distance_squared_to(a.position) < von.distance_squared_to(b.position))
+			for i in ziele.size():
+				var g: Gegner = ziele[i]
+				if not is_instance_valid(g):
+					continue
 				spiel.schuss(von, g.position, farbe)
-				g.nimm_schaden(schaden)
+				g.nimm_schaden(schaden * (2.0 if i < doppelt else 1.0))
+				spiel.turm_pfade.bresche(z, g)
 			_zaehle("gatling_treffer")
 	abkling[z] = rest
 
@@ -189,17 +205,21 @@ func _krater_schuss(z: Vector2i, delta: float) -> void:
 			rest = float(karte.turm_wert(z, "abklingzeit"))
 			var flug := clampf(von.distance_to(ziel.position) / (Werte.ZELLE * 12.0), 0.5, 1.2)
 			granaten.append({"von": von, "nach": ziel.position, "t": 0.0, "dauer": flug, "z": z, "schaden": float(karte.turm_wert(z, "schaden")), "r": r})
+			if int(karte.turm_wert(z, "ziele", 1)) >= 2:   # Doppelschuss: zweite Granate auf die nächste Gruppe, sonst hinterher
+				var zweit := _dichteste(von, _weite(z), r, ziel.position)
+				granaten.append({"von": von, "nach": (zweit if zweit != null else ziel).position, "t": -0.3, "dauer": flug, "z": z,
+					"schaden": float(karte.turm_wert(z, "schaden")) * _w(z, "zweite_granate"), "r": r, "zweite": true})
 			Ton.am_ort(spiel, "tc-grenade", von)
 			if spiel.turmbilder.has(z):
 				(spiel.turmbilder[z] as TurmBild).feuert(ziel.position)
 	abkling[z] = rest
 
 
-func _dichteste(von: Vector2, weite: float, radius: float) -> Gegner:
+func _dichteste(von: Vector2, weite: float, radius: float, nicht_um: Vector2 = Vector2.INF) -> Gegner:
 	var bestes: Gegner = null
 	var meiste := 0
 	for g in spiel.gegner:
-		if not _gueltig(g) or g._auf_wall or von.distance_to(g.position) > weite:
+		if not _gueltig(g) or g._auf_wall or von.distance_to(g.position) > weite or g.position.distance_to(nicht_um) <= radius:
 			continue
 		var n := 0
 		for h in spiel.gegner:
@@ -222,7 +242,12 @@ func _granate_landet(gr: Dictionary) -> void:
 	effekte.flaeche(ort, r, F_GLUT)
 	for g in spiel.gegner.duplicate():
 		if _gueltig(g) and not g._auf_wall and g.position.distance_to(ort) <= r:
+			if _w(z, "bresche_jeder") > 0.0:
+				spiel.turm_pfade.reisse_auf(g)
 			g.nimm_schaden(float(gr["schaden"]))
+	if gr.has("zweite"):
+		_zaehle("krater_zweite")
+		return   # die zweite Granate hinterlässt keinen Krater
 	_zaehle("krater_schuss")
 	if karte.ausbau.get(z, Karte.FREI) != Karte.TURM:
 		return
@@ -241,7 +266,7 @@ func _gletscher(z: Vector2i, delta: float) -> void:
 		for c: Vector2i in eis:
 			if eis[c] == z:
 				eigene += 1
-		if eigene < int(_w(z, "eis_max")) and _setze_eis(z):
+		if eigene < int(_w(z, "eis_max")) and eis.size() < int(Werte.TURM_DECKEL["eis_gesamt"]) and _setze_eis(z):
 			rest = _w(z, "eis_alle")
 		else:
 			rest = 1.0   # gleich wieder versuchen (kein Platz, Weg zu, kein Gegner)
@@ -266,6 +291,7 @@ func _setze_eis(z: Vector2i) -> bool:
 			geprueft += 1
 			if _versuche_hindernis(c, _w(z, "eis_sek"), true):
 				eis[c] = z
+				_eis_schock(z, c)
 				effekte.welle(karte.mitte(c), Werte.ZELLE * 0.7, F_EIS, "frostpuls", 0.6)
 				Ton.am_ort(spiel, "frost", karte.mitte(c))
 				_zaehle("eis")
@@ -274,6 +300,38 @@ func _setze_eis(z: Vector2i) -> bool:
 				_zaehle("eis_abgelehnt")
 				return false   # höchstens 6 Wegprüfungen je Versuch
 	return false
+
+
+## Gletscher mit Schockfrost: ein wachsender Block friert die Gegner auf den Nachbarfeldern kurz ein.
+func _eis_schock(z: Vector2i, c: Vector2i) -> void:
+	var sek := _w(z, "eis_schock")
+	if sek <= 0.0:
+		return
+	var getroffen := _um_block(c)
+	for g: Gegner in getroffen:
+		g.eingefroren = maxf(g.eingefroren, spiel.turm_pfade.stillstand(g, sek))
+	if not getroffen.is_empty():
+		effekte.schockfrost(karte.mitte(c), Werte.ZELLE * 1.5, getroffen, sek)
+		_zaehle("eis_schock")
+
+
+func _um_block(c: Vector2i) -> Array:
+	return spiel.gegner.filter(func(g: Gegner) -> bool:
+		return _gueltig(g) and not g._auf_wall and g.position.distance_to(karte.mitte(c)) <= Werte.ZELLE * 1.5)
+
+
+## Gletscher mit Sprödem Eis oder Frostlähmung: wirkt bis 1 Feld um jeden Block.
+func _eis_wirkt() -> void:
+	for c: Vector2i in eis:
+		var z: Vector2i = eis[c]
+		var sproede := _w(z, "eis_sproede") > 0.0
+		if not sproede and _w(z, "laehm_tempo") <= 0.0:
+			continue
+		for g: Gegner in _um_block(c):
+			if sproede:
+				g.sproede = maxf(g.sproede, 0.6)
+			spiel.turm_pfade.frost_dazu(z, g, 0.6)
+			_zaehle("eis_wirkt")
 
 
 ## Feld für Krater oder Eisblock: frei von Bauwerken und Gelände, nicht Zone, Basis oder Checkpoint, (Eis) kein Gegner darauf.
@@ -321,7 +379,14 @@ func _stoersender(z: Vector2i, delta: float) -> void:
 		for g in spiel.gegner:
 			if not _gueltig(g) or g._auf_wall or m.distance_to(g.position) > weite:
 				continue
+			if float(stoer_sperre.get(g.get_instance_id(), -1.0)) > float(spiel._kampf_sek):
+				continue   # auch von einem zweiten Störsender nicht gleich wieder
+			stoer_sperre[g.get_instance_id()] = float(spiel._kampf_sek) + float(Werte.TURM_DECKEL["stoer_sperre"])
 			getroffen += 1
+			if _w(z, "stoer_sicht") > 0.0:   # Peilsender: auch aus dem Rauch heraus zu sehen
+				if g.markiert <= 0.0:
+					g.markier_faktor = 1.0
+				g.markiert = maxf(g.markiert, _w(z, "stoer_sek"))
 			if gross(g):
 				if g.gefroren <= 0.0:
 					g.frost_tempo = _w(z, "stoer_bremse")
@@ -346,7 +411,7 @@ func _stoersender(z: Vector2i, delta: float) -> void:
 func _entzug(z: Vector2i, delta: float) -> void:
 	var rest := _takt(z, delta)
 	if rest <= 0.0:
-		rest = float(Werte.TURMARTEN["heil"]["abklingzeit"])
+		rest = float(karte.turm_wert(z, "abklingzeit"))
 		var m := karte.mitte(z)
 		var weite := _weite(z)
 		var summe := 0.0
@@ -373,11 +438,14 @@ func _entzug(z: Vector2i, delta: float) -> void:
 					ziele.append(t)
 			var max_schild := _w(z, "schild_max")
 			var anteil := summe / maxf(1.0, float(ziele.size()))
+			var turm_mal := float(karte.turm_wert(z, "turm_schild_mal", 1.0))   # Instandsetzung
 			for ziel in ziele:
 				if ziel is Vector2i:
-					karte.turm_schild[ziel] = minf(max_schild, float(karte.turm_schild.get(ziel, 0.0)) + anteil)
+					karte.turm_schild[ziel] = minf(max_schild * turm_mal, float(karte.turm_schild.get(ziel, 0.0)) + anteil * turm_mal)
 				else:
-					(ziel as Einheit).entzug_schild = minf(max_schild, (ziel as Einheit).entzug_schild + anteil)
+					var e: Einheit = ziel
+					var mehr: float = spiel.turm_pfade.heilmenge(z, anteil, e.leben / maxf(1.0, e.max_leben))   # Erste Hilfe
+					e.entzug_schild = maxf(e.entzug_schild, minf(minf(max_schild, 60.0 - e.puls_schild), e.entzug_schild + mehr))
 					(ziel as Einheit).queue_redraw()
 			Ton.am_ort(spiel, "heil", m)
 			effekte.welle(m, weite, F_SCHILD, "heilaura", 0.7)
@@ -401,6 +469,8 @@ func tick(delta: float) -> void:
 	if _zaun_in <= 0.0:
 		_zaun_in = 0.5
 		_zaeune_berechnen()
+		_eis_wirkt()
+	spiel.turm_formen.tick(delta)
 	for z: Vector2i in karte.turm_stufe4:
 		if not karte.turm_aktiv(z) or spiel.elitewellen.turm_still(z):
 			continue   # lahmgelegt oder EMP
@@ -439,13 +509,14 @@ func _orbital(z: Vector2i, delta: float) -> void:
 	if rest <= 0.0:
 		var ziel: Gegner = null
 		for g in spiel.gegner:
-			if _gueltig(g) and (ziel == null or g.leben > ziel.leben):
+			if _gueltig(g) and (ziel == null or g.leben > ziel.leben) and float(orbital_sperre.get(g.get_instance_id(), -1.0)) <= float(spiel._kampf_sek):
 				ziel = g
 		if ziel == null:
 			rest = 0.5
 		else:
 			rest = _w(z, "orbital_alle")
-			schlaege.append({"g": ziel, "ort": ziel.position, "t": 0.0, "z": z})
+			orbital_sperre[ziel.get_instance_id()] = float(spiel._kampf_sek) + float(Werte.TURM_DECKEL["orbital_sperre"])
+			schlaege.append({"g": ziel, "ort": ziel.position, "t": 0.0, "z": z, "schaden": _w(z, "orbital_schaden")})
 			Ton.am_ort(spiel, "saeule", ziel.position, "lanze")
 	orbital_takt[z] = rest
 
@@ -466,53 +537,48 @@ func _schlaege_weiter(delta: float) -> void:
 		Ton.am_ort(spiel, "hit-pboom", s["ort"])
 		if g == null or g._tot:
 			continue
-		var schaden := float(e["orbital_schaden"])
+		var schaden: float = float(s["schaden"]) * spiel.turm_pfade.thermo(z, g)
 		if gross(g):
 			schaden = minf(schaden, g.max_leben * float(e["orbital_deckel"]))
 		_quelle(z)
 		spiel.schuss_herkunft = Vector2.INF   # von oben
+		var kalt: bool = spiel.turm_pfade.thermo(z, g) > 1.0
 		g.nimm_schaden(schaden, true)
+		if kalt and is_instance_valid(g) and not g._tot:
+			spiel.turm_pfade.thermo_verbraucht(g)
 		_zaehle("orbital")
 
 
-## Laserzaun: je Turm der längste Strahl zu einem Erdwall in einer der vier Richtungen, der den Gegnerweg kreuzt.
+## Laserzaun: wohin jeder Turm spannt – das gewählte Ziel (Karte.zaun_ziel), sonst der längste Strahl über den Gegnerweg.
 func _zaeune_berechnen() -> void:
 	if not karte.turm_stufe4.values().has("laserzaun"):
 		zaeune = {}
+		zaeune2 = {}
+		zaun_sorgen = []
 		return
-	var weg := {}
-	for z: Vector2i in karte.pfad:
-		weg[z] = true
-	for r: Dictionary in karte.routen:
-		for z: Vector2i in r["weg"]:
-			weg[z] = true
+	var weg := zaun.wegfelder()
 	var neu := {}
+	var neu2 := {}
 	for z: Vector2i in karte.turm_stufe4:
 		if wahl(z) != "laserzaun":
 			continue
-		var reich := int(floorf(float(karte.turm_wert(z, "reichweite"))))
-		var beste := 0
-		for r: Vector2i in NACHBARN:
-			var n := 0
-			var kreuzt := false
-			var ende := Karte.KEINE
-			for i in range(1, reich + 1):
-				var c := z + r * i
-				if not karte.in_karte(c):
-					break
-				if karte.inhalt(c) == Karte.WALL:
-					ende = c
-					break
-				if not karte.ist_frei(c):
-					break   # Fabrik, Fels, Wasser: kein Zaun in diese Richtung
-				if weg.has(c):
-					kreuzt = true
-				n += 1
-			if ende != Karte.KEINE and kreuzt and n > beste:
-				beste = n
-				var halb := Vector2(r) * Werte.ZELLE * 0.5
-				neu[z] = [karte.mitte(z) + halb, karte.mitte(ende) - halb]
+		var moeglich := zaun.ziele(z, weg)
+		var c := zaun.ziel(z, moeglich)
+		if c == Karte.KEINE:
+			continue
+		neu[z] = _zaun_linie(z, c)
+		if int(karte.turm_wert(z, "strahlen", 1)) >= 2:   # Doppelstrahl: in Gegenrichtung, wenn dort ein Erdwall steht
+			for d: Vector2i in moeglich:
+				if (d - z).sign() == -(c - z).sign():
+					neu2[z] = _zaun_linie(z, d)
 	zaeune = neu
+	zaeune2 = neu2
+	zaun_sorgen = zaun.sorgen()
+
+
+func _zaun_linie(z: Vector2i, c: Vector2i) -> Array:
+	var halb := Vector2((c - z).sign()) * Werte.ZELLE * 0.5
+	return [karte.mitte(z) + halb, karte.mitte(c) - halb, c]
 
 
 ## Schaden nach der Zeit, die ein Gegner wirklich im Strahl steht. Abgerechnet wird in Paketen von ZAUN_PAKET Sekunden,
@@ -522,20 +588,23 @@ func _zaun_schaden(z: Vector2i, sek: float) -> void:
 		_zaun_zeit.erase(z)
 		return
 	var offen: Dictionary = _zaun_zeit.get_or_add(z, {})
-	var a: Vector2 = zaeune[z][0]
-	var b: Vector2 = zaeune[z][1]
+	var linien: Array = [zaeune[z]] + ([zaeune2[z]] if zaeune2.has(z) else [])
 	var breite := _w(z, "zaun_breite") * Werte.ZELLE
 	var dps := _w(z, "zaun_dps") * (karte._kommando_mal() if karte.kommando_bonus.has(z) else 1.0)
+	if linien.size() > 1:
+		dps *= _w(z, "zaun_zweiter")
+	var kalt_mal := _w(z, "zaun_kalt") if _w(z, "thermo_bremse") > 0.0 else 1.0
 	_quelle(z)
 	for g in spiel.gegner.duplicate():
 		if not _gueltig(g):
 			continue
 		var id: int = g.get_instance_id()
-		var drin: bool = not g._auf_wall and Geometry2D.get_closest_point_to_segment(g.position, a, b).distance_to(g.position) <= breite
+		var drin: bool = not g._auf_wall and linien.any(func(l: Array) -> bool:
+			return Geometry2D.get_closest_point_to_segment(g.position, l[0], l[1]).distance_to(g.position) <= breite)
 		var zeit := float(offen.get(id, 0.0)) + (sek if drin else 0.0)
 		if zeit > 0.0 and (not drin or zeit >= ZAUN_PAKET):
 			offen.erase(id)
-			g.nimm_schaden(dps * zeit, true)
+			g.nimm_schaden(dps * zeit * (kalt_mal if g.gefroren > 0.0 or g.gebremst > 0.0 or g.eingefroren > 0.0 else 1.0), true)
 			_zaehle("zaun_treffer")
 		elif zeit > 0.0:
 			offen[id] = zeit
@@ -547,6 +616,8 @@ func _instand_sofort(z: Vector2i) -> void:
 	for t: Vector2i in karte.turm_schaden.keys():
 		if karte.turm_lahm(t) and Vector2(t - z).length() <= weite:
 			karte.turm_schaden.erase(t)
+			if _w(z, "neustart_sek") > 0.0:   # Instandsetzung: nach dem Neustart kurz schneller
+				spiel.turm_formen.takt_bonus[t] = [float(spiel._kampf_sek) + _w(z, "neustart_sek"), _w(z, "neustart_takt")]
 			effekte.funken(karte.mitte(t), 3.0)
 			spiel.objekt_zaehle(z, "instand", 1.0)
 			karte.queue_redraw()
@@ -570,7 +641,8 @@ func gegner_tot(g: Gegner) -> void:
 				continue
 			if float(kryo_sperre.get(h.get_instance_id(), -1.0)) > jetzt:
 				continue   # höchstens alle kryo_sperre Sekunden – kein Endlos-Einfrieren
-			h.eingefroren = maxf(h.eingefroren, _w(z, "kryo_sek"))
+			h.eingefroren = maxf(h.eingefroren, spiel.turm_pfade.stillstand(h, _w(z, "kryo_sek")))
+			spiel.turm_pfade.frost_dazu(z, h, _w(z, "kryo_sek") + _w(z, "bremse_sek"))   # Frostlähmung
 			kryo_sperre[h.get_instance_id()] = jetzt + _w(z, "kryo_sperre")
 			getroffen.append(h)
 		if not getroffen.is_empty():
@@ -593,9 +665,11 @@ func rettet(e: Einheit) -> bool:
 		aufbereitet[e.get_instance_id()] = jetzt + _w(z, "auf_sperre")
 		e.leben = e.max_leben * _w(z, "auf_leben")
 		e.schutz_geben()
+		spiel.turm_pfade.schutzpuls(z, e, _w(z, "schild_puls"))   # Schutzpuls: steht mit Schild auf
 		effekte.aufstehen(e.position, _farbe(z))
 		Ton.am_ort(spiel, "medkit", e.position, "heil")
 		spiel.objekt_zaehle(z, "gerettet", 1.0)
+		spiel.erfolg("feldlazarett")
 		_zaehle("aufgestanden")
 		return true
 	return false
@@ -608,9 +682,12 @@ func runde_ende() -> void:
 	abkling.clear()
 	orbital_takt.clear()
 	kryo_sperre.clear()
+	stoer_sperre.clear()
+	orbital_sperre.clear()
 	_zaun_zeit.clear()
 	aufbereitet.clear()
 	karte.turm_schild.clear()
+	spiel.turm_formen.runde_ende()
 	if not karte.hindernis.is_empty():
 		var alte: Array = karte.hindernis.keys()
 		karte.hindernis.clear()
@@ -628,7 +705,9 @@ func freischalten(z: Vector2i) -> void:
 	if wahl(z) == "laserzaun":
 		_zaeune_berechnen()
 		if not zaeune.has(z):
-			spiel.melde(tr("Laserzaun: Ihm fehlt ein Erdwall in gerader Linie auf der anderen Seite des Gegnerwegs."), 6.0)
+			spiel.melde(zaun.fehlt_text(), 6.0)
+		if DisplayServer.get_name() != "headless" and not spiel.ohne_spuren:
+			zaun.beginne(z)   # gleich nach dem Kauf ausrichten; Abbrechen lässt die Automatik stehen
 	Ton.am_ort(spiel, "ringwechsel", karte.mitte(z), "modus_frei")
 	if spiel._einblendung != null:
 		spiel._einblendung.banner(tr(str(e.get("name", ""))).to_upper(), tr("Stufe 4 – %s") % tr(str(Werte.TURMARTEN[karte.turm_art[z]]["name"])), _farbe(z))
@@ -662,7 +741,7 @@ func _process(delta: float) -> void:
 		_kommando_pflegen()
 		_zaeune_berechnen()   # auch in der Bauphase: man sieht sofort, ob er spannt
 	# Obere Ebene nur neu zeichnen, solange Verwandlung, Granate oder Orbitalschlag läuft (und einmal danach zum Leeren)
-	var aktiv := not verwandlung.is_empty() or not granaten.is_empty() or not schlaege.is_empty()
+	var aktiv := not verwandlung.is_empty() or not granaten.is_empty() or not schlaege.is_empty() or not zaun_sorgen.is_empty() or zaun.an()
 	if aktiv or _oben_aktiv:
 		queue_redraw()
 	_oben_aktiv = aktiv
@@ -687,10 +766,13 @@ func _kommando_pflegen() -> void:
 # ---------------------------------------------------------------- Zeichnen
 
 func _draw() -> void:
+	zaun.zeichne_oben(self, zaun_sorgen, _zeit)
 	for v: Dictionary in verwandlung:
 		_zeichne_verwandlung(v["z"], float(v["t"]) / Werte.STUFE_4_ANIM_SEK)
 	for gr: Dictionary in granaten:
 		var k := float(gr["t"]) / float(gr["dauer"])
+		if k <= 0.0:
+			continue   # die zweite Granate kommt kurz danach
 		var p: Vector2 = (gr["von"] as Vector2).lerp(gr["nach"], k) + Vector2(0, -sin(k * PI) * Werte.ZELLE * 2.5)
 		draw_circle(p, 5.0, F_KRATER_RAND)
 		draw_circle(p, 3.0, F_GLUT)
@@ -748,14 +830,7 @@ func _zeichne_boden() -> void:
 			for t: Vector2i in karte.kommando_bonus:
 				var p := karte.mitte(t) - o + Vector2(0, -Werte.ZELLE * 0.55)
 				boden.draw_colored_polygon(PackedVector2Array([p + Vector2(-6, 3), p + Vector2(0, -3), p + Vector2(6, 3)]), Color(f, 0.9))
-	for z: Vector2i in zaeune:
-		var a: Vector2 = zaeune[z][0] - o
-		var b: Vector2 = zaeune[z][1] - o
-		var flacker := 0.75 + 0.25 * sin(_zeit * 23.0 + float(z.x))
-		var aktiv := karte.turm_aktiv(z)
-		boden.draw_line(a, b, Color(F_WAFFENGLUT, (0.45 if aktiv else 0.15) * flacker), 9.0 if karte.auswahl == z else 7.0)
-		boden.draw_line(a, b, Color(F_GLUT, (0.8 if aktiv else 0.2) * flacker), 3.0)
-		boden.draw_line(a, b, Color(F_HELL, (0.7 if aktiv else 0.1) * flacker), 1.0)
+	zaun.zeichne_boden(boden, _zeit)
 	for c: Vector2i in karte.hindernis:
 		var m := karte.mitte(c) - o
 		var h := Werte.ZELLE * 0.42

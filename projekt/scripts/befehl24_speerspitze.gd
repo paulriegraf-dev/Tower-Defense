@@ -1,10 +1,14 @@
 class_name BefehlSpeerspitze
 extends RefCounted
 ## Die Eliten einer Jagdwelle in Befehl 24 (`o24.speerspitze`). Jede hat nach Truppenart eine Rolle im Ansturm:
-##   Technogunner   = Schildträger: läuft vor der Welle und hält in den letzten Feldern ein Frontschild vor sich. Schüsse
-##                    und der Ladestrahl enden daran; von der Seite, von hinten und von oben ist die Welle frei treffbar.
-##   Scharfschütze  = Späher: beim ersten Sichtkontakt der Welle markiert er Brakk für alle Trupps.
-##   Plasmawerfer   = Deckung: legt vor dem Ansturm eine Reihe Brandfelder quer zwischen Brakk und Welle.
+##   Technogunner   = je Welle im Wechsel Schildträger oder Stürmer. Der Schildträger läuft vor der Welle und hält in den
+##                    letzten Feldern ein Frontschild vor sich: Schüsse und der Ladestrahl enden daran; von der Seite, von
+##                    hinten und von oben ist die Welle frei treffbar. Ist der Schild weg, geht er in den Sturmlauf über.
+##   Scharfschütze  = Späher: beim ersten Sichtkontakt der Welle markiert er Brakk für alle Trupps, danach schießt er mit
+##                    Durchschuss oder Markierung aus der zweiten Reihe.
+##   Plasmawerfer   = Deckung: legt vor dem Ansturm eine Reihe Brandfelder quer zwischen Brakk und Welle. Steht Brakk hinter
+##                    einem Wall, räuchert er ihn aus.
+## Je Elitetrupp läuft immer nur eine Sache zugleich (belegt), dazwischen liegt NEMESIS_FAEHIGKEIT_ABSTAND.
 ## Der Schild ist ein Ziel (Order24.TechnoZiel, art „schild“); sein Bild ist das Wabenfeld des Plasmawerfers in Lila.
 
 const FARBE := Color("b46cff")       # Technoclan-Lila
@@ -15,6 +19,8 @@ const MASS := 1.4                    # Maßstab des Wabenfelds
 const HALB := 1.3                    # halbe Breite (Felder), in der er aufhält …
 const HOCH := 1.75                   # … und seine Höhe
 const FOLGE_WEITE := 6.0             # Felder: Truppen der Welle so nah am Träger gehen hinter ihm
+const SCHILD_MIN := 1.0              # Felder: näher an Brakk hebt niemand mehr einen Schild
+const ZWEITE_REIHE := 5.5            # Felder: näher geht der Scharfschütze nicht heran, solange er Brakk sieht
 const FOLGE_REIHE := 3               # so viele nebeneinander
 
 var o24: Order24
@@ -23,7 +29,11 @@ var _splitter: Array = []
 var _bereit := {}                    # Einheit-ID -> Zeit, ab der Schild bzw. Deckung wieder gehen
 var _gespaeht := {}                  # Gruppe -> true: der Späher hat diese Welle schon gemeldet
 var _takt := 0.0
-var zaehler := {"schilde": 0, "gebrochen": 0, "geblockt": 0, "gespaeht": 0, "deckung": 0}
+var _gruppen := {}                   # Gruppe (Jagdwelle) -> {"traeger": Einheit-ID oder 0, "ids": Array, "frei_ab": Zeit}
+var _schild_dran := true             # die nächste Welle bringt einen Schildträger, die übernächste einen Stürmer
+var _sturm_offen := {}               # Einheit-ID -> true: der Schild ist weg, der Sturmlauf steht noch aus
+var _gehoben := {}                   # Einheit-ID -> true: sein Schild stand schon
+var zaehler := {"schilde": 0, "gebrochen": 0, "geblockt": 0, "gespaeht": 0, "deckung": 0, "schildsturm": 0, "geraeuchert": 0}
 
 
 func _init(e: Order24) -> void:
@@ -35,14 +45,71 @@ func in_welle(e: Einheit) -> bool:
 	return o24.taktik != null and o24.taktik.an() and not o24.taktik.trupp_von(e).is_empty()
 
 
+## Rollen der Eliten dieser Welle, beim ersten Nachsehen verteilt: höchstens ein Schildträger, im Wechsel mit einem Stürmer.
+func gruppe(t: Dictionary) -> Dictionary:
+	var g := int(t.get("gruppe", -1))
+	if _gruppen.has(g):
+		return _gruppen[g]
+	var ids: Array = []
+	for andere: Dictionary in o24.trupps:
+		if int(andere.get("gruppe", -1)) == g:
+			ids.append_array(andere.get("eliten", []))
+	var techno := ids.filter(func(id: int) -> bool: return Nemesis.lebt(instance_from_id(id)) and Nemesis.art_von(instance_from_id(id) as Einheit) == "technogunner")
+	var traeger := 0
+	if not techno.is_empty():
+		if _schild_dran:
+			traeger = techno[0]
+		_schild_dran = not _schild_dran
+		for id: int in techno:
+			var p := o24.nemesis.person_von(instance_from_id(id) as Einheit)
+			if id != traeger and not p.is_empty() and not Nemesis.benannt(p):
+				p["faehigkeit"] = "sturmlauf"
+	_gruppen[g] = {"traeger": traeger, "ids": ids, "frei_ab": 0.0}
+	return _gruppen[g]
+
+
+## Läuft in diesem Elitetrupp gerade etwas (Schild, Fähigkeit) oder ist die Pause danach noch nicht um?
+func belegt(g: Dictionary) -> bool:
+	for id: int in g["ids"]:
+		if schilde.has(id) or (o24.nemesis != null and o24.nemesis.faehigkeiten.laeuft(id)):
+			g["frei_ab"] = o24.zeit + Werte.NEMESIS_FAEHIGKEIT_ABSTAND + TAKT
+			return true
+	return o24.zeit < float(g["frei_ab"])
+
+
+## Darf eine Elite ihre eigene Fähigkeit jetzt einsetzen? Der Schildträger hebt erst den Schild, der Scharfschütze späht erst.
+func darf(e: Einheit) -> bool:
+	if not in_welle(e):
+		return true
+	var g := gruppe(o24.taktik.trupp_von(e))
+	var id := e.get_instance_id()
+	if not (g["ids"] as Array).has(id):
+		return true
+	if belegt(g) or (int(g["traeger"]) == id and not _gehoben.has(id)) or _schild_zuerst(g, o24.spiel.kommandant):
+		return false
+	return Nemesis.art_von(e) != "scharfschuetze" or _gespaeht.has(int(o24.taktik.trupp_von(e)["gruppe"]))
+
+
 # ------------------------------------------------------------------ Ablauf
+
+## Jedes Bild, auch wenn der Lauf ruht oder zu Ende ist: Schild, Bild und Ziel gibt es nur mit lebendem Träger im Gefecht.
+func waechter() -> void:
+	if schilde.is_empty() and _splitter.is_empty():
+		return
+	if not o24.laeuft or o24.vorbei or o24.spiel.phase != 1 or o24.herausforderer.haelt_truppen():
+		ende()
+		return
+	for id: int in schilde.keys():
+		if not Nemesis.lebt((schilde[id] as Dictionary)["e"]):
+			_bricht(id)
+
 
 func weiter(dt: float, k: Kommandant) -> void:
 	_splitter = _splitter.filter(func(s: NemesisPlasmaSchild) -> bool: return s.weiter(dt))
 	for id: int in schilde.keys():
 		_schild_weiter(id, schilde[id] as Dictionary, dt, k)
 	_takt -= dt
-	if _takt > 0.0 or o24.herausforderer.sperrt():
+	if _takt > 0.0 or o24.herausforderer.haelt_truppen():
 		return
 	_takt = TAKT
 	for t: Dictionary in o24.trupps:
@@ -59,6 +126,10 @@ func _rolle(e: Einheit, t: Dictionary, k: Kommandant) -> void:
 	var d := e.position.distance_to(k.position) / Werte.ZELLE
 	if d > 14.0:
 		return
+	var gr := gruppe(t)
+	if belegt(gr):
+		return
+	var fa := o24.nemesis.faehigkeiten
 	match Nemesis.art_von(e):
 		"scharfschuetze":
 			var g := int(t["gruppe"])
@@ -67,12 +138,39 @@ func _rolle(e: Einheit, t: Dictionary, k: Kommandant) -> void:
 				zaehler["gespaeht"] += 1
 				o24.nemesis.faehigkeiten._markieren(k.position, e)
 				Ton.am_ort(o24.spiel, "boss_telegraph", e.position, "tc-arc")
+			elif _gespaeht.has(g) and not _schild_zuerst(gr, k) and NemesisFaehigkeiten.von_person(o24.nemesis.person_von(e)).has("durchschuss"):
+				fa.versuche(e, "durchschuss")   # die Markierung braucht keinen Anstoß, sie hängt an jedem Schuss
 		"technogunner":
-			if not schilde.has(id) and o24.zeit >= float(_bereit.get(id, 0.0)) and d <= Werte.ELITE_SCHILD_AB and d >= 1.5 and (d <= Werte.ELITE_SCHILD_SPAET or _ist_vorn(e, t, k)) and _stuermt(t) and o24.karte.sicht_frei(e.position, k.position):
+			if int(gr["traeger"]) != id:
+				if _stuermt(t):
+					fa.versuche(e, "sturmlauf", true)   # der Stürmer stürmt immer, auch wenn er sonst etwas anderes kann
+				return
+			if _sturm_offen.has(id):
+				if fa.versuche(e, "sturmlauf", true):
+					_sturm_offen.erase(id)
+					zaehler["schildsturm"] += 1
+			elif d < SCHILD_MIN and not _gehoben.has(id):
+				_gehoben[id] = true   # zu nah für den Schild: gleich der Sturmlauf
+				_sturm_offen[id] = true
+			elif o24.zeit >= float(_bereit.get(id, 0.0)) and d <= Werte.ELITE_SCHILD_AB and d >= SCHILD_MIN and (d <= Werte.ELITE_SCHILD_SPAET or _ist_vorn(e, t, k)) and _stuermt(t) and o24.karte.sicht_frei(e.position, k.position):
 				_schild_auf(e, k)
 		"plasmawerfer":
+			if _schild_zuerst(gr, k):
+				return
 			if o24.zeit >= float(_bereit.get(id, 0.0)) and d <= Werte.ELITE_DECKUNG_AB and d >= 3.5 and _stuermt(t) and o24.karte.sicht_frei(e.position, k.position):
 				_deckung(e, k)
+				gr["frei_ab"] = o24.zeit + Werte.NEMESIS_FAEHIGKEIT_ABSTAND
+			elif fa.versuche(e, "ausraeuchern"):
+				zaehler["geraeuchert"] += 1
+
+
+## Der Schildträger ist schon nah genug und hat seinen Schild noch nicht gehoben: die anderen lassen ihm den Vortritt.
+func _schild_zuerst(g: Dictionary, k: Kommandant) -> bool:
+	var id := int(g["traeger"])
+	if id == 0 or _gehoben.has(id):
+		return false
+	var x: Object = instance_from_id(id)
+	return Nemesis.lebt(x) and (x as Einheit).position.distance_to(k.position) <= Werte.ELITE_SCHILD_AB * Werte.ZELLE
 
 
 ## Der Trupp greift an (kein liegender Hinterhalt, keine wartende Zange).
@@ -109,6 +207,7 @@ func _deckung(e: Einheit, k: Kommandant) -> void:
 func _schild_auf(e: Einheit, k: Kommandant) -> void:
 	var leben := Werte.ELITE_SCHILD_LEBEN * (1.0 + o24.wf("leben_je_min") / 100.0 * o24.plan_zeit() / 60.0)
 	schilde[e.get_instance_id()] = {"e": e, "r": (k.position - e.position).normalized(), "leben": leben, "max": leben, "rest": Werte.ELITE_SCHILD_SEK, "bild": null, "klang": -1.0, "plaetze": {}}
+	_gehoben[e.get_instance_id()] = true
 	zaehler["schilde"] += 1
 	Ton.am_ort(o24.spiel, "sonde_schild_auf", e.position, "tc-arc")
 
@@ -145,11 +244,14 @@ func _mitte3d(s: Dictionary) -> Vector3:
 	return Vector3(m.x, 0.92, m.y)
 
 
-## Schild weg: nach der Zeit, gebrochen oder mit seinem Träger. Er zerspringt sichtbar.
+## Schild weg: nach der Zeit, gebrochen oder mit seinem Träger. Er zerspringt sichtbar; lebt der Träger, stürmt er danach.
 func _bricht(id: int) -> void:
 	var s: Dictionary = schilde[id]
 	schilde.erase(id)
+	o24.ziel_weg("s%d" % id)
 	_bereit[id] = o24.zeit + Werte.ELITE_SCHILD_PAUSE
+	if Nemesis.lebt(s["e"]):
+		_sturm_offen[id] = true
 	var bild := s["bild"] as NemesisPlasmaSchild
 	if bild != null:
 		bild.bruch = 0.0
@@ -246,9 +348,13 @@ func _traeger_von(e: Einheit) -> Dictionary:
 
 ## Marschziel während eines Schilds (KEINE = wie die Taktik): der Träger geht auf Brakk zu, die anderen in Reihen dahinter.
 func ziel(e: Einheit, t: Dictionary) -> Vector2i:
+	var hier := o24.karte.zelle_bei(e.position)
+	if (t.get("eliten", []) as Array).has(e.get_instance_id()) and Nemesis.art_von(e) == "scharfschuetze":
+		var bp: Vector2 = o24.spiel.kommandant.position
+		if e.position.distance_to(bp) <= ZWEITE_REIHE * Werte.ZELLE and o24.karte.sicht_frei(e.position, bp):
+			return hier
 	if schilde.is_empty():
 		return Karte.KEINE
-	var hier := o24.karte.zelle_bei(e.position)
 	if schilde.has(e.get_instance_id()):
 		return t.get("ziel_ok", t["zuletzt"])
 	var s := _traeger_von(e)
@@ -288,11 +394,13 @@ func tempo(e: Einheit, t: Dictionary) -> float:
 
 ## Schildträger dieses Trupps, dessen Schild bereit ist (null = keiner).
 func _bereiter_traeger(t: Dictionary) -> Einheit:
-	for id: int in t.get("eliten", []):
-		var x: Object = instance_from_id(id)
-		if Nemesis.lebt(x) and Nemesis.art_von(x as Einheit) == "technogunner" and o24.zeit >= float(_bereit.get(id, 0.0)):
-			return x as Einheit
-	return null
+	if (t.get("eliten", []) as Array).is_empty():
+		return null
+	var id := int(gruppe(t)["traeger"])
+	if id == 0 or not (t["eliten"] as Array).has(id) or o24.zeit < float(_bereit.get(id, 0.0)):
+		return null
+	var x: Object = instance_from_id(id)
+	return x as Einheit if Nemesis.lebt(x) else null
 
 
 func _ist_vorn(e: Einheit, t: Dictionary, k: Kommandant) -> bool:
@@ -300,9 +408,12 @@ func _ist_vorn(e: Einheit, t: Dictionary, k: Kommandant) -> bool:
 	return (t["mitglieder"] as Array).all(func(x: Variant) -> bool: return x == e or not Nemesis.lebt(x) or (x as Einheit).position.distance_to(k.position) >= d + 1.0 * Werte.ZELLE)
 
 
-## Lauf zu Ende: Bilder weg.
+## Lauf zu Ende oder Duell: Schilde, ihre Ziele und alle Bilder weg.
 func ende() -> void:
-	for s: Dictionary in schilde.values():
+	for id: int in schilde:
+		var s: Dictionary = schilde[id]
+		o24.ziel_weg("s%d" % id)
+		_bereit[id] = o24.zeit + Werte.ELITE_SCHILD_PAUSE
 		if s["bild"] != null:
 			(s["bild"] as NemesisPlasmaSchild).weg()
 	schilde.clear()

@@ -3,7 +3,7 @@ extends RefCounted
 ## E4 (26.11., Paul): Befehl 24, große Karte – drei Zufluchtsorte (Höhle im Niemandsland, Felsabsatz hinter jedem
 ## Außenposten). Ein Ring aus Erdwällen rundum (G, 26.11., Paul: vorher Fels), ein Eingang, kein Versteck: Türme und
 ## Stellungen nehmen Brakk dort nicht als Ziel, Bodentruppen schon.
-## Je Ort ein Medkit-Depot (medkit_takt) und ein Sprengstoffkasten (ZUFLUCHT_LADUNG_SEK).
+## Je Ort ein Medkit-Depot (zuflucht_medkit_takt) und ein Sprengstoffkasten (ZUFLUCHT_LADUNG_SEK).
 ## Gegen Camping: Eine Uhr läuft, solange Brakk drin steht (draußen halb so schnell zurück). Bei ZUFLUCHT_WARNUNG_SEK
 ## warnt Sonde 7, bei ZUFLUCHT_VERLUST_SEK formen die Verteidiger den Ort um – Fabrik, Geschützturm und zwei Stellungen
 ## fallen vom Himmel, der Ort ist danach ein Lager.
@@ -113,12 +113,12 @@ func weiter(dt: float, k: Kommandant) -> void:
 	_fall_weiter(dt)
 
 
-## Medkit-Depot (liegt nach dem Aufheben medkit_takt Sekunden später wieder) und Sprengstoffkasten.
+## Medkit-Depot (liegt nach dem Aufheben zuflucht_medkit_takt Sekunden später wieder) und Sprengstoffkasten.
 func _depot(ort: Dictionary, dt: float) -> void:
 	for m: Dictionary in o24.medkits:
 		if str(m.get("zuflucht", "")) == str(ort["name"]) and not bool(m["da"]):
 			ort["medkit_uhr"] = float(ort["medkit_uhr"]) + dt
-			if float(ort["medkit_uhr"]) >= o24.wf("medkit_takt"):
+			if float(ort["medkit_uhr"]) >= o24.wf("zuflucht_medkit_takt"):
 				ort["medkit_uhr"] = 0.0
 				m["da"] = true
 	var liegt := o24.ladungen_boden.any(func(l: Dictionary) -> bool: return str(l.get("zuflucht", "")) == str(ort["name"]))
@@ -155,20 +155,38 @@ func umbau(ort: Dictionary) -> Array:
 		["stellung", [Vector2i(r.end.x, rand_zeile)]], ["stellung", [Vector2i(r.position.x - 1, rand_zeile)]]]
 
 
+## Depot und Sprengstoffkasten des Orts verschwinden.
+func _ausraeumen(ort: Dictionary, beam: bool) -> void:
+	for m: Dictionary in o24.medkits.duplicate():
+		if str(m.get("zuflucht", "")) == str(ort["name"]):
+			if m["knoten"] != null and is_instance_valid(m["knoten"]):
+				(m["knoten"] as Node).queue_free()
+			if beam:
+				o24.front.beam(karte.mitte(m["zelle"]))
+			o24.medkits.erase(m)
+	for l: Dictionary in o24.ladungen_boden.duplicate():
+		if str(l.get("zuflucht", "")) == str(ort["name"]):
+			if beam:
+				o24.front.beam(l["pos"])
+			o24._ladung_weg(l)
+
+
+## Umbau der Front: Die Orte, für die `welche` gilt, gibt es nicht mehr (auch nicht auf Minikarte und Kompass).
+func schliessen(welche: Callable) -> Array:
+	var zu := orte.filter(welche)
+	for ort: Dictionary in zu:
+		_ausraeumen(ort, true)
+		orte.erase(ort)
+		protokoll.append({"was": "geschlossen", "bei": o24.zeit, "ort": ort["name"]})
+	return zu
+
+
 func _verlieren(ort: Dictionary) -> void:
 	ort["verloren"] = true
 	ort["uhr"] = 0.0
 	spiel.melde(tr("Sonde 7: „Zu spät – sie bauen dort eine Basis.“"), 3.5)
 	Ton.spiele(spiel, "funkspruch")
-	# Depot und Kasten verschwinden
-	for m: Dictionary in o24.medkits.duplicate():
-		if str(m.get("zuflucht", "")) == str(ort["name"]):
-			if m["knoten"] != null and is_instance_valid(m["knoten"]):
-				(m["knoten"] as Node).queue_free()
-			o24.medkits.erase(m)
-	for l: Dictionary in o24.ladungen_boden.duplicate():
-		if str(l.get("zuflucht", "")) == str(ort["name"]):
-			o24._ladung_weg(l)
+	_ausraeumen(ort, false)
 	# Brakk wird zum Eingang geschoben
 	var k: Kommandant = spiel.kommandant
 	if (ort["felder"] as Array).has(karte.zelle_bei(_fuss())) or (ort["rechteck"] as Rect2i).has_point(karte.zelle_bei(_fuss())):

@@ -151,13 +151,14 @@ func _process(_d: float) -> bool:
 			s.sandbox_springe(12)
 			_statisch()
 			_welle_aufbauen()
+			_kreuz()
 			_pruefe(bot.welle_starten()["ok"], "Welle gestartet")
 			bilder = 0
 			schritt = 1
 		1:
 			for g: Gegner in s.gegner:
 				gesehen["furche"] = gesehen["furche"] or g.furche > 0.0
-				gesehen["mark"] = gesehen["mark"] or (g.markiert > 0.0 and _nah(g.markier_faktor, float(Werte.BATTERIE_WERTE["c1_mark"])))
+				gesehen["mark"] = gesehen["mark"] or (g.markiert > 0.0 and _nah(g.markier_faktor, float(Werte.PFAD_KREUZ["batterie"]["kaliber+bodenpersonal"]["mark"])))
 				gesehen["betaeubt"] = gesehen["betaeubt"] or g.betaeubt > 0.0
 			for b: Vector2i in tf.bat_drohne:
 				gesehen["drohne"] = maxf(float(gesehen["drohne"]), (tf.bat_drohne[b] as Vector2).distance_to(k.mitte(b)) / Werte.ZELLE)
@@ -167,10 +168,54 @@ func _process(_d: float) -> bool:
 			if alles or bilder > 60 * 150 or s.phase != 1:
 				_pruefe(gesehen["nach"], "Feuerwalze: Nachschläge fallen")
 				_pruefe(gesehen["furche"], "Feuerwalze: Furche bremst Gegner")
-				_pruefe(gesehen["mark"], "Funker: Einschläge markieren (+15 %)")
+				_pruefe(gesehen["mark"], "Funker mit Kaliber: Einschläge markieren (+25 %)")
 				_pruefe(gesehen["betaeubt"], "Schwerstes Kaliber: betäubt")
 				_pruefe(float(gesehen["drohne"]) > 2.0, "Spähdrohne fliegt los (%.1f Felder)" % float(gesehen["drohne"]))
 				print("TEST BATTERIEPFADE %s (%d Fehler)" % ["OK" if fehler == 0 else "FEHLGESCHLAGEN", fehler])
 				quit(0 if fehler == 0 else 1)
 				return true
 	return false
+
+
+## Haupt- und Nebenpfad übers Kreuz (Werte.PFAD_KREUZ)
+func _kreuz() -> void:
+	var phase: int = s.phase
+	s.phase = s.Phase.KAMPF
+	var g := Gegner.new()
+	s.figuren.add_child(g)
+	g.start(s, k, "hund", 1.0, k.zelle_bei(k.mitte(orte[0])), 0)
+	g.leben = 1.0e6
+	g.max_leben = 1.0e6
+	s.gegner.append(g)
+	var schlag := func(z: Vector2i, ort: Vector2) -> float:
+		g.position = ort
+		var vorher := g.leben
+		tf._batterie_einschlag(z, ort, ort, 30.0, 100.0)
+		return vorher - g.leben
+	# Feuerfolge + Kaliber: eingeschossen
+	var ort := k.mitte(orte[0]) + Vector2(0, 2.0 * Werte.ZELLE)
+	var folge: Array = []
+	for i in 5:
+		folge.append(roundi(schlag.call(orte[0], ort)))
+	var eins := float(folge[0])
+	_pruefe(_nah(folge[1] / eins, 1.15) and _nah(folge[3] / eins, 1.45) and _nah(folge[4] / eins, 1.45), "Kaliber + Feuerfolge: eingeschossen +15 %% je Schuss, höchstens +45 %% (%s)" % [folge])
+	_pruefe(roundi(schlag.call(orte[0], ort + Vector2(3.0 * Werte.ZELLE, 0))) == folge[0], "… neue Stelle beginnt von vorn")
+	# Kaliber + Bodenpersonal: stärkere Markierung
+	g.markiert = 0.0
+	schlag.call(orte[2], ort)
+	_pruefe(_nah(g.markier_faktor, 1.25) and g.markiert > 0.0, "Kaliber + Bodenpersonal: markiert mit +25 %")
+	# Feuerfolge + Bodenpersonal: Treffer auf Markierte laden nach
+	var f: Dictionary = s.fabriken[k.paar[orte[0]]]
+	var wahl: String = f["wahl2"]
+	f["wahl2"] = "bodenpersonal:1"
+	g.markiert = 0.0
+	tf.abkling[orte[0]] = 3.0
+	schlag.call(orte[0], ort)
+	var ohne := float(tf.abkling[orte[0]])
+	schlag.call(orte[0], ort)
+	_pruefe(_nah(ohne, 3.0) and _nah(3.0 - float(tf.abkling[orte[0]]), tf.batterie_takt(orte[0]) * 0.2), "Feuerfolge + Bodenpersonal: Treffer auf Markierte kürzen den Takt um 20 %% (%.2f s)" % (3.0 - float(tf.abkling[orte[0]])))
+	f["wahl2"] = wahl
+	tf.abkling.clear()
+	tf._bat_ein.clear()
+	s.gegner_entfernt(g)
+	s.phase = phase

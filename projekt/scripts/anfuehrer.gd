@@ -23,7 +23,7 @@ const LISTE: Array[Dictionary] = [
 		"perks": ["Figur Irrtürmer", "Stufe 4: Turm verwandeln", "Truppenturm und PliPlop 3cK", "Turm-Stufen 25 % billiger", "Türme schießen auch ohne Stütze", "7 Erdwälle je Runde"],   # ohne Preise
 		"nachteile": ["Höchstens 4 Fabriken"],   # 4 statt 3, Fabrik-Stufen ohne Aufschlag
 		"genauer": ["Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop.",
-			"Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art.", "Truppenturm: je Technogunner ein Lauf. Drei Pfade: Sturmtrupp, Koloss, Werkstatt mit Reparatur-Piloten.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze."],
+			"Turm-Stufe 4: je Turmart eine von drei Verwandlungen, beliebig viele Türme.", "Truppenturm: je Technogunner ein Lauf. Drei Pfade: Sturmtrupp, Koloss, Werkstatt mit Reparatur-Piloten.", "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen).", "PliPlop 3cK steht auf einem Einzelwall und hat drei Pfade. Der erste kostet 100, jeder weitere das Doppelte – ohne Obergrenze."],
 		"erfolg": "baumeister", "rangliste": true},
 	{"id": "sonde7", "thema": "Der Frontsoldat – hält die Linie mit Infanterie und MG-Nestern, Seite an Seite mit seinen Leuten", "name": "Sonde 7", "initiale": "7", "farbe": Color("6ee6ff"), "portraet": "res://assets/neu/ui/portraet_sonde7.png",   # neues Porträt (48 px; altes als portraet_sonde7_alt.png)
 		"kurz": "Setzt auf Infanterie und MG-Nester.",

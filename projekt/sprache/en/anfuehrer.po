@@ -63,8 +63,8 @@ msgstr "At most 4 factories"
 msgid "Figur Irrtürmer (einmal je Partie): Fingerpistole, [Q] Überladung, [E] PliPlop rufen, [R] Großer Plop."
 msgstr "Hero Irrtürmer (once per match): finger pistol, [Q] Overload, [E] Call PliPlop, [R] Big Plop."
 
-msgid "Turm-Stufe 4: je Turmart eine von zwei Verwandlungen, höchstens zwei Stufe-4-Türme je Art."
-msgstr "Tower Tier 4: one of two transformations per tower type, at most two Tier 4 towers per type."
+msgid "Turm-Stufe 4: je Turmart eine von drei Verwandlungen, beliebig viele Türme."
+msgstr "Tower Tier 4: one of three transformations per tower type, any number of towers."
 
 msgid "Jede Bauphase 7 Gratis-Erdwälle (ungenutzte verfallen)."
 msgstr "7 free walls every build phase (unused ones expire)."

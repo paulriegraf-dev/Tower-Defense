@@ -1,11 +1,10 @@
 class_name NemesisHerausforderer
 extends Node
 ## Befehl 24 – der Herausforderer. Zu Minute 9 und 14 tritt ein Benannter allein gegen Brakk an.
-##  - 10 s vorher meldet sich Sonde 7, die Phasenzeile heißt „Herausforderung“, die Musik wird leiser.
+##  - 12 s vorher meldet sich Sonde 7, die Phasenzeile heißt „Herausforderung“, die Musik wird leiser.
 ##  - Solange er steht, ruht der Fahrplan des Technoclan (Wellen, Vorstoß, Eskalation, Überläufer – nur die
-##    Überlebens-Uhr läuft weiter). Jagdtrupps ziehen sich zu ihren Fabriken zurück, Bodentruppen schießen nicht;
-##    Türme und Stellungen schießen weiter. F1 (26.11., Paul): Das gilt, solange die Lichtwand des Kampfplatzes steht;
-##    nur ohne Lichtwand kommen die Trupps nach HERAUSFORDERER_PAUSE_MAX s zurück.
+##    Überlebens-Uhr läuft weiter). Jagdtrupps gehen zurück in den Schild (BefehlBossplan.raeumen), Bodentruppen schießen
+##    nicht; Türme und Stellungen schießen weiter.
 ## Dieses Kind von Order24 führt den Ablauf; die Figur selbst steuert es mit angehaltener Truppenlogik (halt).
 
 var o24: Order24
@@ -59,7 +58,8 @@ var klon_erzwingen := false        # H-8: Bossarena-Schalter bzw. Prüfung: der 
 var gesagt := {}                   # I-1: Hinweise, die je Lauf nur einmal kommen (z. B. „jagdanker“)
 ## C1 (26.11., Paul): Kampfplatz und Auftritt als Sequenz
 var kampfplatz: BrakkKampfplatz = null
-var einzug := {}                 # er kommt von außen: {"teil": "lauf"|"sprung"|"ladung"|"durch", "t", "vor", "wall", "drinnen", "weg"}
+var einzug := {}                 # nicht leer, solange die Auftritts-Szene läuft
+var auftritt: BefehlBossauftritt = null   # die Szene selbst (befehl24_bossauftritt.gd)
 var _aufbau_versucht := false
 var _drohne: Drohne = null       # Erscheinungsmusik (Platzhalter)
 ## C2 (26.11., Paul): Bosstyp nach Truppenart (nemesis_boss*.gd)
@@ -71,7 +71,9 @@ var sonde_vertrieben := false    # C3: Sonde 7 trat selbst an und wurde vertrieb
 var sonde_erzwingen := false     # Prüfung: zu Minute 14 sicher Sonde 7
 var sonde_aus := false           # Prüfung: nie Sonde 7 (26.11.: herausforderertest wackelte an der Ziehung)
 ## G2 (27.11., Paul): Bossarena und Zählung je Duell
+var plan: BefehlBossplan = null   # Termine: „bereit“, Rückzug der Jäger, Verschieben (befehl24_bossplan.gd)
 var ansage_sek := Werte.HERAUSFORDERER_ANSAGE_SEK   # so lange vor dem Auftritt meldet sich Sonde 7 (Bossarena: kürzer)
+var vorgemerkt := {}             # schon vor der Ansage gezogen (Phase „bereit“): Sonde 7 nennt ihn über Funk
 var arena_person := {}           # Bossarena: diese Person tritt an (statt der Ziehung)
 var zaehlung := {}               # je Duell: {"boss", "name", "angriffe", "treffer": {Art: {"n", "schaden"}}, "boss_schaden",
                                  #  "fenster_schaden", "vergeltungen", "druckphasen", "dauer", "ausgang"}
@@ -112,15 +114,23 @@ func einrichten(p_nem: Nemesis) -> void:
 	o24 = nem.o24
 	spiel = nem.spiel
 	zeiten = Werte.HERAUSFORDERER_ZEITEN.duplicate() if bool(o24.w("herausforderer")) else []
+	plan = BefehlBossplan.new(self)
 	kampfplatz = BrakkKampfplatz.new()
 	add_child(kampfplatz)
 	kampfplatz.einrichten(o24)
+	auftritt = BefehlBossauftritt.new(self)
+	add_child(auftritt)
 
 
-## Ruht deshalb der Fahrplan? F1 (26.11., Paul): solange die Lichtwand steht (auch bis zur Bergung); ohne Lichtwand
-## nur die ersten HERAUSFORDERER_PAUSE_MAX s des Duells.
+## Ruht deshalb der Fahrplan? Im ganzen Duell, solange die Lichtwand steht (auch bis zur Bergung) und solange noch
+## Jagdtrupps auf dem Heimweg sind.
 func sperrt() -> bool:
-	return kampfplatz.zu() or (zustand == "duell" and seit <= Werte.HERAUSFORDERER_PAUSE_MAX)
+	return zustand == "duell" or kampfplatz.zu() or (plan.auf_heimweg() and not plan.rueckzug)
+
+
+## Ruhen Fähigkeiten und Rollen der Jagdtrupps? Schon beim Rückzug vor dem Duell.
+func haelt_truppen() -> bool:
+	return sperrt() or plan.rueckzug
 
 
 ## Läuft eine Herausforderung (angesagt oder im Gang)?
@@ -135,27 +145,30 @@ func ist_er(e: Variant) -> bool:
 
 ## Je Sekunde der Überlebens-Uhr (Order24._process, `dt` in echten Sekunden).
 func weiter(dt: float) -> void:
+	plan.rueckzug_weiter(dt)
 	match zustand:
 		"ruhe":
-			if naechste < zeiten.size() and not o24.geheim and o24.zeit >= float(zeiten[naechste]) - ansage_sek:
+			plan.weiter(dt)
+			if plan.ansage_frei():
 				_ansagen()
 		"angesagt":
-			if not _aufbau_versucht and o24.zeit >= float(zeiten[naechste]) - ansage_sek + Werte.KAMPFPLATZ_RAEUM_VERZUG:
+			if not _aufbau_versucht and o24.zeit >= plan.auftritt_um - ansage_sek + Werte.KAMPFPLATZ_RAEUM_VERZUG:
 				_aufbau_versucht = true
 				kampfplatz.aufbauen(o24.karte.zelle_bei(kampfplatz._fuss()))
-			if o24.zeit >= float(zeiten[naechste]):
+			if kampfplatz.zu() and o24.arena == null:
+				_auftritt()   # im Lauf gleich nach der Kuppel, ohne auf die Uhr zu warten
+			elif o24.zeit >= plan.auftritt_um and (kampfplatz.zu() or (_aufbau_versucht and not kampfplatz.aktiv())):
 				_auftritt()
 		"duell":
-			var vor := sperrt()
 			seit += dt
-			if vor and not sperrt():
-				_trupps_zurueck()
 			if einheit == null or not is_instance_valid(einheit) or einheit.kampfunfaehig:
 				ende("vertrieben")
 
 
 func _ansagen() -> void:
 	zustand = "angesagt"
+	plan.angesagt()
+	auftritt.vorladen()
 	protokoll.append({"was": "ansage", "bei": o24.zeit})
 	spiel.melde(tr("Sonde 7: „Da kommt einer allein. Er will dich.“"), 6.0)
 	Ton.spiele(spiel, "alert", -2.0)
@@ -172,15 +185,30 @@ func sonde_zieht() -> bool:
 	return naechste >= 1 and not sonde_aus and (sonde_erzwingen or randf() < Werte.SONDE_BOSS_CHANCE)
 
 
+## Phase „bereit“ beginnt: Wer kommt, steht ab jetzt fest.
+func vormerken() -> void:
+	vorgemerkt = Nemesis.sonde_person() if sonde_zieht() else nem.herausforderer_waehlen(vorher)
+
+
+## Der Vorgemerkte, falls er noch antreten kann ({} = neu ziehen). Die Schalter der Prüfungen gehen vor.
+func _vorgemerkter() -> Dictionary:
+	var p := vorgemerkt
+	vorgemerkt = {}
+	var sonde := bool(p.get("sonde", false))
+	if p.is_empty() or (sonde and sonde_aus) or (not sonde and (sonde_erzwingen or not nem.benannte().any(func(q: Dictionary) -> bool: return is_same(p, q)))):
+		return {}
+	return p
+
+
 func _auftritt() -> void:
-	var p: Dictionary = {}
+	plan.auftritt()
+	var p := _vorgemerkter()
 	if not arena_person.is_empty():
 		p = arena_person   # G2: Bossarena
-	elif sonde_zieht():
+	elif p.is_empty():
+		p = Nemesis.sonde_person() if sonde_zieht() else nem.herausforderer_waehlen(vorher)   # C3: Sonde 7 selbst
+	if bool(p.get("sonde", false)) and arena_person.is_empty():
 		protokoll.append({"was": "sonde_gezogen", "bei": o24.zeit})
-		p = Nemesis.sonde_person()   # C3: Sonde 7 selbst
-	else:
-		p = nem.herausforderer_waehlen(vorher)
 	if p.is_empty():
 		zustand = "ruhe"
 		naechste += 1
@@ -190,8 +218,9 @@ func _auftritt() -> void:
 		return
 	person = p
 	_drohne_aus(0.5)                       # das Boss-Stück beginnt mit dem Auftritt und läuft bis ende()
-	_drohne = Drohne.new()
-	add_child(_drohne)
+	_nach(2, func() -> void:   # nicht im selben Bild wie die Figur – zusammen ruckelte es
+		_drohne = Drohne.new()
+		add_child(_drohne))
 	# steht er schon im Feld (oder liegt er dort), verschwindet er dort und kommt allein per Beam
 	var alt := nem.einheit_von(p)
 	if alt != null:
@@ -210,13 +239,10 @@ func _auftritt() -> void:
 	typ = NemesisBoss.fuer("sonde" if ist_sonde() else str(p["art"]), self)   # C2, C3
 	typ.einrichten_figur(e)
 	e.set_meta("figur_max_px", Werte.BOSS_FIGUR_MAX_PX)   # Boss-Präsenz 1c: aus der Nähe nicht größer (HD-Ansicht)
-	e.max_leben = Werte.HERAUSFORDERER_LEBEN_MAL * k.max_leben * typ.leben_mal()
+	e.max_leben = Werte.HERAUSFORDERER_LEBEN_MAL * k.max_leben * typ.leben_mal() * leben_termin()
 	e.leben = e.max_leben
-	# C1: Steht der Kampfplatz, beamt er vor einem Randwall herein und kommt von außen; sonst wie bisher vor Brakk.
-	einzug = _zugang() if kampfplatz.aktiv() else {}
-	if not einzug.is_empty():
-		e.position = o24.karte.mitte(einzug["start"] as Vector2i)
-	elif kampfplatz.aktiv():
+	# C1: Steht der Kampfplatz, ist sein Platz gegenüber von Brakk darin; sonst wie bisher vor Brakk.
+	if kampfplatz.aktiv():
 		e.position = o24.karte.mitte(kampfplatz._frei_innen(kampfplatz.mitte + Vector2i(0, -3)))
 	else:
 		e.position = o24.karte.mitte(ankunft())
@@ -269,9 +295,38 @@ func _auftritt() -> void:
 	if schild != null:
 		schild.visible = false   # erst ab halbem Leben
 	p["duell"] = {"abstand": kennwerte["abstand"], "je_min": kennwerte["je_min"], "seite": kennwerte["seite"], "wall": kennwerte["wall"]}   # für die Karte
-	_gefecht_raeumen()
-	_beam_an(e.position)
+	if not kampfplatz.aktiv():
+		plan.raeumen()   # sonst geschah das schon mit dem Schließen der Kuppel
 	Ton.spiele(spiel, "boss_ankuendigung", 0.0, 0.0, "boss_auftritt")   # die Namenstafel folgt 0,3 s später; 9.12. (Paul): eigener Klang
+	protokoll.append({"was": "auftritt", "bei": o24.zeit, "name": Nemesis.voller_name(p), "termin": naechste + 1, "leben": e.max_leben, "art": str(p.get("art", "")),
+		"abstand": e.position.distance_to(spiel.kommandant.position) / Werte.ZELLE, "szene": auftritt.gewuenscht()})
+	if not ist_sonde():
+		nem._chronik(p, "fordert Brakk heraus")
+	if auftritt.gewuenscht():
+		einzug = {"teil": "szene"}   # sprache: fest
+		auftritt.beginnen("sonde" if ist_sonde() else str(p["art"]), e.position)
+	else:
+		_beam_an(e.position)
+		namenstafel()
+		_drin()
+
+
+## Im laufenden Duell so viele Bilder später.
+func _nach(bilder: int, was: Callable) -> void:
+	for i in bilder:
+		await get_tree().process_frame
+	if zustand == "duell":
+		was.call()
+
+
+## Wie viel mehr er je Termin aushält (1. oder 2. Boss des Laufs; Bossarena nach Wahl, dort auch der Grundwert).
+func leben_termin() -> float:
+	var nr := naechste + 1 if o24.arena == null else int(BrakkBossarena.wahl.get("termin", 0))
+	return 1.0 if nr == 0 else (Werte.BOSS_LEBEN_ERSTER if nr == 1 else Werte.BOSS_LEBEN_ZWEITER)
+
+
+func namenstafel() -> void:
+	var p := person
 	if ist_sonde():   # C3: ihr eigenes Banner
 		o24.tafeln.zeige({"art": "herausforderer", "titel": Nemesis.satz(Nemesis.name_mit_titel(p)), "zeilen": [tr("Befehl 24 – ich übernehme selbst.")],
 			"rechts": "", "farbe": NemesisBossSonde.CYAN, "sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
@@ -281,12 +336,6 @@ func _auftritt() -> void:
 			"%s · %s" % [tr(str(Nemesis.ART_TEXT.get(str(p["art"]), ""))), " · ".join(faehig) if not faehig.is_empty() else "—"],
 			tr("Er will dich. Allein.")], "rechts": Nemesis.satz(Nemesis.bilanz_text(p).trim_prefix("Stand ")), "farbe": Nemesis.umriss_farbe(p),
 			"sek": Werte.HERAUSFORDERER_TAFEL_SEK, "pause": 0.3})
-	protokoll.append({"was": "auftritt", "bei": o24.zeit, "name": Nemesis.voller_name(p),
-		"abstand": e.position.distance_to(spiel.kommandant.position) / Werte.ZELLE, "einzug": not einzug.is_empty()})
-	if not ist_sonde():
-		nem._chronik(p, "fordert Brakk heraus")
-	if einzug.is_empty() and kampfplatz.aktiv():
-		_drin()   # kein Zugang von außen: er steht schon drin
 
 
 ## Duell vorbei: `wie` = "vertrieben" (er liegt) oder "gesiegt" (Brakk liegt).
@@ -309,8 +358,7 @@ func ende(wie: String) -> void:
 		if o24.arena == null and spiel.has_method("befehl24_protokoll"):   # G2-6: im echten Lauf ins Partieprotokoll
 			spiel.befehl24_protokoll("duell", duell_protokoll())
 	naechste += 1
-	while naechste < zeiten.size() and float(zeiten[naechste]) - ansage_sek <= o24.zeit:
-		naechste += 1   # dauerte das Duell über den nächsten Termin hinaus, fällt der aus
+	plan.duell_ende()   # der nächste Termin verschiebt sich, er fällt nie aus
 	vorher = person
 	ergebnisse.append([Nemesis.anzeige_name(person), wie])
 	protokoll.append({"was": "ende", "bei": o24.zeit, "wie": wie, "dauer": seit})
@@ -318,6 +366,7 @@ func ende(wie: String) -> void:
 	angriff = {}
 	_aktion = {}
 	einzug = {}
+	auftritt.abbrechen()
 	# C1: nach der Bergung zurück zur normalen Karte; F1 (26.11., Paul): Brakk bleibt, wo er steht. Fällt Brakk, ist der
 	# Lauf vorbei (sofort).
 	kampfplatz.aufloesen(einheit if wie == "vertrieben" and einheit != null and is_instance_valid(einheit) else null, "sofort" if wie == "gesiegt" else "bleibt")
@@ -500,29 +549,6 @@ func _fabrik_fuer(art: String) -> Vector2i:
 	return sonst
 
 
-## Zu Beginn des Duells: laufende Fähigkeiten der anderen brechen ab, die Jagdtrupps vergessen Brakk.
-func _gefecht_raeumen() -> void:
-	if nem.faehigkeiten != null:
-		for id: int in nem.faehigkeiten._zust.keys():
-			var x: Variant = instance_from_id(id)
-			if Nemesis.lebt(x) and x != einheit:
-				(x as Einheit).halt = false
-		nem.faehigkeiten._zust.clear()
-	o24.alarm.clear()
-	for x: Variant in o24._truppen():
-		if x != einheit:
-			(x as Einheit)._plan_in = 0.0
-			if (x as Einheit).zustand == Einheit.Zustand.BODEN:
-				(x as Einheit)._punkte.clear()
-
-
-func _trupps_zurueck() -> void:
-	protokoll.append({"was": "trupps_zurueck", "bei": o24.zeit})
-	spiel.melde(tr("Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“"), 4.0)
-	Ton.spiele(spiel, "funkspruch")
-	Musik.duell(spiel.get_tree(), false)
-
-
 func _beam_an(pos: Vector2) -> void:
 	var hd: HdAnsicht = spiel.hd
 	if hd != null:
@@ -537,92 +563,9 @@ func _beam_an(pos: Vector2) -> void:
 
 
 
-# ------------------------------------------------------------------ Einzug in den Kampfplatz (C1)
+# ------------------------------------------------------------------ Kampfbeginn
 
-## Woher er kommt: ein Randwall neben einer Lücke (vor ihm und dahinter frei), am liebsten in Brakks Blickrichtung.
-## Er beamt KAMPFPLATZ_ANMARSCH Felder davor herein. {} = kein Zugang.
-func _zugang() -> Dictionary:
-	var karte: Karte = o24.karte
-	var kp := kampfplatz
-	var k: Kommandant = spiel.kommandant
-	var blick := Vector2.RIGHT
-	if spiel.ego != null:
-		blick = Vector2(-sin(spiel.ego.gier), -cos(spiel.ego.gier))
-	var beste := {}
-	var wert := -INF
-	for s: String in BrakkKampfplatz.SEITEN:
-		var raus := BrakkKampfplatz.aussen(s)
-		var quer := Vector2i(absi(raus.y), absi(raus.x))   # entlang der Seite
-		var lu := BrakkKampfplatz.luecke(s)
-		for wall_r: Vector2i in [lu[0] - quer, lu[lu.size() - 1] + quer]:
-			var wall := kp.mitte + wall_r
-			var vor := wall + raus
-			var drinnen := wall - raus
-			if karte.inhalt(wall) != Karte.WALL or not kp.gesetzt.has(wall) or not _frei(vor) or not _frei(drinnen):
-				continue
-			var start := o24._freies_feld_bei(karte.mitte(wall + raus * Werte.KAMPFPLATZ_ANMARSCH), vor)
-			var weg := karte.einheiten_weg(start, vor)
-			if start != vor and weg.is_empty():
-				continue
-			var w := blick.dot((karte.mitte(wall) - k.position).normalized()) + randf() * 0.6
-			if w > wert:
-				wert = w
-				beste = {"teil": "lauf", "t": 0.0, "start": start, "vor": vor, "wall": wall, "drinnen": drinnen, "weg": weg}
-	return beste
-
-
-func _frei(z: Vector2i) -> bool:
-	return o24.karte.in_karte(z) and o24.karte.ist_begehbar(z) and o24.karte.ist_frei(z)
-
-
-## Er läuft zum Randwall, dann springt er darüber oder sprengt ihn (je zur Hälfte). Drinnen schließt sich die Lichtwand.
-func _einzug_weiter(dt: float) -> void:
-	var karte: Karte = o24.karte
-	einzug["t"] = float(einzug["t"]) + dt
-	var t := float(einzug["t"])
-	match str(einzug["teil"]):
-		"lauf":
-			var ziel := karte.mitte(einzug["vor"] as Vector2i)
-			var weg: Array = einzug["weg"]
-			var rest := tempo() * Werte.ZELLE * dt
-			while rest > 0.0 and not weg.is_empty():
-				var p := karte.mitte(weg[0] as Vector2i)
-				var d := einheit.position.distance_to(p)
-				if d <= rest:
-					einheit.position = p
-					weg.pop_front()
-					rest -= d
-				else:
-					einheit.position = einheit.position.move_toward(p, rest)
-					rest = 0.0
-			einheit._sprite.bewegt(true)
-			if weg.is_empty() or t >= Werte.KAMPFPLATZ_ANMARSCH_MAX:
-				einheit.position = ziel
-				einzug["t"] = 0.0
-				if randf() < 0.5:
-					einzug["teil"] = "sprung"
-					_aktion = {"art": "sprung", "t": 0.0, "sek": Werte.KAMPFPLATZ_SPRUNG_SEK, "von": ziel, "nach": karte.mitte(einzug["drinnen"] as Vector2i), "hoch": Werte.KAMPFPLATZ_SPRUNG_HOCH}
-				else:
-					einzug["teil"] = "ladung"
-					einheit._sprite.bewegt(false)
-					einheit._sprite.angriff(Werte.KAMPFPLATZ_SPRENG_ANSAGE)
-					spiel.effekte.warnung(karte.mitte(einzug["wall"] as Vector2i), Werte.KAMPFPLATZ_SPRENG_ANSAGE * Werte.BRAKK_TEMPO)
-					Ton.am_ort(spiel, "sprengladung_an", einheit.position, "tc-arc")
-				protokoll.append({"was": "einzug_" + str(einzug["teil"]), "bei": o24.zeit})
-		"ladung":
-			if int(t * 6.0) != int((t - dt) * 6.0):   # die Ladung blinkt
-				(spiel.brakk_geschosse as BrakkGeschosse).aufblitzen(karte.mitte(einzug["wall"] as Vector2i), Color("ff3b3b"))
-			if t >= Werte.KAMPFPLATZ_SPRENG_ANSAGE:
-				kampfplatz.sprengen(einzug["wall"] as Vector2i)
-				einzug["teil"] = "durch"
-				_aktion = {"art": "lauf", "t": 0.0, "sek": 0.6, "von": einheit.position, "nach": karte.mitte(einzug["drinnen"] as Vector2i)}
-		"sprung", "durch":
-			_aktion_weiter(dt)
-			if _aktion.is_empty():
-				_drin()
-
-
-## Er ist drin: Die Lichtwand schließt sich, der Kampf beginnt.
+## Er steht im Platz (nach der Auftritts-Szene bzw. gleich): Der Kampf beginnt.
 func _drin() -> void:
 	einzug = {}
 	_aktion = {}
@@ -727,7 +670,7 @@ func schritt(dt: float) -> void:
 		return
 	if not einzug.is_empty():
 		einheit.halt = true
-		_einzug_weiter(dt)
+		auftritt.schritt(dt)
 		_aussehen(k)
 		return
 	if kampfplatz.zu() and _aktion.is_empty() and not kampfplatz.innen_px(einheit.position):
@@ -1948,6 +1891,9 @@ func weite_bis_wand(von: Vector2, r: Vector2, hoechstens: float) -> float:
 
 ## Mauern halten seine geraden Schüsse auf – außer mit dem Durchschlagring, oder wenn Brakk selbst oben auf dem Wall steht.
 func _an_der_wand_enden(g: Dictionary) -> void:
+	if typ != null and typ.hoehen():
+		NemesisHoehe.anwenden(self, g, ring_kopie() != "durchschuss")
+		return
 	if ring_kopie() == "durchschuss" or (spiel.kommandant as Kommandant).oben:
 		return
 	g["lang"] = weite_bis_wand(g["von"] as Vector2, g["r"] as Vector2, float(g["lang"]))

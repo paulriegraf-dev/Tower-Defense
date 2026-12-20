@@ -49,7 +49,7 @@ func held() -> Kommandant:
 
 func aktiv() -> bool:
 	return held() != null and spiel.ego == null and spiel.phantom_modus != "angriff" and spiel.phase != 2 \
-		and spiel._schild_fuer == Karte.KEINE and not spiel._setze_basis and spiel._wurfziel_fuer.is_empty()
+		and spiel._schild_fuer == Karte.KEINE and not spiel.turm_stufe4.zaun.an() and not spiel._setze_basis and spiel._wurfziel_fuer.is_empty()
 
 
 func gewaehlt() -> bool:

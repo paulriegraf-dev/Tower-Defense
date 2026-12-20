@@ -6,6 +6,10 @@ extends Node2D
 ##   "wurf"      – Wurf-Schleuder: wirft Hunde über die ersten Wälle (gesteuert von main.gd)
 ##   "laser"     – schießt flach auf Bodentruppen; Wälle geben Deckung
 
+const LINIE_BREIT := 0.4   # so weit (Felder) neben dem Strahl trifft der Laser noch
+
+static var gefallen_durch_laser := 0   # nur für werkzeuge/lasermessung.gd
+
 var spiel: Node
 var karte: Karte
 var art := "hq"
@@ -107,10 +111,41 @@ func _physics_process(_takt: float) -> void:
 			_abkling = Werte.LASER["abklingzeit"]
 			_sprite.angriff(Werte.LASER["abklingzeit"])
 			Ton.am_ort(spiel, "laser", position)
-			spiel.schuss(position + Vector2(20, -24), opfer.position, Color("ff3ad0"))
+			var muendung := position + Vector2(20, -24)
+			var weite: float = Werte.LASER["reichweite"] * Werte.ZELLE
+			var treffer := laser_linie(spiel.einheiten, karte, position, opfer, weite, int(Werte.LASER["ziele"]), float(Werte.LASER["durchschlag"]))
+			var ende: Vector2 = treffer[-1][0].position
+			if Werte.grafik_neu:
+				spiel.effekte.lanzenstrahl(muendung, ende, 7.0)   # dicker Glutstrahl mit hellem Kern
+				for t: Array in treffer:
+					spiel.effekte.fx("treffer_p", t[0].position, 0.55)
+			else:
+				spiel.schuss(muendung, ende, Color("ff3ad0"))
 			if spiel.brakk_modus and opfer is Kommandant and spiel.brakk_geschosse != null:
-				spiel.brakk_geschosse.strahl_myr(position + Vector2(20, -24), opfer.position)   # in der Ego-Sicht sichtbar
-			opfer.nimm_fernschaden(Werte.LASER["schaden"])   # Fernschuss (Ruine deckt)
+				spiel.brakk_geschosse.strahl_myr(muendung, opfer.position)   # in der Ego-Sicht sichtbar
+			for t: Array in treffer:
+				t[0].nimm_fernschaden(float(Werte.LASER["schaden"]) * float(t[1]))   # Fernschuss (Ruine deckt)
+				gefallen_durch_laser += int(t[0] not in spiel.einheiten)
+
+
+## Wen der Strahl trifft: `opfer` zuerst, dann weitere Bodentruppen dahinter in derselben Linie, so weit die Sicht frei ist.
+## `truppen`: wer überhaupt zählt (auch die Myriaden-Geschütze in Befehl 24 schießen so). Je weiteres Ziel schwächt er sich um `abfall` ab. Liste aus [Einheit, Anteil am Schaden].
+static func laser_linie(truppen: Array, p_karte: Karte, von: Vector2, opfer: Einheit, weite: float, ziele: int, abfall: float) -> Array:
+	var ergebnis := [[opfer, 1.0]]
+	var richtung := (opfer.position - von).normalized()
+	var ab := von.distance_to(opfer.position)
+	var dahinter: Array = []
+	for e: Einheit in truppen:
+		if e == opfer or not e.am_boden():
+			continue
+		var d := e.position - von
+		var vor := d.dot(richtung)
+		if vor >= ab and vor <= weite and absf(d.cross(richtung)) <= LINIE_BREIT * Werte.ZELLE and p_karte.sicht_frei(von, e.position):
+			dahinter.append([vor, e])
+	dahinter.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for t: Array in dahinter.slice(0, ziele - 1):
+		ergebnis.append([t[1], float(ergebnis[-1][1]) * (1.0 - abfall)])
+	return ergebnis
 
 
 ## Auf ein anderes Feld der Zone wechseln: sofort (zwischen den Runden) oder hinfahren (in der Runde).

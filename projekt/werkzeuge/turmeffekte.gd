@@ -153,9 +153,9 @@ func _aufbau() -> void:
 				if fertig:
 					break
 		"heil":
-			# Lazarett-Heilturm mit besetzten Stellungen (die Truppen werden laufend verwundet, siehe _verwunden);
+			# Heilturm mit Weitbereich und besetzten Stellungen (die Truppen werden laufend verwundet, siehe _verwunden);
 			# daneben ein Instandsetzungs-Turm und ein lahmgelegter Turm in seinem Umkreis
-			_heiler = _turm("heil", ["", "lazarett"], mitte)
+			_heiler = _turm("heil", ["", "weitbereich"], mitte)
 			for c: Vector2i in _stellungen(_heiler):
 				print("Zuweisung: ", bot.zuweisung(_fabrik, c))
 			var b := _turm("heil", ["", "instand"], _heiler)

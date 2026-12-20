@@ -484,19 +484,24 @@ var _kopf_glatt := Vector3.INF
 
 func kamera(k: Camera3D) -> void:
 	var kopf := ego._fuss3d() + Vector3(0, EgoModus.AUGE, 0)
+	var dt := ego.bild_echt * Werte.SPIELTEMPO   # Uhrzeit wie Brakks Schritte: beim Treffer-Stopp bliebe die Kamera sonst zurück und spränge danach nach
 	var weich := float((Werte.SCHULTER_BILDER.get(_held, {}) as Dictionary).get("hoehe_weich", 0.0))
 	if weich > 0.0 and _kopf_y != INF:
-		_kopf_y = lerpf(_kopf_y, kopf.y, 1.0 - exp(-ego.get_process_delta_time() / weich))   # Schweben: Höhe weich folgen
+		_kopf_y = lerpf(_kopf_y, kopf.y, 1.0 - exp(-dt / weich))   # Schweben: Höhe weich folgen
 		kopf.y = _kopf_y
 	else:
 		_kopf_y = kopf.y
 	var blick := Vector3(-sin(ego.gier) * cos(ego.nick), sin(ego.nick), -cos(ego.gier) * cos(ego.nick))
 	if EgoGefuehl.glatt() and _kopf_glatt != Vector3.INF:   # leichte Trägheit: die Figur läuft der Kamera etwas voraus
-		_kopf_glatt = _kopf_glatt.lerp(kopf, 1.0 - exp(-Werte.SCHULTER_TRAEGHEIT * ego.get_process_delta_time()))
+		_kopf_glatt = _kopf_glatt.lerp(kopf, 1.0 - exp(-Werte.SCHULTER_TRAEGHEIT * dt))
 		kopf = Vector3(_kopf_glatt.x, kopf.y, _kopf_glatt.z)
 	_kopf_glatt = kopf if _kopf_glatt == Vector3.INF or not EgoGefuehl.glatt() else _kopf_glatt
 	var seite := -SEITE if bool(Profil.einstellung(LINKS, false)) else SEITE   # Schulter wechseln (Pausenmenü)
-	var ziel := kopf - blick * ABSTAND + Vector3(0, HOEHE, 0) + ego._rechts() * seite
+	# Die Figur steht neben der Bildmitte: ein enger werdendes Sichtfeld (Ladestrahl, Rollschuss, Treffer) schöbe sie
+	# ruckartig weiter hinaus. Der Versatz der Kamera geht deshalb mit, die Figur behält ihren Platz im Bild.
+	var fov := EgoModus.SICHTWINKEL - ego._fov_puls - ego.gefuehl.zoom + ego.lichtwerk._fov_weit
+	var eng := tan(deg_to_rad(fov) * 0.5) / tan(deg_to_rad(EgoModus.SICHTWINKEL) * 0.5)
+	var ziel := kopf - blick * ABSTAND + (Vector3(0, HOEHE, 0) + ego._rechts() * seite) * eng
 	var weg := ziel - kopf
 	var lang := weg.length()
 	var r := weg / lang

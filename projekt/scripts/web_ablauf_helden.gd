@@ -6,6 +6,7 @@ extends Node
 
 var spiel: Node
 var _los_ab := -1
+var _fest: Array = []   # [Gegner, Ort]: Ziele der Türme bleiben stehen
 
 
 func _ready() -> void:
@@ -30,6 +31,11 @@ func _process(_dt: float) -> void:
 		h.pause_aus()
 	if _los_ab >= 0:
 		spiel._spawn_in = 1.0e9
+	if not _fest.is_empty():
+		spiel.leben = 99   # die echte Welle darf die Messung nicht beenden
+	for paar: Array in _fest:
+		if is_instance_valid(paar[0]):
+			paar[0].position = paar[1]
 
 
 func _warte(sek: float) -> void:
@@ -148,4 +154,44 @@ func _ablauf() -> void:
 		spiel.gegner_entfernt(g)
 	await _warte(0.5)
 	await _schritt("Rückkehr", func() -> void: k._zurueckkommen(), 1.5)
+	if k.stufen.held == "irrtuermer":   # die Formtürme sind für alle gleich, einer reicht
+		await _tuerme()
 	_melde({"n": "fertig", "art": "fertig", "sparen": HdAnsicht.sparen})
+
+
+## Formtürme: jede dritte Verwandlung zum ersten Mal im Gefecht, danach Dauerlast mit drei Sätzen zugleich.
+func _tuerme() -> void:
+	var m: Vector2i = spiel.karte.zelle_bei(spiel.kommandant.position) + Vector2i(-1, 3)
+	var vier := {"geschuetz": "salve", "lanze": "fokus", "frost": "speicher", "heil": "munition", "funk": "netz"}
+	spiel.zeige_ort(spiel.karte.mitte(m))
+	spiel.kommandant.unverwundbar = 9999.0
+	for i in 18:
+		var g: Gegner = spiel._neuer_gegner("hund" if i % 2 == 0 else "schwarm", m + Vector2i(i % 6 - 2, 2), 0)
+		g.position = spiel.karte.mitte(m + Vector2i(i % 6 - 2, 2)) + Vector2(0, float(i / 6) * 12.0)
+		g.max_leben = 900000.0
+		g.leben = g.max_leben
+		_fest.append([g, g.position])
+	for e: Einheit in spiel.einheiten:
+		e.position = spiel.karte.mitte(m + Vector2i(0, 1))
+	await _warte(1.0)
+	var i := 0
+	for art: String in vier:
+		await _schritt("Turm " + art, _turm.bind(m + Vector2i(i - 2, 0), art, vier[art]), 4.0)
+		i += 1
+	for art: String in vier:
+		i += 1
+		_turm(m + Vector2i(i - 8, -2), art, vier[art])
+		_turm(m + Vector2i(i - 8, 4), art, vier[art])
+	await _warte(1.0)
+	await _schritt("Türme Dauerlast", func() -> void: pass, 8.0)
+
+
+func _turm(z: Vector2i, art: String, vier: String) -> void:
+	var k: Karte = spiel.karte
+	k.setze(z, Karte.WALL)
+	k.ausbau[z] = Karte.TURM
+	k.turm_art[z] = art
+	k.turm_stufe[z] = 4
+	k.turm_wahl2[z] = (Werte.TURM_STUFE_2_WAHL[art] as Dictionary).keys()[0]
+	k.turm_faehigkeit[z] = (Werte.turm_stufe_3(art) as Dictionary).keys()[2]
+	k.turm_stufe4[z] = vier

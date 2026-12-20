@@ -881,7 +881,7 @@ func _baue_schritte() -> Array:
 			"budget": func(): return Werte.KOSTEN_TURM + maxi(0, 4 - p.freie_waelle) * Werte.kosten_wall(),   # T aus bis zu 4 neuen Erdwällen
 			"haelt": func(): return _hat_ausbau(Karte.TURM), "rueck": "Der Turm ist weg.",
 			"fertig": func(): return _hat_ausbau(Karte.TURM)},
-		{"id": "turm_menue", "text": "Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: Stufe 2 fest, auf Stufe 3 wählst du eine von zwei Fähigkeiten.",
+		{"id": "turm_menue", "text": "Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: auf Stufe 2 und 3 wählst du je eine von drei Fähigkeiten.",
 			"hinweis": "Linksklick auf den Turm",
 			"ziel": func(): return _feld(_erster_ausbau(Karte.TURM)) if _hat_ausbau(Karte.TURM) else Rect2(),
 			"fertig": func(): return _menue_offen(true)},

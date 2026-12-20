@@ -184,7 +184,7 @@ func _punkt2_start() -> void:
 	n.feld_n = 0
 	var ok := n.befoerdern(e, "sprengung")
 	var p := n.person_von(e)
-	merk["befoerdert"] = Nemesis.voller_name(p)
+	merk["befoerdert"] = Nemesis.anzeige_name(p)
 	pruefe(ok and e._sprite.has_meta("nemesis_look") and e.get_node_or_null("Rang") != null, "befördert: %s mit Look und Rangwinkel" % str(merk["befoerdert"]))
 
 
@@ -267,7 +267,7 @@ func _punkt3_ende() -> void:
 	pruefe(n.versetzt.size() == 1 and not zeile.is_empty() and str(zeile[2]).contains("Frisch"), "versetzt mit Nachfolger")
 	if not zeile.is_empty():
 		var satz := Nemesis.versetzt_satz(str(zeile[0]), str(zeile[2]))
-		pruefe(satz == "Hauptgefreiter Alt0 ‚der Rest‘ degradiert – Gefreiter Frisch ‚der Neue‘ nimmt seinen Platz in der Liste", satz)
+		pruefe(satz == "Alt0 ‚der Rest‘ degradiert – Gefreiter Frisch ‚der Neue‘ nimmt seinen Platz in der Liste", satz)
 
 
 # ------------------------------------------------------------------ Punkt 7: der Bericht erklärt sich

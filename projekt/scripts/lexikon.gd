@@ -378,10 +378,17 @@ func _baum(e: Dictionary) -> Dictionary:
 	for s: Array in spalten:
 		zeilen = maxi(zeilen, s.size())
 	var top := TAFEL_R.position.y + BAUM_Y + 12.0
-	var stapel := STAPEL if zeilen > 2 else LIN   # bis zu zwei Wahlen (Türme): so groß wie die geraden Stufen
-	var schritt := stapel + 4.0
-	var hoehe := LIN + 10.0 if zeilen == 1 else zeilen * schritt - 4.0
-	var mitte := roundf(top + (LIN / 2.0 if zeilen == 1 else hoehe / 2.0))
+	var bau := _bau_kachel(pfad)   # Bauten: so groß, dass jedes Bild ganz hineinpasst
+	var lin := maxf(LIN, bau)
+	var stapel := bau if bau > 0.0 else (STAPEL if zeilen > 2 else LIN)   # bis zu zwei Wahlen: so groß wie die geraden Stufen
+	var luecke := 2.0 if stapel > LIN else 4.0
+	var schritt := stapel + luecke
+	var hoehe := lin + 10.0 if zeilen == 1 else zeilen * schritt - luecke
+	var mitte := roundf(top + (lin / 2.0 if zeilen == 1 else hoehe / 2.0))
+	# drei Wahlen nebeneinander (Formtürme, MG-Stellung): neben den Kacheln ist kein Platz, die Namen stehen darunter
+	var gestapelt := spalten.filter(func(s: Array) -> bool: return _gestapelt(pfad, s) and not str(pfad[s[0]].get("gruppe", "")).begins_with("bp"))
+	if gestapelt.size() >= 3:
+		return _baum_namen_unten(spalten, zeilen, top, lin, stapel)
 	# Namensbreiten der gestapelten Spalten; passt es nicht, werden die Namen gekürzt
 	var breiten: Array = []
 	var fest := 0.0
@@ -396,7 +403,7 @@ func _baum(e: Dictionary) -> Dictionary:
 			frei_spalten += 1
 		else:
 			breiten.append(0.0)
-			fest += LIN + 12.0
+			fest += lin + 12.0
 	var platz := TAFEL_R.size.x - 20.0 - 12.0 - fest + 12.0
 	var summe := 0.0
 	for b: float in breiten:
@@ -410,15 +417,113 @@ func _baum(e: Dictionary) -> Dictionary:
 	for j in spalten.size():
 		var s: Array = spalten[j]
 		if _gestapelt(pfad, s):
-			var h := s.size() * schritt - 4.0
+			var h := s.size() * schritt - luecke
 			var y0 := roundf(mitte - h / 2.0)
 			for n in s.size():
 				rechtecke[s[n]] = Rect2(x, y0 + n * schritt, stapel, stapel)
 			x += stapel + 4.0 + float(breiten[j]) + 12.0
 		else:
-			rechtecke[s[0]] = Rect2(x, mitte - LIN / 2.0, LIN, LIN)
-			x += LIN + 12.0
-	return {"rechtecke": rechtecke, "spalten": spalten, "breiten": breiten, "top": top, "unten": top + hoehe}
+			rechtecke[s[0]] = Rect2(x, mitte - lin / 2.0, lin, lin)
+			x += lin + 12.0
+	return {"rechtecke": rechtecke, "spalten": spalten, "breiten": breiten, "top": top, "unten": top + hoehe, "namen_unten": false}
+
+
+const NAME_UNTEN := 11.0   # Platz für den Namen unter einer Kachel
+
+## Ausbaubaum mit gleich breiten Spalten; jeder Name steht mittig unter seiner Kachel.
+func _baum_namen_unten(spalten: Array, zeilen: int, top: float, lin: float, stapel: float) -> Dictionary:
+	var breite := floorf((TAFEL_R.size.x - 32.0) / spalten.size())
+	var schritt := stapel + NAME_UNTEN + 2.0
+	var hoehe := zeilen * schritt - 2.0
+	var rechtecke := {}
+	var breiten: Array = []
+	for j in spalten.size():
+		var s: Array = spalten[j]
+		var kante := stapel if s.size() > 1 else lin
+		var x := TAFEL_R.position.x + 10.0 + roundf(breite * j + (breite - kante) / 2.0)
+		var y0 := roundf(top + (hoehe - (s.size() * schritt - 2.0)) / 2.0)
+		for n in s.size():
+			rechtecke[s[n]] = Rect2(x, y0 + n * schritt, kante, kante)
+		breiten.append(breite - 2.0)
+	var liste: Array = []
+	for i in rechtecke.size():
+		liste.append(rechtecke[i])
+	return {"rechtecke": liste, "spalten": spalten, "breiten": breiten, "top": top, "unten": top + hoehe, "namen_unten": true}
+
+
+## Kantenlänge der Knoten im Ausbaubaum eines Bauwerks: Bei 1280×720 (2 Bildschirmpixel je UI-Pixel) passt das größte Bild
+## 1:1 samt 2 px Rand hinein. 0 = kein Bauwerk (Truppen, Gegner behalten ihre festen Größen).
+func _bau_kachel(pfad: Array) -> float:
+	var groesste := 0.0
+	for k: Dictionary in pfad:
+		if _eingepasst(k["bild"]):
+			var g := _bemalt(k["bild"]).size
+			groesste = maxf(groesste, maxf(g.x, g.y))
+	return 0.0 if groesste == 0.0 else maxf(STAPEL, ceilf((groesste + 2.0 * EINPASS_RAND) / Stil.UI_SKALA))
+
+
+const EINPASS_RAND := 2.0   # Bildschirmpixel zwischen Bild und Kachelrahmen
+
+## Bild eines Bauwerks (Turm, Batterie, MG-Nest)? Es steht im Ausbaubaum immer ganz in seiner Kachel.
+static func _eingepasst(b: Dictionary) -> bool:
+	return b.has("nest") or b.get("bau", false)
+
+
+var _bemalt_merk := {}   # Bild -> bemalter Bereich seiner Zelle
+
+## Nicht durchsichtiger Bereich der Zelle über alle Bilder, die der Knoten zeigen kann (auch die bewegten).
+func _bemalt(b: Dictionary) -> Rect2:
+	var nest := b.has("nest")
+	var stand := str(b.get("nest", ""))
+	var tex: Texture2D = _lade(Werte.NEU + (MgBild.BLATT_DOPPEL if MgBild.DOPPEL.has(stand) else MgBild.BLATT)) if nest else b.get("tex")
+	if tex == null:
+		return Rect2()
+	var schluessel := [tex.resource_path, b.get("nest", ""), b.get("ursprung", Vector2.ZERO), b.get("reihe", 0), b.get("karte_reihe", 0)]
+	if not _bemalt_merk.has(schluessel):
+		var zelle: Vector2 = (MgBild.ZELLE_DOPPEL if MgBild.DOPPEL.has(stand) else MgBild.ZELLE) if nest else b["zelle"]
+		var orte: Array = _nest_teile(str(b["nest"])).map(func(r: Rect2) -> Vector2: return r.position) if nest else []
+		if not nest:
+			for reihe: int in [int(b["reihe"]), int(b.get("karte_reihe", 0))]:
+				for i in int(b.get("n", 1)):
+					orte.append(b.get("ursprung", Vector2.ZERO) + Vector2(i, reihe) * zelle)
+		var bild := tex.get_image()
+		if bild.is_compressed():
+			bild.decompress()
+		var feld := Rect2i()
+		for o: Vector2 in orte:
+			var teil := bild.get_region(Rect2i(Vector2i(o), Vector2i(zelle))).get_used_rect()
+			feld = teil if feld.size == Vector2i.ZERO else (feld.merge(teil) if teil.size != Vector2i.ZERO else feld)
+		_bemalt_merk[schluessel] = Rect2(feld)
+	return _bemalt_merk[schluessel]
+
+
+## Die drei Lagen des MG-Nests im Blatt: Sockel, Anbauteile, Geschütz.
+static func _nest_teile(stand: String) -> Array:
+	return MgBild.ebenen(stand).map(func(nr: int) -> Rect2: return MgBild.ausschnitt(nr, MgBild.DOPPEL.has(stand)))
+
+
+## Bild eines Bauwerks ganz in die Kachel `r`: ohne leeren Rand, mittig, in ganzen Bildschirmpixeln je Bildpunkt (in sehr
+## kleinen Fenstern der nächste ganze Teiler).
+func _male_eingepasst(ci: CanvasItem, b: Dictionary, r: Rect2, bewegt: bool) -> void:
+	var feld := _bemalt(b)
+	if feld.size.x <= 0.0 or feld.size.y <= 0.0:
+		return
+	var sk := Stil.skala()
+	var platz := r.size * sk - Vector2(EINPASS_RAND, EINPASS_RAND) * 2.0
+	var mal := minf(platz.x / feld.size.x, platz.y / feld.size.y)
+	mal = floorf(mal) if mal >= 1.0 else 1.0 / ceilf(1.0 / maxf(mal, 0.05))
+	var ziel := Rect2((r.get_center() * sk - feld.size * mal / 2.0).round() / sk, feld.size * mal / sk)
+	if b.has("licht"):   # dunkle Figur auf dunklem Feld: heller Schein dahinter
+		for i in 10:
+			_ellipse_auf(ci, r.get_center(), r.size * (0.46 - i * 0.032), Color(b["licht"], 0.07))
+	if b.has("nest"):
+		for teil: Rect2 in _nest_teile(str(b["nest"])):
+			ci.draw_texture_rect_region(_lade(Werte.NEU + (MgBild.BLATT_DOPPEL if MgBild.DOPPEL.has(str(b["nest"])) else MgBild.BLATT)), ziel, Rect2(teil.position + feld.position, feld.size))
+		return
+	var zelle: Vector2 = b["zelle"]
+	var bild := int(_zeit * 8.0) % int(b.get("n", 1)) if bewegt else 0
+	var reihe := int(b["reihe"]) if bewegt else int(b.get("karte_reihe", 0))
+	ci.draw_texture_rect_region(b["tex"], ziel, Rect2(b.get("ursprung", Vector2.ZERO) + Vector2(bild, reihe) * zelle + feld.position, feld.size))
 
 
 static func _gestapelt(pfad: Array, s: Array) -> bool:
@@ -590,6 +695,11 @@ static func _partner(a: Dictionary, b: Dictionary) -> int:
 	var gb := str(b.get("gruppe", ""))
 	if ga.begins_with("mg") and gb.begins_with("mg"):
 		return 1 if bool(b.get("auf_weg", false)) and ga != gb else 0   # MG-Stellung: die zwei gewählten Richtungen leuchten
+	if ga in ["t2", "t3", "t4"] and gb in ["t2", "t3", "t4"]:   # Formturm: benachbarte Stufen im Ausbaubaum
+		if absi(int(ga.right(1)) - int(gb.right(1))) != 1:
+			return 0
+		var zuerst := ga < gb
+		return 1 if Werte.turm_passt(str(a["id"] if zuerst else b["id"]), str(b["id"] if zuerst else a["id"])) else -1
 	if ga == "s2" and gb == "s3":
 		return int((Werte.STUFEN_PARTNER.get(str(a["id"]), {}) as Dictionary).get(str(b["id"]), 0))
 	if ga == "s3" and gb == "s2":
@@ -618,11 +728,13 @@ func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
 				draw_rect(Rect2(a.end.x, roundf(a.get_center().y), b.position.x - a.end.x, 1.0), pfad[nach[n]]["kenn"] if auf_pfad else linie)
 			continue
 		var bus_x := (rechtecke[nach[0]] as Rect2).position.x - 7.0
+		if bool(baum["namen_unten"]):   # mitten zwischen den Spalten, sonst läuft die Leitung durch lange Namen
+			bus_x = roundf(((rechtecke[vor[0]] as Rect2).end.x + (rechtecke[nach[0]] as Rect2).position.x) / 2.0)
 		var ys: Array = []
 		for i: int in vor:
 			var a: Rect2 = rechtecke[i]
 			var von := a.end.x
-			if _gestapelt(pfad, vor):
+			if _gestapelt(pfad, vor) and not bool(baum["namen_unten"]):
 				von = a.end.x + 4.0 + minf(float(breiten[j - 1]), Stil.breite(str(pfad[i]["kurz"]), Stil.KLEIN)) + 2.0
 			var an_sel := i == gewaehlt and _partner(sel, pfad[nach[0]]) != 0 or (_gestapelt(pfad, nach) and _partner(pfad[i], sel) == 1)
 			draw_rect(Rect2(von, roundf(a.get_center().y), bus_x - von + 1.0, 1.0), hell if an_sel else linie)
@@ -660,7 +772,10 @@ func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
 				var aussen := Stil.holo_umriss(r.grow(2.0), 5.0)
 				aussen.append(aussen[0])
 				draw_polyline(aussen, Color.WHITE, 1.0)
-			_male_bild(self, _knoten_bild(e, k), Vector2(r.get_center().x, r.end.y - 2.0), r.size - Vector2(4, 4), an, true)
+			if _eingepasst(k["bild"]):
+				_male_eingepasst(self, k["bild"], r, an)
+			else:
+				_male_bild(self, _knoten_bild(e, k), Vector2(r.get_center().x, r.end.y - 2.0), r.size - Vector2(4, 4), an, true)
 			if gedaempft:
 				draw_rect(r.grow(1.0), Color(0.04, 0.02, 0.1, 0.6))
 			var farbe := Color.WHITE if an else (Color(Stil.HOLO_TEXT, 0.35) if gedaempft else (Stil.HOLO_TEXT if p == 1 or drueber else Color(Stil.HOLO_TEXT, 0.7)))
@@ -668,7 +783,10 @@ func _zeichne_pfad(e: Dictionary, pfad: Array, gewaehlt: int) -> void:
 				farbe = (k["kenn"] as Color).lightened(0.25)
 			if gest:
 				var name := str(k["kurz"]) if Stil.mindest > 0 else _gekuerzt(str(k["kurz"]), float(breiten[j]))
-				_schreibe_passend(Vector2(r.end.x + 4.0, r.get_center().y), name, Stil.KLEIN, float(breiten[j]), farbe)
+				var ort := Vector2(r.end.x + 4.0, r.get_center().y)
+				if bool(baum["namen_unten"]):
+					ort = Vector2(r.get_center().x - minf(Stil.breite(name, Stil.KLEIN), float(breiten[j])) / 2.0, r.end.y + 6.0)
+				_schreibe_passend(ort, name, Stil.KLEIN, float(breiten[j]), farbe)
 				if p == 1:
 					draw_rect(Rect2(r.position.x - 3.0, r.get_center().y - 0.5, 2.0, 1.0), GUT)   # kleiner Haken links: passt
 				elif p == -1:
@@ -947,26 +1065,29 @@ func _male_bild(ci: CanvasItem, b: Dictionary, fuss: Vector2, box: Vector2, bewe
 
 ## MG-Stellung wie im Spiel aus ihren Ebenen (MgBild); `mit_truppe`: auf der Tafel sitzt abwechselnd jede Truppenart darin.
 func _male_nest(ci: CanvasItem, stand: String, fuss: Vector2, box: Vector2, mit_truppe: bool) -> void:
-	var blatt := _lade(Werte.NEU + MgBild.BLATT)
+	var doppel := MgBild.DOPPEL.has(stand)
+	var blatt := _lade(Werte.NEU + (MgBild.BLATT_DOPPEL if doppel else MgBild.BLATT))
 	if blatt == null:
 		return
 	var sk := Stil.skala()
-	var inhalt := Vector2(70, 60)   # so viel der Zelle ist höchstens Bild
+	var inhalt := Vector2(86 if doppel else 70, 60)   # so viel der Zelle ist höchstens Bild
 	var px := maxf(1.0, floorf(minf(box.x * 1.05 / inhalt.x, box.y / inhalt.y) * sk)) / sk
-	var o := ((fuss + (MgBild.VERSATZ + Vector2(2, -3)) * px) * sk).round() / sk
-	var nr := maxi(0, MgBild.STAENDE.find(stand))
-	var ziel := Rect2(o, MgBild.ZELLE * px)
-	ci.draw_texture_rect_region(blatt, ziel, MgBild.ausschnitt(MgBild.stufe_von(stand)))
-	if mit_truppe:
+	var versatz := MgBild.VERSATZ_DOPPEL if doppel else MgBild.VERSATZ
+	var o := ((fuss + (versatz + Vector2(2, -3)) * px) * sk).round() / sk
+	var teile := _nest_teile(stand)
+	var ziel := Rect2(o, (teile[0] as Rect2).size * px)
+	ci.draw_texture_rect_region(blatt, ziel, teile[0])
+	for i in (2 if doppel else 1) if mit_truppe else 0:
 		var arten := Werte.MG_BESATZUNG_TEXT.keys()
-		var g := Werte.grafik_daten(Werte.EINHEITEN[arten[int(_zeit / 2.4) % arten.size()]])
+		var g := Werte.grafik_daten(Werte.EINHEITEN[arten[(int(_zeit / 2.4) + i) % arten.size()]])
+		var platz: Vector2 = MgBild.PLAETZE[i] if doppel else MgBild.FIGUR_VERSATZ
 		var z := float(g["zelle"])
 		var fp := px * float(g["massstab"]) / MgBild.MASSSTAB
-		var ort := o - MgBild.VERSATZ * px + Vector2(-z / 2.0 + MgBild.FIGUR_VERSATZ.x, -z + MgBild.FIGUR_VERSATZ.y) * fp
+		var ort := o - versatz * px + Vector2(-z / 2.0 + platz.x, -z + platz.y) * fp
 		var bild := int(_zeit * 4.0) % int((g["bilder"] as Array)[0])
 		ci.draw_texture_rect_region(_lade(str(g["blatt"])), Rect2(ort, Vector2(-z, z) * fp), Rect2(bild * z, 0, z, z))   # Blick nach links
-	ci.draw_texture_rect_region(blatt, ziel, MgBild.ausschnitt(4 + nr))
-	ci.draw_texture_rect_region(blatt, ziel, MgBild.ausschnitt(4 + MgBild.STAENDE.size() + nr))
+	ci.draw_texture_rect_region(blatt, ziel, teile[1])
+	ci.draw_texture_rect_region(blatt, ziel, teile[2])
 
 
 func _ellipse(mitte: Vector2, halb: Vector2, farbe: Color) -> void:
@@ -1046,17 +1167,23 @@ func _truppen_bild(id: String, stufe: int, faehigkeit: String = "", wahl2: Strin
 
 
 func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
+	var b := _turm_bild_roh(art, stufe, faehigkeit)
+	b["bau"] = true
+	return b
+
+
+func _turm_bild_roh(art: String, stufe: int, faehigkeit: String) -> Dictionary:
 	var n := Werte.NEU + "tuerme/"
 	if TurmBild.BLAETTER.has(art) and ResourceLoader.exists(n + str(TurmBild.BLAETTER[art]["blatt"]).get_file()):
-		# animiertes Blatt v2 wie im Spiel – Zeilen Stufe 1, 2, 3a, 3b; 4 Ruhe- + 4 Pulsbilder
+		# animiertes Blatt v2 wie im Spiel – Zeilen Stufe 1, 2, dann je Fähigkeit; 4 Ruhe- + 4 Pulsbilder
 		var bl: Dictionary = TurmBild.BLAETTER[art]
-		var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else 2 + maxi(0, (bl["s3"] as Array).find(faehigkeit)))
+		var zeile := TurmBild.blatt_zeile(art, stufe, faehigkeit, faehigkeit)
 		return {"tex": _lade(Werte.NEU + str(bl["blatt"])), "zelle": Vector2(64, 64), "reihe": zeile, "n": 8, "karte_reihe": zeile}
 	match art:
 		"geschuetz":
 			if stufe <= 1:
 				return {"tex": _lade(n + "gef_frames.png"), "zelle": Vector2(68, 68), "reihe": 0, "n": 9, "karte_reihe": 0}
-			var r := 0 if stufe == 2 else (1 if faehigkeit == "doppelschuss" else 2)
+			var r := TurmBild.gef_reihe(stufe, faehigkeit, faehigkeit)
 			return _einzel(n + "gef_stufen.png", Vector2(68, 68), Vector2(0, r * 68))
 		"lanze":
 			var name := "lanze"
@@ -1075,7 +1202,7 @@ func _turm_bild(art: String, stufe: int, faehigkeit: String = "") -> Dictionary:
 
 func _batterie_bild(stufe: Variant) -> Dictionary:   # Zahl (alte Stufe) oder Bildname
 	var name := "bat_%d" % int(stufe) if (stufe is int) else str(stufe)
-	return {"tex": _lade(Werte.NEU + "batterie/%s.png" % name), "zelle": Vector2(48, 48), "reihe": 1, "n": 9, "karte_reihe": 0, "rand": 0.8}
+	return {"tex": _lade(Werte.NEU + "batterie/%s.png" % name), "zelle": Vector2(48, 48), "reihe": 1, "n": 9, "karte_reihe": 0, "rand": 0.8, "bau": true}
 
 
 func _wurf_bild() -> Dictionary:
@@ -1341,7 +1468,7 @@ func _pfad_stufen_v2(id: String, pfad: Array) -> void:
 			+ ([[tr("Partner"), Stil.LEUCHT, partner]] if not partner.is_empty() else [])   # nur noch die Fallen
 			+ [[tr("Hinweis"), Stil.TEXT_BLASS, [tr("Je Fabrik eine der vier Fähigkeiten.")]]]})
 
-## Formturm mit Ausbaupfad: Grund › Stufe 2 › eine von zwei Fähigkeiten.
+## Formturm mit Ausbaubaum: Grund › Stufe 2 bis 4 mit je drei Karten.
 ## MG-Stellung – Ausbau am Nest, die Truppe ist nur Besatzung.
 func _mg_karte() -> Dictionary:
 	var W := Werte
@@ -1353,7 +1480,6 @@ func _mg_karte() -> Dictionary:
 		truppen.append("%s: %s" % [tr(str(W.EINHEITEN[t]["name"])), tr(str(W.MG_BESATZUNG_TEXT[t]))])
 	var eins: Dictionary = W.mg_ausbau(0, true)
 	var zwei: Dictionary = W.mg_ausbau(1, true)
-	var weg := "%s+%s" % _mg_weg
 	var pfad: Array = [{"kurz": tr("Nest"), "bild": bild, "abschnitte": [[tr("Was sie macht"), Stil.LEUCHT, [
 		tr("Nur mit Sonde 7: Jede Stellung ist ein MG-Nest. Es schießt, solange eine Truppe darin steht."),
 		tr("Feuerstoß %s s, dann %s s Abkühlen. Ohne Ziel endet der Stoß nach %s s und kühlt anteilig ab.") % [_z(st["stoss_sek"]), _z(st["kuehl_sek"]), _z(st["ohne_ziel_sek"])],
@@ -1364,12 +1490,13 @@ func _mg_karte() -> Dictionary:
 		var wahlen: Dictionary = [eins, zwei][i]
 		for k: String in wahlen:
 			pfad.append(_mg_knoten(wahlen[k], k if i == 0 else "%s+%s" % [_mg_weg[0], k], "mg%d" % (i + 1),
-				tr("Stufe %d · %d Budget · eine von zwei") % [i + 1, W.KOSTEN_MG_STUFE[i]]))
+				(tr("Stufe %d · %d Budget · eine von drei") if i == 0 else tr("Stufe %d · %d Budget · eine von zwei")) % [i + 1, W.KOSTEN_MG_STUFE[i]]))
 			pfad[-1]["id"] = k
 			pfad[-1]["auf_weg"] = k == _mg_weg[i]
 	var titel := "%s + %s" % [tr(str(eins[_mg_weg[0]]["name"])), tr(str(zwei[_mg_weg[1]]["name"]))]
-	for k: String in W.MG_SONDER[weg]:
-		pfad.append(_mg_knoten((W.MG_SONDER[weg][k] as Dictionary).merged(W.MG_SONDER_STOSS.get(k, {}), true), k, "mg3",
+	var sonder := W.mg_sonder_wahl(_mg_weg, true)
+	for k: String in sonder:
+		pfad.append(_mg_knoten(sonder[k], MgBild.stand(_mg_weg + [k]), "mg3",
 			tr("Stufe 3 nach %s · %d Budget") % [titel, W.KOSTEN_MG_STUFE[2]]))
 	return {"name": tr("MG-Stellung"), "kennung": "MG-Stellung", "unter": tr("Stellung mit eigenem Ausbau (Sonde 7)"), "marke": "%d · [3]" % W.KOSTEN_MG_STELLUNG, "bild": bild,   # sprache: fest (Kennung)
 		"werte": [[tr("Schaden"), _z(st["schaden"])], [tr("Im Stoß alle"), _z(st["takt"]) + " s"], [tr("Stoß / Abkühlen"), tr("%s / %s s") % [_z(st["stoss_sek"]), _z(st["kuehl_sek"])]], [tr("Reichweite"), _z(n["reichweite"])], [tr("Stufen"), "%d / %d / %d" % [W.KOSTEN_MG_STUFE[0], W.KOSTEN_MG_STUFE[1], W.KOSTEN_MG_STUFE[2]]]],
@@ -1426,6 +1553,7 @@ func _pliplop_karte() -> Dictionary:
 			pfad.append({"kurz": tr(str(p["name"])) if i == 2 else "", "gruppe": "bp%d" % (i + 1), "id": name, "kenn": farbe, "bild": _turm_bild("pliplop", i + 2, name),
 				"abschnitte": [["%s %d · %s" % [tr(str(p["name"])), i + 1, st[0]], farbe, zeilen],
 					[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(p["stark"])), "– " + tr(str(p["schwach"]))]]]})
+	(pfad[0]["abschnitte"] as Array).append(_kreuz_liste("pliplop", W.PLIPLOP_TURM))
 	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": tr("Rollender Kleinturm (Irrtürmer)"), "marke": "%d · [9]" % W.KOSTEN_PLIPLOP, "bild": _turm_bild("pliplop", 1),
 		"werte": [[tr("Preis"), tr("%d, dann ×2") % W.pliplop_preis(0)], [tr("Form"), tr("Einzelwall")], [tr("Reichweite"), _z(d["reichweite"])], [tr("Schaden"), _z(d["schaden"])], [tr("Angriff alle"), _z(d["abklingzeit"]) + " s"]],
 		"pfad": pfad, "pfad_titel": tr("Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2")}
@@ -1454,6 +1582,7 @@ func _truppenturm_karte() -> Dictionary:
 			pfad.append({"kurz": tr(str(p["name"])) if i == 2 else "", "gruppe": "bp%d" % (i + 1), "id": name, "kenn": farbe, "bild": _turm_bild("truppen", i + 2, name),
 				"abschnitte": [["%s %d · %s" % [tr(str(p["name"])), i + 1, st[0]], farbe, zeilen],
 					[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(p["stark"])), "– " + tr(str(p["schwach"]))]]]})
+	(pfad[0]["abschnitte"] as Array).append(_kreuz_liste("truppen", W.TRUPPENTURM_PFADE))
 	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": tr("Turm mit eigener Besatzung"), "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild("truppen", 1),
 		"werte": [[tr("Preis"), str(W.KOSTEN_TURM)], [tr("Stützen"), str(d["nachbarn"])], [tr("Reichweite"), _z(d["reichweite"])], [tr("Besatzung"), tr("%d Technogunner") % int(d["gunner"])]],
 		"pfad": pfad, "pfad_titel": tr("Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2")}
@@ -1476,16 +1605,29 @@ func _turmkarte(art: String, extra: Array) -> Dictionary:
 			tr("Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt."),
 			tr("Arbeitet ohne Truppe und auch im Rauch. Sein Erdwall hält Sprengern stand."),
 			tr("Myr-Drohnen legen ihn lahm. Nach %d s startet er mit halbem Leben neu.") % roundi(W.TURM_LAHM_SEK)]]]},
-		{"kurz": tr("St. 2"), "bild": _turm_bild(art, 2), "abschnitte": [[tr("Stufe 2 · %d Budget") % W.KOSTEN_TURM_STUFE[0], Stil.GOLD, [tr(str(W.TURM_STUFE_2[art]["text"]))]]]},
 	]
 	var verbund := _turm_verbund(art)   # Stufen v2 – welche Truppen-Karten mit diesem Turm zusammenspielen
 	if not verbund.is_empty():
 		(pfad[0]["abschnitte"] as Array).append([tr("Mit Truppen (Stufe 2 und 3)"), Stil.LEUCHT, verbund])
-	for f: String in (W.TURM_STUFE_3[art] as Dictionary):
-		var s3: Dictionary = W.TURM_STUFE_3[art][f]
-		pfad.append({"kurz": tr(str(s3["name"])).split(" ")[0], "zweig": true, "bild": _turm_bild(art, 3, f), "abschnitte": [
-			[tr("Stufe 3 · %s · %d Budget") % [tr(str(s3["name"])), W.KOSTEN_TURM_STUFE[1]], Stil.GOLD, [tr(str(s3["text"]))]],
-			[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(s3["stark"])), "– " + tr(str(s3["schwach"]))]]]})
+	# Drei Stufen mit je drei Karten; passende Partner leuchten, alles andere ist gedämpft (Werte.TURM_PARTNER)
+	var preise: Array = W.KOSTEN_TURM_STUFE + ([W.KOSTEN_TURM_STUFE_4] as Array[int])
+	for nr in [2, 3, 4]:
+		var wahl: Dictionary = [W.TURM_STUFE_2_WAHL[art], W.turm_stufe_3(art), W.TURM_STUFE_4_WAHL[art]][nr - 2]
+		for f: String in wahl:
+			var e: Dictionary = wahl[f]
+			var text: Array = [tr(str(e["text"]))]
+			if nr == 2:
+				text.append(tr(str(W.TURM_STUFE_2_GRUND_TEXT[art])))
+			if e.has("s3"):
+				text.append(tr("Aus Stufe 3: %s") % tr(str(e["s3"])))
+			if nr == 4:
+				text.append(tr("Nur mit Irrtürmer und Paul."))
+			var knoten := {"kurz": tr(str(e["name"])), "gruppe": "t%d" % nr, "id": f, "bild": _turm_bild(art, nr, f), "abschnitte": [
+				[tr("Stufe %d · %s · %d Budget") % [nr, tr(str(e["name"])), preise[nr - 2]], Stil.GOLD, text],
+				[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(e["stark"])), "– " + tr(str(e["schwach"]))]]]}
+			if nr == 2:
+				knoten["kenn"] = Color(str(W.TURM_KENNFARBE[e["kenn"]]))
+			pfad.append(knoten)
 	return {"name": tr(str(d["name"])), "kennung": d["name"], "unter": unter, "marke": "%d · [4]" % W.KOSTEN_TURM, "bild": _turm_bild(art, 1), "werte": w, "pfad": pfad}
 
 
@@ -1500,6 +1642,15 @@ func _turm_verbund(art: String) -> Array:
 	if W.BESATZUNG_TUERME.has(art):
 		z.append(tr("Besatzung: Eine Truppe steigt ein und ist dort unverwundbar. Sie schießt nicht selbst – der Turm übernimmt ihre Eigenart und ihre Stufe-2-Wirkung."))
 	return z
+
+
+## Haupt- und Nebenpfad übers Kreuz als Abschnitt (Werte.PFAD_KREUZ).
+func _kreuz_liste(art: String, pfade: Dictionary) -> Array:
+	var z: Array = []
+	for paar: String in Werte.PFAD_KREUZ[art]:
+		var teile := paar.split("+")
+		z.append("%s + %s: %s" % [tr(str(pfade[teile[0]]["name"])), tr(str(pfade[teile[1]]["name"])), tr(str(Werte.PFAD_KREUZ[art][paar]["text"]))])
+	return [tr("Haupt- und Nebenpfad zusammen"), Stil.LEUCHT, z]
 
 
 func _batteriekarte() -> Dictionary:
@@ -1524,6 +1675,7 @@ func _batteriekarte() -> Dictionary:
 			pfad.append({"kurz": tr(str(e["name"])) if i == 2 else "", "gruppe": "bp%d" % (i + 1), "id": name, "kenn": farbe, "bild": _batterie_bild(bilder[name][i]),
 				"abschnitte": [["%s %d · %s" % [tr(str(e["name"])), i + 1, tr(str(st["name"]))], farbe, [tr(str(st["text"])), kosten]],
 					[tr("Stärken und Schwächen"), Stil.TEXT_BLASS, ["+ " + tr(str(e["stark"])), "– " + tr(str(e["schwach"]))]]]})
+	(pfad[0]["abschnitte"] as Array).append(_kreuz_liste("batterie", W.BATTERIE_PFADE))
 	return {"name": tr("Batterie"), "kennung": "Batterie", "unter": tr("Railgun mit Pilotenfabrik"), "marke": "%d · [5]" % W.KOSTEN_BATTERIE, "bild": _batterie_bild(0), "werte": w, "pfad": pfad, "pfad_titel": tr("Ausbau – ein Hauptpfad bis Stufe 3, ein Nebenpfad bis Stufe 2")}   # sprache: fest (Kennung)
 
 
@@ -1627,8 +1779,9 @@ func _baue_daten() -> void:
 			"werte": [[tr("Leben"), _z(laser["leben"])], [tr("Reichweite"), _z(laser["reichweite"])], [tr("Schaden"), _z(laser["schaden"])], [tr("Angriff alle"), _z(laser["abklingzeit"]) + " s"]],
 			"abschnitte": [[tr("Was er macht"), TITEL, [
 				tr("Drei Laser verteidigen die Zone in der letzten Runde."),
-				tr("Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung.")]],
-				[tr("Dagegen hilft"), GUT, [tr("Im Schutz der eigenen Erdwälle vorrücken.")]]]},
+				tr("Sie schießen nur auf Bodentruppen. Erdwälle geben Deckung."),
+				tr("Der Strahl geht durch und trifft bis zu %d Truppen in einer Linie, jede weitere %d %% schwächer.") % [int(laser["ziele"]), roundi(float(laser["durchschlag"]) * 100.0)]]],
+				[tr("Dagegen hilft"), GUT, [tr("Im Schutz der eigenen Erdwälle vorrücken."), tr("Truppen verteilen statt hintereinander aufreihen.")]]]},
 	]
 
 	var truppen: Array = [
@@ -2040,7 +2193,7 @@ func _anfuehrer_karten() -> Array:
 			abschnitte.append(_paul_outfit())
 			abschnitte.append_array(PaulLeiste.uebersicht())   # Pauls Bauten und Laden: Werte je Stufe aus den Tabellen
 		if id == "irrtuermer":
-			abschnitte.append([tr("Stufe 4: Verwandlungen (A/B je Turm)"), Stil.GOLD, _stufe4_zeilen(), _stufe4_arten().map(func(art: String) -> Dictionary: return _turm_bild(art, 3)), "wahl"])
+			abschnitte.append([tr("Stufe 4: Verwandlungen (eine je Turm)"), Stil.GOLD, _stufe4_zeilen(), _stufe4_arten().map(func(art: String) -> Dictionary: return _turm_bild(art, 3)), "wahl"])
 			abschnitte.append([tr("Truppenturm"), Stil.LEUCHT, _truppenturm_zeilen()])
 		if not frei:
 			abschnitte.append([tr("Freischalten"), Stil.GOLD, [Anfuehrer.freischalt_text(id)]])
@@ -2075,12 +2228,12 @@ func _paul_outfit() -> Array:
 	return [tr("Outfit (Beförderung: Stempelkarte voll → eins von drei Teilen)"), Stil.GOLD, zeilen + _paul_kombi_zeilen(), bilder, "wahl"]
 
 
-## Türme mit zwei Verwandlungen zur Wahl; der Truppenturm hat stattdessen seine drei Pfade.
+## Türme mit Verwandlungen zur Wahl; der Truppenturm hat stattdessen seine drei Pfade.
 static func _stufe4_arten() -> Array:
 	return Werte.TURM_STUFE_4_WAHL.keys().filter(func(art: String) -> bool: return art != "truppen")
 
 
-## die Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, A/B, Name, Text und was
+## die Verwandlungen der Turm-Stufe 4 (Irrtürmer), je Zeile Turm, Buchstabe, Name, Text und was
 ## aus der Stufe-3-Fähigkeit wird – aus Werte.TURM_STUFE_4_WAHL.
 func _stufe4_zeilen() -> Array:
 	var W := Werte
@@ -2090,7 +2243,7 @@ func _stufe4_zeilen() -> Array:
 		var je: Array[String] = []
 		for k: String in W.TURM_STUFE_4_WAHL[art]:
 			var e: Dictionary = W.TURM_STUFE_4_WAHL[art][k]
-			je.append(tr("%s %s · %s: %s (Stufe 3: %s)") % [tr(str(W.TURMARTEN[art]["name"])), "AB"[i], tr(str(e["name"])), tr(str(e["text"])), tr(str(e["s3"]))])   # sprache: fest (Buchstaben A/B)
+			je.append(tr("%s %s · %s: %s (Stufe 3: %s)") % [tr(str(W.TURMARTEN[art]["name"])), "ABC"[i], tr(str(e["name"])), tr(str(e["text"])), tr(str(e["s3"]))])   # sprache: fest (Buchstaben A bis C)
 			i += 1
 		z.append("\n".join(je))
 	if W.STUFE_4_JE_ART > 0:
@@ -2241,6 +2394,8 @@ func _ring_karten() -> Array:
 		for i in 3:
 			schuss.append(tr("St. %d: %s") % [i + 1, tr(str(stufen[i]["text"]))])
 		var s3: Dictionary = (Werte.STUFE_3[truppe] as Dictionary).get(r, {})
+		if BefehlRinge.hinweis(r) != "":
+			schuss.append(BefehlRinge.hinweis(r))   # ehrlich: der Ring lässt dort spät nach
 		var abschnitte: Array = [[tr("Grundschuss"), Stil.LEUCHT, schuss]]
 		if (stufen[0] as Dictionary).has("takt") or (stufen[0] as Dictionary).has("anlauf"):
 			# bei den Helden ohne Hitze – Munition und Salven

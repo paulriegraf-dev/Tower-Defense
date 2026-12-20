@@ -372,7 +372,7 @@ func ist_sonde_einheit(e: Einheit) -> bool:
 
 func einheit_von(p: Dictionary) -> Einheit:
 	var e: Variant = _einheit_von.get(int(p.get("id", -1)), null)
-	if e is Einheit and is_instance_valid(e):
+	if is_instance_valid(e) and e is Einheit:
 		return e as Einheit
 	return null
 
@@ -553,6 +553,8 @@ func einkleiden(e: Einheit, p: Dictionary) -> void:
 	_zuordnen(e, p)
 	if benannt(p) and str(p.get("faehigkeit", "")) == "":
 		p["faehigkeit"] = NemesisFaehigkeiten.ziehen(str(p["art"]), "", false)   # ältere Einträge ohne Fähigkeit
+	elif not benannt(p) and faehigkeiten != null:
+		p["faehigkeit"] = faehigkeiten.naechste_fuer(str(p["art"]))   # auch Namenlose können eine Sache
 	var rang := int(p["rang"])
 	var leben_mal := 1.0 + Werte.NEMESIS_RANG_BONUS * rang
 	e.daten = e.daten.duplicate()
@@ -1103,6 +1105,9 @@ func rettet(e: Einheit) -> bool:
 	e._ausstehend.clear()
 	e._sprite.scale = Vector2(e._sprite.scale.x, e._sprite.scale.x * 0.45)   # sackt zusammen
 	e._sprite.modulate = Color(0.55, 0.55, 0.62)
+	var fs := e.get_node_or_null("Frontschild") as CanvasItem   # sprache: fest (Knotenname)
+	if fs != null:
+		fs.visible = false   # er hält nichts mehr
 	_aus_trupp(e)
 	o24.ladung_fallen_lassen(e.position)   # Sprengladung fällt trotzdem (Elitetrupp: sicher); 26.11.: liegt 20 s, höchstens 4
 	p["bergungen"] = int(p["bergungen"]) + 1
@@ -2080,12 +2085,12 @@ func _process(_delta: float) -> void:
 		if reihe.has(fokus):
 			reihe.erase(fokus)
 			reihe.append(fokus)   # das volle Schild zuletzt: es landet oben auf dem Stapel
-		if o24.auftakt.laeuft():
-			reihe.clear()   # im Auftakt schreibt die Szene die Namen selbst
+		if o24.szene_laeuft():
+			reihe.clear()   # die Szenen schreiben die Namen selbst
 		for id: int in reihe:
 			var p: Dictionary = _person_von[id]
 			var e: Variant = instance_from_id(id)
-			if not benannt(p) or not is_instance_valid(e) or not (e as Einheit).is_visible_in_tree() or not (e as Einheit)._sprite.visible:
+			if not is_instance_valid(e) or (not benannt(p) and (faehigkeiten == null or faehigkeiten.schild_zeile(e as Einheit) == "")) or not (e as Einheit).is_visible_in_tree() or not (e as Einheit)._sprite.visible:
 				continue   # unsichtbar (Sniper im Dunkeln): kein Schild
 			var u := e as Einheit
 			var fs := u.get_node_or_null("Frontschild") as Sprite2D   # Frontschild immer zur Blickrichtung   (Knotenname; sprache: fest)
@@ -2110,7 +2115,7 @@ func _process(_delta: float) -> void:
 			var text := ""
 			if o24.herausforderer != null and o24.herausforderer.ist_er(u):
 				text = str(p["name"])   # Boss-Präsenz 1e (7.12., Paul): über dem Boss nur der Eigenname (mit Rangwinkel), der Angriff steht im Banner oben
-			elif d <= Werte.NEMESIS_SCHILD_NAH and (id == fokus or fokus < 0 and _person_von.size() == 1):
+			elif benannt(p) and d <= Werte.NEMESIS_SCHILD_NAH and (id == fokus or fokus < 0 and _person_von.size() == 1):
 				text = "%s %s" % [tr(dienstgrad(p)), str(p["name"])]
 				if str(p["beiname"]) != "":
 					text += "\n" + tr("‚%s‘") % tr(str(p["beiname"]))

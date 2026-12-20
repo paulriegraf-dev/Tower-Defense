@@ -9,7 +9,9 @@ class_name NemesisKegel
 static func linien(h: NemesisHerausforderer, e: Einheit, vor: float, grad: float, zahl: int, versetzt: bool, farbe: Color, von: Vector2 = Vector2.INF, vorhalt: float = 0.0) -> Dictionary:
 	var k: Kommandant = h.spiel.kommandant
 	var ort := e.position if von == Vector2.INF else von
-	var ziel := h.vorhersage(vor + k.position.distance_to(ort) / (Werte.BOSS_GUNNER_KEGEL_TEMPO * Werte.ZELLE), vorhalt) if vorhalt > 0.0 else k.position
+	var hoehen := h.typ != null and h.typ.hoehen()
+	var da := NemesisHoehe.brakk_ort(h) if hoehen else k.position
+	var ziel := h.vorhersage(vor + k.position.distance_to(ort) / (Werte.BOSS_GUNNER_KEGEL_TEMPO * Werte.ZELLE), vorhalt) if vorhalt > 0.0 else da
 	var zu := (ziel - ort).normalized() if ziel.distance_to(ort) > 1.0 else Vector2.RIGHT
 	var m := ort + zu * 0.35 * Werte.ZELLE
 	var bg: BrakkGeschosse = h.spiel.brakk_geschosse
@@ -21,8 +23,11 @@ static func linien(h: NemesisHerausforderer, e: Einheit, vor: float, grad: float
 	var laengen: Array = []
 	for i in n:
 		var r := zu.rotated(abstand * (float(i) - float(n - 1) * 0.5))
-		var lang := weit if k.oben else h.weite_bis_wand(m, r, weit)
 		dirs.append(r)
+		if hoehen:
+			laengen.append(NemesisHoehe.linie(h, ort, m, r, weit, farbe, 0.035, NemesisHerausforderer._bg(vor + 0.12)))
+			continue
+		var lang := weit if k.oben else h.weite_bis_wand(m, r, weit)
 		laengen.append(lang)
 		bg._balken(bg._zu3d(m, hoch), bg._zu3d(m + r * lang, hoch), farbe, 0.035, NemesisHerausforderer._bg(vor + 0.12))
 	return {"m": m, "dirs": dirs, "lang": laengen, "e": e}

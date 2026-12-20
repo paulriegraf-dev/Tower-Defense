@@ -177,6 +177,14 @@ func _alles() -> void:
 		_funk()
 	if _teil("heil"):
 		_heil()
+	if _teil("formen"):
+		_fokus()
+		_salve()
+		_speicher()
+		_munition()
+		_netz()
+	if _teil("weiter"):
+		_s3_wirkt_weiter()
 	if _teil("speichern"):
 		_speichern()
 	Werte.setze_anfuehrer("brakk")
@@ -220,10 +228,10 @@ func _kauf() -> void:
 	_pruefe(is_equal_approx(k.turm_leben(p), 90.0 * Werte.TURM_LEBEN_STUFE[3]), "Turmleben Stufe 4 bleibt (×3,5)")
 	var q := p + Vector2i(3, 0)
 	_turm(q, "geschuetz", 3, "doppelschuss")
-	_pruefe(Werte.STUFE_4_JE_ART == 2 and m.grenze_hindernis(q) == "" and s.werte_turm_auf(q, "krater"), "Grenze 2: zweiter Stufe-4-Geschützturm erlaubt")
+	_pruefe(Werte.STUFE_4_JE_ART == 0 and m.grenze_hindernis(q) == "" and s.werte_turm_auf(q, "krater"), "unbegrenzt: zweiter Stufe-4-Geschützturm")
 	var q3 := p + Vector2i(1, 2)
 	_turm(q3, "geschuetz", 3, "schwer")
-	_pruefe(m.grenze_hindernis(q3) != "" and not s.werte_turm_auf(q3, "gatling"), "Grenze: kein dritter Stufe-4-Geschützturm (STUFE_4_JE_ART = %d)" % Werte.STUFE_4_JE_ART)
+	_pruefe(m.grenze_hindernis(q3) == "" and s.werte_turm_auf(q3, "gatling") and int(k.turm_stufe[q3]) == 4, "unbegrenzt: dritter Stufe-4-Geschützturm")
 	var r := p + Vector2i(5, 0)
 	_turm(r, "frost", 3, "sproede")
 	_pruefe(m.grenze_hindernis(r) == "" and s.werte_turm_auf(r, "kryo"), "andere Turmart: Stufe 4 frei")
@@ -506,26 +514,25 @@ func _heil() -> void:
 		_pruefe(false, "Platz für den Heil-Test")
 		return
 	var t := p + Vector2i(0, 2)
-	_turm(t, "heil", 4, "lazarett", "wiederaufbereiter")
+	_turm(t, "heil", 4, "weitbereich", "wiederaufbereiter")
 	var e := _truppe(t + Vector2i(1, 0))
+	e.position = k.mitte(t) + Vector2(4.4 * Werte.ZELLE, 0)   # Umkreis des Weitbereichs
 	e.leben = 0.0
 	_pruefe(s.lazarett_rettet(e) and is_equal_approx(e.leben, e.max_leben * 0.5), "Wiederaufbereiter: gefallene Truppe steht mit halbem Leben auf")
 	e.leben = 0.0
-	var zweite: bool = s.lazarett_rettet(e)
-	_pruefe(zweite and s._lazarett_genutzt.has(t), "innerhalb der 10 s hilft nur noch das Feldlazarett (kommt dazu)")
-	s._lazarett_genutzt[t] = 3
-	e.leben = 0.0
-	_pruefe(not s.lazarett_rettet(e), "danach fällt sie (Sperre 10 s, Lazarett dreimal je Runde)")
+	_pruefe(not s.lazarett_rettet(e), "innerhalb der 10 s fällt sie (Sperre)")
 	s._kampf_sek += 10.5
 	e.leben = 0.0
-	_pruefe(s.lazarett_rettet(e), "nach 10 s wieder")
+	e.position = k.mitte(t) + Vector2(4.7 * Werte.ZELLE, 0)
+	_pruefe(not s.lazarett_rettet(e), "Wiederaufbereiter mit Weitbereich: bei 4,7 Feldern nicht mehr")
+	e.position = k.mitte(t) + Vector2(4.4 * Werte.ZELLE, 0)
+	_pruefe(s.lazarett_rettet(e), "nach 10 s wieder, bis 4,5 Felder")
 	var lahm := p + Vector2i(2, 2)
 	_turm(lahm, "geschuetz", 1)
 	k.schade_turm(lahm, 1.0e6)
 	_pruefe(k.turm_lahm(lahm), "Turm im Umkreis lahmgelegt")
 	m.tick(0.05)
 	_pruefe(not k.turm_lahm(lahm), "Wiederaufbereiter: lahmgelegter Turm läuft sofort wieder")
-	s._lazarett_genutzt.clear()
 	_raeumen()
 	# Entzugspuls
 	p = _frei(8, 5)
@@ -550,7 +557,7 @@ func _heil() -> void:
 		m.abkling.erase(t)
 		g.leben = 100.0
 		m._entzug(t, 0.0)
-	_pruefe(truppe.entzug_schild <= 40.0 and float(k.turm_schild.get(nachbar, 0.0)) <= 40.0, "Schild höchstens 40 je Ziel")
+	_pruefe(truppe.entzug_schild <= 40.0 and float(k.turm_schild.get(nachbar, 0.0)) <= 80.0, "Schild höchstens 40 je Truppe, mit Instandsetzung 80 je Turm")
 	var v := truppe.leben
 	truppe.nimm_schaden(10.0)
 	_pruefe(is_equal_approx(truppe.leben, v), "Truppenschild fängt Schaden ab")
@@ -561,6 +568,285 @@ func _heil() -> void:
 	truppe.leben = heil_vorher
 	m.runde_ende()
 	_pruefe(k.turm_schild.is_empty(), "Rundenende: Turmschilde verfallen (Truppen kommen ohnehin neu)")
+	_raeumen()
+
+
+# ------------------------------------------------------------------ die dritten Verwandlungen
+
+## Turm in freiem Gelände samt Feld rechts daneben; `w2` = Stufe-2-Wahl.
+func _form(art: String, w2: String, s3: String, s4: String) -> Vector2i:
+	var t := _frei(9, 5) + Vector2i(0, 2)
+	_turm(t, art, 4, s3, s4)
+	if w2 != "":
+		k.turm_wahl2[t] = w2
+	s.turm_formen.zaehler = {}
+	s.turm_formen.runde_ende()
+	return t
+
+
+func _fabrik(z: Vector2i) -> Vector2i:
+	s.fabriken[z] = {"typ": "technogunner", "timer": 0.0, "stufe": 0, "faehigkeit": "", "einheiten": []}
+	return z
+
+
+## Truppe der Fabrik `f` in einer Stellung auf `z`.
+func _sitzt(z: Vector2i, f: Vector2i) -> Einheit:
+	k.setze(z, Karte.WALL)
+	k.ausbau[z] = Karte.STELLUNG
+	_gebaut.append(z)
+	var e := _truppe(z)
+	e.fabrik_zelle = f
+	e.posten_zelle = z
+	e.zustand = Einheit.Zustand.AUF_POSTEN
+	k.posten[z] = e
+	return e
+
+
+func _schiesst(e: Einheit, g: Gegner, schaden: float = 1.0) -> void:
+	s.schadensquelle = "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y]
+	s.schuetze = e
+	s.schuss_herkunft = Vector2.INF
+	g.nimm_schaden(schaden)
+
+
+func _fokus() -> void:
+	var f: TurmFormen = s.turm_formen
+	var t := _form("lanze", "dicht", "thermo", "fokus")
+	var g := _gegner("hund", t + Vector2i(3, 0), 100000.0)
+	var nah := _gegner("hund", t + Vector2i(3, 0), 100000.0, Vector2(Werte.ZELLE * 0.9, 0))
+	_laufen(1.0)
+	_pruefe(absf(100000.0 - minf(g.leben, nah.leben) - 30.0 * 1.35) < 5.0, "Fokusstrahl: 30 × 1,35 Schaden je Sekunde auf ein Ziel (%.1f)" % (100000.0 - minf(g.leben, nah.leben)))
+	_pruefe(g.leben == 100000.0 or nah.leben == 100000.0, "Fokusstrahl: nur ein Ziel")
+	_laufen(1.7)
+	_pruefe(int(f.zaehler.get("fokus_knall", 0)) == 1 and maxf(g.leben, nah.leben) < 100000.0 - 120.0, "nach 2,5 s explodiert es und trifft den Nachbarn (%.0f)" % maxf(g.leben, nah.leben))
+	var ziel: Gegner = f.fokus[t][0]["g"]
+	ziel.position += Vector2(Werte.ZELLE * 30.0, 0)
+	_laufen(0.1)
+	_pruefe(f.fokus[t][0]["g"] != ziel and float(f.fokus[t][0]["ladung"]) < 0.1, "Zielwechsel: Ladung weg, sofort aufs nächste")
+	_raeumen()
+	t = _form("lanze", "schnell", "thermo", "fokus")
+	g = _gegner("hund", t + Vector2i(3, 0), 100000.0)
+	g.gefroren = 9.0
+	_laufen(1.1)
+	_pruefe(int(f.zaehler.get("fokus_knall", 0)) == 1 and g.gefroren == 0.0, "Schnellladung + Thermoschock: an Gebremsten nach 0,94 s, dann ist das Eis verbraucht")
+	_raeumen()
+	t = _form("lanze", "breit", "doppelstrahl", "fokus")
+	g = _gegner("hund", t + Vector2i(2, -1), 100000.0)
+	var h := _gegner("hund", t + Vector2i(4, 2), 100000.0)
+	_laufen(1.0)
+	_pruefe(absf(100000.0 - g.leben - 18.0) < 3.0 and absf(100000.0 - h.leben - 18.0) < 3.0, "Doppelstrahl: zwei Ziele mit je 60 %% (%.1f / %.1f)" % [100000.0 - g.leben, 100000.0 - h.leben])
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "fokus_radius")), 1.6), "Breitstrahl: Explosion 1,6 Felder")
+	_raeumen()
+	t = _form("lanze", "", "durchschlag", "fokus")
+	_turm(t + Vector2i(2, 0), "frost", 1)
+	k.ausbau.erase(t + Vector2i(2, 0))
+	g = _gegner("hund", t + Vector2i(4, 0), 100000.0)
+	_laufen(0.5)
+	_pruefe(g.leben < 100000.0 and float(k.turm_wert(t, "reichweite")) >= 8.0, "Durchschlag: durch den Erdwall, 8 Felder")
+	_raeumen()
+
+
+func _salve() -> void:
+	var f: TurmFormen = s.turm_formen
+	for s3: String in ["doppelschuss", "schwer", "bresche"]:
+		var t := _form("geschuetz", "hart", s3, "salve")
+		var b := t + Vector2i(0, 2)
+		_turm(b, "lanze", 1)
+		var sitz := _sitzt(t + Vector2i(1, -2), _fabrik(Vector2i(0, 0)))
+		var g := _gegner("schild", t + Vector2i(3, 0), 100000.0)
+		g.daten = g.daten.duplicate()
+		_pruefe(f._salve(t) and int(f.zaehler.get("salve_schuss", 0)) == 3, "Salvenführer + %s: er, die Lanze und die Stellung schießen mit (%d)" % [s3, int(f.zaehler.get("salve_schuss", 0))])
+		if s3 == "bresche":
+			_pruefe(g.offen > 0.0, "Bresche: das Salvenziel ist sofort offen")
+		if s3 == "schwer":
+			_pruefe(is_equal_approx(float(k.turm_wert(t, "salve_eigen")), 2.5), "Schwere Munition: eigener Salvenschuss ×2,5")
+		f._salve(t)
+		_pruefe(int(f.zaehler.get("salve_schuss", 0)) == 3, "je Bauwerk höchstens ein Zusatzschuss in 4 s")
+		k.posten.erase(sitz.posten_zelle)
+		s.fabriken.erase(Vector2i(0, 0))
+		_raeumen()
+
+
+func _speicher() -> void:
+	var f: TurmFormen = s.turm_formen
+	for s3: String in ["schockfrost", "sproede", "laehmung"]:
+		var t := _form("frost", "tief", s3, "speicher")
+		var b := t + Vector2i(2, 2)
+		_turm(b, "geschuetz", 1)
+		var g := _gegner("hund", t + Vector2i(3, 0), 100000.0)
+		s.turmfeuer.abkling[b] = 99.0
+		_laufen(1.0)
+		_pruefe(g.gefroren <= 0.0, "Kältespeicher pulst nicht")
+		s.turmfeuer.abkling[b] = 0.0
+		_laufen(0.1)
+		_pruefe(g.gefroren > 0.0 and is_equal_approx(g.frost_tempo, 0.48), "Frostmunition des Geschützes bremst auf 48 % (Tiefkälte)")
+		_pruefe({"schockfrost": g.eingefroren, "sproede": g.sproede, "laehmung": g.gelaehmt}[s3] > 0.0, "… und trägt die Stufe-3-Wahl %s" % s3)
+		_raeumen()
+
+
+func _munition() -> void:
+	var f: TurmFormen = s.turm_formen
+	for s3: String in ["weitbereich", "instand", "schutzpuls"]:
+		var t := _form("heil", "dosis", s3, "munition")
+		f.pflege()
+		var e := _truppe(t + Vector2i(1, 0))
+		e.fabrik_zelle = Vector2i(3, 3)
+		var vorn := _truppe(t + Vector2i(7, 0))
+		vorn.leben = vorn.max_leben if s3 == "schutzpuls" else 20.0
+		var g := _gegner("hund", t + Vector2i(7, 1), 100000.0)
+		var b := t + Vector2i(8, 2)
+		_turm(b, "geschuetz", 1)
+		k.turm_schaden[b] = 40.0
+		for i in 3:
+			_schiesst(e, g)
+		_pruefe(int(f.zaehler.get("muni", 0)) == 0, "Heilmunition: drei Treffer heilen noch nicht")
+		_schiesst(e, g)
+		if s3 == "schutzpuls":
+			_pruefe(vorn.puls_schild > 0.0, "Schutzpuls: Überschuss wird Schild")
+		else:
+			_pruefe(is_equal_approx(vorn.leben, 36.0), "der vierte heilt die Truppe vorn um 16 (Starke Dosis, %.1f)" % vorn.leben)
+		_pruefe((float(k.turm_schaden.get(b, 0.0)) < 40.0) == (s3 == "instand"), "Türme heilt sie nur mit Instandsetzung")
+		var nachher := vorn.leben
+		for i in 8:
+			_schiesst(e, g)
+		_pruefe(vorn.leben == nachher, "höchstens eine Heilung je Truppe und Sekunde")
+		s._kampf_sek += 1.1
+		for i in 4:
+			_schiesst(e, g)
+		_pruefe(vorn.leben > nachher or s3 == "schutzpuls", "nach 1 s wieder")
+		_raeumen()
+
+
+func _netz() -> void:
+	var f: TurmFormen = s.turm_formen
+	for s3: String in ["verstaerker", "peilsender", "einsatz"]:
+		var t := _form("funk", "boden", s3, "netz")
+		var fa := _fabrik(Vector2i(0, 0))
+		var fb := _fabrik(Vector2i(0, 1))
+		var antenne := _sitzt(t + Vector2i(1, 2), fa)
+		var fern := _sitzt(t + Vector2i(8, -1), fa)
+		var fremd := _sitzt(t + Vector2i(8, 1), fb)
+		f.pflege()
+		_pruefe(f.vernetzt(fa) and not f.vernetzt(fb) and s.funk_faktor(fern.posten_zelle) < 1.0 and s.funk_faktor(fremd.posten_zelle) == 1.0, "Fabriknetz: nur die Fabrik mit Antenne ist vernetzt (%.2f)" % s.funk_faktor(fern.posten_zelle))
+		_pruefe(is_equal_approx(s.funk_faktor(fern.posten_zelle), s.funk_faktor(antenne.posten_zelle)), "ferne Truppen bekommen denselben Bonus")
+		_pruefe(s.peilung(fern.posten_zelle) == (s3 == "peilsender") and (k.peil_weite(fern.posten_zelle) > 0.0) == (s3 == "peilsender"), "Peilsender im Netz: Klarsicht und Reichweite")
+		_pruefe(s.turm_pfade.funk_wirkt(t, fern.posten_zelle), "Einsatzfunk erreicht die ferne Stellung")
+		var boden := _truppe(t + Vector2i(8, 2))
+		boden.fabrik_zelle = fa
+		_pruefe(s.turm_pfade.boden_faktor(boden) < 1.0, "Bodenkanal: auch ferne Bodentruppen der Fabrik")
+		k.posten.erase(antenne.posten_zelle)
+		f.pflege()
+		_pruefe(s.funk_faktor(fern.posten_zelle) == 1.0 and k.netz_weite.is_empty(), "Antenne gefallen: Netz aus")
+		k.posten[antenne.posten_zelle] = antenne
+		f.pflege()
+		_pruefe(s.funk_faktor(fern.posten_zelle) < 1.0, "Nachrücker sitzt: Netz wieder an")
+		for e: Einheit in [antenne, fern, fremd]:
+			k.posten.erase(e.posten_zelle)
+		s.fabriken.erase(fa)
+		s.fabriken.erase(fb)
+		_raeumen()
+		f.pflege()
+
+
+## Stufe-3-Fähigkeiten, die auf den älteren Verwandlungen früher verfielen.
+func _s3_wirkt_weiter() -> void:
+	var t := _form("geschuetz", "", "doppelschuss", "gatling")
+	var nah := _gegner("hund", t + Vector2i(1, 0), 1000.0)
+	var nah2 := _gegner("hund", t + Vector2i(2, 0), 1000.0)
+	var weit := _gegner("hund", t + Vector2i(3, 0), 1000.0)
+	_laufen(0.05)
+	_pruefe(nah.leben < weit.leben and is_equal_approx(nah.leben, nah2.leben) and weit.leben < 1000.0, "Gatling + Doppelschuss: die zwei nächsten doppelt")
+	_raeumen()
+	t = _form("geschuetz", "", "bresche", "gatling")
+	nah = _gegner("hund", t + Vector2i(1, 0), 100000.0)
+	_laufen(1.3)
+	_pruefe(nah.offen > 0.0, "Gatling + Bresche: nach 1,2 s offen")
+	_raeumen()
+	t = _form("geschuetz", "", "doppelschuss", "krater")
+	nah = _gegner("hund", t + Vector2i(6, 0), 1000.0)
+	_laufen(2.5)
+	_pruefe(int(m.zaehler.get("krater_zweite", 0)) == 1 and is_equal_approx(nah.leben, 1000.0 - 210.0), "Krater + Doppelschuss: zweite Granate mit 50 %% (%.0f)" % nah.leben)
+	_raeumen()
+	t = _form("geschuetz", "", "bresche", "krater")
+	nah = _gegner("hund", t + Vector2i(6, 0), 1000.0)
+	_laufen(1.5)
+	_pruefe(nah.offen > 0.0, "Krater + Bresche: alles im Einschlag offen")
+	k.turm_faehigkeit[t] = "schwer"
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "krater_sek")), 14.0), "Krater + Schwere Munition: 14 s")
+	_raeumen()
+	for s3: String in ["schockfrost", "sproede", "laehmung"]:
+		t = _form("frost", "", s3, "gletscher")
+		var c := t + Vector2i(3, 0)
+		nah = _gegner("hund", c + Vector2i(1, 0), 1000.0)
+		m.eis[c] = t
+		m._eis_schock(t, c)
+		m._eis_wirkt()
+		_pruefe((nah.eingefroren > 0.0) == (s3 == "schockfrost") and (nah.sproede > 0.0) == (s3 == "sproede") and (nah.gelaehmt > 0.0) == (s3 == "laehmung"), "Gletscher + %s wirkt um den Block" % s3)
+		m.eis.clear()
+		_raeumen()
+	t = _form("frost", "", "laehmung", "kryo")
+	nah = _gegner("hund", t + Vector2i(1, 0), 1000.0)
+	var toter := _gegner("hund", t + Vector2i(1, 0), 10.0)
+	toter.gefroren = 1.0
+	m.gegner_tot(toter)
+	_pruefe(nah.eingefroren > 0.0 and nah.gelaehmt > nah.eingefroren, "Kryo-Kern + Frostlähmung: danach gelähmt")
+	_raeumen()
+	# Laserzaun mit Doppelstrahl: Wälle auf beiden Seiten
+	t = _form("lanze", "", "doppelstrahl", "laserzaun")
+	karte_leeren()
+	var r := _frei(9, 3)
+	t = r + Vector2i(4, 1)
+	_turm(t, "lanze", 4, "doppelstrahl", "laserzaun")
+	for w: Vector2i in [r + Vector2i(1, 1), r + Vector2i(7, 1)]:
+		k.setze(w, Karte.WALL)
+		_gebaut.append(w)
+	k.zaun_ziel[t] = r + Vector2i(7, 1)
+	m._zaeune_berechnen()
+	nah = _gegner("hund", r + Vector2i(2, 1), 1000.0)
+	weit = _gegner("hund", r + Vector2i(6, 1), 1000.0)
+	m._zaun_schaden(t, 1.0)
+	_pruefe(is_equal_approx(nah.leben, 880.0) and is_equal_approx(weit.leben, 880.0), "Laserzaun + Doppelstrahl: zwei Zäune mit je 60 %% (%.0f / %.0f)" % [nah.leben, weit.leben])
+	k.turm_faehigkeit[t] = "thermo"
+	m._zaeune_berechnen()
+	weit.gefroren = 5.0
+	m._zaun_schaden(t, 1.0)
+	_pruefe(is_equal_approx(weit.leben, 880.0 - 260.0) and weit.gefroren > 0.0 and is_equal_approx(nah.leben, 880.0), "Laserzaun + Thermoschock: +30 %% an Gebremsten, verbraucht nichts (%.0f)" % weit.leben)
+	k.zaun_ziel.erase(t)
+	_raeumen()
+	t = _form("lanze", "", "thermo", "orbital")
+	nah = _gegner("hund", t + Vector2i(1, 0), 2000.0)
+	nah.eingefroren = 3.0
+	m.orbital_takt[t] = 0.0
+	m._orbital(t, 0.0)
+	m._schlaege_weiter(0.7)
+	_pruefe(is_equal_approx(nah.leben, 1250.0) and nah.eingefroren == 0.0, "Orbitallanze + Thermoschock nutzt Eis (%.0f)" % nah.leben)
+	_raeumen()
+	t = _form("heil", "", "instand", "wiederaufbereiter")
+	var b := t + Vector2i(1, 2)
+	_turm(b, "geschuetz", 1)
+	k.schade_turm(b, 1.0e6)
+	m.tick(0.05)
+	_pruefe(is_equal_approx(s.turm_formen.turm_takt(b), 1.2), "Wiederaufbereiter + Instandsetzung: 20 % schneller nach dem Neustart")
+	s._kampf_sek += 5.5
+	_pruefe(s.turm_formen.turm_takt(b) == 1.0, "… nur 5 s lang")
+	k.turm_faehigkeit[t] = "schutzpuls"
+	var e := _truppe(t + Vector2i(1, 0))
+	e.leben = 0.0
+	_pruefe(m.rettet(e) and is_equal_approx(e.puls_schild, 30.0), "Wiederaufbereiter + Schutzpuls: steht mit 30 Schild auf")
+	_raeumen()
+	t = _form("heil", "", "instand", "entzug")
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "turm_schild_mal")), 2.0), "Entzugspuls + Instandsetzung: Turmschild doppelt")
+	k.turm_faehigkeit[t] = "schutzpuls"
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "schild_max")), 60.0), "Entzugspuls + Schutzpuls: bis 60")
+	k.turm_art[t] = "funk"
+	k.turm_stufe4[t] = "stoersender"
+	k.turm_faehigkeit[t] = "verstaerker"
+	_pruefe(is_equal_approx(float(k.turm_wert(t, "stoer_sek")), 3.0), "Störsender + Verstärker: 3 s rückwärts")
+	k.turm_faehigkeit[t] = "peilsender"
+	nah = _gegner("hund", t + Vector2i(1, 0), 1000.0)
+	m.abkling.erase(t)
+	m._stoersender(t, 0.0)
+	_pruefe(nah.markiert > 0.0 and is_equal_approx(nah.markier_faktor, 1.0), "Störsender + Peilsender: im Rauch sichtbar, kein Mehrschaden")
 	_raeumen()
 
 
@@ -602,7 +888,7 @@ func _speichern() -> void:
 	# Bauprotokoll-Eintrag beim Kauf
 	_raeumen()
 	var q := _frei(4, 3)
-	_turm(q + Vector2i(1, 1), "heil", 3, "lazarett")
+	_turm(q + Vector2i(1, 1), "heil", 3, "weitbereich")
 	s.werte_turm_auf(q + Vector2i(1, 1), "entzug")
 	var letzter: Dictionary = {}
 	for a: Variant in s._protokoll.get("aktionen", []):

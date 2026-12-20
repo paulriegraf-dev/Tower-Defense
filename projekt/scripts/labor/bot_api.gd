@@ -423,7 +423,9 @@ func ausbau_wahlen() -> Array:
 					for w in (Werte.TRUPPENTURM_PFADE.keys() if stufe == 1 else [""]):
 						aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 			elif stufe < Werte.turm_max_stufe() and geld >= Werte.kosten_turm_stufen()[stufe - 1]:
-				var wahlen: Array = (Werte.TURM_STUFE_3[ta] as Dictionary).keys() if stufe == 2 else [""]
+				var wahlen: Array = Werte.turm_stufe_3(ta).keys() if stufe == 2 else [""]
+				if stufe == 1 and spiel.stufe2_wahl_an(ta):
+					wahlen = (Werte.TURM_STUFE_2_WAHL[ta] as Dictionary).keys()
 				if stufe == 3 and spiel.stufe4_wahl_an(ta):
 					wahlen = (Werte.TURM_STUFE_4_WAHL[ta] as Dictionary).keys()   # Stufe-4-Verwandlung
 				for w in wahlen:
@@ -431,7 +433,7 @@ func ausbau_wahlen() -> Array:
 		elif art == Karte.STELLUNG and Werte.mg_stellung():
 			var stufe := int(k.mg_stufe.get(z, 0))
 			if stufe < 3 and geld >= Werte.KOSTEN_MG_STUFE[stufe]:
-				var moeglich: Dictionary = Werte.MG_AUSBAU[stufe] if stufe < 2 else Werte.mg_sonder_wahl(k.mg_wahl.get(z, []))
+				var moeglich: Dictionary = Werte.mg_ausbau(stufe, spiel.mg_stellung.stoss_an()) if stufe < 2 else Werte.mg_sonder_wahl(k.mg_wahl.get(z, []))
 				for w in moeglich:
 					aus.append({"a": "aufwerten", "x": z.x, "y": z.y, "wahl": str(w)})
 	return aus

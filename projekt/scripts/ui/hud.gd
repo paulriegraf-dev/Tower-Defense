@@ -78,6 +78,8 @@ const KOFFER_ZEILE_HOCH := 12.0
 var _konsole: Malflaeche
 var _tipp: Malflaeche
 var _formen: Malflaeche          # Turm [4] gewählt: welche Wallform welchen Turm ergibt (16.11.)
+var formen_offen := false        # die Formen-Tafel geht nur mit [4] bzw. Slot 4 auf und nach der Wahl einer Turmart zu
+var _wahl_marke: Malflaeche      # kleine Marke über Slot 4: was bei geschlossener Tafel an der Maus hängt
 var formvorlage := ""            # angeklickte Turmart: ihre Wallform liegt als Vorlage an der Maus
 ## Die fünf Turmformen als Raster 3×3 (Turm = T, Erdwall = #), Reihenfolge wie in der Übersicht.
 const TURM_FORMEN := [
@@ -88,7 +90,7 @@ const TURM_FORMEN := [
 	["heil", ["#..", ".T.", "..#"]],
 	["schild", [".##.", "#T.#", "#..#", ".##."]],   # Zitadelle (19.11., vorher Hof): Ring aus Erdwällen (Ecken egal), Stufe I–III, siehe ZITADELLE
 ]
-## Zitadelle in drei Stufen (19.11.): Klick auf die Karte schaltet die Vorlage I → II → III → aus.
+## Zitadelle in drei Stufen (19.11.): Klick auf die Karte schaltet die Vorlage I → II → III → I.
 const ZITADELLE := {
 	"schild": [".##.", "#T.#", "#..#", ".##."],
 	"schild2": [".####.", "#T...#", "#....#", "#....#", "#....#", ".####."],
@@ -446,6 +448,7 @@ func _ready() -> void:
 	_formen.mouse_filter = Control.MOUSE_FILTER_STOP
 	_formen.gui_input.connect(_formen_klick)
 	_formen.mouse_exited.connect(func() -> void: _form_unter = -1)
+	_wahl_marke = _flaeche(_male_wahl_marke)
 
 	baue_kacheln()
 
@@ -745,6 +748,8 @@ func aktualisiere(_delta: float) -> void:
 	if _tipp_oben.visible:
 		_tipp_oben.queue_redraw()
 	_bei_aenderung(weg_grund, [weg_text.text])
+	if _wahl_marke.visible:
+		_bei_aenderung(_wahl_marke, [wahl_art(), _marke_preis(), s.budget, _fehler])
 	if s.order24 != null:
 		_welle.visible = false   # Befehl 24 – Runde und Gegnerweg gibt es hier nicht
 		weg_grund.visible = false
@@ -974,6 +979,8 @@ func _aktualisiere_tipps() -> void:
 	elif kacheln.has(titel_typ) and _tipp_text != "" and spiel._meldung_zeit <= 0.0:
 		var k: Kachel = kacheln[titel_typ]
 		_tipp_titel = "%s  [%s]" % [tr(k.name_text), k.taste]
+	if unter == Karte.FREI and spiel.werkzeug == Karte.TURM and not formen_offen and spiel._meldung_zeit <= 0.0 and not _tipp_warnung and _formen_moeglich():
+		_tipp_text = ""   # Turmart gewählt, Tafel zu: Das Baufeld bleibt frei, die Marke an Slot 4 nennt die Wahl
 	# Zusatzkacheln – unter der Maus oder gewählt: eigener Titel, unter der Maus auch der eigene Tipp
 	for k: Kachel in wunsch_kacheln:
 		if _drueber(k) and spiel._meldung_zeit <= 0.0:
@@ -1108,6 +1115,16 @@ func _ordne_an() -> void:
 		k.position = Vector2(SCHULTER + i * (KACHEL_B * f + KACHEL_ABSTAND), 12.0)
 		i += 1
 
+	# Marke über Slot 4
+	if spiel.werkzeug != Karte.TURM:
+		formvorlage = ""   # Vorlage nur, solange man gerade einen Turm ausgesucht hat
+		formen_offen = false
+	_wahl_marke.visible = wahl_art() != "" and not formen_offen and _formen_moeglich()
+	if _wahl_marke.visible:
+		var slot: Kachel = kacheln[Karte.TURM]
+		_wahl_marke.size = Vector2(_marke_weite(), MARKE_HOCH)
+		_wahl_marke.position = Vector2(roundf(_konsole.position.x + slot.position.x + KACHEL_B * f / 2.0 - _wahl_marke.size.x / 2.0), _konsole.position.y - 8.0 - MARKE_HOCH)
+
 	# Tafel über der Konsole
 	if _tipp_text != "":
 		var g := Stil.absatz_groesse(_tipp_text, 220.0, Stil.KLEIN)
@@ -1116,14 +1133,13 @@ func _ordne_an() -> void:
 		var unten := _konsole.position.y - 10.0 if _konsole.visible else (HOEHE - RAND if spiel.brakk_modus else HOEHE - RAND - 50.0)   # Brakk-Mode – ganz unten, unter Brakks Leisten
 		if spiel.brakk_modus and spiel.ego != null and spiel.ego.anzeige.holo.aktiv() and not spiel.ego.anzeige.holo.haende():
 			unten = HOEHE - 66.0   # über der Holo-Konsole (Leben und Fähigkeiten unten Mitte)
+		if _wahl_marke.visible:
+			unten = _wahl_marke.position.y - 2.0
 		_tipp.position = Vector2(roundf((BREITE - _tipp.size.x) / 2.0), unten - th)
 	_tipp.visible = _tipp_text != ""
 
-	# Turmformen über der Tafel, solange das Turm-Werkzeug gewählt ist
-	# Ist eine Turmart gewählt, verschwinden die Kärtchen, damit man das Feld sieht. Nochmal [4] = neu wählen.
-	_formen.visible = _bauphase and _konsole.visible and not eingeklappt and spiel.werkzeug == Karte.TURM and formvorlage == ""
-	if spiel.werkzeug != Karte.TURM:
-		formvorlage = ""   # Vorlage nur, solange man gerade einen Turm ausgesucht hat
+	# Turmformen über der Tafel. Nach der Wahl einer Turmart verschwinden die Kärtchen, damit man das Feld sieht; [4] zeigt sie wieder.
+	_formen.visible = formen_offen and spiel.werkzeug == Karte.TURM and _formen_moeglich()
 	if _formen.visible:
 		_formen.size = Vector2(formen_liste().size() * FORM_SCHRITT - 3.0 + 10.0, 82.0)
 		var oben := (_tipp.position.y if _tipp.visible else _konsole.position.y - 4.0) - 6.0
@@ -1134,7 +1150,75 @@ func _ordne_an() -> void:
 	weg_grund.position = Vector2(RAND, _status.position.y + _status.size.y + 5.0)   # unter Leben und Budget
 
 
+## Ist gerade Platz für die Formen-Tafel (Bauphase, Bauleiste ausgeklappt)?
+func _formen_moeglich() -> bool:
+	return _bauphase and _konsole.visible and not eingeklappt
+
+
+## [4] bzw. Slot 4 bei gewähltem Turm-Werkzeug: die geschlossene Tafel wieder zeigen, die Wahl bleibt. false = sie ist
+## schon offen (oder hat keinen Platz), dann gilt der gewöhnliche Weg in main.waehle.
+func formen_zeigen() -> bool:
+	if formen_offen or not _formen_moeglich():
+		return false
+	formen_offen = true
+	return true
+
+
+func _formen_schliessen() -> void:
+	formen_offen = false
+	_form_unter = -1
+
+
+## Die gewählte Turmart ("" = keine): ihre Vorlage, sonst PliPlop oder Truppenturm.
+func wahl_art() -> String:
+	return formvorlage if formvorlage != "" else str(spiel.turm_wunsch)
+
+
 # ------------------------------------------------------------------ Zeichnen
+
+const MARKE_HOCH := 13.0
+const MARKE_FELD := 2.0   # ein Feld der Wallform in der Marke
+
+## Wallform der gewählten Turmart als Zeilen.
+func _wahl_raster() -> Array:
+	if ZITADELLE.has(wahl_art()):
+		return ZITADELLE[wahl_art()]
+	for f: Array in formen_liste():
+		if f[0] == wahl_art():
+			return f[1]
+	return []
+
+
+func _marke_preis() -> String:
+	var preis := _form_preis(wahl_art())
+	return tr("max") if preis == "max" else preis
+
+
+func _marke_weite() -> float:
+	return ceilf(7.0 + _wahl_raster().size() * MARKE_FELD + 4.0 + Stil.breite(str(_form_info(wahl_art())[3]), Stil.KLEIN) + 5.0 + Stil.breite(_marke_preis(), Stil.KLEIN) + 7.0)
+
+
+## Marke über Slot 4: Wallform, Name und Preis der gewählten Turmart.
+func _male_wahl_marke(ci: Control) -> void:
+	var art := wahl_art()
+	if art == "":
+		return
+	var info := _form_info(art)
+	var farbe: Color = info[2]
+	Stil.holo_pille(ci, Rect2(Vector2.ZERO, ci.size), farbe)
+	var raster := _wahl_raster()
+	var weit := raster.size() * MARKE_FELD
+	var ecke := Vector2(7.0, roundf((ci.size.y - weit) / 2.0))
+	for y in raster.size():
+		for x in (raster[y] as String).length():
+			var c: String = (raster[y] as String)[x]
+			if c != ".":
+				ci.draw_rect(Rect2(ecke + Vector2(x, y) * MARKE_FELD, Vector2(MARKE_FELD, MARKE_FELD)), farbe if c == "T" else Stil.HOLO_HELL)
+	var tx := 7.0 + weit + 4.0
+	tx += Stil.schreibe(ci, Vector2(tx, ci.size.y / 2.0), str(info[3]), Stil.KLEIN, Color.WHITE) + 5.0
+	var preis := _form_preis(art)
+	Stil.schreibe(ci, Vector2(tx, ci.size.y / 2.0), _marke_preis(), Stil.KLEIN, Stil.GOLD if preis == "max" or spiel.budget >= int(preis) else Stil.WARN)
+
 
 ## Unterkante für eine Leiste über der Konsole (wie die Turmformen; Pauls Bauten), -1 = Konsole nicht zu sehen.
 func ueber_konsole() -> float:
@@ -1355,19 +1439,20 @@ func _formen_klick(event: InputEvent) -> void:
 			Ton.klick(self)
 			var art: String = liste[i][0]
 			if art in ["pliplop", "truppen"]:
-				# eigener Turm des Irrtürmers – ein Klick wählt ihn zum Bauen (nochmal = abwählen)
+				# eigener Turm des Irrtürmers – ein Klick wählt ihn zum Bauen
 				formvorlage = ""
-				spiel.turm_wunsch = "" if spiel.turm_wunsch == art else art
+				spiel.turm_wunsch = art
+				_formen_schliessen()
 				_formen.accept_event()
 				return
 			spiel.turm_wunsch = ""
 			if art == "schild":
-				# Zitadelle – I → II → III → aus
-				var folge := {"": "schild", "schild": "schild2", "schild2": "schild3", "schild3": ""}
-				formvorlage = str(folge.get(formvorlage, "schild")) if formvorlage == "" or formvorlage.begins_with("schild") else "schild"
+				# Zitadelle – jeder weitere Klick eine Stufe höher, nach III wieder I
+				formvorlage = str({"schild": "schild2", "schild2": "schild3"}.get(formvorlage, "schild"))
 			else:
-				formvorlage = "" if formvorlage == art else art
-				spiel.turm_wunsch = formvorlage   # die angeklickte Turmart wird auch gebaut
+				formvorlage = art
+				spiel.turm_wunsch = art   # die angeklickte Turmart wird auch gebaut
+			_formen_schliessen()
 		_formen.accept_event()
 
 

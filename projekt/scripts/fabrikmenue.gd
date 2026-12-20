@@ -237,6 +237,8 @@ func _stats_text() -> String:
 		return _objekt_text(zelle)
 	var g: Dictionary = spiel.gesamt_stats.get(_quelle(), {})
 	var text := tr("%d Truppen · %d Schaden · %d Kills") % [spiel.truppen_limit(zelle), roundi(float(g.get("schaden", 0.0))), int(g.get("kills", 0))]
+	if spiel.turm_formen.vernetzt(zelle):
+		text += " · " + tr("vernetzt")   # Fabriknetz (Funkturm Stufe 4)
 	if spiel.karte.paar.has(zelle):
 		var ab := float(spiel.objekt_stats.get(spiel.karte.paar[zelle], {}).get("abgefangen", 0.0))
 		if ab > 0.0:
@@ -648,6 +650,83 @@ func _faehigkeiten(wahl: Dictionary, preis: int, aktion: Callable, zahlbar: bool
 	_y += h + ABSTAND
 
 
+## Formturm: der ganze Ausbaubaum, je Stufe eine Zeile mit drei Kacheln. Gekauftes leuchtet in der Kennfarbe der
+## Stufe-2-Wahl, die nächste Stufe ist kaufbar, die späteren stehen blass da. Karten, die gut zur Wahl darüber passen,
+## haben eine helle Leitung nach oben, alle anderen sind gedämpft. Der volle Text steht im Tooltip.
+const TURM_NAMEN := {
+	"schwer": "Schwere\nMunition", "doppelschuss": "Doppel-\nschuss", "doppelstrahl": "Doppel-\nstrahl", "durchschlag": "Durch-\nschlag", "thermo": "Thermo-\nschock",
+	"laehmung": "Frost-\nlähmung", "instand": "Instand-\nsetzung", "weitbereich": "Weit-\nbereich", "schutzpuls": "Schutz-\npuls", "verstaerker": "Verstärker",
+	"schockfrost": "Schock-\nfrost", "einsatz": "Einsatz-\nfunk", "schnell": "Schnell-\nladung", "gatling": "Gatling-\nKranz", "krater": "Krater-\nmacher",
+	"salve": "Salven-\nführer", "orbital": "Orbital-\nlanze", "laserzaun": "Laserzaun", "fokus": "Fokus-\nstrahl", "speicher": "Kälte-\nspeicher",
+	"wiederaufbereiter": "Wieder-\naufbereiter", "entzug": "Entzugs-\npuls", "munition": "Heil-\nmunition", "kommando": "Kommando-\nzentrale", "stoersender": "Stör-\nsender", "netz": "Fabriknetz",
+}
+
+func _turm_baum(art: String, stufe: int, preise: Array[int], zahlbar: bool, bauphase: bool, mit_4: bool) -> void:
+	var k: Karte = spiel.karte
+	var gewaehlt := ["", "", str(k.turm_wahl2.get(zelle, "")) if stufe >= 2 else "", str(k.turm_faehigkeit.get(zelle, "")) if stufe >= 3 else "",
+		str(k.turm_stufe4.get(zelle, "")) if stufe >= 4 else ""]
+	var kenn2 := Color(Werte.TURM_KENNFARBE.get(str(Werte.turm_stufe_2_eintrag(art, gewaehlt[2]).get("kenn", "")), "c7f5ff"))
+	var w := floorf((BREITE - 2.0 * PAD - KACHEL_LUECKE * 2.0) / 3.0)
+	for nr in ([2, 3, 4] if mit_4 else [2, 3]):
+		var wahl: Dictionary = [Werte.TURM_STUFE_2_WAHL[art], Werte.turm_stufe_3(art), Werte.TURM_STUFE_4_WAHL[art]][nr - 2]
+		var dran: bool = nr == stufe + 1
+		if nr == 2 and stufe >= 2 and gewaehlt[2] == "":   # Turm aus einem alten Stand
+			_zeile(tr("Stufe 2: %s") % tr(str(Werte.TURM_STUFE_2[art]["text"])), Stil.KLEIN, Stil.LEUCHT)
+			continue
+		if dran:
+			_preis_zeile(tr("Stufe %d – eine wählen") % nr, preise[nr - 2], zahlbar, bauphase)
+		else:
+			_y += 7.0
+		var x := PAD
+		for kennung: String in wahl:
+			var e: Dictionary = wahl[kennung]
+			var hat: bool = gewaehlt[nr] == kennung
+			var darf: bool = dran and zahlbar and bauphase
+			var vor: String = gewaehlt[nr - 1]
+			var passt := vor != "" and Werte.turm_passt(vor, kennung)
+			var blass: bool = not hat and (nr <= stufe or (vor != "" and not passt))
+			var kenn := Color(str(Werte.TURM_KENNFARBE[e["kenn"]])) if nr == 2 else (kenn2 if gewaehlt[2] != "" else Stil.HOLO_HELL)
+			var zeilen: PackedStringArray = tr(str(TURM_NAMEN.get(kennung, str(e["name"]).replace(" ", "\n")))).split("\n")
+			var b := Feld.new()
+			Stil.leerer_knopf(b)
+			b.position = Vector2(x, _y)
+			b.size = Vector2(w, 24.0)
+			b.gui_input.connect(_merke_zeiger)
+			b.pressed.connect(_kachel_druck.bind(kennung, spiel.werte_auf.bind(zelle, kennung), darf))
+			b.malen = func(ci: Button):
+				var dr := ci.is_hovered() or _tipp_offen == kennung
+				Stil.holo_feld(ci, Rect2(Vector2.ZERO, ci.size), dr or hat, Stil.HOLO, Color(kenn, 1.0 if dr or hat else (0.75 if darf and not blass else 0.3)))
+				ci.draw_rect(Rect2(6.0, 2.0, ci.size.x - 9.0, 1.0), Color(kenn, 0.95 if hat or (dran and not blass) else 0.3))
+				if passt or (hat and vor != ""):   # Leitung zur Wahl darüber
+					ci.draw_rect(Rect2(roundf(ci.size.x / 2.0) - 1.0, -4.0, 2.0, 4.0), Color(kenn2 if gewaehlt[2] != "" else Stil.HOLO_HELL, 0.95 if nr <= stufe + 1 else 0.5))
+				var farbe := Color.WHITE if hat or dr else (AUS if blass or not dran or not darf else HELL)
+				var oben := 9.0 if zeilen.size() > 1 else 13.0
+				for i in zeilen.size():
+					Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, oben + i * 8.0), zeilen[i], Stil.KLEIN, Color(farbe, farbe.a * (0.7 if blass else 1.0)))
+			add_child(b)
+			if dran:
+				_truppen_knoepfe.append(b)
+			_tipps[kennung] = {"feld": b, "inhalt": _turm_tipp(art, nr, e, vor, kennung, darf), "farbe": kenn}
+			x += w + KACHEL_LUECKE
+		_y += 24.0 + ABSTAND
+
+
+## Tooltip einer Karte im Ausbaubaum eines Formturms: [[Zeile, Farbe], …].
+func _turm_tipp(art: String, nr: int, e: Dictionary, vor: String, kennung: String, darf: bool) -> Array:
+	var aus: Array = [[tr("Stufe %d") % nr + " · " + tr(str(e["name"])), Stil.LEUCHT], [tr(str(e["text"])), HELL]]
+	if nr == 2:
+		aus.append([tr(str(Werte.TURM_STUFE_2_GRUND_TEXT[art])), BLASS])
+	if e.has("s3"):
+		aus.append([tr("Aus Stufe 3: %s") % tr(str(e["s3"])), BLASS])
+	aus.append(["+ " + tr(str(e["stark"])), PASST_GUT])
+	aus.append(["– " + tr(str(e["schwach"])), BLASS])
+	if vor != "" and Werte.turm_passt(vor, kennung):
+		aus.append([tr("Passt gut zu deiner Wahl darüber."), PASST_GUT])
+	if darf and Touch.noetig():
+		aus.append([tr("Noch einmal tippen: kaufen"), Stil.GOLD])
+	return aus
+
+
 func _baue() -> void:
 	if _ist_mg(zelle):
 		_baue_mg()
@@ -796,15 +875,17 @@ func _baue_turm() -> void:
 	var naechste := stufe < Werte.turm_max_stufe()
 	var kann_zahlen: bool = naechste and spiel.budget >= preise[stufe - 1]
 	var besatzung: Array = spiel.stufenwerk.turm_text(zelle)
-	var wahl4: bool = spiel.stufe4_wahl_an(art)   # Stufe 4 = eine von zwei Verwandlungen
+	var wahl4: bool = spiel.stufe4_wahl_an(art)   # Stufe 4 = eine Verwandlung
 	var grenze4: String = spiel.turm_stufe4.grenze_hindernis(zelle) if wahl4 and stufe == 3 else ""
 	var s4 := str(k.turm_stufe4.get(zelle, "")) if stufe >= 4 else ""
-	var stand := "turm|%s|%d|%s|%s|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung)), grenze4, s4]
+	var zaun_text: String = spiel.turm_stufe4.zaun.knopf_text(zelle) if s4 == "laserzaun" else ""
+	var stand := "turm|%s|%d|%s|%s|%s|%s|%s|%s|%s" % [art, stufe, bauphase, kann_zahlen, k.turm_aktiv(zelle), "/".join(PackedStringArray(besatzung)), grenze4, s4, zaun_text]
 	if stand == _stand:
 		return
 	_stand = stand
 	_leeren()
-	if stufe == 2 and (Werte.TURM_STUFE_3[art] as Dictionary).size() > 2:
+	var baum: bool = spiel.stufe2_wahl_an(art)
+	if baum or stufe == 2 and Werte.turm_stufe_3(art).size() > 2:
 		BREITE = BREITE_DREI
 	var d: Dictionary = Werte.TURMARTEN[art]
 	_kopf(tr(str(d["name"])), tr("Stufe %d") % stufe)
@@ -816,17 +897,24 @@ func _baue_turm() -> void:
 	for i in besatzung.size():
 		_zeile(str(besatzung[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
 	var name4 := tr(str(Werte.stufe4_eintrag(art, s4).get("name", "Stufe 4"))).split(" ")[0].split("-")[0] if s4 != "" else (tr("Wandel") if wahl4 else tr("Stufe 4"))
-	_pfad([tr("Stufe 1"), tr("Stufe 2"), tr("Fähigkeit")] + ([name4] if Werte.turm_max_stufe() >= 4 else []), stufe)   # Stufe 4
-	if stufe == 1 and naechste:
+	if not baum:
+		_pfad([tr("Stufe 1"), tr("Stufe 2"), tr("Fähigkeit")] + ([name4] if Werte.turm_max_stufe() >= 4 else []), stufe)   # Stufe 4
+	if baum:
+		_turm_baum(art, stufe, preise, kann_zahlen and grenze4 == "", bauphase, wahl4)
+		if grenze4 != "":
+			_gesperrt(tr("Stufe 4"), tr("schon %d dieser Art gebaut") % Werte.STUFE_4_JE_ART)
+		if zaun_text != "":
+			_karte_breit(tr("Zaun ausrichten"), 0, zaun_text, spiel.turm_stufe4.zaun.beginne.bind(zelle), true, not bauphase)
+	elif stufe == 1 and naechste:
 		_upgrade_knopf = _karte_breit(tr("Stufe 2"), preise[0], tr(str(Werte.TURM_STUFE_2[art]["text"])), spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 	elif stufe == 2 and naechste:
 		_zeile(tr("Stufe 2: %s") % tr(str(Werte.TURM_STUFE_2[art]["text"])), Stil.KLEIN, Stil.LEUCHT)
-		_faehigkeiten(Werte.TURM_STUFE_3[art], preise[1], spiel.werte_auf, kann_zahlen, not bauphase or not kann_zahlen)
+		_faehigkeiten(Werte.turm_stufe_3(art), preise[1], spiel.werte_auf, kann_zahlen, not bauphase or not kann_zahlen)
 	elif stufe >= 2:
-		var w3: Dictionary = Werte.TURM_STUFE_3[art].get(str(k.turm_faehigkeit.get(zelle, "")), {})
+		var w3: Dictionary = Werte.turm_stufe_3(art).get(str(k.turm_faehigkeit.get(zelle, "")), {})
 		if not w3.is_empty():
 			_karte_breit(tr(str(w3["name"])), 0, tr(str(w3["text"])), null, true, true, true, w3["stark"], w3["schwach"])
-		if stufe == 3 and naechste and wahl4:   # zwei Verwandlungen wie die Stufe-3-Wahl
+		if stufe == 3 and naechste and wahl4:   # die Verwandlungen wie die Stufe-3-Wahl
 			var wahl_4: Dictionary = Werte.TURM_STUFE_4_WAHL[art]
 			if grenze4 != "":   # schon genug Stufe-4-Türme dieser Art: eine Zeile statt zweier Karten, die niemand kaufen kann
 				_gesperrt(tr("Stufe 4"), tr("schon %d dieser Art gebaut") % Werte.STUFE_4_JE_ART, wahl_4.values())
@@ -836,6 +924,8 @@ func _baue_turm() -> void:
 		elif stufe >= 4 and s4 != "":
 			var w4 := Werte.stufe4_eintrag(art, s4)
 			_karte_breit(tr(str(w4["name"])), 0, tr(str(w4["text"])), null, true, true, true, w4["stark"], w4["schwach"])
+			if zaun_text != "":
+				_karte_breit(tr("Zaun ausrichten"), 0, zaun_text, spiel.turm_stufe4.zaun.beginne.bind(zelle), true, not bauphase)
 		elif stufe == 3 and naechste:   # Stufe 4 – großes Wertepaket (Irrtürmer)
 			_upgrade_knopf = _karte_breit(tr("Stufe 4"), preise[2], tr("%s, hält mehr gegen Drohnen aus.") % Werte.turm4_text(), spiel.werte_auf.bind(zelle), kann_zahlen, not bauphase or not kann_zahlen)
 		elif stufe >= 4:
@@ -870,7 +960,7 @@ func _baue_truppenturm() -> void:
 	for i in besatzung.size():
 		_zeile(str(besatzung[i]), Stil.KLEIN, Stil.LEUCHT if i == 0 else BLASS)
 	_pfad_zeilen(Werte.TRUPPENTURM_PFADE, pfad, stufe, np, nst, Werte.kosten_turm_stufen(), Werte.kosten_truppenturm_neben(), Lexikon.truppenturm_stufen, bauphase,
-		tr("schon %d dieser Art gebaut") % Werte.STUFE_4_JE_ART if grenze != "" else "")
+		tr("schon %d dieser Art gebaut") % Werte.STUFE_4_JE_ART if grenze != "" else "", "truppen")
 	if (stufe < 3 or nst < Werte.TRUPPENTURM_NEBEN_MAX) and not bauphase:
 		_zeile(tr("Ausbauen geht nur zwischen den Wellen."), Stil.KLEIN, BLASS)
 	_fertig()
@@ -902,7 +992,7 @@ static func _schloss(ci: CanvasItem, mitte: Vector2) -> void:
 	Stil.symbol(ci, "schloss", mitte, 1.0, AUS)
 
 
-## MG-Stellung (Sonde 7) – Ausbau am Nest. Stufe 1 und 2 je eine von zwei Richtungen, Stufe 3 die
+## MG-Stellung (Sonde 7) – Ausbau am Nest. Stufe 1 eine von drei, Stufe 2 eine von zwei Richtungen, Stufe 3 die
 ## Sonderform, die aus beiden folgt. Die Truppe darin ist nur Besatzung.
 func _baue_mg() -> void:
 	var k: Karte = spiel.karte
@@ -939,7 +1029,7 @@ func _baue_mg() -> void:
 		if i < wahl.size():
 			var quelle: Dictionary = Werte.mg_ausbau(i, stoss) if i < 2 else Werte.mg_sonder_wahl(wahl, stoss)
 			n = tr(str(quelle.get(str(wahl[i]), {}).get("name", n)))
-			n = n if stoss and n.length() <= 11 else n.split(" ")[0]   # „Langer Gurt“ ganz
+			n = n if stoss and n.length() <= 13 else n.split(" ")[0]   # „Langer Gurt“ ganz
 		namen.append(n)
 	_pfad(namen, stufe + 1)
 	for i in wahl.size():
@@ -967,8 +1057,9 @@ func _baue_pliplop() -> void:
 	var np := tf.pp_neben_pfad(zelle)   # Nebenpfad bis Stufe 2
 	var nst := tf.pp_neben_stufe(zelle)
 	var npreise: Array[int] = Werte.kosten_pliplop_neben()
-	var stand := "pp|%d|%s|%s|%s|%d|%s|%s|%d|%d" % [stufe, pfad, bauphase, k.turm_aktiv(zelle), roundi(float(tf.pp_leben.get(zelle, 0.0)) / 10.0), k.pp_ko.has(zelle),
-		np, nst, spiel.budget / 20]
+	var uebernahme: Array = tf.karussell.text(zelle)
+	var stand := "pp|%d|%s|%s|%s|%d|%s|%s|%d|%d|%s" % [stufe, pfad, bauphase, k.turm_aktiv(zelle), roundi(float(tf.pp_leben.get(zelle, 0.0)) / 10.0), k.pp_ko.has(zelle),
+		np, nst, spiel.budget / 20, "/".join(PackedStringArray(uebernahme))]
 	if stand == _stand:
 		return
 	_stand = stand
@@ -977,15 +1068,16 @@ func _baue_pliplop() -> void:
 	var d: Dictionary = Werte.TURMARTEN["pliplop"]
 	_kopf(tr(str(d["name"])), tr("Grundform") if stufe == 1 else "%s %d" % [tr(str(Werte.PLIPLOP_TURM[pfad]["name"])), stufe - 1])
 	_zeile(tr("Schaden %s alle %s s · Reichweite %s") % [Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "schaden")), 0.1))),
-		Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01))), Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)))] \
-		if pfad != "karussell" else tr("Schießt wie die kopierte Truppe (70 %%) · Reichweite %s") % Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1))), Stil.KLEIN, BLASS)
+		Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "abklingzeit")), 0.01))), Sprache.komma(str(snappedf(float(k.turm_wert(zelle, "reichweite")), 0.1)))], Stil.KLEIN, BLASS)
+	for text: String in uebernahme:
+		_zeile(text, Stil.KLEIN, Stil.LEUCHT)
 	if bool(tf.pp_werte(zelle).get("halten", false)):   # eigenes Leben, K.o. bis Rundenende (auch als Nebenpfad)
 		_zeile(tr("K.o. – steht nächste Runde wieder auf") if k.pp_ko.has(zelle) else tr("Leben %d / %d") % [roundi(float(tf.pp_leben.get(zelle, tf.pp_leben_max(zelle)))), roundi(tf.pp_leben_max(zelle))],
 			Stil.KLEIN, Stil.WARN if k.pp_ko.has(zelle) else BLASS)
 	_stats_zeile()
 	if not k.turm_aktiv(zelle):
 		_zeile(tr("Schweigt gerade: lahmgelegt."), Stil.KLEIN, Stil.WARN)
-	_pfad_zeilen(Werte.PLIPLOP_TURM, pfad, stufe - 1, np, nst, preise, npreise, Lexikon.pliplop_stufen, bauphase)
+	_pfad_zeilen(Werte.PLIPLOP_TURM, pfad, stufe - 1, np, nst, preise, npreise, Lexikon.pliplop_stufen, bauphase, "", "pliplop")
 	if (naechste or nst < Werte.PLIPLOP_NEBEN_MAX) and not bauphase:
 		_zeile(tr("Ausbauen geht nur zwischen den Wellen."), Stil.KLEIN, BLASS)
 	_fertig()
@@ -1014,7 +1106,7 @@ func _baue_batterie(stufe: int, bauphase: bool, _naechste: bool, _kann_zahlen: b
 	var preise: Array[int] = Werte.KOSTEN_BATTERIE_STUFE
 	var npreise: Array[int] = Werte.KOSTEN_BATTERIE_NEBEN
 	_pfad_zeilen(Werte.BATTERIE_PFADE, pfad, stufe, np, nst, preise, npreise, func(name: String, _haupt: bool) -> Array:
-		return (Werte.BATTERIE_PFADE[name]["stufen"] as Array).map(func(st: Dictionary) -> Array: return [tr(str(st["name"])), tr(str(st["text"]))]), bauphase)
+		return (Werte.BATTERIE_PFADE[name]["stufen"] as Array).map(func(st: Dictionary) -> Array: return [tr(str(st["name"])), tr(str(st["text"]))]), bauphase, "", "batterie")
 	if spiel.batterie_im(zelle, "bodenpersonal") >= 3:
 		var hat: bool = spiel.schilde.has(spiel.karte.paar[zelle])
 		var knopf := _karte_breit(tr("Schild neu ziehen") if hat else tr("Schild ziehen"), 0,
@@ -1028,7 +1120,7 @@ func _baue_batterie(stufe: int, bauphase: bool, _naechste: bool, _kann_zahlen: b
 ## Pfade eines Bauwerks als Zeilen (Batterie, PliPlop, Truppenturm): ein Hauptpfad bis Stufe 3, ein Nebenpfad bis NEBEN_MAX, der dritte
 ## bleibt zu. sperre: warum es die nächste Hauptstufe hier nicht gibt ("" = frei). stufen_von(Pfad, als Hauptpfad) -> [[Name, Text], …] je Stufe, schon übersetzt.
 func _pfad_zeilen(pfade: Dictionary, haupt: String, stufe: int, np: String, nst: int, preise: Array[int], npreise: Array[int],
-		stufen_von: Callable, bauphase: bool, sperre: String = "") -> void:
+		stufen_von: Callable, bauphase: bool, sperre: String = "", art: String = "") -> void:
 	if stufe == 0:
 		_zeile(tr("Wähle den Hauptpfad, er geht bis Stufe 3."), Stil.KLEIN, HELL)
 	elif nst == 0:
@@ -1040,7 +1132,8 @@ func _pfad_zeilen(pfade: Dictionary, haupt: String, stufe: int, np: String, nst:
 		var preisliste: Array[int] = preise if ist_haupt else npreise
 		var preis: int = preisliste[hat] if rolle != "zu" and hat < preisliste.size() else 0
 		var b := _pfad_zeile(name, pfade[name], stufen_von.call(name, ist_haupt), rolle, hat, preis,
-			spiel.werte_auf.bind(zelle, name if ist_haupt else "neben:" + name), bauphase, sperre if ist_haupt and stufe > 0 else "")
+			spiel.werte_auf.bind(zelle, name if ist_haupt else "neben:" + name), bauphase, sperre if ist_haupt and stufe > 0 else "",
+			tr(str(Werte.pfad_kreuz(art, haupt, name).get("text", ""))) if rolle in ["neben", "frei"] and spiel.turm_pfade.an() else "")
 		if stufe == 0:
 			_truppen_knoepfe.append(b)
 		elif ist_haupt:
@@ -1052,7 +1145,7 @@ const PFAD_ROLLE := {"haupt": "Hauptpfad", "neben": "Nebenpfad", "frei": "als Ne
 
 ## Ein Ausbaupfad als Zeile: Name, Stufenfelder und Rolle, darunter die nächste Stufe mit Preis. Die ganze Zeile kauft.
 ## rolle: "offen" (noch kein Hauptpfad), "haupt", "neben", "frei" (als Nebenpfad möglich), "zu". Der Tooltip nennt alle Stufen.
-func _pfad_zeile(kennung: String, e: Dictionary, stufen: Array, rolle: String, hat: int, preis: int, aktion: Callable, bauphase: bool, sperre: String = "") -> Button:
+func _pfad_zeile(kennung: String, e: Dictionary, stufen: Array, rolle: String, hat: int, preis: int, aktion: Callable, bauphase: bool, sperre: String = "", kreuz: String = "") -> Button:
 	var grenze := stufen.size() if rolle in ["haupt", "offen"] else (0 if rolle == "zu" else NEBEN_MAX)
 	var farbe := Color(str(e["farbe"]))
 	var zahlbar: bool = preis > 0 and spiel.budget >= preis
@@ -1061,7 +1154,12 @@ func _pfad_zeile(kennung: String, e: Dictionary, stufen: Array, rolle: String, h
 	var innen := w - 14.0
 	var zeigt: Array = stufen[mini(hat, grenze - 1)] if grenze > 0 else ["", ""]   # nächste Stufe, voll ausgebaut die letzte
 	var text: String = zeigt[1]
+	if kreuz != "":   # was der Nebenpfad am Hauptpfad verstärkt
+		kreuz = tr("verstärkt: %s") % kreuz
 	var h := 14.0 if grenze == 0 else 25.0 if sperre != "" else 27.0 + ceilf(Stil.absatz_groesse(text, innen, Stil.KLEIN).y)
+	var text_h := ceilf(Stil.absatz_groesse(text, innen, Stil.KLEIN).y)
+	if kreuz != "":
+		h += ceilf(Stil.absatz_groesse(kreuz, innen, Stil.KLEIN).y)
 	var b := Feld.new()
 	Stil.leerer_knopf(b)
 	b.position = Vector2(PAD, _y)
@@ -1107,6 +1205,8 @@ func _pfad_zeile(kennung: String, e: Dictionary, stufen: Array, rolle: String, h
 		else:
 			_preis(ci, Vector2(ci.size.x - 4.0 - (Stil.breite(str(preis), Stil.KLEIN) + 6.0) / 2.0, 18.0), str(preis), zahlbar, darf)
 		Stil.absatz(ci, Vector2(8.0, 23.0), text, innen, Stil.KLEIN, HELL if darf or voll else AUS)
+		if kreuz != "":
+			Stil.absatz(ci, Vector2(8.0, 23.0 + text_h), kreuz, innen, Stil.KLEIN, PASST_GUT if rolle == "neben" else Color(PASST_GUT, 0.65))
 	add_child(b)
 	var inhalt: Array = [[tr(str(e["name"])), farbe]]
 	for i in stufen.size():

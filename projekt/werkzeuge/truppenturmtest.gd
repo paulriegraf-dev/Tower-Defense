@@ -183,6 +183,8 @@ func _alles() -> void:
 		_kaserne()
 	if _teil("wandel"):
 		_wandel()
+	if _teil("kreuz"):
+		_kreuz()
 	if _teil("speichern"):
 		_speichern()
 	if _teil("brakk"):
@@ -264,7 +266,7 @@ func _kauf() -> void:
 	var b := p + Vector2i(5, 0)
 	_turm(a, "truppen", 4, "sturm", "kaserne")
 	_turm(b, "truppen", 3, "werkstatt")
-	_pruefe(s.turm_stufe4.grenze_hindernis(b) != "" and not s.werte_auf(b), "dritte Stufe gibt es nur %d-mal" % Werte.STUFE_4_JE_ART)
+	_pruefe(s.turm_stufe4.grenze_hindernis(b) == "" and s.werte_auf(b) and tt.stufe_im(b, "werkstatt") == 3, "dritte Stufe beliebig oft: auch der dritte Truppenturm")
 	_raeumen()
 
 
@@ -492,3 +494,118 @@ func _speichern() -> void:
 				Phantom._wende_an(zellen, {}, a)
 	_pruefe(str(zellen[t].get("faehigkeit", "")) == "koloss" and str(zellen[t].get("pp_neben", "")) == "werkstatt:1", "Bauprotokoll -> Phantom: beide Pfade kommen mit (%s)" % [zellen[t]])
 	_raeumen()
+
+
+# ------------------------------------------------------------------ Haupt- und Nebenpfad übers Kreuz (Werte.PFAD_KREUZ)
+
+func _turm_neben(z: Vector2i, stufe: int, pfad: String, np: String, nst: int) -> void:
+	_turm(z, "truppen", stufe, pfad)
+	k.pp_neben[z] = {"pfad": np, "stufe": nst}
+
+
+func _kreuz() -> void:
+	var p := _frei(9, 3)
+	_pruefe(p != Karte.KEINE, "Platz für den Kreuz-Test")
+	if p == Karte.KEINE:
+		return
+	# Koloss + Sturmtrupp: Stampfen je Technogunner stärker
+	var t := p + Vector2i(1, 1)
+	_turm_neben(t, 3, "koloss", "sturm", 2)
+	tt.tick(0.01)
+	var drin := int(tt.tuerme[t]["drin"])
+	var g := _gegner("hund", t + Vector2i(1, 0))
+	tt._stampf_schlag(t, k.mitte(t), 1.8 * Werte.ZELLE)
+	_pruefe(drin == 4 and is_equal_approx(g.max_leben - g.leben, 40.0 * 1.6), "Koloss + Sturmtrupp: Stampfen 40 × 1,6 mit 4 Technogunnern (%.1f)" % (g.max_leben - g.leben))
+	s.brakk_modus = true
+	_pruefe(s.turm_pfade.kreuz("truppen", t, "koloss+sturm").is_empty(), "Brakk-Mode: keine Kreuz-Wirkung")
+	s.brakk_modus = false
+	_raeumen()
+	# Koloss + Werkstatt: Stampfen weckt lahme Türme bis 1,8 Felder
+	_turm_neben(t, 3, "koloss", "werkstatt", 1)
+	_turm(t + Vector2i(1, 0), "geschuetz", 1)
+	_turm(t + Vector2i(3, 0), "geschuetz", 1)
+	k.schade_turm(t + Vector2i(1, 0), 1.0e6)
+	k.schade_turm(t + Vector2i(3, 0), 1.0e6)
+	tt._stampf_schlag(t, k.mitte(t), 1.8 * Werte.ZELLE)
+	_pruefe(not k.turm_lahm(t + Vector2i(1, 0)) and k.turm_lahm(t + Vector2i(3, 0)), "Koloss + Werkstatt: Stampfen weckt den nahen lahmen Turm, den fernen nicht")
+	_raeumen()
+	# Werkstatt + Koloss: reparierter Turm hält 4 s lang 30 % mehr aus
+	_turm_neben(t, 2, "werkstatt", "koloss", 1)
+	_wall(t + Vector2i(1, 0))
+	var l := t + Vector2i(2, 0)
+	_turm(l, "geschuetz", 1)
+	k.turm_schaden[l] = 5.0
+	var zeit := 0.0
+	while not k.turm_ruestung.has(l) and zeit < 8.0:
+		_laufen(0.05)
+		zeit += 0.05
+	k.schade_turm(l, 13.0)
+	var mit := float(k.turm_schaden.get(l, 0.0))
+	_pruefe(is_equal_approx(mit, 10.0), "Werkstatt + Koloss: 13 Schaden zählen als 10 (%.1f)" % mit)
+	k.turm_schaden.erase(l)
+	_laufen(4.1)
+	_pruefe(not k.turm_ruestung.has(l), "Werkstatt + Koloss: nach 4 s vorbei")
+	_raeumen()
+	# Werkstatt + Sturmtrupp: Antrieb je Technogunner
+	_turm_neben(t, 4, "werkstatt", "sturm", 2)
+	k.turm_stufe4[t] = "leitwerk"
+	_wall(t + Vector2i(1, 0))
+	_turm(l, "geschuetz", 1)
+	_gegner("hund", t + Vector2i(1, 1))
+	_laufen(4.0)
+	var n := int(tt.tuerme[t]["drin"])
+	_pruefe(n == 3 and is_equal_approx(tt.takt(l), 1.25 * 1.15), "Werkstatt + Sturmtrupp: 3 Technogunner, Antrieb 1,25 × 1,15 (%.3f)" % tt.takt(l))
+	_raeumen()
+	# Mit Checkpoint: Sturmtrupp + Koloss, Sturmtrupp + Werkstatt
+	var nah := _nahe_checkpoint(2.5, 4.0)
+	_pruefe(not nah.is_empty(), "Platz 3–4 Felder vor einem Checkpoint")
+	if nah.is_empty():
+		return
+	var cp: Vector2i = nah[1]
+	_turm_neben(nah[0], 3, "sturm", "koloss", 1)
+	tt.tick(0.05)
+	var a := _gegner("hund", cp)
+	tt.tick(0.05)
+	var w: Dictionary = tt.tuerme[nah[0]]
+	var e: Einheit = w["einheiten"][0]
+	_pruefe(is_equal_approx(e.max_leben, float(Werte.einheit_daten("technogunner", 2, "")["leben"]) * 1.6), "Sturmtrupp + Koloss: der Trupp trägt die Rüstung (%.0f Leben)" % e.max_leben)
+	a.position = k.mitte(cp) + Vector2(Werte.ZELLE * 1.2, 0)
+	var vorher := a.leben
+	_laufen(3.2)
+	_pruefe(int(tt.zaehler.get("abzug_stampf", 0)) == 1 and vorher - a.leben >= 40.0, "Sturmtrupp + Koloss: beim Abzug bebt der Checkpoint einmal (%.0f)" % (vorher - a.leben))
+	_raeumen()
+	_turm_neben(nah[0], 3, "sturm", "werkstatt", 1)
+	tt.tick(0.05)
+	a = _gegner("hund", cp)
+	tt.tick(0.05)
+	w = tt.tuerme[nah[0]]
+	e = w["einheiten"][0]
+	e.leben = 10.0
+	_laufen(1.0)
+	_pruefe(str(w["piloten"][0]["stand"]) == "mit" and e.leben > 16.0, "Sturmtrupp + Werkstatt: der Pilot ist draußen und heilt (%.1f)" % e.leben)
+	s.gegner_entfernt(a)
+	_laufen(21.0)
+	_pruefe(str(w["piloten"][0]["stand"]) == "drin" and (w["einheiten"] as Array).is_empty(), "Sturmtrupp + Werkstatt: danach alle wieder im Turm")
+	_raeumen()
+	# Koloss unterwegs: jeder Technogunner feuert, der Pilot läuft mit
+	nah = _nahe_checkpoint(5.0, 8.0)
+	for np: String in ["sturm", "werkstatt"]:
+		_turm_neben(nah[0], 4, "koloss", np, 2)
+		k.turm_stufe4[nah[0]] = "wandel"
+		tt.tick(0.05)
+		a = _gegner("hund", nah[1])
+		_laufen(1.8)
+		w = tt.tuerme[nah[0]]
+		var kol: Einheit = w["koloss"]
+		if np == "sturm":
+			_gegner("hund", k.zelle_bei(kol.position))
+			w["schuss"] = 0.0
+			tt.zaehler = {}
+			tt._salve(nah[0], w, 0.05, kol.position, Karte.KEINE)
+			_pruefe(int(tt.zaehler.get("laeufe", 0)) == 5, "Koloss + Sturmtrupp: unterwegs feuern alle 5 Läufe (%d)" % int(tt.zaehler.get("laeufe", 0)))
+		else:
+			kol.leben = kol.max_leben * 0.5
+			var halb := kol.leben
+			_laufen(1.0)
+			_pruefe(str(w["piloten"][0]["stand"]) == "mit" and kol.leben > halb + 10.0, "Koloss + Werkstatt: der Pilot läuft mit und heilt ihn (%.0f → %.0f)" % [halb, kol.leben])
+		_raeumen()

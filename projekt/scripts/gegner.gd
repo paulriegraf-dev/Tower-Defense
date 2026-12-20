@@ -72,6 +72,10 @@ var betaeubt := 0.0:   # Sekunden: Späher – steht still und tut nichts
 var angehalten := 0.0:   # Sekunden: Lafette – bleibt stehen, kämpft weiter
 	set(v):
 		angehalten = _cc(angehalten, v)
+var offen := 0.0                    # Sekunden: Bresche – kein Frontschild, Panzer um offen_panzer kleiner (INF = ganz weg)
+var offen_panzer := INF
+var gelaehmt := 0.0                 # Sekunden: Frostlähmung – greift langsamer an, hält Checkpoints langsamer, heilt schlechter
+var still_konto: Array = []         # Deckel für Stillstand (TurmPfade.stillstand): [Kampfsekunde, Sekunden]
 var v2z := {}                       # Panzer-Splitter, Ionen und Sperrfristen
 var klon := false                   # aus der Klonmaschine: keine Prämie, wird nicht noch einmal geklont
 var _panzer_blitz := 0.0   # Panzerung: Aufblitzen nach einem Treffer
@@ -84,6 +88,7 @@ var ohne_treffer := 0.0           # Sekunden seit dem letzten Treffer (Aufräume
 var draussen := 0.0               # Sekunden außerhalb der Zone (16.11.: frisch Gestartete zählen beim Aufräumen nicht)
 var blick := Vector2.RIGHT          # Laufrichtung (Schildträger: dorthin zeigt sein Schild)
 var ohne_cp := -1                   # diesen Checkpoint läuft er nicht an (-1 = alle)
+var alle_checkpoints := false       # Gegenangriff in Befehl 24: läuft auch über schon eingenommene Checkpoints
 # Brakk-Mode (19.11.): Elite-Trupp, Durchbrechen, Sprung der Hunde
 var elite := false
 var rueckwaerts := 0.0:   # Sekunden – Störsender (Funkturm Stufe 4): läuft auf seinem Weg zurück
@@ -860,7 +865,7 @@ func plane_neu() -> void:
 	# Der letzte Checkpoint ist Pflicht (14.11.): Zur Basis geht es immer über ihn, auch wenn er schon eingenommen ist.
 	if _ziel == ohne_cp:
 		_ziel += 1   # Checkpoint der anderen Hälfte auslassen
-	if karte.cp_aktiv:
+	if karte.cp_aktiv and not alle_checkpoints:
 		while _ziel < karte.checkpoints.size() - 1 and (karte.cp_feind[_ziel] or _ziel == ohne_cp):
 			_ziel += 1
 	_weg = karte.gegner_weg(typ, karte.zelle_bei(position), karte.ziel_zelle(_ziel))
@@ -872,7 +877,11 @@ func _physics_process(_takt: float) -> void:
 	var delta := Werte.sim_schritt()   # 9a: feste Schrittweite, unabhaengig von Tempo und Bildrate
 	if _tot or not spiel.im_kampf():
 		return
-	_abkling -= delta * (rausch_faktor if rausch > 0.0 else 1.0)   # Rausch – auch schneller zuschlagen
+	_abkling -= delta * (rausch_faktor if rausch > 0.0 else 1.0) * (_laehmung("laehm_tempo") if gelaehmt > 0.0 else 1.0)   # Rausch – auch schneller zuschlagen
+	if offen > 0.0 or gelaehmt > 0.0:
+		offen -= delta
+		gelaehmt -= delta
+		queue_redraw()
 	_treffer -= delta
 	if _panzer_blitz > 0.0:
 		_panzer_blitz -= delta
@@ -1065,6 +1074,8 @@ func _physics_process(_takt: float) -> void:
 			else:
 				_sprite.bewegt(false)
 				var faktor := Werte.FAHNE_EINNAHME_FAKTOR if rolle == "fahne" else 1.0
+				if gelaehmt > 0.0:
+					faktor *= _laehmung("laehm_tempo")
 				karte.cp_tempo[_ziel] = maxf(karte.cp_tempo[_ziel], faktor)
 			return
 		_tot = true
@@ -1105,6 +1116,15 @@ func _physics_process(_takt: float) -> void:
 ## Nur das Mehr gegenüber dem jetzigen Wert wird gedämpft – Ablaufen bleibt unverändert.
 func _cc(alt: float, neu: float) -> float:
 	return alt + (neu - alt) * Werte.ELITE_BOSS_CC if boss and neu > alt else neu
+
+
+## Bresche: der Frontschild fängt gerade nichts ab (Bosse und Eliten behalten ihn).
+func front_offen() -> bool:
+	return offen > 0.0 and offen_panzer == INF
+
+
+func _laehmung(schluessel: String) -> float:
+	return float(Werte.TURM_STUFE_3_NEU["frost"]["laehmung"][schluessel])
 
 
 func stoeren(sek: float) -> void:
@@ -1194,6 +1214,8 @@ func _heile(reichweite: float) -> void:
 				g._sani_topf -= menge
 			if menge <= 0.0:
 				continue
+			if g.gelaehmt > 0.0:
+				menge *= _laehmung("laehm_heilung")
 			g.leben = minf(g.max_leben, g.leben + menge)
 			g.queue_redraw()
 			geheilt = true
@@ -1500,6 +1522,8 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	var panzer := float(daten.get("panzerung", 0.0))
 	if v2z.has("panzer"):
 		panzer = maxf(0.0, panzer - float(v2z["panzer"]))   # Panzerknacker
+	if offen > 0.0:
+		panzer = maxf(0.0, panzer - offen_panzer)
 	if panzer > 0.0:
 		panzer = maxf(0.0, panzer - spiel.held_aura.panzer_weg(self))
 	if panzer > 0.0 and not dauer and spiel.get("panzer_durch") != true:   # Batterie „Von oben“
@@ -1519,7 +1543,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	if sondenblick_bis > 0 and spiel.schadensquelle.begins_with("fabrik:") and spiel.schadensquelle != "fabrik:-1,-1" and Time.get_ticks_msec() < sondenblick_bis:
 		menge *= float(Werte.SONDE7["sondenblick_bonus"])   # Brakk-Mode – Sondenblick von Sonde 7: Truppen treffen härter
 	var von_hinten := false   # Erfolg „Von hinten“
-	if rolle == "schild" and spiel.schuss_herkunft != Vector2.INF:
+	if rolle == "schild" and spiel.schuss_herkunft != Vector2.INF and not front_offen():
 		var zu: Vector2 = spiel.schuss_herkunft - position
 		if zu.length() > 4.0 and absf(blick.angle_to(zu)) <= deg_to_rad(Werte.SCHILD_FRONT_WINKEL):
 			menge *= Werte.SCHILD_FRONT_FAKTOR
@@ -1549,6 +1573,7 @@ func nimm_schaden(menge: float, dauer: bool = false) -> void:
 	if spiel.schaden_horcher.is_valid():
 		spiel.schaden_horcher.call(self, wirksam)   # Balance-Labor hört mit; im Spiel leer
 	spiel.zaehle_schaden(wirksam, leben <= 0.0)   # für die Schadensliste [Tab]
+	spiel.turm_formen.treffer(self, dauer)   # Frost- und Heilmunition
 	if leben <= 0.0:
 		_tot = true
 		# Erfolge – Sprenger während der Zündung, Schildträger von hinten (Klone zählen nicht)
@@ -1957,7 +1982,7 @@ func _feldlazarett() -> void:
 	var n := 0
 	for g in spiel.gegner:
 		if g != self and is_instance_valid(g) and not g._tot and position.distance_to(g.position) <= Werte.FELDLAZARETT_WEIT * Werte.ZELLE:
-			g.leben = minf(g.max_leben, g.leben + g.max_leben * Werte.FELDLAZARETT_ANTEIL)
+			g.leben = minf(g.max_leben, g.leben + g.max_leben * Werte.FELDLAZARETT_ANTEIL * (_laehmung("laehm_heilung") if g.gelaehmt > 0.0 else 1.0))
 			g.queue_redraw()
 			n += 1
 	spiel.effekte.flaeche(position, Werte.FELDLAZARETT_WEIT * Werte.ZELLE, Color("5dfc8a"))

@@ -52,6 +52,9 @@ var ring_schild := 0.0             # Brakk-Mode, Zeitlupe mit Wallring – Schil
 var ring_schild_bis := 0           # … bis zu diesem Zeitpunkt (ms, Echtzeit)
 var heil_schild := 0.0             # Schild aus dem Heilpuls der Sonde 7 (Lebenspunkte; die Zeit führt FigurSonde)
 var entzug_schild := 0.0           # Schild aus dem Entzugspuls – fängt Schaden zuerst ab, bis Rundenende
+var puls_schild := 0.0             # Schild aus dem Schutzpuls des Heilturms …
+var puls_schild_bis := 0.0         # … bis zu dieser Kampfsekunde
+var eil := 1.0                     # Ersatz aus dem Einsatzfunk: so viel schneller läuft er bis auf seinen Platz
 var _gefolgt := false
 var wach_turm := Karte.KEINE        # Werkschutz eines Truppenturms – nimmt keine Stellung …
 var wach_ziel := Karte.KEINE        # … geht nur zu diesem Feld (bedrohter Checkpoint oder zurück zum Turm)
@@ -164,6 +167,8 @@ func _suche_posten() -> void:
 		(karte.besatzung[posten_zelle] as Array).append(self)
 	elif zum_turm:
 		spiel.stufenwerk.belege_turm(posten_zelle, self)
+	elif fund.has("platz2"):
+		karte.posten2[posten_zelle] = self
 	else:
 		bisher = karte.posten.get(posten_zelle)
 		karte.posten[posten_zelle] = self
@@ -395,6 +400,7 @@ func _physics_process(_takt: float) -> void:
 					_in_den_turm()
 				else:
 					zustand = Zustand.AUF_POSTEN
+				eil = 1.0
 		Zustand.IN_BATTERIE:
 			pass   # die Batterie feuert (siehe main.gd)
 		Zustand.IM_TURM:
@@ -430,7 +436,7 @@ func _physics_process(_takt: float) -> void:
 							_waehle_marschziel()
 							return
 			var oben_ziel: Node2D = spiel.gegner_in_reichweite(position, weite, false, posten_zelle, spiel.zielmodus(fabrik_zelle))
-			if faehigkeit == "markierung":
+			if faehigkeit == "markierung" and not (spiel.order24 != null and spiel.order24.stellungen.besetzt(self)):
 				# Zielmarkierung: das stärkste Ziel der ganzen Karte, ohne Reichweiten- und Sichtgrenze
 				var staerkster: Gegner = spiel.staerkster_gegner()
 				if staerkster != null:
@@ -495,7 +501,8 @@ func _physics_process(_takt: float) -> void:
 			if ziel != null and spiel.order24 != null and spiel.order24.haelt_feuer(ziel):
 				ziel = null   # Befehl 24 – Herausforderung: am Boden schießt nur er auf Brakk
 			var drueckt: bool = (spiel.im_endkampf() or (spiel.order24 != null and spiel.order24.drueckt(self))) and karte.zelle_bei(position) != _marschziel and _marschziel != Karte.KEINE   # Nemesis-Taktik – im Gehen schießen
-			if ziel != null and drueckt and (ziel is Zonenbau or position.distance_to(ziel.position) > Werte.ENDKAMPF_ABSTAND * Werte.ZELLE):
+			var zieht: bool = spiel.order24 != null and spiel.order24.zieht_zurueck(self)   # Befehl 24 – Rückzug vor dem Boss: schießen, aber nie stehen bleiben
+			if ziel != null and (zieht or (drueckt and (ziel is Zonenbau or position.distance_to(ziel.position) > Werte.ENDKAMPF_ABSTAND * Werte.ZELLE))):
 				# Letzte Runde: im Gehen schießen und weiter auf das eigene Feld in der Zone vorrücken – stehen bleibt nur,
 				# wem ein Gegner zu nah kommt. Sonst stapeln sich alle am ersten Feld mit Schussweite.
 				_feuere_auf(ziel)
@@ -641,6 +648,7 @@ func _feuere_auf(ziel: Node2D) -> void:
 	if zustand == Zustand.AUF_POSTEN and Werte.mg_stellung():
 		# MG-Stellung – das Nest schießt mit seinen eigenen Werten, die Truppe ist nur Besatzung
 		_laser_ziel = null
+		karte.ruecke_auf(posten_zelle)
 		if ziel == null or _abkling > 0.0:
 			return
 		var p: float = spiel.mg_feuer(self, ziel, posten_zelle)
@@ -722,6 +730,9 @@ func _feuere_auf(ziel: Node2D) -> void:
 		pause *= Werte.MARKIERUNG_ABKLING
 	if zustand == Zustand.AUF_POSTEN:
 		pause *= spiel.funk_faktor(posten_zelle)   # Funkturm in der Nähe: schneller feuern
+	elif zustand == Zustand.BODEN and not karte.turm_wahl2.is_empty():
+		pause *= spiel.turm_pfade.boden_faktor(self)   # Bodenkanal
+	if zustand == Zustand.AUF_POSTEN:
 		if Werte.stufen_aktiv():
 			pause *= spiel.stufenwerk.leit_takt(posten_zelle)   # Feuerleitung im Turm daneben
 	if wahl2 == "feuerleitung" and spiel.stufenwerk.verbund_turm(self) != Karte.KEINE:
@@ -754,12 +765,13 @@ func _feuere_auf(ziel: Node2D) -> void:
 			spiel.stufenwerk.blitz("doppel", bild_m, 0.35)
 			spiel.stufenwerk._zaehle("rhythmus")
 
-	if faehigkeit == "markierung" and oben and ziel is Gegner:
+	var ansage: bool = spiel.order24 != null and spiel.order24.stellungen.mit_ansage(self, ziel)   # Befehl 24 – erst der Laserpunkt, dann der Schuss
+	if faehigkeit == "markierung" and oben and ziel is Gegner and not ansage:
 		_markiere(ziel as Gegner, bild_m, stun)
 		if doppelt:
 			_ausstehend.append({"t": Werte.RHYTHMUS_NACHSCHUSS_SEK, "art": "marke", "ziel": ziel, "muendung": bild_m})
 		return
-	if (faehigkeit == "durchschuss" or spiel.namhaft.durchschlag(self)) and ziel is Gegner:   # Elite-Phantomschütze
+	if (faehigkeit == "durchschuss" or spiel.namhaft.durchschlag(self)) and ziel is Gegner and not ansage:   # Elite-Phantomschütze
 		var linie_start := muendung if _spiegel_punkt != Vector2.INF and not oben else position
 		var richtung := (ziel.position - linie_start).normalized()
 		_durchschuss(linie_start, richtung, bild_m, farbe, stun)
@@ -1009,6 +1021,8 @@ func _gehe(delta: float) -> bool:
 	schritt *= karte.truppen_tempo(position)   # Sumpf bremst, Eis beschleunigt (auch Brakk); 9.12.: Trümmer des Bohrmeisters
 	if spiel.order24 != null:
 		schritt *= spiel.order24.truppen_tempo(self)   # Befehl 24 – Tempo der Angriffstaktik
+	if eil > 1.0:
+		schritt *= eil
 	if has_meta("brakk_gebremst"):
 		schritt *= Werte.PLASMAGEL_TEMPO   # Befehl 24 – von Brakks Gel gebremst (Order24.TechnoZiel.ablauf)
 	var ziel := _punkte[0]
@@ -1080,6 +1094,10 @@ func nimm_schaden(menge: float) -> void:
 		var ab_e := minf(entzug_schild, menge)   # Schild aus dem Entzugspuls (Heilturm Stufe 4)
 		entzug_schild -= ab_e
 		menge -= ab_e
+	if puls_schild > 0.0 and float(spiel._kampf_sek) < puls_schild_bis:
+		var ab_p := minf(puls_schild, menge)   # Schutzpuls (Heilturm Stufe 3)
+		puls_schild -= ab_p
+		menge -= ab_p
 	menge = spiel.held_aura.schaden_an(self, menge)   # Aura von Sonde 7
 	leben -= menge
 	_treffer = 0.08

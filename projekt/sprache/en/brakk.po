@@ -590,8 +590,8 @@ msgstr "He faced you alone, and you brought him down."
 msgid "nicht gestellt"
 msgstr "never came"
 
-msgid "In diesem Lauf kam kein Herausforderer – er tritt zu Minute 9 und 14 an."
-msgstr "No challenger came this run. He shows up at minutes 9 and 14."
+msgid "In diesem Lauf kam kein Herausforderer – er tritt ab Minute 8 und ab Minute 13 an."
+msgstr "No challenger came this run. One appears from minute 8 and again from minute 13."
 
 msgid "Befördert: Die Einheit %s – und hat sich damit einen Namen verdient. Unter dem jagt sie dich weiter."
 msgstr "Promoted: the unit %s, and earned a name for it. Under that name it keeps hunting you."
@@ -2662,5 +2662,26 @@ msgstr "Sabotage: stay %d s at the back of a factory, then its fuse burns %d s."
 msgid "Ein Pilot läuft los und will ihn löschen. Stopp ihn."
 msgstr "A pilot sets out to put it out. Stop him."
 
-msgid "Dann fliegt das Lager in die Luft, mit Stellungen und Turm."
-msgstr "Then the camp blows up, posts and tower included."
+msgid "Dann fliegt die Fabrik in die Luft, mit Stellungen und Turm."
+msgstr "Then the factory blows up, posts and tower included."
+
+msgid "Auftritt"
+msgstr "Entrance"
+
+msgid "Die Szene vor dem Kampf, wie im Lauf."
+msgstr "The scene before the fight, as in a run."
+
+msgid "Grundwert"
+msgstr "Base value"
+
+msgid "als 1. Boss"
+msgstr "as 1st boss"
+
+msgid "als 2. Boss"
+msgstr "as 2nd boss"
+
+msgid "Boss-Leben"
+msgstr "Boss HP"
+
+msgid "Der 2. Boss eines Laufs hält mehr aus als der 1."
+msgstr "The 2nd boss of a run can take more than the 1st."

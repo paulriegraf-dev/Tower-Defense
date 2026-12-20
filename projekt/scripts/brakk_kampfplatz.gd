@@ -2,7 +2,7 @@ class_name BrakkKampfplatz
 extends Node
 ## C1 (26.11., Paul): Befehl 24 – der Kampfplatz des Herausforderers, als Phase der Karte:
 ##  1. Kurz nach der Ansage merkt sich das Spiel alles, was im Platz (und ein Feld darum) steht – Erdwälle mit Ausbauten,
-##     Fabriken mit ihrem Zustand – und lässt es mit einem Beam verschwinden. Truppen dort werden hinausgebeamt.
+##     Fabriken mit ihrem Zustand – und lässt es nach oben wegschweben. Truppen dort bleiben noch und kämpfen weiter.
 ##  2. 3 s nach der Ansage fallen die Erdwälle des Platzes vom Himmel (KAMPFPLATZ_*): ein Ring mit vier Lücken, innen
 ##     zwei 2×1-Blöcke, ein L und eine Krone. Ist der Herausforderer drin, schließt sich eine Lichtwand entlang des Rands
 ##     (die Lücken zuletzt): nicht durchschreitbar, sie hält Geschosse in beide Richtungen auf.
@@ -12,11 +12,9 @@ extends Node
 ## Kartengröße. Kind von NemesisHerausforderer; Order24.lichtwand_schnitt fragt hierher.
 
 const STAUB := Color(0.62, 0.52, 0.38)
-const ERDE := Color(0.55, 0.45, 0.32)
-const FABRIK_FARBE := Color(0.42, 0.4, 0.48)
 const SEITEN := ["oben", "unten", "links", "rechts"]
 ## Was die Karte je Feld weiß (gemerkt und zurückgeschrieben; Truppen auf Posten gehören nicht dazu)
-const KARTE_SPEICHER := ["feld", "fest", "leben", "ausbau", "turm_art", "werkschutz_zahl", "turm_stufe", "turm_faehigkeit",
+const KARTE_SPEICHER := ["feld", "fest", "leben", "ausbau", "turm_art", "werkschutz_zahl", "turm_stufe", "turm_faehigkeit", "turm_wahl2",
 	"mg_stufe", "mg_wahl", "batterie_stufe_neu", "batterie_c", "batterie_schuss", "batterie_blick", "generator_paar", "magnet_richtung",
 	"panzer", "stuetzen", "stuetze_von", "turm_schaden", "fabrik_typ", "fabrik_stufe", "paar", "batterie_teil", "teil_von", "ausgefallen", "fortschritt"]
 ## … und Befehl 24 je Feld (Fabriken draußen, Sabotage, Turmkerne, gesprengte Wälle, die nachgebaut werden)
@@ -39,7 +37,8 @@ var _steigen: Array[Vector2i] = []# Wälle des Platzes, die noch aufsteigen
 var _t := 0.0
 var _takt := 0.0
 var _licht_an := false
-var _licht3d: Array = []          # je Wandstück [MeshInstance3D, gehört zu einer Lücke]
+var kuppel := BrakkArenaKuppel.new(self)   # das Bild der Lichtwand
+var _hinaus_takt := 0.0           # Abstand der Beams, solange sie sich schließt
 var _brakk_gut := {}              # letzte Lage Brakks innerhalb der Lichtwand
 var _warte_auf: Einheit = null    # der Herausforderer, solange er auf die Bergung wartet
 var _warte_t := 0.0
@@ -234,7 +233,7 @@ func aufbauen(brakk_zelle: Vector2i) -> bool:
 	for r: Vector2i in fallplan():
 		_plan.append({"z": m + r, "start": start + float(i / Werte.KAMPFPLATZ_FALL_JE) * Werte.KAMPFPLATZ_FALL_TAKT})
 		i += 1
-	_truppen_raus(true)
+	kuppel.bauen()
 	protokoll.append({"was": "gemerkt", "bei": o24.zeit, "felder": gespeichert.size()})
 	return true
 
@@ -262,10 +261,12 @@ func _merken() -> void:
 	gespeichert.sort_custom(func(a: Dictionary, c: Dictionary) -> bool: return (a["z"] as Vector2i).x < (c["z"] as Vector2i).x or ((a["z"] as Vector2i).x == (c["z"] as Vector2i).x and (a["z"] as Vector2i).y < (c["z"] as Vector2i).y))
 
 
-## Ein Feld verschwindet mit Beam: von der Karte und aus Befehl 24 (der Eintrag bleibt in `gespeichert`).
+## Ein Feld schwebt nach oben weg: von der Karte und aus Befehl 24 (der Eintrag bleibt in `gespeichert`).
 func _raeume(e: Dictionary, bild: bool) -> void:
 	var z: Vector2i = e["z"]
 	var k: Kommandant = spiel.kommandant
+	if bild and (karte.feld.has(z) or e["fabrik"] != null):
+		_hoch_bild(z, e["fabrik"] != null or karte.inhalt(z) == Karte.FABRIK)   # vor dem Entfernen: das Bild braucht den Wall
 	var auf: Variant = karte.posten.get(z, null)
 	if auf != null and is_instance_valid(auf) and auf != k:
 		(auf as Einheit).posten_zelle = Karte.KEINE
@@ -281,8 +282,6 @@ func _raeume(e: Dictionary, bild: bool) -> void:
 		karte.entferne(z)
 	for name: String in KARTE_SPEICHER:
 		(karte.get(name) as Dictionary).erase(z)
-	if bild:
-		_beam_bild(karte.mitte(z), karte.inhalt(z) == Karte.FABRIK or e["fabrik"] != null)
 
 
 ## Ein gemerktes Feld fällt zurück: alles, was die Karte und Befehl 24 dazu wussten, im alten Zustand.
@@ -353,7 +352,11 @@ func licht_an() -> void:
 		return
 	_licht_an = true
 	licht = 0.0
-	_licht3d_bauen()
+	_hinaus_takt = 0.0
+	if o24.herausforderer != null:
+		o24.herausforderer.plan.raeumen()
+	if not kuppel.da():
+		kuppel.bauen()
 	Ton.spiele(spiel, "schild_auf", 2.0, 0.0, "tc-arc")
 	protokoll.append({"was": "licht_an", "bei": o24.zeit})
 
@@ -370,6 +373,7 @@ func aufloesen(geborgen_wird: Einheit = null, art: String = "bleibt") -> void:
 			# Bossarena: hinter der Tafel geht es nur über ein Neuladen weiter – nichts zurückbauen (alle Wälle, Bauten
 			# und ihre Klänge in einem Bild kosteten ~50 ms beim Öffnen der Tafel)
 			zustand = "aus"
+			kuppel.weg()
 			return
 		_rueck_starten()
 		for z: Vector2i in _steigen:
@@ -392,10 +396,7 @@ func _rueck_starten() -> void:
 	zustand = "rueck"
 	_licht_an = false
 	licht = 0.0
-	for l: Array in _licht3d:
-		if is_instance_valid(l[0]):
-			(l[0] as Node).queue_free()
-	_licht3d.clear()
+	kuppel.zerfallen()
 	for z: Vector2i in _fallend.keys():
 		_fallend_weg(z, false)
 	_raeumen.clear()
@@ -484,9 +485,15 @@ func schritt(dt: float) -> void:
 		if _plan.is_empty() and _steigen.is_empty():
 			_fertig()
 		return
+	if zustand == "aufbau" and not _licht_an and _bereit_fuer_kuppel():
+		licht_an()
 	if _licht_an and licht < 1.0:
 		licht = minf(1.0, licht + dt / Werte.KAMPFPLATZ_LICHT_SEK)
-		_licht3d_setzen()
+		kuppel.setze(licht)
+		_hinaus_takt -= dt
+		if _hinaus_takt <= 0.0:
+			_hinaus_takt = Werte.KAMPFPLATZ_HINAUS_TAKT
+			_truppen_raus(true, 1)
 		if licht >= 1.0:
 			protokoll.append({"was": "licht_zu", "bei": o24.zeit})
 			_brakk_hinein()
@@ -494,7 +501,13 @@ func schritt(dt: float) -> void:
 		_truppen_raus(false)
 
 
+## Die Wälle stehen, und die Truppen im Platz hatten arena_rest_sek Zeit für ihre letzten Schüsse.
+func _bereit_fuer_kuppel() -> bool:
+	return _raeumen.is_empty() and _plan.is_empty() and (_t >= o24.wf("arena_rest_sek") or _truppen_drin().is_empty())
+
+
 func _process(_delta: float) -> void:
+	kuppel.pflegen()
 	if zu():
 		_brakk_halten()
 
@@ -509,7 +522,7 @@ func _lande(z: Vector2i) -> bool:
 		_brakk_versetzen(karte.mitte(_frei_innen(z)), false)
 	for x: Variant in spiel.einheiten.duplicate():
 		if is_instance_valid(x) and x != k and karte.zelle_bei((x as Einheit).position) == z:
-			_raus(x as Einheit, false)
+			(x as Einheit).position = karte.mitte(_frei_innen(z))
 	karte.setze(z, Karte.WALL)
 	gesetzt.append(z)
 	karte.fest[z] = true   # F2: nicht abreißbar (wie alle Wälle in Befehl 24)
@@ -529,10 +542,7 @@ func _steige(z: Vector2i) -> void:
 	var hd: HdAnsicht = spiel.hd
 	if hd == null:
 		return
-	var kasten := _block(hd, z, false)   # F3: der echte Erdwall steigt auf (Mesh liegt am Boden des Felds)
-	var tw := kasten.create_tween()
-	tw.tween_property(kasten, "position:y", Werte.KAMPFPLATZ_FALL_HOEHE, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(kasten.queue_free)
+	_hochfliegen(_block(hd, z, false))   # F3: der echte Erdwall steigt auf (Mesh liegt am Boden des Felds)
 
 
 # ------------------------------------------------------------------ Brakk und die Truppen
@@ -546,8 +556,8 @@ func _fuss() -> Vector2:
 ## Die Lichtwand ist zu: Steht Brakk draußen, schiebt sie ihn an der nächsten Lücke hinein.
 func _brakk_hinein() -> void:
 	var k: Kommandant = spiel.kommandant
-	if k == null or k.gefallen or innen_px(_fuss()):
-		return
+	if k == null or k.gefallen or innen_px(_fuss()) or o24.herausforderer.zustand == "angesagt":
+		return   # angesagt: der Auftritt des Bosses holt ihn herein
 	var beste := Karte.KEINE
 	var weit := INF
 	for s: String in SEITEN:
@@ -627,17 +637,32 @@ func _frei_innen(z: Vector2i) -> Vector2i:
 	return beste
 
 
-## Truppen im Platz an den Rand (draußen). `alle`: beim Aufbau mit Beam – sonst nur, wer sich durch die Lichtwand drängt.
-func _truppen_raus(alle: bool) -> void:
+## Truppen im Platz (ohne den Herausforderer, was er selbst ruft, und wer am Boden liegt).
+func _truppen_drin() -> Array[Einheit]:
 	var her: Variant = o24.herausforderer.einheit if o24.herausforderer != null else null
-	for x: Variant in spiel.einheiten.duplicate():
+	var aus: Array[Einheit] = []
+	for x: Variant in spiel.einheiten:
 		if not is_instance_valid(x) or x == spiel.kommandant or x == her:
 			continue
 		var e := x as Einheit
-		if e.has_meta("kampfplatz_erlaubt") or e.kampfunfaehig:
-			continue
-		if rechteck.grow(Werte.ZELLE * 0.5).has_point(e.position):
-			_raus(e, alle)
+		if not e.has_meta("kampfplatz_erlaubt") and not e.kampfunfaehig and rechteck.grow(Werte.ZELLE * 0.5).has_point(e.position):
+			aus.append(e)
+	return aus
+
+
+## Sie verlassen den Platz, höchstens `zahl` auf einmal (0 = alle): Jagdtrupps zurück in den Schild, die Besatzung der
+## Lager vor den Rand (ihr Lager kommt nach dem Duell zurück). Ohne Beam: wer sich durch die Lichtwand drängt.
+func _truppen_raus(beam: bool, zahl: int = 0) -> void:
+	var jaeger := o24.herausforderer.plan.jaeger() if o24.herausforderer != null else []
+	var n := 0
+	for e: Einheit in _truppen_drin():
+		if beam and jaeger.has(e):
+			o24.nemesis._wegbeamen(e)
+		else:
+			_raus(e, beam)
+		n += 1
+		if n == zahl:
+			return
 
 
 ## Eine Truppe nach draußen, aufs nächste freie Feld vor dem Rand.
@@ -742,75 +767,21 @@ func _fallend_weg(z: Vector2i, stehen: bool) -> void:
 			(b[0] as Node).queue_free()
 
 
-## Beim Räumen: eine lila Lichtsäule über dem Feld, der Block darin wird durchsichtig und hebt ab.
-func _beam_bild(p: Vector2, fabrik: bool) -> void:
-	spiel.effekte.flaeche(p, Werte.ZELLE * 0.7, Order24.TECHNO_FARBE)
-	if int(o24.zeit * 10.0) % 3 == 0:
-		Ton.am_ort(spiel, "beamen", p, "tc-arc")
+## Beim Räumen: der Block hebt ab und steigt in den Himmel – die Rückkehr rückwärts.
+func _hoch_bild(z: Vector2i, fabrik: bool) -> void:
+	var p := karte.mitte(z)
+	spiel.effekte.flaeche(p, Werte.ZELLE * 0.6, STAUB)
+	if (z.x + z.y) % 3 == 0:
+		Ton.am_ort(spiel, "tf-stone", p)
 	var hd: HdAnsicht = spiel.hd
-	if hd == null:
-		return
-	var saeule := o24._kasten3d(hd, Vector3(0.9, 6.0, 0.9), Order24.TECHNO_FARBE, _zu3d(p, 3.0))
-	var stoff := saeule.material_override as StandardMaterial3D
-	stoff.albedo_color.a = 0.45
-	var tw := saeule.create_tween()
-	tw.tween_property(stoff, "albedo_color:a", 0.0, 0.6)
-	tw.tween_callback(saeule.queue_free)
-	var kasten := o24._kasten3d(hd, Vector3(1.0, hd.H, 1.0), FABRIK_FARBE if fabrik else ERDE, _zu3d(p, hd.H * 0.5))
-	var ks := kasten.material_override as StandardMaterial3D
-	ks.emission = Order24.TECHNO_FARBE
-	var tk := kasten.create_tween()
-	tk.tween_property(kasten, "position:y", hd.H * 0.5 + 1.5, 0.5)
-	tk.parallel().tween_property(ks, "albedo_color:a", 0.0, 0.5)
-	tk.tween_callback(kasten.queue_free)
+	if hd != null:
+		_hochfliegen(_block(hd, z, fabrik))
 
 
-## Je Wandstück ein halbdurchsichtiges Band in Schild-Optik. Die Stücke vor den Lücken wachsen in der zweiten Hälfte.
-func _licht3d_bauen() -> void:
-	var hd: HdAnsicht = spiel.hd
-	if hd == null:
-		return
-	var h := _halb()
-	var a := _zu3d(rechteck.position, 0.0)
-	var e := _zu3d(rechteck.end, 0.0)
-	for s: String in SEITEN:
-		# entlang der Seite in Stücken: bis zur Lücke, die Lücke, danach
-		var lu := luecke(s)
-		var waagrecht := s == "oben" or s == "unten"
-		var von := float(-h.x) if waagrecht else float(-h.y)
-		var bis := float(h.x) if waagrecht else float(h.y)
-		var l0 := float(lu[0].x if waagrecht else lu[0].y)
-		var l1 := l0 + float(Werte.KAMPFPLATZ_LUECKE)
-		for stueck: Array in [[von, l0, false], [l0, l1, true], [l1, bis, false]]:
-			var lang := float(stueck[1]) - float(stueck[0])
-			var mi := float(stueck[0]) + lang * 0.5
-			var groesse := Vector3(lang, Werte.KAMPFPLATZ_LICHT_HOEHE, 0.06) if waagrecht else Vector3(0.06, Werte.KAMPFPLATZ_LICHT_HOEHE, lang)
-			var pos := Vector3.ZERO
-			match s:
-				"oben":
-					pos = Vector3(float(mitte.x) + mi, 0.0, a.z)
-				"unten":
-					pos = Vector3(float(mitte.x) + mi, 0.0, e.z)
-				"links":
-					pos = Vector3(a.x, 0.0, float(mitte.y) + mi)
-				"rechts":
-					pos = Vector3(e.x, 0.0, float(mitte.y) + mi)
-			var band := o24._kasten3d(hd, groesse, Order24.TECHNO_FARBE, pos)
-			(band.material_override as StandardMaterial3D).albedo_color.a = Werte.KAMPFPLATZ_LICHT_ALPHA
-			band.scale = Vector3(1.0, 0.001, 1.0)
-			_licht3d.append([band, bool(stueck[2])])
-	_licht3d_setzen()
-
-
-func _licht3d_setzen() -> void:
-	for l: Array in _licht3d:
-		var band := l[0] as MeshInstance3D
-		if not is_instance_valid(band):
-			continue
-		var f := clampf((licht - 0.5) * 2.0, 0.0, 1.0) if bool(l[1]) else clampf(licht * 2.0, 0.0, 1.0)
-		f = f * f * (3.0 - 2.0 * f)
-		band.scale = Vector3(1.0, maxf(0.001, f), 1.0)
-		band.position.y = Werte.KAMPFPLATZ_LICHT_HOEHE * 0.5 * f
+func _hochfliegen(block: MeshInstance3D) -> void:
+	var tw := block.create_tween()
+	tw.tween_property(block, "position:y", Werte.KAMPFPLATZ_FALL_HOEHE, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(block.queue_free)
 
 
 func _ruetteln(p: Vector2, menge: float) -> void:

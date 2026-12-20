@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.13.1** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.14** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,21 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.14:**
+
+- Befehl 24, Bosse: Vor dem Herausforderer zieht sich der Technoclan kämpfend zurück, dann folgen ohne Wartezeit Arena, Kuppel und ein eigener Auftritt
+- Befehl 24: Fabrik-Stellungen schießen weiter, halten mehr aus und werden neu besetzt – das frühe Spiel ist deutlich schwerer
+- Befehl 24: alle Funksprüche neu, passend zu dem, was gerade passiert; Piloten und Truppen auf dem Weg zum Myriaden-HQ
+- Befehl 24, Überläufer: Myriaden wachsen mit und greifen gemeinsam an, Checkpoints lassen sich auch unter Druck einnehmen; Sprung- und Durchschlagring ab Minute 8 schwächer gegen Gruppen
+- Befehl 24: Fällt die vordere Front, baut Sonde 7 sie sichtbar aus der Luft neu und dichter auf; Zuflucht gibt es danach nur noch in der Mitte
+- Befehl 24, Überläufer: Mit der ersten Myriaden-Fabrik landen zwei Geschütze, die Brakk mit [E] bemannt, geschützt von einem Holo-Schild
+- Am Myriaden-HQ heilt der Heilturm stärker, solange kein Technoclan in der Nähe ist, und Med-Kits kommen öfter
+- Technogunner: rechnet mit Wallhöhen, neu sind Steilfeuer und Wallramme gegen Brakk auf der Krone
+- Türme aus Wallformen: drei Wahlen je Stufe und Kombinationen über die Pfade hinweg; MG-Stellung mit zweitem Platz
+- Myriaden-Laser trifft im Normalmodus härter, weiter und bis zu drei Truppen auf einmal
+- Laserzaun lässt sich ausrichten, PliPlop-Karussell überarbeitet
+- Startmenü erscheint nach dem Titelbild ohne Aufblitzen
 
 **Neu in Patch 1.13.1:**
 

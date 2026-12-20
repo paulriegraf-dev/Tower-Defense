@@ -114,8 +114,8 @@ func _sabotage_3d(hd: HdAnsicht) -> void:
 			(q.material_override as StandardMaterial3D).albedo_color.a = 0.9 * (1.0 - 0.8 * a)
 
 
-## Einnahme-Ring über dem Myriaden-HQ – Billboard in Technoclan-Lila, füllt sich im Uhrzeigersinn
-## (von oben). Das Bild wird nur neu gemalt, wenn sich der Prozentwert ändert.
+## Einnahme-Ring über dem Myriaden-HQ – Billboard in der Farbe des Stands (füllt, angehalten, sinkt), füllt sich im
+## Uhrzeigersinn (von oben) und bleibt von weitem lesbar. Das Bild wird nur neu gemalt, wenn sich Prozentwert oder Stand ändern.
 func _einnahme_3d(hd: HdAnsicht) -> void:
 	var zeigen := o24.einnahme_sichtbar()
 	if o24._ring3d == null:
@@ -130,10 +130,13 @@ func _einnahme_3d(hd: HdAnsicht) -> void:
 		o24._ring3d.position = Vector3(p.x / Werte.ZELLE, Order24.VORSTOSS_RING_HOEHE, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
 		hd.add_child(o24._ring3d)
 	o24._ring3d.visible = zeigen
-	var pz := floori(100.0 * o24.vorstoss_anteil)
+	if zeigen:
+		var weit := hd.kamera.global_position.distance_to(o24._ring3d.global_position) if hd.kamera != null else 0.0
+		o24._ring3d.scale = Vector3.ONE * clampf(weit / 9.0, 1.0, 4.0)   # ab neun Feldern gleich groß im Bild
+	var pz := floori(100.0 * o24.vorstoss_anteil) + 1000 * BefehlHqGang.FARBEN.keys().find(o24.hqgang.stand)
 	if zeigen and pz != o24._ring_prozent:
 		o24._ring_prozent = pz
-		o24._ring3d.texture = ImageTexture.create_from_image(o24.ring_bild(o24.vorstoss_anteil))
+		o24._ring3d.texture = ImageTexture.create_from_image(o24.ring_bild(o24.vorstoss_anteil, o24.hqgang.farbe()))
 
 
 ## Darstellung: Lichtsäule und Bodenscheibe in der Ringfarbe, darüber schwebt der Ring (Gold: ein goldener Würfel).

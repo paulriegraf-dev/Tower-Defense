@@ -13,12 +13,33 @@ const P2 := {"scharf": ["zielmarkierung", "pirsch"], "gunner": ["bunker", "sturm
 static func waehle(boss: String) -> void:
 	Werte.BOSS_KLON_AB = 9999.0   # der Klon kommt erst in seinem Schritt
 	BrakkBossarena.wahl = {"boss": str(BOSSE.get(boss, "scharfschuetze")), "stufe": 8, "ringe": "standard",
-		"frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]], "ladungen": 1, "phase2": false, "klon": boss != "sonde"}
+		"frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]], "ladungen": 1, "phase2": false, "klon": boss != "sonde", "auftritt": true, "termin": 1}
 
 
 static func bereit(spiel: Node) -> bool:
 	var o: Order24 = spiel.get("order24")
 	return o != null and o.herausforderer != null and o.herausforderer.zustand == "duell" and o.herausforderer.einzug.is_empty() and o.herausforderer.kampfplatz.zu()
+
+
+## Welcher Abschnitt von Aufbau und Auftritts-Szene läuft gerade ("" = keiner)? Die Messung nimmt jeden einzeln.
+static func auftritt_teil(spiel: Node) -> String:
+	var o: Order24 = spiel.get("order24")
+	if o == null or o.herausforderer == null:
+		return ""
+	var h := o.herausforderer
+	var kp := h.kampfplatz
+	if h.auftritt.laeuft():
+		var t := h.auftritt._t
+		for x: Array in [[BefehlBossauftritt.ZURUECK_AB, "Rueckweg"], [BefehlBossauftritt.SPRUCH_AB, "Spruch"], [BefehlBossauftritt.LANDUNG, "Landung"],
+				[(BefehlBossauftritt.KOMMT_AB + BefehlBossauftritt.LANDUNG) * 0.5, "Einzug"], [BefehlBossauftritt.KOMMT_AB, "Ankunft"]]:
+			if t >= float(x[0]):
+				return "Auftritt " + str(x[1])
+		return "Auftritt Hinfahrt"
+	if h.zustand == "angesagt" and kp.aktiv():
+		if kp.licht > 0.0:
+			return "Kuppel steigt" if kp.licht < 0.5 else "Kuppel schliesst"
+		return "Waelle fallen" if kp._raeumen.is_empty() else "Raeumen"
+	return ""
 
 
 ## Schritte [Name, Callable → Sekunden] für den gewählten Boss.

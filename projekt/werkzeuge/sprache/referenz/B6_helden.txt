@@ -69,27 +69,3 @@ Zinsen +25
 ×1
 ×6
 ×7
-## meldung_stufe4
-0
-1
-15
-150
-2
-250
-3
-30
-4
-40
-5
-50
-500
-6
-7
-8
-Gegnerweg 27 Felder
-Höchstens 2 Stufe-4-Türme je Turmart – hier schon erreicht.
-Runde 1/20
-Zinsen +25
-×1
-×6
-×7

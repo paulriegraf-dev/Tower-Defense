@@ -612,8 +612,8 @@ msgstr "Click loads · right-click deletes"
 msgid "Import: eine exportierte .json-Datei ins Fenster ziehen."
 msgstr "Import: drag an exported .json file into the window."
 
-msgid "Befehl 24 baut auf seiner Vorlage auf (Technoclan-Lager, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."
-msgstr "Order 24 builds on its template (Technoclan camps, hunt squads, its own rules). Open the template? Unsaved changes will be lost."
+msgid "Befehl 24 baut auf seiner Vorlage auf (Technoclan-Fabriken, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."
+msgstr "Order 24 builds on its template (Technoclan factories, hunt squads, its own rules). Open the template? Unsaved changes will be lost."
 
 msgid "Öffnen"
 msgstr "Open"
@@ -975,17 +975,26 @@ msgstr "Damage per minute (%)"
 msgid "Tempo je Minute (%)"
 msgstr "Speed per minute (%)"
 
+msgid "Schaden flacher ab (s)"
+msgstr "Damage flattens from (s)"
+
+msgid "Schaden danach je Minute (%)"
+msgstr "Damage per minute after that (%)"
+
 msgid "Leben je Minute (%)"
 msgstr "HP per minute (%)"
 
-msgid "Neue Lager ab (s)"
-msgstr "New camps from (s)"
+msgid "Mehr Leben am Anfang (%)"
+msgstr "Extra HP at the start (%)"
 
-msgid "Neues Lager alle (s)"
-msgstr "New camp every (s)"
+msgid "Neue Fabriken ab (s)"
+msgstr "New factories from (s)"
 
-msgid "Lager höchstens"
-msgstr "Camps at most"
+msgid "Neue Fabrik alle (s)"
+msgstr "New factory every (s)"
+
+msgid "Fabriken höchstens"
+msgstr "Factories at most"
 
 msgid "Tore ab (s)"
 msgstr "Gates from (s)"
@@ -1029,6 +1038,12 @@ msgstr "Tip: Brakk escapes with Roll, Anchor and Light Stairs – hunting early 
 msgid "Vorstoß zum Myriaden-HQ"
 msgstr "Advance on the Myriaden HQ"
 
+msgid "Anteil jeder Welle zum HQ (%)"
+msgstr "Share of each wave to the HQ (%)"
+
+msgid "HQ-Gänger höchstens"
+msgstr "HQ raiders at most"
+
 msgid "HQ halten (s)"
 msgstr "Hold HQ (s)"
 
@@ -1053,8 +1068,8 @@ msgstr "Tier of shield factories"
 msgid "Verteidiger je Schild-Fabrik"
 msgstr "Defenders per shield factory"
 
-msgid "Türme je Lager"
-msgstr "Towers per camp"
+msgid "Türme je Fabrik"
+msgstr "Towers per factory"
 
 msgid "Leben der Truppen (%)"
 msgstr "Troop HP (%)"
@@ -1461,3 +1476,15 @@ msgstr "Choose elite act"
 
 msgid "Explosion nach Sabotage (s)"
 msgstr "Explosion after sabotage (s)"
+
+msgid "Boss: keine Wellen so lange vorher (s)"
+msgstr "Boss: no waves before (s)"
+
+msgid "Boss: Rückzug mindestens (s)"
+msgstr "Boss: min. retreat (s)"
+
+msgid "Boss: Rückzug höchstens (s)"
+msgstr "Boss: max. retreat (s)"
+
+msgid "Boss: Abstand nach dem Duell (s)"
+msgstr "Boss: gap after duel (s)"

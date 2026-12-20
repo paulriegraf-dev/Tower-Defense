@@ -514,11 +514,16 @@ static func _wende_an(zellen: Dictionary, schilde: Dictionary, a: Dictionary) ->
 					zellen[z]["wahl2"] = str(a["wahl2"])   # Stufe-2-Karte (Stufen v2)
 				if str(a.get("stufe4", "")) != "":
 					zellen[z]["stufe4"] = str(a["stufe4"])   # Turm-Stufe-4-Verwandlung
+				if str(a.get("turm2", "")) != "":
+					zellen[z]["turm2"] = str(a["turm2"])   # Stufe-2-Wahl eines Formturms
 				if str(a.get("neben", "")) != "":
 					zellen[z]["pp_neben"] = "%s:%d" % [str(a["neben"]), int(a.get("neben_stufe", 1))]   # PliPlop-Nebenpfad
 		"plus_truppe":   # Sonde 7: Fabrik hält eine Truppe mehr
 			if zellen.has(z):
 				zellen[z]["plus_truppe"] = true
+		"zaun":   # Laserzaun: gewählter Erdwall
+			if zellen.has(z):
+				zellen[z]["zaun"] = [int(a["zx"]), int(a["zy"])]
 		"werkstatt":   # Truppenturm-Ausbau „Werkstatt-Pilot“
 			if zellen.has(z):
 				zellen[z]["werkstatt"] = int(a.get("stufe", int(zellen[z].get("werkstatt", 0)) + 1))   # Werkstatt-Stufe
@@ -590,6 +595,16 @@ static func _stand(zellen: Dictionary, schilde: Dictionary) -> Dictionary:
 						wp.append(false)
 					wp.append(str(c.get("pp_neben", "")))   # Feld 11 = PliPlop-Nebenpfad
 					wp.append(int(c.get("pp_preis", 0)))     # Feld 12 = Preis des PliPlop
+				if str(c.get("ausbau", "")) == "turm" and c.has("zaun"):
+					var wz: Array = waelle[waelle.size() - 1]
+					for leer: Variant in ["", "", false, "", 0].slice(wz.size() - 7):
+						wz.append(leer)
+					wz.append(c["zaun"])   # Feld 13 = Ziel des Laserzauns [x, y]
+				if str(c.get("ausbau", "")) == "turm" and str(c.get("turm2", "")) != "":
+					var w2: Array = waelle[waelle.size() - 1]
+					for leer: Variant in ["", "", false, "", 0, []].slice(w2.size() - 7):
+						w2.append(leer)
+					w2.append(str(c["turm2"]))   # Feld 14 = Stufe-2-Wahl des Formturms
 			"fabrik":
 				var f := {"x": z.x, "y": z.y, "einheit": c["einheit"], "stufe": c["stufe"]}
 				if c.has("faehigkeit"):

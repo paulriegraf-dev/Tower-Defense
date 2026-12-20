@@ -1436,9 +1436,6 @@ msgstr "Special"
 msgid "Schaden %s alle %s s · Reichweite %s"
 msgstr "Damage %s every %s s · Range %s"
 
-msgid "Schießt wie die kopierte Truppe (70 %%) · Reichweite %s"
-msgstr "Fires like the copied troop (70%%) · Range %s"
-
 msgid "K.o. – steht nächste Runde wieder auf"
 msgstr "KO – back up next round"
 
@@ -1653,8 +1650,8 @@ msgstr "A wall becomes a Formation Tower: the walls around it shape it."
 msgid "Erdwall-Kreuzung: Der Funkturm lässt Stellungen schneller feuern."
 msgstr "Wall crossing: the Radio Tower makes posts fire faster."
 
-msgid "Auf Stufe 3 wählt jeder Turm eine von zwei Fähigkeiten."
-msgstr "At Tier 3, every tower picks one of two abilities."
+msgid "Auf Stufe 2 und 3 wählt jeder Turm eine von drei Fähigkeiten."
+msgstr "At Tiers 2 and 3, every tower picks one of three abilities."
 
 msgid "Eine Fabrik hält zwei Truppen. Stufe 1 legt sie auf eine Truppe fest."
 msgstr "A factory holds two troops. Tier 1 locks it to one troop type."
@@ -1980,3 +1977,12 @@ msgstr "Barrels %d · Range %s · Tower health %d"
 
 msgid "schneller, weiter, rutscht"
 msgstr "faster, farther, slides"
+
+msgid "Übernimmt %s: %s"
+msgstr "Takes over %s: %s"
+
+msgid "Keine Stellung bis 3 Felder: Er schießt nur mit seinen Grundwerten."
+msgstr "No Post within 3 tiles: it fires with base stats only."
+
+msgid "Die Holo-Linie zeigt, an welche Stellung sich der Reiter bindet."
+msgstr "The holo line shows which Post the rider will bind to."

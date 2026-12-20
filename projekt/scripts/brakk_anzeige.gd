@@ -108,7 +108,9 @@ func _male_bild() -> void:
 	var wpx := maxf(2.0, floorf(g.y / _waffen_teiler))   # ein Bildpunkt der Waffe in Bildschirmpunkten
 	var ts := Vector2(ego._tex_pistole.get_size()) * wpx
 	var wipp := Vector2(cos(ego._gang * 0.5) * 3.0, absf(sin(ego._gang * 0.5)) * 4.0) if ego._geht else Vector2.ZERO
-	if ego.schulter_an():
+	if ego.spiel.order24 != null and ego.spiel.order24.geschuetze.bild.male(ego, g, wpx):
+		pass   # Befehl 24: Brakk sitzt im Myriaden-Geschütz
+	elif ego.schulter_an():
 		pass   # Schulterperspektive: der Held steht selbst im Bild, keine Ego-Waffen, kein Handschuh, keine Ringhand
 	elif ego.kit != null:
 		ego.kit.male_waffen(g, wpx)   # Waffen des Anführers statt Brakks Pistolen
@@ -441,6 +443,9 @@ func _turm_wahl_liste(lo: Vector2, neu: bool) -> void:
 
 func _fadenkreuz(g: Vector2, px: float) -> void:
 	var m := (g / 2.0).round()
+	var geschuetz: int = ego.spiel.order24.geschuetze.bild.fadenkreuz(ego, g, m, px) if ego.spiel.order24 != null else 0
+	if geschuetz == 2:
+		return
 	# Ladering um das Fadenkreuz – füllt sich beim Aufladen, voll geladen blitzt er auf und pulsiert weiß
 	var ladung := ego._glut()
 	if ladung > 0.0:
@@ -479,7 +484,9 @@ func _fadenkreuz(g: Vector2, px: float) -> void:
 		ego._hitze_anzeige(m, px)   # andere Anführer zeigen ihre eigene Hitze; 2.12. (Block Q): Holo-HUD – die Waffe selbst zeigt sie
 	var treppe_an := ego.hat_aktion("treppe")   # nur wer die Lichttreppe hat
 	var gb := ego.gebaeude_im_blick()   # Hinweis zum Ausbauen
-	if gb != Karte.KEINE:
+	if geschuetz == 1:
+		pass   # Hinweis steht schon
+	elif gb != Karte.KEINE:
 		var gb_text := Sprache.t("[F] %s ausbauen") % ego._gebaeude_name(gb)
 		if ego.spiel.brakk_modus and ego.spiel.order24 == null:
 			gb_text = Sprache.t("[F] %s · [Entf] halten: abbauen · [Z] zurück") % ego._gebaeude_name(gb)
@@ -587,11 +594,16 @@ func _glyphe(art: String, mitte: Vector2, px: float, farbe: Color) -> void:
 				ego._bild.draw_rect(Rect2(o + Vector2(x, y) * px, Vector2(px, px)), farbe if z[x] == "#" else farbe.darkened(0.4))
 
 
+## Sitzt Brakk im Myriaden-Geschütz (Befehl 24)? Dann ruhen seine Fähigkeiten, die Leiste macht der Waffe Platz.
+func am_geschuetz() -> bool:
+	return ego.spiel.order24 != null and ego.spiel.order24.geschuetze.bemannt()
+
+
 ## Über der Lebensleiste: je Fähigkeit ein Kästchen mit Taste; Abklingzeit als dunkle Füllung, gesperrt grau mit Stufe.
 ## bei Irrtürmer und Sonde 7 liefert das Kit je Aktion [Rest 0..1, Text darüber, läuft gerade].
 func _faehigkeiten(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
-	if f == null:
+	if f == null or am_geschuetz():
 		return
 	var liste := _leiste_eintraege()
 	var flucht: bool = ego.spiel.order24 != null and ego.spiel.order24.flucht_sperre()   # Befehl 24 – Q/E/R gesperrt bis zum Myriaden-HQ
@@ -740,6 +752,8 @@ func _werte_zeilen() -> Dictionary:
 			zusatz.append([Sprache.t("Anlauf bis %s") % _prozent(float(d["anlauf"])), farbe, r])
 		if d.has("weitere"):
 			zusatz.append([Sprache.t("Durchschlag %d") % (d["weitere"] as Array).size(), farbe, r])
+			if ego.spiel.order24 != null:   # Befehl 24 – was der Abschlag gerade übrig lässt
+				zusatz.append([ego.spiel.order24.ringdaempfer.stand(r, d), farbe, r])
 		if d.has("mark_bonus"):
 			zusatz.append([Sprache.t("Ziel %s") % _prozent(float(d["mark_bonus"])), farbe, r])
 		if d.has("gel_bonus"):
@@ -748,6 +762,8 @@ func _werte_zeilen() -> Dictionary:
 			zusatz.append([Sprache.t("Brand jeder %d. Treffer") % int(d["brand_jeder"]), farbe, r])
 		if d.has("spruenge"):
 			zusatz.append([Sprache.t("Sprung %d× %d %%") % [int(d["spruenge"]), roundi(float(d["sprung_anteil"]) * 100.0)], farbe, r])
+			if ego.spiel.order24 != null:
+				zusatz.append([ego.spiel.order24.ringdaempfer.stand(r, d), farbe, r])
 		if d.has("schutz"):
 			zusatz.append([Sprache.t("Schutz %d %%") % roundi(float(d["schutz"]) * 100.0), farbe, r])
 	var pro_sek := 1.0 / maxf(0.01, EgoModus.SCHUSS_TAKT * ego._takt_faktor())

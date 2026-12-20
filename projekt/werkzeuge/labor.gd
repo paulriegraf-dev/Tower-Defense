@@ -23,6 +23,8 @@ extends SceneTree
 ## reaktiv=0 (Kontrolle): die Reaktionsregeln leck, sprenger, konter, fabrik_bedraengt der Kaufpläne bleiben aus.
 ## held=schaden|stuetze (spiele): kauft und führt den Helden des Anführers (scripts/labor/held_bot.gd) ab Runde held_ab=3;
 ## ausbilden=1 kauft Stufen dazu. Je Runde steht sein Beitrag unter "held".
+## schub=<Geld> (spiele): Haltbarkeitstest, keine Balance – je Runde so viel Geld dazu und volle Leben, damit die Partie bis
+## zum Ende läuft. wahl=0|1|2: welche Ausbauwahl der Bot zuerst nimmt (2 = die dritte).
 ## tempo = Simulationsschritte je Bild (Ergebnis unabhängig davon), grafik = neu (Standard, rechnet wie HD, ohne 3D) oder hd; klassisch rechnet anders (Trefferzeiten ab Stufe 2 hängen an den Bildern).
 ##
 ## Je Partie: Samen, Anführer, Kaufplan, je Runde Leben vorher/nachher, verlorene Checkpoints, Geld zu Beginn der
@@ -191,7 +193,7 @@ func _spiele_schritt() -> bool:
 				partie["wallform"] = kaufplan_name.get_slice(":", 0)
 				partie["kaufplan"] = kaufplan_name.get_slice(":", 1)
 				partie["variante"] = plan.variante
-				partie["wahl"] = ["A", "B"][plan.wahl]
+				partie["wahl"] = ["A", "B", "C"][plan.wahl]
 				partie["figur"] = plan.mit_figur
 			else:
 				plan = Kaufplan.new(kaufplan_name, s)
@@ -216,6 +218,9 @@ func _spiele_schritt() -> bool:
 			var s: Node = bot.spiel
 			if s.phase == 2 or s.welle > runden_max:
 				return _partie_fertig()
+			if optionen.has("schub"):
+				s.budget += int(optionen["schub"])
+				s.leben = Werte.start_leben()
 			runde = {"runde": s.welle, "leben_vorher": s.leben, "geld_bauphase": s.budget}
 			bot.ausgaben_abholen()
 			bot.zuege_abholen()

@@ -30,6 +30,7 @@ func _initialize() -> void:
 	r["flucht_sek"] = 0
 	r["jagd_start"] = 9999
 	r["vorstoss"] = false
+	r["vorstoss_sek"] = 20   # die Ring-Messung unten rechnet damit
 	r["herausforderer"] = false
 	if OS.get_cmdline_user_args().has("ueberlaeufer"):
 		r["geheim_ab"] = 3   # Überläufer-Verlauf gleich zu Beginn

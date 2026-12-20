@@ -740,8 +740,8 @@ func _plasma() -> void:
 	var k: Kommandant = spiel.kommandant
 	var ego: EgoModus = spiel.ego
 	var bg: BrakkGeschosse = spiel.brakk_geschosse
-	pruefe(absf(h.einheit.max_leben - Werte.HERAUSFORDERER_LEBEN_MAL * Werte.BOSS_PLASMA_LEBEN_MAL * k.max_leben) < 1.0 and is_equal_approx(p.takt(2.0), Werte.HERAUSFORDERER_AKTION_TAKT.y) and not p.tumble_ok(),
-		"Leben ×1,3 (%.0f), Tempo ×0,85, Takt am oberen Ende, kein Tumble" % h.einheit.max_leben)
+	pruefe(absf(h.einheit.max_leben - Werte.HERAUSFORDERER_LEBEN_MAL * Werte.BOSS_PLASMA_LEBEN_MAL * h.leben_termin() * k.max_leben) < 1.0 and is_equal_approx(p.takt(2.0), Werte.HERAUSFORDERER_AKTION_TAKT.y) and not p.tumble_ok(),
+		"Leben ×1,3 mal Termin (%.0f), Tempo ×0,85, Takt am oberen Ende, kein Tumble" % h.einheit.max_leben)
 	_stelle(Vector2i(4, -1), Vector2i(-3, -1))
 	h.tumble("links")
 	pruefe(str(h._aktion.get("art", "")) == "lauf" and is_equal_approx(float(h._aktion.get("sek", 0.0)), Werte.BOSS_SEITSCHRITT_SEK), "statt Tumble ein Seitschritt")
@@ -1148,6 +1148,7 @@ func _sonde() -> void:
 	pruefe(s.eliten.angriffe.values().all(func(n: int) -> bool: return n >= 2) and int(zahl["zugleich"]) <= Werte.BOSS_SONDE_ELITE_ZUGLEICH,
 		"Eliten: jede Rolle greift an %s, nie zielen mehr als %d zugleich (%d)" % [str(s.eliten.angriffe), Werte.BOSS_SONDE_ELITE_ZUGLEICH, int(zahl["zugleich"])])
 	pruefe(s.eliten.liste.all(func(x: Dictionary) -> bool: return kp.innen_px((x["e"] as Einheit).position) and (x["e"] as Einheit).max_leben >= h.einheit.max_leben * 0.05), "Eliten: im Platz und zäh")
+	o._ziele_pflegen()   # sonst erst im nächsten Bild, der Test läuft in einem
 	var t_ruf: Variant = null
 	for t: Variant in o._ziele.values():
 		if t.einheit == h.einheit:

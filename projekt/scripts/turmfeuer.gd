@@ -32,6 +32,9 @@ func richte_ein(s: Node) -> void:
 	gegner = s.gegner
 	einheiten = s.einheiten
 	fabriken = s.fabriken
+	karussell = Karussell.new()
+	karussell.richte_ein(self)
+	s.add_child(karussell)
 
 
 var werkschutz: Dictionary = {}   # Turm-Zelle -> {"timer", "einheiten" (draußen), "drin", "ruhe", "schuss"}
@@ -202,7 +205,7 @@ func tick(delta: float) -> void:
 		if not bm.is_empty():
 			schaden *= float(bm["schaden"])
 			if float(bm["breite"]) > 0.0:
-				breite = float(bm["breite"]) * Werte.ZELLE
+				breite = maxf(float(bm["breite"]), float(karte.turm_wert(z, "breite", 0.0)) + 0.2 if karte.turm_wahl2.get(z, "") == "breit" else 0.0) * Werte.ZELLE   # Breitstrahl und Plasmawerfer zusammen
 		# Lanze mit Doppelstrahl: der zweite Strahl folgt kurz nach dem ersten auf derselben Linie
 		if nachschuss.has(z):
 			var n: Array = nachschuss[z]
@@ -226,7 +229,7 @@ func tick(delta: float) -> void:
 				var getroffen: Array = []
 				for g in gegner:
 					if is_instance_valid(g) and not spiel._geschuetzt(g) and von.distance_to(g.position) <= weite and karte.sicht_von_wall(z, von, g.position):
-						g.eingefroren = maxf(g.eingefroren, float(karte.turm_wert(z, "schock_sek")))
+						g.eingefroren = maxf(g.eingefroren, spiel.turm_pfade.stillstand(g, float(karte.turm_wert(z, "schock_sek"))))
 						getroffen.append(g)
 				if not getroffen.is_empty():
 					Ton.am_ort(spiel, "frost", von)
@@ -287,6 +290,7 @@ func tick(delta: float) -> void:
 								g.gefroren = maxf(g.gefroren, sek)
 								if sproede > 0.0:
 									g.sproede = maxf(g.sproede, sek)
+								spiel.turm_pfade.frost_dazu(z, g, sek)   # Frostlähmung
 								if schaden > 0.0:
 									g.nimm_schaden(schaden)
 								if not bm.is_empty() and float(bm["frostbrand"]) > 0.0 and is_instance_valid(g) and not g._tot:
@@ -327,6 +331,7 @@ func tick(delta: float) -> void:
 						if not bm.is_empty():
 							spiel.stufenwerk.beginne_turm(z, bm, bool(an["stun"]))
 						ziel.nimm_schaden(schaden)
+						spiel.turm_pfade.bresche(z, ziel)
 						_streifen(z, bm, ziel_ort, schaden, ziel)
 						if spiel.ego != null and spiel.ego.kit != null and is_instance_valid(ziel):
 							spiel.ego.kit.turm_treffer(z, ziel, schaden)   # Irrtürmer – Turm-Verbund am PliPlop
@@ -337,6 +342,7 @@ func tick(delta: float) -> void:
 								var noch_ort := noch.position
 								_turm_schuss(z, von, noch.position, schussfarbe, false)
 								noch.nimm_schaden(schaden)
+								spiel.turm_pfade.bresche(z, noch)
 								_streifen(z, bm, noch_ort, schaden, noch)
 						if not bm.is_empty():
 							spiel.stufenwerk.beende()
@@ -356,6 +362,7 @@ func tick(delta: float) -> void:
 								if not bm.is_empty():
 									spiel.stufenwerk.beginne_turm(z, bm, false)
 								zweit.nimm_schaden(schaden)
+								spiel.turm_pfade.bresche(z, zweit)
 								_streifen(z, bm, zweit_ort, schaden, zweit)
 								if not bm.is_empty():
 									spiel.stufenwerk.beende()
@@ -399,7 +406,7 @@ func _streifen(z: Vector2i, bm: Dictionary, ort: Vector2, schaden: float, ausser
 func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, schaden: float, z: Vector2i = Karte.KEINE, kristall: int = 0) -> void:
 	var bild_von := von
 	if z != Karte.KEINE and Werte.grafik_neu:
-		bild_von = spiel.bild_punkt(karte.mitte(z), TurmBild.lanze_kristall(karte, z, kristall))
+		bild_von = TurmBild.kristall_punkt(karte, z, kristall)
 	if Werte.grafik_neu:
 		effekte.lanzenstrahl(bild_von, ende, 6.0)   # Pixelstrahl in Waffenglut statt einer Linie
 	else:
@@ -413,7 +420,10 @@ func _lanzenstrahl(von: Vector2, ende: Vector2, farbe: Color, breite: float, sch
 	var deckung: Dictionary = spiel.schild_deckung(von, betroffen)   # Schildabfangen: hinter einem Schildträger kommt der Strahl geschwächt an
 	for g: Gegner in betroffen:
 		if is_instance_valid(g):
-			g.nimm_schaden(schaden * float(deckung.get(g, 1.0)))
+			var hitze: float = spiel.turm_pfade.thermo(z, g)
+			g.nimm_schaden(schaden * float(deckung.get(g, 1.0)) * hitze)
+			if hitze > 1.0 and is_instance_valid(g) and not g._tot:
+				spiel.turm_pfade.thermo_verbraucht(g)
 	# Erfolg „Aufgespießt“ – vier Gegner mit einem Strahl
 	var tote := 0
 	for g: Gegner in betroffen:
@@ -509,22 +519,27 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 					karte.queue_redraw()
 	var rest: float = abkling.get(z, 0.0) - delta * float(spiel.turm_takt(z))   # Überladen (Irrtürmer)
 	if rest <= 0.0:
-		rest = float(art["abklingzeit"])
+		rest = float(karte.turm_wert(z, "abklingzeit"))
 		var m := karte.mitte(z)
 		var weite := float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE
 		var heilung := float(karte.turm_wert(z, "heilung"))
 		var geheilt := false
 		for e in einheiten:
-			if is_instance_valid(e) and not e.in_batterie() and e.leben < e.max_leben and m.distance_to(e.position) <= weite:
+			if is_instance_valid(e) and not e.in_batterie() and (e.leben < e.max_leben or float(karte.turm_wert(z, "schild_puls", 0.0)) > 0.0) and m.distance_to(e.position) <= weite:
 				if Time.get_ticks_msec() < int(e.get_meta("heilsperre_bis", 0)):
 					continue   # Befehl 24 – brennt in Brakks Brandfeld (Brandring St. 3) bzw. Zeitlupe mit Brandring
 				var vorher_leben: float = e.leben
-				e.leben = minf(e.max_leben, e.leben + heilung)
+				var menge: float = spiel.turm_pfade.heilmenge(z, heilung, e.leben / maxf(1.0, e.max_leben))
+				e.leben = minf(e.max_leben, e.leben + menge)
 				spiel.objekt_zaehle(z, "heilung", e.leben - vorher_leben)
+				if not spiel.turm_pfade.schutzpuls(z, e, vorher_leben + menge - e.max_leben) and e.leben <= vorher_leben:
+					continue
 				effekte.heilplus(e.position, Color(art["farbe"]))   # neue Grafik als 3×5-Glyphe
 				effekte.welle(e.position, Werte.ZELLE * 0.45, Color(art["farbe"]), "heilfuss", 0.7)   # Aura direkt an der Truppe
 				e.queue_redraw()
 				geheilt = true
+		if float(karte.turm_wert(z, "turm_heilung", 0.0)) > 0.0:
+			spiel.turm_pfade.heile_tuerme(z, heilung, m, weite)
 		if geheilt:
 			Ton.am_ort(spiel, "heil", m)   # die große Heilwolke um den Turm ist weg – geheilt wird sichtbar an den Truppen
 		if turmbilder.has(z): (turmbilder[z] as TurmBild).puls()   # Pulsbilder des Turms
@@ -539,6 +554,7 @@ func _heilturm(z: Vector2i, delta: float) -> void:
 var bat_ladung: Dictionary = {}    # Ladesystem: Batterie -> vorgeladene Schüsse
 var bat_drohne: Dictionary = {}    # Spähdrohne: Batterie -> Bodenpunkt unter der Drohne
 var bat_furchen: Array = []        # Feuerwalze: [Punkt, Restsekunden, Radius]
+var _bat_ein: Dictionary = {}      # Batterie -> [Ort des letzten Einschlags, Schüsse in Folge auf dieselbe Stelle]
 var _bat_welle := -1
 var _bat_uhr := 0.0                # Spielzeit für die Betäubungssperre (Schwerstes Kaliber)
 
@@ -710,23 +726,36 @@ func _batterie_einschlag(z: Vector2i, von: Vector2, punkt: Vector2, radius: floa
 	# der Frontschild fängt auch die Batterie ab, wenn sie von vorn kommt – außer mit „Von oben“ (10.12.)
 	spiel.schuss_herkunft = Vector2.INF if k >= 2 else von
 	spiel.panzer_durch = k >= 2
+	var pfade: TurmPfade = spiel.turm_pfade
+	var ein := pfade.kreuz("batterie", z, "kaliber+feuerfolge")
+	if not ein.is_empty() and not _nachschlag:   # eingeschossen: weitere Schüsse auf dieselbe Stelle werden stärker
+		var zuletzt: Array = _bat_ein.get(z, [Vector2.INF, 0])
+		var serie := int(zuletzt[1]) + 1 if (zuletzt[0] as Vector2).distance_to(punkt) <= float(ein["weite"]) * Werte.ZELLE else 0
+		_bat_ein[z] = [punkt, serie]
+		schaden *= 1.0 + minf(float(ein["hoechst"]), float(ein["je"]) * serie)
 	var getroffen: Array = []
+	var markierte := false
 	for g in gegner:
+		markierte = markierte or (is_instance_valid(g) and g.markiert > 0.0 and punkt.distance_to(g.position) <= radius)
 		if is_instance_valid(g) and not spiel._geschuetzt(g) and punkt.distance_to(g.position) <= radius:
 			getroffen.append(g)
 	spiel.flaechenschaden(punkt, radius, schaden, Color("7fe0ff"), _bw("k2_rand") if k >= 2 else Werte.BATTERIE_RAND_FAKTOR, false)
 	spiel.schuss_herkunft = Vector2.INF
 	spiel.panzer_durch = false
+	var laden := pfade.kreuz("batterie", z, "feuerfolge+bodenpersonal")
+	if markierte and not _nachschlag and not laden.is_empty():
+		abkling[z] = float(abkling.get(z, 0.0)) - batterie_takt(z) * float(laden["nachladen"])
+	var mark := float(pfade.kreuz("batterie", z, "kaliber+bodenpersonal").get("mark", _bw("c1_mark")))
 	for g: Gegner in getroffen:
 		if not is_instance_valid(g) or g.leben <= 0.0:
 			continue
 		if c >= 1:   # Funker: markiert
 			var vorher := g.markier_faktor if g.markiert > 0.0 else 1.0
-			g.markier_faktor = maxf(vorher, _bw("c1_mark"))
+			g.markier_faktor = maxf(vorher, mark)
 			g.markiert = maxf(g.markiert, _bw("c1_mark_sek"))
 		if k >= 3 and float(g.get_meta("bat_sperre", -1.0)) <= _bat_uhr:   # Schwerstes Kaliber: kurz betäubt
 			var gross := bool(g.daten.get("gross", false)) or g.boss or g.elite
-			g.betaeubt = maxf(g.betaeubt, _bw("k3_betaeubt") * (0.5 if gross else 1.0))
+			g.betaeubt = maxf(g.betaeubt, spiel.turm_pfade.stillstand(g, _bw("k3_betaeubt") * (0.5 if gross else 1.0)))
 			g.set_meta("bat_sperre", _bat_uhr + _bw("k3_sperre"))
 	if f >= 3:   # Feuerwalze: Furche und Nachschläge den Weg entlang
 		_furche(punkt, radius)
@@ -772,8 +801,8 @@ var _pp_neben: Dictionary = {}   # Turm -> {"sporn": s, "raketen": s, "r2": s} �
 var pp_leben: Dictionary = {}    # Breitwalze: Turm -> Leben
 var pp_ankunft: Dictionary = {}  # Zelle -> Fahrtrichtung beim Ankommen (TurmBild federt einmal nach und räumt sie weg)
 var pp_rollt: Dictionary = {}    # Turm (alte Zelle) -> {"neu", "punkte": Array[Vector2], "s": zurückgelegt, "laenge"}
-var _pp_reiter_takt := 0.0   # Karussell-Reiter auch außerhalb des Kampfs auffrischen (fürs Bild)
-var pp_reiter: Dictionary = {}   # Karussell: Turm -> Array[Einheit] (die kopierten Truppen, fürs Bild)
+var karussell: Karussell     # Holo-Reiter: Bindung an Truppen in Stellungen und was sie bringen (karussell.gd)
+var pp_reiter: Dictionary = {}   # Karussell: Turm -> Array[Einheit] (die gebundenen Truppen, fürs Bild)
 var pp_treffer_ms: Dictionary = {}   # Turm -> Zeitpunkt des letzten Treffers (Gesicht blinzelt)
 var _walzen: Array[Vector2i] = []    # Breitwalzen, die gerade halten (für Gegner.gd)
 
@@ -879,7 +908,9 @@ func pp_werte(z: Vector2i) -> Dictionary:
 			w["leben"] = maxf(float(w.get("leben", 0.0)), float(nw["leben"]))
 		else:
 			w[key] = nw[key]
-	w["neben_reiter"] = np == "karussell"   # Reiter zusätzlich zum Hauptschuss (nicht statt)
+	var x: Dictionary = spiel.turm_pfade.kreuz("pliplop", z, "kampfgestell+karussell")
+	if not x.is_empty():
+		w["reiter"] = int(w["reiter"]) + int(x["reiter"])
 	return w
 
 
@@ -900,6 +931,9 @@ func walze_bei(pos: Vector2, reichweite: float) -> Vector2i:
 func pp_treffer(z: Vector2i, menge: float) -> void:
 	if karte.pp_ko.has(z):
 		return
+	var x: Dictionary = spiel.turm_pfade.kreuz("pliplop", z, "breitwalze+karussell")
+	if not x.is_empty():   # die Holo-Reiter schirmen die Walze ab
+		menge *= 1.0 - minf(float(x["schutz_max"]), float(x["schutz"]) * float(karussell.gebunden(z).size()))
 	var rest := float(pp_leben.get(z, pp_leben_max(z))) - menge
 	pp_treffer_ms[z] = Time.get_ticks_msec()
 	if rest > 0.0:
@@ -939,31 +973,51 @@ func _pliplop_turm(z: Vector2i, delta: float) -> void:
 	var von := karte.mitte(z) + Vector2(0, -12)
 	spiel.schuss_herkunft = von
 	_pp_nebenwirkung(z, pfad, werte, von, weite, delta * takt)
-	if werte.has("reiter"):
-		_pp_karussell(z, werte, von, weite, delta * takt, bool(werte.get("neben_reiter", false)))
-		if not bool(werte.get("neben_reiter", false)):
-			return   # Hauptpfad Karussell: die Reiter sind der Schuss
+	var m := karussell.mod(z, werte) if werte.has("reiter") else {}   # Eigenart und Karte der gebundenen Truppen
+	if not m.is_empty():
+		weite = maxf(weite + float(m["reichweite"]) * Werte.ZELLE, float(m["weite_min"]) * Werte.ZELLE)
 	var rest: float = abkling.get(z, 0.0) - delta * takt
 	if rest > 0.0:
 		abkling[z] = rest
 		return
-	var schaden := float(karte.turm_wert(z, "schaden"))
-	var farbe := Color(Werte.TURMARTEN["pliplop"]["farbe"])
 	var ziel: Gegner = spiel.gegner_in_reichweite(von, weite, false, z)
 	if ziel == null:
 		abkling[z] = 0.0
 		return
+	var schaden := float(karte.turm_wert(z, "schaden"))
 	rest = float(karte.turm_wert(z, "abklingzeit"))
+	if form != Karte.KEINE:
+		rest = minf(rest, float(karte.turm_wert(form, "abklingzeit", rest)))
+		schaden = maxf(schaden, float(karte.turm_wert(form, "schaden", schaden)))
 	if turmbilder.has(z):
 		(turmbilder[z] as TurmBild).feuert(ziel.position)
 	Ton.am_ort(spiel, "tc-heavy", von)
+	if m.is_empty():
+		_pp_schuss(z, werte, {}, von, weite, ziel, schaden, form, riese)
+	else:
+		rest *= float(m["pause"])
+		schaden *= float(m["schaden"])
+		var doppelt := karussell.beginne(z, m, ziel)
+		_pp_schuss(z, werte, m, von, weite, ziel, schaden, form, riese)
+		if doppelt:   # Rhythmus – der zweite Schuss folgt sofort
+			var noch: Gegner = ziel if is_instance_valid(ziel) and not ziel._tot else spiel.gegner_in_reichweite(von, weite, false, z)
+			if noch != null:
+				_pp_schuss(z, werte, m, von, weite, noch, schaden, form, riese)
+		spiel.stufenwerk.beende()
+	abkling[z] = rest
+
+
+## Ein Schuss des PliPlop. `m` = was das Karussell übernommen hat ({} = nichts, Karussell.mod).
+func _pp_schuss(z: Vector2i, werte: Dictionary, m: Dictionary, von: Vector2, weite: float, ziel: Gegner, schaden: float, form: Vector2i, riese: Dictionary) -> void:
+	var ort := ziel.position
 	if form != Karte.KEINE:
-		rest = minf(rest, float(karte.turm_wert(form, "abklingzeit", rest)))
-		spiel.schuss(von, ziel.position, Color(Werte.TURMARTEN[str(karte.turm_art.get(form, "geschuetz"))]["farbe"]))
-		ziel.nimm_schaden(maxf(schaden, float(karte.turm_wert(form, "schaden", schaden))))
+		spiel.schuss(von, ort, Color(Werte.TURMARTEN[str(karte.turm_art.get(form, "geschuetz"))]["farbe"]))
+		ziel.nimm_schaden(schaden)
+		karussell.treffer(z, m, ort, schaden, ziel)
 	elif not riese.is_empty():
-		effekte.leuchtschuss(von + Vector2(0, -20), 30.0, ziel.position, 10.0, Color("ffd34d"), 0.12 + von.distance_to(ziel.position) / 3000.0, 14.0)
-		spiel.flaechenschaden(ziel.position, float(riese["radius"]) * Werte.ZELLE, schaden * float(riese["mal"]), Color("ffe9a0"))
+		effekte.leuchtschuss(von + Vector2(0, -20), 30.0, ort, 10.0, Color("ffd34d"), 0.12 + von.distance_to(ort) / 3000.0, 14.0)
+		spiel.flaechenschaden(ort, float(riese["radius"]) * Werte.ZELLE, schaden * float(riese["mal"]), Color("ffe9a0"))
+		karussell.treffer(z, m, ort, schaden * float(riese["mal"]), ziel, float(riese["radius"]))
 	elif int(werte.get("schuesse", 1)) >= 2 and not werte.has("flaeche"):
 		# Doppellauf: zwei Schüsse – der zweite aufs nächste andere Ziel, sonst wieder aufs erste
 		var zweites := _pp_anderes_ziel(von, weite, [ziel])
@@ -972,16 +1026,22 @@ func _pliplop_turm(z: Vector2i, delta: float) -> void:
 			if not is_instance_valid(g) or g._tot:
 				continue
 			var seite := Vector2(-5.0 if i == 0 else 5.0, 0)
-			effekte.leuchtschuss(von + seite, 14.0, g.position, 12.0, Color("7fe0ff"), 0.07 + von.distance_to(g.position) / 4200.0, 6.0)
+			var da := g.position
+			effekte.leuchtschuss(von + seite, 14.0, da, 12.0, m.get("farbe", Color("7fe0ff")), 0.07 + von.distance_to(da) / 4200.0, 6.0)
 			g.nimm_schaden(schaden)
+			karussell.treffer(z, m, da, schaden, g)
 	elif werte.has("flaeche"):
 		# schwere Kanone oben
-		effekte.leuchtschuss(von + Vector2(0, -8), 22.0, ziel.position, 10.0, Color("ffd34d"), 0.12 + von.distance_to(ziel.position) / 3000.0, 10.0)
-		spiel.flaechenschaden(ziel.position, float(werte["flaeche"]) * Werte.ZELLE, schaden, Color("ffe9a0"))
-	else:
-		spiel.schuss(von, ziel.position, farbe)
+		effekte.leuchtschuss(von + Vector2(0, -8), 22.0, ort, 10.0, Color("ffd34d"), 0.12 + von.distance_to(ort) / 3000.0, 10.0)
+		spiel.flaechenschaden(ort, float(werte["flaeche"]) * Werte.ZELLE, schaden, Color("ffe9a0"))
+		karussell.treffer(z, m, ort, schaden, ziel, float(werte["flaeche"]))
+	elif werte.has("reiter"):
+		effekte.leuchtschuss(von + Vector2(0, -10.0), 16.0, ort, 12.0, m.get("farbe", Color("c9a7ff")), 0.08 + von.distance_to(ort) / 4200.0, 6.0)
 		ziel.nimm_schaden(schaden)
-	abkling[z] = rest
+		karussell.treffer(z, m, ort, schaden, ziel)
+	else:
+		spiel.schuss(von, ort, Color(Werte.TURMARTEN["pliplop"]["farbe"]))
+		ziel.nimm_schaden(schaden)
 
 
 ## Nächster anderer Gegner in Reichweite, der nicht in `ausser` steht (null = keiner).
@@ -1007,13 +1067,14 @@ func _pp_nebenwirkung(z: Vector2i, pfad: String, werte: Dictionary, von: Vector2
 		n["sporn"] = float(n.get("sporn", 0.0)) - dt
 		if float(n["sporn"]) <= 0.0:
 			var getroffen := false
+			var x: Dictionary = spiel.turm_pfade.kreuz("pliplop", z, "breitwalze+kampfgestell")
 			for g in gegner.duplicate():
 				if not is_instance_valid(g) or g._tot or spiel._geschuetzt(g) or bool(g.daten.get("fernkampf", false)):
 					continue
 				if mitte.distance_to(g.position) > Werte.ZELLE * 1.15:
 					continue
-				g.nimm_schaden(float(werte["sporn_schaden"]))
-				if is_instance_valid(g) and not g._tot and not BrakkFortschritt.gross(g):
+				g.nimm_schaden(float(werte["sporn_schaden"]) * float(x.get("sporn_mal", 1.0)))
+				if x.is_empty() and is_instance_valid(g) and not g._tot and not BrakkFortschritt.gross(g):
 					_pp_stoss(g, mitte, float(werte["sporn_stoss"]) * Werte.ZELLE)
 				getroffen = true
 			if getroffen:
@@ -1049,90 +1110,10 @@ func _pp_nebenwirkung(z: Vector2i, pfad: String, werte: Dictionary, von: Vector2
 				g.nimm_schaden(float(werte["zahn_dps"]) * dt, true)
 
 
-## Karussell: bis zu zwei Holo-Reiter kopieren die nächsten eigenen Truppen (verschiedene Arten) bis `kopie_weite` Felder
-## und schießen mit `kopie_anteil` ihres Schadens und Takts; ohne Truppe schießt er mit seinen Grundwerten. Ab Stufe 3
-## wirkt auch die Stufe-2-Karte der Kopie (Treffer-Kontext wie das MG-Nest, stufen_v2.beginne_nest).
-func _pp_karussell(z: Vector2i, werte: Dictionary, von: Vector2, weite: float, dt: float, nur_reiter: bool = false) -> void:
-	var reiter := _pp_reiter_suchen(z, werte)
-	pp_reiter[z] = reiter
-	var anteil := float(werte.get("kopie_anteil", 0.7))
-	# Nebenpfad (nur_reiter): ohne Truppe schießt der Reiter nicht, der Hauptschuss läuft eigens; eigener Takt „r1“
-	for i in (reiter.size() if nur_reiter else maxi(1, reiter.size())):
-		var schluessel := "r2" if i == 1 else ("r1" if nur_reiter else "")
-		var rest: float = (abkling.get(z, 0.0) if schluessel == "" else float(_pp_neben[z].get(schluessel, 0.0))) - dt
-		if rest > 0.0:
-			if schluessel == "":
-				abkling[z] = rest
-			else:
-				_pp_neben[z][schluessel] = rest
-			continue
-		var e: Einheit = reiter[i] if i < reiter.size() else null
-		var schaden := float(karte.turm_wert(z, "schaden"))
-		var pause := float(karte.turm_wert(z, "abklingzeit"))
-		var farbe := Color("c9a7ff")
-		var w := weite
-		if e != null:
-			schaden = float(e.daten.get("schaden", schaden)) * anteil * Werte.mod_faktor("turm_schaden")
-			pause = float(e.daten.get("abklingzeit", pause))   # Takt der Truppe: 70 % Schaden = 70 % Schaden je Sekunde
-			farbe = Color(e.daten.get("schussfarbe", "7fe0ff"))
-		var ziel: Gegner = spiel.gegner_in_reichweite(von, w, false, z)
-		if ziel == null:
-			rest = 0.0
-		else:
-			rest = pause
-			if turmbilder.has(z):
-				(turmbilder[z] as TurmBild).feuert(ziel.position)
-			Ton.am_ort(spiel, Ton.fuer_truppe(e.daten, e.truppe_typ) if e != null else "tc-heavy", von)
-			effekte.leuchtschuss(von + Vector2(4.0 * i, -10.0), 16.0, ziel.position, 12.0, farbe, 0.08 + von.distance_to(ziel.position) / 4200.0, 6.0)
-			var karte_an := e != null and bool(werte.get("karte", false)) and spiel.stufenwerk != null and e.wahl2 != ""
-			if karte_an:
-				spiel.stufenwerk.beginne_nest(z, e, false)
-			ziel.nimm_schaden(schaden)
-			if karte_an:
-				spiel.stufenwerk.beende()
-			if int(werte.get("schuesse", 1)) >= 2 and not nur_reiter:   # Doppellauf als Nebenpfad: jeder Reiter schießt doppelt
-				var zweites := _pp_anderes_ziel(von, w, [ziel])
-				if zweites != null:
-					effekte.leuchtschuss(von + Vector2(-4.0 * i, -10.0), 16.0, zweites.position, 12.0, farbe, 0.08 + von.distance_to(zweites.position) / 4200.0, 6.0)
-					zweites.nimm_schaden(schaden)
-		if schluessel == "":
-			abkling[z] = rest
-		else:
-			_pp_neben[z][schluessel] = rest
-
-
-func _pp_reiter_suchen(z: Vector2i, werte: Dictionary) -> Array:
-	var mitte := karte.mitte(z)
-	var weite := float(werte.get("kopie_weite", 3.0)) * Werte.ZELLE
-	var kandidaten: Array = []
-	for e in einheiten:
-		if not is_instance_valid(e) or e.leben <= 0.0 or e is Kommandant or e.is_queued_for_deletion() or not e.daten.has("schaden"):
-			continue
-		var d := mitte.distance_to(e.position)
-		if d <= weite:
-			kandidaten.append([d, e])
-	kandidaten.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var aus: Array = []
-	var arten: Array = []
-	for k: Array in kandidaten:
-		var e: Einheit = k[1]
-		var art := str(e.daten.get("name", ""))
-		if arten.has(art):
-			continue
-		aus.append(e)
-		arten.append(art)
-		if aus.size() >= int(werte.get("reiter", 1)):
-			break
-	return aus
-
-
 ## Breitwalzen-Liste für die Gegner und das Rollen – einmal je Takt (main._physics_process, auch in der Bauphase).
 func pp_takt(delta: float) -> void:
 	_walzen.clear()
-	_pp_reiter_takt -= delta
-	var reiter_neu := _pp_reiter_takt <= 0.0
-	if reiter_neu:
-		_pp_reiter_takt = 0.3
+	karussell.tick(delta)   # auch in der Bauphase: der Spieler sieht, an wen sich die Reiter binden
 	for z: Vector2i in karte.turm_art:
 		if str(karte.turm_art[z]) != "pliplop" or karte.ausbau.get(z, Karte.FREI) != Karte.TURM:
 			continue
@@ -1141,9 +1122,6 @@ func pp_takt(delta: float) -> void:
 			_walzen.append(z)
 			if not pp_leben.has(z):
 				pp_leben[z] = pp_leben_max(z)
-		if w.has("reiter") and reiter_neu:
-			# auch in der Bauphase: der Spieler sieht, wen das Karussell kopieren wird
-			pp_reiter[z] = [] if pp_rollt.has(z) else _pp_reiter_suchen(z, w)
 	for alt: Vector2i in pp_rollt.keys():
 		_pp_roll_weiter(alt, delta)
 
@@ -1308,7 +1286,7 @@ func pp_umsetzen(alt: Vector2i, neu: Vector2i) -> bool:
 	if pl != null:
 		pp_leben[neu] = pl
 	_pp_neben.erase(alt)
-	pp_reiter.erase(alt)
+	karussell.loese(alt)
 	karte.turm_schild.erase(alt)
 	if schild != null:
 		karte.turm_schild[neu] = schild

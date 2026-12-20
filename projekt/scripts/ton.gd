@@ -18,6 +18,9 @@ const EGO_ROGUE_DB := 3.0     # Befehl 24: Angriffe der Verteidiger noch deutlic
 ## Grundlautstärke je Klang (dB), damit kein Klang heraussticht.
 const PEGEL := {
 	"tc-rail": -12.0, "tc-plasma": -4.0, "tc-blaster": -6.0, "tc-grenade": -6.0, "tc-pistol": -4.0, "tc-heavy": -10.0,
+	# Myriaden-Geschütz in Befehl 24 (PixelLab): satt, aber unter Funk und Alarm
+	"myr_mg_anlauf": -12.0, "myr_mg_schleife": -15.0, "myr_mg_auslauf": -12.0, "myr_mg_ueberhitzt": -9.0, "myr_mg_einschlag": -15.0,
+	"myr_mg_landung": -8.0, "myr_holo_auf": -17.0, "myr_holo_treffer": -17.0, "myr_holo_bruch": -10.0,
 	"tc-arc": -8.0, "myr-launch": -6.0, "hit-boom": -9.0, "hit-pboom": -6.0, "hit-thud": -4.0, "death-myr": -6.0,
 	"death-tc": -3.0, "tf-earth": -8.0, "tf-stone": -6.0, "alert": -4.0, "ui-klick": -6.0,
 	# Brakk-Mode (Ego-Sicht), mit PixelLab erzeugt (WAV)
@@ -27,7 +30,7 @@ const PEGEL := {
 	"ui-hover": -17.5, "ui-klick-neu": -14.0, "ui-gesperrt": -21.0, "ui-fenster-auf": -20.0, "ui-fenster-zu": -21.0, "ui-dialog-pop": -23.0,
 	"ui-tipp-a": -20.0, "ui-tipp-b": -24.0, "ui-holo-tipp-a": -21.0, "ui-holo-tipp-b": -25.5, "ui-achievement": -20.0, "reiter": -16.0, "modus_frei": -14.5, "rangliste_zeile": -19.5,
 	"elo_hoch": -18.0, "elo_runter": -18.0, "gold_zaehlen": -15.0, "paul_muenzflug": -12.0, "wellenstart": -17.5, "sieg": -16.0, "niederlage": -15.5,
-	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5,
+	"boss_auftritt": -15.5, "boss_telegraph": -20.0, "funkspruch": -21.5, "funkrauschen": -20.0,
 	"tarnen": -17.0, "boss_sturzflug": -16.0, "boss_duesenstart": -17.0,   # Bosse: Scharfschütze taucht ab, Sonde 7 stürzt und startet
 	"frost": -28.0, "funk": -41.0, "heil": -32.0, "lanze": -23.5, "batterie": -23.5, "schild_auf": -24.0, "schild_treffer": -26.5, "schild_bruch": -20.5,
 	"minigun": -27.0, "laser": -30.5,
@@ -77,7 +80,8 @@ const NORMAL_PLUS := {"truppe_blaster": 8.0, "truppe_plasma": 8.0, "truppe_grana
 	"mg_schuss": 12.0, "mg_schuss_schwer": 9.0, "mg_einstieg": 4.0, "abkuehlen": -9.0, "heil": 9.0, "funk": 4.0, "hit-thud": 2.0}
 const NORMAL_FERN_DB := -4.0   # ganz herausgezoomt so viel leiser als ganz nah
 ## eigener Mindestabstand und eigene Höchstzahl gleichzeitig je Klang (Standard ABSTAND / GLEICHE).
-const ABSTAND_JE := {"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # Cockpit-Dauerfeuer
+const ABSTAND_JE := {"myr_mg_einschlag": 0.09, "myr_holo_treffer": 0.08,
+	"sonde_mp_schuss": 0.06, "cockpit_geschuetz_schuss": 0.07, "cockpit_geschuetz_kurz": 0.06,   # Cockpit-Dauerfeuer
 	"turm_geschuetz": 0.08, "truppe_blaster": 0.06, "truppe_rail": 0.12, "truppe_plasma": 0.1, "truppe_granate": 0.1,
 	"mg_schuss": 0.08, "mg_schuss_schwer": 0.1, "mg_einstieg": 0.25,
 	"koloss_stampf": 0.3, "werkstatt_strahl": 0.5}   # Verteidiger-Schüsse
@@ -286,7 +290,7 @@ static func fuer_truppe(daten: Dictionary, typ: String = "") -> String:
 ## Echte Knöpfe (Button) bekommen Klick, Überfahren und „gesperrt“ von selbst (`knoepfe`, einmal aus main.gd), gezeichnete
 ## Menüs rufen `klick` und `drueber` selbst.
 
-const UI_KLANG := ["ui-klick", "ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu", "ui-gesperrt", "ui-dialog-pop", "funkspruch", "reiter", "rangliste_zeile",
+const UI_KLANG := ["ui-klick", "ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu", "ui-gesperrt", "ui-dialog-pop", "funkspruch", "funkrauschen", "reiter", "rangliste_zeile",
 	"modus_frei", "wellenstart", "sieg", "niederlage"]
 const UI_WEICH := ["ui-klick", "ui-klick-neu", "ui-fenster-auf", "ui-fenster-zu"]   # treten zurück, wenn im selben Bild schon ein UI-Klang kam
 const HOVER_MS := 80        # höchstens ein Überfahr-Klang je 0,08 s

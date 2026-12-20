@@ -108,6 +108,9 @@ func _zug(bot: BotApi, a: Dictionary) -> void:
 		"werkstatt":   # Truppenturm-Ausbau „Werkstatt-Pilot“
 			var gekauft: bool = bot.spiel.truppenturm.kaufe_werkstatt(z)
 			r = {"ok": gekauft, "grund": "" if gekauft else bot.spiel._meldung}
+		"zaun":   # Laserzaun ausrichten
+			var zaun_grund: String = bot.spiel.turm_stufe4.zaun.setze(z, Vector2i(int(a["zx"]), int(a["zy"])))
+			r = {"ok": zaun_grund == "", "grund": zaun_grund}
 		"ziel":
 			r = bot.zielwahl(z, str(a["modus"]))
 		"schild":

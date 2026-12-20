@@ -80,11 +80,19 @@ func _angreifer() -> Einheit:
 	return e if e != null and is_instance_valid(e) else null
 
 
+## Wer von den Trägern dieses Treffers die Karte hat (Karussell: bis zu zwei) – null = keiner.
+func _angreifer_mit(karte_name: String) -> Einheit:
+	for e: Variant in [angriff.get("e")] + angriff.get("weitere", []):
+		if e != null and is_instance_valid(e) and (e as Einheit).wahl2 == karte_name:
+			return e
+	return null
+
+
 ## Faktor auf den Schaden an `g` (Gegner.nimm_schaden, nach der Panzerung).
 func faktor(g: Gegner) -> float:
 	var f := 1.0
 	var e := _angreifer()
-	var ich := e.get_instance_id() if e != null else ion_ausnahme
+	var ich := int(angriff.get("ich", e.get_instance_id())) if e != null else ion_ausnahme   # "ich": Karussell – der PliPlop, nicht die Truppe
 	var ionen: Dictionary = g.v2z.get("ionen", {})
 	for wer: int in ionen:
 		if wer != ich:
@@ -99,6 +107,10 @@ func faktor(g: Gegner) -> float:
 			and _leitturm(e.posten_zelle, "feuerleitung", "frost") != Karte.KEINE:
 		f *= Werte.FEUERLEITUNG_FROST
 		_zaehle("feuerleitung_frost")
+	if angriff.has("sf"):   # Karussell: eigener Zähler, mehrere Karten
+		if _angreifer_mit("sperrfeuer") != null and int(angriff["sf"][0]) == g.get_instance_id():
+			f *= 1.0 + minf(Werte.SPERRFEUER_HOECHST, Werte.SPERRFEUER_JE * int(angriff["sf"][1]))
+		return f
 	match e.wahl2:
 		"sperrfeuer":
 			if turm_art != "lanze" and e.sf_ziel == g.get_instance_id():   # Lanze: eigener Zähler (lanze_sperrfeuer)
@@ -121,9 +133,14 @@ func gebucht(wirksam: float) -> void:
 
 ## Nach einem Treffer (kein Dauerschaden), `g` lebt noch: die Wirkung der Karte des Schützen.
 func nach_treffer(g: Gegner) -> void:
-	var e := _angreifer()
-	if e == null or g._tot:
+	if g._tot:
 		return
+	for e: Variant in [angriff.get("e")] + angriff.get("weitere", []):
+		if e != null and is_instance_valid(e):
+			_karte_trifft(e, g)
+
+
+func _karte_trifft(e: Einheit, g: Gegner) -> void:
 	match e.wahl2:
 		"panzerknacker":
 			if float(g.daten.get("panzerung", 0.0)) > 0.0:
@@ -134,6 +151,11 @@ func nach_treffer(g: Gegner) -> void:
 		"sperrfeuer":
 			if str(angriff.get("art", "")) == "lanze":
 				pass   # Lanzenturm zählt Strahlen auf das Hauptziel (lanze_sperrfeuer)
+			elif angriff.has("sf"):
+				var sf: Array = angriff["sf"]
+				sf[1] = int(sf[1]) + 1 if int(sf[0]) == g.get_instance_id() else 1
+				sf[0] = g.get_instance_id()
+				_zaehle("sperrfeuer")
 			elif e.sf_ziel == g.get_instance_id():
 				e.sf_n += 1
 				_zaehle("sperrfeuer")
@@ -156,7 +178,7 @@ func nach_treffer(g: Gegner) -> void:
 		"ionisierung":
 			if not g.v2z.has("ionen"):
 				g.v2z["ionen"] = {}
-			g.v2z["ionen"][e.get_instance_id()] = Werte.IONEN_SEK
+			g.v2z["ionen"][int(angriff.get("ich", e.get_instance_id()))] = Werte.IONEN_SEK
 			g.queue_redraw()
 			_zaehle("ionisierung")
 
@@ -167,7 +189,7 @@ func betaeube(g: Gegner) -> bool:
 		_zaehle("betaeubung_gesperrt")
 		return false
 	var dauer := Werte.SPAEHER_BETAEUBUNG_SEK * (Werte.SPAEHER_GROSS if bool(g.daten.get("gross", false)) else 1.0)
-	g.betaeubt = maxf(g.betaeubt, dauer)
+	g.betaeubt = maxf(g.betaeubt, spiel.turm_pfade.stillstand(g, dauer))
 	g.v2z["stun_sperre"] = Werte.SPAEHER_SPERRE_SEK
 	g.queue_redraw()
 	_zaehle("betaeubung")
@@ -178,7 +200,7 @@ func betaeube(g: Gegner) -> bool:
 func halte(g: Gegner) -> bool:
 	if float(g.v2z.get("halt_sperre", 0.0)) > 0.0:
 		return false
-	g.angehalten = Werte.LAFETTE_HALT_SEK
+	g.angehalten = maxf(g.angehalten, spiel.turm_pfade.stillstand(g, Werte.LAFETTE_HALT_SEK))
 	g.v2z["halt_sperre"] = Werte.LAFETTE_SPERRE_SEK
 	blitz("stopp", g.position, 0.3)
 	_zaehle("niederhalten")
@@ -428,10 +450,10 @@ func lanzen_linie(z: Vector2i, von: Vector2, ende: Vector2, schaden: float) -> v
 		d += Werte.PFUETZE_ABSTAND * Werte.ZELLE
 
 
-func _lege_pfuetze(z: Vector2i, art: String, ort: Vector2, schaden: float, e: Einheit) -> void:
+func _lege_pfuetze(z: Vector2i, art: String, ort: Vector2, schaden: float, e: Einheit, gross: bool = false) -> void:
 	# Der Frostturm trifft ohne Schaden: seine Pfütze rechnet mit dem Schuss des Plasmawerfers
 	var grund := schaden if schaden > 0.0 else float(e.daten["schaden"])
-	var drin := e.im_turm() and Werte.stufen_aktiv()   # Plasmaleitung im Turm – größere, längere Pfützen
+	var drin := gross or e.im_turm() and Werte.stufen_aktiv()   # Plasmaleitung im Turm – größere, längere Pfützen
 	pfuetzen.append({"ort": ort, "rest": Werte.BESATZUNG_PFUETZE_SEK if drin else Werte.PFUETZE_SEK, "dps": grund * Werte.PFUETZE_ANTEIL, "bremse": art == "frost",
 		"quelle": "turm:" + art, "turm": z, "tempo": float(karte.turm_wert(z, "bremse_tempo", 1.0)),
 		"radius": Werte.BESATZUNG_PFUETZE_RADIUS if drin else Werte.PFUETZE_RADIUS})
@@ -597,42 +619,54 @@ func turm_mod(z: Vector2i) -> Dictionary:
 	var m := {"e": e, "art": art, "truppe": truppe_von(e), "wahl2": e.wahl2, "schaden": Werte.BESATZUNG_SCHADEN, "pause": 1.0,
 		"reichweite": 0.0, "weite_min": 0.0, "splash": 0.0, "breite": 0.0, "frostbrand": 0.0,
 		"bremse_sek": Werte.BESATZUNG_SCHADEN if frost else 1.0, "bremse_tempo": -1.0, "farbe": Color(e.daten.get("schussfarbe", "7fe0ff"))}
-	# A – Grundprägung der Truppenart
-	match str(m["truppe"]):
+	for teil: Dictionary in [eigenart(str(m["truppe"]), art, int(karte.turm_stufe.get(z, 1))), karte_mod(z, e, art)]:
+		for key: String in teil:
+			match key:
+				"schaden", "pause", "bremse_sek":
+					m[key] = float(m[key]) * float(teil[key])
+				"reichweite":
+					m[key] = float(m[key]) + float(teil[key])
+				_:
+					m[key] = teil[key]
+	return m
+
+
+## A – Grundprägung der Truppenart an einem Turm der Art `art` (Faktoren auf schaden/pause/bremse_sek, Zuschlag reichweite,
+## sonst Werte). Auch fürs Karussell des PliPlop (Spalte Geschützturm).
+static func eigenart(truppe: String, art: String, stufe: int = 1) -> Dictionary:
+	match truppe:
 		"technogunner":
-			m["pause"] = 1.0 / Werte.BESATZUNG_TECHNO_TAKT
+			return {"pause": 1.0 / Werte.BESATZUNG_TECHNO_TAKT}
 		"scharfschuetze":
-			m["reichweite"] = Werte.BESATZUNG_SCHARF_FROST if frost else Werte.BESATZUNG_SCHARF_REICHWEITE
+			return {"reichweite": Werte.BESATZUNG_SCHARF_FROST if art == "frost" else Werte.BESATZUNG_SCHARF_REICHWEITE}
 		"plasmawerfer":
 			match art:
 				"geschuetz":
-					m["splash"] = Werte.BESATZUNG_PLASMA_RADIUS
+					return {"splash": Werte.BESATZUNG_PLASMA_RADIUS}
 				"lanze":
-					m["breite"] = Werte.BESATZUNG_PLASMA_BREITE
+					return {"breite": Werte.BESATZUNG_PLASMA_BREITE}
 				"frost":
-					m["frostbrand"] = Werte.FROSTBRAND_SCHADEN[clampi(int(karte.turm_stufe.get(z, 1)), 1, Werte.FROSTBRAND_SCHADEN.size()) - 1] * Werte.BESATZUNG_SCHADEN
-	# B – Stufe-2-Karte (Wirkungen am Ziel kommen über nach_treffer bzw. puls_wirkung)
+					return {"frostbrand": Werte.FROSTBRAND_SCHADEN[clampi(stufe, 1, Werte.FROSTBRAND_SCHADEN.size()) - 1] * Werte.BESATZUNG_SCHADEN}
+	return {}
+
+
+## B – Stufe-2-Karte der Truppe `e` am Turm `z` (Wirkungen am Ziel kommen über nach_treffer bzw. puls_wirkung).
+func karte_mod(z: Vector2i, e: Einheit, art: String) -> Dictionary:
+	var frost := art == "frost"
 	match e.wahl2:
 		"lafette":
-			m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
+			return {"reichweite": Werte.LAFETTE_REICHWEITE}
 		"spaeher":
-			m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
+			return {"reichweite": Werte.SPAEHER_REICHWEITE}
 		"spaeher_turm":
-			if frost:
-				m["reichweite"] = float(m["reichweite"]) + Werte.BESATZUNG_SPAEHER_TURM_FROST
-			else:
-				m["weite_min"] = float(e.daten["reichweite"]) + karte.posten_bonus(z, e.daten)
+			return {"reichweite": Werte.BESATZUNG_SPAEHER_TURM_FROST} if frost \
+				else {"weite_min": float(e.daten["reichweite"]) + karte.posten_bonus(z, e.daten)}
 		"kaliber":
-			if not frost:
-				m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
+			return {} if frost else {"schaden": Werte.KALIBER_SCHADEN}
 		"ueberladung":
-			m["pause"] = float(m["pause"]) * Werte.UEBERLADUNG_PAUSE
-			if frost:
-				m["bremse_tempo"] = Werte.BESATZUNG_UEBERLADUNG_FROST_TEMPO
-				m["bremse_sek"] = float(m["bremse_sek"]) * Werte.BESATZUNG_UEBERLADUNG_FROST_SEK
-			else:
-				m["schaden"] = float(m["schaden"]) * Werte.UEBERLADUNG_SCHADEN
-	return m
+			return {"pause": Werte.UEBERLADUNG_PAUSE, "bremse_tempo": Werte.BESATZUNG_UEBERLADUNG_FROST_TEMPO, "bremse_sek": Werte.BESATZUNG_UEBERLADUNG_FROST_SEK} if frost \
+				else {"pause": Werte.UEBERLADUNG_PAUSE, "schaden": Werte.UEBERLADUNG_SCHADEN}
+	return {}
 
 
 ## Ein Angriff des besetzten Turms `z`: zählt ihn und sagt, ob er betäubt (Späher, jeder 5.) bzw. doppelt auslöst
@@ -640,8 +674,9 @@ func turm_mod(z: Vector2i) -> Dictionary:
 func turm_angriff(z: Vector2i, m: Dictionary) -> Dictionary:
 	var n := int(turm_zaehler.get(z, 0)) + 1
 	turm_zaehler[z] = n
-	var aus := {"stun": str(m["wahl2"]) == "spaeher" and n % Werte.SPAEHER_JEDER == 0,
-		"doppelt": str(m["wahl2"]) == "rhythmus" and n % Werte.RHYTHMUS_JEDER == 0}
+	var karten: Array = m.get("karten", [str(m["wahl2"])])   # MG-Nest mit zweitem Platz: bis zu zwei
+	var aus := {"stun": karten.has("spaeher") and n % Werte.SPAEHER_JEDER == 0,
+		"doppelt": karten.has("rhythmus") and n % Werte.RHYTHMUS_JEDER == 0}
 	_zaehle("besatzung_turmangriff")
 	if bool(aus["doppelt"]):
 		blitz("doppel", karte.mitte(z) + Vector2(0, -14), 0.35)
@@ -656,8 +691,16 @@ func beginne_turm(z: Vector2i, m: Dictionary, stun: bool) -> void:
 
 ## Treffer eines MG-Nests (Sonde 7) beginnen – die Stufe-2-Karte der Besatzung wirkt auf die
 ## Nest-Schüsse wie beim Geschützturm (Kaliber wirft vom Nest aus zurück, mit Sperre). Art "mg": keine Turm-Sonderfälle.
-func beginne_nest(z: Vector2i, e: Einheit, stun: bool) -> void:
-	angriff = {"e": e, "stun": stun, "turm": z, "art": "mg"}
+## Zweiter Platz: ein Schuss trägt die Karten beider, dieselbe Karte nur einmal; gezählt wird je Nest wie beim Karussell.
+func beginne_nest(z: Vector2i, es: Array[Einheit], stun: bool) -> void:
+	angriff = {"e": es[0], "stun": stun, "turm": z, "art": "mg"}
+	if es.size() > 1:
+		if not nest_sf.has(z):
+			nest_sf[z] = [0, 0]
+		angriff.merge({"sf": nest_sf[z], "ich": -1 - z.x - z.y * 1000, "weitere": es.slice(1) if es[1].wahl2 != es[0].wahl2 else []})
+
+
+var nest_sf: Dictionary = {}   # MG-Nest mit zwei Truppen -> [Ziel, Treffer] für die Karte Sperrfeuer
 
 
 ## Lanzenturm mit Sperrfeuer: Bonus, wenn der Strahl dasselbe Hauptziel erneut trifft (1.0 = keiner).
@@ -720,8 +763,12 @@ func leitziel(stellung: Vector2i, von: Vector2, weite: float) -> Gegner:
 
 ## Ein besetzter Turm mit dieser Karte höchstens BESATZUNG_LEIT_FELDER von der Stellung (KEINE = keiner).
 func _leitturm(stellung: Vector2i, karte_name: String, nur_art: String = "") -> Vector2i:
-	if stellung == Karte.KEINE or tuerme.is_empty():
+	if stellung == Karte.KEINE:
 		return Karte.KEINE
+	if nur_art == "":
+		for z: Vector2i in spiel.turmfeuer.karussell.plaetze:   # Projektor-Ring: der PliPlop trägt die Karte
+			if maxi(absi(z.x - stellung.x), absi(z.y - stellung.y)) <= Werte.BESATZUNG_LEIT_FELDER and spiel.turmfeuer.karussell.hat_karte(z, karte_name):
+				return z
 	for z: Vector2i in tuerme.keys():
 		var e := besatzung(z)
 		if e != null and e.wahl2 == karte_name and karte.turm_aktiv(z) and (nur_art == "" or str(karte.turm_art.get(z, "")) == nur_art) \

@@ -431,7 +431,7 @@ static func kapitel_liste(brakk: bool, touch: bool, af: String = "brakk") -> Arr
 	if brakk:
 		aus.append({"name": Sprache.t("Befehl 24"), "titel": Sprache.t("BEFEHL 24"),
 			"tasten": [[["F"], Sprache.t("sabotieren, Lichtterminal")], [["C"], Sprache.t("Sprengladung")], [["E"], Sprache.t("halten: Benannte ausschalten")]],
-			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.") + "\n\n" + "\n".join(PackedStringArray(sabotage_zeilen()))})
+			"text": Sprache.t("Der Technoclan wendet sich gegen dich, und du bist allein: keine Bauten, keine Truppen, kein Wiederaufstehen.\n\nLauf zum Myriaden-HQ im Westen. Dort stehen ein Lichtterminal, Med-Kits und eine Sprengladung. Halte dich in Deckung, leg Fabriken und Türme lahm und übersteh die Zeit. Wer dich besiegt, steigt auf und erinnert sich.") + "\n\n" + "\n".join(PackedStringArray(sabotage_zeilen())) + "\n\n" + Sprache.t("Fällt die Front, baut Sonde 7 sie neu: Ringe am Boden zeigen, wo etwas landet. Zuflucht gibt es danach nur noch in der Mitte. Der Heilturm am Myriaden-HQ heilt stärker, wenn weit und breit kein Technoclan steht.")})
 	if touch:
 		var texte: Dictionary = TEXT_TOUCH_PAUL if af == "paul" else TEXT_TOUCH
 		for k: Dictionary in aus:
@@ -483,7 +483,7 @@ static func pause_eintraege(p: Node, eintraege: Array) -> Array:
 static func sabotage_zeilen() -> Array:
 	return [Sprache.t("Sabotage: %d s an der Rückseite einer Fabrik bleiben, dann brennt ihr Zünder %d s.") % [int(Order24.STANDARD["sabotage_halten"]), int(Order24.STANDARD["sabotage_zuender"])],
 		Sprache.t("Ein Pilot läuft los und will ihn löschen. Stopp ihn."),
-		Sprache.t("Dann fliegt das Lager in die Luft, mit Stellungen und Turm.")]
+		Sprache.t("Dann fliegt die Fabrik in die Luft, mit Stellungen und Turm.")]
 
 
 ## Übersicht [I] → Brakk-Modus → Brakk: Karte „Steuerung“ (nur Anzeige, aus denselben Kapiteln).

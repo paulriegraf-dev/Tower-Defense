@@ -2234,6 +2234,8 @@ var _eingabe_seit := -10.0
 
 func _buehne_weiter(delta: float) -> void:
 	delta /= maxf(Engine.time_scale, 0.01)   # Echtzeit
+	if _titel:
+		delta = minf(delta, 0.05)   # ein langes Bild (Laden, Shader) überspringt im Titelablauf nichts
 	_echt += delta
 	var an := _welt.visible and _auto == 0 and not _alt   # auch im Titelbild (dort weich)
 	_buehne_bild.visible = _welt.visible and not _alt
@@ -3440,6 +3442,7 @@ void fragment() {
 """
 static var _weich_sh: Shader
 var _titel_ton := false
+var _titel_arm_bereit := false
 
 
 func _titel_an() -> void:
@@ -3467,6 +3470,7 @@ func _titel_an() -> void:
 	f.malen = _male_marke_bild
 	_marke_vp.add_child(f)
 	add_child(_marke_vp)
+	Ton._strom("ui-fenster-auf")   # Klang der Welle jetzt laden, nicht erst im Ablauf nach dem Klick (sonst hängt er dort)
 
 
 ## Eine Stufe der Titel-Unschärfe: `quelle` auf 1/4 verkleinert.
@@ -3526,6 +3530,9 @@ func _titel_schritt() -> void:
 	if _deck != null:
 		_deck.color.a = 1.0 - UiBewegung.weich(_echt / TITEL_EIN)
 	_marke_bild_pruefen()
+	if not _titel_arm_bereit:   # im ersten Bild, noch hinter dem deckenden Grund: Brakks Arm-Bilder bereitlegen (die Bühne steht jetzt)
+		_titel_arm_bereit = true
+		_buehne.arm_vorbereiten()
 	var post := _buehne.post
 	post.set_shader_parameter("seiten", float(_buehne_vp.size.x) / maxf(1.0, float(_buehne_vp.size.y)))
 	_buehne.arm_ziel = 0.0
@@ -3539,6 +3546,7 @@ func _titel_schritt() -> void:
 		_seite_seit = _echt
 		_titel_aus()
 		_welt.modulate.a = 0.0   # sonst steht die Hauptliste ein Bild lang voll da, bevor sie einblendet
+		_welt_bild.modulate.a = 0.0   # gezeichnet wird diese Fläche – _ui_anordnen hat ihr in diesem Bild schon 1,0 gegeben
 		_frage_namen_beim_ersten_mal()
 		return
 	post.set_shader_parameter("brakk_mitte", _buehne.brakk_bildpunkt())

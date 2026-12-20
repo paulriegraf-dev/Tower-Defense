@@ -46,6 +46,7 @@ var _bremse := 1.0
 var _zeit := 0.0
 var _letzte := {}                   # Einheit-ID -> [Fähigkeit, Zeit] (für den Deathscreen)
 var _eroeffnet := {}                # Trupp-Nr -> Zeit der letzten Eröffnung (Markierung, Unterdrückungsfeuer)
+var _reihe := {}                    # Truppenart -> laufende Nummer für naechste_fuer
 var _wartet := {}                   # Einheit-ID -> seit wann sie auf eine Eröffnung wartet
 
 
@@ -53,10 +54,9 @@ static func name_von(f: String) -> String:
 	return str(NAMEN.get(f, f))
 
 
-## Fähigkeiten einer Person: eine, ab Rang NEMESIS_BEIDE_AB beide ihrer Truppenart.
+## Fähigkeiten einer Person: eine, ab Rang NEMESIS_BEIDE_AB beide ihrer Truppenart. Namenlose Eliten haben genau die eine,
+## die sie beim Auftritt gezogen haben (naechste_fuer).
 static func von_person(p: Dictionary) -> Array:
-	if not Nemesis.benannt(p):
-		return []
 	if int(p.get("rang", 0)) >= Werte.NEMESIS_BEIDE_AB:
 		return (JE_ART.get(str(p.get("art", "")), []) as Array).duplicate()
 	return [] if str(p.get("faehigkeit", "")) == "" else [str(p["faehigkeit"])]
@@ -73,6 +73,38 @@ static func ziehen(art: String, lage: String, deckung: bool) -> String:
 	if lage == "nah" and art == "technogunner":
 		return "sturmlauf"
 	return str(Zufall.waehle(zwei))
+
+
+## Fähigkeit für eine namenlose Elite: beide ihrer Truppenart im Wechsel, die erste gezogen.
+func naechste_fuer(art: String) -> String:
+	var zwei: Array = JE_ART.get(art, JE_ART["technogunner"])
+	var nr := int(_reihe.get(art, Zufall.ganz(2)))
+	_reihe[art] = nr + 1
+	return str(zwei[nr % zwei.size()])
+
+
+func laeuft(id: int) -> bool:
+	return str((_zust.get(id, {}) as Dictionary).get("akt", "")) != ""
+
+
+## Rolle in der Jagdwelle (befehl24_speerspitze.gd): die Fähigkeit jetzt einsetzen, wenn sie bereit und sinnvoll ist.
+## `nah`: auch dicht vor Brakk (der Sturmlauf nach dem Schild ist dann nur Ruf und Salve).
+func versuche(e: Einheit, f: String, nah: bool = false) -> bool:
+	var bg: BrakkGeschosse = nem.spiel.brakk_geschosse
+	var z: Dictionary = bg._ziel() if bg != null else {}
+	var cd: Dictionary = (_zust.get(e.get_instance_id(), {}) as Dictionary).get("cd", {})
+	if not auto or z.is_empty() or _sperre > 0.0 or float(cd.get(f, 0.0)) > 0.0:
+		return false
+	if not _bereit(e, f, z) and not (nah and nem.o24.karte.sicht_frei(e.position, z["pos"]) and e.position.distance_to(z["pos"]) <= w(f, "weite") * Werte.ZELLE):
+		return false
+	ausloesen(e, f)
+	return laeuft(e.get_instance_id())
+
+
+## Name in einer Meldung; Namenlose heißen nach ihrer Truppenart.
+func _wer(p: Dictionary) -> String:
+	var name := Nemesis.anzeige_name(p)
+	return name if name != "" else tr("Elite: %s") % tr(str(Nemesis.ART_TEXT.get(str(p.get("art", "")), "")))
 
 
 func cd_von(f: String, p: Dictionary) -> float:
@@ -126,7 +158,7 @@ func weiter(dt: float) -> void:
 			_zust.erase(id)
 			continue
 		var e := o as Einheit
-		if e.has_meta("herausforderer") or (nem.o24.herausforderer != null and nem.o24.herausforderer.sperrt() and not e.in_stellung()):
+		if e.has_meta("herausforderer") or (nem.o24.herausforderer != null and nem.o24.herausforderer.haelt_truppen() and not e.in_stellung()):
 			continue   # er hat seine eigenen Angriffe; am Boden ruht in der Herausforderung alles andere
 		var p: Dictionary = nem._person_von[id]
 		var fs := von_person(p)
@@ -144,7 +176,7 @@ func weiter(dt: float) -> void:
 		if not auto or z.is_empty() or _sperre > 0.0 or nem.o24.phase() == "flucht":
 			continue
 		for f: String in fs:
-			if f != "markierung" and float(cd.get(f, 0.0)) <= 0.0 and _bereit(e, f, z) and darf_jetzt(e, f, z):   # Zusammenspiel
+			if f != "markierung" and float(cd.get(f, 0.0)) <= 0.0 and _bereit(e, f, z) and darf_jetzt(e, f, z) and nem.o24.speerspitze.darf(e):   # Zusammenspiel
 				ausloesen(e, f)
 				break
 
@@ -167,7 +199,8 @@ func _bereit(e: Einheit, f: String, z: Dictionary) -> bool:
 			return sicht and d <= r + w(f, "weite_plus")
 		"ausraeuchern":
 			var bekannt := nem.o24.zeit - nem.o24.bekannt_zeit < 2.0
-			return not sicht and bekannt and d <= r + w(f, "weite_plus") and waende(e.position, bp) >= 1
+			var geschuetz: bool = nem.o24.geschuetze.bemannt()   # im Myriaden-Geschütz auch bei freier Sicht: der Wurf geht am Schild vorbei
+			return bekannt and d <= r + w(f, "weite_plus") and (geschuetz or (not sicht and waende(e.position, bp) >= 1))
 	return false
 
 
@@ -255,7 +288,7 @@ func ausloesen(e: Einheit, f: String) -> void:
 		print("NEMESIS Fähigkeit: %s – %s (%.1f Felder)" % [Nemesis.voller_name(p), name_von(f), e.position.distance_to(bp) / Werte.ZELLE])
 	if not _erklaert.has(f):
 		_erklaert[f] = true   # erste Nutzung im Lauf: was es ist und wie man kontert
-		spiel.melde(tr("%s: %s – %s.") % [Nemesis.anzeige_name(p), tr(name_von(f)), tr(str(KONTER[f]))], 4.0)
+		spiel.melde(tr("%s: %s – %s.") % [_wer(p), tr(name_von(f)), tr(str(KONTER[f]))], 4.0)
 	var schaden := float(e.daten["schaden"])
 	match f:
 		"unterdrueckung":
@@ -384,7 +417,7 @@ func von_brakk(e: Einheit, lanze: bool) -> void:
 	s["t"] = 0.0
 	if not _erklaert.has("taumel"):
 		_erklaert["taumel"] = true
-		nem.spiel.melde(tr("Sturmlauf gestoppt – %s taumelt.") % Nemesis.anzeige_name(nem.person_von(e)), 2.5)
+		nem.spiel.melde(tr("Sturmlauf gestoppt – %s taumelt.") % _wer(nem.person_von(e)), 2.5)
 
 
 ## Scharfschütze mit Markierung: der normale Schuss bekommt den orangen Strahl und markiert bei einem Treffer.
@@ -395,7 +428,8 @@ func scharf_extras(e: Einheit) -> Dictionary:
 
 
 ## Getroffen mit Markierung: alle Trupps kennen Brakks Ort für eine Weile; der Schütze wechselt die Stellung.
-func _markieren(_punkt: Vector2, e: Einheit) -> void:
+## `e` kann schon fort sein (geborgen, während der Schuss flog).
+func _markieren(_punkt: Vector2, e: Variant) -> void:
 	var dauer := w("markierung", "dauer")
 	markiert_rest = dauer
 	if is_instance_valid(e):
@@ -406,7 +440,7 @@ func _markieren(_punkt: Vector2, e: Einheit) -> void:
 		_letzte[e.get_instance_id()] = ["markierung", _zeit]
 		if not _erklaert.has("markierung"):
 			_erklaert["markierung"] = true
-			nem.spiel.melde(tr("Markiert! %s hat dich für alle sichtbar gemacht (%d s) – %s.") % [Nemesis.anzeige_name(nem.person_von(e)), roundi(dauer), tr(str(KONTER["markierung"]))], 3.5)
+			nem.spiel.melde(tr("Markiert! %s hat dich für alle sichtbar gemacht (%d s) – %s.") % [_wer(nem.person_von(e)), roundi(dauer), tr(str(KONTER["markierung"]))], 3.5)
 		nach_schuss(e)
 
 

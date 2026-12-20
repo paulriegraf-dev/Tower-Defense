@@ -151,8 +151,8 @@ func _ausbau_weg(z: Vector2i, typ: int) -> void:
 	if spiel._gratis_stellung.has(z):
 		spiel._gratis_stellung.erase(z)
 		spiel.freie_stellungen += 1
-	for d: Dictionary in [karte.ausbau, karte.turm_art, karte.turm_stufe, karte.turm_faehigkeit, karte.turm_stufe4,
-			karte.turm_werkstatt, karte.pp_preis, karte.pp_ko, karte.pp_neben, karte.magnet_richtung, karte.mg_stufe,
+	for d: Dictionary in [karte.ausbau, karte.turm_art, karte.turm_stufe, karte.turm_faehigkeit, karte.turm_wahl2, karte.turm_stufe4,
+			karte.turm_werkstatt, karte.pp_preis, karte.pp_ko, karte.pp_neben, karte.zaun_ziel, karte.magnet_richtung, karte.mg_stufe,
 			karte.mg_wahl, karte.stuetzen]:
 		d.erase(z)
 	karte.pruefe_stuetzen()

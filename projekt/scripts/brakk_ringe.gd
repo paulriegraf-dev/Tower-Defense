@@ -307,6 +307,8 @@ func _male_terminal() -> void:
 		var zeig := 1 if irr else mini(3, st + 1)   # Irrtürmer kauft immer Stufe 1
 		var vorsatz := (Sprache.t("St. %d – ") % zeig) if st < 3 or irr else ""
 		Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.22), vorsatz + BrakkFortschritt.held_text(ring, zeig, f.anfuehrer), tw, 14, Stil.TEXT)
+		if ego.spiel.order24 != null and ring in BefehlRinge.RINGE and not _myr_feld():
+			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), BefehlRinge.hinweis(ring), tw, 14, Stil.TEXT_BLASS)
 		if ego.spiel.order24 == null:   # in Befehl 24 gibt es kein Ringfeld (Brakk baut nichts)
 			Stil.schreibe_passend(ci, Vector2(r.position.x + tx, r.position.y + zh * 0.58), Sprache.t("Feld: %s") % ego._ring_fabrik_text(ring, zeig), tw, 14, Stil.TEXT_BLASS)
 		elif _myr_feld():   # … außer im Überläufer-Verlauf: dort bestimmt der Ring die Myriaden-Einheit

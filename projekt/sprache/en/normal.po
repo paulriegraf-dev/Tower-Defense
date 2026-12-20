@@ -192,8 +192,8 @@ msgstr "Key 2 · walls, then key 4 · tower on the middle wall"
 msgid "Der Turm ist weg."
 msgstr "The tower's gone."
 
-msgid "Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: Stufe 2 fest, auf Stufe 3 wählst du eine von zwei Fähigkeiten."
-msgstr "Click your tower. There you see its stats for the whole game and upgrade it: Tier 2 is fixed, at Tier 3 you pick one of two abilities."
+msgid "Klick deinen Turm an. Dort siehst du seine Werte über die ganze Partie und baust ihn aus: auf Stufe 2 und 3 wählst du je eine von drei Fähigkeiten."
+msgstr "Click your tower. There you see its stats for the whole game and upgrade it: at Tiers 2 and 3 you pick one of three abilities."
 
 msgid "Linksklick auf den Turm"
 msgstr "Left click the tower"
@@ -1330,8 +1330,8 @@ msgstr "PliPlop 3cK (%d + wall): click a free tile, the wall comes with it. Each
 msgid "Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke)."
 msgstr "Troop Tower (%d): place it on a wall with two free neighboring walls (in a wall line or at a corner)."
 
-msgid "Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf."
-msgstr "Selected: %s only. A click builds no other tower. [4] clears the choice."
+msgid "Gewählt: nur %s. Ein Klick baut keinen anderen Turm. Rechtsklick hebt die Wahl auf."
+msgstr "Selected: %s only. A click builds no other tower. Right-click clears it."
 
 msgid "Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen."
 msgstr "With Pilot Factory (three tiles, [T] rotates): fires far over an area once %d pilots are inside."
@@ -1441,3 +1441,65 @@ msgstr "And then there's Commander Brakk [8]: once per game. Click him or press 
 
 msgid "Die Rückstoßdüse geht in keine Stellung."
 msgstr "The Recoil Jet never enters a post."
+
+msgid "Zaun ausrichten"
+msgstr "Aim Net"
+
+msgid "Zaun aus: Der Erdwall am anderen Ende fehlt."
+msgstr "Net off: the Wall at the far end is missing."
+
+msgid "Achtung: Der Zaun deckt gerade keinen Gegnerweg."
+msgstr "Warning: the net covers no enemy path right now."
+
+msgid "Ziel selbst gewählt. Neu ausrichten kostet nichts."
+msgstr "Target chosen by you. Aiming again is free."
+
+msgid "Ziel automatisch: der längste Strahl über den Gegnerweg."
+msgstr "Automatic target: the longest beam across the enemy path."
+
+msgid "Den Zaun richtest du nur in der Bauphase aus."
+msgstr "You can only aim the net in the build phase."
+
+msgid "Nur ein leuchtender Erdwall: gerade Linie, in Reichweite, dazwischen frei."
+msgstr "Only a glowing Wall: straight line, in range, nothing in between."
+
+msgid "Laserzaun ausgerichtet."
+msgstr "Laser Net aimed."
+
+msgid "Zaun ausrichten: leuchtenden Erdwall anklicken. Ein Klick auf den Turm bricht ab."
+msgstr "Aim the net: tap a glowing Wall. Tapping the tower cancels."
+
+msgid "Zaun ausrichten: leuchtenden Erdwall anklicken. Rechtsklick oder [Esc] bricht ab."
+msgstr "Aim the net: click a glowing Wall. Right-click or [Esc] cancels."
+
+msgid "Dieser Zaun kreuzt keinen Weg."
+msgstr "This net crosses no path."
+
+msgid "Dieser Zaun deckt 1 Feld des Gegnerwegs."
+msgstr "This net covers 1 tile of the enemy path."
+
+msgid "Dieser Zaun deckt %d Felder des Gegnerwegs."
+msgstr "This net covers %d tiles of the enemy path."
+
+# ------------------------------------------------------------------ Ausbaubaum der Formtürme
+
+msgid "Aus Stufe 3: %s"
+msgstr "From Tier 3: %s"
+
+msgid "Passt gut zu deiner Wahl darüber."
+msgstr "Goes well with your pick above."
+
+# ------------------------------------------------------------------ Nebenpfad-Zeile
+
+msgid "verstärkt: %s"
+msgstr "boosts: %s"
+
+# ------------------------------------------------------------------ MG-Stellung: Zweiter Platz
+
+msgid "Zweiter Platz: – (frei)"
+msgstr "Second seat: – (free)"
+
+# ------------------------------------------------------------------ Fabriknetz
+
+msgid "vernetzt"
+msgstr "linked"

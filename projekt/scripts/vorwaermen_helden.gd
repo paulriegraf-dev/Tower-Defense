@@ -77,7 +77,7 @@ var _musik: AudioStream = null
 ## Anfänge der Klangnamen, die vorab angemeldet werden (bei längeren Klängen hält das erste Abspielen das Bild 50 ms und mehr an).
 const KLAENGE := {"paul": ["paul_"], "sonde7": ["sonde_"], "irrtuermer": ["irr_", "cockpit_", "pliplop_"],
 	"brakk": ["brakk", "saeule", "anker", "treppe", "zeitlupe", "klinge", "ladestrahl"]}
-const KLAENGE_B24 := ["hit-", "death", "truppe_", "turm_", "schild_", "sprengladung", "elite_", "boss_", "wellenstart", "alert", "ui-achievement"]
+const KLAENGE_B24 := ["hit-", "death", "truppe_", "turm_", "schild_", "sprengladung", "elite_", "boss_", "wellenstart", "alert", "ui-achievement", "funkrauschen", "beamen", "tarnen", "tf-stone", "myr_"]
 
 func _klang(art: String) -> void:
 	var strom := Ton._strom(art)

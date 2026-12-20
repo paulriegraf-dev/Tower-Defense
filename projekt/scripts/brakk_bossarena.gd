@@ -5,8 +5,8 @@ extends Node
 ## dann direkt ins Duell – ohne den 15-Minuten-Lauf.
 ##  - Start: große Karte (Befehl 24), Brakk im Niemandsland; keine Fabriken, Türme, Wellen und kein Fahrplan
 ##    (Order24 baut nur die Wälle, siehe REGELN und Order24._arena_karte).
-##  - Der Kampfplatz läuft wie im Lauf (Ansage ANSAGE_SEK statt 10 s, Wälle fallen, der Boss kommt herein, Lichtwand,
-##    Erscheinungsmusik), das Duell auch – mit Vergeltung, Bergung und Ring.
+##  - Der Kampfplatz läuft wie im Lauf (Wälle fallen, Kuppel, Erscheinungsmusik; die Auftritts-Szene nach Wahl), das
+##    Duell auch – mit Vergeltung, Bergung und Ring.
 ##  - Danach die Tafel „Nochmal / Anderer Boss / Zurück“ mit der Zählung des Herausforderers (NemesisHerausforderer.zaehlung).
 ##  - [R] gehalten (NEUSTART_HALTEN s) startet dasselbe Setup sofort neu – kurz gedrückt bleibt [R] Brakks Ulti.
 ##  - H-10: [F2] im Duell öffnet die Werte-Tafel (brakk_bosswerte.gd).
@@ -19,7 +19,8 @@ const STUFEN: Array[int] = [4, 6, 8, 10]
 const PAKETE: Array[String] = ["keins", "standard", "frei"]
 const PAKET_TEXT := {"keins": "keins", "standard": "Standard", "frei": "frei"}
 const STANDARD_RINGE := {"durchschuss": 2, "minigun": 2, "bollwerk": 1}   # Durchschlag 2 + Wirbel 2 + Wall 1
-const ANSAGE_SEK := 3.0                 # Ansage bis zum Auftritt (im Lauf HERAUSFORDERER_ANSAGE_SEK)
+const TERMIN_TEXT := ["Grundwert", "als 1. Boss", "als 2. Boss"]
+const ANSAGE_SEK := 3.0                 # Ansage bis zum Auftritt, frühestens sobald die Kuppel zu ist (im Lauf HERAUSFORDERER_ANSAGE_SEK)
 const PHASE2_ANTEIL := 0.49             # Phase-2-Start: so viel Leben hat der Boss zu Beginn
 const NEUSTART_HALTEN := 0.8            # [R] so lange halten = Neustart
 const BERGUNG_MAX := 25.0               # nach dem Duell höchstens so lange auf Bergung und Abbau des Platzes warten
@@ -29,7 +30,7 @@ const REGELN := {"gebiete": true, "fabriken_innen": 0, "geheim_ab": 0, "welle_ta
 
 static var laeuft := false              # true: der nächste Start von Befehl 24 ist die Bossarena
 static var wahl := {"boss": "scharfschuetze", "stufe": 6, "ringe": "standard", "frei": [["laser", 1], ["markierung", 1], ["feuerteam", 1]],
-	"ladungen": 1, "phase2": false, "klon": false}
+	"ladungen": 1, "phase2": false, "klon": false, "auftritt": false, "termin": 1}
 static var menue_seite := ""            # „Anderer Boss“: das Startmenü öffnet gleich diese Seite
 static var letzte := {}                 # Zählung des letzten Duells (Prüfung)
 
@@ -94,6 +95,8 @@ static func menue(neu_malen: Callable, los: Callable, zurueck: Callable) -> Arra
 		[_tx("Ringe") + ": " + _tx(str(PAKET_TEXT[wahl["ringe"]])), schalte.bind("ringe", PAKETE),
 			", ".join(PackedStringArray(ringe_der_wahl().map(func(x: Array) -> String: return ring_text(str(x[0]), int(x[1]))))) if str(wahl["ringe"]) != "keins" else _tx("ohne Ringe"), TEXT],
 	]
+	aus.append([_tx("Boss-Leben") + ": " + _tx(str(TERMIN_TEXT[int(wahl.get("termin", 0))])), schalte.bind("termin", [1, 2, 0]), _tx("Der 2. Boss eines Laufs hält mehr aus als der 1."), TEXT])
+	aus.append([_tx("Auftritt") + ": " + _tx("an" if bool(wahl.get("auftritt", false)) else "aus"), schalte.bind("auftritt", [false, true]), _tx("Die Szene vor dem Kampf, wie im Lauf."), TEXT])
 	if str(wahl["ringe"]) == "frei":
 		var namen: Array = BrakkFortschritt.RINGE.keys()
 		for i in 3:
@@ -328,7 +331,7 @@ static func abstand_mittel(z: Dictionary) -> float:
 ## H-11: lesbare Namen der Angriffsarten in der Zählung.
 const ART_TEXT := {"salve": "Salve", "sturm": "Sturm", "laser": "Laser", "reihe": "Reihenwelle", "saeule": "Lichtsäule", "stellung": "Stellungen",
 	"klon": "Klon", "zielmarkierung": "Zielmarkierung", "anker": "Jagdanker-Zug", "ring": "Ring", "salve4": "4er-Salve", "minigun": "Minigun", "bunker": "Bunkerfeuer",
-	"sturmring": "Sturmring", "moerser": "Mörser", "glut": "Nachglühen", "kronenbrand": "Kronenbrand", "wallsprenger": "Wallsprenger", "abpraller": "Abpraller", "brand": "Brand",
+	"sturmring": "Sturmring", "steilfeuer": "Steilfeuer", "wallramme": "Wallramme", "moerser": "Mörser", "glut": "Nachglühen", "kronenbrand": "Kronenbrand", "wallsprenger": "Wallsprenger", "abpraller": "Abpraller", "brand": "Brand",
 	"mg": "Feuerstoß", "schub": "Luftsturz", "sturz": "Granaten", "ueberflug": "Tiefflug", "schrot": "Schrotstoß", "scheuch": "Scheuchfeld"}
 
 

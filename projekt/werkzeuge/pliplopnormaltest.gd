@@ -149,6 +149,9 @@ func _alles() -> void:
 	_rollen()
 	_raeumen()
 	_neben()
+	_raeumen()
+	_kreuz()
+	_raeumen()
 	_menue()
 	_raeumen()
 	_gesicht()
@@ -210,29 +213,179 @@ func _kampfgestell() -> void:
 	_pruefe(getroffen == 4, "Raketenkapsel: vier verschiedene Ziele (%d)" % getroffen)
 
 
+## Erdwall mit Stellung auf `st`; mit `typ` sitzt dort gleich eine Truppe.
+func _stellung(st: Vector2i, typ: String = "", karte_name: String = "") -> Einheit:
+	k.setze(st, Karte.WALL)
+	k.ausbau[st] = Karte.STELLUNG
+	_gebaut.append(st)
+	return null if typ == "" else _setze_rein(st, typ, karte_name)
+
+
+func _setze_rein(st: Vector2i, typ: String, karte_name: String = "") -> Einheit:
+	var e := _truppe(typ, k.mitte(st))
+	e.posten_zelle = st
+	e.zustand = Einheit.Zustand.AUF_POSTEN
+	e.wahl2 = karte_name
+	k.posten[st] = e
+	return e
+
+
+func _faellt(e: Einheit) -> void:
+	k.posten.erase(e.posten_zelle)
+	s.einheiten.erase(e)
+	e.free()
+
+
 func _karussell() -> void:
+	s.phase = s.Phase.KAMPF
 	var z := _frei(Werte.ZONE_SPALTEN + 3, 3)
+	var mal := Werte.mod_faktor("turm_schaden")
+	var ost := k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0)
+	var kar := tf.karussell
 	_pliplop(z, "karussell", 2)
-	var g := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
-	_laufen(0.06)
-	var grund := 1.0e6 - g.leben
-	_pruefe(absf(grund - float(k.turm_wert(z, "schaden"))) < 0.01 and (tf.pp_reiter.get(z, []) as Array).is_empty(), "Karussell ohne Truppe: Grundwerte (%.1f)" % grund)
+	_pruefe(is_equal_approx(float(k.turm_wert(z, "schaden")), 14.0 * mal) and is_equal_approx(float(k.turm_wert(z, "abklingzeit")), 0.6), "Karussell: Grundwerte 14 Schaden, 0,6 s")
+	# Vorbeilaufende Truppe bindet nicht
+	_truppe("scharfschuetze", k.mitte(z) + Vector2(0, Werte.ZELLE))
+	var g := _gegner("hund", ost)
+	_laufen(0.4)
+	_pruefe(kar.gebunden(z).is_empty() and absf((1.0e6 - g.leben) - 14.0 * mal) < 0.1, "Truppe am Boden bindet nicht, Grundschuss (%.1f)" % (1.0e6 - g.leben))
+	_raeumen()
+	# Bauphase: Vorschau auf die nächste Stellung, auch leer
+	_pliplop(z, "karussell", 2)
+	var nah := z + Vector2i(0, 2)
+	var fern := z + Vector2i(0, -3)
+	_stellung(nah)
+	_stellung(fern)
+	_stellung(z + Vector2i(3, 3))   # 4,2 Felder: zu weit
+	s.phase = s.Phase.BAU
+	_laufen(0.4)
+	_pruefe(kar.plaetze[z].size() == 1 and kar.plaetze[z][0]["st"] == nah and kar.gebunden(z).is_empty(), "Bauphase: zeigt die nächste Stellung, noch leer")
+	k.auswahl = z
+	_pruefe(kar._ziele(z).size() == 1, "Bauphase: Holo-Linie beim angeklickten PliPlop")
+	k.auswahl = Karte.KEINE
+	_pruefe(kar._ziele(z).is_empty(), "Bauphase: ohne Klick keine Linie")
+	# Welle: wer dort Platz nimmt, wird gebunden; Nachrücker übernimmt; nach 8 s sucht er neu
+	s.phase = s.Phase.KAMPF
+	var weit := _setze_rein(fern, "technogunner")
+	_laufen(0.4)
+	_pruefe(kar.gebunden(z).is_empty(), "Reiter wartet auf die vorhergesagte Stellung")
+	var e := _setze_rein(nah, "scharfschuetze")
+	_laufen(0.4)
+	_pruefe(kar.gebunden(z) == [e] and kar._ziele(z).size() == 1, "Truppe in der Stellung bindet, Holo-Linie steht")
+	_faellt(e)
+	_laufen(3.0)
+	_pruefe(kar.gebunden(z).is_empty(), "Truppe gefallen: der Reiter wartet (3 s)")
+	e = _setze_rein(nah, "plasmawerfer")
+	_laufen(0.4)
+	_pruefe(kar.gebunden(z) == [e], "Nachrücker in derselben Stellung übernimmt")
+	_faellt(e)
+	_laufen(9.0)
+	_pruefe(kar.gebunden(z) == [weit], "8 s leer: der Reiter sucht sich die nächste besetzte Stellung")
+	weit.klon = true
+	_laufen(0.4)
+	_pruefe(kar.gebunden(z).is_empty(), "Klone zählen nicht")
+	_raeumen()
+	_eigenarten(z, nah, fern)
+	s.phase = s.Phase.BAU
+
+
+func _eigenarten(z: Vector2i, nah: Vector2i, fern: Vector2i) -> void:
+	var kar := tf.karussell
+	var mal := Werte.mod_faktor("turm_schaden")
+	var schuss := 14.0 * mal
+	# Schicht A (Pfadstufe 1: ohne Karte)
+	_pliplop(z, "karussell", 2)
+	_stellung(nah, "technogunner", "sperrfeuer")
+	_laufen(0.4)
+	var m := kar.mod(z, tf.pp_werte(z))
+	_pruefe(is_equal_approx(float(m["pause"]), 1.0 / 1.2) and (m["es"] as Array).is_empty(), "Technogunner: 20 % schneller, ohne Projektor-Ring keine Karte")
 	_raeumen()
 	_pliplop(z, "karussell", 2)
-	var e := _truppe("scharfschuetze", k.mitte(z) + Vector2(0, Werte.ZELLE * 1.5))
-	var g2 := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	_stellung(nah, "scharfschuetze")
+	_laufen(0.4)
+	var g := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 3.8, 0))
+	tf.abkling.clear()
 	_laufen(0.06)
-	var soll := float(e.daten["schaden"]) * 0.7 * Werte.mod_faktor("turm_schaden")
-	_pruefe((tf.pp_reiter.get(z, []) as Array).size() == 1 and absf((1.0e6 - g2.leben) - soll) < 1.0, "Karussell kopiert die Truppe: %.1f Schaden (70 %% von %s = %.1f)" % [1.0e6 - g2.leben, str(e.daten["schaden"]), soll])
+	_pruefe(absf((1.0e6 - g.leben) - schuss) < 0.1, "Scharfschütze: +1 Reichweite (trifft auf 3,8 Felder)")
+	_raeumen()
+	_pliplop(z, "karussell", 2)
+	_stellung(nah, "plasmawerfer")
+	_laufen(0.4)
+	var a := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	var b := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.6, 0))
+	tf.abkling.clear()
+	_laufen(0.06)
+	var summe := 2.0e6 - a.leben - b.leben
+	_pruefe(absf(summe - schuss * 1.5) < 0.1 and a.leben < 1.0e6 and b.leben < 1.0e6, "Plasmawerfer: Treffer streift den Nachbarn mit 50 %% (%.1f)" % summe)
+	_raeumen()
+	# Schicht B (Projektor-Ring)
+	_pliplop(z, "karussell", 3)
+	_stellung(nah, "scharfschuetze", "kaliber")
+	_laufen(0.4)
+	g = _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	var vorher := g.position
+	tf.abkling.clear()
+	_laufen(0.06)
+	_pruefe(absf((1.0e6 - g.leben) - schuss * 1.4) < 0.1 and g.position != vorher, "Projektor-Ring: Kaliber +40 %% und Rückstoß (%.1f)" % (1.0e6 - g.leben))
+	_raeumen()
+	_pliplop(z, "karussell", 3)
+	_stellung(nah, "technogunner", "feuerleitung")
+	_laufen(0.4)
+	_pruefe(is_equal_approx(float(kar.mod(z, tf.pp_werte(z))["pause"]), 1.0 / 1.2 / Werte.FEUERLEITUNG_TAKT) and s.stufenwerk.leit_takt(nah) < 1.0, "Projektor-Ring: Feuerleitung wirkt auch auf die Stellung daneben")
+	_raeumen()
+	_pliplop(z, "karussell", 3)
+	_stellung(nah, "plasmawerfer", "plasmaleitung")
+	g = _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	s.stufenwerk.pfuetzen.clear()
+	_laufen(0.7)
+	_pruefe(not s.stufenwerk.pfuetzen.is_empty() and is_equal_approx(float(s.stufenwerk.pfuetzen[0]["radius"]), Werte.BESATZUNG_PFUETZE_RADIUS), "Projektor-Ring: Plasmaleitung legt große Pfützen")
+	s.stufenwerk.pfuetzen.clear()
+	_raeumen()
+	# Doppelsattel
+	_pliplop(z, "karussell", 4)
+	_stellung(nah, "technogunner", "sperrfeuer")
+	var zwei := _stellung(fern, "scharfschuetze", "panzerknacker")
+	_laufen(0.4)
+	m = kar.mod(z, tf.pp_werte(z))
+	_pruefe((m["es"] as Array).size() == 2 and is_equal_approx(float(m["pause"]), 1.0 / 1.2) and is_equal_approx(float(m["reichweite"]), 1.0), "Doppelsattel: zwei Arten, beide Eigenarten, beide Karten")
+	g = _gegner("koloss" if Werte.GEGNER.has("koloss") else "belagerung", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	tf.abkling.clear()
+	_laufen(1.1)
+	_pruefe(int(kar._sperrfeuer[z][1]) >= 2 and int(zwei.sf_n) == 0, "… beide Karten wirken im selben Schuss, der Zähler der Truppe bleibt ihrer")
 	_raeumen()
 	_pliplop(z, "karussell", 4)
-	_truppe("scharfschuetze", k.mitte(z) + Vector2(0, Werte.ZELLE * 1.5))
-	_truppe("technogunner", k.mitte(z) + Vector2(0, -Werte.ZELLE * 1.5))
-	_truppe("technogunner", k.mitte(z) + Vector2(Werte.ZELLE, -Werte.ZELLE * 1.0))
-	_gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
-	_laufen(0.06)
-	var reiter: Array = tf.pp_reiter.get(z, [])
-	_pruefe(reiter.size() == 2 and str(reiter[0].daten["name"]) != str(reiter[1].daten["name"]), "Doppelsattel: zwei Reiter, zwei Arten")
+	_stellung(nah, "technogunner", "sperrfeuer")
+	_stellung(fern, "technogunner", "panzerknacker")
+	_laufen(0.4)
+	m = kar.mod(z, tf.pp_werte(z))
+	_pruefe((m["es"] as Array).size() == 2 and is_equal_approx(float(m["pause"]), 1.0 / 1.2), "Doppelsattel, zweimal dieselbe Art: Eigenart einmal, beide Karten")
+	_raeumen()
+	_pliplop(z, "karussell", 4)
+	_stellung(nah, "scharfschuetze", "kaliber")
+	_stellung(fern, "scharfschuetze", "kaliber")
+	_laufen(0.4)
+	m = kar.mod(z, tf.pp_werte(z))
+	_pruefe((m["es"] as Array).size() == 1 and is_equal_approx(float(m["schaden"]), 1.4), "Zwei gleiche Karten zählen einmal")
+	_raeumen()
+	# Schaden je Sekunde gegen den alten Wert (70 % der Truppe; ohne Truppe 8 Schaden alle 0,8 s)
+	for typ: String in ["", "technogunner", "scharfschuetze", "plasmawerfer"]:
+		for gruppe: bool in [false, true]:
+			_pliplop(z, "karussell", 2)
+			var t: Einheit = _stellung(nah, typ) if typ != "" else null
+			var gg: Array[Gegner] = [_gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))]
+			if gruppe:
+				gg.append(_gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.4, Werte.ZELLE * 0.3)))
+				gg.append(_gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.4, -Werte.ZELLE * 0.3)))
+			_laufen(0.4)
+			for x in gg:
+				x.leben = 1.0e6
+			_laufen(30.0)
+			var neu := 0.0
+			for x in gg:
+				neu += (1.0e6 - x.leben) / 30.0
+			var alt := (float(t.daten["schaden"]) * 0.7 / float(t.daten["abklingzeit"]) if t != null else 10.0) * mal
+			print("TABELLE %-15s %-11s alt %5.1f/s  neu %5.1f/s" % [typ if typ != "" else "ohne", "3 Gegner" if gruppe else "1 Gegner", alt, neu])
+			_raeumen()
 
 
 func _breitwalze() -> void:
@@ -403,24 +556,30 @@ func _neben() -> void:
 	w = tf.pp_werte(z)
 	_pruefe(w.has("flaeche") and w.has("sporn_takt") and float(w["leben"]) == 500.0, "Breitwalze 3 + Kampfgestell 2: Kanone, Rammsporn, 500 Leben")
 	_raeumen()
-	# Kampfgestell + Karussell neben: Doppellauf und zusätzlich der Reiter
+	# Kampfgestell + Karussell neben: der Doppellauf schießt beide Male mit der übernommenen Eigenart
+	s.phase = s.Phase.KAMPF
 	_pliplop(z, "kampfgestell", 2)
 	k.pp_neben[z] = {"pfad": "karussell", "stufe": 1}
-	var e := _truppe("scharfschuetze", k.mitte(z) + Vector2(0, Werte.ZELLE * 1.5))
+	_stellung(z + Vector2i(0, 2), "plasmawerfer", "ueberladung")
+	_laufen(0.4)
+	tf.abkling.clear()
 	var g1 := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
+	var g3 := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.5, 0))
 	_laufen(0.06)
-	var soll_r := float(e.daten["schaden"]) * 0.7 * Werte.mod_faktor("turm_schaden")
 	var grund := float(k.turm_wert(z, "schaden"))
-	_pruefe(absf((1.0e6 - g1.leben) - (grund * 2.0 + soll_r)) < 1.0, "Kampfgestell + Reiter: 2 × %.0f + Reiter %.1f = %.1f" % [grund, soll_r, 1.0e6 - g1.leben])
+	var summe := 2.0e6 - g1.leben - g3.leben
+	_pruefe(absf(summe - grund * 2.0 * 1.5) < 0.1, "Kampfgestell + Reiter: zwei Schüsse, jeder streift (%.1f, erwartet %.1f)" % [summe, grund * 3.0])
+	k.pp_neben[z] = {"pfad": "karussell", "stufe": 2}
+	_pruefe(is_equal_approx(float(tf.karussell.mod(z, tf.pp_werte(z))["schaden"]), Werte.UEBERLADUNG_SCHADEN), "Nebenpfad Stufe 2: auch die Karte (Überladung)")
 	_raeumen()
-	# Karussell 3 + Kampfgestell neben: jeder Reiter schießt doppelt
+	# Karussell + Kampfgestell neben: jeder Schuss doppelt
 	_pliplop(z, "karussell", 2)
 	k.pp_neben[z] = {"pfad": "kampfgestell", "stufe": 1}
-	_truppe("scharfschuetze", k.mitte(z) + Vector2(0, Werte.ZELLE * 1.5))
 	var a := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE * 2.0, 0))
 	var b := _gegner("hund", k.mitte(z) + Vector2(-Werte.ZELLE * 2.0, 0))
 	_laufen(0.06)
-	_pruefe(a.leben < 1.0e6 and b.leben < 1.0e6, "Karussell + Doppellauf: Reiter trifft zwei Ziele")
+	_pruefe(a.leben < 1.0e6 and b.leben < 1.0e6, "Karussell + Doppellauf: trifft zwei Ziele")
+	s.phase = s.Phase.BAU
 	_pruefe(PliplopBild.aufsatz("kampfgestell", 2) != null, "Aufsatz des Nebenpfads")
 
 
@@ -453,3 +612,39 @@ func _menue() -> void:
 	_pruefe(s.budget == vorher and tf.pp_neben_pfad(z) == "breitwalze", "Menü: gesperrter Pfad kauft nichts")
 	m.schliesse()
 	_raeumen()
+
+
+## Haupt- und Nebenpfad übers Kreuz (Werte.PFAD_KREUZ)
+func _kreuz() -> void:
+	s.phase = s.Phase.KAMPF
+	var z := _frei(Werte.ZONE_SPALTEN + 3, 3)
+	# Doppellauf × Karussell: ein Reiter mehr
+	_pliplop(z, "karussell", 2)
+	_pruefe(int(tf.pp_werte(z)["reiter"]) == 1, "Karussell 1 allein: ein Reiter")
+	k.pp_neben[z] = {"pfad": "kampfgestell", "stufe": 1}
+	_pruefe(int(tf.pp_werte(z)["reiter"]) == 2, "Karussell + Doppellauf: je Lauf ein Reiter")
+	_stellung(z + Vector2i(0, 2), "technogunner")
+	_stellung(z + Vector2i(0, -2), "plasmawerfer")
+	_laufen(0.4)
+	_pruefe(tf.karussell.gebunden(z).size() == 2, "… und beide Truppen sind übernommen")
+	s.brakk_modus = true
+	_pruefe(int(tf.pp_werte(z)["reiter"]) == 1, "Brakk-Mode: keine Kreuz-Wirkung")
+	s.brakk_modus = false
+	_raeumen()
+	# Breitwalze × Karussell: Reiter schirmen die Walze
+	_pliplop(z, "breitwalze", 2)
+	k.pp_neben[z] = {"pfad": "karussell", "stufe": 1}
+	_stellung(z + Vector2i(0, 2), "technogunner")
+	_laufen(0.4)
+	tf.pp_leben[z] = 300.0
+	tf.pp_treffer(z, 40.0)
+	_pruefe(is_equal_approx(float(tf.pp_leben[z]), 270.0), "Breitwalze + Karussell: 40 Schaden zählen mit einem Reiter als 30 (%.0f)" % float(tf.pp_leben[z]))
+	_raeumen()
+	# Breitwalze × Rammsporn: doppelt, ohne Stoß
+	_pliplop(z, "breitwalze", 2)
+	k.pp_neben[z] = {"pfad": "kampfgestell", "stufe": 2}
+	var g := _gegner("hund", k.mitte(z) + Vector2(Werte.ZELLE, 0))
+	var ort := g.position
+	tf._pp_nebenwirkung(z, "breitwalze", tf.pp_werte(z), k.mitte(z), 2.0 * Werte.ZELLE, 0.05)
+	_pruefe(is_equal_approx(1.0e6 - g.leben, 60.0) and g.position == ort, "Breitwalze + Rammsporn: 60 Schaden, kein Stoß (%.0f)" % (1.0e6 - g.leben))
+	s.phase = s.Phase.BAU

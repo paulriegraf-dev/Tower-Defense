@@ -26,7 +26,7 @@ const LISTE := [
 	["Erdwälle ziehst du mit gehaltener Maustaste in einem Zug.", "Erdwälle ziehst du vom gelben Feld aus, der Haken baut die Linie."],
 	"Ein Erdwall wird zum Formturm: Die Wälle drumherum bestimmen ihn.",
 	"Erdwall-Kreuzung: Der Funkturm lässt Stellungen schneller feuern.",
-	"Auf Stufe 3 wählt jeder Turm eine von zwei Fähigkeiten.",
+	"Auf Stufe 2 und 3 wählt jeder Turm eine von drei Fähigkeiten.",
 	"Eine Fabrik hält zwei Truppen. Stufe 1 legt sie auf eine Truppe fest.",
 	["Klick auf eine Truppe oder einen Turm zeigt die Reichweite.", "Tippe eine Truppe oder einen Turm an und du siehst die Reichweite."],
 	"Rot schraffiert heißt: in Reichweite, aber die Sicht ist versperrt.",

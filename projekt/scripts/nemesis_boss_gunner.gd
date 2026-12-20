@@ -40,16 +40,25 @@ var _oben_t := 0.0
 var _ohne_sicht_t := 0.0
 var minigun := NemesisGunnerMinigun.new(self)   # tiefe Schwenks, Nachführen, Rückzug
 var muster := NemesisGunnerMuster.new(self)   # Kegelsalve, Lauffeuer, Streuladungen
+var wall := NemesisGunnerWall.new(self)   # Steilfeuer und Wallramme gegen Brakk auf der Krone
 var bild := NemesisBossbild.new()  # H3 (1.12., Paul): Boss-Blatt mit Move-Zeilen
 const BLATT := "res://assets/neu/truppen/gun_boss.png"
 const MOVE_ZEILEN := {"anker": 3, "minigun": 4, "sturmring": 5, "salve4": 6, "bunker": 6, "kegel": 4}
 ## H3: Hauptangriffe mit Vorlauf (Klang, Ausholen; nach BOSS_ANSAGE_VORLAUF tippt der Name, die Markierung beginnt)
-const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve", "bunker": "Bunkerfeuer", "kegel": "Kegelsalve"}
+const NAMEN := {"anker": "Jagdanker", "minigun": "Minigun", "sturmring": "Sturmring", "salve4": "4er-Salve", "bunker": "Bunkerfeuer", "kegel": "Kegelsalve",
+	"steilfeuer": "Steilfeuer", "wallramme": "Wallramme"}
 
 
 ## H3: eigenes Boss-Blatt (schwere Schulterkanone), der Look der Person darauf.
 func einrichten_figur(e: Einheit) -> void:
+	einrichten_treffer(e)
 	bild.anziehen(e, BLATT, MOVE_ZEILEN, int(h.person.get("look", -1)))
+
+
+## Trefferkugel auf der sichtbaren Figur (Beine bis Kopf) – auch von oben und im Sturm, kein Durchschießen am Kopf.
+func einrichten_treffer(e: Einheit) -> void:
+	e.set_meta("treffer_mitte", Werte.BOSS_GUNNER_TREFFER_MITTE)
+	e.set_meta("treffer_radius", Werte.BOSS_GUNNER_TREFFER_RADIUS)
 
 
 func vorlauf(art: String) -> float:
@@ -68,6 +77,11 @@ func angriff_name(art: String) -> String:
 
 func geschoss_art() -> String:
 	return "hf_leucht"   # Boss-Präsenz 7: Leuchtspur-Kugel (Minigun, Salven, Ringe)
+
+
+## Seine Schüsse rechnen mit der Wallhöhe (NemesisHoehe).
+func hoehen() -> bool:
+	return true
 
 
 func abstand(grund: float) -> float:
@@ -191,7 +205,7 @@ func beginne(art: String) -> bool:
 			a["um"] = Werte.BOSS_GUNNER_RING_ANSAGE
 			e._sprite.angriff(Werte.BOSS_GUNNER_RING_ANSAGE + Werte.BOSS_GUNNER_RING_TAKT * Werte.BOSS_GUNNER_RING_ZAHL)
 			_ring(e.position, 1.2, ROT, Werte.BOSS_GUNNER_RING_ANSAGE)
-			h._treffbereich(e.position, 1.2, Werte.BOSS_GUNNER_RING_ANSAGE)
+			h._treffbereich(e.position, 1.2, Werte.BOSS_GUNNER_RING_ANSAGE, h.boden_h(e.position) + 0.05)
 			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
 		"anker":
@@ -249,10 +263,16 @@ func beginne(art: String) -> bool:
 		"kegel":
 			muster.kegel_beginnt()
 			return true
+		"steilfeuer":
+			wall.steil_beginnt()
+			return true
+		"wallramme":
+			wall.ramme_beginnt()
+			return true
 		"salve5":
 			a["um"] = Werte.BOSS_GUNNER_SALVE5_ANSAGE
 			e._sprite.angriff(Werte.BOSS_GUNNER_SALVE5_ANSAGE + Werte.BOSS_GUNNER_SALVE5_TAKT * 5.0)
-			bg._balken(bg._zu3d(e.position, 0.07), bg._zu3d(a["ziel"] as Vector2, 0.07), ROT, 0.05, _bg(Werte.BOSS_GUNNER_SALVE5_ANSAGE))
+			NemesisHoehe.linie(h, e.position, e.position, a["richtung"], e.position.distance_to(a["ziel"]), ROT, 0.05, _bg(Werte.BOSS_GUNNER_SALVE5_ANSAGE))
 			bg.aufblitzen(h._muendung(a["richtung"] as Vector2), ROT)
 			Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 			return true
@@ -281,15 +301,14 @@ func _salve4_ansage(ton: bool = true) -> void:
 func vierer_linie(x: Einheit, vor: float, farbe: Color, von: Vector2 = Vector2.INF) -> Dictionary:
 	var k := _brakk()
 	var ort := x.position if von == Vector2.INF else von
-	var zu := (k.position - ort).normalized() if k.position.distance_to(ort) > 1.0 else Vector2.RIGHT
+	var da := NemesisHoehe.brakk_ort(h)
+	var zu := (da - ort).normalized() if da.distance_to(ort) > 1.0 else Vector2.RIGHT
 	var m := ort + zu * 0.35 * Werte.ZELLE
 	var flug := m.distance_to(k.position) / (salve4_tempo() * Werte.ZELLE)
-	var ziel := h.vorhersage(vor + flug + Werte.BOSS_GUNNER_SALVE4_TAKT * 1.5, Werte.BOSS_GUNNER_SALVE4_VORHALT_MAX)
+	var ziel := h.vorhersage(vor + flug + Werte.BOSS_GUNNER_SALVE4_TAKT * 1.5, Werte.BOSS_GUNNER_SALVE4_VORHALT_MAX) + da - k.position
 	var r := (ziel - m).normalized() if ziel.distance_to(m) > 1.0 else zu
 	var weit := m.distance_to(k.position) + 2.0 * Werte.ZELLE
-	var lang := weit if k.oben else h.weite_bis_wand(m, r, weit)
-	var hoch := h.markierung_h()
-	bg._balken(bg._zu3d(m, hoch), bg._zu3d(m + r * lang, hoch), farbe, 0.04, _bg(vor + Werte.BOSS_GUNNER_SALVE4_TAKT * 4.0))
+	var lang := NemesisHoehe.linie(h, ort, m, r, weit, farbe, 0.04, _bg(vor + Werte.BOSS_GUNNER_SALVE4_TAKT * 4.0))
 	return {"m": m, "dirs": [r], "lang": [lang], "e": x}
 
 
@@ -332,7 +351,7 @@ func _anker_ansage(ton: bool = true) -> void:
 	e._sprite.angriff(Werte.BOSS_GUNNER_ANKER_ANSAGE + 0.3)
 	var r: Vector2 = a["richtung"]
 	var ende := e.position + r * minf(anker_weite() * Werte.ZELLE, e.position.distance_to(k.position) + Werte.ZELLE)
-	bg._balken(bg._zu3d(e.position, h.markierung_h() + 0.02), bg._zu3d(ende, h.markierung_h() + 0.02), ROT, 0.09, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))   # wo das Seil hinfliegt
+	NemesisHoehe.linie(h, e.position, e.position, r, e.position.distance_to(ende), ROT, 0.09, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE), 0.4)   # wo das Seil hinfliegt
 	bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er() + 0.4), bg._zu3d(h._muendung(r) + r * 0.6 * Werte.ZELLE, h._hoehe_er() + 0.4), SEIL, 0.08, _bg(Werte.BOSS_GUNNER_ANKER_ANSAGE))
 	if ton:
 		Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
@@ -344,6 +363,12 @@ func _anker_ansage(ton: bool = true) -> void:
 
 ## I-1: Steht Brakk näher als BOSS_GUNNER_ANKER_MIN, wird der Jagdanker zum Sturmring.
 func ersatz(art: String, abstand: float) -> Array:
+	var oben := h.einheit.zustand == Einheit.Zustand.AUF_POSTEN
+	if _brakk().oben and not oben and h.kampfplatz.aktiv():   # gegen Brakk auf der Krone: was unten wirkt, hilft ihm nicht
+		if art == "sturmring" and wall.wallfuss(_brakk().position) != Vector2.INF:
+			return ["wallramme", ""]
+		if art in ["sturmring", "kegel"]:
+			return ["steilfeuer", ""]
 	if art == "bunker" and h.einheit.zustand == Einheit.Zustand.AUF_POSTEN:
 		return ["salve4", ""]   # die Krone ist die Stellung
 	if art == "bunker" and _stellung_waehlen().is_empty():
@@ -359,6 +384,10 @@ func ersatz(art: String, abstand: float) -> Array:
 func hud_zeile() -> String:
 	if str(h.angriff.get("art", "")) == "anker" and str(h.angriff.get("phase", "")) == "flug":
 		return tr("Tumble!")
+	if str(h.angriff.get("phase", "")) == "ramme" and _brakk().oben:
+		return tr("Der Wall bebt – spring!")
+	if wall.hinweis > 0.0:
+		return tr("Vom Wall gestoßen!")
 	return ""
 
 
@@ -382,6 +411,7 @@ func feuer(art: String, k: Kommandant) -> bool:
 			a["phase"] = "flug"
 			a["t"] = 0.0
 			a["kopf"] = h.einheit.position
+			_anker_bahn(a, k)
 			a["ziel"] = k.position
 			Ton.am_ort(spiel, "anker", h.einheit.position, "tc-rail")
 			return true
@@ -408,7 +438,30 @@ func _bodenring() -> void:
 	if Nemesis.lebt(h.einheit):
 		_protokoll("bodenring")
 		_ring(h.einheit.position, 1.2, ROT, Werte.BOSS_GUNNER_RING_ANSAGE)
-		h._treffbereich(h.einheit.position, 1.2, Werte.BOSS_GUNNER_RING_ANSAGE)
+		h._treffbereich(h.einheit.position, 1.2, Werte.BOSS_GUNNER_RING_ANSAGE, h.boden_h(h.einheit.position) + 0.05)
+
+
+## Der Anker fliegt wie ein Schuss auf Brakks Brust. Steht Brakk auf der Krone, hält ihn die Wallkante auf wie die Schüsse.
+func _anker_bahn(a: Dictionary, k: Kommandant) -> void:
+	var da := NemesisHoehe.brakk_ort(h)
+	var von := h.einheit.position
+	a["d"] = maxf(1.0, von.distance_to(da))
+	a["h0"] = h._hoehe_er() + 0.4
+	a["h1"] = h.ziel_h()
+	a["lang"] = INF
+	if k.oben:
+		var b := NemesisHoehe.bahn(h, von, (da - von).normalized(), a["h0"], a["d"], anker_weite() * Werte.ZELLE)
+		a["h1"] = b["h1"]
+		a["lang"] = b["lang"]
+
+
+func _anker_h(a: Dictionary, kopf: Vector2) -> float:
+	return maxf(0.1, lerpf(a["h0"], a["h1"], kopf.distance_to(h.einheit.position) / float(a["d"])))
+
+
+## Markierungen um ihn liegen auf der Fläche, auf der er steht.
+func _ring(mitte: Vector2, radius: float, farbe: Color, echt: float) -> void:
+	bg._ring(bg._zu3d(mitte, h.boden_h(mitte) + 0.05), radius, farbe, _bg(echt))
 
 
 ## Ein Ring flacher Schüsse rundum; jeder Ring um einen halben Abstand gedreht, damit die Lücken wandern.
@@ -420,10 +473,11 @@ func _schussring(nr: int) -> void:
 	for i in n:
 		var r := Vector2.RIGHT.rotated(TAU * (float(i) + 0.5 * float(nr % 2)) / float(n))
 		var punkt := h.einheit.position + r * Werte.BOSS_GUNNER_RING_WEITE * Werte.ZELLE
-		bg.schiesse(geschoss_art(), h.einheit.position + r * 0.3 * Werte.ZELLE, 0.4, h.schaden() * Werte.BOSS_GUNNER_RING_ANTEIL, "herausforderer", h.quelle(), 1.0, punkt)
+		bg.schiesse(geschoss_art(), h.einheit.position + r * 0.3 * Werte.ZELLE, h.boden_h(h.einheit.position) + 0.4, h.schaden() * Werte.BOSS_GUNNER_RING_ANTEIL, "herausforderer", h.quelle(), 1.0, punkt)
 		var g: Dictionary = bg.geschosse.back()
 		g["gruppe"] = h._salven
 		g["flach"] = true
+		g["eben"] = true   # waagerecht in seiner Höhe: über die Krone geht der Ring nicht
 		g["zaehl"] = "ring"   # I-8: Treffer der Ringe getrennt zählen
 		h._an_der_wand_enden(g)
 	Ton.am_ort(spiel, "tc-blaster", h.einheit.position)
@@ -487,11 +541,17 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 		"sturm_lauf":   # I-2: Sturmring – Anlauf mit Tempo × BOSS_GUNNER_STURM_TEMPO …
 			var d := e.position.distance_to(k.position) / Werte.ZELLE
 			if d <= Werte.HERAUSFORDERER_STURM_NAH + 1.0 or t >= Werte.HERAUSFORDERER_STURM_ANLAUF:
+				if k.oben and wall.wallfuss(k.position) != Vector2.INF:   # Brakk ist hinauf: der Sturm wird zur Wallramme
+					a["art"] = "wallramme"
+					h.boden_belegen("boss", boden_sek("wallramme"))
+					wall.ramme_beginnt()
+					return
 				# … Kreis an Brakks vorausberechneter Position, er setzt dorthin nach
 				var ziel := h.vorhersage(Werte.BOSS_GUNNER_STURM_ANSAGE, 2.0)
 				if h.kampfplatz.aktiv():
 					var rand := Vector2.ONE * 1.5 * Werte.ZELLE
 					ziel = ziel.clamp(h.kampfplatz.rechteck.position + rand, h.kampfplatz.rechteck.end - rand)
+				ziel = _boden_ort(ziel)
 				a["phase"] = "sturm_ansage"
 				a["t"] = 0.0
 				bild.ausholen("sturmring")   # H3
@@ -503,8 +563,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				a["nach"] = ziel + her.normalized() * 0.8 * Werte.ZELLE   # er landet am Kreis, nicht in Brakk
 				e._sprite.bewegt(false)
 				e._sprite.angriff(Werte.BOSS_GUNNER_STURM_ANSAGE + 0.2)
-				bg._ring(bg._zu3d(ziel, h.markierung_h()), Werte.HERAUSFORDERER_STURM_RADIUS, ROT, _bg(Werte.BOSS_GUNNER_STURM_ANSAGE))
-				h._treffbereich(ziel, Werte.HERAUSFORDERER_STURM_RADIUS, Werte.BOSS_GUNNER_STURM_ANSAGE)
+				wall.kreis(ziel, Werte.HERAUSFORDERER_STURM_RADIUS, Werte.BOSS_GUNNER_STURM_ANSAGE)
 				spiel.effekte.warnung(ziel, _bg(Werte.BOSS_GUNNER_STURM_ANSAGE) * Werte.BRAKK_TEMPO)
 				Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
 				_protokoll("sturmring_ansage", {"ziel": ziel})
@@ -518,7 +577,7 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				a["angesagt"] = Werte.BOSS_GUNNER_STURM_ANSAGE
 				h.ansage_treffer()   # H3
 				bild.abfeuern("sturmring")
-				_sturm_schlag(k, a["kreis"])
+				_sturm_schlag(a["kreis"])
 				a["phase"] = "sturm_ringe"
 				a["t"] = 0.0
 				if bool(a.get("doppel", false)):   # Doppelsturm: kurz durchatmen, dann gleich noch einmal – die Ringe kommen nach dem zweiten
@@ -560,15 +619,16 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			var r := (ziel - e.position).normalized()
 			kopf = kopf.move_toward(e.position + r * anker_weite() * Werte.ZELLE, Werte.BOSS_GUNNER_ANKER_TEMPO * Werte.ZELLE * dt)
 			a["kopf"] = kopf
-			bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er() + 0.4), bg._zu3d(kopf, h.ziel_h()), SEIL, 0.1, _bg(dt * 1.5))   # Paul (27.11.): das Seil dicker …
+			bg._balken(bg._zu3d(h._muendung(r), h._hoehe_er() + 0.4), bg._zu3d(kopf, _anker_h(a, kopf)), SEIL, 0.1, _bg(dt * 1.5))   # Paul (27.11.): das Seil dicker …
 			if int(t * 12.0) != int((t - dt) * 12.0):
-				bg._blitz(bg._zu3d(kopf, h.ziel_h()), SEIL.lightened(0.3), 0.35)   # … und ein leuchtender Ankerkopf
+				bg._blitz(bg._zu3d(kopf, _anker_h(a, kopf)), SEIL.lightened(0.3), 0.35)   # … und ein leuchtender Ankerkopf
+			var weg := kopf.distance_to(e.position)
 			if _gerissen:
 				_protokoll("anker_gerissen")
 				anker_gerissen += 1
 				spiel.effekte.flaeche(kopf, Werte.ZELLE * 0.4, SEIL)
 				h.fenster(fenster_mal("anker"))
-			elif k.unverwundbar <= 0.0 and kopf.distance_to(k.position) <= (0.45 + Werte.BRAKK_RUMPF) * Werte.ZELLE and _brakk_sprung() <= Werte.BRAKK_SPRUNG_BODEN:
+			elif k.unverwundbar <= 0.0 and weg <= float(a["lang"]) and kopf.distance_to(NemesisHoehe.brakk_ort(h)) <= (0.45 + Werte.BRAKK_RUMPF) * Werte.ZELLE and _brakk_sprung() <= Werte.BRAKK_SPRUNG_BODEN:
 				anker_treffer += 1
 				if not h.zaehlung.is_empty():   # I-8: der Zug zählt als Treffer (ohne Schaden)
 					var tz: Dictionary = h.zaehlung["treffer"]
@@ -583,7 +643,10 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 				Ton.am_ort(spiel, "hit-thud", k.position)
 				if spiel.ego != null:
 					spiel.ego._trauma = minf(1.0, spiel.ego._trauma + 0.45)   # Kamera-Ruck
-			elif kopf.distance_to(e.position) >= anker_weite() * Werte.ZELLE - 1.0:
+			elif weg >= minf(float(a["lang"]), anker_weite() * Werte.ZELLE - 1.0):
+				if weg >= float(a["lang"]):   # die Wallkante hält ihn auf
+					bg._blitz(bg._zu3d(kopf, _anker_h(a, kopf)), SEIL, 0.5)
+					Ton.am_ort(spiel, "hit-thud", kopf)
 				_protokoll("anker_vorbei")
 				h.fenster(fenster_mal("anker"))
 		"straff":
@@ -603,10 +666,18 @@ func weiter_angriff(dt: float, k: Kommandant) -> void:
 			var p := von.lerp(nach, f)
 			h.gebunden_rest = Werte.BOSS_GUNNER_ANKER_STARR if f >= 1.0 else maxf(h.gebunden_rest, 0.05)   # danach kurz starr
 			if spiel.ego != null and o24.karte.ist_begehbar(o24.karte.zelle_bei(p)) and o24.karte.ist_frei(o24.karte.zelle_bei(p)):
+				if k.oben:   # er reißt Brakk von der Krone – der fällt, statt in Kronenhöhe zu schweben
+					k.oben = false
+					k.posten_zelle = Karte.KEINE
+					k.zustand = Einheit.Zustand.BODEN
 				spiel.ego._setze_fuss(p)
 			bg._balken(bg._zu3d(h._muendung((p - e.position).normalized()), h._hoehe_er() + 0.4), bg._zu3d(p, h.ziel_h()), SEIL.lightened(0.2), 0.12, _bg(dt * 1.5))
 			if f >= 1.0:
 				h.fenster(fenster_mal("anker"))
+		"steil":
+			wall.steil_weiter(t)
+		"ramme_lauf", "ramme":
+			wall.ramme_weiter(dt, t)
 		"an", "schwenk", "feuer":
 			minigun.weiter(dt, k, t)
 
@@ -616,13 +687,23 @@ func _minigun_traf(menge: float) -> void:
 	minigun_treffer += 1
 
 
-## I-2: Der Schlag des Sturmrings (wie der Sturm: rückwärts tumbeln oder springen).
-func _sturm_schlag(k: Kommandant, mitte: Vector2) -> void:
+## Der Schlag des Sturms gehört auf den Boden: liegt die Stelle auf einem Wall, dann davor (zu ihm hin).
+func _boden_ort(p: Vector2) -> Vector2:
+	var schritte := int(p.distance_to(h.einheit.position) / (0.1 * Werte.ZELLE))
+	for i in schritte + 1:
+		var q := p.move_toward(h.einheit.position, 0.1 * Werte.ZELLE * i)
+		if h.boden_h(q) == 0.0:
+			return q
+	return h.einheit.position
+
+
+## I-2: Der Schlag des Sturmrings (wie der Sturm: rückwärts tumbeln oder springen). Auf der Krone trifft er nicht.
+func _sturm_schlag(mitte: Vector2) -> void:
 	var radius := Werte.HERAUSFORDERER_STURM_RADIUS * Werte.ZELLE
 	spiel.effekte.flaeche(mitte, radius, Color("ff5a4a"))
 	Ton.am_ort(spiel, "hit-boom", mitte)
 	_protokoll("sturmring_schlag")
-	if k.unverwundbar > 0.0 or _brakk_sprung() > Werte.HERAUSFORDERER_STURM_SPRUNG or k.position.distance_to(mitte) > radius + Werte.BRAKK_RUMPF * Werte.ZELLE:
+	if not wall.trifft(mitte, Werte.HERAUSFORDERER_STURM_RADIUS, Werte.HERAUSFORDERER_STURM_SPRUNG):
 		return
 	h.treffe_als("sturm", h.schaden(), mitte)
 
@@ -636,6 +717,10 @@ func boden_sek(art: String) -> float:
 			return Werte.BOSS_GUNNER_BUNKER_TRITT * 2.0   # die erste Linie; die übrigen belegen nichts
 		"kegel":
 			return muster.kegel_sek()
+		"steilfeuer":
+			return Werte.BOSS_GUNNER_STEIL_ANSAGE + Werte.BOSS_GUNNER_STEIL_FLUG + Werte.BOSS_GUNNER_STEIL_TAKT * (Werte.BOSS_GUNNER_STEIL_ZAHL - 1)
+		"wallramme":
+			return Werte.BOSS_GUNNER_RAMME_LAUF + Werte.BOSS_GUNNER_RAMME_ANSAGE
 		"salve4":
 			return Werte.BOSS_GUNNER_SALVE4_SEIT_SEK + Werte.BOSS_GUNNER_SALVE4_ANSAGE + Werte.BOSS_GUNNER_SALVE4_TAKT * (Werte.BOSS_GUNNER_SALVE4_ZAHL - 1) + 0.1
 		"ringsalve":
@@ -763,6 +848,7 @@ func _nachladen_zeigen() -> void:
 func immer(_dt: float, _k: Kommandant) -> void:
 	bild.weiter(_dt)   # H3
 	muster.weiter(_dt, _k)
+	wall.weiter(_dt)
 	minigun.rueckzug(_dt, _k)
 	if bild.zeigt() and bild._abfeuern < 0.0 and (h.angriff.is_empty() or str(h.angriff.get("teil", "")) == "fenster"):
 		bild.ende()
@@ -805,10 +891,10 @@ func immer(_dt: float, _k: Kommandant) -> void:
 		spiel.melde(tr("%s: „Den Trick kenne ich.“") % str(h.person["name"]), 3.0)
 
 
-## Phase 2: ein zweites Paar Wälle – er wechselt zwischen den Stellungen.
+## Phase 2: ein zweites Paar Wälle – er wechselt zwischen den Stellungen (nie mehr als BOSS_GUNNER_BUNKER_PAARE).
 func wut() -> void:
 	phase2 = true
-	if bunker_kiting:
+	if bunker_kiting and alle_bunker.size() < Werte.BOSS_GUNNER_BUNKER_PAARE:
 		_bunker_abwerfen()
 
 
@@ -1027,7 +1113,7 @@ func _bunker_schuss(l: Dictionary, gruppe: int) -> void:
 
 ## I-8 (27.11., Paul): Zählung des Technogunners für Tafel und Protokoll.
 func zaehlung_extra() -> Dictionary:
-	return {"doppelstuerme": doppelstuerme, "anker_treffer": anker_treffer, "anker_gerissen": anker_gerissen, "minigun_drin": snappedf(minigun_drin_zeit, 0.1),
+	return {"doppelstuerme": doppelstuerme, "steil_treffer": wall.steil_treffer, "ramm_treffer": wall.ramm_treffer, "anker_treffer": anker_treffer, "anker_gerissen": anker_gerissen, "minigun_drin": snappedf(minigun_drin_zeit, 0.1),
 		"kronen": kronen, "krone_zeit": snappedf(krone_zeit + (_oben_t if _oben else 0.0), 0.1)}
 
 

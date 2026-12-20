@@ -16,8 +16,9 @@ const STOSS_NAH := 4.0               # Felder: bis hier voller Kamera-Ruck …
 const STOSS_FERN := 14.0             # … ab hier keiner mehr
 
 var o24: Order24
+var letzte_kette := 0                # so viele Stellungen und Türme gingen mit der letzten Fabrik hoch (BefehlFunk)
 var _piep := {}                      # Fabrik -> Restzeit beim letzten Piepen
-var _bilder := {}                    # Fabrik -> {"knoten", "ring", "funken", "stufe"}
+var _bilder := {}                    # Fabrik -> {"knoten", "ring", "zahl", "funken", "stufe"}
 static var _ring_bilder := {}        # Stufe (heiß: negativ) -> Textur
 static var _ohne: Texture2D = null   # Zeichen „kein Nachschub“
 
@@ -84,9 +85,10 @@ func _explodieren(z: Vector2i) -> void:
 		o24.sabotage["stellungen"] = int(o24.sabotage["stellungen"]) + 1
 	_knall(z)
 	_kette(kette)
+	letzte_kette = kette.size()
 	var name := _name(z)
 	o24.sabotage["explosionen"] = int(o24.sabotage["explosionen"]) + 1
-	o24.fabrik_faellt(z, Sprache.t("Lager gesprengt"), int(o24.w("praemie_fabrik")) + int(o24.w("praemie_sabotage")), int(o24.w("xp_sabotage")))
+	o24.fabrik_faellt(z, Sprache.t("Fabrik gesprengt"), int(o24.w("praemie_fabrik")) + int(o24.w("praemie_sabotage")), int(o24.w("xp_sabotage")))
 	karte.weg_sammeln(false)
 	o24.verzoegere_welle(o24.wf("sabotage_verzug"))
 	o24.spiel._einblendung.banner(Sprache.t("NACHSCHUB GESTÖRT"), Sprache.t("%s gesprengt, die nächste Welle kommt später") % name, FARBE)
@@ -119,7 +121,7 @@ func _truppen_treffen(p: Vector2, posten: Array[Vector2i]) -> void:
 
 
 func _name(z: Vector2i) -> String:
-	return o24.lager_name(z).replace("Lager", Sprache.t("Lager"))
+	return o24.lager_name(z).replace("Fabrik", Sprache.t("Fabrik"))
 
 
 ## Zeilen unter der Uhr: je Zünder eine, der nächste zuerst.
@@ -205,6 +207,9 @@ func bild_3d(hd: HdAnsicht) -> void:
 		if stufe != int(b["stufe"]):
 			b["stufe"] = stufe
 			ring.texture = _ring_bild(stufe)
+		var sek := str(ceili(rest))
+		if (b["zahl"] as Label3D).text != sek:
+			(b["zahl"] as Label3D).text = sek   # die Restzeit mitten im Ring
 		ring.scale = Vector3.ONE * (1.0 + (0.14 * absf(sin(t * 8.0)) if heiss else 0.0))
 		for i in FUNKEN:
 			var f := (b["funken"] as Array)[i] as Node3D
@@ -220,13 +225,30 @@ func _bild_neu(hd: HdAnsicht, z: Vector2i) -> Dictionary:
 	kn.position = Vector3(float(z.x) + 0.5, 0.0, float(z.y) + 0.5)
 	var ring := _schild3d(kn, _ring_bild(1), 1.0, Vector3(0, 2.2, 0))
 	ring.no_depth_test = true   # auch hinter Wällen zu sehen
+	var zahl := _zahl3d(kn, Vector3(0, 2.2, 0))
 	var funken: Array = []
 	for i in FUNKEN:
 		funken.append(o24._kasten3d(kn, Vector3(0.07, 0.07, 0.07), Color("ffd24a"), Vector3(0, 1.1, 0)))
 	for s: Vector2i in o24.karte.ausbau:
 		if o24.karte.ausbau[s] == Karte.STELLUNG and o24.lager_von(s) == z:
 			_schild3d(kn, _ohne_bild(), 0.5, Vector3(float(s.x - z.x), hd.H + 1.35, float(s.y - z.y)))
-	return {"knoten": kn, "ring": ring, "funken": funken, "stufe": 0}
+	return {"knoten": kn, "ring": ring, "zahl": zahl, "funken": funken, "stufe": 0}
+
+
+static func _zahl3d(eltern: Node3D, ort: Vector3) -> Label3D:
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = 48
+	l.outline_size = 12
+	l.pixel_size = 0.007
+	l.render_priority = 2
+	l.outline_render_priority = 1
+	l.modulate = Color("ffe9c9")
+	l.outline_modulate = Color("14161b")
+	l.position = ort
+	eltern.add_child(l)
+	return l
 
 
 func _schild3d(eltern: Node3D, bild: Texture2D, groesse: float, ort: Vector3) -> Sprite3D:
@@ -283,4 +305,9 @@ static func vorwaermen(hd: Node3D, ort: Vector3) -> Array:
 		hd.add_child(s)
 		s.global_position = ort
 		aus.append(s)
+	var zahl := _zahl3d(hd, Vector3.ZERO)
+	zahl.text = "0123456789"
+	zahl.pixel_size = 0.0005
+	zahl.global_position = ort
+	aus.append(zahl)
 	return aus

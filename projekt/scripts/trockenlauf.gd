@@ -143,7 +143,10 @@ func _zeichnen() -> void:
 		wabenschild.scale *= 0.1
 		wabenschild.position = mitte
 		_teile.append(wabenschild)
+		_teile.append(BrakkArenaKuppel.vorwaermen(ego.hd, mitte))
 		_teile.append_array(BefehlSabotage.vorwaermen(ego.hd, mitte))
+		_teile.append_array(BefehlGeschuetzBild.vorwaermen(ego, mitte))
+		_teile.append_array(BefehlWegweiser.vorwaermen(ego.hd, mitte))
 		_abdunkeln(true)
 	if ego.schulter_an():
 		ego.schulter.staub(1.0)

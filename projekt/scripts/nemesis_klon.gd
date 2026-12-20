@@ -49,7 +49,7 @@ static func zieht(zahl: float) -> bool:
 func duell_beginnt(erzwingen: bool) -> void:
 	gezogen = not h.ist_sonde() and (erzwingen or zieht(randf()))
 	if gezogen:
-		_bild.vorladen(str(h.person.get("art", "")))
+		h._nach(5, _bild.vorladen.bind(str(h.person.get("art", ""))))
 	zustand = "aus"
 	protokoll.append({"was": "gezogen" if gezogen else "nicht_gezogen", "bei": h.uhr})
 
@@ -252,7 +252,7 @@ func _angriff_weiter(dt: float, k: Kommandant) -> void:
 				angriff["teil"] = "ansage"
 				angriff["t"] = 0.0
 				var bg: BrakkGeschosse = spiel.brakk_geschosse
-				bg._ring(bg._zu3d(e.position, h.markierung_h()), Werte.HERAUSFORDERER_STURM_RADIUS, BLAU, NemesisHerausforderer._bg(Werte.HERAUSFORDERER_STURM_ANSAGE))
+				bg._ring(bg._zu3d(e.position, h.boden_h(e.position) + 0.05 if h.typ.hoehen() else h.markierung_h()), Werte.HERAUSFORDERER_STURM_RADIUS, BLAU, NemesisHerausforderer._bg(Werte.HERAUSFORDERER_STURM_ANSAGE))
 				h.boden_belegen("klon", Werte.HERAUSFORDERER_STURM_ANSAGE)
 				e._sprite.angriff(Werte.HERAUSFORDERER_STURM_ANSAGE + 0.2)
 				Ton.am_ort(spiel, "boss_telegraph", e.position, "tc-arc")
@@ -295,6 +295,8 @@ func _sturm_schlag(k: Kommandant) -> void:
 	var sprung := (ego.hoehe - ego._boden()) if ego != null else 0.0
 	if h.typ is NemesisBossPlasma:
 		(h.typ as NemesisBossPlasma)._gel_legen(e.position)   # J-6: Sturm mit Gel – zählt gegen den gemeinsamen Deckel
+	if h.typ.hoehen() and spiel.ego != null and absf((spiel.ego as EgoModus)._boden() - h.boden_h(e.position)) > 0.5:
+		return   # Technogunner: ein Bodenschlag trifft nur auf seiner Ebene
 	if k.unverwundbar > 0.0 or sprung > Werte.HERAUSFORDERER_STURM_SPRUNG or k.position.distance_to(e.position) > radius + Werte.BRAKK_RUMPF * Werte.ZELLE:
 		return
 	h.treffe_als("klon", h.schaden() * Werte.BOSS_KLON_STURM_ANTEIL, e.position)

@@ -201,6 +201,7 @@ func _draw() -> void:
 		return
 	# Pfützen zeichnet jetzt effekte.gd am Boden (BodenFeuer) – nicht mehr hier über allem
 	_hervorhebung()
+	_fabriknetz()
 	_verbund_linien()
 	_gegner_zeichen()
 	_truppen_zeichen()
@@ -358,6 +359,21 @@ func _funk_zeichen(e: Einheit, farbe: Color) -> void:
 	var kopf := _ueber(e.position, 40.0 + 2.0 * sin(_t * 4.0))
 	_glyphe(kopf, ["#...#", ".#.#.", "..#..", "..#..", ".###."], farbe, _px(), Color.WHITE)
 	hervorgehoben["truppen"] = int(hervorgehoben["truppen"]) + 1
+
+
+## Fabriknetz (Funkturm Stufe 4): dünne Linie vom Turm zu seinen Antennen, ein Funkzeichen in Fabrikfarbe über allen
+## vernetzten Truppen.
+func _fabriknetz() -> void:
+	var f: TurmFormen = spiel.turm_formen
+	if f == null or f.netz.is_empty():
+		return
+	for t: Vector2i in f.antennen:
+		for s: Vector2i in f.antennen[t]:
+			for e in f._besatzung(s):
+				draw_line(_ueber(spiel.karte.mitte(t), 26.0), _ueber(e.position, 14.0), Color(TurmPfade.fabrik_farbe(spiel, e.fabrik_zelle), 0.55), maxf(1.0, _px() * 0.5))
+	for e: Variant in spiel.einheiten:
+		if is_instance_valid(e) and e is Einheit and (e as Einheit).in_stellung() and f.netz.has((e as Einheit).fabrik_zelle):
+			_glyphe(_ueber((e as Einheit).position, 44.0), ["#.#", "###", ".#.", ".#."], TurmPfade.fabrik_farbe(spiel, (e as Einheit).fabrik_zelle), _px() * 0.75)
 
 
 func _verbinde(turm: Vector2i, ziel_welt: Vector2, farbe: Color) -> void:

@@ -201,10 +201,12 @@ func konsole(g: Vector2) -> void:
 	var f := ego.brakk.fortschritt
 	var k := konsole_rect(g)
 	var l := leiste_rect(g, ego.anzeige._leiste_eintraege().size())   # so breit wie die Kästchen (mit [C] sind es acht)
-	tafel(l)
+	var frei := ego.anzeige.am_geschuetz()   # ohne Fähigkeiten-Feld
+	if not frei:
+		tafel(l)
 	tafel(k)
 	# Verbindung: zwei Anschlussknoten mit Leitung zwischen den Feldern
-	for sx: float in [l.position.x + 18.0, l.end.x - 18.0]:
+	for sx: float in [] if frei else [l.position.x + 18.0, l.end.x - 18.0]:
 		var p := Vector2(sx, k.position.y).round()
 		ego._bild.draw_line(p + Vector2(0, -6), p + Vector2(0, 3), Color(HOLO_HELL, 0.7), 1.0)
 		ego._bild.draw_arc(p + Vector2(0, -2), 2.5, 0.0, TAU, 12, HOLO_TEXT, 1.0)
@@ -444,7 +446,7 @@ func minikarte_zusatz(ci: CanvasItem, o: Vector2, zelle: float, gross: Vector2) 
 ## Bereitschaft eines fehlenden Med-Kits 0..1 (HQ-Kits: gemeinsamer Takt; Zuflucht: eigene Uhr).
 func _medkit_anteil(mk: Dictionary) -> float:
 	var o = ego.spiel.order24
-	var takt := maxf(1.0, float(o.wf("medkit_takt")))
+	var takt := maxf(1.0, float(o.wf("zuflucht_medkit_takt" if mk.has("zuflucht") else "medkit_takt")))
 	if mk.has("zuflucht") and o.zuflucht != null:
 		for ort: Dictionary in o.zuflucht.orte:
 			if str(ort.get("name", "")) == str(mk["zuflucht"]):
@@ -637,7 +639,8 @@ func _ladung_kaestchen(r: Rect2, n: int, n_max: int) -> void:
 func uhrfeld(g: Vector2) -> float:
 	var o = ego.spiel.order24
 	var m := Vector2(g.x / 2.0, 116.0)
-	var r := Rect2(m.x - 170.0, m.y - 18.0, 340.0, 50.0)
+	var breit := maxf(340.0, Stil.breite(str(o.phase_text()), 14) + 24.0)   # die Zeile vor dem Boss ist länger
+	var r := Rect2(m.x - breit * 0.5, m.y - 18.0, breit, 50.0)
 	var jagd := bool(o.jagd)
 	tafel(r)
 	var rest := ceili(o.uhr_sek())
@@ -650,8 +653,9 @@ func uhrfeld(g: Vector2) -> float:
 		var a := float(o.vorstoss_anteil)
 		var hb := Rect2(r.position.x + 10.0, r.end.y - 4.0, r.size.x - 20.0, 3.0)
 		var blink := a >= 0.5 and (Time.get_ticks_msec() / 200) % 2 == 0
-		ego._bild.draw_rect(hb, Color(KUPFER, 0.2))
-		ego._bild.draw_rect(Rect2(hb.position, Vector2(hb.size.x * a, hb.size.y)), Color.WHITE if blink else KUPFER)
+		var hf: Color = o.hqgang.farbe()
+		ego._bild.draw_rect(hb, Color(hf, 0.2))
+		ego._bild.draw_rect(Rect2(hb.position, Vector2(hb.size.x * a, hb.size.y)), Color.WHITE if blink else hf)
 	_phasen_reiter(r)
 	_kompass(Rect2(r.position.x + 20.0, r.end.y + 5.0, r.size.x - 40.0, 14.0))
 	return r.end.y + 20.0

@@ -21,6 +21,8 @@ var turm_art: Dictionary = {}      # Turm-Zelle -> Schlüssel in Werte.TURMARTEN
 var werkschutz_zahl: Dictionary = {}   # Truppenturm-Zelle -> lebende Werkschutz-Truppen (Punkte am Turm)
 var turm_stufe: Dictionary = {}    # Turm-Zelle -> Stufe 2 oder 3 (fehlt = Stufe 1)
 var turm_faehigkeit: Dictionary = {}   # Turm-Zelle -> gewählte Stufe-3-Fähigkeit (Schlüssel in Werte.TURM_STUFE_3)
+var turm_wahl2: Dictionary = {}   # Formturm-Zelle -> Stufe-2-Wahl (Schlüssel in Werte.TURM_STUFE_2_WAHL; fehlt = altes festes Paket)
+var turm_ruestung: Dictionary = {} # Turm -> Sekunden, die er nach einer Reparatur mehr aushält (truppenturm.gd)
 var turm_stufe4: Dictionary = {}   # Turm-Zelle -> Stufe-4-Verwandlung (Schlüssel in Werte.TURM_STUFE_4_WAHL; fehlt = altes Wertepaket)
 var turm_werkstatt: Dictionary = {}   # Truppenturm aus einem alten Stand -> Werkstatt-Stufe (Truppenturm.deute_um macht daraus einen Pfad)
 var werkschutz_max: Dictionary = {}   # Truppenturm-Zelle -> Plätze für Gunner (Punkte am Turm; fehlt = „werkschutz“)
@@ -51,8 +53,11 @@ var turm_schaden: Dictionary = {}  # Turm-Zelle -> Schaden durch Myr-Drohnen in 
 var plop_rest := 0.0               # Großer Plop des Irrtürmers – so lange (Spielsekunden) sind alle PliPlops verwandelt
 var pp_preis: Dictionary = {}      # PliPlop-Zelle -> was er beim Bau gekostet hat (Erstattung; zieht beim Umsetzen mit)
 var pp_ko: Dictionary = {}         # PliPlop-Zelle -> true: Breitwalze gefallen, bis Rundenende K.o.
+var zaun_ziel: Dictionary = {}     # Laserzaun-Turm -> gewählter Erdwall am anderen Ende (fehlt = der Zaun sucht ihn selbst)
 var pp_neben: Dictionary = {}      # PliPlop- oder Truppenturm-Zelle -> {"pfad", "stufe" 1..2} – zweiter Pfad neben dem Hauptpfad
 var posten: Dictionary = {}        # Stellungs-Zelle -> Einheit, die darauf steht
+var netz_weite: Dictionary = {}    # Stellung im Fabriknetz mit Peilsender -> mehr Reichweite (gesetzt von turm_formen.gd)
+var posten2: Dictionary = {}       # MG-Nest mit „Zweiter Platz“ -> Einheit auf dem zweiten Platz (nur über zweiter_posten lesen)
 var besatzung: Dictionary = {}     # Batterie-Zelle -> Einheiten, die dorthin gehören (unterwegs oder schon drin)
 var fabrik_typ: Dictionary = {}    # Fabrik-Zelle -> Einheitentyp, den sie baut
 var fabrik_stufe: Dictionary = {}  # Fabrik-Zelle -> Ausbaustufe (0 = Grundfabrik)
@@ -64,6 +69,7 @@ var teil_von: Dictionary = {}      # zweites Feld -> Hauptfeld
 var truemmer: Dictionary = {}      # Zelle -> Sekunden, eigene Truppen kommen dort nur langsam voran
 var ausgefallen: Dictionary = {}   # zerschossene Fabriken und Batterien: stehen noch, arbeiten aber erst nächste Runde wieder
 var sicht_eigenes_feld := false   # Befehl 24 – eine Stellung sieht nur über ihr eigenes Feld hinaus (order24.gd)
+var stellung_sicht := Callable()   # Befehl 24 – Sichtregel der Stellungen (befehl24_stellungen.gd); leer = die Regel hier
 var ziel_wall_sichtbar := false  # Befehl 24 – das Zielfeld selbst (Brakk auf einem Erdwall) versperrt die Sicht nicht
 var vorschau_partner := KEINE      # Bauvorschau der Batterie: das Feld ihrer Pilotenfabrik
 var vorschau_teil := KEINE         # ... und ihr zweites Feld
@@ -228,7 +234,7 @@ func _process(delta: float) -> void:
 	if mitte_stand != _mitte_stand or netz or (puls and (schild or cp_feind.has(true))):
 		_mitte_stand = mitte_stand
 		_mitte.queue_redraw()
-	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_stufe4, turm_werkstatt, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu, batterie_c,
+	var haupt_stand := [feld, leben, ausbau, turm_art, turm_stufe, turm_wahl2, turm_stufe4, turm_werkstatt, turm_schaden, panzer, stuetze_von, fabrik_typ, fabrik_stufe, paar, batterie_teil, batterie_stufe_neu, batterie_c,
 		batterie_blick, magnet_richtung, ausgefallen, pfad, sprengziele_aktiv, _sicht_blind, auswahl, zuweis_fabrik, zuweis_ziele, zuweis_zug, zuweis_einrast,
 		vorschau_zelle, vorschau_typ, vorschau_ok, vorschau_pfad, vorschau_partner, vorschau_teil, vorschau_richtung, kuppeln, waben_raum, Werte.grafik_neu, Werte.grafik_hd].hash()
 	if haupt_stand != _haupt_stand or netz or not batterie_schuss.is_empty() or (puls and _haupt_pulst()):
@@ -498,11 +504,13 @@ func entferne(z: Vector2i) -> void:
 	turm_art.erase(z)
 	turm_stufe.erase(z)
 	turm_faehigkeit.erase(z)
+	turm_wahl2.erase(z)
 	turm_stufe4.erase(z)
 	turm_werkstatt.erase(z)
 	pp_preis.erase(z)
 	pp_ko.erase(z)
 	pp_neben.erase(z)
+	zaun_ziel.erase(z)
 	magnet_richtung.erase(z)
 	mg_stufe.erase(z)
 	mg_wahl.erase(z)
@@ -514,6 +522,7 @@ func entferne(z: Vector2i) -> void:
 	besatzung.erase(z)
 	fabrik_typ.erase(z)
 	posten.erase(z)
+	posten2.erase(z)
 	fortschritt.erase(z)
 	fabrik_stufe.erase(z)
 	ausgefallen.erase(z)
@@ -677,7 +686,7 @@ func posten_bonus(z: Vector2i, daten: Dictionary) -> float:
 
 ## Funkturm mit Peilsender: so viele Felder schießt die Stellung `z` weiter.
 func peil_weite(z: Vector2i) -> float:
-	var plus := 0.0
+	var plus := float(netz_weite.get(z, 0.0))
 	for t: Vector2i in turm_art:
 		if turm_art[t] == "funk" and turm_aktiv(t) and Vector2(z - t).length() <= float(turm_wert(t, "reichweite")):
 			plus = maxf(plus, float(turm_wert(t, "posten_weite", 0.0)))
@@ -824,12 +833,17 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 	if kommando and stufe == 1:
 		stufe = 2   # Stufe 1 bekommt die Werte von Stufe 2
 	var s4 := str(turm_stufe4.get(z, "")) if stufe >= 4 else ""   # Stufe-4-Verwandlung statt Wertepaket
-	if stufe >= 2 and (Werte.TURM_STUFE_2[art] as Dictionary).has(schluessel):
+	var w2 := str(turm_wahl2.get(z, "")) if stufe >= 2 else ""
+	if w2 != "":   # Stufe 2 als Wahl: Faktoren, die bis Stufe 4 weiterwirken
+		wert = TurmPfade.wert(art, w2, stufe, str(turm_faehigkeit.get(z, "")), s4, schluessel, wert)
+	elif stufe >= 2 and (Werte.TURM_STUFE_2[art] as Dictionary).has(schluessel):
 		wert = Werte.TURM_STUFE_2[art][schluessel]
-	if stufe >= 4 and s4 == "":
+	if w2 != "":
+		pass
+	elif stufe >= 4 and s4 == "":
 		# Stufe 4 hat beide Stufe-3-Fähigkeiten – erst die andere, dann die gewählte (sie gewinnt,
 		# wo beide denselben Wert setzen)
-		var alle: Dictionary = Werte.TURM_STUFE_3[art]
+		var alle: Dictionary = Werte.turm_stufe_3(art)
 		var gewaehlt := str(turm_faehigkeit.get(z, ""))
 		for name: String in alle:
 			if name != gewaehlt and (alle[name] as Dictionary).has(schluessel):
@@ -837,12 +851,12 @@ func turm_wert(z: Vector2i, schluessel: String, vorgabe: Variant = null) -> Vari
 		if (alle.get(gewaehlt, {}) as Dictionary).has(schluessel):
 			wert = alle[gewaehlt][schluessel]
 	elif stufe >= 3:
-		var f: Dictionary = (Werte.TURM_STUFE_3[art] as Dictionary).get(str(turm_faehigkeit.get(z, "")), {})
+		var f: Dictionary = Werte.turm_stufe_3(art).get(str(turm_faehigkeit.get(z, "")), {})
 		if befehl24 and (f.get("befehl24", {}) as Dictionary).has(schluessel):
 			wert = f["befehl24"][schluessel]
 		elif f.has(schluessel):
 			wert = f[schluessel]
-	if s4 != "":
+	if s4 != "" and w2 == "":
 		wert = _stufe4_wert(art, s4, str(turm_faehigkeit.get(z, "")), schluessel, wert)
 	if kommando and echte_stufe >= 2 and wert != null and schluessel in ["schaden", "heilung", "bremse_sek"]:
 		wert = float(wert) * _kommando_mal()   # ab Stufe 2 +30 % Schaden bzw. Wirkung
@@ -867,9 +881,7 @@ func _stufe4_wert(art: String, s4: String, faehigkeit: String, schluessel: Strin
 	var mit: Dictionary = (e.get("mit", {}) as Dictionary).get(faehigkeit, {})
 	if mit.has(schluessel):
 		wert = mit[schluessel]
-	if mit.has(schluessel + "_mal") and wert != null:
-		wert = float(wert) * float(mit[schluessel + "_mal"])
-	return wert
+	return TurmPfade._faktoren(mit, schluessel, wert)
 
 
 ## Pfade des Truppenturms auf `z` (Werte.TRUPPENTURM_PFADE): {Pfad: Stufe}; leer = noch keiner oder alter Werkschutz.
@@ -940,11 +952,13 @@ func pruefe_stuetzen() -> void:
 			turm_art.erase(z)
 			turm_stufe.erase(z)
 			turm_faehigkeit.erase(z)
+			turm_wahl2.erase(z)
 			turm_stufe4.erase(z)
 			turm_werkstatt.erase(z)
 			pp_preis.erase(z)
 			pp_ko.erase(z)
 			pp_neben.erase(z)
+			zaun_ziel.erase(z)
 	for z: Vector2i in ausbau:
 		if ausbau[z] != TURM:
 			continue
@@ -985,6 +999,8 @@ func turm_leben(z: Vector2i) -> float:
 
 ## Myr-Drohnen beschädigen einen Turm; ist er lahmgelegt, schweigt er TURM_LAHM_SEK (turmfeuer.gd _neustarts).
 func schade_turm(z: Vector2i, menge: float) -> void:
+	if turm_ruestung.has(z):   # frisch repariert von einer Werkstatt mit Koloss-Nebenpfad
+		menge /= float(Werte.PFAD_KREUZ["truppen"]["werkstatt+koloss"]["haelt_mal"])
 	if turm_schild.has(z):   # Schild aus dem Entzugspuls fängt zuerst ab
 		var ab := minf(float(turm_schild[z]), menge)
 		turm_schild[z] = float(turm_schild[z]) - ab
@@ -1332,8 +1348,9 @@ func finde_posten(von: Vector2i, sucher: Einheit) -> Dictionary:
 			continue
 		if not erlaubt.is_empty() and not erlaubt.has(w):
 			continue
+		ruecke_auf(w)
 		var res: Vector2i = sucher.spiel.reserviert_fuer(w)
-		if res != KEINE and res != sucher.fabrik_zelle:
+		if res != KEINE and res != sucher.fabrik_zelle and not sucher.spiel.mg_stellung.platz_frei(w, sucher):
 			continue   # per Pfeil einer anderen Fabrik vorbehalten
 		if sucher.spiel.order24 != null and sucher.spiel.order24.stellung_gesperrt(w):
 			continue   # Befehl 24 – die Stellungen eines sabotierten Lagers bleiben leer
@@ -1347,8 +1364,20 @@ func finde_posten(von: Vector2i, sucher: Einheit) -> Dictionary:
 			var inhaber: Einheit = posten[w]
 			if inhaber == sucher or not inhaber.unterwegs_weiter_als(weg.size()):
 				continue
+		elif not sucher.spiel.mg_stellung.platz_frei(w, sucher):
+			continue   # zwei Pfeile: dieser Platz wartet auf die andere Fabrik
 		beste_laenge = weg.size()
 		bester = {"wall": w, "weg": weg}
+	# Erst wenn jedes erreichbare Nest eine Truppe hat, füllen sich die zweiten Plätze
+	if bester.is_empty() and not pilot:
+		for w: Vector2i in mg_wahl:
+			if (not erlaubt.is_empty() and not erlaubt.has(w)) or not posten.has(w) or posten[w] == sucher or zweiter_posten(w) != null \
+					or not sucher.spiel.mg_stellung.zweiter_platz(w) or not sucher.spiel.mg_stellung.platz_frei(w, sucher):
+				continue
+			var weg := _weg_auf_wall(von, w)
+			if not weg.is_empty() and weg.size() < beste_laenge:
+				beste_laenge = weg.size()
+				bester = {"wall": w, "weg": weg, "platz2": true}
 	# Batterien zählen wie Stellungen mit mehreren Plätzen
 	for b: Vector2i in feld:
 		if not pilot or feld[b] != BATTERIE:
@@ -1372,6 +1401,29 @@ func finde_posten(von: Vector2i, sucher: Einheit) -> Dictionary:
 			beste_laenge = weg.size()
 			bester = {"wall": b, "weg": weg, "statt": fernster}
 	return bester
+
+
+## Truppe auf dem zweiten Platz (oder unterwegs dorthin), sonst null. Wer gefallen ist oder sein Ziel gewechselt hat, zählt
+## nicht mehr – so muss niemand, der `posten` freigibt, an den zweiten Platz denken.
+func zweiter_posten(z: Vector2i) -> Einheit:
+	var v: Variant = posten2.get(z)
+	if v == null or not is_instance_valid(v):
+		return null
+	var e: Einheit = v
+	return e if e.posten_zelle == z and posten.get(z) != e and e.leben > 0.0 and not e.is_queued_for_deletion() \
+		and (e.zustand == Einheit.Zustand.ZUM_POSTEN or e.zustand == Einheit.Zustand.AUF_POSTEN) else null
+
+
+## Der erste Platz ist frei geworden: die Truppe vom zweiten rückt auf.
+func ruecke_auf(z: Vector2i) -> void:
+	if not posten2.has(z):
+		return
+	var e := zweiter_posten(z)
+	if e == null:
+		posten2.erase(z)
+	elif not posten.has(z) or not is_instance_valid(posten[z]):
+		posten[z] = e
+		posten2.erase(z)
 
 
 ## Wie _weg_auf_wall, aber ohne die Felder in `gefahr` zu betreten (Felder nahe an Gegnern).
@@ -1499,8 +1551,10 @@ func stueck_nr(z: Vector2i) -> int:
 ## Über das eigene Wallstück wird hinweggeschossen, jeder fremde Erdwall versperrt die Sicht.
 ## Fabriken und Batterien stehen am Boden und verdecken nichts.
 ## In Befehl 24 (sicht_eigenes_feld) sieht eine Stellung nur über ihr eigenes Feld hinaus – jeder weitere Erdwall
-## unterbricht den Sichtstrahl, auch wenn er mit ihrem verbunden ist.
+## unterbricht den Sichtstrahl, auch wenn er mit ihrem verbunden ist. Für die Stellungen der Fabriken gilt stattdessen stellung_sicht.
 func sicht_von_wall(wall: Vector2i, von: Vector2, nach: Vector2) -> bool:
+	if sicht_eigenes_feld and stellung_sicht.is_valid() and ausbau.get(wall, FREI) == STELLUNG:
+		return stellung_sicht.call(wall, von, nach)
 	var eigen := stueck_nr(wall)
 	var nur_feld: bool = sicht_eigenes_feld and ausbau.get(wall, FREI) == STELLUNG
 	var ziel_oben: bool = sicht_eigenes_feld and feld.get(zelle_bei(nach), FREI) == WALL   # Brakk oben auf den Wällen – Höhe gegen Höhe, Wälle verdecken nicht

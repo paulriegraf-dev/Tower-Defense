@@ -39,10 +39,8 @@ func werte(z: Vector2i) -> Dictionary:
 func reichweite(z: Vector2i) -> float:
 	var w := werte(z)
 	var plus := 0.0
-	if stoss_an():
-		var e := besatzung(z)
-		if e != null:
-			plus = float(besatzung_mod(e)["reichweite"])   # Scharfschütze, Lafette, Späher
+	if stoss_an() and besatzung(z) != null:
+		plus = float(nest_mod(z)["reichweite"])   # Scharfschütze, Lafette, Späher
 	return maxf(0.5, float(w["reichweite"]) + plus + (Werte.WACHPOSTEN_BONUS if karte.ist_wachposten(z) else 0.0) + karte.anhoehe_bonus(z) + karte.peil_weite(z) + Werte.mod("truppen_reichweite"))
 
 
@@ -50,10 +48,63 @@ func reichweite(z: Vector2i) -> float:
 
 ## Die Truppe, die gerade im Nest `z` sitzt (nicht nur unterwegs dorthin) – sonst null.
 func besatzung(z: Vector2i) -> Einheit:
+	var alle := besatzungen(z)
+	return alle[0] if not alle.is_empty() else null
+
+
+## Alle, die gerade im Nest sitzen (mit „Zweiter Platz“ bis zu zwei). Der Erste bedient das Geschütz: nur er löst Schüsse aus.
+func besatzungen(z: Vector2i) -> Array[Einheit]:
+	var aus: Array[Einheit] = []
 	var e: Variant = karte.posten.get(z)
-	if e == null or not is_instance_valid(e) or not (e as Einheit).im_nest():
-		return null
-	return e as Einheit
+	if e != null and is_instance_valid(e) and (e as Einheit).im_nest():
+		aus.append(e)
+	if karte.posten2.has(z) and zweiter_platz(z):
+		var e2 := karte.zweiter_posten(z)
+		if e2 != null and e2.im_nest():
+			aus.append(e2)
+	return aus
+
+
+## Hat das Nest den Ausbau „Zweiter Platz“? (Nur im Stoß-Modus: im Phantom-Angriff bleibt die Besatzung verborgen.)
+func zweiter_platz(z: Vector2i) -> bool:
+	var wahl: Array = karte.mg_wahl.get(z, [])
+	return not wahl.is_empty() and str(wahl[0]) == "doppel" and stoss_an() and karte.ausbau.get(z, Karte.FREI) == Karte.STELLUNG
+
+
+## Fabriken mit einem gelben Pfeil auf diese Stellung.
+func pfeile(z: Vector2i) -> Array:
+	return spiel.fabriken.keys().filter(func(f: Vector2i) -> bool: return (spiel.fabriken[f].get("stellungen", []) as Array).has(z))
+
+
+## Darf `sucher` hier noch einen Platz nehmen? Pfeile gelten je Platz: für jede andere Fabrik mit Pfeil, deren Truppe
+## noch fehlt, bleibt einer frei. (Wer schon auf den Plätzen sitzt, prüft karte.finde_posten.)
+func platz_frei(z: Vector2i, sucher: Einheit) -> bool:
+	var plaetze := 2 if zweiter_platz(z) else 1
+	var da: Array = []
+	for e: Variant in [karte.posten.get(z), karte.zweiter_posten(z)]:
+		if e != null and is_instance_valid(e) and e != sucher:
+			da.append((e as Einheit).fabrik_zelle)
+	for f: Vector2i in pfeile(z):
+		if f != sucher.fabrik_zelle and not da.has(f):
+			plaetze -= 1
+	return da.size() < plaetze
+
+
+## Neuer Pfeil der Fabrik `fabrik`: ist kein Platz mehr für ihre Truppe, geht eine Truppe ohne Pfeil.
+func raeume_platz(z: Vector2i, fabrik: Vector2i) -> void:
+	var da: Array[Einheit] = []
+	for e: Variant in [karte.zweiter_posten(z), karte.posten.get(z)]:
+		if e != null and is_instance_valid(e):
+			da.append(e)
+	if da.any(func(e: Einheit) -> bool: return e.fabrik_zelle == fabrik) or da.size() < (2 if zweiter_platz(z) else 1):
+		return
+	var mit := pfeile(z)
+	for e: Einheit in da:
+		if not mit.has(e.fabrik_zelle):
+			(karte.posten if karte.posten.get(z) == e else karte.posten2).erase(z)
+			karte.ruecke_auf(z)
+			e.verdraengt()
+			return
 
 
 ## Truppenart einer Einheit ("technogunner", "scharfschuetze", "plasmawerfer"; sonst "").
@@ -70,10 +121,7 @@ func besatzung_mod(e: Einheit) -> Dictionary:
 	var t := truppe(e)
 	var m := {"truppe": t, "wahl2": "", "schaden": 1.0, "pause": 1.0, "reichweite": 0.0, "stoss_plus": 0.0,
 		"farbe": Color(str(e.daten.get("schussfarbe", Werte.MG_NEST["farbe"])))}
-	if t != "" and e.ausbaustufe >= 2 and Werte.v2(t):
-		m["schaden"] = float(Werte.STUFE_2_GRUND["schaden"])   # Grundpaket Stufe 2
-	if bool(e.daten.get("elite", false)):
-		m["schaden"] = float(m["schaden"]) * float(Werte.ELITE["schaden"])   # Elite-Werte (die Elite-Fähigkeit gilt im Nest nicht)
+	m["schaden"] = _grund_schaden(e)
 	match t:
 		"technogunner":
 			m["stoss_plus"] = float(Werte.MG_BESATZUNG["techno_stoss"])
@@ -81,23 +129,76 @@ func besatzung_mod(e: Einheit) -> Dictionary:
 			m["reichweite"] = float(Werte.MG_BESATZUNG["scharf_reichweite"])
 	if Werte.stufen_aktiv() and e.wahl2 != "" and not StufenV2.ist_verbund(e.wahl2):
 		m["wahl2"] = e.wahl2   # Verbund-Karten wirken wie bisher als Stellung (einheit.gd, stufen_v2.gd)
-		match e.wahl2:
-			"lafette":
-				m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
-			"spaeher":
-				m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
-			"kaliber":
-				m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
-			"ueberladung":
-				m["schaden"] = float(m["schaden"]) * Werte.UEBERLADUNG_SCHADEN
-				m["pause"] = Werte.UEBERLADUNG_PAUSE
+		_karte_dazu(m, e.wahl2)
+	return m
+
+
+## Grundpaket der Truppenstufe 2 und Elite-Werte (die Elite-Fähigkeit gilt im Nest nicht).
+func _grund_schaden(e: Einheit) -> float:
+	var t := truppe(e)
+	return (float(Werte.STUFE_2_GRUND["schaden"]) if t != "" and e.ausbaustufe >= 2 and Werte.v2(t) else 1.0) \
+		* (float(Werte.ELITE["schaden"]) if bool(e.daten.get("elite", false)) else 1.0)
+
+
+func _karte_dazu(m: Dictionary, karte_name: String) -> void:
+	match karte_name:
+		"lafette":
+			m["reichweite"] = float(m["reichweite"]) + Werte.LAFETTE_REICHWEITE
+		"spaeher":
+			m["reichweite"] = float(m["reichweite"]) + Werte.SPAEHER_REICHWEITE
+		"kaliber":
+			m["schaden"] = float(m["schaden"]) * Werte.KALIBER_SCHADEN
+		"ueberladung":
+			m["schaden"] = float(m["schaden"]) * Werte.UEBERLADUNG_SCHADEN
+			m["pause"] = float(m["pause"]) * Werte.UEBERLADUNG_PAUSE
+
+
+## Was alle im Nest `z` zusammen geben – Schlüssel wie besatzung_mod, dazu "es" (die Truppen), "karten" (jede einmal) und
+## "plasma" (× Nest-Schuss für die Entladung). Zwei gleiche Arten: die Eigenart zählt doppelt; Grundpaket und Elite nur das bessere.
+func nest_mod(z: Vector2i, sonst: Einheit = null) -> Dictionary:
+	var es := besatzungen(z)
+	if es.is_empty() and sonst != null:
+		es.append(sonst)
+	var m := besatzung_mod(es[0])
+	m["es"] = es
+	m["karten"] = [m["wahl2"]] if str(m["wahl2"]) != "" else []
+	m["plasma"] = float(Werte.MG_BESATZUNG["plasma_mal"]) if str(m["truppe"]) == "plasmawerfer" else 0.0
+	if es.size() < 2:
+		return m
+	var b := besatzung_mod(es[1])
+	var eigen := float((werte(z)["s"] as Dictionary).get("eigenart", 1.0))   # Gespann
+	var karten: Array = m["karten"]
+	if str(b["wahl2"]) != "" and not karten.has(b["wahl2"]):
+		karten.append(b["wahl2"])
+	var grund := 1.0
+	var weite := 0.0
+	var stoss_plus := 0.0
+	var plasma := 0.0
+	for e in es:
+		grund = maxf(grund, _grund_schaden(e))
+		match truppe(e):
+			"technogunner":
+				stoss_plus += float(Werte.MG_BESATZUNG["techno_stoss"])
+			"scharfschuetze":
+				weite += float(Werte.MG_BESATZUNG["scharf_reichweite"])
+			"plasmawerfer":
+				plasma += float(Werte.MG_BESATZUNG["plasma_mal"])
+	m["schaden"] = grund
+	m["pause"] = 1.0
+	m["reichweite"] = weite * eigen
+	m["stoss_plus"] = stoss_plus * eigen
+	m["plasma"] = plasma * eigen
+	for k: String in karten:
+		_karte_dazu(m, k)
+	m["farbe"] = (m["farbe"] as Color).lerp(b["farbe"], 0.5)
 	return m
 
 
 ## Scharfschütze im Nest: im Stoß zuerst das Ziel mit dem höchsten Maximalleben in Reichweite und Sicht.
 ## Ein Schildträger (Provokation) geht weiter vor. `standard` = das Ziel nach den üblichen Regeln.
 func nest_ziel(e: Einheit, z: Vector2i, weite: float, standard: Node2D) -> Node2D:
-	if not stoss_an() or not (standard is Gegner) or (standard as Gegner).rolle == "schild" or truppe(e) != "scharfschuetze":
+	if not stoss_an() or not (standard is Gegner) or (standard as Gegner).rolle == "schild" \
+			or (truppe(e) != "scharfschuetze" and not besatzungen(z).any(func(x: Einheit) -> bool: return truppe(x) == "scharfschuetze")):
 		return standard
 	if int(_st(z)["phase"]) == KUEHL:
 		return standard
@@ -133,7 +234,7 @@ func _st(z: Vector2i) -> Dictionary:
 
 ## Stoßdauer eines Nests mit Besatzung `e` (Grund × Langer Gurt + Technogunner).
 func stoss_dauer(z: Vector2i, e: Einheit) -> float:
-	return float(werte(z)["stoss_sek"]) + (float(besatzung_mod(e)["stoss_plus"]) if e != null else 0.0)
+	return float(werte(z)["stoss_sek"]) + (float(nest_mod(z, e)["stoss_plus"]) if e != null else 0.0)
 
 
 ## Wie schnell das Nest `z` abkühlt (Faktor ≥ 1): Kühlkreislauf in sich selbst oder bis 1,5 Felder daneben.
@@ -148,6 +249,8 @@ func kuehl_tempo(z: Vector2i) -> float:
 			continue
 		var bonus := float(s["nachbar"]) * (float(s["funk"]) if spiel.funk_faktor(n) < 1.0 else 1.0)
 		f = maxf(f, 1.0 + bonus)
+	if besatzungen(z).size() > 1:   # Zweiter Platz: sie wechseln sich am Gerät ab
+		f = maxf(f, minf(f / float(Werte.MG_DOPPEL["kuehl"]), float(werte(z)["kuehl_sek"]) / float(Werte.MG_DOPPEL["kuehl_min"])))
 	return f
 
 
@@ -253,12 +356,15 @@ func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	var st := _st(z)
 	if int(st["phase"]) == KUEHL:
 		return 0.0
+	var m := nest_mod(z, e)
+	var es: Array[Einheit] = m["es"]
+	if es[0] != e:
+		return 0.0   # auf dem zweiten Platz: eine Mündung, ein Schuss – den löst der Erste aus
 	var w := werte(z)
 	var sonder := str(w["sonder"])
 	var g_ziel: Gegner = ziel as Gegner
 	if spiel.im_rauch(e.position) and sonder != "ausguck" and not spiel.peilung(z) and not (g_ziel != null and g_ziel.markiert > 0.0):
 		return 0.0   # im Rauch sieht das Nest nichts – zählt als „kein Ziel“
-	var m := besatzung_mod(e)
 	if int(st["phase"]) == BEREIT:
 		_stoss_beginn(z, st, e)
 	st["kontakt"] = float(st["zeit"])
@@ -268,7 +374,9 @@ func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 		pause *= float(Werte.KOMMANDANT["sturm_feuer"])
 	var farbe: Color = m["farbe"]
 	var von := e.position + Vector2(14 * (-1 if ziel.position.x < e.position.x else 1), -10)
-	spiel.schadensquelle = "fabrik:%d,%d" % [e.fabrik_zelle.x, e.fabrik_zelle.y]
+	st["schuss"] = int(st.get("schuss", 0)) + 1
+	var wer := es[int(st["schuss"]) % es.size()]   # zu zweit zählt der Schaden abwechselnd für beide Fabriken
+	spiel.schadensquelle = "fabrik:%d,%d" % [wer.fabrik_zelle.x, wer.fabrik_zelle.y]
 	spiel.schuetze = e
 	spiel.schuss_herkunft = e.position
 	var schaden := float(w["schaden"]) * float(m["schaden"]) * Werte.mod_faktor("truppen_schaden")
@@ -277,15 +385,15 @@ func _feuer_stoss(e: Einheit, ziel: Node2D, z: Vector2i) -> float:
 	st["farbe"] = farbe
 	st["quelle"] = spiel.schadensquelle
 	st["ort"] = ziel.position
-	st["plasma"] = schaden * float(Werte.MG_BESATZUNG["plasma_mal"]) if str(m["truppe"]) == "plasmawerfer" else 0.0
+	st["plasma"] = schaden * float(m["plasma"])
 	if spiel.brakk_geschosse != null and spiel.brakk_geschosse.ist_brakk(ziel):
 		spiel.brakk_geschosse.schiesse_vorblitz(e, "laser", von, 0.45, schaden, "technogunner", spiel.schadensquelle)
 		return pause
-	var karte_an := str(m["wahl2"]) != ""
+	var karte_an := not (m["karten"] as Array).is_empty()
 	var an := {"stun": false, "doppelt": false}
 	if karte_an:
-		an = spiel.stufenwerk.turm_angriff(z, {"wahl2": m["wahl2"]})   # zählt die Nest-Schüsse (Rhythmus, Späher)
-		spiel.stufenwerk.beginne_nest(z, e, bool(an["stun"]))
+		an = spiel.stufenwerk.turm_angriff(z, m)   # zählt die Nest-Schüsse (Rhythmus, Späher)
+		spiel.stufenwerk.beginne_nest(z, es, bool(an["stun"]))
 	_treffe(e, ziel, z, w, schaden, farbe, von, false)
 	if bool(an["doppelt"]):
 		# Rhythmus: der zweite Schuss folgt sofort (aufs nächste Ziel, wenn das erste gefallen ist)
@@ -306,13 +414,14 @@ func nest_text(z: Vector2i) -> Array:
 		var q: Dictionary = Werte.mg_ausbau(i, true) if i < 2 else Werte.mg_sonder_wahl(wahl, true)
 		namen.append(tr(str(q.get(str(wahl[i]), {}).get("name", wahl[i]))))
 	var zeilen: Array = [tr("Nest-Ausbau: %s") % (" · ".join(PackedStringArray(namen)) if not namen.is_empty() else tr("Grund"))]
-	var e := besatzung(z)
-	var m := besatzung_mod(e) if e != null else {}
-	if e == null:
+	var es := besatzungen(z)
+	var m := nest_mod(z) if not es.is_empty() else {}
+	var doppel := zweiter_platz(z)
+	if es.is_empty():
 		zeilen.append(tr("Truppe: – (unbesetzt)"))
 		zeilen.append(tr("Karte: –"))
-	else:
-		var t := str(m["truppe"])
+	for e in es:
+		var t := truppe(e)
 		zeilen.append(tr("%s bringt: %s") % [tr(str(Werte.EINHEITEN.get(t, {}).get("name", t))), tr(str(Werte.MG_BESATZUNG_TEXT.get(t, "–")))])
 		var kname := str(Werte.STUFE_2_WAHL.get(t, {}).get(e.wahl2, {}).get("name", ""))
 		if kname == "" or not Werte.stufen_aktiv():
@@ -320,11 +429,13 @@ func nest_text(z: Vector2i) -> Array:
 		else:
 			var b: Array = Werte.MG_BESATZUNG_KARTE.get(e.wahl2, ["–", ""])
 			zeilen.append(tr("%s bringt (%s): %s") % [tr(kname), tr(str(b[0])), tr(str(b[1]))])
+	if doppel and es.size() == 1:
+		zeilen.append(tr("Zweiter Platz: – (frei)"))
 	var w := werte(z)
-	var schaden := float(w["schaden"]) * (float(m["schaden"]) if e != null else 1.0)
-	var pause := float(w["abklingzeit"]) * (float(m["pause"]) if e != null else 1.0)
+	var schaden := float(w["schaden"]) * float(m.get("schaden", 1.0))
+	var pause := float(w["abklingzeit"]) * float(m.get("pause", 1.0))
 	zeilen.append(tr("Werte: Stoß %s s · Abkühlen %s s · %s Schaden alle %s s · Reichweite %s") % [
-		_zahl(stoss_dauer(z, e)), _zahl(float(w["kuehl_sek"])), _zahl(schaden), _zahl(pause, 0.01), _zahl(reichweite(z))])
+		_zahl(stoss_dauer(z, besatzung(z))), _zahl(float(w["kuehl_sek"]) / (kuehl_tempo(z) if es.size() > 1 else 1.0)), _zahl(schaden), _zahl(pause, 0.01), _zahl(reichweite(z))])
 	return zeilen
 
 
@@ -585,7 +696,7 @@ func huelsen_wirken(delta: float) -> void:
 		for g in gegner:
 			if is_instance_valid(g) and not g._tot and g.eingefroren <= 0.0 and g.position.distance_to(h[0]) <= Werte.ZELLE * 0.22 \
 					and not bool(g.daten.get("flug", false)) and not BrakkFortschritt.gross(g):
-				g.eingefroren = float(s["stolpern"])
+				g.eingefroren = maxf(0.0, spiel.turm_pfade.stillstand(g, float(s["stolpern"])))
 				weg.append(h)
 				effekte.fx("treffer_c", h[0], 0.35, false)
 				break
@@ -601,7 +712,7 @@ func huelsen_punkte() -> Array:
 	return aus
 
 
-## MG-Nest ausbauen: Stufe 1 und 2 je eine von zwei Richtungen, Stufe 3 eine Sonderform.
+## MG-Nest ausbauen: Stufe 1 eine von drei (Stoß-Modus), Stufe 2 eine von zwei Richtungen, Stufe 3 eine Sonderform.
 func werte_auf(z: Vector2i, wahl: String) -> bool:
 	if not spiel.ausbau_moeglich() or not Werte.mg_stellung() or karte.ausbau.get(z, Karte.FREI) != Karte.STELLUNG:
 		return false

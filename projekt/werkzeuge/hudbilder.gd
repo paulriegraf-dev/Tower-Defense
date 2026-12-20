@@ -111,6 +111,7 @@ func _aufbau() -> void:
 
 func _formturm(art: String) -> void:
 	s.werkzeug = Karte.TURM
+	s._hud.formen_offen = art == ""
 	s._hud.formvorlage = art
 	s.turm_wunsch = art if not art.begins_with("schild") else ""
 

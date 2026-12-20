@@ -33,6 +33,8 @@ func _initialize() -> void:
 	r["flucht_sek"] = 0
 	r["jagd_start"] = 0
 	r["vorstoss"] = false
+	r["boss_rueckzug_min"] = 0   # Jäger an Brakk halten die Ansage nicht auf (das prüft b24_bosstermintest)
+	r["boss_rueckzug_max"] = 0
 	echte_zeiten = OS.get_cmdline_user_args().has("zeiten")
 	sonde_modus = OS.get_cmdline_user_args().has("sonde")
 	r["herausforderer"] = echte_zeiten   # sonst löst der Test ihn selbst aus
@@ -122,14 +124,17 @@ func _schritte() -> bool:
 			_punkt2_start()
 			_weiter()
 		2:
-			if _seit() > 1.5:
+			if _seit() > 0.5:
 				_punkt2_ansage()
 				_c1_vorher()
 				_weiter()
 		3:
 			var kp := o.herausforderer.kampfplatz
 			if not merk.has("c1"):
-				if o.zeit > float(merk["auftritt_um"]) + 0.8:
+				if o.zeit > float(merk["auftritt_um"]) + 25.0:
+					pruefe(false, "kein Auftritt 25 s nach dem Termin")
+					return _fertig()
+				if o.herausforderer.zustand == "duell":
 					_punkt2_auftritt()
 					_c1_gemerkt()
 					merk["c1"] = 0
@@ -148,8 +153,7 @@ func _schritte() -> bool:
 					merk["t"] = o.zeit
 			elif int(merk["c1"]) == 2:
 				if _seit() > 0.1:
-					pruefe(not o.herausforderer.sperrt() and o._naechste_welle >= o.zeit + Werte.HERAUSFORDERER_SCHONFRIST - 0.5,
-						"F1: Lichtwand fällt – Fahrplan läuft, nächste Welle frühestens in %.1f s (Schonfrist %.0f s)" % [o._naechste_welle - o.zeit, Werte.HERAUSFORDERER_SCHONFRIST])
+					pruefe(not o.herausforderer.kampfplatz.zu() and o.herausforderer.sperrt(), "F1: Lichtwand weg, er steht noch – der Fahrplan ruht weiter")
 					# weiter wie vor F1: das Duell läuft ohne Platz, seine Uhr neu (Punkt 2 prüft die 90 s), keine Welle
 					o.herausforderer.seit = 0.0
 					o._naechste_welle = o.zeit + 9999.0
@@ -236,10 +240,10 @@ func _schritte() -> bool:
 				_punkt7_zweiter()
 				_weiter()
 		16:
-			if o.herausforderer.zustand == "duell" and _seit() > 1.0:
+			if o.herausforderer.zustand == "duell" and o.herausforderer.einzug.is_empty():
 				_punkt7_brakk_faellt()
 				_weiter()
-			elif _seit() > 20.0:
+			elif _seit() > 40.0:
 				pruefe(false, "zweiter Herausforderer kam nicht")
 				return _fertig()
 		17:
@@ -319,16 +323,16 @@ func _punkt2_start() -> void:
 	o.tafeln.protokoll.clear()
 	o._jagdwelle()   # ein Jagdtrupp ist unterwegs
 	merk["jaeger"] = (o.trupps.back()["mitglieder"] as Array).duplicate()
-	o.herausforderer.zeiten = [o.zeit + 11.0, o.zeit + 400.0]
+	o.herausforderer.zeiten = [o.zeit + 13.0, o.zeit + 400.0]
 	o.herausforderer.naechste = 0
-	merk["auftritt_um"] = o.zeit + 11.0
+	merk["auftritt_um"] = o.zeit + 12.0   # die Phase „bereit“ läuft sofort, hier ohne Rückzugszeit
 
 
 func _punkt2_ansage() -> void:
 	var h := o.herausforderer
-	pruefe(h.zustand == "angesagt" and o.phase_text() == "Herausforderung", "10 s vorher angesagt, Phasenzeile „%s“" % o.phase_text())
+	pruefe(h.zustand == "angesagt" and o.phase_text().begins_with("Der Technoclan zieht sich zurück"), "12 s vorher angesagt, Phasenzeile „%s“" % o.phase_text())
 	pruefe(str(spiel.get("_meldung")).contains("Da kommt einer allein"), "Sonde 7: „Da kommt einer allein. Er will dich.“ (Meldung: %s)" % str(spiel.get("_meldung")))
-	pruefe(absf(float((h.protokoll[0] as Dictionary)["bei"]) - (float(merk["auftritt_um"]) - 10.0)) < 0.2, "Ansage 10 s vorher")
+	pruefe(absf(float(_eintrag("ansage", 0)["bei"]) - (float(merk["auftritt_um"]) - 12.0)) < 0.2, "Ansage 12 s vorher")
 
 
 func _punkt2_auftritt() -> void:
@@ -339,10 +343,9 @@ func _punkt2_auftritt() -> void:
 			a = x
 	pruefe(h.zustand == "duell" and h.einheit != null and h.einheit.halt and h.einheit.has_meta("herausforderer"), "er ist da: %s" % str(a.get("name", "–")))
 	h.typ = NemesisBoss.new(h)   # C2: hier das Gerüst (Salve, Kugel, Sturm); die Bosstypen prüft bosstest.gd
-	pruefe(bool(a.get("einzug", false)) and float(a.get("abstand", 0.0)) >= 6.0 and float(a.get("abstand", 99.0)) <= 30.0, "C1: beamt %.1f Felder entfernt vor dem Kampfplatz herein und kommt von außen" % float(a.get("abstand", 0.0)))
-	pruefe(_tafeln("herausforderer").size() == 1 and Nemesis.hat_titel(h.person, Nemesis.TITEL_HERAUSFORDERER), "Banner mit Titel")
+	pruefe(bool(a.get("szene", false)) and h.auftritt.laeuft() and h.kampfplatz.zu(), "Kuppel zu, dann beginnt die Auftritts-Szene")
 	var jaeger: Array = (merk["jaeger"] as Array).filter(func(x: Variant) -> bool: return Nemesis.lebt(x) and x != h.einheit and (x as Einheit).zustand == Einheit.Zustand.BODEN)
-	pruefe(not jaeger.is_empty() and jaeger.all(func(x: Variant) -> bool: return o.marschziel(x as Einheit) == o._erreichbar_nahe((x as Einheit).fabrik_zelle, o.karte.zelle_bei((x as Einheit).position))), "%d Jäger ziehen sich zu ihren Fabriken zurück" % jaeger.size())
+	pruefe(jaeger.all(func(x: Variant) -> bool: return h.plan._heim.has((x as Einheit).get_instance_id()) and o.marschziel(x as Einheit) == o._erreichbar_nahe((x as Einheit).fabrik_zelle, o.karte.zelle_bei((x as Einheit).position))), "Jäger zurück im Schild, %d noch auf dem Weg" % jaeger.size())
 	pruefe(o.haelt_feuer(o.brakk_ziel), "Bodentruppen halten das Feuer")
 	merk["plan"] = o.plan_zeit()
 	merk["takt"] = o.welle_takt_jetzt()
@@ -353,14 +356,14 @@ func _punkt2_auftritt() -> void:
 func _punkt2_pause() -> void:
 	pruefe(o.wellen == int(merk["wellen"]), "keine neue Welle, solange er steht")
 	pruefe(absf(o.plan_zeit() - float(merk["plan"])) < 0.1 and o.plan_pause > 4.0, "Fahrplan steht (%.1f s), Überlebens-Uhr läuft weiter (%.1f s)" % [o.plan_zeit(), o.zeit])
-	o.herausforderer.seit = Werte.HERAUSFORDERER_PAUSE_MAX - 0.5   # kurz vor 90 s
+	o.herausforderer.seit = 89.5
 	merk["plan"] = o.plan_zeit()
 
 
 func _punkt2_ende() -> void:
 	var h := o.herausforderer
-	pruefe(h.zustand == "duell" and not h.sperrt() and not o.haelt_feuer(o.brakk_ziel), "nach 90 s kommen die Jagdtrupps zurück, er bleibt")
-	pruefe(o.plan_zeit() - float(merk["plan"]) > 1.0, "der Fahrplan läuft weiter")
+	pruefe(h.zustand == "duell" and h.sperrt() and o.haelt_feuer(o.brakk_ziel), "auch nach 90 s ohne Lichtwand kommt niemand")
+	pruefe(absf(o.plan_zeit() - float(merk["plan"])) < 0.1, "der Fahrplan ruht weiter")
 
 
 # ------------------------------------------------------------------ C1: Kampfplatz
@@ -376,7 +379,7 @@ func _c1_vorher() -> void:
 ## Während des Duells: der Bereich wurde 1 s nach der Ansage gemerkt und geräumt.
 func _c1_gemerkt() -> void:
 	var kp := o.herausforderer.kampfplatz
-	pruefe(kp.aktiv() and absf(float((kp.protokoll[0] as Dictionary)["bei"]) - (float(merk["auftritt_um"]) - 9.0)) < 0.2, "C1: 1 s nach der Ansage gemerkt und geräumt: %d Felder (Mitte %s, Brakk %s)" % [kp.gespeichert.size(), str(kp.mitte), str((kp.protokoll[0] as Dictionary).get("brakk", "–"))])
+	pruefe(kp.aktiv() and absf(float((kp.protokoll[0] as Dictionary)["bei"]) - (float(merk["auftritt_um"]) - 11.0)) < 0.2, "C1: 1 s nach der Ansage gemerkt und geräumt: %d Felder (Mitte %s, Brakk %s)" % [kp.gespeichert.size(), str(kp.mitte), str((kp.protokoll[0] as Dictionary).get("brakk", "–"))])
 	var falsch := 0
 	var fabriken := 0
 	for e: Dictionary in kp.gespeichert:
@@ -406,13 +409,13 @@ func _c1_platz() -> void:
 				luecken += 1
 	pruefe(luecken == 4 * Werte.KAMPFPLATZ_LUECKE and BrakkKampfplatz.luecke("oben").size() == 2, "C1: vier Lücken zu je 2 Feldern bleiben ohne Wall")
 	var drin := h.protokoll.filter(func(x: Dictionary) -> bool: return str(x["was"]) == "drin")
-	var wie := h.protokoll.filter(func(x: Dictionary) -> bool: return str(x["was"]).begins_with("einzug_"))
-	pruefe(not drin.is_empty() and bool(drin[0]["innen"]) and kp.innen_px(h.einheit.position), "C1: der Herausforderer ist drin (%s)" % (str(wie[0]["was"]) if not wie.is_empty() else "–"))
+	pruefe(not drin.is_empty() and bool(drin[0]["innen"]) and kp.innen_px(h.einheit.position), "C1: der Herausforderer ist drin (%s)" % h.auftritt.art)
 	var gesprengt := kp.protokoll.filter(func(x: Dictionary) -> bool: return str(x["was"]) == "gesprengt")
 	if not gesprengt.is_empty():
 		pruefe(karte.inhalt(gesprengt[0]["z"] as Vector2i) == Karte.WALL and kp.gesetzt.has(gesprengt[0]["z"] as Vector2i), "C1: gesprengter Randwall ist ersetzt")
 	else:
-		pruefe(not wie.is_empty() and str(wie[0]["was"]) == "einzug_sprung", "C1: er ist über den Randwall gesprungen")
+		pruefe(h.auftritt.art != "plasmawerfer", "C1: ohne Sprengung kam er über den Randwall (%s)" % h.auftritt.art)
+	pruefe(_tafeln("herausforderer").size() == 1 and Nemesis.hat_titel(h.person, Nemesis.TITEL_HERAUSFORDERER), "Banner mit Titel")
 	pruefe(kp.zu() and kp.innen_px(kp._fuss()), "C1: Lichtwand zu, Brakk steht drin")
 	# Schüsse von draußen: Technogunner, Scharfschütze, Turm
 	h._bis_angriff = 999.0
@@ -460,7 +463,7 @@ func _c1_platz() -> void:
 	_f1_einfrieren_start()
 
 
-## F1 (26.11., Paul): 120 s Duell hinter der Lichtwand – der Fahrplan steht, auch nach HERAUSFORDERER_PAUSE_MAX.
+## 120 s Duell hinter der Lichtwand – der Fahrplan steht, der Einnahme-Ring sinkt auf 0.
 func _f1_einfrieren_start() -> void:
 	var h := o.herausforderer
 	o.vorstoss_anteil = 0.4
@@ -478,9 +481,9 @@ func _f1_einfrieren_laeuft() -> bool:
 	var f: Dictionary = merk["f1"]
 	if o.zeit - float(f["t"]) < 120.0:
 		return false
-	pruefe(h.zustand == "duell" and h.seit > Werte.HERAUSFORDERER_PAUSE_MAX and h.sperrt() and h.kampfplatz.zu() and o.haelt_feuer(o.brakk_ziel),
-		"F1: nach %.0f s Duell hinter der Lichtwand ruht der Fahrplan noch (ohne Lichtwand nur %.0f s)" % [h.seit, Werte.HERAUSFORDERER_PAUSE_MAX])
-	pruefe(o.wellen == int(f["wellen"]) and is_equal_approx(o.vorstoss_anteil, float(f["anteil"])) and absf(o.plan_zeit() - float(f["plan"])) < 0.1 and o._pilot_ab - float(f["pilot"]) > 119.0,
+	pruefe(h.zustand == "duell" and h.seit > 90.0 and h.sperrt() and h.kampfplatz.zu() and o.haelt_feuer(o.brakk_ziel),
+		"F1: nach %.0f s Duell hinter der Lichtwand ruht der Fahrplan noch" % h.seit)
+	pruefe(o.wellen == int(f["wellen"]) and is_zero_approx(o.vorstoss_anteil) and absf(o.plan_zeit() - float(f["plan"])) < 0.1 and o._pilot_ab - float(f["pilot"]) > 119.0,
 		"F1: 120 s Duell – Wellen %d → %d, Einnahme %.2f → %.2f, Fahrplan %.1f → %.1f s, Pilot wartet mit" % [int(f["wellen"]), o.wellen, float(f["anteil"]), o.vorstoss_anteil, float(f["plan"]), o.plan_zeit()])
 	merk["brakk_im_platz"] = h.kampfplatz._fuss()
 	h.kampfplatz.aufloesen()   # wie am Ende des Duells (ohne liegenden Herausforderer: gleich zurück); die übrigen Prüfungen laufen ohne Platz
@@ -555,7 +558,7 @@ func _punkt3() -> void:
 	var h := o.herausforderer
 	var k: Kommandant = spiel.kommandant
 	var e := h.einheit
-	pruefe(absf(e.max_leben - Werte.HERAUSFORDERER_LEBEN_MAL * k.max_leben) < 0.5, "Leben 6 × Brakks Maximum (%.0f bei %.0f)" % [e.max_leben, k.max_leben])
+	pruefe(absf(e.max_leben - Werte.HERAUSFORDERER_LEBEN_MAL * Werte.BOSS_LEBEN_ERSTER * k.max_leben) < 0.5, "Leben 6 × 1,33 × Brakks Maximum (%.0f bei %.0f)" % [e.max_leben, k.max_leben])
 	pruefe(absf(h.tempo() - 3.15) < 0.001, "Tempo %.2f Felder je Sekunde (Brakk 3,0 × 1,05)" % h.tempo())
 	merk["heilen"] = false
 	k.leben = k.max_leben
@@ -921,21 +924,21 @@ func _schritte_echt() -> bool:
 	match schritt:
 		0:
 			if o.zeit > 2.0:
-				pruefe(h.zeiten == Werte.HERAUSFORDERER_ZEITEN and h.zeiten == [540.0, 840.0], "er tritt bei 9:00 und 14:00 an")
+				pruefe(h.zeiten == Werte.HERAUSFORDERER_ZEITEN and h.zeiten == [540.0, 840.0], "Termine 9:00 und 14:00")
 				h.sonde_aus = true   # 26.11.: zu 14:00 sonst zufällig Sonde 7 (gleiche Art wie ein Technogunner zuvor)
-				o.zeit = 527.0
+				o.zeit = 480.0 - 3.0
 				o._naechste_welle = 600.0
 				_weiter()
 		1:
 			if h.zustand == "duell":
-				pruefe(absf(float(_eintrag("ansage", 0)["bei"]) - 530.0) < 0.2 and absf(float(_eintrag("auftritt", 0)["bei"]) - 540.0) < 0.2, "Ansage %.1f s, Auftritt %.1f s" % [float(_eintrag("ansage", 0)["bei"]), float(_eintrag("auftritt", 0)["bei"])])
+				pruefe(absf(float(_eintrag("ansage", 0)["bei"]) - 480.0) < 0.2 and float(_eintrag("auftritt", 0)["bei"]) > 486.0 and float(_eintrag("auftritt", 0)["bei"]) <= 480.0 + h.ansage_sek, "Ansage %.1f s, Auftritt %.1f s" % [float(_eintrag("ansage", 0)["bei"]), float(_eintrag("auftritt", 0)["bei"])])
 				merk["p"] = h.person
 				merk["rang"] = int(h.person["rang"])
 				merk["wellen"] = o.wellen
 				o._naechste_welle = o.zeit + 2.0
 				_weiter()
 			elif _seit() > 30.0:
-				pruefe(false, "bei 540 s kam niemand")
+				pruefe(false, "nach 8:00 kam niemand")
 				return _fertig()
 		2:
 			if _seit() > 12.0:
@@ -948,20 +951,20 @@ func _schritte_echt() -> bool:
 			if not merk.has("frei_um") and h.zustand == "ruhe" and not h.sperrt():
 				merk["frei_um"] = o.zeit
 				o._naechste_welle = minf(o._naechste_welle, o.zeit + 1.0)
-			if merk.has("frei_um") and o.zeit - float(merk["frei_um"]) > Werte.HERAUSFORDERER_SCHONFRIST + 2.0:
+			if merk.has("frei_um") and o.zeit - float(merk["frei_um"]) > o.wf("boss_ruhe_sek") + 2.0:
 				pruefe(h.zustand == "ruhe" and o.beute_boden.size() >= 1 and o.wellen > int(merk["wellen"]), "vertrieben: Ring liegt, nach Lichtwand und Schonfrist laufen die Wellen wieder")
-				o.zeit = 827.0
+				o.zeit = 780.0 - 3.0
 				_weiter()
-			elif _seit() > 40.0:
+			elif _seit() > 60.0:
 				pruefe(false, "vertrieben: Lichtwand nach 40 s noch zu")
 				return _fertig()
 		4:
 			if h.zustand == "duell":
-				pruefe(absf(float(_eintrag("ansage", 1)["bei"]) - 830.0) < 0.2 and absf(float(_eintrag("auftritt", 1)["bei"]) - 840.0) < 0.2, "zweites Mal: Ansage %.1f s, Auftritt %.1f s" % [float(_eintrag("ansage", 1)["bei"]), float(_eintrag("auftritt", 1)["bei"])])
+				pruefe(absf(float(_eintrag("ansage", 1)["bei"]) - 780.0) < 0.2 and float(_eintrag("auftritt", 1)["bei"]) > 786.0 and float(_eintrag("auftritt", 1)["bei"]) <= 780.0 + h.ansage_sek, "zweites Mal: Ansage %.1f s, Auftritt %.1f s" % [float(_eintrag("ansage", 1)["bei"]), float(_eintrag("auftritt", 1)["bei"])])
 				pruefe(h.person != merk["p"] and str(h.person["art"]) != str((merk["p"] as Dictionary)["art"]), "C1: zweites Mal ein anderer, andere Art (%s nach %s)" % [str(h.person["art"]), str((merk["p"] as Dictionary)["art"])])
 				_weiter()
 			elif _seit() > 30.0:
-				pruefe(false, "bei 840 s kam niemand")
+				pruefe(false, "nach 13:00 kam niemand")
 				return _fertig()
 		_:
 			return _fertig()

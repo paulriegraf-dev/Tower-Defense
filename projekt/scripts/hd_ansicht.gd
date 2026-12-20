@@ -817,7 +817,9 @@ func _punkt(id: int, b: Sprite3D, farbe: Color, groesse: Vector2) -> void:
 ## Lebensbalken als kleines 3D-Bild über dem Kopf (nur wenn die Figur Schaden hat).
 func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> void:
 	var zeigen := (traeger is Gegner or traeger is Einheit) and float(traeger.get("leben")) < float(traeger.get("max_leben"))
-	if zeigen and ego != null:
+	if traeger.has_meta("balken_breite"):
+		zeigen = true   # Zwischenziel in Befehl 24 (Pilot): Balken immer, auch bei vollem Leben
+	elif zeigen and ego != null:
 		zeigen = BrakkSicht.balken_zeigen(ego, traeger)   # H7a (1.12., Paul): Ego-Sicht – nur der Anvisierte und Benannte/Bosse
 	var paar: Array = _balken.get(id, [])
 	if not zeigen:
@@ -855,7 +857,7 @@ func _lebensbalken(id: int, traeger: Node, b: Sprite3D, groesse: Vector2) -> voi
 	fuell.visible = true
 	# Lesbarkeit (16.11.): kurze Balken – kleine Einheiten 16, große 26 Pixel breit (vorher 32: im Pulk ein Balkenteppich)
 	var gross: bool = traeger is Gegner and (traeger as Gegner).typ in ["belagerung", "schwarm", "schild", "sphaere"]
-	var breite := 26.0 if gross else 16.0
+	var breite := float(traeger.get_meta("balken_breite", 26.0 if gross else 16.0))
 	# Leistung – nur bei Änderung setzen (Sprite3D baut sonst in jedem Bild sein Netz neu)
 	var rahmen := Rect2(0, 0, breite + 2.0, 4)
 	var fuellung := Rect2(0, 0, maxf(1.0, breite * anteil), 2)

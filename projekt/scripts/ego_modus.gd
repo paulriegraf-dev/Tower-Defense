@@ -39,6 +39,7 @@ var _liegt := false             # Brakk-Mode – Brakk ist gefallen, die Kamera 
 var _feuer := false
 var _takt := 0.0
 var _links_dran := false        # welche Pistole als Nächstes schießt
+var bild_echt := 0.0            # Uhrzeit dieses Bildes in Sekunden (auch beim Treffer-Stopp)
 var _rueckstoss := [0.0, 0.0]   # je Pistole 0..1
 var _blitz := [0.0, 0.0]
 var _gang := 0.0                # Wippen beim Gehen
@@ -862,6 +863,7 @@ func _process(delta: float) -> void:
 	var uhr := Time.get_ticks_usec()
 	var echt := clampf((uhr - _uhr_vorher) / 1000000.0, 0.0, 0.1) if _uhr_vorher > 0 else delta
 	_uhr_vorher = uhr
+	bild_echt = echt
 	var frei := _frei()
 	var fang := frei or (landet() and landung.umsehen())   # gegen Ende der Landung darf man sich schon umsehen
 	if OS.has_feature("web") and touch == null:
@@ -931,7 +933,9 @@ func _process(delta: float) -> void:
 			Ton.spiele(spiel, "ui-klick-neu", 3.0, 0.0, "ui-klick")
 		if not frei:
 			_lanze = -1.0   # Menü auf: Laden abbrechen
-	if _klettern >= 0.0:
+	if spiel.order24 != null and spiel.order24.geschuetze.ego_weiter(self, echt, frei):
+		pass   # im Myriaden-Geschütz: kein Gehen, kein eigener Schuss
+	elif _klettern >= 0.0:
 		lichtwerk._kletter_weiter(echt)
 	elif lichtwerk._anker >= 0.0:
 		lichtwerk._anker_weiter(echt)
@@ -956,6 +960,9 @@ func _process(delta: float) -> void:
 	_kamera()
 	if spiel.order24 != null and spiel.order24.auftakt != null:
 		spiel.order24.auftakt.kamera(hd.kamera, echt)   # Befehl 24: die Szene vor der Flucht
+		if spiel.order24.herausforderer != null:
+			spiel.order24.herausforderer.auftritt.kamera(hd.kamera, echt)   # … und der Auftritt eines Bosses
+		spiel.order24.geschuetze.bild.weiter(self, echt)   # Myriaden-Geschütze: Kamera hinter die Waffe, Bilder
 	if landung != null:
 		landung.kamera(hd.kamera)   # Einstieg: Kamera von außen, am Ende weich in die Perspektive
 	if schulter != null:
@@ -1025,6 +1032,8 @@ func _schritt(s: Vector2) -> void:
 	if s == Vector2.ZERO:
 		return
 	var neu := _fuss2d() + s
+	if spiel.order24 != null and spiel.order24.geschuetze.im_weg(_fuss2d(), neu):
+		return
 	if spiel.order24 != null and spiel.order24.lichtwand_schnitt(_fuss2d(), neu) != Vector2.INF:
 		return   # C1 (26.11.): die Lichtwand des Kampfplatzes ist nicht durchschreitbar
 	if brakk.oben:
@@ -1417,6 +1426,8 @@ func _schiess() -> void:
 			continue
 		if nr > 1 and g.markiert > 0.0 and RingSynergie.paar(f, "praezision"):
 			durch_anteil = 1.0   # Paar „Präzision“ – Markierte nehmen den Durchschuss voll
+		if nr > 1 and spiel.order24 != null:
+			durch_anteil *= float(spiel.order24.ringdaempfer.durch_mal(nr - 1))   # Befehl 24 – spät schwächer
 		if _ist_fabrik_ziel(g):
 			_funke(von + r * (float(e[0]) - 0.08), 0.18)   # Trefferfunken knapp vor der Wand
 		spiel.brakk_quelle = "pistole" if nr == 1 else "ring"   # Schaden nach Quelle
@@ -2267,7 +2278,7 @@ func schulter_an() -> bool:
 func _hud_aus() -> bool:
 	if spiel.phase == 2:
 		return true   # Endtafel (Sieg/Niederlage) – keine Waffen und Leisten darüber
-	if spiel.order24 != null and spiel.order24.auftakt != null and spiel.order24.auftakt.laeuft():
+	if spiel.order24 != null and spiel.order24.auftakt != null and spiel.order24.szene_laeuft():
 		return true
 	if hilfe != null or (landung != null and landung.verdeckt()):
 		return true
@@ -2515,7 +2526,8 @@ func _einschlag(p: Vector2, radius: float, schaden: float, wucht: float, quelle:
 func _brakk_sprung(erstes: Gegner, spruenge: int, schaden: float) -> void:
 	var getroffen: Array = [erstes]
 	var punkt := erstes.position
-	for i in spruenge:
+	var daempfer: BefehlRinge = spiel.order24.ringdaempfer if spiel.order24 != null else null   # Befehl 24 – spät schwächer
+	for i in (daempfer.spruenge(spruenge) if daempfer != null else spruenge):
 		var bester: Gegner = null
 		var beste := Werte.ABPRALLER_WEITE * Werte.ZELLE
 		for g: Gegner in spiel.ego_gegner():
@@ -2525,7 +2537,7 @@ func _brakk_sprung(erstes: Gegner, spruenge: int, schaden: float) -> void:
 		if bester == null:
 			return
 		spiel.effekte.strahl(punkt, bester.position, Einheit.ABZEICHEN["abpraller"], 2.0)
-		spiel.flaechenschaden(bester.position, Werte.ZELLE * 0.4, schaden, Einheit.ABZEICHEN["abpraller"])
+		spiel.flaechenschaden(bester.position, Werte.ZELLE * 0.4, schaden * (daempfer.sprung_mal(i) if daempfer != null else 1.0), Einheit.ABZEICHEN["abpraller"])
 		if i == 0:
 			_blitz_gesprungen(punkt)   # Paar „Blitzschild“
 		if bester._tot:

@@ -79,6 +79,8 @@ func _process(dt: float) -> void:
 	var s := Time.get_ticks_msec() / 1000.0
 	if _bereit_ab < 0.0:
 		_phasen()
+		if BrakkBossarena.laeuft and not _ladebild() and EinstiegBereit.bereit() and not ego.landet():
+			_boss_auftritt()
 		if _ladebild() or not EinstiegBereit.bereit() or ego.landet() or ego.brakk == null or (BrakkBossarena.laeuft and not BossAblauf.bereit(spiel)):
 			return
 		if _intro(dt):
@@ -140,6 +142,20 @@ func _phasen() -> void:
 		if bool(stand[k]) and not _gemeldet.has(k):
 			_gemeldet[k] = true
 			_melde({"n": k, "art": "phase"})
+
+
+## Bossarena: Kuppel und Auftritts-Szene laufen von selbst, je Abschnitt ein Messschritt.
+var _auftritt_teil := ""
+
+func _boss_auftritt() -> void:
+	var teil := BossAblauf.auftritt_teil(spiel)
+	if teil == _auftritt_teil:
+		return
+	if _auftritt_teil != "":
+		_melde({"n": _auftritt_teil, "art": "ende", "nachweis": {"knoten": 1, "hoehe": 0.0}, "neu": []})
+	_auftritt_teil = teil
+	if teil != "":
+		_melde({"n": teil, "art": "anfang"})
 
 
 ## Befehl 24: den Auftakt durchblättern, je Abschnitt ein Messschritt; true, solange er läuft.
@@ -225,6 +241,18 @@ func _plan() -> void:
 		for k: String in PaulZauber.KOMBI:
 			_schritte.append(["Zauber " + k, _paul_zauber.bind(k)])
 	if spiel.get("order24") != null:
+		_schritte.append(["Funk", func() -> float:
+			spiel.order24.funkwerk._takt = 4.0   # so lange bricht ihn kein Kontakt ab
+			spiel.order24.funkwerk._zeige("leerlauf", BefehlFunkzeilen.ANLAESSE["leerlauf"][5][1])   # sprache: fest
+			return 3.0])
+		_schritte.append(["Geschütze landen", _geschuetz.bind("landen")])
+		_schritte.append(["Geschütz Hinweis", _geschuetz.bind("hin")])
+		_schritte.append(["Geschütz bemannen", _geschuetz.bind("rein")])
+		_schritte.append(["Geschütz Dauerfeuer", _geschuetz.bind("feuer")])
+		_schritte.append(["Geschütz Schildtreffer", _geschuetz.bind("treffer")])
+		_schritte.append(["Geschütz überhitzt", _geschuetz.bind("heiss")])
+		_schritte.append(["Geschütz Ausfall", _geschuetz.bind("aus")])
+		_schritte.append(["Geschütz unbemannt", _geschuetz.bind("selbst")])
 		_schritte.append(["Schildträger", _schild_auf])
 		_schritte.append(["Schild bricht", _schild_bricht])
 		_schritte.append(["Zündring", _zuendring])
@@ -238,6 +266,76 @@ func _plan() -> void:
 
 var _traeger: Einheit
 var _lager := Karte.KEINE
+
+## Myriaden-Geschütz (sonst erst als Überläufer): landen, bemannen, feuern, Treffer, Überhitzen, Ausfall. Je Schritt ein Bild.
+var _gesch: Dictionary = {}
+
+func _geschuetz(was: String) -> float:
+	var w: BefehlGeschuetze = (spiel.order24 as Order24).geschuetze
+	if was != "landen" and (w.liste.is_empty() or _gesch.is_empty()):
+		return 0.1
+	if was in ["landen", "hin", "selbst"] and not _gesch.is_empty():
+		_hinter_geschuetz()
+	match was:
+		"landen":
+			w.fabrik_gebaut()
+			if w.liste.is_empty():
+				return 0.1
+			_gesch = w.liste[0]
+			_hinter_geschuetz(3.5)
+			get_tree().process_frame.connect(_geschuetz_takt)   # die Regeln laufen sonst nur als Überläufer
+			return 3.0
+		"rein":
+			_hinter_geschuetz()
+			w.einsteigen(0)
+			return 1.2
+		"feuer", "treffer", "heiss":
+			if not w.bemannt():
+				w.einsteigen(0)
+			ego.gier = BefehlGeschuetze._gier(float(_gesch["basis"]))
+			ego.nick = -0.05
+			if was == "feuer":
+				_traeger = (spiel.order24 as Order24)._neue_truppe("technogunner", _gesch["zelle"], 2)
+				_traeger.halt = true
+				_traeger.max_leben = 99999.0
+				_traeger.leben = 99999.0
+				_traeger.position = _gesch["ort"] + Vector2.from_angle(float(_gesch["basis"]) + 0.12) * 4.0 * Werte.ZELLE
+			elif was == "treffer":
+				for i in 12:
+					get_tree().create_timer(0.1 + i * 0.16, true, false, true).timeout.connect(func() -> void:
+						w.treffer(30.0, "technogunner", _gesch["ort"] + Vector2.from_angle(float(_gesch["basis"]) + 0.35 * sin(i)) * 5.0 * Werte.ZELLE, false))
+			else:
+				w.hitze = maxf(w.hitze, 0.8)
+			if was != "feuer":
+				w.anlauf = 1.0   # läuft noch: gleich Dauerfeuer
+			return _taste("links", 2.4, 2.5).call()
+		"aus":
+			if not w.bemannt():
+				w.einsteigen(0)
+			_gesch["leben"] = 1.0
+			get_tree().create_timer(0.4, true, false, true).timeout.connect(func() -> void:
+				w.treffer(60.0, "plasmawerfer", _gesch["ort"] + Vector2.from_angle(float(_gesch["basis"])) * 200.0, false))
+			return 1.6
+		"selbst":
+			_gesch["zustand"] = "steht"
+			_gesch["leben"] = _gesch["max"]
+			return 2.5
+	return 1.5
+
+
+func _geschuetz_takt() -> void:
+	(spiel.order24 as Order24).geschuetze.weiter(get_process_delta_time() / maxf(Engine.time_scale, 0.01))
+
+
+func _hinter_geschuetz(weg: float = 1.2) -> void:
+	for d: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4, PI]:
+		var p: Vector2 = _gesch["ort"] - Vector2.from_angle(float(_gesch["basis"]) + d) * weg * Werte.ZELLE
+		if ego._passt_unten(p):
+			ego._setze_fuss(p)
+			ego.gier = BefehlGeschuetze._gier(float(_gesch["basis"]) + d)
+			ego.nick = -0.15
+			return
+
 
 func _schild_auf() -> float:
 	var o: Order24 = spiel.order24

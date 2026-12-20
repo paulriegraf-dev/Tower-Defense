@@ -135,7 +135,7 @@ func ziel(e: Einheit) -> Vector2i:
 	if not besatzung(e):
 		return Karte.KEINE
 	var s := schild_von(e)
-	if ausfall.has(s) and (ausfall[s]["paar"] as Array).has(e) and not o24.herausforderer.sperrt():
+	if ausfall.has(s) and (ausfall[s]["paar"] as Array).has(e) and not o24.herausforderer.haelt_truppen():
 		return ausfall[s]["ziel"]
 	var ring := _ring_von(s, e)
 	if ring.is_empty():

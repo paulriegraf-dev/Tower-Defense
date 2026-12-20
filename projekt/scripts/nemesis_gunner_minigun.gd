@@ -49,7 +49,7 @@ func _ansage(vor: float) -> void:
 	a["t"] = 0.0
 	a["vor"] = vor
 	var bogen := deg_to_rad(Werte.BOSS_GUNNER_SCHWENK_BOGEN) * float(a["seite"])
-	a["ab"] = (boss._brakk().position - e.position).normalized().rotated(-bogen * 0.5)
+	a["ab"] = (NemesisHoehe.brakk_ort(h) - e.position).normalized().rotated(-bogen * 0.5)
 	a["bogen"] = bogen
 	a["strom"] = a["ab"]
 	boss.bild.ausholen("minigun")
@@ -67,8 +67,7 @@ func _ansage(vor: float) -> void:
 
 func _linie(von: Vector2, r: Vector2, farbe: Color, sek: float) -> void:
 	var h := boss.h
-	var lang := h.weite_bis_wand(von, r, Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE)
-	boss.bg._balken(boss.bg._zu3d(von, h.markierung_h()), boss.bg._zu3d(von + r * lang, h.markierung_h()), farbe, 0.05, boss._bg(sek))
+	NemesisHoehe.linie(h, von, von, r, Werte.BOSS_GUNNER_MINIGUN_WEITE * Werte.ZELLE, farbe, 0.05, boss._bg(sek))
 
 
 func weiter(dt: float, k: Kommandant, t: float) -> void:
@@ -110,7 +109,7 @@ func weiter(dt: float, k: Kommandant, t: float) -> void:
 		"feuer":
 			if e.zustand != Einheit.Zustand.AUF_POSTEN:   # auf der Krone steht er
 				h._laufe(dt, k, 2.0, h.tempo() * Werte.BOSS_GUNNER_MINIGUN_TEMPO)
-			var zu := (k.position - e.position).normalized()
+			var zu := (NemesisHoehe.brakk_ort(h) - e.position).normalized()
 			var dreh := deg_to_rad(Werte.BOSS_GUNNER_MINIGUN_DREH) * dt   # er schwenkt höchstens so schnell nach: quer laufen schlägt ihn
 			var strom: Vector2 = a["strom"]
 			a["strom"] = strom.rotated(clampf(strom.angle_to(zu), -dreh, dreh))

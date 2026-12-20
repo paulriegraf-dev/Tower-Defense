@@ -70,7 +70,7 @@
 		},
 		"brakk_stufe": 4,
 		"brakk_stufen": true,
-		"einfuehrung": "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor.",
+		"einfuehrung": "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Fabriken und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor.",
 		"einkommen": false,
 		"herausforderung": "",
 		"modus": "rogue",

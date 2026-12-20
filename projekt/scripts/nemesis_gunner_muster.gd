@@ -168,8 +168,8 @@ func _werfen(p: Vector2, nr: int) -> void:
 	if not _frei(p):
 		return   # in einem Wall
 	var zuender := Werte.BOSS_GUNNER_LADUNG_ZUENDER + Werte.BOSS_GUNNER_LADUNG_NACH * nr
-	_flugbild(h.einheit.position, p)
-	h._treffbereich(p, Werte.BOSS_GUNNER_LADUNG_RADIUS, Werte.BOSS_GUNNER_LADUNG_FLUG + zuender)
+	flugbild(h.einheit.position, p, Werte.BOSS_GUNNER_LADUNG_FLUG, 1.1)
+	h._treffbereich(p, Werte.BOSS_GUNNER_LADUNG_RADIUS, Werte.BOSS_GUNNER_LADUNG_FLUG + zuender, h.boden_h(p) + 0.05)
 	boss.bg.spaeter(boss._bg(Werte.BOSS_GUNNER_LADUNG_FLUG), func() -> void:
 		if h.zustand != "duell":
 			return
@@ -177,12 +177,13 @@ func _werfen(p: Vector2, nr: int) -> void:
 		var w: Dictionary = boss.bg.wuerfe.back()
 		w["typ"] = "herausforderer"
 		w["zaehl"] = "ladung"
+		w["ebene"] = h.boden_h(p)   # am Boden gezündet, trifft sie niemanden auf der Krone
 		boss.bg.spaeter(boss._bg(zuender), func() -> void: NemesisFx.spiele(boss.spiel, "explosion", p, h.boden_h(p), 0.55)))
 	ladungen += 1
 
 
-## Die Ladung im Flug: ein kleiner Kasten im Bogen, wie er danach am Boden liegt.
-func _flugbild(von: Vector2, nach: Vector2) -> void:
+## Die Ladung im Flug: ein kleiner Kasten im Bogen (`bogen` Felder hoch, `sek` s), wie er danach am Boden liegt.
+func flugbild(von: Vector2, nach: Vector2, sek: float, bogen: float) -> void:
 	var hd: Node3D = boss.spiel.get("hd")
 	if hd == null:
 		return
@@ -193,9 +194,9 @@ func _flugbild(von: Vector2, nach: Vector2) -> void:
 	m.material_override = boss.bg._leucht_mat(GLUT, 0.95)
 	hd.add_child(m)
 	var a := boss.bg._zu3d(von, boss.h.boden_h(von) + 0.6)
-	var b := boss.bg._zu3d(nach, 0.07)
+	var b := boss.bg._zu3d(nach, boss.h.boden_h(nach) + 0.07)
 	var tw := m.create_tween()
-	tw.tween_method(func(f: float) -> void: m.position = a.lerp(b, f) + Vector3(0.0, 4.0 * f * (1.0 - f) * 1.1, 0.0), 0.0, 1.0, Werte.BOSS_GUNNER_LADUNG_FLUG)
+	tw.tween_method(func(f: float) -> void: m.position = a.lerp(b, f) + Vector3(0.0, 4.0 * f * (1.0 - f) * bogen, 0.0), 0.0, 1.0, sek)
 	tw.tween_callback(m.queue_free)
 
 

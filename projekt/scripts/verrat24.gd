@@ -55,6 +55,8 @@ const ZEILEN_WEITER := [
 ]
 
 var zeilen: Array = ZEILEN          # auch für kurze Funksprüche (Order24.funk)
+var gesichter := {}               # weitere Sprecher: Name -> [Porträt, Rahmenfarbe]
+var lage := ""                    # "" = wie unten bei sperrt · "unten" = Funkspruch am unteren Rand · "rand" = klein am linken Rand (BefehlFunk)
 var sperrt := true                # false: Funkspruch im Spiel – Steuerung frei, Fenster oben, kein Esc/Enter
 var wartet := false:              # die Szene läuft noch (Gang zum Appell): Fenster zu, Weiterblättern beendet das Warten
 	set(w):
@@ -122,8 +124,8 @@ func _ready() -> void:
 	rechts.add_child(_name)
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(440, 58)
-	_schrift(_text, 22)
+	_text.custom_minimum_size = Vector2(200, 46) if lage == "rand" else Vector2(440, 58)
+	_schrift(_text, 18 if lage == "rand" else 22)
 	_text.add_theme_color_override("font_color", HOLO_TEXT)
 	_text.add_theme_color_override("font_shadow_color", Color(0.43, 0.9, 1.0, 0.45))
 	_text.add_theme_constant_override("shadow_outline_size", 4)
@@ -171,12 +173,16 @@ func _naechste() -> void:
 	_name.visible = wer != ""
 	_bild.visible = wer != ""
 	_bild.texture = _schwarm_bild() if wer.begins_with("MYRIADEN") else load(BRAKK if wer == "BRAKK" else SONDE)   # der Schwarm meldet sich
+	if gesichter.has(wer):
+		_bild.texture = gesichter[wer][0]
 	var brakk := wer == "BRAKK"
 	_name.add_theme_color_override("font_color", Color("ffd08a") if brakk else Color("9be9ff"))
 	_stil.border_color = ROT if str(z[2]) in ["verrat", "schock"] or wer == "" else HOLO
+	if gesichter.has(wer):
+		_stil.border_color = gesichter[wer][1]
 	_text.add_theme_color_override("font_color", Color("ffe0e4") if wer == "" else HOLO_TEXT)
 	_text.text = ""
-	Ton.spiele(get_parent(), "funkspruch" if _index == 0 else "ui-dialog-pop", 0.0, 0.0, "ui-klick")
+	Ton.spiele(get_parent(), "funkspruch" if _index == 0 and lage != "rand" else "ui-dialog-pop", 0.0, 0.0, "ui-klick")
 
 
 func _process(delta: float) -> void:
@@ -209,11 +215,14 @@ func _process(delta: float) -> void:
 ## Fenster unten in der Mitte, Breite nach dem Bildschirm (auch 844×390).
 func _lege_box() -> void:
 	var g := get_viewport().get_visible_rect().size
-	var breite := minf(g.x - 32.0, 760.0 if sperrt else 680.0)
+	var breite := minf(g.x - 32.0, 760.0 if sperrt else (400.0 if lage == "rand" else 680.0))
 	_text.custom_minimum_size.x = maxf(200.0, breite - _bild.custom_minimum_size.x - 44.0)
 	_box.size = Vector2(breite, 0)
 	_box.reset_size()
-	_box.position = Vector2((g.x - _box.size.x) / 2.0, g.y - _box.size.y - maxf(16.0, g.y * 0.06) if sperrt else g.y * 0.25)
+	if lage == "rand":
+		_box.position = Vector2(16.0, g.y * 0.3)
+		return
+	_box.position = Vector2((g.x - _box.size.x) / 2.0, g.y - _box.size.y - maxf(16.0, g.y * (0.06 if sperrt else 0.1)) if sperrt or lage == "unten" else g.y * 0.25)
 
 
 func _male_rand() -> void:

@@ -59,7 +59,7 @@ func _neu() -> Dictionary:
 		"anim": "", "anim_t": 0.0, "anim_von": Vector2.ZERO, "anim_nach": Vector2.ZERO}   # Verwandlung raus/rein
 
 
-## Zustand eines Werkstatt-Piloten. stand: "drin", "weg" (auf der Mauer) oder "tot" (kommt nach).
+## Zustand eines Werkstatt-Piloten. stand: "drin", "weg" (auf der Mauer), "mit" (begleitet Trupp oder Koloss) oder "tot" (kommt nach).
 func _neuer_pilot() -> Dictionary:
 	return {"stand": "drin", "e": null, "timer": 0.0, "weg": [], "i": 0, "ziel": Karte.KEINE, "zeit": 0.0, "suche": 0.0, "strahl": 0.0, "ton": 0.0, "an": false}
 
@@ -100,6 +100,10 @@ func tick(delta: float) -> void:
 		return
 	_zeit += delta
 	_leit.clear()
+	for z: Vector2i in karte.turm_ruestung.keys():
+		karte.turm_ruestung[z] = float(karte.turm_ruestung[z]) - delta
+		if float(karte.turm_ruestung[z]) <= 0.0:
+			karte.turm_ruestung.erase(z)
 	for z: Vector2i in tuerme.keys():
 		if karte.ausbau.get(z, Karte.FREI) != Karte.TURM or str(karte.turm_art.get(z, "")) != "truppen":
 			_aufloesen(z)
@@ -126,7 +130,7 @@ func _turm(z: Vector2i, delta: float) -> void:
 		karte.werkschutz_zahl[z] = drin
 		return   # lahm oder ohne Stütze: Besatzung wartet, niemand kommt nach
 	# Nachschub: Gefallene kommen im Turm nach (Gunner und Pilot)
-	var nachschub := float(karte.turm_wert(z, "nachschub", 1.0))
+	var nachschub: float = float(karte.turm_wert(z, "nachschub", 1.0)) * spiel.turm_pfade.besatzung_eil(z)
 	if drin + liste.size() >= hoechst:
 		w["timer"] = 0.0
 	else:
@@ -139,7 +143,7 @@ func _turm(z: Vector2i, delta: float) -> void:
 	while piloten.size() < int(karte.turm_wert(z, "piloten", 0)):
 		piloten.append(_neuer_pilot())
 	for p: Dictionary in piloten:
-		if str(p["stand"]) == "weg" and not _lebt(p["e"]):
+		if str(p["stand"]) in ["weg", "mit"] and not _lebt(p["e"]):
 			p["stand"] = "tot"
 			p["e"] = null
 			p["ziel"] = Karte.KEINE
@@ -152,6 +156,11 @@ func _turm(z: Vector2i, delta: float) -> void:
 	w["drin"] = drin
 	if weg:
 		_koloss(z, w, delta)
+		if not _kreuz(z, "koloss+werkstatt").is_empty():
+			if str(w["k"]) in ["geht", "heim"] and str(w["anim"]) == "" and _lebt(w["koloss"]):
+				_begleite(z, w, karte.zelle_bei((w["koloss"] as Einheit).position), [w["koloss"]], float(karte.turm_wert(z, "heilung", 10.0)), delta)
+			else:
+				_begleiter_heim(w)
 		karte.werkschutz_zahl[z] = int(w["drin"])
 		return
 	if stufe_im(z, "koloss") >= 3 and Werte.WANDELTURM_AN:
@@ -206,6 +215,7 @@ func _ausfall(z: Vector2i, w: Dictionary, delta: float) -> void:
 	var cp := _bedrohter_cp(z, float(karte.turm_wert(z, "ausfall_felder", 4.0)))
 	if cp != Karte.KEINE:
 		w["ruhe"] = 0.0
+		w["cp"] = cp
 		var raus := karte.freier_nachbar(z)
 		if drin > 0 and raus != Karte.KEINE:
 			_zaehle("ausfall")
@@ -229,10 +239,16 @@ func _ausfall(z: Vector2i, w: Dictionary, delta: float) -> void:
 		for e: Einheit in liste:
 			e.wach_ziel = cp
 			e.wach_heim = false
+		_mit_trupp(z, w, cp, delta)
 	elif not liste.is_empty():
 		w["ruhe"] = float(w["ruhe"]) + delta
 		if float(w["ruhe"]) >= float(karte.turm_wert(z, "ausfall_ruhe", 3.0)):
 			var heim := karte.freier_nachbar(z)
+			if not _kreuz(z, "sturm+koloss").is_empty() and w.get("cp", Karte.KEINE) != Karte.KEINE:
+				_stampf_schlag(z, karte.mitte(w["cp"]), float(karte.turm_wert(z, "stampf_weite", 1.8)) * Werte.ZELLE)   # Abzug: der Checkpoint bebt einmal
+				w["cp"] = Karte.KEINE
+				_zaehle("abzug_stampf")
+			_mit_trupp(z, w, heim, delta)
 			for e: Einheit in liste.duplicate():
 				e.wach_heim = true
 				e.wach_ziel = heim
@@ -242,7 +258,72 @@ func _ausfall(z: Vector2i, w: Dictionary, delta: float) -> void:
 					spiel.einheiten.erase(e)
 					e.queue_free()
 					drin = mini(gunner_max(z), drin + 1)
+		else:
+			_mit_trupp(z, w, w.get("cp", Karte.KEINE), delta)
+	if liste.is_empty():
+		_begleiter_heim(w)
 	w["drin"] = drin
+
+
+# ---------------------------------------------------------------- Haupt- und Nebenpfad übers Kreuz (Werte.PFAD_KREUZ)
+
+func _kreuz(z: Vector2i, paar: String) -> Dictionary:
+	return spiel.turm_pfade.kreuz("truppen", z, paar)
+
+
+func _mit_trupp(z: Vector2i, w: Dictionary, ziel: Vector2i, delta: float) -> void:
+	var x := _kreuz(z, "sturm+werkstatt")
+	if not x.is_empty() and ziel != Karte.KEINE and not (w["einheiten"] as Array).is_empty():
+		_begleite(z, w, ziel, w["einheiten"], maxf(float(x["heilung"]), float(karte.turm_wert(z, "truppen_heilung", 0.0))), delta)
+
+
+## Ein Pilot geht mit nach draußen (stand „mit“) und heilt unterwegs den am schwersten Verletzten seiner Schützlinge, so weit der Strahl reicht.
+func _begleite(z: Vector2i, w: Dictionary, ziel: Vector2i, wen: Array, heilung: float, delta: float) -> void:
+	if (w["piloten"] as Array).is_empty():
+		return
+	var p: Dictionary = w["piloten"][0]
+	if str(p["stand"]) == "weg":
+		_pilot_heim(p, false)   # lässt die Reparatur liegen
+	if str(p["stand"]) == "drin":
+		var raus := karte.freier_nachbar(z)
+		if raus == Karte.KEINE:
+			return
+		var neu := Einheit.new()
+		neu.wach_turm = z
+		neu.wach_ziel = ziel
+		spiel.figuren.add_child(neu)
+		neu.start(spiel, karte, "pilot", z, 0, "")
+		neu.klon = true
+		neu._schutz_rest = 0.0
+		neu.position = karte.mitte(raus)
+		neu._punkte.clear()
+		neu.set_meta("werkstatt_pilot", z)
+		spiel.einheiten.append(neu)
+		p["e"] = neu
+		p["stand"] = "mit"
+		_zaehle("pilot_mit")
+	if str(p["stand"]) != "mit" or not _lebt(p["e"]):
+		return
+	var e: Einheit = p["e"]
+	e.wach_ziel = ziel
+	var weite := float(Werte.PFAD_KREUZ["truppen"]["sturm+werkstatt"]["strahl"]) * Werte.ZELLE
+	var beste: Einheit = null
+	var anteil := 0.999
+	for s: Variant in wen:
+		if _lebt(s) and (s as Einheit).position.distance_to(e.position) <= weite and (s as Einheit).leben / maxf(1.0, (s as Einheit).max_leben) < anteil:
+			beste = s
+			anteil = beste.leben / maxf(1.0, beste.max_leben)
+	if beste == null:
+		return
+	beste.leben = minf(beste.max_leben, beste.leben + heilung * delta)
+	_strahle(p, beste.position + Vector2(0, -10), delta, true)
+	_zaehle("begleiter_heilt")
+
+
+func _begleiter_heim(w: Dictionary) -> void:
+	for p: Dictionary in w["piloten"]:
+		if str(p["stand"]) == "mit":
+			_pilot_heim(p, false)
 
 
 func _truppenstufe(z: Vector2i) -> int:
@@ -502,6 +583,9 @@ func _arbeite(z: Vector2i, w: Dictionary, p: Dictionary, delta: float) -> bool:
 		if float(karte.turm_wert(z, "leit_takt", 0.0)) <= 1.0 or spiel.gegner.is_empty() or not karte.turm_aktiv(t):
 			return false
 		_leit[t] = float(karte.turm_wert(z, "leit_takt", 1.0))
+		var x := _kreuz(z, "werkstatt+sturm")
+		if not x.is_empty():
+			_leit[t] = float(_leit[t]) * (1.0 + minf(float(x["hoechst"]), float(x["je_gunner"]) * float(w["drin"])))
 		_strahle(p, karte.mitte(t) + Vector2(0, -24), delta, false)
 		_zaehle("leit")
 		p["zeit"] = float(p["zeit"]) + delta
@@ -526,6 +610,9 @@ func _arbeite(z: Vector2i, w: Dictionary, p: Dictionary, delta: float) -> bool:
 		karte.turm_schaden.erase(t)
 	effekte.funken(karte.mitte(t), 3.0)
 	_ueberhole(z, t)
+	if not _kreuz(z, "werkstatt+koloss").is_empty():
+		karte.turm_ruestung[t] = float(Werte.PFAD_KREUZ["truppen"]["werkstatt+koloss"]["sek"])
+		_zaehle("ruestung")
 	return false
 
 
@@ -687,10 +774,22 @@ func _stampf_schlag(z: Vector2i, ort: Vector2, weite: float) -> void:
 	spiel.schuss_herkunft = ort
 	var sek := float(karte.turm_wert(z, "stampf_sek", 1.0))
 	var tempo := float(karte.turm_wert(z, "stampf_tempo", 0.5))
+	var schaden := float(karte.turm_wert(z, "stampf_schaden", 40.0))
+	var je := _kreuz(z, "koloss+sturm")
+	if not je.is_empty() and tuerme.has(z):
+		schaden *= 1.0 + float(je["je_gunner"]) * float(tuerme[z]["drin"])
+	var wecken := _kreuz(z, "koloss+werkstatt")
+	if not wecken.is_empty():
+		for t: Vector2i in karte.turm_schaden.keys():
+			if karte.turm_lahm(t) and karte.mitte(t).distance_to(ort) <= float(wecken["weite"]) * Werte.ZELLE:
+				karte.turm_schaden.erase(t)
+				karte.queue_redraw()
+				effekte.funken(karte.mitte(t), 3.0)
+				_zaehle("geweckt")
 	for g: Gegner in _im_umkreis(ort, weite):
 		g.frost_tempo = minf(g.frost_tempo, tempo) if g.gefroren > 0.0 else tempo
 		g.gefroren = maxf(g.gefroren, sek)
-		g.nimm_schaden(float(karte.turm_wert(z, "stampf_schaden", 40.0)))
+		g.nimm_schaden(schaden)
 	_aufschlag(ort, weite, 2.5)
 	_zaehle("stampf")
 
@@ -954,6 +1053,7 @@ func runde_ende() -> void:
 		_aufloesen(z)
 	tuerme.clear()
 	_leit.clear()
+	karte.turm_ruestung.clear()
 	for z: Vector2i in karte.ausbau:
 		if karte.ausbau[z] == Karte.TURM and str(karte.turm_art.get(z, "")) == "truppen" and an():
 			karte.werkschutz_max[z] = gunner_max(z)

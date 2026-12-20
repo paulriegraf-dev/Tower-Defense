@@ -8,12 +8,6 @@ msgstr ""
 msgid "+ Profil-Zahnräder: 15 Schaden je Sekunde an Gegnern direkt neben ihm (400 Leben)."
 msgstr "+ Profile gears: 15 damage per second to enemies right beside it (400 HP)."
 
-msgid "+ Projektor-Ring: auch die Stufe-2-Karte der kopierten Truppe wirkt."
-msgstr "+ Projector ring: the copied troop's Tier 2 card also applies."
-
-msgid "+ Projektor-Ring: die Stufe-2-Karte der kopierten Truppe wirkt mit."
-msgstr "+ Projector ring: the copied troop's Tier 2 card applies too."
-
 msgid "+ Raketenkapsel: alle 6 s vier kleine Raketen auf verschiedene Ziele (je 20 Schaden, kleine Fläche)."
 msgstr "+ Rocket pod: every 6 s four small rockets at different targets (20 damage each, small area)."
 
@@ -155,9 +149,6 @@ msgstr "all Tier 3 abilities"
 msgid "Allein"
 msgstr "Alone"
 
-msgid "allein (nur Grundwerte)"
-msgstr "alone (base stats only)"
-
 msgid "allein auf weiter Flur"
 msgstr "alone in the open"
 
@@ -224,8 +215,8 @@ msgstr "Tycoon"
 msgid "Befehl 24 – der Technoclan hat Brakk verraten. Allein gegen die ausgebaute Verteidigung – überstehe 15 Minuten."
 msgstr "Order 24: the Technoclan has betrayed Brakk. Alone against the fortified defense, survive 15 minutes."
 
-msgid "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Lager und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor."
-msgstr "Order 24: The Technoclan betrayed you. Flee to the Myriaden HQ in the west (ring terminal, med kit, explosive), sabotage the depots and survive 15 minutes. After 2.5 minutes squads hunt you, from minute 6 they push toward the Myriaden HQ."
+msgid "Befehl 24: Der Technoclan hat dich verraten. Flieh zum Myriaden-HQ im Westen (Ringterminal, Med-Kit, Sprengladung), sabotiere die Fabriken und überstehe 15 Minuten. Nach zweieinhalb Minuten jagen dich Trupps, ab Minute 6 stoßen sie auf das Myriaden-HQ vor."
+msgstr "Order 24: The Technoclan betrayed you. Flee to the Myriaden HQ in the west (ring terminal, med kit, explosive), sabotage the factories and survive 15 minutes. After 2.5 minutes squads hunt you, from minute 6 they push toward the Myriaden HQ."
 
 msgid "Beginnt sanft und wird jede Runde zäher; jede fünfte Runde ein Gegner mehr je Trupp."
 msgstr "Starts gentle, gets tougher each round; every fifth round one more enemy per squad."
@@ -527,17 +518,8 @@ msgstr "Double barrel: every shot fires twice, the second at another target."
 msgid "Doppellauf: zwei Schüsse zu je 10 Schaden alle 0,5 s, Reichweite 3."
 msgstr "Double barrel: two shots of 10 damage each every 0.5 s, range 3."
 
-msgid "Doppelsattel: zwei Reiter, zwei verschiedene Truppenarten."
-msgstr "Double saddle: two riders, two different troop types."
-
 msgid "Doppelschuss"
 msgstr "Double Shot"
-
-msgid "Doppelschuss entfällt (trifft ohnehin alle), Schwere Munition: ×1,6 Schaden, alle 0,45 s"
-msgstr "Double Shot dropped (hits everyone anyway), Heavy Ammo: ×1.6 damage, every 0.45 s"
-
-msgid "Doppelschuss und Schwere Munition entfallen"
-msgstr "Double Shot and Heavy Ammo dropped"
 
 msgid "Doppelstrahl"
 msgstr "Double Beam"
@@ -574,12 +556,6 @@ msgstr "passing packs"
 
 msgid "Durchschlag"
 msgstr "Penetration"
-
-msgid "Durchschlag und Doppelstrahl bleiben (die Strahlen laufen weiter)"
-msgstr "Penetration and Double Beam stay (the beams keep going)"
-
-msgid "Durchschlag: Zaun bis 8 Felder weit; Doppelstrahl entfällt"
-msgstr "Penetration: fence up to 8 tiles; Double Beam dropped"
 
 msgid "Echo: jeder gehackte Schuss wiederholt sich kurz danach mit {w} % Schaden."
 msgstr "Echo: every hacked shot repeats shortly after with {w}% damage."
@@ -722,11 +698,17 @@ msgstr "Snare"
 msgid "Feldarzt"
 msgstr "Field Doc"
 
-msgid "Feldlazarett bleibt zusätzlich, Instandsetzung bleibt (wird vom sofortigen Wiederanlauf überholt)"
-msgstr "Field Hospital stays as well, Repair stays (overtaken by the instant restart)"
+msgid "Weitbereich"
+msgstr "Wide Range"
 
-msgid "Feldlazarett bleibt, Instandsetzung entfällt"
-msgstr "Field Hospital stays, Repair dropped"
+msgid "Heilt 4,5 statt 2,5 Felder weit."
+msgstr "Heals 4.5 instead of 2.5 tiles out."
+
+msgid "deckt eine ganze Front"
+msgstr "covers a whole front"
+
+msgid "hilft lahmen Türmen nicht"
+msgstr "does not help disabled towers"
 
 msgid "Felsenpass"
 msgstr "Rock Pass"
@@ -1030,9 +1012,6 @@ msgstr "helps only in combat"
 
 msgid "Hochstapler"
 msgstr "Impostor"
-
-msgid "Holo-Reiter: schießt zusätzlich wie die nächste eigene Truppe bis 3 Felder (70 %)."
-msgstr "Holo rider: also shoots like the nearest friendly troop within 3 tiles (70%)."
 
 msgid "Hund"
 msgstr "Hound"
@@ -1557,9 +1536,6 @@ msgstr "Smoke Screen"
 msgid "neben Formtürmen"
 msgstr "next to Formation Towers"
 
-msgid "neben starken Truppen"
-msgstr "next to strong troops"
-
 msgid "Nester in einer Reihe"
 msgstr "nests in a row"
 
@@ -1911,9 +1887,6 @@ msgstr "Medic"
 msgid "Sanitäter heilen auf 4 Felder und tragen einen kleinen Schild, der sich nach 6 s ohne Treffer erneuert."
 msgstr "Medics heal over 4 tiles and carry a small shield that renews after 6 s without hits."
 
-msgid "Sattel + Holo-Reiter: schießt wie die nächste eigene Truppe bis 3 Felder (70 % Schaden und Takt); ohne Truppe Grundwerte."
-msgstr "Saddle + holo rider: shoots like the nearest friendly troop within 3 tiles (70% damage and rate); no troop: base stats."
-
 msgid "Schaden ×1,8, größere Fläche, betäubt kurz."
 msgstr "Damage ×1.8, larger area, stuns briefly."
 
@@ -1976,12 +1949,6 @@ msgstr "Quick Swap"
 
 msgid "Schockfrost"
 msgstr "Shock Frost"
-
-msgid "Schockfrost und Sprödes Eis bleiben"
-msgstr "Shock Frost and Brittle Ice stay"
-
-msgid "Schockfrost und Sprödes Eis entfallen"
-msgstr "Shock Frost and Brittle Ice dropped"
 
 msgid "Schockwelle"
 msgstr "Shockwave"
@@ -2136,8 +2103,8 @@ msgstr "Strong cannon: damage 16 → 22, every 0.9 → 0.65 seconds, 3.5 → 4 t
 msgid "Start- und Zielpunkt brennen ({w} Feld Umkreis)."
 msgstr "Start and end point burn ({w} tile radius)."
 
-msgid "Statt Strahlen ein Dauerstrahl zum nächsten Erdwall quer über den Gegnerweg: 200 Schaden je Sekunde im Strahl, blockiert nicht."
-msgstr "Instead of beams a continuous beam to the next wall across the enemy path: 200 damage per second in the beam, does not block."
+msgid "Statt Strahlen ein Dauerstrahl zu einem Erdwall deiner Wahl quer über den Gegnerweg: 200 Schaden je Sekunde im Strahl, blockiert nicht."
+msgstr "Instead of beams a continuous beam to a wall of your choice across the enemy path: 200 damage per second in the beam, does not block."
 
 msgid "Steht der PliPlop am Haltepunkt (Hierher!), markiert er jede Sekunde alles in seiner Reichweite."
 msgstr "While PliPlop is at the hold point (Here!), it marks all in its range every second."
@@ -2250,9 +2217,6 @@ msgstr "beam hits the same main target again: +20%, up to +60%"
 msgid "Trifft zwei Gegner zugleich."
 msgstr "Hits two enemies at once."
 
-msgid "Truppe kopieren: Ein Holo-Reiter kopiert die nächste eigene Truppe (bis 3 Felder)."
-msgstr "Copy Troop: a holo rider copies the nearest friendly troop (up to 3 tiles)."
-
 msgid "Truppen bis 3 Felder um Sonde 7 feuern 10 % schneller, Technogunner dort bekommen alle 5 s einen Schild (15 % ihres Lebens)."
 msgstr "Troops within 3 tiles of Sonde 7 fire 10% faster, Technogunners there get a shield every 5 s (15% of their HP)."
 
@@ -2306,12 +2270,6 @@ msgstr "scattered enemies"
 
 msgid "Verstärker"
 msgstr "Amplifier"
-
-msgid "Verstärker und Peilsender bleiben"
-msgstr "Amplifier and Beacon stay"
-
-msgid "Verstärker und Peilsender entfallen"
-msgstr "Amplifier and Beacon dropped"
 
 msgid "verstärkt"
 msgstr "boosted"
@@ -2919,3 +2877,419 @@ msgstr "Double Column"
 
 msgid "Nebelwand vor dem Schwarm"
 msgstr "Wall of Fog Before the Swarm"
+
+msgid "Übernahme: Der Holo-Reiter übernimmt die Eigenart der nächsten Truppe in einer Stellung (bis 3 Felder)."
+msgstr "Takeover: the holo rider takes over the trait of the nearest troop in a Post (up to 3 tiles)."
+
+msgid "neben besetzten Stellungen"
+msgstr "next to manned Posts"
+
+msgid "ohne Stellung in der Nähe (nur Grundwerte)"
+msgstr "no Post nearby (base stats only)"
+
+msgid "Holo-Reiter: dein Schuss übernimmt die Eigenart der nächsten Truppe in einer Stellung (bis 3 Felder)."
+msgstr "Holo rider: your shot takes over the trait of the nearest troop in a Post (up to 3 tiles)."
+
+msgid "+ Projektor-Ring: auch die Stufe-2-Karte der gebundenen Truppe gilt für deinen Schuss."
+msgstr "+ Projector ring: the bound troop's Tier 2 card also applies to your shot."
+
+msgid "Sattel + Holo-Reiter: übernimmt die Eigenart der nächsten Truppe in einer Stellung bis 3 Felder. Technogunner: 20 % schneller · Scharfschütze: +1 Reichweite · Plasmawerfer: Treffer streifen alle daneben mit 50 %."
+msgstr "Saddle + holo rider: takes over the trait of the nearest troop in a Post within 3 tiles. Technogunner: 20% faster · Sniper: +1 range · Plasma Thrower: hits graze everyone nearby for 50%."
+
+msgid "+ Projektor-Ring: auch die Stufe-2-Karte der gebundenen Truppe gilt, so wie am Geschützturm."
+msgstr "+ Projector ring: the bound troop's Tier 2 card applies too, just as on the Gun Tower."
+
+msgid "Doppelsattel: zwei Reiter, zwei Truppen – beide Eigenarten und beide Karten. Gleiche Eigenart oder Karte zählt einmal."
+msgstr "Double saddle: two riders, two troops: both traits and both cards. The same trait or card counts once."
+
+# ------------------------------------------------------------------ Formtürme: Stufe 2 als Wahl, neue Stufe 3
+
+msgid "Feuert 25 % öfter nach."
+msgstr "Fires 25% faster."
+
+msgid "Kurzer Takt"
+msgstr "Quick Cycle"
+
+msgid "40 % mehr Schaden je Schuss."
+msgstr "40% more damage per shot."
+
+msgid "Hartkern"
+msgstr "Hard Core"
+
+msgid "1 Feld mehr Reichweite."
+msgstr "1 tile more range."
+
+msgid "Langes Rohr"
+msgstr "Long Barrel"
+
+msgid "frühes Feuer, lange Gänge"
+msgstr "early fire, long lanes"
+
+msgid "Dichtstrahl"
+msgstr "Dense Beam"
+
+msgid "35 % mehr Schaden."
+msgstr "35% more damage."
+
+msgid "Schnellladung"
+msgstr "Fast Charge"
+
+msgid "Lädt in 3 statt 4 Sekunden."
+msgstr "Charges in 3 instead of 4 seconds."
+
+msgid "laufende Trupps"
+msgstr "moving squads"
+
+msgid "Breitstrahl"
+msgstr "Wide Beam"
+
+msgid "Der Strahl ist fast doppelt so breit."
+msgstr "The beam is almost twice as wide."
+
+msgid "Rudel, Doppelkolonnen"
+msgstr "packs, double columns"
+
+msgid "Bremst auf 48 % Tempo."
+msgstr "Slows to 48% speed."
+
+msgid "Tiefkälte"
+msgstr "Deep Cold"
+
+msgid "Feuer direkt am Turm"
+msgstr "fire right at the tower"
+
+msgid "wirkt nur im Umkreis lange"
+msgstr "only lasts within its radius"
+
+msgid "Die Bremse hält 3,6 Sekunden."
+msgstr "The slow lasts 3.6 seconds."
+
+msgid "Nachfrost"
+msgstr "Lingering Frost"
+
+msgid "Feuer weiter hinten im Gang"
+msgstr "fire further down the lane"
+
+msgid "bremst nicht stärker"
+msgstr "no stronger slow"
+
+msgid "1 Feld mehr Umkreis."
+msgstr "1 tile more radius."
+
+msgid "Weitfrost"
+msgstr "Far Frost"
+
+msgid "breite Wege"
+msgstr "wide paths"
+
+msgid "16 Leben je Puls."
+msgstr "16 health per pulse."
+
+msgid "Starke Dosis"
+msgstr "Strong Dose"
+
+msgid "verschwendet an Leichtverletzte"
+msgstr "wasted on light wounds"
+
+msgid "zähe Truppen"
+msgstr "tough troops"
+
+msgid "Pulst alle 1,4 statt 2 Sekunden."
+msgstr "Pulses every 1.4 instead of 2 seconds."
+
+msgid "Schneller Puls"
+msgstr "Fast Pulse"
+
+msgid "Dauerbeschuss"
+msgstr "constant fire"
+
+msgid "einzelne schwere Treffer"
+msgstr "single heavy hits"
+
+msgid "Erste Hilfe"
+msgstr "First Aid"
+
+msgid "Truppen unter 40 % Leben bekommen das 2,5-Fache."
+msgstr "Troops below 40% health get 2.5 times as much."
+
+msgid "Truppen mit viel Leben"
+msgstr "troops with lots of health"
+
+msgid "knapp Überlebende"
+msgstr "troops barely alive"
+
+msgid "Starker Sender"
+msgstr "Strong Signal"
+
+msgid "Stellungen feuern 34 % statt 27 % schneller."
+msgstr "Posts fire 34% faster instead of 27%."
+
+msgid "starke Stellungen dicht dran"
+msgstr "strong Posts close by"
+
+msgid "verteilter Bau"
+msgstr "spread-out bases"
+
+msgid "Hoher Mast"
+msgstr "Tall Mast"
+
+msgid "kein Tempo dazu"
+msgstr "no extra speed"
+
+msgid "verteilte Stellungen"
+msgstr "spread-out Posts"
+
+msgid "Auch Truppen am Boden im Umkreis feuern 15 % schneller."
+msgstr "Troops on the ground within the radius also fire 15% faster."
+
+msgid "Bodenkanal"
+msgstr "Ground Channel"
+
+msgid "Bollwerk, Feuerteam, Endkampf"
+msgstr "Bulwark, Fire Team, last stand"
+
+msgid "wer nur Stellungen baut"
+msgstr "if you only build Posts"
+
+msgid "2,5-facher Schaden, dafür 1,7-fache Pause."
+msgstr "2.5 times the damage, but 1.7 times the pause."
+
+msgid "Bresche"
+msgstr "Breach"
+
+msgid "Jeder 4. Treffer auf dasselbe Ziel reißt es 3 s auf: kein Panzer, kein Frontschild, für alle. Bosse und Eliten verlieren nur 3 Panzer."
+msgstr "Every 4th hit on the same target breaks it open for 3 s: no armor, no front shield, for everyone. Bosses and elites only lose 3 armor."
+
+msgid "Schildträger, Belagerungsturm, Schwarmgeist"
+msgstr "Shield Bearer, Siege Tower, Swarm Mind"
+
+msgid "Der Strahl geht durch Erdwälle und reicht 2 Felder weiter, dafür 25 % mehr Pause."
+msgstr "The beam passes through Walls and reaches 2 tiles further, but pauses 25% longer."
+
+msgid "Thermoschock"
+msgstr "Thermal Shock"
+
+msgid "Gebremste nehmen 60 % mehr, Eingefrorene 150 % mehr vom Strahl. Der Treffer verbraucht Bremse und Eis."
+msgstr "Slowed targets take 60% more from the beam, frozen ones 150% more. The hit uses up the slow and the ice."
+
+msgid "wirkungslos ohne Bremse"
+msgstr "useless without a slow"
+
+msgid "zähe Trupps in einer Frostzone"
+msgstr "tough squads in a frost zone"
+
+msgid "Frostlähmung"
+msgstr "Frost Numbness"
+
+msgid "Gebremste greifen 35 % langsamer an, nehmen Checkpoints 35 % langsamer ein und werden nur halb geheilt."
+msgstr "Slowed enemies attack 35% slower, capture checkpoints 35% slower and only get half the healing."
+
+msgid "Sanitäter, Sturm auf den Checkpoint"
+msgstr "Medics, checkpoint rushes"
+
+msgid "Sprenger, Belagerungsturm"
+msgstr "Sappers, Siege Tower"
+
+msgid "Heilt 2 Felder weiter."
+msgstr "Heals 2 tiles further."
+
+msgid "Lahmgelegte Türme im Umkreis laufen nach 4 Sekunden wieder, beschädigte bekommen die Heilmenge. Ein halbes Feld mehr Umkreis."
+msgstr "Disabled towers within the radius run again after 4 seconds, damaged ones get the healing. Half a tile more radius."
+
+msgid "Schutzpuls"
+msgstr "Guard Pulse"
+
+msgid "Überschüssige Heilung wird Schild, bis 30 je Truppe. Er verfällt 4 s nach dem letzten Puls."
+msgstr "Excess healing becomes a shield, up to 30 per troop. It fades 4 s after the last pulse."
+
+msgid "Dauerfeuer"
+msgstr "sustained fire"
+
+msgid "der erste Treffer, Sphären"
+msgstr "the first hit, orbs"
+
+msgid "Stellungen im Umkreis feuern noch einmal 10 % schneller."
+msgstr "Posts within the radius fire another 10% faster."
+
+msgid "Einsatzfunk"
+msgstr "Dispatch Radio"
+
+msgid "Fällt eine Truppe in einer Stellung im Umkreis, baut ihre Fabrik den Ersatz in 2 s. Er läuft doppelt so schnell auf den Platz."
+msgstr "If a troop in a Post within the radius falls, its factory builds the replacement in 2 s. It runs to its spot twice as fast."
+
+msgid "Schleuder, Sphären, Drohnen"
+msgstr "slingers, orbs, drones"
+
+msgid "solange niemand fällt"
+msgstr "as long as nobody falls"
+
+msgid "Hunde und Drohnen"
+msgstr "dogs and drones"
+
+# ------------------------------------------------------------------ Haupt- und Nebenpfad übers Kreuz
+
+msgid "Stampfen +15 % je Technogunner im Turm. Unterwegs feuert jeder von ihnen mit."
+msgstr "Stomp +15% per Technogunner in the tower. On the move, each of them fires along."
+
+msgid "Der Trupp trägt die Rüstung mit: +60 % Leben. Zieht er ab, bebt der Checkpoint noch einmal wie beim Stampfen."
+msgstr "The squad wears the armor too: +60% health. When it pulls out, the checkpoint shakes once more like a stomp."
+
+msgid "Der Pilot läuft mit dem Koloss mit und heilt ihn. Stampfen weckt lahme Türme bis 1,8 Felder."
+msgstr "The Pilot walks with the Colossus and heals it. Stomping wakes disabled towers up to 1.8 tiles away."
+
+msgid "Reparierte Türme halten 4 s lang 30 % mehr aus."
+msgstr "Repaired towers take 30% more punishment for 4 s."
+
+msgid "Der Pilot geht mit dem Trupp hinaus und heilt ihn am Checkpoint."
+msgstr "The Pilot heads out with the squad and heals it at the checkpoint."
+
+msgid "Angetriebene Türme feuern je Technogunner im Turm 5 % schneller, höchstens 25 %."
+msgstr "Boosted towers fire 5% faster per Technogunner in the tower, up to 25%."
+
+msgid "Jeder Lauf bekommt seinen Reiter: eine Truppe mehr wird übernommen."
+msgstr "Each barrel gets its own rider: one more troop is taken over."
+
+msgid "Der Rammsporn trifft doppelt so hart und stößt niemanden mehr von der Walze weg."
+msgstr "The ram spur hits twice as hard and no longer knocks anyone off the roller."
+
+msgid "Je übernommener Truppe hält die Walze 25 % mehr ab, höchstens die Hälfte."
+msgstr "Per troop taken over, the roller blocks 25% of the damage, up to half."
+
+msgid "Trifft ein Schuss Markierte, kommt der nächste 20 % früher."
+msgstr "If a shot hits marked enemies, the next one comes 20% sooner."
+
+msgid "Die schwere Ladung markiert stärker: +25 % Schaden von allen."
+msgstr "The heavy charge marks harder: +25% damage from everyone."
+
+msgid "Eingeschossen: jeder weitere Schuss auf dieselbe Stelle macht 15 % mehr, höchstens 45 %."
+msgstr "Zeroed in: each further shot at the same spot deals 15% more, up to 45%."
+
+# ------------------------------------------------------------------ MG-Stellung: Zweiter Platz
+
+msgid "Zweiter Platz"
+msgstr "Second Seat"
+
+msgid "Zwei Truppen im Nest. Jeder Schuss trägt Eigenart und Karte beider; sitzen beide, kühlt es 25 % schneller ab."
+msgstr "Two troops in the nest. Every shot carries the trait and card of both; with both seated it cools 25% faster."
+
+msgid "gemischte Truppen, Dauerdruck"
+msgstr "mixed troops, constant pressure"
+
+msgid "bringt allein besetzt nichts"
+msgstr "no benefit with one troop"
+
+msgid "Gespann"
+msgstr "Tandem"
+
+msgid "Die Eigenarten beider Truppen wirken eineinhalbmal so stark."
+msgstr "Both troops' traits are one and a half times as strong."
+
+msgid "zwei gleiche Truppen"
+msgstr "two troops of a kind"
+
+msgid "Karten werden nicht stärker"
+msgstr "cards don't get stronger"
+
+# ------------------------------------------------------------------ Turm-Stufe 4: dritte Verwandlungen
+
+msgid "Doppelschuss trifft die zwei nächsten doppelt. Schwere Munition: ×1,6 Schaden, alle 0,45 s. Bresche reißt alle im Umkreis nach 1,2 s auf."
+msgstr "Double Shot hits the two nearest twice. Heavy Ammo: ×1.6 damage, every 0.45 s. Breach cracks everyone in range open after 1.2 s."
+
+msgid "Doppelschuss: zweite Granate mit halbem Schaden. Schwere Munition: Krater hält 14 s. Bresche reißt alles im Einschlag auf."
+msgstr "Double Shot: second shell at half damage. Heavy Ammo: crater lasts 14 s. Breach cracks open everything in the blast."
+
+msgid "Salvenführer"
+msgstr "Salvo Leader"
+
+msgid "Schießt normal weiter. Alle 6 s ruft er eine Salve: Türme und Stellungen bis 4 Felder geben sofort einen Zusatzschuss auf sein Ziel ab."
+msgstr "Keeps firing as usual. Every 6 s it calls a salvo: towers and posts within 4 tiles fire one extra shot at its target right away."
+
+msgid "allein gebaut"
+msgstr "built alone"
+
+msgid "langsame, schwere Waffen ringsum"
+msgstr "slow, heavy weapons around it"
+
+msgid "Doppelschuss teilt die Salve auf zwei Ziele auf. Schwere Munition: eigener Salvenschuss ×2,5. Bresche: das Salvenziel ist sofort offen."
+msgstr "Double Shot splits the salvo between two targets. Heavy Ammo: its own salvo shot ×2.5. Breach: the salvo target is open right away."
+
+msgid "Schockfrost und Sprödes Eis bleiben. Frostlähmung: Eingefrorene sind danach gelähmt."
+msgstr "Shock Frost and Brittle Ice stay. Frost Numbness: frozen enemies are numbed afterwards."
+
+msgid "Schockfrost: ein wachsender Block friert Nachbarn 0,5 s ein. Sprödes Eis und Frostlähmung gelten bis 1 Feld um den Block."
+msgstr "Shock Frost: a growing block freezes neighbors for 0.5 s. Brittle Ice and Frost Numbness apply within 1 tile of the block."
+
+msgid "Kältespeicher"
+msgstr "Cold Storage"
+
+msgid "Pulst nicht mehr. Türme, Stellungen und Batterien bis 3 Felder schießen mit Frostmunition: jeder Treffer bremst wie sein Puls."
+msgstr "No longer pulses. Towers, posts and batteries within 3 tiles fire frost ammo: every hit slows like its pulse."
+
+msgid "viele Waffen mit großer Reichweite"
+msgstr "many weapons with long range"
+
+msgid "Schockfrost: alle 6 s friert der nächste Treffer ein. Sprödes Eis und Frostlähmung wirken bei jedem Frosttreffer."
+msgstr "Shock Frost: every 6 s the next hit freezes. Brittle Ice and Frost Numbness apply with every frost hit."
+
+msgid "Durchschlag und Doppelstrahl bleiben. Thermoschock: der Schlag nutzt Bremse und Eis, der Deckel bleibt."
+msgstr "Penetration and Double Beam stay. Thermal Shock: the strike uses slow and ice, the cap stays."
+
+msgid "Durchschlag: Zaun bis 8 Felder weit. Doppelstrahl: zweiter Zaun in Gegenrichtung, je 60 % Schaden. Thermoschock: +30 % an Gebremsten."
+msgstr "Penetration: fence up to 8 tiles long. Double Beam: second fence the opposite way, 60% damage each. Thermal Shock: +30% against slowed enemies."
+
+msgid "Fokusstrahl"
+msgstr "Focus Beam"
+
+msgid "Dauerstrahl auf ein Ziel, 30 Schaden je Sekunde. Nach 2,5 s am selben Ziel explodiert es: 90 Schaden in 1,2 Feldern."
+msgstr "Steady beam on one target, 30 damage per second. After 2.5 s on the same target it explodes: 90 damage within 1.2 tiles."
+
+msgid "viele kleine Ziele"
+msgstr "many small targets"
+
+msgid "zähe Ziele vorn, Rudel dahinter"
+msgstr "tough targets in front, packs behind"
+
+msgid "Durchschlag: durch Erdwälle, 8 Felder. Doppelstrahl: zwei Ziele, je 60 %. Thermoschock: lädt an Gebremsten doppelt so schnell."
+msgstr "Penetration: through walls, 8 tiles. Double Beam: two targets, 60% each. Thermal Shock: charges twice as fast on slowed enemies."
+
+msgid "Verstärker und Peilsender bleiben. Einsatzfunk gilt auch für Besatzungen in Türmen."
+msgstr "Amplifier and Beacon stay. Dispatch Radio also covers crews inside towers."
+
+msgid "Verstärker: 3 s rückwärts. Peilsender: Rückwärtslaufende sind auch im Rauch sichtbar. Einsatzfunk bleibt."
+msgstr "Amplifier: 3 s backwards. Beacon: enemies walking back are visible in smoke too. Dispatch Radio stays."
+
+msgid "Fabriknetz"
+msgstr "Factory Link"
+
+msgid "Sitzt eine Truppe einer Fabrik in einer Stellung im Umkreis, bekommen alle Truppen dieser Fabrik in Stellungen den ganzen Funkbonus, egal wie weit weg."
+msgstr "If one of a factory's troops holds a post in range, all of that factory's troops in posts get the full radio bonus, no matter how far away."
+
+msgid "Fabriken ohne Stellung im Umkreis"
+msgstr "factories without a post in range"
+
+msgid "verteilter Bau, Wachposten"
+msgstr "spread-out builds, lone posts"
+
+msgid "Verstärker, Peilsender und Einsatzfunk gelten im ganzen Netz, Bodenkanal auch für Bodentruppen."
+msgstr "Amplifier, Beacon and Dispatch Radio apply across the whole link, Ground Channel to ground troops too."
+
+msgid "Weitbereich: größerer Umkreis. Instandsetzung: neu gestartete Türme feuern 5 s lang 20 % schneller. Schutzpuls: Aufgestandene bekommen 30 Schild."
+msgstr "Wide Range: larger radius. Repair: restarted towers fire 20% faster for 5 s. Guard Pulse: revived troops get a 30 shield."
+
+msgid "Weitbereich: größerer Umkreis. Instandsetzung: Türme bekommen doppelten Schild. Schutzpuls: Schild bis 60."
+msgstr "Wide Range: larger radius. Repair: towers get double shield. Guard Pulse: shield up to 60."
+
+msgid "Heilmunition"
+msgstr "Medic Rounds"
+
+msgid "Heilt normal weiter. Truppen im Umkreis tragen Heilmunition: jeder 4. Treffer heilt eigene Truppen bis 1,5 Felder um das Ziel um 12 Leben."
+msgstr "Keeps healing as usual. Troops in range carry medic rounds: every 4th hit heals your troops within 1.5 tiles of the target for 12 health."
+
+msgid "Truppen weit vorn, schnelle Waffen"
+msgstr "troops far up front, fast weapons"
+
+msgid "ohne Truppen im Umkreis"
+msgstr "without troops in range"
+
+msgid "Weitbereich: mehr Truppen tragen sie. Instandsetzung: heilt auch Türme am Einschlag. Schutzpuls: Überschuss wird Schild."
+msgstr "Wide Range: more troops carry them. Repair: also heals towers at the impact. Guard Pulse: excess becomes shield."

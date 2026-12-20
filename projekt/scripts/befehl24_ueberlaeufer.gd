@@ -8,17 +8,19 @@ extends RefCounted
 const Stil := preload("res://scripts/ui/ui_stil.gd")
 
 var o24: Order24
+var gegenangriff: BefehlGegenangriff   # Sammeln, Aufbruch als Welle, Wachen an den Checkpoints
 
 
 func _init(e: Order24) -> void:
 	o24 = e
+	gegenangriff = BefehlGegenangriff.new(e)
 
 
 ## Hält Brakk das Myriaden-HQ bis geheim_ab (der Vorstoß darauf ist nicht angesagt – Brakk ahnt es nur), meldet Sonde 7,
 ## dass er übergelaufen ist. Dann baut er mit [1] Myriaden-Fabriken in der Zone des HQ (eine Sorte, myr_fabrik_preis) und
 ## wirft mit [C] Ringfelder darüber: Der Ring bestimmt die Einheit (MYR_RING), ihr Preis die Zahl je Zyklus. Je
 ## Wellenzyklus kostet die Produktion myr_kosten_anteil % der Einheiten. Alle myr_takt Sekunden
-## laufen die Myriaden los – über die Checkpoints zur Technoclan-Basis. Hält Brakk beide Checkpoints geheim_cp_sek lang,
+## brechen die Myriaden gemeinsam auf (befehl24_gegenangriff.gd) – über die Checkpoints zur Technoclan-Basis. Hält Brakk beide Checkpoints geheim_cp_sek lang,
 ## fällt der Schild des Technoclan-HQ; Brakks Waffen und Myriaden an der Basis zerstören es → geheimes Ende.
 ## Das Myriaden-HQ kann weiter fallen (die Fabriken stehen dann still) und von Brakk zurückerobert werden.
 
@@ -27,7 +29,9 @@ var _myr_rueck := 0.0
 var _myr_uhr := 0.0
 var cp_gehalten := 0.0
 var _cp_brakk: Array[float] = [0.0, 0.0]
-var _cp_f := false                # [F] am Checkpoint gehalten
+var _cp_f := false                # [F] am Checkpoint gehalten (bis zum Loslassen, auch wenn Brakk kurz hinausgerät)
+var _cp3d: Array = []             # je Checkpoint der Fortschrittsring darüber (Sprite3D)
+var _cp3d_prozent: Array[int] = [-1, -1]
 var _cp_takt := 0.0
 
 
@@ -88,25 +92,26 @@ func _geheim_pflegen(k: Kommandant, echt: float) -> void:
 	if _myr_uhr >= o24.wf("myr_takt"):
 		_myr_uhr = 0.0
 		o24.spiel.budget += o24.gold(int(o24.w("geheim_einkommen")))   # F4: gold_faktor
+		gegenangriff.aufbruch()   # wer sich seit dem letzten Takt gesammelt hat
 		if not myr_hq_besetzt:
 			_myr_welle()
-	# Brakk nimmt Checkpoints ein (er gehört jetzt zu den Myriaden) – 26.11. (Paul): [F] am Checkpoint CP_HALTEN_SEK halten
-	if _cp_f and o24.cp_vor_brakk(k) < 0:
-		_cp_f = false   # weggegangen
+	gegenangriff.weiter(echt)
+	# Brakk nimmt Checkpoints ein (er gehört jetzt zu den Myriaden): [F] am Checkpoint CP_HALTEN_SEK halten
+	var vor_brakk := o24.cp_vor_brakk(k)
 	for i in o24.karte.checkpoints.size():
 		var cp: Vector2i = o24.karte.checkpoints[i]
 		if o24.karte.cp_feind[i]:
 			_cp_brakk[i] = 0.0
 			continue
-		if _cp_f and o24.karte.zelle_bei(k.position).distance_to(cp) <= 1.0 and not _technoclan_nah(o24.karte.mitte(cp), 2.0):
-			_cp_brakk[i] += echt
+		if _cp_f and i == vor_brakk:
+			_cp_brakk[i] += echt * cp_tempo(i)
 			if _cp_brakk[i] >= Order24.CP_HALTEN_SEK:
 				_cp_brakk[i] = 0.0
 				_cp_f = false
 				o24.spiel.checkpoint_erreicht(i)   # wird orange und wirkt wie ein Myriaden-Checkpoint im Normalspiel
 				o24.spiel._einblendung.banner(tr("CHECKPOINT %d") % (i + 1), tr("Checkpoint für die Myriaden"), Order24.CP_FARBE)
 		else:
-			_cp_brakk[i] = 0.0 if not _cp_f else maxf(0.0, _cp_brakk[i] - echt)
+			_cp_brakk[i] = 0.0 if not _cp_f else maxf(0.0, _cp_brakk[i] - echt)   # hinausgeraten: sinkt nur
 	# Der Technoclan holt verlorene Checkpoints zurück: die nächsten Truppen am Boden laufen hin
 	_cp_takt -= echt
 	if _cp_takt <= 0.0:
@@ -149,6 +154,74 @@ func _technoclan_nah(p: Vector2, felder: float) -> bool:
 	return false
 
 
+## Wie schnell Brakk den Checkpoint `i` gerade einnimmt (1 = CP_HALTEN_SEK): jeder kampffähige Technoclan in
+## CP_UMKREIS Feldern bremst um cp_je_technoclan %, jede Myriade beschleunigt um cp_je_myriade % bis höchstens cp_tempo_max.
+func cp_tempo(i: int) -> float:
+	var mitte := o24.karte.mitte(o24.karte.checkpoints[i])
+	var feinde := o24._truppen().filter(func(e: Variant) -> bool: return not (e as Einheit).kampfunfaehig and (e as Einheit).position.distance_to(mitte) <= Order24.CP_UMKREIS * Werte.ZELLE).size()
+	var bremse := maxf(0.0, 1.0 - o24.wf("cp_je_technoclan") / 100.0 * feinde)
+	return bremse * minf(o24.wf("cp_tempo_max"), 1.0 + o24.wf("cp_je_myriade") / 100.0 * gegenangriff.nah(mitte, Order24.CP_UMKREIS))
+
+
+## [F] im Überläufer-Verlauf. true = die Taste gehört dem Checkpoint, sonst nichts auslösen.
+func cp_taste(gedrueckt: bool) -> bool:
+	if gedrueckt:
+		_cp_f = o24.cp_vor_brakk(o24.spiel.kommandant) >= 0
+		return _cp_f
+	if not _cp_f:
+		return false
+	_cp_f = false
+	_cp_brakk.fill(0.0)   # losgelassen: von vorn
+	return true
+
+
+## HUD am Checkpoint `i`: was [F] tut, beim Halten ein Balken. Zurück: die nächste freie Zeile.
+func cp_hud(bild: Control, i: int, x: float, y: float) -> float:
+	var tempo := cp_tempo(i)
+	var zusatz := "" if is_equal_approx(tempo, 1.0) else " (%d %%)" % roundi(100.0 * tempo)
+	if tempo <= 0.0:
+		Stil.schreibe_mittig(bild, Vector2(x, y), Sprache.t("Zu viele Technoclan am Checkpoint – erst freikämpfen"), 16, Order24.CP_FARBE)
+		return y + 20.0
+	if not _cp_f:
+		Stil.schreibe_mittig(bild, Vector2(x, y), Sprache.t("[F] halten – Checkpoint einnehmen") + zusatz, 16, Order24.CP_FARBE)
+		return y + 20.0
+	var r := Rect2(x - 120.0, y - 8.0, 240.0, 16.0)
+	bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.8))
+	bild.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(_cp_brakk[i] / Order24.CP_HALTEN_SEK, 0.0, 1.0), r.size.y)), Color(Order24.CP_FARBE, 0.85))
+	bild.draw_rect(r, Order24.CP_FARBE, false, 1.5)
+	Stil.schreibe_mittig(bild, r.get_center() + Vector2(0, -1), Sprache.t("Checkpoint – [F] halten") + zusatz, 14, Color.WHITE)
+	return y + 24.0
+
+
+## So weit ist die Einnahme des Checkpoints `i`: durch Brakk mit [F] oder durch Myriaden, die darauf stehen.
+func cp_anteil(i: int) -> float:
+	return clampf(maxf(_cp_brakk[i] / Order24.CP_HALTEN_SEK, o24.karte.cp_einnahme[i] / Werte.EINNAHME_SEK), 0.0, 1.0)
+
+
+## Fortschrittsring über jedem Checkpoint, der gerade eingenommen wird.
+func cp_3d(hd: HdAnsicht) -> void:
+	if not o24.geheim:
+		return
+	for i in o24.karte.checkpoints.size():
+		var anteil := 0.0 if o24.karte.cp_feind[i] else cp_anteil(i)
+		if _cp3d.size() <= i:
+			var s := Sprite3D.new()
+			s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			s.shaded = false
+			s.no_depth_test = true
+			s.pixel_size = 0.9 / float(Order24.RING_BILD)
+			var p := o24.karte.mitte(o24.karte.checkpoints[i])
+			s.position = Vector3(p.x / Werte.ZELLE, Order24.VORSTOSS_RING_HOEHE, (p.y - Werte.KARTE_OBEN) / Werte.ZELLE)
+			hd.add_child(s)
+			_cp3d.append(s)
+		var ring: Sprite3D = _cp3d[i]
+		ring.visible = anteil > 0.0
+		var prozent := floori(20.0 * anteil) * 5   # in Fünferschritten neu malen
+		if ring.visible and prozent != _cp3d_prozent[i]:
+			_cp3d_prozent[i] = prozent
+			ring.texture = ImageTexture.create_from_image(Order24.ring_bild(prozent / 100.0, Order24.CP_FARBE))
+
+
 ## Bis zu drei Truppen am Boden (keine Verteidiger der Basis) laufen zu einem verlorenen Checkpoint.
 func _rueckholer(cp: Vector2i) -> void:
 	var p := o24.karte.mitte(cp)
@@ -184,7 +257,7 @@ func myr_wert_von(z: Vector2i) -> float:
 	return o24.wf("myr_wert") * (1.0 + o24.wf("myr_ring_stufe") / 100.0 * float(maxi(0, st - 1)))
 
 
-## Ein Wellenzyklus: jede Myriaden-Fabrik bekommt ihren Wert gutgeschrieben und schickt so viele Einheiten los, wie das
+## Ein Wellenzyklus: jede Myriaden-Fabrik bekommt ihren Wert gutgeschrieben und schickt so viele Einheiten zum Sammeln, wie das
 ## Guthaben hergibt (der Rest bleibt stehen) – so zählt ein Fahnenträger nicht wie ein Hund. Die Produktion kostet Gold.
 func _myr_welle() -> void:
 	var los := 0
@@ -209,6 +282,7 @@ func _myr_welle() -> void:
 		for i in n:
 			var g: Gegner = o24.spiel._neuer_gegner(typ, z, 0)
 			g.position += Vector2(randf_range(-8, 8), randf_range(-8, 8))
+			gegenangriff.neu(g)
 		los += n
 		fab["tor_bis"] = o24.zeit + 0.8   # Brutschmiede – Tor kurz offen, Dampf
 		if o24.spiel.hd != null:

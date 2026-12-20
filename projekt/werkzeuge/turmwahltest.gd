@@ -138,17 +138,25 @@ func _pruefe_alles() -> void:
 	spiel.waehle_turm("frost")
 	spiel.werkzeug = Karte.FREI   # wie Rechtsklick/Esc
 	pruefe(spiel.turm_wunsch == "" and k.turm_wunsch == "" and k.turm_form(t) == "geschuetz", "Werkzeug weglegen: Wahl weg")
+	var hud: Node = spiel._hud
 	spiel.waehle_turm("frost")
+	pruefe(not hud.formen_offen, "waehle_turm ([9]/[0]) öffnet die Tafel nicht")
 	spiel.waehle(Karte.TURM)      # Taste 4
-	pruefe(spiel.turm_wunsch == "" and spiel.werkzeug == Karte.TURM and k.turm_form(t) == "geschuetz", "[4] hebt die Wahl auf, Werkzeug bleibt")
+	pruefe(hud.formen_offen and spiel.turm_wunsch == "frost" and spiel.werkzeug == Karte.TURM, "[4] öffnet die Tafel, die Wahl bleibt")
+	spiel.waehle(Karte.TURM)
+	pruefe(hud.formen_offen and spiel.turm_wunsch == "" and spiel.werkzeug == Karte.TURM and k.turm_form(t) == "geschuetz", "[4] bei offener Tafel hebt die Wahl auf, Werkzeug bleibt")
+	spiel.waehle(Karte.TURM)
+	pruefe(not hud.formen_offen and spiel.werkzeug == Karte.FREI, "[4] ohne Wahl bei offener Tafel legt das Werkzeug weg")
 	spiel.waehle_turm("frost")
 	spiel.waehle(Karte.WALL)
 	pruefe(spiel.turm_wunsch == "" and k.turm_wunsch == "", "anderes Werkzeug: Wahl weg")
 
 	# --- Klick in der Turmformen-Leiste
-	var hud: Node = spiel._hud
 	spiel.werkzeug = Karte.FREI
 	spiel.waehle(Karte.TURM)
+	spiel._meldung_zeit = 0.0
+	hud.aktualisiere(0.0)
+	pruefe(hud._formen.visible and not hud._wahl_marke.visible, "[4]: Tafel offen, keine Marke")
 	var liste: Array = hud.formen_liste()
 	var i := -1
 	for n in liste.size():
@@ -162,7 +170,25 @@ func _pruefe_alles() -> void:
 		ev.pressed = druck
 		hud._formen_klick(ev)
 	pruefe(spiel.turm_wunsch == "frost" and hud.formvorlage == "frost", "Klick auf die Frost-Karte: gewählt, Vorlage an der Maus")
+	hud.aktualisiere(0.0)
+	pruefe(not hud._formen.visible and not hud._tipp.visible, "nach der Wahl: Tafel und Tooltips weg")
+	pruefe(hud._wahl_marke.visible and hud.wahl_art() == "frost", "Marke an Slot 4 nennt die Wahl")
+	spiel.waehle(Karte.TURM)
+	hud.aktualisiere(0.0)
+	pruefe(hud._formen.visible and not hud._wahl_marke.visible and spiel.turm_wunsch == "frost" and hud.formvorlage == "frost", "[4] zeigt die Tafel wieder, Wahl und Vorlage bleiben")
+	for druck: bool in [true, false]:
+		ev.pressed = druck
+		hud._formen_klick(ev)
+	pruefe(not hud.formen_offen and spiel.turm_wunsch == "frost", "Klick auf die markierte Karte: bleibt gewählt, Tafel zu")
+	hud.aktualisiere(0.0)
 	pruefe(spiel.baue(t, Karte.TURM) and str(k.turm_art.get(t, "")) == "frost" and hud.formvorlage == "", "Bauen nach dem Klick: Frostturm, Vorlage weg")
+	spiel._meldung_zeit = 0.0
+	hud.aktualisiere(0.0)
+	pruefe(not hud._formen.visible and not hud._wahl_marke.visible, "nach dem Bau: Tafel bleibt zu")
+	spiel.waehle_turm("frost")
+	spiel.werkzeug = Karte.FREI
+	hud.aktualisiere(0.0)
+	pruefe(not hud._formen.visible and not hud._wahl_marke.visible and hud.formvorlage == "", "Rechtsklick/Esc: Wahl weg, Tafel bleibt zu")
 
 	# --- so baut werkzeuge/replay.gd eine aufgezeichnete Turmart nach (ohne Wahl im Spiel, nur an der Karte)
 	_aufbauen(T_UND_ECKE)

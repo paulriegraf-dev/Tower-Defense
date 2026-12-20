@@ -26,6 +26,8 @@ var _sparer_runde := -1           # Runde, die mit ≥ Erfolge.SPARER_BUDGET beg
 var namhaft: Namhaft               # namhafte Truppen der Sonde 7 (scripts/namhaft.gd)
 var turmfeuer: Turmfeuer            # Feuer der Türme, Magnete, Batterien (scripts/turmfeuer.gd)
 var wirtschaft: Wirtschaft          # Zinsen, Beute, Prämien, Nachschub (scripts/wirtschaft.gd)
+var turm_pfade: TurmPfade          # Stufe 2 und 3 der Formtürme (scripts/turm_pfade.gd)
+var turm_formen: TurmFormen         # die dritten Verwandlungen der Turm-Stufe 4 (scripts/turm_formen.gd)
 var turm_stufe4: TurmStufe4         # Turm-Stufe 4 als Wahl (scripts/turm_stufe4.gd)
 var truppenturm: Truppenturm        # Truppenturm im Normalmodus (scripts/truppenturm.gd)
 var stufenwerk: StufenV2            # Stufen v2 – Wirkungen, Verbund, Besatzung (scripts/stufen_v2.gd); nur mit Experiment aktiv
@@ -234,6 +236,12 @@ func _ready() -> void:
 	wirtschaft = Wirtschaft.new()
 	wirtschaft.richte_ein(self)
 	add_child(wirtschaft)
+	turm_pfade = TurmPfade.new()
+	add_child(turm_pfade)
+	turm_pfade.richte_ein(self)
+	turm_formen = TurmFormen.new()
+	add_child(turm_formen)
+	turm_formen.richte_ein(self)
 	turm_stufe4 = TurmStufe4.new()
 	add_child(turm_stufe4)
 	turm_stufe4.richte_ein(self)
@@ -454,6 +462,7 @@ func _setze_stand(stand: Dictionary) -> void:
 	turmfeuer.abkling.clear()
 	stufenwerk.raeume_auf()
 	turm_stufe4.runde_ende()
+	turm_pfade.runde_ende()
 	truppenturm.runde_ende()
 	var ausbauten := {"stellung": Karte.STELLUNG, "turm": Karte.TURM, "tor": Karte.TOR, "spiegel": Karte.SPIEGEL, "magnet": Karte.MAGNET}
 	for w: Array in stand["waelle"]:
@@ -470,7 +479,7 @@ func _setze_stand(stand: Dictionary) -> void:
 				if art == "turm" and w.size() > 5 and int(w[5]) > 1:
 					karte.turm_stufe[Vector2i(int(w[0]), int(w[1]))] = int(w[5])
 					if w.size() > 6 and str(w[6]) != "":
-						karte.turm_faehigkeit[Vector2i(int(w[0]), int(w[1]))] = Werte.pp_pfad(str(w[6])) if str(karte.turm_art.get(Vector2i(int(w[0]), int(w[1])), "")) == "pliplop" else str(w[6])   # alte PliPlop-Pfade umgedeutet
+						karte.turm_faehigkeit[Vector2i(int(w[0]), int(w[1]))] = Werte.pp_pfad(str(w[6])) if str(karte.turm_art.get(Vector2i(int(w[0]), int(w[1])), "")) == "pliplop" else Werte.turm_faehigkeit(str(w[6]))   # alte PliPlop-Pfade umgedeutet
 					if w.size() > 8 and int(w[5]) >= 4 and str(w[8]) != "":   # Feld 9 = Stufe-4-Verwandlung (fehlt = altes Wertepaket)
 						karte.turm_stufe4[Vector2i(int(w[0]), int(w[1]))] = str(w[8])
 				if art == "turm" and w.size() > 9 and str(w[9]) in ["true", "1", "1.0", "2", "2.0", "3", "3.0"]:   # Feld 10 = Werkstatt-Pilot (fehlt = ohne); 8.12.: Stufe 1..3
@@ -480,6 +489,10 @@ func _setze_stand(stand: Dictionary) -> void:
 					karte.pp_neben[Vector2i(int(w[0]), int(w[1]))] = {"pfad": Werte.pp_pfad(nt[0]), "stufe": clampi(int(nt[1]), 1, Werte.PLIPLOP_NEBEN_MAX)}
 				if art == "turm" and w.size() > 11 and int(w[11]) > 0:   # Feld 12 = was der PliPlop gekostet hat
 					karte.pp_preis[Vector2i(int(w[0]), int(w[1]))] = int(w[11])
+				if art == "turm" and w.size() > 13 and not Werte.turm_stufe_2_eintrag(str(karte.turm_art.get(Vector2i(int(w[0]), int(w[1])), "")), str(w[13])).is_empty():   # Feld 14 = Stufe-2-Wahl (fehlt = altes festes Paket)
+					karte.turm_wahl2[Vector2i(int(w[0]), int(w[1]))] = str(w[13])
+				if art == "turm" and w.size() > 12 and (w[12] as Array).size() == 2:   # Feld 13 = Ziel des Laserzauns (fehlt = automatisch)
+					karte.zaun_ziel[Vector2i(int(w[0]), int(w[1]))] = Vector2i(int(w[12][0]), int(w[12][1]))
 				if art == "stellung" and w.size() > 6 and int(w[5]) > 1:   # MG-Stellung – Stufe und Wahlen
 					var mz := Vector2i(int(w[0]), int(w[1]))
 					karte.mg_stufe[mz] = int(w[5]) - 1
@@ -1344,12 +1357,16 @@ func _zellen_jetzt() -> Dictionary:
 				"stufe": int(karte.turm_stufe.get(z, 1)), "faehigkeit": str(karte.turm_faehigkeit.get(z, ""))}
 			if karte.turm_art.has(z):
 				w["art"] = str(karte.turm_art[z])   # sonst gälte nach dem Laden wieder die Rangfolge
+			if karte.turm_wahl2.has(z):
+				w["turm2"] = str(karte.turm_wahl2[z])   # Feld 14
 			if karte.turm_stufe4.has(z):
 				w["stufe4"] = str(karte.turm_stufe4[z])   # Stufe-4-Verwandlung (Phantom._stand: Feld 9)
 			if karte.pp_neben.has(z):
 				w["pp_neben"] = "%s:%d" % [karte.pp_neben[z]["pfad"], int(karte.pp_neben[z]["stufe"])]   # Feld 11
 			if karte.pp_preis.has(z):
 				w["pp_preis"] = int(karte.pp_preis[z])   # Feld 12 – Erstattung nach dem Laden richtig
+			if karte.zaun_ziel.has(z):
+				w["zaun"] = [karte.zaun_ziel[z].x, karte.zaun_ziel[z].y]   # Feld 13
 			if karte.mg_stufe.has(z):   # MG-Stellung – Stufe + 1 und Wahlen im selben Feld wie beim Turm
 				w["stufe"] = int(karte.mg_stufe[z]) + 1
 				w["faehigkeit"] = "|".join(PackedStringArray(karte.mg_wahl.get(z, [])))
@@ -2103,6 +2120,7 @@ func _fabriken_tick(delta: float) -> void:
 				order24.neue_einheit(e)   # Befehl 24 – Truppen schwächer
 			einheiten.append(e)
 			(f["einheiten"] as Array).append(e)
+			turm_pfade.neue_truppe(f, e)
 			if order24 != null and order24.eins_je_takt():
 				return
 
@@ -2508,7 +2526,7 @@ func funk_faktor(stellung: Vector2i) -> float:
 			bester = minf(bester, float(karte.turm_wert(z, "feuer_faktor")))
 	if Werte.v2("scharfschuetze"):
 		bester = minf(bester, stufenwerk.funk_zusatz(stellung))   # Späher für den Turm am Funkturm
-	return bester
+	return minf(bester, turm_formen.netz_faktor(stellung))
 
 
 ## Funkturm mit Peilsender: Truppen in dieser Stellung sehen durch Rauch.
@@ -2517,20 +2535,22 @@ func peilung(stellung: Vector2i) -> bool:
 		return false
 	if stufenwerk.peilt(stellung):
 		return true   # Späher für den Turm als Besatzung – Stellungen daneben sehen durch Rauch
+	if turm_formen.netz_peilt(stellung):
+		return true
 	for z: Vector2i in karte.turm_art:
 		if karte.turm_art[z] == "funk" and karte.turm_aktiv(z) and karte.turm_wert(z, "peilung", false) and Vector2(stellung - z).length() <= float(karte.turm_wert(z, "reichweite")):
 			return true
 	return false
 
 
-## Heilturm mit Feldlazarett: Fällt die Truppe `e` in seinem Umkreis, steht sie mit halbem Leben wieder auf (so oft je Runde und Turm, wie „lazarett“ sagt).
+## Heilturm mit Feldlazarett (nur im Brakk-Mode): Fällt die Truppe `e` in seinem Umkreis, steht sie mit halbem Leben wieder auf (so oft je Runde und Turm, wie „lazarett“ sagt).
 func lazarett_rettet(e: Einheit) -> bool:
 	if order24 != null and order24.nemesis != null and order24.nemesis.rettet(e):
 		return true   # Befehl 24 – Eliten sterben nicht, sie werden kampfunfähig und geborgen (nemesis.gd)
 	if e.has_meta("koloss"):
 		return false   # der Wandelturm-Koloss steht nicht wieder auf
 	if turm_stufe4.rettet(e):
-		return true   # Wiederaufbereiter (Heilturm Stufe 4), kommt zum Feldlazarett dazu
+		return true   # Wiederaufbereiter (Heilturm Stufe 4)
 	for z: Vector2i in karte.turm_art:
 		if karte.turm_art[z] == "heil" and karte.turm_aktiv(z) and int(_lazarett_genutzt.get(z, 0)) < int(karte.turm_wert(z, "lazarett", 0)) \
 				and karte.mitte(z).distance_to(e.position) <= float(karte.turm_wert(z, "reichweite")) * Werte.ZELLE:
@@ -2690,7 +2710,7 @@ func schild_deckung(herkunft: Vector2, betroffen: Array) -> Dictionary:
 	if herkunft == Vector2.INF or betroffen.is_empty():
 		return deckung
 	for h: Gegner in gegner:
-		if h.rolle != "schild" or h.leben <= 0.0 or _geschuetzt(h):
+		if h.rolle != "schild" or h.leben <= 0.0 or _geschuetzt(h) or h.front_offen():
 			continue
 		var vor := h.position - herkunft
 		if vor.length() <= 4.0 or absf(h.blick.angle_to(-vor)) > deg_to_rad(Werte.SCHILD_FRONT_WINKEL):
@@ -2731,6 +2751,7 @@ func starte_welle(erzwingen: bool = false) -> void:
 	_leerstart_frist = 0.0
 	_schild_fuer = Karte.KEINE
 	_schild_start = Karte.KEINE
+	turm_stufe4.zaun.beende()
 	_bezahlt.clear()   # ab jetzt gilt für alles Gebaute die normale Erstattung
 	_bau_stapel.clear()
 	bau_zurueck.leeren()
@@ -3224,6 +3245,7 @@ func _naechste_bauphase() -> void:
 	einheiten.clear()
 	stufenwerk.raeume_auf()
 	turm_stufe4.runde_ende()   # Krater und Eis weg, Schilde verfallen
+	turm_pfade.runde_ende()
 	truppenturm.runde_ende()   # Besatzung voll, Koloss zurück
 	turmfeuer.pp_runde_ende()   # Breitwalzen wieder auf, Leben voll
 	for tz: Vector2i in turmfeuer.werkschutz.keys():   # Rundenende – der Werkschutz ist wieder vollzählig im Truppenturm
@@ -3244,6 +3266,7 @@ func _naechste_bauphase() -> void:
 		(fabriken[z]["einheiten"] as Array).clear()
 	_auswahl = null
 	karte.posten.clear()
+	karte.posten2.clear()
 	karte.besatzung.clear()
 	namhaft.runde_ende()   # Überlebende marschieren zum HQ
 	karte.fortschritt.clear()
@@ -3287,8 +3310,8 @@ func gefahrenzellen(radius: float = Werte.GEFAHR_RADIUS) -> Dictionary:
 
 ## Schutzschild: Gegner in ihrer Zone sind bis zur letzten Runde nicht angreifbar.
 func _geschuetzt(g: Gegner) -> bool:
-	if order24 != null and g == order24.brakk_ziel:
-		return false   # Befehl 24 – am Myriaden-HQ gibt es keinen Schild, Brakk ist dort nicht sicher
+	if order24 != null and (g == order24.brakk_ziel or order24.geheim):
+		return false   # Befehl 24 – am Myriaden-HQ gibt es keinen Schild, weder für Brakk noch für seine Myriaden
 	return not endkampf and karte.zelle_bei(g.position).x < Werte.ZONE_SPALTEN
 
 
@@ -3512,16 +3535,15 @@ func schalte_zuweisung(fabrik: Vector2i, stellung: Vector2i) -> void:
 		liste.erase(stellung)
 	else:
 		# Eine Stellung gehört nur einer Fabrik: bei einer anderen austragen
-		for f2: Vector2i in fabriken:
-			if f2 != fabrik:
-				(fabriken[f2].get("stellungen", []) as Array).erase(stellung)
+		# (ein MG-Nest mit zweitem Platz: je Platz einer)
+		var andere: Array = mg_stellung.pfeile(stellung)
+		for i in andere.size() - (1 if mg_stellung.zweiter_platz(stellung) else 0):
+			(fabriken[andere[i]].get("stellungen", []) as Array).erase(stellung)
 		liste.append(stellung)
 		erfolg("fester_platz")
+		fabriken[fabrik]["stellungen"] = liste
 		# Sitzt dort eine fremde Truppe, räumt sie den Platz
-		var inh: Variant = karte.posten.get(stellung)
-		if inh != null and is_instance_valid(inh) and inh.fabrik_zelle != fabrik:
-			karte.posten.erase(stellung)
-			inh.verdraengt()
+		mg_stellung.raeume_platz(stellung, fabrik)
 	fabriken[fabrik]["stellungen"] = liste
 	_notiere({"a": "zuweisung", "x": fabrik.x, "y": fabrik.y, "sx": stellung.x, "sy": stellung.y})
 	melde(tr("Stellungen dieser Fabrik: %d zugewiesen%s") % [zugewiesen(fabrik).size(), "" if not zugewiesen(fabrik).is_empty() else tr(" – die Truppen wählen wieder frei")], 3.0)
@@ -4032,6 +4054,7 @@ func turm_takt(z: Vector2i) -> float:
 	verbund *= elitewellen.turm_takt(z)   # Schall-Granate, EMP
 	verbund *= held_aura.turm_takt(z)   # Überladung des Helden Irrtürmer
 	verbund *= truppenturm.takt(z)   # Leitwerk des Truppenturms
+	verbund *= turm_formen.turm_takt(z)   # Wiederaufbereiter mit Instandsetzung
 	if turm_ueberladen.is_empty() or not turm_ueberladen.has(z):
 		return verbund
 	var e: Array = turm_ueberladen[z]
@@ -4681,6 +4704,7 @@ func einheit_gefallen(e: Einheit) -> void:
 	if order24 != null:
 		order24.gefallen(e)   # Befehl 24 – Sprengladung als Drop
 	namhaft.gefallen(e)   # Marken im Umkreis, Name der Gefallenen weg
+	turm_pfade.gefallen(e)   # Einsatzfunk
 	einheiten.erase(e)
 	Ton.am_ort(self, "death-tc", e.position)
 	if Werte.grafik_neu:
@@ -5420,19 +5444,23 @@ func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	return true
 
 
-## Turm aufwerten: Stufe 2 fest, Stufe 3 mit einer Fähigkeit aus Werte.TURM_STUFE_3.
+## Turm aufwerten: `faehigkeit` ist die Wahl der nächsten Stufe (Stufe 2 nur mit stufe2_wahl_an, sonst fest).
 func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	if karte.turm_art.get(z, "") == "pliplop":
 		return turmfeuer.werte_pliplop_auf(z, faehigkeit)   # PliPlop 3cK
 	if karte.turm_art.get(z, "") == "truppen" and truppenturm.an():
 		return truppenturm.werte_auf(z, faehigkeit)   # drei Pfade
+	faehigkeit = Werte.turm_faehigkeit(faehigkeit)   # alte Protokolle
 	var stufe := int(karte.turm_stufe.get(z, 1))
 	if stufe >= Werte.turm_max_stufe():   # höchste Turmstufe je Anführer (Brakk: 3)
 		return false
 	var art: String = karte.turm_art.get(z, "geschuetz")
-	if stufe == 2 and not (Werte.TURM_STUFE_3[art] as Dictionary).has(faehigkeit):
+	var wahl2 := faehigkeit if stufe == 1 and stufe2_wahl_an(art) else ""   # ohne Wahl: das alte feste Paket (ältere Protokolle)
+	if wahl2 != "" and Werte.turm_stufe_2_eintrag(art, wahl2).is_empty():
 		return false
-	var wahl4 := stufe == 3 and stufe4_wahl_an(art)   # Stufe 4 = eine von zwei Verwandlungen
+	if stufe == 2 and not Werte.turm_stufe_3(art).has(faehigkeit):
+		return false
+	var wahl4 := stufe == 3 and stufe4_wahl_an(art)   # Stufe 4 = eine Verwandlung
 	if wahl4:
 		if Werte.stufe4_eintrag(art, faehigkeit).is_empty():
 			return false
@@ -5450,10 +5478,15 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	var eintrag := {"a": "upgrade", "x": z.x, "y": z.y, "stufe": stufe + 1}
 	Auftraege.zaehle(auftrag, "upgrade")
 	var name: String = Werte.TURMARTEN[art]["name"]
-	if stufe == 2:
+	if wahl2 != "":
+		karte.turm_wahl2[z] = wahl2
+		eintrag["turm2"] = wahl2
+		var e2 := Werte.turm_stufe_2_eintrag(art, wahl2)
+		melde(tr("%s Stufe 2 – %s: %s") % [tr(name), tr(str(e2["name"])), tr(str(e2["text"]))], 5.0)
+	elif stufe == 2:
 		karte.turm_faehigkeit[z] = faehigkeit
 		eintrag["faehigkeit"] = faehigkeit
-		var f3: Dictionary = Werte.TURM_STUFE_3[art][faehigkeit]
+		var f3: Dictionary = Werte.turm_stufe_3(art)[faehigkeit]
 		melde(tr("%s Stufe 3 – %s: %s") % [tr(name), tr(str(f3["name"])), tr(str(f3["text"]))], 6.0)
 	elif stufe == 3 and wahl4:
 		karte.turm_stufe4[z] = faehigkeit
@@ -5471,7 +5504,12 @@ func werte_turm_auf(z: Vector2i, faehigkeit: String = "") -> bool:
 	return true
 
 
-## Stufe 4 ist eine Wahl zwischen zwei Verwandlungen (Werte.TURM_STUFE_4_WAHL) – im Normalmodus,
+## Stufe 2 der Formtürme ist eine Wahl aus drei (Werte.TURM_STUFE_2_WAHL) – nicht im Brakk-Mode und in Befehl 24.
+func stufe2_wahl_an(art: String) -> bool:
+	return not brakk_modus and order24 == null and Werte.TURM_STUFE_2_WAHL.has(art)
+
+
+## Stufe 4 ist eine Wahl zwischen den Verwandlungen (Werte.TURM_STUFE_4_WAHL) – im Normalmodus,
 ## in der Sandbox und in der Phantom-Verteidigung. Der Brakk-Mode behält das alte Wertepaket (TURM_STUFE_4).
 func stufe4_wahl_an(art: String) -> bool:
 	return Werte.turm_max_stufe() >= 4 and not brakk_modus and order24 == null and Werte.TURM_STUFE_4_WAHL.has(art)
@@ -5661,7 +5699,11 @@ func waehle(typ: int) -> void:
 			werkzeug = Karte.TURM
 			_brakk_turm_setzen()
 		return
+	if typ == Karte.TURM and werkzeug == Karte.TURM and _hud and _hud.formen_zeigen():
+		return   # die Formen-Tafel war nach der Wahl zu: wieder zeigen, die Wahl bleibt
 	werkzeug = Karte.FREI if werkzeug == typ and turm_wunsch == "" else typ
+	if typ == Karte.TURM and _hud:
+		_hud.formen_offen = werkzeug == Karte.TURM
 	if turm_wunsch != "" and _hud:
 		_hud.formvorlage = ""   # mit der Turmwahl geht auch ihre Vorlage
 	turm_wunsch = ""
@@ -5748,6 +5790,7 @@ func waehle_turm(art: String) -> void:
 		turm_wunsch = art
 	if _hud:
 		_hud.formvorlage = ""
+		_hud.formen_offen = false   # [9] und [0] wählen direkt, ohne Tafel
 
 
 ## Warum der Wunschturm hier nicht geht ("" = geht). `mit_wall`: beim PliPlop auf freiem Feld wird der Erdwall mitgebaut.
@@ -5869,6 +5912,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.button_index == MOUSE_BUTTON_RIGHT:
 				_setze_basis = false
 		return
+	if turm_stufe4.zaun.an():
+		turm_stufe4.zaun.eingabe(event, z)
+		return
 	if not _wurfziel_fuer.is_empty():
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
@@ -5955,7 +6001,7 @@ func _taste_gedrueckt(code: Key) -> void:
 			# nichts gewählt, nichts offen: Esc öffnet das Pausenmenü (16.11.)
 			var war_leer := werkzeug == Karte.FREI and not _lexikon.visible and not _nachschlag.visible \
 				and not _fabrikmenue.visible and not kommandant_gewaehlt() and _wurfziel_fuer.is_empty() \
-				and not _bestaetigung.visible and _schild_fuer == Karte.KEINE and phase != Phase.ENDE
+				and not _bestaetigung.visible and _schild_fuer == Karte.KEINE and not turm_stufe4.zaun.an() and phase != Phase.ENDE
 			if war_leer:
 				_hud.pause_an()
 				return
@@ -5968,6 +6014,7 @@ func _taste_gedrueckt(code: Key) -> void:
 			werkzeug = Karte.FREI
 			_schild_fuer = Karte.KEINE
 			_schild_start = Karte.KEINE
+			turm_stufe4.zaun.beende()
 			_bestaetigung.visible = false
 			if not _wurfziel_fuer.is_empty():
 				wurf_schleuder.beende_ziel()
@@ -6165,6 +6212,8 @@ func hinweis_text(unter_maus: int = Karte.FREI) -> Array:
 				return [grund, true]
 			var n := energieschild.schild_felder(_schild_start, unter).size()
 			return [tr("Energieschild: %d %s · hält %d Schaden aus") % [n, tr("Feld") if n == 1 else tr("Felder"), roundi(Werte.schild_leben(n))], false]
+	if turm_stufe4.zaun.an():
+		return turm_stufe4.zaun.hinweis()
 	if _meldung_zeit > 0.0:
 		return [_meldung, false]
 	if phase == Phase.KAMPF and not endkampf:
@@ -6207,7 +6256,7 @@ func _werkzeug_tipp(typ: int) -> String:
 			if turm_wunsch == "truppen":
 				return tr("Truppenturm (%d): auf einen Erdwall mit zwei freien Nachbarwällen setzen (in einer Mauer oder an einer Ecke).") % Werte.KOSTEN_TURM
 			if TURMWUNSCH_BEDINGUNG.has(turm_wunsch):
-				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. [4] hebt die Wahl auf.") % tr(str(Werte.TURMARTEN[turm_wunsch]["name"]))
+				return tr("Gewählt: nur %s. Ein Klick baut keinen anderen Turm. Rechtsklick hebt die Wahl auf.") % tr(str(Werte.TURMARTEN[turm_wunsch]["name"]))
 			return ""   # kein Erklärtext mehr – die Formen-Tafel oben erklärt sich selbst (und das Tutorial)
 		Karte.BATTERIE:
 			return tr("Mit Pilotenfabrik (drei Felder, [T] dreht): feuert weit und flächig, sobald %d Piloten darin sitzen.") % int(Werte.BATTERIE["plaetze"])

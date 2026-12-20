@@ -29,6 +29,7 @@ const QUELLEN := {"pistole": "Pistolen", "tumble": "Tumble-Schuss", "lanze": "La
 	"band": "Band", "falschgeld": "Falschgeld", "inflation": "Inflation", "erdbeben": "Erdbeben", "pfaendung": "Pfändung", "jackpot": "Jackpot",
 	"muenzfaecher": "Münzfächer", "wuerfelwurf": "Würfelwurf", "geldwirbel": "Geldwirbel",
 	"zahltag": "Zahltag", "kurssturz": "Kurssturz", "sturmlauf": "Sturmlauf",
+	"geschuetz": "Myriaden-Geschütz",   # Befehl 24, Überläufer
 	"ladestrahl": "Ladestrahl", "leihschild": "Sondes Schild", "begleiter": "PliPlop-Begleiter"}
 ## welche Quellen je Anführer gezeigt werden (Reihenfolge = Anzeige; Brakk wie bisher)
 const QUELLEN_JE := {

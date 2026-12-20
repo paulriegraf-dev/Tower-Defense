@@ -392,7 +392,7 @@ func _setze_spielart(m: String) -> void:
 	if m == _modus():
 		return
 	if m == "rogue":
-		spiel.add_child(ModLeiste.Tafel.new(tr("Befehl 24"), tr("Befehl 24 baut auf seiner Vorlage auf (Technoclan-Lager, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."),
+		spiel.add_child(ModLeiste.Tafel.new(tr("Befehl 24"), tr("Befehl 24 baut auf seiner Vorlage auf (Technoclan-Fabriken, Jagdtrupps, eigene Regeln). Die Vorlage öffnen? Nicht gespeicherte Änderungen gehen verloren."),
 			[[tr("Öffnen"), func() -> void:
 				_oeffne(VORLAGEN_EXTRA[0])
 				datei = ""
@@ -914,11 +914,14 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "stufe2_ab", tr("Wellen Stufe 2 ab (s)"), 30, 0, 3600, Order24.STANDARD)
 		_zahl(l, o, "faehigkeit_ab", tr("Wellen mit Fähigkeit ab (s)"), 30, 0, 3600, Order24.STANDARD)
 		_zahl(l, o, "staerke_je_min", tr("Schaden je Minute (%)"), 1, 0, 50, Order24.STANDARD)
+		_zahl(l, o, "staerke_deckel_ab", tr("Schaden flacher ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "staerke_spaet", tr("Schaden danach je Minute (%)"), 1, 0, 50, Order24.STANDARD)
 		_zahl(l, o, "tempo_je_min", tr("Tempo je Minute (%)"), 1, 0, 20, Order24.STANDARD)
 		_zahl(l, o, "leben_je_min", tr("Leben je Minute (%)"), 1, 0, 50, Order24.STANDARD)
-		_zahl(l, o, "lager_neu_ab", tr("Neue Lager ab (s)"), 30, 0, 3600, Order24.STANDARD)
-		_zahl(l, o, "lager_neu_takt", tr("Neues Lager alle (s)"), 10, 10, 1200, Order24.STANDARD)
-		_zahl(l, o, "lager_max", tr("Lager höchstens"), 1, 1, 16, Order24.STANDARD)
+		_zahl(l, o, "frueh_leben", tr("Mehr Leben am Anfang (%)"), 5, 0, 200, Order24.STANDARD)
+		_zahl(l, o, "lager_neu_ab", tr("Neue Fabriken ab (s)"), 30, 0, 3600, Order24.STANDARD)
+		_zahl(l, o, "lager_neu_takt", tr("Neue Fabrik alle (s)"), 10, 10, 1200, Order24.STANDARD)
+		_zahl(l, o, "lager_max", tr("Fabriken höchstens"), 1, 1, 16, Order24.STANDARD)
 		_zahl(l, o, "tore_ab", tr("Tore ab (s)"), 30, 0, 3600, Order24.STANDARD)
 		_zahl(l, o, "tore_max", tr("Tore höchstens"), 1, 0, 12, Order24.STANDARD)
 		l.abschnitt(tr("Befehl 24 – Überläufer"))
@@ -936,6 +939,8 @@ func _stellschrauben(l: ModLeiste) -> void:
 			o["vorstoss"] = not bool(o.get("vorstoss", true))
 			_geaendert())
 		_zahl(l, o, "vorstoss_sek", tr("HQ halten (s)"), 2, 2, 120, Order24.STANDARD)
+		_zahl(l, o, "hq_anteil", tr("Anteil jeder Welle zum HQ (%)"), 5, 0, 100, Order24.STANDARD)
+		_zahl(l, o, "hq_max", tr("HQ-Gänger höchstens"), 1, 0, 20, Order24.STANDARD)
 		_zahl(l, o, "brakk_schaden", tr("Schaden an Brakk (%)"), 5, 5, 300, Order24.STANDARD)
 		l.abschnitt(tr("Befehl 24 – Karte, Hilfen und Gold"))
 		var karten: Array = [["", tr("Zufall")], ["phantom", tr("Phantom")]]
@@ -948,7 +953,7 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "fabriken_innen", tr("Fabriken im Schild"), 1, 0, 6, Order24.STANDARD)
 		_zahl(l, o, "stufe_innen", tr("Stufe der Schild-Fabriken"), 1, 0, 3, Order24.STANDARD)
 		_zahl(l, o, "besatzung_innen", tr("Verteidiger je Schild-Fabrik"), 1, 0, 8, Order24.STANDARD)
-		_zahl(l, o, "lager_tuerme", tr("Türme je Lager"), 1, 0, 3, Order24.STANDARD)
+		_zahl(l, o, "lager_tuerme", tr("Türme je Fabrik"), 1, 0, 3, Order24.STANDARD)
 		_zahl(l, o, "truppen_leben", tr("Leben der Truppen (%)"), 5, 20, 200, Order24.STANDARD)
 		_zahl(l, o, "turm_wall_bonus", tr("Turm-Reichweite gegen Brakk auf Wällen (+Felder)"), 1, 0, 5, Order24.STANDARD)
 		_zahl(l, o, "xp_fabrik", tr("Erfahrung Fabrik"), 5, 0, 200, Order24.STANDARD)
@@ -963,6 +968,14 @@ func _stellschrauben(l: ModLeiste) -> void:
 		_zahl(l, o, "praemie_stellung", tr("Prämie Stellung"), 5, 0, 999, Order24.STANDARD)
 		_zahl(l, o, "praemie_kill", tr("Kopfgeld je Kill"), 1, 0, 99, Order24.STANDARD)
 		_zahl(l, o, "kill_frist", tr("Kopfgeld wieder voll (s)"), 5, 5, 300, Order24.STANDARD)
+		_zahl(l, o, "boss_bereit_vor", tr("Boss: keine Wellen so lange vorher (s)"), 5, 0, 180, Order24.STANDARD)
+		_zahl(l, o, "boss_rueckzug_min", tr("Boss: Rückzug mindestens (s)"), 5, 0, 60, Order24.STANDARD)
+		_zahl(l, o, "boss_rueckzug_max", tr("Boss: Rückzug höchstens (s)"), 5, 0, 120, Order24.STANDARD)
+		_zahl(l, o, "boss_abstand_min", tr("Boss: Abstand nach dem Duell (s)"), 10, 30, 600, Order24.STANDARD)
+		_zahl(l, o, "arena_rest_sek", tr("Kampfplatz: Truppen kämpfen noch (s)"), 1, 0, 20, Order24.STANDARD)
+		_zahl(l, o, "boss_ruhe_sek", tr("Boss: Ruhe nach dem Duell (s)"), 5, 0, 120, Order24.STANDARD)
+		_zahl(l, o, "funk_abstand", tr("Funk: Abstand der Gespräche (s)"), 10, 20, 600, Order24.STANDARD)
+		_zahl(l, o, "funk_ruhe_felder", tr("Funk: Ruhe im Umkreis (Felder)"), 1, 4, 30, Order24.STANDARD)
 		_zahl(l, o, "praemie_wall", tr("Prämie Erdwall"), 5, 0, 999, Order24.STANDARD)
 		_zahl(l, o, "praemie_sabotage", tr("Prämie Sabotage"), 5, 0, 999, Order24.STANDARD)
 		l.text(tr("Tipp: Gold kauft Ringe am Lichtterminal – höhere Prämien machen Brakk schneller stark."))

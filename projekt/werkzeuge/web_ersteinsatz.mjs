@@ -8,6 +8,8 @@
 // Playwright: `npm i playwright-core` in einem Ordner AUSSERHALB des Projekts (Godot liest sonst node_modules ein),
 // dann PLAYWRIGHT=<Ordner>/node_modules/playwright-core. Benutzt das installierte Google Chrome (Kanal "chrome").
 // Das Fenster geht auf den rechten Bildschirm (--x, Standard 1920), Paul spielt nebenbei.
+// --headless: ohne Fenster und ohne Ton.
+// --groesse 1920x1080: Fenstergröße (Standard 1280x720).
 // --bilder <ordner>: je Schritt ein Bildschirmfoto (Bildvergleich vorher/nachher; Zeiten dann nicht werten).
 import { createServer } from "node:http";
 import { readFile, stat, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -35,6 +37,7 @@ const ALLE = [
 const faelle = (arg("faelle", "") || ALLE.join(",")).split(",").map((f) => f.trim()).filter(Boolean);
 const aus = arg("aus", "");
 const xpos = arg("x", "1920");
+const [breite, hoehe] = arg("groesse", "1280x720").split("x").map(Number);
 
 // ------------------------------------------------------------------ Seite ausliefern (COOP/COEP wie im Netz)
 let basis = arg("url", "");
@@ -111,8 +114,8 @@ for (const fall of faelle) {
 	const [held, sicht, szene] = fall.split(" ");
 	const profil = await mkdtemp(join(tmpdir(), "td_web_"));
 	const ctx = await chromium.launchPersistentContext(profil, {
-		channel: "chrome", headless: false, viewport: { width: 1280, height: 720 },
-		args: [`--window-position=${xpos},0`, "--autoplay-policy=no-user-gesture-required", "--ignore-gpu-blocklist", "--disable-background-timer-throttling",
+		channel: "chrome", headless: process.argv.includes("--headless"), viewport: { width: breite, height: hoehe },
+		args: [...(process.argv.includes("--headless") ? ["--mute-audio"] : []), `--window-position=${xpos},0`, "--autoplay-policy=no-user-gesture-required", "--ignore-gpu-blocklist", "--disable-background-timer-throttling",
 			"--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"],
 	});
 	const seite = ctx.pages()[0] || (await ctx.newPage());

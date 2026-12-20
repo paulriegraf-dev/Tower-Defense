@@ -209,6 +209,13 @@ Hauptmann → Captain, Oberst → Colonel, General → General.
 | Tor | Gate |
 | Stellung | Post |
 | MG-Stellung, MG-Nest | MG Nest |
+| Weitbereich (Heilturm) | Wide Range |
+| Übernahme (Karussell) | Takeover |
+| Salvenführer | Salvo Leader |
+| Fokusstrahl | Focus Beam |
+| Kältespeicher | Cold Storage |
+| Heilmunition | Medic Rounds |
+| Fabriknetz | Factory Link |
 | Turm | Tower |
 | Formturm, Formtürme | Formation Tower(s) |
 | Geschützturm | Gun Tower |

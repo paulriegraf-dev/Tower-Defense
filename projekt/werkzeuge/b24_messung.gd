@@ -126,11 +126,16 @@ func _schiessen(k: Kommandant, delta: float) -> void:
 			nah = e.position.distance_to(k.position)
 			bester = e
 	if bester != null:
+		o.hqgang.getroffen(bester)
 		bester.nimm_schaden(dps * (1.0 + 0.08 * o.zeit / 60.0) * delta / maxf(Engine.time_scale, 0.01))   # wächst mit Stufen und Ringen
 
 
 func _zaehlen(k: Kommandant) -> void:
 	var m := int(o.zeit / 60.0) + 1
+	var summe := 0.0
+	for x: float in o.schaden_an_brakk.values():
+		summe += x
+	schaden_minute[m] = summe
 	var lebend := 0
 	var neue_wellen := {}
 	for nr in o.trupps.size():
@@ -187,6 +192,20 @@ func _auswerten() -> void:
 		b += "%4d" % int(je_minute.get(m, 0))
 		c += "%4d" % int(max_minute.get(m, 0))
 	print(a + "\n" + b + "\n" + c)
+	var schaden := "B24 Schaden je Minute"
+	var leben := "B24 Leben ×"
+	var kraft := "B24 Schaden ×"
+	for m in range(1, int(minuten) + 1):
+		schaden += " %d" % roundi(float(schaden_minute.get(m, 0.0)) - float(schaden_minute.get(m - 1, 0.0)))
+		leben += " %.2f" % o.leben_mal(m * 60.0, true)
+		kraft += " %.2f" % o.schaden_mal(m * 60.0)
+	print(schaden + "\n" + leben + "\n" + kraft)
+	var kann := {}
+	for l: Dictionary in o.nemesis.faehigkeiten.log:
+		if str(l["was"]) == "an":
+			kann[l["f"]] = int(kann.get(l["f"], 0)) + 1
+	print("B24 Elite-Fähigkeiten %s · Speerspitze %s" % [str(kann), str(o.speerspitze.zaehler)])
+	print("B24 HQ-Gänger %s · eingenommen %s · Ring %d %%" % [str(o.hqgang.zaehl), str(o.hq_eingenommen), roundi(o.vorstoss_anteil * 100.0)])
 	for w: Dictionary in wellen:
 		print("B24 Welle %2d bei %3.0f s · %2d Mann · %-11s · Ausgang %-12s · an nach %5.1f s aus %s" % [int(w["welle"]), float(w["t"]), int(w["n"]), str(w["taktik"]), str(w["ausgang"]), float(w["nach"]), str(w["richtung"])])
 	var q: Array = o.schaden_an_brakk.keys()

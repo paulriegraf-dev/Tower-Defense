@@ -19,7 +19,7 @@ func ablauf(tour: Tour) -> void:
 	tour.ignoriere("^\\d+ ?%$")
 	tour.ignoriere("^[01 ·]+$")        # Funk des Schwarms, je nach Bild halb getippt
 	tour.ignoriere("^!$")              # Hinweiszeichen der Minikarte
-	tour.ignoriere("^\\[F\\] halten:|^\\[C\\] Sprengladung setzen$|^Technoclan am Checkpoint|^Checkpoint – ")   # hängt vom Standort ab
+	tour.ignoriere("^\\[F\\] halten|^\\[C\\] Sprengladung setzen$|^Zu viele Technoclan|^Checkpoint – ")   # hängt vom Standort ab
 	var o: Order24 = null
 	var bis := Time.get_ticks_msec() + 30000
 	while Time.get_ticks_msec() < bis and (o == null or o.verrat == null):

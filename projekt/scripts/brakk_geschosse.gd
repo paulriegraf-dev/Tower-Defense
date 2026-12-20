@@ -29,6 +29,7 @@ var treffer_von := Vector2.INF # woher der letzte Treffer kam (für den Randblit
 var treffer_ms := -100000      # … und wann (ms)
 var abgefeuert := 0            # Zähler für den Test
 var getroffen := 0
+var _von_oben := false         # der Treffer, der gerade gerechnet wird, ist Fläche oder Wurf (geht am Holo-Schild vorbei)
 var gruppen_treffer := {}      # I-3: Treffer je Gruppe (Salve des Herausforderers)
 var verglueht := 0               # J-3: Prüfung – so viele Geschosse sind am Ende ihrer Lebensdauer verglüht
 
@@ -344,7 +345,9 @@ func weiter(dt: float) -> void:
 		if not z.is_empty() and not bool(z["durchlass"]) and float(z["sprung"]) <= Werte.BRAKK_SPRUNG_BODEN \
 				and (z["pos"] as Vector2).distance_to(b["mitte"]) <= float(b["r"]) + Werte.BRAKK_RUMPF * Werte.ZELLE \
 				and not (bool(b.get("boss", false)) and float(z.get("fuss", 0.0)) > 0.8):   # sein Feuer am Boden reicht nicht auf den Wall
+			_von_oben = true
 			_treffe_gezaehlt("brand" if bool(b.get("boss", false)) else "", float(b["dps"]) * dt, str(b.get("typ", "plasmawerfer")), str(b["quelle"]), b["mitte"], false)   # C2: Brandfächer zählt wie seine Treffer (J-7: als „brand“)
+			_von_oben = false
 	braende = braende.filter(func(b: Dictionary) -> bool: return float(b["rest"]) > 0.0)
 	noch = []
 	for w: Dictionary in wuerfe:
@@ -378,9 +381,12 @@ func _wurf_landet(w: Dictionary, z: Dictionary) -> void:
 	var wo: Vector2 = w["nach"]
 	var r := float(w["r"])
 	if not z.is_empty() and not bool(z["durchlass"]) and float(z["sprung"]) <= Werte.BRAKK_SPRUNG_BODEN \
+			and (not w.has("ebene") or absf(float(z.get("boden", 0.0)) - float(w["ebene"])) < 0.5) \
 			and (z["pos"] as Vector2).distance_to(wo) <= r + Werte.BRAKK_RUMPF * Werte.ZELLE:
 		getroffen += 1
+		_von_oben = true
 		_treffe_gezaehlt(str(w.get("zaehl", "")), float(w["schaden"]), str(w.get("typ", "plasmawerfer")), str(w["quelle"]), w["von"], true)   # C2: Mörser zählt wie seine Treffer (J-7: als „moerser“)
+		_von_oben = false
 	if float(w["brand"]) > 0.0:
 		braende.append({"mitte": wo, "r": r, "rest": float(w["brand"]), "dps": float(w["dps"]), "quelle": w["quelle"]})
 	if spiel != null:
@@ -460,8 +466,10 @@ func _geschoss_weiter(g: Dictionary, dt: float, z: Dictionary) -> bool:
 	var s_neu := minf(s_alt + float(g["tempo"]) * dt, float(g["lang"]))
 	g["s"] = s_neu
 	if not z.is_empty() and not bool(g.get("harmlos", false)) and not bool(z["durchlass"]) and not ((bool(g["boden"]) or bool(g.get("flach", false))) and float(z["sprung"]) > Werte.BRAKK_SPRUNG_BODEN):   # C2: flache Schüsse (Ringsalve) – darüber springen
-		var p := Geometry2D.get_closest_point_to_segment(z["pos"], von + r * s_alt, von + r * s_neu)
-		if p.distance_to(z["pos"]) <= float(g["radius"]) + Werte.BRAKK_RUMPF * Werte.ZELLE:
+		var wo_er: Vector2 = z.get("ort", z["pos"]) if g.has("hoehen") else z["pos"]   # mit Schusshöhen zählt der Fußpunkt der Figur
+		var p := Geometry2D.get_closest_point_to_segment(wo_er, von + r * s_alt, von + r * s_neu)
+		if p.distance_to(wo_er) <= float(g["radius"]) + Werte.BRAKK_RUMPF * Werte.ZELLE \
+				and (not g.has("hoehen") or NemesisHoehe.trifft(z, _hoehe(g, von.distance_to(p)))):
 			getroffen += 1
 			_treffe_gezaehlt(str(g.get("zaehl", "")), float(g["schaden"]), str(g["typ"]), str(g["quelle"]), von, true)   # H-11: Treffer zählen unter ihrer Art
 			if g.has("bei_treffer"):
@@ -483,6 +491,9 @@ func _geschoss_weiter(g: Dictionary, dt: float, z: Dictionary) -> bool:
 			_abprallen(g, ende)   # C2: Plasmawerfer – vom Erdwall oder der Lichtwand zurück
 			_geschoss_bild_setzen(g)
 			return true
+		if bool(g.get("luft", false)):   # frei in der Luft verglüht er ohne Einschlag (NemesisHoehe)
+			_bild_weg(g)
+			return false
 		_einschlag_bild(ende, _hoehe(g, s_neu), g, false)
 		if bool(g["boden"]):
 			_plasma_landet(g, ende, z, true)
@@ -601,7 +612,9 @@ func _plasma_landet(g: Dictionary, wo: Vector2, z: Dictionary, flaeche: bool) ->
 	if flaeche and not z.is_empty() and not bool(z["durchlass"]) and float(z["sprung"]) <= Werte.BRAKK_SPRUNG_BODEN \
 			and (z["pos"] as Vector2).distance_to(wo) <= radius + Werte.BRAKK_RUMPF * Werte.ZELLE:
 		getroffen += 1
+		_von_oben = true
 		_treffe_brakk(float(g["schaden"]), str(g["typ"]), str(g["quelle"]), g["von"], true)
+		_von_oben = false
 	var brand_sek := float(g.get("brand_sek", w["brand_sek"]))   # der Brandring gibt auch der Kugel Feuer
 	if brand_sek > 0.0:   # die schwere Kugel des Herausforderers hinterlässt sonst nichts
 		braende.append({"mitte": wo, "r": radius, "rest": brand_sek, "dps": float(g["schaden"]) * float(g.get("brand_anteil", w["brand_anteil"])), "quelle": g["quelle"]})
@@ -664,7 +677,7 @@ func _treffe_brakk(menge: float, typ: String, quelle: String, von: Vector2, blit
 		var alt_b: String = spiel.brakk_quelle
 		spiel.schadensquelle = quelle
 		spiel.brakk_quelle = ""
-		spiel.order24.brakk_ziel.nimm_schaden(menge)
+		spiel.order24.brakk_ziel.nimm_schaden(spiel.order24.geschuetze.treffer(menge, typ, von, _von_oben))   # Holo-Schild am Geschütz
 		spiel.schadensquelle = alt_q
 		spiel.brakk_quelle = alt_b
 	else:
@@ -693,7 +706,8 @@ func _ziel() -> Dictionary:
 	if e != null and e.kit is EgoPaul and (e.kit as EgoPaul).traenke.beute.rauch > 0.0:
 		return {}   # Pauls Rauch: Gegner zielen nicht auf ihn
 	var fuss := e.hoehe if e != null else 0.0
-	return {"pos": k.position, "sprung": (fuss - e._boden()) if e != null else 0.0, "fuss": fuss, "durchlass": k.unverwundbar > 0.0, "v": _brakk_v}
+	return {"pos": k.position, "sprung": (fuss - e._boden()) if e != null else 0.0, "fuss": fuss, "durchlass": k.unverwundbar > 0.0, "v": _brakk_v,
+		"ort": e._fuss2d() if e != null else k.position, "boden": e._boden() if e != null else 0.0}
 
 
 ## Bahn hinter dem Zielpunkt: weiter bis zur ersten Mauer (oder einem Gebäude), höchstens 4 Felder.

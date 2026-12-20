@@ -353,6 +353,168 @@ func _alles() -> void:
 	_raeumen()
 	_nestbild()
 	_raeumen()
+	_doppel()
+	_besetzen()
+
+
+## Zweiter Platz: eine Mündung, ein Schuss mit Eigenart und Karte beider.
+func _zweiter(z: Vector2i, truppe: String, stufe: int = 0, wahl2: String = "") -> Einheit:
+	var k: Karte = bot.spiel.karte
+	var erster: Variant = k.posten.get(z)
+	var e := _besatzung(z, truppe, stufe, wahl2)
+	k.posten[z] = erster
+	k.posten2[z] = e
+	return e
+
+
+func _doppel() -> void:
+	var s: Node = bot.spiel
+	var k: Karte = s.karte
+	var mg: MgStellung = s.mg_stellung
+	var ziel := _gegner(_z + Vector2i(0, 2))
+	ziel.daten = ziel.daten.duplicate()
+	ziel.daten["panzerung"] = 0.0
+	_nest(_z, ["doppel"])
+	var a := _besatzung(_z, "technogunner")
+	_pruefe(mg.zweiter_platz(_z) and _nah(mg.stoss_dauer(_z, a), 8.0, 0.001) and _nah(mg.kuehl_tempo(_z), 1.0, 0.001), "Zweiter Platz allein besetzt: Stoß 8 s, kein schnelleres Abkühlen")
+	var b := _zweiter(_z, "technogunner")
+	_pruefe(mg.besatzungen(_z).size() == 2 and _nah(mg.stoss_dauer(_z, a), 10.0, 0.001), "zwei Technogunner: Eigenart doppelt, Stoß 6 + 4 s")
+	_pruefe(_nah(mg.kuehl_tempo(_z), 1.0 / 0.75, 0.001), "beide sitzen: Abkühlen 25 %% kürzer (8 → %.1f s)" % (8.0 / mg.kuehl_tempo(_z)))
+	var l0 := ziel.leben
+	_pruefe(mg.feuer(b, ziel, _z) == 0.0 and ziel.leben == l0, "der zweite Platz löst keinen eigenen Schuss aus")
+	_pruefe(mg.feuer(a, ziel, _z) > 0.0 and _nah(l0 - ziel.leben, 9.0, 0.05), "ein Schuss, einfacher Schaden (%.1f)" % (l0 - ziel.leben))
+	# Gemischt: Scharfschütze + Plasmawerfer, Karten Kaliber + Ionisierung
+	_raeumen()
+	ziel = _gegner(_z + Vector2i(0, 2))
+	ziel.daten = ziel.daten.duplicate()
+	ziel.daten["panzerung"] = 0.0
+	a = _besatzung(_z, "scharfschuetze", 2, "kaliber")
+	var weite_allein := mg.reichweite(_z)
+	b = _zweiter(_z, "plasmawerfer", 2, "ionisierung")
+	var m := mg.nest_mod(_z)
+	_pruefe(m["karten"] == ["kaliber", "ionisierung"] and _nah(float(m["schaden"]), 1.1 * Werte.KALIBER_SCHADEN, 0.001) and _nah(float(m["plasma"]), 3.0, 0.001),
+		"Scharfschütze + Plasmawerfer: beide Karten, Grundpaket einmal, Entladung")
+	_pruefe(_nah(mg.reichweite(_z), weite_allein, 0.001), "Reichweite des Scharfschützen gilt für den gemeinsamen Schuss")
+	l0 = ziel.leben
+	mg.feuer(a, ziel, _z)
+	_pruefe(ziel.v2z.has("ionen") and float(ziel.v2z.get("kaliber_sperre", 0.0)) > 0.0, "ein Treffer trägt Ionisierung und Kaliber-Rückstoß")
+	var erster := l0 - ziel.leben
+	ziel.v2z.erase("kaliber_sperre")
+	l0 = ziel.leben
+	mg.feuer(a, ziel, _z)
+	_pruefe(_nah(l0 - ziel.leben, erster, 0.05), "die eigene Ionisierung verstärkt das Nest nicht selbst (%.1f / %.1f)" % [l0 - ziel.leben, erster])
+	# Gleiche Karte zählt einmal
+	_raeumen()
+	a = _besatzung(_z, "scharfschuetze", 2, "kaliber")
+	b = _zweiter(_z, "scharfschuetze", 2, "kaliber")
+	m = mg.nest_mod(_z)
+	_pruefe((m["karten"] as Array).size() == 1 and _nah(float(m["schaden"]), 1.1 * Werte.KALIBER_SCHADEN, 0.001) and _nah(float(m["reichweite"]), 2.0, 0.001), "gleiche Karte einmal, gleiche Eigenart doppelt (+2 Reichweite)")
+	_nest(_z, ["doppel", "lafette", "gespann"])
+	_pruefe(_nah(float(mg.nest_mod(_z)["reichweite"]), 3.0, 0.001) and _nah(float(mg.nest_mod(_z)["schaden"]), 1.1 * Werte.KALIBER_SCHADEN, 0.001), "Gespann: Eigenarten ×1,5, Karten nicht")
+	# Eine fällt: das Nest schießt mit der anderen weiter
+	var text: Array = mg.nest_text(_z)
+	_pruefe(text.size() == 6, "Nest-Menü: zwei Besatzungszeilen mit Karten (%d Zeilen)" % text.size())
+	ziel = _gegner(_z + Vector2i(0, 2))
+	k.posten.erase(_z)
+	s.einheiten.erase(a)
+	a.free()
+	_pruefe(mg.besatzungen(_z) == ([b] as Array[Einheit]) and mg.feuer(b, ziel, _z) > 0.0, "die erste fällt: die zweite schießt weiter")
+	k.ruecke_auf(_z)
+	_pruefe(k.posten.get(_z) == b and not k.posten2.has(_z), "… und rückt auf den ersten Platz auf")
+	_pruefe("Zweiter Platz: – (frei)" in mg.nest_text(_z), "Nest-Menü: zweiter Platz frei")
+	_pruefe(Werte.mg_sonder_wahl(["doppel", "streuung"], true).keys() == ["sperrfeuer", "splittergurt"] and Werte.mg_sonder_wahl(["doppel", "lafette"], true).keys() == ["leuchtspur", "gespann"], "Sonderformen nach „Zweiter Platz“")
+	_pruefe(not Werte.mg_ausbau(0).has("doppel") and _nah(float(Werte.mg_werte(1, ["doppel"])["abklingzeit"]), 0.55 / 1.2, 0.001), "Brakk-Mode kennt die Wahl nicht, der Phantom-Angriff feuert dafür schneller")
+	s.phantom_modus = "angriff"
+	_pruefe(not mg.zweiter_platz(_z), "Phantom-Angriff: kein zweiter Platz zu sehen")
+	s.phantom_modus = ""
+	# Bild: zwei Figuren, wer bleibt behält seinen Platz
+	a = _zweiter(_z, "technogunner")
+	s._turmbilder_abgleichen()
+	var bild := s._mg_bilder.get(_z) as MgBild
+	bild._process(0.0)
+	var zwei: Figur = bild._plaetze[1].get("figur")
+	_pruefe(bild._figur != null and zwei != null and zwei != bild._figur and zwei.scale == bild._figur.scale and bild._vorn.region_rect.size == MgBild.ZELLE_DOPPEL, "Nestbild: zwei Figuren in voller Größe im breiten Sockel")
+	k.posten.erase(_z)
+	s.einheiten.erase(b)
+	b.free()
+	bild._process(0.0)
+	_pruefe(bild._figur == null and bild._plaetze[1].get("figur") == zwei, "Nestbild: fällt die erste, bleibt die andere auf ihrem Platz stehen")
+	for wahl: Array in [["doppel"], ["doppel", "streuung"], ["doppel", "lafette"], ["doppel", "streuung", "sperrfeuer"], ["doppel", "streuung", "splittergurt"], ["doppel", "lafette", "leuchtspur"], ["doppel", "lafette", "gespann"]]:
+		_pruefe(MgBild.DOPPEL.has(MgBild.stand(wahl)) and MgBild.stufe_von(MgBild.stand(wahl)) == wahl.size(), "Nestbild: Stand %s im breiten Blatt" % str(wahl))
+	_raeumen()
+	k.posten2.clear()
+
+
+## Reihenfolge beim Besetzen: erst jedes Nest, dann zweite Plätze; Pfeile gelten je Platz.
+func _besetzen() -> void:
+	var s: Node = bot.spiel
+	var k: Karte = s.karte
+	var z2 := _z + Vector2i(3, 0)
+	for alt: Vector2i in k.ausbau.keys():
+		if k.ausbau[alt] == Karte.STELLUNG:
+			k.entferne(alt)
+	_nest(_z, ["doppel"])
+	_nest(z2)
+	s.fabriken[Vector2i(-5, 0)] = {"typ": "technogunner"}
+	s.fabriken[Vector2i(-6, 0)] = {"typ": "plasmawerfer"}
+	var leute: Array[Einheit] = []
+	var neu := func(fabrik: int, ort: Vector2i) -> Einheit:
+		var e := Einheit.new()
+		s.figuren.add_child(e)
+		e.start(s, k, "technogunner", ort, 0)
+		if k.posten.get(e.posten_zelle) == e:   # start() hat schon gesucht, noch ohne seine Fabrik
+			k.posten.erase(e.posten_zelle)
+		e.posten_zelle = Karte.KEINE
+		e.fabrik_zelle = Vector2i(fabrik, 0)
+		e.position = k.mitte(ort)
+		s.einheiten.append(e)
+		leute.append(e)
+		e._suche_posten()
+		return e
+	var unten := _z + Vector2i(0, 3)
+	var leer := func() -> void:
+		for e in leute:
+			s.einheiten.erase(e)
+			e.free()
+		leute.clear()
+		k.posten.clear()
+		k.posten2.clear()
+	k.posten.clear()
+	neu.call(-5, unten)
+	neu.call(-5, unten)
+	_pruefe(k.posten.size() == 2 and k.posten2.is_empty(), "erst bekommt jedes Nest eine Truppe")
+	var dritte: Einheit = neu.call(-5, unten)
+	_pruefe(k.zweiter_posten(_z) == dritte, "dann füllt sich der zweite Platz")
+	var vierte: Einheit = neu.call(-5, unten)
+	_pruefe(vierte.posten_zelle == Karte.KEINE, "mehr Plätze gibt es nicht")
+	leer.call()
+	s.schalte_zuweisung(Vector2i(-5, 0), _z)
+	neu.call(-6, unten)
+	neu.call(-6, unten)
+	var fremd3: Einheit = neu.call(-6, unten)
+	_pruefe(k.posten.size() == 2 and fremd3.posten_zelle == Karte.KEINE, "ein Pfeil: ein Platz bleibt für seine Fabrik frei, der andere ist offen")
+	var eigene: Einheit = neu.call(-5, unten)
+	_pruefe(eigene.posten_zelle == _z and k.zweiter_posten(_z) == eigene, "… und ihre Truppe nimmt ihn")
+	leer.call()
+	s.schalte_zuweisung(Vector2i(-6, 0), _z)
+	_pruefe(s.mg_stellung.pfeile(_z).size() == 2, "zwei Fabriken können je einen Platz zuweisen")
+	neu.call(-5, unten)
+	var zweite: Einheit = neu.call(-5, unten)
+	_pruefe(zweite.posten_zelle == Karte.KEINE, "zwei Pfeile: die zweite Truppe derselben Fabrik bekommt keinen Platz")
+	var andere: Einheit = neu.call(-6, unten)
+	_pruefe(andere.posten_zelle == _z, "… der gehört der anderen Fabrik")
+	leer.call()
+	s.schalte_zuweisung(Vector2i(-6, 0), _z)
+	s.schalte_zuweisung(Vector2i(-5, 0), _z)
+	neu.call(-5, unten)
+	neu.call(-5, unten)
+	neu.call(-5, unten)
+	s.schalte_zuweisung(Vector2i(-6, 0), _z)
+	_pruefe(k.zweiter_posten(_z) == null and k.posten.has(_z), "neuer Pfeil auf ein volles Nest: eine Truppe ohne Pfeil macht Platz")
+	leer.call()
+	s.fabriken.erase(Vector2i(-5, 0))
+	s.fabriken.erase(Vector2i(-6, 0))
+	_raeumen()
 
 
 ## Nestbild: je Ausbaustand ein eigener Ausschnitt, die Besatzung ist die unveränderte Grundfigur ihrer Art

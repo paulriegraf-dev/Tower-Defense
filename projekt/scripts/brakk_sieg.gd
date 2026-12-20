@@ -142,7 +142,7 @@ static func herausforderer_zeilen(ergebnisse: Array) -> Array:
 		else:
 			aus.append([str(e[0]), "vertrieben", "Er trat allein gegen dich an, und du hast ihn zu Boden gebracht."])
 	if aus.is_empty():
-		aus.append(["", "nicht gestellt", "In diesem Lauf kam kein Herausforderer – er tritt zu Minute 9 und 14 an."])
+		aus.append(["", "nicht gestellt", "In diesem Lauf kam kein Herausforderer – er tritt ab Minute 8 und ab Minute 13 an."])
 	return aus
 
 

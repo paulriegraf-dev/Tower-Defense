@@ -223,13 +223,13 @@ func _e4_zufluchten() -> void:
 	mk["da"] = false
 	var ld: Dictionary = o.ladungen_boden.filter(func(l: Dictionary) -> bool: return str(l.get("zuflucht", "")) == str(ort["name"]))[0]
 	o._ladung_weg(ld)
-	zf.weiter(o.wf("medkit_takt") - 1.0, k)
+	zf.weiter(o.wf("zuflucht_medkit_takt") - 1.0, k)
 	var mk_frueh := bool(mk["da"])
 	zf.weiter(1.5, k)
 	var mk_da := bool(mk["da"])
-	zf.weiter(Werte.ZUFLUCHT_LADUNG_SEK - o.wf("medkit_takt") + 0.5, k)
+	zf.weiter(Werte.ZUFLUCHT_LADUNG_SEK - o.wf("zuflucht_medkit_takt") + 0.5, k)
 	var ld_da := o.ladungen_boden.any(func(l: Dictionary) -> bool: return str(l.get("zuflucht", "")) == str(ort["name"]))
-	pruefe(not mk_frueh and mk_da and ld_da, "E4: Medkit nach %d s, Sprengladung nach %d s wieder da" % [int(o.w("medkit_takt")), int(Werte.ZUFLUCHT_LADUNG_SEK)])
+	pruefe(not mk_frueh and mk_da and ld_da, "E4: Medkit nach %d s, Sprengladung nach %d s wieder da" % [int(o.w("zuflucht_medkit_takt")), int(Werte.ZUFLUCHT_LADUNG_SEK)])
 	_brakk_auf((ort["felder"] as Array)[1])
 	ort["uhr"] = Werte.ZUFLUCHT_VERLUST_SEK - 0.1
 	var fabriken_vor := o.fabrik_hp.size()

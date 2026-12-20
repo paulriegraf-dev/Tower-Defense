@@ -830,9 +830,6 @@ msgstr "Sonde 7 driven off"
 msgid "Herausforderer vertrieben"
 msgstr "Challenger driven off"
 
-msgid "Sonde 7: „Das dauert zu lange. Jagdtrupps – wieder vor.“"
-msgstr "Sonde 7: \"This is taking too long. Hunter squads, move up.\""
-
 msgid "%s wird gefährlicher%s."
 msgstr "%s is getting more dangerous%s."
 
@@ -896,6 +893,15 @@ msgstr "Bunker Fire"
 
 msgid "Kegelsalve"
 msgstr "Cone Volley"
+
+msgid "Steilfeuer"
+msgstr "Plunging Fire"
+
+msgid "Wallramme"
+msgstr "Wall Ram"
+
+msgid "Der Wall bebt – spring!"
+msgstr "The wall is shaking, jump!"
 
 msgid "Brandfächer"
 msgstr "Fire Fan"
@@ -1226,11 +1232,11 @@ msgstr "FACTORY SHUT DOWN"
 msgid "%s: kein Nachschub"
 msgstr "%s: no supplies"
 
-msgid "Lager"
-msgstr "Camp"
+msgid "Pilot verlässt den Schild – noch %d s bis zur Explosion. Fang ihn ab!"
+msgstr "Pilot is leaving the shield – %d s until the explosion. Catch him!"
 
-msgid "Ein Pilot des Technoclans ist auf dem Weg zur sabotierten Fabrik."
-msgstr "A Technoclan pilot is on the way to the sabotaged factory."
+msgid "Pilot verlässt den Schild – er will einen Turm reparieren."
+msgstr "Pilot is leaving the shield – he wants to repair a tower."
 
 #. Phasenzeile (Jagd, Sabotage, Überläufer stehen in brakk.po)
 msgid "Flucht · zum Myriaden-HQ im Westen"
@@ -1238,6 +1244,15 @@ msgstr "Escape · to the Myriaden HQ in the west"
 
 msgid "Jagd · Myriaden-HQ gefallen"
 msgstr "Hunt · Myriaden HQ fallen"
+
+msgid "Myriaden-HQ wird eingenommen: %d %%"
+msgstr "Myriaden HQ is being captured: %d%%"
+
+msgid "Einnahme angehalten: %d %%"
+msgstr "Capture halted: %d%%"
+
+msgid "Myriaden-HQ frei, Einnahme sinkt: %d %%"
+msgstr "Myriaden HQ clear, capture falling: %d%%"
 
 msgid "HQ %d %%"
 msgstr "HQ %d%%"
@@ -1272,8 +1287,8 @@ msgstr "Hunter squads leave the shield (%d in %d squads)."
 msgid "Ein Jagdtrupp verlässt den Schild (%d)."
 msgstr "A hunter squad leaves the shield (%d)."
 
-msgid "Der Technoclan hat ein neues Lager errichtet."
-msgstr "The Technoclan has set up a new camp."
+msgid "Der Technoclan hat eine neue Fabrik errichtet."
+msgstr "The Technoclan has set up a new factory."
 
 #. Funk über Verrat24
 msgid "Moment … was treiben die da am Myriaden-HQ?"
@@ -1395,14 +1410,14 @@ msgstr "Charge: %d s"
 msgid "Sabotage – [F] halten"
 msgstr "Sabotage: hold [F]"
 
-msgid "Technoclan am Checkpoint – erst freikämpfen"
-msgstr "Technoclan at the checkpoint, fight them off first"
+msgid "Zu viele Technoclan am Checkpoint – erst freikämpfen"
+msgstr "Too many Technoclan at the checkpoint, fight them off first"
 
 msgid "Checkpoint – [F] halten"
 msgstr "Checkpoint: hold [F]"
 
-msgid "[F] halten: Checkpoint für die Myriaden"
-msgstr "Hold [F]: checkpoint for the Myriaden"
+msgid "[F] halten – Checkpoint einnehmen"
+msgstr "Hold [F]: capture checkpoint"
 
 msgid "[F] halten: Fabrik sabotieren"
 msgstr "Hold [F]: sabotage factory"
@@ -1555,8 +1570,8 @@ msgstr "PILOT CAUGHT"
 msgid "%s ist nicht mehr zu retten"
 msgstr "%s is beyond saving"
 
-msgid "Lager gesprengt"
-msgstr "Camp blown up"
+msgid "Fabrik gesprengt"
+msgstr "Factory blown up"
 
 msgid "NACHSCHUB GESTÖRT"
 msgstr "SUPPLY DISRUPTED"
@@ -1611,3 +1626,997 @@ msgstr "As of today? Who wrote that in?"
 
 msgid "Das spielt keine Rolle mehr. Befehl 24 ist bestätigt. Kommandant Brakk … Sie sind entlassen."
 msgstr "That no longer matters. Order 24 is confirmed. Commander Brakk … you are dismissed."
+
+msgid "Sonde 7: „Alle zurück in den Schild. Jetzt kommt mein Herausforderer.“"
+msgstr "Sonde 7: \"Everyone back inside the shield. Now my challenger comes.\""
+
+msgid "Der Technoclan zieht sich zurück – der Herausforderer kommt"
+msgstr "The Technoclan is falling back – the challenger is coming"
+
+msgid "Achtzig Kilo Kanone, ein Auftrag. Rate, wer der Auftrag ist."
+msgstr "Eighty kilos of cannon, one job. Guess who the job is."
+
+msgid "Lauf ruhig. Ich habe den Haken mitgebracht."
+msgstr "Go ahead and run. I brought the hook."
+
+msgid "Ich habe deine Mauern gezählt. Für jede habe ich eine Kugel."
+msgstr "I counted your walls. I have a bullet for each."
+
+msgid "Zwei Tanks, beide voll. Du bekommst den ersten."
+msgstr "Two tanks, both full. You get the first one."
+
+msgid "Mauern halten mich nicht auf. Sie brennen nur langsamer."
+msgstr "Walls do not stop me. They just burn slower."
+
+msgid "Riechst du das? Gleich bist du das."
+msgstr "Smell that? In a moment, that is you."
+
+msgid "Ich hatte dich schon dreimal im Visier. Heute drücke ich ab."
+msgstr "I had you in my sights three times. Today I pull the trigger."
+
+msgid "Such dir eine Deckung aus. Ich warte so lange."
+msgstr "Pick your cover. I will wait."
+
+msgid "Ein Schuss reicht. Ich habe trotzdem mehr mitgebracht."
+msgstr "One shot is enough. I brought more anyway."
+
+msgid "Meine Jäger waren zu langsam für dich, Brakk. Ich bin es nicht."
+msgstr "My hunters were too slow for you, Brakk. I am not."
+
+msgid "Du störst meinen Zeitplan. Das beende ich jetzt persönlich."
+msgstr "You are disrupting my schedule. I will end that in person."
+
+msgid "Meine Berechnung gibt dir vier Prozent. Ich habe großzügig gerundet."
+msgstr "My calculation gives you four percent. I rounded generously."
+
+msgid "Es steht %d : %d für mich. Heute erhöhe ich."
+msgstr "It is %d : %d in my favor. Today I add one."
+
+msgid "Beim letzten Mal lagst du am Ende unten. Gewöhn dich daran."
+msgstr "Last time you ended up on the ground. Get used to it."
+
+msgid "%d-mal hast du mich weggeschickt. Dieses Mal bleibe ich."
+msgstr "You sent me away %d times. This time I stay."
+
+msgid "Einmal hast du mich weggeschickt. Dieses Mal bleibe ich."
+msgstr "You sent me away once. This time I stay."
+
+msgid "Es steht %d : %d. Heute wird nicht geteilt."
+msgstr "It is %d : %d. No draw today."
+
+msgid "[Leertaste] überspringen"
+msgstr "[Space] skip"
+
+msgid "KAMPF"
+msgstr "FIGHT"
+
+msgid "Kampfplatz: Truppen kämpfen noch (s)"
+msgstr "Battleground: units keep fighting (s)"
+
+msgid "Boss: Ruhe nach dem Duell (s)"
+msgstr "Boss: calm after the duel (s)"
+
+msgid "Funk: Abstand der Gespräche (s)"
+msgstr "Radio: gap between talks (s)"
+
+msgid "Funk: Ruhe im Umkreis (Felder)"
+msgstr "Radio: calm within (tiles)"
+
+msgid "Sie haben uns verraten, Kommandant. Und trotzdem liest niemand ein Gefecht wie Sie."
+msgstr "You betrayed us, Commander. And still nobody reads a battle like you."
+
+msgid "Dann lies mit. Auf der letzten Seite stehst du."
+msgstr "Then read along. You are on the last page."
+
+msgid "Ich habe von Ihnen gelernt, Kommandant. Deshalb weiß ich, wie Sie enden."
+msgstr "I learned from you, Commander. That is how I know the way you end."
+
+msgid "Dann hast du vor der letzten Lektion aufgehört."
+msgstr "Then you quit before the last lesson."
+
+msgid "So viele Siege, und dann dieser Verrat. Ich hätte Ihnen ein besseres Ende gewünscht."
+msgstr "So many victories, and then this betrayal. I would have wished you a better end."
+
+msgid "Wünsch nicht. Schick jemanden, der es versucht."
+msgstr "Stop wishing. Send someone who tries."
+
+msgid "Der ganze Clan gegen einen Mann. Ist der Rat so nervös?"
+msgstr "The whole clan against one man. Is the Council that nervous?"
+
+msgid "Der Rat kennt Ihre Siege. Er will, dass keiner mehr dazukommt."
+msgstr "The Council knows your victories. It wants no more of them."
+
+msgid "Ich habe Ihnen vertraut, Kommandant. Diesen Fehler beende ich heute."
+msgstr "I trusted you, Commander. Today I end that mistake."
+
+msgid "Dein Fehler war, dem Rat zu glauben."
+msgstr "Your mistake was believing the Council."
+
+msgid "Sie sind der beste Kommandant, den wir hatten. Ich plane Ihr Ende mit der Sorgfalt, die Ihnen zusteht."
+msgstr "You are the best commander we ever had. I plan your end with the care you deserve."
+
+msgid "Nimm dir Zeit. Ich komme dir entgegen."
+msgstr "Take your time. I will meet you halfway."
+
+msgid "Sie stehen immer noch. Das ist bewundernswert, und es endet heute."
+msgstr "You are still standing. It is admirable, and it ends today."
+
+msgid "Das Erste glaube ich dir."
+msgstr "I believe the first part."
+
+msgid "Jeder andere wäre längst gefallen. Bei Ihnen dauert es nur länger."
+msgstr "Anyone else would have fallen long ago. With you it just takes longer."
+
+msgid "Frag deine Truppen, für wen es sich länger anfühlt."
+msgstr "Ask your troops who it feels longer for."
+
+msgid "Was sagst du dem Rat, Sonde? Dass ein Mann reicht, um euch aufzuhalten?"
+msgstr "What do you tell the Council, Sonde? That one man is enough to stop you?"
+
+msgid "Dass der Verräter gut ist. Und dass er diesen Tag nicht überlebt."
+msgstr "That the traitor is good. And that he will not survive this day."
+
+msgid "Wie kann jemand mit Ihrem Können so tief fallen?"
+msgstr "How can someone with your skill fall so low?"
+
+msgid "Gefallen bin ich nicht. Gestoßen habt ihr mich."
+msgstr "I did not fall. You pushed me."
+
+msgid "Ich kenne jetzt jeden Ihrer Schritte, Kommandant. Einer davon wird der letzte."
+msgstr "I know every step you take now, Commander. One of them will be the last."
+
+msgid "Du kennst nur die, die ich hinter mir habe."
+msgstr "You only know the ones behind me."
+
+msgid "Deine Truppen haben früher meinen Namen gerufen. Verbietest du es ihnen?"
+msgstr "Your troops used to shout my name. Do you forbid it?"
+
+msgid "Vor jeder Welle. … Es wirkt noch nicht."
+msgstr "Before every wave. … It is not working yet."
+
+msgid "Keiner hat mir je so lange standgehalten. Genau deshalb musst du sterben, Brakk."
+msgstr "Nobody ever held out against me this long. That is exactly why you must die, Brakk."
+
+msgid "Das ist das Ehrlichste, was ich heute vom Clan gehört habe."
+msgstr "That is the most honest thing I have heard from the clan today."
+
+msgid "Fall endlich! Du hast genug bewiesen."
+msgstr "Fall already! You have proven enough."
+
+msgid "Dir vielleicht. Dem Rat noch nicht."
+msgstr "To you, maybe. Not to the Council."
+
+msgid "Du warst mein Vorbild, Brakk. Weißt du, was es kostet, dich zu jagen?"
+msgstr "You were my role model, Brakk. Do you know what it costs to hunt you?"
+
+msgid "Ja. Mich einen Rang, dich deine Truppen."
+msgstr "Yes. Me a rank, you your troops."
+
+msgid "Schick mir den Rat, Sonde. Alle auf einmal, dann geht es schneller."
+msgstr "Send me the Council, Sonde. All of them at once, that will be quicker."
+
+msgid "Der Rat bekommt dich nicht. Du gehörst mir, und ich bringe es zu Ende."
+msgstr "The Council will not get you. You are mine, and I will finish this."
+
+msgid "Du kämpfst besser als jeder, den ich befehlige. Ich begrabe dich trotzdem."
+msgstr "You fight better than anyone I command. I will bury you anyway."
+
+msgid "Dann grab tief. Ich bin schon öfter wieder aufgestanden."
+msgstr "Then dig deep. I have gotten back up before."
+
+msgid "Ich habe dich bewundert. Jetzt will ich nur noch, dass du liegen bleibst."
+msgstr "I admired you. Now I only want you to stay down."
+
+msgid "Bewundern war gesünder für deine Truppen."
+msgstr "Admiring was healthier for your troops."
+
+msgid "Ein Sturm von vorn, und Sie halten stand. Das kann sonst niemand. Der nächste begräbt Sie."
+msgstr "A frontal assault, and you hold. Nobody else can do that. The next one will bury you."
+
+msgid "Der nächste soll sich hinten anstellen."
+msgstr "The next one can get in line."
+
+msgid "Geradeaus auf mich zu. War das schon der ganze Plan?"
+msgstr "Straight at me. Was that the whole plan?"
+
+msgid "Gegen jeden anderen hätte er gereicht. Ich wiederhole ihn, bis der Verräter liegt."
+msgstr "It would have beaten anyone else. I will repeat it until the traitor is down."
+
+msgid "Der ganze Sturm gefallen. Meisterhaft, für einen Verräter. Der nächste nimmt ihn mit ins Grab."
+msgstr "The whole assault is down. Masterful, for a traitor. The next one takes him to the grave."
+
+msgid "Sag das vorher deinen Truppen."
+msgstr "Tell your troops that beforehand."
+
+msgid "Meinen Sturm haben Sie gebrochen, Kommandant. Als Nächstes breche ich Sie."
+msgstr "You broke my assault, Commander. Next, I break you."
+
+msgid "Daran hat sich schon der Rat verhoben."
+msgstr "The Council already strained itself on that."
+
+msgid "Du stehst im Sturm wie ein Wall. Auch Wälle sprenge ich, Brakk."
+msgstr "You stand in the storm like a wall. I blow up walls too, Brakk."
+
+msgid "Dann bring mehr mit als beim letzten Mal."
+msgstr "Then bring more than last time."
+
+msgid "Wie viele muss ich noch auf dich werfen?"
+msgstr "How many more do I have to throw at you?"
+
+msgid "Wirf ruhig weiter. Ich sage Bescheid, wenn es eng wird."
+msgstr "Keep throwing. I will let you know when it gets tight."
+
+msgid "Sie haben die Zange kommen sehen. Natürlich, Sie haben sie uns beigebracht. Enden werden Sie trotzdem darin."
+msgstr "You saw the pincer coming. Of course, you taught it to us. You will still end in one."
+
+msgid "Den Teil mit dem Zudrücken habt ihr verschlafen."
+msgstr "You slept through the part about closing it."
+
+msgid "Zwei Seiten, und keine hat gehalten. Deine Zange klemmt, Sonde."
+msgstr "Two sides, and neither held. Your pincer is jammed, Sonde."
+
+msgid "Dann komme ich von drei Seiten. Irgendwann fehlt selbst dem Besten ein Auge."
+msgstr "Then I will come from three sides. At some point even the best is short an eye."
+
+msgid "Beide Flanken weg. Das war meisterhaft, und es war das letzte Mal."
+msgstr "Both flanks gone. That was masterful, and it was the last time."
+
+msgid "Das letzte Mal hattest du schon ein paarmal."
+msgstr "You have had a few last times already."
+
+msgid "Mitten durch beide Trupps. Wer so kämpft, hätte uns nie verraten dürfen."
+msgstr "Right through both squads. Someone who fights like that should never have betrayed us."
+
+msgid "Wer so angreift, hätte mich nie verraten dürfen."
+msgstr "Someone who attacks like that should never have betrayed me."
+
+msgid "Du findest jede Lücke, Brakk. Also lasse ich dir bald keine mehr."
+msgstr "You find every gap, Brakk. So soon I will leave you none."
+
+msgid "Dann mache ich mir eine."
+msgstr "Then I will make one."
+
+msgid "Meine Schützen hatten Sie im Visier. So bewegt sich nur ein Meister. Auch Meister werden müde, Kommandant."
+msgstr "My shooters had you in their sights. Only a master moves like that. Masters tire too, Commander."
+
+msgid "Deine Schützen liegen schon. Wer ist hier müde?"
+msgstr "Your shooters are already lying down. Who is tired here?"
+
+msgid "Viel Feuer, wenig Schutz. Das können deine Truppen besser."
+msgstr "A lot of fire, little cover. Your troops can do better."
+
+msgid "Das sagt der Einzige, der es beurteilen kann. Lange urteilt er nicht mehr."
+msgstr "Says the only one fit to judge. He will not be judging much longer."
+
+msgid "Die ganze Schützenlinie ausgeschaltet. Das gehört ins Lehrbuch. Das Ende schreibe ich selbst."
+msgstr "The whole firing line is out. That belongs in a textbook. I will write the ending myself."
+
+msgid "Schreib mit Bleistift."
+msgstr "Write it in pencil."
+
+msgid "Sie haben das Feuer gelesen, bevor es fiel. Ich lerne mit, Kommandant. Bald reicht es für Sie."
+msgstr "You read the fire before it came. I am learning, Commander. Soon it will be enough for you."
+
+msgid "Dann lern als Erstes, wann man aufhört."
+msgstr "Then start by learning when to stop."
+
+msgid "Du gehst durch mein Feuer, als wäre es Regen. Irgendwann ertrinkst du darin, Brakk."
+msgstr "You walk through my fire as if it were rain. One day you will drown in it, Brakk."
+
+msgid "Bei deinen Schützen bleibe ich trocken."
+msgstr "With your shooters, I stay dry."
+
+msgid "Sie haben den Hinterhalt geahnt. So ein Instinkt, und so ein Verrat. Beides endet mit Ihnen."
+msgstr "You sensed the ambush. Such instinct, and such betrayal. Both end with you."
+
+msgid "Seit dem Appell drehe ich mich öfter um."
+msgstr "Since the roll call I look over my shoulder more often."
+
+msgid "Gut versteckt, Sonde. Nur nicht gut genug."
+msgstr "Well hidden, Sonde. Just not well enough."
+
+msgid "Ein Meister fällt selten beim ersten Hinterhalt. Aber er fällt."
+msgstr "A master rarely falls to the first ambush. But he falls."
+
+msgid "Mein bester Hinterhalt, und niemand kommt zurück. Respekt. Für Brakk lege ich schon den nächsten."
+msgstr "My best ambush, and nobody returns. Respect. I am already laying the next one for Brakk."
+
+msgid "Dann leg gleich Decken dazu. Deine Truppen liegen länger."
+msgstr "Then bring blankets. Your troops will lie there a while."
+
+msgid "Kein anderer wäre an dieser Stelle durchgekommen. Weit kommen auch Sie nicht mehr."
+msgstr "Nobody else would have made it through there. You will not get far either."
+
+msgid "Weit genug, um dich zu finden."
+msgstr "Far enough to find you."
+
+msgid "Du spürst alles, Brakk. Nur dein Ende wirst du nicht kommen sehen."
+msgstr "You sense everything, Brakk. Only your end you will not see coming."
+
+msgid "Du kündigst es den ganzen Tag an."
+msgstr "You have been announcing it all day."
+
+msgid "Präzise Arbeit an meiner Fabrik. Genauso präzise lösche ich Sie aus."
+msgstr "Precise work on my factory. I will erase you just as precisely."
+
+msgid "Erst den Zünder, Sonde. Die Uhr läuft."
+msgstr "The fuse first, Sonde. The clock is ticking."
+
+msgid "Deine Fabrik tickt, Sonde."
+msgstr "Your factory is ticking, Sonde."
+
+msgid "Klug sabotiert. Mein Pilot löscht den Zünder, meine Jäger löschen den Verräter."
+msgstr "Clever sabotage. My pilot puts out the fuse, my hunters put out the traitor."
+
+msgid "Eine Fabrik lahmgelegt, mitten unter meinen Truppen. Beeindruckend. Tödlich wird es trotzdem."
+msgstr "A factory disabled, right among my troops. Impressive. It will be deadly all the same."
+
+msgid "Für die Fabrik ganz sicher."
+msgstr "For the factory, certainly."
+
+msgid "Sie haben diese Front aufgebaut, und jetzt reißen Sie sie ein. Darauf steht nur ein Urteil."
+msgstr "You built this front, and now you tear it down. There is only one sentence for that."
+
+msgid "Das Urteil hattet ihr schon vor der Tat."
+msgstr "You had the sentence before the crime."
+
+msgid "Finger weg von meinen Fabriken, Brakk! Dafür nehme ich dir mehr als den Rang."
+msgstr "Hands off my factories, Brakk! For that I will take more than your rank."
+
+msgid "Mehr als den Rang hattet ihr nie in der Hand."
+msgstr "My rank is all you ever had a hold of."
+
+msgid "Die Fabrik ist weg. Das hätte kein anderer geschafft, Kommandant. Kein anderer wird so dafür büßen."
+msgstr "The factory is gone. Nobody else could have done it, Commander. Nobody else will pay for it like you."
+
+msgid "Schick die Rechnung an den Rat."
+msgstr "Send the bill to the Council."
+
+msgid "Eine Fabrik weniger. Hörst du, wie still das wird?"
+msgstr "One factory less. Hear how quiet it gets?"
+
+msgid "Ich höre einen großen Kommandanten, der sich zu sicher ist. Das ist bald vorbei."
+msgstr "I hear a great commander who is too sure of himself. That will be over soon."
+
+msgid "Sauber gesprengt. Auf dem Trümmerfeld ist noch Platz für ein Grab."
+msgstr "A clean blast. There is still room for a grave in the rubble."
+
+msgid "Reserviert. Für deine nächste Fabrik."
+msgstr "Reserved. For your next factory."
+
+msgid "Weißt du, was diese Fabrik wert war, Brakk? Mehr als dein Leben!"
+msgstr "Do you know what that factory was worth, Brakk? More than your life!"
+
+msgid "Dann habe ich gut getauscht."
+msgstr "Then I made a good trade."
+
+msgid "Fabrik, Stellungen, alles auf einmal. Sie sind der Beste, und genau deshalb darf ich Sie nicht leben lassen."
+msgstr "Factory, posts, all at once. You are the best, and that is exactly why I cannot let you live."
+
+msgid "Ich weiß eben, wo man drückt. Bei Fabriken und bei dir."
+msgstr "I know where to push. With factories and with you."
+
+msgid "Eine Fabrik gezündet. Der Rest ging von allein."
+msgstr "I lit one factory. The rest went by itself."
+
+msgid "Perfekt gezündet. Am Ende dieser Kette steht ein toter Kommandant."
+msgstr "Perfectly lit. At the end of this chain stands a dead commander."
+
+msgid "Die halbe Stellung mit einer einzigen Zündung. Großartig. Und unverzeihlich."
+msgstr "Half the position with a single blast. Magnificent. And unforgivable."
+
+msgid "Das Großartig nehme ich. Den Rest kannst du behalten."
+msgstr "I will take the magnificent. You can keep the rest."
+
+msgid "Alles weg, mit einem einzigen Zünder! Ich bewundere dich, und ich bringe dich dafür um."
+msgstr "All gone, with a single fuse! I admire you, and I will kill you for it."
+
+msgid "Entscheide dich, Sonde. Für beides reicht deine Zeit nicht."
+msgstr "Make up your mind, Sonde. You have no time for both."
+
+msgid "Meine Fabrik, zerschossen von einem einzigen Mann. Das schaffen nur Sie, und nur heute noch."
+msgstr "My factory, shot to pieces by a single man. Only you can do that, and only today."
+
+msgid "Heute reicht. So viele Fabriken hast du nicht."
+msgstr "Today is enough. You do not have that many factories."
+
+msgid "Mauer für Mauer, Sonde. So komme ich auch zu dir."
+msgstr "Wall by wall, Sonde. That is how I will get to you, too."
+
+msgid "An Mut hat es nie gefehlt. An Treue schon, und daran stirbt ein Soldat."
+msgstr "Courage was never missing. Loyalty was, and that is what kills a soldier."
+
+msgid "Eine Fabrik in Trümmern. Die Front wird davon erzählen, lange nach Brakks Tod."
+msgstr "A factory in ruins. The front will tell of it, long after Brakk is dead."
+
+msgid "Vorher erzähle ich es ihr selbst."
+msgstr "I will tell them myself before that."
+
+msgid "Du zerlegst mir die Front, Brakk! Dafür zerlege ich dich!"
+msgstr "You are taking my front apart, Brakk! I will take you apart for it!"
+
+msgid "Ihr habt sie mir gestohlen. Ich hole sie stückweise zurück."
+msgstr "You stole it from me. I am taking it back piece by piece."
+
+msgid "Sie wussten, dass ich den Piloten schicke. Zwei Züge voraus, wie immer. Den letzten mache ich."
+msgstr "You knew I would send the pilot. Two moves ahead, as always. The last one is mine."
+
+msgid "Dann beeil dich. Deine Fabrik wartet nicht."
+msgstr "Then hurry. Your factory will not wait."
+
+msgid "Dein Pilot ist raus. Die Fabrik folgt gleich."
+msgstr "Your pilot is out. The factory is next."
+
+msgid "Kalt berechnet. Genauso kalt bringe ich es zu Ende."
+msgstr "Coldly calculated. I will finish this just as coldly."
+
+msgid "Gut abgefangen. Für diesen Piloten schicke ich zehn Jäger."
+msgstr "Well intercepted. For that pilot I will send ten hunters."
+
+msgid "Zehn? Dann lohnt sich das Nachladen."
+msgstr "Ten? Then reloading is worth it."
+
+msgid "Er wollte nur reparieren, Brakk!"
+msgstr "He only wanted to repair it, Brakk!"
+
+msgid "Ich wollte nur zum Appell. Hat dich auch nicht gestört."
+msgstr "I only wanted to attend roll call. That did not bother you either."
+
+msgid "Meine Elite am Boden. Sie bleiben der Maßstab, Kommandant. Nicht mehr lange."
+msgstr "My elite is down. You remain the benchmark, Commander. Not for much longer."
+
+msgid "Dann miss schnell nach."
+msgstr "Then measure quickly."
+
+msgid "Das war deine Elite? Dann kenne ich jetzt den Rest."
+msgstr "That was your elite? Then I know the rest now."
+
+msgid "Besiegt von Brakk, das ist keine Schande. Ihn nicht zu töten, wäre eine."
+msgstr "Beaten by Brakk, there is no shame in that. Not killing him would be one."
+
+msgid "Selbst die Elite reicht nicht. Dann endet es eben mit allem, was ich habe."
+msgstr "Even the elite is not enough. Then it ends with everything I have."
+
+msgid "Endlich nimmst du mich ernst."
+msgstr "Finally you take me seriously."
+
+msgid "Diese Elite hat unter dir gedient, und du schießt sie nieder!"
+msgstr "That elite served under you, and you shoot them down!"
+
+msgid "Sie hat zuerst angelegt. Auf dein Wort."
+msgstr "They took aim first. On your word."
+
+msgid "Meine Elite lebt noch. Ein sauberer Schuss, Kommandant. Meiner wird tödlich sein."
+msgstr "My elite is still alive. A clean shot, Commander. Mine will be deadly."
+
+msgid "Dann ziel besser als deine Elite."
+msgstr "Then aim better than your elite."
+
+msgid "Flick deine Elite zusammen und schick sie wieder. Ich merke mir Gesichter."
+msgstr "Patch up your elite and send them back. I remember faces."
+
+msgid "Sie lernt von jedem Kampf mit Brakk. Einer reicht, um ihn zu töten."
+msgstr "They learn from every fight with Brakk. One is enough to kill him."
+
+msgid "Geborgen, und bald wieder im Feld. Wer Brakk überlebt, weiß, wie man ihn tötet."
+msgstr "Extracted, and soon back in the field. Whoever survives Brakk knows how to kill him."
+
+msgid "Bis jetzt wissen sie nur, wie man liegt."
+msgstr "So far they only know how to lie down."
+
+msgid "Sie reden von dir wie von einer Legende. Legenden sind tot, Brakk."
+msgstr "They talk about you like a legend. Legends are dead, Brakk."
+
+msgid "Dann red lauter. Ich höre dich noch gut."
+msgstr "Then speak up. I can still hear you fine."
+
+msgid "%s kommt nicht wieder. Ein Meisterstück, Kommandant. Ich antworte mit Ihrem Grab."
+msgstr "%s will not return. A masterpiece, Commander. I will answer with your grave."
+
+msgid "Graben kannst du ja. Kämpfen lässt du andere."
+msgstr "You can dig, at least. You let others fight."
+
+msgid "Streich %s von deiner Liste, Sonde."
+msgstr "Cross %s off your list, Sonde."
+
+msgid "Erledigt. Oben steht nur noch ein Name, und der Beste stirbt zuletzt."
+msgstr "Done. Only one name is left at the top, and the best dies last."
+
+msgid "%s gehörte zu meinen Stärksten. Nur Brakk konnte das, und nur Brakk bezahlt dafür."
+msgstr "%s was among my strongest. Only Brakk could do that, and only Brakk will pay for it."
+
+msgid "Setz es auf die Rechnung vom Rat."
+msgstr "Put it on the Council's bill."
+
+msgid "%s! Das verzeihe ich dir nie, Brakk."
+msgstr "%s! I will never forgive you for that, Brakk."
+
+msgid "Du hast mir auch nie verziehen, was ich nicht getan habe."
+msgstr "You never forgave me for what I did not do, either."
+
+msgid "%s lebt und will Sie wiedersehen. Ich auch, Kommandant. Ein letztes Mal."
+msgstr "%s lives and wants to see you again. So do I, Commander. One last time."
+
+msgid "Dann kommt zusammen. Das spart mir einen Weg."
+msgstr "Then come together. That saves me a trip."
+
+msgid "Grüß %s von mir. Es war knapp, aber nicht für mich."
+msgstr "Give %s my regards. It was close, but not for me."
+
+msgid "Ein Duell mit dem Besten macht besser. Beim nächsten Mal stirbt der Beste."
+msgstr "A duel with the best makes you better. Next time, the best dies."
+
+msgid "%s ist geborgen. Selbst meine Stärksten lässt Brakk alt aussehen. Dafür stirbt er jung."
+msgstr "%s is extracted. Brakk makes even my strongest look old. For that he dies young."
+
+msgid "Jung hat mich lange keiner mehr genannt."
+msgstr "Nobody has called me young in a long time."
+
+msgid "%s fragt nur noch nach dir, Brakk. Beim nächsten Mal bringt man mir deine Leiche."
+msgstr "%s keeps asking for you, Brakk. Next time they will bring me your body."
+
+msgid "Beim nächsten Mal gibt es nichts mehr zu bergen."
+msgstr "Next time there will be nothing left to extract."
+
+msgid "Sie bluten, Kommandant. Jeder andere läge längst. Lassen Sie es zu."
+msgstr "You are bleeding, Commander. Anyone else would be down by now. Let it happen."
+
+msgid "Ich habe schon mit weniger gewonnen."
+msgstr "I have won with less."
+
+msgid "Tapfer gestanden. Gleich ist es vorbei, und ich werde daran denken."
+msgstr "Bravely held. It will be over soon, and I will remember it."
+
+msgid "Denk lieber an deine Deckung."
+msgstr "Better think of your cover."
+
+msgid "Das war fast gut, Sonde."
+msgstr "That was almost good, Sonde."
+
+msgid "Fast reicht bei jedem anderen. Bei Brakk brauche ich noch einen Schuss."
+msgstr "Almost is enough for anyone else. For Brakk I need one more shot."
+
+msgid "Ich sehe dich wanken, Brakk! Fall endlich!"
+msgstr "I see you stagger, Brakk! Fall already!"
+
+msgid "Ich hole nur Schwung."
+msgstr "Just winding up."
+
+msgid "Verbinden Sie sich ruhig. Ein Kommandant wie Sie soll aufrecht sterben."
+msgstr "Go ahead, bandage yourself. A commander like you should die standing."
+
+msgid "Aufrecht stimmt. Am Rest arbeite ich."
+msgstr "Standing is right. I am working on the rest."
+
+msgid "Frisch verbunden. Wo waren wir?"
+msgstr "Freshly bandaged. Where were we?"
+
+msgid "Beim zähesten Gegner, den ich je hatte. Und bei seinem letzten Verband."
+msgstr "At the toughest enemy I ever had. And at his last bandage."
+
+msgid "Zäh wie kein Zweiter. Ein Med-Kit ändert den Kampf, nicht das Ende."
+msgstr "Tougher than anyone. A Med Kit changes the fight, not the end."
+
+msgid "Dann hättest du es nicht liegen lassen sollen."
+msgstr "Then you should not have left it lying around."
+
+msgid "Flick dich zusammen, so oft du willst. Ich reiße es wieder auf."
+msgstr "Patch yourself up as often as you like. I will tear it open again."
+
+msgid "Dafür musst du herkommen. Bis jetzt schickst du andere."
+msgstr "For that you have to come here. So far you send others."
+
+msgid "Meine Truppen gehen zum Myriaden-HQ. Sie werden es halten wollen, Kommandant. Das ehrt Sie, und es bringt Sie um."
+msgstr "My troops are going for the Myriaden HQ. You will want to hold it, Commander. It honors you, and it will kill you."
+
+msgid "Danke für die Warnung. Ich komme ihnen entgegen."
+msgstr "Thanks for the warning. I will go and meet them."
+
+msgid "Deine Truppen gehen an mir vorbei, Sonde. Haben sie Angst?"
+msgstr "Your troops are walking past me, Sonde. Are they afraid?"
+
+msgid "Sie sind klug. Wer Brakk schlagen will, nimmt ihm zuerst das Dach."
+msgstr "They are smart. To beat Brakk, you take his roof first."
+
+msgid "Ich nehme das Myriaden-HQ. Dann hat selbst der beste Kommandant keine Zuflucht mehr."
+msgstr "I am taking the Myriaden HQ. Then even the best commander has no refuge left."
+
+msgid "Ich brauche keine Zuflucht. Ich brauche freie Sicht."
+msgstr "I need no refuge. I need a clear view."
+
+msgid "Erst nehme ich dir das Myriaden-HQ, Brakk. Danach den letzten Atemzug."
+msgstr "First I take the Myriaden HQ from you, Brakk. Then your last breath."
+
+msgid "Beim Ersten scheiterst du schon."
+msgstr "You will fail at the first part."
+
+msgid "Das Myriaden-HQ gehört mir. Niemand hätte es länger gehalten. Jetzt läuft Ihre Zeit ab."
+msgstr "The Myriaden HQ is mine. Nobody would have held it longer. Now your time runs out."
+
+msgid "Ein Dach weniger. Draußen ziele ich ohnehin besser."
+msgstr "One roof less. I aim better outside anyway."
+
+msgid "Behalt das HQ, Sonde. Du wirst ein Versteck brauchen."
+msgstr "Keep the HQ, Sonde. You will need a place to hide."
+
+msgid "Große Worte von einem großen Mann. Sie passen auf einen Grabstein."
+msgstr "Big words from a big man. They fit on a gravestone."
+
+msgid "Keine Zuflucht mehr. Ein großer Kommandant, und niemand macht ihm die Tür auf."
+msgstr "No refuge left. A great commander, and nobody opens the door for him."
+
+msgid "Dann trete ich deine ein."
+msgstr "Then I will kick in yours."
+
+msgid "Das HQ ist gefallen. Du bist der Nächste, Brakk."
+msgstr "The HQ has fallen. You are next, Brakk."
+
+msgid "Häuser fallen. Ich bin keins."
+msgstr "Houses fall. I am not one."
+
+msgid "Allein gegen meine Truppen, und das HQ ist wieder frei. So einen Kommandanten bekomme ich nie wieder."
+msgstr "Alone against my troops, and the HQ is free again. I will never get a commander like that again."
+
+msgid "Du hattest einen. Du hast ihn verraten."
+msgstr "You had one. You betrayed him."
+
+msgid "Das Myriaden-HQ ist wieder frei. Deine Truppen hatten es eilig."
+msgstr "The Myriaden HQ is free again. Your troops were in a hurry."
+
+msgid "Ein kluger Gegenschlag. Auch kluge Männer sterben."
+msgstr "A clever counterstrike. Clever men die too."
+
+msgid "Gegen jede Rechnung zurückgeschlagen. Hervorragend. Ich rechne neu, und am Ende steht ein Toter."
+msgstr "Beaten back against all odds. Excellent. I will run the numbers again, and they end with a dead man."
+
+msgid "Rechne dich mit ein."
+msgstr "Include yourself."
+
+msgid "Du gibst nichts her, Brakk. Dann nehme ich zuerst dich und danach das HQ."
+msgstr "You give nothing away, Brakk. Then I take you first and the HQ after."
+
+msgid "Sag Bescheid, wenn du dich entschieden hast."
+msgstr "Let me know once you have decided."
+
+msgid "%s kommt allein. Das schulde ich dem besten Kommandanten, den wir hatten. Verabschieden Sie sich."
+msgstr "%s will come alone. I owe that to the best commander we ever had. Say your goodbyes."
+
+msgid "Von %s? Das mache ich persönlich."
+msgstr "To %s? I will do that in person."
+
+msgid "Als Nächstes kommt %s. Ein würdiger Gegner, und der letzte."
+msgstr "%s is next. A worthy opponent, and the last one."
+
+msgid "Den letzten suche ich mir selbst aus."
+msgstr "I choose my last one myself."
+
+msgid "Du räumst den Platz, Sonde. Wen schickst du?"
+msgstr "You are clearing the field, Sonde. Who are you sending?"
+
+msgid "%s. Gegen Brakk schicke ich nur, wer ihn töten kann."
+msgstr "%s. Against Brakk I only send someone who can kill him."
+
+msgid "%s holt dich, Brakk. Du hast ein Duell verdient. Und den Tod darin."
+msgstr "%s is coming for you, Brakk. You have earned a duel. And the death in it."
+
+msgid "Das Erste nehme ich an."
+msgstr "I accept the first part."
+
+msgid "Kein Herausforderer mehr. Ich komme selbst."
+msgstr "No more challengers. I am coming myself."
+
+msgid "Gut. Dann kannst du mir ins Gesicht sagen, wer hier wen verraten hat."
+msgstr "Good. Then you can tell me to my face who betrayed whom."
+
+msgid "Diesem Können ist nur noch eine gewachsen. Ich bin unterwegs, um es zu beenden."
+msgstr "Only one is still a match for that skill. I am on my way to end it."
+
+msgid "Bring deinen Stolz mit. Den Rest lasse ich dir."
+msgstr "Bring your pride. I will leave you the rest."
+
+msgid "Ich habe Brakk bewundert, ich habe ihn gejagt. Jetzt beende ich ihn selbst."
+msgstr "I admired Brakk, I hunted him. Now I end him myself."
+
+msgid "Dann leg das Funkgerät weg und komm."
+msgstr "Then put down the radio and come."
+
+msgid "%s ist gefallen, in einem ehrlichen Duell. Sie sind unerreicht, Kommandant. Und ab jetzt kämpfe ich nicht mehr ehrlich."
+msgstr "%s has fallen, in an honest duel. You are unmatched, Commander. And from now on I will not fight honestly."
+
+msgid "Ab jetzt? Ich erinnere mich an einen Appell."
+msgstr "From now on? I remember a roll call."
+
+msgid "Dein Herausforderer bleibt liegen, Sonde."
+msgstr "Your challenger is staying down, Sonde."
+
+msgid "Ein großer Sieg. Für den Sieger habe ich schon die nächste Kugel."
+msgstr "A great victory. I already have the next bullet for the winner."
+
+msgid "%s kommt nicht zurück. Das konnte nur der Beste. Also muss der Beste sterben."
+msgstr "%s is not coming back. Only the best could do that. So the best must die."
+
+msgid "Das sagst du jedem, der gewinnt."
+msgstr "You say that to everyone who wins."
+
+msgid "Nicht %s! Dafür zahlst du, Brakk. Mit allem, was du hast."
+msgstr "Not %s! You will pay for that, Brakk. With everything you have."
+
+msgid "Das habt ihr mir schon genommen. Überleg dir etwas Neues."
+msgstr "You already took that from me. Think of something new."
+
+msgid "%s ist geborgen. Was für ein Kampf, Kommandant. Einen zweiten davon überleben Sie nicht."
+msgstr "%s is extracted. What a fight, Commander. You will not survive a second one like it."
+
+msgid "%s offenbar auch nicht."
+msgstr "Neither will %s, it seems."
+
+msgid "Dein Herausforderer ist gegangen, Sonde. Getragen wurde er."
+msgstr "Your challenger has left, Sonde. Carried out."
+
+msgid "Gegen Brakk verliert man mit Ehre. Nur gewinnen darf er nicht mehr lange."
+msgstr "You lose to Brakk with honor. He will not be allowed to win much longer."
+
+msgid "%s lebt und hat alles gesehen. Jeden Kniff, jede Schwäche. Brakk ist der Beste, und jetzt weiß ich, wo er bricht."
+msgstr "%s lives and saw everything. Every trick, every weakness. Brakk is the best, and now I know where he breaks."
+
+msgid "Die Schwächen hatte dein Herausforderer."
+msgstr "Your challenger had the weaknesses."
+
+msgid "Du hast %s am Leben gelassen, Brakk. Diesen Fehler mache ich bei dir nicht."
+msgstr "You left %s alive, Brakk. I will not make that mistake with you."
+
+msgid "Einer musste dir doch erzählen, wie es war."
+msgstr "Someone had to tell you how it went."
+
+msgid "Ich habe verloren. Gegen den Besten, den ich kenne. Ein zweites Mal passiert mir das nicht."
+msgstr "I lost. To the best I know. It will not happen to me a second time."
+
+msgid "Du weißt ja jetzt, wo ich stehe."
+msgstr "Well, now you know where I stand."
+
+msgid "Die Kommandantin persönlich. Ich hatte mehr erwartet."
+msgstr "The Commander in person. I expected more."
+
+msgid "Ich auch. Von mir. Beim nächsten Mal endet es tödlich."
+msgstr "So did I. From myself. Next time it ends deadly."
+
+msgid "Du hättest mich töten können, Brakk."
+msgstr "You could have killed me, Brakk."
+
+msgid "Du hättest mir glauben können."
+msgstr "You could have believed me."
+
+msgid "… Zu spät. Für uns beide."
+msgstr "… Too late. For both of us."
+
+msgid "Gesiegt, und Sie können kaum noch stehen. Ein großer Sieg, Kommandant. Und Ihr letzter."
+msgstr "You won, and you can barely stand. A great victory, Commander. And your last."
+
+msgid "Den letzten hast du mir schon öfter versprochen."
+msgstr "You have promised me the last one before."
+
+msgid "Es war knapp. Knapp zählt, Sonde."
+msgstr "It was close. Close counts, Sonde."
+
+msgid "Respekt. Aber knapp reicht kein zweites Mal, und meine Jäger sind schon wach."
+msgstr "Respect. But close will not do a second time, and my hunters are already awake."
+
+msgid "Ein Atemzug hat gefehlt. Wer so kämpft, verdient ein schnelles Ende. Ich beeile mich."
+msgstr "One breath short. Whoever fights like that deserves a quick end. I will hurry."
+
+msgid "Lass dir Zeit. Ich muss kurz nachladen."
+msgstr "Take your time. I need to reload."
+
+msgid "Du lebst! Wie kannst du noch leben, Brakk?"
+msgstr "You are alive! How can you still be alive, Brakk?"
+
+msgid "Aus Trotz. Den konntet ihr mir nicht einziehen."
+msgstr "Out of spite. You could not confiscate that."
+
+msgid "Jetzt hast du uns wirklich verraten, Brakk. Vorher war es ein Urteil, jetzt ist es wahr."
+msgstr "Now you have truly betrayed us, Brakk. Before, it was a verdict. Now it is true."
+
+msgid "Ihr habt so lange „Verräter“ gerufen, bis einer geantwortet hat."
+msgstr "You kept shouting 'traitor' until someone answered."
+
+msgid "Der beste Kommandant der Repaulblik führt den Schwarm. Ich hätte beim Appell besser zielen sollen."
+msgstr "The best commander of the Repaulblik leads the swarm. I should have aimed better at roll call."
+
+msgid "Ja. Das war deine beste Gelegenheit."
+msgstr "Yes. That was your best chance."
+
+msgid "Meine neuen Truppen stellen keine Fragen, Sonde. Kommt dir das bekannt vor?"
+msgstr "My new troops ask no questions, Sonde. Does that sound familiar?"
+
+msgid "Du führst sie gut. Zu gut. Ich vernichte euch zusammen."
+msgstr "You lead them well. Too well. I will destroy you together."
+
+msgid "Ich habe dich vor dem Rat verteidigt, Brakk. Ein einziges Mal. Das war mein größter Fehler."
+msgstr "I defended you before the Council, Brakk. A single time. It was my greatest mistake."
+
+msgid "Der Fehler war, dass es bei einem Mal blieb."
+msgstr "The mistake was leaving it at one."
+
+msgid "Sag dem Rat, er hatte recht. Jetzt bin ich gefährlich."
+msgstr "Tell the Council it was right. Now I am dangerous."
+
+msgid "Das warst du immer. Jetzt darf ich dich endlich ohne Reue töten."
+msgstr "You always were. Now I can finally kill you without regret."
+
+msgid "Selbst einen Schwarm führst du besser als ich meine Truppen. Es wird trotzdem dein letztes Kommando."
+msgstr "You even lead a swarm better than I lead my troops. It will still be your last command."
+
+msgid "Das letzte Kommando hast du mir schon genommen. Dieses habe ich mir geholt."
+msgstr "You already took my last command. This one I took myself."
+
+msgid "Sturmangriff. Tempo halten, Druck auf Brakk."
+msgstr "Assault. Keep the pace, press Brakk."
+
+msgid "Direkt auf ihn. Keiner bleibt zurück."
+msgstr "Straight at him. Nobody stays behind."
+
+msgid "Vorwärts. Er ist allein, ihr nicht."
+msgstr "Forward. He is alone, you are not."
+
+msgid "Zange schließen. Links und rechts zugleich."
+msgstr "Close the pincer. Left and right at once."
+
+msgid "Zwei Trupps, zwei Seiten. Lasst ihm keine Lücke."
+msgstr "Two squads, two sides. Leave him no gap."
+
+msgid "Umgehen und abschneiden. Auf mein Zeichen."
+msgstr "Flank him and cut him off. On my mark."
+
+msgid "Schützen in Stellung. Haltet ihn unten."
+msgstr "Shooters in position. Keep him down."
+
+msgid "Feuer auf seine Deckung. Der Rest rückt vor."
+msgstr "Fire on his cover. Everyone else, advance."
+
+msgid "Erst Deckungsfeuer, dann vorrücken. Abstand halten."
+msgstr "Covering fire first, then advance. Keep your distance."
+
+msgid "Funkstille ab jetzt. Ihr kennt eure Plätze."
+msgstr "Radio silence from now on. You know your places."
+
+msgid "Kein Wort mehr auf dieser Frequenz."
+msgstr "Not another word on this frequency."
+
+msgid "Licht aus, Funk aus. Wartet auf mein Zeichen."
+msgstr "Lights off, radio off. Wait for my mark."
+
+#. befehl24_gegenangriff.gd, befehl24_ringe.gd, Funk zum Gegenangriff
+msgid "GEGENANGRIFF"
+msgstr "COUNTERATTACK"
+
+msgid "Die Myriaden ziehen über die Checkpoints zur Technoclan-Basis"
+msgstr "The Myriaden advance over the checkpoints to the Technoclan base"
+
+msgid "Gegenangriff: %d Myriaden ziehen los."
+msgstr "Counterattack: %d Myriaden are moving out."
+
+msgid "in Befehl 24 späte Sprünge schwächer"
+msgstr "later jumps are weaker in Order 24"
+
+msgid "in Befehl 24 später Durchschlag schwächer"
+msgstr "late piercing is weaker in Order 24"
+
+msgid "jetzt %s"
+msgstr "now %s"
+
+msgid "Der Schwarm greift geschlossen an. Das ist deine Handschrift, Brakk."
+msgstr "The swarm is attacking as one. That has your name all over it, Brakk."
+
+msgid "Gegenangriff. Das Wort hast du von mir."
+msgstr "Counterattack. You learned that word from me."
+
+msgid "Sie warten aufeinander, bevor sie losziehen. Das konnten sie früher nicht."
+msgstr "They wait for each other before they move out. They never used to do that."
+
+msgid "Früher hat es ihnen auch keiner erklärt."
+msgstr "Nobody ever explained it to them before."
+
+msgid "Gegenangriff. Alle zusammen, über die Checkpoints."
+msgstr "Counterattack. All together, over the checkpoints."
+
+msgid "An alle: Checkpoints halten. Der Schwarm hat jetzt einen Kommandanten."
+msgstr "To all units: hold the checkpoints. The swarm has a commander now."
+
+msgid "Der Schwarm schickt zwei Geschütze ans Myriaden-HQ – [E] zum Bemannen."
+msgstr "The swarm sends two guns to the Myriaden HQ – [E] to man them."
+
+msgid "Das Myriaden-HQ ist besetzt – die Geschütze schweigen."
+msgstr "The Myriaden HQ is occupied – the guns are silent."
+
+msgid "Duell – die Geschütze ruhen."
+msgstr "Duel – the guns are idle."
+
+msgid "Geschütz baut sich wieder auf: %d s"
+msgstr "Gun rebuilding: %d s"
+
+msgid "Geschütz schweigt – erst das Myriaden-HQ zurückerobern"
+msgstr "Gun silent – retake the Myriaden HQ first"
+
+msgid "Geschütz schweigt"
+msgstr "Gun silent"
+
+msgid "[E] Geschütz bemannen"
+msgstr "[E] Man the gun"
+
+msgid "[E] Aussteigen"
+msgstr "[E] Leave the gun"
+
+msgid "ÜBERHITZT"
+msgstr "OVERHEATED"
+
+msgid "Geschütz ausgefallen – es baut sich in %d s wieder auf."
+msgstr "Gun knocked out – it rebuilds in %d s."
+
+msgid "Myriaden-Geschütz"
+msgstr "Myriaden Gun"
+
+msgid "Da fällt etwas vom Himmel, direkt vor das Myriaden-HQ. Was hast du gerufen, Brakk?"
+msgstr "Something is falling from the sky, right in front of the Myriaden HQ. What did you call, Brakk?"
+
+msgid "Zwei Argumente. Große."
+msgstr "Two arguments. Big ones."
+
+msgid "Zwei Geschütze, frisch vom Schwarm. Einen Sitz haben sie auch."
+msgstr "Two guns, fresh from the swarm. They even come with a seat."
+
+msgid "An alle: Das Feuer auf die Geschütze richten, sobald er darin sitzt."
+msgstr "To all units: fire on the guns as soon as he sits in one."
+
+msgid "Der Schwarm baut jetzt Sitze in seine Geschütze. Für dich."
+msgstr "The swarm builds seats into its guns now. For you."
+
+msgid "Ihr habt mir nur einen Platz vor dem Rat angeboten."
+msgstr "All you ever offered me was a seat before the council."
+
+msgid "SONDE 7 BAUT DIE FRONT NEU"
+msgstr "SONDE 7 REBUILDS THE FRONT"
+
+msgid "Zuflucht nur noch in der Mitte"
+msgstr "Refuge only in the middle now"
+
+msgid "Achte auf die Ringe am Boden"
+msgstr "Watch the rings on the ground"
+
+msgid "Die ganze Front, in wenigen Minuten. Saubere Arbeit, Kommandant. Jetzt baue ich sie neu. Dichter."
+msgstr "The whole front, in mere minutes. Clean work, Commander. Now I rebuild it. Denser."
+
+msgid "Bau ruhig. Ich weiß ja, wo sie steht."
+msgstr "Go ahead. I know where it stands."
+
+msgid "Vorne steht nichts mehr. Das schafft kein anderer. Achten Sie auf den Himmel, ich liefere nach."
+msgstr "Nothing is left up front. No one else could do that. Watch the sky, I am sending more."
+
+msgid "Dann fällt heute schon wieder etwas."
+msgstr "So something else falls today."
+
+msgid "Deine Front ist Schrott, Sonde."
+msgstr "Your front is scrap, Sonde."
+
+msgid "Das war meisterhaft, und ich habe mitgeschrieben. Die nächste fällt gerade vom Himmel."
+msgstr "That was masterful, and I took notes. The next one is falling from the sky."
+
+msgid "Du hast mir die ganze Front genommen. Großartig, Brakk. Ich setze dir eine bessere vor die Nase."
+msgstr "You took my whole front. Magnificent, Brakk. I'm putting a better one in your face."
+
+msgid "Danke. Die alte war schnell langweilig."
+msgstr "Thanks. The old one got dull fast."
+
+msgid "Keiner reißt so schön ein wie du. Also baue ich neu, und du verlierst deine Verstecke."
+msgstr "No one tears down like you. So I rebuild, and you lose your hiding places."
+
+msgid "Ich habe mich nie versteckt. Ich habe gewartet."
+msgstr "I never hid. I was waiting."
+
+msgid "Vorne ist aufgeräumt. War das alles?"
+msgstr "The front is cleared. Was that all?"
+
+msgid "Es war mein Bestes bis heute. Das Nächste landet genau jetzt, Brakk."
+msgstr "It was my best until today. The next lands right now, Brakk."
+
+msgid "Fällt die Front, baut Sonde 7 sie neu: Ringe am Boden zeigen, wo etwas landet. Zuflucht gibt es danach nur noch in der Mitte. Der Heilturm am Myriaden-HQ heilt stärker, wenn weit und breit kein Technoclan steht."
+msgstr "When the front falls, Sonde 7 rebuilds it: rings on the ground show where things land. After that, the only refuge is in the middle. The Heal Tower at the Myriad HQ heals more when no Technoclan is anywhere near."

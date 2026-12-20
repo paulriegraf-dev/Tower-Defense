@@ -12,6 +12,8 @@ const MUENDUNG := [
 	[Vector2(32, 26), Vector2(56, 24), Vector2(38, 21), Vector2(12, 24), Vector2(58, 35), Vector2(54, 17), Vector2(14, 17), Vector2(12, 35)],
 	[Vector2(34, 25), Vector2(56, 27), Vector2(36, 20), Vector2(12, 27), Vector2(58, 35), Vector2(56, 16), Vector2(12, 16), Vector2(12, 35)],
 	[Vector2(33, 26), Vector2(61, 25), Vector2(34, 15), Vector2(7, 25), Vector2(57, 40), Vector2(58, 11), Vector2(10, 11), Vector2(11, 40)],
+	[Vector2(36, 36), Vector2(62, 24), Vector2(35, 12), Vector2(7, 24), Vector2(54, 36), Vector2(57, 13), Vector2(12, 13), Vector2(16, 36)],
+	[Vector2(36, 34), Vector2(60, 25), Vector2(36, 12), Vector2(9, 25), Vector2(53, 33), Vector2(52, 15), Vector2(14, 15), Vector2(16, 33)],
 ]
 const GEF_ANKER := Vector2(33, 55)
 ## Bild und Fußpunkt (Pixel im Bild) je Turmart
@@ -25,15 +27,20 @@ const BILDER := {
 	"funk": ["tuerme/funk.png", Vector2(31, 61)],
 }
 
-## animiertes Blatt je Turmart – Zeilen Stufe 1, 2, 3a, 3b (Reihenfolge `s3`),
+## animiertes Blatt je Turmart – Zeilen Stufe 1, 2, dann die Stufe-3-Fähigkeiten in der Reihenfolge `s3`,
 ## Spalten 4 Ruhebilder + 4 Pulsbilder, Zelle 64. Fehlt das Blatt, gilt BILDER (Standbild, Stufen als Punkte).
 const BLAETTER := {
-	"frost": {"blatt": "tuerme/frost_v2.png", "anker": Vector2(30, 59), "s3": ["schockfrost", "sproede"]},
-	"funk": {"blatt": "tuerme/funk_v2.png", "anker": Vector2(31, 61), "s3": ["verstaerker", "peilsender"]},
-	"heil": {"blatt": "tuerme/heil_v2.png", "anker": Vector2(27, 61), "s3": ["lazarett", "instand"]},
-	"lanze": {"blatt": "tuerme/lanze_v2.png", "anker": Vector2(28, 61), "s3": ["durchschlag", "doppelstrahl"]},
+	"frost": {"blatt": "tuerme/frost_v2.png", "anker": Vector2(30, 59), "s3": ["schockfrost", "sproede", "laehmung"], "s4": ["speicher"]},
+	"funk": {"blatt": "tuerme/funk_v2.png", "anker": Vector2(31, 61), "s3": ["verstaerker", "peilsender", "einsatz"], "s4": ["netz"]},
+	"heil": {"blatt": "tuerme/heil_v2.png", "anker": Vector2(27, 61), "s3": ["lazarett", "instand", "weitbereich", "schutzpuls"], "s4": ["munition"]},
+	"lanze": {"blatt": "tuerme/lanze_v2.png", "anker": Vector2(28, 61), "s3": ["durchschlag", "doppelstrahl", "thermo"], "s4": ["fokus"]},
 }
+const GEF_REIHE := {"doppelschuss": 1, "bresche": 3, "salve": 4}   # Zeile in gef_stufen.png (Stufe 2: 0, sonst 2)
+## Aufsatz der Stufe-2-Wahl neben dem Sockel: Zeile je Turmart, Spalte = Reihenfolge in Werte.TURM_STUFE_2_WAHL (werkzeuge/turm_blaetter.py)
+const AUFSATZ_BLATT := "tuerme/aufsaetze.png"
+const AUFSATZ_ZEILE := {"geschuetz": 0, "lanze": 1, "frost": 2, "heil": 3, "funk": 4}
 const RUHE_SEK := 0.2    # je Ruhebild
+const HOLO_BIND_SEK := 0.09   # Holo-Reiter: je Bild der Bindungs-Animation
 const PULS_SEK := 0.08   # je Pulsbild (nach `puls()` bzw. `feuert()`)
 ## Schildgenerator (keine Stufen): 4 Ruhebilder nebeneinander, Kern pulst; sonst das Standbild
 const SCHILD_BLATT := "tuerme/schild_v2.png"
@@ -69,6 +76,7 @@ var _bild: Sprite2D    # das Turmbild selbst (Sprite, damit die HD-2D-Ansicht es
 var _krone: Sprite2D = null    # Stufe 4 – goldene Krone …
 var _zusatz: Sprite2D = null   # … und eine Zusatzform je Turmart (Platzhalter.turm4_zusatz)
 var _punkte: Sprite2D = null   # Truppenturm – Werkschutz-Punkte (auch in HD-2D)
+var _aufsatz: Sprite2D = null  # Formturm – Aufsatz der Stufe-2-Wahl
 var _neben: Sprite2D = null    # Truppenturm – Anbauten des Nebenpfads
 var _hub := 0.0                # … und so viele Bildpunkte hebt er sich beim Stampfen (negativ = staucht sich)
 var _stampf_tw: Tween = null
@@ -133,6 +141,7 @@ func _process(delta: float) -> void:
 	if _hub != 0.0:
 		_bild.offset.y -= maxf(0.0, _hub) / ms
 		_bild.scale.y = ms * (1.0 + minf(0.0, _hub) * 0.03)
+	_aufsatz_pflegen(b, ms, plop)
 	_stufe4(b)
 	if pp or _pp_aufsatz != null:
 		_pp_beiwerk(b, ms, pp)
@@ -220,10 +229,11 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 		_pp_aufsatz = _pp_sprite()
 		_pp_aufsatz2 = _pp_sprite()
 		_pp_gesicht = _pp_sprite()
-		for i in 2:
-			var r := Sprite2D.new()
+		for i in 3:
+			var r := _pp_sprite()
 			r.visible = false
-			add_child(r)
+			r.texture = karte.neu_bild("fx/holo_reiter.png")
+			r.region_enabled = true
 			_pp_reiter.append(r)
 	var pfad := Werte.pp_pfad(str(karte.turm_faehigkeit.get(zelle, "")))
 	var stufe := int(karte.turm_stufe.get(zelle, 1))
@@ -258,28 +268,25 @@ func _pp_beiwerk(b: Dictionary, ms: float, an: bool) -> void:
 		_pp_gesicht.texture = PliplopBild.gesicht(ausdruck, zeile)
 	_pp_gesicht.visible = _pp_gesicht.texture != null
 	var reiter: Array = tf.pp_reiter.get(zelle, []) if (an and tf != null and (pfad == "karussell" or str(neben.get("pfad", "")) == "karussell") and not tf.pp_rollt.has(zelle)) else []
-	for i in 2:
+	for i in 3:
 		var r := _pp_reiter[i]
 		var e: Einheit = reiter[i] if i < reiter.size() and is_instance_valid(reiter[i]) else null
-		r.visible = e != null and e._sprite != null and e._sprite.texture != null
+		r.visible = e != null and Karussell.TRUPPEN.has(e.truppe_typ)
 		if not r.visible:
 			continue
-		var es: Sprite2D = e._sprite
-		r.texture = es.texture
-		r.region_enabled = es.region_enabled
-		r.region_rect = es.region_rect
-		r.centered = es.centered
-		r.flip_h = es.flip_h
-		var sk := es.scale * 0.9
-		r.scale = sk
+		# Holo-Reiter im Look seiner Truppe: vier Ruhebilder, beim Binden baut er sich in fünf Bildern auf
+		var seit := tf.karussell.bindung_sek(zelle, e)
+		var spalte := 4 + int(seit / HOLO_BIND_SEK) if seit < HOLO_BIND_SEK * 5.0 else (jetzt / 140 + i) % 4
+		r.region_rect = Rect2(spalte * 48, Karussell.TRUPPEN.find(e.truppe_typ) * 48, 48, 48)
+		r.flip_h = i == 1
+		r.scale = Vector2(ms, ms)
 		# Flimmern über die Helligkeit, nicht über Alpha: HD-2D schneidet alles unter 0,5 Alpha weg
-		var flimmern := 0.85 + 0.25 * sin(jetzt / 70.0 + i * 2.0)
-		r.modulate = Color(0.45 * flimmern, 1.1 * flimmern, 1.2 * flimmern, 0.85 if (jetzt / 90 + i) % 9 != 0 else 0.6)
-		# Auf den Sattel (Kopf oben ≈ Zeile 8 des Blatts). Die Höhe steckt im offset, nicht in position: HD-2D legt die
-		# Position auf den Boden (ein Versatz nach oben würde dort nach Norden rutschen), der offset hebt das Bild an.
-		var x := 0.0 if reiter.size() < 2 else (-8.0 if i == 0 else 8.0)
+		r.modulate = Color(Color.WHITE * (0.95 + 0.1 * sin(jetzt / 70.0 + i * 2.0)), 0.9)
+		# Auf den Sattel (Kopf oben ≈ Zeile 11 des Blatts; Unterkante des Reiters = Zeile 40 seiner Zelle). Die Höhe steckt im
+		# offset, nicht in position: HD-2D legt die Position auf den Boden (ein Versatz nach oben würde dort nach Norden rutschen).
+		var x := 0.0 if reiter.size() < 2 else ((-13.0 if i == 0 else 13.0) if reiter.size() == 2 else (i - 1) * 19.0)
 		r.position = Vector2(x * ms, 0.0)
-		r.offset = es.offset + Vector2(0.0, (11.0 - (b["anker"] as Vector2).y) * ms / sk.y)
+		r.offset = Vector2(-24.0, 11.0 - (b["anker"] as Vector2).y - 40.0)
 
 
 func _pp_sprite() -> Sprite2D:
@@ -287,6 +294,30 @@ func _pp_sprite() -> Sprite2D:
 	sp.centered = false
 	add_child(sp)
 	return sp
+
+
+## Aufsatz der Stufe-2-Wahl am Sockel. Er steht links vorn (Heilturm: rechts); zielt der Gefechtsturm nach links,
+## wechselt er auf die andere Seite, damit das Rohr frei bleibt.
+func _aufsatz_pflegen(b: Dictionary, ms: float, plop: bool) -> void:
+	var art := str(karte.turm_art.get(zelle, ""))
+	var wahl := str(karte.turm_wahl2.get(zelle, ""))
+	var da := wahl != "" and int(karte.turm_stufe.get(zelle, 1)) >= 2 and AUFSATZ_ZEILE.has(art) and not plop
+	if _aufsatz == null:
+		if not da:
+			return
+		_aufsatz = _pp_sprite()
+		_aufsatz.region_enabled = true
+	_aufsatz.visible = da
+	if not da:
+		return
+	var anker: Vector2 = b["anker"]
+	var seite := art == "geschuetz" and blick in [GEF_ZEILE["W"], GEF_ZEILE["SW"]]
+	_aufsatz.texture = karte.neu_bild(AUFSATZ_BLATT)
+	_aufsatz.region_rect = Rect2((Werte.TURM_STUFE_2_WAHL[art] as Dictionary).keys().find(wahl) * 68, int(AUFSATZ_ZEILE[art]) * 68, 68, 68)
+	_aufsatz.flip_h = seite
+	_aufsatz.scale = Vector2(ms, ms)
+	_aufsatz.offset = Vector2(anker.x - 68.0 if seite else -anker.x, -anker.y)
+	_aufsatz.modulate = b["farbe"]
 
 
 ## Stufe-4-Formturm (Irrtürmer) – Krone über dem Turm und eine goldene Zusatzform je Turmart.
@@ -304,7 +335,8 @@ func _stufe4(b: Dictionary) -> void:
 	if _krone == null:
 		return
 	_krone.visible = st4
-	_zusatz.visible = st4 and not str(karte.turm_art.get(zelle, "")) in ["pliplop", "truppen"]   # die tragen ihren Ausbau schon im Bild
+	var art := str(karte.turm_art.get(zelle, "geschuetz"))
+	_zusatz.visible = st4 and not art in ["pliplop", "truppen"] and not eigene_form4(art, str(karte.turm_stufe4.get(zelle, "")))   # die tragen ihren Ausbau schon im Bild
 	var oben := (b["anker"] as Vector2).y   # Bildpixel vom Fußpunkt bis zur Oberkante (das Bild ist zweifach skaliert)
 	if str(karte.turm_art.get(zelle, "")) == "pliplop":
 		# PliPlop ist 1,5-fach skaliert und sein Blatt hat oben leere Zeilen – Krone direkt über die Aufsätze
@@ -366,26 +398,52 @@ func _draw() -> void:
 
 
 ## Vorgabe Paul: Laser aus dem Laserkristall – Mitte des Kristalls im Lanzen-Blatt (64er Feld) je Zeile – Stufe 1, 2,
-## Durchschlag, Doppelstrahl (zwei Kristalle). Gemessen an den hellen Glutpunkten des Blatts.
-const LANZE_KRISTALL := [[Vector2(29, 10)], [Vector2(29.4, 11.5)], [Vector2(30, 12.6)], [Vector2(24.3, 8.3), Vector2(34.8, 8.3)]]
+## Durchschlag, Doppelstrahl (zwei Kristalle), Thermoschock, Fokusstrahl. Gemessen an den hellen Glutpunkten des Blatts.
+const LANZE_KRISTALL := [[Vector2(29, 10)], [Vector2(29.4, 11.5)], [Vector2(30, 12.6)], [Vector2(24.3, 8.3), Vector2(34.8, 8.3)], [Vector2(31, 11)], [Vector2(30.5, 12)]]
 
 
 ## Versatz des Laserkristalls `nr` (Doppelstrahl: 0 links, 1 rechts) vom Fußpunkt in Weltpixeln (y nach oben negativ).
 static func lanze_kristall(k: Karte, z: Vector2i, nr: int = 0) -> Vector2:
-	var stufe := int(k.turm_stufe.get(z, 1))
-	var faehigkeit := str(k.turm_faehigkeit.get(z, ""))
-	var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else (3 if faehigkeit == "doppelstrahl" else 2))
+	var zeile := blatt_zeile("lanze", int(k.turm_stufe.get(z, 1)), str(k.turm_faehigkeit.get(z, "")), str(k.turm_stufe4.get(z, "")))
 	var liste: Array = LANZE_KRISTALL[zeile]
 	var c: Vector2 = liste[clampi(nr, 0, liste.size() - 1)]
 	return (c - Vector2(BLAETTER["lanze"]["anker"])) * massstab("lanze")
 
 
+## Wo dieser Kristall im Bild steht. Das Turmbild sitzt 24 Punkte unter der Zellmitte; HD-2D rechnet das selbst ein.
+static func kristall_punkt(k: Karte, z: Vector2i, nr: int = 0) -> Vector2:
+	var fuss := Vector2(0, 24) if k.spiel.hd == null else Vector2.ZERO
+	return k.spiel.bild_punkt(k.mitte(z), lanze_kristall(k, z, nr) + fuss)
+
+
+## Zeile im Blatt einer Turmart aus BLAETTER: Stufe 1, 2, dann je Stufe-3-Fähigkeit, dann die Stufe-4-Formen mit eigenem Bild.
+## Verwandlungen ohne eigenes Bild behalten das ihrer Stufe 3.
+static func blatt_zeile(art: String, stufe: int, faehigkeit: String, form4: String = "") -> int:
+	if stufe <= 2:
+		return maxi(0, stufe - 1)
+	var s3: Array = BLAETTER[art]["s3"]
+	var s4: Array = BLAETTER[art]["s4"]
+	if stufe >= 4 and form4 in s4:
+		return 2 + s3.size() + s4.find(form4)
+	return 2 + maxi(0, s3.find(faehigkeit))
+
+
+## Zeile des Gefechtsturms in gef_stufen.png (ab Stufe 2).
+static func gef_reihe(stufe: int, faehigkeit: String, form4: String = "") -> int:
+	if stufe <= 2:
+		return 0
+	return int(GEF_REIHE.get(form4 if stufe >= 4 and GEF_REIHE.has(form4) else faehigkeit, 2))
+
+
+## Hat die Stufe-4-Form ein eigenes Bild (statt Stufe-3-Bild mit goldener Zusatzform)?
+static func eigene_form4(art: String, form4: String) -> bool:
+	return GEF_REIHE.has(form4) if art == "geschuetz" else (BLAETTER.has(art) and form4 in (BLAETTER[art]["s4"] as Array))
+
+
 ## Mündung des Gefechtsturms (nach `feuert`): [Bodenpunkt in Weltkoordinaten, Höhe über dem Boden in Weltpixeln].
 func muendung() -> Array:
 	var stufe := int(karte.turm_stufe.get(zelle, 1))
-	var r := 0
-	if stufe >= 3:
-		r = 1 if str(karte.turm_faehigkeit.get(zelle, "")) == "doppelschuss" else 2
+	var r := gef_reihe(stufe, str(karte.turm_faehigkeit.get(zelle, "")), str(karte.turm_stufe4.get(zelle, "")))
 	var m: Vector2 = MUENDUNG[r][clampi(blick, 0, 7)]
 	return [position + Vector2((m.x - GEF_ANKER.x) * 2.0, 0.0), (GEF_ANKER.y - m.y) * 2.0]
 
@@ -438,7 +496,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		b["anker"] = BILDER[bildname][1]
 	elif _hat_blatt(art):   # Stufenbild + Ruhe-/Pulsanimation
 		var t: Dictionary = BLAETTER[art]
-		var zeile := 0 if stufe <= 1 else (1 if stufe == 2 else 2 + maxi(0, (t["s3"] as Array).find(faehigkeit)))
+		var zeile := blatt_zeile(art, stufe, faehigkeit, str(k.turm_stufe4.get(z, "")))
 		var spalte := 4 + int(p_schuss / PULS_SEK) if p_schuss >= 0.0 and p_schuss < PULS_SEK * 4.0 \
 			else posmod(int(Time.get_ticks_msec() / 1000.0 / RUHE_SEK) + z.x * 3 + z.y * 5, 4)
 		b["bild"] = k.neu_bild(t["blatt"])
@@ -451,7 +509,7 @@ static func bild_info(k: Karte, z: Vector2i, p_blick: int, p_schuss: float, alph
 		# Gefechtsturm (auch als Rückfall für unbekannte Arten)
 		b["anker"] = Vector2(33, 55)
 		if stufe >= 2:
-			var r := 0 if stufe == 2 else (1 if faehigkeit == "doppelschuss" else 2)
+			var r := gef_reihe(stufe, faehigkeit, str(k.turm_stufe4.get(z, "")))
 			var f := -1 if p_schuss < 0.0 else int(p_schuss / GEF_STUFE_BILD_SEK)
 			if f >= 0 and f < 4:
 				# Schussbilder mit Mündungsblitz und Rückstoß (assets/neu/tuerme/gef_stufen_schuss.png)

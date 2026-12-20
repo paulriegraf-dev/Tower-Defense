@@ -1,6 +1,6 @@
 extends RefCounted
 ## Station B6: Sonde 7 und Irrtürmer im Normalspiel – Texte von namhaften Truppen (Abzeichen, Elite-Zusatz,
-## Gedenkzeilen), Turm-Stufe 4 (Grenze je Turmart) und die Fähigkeitsanzeige der Figuren, als Meldung im HUD.
+## Gedenkzeilen) und die Fähigkeitsanzeige der Figuren, als Meldung im HUD.
 
 const Tour := preload("res://werkzeuge/sprache/sprachtour.gd")
 
@@ -27,20 +27,12 @@ func ablauf(tour: Tour) -> void:
 	await _melde(tour, s, "meldung_namhaft", texte)
 	await tour._aufraeumen()
 	await tour.warte(0.3)
-	# Irrtürmer: Grenze für Stufe-4-Türme je Turmart. Fester Zufall gilt nur für eine Partie, daher neu setzen.
+	# Irrtürmer. Fester Zufall gilt nur für eine Partie, daher neu setzen.
 	Zufall.gewuenscht = 4242
 	Werte.setze_anfuehrer("irrtuermer")
 	s = tour.spiel_starten("normal")
 	await tour.warte(3.0)
 	await tour.aufnehmen("hud_irrtuermer")
-	var k: Karte = s.get("karte")
-	var tuerme: Array[Vector2i] = [Vector2i(20, 3), Vector2i(22, 3), Vector2i(24, 3)]
-	for i in tuerme.size():
-		k.ausbau[tuerme[i]] = Karte.TURM
-		k.turm_art[tuerme[i]] = "geschuetz"
-		k.turm_stufe[tuerme[i]] = 4 if i < Werte.STUFE_4_JE_ART else 3
-	var ts4: TurmStufe4 = s.get("turm_stufe4")
-	await _melde(tour, s, "meldung_stufe4", [ts4.grenze_hindernis(tuerme[tuerme.size() - 1])])
 
 
 func _melde(tour: Tour, s: Node, teil: String, texte: Array) -> void:

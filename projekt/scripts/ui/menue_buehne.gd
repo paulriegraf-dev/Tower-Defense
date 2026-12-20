@@ -1928,25 +1928,7 @@ func _figuren_weiter(delta: float) -> void:
 func _arm_blende(f: Dictionary, ruhe: int) -> void:
 	var z: int = f["zelle"]
 	var b: Sprite3D = f["b"]
-	if _arm_tex == null:
-		_arm_blatt = _tex("brakk.png").get_image()
-		if _arm_blatt.is_compressed():
-			_arm_blatt.decompress()
-		_arm_blatt.convert(Image.FORMAT_RGBA8)
-		_arm_tex = ImageTexture.create_from_image(Image.create(z, z, false, Image.FORMAT_RGBA8))
-		for i: int in BRAKK_HEBEN:
-			_arm_bilder.append(_arm_blatt.get_region(Rect2i(i * z, 0, z, z)))
-		if (_arm_bilder[0] as Image).get_data() == (_arm_bilder[1] as Image).get_data():
-			_arm_bilder.remove_at(0)
-		var senken := _tex(BRAKK_SENKEN)   # Zwischenbilder (Ruhe-nah zuerst) vor Pose 4
-		if senken != null:
-			var sb := senken.get_image()
-			if sb.is_compressed():
-				sb.decompress()
-			sb.convert(Image.FORMAT_RGBA8)
-			var n := sb.get_width() / z
-			for j in n:
-				_arm_bilder.insert(j, sb.get_region(Rect2i((n - 1 - j) * z, 0, z, z)))
+	_arm_laden(z)
 	var stufe := roundi(UiBewegung.weich(_arm) * BRAKK_HEBEN_STUFEN)
 	if stufe * 100 + ruhe != _arm_stand:
 		_arm_stand = stufe * 100 + ruhe
@@ -1956,6 +1938,38 @@ func _arm_blende(f: Dictionary, ruhe: int) -> void:
 	b.texture = _arm_tex
 	b.region_rect = Rect2(0, 0, z, z)
 	b.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+
+
+## Die Bilder der Arm-Überblendung einmal bereitlegen (Blatt lesen, Zwischenbilder schneiden) – das kostet ein
+## langes Bild. Das Titelbild ruft es deshalb vorab auf (20.12., Paul: „hakt nach dem Klick“), sonst beim ersten Heben.
+func arm_vorbereiten() -> void:
+	for f: Dictionary in _figuren:
+		if f["art"] == "brakk" and int(f["bilder"]) > BRAKK_HEBEN[-1]:
+			_arm_laden(int(f["zelle"]))
+			return
+
+
+func _arm_laden(z: int) -> void:
+	if _arm_tex != null:
+		return
+	_arm_blatt = _tex("brakk.png").get_image()
+	if _arm_blatt.is_compressed():
+		_arm_blatt.decompress()
+	_arm_blatt.convert(Image.FORMAT_RGBA8)
+	_arm_tex = ImageTexture.create_from_image(Image.create(z, z, false, Image.FORMAT_RGBA8))
+	for i: int in BRAKK_HEBEN:
+		_arm_bilder.append(_arm_blatt.get_region(Rect2i(i * z, 0, z, z)))
+	if (_arm_bilder[0] as Image).get_data() == (_arm_bilder[1] as Image).get_data():
+		_arm_bilder.remove_at(0)
+	var senken := _tex(BRAKK_SENKEN)   # Zwischenbilder (Ruhe-nah zuerst) vor Pose 4
+	if senken != null:
+		var sb := senken.get_image()
+		if sb.is_compressed():
+			sb.decompress()
+		sb.convert(Image.FORMAT_RGBA8)
+		var n := sb.get_width() / z
+		for j in n:
+			_arm_bilder.insert(j, sb.get_region(Rect2i((n - 1 - j) * z, 0, z, z)))
 
 
 ## Zwei gleich große Bilder nach Anteil t gemischt (nur Punkte, die sich unterscheiden).

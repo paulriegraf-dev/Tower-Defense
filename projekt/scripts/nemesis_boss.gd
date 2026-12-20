@@ -91,6 +91,11 @@ func einrichten_figur(_e: Einheit) -> void:
 	pass
 
 
+## Rechnen seine Schüsse mit Wallhöhen (NemesisHoehe: Bahn, Deckung an der Kante, Linien je Ebene)?
+func hoehen() -> bool:
+	return false
+
+
 ## C3: so hoch schwebt er über dem Boden (Felder; Sprünge kommen dazu).
 func schwebe() -> float:
 	return 0.0

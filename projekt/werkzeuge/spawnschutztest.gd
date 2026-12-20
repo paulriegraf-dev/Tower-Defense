@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/spawnschutztest.gd
 ##
 ##   1. Frisch aus der Fabrik: Nah- und Fernschaden verfallen, die Truppe schimmert; nach Ablauf wirkt Schaden wieder
-##   2. Feldlazarett: wer aufsteht, ist wieder kurz geschützt
+##   2. Wiederaufbereiter: wer aufsteht, ist wieder kurz geschützt
 ##   3. Klone und Brakk haben keinen Schutz, im Brakk-Mode niemand
 ##   4. Überrannte Fabrik: neben der ersten Truppe zerfällt ein Schwarmgeist in 3 Myr-Drohnen. Mit Schutz sitzt bei jedem
 ##      Truppentyp ein eigener Treffer, bevor er fallen kann; der Schutz endet mit diesem Treffer. Zum Vergleich ohne.
@@ -129,7 +129,7 @@ func _lazarett_klon_brakk() -> void:
 	var vorher := truppe.leben
 	truppe.nimm_schaden(1.0)
 	pruefe(truppe.leben < vorher, "danach wirkt Schaden wieder")
-	# Feldlazarett: ein Heilturm Stufe 3 direkt bei der Truppe
+	# Wiederaufbereiter: ein Heilturm Stufe 4 direkt bei der Truppe
 	var k: Karte = spiel.karte
 	var mitte := k.zelle_bei(truppe.position)
 	var turm := Karte.KEINE
@@ -142,13 +142,14 @@ func _lazarett_klon_brakk() -> void:
 				for z in felder:
 					k.setze(z, Karte.WALL)
 				k.baue_aus(t, Karte.TURM, "heil")
-				k.turm_stufe[t] = 3
-				k.turm_faehigkeit[t] = "lazarett"
+				k.turm_stufe[t] = 4
+				k.turm_faehigkeit[t] = "weitbereich"
+				k.turm_stufe4[t] = "wiederaufbereiter"
 	truppe.nimm_schaden(1.0e9)
-	pruefe(is_instance_valid(truppe) and truppe.leben > 0.0 and truppe._schutz_rest > Werte.SPAWNSCHUTZ_SEK - 0.05, "Feldlazarett: steht auf und ist wieder geschützt")
+	pruefe(is_instance_valid(truppe) and truppe.leben > 0.0 and truppe._schutz_rest > Werte.SPAWNSCHUTZ_SEK - 0.05, "Wiederaufbereiter: steht auf und ist wieder geschützt")
 	var halb := truppe.leben
 	truppe.nimm_schaden(1.0e9)
-	pruefe(truppe.leben == halb, "Feldlazarett: der nächste Treffer verfällt")
+	pruefe(truppe.leben == halb, "Wiederaufbereiter: der nächste Treffer verfällt")
 	# Klon
 	var vorher_zahl: int = spiel.einheiten.size()
 	spiel.klone_einheit(truppe)
