@@ -1544,8 +1544,8 @@ msgstr "Deployed Brakk in a match – Brakk Mode is unlocked."
 msgid "Kommandant"
 msgstr "Commander"
 
-msgid "Brakk hat insgesamt 50 Gegner erledigt."
-msgstr "Brakk took out 50 enemies in total."
+msgid "Brakk hat insgesamt 500 Gegner erledigt."
+msgstr "Brakk took out 500 enemies in total."
 
 msgid "Das HQ des Gegners in Runde 20 zerstört."
 msgstr "Destroyed the enemy HQ in round 20."
@@ -1553,14 +1553,14 @@ msgstr "Destroyed the enemy HQ in round 20."
 msgid "Spiegelbild"
 msgstr "Mirror Image"
 
-msgid "Dein Bau ist zum ersten Phantom geworden."
-msgstr "Your base became your first Phantom."
+msgid "Dein erstes Phantom hochgeladen."
+msgstr "Uploaded your first Phantom."
 
 msgid "Einbrecher"
 msgstr "Safecracker"
 
-msgid "Im Phantom-Angriff eine Verteidigung geknackt."
-msgstr "Cracked a defense in a Phantom attack."
+msgid "Deinen ersten Phantom-Angriff gewonnen."
+msgstr "Won your first Phantom attack."
 
 msgid "Spitze"
 msgstr "Top Dog"
@@ -1986,3 +1986,63 @@ msgstr "No Post within 3 tiles: it fires with base stats only."
 
 msgid "Die Holo-Linie zeigt, an welche Stellung sich der Reiter bindet."
 msgstr "The holo line shows which Post the rider will bind to."
+
+msgid "Plopparade"
+msgstr "Plop Parade"
+
+msgid "Drei PliPlops zugleich auf dem Feld (Normalmodus)."
+msgstr "Three PliPlops on the field at once (Normal Mode)."
+
+msgid "Seite an Seite"
+msgstr "Side by Side"
+
+msgid "Mit Sonde 7 als Anführer eine Partie im Normalmodus gewonnen."
+msgstr "Won a Normal Mode game with Sonde 7 as leader."
+
+msgid "Pauls Liebling"
+msgstr "Paul's Favorite"
+
+msgid "Sechs Aufträge von Paul in Folge erfüllt."
+msgstr "Completed six of Paul's jobs in a row."
+
+msgid "Elitejäger"
+msgstr "Elite Hunter"
+
+msgid "Den Boss einer Elitewelle besiegt."
+msgstr "Defeated the boss of an Elite Wave."
+
+msgid "Bollwerk"
+msgstr "Bulwark"
+
+msgid "Deine Verteidigung hat einen fremden Angriff aufgehalten."
+msgstr "Your defense stopped someone else's attack."
+
+msgid "Brakk Classic"
+msgstr "Brakk Classic"
+
+msgid "Eine Partie im Brakk-Modus gewonnen."
+msgstr "Won a game in Brakk Mode."
+
+msgid "Bossbezwinger"
+msgstr "Boss Breaker"
+
+msgid "Auf der Flucht einen Boss besiegt (Brakk-Modus)."
+msgstr "Defeated a boss while on the run (Brakk Mode)."
+
+msgid "Kartenbauer"
+msgstr "Map Maker"
+
+msgid "Eine eigene Karte im Editor gebaut und gespielt."
+msgstr "Built and played your own map in the editor."
+
+msgid "Herausgefordert"
+msgstr "Challenge Accepted"
+
+msgid "Eine Herausforderung oder ein Szenario gewonnen."
+msgstr "Won a challenge or a scenario."
+
+msgid "Platz 1 – Angriff"
+msgstr "Rank 1 - Attack"
+
+msgid "Platz 1 – Verteidigung"
+msgstr "Rank 1 - Defense"

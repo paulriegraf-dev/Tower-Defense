@@ -1783,7 +1783,9 @@ func _male_portrait_wahl(ci: Control) -> void:
 	if drueber:
 		Stil.holo_feld(ci, r.grow(-2.0), true)
 	ci.draw_texture_rect(Profil.portrait_bild(Profil.portrait()), Rect2(r.position + Vector2(8.0, 5.0), Vector2(32.0, 32.0)), false)
-	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar"), Stil.KLEIN, Color.WHITE if drueber else Color(Stil.HOLO_TEXT, 0.6))
+	RangVerzierung.male(ci, Rect2(r.position + Vector2(8.0, 5.0), Vector2(32.0, 32.0)), Profil.id(), _echt)   # Platz 1 einer Rangliste
+	var tipp := RangVerzierung.tipp(r, _maus, Profil.id())
+	Stil.schreibe_mittig(ci, Vector2(r.get_center().x, r.position.y + 45.0), tipp if tipp != "" else (tr("Bild %d/%d") % [Profil.portrait() + 1, Werte.PORTRAITS.size()] if Profil.portrait() < Profil.AVATAR_CODE else tr("Avatar")), Stil.KLEIN, Stil.GOLD if tipp != "" else (Color.WHITE if drueber else Color(Stil.HOLO_TEXT, 0.6)))
 
 
 ## Zweite Tafel im Profil – Erfolge als Raster aus Symbolen. Nicht freigeschaltet grau, versteckte als „???“.
@@ -1957,6 +1959,11 @@ func _male_rangliste(ci: Control) -> void:
 	for i in mini(alle.size(), RANG_ZAHL):
 		_rang_zeile(ci, y + i * RANG_ZEILE, sp, i, alle[i], i == mein_platz, farbe_art)
 		var zr := Rect2(x, y + i * RANG_ZEILE, rechts - x, RANG_ZEILE - 2.0)
+		var vz := Vector2((sp["name"] as Vector2).x + (sp["name"] as Vector2).y - 36.0, zr.get_center().y)   # Rang-1-Verzierung am Ende der Namensspalte
+		var vb := RangVerzierung.male_klein(ci, vz.x, vz.y, str(alle[i][3]), _echt)
+		if vb > 0.0 and Rect2(vz.x, vz.y - 4.0, vb, 8.0).has_point(_maus):
+			kopf_hinweis = RangVerzierung.tipp(zr, _maus, str(alle[i][3]))
+			kopf_rect = zr
 		_rang_klickbar(ci, zr, str(alle[i][3]))
 		if _vorlaeufig_n(alle[i]) >= 0 and zr.has_point(_maus) and _karte_profil == "":
 			kopf_hinweis = tr("vorläufig – %d von %d Läufen") % [_vorlaeufig_n(alle[i]), Online.LISTE_AB]
@@ -3167,6 +3174,10 @@ func _male_spielerkarte(ci: Control) -> void:
 		name = Profil.name() if eigen else tr("Spieler")
 	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 14.0), tr("SPIELERKARTE"), Stil.KLEIN, Stil.TEXT_BLASS)
 	Stil.schreibe(ci, Vector2(r.position.x + 14.0, r.position.y + 29.0), name, Stil.GROSS, Color.WHITE)
+	# Rang-1-Verzierung rechts oben auf der Karte, Hinweis daneben
+	var vb := RangVerzierung.male_klein(ci, r.end.x - 14.0 - 66.0, r.position.y + 22.0, _karte_profil, _echt, 16.0)
+	if vb > 0.0:
+		Stil.schreibe(ci, Vector2(r.end.x - 14.0 - 66.0 - 4.0 - Stil.breite(RangVerzierung.tipp(r, r.get_center(), _karte_profil), Stil.KLEIN), r.position.y + 22.0), RangVerzierung.tipp(r, r.get_center(), _karte_profil), Stil.KLEIN, Stil.GOLD)
 	if eigen:
 		var tw := Stil.breite(tr("DU"), Stil.KLEIN) + 8.0
 		var tx := r.position.x + 14.0 + Stil.breite(name, Stil.GROSS) + 8.0

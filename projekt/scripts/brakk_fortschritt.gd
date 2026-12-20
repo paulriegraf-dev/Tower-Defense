@@ -11,7 +11,8 @@ const XP_KILL_ANTEIL := 0.5          # Kills geben nur die halbe Erfahrung (drei
 const XP_MAL := 1.15                  # Brakk bekommt 15 % mehr Erfahrung (Kills und Wellen)
 const SCHADEN_START := 1.85            # Brakk ist die Hauptfigur – etwa 26 je Schuss, ein Hund fällt anfangs mit 2 Schüssen (vorher 1,7) …
 const SCHADEN_JE_STUFE := 0.10        # … und je Stufe 10 % stärker (Platz nach oben für Ringe und Stufen)
-const LEBEN_JE_STUFE := 30.0          # +30 Leben je Stufe über 1
+const LEBEN_JE_STUFE := 30.0          # +30 Leben je Stufe über 1 …
+const LEBEN_JE_STUFE_B24 := 45.0      # … in Befehl 24 +45 (dort drückt die Masse stärker)   # 20.12. Paul (AB)
 ## Freischaltungen: Fähigkeit -> Stufe
 const AB := {"tumble": 2, "doppelsprung": 2, "anker": 3, "lanze": 4, "saeule": 6, "ulti": 7, "zeitlupe": 8}
 const NAMEN := {"doppelsprung": "Doppelsprung [2× Leertaste]", "saeule": "Lichtsäule [X]", "zeitlupe": "Zeitlupe [V]", "tumble": "Tumble [Shift]", "anker": "Lichtanker [Q]", "lanze": "Ladestrahl [Rechtsklick]", "ulti": "Klonmaschine [R]"}
@@ -153,6 +154,12 @@ var alle_frei := false                # Szenario gibt alle Fähigkeiten frei (un
 var stufen_fest := false              # Szenario ohne Stufenaufstieg (keine Erfahrung)
 
 
+## Leben je Stufe über 1 – in Befehl 24 mehr. Alle Rechnungen mit Brakks Maximalleben gehen hierüber.
+static func leben_je_stufe(brakk: Kommandant) -> float:
+	var sp: Node = brakk.spiel if brakk != null else null
+	return LEBEN_JE_STUFE_B24 if sp != null and sp.get("order24") != null else LEBEN_JE_STUFE
+
+
 func _init(brakk: Kommandant) -> void:
 	anfuehrer = Werte.anfuehrer if Werte.ego_hat(Werte.anfuehrer) else "brakk"
 	basis_leben = brakk.max_leben * float(Werte.ego_af("leben"))   # Leben je Anführer (Brakk 1,0)
@@ -166,7 +173,7 @@ func _init(brakk: Kommandant) -> void:
 	if st > 1:
 		stufe = st
 		erfahrung = int(ERFAHRUNG_BIS[st - 1])
-		brakk.max_leben = basis_leben + LEBEN_JE_STUFE * float(st - 1)
+		brakk.max_leben = basis_leben + leben_je_stufe(brakk) * float(st - 1)
 		brakk.leben = brakk.max_leben
 
 
@@ -245,7 +252,7 @@ func gib(xp: int, brakk: Kommandant) -> int:
 		for k: String in ab:
 			if int(ab[k]) > stufe - auf and int(ab[k]) <= stufe:
 				neu_frei.append(k)
-		var neu := basis_leben + LEBEN_JE_STUFE * float(stufe - 1)
+		var neu := basis_leben + leben_je_stufe(brakk) * float(stufe - 1)
 		if not brakk.gefallen:
 			brakk.leben += neu - brakk.max_leben
 		brakk.max_leben = neu
@@ -578,7 +585,7 @@ func lade(d: Dictionary, brakk: Kommandant) -> void:
 			schaden_runden[r] = umbenannt(schaden_runden[r])
 	kills_runden = d.get("kills_runden", {})
 	zaehler = umbenannt(d.get("zaehler", {}), ZAEHLER_ALT)
-	brakk.max_leben = basis_leben + LEBEN_JE_STUFE * float(stufe - 1)
+	brakk.max_leben = basis_leben + leben_je_stufe(brakk) * float(stufe - 1)
 	brakk.leben = brakk.max_leben
 
 

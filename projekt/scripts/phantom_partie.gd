@@ -69,7 +69,7 @@ func gegner_portrait() -> Dictionary:
 		wer = angriff_phantom
 	if wer.is_empty():
 		return {}
-	return {"name": str(wer.get("spieler", "Phantom")), "portrait": Profil.portrait_gueltig(wer.get("portrait", 0))}
+	return {"name": str(wer.get("spieler", "Phantom")), "portrait": Profil.portrait_gueltig(wer.get("portrait", 0)), "profil": str(wer.get("profil", ""))}
 
 
 ## Verteidigung: die Trupps, die das Angriffs-Phantom in Runde `nr` schickt (leer = es hat dafür keinen Plan).

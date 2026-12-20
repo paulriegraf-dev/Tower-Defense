@@ -2559,7 +2559,7 @@ func _brakk_grundlagen() -> Array:
 	return [
 		[tr("Stufen"), Stil.GOLD, [
 			tr("Kills und überstandene Wellen geben Erfahrung (EXP), bis Stufe %d.") % B.STUFE_HOECHST,
-			tr("Jede Stufe: +%d %% Schaden und +%d Leben. Dazu kommen neue Fähigkeiten.") % [roundi(B.SCHADEN_JE_STUFE * 100.0), roundi(B.LEBEN_JE_STUFE)]]],
+			tr("Jede Stufe: +%d %% Schaden und +%d Leben (in Befehl 24: +%d). Dazu kommen neue Fähigkeiten.") % [roundi(B.SCHADEN_JE_STUFE * 100.0), roundi(B.LEBEN_JE_STUFE), roundi(B.LEBEN_JE_STUFE_B24)]]],
 		[tr("Pistolen"), Stil.LEUCHT, [
 			tr("Sie feuern im Wechsel. Schaden je Schuss: Grundschaden × %s auf Stufe 1, dazu Stufe und Ringe.") % _z2(B.SCHADEN_START),
 			tr("Am Handy schießt Brakk von selbst, sobald das Fadenkreuz auf einem Gegner liegt – ohne Hitze.") if Touch.noetig()

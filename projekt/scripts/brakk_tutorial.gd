@@ -338,7 +338,7 @@ func _setze_stufen() -> void:
 	f.erfahrung = int(BrakkFortschritt.ERFAHRUNG_BIS[f.stufe - 1])
 	if alle_stufen:
 		f.ulti_ladung = BrakkFortschritt.ULTI_KILLS   # die Klonmaschine ist gleich bereit
-	b.max_leben = f.basis_leben + BrakkFortschritt.LEBEN_JE_STUFE * float(f.stufe - 1)
+	b.max_leben = f.basis_leben + BrakkFortschritt.leben_je_stufe(b) * float(f.stufe - 1)
 	b.leben = b.max_leben
 	while f.ringe.size() > f.finger():
 		f.verkaufe(f.ringe[f.ringe.size() - 1], spiel)   # mehr Ringe als freie Finger: zurückgeben

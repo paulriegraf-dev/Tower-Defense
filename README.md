@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.14** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.15** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,14 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.15:**
+
+- Befehl 24: Die Spätphase ist fairer – ab 12:30 wachsen Schaden und Tempo neuer Truppen nicht mehr so stark, ab 10:00 wachsen die Wellen langsamer; Anfang und Mitte bleiben gleich
+- Befehl 24: Brakk bekommt dort +45 Leben je Stufe (sonst +30); Sonde 7 hält als Boss deutlich mehr aus
+- Befehl 24, Überläufer: Sprengladungen gehen wieder – [C] tippen wirft das Ringfeld, [C] vor einem Erdwall halten setzt eine Ladung
+- Erfolge neu geordnet: 23 Erfolge quer durch alle Modi, Editor und Herausforderungen, mit neuen Abzeichen; was du schon geschafft hast, wird nachgetragen
+- Platz 1 der Online-Rangliste bekommt eine Kriegsverzierung am Portrait: goldene Klingen für Angriff, Schildwappen für Verteidigung
 
 **Neu in Patch 1.14:**
 

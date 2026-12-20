@@ -11,41 +11,51 @@ const Stil := preload("res://scripts/ui/ui_stil.gd")
 const ANZEIGE_SEK := 4.5
 const TON := "ui-achievement"
 
+## 23 Erfolge quer durch den Inhalt – je Modus und größerem System einer, Kleinkram raus.
+## Entfernte IDs (formenlehre, einsamer_posten, letzter_moment, doppelt_haelt, aufgespiesst, feldlazarett, kuppelschlag,
+## fester_platz, sparfuchs, doppelgaenger, von_hinten) bleiben im Profil liegen, werden aber weder gezeigt noch gezählt;
+## melde() übergeht sie. IDs, an denen etwas hängt (aufgestellt, gegenangriff, baumeister, ausbilder,
+## deutscher_sparer), bleiben gleich.
 const LISTE: Array[Dictionary] = [
-	{"id": "formenlehre", "name": "Formenlehre", "text": "Alle fünf Formtürme mindestens einmal gebaut.", "symbol": "turm", "versteckt": false, "belohnung": ""},
-	{"id": "einsamer_posten", "name": "Einsamer Posten", "text": "Eine Truppe auf einem Wachposten erledigt einen Gegner.", "symbol": "stellung", "versteckt": false, "belohnung": ""},
-	{"id": "zurueckgeholt", "name": "Zurückgeholt", "text": "Einen eingenommenen Checkpoint zurückerobert.", "symbol": "wall", "versteckt": false, "belohnung": ""},
-	{"id": "letzter_moment", "name": "Im letzten Moment", "text": "Einen Sprenger erledigt, während er schon zündet.", "symbol": "panzer", "versteckt": false, "belohnung": ""},
-	{"id": "doppelt_haelt", "name": "Doppelt hält besser", "text": "Eine Panzerung hat einen Sprenger abgefangen.", "symbol": "panzer", "versteckt": false, "belohnung": ""},
-	{"id": "aufgespiesst", "name": "Aufgespießt", "text": "Ein Lanzenstrahl erledigt vier Gegner auf einmal.", "symbol": "turm", "versteckt": false, "belohnung": ""},
-	{"id": "feldlazarett", "name": "Feldlazarett", "text": "Ein Heilturm holt eine gefallene Truppe zurück.", "symbol": "herz", "versteckt": false, "belohnung": ""},
-	{"id": "kuppelschlag", "name": "Kuppelschlag", "text": "Eine Schildkuppel wehrt einen Stein ab.", "symbol": "batterie", "versteckt": false, "belohnung": ""},
-	{"id": "fester_platz", "name": "Fester Platz", "text": "Eine Stellung per Pfeil einer Fabrik zugewiesen.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
-	{"id": "sparfuchs", "name": "Sparfuchs", "text": "In einer Runde mindestens 40 Zinsen kassiert.", "symbol": "muenze", "versteckt": false, "belohnung": ""},
-	{"id": "doppelgaenger", "name": "Doppelgänger", "text": "Einen Gegner durch die Klonmaschine geschickt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
+	# Normalmodus
 	## schaltet den Brakk-Mode im Startmenü frei (Profil.brakk_modus_frei); der Phantom-Modus hängt an „gegenangriff“
 	{"id": "aufgestellt", "name": "Zur Stelle", "text": "Brakk einmal in einer Partie aufgestellt – der Brakk-Modus ist frei.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
-	{"id": "kommandant", "name": "Kommandant", "text": "Brakk hat insgesamt 50 Gegner erledigt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
 	{"id": "gegenangriff", "name": "Gegenangriff", "text": "Das HQ des Gegners in Runde 20 zerstört.", "symbol": "play", "versteckt": false, "belohnung": ""},
-	{"id": "spiegelbild", "name": "Spiegelbild", "text": "Dein Bau ist zum ersten Phantom geworden.", "symbol": "buch", "versteckt": false, "belohnung": ""},
-	{"id": "einbrecher", "name": "Einbrecher", "text": "Im Phantom-Angriff eine Verteidigung geknackt.", "symbol": "raster", "versteckt": false, "belohnung": ""},
-	{"id": "spitze", "name": "Spitze", "text": "Platz 1 in einer Rangliste.", "symbol": "balken", "versteckt": false, "belohnung": ""},
-	{"id": "von_hinten", "name": "Von hinten", "text": "Einen Schildträger mit einem Treffer von hinten erledigt.", "symbol": "tor", "versteckt": true, "belohnung": ""},
-	{"id": "unberuehrt", "name": "Unberührt", "text": "In Runde 20 kein Leben verloren und gewonnen.", "symbol": "herz", "versteckt": true, "belohnung": ""},
-	{"id": "ohne_fabrik", "name": "Ohne Nachschub", "text": "Gewonnen, ohne eine Fabrik zu bauen (Batterien zählen nicht).", "symbol": "fabrik", "versteckt": true, "belohnung": ""},
-	## drei Erfolge, die später Anführer freischalten (Schritt 2b)
+	## drei Erfolge, die Anführer freischalten (anfuehrer.gd)
 	{"id": "baumeister", "name": "Baumeister", "text": "In einer Partie alle fünf Formtürme gebaut, einen davon auf Stufe 3.", "symbol": "turm", "versteckt": false, "belohnung": ""},
 	{"id": "ausbilder", "name": "Ausbilder", "text": "Tutorial abgeschlossen und mit mindestens 6 Fabriken gewonnen, eine davon auf Stufe 3.", "symbol": "fabrik", "versteckt": false, "belohnung": ""},
-	{"id": "deutscher_sparer", "name": "Deutscher Sparer", "text": "Eine Runde mit mindestens 1250 Budget begonnen und sie ohne Lebensverlust überstanden.", "symbol": "muenze", "versteckt": true, "belohnung": ""},
+	{"id": "deutscher_sparer", "name": "Deutscher Sparer", "text": "Eine Runde mit mindestens 1250 Budget begonnen und sie ohne Lebensverlust überstanden.", "symbol": "muenze", "versteckt": false, "belohnung": ""},
+	{"id": "zurueckgeholt", "name": "Zurückgeholt", "text": "Einen eingenommenen Checkpoint zurückerobert.", "symbol": "wall", "versteckt": false, "belohnung": ""},
+	{"id": "plopparade", "name": "Plopparade", "text": "Drei PliPlops zugleich auf dem Feld (Normalmodus).", "symbol": "turm", "versteckt": false, "belohnung": ""},
+	{"id": "seite_an_seite", "name": "Seite an Seite", "text": "Mit Sonde 7 als Anführer eine Partie im Normalmodus gewonnen.", "symbol": "herz", "versteckt": false, "belohnung": ""},
+	{"id": "auftragsserie", "name": "Pauls Liebling", "text": "Sechs Aufträge von Paul in Folge erfüllt.", "symbol": "buch", "versteckt": false, "belohnung": ""},
+	{"id": "elitejaeger", "name": "Elitejäger", "text": "Den Boss einer Elitewelle besiegt.", "symbol": "panzer", "versteckt": false, "belohnung": ""},
+	{"id": "unberuehrt", "name": "Unberührt", "text": "In Runde 20 kein Leben verloren und gewonnen.", "symbol": "herz", "versteckt": true, "belohnung": ""},
+	{"id": "ohne_fabrik", "name": "Ohne Nachschub", "text": "Gewonnen, ohne eine Fabrik zu bauen (Batterien zählen nicht).", "symbol": "fabrik", "versteckt": true, "belohnung": ""},
+	# Phantom-Modus
+	{"id": "spiegelbild", "name": "Spiegelbild", "text": "Dein erstes Phantom hochgeladen.", "symbol": "buch", "versteckt": false, "belohnung": ""},
+	{"id": "einbrecher", "name": "Einbrecher", "text": "Deinen ersten Phantom-Angriff gewonnen.", "symbol": "raster", "versteckt": false, "belohnung": ""},
+	{"id": "bollwerk", "name": "Bollwerk", "text": "Deine Verteidigung hat einen fremden Angriff aufgehalten.", "symbol": "wall", "versteckt": false, "belohnung": ""},
+	{"id": "spitze", "name": "Spitze", "text": "Platz 1 in einer Rangliste.", "symbol": "balken", "versteckt": false, "belohnung": ""},
+	# Brakk-Modus
+	{"id": "classic", "name": "Brakk Classic", "text": "Eine Partie im Brakk-Modus gewonnen.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
+	{"id": "kommandant", "name": "Kommandant", "text": "Brakk hat insgesamt 500 Gegner erledigt.", "symbol": "brakk", "versteckt": false, "belohnung": ""},
+	{"id": "bossbezwinger", "name": "Bossbezwinger", "text": "Auf der Flucht einen Boss besiegt (Brakk-Modus).", "symbol": "panzer", "versteckt": false, "belohnung": ""},
 	## Befehl 24 (Brakk-Mode Rogue) – versteckt, gesperrt steht statt der Bedingung eine Anspielung („tipp“)
 	{"id": "befehl24", "name": "Befehl 24", "text": "Vom eigenen Rat zum Verräter erklärt – und die Flucht angetreten (Brakk-Modus).", "symbol": "brakk", "versteckt": true, "belohnung": "",
 		"tipp": "Wer zu oft gewinnt, wird dem Rat unheimlich …"},
 	{"id": "ueberlaeufer", "name": "Der Feind meines Feindes", "text": "Mit den Myriaden das Technoclan-HQ zerstört – das geheime Ende von Befehl 24.", "symbol": "raster", "versteckt": true, "belohnung": "",
 		"tipp": "1110000 100 010010 1000 1011101010110 01 001"},
+	# Editor und Herausforderungen
+	{"id": "kartenbauer", "name": "Kartenbauer", "text": "Eine eigene Karte im Editor gebaut und gespielt.", "symbol": "raster", "versteckt": false, "belohnung": ""},
+	{"id": "herausgefordert", "name": "Herausgefordert", "text": "Eine Herausforderung oder ein Szenario gewonnen.", "symbol": "play", "versteckt": false, "belohnung": ""},
 ]
 ## Schwellen der neuen Erfolge
 const AUSBILDER_FABRIKEN := 6        # so viele Fabriken beim Sieg (Pilotenfabriken zählen nicht)
 const SPARER_BUDGET := 1250          # mit so viel Budget eine Runde beginnen und sie ohne Lebensverlust überstehen (8.12., Paul; vorher 1000 + Sieg)
+const KOMMANDANT_KILLS := 500        # so viele Gegner muss Brakk insgesamt erledigen (vorher 50)
+const PLOPPARADE_ZAHL := 3           # so viele PliPlops zugleich
+const SERIE_AUFTRAEGE := 6           # so viele Aufträge von Paul in Folge
 
 static var _ebene: Erfolge = null
 var _schlange: Array[Dictionary] = []

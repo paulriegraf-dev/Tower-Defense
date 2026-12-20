@@ -31,6 +31,7 @@ static func _lade() -> void:
 	if not (_d.get("kills") is Dictionary):
 		_d["kills"] = {}
 	_wende_codes_an()   # Entwicklercodes
+	_erfolge_nachtragen()
 	_uebernimm_freischaltung()
 	_speichere()
 
@@ -449,6 +450,29 @@ static func _wende_codes_an() -> void:
 	for e: Dictionary in Erfolge.LISTE:
 		if not (_d["erfolge"] as Dictionary).has(str(e["id"])):
 			_d["erfolge"][str(e["id"])] = PER_CODE
+
+
+## Neue Erfolge, deren Bedingung der Spielstand schon belegt, still nachtragen (ohne Einblendung). Ohne Beleg nichts.
+static func _erfolge_nachtragen() -> void:
+	if not (_d.get("erfolge") is Dictionary):
+		_d["erfolge"] = {}
+	var st: Dictionary = _d["stat"]
+	var belegt := {
+		"spiegelbild": int(st.get("phantome", 0)) >= 1,
+		"einbrecher": int(st.get("geknackt", 0)) >= 1,
+		"kommandant": int((_d["kills"] as Dictionary).get("brakk", 0)) >= Erfolge.KOMMANDANT_KILLS,
+		"classic": bool(_d.get("e_rogue_frei", false)),
+	}
+	for k: String in _d:
+		if not (k.begins_with("e_medaille:") or k.begins_with("e_rekord:")) or int(_d[k]) <= 0:
+			continue
+		if Werte.ist_eigene_karte(k.get_slice(":", 1)):
+			belegt["kartenbauer"] = true   # auf einer eigenen Karte gespielt
+		elif k.begins_with("e_medaille:"):
+			belegt["herausgefordert"] = true   # ein Szenario gewonnen
+	for id: String in belegt:
+		if bool(belegt[id]) and not (_d["erfolge"] as Dictionary).has(id):
+			_d["erfolge"][id] = Time.get_datetime_string_from_system()
 
 
 ## Formenlehre – merkt sich, welche Turmarten schon einmal gebaut wurden. Gibt die Anzahl zurück.

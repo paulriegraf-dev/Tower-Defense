@@ -656,6 +656,8 @@ func aktualisiere(_delta: float) -> void:
 		_beute_text += ("  ·  " if _beute_text != "" else "") + (tr("Zinsen +%d") % _zins if _zins > 0 or s.leben >= s._leben_vor_runde else tr("Zinsen weg (Leck)"))
 	_gegenueber_info = s.phantom_partie.gegner_portrait()
 	_gegenueber.visible = not _gegenueber_info.is_empty()
+	if _gegenueber.visible and not RangVerzierung.plaetze(str(_gegenueber_info.get("profil", ""))).is_empty():
+		_gegenueber.queue_redraw()   # Rang-1-Verzierung glimmt
 
 	# --- Welle
 	_runde_text = (tr("Runde %d · endlos") % s.welle) if Werte.ziel() == "endlos" else (tr("Runde %d/%d") % [s.welle, Werte.LETZTE_RUNDE])
@@ -1601,8 +1603,12 @@ func _male_gegenueber(ci: Control) -> void:
 		return
 	_insel(ci, Stil.KUPFER)   # Kupfer = Gegner
 	var x := roundf((ci.size.x - 32.0) / 2.0)
-	ci.draw_texture_rect(Profil.portrait_bild(int(_gegenueber_info["portrait"])), Rect2(x, 4.0, 32.0, 32.0), false)
-	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 41.0), str(_gegenueber_info["name"]), Stil.KLEIN, Color.WHITE)
+	var pr := Rect2(x, 4.0, 32.0, 32.0)
+	ci.draw_texture_rect(Profil.portrait_bild(int(_gegenueber_info["portrait"])), pr, false)
+	var wer := str(_gegenueber_info.get("profil", ""))
+	RangVerzierung.male(ci, pr, wer, _jetzt())   # Platz 1 einer Rangliste
+	var tipp := RangVerzierung.tipp(Rect2(Vector2.ZERO, ci.size), ci.get_local_mouse_position(), wer)
+	Stil.schreibe_mittig(ci, Vector2(ci.size.x / 2.0, 41.0), tipp if tipp != "" else str(_gegenueber_info["name"]), Stil.KLEIN, Stil.GOLD if tipp != "" else Color.WHITE)
 
 
 func _male_status(ci: Control) -> void:

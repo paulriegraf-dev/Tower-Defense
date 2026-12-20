@@ -755,6 +755,10 @@ func _erfolge_zum_sieg() -> void:
 			if not karte.paar.has(z) and int(fabriken[z].get("stufe", 0)) >= 3:
 				erfolg("ausbilder")
 				break
+	if not brakk_modus and Werte.anfuehrer == "sonde7":
+		erfolg("seite_an_seite")
+	if herausforderung != "":
+		erfolg("herausgefordert")
 
 
 ## Erfolg „Baumeister“ – in dieser Partie alle Formtürme gebaut (gemerkt im Protokoll, übersteht so den
@@ -795,7 +799,7 @@ func _profil_kill(quelle: String) -> void:
 		schluessel = "batterie"
 	if schluessel != "":
 		_profil_kills[schluessel] = int(_profil_kills.get(schluessel, 0)) + 1
-	if schluessel == "brakk" and Profil.kills("brakk") + int(_profil_kills["brakk"]) >= 50:
+	if schluessel == "brakk" and Profil.kills("brakk") + int(_profil_kills["brakk"]) >= Erfolge.KOMMANDANT_KILLS:
 		erfolg("kommandant")
 
 
@@ -3736,6 +3740,7 @@ func _gewonnen() -> void:
 		ego.sieg(sek)   # Brakk-Mode – eigener Abspann und Übersicht
 		if order24 == null and not sandbox and phantom_modus == "":
 			Profil.setze_einstellung("rogue_frei", true)   # Classic gewonnen – Rogue ist frei …
+			erfolg("classic")
 			ego._sieg_bericht["weiter"] = Werte.anfuehrer == "brakk"   # … und Brakk kann gleich weiterspielen (Befehl 24)
 		return
 	schlussbild.zeige_sieg({"welle": welle, "leben": leben, "max_leben": Werte.START_LEBEN, "besiegt": besiegt,
@@ -3746,6 +3751,8 @@ func _gewonnen() -> void:
 ## für den Editor; sonst die Medaille (Gold: kein Leck, Silber: mindestens 2/3 der Leben, Bronze: geschafft) bzw. bei
 ## „Endlos“ die Rekordrunde – im Profil, das Startmenü zeigt sie im Steckbrief.
 func _szenario_ergebnis(sieg: bool) -> void:
+	if phantom_modus == "" and Werte.ist_eigene_karte(Werte.karte_name):
+		Erfolge.melde("kartenbauer")   # auch im Test aus dem Editor (erfolg() nähme die Sandbox aus)
 	if sandbox or phantom_modus != "" or Werte.ist_hauptkarte():
 		return
 	if SzenarioEditor.testet:
@@ -3758,6 +3765,8 @@ func _szenario_ergebnis(sieg: bool) -> void:
 		if welle > int(Profil.einstellung("rekord:" + kname, 0)):
 			Profil.setze_einstellung("rekord:" + kname, welle)
 		return
+	if sieg and not Werte.ist_eigene_karte(kname):
+		erfolg("herausgefordert")
 	if not sieg or not bool(Werte.KARTE_REGELN.get("medaillen", true)):
 		return
 	var m := 3 if leben >= Werte.START_LEBEN else (2 if leben * 3 >= Werte.START_LEBEN * 2 else 1)
@@ -5036,6 +5045,8 @@ func baue(z: Vector2i, typ: int, still: bool = false) -> bool:
 			eintrag["art"] = str(karte.turm_art[z])   # fürs Nachspielen und die Phantome
 			if str(karte.turm_art[z]) == "pliplop":
 				karte.pp_preis[z] = preis   # Erstattung nach dem, was dieser gekostet hat
+				if not brakk_modus and pliplop_zahl() >= Erfolge.PLOPPARADE_ZAHL:
+					erfolg("plopparade")
 		if typ == Karte.TURM and karte.turm_art.has(z) and not str(karte.turm_art[z]) in ["truppen", "pliplop"] and not sandbox and not Werte.experiment_aktiv() and Profil.merke_form(str(karte.turm_art[z])) >= Werte.FORMTUERME_ZAHL:
 			erfolg("formenlehre")
 		if typ == Karte.TURM and karte.turm_art.has(z):

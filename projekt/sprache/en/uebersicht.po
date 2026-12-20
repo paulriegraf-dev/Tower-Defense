@@ -855,8 +855,8 @@ msgstr "For each lost checkpoint a ground troop retakes it."
 msgid "Jede Bauphase ab Runde %d: %d Erdwälle gratis%s."
 msgstr "Each build phase from round %d: %d free walls%s."
 
-msgid "Jede Stufe: +%d %% Schaden und +%d Leben. Dazu kommen neue Fähigkeiten."
-msgstr "Each level: +%d%% damage and +%d HP. New abilities come on top."
+msgid "Jede Stufe: +%d %% Schaden und +%d Leben (in Befehl 24: +%d). Dazu kommen neue Fähigkeiten."
+msgstr "Each level: +%d%% damage and +%d HP (Order 24: +%d). New abilities come on top."
 
 msgid "Jede Stütze trägt nur einen Turm. Stellungen darauf sind erlaubt."
 msgstr "Each support wall carries only one tower. Posts on it are allowed."

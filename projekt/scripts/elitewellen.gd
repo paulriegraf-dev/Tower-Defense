@@ -577,6 +577,8 @@ func boss_gefallen(g: Gegner) -> void:
 		if is_instance_valid(x) and not x.boss and _typen.has(x.typ):
 			x.special_aus()   # ein laufender Sprung, Stoß oder eine laufende Zündung endet noch
 	spiel.melde(tr("Boss besiegt – das Special seiner Truppen erlischt."), 5.0)
+	if not spiel.brakk_modus:
+		spiel.erfolg("elitejaeger")
 
 
 ## E2: Sprenger-Akt ab V2 und in der Boss-Runde – so viele Felder reicht die Stein-Schleuder weiter auf Fabriken (sonst 0).

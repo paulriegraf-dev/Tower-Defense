@@ -2086,7 +2086,7 @@ func _aufstieg_banner(g: Vector2) -> void:
 		var m := Vector2(g.x / 2.0, g.y * 0.26)
 		_bild.draw_rect(Rect2(m.x - 230.0, m.y - 32.0, 460.0, 80.0 + 22.0 * f.neu_frei.size()), Color(0.04, 0.05, 0.08, 0.6 * a))
 		Stil.schreibe_mittig(_bild, m, tr("STUFE %d") % f.stufe, 40, Color(Stil.GOLD, a))
-		var zeile := tr("+%d %% Schaden · +%d Leben") % [roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0), roundi(BrakkFortschritt.LEBEN_JE_STUFE)]
+		var zeile := tr("+%d %% Schaden · +%d Leben") % [roundi(BrakkFortschritt.SCHADEN_JE_STUFE * 100.0), roundi(BrakkFortschritt.leben_je_stufe(brakk))]
 		Stil.schreibe_mittig(_bild, m + Vector2(0, 34), zeile, 18, Color(Stil.TEXT, a))
 		for i in f.neu_frei.size():
 			Stil.schreibe_mittig(_bild, m + Vector2(0, 58 + 22 * i), _t(tr("Neu: %s") % BrakkFortschritt.faehigkeit_name(f.anfuehrer, f.neu_frei[i])), 20, Color(LICHT, a))

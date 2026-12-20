@@ -648,6 +648,8 @@ static func lade_bericht(seit: String) -> void:
 	b["elo_aenderung"] = roundi(delta)
 	if int(b["verteidigt"]) + int(b["angriffe"]) > 0:
 		bericht = b
+	if int(b["gehalten"]) > 0:
+		Erfolge.melde("bollwerk")   # eine eigene Verteidigung hat einen fremden Angriff aufgehalten
 	geaendert += 1
 
 

@@ -53,6 +53,10 @@ func tempo_mal() -> float:
 	return Werte.BOSS_SONDE_TEMPO_MAL
 
 
+func leben_mal() -> float:
+	return Werte.BOSS_SONDE_LEBEN_MAL
+
+
 func takt(_grund: float) -> float:
 	return Werte.HERAUSFORDERER_AKTION_TAKT.x * 1.4
 

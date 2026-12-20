@@ -466,6 +466,8 @@ func _besiegt() -> void:
 	if spiel.ego != null:
 		spiel.ego.kurze_lupe(Werte.HERAUSFORDERER_ENDE_LUPE_SEK)
 	o24.beute_legen_herausforderer(einheit.position)
+	if o24.arena == null:
+		spiel.erfolg("bossbezwinger")   # nicht in der Bossarena
 	if ist_sonde():
 		sonde_vertrieben = true   # C3: Bericht und Hangar zeigen sie auf dem Podest
 	o24.tafeln.zeige({"art": "herausforderer", "titel": tr("Sonde 7 vertrieben") if ist_sonde() else tr("Herausforderer vertrieben"),

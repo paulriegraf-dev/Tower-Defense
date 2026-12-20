@@ -612,12 +612,15 @@ func wellenpfeil(g: Vector2) -> void:
 ## 10 (Befehl 24): Sprengladungen als [C]-Feld rechts an der Fähigkeiten-Leiste (Konsole).
 func ladungen_feld(g: Vector2) -> void:
 	var o = ego.spiel.order24
-	if o == null or bool(o.geheim):
+	if o == null:
 		return
 	# Kästchen wie in der Leiste, der Zähler steht rechts daneben im Feld (nicht mehr über dem Rahmen)
 	var l := leiste_rect(g, 7)
-	tafel(Rect2(l.end.x + 6.0, l.position.y, 7.0 + SLOT + LADUNG_ZAHL, l.size.y))
+	var t := Rect2(l.end.x + 6.0, l.position.y, 7.0 + SLOT + LADUNG_ZAHL, l.size.y)
+	tafel(t)
 	_ladung_kaestchen(Rect2(l.end.x + 13.0, slot_y(g), SLOT, SLOT), int(o.ladungen), int(o.w("spreng_max")))
+	if bool(o.geheim):   # Überläufer: [C] tippen = Ringfeld, halten = Ladung
+		Stil.schreibe(ego._bild, t.position + Vector2(2.0, -6.0), tr_("[C] Ringfeld · halten: Ladung"), 12, HOLO_TEXT)
 
 
 ## Kästchen mit der Sprengladung, [C] wie bei den Fähigkeiten daneben, „n/max“ rechts neben dem Kästchen. Die kleine
@@ -907,9 +910,11 @@ func glyphen(liste: Array, flucht: bool) -> void:
 		if flucht and str(e[1]) in Order24.FLUCHT_GESPERRT:
 			ci.draw_rect(r, Color(0.02, 0.02, 0.04, 0.7))
 	var o24 = ego.spiel.order24
-	if o24 != null and not bool(o24.geheim):   # C5 (10): Sprengladungen als Glyphe mit Zahl
+	if o24 != null:   # C5 (10): Sprengladungen als Glyphe mit Zahl
 		var rl := Rect2(o + Vector2(liste.size() * (gs + GLYPHE_ABSTAND), 0.0), Vector2(gs, gs))
 		_ladung_kaestchen(rl, int(o24.ladungen), int(o24.w("spreng_max")))
+		if bool(o24.geheim):   # Überläufer: [C] halten
+			Stil.schreibe_mittig(ci, Vector2(rl.get_center().x, rl.position.y - 7.0), Sprache.t("halten", "taste"), 10, HOLO_TEXT)
 	if flucht:
 		Stil.schreibe(ci, o + Vector2(0.0, -16.0), tr_("Weg hier!"), 16, Color("ff8a6a"))
 

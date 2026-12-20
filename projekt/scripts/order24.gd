@@ -68,12 +68,16 @@ const STANDARD := {
 	"welle_takt_min": 19,       # 25 statt 40 s; F4 (26.11.): 19 statt 25 – Eskalation – der Takt sinkt bis hierhin …
 	"eskalation_sek": 600,      # … über so viele Sekunden ab Jagdbeginn
 	"welle_wachsen_sek": 120,   # alle so viele Sekunden ein Mann mehr je Welle
+	"welle_wachsen_spaet_ab": 600,  # ab dieser Fahrplanzeit wächst die Welle langsamer …   # 20.12. Paul (AB)
+	"welle_wachsen_spaet_sek": 180, # … nur noch ein Mann je so viele Sekunden (der Zuwachs bis dahin bleibt)   # 20.12. Paul (AB)
 	"stufe2_ab": 300,           # ab hier kommen Wellen auf Fabrik-Stufe 2 …
 	"faehigkeit_ab": 750,       # … ab hier auf Stufe 3 mit Fähigkeit (Minigun, Brandfeld …) – 25.11. (Paul): ab 12:30 (vorher 9:00)
 	"staerke_je_min": 4,        # Prozent mehr Schaden je Minute für neue Truppen
 	"staerke_deckel_ab": 600,   # … bis zu dieser Fahrplanzeit (= +40 %) …   # 19.12. Paul (P)
 	"staerke_spaet": 1,         # … danach nur noch so viel Prozent je Minute   # 19.12. Paul (P)
-	"tempo_je_min": 2,          # Prozent schneller je Minute (höchstens +40 %)
+	"staerke_stufe3_max": 25,   # ab faehigkeit_ab höchstens so viel Prozent Schadensaufschlag (Stufe-3-Fähigkeiten bringen selbst Schaden)   # 20.12. Paul (AB)
+	"tempo_je_min": 2,          # Prozent schneller je Minute …
+	"tempo_max": 20,            # … höchstens so viel Prozent   # 20.12. Paul (AB)
 	"leben_je_min": 6,          # Prozent mehr Leben je Minute   # 19.12. Paul: 6 statt 10
 	"frueh_leben": 30,          # Prozent mehr Leben bei 0:00 (Lager, Streife, Jagd – nicht Elite, Pilot, Boss) …   # 19.12. Paul (P)
 	"frueh_leben_bis": 420,     # … läuft bis zu dieser Fahrplanzeit gleichmäßig auf 0 aus   # 19.12. Paul (P)
@@ -366,6 +370,7 @@ var stellungen: BefehlStellungen     # Werte, Sicht und Nachbesetzung der Fabrik
 var front: BefehlFrontumbau           # Umbau der gefallenen Front, neue Lager fallen vom Himmel (scripts/befehl24_frontumbau.gd)
 var wegweiser: BefehlWegweiser       # Kennzeichen und Randpfeile der Zwischenziele
 var geschuetze: BefehlGeschuetze     # zwei bemannbare Myriaden-Geschütze am HQ (Überläufer)
+var ladung_halten: BefehlLadungHalten   # Überläufer: [C] halten = Sprengladung (befehl24_ladung_halten.gd)
 var speerspitze: BefehlSpeerspitze   # Rollen der Eliten in der Jagdwelle
 var _zange := {}                 # {"ziel": Vector2i, "erst_bereit": float, "los": bool}
 var _ohne_sicht := {}            # Einheit-ID -> Zeit, seit der sie am Ziel nichts sieht
@@ -388,6 +393,7 @@ func _init() -> void:
 	ueberlaeufer = BefehlUeberlaeufer.new(self)
 	ringdaempfer = BefehlRinge.new(self)
 	geschuetze = BefehlGeschuetze.new(self)
+	ladung_halten = BefehlLadungHalten.new(self)
 
 
 ## Brakk tut etwas, das sich die Benannten abschauen können (Tumble, Klonmaschine …).
@@ -1397,6 +1403,7 @@ func _process(delta: float) -> void:
 	if in_deckung:
 		deckung_sek += echt
 	_ladungen_pflegen(k, echt)
+	ladung_halten.weiter(echt)
 	beutewerk._beute_pflegen(k)
 	tafeln.weiter(echt)
 	herausforderer.weiter(echt)
@@ -1531,7 +1538,7 @@ func neue_einheit(e: Einheit) -> void:
 	e.leben = e.max_leben
 	e.daten = e.daten.duplicate()
 	e.daten["schaden"] = float(e.daten["schaden"]) * schaden_mal(plan_zeit())
-	e.daten["tempo"] = float(e.daten["tempo"]) * minf(1.4, 1.0 + wf("tempo_je_min") / 100.0 * minuten)
+	e.daten["tempo"] = float(e.daten["tempo"]) * minf(1.0 + wf("tempo_max") / 100.0, 1.0 + wf("tempo_je_min") / 100.0 * minuten)
 	Befehl24Feindbild.anziehen(e)   # H4 (1.12., Paul): Feind-Kennung – das Visier glüht
 
 
@@ -1541,10 +1548,22 @@ func leben_mal(sek: float, truppe: bool) -> float:
 	return 1.0 + (frueh + wf("leben_je_min") * sek / 60.0) / 100.0
 
 
-## Schaden einer neuen Truppe nach Fahrplanzeit: steigt bis staerke_deckel_ab, danach nur noch langsam.
+## Schaden einer neuen Truppe nach Fahrplanzeit: steigt bis staerke_deckel_ab, danach nur noch langsam;
+## ab Stufe 3 (faehigkeit_ab) höchstens staerke_stufe3_max.
 func schaden_mal(sek: float) -> float:
 	var deckel := wf("staerke_deckel_ab")
-	return 1.0 + (wf("staerke_je_min") * minf(sek, deckel) + wf("staerke_spaet") * maxf(0.0, sek - deckel)) / 6000.0
+	var mal := 1.0 + (wf("staerke_je_min") * minf(sek, deckel) + wf("staerke_spaet") * maxf(0.0, sek - deckel)) / 6000.0
+	if sek >= wf("faehigkeit_ab"):
+		mal = minf(mal, 1.0 + wf("staerke_stufe3_max") / 100.0)
+	return mal
+
+
+## Zusätzliche Männer je Jagdwelle nach Fahrplanzeit: bis welle_wachsen_spaet_ab einer je welle_wachsen_sek,
+## danach einer je welle_wachsen_spaet_sek.
+func welle_wachsen(sek: float) -> int:
+	var spaet := wf("welle_wachsen_spaet_ab")
+	var frueh := floori(maxf(0.0, minf(sek, spaet) - wf("jagd_start")) / maxf(10.0, wf("welle_wachsen_sek")))
+	return frueh + floori(maxf(0.0, sek - maxf(spaet, wf("jagd_start"))) / maxf(10.0, wf("welle_wachsen_spaet_sek")))
 
 
 ## Läuft Brakk auf den Erdwällen, reichen die Türme weiter (und er ist ihr einziges Ziel).
@@ -2666,7 +2685,7 @@ func _jagdwelle(verteilt: bool = false) -> void:
 		return
 	var platz := jagdplatz()
 	var anteil := _wellenraster() / welle_takt_jetzt()   # kürzerer Abstand, kleinere Welle: gleich viele Truppen je Minute
-	var wachsen := floori(maxf(0.0, plan_zeit() - wf("jagd_start")) / maxf(10.0, wf("welle_wachsen_sek")))   # Eskalation
+	var wachsen := welle_wachsen(plan_zeit())   # Eskalation
 	var groesse := maxi(mini(1, int(w("welle_groesse"))), roundi(anteil * (int(w("welle_groesse")) + wachsen - floori(float(sabotage["fabriken"]) * wf("welle_minus_je_fabrik")))))
 	if platz < mini(3, int(w("jaeger_max"))):
 		_wartend = groesse   # kein Platz: die ganze Welle (und ein fälliger Elitetrupp) wartet auf den nächsten Termin
@@ -3304,7 +3323,7 @@ func ego_taste(ego: EgoModus, taste: String, gedrueckt: bool) -> bool:
 	match taste:
 		"C":
 			if geheim:
-				return false   # Überläufer – [C] wirft wieder das Ringfeld (ego_modus), die Sprengladung entfällt
+				return ladung_halten.taste(ego, gedrueckt)   # Überläufer: tippen = Ringfeld, halten = Sprengladung
 			if gedrueckt:
 				var v: Vector3 = ego._vorne()
 				var grund := ladung_setzen(wall_fuer_ladung(ego._fuss2d(), ego.ziel_welt(), Vector2(v.x, v.z)))
@@ -3327,6 +3346,7 @@ func _male_lichtmenue(bild: Control, g: Vector2, Stil: GDScript) -> void:
 	var zeilen: Array = [
 		["[1]", tr("Myriaden-Fabrik bauen (%d) – nur in der Zone am Myriaden-HQ") % ueberlaeufer.myr_preis()],
 		["[C]", tr("Ringfeld werfen – der Ring bestimmt, welche Myriaden die Fabrik schickt")],
+		["[C]", tr("halten vor Erdwall: Sprengladung")],
 		["W", tr("alle %d s zieht eine Welle über die Checkpoints zur Technoclan-Basis") % int(w("myr_takt"))],
 		["CP", tr("[F] am Checkpoint halten, dann beide %d s halten – der Schild des Technoclan-HQ fällt") % int(w("geheim_cp_sek"))],   # sprache: fest („CP“ wie im Englischen)
 	]
@@ -3395,9 +3415,9 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	# Sprengladungen: Kästchen links unten über der Lebensanzeige
 	var lx := 24.0
 	var ly := g.y - 128.0
-	var kaestchen := not geheim and not ego.anzeige.holo.aktiv()   # im Holo-HUD als [C]-Feld (brakk_holo.gd)
-	if kaestchen:   # im Überläufer-Verlauf liegt [C] wieder auf dem Ringfeld
-		Stil.schreibe(bild, Vector2(lx, ly - 10.0), tr("SPRENGLADUNGEN [C]"), 13, Stil.TEXT_BLASS)
+	var kaestchen := not ego.anzeige.holo.aktiv()   # im Holo-HUD als [C]-Feld (brakk_holo.gd)
+	if kaestchen:   # im Überläufer-Verlauf liegt [C] auf dem Ringfeld, die Ladung auf langem Drücken
+		Stil.schreibe(bild, Vector2(lx, ly - 10.0), tr("[C] Ringfeld · halten: Ladung") if geheim else tr("SPRENGLADUNGEN [C]"), 13, Stil.TEXT_BLASS)
 	for i in (int(w("spreng_max")) if kaestchen else 0):
 		var r := Rect2(lx + i * 26.0, ly, 20.0, 14.0)
 		bild.draw_rect(r, Color(0.04, 0.05, 0.08, 0.75))
@@ -3421,6 +3441,7 @@ func hud(bild: Control, g: Vector2, ego: EgoModus) -> void:
 	if nemesis != null and nemesis.faehigkeiten != null and nemesis.faehigkeiten.tempo_faktor() < 1.0:
 		Stil.schreibe_mittig(bild, Vector2(m.x, y), tr("Unterdrückungsfeuer – raus aus dem Kegel!"), 16, Color("ff9a3d"))
 		y += 20.0
+	ladung_halten.male(bild, g, Stil)   # Überläufer: [C] vor einem Erdwall gehalten
 	# [E] halten am Kampfunfähigen – Hinweis bzw. Fortschritt
 	var aus: Dictionary = nemesis.ausschalten_hinweis() if nemesis != null else {}
 	if not aus.is_empty():

@@ -106,6 +106,14 @@ Szenarien → Stellschrauben (Abschnitte Ablauf, Jagdtrupps, Fabriken und Türme
 
 **Nachtrag 21 (19.12., Paul): Runde nachgezogen** – geht Nachtrag 20 vor. Zahlen in `Order24.STANDARD`.
 - **Stärke:** Truppen (nicht Eliten, nicht Pilot) haben anfangs `frueh_leben` 30 % mehr Leben, das läuft bis `frueh_leben_bis` 420 s aus (`leben_mal`). Schaden wächst ab `staerke_deckel_ab` 600 s nur noch mit `staerke_spaet` 1 % je Minute (`schaden_mal`).
+- **Spätphase (Prompt AB):** Ab `faehigkeit_ab` (12:30) ist der Schadensaufschlag neuer Truppen höchstens `staerke_stufe3_max` 25 %
+  (die Stufe-3-Fähigkeiten bringen selbst Schaden), das Tempo höchstens `tempo_max` 20 % (erreicht bei 10:00). Ab
+  `welle_wachsen_spaet_ab` 600 s wächst die Welle nur noch um einen Mann je `welle_wachsen_spaet_sek` 180 s (`welle_wachsen`);
+  davor unverändert. Brakk bekommt in Befehl 24 +45 Leben je Stufe (`BrakkFortschritt.leben_je_stufe`, sonst +30) – Bosse
+  rechnen mit seinem Maximalleben und werden dadurch mit. Sonde 7 als Boss: `BOSS_SONDE_LEBEN_MAL` 1,8. Prüfen:
+  `werkzeuge/b24_spaetphasetest.gd` (Rechenprobe vorher/nachher).
+- **Sprengladung im Überläufer-Verlauf:** [C] tippen wirft das Ringfeld, [C] `BefehlLadungHalten.SEK` 0,35 s halten vor einem
+  Erdwall setzt eine Ladung (Füllring am Fadenkreuz; ohne Ladung oder ohne Wall gleich das Ringfeld). `befehl24_ladung_halten.gd`.
 - **Eliten:** Jede Elite, auch namenlose, zieht beim Auftritt eine Fähigkeit ihrer Truppenart. Technogunner wechseln je Elitewelle zwischen Schildträger und Stürmer; nach dem Schild folgt der Sturmlauf. Der Scharfschütze späht, dann Durchschuss oder Markierung aus der zweiten Reihe; der Plasmawerfer deckt oder räuchert aus. Je Trupp läuft nur eine Sache zugleich. `speerspitze.waechter()` räumt verwaiste Schilde samt Bild und Ziel ab.
 - **Pilot (`befehl24_wegweiser.gd`):** Leben × `pilot_leben_mal` 5, ein Ladestrahl nimmt höchstens `pilot_lanze_max` 60 %. Umriss, breiter Balken, Marke über dem Kopf, Randpfeil; der Zündring zeigt die Restzeit, beim Verlassen des Schilds kommt eine Meldung.
 - **Myriaden-HQ (`befehl24_hqgang.gd`):** Ab `vorstoss_start` gehen `hq_anteil` 30 % jeder Welle (mindestens 2, nie Eliten, höchstens `hq_max` 5 zugleich) mit Haus-Zeichen zum HQ, der Rest jagt Brakk; den einzelnen Vorstoß-Trupp gibt es nicht mehr. Treffer oder Brakk in 4 Feldern lenken sie ab. Einnahme nach `vorstoss_sek` 35 s. Trifft Brakk in 3 Feldern um das HQ jemanden, auch aus der Ferne, füllt der Ring 3 s nicht und sinkt. Farben: rot füllt, gelb angehalten, grün sinkt; Weltring wächst mit dem Abstand, dazu Balken und Randpfeil im HUD.

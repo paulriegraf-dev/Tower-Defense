@@ -432,6 +432,8 @@ func erfuellt(a: Dictionary) -> void:
 	_stat["erfuellt"].append("%s:%d" % [str(a.get("id", "")), int(a.get("stufe", 0))])
 	serie += 1
 	runde_erfuellt += 1
+	if serie >= Erfolge.SERIE_AUFTRAEGE:
+		spiel.erfolg("auftragsserie")
 	if int(perks.get("versicherung", 0)) > 0 and int(a.get("stufe", 0)) >= 2 and int(spiel.leben) < max_leben():   # Police
 		spiel.leben += 1
 		spiel.melde(tr("Police: +1 Leben."), 3.0, "geld")

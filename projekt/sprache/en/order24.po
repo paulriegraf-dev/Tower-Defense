@@ -2620,3 +2620,9 @@ msgstr "It was my best until today. The next lands right now, Brakk."
 
 msgid "Fällt die Front, baut Sonde 7 sie neu: Ringe am Boden zeigen, wo etwas landet. Zuflucht gibt es danach nur noch in der Mitte. Der Heilturm am Myriaden-HQ heilt stärker, wenn weit und breit kein Technoclan steht."
 msgstr "When the front falls, Sonde 7 rebuilds it: rings on the ground show where things land. After that, the only refuge is in the middle. The Heal Tower at the Myriad HQ heals more when no Technoclan is anywhere near."
+
+msgid "[C] Ringfeld · halten: Ladung"
+msgstr "[C] Ring Field · hold: Charge"
+
+msgid "halten vor Erdwall: Sprengladung"
+msgstr "hold at a wall: Explosive Charge"
