@@ -243,7 +243,7 @@ func mache_boss(t: String, beute: int) -> void:
 		rolle = "festung"
 		daten["schaden"] = float(daten.get("vorstoss_schaden", 20.0))
 		daten["abklingzeit"] = float(daten.get("vorstoss_abklingzeit", 1.5))
-		daten["reichweite"] = float(daten.get("vorstoss_reichweite", 1.1))
+		daten["reichweite"] = float(daten.get("vorstoss_reichweite", 0.9))
 		_boss_takt = Werte.FESTUNG_NACH_TAKT
 		_f_abkling = 0.5
 	if t == "schwarm":

@@ -197,9 +197,9 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 139   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 140   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const BALANCE_STAND: int = 3   # Stand der Helden- und Wellenwerte, steht in jeder Aufzeichnung und jedem Phantom (fehlt = davor); Elo und alte Phantome bleiben unberührt. 19.12. Paul
-const VERSION_NAME := "Patch 1.17.1"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION_NAME := "Patch 1.18"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.
@@ -3427,7 +3427,7 @@ const GEGNER := {
 		"panzerung": 4.0, "leben": 450.0, "tempo": 0.6, "reichweite": 0.0, "schaden": 0.0, "abklingzeit": 1.0,
 		"wall_kosten": 1000.0, "fabrik_kosten": 2000.0, "praemie": 15,
 		# Phase 2 „Vorstoß“ – ausgebrannt rückt er im Nahkampf vor (Werte stimmt Paul nach)
-		"vorstoss_schaden": 18.0, "vorstoss_abklingzeit": 1.4, "vorstoss_reichweite": 1.1,
+		"vorstoss_schaden": 18.0, "vorstoss_abklingzeit": 1.4, "vorstoss_reichweite": 0.9,   # 21.12. Paul: unter BOLLWERK_REICHWEITE (0,95), sonst Patt
 	},
 	"enterer": {
 		"name": "Myr-Drohne", "kurz": "Drohne", "art": "Nahkampf, auf Wällen und am Boden", "rolle": "enterer", "fernkampf": false,

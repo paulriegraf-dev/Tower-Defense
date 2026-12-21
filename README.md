@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.17.1** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.18** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,12 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.18:**
+
+- Belagerungsturm im Vorstoß: bleibt erst so nah stehen, dass auch Nahkämpfer (Bollwerk) ihn treffen – kein Patt mehr, wenn nur Nahkämpfer neben ihm stehen
+- Eigene Truppen zielen an Mauerkanten großzügiger: ein Gegner direkt daneben oder knapp an der Kante wird jetzt beschossen; zwei Wälle, die sich nur schräg berühren, sperren weiter
+- Batterie platzieren: Die Wegvorschau rechnet jetzt alle drei Felder ein (Batterie, zweites Feld, Pilotenfabrik) und passt sich beim Drehen an
 
 **Neu in Patch 1.17.1:**
 

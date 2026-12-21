@@ -1045,6 +1045,34 @@ func sicht_frei(von: Vector2, nach: Vector2) -> bool:
 	return _strahl_frei(von, nach) and _strahl_frei(von + quer, nach + quer) and _strahl_frei(von - quer, nach - quer)
 
 
+## 21.12. Paul: großzügigere Sicht für die Zielwahl eigener Truppen an Mauerkanten. Mittelstrahl plus EIN Seitenstrahl
+## reichen (statt aller drei); steht das Ziel im Nachbarfeld (auch schräg), genügt eine freie Ecke. Zwei Wälle, die sich
+## nur schräg berühren, sperren weiter (Ecke zu Ecke bleibt dicht).
+func sicht_grosszuegig(von: Vector2, nach: Vector2) -> bool:
+	if _strahl_frei(von, nach):
+		var quer := (nach - von).orthogonal().normalized() * 6.0
+		if _strahl_frei(von + quer, nach + quer) or _strahl_frei(von - quer, nach - quer):
+			return true
+	return _nachbar_frei(von, nach)
+
+
+func _nachbar_frei(von: Vector2, nach: Vector2) -> bool:
+	var a := zelle_bei(von)
+	var b := zelle_bei(nach)
+	var d := b - a
+	if absi(d.x) > 1 or absi(d.y) > 1:
+		return false
+	if d == Vector2i.ZERO:
+		return true
+	if feld.has(b) or ist_fels(b):
+		return false
+	if d.x != 0 and d.y != 0:
+		var e1 := Vector2i(b.x, a.y)
+		var e2 := Vector2i(a.x, b.y)
+		return not ((feld.has(e1) or ist_fels(e1) or sperrt_sicht(e1)) and (feld.has(e2) or ist_fels(e2) or sperrt_sicht(e2)))
+	return true
+
+
 func _strahl_frei(von: Vector2, nach: Vector2) -> bool:
 	var start := zelle_bei(von)
 	var ende := zelle_bei(nach)
@@ -1160,10 +1188,15 @@ func _route_ab(gegner_typ: String, von: Vector2i, ohne: int = -1, ab: int = -1) 
 
 
 ## Wie würde der Weg aussehen, wenn auf `z` zusätzlich `typ` stünde?
-func gegner_weg_mit(gegner_typ: String, z: Vector2i, typ: int) -> Array[Vector2i]:
+## `weitere`: zusätzliche Felder als {Feld: Typ} (Batterie: ihr zweites Feld und die Pilotenfabrik, 21.12. Paul).
+func gegner_weg_mit(gegner_typ: String, z: Vector2i, typ: int, weitere: Dictionary = {}) -> Array[Vector2i]:
 	var a := _astar_gegner[gegner_typ] as AStarGrid2D
 	a.set_point_weight_scale(z, _gewicht(gegner_typ, typ))
+	for w: Vector2i in weitere:
+		a.set_point_weight_scale(w, _gewicht(gegner_typ, int(weitere[w])))
 	var weg := _route(gegner_typ)
+	for w: Vector2i in weitere:
+		_gewichte_fuer(w)   # zurück auf den echten Inhalt (auch HQ-Kosten, Krater)
 	a.set_point_weight_scale(z, _gewicht(gegner_typ, inhalt(z)))
 	return weg
 
@@ -1279,9 +1312,9 @@ func _routen_pflegen(delta: float) -> void:
 
 
 ## Muss der Gegner auf diesem Weg etwas einreißen?
-func weg_bricht_durch(weg: Array[Vector2i], zusatz: Vector2i = KEINE) -> bool:
+func weg_bricht_durch(weg: Array[Vector2i], zusatz: Vector2i = KEINE, weitere: Array = []) -> bool:
 	for z in weg:
-		if feld.has(z) or z == zusatz:
+		if feld.has(z) or z == zusatz or weitere.has(z):
 			return true
 	return false
 
@@ -1902,15 +1935,26 @@ func wurf_mauer(von: Vector2i) -> float:
 
 # ------------------------------------------------------------ Vorschau
 
+## Weitere Felder der Vorschau (Batterie: zweites Feld und Pilotenfabrik) – für Weg, Warnung und rote Markierung.
+var vorschau_weitere: Array = []
+
 func setze_vorschau(z: Vector2i, typ: int, ok: bool) -> void:
-	if z == vorschau_zelle and typ == vorschau_typ and ok == vorschau_ok:
+	var weitere := {}
+	if typ == BATTERIE:
+		if vorschau_teil != KEINE:
+			weitere[vorschau_teil] = BATTERIE_TEIL
+		if vorschau_partner != KEINE:
+			weitere[vorschau_partner] = FABRIK
+	# 21.12. Paul: auch neu rechnen, wenn nur die Ausrichtung der Batterie wechselt ([T])
+	if z == vorschau_zelle and typ == vorschau_typ and ok == vorschau_ok and weitere.keys() == vorschau_weitere:
 		return
 	vorschau_zelle = z
 	vorschau_typ = typ
 	vorschau_ok = ok
+	vorschau_weitere = weitere.keys()
 	vorschau_pfad = []
 	if (typ == WALL or typ == FABRIK or typ == BATTERIE) and ok and ist_bebaubar(z):
-		vorschau_pfad = gegner_weg_mit("hund", z, typ)
+		vorschau_pfad = gegner_weg_mit("hund", z, typ, weitere)
 
 
 # ------------------------------------------------------------- Zeichnen
@@ -2118,7 +2162,7 @@ func _draw() -> void:
 
 	_zeichne_kuppeln()
 	_zeichne_zuweisung()
-	_markiere_durchbrueche(pfad if not zeige_neu else vorschau_pfad, KEINE if not zeige_neu else vorschau_zelle)
+	_markiere_durchbrueche(pfad if not zeige_neu else vorschau_pfad, KEINE if not zeige_neu else vorschau_zelle, [] if not zeige_neu else vorschau_weitere)
 
 	# Kampf: das Ziel eines Sprengers blinkt
 	for ziel: Vector2i in sprengziele_aktiv:
@@ -2224,9 +2268,9 @@ func _draw() -> void:
 				draw_arc((Vector2(vorschau_zelle) + Vector2(0.5, 0.5)) * zg, Werte.BATTERIE["reichweite"] * zg, 0.0, TAU, 96, Color(TECH_LICHT, 0.6), 2.0)
 			else:
 				_zeichne_fabrik(vorschau_zelle, 0.6)
-			var bricht := weg_bricht_durch(vorschau_pfad, vorschau_zelle)
+			var bricht := weg_bricht_durch(vorschau_pfad, vorschau_zelle, vorschau_weitere)
 			_zeichne_weg(vorschau_pfad, WARNUNG if bricht else WEG_NEU, true)
-			_markiere_durchbrueche(vorschau_pfad, vorschau_zelle)
+			_markiere_durchbrueche(vorschau_pfad, vorschau_zelle, vorschau_weitere)
 
 
 ## Ein Erdwall, der einen Turm stützt: die Krone in der Farbe des Turms, mit einer Klammer zum Turm hin –
@@ -3565,10 +3609,10 @@ func _zeichne_punkte(weg: Array[Vector2i], farbe: Color) -> void:
 
 
 ## Rote Rahmen um alles, was der Gegner auf diesem Weg einreißen würde.
-func _markiere_durchbrueche(weg: Array[Vector2i], zusatz: Vector2i) -> void:
+func _markiere_durchbrueche(weg: Array[Vector2i], zusatz: Vector2i, weitere: Array = []) -> void:
 	var zg := float(Werte.ZELLE)
 	for z in weg:
-		if feld.has(z) or z == zusatz:
+		if feld.has(z) or z == zusatz or weitere.has(z):
 			var o := Vector2(z) * zg
 			draw_rect(Rect2(o + Vector2(2, 2), Vector2(zg - 4, zg - 4)), WARNUNG, false, 4.0)
 			draw_line(o + Vector2(18, 18), o + Vector2(46, 46), WARNUNG, 4.0)

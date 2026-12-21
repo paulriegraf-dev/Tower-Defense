@@ -3489,7 +3489,7 @@ func gegner_in_reichweite(von: Vector2, weite: float, braucht_sicht: bool, von_w
 			continue
 		if von_wall != Karte.KEINE and not karte.sicht_von_wall(von_wall, von, g.position):
 			continue
-		if braucht_sicht and not karte.sicht_frei(von, g.position):
+		if braucht_sicht and not karte.sicht_grosszuegig(von, g.position):   # 21.12. Paul: Kanten großzügiger
 			continue
 		if wert < beste:
 			beste = wert
@@ -6240,7 +6240,7 @@ func hinweis_text(unter_maus: int = Karte.FREI) -> Array:
 		return [tr("[L] zeigt den Taktikplaner. Leertaste startet deinen Angriff."), false]
 	if endkampf and karte.angriffs_pfad.is_empty():
 		return [tr("Kein Fußweg zum HQ! Reiße Erdwälle ab (Rechtsklick), sonst kommen deine Truppen nicht durch."), true]
-	if (werkzeug == Karte.WALL or werkzeug == Karte.FABRIK) and not karte.vorschau_pfad.is_empty() and karte.weg_bricht_durch(karte.vorschau_pfad, karte.vorschau_zelle):
+	if (werkzeug == Karte.WALL or werkzeug == Karte.FABRIK or werkzeug == Karte.BATTERIE) and not karte.vorschau_pfad.is_empty() and karte.weg_bricht_durch(karte.vorschau_pfad, karte.vorschau_zelle, karte.vorschau_weitere):
 		return [tr("Kein Weg mehr frei: Die Gegner reißen das rot markierte Feld ein."), true]
 	if karte.weg_bricht_durch(karte.pfad) and order24 == null:   # Befehl 24 hat keinen Gegnerweg
 		return [tr("Achtung: Der Weg führt durch ein Gebäude (rot). Die Gegner reißen es ein."), true]
