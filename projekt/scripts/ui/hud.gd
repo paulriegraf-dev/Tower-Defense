@@ -2500,6 +2500,14 @@ func _wiedereinstieg_klick(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and (event as InputEventMouseButton).pressed):
 		return
 	_wieder.accept_event()
+	wiedereinstieg_fertig()
+
+
+## Weiter nach „Klicken zum Weiterspielen“: per Klick auf die Tafel oder, im Web, sobald die Seite die Maus beim
+## Drücken schon gefangen hat (ego_modus.gd) – dann kommt der Klick selbst womöglich gar nicht mehr hier an.
+func wiedereinstieg_fertig() -> void:
+	if not wiedereinstieg_offen():
+		return
 	_wieder.visible = false
 	TafelKlick.zu()
 	get_tree().paused = _wieder_war_pausiert

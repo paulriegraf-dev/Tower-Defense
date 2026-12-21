@@ -102,7 +102,7 @@ body { color: white; background-color: #000; overflow: hidden; touch-action: non
 </script>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47211228,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":47212092,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 /*MARKE-TIPPS*/
@@ -120,6 +120,23 @@ if (window.tdItch) {
 function text(de, en) {
 	return window.tdItch ? en : de;
 }
+
+// 21.12. (Paul: nach Esc kam man im Browser nicht zurück ins Spiel): Der Browser fängt die Maus (Pointer Lock) nur aus
+// einem echten Klick heraus. Will das Spiel sie fangen (window.tdFangWunsch, gesetzt von ego_modus.gd), fängt die Seite
+// sie beim nächsten Drücken auf dem Bild selbst – noch im Klick, nicht erst im nächsten Spielbild.
+window.tdFangWunsch = false;
+document.addEventListener('mousedown', function (e) {
+	const canvas = document.getElementById('canvas');
+	if (!window.tdFangWunsch || !canvas || e.target !== canvas || document.pointerLockElement === canvas) {
+		return;
+	}
+	try {
+		const p = canvas.requestPointerLock();
+		if (p && p.catch) {
+			p.catch(function () {});
+		}
+	} catch (err) {}
+}, true);
 
 // Esc soll das Vollbild nicht verlassen, wo der Browser es erlaubt (Keyboard Lock, Chrome/Edge): bei jedem Wechsel
 // ins Vollbild Esc sperren – auch wenn das Vollbild nicht über das Spiel kam –, beim Verlassen freigeben.

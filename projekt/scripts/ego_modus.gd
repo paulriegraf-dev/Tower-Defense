@@ -87,6 +87,8 @@ var _lupe_zoom_bis_ms := 0      # … und so lange steht ihr Zoom
 var _uhr_vorher := 0             # Zeitpunkt des letzten Bilds (µs) für die Echtzeit
 var _fang_soll := false          # Web – Mausfang ist angefordert (nur beim Übergang, nie jedes Bild neu)
 var _fang_warte := 0.0           # Web – so lange (Echtzeit) fehlt der angeforderte Mausfang schon
+var _fang_bestaetigt := false    # Web – der Browser hat den angeforderten Fang schon einmal gemeldet (dann heißt Verlust: Esc)
+var _fang_wunsch_js := -1        # Web – zuletzt an die Seite gemeldet: window.tdFangWunsch (web/shell.html), -1 = noch nie
 const FANG_FRIST := 0.4          # Web – fehlt er länger, öffnet sich das Pausenmenü
 
 var _ebene: CanvasLayer
@@ -272,6 +274,7 @@ func beenden() -> void:
 		Engine.time_scale = _stop_vorher   # ein laufendes Einfrieren nicht hängen lassen
 		_stop_vorher = -1.0
 		_stop_id += 1
+	fang_wunsch(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if is_instance_valid(hd):
 		hd.ego = null
@@ -764,13 +767,18 @@ func _leertaste() -> void:
 
 ## Mausfang im Web. Der Browser erlaubt Pointer Lock nur direkt nach einer Nutzergeste (Klick, Taste – nicht Esc)
 ## und nimmt ihn bei Esc selbst weg. Deshalb nur beim Übergang „frei“ anfordern (Folge einer Eingabe), nie jedes Bild neu.
-## Kommt er nicht oder geht er verloren, öffnet sich das Pausenmenü; „Weiter“ fängt die Maus neu (hud.gd).
+## 21.12. (Paul: nach Esc im Browser schwirrte die Maus frei herum, man kam nicht mehr ins Spiel): Geht ein schon
+## bestätigter Fang verloren, war das Esc – Pausenmenü. Kommt ein angeforderter Fang gar nicht erst (der Browser lehnt
+## ihn ab, z. B. kurz nach Esc), nur „Klicken zum Weiterspielen“ statt wieder der Pause – keine Schleife mehr. Den
+## nächsten Klick ins Bild fängt die Seite selbst (web/shell.html, window.tdFangWunsch) – das erlaubt der Browser immer.
 func _mausfang_web(frei: bool, echt: float) -> void:
 	if WebMess.ohne_fang:
 		return   # Browser-Messung (?mess): ohne Mausfang weiterlaufen
 	if not frei:
 		_fang_soll = false
 		_fang_warte = 0.0
+		_fang_bestaetigt = false
+		fang_wunsch(false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 	if not _fang_soll:
@@ -779,12 +787,18 @@ func _mausfang_web(frei: bool, echt: float) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if _browser_faengt(echt):
 			_fang_warte = 0.0
+			if not _fang_bestaetigt and _js_gefangen():
+				_fang_bestaetigt = true   # frisch gefragt, nicht der gemerkte Wert von vor der Pause
 			return
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # Godot hielt den Fang noch für aktiv, der Browser hat ihn verloren
 	_fang_warte += echt
 	if _fang_warte >= FANG_FRIST:
 		_fang_warte = 0.0
-		spiel._hud.pause_an()   # Mausfang verloren (Esc im Browser) – Pausenmenü, „Weiter“ fängt neu
+		if _fang_bestaetigt:
+			_fang_bestaetigt = false
+			spiel._hud.pause_an()   # Fang war da und ist weg: Esc im Browser – Pausenmenü
+		else:
+			spiel._hud.wiedereinstieg_zeigen()   # Fang kam nicht: ein Klick ins Bild holt ihn (die Seite fängt selbst)
 
 
 ## Fenster-Werkzeuge (Katalog, Messen) mit TD_KEIN_MAUSFANG=1: die Maus bleibt frei, damit parallel gespielt werden kann.
@@ -795,10 +809,30 @@ static var OHNE_FANG := OS.get_environment(OHNE_FANG_ENV) != ""
 func fange_maus() -> void:
 	_fang_soll = true
 	_fang_warte = 0.0
+	_fang_bestaetigt = false
 	if touch == null and not OHNE_FANG:
 		if OS.has_feature("web"):
+			fang_wunsch(true)
+			if _js_gefangen():
+				return   # die Seite hat beim Klick schon gefangen (web/shell.html) – nicht loslassen und neu anfordern
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # 12.12.: sonst fordert Godot den Fang nicht neu an, wenn es ihn noch für aktiv hält
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Web: der Seite sagen, ob der nächste Klick ins Bild die Maus fangen soll (window.tdFangWunsch, web/shell.html).
+func fang_wunsch(an: bool) -> void:
+	if not OS.has_feature("web") or touch != null or OHNE_FANG or _fang_wunsch_js == int(an):
+		return
+	_fang_wunsch_js = int(an)
+	JavaScriptBridge.eval("window.tdFangWunsch = %s;" % ("true" if an else "false"), true)
+
+
+## Web: hat der Browser die Maus gerade wirklich gefangen?
+func _js_gefangen() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var v: Variant = JavaScriptBridge.eval("document.pointerLockElement !== null", true)
+	return v != null and bool(v)
 
 
 ## 12.12. (Paul: nach Esc im Vollbild und Klick auf „Fortsetzen“ bewegte sich die Maus im Spiel nicht mehr): fragt
@@ -819,6 +853,12 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		# Pause-Menü – die Maus muss frei sein, das Fadenkreuz weg (_frei() ist in der Pause falsch).
 		# Die Ego-Sicht läuft dafür auch in der Pause weiter (process_mode ALWAYS in starten()).
+		# „Klicken zum Weiterspielen“ (Web): Der Klick darauf fängt schon beim Drücken (Seite) – nicht wieder loslassen.
+		var wieder: bool = OS.has_feature("web") and spiel._hud.wiedereinstieg_offen()
+		fang_wunsch(wieder)
+		if wieder and _js_gefangen():
+			spiel._hud.wiedereinstieg_fertig()   # die Seite hat beim Drücken gefangen – weiter, ohne auf den Klick zu warten
+			return
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_fang_soll = false   # nach der Pause neu anfordern (Klick auf „Weiter“ oder die Tafel)
 		_uhr_vorher = 0

@@ -111,6 +111,23 @@ function text(de, en) {
 	return window.tdItch ? en : de;
 }
 
+// 21.12. (Paul: nach Esc kam man im Browser nicht zurück ins Spiel): Der Browser fängt die Maus (Pointer Lock) nur aus
+// einem echten Klick heraus. Will das Spiel sie fangen (window.tdFangWunsch, gesetzt von ego_modus.gd), fängt die Seite
+// sie beim nächsten Drücken auf dem Bild selbst – noch im Klick, nicht erst im nächsten Spielbild.
+window.tdFangWunsch = false;
+document.addEventListener('mousedown', function (e) {
+	const canvas = document.getElementById('canvas');
+	if (!window.tdFangWunsch || !canvas || e.target !== canvas || document.pointerLockElement === canvas) {
+		return;
+	}
+	try {
+		const p = canvas.requestPointerLock();
+		if (p && p.catch) {
+			p.catch(function () {});
+		}
+	} catch (err) {}
+}, true);
+
 // Esc soll das Vollbild nicht verlassen, wo der Browser es erlaubt (Keyboard Lock, Chrome/Edge): bei jedem Wechsel
 // ins Vollbild Esc sperren – auch wenn das Vollbild nicht über das Spiel kam –, beim Verlassen freigeben.
 document.addEventListener('fullscreenchange', function () {
