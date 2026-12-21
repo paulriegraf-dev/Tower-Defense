@@ -205,6 +205,16 @@ const ANLAESSE := {
 }
 
 ## Befehl an die Truppe beim Wellenstart. Beim Hinterhalt gibt sie nur Funkstille aus.
+## 21.12. (Paul): Brakk wechselt die Musik an seiner Ausrüstung – ein Satz, wenn die Musik wechselt (BefehlFunk.brakk_musik).
+## Nie „Fluchtmusik“/„Fokusmusik“ aussprechen: nur andeuten, trocken (Paul: sonst stumpf und unnatürlich).
+const MUSIK := {
+	"b24_flucht": ["Leise drehen. Wer flieht, braucht keinen Applaus.", "Etwas Ruhigeres. Ich will hören, wer mir folgt.", "Falsche Liste. … Die da. Passt zum Verrat."],
+	"b24_jagd": ["Sie kommen? Gut. Dann darf es jetzt lauter sein.", "Nächstes Lied. Das hier war zu nett für das, was jetzt kommt.", "So. Mit Takt zielt es sich besser."],
+	"b24_gegenschlag": ["Neue Freunde, neue Lieder.", "Hm. Die Myriaden haben besseren Geschmack, als ich dachte.", "Lauter. Ab jetzt laufe ich nicht mehr weg."],
+	"boss": ["Einen Moment … so. Jetzt bin ich bereit.", "Das Lied hebe ich mir für solche Gesichter auf.", "Warte. Das hier braucht den richtigen Beat."],
+	"boss_sonde": ["Für dich, Sonde, das gute Lied. Du hast es dir verdient.", "Sonde 7 persönlich. Dann aber richtig laut."],
+}
+
 const BEFEHLE := {
 	"sturm": ["Sturmangriff. Tempo halten, Druck auf Brakk.", "Direkt auf ihn. Keiner bleibt zurück.", "Vorwärts. Er ist allein, ihr nicht."],
 	"zange": ["Zange schließen. Links und rechts zugleich.", "Zwei Trupps, zwei Seiten. Lasst ihm keine Lücke.", "Umgehen und abschneiden. Auf mein Zeichen."],

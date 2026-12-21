@@ -17,6 +17,11 @@ const STUECKE := {
 	# Bosskampf im Brakk-Modus (Befehl 24, Herausforderer und Bossarena) – spielt nemesis_herausforderer.gd
 	# (Drohne) selbst, nicht über spiele(); PixelLab-Schleife, Marken laut PixelLab
 	"boss": {"pfad": "res://assets/Musik/td-brakk-bosskampf-loop.mp3", "db": -15.0, "start": 43.305, "ende": 136.902},   # Fassung B
+	# 21.12. (Paul): Befehl 24 hat eigene Musik nach Phase, alle 150 BPM wie die Bossmusik – order24.gd _musik_pflegen.
+	# Flucht/Sabotage (leise, angespannt), Jagd (treibend, eine Stufe unter dem Boss), Überläufer (Gegenschlag). PixelLab, je Take 2, Schleifen-Marken laut PixelLab; Pegel so, dass Flucht etwa wie die Ingame-Musik, Jagd und Gegenschlag knapp unter dem Boss liegen.
+	"b24_flucht": {"pfad": "res://assets/Musik/td-befehl24-flucht-loop.mp3", "db": -21.0, "start": 47.392, "ende": 143.39},
+	"b24_jagd": {"pfad": "res://assets/Musik/td-befehl24-jagd-loop.mp3", "db": -17.0, "start": 54.219, "ende": 169.428},
+	"b24_gegenschlag": {"pfad": "res://assets/Musik/td-befehl24-gegenschlag-loop.mp3", "db": -16.0, "start": 44.536, "ende": 130.942},
 }
 const BLENDE_SEK := 1.5
 

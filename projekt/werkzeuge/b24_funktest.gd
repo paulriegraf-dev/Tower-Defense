@@ -1,6 +1,6 @@
 extends SceneTree
 ## Funk in Befehl 24 (befehl24_funk.gd, befehl24_funkzeilen.gd): Bestand der Zeilen; Reaktion 3–10 s nach dem Ereignis
-## oder gar nicht; Vorrang; nie im Kampf, nie zwei in 15 s; Abbruch ohne Wiederholung; Leerlauf nur alle funk_abstand s.
+## oder gar nicht; Vorrang; nie im Kampf, nie zwei in 15 s; Treffer brechen ein offenes Fenster nicht mehr ab (21.12.); Leerlauf nur alle funk_abstand s.
 ##   godot --headless --path . --fixed-fps 60 -s werkzeuge/b24_funktest.gd
 
 var spiel: Node
@@ -94,6 +94,11 @@ func _bestand() -> void:
 		for z: String in BefehlFunkzeilen.BEFEHLE[t]:
 			if str(en.get_message(z)) in ["", z]:
 				ohne.append(z)
+	for m: String in BefehlFunkzeilen.MUSIK:   # 21.12.: Brakks Sätze zum Musikwechsel
+		pruefe((BefehlFunkzeilen.MUSIK[m] as Array).size() >= 2, "Musiksatz %s: mindestens 2 Fassungen" % m)
+		for z: String in BefehlFunkzeilen.MUSIK[m]:
+			if str(en.get_message(z)) in ["", z]:
+				ohne.append(z)
 	pruefe(n >= 60, "%d Wortwechsel" % n)
 	pruefe(zu_wenig.is_empty(), "je Anlass mindestens 3, je Stufe mindestens 2, Leerlauf 6 (%s)" % str(zu_wenig))
 	pruefe(form.is_empty(), "je 2–3 Zeilen, nirgends „Lager“ (%s)" % str(form))
@@ -114,6 +119,7 @@ func _process(_d: float) -> bool:
 		return false
 	k = spiel.kommandant
 	f = o.funkwerk
+	f.musik_saetze = false   # 21.12.: Brakks Musiksätze würden die Abläufe hier stören
 	if schritt != 9:
 		k.leben = k.max_leben
 	if o.zeit - seit > 100.0 and schritt > 0:
@@ -144,7 +150,8 @@ func _process(_d: float) -> bool:
 		3:
 			_ruhe(freund)
 			if o.zeit - seit > 0.5:
-				pruefe(not f.laeuft() and f.protokoll.back()["was"] == "abbruch", "Kontakt: Funk bricht ab")
+				pruefe(f.laeuft() and f.protokoll.back()["was"] != "abbruch", "Kontakt: Funk bleibt seine Lesezeit stehen (21.12., Paul)")
+				f.abbrechen()   # wie vorher geschlossen, damit die weiteren Schritte gleich bleiben
 				_weiter()
 		4:
 			_ruhe()
@@ -193,7 +200,7 @@ func _process(_d: float) -> bool:
 		10:
 			_ruhe()
 			if o.zeit - seit > 12.0:
-				pruefe(_art("abbruch").size() == 1 and _starts().size() == 1, "Treffer bricht die Reaktion ab, sie kommt nicht wieder")
+				pruefe(_art("abbruch").is_empty() and _starts().size() == 1, "Treffer bricht die Reaktion nicht mehr ab (21.12., Paul), sie kommt nur einmal")
 				_still()
 				# Welle abgewehrt: alle Angemeldeten liegen
 				var ids: Array = []

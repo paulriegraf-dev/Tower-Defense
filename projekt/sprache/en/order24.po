@@ -2626,3 +2626,59 @@ msgstr "[C] Ring Field · hold: Charge"
 
 msgid "halten vor Erdwall: Sprengladung"
 msgstr "hold at a wall: Explosive Charge"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Leise drehen. Wer flieht, braucht keinen Applaus."
+msgstr "Turn it down. A man on the run needs no applause."
+
+msgid "Etwas Ruhigeres. Ich will hören, wer mir folgt."
+msgstr "Something quieter. I want to hear who's following me."
+
+msgid "Falsche Liste. … Die da. Passt zum Verrat."
+msgstr "Wrong list. … That one. Fits a betrayal."
+
+msgid "Sie kommen? Gut. Dann darf es jetzt lauter sein."
+msgstr "They're coming? Good. Then it can get louder now."
+
+msgid "Nächstes Lied. Das hier war zu nett für das, was jetzt kommt."
+msgstr "Next track. This one was too nice for what's coming."
+
+msgid "So. Mit Takt zielt es sich besser."
+msgstr "There. Aiming's easier with a beat."
+
+msgid "Neue Freunde, neue Lieder."
+msgstr "New friends, new songs."
+
+msgid "Hm. Die Myriaden haben besseren Geschmack, als ich dachte."
+msgstr "Hm. The Myriads have better taste than I thought."
+
+msgid "Lauter. Ab jetzt laufe ich nicht mehr weg."
+msgstr "Louder. I'm done running."
+
+msgid "Einen Moment … so. Jetzt bin ich bereit."
+msgstr "One moment … there. Now I'm ready."
+
+msgid "Das Lied hebe ich mir für solche Gesichter auf."
+msgstr "I save this track for faces like yours."
+
+msgid "Warte. Das hier braucht den richtigen Beat."
+msgstr "Wait. This one needs the right beat."
+
+msgid "Für dich, Sonde, das gute Lied. Du hast es dir verdient."
+msgstr "For you, Sonde, the good track. You've earned it."
+
+msgid "Sonde 7 persönlich. Dann aber richtig laut."
+msgstr "Sonde 7 in person. Then all the way up."

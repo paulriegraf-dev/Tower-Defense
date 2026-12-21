@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.15** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.16** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,15 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.16:**
+
+- Befehl 24: Wellen kommen höchstens alle 30 s – gleich viele Truppen, aber mit Pausen dazwischen für Stellungen und Fabriken
+- Befehl 24: Stellungen machen keinen Extraschaden mehr (Reichweite und Leben bleiben)
+- Befehl 24, Überläufer: Myriaden-Fabriken kosten nur noch beim Bau Gold, die Truppen kommen danach gratis
+- Befehl 24: eigene Musik für Flucht, Jagd und Gegenschlag – Brakk dreht dafür kurz an seiner Ausrüstung und sagt es per Funk dazu
+- Befehl 24: Funksprüche bleiben ihre Lesezeit stehen und verschwinden nicht mehr, sobald geschossen wird
+- Myriaden-Geschütz: Dauerfeuer und Einschläge mit deutlich mehr Wucht
 
 **Neu in Patch 1.15:**
 

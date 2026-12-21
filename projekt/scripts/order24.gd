@@ -51,7 +51,7 @@ const STANDARD := {
 	"geschuetz_schild": 85,     # so viel Prozent fängt das Holo-Schild von vorn ab …   # 20.12. Paul (AA)
 	"geschuetz_abfang": 50,     # … und so viel Prozent davon kosten das Geschütz Leben   # 20.12. Paul (AA)
 	"geschuetz_neu_sek": 45,    # nach dem Ausfall steht es so lange später wieder   # 20.12. Paul (AA)
-	"myr_kosten_anteil": 40,    # Prozent des Einheitenpreises kostet die Produktion je Zyklus
+	"myr_kosten_anteil": 0,     # Prozent des Einheitenpreises kostet die Produktion je Zyklus   # 21.12. Paul: 0 – nur der Bau der Fabrik (myr_fabrik_preis) kostet, die Truppen kommen gratis
 	"geheim_einkommen": 60,     # Gold je Zyklus
 	"geheim_cp_sek": 30,        # beide Checkpoints so lange halten → Schild des Technoclan-HQ fällt
 	"geheim_hq_leben": 3000,    # Leben des Technoclan-HQ
@@ -68,6 +68,7 @@ const STANDARD := {
 	"welle_takt_min": 19,       # 25 statt 40 s; F4 (26.11.): 19 statt 25 – Eskalation – der Takt sinkt bis hierhin …
 	"eskalation_sek": 600,      # … über so viele Sekunden ab Jagdbeginn
 	"welle_wachsen_sek": 120,   # alle so viele Sekunden ein Mann mehr je Welle
+	"welle_raster_min": 30,     # Wellen nie dichter als so viele Sekunden (muss elite_takt glatt teilen) – mehr Truppen je Welle, dafür Pausen   # 21.12. Paul: Wellenabwehr, Stellungen und Fabriken im Wechsel statt alles zugleich
 	"welle_wachsen_spaet_ab": 600,  # ab dieser Fahrplanzeit wächst die Welle langsamer …   # 20.12. Paul (AB)
 	"welle_wachsen_spaet_sek": 180, # … nur noch ein Mann je so viele Sekunden (der Zuwachs bis dahin bleibt)   # 20.12. Paul (AB)
 	"stufe2_ab": 300,           # ab hier kommen Wellen auf Fabrik-Stufe 2 …
@@ -170,7 +171,7 @@ const STANDARD := {
 	"stellung_weite_plus": 2,   # Felder mehr Reichweite für die Besatzung dieser Stellungen   # 20.12. Paul (W)
 	"stellung_scharf_vor": 1,   # der Scharfschütze dort reicht mindestens so viele Felder weiter als Brakks Grundschuss   # 20.12. Paul (W)
 	"stellung_leben_mal": 1.6,  # Leben der Besatzung, solange sie oben steht (frueh_leben steckt schon in jeder Truppe)   # 20.12. Paul (W)
-	"stellung_schaden_mal": 1.4, # … und ihr Schaden   # 20.12. Paul (W)
+	"stellung_schaden_mal": 1.0, # … und ihr Schaden   # 20.12. Paul (W); 21.12. Paul: 1,0 – kein Extraschaden aus der Stellung
 	"stellung_melde_sek": 4,    # so lange kennt ein Lager den Schützen, der eine seiner Stellungen getroffen hat   # 20.12. Paul (W)
 	"besetz_verzug": 8,         # so viele Sekunden nach dem Tod der Besatzung schickt die Fabrik einen Läufer   # 20.12. Paul (W)
 	"patrouille": 2,            # so viele Truppen je Fabrik außerhalb gehen Streife
@@ -1382,6 +1383,7 @@ func _process(delta: float) -> void:
 		_3d_pflegen()
 		return
 	zeit += echt
+	_musik_pflegen()
 	var k: Kommandant = spiel.kommandant
 	if k == null:
 		return
@@ -2419,6 +2421,28 @@ func _streifenziel(e: Einheit) -> Vector2i:
 
 ## Phase zur Zeit `t` (Sekunden) mit `zerstoert` zerstörten Fabriken: flucht → sabotage → jagd → vorstoss.
 ## Die Sabotage endet nach jagd_start oder sobald sabotage_ende_fabriken Fabriken zerstört sind.
+## 21.12. (Paul): eigene Musik je Lage – Flucht und Sabotage leise, ab der Jagd treibend, als Überläufer der Gegenschlag.
+## Die Bossmusik spielt nemesis_herausforderer.gd selbst (die hier wird dabei leise, Musik.duell). Nicht in der Bossarena.
+## Wechsel: erst Funkklick und Brakks Satz (funkwerk.brakk_musik), MUSIK_NACH Sekunden später blendet die Musik über.
+const MUSIK_NACH := 1.2
+var _musik_art := ""
+var _musik_neu := ""
+var _musik_um := 0.0
+
+func _musik_pflegen() -> void:
+	if arena != null:
+		return
+	var art := "b24_gegenschlag" if geheim else ("b24_flucht" if phase() in ["flucht", "sabotage"] else "b24_jagd")
+	if art != _musik_art and art != _musik_neu:
+		_musik_neu = art
+		_musik_um = zeit + MUSIK_NACH
+		funkwerk.brakk_musik(art)
+	if _musik_neu != "" and zeit >= _musik_um:
+		_musik_art = _musik_neu
+		_musik_neu = ""
+		Musik.spiele(spiel.get_tree(), _musik_art)
+
+
 func phase_bei(t: float, zerstoert: int) -> String:
 	if t < wf("flucht_sek"):
 		return "flucht"
@@ -2660,7 +2684,8 @@ func elite_termin() -> float:
 func _wellenraster() -> float:
 	if wf("elite_takt") <= 0.0 or welle_takt_jetzt() >= wf("elite_takt"):
 		return welle_takt_jetzt()
-	return wf("elite_takt") / (2.0 * maxf(1.0, roundf(wf("elite_takt") / welle_takt_jetzt() * 0.5)))
+	var raster := wf("elite_takt") / (2.0 * maxf(1.0, roundf(wf("elite_takt") / welle_takt_jetzt() * 0.5)))
+	return maxf(raster, wf("welle_raster_min"))   # 21.12. Paul: kein 20-s-Raster mehr; anteil (Raster / Takt) macht die Welle dafür größer
 
 
 ## Nächster Wellentermin: der Rasterpunkt, der `soll` am nächsten liegt.

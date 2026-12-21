@@ -577,6 +577,8 @@ func _drin() -> void:
 	_bis_angriff = Werte.HERAUSFORDERER_ERSTER_ANGRIFF
 	kampfplatz.licht_an()
 	protokoll.append({"was": "drin", "bei": o24.zeit, "innen": kampfplatz.innen_px(einheit.position)})
+	if o24.arena == null:
+		o24.funkwerk.brakk_musik("boss_sonde" if ist_sonde() else "boss")   # 21.12. Paul: „dafür brauch ich meine Fokusmusik“
 
 
 func _drohne_aus(sek: float) -> void:

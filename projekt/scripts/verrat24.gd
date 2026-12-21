@@ -208,7 +208,7 @@ func _process(delta: float) -> void:
 				rot = 1.0
 			ereignis.emit(was)
 	_warte += echt
-	if _warte >= (PAUSE + PAUSE_JE * float(voll.length())) * (0.7 if _index == zeilen.size() - 1 else 1.0):
+	if _warte >= (PAUSE + PAUSE_JE * float(voll.length())) * (0.7 if _index == zeilen.size() - 1 and sperrt else 1.0):   # 21.12. Paul: Funksprüche im Spiel bleiben auch mit der letzten Zeile voll stehen
 		_naechste()
 
 

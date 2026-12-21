@@ -19,7 +19,7 @@ func _init(e: Order24) -> void:
 ## Hält Brakk das Myriaden-HQ bis geheim_ab (der Vorstoß darauf ist nicht angesagt – Brakk ahnt es nur), meldet Sonde 7,
 ## dass er übergelaufen ist. Dann baut er mit [1] Myriaden-Fabriken in der Zone des HQ (eine Sorte, myr_fabrik_preis) und
 ## wirft mit [C] Ringfelder darüber: Der Ring bestimmt die Einheit (MYR_RING), ihr Preis die Zahl je Zyklus. Je
-## Wellenzyklus kostet die Produktion myr_kosten_anteil % der Einheiten. Alle myr_takt Sekunden
+## Wellenzyklus kostet die Produktion myr_kosten_anteil % der Einheiten (21.12., Paul: 0 – nur der Bau kostet). Alle myr_takt Sekunden
 ## brechen die Myriaden gemeinsam auf (befehl24_gegenangriff.gd) – über die Checkpoints zur Technoclan-Basis. Hält Brakk beide Checkpoints geheim_cp_sek lang,
 ## fällt der Schild des Technoclan-HQ; Brakks Waffen und Myriaden an der Basis zerstören es → geheimes Ende.
 ## Das Myriaden-HQ kann weiter fallen (die Fabriken stehen dann still) und von Brakk zurückerobert werden.
@@ -258,7 +258,7 @@ func myr_wert_von(z: Vector2i) -> float:
 
 
 ## Ein Wellenzyklus: jede Myriaden-Fabrik bekommt ihren Wert gutgeschrieben und schickt so viele Einheiten zum Sammeln, wie das
-## Guthaben hergibt (der Rest bleibt stehen) – so zählt ein Fahnenträger nicht wie ein Hund. Die Produktion kostet Gold.
+## Guthaben hergibt (der Rest bleibt stehen) – so zählt ein Fahnenträger nicht wie ein Hund. Die Produktion kostet nur, wenn myr_kosten_anteil > 0 (Standard 0).
 func _myr_welle() -> void:
 	var los := 0
 	for z: Vector2i in o24.myr_fabriken:

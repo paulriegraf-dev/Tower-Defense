@@ -197,9 +197,9 @@ static var sim_mal: int = 1
 
 static func sim_schritt() -> float:
 	return SIM_SCHRITT * float(sim_mal)
-const VERSION: int = 136   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
+const VERSION: int = 137   # Web-Version – je Veröffentlichung um 1 hochzählen (intern, z. B. für Caches)
 const BALANCE_STAND: int = 3   # Stand der Helden- und Wellenwerte, steht in jeder Aufzeichnung und jedem Phantom (fehlt = davor); Elo und alte Phantome bleiben unberührt. 19.12. Paul
-const VERSION_NAME := "Patch 1.15"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
+const VERSION_NAME := "Patch 1.16"   # Name der Veröffentlichung, steht unten im Startmenü   # sprache: fest
 ## Season 1 (Phantom.SEASON). Solange die Datenbank-Migration werkzeuge/supabase_season_30-11.sql nicht
 ## live ist, bleibt dieser Stand ganz offline (kein Laden, Hochladen oder Melden; Phantom-Dateien entstehen lokal weiter).
 ## Beim Veröffentlichen: Migration einspielen, dann hier auf true.

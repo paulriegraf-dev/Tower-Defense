@@ -3,7 +3,8 @@ extends RefCounted
 ## Befehl 24 – Funk zwischen Sonde 7 und Brakk (`o24.funkwerk`): kurze Wortwechsel, in drei Stufen der Ungeduld nach
 ## Spielzeit. Fast jeder gehört zu einem Anlass (Welle abgewehrt, Fabrik gesprengt, Boss bereit …) und kommt wenige
 ## Sekunden danach oder gar nicht; dazwischen selten einer ohne Anlass. Beim Start einer Welle gibt Sonde 7 ihrer Truppe
-## einen Befehl. Alles läuft in einem kleinen Fenster am linken Rand von selbst und bricht ab, sobald ein Kampf beginnt.
+## einen Befehl. Alles läuft in einem kleinen Fenster am linken Rand von selbst. Ein Kampf verhindert nur den Beginn: Ein
+## offenes Fenster bleibt seine Lesezeit stehen (21.12., Paul: Schießen darf es nicht wegklicken). Dazu Brakks Satz beim Musikwechsel.
 ## Die Zeilen stehen in befehl24_funkzeilen.gd.
 
 const STUFE_2_AB := 300.0         # Spielzeit: ab hier gereizt …
@@ -44,6 +45,9 @@ var _siege := 0                   # gewonnene Duelle
 var _boss_ende := {}              # Duell gewonnen, der Platz ist noch zu: {"knapp": bool}
 var _ring := 0.0                  # so voll war der Einnahme-Ring
 var _takt := 0.0
+var musik_saetze := true         # Brakks Sätze zum Musikwechsel (Prüfskripte schalten sie ab)
+var _brakk_warte: Array = []      # Brakks Sätze zum Musikwechsel, die noch kommen (nach dem Funkklick)
+var _brakk_ab := 0.0
 
 
 func _init(p_o24: Order24) -> void:
@@ -67,8 +71,18 @@ func weiter(echt: float) -> void:
 	_takt = TAKT
 	_ereignisse()
 	if fenster != null:
-		if gesperrt(_boss_zeile) or (not _boss_zeile and kampf(_art == "anlass")):
+		if _art == "brakk":
+			if _hart_gesperrt():
+				abbrechen()
+			return
+		if gesperrt(_boss_zeile):   # 21.12. Paul: nicht mehr bei Kampf/Treffern – das Fenster bleibt seine Lesezeit stehen
 			abbrechen()
+		return
+	if not musik_saetze:
+		_brakk_warte.clear()
+	if not _brakk_warte.is_empty() and o24.zeit >= _brakk_ab and not _hart_gesperrt() and o24.funk == null:
+		_letzter = o24.zeit
+		_zeige("brakk", [[BefehlFunkzeilen.B, str(_brakk_warte.pop_front())]])   # sprache: fest
 		return
 	var boss := str(_offen.get("art", "")).begins_with("boss_bereit")
 	if gesperrt(boss) or _banner():
@@ -116,6 +130,23 @@ func welle(taktik: String, nr: int) -> void:
 ## Boss, Szene, anderer Funkspruch oder Ende des Laufs: kein Funk. `boss`: „Boss bereit“ darf auch in die Ansage hinein.
 func gesperrt(boss: bool = false) -> bool:
 	return o24.vorbei or o24.arena != null or o24.verrat != null or o24.funk != null or o24.szene_laeuft() or (o24.herausforderer.sperrt() if boss else _boss())
+
+
+## Szene, Verrat, Ende oder Bossarena: auch Brakks Musiksatz kommt dann nicht (ein Boss dagegen hält ihn nicht auf).
+func _hart_gesperrt() -> bool:
+	return o24.vorbei or o24.arena != null or o24.verrat != null or o24.szene_laeuft()
+
+
+## 21.12. (Paul): Die Musik wechselt – Brakk dreht kurz an seiner Ausrüstung und sagt es dazu. Erst der Funkklick, dann der
+## Satz im Fenster am Rand; er kommt auch im Kampf und im Duell. `art`: Schlüssel aus BefehlFunkzeilen.MUSIK.
+func brakk_musik(art: String) -> void:
+	var liste: Array = BefehlFunkzeilen.MUSIK.get(art, [])
+	if not musik_saetze or liste.is_empty() or o24.vorbei or o24.arena != null:
+		return   # eine laufende Szene (Bossauftritt) hält ihn nur auf – er kommt danach
+	_brakk_warte = [liste.pick_random()]   # nur der neueste zählt
+	_brakk_ab = o24.zeit + 0.5
+	protokoll.append({"was": "musik", "bei": o24.zeit, "pool": art, "nr": 0})
+	Ton.spiele(o24.spiel, "funkspruch")   # Funkklick vorweg
 
 
 func _boss() -> bool:
@@ -308,7 +339,8 @@ func _zeige(art: String, gesagtes: Array, boss: bool = false) -> void:
 		_zu())
 	o24.add_child(fenster)
 	fenster.process_mode = Node.PROCESS_MODE_PAUSABLE
-	Ton.spiele(o24.spiel, "funkrauschen", 0.0, 0.0, "funkspruch")
+	if art != "brakk":   # Brakks Musiksatz hat seinen Funkklick schon (brakk_musik)
+		Ton.spiele(o24.spiel, "funkrauschen", 0.0, 0.0, "funkspruch")
 
 
 func _zu() -> void:

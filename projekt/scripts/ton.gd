@@ -19,7 +19,7 @@ const EGO_ROGUE_DB := 3.0     # Befehl 24: Angriffe der Verteidiger noch deutlic
 const PEGEL := {
 	"tc-rail": -12.0, "tc-plasma": -4.0, "tc-blaster": -6.0, "tc-grenade": -6.0, "tc-pistol": -4.0, "tc-heavy": -10.0,
 	# Myriaden-Geschütz in Befehl 24 (PixelLab): satt, aber unter Funk und Alarm
-	"myr_mg_anlauf": -12.0, "myr_mg_schleife": -15.0, "myr_mg_auslauf": -12.0, "myr_mg_ueberhitzt": -9.0, "myr_mg_einschlag": -15.0,
+	"myr_mg_anlauf": -12.0, "myr_mg_schleife": -13.0, "myr_mg_auslauf": -12.0, "myr_mg_ueberhitzt": -9.0, "myr_mg_einschlag": -13.0,   # 21.12. Paul: neue Schleife (10 Einzelschüsse/s mit Bassschlag) und Einschlag, mehr Wucht
 	"myr_mg_landung": -8.0, "myr_holo_auf": -17.0, "myr_holo_treffer": -17.0, "myr_holo_bruch": -10.0,
 	"tc-arc": -8.0, "myr-launch": -6.0, "hit-boom": -9.0, "hit-pboom": -6.0, "hit-thud": -4.0, "death-myr": -6.0,
 	"death-tc": -3.0, "tf-earth": -8.0, "tf-stone": -6.0, "alert": -4.0, "ui-klick": -6.0,
