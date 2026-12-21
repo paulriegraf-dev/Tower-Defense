@@ -102,6 +102,7 @@ var _btn_nein: Button
 
 func _ready() -> void:
 	layer = 30
+	HinterMenue.an(self, _schliesst_formationen)   # auch während der Pause, die den Baum anhält
 	_wurzel = Control.new()
 	_wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -429,12 +430,24 @@ func sperrt_bau(typ: int) -> String:
 	return "" if typ in ((_schritte[_index] as Dictionary).get("werkzeuge", []) as Array) else tr(GESPERRT)
 
 
-## Grund, warum Aufwerten (Fabrik, Turm, Batterie) gerade gesperrt ist ("" = erlaubt).
-func sperrt_aufwerten() -> String:
+## Grund, warum Aufwerten (Fabrik, Turm, Batterie) gerade gesperrt ist ("" = erlaubt). `z`: was aufgewertet werden soll.
+## „aufwerten“ im Schritt: true = alles, "fabrik"/"turm" = nur das (21.12., Paul: Tester bauten im Fabrik-Schritt den Turm
+## aus, dann fehlte das Geld und das Tutorial hing).
+func sperrt_aufwerten(z: Vector2i = Karte.KEINE) -> String:
 	if _aus or not _gefuehrt:
 		return ""
-	if not _frage and _index >= 0 and _index < _schritte.size() and bool((_schritte[_index] as Dictionary).get("aufwerten", false)):
-		return ""
+	if not _frage and _index >= 0 and _index < _schritte.size():
+		var erlaubt: Variant = (_schritte[_index] as Dictionary).get("aufwerten", false)
+		if erlaubt is bool and erlaubt:
+			return ""
+		if erlaubt is String and z != Karte.KEINE:
+			var ist_turm: bool = spiel.karte.ausbau.get(z, Karte.FREI) == Karte.TURM
+			var ist_fabrik: bool = spiel.fabriken.has(z) and not ist_turm
+			if (erlaubt == "fabrik" and ist_fabrik) or (erlaubt == "turm" and ist_turm):   # sprache: fest
+				return ""
+			if erlaubt == "fabrik":   # sprache: fest
+				return tr("Jetzt erst die Fabrik ausbauen.")
+			return tr(GESPERRT)
 	return tr(GESPERRT)
 
 
@@ -462,10 +475,16 @@ func _box_klick(ev: InputEvent) -> void:
 		_gezeigt = INF   # Text sofort ganz zeigen
 
 
+## Schritt „Formationen schließen“: Der Text muss über den offenen Formationen [H] stehen.
+func _schliesst_formationen() -> bool:
+	return _index >= 0 and _index < _schritte.size() and str((_schritte[_index] as Dictionary).get("id", "")) == "h_zu" \
+		and not spiel._hud.pausiert() and not spiel._lexikon.visible
+
+
 func _process(delta: float) -> void:
 	if _aus:
 		return
-	visible = not spiel.verdeckt()   # nicht vor Übersicht [I] und Einstellungen
+	visible = not spiel.verdeckt() or _schliesst_formationen()   # nicht vor Pause, Übersicht [I] und Formationen [H]
 	if _end_frage:
 		if not (spiel._bestaetigung as Control).visible:
 			beenden()   # Tafel anders geschlossen – wie Ja
@@ -501,9 +520,26 @@ func _lege_box() -> void:
 	var groesse := _box.size
 	var y := 620.0 + Bildflaeche.ueberstand().y - groesse.y - 10.0   # über der Konsole (neue Oberfläche, 16.11.)
 	var ziel := _ziel_rect()
-	if ziel.size != Vector2.ZERO and ziel.end.y > y - 30.0:
-		y = 92.0   # unter den Inseln oben
-	_box.position = Vector2(roundf((Bildflaeche.groesse().x - groesse.x) / 2.0), y)
+	# 21.12. (Paul: „Sonde ist extrem im Weg“): nie über dem Ziel oder einem offenen Fabrik-/Turmmenü – der Reihe nach
+	# unten Mitte, oben Mitte, unten links/rechts, oben links/rechts; passt nichts, wie bisher.
+	var frei: Array[Rect2] = []
+	if ziel.size != Vector2.ZERO:
+		frei.append(ziel.grow(8.0))
+	var menue: Control = spiel.get("_fabrikmenue") as Control
+	if menue != null and menue.is_visible_in_tree():
+		frei.append(menue.get_global_rect().grow(8.0))
+	var breite := Bildflaeche.groesse().x
+	var mitte := roundf((breite - groesse.x) / 2.0)
+	var rechts := roundf(breite - groesse.x - 16.0)
+	var orte: Array[Vector2] = [Vector2(mitte, y), Vector2(mitte, 92.0), Vector2(16.0, y), Vector2(rechts, y), Vector2(16.0, 92.0), Vector2(rechts, 92.0)]
+	var ort := Vector2(mitte, 92.0 if ziel.size != Vector2.ZERO and ziel.end.y > y - 30.0 else y)
+	for o: Vector2 in orte:
+		var r := Rect2(o, groesse)
+		if not frei.any(func(b: Rect2) -> bool: return b.intersects(r)):
+			ort = o
+			break
+	y = ort.y
+	_box.position = ort
 	_hinweis.visible = _hinweis.text != ""
 	_hinweis.reset_size()
 	var hs := _hinweis.size
@@ -730,6 +766,12 @@ func _blanker_wall() -> Vector2i:
 	return Karte.KEINE
 
 
+## Ein noch offenes Turmmenü schließen (Schritt „stufe1“: dort soll die Fabrik ausgebaut werden).
+func _turmmenue_zu() -> void:
+	if _menue_offen(true):
+		(spiel._fabrikmenue as Fabrikmenue).schliesse()
+
+
 func _menue_offen(turm: bool = false) -> bool:
 	var m: Fabrikmenue = spiel._fabrikmenue
 	if not m.visible:
@@ -889,7 +931,8 @@ func _baue_schritte() -> Array:
 		{"id": "stufe1", "thema": "Upgrades", "text": "Auch Fabriken wachsen: Stufe 1 legt sie auf eine Truppe fest und gibt eine dritte. Auf Stufe 2 wählst du eine von vier Karten – etwa Lafette nur in Stellungen oder Feuerleitung zusammen mit einem Turm. Stufe 3 bringt eine Fähigkeit oder Besatzung in einem Turm. Bau deine Fabrik auf Stufe 1 aus.",
 			"hinweis": "Fabrik anklicken · Knopf „Stufe 1“",
 			"ziel": func(): return (p._fabrikmenue as Control).get_global_rect() if _menue_offen() else (_feld(_erste_fabrik()) if _erste_fabrik() != Karte.KEINE else Rect2()),
-			"aufwerten": true, "budget": func(): return Werte.kosten_stufen()[0],
+			"aufwerten": "fabrik", "budget": func(): return Werte.kosten_stufen()[0],
+			"start": _turmmenue_zu,   # offenes Turmmenü aus dem Schritt davor zu
 			"haelt": func(): return _ausgebaut(), "rueck": "Die ausgebaute Fabrik ist weg.",
 			"fertig": func(): return _ausgebaut()},
 		{"id": "zielwahl", "text": "Im Fabrikmenü stellst du auch die Zielwahl ein: Erste, Letzte oder Stärkste. Und zieh mit der Maus von der Fabrik auf eine Stellung, um sie fest für diese Fabrik zu reservieren."},

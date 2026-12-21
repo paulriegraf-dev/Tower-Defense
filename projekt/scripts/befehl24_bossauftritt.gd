@@ -73,6 +73,7 @@ func _init(p_h: NemesisHerausforderer) -> void:
 func _ready() -> void:
 	process_priority = 10            # nach der Kamera der HD-Ansicht
 	layer = 28                       # unter dem Textfenster (31)
+	HinterMenue.an(self)             # nicht vor Pause und Übersicht
 	_flaeche = Control.new()
 	_flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flaeche.set_anchors_preset(Control.PRESET_FULL_RECT)

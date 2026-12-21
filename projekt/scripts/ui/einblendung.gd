@@ -26,6 +26,7 @@ func _init() -> void:
 	scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
 	Bildflaeche.mittig(self)   # aspect expand: Tafelfläche mittig
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS   # Pause und Übersicht halten den Baum an: trotzdem ausblenden
 
 
 ## Rundenabrechnung: `posten` = [[Name, Betrag], …]; Posten mit 0 entfallen.
@@ -60,6 +61,8 @@ func _process(delta: float) -> void:
 	if verdeckt.is_valid() and bool(verdeckt.call()):
 		visible = false   # wartet, bis Übersicht/Einstellungen zu sind
 		return
+	if get_tree().paused:
+		return   # Spiel steht aus anderem Grund: Restzeit nicht herunterzählen
 	var echt := delta / maxf(Engine.time_scale, 0.01)   # Echtzeit, auch bei Tempo ×2
 	if _karte_t >= 0.0:
 		_karte_t += echt

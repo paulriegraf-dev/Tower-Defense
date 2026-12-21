@@ -116,6 +116,7 @@ static func _gib_belohnung(e: Dictionary) -> void:
 func _ready() -> void:
 	layer = 115
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	HinterMenue.an(self)
 	_flaeche = Control.new()
 	_flaeche.size = Vector2(640, 360)
 	_flaeche.scale = Vector2(Stil.UI_SKALA, Stil.UI_SKALA)
@@ -126,6 +127,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if HinterMenue.verdeckt(self):
+		return   # wartet hinter Pause und Übersicht, die Anzeigezeit steht
 	if _seit < 0.0:
 		if _schlange.is_empty():
 			return

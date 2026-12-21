@@ -1503,3 +1503,6 @@ msgstr "Second seat: – (free)"
 
 msgid "vernetzt"
 msgstr "linked"
+
+msgid "Jetzt erst die Fabrik ausbauen."
+msgstr "Upgrade the factory first."

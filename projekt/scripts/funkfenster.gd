@@ -47,6 +47,7 @@ static func zeige(eltern: Node, neue_schritte: Array, thema: String = "PHANTOM-M
 
 func _ready() -> void:
 	layer = 31
+	HinterMenue.an(self)
 	_wurzel = Control.new()
 	_wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -184,8 +185,8 @@ func _box_klick(ev: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if _aus:
-		return
+	if _aus or HinterMenue.verdeckt(self):
+		return   # verdeckt: Lesezeit steht
 	var echt := delta / maxf(Engine.time_scale, 0.01)
 	_zeit += echt
 	if _gezeigt < INF:

@@ -721,6 +721,8 @@ var gratis_fabriken := 0    # Sachpreis aus Aufträgen – so viele Fabriken kos
 func verdeckt() -> bool:
 	if _lexikon != null and is_instance_valid(_lexikon) and _lexikon.is_visible_in_tree():
 		return true
+	if _nachschlag != null and is_instance_valid(_nachschlag) and _nachschlag.is_visible_in_tree():
+		return true
 	var pz: Variant = _hud.get("_pause") if _hud != null and is_instance_valid(_hud) else null
 	return pz is Control and (pz as Control).visible
 
@@ -5369,6 +5371,9 @@ func stelle_um(z: Vector2i, neu: String) -> void:
 func kaufe_plus_truppe(z: Vector2i) -> bool:
 	if not ausbau_moeglich() or not fabriken.has(z) or Werte.truppen_fest() <= 0 or brakk_modus or bool(fabriken[z].get("plus_truppe", false)):
 		return false
+	if tutorial != null and tutorial.sperrt_aufwerten() != "":   # 21.12.: im Tutorial nur, wenn der Schritt alles Aufwerten erlaubt
+		melde(tutorial.sperrt_aufwerten(), 3.0)
+		return false
 	if budget < Werte.SONDE7_PLUS_TRUPPE_PREIS:
 		melde(tr("Nicht genug Budget."))
 		return false
@@ -5381,8 +5386,8 @@ func kaufe_plus_truppe(z: Vector2i) -> bool:
 
 
 func werte_auf(z: Vector2i, faehigkeit: String = "") -> bool:
-	if tutorial != null and tutorial.sperrt_aufwerten() != "":
-		melde(tutorial.sperrt_aufwerten(), 3.0)
+	if tutorial != null and tutorial.sperrt_aufwerten(z) != "":
+		melde(tutorial.sperrt_aufwerten(z), 3.0)
 		return false
 	if ausbau_moeglich() and karte.ausbau.get(z, Karte.FREI) == Karte.TURM:
 		return werte_turm_auf(z, faehigkeit)

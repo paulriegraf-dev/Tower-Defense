@@ -9,7 +9,7 @@
 ### [▶ Jetzt im Browser spielen](https://paulriegraf-dev.github.io/Tower-Defense/)
 
 Läuft direkt im Browser, am besten am PC mit Maus und Tastatur, im Vollbild (F11).
-Stand: **Patch 1.16** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
+Stand: **Patch 1.17** · Dezember 2026 · Hobby-Projekt, gebaut mit Godot 4.7
 
 </div>
 
@@ -79,6 +79,13 @@ Vor jeder Partie wählst du einen Anführer. Jeder spielt sich anders und bringt
 
 Das Spiel ist ein **wachsender Prototyp**: Es wird laufend weitergebaut, Werte und Balance ändern sich noch.
 Welche Version gerade läuft, steht unten im Startmenü.
+
+**Neu in Patch 1.17:**
+
+- Turm-, Batterie- und MG-Menü sehen jetzt aus wie das Fabrikmenü: oben die Stufenleiste, gewählte Stufen als kurze Plaketten, darunter nur die Wahl, die gerade dran ist, als Kacheln mit Schlagwort (der volle Text steht im Tooltip)
+- Batterie, PliPlop und Truppenturm: erst den Hauptpfad aus drei Kacheln wählen, danach Haupt- und Nebenpfad als Plaketten mit Stufenfeldern und die nächste Stufe als Karte
+- Ansagen wie Elite-Banner, Rundenabrechnung, Funksprüche und Erfolge liegen nicht mehr über Pausenmenü, Übersicht [I] und Formationen [H] – sie warten dahinter und laufen danach weiter
+- Tutorial: Im Schritt „Fabrik auf Stufe 1“ lässt sich nur die Fabrik ausbauen
 
 **Neu in Patch 1.16:**
 
